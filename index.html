@@ -590,6 +590,18 @@ body.settings .bals:not(.demo){opacity:0}
 .madd{display:flex;gap:8px}.madd .txt-in{flex:1}.madd .nbtn{flex:none}
 .cats{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .ccount{margin-top:10px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.cstat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px}
+.cstat span{display:inline-flex;align-items:baseline;gap:5px;padding:5px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--panel2);color:var(--tx2)}
+.cstat b{font-size:15px;font-weight:800}
+.cstat .c-in{background:color-mix(in srgb,#57e389 16%,transparent);color:#7df0a6}.cstat .c-fila{background:color-mix(in srgb,#ffb020 16%,transparent);color:#ffc95c}
+.cstat .c-me{background:none;padding-left:2px;font-weight:600;color:var(--tx3)}
+.cat{position:relative;padding-left:16px!important}
+.cat::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--line2)}
+.cat.s-in{border-color:color-mix(in srgb,#57e389 45%,transparent)!important;background:color-mix(in srgb,#57e389 8%,var(--panel2))!important;color:var(--tx)!important}.cat.s-in::before{background:#57e389}
+.cat.s-fila{border-color:color-mix(in srgb,#ffb020 40%,transparent)!important}.cat.s-fila::before{background:#ffb020}
+.cat.s-out .cn{color:var(--tx3)}.cat.s-vet .cn{color:var(--tx3);text-decoration:line-through}.cat.s-vet::before{background:#ff6b6b}
+.cat.need .cn::after{content:"falta seu voto";margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--accent);vertical-align:1px}
+.ctag.nafila{background:color-mix(in srgb,#ffb020 16%,transparent);color:#ffc95c}
 .cat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--tx2);text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none}
 .cat.in{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--tx);background:color-mix(in srgb,var(--accent) 9%,var(--panel2))}
 .cat .cname{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 8px;text-align:left;color:inherit;padding:4px 0}
@@ -654,6 +666,22 @@ body.settings .bals:not(.demo){opacity:0}
 .mfill{flex:1;font-size:13px;color:var(--tx3);font-weight:600}
 .stopbtn{height:52px;padding:0 28px;border-radius:16px;background:#ff4d5e;color:#fff;font:800 22px 'Bricolage Grotesque',var(--uif);letter-spacing:.06em;box-shadow:0 8px 24px -6px rgba(255,77,94,.6)}
 .stopbtn:disabled{background:var(--panel3);color:var(--tx3);box-shadow:none}
+.stopfx{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:auto;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,rgba(255,60,80,.45),rgba(120,10,25,.82) 45%,rgba(8,4,6,.95) 80%);opacity:0;transition:opacity .18s}
+.stopfx[hidden]{display:none}.stopfx.on{opacity:1}.stopfx.out{opacity:0;transition-duration:.35s}
+.stopfx.on{animation:sfxshake .45s cubic-bezier(.3,.9,.4,1) .08s}
+@keyframes sfxshake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+.sfx-t{display:flex;font:900 min(30vw,170px)/1 'Bricolage Grotesque',var(--uif);color:#fff;letter-spacing:-.02em;text-shadow:0 0 30px rgba(255,80,100,.9),0 8px 0 #b3122a,0 14px 30px rgba(0,0,0,.5)}
+.sfx-t span{display:inline-block;animation:sfxslam .5s cubic-bezier(.2,1.6,.4,1) calc(var(--i) * 45ms) both}
+@keyframes sfxslam{0%{transform:scale(3) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.sfx-ring{position:absolute;left:50%;top:45%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:4px solid rgba(255,255,255,.75);animation:sfxring .9s cubic-bezier(.1,.7,.3,1) both;pointer-events:none}
+.sfx-ring.r2{animation-delay:.18s;border-color:rgba(255,120,140,.6)}
+@keyframes sfxring{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.sfx-who{display:flex;align-items:center;gap:10px;font:600 19px var(--uif);color:#fff;min-height:36px;animation:fadein .3s .35s both}.sfx-who .mav{width:34px;height:34px}
+.sfx-next{display:flex;flex-direction:column;align-items:center;gap:10px;font:800 15px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75);min-height:40px;animation:fadein .3s .7s both}
+.sfx-bar{display:block;width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.sfx-bar b{display:block;height:100%;width:100%;background:#fff;transform-origin:left;animation:sfxbar 1.6s linear both}
+@keyframes sfxbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.stopfx.on,.sfx-t span,.sfx-ring{animation:none}}
 .stopov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(10,10,12,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadein .2s}
 .stopov b{font:800 min(28vw,140px)/1 'Bricolage Grotesque',var(--uif);color:#ff4d5e;animation:land .5s cubic-bezier(.2,1.8,.4,1)}
 .stopov span{font-size:17px;font-weight:700}.stopov em{font-style:normal;color:var(--tx3);font-size:14px}
@@ -678,6 +706,9 @@ body.settings .bals:not(.demo){opacity:0}
 .vstat{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 13px var(--uif);color:var(--tx3);min-height:30px}
 .vstat em{font-style:normal;color:#e6b64e}
 .vavs > span.away{opacity:.3;filter:grayscale(1)}
+.vnear{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:2px}
+.lk.near{background:color-mix(in srgb,#ffb020 16%,transparent);color:#ffcf70;border:1px dashed color-mix(in srgb,#ffb020 60%,transparent)}
+.vtcard.copy .vans{opacity:.9}
 .vavs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.vavs > span{opacity:.3;transition:opacity .25s}.vavs > span.on{opacity:1}.vavs .mav{width:24px;height:24px;font-size:10px}
 .srow .sbtn{width:30px;height:30px;flex:none}
 .srow .sr small{color:var(--tx3);font-weight:700}
@@ -3246,7 +3277,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 42')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 43')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3771,6 +3802,11 @@ function balClamp(row){
 }
 function balArm(row, ms){ clearTimeout(row._t); row._t = setTimeout(() => balRetire(row), ms); }
 /* os balões ficam onde não há conteúdo: se o texto ou o desenho ocupa o alto do quadro, eles vão para baixo */
+function balToolRect(){
+  if (mode !== 'draw' || presenting) return null;
+  const el = !dpanel.hidden && dpanel.offsetParent ? dpanel : !dfab.hidden && dfab.offsetParent ? dfab : null;
+  return el ? el.getBoundingClientRect() : null;
+}
 function balZoneBottom(){
   if (win || !board) return false;
   const br = board.getBoundingClientRect(), zone = 150, p = P();
@@ -3802,8 +3838,15 @@ function balloon(pl, kind, demo){
     let y = board.getBoundingClientRect().top + 8;
     if (!nameTag.hidden && nameTag.offsetHeight) y = Math.max(y, nameTag.getBoundingClientRect().bottom + 8);
     if (!timerEl.hidden && !timerEl.classList.contains('ghost')) y = Math.max(y, timerEl.getBoundingClientRect().bottom + 8);
-    wrap.style.top = Math.round(y) + 'px';
-  } else wrap.style.top = '';
+    // desenhando: a barra de ferramentas (mesmo translúcida) nunca fica embaixo de um balão
+    const tb = balToolRect();
+    if (tb && tb.top < y + 130 && tb.bottom > y - 10) y = tb.bottom + 8;
+    wrap.style.top = Math.round(y) + 'px'; wrap.style.bottom = '';
+  } else {
+    wrap.style.top = '';
+    const tb = balToolRect();
+    wrap.style.bottom = tb && tb.bottom > innerHeight - 260 ? Math.round(innerHeight - tb.top + 8) + 'px' : '';
+  }
   // mesmo tipo de aviso já na tela: junta as pessoas num balão só, em vez de empilhar
   if (style !== 'live' && PLURAL[kind]){
     const same = balRows().find(r => r._kind === kind && !r._demo === !demo);
@@ -3883,6 +3926,16 @@ function similar(x, y){
   const L = Math.min(a.length, b.length);
   return L >= 4 && lev(a, b) <= (L >= 8 ? 2 : 1);
 }
+/* respostas: iguais só quando são a mesma palavra (sem acento, maiúscula, artigo e plural). "Bota" e "boca"
+   são diferentes; ficam só como sugestão de "parecida", com um toque para juntar. */
+const sameT = (x, y) => { const a = coreT(x), b = coreT(y); return !!a && a === b; };
+const phon = s => coreT(s).replace(/qu(?=[ei])/g, 'k').replace(/c(?=[aou])/g, 'k').replace(/q/g, 'k').replace(/ss/g, 's').replace(/ch/g, 'x').replace(/h/g, '').replace(/y/g, 'i').replace(/w/g, 'v');
+function nearT(x, y){
+  const a = coreT(x), b = coreT(y); if (!a || !b || a === b) return false;
+  if (phon(x) === phon(y)) return true;
+  const L = Math.min(a.length, b.length);
+  return L >= 4 && lev(a, b) <= (L >= 8 ? 2 : 1);
+}
 const half = n => Math.max(1, Math.ceil(n / 2));
 function gPlayers(){ return NET.roster.filter(r => r.st !== 'off'); }
 function gCard(id){ return NET.roster.find(x => x.id === id) || (G && G.cards && G.cards[id]) || {id, name:'Jogador'}; }
@@ -3902,7 +3955,7 @@ function startMode(kind){
   if (kind === 'stop'){
     // regras salvas da última partida: categorias aprovadas voltam já aprovadas, decisões do anfitrião continuam
     const cats = sv && sv.cats ? sv.cats.map(c => ({id: c.id, name: c.name, by:[], yes:[], no:[], st: c.st || 'auto', def: c.def})) : DEF_CATS.map((name, i) => ({id:'d' + i, name, by:[], yes:[], no:[], st:'auto', def: i < 6}));
-    G = {mode:'stop', phase:'setup', cats, out: sv ? sv.out.slice() : ['K','W','X','Y'], lv:{}, cfg: Object.assign({ncat:8, time:90, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand'}, sv && sv.cfg), used:[], round:0, totals:{}, swap:[], swapped:0};
+    G = {mode:'stop', phase:'setup', cats, out: sv ? sv.out.slice() : ['K','W','X','Y'], lv:{}, cfg: Object.assign({ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand'}, sv && sv.cfg), used:[], round:0, totals:{}, swap:[], swapped:0};
   }
   if (kind === 'fluxo') G = {mode:'fluxo', phase:'setup', cfg: Object.assign({pool: Math.max(12, n * 6), tie:'none'}, sv && sv.cfg, {uniq2: !!(sv && sv.cfg && sv.cfg.uniq2v2)}), fish:{}, round:0, left:0};
   modeMin = false; closeSheet(); gPush();
@@ -3952,9 +4005,10 @@ function gameAct(from, a){
       const i = G.swap.indexOf(from); if (i >= 0) G.swap.splice(i, 1); else G.swap.push(from);
       if (G.swap.length >= half(n)) drawLetter(true);
     }
-    else if (a.t === 'go' && host && G.phase === 'draw'){ G.phase = 'play'; G.ans = {}; G.radj = {}; G.seq = null; G.used.push(G.letter); G.round++; G.stopBy = null; startTimer(G.cfg.time * 1000); }
+    else if (a.t === 'go' && host && G.phase === 'draw'){ G.phase = 'play'; G.ans = {}; G.radj = {}; G.seq = null; G.used.push(G.letter); G.round++; G.stopBy = null; if (G.cfg.time) startTimer(G.cfg.time * 1000); else stopTimer(); }
     else if (a.t === 'ans' && G.ans && (G.phase === 'play' || G.phase === 'stopping' || G.phase === 'collect')){ G.ans[from] = a.a; saveHostSess(); return; }
     else if (a.t === 'stop' && G.phase === 'play'){ stopNow(from); return; }
+    else if (a.t === 'hstop' && host && G.phase === 'play'){ stopNow('host'); return; }
     else if (a.t === 'bad' && G.phase === 'review'){ const k = a.k, m = G.marks[k] ||= {bad:[], ov:null}; if (k.split('|')[0] === from) return; const i = m.bad.indexOf(from); if (i >= 0) m.bad.splice(i, 1); else m.bad.push(from); }
     else if (a.t === 'link' && G.phase === 'review'){
       const l = (G.links ||= {})[a.k] ||= {eq:[], neq:[], host:null};
@@ -3969,7 +4023,7 @@ function gameAct(from, a){
       if (was !== a.v) (a.v > 0 ? m.ok : m.bad).push(from);
       gPush(); voteMaybeAdvance(); return;
     }
-    else if (a.t === 'si' && host && G.phase === 'review' && G.seq){ clearTimeout(voteAdvT); voteAdvT = 0; G.si = Math.max(0, Math.min(G.seq.length, G.si + a.d)); if (G.si >= G.seq.length) G.phase = 'summary'; }
+    else if (a.t === 'si' && host && G.phase === 'review' && G.seq){ clearTimeout(voteAdvT); voteAdvT = 0; voteAdvSi = -1; G.si = Math.max(0, Math.min(G.seq.length, G.si + a.d)); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); voteMaybeAdvance(); return; }
     else if (a.t === 'radj' && host && G.phase === 'summary'){ G.radj ||= {}; G.radj[a.id] = (G.radj[a.id] || 0) + a.d; }
     else if (a.t === 'pi' && host && G.phase === 'review'){ G.pi = Math.max(0, Math.min(G.porder.length, G.pi + a.d)); if (G.pi >= G.porder.length) G.phase = 'summary'; }
     else if (a.t === 'ov' && host && G.phase === 'review'){ const m = G.marks[a.k] ||= {bad:[], ov:null}; m.ov = a.v; }
@@ -4090,9 +4144,10 @@ function voteWatch(){
 let voteAdvT = 0, voteAdvSi = -1;
 function voteMaybeAdvance(){
   const it = G.seq && G.seq[G.si]; if (!it || it.recap) return;
-  const k = it.id + '|' + it.ci; if (!voteDone(k, it.id)) return;
+  const ck = voteCanon(it.ci, it.id), k = ck || (it.id + '|' + it.ci);
+  if (!ck && !voteDone(k, it.id)) return;
   const si = G.si; if (voteAdvSi === si && voteAdvT) return; clearTimeout(voteAdvT); voteAdvSi = si;
-  voteAdvT = setTimeout(() => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.si++; if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }, 1700);
+  voteAdvT = setTimeout(() => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.si++; if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }, ck ? 2200 : 1700);
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
@@ -4114,7 +4169,19 @@ function linkState(k){
   const yes = l.eq.length, no = l.neq.length;
   return yes > n / 2 ? true : no > n / 2 ? false : null;
 }
-function sameAns(ci, r, o){ const m = linkState(pairKey(ci, r.id, o.id)); return m != null ? m : similar(r.t, o.t); }
+function sameAns(ci, r, o){ const m = linkState(pairKey(ci, r.id, o.id)); return m != null ? m : sameT(r.t, o.t); }
+/* parecida (não juntada nem separada ainda): vira um aviso com botão para juntar */
+function nearAns(ci, r, o){ return linkState(pairKey(ci, r.id, o.id)) == null && nearT(r.t, o.t); }
+/* na correção uma por vez, respostas iguais são votadas uma vez só: a primeira da fila decide pelas outras */
+function voteCanon(ci, id){
+  const r = {id, t: String((G.ans[id] || {})[ci] || '').trim()};
+  for (const x of (G.seq || [])){
+    if (x.recap || x.ci !== ci) continue;
+    if (x.id === id) return null;
+    if (sameAns(ci, r, {id: x.id, t: String((G.ans[x.id] || {})[ci] || '').trim()})) return x.id + '|' + ci;
+  }
+  return null;
+}
 /* anulada: mais "Não vale" que "Vale". No empate, vale a regra escolhida: vale, anula ou o anfitrião desempata */
 const hostId = () => NET.role === 'host' ? myId() : ((NET.roster.find(r => r.host) || {}).id);
 function annulled(m, n){
@@ -4132,14 +4199,15 @@ function stopScores(){
   const L = (G.letter || '').toLowerCase();
   G.final.forEach((cat, ci) => {
     const rows = ids.map(id => {
-      const t = String((G.ans[id] || {})[ci] || '').trim(), m = (G.marks || {})[id + '|' + ci] || {bad:[], ov:null};
+      const t = String((G.ans[id] || {})[ci] || '').trim(), ck = G.seq ? voteCanon(ci, id) : null;
+      const m = Object.assign({bad:[], ov:null}, (G.marks || {})[ck || (id + '|' + ci)] || {}, {ov: ((G.marks || {})[id + '|' + ci] || {}).ov ?? null});
       let st = 'ok', why = '';
       if (!t){ st = 'x'; why = 'em branco'; }
       else if (normT(t)[0] !== L){ st = 'x'; why = `não começa com ${G.letter}`; }
       else if (annulled(m, ids.length)){ st = 'x'; why = 'anulada'; }
       return {id, t, st, why, bad: m.bad, ov: m.ov};
     });
-    rows.forEach(r => { if (r.st !== 'ok') return; r.dup = rows.filter(o => o !== r && o.st === 'ok' && sameAns(ci, r, o)).map(o => o.id); });
+    rows.forEach(r => { if (r.st !== 'ok') return; r.dup = rows.filter(o => o !== r && o.st === 'ok' && sameAns(ci, r, o)).map(o => o.id); r.near = rows.filter(o => o !== r && o.st === 'ok' && nearAns(ci, r, o)).map(o => o.id); });
     rows.forEach(r => { r.auto = r.st !== 'ok' ? 0 : (r.dup.length ? G.cfg.rep : G.cfg.uniq); r.pts = r.ov != null ? r.ov : r.auto; tot[r.id] += r.pts; });
     res.push(rows);
   });
@@ -4208,6 +4276,7 @@ function renderMode(){
   const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false; }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
   updateRoomUI();
+  if (!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) stopFxHide();
   // alguém saiu no meio da votação: se os que ficaram já votaram, segue
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
   const show = modeOpen();
@@ -4253,11 +4322,15 @@ function stopHTML(){
       body = `
       <form class="madd" data-m="catform"><input class="txt-in" id="catIn" maxlength="40" placeholder="Sugerir categoria" autocomplete="off" enterkeyhint="send"><button class="nbtn pri press" type="submit">Sugerir</button></form>
       ${host ? `<div style="margin-top:12px">${seg('mvote', [['yn','Sim ou Não'],['rank','Mais votadas']], rank ? 'rank' : 'yn')}</div>` : ''}
-      <div class="f-sub">${rank ? `Marque as que você quer. Entram as ${G.cfg.ncat || 6} com mais votos.` : `Vote Sim ou Não. Entra quem tiver mais Sim${G.cfg.ncat ? `, até ${G.cfg.ncat} categorias` : ''}.`} Sugestões parecidas viram uma só, com os autores juntos. Fixadas e vetadas não dependem de voto; os votos delas ficam guardados caso voltem para a votação.${host ? ' Toque no nome para fixar, vetar ou apagar.' : ' O anfitrião pode fixar ou vetar.'}</div>
-      <div class="ccount">${shown.length} ${shown.length === 1 ? 'categoria entra' : 'categorias entram'}</div>
+      ${(() => { const st = G.cats.map(c => { const stt = catState(c), inn = shown.includes(c.id); return c.st === 'in' ? 'in' : c.st === 'out' ? 'out' : stt === 'in' ? (inn ? 'in' : 'fila') : 'out'; });
+        const nIn = st.filter(x => x === 'in').length, nF = st.filter(x => x === 'fila').length, nO = st.filter(x => x === 'out').length;
+        const auto = G.cats.filter(c => c.st === 'auto'), voted = auto.filter(c => c.yes.includes(myId()) || c.no.includes(myId())).length;
+        return `<div class="cstat"><span class="c-in"><b>${nIn}</b> entram</span>${nF ? `<span class="c-fila"><b>${nF}</b> na fila</span>` : ''}<span class="c-out"><b>${nO}</b> fora</span><span class="c-me">você votou em ${voted} de ${auto.length}</span></div>`; })()}
+      <div class="f-sub" style="margin:8px 2px 10px">${rank ? `Marque as que você quer. Entram as ${G.cfg.ncat || 6} mais marcadas.` : `Vote ✓ ou ✗ em cada uma. Entram as que tiverem mais ✓ que ✗${G.cfg.ncat ? ` (até ${G.cfg.ncat})` : ''}.`}${host ? ' Toque no nome para fixar, vetar ou apagar.' : ''}</div>
       <div class="cats">${G.cats.map(c => { const stt = catState(c), inn = shown.includes(c.id), y = c.yes.includes(myId()), no = c.no.includes(myId());
         const tag = c.st === 'in' ? 'fixada' : c.st === 'out' ? 'vetada' : stt === 'in' ? (inn ? 'entra' : 'na fila') : 'fora';
-        return `<div class="cat ${inn ? 'in' : ''}" data-catrow="${c.id}">
+        const sc = c.st === 'in' ? 'in' : c.st === 'out' ? 'vet' : stt === 'in' ? (inn ? 'in' : 'fila') : 'out', need = c.st === 'auto' && !y && !no;
+        return `<div class="cat s-${sc} ${inn ? 'in' : ''} ${need ? 'need' : ''}" data-catrow="${c.id}">
           <button class="cname press" ${host ? `data-catmenu="${c.id}"` : 'tabindex="-1"'}><span class="cn">${esc(c.name)}</span><span class="ctag ${tag.replace(' ', '')}">${tag}</span>${c.by.length ? `<span class="by">${c.by.map(id => avChip(id)).join('')}</span>` : ''}</button>
           <span class="yn ${c.st !== 'auto' ? 'kept' : ''}"><button class="vy press ${y ? 'on' : ''}" data-cv="${c.id}" data-v="1">${svg(yesI, 2.4)}${c.yes.length}</button>${rank ? '' : `<button class="vn press ${no ? 'on' : ''}" data-cv="${c.id}" data-v="-1">${svg(noI, 2.4)}${c.no.length}</button>`}</span>
           ${MV.catEdit === c.id ? `<span class="cact"><button class="nbtn press ${c.st === 'in' ? 'on' : ''}" data-cst="${c.id}" data-v="in">Fixar</button><button class="nbtn press ${c.st === 'auto' ? 'on' : ''}" data-cst="${c.id}" data-v="auto">Votação</button><button class="nbtn press ${c.st === 'out' ? 'on' : ''}" data-cst="${c.id}" data-v="out">Vetar</button><button class="nbtn press" data-cdel="${c.id}">Apagar</button></span>` : ''}</div>`; }).join('')}</div>`;
@@ -4274,7 +4347,9 @@ function stopHTML(){
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Limite de categorias</span>${host ? stepper('ncat', G.cfg.ncat, G.cfg.ncat || 'sem') : `<b>${G.cfg.ncat || 'sem limite'}</b>`}</div>
         <div class="mrow"><span>Trocas de letra por partida</span>${host ? stepper('swapMax', G.cfg.swapMax, G.cfg.swapMax || '∞') : `<b>${G.cfg.swapMax || 'ilimitadas'}</b>`}</div>
-        <div class="mrow"><span>Tempo da rodada</span>${host ? stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000)) : `<b>${fmtT(G.cfg.time * 1000)}</b>`}</div>
+        <div class="mrow col"><span>Tempo da rodada</span>${host ? seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0') : `<b>${G.cfg.time ? fmtT(G.cfg.time * 1000) : 'sem limite'}</b>`}</div>
+        ${host && G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}
+        <div class="mdesc">${G.cfg.time ? 'Quando o tempo acaba, a rodada para para todos.' : 'A rodada só termina quando alguém preencher tudo e gritar STOP (ou o anfitrião encerrar).'}</div>
         ${host ? `<button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>` : ''}
       </div>
       <div class="mgt">Pontos</div><div class="mgroup">
@@ -4307,10 +4382,10 @@ function stopHTML(){
   if (G.phase === 'play' || G.phase === 'stopping' || G.phase === 'collect'){
     const lock = G.phase !== 'play' && G.phase !== 'stopping';
     if (MV.ansKey !== G.round + G.letter){ MV.ans = Object.assign({}, (G.ans && G.ans[myId()]) || {}); MV.ansKey = G.round + G.letter; }
-    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : ''}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
+    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
-      <div class="mf"><span class="mfill" id="mFill"></span><button class="stopbtn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
-      <div class="stopov" id="stopOv" hidden></div>`;
+      <div class="mf"><span class="mfill" id="mFill"></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stopbtn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
+`;
   }
   if (G.phase === 'review'){
     const {res, tot} = stopScores(), byP = (G.cfg.review || 'cat') === 'player';
@@ -4319,13 +4394,14 @@ function stopHTML(){
       const me = r.id === myId(), k = r.id + '|' + ci, badMine = r.bad.includes(myId()), all = res[ci];
       // ligações manuais pendentes ou aplicadas com este jogador
       const chips = all.filter(o => o !== r && o.st === 'ok' && r.st === 'ok').map(o => {
-        const pk = pairKey(ci, r.id, o.id), l = (G.links || {})[pk], st = linkState(pk), auto = similar(r.t, o.t), eq = st != null ? st : auto;
+        const pk = pairKey(ci, r.id, o.id), l = (G.links || {})[pk], st = linkState(pk), auto = sameT(r.t, o.t), eq = st != null ? st : auto;
         const myEq = l && l.eq.includes(myId()), myNeq = l && l.neq.includes(myId());
         if (eq) return `<button class="lk ${st === true ? 'man' : ''}" data-link="${pk}" data-eq="0" title="Separar">≈ ${esc(gName(o.id))}${l && l.neq.length && st == null ? ` <i>separar? ${l.neq.length}</i>` : ''}${myNeq ? ' ✓' : ''}</button>`;
         if (l && l.eq.length && st == null) return `<button class="lk pend ${myEq ? 'mine' : ''}" data-link="${pk}" data-eq="1">igual a ${esc(gName(o.id))}? <i>${l.eq.length}</i></button>`;
+        if (st == null && nearT(r.t, o.t)) return `<button class="lk near" data-link="${pk}" data-eq="1">parecida com “${esc(o.t)}” · juntar</button>`;
         return '';
       }).join('');
-      const others = all.filter(o => o !== r && o.st === 'ok' && r.st === 'ok' && !(linkState(pairKey(ci, r.id, o.id)) ?? similar(r.t, o.t)));
+      const others = all.filter(o => o !== r && o.st === 'ok' && r.st === 'ok' && !(linkState(pairKey(ci, r.id, o.id)) ?? sameT(r.t, o.t)));
       const picking = MV.pick === k;
       return `<div class="rrow ${r.st === 'x' ? 'x' : ''} ${me ? 'me' : ''}">${byP ? '' : avChip(r.id)}<div class="rt"><span class="rl">${label}</span><b>${r.t ? esc(r.t) : '<i>em branco</i>'}</b>
         ${r.why ? `<span>${r.why}</span>` : ''}${chips ? `<span class="lks">${chips}</span>` : ''}
@@ -4347,7 +4423,20 @@ function stopHTML(){
           <div class="rlist">${rows.map(r => rowHTML(r, ci, esc(gName(r.id)))).join('')}</div></div>
           <div class="mf">${host ? navHost(ci === N - 1 ? 'Ver resultado' : 'Próxima categoria') : `<span class="mwait">O anfitrião confere e segue</span>`}</div>`;
       }
-      const r = (res[ci] || []).find(x => x.id === it.id) || {t:'', dup:[], st:'ok'}, k = it.id + '|' + ci, m = (G.marks || {})[k] || {ok:[], bad:[]};
+      const r = (res[ci] || []).find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok'}, ck = voteCanon(ci, it.id), k = ck || (it.id + '|' + ci), m = (G.marks || {})[k] || {ok:[], bad:[]};
+      if (ck){
+        // igual a uma resposta já votada: só mostra, com o resultado dela, e segue sozinho
+        const first = ck.split('|')[0], verdictC = r.why === 'anulada' ? 'no' : 'ok';
+        return `${mHead(esc(cat), `letra ${G.letter} · categoria ${ci + 1}/${N}`)}<div class="mb vbody"><div class="vprog"><b style="width:${prog}%"></b></div>
+          <div class="vtcard ${verdictC} copy">
+            <div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>
+            <div class="vans">${esc(r.t)}</div>
+            <div class="vdup">igual a ${esc(gName(first))} · já ${verdictC === 'ok' ? 'validada' : 'anulada'}</div>
+            <div class="vstamp">${verdictC === 'ok' ? 'Vale!' : 'Anulada'}</div>
+          </div>
+          <div class="vwait">Mesma resposta: não precisa votar de novo</div></div>
+          <div class="mf">${host ? navHost('Próximo') : `<span class="mwait">Segue sozinho</span>`}</div>`;
+      }
       const mine = it.id === myId(), myV = (m.ok || []).includes(myId()) ? 1 : (m.bad || []).includes(myId()) ? -1 : 0;
       const voters = voteVoters(it.id), nv = voters.filter(id => (m.ok || []).includes(id) || (m.bad || []).includes(id)).length;
       const away = voters.filter(id => !gOnline(id) && !(m.ok || []).includes(id) && !(m.bad || []).includes(id));
@@ -4359,6 +4448,7 @@ function stopHTML(){
           <div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>
           <div class="vans">${esc(r.t)}</div>
           <div class="vdup">${r.dup && r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')} · vale ${G.cfg.rep}` : `única · vale ${G.cfg.uniq}`}</div>
+          ${(r.near || []).length ? `<div class="vnear">${r.near.map(o => `<button class="lk near press" data-link="${pairKey(ci, it.id, o)}" data-eq="1">parecida com “${esc(((res[ci] || []).find(x => x.id === o) || {}).t || '')}” de ${esc(gName(o))} · é a mesma</button>`).join('')}</div>` : ''}
           <div class="vstamp">${(m.bad || []).length && (m.bad || []).length === (m.ok || []).length ? 'Empate: ' + (verdict === 'ok' ? 'vale' : 'anulada') : verdict === 'ok' ? 'Vale!' : 'Anulada'}</div>
         </div>
         ${mine ? `<div class="vwait">É a sua resposta: a mesa está votando</div>`
@@ -4383,7 +4473,7 @@ function stopHTML(){
       ${!end ? `<div class="rhint" style="margin:2px auto 10px">${host ? 'Confira o placar: ajuste pontos com − e +, revise a correção ou siga para a próxima letra.' : 'O anfitrião está conferindo o placar. A próxima letra sai em seguida.'}</div>` : ''}
       <div class="stab">${rows.map((x, i) => { const mv = G.round > 1 && !end ? before.indexOf(x.id) - i : 0;
         return `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end ? '' : `<small class="sr">+${x.r} nesta rodada${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>
-      ${host && !end ? `<div class="mrow" style="margin-top:14px"><span>Tempo da próxima rodada</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}</div>
+      ${host && !end ? `<div class="mgroup" style="margin-top:14px"><div class="mrow col"><span>Tempo da próxima rodada</span>${seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0')}</div>${G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}</div>` : ''}</div>
       <div class="mf">${host ? (end ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="restart">Nova partida</button>` : `<button class="nbtn press" data-m="back">Revisar</button><button class="nbtn press" data-m="finish">Encerrar</button><button class="nbtn pri press" data-m="next">Próxima letra</button>`) : `<span class="mwait">${end ? 'Boa partida!' : 'Aguardando o anfitrião'}</span>`}</div>`;
   }
   return '';
@@ -4392,14 +4482,39 @@ function stopPlayStatus(){
   const filled = G.final.filter((_, i) => String(MV.ans[i] || '').trim()).length, all = filled === G.final.length;
   const f = $('#mFill'); if (f) f.textContent = `${filled}/${G.final.length} preenchidas`;
   const b = $('#stopBtn'); if (b) b.disabled = !all || G.phase !== 'play';
-  const ov = $('#stopOv');
-  if (ov){
-    if (G.phase === 'stopping' || G.phase === 'collect'){
-      if (ov.hidden){ ov.hidden = false; sfx('show'); if (navigator.vibrate) try{ navigator.vibrate([80, 60, 80]); }catch(_){} }
-      ov.innerHTML = `<b>STOP!</b><span>${G.stopBy ? esc(gName(G.stopBy)) + ' parou a rodada' : 'Tempo esgotado'}</span><em>${G.phase === 'collect' ? 'Recolhendo respostas…' : 'Larga a caneta!'}</em>`;
-      if (G.phase === 'collect'){ modeEl.querySelectorAll('[data-ans]').forEach(i => i.disabled = true); act({t:'ans', a: MV.ans}); }
-    } else ov.hidden = true;
+  if (G.phase === 'stopping' || G.phase === 'collect'){
+    if (document.activeElement && modeEl.contains(document.activeElement)) document.activeElement.blur();
+    stopFxShow(G.stopBy);
+    if (G.phase === 'collect'){ modeEl.querySelectorAll('[data-ans]').forEach(i => i.disabled = true); act({t:'ans', a: MV.ans}); stopFxStage(); }
   }
+}
+/* STOP!: aparece na hora para quem apertou e, logo em seguida, para todos, com quem parou; depois anuncia a correção */
+const stopFx = document.createElement('div'); stopFx.className = 'stopfx'; stopFx.hidden = true; document.body.appendChild(stopFx);
+let stopFxRound = '', stopFxT = 0;
+function stopFxShow(by){
+  const key = G ? G.round + G.letter : '';
+  if (!stopFx.hidden && stopFxRound === key){ if (by && !stopFx.dataset.by) stopFxName(by); return; }
+  stopFxRound = key; clearTimeout(stopFxT);
+  const title = by ? 'STOP!' : 'TEMPO!';
+  stopFx.innerHTML = `<div class="sfx-ring"></div><div class="sfx-ring r2"></div><b class="sfx-t">${title.split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</b><div class="sfx-who"></div><div class="sfx-next"><span>Larga a caneta!</span></div>`;
+  stopFx.hidden = false; stopFx.classList.remove('out'); void stopFx.offsetWidth; stopFx.classList.add('on');
+  stopFxName(by);
+  if (!S.g.mute && ac()) try{ tone({f:180, type:'sawtooth', dur:.28, vol:.11}); tone({f:90, type:'square', dur:.35, vol:.07}); setTimeout(() => tone({f:740, type:'triangle', dur:.18, vol:.09}), 120); }catch(_){}
+  if (navigator.vibrate) try{ navigator.vibrate([120, 60, 160]); }catch(_){}
+}
+function stopFxName(by){
+  const w = stopFx.querySelector('.sfx-who'); if (!w) return;
+  stopFx.dataset.by = by || '';
+  w.innerHTML = !by ? '<span>O tempo acabou</span>' : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : by === myId() ? '<span>Você parou a rodada!</span>' : `${avChip(by)}<span><b>${esc(gName(by))}</b> parou a rodada</span>`;
+}
+function stopFxStage(){
+  const n = stopFx.querySelector('.sfx-next'); if (!n || n.dataset.st === 'c') return;
+  n.dataset.st = 'c'; n.innerHTML = '<span>Hora da correção</span><i class="sfx-bar"><b></b></i>';
+}
+function stopFxHide(){
+  if (stopFx.hidden) return;
+  stopFx.classList.add('out'); clearTimeout(stopFxT);
+  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out'); stopFx.dataset.by = ''; }, 380);
 }
 function fluxoHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
@@ -4487,7 +4602,7 @@ function afterMode(){
       el.classList.remove('land'); requestAnimationFrame(tick);
     }
   }
-  if (G.mode === 'stop' && G.phase === 'play') stopPlayStatus();
+  if (G.mode === 'stop' && (G.phase === 'play' || G.phase === 'stopping' || G.phase === 'collect')) stopPlayStatus();
 }
 /* ---------- toques e digitação nas telas de modo ---------- */
 modeEl.addEventListener('click', e => {
@@ -4509,6 +4624,7 @@ modeEl.addEventListener('click', e => {
   const sv = t.closest('[data-seg="mvote"]'); if (sv && d.v){ act({t:'cfg', k:'vote', v: d.v}); return; }
   const stv = t.closest('[data-seg="mtiev"]'); if (stv && d.v){ act({t:'cfg', k:'tieV', v: d.v}); return; }
   const sr = t.closest('[data-seg="mreview"]'); if (sr && d.v){ act({t:'cfg', k:'review', v: d.v}); return; }
+  const stm = t.closest('[data-seg="mtimed"]'); if (stm && d.v){ if (d.v === '0' && G.cfg.time) act({t:'cfg', k:'tlast', v: G.cfg.time}); act({t:'cfg', k:'time', v: d.v === '1' ? (G.cfg.tlast || 90) : 0}); return; }
   const so = t.closest('[data-seg="morder"]'); if (so && d.v){ act({t:'cfg', k:'order', v: d.v}); return; }
   if (d.pick){ MV.pick = MV.pick === d.pick ? null : d.pick; renderMode(); return; }
   if (d.link){ MV.pick = null; act({t:'link', k: d.link, eq: d.eq === '1'}); return; }
@@ -4535,7 +4651,8 @@ modeEl.addEventListener('click', e => {
   else if (m === 'swap') act({t:'swap'});
   else if (m === 'redraw') act({t:'draw'});
   else if (m === 'go') act({t:'go'});
-  else if (m === 'stop') act({t:'stop'});
+  else if (m === 'stop'){ if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); stopFxShow(myId()); act({t:'stop'}); }
+  else if (m === 'hstop'){ if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); act({t:'hstop'}); }
   else if (m === 'prev') act({t:'ci', d:-1});
   else if (m === 'nextc') act({t:'ci', d:1});
   else if (m === 'prevs') act({t:'si', d:-1});
@@ -4560,6 +4677,11 @@ modeEl.addEventListener('input', e => {
   const i = e.target.closest('[data-ans]'); if (!i) return;
   MV.ans[i.dataset.ans] = i.value; stopPlayStatus(); myStatus('typing', 3000);
   clearTimeout(ansT); ansT = setTimeout(() => act({t:'ans', a: MV.ans}), 700);
+});
+// o campo em foco sempre fica à vista dentro da lista (inclusive ao voltar para uma categoria de cima)
+modeEl.addEventListener('focusin', e => {
+  const i = e.target.closest('[data-ans]'); if (!i) return;
+  [120, 420].forEach(ms => setTimeout(() => { if (document.activeElement === i) i.closest('.ans').scrollIntoView({block:'nearest', behavior: ms > 200 ? 'smooth' : 'auto'}); }, ms));
 });
 modeEl.addEventListener('keydown', e => {
   const i = e.target.closest('[data-ans]'); if (!i || e.key !== 'Enter') return;
@@ -5875,7 +5997,7 @@ function botThink(b){
     if (g.phase === 'stopping' || g.phase === 'collect'){ ga({t:'ans', a: Object.assign({}, b.ans)}); return; }
     if (g.phase === 'review' && g.seq){
       const it = g.seq[g.si];
-      if (it && !it.recap && it.id !== b.card.id) botLater(b, brnd(700, 3200), () => { if (G && G.seq && G.si === g.si) ga({t:'vote', k: it.id + '|' + it.ci, v: Math.random() < .82 ? 1 : -1}); });
+      if (it && !it.recap && it.id !== b.card.id && !voteCanon(it.ci, it.id)) botLater(b, brnd(700, 3200), () => { if (G && G.seq && G.si === g.si) ga({t:'vote', k: it.id + '|' + it.ci, v: Math.random() < .82 ? 1 : -1}); });
       return;
     }
     if (g.phase === 'review' && g.marks){ if (Math.random() < .15){ const others = Object.keys(g.ans || {}).filter(id => id !== b.card.id); if (others.length) botLater(b, brnd(1000, 4000), () => ga({t:'bad', k: pick(others) + '|' + Math.floor(Math.random() * g.final.length)})); } b.key = phase + ':' + (g.ci || 0) + ':' + (g.pi || 0); return; }
@@ -5897,9 +6019,14 @@ function kbWatch(){
   if (vv.height < vvMax * .78) kbOpen = true;
   else if (kbOpen && vv.height > vvMax * .9){ kbOpen = false; txt.blur(); }
 }
-function fitVV(){ kbWatch(); if (!vv || presenting) return; app.style.height = vv.height + 'px'; app.style.top = vv.offsetTop + 'px'; }
+function fitVV(){
+  kbWatch(); if (!vv || presenting) return;
+  app.style.height = vv.height + 'px'; app.style.top = vv.offsetTop + 'px';
+  // as telas dos modos acompanham a parte visível (acima do teclado): no iPhone a página não fica "presa" lá embaixo
+  if (typeof modeEl !== 'undefined'){ modeEl.style.top = (vv.offsetTop + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, vv.height - 58) + 'px'; }
+}
 // o teclado pode fechar enquanto a apresentação ou um modo está na frente: reajusta a altura quando voltar
-const refitVV = () => { [60, 350, 800].forEach(ms => setTimeout(fitVV, ms)); };
+const refitVV = () => { [60, 350, 800].forEach(ms => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body){ const se = document.scrollingElement; if (se && se.scrollTop) se.scrollTop = 0; } fitVV(); }, ms)); };
 document.addEventListener('focusout', refitVV);
 if (vv){ vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); fitVV(); }
 let roW = 0, roH = 0;
