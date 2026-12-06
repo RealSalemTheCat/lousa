@@ -590,6 +590,9 @@ body.settings .bals:not(.demo){opacity:0}
 .madd{display:flex;gap:8px}.madd .txt-in{flex:1}.madd .nbtn{flex:none}
 .cats{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .ccount{margin-top:10px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.cideas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cideas button{height:32px;padding:0 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--tx2)}
+.cideas button.more{background:none;border-style:dashed;color:var(--accent)}
 .cstat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px}
 .cstat span{display:inline-flex;align-items:baseline;gap:5px;padding:5px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--panel2);color:var(--tx2)}
 .cstat b{font-size:15px;font-weight:800}
@@ -681,7 +684,7 @@ body.settings .bals:not(.demo){opacity:0}
 .sfx-next{display:flex;flex-direction:column;align-items:center;gap:10px;font:800 15px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75);min-height:40px;animation:fadein .3s .7s both}
 .sfx-bar{display:block;width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.sfx-bar b{display:block;height:100%;width:100%;background:#fff;transform-origin:left;animation:sfxbar 1.6s linear both}
 @keyframes sfxbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (prefers-reduced-motion:reduce){.stopfx.on,.sfx-t span,.sfx-ring{animation:none}}
+
 .stopov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(10,10,12,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadein .2s}
 .stopov b{font:800 min(28vw,140px)/1 'Bricolage Grotesque',var(--uif);color:#ff4d5e;animation:land .5s cubic-bezier(.2,1.8,.4,1)}
 .stopov span{font-size:17px;font-weight:700}.stopov em{font-style:normal;color:var(--tx3);font-size:14px}
@@ -710,6 +713,256 @@ body.settings .bals:not(.demo){opacity:0}
 .lk.near{background:color-mix(in srgb,#ffb020 16%,transparent);color:#ffcf70;border:1px dashed color-mix(in srgb,#ffb020 60%,transparent)}
 .vtcard.copy .vans{opacity:.9}
 .vavs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.vavs > span{opacity:.3;transition:opacity .25s}.vavs > span.on{opacity:1}.vavs .mav{width:24px;height:24px;font-size:10px}
+/* ---- votação: carimbo grande, brilho, zerada e bônus ---- */
+.vtcard{padding:62px 18px 24px;min-height:262px}
+.vin{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.vtcard.v-ok{border-color:#57e389;box-shadow:0 0 0 1px #57e389,0 12px 36px -10px #57e389}
+.vtcard.v-no,.vtcard.v-zero{border-color:#ff6b6b;box-shadow:0 0 0 1px #ff6b6b,0 12px 36px -10px #ff6b6b}
+.vtcard.v-gold{border-color:#ffcf3f;box-shadow:0 0 0 1px #ffcf3f,0 12px 40px -8px #ffcf3f}
+.vtcard.v-no .vin{filter:brightness(.45) grayscale(.6)}
+.vtcard.v-no.live .vin{animation:vdim .5s calc(.25s + var(--el,0s)) both}
+@keyframes vdim{from{filter:none}to{filter:brightness(.45) grayscale(.6)}}
+.vtcard.v-zero.live .vin{animation:vdimfix 1.4s calc(.35s + var(--el,0s)) both}
+@keyframes vdimfix{0%,55%{filter:brightness(.45) grayscale(.6)}100%{filter:none}}
+.vtcard.live .vin > *:not(.vmem):not(.vpc):not(.vpts){animation:none}
+.vtcard.live{animation:tilein .45s cubic-bezier(.3,1.5,.5,1) both,vthud .35s calc(.22s + var(--el,0s))}
+@keyframes vthud{40%{transform:scale(.97)}}
+.vst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:100% 0;z-index:3;pointer-events:none}
+.vst b{display:block;font:800 clamp(34px,11.5vw,50px)/1.1 'Bricolage Grotesque',var(--uif);padding:4px 18px;border:6px solid;border-radius:14px;transform:rotate(-12deg);text-transform:uppercase;background:rgba(14,14,15,.6);white-space:nowrap}
+.vst.small b{font-size:clamp(24px,8vw,34px);border-width:5px}
+.vst.ok b,.vst.split b{color:#57e389;border-color:#57e389}.vst.no b,.vst.zero b{color:#ff6b6b;border-color:#ff6b6b}.vst.gold b{color:#ffcf3f;border-color:#ffcf3f}
+.vst.corner b{font-size:clamp(28px,9vw,40px);box-shadow:0 10px 18px -8px rgba(0,0,0,.6)}
+.live .vst b{animation:vstamp .45s cubic-bezier(.2,1.6,.4,1) calc(.08s + var(--el,0s)) both}
+@keyframes vstamp{0%{transform:scale(3) rotate(-12deg);opacity:0}70%{opacity:1}100%{transform:scale(1) rotate(-12deg)}}
+.vst.corner b{transform:translate(var(--cx,0px),var(--cy,0px)) scale(.55) rotate(-8deg)}
+.live .vst.corner b{animation:vcornerb 1.5s cubic-bezier(.2,1.2,.4,1) calc(.35s + var(--el,0s)) both}
+@keyframes vcornerb{0%{transform:scale(3) rotate(-12deg);opacity:0}18%{transform:scale(1) rotate(-12deg);opacity:1}62%{transform:scale(1) rotate(-12deg)}100%{transform:translate(var(--cx,0px),var(--cy,0px)) scale(.55) rotate(-8deg)}}
+.live .vst.corner ~ .vdust,.live .vdust.zero,.live .vdust.gold,.live .vdust.split{animation-delay:calc(.45s + var(--el,0s))}
+.vdust{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;border:3px dashed currentColor;opacity:0;pointer-events:none}
+.vdust.ok,.vdust.split{color:#57e389}.vdust.no,.vdust.zero{color:#ff6b6b}.vdust.gold{color:#ffcf3f}
+.live .vdust{animation:vdust .6s calc(.2s + var(--el,0s)) both}
+@keyframes vdust{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.45);opacity:0}}
+.vsweep{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.vsweep::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,230,150,.45),transparent)}
+.live .vsweep::before{animation:vsweep .9s calc(.1s + var(--el,0s)) ease-out both}
+@keyframes vsweep{to{left:120%}}
+.vsp{position:absolute;left:50%;top:46%;width:7px;height:7px;border-radius:50%;background:#ffcf3f;box-shadow:0 0 10px #ffcf3f;opacity:0;pointer-events:none}
+.live .vsp{animation:vsp .9s calc(.45s + var(--el,0s)) ease-out both}
+@keyframes vsp{0%{transform:translate(0,0) scale(1.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.vmem{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:color-mix(in srgb,#ff6b6b 14%,var(--panel2));border:1px solid rgba(255,107,107,.5);font:700 12.5px var(--uif);color:#ffb3b3}
+.vmem svg{width:15px;height:15px;flex:none}
+.live .vmem{animation:vmemin .45s cubic-bezier(.2,1.5,.4,1) calc(1.2s + var(--el,0s)) both}
+@keyframes vmemin{from{transform:translateY(10px);opacity:0}}
+.vpts{font:800 20px var(--uif);color:var(--tx2);font-variant-numeric:tabular-nums;min-height:30px;display:flex;align-items:baseline;justify-content:center;gap:4px}
+.vpts .vcnt{display:inline-block;min-width:1ch;text-align:right}
+.v-ok .vpts{color:#57e389}.v-gold .vpts{color:#ffcf3f}
+.v-zero .vpts{font-size:34px;color:var(--tx);transform-origin:50% 60%;font-variant-numeric:tabular-nums}
+.vpts.hop{animation:vhop .11s ease-out}
+.v-zero .vpts.run,.v-zero.still .vpts{color:#ff6b6b}
+.v-gold .vpts,.v-split .vpts{font-size:30px;color:var(--tx);position:relative}
+.v-gold .vpts.run,.v-gold.still .vpts{color:#ffcf3f;text-shadow:0 0 18px rgba(255,207,63,.55)}
+.v-split .vpts.run,.v-split.still .vpts{color:#57e389}
+.vtcard.v-split{border-color:#57e389;box-shadow:0 0 0 1px #57e389,0 12px 36px -10px #57e389}
+@keyframes vgoldfix{0%,55%{filter:brightness(1.35) saturate(1.4) sepia(.25)}100%{filter:none}}
+.v-gold .vpts.end::after{content:"";position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;border:3px solid #ffcf3f;animation:vring .7s ease-out both;pointer-events:none}
+@keyframes vring{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.8);opacity:0}}
+.vtcard.v-gold.boom{animation:vboom .6s ease-out}
+@keyframes vboom{30%{transform:scale(1.025);box-shadow:0 0 0 2px #ffcf3f,0 0 70px -2px #ffcf3f}}
+.vplus{position:absolute;right:-32px;top:6px;font:800 18px var(--uif);text-shadow:0 0 10px rgba(255,207,63,.7);color:#ffcf3f;pointer-events:none;animation:vplus .75s ease-out both}
+@keyframes vplus{0%{transform:translate(0,6px) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(0,-24px) scale(1.2);opacity:0}}
+.vburst{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ffe08a;box-shadow:0 0 10px #ffcf3f;pointer-events:none;animation:vburst .7s cubic-bezier(.2,.8,.4,1) both}
+@keyframes vburst{0%{transform:translate(0,0) scale(1.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.vcnt.hopu{animation:vhopu .16s ease-out}
+@keyframes vhopu{45%{transform:translateY(-10px) scale(1.2)}}
+.vmem.g{background:color-mix(in srgb,#ffcf3f 14%,var(--panel2));border-color:rgba(255,207,63,.55);color:#ffe08a}
+.vpc{font:700 13px var(--uif);color:var(--tx2);margin-top:-6px}.v-split.live .vpc{animation:fadein .35s calc(2.75s + var(--el,0s)) both}
+.vsa{position:relative;display:inline-flex;margin-left:-8px;transition:margin .35s cubic-bezier(.2,1.4,.4,1)}.vsa:first-child{margin-left:0}
+.vstack.spread .vsa{margin-left:14px}.vstack.spread .vsa:first-child{margin-left:0}
+.vsa .mav{margin-left:0!important}.vsa.got .mav{animation:vgot .35s cubic-bezier(.2,1.8,.4,1)}@keyframes vgot{50%{transform:scale(1.3)}}
+.vbadge{position:absolute;right:-12px;top:-10px;font:800 11px var(--uif);color:#0b2a17;background:#57e389;border-radius:99px;padding:1px 5px;white-space:nowrap}
+.vbadge.pop{animation:vbadge .45s cubic-bezier(.2,1.8,.4,1) both}@keyframes vbadge{from{transform:scale(0)}}
+.vcoin{position:fixed;border-radius:50%;z-index:120;pointer-events:none;transition:transform .55s cubic-bezier(.5,-.3,.4,1),opacity .2s .45s}
+.v-zero.still .vpts,.v-zero .vpts.end{transform:scale(.82)}
+.v-zero .vpts.end{animation:vshrink .55s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes vshrink{0%{transform:scale(1.35)}60%{transform:scale(.72)}100%{transform:scale(.82)}}
+.v-gold .vpts.end{animation:vgrow .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes vgrow{0%{transform:scale(.8)}55%{transform:scale(1.75)}100%{transform:scale(1.32)}}
+@keyframes vpop{40%{transform:scale(1.3)}}
+.vcnt.hop{animation:vhop .11s ease-out}
+@keyframes vhop{45%{transform:translateY(-7px) scale(1.12)}}
+.vtcard.still *,.vtcard.still{animation:none!important}
+.vgrp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.vstack{display:flex}.vstack .mav{width:30px;height:30px;margin-left:-8px;box-shadow:0 0 0 3px var(--panel2)}.vstack .mav:first-child{margin-left:0}
+.vsame{font:800 12px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.vtime{height:5px;border-radius:3px;background:var(--panel3);overflow:hidden;flex:none;margin-top:-4px}
+.vtime b{display:block;height:100%;background:var(--accent);border-radius:inherit;transform-origin:left;animation:vtime linear both}
+@keyframes vtime{from{transform:scaleX(1)}to{transform:scaleX(0);background:#ff6b6b}}
+/* ---- bônus: moeda com o valor do bônus ---- */
+.vpts.vgp{position:relative;font-size:34px;min-height:70px;padding-top:26px;margin-top:-12px}
+.vhit{display:inline-flex;align-items:flex-start;gap:6px;transform-origin:50% 100%;line-height:1.15em;font-variant-numeric:tabular-nums}
+.vreel{display:inline-block;height:1.15em;overflow:hidden}.vstrip{display:flex;flex-direction:column;will-change:transform}.vstrip b{height:1.15em;display:block;text-align:center;color:var(--tx)}
+.vstrip{transform:translateY(calc(var(--k) * -1.15em))}
+.live .vstrip{animation:vodo .5s cubic-bezier(.25,1.25,.4,1) calc(3.22s + var(--el,0s)) both}
+@keyframes vodo{from{transform:translateY(0)}to{transform:translateY(calc(var(--k) * -1.15em))}}
+.v-gold .vstrip b{color:#ffd75a}.v-gold.live .vstrip b{animation:vbgold .3s calc(3.25s + var(--el,0s)) both}@keyframes vbgold{from{color:var(--tx)}to{color:#ffd75a}}
+.v-gold .vhit{color:#ffcf3f}.v-gold.live .vhit{animation:vugold .3s calc(3.25s + var(--el,0s)) both,vhit .45s cubic-bezier(.2,1.5,.4,1) calc(2.8s + var(--el,0s)),vhit2 .6s cubic-bezier(.2,1.5,.4,1) calc(3.2s + var(--el,0s))}
+@keyframes vugold{from{color:var(--tx2)}to{color:#ffcf3f}}
+@keyframes vhit{16%{transform:scale(1.1,.86)}45%{transform:scale(.98,1.03)}}@keyframes vhit2{16%{transform:scale(1.14,.8)}45%{transform:scale(.97,1.04)}}
+.vhalo{position:absolute;left:50%;top:calc(50% + 13px);width:150px;height:80px;margin:-40px -75px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,60,.32),transparent);pointer-events:none}
+.live .vhalo{animation:fadein .6s calc(3.25s + var(--el,0s)) both}
+.vgl{position:absolute;left:calc(50% + var(--x));top:calc(50% + 13px + var(--y));width:14px;height:14px;margin:-7px;background:#fff7d6;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;pointer-events:none}
+.live .vgl{animation:vgl .9s ease-in-out calc(var(--d) + var(--el,0s)) both}
+@keyframes vgl{0%,100%{opacity:0;transform:scale(.2)}45%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+.vcap{position:absolute;left:50%;top:0;padding:2px 11px 3px;border-radius:99px;font:800 15px var(--uif);color:#4a2f00;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 6px 14px -6px rgba(255,180,20,.7);opacity:0;pointer-events:none;white-space:nowrap}
+.live .vcap{animation:vcap 1.4s cubic-bezier(.2,.8,.3,1) calc(3.55s + var(--el,0s)) both}
+@keyframes vcap{0%{opacity:0;transform:translate(-50%,24px) scale(.3)}22%{opacity:1;transform:translate(-50%,-6px) scale(1.12)}34%{transform:translate(-50%,0) scale(1)}78%{opacity:1;transform:translate(-50%,-10px)}100%{opacity:0;transform:translate(-50%,-34px) scale(.9)}}
+.vemit{position:absolute;left:var(--ex,80%);top:var(--ey,20%);width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(circle,#fff6d0,rgba(255,207,63,.55) 35%,transparent 68%);opacity:0;pointer-events:none;z-index:2}
+.live .vemit{animation:vemit .45s ease-out calc(1.9s + var(--el,0s)) both}
+@keyframes vemit{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+.vcoin2{position:absolute;left:0;top:0;width:52px;height:52px;offset-anchor:50% 50%;offset-rotate:0deg;offset-distance:100%;opacity:0;pointer-events:none;z-index:2;will-change:offset-distance,transform,opacity}
+.live .vcoin2{animation:vpop1 .26s cubic-bezier(.2,1.6,.4,1) calc(1.95s + var(--el,0s)) both,vfly1 .62s cubic-bezier(.42,0,.9,.55) calc(2.18s + var(--el,0s)) both,vbnc1 .34s cubic-bezier(.3,.7,.4,1) calc(2.8s + var(--el,0s)) both,vsink1 .2s ease-in calc(3.14s + var(--el,0s)) forwards}
+@keyframes vpop1{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes vfly1{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes vbnc1{0%{transform:scale(1.05,.92)}30%{transform:translateY(-16px)}60%{transform:translateY(-18px)}100%{transform:translateY(0)}}
+@keyframes vsink1{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(10px) scale(.35)}}
+.vspin{position:absolute;inset:0;perspective:320px}
+.vface{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 0 0 5px #f2b42c,inset 0 0 0 6px rgba(255,255,255,.35),0 8px 16px -8px rgba(0,0,0,.65);font:800 20px var(--uif);color:#4a2f00}
+.vface::after{content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-15deg)}
+.live .vface{animation:vsp1 .62s cubic-bezier(.3,.4,.5,1) calc(2.18s + var(--el,0s)) both}.live .vface::after{animation:vfsh .62s linear calc(2.18s + var(--el,0s)) both}
+@keyframes vsp1{from{transform:rotateY(0) rotateZ(-15deg)}to{transform:rotateY(1440deg) rotateZ(0)}}@keyframes vfsh{to{left:140%}}
+.vtcard.v-gold.live{animation:tilein .45s cubic-bezier(.3,1.5,.5,1) both,vthud .35s calc(.22s + var(--el,0s)),vsoft .6s ease-out calc(3.2s + var(--el,0s))}
+@keyframes vsoft{35%{box-shadow:0 0 0 1px #ffcf3f,0 12px 50px -6px rgba(255,207,63,.85)}}
+/* ---- dividir: muitas pessoas ---- */
+.vtcard.vg{padding-top:84px}
+.vstack.sp{justify-content:center;row-gap:22px;transition:padding .4s}
+.vstack.sp.spread{flex-wrap:wrap;max-width:calc(var(--per) * 38px + 6px)}
+.vstack.sp.spread{padding-bottom:14px}
+.vstack.sp.spread .vsa.rs{margin-left:0}
+.vbadge{position:absolute;left:50%;top:100%;right:auto;margin-top:3px;transform:translateX(-50%);font:800 10.5px var(--uif);color:#0b2a17;background:#57e389;border-radius:99px;padding:0 5px;white-space:nowrap}
+.vbadge.pop{animation:vbadge2 .4s cubic-bezier(.2,1.8,.4,1) both}@keyframes vbadge2{from{transform:translateX(-50%) scale(0)}}
+.vstack.spread .vsa{margin-left:8px}
+.vcoin{width:18px;height:18px;margin:-9px;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 0 3.5px #f2b42c,0 4px 10px -4px rgba(0,0,0,.6)}
+/* ---- correção: linha por resposta ---- */
+.crow{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.crow.me{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.crow.x .ctop .cw,.crow.x .ctop .mav{opacity:.5}.crow.x .cw b{text-decoration:line-through;text-decoration-thickness:2px}
+.crow.hl{border-color:var(--accent);animation:chl 1.2s ease-out 2}
+@keyframes chl{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 85%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.ctop{display:flex;align-items:center;gap:10px;min-height:40px}
+.ctop .mav{width:32px;height:32px;flex:none}
+.cw{flex:1;min-width:0;display:flex;flex-direction:column}
+.cw small{font:600 12px var(--uif);color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw b{font:800 19px/1.15 'Bricolage Grotesque',var(--uif);color:var(--tx);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.cchip{flex:none;max-width:46%;font:800 10.5px var(--uif);letter-spacing:.05em;padding:4px 8px;border-radius:99px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-u{background:rgba(87,227,137,.16);color:#57c98a}.k-r{background:rgba(91,140,255,.18);color:#7d9fff}.k-x{background:rgba(255,107,107,.16);color:#ff7a7a}.k-b{background:var(--panel3);color:var(--tx3)}.k-g{background:rgba(255,207,63,.18);color:#e8b520}
+.cpt{flex:none;min-width:34px;text-align:right;font:800 18px var(--uif);color:var(--tx);font-variant-numeric:tabular-nums}
+.cpt.ov{color:var(--accent)}
+.crow .rbad{flex:none}
+.cctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cpts{display:flex;gap:4px;margin-right:auto}
+.cpts button{height:34px;min-width:44px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx2);font:800 13px var(--uif)}
+.cpts button.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent,#1a1204)}
+.cact{height:34px;max-width:100%;padding:0 11px;border-radius:99px;border:1px solid var(--line2);background:none;color:var(--tx2);font:700 12.5px var(--uif);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cact svg{width:15px;height:15px;flex:none}.cact.on{border-color:var(--accent);color:var(--accent)}
+.cact.j{border:1px dashed color-mix(in srgb,#ffb020 60%,transparent);background:color-mix(in srgb,#ffb020 14%,transparent);color:#e0a52e}
+.cpick{display:flex;flex-wrap:wrap;gap:6px}
+.cadj{font:700 11.5px var(--uif);color:var(--accent)}.cadj button{background:none;border:0;color:var(--tx2);font:700 11.5px var(--uif);text-decoration:underline;padding:0 0 0 4px}
+.cban{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 14%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);margin-bottom:2px}
+.cban svg{width:22px;height:22px;flex:none;color:var(--accent)}.cban b{display:block;font:700 13px var(--uif);color:var(--accent)}.cban span{font:500 13.5px var(--uif);color:var(--tx)}
+.cban.live{animation:cban .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cban{from{opacity:0;transform:translateY(-12px)}}
+/* ---- regras: opção única ---- */
+.mradio{display:flex;align-items:flex-start;gap:10px;width:100%;padding:11px 2px;text-align:left;background:none;border:0;color:var(--tx)}
+.mradio + .mradio{border-top:1px solid var(--line)}
+.mradio i{width:20px;height:20px;border-radius:50%;border:2px solid var(--tx3);flex:none;margin-top:1px}
+.mradio.on i{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px var(--panel2)}
+.mradio b{display:block;font:700 15px var(--uif)}.mradio small{display:block;font:500 12.5px var(--uif);color:var(--tx3)}
+.mradio:disabled{opacity:1}
+/* ---- jogo: quem já completou ---- */
+.mfill{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mfull{display:flex;align-items:center;gap:0;min-height:22px}.mfull .mav{width:20px;height:20px;margin-right:-5px;box-shadow:0 0 0 2px var(--ui)}
+.mfull small{margin-left:10px;font:700 11px var(--uif);color:#57c98a;white-space:nowrap}
+/* ---- STOP → Hora da verdade ---- */
+.stopfx.truth .sfx-t,.stopfx.truth .sfx-who,.stopfx.truth .sfx-next{animation:sfxout .45s cubic-bezier(.5,0,.8,.4) both}
+.stopfx.truth .sfx-ring{display:none}
+@keyframes sfxout{to{opacity:0;transform:translateY(-70px) scale(.9)}}
+.sfx-truth{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#2b1f0a,#0b0b0d 62%);opacity:0}
+.stopfx.truth .sfx-truth{animation:sfxin .6s .1s ease both}
+@keyframes sfxin{to{opacity:1}}
+.sfx-spot{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,173,42,.22),transparent 55%);opacity:0;animation:sfxin .9s .4s both}
+.sfx-fan{position:relative;width:200px;height:150px}
+.sfx-fan i{position:absolute;left:50%;top:0;width:96px;height:132px;margin-left:-48px;border-radius:14px;background:linear-gradient(160deg,#2a2a2e,#18181b);border:2px solid #ffad2a;box-shadow:0 12px 30px -8px rgba(0,0,0,.7);animation:sfxdeal .55s cubic-bezier(.2,1.4,.4,1) both}
+.sfx-fan i::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:800 42px 'Bricolage Grotesque',var(--uif);color:rgba(255,173,42,.45)}
+.sfx-fan i:nth-child(1){--r:-18deg;--x:-70px;animation-delay:.35s}.sfx-fan i:nth-child(2){--r:0deg;--x:0px;animation-delay:.45s}.sfx-fan i:nth-child(3){--r:18deg;--x:70px;animation-delay:.55s}
+@keyframes sfxdeal{from{transform:translateY(340px) rotate(0);opacity:0}to{transform:translateX(var(--x)) rotate(var(--r))}}
+.sfx-truth b{font:800 clamp(38px,12vw,58px)/1 'Bricolage Grotesque',var(--uif);text-align:center;background:linear-gradient(90deg,#ffad2a,#fff3d6,#ffad2a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sfxpop .6s .7s cubic-bezier(.2,1.5,.4,1) both,cergold 2.4s 1.3s linear infinite}
+@keyframes sfxpop{from{opacity:0;transform:scale(.6)}}
+.sfx-truth span{font:700 13px var(--uif);letter-spacing:.18em;text-transform:uppercase;color:#b6b1a8;animation:fadein .35s .95s both;max-width:86vw;text-align:center}
+.stopfx.out.truth{transition-duration:.45s}
+.stopfx.out .sfx-fan{transition:transform .45s cubic-bezier(.5,0,.7,.4),opacity .45s;transform:translateY(-40px) scale(1.3);opacity:0}
+/* ---- fim de jogo: pódio ---- */
+.cer{position:relative;margin:0 -4px}
+.cer *{animation-delay:calc(var(--a,0s) + var(--el,0s))!important}
+.cer-dim{--a:.1s}
+.cer.still *{animation:none!important}
+.cer-st{position:relative;height:388px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 26%,#3a2c0c 0%,#160f05 40%,#0e0e0f 74%);border:1px solid rgba(255,207,63,.18)}
+.cer-rays{position:absolute;left:50%;top:180px;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,110,.16) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);--a:1.2s;animation:cerrays 1s both,cerspin 22s linear infinite}
+@keyframes cerrays{from{opacity:0;scale:.4}}@keyframes cerspin{to{rotate:360deg}}
+.cer-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(255,240,190,.9),transparent 55%);opacity:0;--a:1.25s;animation:cerflash .7s both}
+@keyframes cerflash{20%{opacity:1}100%{opacity:0}}
+.cer-dim{position:absolute;inset:0;background:#000;opacity:0;z-index:5;pointer-events:none;animation:cerundim 1.3s .1s both}
+@keyframes cerundim{0%{opacity:1}70%{opacity:.85}100%{opacity:0}}
+.cer-drum{position:absolute;left:0;right:0;top:46%;text-align:center;font:800 15px var(--uif);letter-spacing:.2em;text-transform:uppercase;color:#e9d9b0;z-index:6;opacity:0;pointer-events:none;animation:cerdrum 1.3s both}
+@keyframes cerdrum{0%{opacity:0;transform:scale(.9)}18%{opacity:1;transform:none}28%,46%,64%{transform:scale(1.04)}37%,55%{transform:scale(1)}74%{opacity:1}90%,100%{opacity:0;transform:scale(1.25)}}
+.cer-pod{position:absolute;left:0;right:0;bottom:0;height:372px;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:0 14px}
+.cer-col{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;max-width:116px;min-width:0;color:#f3efe6}
+.cer-col.c1{max-width:128px;z-index:3;--a:1.05s;animation:cerhero 3.3s cubic-bezier(.5,0,.2,1) both}
+.cer-col.c1{transform-origin:50% 112px}
+@keyframes cerhero{0%{transform:translateY(60px) scale(.2);opacity:0}18%{transform:translateY(34px) scale(1.7);opacity:1}62%{transform:translateY(34px) scale(1.62)}100%{transform:none}}
+.cer-col.c2{--a:3.6s;--sx:-160px;animation:cerside .7s cubic-bezier(.2,1.4,.4,1) both}.cer-col.c3{--a:3.85s;--sx:160px;animation:cerside .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cerside{from{transform:translateX(var(--sx));opacity:0}}
+.cer-crw{display:block;line-height:0}.cer-crw .crown{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.c1 .cer-crw{--a:1.75s;animation:cercrown .7s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes cercrown{0%{transform:translateY(-140px) rotate(-30deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.cer-ttl{font:800 9.5px var(--uif);letter-spacing:.2em;color:#ffcf3f;white-space:nowrap;--a:2.1s;animation:fadein .3s both}
+.cer-av .mav{width:var(--av);height:var(--av);font-size:calc(var(--av) * .42)}.cer-av .mav svg{width:52%;height:52%}
+.c1 .cer-av .mav{box-shadow:0 0 0 3px #0e0e0f,0 0 0 6px #ffcf3f,0 0 30px rgba(255,207,63,.7)}
+.c2.p1 .cer-av .mav,.c3.p1 .cer-av .mav{box-shadow:0 0 0 3px #0e0e0f,0 0 0 5px #ffcf3f,0 0 22px rgba(255,207,63,.55)}
+.c2.p2 .cer-av .mav,.c3.p2 .cer-av .mav{box-shadow:0 0 0 3px #0e0e0f,0 0 0 5px #d9dde3,0 0 18px rgba(217,221,227,.45)}
+.c3.p3 .cer-av .mav{box-shadow:0 0 0 3px #0e0e0f,0 0 0 5px #d6904f,0 0 18px rgba(214,144,79,.45)}
+.c1 .cer-av{--a:2.2s;animation:cerglow 2.4s ease-in-out infinite}
+@keyframes cerglow{50%{filter:drop-shadow(0 0 12px rgba(255,207,63,.65))}}
+.cer-nm{font:800 15px var(--uif);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c1 .cer-nm{font-size:17px;background:linear-gradient(90deg,#ffcf3f,#fff6d6,#ffcf3f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;--a:1.6s;animation:cergold 2.5s linear infinite}
+@keyframes cergold{to{background-position:-200% 0}}
+.cer-pt{font:800 14px var(--uif);min-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p1 .cer-pt{color:#ffcf3f}.p2 .cer-pt{color:#d9dde3}.p3 .cer-pt{color:#e8a46b}
+.cer-ped{position:relative;width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;transform-origin:bottom;overflow:hidden;margin-top:2px}
+.cer-ped span{font:800 34px 'Bricolage Grotesque',var(--uif)}
+.cer-ped::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:cershine 1.2s ease-out calc(4.6s + var(--el,0s)) both}
+@keyframes cershine{to{left:130%}}
+.c1 .cer-ped{height:132px;--a:4.1s;animation:cerrise .6s cubic-bezier(.2,1.3,.4,1) both}
+.c2 .cer-ped{height:96px;--a:3.9s;animation:cerrise .6s cubic-bezier(.2,1.3,.4,1) both}
+.c3 .cer-ped{height:70px;--a:4.15s;animation:cerrise .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes cerrise{from{transform:scaleY(0)}}
+.p1 .cer-ped{background:linear-gradient(#5a4310,#2a1f08);color:#ffcf3f;border:1px solid rgba(255,207,63,.45)}.p2 .cer-ped{background:linear-gradient(#4a4e55,#24262a);color:#e6e9ee;border:1px solid rgba(230,233,238,.35)}.p3 .cer-ped{background:linear-gradient(#5a3518,#2a1a0c);color:#e8a46b;border:1px solid rgba(214,144,79,.45)}
+.cer-col.me .cer-nm::after{content:"você";margin-left:5px;font:800 8.5px var(--uif);letter-spacing:.08em;text-transform:uppercase;vertical-align:2px;-webkit-text-fill-color:#f3efe6;opacity:.7}
+.cer-tw{position:absolute;left:50%;top:86px;width:8px;height:8px;margin:-4px;transform:translate(var(--x),var(--y));background:#fff6d6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;--a:calc(2.4s + var(--w));animation:certw 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes certw{0%,100%{opacity:0;scale:.3}50%{opacity:1;scale:1.2}}
+.cer-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.cer-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);--a:var(--d);animation:cerup .45s cubic-bezier(.2,1.3,.4,1) both}
+.cer-row.me{border-color:color-mix(in srgb,var(--accent) 70%,transparent)}
+.cer-row .pos{width:18px;color:var(--tx3);font-weight:800}.cer-row .mav{width:30px;height:30px}.cer-row b{flex:1;font:700 15px var(--uif);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cer-row i{font:800 15px var(--uif);font-style:normal;white-space:nowrap}
+@keyframes cerup{from{opacity:0;transform:translateY(16px)}}
+.aw-sec{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.aw-h{font:800 12px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3);margin:0 2px 2px;animation:cerup .45s calc(5.5s + var(--el,0s)) both}
+.cer.still ~ .aw-sec *,.cer.still ~ .aw-sec .aw-h{animation:none!important}
+.aw{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 14%,var(--panel2)),var(--panel2) 60%);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);animation:awin .55s cubic-bezier(.2,1.3,.4,1) calc(var(--d) + var(--el,0s)) both}
+@keyframes awin{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.aw-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}.aw-ic svg{width:22px;height:22px}
+.aw-tx{flex:1;min-width:0}.aw-tx small{display:block;font:800 10.5px var(--uif);letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.aw-tx b{display:block;font:800 18px 'Bricolage Grotesque',var(--uif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-tx span{display:block;font:500 13px var(--uif);color:var(--tx2)}
+.aw-av{display:flex;flex:none}.aw-av .mav{width:30px;height:30px;margin-left:-8px;box-shadow:0 0 0 2px var(--panel2)}
 .srow .sbtn{width:30px;height:30px;flex:none}
 .srow .sr small{color:var(--tx3);font-weight:700}
 .rrow{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
@@ -3277,7 +3530,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 43')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 46')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3784,7 +4037,7 @@ function balPaint(row){
   const b = row.firstChild;
   b.style.setProperty('--c', c0); b.style.setProperty('--oc', lum(c0) > .45 ? '#161616' : '#ffffff');
   const solid = (S.g.balS || 'fala') === 'fala' || (S.g.balS || 'fala') === 'live';
-  const avs = pls.slice(0, 3).map(p => { const c = /^#[0-9a-f]{6}$/i.test(p.accent || '') ? p.accent : '#ffad2a', k = lum(c) > .45 ? '#161616' : '#fff'; return `<span class="av" style="background:${solid ? (lum(c0) > .45 ? '#161616' : '#fff') : c};color:${solid ? c : k}">${avatarHTML(p)}</span>`; }).join('');
+  const avs = pls.slice(0, 3).map(p => { const c = /^#[0-9a-f]{6}$/i.test(p.accent || '') ? p.accent : '#ffad2a', k = lum(c) > .78 ? '#161616' : '#fff'; return `<span class="av" style="background:${solid ? (lum(c0) > .45 ? '#161616' : '#fff') : c};color:${solid ? c : k}">${avatarHTML(p)}</span>`; }).join('');
   b.firstChild.innerHTML = `<span class="avg">${pls.length > 1 ? avs : `<span class="av">${avatarHTML(pls[0])}</span>`}</span><span class="tx"><b>${balNames(pls)}</b> ${row._text}</span>`;
 }
 function balRetire(row, fast){
@@ -3903,6 +4156,7 @@ function meCard(){ const p = P(); return {id: myId(), name: p.name || 'Jogador',
 let G = null, modeMin = false;
 const MV = {tab:'cats', ans:{}, ansKey:'', sel:null, letterShown:'', key:''};
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const CAT_BANK = ['Time de futebol','Instrumento musical','Bebida','Esporte','Doce ou sobremesa','Personagem','Celebridade','Cantor ou banda','Música','Desenho animado','Jogo','App ou site','Super-herói ou vilão','Carro ou moto','Peça de roupa','Coisa da cozinha','Coisa do banheiro','Coisa que tem na praia','Coisa que leva na mala','Brinquedo','Flor ou planta','Inseto','Bicho de estimação','Comida de festa','Tempero','Remédio','Doença','Xingamento leve','Desculpa para faltar','Motivo de briga','Presente ruim','Coisa que dá medo','Coisa grudenta','Coisa redonda','Coisa vermelha','Lugar para um encontro','País para viajar','Capital','Rio, mar ou lago','Mitologia ou lenda','Palavra em inglês','Verbo','Adjetivo','Nome de cachorro','Apelido','Novela','Programa de TV','Youtuber ou influencer','Marca de comida','Loja','Profissão estranha','Coisa que faz barulho','Coisa que tem no céu','Gíria','Hobby','Dança','Comida de vó','Coisa de escritório','Signo ou planeta','Emoji'];
 const DEF_CATS = ['Nome','Animal','Cidade, estado ou país','Fruta, verdura ou legume','Objeto','Cor','Marca','Profissão','Comida','Filme ou série','Parte do corpo','Minha sogra é…'];
 const FISH = '<path d="M2.5 12c3.4-4.6 9.4-6 14.2 0-4.8 6-10.8 4.6-14.2 0z"/><path d="M16.7 12l4.8-3.6v7.2zM7.6 11v.01"/>';
 const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write'));
@@ -3944,7 +4198,7 @@ const gOnline = id => gPlayers().some(p => p.id === id);
 /* todos que já jogaram esta partida (quem saiu continua no placar e pode ser ajustado) */
 function gAll(){ return [...new Set([...gPlayers().map(p => p.id), ...Object.keys((G && G.cards) || {}), ...Object.keys((G && G.fish) || {})])]; }
 function avChip(id, extra){ const r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
-  return `<span class="mav" style="--c:${c};--oc:${lum(c) > .45 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>${extra || ''}`; }
+  return `<span class="mav" style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>${extra || ''}`; }
 function act(a){ if (NET.role === 'host') gameAct(myId(), a); else if (NET.role === 'guest') hostSend({k:'ga', a}); }
 function gPush(){ setTimeout(renderScoreTag, 0); if (G){ G.cards ||= {}; for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'game') syncSheet(); }
 
@@ -3955,7 +4209,9 @@ function startMode(kind){
   if (kind === 'stop'){
     // regras salvas da última partida: categorias aprovadas voltam já aprovadas, decisões do anfitrião continuam
     const cats = sv && sv.cats ? sv.cats.map(c => ({id: c.id, name: c.name, by:[], yes:[], no:[], st: c.st || 'auto', def: c.def})) : DEF_CATS.map((name, i) => ({id:'d' + i, name, by:[], yes:[], no:[], st:'auto', def: i < 6}));
-    G = {mode:'stop', phase:'setup', cats, out: sv ? sv.out.slice() : ['K','W','X','Y'], lv:{}, cfg: Object.assign({ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand'}, sv && sv.cfg), used:[], round:0, totals:{}, swap:[], swapped:0};
+    // o que a sessão já viu (votos e palavras de cada um) continua de uma partida para a outra
+    const book = G && G.mode === 'stop' && G.book ? G.book : {v:{}, u:{}, sep:{}, g:0}; book.g++;
+    G = {mode:'stop', phase:'setup', cats, out: sv ? sv.out.slice() : ['K','W','X','Y'], lv:{}, cfg: Object.assign({ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true}, sv && sv.cfg), used:[], round:0, totals:{}, swap:[], swapped:0, book, stats:{}};
   }
   if (kind === 'fluxo') G = {mode:'fluxo', phase:'setup', cfg: Object.assign({pool: Math.max(12, n * 6), tie:'none'}, sv && sv.cfg, {uniq2: !!(sv && sv.cfg && sv.cfg.uniq2v2)}), fish:{}, round:0, left:0};
   modeMin = false; closeSheet(); gPush();
@@ -4005,33 +4261,47 @@ function gameAct(from, a){
       const i = G.swap.indexOf(from); if (i >= 0) G.swap.splice(i, 1); else G.swap.push(from);
       if (G.swap.length >= half(n)) drawLetter(true);
     }
-    else if (a.t === 'go' && host && G.phase === 'draw'){ G.phase = 'play'; G.ans = {}; G.radj = {}; G.seq = null; G.used.push(G.letter); G.round++; G.stopBy = null; if (G.cfg.time) startTimer(G.cfg.time * 1000); else stopTimer(); }
-    else if (a.t === 'ans' && G.ans && (G.phase === 'play' || G.phase === 'stopping' || G.phase === 'collect')){ G.ans[from] = a.a; saveHostSess(); return; }
+    else if (a.t === 'go' && host && G.phase === 'draw'){ G.phase = 'play'; G.ans = {}; G.radj = {}; G.seq = null; G.used.push(G.letter); G.round++; G.stopBy = null; G.full = []; G.firstFull = null; G.force = {}; G.corr = null; G.vtOver = -1; if (G.cfg.time) startTimer(G.cfg.time * 1000); else stopTimer(); }
+    else if (a.t === 'ans' && G.ans && (G.phase === 'play' || G.phase === 'stopping' || G.phase === 'collect')){
+      G.ans[from] = a.a;
+      // quem já preencheu tudo aparece para a mesa (só avisa quando muda)
+      const full = G.final.every((_, i) => String((a.a || {})[i] || '').trim()), had = (G.full ||= []).includes(from);
+      if (G.phase === 'play' && full !== had){ if (full){ G.full.push(from); if (!G.firstFull) G.firstFull = from; } else G.full = G.full.filter(x => x !== from); gPush(); return; }
+      saveHostSess(); return; }
     else if (a.t === 'stop' && G.phase === 'play'){ stopNow(from); return; }
     else if (a.t === 'hstop' && host && G.phase === 'play'){ stopNow('host'); return; }
     else if (a.t === 'bad' && G.phase === 'review'){ const k = a.k, m = G.marks[k] ||= {bad:[], ov:null}; if (k.split('|')[0] === from) return; const i = m.bad.indexOf(from); if (i >= 0) m.bad.splice(i, 1); else m.bad.push(from); }
     else if (a.t === 'link' && G.phase === 'review'){
       const l = (G.links ||= {})[a.k] ||= {eq:[], neq:[], host:null};
-      if (host){ l.host = l.host === a.eq ? null : a.eq; }
+      if (host){
+        // o anfitrião junta (ou separa) a resposta de todo o grupo igual, não só de uma pessoa
+        const [ci0, x0, y0] = a.k.split('|'), gy = voteGroup(+ci0, y0).filter(z => z !== x0), gx = a.eq ? voteGroup(+ci0, x0).filter(z => !gy.includes(z)) : [x0];
+        gx.forEach(p => gy.forEach(q => { if (p !== q){ const pk = pairKey(+ci0, p, q); ((G.links[pk] ||= {eq:[], neq:[], host:null})).host = a.eq; } }));
+        const [ci, x, y] = a.k.split('|'), tx = String((G.ans[x] || {})[ci] || ''), ty = String((G.ans[y] || {})[ci] || ''), eq = linkState(a.k) ?? sameT(tx, ty);
+        corrNote(+ci, `“${tx}” (${gName(x)}) e “${ty}” (${gName(y)}) ${eq ? 'agora contam como a mesma resposta' : 'agora contam como respostas diferentes'}.`, [x + '|' + ci, y + '|' + ci]); }
       else { const mine = a.eq ? l.eq : l.neq, other = a.eq ? l.neq : l.eq; const i = mine.indexOf(from); if (i >= 0) mine.splice(i, 1); else { mine.push(from); const j = other.indexOf(from); if (j >= 0) other.splice(j, 1); } }
     }
     else if (a.t === 'vote' && G.phase === 'review' && G.seq){
-      const k = String(a.k || ''); if (k.split('|')[0] === from) return;
+      const k = String(a.k || ''), [kid, kci] = k.split('|'); if (voteExcl(+kci, kid).includes(from)) return;
       const m = G.marks[k] ||= {bad:[], ok:[], ov:null}; m.ok ||= [];
       const was = m.ok.includes(from) ? 1 : m.bad.includes(from) ? -1 : 0;
       m.ok = m.ok.filter(x => x !== from); m.bad = m.bad.filter(x => x !== from);
       if (was !== a.v) (a.v > 0 ? m.ok : m.bad).push(from);
       gPush(); voteMaybeAdvance(); return;
     }
-    else if (a.t === 'si' && host && G.phase === 'review' && G.seq){ clearTimeout(voteAdvT); voteAdvT = 0; voteAdvSi = -1; G.si = Math.max(0, Math.min(G.seq.length, G.si + a.d)); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); voteMaybeAdvance(); return; }
+    else if (a.t === 'si' && host && G.phase === 'review' && G.seq){ clearTimeout(voteAdvT); voteAdvT = 0; voteAdvSi = -1; G.si = a.d > 0 ? siNext(G.si) : siPrev(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); voteMaybeAdvance(); return; }
     else if (a.t === 'radj' && host && G.phase === 'summary'){ G.radj ||= {}; G.radj[a.id] = (G.radj[a.id] || 0) + a.d; }
     else if (a.t === 'pi' && host && G.phase === 'review'){ G.pi = Math.max(0, Math.min(G.porder.length, G.pi + a.d)); if (G.pi >= G.porder.length) G.phase = 'summary'; }
-    else if (a.t === 'ov' && host && G.phase === 'review'){ const m = G.marks[a.k] ||= {bad:[], ov:null}; m.ov = a.v; }
+    else if (a.t === 'ov' && host && G.phase === 'review'){ const was = rowOf(a.k); const m = G.marks[a.k] ||= {bad:[], ov:null}; m.ov = a.v; const now = rowOf(a.k);
+      if (was && now) corrNote(+a.k.split('|')[1], `“${was.t}” (${gName(was.id)}): ${was.pts} → ${now.pts} pts.`, [a.k]); }
+    else if (a.t === 'force' && host && G.phase === 'review'){ G.force ||= {}; if (a.v) G.force[a.k] = a.v; else delete G.force[a.k]; const r = rowOf(a.k);
+      if (r) corrNote(+a.k.split('|')[1], a.v === 'ok' ? `“${r.t}” (${gName(r.id)}) foi devolvida: agora vale ${r.pts}.` : `“${r.t}” (${gName(r.id)}) voltou a ser anulada.`, [a.k]); }
     else if (a.t === 'ci' && host && G.phase === 'review'){ G.ci = Math.max(0, Math.min(G.final.length, G.ci + a.d)); if (G.ci >= G.final.length) G.phase = 'summary'; }
     else if (a.t === 'back' && host && G.phase === 'summary'){ G.phase = 'review'; G.ci = G.final.length - 1; G.pi = (G.porder || []).length - 1; if (G.seq) G.si = G.seq.length - 1; }
     else if ((a.t === 'next' || a.t === 'finish') && host && G.phase === 'summary'){
       const r = stopScores(), adj = G.radj || {};
       for (const id in adj) if (!(id in r.tot)) r.tot[id] = 0;
+      stopCommit(r, adj);
       for (const id in r.tot){ const v = r.tot[id] + (adj[id] || 0); G.totals[id] = (G.totals[id] || 0) + v; NET.scores[id] = (NET.scores[id] || 0) + v; }
       G.radj = {};
       if (a.t === 'finish'){ G.phase = 'end'; G.v0 = Date.now(); } else { G.phase = 'draw'; G.swap = []; drawLetter(); }
@@ -4045,7 +4315,7 @@ function gameAct(from, a){
     else if (a.t === 'start' && host && G.phase === 'setup'){ if (!G.cfg.poolMan) G.cfg.pool = fishSuggest(n); saveModeRules(); G.left = G.cfg.pool; G.hist = []; G.round = 1; G.fish = {}; G.phase = 'write'; newRound(); }
     else if (a.t === 'move' && host && G.phase === 'judge'){
       for (const g of G.groups){ const i = g.ids.indexOf(a.id); if (i >= 0) g.ids.splice(i, 1); }
-      if (a.to === 'new') G.groups.push({label: (G.ans[a.id] || '—'), ids:[a.id]}); else { const g = G.groups[a.to]; if (g) g.ids.push(a.id); }
+      if (a.to === 'new') G.groups.push({label: (G.ans[a.id] || '–'), ids:[a.id]}); else { const g = G.groups[a.to]; if (g) g.ids.push(a.id); }
       G.groups = G.groups.filter(g => g.ids.length); G.fov = {};
     }
     else if (a.t === 'fov' && host && G.phase === 'judge'){ G.fov[a.id] = a.v; }
@@ -4126,8 +4396,16 @@ function voteSeq(){
    O anfitrião pode sempre tocar em Próximo. */
 const offSeen = {};
 const VOTE_GRACE = 45000;
-function voteVoters(author, all){
-  const ids = [...new Set([...(G.porder || []), ...gPlayers().filter(p => !p.spect).map(p => p.id)])].filter(id => id !== author);
+const voteCand = () => [...new Set([...(G.porder || []), ...gPlayers().filter(p => !p.spect).map(p => p.id)])];
+/* quem escreveu a mesma resposta não vota nela; se todo mundo escreveu igual, todos votam */
+function voteGroup(ci, id){
+  const L = (G.letter || '').toLowerCase(), t = String((G.ans[id] || {})[ci] || '').trim();
+  return (G.porder || []).filter(o => { if (o === id) return true; const u = String((G.ans[o] || {})[ci] || '').trim(); return u && normT(u)[0] === L && sameAns(ci, {id, t}, {id: o, t: u}); });
+}
+function voteExcl(ci, id){ const g = voteGroup(ci, id); if (!g.includes(id)) g.push(id); return voteCand().every(x => g.includes(x)) ? [] : g; }
+function voteVoters(excl, all){
+  if (!Array.isArray(excl)) excl = [excl];
+  const ids = voteCand().filter(id => !excl.includes(id));
   const now = Date.now();
   return ids.filter(id => {
     if (gOnline(id)){ delete offSeen[id]; return true; }
@@ -4135,7 +4413,26 @@ function voteVoters(author, all){
     return all || now - offSeen[id] < VOTE_GRACE;
   });
 }
-function voteDone(k, author){ const m = (G.marks || {})[k] || {}; return voteVoters(author).every(id => (m.ok || []).includes(id) || (m.bad || []).includes(id)); }
+function voteDone(k, excl){ const m = (G.marks || {})[k] || {}; return voteVoters(excl).every(id => (m.ok || []).includes(id) || (m.bad || []).includes(id)); }
+/* resposta já decidida em outra rodada da sessão: não vota de novo */
+function voteMemo(ci, id){
+  if (G.cfg.mem === false) return null;
+  const m = (G.marks || {})[id + '|' + ci] || {}; if ((m.ok || []).length || (m.bad || []).length) return null;
+  return memV(ci, String((G.ans[id] || {})[ci] || '').trim());
+}
+/* respostas iguais à anterior na fila nem aparecem: a primeira decide por todas */
+function siNext(si){ si++; while (G.seq[si] && !G.seq[si].recap && voteCanon(G.seq[si].ci, G.seq[si].id)) si++; return Math.min(G.seq.length, si); }
+function siPrev(si){ si--; while (si > 0 && G.seq[si] && !G.seq[si].recap && voteCanon(G.seq[si].ci, G.seq[si].id)) si--; return Math.max(0, si); }
+/* tempo para votar: quando acaba, valem os votos dados e segue */
+let vtT = 0, vtSi = -1;
+function voteArm(){
+  const ok = NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq;
+  const it = ok && G.seq[G.si];
+  if (!ok || !it || it.recap || !G.cfg.vtime || voteCanon(it.ci, it.id) || voteMemo(it.ci, it.id)){ if (!ok || vtSi !== (G && G.si)){ clearTimeout(vtT); vtT = 0; vtSi = ok ? G.si : -1; } return; }
+  if (vtSi === G.si && (vtT || G.vtOver === G.si)) return;
+  clearTimeout(vtT); vtSi = G.si; const si = G.si;
+  vtT = setTimeout(() => { vtT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.vtOver = si; gPush(); voteMaybeAdvance(); } }, G.cfg.vtime * 1000);
+}
 let voteIv = 0;
 function voteWatch(){
   if (voteIv) return;
@@ -4144,10 +4441,12 @@ function voteWatch(){
 let voteAdvT = 0, voteAdvSi = -1;
 function voteMaybeAdvance(){
   const it = G.seq && G.seq[G.si]; if (!it || it.recap) return;
-  const ck = voteCanon(it.ci, it.id), k = ck || (it.id + '|' + it.ci);
-  if (!ck && !voteDone(k, it.id)) return;
+  const ck = voteCanon(it.ci, it.id), k = ck || (it.id + '|' + it.ci), memo = !ck && voteMemo(it.ci, it.id);
+  if (!ck && !memo && G.vtOver !== G.si && !voteDone(k, voteExcl(it.ci, it.id))) return;
+  // zerada ou bônus: espera a animação dos pontos terminar
+  const r = rowOf(it.id + '|' + it.ci), slow = r && r.st === 'ok' && (r.zero || r.bon || (voteGroup(it.ci, it.id).length > 1 && G.cfg.rep < G.cfg.uniq));
   const si = G.si; if (voteAdvSi === si && voteAdvT) return; clearTimeout(voteAdvT); voteAdvSi = si;
-  voteAdvT = setTimeout(() => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.si++; if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }, ck ? 2200 : 1700);
+  voteAdvT = setTimeout(() => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.si = siNext(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }, ck ? 2200 : slow ? (r.bon ? 5400 : 4000) : memo ? 2600 : 1900);
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
@@ -4155,7 +4454,7 @@ function stopNow(by){
   setTimeout(() => {
     if (!G || G.phase !== 'stopping') return;
     G.phase = 'collect'; gPush();
-    setTimeout(() => { if (!G || G.phase !== 'collect') return; G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; gPush(); }, 1600);
+    setTimeout(() => { if (!G || G.phase !== 'collect') return; G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
   }, 3000);
 }
 /* pontos da rodada: em branco ou letra errada 0; anulada pela maioria 0; repetida e única conforme a regra */
@@ -4200,18 +4499,72 @@ function stopScores(){
   G.final.forEach((cat, ci) => {
     const rows = ids.map(id => {
       const t = String((G.ans[id] || {})[ci] || '').trim(), ck = G.seq ? voteCanon(ci, id) : null;
-      const m = Object.assign({bad:[], ov:null}, (G.marks || {})[ck || (id + '|' + ci)] || {}, {ov: ((G.marks || {})[id + '|' + ci] || {}).ov ?? null});
-      let st = 'ok', why = '';
+      const m = Object.assign({bad:[], ok:[], ov:null}, (G.marks || {})[ck || (id + '|' + ci)] || {}, {ov: ((G.marks || {})[id + '|' + ci] || {}).ov ?? null});
+      const fz = (G.force || {})[id + '|' + ci] || null;
+      let st = 'ok', why = '', ann = false, mem = null;
       if (!t){ st = 'x'; why = 'em branco'; }
       else if (normT(t)[0] !== L){ st = 'x'; why = `não começa com ${G.letter}`; }
-      else if (annulled(m, ids.length)){ st = 'x'; why = 'anulada'; }
-      return {id, t, st, why, bad: m.bad, ov: m.ov};
+      else if (fz){ if (fz === 'no'){ st = 'x'; why = 'anulada pelo anfitrião'; ann = true; } }
+      else {
+        mem = !(m.bad.length || (m.ok || []).length) && G.cfg.mem !== false ? memV(ci, t) : null;
+        if (mem === 'no'){ st = 'x'; why = 'anulada em rodada anterior'; ann = true; }
+        else if (annulled(m, ids.length)){ st = 'x'; why = 'anulada'; ann = true; }
+      }
+      return {id, t, st, why, ann, mem, fz, bad: m.bad, ok: m.ok || [], ov: m.ov, dup: [], near: []};
     });
     rows.forEach(r => { if (r.st !== 'ok') return; r.dup = rows.filter(o => o !== r && o.st === 'ok' && sameAns(ci, r, o)).map(o => o.id); r.near = rows.filter(o => o !== r && o.st === 'ok' && nearAns(ci, r, o)).map(o => o.id); });
-    rows.forEach(r => { r.auto = r.st !== 'ok' ? 0 : (r.dup.length ? G.cfg.rep : G.cfg.uniq); r.pts = r.ov != null ? r.ov : r.auto; tot[r.id] += r.pts; });
+    rows.forEach(r => {
+      r.base = r.dup.length ? G.cfg.rep : G.cfg.uniq;
+      // palavra repetida na sessão: zera ou, na regra do bônus, a diferente ganha extra
+      r.prev = r.st === 'ok' && G.cfg.rule === 'zero' ? prevUse(r.id, ci, r.t) : null;
+      r.zero = !!r.prev;
+      r.bon = r.st === 'ok' && G.cfg.rule === 'bonus' && hadLetter(r.id, ci) && !prevUse(r.id, ci, r.t) ? (G.cfg.bonus || 3) : 0;
+      if (r.bon){ const e = (((((G.book || {}).u || {})[r.id]) || {})[catK(ci)] || []).filter(e => e.k[0] === L).pop(); r.before = e ? (e.t || e.k) : ''; }
+      r.auto = r.st !== 'ok' || r.zero ? 0 : r.base + r.bon; r.pts = r.ov != null ? r.ov : r.auto; tot[r.id] += r.pts; });
     res.push(rows);
   });
   return {res, tot};
+}
+const catK = ci => normT(G.final[ci]);
+function rowOf(k){ const [id, ci] = String(k).split('|'); const r = stopScores().res[+ci]; return r && r.find(x => x.id === id); }
+const sepHas = (ci, a, b) => (((G.book || {}).sep || {})[catK(ci)] || []).includes([normT(a), normT(b)].sort().join('|'));
+/* veredito guardado na sessão para esta categoria (mesma palavra ou mesma grafia-base, se não foram separadas) */
+function memV(ci, t){
+  const v = ((G.book || {}).v || {})[catK(ci)]; if (!v || !t) return null;
+  const k = normT(t); if (v[k]) return v[k];
+  for (const x in v) if (coreT(x) === coreT(t) && !sepHas(ci, x, t)) return v[x];
+  return null;
+}
+function prevUse(id, ci, t){
+  const u = ((((G.book || {}).u || {})[id]) || {})[catK(ci)]; if (!u || !t) return null;
+  const k = normT(t); return u.find(e => e.k === k || (coreT(e.k) === coreT(t) && !sepHas(ci, e.k, t))) || null;
+}
+const hadLetter = (id, ci) => (((((G.book || {}).u || {})[id]) || {})[catK(ci)] || []).some(e => e.k[0] === (G.letter || '').toLowerCase());
+const prevLabel = e => e.g === (G.book || {}).g ? `na rodada ${e.r}` : 'numa partida anterior';
+/* correção do anfitrião: todos veem o que mudou */
+function corrNote(ci, msg, ks){ G.corr = {n: ((G.corr && G.corr.n) || 0) + 1, ci, msg, ks}; }
+/* fim da rodada: guarda votos, palavras de cada um e números para os destaques */
+function stopCommit(r, adj){
+  const B = G.book ||= {v:{}, u:{}, sep:{}, g:1}, L = (G.letter || '').toLowerCase(), st = G.stats ||= {};
+  const S = id => st[id] ||= {uq:0, same:0, ann:0, blank:0, bon:0, zero:0, stop:0, fast:0, best:0, long:'', climb:0};
+  r.res.forEach((rows, ci) => { const cat = catK(ci);
+    rows.forEach(row => { const s = S(row.id);
+      if (!row.t){ s.blank++; return; }
+      if (normT(row.t)[0] !== L) return;
+      (B.v[cat] ||= {})[normT(row.t)] = row.st === 'ok' ? 'ok' : 'no';
+      if (row.st !== 'ok'){ s.ann++; return; }
+      ((B.u[row.id] ||= {})[cat] ||= []).push({k: normT(row.t), t: row.t, r: G.round, g: B.g});
+      if (row.dup.length) s.same++; else s.uq++;
+      if (row.zero) s.zero++; if (row.bon) s.bon++;
+      if (row.t.length > s.long.length) s.long = row.t;
+    });
+    rows.forEach(a => rows.forEach(b => { if (a.id < b.id && a.t && b.t && linkState(pairKey(ci, a.id, b.id)) === false){ const p = [normT(a.t), normT(b.t)].sort().join('|'); (B.sep[cat] ||= []).includes(p) || B.sep[cat].push(p); } }));
+  });
+  if (G.stopBy && G.stopBy !== 'host') S(G.stopBy).stop++;
+  if (G.firstFull) S(G.firstFull).fast++;
+  const before = Object.keys(G.totals).sort((a, b) => G.totals[b] - G.totals[a]);
+  const after = [...new Set([...before, ...Object.keys(r.tot)])].sort((a, b) => ((G.totals[b] || 0) + (r.tot[b] || 0) + (adj[b] || 0)) - ((G.totals[a] || 0) + (r.tot[a] || 0) + (adj[a] || 0)));
+  for (const id in r.tot){ const s = S(id); s.best = Math.max(s.best, r.tot[id] + (adj[id] || 0)); const b = before.indexOf(id); if (G.round > 1 && b >= 0) s.climb = Math.max(s.climb, b - after.indexOf(id)); }
 }
 /* ---------- Segue o Fluxo ---------- */
 function fluxoGroups(list){
@@ -4266,6 +4619,14 @@ function fluxoAfterReveal(list){
 }
 
 /* ---------- desenho das telas ---------- */
+/* ideias de categoria: o anfitrião vê algumas e adiciona com um toque (vão para a votação) */
+function catIdeas(){
+  const have = new Set(G.cats.map(c => normT(c.name)));
+  const pool = CAT_BANK.filter(n => !have.has(normT(n)));
+  MV.ideaSeed ||= Math.floor(Math.random() * 1000);
+  const out = []; for (let i = 0; i < pool.length && out.length < 6; i++) out.push(pool[(MV.ideaSeed + i * 7) % pool.length]);
+  return [...new Set(out)];
+}
 const stepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-mcfg="${k}" data-d="-1">−</button><b>${txt != null ? txt : v}</b><button class="sbtn press" data-mcfg="${k}" data-d="1">+</button></div>`;
 function roundFlash(n){
   const el = document.createElement('div'); el.className = 'rflash'; el.innerHTML = `<span>Rodada</span><b>${n}</b>`;
@@ -4279,6 +4640,7 @@ function renderMode(){
   if (!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) stopFxHide();
   // alguém saiu no meio da votação: se os que ficaram já votaram, segue
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
+  voteArm();
   const show = modeOpen();
   if (modeEl.hidden !== !show && typeof refitVV === 'function') refitVV();
   modeEl.hidden = !show;
@@ -4320,6 +4682,7 @@ function stopHTML(){
       const shown = stopCats().map(c => c.id), rank = G.cfg.vote === 'rank';
       const yesI = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', noI = '<path d="M6 6l12 12M18 6 6 18"/>';
       body = `
+      ${host ? `<div class="cideas">${catIdeas().map(n => `<button class="press" data-idea="${esc(n)}">+ ${esc(n)}</button>`).join('')}<button class="press more" data-m="ideas">Outras ideias</button></div>` : ''}
       <form class="madd" data-m="catform"><input class="txt-in" id="catIn" maxlength="40" placeholder="Sugerir categoria" autocomplete="off" enterkeyhint="send"><button class="nbtn pri press" type="submit">Sugerir</button></form>
       ${host ? `<div style="margin-top:12px">${seg('mvote', [['yn','Sim ou Não'],['rank','Mais votadas']], rank ? 'rank' : 'yn')}</div>` : ''}
       ${(() => { const st = G.cats.map(c => { const stt = catState(c), inn = shown.includes(c.id); return c.st === 'in' ? 'in' : c.st === 'out' ? 'out' : stt === 'in' ? (inn ? 'in' : 'fila') : 'out'; });
@@ -4357,12 +4720,21 @@ function stopHTML(){
         <div class="mrow"><span>Resposta repetida</span>${host ? stepper('rep', G.cfg.rep, G.cfg.rep + ' pts') : `<b>${G.cfg.rep} pts</b>`}</div>
         <div class="mdesc">Em branco, com a letra errada ou anulada vale 0. Quem preencher tudo pode gritar STOP, e o tempo acaba para todos.</div>
       </div>
+      <div class="mgt">Palavras repetidas na sessão</div><div class="mgroup">
+        ${[['normal','Normal','Repetir uma resposta já dada em outra rodada vale normal.'],['zero','Repetiu, zerou','Resposta que você já deu antes na mesma categoria vale 0.'],['bonus','Bônus de criatividade',`Com uma letra que já saiu, resposta diferente da anterior ganha +${G.cfg.bonus || 3}.`]].map(([v, l, d]) => `<button class="mradio press ${(G.cfg.rule || 'normal') === v ? 'on' : ''}" ${host ? `data-mrule="${v}"` : 'disabled'}><i></i><span><b>${l}</b><small>${d}</small></span></button>`).join('')}
+        ${G.cfg.rule === 'bonus' ? `<div class="mrow"><span>Bônus</span>${host ? stepper('bonus', G.cfg.bonus || 3, '+' + (G.cfg.bonus || 3)) : `<b>+${G.cfg.bonus || 3}</b>`}</div>` : ''}
+      </div>
       <div class="mgt">Correção</div><div class="mgroup">
         <div class="mrow col"><span>Como corrigir</span>${host ? seg('mreview', [['cat','Lista por categoria'],['player','Uma por vez']], G.cfg.review || 'cat') : `<b>${pm ? 'uma resposta por vez' : 'lista por categoria'}</b>`}</div>
         <div class="mdesc">${pm ? 'Como na mesa: em cada categoria, um jogador por vez mostra o que escreveu e todos votam Vale ou Não vale. Quando todos votam, segue sozinho.' : 'Todas as respostas da categoria aparecem juntas; quem discordar contesta.'}</div>
         ${pm ? `<div class="mrow col"><span>Ordem dos jogadores</span>${host ? seg('morder', [['rand','Sorteio'],['alpha','A a Z'],['most','+ pontos'],['least','− pontos']], G.cfg.order || 'rand') : `<b>${{rand:'sorteio', alpha:'alfabética', most:'mais pontos primeiro', least:'menos pontos primeiro'}[G.cfg.order || 'rand']}</b>`}</div>` : ''}
         <div class="mrow col"><span>Empate na votação</span>${host ? seg('mtiev', [['ok','Vale'],['no','Anula'],['host','Anfitrião']], G.cfg.tieV || 'ok') : `<b>${{ok:'a resposta vale', no:'a resposta é anulada', host:'o voto do anfitrião decide'}[G.cfg.tieV || 'ok']}</b>`}</div>
         <div class="mdesc">${{ok:'No empate, a resposta vale.', no:'No empate, a resposta é anulada.', host:'No empate, o voto do anfitrião decide.'}[G.cfg.tieV || 'ok']}</div>
+        ${pm ? `<div class="mrow col"><span>Tempo para votar</span>${host ? seg('mvt', [['0','Sem limite'],['1','Com limite']], G.cfg.vtime ? '1' : '0') : `<b>${G.cfg.vtime ? G.cfg.vtime + ' s por resposta' : 'sem limite'}</b>`}</div>
+        ${host && G.cfg.vtime ? `<div class="mrow"><span>Por resposta</span>${stepper('vtime', G.cfg.vtime, G.cfg.vtime + ' s')}</div>` : ''}
+        ${G.cfg.vtime ? '<div class="mdesc">Quando o tempo acaba, contam os votos dados e segue.</div>' : ''}` : ''}
+        <div class="mrow"><span>Lembrar votos da sessão</span>${host ? tg('data-mtg="mem"', G.cfg.mem !== false) : `<b>${G.cfg.mem !== false ? 'sim' : 'não'}</b>`}</div>
+        <div class="mdesc">Resposta já votada em outra rodada, na mesma categoria, não é votada de novo. Grafias que o anfitrião juntou também contam; as separadas, não.</div>
       </div>
       <div class="mfoot">Categorias, letras e regras ficam salvas para a próxima partida.</div>
       ${host ? '<div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-m="reset">Voltar ao padrão</button></div>' : ''}`;
@@ -4384,82 +4756,115 @@ function stopHTML(){
     if (MV.ansKey !== G.round + G.letter){ MV.ans = Object.assign({}, (G.ans && G.ans[myId()]) || {}); MV.ansKey = G.round + G.letter; }
     return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
-      <div class="mf"><span class="mfill" id="mFill"></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stopbtn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
+      <div class="mf"><span class="mfill"><span id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stopbtn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
   }
   if (G.phase === 'review'){
-    const {res, tot} = stopScores(), byP = (G.cfg.review || 'cat') === 'player';
+    const {res} = stopScores(), byP = (G.cfg.review || 'cat') === 'player';
     const linkI = '<path d="M9 15l6-6M10.5 6.5l1.6-1.6a4 4 0 0 1 5.7 5.7l-1.6 1.6M13.5 17.5l-1.6 1.6a4 4 0 0 1-5.7-5.7l1.6-1.6"/>';
-    const rowHTML = (r, ci, label) => {
-      const me = r.id === myId(), k = r.id + '|' + ci, badMine = r.bad.includes(myId()), all = res[ci];
-      // ligações manuais pendentes ou aplicadas com este jogador
-      const chips = all.filter(o => o !== r && o.st === 'ok' && r.st === 'ok').map(o => {
-        const pk = pairKey(ci, r.id, o.id), l = (G.links || {})[pk], st = linkState(pk), auto = sameT(r.t, o.t), eq = st != null ? st : auto;
-        const myEq = l && l.eq.includes(myId()), myNeq = l && l.neq.includes(myId());
-        if (eq) return `<button class="lk ${st === true ? 'man' : ''}" data-link="${pk}" data-eq="0" title="Separar">≈ ${esc(gName(o.id))}${l && l.neq.length && st == null ? ` <i>separar? ${l.neq.length}</i>` : ''}${myNeq ? ' ✓' : ''}</button>`;
-        if (l && l.eq.length && st == null) return `<button class="lk pend ${myEq ? 'mine' : ''}" data-link="${pk}" data-eq="1">igual a ${esc(gName(o.id))}? <i>${l.eq.length}</i></button>`;
-        if (st == null && nearT(r.t, o.t)) return `<button class="lk near" data-link="${pk}" data-eq="1">parecida com “${esc(o.t)}” · juntar</button>`;
-        return '';
-      }).join('');
-      const others = all.filter(o => o !== r && o.st === 'ok' && r.st === 'ok' && !(linkState(pairKey(ci, r.id, o.id)) ?? sameT(r.t, o.t)));
-      const picking = MV.pick === k;
-      return `<div class="rrow ${r.st === 'x' ? 'x' : ''} ${me ? 'me' : ''}">${byP ? '' : avChip(r.id)}<div class="rt"><span class="rl">${label}</span><b>${r.t ? esc(r.t) : '<i>em branco</i>'}</b>
-        ${r.why ? `<span>${r.why}</span>` : ''}${chips ? `<span class="lks">${chips}</span>` : ''}
-        ${picking ? `<span class="lks pick">${others.length ? others.map(o => `<button class="lk opt" data-link="${pairKey(ci, r.id, o.id)}" data-eq="1">${esc(o.t)} <small>${esc(gName(o.id))}</small></button>`).join('') : '<small class="none">Nenhuma outra resposta para ligar</small>'}</span>` : ''}</div>
-        <div class="racts">${r.st === 'ok' && others.length ? `<button class="rbad press ${picking ? 'on' : ''}" data-pick="${k}" aria-label="Igual a outra">${svg(linkI, 1.9)}</button>` : ''}
-        ${!me && r.t ? `<button class="rbad press ${badMine ? 'on' : ''}" data-bad="${k}" aria-label="Contestar">${svg('<path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/>', 1.8)}${r.bad.length || ''}</button>` : ''}
-        <button class="rpts press ${r.ov != null ? 'ov' : ''}" ${host ? `data-ov="${k}" data-auto="${r.auto}" data-cur="${r.ov == null ? 'a' : r.ov}"` : 'disabled'}>${r.pts}</button></div></div>`;
+    const thumbI = '<path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/>';
+    const L = (G.letter || '').toLowerCase(); let corrLive = false;
+    // linha da correção: quem escreveu, o quê, a situação e os pontos; o anfitrião corrige ali mesmo
+    const corrRow = (r, ci, all) => {
+      const me = r.id === myId(), k = r.id + '|' + ci, okL = r.t && normT(r.t)[0] === L;
+      const names = ids => ids.map(id => esc(gName(id))).join(', ');
+      const chip = !r.t ? ['k-b', 'em branco'] : !okL ? ['k-b', 'letra errada'] : r.fz === 'no' ? ['k-x', 'anulada pelo anfitrião']
+        : r.why === 'anulada' ? ['k-x', byP ? `anulada ${r.bad.length}×${r.ok.length}` : `contestada (${r.bad.length})`] : r.ann ? ['k-x', 'anulada antes']
+        : r.zero ? ['k-x', 'já usada'] : r.bon ? ['k-g', `criativa +${r.bon}`] : r.dup.length ? ['k-r', r.dup.length === 1 ? `igual a ${names(r.dup)}` : `igual a ${r.dup.length} outros`] : ['k-u', r.fz === 'ok' ? 'devolvida' : 'única'];
+      const hl = corrLive && G.corr.ci === ci && (G.corr.ks || []).includes(k) && !host;
+      let ctl = '';
+      if (host && okL){
+        const vals = [...new Set([0, G.cfg.rep, G.cfg.uniq, r.auto])].sort((a, b) => a - b);
+        const acts = [];
+        r.near.forEach(o => { const or = all.find(x => x.id === o); acts.push(`<button class="cact j press" data-link="${pairKey(ci, r.id, o)}" data-eq="1">Juntar com “${esc(or ? or.t : '')}” (${esc(gName(o))})</button>`); });
+        r.dup.forEach(o => { const or = all.find(x => x.id === o); if (or && normT(or.t) !== normT(r.t) && all.indexOf(or) < all.indexOf(r)) acts.push(`<button class="cact press" data-link="${pairKey(ci, r.id, o)}" data-eq="0">Separar de “${esc(or.t)}”</button>`); });
+        if (r.ann && r.fz !== 'no') acts.push(`<button class="cact press" data-force="${k}" data-v="ok">Devolver: vale</button>`);
+        if (r.fz === 'ok') acts.push(`<button class="cact press" data-force="${k}" data-v="">Anular de novo</button>`);
+        if (r.fz === 'no') acts.push(`<button class="cact press" data-force="${k}" data-v="">Desfazer anulação</button>`);
+        if (r.st === 'ok' && !r.near.length && all.some(o => o !== r && o.st === 'ok' && !r.dup.includes(o.id))) acts.push(`<button class="cact press ${MV.pick === k ? 'on' : ''}" data-pick="${k}">${svg(linkI, 1.9)}Juntar…</button>`);
+        const others = MV.pick === k ? all.filter(o => o !== r && o.st === 'ok' && !r.dup.includes(o.id)) : [];
+        ctl = `<div class="cctl">${r.st === 'ok' ? `<span class="cpts">${vals.map(v => `<button class="press ${r.pts === v ? 'on' : ''}" data-pov="${k}" data-v="${v}" data-auto="${r.auto}">${v}</button>`).join('')}</span>` : ''}${acts.join('')}</div>
+          ${others.length ? `<div class="cpick">${others.map(o => `<button class="lk opt press" data-link="${pairKey(ci, r.id, o.id)}" data-eq="1">${esc(o.t)} <small>${esc(gName(o.id))}</small></button>`).join('')}</div>` : ''}
+          ${r.ov != null && r.ov !== r.auto ? `<div class="cadj">Ajustado por você · era ${r.auto} pts <button class="press" data-pov="${k}" data-v="${r.auto}" data-auto="${r.auto}">desfazer</button></div>` : ''}`;
+      }
+      const contest = !byP && !me && okL && r.fz == null ? `<button class="rbad press ${r.bad.includes(myId()) ? 'on' : ''}" data-bad="${k}" aria-label="Contestar">${svg(thumbI, 1.8)}${r.bad.length || ''}</button>` : '';
+      return `<div class="crow ${r.st === 'x' ? 'x' : ''} ${me ? 'me' : ''} ${hl ? 'hl' : ''}"><div class="ctop">${avChip(r.id)}<div class="cw"><small>${esc(gName(r.id))}</small><b>${r.t ? esc(r.t) : '–'}</b></div>
+        <span class="cchip ${chip[0]}">${chip[1]}</span>${contest}<b class="cpt ${r.ov != null && r.ov !== r.auto ? 'ov' : ''}">${r.pts}</b></div>${ctl}</div>`;
     };
-    const help = `<div class="f-sub" style="margin-top:0">${byP ? 'Cada um lê as suas; a mesa discute ali mesmo.' : 'Leiam em voz alta: aqui está o que cada um escreveu.'} A corrente liga a uma resposta igual que o app não pegou; tocar em “≈ nome” pede para separar.${host ? ' O que você marca vale na hora; o dos outros, com a maioria.' : ' Vale com a maioria ou quando o anfitrião marca.'}</div>`;
+    const corrBan = ci => (corrLive = !!(G.corr && MV.corrN !== G.corr.n), !host && G.corr && G.corr.ci === ci) ? `<div class="cban ${MV.corrN !== G.corr.n ? 'live' : ''}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 2)}<div><b>O anfitrião corrigiu</b><span>${esc(G.corr.msg)}</span></div></div>` : '';
+    const corrSeen = () => { if (G.corr) MV.corrN = G.corr.n; };
     if (G.seq){
       const it = G.seq[G.si];
       if (!it) return '';
       const N = G.final.length, ci = it.ci, cat = G.final[ci], prog = (G.si / G.seq.length * 100).toFixed(1);
       const navHost = (last) => `<button class="nbtn press" data-m="prevs" ${G.si ? '' : 'disabled'}>Anterior</button><button class="nbtn pri press" data-m="nexts">${last}</button>`;
       if (it.recap){
-        const rows = res[ci] || [];
+        const rows = res[ci] || [], ban = corrBan(ci); corrSeen();
         return `${mHead(esc(cat), `resumo · categoria ${ci + 1} de ${N} · letra ${G.letter}`)}<div class="mb"><div class="vprog"><b style="width:${prog}%"></b></div>
-          <div class="f-sub" style="margin-top:0">${host ? 'Confira antes de seguir: toque nos pontos para ajustar ou na corrente para juntar respostas iguais.' : 'Assim ficou esta categoria.'}</div>
-          <div class="rlist">${rows.map(r => rowHTML(r, ci, esc(gName(r.id)))).join('')}</div></div>
+          ${ban || `<div class="f-sub" style="margin-top:0">${host ? 'Confira antes de seguir. Toque em 0, 5 ou 10 para mudar pontos.' : 'O anfitrião está conferindo esta categoria. Qualquer mudança aparece aqui.'}</div>`}
+          <div class="rlist">${rows.map(r => corrRow(r, ci, rows)).join('')}</div></div>
           <div class="mf">${host ? navHost(ci === N - 1 ? 'Ver resultado' : 'Próxima categoria') : `<span class="mwait">O anfitrião confere e segue</span>`}</div>`;
       }
-      const r = (res[ci] || []).find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok'}, ck = voteCanon(ci, it.id), k = ck || (it.id + '|' + ci), m = (G.marks || {})[k] || {ok:[], bad:[]};
-      if (ck){
-        // igual a uma resposta já votada: só mostra, com o resultado dela, e segue sozinho
-        const first = ck.split('|')[0], verdictC = r.why === 'anulada' ? 'no' : 'ok';
-        return `${mHead(esc(cat), `letra ${G.letter} · categoria ${ci + 1}/${N}`)}<div class="mb vbody"><div class="vprog"><b style="width:${prog}%"></b></div>
-          <div class="vtcard ${verdictC} copy">
-            <div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>
-            <div class="vans">${esc(r.t)}</div>
-            <div class="vdup">igual a ${esc(gName(first))} · já ${verdictC === 'ok' ? 'validada' : 'anulada'}</div>
-            <div class="vstamp">${verdictC === 'ok' ? 'Vale!' : 'Anulada'}</div>
-          </div>
-          <div class="vwait">Mesma resposta: não precisa votar de novo</div></div>
-          <div class="mf">${host ? navHost('Próximo') : `<span class="mwait">Segue sozinho</span>`}</div>`;
-      }
-      const mine = it.id === myId(), myV = (m.ok || []).includes(myId()) ? 1 : (m.bad || []).includes(myId()) ? -1 : 0;
-      const voters = voteVoters(it.id), nv = voters.filter(id => (m.ok || []).includes(id) || (m.bad || []).includes(id)).length;
+      const rows = res[ci] || [], r = rows.find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok', bad:[], ok:[]};
+      const ck = voteCanon(ci, it.id), k = ck || (it.id + '|' + ci), m = (G.marks || {})[k] || {ok:[], bad:[]};
+      const memo = !ck && voteMemo(ci, it.id), excl = voteExcl(ci, it.id);
+      const grp = ck ? [it.id] : voteGroup(ci, it.id);
+      const done = !!(ck || memo || G.vtOver === G.si || voteDone(k, excl)), verdict = r.st === 'ok' ? 'ok' : 'no';
+      const inCat = G.seq.filter(x => x.ci === ci && !x.recap && !voteCanon(x.ci, x.id)), pos = Math.max(1, inCat.indexOf(it) + 1);
+      const sub = `letra ${G.letter} · ${ck ? 'resposta igual' : `resposta ${pos}/${inCat.length}`} · categoria ${ci + 1}/${N}`;
+      // carimbo e animação de pontos, conforme o resultado
+      const kind = !done ? '' : verdict === 'no' ? 'no' : r.zero ? 'zero' : r.bon ? 'gold' : grp.length > 1 && G.cfg.rep < G.cfg.uniq ? 'split' : 'ok';
+      const stampT = {no:'Anulada', zero:'Já usada', gold:'Criativa!', split:'Vale!', ok: grp.length > 1 ? 'Vale para todos' : 'Vale!'}[kind];
+      const corner = kind === 'zero' || kind === 'gold' || kind === 'split', vk = k + '|' + kind;
+      MV.vAt ||= {}; if (kind && !MV.vAt[vk]) MV.vAt[vk] = performance.now();
+      const el = kind ? performance.now() - MV.vAt[vk] : 0, still = el > (kind === 'gold' ? 5600 : 4400);
+      const allSame = grp.length > 1 && grp.length === (G.porder || []).length;
+      const ptsTo = kind === 'no' ? 0 : r.auto, ptsFrom = kind === 'split' ? G.cfg.uniq : corner ? r.base : ptsTo;
+      // muita gente: até 7 numa linha, depois duas linhas iguais; o "+5" fica embaixo de cada avatar
+      const per = grp.length <= 7 ? grp.length : Math.ceil(grp.length / 2), gap = Math.max(45, Math.min(170, 700 / grp.length));
+      const head = grp.length > 1
+        ? `<div class="vgrp"><span class="vstack ${kind === 'split' ? 'sp' : ''} ${kind === 'split' && (still || el > 1600) ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => kind === 'split' ? `<span class="vsa ${i % per === 0 ? 'rs' : ''}" data-i="${i}" data-at="${Math.round(1950 + i * gap)}">${avChip(id)}${still || el > 2450 + i * gap ? `<b class="vbadge">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
+        : `<div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
+      const line = ck ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
+        : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
+      // bônus: a moeda (com o valor do bônus) sai do carimbo, cai no número e ele rola até o total
+      const reel = Array.from({length: Math.max(1, ptsTo - ptsFrom + 1)}, (_, i) => `<b>${ptsFrom + i}</b>`).join('');
+      const pts = kind === 'gold'
+        ? `<div class="vpts vgp"><i class="vhalo"></i><span class="vhit"><span class="vreel"><span class="vstrip" style="--k:${ptsTo - ptsFrom}">${reel}</span></span>pts</span>${[[-58,-6],[62,-18],[6,34]].map(([x, y], i) => `<i class="vgl" style="--x:${x}px;--y:${y}px;--d:${(3.35 + i * .16).toFixed(2)}s"></i>`).join('')}<span class="vcap">+${r.bon}</span></div>`
+        : `<div class="vpts ${kind === 'zero' ? 'zp' : ''}"><span class="vcnt ${kind === 'zero' ? 'down' : kind === 'split' ? 'down split' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${still || !corner ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vpc">para cada um</div>` : ''}`;
+      const coin = kind === 'gold' ? `<i class="vemit"></i><span class="vcoin2"><span class="vspin"><span class="vface">${r.bon}</span></span></span>` : '';
+      const sparks = kind === 'gold' ? '<i class="vsweep"></i>' : '';
+      const mine = excl.includes(myId());
+      const myV = (m.ok || []).includes(myId()) ? 1 : (m.bad || []).includes(myId()) ? -1 : 0;
+      const voters = voteVoters(excl), nv = voters.filter(id => (m.ok || []).includes(id) || (m.bad || []).includes(id)).length;
       const away = voters.filter(id => !gOnline(id) && !(m.ok || []).includes(id) && !(m.bad || []).includes(id));
-      const done = voteDone(k, it.id), verdict = r.why === 'anulada' ? 'no' : 'ok';
-      const inCat = G.seq.filter(x => x.ci === ci && !x.recap), pos = inCat.findIndex(x => x === it) + 1;
       const okI = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', noI = '<path d="M6 6l12 12M18 6 6 18"/>';
-      return `${mHead(esc(cat), `letra ${G.letter} · resposta ${pos}/${inCat.length} · categoria ${ci + 1}/${N}`)}<div class="mb vbody"><div class="vprog"><b style="width:${prog}%"></b></div>
-        <div class="vtcard ${done ? verdict : ''}">
-          <div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>
-          <div class="vans">${esc(r.t)}</div>
-          <div class="vdup">${r.dup && r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')} · vale ${G.cfg.rep}` : `única · vale ${G.cfg.uniq}`}</div>
-          ${(r.near || []).length ? `<div class="vnear">${r.near.map(o => `<button class="lk near press" data-link="${pairKey(ci, it.id, o)}" data-eq="1">parecida com “${esc(((res[ci] || []).find(x => x.id === o) || {}).t || '')}” de ${esc(gName(o))} · é a mesma</button>`).join('')}</div>` : ''}
-          <div class="vstamp">${(m.bad || []).length && (m.bad || []).length === (m.ok || []).length ? 'Empate: ' + (verdict === 'ok' ? 'vale' : 'anulada') : verdict === 'ok' ? 'Vale!' : 'Anulada'}</div>
+      if (MV.vtSi !== G.si + '|' + G.round){ MV.vtSi = G.si + '|' + G.round; MV.vt0 = performance.now(); }
+      const vtLeft = G.cfg.vtime ? Math.max(0, G.cfg.vtime * 1000 - (performance.now() - MV.vt0)) : 0;
+      const timer = G.cfg.vtime && !ck && !memo && !done ? `<div class="vtime"><b style="animation-duration:${G.cfg.vtime}s;animation-delay:-${((G.cfg.vtime * 1000 - vtLeft) / 1000).toFixed(2)}s"></b></div>` : '';
+      const bottom = ck || memo ? `<div class="vwait">${ck ? 'Mesma resposta: não precisa votar de novo' : `Já ${memo === 'ok' ? 'valeu' : 'foi anulada'} em outra rodada: não precisa votar`}</div>`
+        : mine ? `<div class="vwait">${grp.length > 1 ? 'Você escreveu igual: a mesa está votando' : 'É a sua resposta: a mesa está votando'}</div>`
+        : `<div class="vbtns"><button class="vbig ok press ${myV === 1 ? 'on' : ''}" data-vote="${k}" data-v="1">${svg(okI, 2.6)}<span>Vale</span><i>${(m.ok || []).length}</i></button><button class="vbig no press ${myV === -1 ? 'on' : ''}" data-vote="${k}" data-v="-1">${svg(noI, 2.6)}<span>Não vale</span><i>${(m.bad || []).length}</i></button></div>`;
+      return `${mHead(esc(cat), sub)}<div class="mb vbody"><div class="vprog"><b style="width:${prog}%"></b></div>
+        <div class="vtcard ${grp.length > 4 ? 'vg' : ''} ${kind ? 'v-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
+          <div class="vin">${head}
+            <div class="vans">${esc(r.t)}</div>
+            <div class="vdup">${line}</div>
+            ${kind === 'gold' && r.before ? `<div class="vmem g">${svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', 2.2)}Resposta nova · antes ${it.id === myId() ? 'você deu' : 'deu'} “${esc(r.before)}”</div>` : ''}
+            ${kind === 'zero' && r.prev ? `<div class="vmem">${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', 2.2)}${it.id === myId() ? 'Você usou' : esc(gName(it.id)) + ' usou'} ${prevLabel(r.prev)}</div>` : ''}
+            ${pts}
+            ${!done && (r.near || []).length ? `<div class="vnear">${r.near.map(o => `<button class="lk near press" data-link="${pairKey(ci, it.id, o)}" data-eq="1">Juntar com “${esc((rows.find(x => x.id === o) || {}).t || '')}” (${esc(gName(o))})</button>`).join('')}</div>` : ''}
+          </div>
+          ${coin}${kind ? `<i class="vdust ${kind}"></i><div class="vst ${kind} ${corner ? 'corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''}"><b>${stampT}</b></div>` : ''}
         </div>
-        ${mine ? `<div class="vwait">É a sua resposta: a mesa está votando</div>`
-          : `<div class="vbtns"><button class="vbig ok press ${myV === 1 ? 'on' : ''}" data-vote="${k}" data-v="1">${svg(okI, 2.6)}<span>Vale</span><i>${(m.ok || []).length}</i></button><button class="vbig no press ${myV === -1 ? 'on' : ''}" data-vote="${k}" data-v="-1">${svg(noI, 2.6)}<span>Não vale</span><i>${(m.bad || []).length}</i></button></div>`}
-        <div class="vstat"><span>${nv} de ${voters.length} votaram${away.length ? `<br><em>esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · Próximo segue sem' : ''}</em>` : ''}</span><span class="vavs">${voters.map(id => `<span class="${(m.ok || []).includes(id) || (m.bad || []).includes(id) ? 'on' : ''} ${gOnline(id) ? '' : 'away'}">${avChip(id)}</span>`).join('')}</span></div></div>
-        <div class="mf">${host ? navHost('Próximo') : `<span class="mwait">Quando todos votarem, segue sozinho</span>`}</div>`;
+        ${timer}${bottom}
+        ${ck || memo ? '' : `<div class="vstat"><span>${nv} de ${voters.length} votaram${away.length ? `<br><em>esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · Próximo segue sem' : ''}</em>` : ''}</span><span class="vavs">${voters.map(id => `<span class="${(m.ok || []).includes(id) || (m.bad || []).includes(id) ? 'on' : ''} ${gOnline(id) ? '' : 'away'}">${avChip(id)}</span>`).join('')}</span></div>`}</div>
+        <div class="mf">${host ? navHost('Próximo') : `<span class="mwait">${ck || memo ? 'Segue sozinho' : 'Quando todos votarem, segue sozinho'}</span>`}</div>`;
     }
-    const rows = res[G.ci] || [], ci = G.ci, cat = G.final[ci];
-    return `${mHead(esc(cat), `categoria ${ci + 1} de ${G.final.length} · letra ${G.letter}`)}<div class="mb">${help}
-      <div class="rlist">${rows.map(r => rowHTML(r, ci, esc(gName(r.id)))).join('')}</div>
-      ${host ? '<div class="f-sub">Toque nos pontos para ajustar (automático, únicos, repetidos ou zero).</div>' : ''}</div>
+    const rows = res[G.ci] || [], ci = G.ci, cat = G.final[ci], ban = corrBan(ci); corrSeen();
+    return `${mHead(esc(cat), `categoria ${ci + 1} de ${G.final.length} · letra ${G.letter}`)}<div class="mb">
+      ${ban || `<div class="f-sub" style="margin-top:0">${host ? 'Leiam em voz alta. Toque em 0, 5 ou 10 para mudar pontos; o polegar contesta.' : 'Leiam em voz alta. Discorda de uma resposta? Toque no polegar para contestar.'}</div>`}
+      <div class="rlist">${rows.map(r => corrRow(r, ci, rows)).join('')}</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="prev" ${ci ? '' : 'disabled'}>Anterior</button><button class="nbtn pri press" data-m="nextc">${ci === G.final.length - 1 ? 'Ver resultado' : 'Próxima'}</button>` : `<span class="mwait">O anfitrião passa as categorias</span>`}</div>`;
   }
   if (G.phase === 'summary' || G.phase === 'end'){
@@ -4468,11 +4873,11 @@ function stopHTML(){
     const rows = ids.map(id => { const r = (tot[id] || 0) + (adj[id] || 0); return {id, r, a: adj[id] || 0, t: (G.totals[id] || 0) + r, p: G.totals[id] || 0}; }).sort((a, b) => b.t - a.t);
     const before = rows.slice().sort((a, b) => b.p - a.p).map(x => x.id), maxT = Math.max(1, ...rows.map(x => x.t));
     const end = G.phase === 'end', step = 5;
-    return `${mHead(end ? 'Fim de jogo' : `Resultado da rodada ${G.round}`, `Adedonha · letra ${G.letter}`)}<div class="mb">
-      ${end && rows[0] ? `<div class="podium">${avChip(rows[0].id)}<b>${esc(gName(rows[0].id))}</b><span>venceu com ${rows[0].t} pontos</span></div>` : ''}
+    return `${mHead(end ? 'Fim de jogo' : `Resultado da rodada ${G.round}`, end ? `Adedonha · ${G.round} ${G.round === 1 ? 'rodada' : 'rodadas'}` : `Adedonha · letra ${G.letter}`)}<div class="mb">
+      ${end ? cerHTML(rows.map(x => ({id: x.id, s: x.t, v: `${x.t} pts`}))) + awardsHTML(stopAwards()) : ''}
       ${!end ? `<div class="rhint" style="margin:2px auto 10px">${host ? 'Confira o placar: ajuste pontos com − e +, revise a correção ou siga para a próxima letra.' : 'O anfitrião está conferindo o placar. A próxima letra sai em seguida.'}</div>` : ''}
-      <div class="stab">${rows.map((x, i) => { const mv = G.round > 1 && !end ? before.indexOf(x.id) - i : 0;
-        return `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end ? '' : `<small class="sr">+${x.r} nesta rodada${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>
+      ${end ? '' : `<div class="stab">${rows.map((x, i) => { const mv = G.round > 1 && !end ? before.indexOf(x.id) - i : 0;
+        return `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end ? '' : `<small class="sr">+${x.r} nesta rodada${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>`}
       ${host && !end ? `<div class="mgroup" style="margin-top:14px"><div class="mrow col"><span>Tempo da próxima rodada</span>${seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0')}</div>${G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}</div>` : ''}</div>
       <div class="mf">${host ? (end ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="restart">Nova partida</button>` : `<button class="nbtn press" data-m="back">Revisar</button><button class="nbtn press" data-m="finish">Encerrar</button><button class="nbtn pri press" data-m="next">Próxima letra</button>`) : `<span class="mwait">${end ? 'Boa partida!' : 'Aguardando o anfitrião'}</span>`}</div>`;
   }
@@ -4481,6 +4886,8 @@ function stopHTML(){
 function stopPlayStatus(){
   const filled = G.final.filter((_, i) => String(MV.ans[i] || '').trim()).length, all = filled === G.final.length;
   const f = $('#mFill'); if (f) f.textContent = `${filled}/${G.final.length} preenchidas`;
+  const fu = $('#mFull'), others = (G.full || []).filter(id => id !== myId()), fk = others.join();
+  if (fu && fu.dataset.k !== fk){ fu.dataset.k = fk; fu.innerHTML = others.length ? `${others.slice(0, 5).map(id => avChip(id)).join('')}<small>${others.length === 1 ? 'pronto' : 'prontos'}</small>` : ''; }
   const b = $('#stopBtn'); if (b) b.disabled = !all || G.phase !== 'play';
   if (G.phase === 'stopping' || G.phase === 'collect'){
     if (document.activeElement && modeEl.contains(document.activeElement)) document.activeElement.blur();
@@ -4491,13 +4898,20 @@ function stopPlayStatus(){
 /* STOP!: aparece na hora para quem apertou e, logo em seguida, para todos, com quem parou; depois anuncia a correção */
 const stopFx = document.createElement('div'); stopFx.className = 'stopfx'; stopFx.hidden = true; document.body.appendChild(stopFx);
 let stopFxRound = '', stopFxT = 0;
+function pressStop(){
+  const b = $('#stopBtn'); if (!G || G.phase !== 'play' || !b || b.disabled) return;
+  b.disabled = true;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  stopFxShow(myId()); act({t:'stop'});
+}
+modeEl.addEventListener('pointerdown', e => { if (e.target.closest('#stopBtn')){ e.preventDefault(); pressStop(); } });
 function stopFxShow(by){
   const key = G ? G.round + G.letter : '';
   if (!stopFx.hidden && stopFxRound === key){ if (by && !stopFx.dataset.by) stopFxName(by); return; }
   stopFxRound = key; clearTimeout(stopFxT);
   const title = by ? 'STOP!' : 'TEMPO!';
   stopFx.innerHTML = `<div class="sfx-ring"></div><div class="sfx-ring r2"></div><b class="sfx-t">${title.split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</b><div class="sfx-who"></div><div class="sfx-next"><span>Larga a caneta!</span></div>`;
-  stopFx.hidden = false; stopFx.classList.remove('out'); void stopFx.offsetWidth; stopFx.classList.add('on');
+  stopFx.hidden = false; stopFx.classList.remove('out', 'truth'); void stopFx.offsetWidth; stopFx.classList.add('on');
   stopFxName(by);
   if (!S.g.mute && ac()) try{ tone({f:180, type:'sawtooth', dur:.28, vol:.11}); tone({f:90, type:'square', dur:.35, vol:.07}); setTimeout(() => tone({f:740, type:'triangle', dur:.18, vol:.09}), 120); }catch(_){}
   if (navigator.vibrate) try{ navigator.vibrate([120, 60, 160]); }catch(_){}
@@ -4507,14 +4921,19 @@ function stopFxName(by){
   stopFx.dataset.by = by || '';
   w.innerHTML = !by ? '<span>O tempo acabou</span>' : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : by === myId() ? '<span>Você parou a rodada!</span>' : `${avChip(by)}<span><b>${esc(gName(by))}</b> parou a rodada</span>`;
 }
+/* depois do STOP, a tela escurece e as cartas são distribuídas: começa a correção */
 function stopFxStage(){
-  const n = stopFx.querySelector('.sfx-next'); if (!n || n.dataset.st === 'c') return;
-  n.dataset.st = 'c'; n.innerHTML = '<span>Hora da correção</span><i class="sfx-bar"><b></b></i>';
+  if (stopFx.hidden || stopFx.classList.contains('truth')) return;
+  const byP = G && (G.cfg.review || 'cat') === 'player';
+  const t = document.createElement('div'); t.className = 'sfx-truth';
+  t.innerHTML = `<div class="sfx-spot"></div><div class="sfx-fan"><i></i><i></i><i></i></div><b>Hora da verdade</b><span>${byP && G.final ? `categoria 1 de ${G.final.length} · ${esc(G.final[0])}` : 'vamos conferir as respostas'}</span>`;
+  stopFx.appendChild(t); void t.offsetWidth; stopFx.classList.add('truth');
+  if (!S.g.mute && ac()) try{ [330, 440, 554].forEach((f, i) => setTimeout(() => tone({f, type:'triangle', dur:.22, vol:.06}), 380 + i * 110)); }catch(_){}
 }
 function stopFxHide(){
   if (stopFx.hidden) return;
   stopFx.classList.add('out'); clearTimeout(stopFxT);
-  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out'); stopFx.dataset.by = ''; }, 380);
+  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out', 'truth'); stopFx.dataset.by = ''; }, 520);
 }
 function fluxoHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
@@ -4569,11 +4988,95 @@ function fluxoHTML(){
   if (G.phase === 'end'){
     const ids = gAll(), rows = ids.map(id => ({id, f: G.fish[id] || 0})).sort((a, b) => a.f - b.f);
     return `${mHead('O cardume acabou!', `${G.round} rodadas`)}<div class="mb">
-      ${rows[0] ? `<div class="podium">${avChip(rows[0].id)}<b>${esc(gName(rows[0].id))}</b><span>seguiu o fluxo melhor: ${rows[0].f} ${rows[0].f === 1 ? 'peixe' : 'peixes'}</span></div>` : ''}
-      <div class="stab">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''}"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span><b class="st">${svg(FISH, 1.8)}${x.f}</b></div>`).join('')}</div></div>
+      ${cerHTML(rows.map(x => ({id: x.id, s: -x.f, v: `${x.f} ${x.f === 1 ? 'peixe' : 'peixes'}`})))}${awardsHTML(fluxoAwards())}</div>
       <div class="mf">${host ? `${G.hist && G.hist.length ? '<button class="nbtn press" data-m="undo">Corrigir</button>' : ''}<button class="nbtn press" data-m="end">Sair</button><button class="nbtn pri press" data-m="again">Jogar de novo</button>` : '<span class="mwait">Boa partida!</span>'}</div>`;
   }
   return '';
+}
+/* ---------- fim de jogo: cerimônia do pódio e destaques (Adedonha e Segue o Fluxo) ---------- */
+const CROWN_C = {g:['#fff2b0','#e8a810'], s:['#ffffff','#9aa3ad'], b:['#ffd2a8','#a85a22']};
+function crownSVG(k, sz){ const [a, b] = CROWN_C[k];
+  return `<svg class="crown" viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="cr${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="url(#cr${k})" stroke="rgba(0,0,0,.45)" stroke-width=".9" stroke-linejoin="round"/><circle cx="3" cy="8" r="1.3" fill="${a}"/><circle cx="21" cy="8" r="1.3" fill="${a}"/><circle cx="12" cy="5" r="1.4" fill="${a}"/></svg>`; }
+/* rows: do melhor para o pior, {id, s (número que ordena), v (texto)} */
+function cerHTML(rows){
+  MV.cerAt ||= {}; if (!MV.cerAt[G.v0]) MV.cerAt[G.v0] = performance.now();
+  const el = performance.now() - MV.cerAt[G.v0], still = el > 9000;
+  const rk = rows.map((r, i) => rows.findIndex(o => o.s === r.s) + 1);
+  const tie = rows[1] && rk[1] === 1;
+  const col = (i, k0, cls, crown, av) => { const r = rows[i]; if (!r) return ''; const k = 'gsb'[Math.min(2, rk[i] - 1)];
+    return `<div class="cer-col ${cls} p${'gsb'.indexOf(k) + 1} ${r.id === myId() ? 'me' : ''}"><span class="cer-crw">${crownSVG(k, crown)}</span>${i === 0 ? `<span class="cer-ttl">${tie ? 'EMPATE NO 1º LUGAR' : '1º LUGAR'}</span>` : ''}
+      <span class="cer-av" style="--av:${av}px">${avChip(r.id)}</span><b class="cer-nm">${esc(gName(r.id))}</b><span class="cer-pt" data-cer="${i}" data-n="${r.s}" data-txt="${esc(r.v)}">${still ? esc(r.v) : ''}</span><div class="cer-ped"><span>${rk[i]}</span></div></div>`; };
+  const tw = [[-96,-40,.0],[92,-60,.4],[-70,40,.8],[104,22,.2],[0,-96,.6],[-120,-90,1]].map(([x, y, d]) => `<i class="cer-tw" style="--x:${x}px;--y:${y}px;--w:${d}s"></i>`).join('');
+  return `<div class="cer ${still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">
+    <div class="cer-st"><div class="cer-rays"></div><div class="cer-flash"></div>
+      <div class="cer-pod">${col(1, 's', 'c2', 30, 54)}${col(0, 'g', 'c1', 44, 74).replace('<span class="cer-av"', tw + '<span class="cer-av"')}${col(2, 'b', 'c3', 26, 48)}</div>
+      <div class="cer-dim"></div><div class="cer-drum">${tie ? 'Deu empate no topo…' : 'E o 1º lugar vai para…'}</div></div>
+    ${rows.length > 3 ? `<div class="cer-list">${rows.slice(3).map((x, i) => `<div class="cer-row ${x.id === myId() ? 'me' : ''}" style="--d:${(4.7 + i * .12).toFixed(2)}s"><span class="pos">${rk[i + 3]}</span>${avChip(x.id)}<b>${esc(gName(x.id))}</b><i>${esc(x.v)}</i></div>`).join('')}</div>` : ''}
+  </div>`;
+}
+const AW_I = {star:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', stop:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 12h6"/>', two:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', blank:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6"/>', up:'<path d="M4 17l6-6 4 4 6-7"/><path d="M14 8h6v6"/>',
+  gold:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-3 5 3-1.5-7"/>', disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/>', long:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+  fish:'<path d="M3 12c3-5 10-6 14-2l4-3v10l-4-3c-4 4-11 3-14-2z"/>', wave:'<path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-3 5 0"/><path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-3 5 0"/>', wolf:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>', table:'<circle cx="12" cy="12" r="3"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/>'};
+const vez = v => v === 1 ? 'vez' : 'vezes';
+/* destaques: curiosidades da partida; o sorteio muda quais aparecem a cada jogo */
+function pickAwards(list){
+  let h = (G.v0 || 1) % 2147483647; const rnd = () => (h = h * 16807 % 2147483647) / 2147483647;
+  return list.filter(Boolean).map(a => [rnd(), a]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 4);
+}
+function topOf(ids, f, min){ let best = -Infinity, w = []; ids.forEach(id => { const v = f(id); if (v > best){ best = v; w = [id]; } else if (v === best) w.push(id); }); return best >= (min || 1) && w.length === 1 ? {id: w[0], v: best} : null; }
+function stopAwards(){
+  const st = G.stats || {}, ids = Object.keys(st), A = (k, c, t, icon, d, min) => { const w = topOf(ids, id => k === 'long' ? (st[id].long || '').length : st[id][k] || 0, min); return w && {c, t, icon, who:[w.id], d: d(w.v, w.id)}; };
+  return pickAwards([
+    A('uq', '#57e389', 'Mais original', 'star', v => `${v} respostas que ninguém mais deu`, 2),
+    A('stop', '#ff5470', 'Dedo no STOP', 'stop', v => `gritou STOP ${v} ${vez(v)}`),
+    A('same', '#5b8cff', 'Sintonia', 'two', v => `escreveu igual aos outros ${v} ${vez(v)}`, 2),
+    A('fast', '#ffad2a', 'Relâmpago', 'bolt', v => `completou tudo primeiro ${v} ${vez(v)}`),
+    A('ann', '#ff8a3d', 'Alvo da mesa', 'target', v => `teve ${v} ${v === 1 ? 'resposta anulada' : 'respostas anuladas'}`),
+    A('blank', '#a8a39a', 'Deu branco', 'blank', v => `deixou ${v} em branco`, 2),
+    A('best', '#ffcf3f', 'Rodada de ouro', 'gold', v => `fez ${v} pontos numa rodada só`, 20),
+    A('climb', '#3fb6ff', 'Virada', 'up', v => `subiu ${v} ${v === 1 ? 'posição' : 'posições'} numa rodada`),
+    A('bon', '#ffcf3f', 'Criatividade', 'star', v => `ganhou bônus ${v} ${vez(v)}`),
+    A('zero', '#ff6b6b', 'Disco arranhado', 'disc', v => `repetiu resposta ${v} ${vez(v)}`),
+    A('long', '#b77dff', 'Palavra mais longa', 'long', (v, id) => `“${st[id].long}”, ${v} letras`, 8)
+  ]);
+}
+function fluxoAwards(){
+  const H = G.hist || [], ids = gAll(), c = {flow:{}, alone:{}}, pair = {}; let table = 0;
+  H.forEach(h => { if (h.groups.length === 1 && h.groups[0].ids.length > 1) table++;
+    h.groups.forEach(g => { g.ids.forEach(id => { if (!h.f[id]) c.flow[id] = (c.flow[id] || 0) + 1; if (g.ids.length === 1) c.alone[id] = (c.alone[id] || 0) + 1; });
+      for (let i = 0; i < g.ids.length; i++) for (let j = i + 1; j < g.ids.length; j++){ const k = [g.ids[i], g.ids[j]].sort().join(' '); pair[k] = (pair[k] || 0) + 1; } }); });
+  const A = (m, cc, t, icon, d, min) => { const w = topOf(ids, id => m[id] || 0, min); return w && {c: cc, t, icon, who:[w.id], d: d(w.v)}; };
+  const pk = Object.keys(pair).sort((a, b) => pair[b] - pair[a]), p0 = pk[0], p1 = pk[1];
+  return pickAwards([
+    A(c.flow, '#57e389', 'No fluxo', 'wave', v => `seguiu o fluxo em ${v} ${v === 1 ? 'rodada' : 'rodadas'}`, 2),
+    A(c.alone, '#b77dff', 'Lobo solitário', 'wolf', v => `foi a única resposta ${v} ${vez(v)}`),
+    A(G.fish || {}, '#3fb6ff', 'Rede cheia', 'fish', v => `pegou ${v} peixes`, 2),
+    p0 && pair[p0] >= 2 && (!p1 || pair[p1] < pair[p0]) ? {c:'#ff5470', t:'Mesma onda', icon:'two', who: p0.split(' '), d: `pensaram igual ${pair[p0]} vezes`} : null,
+    table ? {c:'#ffad2a', t:'Mesa afinada', icon:'table', who:[], d: `todo mundo pensou igual ${table} ${vez(table)}`} : null
+  ]);
+}
+function awardsHTML(list){
+  if (!list.length) return '';
+  return `<div class="aw-sec"><div class="aw-h">Destaques da partida</div>${list.map((a, i) => `<div class="aw" style="--c:${a.c};--d:${(5.7 + i * .18).toFixed(2)}s"><span class="aw-ic">${svg(AW_I[a.icon], 2)}</span>
+    <div class="aw-tx"><small>${a.t}</small><b>${a.who.length ? a.who.map(id => esc(gName(id))).join(' e ') : 'A mesa toda'}</b><span>${esc(a.d)}</span></div>${a.who.length ? `<span class="aw-av">${a.who.map(id => avChip(id)).join('')}</span>` : ''}</div>`).join('')}</div>`;
+}
+/* animação do fim: contagem dos pontos do pódio, rufar, confete e a rolagem até os destaques */
+function cerRun(){
+  const box = modeEl.querySelector('.cer'); if (!box) return;
+  const el = performance.now() - (MV.cerAt[G.v0] || 0);
+  box.querySelectorAll('.cer-pt').forEach(p => {
+    const i = +p.dataset.cer, at = [2000, 3900, 4150][i] - el, txt = p.dataset.txt, n = parseInt(txt, 10) || 0;
+    if (at < -1000 || box.classList.contains('still')){ p.textContent = txt; return; }
+    const go = () => { const t0 = performance.now(), step = now => { if (!p.isConnected) return; const q = Math.min(1, (now - t0) / 900), v = Math.round(n * (1 - (1 - q) ** 3)); p.textContent = q < 1 ? txt.replace(/^\d+/, v) : txt; if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+    setTimeout(go, Math.max(0, at));
+  });
+  if (MV.party === G.v0) return;
+  MV.party = G.v0;
+  if (el > 2500) return;
+  if (!S.g.mute && ac()) try{ for (let i = 0; i < 16; i++) setTimeout(() => tone({f: 110 + (i % 2) * 18, type:'square', dur:.045, vol: .03 + i * .003}), i * 70); }catch(_){}
+  setTimeout(() => { if (G && G.phase === 'end') confetti(); }, Math.max(0, 1300 - el));
+  setTimeout(() => { const mb = modeEl.querySelector('.mb'), a = mb && mb.querySelector('.aw-sec'); if (a && mb.scrollTop < 8 && a.offsetTop > mb.clientHeight - 40) mb.scrollTo({top: Math.max(0, a.offsetTop - mb.clientHeight * .45), behavior:'smooth'}); }, Math.max(0, 6600 - el));
 }
 function confetti(){
   const box = document.createElement('div'); box.className = 'confetti';
@@ -4582,8 +5085,56 @@ function confetti(){
   document.body.appendChild(box); setTimeout(() => box.remove(), 4600);
   if (!S.g.mute && ac()) try{ endSound('fanfarra'); }catch(_){}
 }
+/* animações do cartão de votação: selo no canto, pontos que despencam, moeda do bônus e moedas da divisão */
+function vfxRun(){
+  const card = modeEl.querySelector('.vtcard.v-zero, .vtcard.v-gold, .vtcard.v-split'); if (!card) return;
+  const sb = card.querySelector('.vst.corner b');
+  // alvo do selo no canto, medido no próprio cartão (largura de tela qualquer)
+  if (sb){ const w = card.clientWidth, h = card.clientHeight, bw = sb.offsetWidth * .55, bh = sb.offsetHeight * .55;
+    sb.style.setProperty('--cx', (w / 2 - 16 - bw / 2) + 'px'); sb.style.setProperty('--cy', -(h / 2 - 16 - bh / 2) + 'px'); }
+  if (!card.classList.contains('live')) return;
+  const el = -parseFloat(card.style.getPropertyValue('--el')) || 0, snd = (at, f) => { if (at >= el && !S.g.mute) setTimeout(() => { if (card.isConnected && ac()) try{ f(); }catch(_){} }, at - el); };
+  if (card.classList.contains('v-gold')){
+    const v = card.querySelector('.vpts'), cr = card.getBoundingClientRect(), vr = v.getBoundingClientRect();
+    const sx = cr.width / 2 + parseFloat(sb.style.getPropertyValue('--cx')), sy = cr.height / 2 + parseFloat(sb.style.getPropertyValue('--cy')) + 6;
+    const nx = vr.left - cr.left + vr.width / 2 - 14, ny = vr.top - cr.top + vr.height / 2 + 13 - 24, qx = (sx + nx) / 2 + 18, qy = Math.min(sy, ny) - 34;
+    const cn = card.querySelector('.vcoin2'); cn.style.offsetPath = `path('M ${sx} ${sy} Q ${qx} ${qy} ${nx} ${ny}')`;
+    card.style.setProperty('--ex', sx + 'px'); card.style.setProperty('--ey', sy + 'px');
+    snd(1950, () => tone({f:988, type:'sine', dur:.08, vol:.04}));
+    snd(2800, () => tone({f:1319, type:'triangle', dur:.16, vol:.05}));
+    snd(3220, () => [660, 880, 1320].forEach((f, i) => setTimeout(() => tone({f, type:'triangle', dur:.14, vol:.045}), i * 70)));
+    return;
+  }
+  const c = card.querySelector('.vcnt'); if (!c) return;
+  const from = +c.dataset.from, to = +c.dataset.to, split = c.classList.contains('split'), n = Math.abs(to - from), box = c.closest('.vpts');
+  const step = 110, t0 = performance.now() - el + 1350;
+  let shown = -1;
+  const tick = now => {
+    if (!c.isConnected) return;
+    const k = now < t0 ? 0 : Math.min(n, Math.floor((now - t0) / step) + 1);
+    if (k !== shown){ shown = k; c.textContent = from - k;
+      if (k){ box.classList.add('run'); const hb = split ? c : box; hb.classList.remove('hop'); void hb.offsetWidth; hb.classList.add('hop');
+        if (!S.g.mute && ac() && now - t0 < step * (k + 1)) try{ tone({f: 520 - k * 30, type:'triangle', dur:.06, vol:.04}); }catch(_){} } }
+    if (k >= n && now >= t0){ box.classList.remove('hop'); box.classList.add('end'); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  if (!split) return;
+  // resposta igual: o grupo se afasta e cada um recebe uma moeda do número
+  const st = card.querySelector('.vstack');
+  setTimeout(() => st && st.classList.add('spread'), Math.max(0, 1600 - el));
+  card.querySelectorAll('.vsa').forEach(a => {
+    const i = +a.dataset.i, at = +a.dataset.at - el; if (at + 500 < 0 || a.querySelector('.vbadge')) return;
+    setTimeout(() => { if (!a.isConnected || !c.isConnected) return; const s0 = c.getBoundingClientRect(), d = a.getBoundingClientRect(), k = document.createElement('i'); k.className = 'vcoin';
+      k.style.left = (s0.left + s0.width / 2) + 'px'; k.style.top = (s0.top + s0.height / 2) + 'px'; document.body.appendChild(k); void k.offsetWidth;
+      k.style.transform = `translate(${d.left + d.width / 2 - s0.left - s0.width / 2}px,${d.top + d.height / 2 - s0.top - s0.height / 2}px) scale(.7)`; k.style.opacity = 0;
+      setTimeout(() => { k.remove(); if (!a.isConnected || a.querySelector('.vbadge')) return; a.classList.add('got'); const bd = document.createElement('b'); bd.className = 'vbadge pop'; bd.textContent = '+' + to; a.appendChild(bd);
+        if (!S.g.mute && ac()) try{ tone({f: 880 + (i % 6) * 110, type:'sine', dur:.07, vol:.035}); }catch(_){} }, 500); }, Math.max(0, at));
+  });
+}
 function afterMode(){
-  if (G.phase === 'end' && MV.party !== G.v0){ MV.party = G.v0; confetti(); }
+  if (G.phase === 'end') cerRun();
+  vfxRun();
   modeEl.querySelectorAll('[data-count]').forEach((el, i) => {
     const to = +el.dataset.count, from = +el.dataset.from, t0 = performance.now() + 250 + i * 90;
     if (to === from || modeEl.classList.contains('same')){ el.textContent = to; return; }
@@ -4617,7 +5168,7 @@ modeEl.addEventListener('click', e => {
   if (d.let){ act({t:'letter', L: d.let}); return; }
   if (d.mcfg){ const k = d.mcfg, dir = +d.d, c = G.cfg;
     if (k === 'ftime'){ stepTimer(dir); renderMode(); return; }
-    const step = {ncat:[1, 0, 15], swapMax:[1, 0, 9], time:[c.time < 60 ? 10 : 15, 20, 600], uniq:[5, 5, 50], rep:[5, 0, 50], pool:[2, 4, 200]}[k];
+    const step = {ncat:[1, 0, 15], swapMax:[1, 0, 9], time:[c.time < 60 ? 10 : 15, 20, 600], uniq:[5, 5, 50], rep:[5, 0, 50], pool:[2, 4, 200], bonus:[1, 1, 5], vtime:[5, 10, 90]}[k];
     act({t:'cfg', k, v: Math.min(step[2], Math.max(step[1], c[k] + dir * step[0]))}); return; }
   if (d.mtg){ act({t:'cfg', k: d.mtg, v: d.mtg === 'inter' ? G.cfg.inter === false : !G.cfg[d.mtg]}); return; }
   const sg = t.closest('[data-seg="mtie"]'); if (sg && d.v){ act({t:'cfg', k:'tie', v: d.v}); return; }
@@ -4626,9 +5177,15 @@ modeEl.addEventListener('click', e => {
   const sr = t.closest('[data-seg="mreview"]'); if (sr && d.v){ act({t:'cfg', k:'review', v: d.v}); return; }
   const stm = t.closest('[data-seg="mtimed"]'); if (stm && d.v){ if (d.v === '0' && G.cfg.time) act({t:'cfg', k:'tlast', v: G.cfg.time}); act({t:'cfg', k:'time', v: d.v === '1' ? (G.cfg.tlast || 90) : 0}); return; }
   const so = t.closest('[data-seg="morder"]'); if (so && d.v){ act({t:'cfg', k:'order', v: d.v}); return; }
+  const svt = t.closest('[data-seg="mvt"]'); if (svt && d.v){ if (d.v === '0' && G.cfg.vtime) act({t:'cfg', k:'vtlast', v: G.cfg.vtime}); act({t:'cfg', k:'vtime', v: d.v === '1' ? (G.cfg.vtlast || 30) : 0}); return; }
+  if (d.mrule){ act({t:'cfg', k:'rule', v: d.mrule}); return; }
+  if (d.pov){ const v = +d.v; act({t:'ov', k: d.pov, v: v === +d.auto ? null : v}); return; }
+  if (d.force != null){ act({t:'force', k: d.force, v: d.v || null}); return; }
   if (d.pick){ MV.pick = MV.pick === d.pick ? null : d.pick; renderMode(); return; }
   if (d.link){ MV.pick = null; act({t:'link', k: d.link, eq: d.eq === '1'}); return; }
   if (d.bad){ act({t:'bad', k: d.bad}); return; }
+  if (d.idea){ act({t:'catAdd', name: d.idea}); return; }
+  if (d.m === 'ideas'){ MV.ideaSeed = Math.floor(Math.random() * 1000); renderMode(); return; }
   if (d.vote){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} act({t:'vote', k: d.vote, v: +d.v}); return; }
   if (d.radj){ act({t:'radj', id: d.radj, d: +d.d}); return; }
   if (d.ov){ const u = G.cfg.uniq, r = G.cfg.rep, seq = ['a', String(u), String(r), '0'].filter((x, i, a) => a.indexOf(x) === i);
@@ -4651,7 +5208,7 @@ modeEl.addEventListener('click', e => {
   else if (m === 'swap') act({t:'swap'});
   else if (m === 'redraw') act({t:'draw'});
   else if (m === 'go') act({t:'go'});
-  else if (m === 'stop'){ if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); stopFxShow(myId()); act({t:'stop'}); }
+  else if (m === 'stop'){ pressStop(); }
   else if (m === 'hstop'){ if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); act({t:'hstop'}); }
   else if (m === 'prev') act({t:'ci', d:-1});
   else if (m === 'nextc') act({t:'ci', d:1});
@@ -5326,7 +5883,7 @@ function floatReact(pl, e, own){
   const c = /^#[0-9a-f]{6}$/i.test(pl.accent || '') ? pl.accent : '#ffad2a';
   const i = document.createElement('i');
   const dur = 2.8 + Math.random() * 1.2;
-  i.style.cssText = `--c:${c};--oc:${lum(c) > .45 ? '#161616' : '#fff'};right:${Math.round(Math.random()*30)}px;--dur:${dur.toFixed(2)}s;--sw:${(.8 + Math.random() * .7).toFixed(2)}s;--sd:-${(Math.random()).toFixed(2)}s;--amp:${Math.round(6 + Math.random() * 12)}px;--fs:${Math.round(28 + Math.random() * 12)}px`;
+  i.style.cssText = `--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'};right:${Math.round(Math.random()*30)}px;--dur:${dur.toFixed(2)}s;--sw:${(.8 + Math.random() * .7).toFixed(2)}s;--sd:-${(Math.random()).toFixed(2)}s;--amp:${Math.round(6 + Math.random() * 12)}px;--fs:${Math.round(28 + Math.random() * 12)}px`;
   i.innerHTML = `<span><span>${e}<b>${avatarHTML(pl)}</b></span></span>`;
   box.appendChild(i); setTimeout(() => i.remove(), dur * 1000 + 100);
 }
@@ -5475,7 +6032,7 @@ function updateRoomUI(){
   if (NET.role){
     const list = roomPlayers(), sh = list.slice(0, 2);
     rb.classList.add('in');
-    rb.innerHTML = `<span class="avs">${sh.map(r => { const c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a'; return `<i style="--c:${c};--oc:${lum(c) > .45 ? '#161616' : '#fff'}">${avatarHTML(r)}</i>`; }).join('')}</span><span class="rn">${list.length}</span><i class="ldot"></i>`;
+    rb.innerHTML = `<span class="avs">${sh.map(r => { const c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a'; return `<i style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</i>`; }).join('')}</span><span class="rn">${list.length}</span><i class="ldot"></i>`;
   } else { rb.classList.remove('in'); rb.innerHTML = svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.3a3 3 0 0 1 0 5.4M18 13.5a6 6 0 0 1 3 5.5"/>', 1.9) + '<span>Sala</span>'; }
   updateReactBar();
   const sec = $('#secretBtn');
