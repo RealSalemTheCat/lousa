@@ -63,8 +63,9 @@ svg{display:block}
 .room-chip .avs i:first-child{margin-left:0}
 .room-chip .avs i svg{width:13px;height:13px}
 .room-chip .rn{font-variant-numeric:tabular-nums}
-.room-chip .ldot{width:7px;height:7px;border-radius:50%;background:#57e389;animation:ldot 2s ease-out infinite}
-@keyframes ldot{0%{box-shadow:0 0 0 0 rgba(87,227,137,.7)}70%,100%{box-shadow:0 0 0 7px rgba(87,227,137,0)}}
+.room-chip .ldot{position:relative;width:7px;height:7px;border-radius:50%;background:#57e389}
+.room-chip .ldot::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(87,227,137,.7);animation:ldot 2s ease-out infinite;will-change:transform,opacity}
+@keyframes ldot{0%{transform:scale(1);opacity:1}70%,100%{transform:scale(3);opacity:0}}
 
 .f-sub{font-size:12.5px;line-height:1.4;color:var(--tx3);margin:8px 2px 0}
 .feed{display:flex;flex-direction:column;gap:2px}
@@ -370,6 +371,7 @@ body.settings.float .sheet{position:fixed;z-index:70;left:50%;top:50%;transform:
 body.settings.float .sheet-body{padding-bottom:20px}
 @keyframes floatin{from{transform:translate(-50%,-46%) scale(.92);opacity:0}}
 @keyframes fadein{from{opacity:0}}
+@keyframes fadeon{from{opacity:0}to{opacity:1}}
 @keyframes sheetin{from{transform:translateY(60px) scale(.96);opacity:0}}
 .sheet-head{display:flex;align-items:center;padding:14px 16px 12px;gap:10px;flex:none}
 .sheet-head h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
@@ -672,16 +674,20 @@ body.settings .bals:not(.demo){opacity:0}
 .stopfx{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:auto;overflow:hidden;
   background:radial-gradient(circle at 50% 45%,rgba(255,60,80,.45),rgba(120,10,25,.82) 45%,rgba(8,4,6,.95) 80%);opacity:0;transition:opacity .18s}
 .stopfx[hidden]{display:none}.stopfx.on{opacity:1}.stopfx.out{opacity:0;transition-duration:.35s}
-.stopfx.on{animation:sfxshake .45s cubic-bezier(.3,.9,.4,1) .08s}
+.stopfx.go{animation:sfxshake .45s cubic-bezier(.3,.9,.4,1) .08s}
 @keyframes sfxshake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
-.sfx-t{display:flex;font:900 min(30vw,170px)/1 'Bricolage Grotesque',var(--uif);color:#fff;letter-spacing:-.02em;text-shadow:0 0 30px rgba(255,80,100,.9),0 8px 0 #b3122a,0 14px 30px rgba(0,0,0,.5)}
-.sfx-t span{display:inline-block;animation:sfxslam .5s cubic-bezier(.2,1.6,.4,1) calc(var(--i) * 45ms) both}
-@keyframes sfxslam{0%{transform:scale(3) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
-.sfx-ring{position:absolute;left:50%;top:45%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:4px solid rgba(255,255,255,.75);animation:sfxring .9s cubic-bezier(.1,.7,.3,1) both;pointer-events:none}
-.sfx-ring.r2{animation-delay:.18s;border-color:rgba(255,120,140,.6)}
+.sfx-t{position:relative;display:flex;font:900 min(30vw,170px)/1 'Bricolage Grotesque',var(--uif);color:#fff;letter-spacing:-.02em;text-shadow:0 0 30px rgba(255,80,100,.9),0 8px 0 #b3122a,0 14px 30px rgba(0,0,0,.5)}
+.sfx-glow{position:absolute;left:50%;top:45%;width:110vmin;height:70vmin;margin:-35vmin 0 0 -55vmin;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,110,.55),transparent);opacity:0;pointer-events:none}
+.stopfx.go .sfx-glow{animation:sfxglow .7s .12s ease-out both}@keyframes sfxglow{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:.8;transform:none}}
+.sfx-t span{display:inline-block;opacity:0;will-change:transform,opacity}
+.stopfx.go .sfx-t span{animation:sfxslam .5s cubic-bezier(.2,1.6,.4,1) calc(var(--i) * 45ms) both}
+@keyframes sfxslam{0%{transform:scale(2.3) rotate(-8deg);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
+.sfx-ring{position:absolute;left:50%;top:45%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:4px solid rgba(255,255,255,.75);opacity:0;pointer-events:none;will-change:transform,opacity}
+.stopfx.go .sfx-ring{animation:sfxring .9s cubic-bezier(.1,.7,.3,1) both}
+.sfx-ring.r2{border-color:rgba(255,120,140,.6)}.stopfx.go .sfx-ring.r2{animation-delay:.18s}
 @keyframes sfxring{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.4);opacity:0}}
-.sfx-who{display:flex;align-items:center;gap:10px;font:600 19px var(--uif);color:#fff;min-height:36px;animation:fadein .3s .35s both}.sfx-who .mav{width:34px;height:34px}
-.sfx-next{display:flex;flex-direction:column;align-items:center;gap:10px;font:800 15px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75);min-height:40px;animation:fadein .3s .7s both}
+.sfx-who{display:flex;align-items:center;gap:10px;font:600 19px var(--uif);color:#fff;min-height:36px;opacity:0}.stopfx.go .sfx-who{animation:fadeon .3s .35s both}.sfx-who .mav{width:34px;height:34px}
+.sfx-next{display:flex;flex-direction:column;align-items:center;gap:10px;font:800 15px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75);min-height:40px;opacity:0}.stopfx.go .sfx-next{animation:fadeon .3s .7s both}
 .sfx-bar{display:block;width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.sfx-bar b{display:block;height:100%;width:100%;background:#fff;transform-origin:left;animation:sfxbar 1.6s linear both}
 @keyframes sfxbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
@@ -715,6 +721,7 @@ body.settings .bals:not(.demo){opacity:0}
 .vavs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.vavs > span{opacity:.3;transition:opacity .25s}.vavs > span.on{opacity:1}.vavs .mav{width:24px;height:24px;font-size:10px}
 /* ---- votação: carimbo grande, brilho, zerada e bônus ---- */
 .vtcard{padding:62px 18px 24px;min-height:262px}
+.vtcard.late:not(.live){animation-delay:.34s}
 .vin{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .vtcard.v-ok{border-color:#57e389;box-shadow:0 0 0 1px #57e389,0 12px 36px -10px #57e389}
 .vtcard.v-no,.vtcard.v-zero{border-color:#ff6b6b;box-shadow:0 0 0 1px #ff6b6b,0 12px 36px -10px #ff6b6b}
@@ -887,7 +894,8 @@ body.settings .bals:not(.demo){opacity:0}
 .mfull{display:flex;align-items:center;gap:0;min-height:22px}.mfull .mav{width:20px;height:20px;margin-right:-5px;box-shadow:0 0 0 2px var(--ui)}
 .mfull small{margin-left:10px;font:700 11px var(--uif);color:#57c98a;white-space:nowrap}
 /* ---- STOP → Hora da verdade ---- */
-.stopfx.truth .sfx-t,.stopfx.truth .sfx-who,.stopfx.truth .sfx-next{animation:sfxout .45s cubic-bezier(.5,0,.8,.4) both}
+.stopfx.truth .sfx-t,.stopfx.truth .sfx-who,.stopfx.truth .sfx-next{opacity:1;animation:sfxout .45s cubic-bezier(.5,0,.8,.4) both}
+.stopfx.truth .sfx-glow{transition:opacity .4s;opacity:0}
 .stopfx.truth .sfx-ring{display:none}
 @keyframes sfxout{to{opacity:0;transform:translateY(-70px) scale(.9)}}
 .sfx-truth{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#2b1f0a,#0b0b0d 62%);opacity:0}
@@ -1051,6 +1059,7 @@ body.settings .bals:not(.demo){opacity:0}
 .mpill{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;background:rgba(22,22,25,.94);border:1px solid var(--line2);color:var(--tx);font-size:13px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.4);white-space:nowrap;max-width:92vw;animation:rbarin .4s cubic-bezier(.3,1.5,.5,1)}
 .mpill svg{width:18px;height:18px;color:#3fb6ff}.mpill b{color:var(--accent)}
 body.inmode .dock{visibility:hidden}
+@media (max-width:760px){body.covered .stage{visibility:hidden}body.covered .stage *{animation-play-state:paused}}
 
 /* estilos de balão */
 .bs-quadrinho .bal-in{background:#fff;color:#111;border:3px solid #111;border-radius:20px 20px 20px 6px;font:400 17px/1.1 'Bangers',var(--uif);letter-spacing:.05em;box-shadow:5px 6px 0 #111;padding:6px 15px 6px 6px}
@@ -3410,12 +3419,16 @@ board.addEventListener('pointerup', e => {
 });
 ['pointerdown', 'mousedown'].forEach(ev => $('#dock').addEventListener(ev, e => { if (editing && e.target.closest('button')) e.preventDefault(); }));
 /* o dock nunca pode passar da tela: se não couber, fica compacto (sem cortar texto) */
-function fitDock(){
+let dockKey = '';
+function fitDock(force){
   const d = $('#dock'); if (!d) return;
+  // só mede de novo quando o conteúdo ou a largura mudaram (medir força o navegador a recalcular a página inteira)
+  if (document.body.classList.contains('inmode') && !force) return;
+  const k = d.textContent + '|' + innerWidth; if (k === dockKey && !force) return; dockKey = k;
   d.classList.remove('tight');
   if (d.scrollWidth > d.clientWidth + 1) d.classList.add('tight');
 }
-addEventListener('resize', () => setTimeout(fitDock, 50));
+addEventListener('resize', () => setTimeout(() => { fitDock(true); if (typeof modeEl !== 'undefined') modeEl.dataset.placed = ''; }, 50));
 const hostTimerGate = () => NET.role === 'host' && revModeNow() === 'timer' && NET.phase === 'writing' && !TM.run && (!G || (G.mode === 'fluxo' && G.phase === 'write'));
 $('#showBtn').addEventListener('click', e => {
   // começar (ou continuar) o tempo vale para o botão inteiro, inclusive o contador
@@ -3548,7 +3561,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 47')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 49')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -4177,6 +4190,7 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CAT_BANK = ['Time de futebol','Instrumento musical','Bebida','Esporte','Doce ou sobremesa','Personagem','Celebridade','Cantor ou banda','Música','Desenho animado','Jogo','App ou site','Super-herói ou vilão','Carro ou moto','Peça de roupa','Coisa da cozinha','Coisa do banheiro','Coisa que tem na praia','Coisa que leva na mala','Brinquedo','Flor ou planta','Inseto','Bicho de estimação','Comida de festa','Tempero','Remédio','Doença','Xingamento leve','Desculpa para faltar','Motivo de briga','Presente ruim','Coisa que dá medo','Coisa grudenta','Coisa redonda','Coisa vermelha','Lugar para um encontro','País para viajar','Capital','Rio, mar ou lago','Mitologia ou lenda','Palavra em inglês','Verbo','Adjetivo','Nome de cachorro','Apelido','Novela','Programa de TV','Youtuber ou influencer','Marca de comida','Loja','Profissão estranha','Coisa que faz barulho','Coisa que tem no céu','Gíria','Hobby','Dança','Comida de vó','Coisa de escritório','Signo ou planeta','Emoji'];
 const DEF_CATS = ['Nome','Animal','Cidade, estado ou país','Fruta, verdura ou legume','Objeto','Cor','Marca','Profissão','Comida','Filme ou série','Parte do corpo','Minha sogra é…'];
 const FISH = '<path d="M2.5 12c3.4-4.6 9.4-6 14.2 0-4.8 6-10.8 4.6-14.2 0z"/><path d="M16.7 12l4.8-3.6v7.2zM7.6 11v.01"/>';
+let coverT = 0;
 const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write'));
 const modeEl = document.createElement('section'); modeEl.className = 'mode'; modeEl.hidden = true; document.getElementById('app').appendChild(modeEl);
 const pill = document.createElement('button'); pill.className = 'mpill press'; pill.hidden = true; document.body.appendChild(pill);
@@ -4661,8 +4675,10 @@ function renderMode(){
   voteArm();
   const show = modeOpen();
   if (modeEl.hidden !== !show && typeof refitVV === 'function') refitVV();
-  modeEl.hidden = !show;
+  modeEl.hidden = !show; if (!show) modeEl.dataset.placed = '';
   document.body.classList.toggle('inmode', show);
+  // a lousa por trás da tela do modo não é desenhada (só depois que a tela terminou de entrar)
+  clearTimeout(coverT); if (!show) document.body.classList.remove('covered'); else if (!document.body.classList.contains('covered')) coverT = setTimeout(() => { if (modeOpen()) document.body.classList.add('covered'); }, 450);
   pill.hidden = !G || show || presenting || !!win || (NET.role && NET.myReady);
   document.body.classList.toggle('haspill', !pill.hidden);
   if (G && !show && !presenting){
@@ -4671,15 +4687,33 @@ function renderMode(){
       : `<span>${G.mode === 'stop' ? 'Adedonha' : 'Segue o Fluxo'}</span><b>voltar</b>`;
   }
   if (!show) return;
-  const top = $('.top').getBoundingClientRect().bottom;
-  modeEl.style.top = Math.max(0, top) + 'px';
+  // a posição da tela do modo só é medida quando ela aparece (medir a cada atualização forçava o navegador a recalcular tudo, no meio das animações)
+  if (modeEl.dataset.placed !== '1'){ modeEl.dataset.placed = '1'; modeEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px'; vvLast = ''; fitVV(); }
   const key = [G.mode, G.phase, G.round, G.letter, G.ci, G.pi, G.si].join('|');
   if (G.mode === 'stop' && G.phase === 'play' && MV.key === key){ stopPlayStatus(); return; }
+  // STOP: a tela da rodada fica como está (só os campos travam); refazer a tela agora engasgaria a animação do STOP
+  const pk = String(MV.key || '').split('|');
+  if (G.mode === 'stop' && (G.phase === 'stopping' || G.phase === 'collect') && pk[0] === 'stop' && (pk[1] === 'play' || pk[1] === 'stopping') && pk[2] === String(G.round) && modeEl.querySelector('[data-ans]')){
+    MV.key = key; stopPlayStatus(); return; }
+  const html = G.mode === 'stop' ? stopHTML() : fluxoHTML();
+  // cartão ou pódio animando: se continua o mesmo, só o que está em volta é trocado (a animação não reinicia nem engasga)
+  const oldSig = MV.key === key && modeEl.querySelector('[data-sig]');
+  if (oldSig){
+    const tpl = document.createElement('div'); tpl.innerHTML = html;
+    const nSig = tpl.querySelector('[data-sig]');
+    if (nSig && nSig.dataset.sig === oldSig.dataset.sig){
+      const regs = [...tpl.querySelectorAll('[data-r]')];
+      if (regs.every(n => modeEl.querySelector(`[data-r="${n.dataset.r}"]`))){
+        regs.forEach(n => modeEl.querySelector(`[data-r="${n.dataset.r}"]`).replaceWith(n));
+        afterMode(); return;
+      }
+    }
+  }
   const sc = modeEl.querySelector('.mb') ? modeEl.querySelector('.mb').scrollTop : 0;
   // quem está digitando (ex.: sugerindo categoria) não perde o texto quando outro jogador vota
   const fe = document.activeElement, keep = fe && modeEl.contains(fe) && fe.id ? {id: fe.id, v: fe.value, a: fe.selectionStart, b: fe.selectionEnd} : null;
   modeEl.classList.toggle('same', MV.key === key);
-  modeEl.innerHTML = G.mode === 'stop' ? stopHTML() : fluxoHTML();
+  modeEl.innerHTML = html;
   if (keep){ const ni = document.getElementById(keep.id); if (ni){ ni.value = keep.v; try{ ni.focus({preventScroll:true}); ni.setSelectionRange(keep.a, keep.b); }catch(_){} } }
   const mb = modeEl.querySelector('.mb'); if (mb && MV.key === key) mb.scrollTop = sc;
   if (MV.key !== key) modeEl.classList.remove('min');
@@ -4833,7 +4867,7 @@ function stopHTML(){
       // carimbo e animação de pontos, conforme o resultado
       const kind = !done ? '' : verdict === 'no' ? 'no' : r.zero ? 'zero' : r.bon ? 'gold' : grp.length > 1 && G.cfg.rep < G.cfg.uniq ? 'split' : 'ok';
       const stampT = {no:'Anulada', zero:'Já usada', gold:'Criativa!', split:'Vale!', ok: grp.length > 1 ? 'Vale para todos' : 'Vale!'}[kind];
-      const corner = kind === 'zero' || kind === 'gold' || kind === 'split', vk = k + '|' + kind;
+      const corner = kind === 'zero' || kind === 'gold' || kind === 'split', vk = `${(G.book && G.book.g) || 0}|${G.round}|${k}|${kind}`;
       MV.vAt ||= {}; if (kind && !MV.vAt[vk]) MV.vAt[vk] = performance.now();
       const el = kind ? performance.now() - MV.vAt[vk] : 0, still = el > (kind === 'gold' ? 5600 : 4400);
       const allSame = grp.length > 1 && grp.length === (G.porder || []).length;
@@ -4863,8 +4897,8 @@ function stopHTML(){
       const bottom = ck || memo ? `<div class="vwait">${ck ? 'Mesma resposta: não precisa votar de novo' : `Já ${memo === 'ok' ? 'valeu' : 'foi anulada'} em outra rodada: não precisa votar`}</div>`
         : mine ? `<div class="vwait">${grp.length > 1 ? 'Você escreveu igual: a mesa está votando' : 'É a sua resposta: a mesa está votando'}</div>`
         : `<div class="vbtns"><button class="vbig ok press ${myV === 1 ? 'on' : ''}" data-vote="${k}" data-v="1">${svg(okI, 2.6)}<span>Vale</span><i>${(m.ok || []).length}</i></button><button class="vbig no press ${myV === -1 ? 'on' : ''}" data-vote="${k}" data-v="-1">${svg(noI, 2.6)}<span>Não vale</span><i>${(m.bad || []).length}</i></button></div>`;
-      return `${mHead(esc(cat), sub)}<div class="mb vbody"><div class="vprog"><b style="width:${prog}%"></b></div>
-        <div data-vk="${esc(vk)}" class="vtcard ${grp.length > 4 ? 'vg' : ''} ${kind ? 'v-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
+      return `${mHead(esc(cat), sub)}<div class="mb vbody"><div class="vprog" data-r="vp"><b style="width:${prog}%"></b></div>
+        <div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + (done ? 0 : (r.near || []).length) + '|' + grp.length + '|' + (r.t || ''))}" class="vtcard ${!stopFx.hidden ? 'late' : ''} ${grp.length > 4 ? 'vg' : ''} ${kind ? 'v-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
           <div class="vin">${head}
             <div class="vans">${esc(r.t)}</div>
             <div class="vdup">${line}</div>
@@ -4875,9 +4909,9 @@ function stopHTML(){
           </div>
           ${coin}${kind ? `<i class="vdust ${kind}"></i><div class="vst ${kind} ${corner ? 'corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''}"><b>${stampT}</b></div>` : ''}
         </div>
-        ${timer}${bottom}
-        ${ck || memo ? '' : `<div class="vstat"><span>${nv} de ${voters.length} votaram${away.length ? `<br><em>esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · Próximo segue sem' : ''}</em>` : ''}</span><span class="vavs">${voters.map(id => `<span class="${(m.ok || []).includes(id) || (m.bad || []).includes(id) ? 'on' : ''} ${gOnline(id) ? '' : 'away'}">${avChip(id)}</span>`).join('')}</span></div>`}</div>
-        <div class="mf">${host ? navHost('Próximo') : `<span class="mwait">${ck || memo ? 'Segue sozinho' : 'Quando todos votarem, segue sozinho'}</span>`}</div>`;
+        <div data-r="vb" style="display:contents">${timer}${bottom}
+        ${ck || memo ? '' : `<div class="vstat"><span>${nv} de ${voters.length} votaram${away.length ? `<br><em>esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · Próximo segue sem' : ''}</em>` : ''}</span><span class="vavs">${voters.map(id => `<span class="${(m.ok || []).includes(id) || (m.bad || []).includes(id) ? 'on' : ''} ${gOnline(id) ? '' : 'away'}">${avChip(id)}</span>`).join('')}</span></div>`}</div></div>
+        <div class="mf" data-r="mf">${host ? navHost('Próximo') : `<span class="mwait">${ck || memo ? 'Segue sozinho' : 'Quando todos votarem, segue sozinho'}</span>`}</div>`;
     }
     const rows = res[G.ci] || [], ci = G.ci, cat = G.final[ci], ban = corrBan(ci); corrSeen();
     return `${mHead(esc(cat), `categoria ${ci + 1} de ${G.final.length} · letra ${G.letter}`)}<div class="mb">
@@ -4921,7 +4955,8 @@ function pressStop(){
   b.disabled = true;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   // o STOP aparece já; o trabalho pesado da rodada espera dois quadros para não travar a animação
-  stopFxShow(myId()); requestAnimationFrame(() => requestAnimationFrame(() => act({t:'stop'})));
+  // o trabalho da rodada só roda quando as letras já estão em movimento (elas seguem sozinhas, sem depender do resto da página)
+  stopFxShow(myId()); setTimeout(() => act({t:'stop'}), 140);
 }
 modeEl.addEventListener('pointerdown', e => { if (e.target.closest('#stopBtn')){ e.preventDefault(); pressStop(); } });
 /* aquecimento: na primeira vez que a Adedonha abre, roda as animações grandes invisíveis uma vez
@@ -4932,7 +4967,7 @@ function warmFx(){
   const w = document.createElement('div');
   w.setAttribute('aria-hidden', 'true');
   w.style.cssText = 'position:fixed;inset:0;opacity:.002;pointer-events:none;z-index:-1;overflow:hidden;contain:strict';
-  w.innerHTML = `<div class="stopfx on" style="position:absolute"><div class="sfx-ring"></div><b class="sfx-t">${'STOP!TEMPO'.split('').map((c, i) => `<span style="--i:${i % 5}">${c}</span>`).join('')}</b><div class="sfx-truth" style="opacity:1"><div class="sfx-fan"><i></i><i></i><i></i></div><b>Hora da verdade</b></div></div>
+  w.innerHTML = `<div class="stopfx on go" style="position:absolute"><div class="sfx-ring"></div><b class="sfx-t">${'STOP!TEMPO'.split('').map((c, i) => `<span style="--i:${i % 5}">${c}</span>`).join('')}</b><div class="sfx-truth" style="opacity:1"><div class="sfx-fan"><i></i><i></i><i></i></div><b>Hora da verdade</b></div></div>
     <div class="vtcard v-ok live" style="position:absolute;left:0;top:0;width:340px">${['Vale!', 'Anulada', 'Já usada', 'Criativa!', 'Vale para todos'].map((t, i) => `<div class="vst ${['ok','no','zero','gold','ok small'][i]}"><b>${t}</b></div>`).join('')}<i class="vdust ok"></i><div class="vans">Bota</div></div>`;
   document.body.appendChild(w);
   setTimeout(() => w.remove(), 1600);
@@ -4942,8 +4977,11 @@ function stopFxShow(by){
   if (!stopFx.hidden && stopFxRound === key){ if (by && !stopFx.dataset.by) stopFxName(by); return; }
   stopFxRound = key; clearTimeout(stopFxT);
   const title = by ? 'STOP!' : 'TEMPO!';
-  stopFx.innerHTML = `<div class="sfx-ring"></div><div class="sfx-ring r2"></div><b class="sfx-t">${title.split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</b><div class="sfx-who"></div><div class="sfx-next"><span>Larga a caneta!</span></div>`;
-  stopFx.hidden = false; stopFx.classList.remove('out', 'truth'); void stopFx.offsetWidth; stopFx.classList.add('on');
+  stopFx.innerHTML = `<div class="sfx-glow"></div><div class="sfx-ring"></div><div class="sfx-ring r2"></div><b class="sfx-t">${title.split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</b><div class="sfx-who"></div><div class="sfx-next"><span>Larga a caneta!</span></div>`;
+  stopFx.hidden = false; stopFx.classList.remove('on', 'out', 'truth', 'go');
+  // sem forçar o navegador a recalcular a página: a tela aparece num quadro, escurece no seguinte e as letras começam logo depois
+  requestAnimationFrame(() => { if (stopFxRound !== key || stopFx.hidden) return; stopFx.classList.add('on');
+    requestAnimationFrame(() => { if (!stopFx.hidden && stopFxRound === key) stopFx.classList.add('go'); }); });
   stopFxName(by);
   if (!S.g.mute && ac()) try{ tone({f:180, type:'sawtooth', dur:.28, vol:.11}); tone({f:90, type:'square', dur:.35, vol:.07}); setTimeout(() => tone({f:740, type:'triangle', dur:.18, vol:.09}), 120); }catch(_){}
   if (navigator.vibrate) try{ navigator.vibrate([120, 60, 160]); }catch(_){}
@@ -4965,7 +5003,7 @@ function stopFxStage(){
 function stopFxHide(){
   if (stopFx.hidden) return;
   stopFx.classList.add('out'); clearTimeout(stopFxT);
-  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out', 'truth'); stopFx.dataset.by = ''; }, 520);
+  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out', 'truth', 'go'); stopFx.dataset.by = ''; }, 520);
 }
 function fluxoHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
@@ -5039,7 +5077,7 @@ function cerHTML(rows){
     return `<div class="cer-col ${cls} p${'gsb'.indexOf(k) + 1} ${r.id === myId() ? 'me' : ''}"><span class="cer-crw">${crownSVG(k, crown)}</span>${i === 0 ? `<span class="cer-ttl">${tie ? 'EMPATE NO 1º LUGAR' : '1º LUGAR'}</span>` : ''}
       <span class="cer-av" style="--av:${av}px">${avChip(r.id)}</span><b class="cer-nm">${esc(gName(r.id))}</b><span class="cer-pt" data-cer="${i}" data-n="${r.s}" data-txt="${esc(r.v)}">${still ? esc(r.v) : ''}</span><div class="cer-ped"><span>${rk[i]}</span></div></div>`; };
   const tw = [[-96,-40,.0],[92,-60,.4],[-70,40,.8],[104,22,.2],[0,-96,.6],[-120,-90,1]].map(([x, y, d]) => `<i class="cer-tw" style="--x:${x}px;--y:${y}px;--w:${d}s"></i>`).join('');
-  return `<div class="cer ${still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">
+  return `<div class="cer ${still ? 'still' : ''}" data-sig="cer${G.v0}" style="--el:-${Math.round(el)}ms">
     <div class="cer-st"><div class="cer-rays"></div><div class="cer-flash"></div>
       <div class="cer-pod">${col(1, 's', 'c2', 30, 54)}${col(0, 'g', 'c1', 44, 74).replace('<span class="cer-av"', tw + '<span class="cer-av"')}${col(2, 'b', 'c3', 26, 48)}</div>
       <div class="cer-dim"></div><div class="cer-drum">${tie ? 'Deu empate no topo…' : 'E o 1º lugar vai para…'}</div></div>
@@ -5099,6 +5137,7 @@ function cerRun(){
   const el = performance.now() - (MV.cerAt[G.v0] || 0);
   box.querySelectorAll('.cer-pt').forEach(p => {
     const i = +p.dataset.cer, at = [2000, 3900, 4150][i] - el, txt = p.dataset.txt, n = parseInt(txt, 10) || 0;
+    if (p.dataset.run) return; p.dataset.run = 1;
     if (at < -1000 || box.classList.contains('still')){ p.textContent = txt; return; }
     const go = () => { const t0 = performance.now(), step = now => { if (!p.isConnected) return; const q = Math.min(1, (now - t0) / 900), v = Math.round(n * (1 - (1 - q) ** 3)); p.textContent = q < 1 ? txt.replace(/^\d+/, v) : txt; if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
     setTimeout(go, Math.max(0, at));
@@ -5276,7 +5315,10 @@ modeEl.addEventListener('input', e => {
 // o campo em foco sempre fica à vista dentro da lista (inclusive ao voltar para uma categoria de cima)
 modeEl.addEventListener('focusin', e => {
   const i = e.target.closest('[data-ans]'); if (!i) return;
-  [120, 420].forEach(ms => setTimeout(() => { if (document.activeElement === i) i.closest('.ans').scrollIntoView({block:'nearest', behavior: ms > 200 ? 'smooth' : 'auto'}); }, ms));
+  // rola só a lista (não a página): no iPhone, rolar a página briga com o teclado e a tela treme
+  setTimeout(() => { if (document.activeElement !== i) return; const mb = i.closest('.mb'), a = i.closest('.ans'); if (!mb || !a) return;
+    const r = a.getBoundingClientRect(), m = mb.getBoundingClientRect();
+    if (r.bottom > m.bottom - 8) mb.scrollTop += r.bottom - m.bottom + 12; else if (r.top < m.top + 8) mb.scrollTop -= m.top - r.top + 12; }, 380);
 });
 modeEl.addEventListener('keydown', e => {
   const i = e.target.closest('[data-ans]'); if (!i || e.key !== 'Enter') return;
@@ -6624,11 +6666,18 @@ function kbWatch(){
   if (vv.height < vvMax * .78) kbOpen = true;
   else if (kbOpen && vv.height > vvMax * .9){ kbOpen = false; txt.blur(); }
 }
-function fitVV(){
+/* o iPhone dispara dezenas de eventos de rolagem enquanto se digita: junta tudo num ajuste por quadro e só mexe no que mudou */
+let vvRaf = 0, vvLast = '';
+function fitVV(){ if (vvRaf) return; vvRaf = requestAnimationFrame(() => { vvRaf = 0; fitVVNow(); }); }
+function fitVVNow(){
   kbWatch(); if (!vv || presenting) return;
-  app.style.height = vv.height + 'px'; app.style.top = vv.offsetTop + 'px';
+  const h = Math.round(vv.height), t = Math.round(vv.offsetTop), mOn = typeof modeEl !== 'undefined' && !modeEl.hidden;
+  const sig = h + ',' + t + ',' + mOn; if (sig === vvLast) return; vvLast = sig;
+  // com um modo aberto, a altura do quadro não muda (mudar faria a lousa ser redesenhada a cada tecla); só a tela do modo acompanha
+  if (!mOn || !app.style.height) app.style.height = h + 'px';
+  app.style.top = t + 'px';
   // as telas dos modos acompanham a parte visível (acima do teclado): no iPhone a página não fica "presa" lá embaixo
-  if (typeof modeEl !== 'undefined'){ modeEl.style.top = (vv.offsetTop + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, vv.height - 58) + 'px'; }
+  if (mOn){ modeEl.style.top = (t + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, h - 58) + 'px'; }
 }
 // o teclado pode fechar enquanto a apresentação ou um modo está na frente: reajusta a altura quando voltar
 const refitVV = () => { [60, 350, 800].forEach(ms => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body){ const se = document.scrollingElement; if (se && se.scrollTop) se.scrollTop = 0; } fitVV(); }, ms)); };
