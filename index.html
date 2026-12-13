@@ -1296,6 +1296,8 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .mpill{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;background:rgba(22,22,25,.94);border:1px solid var(--line2);color:var(--tx);font-size:13px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.4);white-space:nowrap;max-width:92vw;animation:rbarin .4s cubic-bezier(.3,1.5,.5,1)}
 .mpill svg{width:18px;height:18px;color:#3fb6ff}.mpill b{color:var(--accent)}
 body.inmode .dock{visibility:hidden}
+/* quadro coberto pela tela de um jogo: nada do relógio dele fica animando escondido */
+body.inmode .timer svg{animation:none}body.inmode .trim .fg{transition:none}
 @media (max-width:760px){body.covered .stage{visibility:hidden}body.covered .stage .bgfx::before,body.covered .stage .bgfx::after,body.covered .stage .scan,body.covered .stage .scan::before,body.covered .stage .txt{animation-play-state:paused}}
 
 /* estilos de balão */
@@ -1358,6 +1360,400 @@ body.inmode .dock{visibility:hidden}
 .edgeglow{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:0;--k:.5;box-shadow:inset 0 0 calc(30px + var(--k) * 50px) calc(4px + var(--k) * 10px) rgba(255,40,60,calc(.35 + var(--k) * .4));border-radius:calc(18px + env(safe-area-inset-top))}
 .edgeglow.pulse{animation:edgep .9s ease-out}
 @keyframes edgep{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+
+/* Segue o Fluxo: conferência com destaque da resposta do fluxo, grupos com o resultado à direita */
+.fhero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:18px 16px 14px;border-radius:22px;background:linear-gradient(165deg,color-mix(in srgb,#3fb6ff 16%,var(--panel2)),var(--panel2) 70%);border:1px solid color-mix(in srgb,#3fb6ff 30%,var(--line))}
+.fhero.ok{background:linear-gradient(165deg,color-mix(in srgb,#57e389 20%,var(--panel2)),var(--panel2) 70%);border-color:color-mix(in srgb,#57e389 45%,transparent)}
+.fhero > *{position:relative}
+.fhero small{font:800 11.5px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
+.fhero .fh-w{font:800 clamp(30px,10vw,46px)/1.05 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere;max-width:100%}
+.fhero.ok .fh-w{color:#7ff0a8}
+.fhero .fh-n{color:var(--tx2);font-size:14px;line-height:1.4;max-width:34ch}.fhero .fh-n b{color:var(--tx)}
+.fh-av{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:6px}.fh-av i{display:block}
+.fh-pool{display:flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.25);font-size:12.5px;color:var(--tx2)}.fh-pool svg{width:17px;height:17px;color:#3fb6ff;flex:none}.fh-pool b{color:var(--tx)}
+.fh-wave{position:absolute !important;left:-10%;right:-10%;bottom:0;width:120%;height:46px;opacity:.5;pointer-events:none}
+.fh-wave path{fill:color-mix(in srgb,#3fb6ff 16%,transparent)}.fh-wave path + path{fill:color-mix(in srgb,#3fb6ff 10%,transparent)}
+.fhero.ok .fh-wave path{fill:color-mix(in srgb,#57e389 16%,transparent)}.fhero.ok .fh-wave path + path{fill:color-mix(in srgb,#57e389 10%,transparent)}
+.sec-t small{margin-left:6px;color:var(--tx3);font-weight:700}
+.sec-t .lnk{float:right;text-transform:none;letter-spacing:0;font-size:13px}
+.ghd{display:flex;align-items:flex-start;gap:10px}.ghd .glab{flex:1;min-width:0;padding-right:0}
+.gpts{flex:none;display:flex;align-items:center;gap:3px;margin-top:2px;padding:4px 10px;border-radius:99px;font:800 13px var(--uif);white-space:nowrap}
+.gpts.ok{background:color-mix(in srgb,#57e389 18%,transparent);color:#7ff0a8}
+.gpts.fish{background:color-mix(in srgb,#3fb6ff 16%,transparent);color:#6cc8ff}.gpts.fish svg{width:16px;height:16px}
+.gpts.zero{background:var(--panel3);color:var(--tx3);font-weight:700}
+.gp .fs.ov{box-shadow:0 0 0 1.5px currentColor;border-radius:99px;padding:0 4px}
+.fgot{font-style:normal;font:800 13px var(--uif);color:#6cc8ff;margin-right:2px;animation:fgot .5s cubic-bezier(.2,1.8,.4,1) var(--d,0ms) backwards}
+@keyframes fgot{from{opacity:0;transform:translateY(8px) scale(.5)}}
+.fpool{width:100%;max-width:300px;margin-top:0}
+/* entrada: só quando a tela é nova (atualizações da mesma tela não reanimam) */
+.mode:not(.same) .fhero{animation:fhin .6s cubic-bezier(.25,1.4,.5,1) backwards}
+.mode:not(.same) .fhero .fh-w{animation:fhword .7s cubic-bezier(.2,1.6,.4,1) .25s backwards}
+.mode:not(.same) .fh-av i{animation:tilein .45s cubic-bezier(.3,1.5,.5,1) var(--d) backwards}
+.mode:not(.same) .fh-wave{animation:fhwave 1.6s cubic-bezier(.3,.8,.4,1) backwards}
+.mode:not(.same) .groups .grp{animation:grpin .45s cubic-bezier(.25,1.3,.5,1) var(--d,0ms) backwards}
+@keyframes fhin{from{opacity:0;transform:translateY(16px) scale(.94)}}
+@keyframes fhword{from{opacity:0;transform:scale(.4)}}
+@keyframes fhwave{from{transform:translateX(-18%) translateY(30px)}}
+@keyframes grpin{from{opacity:0;transform:translateY(14px)}}
+/* centralizado sem cortar o topo quando o conteúdo é mais alto que a tela */
+.mcenter{justify-content:flex-start}.mcenter > :first-child{margin-top:auto}.mcenter > :last-child{margin-bottom:auto}
+
+/* lounge de preparação (convidados) */
+.lg{display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
+.lg-hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:14px 14px 14px;border-radius:24px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2) 70%);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line))}
+.lg-ht{display:flex;flex-direction:column;align-items:center;margin-top:4px}.lg-name{font:800 24px/1.1 'Bricolage Grotesque',var(--uif)}
+.lg-tag{color:var(--accent);font:700 12.5px var(--uif);letter-spacing:.02em;margin-top:2px}
+.lg-goal{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--tx2);max-width:36ch}.lg-goal b{color:var(--tx)}
+.lg-art{height:58px;display:flex;align-items:center;justify-content:center;gap:7px}
+.lg-dice i{width:40px;height:40px;border-radius:11px;background:var(--c);color:rgba(0,0,0,.72);display:grid;place-items:center;transform:rotate(var(--r));box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.35)}
+.lg-dice i .cxi{width:24px;height:24px}
+.lg-fish{position:relative;width:200px}
+.lg-fish i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;color:#3fb6ff;transform:translate(var(--x),var(--y))}
+.lg-fish i svg{width:100%;height:100%}
+.lg-fish i.rev{color:#ff8a5c}.lg-fish i.rev svg{transform:scaleX(-1)}
+.lg-lets i{display:grid;place-items:center;width:42px;height:48px;border-radius:10px;background:var(--panel3);border:1px solid var(--line2);font:800 27px 'Bricolage Grotesque',var(--uif);font-style:normal;transform:rotate(var(--r));box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.lg-lets i.stp{width:auto;height:34px;padding:0 9px;border-radius:9px;background:#e5484d;color:#fff;font-size:15px;letter-spacing:.06em;transform:rotate(-6deg);border:2px solid rgba(255,255,255,.85)}
+.lg-sec{font:800 11px var(--uif);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.lg-rules b,.lg-steps b{color:var(--tx)}
+.lg-sec{margin:4px 2px -2px}
+.lg-steps,.lg-rules{list-style:none;margin:0;display:flex;flex-direction:column;padding:2px 12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.lg-steps li,.lg-rules li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.lg-steps li:last-child,.lg-rules li:last-child{border-bottom:0}
+.lg-steps p,.lg-rules p{margin:0;font-size:13.5px;line-height:1.4;color:var(--tx2);flex:1;min-width:0}
+.lg-n{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1a1205;font:800 12px var(--uif)}
+.lg-ic{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--panel3);color:var(--accent)}.lg-ic svg{width:16px;height:16px}
+.lg-rules li.chg p::after{content:"mudou";margin-left:8px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 26%,transparent);color:var(--accent);font:800 10px var(--uif);letter-spacing:.08em;text-transform:uppercase;vertical-align:1px}
+.lg-rules{padding:4px 10px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.lg-cta{display:flex;flex-direction:column;gap:6px}
+.lg-cta button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);text-align:left;color:var(--tx)}
+.lg-cta button > span:nth-child(2){flex:1;display:flex;flex-direction:column}.lg-cta small{color:var(--tx3);font-size:12.5px;font-weight:600}.lg-cta i{font-style:normal;color:var(--accent);font-size:22px}
+.lg-who{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;color:var(--tx3);font-size:13px}
+.lg-avs{display:flex}.lg-avs > *{margin-left:-6px}.lg-avs > :first-child{margin-left:0}.lg-avs i{font-style:normal;font:800 12px var(--uif);margin-left:4px;align-self:center}
+.lg-wait{color:var(--tx2);font-weight:700}
+.mode:not(.same) .lg-hero{animation:fhin .6s cubic-bezier(.25,1.4,.5,1) backwards}
+.mode:not(.same) .lg-fish{animation:lgpop .6s cubic-bezier(.2,1.7,.4,1) .15s backwards}
+.mode:not(.same) .lg-art:not(.lg-fish) i{animation:lgpop .55s cubic-bezier(.2,1.7,.4,1) calc(150ms + var(--d,0ms)) backwards}
+@keyframes lgpop{from{opacity:0;transform:translateY(18px) scale(.4)}}
+.lg-fish i{animation:lgswim 3.2s ease-in-out var(--d,0ms) infinite alternate}
+.lg-fish i.rev{animation-name:lgswimr}
+@keyframes lgswim{from{transform:translate(calc(var(--x) - 6px),var(--y))}to{transform:translate(calc(var(--x) + 8px),calc(var(--y) - 4px))}}
+@keyframes lgswimr{from{transform:translate(calc(var(--x) + 6px),var(--y))}to{transform:translate(calc(var(--x) - 10px),calc(var(--y) + 3px))}}
+/* ================= Telão ================= */
+body.tv{overflow:hidden}
+body.tv #app,body.tv .mode,body.tv .timer,body.tv #bals,body.tv #rx,body.tv .sheet,body.tv .scrim,body.tv #cd,body.tv .turn{display:none!important}
+body.tv .toast{z-index:85}
+#tv{position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:#0b0a10;color:#f4f1ea;
+  font:500 clamp(10px,min(1.85vh,1.04vw),46px)/1.25 var(--uif);--a:#ffad2a;--a2:#ff5470;--z:1;--spring:cubic-bezier(.34,1.56,.64,1);
+  --x0:#ff6b7d;--x1:#ffc53d;--x2:#efe9dd;--x3:#3fd3c6;--x4:#b993ff;--ok:#3ddc84;--no:#ff5d6c;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+@media (orientation:portrait){#tv{font-size:clamp(9px,2.3vw,30px)}}
+#tv b{font-weight:800}
+/* fundo vivo: manchas de cor que passeiam (só transform) e confete lento */
+.tv-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.tv-bg > i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.34;background:radial-gradient(circle,var(--a) 0,transparent 62%);will-change:transform;animation:tvblob 22s ease-in-out infinite alternate}
+.tv-bg > i:nth-child(1){left:-25vmax;top:-30vmax}
+.tv-bg > i:nth-child(2){right:-28vmax;top:-20vmax;background:radial-gradient(circle,var(--a2) 0,transparent 62%);animation-duration:27s;animation-delay:-9s}
+.tv-bg > i:nth-child(3){left:10vmax;bottom:-45vmax;background:radial-gradient(circle,#5b8cff 0,transparent 62%);opacity:.22;animation-duration:31s;animation-delay:-4s}
+.tv-bg > i:nth-child(4){right:-10vmax;bottom:-40vmax;opacity:.2;animation-duration:25s;animation-delay:-15s}
+@keyframes tvblob{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.92)}}
+.tv-bits b{position:absolute;left:calc(var(--i) * 11% + 3%);top:110%;width:.9em;height:.9em;border-radius:.2em;opacity:.3;background:var(--a);animation:tvbit calc(16s + var(--i) * 1.7s) linear infinite;animation-delay:calc(var(--i) * -2.3s)}
+.tv-bits b:nth-child(3n){border-radius:50%;background:var(--a2)}.tv-bits b:nth-child(3n+1){background:#5b8cff;width:.6em;height:1.4em}
+@keyframes tvbit{to{transform:translateY(-130vh) rotate(540deg)}}
+.tv-top{position:relative;z-index:2;display:flex;align-items:center;gap:1.6em;padding:1.1em 2em .4em;min-height:5.4em}
+.tv-brand{display:flex;align-items:center;gap:.55em;font:800 1.35em/1 'Bricolage Grotesque',var(--uif);min-width:12em}
+.tv-brand span{font:700 .62em/1 var(--uif);letter-spacing:.08em;text-transform:uppercase;padding:.45em .8em;border-radius:99px;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
+.tv-logo{display:inline-flex;gap:.12em;align-items:flex-end;height:1em}
+.tv-logo i{width:.28em;border-radius:.1em;background:var(--a);animation:tvbar 1.6s ease-in-out infinite;transform-origin:bottom}
+.tv-logo i:nth-child(1){height:.6em}.tv-logo i:nth-child(2){height:1em;background:var(--a2);animation-delay:-.4s}.tv-logo i:nth-child(3){height:.75em;background:#5b8cff;animation-delay:-.8s}
+@keyframes tvbar{50%{transform:scaleY(.55)}}
+.tv-title{flex:1;text-align:center;min-width:0}
+.tv-title b{display:block;font:800 2.5em/1.05 'Bricolage Grotesque',var(--uif);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-title span{display:block;margin-top:.3em;color:rgba(244,241,234,.62);font-size:1.1em}
+.tv-jc{display:flex;align-items:center;gap:.8em;padding:.45em 1em .45em .45em;border-radius:1em;background:var(--panel);border:1px solid var(--line);min-width:12em;justify-content:flex-end}
+.tv-jc[hidden]{display:flex!important;visibility:hidden}
+.tv-jc canvas{width:4.8em;height:4.8em;border-radius:.45em;display:block}
+.tv-jc small{display:block;color:rgba(244,241,234,.6);font-size:.85em}.tv-jc b{font:800 2em/1 'Bricolage Grotesque',var(--uif);letter-spacing:.08em}
+.tv-main{position:relative;z-index:1;min-height:0}
+.tv-sc{position:absolute;inset:0;padding:.6em 2.4em 1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3em}
+.tv-sc.in{animation:tvscin .75s cubic-bezier(.2,1.2,.4,1) both}
+.tv-sc.out{animation:tvscout .5s ease-in both;pointer-events:none}
+@keyframes tvscin{from{opacity:0;transform:translateY(2.5em) scale(.96)}}
+@keyframes tvscout{to{opacity:0;transform:translateY(-2em) scale(1.03)}}
+.tv-new{animation:tvpop .55s var(--spring) both}
+@keyframes tvpop{from{opacity:0;transform:scale(.6)}}
+/* faixa de jogadores */
+.tv-strip{position:relative;z-index:2;display:flex;justify-content:center;flex-wrap:wrap;gap:.6em;padding:.5em 2em 1.3em}
+#tv.nostrip .tv-strip{display:none}
+.tv-p{display:flex;align-items:center;gap:.5em;padding:.35em .9em .35em .35em;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:1.05em;transition:background .4s,border-color .4s}
+.tv-p.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.tv-pn{font-weight:700;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-pb{font-size:.8em;color:rgba(244,241,234,.7);display:inline-flex;align-items:center;gap:.3em}
+.tv-p.ok .tv-pb{color:var(--ok);font-weight:800}
+.tv-ps{display:inline-flex;align-items:center;gap:.2em;padding:.15em .55em;border-radius:99px;background:rgba(255,255,255,.1);font:800 1em/1 'Bricolage Grotesque',var(--uif)}
+.tv-ps svg{width:1em;height:1em}
+.tv-dots{display:inline-flex;gap:.18em}.tv-dots i{width:.32em;height:.32em;border-radius:50%;background:currentColor;animation:tvdot 1.1s ease-in-out infinite}
+.tv-dots i:nth-child(2){animation-delay:.15s}.tv-dots i:nth-child(3){animation-delay:.3s}
+@keyframes tvdot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-.3em);opacity:1}}
+.tv-av{width:2.3em;height:2.3em;border-radius:50%;display:inline-grid;place-items:center;flex:none;background:var(--c);color:var(--oc);font:800 1em/1 var(--uif);box-shadow:0 0 0 .14em #0b0a10}
+.tv-av svg{width:58%;height:58%}
+.tv-av.lg{width:3.6em;height:3.6em;font-size:1.3em}.tv-av.xl{width:5.2em;height:5.2em;font-size:1.8em}
+.tv-fx{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.tv-rx{position:absolute;font-style:normal;font-size:4.2em;line-height:1;animation:tvrx var(--dur) cubic-bezier(.2,.7,.3,1) forwards}
+.tv-rx span{display:block;transform:translate(-50%,-50%);filter:drop-shadow(0 .1em .15em rgba(0,0,0,.4))}
+@keyframes tvrx{0%{transform:translate(0,0) scale(.3);opacity:0}12%{transform:translate(calc(var(--dx) * .2),-12vh) scale(1.25) rotate(var(--rot));opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),-70vh) scale(.9) rotate(calc(var(--rot) * -1));opacity:0}}
+.tv-bub{position:absolute;transform:translate(-50%,-100%);margin-top:-.8em;white-space:nowrap;padding:.55em 1em;border-radius:1em;background:#f4f1ea;color:#141414;font-size:1.05em;box-shadow:0 .5em 1.5em rgba(0,0,0,.4);animation:tvbub 3.2s cubic-bezier(.3,1.5,.5,1) forwards}
+.tv-bub::after{content:'';position:absolute;left:50%;bottom:-.45em;width:.9em;height:.9em;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:.15em}
+@keyframes tvbub{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}10%{opacity:1;transform:translate(-50%,-100%) scale(1)}85%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-140%)}}
+.tv-snd{position:absolute;left:2em;top:5.4em;z-index:6;display:flex;align-items:center;gap:.5em;padding:.7em 1.1em;border-radius:99px;background:var(--a);color:#141414;font:800 1em var(--uif);box-shadow:0 .4em 1.4em rgba(0,0,0,.4);animation:tvbeat 2.4s ease-in-out infinite}
+.tv-snd svg{width:1.3em;height:1.3em}.tv-snd[hidden]{display:none}
+@keyframes tvbeat{50%{transform:scale(1.06)}}
+.tv-wait{display:flex;flex-direction:column;align-items:center;gap:.8em;font-size:1.5em;text-align:center}
+.tv-wait span:not(.tv-spin){color:rgba(244,241,234,.6);font-size:.75em}
+.tv-spin{width:2.2em;height:2.2em;border-radius:50%;border:.28em solid rgba(255,255,255,.15);border-top-color:var(--a);animation:tvspin .9s linear infinite;display:inline-block;flex:none}
+.tvs-sub .tv-spin{width:1em;height:1em;border-width:.15em;vertical-align:-.15em;margin-right:.4em}
+@keyframes tvspin{to{transform:rotate(360deg)}}
+/* relógio */
+.tv-clock{position:relative;width:9em;height:9em;flex:none;display:grid;place-items:center}
+.tv-clock svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.tv-clock circle{fill:none;stroke-width:7}.tv-clock .bg{stroke:rgba(255,255,255,.1)}.tv-clock .fg{stroke:var(--a);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .25s linear,stroke .3s}
+.tv-clock b{position:relative;font:800 2.3em/1 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums}
+.tv-clock.warn .fg{stroke:#ffc53d}.tv-clock.hot .fg{stroke:#ff5d6c}.tv-clock.hot b{color:#ff8a95;animation:tvbeat .5s ease-in-out infinite}
+.tv-clock.idle{opacity:.55}
+/* QR grande */
+.tv-big-qr{display:flex;align-items:center;gap:1.3em;padding:1.1em;border-radius:1.4em;background:var(--panel);border:1px solid var(--line)}
+.tv-big-qr canvas{width:11em;height:11em;border-radius:.8em;display:block;flex:none}
+.tv-big-qr small{display:block;font-size:1.05em;color:rgba(244,241,234,.7)}
+.tv-big-qr > div > b{display:block;font:800 4.4em/1 'Bricolage Grotesque',var(--uif);letter-spacing:.1em;color:var(--a)}
+.tv-big-qr span{display:block;max-width:15em;color:rgba(244,241,234,.6);font-size:.9em;margin-top:.4em}
+.tv-big-qr span b{color:#f4f1ea}
+/* pareamento */
+.sc-pair{gap:1.6em}
+.tvpair-art{display:flex;gap:4em;align-items:center}
+.tv-art{zoom:calc(var(--z) * 1.25)}
+.tv-art .lg-art{height:auto}
+.tvpair-art .tv-art{animation:tvfloat 4s ease-in-out infinite}.tvpair-art .tv-art:nth-child(2){animation-delay:-1.3s}.tvpair-art .tv-art:nth-child(3){animation-delay:-2.6s}
+@keyframes tvfloat{50%{transform:translateY(-.5em)}}
+.tvpair-h{text-align:center}.tvpair-h b{display:block;font:800 4em/1 'Bricolage Grotesque',var(--uif)}.tvpair-h span{display:block;margin-top:.4em;font-size:1.3em;color:rgba(244,241,234,.65)}
+.tvpair-code{display:flex;gap:.35em;min-height:8em;align-items:center}
+.tvpair-code b{width:1.3em;height:1.5em;display:grid;place-items:center;border-radius:.18em;background:#f4f1ea;color:#141414;font:800 5.2em/1 'Bricolage Grotesque',var(--uif);box-shadow:inset 0 -.08em 0 rgba(0,0,0,.18),0 .15em .4em rgba(0,0,0,.4);animation:tvtile .7s var(--spring) both;animation-delay:calc(var(--i) * 110ms)}
+.tvpair-code b:nth-child(2n){background:var(--a);transform:rotate(3deg)}.tvpair-code b:nth-child(2n+1){transform:rotate(-2deg)}
+@keyframes tvtile{from{opacity:0;transform:translateY(-1em) rotate(-20deg) scale(.5)}}
+.tvpair-how{font-size:1.4em;text-align:center}.tvpair-how b{color:var(--a)}
+.tvpair-or{display:flex;align-items:center;gap:.8em;color:rgba(244,241,234,.55)}
+.tvpair-or input{width:5.5em;padding:.4em .6em;border-radius:.6em;border:1px solid var(--line);background:var(--panel);color:#f4f1ea;font:800 1.3em var(--uif);letter-spacing:.2em;text-align:center}
+.tvpair-note{color:var(--a);font-size:1.2em}
+.tv-inv{display:flex;flex-direction:column;align-items:center;gap:1.5em;font-size:1.3em}
+.tv-inv p{color:rgba(244,241,234,.65);text-align:center;max-width:30em}
+/* lounge */
+.sc-lg{flex-direction:row;align-items:stretch;gap:2em}
+.sc-lg > section{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.tvl-hero{flex:1;align-items:center;text-align:center;gap:.6em}
+.tvl-hero .tv-art{margin-bottom:.6em;animation:tvfloat 4s ease-in-out infinite}
+.tvl-name{font:800 4.2em/1 'Bricolage Grotesque',var(--uif)}.tvl-tag{font-size:1.4em;color:var(--a);font-weight:700}
+.tvl-goal{font-size:1.35em;line-height:1.35;max-width:22em;color:rgba(244,241,234,.85)}.tvl-goal b{color:#fff}
+.tvl-mid{flex:1.15;gap:.5em}
+.tvl-mid h3{font:700 .95em var(--uif);letter-spacing:.12em;text-transform:uppercase;color:rgba(244,241,234,.5);margin:.4em 0 .1em}
+.tvl-steps,.tvl-rules{list-style:none;margin:0;padding:.3em 1em;border-radius:1.1em;background:var(--panel);border:1px solid var(--line)}
+.tvl-steps li,.tvl-rules li{display:flex;gap:.8em;align-items:center;padding:.55em 0;font-size:1.12em;animation:tvslide .5s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(.3s + var(--i) * 80ms)}
+.tvl-steps li + li,.tvl-rules li + li{border-top:1px solid var(--line)}
+.tvl-steps li > span{flex:none;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#141414;font-weight:800}
+.tvl-rules li > span{flex:none;width:1.6em;height:1.6em;color:var(--a)}.tvl-rules li > span svg{width:100%;height:100%}
+.tvl-rules b{color:#fff}.tvl-steps p,.tvl-rules p{margin:0}
+@keyframes tvslide{from{opacity:0;transform:translateX(-1.5em)}}
+.tvl-side{flex:.9;align-items:center;gap:1.2em}
+.tvl-side .tv-big-qr{flex-direction:column;text-align:center}
+.tvl-side .tv-big-qr span{margin-inline:auto}
+.tvl-cats{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;max-width:24em}
+.tvl-cats span{padding:.35em .75em;border-radius:99px;background:color-mix(in srgb,var(--a) 18%,transparent);border:1px solid color-mix(in srgb,var(--a) 40%,transparent);font-weight:700;animation:tvpop .5s var(--spring) both;animation-delay:calc(var(--i) * 40ms)}
+/* escrevendo */
+.sc-write{justify-content:flex-start;padding-top:1em}
+.tvw-top{display:flex;align-items:center;gap:2em;justify-content:center}
+.tvw-cnt{text-align:center}.tvw-cnt b{display:block;font:800 4em/1 'Bricolage Grotesque',var(--uif);color:var(--a)}.tvw-cnt span{color:rgba(244,241,234,.65)}
+.tvw-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13em,100%),1fr));gap:1.2em;align-content:center;max-width:min(100%,calc(var(--n) * 17em))}
+.tvw{position:relative;aspect-ratio:3/4;max-height:42vh;border-radius:1.2em;background:color-mix(in srgb,var(--c) 14%,#15141c);border:2px solid color-mix(in srgb,var(--c) 40%,transparent);display:flex;flex-direction:column;overflow:hidden;animation:tvdeal .7s var(--spring) both;animation-delay:calc(var(--i) * 90ms);transition:border-color .4s,transform .5s var(--spring)}
+@keyframes tvdeal{from{opacity:0;transform:translateY(3em) rotate(-8deg) scale(.7)}}
+.tvw.ready{border-color:var(--ok);transform:translateY(-.4em)}
+.tvw-back{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9em;background:repeating-linear-gradient(135deg,transparent 0 1.2em,rgba(255,255,255,.035) 1.2em 2.4em)}
+.tvw.typ .tv-av{animation:tvwob 1.4s ease-in-out infinite}
+@keyframes tvwob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.tvw-st{font-size:1.05em;color:rgba(244,241,234,.7);display:flex;align-items:center;gap:.35em}
+.tvw.ready .tvw-st{color:var(--ok);font-weight:800}
+.tvw-nm{padding:.6em .8em;text-align:center;font-size:1.15em;background:rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvw-ok{position:absolute;top:.5em;right:.5em;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#0b0a10;font:900 1.1em/1 var(--uif);font-style:normal;animation:tvstamp .5s var(--spring) both}
+@keyframes tvstamp{from{transform:scale(2.4) rotate(-25deg);opacity:0}}
+.tvw-mini,.tvg-mini{flex:1;position:relative;min-height:0}
+.tvw-mini .mini,.tvg-mini .mini{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+/* contagem e galeria */
+.tv-cd{position:relative;width:20em;height:20em}
+.tv-cd b{position:absolute;inset:0;display:grid;place-items:center;font:800 16em/1 'Bricolage Grotesque',var(--uif);color:var(--a);opacity:0;animation:tvcd 1s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d)}
+.tv-cd b.go{font-size:9em;color:#fff;animation:tvgo 1s var(--spring) both;animation-delay:var(--d)}
+@keyframes tvcd{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(.5)}}
+@keyframes tvgo{0%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+.tv-gal{width:100%;flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14em,100%),1fr));gap:1.4em;align-content:center;max-width:min(100%,calc(var(--n) * 19em))}
+.tvg{margin:0;display:flex;flex-direction:column;aspect-ratio:3/4;max-height:48vh;border-radius:1em;overflow:hidden;background:#15141c;box-shadow:0 1em 2.5em rgba(0,0,0,.45);border:.2em solid var(--c);transform:rotate(var(--r));animation:tvflip .9s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(.15s + var(--i) * 160ms)}
+@keyframes tvflip{from{opacity:0;transform:perspective(60em) rotateY(-100deg) scale(.7)}}
+.tvg figcaption{display:flex;align-items:center;gap:.5em;padding:.5em .7em;font-weight:800;font-size:1.05em;background:var(--c);color:#141414}
+.tvg figcaption .tv-av{width:1.7em;height:1.7em;box-shadow:none}
+/* Adedonha: sorteio */
+.tvd{display:flex;flex-direction:column;align-items:center;gap:.6em}
+.tvd-lb{font-size:1.4em;color:rgba(244,241,234,.65);animation:tvslide .5s both}
+.tvd-box{width:12em;height:12em;border-radius:1.6em;background:#f4f1ea;overflow:hidden;box-shadow:inset 0 -.4em 0 rgba(0,0,0,.18),0 1.5em 3em rgba(0,0,0,.5),0 0 0 .3em var(--a);animation:tvland .6s var(--spring) both;animation-delay:1.85s}
+.tvd-reel{display:flex;flex-direction:column;animation:tvreel 1.85s cubic-bezier(.12,.6,.2,1) both}
+.tvd-reel b{flex:none;height:calc(12em / 7.4);display:grid;place-items:center;font:800 7.4em/1 'Bricolage Grotesque',var(--uif);color:#141414}
+@keyframes tvreel{from{transform:translateY(0)}to{transform:translateY(calc(var(--n) * -12em))}}
+@keyframes tvland{40%{transform:scale(1.18) rotate(-4deg)}70%{transform:scale(.96) rotate(2deg)}}
+.tvd-cats{display:flex;flex-wrap:wrap;gap:.55em;justify-content:center;max-width:60em}
+.tvd-cats span{padding:.45em .95em;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:1.2em;font-weight:700;animation:tvpop .5s var(--spring) both;animation-delay:calc(2.3s + var(--i) * 70ms)}
+.tvd-sw{display:flex;align-items:center;gap:.5em;font-size:1.15em;color:rgba(244,241,234,.7);min-height:2.4em}
+.tvd-sw b{color:var(--a)}
+/* Adedonha: valendo (corrida) */
+.sc-play{flex-direction:row;flex-wrap:wrap;align-content:center;gap:1.5em 3em}
+.tvp-l{display:flex;flex-direction:column;align-items:center;gap:1em}
+.tvp-let{width:2.4em;height:2.4em;border-radius:.3em;display:grid;place-items:center;background:#f4f1ea;color:#141414;font:800 6em/1 'Bricolage Grotesque',var(--uif);box-shadow:inset 0 -.06em 0 rgba(0,0,0,.18),0 .2em .5em rgba(0,0,0,.4),0 0 0 .05em var(--a);animation:tvsway 5s ease-in-out infinite}
+@keyframes tvsway{50%{transform:rotate(-3deg) scale(1.03)}}
+.tvp-cats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,16em));gap:.5em 1.2em}
+.tvp-cats li{display:flex;align-items:center;gap:.6em;padding:.55em .8em;border-radius:.8em;background:var(--panel);border:1px solid var(--line);font-size:1.25em;font-weight:700;animation:tvslide .5s both;animation-delay:calc(var(--i) * 60ms)}
+.tvp-cats li span{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 25%,transparent);color:var(--a);font-size:.8em}
+.tv-race{width:100%;max-width:70em;display:flex;flex-direction:column;gap:.45em}
+.tvr{display:grid;grid-template-columns:9em 1fr 3.6em;align-items:center;gap:1em;animation:tvslide .5s both;animation-delay:calc(var(--i) * 60ms)}
+.tvr-nm{font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvr-tr{position:relative;height:2.3em;border-radius:99px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 .6em,transparent .6em 1.2em);overflow:hidden}
+.tvr-tr::after{content:'';position:absolute;right:0;top:0;bottom:0;width:.6em;background:repeating-linear-gradient(0deg,#fff 0 .3em,#141414 .3em .6em);opacity:.6}
+.tvr-run{position:absolute;inset:0;display:flex;justify-content:flex-end;border-radius:99px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 45%,transparent));transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
+.tvr-run .tv-av{box-shadow:0 0 0 .14em var(--c)}
+.tvr.done .tvr-run .tv-av{animation:tvbeat 1s ease-in-out infinite}
+.tvr-n{font:800 1.3em/1 'Bricolage Grotesque',var(--uif)}.tvr.done .tvr-n{color:var(--ok)}
+/* STOP */
+.tvs{display:flex;flex-direction:column;align-items:center;gap:1.4em}
+.tvs-oct{width:18em;height:18em;display:grid;place-items:center;background:#e8283f;clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%);animation:tvslam .6s cubic-bezier(.2,1.6,.4,1) both}
+.tvs-oct b{font:800 5.5em/1 'Bricolage Grotesque',var(--uif);color:#fff;letter-spacing:.02em}
+.sc-stop{animation:tvshake .5s .15s both}
+@keyframes tvslam{0%{transform:scale(3) rotate(-25deg);opacity:0}60%{transform:scale(.92) rotate(4deg);opacity:1}100%{transform:none}}
+@keyframes tvshake{20%{transform:translate(-1.2em,.5em)}40%{transform:translate(1em,-.4em)}60%{transform:translate(-.6em,.3em)}80%{transform:translate(.3em,0)}}
+.tvs-who{display:flex;align-items:center;gap:.7em;font-size:2em;animation:tvslide .5s .5s both}
+.tvs-who b{color:var(--a2)}
+.tvs-sub{font-size:1.3em;color:rgba(244,241,234,.6)}
+/* Adedonha: correção */
+.tvc-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17em,100%),1fr));gap:1em;align-content:center;max-width:min(100%,calc(var(--n) * 22em))}
+.tvc{border-radius:1.1em;padding:1em 1.1em;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:.6em;animation:tvdeal .6s var(--spring) both;animation-delay:calc(var(--i) * 110ms)}
+.tvc-who{display:flex;align-items:center;gap:.5em;font-weight:700;color:rgba(244,241,234,.75)}
+.tvc-t{font:800 2.1em/1.1 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
+.tvc-f{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.tvc-k{font-style:normal;font-weight:800;font-size:.85em;padding:.3em .7em;border-radius:99px;background:rgba(255,255,255,.1)}
+.tvc-p{font:800 2em/1 'Bricolage Grotesque',var(--uif)}
+.tvc.u{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}.tvc.u .tvc-k{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+.tvc.r .tvc-k{background:rgba(91,140,255,.22);color:#9db6ff}
+.tvc.g{border-color:#ffcf3f}.tvc.g .tvc-k{background:rgba(255,207,63,.2);color:#ffcf3f}
+.tvc.x,.tvc.b{opacity:.6}.tvc.x .tvc-t{text-decoration:line-through;text-decoration-thickness:.08em}.tvc.x .tvc-k{color:var(--no)}
+.sc-vote{flex-direction:row;gap:3em}
+.tvv{position:relative;width:min(36em,60vw);padding:2em;border-radius:1.6em;background:#f4f1ea;color:#141414;display:flex;flex-direction:column;align-items:center;gap:1em;text-align:center;box-shadow:0 1.5em 3em rgba(0,0,0,.5);animation:tvflip .8s cubic-bezier(.2,1.3,.4,1) both;transition:box-shadow .4s}
+.tvv.ok{box-shadow:0 1.5em 3em rgba(0,0,0,.5),0 0 0 .3em var(--ok)}.tvv.no{box-shadow:0 1.5em 3em rgba(0,0,0,.5),0 0 0 .3em var(--no)}
+.tvv-who{display:flex;align-items:center;gap:.6em;font-size:1.2em;font-weight:700;flex-wrap:wrap;justify-content:center}
+.tvv-who .tv-av{box-shadow:none}
+.tvv-t{font:800 4em/1.05 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
+.tvv-votes{display:flex;gap:2em;justify-content:center}
+.tvv-votes > div{display:flex;align-items:center;gap:.5em}
+.tvv-votes small{font-weight:700;color:rgba(20,20,20,.55)}
+.tvv-n{min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:99px;display:grid;place-items:center;font:800 1.4em/1 'Bricolage Grotesque',var(--uif);color:#fff}
+.tvv-n.ok{background:#1fa463}.tvv-n.no{background:#e0404f}
+.tvv-av{display:flex}.tvv-av .tv-av{width:1.8em;height:1.8em;margin-left:-.4em;box-shadow:0 0 0 .12em #f4f1ea;animation:tvpop .4s var(--spring) both}
+.tvv-stamp{position:absolute;right:-1.5em;top:-1.2em;padding:.5em 1.1em;border-radius:.6em;border:.22em solid currentColor;background:#f4f1ea;transform:rotate(9deg);animation:tvstampb .55s cubic-bezier(.2,1.6,.4,1) both;display:flex;flex-direction:column;align-items:center}
+.tvv-stamp b{font:800 2.1em/1 'Bricolage Grotesque',var(--uif);text-transform:uppercase}
+.tvv-stamp span{font-weight:800;font-size:.9em}
+.tvv-stamp.ok{color:#1fa463}.tvv-stamp.no{color:#e0404f}.tvv-stamp.g{color:#c98a00}
+@keyframes tvstampb{0%{transform:scale(3) rotate(-20deg);opacity:0}70%{transform:scale(.95) rotate(11deg);opacity:1}100%{transform:rotate(9deg)}}
+.tvv-hist{display:flex;flex-direction:column;gap:.5em;max-height:100%;overflow:hidden;min-width:14em}
+.tvv-hist:empty{display:none}
+.tvv-hist span{display:flex;align-items:center;gap:.5em;padding:.4em .8em .4em .4em;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:1.1em}
+.tvv-hist span b{margin-left:auto;padding-left:.8em;font:800 1.1em/1 'Bricolage Grotesque',var(--uif)}
+.tvv-hist span.ok b{color:var(--ok)}.tvv-hist span.no{opacity:.55;text-decoration:line-through}
+.tvv-hist .tv-av{width:1.7em;height:1.7em}
+/* placares */
+.tv-rank{width:100%;max-width:62em;display:flex;flex-direction:column;gap:.55em}
+.tvk{display:grid;grid-template-columns:2.2em auto 10em 1fr 3.6em 5em;align-items:center;gap:.8em;padding:.45em 1em .45em .5em;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:1.3em;animation:tvslide .55s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(var(--i) * 110ms)}
+.tvk.lead{background:color-mix(in srgb,var(--a) 16%,transparent);border-color:color-mix(in srgb,var(--a) 50%,transparent)}
+.tvk-pos{font:800 1.2em/1 'Bricolage Grotesque',var(--uif);text-align:center;color:rgba(244,241,234,.6)}.tvk.lead .tvk-pos{color:var(--a)}
+.tvk-nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvk-bar{height:.7em;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.tvk-bar i{display:block;height:100%;border-radius:inherit;background:var(--c);transform-origin:left;transform:scaleX(var(--w));animation:tvbarin 1.2s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(.3s + var(--i) * 110ms);transition:transform .8s cubic-bezier(.2,1,.3,1)}
+@keyframes tvbarin{from{transform:scaleX(0)}}
+.tvk-add{font-style:normal;font-weight:800;color:var(--ok);font-size:.85em;padding:.2em .6em;border-radius:99px;background:color-mix(in srgb,var(--ok) 15%,transparent);animation:tvpop .5s var(--spring) both;animation-delay:calc(.9s + var(--i) * 110ms)}
+.tvk-v{font:800 1.4em/1 'Bricolage Grotesque',var(--uif);text-align:right;display:inline-flex;align-items:center;justify-content:flex-end;gap:.15em}
+.tvk-v svg{width:.9em;height:.9em}.tvk-v small{font-size:.6em;color:#ffcf3f}
+.sc-rank .tv-pool{margin-bottom:.4em}
+/* pódio */
+.sc-end{flex-direction:row;gap:2em;align-items:center}
+.tv-cer{zoom:var(--z);width:400px;max-height:calc((100vh - 9em) / var(--z));overflow:hidden}
+.tv-aw{zoom:calc(var(--z) * .78);width:380px}
+.tv-aw .aw-sec{margin-top:0}
+/* Segue o Fluxo */
+.tv-pool{display:flex;align-items:center;gap:.8em;font-size:1.15em}
+.tv-pool b{font:800 2em/1 'Bricolage Grotesque',var(--uif);color:var(--a)}.tv-pool small{color:rgba(244,241,234,.6);font-size:.9em}
+.tv-pool-b{width:14em;height:.8em;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.tv-pool-b span{display:block;height:100%;background:linear-gradient(90deg,var(--a2),var(--a));transform-origin:left;transition:transform 1s cubic-bezier(.2,1,.3,1)}
+.tv-fishes{display:flex;gap:.1em;color:var(--a)}.tv-fishes i{width:1.6em;height:1.6em;animation:tvswim 2.2s ease-in-out infinite;animation-delay:calc(var(--i) * -.4s)}.tv-fishes svg{width:100%;height:100%}
+.tv-fishes i:nth-child(4){transform:scaleX(-1);color:var(--a2);animation-name:tvswimr}
+@keyframes tvswim{50%{transform:translate(.3em,-.25em)}}
+@keyframes tvswimr{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translate(.3em,.25em)}}
+.sc-judge{gap:1.6em}
+.tvf-hero{position:relative;overflow:hidden;min-width:min(44em,80vw);padding:1.6em 3em 3em;border-radius:1.8em;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 35%,#15141c),#15141c);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);display:flex;flex-direction:column;align-items:center;gap:.5em;animation:tvdeal .8s var(--spring) both}
+.tvf-hero.none{background:linear-gradient(160deg,#3a2430,#15141c);border-color:rgba(255,93,108,.4)}
+.tvf-hero small{font-size:1.3em;color:rgba(244,241,234,.7)}
+.tvf-w{font:800 5.4em/1 'Bricolage Grotesque',var(--uif);animation:tvslam .7s .25s cubic-bezier(.2,1.6,.4,1) both;overflow-wrap:anywhere}
+.tvf-hero > span{font-size:1.4em}.tvf-hero > span b{color:var(--a)}
+.tvf-av{display:flex;gap:.3em;margin-top:.3em}.tvf-av i{animation:tvpop .5s var(--spring) both;animation-delay:calc(.7s + var(--i) * 80ms)}
+.tvf-wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:2.6em;pointer-events:none}
+.tvf-wave path{fill:color-mix(in srgb,var(--a) 30%,transparent);animation:tvwave 4s ease-in-out infinite alternate}
+.tvf-wave path + path{fill:color-mix(in srgb,var(--a) 18%,transparent);animation-duration:5.5s;animation-direction:alternate-reverse}
+@keyframes tvwave{to{transform:translateX(-6%)}}
+.tvf-groups{display:flex;flex-wrap:wrap;gap:.9em;justify-content:center;max-width:90em}
+.tvf-g{display:flex;align-items:center;gap:.7em;padding:.6em 1em;border-radius:1em;background:var(--panel);border:1px solid var(--line);font-size:1.2em;animation:tvpop .55s var(--spring) both;animation-delay:calc(1s + var(--i) * 100ms)}
+.tvf-g > b{font:800 1.3em/1.1 'Bricolage Grotesque',var(--uif)}
+.tvf-gav{display:flex}.tvf-gav .tv-av{width:1.8em;height:1.8em;margin-left:-.35em}
+.tvf-fish{font-style:normal;font-weight:800;display:inline-flex;align-items:center;gap:.2em;color:var(--a2)}.tvf-fish svg{width:1.2em;height:1.2em}
+/* Conexões */
+.tvx-die{display:inline-flex;align-items:center;gap:.45em;padding:.3em .8em .3em .3em;border-radius:.7em;background:var(--c);color:#141416;font:800 1em/1.1 var(--uif);white-space:nowrap;box-shadow:inset 0 -.15em 0 rgba(0,0,0,.18)}
+.tvx-die i{width:1.6em;height:1.6em;border-radius:.45em;background:rgba(0,0,0,.13);padding:.2em;display:grid;place-items:center}
+.tvx-die .cxi{width:100%;height:100%}
+.tvx-die em{font-style:normal;opacity:.6}
+.tvx-die.big{flex-direction:column;justify-content:center;width:8.6em;height:8.6em;padding:.6em;border-radius:1.2em;font-size:1.25em;text-align:center;white-space:normal;gap:.3em;box-shadow:inset 0 -.3em 0 rgba(0,0,0,.18),0 1em 2em rgba(0,0,0,.45)}
+.tvx-die.big i{width:3.6em;height:3.6em;border-radius:.8em;padding:.5em}
+.tvx-dice{display:flex;gap:1.6em;justify-content:center}
+.tvx-dw{animation:tvroll .9s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i) * 90ms)}
+.tvx-dw:nth-child(odd) .tvx-die{transform:rotate(-4deg)}.tvx-dw:nth-child(even) .tvx-die{transform:rotate(3deg)}
+@keyframes tvroll{0%{opacity:0;transform:translateY(-6em) rotate(-200deg) scale(.5)}70%{opacity:1;transform:translateY(.4em) rotate(10deg) scale(1.05)}100%{transform:none}}
+.tvx-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em 1.4em;max-width:72em}
+.tvx-pairs.w{grid-template-columns:repeat(2,minmax(0,1fr));flex:1;align-content:center}
+.tvx-pr{display:flex;align-items:center;gap:.45em;padding:.4em .6em;border-radius:.9em;background:var(--panel);border:1px solid var(--line);font-size:1.05em;min-width:0;animation:tvslide .45s both;animation-delay:calc(.9s + var(--i) * 50ms)}
+.tvx-n{flex:none;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800;font-size:.85em}
+.tvx-plus{font-style:normal;opacity:.5;font-weight:800}
+.tvx-pr .tvx-die{min-width:0;overflow:hidden}.tvx-pr .tvx-die b{overflow:hidden;text-overflow:ellipsis}
+.sc-cwrite{flex-direction:row;gap:2.5em}
+.sc-cwrite .tvx-pr{animation-delay:calc(var(--i) * 50ms)}
+.tvx-side{display:flex;flex-direction:column;align-items:center;gap:1.2em;width:30em;max-width:40%}
+.tvx-side .tvr{grid-template-columns:6em 1fr 2.8em}
+.sc-rev{justify-content:flex-start;padding-top:.6em}
+.tvx-pair{display:flex;align-items:center;gap:.8em;font-size:1.7em;animation:tvslam .6s cubic-bezier(.2,1.4,.4,1) both}
+.tvx-stage{flex:1;min-height:0;display:grid;place-items:center;width:100%}
+.tvx-stage > *{grid-area:1/1}
+.tvx-card{position:relative;width:min(40em,70vw);min-height:15em;padding:1.6em 2em;border-radius:1.6em;background:#f4f1ea;color:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9em;text-align:center;box-shadow:0 1.5em 3em rgba(0,0,0,.5);animation:tvflip .8s cubic-bezier(.2,1.3,.4,1) both;transition:box-shadow .4s}
+.tvx-card.wait{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--a) 70%,#141414) 0 1.4em,color-mix(in srgb,var(--a) 55%,#141414) 1.4em 2.8em);color:#fff}
+.tvx-card.wait .tvx-t{font-size:7em;animation:tvbeat 1.2s ease-in-out infinite}
+.tvx-card.match{box-shadow:0 1.5em 3em rgba(0,0,0,.5),0 0 0 .35em #ffc53d,0 0 4em #ffc53d}
+.tvx-card.verdict{box-shadow:0 1.5em 3em rgba(0,0,0,.5)}
+.tvx-t{font:800 3.6em/1.05 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
+.tvx-stamp{position:absolute;right:-1.6em;top:-1.3em;padding:.5em 1.1em;border-radius:.6em;border:.22em solid currentColor;background:#f4f1ea;transform:rotate(9deg);display:flex;flex-direction:column;align-items:center;animation:tvstampb .55s cubic-bezier(.2,1.6,.4,1) both}
+.tvx-stamp b{font:800 2.2em/1 'Bricolage Grotesque',var(--uif);text-transform:uppercase}.tvx-stamp span{font-weight:800;font-size:.9em}
+.tvx-stamp.ok{color:#1fa463}.tvx-stamp.no{color:#e0404f}
+.tvx-stamp.m{color:#141414;background:#ffc53d;border-color:#141414;font-size:1.25em;animation:tvmatch .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes tvmatch{0%{transform:scale(4) rotate(-30deg);opacity:0}60%{transform:scale(.9) rotate(12deg);opacity:1}100%{transform:rotate(9deg)}}
+.tvx-done b{display:block;font:800 3em/1 'Bricolage Grotesque',var(--uif)}.tvx-done span{font-size:1.3em;color:rgba(20,20,20,.6)}
+.tvx-groups{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;max-width:96em;min-height:3em}
+.tvx-g{display:flex;align-items:center;gap:.6em;padding:.45em .9em .45em .6em;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:1.1em}
+.tvx-g > b{font-weight:800}.tvx-g > span{display:flex}.tvx-g > span .tv-av{width:1.6em;height:1.6em;margin-left:-.35em}
+.tvx-g > i{font-style:normal;font-weight:800;color:var(--ok);font-size:.85em}
+.tvx-g.m{background:color-mix(in srgb,#ffc53d 20%,transparent);border-color:#ffc53d}.tvx-g.m > i{color:#ffc53d}
+.tvx-g.bad{opacity:.45;text-decoration:line-through}.tvx-g.bad > i{color:var(--no)}
+@media (prefers-reduced-motion:reduce){#tv *,#tv *::before,#tv *::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.tvurl{font:800 17px/1.2 var(--uif);color:var(--accent);word-break:break-all;text-align:center;padding:8px 12px;border-radius:12px;background:var(--panel2);margin:2px 0 6px}
 /* interlúdio, cartão de rodada, festa, pausa */
 .mcenter .stab{text-align:left}
 .rcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 30px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);animation:land .6s cubic-bezier(.2,1.6,.4,1)}
@@ -3808,7 +4204,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 55')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 57')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -4010,11 +4406,13 @@ function bigTick(sec){
   if (tRule('tBig') === false || sec > 5 || sec <= 0) return;
   bigEl.textContent = sec; replay(bigEl, 'go');
 }
-function timerLooks(left){
-  rimShow(left, false);
-  const tl = tRule('tPill') !== false; if (tl !== timerLine){ timerLine = tl; render(); }
+function timerLooks(left, covered){
   const pill = tRule('tPill') !== false, fuse = !!tRule('tFuse'), edge = !!tRule('tEdge');
-  timerEl.classList.toggle('ghost', !pill);
+  if (!covered){
+    rimShow(left, false);
+    if (pill !== timerLine){ timerLine = pill; render(); }
+    timerEl.classList.toggle('ghost', !pill);
+  }
   const fHid = fuseEl.hidden;
   fuseEl.hidden = !fuse || !TM.run || presenting;
   if (fuse && TM.run){
@@ -4026,18 +4424,27 @@ function timerLooks(left){
   return edge;
 }
 function edgePulse(k){ edgeEl.style.setProperty('--k', k.toFixed(2)); replay(edgeEl, 'pulse'); }
+const setTx = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+/* só troca o conteúdo quando ele mudou de fato (refazer igual recriava elementos e reiniciava animações a cada aviso da sala) */
+const setHTML = (el, h) => { if (el && el._h !== h){ el._h = h; el.innerHTML = h; } };
 function tickTimer(){
   const left = TM.end - performance.now();
-  timerLooks(left);
-  timerEl.querySelector('span').textContent = fmtT(left);
-  if (win === 'game' || win === 'room'){ const tv = sheetBody.querySelector('#tVal, .bigtime'); if (tv) tv.textContent = fmtT(Math.max(0, left)); }
-  const mtm = document.getElementById('mTime'); if (mtm) mtm.textContent = fmtT(Math.max(0, left));
+  // com a tela de um jogo na frente, o relógio do quadro (escondido atrás) não é atualizado:
+  // medir o quadro a cada 200 ms forçava a página inteira a se recalcular e travava o teclado do iPhone
+  const covered = document.body.classList.contains('inmode');
+  timerLooks(left, covered);
+  if (!covered) setTx(timerEl.querySelector('span'), fmtT(left));
+  if (win === 'game' || win === 'room'){ setTx(sheetBody.querySelector('#tVal, .bigtime'), fmtT(Math.max(0, left))); }
+  setTx(document.getElementById('mTime'), fmtT(Math.max(0, left)));
+  if (TV.on) tvTick(left);
   const mb = document.getElementById('mBar'); if (mb){ const s2 = Math.ceil(left/1000); mb.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, left / TM.dur)).toFixed(4)})`; mb.classList.toggle('warn', s2 <= 10 && s2 > 5); mb.classList.toggle('hot', s2 <= 5); }
-  const fg = timerEl.querySelector('.tr-fg');
-  if (fg) fg.style.strokeDashoffset = (62.83 * (1 - Math.max(0, left) / TM.dur)).toFixed(2);
   const sec = Math.ceil(left/1000);
-  timerEl.classList.toggle('hot', left > 0 && sec <= 5);
-  timerEl.classList.toggle('warn', sec <= 10 && sec > 5);
+  if (!covered){
+    const fg = timerEl.querySelector('.tr-fg');
+    if (fg) fg.style.strokeDashoffset = (62.83 * (1 - Math.max(0, left) / TM.dur)).toFixed(2);
+    timerEl.classList.toggle('hot', left > 0 && sec <= 5);
+    timerEl.classList.toggle('warn', sec <= 10 && sec > 5);
+  }
   if (sec !== TM.lastSec && sec > 0){ const first = TM.lastSec === -1, prev = TM.lastSec; TM.lastSec = sec;
     if (sec === 60 && prev === 61 && TM.dur >= 90000) oneMinute(); timerTick(sec); if (!first || sec <= 5) bigTick(sec); }
   if (left <= 0) timerDone();
@@ -4152,7 +4559,7 @@ function veilInfo(){
   const ch = coverEl.querySelector('.ch'); if (!ch) return;
   if (!NET.veil){ ch.textContent = 'Toque para revelar'; return; }
   if (NET.role !== 'host'){ ch.textContent = 'O anfitrião vai revelar'; return; }
-  const total = 1 + [...NET.peers.values()].filter(pe => pe.open && pe.card && !pe.spect).length;
+  const total = 1 + [...NET.peers.values()].filter(pe => pe.open && pe.card && !pe.spect && !pe.tv).length;
   const n = NET.collect ? Object.keys(NET.collect).length : NET.gallery ? NET.gallery.length : total;
   ch.textContent = `Toque para revelar todos · ${Math.min(n, total)} de ${total} prontos`;
   if (n >= total && !NET.veilAll){ NET.veilAll = true; sfx('ui'); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(_){} }
@@ -4359,7 +4766,7 @@ function balZoneBottom(){
   return hitTop && !hitBot;
 }
 function balloon(pl, kind, demo){
-  if (!pl) return;
+  if (!pl || pl.tv) return;
   const text = demo ? demoText(kind) : phraseFor(pl.id, kind); if (!text) return;
   if (!demo) addFeed(pl, kind, text);
   // nas telas dos modos (respostas, votação, conferência) os avisos de "escrevendo" só atrapalham: ficam só no histórico
@@ -4435,9 +4842,10 @@ function balloon(pl, kind, demo){
 /* ================= sala offline (WebRTC com troca de QR, sem servidor) ================= */
 const NET = {role:null, slots:new Map(), peers:new Map(), host:null, roster:[], secret:true, gallery:null, live:{}, phase:'writing', hostName:'', scores:{}, mySt:'idle', myReady:false};
 S.dev ||= uid(); save();
-const myId = () => S.dev;
+const TV = {on: /^#telao/i.test(location.hash), id: (() => { let v = ''; try{ v = localStorage.getItem('lousa.tvid') || ''; if (!v){ v = 'tv' + Math.random().toString(36).slice(2, 10); localStorage.setItem('lousa.tvid', v); } }catch(_){ v = 'tv' + Math.random().toString(36).slice(2, 10); } return v; })()};
+const myId = () => TV.on ? TV.id : S.dev;
 const netOK = (() => { try{ return typeof RTCPeerConnection === 'function' && window.self === window.top; }catch(_){ return false; } })();
-function meCard(){ const p = P(); return {id: myId(), name: p.name || 'Jogador', icon: p.icon, accent: p.accent, theme: p.theme}; }
+function meCard(){ if (TV.on) return {id: myId(), name:'Telão', tv:true}; const p = P(); return {id: myId(), name: p.name || 'Jogador', icon: p.icon, accent: p.accent, theme: p.theme}; }
 
 /* ================= modos de jogo (Adedonha e Segue o Fluxo) ================= */
 // o anfitrião guarda o estado do jogo (G) e manda para todos; os outros só enviam ações
@@ -4558,6 +4966,7 @@ function gameAct(from, a){
       G.ans[from] = a.a;
       // quem já preencheu tudo aparece para a mesa (só avisa quando muda)
       const full = G.final.every((_, i) => String((a.a || {})[i] || '').trim()), had = (G.full ||= []).includes(from);
+      tvProg();
       if (G.phase === 'play' && full !== had){ if (full){ G.full.push(from); if (!G.firstFull) G.firstFull = from; } else G.full = G.full.filter(x => x !== from); gPush(); return; }
       saveHostSess(); return; }
     else if (a.t === 'stop' && G.phase === 'play'){ stopNow(from); return; }
@@ -4971,7 +5380,7 @@ function cxAct(from, a, host){
   else if (a.t === 'roll' && host && c.phase === 'roll'){ cxRoll(a.k == null ? null : +a.k); }
   else if (a.t === 'go' && host && c.phase === 'roll'){ c.phase = 'write'; c.ans = {}; c.done = []; if (c.cfg.time) startTimer(c.cfg.time * 1000); else if (TM.run) stopTimer(); }
   else if (a.t === 'ans' && c.ans && (c.phase === 'write' || c.phase === 'collect')){
-    c.ans[from] = cxClean(a.a); saveHostSess();
+    c.ans[from] = cxClean(a.a); saveHostSess(); tvProg();
     if (c.phase === 'write' && a.d != null){ const i = c.done.indexOf(from); if (a.d && i < 0) c.done.push(from); if (!a.d && i >= 0) c.done.splice(i, 1);
       if (c.done.length && gPlayers().every(p => c.done.includes(p.id))){ cxCollect(); return; } gPush(); }
     return;
@@ -5095,6 +5504,7 @@ function conHTML(){
   const c = G, host = NET.role === 'host';
   if (c.phase === 'setup'){
     const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
+    if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">O anfitrião ajusta e rola os dados</span></div>`;
     return `${cxHead('Conexões', 'preparação')}<div class="mb">
       <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b>. Para cada par, escreva algo que ligue as duas palavras. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p></div>
       <div class="mgt">Partida</div><div class="mgroup">
@@ -5251,11 +5661,17 @@ function cxOneMeta(){
 }
 function cxGo(i, dir){ MV.cxi = (i + 10) % 10; cxOneShow(dir); }
 let cxAnsT = 0;
+function cxSaveAns(){
+  clearTimeout(cxAnsT); cxAnsT = 0; if (!G || G.mode !== 'con') return;
+  act({t:'ans', a: MV.cxa});
+  try{ localStorage.setItem('lousa.cxa', JSON.stringify({k: MV.cxk, a: MV.cxa})); }catch(_){}
+}
+addEventListener('pagehide', () => { if (cxAnsT) cxSaveAns(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && cxAnsT) cxSaveAns(); });
 function cxInput(i, v){
   MV.cxa[i] = v; myStatus('typing', 3000);
-  clearTimeout(cxAnsT); cxAnsT = setTimeout(() => act({t:'ans', a: MV.cxa}), 700);
-  try{ localStorage.setItem('lousa.cxa', JSON.stringify({k: MV.cxk, a: MV.cxa})); }catch(_){}
-  const f = $('#cxFill'); if (f) f.textContent = `${MV.cxa.filter(x => x.trim()).length}/10 conexões`;
+  clearTimeout(cxAnsT); cxAnsT = setTimeout(cxSaveAns, 700);
+  setTx($('#cxFill'), `${MV.cxa.filter(x => x.trim()).length}/10 conexões`);
   const p = modeEl.querySelector(`.cxpair[data-i="${i}"]`);
   if (p){ const was = p.classList.contains('done'), now = !!v.trim(); p.classList.toggle('done', now); if (now && !was) p.querySelector('.cxn').animate([{transform:'scale(.3)'}, {transform:'scale(1.3)'}, {transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)'}); cxWarn(p, i, v); }
   else { cxWarn($('#cxCard'), i, v); cxOneMeta(); }
@@ -5497,6 +5913,16 @@ function cxClick(e){
   if (map[k]){ act(map[k]); return true; }
   return false;
 }
+/* campos em lista (Adedonha, Conexões): o próximo campo é trazido à vista ANTES de receber o foco.
+   Assim o iPhone não precisa rolar nada sozinho; quando ele e o app rolavam ao mesmo tempo, a tela pulava e o teclado engasgava. */
+function fieldInView(i, box){
+  const mb = i.closest('.mb'), a = i.closest(box) || i; if (!mb) return;
+  const r = a.getBoundingClientRect(), m = mb.getBoundingClientRect();
+  if (r.bottom > m.bottom - 8) mb.scrollTop += r.bottom - m.bottom + 12; else if (r.top < m.top + 8) mb.scrollTop -= m.top - r.top + 12;
+}
+function focusField(nx, box){ fieldInView(nx, box); try{ nx.focus({preventScroll:true}); }catch(_){ nx.focus(); } }
+// toque direto num campo ou setas do teclado do iPhone: confere de novo quando o teclado terminou de subir
+function fieldSettle(i, box){ setTimeout(() => { if (document.activeElement === i) fieldInView(i, box); }, 380); }
 // trocar de par no "um por vez" (setas, bolinhas, grade) não tira o foco do campo: o teclado continua aberto
 modeEl.addEventListener('mousedown', e => { if (G && G.mode === 'con' && e.target.closest('.cxnb,#cxDots button,#cxMini button') && document.activeElement && document.activeElement.id === 'cxIn') e.preventDefault(); });
 modeEl.addEventListener('input', e => {
@@ -5507,14 +5933,12 @@ modeEl.addEventListener('keydown', e => {
   const i = e.target.closest('[data-cxa]'); if (!i || e.key !== 'Enter' || !G || G.mode !== 'con') return;
   e.preventDefault();
   if (i.dataset.cxa === 'one'){ if (MV.cxi < 9) cxGo(MV.cxi + 1, 1); else i.blur(); return; }
-  const nx = modeEl.querySelector(`[data-cxa="${+i.dataset.cxa + 1}"]`); if (nx) nx.focus(); else i.blur();
+  const nx = modeEl.querySelector(`[data-cxa="${+i.dataset.cxa + 1}"]`); if (nx) focusField(nx, '.cxpair'); else i.blur();
 });
 modeEl.addEventListener('focusin', e => {
   const i = e.target.closest('[data-cxa]'); if (!i || i.dataset.cxa === 'one') return;
   // rola só a lista (não a página), depois que o teclado assentou
-  setTimeout(() => { if (document.activeElement !== i) return; const mb = i.closest('.mb'), a = i.closest('.cxpair'); if (!mb || !a) return;
-    const r = a.getBoundingClientRect(), m = mb.getBoundingClientRect();
-    if (r.bottom > m.bottom - 8) mb.scrollTop += r.bottom - m.bottom + 12; else if (r.top < m.top + 8) mb.scrollTop -= m.top - r.top + 12; }, 380);
+  fieldSettle(i, '.cxpair');
 });
 /* anfitrião: se algo travou (recarregou a página, timer perdido), o jogo segue sozinho */
 let cxWatchIv = 0;
@@ -5567,6 +5991,7 @@ function roundFlash(n){
   document.body.appendChild(el); setTimeout(() => el.remove(), 1700); sfx('show');
 }
 function renderMode(){
+  if (TV.on){ tvSoon(); return; }
   // fase nova do jogo sempre abre a tela do jogo, mesmo que ela tenha sido minimizada antes
   const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false; }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
@@ -5641,7 +6066,11 @@ function stopHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
   if (G.phase === 'setup'){
     const inc = stopCats().map(c => c.id), out = lettersOut();
-    const tabs = `<div class="seg mtabs">${[['cats','Categorias'],['letters','Letras'],['rules','Regras']].map(([k, l]) => `<button data-mtab="${k}" ${pressed(MV.tab === k)}>${l}</button>`).join('')}</div>`;
+    // convidado: começa pelo resumo do jogo; categorias e letras continuam a um toque (lá ele vota)
+    if (!host && MV.lgSeen !== MV.ph){ MV.lgSeen = MV.ph; MV.tab = 'sum'; }
+    if (host && MV.tab === 'sum') MV.tab = 'cats';
+    if (!host && MV.tab === 'rules') MV.tab = 'sum';
+    const tabs = `<div class="seg mtabs">${(host ? [['cats','Categorias'],['letters','Letras'],['rules','Regras']] : [['sum','Resumo'],['cats','Categorias'],['letters','Letras']]).map(([k, l]) => `<button data-mtab="${k}" ${pressed(MV.tab === k)}>${l}</button>`).join('')}</div>`;
     let body = '';
     if (MV.tab === 'cats'){
       const shown = stopCats().map(c => c.id), rank = G.cfg.vote === 'rank';
@@ -5662,6 +6091,11 @@ function stopHTML(){
           <button class="cname press" ${host ? `data-catmenu="${c.id}"` : 'tabindex="-1"'}><span class="cn">${esc(c.name)}</span><span class="ctag ${tag.replace(' ', '')}">${tag}</span>${c.by.length ? `<span class="by">${c.by.map(id => avChip(id)).join('')}</span>` : ''}</button>
           <span class="yn ${c.st !== 'auto' ? 'kept' : ''}"><button class="vy press ${y ? 'on' : ''}" data-cv="${c.id}" data-v="1">${svg(yesI, 2.4)}${c.yes.length}</button>${rank ? '' : `<button class="vn press ${no ? 'on' : ''}" data-cv="${c.id}" data-v="-1">${svg(noI, 2.4)}${c.no.length}</button>`}</span>
           ${MV.catEdit === c.id ? `<span class="cact"><button class="nbtn press ${c.st === 'in' ? 'on' : ''}" data-cst="${c.id}" data-v="in">Fixar</button><button class="nbtn press ${c.st === 'auto' ? 'on' : ''}" data-cst="${c.id}" data-v="auto">Votação</button><button class="nbtn press ${c.st === 'out' ? 'on' : ''}" data-cst="${c.id}" data-v="out">Vetar</button><button class="nbtn press" data-cdel="${c.id}">Apagar</button></span>` : ''}</div>`; }).join('')}</div>`;
+    }
+    if (MV.tab === 'sum'){
+      const auto = G.cats.filter(c => c.st === 'auto'), voted = auto.filter(c => c.yes.includes(myId()) || c.no.includes(myId())).length, lv = Object.values(G.lv || {}).filter(v => v.includes(myId())).length;
+      body = loungeHTML('stop', `<div class="lg-cta"><button class="press" data-mtab="cats"><span class="lg-ic">${svg(LG_I.vote, 2)}</span><span><b>Vote nas categorias</b><small>${auto.length ? `você votou em ${voted} de ${auto.length}` : 'sugira uma categoria'}</small></span><i>›</i></button>
+        <button class="press" data-mtab="letters"><span class="lg-ic">${svg(LG_I.letter, 1.9)}</span><span><b>Tire letras difíceis</b><small>${lv ? `você votou para tirar ${lv}` : 'vote nas que não quer'}</small></span><i>›</i></button></div>`);
     }
     if (MV.tab === 'letters') body = `
       <div class="f-sub" style="margin-top:0">${host ? 'Você decide: toque para tirar ou devolver. Os números mostram quantos querem tirar a letra.' : `Toque para votar e tirar uma letra. Sai com ${Math.floor(n / 2) + 1} ${Math.floor(n / 2) + 1 === 1 ? 'voto' : 'votos'}; o anfitrião decide no fim.`}</div>
@@ -5866,7 +6300,7 @@ function stopHTML(){
 }
 function stopPlayStatus(){
   const filled = G.final.filter((_, i) => String(MV.ans[i] || '').trim()).length, all = filled === G.final.length;
-  const f = $('#mFill'); if (f) f.textContent = `${filled}/${G.final.length} preenchidas`;
+  setTx($('#mFill'), `${filled}/${G.final.length} preenchidas`);
   const fu = $('#mFull'), others = (G.full || []).filter(id => id !== myId()), fk = others.join();
   if (fu && fu.dataset.k !== fk){ fu.dataset.k = fk; fu.innerHTML = others.length ? `${others.slice(0, 5).map(id => avChip(id)).join('')}<small>${others.length === 1 ? 'pronto' : 'prontos'}</small>` : ''; }
   const b = $('#stopBtn'); if (b) b.disabled = !all || G.phase !== 'play';
@@ -6152,8 +6586,85 @@ function drawFx(st){
     land(tEnd + 380 + 360);
   }
 }
+/* ---------- lounge de preparação: o que os jogadores veem enquanto o anfitrião configura ----------
+   arte do jogo, objetivo, como se joga em 3 passos e as regras DESTA partida (a que muda pisca) */
+const LG_I = {
+  dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', vote:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>',
+  card:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>', hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-1.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/>',
+  letter:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 16l3-8 3 8M10 13.5h4"/>', stop:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/>', fish: FISH,
+  clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>', star:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', rep:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', scale:'<path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>', gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
+  pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'};
+function loungeArt(mode){
+  if (mode === 'con') return `<div class="lg-art lg-dice">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k});--r:${[-12, 7, -4, 10, -8][k]}deg;--d:${k * 90}ms">${cxIcon(CX_COL[k].d[0][(k * 2 + 1) % 6][0])}</i>`).join('')}</div>`;
+  if (mode === 'fluxo') return `<div class="lg-art lg-fish">${[[0, 0], [1, 18], [2, -14], [3, 10], [4, -2]].map(([k, y]) => `<i class="${k === 3 ? 'rev' : ''}" style="--y:${y}px;--d:${k * 110}ms;--x:${k * 16 - 32}px">${svg(FISH, 1.7)}</i>`).join('')}</div>`;
+  return `<div class="lg-art lg-lets">${['A', 'D', 'Z'].map((L, k) => `<i style="--r:${[-9, 4, 11][k]}deg;--d:${k * 110}ms">${L}</i>`).join('')}<i class="stp" style="--d:360ms">STOP</i></div>`;
+}
+function loungeInfo(mode){
+  const cfg = G.cfg, B = s => `<b>${s}</b>`;
+  if (mode === 'con'){
+    const t = cfg.time ? fmtT(cfg.time * 1000) : null;
+    return {name:'Conexões', tag:'Ligue duas palavras e combine com a mesa',
+      goal:`Fazer mais pontos achando o que liga cada par de palavras. Pensar ${B('igual a alguém')} vale mais.`,
+      steps:[['dice', 'O anfitrião rola 5 dados de cores. Cada dupla de cores forma um par de palavras: 10 pares por rodada.'], ['pen', 'Escreva uma conexão para cada par, algo que tenha a ver com as duas palavras.'], ['vote', 'Na revelação, a mesa decide se vale. Resposta igual à de alguém é match: 2 pontos para cada.']],
+      rules:[['rounds', 'dice', `${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))} · ${cfg.rounds * 10} conexões por pessoa`],
+        ['time', 'clock', t ? `${B(t)} para escrever as 10 conexões` : `${B('Sem limite')} de tempo para escrever`],
+        ['pts', 'star', `Aprovada ${B('+1')} · match ${B('+2 para cada')} · anulada ${B('sem pontos')}`],
+        ['rep', 'rep', cfg.rep === 'free' ? `Pode ${B('repetir')} a mesma conexão em pares diferentes` : `Cada conexão ${B('vale uma vez')} por jogador na partida`],
+        ['vote', 'vote', cfg.vote === 'contest' ? `A resposta vale se a maioria ${B('não contestar')} em 5 s` : `Votação ${B('Vale / Não vale')} a cada resposta revelada`],
+        ['rev', 'eye', cfg.rev === 'tap' ? `${B('Cada um revela')} a sua resposta na vez` : `Revelação ${B('automática')}, uma resposta depois da outra`],
+        ['lay', 'list', cfg.lay === 'one' ? `Escrita ${B('um par por vez')}, com palavras grandes` : `Escrita ${B('em lista')}, os 10 pares juntos`]]};
+  }
+  if (mode === 'fluxo'){
+    const rm = revModeNow(), rv = rvlNow();
+    return {name:'Segue o Fluxo', tag:'Pense como a maioria',
+      goal:`Terminar com ${B('menos peixes')}. Quem escreve a resposta da maioria segue o fluxo e não pega peixe.`,
+      steps:[['card', 'Alguém lê a pergunta da carta em voz alta.'], ['pen', 'Cada um escreve na lousa a resposta que acha que a maioria vai dar.'], ['fish', 'Todos mostram. Quem fugiu do fluxo pega peixe do cardume; quando ele acaba, vence quem tiver menos.']],
+      rules:[['pool', 'fish', `Cardume de ${B(cfg.pool + ' peixes')}`],
+        ['rev', 'hand', rm === 'timer' ? `${B('Tempo igual')} para todos; quando acaba, todos mostram` : rm === 'each' ? `${B('Cada um mostra')} quando quiser; o anfitrião confere` : `Cada um toca em ${B('Pronto')}; com todos prontos, todos mostram`],
+        rm !== 'each' && ['rvl', 'eye', `Na hora de mostrar: ${B({count:'contagem de 3 s', now:'direto, sem contagem', host:'o anfitrião vira todos'}[rv] || 'contagem')}`],
+        ['uniq2', 'star', cfg.uniq2 ? `Resposta que só você deu leva ${B('2 peixes')}` : `Fugiu do fluxo: ${B('1 peixe')}, mesmo sozinho`],
+        ['tie', 'scale', `Empate na resposta mais comum: ${B(cfg.tie === 'all' ? 'todos levam peixe' : 'ninguém leva peixe')}`],
+        ['inter', 'pause', cfg.inter !== false ? `${B('Intervalo')} com o placar entre as rodadas` : `Rodadas ${B('seguidas')}, sem intervalo`]].filter(Boolean)};
+  }
+  const nc = stopCats().length, out = lettersOut().length, rule = cfg.rule || 'normal', pm = (cfg.review || 'cat') === 'player';
+  return {name:'Adedonha', tag:'Uma letra, várias categorias, um STOP',
+    goal:`Somar mais pontos preenchendo as categorias com a letra sorteada. Resposta que ${B('só você deu')} vale mais.`,
+    steps:[['letter', 'O app sorteia uma letra.'], ['pen', 'Preencha cada categoria com uma palavra que comece com ela.'], ['stop', 'Quem completar tudo pode gritar STOP. Depois a mesa confere e vota as respostas.']],
+    rules:[['cats', 'list', `${B(nc + (nc === 1 ? ' categoria' : ' categorias'))} entrando até agora${cfg.ncat ? ` (máximo ${cfg.ncat})` : ''}`],
+      ['lets', 'letter', `${B((26 - out) + ' letras')} no sorteio`],
+      ['time', 'clock', cfg.time ? `${B(fmtT(cfg.time * 1000))} por rodada` : `Rodada ${B('sem tempo')}: termina no STOP`],
+      ['pts', 'star', `Resposta única ${B(cfg.uniq + ' pts')} · repetida ${B(cfg.rep + ' pts')}`],
+      rule !== 'normal' && ['rule', 'rep', rule === 'zero' ? `Repetiu resposta de outra rodada: ${B('zera')}` : `Bônus de criatividade: ${B('+' + (cfg.bonus || 3))}`],
+      ['rev', 'vote', pm ? `Correção ${B('uma resposta por vez')}, com votação` : `Correção em ${B('lista por categoria')}`],
+      ['swap', 'rep', cfg.swapMax ? `${B(cfg.swapMax + (cfg.swapMax === 1 ? ' troca' : ' trocas'))} de letra por partida` : `Trocas de letra ${B('ilimitadas')}`]].filter(Boolean)};
+}
+function loungeHTML(mode, extra){
+  const L = loungeInfo(mode), ids = gPlayers().map(r => r.id);
+  return `<div class="lg" data-lg="${mode}">
+    <div class="lg-hero">${loungeArt(mode)}<div class="lg-ht"><b class="lg-name">${L.name}</b><span class="lg-tag">${L.tag}</span></div><p class="lg-goal">${L.goal}</p></div>
+    ${extra || ''}
+    <div class="lg-sec">Como se joga</div>
+    <ol class="lg-steps">${L.steps.map(([ic, t], i) => `<li style="--d:${200 + i * 80}ms"><span class="lg-n">${i + 1}</span><p>${t}</p></li>`).join('')}</ol>
+    <div class="lg-sec">Regras desta partida</div>
+    <ul class="lg-rules">${L.rules.map(([k, ic, t]) => `<li data-lgk="${k}"><span class="lg-ic">${svg(LG_I[ic], 1.9)}</span><p>${t}</p></li>`).join('')}</ul>
+    <div class="lg-who"><span class="lg-avs">${ids.slice(0, 8).map(id => avChip(id)).join('')}${ids.length > 8 ? `<i>+${ids.length - 8}</i>` : ''}</span><span>${ids.length} na sala · <b class="lg-wait">o anfitrião está preparando</b></span></div>
+    <div class="f-sub" style="text-align:center;margin-top:0">Alguma regra devia ser outra? Fale agora: o anfitrião ainda pode mudar.</div>
+  </div>`;
+}
+/* regra que o anfitrião acabou de mudar: pisca para quem está lendo */
+function loungeSync(){
+  const box = modeEl.querySelector('.lg'); if (!box){ MV.lgPrev = null; return; }
+  const now = {}; box.querySelectorAll('[data-lgk]').forEach(li => { now[li.dataset.lgk] = li.textContent; });
+  const prev = MV.lgPrev, same = prev && prev.mode === box.dataset.lg;
+  if (same) box.querySelectorAll('[data-lgk]').forEach(li => { const k = li.dataset.lgk; if (prev.t[k] !== undefined && prev.t[k] !== now[k]){
+    li.classList.add('chg'); li.animate([{transform:'scale(1.035)', backgroundColor:'rgba(255,173,42,.24)'}, {transform:'none', backgroundColor:'rgba(255,173,42,0)'}], {duration:1600, easing:'cubic-bezier(.2,.8,.3,1)'}); } });
+  MV.lgPrev = {mode: box.dataset.lg, t: now};
+}
 function fluxoHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
+  if (G.phase === 'setup' && !host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('fluxo')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
   if (G.phase === 'setup') return `${mHead('Segue o Fluxo', 'preparação')}<div class="mb">
     ${host ? '' : `<div class="mstate"><b>Preparando a partida</b><span>O anfitrião está escolhendo as regras. Quando ele tocar em Começar, escreva na lousa a resposta que você acha que a maioria vai dar.</span></div>`}
     <div class="mrules"><p>Alguém lê a pergunta da carta. Cada um escreve na lousa a resposta que acha que <b>a maioria</b> vai dar.</p>
@@ -6175,30 +6686,48 @@ function fluxoHTML(){
     ${host ? `<div class="mgroup" style="margin-top:14px"><button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button></div>` : ''}</div>
     <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="start">Começar</button>` : '<span class="mwait">O anfitrião começa</span>'}</div>`;
   if (G.phase === 'judge'){
-    const flow = fluxoFlow(), f = fluxoFish();
-    const order = G.groups.map((g, i) => i).sort((a, b) => G.groups[b].ids.length - G.groups[a].ids.length);
-    return `${mHead(flow >= 0 ? 'O fluxo foi…' : 'Sem fluxo!', `rodada ${G.round} · ${G.left} no cardume`)}<div class="mb">
-      <div class="f-sub" style="margin-top:0">${flow < 0 ? (G.groups.length ? 'Empate ou todo mundo diferente. ' + (G.cfg.tie === 'all' ? 'Todos levam peixe.' : 'Ninguém leva peixe.') : '') : 'Quem escreveu a resposta mais comum (em verde) não leva peixe. Quem fugiu do fluxo leva 1.'} Respostas só se juntam sozinhas quando são iguais (sem contar acentos, maiúsculas e plural); parecidas, o anfitrião junta.</div>
-      <div class="groups">${order.map(gi => { const g = G.groups[gi];
+    const flow = fluxoFlow(), f = fluxoFish(), all = gAll(), fg = flow >= 0 ? G.groups[flow] : null;
+    const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
+    const out = all.reduce((t, id) => t + (f[id] || 0), 0);
+    // o que cada grupo leva (o anfitrião ainda pode mudar uma pessoa tocando no peixe dela)
+    const gOut = (g, gi) => flow < 0 ? (G.cfg.tie === 'all' ? 1 : 0) : gi === flow ? 0 : (G.cfg.uniq2 && g.ids.length === 1 ? 2 : 1);
+    const pill = v => v ? `<span class="gpts fish">+${v} ${svg(FISH, 1.8)}</span>` : `<span class="gpts ${flow >= 0 ? 'ok' : 'zero'}">${flow >= 0 ? 'no fluxo' : 'sem peixe'}</span>`;
+    const chip = (id, dv) => { const v = f[id] || 0, ov = v !== dv;
+      return `${avChip(id)}<span>${esc(gName(id))}${gOnline(id) ? '' : ' <small>saiu</small>'}</span>${host ? `<b class="fs ${v ? '' : 'z'} ${ov ? 'ov' : ''}" data-fov="${id}">${v ? svg(FISH, 1.8) + (v > 1 ? '×' + v : '') : '0'}</b>` : ov ? `<b class="fs ov">${v ? svg(FISH, 1.8) + (v > 1 ? '×' + v : '') : '0'}</b>` : ''}`; };
+    const why = !G.groups.length ? 'Ninguém respondeu nesta rodada.' : G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.';
+    const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id));
+    return `${mHead('Conferência', `rodada ${G.round} · ${G.left} no cardume`)}<div class="mb">
+      <div class="fhero ${fg ? 'ok' : 'none'}">
+        <svg class="fh-wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 V60 H0z"/></svg>
+        ${fg ? `<small>O fluxo foi</small><b class="fh-w">${esc(fg.label)}</b>
+          <span class="fh-n">${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span>
+          <div class="fh-av">${fg.ids.map((id, i) => `<i style="--d:${(450 + i * 70)}ms">${avChip(id)}</i>`).join('')}</div>`
+        : `<small>Rodada ${G.round}</small><b class="fh-w">Sem fluxo!</b><span class="fh-n">${why} ${G.cfg.tie === 'all' ? 'Todos levam 1 peixe.' : 'Ninguém leva peixe.'}</span>`}
+        <div class="fh-pool">${svg(FISH, 1.8)}<span>${out ? `<b>${out}</b> ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume nesta rodada` : 'Nenhum peixe sai do cardume nesta rodada'}</span></div>
+      </div>
+      <div class="sec-t" style="margin-top:18px">Respostas <small>${G.groups.length}</small></div>
+      <div class="groups">${order.map((gi, k) => { const g = G.groups[gi], dv = gOut(g, gi);
         const target = host && (MV.sel || (MV.mfrom != null && MV.mfrom !== gi));
-        return `<div class="grp ${gi === flow ? 'flow' : ''} ${target ? 'target' : ''} ${MV.mfrom === gi ? 'from' : ''}" data-grp="${gi}">${gi === flow ? '<i class="fl">fluxo</i>' : ''}<div class="glab">${esc(g.label)}</div>
-          ${host && !MV.sel && MV.mfrom == null && G.groups.length > 1 ? `<div class="gacts">${flow >= 0 && gi !== flow ? `<button class="gbtn pri press" data-gmerge="${gi}" data-to="${flow}">É igual ao fluxo</button>` : ''}<button class="gbtn press" data-gjoin="${gi}">Juntar com…</button></div>` : ''}
-          <div class="gmem">${g.ids.map(id => `<button class="gp press ${MV.sel === id ? 'sel' : ''}" data-gp="${id}">${avChip(id)}<span>${esc(gName(id))}</span>${f[id] ? '' : '<small class="ok">no fluxo</small>'}${f[id] ? `<b class="fs" ${host ? `data-fov="${id}"` : ''}>${svg(FISH, 1.8)}${f[id] > 1 ? '×' + f[id] : ''}</b>` : (host ? `<b class="fs z" data-fov="${id}">0</b>` : '')}</button>`).join('')}</div></div>`; }).join('')}
-        ${host && MV.sel ? `<div class="grp new" data-grp="new"><div class="glab">Separar em outro grupo</div></div>` : ''}</div>
+        return `<div class="grp ${gi === flow ? 'flow' : ''} ${target ? 'target' : ''} ${MV.mfrom === gi ? 'from' : ''}" data-grp="${gi}" style="--d:${(fg ? 650 : 400) + k * 80}ms">
+          <div class="ghd"><div class="glab">${esc(g.label)}</div>${pill(dv)}</div>
+          <div class="gmem">${g.ids.map(id => `<button class="gp press ${MV.sel === id ? 'sel' : ''}" data-gp="${id}">${chip(id, dv)}</button>`).join('')}</div>
+          ${host && !MV.sel && MV.mfrom == null && G.groups.length > 1 ? `<div class="gacts">${flow >= 0 && gi !== flow ? `<button class="gbtn pri press" data-gmerge="${gi}" data-to="${flow}">É igual ao fluxo</button>` : ''}<button class="gbtn press" data-gjoin="${gi}">Juntar com…</button></div>` : ''}</div>`; }).join('')}
+        ${host && MV.sel ? `<div class="grp new" data-grp="new"><div class="glab">Separar em outro grupo</div></div>` : ''}
+        ${miss.length ? `<div class="grp miss" style="--d:${(fg ? 650 : 400) + order.length * 80}ms"><div class="ghd"><div class="glab">Sem resposta</div></div><div class="gmem">${miss.map(id => `<span class="gp">${chip(id, 0)}</span>`).join('')}</div></div>` : ''}</div>
       ${host && (MV.sel || MV.mfrom != null) ? `<div class="mhint">${MV.sel ? `Mover <b>${esc(gName(MV.sel))}</b>: toque no grupo certo` : `Juntar <b>${esc(G.groups[MV.mfrom] ? G.groups[MV.mfrom].label : '')}</b>: toque no grupo com a mesma resposta`} <button class="lnk" data-m="cancelsel">cancelar</button></div>` : ''}
-      <div class="f-sub">${host ? 'Respostas que a mesa considera iguais: “É igual ao fluxo” ou “Juntar com…”. Para mover só uma pessoa, toque no nome dela. Toque no peixe para ajustar.' : 'Discordou? Peça revisão e combinem em voz alta; o anfitrião ajusta.'}</div>
-      ${(() => { const inG = new Set(G.groups.flatMap(g => g.ids)), miss = gAll().filter(id => !inG.has(id)); return miss.length ? `<div class="grp miss"><div class="glab">Sem resposta</div><div class="gmem">${miss.map(id => `<span class="gp">${avChip(id)}<span>${esc(gName(id))}${gOnline(id) ? '' : ' <small>saiu</small>'}</span>${host ? `<b class="fs ${f[id] ? '' : 'z'}" data-fov="${id}">${f[id] ? svg(FISH, 1.8) + (f[id] > 1 ? '×' + f[id] : '') : '0'}</b>` : ''}</span>`).join('')}</div></div>` : ''; })()}
-      <div class="sec-t" style="margin-top:18px">Placar</div>
-      ${fishTable(f, host)}
-      <div class="pool"><span style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div><div class="f-sub">${G.left} de ${G.cfg.pool} peixes ainda no cardume</div></div>
+      <div class="f-sub">${host ? 'Respostas iguais (sem contar acento, maiúscula e plural) já vêm juntas. Parecidas: “É igual ao fluxo” ou “Juntar com…”. Toque num nome para mover só aquela pessoa e no peixe para ajustar.' : 'Discordou de algum grupo? Peça revisão e combinem em voz alta: o anfitrião ajusta.'}</div>
+      <div class="sec-t" style="margin-top:18px">Placar depois desta rodada ${host ? `<button class="lnk" data-m="fadjt">${MV.fadj ? 'pronto' : 'ajustar'}</button>` : ''}</div>
+      ${fishTable(f, host && MV.fadj)}</div>
       <div class="mf">${host ? `<button class="nbtn pri press" data-m="confirm">Confirmar peixes</button>` : `<button class="nbtn press" data-m="dispute">Pedir revisão</button>`}</div>`;
   }
   if (G.phase === 'break'){
     const rows = gAll().map(id => ({id, f: G.fish[id] || 0})).sort((a, b) => a.f - b.f);
+    const last = (G.hist || [])[G.hist ? G.hist.length - 1 : 0], lf = (last && last.f) || {};
     return `${mHead('Intervalo', `${G.left} peixes no cardume`)}<div class="mb mcenter">
       <div class="rcard"><span>Próxima</span><b>Rodada ${G.round}</b><i>${svg(FISH, 1.8)} ${G.left} de ${G.cfg.pool} no cardume</i></div>
+      <div class="pool fpool"><span style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>
       <div class="rhint">${host ? 'Leia a próxima carta e toque em começar quando a mesa estiver pronta.' : 'Aguarde o anfitrião ler a próxima carta.'}</div>
-      <div class="stab" style="width:100%;max-width:420px">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span><b class="st">${svg(FISH, 1.8)}${x.f}</b></div>`).join('')}</div>
+      <div class="stab" style="width:100%;max-width:420px">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span>${lf[x.id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${lf[x.id]}</i>` : ''}<b class="st">${svg(FISH, 1.8)}${x.f}</b></div>`).join('')}</div>
 </div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="undo">Corrigir anterior</button><button class="nbtn pri press" data-m="nextround">Começar rodada ${G.round}</button>` : '<span class="mwait">O anfitrião começa a próxima rodada</span>'}</div>`;
   }
@@ -6279,8 +6808,9 @@ function awardsHTML(list){
     <div class="aw-tx"><small>${a.t}</small><b>${a.who.length ? a.who.map(id => esc(gName(id))).join(' e ') : 'A mesa toda'}</b><span>${esc(a.d)}</span></div>${a.who.length ? `<span class="aw-av">${a.who.map(id => avChip(id)).join('')}</span>` : ''}</div>`).join('')}</div>`;
 }
 /* animação do fim: contagem dos pontos do pódio, rufar, confete e a rolagem até os destaques */
-function cerRun(){
-  const box = modeEl.querySelector('.cer'); if (!box) return;
+function cerRun(root){
+  root = root || modeEl;
+  const box = root.querySelector('.cer'); if (!box) return;
   const el = performance.now() - (MV.cerAt[G.v0] || 0);
   box.querySelectorAll('.cer-pt').forEach(p => {
     const i = +p.dataset.cer, at = [2000, 3900, 4150][i] - el, txt = p.dataset.txt, n = parseInt(txt, 10) || 0;
@@ -6294,7 +6824,7 @@ function cerRun(){
   if (el > 2500) return;
   if (!S.g.mute && ac()) try{ for (let i = 0; i < 16; i++) setTimeout(() => tone({f: 110 + (i % 2) * 18, type:'square', dur:.045, vol: .03 + i * .003}), i * 70); }catch(_){}
   setTimeout(() => { if (G && G.phase === 'end') confetti(); }, Math.max(0, 1300 - el));
-  setTimeout(() => { const mb = modeEl.querySelector('.mb'), a = mb && mb.querySelector('.aw-sec'); if (a && mb.scrollTop < 8 && a.offsetTop > mb.clientHeight - 40) mb.scrollTo({top: Math.max(0, a.offsetTop - mb.clientHeight * .45), behavior:'smooth'}); }, Math.max(0, 6600 - el));
+  setTimeout(() => { const mb = root.querySelector('.mb'), a = mb && mb.querySelector('.aw-sec'); if (a && mb.scrollTop < 8 && a.offsetTop > mb.clientHeight - 40) mb.scrollTo({top: Math.max(0, a.offsetTop - mb.clientHeight * .45), behavior:'smooth'}); }, Math.max(0, 6600 - el));
 }
 function confetti(){
   const box = document.createElement('div'); box.className = 'confetti';
@@ -6365,6 +6895,12 @@ function afterMode(){
   vfxRun();
   if (G.mode === 'stop' && !fxWarm && /setup|draw|play/.test(G.phase)) setTimeout(warmFx, 400);
   if (G.mode === 'con') cxAfter();
+  loungeSync();
+  // Segue o Fluxo: a conferência chega com som (acorde que sobe no fluxo, que desce sem fluxo), uma vez por rodada
+  if (G.mode === 'fluxo' && G.phase === 'judge' && MV.fjSnd !== G.round && !S.g.mute){
+    MV.fjSnd = G.round; const ok = fluxoFlow() >= 0;
+    try{ if (ac()){ (ok ? [523, 659, 784, 1047] : [494, 415, 349]).forEach((f, i) => tone({f, type:'triangle', dur: .32, vol: .1, delay: .18 + i * .09})); noise({f: 1400, f2: 300, ft: 'lowpass', dur: .55, vol: .06, att: .08, delay: .05}); } }catch(_){}
+  }
   modeEl.querySelectorAll('[data-count]').forEach((el, i) => {
     const to = +el.dataset.count, from = +el.dataset.from, t0 = performance.now() + 250 + i * 90;
     if (to === from || modeEl.classList.contains('same')){ el.textContent = to; return; }
@@ -6425,6 +6961,7 @@ modeEl.addEventListener('click', e => {
   if (d.gmerge){ act({t:'merge', from: +d.gmerge, to: +d.to}); return; }
   if (d.gjoin){ MV.mfrom = +d.gjoin; MV.sel = null; renderMode(); return; }
   if (d.m === 'cancelsel'){ MV.sel = null; MV.mfrom = null; renderMode(); return; }
+  if (d.m === 'fadjt'){ MV.fadj = !MV.fadj; renderMode(); return; }
   if (d.gp && host){ MV.sel = MV.sel === d.gp ? null : d.gp; MV.mfrom = null; renderMode(); return; }
   if (d.grp != null && host && MV.mfrom != null && d.grp !== 'new'){ const from = MV.mfrom; MV.mfrom = null; if (+d.grp !== from) act({t:'merge', from, to: +d.grp}); else renderMode(); return; }
   if (d.grp != null && host && MV.sel){ const id = MV.sel; MV.sel = null; act({t:'move', id, to: d.grp === 'new' ? 'new' : +d.grp}); return; }
@@ -6456,23 +6993,29 @@ modeEl.addEventListener('click', e => {
 });
 modeEl.addEventListener('submit', e => { e.preventDefault(); const i = $('#catIn'); if (!i || !i.value.trim()) return; act({t:'catAdd', name: i.value}); i.value = ''; i.focus(); });
 let ansT = 0;
+function saveAns(){
+  clearTimeout(ansT); ansT = 0; if (!G || G.mode !== 'stop') return;
+  act({t:'ans', a: MV.ans});
+  try{ localStorage.setItem('lousa.ans', JSON.stringify({k: G.round + G.letter + (NET.code || ''), a: MV.ans})); }catch(_){}
+}
+// saiu do app no meio da digitação: o que foi escrito não se perde
+addEventListener('pagehide', () => { if (ansT) saveAns(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ansT) saveAns(); });
 modeEl.addEventListener('input', e => {
   const i = e.target.closest('[data-ans]'); if (!i) return;
   MV.ans[i.dataset.ans] = i.value; stopPlayStatus(); myStatus('typing', 3000);
-  clearTimeout(ansT); ansT = setTimeout(() => act({t:'ans', a: MV.ans}), 700);
-  try{ localStorage.setItem('lousa.ans', JSON.stringify({k: G.round + G.letter + (NET.code || ''), a: MV.ans})); }catch(_){}
+  // envio e cópia no aparelho juntos, quando a pessoa dá uma pausa (gravar a cada tecla pesava no iPhone)
+  clearTimeout(ansT); ansT = setTimeout(saveAns, 700);
 });
 // o campo em foco sempre fica à vista dentro da lista (inclusive ao voltar para uma categoria de cima)
 modeEl.addEventListener('focusin', e => {
   const i = e.target.closest('[data-ans]'); if (!i) return;
   // rola só a lista (não a página): no iPhone, rolar a página briga com o teclado e a tela treme
-  setTimeout(() => { if (document.activeElement !== i) return; const mb = i.closest('.mb'), a = i.closest('.ans'); if (!mb || !a) return;
-    const r = a.getBoundingClientRect(), m = mb.getBoundingClientRect();
-    if (r.bottom > m.bottom - 8) mb.scrollTop += r.bottom - m.bottom + 12; else if (r.top < m.top + 8) mb.scrollTop -= m.top - r.top + 12; }, 380);
+  fieldSettle(i, '.ans');
 });
 modeEl.addEventListener('keydown', e => {
   const i = e.target.closest('[data-ans]'); if (!i || e.key !== 'Enter') return;
-  e.preventDefault(); const nx = modeEl.querySelector(`[data-ans="${+i.dataset.ans + 1}"]`); if (nx) nx.focus(); else i.blur();
+  e.preventDefault(); const nx = modeEl.querySelector(`[data-ans="${+i.dataset.ans + 1}"]`); if (nx) focusField(nx, '.ans'); else i.blur();
 });
 
 
@@ -6541,7 +7084,7 @@ function dcBind(dc, onMsg, onClose){
 /* ---------- anfitrião ---------- */
 function hostRoster(){
   const me = Object.assign(meCard(), {st: NET.mySt || 'idle', ready: !!NET.myReady, score: NET.scores[myId()] || 0, host:true});
-  const others = [...NET.peers.values()].map(pe => Object.assign({}, pe.card, {st: pe.open ? pe.st : 'off', ready: pe.open && !!pe.ready, spect: !!pe.spect, score: NET.scores[pe.card.id] || 0}));
+  const others = [...NET.peers.values()].filter(pe => pe.card && !pe.tv).map(pe => Object.assign({}, pe.card, {st: pe.open ? pe.st : 'off', ready: pe.open && !!pe.ready, spect: !!pe.spect, score: NET.scores[pe.card.id] || 0}));
   return [me, ...others];
 }
 function netBroadcast(obj){ for (const pe of NET.peers.values()) if (pe.open) pe.send(obj); }
@@ -6586,6 +7129,19 @@ function hostMsg(pe, m){
     const first = !pe.card && !back;
     if (back) nlog('h-back', m.p.id);
     if (NET.banned && NET.banned.has(m.p.id)){ pe.send({k:'kick'}); pe.open = false; setTimeout(() => { try{ pe.close(); }catch(_){} }, 400); return; }
+    if (m.p && m.p.tv){
+      // telão: só assiste. Recebe o estado todo e não entra na lista de jogadores
+      const was = pe.tv; pe.tv = true; pe.card = m.p;
+      pushRoster();
+      if (!was && !back){ toast('Telão conectado'); sfx('show'); }
+      if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+      for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
+      if (TM.run) pe.send({k:'timer', at: Date.now() + (TM.end - performance.now()), ms: TM.end - performance.now(), dur: TM.dur});
+      if (G) pe.send({k:'gs', g:G});
+      if (NV.mode === 'tv'){ const e = $('#nvSt'); if (e) e.textContent = 'Telão conectado!'; setTimeout(() => { if (NV.mode === 'tv') nvClose(); }, 1400); }
+      tvPairStop(); syncRoom(); tvProg();
+      return;
+    }
     pe.card = m.p;
     if (first && NET.phase === 'writing' && (TM.run || NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
     if (first && !pe.card0){
@@ -6599,7 +7155,7 @@ function hostMsg(pe, m){
     if (G) pe.send({k:'gs', g:G});
     return;
   }
-  if (!pe.card) return;
+  if (!pe.card || pe.tv) return;
   if (m.k === 'st'){ const prev = pe.st; pe.st = m.s; if (PHRASES[m.s]) balloon(pe.card, m.s); if (m.s !== prev) pushRoster(); netBroadcast({k:'act', id: pe.card.id, s: m.s}); return; }
   if (m.k === 'snap'){ hostSnap(pe.card.id, m.d, m.final); return; }
   if (m.k === 'ping'){ pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
@@ -6638,7 +7194,7 @@ function hostSnap(id, d, final){
 }
 function maybeGallery(force){
   if (NET.veil) setTimeout(veilInfo, 0);
-  const need = [myId(), ...[...NET.peers.values()].filter(p => p.open && p.card).map(p => p.card.id)];
+  const need = [myId(), ...[...NET.peers.values()].filter(p => p.open && p.card && !p.tv).map(p => p.card.id)];
   if (!force && !need.every(id => NET.collect[id])) return;
   clearTimeout(NET.collectT);
   NET.gallery = need.filter(id => NET.collect[id]).map(id => Object.assign({id}, NET.collect[id]));
@@ -6691,6 +7247,485 @@ function setScore(id, delta){
   if (!NET.role){ const p = S.profiles.find(q => q.id === id); if (p){ p.score = Math.max(0, (p.score || 0) + delta); save(); syncSheet(); renderScoreTag(); } }
 }
 
+
+/* ================= Telão: uma TV (ou notebook, tablet) acompanha a sala como plateia ================= */
+// a TV entra na sala como um convidado que não joga: recebe tudo, não manda nada além do "oi" e do ping.
+// Pareamento: a TV mostra 4 letras; no celular de quem criou a sala, Sala › Telão › digita as letras.
+const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Conexões', '#b993ff', '#ffc53d'], free:['Lousa', '#ffad2a', '#ff5470']};
+const tvLink = code => `${location.origin}${location.pathname}#telao${code ? '-' + code : ''}`;
+const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
+/* ---------- lado do anfitrião ---------- */
+function openTvPair(){
+  NV.mode = 'tv';
+  const site = location.protocol.startsWith('http') ? location.host + location.pathname.replace(/index\.html$/, '') : 'o endereço do app';
+  const cast = 'PresentationRequest' in window && location.protocol === 'https:';
+  const on = tvPeers().length;
+  nvShell('Telão', `
+    <div class="nv-step"><div class="nv-lb">${on ? '<b>Telão conectado.</b> Para ligar outro, faça o mesmo na outra tela.' : 'Na TV (ou num computador ligado nela), abra o endereço abaixo. Vai aparecer um código de 4 letras.'}</div>
+      <div class="tvurl">${esc(site)}#telao</div>
+      <div class="nv-lb">Digite aqui o código da TV</div>
+      <input class="codein" id="nvTv" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
+    <div class="nv-status" id="nvSt"></div>
+    <div class="nv-row">${cast ? '<button class="nbtn press" data-nv="tvcast">Transmitir</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link do telão</button><button class="nbtn pri press" data-nv="close">Concluir</button></div>
+    <div class="nv-lb" style="margin-top:6px">${cast ? 'Transmitir: manda o telão direto para uma TV com Chromecast (Chrome no Android ou no computador). ' : ''}O link abre o telão já dentro desta sala, em qualquer tela.</div>`);
+  const inp = $('#nvTv');
+  inp.addEventListener('input', () => { const c = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); inp.value = c; if (c.length === 4) tvPairHost(c); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.length === 4) tvPairHost(inp.value); });
+  setTimeout(() => inp.focus(), 250);
+}
+function tvPairHost(pc){
+  if (NET.role !== 'host' || !NET.code) return;
+  const say = t => { const e = $('#nvSt'); if (e) e.textContent = t; };
+  if (!onlineOK()){ say('Telão só funciona no modo com internet, pelo endereço do site'); return; }
+  tvPairStop();
+  say(`Procurando o telão ${pc}…`);
+  let room, act;
+  try{ room = TrysteroLib.joinRoom({appId: APP_ID, password: 'tv-' + pc, relayConfig: relayCfg()}, 'telao-' + pc); act = room.makeAction('m'); }
+  catch(_){ say('Não deu para procurar o telão. Tente de novo'); return; }
+  const P = NET.tvPair = {room, n:0, code: pc};
+  const send = () => act.send({k:'tvgo', code: NET.code, name: NET.hostName}).catch(() => {});
+  room.onPeerJoin(send);
+  act.onMessage(m => { if (m && m.k === 'tvok' && NET.tvPair === P){ say('Telão encontrado! Entrando na sala…'); P.ok = true; setTimeout(() => { if (NET.tvPair === P) tvPairStop(); }, 4000); } });
+  P.iv = setInterval(() => { if (++P.n > 24){ if (!P.ok) say(`Não achei o telão ${pc}. Confira as letras na TV e se ela está com o endereço aberto`); tvPairStop(); return; } send(); }, 1500);
+}
+function tvPairStop(){ const P = NET.tvPair; if (!P) return; NET.tvPair = null; clearInterval(P.iv); try{ P.room.leave().catch(() => {}); }catch(_){} }
+function tvCast(){
+  try{
+    const req = new PresentationRequest([tvLink(NET.code)]);
+    req.start().then(c => { NET.tvCast = c; toast('Transmitindo o telão'); }).catch(e => { if (!e || (e.name !== 'AbortError' && e.name !== 'NotAllowedError')) toast('Não achei uma TV para transmitir. Use o código de letras'); });
+  }catch(_){ toast('Este navegador não transmite. Use o código de letras'); }
+}
+/* a TV não vê o que está sendo digitado, só o quanto cada um já preencheu (para a corrida na tela) */
+let tvProgT = 0;
+function tvProg(){
+  if (NET.role !== 'host' || !tvPeers().length || tvProgT) return;
+  tvProgT = setTimeout(() => {
+    tvProgT = 0; if (!G || !G.ans) return;
+    const n = G.mode === 'stop' ? (G.final || []).length : 10, p = {};
+    for (const id in G.ans){ const a = G.ans[id] || {}; let c = 0; for (let i = 0; i < n; i++) if (String(a[i] || '').trim()) c++; p[id] = c; }
+    for (const pe of tvPeers()) pe.send({k:'tvp', p, n});
+  }, 450);
+}
+
+/* ---------- lado da TV ---------- */
+function tvBoot(){
+  document.body.classList.add('tv', 'inmode');
+  const el = TV.el = document.createElement('div'); el.id = 'tv';
+  el.innerHTML = `<div class="tv-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tv-bits">${Array.from({length: 9}, (_, i) => `<b style="--i:${i}"></b>`).join('')}</span></div>
+    <header class="tv-top"><div class="tv-brand" id="tvBrand"></div><div class="tv-title" id="tvTitle"></div><div class="tv-jc" id="tvJoin"></div></header>
+    <main class="tv-main" id="tvMain"></main><footer class="tv-strip" id="tvStrip"></footer><div class="tv-fx" id="tvFx"></div>
+    <button class="tv-snd press" id="tvSnd">${svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', 2)}<span>Ativar som</span></button>`;
+  document.body.appendChild(el);
+  const unlock = () => { TV.snd = true; ac(); $('#tvSnd').hidden = true; };
+  $('#tvSnd').addEventListener('click', unlock);
+  addEventListener('keydown', e => { if (!TV.snd && /Enter| |Select/.test(e.key) && document.activeElement !== $('#tvCode')) unlock(); });
+  el.addEventListener('input', e => { if (e.target.id !== 'tvCode') return; const c = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = c; if (c.length === 4){ TV.note = ''; joinRoomOnline(c); tvSoon(); } });
+  addEventListener('resize', tvResize); tvResize();
+  const m = (location.hash || '').match(/^#telao-?(\d{4})?$/i);
+  try{ history.replaceState(null, '', location.pathname + location.search + '#telao'); }catch(_){}
+  if (m && m[1]){ TV.auto = m[1]; clearSess(); setTimeout(() => { if (!NET.role) joinRoomOnline(TV.auto); }, 300); }
+  setTimeout(() => { TV.ready = true; tvRender(); }, 900);
+  setInterval(() => { if (TV.ready) tvRender(); }, 1000);
+}
+function tvResize(){ if (!TV.el) return; TV.el.style.setProperty('--z', Math.max(.9, Math.min(innerWidth * .5 / 430, (innerHeight - 190) / 600)).toFixed(3)); }
+function tvPairWait(){
+  if (TV.pair || NET.role || (NV.joining && !NV.resume) || !onlineOK()) return;
+  const code = Array.from({length: 4}, () => 'ABCDEFGHJKLMNPRSTUVXZ'[Math.random() * 21 | 0]).join('');
+  let room, act;
+  try{ room = TrysteroLib.joinRoom({appId: APP_ID, password: 'tv-' + code, relayConfig: relayCfg()}, 'telao-' + code); act = room.makeAction('m'); }catch(_){ return; }
+  TV.pair = {code, room};
+  act.onMessage(m => {
+    if (!m || m.k !== 'tvgo' || !/^\d{4}$/.test(m.code) || NET.role || (NV.joining && !NV.resume)) return;
+    // estava tentando voltar a uma sala antiga: o pareamento novo vale mais
+    if (NV.resume){ NV.resume = null; joinStop(); joinSeq++; clearSess(); if (NET.room){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); } }
+    act.send({k:'tvok'}).catch(() => {});
+    TV.note = `Entrando na sala de ${String(m.name || 'anfitrião').slice(0, 30)}…`;
+    setTimeout(() => { tvPairEnd(); joinRoomOnline(m.code); tvSoon(); }, 500);
+  });
+}
+function tvPairEnd(){ const P = TV.pair; if (!P) return; TV.pair = null; try{ P.room.leave().catch(() => {}); }catch(_){} }
+/* mensagens da sala que, na TV, viram espetáculo em vez de ação */
+function tvMsg(m){
+  if (m.k === 'react'){ tvReact(m.id, m.e); return true; }
+  if (m.k === 'act'){ tvBubble(m.id, m.s); return true; }
+  if (m.k === 'tvp'){ TV.prog = m.p; return true; }
+  if (m.k === 'lock' || m.k === 'spect' || m.k === 'fishmsg' || m.k === 'unveil') return true;
+  if (m.k === 'collect'){ NET.phase = 'revealed'; return true; }
+  if (m.k === 'reveal'){ NET.phase = 'revealed'; NET.gallery = null; TV.cd = rvlNow() === 'count' ? Date.now() : 0; setTimeout(tvSoon, 3350); return true; }
+  if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; TV.cd = 0; return true; }
+  if (m.k === 'gallery'){ NET.gallery = m.list; TV.galN = (TV.galN || 0) + 1; TV.galAt = Date.now(); TV.galR = G && G.round; setTimeout(tvSoon, 7100); return true; }
+  if (m.k === 'gs' && m.g && (!G || G.mode !== m.g.mode || G.round !== m.g.round)) TV.prog = null;
+  return false;
+}
+let tvRaf = 0;
+function tvSoon(){ if (!TV.on || !TV.ready || tvRaf) return; tvRaf = requestAnimationFrame(() => { tvRaf = 0; tvRender(); }); }
+/* reconciliação simples: filhos com data-k são mantidos (só mudam o que mudou); novos entram animados */
+function tvPatch(el, html){
+  if (el._h === html) return; el._h = html;
+  const t = document.createElement('template'); t.innerHTML = html;
+  const want = [...t.content.children];
+  if (!want.length || want.some(w => !w.dataset.k)){ el.innerHTML = html; tvFresh(el, true); return; }
+  const have = new Map(); for (const c of [...el.children]){ if (c.dataset.k && !c.classList.contains('tv-gone')) have.set(c.dataset.k, c); else if (!c.classList.contains('tv-gone')) c.remove(); }
+  let prev = null;
+  for (const w of want){
+    let c = have.get(w.dataset.k);
+    if (c){ have.delete(w.dataset.k); tvSync(c, w); }
+    else { c = w; c.classList.add('tv-new'); tvFresh(c); }
+    const ref = prev ? prev.nextSibling : el.firstChild;
+    if (c !== ref) el.insertBefore(c, ref);
+    prev = c;
+  }
+  have.forEach(c => { c.classList.add('tv-gone'); const a = c.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.85)'}], {duration:300, easing:'ease-in', fill:'forwards'}); a.onfinish = () => c.remove(); });
+}
+function tvSync(c, w){
+  const keep = c.classList.contains('tv-new');
+  for (const a of [...w.attributes]) if (c.getAttribute(a.name) !== a.value) c.setAttribute(a.name, a.value);
+  // data-keep: o conteúdo é cuidado por outro código (relógio, miniatura, QR, pódio); só os atributos do molde mudam
+  if (w.hasAttribute('data-keep')){ if (keep) c.classList.add('tv-new'); return; }
+  for (const a of [...c.attributes]) if (!w.hasAttribute(a.name)) c.removeAttribute(a.name);
+  if (keep) c.classList.add('tv-new');
+  if (w.hasAttribute('data-list')){ tvPatch(c, w.innerHTML); return; }
+  if (c.innerHTML !== w.innerHTML){ c.innerHTML = w.innerHTML; tvFresh(c); if (w.hasAttribute('data-flash')) c.animate([{transform:'scale(1.06)', filter:'brightness(1.6)'}, {transform:'none', filter:'none'}], {duration:900, easing:'cubic-bezier(.2,.8,.3,1)'}); }
+}
+// som de quem acabou de entrar na tela
+function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
+function tvRender(){
+  if (!TV.el) return;
+  if (!NET.role && (!NV.joining || NV.resume) && !TV.pair) tvPairWait();
+  // navegador que já libera o som (ex.: transmitido para o Chromecast): some o botão
+  if (!TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; }
+  let sc; try{ sc = tvScene(); }catch(e){ nlog('tv-err', String(e && e.message)); sc = {k:'err', t:'Telão', h:`<div class="tv-wait" data-k="w"><b>Um instante…</b></div>`}; }
+  const gk = G ? G.mode : 'free', g = TVG[gk] || TVG.free, root = TV.el;
+  if (root.dataset.g !== gk){ root.dataset.g = gk; root.style.setProperty('--a', g[1]); root.style.setProperty('--a2', g[2]); }
+  root.classList.toggle('nostrip', sc.strip === false || !NET.role);
+  setHTML($('#tvBrand'), `<span class="tv-logo"><i></i><i></i><i></i></span><b>Lousa</b>${NET.role ? `<span>${G ? g[0] : 'Telão'}</span>` : ''}`);
+  const tk = (sc.t || '') + '|' + (sc.s || ''), tt = $('#tvTitle');
+  if (tt._k !== tk){ const first = tt._k === undefined; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b>${sc.s ? `<span>${sc.s}</span>` : ''}`; if (!first) tt.animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
+  const jc = $('#tvJoin'), link = NET.code ? roomLink(NET.code) : '';
+  jc.hidden = !NET.code || !!sc.qr || !NET.role;
+  if (!jc.hidden) setHTML(jc, `<canvas data-qr="${esc(link)}"></canvas><div><small>Entre na sala</small><b>${NET.code}</b></div>`);
+  // cena: troca inteira quando muda de momento; dentro do mesmo momento, só o que mudou
+  const main = $('#tvMain'); let cur = main.querySelector('.tv-sc:not(.out)');
+  if (!cur || cur.dataset.k !== sc.k){
+    if (cur){ const o = cur; o.classList.add('out'); setTimeout(() => o.remove(), 520); }
+    cur = document.createElement('div'); cur.className = 'tv-sc in ' + (sc.cls || ''); cur.dataset.k = sc.k;
+    cur._h = sc.h; cur.innerHTML = sc.h; main.appendChild(cur); tvFresh(cur, true);
+    if (sc.snd) tvSnd(sc.snd);
+  } else { cur.className = 'tv-sc ' + (sc.cls || ''); tvPatch(cur, sc.h); }
+  tvPatch($('#tvStrip'), sc.strip === false || !NET.role ? '' : tvStrip(sc));
+  tvPost(root);
+  if (sc.post) sc.post(cur);
+  tvClocks();
+}
+function tvPost(root){
+  root.querySelectorAll('canvas[data-qr]').forEach(c => { if (c._q !== c.dataset.qr){ c._q = c.dataset.qr; try{ drawQR(c, c.dataset.qr); }catch(_){} } });
+  const list = galList();
+  root.querySelectorAll('[data-mini]').forEach(el => { const g = list.find(x => x.id === el.dataset.mini); if (g && el._s !== g && el.clientWidth){ el._s = g; try{ renderMini(el, g); }catch(_){} } });
+}
+/* relógio grande: anda com o cronômetro da sala */
+function tvClockHTML(){ return `<div class="tv-clock" data-k="clk" data-keep><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100"/></svg><b></b></div>`; }
+function tvTick(left){
+  if (!TV.el) return;
+  const s = Math.ceil(left / 1000), p = TM.dur ? Math.max(0, Math.min(1, left / TM.dur)) : 0;
+  TV.el.querySelectorAll('.tv-clock').forEach(c => { setTx(c.lastChild, fmtT(Math.max(0, left))); c.querySelector('.fg').style.strokeDashoffset = (100 * (1 - p)).toFixed(2); c.classList.toggle('warn', s <= 10 && s > 5); c.classList.toggle('hot', s <= 5 && left > 0); c.classList.remove('idle'); });
+}
+function tvClocks(){
+  if (TM.run) tvTick(TM.end - performance.now());
+  else TV.el.querySelectorAll('.tv-clock').forEach(c => { c.classList.add('idle'); c.classList.remove('warn', 'hot'); if (TM.paused) setTx(c.lastChild, fmtT(TM.left || 0)); });
+}
+/* sons do telão (só depois de alguém tocar na TV: os navegadores exigem) */
+function tvSnd(k){
+  if (!TV.snd || !k || !ac()) return;
+  const now = performance.now(); TV.sndAt ||= {}; if (now - (TV.sndAt[k] || 0) < 250) return; TV.sndAt[k] = now;
+  try{
+    if (k === 'whoosh') noise({f:1600, f2:260, ft:'lowpass', dur:.6, vol:.07, att:.1});
+    else if (k === 'pop') tone({f:520, f2:880, dur:.12, vol:.05, type:'triangle'});
+    else if (k === 'reel'){ for (let i = 0; i < 18; i++) tone({f:900 + (i % 3) * 120, dur:.03, vol:.035, type:'square', lp:2400, delay: Math.pow(i / 18, 1.9) * 1.7}); arp([523, 659, 784, 1047], {dur:.35, vol:.07, type:'triangle', delay:1.85, step:.07}); }
+    else if (k === 'stop'){ noise({f:300, ft:'lowpass', dur:.5, vol:.25, att:.005}); tone({f:110, f2:55, dur:.5, vol:.2, type:'sawtooth', lp:900}); tone({f:880, dur:.25, vol:.06, type:'square', lp:2000, delay:.05}); }
+    else if (k === 'ok') arp([523, 659, 784], {dur:.3, vol:.07, type:'triangle', step:.06});
+    else if (k === 'no'){ tone({f:330, f2:200, dur:.35, vol:.08, type:'sawtooth', lp:1200}); tone({f:247, f2:150, dur:.4, vol:.06, type:'sawtooth', lp:1000, delay:.12}); }
+    else if (k === 'match'){ arp([523, 659, 784, 1047, 1319], {dur:.4, vol:.07, type:'triangle', step:.05}); noise({f:4000, f2:9000, ft:'highpass', dur:.5, vol:.04, delay:.2}); }
+    else if (k === 'flip') noise({f:2200, f2:700, dur:.18, vol:.06, q:.7});
+    else if (k === 'cd'){ [0, 1, 2].forEach(i => tone({f:660, dur:.12, vol:.08, type:'square', lp:1800, delay:i})); tone({f:1320, dur:.4, vol:.09, type:'square', lp:2400, delay:3}); }
+    else if (k === 'roll'){ for (let i = 0; i < 10; i++) noise({f:1800 + Math.random() * 1500, dur:.04, vol:.07, q:2, delay: i * .07 + Math.random() * .03}); tone({f:392, f2:523, dur:.2, vol:.05, type:'triangle', delay:.75}); }
+    else if (k === 'chord') arp([392, 494, 587, 784], {dur:.5, vol:.06, type:'sine', step:.08});
+    else if (k === 'sad') arp([392, 330, 262], {dur:.4, vol:.06, type:'triangle', step:.14});
+    else if (k === 'rank') arp([440, 554, 659], {dur:.25, vol:.05, type:'triangle', step:.09});
+  }catch(_){}
+}
+/* reações e balões: saem do avatar de quem mandou */
+function tvAnchor(id){
+  const el = TV.el && [...TV.el.querySelectorAll('#tvStrip .tv-p')].find(x => x.dataset.k === id);
+  if (!el || TV.el.classList.contains('nostrip')) return {x: innerWidth * (.15 + Math.random() * .7), y: innerHeight * .92};
+  const r = el.getBoundingClientRect(); return {x: r.left + Math.min(r.width / 2, 40), y: r.top};
+}
+function tvReact(id, e){
+  if (!REACTS.includes(e) || !TV.el) return;
+  const box = $('#tvFx'); if (box.children.length > 30) box.firstChild.remove();
+  const p = tvAnchor(id), r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
+  const i = document.createElement('i'); i.className = 'tv-rx';
+  const dur = 3 + Math.random();
+  i.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${c};--dx:${Math.round((Math.random() - .5) * 160)}px;--rot:${Math.round((Math.random() - .5) * 40)}deg;--dur:${dur.toFixed(2)}s`;
+  i.innerHTML = `<span>${e}</span>`;
+  box.appendChild(i); setTimeout(() => i.remove(), dur * 1000 + 100);
+  tvSnd('pop');
+}
+const TV_SAY = {ready:1, unready:1, join:1, leave:1, show:1, dispute:1};
+function tvBubble(id, s){
+  const r = NET.roster.find(x => x.id === id); if (!r || !PHRASES[s] || !TV_SAY[s] || !TV.el) return;
+  if ((s === 'ready' || s === 'unready') && G && !(G.mode === 'fluxo' && G.phase === 'write')) return;
+  TV.say ||= {}; const k = id + s, now = Date.now();
+  if (TV_SAY[s] > 1 && now - (TV.say[k] || 0) < TV_SAY[s]) return; TV.say[k] = now;
+  const box = $('#tvFx'), p = tvAnchor(id), b = document.createElement('div');
+  // balões ao mesmo tempo sobem em degraus para não cobrir um ao outro
+  const up = box.querySelectorAll('.tv-bub').length % 3;
+  b.className = 'tv-bub'; b.style.cssText = `left:${Math.max(120, Math.min(innerWidth - 120, p.x))}px;top:${p.y - up * 3.4 * parseFloat(getComputedStyle(TV.el).fontSize)}px`;
+  b.innerHTML = `<b>${esc(r.name || 'Jogador')}</b> ${esc(pick(PHRASES[s][0]))}`;
+  box.appendChild(b); setTimeout(() => b.remove(), 3200);
+}
+/* ---------- peças das cenas ---------- */
+function tvAv(id, cls){ const r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
+  return `<span class="tv-av ${cls || ''}" style="--c:${c};--oc:${lum(c) > .6 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>`; }
+const tvIds = () => gPlayers().map(r => r.id);
+const tvNm = id => esc(gName(id));
+const tvAcc = id => { const c = gCard(id).accent; return /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#ffad2a'; };
+function tvScore(id){
+  if (!G){ const v = NET.scores[id] || 0; return Object.values(NET.scores).some(x => x) ? `<b class="tv-ps">${v}</b>` : ''; }
+  if (G.mode === 'fluxo') return G.round ? `<b class="tv-ps">${svg(FISH, 1.8)}${(G.fish || {})[id] || 0}</b>` : '';
+  return G.round ? `<b class="tv-ps">${(G.totals || {})[id] || 0}</b>` : '';
+}
+function tvBadge(r){
+  // "pronto" e "escrevendo" só valem na lousa (sem jogo ou na escrita do Segue o Fluxo)
+  if (NET.phase === 'revealed' || (G && !(G.mode === 'fluxo' && G.phase === 'write'))) return null;
+  if (r.ready) return {c:'ok', h:'pronto'};
+  if (r.st === 'typing' || r.st === 'drawing' || r.st === 'erasing') return {c:'typ', h:`${{typing:'escrevendo', drawing:'desenhando', erasing:'apagando'}[r.st]}<i class="tv-dots"><i></i><i></i><i></i></i>`};
+  return null;
+}
+function tvStrip(sc){
+  return gPlayers().map(r => { const b = sc.badge ? sc.badge(r.id, r) : tvBadge(r);
+    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}">${tvAv(r.id)}<span class="tv-pn">${esc(r.name || 'Jogador')}</span>${b ? `<span class="tv-pb">${b.h}</span>` : ''}${tvScore(r.id)}</div>`; }).join('');
+}
+function tvJoinBig(title){
+  if (!NET.code) return '';
+  return `<div class="tv-big-qr" data-k="qr" data-list><canvas data-k="cv" data-qr="${esc(roomLink(NET.code))}" data-keep></canvas><div data-k="tx"><small>${title || 'Entre pelo celular'}</small><b>${NET.code}</b><span>Câmera no QR, ou <b>Sala › Entrar na sala</b> e digite o código</span></div></div>`;
+}
+function tvRace(n, done){
+  const ids = tvIds(), P = TV.prog || {};
+  const cnt = id => P[id] != null ? P[id] : G && G.ans && G.ans[id] ? Object.values(G.ans[id]).filter(x => String(x || '').trim()).length : 0;
+  return `<div class="tv-race" data-k="race" data-list>${ids.map((id, i) => { const v = Math.min(n, cnt(id)), d = done(id);
+    return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 2.3em)))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? '✓' : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
+}
+function tvRank(rows, o){
+  const max = Math.max(1, ...rows.map(x => Math.abs(x.t)));
+  return `<div class="tv-rank" data-k="rank" data-list>${rows.map((x, i) => `<div class="tvk ${i === 0 ? 'lead' : ''}" data-k="${esc(x.id)}" style="--i:${i};--c:${tvAcc(x.id)};--w:${Math.max(.04, Math.abs(x.t) / max).toFixed(3)}">
+    <span class="tvk-pos">${x.pos || i + 1}</span>${tvAv(x.id)}<span class="tvk-nm">${tvNm(x.id)}</span><span class="tvk-bar"><i></i></span><span>${x.add ? `<i class="tvk-add">${x.add}</i>` : ''}</span><b class="tvk-v" data-flash>${x.v}</b></div>`).join('')}</div>`;
+}
+function tvPool(){
+  const p = Math.max(0, Math.min(1, G.left / Math.max(1, G.cfg.pool)));
+  return `<div class="tv-pool" data-k="pool"><span class="tv-fishes">${[0, 1, 2, 3, 4].map(i => `<i style="--i:${i}">${svg(FISH, 1.7)}</i>`).join('')}</span><div class="tv-pool-b"><span style="transform:scaleX(${p.toFixed(3)})"></span></div><b data-flash>${G.left}</b><small>de ${G.cfg.pool} peixes no cardume</small></div>`;
+}
+function tvLounge(mode, extra){
+  const L = loungeInfo(mode);
+  return {k:'lg-' + mode, t: L.name, s:'preparando a partida', qr:true, cls:'sc-lg', h:`
+    <section class="tvl-hero" data-k="hero"><div class="tv-art">${loungeArt(mode)}</div><b class="tvl-name">${L.name}</b><span class="tvl-tag">${L.tag}</span><p class="tvl-goal">${L.goal}</p></section>
+    <section class="tvl-mid" data-k="mid" data-list><h3 data-k="h1">Como se joga</h3><ol class="tvl-steps" data-k="steps">${L.steps.map(([ic, t], i) => `<li style="--i:${i}"><span>${i + 1}</span><p>${t}</p></li>`).join('')}</ol>
+      <h3 data-k="h2">Regras desta partida</h3><ul class="tvl-rules" data-k="rules" data-list>${L.rules.map(([k, ic, t], i) => `<li data-k="${k}" data-flash style="--i:${i}"><span>${svg(LG_I[ic], 1.9)}</span><p>${t}</p></li>`).join('')}</ul></section>
+    <section class="tvl-side" data-k="side" data-list>${tvJoinBig('Ainda dá tempo de entrar')}${extra || ''}</section>`};
+}
+function tvPodium(rows, sub, aw){
+  return {k:'end' + G.v0, t:'Fim de jogo', s: sub, strip:false, cls:'sc-end', h:`<div class="tv-cer" data-k="cer" data-keep>${cerHTML(rows)}</div>${aw && aw.length ? `<div class="tv-aw" data-k="aw" data-keep>${awardsHTML(aw)}</div>` : ''}`, post: root => cerRun(root)};
+}
+function tvWriting(title, sub, top){
+  const rs = gPlayers(), ready = rs.filter(r => r.ready).length;
+  return {k:'write-' + (G ? G.mode + G.round : 'free'), t: title, s: sub, cls:'sc-write', h:`
+    <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
+    <div class="tvw-grid" data-k="grid" data-list style="--n:${rs.length}">${rs.map((r, i) => { const live = !NET.secret && NET.live[r.id], b = tvBadge(r);
+      return `<div class="tvw ${r.ready ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
+        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}<span class="tvw-st">${r.ready ? 'pronto!' : b ? b.h : 'pensando…'}</span></div>`}
+        <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${r.ready ? '<i class="tvw-ok" data-k="ok" data-snd="pop">✓</i>' : ''}</div>`; }).join('')}</div>`};
+}
+function tvGallery(title, sub){
+  const cd = TV.cd && Date.now() - TV.cd < 3300;
+  if (cd) return {k:'cd' + TV.cd, t: title, s:'todo mundo mostra junto', cls:'sc-cd', snd:'cd', h:`<div class="tv-cd" data-k="cd">${[3, 2, 1].map((n, i) => `<b style="--d:${i}s">${n}</b>`).join('')}<b class="go" style="--d:3s">Já!</b></div>`};
+  const list = NET.gallery;
+  if (!list) return {k:'collect', t: title, s:'recolhendo os quadros…', h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Recolhendo os quadros</b></div>`};
+  return {k:'gal' + (TV.galN || 0), t: title, s: sub || `${list.length} ${list.length === 1 ? 'quadro' : 'quadros'}`, cls:'sc-gal', snd:'whoosh', h:`<div class="tv-gal" data-k="gal" data-list style="--n:${list.length}">${list.map((g, i) => `<figure class="tvg" data-k="${esc(g.id)}" data-list style="--i:${i};--c:${tvAcc(g.id)};--r:${((i * 37) % 7 - 3) * .8}deg"><div class="tvg-mini" data-k="m" data-mini="${esc(g.id)}" data-keep></div><figcaption data-k="c">${tvAv(g.id)}${tvNm(g.id)}</figcaption></figure>`).join('')}</div>`};
+}
+/* ---------- cenas ---------- */
+function tvScene(){
+  if (!NET.role) return tvPairScene();
+  if (G && G.mode === 'stop') return tvStopScene();
+  if (G && G.mode === 'fluxo') return tvFluxoScene();
+  if (G && G.mode === 'con') return tvConScene();
+  return tvFreeScene();
+}
+function tvPairScene(){
+  const P = TV.pair, joining = NV.resume ? null : NV.joining;
+  if (NV.resume) TV.note = `Tentando voltar para a sala ${NV.resume.code}… ou pareie de novo`;
+  if (joining) return {k:'joining', t:'Telão', s:'conectando', strip:false, h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Entrando na sala ${esc(joining)}…</b><span>${esc(TV.note || '')}</span></div>`};
+  const ok = onlineOK();
+  return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
+    <div class="tvpair-art" data-k="art"><div class="tv-art">${loungeArt('stop')}</div><div class="tv-art">${loungeArt('con')}</div><div class="tv-art">${loungeArt('fluxo')}</div></div>
+    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo e Conexões na tela grande</span></div>
+    ${ok ? `<div class="tvpair-code" data-k="code${P ? P.code : ''}">${P ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
+    <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
+    <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
+    : `<p class="tvpair-how" data-k="how">Abra o telão pelo endereço do site (com internet) para parear com a sala.</p>`}
+    ${TV.note ? `<p class="tvpair-note" data-k="note">${esc(TV.note)}</p>` : ''}`};
+}
+function tvFreeScene(){
+  if (NET.phase === 'revealed') return tvGallery('Revelação');
+  const rs = gPlayers();
+  if (rs.length < 2) return {k:'invite', t:'Chama a turma!', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, cls:'sc-inv', h:`<div class="tv-inv" data-k="inv" data-list>${tvJoinBig('Entre pelo celular')}<p data-k="p">Quando todo mundo entrar, o anfitrião escolhe o jogo. O telão acompanha tudo.</p></div>`};
+  return tvWriting(TM.run ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
+}
+function tvStopScene(){
+  const ph = G.phase, ids = tvIds();
+  if (ph === 'setup'){
+    const cats = stopCats();
+    return tvLounge('stop', `<div class="tvl-cats" data-k="cats" data-list>${cats.map((c, i) => `<span data-k="${esc(c.id)}" style="--i:${i}">${esc(c.name)}</span>`).join('')}</div>`);
+  }
+  if (ph === 'draw'){
+    let s = (G.dseed || 7) % 2147483647 || 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const seq = Array.from({length: 16}, () => LETTERS[Math.floor(r() * LETTERS.length)]).concat(G.letter);
+    const need = half(ids.length);
+    return {k:'draw' + G.round + '-' + G.spin, t:`Rodada ${G.round + 1}`, s:'sorteando a letra', cls:'sc-draw', snd:'reel', h:`
+      <div class="tvd" data-k="d"><span class="tvd-lb">A letra é</span><div class="tvd-box"><div class="tvd-reel" style="--n:${seq.length - 1}">${seq.map(L => `<b>${L}</b>`).join('')}</div></div></div>
+      <div class="tvd-cats" data-k="cats">${G.final.map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('')}</div>
+      <div class="tvd-sw" data-k="sw">${G.swap.length ? `${G.swap.map(id => tvAv(id)).join('')}<span><b>${G.swap.length} de ${need}</b> pediram troca de letra</span>` : G.swapped ? `<span>Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}</span>` : '<span>Quando o anfitrião der o valendo, o tempo começa</span>'}</div>`};
+  }
+  if (ph === 'play'){
+    const full = G.full || [];
+    return {k:'play' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round} · ${G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP'}`, cls:'sc-play',
+      badge: id => full.includes(id) ? {c:'ok', h:'completou!'} : null, h:`
+      <div class="tvp-l" data-k="l" data-list><div class="tvp-let" data-k="let">${G.letter}</div>${TM.run || TM.paused ? tvClockHTML() : ''}</div>
+      <ol class="tvp-cats" data-k="cats">${G.final.map((c, i) => `<li style="--i:${i}"><span>${i + 1}</span>${esc(c)}</li>`).join('')}</ol>
+      ${tvRace(G.final.length, id => full.includes(id))}`};
+  }
+  if (ph === 'stopping' || ph === 'collect'){
+    const by = G.stopBy, who = by && by !== 'host' ? `${tvAv(by, 'lg')}<span><b>${tvNm(by)}</b> gritou STOP!</span>` : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : '<span>Acabou o tempo!</span>';
+    return {k:'stop' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round}`, cls:'sc-stop', h:`<div class="tvs" data-k="s"><div class="tvs-oct" data-snd="stop"><b>STOP!</b></div><div class="tvs-who">${who}</div></div>
+      <div class="tvs-sub" data-k="sub">${ph === 'collect' ? '<span class="tv-spin"></span> recolhendo as respostas…' : 'larguem os lápis!'}</div>`};
+  }
+  if (ph === 'review') return tvStopReview();
+  if (ph === 'summary'){
+    const {tot} = stopScores(), adj = G.radj || {};
+    const rows = [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])].map(id => { const r = (tot[id] || 0) + (adj[id] || 0); return {id, t: (G.totals[id] || 0) + r, r}; }).sort((a, b) => b.t - a.t);
+    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s:`Adedonha · letra ${G.letter}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${x.t}`, add: x.r ? `+${x.r}` : ''})))};
+  }
+  if (ph === 'end'){
+    const ids2 = [...new Set([...gAll(), ...Object.keys(G.totals)])], rows = ids2.map(id => ({id, t: G.totals[id] || 0})).sort((a, b) => b.t - a.t);
+    return tvPodium(rows.map(x => ({id: x.id, s: x.t, v: `${x.t} pts`})), `Adedonha · ${G.round} ${G.round === 1 ? 'rodada' : 'rodadas'}`, stopAwards());
+  }
+  return {k:'w', t:'Adedonha', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
+}
+const tvChip = r => !r.t ? ['b', 'em branco'] : normT(r.t)[0] !== (G.letter || '').toLowerCase() ? ['b', 'letra errada'] : r.st !== 'ok' ? ['x', r.why === 'anulada' ? 'anulada' : r.why || 'anulada'] : r.zero ? ['x', 'já usada'] : r.bon ? ['g', `criativa +${r.bon}`] : r.dup.length ? ['r', 'repetida'] : ['u', 'única'];
+function tvStopList(ci, title){
+  const rows = stopScores().res[ci] || [];
+  return {k:'rv' + G.round + '-' + ci + (title ? 'r' : ''), t: esc(G.final[ci]), s:`${title || 'correção'} · categoria ${ci + 1} de ${G.final.length} · letra ${G.letter}`, cls:'sc-rv', h:`
+    <div class="tvc-grid" data-k="g" data-list style="--n:${rows.length}">${rows.map((r, i) => { const [k, l] = tvChip(r);
+      return `<div class="tvc ${k}" data-k="${esc(r.id)}" style="--i:${i};--c:${tvAcc(r.id)}"><div class="tvc-who">${tvAv(r.id)}<span>${tvNm(r.id)}</span></div><b class="tvc-t">${r.t ? esc(r.t) : '—'}</b><div class="tvc-f"><i class="tvc-k">${l}</i><b class="tvc-p" data-flash>${r.pts}</b></div></div>`; }).join('')}</div>`};
+}
+function tvStopReview(){
+  if (!G.seq) return tvStopList(G.ci);
+  const it = G.seq[G.si]; if (!it) return tvStopList(0);
+  if (it.recap) return tvStopList(it.ci, 'resumo');
+  const ci = it.ci, res = stopScores().res[ci] || [], r = res.find(x => x.id === it.id) || {t:'', dup:[], st:'ok', pts:0};
+  const ck = voteCanon(ci, it.id), k = ck || (it.id + '|' + ci), m = (G.marks || {})[k] || {ok:[], bad:[]};
+  const memo = !ck && voteMemo(ci, it.id), grp = ck ? [it.id] : voteGroup(ci, it.id);
+  const done = !!(ck || memo || G.vtOver === G.si || (G.vdone || {})[k]), ok = r.st === 'ok';
+  const stamp = !done ? '' : !ok ? 'Anulada' : r.zero ? 'Já usada' : r.bon ? 'Criativa!' : grp.length > 1 ? 'Vale para todos' : 'Vale!';
+  const before = G.seq.slice(0, G.si).filter(x => x.ci === ci && !x.recap);
+  const vrow = (l, c) => `<span class="tvv-n ${c}">${l.length}</span><span class="tvv-av">${l.map(id => tvAv(id)).join('')}</span>`;
+  return {k:'rs' + G.round + '-' + G.si, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'sc-vote', snd:'flip', h:`
+    <div class="tvv ${done ? (ok ? 'ok' : 'no') : ''}" data-k="card" data-list>
+      <div class="tvv-who" data-k="w">${grp.map(id => tvAv(id, 'lg')).join('')}<span>${grp.map(id => tvNm(id)).join(', ')}</span></div>
+      <b class="tvv-t" data-k="t">${r.t ? esc(r.t) : '—'}</b>
+      <div class="tvv-votes" data-k="v${done ? 'd' : ''}"><div>${vrow(m.ok || [], 'ok')}<small>vale</small></div><div>${vrow(m.bad || [], 'no')}<small>não vale</small></div></div>
+      ${done ? `<div class="tvv-stamp ${ok ? (r.bon ? 'g' : 'ok') : 'no'}" data-k="s" data-snd="${ok ? 'ok' : 'no'}"><b>${stamp}</b><span>${ok ? `+${r.pts} ${r.pts === 1 ? 'ponto' : 'pontos'}` : '0 pontos'}</span></div>` : ''}
+    </div>
+    <div class="tvv-hist" data-k="h" data-list>${before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}${esc(rr.t || '—')}<b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).join('')}</div>`};
+}
+function tvFluxoScene(){
+  const ph = G.phase;
+  if (ph === 'setup') return tvLounge('fluxo');
+  const holdGal = ph === 'judge' && TV.galAt && TV.galR === G.round && Date.now() - TV.galAt < 7000;
+  if ((ph === 'write' && NET.phase === 'revealed') || holdGal) return tvGallery(`Rodada ${G.round}`, 'as respostas');
+  if (ph === 'write') return tvWriting(`Rodada ${G.round}`, 'escreva o que a maioria vai escrever', tvPool());
+  if (ph === 'judge'){
+    const flow = fluxoFlow(), f = fluxoFish(), all = gAll(), fg = flow >= 0 ? G.groups[flow] : null;
+    const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
+    const out = all.reduce((t, id) => t + (f[id] || 0), 0);
+    return {k:'judge' + G.round, t:`Rodada ${G.round}`, s:`${out ? `${out} ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume` : 'ninguém pega peixe'}`, cls:'sc-judge', snd: fg ? 'chord' : 'sad', h:`
+      <div class="tvf-hero ${fg ? 'ok' : 'none'}" data-k="hero${fg ? esc(fg.label) : '-'}">${fg ? `<small>O fluxo foi</small><b class="tvf-w">${esc(fg.label)}</b><span>${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span><div class="tvf-av">${fg.ids.map((id, i) => `<i style="--i:${i}">${tvAv(id, 'lg')}</i>`).join('')}</div>` : `<b class="tvf-w">Sem fluxo!</b><span>${G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.'}</span>`}
+        <svg class="tvf-wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 V60 H0z"/></svg></div>
+      <div class="tvf-groups" data-k="g" data-list>${order.filter(gi => gi !== flow).map((gi, i) => { const g = G.groups[gi], v = g.ids.reduce((t, id) => t + (f[id] || 0), 0);
+        return `<div class="tvf-g" data-k="${esc(g.label)}" style="--i:${i}"><b>${esc(g.label)}</b><span class="tvf-gav">${g.ids.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">${v ? `+${v / g.ids.length > 1 ? (v / g.ids.length) + ' ' : ''}${svg(FISH, 1.8)}` : 'sem peixe'}</i></div>`; }).join('')}</div>`};
+  }
+  if (ph === 'break'){
+    const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {};
+    const rows = gAll().map(id => ({id, t: G.fish[id] || 0})).sort((a, b) => a.t - b.t);
+    return {k:'break' + G.round, t:'Intervalo', s:`próxima: rodada ${G.round}`, cls:'sc-rank', snd:'rank', h:`${tvPool()}${tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${svg(FISH, 1.8)}${x.t}`, add: lf[x.id] ? `+${lf[x.id]}` : ''})))}`};
+  }
+  if (ph === 'end'){
+    const rows = gAll().map(id => ({id, f: G.fish[id] || 0})).sort((a, b) => a.f - b.f);
+    return tvPodium(rows.map(x => ({id: x.id, s: -x.f, v: `${x.f} ${x.f === 1 ? 'peixe' : 'peixes'}`})), `O cardume acabou! · ${G.round} rodadas`, fluxoAwards());
+  }
+  return {k:'w', t:'Segue o Fluxo', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
+}
+function tvDie(k, big){ const f = cxFace(k); return `<span class="tvx-die ${big ? 'big' : ''}" style="--c:var(--x${k})"><i>${cxIcon(f[0])}</i><b>${esc(cxWord(k))}</b><em>${CX_COL[k].sh}</em></span>`; }
+const tvPair = pi => CX_PAIRS[pi].map(k => tvDie(k)).join('<i class="tvx-plus">+</i>');
+function tvConScene(){
+  const c = G, ph = c.phase;
+  if (ph === 'setup') return tvLounge('con');
+  if (ph === 'roll'){
+    const R = c.roll || {face:[], n:0}; TV.dice ||= {r: -1};
+    if (TV.dice.r !== c.round){ TV.dice = {r: c.round, n: R.n, f: R.face.slice(), v:[0, 0, 0, 0, 0]}; }
+    else { R.face.forEach((f, k) => { if (f !== TV.dice.f[k] || (R.rr === -1 && R.n !== TV.dice.n)) TV.dice.v[k]++; }); TV.dice.f = R.face.slice(); TV.dice.n = R.n; }
+    return {k:'roll' + c.round, t:`Rodada ${c.round}`, s:'os dados da rodada', cls:'sc-roll', h:`
+      <div class="tvx-dice" data-k="d" data-list>${[0, 1, 2, 3, 4].map(k => `<div class="tvx-dw" data-k="d${k}-${TV.dice.v[k]}" style="--i:${k}" data-snd="roll">${tvDie(k, true)}</div>`).join('')}</div>
+      <div class="tvx-pairs" data-k="p" data-list>${CX_PAIRS.map((_, i) => `<div class="tvx-pr" data-k="${i}-${esc(cxPairLbl(i))}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`).join('')}</div>`};
+  }
+  if (ph === 'write' || ph === 'collect'){
+    const done = c.done || [];
+    return {k:'cwrite' + c.round, t: ph === 'collect' ? 'Tempo!' : 'Conectem!', s: ph === 'collect' ? 'recolhendo as conexões…' : `rodada ${c.round} · uma conexão para cada par`, cls:'sc-cwrite',
+      badge: id => done.includes(id) ? {c:'ok', h:'terminou'} : null, h:`
+      <div class="tvx-pairs w" data-k="p" data-list>${CX_PAIRS.map((_, i) => `<div class="tvx-pr" data-k="${i}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`).join('')}</div>
+      <div class="tvx-side" data-k="side" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}${tvRace(10, id => done.includes(id))}</div>`};
+  }
+  if (ph === 'reveal') return tvConReveal();
+  if (ph === 'score'){
+    const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0, r: (c.rt || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
+    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:`Conexões · ${c.cfg.rounds - c.round > 0 ? `faltam ${c.cfg.rounds - c.round}` : 'última rodada'}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${x.t}${x.s ? ` <small>★${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''})))};
+  }
+  if (ph === 'end'){
+    const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
+    return tvPodium(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts`})), `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`);
+  }
+  return {k:'w', t:'Conexões', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
+}
+function tvConReveal(){
+  const c = G, cur = c.cur, gs = c.groups || [];
+  let card;
+  if (cur){
+    const g = cur.st === 'match' ? gs[cur.gi] : null;
+    const who = g ? [...g.who, cur.id] : [cur.id];
+    const stamp = cur.st === 'match' ? `<div class="tvx-stamp m" data-k="s-m" data-snd="match"><b>MATCH!</b><span>+2 para cada</span></div>`
+      : cur.st === 'verdict' ? `<div class="tvx-stamp ${cur.ok ? 'ok' : 'no'}" data-k="s-v" data-snd="${cur.ok ? 'ok' : 'no'}"><b>${cur.ok ? 'Vale!' : cur.why === 'used' ? 'Já usada' : 'Não vale'}</b><span>${cur.ok ? '+1 ponto' : cur.why === 'used' ? 'repetiu uma conexão' : cur.why === 'rej' ? 'já foi recusada' : 'a mesa recusou'}</span></div>` : '';
+    const votes = cur.st === 'vote' ? `<div class="tvv-votes" data-k="v"><div><span class="tvv-n ok">${cur.yes.length}</span><span class="tvv-av">${cur.yes.map(id => tvAv(id)).join('')}</span><small>vale</small></div><div><span class="tvv-n no">${cur.no.length}</span><span class="tvv-av">${cur.no.map(id => tvAv(id)).join('')}</span><small>não vale</small></div></div>` : '';
+    card = `<div class="tvx-card ${cur.st}" data-k="c${cur.n}" data-list data-snd="flip"><div class="tvv-who" data-k="w${who.length}">${who.map(id => tvAv(id, 'lg')).join('')}<span>${who.map(id => tvNm(id)).join(' + ')}</span></div><b class="tvx-t" data-k="t">${esc(cur.t)}</b>${votes}${stamp}</div>`;
+  } else if (c.pend){
+    const good = gs.filter(g => !g.bad);
+    card = `<div class="tvx-card pend" data-k="pend${c.pi}"><div class="tvx-done"><b>Par fechado!</b><span>${good.filter(g => g.who.length > 1).length ? `${good.filter(g => g.who.length > 1).length} ${good.filter(g => g.who.length > 1).length === 1 ? 'match' : 'matches'}` : 'nenhum match'} · ${good.length} ${good.length === 1 ? 'resposta valeu' : 'respostas valeram'}</span></div></div>`;
+  } else {
+    const nx = (c.ord || [])[c.ri];
+    card = `<div class="tvx-card wait" data-k="wait${c.pi}-${c.ri}"><div class="tvv-who">${nx ? tvAv(nx, 'lg') + `<span>Vez de <b>${tvNm(nx)}</b></span>` : ''}</div><b class="tvx-t back">?</b></div>`;
+  }
+  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', snd:'whoosh', h:`
+    <div class="tvx-pair" data-k="pair">${tvPair(c.pi)}</div>
+    <div class="tvx-stage" data-k="stage" data-list>${card}</div>
+    <div class="tvx-groups" data-k="g" data-list>${gs.map((g, i) => `<div class="tvx-g ${g.bad ? 'bad' : g.who.length > 1 ? 'm' : ''}" data-k="g${g.id}" style="--i:${i}"><b>${esc(g.t)}</b><span>${g.who.map(id => tvAv(id)).join('')}</span><i>${g.bad ? '0' : g.who.length > 1 ? '+2 cada' : '+1'}</i></div>`).join('')}</div>`};
+}
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
 // a internet só é usada para os celulares se acharem; depois o jogo segue direto entre eles
@@ -6795,6 +7830,7 @@ function createRoomOnline(restore){
 }
 let joinSeq = 0;
 function joinSay(t, retry){
+  if (TV.on){ TV.note = t; tvSoon(); }
   const e = $('#nvSt'); if (e) e.textContent = t;
   const g = nv.querySelector('[data-nv=go]'); if (g) g.textContent = retry ? 'Tentar de novo' : 'Entrar';
 }
@@ -6808,7 +7844,7 @@ async function joinRoomOnline(raw){
   // esta página já abriu uma sala antes: as conexões antigas atrapalham. Entra numa página novinha, como pelo QR
   if (NET.usedRoom && !NV.resume){
     joinSay('Entrando…'); NV.joining = code;
-    try{ history.replaceState(null, '', location.pathname + location.search + '#sala-' + code); }catch(_){}
+    try{ history.replaceState(null, '', location.pathname + location.search + (TV.on ? '#telao-' : '#sala-') + code); }catch(_){}
     setTimeout(() => location.reload(), 150);
     return true;
   }
@@ -6863,7 +7899,8 @@ async function joinRoomOnline(raw){
       const wasResume = !!NV.resume; NV.resume = null;
       nvClose(); toast(wasResume ? `De volta à sala de ${NET.hostName}` : `Conectado à sala de ${NET.hostName}`); sfx('show'); roomAwake(true); armBack();
       saveSess({role:'guest', code}); NET.offOk = false; clockSync();
-      if (!wasResume){ if (win === 'room') syncSheet(true); else openSheet('room'); }
+      if (TV.on){ TV.note = ''; tvSoon(); }
+      else if (!wasResume){ if (win === 'room') syncSheet(true); else openSheet('room'); }
       renderScoreTag();
       return;
     }
@@ -6913,7 +7950,7 @@ function openInviteOnline(){
 }
 function nvOnlineCount(){
   const st = $('#nvSt'); if (!st) return;
-  const l = [...NET.peers.values()].filter(p => p.open && p.card).map(p => p.card);
+  const l = [...NET.peers.values()].filter(p => p.open && p.card && !p.tv).map(p => p.card);
   st.innerHTML = l.length ? `<div class="nv-joined">${l.map(c => { const k = /^#[0-9a-f]{6}$/i.test(c.accent || '') ? c.accent : '#ffad2a'; return `<span><i style="--c:${k};--oc:${lum(k) > .45 ? '#161616' : '#fff'}">${avatarHTML(c)}</i>${esc(c.name || 'Jogador')}</span>`; }).join('')}</div>` : 'Aguardando jogadores…';
 }
 /* anfitrião remove alguém da sala (não consegue voltar enquanto a sala durar) */
@@ -7000,7 +8037,7 @@ document.addEventListener('visibilitychange', () => {
   const t = Date.now(); hostSend({k:'ping', t}); nlog('g-wake', away);
   setTimeout(() => { if (NET.role === 'guest' && (NET.hostSeen || 0) < t) guestDropped(NET.code); }, away > 30000 ? 2500 : 5000);
 });
-const SESS = 'lousa.sess';
+const SESS = TV.on ? 'lousa.tvsess' : 'lousa.sess';
 function saveSess(o){ try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
 function clearSess(){ try{ localStorage.removeItem(SESS); }catch(_){} }
 let hostSaveT = 0;
@@ -7020,6 +8057,11 @@ function guestLost(msg, keepSess){
   renderScoreTag();
 }
 function guestMsg(m){
+  if (TV.on && tvMsg(m)){ tvSoon(); return; }
+  guestMsg0(m);
+  if (TV.on) tvSoon();
+}
+function guestMsg0(m){
   if (m.k === 'roster'){
     const wasSecret = NET.secret;
     NET.roster = m.list; NET.secret = m.room.secret;
@@ -7317,14 +8359,14 @@ function updateRoomUI(){
   const ic = sb.querySelector('svg');
   if (!ic.dataset.orig) ic.dataset.orig = ic.innerHTML;
   const want = roomWriting() ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : hostNewRoundBtn() ? '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5"/>' : ic.dataset.orig;
-  if (ic.innerHTML !== want) ic.innerHTML = want;
+  setHTML(ic, want);
   if (roomWriting()){
     const [r, n] = readyCount();
     const hostGo = NET.role === 'host' && NET.myReady;
-    lb.textContent = hostGo ? 'Revelar' : NET.myReady ? 'Esperando' : 'Pronto';
+    setTx(lb, hostGo ? 'Revelar' : NET.myReady ? 'Esperando' : 'Pronto');
     sb.classList.toggle('ready', NET.myReady && !hostGo);
     if (!cnt){ cnt = document.createElement('span'); cnt.className = 'cnt'; sb.appendChild(cnt); }
-    cnt.textContent = `${r}/${n}`;
+    setTx(cnt, `${r}/${n}`);
   } else { lb.textContent = hostNewRoundBtn() ? 'Nova rodada' : (NET.role === 'host' && !revTogether() && G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing') ? 'Conferir' : 'Mostrar'; sb.classList.remove('ready'); if (cnt) cnt.remove(); }
   if (hostTimerGate()){ lb.textContent = TM.paused ? 'Continuar' : 'Iniciar tempo'; if (cnt) cnt.remove(); }
   fitDock();
@@ -7333,13 +8375,13 @@ function updateRoomUI(){
   if (NET.role){
     const list = roomPlayers(), sh = list.slice(0, 2);
     rb.classList.add('in');
-    rb.innerHTML = `<span class="avs">${sh.map(r => { const c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a'; return `<i style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</i>`; }).join('')}</span><span class="rn">${list.length}</span><i class="ldot"></i>`;
-  } else { rb.classList.remove('in'); rb.innerHTML = svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.3a3 3 0 0 1 0 5.4M18 13.5a6 6 0 0 1 3 5.5"/>', 1.9) + '<span>Sala</span>'; }
+    setHTML(rb, `<span class="avs">${sh.map(r => { const c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a'; return `<i style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</i>`; }).join('')}</span><span class="rn">${list.length}</span><i class="ldot"></i>`);
+  } else { rb.classList.remove('in'); setHTML(rb, svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.3a3 3 0 0 1 0 5.4M18 13.5a6 6 0 0 1 3 5.5"/>', 1.9) + '<span>Sala</span>'); }
   updateReactBar();
   const sec = $('#secretBtn');
   sec.hidden = NET.role !== 'host';
   if (!sec.hidden){
-    sec.innerHTML = svg(NET.secret ? '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2.5 12S6 19 12 19a9.7 9.7 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>' : '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', 1.8) + `<span>Quadros dos outros</span><small>${NET.secret ? 'escondidos' : 'visíveis'}</small>`;
+    setHTML(sec, svg(NET.secret ? '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2.5 12S6 19 12 19a9.7 9.7 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>' : '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', 1.8) + `<span>Quadros dos outros</span><small>${NET.secret ? 'escondidos' : 'visíveis'}</small>`);
     sec.classList.toggle('on', !NET.secret);
     sec.setAttribute('aria-label', NET.secret ? 'Segredo ligado' : 'Prévias ao vivo');
   }
@@ -7375,10 +8417,10 @@ function renderScoreTag(){
     // no modo de jogo o placar vem do próprio jogo: peixes (menos é melhor) ou pontos
     const fl = G.mode === 'fluxo', ids = gAll(), val = id => fl ? (G.fish[id] || 0) : (G.totals[id] || 0);
     const me = val(myId()), pos = 1 + ids.filter(id => fl ? val(id) < me : val(id) > me).length;
-    el.hidden = false; el.textContent = `· ${pos}º · ${me} ${fl ? (me === 1 ? 'peixe' : 'peixes') : 'pts'}`;
+    el.hidden = false; setTx(el, `· ${pos}º · ${me} ${fl ? (me === 1 ? 'peixe' : 'peixes') : 'pts'}`);
   } else {
     el.hidden = !S.g.showScore;
-    el.textContent = S.g.showScore ? `· ${myScore()} pts` : '';
+    setTx(el, S.g.showScore ? `· ${myScore()} pts` : '');
   }
   updateRoomUI();
 }
@@ -7515,6 +8557,8 @@ nv.addEventListener('click', e => {
   if (a === 'text'){ const t = $('#nvText'); t.hidden = !t.hidden; }
   if (a === 'copy'){ const m = $('#nvMine'); m.select(); try{ navigator.clipboard.writeText(m.value).then(() => toast('Copiado'), () => document.execCommand('copy')); }catch(_){ document.execCommand('copy'); } }
   if (a === 'go') joinRoomOnline($('#nvCode').value);
+  if (a === 'tvcast'){ tvCast(); return; }
+  if (a === 'tvlink'){ const l = tvLink(NET.code); try{ navigator.clipboard.writeText(l).then(() => toast('Link do telão copiado'), () => toast(l)); }catch(_){ toast(l); } return; }
   if (a === 'copylink'){ const l = roomLink(NET.code); try{ navigator.clipboard.writeText(l).then(() => toast('Link copiado'), () => toast(l)); }catch(_){ toast(l); } }
   if (a === 'scanon'){ const st = $('#nvScanStep'); st.hidden = false; camStart($('#nvVid'), v => { const c = normCode(String(v).split('#sala-').pop()); if (c){ camStop(); st.hidden = true; $('#nvCode').value = c; joinRoomOnline(c); } }).catch(() => { $('#nvSt').textContent = 'Câmera indisponível'; }); }
   if (a === 'apply'){ const v = $('#nvIn').value.trim(); if (!v) return; if (NV.mode === 'invite') nvHostRead(v); else nvGuestRead(v); }
@@ -7687,7 +8731,7 @@ function roomHTML(){
   }
   const host = NET.role === 'host';
   const gal = NET.gallery || (NET.secret ? null : Object.entries(NET.live).filter(([id]) => id !== myId()).map(([id, d]) => Object.assign({id}, d)));
-  return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><span>Código</span><b>${NET.code}</b><button class="nbtn press" data-g="invite">Convidar</button></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
+  return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><span>Código</span><b>${NET.code}</b><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${tvPeers().length ? 'Telão ✓' : 'Telão'}</button><button class="nbtn press" data-g="invite">Convidar</button></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
       <div class="plist">${NET.roster.map(r => playerRow(r, false, host)).join('')}</div>
       <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn press" data-g="end">Encerrar sala</button>' : '<button class="nbtn press" data-g="leave">Sair da sala</button>'}</div></div>
     <div class="sec"><div class="sec-t">Rodada</div><div class="rsum" style="margin:0 0 10px">${esc(rodadaSummary())}</div>
@@ -7744,6 +8788,7 @@ function gameClick(t){
   else if (a === 'create'){ if ((S.g.netMode || 'online') === 'online'){ if (onlineOK()) createRoomOnline(); } else createRoom(); }
   else if (a === 'join'){ if ((S.g.netMode || 'online') === 'online'){ if (onlineOK()) openJoinOnline(); } else openJoin(); }
   else if (a === 'invite'){ if (NET.mode === 'online') openInviteOnline(); else openInvite(); }
+  else if (a === 'tv') openTvPair();
   else if (a === 'openroom') openSheet('room');
   else if (a === 'gorodada'){ gtab = 'rodada'; openSheet('game'); }
   else if (a === 'gotab'){ gtab = t.dataset.tab2; syncSheet(true); }
@@ -7931,14 +8976,14 @@ armBack();
 setTimeout(() => {
   let ss = null; try{ ss = JSON.parse(localStorage.getItem(SESS) || 'null'); }catch(_){}
   nlog('boot', JSON.stringify(ss), !!NET.role, NV.mode, onlineOK());
-  if (!ss || NET.role || NV.mode === 'joinOn' || Date.now() - ss.t > 3 * 3600e3 || !onlineOK() || !ss.code) return;
+  if (!ss || NET.role || NV.mode === 'joinOn' || TV.auto || Date.now() - ss.t > 3 * 3600e3 || !onlineOK() || !ss.code) return;
   if (ss.role === 'host'){ createRoomOnline(ss); return; }
   const base = ss.retry || Date.now(); NV.resume = {code: ss.code, base, until: base + 600000};
   toast(`Voltando para a sala ${ss.code}…`, 'Cancelar', () => { NV.resume = null; joinStop(); joinSeq++; clearSess(); if (NET.room && !NET.role){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); } });
   joinRoomOnline(ss.code);
 }, 600);
 // o quadro guarda o que ficou da última vez; avisa para não confundir com uma partida em andamento
-if ((P().text.trim() || P().strokes.length) && !localStorage.getItem('lousa.sess')) setTimeout(() => toast('Quadro da última vez', 'Limpar', () => $('#clearBtn').click()), 900);
+if (!TV.on && (P().text.trim() || P().strokes.length) && !localStorage.getItem('lousa.sess')) setTimeout(() => toast('Quadro da última vez', 'Limpar', () => $('#clearBtn').click()), 900);
 // link de convite (#sala-CODIGO): abre direto a entrada na sala
 (function(){
   const m = (location.hash || '').match(/^#sala-([A-Za-z]{2,6}-\d{2}|\d{4})$/);
@@ -7946,6 +8991,7 @@ if ((P().text.trim() || P().strokes.length) && !localStorage.getItem('lousa.sess
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(_){}
   if (onlineOK()) setTimeout(() => openJoinOnline(m[1].toUpperCase()), 400);
 })();
+if (TV.on) tvBoot();
 // gancho só para testes automatizados no arquivo local
 if (location.protocol === 'file:') window.__ev = src => eval(src);
 // no site (https), guarda o app para abrir sem internet
