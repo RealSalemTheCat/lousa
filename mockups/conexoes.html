@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup · Conexões (modo de 5 dados)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0f;--panel:#161618;--panel2:#1f1f22;--panel3:#2b2b2f;--line:#2a2a2e;--tx:#f4f1ea;--tx2:#c9c4ba;--tx3:#8d8a84;--accent:#ffad2a;--ok:#3ddc84;--no:#ff6b6b;
+  --uif:'Schibsted Grotesk',system-ui,sans-serif;--big:'Bricolage Grotesque',var(--uif);
+  --c0:#4cc3ff;--c1:#ff6b9a;--c2:#a78bfa;--c3:#ffc53d;--c4:#4ade80}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:#000;color:var(--tx);font:500 15px var(--uif)}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 10px 30px}
+button{font:inherit;color:inherit;cursor:pointer}
+.pick{display:flex;gap:4px;max-width:min(430px,100%);overflow-x:auto;scrollbar-width:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.pick::-webkit-scrollbar{display:none}
+.pick[hidden]{display:none}
+.pick button{flex:none;border:0;background:none;color:var(--tx3);font:700 13px var(--uif);padding:9px 13px;border-radius:999px;white-space:nowrap}
+.pick button.on{background:var(--accent);color:#1a1205}
+.pick.sub button.on{background:var(--panel3);color:var(--tx)}
+.desc{max-width:410px;min-height:38px;text-align:center;color:var(--tx2);font-size:13px;line-height:1.45}
+
+/* ---------- celular ---------- */
+.phone{position:relative;width:min(390px,100%);height:min(780px,calc(100vh - 150px));min-height:640px;background:var(--bg);border-radius:28px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.hd{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 10px}
+.hd .t{flex:1;min-width:0}
+.hd b{display:block;font:800 28px/1.05 var(--uif);letter-spacing:-.01em}
+.hd span{display:block;margin-top:6px;font:700 12px var(--uif);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.hd span em{font-style:normal;color:var(--accent)}
+.clock{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--panel2);font:800 15px var(--uif);font-variant-numeric:tabular-nums}
+.clock i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.mb{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 16px;scrollbar-width:none;position:relative}
+.mb::-webkit-scrollbar{display:none}
+.mf{display:flex;align-items:center;gap:10px;padding:12px 16px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.mf small{flex:1;color:var(--tx3);font:600 13px var(--uif)}
+.btn{height:50px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font:700 16px var(--uif)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#1a1205}
+.btn.wide{flex:1}
+
+/* conceitos (as "faces" dos dados) */
+.cp{display:inline-flex;align-items:center;gap:6px;padding:6px 10px 6px 7px;border-radius:10px;font:700 14px/1.1 var(--uif);color:#121214;background:var(--c);white-space:nowrap}
+.cp .di{width:16px;height:16px;border-radius:4px;background:rgba(0,0,0,.18);display:grid;place-items:center}
+.cp .di::before{content:'';width:4px;height:4px;border-radius:50%;background:rgba(0,0,0,.55)}
+.cp.sm{padding:4px 8px 4px 5px;font-size:12px;border-radius:8px}.cp.sm .di{width:12px;height:12px}
+.plus{color:var(--tx3);font:800 14px var(--uif)}
+.dice{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+
+/* ---------- A: lista de pares ---------- */
+.pair{display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 10px 10px;margin-bottom:10px;transition:border-color .25s}
+.pair.focus{border-color:color-mix(in srgb,var(--accent) 65%,transparent)}
+.pair .pp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pair .pp .n{margin-left:auto;color:var(--tx3);font:700 12px var(--uif)}
+.inp{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);font:600 17px var(--uif);padding:0 14px;outline:none}
+.inp:focus{border-color:var(--accent)}
+.inp::placeholder{color:#5d5a55}
+.warn{display:none;margin-top:6px;color:#ffb35c;font:600 12px var(--uif)}
+.warn.on{display:block}
+.pair.done .pp .n{color:var(--ok)}
+
+/* ---------- B: tabuleiro em triângulo ---------- */
+.tri{display:grid;grid-template-columns:66px repeat(4,1fr);gap:6px;margin-top:2px}
+.tri .lab{display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:12px;padding:4px;text-align:center;font:800 11px/1.1 var(--uif);color:#121214;background:var(--c);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.tri .top{min-height:46px}
+.tri .cell{position:relative;min-height:62px;border-radius:12px;border:1px dashed #3a3a3f;background:var(--panel);display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;font:700 11.5px/1.1 var(--uif);color:var(--tx);overflow:hidden;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.tri .cell::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%);opacity:.13}
+.tri .cell.has{border-style:solid;border-color:#3a3a3f}
+.tri .cell.sel{border:2px solid var(--accent)}
+.tri .cell.em{opacity:0}
+.tri .cell span{position:relative}
+.tri .cell .q{color:#5d5a55;font-size:20px}
+.tri .corner{min-height:46px}
+.dock{position:relative;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+.dock .pp{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.dock .row{display:flex;gap:8px}.dock .row .inp{flex:1}
+.dock .nx{flex:none;width:52px;height:46px;border-radius:12px;border:0;background:var(--accent);color:#1a1205;font:800 18px var(--uif)}
+
+/* ---------- C: um par por vez ---------- */
+.dots{display:flex;gap:5px;justify-content:center;margin:2px 0 14px}
+.dots i{width:22px;height:6px;border-radius:3px;background:var(--panel3);transition:background .25s,transform .25s}
+.dots i.f{background:color-mix(in srgb,var(--ok) 70%,transparent)}
+.dots i.cur{background:var(--accent);transform:scaleY(1.5)}
+.focusc{position:relative;height:330px}
+.fcard{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.fcard .big{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.fcard .cp{font-size:21px;padding:11px 16px 11px 12px;border-radius:14px}.fcard .cp .di{width:22px;height:22px}
+.fcard .amp{font:800 22px var(--big);color:var(--tx3)}
+.fcard .q{color:var(--tx3);font:600 13px var(--uif);margin-top:2px}
+.fcard .inp{text-align:center;font-size:20px;height:54px;margin-top:6px}
+.fnav{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.fnav button{border:1px solid var(--line);background:var(--panel2);height:44px;padding:0 16px;border-radius:12px;font:700 14px var(--uif)}
+.fnav .k{color:var(--tx3);font:700 13px var(--uif)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}
+.mini div{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;background:var(--panel);font:600 12.5px var(--uif);color:var(--tx2);min-width:0}
+.mini div b{flex:none;display:flex}.mini div b i{width:9px;height:14px;background:var(--a)}.mini div b i+i{background:var(--b)}
+.mini div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini div.e span{color:#5d5a55}
+
+/* ---------- rolagem dos dados ---------- */
+.roll{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;height:100%}
+.rlab{font:800 13px var(--uif);letter-spacing:.3em;text-transform:uppercase;color:var(--tx3)}
+.rlab.hot{color:var(--accent)}
+.lane{display:flex;flex-direction:column;gap:10px;width:100%}
+.rrow{display:flex;align-items:center;gap:14px;height:58px}
+.die{flex:none;width:52px;height:52px;border-radius:13px;background:var(--c);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 8px 18px -8px var(--c);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;gap:2px}
+.die i{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.6);place-self:center;opacity:0}
+.word{flex:1;height:52px;border-radius:13px;border:1px dashed #34343a;display:flex;align-items:center;padding:0 14px;font:800 20px var(--uif);color:var(--tx);overflow:hidden;position:relative}
+.word span{opacity:0;transform:translateY(12px)}
+.word.on{border-style:solid;border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,var(--panel))}
+.word small{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--tx3);font:700 11px var(--uif);letter-spacing:.08em;text-transform:uppercase;opacity:0}
+
+/* ---------- votação ---------- */
+.vhead{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px 10px;border-radius:18px;background:var(--panel);border:1px solid var(--line);margin-bottom:12px}
+.vhead .cp{font-size:17px}
+.vprog{height:4px;border-radius:3px;background:var(--panel3);overflow:hidden;margin:0 0 12px}.vprog b{display:block;height:100%;width:30%;background:var(--accent);border-radius:inherit}
+.vc{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin-bottom:9px;position:relative;overflow:hidden}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--uif);color:#121214;background:var(--a)}
+.avs{display:flex}.avs .av{width:30px;height:30px;box-shadow:0 0 0 3px var(--panel)}.avs .av+.av{margin-left:-8px}
+.vc .w{flex:1;min-width:0}
+.vc .w small{display:block;color:var(--tx3);font:600 12px var(--uif)}
+.vc .w b{display:block;font:800 19px/1.15 var(--uif);overflow:hidden;text-overflow:ellipsis}
+.vb{display:flex;gap:6px}
+.vb button{width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font:800 15px var(--uif);display:flex;align-items:center;justify-content:center;gap:3px}
+.vb button.y.on{background:color-mix(in srgb,var(--ok) 22%,var(--panel2));border-color:var(--ok);color:var(--ok)}
+.vb button.n.on{background:color-mix(in srgb,var(--no) 22%,var(--panel2));border-color:var(--no);color:var(--no)}
+.pts{flex:none;min-width:40px;text-align:right;font:800 22px var(--uif);font-variant-numeric:tabular-nums}
+.vc.match{border-color:color-mix(in srgb,var(--accent) 70%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 14%,var(--panel)),var(--panel) 70%)}
+.vc.match .pts{color:var(--accent)}
+.mtag{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:6px;background:var(--accent);color:#1a1205;font:800 10.5px var(--uif);letter-spacing:.08em;vertical-align:3px}
+.vc.no .w b{text-decoration:line-through;text-decoration-color:var(--no);color:var(--tx3)}
+.vc.no .pts{color:var(--tx3)}
+.vc.mine{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+.hint{color:var(--tx3);font:600 12.5px/1.45 var(--uif);margin:2px 2px 12px}
+.burst{position:absolute;right:58px;top:50%;font:800 15px var(--big);color:var(--accent);opacity:0;pointer-events:none;letter-spacing:.04em}
+.note{max-width:410px;text-align:center;color:var(--tx3);font-size:12px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="pick" id="scr">
+  <button data-s="roll" class="on">1 · Rolagem</button>
+  <button data-s="write">2 · Escrever</button>
+  <button data-s="vote">3 · Votação</button>
+</div>
+<div class="pick sub" id="lay" hidden>
+  <button data-l="A" class="on">A · Lista</button>
+  <button data-l="B">B · Tabuleiro</button>
+  <button data-l="C">C · Um por vez</button>
+</div>
+<div class="desc" id="desc"></div>
+<div class="phone" id="ph"></div>
+<div class="note">Mockup: os jogadores, as respostas e os conceitos são exemplos. Toque nos campos e botões para experimentar.</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const C = [ // os 5 "dados" da rodada (cores do jogo) e a face sorteada
+  {c:'var(--c0)', w:'Na praia', g:'Lugares'},
+  {c:'var(--c1)', w:'Famoso', g:'Pessoas'},
+  {c:'var(--c2)', w:'Carnívoro', g:'Natureza'},
+  {c:'var(--c3)', w:'Vermelho', g:'Qualidades'},
+  {c:'var(--c4)', w:'Comida', g:'Coisas'},
+];
+const PAIRS = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) PAIRS.push([i, j]);
+const ANS = ['', 'Tubarão', 'Caranguejo', 'Picolé', '', '', '', 'Rei Leão', '', 'Churrasco'];
+const cp = (k, sm) => `<span class="cp${sm ? ' sm' : ''}" style="--c:${C[k].c}"><i class="di"></i>${C[k].w}</span>`;
+const DESC = {
+  roll: 'Os 5 dados rolam juntos e cada um para numa palavra da sua cor. Tambor e o mesmo "pouso" do sorteio da letra, mas leve: só transform e opacidade.',
+  A: 'A · Lista: os 10 pares em cartões, um embaixo do outro, cada um com seu campo. "Próximo" do teclado pula para o par seguinte. Simples e familiar (igual à Adedonha).',
+  B: 'B · Tabuleiro: igual à folha do jogo de mesa — um triângulo com as 5 palavras nas bordas e os 10 cruzamentos. Toque num quadrado e escreva embaixo. Visão geral de tudo de uma vez.',
+  C: 'C · Um por vez: cada par ocupa a tela, com as duas palavras grandes. Enter avança; a faixa de cima mostra o que falta. Mais foco e legibilidade; o resumo embaixo mostra o resto.',
+  vote: 'Votação: um par por vez, como na Adedonha. Respostas iguais se juntam num cartão "MATCH!" (2 pontos para cada um). Maioria aprova (1 ponto) ou contesta (0); no empate, o voto do autor não conta.'
+};
+let scr = 'roll', lay = 'A', cur = 1, rollT = [];
+const ph = $('#ph');
+
+function head(title, sub, clock){
+  return `<div class="hd"><div class="t"><b>${title}</b><span>${sub}</span></div>${clock ? '<div class="clock"><i></i>2:41</div>' : ''}</div>`;
+}
+function filled(){ return ANS.filter(Boolean).length; }
+function foot(){ return `<div class="mf"><small>${filled()}/10 conexões</small><button class="btn">Encerrar</button></div>`; }
+
+/* ---------- 1: rolagem ---------- */
+function rollHTML(){
+  return head('Conexões', 'rodada 1 de 2 · rolando os dados') + `<div class="mb"><div class="roll">
+    <div class="rlab" id="rlab">Rolando…</div>
+    <div class="lane">${C.map((d, k) => `<div class="rrow"><div class="die" style="--c:${d.c}">${'<i></i>'.repeat(9)}</div><div class="word" style="--c:${d.c}"><span>${d.w}</span><small>${d.g}</small></div></div>`).join('')}</div>
+  </div></div><div class="mf"><button class="btn wide" id="again">Rolar de novo</button><button class="btn pri wide" id="goW">Começar</button></div>`;
+}
+const PIPS = [[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+let actx;
+function tick(f, d, v){ try{ actx ||= new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(v || .05, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d); }catch(_){} }
+function runRoll(){
+  rollT.forEach(clearTimeout); rollT = [];
+  const rows = [...ph.querySelectorAll('.rrow')], lab = $('#rlab');
+  lab.textContent = 'Rolando…'; lab.classList.remove('hot');
+  rows.forEach((r, k) => {
+    const die = r.querySelector('.die'), w = r.querySelector('.word'), sp = w.querySelector('span'), sm = w.querySelector('small');
+    w.classList.remove('on'); sp.getAnimations().forEach(a => a.cancel()); sm.getAnimations().forEach(a => a.cancel());
+    const stop = 900 + k * 260;
+    // quica e gira (só transform)
+    die.animate([
+      {transform:'translateX(-90px) rotate(-200deg) scale(.7)', opacity:0},
+      {transform:'translateX(10px) rotate(20deg) scale(1.05)', opacity:1, offset:.55},
+      {transform:'translateX(-4px) rotate(-8deg)', offset:.8},
+      {transform:'none'}], {duration: stop, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'});
+    // faces trocando enquanto rola
+    let n = 0; const flip = () => { const pp = PIPS[n++ % 6]; die.querySelectorAll('i').forEach((p, i) => p.style.opacity = pp.includes(i) ? 1 : 0); };
+    for (let t = 0; t < stop - 120; t += 90) rollT.push(setTimeout(() => { flip(); if (k === 0) tick(180 + Math.random() * 80, .04, .03); }, t));
+    rollT.push(setTimeout(() => {
+      w.classList.add('on');
+      sp.animate([{opacity:0, transform:'translateY(14px) scale(.9)'}, {opacity:1, transform:'none'}], {duration:380, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
+      sm.animate([{opacity:0}, {opacity:1}], {duration:300, delay:150, fill:'forwards'});
+      tick(520 + k * 90, .18, .07);
+      if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){}
+    }, stop));
+  });
+  rollT.push(setTimeout(() => { lab.textContent = '10 combinações · 3 minutos'; lab.classList.add('hot'); }, 900 + 4 * 260 + 300));
+}
+
+/* ---------- 2: escrever ---------- */
+function dupOf(i, v){ const t = v.trim().toLowerCase(); if (!t) return -1; return ANS.findIndex((a, j) => j !== i && a.trim().toLowerCase() === t); }
+function pairLbl(i){ const [a, b] = PAIRS[i]; return `${C[a].w} + ${C[b].w}`; }
+function writeA(){
+  return head('Conexões', 'rodada 1 de 2 · <em>10 pares</em>', true) + `<div class="mb">
+    <div class="dice">${C.map((_, k) => cp(k, 1)).join('')}</div>
+    ${PAIRS.map(([a, b], i) => `<label class="pair${ANS[i] ? ' done' : ''}" data-i="${i}"><div class="pp">${cp(a)}<span class="plus">+</span>${cp(b)}<span class="n">${ANS[i] ? '✓' : i + 1}</span></div>
+      <input class="inp" data-i="${i}" value="${ANS[i]}" placeholder="Conexão…" enterkeyhint="next" autocomplete="off"><div class="warn"></div></label>`).join('')}
+  </div>` + foot();
+}
+function writeB(){
+  const cell = (a, b) => { const i = PAIRS.findIndex(p => p[0] === a && p[1] === b); return `<div class="cell${ANS[i] ? ' has' : ''}${i === cur ? ' sel' : ''}" data-i="${i}" style="--a:${C[a].c};--b:${C[b].c}"><span>${ANS[i] ? ANS[i] : '<b class="q">+</b>'}</span></div>`; };
+  // linhas: dados 0..3 à esquerda; colunas: dados 1..4 no topo (triângulo superior)
+  let g = '<div class="corner"></div>' + [1, 2, 3, 4].map(b => `<div class="lab top" style="--c:${C[b].c}">${C[b].w}</div>`).join('');
+  for (let a = 0; a < 4; a++){
+    g += `<div class="lab" style="--c:${C[a].c}">${C[a].w}</div>`;
+    for (let b = 1; b < 5; b++) g += b > a ? cell(a, b) : '<div class="cell em"></div>';
+  }
+  const [a, b] = PAIRS[cur];
+  return head('Conexões', 'rodada 1 de 2 · <em>10 pares</em>', true) + `<div class="mb"><div class="tri">${g}</div>
+    <div class="dock"><div class="pp">${cp(a)}<span class="plus">+</span>${cp(b)}</div>
+      <div class="row"><input class="inp" id="bIn" value="${ANS[cur]}" placeholder="Conexão…" enterkeyhint="next" autocomplete="off"><button class="nx" id="bNx">→</button></div><div class="warn"></div></div>
+  </div>` + foot();
+}
+function writeC(){
+  const [a, b] = PAIRS[cur];
+  return head('Conexões', `rodada 1 de 2 · par <em>${cur + 1} de 10</em>`, true) + `<div class="mb">
+    <div class="dots">${PAIRS.map((_, i) => `<i class="${i === cur ? 'cur' : ANS[i] ? 'f' : ''}" data-i="${i}"></i>`).join('')}</div>
+    <div class="focusc"><div class="fcard" id="fc"><div class="big">${cp(a)}<span class="amp">+</span>${cp(b)}</div>
+      <div class="q">O que tem a ver com os dois?</div>
+      <input class="inp" id="cIn" value="${ANS[cur]}" placeholder="Conexão…" enterkeyhint="next" autocomplete="off"><div class="warn"></div></div></div>
+    <div class="fnav"><button id="cPv">← Anterior</button><span class="k">${filled()}/10</span><button id="cNx">Próximo →</button></div>
+    <div class="mini">${PAIRS.map(([x, y], i) => `<div class="${ANS[i] ? '' : 'e'}" data-i="${i}" style="--a:${C[x].c};--b:${C[y].c}"><b><i></i><i></i></b><span>${ANS[i] || pairLbl(i)}</span></div>`).join('')}</div>
+  </div>` + foot();
+}
+function showWarn(box, i, v){
+  const w = box && box.querySelector('.warn'); if (!w) return;
+  const d = dupOf(i, v);
+  w.classList.toggle('on', d >= 0);
+  if (d >= 0) w.textContent = `Você já usou "${v.trim()}" em ${pairLbl(d)} — cada conexão vale uma vez por partida.`;
+}
+
+/* ---------- 3: votação ---------- */
+const P = [{n:'Ana', c:'#ff6b9a'}, {n:'Beto', c:'#a78bfa'}, {n:'Caju', c:'#4ade80'}, {n:'Você', c:'#ffad2a'}];
+let V = null;
+function voteInit(){ V = [
+  {who:[0, 3], w:'Tubarão', y:3, n:0, mine:true},
+  {who:[1], w:'Piranha', y:2, n:1},
+  {who:[2], w:'Gaivota', y:1, n:2},
+]; }
+function voteHTML(){
+  const [a, b] = PAIRS[1];
+  return head('Par 2 de 10', 'rodada 1 · leiam em voz alta') + `<div class="mb">
+    <div class="vprog"><b></b></div>
+    <div class="vhead">${cp(a)}<span class="plus">+</span>${cp(b)}</div>
+    <div class="hint">Toque 👍 para aprovar e 👎 para contestar. Iguais viram <b style="color:var(--accent)">MATCH</b> e valem 2.</div>
+    ${V.map((r, k) => { const no = r.n > r.y, m = r.who.length > 1 && !no, pts = no ? 0 : m ? 2 : 1;
+      return `<div class="vc${m ? ' match' : ''}${no ? ' no' : ''}${r.mine ? ' mine' : ''}" data-k="${k}">
+        ${r.who.length > 1 ? `<div class="avs">${r.who.map(p => `<span class="av" style="--a:${P[p].c}">${P[p].n[0]}</span>`).join('')}</div>` : `<span class="av" style="--a:${P[r.who[0]].c}">${P[r.who[0]].n[0]}</span>`}
+        <div class="w"><small>${r.who.map(p => P[p].n).join(' e ')}${m ? '<span class="mtag">MATCH!</span>' : ''}</small><b>${r.w}</b></div>
+        ${r.mine ? '' : `<div class="vb"><button class="y${r.me === 'y' ? ' on' : ''}" data-v="y">👍</button><button class="n${r.me === 'n' ? ' on' : ''}" data-v="n">👎</button></div>`}
+        <div class="pts">${pts}</div><div class="burst">MATCH!</div></div>`; }).join('')}
+  </div><div class="mf"><button class="btn wide">Anterior</button><button class="btn pri wide">Próximo par</button></div>`;
+}
+
+/* ---------- montagem ---------- */
+function render(){
+  $('#lay').hidden = scr !== 'write';
+  $('#desc').textContent = DESC[scr === 'write' ? lay : scr];
+  if (scr === 'roll'){ ph.innerHTML = rollHTML(); requestAnimationFrame(runRoll); }
+  if (scr === 'write') ph.innerHTML = lay === 'A' ? writeA() : lay === 'B' ? writeB() : writeC();
+  if (scr === 'vote'){ if (!V) voteInit(); ph.innerHTML = voteHTML(); const m = ph.querySelector('.vc.match'); if (m) popMatch(m); }
+}
+function popMatch(card){
+  card.animate([{transform:'scale(.96)'}, {transform:'scale(1.03)'}, {transform:'none'}], {duration:450, easing:'cubic-bezier(.2,1.6,.4,1)'});
+  const b = card.querySelector('.burst');
+  b.animate([{opacity:0, transform:'translateY(-50%) scale(.6)'}, {opacity:1, transform:'translateY(-120%) scale(1.15)', offset:.4}, {opacity:0, transform:'translateY(-200%) scale(1)'}], {duration:900, easing:'ease-out'});
+}
+function go(i){ cur = (i + 10) % 10; render(); const el = ph.querySelector('#bIn, #cIn'); if (el) el.focus({preventScroll:true});
+  if (lay === 'C'){ const fc = $('#fc'); fc && fc.animate([{opacity:0, transform:'translateX(30px)'}, {opacity:1, transform:'none'}], {duration:260, easing:'cubic-bezier(.2,.8,.3,1)'}); } }
+
+$('#scr').onclick = e => { const b = e.target.closest('button'); if (!b) return; scr = b.dataset.s; document.querySelectorAll('#scr button').forEach(x => x.classList.toggle('on', x === b)); render(); };
+$('#lay').onclick = e => { const b = e.target.closest('button'); if (!b) return; lay = b.dataset.l; document.querySelectorAll('#lay button').forEach(x => x.classList.toggle('on', x === b)); render(); };
+ph.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#again')) return runRoll();
+  if (t.closest('#goW')){ scr = 'write'; document.querySelectorAll('#scr button').forEach(x => x.classList.toggle('on', x.dataset.s === 'write')); return render(); }
+  const c = t.closest('.cell[data-i], .dots i, .mini div'); if (c) return go(+c.dataset.i);
+  if (t.closest('#bNx, #cNx')) return go(cur + 1);
+  if (t.closest('#cPv')) return go(cur - 1);
+  const vb = t.closest('.vb button'); if (vb){
+    const r = V[+vb.closest('.vc').dataset.k], v = vb.dataset.v;
+    if (r.me) r[r.me]--; r.me = r.me === v ? null : v; if (r.me) r[r.me]++;
+    const was = ph.querySelector('.mb').scrollTop; ph.innerHTML = voteHTML(); ph.querySelector('.mb').scrollTop = was;
+  }
+});
+ph.addEventListener('input', e => {
+  const t = e.target; if (!t.classList.contains('inp')) return;
+  const i = t.dataset.i != null ? +t.dataset.i : cur; ANS[i] = t.value;
+  showWarn(t.closest('.pair, .dock, .fcard'), i, t.value);
+  const p = t.closest('.pair'); if (p){ p.classList.toggle('done', !!t.value.trim()); p.querySelector('.n').textContent = t.value.trim() ? '✓' : i + 1; }
+  if (lay === 'B'){ const cell = ph.querySelector(`.cell[data-i="${i}"]`); cell.classList.toggle('has', !!t.value.trim()); cell.querySelector('span').innerHTML = t.value.trim() ? t.value.replace(/</g, '&lt;') : '<b class="q">+</b>'; }
+  ph.querySelector('.mf small').textContent = filled() + '/10 conexões';
+});
+ph.addEventListener('focusin', e => { const p = e.target.closest('.pair'); ph.querySelectorAll('.pair.focus').forEach(x => x.classList.remove('focus')); if (p) p.classList.add('focus'); });
+ph.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return; e.preventDefault();
+  const t = e.target;
+  if (lay === 'A' && t.dataset.i != null){ const n = ph.querySelector(`.inp[data-i="${+t.dataset.i + 1}"]`); if (n){ n.focus(); n.closest('.pair').scrollIntoView({block:'center', behavior:'smooth'}); } else t.blur(); }
+  else go(cur + 1);
+});
+render();
+})();
+</script>
+</body>
+</html>
