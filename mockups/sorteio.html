@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup · Sorteio da letra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0f;--panel:#1b1b1e;--line:#2a2a2e;--tx:#f4f1ea;--tx3:#8d8a84;--accent:#ffad2a;--uif:'Schibsted Grotesk',system-ui,sans-serif;--big:'Bricolage Grotesque',var(--uif)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--tx);font:500 15px var(--uif)}
+body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 10px 30px}
+.pick{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.pick button{border:0;background:none;color:var(--tx3);font:700 14px var(--uif);padding:9px 16px;border-radius:999px}
+.pick button.on{background:var(--accent);color:#1a1205}
+.note{max-width:400px;text-align:center;color:var(--tx3);font-size:13px;line-height:1.45}
+/* ---- o "celular" ---- */
+.phone{position:relative;width:min(390px,100%);height:min(780px,calc(100vh - 150px));min-height:620px;background:var(--bg);border-radius:28px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.hd{padding:20px 20px 0}.hd b{display:block;font:800 30px/1 var(--big)}.hd span{display:block;margin-top:6px;font:700 12px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
+.stage{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding-top:10px}
+.mf{display:flex;gap:10px;padding:12px 16px 18px;border-top:1px solid var(--line)}
+.btn{flex:1;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:700 16px var(--uif)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#1a1205}
+.btn:disabled{opacity:.35}
+.btn.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,173,42,.18)}}
+.lab{font:800 13px var(--uif);letter-spacing:.3em;text-transform:uppercase;color:var(--tx3);transition:color .3s}
+.lab.hot{color:var(--accent)}
+/* escuridão e holofote (só opacidade: anima na placa de vídeo) */
+.dark{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,transparent 0 120px,rgba(0,0,0,.78) 260px);opacity:0;transition:opacity .6s;pointer-events:none;z-index:1}
+.phone.rolling .dark{opacity:1}
+.spot{position:absolute;left:50%;top:44%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,173,42,.28),transparent);opacity:0;pointer-events:none;z-index:0}
+.phone.rolling .spot{animation:spot 1.6s ease-in-out infinite alternate}
+@keyframes spot{from{opacity:.35;transform:scale(.9)}to{opacity:.8;transform:scale(1.05)}}
+.phone.landed .spot{animation:none;opacity:1;transform:scale(1.2);transition:opacity .4s,transform .6s}
+/* ---- A: caça-níquel ---- */
+.reel{position:relative;z-index:2;width:220px;height:230px;border-radius:26px;background:linear-gradient(#0b0b0c,#17171a 30%,#17171a 70%,#0b0b0c);border:2px solid #2d2d31;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.9),0 20px 50px -20px rgba(0,0,0,.9)}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:62px;z-index:2;pointer-events:none}
+.reel::before{top:0;background:linear-gradient(#0b0b0c,rgba(11,11,12,0))}.reel::after{bottom:0;background:linear-gradient(rgba(11,11,12,0),#0b0b0c)}
+.win{position:absolute;left:8px;right:8px;top:50%;height:150px;margin-top:-75px;border-radius:18px;border:2px solid rgba(255,173,42,.0);z-index:3;pointer-events:none;transition:border-color .3s,box-shadow .3s}
+.phone.rolling .win{border-color:rgba(255,173,42,.35)}
+.phone.landed .win{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,173,42,.15),0 0 40px rgba(255,173,42,.35)}
+.strip{position:absolute;left:0;right:0;top:40px;will-change:transform}
+.strip i{display:block;height:150px;font:800 150px/150px var(--big);font-style:normal;text-align:center;color:var(--accent)}
+.blur{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(transparent 0 6px,rgba(14,14,15,.35) 6px 8px);opacity:0;transition:opacity .4s}
+.phone.fast .blur{opacity:1}
+/* ---- B: holofote no alfabeto ---- */
+.grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(7,40px);gap:6px;transition:opacity .5s}
+.grid span{height:44px;border-radius:11px;background:#18181b;border:1px solid #26262a;display:grid;place-items:center;font:800 21px var(--big);color:#cfcac0}
+.grid span.out{opacity:.16;background:none;border-style:dashed}
+.grid span.used{opacity:.35}
+.hl{position:absolute;left:0;top:0;width:40px;height:44px;border-radius:11px;border:3px solid var(--accent);background:rgba(255,173,42,.18);box-shadow:0 0 24px rgba(255,173,42,.6);opacity:0;pointer-events:none;z-index:3}
+.phone.rolling .hl{opacity:1}
+.fly{position:absolute;z-index:5;font:800 190px/1 var(--big);color:var(--accent);pointer-events:none;opacity:0;text-shadow:0 10px 50px rgba(255,173,42,.45)}
+/* ---- final: letra, onda, brilho, categorias ---- */
+.final{position:absolute;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);pointer-events:none}
+.ring{position:absolute;left:50%;top:44%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:3px solid var(--accent);opacity:0;z-index:3;pointer-events:none}
+.phone.landed .ring{animation:ring .9s cubic-bezier(.1,.7,.3,1) both}.phone.landed .ring.r2{animation-delay:.12s;border-color:#fff3d6}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(2.2);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff3d6;opacity:0;z-index:6;pointer-events:none}
+.phone.landed .flash{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+.phone.landed .shake{animation:shake .4s cubic-bezier(.3,.9,.4,1)}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+.conf{position:absolute;left:50%;top:44%;width:10px;height:16px;border-radius:2px;z-index:5;pointer-events:none;opacity:0}
+.cats{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:330px;min-height:92px}
+.cats span{padding:7px 12px;border-radius:999px;background:#1d1d20;border:1px solid #2c2c30;font:600 13px var(--uif);color:#d9d4ca;opacity:0;transform:translateY(14px) scale(.9)}
+.phone.landed .cats span{animation:chip .45s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.55s + var(--k) * 70ms)}
+@keyframes chip{to{opacity:1;transform:none}}
+.cats span b{color:var(--accent);font-weight:800}
+.tip{position:relative;z-index:2;font:600 13px var(--uif);color:var(--tx3);min-height:18px;text-align:center}
+.mute{position:absolute;right:14px;top:18px;z-index:9;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:12px;padding:8px 10px;font:700 12px var(--uif)}
+@media (prefers-reduced-motion:reduce){.phone *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="pick"><button class="on" data-v="A">A · Caça-níquel</button><button data-v="B">B · Holofote</button></div>
+<div class="phone" id="ph">
+  <button class="mute" id="mute">som: ligado</button>
+  <div class="hd"><b>Adedonha</b><span>rodada 3</span></div>
+  <div class="stage shake" id="stage"></div>
+  <div class="mf"><button class="btn" id="again">Sortear de novo</button><button class="btn pri" id="go" disabled>Valendo!</button></div>
+</div>
+<p class="note">Mockup: aqui a letra é sorteada aleatoriamente e as letras K, W, X, Y estão fora (como no padrão do app). No jogo de verdade, o anfitrião sorteia e todos os celulares tocam a mesma animação, ao mesmo tempo, terminando na mesma letra. Ligue o som do celular.</p>
+<script>
+const $ = s => document.querySelector(s);
+const ph = $('#ph'), stage = $('#stage');
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const OUT = ['K','W','X','Y'], USED = ['M','C'];
+const CATS = ['Nome','Animal','Cidade, estado ou país','Fruta, verdura ou legume','Objeto','Cor','Marca','Profissão'];
+let variant = 'A', muted = false, run = 0;
+
+/* ================= som (tudo sintetizado, sem arquivos) ================= */
+let AC, master, noiseBuf;
+function ac(){
+  if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function noiseHit(t, {f = 2000, q = .8, type = 'bandpass', vol = .2, dur = .08, hp = 0} = {}){
+  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = AC.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  let n = s.connect(fl); if (hp){ const h = AC.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = hp; n = n.connect(h); }
+  n.connect(g).connect(master); s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
+}
+function toneAt(t, f, {type = 'sine', vol = .2, dur = .2, f2 = 0, att = .004} = {}){
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05);
+}
+/* rufar de caixa: batidas alternadas (mão direita/esquerda) cada vez mais fortes, com um tom grave por baixo */
+function drumRoll(t0, dur){
+  if (muted || !AC) return;
+  let t = t0, i = 0;
+  while (t < t0 + dur){
+    const p = (t - t0) / dur, vol = .035 + .17 * p * p + (i % 2 ? 0 : .02);
+    noiseHit(t, {f: 1700 + (i % 2) * 300, q: .7, vol, dur: .07, hp: 600});
+    if (i % 2 === 0) toneAt(t, 185 + p * 20, {type: 'triangle', vol: .03 + .06 * p, dur: .06});
+    t += .034 - .006 * p + (Math.random() - .5) * .004; i++;
+  }
+  // tímpano por baixo, subindo
+  for (let k = 0; k < dur / .5; k++) toneAt(t0 + k * .5, 70 + k * 6, {vol: .05 + .05 * k / (dur / .5), dur: .45, f2: 60 + k * 6});
+}
+function tick(t, hi){ if (muted || !AC) return; noiseHit(t, {f: hi ? 5200 : 3800, q: 3, vol: .05, dur: .025}); }
+function boom(t){
+  if (muted || !AC) return;
+  toneAt(t, 120, {vol: .55, dur: .7, f2: 38});                                    // bumbo
+  noiseHit(t, {f: 900, q: .5, vol: .25, dur: .18});                               // ataque
+  noiseHit(t, {f: 7000, q: .3, type: 'highpass', vol: .22, dur: 1.9});            // prato
+  [523, 659, 784, 1047].forEach((f, i) => toneAt(t + .08 + i * .06, f, {type: 'triangle', vol: .07, dur: .9})); // fanfarra curta
+}
+
+/* ================= montagem ================= */
+const pool = () => LETTERS.filter(L => !OUT.includes(L));
+const rnd = (a, b) => a + Math.random() * (b - a);
+function build(){
+  clearTimeout(window.__t1); clearTimeout(window.__t2);
+  ph.className = 'phone'; run++;
+  $('#go').disabled = true; $('#go').classList.remove('pulse');
+  const cats = CATS.map((c, k) => `<span style="--k:${k}">${c}</span>`).join('');
+  stage.innerHTML = `<div class="dark"></div><div class="spot"></div><div class="ring"></div><div class="ring r2"></div><div class="flash"></div>
+    <div class="lab" id="lab">sorteando a letra…</div>
+    ${variant === 'A'
+      ? `<div class="reel"><div class="blur"></div><div class="win"></div><div class="strip" id="strip"></div></div>`
+      : `<div class="grid" id="grid">${LETTERS.map(L => `<span data-l="${L}" class="${OUT.includes(L) ? 'out' : USED.includes(L) ? 'used' : ''}">${L}</span>`).join('')}<div class="hl" id="hl"></div></div><div class="fly" id="fly"></div>`}
+    <div class="tip" id="tip"></div>
+    <div class="cats" id="cats">${cats}</div>`;
+}
+function landed(L){
+  const t = AC ? AC.currentTime : 0;
+  ph.classList.add('landed'); ph.classList.remove('rolling', 'fast');
+  $('#lab').textContent = 'a letra é'; $('#lab').classList.add('hot');
+  $('#tip').innerHTML = `${OUT.length} letras fora · ${USED.length} já usadas`;
+  confetti();
+  if (navigator.vibrate) try{ navigator.vibrate([30, 40, 90]); }catch(_){}
+  setTimeout(() => { $('#go').disabled = false; $('#go').classList.add('pulse'); }, 900);
+}
+function confetti(){
+  const cols = ['#ffad2a', '#fff3d6', '#ff6b3d', '#ffd166', '#ffffff'];
+  for (let i = 0; i < 34; i++){
+    const c = document.createElement('i'); c.className = 'conf'; c.style.background = cols[i % cols.length];
+    stage.appendChild(c);
+    const a = rnd(0, Math.PI * 2), d = rnd(120, 260), x = Math.cos(a) * d, y = Math.sin(a) * d - 60;
+    c.animate([{opacity: 1, transform: 'translate(-50%,-50%) rotate(0) scale(.6)'},
+               {opacity: 1, transform: `translate(${x}px,${y}px) rotate(${rnd(-300, 300)}deg) scale(1)`, offset: .55},
+               {opacity: 0, transform: `translate(${x * 1.1}px,${y + 220}px) rotate(${rnd(-500, 500)}deg) scale(.8)`}],
+              {duration: rnd(1300, 1900), easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'forwards'}).onfinish = () => c.remove();
+  }
+}
+
+/* ================= A: caça-níquel =================
+   O rolo é uma tira de letras que só se move com transform (placa de vídeo). A posição segue uma curva conhecida,
+   então dá para saber de antemão quando cada letra passa pela janela e agendar os "tiques" no relógio do som. */
+function playA(){
+  const P = pool(), target = P[Math.floor(Math.random() * P.length)];
+  const N = 46 + Math.floor(Math.random() * 6);                   // quantas letras passam
+  const seq = []; for (let i = 0; i < N; i++) seq.push(P[Math.floor(Math.random() * P.length)]);
+  // "quase": a penúltima é uma letra diferente que fica um tempo na janela antes de escorregar
+  seq.push(target); seq.push(P[(P.indexOf(target) + 3) % P.length]);
+  const strip = $('#strip'); strip.innerHTML = seq.map(L => `<i>${L}</i>`).join('');
+  const H = 150, T = 4.2, dist = N * H;
+  // curva: arranca, gira rápido e vai freando; no fim passa um pouquinho e volta (o "quase")
+  const ease = p => { const e = 1 - Math.pow(1 - p, 3.4); return e; };
+  const frames = []; const K = 90;
+  for (let k = 0; k <= K; k++){ const p = k / K; frames.push({transform: `translateY(${-(dist * ease(p)).toFixed(1)}px)`}); }
+  // escorrega meio quadro para a próxima… e volta
+  frames.push({transform: `translateY(${-(dist + H * .42)}px)`, offset: .965});
+  frames.forEach((f, k) => { if (f.offset == null) f.offset = (k / K) * .9; });
+  frames.push({transform: `translateY(${-dist}px)`, offset: 1});
+  const total = T + .9;
+  ph.classList.add('rolling', 'fast');
+  const anim = strip.animate(frames, {duration: total * 1000, easing: 'linear', fill: 'forwards'});
+  if (AC && !muted){
+    const t0 = AC.currentTime + .05;
+    drumRoll(t0, total - .15);
+    // um tique cada vez que uma letra cruza a janela
+    let last = 0;
+    for (let k = 1; k <= 400; k++){ const p = k / 400, pos = Math.floor(ease(p) * N); if (pos > last){ last = pos; if (p < .985) tick(t0 + p * total * .9, pos === N); } }
+  }
+  const r = run;
+  setTimeout(() => { if (r === run) ph.classList.remove('fast'); }, total * 1000 * .5);
+  setTimeout(() => { if (r === run) $('#lab').textContent = 'quase…'; }, total * 1000 * .74);
+  // o rufar para seco, um instante de silêncio… e BUM
+  anim.onfinish = () => { if (r !== run) return; window.__t1 = setTimeout(() => { if (r !== run) return; if (AC && !muted) boom(AC.currentTime + .01); landed(target); }, 320); };
+}
+
+/* ================= B: holofote no alfabeto ================= */
+function playB(){
+  const grid = $('#grid'), hl = $('#hl'), P = pool().filter(L => !USED.includes(L));
+  const target = P[Math.floor(Math.random() * P.length)];
+  const cell = L => grid.querySelector(`[data-l="${L}"]`);
+  // saltos: muitos rápidos, depois cada vez mais lentos; os últimos três param perto, o último é a letra
+  const hops = []; let t = 0, prev = '';
+  const n = 30;
+  for (let i = 0; i < n; i++){
+    let L; do { L = P[Math.floor(Math.random() * P.length)]; } while (L === prev || (i === n - 1 && L === target)); prev = L;
+    const p = i / n; t += 70 + 520 * Math.pow(p, 3.2); hops.push([t, i === n - 1 ? target : L]);
+  }
+  hops[hops.length - 1][1] = target;
+  const total = t;
+  ph.classList.add('rolling');
+  const place = L => { const c = cell(L); hl.style.transform = `translate(${c.offsetLeft}px,${c.offsetTop}px)`; };
+  place(hops[0][1]);
+  const t0a = AC ? AC.currentTime + .05 : 0;
+  if (AC && !muted){ drumRoll(t0a, total / 1000); hops.forEach(([ms], i) => tick(t0a + ms / 1000, i === hops.length - 1)); }
+  const r = run, start = performance.now();
+  hops.forEach(([ms, L], i) => setTimeout(() => { if (r !== run) return; place(L); if (i === hops.length - 4) $('#lab').textContent = 'quase…'; }, ms));
+  window.__t1 = setTimeout(() => {
+    if (r !== run) return;
+    // a letra escolhida voa do quadro para o centro, gigante (FLIP: só transform)
+    const c = cell(target), fly = $('#fly'), sr = stage.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    fly.textContent = target; fly.style.left = '50%'; fly.style.top = '44%';
+    const fr = fly.getBoundingClientRect();
+    const dx = cr.left + cr.width / 2 - (sr.left + sr.width / 2), dy = cr.top + cr.height / 2 - (sr.top + sr.height * .44);
+    grid.style.opacity = '.12'; hl.style.opacity = '0';
+    if (AC && !muted) boom(AC.currentTime + .36);
+    fly.animate([{opacity: 1, transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.13)`},
+                 {opacity: 1, transform: 'translate(-50%,-50%) scale(1.25)', offset: .75},
+                 {opacity: 1, transform: 'translate(-50%,-50%) scale(1)'}],
+                {duration: 560, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards'});
+    setTimeout(() => { if (r === run) landed(target); }, 380);
+  }, total + 380);
+}
+
+function play(){ build(); if (!muted) ac(); requestAnimationFrame(() => requestAnimationFrame(variant === 'A' ? playA : playB)); }
+$('#again').onclick = play;
+$('#go').onclick = () => { if (!muted){ ac(); toneAt(AC.currentTime, 880, {type: 'square', vol: .06, dur: .12}); } $('#go').textContent = 'Valendo! ✓'; setTimeout(() => $('#go').textContent = 'Valendo!', 900); };
+$('#mute').onclick = () => { muted = !muted; $('#mute').textContent = 'som: ' + (muted ? 'desligado' : 'ligado'); };
+document.querySelectorAll('.pick button').forEach(b => b.onclick = () => { document.querySelectorAll('.pick button').forEach(x => x.classList.toggle('on', x === b)); variant = b.dataset.v; play(); });
+// os navegadores só deixam tocar som depois de um toque: a primeira rodada começa no primeiro toque
+build(); $('#lab').textContent = 'toque em “Sortear de novo”';
+</script>
+</body>
+</html>
