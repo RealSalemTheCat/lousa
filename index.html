@@ -1397,6 +1397,46 @@ body.inmode .timer svg{animation:none}body.inmode .trim .fg{transition:none}
 @keyframes grpin{from{opacity:0;transform:translateY(14px)}}
 /* centralizado sem cortar o topo quando o conteúdo é mais alto que a tela */
 .mcenter{justify-content:flex-start}.mcenter > :first-child{margin-top:auto}.mcenter > :last-child{margin-bottom:auto}
+
+/* lounge de preparação (convidados) */
+.lg{display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
+.lg-hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:14px 14px 14px;border-radius:24px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2) 70%);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line))}
+.lg-ht{display:flex;flex-direction:column;align-items:center;margin-top:4px}.lg-name{font:800 24px/1.1 'Bricolage Grotesque',var(--uif)}
+.lg-tag{color:var(--accent);font:700 12.5px var(--uif);letter-spacing:.02em;margin-top:2px}
+.lg-goal{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--tx2);max-width:36ch}.lg-goal b{color:var(--tx)}
+.lg-art{height:58px;display:flex;align-items:center;justify-content:center;gap:7px}
+.lg-dice i{width:40px;height:40px;border-radius:11px;background:var(--c);color:rgba(0,0,0,.72);display:grid;place-items:center;transform:rotate(var(--r));box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.35)}
+.lg-dice i .cxi{width:24px;height:24px}
+.lg-fish{position:relative;width:200px}
+.lg-fish i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;color:#3fb6ff;transform:translate(var(--x),var(--y))}
+.lg-fish i svg{width:100%;height:100%}
+.lg-fish i.rev{color:#ff8a5c}.lg-fish i.rev svg{transform:scaleX(-1)}
+.lg-lets i{display:grid;place-items:center;width:42px;height:48px;border-radius:10px;background:var(--panel3);border:1px solid var(--line2);font:800 27px 'Bricolage Grotesque',var(--uif);font-style:normal;transform:rotate(var(--r));box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.lg-lets i.stp{width:auto;height:34px;padding:0 9px;border-radius:9px;background:#e5484d;color:#fff;font-size:15px;letter-spacing:.06em;transform:rotate(-6deg);border:2px solid rgba(255,255,255,.85)}
+.lg-sec{font:800 11px var(--uif);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.lg-rules b,.lg-steps b{color:var(--tx)}
+.lg-sec{margin:4px 2px -2px}
+.lg-steps,.lg-rules{list-style:none;margin:0;display:flex;flex-direction:column;padding:2px 12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.lg-steps li,.lg-rules li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.lg-steps li:last-child,.lg-rules li:last-child{border-bottom:0}
+.lg-steps p,.lg-rules p{margin:0;font-size:13.5px;line-height:1.4;color:var(--tx2);flex:1;min-width:0}
+.lg-n{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1a1205;font:800 12px var(--uif)}
+.lg-ic{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--panel3);color:var(--accent)}.lg-ic svg{width:16px;height:16px}
+.lg-rules li.chg p::after{content:"mudou";margin-left:8px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 26%,transparent);color:var(--accent);font:800 10px var(--uif);letter-spacing:.08em;text-transform:uppercase;vertical-align:1px}
+.lg-rules{padding:4px 10px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.lg-cta{display:flex;flex-direction:column;gap:6px}
+.lg-cta button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);text-align:left;color:var(--tx)}
+.lg-cta button > span:nth-child(2){flex:1;display:flex;flex-direction:column}.lg-cta small{color:var(--tx3);font-size:12.5px;font-weight:600}.lg-cta i{font-style:normal;color:var(--accent);font-size:22px}
+.lg-who{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;color:var(--tx3);font-size:13px}
+.lg-avs{display:flex}.lg-avs > *{margin-left:-6px}.lg-avs > :first-child{margin-left:0}.lg-avs i{font-style:normal;font:800 12px var(--uif);margin-left:4px;align-self:center}
+.lg-wait{color:var(--tx2);font-weight:700}
+.mode:not(.same) .lg-hero{animation:fhin .6s cubic-bezier(.25,1.4,.5,1) backwards}
+.mode:not(.same) .lg-fish{animation:lgpop .6s cubic-bezier(.2,1.7,.4,1) .15s backwards}
+.mode:not(.same) .lg-art:not(.lg-fish) i{animation:lgpop .55s cubic-bezier(.2,1.7,.4,1) calc(150ms + var(--d,0ms)) backwards}
+@keyframes lgpop{from{opacity:0;transform:translateY(18px) scale(.4)}}
+.lg-fish i{animation:lgswim 3.2s ease-in-out var(--d,0ms) infinite alternate}
+.lg-fish i.rev{animation-name:lgswimr}
+@keyframes lgswim{from{transform:translate(calc(var(--x) - 6px),var(--y))}to{transform:translate(calc(var(--x) + 8px),calc(var(--y) - 4px))}}
+@keyframes lgswimr{from{transform:translate(calc(var(--x) + 6px),var(--y))}to{transform:translate(calc(var(--x) - 10px),calc(var(--y) + 3px))}}
 /* interlúdio, cartão de rodada, festa, pausa */
 .mcenter .stab{text-align:left}
 .rcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 30px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);animation:land .6s cubic-bezier(.2,1.6,.4,1)}
@@ -3847,7 +3887,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 55')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 56')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -5144,6 +5184,7 @@ function conHTML(){
   const c = G, host = NET.role === 'host';
   if (c.phase === 'setup'){
     const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
+    if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">O anfitrião ajusta e rola os dados</span></div>`;
     return `${cxHead('Conexões', 'preparação')}<div class="mb">
       <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b>. Para cada par, escreva algo que ligue as duas palavras. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p></div>
       <div class="mgt">Partida</div><div class="mgroup">
@@ -5704,7 +5745,11 @@ function stopHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
   if (G.phase === 'setup'){
     const inc = stopCats().map(c => c.id), out = lettersOut();
-    const tabs = `<div class="seg mtabs">${[['cats','Categorias'],['letters','Letras'],['rules','Regras']].map(([k, l]) => `<button data-mtab="${k}" ${pressed(MV.tab === k)}>${l}</button>`).join('')}</div>`;
+    // convidado: começa pelo resumo do jogo; categorias e letras continuam a um toque (lá ele vota)
+    if (!host && MV.lgSeen !== MV.ph){ MV.lgSeen = MV.ph; MV.tab = 'sum'; }
+    if (host && MV.tab === 'sum') MV.tab = 'cats';
+    if (!host && MV.tab === 'rules') MV.tab = 'sum';
+    const tabs = `<div class="seg mtabs">${(host ? [['cats','Categorias'],['letters','Letras'],['rules','Regras']] : [['sum','Resumo'],['cats','Categorias'],['letters','Letras']]).map(([k, l]) => `<button data-mtab="${k}" ${pressed(MV.tab === k)}>${l}</button>`).join('')}</div>`;
     let body = '';
     if (MV.tab === 'cats'){
       const shown = stopCats().map(c => c.id), rank = G.cfg.vote === 'rank';
@@ -5725,6 +5770,11 @@ function stopHTML(){
           <button class="cname press" ${host ? `data-catmenu="${c.id}"` : 'tabindex="-1"'}><span class="cn">${esc(c.name)}</span><span class="ctag ${tag.replace(' ', '')}">${tag}</span>${c.by.length ? `<span class="by">${c.by.map(id => avChip(id)).join('')}</span>` : ''}</button>
           <span class="yn ${c.st !== 'auto' ? 'kept' : ''}"><button class="vy press ${y ? 'on' : ''}" data-cv="${c.id}" data-v="1">${svg(yesI, 2.4)}${c.yes.length}</button>${rank ? '' : `<button class="vn press ${no ? 'on' : ''}" data-cv="${c.id}" data-v="-1">${svg(noI, 2.4)}${c.no.length}</button>`}</span>
           ${MV.catEdit === c.id ? `<span class="cact"><button class="nbtn press ${c.st === 'in' ? 'on' : ''}" data-cst="${c.id}" data-v="in">Fixar</button><button class="nbtn press ${c.st === 'auto' ? 'on' : ''}" data-cst="${c.id}" data-v="auto">Votação</button><button class="nbtn press ${c.st === 'out' ? 'on' : ''}" data-cst="${c.id}" data-v="out">Vetar</button><button class="nbtn press" data-cdel="${c.id}">Apagar</button></span>` : ''}</div>`; }).join('')}</div>`;
+    }
+    if (MV.tab === 'sum'){
+      const auto = G.cats.filter(c => c.st === 'auto'), voted = auto.filter(c => c.yes.includes(myId()) || c.no.includes(myId())).length, lv = Object.values(G.lv || {}).filter(v => v.includes(myId())).length;
+      body = loungeHTML('stop', `<div class="lg-cta"><button class="press" data-mtab="cats"><span class="lg-ic">${svg(LG_I.vote, 2)}</span><span><b>Vote nas categorias</b><small>${auto.length ? `você votou em ${voted} de ${auto.length}` : 'sugira uma categoria'}</small></span><i>›</i></button>
+        <button class="press" data-mtab="letters"><span class="lg-ic">${svg(LG_I.letter, 1.9)}</span><span><b>Tire letras difíceis</b><small>${lv ? `você votou para tirar ${lv}` : 'vote nas que não quer'}</small></span><i>›</i></button></div>`);
     }
     if (MV.tab === 'letters') body = `
       <div class="f-sub" style="margin-top:0">${host ? 'Você decide: toque para tirar ou devolver. Os números mostram quantos querem tirar a letra.' : `Toque para votar e tirar uma letra. Sai com ${Math.floor(n / 2) + 1} ${Math.floor(n / 2) + 1 === 1 ? 'voto' : 'votos'}; o anfitrião decide no fim.`}</div>
@@ -6215,8 +6265,85 @@ function drawFx(st){
     land(tEnd + 380 + 360);
   }
 }
+/* ---------- lounge de preparação: o que os jogadores veem enquanto o anfitrião configura ----------
+   arte do jogo, objetivo, como se joga em 3 passos e as regras DESTA partida (a que muda pisca) */
+const LG_I = {
+  dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', vote:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>',
+  card:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>', hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-1.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/>',
+  letter:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 16l3-8 3 8M10 13.5h4"/>', stop:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/>', fish: FISH,
+  clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>', star:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', rep:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', scale:'<path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>', gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
+  pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'};
+function loungeArt(mode){
+  if (mode === 'con') return `<div class="lg-art lg-dice">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k});--r:${[-12, 7, -4, 10, -8][k]}deg;--d:${k * 90}ms">${cxIcon(CX_COL[k].d[0][(k * 2 + 1) % 6][0])}</i>`).join('')}</div>`;
+  if (mode === 'fluxo') return `<div class="lg-art lg-fish">${[[0, 0], [1, 18], [2, -14], [3, 10], [4, -2]].map(([k, y]) => `<i class="${k === 3 ? 'rev' : ''}" style="--y:${y}px;--d:${k * 110}ms;--x:${k * 16 - 32}px">${svg(FISH, 1.7)}</i>`).join('')}</div>`;
+  return `<div class="lg-art lg-lets">${['A', 'D', 'Z'].map((L, k) => `<i style="--r:${[-9, 4, 11][k]}deg;--d:${k * 110}ms">${L}</i>`).join('')}<i class="stp" style="--d:360ms">STOP</i></div>`;
+}
+function loungeInfo(mode){
+  const cfg = G.cfg, B = s => `<b>${s}</b>`;
+  if (mode === 'con'){
+    const t = cfg.time ? fmtT(cfg.time * 1000) : null;
+    return {name:'Conexões', tag:'Ligue duas palavras e combine com a mesa',
+      goal:`Fazer mais pontos achando o que liga cada par de palavras. Pensar ${B('igual a alguém')} vale mais.`,
+      steps:[['dice', 'O anfitrião rola 5 dados de cores. Cada dupla de cores forma um par de palavras: 10 pares por rodada.'], ['pen', 'Escreva uma conexão para cada par, algo que tenha a ver com as duas palavras.'], ['vote', 'Na revelação, a mesa decide se vale. Resposta igual à de alguém é match: 2 pontos para cada.']],
+      rules:[['rounds', 'dice', `${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))} · ${cfg.rounds * 10} conexões por pessoa`],
+        ['time', 'clock', t ? `${B(t)} para escrever as 10 conexões` : `${B('Sem limite')} de tempo para escrever`],
+        ['pts', 'star', `Aprovada ${B('+1')} · match ${B('+2 para cada')} · anulada ${B('sem pontos')}`],
+        ['rep', 'rep', cfg.rep === 'free' ? `Pode ${B('repetir')} a mesma conexão em pares diferentes` : `Cada conexão ${B('vale uma vez')} por jogador na partida`],
+        ['vote', 'vote', cfg.vote === 'contest' ? `A resposta vale se a maioria ${B('não contestar')} em 5 s` : `Votação ${B('Vale / Não vale')} a cada resposta revelada`],
+        ['rev', 'eye', cfg.rev === 'tap' ? `${B('Cada um revela')} a sua resposta na vez` : `Revelação ${B('automática')}, uma resposta depois da outra`],
+        ['lay', 'list', cfg.lay === 'one' ? `Escrita ${B('um par por vez')}, com palavras grandes` : `Escrita ${B('em lista')}, os 10 pares juntos`]]};
+  }
+  if (mode === 'fluxo'){
+    const rm = revModeNow(), rv = rvlNow();
+    return {name:'Segue o Fluxo', tag:'Pense como a maioria',
+      goal:`Terminar com ${B('menos peixes')}. Quem escreve a resposta da maioria segue o fluxo e não pega peixe.`,
+      steps:[['card', 'Alguém lê a pergunta da carta em voz alta.'], ['pen', 'Cada um escreve na lousa a resposta que acha que a maioria vai dar.'], ['fish', 'Todos mostram. Quem fugiu do fluxo pega peixe do cardume; quando ele acaba, vence quem tiver menos.']],
+      rules:[['pool', 'fish', `Cardume de ${B(cfg.pool + ' peixes')}`],
+        ['rev', 'hand', rm === 'timer' ? `${B('Tempo igual')} para todos; quando acaba, todos mostram` : rm === 'each' ? `${B('Cada um mostra')} quando quiser; o anfitrião confere` : `Cada um toca em ${B('Pronto')}; com todos prontos, todos mostram`],
+        rm !== 'each' && ['rvl', 'eye', `Na hora de mostrar: ${B({count:'contagem de 3 s', now:'direto, sem contagem', host:'o anfitrião vira todos'}[rv] || 'contagem')}`],
+        ['uniq2', 'star', cfg.uniq2 ? `Resposta que só você deu leva ${B('2 peixes')}` : `Fugiu do fluxo: ${B('1 peixe')}, mesmo sozinho`],
+        ['tie', 'scale', `Empate na resposta mais comum: ${B(cfg.tie === 'all' ? 'todos levam peixe' : 'ninguém leva peixe')}`],
+        ['inter', 'pause', cfg.inter !== false ? `${B('Intervalo')} com o placar entre as rodadas` : `Rodadas ${B('seguidas')}, sem intervalo`]].filter(Boolean)};
+  }
+  const nc = stopCats().length, out = lettersOut().length, rule = cfg.rule || 'normal', pm = (cfg.review || 'cat') === 'player';
+  return {name:'Adedonha', tag:'Uma letra, várias categorias, um STOP',
+    goal:`Somar mais pontos preenchendo as categorias com a letra sorteada. Resposta que ${B('só você deu')} vale mais.`,
+    steps:[['letter', 'O app sorteia uma letra.'], ['pen', 'Preencha cada categoria com uma palavra que comece com ela.'], ['stop', 'Quem completar tudo pode gritar STOP. Depois a mesa confere e vota as respostas.']],
+    rules:[['cats', 'list', `${B(nc + (nc === 1 ? ' categoria' : ' categorias'))} entrando até agora${cfg.ncat ? ` (máximo ${cfg.ncat})` : ''}`],
+      ['lets', 'letter', `${B((26 - out) + ' letras')} no sorteio`],
+      ['time', 'clock', cfg.time ? `${B(fmtT(cfg.time * 1000))} por rodada` : `Rodada ${B('sem tempo')}: termina no STOP`],
+      ['pts', 'star', `Resposta única ${B(cfg.uniq + ' pts')} · repetida ${B(cfg.rep + ' pts')}`],
+      rule !== 'normal' && ['rule', 'rep', rule === 'zero' ? `Repetiu resposta de outra rodada: ${B('zera')}` : `Bônus de criatividade: ${B('+' + (cfg.bonus || 3))}`],
+      ['rev', 'vote', pm ? `Correção ${B('uma resposta por vez')}, com votação` : `Correção em ${B('lista por categoria')}`],
+      ['swap', 'rep', cfg.swapMax ? `${B(cfg.swapMax + (cfg.swapMax === 1 ? ' troca' : ' trocas'))} de letra por partida` : `Trocas de letra ${B('ilimitadas')}`]].filter(Boolean)};
+}
+function loungeHTML(mode, extra){
+  const L = loungeInfo(mode), ids = gPlayers().map(r => r.id);
+  return `<div class="lg" data-lg="${mode}">
+    <div class="lg-hero">${loungeArt(mode)}<div class="lg-ht"><b class="lg-name">${L.name}</b><span class="lg-tag">${L.tag}</span></div><p class="lg-goal">${L.goal}</p></div>
+    ${extra || ''}
+    <div class="lg-sec">Como se joga</div>
+    <ol class="lg-steps">${L.steps.map(([ic, t], i) => `<li style="--d:${200 + i * 80}ms"><span class="lg-n">${i + 1}</span><p>${t}</p></li>`).join('')}</ol>
+    <div class="lg-sec">Regras desta partida</div>
+    <ul class="lg-rules">${L.rules.map(([k, ic, t]) => `<li data-lgk="${k}"><span class="lg-ic">${svg(LG_I[ic], 1.9)}</span><p>${t}</p></li>`).join('')}</ul>
+    <div class="lg-who"><span class="lg-avs">${ids.slice(0, 8).map(id => avChip(id)).join('')}${ids.length > 8 ? `<i>+${ids.length - 8}</i>` : ''}</span><span>${ids.length} na sala · <b class="lg-wait">o anfitrião está preparando</b></span></div>
+    <div class="f-sub" style="text-align:center;margin-top:0">Alguma regra devia ser outra? Fale agora: o anfitrião ainda pode mudar.</div>
+  </div>`;
+}
+/* regra que o anfitrião acabou de mudar: pisca para quem está lendo */
+function loungeSync(){
+  const box = modeEl.querySelector('.lg'); if (!box){ MV.lgPrev = null; return; }
+  const now = {}; box.querySelectorAll('[data-lgk]').forEach(li => { now[li.dataset.lgk] = li.textContent; });
+  const prev = MV.lgPrev, same = prev && prev.mode === box.dataset.lg;
+  if (same) box.querySelectorAll('[data-lgk]').forEach(li => { const k = li.dataset.lgk; if (prev.t[k] !== undefined && prev.t[k] !== now[k]){
+    li.classList.add('chg'); li.animate([{transform:'scale(1.035)', backgroundColor:'rgba(255,173,42,.24)'}, {transform:'none', backgroundColor:'rgba(255,173,42,0)'}], {duration:1600, easing:'cubic-bezier(.2,.8,.3,1)'}); } });
+  MV.lgPrev = {mode: box.dataset.lg, t: now};
+}
 function fluxoHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
+  if (G.phase === 'setup' && !host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('fluxo')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
   if (G.phase === 'setup') return `${mHead('Segue o Fluxo', 'preparação')}<div class="mb">
     ${host ? '' : `<div class="mstate"><b>Preparando a partida</b><span>O anfitrião está escolhendo as regras. Quando ele tocar em Começar, escreva na lousa a resposta que você acha que a maioria vai dar.</span></div>`}
     <div class="mrules"><p>Alguém lê a pergunta da carta. Cada um escreve na lousa a resposta que acha que <b>a maioria</b> vai dar.</p>
@@ -6446,6 +6573,7 @@ function afterMode(){
   vfxRun();
   if (G.mode === 'stop' && !fxWarm && /setup|draw|play/.test(G.phase)) setTimeout(warmFx, 400);
   if (G.mode === 'con') cxAfter();
+  loungeSync();
   // Segue o Fluxo: a conferência chega com som (acorde que sobe no fluxo, que desce sem fluxo), uma vez por rodada
   if (G.mode === 'fluxo' && G.phase === 'judge' && MV.fjSnd !== G.round && !S.g.mute){
     MV.fjSnd = G.round; const ok = fluxoFlow() >= 0;
