@@ -1360,6 +1360,43 @@ body.inmode .timer svg{animation:none}body.inmode .trim .fg{transition:none}
 .edgeglow{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:0;--k:.5;box-shadow:inset 0 0 calc(30px + var(--k) * 50px) calc(4px + var(--k) * 10px) rgba(255,40,60,calc(.35 + var(--k) * .4));border-radius:calc(18px + env(safe-area-inset-top))}
 .edgeglow.pulse{animation:edgep .9s ease-out}
 @keyframes edgep{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+
+/* Segue o Fluxo: conferência com destaque da resposta do fluxo, grupos com o resultado à direita */
+.fhero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:18px 16px 14px;border-radius:22px;background:linear-gradient(165deg,color-mix(in srgb,#3fb6ff 16%,var(--panel2)),var(--panel2) 70%);border:1px solid color-mix(in srgb,#3fb6ff 30%,var(--line))}
+.fhero.ok{background:linear-gradient(165deg,color-mix(in srgb,#57e389 20%,var(--panel2)),var(--panel2) 70%);border-color:color-mix(in srgb,#57e389 45%,transparent)}
+.fhero > *{position:relative}
+.fhero small{font:800 11.5px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
+.fhero .fh-w{font:800 clamp(30px,10vw,46px)/1.05 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere;max-width:100%}
+.fhero.ok .fh-w{color:#7ff0a8}
+.fhero .fh-n{color:var(--tx2);font-size:14px;line-height:1.4;max-width:34ch}.fhero .fh-n b{color:var(--tx)}
+.fh-av{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:6px}.fh-av i{display:block}
+.fh-pool{display:flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.25);font-size:12.5px;color:var(--tx2)}.fh-pool svg{width:17px;height:17px;color:#3fb6ff;flex:none}.fh-pool b{color:var(--tx)}
+.fh-wave{position:absolute !important;left:-10%;right:-10%;bottom:0;width:120%;height:46px;opacity:.5;pointer-events:none}
+.fh-wave path{fill:color-mix(in srgb,#3fb6ff 16%,transparent)}.fh-wave path + path{fill:color-mix(in srgb,#3fb6ff 10%,transparent)}
+.fhero.ok .fh-wave path{fill:color-mix(in srgb,#57e389 16%,transparent)}.fhero.ok .fh-wave path + path{fill:color-mix(in srgb,#57e389 10%,transparent)}
+.sec-t small{margin-left:6px;color:var(--tx3);font-weight:700}
+.sec-t .lnk{float:right;text-transform:none;letter-spacing:0;font-size:13px}
+.ghd{display:flex;align-items:flex-start;gap:10px}.ghd .glab{flex:1;min-width:0;padding-right:0}
+.gpts{flex:none;display:flex;align-items:center;gap:3px;margin-top:2px;padding:4px 10px;border-radius:99px;font:800 13px var(--uif);white-space:nowrap}
+.gpts.ok{background:color-mix(in srgb,#57e389 18%,transparent);color:#7ff0a8}
+.gpts.fish{background:color-mix(in srgb,#3fb6ff 16%,transparent);color:#6cc8ff}.gpts.fish svg{width:16px;height:16px}
+.gpts.zero{background:var(--panel3);color:var(--tx3);font-weight:700}
+.gp .fs.ov{box-shadow:0 0 0 1.5px currentColor;border-radius:99px;padding:0 4px}
+.fgot{font-style:normal;font:800 13px var(--uif);color:#6cc8ff;margin-right:2px;animation:fgot .5s cubic-bezier(.2,1.8,.4,1) var(--d,0ms) backwards}
+@keyframes fgot{from{opacity:0;transform:translateY(8px) scale(.5)}}
+.fpool{width:100%;max-width:300px;margin-top:0}
+/* entrada: só quando a tela é nova (atualizações da mesma tela não reanimam) */
+.mode:not(.same) .fhero{animation:fhin .6s cubic-bezier(.25,1.4,.5,1) backwards}
+.mode:not(.same) .fhero .fh-w{animation:fhword .7s cubic-bezier(.2,1.6,.4,1) .25s backwards}
+.mode:not(.same) .fh-av i{animation:tilein .45s cubic-bezier(.3,1.5,.5,1) var(--d) backwards}
+.mode:not(.same) .fh-wave{animation:fhwave 1.6s cubic-bezier(.3,.8,.4,1) backwards}
+.mode:not(.same) .groups .grp{animation:grpin .45s cubic-bezier(.25,1.3,.5,1) var(--d,0ms) backwards}
+@keyframes fhin{from{opacity:0;transform:translateY(16px) scale(.94)}}
+@keyframes fhword{from{opacity:0;transform:scale(.4)}}
+@keyframes fhwave{from{transform:translateX(-18%) translateY(30px)}}
+@keyframes grpin{from{opacity:0;transform:translateY(14px)}}
+/* centralizado sem cortar o topo quando o conteúdo é mais alto que a tela */
+.mcenter{justify-content:flex-start}.mcenter > :first-child{margin-top:auto}.mcenter > :last-child{margin-bottom:auto}
 /* interlúdio, cartão de rodada, festa, pausa */
 .mcenter .stab{text-align:left}
 .rcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 30px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);animation:land .6s cubic-bezier(.2,1.6,.4,1)}
@@ -6201,30 +6238,48 @@ function fluxoHTML(){
     ${host ? `<div class="mgroup" style="margin-top:14px"><button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button></div>` : ''}</div>
     <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="start">Começar</button>` : '<span class="mwait">O anfitrião começa</span>'}</div>`;
   if (G.phase === 'judge'){
-    const flow = fluxoFlow(), f = fluxoFish();
-    const order = G.groups.map((g, i) => i).sort((a, b) => G.groups[b].ids.length - G.groups[a].ids.length);
-    return `${mHead(flow >= 0 ? 'O fluxo foi…' : 'Sem fluxo!', `rodada ${G.round} · ${G.left} no cardume`)}<div class="mb">
-      <div class="f-sub" style="margin-top:0">${flow < 0 ? (G.groups.length ? 'Empate ou todo mundo diferente. ' + (G.cfg.tie === 'all' ? 'Todos levam peixe.' : 'Ninguém leva peixe.') : '') : 'Quem escreveu a resposta mais comum (em verde) não leva peixe. Quem fugiu do fluxo leva 1.'} Respostas só se juntam sozinhas quando são iguais (sem contar acentos, maiúsculas e plural); parecidas, o anfitrião junta.</div>
-      <div class="groups">${order.map(gi => { const g = G.groups[gi];
+    const flow = fluxoFlow(), f = fluxoFish(), all = gAll(), fg = flow >= 0 ? G.groups[flow] : null;
+    const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
+    const out = all.reduce((t, id) => t + (f[id] || 0), 0);
+    // o que cada grupo leva (o anfitrião ainda pode mudar uma pessoa tocando no peixe dela)
+    const gOut = (g, gi) => flow < 0 ? (G.cfg.tie === 'all' ? 1 : 0) : gi === flow ? 0 : (G.cfg.uniq2 && g.ids.length === 1 ? 2 : 1);
+    const pill = v => v ? `<span class="gpts fish">+${v} ${svg(FISH, 1.8)}</span>` : `<span class="gpts ${flow >= 0 ? 'ok' : 'zero'}">${flow >= 0 ? 'no fluxo' : 'sem peixe'}</span>`;
+    const chip = (id, dv) => { const v = f[id] || 0, ov = v !== dv;
+      return `${avChip(id)}<span>${esc(gName(id))}${gOnline(id) ? '' : ' <small>saiu</small>'}</span>${host ? `<b class="fs ${v ? '' : 'z'} ${ov ? 'ov' : ''}" data-fov="${id}">${v ? svg(FISH, 1.8) + (v > 1 ? '×' + v : '') : '0'}</b>` : ov ? `<b class="fs ov">${v ? svg(FISH, 1.8) + (v > 1 ? '×' + v : '') : '0'}</b>` : ''}`; };
+    const why = !G.groups.length ? 'Ninguém respondeu nesta rodada.' : G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.';
+    const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id));
+    return `${mHead('Conferência', `rodada ${G.round} · ${G.left} no cardume`)}<div class="mb">
+      <div class="fhero ${fg ? 'ok' : 'none'}">
+        <svg class="fh-wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 V60 H0z"/></svg>
+        ${fg ? `<small>O fluxo foi</small><b class="fh-w">${esc(fg.label)}</b>
+          <span class="fh-n">${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span>
+          <div class="fh-av">${fg.ids.map((id, i) => `<i style="--d:${(450 + i * 70)}ms">${avChip(id)}</i>`).join('')}</div>`
+        : `<small>Rodada ${G.round}</small><b class="fh-w">Sem fluxo!</b><span class="fh-n">${why} ${G.cfg.tie === 'all' ? 'Todos levam 1 peixe.' : 'Ninguém leva peixe.'}</span>`}
+        <div class="fh-pool">${svg(FISH, 1.8)}<span>${out ? `<b>${out}</b> ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume nesta rodada` : 'Nenhum peixe sai do cardume nesta rodada'}</span></div>
+      </div>
+      <div class="sec-t" style="margin-top:18px">Respostas <small>${G.groups.length}</small></div>
+      <div class="groups">${order.map((gi, k) => { const g = G.groups[gi], dv = gOut(g, gi);
         const target = host && (MV.sel || (MV.mfrom != null && MV.mfrom !== gi));
-        return `<div class="grp ${gi === flow ? 'flow' : ''} ${target ? 'target' : ''} ${MV.mfrom === gi ? 'from' : ''}" data-grp="${gi}">${gi === flow ? '<i class="fl">fluxo</i>' : ''}<div class="glab">${esc(g.label)}</div>
-          ${host && !MV.sel && MV.mfrom == null && G.groups.length > 1 ? `<div class="gacts">${flow >= 0 && gi !== flow ? `<button class="gbtn pri press" data-gmerge="${gi}" data-to="${flow}">É igual ao fluxo</button>` : ''}<button class="gbtn press" data-gjoin="${gi}">Juntar com…</button></div>` : ''}
-          <div class="gmem">${g.ids.map(id => `<button class="gp press ${MV.sel === id ? 'sel' : ''}" data-gp="${id}">${avChip(id)}<span>${esc(gName(id))}</span>${f[id] ? '' : '<small class="ok">no fluxo</small>'}${f[id] ? `<b class="fs" ${host ? `data-fov="${id}"` : ''}>${svg(FISH, 1.8)}${f[id] > 1 ? '×' + f[id] : ''}</b>` : (host ? `<b class="fs z" data-fov="${id}">0</b>` : '')}</button>`).join('')}</div></div>`; }).join('')}
-        ${host && MV.sel ? `<div class="grp new" data-grp="new"><div class="glab">Separar em outro grupo</div></div>` : ''}</div>
+        return `<div class="grp ${gi === flow ? 'flow' : ''} ${target ? 'target' : ''} ${MV.mfrom === gi ? 'from' : ''}" data-grp="${gi}" style="--d:${(fg ? 650 : 400) + k * 80}ms">
+          <div class="ghd"><div class="glab">${esc(g.label)}</div>${pill(dv)}</div>
+          <div class="gmem">${g.ids.map(id => `<button class="gp press ${MV.sel === id ? 'sel' : ''}" data-gp="${id}">${chip(id, dv)}</button>`).join('')}</div>
+          ${host && !MV.sel && MV.mfrom == null && G.groups.length > 1 ? `<div class="gacts">${flow >= 0 && gi !== flow ? `<button class="gbtn pri press" data-gmerge="${gi}" data-to="${flow}">É igual ao fluxo</button>` : ''}<button class="gbtn press" data-gjoin="${gi}">Juntar com…</button></div>` : ''}</div>`; }).join('')}
+        ${host && MV.sel ? `<div class="grp new" data-grp="new"><div class="glab">Separar em outro grupo</div></div>` : ''}
+        ${miss.length ? `<div class="grp miss" style="--d:${(fg ? 650 : 400) + order.length * 80}ms"><div class="ghd"><div class="glab">Sem resposta</div></div><div class="gmem">${miss.map(id => `<span class="gp">${chip(id, 0)}</span>`).join('')}</div></div>` : ''}</div>
       ${host && (MV.sel || MV.mfrom != null) ? `<div class="mhint">${MV.sel ? `Mover <b>${esc(gName(MV.sel))}</b>: toque no grupo certo` : `Juntar <b>${esc(G.groups[MV.mfrom] ? G.groups[MV.mfrom].label : '')}</b>: toque no grupo com a mesma resposta`} <button class="lnk" data-m="cancelsel">cancelar</button></div>` : ''}
-      <div class="f-sub">${host ? 'Respostas que a mesa considera iguais: “É igual ao fluxo” ou “Juntar com…”. Para mover só uma pessoa, toque no nome dela. Toque no peixe para ajustar.' : 'Discordou? Peça revisão e combinem em voz alta; o anfitrião ajusta.'}</div>
-      ${(() => { const inG = new Set(G.groups.flatMap(g => g.ids)), miss = gAll().filter(id => !inG.has(id)); return miss.length ? `<div class="grp miss"><div class="glab">Sem resposta</div><div class="gmem">${miss.map(id => `<span class="gp">${avChip(id)}<span>${esc(gName(id))}${gOnline(id) ? '' : ' <small>saiu</small>'}</span>${host ? `<b class="fs ${f[id] ? '' : 'z'}" data-fov="${id}">${f[id] ? svg(FISH, 1.8) + (f[id] > 1 ? '×' + f[id] : '') : '0'}</b>` : ''}</span>`).join('')}</div></div>` : ''; })()}
-      <div class="sec-t" style="margin-top:18px">Placar</div>
-      ${fishTable(f, host)}
-      <div class="pool"><span style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div><div class="f-sub">${G.left} de ${G.cfg.pool} peixes ainda no cardume</div></div>
+      <div class="f-sub">${host ? 'Respostas iguais (sem contar acento, maiúscula e plural) já vêm juntas. Parecidas: “É igual ao fluxo” ou “Juntar com…”. Toque num nome para mover só aquela pessoa e no peixe para ajustar.' : 'Discordou de algum grupo? Peça revisão e combinem em voz alta: o anfitrião ajusta.'}</div>
+      <div class="sec-t" style="margin-top:18px">Placar depois desta rodada ${host ? `<button class="lnk" data-m="fadjt">${MV.fadj ? 'pronto' : 'ajustar'}</button>` : ''}</div>
+      ${fishTable(f, host && MV.fadj)}</div>
       <div class="mf">${host ? `<button class="nbtn pri press" data-m="confirm">Confirmar peixes</button>` : `<button class="nbtn press" data-m="dispute">Pedir revisão</button>`}</div>`;
   }
   if (G.phase === 'break'){
     const rows = gAll().map(id => ({id, f: G.fish[id] || 0})).sort((a, b) => a.f - b.f);
+    const last = (G.hist || [])[G.hist ? G.hist.length - 1 : 0], lf = (last && last.f) || {};
     return `${mHead('Intervalo', `${G.left} peixes no cardume`)}<div class="mb mcenter">
       <div class="rcard"><span>Próxima</span><b>Rodada ${G.round}</b><i>${svg(FISH, 1.8)} ${G.left} de ${G.cfg.pool} no cardume</i></div>
+      <div class="pool fpool"><span style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>
       <div class="rhint">${host ? 'Leia a próxima carta e toque em começar quando a mesa estiver pronta.' : 'Aguarde o anfitrião ler a próxima carta.'}</div>
-      <div class="stab" style="width:100%;max-width:420px">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span><b class="st">${svg(FISH, 1.8)}${x.f}</b></div>`).join('')}</div>
+      <div class="stab" style="width:100%;max-width:420px">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span>${lf[x.id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${lf[x.id]}</i>` : ''}<b class="st">${svg(FISH, 1.8)}${x.f}</b></div>`).join('')}</div>
 </div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="undo">Corrigir anterior</button><button class="nbtn pri press" data-m="nextround">Começar rodada ${G.round}</button>` : '<span class="mwait">O anfitrião começa a próxima rodada</span>'}</div>`;
   }
@@ -6391,6 +6446,11 @@ function afterMode(){
   vfxRun();
   if (G.mode === 'stop' && !fxWarm && /setup|draw|play/.test(G.phase)) setTimeout(warmFx, 400);
   if (G.mode === 'con') cxAfter();
+  // Segue o Fluxo: a conferência chega com som (acorde que sobe no fluxo, que desce sem fluxo), uma vez por rodada
+  if (G.mode === 'fluxo' && G.phase === 'judge' && MV.fjSnd !== G.round && !S.g.mute){
+    MV.fjSnd = G.round; const ok = fluxoFlow() >= 0;
+    try{ if (ac()){ (ok ? [523, 659, 784, 1047] : [494, 415, 349]).forEach((f, i) => tone({f, type:'triangle', dur: .32, vol: .1, delay: .18 + i * .09})); noise({f: 1400, f2: 300, ft: 'lowpass', dur: .55, vol: .06, att: .08, delay: .05}); } }catch(_){}
+  }
   modeEl.querySelectorAll('[data-count]').forEach((el, i) => {
     const to = +el.dataset.count, from = +el.dataset.from, t0 = performance.now() + 250 + i * 90;
     if (to === from || modeEl.classList.contains('same')){ el.textContent = to; return; }
@@ -6451,6 +6511,7 @@ modeEl.addEventListener('click', e => {
   if (d.gmerge){ act({t:'merge', from: +d.gmerge, to: +d.to}); return; }
   if (d.gjoin){ MV.mfrom = +d.gjoin; MV.sel = null; renderMode(); return; }
   if (d.m === 'cancelsel'){ MV.sel = null; MV.mfrom = null; renderMode(); return; }
+  if (d.m === 'fadjt'){ MV.fadj = !MV.fadj; renderMode(); return; }
   if (d.gp && host){ MV.sel = MV.sel === d.gp ? null : d.gp; MV.mfrom = null; renderMode(); return; }
   if (d.grp != null && host && MV.mfrom != null && d.grp !== 'new'){ const from = MV.mfrom; MV.mfrom = null; if (+d.grp !== from) act({t:'merge', from, to: +d.grp}); else renderMode(); return; }
   if (d.grp != null && host && MV.sel){ const id = MV.sel; MV.sel = null; act({t:'move', id, to: d.grp === 'new' ? 'new' : +d.grp}); return; }
