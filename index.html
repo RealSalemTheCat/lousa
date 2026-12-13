@@ -1964,6 +1964,60 @@ body.haspill .empty{display:none}
 .toast.on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 .toast button{color:var(--accent);font-weight:700;padding:8px 10px;border-radius:9px}
 .toast button:empty{display:none}
+/* ===== polimento geral: um só jeito de alinhar botões, linhas e rótulos ===== */
+.nv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;width:100%;max-width:480px;margin-left:auto;margin-right:auto}
+.nv-row .nbtn{width:100%;min-width:0;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.nbtn svg{width:17px;height:17px;flex:none}
+.nbtn.quiet{background:transparent;color:var(--tx2)}
+.nbtn.quiet:hover{color:var(--tx)}
+.codebar{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;margin-bottom:14px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.codebar .cbk{display:flex;flex-direction:column;gap:4px}
+.codebar .cbk span{font-size:10.5px}
+.codebar .cbk b{font-size:32px;flex:none}
+.codebar .cba{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.codebar .cba .nbtn{min-width:0;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;font-size:13.5px;background:var(--panel)}
+@media (max-width:370px){.codebar{grid-template-columns:1fr}.codebar .cbk{flex-direction:row;align-items:baseline;gap:10px}}
+.prow{min-height:54px}
+.prow .mav{width:32px;height:32px;font-size:14px;box-shadow:none}
+.prow .mav svg{width:56%;height:56%}
+.prow.off{opacity:.55}
+.prow .pn{display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.prow .pn b{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .psub{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.prow .psub:empty{display:none}
+.prow .psub .stc{font-size:10.5px;padding:2px 7px}
+.hostb,.youb{margin-left:0;font-size:10px}
+.idrow{width:100%;padding:10px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);text-align:left;color:var(--tx)}
+.idrow .mav{width:40px;height:40px;font-size:17px;box-shadow:none}.idrow .mav svg{width:56%;height:56%}
+.idrow .idn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.idrow .idn b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idrow .idn small{font:600 12.5px var(--uif);color:var(--accent)}
+.idrow .chev{font-style:normal;font-size:22px;color:var(--tx3)}
+.opt-grid button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt-grid button small{display:block;font-size:10.5px;font-weight:600;opacity:.7;margin-top:1px}
+.cat.need .cn::after{display:block;margin:3px 0 0;font-size:10px}
+.mrow > span:first-child{min-width:0}
+.sheet .seg button,.mb .seg button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px}
+.cxtq button{white-space:nowrap;min-width:0}
+.rsum{margin-bottom:12px}
+/* cartão do jogador: prévia de como os outros te veem */
+.me-sec{padding-top:6px}
+.me-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--panel2)),var(--panel2) 70%);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line))}
+.me-av{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--oc);font:800 28px var(--uif);box-shadow:0 0 0 3px var(--panel),0 0 0 5px color-mix(in srgb,var(--c) 55%,transparent),0 8px 22px color-mix(in srgb,var(--c) 35%,transparent);transition:background .25s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.me-av svg{width:32px;height:32px}
+.me-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.me-lb{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--tx3)}
+.me-f .txt-in{height:44px;font-size:17px;font-weight:600;background:var(--panel)}
+.me-step{margin-top:16px}
+.me-k{display:block;font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--tx3);margin-bottom:10px}
+.me-sw{flex-wrap:nowrap;overflow-x:auto;gap:10px;margin:0 -16px;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.me-sw::-webkit-scrollbar{display:none}
+.me-sw .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--tx)}
+.me-sec .icons{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+.me-sec .icon-pick{height:48px}
+.me-sec .icon-pick[aria-pressed=true]{background:var(--c);color:var(--oc);border-color:var(--c);box-shadow:none}
+.me-sec .icon-pick .none{font-size:18px;font-weight:800}
+.nv-how{margin-top:10px;border-radius:14px;background:var(--panel2);padding:10px 14px;font:600 14px/1.4 var(--uif)}.nv-how summary{cursor:pointer;font-weight:800;color:var(--accent);list-style:none}.nv-how summary::-webkit-details-marker{display:none}.nv-how summary::after{content:" ›"}.nv-how[open] summary::after{content:" ⌄"}.nv-how ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--ink2,inherit)}
 </style>
 </head>
 <body>
@@ -4135,17 +4189,21 @@ function gradEditor(p){
 function winHTML(){
   const p = P();
   if (win === 'player'){
+    // cartão primeiro: é assim que os outros te veem nos jogos. Nome, cor e ícone juntos, sem nada escondido lá embaixo.
+    const ac = /^#[0-9a-f]{6}$/i.test(p.accent || '') ? p.accent : '#ffad2a';
     return `
-    <div class="sec"><div class="sec-t">Jogadores</div><div class="profiles">
+    <div class="sec me-sec" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}"><div class="me-card">
+        <span class="me-av" id="meAv">${avatarHTML(p)}</span>
+        <div class="me-f"><label class="me-lb" for="nameIn">Seu nome</label><input class="txt-in" id="nameIn" maxlength="16" placeholder="Como te chamam?" autocomplete="off" enterkeyhint="done" value="${esc(p.name)}"></div></div>
+      <div class="me-step"><span class="me-k">Cor</span><div class="swatches me-sw">${ACCENTS.map(a => `<button class="sw" data-accent="${a}" style="background:${a}" ${pressed(a === p.accent)} aria-label="Cor"></button>`).join('')}<label class="sw swc" ${pressed(!ACCENTS.includes(p.accent))} style="--c:${p.accent}" aria-label="Cor personalizada"><input type="color" id="accCustom" value="${ac}"></label></div></div>
+      <div class="me-step"><span class="me-k">Ícone</span><div class="icons">
+        <button class="icon-pick press" data-icon="" ${pressed(!p.icon)} aria-label="Sem ícone, só a inicial"><span class="none">${esc(((p.name || 'J').trim()[0] || 'J').toUpperCase())}</span></button>
+        ${Object.keys(ICONS).map(k => `<button class="icon-pick press" data-icon="${k}" ${pressed(p.icon === k)}>${svg(ICONS[k], 1.9)}</button>`).join('')}</div></div>
+      <div class="f-row" style="margin-top:10px"><span class="f-lb">Mostrar meu nome no quadro</span>${tg('data-ptg="showName"', p.showName)}</div></div>
+    <div class="sec"><div class="sec-t">Jogadores neste aparelho</div>${fsub('Para revezar o mesmo celular. Cada um guarda nome, cor, ícone e tema.')}<div class="profiles" style="margin-top:10px">
       ${S.profiles.map(q => `<button class="pchip press" data-pid="${q.id}" ${pressed(q.id === p.id)}><span class="pi" style="color:${q.accent}">${iconHTML(q)}</span>${esc(q.name || 'Jogador')}</button>`).join('')}
-      <button class="pchip add press" id="addProfile">${svg(UI.plus, 2.2)}Novo</button></div></div>
-    <div class="sec"><div class="sec-t">Nome</div><input class="txt-in" id="nameIn" maxlength="16" placeholder="Nome" autocomplete="off" enterkeyhint="done" value="${esc(p.name)}">
-      <div class="f-row" style="margin-top:8px"><span class="f-lb">Exibir no quadro</span>${tg('data-ptg="showName"', p.showName)}</div></div>
-    <div class="sec"><div class="sec-t">Ícone</div><div class="icons">
-      <button class="icon-pick press" data-icon="" ${pressed(!p.icon)}><span class="none">Nenhum</span></button>
-      ${Object.keys(ICONS).map(k => `<button class="icon-pick press" data-icon="${k}" ${pressed(p.icon === k)}>${svg(ICONS[k], 1.9)}</button>`).join('')}</div></div>
-    <div class="sec"><div class="sec-t">Cor</div><div class="swatches">${ACCENTS.map(a => `<button class="sw" data-accent="${a}" style="background:${a}" ${pressed(a === p.accent)} aria-label="Cor"></button>`).join('')}<label class="sw swc" ${pressed(!ACCENTS.includes(p.accent))} style="--c:${p.accent}" aria-label="Cor personalizada"><input type="color" id="accCustom" value="${/^#[0-9a-f]{6}$/i.test(p.accent) ? p.accent : '#ffad2a'}"></label></div>
-      ${S.profiles.length > 1 ? '<button class="danger" id="delProfile">Excluir jogador</button>' : ''}</div>`;
+      <button class="pchip add press" id="addProfile">${svg(UI.plus, 2.2)}Novo</button></div>
+      ${S.profiles.length > 1 ? '<button class="danger" id="delProfile">Excluir este jogador</button>' : ''}</div>`;
   }
   if (win === 'theme' && tab === 'tema'){
     const t = T();
@@ -4172,7 +4230,7 @@ function winHTML(){
       <div class="f-row" style="margin-top:6px"><span class="f-lb">Contorno</span>${tg('data-ptg="outline"', p.outline)}</div>
       <div class="f-row"><span class="f-lb">Sombra</span>${tg('data-ptg="shadow"', p.shadow)}</div></div>
     <div class="sec"><div class="sec-t">Transição ao mostrar</div><div class="opt-grid" data-seg="trans">
-      ${TRANS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === (p.trans || 'auto'))}>${v === 'auto' ? `Do tema · ${(TRANS.find(x => x[0] === (T().trans || 'spin')) || ['', 'Giro'])[1]}` : l}</button>`).join('')}</div>
+      ${TRANS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === (p.trans || 'auto'))}>${v === 'auto' ? `Do tema<small>${(TRANS.find(x => x[0] === (T().trans || 'spin')) || ['', 'Giro'])[1]}</small>` : l}</button>`).join('')}</div>
       ${!S.g.intro ? '<div class="f-row" style="min-height:0;margin-top:10px"><span class="f-lb" style="font-size:13px;color:var(--tx3)">Transições desligadas em Ajustes</span></div>' : ''}</div>
     <div class="sec"><div class="sec-t">Animação</div><div class="opt-grid" data-seg="anim">
       ${ANIMS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === E('anim'))}>${l}</button>`).join('')}</div></div>
@@ -4197,14 +4255,14 @@ function winHTML(){
       <div class="f-row"><span class="f-lb">Aviso ao voltar</span>${tg('data-gtg="editMsg"', S.g.editMsg)}</div>
       <div class="f-row"><span class="f-lb">Escrever só com o celular em pé</span>${tg('data-gtg="portraitWrite"', S.g.portraitWrite !== false)}</div></div>
     <div class="sec"><div class="sec-t">Som</div>
-      <div class="opt-grid" data-seg="sound">${SOUNDS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === (p.sound || 'auto'))}>${v === 'auto' ? `Do tema · ${(SOUNDS.find(x => x[0] === (THEME_SND[p.theme] || 'suave')) || ['','Suave'])[1]}` : l}</button>`).join('')}</div>
+      <div class="opt-grid" data-seg="sound">${SOUNDS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === (p.sound || 'auto'))}>${v === 'auto' ? `Do tema<small>${(SOUNDS.find(x => x[0] === (THEME_SND[p.theme] || 'suave')) || ['','Suave'])[1]}</small>` : l}</button>`).join('')}</div>
       <div class="f-row" style="margin-top:10px"><span class="f-lb">Mudo</span>${tg('data-gtg="mute"', S.g.mute)}</div>
       <div class="f-row"><span class="f-lb">Volume</span><span class="f-val" id="volVal">${Math.round(S.g.vol*100)}</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 57')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 58')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -4278,7 +4336,7 @@ sheetBody.addEventListener('click', e => {
     return;
   }
   if (t.id === 'delProfile'){
-    if (!t.classList.contains('armed')){ t.classList.add('armed'); t.textContent = 'Toque de novo para excluir'; clearTimeout(delArmed); delArmed = setTimeout(() => { t.classList.remove('armed'); t.textContent = 'Excluir jogador'; }, 3000); return; }
+    if (!t.classList.contains('armed')){ t.classList.add('armed'); t.textContent = 'Toque de novo para excluir'; clearTimeout(delArmed); delArmed = setTimeout(() => { t.classList.remove('armed'); t.textContent = 'Excluir este jogador'; }, 3000); return; }
     S.profiles = S.profiles.filter(q => q.id !== p.id); switchProfile(S.profiles[0].id); return;
   }
   if (t.id === 'resetTheme'){ resetTheme(p); changed(true); return; }
@@ -4329,8 +4387,8 @@ sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syn
 sheetBody.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fold === 't') foldT = e.target.open; }, true);
 sheetBody.addEventListener('input', e => {
   const t = e.target, p = P();
-  if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); save(); applyTheme(); announceMe(); return; }
-  if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = t.value; save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = t.value || 'Jogador'; announceMe(); return; }
+  if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); const mc = sheetBody.querySelector('.me-sec'); if (mc){ mc.style.setProperty('--c', t.value); mc.style.setProperty('--oc', lum(t.value) > .78 ? '#161616' : '#fff'); } save(); applyTheme(); announceMe(); return; }
+  if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = t.value; save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = t.value || 'Jogador'; const av = $('#meAv'); if (av && !p.icon) av.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); const nn = sheetBody.querySelector('.icon-pick .none'); if (nn) nn.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); announceMe(); return; }
   if (t.id === 'glowIn'){ p.glow = +t.value; t.style.setProperty('--p', t.value + '%'); $('#glowVal').textContent = t.value; save(); applyTheme(); return; }
   if (t.id === 'volIn'){ S.g.vol = +t.value/100; t.style.setProperty('--p', (t.value-5)/95*100 + '%'); $('#volVal').textContent = t.value; if (master) master.gain.value = S.g.vol; save(); return; }
   if (t.id === 'rsIn'){ p.rollSpeed = +t.value; t.style.setProperty('--p', (t.value-1)/9*100 + '%'); $('#rsVal').textContent = t.value; save(); render(); return; }
@@ -5509,8 +5567,8 @@ function conHTML(){
       <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b>. Para cada par, escreva algo que ligue as duas palavras. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p></div>
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
-        <div class="mrow"><span>Tempo para escrever</span>${host ? cxStep('time', f.time ? fmtT(f.time * 1000) : 'sem') : `<b>${f.time ? fmtT(f.time * 1000) : 'sem limite'}</b>`}</div>
-        ${host ? `<div class="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Sem tempo']].map(([v, l]) => `<button class="press ${f.time === v ? 'on' : ''}" data-cxt="${v}">${l}</button>`).join('')}</div>` : ''}
+        <div class="mrow"><span>Tempo</span>${host ? cxStep('time', f.time ? fmtT(f.time * 1000) : 'sem') : `<b>${f.time ? fmtT(f.time * 1000) : 'sem limite'}</b>`}</div>
+        ${host ? `<div class="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Livre']].map(([v, l]) => `<button class="press ${f.time === v ? 'on' : ''}" data-cxt="${v}">${l}</button>`).join('')}</div>` : ''}
         <div class="mdesc">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
         ${ro('set', 'Conjunto de dados', [['rand', 'Sortear'], ['a', 'Conjunto 1'], ['b', 'Conjunto 2']])}
         ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
@@ -7258,20 +7316,25 @@ const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 function openTvPair(){
   NV.mode = 'tv';
   const site = location.protocol.startsWith('http') ? location.host + location.pathname.replace(/index\.html$/, '') : 'o endereço do app';
-  const cast = 'PresentationRequest' in window && location.protocol === 'https:';
-  const on = tvPeers().length;
+  const on = tvPeers().length, ua = navigator.userAgent;
+  const os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'pc';
+  const how = os === 'pc'
+    ? '<li>Toque em <b>Abrir telão numa aba</b>.</li><li>Nessa aba, abra o menu <b>⋮</b> do Chrome › <b>Transmitir, salvar e compartilhar</b> › <b>Transmitir</b> e escolha a TV.</li><li>Deixe a aba aberta. Pode voltar para esta e jogar.</li>'
+    : os === 'android'
+      ? '<li>Com Chromecast ou Google TV: o jeito mais firme é abrir <b>' + esc(site) + '#telao</b> num computador e transmitir a aba pelo Chrome.</li><li>Sem computador: na TV com navegador (Android TV, Smart TV, Fire TV) abra o endereço e digite as 4 letras acima.</li><li>Espelhar a tela do celular também funciona, mas aí a TV mostra o seu celular, não o telão.</li>'
+      : '<li>Com Apple TV ou TV com AirPlay: abra <b>' + esc(site) + '#telao</b> num Mac, iPad ou computador e espelhe essa tela.</li><li>Com Chromecast: use um computador com Chrome e transmita a aba do telão.</li><li>Na TV com navegador, basta abrir o endereço e digitar as 4 letras acima.</li>';
   nvShell('Telão', `
-    <div class="nv-step"><div class="nv-lb">${on ? '<b>Telão conectado.</b> Para ligar outro, faça o mesmo na outra tela.' : 'Na TV (ou num computador ligado nela), abra o endereço abaixo. Vai aparecer um código de 4 letras.'}</div>
-      <div class="tvurl">${esc(site)}#telao</div>
-      <div class="nv-lb">Digite aqui o código da TV</div>
+    <div class="nv-step"><div class="nv-n">1</div><div class="nv-lb">${on ? '<b>Telão conectado.</b> Para ligar mais uma tela, faça o mesmo nela.' : 'Na TV, ou num computador ligado nela, abra este endereço. Vai aparecer um código de 4 letras.'}</div>
+      <div class="tvurl">${esc(site)}#telao</div></div>
+    <div class="nv-step"><div class="nv-n">2</div><div class="nv-lb">Digite aqui o código que apareceu na TV</div>
       <input class="codein" id="nvTv" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
     <div class="nv-status" id="nvSt"></div>
-    <div class="nv-row">${cast ? '<button class="nbtn press" data-nv="tvcast">Transmitir</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link do telão</button><button class="nbtn pri press" data-nv="close">Concluir</button></div>
-    <div class="nv-lb" style="margin-top:6px">${cast ? 'Transmitir: manda o telão direto para uma TV com Chromecast (Chrome no Android ou no computador). ' : ''}O link abre o telão já dentro desta sala, em qualquer tela.</div>`);
+    <div class="nv-row">${os === 'pc' ? '<button class="nbtn press" data-nv="tvtab">Abrir telão numa aba</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link</button></div>
+    <details class="nv-how"><summary>Como transmitir para Chromecast, AirPlay ou Smart TV</summary><ol>${how}</ol></details>`);
   const inp = $('#nvTv');
   inp.addEventListener('input', () => { const c = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); inp.value = c; if (c.length === 4) tvPairHost(c); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.length === 4) tvPairHost(inp.value); });
-  setTimeout(() => inp.focus(), 250);
+  if (os === 'pc') setTimeout(() => inp.focus(), 250);
 }
 function tvPairHost(pc){
   if (NET.role !== 'host' || !NET.code) return;
@@ -7289,12 +7352,6 @@ function tvPairHost(pc){
   P.iv = setInterval(() => { if (++P.n > 24){ if (!P.ok) say(`Não achei o telão ${pc}. Confira as letras na TV e se ela está com o endereço aberto`); tvPairStop(); return; } send(); }, 1500);
 }
 function tvPairStop(){ const P = NET.tvPair; if (!P) return; NET.tvPair = null; clearInterval(P.iv); try{ P.room.leave().catch(() => {}); }catch(_){} }
-function tvCast(){
-  try{
-    const req = new PresentationRequest([tvLink(NET.code)]);
-    req.start().then(c => { NET.tvCast = c; toast('Transmitindo o telão'); }).catch(e => { if (!e || (e.name !== 'AbortError' && e.name !== 'NotAllowedError')) toast('Não achei uma TV para transmitir. Use o código de letras'); });
-  }catch(_){ toast('Este navegador não transmite. Use o código de letras'); }
-}
 /* a TV não vê o que está sendo digitado, só o quanto cada um já preencheu (para a corrida na tela) */
 let tvProgT = 0;
 function tvProg(){
@@ -8557,7 +8614,7 @@ nv.addEventListener('click', e => {
   if (a === 'text'){ const t = $('#nvText'); t.hidden = !t.hidden; }
   if (a === 'copy'){ const m = $('#nvMine'); m.select(); try{ navigator.clipboard.writeText(m.value).then(() => toast('Copiado'), () => document.execCommand('copy')); }catch(_){ document.execCommand('copy'); } }
   if (a === 'go') joinRoomOnline($('#nvCode').value);
-  if (a === 'tvcast'){ tvCast(); return; }
+  if (a === 'tvtab'){ const w = window.open(tvLink(NET.code), 'lousa-telao'); if (!w) toast('O navegador bloqueou a aba. Use Copiar link'); else toast('Telão aberto. Agora transmita aquela aba'); return; }
   if (a === 'tvlink'){ const l = tvLink(NET.code); try{ navigator.clipboard.writeText(l).then(() => toast('Link do telão copiado'), () => toast(l)); }catch(_){ toast(l); } return; }
   if (a === 'copylink'){ const l = roomLink(NET.code); try{ navigator.clipboard.writeText(l).then(() => toast('Link copiado'), () => toast(l)); }catch(_){ toast(l); } }
   if (a === 'scanon'){ const st = $('#nvScanStep'); st.hidden = false; camStart($('#nvVid'), v => { const c = normCode(String(v).split('#sala-').pop()); if (c){ camStop(); st.hidden = true; $('#nvCode').value = c; joinRoomOnline(c); } }).catch(() => { $('#nvSt').textContent = 'Câmera indisponível'; }); }
@@ -8570,9 +8627,9 @@ const GTABS = [['modos','Modos'],['rodada','Rodada'],['placar','Placar']];
 const DURS = [15, 30, 45, 60, 90, 120, 180, 300];
 const ST_LB = {show:'mostrou', idle:'parado', typing:'escrevendo', drawing:'desenhando', erasing:'apagando', ready:'pronto', off:'desconectado'};
 function playerRow(r, canEdit, kick){
-  return `<div class="prow"><span class="pi" style="color:${r.accent}">${r.icon && ICONS[r.icon] ? svg(ICONS[r.icon], 2) : '<i class="dot"></i>'}</span>
-    <span class="pn">${esc(r.name || 'Jogador')}${r.host ? ' <span class="hostb">anfitrião</span>' : ''}${r.id === myId() ? ' <span class="youb">você</span>' : ''}</span>
-    ${r.ready && r.st !== 'off' ? '<span class="stc ready">pronto</span>' : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}
+  const ac = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
+  return `<div class="prow${r.st === 'off' ? ' off' : ''}"><span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>
+    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? '<span class="stc ready">pronto</span>' : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}</span></span>
     ${kick && !r.host && r.id !== myId() ? `<button class="kbtn press" data-kick="${r.id}" aria-label="Remover">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button>` : ''}
     <span class="score">${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="-1">−</button>` : ''}<b>${r.score || 0}</b>${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="1">+</button>` : ''}</span></div>`;
 }
@@ -8723,7 +8780,7 @@ function roomHTML(){
   if (!netOK) return `<div class="sec"><div class="note">Indisponível nesta versão. Abra o app pelo endereço do site para jogar em grupo.</div></div>`;
   if (!NET.role){
     const on = (S.g.netMode || 'online') === 'online';
-    return `<div class="sec"><div class="sec-t">Você entra como</div><div class="idrow"><span class="pi" style="color:${P().accent}">${iconHTML(P())}</span><b>${esc(P().name || 'Jogador')}</b><button class="nbtn press" data-g="player">Mudar</button></div></div>
+    return `<div class="sec"><div class="sec-t">Você entra como</div><button class="idrow press" data-g="player">${(() => { const ac = /^#[0-9a-f]{6}$/i.test(P().accent || '') ? P().accent : '#ffad2a'; return `<span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(P())}</span>`; })()}<span class="idn"><b>${esc(P().name || 'Jogador')}</b><small>${/^Jogador \d+$/.test(P().name || '') ? 'Escolha seu nome, cor e ícone' : 'Mudar nome, cor e ícone'}</small></span><i class="chev">›</i></button></div>
       <div class="sec"><div class="room-btns" style="margin-top:0"><button class="rbtn press" data-g="create">${svg('<path d="M12 5v14M5 12h14"/>', 2.2)}<span>Criar sala</span></button>
       <button class="rbtn press" data-g="join">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>', 2)}<span>Entrar na sala</span></button></div>
       ${fsub(on ? (onlineOK() ? 'Quem cria recebe um código de 4 números. Os outros entram com o código ou lendo o QR.' : 'Modo online indisponível aqui. Abra o app pelo endereço do site.') : 'Sem internet: todos no mesmo Wi-Fi ou no roteador do celular de quem cria. A entrada é pelo QR, nos dois sentidos.')}</div>
@@ -8731,9 +8788,9 @@ function roomHTML(){
   }
   const host = NET.role === 'host';
   const gal = NET.gallery || (NET.secret ? null : Object.entries(NET.live).filter(([id]) => id !== myId()).map(([id, d]) => Object.assign({id}, d)));
-  return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><span>Código</span><b>${NET.code}</b><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${tvPeers().length ? 'Telão ✓' : 'Telão'}</button><button class="nbtn press" data-g="invite">Convidar</button></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
+  return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><div class="cbk"><span>Código da sala</span><b>${NET.code}</b></div><div class="cba"><button class="nbtn press" data-g="invite">${svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>', 2)}Convidar</button><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', 2)}${tvPeers().length ? 'Telão ligado' : 'Telão'}</button></div></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
       <div class="plist">${NET.roster.map(r => playerRow(r, false, host)).join('')}</div>
-      <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn press" data-g="end">Encerrar sala</button>' : '<button class="nbtn press" data-g="leave">Sair da sala</button>'}</div></div>
+      <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn quiet press" data-g="end">Encerrar sala</button>' : '<button class="nbtn quiet press" data-g="leave">Sair da sala</button>'}</div></div>
     <div class="sec"><div class="sec-t">Rodada</div><div class="rsum" style="margin:0 0 10px">${esc(rodadaSummary())}</div>
       ${roundActs()}
       <div class="nv-row" style="margin-top:8px"><button class="nbtn press" data-g="gorodada">${host ? 'Opções da rodada' : 'Ver regras da rodada'}</button></div></div>
@@ -8812,9 +8869,11 @@ const BOT_WORDS = {A:'Abacaxi,Amarelo,Ana,Arara,Aracaju,Advogado,Arroz,Anel,Adid
 const SIM = {bots:[], iv:0, round:0};
 function devHTML(){
   const n = SIM.bots.filter(b => !b.dead).length;
+  const real = NET.role === 'host' && NET.mode !== 'sim';
   return `<div class="sec"><div class="sec-t">Laboratório</div>
-    ${n ? `${fsub(`Sala simulada com ${n} jogador${n > 1 ? 'es' : ''} de mentira.`)}<div class="nv-row"><button class="nbtn press" data-dev="add">+1 jogador</button><button class="nbtn pri press" data-dev="end">Encerrar simulação</button></div>`
-      : `${fsub('Abre uma sala de teste com jogadores automáticos. Eles digitam, marcam Pronto, respondem nos modos e reagem.')}<div class="nv-row"><button class="nbtn press" data-dev="3">3</button><button class="nbtn press" data-dev="5">5</button><button class="nbtn pri press" data-dev="8">8 jogadores</button></div>`}
+    ${n ? `${fsub(`${n} jogador${n > 1 ? 'es' : ''} de mentira ${real ? 'nesta sala' + (NET.mode === 'online' ? ' (o telão funciona normalmente)' : '') : 'na sala simulada'}.`)}<div class="nv-row"><button class="nbtn press" data-dev="add">+1 jogador</button><button class="nbtn pri press" data-dev="end">${real ? 'Tirar os de mentira' : 'Encerrar simulação'}</button></div>`
+      : real ? `${fsub('Põe jogadores automáticos na sua sala. Eles digitam, marcam Pronto, respondem e reagem, e aparecem no telão.')}<div class="nv-row"><button class="nbtn press" data-dev="3">+3</button><button class="nbtn press" data-dev="5">+5</button><button class="nbtn pri press" data-dev="8">+8 jogadores</button></div>`
+      : `${fsub('Abre uma sala de teste com jogadores automáticos. Eles digitam, marcam Pronto, respondem nos modos e reagem. Com internet, a sala é de verdade: dá para ligar o telão.')}<div class="nv-row"><button class="nbtn press" data-dev="3">3</button><button class="nbtn press" data-dev="5">5</button><button class="nbtn pri press" data-dev="8">8 jogadores</button></div>`}
     <div class="nv-row" style="margin-top:8px"><button class="nbtn press" data-dev="log">Copiar registro da rede</button><button class="nbtn press" data-dev="off">Esconder laboratório</button></div></div>`;
 }
 let verTaps = 0, verT = 0;
@@ -8835,7 +8894,16 @@ sheetBody.addEventListener('click', e => {
   simStart(+v); syncSheet();
 });
 function simStart(n){
+  if (NET.role === 'host'){ for (let i = 0; i < n; i++) setTimeout(simAddBot, 250 + i * 380); toast(`Entrando ${n} jogadores de mentira`); return; }
   if (NET.role){ toast('Saia da sala atual antes de simular'); return; }
+  // com internet a simulação vira uma sala de verdade: o telão e outros celulares podem entrar junto
+  if (onlineOK()){
+    createRoomOnline(); if (NET.role !== 'host') return;
+    nvClose(); SIM.bots = []; SIM.round = 0; NET.scores = {};
+    for (let i = 0; i < n; i++) setTimeout(simAddBot, 250 + i * 380);
+    toast(`Sala ${NET.code} com ${n} jogadores de mentira`);
+    return;
+  }
   NET.role = 'host'; NET.mode = 'sim'; NET.code = 'SIM'; NET.feed = []; NET.hostName = P().name || 'Anfitrião'; NET.scores = {}; NET.phase = 'writing'; NET.gallery = null; NET.live = {};
   roomAwake(true); SIM.bots = []; SIM.round = 0;
   pushRoster();
@@ -8845,11 +8913,15 @@ function simStart(n){
 }
 function simEnd(){
   clearInterval(SIM.iv); SIM.iv = 0;
-  SIM.bots.forEach(b => botKill(b)); SIM.bots = [];
+  const bots = SIM.bots; SIM.bots = [];
+  bots.forEach(b => { botKill(b); if (NET.peers.get(b.card.id) === b.pe) NET.peers.delete(b.card.id); if (G && G.ans) delete G.ans[b.card.id]; });
   if (NET.mode === 'sim' && NET.role === 'host') endRoom();
+  else if (NET.role === 'host'){ pushRoster(); if (G) gPush(); }
 }
+/* os de mentira também entram numa sala de verdade (com internet ou por QR): dá para testar o telão e os celulares juntos */
 function simAddBot(){
-  if (NET.mode !== 'sim') return;
+  if (NET.role !== 'host') return;
+  if (!SIM.iv) SIM.iv = setInterval(simPulse, 1500);
   const used = new Set(SIM.bots.map(b => b.card.name)), name = BOT_NAMES.find(x => !used.has(x)) || ('Bot ' + (SIM.bots.length + 1));
   const ik = Object.keys(ICONS);
   const bot = {t:[], dead:false, key:'', ans:{}, voted:{}};
@@ -8860,7 +8932,7 @@ function simAddBot(){
   botThink(bot);
 }
 function botKill(b){ b.dead = true; b.t.forEach(clearTimeout); b.t = []; if (b.pe) b.pe.open = false; }
-const botLater = (b, ms, f) => { b.t.push(setTimeout(() => { if (!b.dead && NET.mode === 'sim') f(); }, ms)); };
+const botLater = (b, ms, f) => { b.t.push(setTimeout(() => { if (!b.dead && NET.role === 'host') f(); }, ms)); };
 const botSend = (b, m) => { if (!b.dead && b.pe.open) hostMsg(b.pe, m); };
 const brnd = (a, z) => a + Math.random() * (z - a);
 function botSnap(b){
@@ -8925,7 +8997,7 @@ function botThink(b){
 }
 /* pulso: mantém os de mentira "vivos" e percebe rodada nova */
 function simPulse(){
-  if (NET.mode !== 'sim' || NET.role !== 'host'){ clearInterval(SIM.iv); return; }
+  if (NET.role !== 'host' || !SIM.bots.some(b => !b.dead)){ clearInterval(SIM.iv); SIM.iv = 0; return; }
   for (const b of SIM.bots) if (!b.dead){ b.pe.seen = Date.now(); botThink(b); }
 }
 /* ================= viewport / início ================= */
