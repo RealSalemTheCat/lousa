@@ -1296,6 +1296,8 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .mpill{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;background:rgba(22,22,25,.94);border:1px solid var(--line2);color:var(--tx);font-size:13px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.4);white-space:nowrap;max-width:92vw;animation:rbarin .4s cubic-bezier(.3,1.5,.5,1)}
 .mpill svg{width:18px;height:18px;color:#3fb6ff}.mpill b{color:var(--accent)}
 body.inmode .dock{visibility:hidden}
+/* quadro coberto pela tela de um jogo: nada do relógio dele fica animando escondido */
+body.inmode .timer svg{animation:none}body.inmode .trim .fg{transition:none}
 @media (max-width:760px){body.covered .stage{visibility:hidden}body.covered .stage .bgfx::before,body.covered .stage .bgfx::after,body.covered .stage .scan,body.covered .stage .scan::before,body.covered .stage .txt{animation-play-state:paused}}
 
 /* estilos de balão */
@@ -4010,11 +4012,13 @@ function bigTick(sec){
   if (tRule('tBig') === false || sec > 5 || sec <= 0) return;
   bigEl.textContent = sec; replay(bigEl, 'go');
 }
-function timerLooks(left){
-  rimShow(left, false);
-  const tl = tRule('tPill') !== false; if (tl !== timerLine){ timerLine = tl; render(); }
+function timerLooks(left, covered){
   const pill = tRule('tPill') !== false, fuse = !!tRule('tFuse'), edge = !!tRule('tEdge');
-  timerEl.classList.toggle('ghost', !pill);
+  if (!covered){
+    rimShow(left, false);
+    if (pill !== timerLine){ timerLine = pill; render(); }
+    timerEl.classList.toggle('ghost', !pill);
+  }
   const fHid = fuseEl.hidden;
   fuseEl.hidden = !fuse || !TM.run || presenting;
   if (fuse && TM.run){
@@ -4026,18 +4030,26 @@ function timerLooks(left){
   return edge;
 }
 function edgePulse(k){ edgeEl.style.setProperty('--k', k.toFixed(2)); replay(edgeEl, 'pulse'); }
+const setTx = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+/* só troca o conteúdo quando ele mudou de fato (refazer igual recriava elementos e reiniciava animações a cada aviso da sala) */
+const setHTML = (el, h) => { if (el && el._h !== h){ el._h = h; el.innerHTML = h; } };
 function tickTimer(){
   const left = TM.end - performance.now();
-  timerLooks(left);
-  timerEl.querySelector('span').textContent = fmtT(left);
-  if (win === 'game' || win === 'room'){ const tv = sheetBody.querySelector('#tVal, .bigtime'); if (tv) tv.textContent = fmtT(Math.max(0, left)); }
-  const mtm = document.getElementById('mTime'); if (mtm) mtm.textContent = fmtT(Math.max(0, left));
+  // com a tela de um jogo na frente, o relógio do quadro (escondido atrás) não é atualizado:
+  // medir o quadro a cada 200 ms forçava a página inteira a se recalcular e travava o teclado do iPhone
+  const covered = document.body.classList.contains('inmode');
+  timerLooks(left, covered);
+  if (!covered) setTx(timerEl.querySelector('span'), fmtT(left));
+  if (win === 'game' || win === 'room'){ setTx(sheetBody.querySelector('#tVal, .bigtime'), fmtT(Math.max(0, left))); }
+  setTx(document.getElementById('mTime'), fmtT(Math.max(0, left)));
   const mb = document.getElementById('mBar'); if (mb){ const s2 = Math.ceil(left/1000); mb.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, left / TM.dur)).toFixed(4)})`; mb.classList.toggle('warn', s2 <= 10 && s2 > 5); mb.classList.toggle('hot', s2 <= 5); }
-  const fg = timerEl.querySelector('.tr-fg');
-  if (fg) fg.style.strokeDashoffset = (62.83 * (1 - Math.max(0, left) / TM.dur)).toFixed(2);
   const sec = Math.ceil(left/1000);
-  timerEl.classList.toggle('hot', left > 0 && sec <= 5);
-  timerEl.classList.toggle('warn', sec <= 10 && sec > 5);
+  if (!covered){
+    const fg = timerEl.querySelector('.tr-fg');
+    if (fg) fg.style.strokeDashoffset = (62.83 * (1 - Math.max(0, left) / TM.dur)).toFixed(2);
+    timerEl.classList.toggle('hot', left > 0 && sec <= 5);
+    timerEl.classList.toggle('warn', sec <= 10 && sec > 5);
+  }
   if (sec !== TM.lastSec && sec > 0){ const first = TM.lastSec === -1, prev = TM.lastSec; TM.lastSec = sec;
     if (sec === 60 && prev === 61 && TM.dur >= 90000) oneMinute(); timerTick(sec); if (!first || sec <= 5) bigTick(sec); }
   if (left <= 0) timerDone();
@@ -5251,11 +5263,17 @@ function cxOneMeta(){
 }
 function cxGo(i, dir){ MV.cxi = (i + 10) % 10; cxOneShow(dir); }
 let cxAnsT = 0;
+function cxSaveAns(){
+  clearTimeout(cxAnsT); cxAnsT = 0; if (!G || G.mode !== 'con') return;
+  act({t:'ans', a: MV.cxa});
+  try{ localStorage.setItem('lousa.cxa', JSON.stringify({k: MV.cxk, a: MV.cxa})); }catch(_){}
+}
+addEventListener('pagehide', () => { if (cxAnsT) cxSaveAns(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && cxAnsT) cxSaveAns(); });
 function cxInput(i, v){
   MV.cxa[i] = v; myStatus('typing', 3000);
-  clearTimeout(cxAnsT); cxAnsT = setTimeout(() => act({t:'ans', a: MV.cxa}), 700);
-  try{ localStorage.setItem('lousa.cxa', JSON.stringify({k: MV.cxk, a: MV.cxa})); }catch(_){}
-  const f = $('#cxFill'); if (f) f.textContent = `${MV.cxa.filter(x => x.trim()).length}/10 conexões`;
+  clearTimeout(cxAnsT); cxAnsT = setTimeout(cxSaveAns, 700);
+  setTx($('#cxFill'), `${MV.cxa.filter(x => x.trim()).length}/10 conexões`);
   const p = modeEl.querySelector(`.cxpair[data-i="${i}"]`);
   if (p){ const was = p.classList.contains('done'), now = !!v.trim(); p.classList.toggle('done', now); if (now && !was) p.querySelector('.cxn').animate([{transform:'scale(.3)'}, {transform:'scale(1.3)'}, {transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)'}); cxWarn(p, i, v); }
   else { cxWarn($('#cxCard'), i, v); cxOneMeta(); }
@@ -5497,6 +5515,16 @@ function cxClick(e){
   if (map[k]){ act(map[k]); return true; }
   return false;
 }
+/* campos em lista (Adedonha, Conexões): o próximo campo é trazido à vista ANTES de receber o foco.
+   Assim o iPhone não precisa rolar nada sozinho; quando ele e o app rolavam ao mesmo tempo, a tela pulava e o teclado engasgava. */
+function fieldInView(i, box){
+  const mb = i.closest('.mb'), a = i.closest(box) || i; if (!mb) return;
+  const r = a.getBoundingClientRect(), m = mb.getBoundingClientRect();
+  if (r.bottom > m.bottom - 8) mb.scrollTop += r.bottom - m.bottom + 12; else if (r.top < m.top + 8) mb.scrollTop -= m.top - r.top + 12;
+}
+function focusField(nx, box){ fieldInView(nx, box); try{ nx.focus({preventScroll:true}); }catch(_){ nx.focus(); } }
+// toque direto num campo ou setas do teclado do iPhone: confere de novo quando o teclado terminou de subir
+function fieldSettle(i, box){ setTimeout(() => { if (document.activeElement === i) fieldInView(i, box); }, 380); }
 // trocar de par no "um por vez" (setas, bolinhas, grade) não tira o foco do campo: o teclado continua aberto
 modeEl.addEventListener('mousedown', e => { if (G && G.mode === 'con' && e.target.closest('.cxnb,#cxDots button,#cxMini button') && document.activeElement && document.activeElement.id === 'cxIn') e.preventDefault(); });
 modeEl.addEventListener('input', e => {
@@ -5507,14 +5535,12 @@ modeEl.addEventListener('keydown', e => {
   const i = e.target.closest('[data-cxa]'); if (!i || e.key !== 'Enter' || !G || G.mode !== 'con') return;
   e.preventDefault();
   if (i.dataset.cxa === 'one'){ if (MV.cxi < 9) cxGo(MV.cxi + 1, 1); else i.blur(); return; }
-  const nx = modeEl.querySelector(`[data-cxa="${+i.dataset.cxa + 1}"]`); if (nx) nx.focus(); else i.blur();
+  const nx = modeEl.querySelector(`[data-cxa="${+i.dataset.cxa + 1}"]`); if (nx) focusField(nx, '.cxpair'); else i.blur();
 });
 modeEl.addEventListener('focusin', e => {
   const i = e.target.closest('[data-cxa]'); if (!i || i.dataset.cxa === 'one') return;
   // rola só a lista (não a página), depois que o teclado assentou
-  setTimeout(() => { if (document.activeElement !== i) return; const mb = i.closest('.mb'), a = i.closest('.cxpair'); if (!mb || !a) return;
-    const r = a.getBoundingClientRect(), m = mb.getBoundingClientRect();
-    if (r.bottom > m.bottom - 8) mb.scrollTop += r.bottom - m.bottom + 12; else if (r.top < m.top + 8) mb.scrollTop -= m.top - r.top + 12; }, 380);
+  fieldSettle(i, '.cxpair');
 });
 /* anfitrião: se algo travou (recarregou a página, timer perdido), o jogo segue sozinho */
 let cxWatchIv = 0;
@@ -5866,7 +5892,7 @@ function stopHTML(){
 }
 function stopPlayStatus(){
   const filled = G.final.filter((_, i) => String(MV.ans[i] || '').trim()).length, all = filled === G.final.length;
-  const f = $('#mFill'); if (f) f.textContent = `${filled}/${G.final.length} preenchidas`;
+  setTx($('#mFill'), `${filled}/${G.final.length} preenchidas`);
   const fu = $('#mFull'), others = (G.full || []).filter(id => id !== myId()), fk = others.join();
   if (fu && fu.dataset.k !== fk){ fu.dataset.k = fk; fu.innerHTML = others.length ? `${others.slice(0, 5).map(id => avChip(id)).join('')}<small>${others.length === 1 ? 'pronto' : 'prontos'}</small>` : ''; }
   const b = $('#stopBtn'); if (b) b.disabled = !all || G.phase !== 'play';
@@ -6456,23 +6482,29 @@ modeEl.addEventListener('click', e => {
 });
 modeEl.addEventListener('submit', e => { e.preventDefault(); const i = $('#catIn'); if (!i || !i.value.trim()) return; act({t:'catAdd', name: i.value}); i.value = ''; i.focus(); });
 let ansT = 0;
+function saveAns(){
+  clearTimeout(ansT); ansT = 0; if (!G || G.mode !== 'stop') return;
+  act({t:'ans', a: MV.ans});
+  try{ localStorage.setItem('lousa.ans', JSON.stringify({k: G.round + G.letter + (NET.code || ''), a: MV.ans})); }catch(_){}
+}
+// saiu do app no meio da digitação: o que foi escrito não se perde
+addEventListener('pagehide', () => { if (ansT) saveAns(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ansT) saveAns(); });
 modeEl.addEventListener('input', e => {
   const i = e.target.closest('[data-ans]'); if (!i) return;
   MV.ans[i.dataset.ans] = i.value; stopPlayStatus(); myStatus('typing', 3000);
-  clearTimeout(ansT); ansT = setTimeout(() => act({t:'ans', a: MV.ans}), 700);
-  try{ localStorage.setItem('lousa.ans', JSON.stringify({k: G.round + G.letter + (NET.code || ''), a: MV.ans})); }catch(_){}
+  // envio e cópia no aparelho juntos, quando a pessoa dá uma pausa (gravar a cada tecla pesava no iPhone)
+  clearTimeout(ansT); ansT = setTimeout(saveAns, 700);
 });
 // o campo em foco sempre fica à vista dentro da lista (inclusive ao voltar para uma categoria de cima)
 modeEl.addEventListener('focusin', e => {
   const i = e.target.closest('[data-ans]'); if (!i) return;
   // rola só a lista (não a página): no iPhone, rolar a página briga com o teclado e a tela treme
-  setTimeout(() => { if (document.activeElement !== i) return; const mb = i.closest('.mb'), a = i.closest('.ans'); if (!mb || !a) return;
-    const r = a.getBoundingClientRect(), m = mb.getBoundingClientRect();
-    if (r.bottom > m.bottom - 8) mb.scrollTop += r.bottom - m.bottom + 12; else if (r.top < m.top + 8) mb.scrollTop -= m.top - r.top + 12; }, 380);
+  fieldSettle(i, '.ans');
 });
 modeEl.addEventListener('keydown', e => {
   const i = e.target.closest('[data-ans]'); if (!i || e.key !== 'Enter') return;
-  e.preventDefault(); const nx = modeEl.querySelector(`[data-ans="${+i.dataset.ans + 1}"]`); if (nx) nx.focus(); else i.blur();
+  e.preventDefault(); const nx = modeEl.querySelector(`[data-ans="${+i.dataset.ans + 1}"]`); if (nx) focusField(nx, '.ans'); else i.blur();
 });
 
 
@@ -7317,14 +7349,14 @@ function updateRoomUI(){
   const ic = sb.querySelector('svg');
   if (!ic.dataset.orig) ic.dataset.orig = ic.innerHTML;
   const want = roomWriting() ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : hostNewRoundBtn() ? '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5"/>' : ic.dataset.orig;
-  if (ic.innerHTML !== want) ic.innerHTML = want;
+  setHTML(ic, want);
   if (roomWriting()){
     const [r, n] = readyCount();
     const hostGo = NET.role === 'host' && NET.myReady;
-    lb.textContent = hostGo ? 'Revelar' : NET.myReady ? 'Esperando' : 'Pronto';
+    setTx(lb, hostGo ? 'Revelar' : NET.myReady ? 'Esperando' : 'Pronto');
     sb.classList.toggle('ready', NET.myReady && !hostGo);
     if (!cnt){ cnt = document.createElement('span'); cnt.className = 'cnt'; sb.appendChild(cnt); }
-    cnt.textContent = `${r}/${n}`;
+    setTx(cnt, `${r}/${n}`);
   } else { lb.textContent = hostNewRoundBtn() ? 'Nova rodada' : (NET.role === 'host' && !revTogether() && G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing') ? 'Conferir' : 'Mostrar'; sb.classList.remove('ready'); if (cnt) cnt.remove(); }
   if (hostTimerGate()){ lb.textContent = TM.paused ? 'Continuar' : 'Iniciar tempo'; if (cnt) cnt.remove(); }
   fitDock();
@@ -7333,13 +7365,13 @@ function updateRoomUI(){
   if (NET.role){
     const list = roomPlayers(), sh = list.slice(0, 2);
     rb.classList.add('in');
-    rb.innerHTML = `<span class="avs">${sh.map(r => { const c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a'; return `<i style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</i>`; }).join('')}</span><span class="rn">${list.length}</span><i class="ldot"></i>`;
-  } else { rb.classList.remove('in'); rb.innerHTML = svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.3a3 3 0 0 1 0 5.4M18 13.5a6 6 0 0 1 3 5.5"/>', 1.9) + '<span>Sala</span>'; }
+    setHTML(rb, `<span class="avs">${sh.map(r => { const c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a'; return `<i style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</i>`; }).join('')}</span><span class="rn">${list.length}</span><i class="ldot"></i>`);
+  } else { rb.classList.remove('in'); setHTML(rb, svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.3a3 3 0 0 1 0 5.4M18 13.5a6 6 0 0 1 3 5.5"/>', 1.9) + '<span>Sala</span>'); }
   updateReactBar();
   const sec = $('#secretBtn');
   sec.hidden = NET.role !== 'host';
   if (!sec.hidden){
-    sec.innerHTML = svg(NET.secret ? '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2.5 12S6 19 12 19a9.7 9.7 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>' : '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', 1.8) + `<span>Quadros dos outros</span><small>${NET.secret ? 'escondidos' : 'visíveis'}</small>`;
+    setHTML(sec, svg(NET.secret ? '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2.5 12S6 19 12 19a9.7 9.7 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>' : '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', 1.8) + `<span>Quadros dos outros</span><small>${NET.secret ? 'escondidos' : 'visíveis'}</small>`);
     sec.classList.toggle('on', !NET.secret);
     sec.setAttribute('aria-label', NET.secret ? 'Segredo ligado' : 'Prévias ao vivo');
   }
@@ -7375,10 +7407,10 @@ function renderScoreTag(){
     // no modo de jogo o placar vem do próprio jogo: peixes (menos é melhor) ou pontos
     const fl = G.mode === 'fluxo', ids = gAll(), val = id => fl ? (G.fish[id] || 0) : (G.totals[id] || 0);
     const me = val(myId()), pos = 1 + ids.filter(id => fl ? val(id) < me : val(id) > me).length;
-    el.hidden = false; el.textContent = `· ${pos}º · ${me} ${fl ? (me === 1 ? 'peixe' : 'peixes') : 'pts'}`;
+    el.hidden = false; setTx(el, `· ${pos}º · ${me} ${fl ? (me === 1 ? 'peixe' : 'peixes') : 'pts'}`);
   } else {
     el.hidden = !S.g.showScore;
-    el.textContent = S.g.showScore ? `· ${myScore()} pts` : '';
+    setTx(el, S.g.showScore ? `· ${myScore()} pts` : '');
   }
   updateRoomUI();
 }
