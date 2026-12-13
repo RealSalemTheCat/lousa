@@ -596,6 +596,179 @@ body.settings .bals:not(.demo){opacity:0}
 .mf .nbtn.pri{flex-grow:1.6}
 .mwait{flex:1;text-align:center;color:var(--tx3);font-size:13.5px;font-weight:600}
 .mcenter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+/* ---------- Conexões ---------- */
+.mode.cxm{--x0:#ff6b7d;--x1:#ffc53d;--x2:#efe9dd;--x3:#3fd3c6;--x4:#b993ff;--ok:#3ddc84;--no:#ff5d6c}
+.mode.cxm.cb{--x0:#d55e00;--x1:#f0e442;--x2:#f4f4f4;--x3:#56b4e9;--x4:#cc79a7}
+.cxm .mh .icon-btn.on{color:var(--accent)}
+.cxi{width:100%;height:100%;display:block}
+.cxsh{display:none;font-style:normal;font-size:10px;line-height:1;opacity:.75}
+.cxm.cb .cxsh{display:inline}
+.cxp{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:12px;font:800 14px/1.1 var(--uif);color:#121214;background:var(--c);white-space:nowrap;max-width:100%;min-width:0}
+.cxp i{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.13);color:#141416;padding:3px}
+.cxp b{overflow:hidden;text-overflow:ellipsis;font:inherit}
+.cxp .cxsh{margin-left:-2px}
+.cxp.sm{font-size:12.5px;padding:3px 9px 3px 3px;border-radius:9px;gap:5px}.cxp.sm i{width:21px;height:21px;border-radius:7px;padding:2.5px}
+.cxp.md{font-size:17px;padding:6px 13px 6px 6px;border-radius:13px;gap:8px}.cxp.md i{width:30px;height:30px;border-radius:9px;padding:4px}
+.cxp.lg{font-size:22px;padding:9px 18px 9px 9px;border-radius:16px;gap:10px}.cxp.lg i{width:40px;height:40px;border-radius:11px;padding:6px}
+.cxplus{color:var(--tx3);font:800 15px var(--uif);flex:none}
+.cxintro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.cxintro > i{width:34px;height:34px;border-radius:10px;background:var(--c);color:#141416;padding:6px}
+.cxintro p{flex-basis:100%;margin:8px 0 0;color:var(--tx2);font-size:13.5px;line-height:1.5}.cxintro p b{color:var(--tx)}
+.cxtq{display:flex;gap:6px;padding:0 0 12px}
+.cxtq button{flex:1;height:34px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font:700 13px var(--uif);color:var(--tx2)}
+.cxtq button.on{border-color:var(--accent);color:var(--accent)}
+/* rolagem */
+.cxroll{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.cxrow{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:7px 8px;border-radius:16px;border:1px dashed var(--line2)}
+.cxrow.on{border-style:solid;border-color:color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 9%,var(--panel))}
+.cxreel{flex:none;width:46px;height:46px;border-radius:12px;background:var(--c);overflow:hidden;position:relative}
+.cxstrip{position:absolute;left:0;top:0;width:46px}
+.cxstrip i{display:block;width:46px;height:46px;padding:8px;color:#141416}
+.cxreel::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgba(0,0,0,.28),transparent 30%,transparent 70%,rgba(0,0,0,.28));pointer-events:none}
+.cxw{flex:1;min-width:0}
+.cxwt{display:block;font:800 21px/1.1 var(--uif);min-height:23px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cxw small{display:block;font:700 10.5px var(--uif);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-top:3px}
+.cxrr{flex:none;width:40px;height:40px;border-radius:11px;background:var(--panel2);color:var(--tx3);padding:10px;opacity:0;pointer-events:none;transition:opacity .3s}
+.cxroll.ready .cxrr{opacity:1;pointer-events:auto}
+.cxsum{margin-top:12px;text-align:center;font:800 13px var(--uif);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.cxsum.on{opacity:1;transform:none}
+/* escrever: lista */
+.cxdice{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cxpair{display:block;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;transition:border-color .25s}
+.cxpair:focus-within{border-color:color-mix(in srgb,var(--accent) 65%,transparent)}
+.cxpp{display:flex;align-items:center;gap:6px;margin-bottom:8px;min-width:0}
+.cxpp .cxp{flex:0 1 auto}
+.cxn{margin-left:auto;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--tx3);font:800 12px var(--uif);background:var(--panel3)}
+.cxpair.done .cxn{color:#0c2a19;background:var(--ok);font-size:0}.cxpair.done .cxn::after{content:'✓';font-size:12px}
+.cxpair .txt-in,.cxir .txt-in{width:100%}
+.cxwarn{display:none;margin-top:6px;color:#ffb35c;font:600 12px/1.4 var(--uif)}
+.cxwarn.on{display:block}
+/* escrever: um por vez (o cartão usa a altura que sobra acima do teclado) */
+.cxone{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 16px 12px;overflow-y:auto;scrollbar-width:none}
+.cxone::-webkit-scrollbar{display:none}
+.cxdots{display:flex;gap:5px;justify-content:center;margin:2px 0 12px;flex:none}
+.cxdots button{width:22px;height:6px;border-radius:3px;background:var(--panel3);transition:background .25s,transform .25s}
+.cxdots button.f{background:color-mix(in srgb,var(--ok) 70%,transparent)}
+.cxdots button.cur{background:var(--accent);transform:scaleY(1.5)}
+.cxcard{flex:none;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+.cxfq{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+.cxamp{font:800 22px 'Bricolage Grotesque',var(--uif);color:var(--tx3)}
+.cxq{color:var(--tx3);font:600 13px var(--uif)}
+.cxir{display:flex;align-items:center;gap:8px;width:100%}
+.cxir .txt-in{flex:1;min-width:0;text-align:center;font-size:19px;height:54px}
+.cxnb{flex:none;width:44px;height:54px;border-radius:12px;border:1px solid var(--line);background:var(--panel3);font:800 22px var(--uif);color:var(--tx2)}
+.cxck{text-align:center;color:var(--tx3);font:700 11.5px var(--uif);letter-spacing:.12em;text-transform:uppercase;margin:12px 0 0;flex:none}
+.cxmini{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;flex:none}
+.cxmini button{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:11px;background:var(--panel2);border:1px solid transparent;font:600 12.5px var(--uif);color:var(--tx2);min-width:0;text-align:left}
+.cxmini button.cur{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.cxmini .ii{flex:none;display:flex;gap:2px}
+.cxmini .ii i{width:19px;height:19px;border-radius:6px;background:var(--c);color:#141416;padding:2.5px}
+.cxmini .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cxmini button.e .t{color:var(--tx3);opacity:.7}
+.mode.kbo .cxone{overflow:hidden;padding-bottom:8px}
+.mode.kbo .cxcard{flex:1;container-type:size}
+.mode.kbo .cxmini,.mode.kbo .cxck,.mode.kbo .cxwf{display:none}
+.mode.kbo.cxm .mh{padding-bottom:4px}
+@container (max-height:270px){ .cxfq .cxp.lg{font-size:18px;padding:6px 13px 6px 6px;gap:8px}.cxfq .cxp.lg i{width:32px;height:32px;padding:5px} .cxcard .cxq{display:none} .cxamp{font-size:17px} .cxfq{gap:4px} }
+@container (max-height:200px){ .cxfq{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px} .cxfq .cxp.lg{font-size:15px;padding:4px 10px 4px 4px}.cxfq .cxp.lg i{width:26px;height:26px;padding:3px} .cxamp{font-size:14px} }
+/* revelação */
+.cxrv{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.cxpb{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px 10px;flex:none;min-width:0}
+.cxpb .cxp{min-width:0;flex:0 1 auto}
+.cxstage{position:relative;flex:none;height:212px;margin:0 16px;border-radius:22px;background:radial-gradient(90% 80% at 50% 45%,#232327,var(--panel) 70%);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.cxord{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px;z-index:2}
+.cxo{position:relative;display:grid;opacity:.35;transition:opacity .3s,transform .3s}
+.cxo .mav{width:24px;height:24px;font-size:10px;box-shadow:0 0 0 2px var(--panel)}
+.cxo .mav svg{width:58%;height:58%}
+.cxo.done{opacity:.85}
+.cxo.cur{opacity:1;transform:scale(1.2)}.cxo.cur .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
+.cxo.va,.cxo.vy,.cxo.vn{opacity:1}.cxo.vp{opacity:.4}
+.cxo.va .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
+.cxo::after{position:absolute;right:-5px;bottom:-5px;width:13px;height:13px;border-radius:50%;display:grid;place-items:center;font:900 8.5px/1 var(--uif);box-shadow:0 0 0 2px var(--panel)}
+.cxo.vy::after{content:'✓';background:var(--ok);color:#0c2a19}
+.cxo.vn::after{content:'✕';background:var(--no);color:#2a0c0c}
+.cxo.va::after{content:'🎤';background:var(--panel2);font-size:8px}
+.cxmore{height:22px;padding:0 7px;border-radius:11px;background:var(--panel3);color:var(--tx2);font:800 11px/22px var(--uif)}
+.cxfocus{position:relative;width:calc(100% - 36px);height:120px;margin-top:20px;perspective:900px}
+.cxfc{position:absolute;inset:0;transform-style:preserve-3d}
+.cxfc > div{position:absolute;inset:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:10px;overflow:hidden}
+.cxback{background:repeating-linear-gradient(135deg,#1c1c20 0 12px,#202025 12px 24px);border:1.5px dashed #3a3a42}
+.cxback b{font:800 17px var(--uif)}.cxback small{color:var(--tx3);font:600 12.5px var(--uif)}.cxback .mav{width:30px;height:30px}
+.cxfront{transform:rotateY(180deg);background:var(--panel2);border:1px solid #34343a;transition:border-color .3s,background-color .3s}
+.cxfront small{display:flex;align-items:center;gap:7px;color:var(--tx2);font:700 14px var(--uif)}
+.cxfront small .mav{width:24px;height:24px;font-size:10px}
+.cxans{position:relative;display:block;max-width:100%;font:800 34px/1.08 var(--uif);text-align:center;letter-spacing:-.01em}
+.cxans span{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.cxstrike{position:absolute;left:-4%;right:-4%;top:52%;height:4px;border-radius:2px;background:var(--no);transform:scaleX(0);transform-origin:0 50%}
+.cxsweep{position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(61,220,132,.35),transparent);opacity:0;pointer-events:none}
+.cxfront.ok{border-color:color-mix(in srgb,var(--ok) 70%,transparent);background:color-mix(in srgb,var(--ok) 8%,var(--panel2))}
+.cxfront.bad{border-color:color-mix(in srgb,var(--no) 60%,transparent)}
+.cxfront.bad .cxstrike{transform:scaleX(1)}.cxfront.bad .cxans span{opacity:.5}
+.cxfront.mt{border-color:color-mix(in srgb,var(--accent) 75%,transparent)}
+.cxstamp{position:absolute;right:11%;bottom:21%;z-index:3;padding:5px 12px;border-radius:10px;border:3px solid currentColor;background:rgba(14,14,15,.8);font:800 16px 'Bricolage Grotesque',var(--uif);letter-spacing:.05em;transform:rotate(-8deg);opacity:0;pointer-events:none}
+.cxstamp.ok{color:var(--ok)}.cxstamp.bad{color:var(--no)}
+.cxplus1{position:absolute;left:78%;top:30%;z-index:4;font:800 22px var(--uif);color:var(--ok);text-shadow:0 2px 10px rgba(0,0,0,.6);pointer-events:none}
+.cxred{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 55%,rgba(255,60,80,.38),rgba(255,60,80,.1) 55%,transparent 75%);opacity:0;pointer-events:none}
+.cxdust{position:absolute;z-index:3;width:6px;height:6px;border-radius:50%;background:#d8c9c2;pointer-events:none}
+.cxtally{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:var(--tx3);font:700 12px var(--uif);opacity:0;transition:opacity .25s}
+.cxtally.on{opacity:1}.cxtally b{color:var(--tx)}
+.cxnote{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:30px 22px 10px;color:var(--tx2);font:600 13.5px/1.45 var(--uif)}
+.cxnote b{font:800 22px var(--uif);color:var(--tx)}.cxnote p{margin:0}
+.cxlh{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 4px;font:700 12px var(--uif);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);flex:none}
+.cxlist{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;scrollbar-width:none;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
+.cxlist::-webkit-scrollbar{display:none}
+.cxlist .empty{color:var(--tx3);opacity:.6;font:600 13px var(--uif);text-align:center;padding:16px 0}
+.cxg{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);flex:none}
+.cxg.hold{opacity:0}
+.cxg .avs{display:flex;flex:none}.cxg .avs .mav{width:30px;height:30px;margin-left:-9px;box-shadow:0 0 0 3px var(--panel2)}.cxg .avs .mav:first-child{margin-left:0}
+.cxg .w{flex:1;min-width:0}
+.cxg .w small{display:block;color:var(--tx3);font:600 12px var(--uif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxg .w b{display:block;font:800 19px/1.15 var(--uif);overflow:hidden;text-overflow:ellipsis}
+.cxg .pts{flex:none;text-align:right;font:800 17px var(--uif);font-variant-numeric:tabular-nums;color:var(--ok)}
+.cxg.m{border-color:color-mix(in srgb,var(--accent) 75%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 16%,var(--panel2)),var(--panel2) 75%)}
+.cxg.m .pts{color:var(--accent)}
+.cxg .glow{position:absolute;inset:-2px;border-radius:18px;box-shadow:0 0 0 2px var(--accent),0 0 26px 3px rgba(255,173,42,.5);opacity:0;pointer-events:none}
+.cxg .mtag{position:absolute;left:12px;top:-10px;padding:2px 7px;border-radius:6px;background:var(--accent);color:#1a1205;font:800 10.5px var(--uif);letter-spacing:.08em;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.cxg.mine{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+.cxg.no .w b{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:2px;color:var(--tx3)}
+.cxg.no .pts{color:var(--tx3);font-size:13px}
+.cxg.no .mtag{background:var(--sf3,#333);color:var(--tx3);box-shadow:none}.cxg.m.no{border-color:var(--line,#333);background:var(--sf2,#1c1c1c)}.cxg.no .glow{display:none}
+.cxg.sel{border-color:var(--accent)}
+.cxlist.picking .cxg{cursor:pointer}
+.cxlist.picking .cxg:not(.src){animation:cxpick 1.2s ease-in-out 3}
+@keyframes cxpick{50%{transform:scale(1.02)}}
+.cxg.src{outline:2px dashed var(--accent);outline-offset:2px}
+.cxctl{display:flex;gap:6px;flex-basis:100%;padding-left:40px}
+.cxctl button{height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel3);font:700 12.5px var(--uif);color:var(--tx2)}
+.cxctl button.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.cxctl button.bad{color:var(--no);border-color:color-mix(in srgb,var(--no) 50%,transparent)}
+.cxvb{flex:1;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);font:800 16px var(--uif);transition:background-color .15s,border-color .15s,transform .14s var(--spring)}
+.cxvb.no{color:var(--no);border-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.cxvb.yes{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.cxvb.no.on{background:var(--no);color:#2a0c0c}.cxvb.yes.on{background:var(--ok);color:#0c2a19}
+.cxm .mf{position:relative}
+.cxm .mf .cxjn{flex:none;max-width:none}
+.cxm .mf .mwait.cxl{text-align:left}
+.cxdef b{color:var(--tx)}
+.cxbar{position:absolute;left:0;top:-1px;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;animation:cxbar linear forwards}
+@keyframes cxbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.cxfly{position:absolute;z-index:30;pointer-events:none;border-radius:18px;background:var(--panel2);border:1px solid #34343a;display:grid;place-items:center;font:800 30px var(--uif);color:var(--tx);overflow:hidden;white-space:nowrap}
+.cxfly.no{color:var(--tx3);text-decoration:line-through;text-decoration-color:var(--no)}
+.cxfx{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.cxflash{position:absolute;inset:0;background:radial-gradient(circle at var(--sx,50%) var(--sy,30%),rgba(255,173,42,.4),rgba(255,120,40,.12) 45%,transparent 70%);opacity:0}
+.cxmt{position:absolute;left:var(--sx,50%);top:var(--sy,30%);display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%)}
+.cxmt .ttl{display:flex;font:800 62px/1 'Bricolage Grotesque',var(--uif);color:#fff}
+.cxmt .ttl i{font-style:normal;display:inline-block;opacity:0;text-shadow:0 4px 0 #b8640a,0 0 34px rgba(255,173,42,.8)}
+.cxmt .ttl i:nth-child(odd){color:#ffd27a}
+.cxmt .x{margin-top:8px;padding:6px 16px;border-radius:999px;background:var(--accent);color:#1a1205;font:800 18px var(--uif);opacity:0;white-space:nowrap}
+.cxmt .who{display:flex;margin-top:10px;opacity:0}.cxmt .who .mav{width:30px;height:30px;margin-left:-8px;box-shadow:0 0 0 3px var(--ui)}.cxmt .who .mav:first-child{margin-left:0}
+.cxcf{position:absolute;width:8px;height:12px;border-radius:2px}
+/* placar */
+.cxstar{flex:none;color:var(--accent);font:800 12px var(--uif);margin-left:-4px}
+.cxsoul{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.cxsoul .avs{display:flex}.cxsoul .avs .mav{width:32px;height:32px}.cxsoul .avs .mav + .mav{margin-left:-9px}
+.cxsoul b{display:block;font:800 15px var(--uif)}.cxsoul small{display:block;color:var(--tx3);font:600 12.5px/1.4 var(--uif);margin-top:2px}
+.cxbest{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);color:var(--tx2);font:600 13px/1.45 var(--uif)}.cxbest b{color:var(--tx)}
 .mtabs{margin-bottom:12px}
 .madd{display:flex;gap:8px}.madd .txt-in{flex:1}.madd .nbtn{flex:none}
 .cats{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -3635,7 +3808,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 54')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 55')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3912,6 +4085,7 @@ function timerDone(){
   fuseEl.hidden = true; if (tRule('tEdge')) edgePulse(1.4);
   setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; render(); } }, 2600);
   if (G && G.mode === 'stop'){ if (NET.role === 'host' && G.phase === 'play') stopNow(null); if (win) syncSheet(); return; }
+  if (G && G.mode === 'con'){ if (NET.role === 'host' && G.phase === 'write') cxCollect(); if (win) syncSheet(); return; }
   const te = NET.role && revModeNow() === 'timer' ? 'reveal' : (S.g.tEnd || 'reveal'), lw = S.g.lockW || 'all';
   if (!NET.role){ if (te === 'reveal' && !presenting) present(); else if (te === 'lock') setLock(lw); }
   else if (NET.role === 'host' && NET.phase === 'writing'){
@@ -4191,7 +4365,7 @@ function balloon(pl, kind, demo){
   // nas telas dos modos (respostas, votação, conferência) os avisos de "escrevendo" só atrapalham: ficam só no histórico
   if (!demo && (presenting || document.body.classList.contains('inmode')) && ['typing','drawing','erasing','idle','unready'].includes(kind)) return;
   // nas telas de preparação, correção e placar, "terminou" não quer dizer nada: só entra e sai
-  if (!demo && document.body.classList.contains('inmode') && kind === 'ready' && !(G && ((G.mode === 'fluxo' && G.phase === 'write') || (G.mode === 'stop' && G.phase === 'play')))) return;
+  if (!demo && document.body.classList.contains('inmode') && kind === 'ready' && !(G && ((G.mode === 'fluxo' && G.phase === 'write') || (G.mode === 'stop' && G.phase === 'play') || (G.mode === 'con' && G.phase === 'write')))) return;
   const bf = S.g.balF ?? 2, key = pl.id + kind, now = performance.now();
   if (presenting || (bf === 0 && !demo)) return;
   if (bf === 1 && !demo && !['join','leave','ready','kick','dispute','show'].includes(kind)) return;
@@ -4328,10 +4502,11 @@ function startMode(kind){
     const book = G && G.mode === 'stop' && G.book ? G.book : {v:{}, u:{}, sep:{}, g:0}; book.g++;
     G = {mode:'stop', phase:'setup', cats, out: sv ? sv.out.slice() : ['K','W','X','Y'], lv:{}, cfg: Object.assign({ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip'}, sv && sv.cfg), used:[], round:0, totals:{}, swap:[], swapped:0, book, stats:{}};
   }
+  if (kind === 'con') G = {mode:'con', phase:'setup', cfg: Object.assign({}, CX_DEF, sv && sv.cfg), round:0, totals:{}, stars:{}, used:{}, mates:{}, base:[0, 0, 0, 0, 0]};
   if (kind === 'fluxo') G = {mode:'fluxo', phase:'setup', cfg: Object.assign({pool: Math.max(12, n * 6), tie:'none'}, sv && sv.cfg, {uniq2: !!(sv && sv.cfg && sv.cfg.uniq2v2)}), fish:{}, round:0, left:0};
   modeMin = false; closeSheet(); gPush();
 }
-function endMode(){ if (NET.role !== 'host') return; if (G && G.mode === 'stop' && TM.run) stopTimer(); G = null; gPush(); }
+function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con') && TM.run) stopTimer(); clearTimeout(cxT); G = null; gPush(); }
 /* regras perenes: o anfitrião não precisa configurar tudo de novo na próxima partida */
 function saveModeRules(){
   if (!G || NET.role !== 'host') return;
@@ -4339,6 +4514,7 @@ function saveModeRules(){
   if (G.mode === 'stop'){ const inc = stopCats().map(c => c.id);
     m.stop = {cfg: G.cfg, out: lettersOut().filter(L => (G.lf || {})[L] !== 'in'), cats: G.cats.map(c => ({id: c.id, name: c.name, st: c.st, def: inc.includes(c.id)}))}; }
   if (G.mode === 'fluxo') m.fluxo = {cfg: G.cfg};
+  if (G.mode === 'con') m.con = {cfg: G.cfg};
   save();
 }
 
@@ -4346,6 +4522,7 @@ function saveModeRules(){
 function gameAct(from, a){
   if (!G || NET.role !== 'host' || !a) return;
   const host = from === myId(), n = gPlayers().length;
+  if (G.mode === 'con'){ cxAct(from, a, host); return; }
   if (G.mode === 'stop'){
     if (a.t === 'catAdd' && G.phase === 'setup'){
       const name = String(a.name || '').trim().slice(0, 40); if (!name) return;
@@ -4738,6 +4915,643 @@ function fluxoAfterReveal(list){
   G.groups = fluxoGroups(list); G.fov = {}; G.phase = 'judge'; gPush();
 }
 
+/* ================= Conexões: 5 dados de cores, 10 pares de categorias ================= */
+/* cada cor tem 2 dados (6 faces) e cada face tem frente e verso, como as cartelas do jogo de caixa.
+   rodada 1: um dado de cada cor, frente · 2: o mesmo, verso · 3: o outro dado, frente · 4: verso · depois recomeça */
+const CX_IC = {"run-fast":"<path d=\"M16.5 5.5a2 2 0 0 0 2-2a2 2 0 0 0-2-2a2 2 0 0 0-2 2a2 2 0 0 0 2 2m-3.6 13.9l1-4.4l2.1 2v6h2v-7.5l-2.1-2l.6-3A7.3 7.3 0 0 0 22 13v-2c-1.76.03-3.4-.89-4.3-2.4l-1-1.6c-.36-.6-1-1-1.7-1c-.3 0-.5.1-.8.1L9 8.3V13h2V9.6l1.8-.7l-1.6 8.1l-4.9-1l-.4 2zM4 9a1 1 0 0 1-1-1a1 1 0 0 1 1-1h3v2zm1-4a1 1 0 0 1-1-1a1 1 0 0 1 1-1h5v2zm-2 8a1 1 0 0 1-1-1a1 1 0 0 1 1-1h4v2z\"/>","music":"<path d=\"M21 3v12.5a3.5 3.5 0 0 1-3.5 3.5a3.5 3.5 0 0 1-3.5-3.5a3.5 3.5 0 0 1 3.5-3.5c.54 0 1.05.12 1.5.34V6.47L9 8.6v8.9A3.5 3.5 0 0 1 5.5 21A3.5 3.5 0 0 1 2 17.5A3.5 3.5 0 0 1 5.5 14c.54 0 1.05.12 1.5.34V6z\"/>","castle":"<path d=\"M2 13h2v2h2v-2h2v2h2v-2h2v2h2v-5l3-3V1h2l4 2l-4 2v2l3 3v12H11v-3a2 2 0 0 0-2-2a2 2 0 0 0-2 2v3H2zm16-3c-.55 0-1 .54-1 1.2V13h2v-1.8c0-.66-.45-1.2-1-1.2\"/>","cellphone":"<path d=\"M17 19H7V5h10m0-4H7c-1.11 0-2 .89-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2\"/>","unicorn-variant":"<path d=\"M20 12v7l-3 1l-3-4.67c-.29-.44-1-.19-.92.34L14 23L4 18l.96-5.25C5.56 9.42 8.46 7 11.84 7H13l6-6l-2 6h3l-1.58 2.37C19.36 9.88 20 10.86 20 12\"/>","bike":"<path d=\"M5 20.5A3.5 3.5 0 0 1 1.5 17A3.5 3.5 0 0 1 5 13.5A3.5 3.5 0 0 1 8.5 17A3.5 3.5 0 0 1 5 20.5M5 12a5 5 0 0 0-5 5a5 5 0 0 0 5 5a5 5 0 0 0 5-5a5 5 0 0 0-5-5m9.8-2H19V8.2h-3.2l-1.94-3.27c-.29-.5-.86-.83-1.46-.83c-.47 0-.9.19-1.2.5L7.5 8.29C7.19 8.6 7 9 7 9.5c0 .63.33 1.16.85 1.47L11.2 13v5H13v-6.5l-2.25-1.65l2.32-2.35m5.93 13a3.5 3.5 0 0 1-3.5-3.5a3.5 3.5 0 0 1 3.5-3.5a3.5 3.5 0 0 1 3.5 3.5a3.5 3.5 0 0 1-3.5 3.5m0-8.5a5 5 0 0 0-5 5a5 5 0 0 0 5 5a5 5 0 0 0 5-5a5 5 0 0 0-5-5m-3-7.2c1 0 1.8-.8 1.8-1.8S17 1.2 16 1.2S14.2 2 14.2 3S15 4.8 16 4.8\"/>","human-male-female":"<path d=\"M7.5 2a2 2 0 0 1 2 2a2 2 0 0 1-2 2a2 2 0 0 1-2-2a2 2 0 0 1 2-2M6 7h3a2 2 0 0 1 2 2v5.5H9.5V22h-4v-7.5H4V9a2 2 0 0 1 2-2m10.5-5a2 2 0 0 1 2 2a2 2 0 0 1-2 2a2 2 0 0 1-2-2a2 2 0 0 1 2-2M15 22v-6h-3l2.59-7.59C14.84 7.59 15.6 7 16.5 7s1.66.59 1.91 1.41L21 16h-3v6z\"/>","movie-open":"<path d=\"m20.84 2.18l-3.93.78l2.74 3.54l1.97-.4zm-6.87 1.36L12 3.93l2.75 3.53l1.96-.39zm-4.9.96l-1.97.41l2.75 3.53l1.96-.39zm-4.91 1l-.98.19a2 2 0 0 0-1.57 2.35L2 10l4.9-.97zM2 10v10a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V10z\"/>","gift":"<path d=\"M9.06 1.93C7.17 1.92 5.33 3.74 6.17 6H3a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h9V8h2v3h9a1 1 0 0 0 1-1V8a2 2 0 0 0-2-2h-3.17C19 2.73 14.6.42 12.57 3.24L12 4l-.57-.78c-.63-.89-1.5-1.28-2.37-1.29M9 4c.89 0 1.34 1.08.71 1.71S8 5.89 8 5a1 1 0 0 1 1-1m6 0c.89 0 1.34 1.08.71 1.71S14 5.89 14 5a1 1 0 0 1 1-1M2 12v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-8h-9v8h-2v-8z\"/>","rocket-launch":"<path d=\"m13.16 22.19l-1.66-3.84c1.6-.58 3.07-1.35 4.43-2.27l-2.78 6.11m-7.5-9.69l-3.84-1.65l6.11-2.78a20 20 0 0 0-2.27 4.43M21.66 2.35S23.78 7.31 18.11 13c-2.2 2.17-4.58 3.5-6.73 4.34c-.74.28-1.57.1-2.12-.46l-2.13-2.13c-.56-.56-.74-1.38-.47-2.13C7.5 10.5 8.83 8.09 11 5.89C16.69.216 21.66 2.35 21.66 2.35M6.25 22H4.84l4.09-4.1c.3.21.63.36.97.45zM2 22v-1.41l4.77-4.78l1.43 1.42L3.41 22zm0-2.84v-1.41l3.65-3.65c.09.35.24.68.45.97zM16 6a2 2 0 1 0 0 4c1.11 0 2-.89 2-2a2 2 0 0 0-2-2\"/>","x-hat":"<path d=\"M7 17.6 9.9 10.4h7.2l2.4 7.2z\"/><path d=\"M10.6 8.7 12.3 4.4C13.1 2.5 15.6 1.7 18 3.2c-2 .1-2.9 1.3-2.6 3.4l.7 2.1z\"/><ellipse cx=\"12.8\" cy=\"19.2\" rx=\"10.2\" ry=\"2.6\"/><path d=\"M4.3 6.4l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\"/>","spider":"<path d=\"m21.29 16.71l1.42-1.42l-3.21-3.18l-3-.85l1.91-.26l4.19-3.2l-1.2-1.6l-3.81 2.85l-2.68.45l3.2-3.19L17 1.76l-2 .48l.86 3.45l-1.1 1.14a3 3 0 0 0-5.52 0L8.11 5.69L9 2.24l-2-.48l-1.11 4.55l3.2 3.19l-2.69-.45L2.6 6.2L1.4 7.8L5.6 11l1.86.31l-3 .85l-3.17 3.13l1.42 1.42l2.79-2.82l2.37-.67L4 16.54V22h2v-4.54l1.56-1.34a4.5 4.5 0 0 0 8.88 0L18 17.46V22h2v-5.46l-3.87-3.32l2.37.67Z\"/>","earth":"<path d=\"M17.9 17.39c-.26-.8-1.01-1.39-1.9-1.39h-1v-3a1 1 0 0 0-1-1H8v-2h2a1 1 0 0 0 1-1V7h2a2 2 0 0 0 2-2v-.41a7.984 7.984 0 0 1 2.9 12.8M11 19.93c-3.95-.49-7-3.85-7-7.93c0-.62.08-1.22.21-1.79L9 15v1a2 2 0 0 0 2 2m1-16A10 10 0 0 0 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2\"/>","star-shooting":"<path d=\"m18.09 11.77l1.47 6.33L14 14.74L8.44 18.1l1.46-6.33L5 7.5l6.47-.54L14 1l2.53 5.96L23 7.5zM2 12.43c.19 0 .38-.06.55-.17l3.2-2.11l-1.57-1.36l-2.73 1.8c-.461.3-.589.91-.29 1.41c.2.27.52.43.84.43m-.84 9.12c.2.29.52.45.84.45c.19 0 .38-.05.55-.16l4.11-2.71l.34-1.37l.31-1.45l-5.86 3.85c-.461.31-.589.93-.29 1.39m.29-6.17a1 1 0 0 0-.29 1.38c.2.3.52.45.84.45c.19 0 .38-.05.55-.16l5.42-3.55l.27-1.19l-.92-.81z\"/>","pine-tree":"<path d=\"M10 21v-3H3l5-5H5l5-5H7l5-5l5 5h-3l5 5h-3l5 5h-7v3z\"/>","slide":"<path d=\"M14.83 15.45c-.36-.55-.65-1.06-.92-1.53c-1.17-2.01-2.12-3.37-4.91-3.79V5.5C9 3.57 7.43 2 5.5 2S2 3.57 2 5.5V22h2v-2h3v2h2v-9.84c1.76.34 2.29 1.23 3.17 2.76c.29.51.61 1.05 1 1.64C15.41 19.92 17.67 22 22 22v-2c-3.47 0-5.2-1.6-7.17-4.55M5.5 4C6.33 4 7 4.67 7 5.5V10H4V5.5C4 4.67 4.67 4 5.5 4M4 18v-2h3v2zm3-4H4v-2h3z\"/>","elephant":"<path d=\"M19.5 15.5a.5.5 0 0 1-.5.5a.5.5 0 0 1-.5-.5v-7c0-1.93-2.07-3.5-4-3.5H6a4 4 0 0 0-4 4v10h4v-4h5v4h4v-4.5a.5.5 0 0 1 .5-.5a.5.5 0 0 1 .5.5V16a3 3 0 0 0 3 3a3 3 0 0 0 3-3v-2h-2.5z\"/>","book-open-variant":"<path d=\"M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5c-1.65 0-3.35.3-4.75 1.05c-.1.05-.15.05-.25.05c-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1c1.11-.35 2.33-.5 3.5-.5c1.95 0 4.05.4 5.5 1.5c1.45-1.1 3.55-1.5 5.5-1.5c1.17 0 2.39.15 3.5.5c.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5c-.1 0-.15 0-.25-.05c-1.4-.75-3.1-1.05-4.75-1.05c-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5c1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5c-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1c.91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99c1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24c-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99c1.04 0 1.88.08 2.5.24z\"/>","diamond-stone":"<path d=\"M16 9h3l-5 7m-4-7h4l-2 8M5 9h3l2 7m5-12h2l2 3h-3m-5-3h2l1 3h-4M7 4h2L8 7H5m1-5L2 8l10 14L22 8l-4-6z\"/>","hospital-box":"<path d=\"M18 14h-4v4h-4v-4H6v-4h4V6h4v4h4m1-7H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2\"/>","sail-boat":"<path d=\"m3 13.5l8-11.47V13.5zm9.5 0c1.35-3.75 1.17-8.79 0-12.5c4.76 1.54 8.4 7.4 8.46 12.5zm8.6 3.58c-.41.64-.89 1.19-1.45 1.66c-.65-.29-1.23-.74-1.69-1.24c-1.49 1.93-4.5 1.93-5.99 0c-1.47 1.93-4.5 1.93-5.97 0c-.5.5-1.05.95-1.7 1.24c-1.14-.94-2-2.28-2.3-3.74h19.94a6.4 6.4 0 0 1-.84 2.08M20.96 23q-1.59 0-3-.75c-1.84 1-4.15 1-5.99 0c-1.84 1-4.15 1-5.97 0c-1.23.69-2.64.8-4 .75v-2c1.41.05 2.77-.1 4-1c1.74 1.25 4.21 1.25 5.97 0c1.77 1.25 4.23 1.25 5.99 0c1.21.9 2.58 1.05 3.98 1v2z\"/>","airplane":"<path d=\"M20.56 3.91c.59.59.59 1.54 0 2.12l-3.89 3.89l2.12 9.19l-1.41 1.42l-3.88-7.43L9.6 17l.36 2.47l-1.07 1.06l-1.76-3.18l-3.19-1.77L5 14.5l2.5.37L11.37 11L3.94 7.09l1.42-1.41l9.19 2.12l3.89-3.89c.56-.58 1.56-.58 2.12 0\"/>","city":"<path d=\"M19 15h-2v-2h2m0 6h-2v-2h2M13 7h-2V5h2m0 6h-2V9h2m0 6h-2v-2h2m0 6h-2v-2h2m-6-6H5V9h2m0 6H5v-2h2m0 6H5v-2h2m8-6V5l-3-3l-3 3v2H3v14h18V11z\"/>","human-male-child":"<path d=\"M7 2c-1.1 0-2 .9-2 2s.9 2 2 2s2-.89 2-2s-.89-2-2-2M5 7c-1.11 0-2 .89-2 2v6h2v7h5V11.6l2.53 4.4h2.44L16 14.66V22h4v-5h1v-3c0-1.11-.89-2-2-2h-2.5c-.6 0-1.13.26-1.5.68c-.33.42-.68.88-1 1.32h-.31L10 7.66C9.84 7.38 9.22 7 8.5 7zm13 1c-.83 0-1.5.67-1.5 1.5S17.17 11 18 11s1.5-.67 1.5-1.5S18.83 8 18 8\"/>","palette":"<path d=\"M17.5 12a1.5 1.5 0 0 1-1.5-1.5A1.5 1.5 0 0 1 17.5 9a1.5 1.5 0 0 1 1.5 1.5a1.5 1.5 0 0 1-1.5 1.5m-3-4A1.5 1.5 0 0 1 13 6.5A1.5 1.5 0 0 1 14.5 5A1.5 1.5 0 0 1 16 6.5A1.5 1.5 0 0 1 14.5 8m-5 0A1.5 1.5 0 0 1 8 6.5A1.5 1.5 0 0 1 9.5 5A1.5 1.5 0 0 1 11 6.5A1.5 1.5 0 0 1 9.5 8m-3 4A1.5 1.5 0 0 1 5 10.5A1.5 1.5 0 0 1 6.5 9A1.5 1.5 0 0 1 8 10.5A1.5 1.5 0 0 1 6.5 12M12 3a9 9 0 0 0-9 9a9 9 0 0 0 9 9a1.5 1.5 0 0 0 1.5-1.5c0-.39-.15-.74-.39-1c-.23-.27-.38-.62-.38-1a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8\"/>","anchor":"<path d=\"M12 2a3 3 0 0 0-3 3a3 3 0 0 0 2 2.83V9H8v2h3v8.92c-.74-.13-1.5-.34-2.21-.65c-.74-.32-1.39-.71-1.97-1.18s-1.04-.98-1.38-1.54L7 15l-4-3v3c0 .97.27 1.88.82 2.72A8.2 8.2 0 0 0 6 19.95c.87.64 1.84 1.14 2.88 1.5c1.05.36 2.09.55 3.12.55s2.07-.2 3.12-.56c1.04-.36 2.01-.86 2.88-1.49c.92-.64 1.63-1.38 2.18-2.23c.55-.84.82-1.75.82-2.72v-3l-4 3l1.56 1.55c-.34.56-.8 1.07-1.38 1.54s-1.23.86-1.97 1.18c-.71.31-1.47.52-2.21.65V11h3V9h-3V7.82A3 3 0 0 0 15 5a3 3 0 0 0-3-3m0 2a1 1 0 0 1 1 1a1 1 0 0 1-1 1a1 1 0 0 1-1-1a1 1 0 0 1 1-1\"/>","pill":"<path d=\"m4.22 11.29l7.07-7.07a6.01 6.01 0 0 1 8.49 0c2.34 2.34 2.34 6.14 0 8.49l-7.07 7.07c-2.35 2.34-6.15 2.34-8.49 0a6.01 6.01 0 0 1 0-8.49m1.42 1.42a3.98 3.98 0 0 0-1.04 3.86l5.99-5.98l4.24 4.24l3.53-3.54a3.98 3.98 0 0 0 0-5.65a3.98 3.98 0 0 0-5.65 0z\"/>","x-pot":"<path d=\"M4.2 12.4h15.6v4.8a3.6 3.6 0 0 1-3.6 3.6H7.8a3.6 3.6 0 0 1-3.6-3.6z\"/><rect x=\"2.6\" y=\"9.6\" width=\"18.8\" height=\"2.2\" rx=\"1.1\"/><rect x=\"10\" y=\"8\" width=\"4\" height=\"2\" rx=\"1\"/><g stroke=\"currentColor\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M1.4 14h2M20.6 14h2\"/></g><g stroke=\"currentColor\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M8.4 7.4c-1.2-1.1-1.2-2.1 0-3.2s1.2-2.1 0-3M12.4 7.4c-1.2-1.1-1.2-2.1 0-3.2s1.2-2.1 0-3M16.4 7.4c-1.2-1.1-1.2-2.1 0-3.2s1.2-2.1 0-3\" transform=\"translate(-.4 .4)\"/></g>","drama-masks":"<path d=\"M8.11 19.45a6.95 6.95 0 0 1-4.4-5.1L2.05 6.54c-.24-1.08.45-2.14 1.53-2.37l9.77-2.07l.03-.01c1.07-.21 2.12.48 2.34 1.54l.35 1.67l4.35.93h.03c1.05.24 1.73 1.3 1.51 2.36l-1.66 7.82a6.993 6.993 0 0 1-8.3 5.38a6.9 6.9 0 0 1-3.89-2.34M20 8.18L10.23 6.1l-1.66 7.82v.03c-.57 2.68 1.16 5.32 3.85 5.89s5.35-1.15 5.92-3.84zm-4 8.32a2.96 2.96 0 0 1-3.17 1.39a2.97 2.97 0 0 1-2.33-2.55zM8.47 5.17L4 6.13l1.66 7.81l.01.03c.15.71.45 1.35.86 1.9c-.1-.77-.08-1.57.09-2.37l.43-2c-.45-.08-.84-.33-1.05-.69c.06-.61.56-1.15 1.25-1.31h.25l.78-3.81c.04-.19.1-.36.19-.52m6.56 7.06c.32-.53 1-.81 1.69-.66c.69.14 1.19.67 1.28 1.29c-.33.52-1 .8-1.7.64c-.69-.13-1.19-.66-1.27-1.27m-4.88-1.04c.32-.53.99-.81 1.68-.66c.67.14 1.2.68 1.28 1.29c-.33.52-1 .81-1.69.68c-.69-.17-1.19-.7-1.27-1.31m1.82-6.76l1.96.42l-.16-.8z\"/>","snowman":"<path d=\"M17 17a5 5 0 0 1-5 5a5 5 0 0 1-5-5c0-1.5.65-2.83 1.69-3.75C8.26 12.61 8 11.83 8 11v-.41L5.04 8.87l-.21-.16l-2.54.68l-.26-.96l2.21-.59l-1.98-1.15l.5-.87l1.98 1.15l-.59-2.22l.96-.25l.69 2.54l.24.1l2.69 1.55a3.9 3.9 0 0 1 1.49-1.27C9.5 6.87 9 6 9 5a3 3 0 0 1 3-3a3 3 0 0 1 3 3c0 1-.5 1.87-1.22 2.42c.6.29 1.11.73 1.49 1.27l2.69-1.55l.24-.1l.69-2.54l.96.25l-.59 2.22l1.98-1.15l.5.87l-1.98 1.15l2.21.59l-.26.96l-2.54-.68l-.21.16L16 10.59V11c0 .83-.26 1.61-.69 2.25C16.35 14.17 17 15.5 17 17\"/>","airballoon":"<path d=\"M11 23a2 2 0 0 1-2-2v-2h6v2a2 2 0 0 1-2 2zm1-22c.71 0 1.39.09 2.05.26C15.22 2.83 16 5.71 16 9c0 2.28-.38 4.37-1 7a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2c-.62-2.63-1-4.72-1-7c0-3.29.78-6.17 1.95-7.74C10.61 1.09 11.29 1 12 1m8 7c0 3.18-1.85 7.92-4.54 9.21C16.41 15.39 17 11.83 17 9s-.59-5.39-1.54-7.21C18.15 3.08 20 4.82 20 8M4 8c0-3.18 1.85-4.92 4.54-6.21C7.59 3.61 7 6.17 7 9s.59 6.39 1.54 8.21C5.85 15.92 4 11.18 4 8\"/>","shoe-sneaker":"<path d=\"M2 15s0-3 2-3c.68 0 1.46-.05 2.28-.18C7.2 12.54 8.5 13 10 13h.25l-1.69-1.71c.35-.11.69-.24 1.03-.38l1.91 1.91c.39-.08.75-.19 1.08-.32l-2.03-2.05c.3-.17.59-.34.88-.54L13.5 12c.3-.21.54-.44.75-.68l-2.03-2.03c.24-.22.48-.46.7-.71l1.87 1.87c.12-.31.21-.62.21-.95c0-.85-.45-1.61-1.16-2.22c.05-.09.11-.18.16-.28l1.53-.77c.85.94 2.61 1.61 4.72 1.74l.05.03h.7s1 1 1 4.5c0 .57 0 1.07-.04 1.5H19c-1.1 0-2.42.26-3.7.5c-1.18.26-2.4.5-3.3.5zm19 2s.58 0 .86-2H19c-2 0-5 1-7 1H2.28c.34.6.98 1 1.72 1z\"/>","human-cane":"<path d=\"M18 12.24V22h-.94v-9.76c0-.15-.06-.24-.13-.35a.42.42 0 0 0-.31-.13a.46.46 0 0 0-.35.13c-.09.11-.13.21-.13.35v.92h-.91v-.66c-.7-.17-1.33-.46-1.88-.87s-1.01-.89-1.39-1.44l-.35 1.2c-.11.42-.11.85-.11 1.29v.65l1.85 2.61V22H11.5v-4.66L9.82 15l-.17 3.25L6.86 22l-1.48-1.13l2.39-3.23v-4.96c0-.53.05-1.05.14-1.57l.34-1.57l-1.39.78v3.31H5v-4.4l5-2.83c.29-.14.59-.22.91-.22s.63.09.92.26c.32.18.56.44.74.79l.74 1.57c.29.58.73 1.07 1.33 1.46c.59.39 1.25.59 1.98.59c.38 0 .7.15.98.39c.28.26.4.59.4 1M12 2a2 2 0 0 1 2 2c0 1.11-.89 2-2 2a2 2 0 1 1 0-4\"/>","teddy-bear":"<path d=\"M15.75 19.13c-.83 0-1.5-.84-1.5-1.88c0-1.03.67-1.87 1.5-1.87s1.5.84 1.5 1.87c0 1.04-.67 1.88-1.5 1.88M12 11.25c-1.24 0-2.25-.84-2.25-1.87c0-1.04 1.01-1.88 2.25-1.88s2.25.84 2.25 1.88c0 1.03-1.01 1.87-2.25 1.87m-3.75 7.88c-.83 0-1.5-.84-1.5-1.88c0-1.03.67-1.87 1.5-1.87s1.5.84 1.5 1.87c0 1.04-.67 1.88-1.5 1.88M12 8.25c.41 0 .75.34.75.75s-.34.75-.75.75s-.75-.34-.75-.75s.34-.75.75-.75M18.75 12c-.32 0-.63.07-.91.2c-.48-.61-1.13-1.13-1.91-1.53c.57-.8.91-1.77.91-2.82v-.06c1.09-.23 1.91-1.2 1.91-2.37c0-1.33-1.09-2.42-2.42-2.42c-.69 0-1.33.29-1.75.75a4.81 4.81 0 0 0-5.16 0C9 3.29 8.36 3 7.67 3C6.34 3 5.25 4.09 5.25 5.42c0 1.16.82 2.13 1.9 2.37v.06c0 1.05.35 2.03.91 2.82c-.77.4-1.42.92-1.9 1.53A2.24 2.24 0 0 0 3 14.25c0 1.25 1 2.25 2.25 2.25h.06c-.04.24-.06.5-.06.75c0 2.07 1.34 3.75 3 3.75c1.01 0 1.9-.63 2.45-1.59c.42.06.85.09 1.3.09s.88-.03 1.3-.09c.55.96 1.44 1.59 2.45 1.59c1.66 0 3-1.68 3-3.75c0-.25-.02-.51-.06-.75h.06c1.25 0 2.25-1 2.25-2.25S20 12 18.75 12\"/>","x-tire":"<path fill-rule=\"evenodd\" d=\"M12 1.2a10.8 10.8 0 1 0 0 21.6a10.8 10.8 0 1 0 0-21.6zm0 4.6a6.2 6.2 0 1 1 0 12.4a6.2 6.2 0 1 1 0-12.4z\"/><circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"none\" stroke=\"#000\" stroke-opacity=\".0\"/><circle cx=\"12\" cy=\"12\" r=\"4.9\" stroke=\"currentColor\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"/><circle cx=\"12.00\" cy=\"8.90\" r=\".85\"/><circle cx=\"14.95\" cy=\"11.04\" r=\".85\"/><circle cx=\"13.82\" cy=\"14.51\" r=\".85\"/><circle cx=\"10.18\" cy=\"14.51\" r=\".85\"/><circle cx=\"9.05\" cy=\"11.04\" r=\".85\"/>","volume-high":"<path d=\"M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.84-5 6.7v2.07c4-.91 7-4.49 7-8.77s-3-7.86-7-8.77M16.5 12c0-1.77-1-3.29-2.5-4.03V16c1.5-.71 2.5-2.24 2.5-4M3 9v6h4l5 5V4L7 9z\"/>","skull-crossbones":"<path d=\"m15.8 18.5l6 1.6l-.4 1.9l-9.4-2.5L2.6 22l-.5-1.9l6-1.6L2 16.9l.5-1.9l9.4 2.5l9.4-2.5l.5 1.9zM18 8c0 1.8-.8 3.3-2 4.4V15h-2v-2h-1v2h-2v-2h-1v2H8v-2.6C6.8 11.3 6 9.8 6 8a6 6 0 0 1 6-6a6 6 0 0 1 6 6m-7-.5c0-.8-.7-1.5-1.5-1.5S8 6.7 8 7.5S8.7 9 9.5 9S11 8.3 11 7.5m2 3.5l-1-2l-1 2zm3-3.5c0-.8-.7-1.5-1.5-1.5S13 6.7 13 7.5S13.7 9 14.5 9S16 8.3 16 7.5\"/>","history":"<path d=\"M13.5 8H12v5l4.28 2.54l.72-1.21l-3.5-2.08zM13 3a9 9 0 0 0-9 9H1l3.96 4.03L9 12H6a7 7 0 0 1 7-7a7 7 0 0 1 7 7a7 7 0 0 1-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.9 8.9 0 0 0 13 21a9 9 0 0 0 9-9a9 9 0 0 0-9-9\"/>","sword":"<path d=\"M6.92 5H5l9 9l1-.94m4.96 6.06l-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12l-2.68 2.66l-1.41-1.41l1.42-1.42L3 7.75V3h4.75l8.92 8.92l1.42-1.42l1.41 1.41l-2.67 2.67l3.12 3.12c.4.4.4 1.03.01 1.42\"/>","tortoise":"<path d=\"M19.31 5.6c-1.22-.04-2.43.9-2.81 2.4c-.5 2-.5 2-1.5 3c-2 2-5 3-11 4c-1 .16-1.5.5-2 1c2 0 4 0 2.5 1.5L3 19h3l2-2c2 1 3.33 1 5.33 0l.67 2h3l-1-3s1-4 2-5s1 0 2 0s2-1 2-2.5C22 8 22 7 20.5 6c-.35-.24-.76-.38-1.19-.4M9 6a6 6 0 0 0-6 6c0 .6.13 1.08.23 1.6c5.92-.98 9.06-2.01 10.7-3.66l.5-.5A6.01 6.01 0 0 0 9 6\"/>","owl":"<path d=\"M12 16c.56.84 1.31 1.53 2.2 2L12 20.2L9.8 18c.89-.47 1.65-1.16 2.2-2m5-4.8a2 2 0 0 0-2 2a2 2 0 0 0 2 2a2 2 0 0 0 2-2a2 2 0 0 0-2-2m-10 0a2 2 0 0 0-2 2a2 2 0 0 0 2 2a2 2 0 0 0 2-2a2 2 0 0 0-2-2m10-2.5a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m-10 0a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4M2.24 1c1.76 3.7.49 6.46-.69 9.2c-.36.8-.55 1.63-.55 2.5a6 6 0 0 0 6 6c.21-.01.42-.02.63-.05l2.96 2.96L12 23l1.41-1.39l2.96-2.96c.21.03.42.04.63.05a6 6 0 0 0 6-6c0-.87-.19-1.7-.55-2.5C21.27 7.46 20 4.7 21.76 1c-2.64 2.06-6.4 3.69-9.76 3.7C8.64 4.69 4.88 3.06 2.24 1\"/>","home":"<path d=\"M10 20v-6h4v6h5v-8h3L12 3L2 12h3v8z\"/>","hand-back-right":"<path d=\"M13 24c-3.26 0-6.19-2-7.4-5l-3.03-7.63a1 1 0 0 1 1.24-1.32l.79.26c.56.19 1.02.61 1.24 1.16L7.25 15H8V3.25a1.25 1.25 0 0 1 2.5 0V12h1V1.25a1.25 1.25 0 0 1 2.5 0V12h1V2.75a1.25 1.25 0 0 1 2.5 0V12h1V5.75a1.25 1.25 0 0 1 2.5 0V16c0 4.42-3.58 8-8 8\"/>","knife":"<path d=\"M20.62 2c3.35 5.61-8.15 18.15-8.15 18.15L9.6 17.28L4.91 22l-2.14-2.14z\"/>","thermometer":"<path d=\"M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0m-3-9a1 1 0 0 1 1 1v3h-2V5a1 1 0 0 1 1-1\"/>","hammer-wrench":"<path d=\"m13.78 15.3l6 6l2.11-2.16l-6-6zm3.72-5.2c-.39 0-.81-.05-1.14-.19L4.97 21.25l-2.11-2.11l7.41-7.4L8.5 9.96l-.72.7l-1.45-1.41v2.86l-.7.7l-3.52-3.56l.7-.7h2.81l-1.4-1.41l3.56-3.56a2.976 2.976 0 0 1 4.22 0L9.89 5.74l1.41 1.4l-.71.71l1.79 1.78l1.82-1.88c-.14-.33-.2-.75-.2-1.12a3.49 3.49 0 0 1 3.5-3.52c.59 0 1.11.14 1.58.42L16.41 6.2l1.5 1.5l2.67-2.67c.28.47.42.97.42 1.6c0 1.92-1.55 3.47-3.5 3.47\"/>","bottle-soda":"<path d=\"M15 11v9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-9a2 2 0 0 1 .6-1.42C11.1 7.89 11 4 11 4h-1V2h4v2h-1s-.1 3.89 1.4 5.58A2 2 0 0 1 15 11\"/>","rabbit":"<path d=\"m18.05 21l-2.73-4.74c0-1.73-1.07-2.84-2.37-2.84c-.9 0-1.68.5-2.08 1.24c.33-.19.72-.29 1.13-.29c1.3 0 2.36 1.06 2.36 2.36c0 1.31-1.05 2.38-2.36 2.38h3.3V21H6.79c-.24 0-.49-.09-.67-.28a.95.95 0 0 1 0-1.34l.5-.5c-.34-.15-.62-.38-.9-.62c-.22.5-.72.85-1.3.85a1.425 1.425 0 0 1 0-2.85l.47.08v-1.97a4.73 4.73 0 0 1 4.74-4.74h.02c2.12.01 3.77.84 3.77-.47c0-.93.2-1.3.54-1.82c-.73-.34-1.56-.55-2.43-.55c-.53 0-.95-.42-.95-.95c0-.43.28-.79.67-.91l-.67-.04c-.52 0-.95-.42-.95-.94c0-.53.43-.95.95-.95h.95c2.1 0 3.94 1.15 4.93 2.85l.28-.01c.71 0 1.37.23 1.91.61l.45.38c2.17 1.95 1.9 3.27 1.9 3.28c0 1.28-1.06 2.33-2.35 2.33l-.49-.05v.08c0 1.11-.48 2.1-1.23 2.8L20.24 21zm.11-13.26c-.53 0-.95.42-.95.94c0 .53.42.95.95.95c.52 0 .95-.42.95-.95c0-.52-.43-.94-.95-.94\"/>","lion":["0 0 32 32","<g><path d=\"M9.04 8.43c.09-.13.18-.25.28-.37v-.01c.74-.92 1.67-1.68 2.72-2.23c-.36-.5-.95-.82-1.61-.82c-1.1 0-2 .9-2 2c0 .56.23 1.07.61 1.43m10.92-2.6a8.5 8.5 0 0 1 2.72 2.23l.091.117q.105.13.199.263c.37-.36.61-.87.61-1.43c0-1.1-.9-2-2-2c-.66 0-1.25.32-1.62.82m-7.92 5.67c-.4 0-.724.219-.93.494s-.32.632-.32 1.006v1c0 .374.114.731.32 1.006s.53.494.93.494s.724-.219.93-.494s.32-.632.32-1.006v-1c0-.374-.114-.731-.32-1.006s-.53-.494-.93-.494m7.92 0c-.4 0-.724.219-.93.494s-.32.632-.32 1.006v1c0 .374.114.731.32 1.006s.53.494.93.494s.724-.219.93-.494s.32-.632.32-1.006v-1c0-.374-.114-.731-.32-1.006s-.53-.494-.93-.494\"/><path d=\"m29.41 12.7l-.75-.37a.44.44 0 0 0-.65.3c-.04.2.06.41.24.5l1 .5c.46.23.75.7.75 1.21v6.45c0 2.79-1.85 5.24-4.53 6.01l-8.88 2.54c-.39.11-.8.11-1.18 0L6.53 27.3A6.255 6.255 0 0 1 2 21.29v-6.45c0-.52.29-.99.75-1.22l1-.5c.19-.09.29-.29.24-.5c-.07-.3-.37-.43-.65-.29l-.75.37a.405.405 0 0 1-.59-.36V8.41A3.415 3.415 0 0 1 5.41 5H6l-.59-1.77c-.2-.6.25-1.23.89-1.23H13c.65 0 1.28.21 1.79.61c.72.53 1.16 1.36 1.2 2.25H16c.05-.89.48-1.72 1.2-2.26c.52-.39 1.15-.6 1.8-.6h6.7c.64 0 1.09.63.89 1.23L26 5h.59A3.415 3.415 0 0 1 30 8.41v3.93c0 .3-.32.5-.59.36m-7.073 9.143A6.036 6.036 0 0 0 27 15.96c0-1.27-.4-2.52-1.15-3.55l-2.3-3.16c.65-.57 1.05-1.42 1.02-2.36C24.52 5.29 23.18 4 21.58 4c-1.08 0-2.02.56-2.55 1.41a4.347 4.347 0 0 1-6.06 0A3 3 0 0 0 10.42 4c-1.6 0-2.93 1.29-2.99 2.89c-.03.95.37 1.79 1.02 2.36l-2.3 3.16A6.02 6.02 0 0 0 5 15.96a6.036 6.036 0 0 0 4.68 5.887q-.178-.975-.18-2.113h.015a3.067 3.067 0 0 1 3.045-3.374a.43.43 0 0 0 .33-.145l.002-.002l1.99-2.3a1.47 1.47 0 0 1 2.226 0l1.986 2.296a.46.46 0 0 0 .336.151a3.07 3.07 0 0 1 3.055 3.374h.015q-.001 1.142-.163 2.109M15.44 19.72l-1.95-1.95a.526.526 0 0 1-.031-.72a1.44 1.44 0 0 1-.899.31c-1.133 0-2.06.925-2.06 2.07a2.07 2.07 0 0 0 2.07 2.07h1.29c.715 0 1.352-.37 1.724-.927l.413-.62a.8.8 0 0 1-.557-.233m-1.56-2.86h4.27q.129.001.23.05l-.032-.036l-.006-.007l-1.99-2.3a.47.47 0 0 0-.714 0l-1.988 2.298l-.001.001q-.038.045-.078.084a.55.55 0 0 1 .309-.09m4.65.91l-1.95 1.95a.82.82 0 0 1-.577.233l.413.62c.372.558 1.01.927 1.724.927h1.29a2.07 2.07 0 1 0 0-4.14c-.302 0-.592-.097-.832-.265a.53.53 0 0 1-.068.675m.9 4.73h-1.29a3.07 3.07 0 0 1-2.14-.873a3.07 3.07 0 0 1-2.14.873h-1.29a3.06 3.06 0 0 1-1.868-.633c.263 1.284.77 2.27 1.425 2.99c.977 1.073 2.335 1.604 3.873 1.604c1.555 0 2.91-.472 3.878-1.504c.67-.713 1.185-1.725 1.442-3.108a3.06 3.06 0 0 1-1.89.651\"/></g>"],"egg":"<path d=\"M19.5 14.5A7.5 7.5 0 0 1 12 22a7.5 7.5 0 0 1-7.5-7.5C4.5 10.36 7.86 2 12 2s7.5 8.36 7.5 12.5\"/>","leaf":"<path d=\"M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8\"/>","tooth":"<path d=\"M7 2C4 2 2 5 2 8c0 2.11 1 5 2 6s2 8 4 8c4.54 0 2-7 4-7s-.54 7 4 7c2 0 3-7 4-8s2-3.89 2-6c0-3-2-6-5-6s-3 1-5 1s-2-1-5-1\"/>","cupcake":"<path d=\"M12 1.5A2.5 2.5 0 0 1 14.5 4A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 9.5 4A2.5 2.5 0 0 1 12 1.5M15.87 5C18 5 20 7 20 9c2.7 0 2.7 4 0 4H4c-2.7 0-2.7-4 0-4c0-2 2-4 4.13-4c.44 1.73 2.01 3 3.87 3s3.43-1.27 3.87-3M5 15h3l1 7H7zm5 0h4l-1 7h-2zm6 0h3l-2 7h-2z\"/>","cup-water":"<path d=\"M18.32 8H5.67l-.44-4h13.54M12 19a3 3 0 0 1-3-3c0-2 3-5.4 3-5.4s3 3.4 3 5.4a3 3 0 0 1-3 3M3 2l2 18.23c.13 1 .97 1.77 2 1.77h10c1 0 1.87-.77 2-1.77L21 2z\"/>","french-fries":"<path d=\"M18 11V6h-3V4h-3V2H8v3H6v6H5l2 11h10l2-11zm-2.14 0c-.16.61-.46 1.16-.86 1.62v-4l2 1V11zM17 7v1.5l-2-1V7zm-5-2h2v3.5l-2 1zm0 5.62l2-1v3.83c-.59.35-1.27.55-2 .55zm-1 3.24c-.79-.21-1.5-.64-2-1.24v-3l2-1zM9 3h2v4.5L10 8V5H9zM7 6h2v2.5L8 9v2H7z\"/>","x-sun":"<circle cx=\"12\" cy=\"12\" r=\"4.6\"/><g stroke=\"currentColor\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.2\"><path d=\"M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8\"/></g>","campfire":"<path d=\"m15.9 18.5l6 1.6l-.4 1.9l-9.4-2.5L2.7 22l-.5-1.9l6-1.6l-6.1-1.6l.5-1.9l9.4 2.5l9.4-2.5l.5 1.9zm.17-10.58c-.16-.22-.36-.42-.57-.59c-.45-.43-1-.74-1.44-1.2C13 5.08 12.79 3.34 13.44 2c-.65.17-1.26.54-1.77.95C9.84 4.46 9.11 7.1 10 9.38c0 .07.04.15.04.24c0 .16-.11.3-.25.38a.51.51 0 0 1-.57-.23c-.8-1.03-.93-2.51-.38-3.7c-1.19.99-1.84 2.65-1.73 4.22c.02.36.07.71.19 1.07c.11.44.29.87.52 1.25c.75 1.25 2.08 2.15 3.5 2.33c1.52.2 3.14-.09 4.31-1.15c1.3-1.2 1.77-3.12 1.08-4.79l-.1-.17q-.21-.495-.57-.9zm-2.24 4.55c-.2.18-.52.36-.78.44c-.79.28-1.59-.12-2.05-.6c.84-.2 1.34-.84 1.5-1.48c.11-.58-.11-1.05-.21-1.61c-.08-.53-.07-.99.13-1.49c.13.27.27.55.44.77c.55.72 1.41 1.04 1.59 2c.02.13.05.22.05.33c0 .6-.24 1.24-.68 1.64\"/>","cat":"<path d=\"m12 8l-1.33.09C9.81 7.07 7.4 4.5 5 4.5c0 0-1.97 2.96-.04 6.91c-.55.83-.89 1.26-.96 2.25l-1.93.29l.21.98l1.76-.26l.14.71l-1.57.94l.47.89l1.45-.89C5.68 18.76 8.59 20 12 20s6.32-1.24 7.47-3.68l1.45.89l.47-.89l-1.57-.94l.14-.71l1.76.26l.21-.98l-1.93-.29c-.07-.99-.41-1.42-.96-2.25C20.97 7.46 19 4.5 19 4.5c-2.4 0-4.81 2.57-5.67 3.59zm-3 3a1 1 0 0 1 1 1a1 1 0 0 1-1 1a1 1 0 0 1-1-1a1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1a1 1 0 0 1-1 1a1 1 0 0 1-1-1a1 1 0 0 1 1-1m-4 3h2l-.7 1.39c.2.64.76 1.11 1.45 1.11a1.5 1.5 0 0 0 1.5-1.5h.5a2 2 0 0 1-2 2c-.75 0-1.4-.41-1.75-1c-.35.59-1 1-1.75 1a2 2 0 0 1-2-2h.5a1.5 1.5 0 0 0 1.5 1.5c.69 0 1.25-.47 1.45-1.11z\"/>","carrot":"<path d=\"m16 10l-.2 1h-2.3a.5.5 0 0 0-.5.5a.5.5 0 0 0 .5.5h2.1l-1 5h-2.1a.5.5 0 0 0-.5.5a.5.5 0 0 0 .5.5h1.9l-.4 2a2 2 0 0 1-2 2a2 2 0 0 1-2-2l-1-5h1.5a.5.5 0 0 0 .5-.5a.5.5 0 0 0-.5-.5H8.8L8 10c0-1.2.93-2.23 2.29-2.71L8.9 5.28a.997.997 0 0 1 .26-1.39a1 1 0 0 1 1.39.25l.45.66V3a1 1 0 0 1 1-1a1 1 0 0 1 1 1v2.28l1.5-1.74c.33-.42.97-.47 1.39-.11c.42.35.47.98.11 1.41l-2.13 2.51C15.14 7.85 16 8.85 16 10\"/>","fruit-cherries":"<path d=\"M16 13h-.5c-.7-1.3-1.2-3-1.7-4.7l.9.9c2.7 2.1 5.1 1.7 5.1 1.7s.7-3.8-2-5.8c-2.3-1.8-4.4-1.8-5-1.7c-.1-.6-.1-1.1-.2-1.5l-1.4.1c0 3.2-2.7 9.1-3.6 11c-2 .2-3.6 1.9-3.6 4c0 2.2 1.8 4 4 4c1.1 0 2-.4 2.7-1.1c-.4-.9-.7-1.9-.7-2.9s.3-2 .7-2.9c-.4-.4-1-.7-1.5-.9c.7-1.5 1.9-4.2 2.7-6.8c.4 2.3 1.2 5 2.2 7.1c-1.2.7-2.1 2-2.1 3.5c0 2.2 1.8 4 4 4s4-1.8 4-4s-1.8-4-4-4m-8 2.5c-.8 0-1.5.7-1.5 1.5h-1c0-1.4 1.1-2.5 2.5-2.5zm8 0c-.8 0-1.5.7-1.5 1.5h-1c0-1.4 1.1-2.5 2.5-2.5z\"/>"};
+const CX_COL = [
+  {n:'Vermelho', sh:'▲', d:[
+    [['run-fast','Olímpico','Esporte'],['music','Canção','Cantor(a) / Grupo musical'],['castle','Símbolo / Emblema','Walt Disney'],['cellphone','Aplicativo','Tecnologia'],['unicorn-variant','Contos e lendas','Fantasia'],['bike','Atividade ao ar livre','Hobby']],
+    [['human-male-female','Mulher','Homem'],['movie-open','Celebridade','Filme'],['gift','Presente','Festa'],['rocket-launch','Universo','Ficção científica'],['x-hat','Mago','Magia'],['spider','Cabeludo / Peludo','Assustador']]]},
+  {n:'Amarelo', sh:'●', d:[
+    [['earth','Lugar','País'],['star-shooting','Espaço','Brilha'],['pine-tree','Madeira','Floresta'],['slide','Desliza','Num parque'],['elephant','Zoológico','Grande'],['book-open-variant','Livro','Escola']],
+    [['diamond-stone','Caro','Raro'],['hospital-box','Hospital','Saúde'],['sail-boat','Água','Flutua'],['airplane','Viagem','Voa'],['city','Edificação','Cidade'],['human-male-child','Alto','Pequeno']]]},
+  {n:'Branco', sh:'■', d:[
+    [['palette','Profissão','Arte'],['anchor','Marinho / Aquático','Pesado'],['pill','Doença / Enfermidade','Remédio / Droga'],['x-pot','Refeição cozida','Esquenta'],['drama-masks','Triste','Engraçado'],['snowman','Personagem','Feriado']],
+    [['airballoon','Veículo','Dirigível'],['shoe-sneaker','Marca / Modelo','Roupa / Acessório'],['human-cane','Velho / Antigo','Jovem / Novo'],['teddy-bear','Lazer','Brinquedo / Jogo'],['x-tire','Invenção','Redondo'],['volume-high','Silencioso / Quieto','Barulhento']]]},
+  {n:'Turquesa', sh:'◆', d:[
+    [['skull-crossbones','Morte','Perigoso'],['history','História','Tempo'],['sword','Metal','Afiado'],['tortoise','Duro','Lento'],['owl','Noturno','Emplumado / Penugem'],['home','Tipo de habitação','Nova casa']],
+    [['hand-back-right','Pode ser segurado','Parte do corpo'],['knife','Numa cozinha','Corta'],['thermometer','Quente','Frio'],['hammer-wrench','Construção','Ferramenta'],['bottle-soda','Reciclável','Plástico'],['rabbit','Macio','Rápido']]]},
+  {n:'Roxo', sh:'✚', d:[
+    [['lion','Carnívoro / Carne','Rei / Realeza'],['egg','Quebrável','Ovo'],['leaf','Herbívoro / Vegetariano','Verde'],['tooth','Branco','Comestível'],['cupcake','Doce','Sobremesa'],['cup-water','Potável','Líquido']],
+    [['french-fries','Salgado','Fast food'],['x-sun','Amarelo','Férias'],['campfire','Pode queimar / Inflamável','Acampamento'],['cat','Halloween','Preto'],['carrot','Vegetal','Laranja'],['fruit-cherries','Vermelho','Fruta']]]},
+];
+const CX_PAIRS = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) CX_PAIRS.push([i, j]);
+const cxSide = () => (Math.max(1, G.round) - 1) % 2;
+const cxDie = k => ((G.base || [0, 0, 0, 0, 0])[k] + Math.floor((Math.max(1, G.round) - 1) / 2)) % 2;
+const cxFace = k => CX_COL[k].d[cxDie(k)][((G.roll || {}).face || [0, 0, 0, 0, 0])[k]];
+const cxWord = k => cxFace(k)[1 + cxSide()];
+function cxIcon(name){ const v = CX_IC[name] || ''; const vb = Array.isArray(v) ? v[0] : '0 0 24 24', b = Array.isArray(v) ? v[1] : v; return `<svg class="cxi" viewBox="${vb}" fill="currentColor" aria-hidden="true">${b}</svg>`; }
+const cxChip = (k, sz) => `<span class="cxp ${sz || ''}" style="--c:var(--x${k})"><i>${cxIcon(cxFace(k)[0])}</i><b>${esc(cxWord(k))}</b><em class="cxsh">${CX_COL[k].sh}</em></span>`;
+const cxPairLbl = pi => CX_PAIRS[pi].map(cxWord).join(' + ');
+const cxKey = t => coreT(t);
+const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
+const cxSnd = f => { if (!S.g.mute && ac()) try{ f(); }catch(_){} };
+const cxMatchMs = n => 1900 + (n >= 3 ? 1000 : 0);
+const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live'};
+const CX_TX = {
+  set:{rand:'Cada cor sorteia um dos seus dois dados na 1ª rodada; depois os dados se alternam sozinhos.', a:'Começa pelo 1º dado de cada cor.', b:'Começa pelo 2º dado de cada cor.'},
+  rep:{once:'Regra oficial: cada conexão vale uma vez por jogador na partida. Repetir vale 0 (o app avisa enquanto você escreve).', free:'Pode repetir a mesma conexão em pares e rodadas diferentes.'},
+  lay:{list:'Os 10 pares numa lista. "Próximo" do teclado pula para o seguinte.', one:'Um par por vez, com palavras grandes. A tela se ajusta ao teclado.'},
+  rev:{auto:'Depois de cada voto, a próxima resposta vira sozinha. Mais rápido, como na Adedonha.', tap:'Cada um toca em Revelar na sua vez (o anfitrião também pode).'},
+  vote:{live:'A cada resposta, a mesa vota Vale ou Não vale enquanto o autor defende. A maioria decide; no empate, o voto do autor não conta.', contest:'A resposta entra valendo se, em 5 s, a maioria não contestar.'}
+};
+let cxT = 0, cxTN = 0;
+function cxTimer(ms, f){ const n = ++cxTN; clearTimeout(cxT); cxT = setTimeout(() => { if (n === cxTN && G && G.mode === 'con') f(); }, ms); }
+
+/* ---------- ações (só o anfitrião executa) ---------- */
+function cxAct(from, a, host){
+  const c = G;
+  if (a.t === 'cfg' && host && (c.phase === 'setup' || a.k === 'time')){ c.cfg[a.k] = a.v; }
+  else if (a.t === 'start' && host && c.phase === 'setup'){
+    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null;
+    c.base = [0, 1, 2, 3, 4].map(() => c.cfg.set === 'a' ? 0 : c.cfg.set === 'b' ? 1 : Math.random() * 2 | 0);
+    cxNewRound();
+  }
+  else if (a.t === 'roll' && host && c.phase === 'roll'){ cxRoll(a.k == null ? null : +a.k); }
+  else if (a.t === 'go' && host && c.phase === 'roll'){ c.phase = 'write'; c.ans = {}; c.done = []; if (c.cfg.time) startTimer(c.cfg.time * 1000); else if (TM.run) stopTimer(); }
+  else if (a.t === 'ans' && c.ans && (c.phase === 'write' || c.phase === 'collect')){
+    c.ans[from] = cxClean(a.a); saveHostSess();
+    if (c.phase === 'write' && a.d != null){ const i = c.done.indexOf(from); if (a.d && i < 0) c.done.push(from); if (!a.d && i >= 0) c.done.splice(i, 1);
+      if (c.done.length && gPlayers().every(p => c.done.includes(p.id))){ cxCollect(); return; } gPush(); }
+    return;
+  }
+  else if (a.t === 'end' && host && c.phase === 'write'){ cxCollect(); return; }
+  else if (a.t === 'rev' && c.phase === 'reveal' && !c.cur && !c.pend && (host || c.ord[c.ri] === from)){ cxReveal(); return; }
+  else if (a.t === 'vote' && c.phase === 'reveal' && c.cur && c.cur.st === 'vote' && from !== c.cur.id){ cxVote(from, a.v); return; }
+  else if (a.t === 'join' && host && c.phase === 'reveal' && c.cur && c.cur.st === 'vote' && c.groups[a.gi]){ cxJoin(+a.gi); return; }
+  else if (a.t === 'set' && host && c.phase === 'reveal' && c.groups[a.gi]){ c.groups[a.gi].bad = !!a.bad; c.groups[a.gi].why = ''; }
+  else if (a.t === 'merge' && host && c.phase === 'reveal' && !c.cur){
+    const A = c.groups[a.from], B = c.groups[a.to]; if (!A || !B || A === B) return;
+    B.who.push(...A.who); (B.keys ||= [B.key]).push(...(A.keys || [A.key])); B.ts = ++c.tick; B.mj = c.tick; c.groups.splice(a.from, 1);
+  }
+  else if (a.t === 'next' && host && c.phase === 'reveal' && c.pend){ cxClosePair(); }
+  else if (a.t === 'nextround' && host && c.phase === 'score'){ cxNewRound(); }
+  else if (a.t === 'finish' && host && c.phase === 'score'){ c.phase = 'end'; c.v0 = Date.now(); }
+  else if (a.t === 'again' && host && c.phase === 'end'){ c.phase = 'setup'; c.round = 0; }
+  else return;
+  gPush();
+}
+const cxClean = a => Array.from({length:10}, (_, i) => String((a || [])[i] || '').slice(0, 40));
+function cxNewRound(){
+  const c = G; c.round++; c.phase = 'roll'; c.ans = {}; c.done = []; c.rt = {}; c.rs = {}; c.pi = 0; c.cur = null; c.groups = []; c.pend = false;
+  c.roll = {face:[0, 1, 2, 3, 4].map(() => Math.random() * 6 | 0), n:(c.roll ? c.roll.n : 0) + 1, rr:-1, at:Date.now()};
+  if (TM.run) stopTimer();
+}
+function cxRoll(k){
+  const r = G.roll;
+  if (k == null) r.face = r.face.map(() => Math.random() * 6 | 0);
+  else { let f; do f = Math.random() * 6 | 0; while (f === r.face[k]); r.face[k] = f; }
+  r.rr = k == null ? -1 : k; r.n++; r.at = Date.now();
+}
+function cxCollect(){
+  const c = G; if (c.phase !== 'write') return;
+  if (TM.run) stopTimer();
+  c.phase = 'collect'; gPush();
+  setTimeout(() => {
+    if (!G || G.mode !== 'con' || G.phase !== 'collect') return;
+    if (MV.cxa) G.ans[myId()] = cxClean(MV.cxa);
+    const ids = gAll().filter(id => (G.ans[id] || []).some(x => String(x || '').trim()));
+    G.order = ids.sort(() => Math.random() - .5);
+    G.phase = 'reveal'; G.pi = 0; G.tick = G.tick || 0; G.gseq = G.gseq || 0; G.curN = G.curN || 0;
+    cxStartPair(); gPush();
+  }, 1700);
+}
+function cxStartPair(){
+  const c = G, n = c.order.length || 1, s = c.pi % n;
+  c.ord = [...c.order.slice(s), ...c.order.slice(0, s)].filter(id => String((c.ans[id] || [])[c.pi] || '').trim());
+  c.ri = 0; c.cur = null; c.groups = []; c.pend = !c.ord.length; c.lt = Date.now();
+  if (c.cfg.rev === 'auto' && !c.pend) cxTimer(1500, cxAutoRev);
+}
+function cxAutoRev(){ if (G.phase === 'reveal' && !G.cur && !G.pend && G.cfg.rev === 'auto') cxReveal(); }
+function cxReveal(){
+  const c = G, id = c.ord[c.ri]; if (!id) return;
+  const t = String((c.ans[id] || [])[c.pi] || '').trim();
+  c.cur = {id, t, key: cxKey(t), st:'flip', at: Date.now(), n: ++c.curN};
+  gPush(); cxTimer(950, cxAfterFlip);
+}
+function cxAfterFlip(){
+  const c = G, cur = c.cur; if (!cur || cur.st !== 'flip') return;
+  const gi = c.groups.findIndex(g => (g.keys || [g.key]).includes(cur.key));
+  if (c.cfg.rep === 'once' && (c.used[cur.id] || []).includes(cur.key)){ Object.assign(cur, {st:'verdict', ok:false, why:'used', at:Date.now()}); gPush(); cxTimer(1700, cxCommit); return; }
+  if (gi >= 0 && c.groups[gi].bad){ Object.assign(cur, {st:'verdict', ok:false, why:'rej', at:Date.now()}); gPush(); cxTimer(1700, cxCommit); return; }
+  if (gi >= 0){ Object.assign(cur, {st:'match', gi, at:Date.now()}); gPush(); cxTimer(cxMatchMs(c.groups[gi].who.length + 1), cxCommit); return; }
+  Object.assign(cur, {st:'vote', yes: c.cfg.vote === 'live' ? [cur.id] : [], no:[], at:Date.now()});
+  if (c.cfg.vote === 'contest'){ cur.dl = Date.now() + 5000; cxTimer(5000, () => cxDecide(true)); }
+  if (!cxVoteCheck()) gPush();
+}
+function cxVote(from, v){
+  const cur = G.cur; cur.yes = cur.yes.filter(x => x !== from); cur.no = cur.no.filter(x => x !== from);
+  (v > 0 ? cur.yes : cur.no).push(from);
+  if (!cxVoteCheck()) gPush();
+}
+/* maioria decide. O autor conta como "vale"; com número par, empate recusa (o voto do autor não conta) */
+function cxVoteCheck(){
+  const cur = G.cur; if (!cur || cur.st !== 'vote') return false;
+  const ids = gPlayers().map(p => p.id), N = Math.max(1, ids.length);
+  const no = cur.no.filter(x => ids.includes(x)).length, yes = cur.yes.filter(x => ids.includes(x)).length;
+  if (N > 1 && no >= Math.ceil(N / 2)){ cxDecide(false); return true; }
+  if (G.cfg.vote === 'live' && (yes * 2 > N || N === 1 || yes + no >= N)){ cxDecide(yes * 2 > N || N === 1); return true; }
+  return false;
+}
+function cxDecide(ok){ const cur = G.cur; if (!cur || cur.st !== 'vote') return; Object.assign(cur, {st:'verdict', ok, at:Date.now()}); gPush(); cxTimer(ok ? 1350 : 1800, cxCommit); }
+function cxJoin(gi){ const cur = G.cur; Object.assign(cur, {st:'match', gi, joined:true, at:Date.now()}); gPush(); cxTimer(cxMatchMs(G.groups[gi].who.length + 1), cxCommit); }
+function cxCommit(){
+  const c = G, cur = c.cur; if (!cur) return;
+  if (cur.st === 'match' && c.groups[cur.gi]){ const g = c.groups[cur.gi]; g.who.push(cur.id); if (!(g.keys || [g.key]).includes(cur.key)) (g.keys ||= [g.key]).push(cur.key); g.ts = ++c.tick; g.mj = c.tick; }
+  else c.groups.push({id: ++c.gseq, t: cur.t, key: cur.key, who:[cur.id], bad: !cur.ok, why: cur.why || '', ts: ++c.tick});
+  c.cur = null; c.ri++; c.lt = Date.now(); if (c.ri >= c.ord.length) c.pend = true;
+  gPush();
+  if (!c.pend && c.cfg.rev === 'auto') cxTimer(700, cxAutoRev);
+}
+function cxClosePair(){
+  const c = G;
+  for (const g of c.groups){
+    if (g.bad) continue;
+    const m = g.who.length > 1;
+    g.who.forEach(id => { c.rt[id] = (c.rt[id] || 0) + (m ? 2 : 1); if (m) c.rs[id] = (c.rs[id] || 0) + 1; (c.used[id] ||= []).push(...(g.keys || [g.key])); });
+    if (m) for (let i = 0; i < g.who.length; i++) for (let j = i + 1; j < g.who.length; j++){ const k = [g.who[i], g.who[j]].sort().join('|'); c.mates[k] = (c.mates[k] || 0) + 1; }
+    if (!m && c.ord.length >= 3 && (!c.best || Math.random() < .3)) c.best = {id: g.who[0], t: g.t, pi: c.pi, r: c.round, lbl: cxPairLbl(c.pi)};
+  }
+  c.pi++;
+  if (c.pi < 10){ cxStartPair(); return; }
+  for (const id in c.rt) c.totals[id] = (c.totals[id] || 0) + c.rt[id];
+  for (const id in c.rs) c.stars[id] = (c.stars[id] || 0) + c.rs[id];
+  for (const id in c.rt){ NET.scores[id] = (NET.scores[id] || 0) + c.rt[id]; }
+  c.cur = null; c.phase = 'score'; pushRoster();
+}
+
+/* ---------- telas do Conexões ---------- */
+const CX_EYE = '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
+const CX_RR = '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>';
+function cxHead(title, sub, extra){
+  return `<div class="mh"><div class="mt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${extra || ''}
+    <button class="icon-btn press ${S.g.cxcb ? 'on' : ''}" data-cx="cb" aria-label="Cores para daltonismo" title="Cores para daltonismo">${svg(CX_EYE, 1.9)}</button>
+    <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
+}
+const cxSeg = (k, opts) => `<div class="seg" data-cxseg="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(G.cfg[k]) === v)}>${l}</button>`).join('')}</div>`;
+const cxStep = (k, txt) => `<div class="mstep"><button class="sbtn press" data-cxs="${k}" data-d="-1" aria-label="Menos">−</button><b>${txt}</b><button class="sbtn press" data-cxs="${k}" data-d="1" aria-label="Mais">+</button></div>`;
+function conHTML(){
+  const c = G, host = NET.role === 'host';
+  if (c.phase === 'setup'){
+    const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
+    return `${cxHead('Conexões', 'preparação')}<div class="mb">
+      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b>. Para cada par, escreva algo que ligue as duas palavras. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p></div>
+      <div class="mgt">Partida</div><div class="mgroup">
+        <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
+        <div class="mrow"><span>Tempo para escrever</span>${host ? cxStep('time', f.time ? fmtT(f.time * 1000) : 'sem') : `<b>${f.time ? fmtT(f.time * 1000) : 'sem limite'}</b>`}</div>
+        ${host ? `<div class="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Sem tempo']].map(([v, l]) => `<button class="press ${f.time === v ? 'on' : ''}" data-cxt="${v}">${l}</button>`).join('')}</div>` : ''}
+        <div class="mdesc">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
+        ${ro('set', 'Conjunto de dados', [['rand', 'Sortear'], ['a', 'Conjunto 1'], ['b', 'Conjunto 2']])}
+        ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
+      </div>
+      <div class="mgt">Escrever e revelar</div><div class="mgroup">
+        ${ro('lay', 'Tela de escrever', [['list', 'Lista'], ['one', 'Um por vez']])}
+        ${ro('rev', 'Revelação', [['auto', 'Automática'], ['tap', 'Cada um revela']])}
+        ${ro('vote', 'Votação', [['live', 'Vale / Não vale'], ['contest', 'Só contestar']])}
+      </div>
+      <div class="mfoot">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
+      <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">Rolar os dados</button>` : `<span class="mwait">O anfitrião ajusta e rola os dados</span>`}</div>`;
+  }
+  if (c.phase === 'roll'){
+    return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · ${cxSide() ? 'verso' : 'frente'} das cartelas`)}<div class="mb cxroll" id="cxRoll">
+      ${[0, 1, 2, 3, 4].map(k => `<div class="cxrow" data-k="${k}" style="--c:var(--x${k})"><div class="cxreel"><div class="cxstrip"></div></div>
+        <div class="cxw"><b class="cxwt"></b><small>${CX_COL[k].n}<em class="cxsh"> ${CX_COL[k].sh}</em></small></div>
+        ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Rolar só ${CX_COL[k].n}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}
+      <div class="cxsum" id="cxSum">10 combinações · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>
+      <div class="mf">${host ? `<button class="nbtn press" data-cx="rollall">Rolar tudo</button><button class="nbtn pri press" data-cx="go" id="cxGo" disabled>Começar</button>` : `<span class="mwait">O anfitrião rola os dados e começa</span>`}</div>`;
+  }
+  if (c.phase === 'write' || c.phase === 'collect'){
+    if (MV.cxk !== (NET.code || '') + c.round){ MV.cxk = (NET.code || '') + c.round; MV.cxa = cxClean((c.ans || {})[myId()]); MV.cxi = 0; MV.cxDone = false;
+      let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
+      if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
+    const lock = c.phase !== 'write', one = c.cfg.lay === 'one';
+    const head = cxHead('Conexões', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
+    const foot = `<div class="mf cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
+    if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
+      ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
+        <input class="txt-in" data-cxa="${i}" maxlength="40" value="${esc(MV.cxa[i])}" placeholder="Conexão…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="${i < 9 ? 'next' : 'done'}" ${lock ? 'disabled' : ''}><div class="cxwarn"></div></label>`).join('')}</div>${foot}`;
+    return `${head}<div class="cxone" id="cxOne"><div class="cxdots" id="cxDots">${CX_PAIRS.map((_, i) => `<button class="press" data-cxj="${i}" aria-label="Par ${i + 1}"></button>`).join('')}</div>
+      <div class="cxcard" id="cxCard"><div class="cxfq" id="cxFq"></div><div class="cxq">O que tem a ver com os dois?</div>
+        <div class="cxir"><button class="cxnb press" data-cx="prev" aria-label="Anterior">‹</button><input class="txt-in" id="cxIn" data-cxa="one" maxlength="40" placeholder="Conexão…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}><button class="cxnb press" data-cx="next" aria-label="Próximo">›</button></div><div class="cxwarn"></div></div>
+      <div class="cxck" id="cxCk"></div><div class="cxmini" id="cxMini">${CX_PAIRS.map(([a, b], i) => `<button class="press" data-cxj="${i}"><span class="ii"><i style="--c:var(--x${a})">${cxIcon(cxFace(a)[0])}</i><i style="--c:var(--x${b})">${cxIcon(cxFace(b)[0])}</i></span><span class="t"></span></button>`).join('')}</div></div>${foot}`;
+  }
+  if (c.phase === 'reveal'){
+    const [a, b] = CX_PAIRS[c.pi];
+    return `${cxHead(`Par ${c.pi + 1} de 10`, `rodada ${c.round} · <i id="cxStg">revelação</i>`)}<div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
+      <div class="cxpb">${cxChip(a, 'md')}<span class="cxplus">+</span>${cxChip(b, 'md')}</div>
+      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div></div>
+      <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
+      <div class="cxlist" id="cxList"></div></div>
+      <div class="mf" id="cxFoot"></div><div class="cxfx" id="cxFx"></div>`;
+  }
+  if (c.phase === 'score' || c.phase === 'end'){
+    const end = c.phase === 'end', ids = gAll().filter(id => id in c.totals || id in (c.rt || {}));
+    const rows = ids.map(id => ({id, t: c.totals[id] || 0, r: (c.rt || {})[id] || 0, s: c.stars[id] || 0, rs: (c.rs || {})[id] || 0})).sort((x, y) => y.t - x.t || y.s - x.s);
+    const maxT = Math.max(1, ...rows.map(x => x.t));
+    const mate = Object.entries(c.mates || {}).sort((x, y) => y[1] - x[1])[0];
+    const extra = `${mate && mate[1] > 1 ? `<div class="cxsoul"><span class="avs">${mate[0].split('|').map(id => avChip(id)).join('')}</span><div><b>Almas gêmeas: ${mate[0].split('|').map(id => esc(gName(id))).join(' e ')}</b><small>Deram match juntos em ${mate[1]} pares.</small></div></div>` : ''}
+      ${c.best ? `<div class="cxbest">Única da rodada ${c.best.r}: <b>“${esc(c.best.t)}”</b> (${esc(gName(c.best.id))}) para ${esc(c.best.lbl)}.</div>` : ''}
+      <div class="cxbest">Desempate: quem tiver mais matches ★ ganha.</div>`;
+    if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ' · ★' + x.s : ''}`})))}${extra}</div>
+      <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="again">Nova partida</button>` : `<span class="mwait">Boa partida!</span>`}</div>`;
+    const last = c.round >= c.cfg.rounds;
+    return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb"><div class="stab">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span><b class="st" data-count="${x.t}" data-from="${x.t - x.r}">${x.t}</b>${x.s ? `<sup class="cxstar">★${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
+      <div class="mf">${host ? (last ? `<button class="nbtn press" data-cx="nextround">Mais uma rodada</button><button class="nbtn pri press" data-cx="finish">Resultado final</button>` : `<button class="nbtn press" data-cx="finish">Encerrar</button><button class="nbtn pri press" data-cx="nextround">Rodada ${c.round + 1}</button>`) : `<span class="mwait">Aguardando o anfitrião</span>`}</div>`;
+  }
+  return '';
+}
+/* fases com animação própria: a tela não é refeita a cada atualização, só sincronizada */
+const cxLive = () => G && G.mode === 'con' && /roll|write|collect|reveal/.test(G.phase);
+function cxAfter(){
+  modeEl.classList.add('cxm'); modeEl.classList.toggle('cb', !!S.g.cxcb);
+  if (G.phase === 'roll') cxRollSync();
+  if (G.phase === 'write' || G.phase === 'collect') cxWriteSync();
+  if (G.phase === 'reveal') cxRvSync();
+}
+
+/* ---------- rolagem: roletas. Na rolagem geral, um tique só (o da última roleta) e um "clank" diferente em cada parada ---------- */
+function cxRollSync(){
+  const box = $('#cxRoll'); if (!box) return;
+  const r = G.roll, el = Date.now() - r.at, key = r.n + '|' + G.round;
+  if (MV.cxRollK === key){ if (box.dataset.k !== key){ box.dataset.k = key; [0, 1, 2, 3, 4].forEach(k => cxReelSet(k, false)); box.classList.add('ready'); const g = $('#cxGo'); if (g) g.disabled = false; const s = $('#cxSum'); if (s) s.classList.add('on'); } return; }
+  box.dataset.k = key;
+  const first = MV.cxRollK == null || String(MV.cxRollK).split('|')[1] !== String(G.round);
+  MV.cxRollK = key;
+  const ks = r.rr < 0 || first ? [0, 1, 2, 3, 4] : [r.rr], go = $('#cxGo');
+  if (el > 6000 && NET.role !== 'host'){ ks.forEach(k => cxReelSet(k, false)); box.classList.add('ready'); return; }
+  if (go) go.disabled = true; box.classList.remove('ready');
+  const sum = $('#cxSum'); if (sum && ks.length > 1) sum.classList.remove('on');
+  let end = 0; const H = 46, durs = ks.map((k, i) => ks.length > 1 ? 1250 + i * 360 : 1300);
+  ks.forEach((k, i) => { end = Math.max(end, cxReel(k, i * 60, durs[i])); });
+  // um tique só, que acompanha a roleta mais lenta (cada roleta tocando o seu acumulava cinco sons)
+  const last = durs[durs.length - 1], N = 18 + (ks.length > 1 ? 4 * 5 : 0), brake = t => 1 - Math.pow(1 - t, 3.2);
+  let prev = -1; for (let i = 1; i <= 70; i++){ const t = i / 70, idx = Math.floor(brake(t) * N); if (idx !== prev){ prev = idx; const at = (ks.length - 1) * 60 + t * last; cxLater(() => cxSnd(() => tone({f: 1250, type:'square', dur:.018, vol:.018})), at); } }
+  cxLater(() => { box.classList.add('ready'); if (go) go.disabled = false; if (sum) sum.classList.add('on');
+    if (ks.length > 1) cxSnd(() => [523, 659, 784].forEach((f, i) => tone({f, type:'triangle', dur:.3, vol:.05, delay: i * .06}))); }, end + 150);
+}
+let cxLT = [];
+function cxLater(f, ms){ cxLT.push(setTimeout(f, ms)); }
+function cxClearLater(){ cxLT.forEach(clearTimeout); cxLT = []; }
+function cxReelSet(k, anim){
+  const row = modeEl.querySelector(`.cxrow[data-k="${k}"]`); if (!row) return;
+  const st = row.querySelector('.cxstrip'); st.getAnimations().forEach(x => x.cancel()); st.innerHTML = `<i>${cxIcon(cxFace(k)[0])}</i>`;
+  row.querySelector('.cxwt').textContent = cxWord(k); row.classList.add('on');
+  if (anim){ row.querySelector('.cxw').animate([{opacity:0, transform:'translateX(-10px)'}, {opacity:1, transform:'none'}], {duration:360, easing:'cubic-bezier(.2,1.3,.4,1)'});
+    row.animate([{transform:'scale(.98)'}, {transform:'scale(1.02)', offset:.4}, {transform:'none'}], {duration:380}); }
+}
+function cxReel(k, delay, dur){
+  const row = modeEl.querySelector(`.cxrow[data-k="${k}"]`); if (!row) return 0;
+  const strip = row.querySelector('.cxstrip'), faces = CX_COL[k].d[cxDie(k)], f0 = G.roll.face[k];
+  const N = 18 + k * 4, seq = []; for (let i = 0; i < N; i++) seq.push(faces[(i + f0 + 1) % 6][0]); seq.push(faces[f0][0]);
+  strip.innerHTML = seq.map(n => `<i>${cxIcon(n)}</i>`).join('');
+  row.classList.remove('on'); row.querySelector('.cxwt').textContent = '';
+  const H = 46, brake = t => 1 - Math.pow(1 - t, 3.2), kf = [];
+  for (let i = 0; i <= 24; i++){ const t = i / 24; kf.push({transform:`translateY(${-brake(t) * N * H}px)`, offset:t}); }
+  kf.splice(kf.length - 1, 0, {transform:`translateY(${-N * H - 6}px)`, offset:.97});
+  strip.animate(kf, {duration:dur, delay, easing:'linear', fill:'both'});
+  cxLater(() => { cxReelSet(k, true); cxSnd(() => { tone({f: 380 + k * 70, type:'triangle', dur:.16, vol:.09}); noise({f:1800, dur:.05, vol:.06}); }); if (navigator.vibrate) try{ navigator.vibrate(10); }catch(_){} }, delay + dur);
+  return delay + dur;
+}
+
+/* ---------- escrever ---------- */
+const cxPrev = () => (G.cfg.rep === 'once' ? (G.used || {})[myId()] || [] : []);
+function cxDup(i, v){
+  const t = cxKey(v); if (!t || G.cfg.rep !== 'once') return '';
+  if (cxPrev().includes(t)) return 'numa rodada anterior';
+  const j = MV.cxa.findIndex((x, n) => n !== i && cxKey(x) === t); return j >= 0 ? `em ${cxPairLbl(j)}` : '';
+}
+function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); w.classList.toggle('on', !!d); if (d) w.textContent = `Você já usou “${v.trim()}” ${d}. Pela regra, cada conexão vale uma vez por partida.`; }
+function cxWriteSync(){
+  const filled = MV.cxa.filter(x => x.trim()).length, f = $('#cxFill'); if (f) f.textContent = `${filled}/10 conexões`;
+  const done = (G.done || []).includes(myId()), b = $('#cxDone');
+  if (b){ b.classList.toggle('on', done); b.textContent = done ? 'Pronto ✓' : 'Pronto'; b.disabled = G.phase !== 'write'; }
+  const fu = $('#cxFull'), others = (G.done || []).filter(id => id !== myId()), fk = others.join();
+  if (fu && fu.dataset.k !== fk){ fu.dataset.k = fk; fu.innerHTML = others.length ? `${others.slice(0, 5).map(id => avChip(id)).join('')}<small>${others.length === 1 ? 'pronto' : 'prontos'}</small>` : ''; }
+  if (G.phase === 'collect'){ modeEl.querySelectorAll('[data-cxa]').forEach(i => { i.readOnly = true; }); const a = document.activeElement; if (a && modeEl.contains(a) && a.blur) a.blur();
+    if (MV.cxSent !== MV.cxk){ MV.cxSent = MV.cxk; act({t:'ans', a: MV.cxa}); } }
+  modeEl.querySelectorAll('.cxpair').forEach(p => { const i = +p.dataset.i; p.classList.toggle('done', !!MV.cxa[i].trim()); });
+  if ($('#cxOne') && MV.cxShown !== MV.cxk + '|' + MV.cxi) cxOneShow(0);
+  cxOneMeta();
+}
+/* um por vez: o mesmo campo serve a todos os pares (trocar de par não fecha o teclado, nem no iPhone) */
+function cxOneShow(dir){
+  const i = MV.cxi, [a, b] = CX_PAIRS[i]; MV.cxShown = MV.cxk + '|' + i;
+  const fq = $('#cxFq'), inp = $('#cxIn'); if (!fq || !inp) return;
+  fq.innerHTML = `${cxChip(a, 'lg')}<span class="cxamp">+</span>${cxChip(b, 'lg')}`;
+  inp.value = MV.cxa[i]; inp.enterKeyHint = i < 9 ? 'next' : 'done'; cxWarn($('#cxCard'), i, inp.value);
+  if (dir) $('#cxCard').animate([{opacity:.2, transform:`translateX(${dir * 26}px)`}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.8,.3,1)'});
+  cxOneMeta();
+}
+function cxOneMeta(){
+  const d = $('#cxDots'); if (!d) return;
+  d.querySelectorAll('button').forEach((x, i) => { x.classList.toggle('cur', i === MV.cxi); x.classList.toggle('f', !!MV.cxa[i].trim()); });
+  modeEl.querySelectorAll('#cxMini button').forEach((x, i) => { x.classList.toggle('cur', i === MV.cxi); x.classList.toggle('e', !MV.cxa[i].trim()); x.querySelector('.t').textContent = MV.cxa[i].trim() || cxPairLbl(i); });
+  const ck = $('#cxCk'); if (ck) ck.textContent = `par ${MV.cxi + 1} de 10 · ${MV.cxa.filter(x => x.trim()).length} preenchidas`;
+}
+function cxGo(i, dir){ MV.cxi = (i + 10) % 10; cxOneShow(dir); }
+let cxAnsT = 0;
+function cxInput(i, v){
+  MV.cxa[i] = v; myStatus('typing', 3000);
+  clearTimeout(cxAnsT); cxAnsT = setTimeout(() => act({t:'ans', a: MV.cxa}), 700);
+  try{ localStorage.setItem('lousa.cxa', JSON.stringify({k: MV.cxk, a: MV.cxa})); }catch(_){}
+  const f = $('#cxFill'); if (f) f.textContent = `${MV.cxa.filter(x => x.trim()).length}/10 conexões`;
+  const p = modeEl.querySelector(`.cxpair[data-i="${i}"]`);
+  if (p){ const was = p.classList.contains('done'), now = !!v.trim(); p.classList.toggle('done', now); if (now && !was) p.querySelector('.cxn').animate([{transform:'scale(.3)'}, {transform:'scale(1.3)'}, {transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)'}); cxWarn(p, i, v); }
+  else { cxWarn($('#cxCard'), i, v); cxOneMeta(); }
+}
+
+/* ---------- revelação: palco fixo em cima, lista embaixo, botões sempre no rodapé ---------- */
+const cxPts = g => g.bad ? (g.why === 'used' ? 'já usada' : 'sem pontos') : g.who.length > 1 ? '+2 cada' : '+1';
+function cxRvSync(){
+  const c = G, stage = $('#cxStage'); if (!stage) return;
+  const pk = c.round + '|' + c.pi;
+  if (!MV.cxr || MV.cxr.pk !== pk){ MV.cxr = {pk, n:0, st:'', lastId:null, flown:true, sel:null, pick:null, foot:'', ord:'', list:{}}; }
+  const R = MV.cxr, cur = c.cur;
+  if (R.pick != null && !(NET.role === 'host')) R.pick = null;
+  if (R.pick === 'join' && !(cur && cur.st === 'vote')) R.pick = null;
+  let fly = null;
+  if (!cur && R.n && !R.flown){ R.flown = true; fly = c.groups.find(g => g.who.includes(R.lastId)) || null; }
+  cxListSync(fly ? fly.id : null);
+  cxOrdPaint(); cxFootPaint(); cxTallyPaint();
+  const n = c.groups.length; $('#cxCnt').textContent = n ? `${n} ${n === 1 ? 'resposta' : 'respostas'}` : '';
+  const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : c.pend ? 'par fechado' : 'revelação';
+  if (cur){
+    if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; R.sel = null; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200); }
+    if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500; R.st = cur.st;
+      if (cur.st === 'verdict') cxVerdict(cur, fresh);
+      if (cur.st === 'match') cxMatch(cur, fresh); }
+    return;
+  }
+  if (fly){ cxFly(fly); return; }
+  if (!R.busy) cxBack(false);
+}
+function cxOrdPaint(){
+  const c = G, cur = c.cur, ids = c.ord || [], ri = cur ? ids.indexOf(cur.id) : c.ri;
+  let s = 0, e = ids.length; if (ids.length > 8){ s = Math.max(0, Math.min(ri - 2, ids.length - 7)); e = s + 7; }
+  const v = cur && cur.st === 'vote' ? cur : null;
+  const html = (s ? `<span class="cxmore" title="já revelaram">✓${s}</span>` : '') + ids.slice(s, e).map((id, k) => { const i = s + k;
+    const cls = [i < ri || (!cur && i < c.ri) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].join(' ');
+    return `<span class="cxo ${cls}">${avChip(id)}</span>`; }).join('') + (e < ids.length ? `<span class="cxmore" title="ainda vão revelar">+${ids.length - e}</span>` : '');
+  if (MV.cxr.ord !== html){ MV.cxr.ord = html; $('#cxOrd').innerHTML = html; }
+}
+function cxTallyPaint(){
+  const t = $('#cxTally'), cur = G.cur; if (!t) return;
+  const v = cur && cur.st === 'vote' ? cur : null; t.classList.toggle('on', !!v); if (!v) return;
+  const ids = gPlayers().map(p => p.id), N = ids.length, y = v.yes.filter(x => ids.includes(x)).length, no = v.no.filter(x => ids.includes(x)).length;
+  t.innerHTML = G.cfg.vote === 'contest' ? `👎 <b>${no}</b> de ${Math.ceil(N / 2)} para anular` : `👍 <b>${y}</b> · 👎 <b>${no}</b> · ${N - y - no > 0 ? `faltam ${N - y - no}` : 'todos votaram'}`;
+}
+function cxFootPaint(){
+  const c = G, cur = c.cur, host = NET.role === 'host', me = myId(), R = MV.cxr, f = $('#cxFoot'); if (!f) return;
+  let h = '';
+  const nm = id => id === me ? 'você' : esc(gName(id));
+  if (R.pick) h = `<span class="mwait">${R.pick === 'join' ? 'Toque na resposta igual na lista' : 'Toque na resposta com que ela deve se juntar'}</span><button class="nbtn press" data-cx="pickoff">Cancelar</button>`;
+  else if (cur && cur.st === 'vote'){
+    const mine = cur.id === me, y = cur.yes.includes(me), n = cur.no.includes(me), jn = host && c.groups.some(g => !g.bad) ? `<button class="nbtn press cxjn" data-cx="join">Juntar</button>` : '';
+    if (mine) h = `<span class="mwait cxdef">Sua resposta está em votação.<br><b>Defenda!</b></span>${jn}`;
+    else if (c.cfg.vote === 'contest') h = `<i class="cxbar" style="animation-duration:${Math.max(0, (cur.dl || 0) - cxNow())}ms"></i><span class="mwait">Vale se a maioria<br>não contestar</span>${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">👎 Contestar</button>`;
+    else h = `${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">👎 Não vale</button><button class="cxvb yes press ${y ? 'on' : ''}" data-cxv="1">👍 Vale</button>`;
+  }
+  else if (cur) h = `<span class="mwait">${cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : `${cur.id === me ? 'Sua resposta' : 'Resposta de ' + nm(cur.id)}…`}</span>`;
+  else if (c.pend) h = host ? `<span class="mwait cxl">Toque numa resposta para corrigir</span><button class="nbtn pri press" data-cx="nextpair">${c.pi >= 9 ? 'Ver placar' : 'Próximo par'}</button>` : `<span class="mwait">O anfitrião confere e segue</span>`;
+  else { const id = c.ord[c.ri];
+    if (c.cfg.rev === 'auto') h = `<span class="mwait">Próxima: ${id === me ? 'a sua' : nm(id)}…</span>`;
+    else if (id === me || host) h = `<span class="mwait cxl">${id === me ? 'Sua vez' : 'Vez de ' + nm(id)}<br>${c.ri + 1} de ${c.ord.length}</span><button class="nbtn pri press" data-cx="rev">${id === me ? 'Revelar a minha' : 'Revelar'}</button>`;
+    else h = `<span class="mwait">Vez de ${nm(id)} revelar</span>`; }
+  if (R.foot !== h){ R.foot = h; f.innerHTML = h; }
+}
+function cxListSync(hold){
+  const c = G, host = NET.role === 'host', box = $('#cxList'), R = MV.cxr; if (!box) return;
+  const gs = c.groups.slice().sort((a, b) => b.ts - a.ts), seen = {};
+  gs.forEach((g, i) => {
+    seen[g.id] = 1;
+    const m = g.who.length > 1, gi = c.groups.indexOf(g), sel = host && R.sel === g.id && !c.cur;
+    const sig = [g.who.join(), g.bad, g.why, g.t, sel, R.pick && R.pick !== 'join' && R.sel === g.id, R.pick].join('|');
+    let el = box.querySelector(`[data-g="${g.id}"]`);
+    if (!el){ el = document.createElement('div'); el.dataset.g = g.id; if (hold === g.id && !R.list[g.id]) el.classList.add('hold'); }
+    if (el.dataset.s !== sig){
+      const was = el.dataset.n ? +el.dataset.n : 0; el.dataset.s = sig; el.dataset.n = g.who.length;
+      el.className = `cxg ${m ? 'm' : ''} ${g.bad ? 'no' : ''} ${g.who.includes(myId()) ? 'mine' : ''} ${sel ? 'sel' : ''} ${R.pick && R.sel === g.id ? 'src' : ''} ${el.classList.contains('hold') ? 'hold' : ''}`;
+      el.innerHTML = `<i class="glow"></i>${m ? `<span class="mtag">${g.who.length > 2 ? 'MATCH ×' + g.who.length : 'MATCH!'}</span>` : ''}<span class="avs">${g.who.map(id => avChip(id)).join('')}</span>
+        <div class="w"><small>${g.who.map(id => esc(gName(id))).join(', ')}</small><b>${esc(g.t)}</b></div><b class="pts">${cxPts(g)}</b>
+        ${sel ? `<div class="cxctl"><button class="press ${g.bad ? 'bad' : 'ok'}" data-cx="set" data-gi="${gi}" data-bad="${g.bad ? 0 : 1}">${g.bad ? '✗ Não vale · tornar válida' : '✓ Vale · anular'}</button>${c.groups.length > 1 ? `<button class="press" data-cx="merge" data-gi="${gi}">Juntar…</button>` : ''}</div>` : ''}`;
+      if (was && g.who.length > was && hold !== g.id) cxBump(el, g.who.length);
+    }
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+  });
+  [...box.children].forEach(el => { if (!seen[el.dataset.g]) el.remove(); });
+  for (const k in R.list) if (!seen[k]) delete R.list[k];
+  gs.forEach(g => { R.list[g.id] = 1; });
+  if (!gs.length && !box.querySelector('.empty')) box.innerHTML = '<div class="empty">As respostas reveladas vêm para cá</div>';
+  else if (gs.length){ const e = box.querySelector('.empty'); if (e) e.remove(); }
+  box.classList.toggle('picking', !!R.pick);
+}
+/* a resposta igual entra no cartão: ele cresce, o selo MATCH pula e os pontos sobem */
+function cxBump(el, n){
+  el.animate([{transform:'scale(.92)'}, {transform:'scale(1.05)', offset:.6}, {transform:'none'}], {duration:520, easing:'cubic-bezier(.2,1.5,.4,1)'});
+  const gl = el.querySelector('.glow'); if (gl) gl.animate([{opacity:0}, {opacity:1, offset:.3}, {opacity:.3}], {duration:1400, fill:'forwards'});
+  const t = el.querySelector('.mtag'); if (t) t.animate([{transform:'scale(0) rotate(-20deg)'}, {transform:'scale(1.4) rotate(6deg)', offset:.6}, {transform:'none'}], {duration:440, delay:80, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+  const p = el.querySelector('.pts'); if (p) p.animate([{transform:'scale(2)', opacity:0}, {transform:'none', opacity:1}], {duration:420, delay:200, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+}
+function cxBack(anim){
+  const c = G, fc = $('#cxFc'), note = $('#cxNote'); if (!fc) return;
+  if (c.pend){
+    fc.style.visibility = 'hidden';
+    const ok = c.groups.filter(g => !g.bad).length, m = c.groups.filter(g => !g.bad && g.who.length > 1).length;
+    const h = `<b>Par fechado</b><p>${c.ord.length ? `${ok} ${ok === 1 ? 'resposta valendo' : 'respostas valendo'} · ${m} ${m === 1 ? 'match' : 'matches'}` : 'Ninguém respondeu este par.'}</p>`;
+    if (note.hidden || note.innerHTML !== h){ note.innerHTML = h; note.hidden = false; note.animate([{opacity:0}, {opacity:1}], {duration:300}); }
+    return;
+  }
+  note.hidden = true; fc.style.visibility = '';
+  const id = c.ord[c.ri], me = id === myId(), k = 'b|' + id + '|' + c.ri;
+  if (fc.dataset.k === k) return; fc.dataset.k = k;
+  $('#cxBack').innerHTML = `${avChip(id)}<b>${me ? 'Sua vez' : 'Vez de ' + esc(gName(id))}</b><small>${me ? 'leia em voz alta e revele' : esc(gName(id)) + ' lê em voz alta…'}</small>`;
+  $('#cxFront').innerHTML = ''; $('#cxFront').className = 'cxfront';
+  fc.getAnimations().forEach(a => a.cancel()); fc.style.transform = '';
+  if (anim) fc.animate([{transform:'translateX(110%) rotate(6deg)', opacity:0}, {transform:'none', opacity:1}], {duration:380, easing:'cubic-bezier(.2,1.1,.3,1)'});
+}
+function cxFront(cur){
+  const fc = $('#cxFc'); $('#cxNote').hidden = true; fc.style.visibility = ''; fc.dataset.k = 'f|' + cur.n;
+  if (!$('#cxBack').innerHTML.trim()) $('#cxBack').innerHTML = `${avChip(cur.id)}<b>${esc(gName(cur.id))}</b>`;
+  const f = $('#cxFront'); f.className = 'cxfront';
+  f.innerHTML = `<small>${avChip(cur.id)}${esc(gName(cur.id))}</small><b class="cxans"><span>${esc(cur.t)}</span><i class="cxstrike"></i></b><i class="cxsweep"></i>`;
+  const len = cur.t.length; f.querySelector('.cxans').style.fontSize = len > 22 ? '22px' : len > 14 ? '27px' : '';
+}
+function cxFlip(anim){
+  const fc = $('#cxFc'); fc.getAnimations().forEach(a => a.cancel());
+  if (!anim){ fc.style.transform = 'rotateY(180deg)'; return; }
+  fc.style.transform = 'rotateY(180deg)';
+  fc.animate([{transform:'rotateY(0)'}, {transform:'rotateY(200deg) scale(1.06)', offset:.7}, {transform:'rotateY(180deg)'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
+  cxSnd(() => { noise({f:2400, dur:.08, vol:.12}); tone({f:520, type:'triangle', dur:.12, vol:.05, delay:.3}); });
+}
+function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp').forEach(e => e.remove()); }
+/* veredito: aprovada brilha e ganha o selo; recusada treme, é riscada e o carimbo cai pesado */
+function cxVerdict(cur, fresh){
+  const stage = $('#cxStage'), f = $('#cxFront'); if (!stage || !f) return;
+  const ok = cur.ok, lbl = ok ? 'VALE!' : cur.why === 'used' ? 'JÁ USADA' : cur.why === 'rej' ? 'JÁ RECUSADA' : 'NÃO VALE';
+  f.classList.add(ok ? 'ok' : 'bad');
+  const s = document.createElement('div'); s.className = `cxstamp ${ok ? 'ok' : 'bad'}`; s.innerHTML = `<b>${lbl}</b>`; stage.appendChild(s);
+  if (!fresh){ s.style.opacity = 1; return; }
+  if (ok){
+    f.querySelector('.cxsweep').animate([{transform:'translateX(-120%) skewX(-18deg)', opacity:0}, {opacity:1, offset:.2}, {transform:'translateX(140%) skewX(-18deg)', opacity:0}], {duration:700, easing:'cubic-bezier(.3,.6,.3,1)'});
+    s.animate([{opacity:0, transform:'rotate(-8deg) scale(.4) translateY(14px)'}, {opacity:1, transform:'rotate(-8deg) scale(1.12)', offset:.6}, {opacity:1, transform:'rotate(-8deg) scale(1)'}], {duration:420, delay:120, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+    const p = document.createElement('b'); p.className = 'cxplus1'; p.textContent = '+1'; stage.appendChild(p);
+    p.animate([{opacity:0, transform:'translate(-50%,10px) scale(.6)'}, {opacity:1, transform:'translate(-50%,-14px) scale(1.15)', offset:.35}, {opacity:0, transform:'translate(-50%,-40px)'}], {duration:1100, delay:260, easing:'ease-out', fill:'both'}).onfinish = () => p.remove();
+    cxSnd(() => { tone({f:784, type:'triangle', dur:.12, vol:.07}); tone({f:1175, type:'triangle', dur:.2, vol:.06, delay:.09}); });
+    if (navigator.vibrate) try{ navigator.vibrate(18); }catch(_){}
+  } else {
+    stage.animate([{transform:'none'}, {transform:'translateX(-7px)'}, {transform:'translateX(6px)'}, {transform:'translateX(-4px)'}, {transform:'translateX(2px)'}, {transform:'none'}], {duration:380});
+    const fl = document.createElement('i'); fl.className = 'cxred'; stage.appendChild(fl);
+    fl.animate([{opacity:0}, {opacity:1, offset:.25}, {opacity:0}], {duration:700, easing:'ease-out'}).onfinish = () => fl.remove();
+    f.querySelector('.cxstrike').animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:300, delay:180, easing:'cubic-bezier(.6,0,.3,1)', fill:'forwards'});
+    f.querySelector('.cxans span').animate([{opacity:1, transform:'none'}, {opacity:.5, transform:'translateY(3px) rotate(-1.5deg)'}], {duration:420, delay:380, easing:'cubic-bezier(.5,0,.5,1.4)', fill:'forwards'});
+    s.animate([{opacity:0, transform:'rotate(-8deg) scale(2.6)'}, {opacity:1, transform:'rotate(-8deg) scale(.9)', offset:.7}, {opacity:1, transform:'rotate(-8deg) scale(1)'}], {duration:300, delay:420, easing:'cubic-bezier(.5,0,.75,0)', fill:'both'});
+    stage.animate([{transform:'none'}, {transform:'translateY(4px) scale(.99)'}, {transform:'none'}], {duration:260, delay:630});
+    cxDust(stage, s, 650);
+    cxSnd(() => { tone({f:150, f2:60, type:'sawtooth', dur:.32, vol:.09, delay:.42}); noise({f:300, ft:'lowpass', dur:.22, vol:.16, delay:.42}); tone({f:220, type:'square', dur:.12, vol:.04}); });
+    if (navigator.vibrate) try{ navigator.vibrate([30, 40, 80]); }catch(_){}
+  }
+}
+function cxDust(stage, s, delay){
+  const sr = stage.getBoundingClientRect(), r = s.getBoundingClientRect(), x = r.left - sr.left + r.width / 2, y = r.top - sr.top + r.height / 2;
+  for (let i = 0; i < 12; i++){ const d = document.createElement('i'); d.className = 'cxdust'; d.style.left = x + 'px'; d.style.top = y + 'px'; stage.appendChild(d);
+    const a = Math.PI * 2 * i / 12 + Math.random() * .4, dist = 34 + Math.random() * 34;
+    d.animate([{opacity:0, transform:'translate(-50%,-50%) scale(.4)'}, {opacity:.9, transform:`translate(calc(-50% + ${Math.cos(a) * dist * .5}px),calc(-50% + ${Math.sin(a) * dist * .5}px)) scale(1)`, offset:.3}, {opacity:0, transform:`translate(calc(-50% + ${Math.cos(a) * dist}px),calc(-50% + ${Math.sin(a) * dist}px)) scale(.6)`}], {duration:620, delay, easing:'ease-out', fill:'both'}).onfinish = () => d.remove(); }
+}
+/* MATCH (Explosão): clarão, letras uma a uma, confete; com 3 ou mais, a tela treme e a frase fica mais tempo. Tocar pula. */
+function cxMatch(cur, fresh){
+  const g = G.groups[cur.gi], n = g ? g.who.length + 1 : 2;
+  $('#cxFront').classList.add('mt');
+  if (!fresh) return;
+  const fx = $('#cxFx'), stage = $('#cxStage'), mr = modeEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  const cx = sr.left - mr.left + sr.width / 2, cy = sr.top - mr.top + sr.height / 2 + 8, big = n >= 3, hold = big ? 1000 : 0, total = 1700 + hold;
+  fx.style.setProperty('--sx', cx + 'px'); fx.style.setProperty('--sy', cy + 'px');
+  const phrase = n === 2 ? '' : n === 3 ? '×3 · três mentes iguais!' : `×${n} · telepatia coletiva!`;
+  const focus = stage.querySelector('.cxfocus'), kill = () => { fx.innerHTML = ''; focus.getAnimations().forEach(a => a.cancel()); };
+  let fin = false; const finish = () => { if (fin) return; fin = true; kill(); modeEl.removeEventListener('pointerdown', skip); };
+  const skip = e => { if (e.target.closest('.mf')) return; finish(); };
+  setTimeout(() => { if (!fin) modeEl.addEventListener('pointerdown', skip); }, 300); setTimeout(finish, total);
+  focus.animate([{opacity:1}, {opacity:1, offset:.05}, {opacity:.12, offset:.15}, {opacity:.12, offset:.88}, {opacity:1}], {duration:total});
+  const fl = document.createElement('div'); fl.className = 'cxflash'; fx.appendChild(fl);
+  fl.animate([{opacity:0}, {opacity:1, offset:.2}, {opacity:0}], {duration:big ? 1000 : 750, easing:'ease-out', fill:'forwards'});
+  const st = document.createElement('div'); st.className = 'cxmt';
+  st.innerHTML = `<div class="ttl">${'MATCH!'.split('').map(ch => `<i>${ch}</i>`).join('')}</div>${phrase ? `<div class="x">${phrase}</div>` : ''}<div class="who">${[...(g ? g.who : []), cur.id].map(id => avChip(id)).join('')}</div>`; fx.appendChild(st);
+  st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(40px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-8px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay:i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
+  const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(.5)'}, {opacity:1, transform:'scale(1.1)', offset:.5}, {opacity:1, transform:'none'}], {duration:400, delay:420, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+  st.querySelector('.who').animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:300, delay:300, fill:'both'});
+  st.animate([{opacity:1}, {opacity:1, offset:.8}, {opacity:0, transform:'translate(-50%,-50%) scale(.8)'}], {duration:total, fill:'forwards'});
+  cxConfetti(fx, cx, cy, big ? 46 : 28, big ? 200 : 140);
+  if (big) stage.animate([{transform:'none'}, {transform:'translate(-5px,3px)'}, {transform:'translate(5px,-3px)'}, {transform:'translate(-3px,2px)'}, {transform:'none'}], {duration:380, delay:120});
+  cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
+  if (navigator.vibrate) try{ navigator.vibrate(big ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
+}
+function cxConfetti(fx, x, y, n, spread){
+  const cols = ['#ffad2a', '#fff3d6', '#ff6b9a', '#4cc3ff', '#4ade80', '#a78bfa'];
+  for (let i = 0; i < n; i++){ const c = document.createElement('i'); c.className = 'cxcf'; c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.background = cols[i % cols.length]; fx.appendChild(c);
+    const ang = Math.random() * Math.PI * 2, d = 60 + Math.random() * spread;
+    c.animate([{transform:'translate(-50%,-50%) scale(.4)', opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(ang) * d}px),calc(-50% + ${Math.sin(ang) * d - 30}px)) rotate(${Math.random() * 720}deg)`, opacity:1, offset:.7}, {transform:`translate(calc(-50% + ${Math.cos(ang) * d * 1.1}px),calc(-50% + ${Math.sin(ang) * d + 50}px)) rotate(${Math.random() * 900}deg) scale(.8)`, opacity:0}], {duration:1100 + Math.random() * 500, easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish = () => c.remove(); }
+}
+/* depois do veredito, a carta do palco encolhe e voa até o cartão da lista (só transform) */
+function cxFly(g){
+  const R = MV.cxr, fc = $('#cxFc'), el = $(`#cxList [data-g="${g.id}"]`); if (!fc || !el){ cxBack(true); return; }
+  R.busy = true; cxClearFx();
+  const mr = modeEl.getBoundingClientRect(), a = fc.getBoundingClientRect(), b = el.getBoundingClientRect();
+  const fl = document.createElement('div'); fl.className = 'cxfly' + (g.bad ? ' no' : '');
+  fl.style.cssText = `left:${a.left - mr.left}px;top:${a.top - mr.top}px;width:${a.width}px;height:${a.height}px`;
+  fl.textContent = (($('#cxFront .cxans span') || {}).textContent) || g.t;
+  modeEl.appendChild(fl); fc.style.visibility = 'hidden';
+  const sc = Math.min(b.width / a.width, b.height / a.height), dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const done = () => { fl.remove(); R.busy = false; if (el.classList.contains('hold')){ el.classList.remove('hold'); el.animate([{opacity:0, transform:'scale(.96)'}, {opacity:1, transform:'none'}], {duration:220}); } else if (g.who.length > 1) cxBump(el, g.who.length); if (G && G.mode === 'con' && G.phase === 'reveal' && !G.cur) cxBack(true); };
+  const an = fl.animate([{transform:'none', opacity:1}, {transform:`translate(${dx}px,${dy}px) scale(${sc})`, opacity:.2}], {duration:420, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
+  an.onfinish = done; setTimeout(() => { if (fl.isConnected) done(); }, 900);
+  $('#cxList').scrollTop = 0;
+}
+
+/* ---------- toques e digitação ---------- */
+function cxClick(e){
+  const t = e.target.closest('[data-cx],[data-cxv],[data-cxseg] button,[data-cxs],[data-cxt],[data-cxj],.cxg'); if (!t || t.disabled) return false;
+  const d = t.dataset, host = NET.role === 'host', R = MV.cxr || {};
+  if (t.classList.contains('cxg')){
+    if (!host || G.phase !== 'reveal') return true;
+    const gi = G.groups.findIndex(g => String(g.id) === d.g); if (gi < 0) return true;
+    if (R.pick === 'join'){ R.pick = null; act({t:'join', gi}); return true; }
+    if (R.pick === 'merge'){ const from = G.groups.findIndex(g => g.id === R.sel); R.pick = null; R.sel = null; if (from >= 0 && from !== gi) act({t:'merge', from, to: gi}); else cxRvSync(); return true; }
+    if (G.cur) return true;
+    R.sel = R.sel === G.groups[gi].id ? null : G.groups[gi].id; cxRvSync(); return true;
+  }
+  const seg = t.closest('[data-cxseg]'); if (seg && d.v){ act({t:'cfg', k: seg.dataset.cxseg, v: d.v}); return true; }
+  if (d.cxs){ const k = d.cxs, dir = +d.d; act({t:'cfg', k, v: k === 'rounds' ? Math.max(1, Math.min(20, G.cfg.rounds + dir)) : Math.max(0, Math.min(900, G.cfg.time + dir * 30))}); return true; }
+  if (d.cxt != null){ act({t:'cfg', k:'time', v: +d.cxt}); return true; }
+  if (d.cxj != null){ const j = +d.cxj; if (j !== MV.cxi) cxGo(j, j > MV.cxi ? 1 : -1); return true; }
+  if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} act({t:'vote', v: +d.cxv}); return true; }
+  const k = d.cx; if (!k) return false;
+  if (k === 'cb'){ S.g.cxcb = !S.g.cxcb; save(); modeEl.classList.toggle('cb', !!S.g.cxcb); t.classList.toggle('on', !!S.g.cxcb); return true; }
+  if (k === 'prev'){ cxGo(MV.cxi - 1, -1); return true; }
+  if (k === 'next'){ cxGo(MV.cxi + 1, 1); return true; }
+  if (k === 'done'){ const v = !(G.done || []).includes(myId()); clearTimeout(cxAnsT); act({t:'ans', a: MV.cxa, d: v ? 1 : 0}); if (v){ const a = document.activeElement; if (a && modeEl.contains(a) && a.blur) a.blur(); } return true; }
+  if (k === 'end'){ const a = document.activeElement; if (a && a.blur) a.blur(); act({t:'end'}); return true; }
+  if (k === 'join' || k === 'merge'){ R.pick = k; cxRvSync(); return true; }
+  if (k === 'pickoff'){ R.pick = null; R.sel = null; cxRvSync(); return true; }
+  if (k === 'set'){ R.sel = null; act({t:'set', gi: +d.gi, bad: d.bad === '1'}); return true; }
+  const map = {start:{t:'start'}, rollall:{t:'roll'}, rr:{t:'roll', k: +d.k}, go:{t:'go'}, rev:{t:'rev'}, nextpair:{t:'next'}, nextround:{t:'nextround'}, finish:{t:'finish'}, again:{t:'again'}};
+  if (map[k]){ act(map[k]); return true; }
+  return false;
+}
+// trocar de par no "um por vez" (setas, bolinhas, grade) não tira o foco do campo: o teclado continua aberto
+modeEl.addEventListener('mousedown', e => { if (G && G.mode === 'con' && e.target.closest('.cxnb,#cxDots button,#cxMini button') && document.activeElement && document.activeElement.id === 'cxIn') e.preventDefault(); });
+modeEl.addEventListener('input', e => {
+  const i = e.target.closest('[data-cxa]'); if (!i || !G || G.mode !== 'con') return;
+  cxInput(i.dataset.cxa === 'one' ? MV.cxi : +i.dataset.cxa, i.value);
+});
+modeEl.addEventListener('keydown', e => {
+  const i = e.target.closest('[data-cxa]'); if (!i || e.key !== 'Enter' || !G || G.mode !== 'con') return;
+  e.preventDefault();
+  if (i.dataset.cxa === 'one'){ if (MV.cxi < 9) cxGo(MV.cxi + 1, 1); else i.blur(); return; }
+  const nx = modeEl.querySelector(`[data-cxa="${+i.dataset.cxa + 1}"]`); if (nx) nx.focus(); else i.blur();
+});
+modeEl.addEventListener('focusin', e => {
+  const i = e.target.closest('[data-cxa]'); if (!i || i.dataset.cxa === 'one') return;
+  // rola só a lista (não a página), depois que o teclado assentou
+  setTimeout(() => { if (document.activeElement !== i) return; const mb = i.closest('.mb'), a = i.closest('.cxpair'); if (!mb || !a) return;
+    const r = a.getBoundingClientRect(), m = mb.getBoundingClientRect();
+    if (r.bottom > m.bottom - 8) mb.scrollTop += r.bottom - m.bottom + 12; else if (r.top < m.top + 8) mb.scrollTop -= m.top - r.top + 12; }, 380);
+});
+/* anfitrião: se algo travou (recarregou a página, timer perdido), o jogo segue sozinho */
+let cxWatchIv = 0;
+function cxWatch(){
+  if (cxWatchIv || NET.role !== 'host') return;
+  cxWatchIv = setInterval(() => {
+    if (!G || G.mode !== 'con' || NET.role !== 'host'){ clearInterval(cxWatchIv); cxWatchIv = 0; return; }
+    const c = G, cur = c.cur, el = cur ? Date.now() - cur.at : 0;
+    if (c.phase === 'collect' && Date.now() - (c.ct || 0) > 5000){ c.ct = Date.now(); }
+    if (c.phase !== 'reveal') return;
+    if (cur && cur.st === 'flip' && el > 2600) cxAfterFlip();
+    else if (cur && cur.st === 'verdict' && el > 4200) cxCommit();
+    else if (cur && cur.st === 'match' && el > 5200) cxCommit();
+    else if (cur && cur.st === 'vote' && c.cfg.vote === 'contest' && cur.dl && Date.now() > cur.dl + 1500) cxDecide(true);
+    else if (cur && cur.st === 'vote') cxVoteCheck();
+    else if (!cur && !c.pend && c.cfg.rev === 'auto' && Date.now() - (c.lt || 0) > 4000){ c.lt = Date.now(); cxAutoRev(); }
+  }, 1500);
+}
+/* jogadores de mentira (laboratório) */
+const CX_BOT = ['Tubarão','Sol','Pizza','Gato','Fogo','Cachorro','Bola','Chocolate','Avião','Rei','Lua','Chave','Mar','Coroa','Música','Futebol','Dragão','Faca','Pão','Água','Vulcão','Pirata'];
+function cxBotThink(b, g){
+  const ga = a => botSend(b, {k:'ga', a});
+  if (g.phase === 'write'){
+    b.cx = cxClean();
+    for (let i = 0; i < 10; i++) botLater(b, brnd(1500, Math.max(6000, (g.cfg.time || 60) * 550)), () => { if (Math.random() < .92) b.cx[i] = CX_BOT[(i * 2 + (Math.random() * 3 | 0)) % CX_BOT.length]; ga({t:'ans', a: b.cx.slice()}); });
+    botLater(b, brnd(8000, 15000), () => { if (G && G.phase === 'write') ga({t:'ans', a: b.cx.slice(), d:1}); });
+    return;
+  }
+  if (g.phase === 'collect'){ ga({t:'ans', a: (b.cx || cxClean()).slice()}); return; }
+  if (g.phase === 'reveal'){
+    const cur = g.cur;
+    if (cur && cur.st === 'vote' && cur.id !== b.card.id) botLater(b, brnd(700, 2800), () => { if (!G || !G.cur || G.cur.n !== cur.n || G.cur.st !== 'vote') return;
+      if (G.cfg.vote === 'contest'){ if (Math.random() < .15) ga({t:'vote', v:-1}); } else ga({t:'vote', v: Math.random() < .86 ? 1 : -1}); });
+    if (!cur && !g.pend && g.cfg.rev === 'tap' && g.ord[g.ri] === b.card.id) botLater(b, brnd(900, 2200), () => ga({t:'rev'}));
+  }
+}
+
 /* ---------- desenho das telas ---------- */
 /* ideias de categoria: o anfitrião vê algumas e adiciona com um toque (vão para a votação) */
 function catIdeas(){
@@ -4762,6 +5576,8 @@ function renderMode(){
   // alguém saiu no meio da votação: se os que ficaram já votaram, segue
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
   voteArm();
+  if (NET.role === 'host' && G && G.mode === 'con'){ cxWatch(); if (G.cur && G.cur.st === 'vote') cxVoteCheck(); }
+  if (!G || G.mode !== 'con'){ modeEl.classList.remove('cxm', 'cb'); cxClearLater(); }
   const show = modeOpen();
   if (modeEl.hidden !== !show && typeof refitVV === 'function') refitVV();
   modeEl.hidden = !show; if (!show) modeEl.dataset.placed = '';
@@ -4773,18 +5589,21 @@ function renderMode(){
   if (G && !show && !presenting){
     pill.innerHTML = G.mode === 'fluxo' && G.phase === 'write'
       ? (NET.phase === 'revealed' && NET.role === 'host' ? `${svg(FISH, 1.8)}<span>Recolhendo respostas…</span>` : `${svg(FISH, 1.8)}<span>${fluxoStep()}</span><b>placar</b>`)
-      : `<span>${G.mode === 'stop' ? 'Adedonha' : 'Segue o Fluxo'}</span><b>voltar</b>`;
+      : `<span>${G.mode === 'stop' ? 'Adedonha' : G.mode === 'con' ? 'Conexões' : 'Segue o Fluxo'}</span><b>voltar</b>`;
   }
   if (!show) return;
   // a posição da tela do modo só é medida quando ela aparece (medir a cada atualização forçava o navegador a recalcular tudo, no meio das animações)
   if (modeEl.dataset.placed !== '1'){ modeEl.dataset.placed = '1'; modeEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px'; vvLast = ''; fitVV(); }
-  const key = [G.mode, G.phase, G.round, G.letter, G.ci, G.pi, G.si].join('|');
+  const key = [G.mode, G.mode === 'con' && G.phase === 'collect' ? 'write' : G.phase, G.round, G.letter, G.ci, G.pi, G.si].join('|');
+  // Conexões: rolagem, escrita e revelação não são refeitas a cada atualização (só sincronizadas); refazer fecharia o teclado e cortaria as animações
+  if (G.mode === 'con' && MV.key === key && cxLive() && modeEl.firstElementChild){ afterMode(); return; }
+  if (G.mode === 'con' && MV.key !== key) cxClearLater();
   if (G.mode === 'stop' && G.phase === 'play' && MV.key === key){ stopPlayStatus(); return; }
   // STOP: a tela da rodada fica como está (só os campos travam); refazer a tela agora engasgaria a animação do STOP
   const pk = String(MV.key || '').split('|');
   if (G.mode === 'stop' && (G.phase === 'stopping' || G.phase === 'collect') && pk[0] === 'stop' && (pk[1] === 'play' || pk[1] === 'stopping') && pk[2] === String(G.round) && modeEl.querySelector('[data-ans]')){
     MV.key = key; stopPlayStatus(); return; }
-  const html = G.mode === 'stop' ? stopHTML() : fluxoHTML();
+  const html = G.mode === 'stop' ? stopHTML() : G.mode === 'con' ? conHTML() : fluxoHTML();
   // nada mudou na tela: não refaz (refazer trocava os botões no meio do toque e o toque se perdia)
   if (MV.key === key && html === MV.lastHtml){ afterMode(); return; }
   // dedo encostado na tela do modo: espera soltar para refazer
@@ -5545,6 +6364,7 @@ function afterMode(){
   if (G.phase === 'end') cerRun();
   vfxRun();
   if (G.mode === 'stop' && !fxWarm && /setup|draw|play/.test(G.phase)) setTimeout(warmFx, 400);
+  if (G.mode === 'con') cxAfter();
   modeEl.querySelectorAll('[data-count]').forEach((el, i) => {
     const to = +el.dataset.count, from = +el.dataset.from, t0 = performance.now() + 250 + i * 90;
     if (to === from || modeEl.classList.contains('same')){ el.textContent = to; return; }
@@ -5561,6 +6381,7 @@ function afterMode(){
 modeEl.addEventListener('pointerdown', () => { modePtr = true; }, true);
 ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { if (!modePtr) return; modePtr = false; if (modePend){ modePend = false; setTimeout(renderMode, 0); } }, true));
 modeEl.addEventListener('click', e => {
+  if (G && G.mode === 'con' && cxClick(e)) return;
   const t = e.target.closest('button,[data-grp]'); if (!t || t.disabled) return;
   const d = t.dataset, host = NET.role === 'host';
   if (d.m === 'min'){ modeMin = true; renderMode(); return; }
@@ -6550,7 +7371,7 @@ $('#nameScore').addEventListener('click', e => { e.stopPropagation(); if (presen
 $('#nameScore').addEventListener('pointerdown', e => e.stopPropagation());
 function renderScoreTag(){
   const el = $('#nameScore');
-  if (G && (G.mode === 'fluxo' || G.mode === 'stop') && G.phase !== 'setup'){
+  if (G && (G.mode === 'fluxo' || G.mode === 'stop' || G.mode === 'con') && G.phase !== 'setup'){
     // no modo de jogo o placar vem do próprio jogo: peixes (menos é melhor) ou pontos
     const fl = G.mode === 'fluxo', ids = gAll(), val = id => fl ? (G.fish[id] || 0) : (G.totals[id] || 0);
     const me = val(myId()), pos = 1 + ids.filter(id => fl ? val(id) < me : val(id) > me).length;
@@ -6728,7 +7549,8 @@ const RVLFX_TX = {own:'Cada quadro aparece com a transição que o jogador escol
 const RVL_TX = {count:'Contagem de 3 s para todos virarem o celular para a mesa; depois os quadros aparecem.', now:'Os quadros aparecem na hora, sem contagem.', host:'Os quadros aparecem cobertos. Quando todos estiverem com a tela virada, o anfitrião toca na própria tela e revela todos juntos.'};
 const TEND_LB = {warn:'Só avisar', lock:'Travar', reveal:'Revelar'};
 const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>'],
-  ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH]];
+  ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH],
+  ['con','Conexões','Cinco dados de cores, dez pares de palavras. Ache o que liga as duas; resposta igual à de alguém é match.','<rect x="3.5" y="3.5" width="8" height="8" rx="2"/><rect x="12.5" y="12.5" width="8" height="8" rx="2"/><path d="M11.5 7.5h3a2 2 0 0 1 2 2v3"/>']];
 /* ---------- Jogo › Rodada: tudo da rodada num lugar só, na ordem em que ela acontece ---------- */
 let foldT = false;
 const REV_LB = {together:'Pronto', timer:'Com tempo', each:'Cada um'}, RVL_LB = {count:'Contagem', now:'Direto', host:'Anfitrião vira'};
@@ -6823,12 +7645,14 @@ function gameHTML(){
   // Adedonha em andamento: a classificação da partida vem primeiro; o placar da sala soma as partidas
   const playing = G && !['setup', 'end'].includes(G.phase);
   const zeroBtn = (k) => playing ? fsub('Termine o jogo para zerar o placar.') : `<div class="nv-row" style="margin-top:12px"><button class="nbtn press ${zeroArm > Date.now() ? 'warn' : ''}" data-g="${k}">${zeroArm > Date.now() ? 'Toque de novo para zerar' : 'Zerar placar'}</button></div>${zeroArm > Date.now() ? fsub('Todos os pontos voltam para 0.') : ''}`;
+  const conTab = G && G.mode === 'con' && G.phase !== 'setup' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().sort((a, b) => tot(b) - tot(a) || (G.stars[b] || 0) - (G.stars[a] || 0));
+    return `<div class="sec"><div class="sec-t">Conexões · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow ${id === myId() ? 'me' : ''}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts${G.stars[id] ? ' ★' + G.stars[id] : ''}</b></div>`).join('')}</div>${fsub('Pontos somados ao fim de cada rodada. Desempate: mais matches ★.')}</div>`; })() : '';
   const stopTab = G && G.mode === 'stop' && G.phase !== 'setup' ? (() => {
     // no resultado da rodada, os pontos dela já entram (como na tela de resultado)
     const live = {}; if (G.phase === 'summary'){ const r = stopScores(), adj = G.radj || {}; gAll().forEach(id => live[id] = (r.tot[id] || 0) + (adj[id] || 0)); }
     const tot = id => (G.totals[id] || 0) + (live[id] || 0), ids = gAll().sort((a, b) => tot(b) - tot(a));
     return `<div class="sec"><div class="sec-t">Adedonha · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow ${id === myId() ? 'me' : ''}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts</b></div>`).join('')}</div>${fsub(G.phase === 'summary' ? 'Já com os pontos desta rodada.' : 'Pontos somados ao fim de cada rodada.')}</div>`; })() : '';
-  if (NET.role) return `${stopTab}<div class="sec"><div class="sec-t">Placar da sala</div><div class="plist">${NET.roster.map(r => playerRow(r, host)).join('')}</div>
+  if (NET.role) return `${stopTab}${conTab}<div class="sec"><div class="sec-t">Placar da sala</div><div class="plist">${NET.roster.map(r => playerRow(r, host)).join('')}</div>
       ${fsub('Soma todas as partidas jogadas na sala.')}${host ? zeroBtn('zeroNet') : fsub('Só o anfitrião muda os pontos.')}</div>
       <div class="sec"><div class="f-row"><span class="f-lb">Exibir meus pontos no quadro</span>${tg('data-gtg="showScore"', S.g.showScore)}</div></div>`;
   return `<div class="sec"><div class="sec-t">Placar</div><div class="plist">${S.profiles.map(q => playerRow({id:q.id, name:q.name, icon:q.icon, accent:q.accent, score:q.score || 0}, true)).join('')}</div>
@@ -7012,7 +7836,7 @@ function botRecv(b, m){
 /* cada jogador de mentira olha o estado do jogo e decide o que fazer, uma vez por situação */
 function botThink(b){
   if (b.dead) return;
-  const g = G, phase = g ? g.mode + ':' + g.phase + ':' + (g.round || 0) + ':' + (g.letter || '') + ':' + (g.si || 0) : 'free:' + NET.phase;
+  const g = G, phase = g ? g.mode + ':' + g.phase + ':' + (g.round || 0) + ':' + (g.letter || '') + ':' + (g.si || 0) + (g.mode === 'con' ? ':' + (g.pi || 0) + ':' + (g.ri || 0) + ':' + (g.cur ? g.cur.n + g.cur.st : '') + ':' + (g.pend ? 1 : 0) + ':' + ((g.roll || {}).n || 0) : '') : 'free:' + NET.phase;
   if (phase === b.key) return;
   b.key = phase;
   if (!g || (g.mode === 'fluxo' && (g.phase === 'write'))){
@@ -7027,6 +7851,7 @@ function botThink(b){
     if (revTogether()) botLater(b, brnd(5000, 16000), () => { if (NET.phase === 'writing') botSend(b, {k:'ready', v:true}); });
     return;
   }
+  if (g.mode === 'con'){ cxBotThink(b, g); return; }
   if (g.mode === 'stop'){
     const ga = a => botSend(b, {k:'ga', a});
     if (g.phase === 'setup'){
@@ -7081,6 +7906,8 @@ function fitVVNow(){
   app.style.top = t + 'px';
   // as telas dos modos acompanham a parte visível (acima do teclado): no iPhone a página não fica "presa" lá embaixo
   if (mOn){ modeEl.style.top = (t + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, h - 58) + 'px'; }
+  // teclado aberto: telas que se ajustam (Conexões, um por vez) escondem o que não cabe
+  if (typeof modeEl !== 'undefined') modeEl.classList.toggle('kbo', !!(mOn && h < fullH() * .8));
 }
 // o teclado pode fechar enquanto a apresentação ou um modo está na frente: reajusta a altura quando voltar
 const refitVV = () => { [60, 350, 800].forEach(ms => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body){ const se = document.scrollingElement; if (se && se.scrollTop) se.scrollTop = 0; } fitVV(); }, ms)); };
