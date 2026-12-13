@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup · Sorteio da letra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0f;--panel:#1b1b1e;--line:#2a2a2e;--tx:#f4f1ea;--tx3:#8d8a84;--accent:#ffad2a;--uif:'Schibsted Grotesk',system-ui,sans-serif;--big:'Bricolage Grotesque',var(--uif)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:#000;color:var(--tx);font:500 15px var(--uif)}
+body{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 10px 30px}
+.pick{display:flex;gap:6px;max-width:min(420px,100%);overflow-x:auto;scrollbar-width:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.pick::-webkit-scrollbar{display:none}
+.pick button{flex:none;border:0;background:none;color:var(--tx3);font:700 13px var(--uif);padding:9px 13px;border-radius:999px;white-space:nowrap}
+.pick button.on{background:var(--accent);color:#1a1205}
+.desc{max-width:400px;min-height:38px;text-align:center;color:#c9c4ba;font-size:13px;line-height:1.45}
+.note{max-width:400px;text-align:center;color:var(--tx3);font-size:12px;line-height:1.45}
+/* ---- o "celular" ---- */
+.phone{position:relative;width:min(390px,100%);height:min(760px,calc(100vh - 170px));min-height:640px;background:var(--bg);border-radius:28px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.hd{padding:20px 20px 0;position:relative;z-index:7}.hd b{display:block;font:800 30px/1 var(--big)}.hd span{display:block;margin-top:6px;font:700 12px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
+.stage{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding-top:6px}
+.mf{position:relative;z-index:7;display:flex;gap:10px;padding:12px 16px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.btn{flex:1;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:700 16px var(--uif)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#1a1205}
+.btn:disabled{opacity:.35}
+.btn.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,173,42,.18)}}
+.lab{position:relative;z-index:4;font:800 13px var(--uif);letter-spacing:.3em;text-transform:uppercase;color:var(--tx3);transition:color .3s}
+.lab.hot{color:var(--accent)}
+.area{position:relative;z-index:2;width:100%;height:310px;display:grid;place-items:center}
+/* escuridão e holofote (só opacidade e transform: anima na placa de vídeo) */
+.dark{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,transparent 0 130px,rgba(0,0,0,.8) 280px);opacity:0;transition:opacity .6s;pointer-events:none;z-index:1}
+.phone.rolling .dark{opacity:1}
+.spot{position:absolute;left:50%;top:42%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,173,42,.26),transparent);opacity:0;pointer-events:none;z-index:0}
+.phone.rolling .spot{animation:spot 1.6s ease-in-out infinite alternate}
+@keyframes spot{from{opacity:.35;transform:scale(.9)}to{opacity:.8;transform:scale(1.05)}}
+.phone.landed .spot{animation:none;opacity:1;transform:scale(1.2);transition:opacity .4s,transform .6s}
+.ring{position:absolute;left:50%;top:42%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:3px solid var(--accent);opacity:0;z-index:3;pointer-events:none}
+.phone.landed .ring{animation:ring .9s cubic-bezier(.1,.7,.3,1) both}.phone.landed .ring.r2{animation-delay:.12s;border-color:#fff3d6}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(2.2);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff3d6;opacity:0;z-index:6;pointer-events:none}
+.phone.landed .flash{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.5}100%{opacity:0}}
+.phone.landed .stage{animation:shake .4s cubic-bezier(.3,.9,.4,1)}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+.conf{position:absolute;left:50%;top:42%;width:10px;height:16px;border-radius:2px;z-index:5;pointer-events:none;opacity:0}
+.cats{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:340px;min-height:92px}
+.cats span{padding:7px 12px;border-radius:999px;background:#1d1d20;border:1px solid #2c2c30;font:600 13px var(--uif);color:#d9d4ca;opacity:0;transform:translateY(14px) scale(.9)}
+.phone.landed .cats span{animation:chip .45s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.55s + var(--k) * 70ms)}
+@keyframes chip{to{opacity:1;transform:none}}
+.tip{position:relative;z-index:2;font:600 13px var(--uif);color:var(--tx3);min-height:18px;text-align:center}
+.mute{position:absolute;right:14px;top:18px;z-index:9;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:12px;padding:8px 10px;font:700 12px var(--uif)}
+
+/* ---- 0: atual, aprimorada (letreiro que vira) ---- */
+.flip{position:relative;width:240px;height:240px;display:grid;place-items:center}
+.flip .halo{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,173,42,.45),transparent 70%);opacity:.15}
+.flip .orbit{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,173,42,.0) 70%,rgba(255,173,42,.9) 99%,transparent 100%);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));opacity:0;transition:opacity .4s}
+.phone.rolling .flip .orbit{opacity:1}.phone.landed .flip .orbit{opacity:0}
+.flip .win{position:absolute;inset:20px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.flip .win span{position:absolute;inset:0;display:grid;place-items:center;font:800 170px/1 var(--big);color:#e9e4da}
+.flip .beat{position:absolute;inset:0;display:grid;place-items:center}
+.phone.landed .flip .win{-webkit-mask:none;mask:none;overflow:visible}
+.phone.landed .flip .win span{color:var(--accent);text-shadow:0 10px 50px rgba(255,173,42,.5)}
+/* ---- A: caça-níquel ---- */
+.reel{position:relative;width:220px;height:230px;border-radius:26px;background:linear-gradient(#0b0b0c,#17171a 30%,#17171a 70%,#0b0b0c);border:2px solid #2d2d31;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.9),0 20px 50px -20px rgba(0,0,0,.9)}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:62px;z-index:2;pointer-events:none}
+.reel::before{top:0;background:linear-gradient(#0b0b0c,rgba(11,11,12,0))}.reel::after{bottom:0;background:linear-gradient(rgba(11,11,12,0),#0b0b0c)}
+.rwin{position:absolute;left:8px;right:8px;top:50%;height:150px;margin-top:-75px;border-radius:18px;border:2px solid rgba(255,173,42,0);z-index:3;pointer-events:none;transition:border-color .3s,box-shadow .3s}
+.phone.rolling .rwin{border-color:rgba(255,173,42,.35)}
+.phone.landed .rwin{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,173,42,.15),0 0 40px rgba(255,173,42,.35)}
+.strip{position:absolute;left:0;right:0;top:40px;will-change:transform}
+.strip i{display:block;height:150px;font:800 150px/150px var(--big);font-style:normal;text-align:center;color:var(--accent)}
+.blur{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(transparent 0 6px,rgba(14,14,15,.35) 6px 8px);opacity:0;transition:opacity .4s}
+.phone.fast .blur{opacity:1}
+/* ---- B: holofote no alfabeto ---- */
+.grid{position:relative;display:grid;grid-template-columns:repeat(7,40px);gap:6px;transition:opacity .5s}
+.grid span{height:44px;border-radius:11px;background:#18181b;border:1px solid #26262a;display:grid;place-items:center;font:800 21px var(--big);color:#cfcac0}
+.grid span.out{opacity:.16;background:none;border-style:dashed}
+.grid span.used{opacity:.35}
+.hl{position:absolute;left:0;top:0;width:40px;height:44px;border-radius:11px;border:3px solid var(--accent);background:rgba(255,173,42,.18);box-shadow:0 0 24px rgba(255,173,42,.6);opacity:0;pointer-events:none;z-index:3}
+.phone.rolling .hl{opacity:1}
+.fly{position:absolute;z-index:5;left:50%;top:50%;font:800 190px/1 var(--big);color:var(--accent);pointer-events:none;opacity:0;text-shadow:0 10px 50px rgba(255,173,42,.45)}
+/* ---- C: roleta ---- */
+.wheelbox{position:relative;width:296px;height:296px}
+.wheel{position:absolute;inset:0;border-radius:50%;border:6px solid #2d2d31;box-shadow:0 0 0 2px #444,0 24px 60px -20px #000,inset 0 0 30px rgba(0,0,0,.6);will-change:transform}
+.wheel span{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;display:grid;place-items:center;font:800 20px var(--big);color:#e9e4da}
+.wheel span.win{color:#1a1205}
+.wheel .seg{position:absolute;inset:0;border-radius:50%}
+.wheel .pegs i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#77736b}
+.hub{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2c2c30,#141416);border:3px solid #3a3a3e;display:grid;place-items:center;font:800 54px/1 var(--big);color:var(--tx3);z-index:2}
+.phone.landed .hub{color:var(--accent);border-color:var(--accent);box-shadow:0 0 30px rgba(255,173,42,.5)}
+.pointer{position:absolute;left:50%;top:-16px;width:30px;height:38px;margin-left:-15px;z-index:3;transform-origin:50% 8px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.pointer::before{content:"";position:absolute;inset:0;background:var(--accent);clip-path:polygon(0 0,100% 0,50% 100%)}
+/* ---- D: cartas ---- */
+.table{position:relative;width:100%;height:300px;perspective:900px}
+.card{position:absolute;left:50%;top:50%;width:62px;height:90px;margin:-45px 0 0 -31px;transform-style:preserve-3d;will-change:transform}
+.card b,.card em{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.card b{background:repeating-linear-gradient(45deg,#2a1d08 0 6px,#3a280b 6px 12px);border:2px solid var(--accent);box-shadow:0 10px 24px -8px rgba(0,0,0,.8);font:800 28px var(--big);color:rgba(255,173,42,.6)}
+.card em{transform:rotateY(180deg);background:linear-gradient(160deg,#fff7e6,#f2dfbc);border:2px solid var(--accent);font:800 60px/1 var(--big);font-style:normal;color:#1a1205}
+.card .in{position:absolute;inset:0;transform-style:preserve-3d}
+/* ---- E: tômbola ---- */
+.cage{position:relative;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1d1d21,#0f0f11 70%);border:5px solid #3a3a3e;box-shadow:0 0 0 2px #222,0 24px 60px -18px #000,inset 0 0 40px rgba(0,0,0,.8)}
+.cage .gap{position:absolute;left:50%;bottom:-8px;width:52px;height:14px;margin-left:-26px;background:var(--bg);border-radius:6px;z-index:2}
+.rotor{position:absolute;inset:0;border-radius:50%;will-change:transform}
+.rotor .bar{position:absolute;left:50%;top:6%;bottom:6%;width:3px;margin-left:-1.5px;background:linear-gradient(transparent,#3a3a3e 20%,#3a3a3e 80%,transparent)}
+.ball{position:absolute;width:38px;height:38px;margin:-19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffaf0,#e8d9bb 60%,#b9a37b);display:grid;place-items:center;font:800 17px var(--big);color:#2a1d08;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.ball.hot{background:radial-gradient(circle at 35% 30%,#ffe2a8,#ffad2a 60%,#c27412)}
+.bfly[hidden]{display:none}
+.tray{position:absolute;left:50%;bottom:-36px;width:120px;height:10px;margin-left:-60px;border-radius:6px;background:#26262a}
+.bfly{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;z-index:5;background:radial-gradient(circle at 35% 30%,#ffe9bf,#ffad2a 60%,#b96a0c);display:grid;place-items:center;font:800 19px var(--big);color:#1a1205;box-shadow:0 6px 14px rgba(0,0,0,.6);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.phone *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="pick" id="pick"></div>
+<div class="desc" id="desc"></div>
+<div class="phone" id="ph">
+  <button class="mute" id="mute">som: ligado</button>
+  <div class="hd"><b>Adedonha</b><span>rodada 3</span></div>
+  <div class="stage" id="stage"></div>
+  <div class="mf"><button class="btn" id="again">Sortear de novo</button><button class="btn pri" id="go" disabled>Valendo!</button></div>
+</div>
+<p class="note">Mockup: a letra é sorteada aqui mesmo, e K, W, X, Y estão fora (como no padrão do app). No jogo de verdade o anfitrião sorteia e todos os celulares tocam a mesma animação, ao mesmo tempo, terminando na mesma letra. Ligue o som do celular.</p>
+<script>
+const $ = s => document.querySelector(s);
+const ph = $('#ph'), stage = $('#stage');
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const OUT = ['K','W','X','Y'], USED = ['M','C'];
+const CATS = ['Nome','Animal','Cidade, estado ou país','Fruta, verdura ou legume','Objeto','Cor','Marca','Profissão'];
+const V = [
+  ['0', 'Atual, aprimorada', 'A mesma ideia de hoje, polida: as letras viram como um letreiro de aeroporto, cada vez mais devagar, com uma luz girando em volta. A última aparece apagada (“é essa?”), silêncio… e ela explode na cor do tema.'],
+  ['A', 'Caça-níquel', 'Um rolo de letras gira e vai freando; no fim passa um pouquinho da letra e volta. O tambor para seco, um instante de silêncio… e BUM.'],
+  ['B', 'Holofote', 'O alfabeto inteiro na tela (letras fora tracejadas, já usadas apagadas). Uma luz pula de letra em letra, cada vez mais devagar, e a escolhida voa gigante para o centro.'],
+  ['C', 'Roleta', 'Uma roda com as letras que estão valendo. Ela gira, o ponteiro bate em cada pino (tic-tic-tic) e para; a letra aparece no centro da roda.'],
+  ['D', 'Cartas', 'Cinco cartas viradas são embaralhadas na mesa, cada vez mais rápido. Uma delas sobe, fica flutuando… e vira mostrando a letra.'],
+  ['E', 'Tômbola', 'O globo de bingo gira com as bolinhas chacoalhando. Ele vai parando, uma bolinha cai pela saída e cresce na frente de todos com a letra.']
+];
+let variant = '0', muted = false, run = 0;
+const timers = [];
+const later = (fn, ms) => { const r = run; timers.push(setTimeout(() => { if (r === run) fn(); }, ms)); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pool = () => LETTERS.filter(L => !OUT.includes(L));
+const live = () => pool().filter(L => !USED.includes(L));
+const pickL = (P, not) => { let L; do { L = P[Math.floor(Math.random() * P.length)]; } while (L === not && P.length > 1); return L; };
+
+/* ================= som (tudo sintetizado, sem arquivos) ================= */
+let AC, master, noiseBuf;
+function ac(){
+  if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+const snd = () => AC && !muted;
+const now = () => AC ? AC.currentTime : 0;
+function noiseHit(t, {f = 2000, q = .8, type = 'bandpass', vol = .2, dur = .08, hp = 0, f2 = 0} = {}){
+  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
+  const g = AC.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  let n = s.connect(fl); if (hp){ const h = AC.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = hp; n = n.connect(h); }
+  n.connect(g).connect(master); s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
+  activeNodes.push(s);
+}
+function toneAt(t, f, {type = 'sine', vol = .2, dur = .2, f2 = 0, att = .004} = {}){
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05);
+  activeNodes.push(o);
+}
+// sons agendados de uma rodada anterior são cortados quando outra começa
+let activeNodes = [];
+function hush(){ activeNodes.forEach(n => { try{ n.stop(); }catch(_){} }); activeNodes = []; }
+/* rufar de caixa: batidas alternadas (mão direita/esquerda) cada vez mais fortes, com tímpano subindo por baixo */
+function drumRoll(t0, dur){
+  if (!snd()) return;
+  let t = t0, i = 0;
+  while (t < t0 + dur){
+    const p = (t - t0) / dur, vol = .035 + .17 * p * p + (i % 2 ? 0 : .02);
+    noiseHit(t, {f: 1700 + (i % 2) * 300, q: .7, vol, dur: .07, hp: 600});
+    if (i % 2 === 0) toneAt(t, 185 + p * 20, {type: 'triangle', vol: .03 + .06 * p, dur: .06});
+    t += .034 - .006 * p + (Math.random() - .5) * .004; i++;
+  }
+  for (let k = 0; k < dur / .5; k++) toneAt(t0 + k * .5, 70 + k * 6, {vol: .05 + .05 * k / (dur / .5), dur: .45, f2: 60 + k * 6});
+}
+function tick(t, hi){ if (snd()) noiseHit(t, {f: hi ? 5200 : 3800, q: 3, vol: .05, dur: .025}); }
+function peg(t){ if (snd()){ noiseHit(t, {f: 2600, q: 6, vol: .09, dur: .03}); toneAt(t, 900, {type: 'square', vol: .015, dur: .02}); } }
+function swish(t, d){ if (snd()) noiseHit(t, {f: 600, f2: 3200, q: 1.2, vol: .07, dur: d || .14}); }
+function clack(t){ if (snd()){ noiseHit(t, {f: 1500, q: 4, vol: .12, dur: .05}); toneAt(t, 420, {type: 'triangle', vol: .05, dur: .07}); } }
+function heart(t){ if (snd()){ toneAt(t, 62, {vol: .35, dur: .18, f2: 45}); toneAt(t + .2, 58, {vol: .22, dur: .16, f2: 42}); } }
+function boom(t){
+  if (!snd()) return;
+  toneAt(t, 120, {vol: .55, dur: .7, f2: 38});
+  noiseHit(t, {f: 900, q: .5, vol: .25, dur: .18});
+  noiseHit(t, {f: 7000, q: .3, type: 'highpass', vol: .22, dur: 1.9});
+  [523, 659, 784, 1047].forEach((f, i) => toneAt(t + .08 + i * .06, f, {type: 'triangle', vol: .07, dur: .9}));
+}
+
+/* ================= montagem comum ================= */
+function build(){
+  run++; timers.forEach(clearTimeout); timers.length = 0; hush();
+  stage.getAnimations && stage.getAnimations({subtree: true}).forEach(a => a.cancel());
+  ph.className = 'phone';
+  $('#go').disabled = true; $('#go').classList.remove('pulse');
+  stage.innerHTML = `<div class="dark"></div><div class="spot"></div><div class="ring"></div><div class="ring r2"></div><div class="flash"></div>
+    <div class="lab" id="lab">sorteando a letra…</div>
+    <div class="area" id="area">${AREA[variant]()}</div>
+    <div class="tip" id="tip"></div>
+    <div class="cats" id="cats">${CATS.map((c, k) => `<span style="--k:${k}">${c}</span>`).join('')}</div>`;
+}
+function landed(){
+  ph.classList.add('landed'); ph.classList.remove('rolling', 'fast');
+  $('#lab').textContent = 'a letra é'; $('#lab').classList.add('hot');
+  $('#tip').textContent = `${OUT.length} letras fora · ${USED.length} já usadas`;
+  confetti();
+  if (navigator.vibrate) try{ navigator.vibrate([30, 40, 90]); }catch(_){}
+  later(() => { $('#go').disabled = false; $('#go').classList.add('pulse'); }, 900);
+}
+function confetti(){
+  const cols = ['#ffad2a', '#fff3d6', '#ff6b3d', '#ffd166', '#ffffff'];
+  for (let i = 0; i < 34; i++){
+    const c = document.createElement('i'); c.className = 'conf'; c.style.background = cols[i % cols.length];
+    stage.appendChild(c);
+    const a = rnd(0, Math.PI * 2), d = rnd(120, 260), x = Math.cos(a) * d, y = Math.sin(a) * d - 60;
+    c.animate([{opacity: 1, transform: 'translate(-50%,-50%) rotate(0) scale(.6)'},
+               {opacity: 1, transform: `translate(${x}px,${y}px) rotate(${rnd(-300, 300)}deg) scale(1)`, offset: .55},
+               {opacity: 0, transform: `translate(${x * 1.1}px,${y + 220}px) rotate(${rnd(-500, 500)}deg) scale(.8)`}],
+              {duration: rnd(1300, 1900), easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'forwards'}).onfinish = () => c.remove();
+  }
+}
+// rufar → para seco → silêncio → BUM: o mesmo final em todas
+function finale(ms, reveal){ later(() => { if (snd()) boom(now() + .01); reveal && reveal(); landed(); }, ms); }
+// uma curva de freio: arranca rápido e vai parando
+const brake = (p, k = 3.2) => 1 - Math.pow(1 - p, k);
+
+/* ================= 0: atual, aprimorada =================
+   As letras trocam num letreiro: a velha sobe e some, a nova entra por baixo (só transform/opacity).
+   O intervalo entre as trocas cresce; a luz em volta gira cada vez mais devagar. */
+const AREA = {};
+AREA['0'] = () => `<div class="flip"><div class="halo" id="halo"></div><div class="orbit" id="orbit"></div><div class="beat" id="beat"><div class="win" id="fwin"><span>?</span></div></div></div>`;
+function play0(){
+  const P = live(), target = pickL(P), win = $('#fwin'), total = 3700;
+  const times = []; let t = 0; while (t < total){ t += 45 + 520 * Math.pow(t / total, 3); times.push(t); }
+  const seq = times.map(() => pickL(P)); seq[seq.length - 1] = target;
+  for (let i = 1; i < seq.length - 1; i++) if (seq[i] === seq[i - 1]) seq[i] = pickL(P, seq[i - 1]);
+  ph.classList.add('rolling');
+  const orbit = $('#orbit').animate([{transform: 'rotate(0)'}, {transform: 'rotate(360deg)'}], {duration: 520, iterations: Infinity});
+  $('#halo').animate([{opacity: .1, transform: 'scale(.8)'}, {opacity: .85, transform: 'scale(1.1)'}], {duration: total, easing: 'ease-in', fill: 'forwards'});
+  const t0 = now() + .05;
+  if (snd()){ drumRoll(t0, total / 1000 + .1); times.forEach((ms, i) => i < times.length - 1 && tick(t0 + ms / 1000)); }
+  const swap = (L, dur, dim) => {
+    const old = win.querySelector('span:last-child'), n = document.createElement('span'); n.textContent = L;
+    if (dim) n.style.color = '#6f6a62';
+    win.appendChild(n);
+    n.animate([{transform: 'translateY(58%) scaleY(.55)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: dur, easing: 'cubic-bezier(.2,.8,.3,1)'});
+    if (old) old.animate([{transform: 'none', opacity: 1}, {transform: 'translateY(-58%) scaleY(.55)', opacity: 0}], {duration: dur, easing: 'ease-in', fill: 'forwards'}).onfinish = () => old.remove();
+  };
+  times.forEach((ms, i) => later(() => {
+    const gap = (times[i + 1] || ms + 400) - ms, last = i === times.length - 1;
+    swap(seq[i], Math.min(240, gap * .85), last);
+    orbit.updatePlaybackRate(Math.max(.15, 1 - ms / total));
+    if (ms > total * .7 && !last) $('#lab').textContent = 'quase…';
+    if (last){
+      $('#lab').textContent = 'é essa?'; orbit.updatePlaybackRate(.08);
+      if (snd()) heart(now() + .05);
+      $('#beat').animate([{transform: 'scale(1)'}, {transform: 'scale(1.06)', offset: .15}, {transform: 'scale(1)', offset: .35}, {transform: 'scale(1.04)', offset: .5}, {transform: 'scale(1)'}], {duration: 600});
+    }
+  }, ms));
+  finale(t + 650, () => {
+    const s = win.querySelector('span:last-child'); s.style.color = '';
+    $('#beat').animate([{transform: 'scale(1.9)', opacity: .3}, {transform: 'scale(.93)', opacity: 1, offset: .6}, {transform: 'scale(1)'}], {duration: 520, easing: 'cubic-bezier(.2,.9,.3,1)'});
+  });
+}
+
+/* ================= A: caça-níquel ================= */
+AREA.A = () => `<div class="reel"><div class="blur"></div><div class="rwin"></div><div class="strip" id="strip"></div></div>`;
+function playA(){
+  const P = live(), target = pickL(P), N = 46 + Math.floor(Math.random() * 6);
+  const seq = []; for (let i = 0; i < N; i++) seq.push(pickL(P, seq[i - 1]));
+  seq.push(target); seq.push(pickL(P, target));
+  const strip = $('#strip'); strip.innerHTML = seq.map(L => `<i>${L}</i>`).join('');
+  const H = 150, dist = N * H, total = 5100, K = 90;
+  const frames = []; for (let k = 0; k <= K; k++) frames.push({transform: `translateY(${-(dist * brake(k / K, 3.4)).toFixed(1)}px)`, offset: (k / K) * .9});
+  frames.push({transform: `translateY(${-(dist + H * .42)}px)`, offset: .965}, {transform: `translateY(${-dist}px)`, offset: 1});
+  ph.classList.add('rolling', 'fast');
+  strip.animate(frames, {duration: total, easing: 'linear', fill: 'forwards'});
+  const t0 = now() + .05;
+  if (snd()){ drumRoll(t0, total / 1000 - .15); let last = 0;
+    for (let k = 1; k <= 400; k++){ const p = k / 400, pos = Math.floor(brake(p, 3.4) * N); if (pos > last){ last = pos; if (p < .985) tick(t0 + p * total * .9 / 1000, pos === N); } } }
+  later(() => ph.classList.remove('fast'), total * .5);
+  later(() => $('#lab').textContent = 'quase…', total * .74);
+  finale(total + 330);
+}
+
+/* ================= B: holofote no alfabeto ================= */
+AREA.B = () => `<div class="grid" id="grid">${LETTERS.map(L => `<span data-l="${L}" class="${OUT.includes(L) ? 'out' : USED.includes(L) ? 'used' : ''}">${L}</span>`).join('')}<div class="hl" id="hl"></div></div><div class="fly" id="fly"></div>`;
+function playB(){
+  const grid = $('#grid'), hl = $('#hl'), P = live(), target = pickL(P);
+  const cell = L => grid.querySelector(`[data-l="${L}"]`);
+  const hops = []; let t = 0, prev = ''; const n = 30;
+  for (let i = 0; i < n; i++){ const L = i === n - 1 ? target : pickL(P.filter(x => x !== target || i < n - 3), prev); prev = L; t += 70 + 520 * Math.pow(i / n, 3.2); hops.push([t, L]); }
+  ph.classList.add('rolling');
+  const place = L => { const c = cell(L); hl.style.transform = `translate(${c.offsetLeft}px,${c.offsetTop}px)`; };
+  place(hops[0][1]);
+  const t0 = now() + .05;
+  if (snd()){ drumRoll(t0, t / 1000); hops.forEach(([ms], i) => tick(t0 + ms / 1000, i === hops.length - 1)); }
+  hops.forEach(([ms, L], i) => later(() => { place(L); if (i === hops.length - 5) $('#lab').textContent = 'quase…'; }, ms));
+  later(() => {
+    const c = cell(target), fly = $('#fly'), ar = $('#area').getBoundingClientRect(), cr = c.getBoundingClientRect();
+    fly.textContent = target;
+    const dx = cr.left + cr.width / 2 - (ar.left + ar.width / 2), dy = cr.top + cr.height / 2 - (ar.top + ar.height / 2);
+    grid.style.opacity = '.1'; hl.style.opacity = '0';
+    fly.animate([{opacity: 1, transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.13)`},
+                 {opacity: 1, transform: 'translate(-50%,-50%) scale(1.25)', offset: .75},
+                 {opacity: 1, transform: 'translate(-50%,-50%) scale(1)'}],
+                {duration: 560, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards'});
+  }, t + 380);
+  finale(t + 380 + 360);
+}
+
+/* ================= C: roleta ================= */
+AREA.C = () => {
+  const P = live(), n = P.length, st = 360 / n, R = 116;
+  const segs = P.map((_, i) => `${i % 2 ? '#1c1c20' : '#26262b'} ${i * st}deg ${(i + 1) * st}deg`).join(',');
+  return `<div class="wheelbox"><div class="pointer" id="ptr"></div><div class="wheel" id="wheel">
+    <div class="seg" style="background:conic-gradient(from ${-st / 2}deg,${segs})"></div>
+    <div class="seg" id="wseg" style="opacity:0;background:conic-gradient(from ${-st / 2}deg,var(--accent) 0 ${st}deg,transparent ${st}deg)"></div>
+    <div class="pegs">${P.map((_, i) => `<i style="transform:rotate(${i * st + st / 2}deg) translateY(-136px)"></i>`).join('')}</div>
+    ${P.map((L, i) => `<span data-l="${L}" style="transform:rotate(${i * st}deg) translateY(-${R}px)">${L}</span>`).join('')}
+  </div><div class="hub" id="hub">?</div></div>`;
+};
+function playC(){
+  const P = live(), n = P.length, st = 360 / n, target = pickL(P), idx = P.indexOf(target), wheel = $('#wheel');
+  const turns = 5, A = turns * 360 + idx * st, total = 5600, K = 100, k3 = 3;
+  // a roda gira no sentido anti-horário: a letra idx chega ao ponteiro quando o giro é -A
+  const frames = []; for (let k = 0; k <= K; k++) frames.push({transform: `rotate(${-(A * brake(k / K, k3)).toFixed(2)}deg)`, offset: (k / K) * .92});
+  frames.push({transform: `rotate(${-(A + st * .46)}deg)`, offset: .97}, {transform: `rotate(${-A}deg)`, offset: 1});
+  ph.classList.add('rolling');
+  wheel.animate(frames, {duration: total, easing: 'linear', fill: 'forwards'});
+  // cada pino que passa pelo ponteiro: um clique e o ponteiro balança (tempos calculados pela curva)
+  const t0 = now() + .05, ptr = $('#ptr'); let last = 0;
+  if (snd()) drumRoll(t0, total / 1000);
+  for (let k = 1; k <= 1200; k++){
+    const p = k / 1200, a = A * brake(p, k3), c = Math.floor(a / st + .5);
+    if (c > last){ last = c; const ms = p * total * .92; if (snd()) peg(t0 + ms / 1000);
+      if (ms > total * .45) later(() => ptr.animate([{transform: 'rotate(0)'}, {transform: 'rotate(-22deg)', offset: .3}, {transform: 'rotate(0)'}], {duration: 160}), ms); }
+  }
+  later(() => $('#lab').textContent = 'quase…', total * .7);
+  finale(total + 380, () => {
+    $('#hub').textContent = target;
+    $('#hub').animate([{transform: 'scale(.4)'}, {transform: 'scale(1.35)', offset: .6}, {transform: 'scale(1)'}], {duration: 520, easing: 'cubic-bezier(.2,.9,.3,1)'});
+    $('#wseg').style.opacity = 1; $('#wseg').style.transform = `rotate(${idx * st}deg)`;
+    wheel.querySelector(`[data-l="${target}"]`).classList.add('win');
+  });
+}
+
+/* ================= D: cartas ================= */
+AREA.D = () => `<div class="table" id="table">${[0, 1, 2, 3, 4].map(i => `<div class="card" data-c="${i}"><div class="in"><b>?</b><em></em></div></div>`).join('')}</div>`;
+function playD(){
+  const P = live(), target = pickL(P), cards = [...document.querySelectorAll('.card')];
+  const X = s => (s - 2) * 74;
+  const slot = cards.map((_, i) => i);                       // em que posição está cada carta
+  const put = (c, s, y = 0, r = 0) => c.style.transform = `translate(${X(s)}px,${y}px) rotate(${r}deg)`;
+  cards.forEach((c, i) => put(c, i));
+  // embaralha: trocas de duas cartas em arco, cada vez mais rápidas, e as duas últimas mais lentas
+  const steps = []; let t = 300; const n = 16;
+  for (let i = 0; i < n; i++){ const p = i / (n - 1); const d = i >= n - 2 ? 420 : 330 - 220 * Math.sin(p * Math.PI / 1.15); steps.push([t, d]); t += d + 30; }
+  ph.classList.add('rolling');
+  const t0 = now() + .05;
+  if (snd()){ drumRoll(t0, (t + 200) / 1000); steps.forEach(([ms, d]) => swish(t0 + ms / 1000, d / 1000 * .9)); }
+  steps.forEach(([ms, d], i) => later(() => {
+    let a = Math.floor(Math.random() * 5), b; do { b = Math.floor(Math.random() * 5); } while (b === a);
+    const ca = cards[slot.indexOf(a)], cb = cards[slot.indexOf(b)];
+    const ia = cards.indexOf(ca), ib = cards.indexOf(cb); slot[ia] = b; slot[ib] = a;
+    const arc = (c, from, to, up) => { c.animate([{transform: `translate(${X(from)}px,0)`}, {transform: `translate(${(X(from) + X(to)) / 2}px,${up ? -46 : 46}px) rotate(${up ? -8 : 8}deg)`, offset: .5}, {transform: `translate(${X(to)}px,0)`}], {duration: d, easing: 'ease-in-out'}); put(c, to); };
+    arc(ca, a, b, true); arc(cb, b, a, false);
+    if (i === n - 4) $('#lab').textContent = 'embaralhando…';
+  }, ms));
+  // a carta do meio sobe, flutua… e vira
+  const pickT = t + 200;
+  later(() => {
+    const ch = cards[slot.indexOf(2)]; ch.querySelector('em').textContent = target; ch.style.zIndex = 3;
+    cards.forEach(c => { if (c !== ch){ const s = slot[cards.indexOf(c)]; c.animate([{transform: `translate(${X(s)}px,0)`, opacity: 1}, {transform: `translate(${X(s) * 1.25}px,70px) rotate(${(s - 2) * 6}deg)`, opacity: .18}], {duration: 500, easing: 'ease-out', fill: 'forwards'}); } });
+    ch.animate([{transform: 'translate(0,0) scale(1)'}, {transform: 'translate(0,-10px) scale(2.2)'}], {duration: 520, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards'});
+    ch.querySelector('.in').animate([{transform: 'translateY(0)'}, {transform: 'translateY(-6px) rotate(-2deg)'}, {transform: 'translateY(0) rotate(1.5deg)'}], {duration: 700, iterations: 2, direction: 'alternate', easing: 'ease-in-out'});
+    $('#lab').textContent = 'é essa…';
+    if (snd()) heart(now() + .5);
+  }, pickT);
+  later(() => {
+    const ch = cards[slot.indexOf(2)];
+    ch.querySelector('.in').animate([{transform: 'rotateY(0)'}, {transform: 'rotateY(180deg) scale(1.15)', offset: .6}, {transform: 'rotateY(180deg)'}], {duration: 560, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards'});
+  }, pickT + 1500);
+  finale(pickT + 1500 + 300);
+}
+
+/* ================= E: tômbola ================= */
+AREA.E = () => {
+  const P = live(), balls = [];
+  const L = P.slice().sort(() => Math.random() - .5).slice(0, 14);
+  for (const l of L){ let x, y, k = 0; do { const a = rnd(0, 6.28), r = Math.sqrt(Math.random()) * 98; x = 135 + Math.cos(a) * r; y = 135 + Math.sin(a) * r; k++; } while (k < 60 && balls.some(b => Math.hypot(b[1] - x, b[2] - y) < 38)); balls.push([l, x, y]); }
+  return `<div class="cage" id="cage"><div class="rotor" id="rotor"><div class="bar"></div><div class="bar" style="transform:rotate(60deg)"></div><div class="bar" style="transform:rotate(120deg)"></div>
+    ${balls.map(([l, x, y]) => `<div class="ball" data-l="${l}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${l}</div>`).join('')}</div><div class="gap"></div><div class="tray"></div></div><div class="bfly" id="bfly" hidden></div>`;
+};
+function playE(){
+  const rotor = $('#rotor'), balls = [...document.querySelectorAll('.ball')], target = balls[Math.floor(Math.random() * balls.length)].dataset.l;
+  const total = 4600;
+  const spin = rotor.animate([{transform: 'rotate(0)'}, {transform: 'rotate(360deg)'}], {duration: 1100, iterations: Infinity});
+  const jig = balls.map(b => b.animate([{transform: 'translate(0,0)'}, {transform: `translate(${rnd(-9, 9)}px,${rnd(-9, 9)}px)`}, {transform: `translate(${rnd(-9, 9)}px,${rnd(-9, 9)}px)`}], {duration: rnd(200, 340), iterations: Infinity, direction: 'alternate'}));
+  ph.classList.add('rolling');
+  // velocidade: acelera, segura e vai parando (playbackRate muda a cada 80 ms; a animação em si segue na placa de vídeo)
+  const t0 = now() + .05;
+  if (snd()){ drumRoll(t0, total / 1000);
+    // chacoalhar: cliques soltos, mais densos quando o globo está rápido
+    let t = 0; while (t < total){ const p = t / total, sp = p < .15 ? p / .15 : 1 - .9 * Math.pow((p - .15) / .85, 1.4); if (Math.random() < sp) noiseHit(t0 + t / 1000, {f: rnd(2500, 4500), q: 5, vol: .03 + .03 * sp, dur: .02}); t += 28; } }
+  for (let ms = 0; ms <= total; ms += 80) later(() => {
+    const p = ms / total, sp = p < .15 ? .2 + p / .15 * 1.8 : 2 - 1.85 * Math.pow((p - .15) / .85, 1.4);
+    spin.updatePlaybackRate(Math.max(.05, sp)); jig.forEach(j => j.updatePlaybackRate(Math.max(.05, sp)));
+    if (p > .7) $('#lab').textContent = 'quase…';
+  }, ms);
+  // a bolinha sai pela abertura de baixo, cai na bandeja, quica… e cresce no meio
+  later(() => {
+    spin.pause(); jig.forEach(j => j.pause());
+    const b = document.querySelector(`.ball[data-l="${target}"]`), ar = $('#area').getBoundingClientRect(), br = b.getBoundingClientRect(), cr = $('#cage').getBoundingClientRect();
+    const fly = $('#bfly'); fly.hidden = false; fly.textContent = target; b.style.visibility = 'hidden';
+    const sx = br.left + br.width / 2 - (ar.left + ar.width / 2), sy = br.top + br.height / 2 - (ar.top + ar.height / 2);
+    const gy = cr.bottom - (ar.top + ar.height / 2) + 6, ty = gy + 30;
+    fly.animate([{transform: `translate(${sx}px,${sy}px)`}, {transform: `translate(0,${gy - 20}px)`, offset: .45}, {transform: `translate(0,${ty}px)`, offset: .7}, {transform: `translate(14px,${ty - 16}px)`, offset: .85}, {transform: `translate(22px,${ty}px)`}],
+      {duration: 900, easing: 'ease-in', fill: 'forwards'});
+    if (snd()){ clack(now() + .63); clack(now() + .86); }
+    $('#lab').textContent = 'saiu…';
+  }, total + 100);
+  later(() => {
+    $('#cage').animate([{opacity: 1}, {opacity: .12}], {duration: 400, fill: 'forwards'});
+    const ar = $('#area').getBoundingClientRect(), cr = $('#cage').getBoundingClientRect(), ty = cr.bottom - (ar.top + ar.height / 2) + 36;
+    $('#bfly').animate([{transform: `translate(22px,${ty}px) scale(1)`}, {transform: 'translate(0,0) scale(4.6)', offset: .7}, {transform: 'translate(0,0) scale(4.2)'}], {duration: 600, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'});
+  }, total + 100 + 1300);
+  finale(total + 100 + 1300 + 380);
+}
+
+const PLAY = {'0': play0, A: playA, B: playB, C: playC, D: playD, E: playE};
+function play(){ build(); if (!muted) ac(); requestAnimationFrame(() => requestAnimationFrame(PLAY[variant])); }
+$('#pick').innerHTML = V.map(([k, n]) => `<button data-v="${k}" class="${k === variant ? 'on' : ''}">${k === '0' ? '' : k + ' · '}${n}</button>`).join('');
+const setDesc = () => $('#desc').textContent = V.find(v => v[0] === variant)[2];
+$('#again').onclick = play;
+$('#go').onclick = () => { if (!muted){ ac(); toneAt(AC.currentTime, 880, {type: 'square', vol: .06, dur: .12}); } $('#go').textContent = 'Valendo! ✓'; setTimeout(() => $('#go').textContent = 'Valendo!', 900); };
+$('#mute').onclick = () => { muted = !muted; $('#mute').textContent = 'som: ' + (muted ? 'desligado' : 'ligado'); if (muted) hush(); };
+document.querySelectorAll('.pick button').forEach(b => b.onclick = () => { document.querySelectorAll('.pick button').forEach(x => x.classList.toggle('on', x === b)); variant = b.dataset.v; setDesc(); play(); });
+// os navegadores só deixam tocar som depois de um toque: a primeira rodada começa no primeiro toque
+setDesc(); build(); $('#lab').textContent = 'toque em “Sortear de novo”';
+</script>
+</body>
+</html>
