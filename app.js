@@ -1276,6 +1276,7 @@ function redoAct(){
 
 /* ================= painel de desenho ================= */
 const dpanel = $('#dpanel'), dfab = $('#dfab');
+const dpMQ = matchMedia('(max-width:599px)'), dpDocked = () => dpMQ.matches;
 let ghostT = 0;
 function ghostPanel(on){
   clearTimeout(ghostT);
@@ -1334,7 +1335,8 @@ let dpPeek = false;
 $('#dpMin').addEventListener('click', () => { if (S.ui.dpMin){ S.ui.dpMin = false; dpPeek = false; } else S.ui.dpMin = true; save(); placePanel(true); });
 
 function placePanel(animate){
-  const show = mode === 'draw' && !presenting && !document.body.classList.contains('settings');
+  // depois do "Pronto" o quadro trava e a barra de reações ocupa esse lugar
+  const show = mode === 'draw' && !presenting && !document.body.classList.contains('settings') && !board.classList.contains('readylock');
   const min = S.ui.dpMin && !dpPeek;
   const wasP = !dpanel.hidden, wasF = !dfab.hidden;
   // no modo recolhido, o botão da barra aberta fixa a barra (sai do modo recolhido)
@@ -1346,9 +1348,11 @@ function placePanel(animate){
   if (!show) return;
   const el = min ? dfab : dpanel;
   const w = el.offsetWidth, h = el.offsetHeight;
-  let pos = S.ui.dp;
+  // no celular o painel fica preso embaixo do quadro, logo acima da barra: nada de arrastar nem cobrir o meio
+  let pos = dpDocked() ? null : S.ui.dp;
   let x, y;
-  if (pos){ x = pos.x * bw - w/2; y = pos.y * bh - h/2; }
+  if (dpDocked()){ x = min ? bw - w - 10 : (bw - w)/2; y = bh - h - (min ? 10 : 8); }
+  else if (pos){ x = pos.x * bw - w/2; y = pos.y * bh - h/2; }
   else { x = (bw - w)/2; y = bh - h - 10; }
   x = Math.max(6, Math.min(bw - w - 6, x)); y = Math.max(6, Math.min(bh - h - 6, y));
   el.style.left = x + 'px'; el.style.top = y + 'px';
@@ -1362,7 +1366,7 @@ function makeDraggable(handle, el, onTap){
     st = {id:e.pointerId, x:e.clientX, y:e.clientY, l:el.offsetLeft, t:el.offsetTop, moved:false};
   });
   handle.addEventListener('pointermove', e => {
-    if (!st || e.pointerId !== st.id) return;
+    if (!st || e.pointerId !== st.id || dpDocked()) return;
     const dx = e.clientX - st.x, dy = e.clientY - st.y;
     if (!st.moved && Math.hypot(dx, dy) < 6) return;
     st.moved = true;
@@ -1580,7 +1584,7 @@ function ringDefs(kind){
   if (kind === 'react') return [...REACTS.map(e => ({label:'Reagir ' + e, emo:e, stay:true, act(){ sendReact(e); }})), {label:'Voltar', icon:RI.back, sub: RG.base || 'text'}];
   if (kind === 'more'){
     const L = [{label:'Tema', icon:UI.palette, act(){ openSheet('theme'); }}, {label:'Ajustes', icon:UI.sliders, act(){ openSheet('settings'); }}];
-    if (NET.role) L.push({label:'Sala', icon:RI.user, act(){ openSheet('room'); }});
+    if (NET.role) L.push({label:'Sala', icon:RI.user, act(){ openSheet('room', 'sala'); }});
     if (fsOK) L.push({label: fsEl() ? 'Sair da tela cheia' : 'Tela cheia', icon: fsEl() ? UI.fsOff : UI.fsOn, act(){ $('#fsBtn').click(); }});
     L.push({label:'Voltar', icon:RI.back, sub: RG.base || 'text'});
     return L;
@@ -1593,8 +1597,8 @@ function ringDefs(kind){
     L.push({label:'Reagir', emo:'😂', sub:'react'});
     if (TM.run) L.push({label:'Pedir mais tempo', icon:RI.clock, off: Date.now() - (NET.askT || 0) < 20000, act: askMoreTime});
     if (roomWriting()) L.push({label:'Quem falta', icon:RI.user, act(){ const miss = roomPlayers().filter(r => !r.ready && !r.spect).map(r => r.name || 'Jogador'); toast(miss.length ? `Faltam: ${miss.join(', ')}` : 'Todos prontos!'); }});
-    L.push({label:'Placar', icon:RI.trophy, act(){ gtab = 'placar'; openSheet('game'); }});
-    L.push({label:'Jogo', icon:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>', act(){ openSheet('game'); }});
+    L.push({label:'Placar', icon:RI.trophy, act(){ openSheet('room', 'placar'); }});
+    L.push({label:'Jogo', icon:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>', act(){ openSheet('room', 'modos'); }});
     L.push({label:'Limpar', icon:RI.trash, off: !(P0.text || P0.strokes.length), act(){ $('#clearBtn').click(); }});
     L.push({label:'Mais', icon:UI.sliders, sub:'more'});
     return L;
@@ -1609,8 +1613,8 @@ function ringDefs(kind){
     else list.push({label:'Nova rodada', icon:RI.redo, act: newRound});
   }
   if (NET.role) list.push({label:'Reagir', emo:'😂', sub:'react'});
-  if (NET.role || G || S.profiles.length > 1) list.push({label:'Placar', icon:RI.trophy, act(){ gtab = 'placar'; openSheet('game'); }});
-  list.push({label:'Jogo', icon:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>', act(){ openSheet('game'); }});
+  if (NET.role || G || S.profiles.length > 1) list.push({label:'Placar', icon:RI.trophy, act(){ openSheet('room', 'placar'); }});
+  list.push({label:'Jogo', icon:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>', act(){ openSheet('room', 'modos'); }});
   list.push({label:'Limpar', icon:RI.trash, off: !(P0.text || P0.strokes.length), act(){ $('#clearBtn').click(); }});
   list.push({label:'Mais', icon:UI.sliders, sub:'more'});
   return list;
@@ -2012,11 +2016,43 @@ async function present(){
   if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){}
   try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(w => wakeLock = w, () => {}); }catch(_){}
 }
-/* Pixelar: blocos de verdade (filtro SVG) que vão afinando até a imagem nítida; na saída, o contrário */
-let pxT = 0;
+/* Pixelar: blocos de verdade (filtro SVG) que vão afinando até a imagem nítida; na saída, o contrário.
+   Só nos navegadores de base Chromium: lá o filtro roda na placa de vídeo. Firefox e Safari calculam esse filtro
+   (feTile/feMorphology) no processador, na tela inteira e a cada passo: a animação trava por segundos.
+   Neles a pixelação é feita com blocos desenhados num canvas por cima do quadro, que custa quase nada. */
+const PX_SVG = !!navigator.userAgentData;
+let pxT = 0, pxRaf = 0, pxCv = null;
+function pxClear(){ clearTimeout(pxT); cancelAnimationFrame(pxRaf); if (pxCv) pxCv.remove(); board.style.filter = ''; }
+function pixelBlocks(out){
+  cancelAnimationFrame(pxRaf);
+  const w = board.offsetWidth, h = board.offsetHeight; if (!w || !h) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (!pxCv){ pxCv = document.createElement('canvas'); pxCv.className = 'pxcv'; }
+  if (pxCv.parentNode !== board) board.appendChild(pxCv);
+  pxCv.width = Math.round(w * dpr); pxCv.height = Math.round(h * dpr);
+  const c = pxCv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.max(10, Math.round(Math.min(w, h) / 22)), cols = Math.ceil(w / n), rows = Math.ceil(h / n);
+  const bg = E('bg'), ink = E('ink'), cells = [];
+  // cada bloco troca num momento próprio: sorteio + uma varredura em diagonal, como um sprite se formando
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) cells.push([x * n, y * n, Math.random() * .55 + (x / cols + y / rows) / 2 * .45]);
+  const dur = out ? 360 : 620, t0 = performance.now();
+  const draw = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    c.clearRect(0, 0, w, h);
+    c.fillStyle = bg;
+    for (const [x, y, k] of cells) if (out ? p > k : p < k) c.fillRect(x, y, n + .5, n + .5);
+    // a borda que está trocando acende na cor do texto
+    c.fillStyle = ink; c.globalAlpha = .5;
+    for (const [x, y, k] of cells) if (Math.abs(p - k) < .05) c.fillRect(x, y, n + .5, n + .5);
+    c.globalAlpha = 1;
+    if (p < 1) pxRaf = requestAnimationFrame(draw); else if (!out) pxCv.remove();
+  };
+  draw(t0);
+}
 function pixelFx(out){
   const fl = document.getElementById('pxfl'), co = document.getElementById('pxco'), mo = document.getElementById('pxmo');
   clearTimeout(pxT);
+  if (!PX_SVG) return pixelBlocks(out);
   if (!fl){ return; }
   const m = Math.min(board.offsetWidth, board.offsetHeight) || 400, k = Math.max(1, m / 400);
   const steps = (out ? [4, 9, 16, 26, 40] : [40, 26, 16, 10, 6, 3]).map(n => Math.round(n * k));
@@ -2113,7 +2149,7 @@ async function finishExit(){
   if (NET.role === 'host' && !revTogether() && !G) setTimeout(() => toast('Todos já mostraram?', 'Nova rodada', newRound), 700);
   if (comp){ comp = null; applyComp(); }
   presentSeq++;
-  cancelAnimationFrame(writeRaf); txt.style.clipPath = ''; stopDust(); clearTimeout(pxT); board.style.filter = '';
+  cancelAnimationFrame(writeRaf); txt.style.clipPath = ''; stopDust(); pxClear();
   leaving = false;
   presenting = false;
   board.classList.remove('present', 'enter', 'leave', 'prep', ...TRANS.map(x => 't-' + x[0]));
@@ -2296,19 +2332,19 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 69')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 70')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
   if (!win) return;
   const st = sheetBody.scrollTop;
-  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', game:'Jogo', room:'Sala'}[win];
+  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar'}[win];
   const tabs = $('#tabs');
-  tabs.hidden = win !== 'theme' && win !== 'game';
+  tabs.hidden = win !== 'theme' && win !== 'room';
   if (win === 'theme') tabs.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === tab)}>${l}</button>`).join('');
-  if (win === 'game') tabs.innerHTML = GTABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === gtab)}>${l}</button>`).join('');
+  if (win === 'room') tabs.innerHTML = GTABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === gtab)}>${l}</button>`).join('');
   if (fade && sheetBody.scrollTop) sheetBody.scrollTop = 0;
-  sheetBody.innerHTML = win === 'game' ? gameHTML() : win === 'room' ? roomHTML() : winHTML();
+  sheetBody.innerHTML = win === 'room' ? gameHTML() : winHTML();
   afterGameRender();
   // conteúdo novo: com a classe já presente, os elementos novos animam sozinhos (sem forçar layout)
   if (fade) sheetBody.classList.add('fade');
@@ -2319,17 +2355,20 @@ function syncSheet(fade){
   }
   bumpSel = null;
 }
-function openSheet(w){
+/* Sala e jogos são uma janela só, com abas: openSheet('room', 'placar') abre direto na aba */
+function openSheet(w, gt){
   if (editing) txt.blur();
   hideToast();
-  const same = win === w && document.body.classList.contains('settings');
-  if (same){ closeSheet(); return; }
+  const open = win === w && document.body.classList.contains('settings');
+  if (open && (!gt || gt === gtab)){ closeSheet(); return; }
+  if (gt) gtab = gt;
+  if (open){ syncSheet(true); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
-  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'game' || w === 'player'); syncSheet(true); render();
-  if (w !== 'room' && w !== 'game') modeMin = modeMin || !!G; renderMode();
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player'); syncSheet(true); render();
+  if (w !== 'room') modeMin = modeMin || !!G; renderMode();
 }
 function closeSheet(){ document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'game') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
   announceMe(); }
@@ -2356,7 +2395,7 @@ function resetTheme(p){ Object.assign(p, ovDefaults()); if (p.tc) delete p.tc[p.
 let delArmed = 0;
 sheetBody.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if ((win === 'game' || win === 'room' || win === 'settings') && gameClick(t)) return;
+  if ((win === 'room' || win === 'settings') && gameClick(t)) return;
   const dk = Object.keys(t.dataset)[0];
   if (dk){ const attr = 'data-' + dk.replace(/[A-Z]/g, m => '-' + m.toLowerCase()); const sg = t.closest('[data-seg]');
     bumpSel = (sg ? `[data-seg="${sg.dataset.seg}"] ` : '') + `[${attr}="${CSS.escape(t.dataset[dk])}"]`; }
@@ -2441,8 +2480,8 @@ sheetBody.addEventListener('input', e => {
 sheetBody.addEventListener('change', e => { if (e.target.id === 'volIn') sfx('key'); if (e.target.dataset.custom || e.target.dataset.gstop != null) syncSheet(); });
 sheetBody.addEventListener('keydown', e => { if (e.target.id === 'nameIn' && e.key === 'Enter') e.target.blur(); });
 $('#themeBtn').addEventListener('click', () => openSheet('theme'));
-$('#gameBtn').addEventListener('click', () => openSheet('game'));
-$('#roomBtn').addEventListener('click', () => openSheet('room'));
+$('#gameBtn').addEventListener('click', () => openSheet('room', 'modos'));
+$('#roomBtn').addEventListener('click', () => openSheet('room', 'sala'));
 $('#scrim').addEventListener('click', () => closeSheet());
 $('#settingsBtn').addEventListener('click', () => openSheet('settings'));
 $('#playerBtn').addEventListener('click', () => openSheet('player'));
@@ -2581,7 +2620,7 @@ function tickTimer(){
   const covered = document.body.classList.contains('inmode');
   timerLooks(left, covered);
   if (!covered) setTx(timerEl.querySelector('span'), fmtT(left));
-  if (win === 'game' || win === 'room'){ setTx(sheetBody.querySelector('#tVal, .bigtime'), fmtT(Math.max(0, left))); }
+  if (win === 'room'){ setTx(sheetBody.querySelector('#tVal, .bigtime'), fmtT(Math.max(0, left))); }
   setTx(document.getElementById('mTime'), fmtT(Math.max(0, left)));
   if (TV.on) tvTick(left);
   const mb = document.getElementById('mBar'); if (mb){ const s2 = Math.ceil(left/1000); mb.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, left / TM.dur)).toFixed(4)})`; mb.classList.toggle('warn', s2 <= 10 && s2 > 5); mb.classList.toggle('hot', s2 <= 5); }
@@ -2648,7 +2687,7 @@ function timerDone(){
   }
   if (win) syncSheet();
 }
-timerEl.addEventListener('click', e => { e.stopPropagation(); if (presenting) return; if (NET.role === 'guest'){ openSheet('game'); return; } tpop.hidden = !tpop.hidden; posTpop(); });
+timerEl.addEventListener('click', e => { e.stopPropagation(); if (presenting) return; if (NET.role === 'guest'){ openSheet('room', 'rodada'); return; } tpop.hidden = !tpop.hidden; posTpop(); });
 /* controles rápidos do cronômetro: −15, pausar/continuar, +15 (quem manda no tempo) */
 const tpop = document.createElement('div'); tpop.className = 'tpop'; tpop.hidden = true;
 tpop.innerHTML = '<button class="press" data-tp="-15">−15 s</button><button class="press pri" data-tp="pause">Pausar</button><button class="press" data-tp="15">+15 s</button><button class="press" data-tp="stop">Cancelar</button><button class="press" data-tp="more">⋯</button>';
@@ -2656,7 +2695,7 @@ document.body.appendChild(tpop);
 function posTpop(){ const r = timerEl.getBoundingClientRect(); tpop.style.top = (r.bottom + 8) + 'px'; tpop.style.right = 'auto'; tpop.style.left = Math.max(8, Math.min(innerWidth - tpop.offsetWidth - 8, r.left + r.width/2 - tpop.offsetWidth/2)) + 'px'; tpop.querySelector('[data-tp=pause]').textContent = TM.paused ? 'Continuar' : 'Pausar'; }
 tpop.addEventListener('click', e => {
   const b = e.target.closest('[data-tp]'); if (!b) return; const a = b.dataset.tp;
-  if (a === 'more'){ tpop.hidden = true; gtab = 'rodada'; openSheet('game'); return; }
+  if (a === 'more'){ tpop.hidden = true; openSheet('room', 'rodada'); return; }
   if (a === 'stop'){ tpop.hidden = true; cancelTimer(); return; }
   if (a === 'pause'){ TM.paused ? resumeTimer() : pauseTimer(); posTpop(); return; }
   adjTimer(+a);
@@ -3006,7 +3045,7 @@ let coverT = 0, modePtr = false, modePend = false;
 const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write'));
 const modeEl = document.createElement('section'); modeEl.className = 'mode'; modeEl.hidden = true; document.getElementById('app').appendChild(modeEl);
 const pill = document.createElement('button'); pill.className = 'mpill press'; pill.hidden = true; document.body.appendChild(pill);
-pill.addEventListener('click', () => { if (G && G.mode === 'fluxo' && G.phase === 'write'){ gtab = 'placar'; openSheet('game'); return; } modeMin = false; renderMode(); });
+pill.addEventListener('click', () => { if (G && G.mode === 'fluxo' && G.phase === 'write'){ openSheet('room', 'placar'); return; } modeMin = false; renderMode(); });
 
 /* textos parecidos: ignora acentos, maiúsculas, artigos e plural simples */
 function normT(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -3044,7 +3083,7 @@ function gAll(){ return [...new Set([...gPlayers().map(p => p.id), ...Object.key
 function avChip(id, extra){ const r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   return `<span class="mav" style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>${extra || ''}`; }
 function act(a){ if (NET.role === 'host') gameAct(myId(), a); else if (NET.role === 'guest') hostSend({k:'ga', a}); }
-function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'game') syncSheet(); }
+function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
 
 function startMode(kind){
   if (NET.role !== 'host') return;
@@ -5165,7 +5204,7 @@ modeEl.addEventListener('click', e => {
   if (d.fadj){ act({t:'fishAdj', id: d.fadj, d: +d.d}); return; }
   const rf = t.closest('[data-seg="rvlfx"]'); if (rf && d.v){ S.g.rvlFx = d.v; save(); pushRoster(); renderMode(); return; }
   const rv = t.closest('[data-seg="rvl"]'); if (rv && d.v){ S.g.rvl = d.v; save(); pushRoster(); renderMode(); return; }
-  if (d.m === 'tlook'){ gtab = 'rodada'; foldT = true; openSheet('game'); return; }
+  if (d.m === 'tlook'){ foldT = true; openSheet('room', 'rodada'); return; }
   const fr = t.closest('[data-seg="frev"]'); if (fr && d.v){ S.g.revMode = d.v; save(); resetReady(); pushRoster(); updateRoomUI(); renderMode(); return; }
   if (d.fov){ e.stopPropagation(); const cur = fluxoFish()[d.fov]; act({t:'fov', id: d.fov, v: (cur + 1) % 3}); return; }
   if (d.gmerge){ act({t:'merge', from: +d.gmerge, to: +d.to}); return; }
@@ -6461,7 +6500,7 @@ async function joinRoomOnline(raw){
       nvClose(); toast(wasResume ? `De volta à sala de ${NET.hostName}` : `Conectado à sala de ${NET.hostName}`); sfx('show'); roomAwake(true); armBack();
       saveSess({role:'guest', code}); NET.offOk = false; clockSync();
       if (TV.on){ TV.note = ''; tvSoon(); }
-      else if (!wasResume){ if (win === 'room') syncSheet(true); else openSheet('room'); }
+      else if (!wasResume){ gtab = 'sala'; if (win === 'room') syncSheet(true); else openSheet('room'); }
       renderScoreTag();
       return;
     }
@@ -6558,7 +6597,7 @@ async function guestJoin(code){
     dcBind(dc, guestMsg, () => guestLost());
     hostSend({k:'hello', p: meCard()}); NET.offOk = false; clockSync();
     nvClose(); toast(`Conectado à sala de ${NET.hostName}`); sfx('show');
-    if (win === 'room') syncSheet(true); else openSheet('room');
+    gtab = 'sala'; if (win === 'room') syncSheet(true); else openSheet('room');
   };
   pc.addEventListener('connectionstatechange', () => { if (['failed','closed'].includes(pc.connectionState)) guestLost(); });
   return ans;
@@ -6644,7 +6683,7 @@ function guestMsg0(m){
   if (m.k === 'collect'){ NET.phase = 'revealed'; sendFinalSnap(); updateRoomUI(); return; }
   if (m.k === 'lob'){ if (m.who !== myId()) lobAdd(m.id, m.c, m.w, m.p || [], m.n, m.who); return; }
   if (m.k === 'react'){ if (m.id !== myId()) floatReact(NET.roster.find(r => r.id === m.id), m.e); return; }
-  if (m.k === 'gs'){ G = m.g; renderMode(); renderScoreTag(); if (win === 'game') syncSheet(); return; }
+  if (m.k === 'gs'){ G = m.g; renderMode(); renderScoreTag(); if (win === 'room') syncSheet(); return; }
   if (m.k === 'fishmsg'){ setTimeout(() => fishToast(m.f), 300); return; }
   if (m.k === 'timer'){ const ms = m.at && NET.offOk ? m.at - NET.off - Date.now() : m.ms; const wasP = TM.paused; startTimer(Math.max(0, ms), true, m.dur); if (wasP) toast('Valendo de novo!'); return; }
   if (m.k === 'pong'){ clockSample(m); return; }
@@ -6900,7 +6939,7 @@ function setReady(v, quiet){
   if (!NET.role || NET.myReady === v) return;
   if (!v && !canUndoReady()){ readyMsg(); return; }
   NET.myReady = v;
-  if (v){ if (editing) txt.blur(); if (cur) cur = null; board.classList.add('readylock'); stampReady(); sfx('show'); if (navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }
+  if (v){ if (editing) txt.blur(); if (cur) cur = null; board.classList.add('readylock'); placePanel(); stampReady(); sfx('show'); if (navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }
   else if (!quiet) sfx('ui');
   if (NET.role === 'host'){ pushRoster(); netBroadcast({k:'act', id: myId(), s: v ? 'ready' : 'unready'}); checkAutoReveal(); }
   else { hostSend({k:'ready', v}); const r = NET.roster.find(x => x.id === myId()); if (r) r.ready = v; updateRoomUI(); }
@@ -6920,7 +6959,7 @@ function wantShow(){
   setReady(!NET.myReady);
 }
 function updateRoomUI(){
-  board.classList.toggle('readylock', readyLocked());
+  const rl = readyLocked(); if (board.classList.contains('readylock') !== rl){ board.classList.toggle('readylock', rl); placePanel(); }
   const sb = $('#showBtn'), lb = sb.querySelector('.lb');
   let cnt = sb.querySelector('.cnt');
   const ic = sb.querySelector('svg');
@@ -6934,7 +6973,10 @@ function updateRoomUI(){
     sb.classList.toggle('ready', NET.myReady && !hostGo);
     if (!cnt){ cnt = document.createElement('span'); cnt.className = 'cnt'; sb.appendChild(cnt); }
     setTx(cnt, `${r}/${n}`);
-  } else { lb.textContent = hostNewRoundBtn() ? 'Nova rodada' : (NET.role === 'host' && !revTogether() && G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing') ? 'Conferir' : 'Mostrar'; sb.classList.remove('ready'); if (cnt) cnt.remove(); }
+    // barrinha de progresso de quem já está pronto; quando todos estão, o botão pulsa
+    sb.style.setProperty('--rp', n ? (r / n).toFixed(3) : 0);
+    sb.classList.add('rp'); sb.classList.toggle('all', n >= 2 && r === n);
+  } else { sb.classList.remove('rp', 'all'); lb.textContent = hostNewRoundBtn() ? 'Nova rodada' : (NET.role === 'host' && !revTogether() && G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing') ? 'Conferir' : 'Mostrar'; sb.classList.remove('ready'); if (cnt) cnt.remove(); }
   if (hostTimerGate()){ lb.textContent = TM.paused ? 'Continuar' : 'Iniciar tempo'; if (cnt) cnt.remove(); }
   fitDock();
   const rb = $('#roomBtn');
@@ -6976,7 +7018,7 @@ function myScore(){
   if (NET.role){ const r = NET.roster.find(x => x.id === myId()); return r ? r.score || 0 : 0; }
   return P().score || 0;
 }
-$('#nameScore').addEventListener('click', e => { e.stopPropagation(); if (presenting) return; gtab = 'placar'; openSheet('game'); });
+$('#nameScore').addEventListener('click', e => { e.stopPropagation(); if (presenting) return; openSheet('room', 'placar'); });
 $('#nameScore').addEventListener('pointerdown', e => e.stopPropagation());
 function renderScoreTag(){
   const el = $('#nameScore');
@@ -7138,8 +7180,8 @@ nv.addEventListener('click', e => {
 });
 
 /* ================= janela Jogo ================= */
-let gtab = 'modos';
-const GTABS = [['modos','Modos'],['rodada','Rodada'],['placar','Placar']];
+let gtab = 'sala';
+const GTABS = [['sala','Sala'],['modos','Jogos'],['rodada','Rodada'],['placar','Placar']];
 const DURS = [15, 30, 45, 60, 90, 120, 180, 300];
 const ST_LB = {show:'mostrou', idle:'parado', typing:'escrevendo', drawing:'desenhando', erasing:'apagando', ready:'pronto', off:'desconectado'};
 function playerRow(r, canEdit, kick){
@@ -7246,11 +7288,11 @@ function roundActs(){
 let zeroArm = 0;
 function gameHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host';
+  if (gtab === 'sala') return roomHTML();
   if (gtab === 'modos'){
-    // fora da sala: mostra o que dá para jogar e já oferece criar ou entrar, sem passar por outra janela
-    if (!inRoom) return `<div class="sec"><div class="sec-t">Para jogar</div><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria escolhe o jogo.</div>
-      <div class="room-btns"><button class="rbtn press" data-g="create">${svg('<path d="M12 5v14M5 12h14"/>', 2.2)}<span>Criar sala</span></button>
-      <button class="rbtn press" data-g="join">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>', 2)}<span>Entrar na sala</span></button></div></div>
+    // fora da sala: mostra o que dá para jogar; criar ou entrar fica na aba Sala
+    if (!inRoom) return `<div class="sec"><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria a sala escolhe o jogo, ou fica só na lousa.</div>
+      <div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="gotab" data-tab2="sala">Criar ou entrar numa sala</button></div></div>
       <div class="sec"><div class="sec-t">Jogos</div><div class="modes">${MODES.map(([k, l, dsc, ic]) => `<div class="mcard info">${svg(ic, 1.8)}<span><b>${l}</b><small>${dsc}</small></span></div>`).join('')}</div></div>`;
     return `<div class="sec"><div class="sec-t">${G ? 'Em andamento' : host ? 'Escolha um modo' : 'Modos de jogo'}</div>
       <div class="modes">${[['free','Lousa livre','Cada um escreve ou desenha no quadro e todos revelam juntos.','<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>'], ...MODES].map(([k, l, dsc, ic]) => {
@@ -7288,7 +7330,7 @@ function feedHTML(){
   if (!f.length) return `<div class="f-sub" style="margin:0">Nada por aqui ainda.</div>`;
   return f.slice(0, 14).map(e => `<div class="fd"><span class="fav" style="--c:${e.c};--oc:${lum(e.c) > .45 ? '#161616' : '#fff'}">${avatarHTML(e)}</span><span class="ft"><b>${esc(e.name)}</b> ${e.text}</span><span class="fw">${ago(e.t)}</span></div>`).join('');
 }
-function renderFeed(){ if (win !== 'room') return; const el = sheetBody.querySelector('#feed'); if (el) el.innerHTML = feedHTML(); }
+function renderFeed(){ if (win !== 'room' || gtab !== 'sala') return; const el = sheetBody.querySelector('#feed'); if (el) el.innerHTML = feedHTML(); }
 const BSTYLES = [['fala','Fala'],['pensamento','Pensamento'],['live','Live'],['quadrinho','Gibi'],['postit','Post-it'],['lateral','Lateral']];
 function balloonsHTML(){
   const bs = S.g.balS || 'fala';
@@ -7314,7 +7356,7 @@ function roomHTML(){
       <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn danger press" data-g="end">Encerrar sala</button>' : '<button class="nbtn quiet press" data-g="leave">Sair da sala</button>'}</div></div>
     <div class="sec"><div class="sec-t">Rodada</div><div class="rsum" style="margin:0 0 10px">${esc(rodadaSummary())}</div>
       ${roundActs()}
-      <div class="nv-row" style="margin-top:8px"><button class="nbtn press" data-g="gorodada">${host ? 'Opções da rodada' : 'Ver regras da rodada'}</button></div></div>
+      <div class="nv-row" style="margin-top:8px">${host ? '<button class="nbtn press" data-g="gotab" data-tab2="modos">' + (G ? 'Trocar jogo' : 'Escolher um jogo') + '</button>' : ''}<button class="nbtn press" data-g="gotab" data-tab2="rodada">${host ? 'Opções da rodada' : 'Ver regras'}</button></div></div>
     <div class="sec"><div class="sec-t">Quadros dos outros</div>
       ${host ? seg('peek', [['0','Escondidos'],['1','Visíveis']], NET.secret ? '0' : '1') : ''}
       ${fsub(NET.secret ? (host ? 'Ninguém vê o quadro dos outros antes da revelação.' : 'O anfitrião deixou os quadros escondidos até a revelação.') : 'Todos podem espiar aqui, ao vivo, o que os outros estão fazendo.')}
@@ -7323,17 +7365,17 @@ function roomHTML(){
 }
 function galList(){ return NET.gallery || Object.entries(NET.live).map(([id, d]) => Object.assign({id}, d)); }
 function afterGameRender(){
-  if (win !== 'room') return;
+  if (win !== 'room' || gtab !== 'sala') return;
   const list = galList();
   sheetBody.querySelectorAll('[data-mini]').forEach(el => { const g = list.find(x => x.id === el.dataset.mini); if (g) renderMini(el, g); });
 }
-const syncRoom = () => { if (win === 'room' || win === 'game') syncSheet(); };
+const syncRoom = () => { if (win === 'room') syncSheet(); };
 /* prévias ao vivo chegam o tempo todo: atualiza só as miniaturas, sem redesenhar a janela */
 let srT = 0;
 function syncRoomSoon(){
-  if (win !== 'room' || srT) return;
+  if (win !== 'room' || gtab !== 'sala' || srT) return;
   srT = setTimeout(() => {
-    srT = 0; if (win !== 'room') return;
+    srT = 0; if (win !== 'room' || gtab !== 'sala') return;
     const list = NET.gallery || galList().filter(g => g.id !== myId()), have = [...sheetBody.querySelectorAll('[data-mini]')].map(e => e.dataset.mini);
     if (list.length !== have.length || list.some(g => !have.includes(g.id))) syncSheet(); else afterGameRender();
   }, 500);
@@ -7367,8 +7409,7 @@ function gameClick(t){
   else if (a === 'join'){ if ((S.g.netMode || 'online') === 'online'){ if (onlineOK()) openJoinOnline(); } else openJoin(); }
   else if (a === 'invite'){ if (NET.mode === 'online') openInviteOnline(); else openInvite(); }
   else if (a === 'tv') openTvPair();
-  else if (a === 'openroom') openSheet('room');
-  else if (a === 'gorodada'){ gtab = 'rodada'; openSheet('game'); }
+  else if (a === 'openroom') openSheet('room', 'sala');
   else if (a === 'gotab'){ gtab = t.dataset.tab2; syncSheet(true); }
   else if (a === 'player') openSheet('player');
   else if (a === 'modeopen'){ modeMin = false; closeSheet(); }

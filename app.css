@@ -57,14 +57,8 @@ svg{display:block}
 #app{position:fixed;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:calc(env(safe-area-inset-right) + var(--side,0px))}
 /* superfície de vidro: uma só receita para barra, dock, menus e painéis flutuantes */
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);box-shadow:var(--sh1)}
-/* Desfoque de vidro só em computador. No celular, várias camadas com backdrop-filter somadas ao quadro
-   girando em 3D esgotam a placa de vídeo de muitos aparelhos (tela branca/preta, animação congelada).
-   Lá as superfícies ficam quase opacas: o visual é o mesmo, sem o custo. */
-@media (hover:none),(pointer:coarse){
-  body:not(.tv) *,body:not(.tv) *::before,body:not(.tv) *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  :root{--glass:rgba(255,255,255,.95);--glass-hi:rgba(255,255,255,.98)}
-  html[data-scheme=dark]{--glass:rgba(30,30,35,.96);--glass-hi:rgba(38,38,44,.98)}
-}
+/* apresentando, barras e painéis ficam escondidos: nenhum desfoque de vidro sendo calculado por trás do quadro */
+body.presenting .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :root{--glass:rgba(255,255,255,.96)} html[data-scheme=dark]{--glass:rgba(32,32,37,.97)}
 }
@@ -431,6 +425,7 @@ body.presenting .top,body.presenting .dock,body.presenting .sheet{visibility:hid
 .t-dissolve{--tin:tr-dissolve .7s ease-out}
 @keyframes tr-dissolve{from{opacity:0;filter:blur(22px) saturate(2.2) brightness(1.4)}to{opacity:1;filter:none}}
 .t-pixel{--tin:tr-pixel .62s linear}
+.pxcv{top:0;left:0;width:100%;height:100%;z-index:26;pointer-events:none;image-rendering:pixelated}
 @keyframes tr-pixel{from{opacity:0}18%,to{opacity:1}}
 .intro-delay{animation-delay:.22s!important;animation-fill-mode:backwards!important}
 .intro-late{animation-delay:.38s!important;animation-fill-mode:backwards!important}
@@ -505,6 +500,13 @@ body.presenting .hint{bottom:max(8px,env(safe-area-inset-bottom));font-size:12px
 .dfab svg{width:22px;height:22px}
 .dfab::after{content:'';position:absolute;right:5px;bottom:5px;width:11px;height:11px;border-radius:50%;background:var(--pc,#fff);box-shadow:0 0 0 2px var(--panel)}
 .dfab.show{animation:dpin .3s var(--spring)}
+/* celular: painel preso embaixo do quadro, na largura toda (sem alça de arrastar) */
+@media (max-width:599px){
+  .dpanel{width:calc(100% - 16px);padding:6px 8px;gap:6px}
+  .dp-grip{display:none}
+  .dpanel.show{animation:dpup .28s var(--spring)}
+}
+@keyframes dpup{from{transform:translateY(14px);opacity:0}}
 
 /* ---------- dock: cápsula flutuante ---------- */
 .dock{flex:none;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:10px auto calc(12px + env(safe-area-inset-bottom));padding:5px;border-radius:999px}
@@ -2068,6 +2070,13 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .show-btn .cnt{cursor:pointer;font:700 12px var(--uif);opacity:.75;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,var(--on-accent) 14%,transparent)}
 .show-btn.ready{background:transparent;color:var(--acc-tx);box-shadow:inset 0 0 0 2px var(--accent)}
 .show-btn.ready .cnt{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.show-btn.rp{position:relative}
+.show-btn.rp::before,.show-btn.rp::after{content:'';position:absolute;left:16px;right:16px;bottom:5px;height:3px;border-radius:2px;background:currentColor;pointer-events:none}
+.show-btn.rp::before{opacity:.22}
+.show-btn.rp::after{transform:scaleX(var(--rp,0));transform-origin:left;transition:transform .45s var(--ease)}
+.show-btn.all{animation:sbpulse 1.5s ease-out infinite}
+@keyframes sbpulse{0%{outline:2px solid var(--accent);outline-offset:0}100%{outline:2px solid transparent;outline-offset:9px}}
+@media (prefers-reduced-motion:reduce){.show-btn.all{animation:none}}
 .stamp{position:absolute;left:50%;top:50%;z-index:30;pointer-events:none;padding:.18em .5em;border:.12em solid var(--accent);border-radius:.25em;color:var(--accent);font:900 clamp(34px,11vmin,90px)/1 'Bricolage Grotesque',var(--uif);letter-spacing:.06em;text-transform:uppercase;
   transform:translate(-50%,-50%) rotate(-12deg);animation:stamp 1.15s cubic-bezier(.2,1.4,.4,1) forwards;mix-blend-mode:normal;background:color-mix(in srgb,var(--bg) 70%,transparent)}
 @keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(2.6);opacity:0}22%{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) rotate(-12deg) scale(.96);opacity:0}}
