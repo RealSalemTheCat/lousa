@@ -15,3 +15,10 @@ Depois da primeira visita, o app abre mesmo sem internet.
 
 ## Bibliotecas incluídas
 qrcode-generator (MIT), jsQR (Apache-2.0), Trystero (MIT).
+
+## Arquivos
+- `index.html`: estrutura da página (só marcação).
+- `app.css`: todo o visual: tokens de design, componentes, temas da lousa, jogos e telão.
+- `app.js`: o código do app, num único escopo, organizado por seções (`/* ===== nome ===== */`).
+- `vendor/`: bibliotecas de terceiros, minificadas e sem alterações.
+- `sw.js`: guarda tudo para uso offline. Ao publicar uma versão, troque `VERSION` aqui e o rótulo "Lousa · versão N" em `app.js`.
