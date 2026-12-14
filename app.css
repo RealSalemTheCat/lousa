@@ -46,7 +46,9 @@ html[data-scheme=dark]{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--app);color:var(--tx);font-family:var(--uif);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased}
-body{background:var(--app-bg);background-attachment:fixed}
+/* o degradê fica no #app (fixo, não rola): fundo com background-attachment:fixed obriga o celular a repintar a tela inteira a cada quadro */
+#app{background:var(--app-bg)}
+body.presenting #app{background:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
 svg{display:block}
@@ -55,6 +57,14 @@ svg{display:block}
 #app{position:fixed;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:calc(env(safe-area-inset-right) + var(--side,0px))}
 /* superfície de vidro: uma só receita para barra, dock, menus e painéis flutuantes */
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);box-shadow:var(--sh1)}
+/* Desfoque de vidro só em computador. No celular, várias camadas com backdrop-filter somadas ao quadro
+   girando em 3D esgotam a placa de vídeo de muitos aparelhos (tela branca/preta, animação congelada).
+   Lá as superfícies ficam quase opacas: o visual é o mesmo, sem o custo. */
+@media (hover:none),(pointer:coarse){
+  body:not(.tv) *,body:not(.tv) *::before,body:not(.tv) *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  :root{--glass:rgba(255,255,255,.95);--glass-hi:rgba(255,255,255,.98)}
+  html[data-scheme=dark]{--glass:rgba(30,30,35,.96);--glass-hi:rgba(38,38,44,.98)}
+}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :root{--glass:rgba(255,255,255,.96)} html[data-scheme=dark]{--glass:rgba(32,32,37,.97)}
 }
@@ -86,6 +96,17 @@ svg{display:block}
 .tools .icon-btn{width:36px;height:36px;border:0;background:transparent;border-radius:50%;box-shadow:none}
 .tools .icon-btn svg{width:20px;height:20px}
 .tools .icon-btn:active,.tools .icon-btn.on{background:var(--panel3)}
+.tools .tl{display:none}
+/* telas maiores: Jogos e Tema com nome, não só ícone */
+@media (min-width:640px){.tools .icon-btn.tbtn{width:auto;display:flex;align-items:center;gap:7px;padding:0 13px 0 10px;border-radius:999px;font-weight:600;font-size:14px}.tools .tl{display:inline}}
+/* mouse: resposta ao passar por cima */
+@media (hover:hover) and (pointer:fine){
+  .tools .icon-btn:hover,.dock .icon-btn:hover,.x-btn:hover{background:color-mix(in srgb,var(--tx) 8%,transparent)}
+  .chip-player:hover,.room-chip:hover{background:var(--glass-hi)}
+  .seg button:hover,.tabs button:hover{color:var(--tx)}
+  .nbtn:hover{border-color:var(--line2)}
+  .show-btn:hover,.nbtn.pri:hover{filter:brightness(1.05)}
+}
 /* menu "mais" */
 .more{position:absolute;right:12px;top:calc(var(--topH) - 4px);z-index:75;min-width:220px;padding:6px;border-radius:var(--r3);display:flex;flex-direction:column;gap:2px;transform-origin:calc(100% - 20px) 0;animation:morein .28s cubic-bezier(.3,1.45,.5,1);background:var(--glass-hi);box-shadow:var(--sh2)}
 .more .mi{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--tx);text-align:left}
@@ -493,6 +514,14 @@ body.presenting .hint{bottom:max(8px,env(safe-area-inset-bottom));font-size:12px
 .seg button svg{width:18px;height:18px;flex:none}
 .seg button[aria-pressed=true]{background:var(--panel);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 8px -2px rgba(0,0,0,.18)}
 html[data-scheme=dark] .seg button[aria-pressed=true]{background:var(--panel3)}
+/* seletores em pílula e abas: a pílula desliza até a opção escolhida (posição medida em JS: --sx, --sy, --sw, --sh) */
+.seg,.tabs{position:relative;isolation:isolate}
+.seg.ind::before,.tabs.ind::before{content:"";position:absolute;left:0;top:0;width:var(--sw);height:var(--sh);transform:translate(var(--sx),var(--sy));border-radius:999px;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 8px -2px rgba(0,0,0,.2);z-index:-1;pointer-events:none;
+  transition:transform .44s cubic-bezier(.3,1.25,.5,1),width .44s cubic-bezier(.3,1.25,.5,1),height .3s}
+html[data-scheme=dark] .seg.ind::before,html[data-scheme=dark] .tabs.ind::before{background:var(--panel3)}
+.seg.ind.noanim::before,.tabs.ind.noanim::before{transition:none}
+.seg.ind > button[aria-pressed=true],.tabs.ind > button[aria-pressed=true]{background:transparent!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){.seg.ind::before,.tabs.ind::before{transition:none}}
 .dock .icon-btn{width:44px;height:44px;background:transparent;border:0}
 .dock .icon-btn:active{background:var(--panel3)}
 .show-btn{height:44px;padding:0 20px 0 16px;border-radius:999px;color:var(--on-accent);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;flex:none;
@@ -511,6 +540,10 @@ html[data-scheme=dark] .seg button[aria-pressed=true]{background:var(--panel3)}
 .sheet{display:none;flex-direction:column;overflow:hidden;background:var(--panel);color:var(--tx);border:1px solid var(--line);box-shadow:var(--sh2)}
 body.settings .sheet{display:flex}
 .sheet::before{content:"";flex:none;width:38px;height:5px;border-radius:9px;background:var(--line2);margin:8px auto 0}
+/* no celular a alça e o título arrastam a folha para baixo (fecha); o conteúdo rola normalmente */
+.sheet{touch-action:none}
+.sheet-body{touch-action:pan-y}
+.sheet.drag{transition:none!important;animation:none!important}
 .sheet-head{display:flex;align-items:center;padding:8px 14px 10px 20px;gap:10px;flex:none}
 .sheet-head h2{font-size:19px;margin:0;font-weight:750;letter-spacing:-.015em}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin:0 16px 6px;background:var(--panel2);border-radius:999px;padding:3px;flex:none}
@@ -736,7 +769,7 @@ body.settings .bals:not(.demo){opacity:0}
 .szpv b{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;font:700 12px var(--uif);color:#fff;background:rgba(0,0,0,.7);padding:2px 7px;border-radius:7px}
 /* ---------- modos de jogo ---------- */
 /* telas de jogo ocupam a largura toda (sem faixas do quadro aparecendo nas laterais); o conteúdo fica numa coluna central */
-.mode,.lobby{position:fixed;left:0;right:var(--side,0px);bottom:0;top:calc(var(--topH) + env(safe-area-inset-top));z-index:60;display:flex;flex-direction:column;background:var(--app-bg);background-attachment:fixed;--gut:max(16px,calc((100% - 760px) / 2));animation:modein .4s cubic-bezier(.3,1.3,.5,1)}
+.mode,.lobby{position:fixed;left:0;right:var(--side,0px);bottom:0;top:calc(var(--topH) + env(safe-area-inset-top));z-index:60;display:flex;flex-direction:column;background:var(--app-bg);--gut:max(16px,calc((100% - 760px) / 2));animation:modein .4s cubic-bezier(.3,1.3,.5,1)}
 .lobby{z-index:61}
 @keyframes modein{from{transform:translateY(24px);opacity:0}}
 .mh{display:flex;align-items:center;gap:10px;padding:8px var(--gut) 10px;flex:none}

@@ -454,8 +454,8 @@ txt.contentEditable = 'false';
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function clearSelection(){ try{ const s = window.getSelection(); s && s.removeAllRanges(); }catch(_){} }
 ['selectstart','dblclick'].forEach(ev => document.addEventListener(ev, e => { if (presenting){ e.preventDefault(); clearSelection(); } }, true));
-$('#themeBtn').innerHTML = svg(UI.palette, 1.8);
-$('#gameBtn').innerHTML = svg('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>', 1.8);
+$('#themeBtn').innerHTML = svg(UI.palette, 1.8) + '<span class="tl">Tema</span>';
+$('#gameBtn').innerHTML = svg('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>', 1.8) + '<span class="tl">Jogos</span>';
 $('#settingsBtn').innerHTML = svg(UI.sliders, 1.8) + '<span>Ajustes</span>';
 $('#moreBtn').innerHTML = svg('<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>', 1.6);
 const moreMenu = $('#moreMenu');
@@ -2296,7 +2296,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 68')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 69')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2447,6 +2447,60 @@ $('#scrim').addEventListener('click', () => closeSheet());
 $('#settingsBtn').addEventListener('click', () => openSheet('settings'));
 $('#playerBtn').addEventListener('click', () => openSheet('player'));
 $('#doneBtn').addEventListener('click', closeSheet);
+/* folha do celular: arrastar a alça ou o título para baixo fecha (um puxão rápido também) */
+(() => {
+  const sh = $('#sheet'); let d = null;
+  sh.addEventListener('pointerdown', e => {
+    if (innerWidth >= 900 || e.button > 0 || e.target.closest('button,input,textarea,label,select,.tabs,.sheet-body')) return;
+    d = {y: e.clientY, t: e.timeStamp, id: e.pointerId, dy: 0};
+    try{ sh.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  sh.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    d.dy = Math.max(0, e.clientY - d.y);
+    if (d.dy > 3){ sh.classList.add('drag'); sh.style.transform = `translateY(${d.dy}px)`; }
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return;
+    const v = d.dy / Math.max(1, e.timeStamp - d.t), close = d.dy > 110 || (d.dy > 30 && v > .6);
+    d = null; sh.classList.remove('drag');
+    sh.style.transition = 'transform .26s cubic-bezier(.25,.9,.3,1)';
+    sh.style.transform = close ? 'translateY(110%)' : '';
+    setTimeout(() => { if (close) closeSheet(); sh.style.transition = ''; sh.style.transform = ''; }, close ? 230 : 280);
+  };
+  sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
+})();
+/* seletores em pílula e abas: a pílula desliza até a opção escolhida, inclusive quando a tela é redesenhada
+   (lembra onde estava cada seletor e parte de lá) */
+const SEGX = new Map();
+let segRaf = 0;
+function segScan(){
+  segRaf = 0;
+  if (presenting || TV.on) return;
+  document.querySelectorAll('.seg,.tabs').forEach(el => {
+    const bs = el.querySelectorAll(':scope > button');
+    let on = null; bs.forEach(b => { if (b.getAttribute('aria-pressed') === 'true') on = b; });
+    // várias linhas, nada escolhido ou ainda invisível: fica o estilo simples do botão
+    if (bs.length < 2 || !on || !on.offsetWidth || bs[0].offsetTop !== bs[bs.length - 1].offsetTop){ if (el.classList.contains('ind')){ el.classList.remove('ind'); el._seg = null; } return; }
+    const key = el.id || el.dataset.seg || el.dataset.cxseg || [...bs].map(b => b.textContent.trim()).join('|');
+    const r = {x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight}, same = q => q && q.x === r.x && q.y === r.y && q.w === r.w && q.h === r.h;
+    if (same(el._seg)) return;
+    const put = q => { el.style.setProperty('--sx', q.x + 'px'); el.style.setProperty('--sy', q.y + 'px'); el.style.setProperty('--sw', q.w + 'px'); el.style.setProperty('--sh', q.h + 'px'); };
+    if (!el._seg){
+      const prev = SEGX.get(key);
+      el.classList.add('ind', 'noanim'); put(prev && prev.w ? prev : r); void el.offsetWidth; el.classList.remove('noanim');
+    }
+    put(r); el._seg = r; SEGX.set(key, r);
+  });
+}
+const segQueue = () => { if (!segRaf) segRaf = requestAnimationFrame(segScan); };
+// mede logo após a mudança (antes de a tela ser pintada), e só quando a mudança envolve um seletor
+const segHit = n => n.nodeType === 1 && (n.matches('.seg,.tabs') || !!n.querySelector('.seg,.tabs'));
+new MutationObserver(rs => {
+  if (presenting || TV.on) return;
+  for (const r of rs){ if (r.type === 'attributes' ? (r.target.closest && r.target.closest('.seg,.tabs,.sheet,#sheetBody')) || segHit(r.target) : [...r.addedNodes].some(segHit)){ cancelAnimationFrame(segRaf); segScan(); return; } }
+}).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['aria-pressed','hidden']});
+addEventListener('resize', () => { document.querySelectorAll('.seg,.tabs').forEach(e => { e._seg = null; }); SEGX.clear(); segQueue(); });
 
 /* ================= jogo: cronômetro, placar, capa de revelação ================= */
 const timerEl = $('#timer'), tflash = $('#tflash'), coverEl = $('#cover');
@@ -7193,8 +7247,11 @@ let zeroArm = 0;
 function gameHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host';
   if (gtab === 'modos'){
-    if (!inRoom) return `<div class="sec"><div class="sec-t">Modos de jogo</div><div class="note">Os modos são jogados em sala: cada um no seu celular.</div>
-      <div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="openroom">Abrir a sala</button></div></div>`;
+    // fora da sala: mostra o que dá para jogar e já oferece criar ou entrar, sem passar por outra janela
+    if (!inRoom) return `<div class="sec"><div class="sec-t">Para jogar</div><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria escolhe o jogo.</div>
+      <div class="room-btns"><button class="rbtn press" data-g="create">${svg('<path d="M12 5v14M5 12h14"/>', 2.2)}<span>Criar sala</span></button>
+      <button class="rbtn press" data-g="join">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>', 2)}<span>Entrar na sala</span></button></div></div>
+      <div class="sec"><div class="sec-t">Jogos</div><div class="modes">${MODES.map(([k, l, dsc, ic]) => `<div class="mcard info">${svg(ic, 1.8)}<span><b>${l}</b><small>${dsc}</small></span></div>`).join('')}</div></div>`;
     return `<div class="sec"><div class="sec-t">${G ? 'Em andamento' : host ? 'Escolha um modo' : 'Modos de jogo'}</div>
       <div class="modes">${[['free','Lousa livre','Cada um escreve ou desenha no quadro e todos revelam juntos.','<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>'], ...MODES].map(([k, l, dsc, ic]) => {
         const on = G ? G.mode === k : k === 'free';

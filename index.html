@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bangers&family=Baloo+2:wght@800&family=Bungee&family=Dancing+Script:wght@700&family=Monoton&family=Pixelify+Sans:wght@700&family=Special+Elite&family=Mountains+of+Christmas:wght@700&family=Lilita+One&family=Coiny&family=Gloock&family=Overpass:wght@800&family=Shrikhand&family=Sniglet:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@700&family=DM+Serif+Display&family=Fredoka:wght@600&family=Pacifico&family=Permanent+Marker&family=Rubik+Mono+One&family=Schibsted+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css" id="appcss">
+<link rel="stylesheet" href="app.css?v=69" id="appcss">
 <script>/* esquema de cores antes da primeira pintura (sem piscar): Ajustes › Aparência */
 (function(){var g={};try{g=(JSON.parse(localStorage.getItem('lousa.v2'))||{}).g||{}}catch(e){}
 var m=g.scheme||'auto',d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -53,8 +53,8 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
     <button class="room-chip glass press" id="roomBtn" aria-label="Sala"></button>
     <div class="spacer"></div>
     <div class="tools glass">
-    <button class="icon-btn press" id="gameBtn" aria-label="Jogo"></button>
-    <button class="icon-btn press" id="themeBtn" aria-label="Tema"></button>
+    <button class="icon-btn tbtn press" id="gameBtn" aria-label="Jogo"></button>
+    <button class="icon-btn tbtn press" id="themeBtn" aria-label="Tema"></button>
     <button class="icon-btn press" id="moreBtn" aria-label="Mais"></button>
     </div>
     <div class="more glass" id="moreMenu" hidden>
@@ -138,6 +138,6 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/trystero.js"></script>
 <script src="vendor/jsqr.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=69"></script>
 </body>
 </html>
