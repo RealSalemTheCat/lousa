@@ -1,12 +1,18 @@
 // Lousa: guarda o app e as fontes para funcionar sem internet
-const VERSION = 'lousa-v66';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const VERSION = 'lousa-v68';
+const SHELL = ['./', './index.html', './app.css', './app.js', './vendor/qrcode.js', './vendor/trystero.js', './vendor/jsqr.js',
+  './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache:'reload' ignora o cache HTTP do navegador, para a versão nova não guardar arquivos velhos
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== VERSION + '-fonts').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// rede primeiro (para receber atualizações) e a cópia guardada sem internet
+const fresh = (req, key) => fetch(req, {cache:'no-cache'})
+  .then(r => { if (r.ok){ const cp = r.clone(); caches.open(VERSION).then(c => c.put(key || req, cp)); } return r; })
+  .catch(() => caches.match(key || req, {ignoreSearch:true}));
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -21,11 +27,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // páginas: tenta a rede (para receber atualizações) e cai para a cópia guardada sem internet
-  if (req.mode === 'navigate'){
-    e.respondWith(fetch(req, {cache:'no-cache'}).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', cp)); return r; })
-      .catch(() => caches.match('./index.html')));
-    return;
-  }
+  if (req.mode === 'navigate'){ e.respondWith(fresh(req, './index.html')); return; }
+  // o código do app muda a cada versão: rede primeiro; bibliotecas e imagens: cópia guardada primeiro
+  if (/\/(app\.(js|css)|index\.html)$/.test(url.pathname)){ e.respondWith(fresh(req)); return; }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
 });
