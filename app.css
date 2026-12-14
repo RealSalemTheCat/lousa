@@ -793,33 +793,41 @@ body.settings .bals:not(.demo){opacity:0}
 .mode.cxm{--x0:#ff6b7d;--x1:#ffc53d;--x2:#efe9dd;--x3:#3fd3c6;--x4:#b993ff;--ok:#3ddc84;--no:#ff5d6c}
 .mode.cxm.cb{--x0:#d55e00;--x1:#f0e442;--x2:#f4f4f4;--x3:#56b4e9;--x4:#cc79a7}
 /* tema claro: o dado branco some no fundo claro; todos os dados ganham contorno e o branco fica branco de verdade */
-html:not([data-scheme=dark]) .mode.cxm{--x2:#fffdf8;--dring:inset 0 0 0 1.5px rgba(24,20,14,.26)}
-html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff;--dring:inset 0 0 0 2px rgba(0,0,0,.42)}
-html:not([data-scheme=dark]) .mode.cxm :is(.cxp,.cxintro > i,.cxreel,.cxmini .ii i){box-shadow:var(--dring)}
+/* dados: o mesmo acabamento em todo lugar e nos dois esquemas — luz em cima, borda mais escura embaixo, sombra curta.
+   No claro só ganham um fio de contorno (o branco sumiria no fundo); no daltonismo a forma da cor diferencia, não o contorno */
+.mode.cxm{--dring:0 0 0 0 transparent;--dvol:inset 0 -4px 0 rgba(0,0,0,.16),inset 0 2px 0 rgba(255,255,255,.5),0 4px 10px -5px rgba(0,0,0,.3),var(--dring);
+  --dvol-s:inset 0 -2px 0 rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.5),0 2px 5px -2px rgba(0,0,0,.28),var(--dring)}
+html:not([data-scheme=dark]) .mode.cxm{--x2:#fffdf8;--dring:0 0 0 1px rgba(30,24,14,.14)}
+html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxm .mh .icon-btn.on{color:var(--acc-tx)}
 .cxi{width:100%;height:100%;display:block}
 .cxsh{display:none;font-style:normal;font-size:10px;line-height:1;opacity:.75}
 .cxm.cb .cxsh{display:inline}
-.cxp{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:12px;font:800 14px/1.1 var(--uif);color:#121214;background:var(--c);white-space:nowrap;max-width:100%;min-width:0}
-.cxp i{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.13);color:#141416;padding:3px}
+/* plaquinha da cor: neutra como os botões do app; a cor fica só no dadinho */
+.cxp{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:12px;font:800 14px/1.1 var(--uif);color:var(--tx);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;max-width:100%;min-width:0}
+.cxp i{flex:none;width:26px;height:26px;border-radius:8px;background:var(--c);color:#141416;padding:3px;box-shadow:var(--dvol-s)}
 .cxp b{overflow:hidden;text-overflow:ellipsis;font:inherit}
 .cxp .cxsh{margin-left:-2px}
-.cxp.sm{font-size:12.5px;padding:3px 9px 3px 3px;border-radius:9px;gap:5px}.cxp.sm i{width:21px;height:21px;border-radius:7px;padding:2.5px}
-.cxp.md{font-size:17px;padding:6px 13px 6px 6px;border-radius:13px;gap:8px}.cxp.md i{width:30px;height:30px;border-radius:9px;padding:4px}
-.cxp.lg{font-size:22px;padding:9px 18px 9px 9px;border-radius:16px;gap:10px}.cxp.lg i{width:40px;height:40px;border-radius:11px;padding:6px}
+.cxp.cxp-sm{font-size:12.5px;padding:3px 9px 3px 3px;border-radius:9px;gap:5px}.cxp.cxp-sm i{width:21px;height:21px;border-radius:7px;padding:2.5px}
+.cxp.cxp-md{font-size:17px;padding:6px 13px 6px 6px;border-radius:13px;gap:8px}.cxp.cxp-md i{width:30px;height:30px;border-radius:9px;padding:4px}
+.cxp.cxp-lg{font-size:22px;padding:9px 18px 9px 9px;border-radius:16px;gap:10px}.cxp.cxp-lg i{width:40px;height:40px;border-radius:11px;padding:6px}
 .cxplus{color:var(--tx3);font:800 15px var(--uif);flex:none}
 .cxintro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
-.cxintro > i{width:34px;height:34px;border-radius:10px;background:var(--c);color:#141416;padding:6px}
+.cxintro > i{width:34px;height:34px;border-radius:10px;background:var(--c);color:#141416;padding:6px;box-shadow:var(--dvol-s)}
 .cxintro p{flex-basis:100%;margin:8px 0 0;color:var(--tx2);font-size:13.5px;line-height:1.5}.cxintro p b{color:var(--tx)}
 .seg.cxtq{margin:0 0 12px}
-/* rolagem */
-.cxroll{display:flex;flex-direction:column;gap:8px;padding-top:8px}
-.cxrow{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:7px 8px;border-radius:16px;border:1px dashed var(--line2)}
-.cxrow.on{border-style:solid;border-color:color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 9%,var(--panel))}
-.cxreel{flex:none;width:46px;height:46px;border-radius:12px;background:var(--c);overflow:hidden;position:relative}
-.cxstrip{position:absolute;left:0;top:0;width:46px}
-.cxstrip i{display:block;width:46px;height:46px;padding:8px;color:#141416}
-.cxreel::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:linear-gradient(rgba(0,0,0,.28),transparent 30%,transparent 70%,rgba(0,0,0,.28));pointer-events:none}
+/* rolagem: as cinco cores formam um grupo só (como as listas de ajustes); cada linha tem um dado de verdade */
+.cxroll{display:flex;flex-direction:column;padding-top:8px}
+.cxrow{position:relative;display:flex;align-items:center;gap:12px;min-height:68px;padding:9px 12px;background:var(--panel2);border:1px solid var(--line);border-top-width:0}
+.cxrow:first-child{border-top-width:1px;border-radius:20px 20px 0 0}
+.cxrow:nth-child(5){border-radius:0 0 20px 20px}
+.cxrow + .cxrow::before{content:'';position:absolute;left:74px;right:0;top:0;border-top:1px solid var(--line)}
+.cxreel{flex:none;width:50px;height:50px;border-radius:14px;background:var(--c);overflow:hidden;position:relative;box-shadow:var(--dvol)}
+.cxstrip{position:absolute;left:0;top:0;width:50px}
+.cxstrip i{display:block;width:50px;height:50px;padding:10px 10px 12px;color:#141416}
+/* daltonismo: a forma da cor também aparece no canto do dado */
+.cxbadge{display:none;position:absolute;right:3px;bottom:4px;z-index:1;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.92);color:#141416;font:900 9px/15px var(--uif);font-style:normal;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.cxm.cb .cxbadge{display:block}
 .cxw{flex:1;min-width:0}
 .cxwt{display:block;font:800 21px/1.1 var(--uif);min-height:23px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cxw small{display:block;font:700 10.5px var(--uif);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-top:3px}
@@ -847,6 +855,9 @@ html:not([data-scheme=dark]) .mode.cxm :is(.cxp,.cxintro > i,.cxreel,.cxmini .ii
 .cxdots button.cur{background:var(--accent);transform:scaleY(1.5)}
 .cxcard{flex:none;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
 .cxfq{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+.cxfq .cxp{background:none;box-shadow:none;padding:0}
+.cxfq .cxp.cxp-lg i{width:48px;height:48px;border-radius:13px;padding:8px;box-shadow:var(--dvol)}
+@media (min-width:560px){.cxfq{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:16px}}
 .cxamp{font:800 22px 'Bricolage Grotesque',var(--uif);color:var(--tx3)}
 .cxq{color:var(--tx3);font:600 13px var(--uif)}
 .cxir{display:flex;align-items:center;gap:8px;width:100%}
@@ -857,20 +868,20 @@ html:not([data-scheme=dark]) .mode.cxm :is(.cxp,.cxintro > i,.cxreel,.cxmini .ii
 .cxmini button{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:11px;background:var(--panel2);border:1px solid transparent;font:600 12.5px var(--uif);color:var(--tx2);min-width:0;text-align:left}
 .cxmini button.cur{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
 .cxmini .ii{flex:none;display:flex;gap:2px}
-.cxmini .ii i{width:19px;height:19px;border-radius:6px;background:var(--c);color:#141416;padding:2.5px}
+.cxmini .ii i{width:19px;height:19px;border-radius:6px;background:var(--c);color:#141416;padding:2.5px;box-shadow:var(--dvol-s)}
 .cxmini .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cxmini button.e .t{color:var(--tx3);opacity:.7}
 .mode.kbo .cxone{overflow:hidden;padding-bottom:8px}
 .mode.kbo .cxcard{flex:1;container-type:size}
 .mode.kbo .cxmini,.mode.kbo .cxck,.mode.kbo .cxwf{display:none}
 .mode.kbo.cxm .mh{padding-bottom:4px}
-@container (max-height:270px){ .cxfq .cxp.lg{font-size:18px;padding:6px 13px 6px 6px;gap:8px}.cxfq .cxp.lg i{width:32px;height:32px;padding:5px} .cxcard .cxq{display:none} .cxamp{font-size:17px} .cxfq{gap:4px} }
-@container (max-height:200px){ .cxfq{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px} .cxfq .cxp.lg{font-size:15px;padding:4px 10px 4px 4px}.cxfq .cxp.lg i{width:26px;height:26px;padding:3px} .cxamp{font-size:14px} }
+@container (max-height:270px){ .cxfq .cxp.cxp-lg{font-size:18px;padding:6px 13px 6px 6px;gap:8px}.cxfq .cxp.cxp-lg i{width:32px;height:32px;padding:5px} .cxcard .cxq{display:none} .cxamp{font-size:17px} .cxfq{gap:4px} }
+@container (max-height:200px){ .cxfq{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px} .cxfq .cxp.cxp-lg{font-size:15px;padding:4px 10px 4px 4px}.cxfq .cxp.cxp-lg i{width:26px;height:26px;padding:3px} .cxamp{font-size:14px} }
 /* revelação */
 .cxrv{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .cxpb{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px 10px;flex:none;min-width:0}
 .cxpb .cxp{min-width:0;flex:0 1 auto}
-.cxstage{position:relative;flex:none;height:212px;margin:0 16px;border-radius:22px;background:radial-gradient(90% 80% at 50% 45%,#232327,var(--panel) 70%);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.cxstage{position:relative;flex:none;height:212px;margin:0 16px;border-radius:22px;background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .cxord{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px;z-index:2}
 .cxo{position:relative;display:grid;opacity:.35;transition:opacity .3s,transform .3s}
 .cxo .mav{width:24px;height:24px;font-size:10px;box-shadow:0 0 0 2px var(--panel)}
@@ -887,7 +898,7 @@ html:not([data-scheme=dark]) .mode.cxm :is(.cxp,.cxintro > i,.cxreel,.cxmini .ii
 .cxfocus{position:relative;width:calc(100% - 36px);height:120px;margin-top:20px;perspective:900px}
 .cxfc{position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d}
 .cxfc > div{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:10px;overflow:hidden}
-.cxback{background:repeating-linear-gradient(135deg,#1c1c20 0 12px,#202025 12px 24px);border:1.5px dashed #3a3a42}
+.cxback{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tx) 5%,var(--panel2)) 0 12px,var(--panel2) 12px 24px);border:1.5px dashed var(--line2)}
 .cxback b{font:800 17px var(--uif)}.cxback small{color:var(--tx3);font:600 12.5px var(--uif)}.cxback .mav{width:30px;height:30px}
 .cxfront{transform:rotateY(180deg);background:var(--panel2);border:1px solid #34343a;transition:border-color .3s,background-color .3s}
 .cxfront small{display:flex;align-items:center;gap:7px;color:var(--tx2);font:700 14px var(--uif)}
@@ -927,7 +938,7 @@ html:not([data-scheme=dark]) .mode.cxm :is(.cxp,.cxintro > i,.cxreel,.cxmini .ii
 .cxg.mine{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
 .cxg.no .w b{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:2px;color:var(--tx3)}
 .cxg.no .pts{color:var(--tx3);font-size:13px}
-.cxg.no .mtag{background:var(--sf3,#333);color:var(--tx3);box-shadow:none}.cxg.m.no{border-color:var(--line,#333);background:var(--sf2,#1c1c1c)}.cxg.no .glow{display:none}
+.cxg.no .mtag{background:var(--panel3);color:var(--tx3);box-shadow:none}.cxg.m.no{border-color:var(--line);background:var(--panel2)}.cxg.no .glow{display:none}
 .cxg.sel{border-color:var(--accent)}
 .cxlist.picking .cxg{cursor:pointer}
 .cxlist.picking .cxg:not(.src){animation:cxpick 1.2s ease-in-out 3}
@@ -937,10 +948,10 @@ html:not([data-scheme=dark]) .mode.cxm :is(.cxp,.cxintro > i,.cxreel,.cxmini .ii
 .cxctl button{height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel3);font:700 12.5px var(--uif);color:var(--tx2)}
 .cxctl button.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
 .cxctl button.bad{color:var(--no);border-color:color-mix(in srgb,var(--no) 50%,transparent)}
-.cxvb{flex:1;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);font:800 16px var(--uif);transition:background-color .15s,border-color .15s,transform .14s var(--spring)}
-.cxvb.no{color:var(--no);border-color:color-mix(in srgb,var(--no) 45%,transparent)}
-.cxvb.yes{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
-.cxvb.no.on{background:var(--no);color:#2a0c0c}.cxvb.yes.on{background:var(--ok);color:#0c2a19}
+/* votar é a ação da tela: os dois botões já vêm coloridos; o escolhido fica cheio, com contorno e um leve salto */
+.cxvb{--v:var(--ok);flex:1;height:48px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--v) 55%,transparent);background:color-mix(in srgb,var(--v) 18%,var(--panel));color:color-mix(in srgb,var(--v) 62%,var(--tx));font:800 16px var(--uif);transition:background-color .15s,border-color .15s,color .15s,transform .14s var(--spring)}
+.cxvb.no{--v:var(--no)}
+.cxvb.on{background:var(--v);border-color:var(--v);color:#141416;box-shadow:0 6px 16px -8px var(--v),inset 0 -3px 0 rgba(0,0,0,.14);transform:scale(1.02)}
 .cxm .mf{position:relative}
 .cxm .mf .cxjn{flex:none;max-width:none}
 .cxm .mf .mwait.cxl{text-align:left}
@@ -2254,7 +2265,7 @@ body.haspill .empty{display:none}
 .me-sec .icon-pick{height:48px}
 .me-sec .icon-pick[aria-pressed=true]{background:var(--c);color:var(--oc);border-color:var(--c);box-shadow:none}
 .me-sec .icon-pick .none{font-size:18px;font-weight:800}
-.nv-how{margin-top:10px;border-radius:14px;background:var(--panel2);padding:10px 14px;font:600 14px/1.4 var(--uif)}.nv-how summary{cursor:pointer;font-weight:800;color:var(--acc-tx);list-style:none}.nv-how summary::-webkit-details-marker{display:none}.nv-how summary::after{content:" ›"}.nv-how[open] summary::after{content:" ⌄"}.nv-how ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--ink2,inherit)}
+.nv-how{margin-top:10px;border-radius:14px;background:var(--panel2);padding:10px 14px;font:600 14px/1.4 var(--uif)}.nv-how summary{cursor:pointer;font-weight:800;color:var(--acc-tx);list-style:none}.nv-how summary::-webkit-details-marker{display:none}.nv-how summary::after{content:" ›"}.nv-how[open] summary::after{content:" ⌄"}.nv-how ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--tx2)}
 
 /* ---------- efeitos leves (body.fxlite, ligado pelo app quando o aparelho engasga ou pela escolha em Ajustes) ----------
    o fundo animado congela no quadro em que está (continua bonito, só não se mexe) e o vidro vira cor sólida */

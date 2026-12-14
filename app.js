@@ -2366,7 +2366,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 71')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 72')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3576,7 +3576,7 @@ const cxDie = k => ((G.base || [0, 0, 0, 0, 0])[k] + Math.floor((Math.max(1, G.r
 const cxFace = k => CX_COL[k].d[cxDie(k)][((G.roll || {}).face || [0, 0, 0, 0, 0])[k]];
 const cxWord = k => cxFace(k)[1 + cxSide()];
 function cxIcon(name){ const v = CX_IC[name] || ''; const vb = Array.isArray(v) ? v[0] : '0 0 24 24', b = Array.isArray(v) ? v[1] : v; return `<svg class="cxi" viewBox="${vb}" fill="currentColor" aria-hidden="true">${b}</svg>`; }
-const cxChip = (k, sz) => `<span class="cxp ${sz || ''}" style="--c:var(--x${k})"><i>${cxIcon(cxFace(k)[0])}</i><b>${esc(cxWord(k))}</b><em class="cxsh">${CX_COL[k].sh}</em></span>`;
+const cxChip = (k, sz) => `<span class="cxp${sz ? ' cxp-' + sz : ''}" style="--c:var(--x${k})"><i>${cxIcon(cxFace(k)[0])}</i><b>${esc(cxWord(k))}</b><em class="cxsh">${CX_COL[k].sh}</em></span>`;
 const cxPairLbl = pi => CX_PAIRS[pi].map(cxWord).join(' + ');
 const cxKey = t => coreT(t);
 const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
@@ -3750,7 +3750,7 @@ function conHTML(){
   }
   if (c.phase === 'roll'){
     return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · ${cxSide() ? 'verso' : 'frente'} das cartelas`)}<div class="mb cxroll" id="cxRoll">
-      ${[0, 1, 2, 3, 4].map(k => `<div class="cxrow" data-k="${k}" style="--c:var(--x${k})"><div class="cxreel"><div class="cxstrip"></div></div>
+      ${[0, 1, 2, 3, 4].map(k => `<div class="cxrow" data-k="${k}" style="--c:var(--x${k})"><div class="cxreel"><div class="cxstrip"></div><i class="cxbadge">${CX_COL[k].sh}</i></div>
         <div class="cxw"><b class="cxwt"></b><small>${CX_COL[k].n}<em class="cxsh"> ${CX_COL[k].sh}</em></small></div>
         ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Rolar só ${CX_COL[k].n}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}
       <div class="cxsum" id="cxSum">10 combinações · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>
@@ -3841,7 +3841,7 @@ function cxReel(k, delay, dur){
   const N = 18 + k * 4, seq = []; for (let i = 0; i < N; i++) seq.push(faces[(i + f0 + 1) % 6][0]); seq.push(faces[f0][0]);
   strip.innerHTML = seq.map(n => `<i>${cxIcon(n)}</i>`).join('');
   row.classList.remove('on'); row.querySelector('.cxwt').textContent = '';
-  const H = 46, brake = t => 1 - Math.pow(1 - t, 3.2), kf = [];
+  const H = 50, brake = t => 1 - Math.pow(1 - t, 3.2), kf = [];
   for (let i = 0; i <= 24; i++){ const t = i / 24; kf.push({transform:`translateY(${-brake(t) * N * H}px)`, offset:t}); }
   kf.splice(kf.length - 1, 0, {transform:`translateY(${-N * H - 6}px)`, offset:.97});
   strip.animate(kf, {duration:dur, delay, easing:'linear', fill:'both'});
