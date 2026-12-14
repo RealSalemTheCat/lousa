@@ -1477,9 +1477,10 @@ body.tv .toast{z-index:85}
 .tv-jc canvas{width:4.8em;height:4.8em;border-radius:.45em;display:block}
 .tv-jc small{display:block;color:rgba(244,241,234,.6);font-size:.85em}.tv-jc b{font:800 2em/1 'Bricolage Grotesque',var(--uif);letter-spacing:.08em}
 .tv-main{position:relative;z-index:1;min-height:0}
+.tv-scw{position:absolute;top:0;right:0;bottom:0;left:0}
 .tv-sc{position:absolute;top:0;right:0;bottom:0;left:0;padding:.6em 2.4em 1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3em}
-.tv-sc.in{animation:tvscin .75s cubic-bezier(.2,1.2,.4,1) both}
-.tv-sc.out{animation:tvscout .5s ease-in both;pointer-events:none}
+.tv-scw.in{animation:tvscin .6s .12s cubic-bezier(.2,1.2,.4,1) both}
+.tv-scw.out{animation:tvscout .35s ease-in both;pointer-events:none}
 @keyframes tvscin{from{opacity:0;transform:translateY(2.5em) scale(.96)}}
 @keyframes tvscout{to{opacity:0;transform:translateY(-2em) scale(1.03)}}
 .tv-new{animation:tvpop .55s var(--spring) both}
@@ -1507,7 +1508,7 @@ body.tv .toast{z-index:85}
 .tv-bub{position:absolute;transform:translate(-50%,-100%);margin-top:-.8em;white-space:nowrap;padding:.55em 1em;border-radius:1em;background:#f4f1ea;color:#141414;font-size:1.05em;box-shadow:0 .5em 1.5em rgba(0,0,0,.4);animation:tvbub 3.2s cubic-bezier(.3,1.5,.5,1) forwards}
 .tv-bub::after{content:'';position:absolute;left:50%;bottom:-.45em;width:.9em;height:.9em;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:.15em}
 @keyframes tvbub{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}10%{opacity:1;transform:translate(-50%,-100%) scale(1)}85%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-140%)}}
-.tv-snd{position:absolute;left:2em;top:5.4em;z-index:6;display:flex;align-items:center;gap:.5em;padding:.7em 1.1em;border-radius:99px;background:var(--a);color:#141414;font:800 1em var(--uif);box-shadow:0 .4em 1.4em rgba(0,0,0,.4);animation:tvbeat 2.4s ease-in-out infinite}
+.tv-snd{position:absolute;left:1.4em;bottom:1.2em;font-size:.85em;z-index:6;display:flex;align-items:center;gap:.5em;padding:.7em 1.1em;border-radius:99px;background:var(--a);color:#141414;font:800 1em var(--uif);box-shadow:0 .4em 1.4em rgba(0,0,0,.4);animation:tvbeat 2.4s ease-in-out infinite}
 .tv-snd svg{width:1.3em;height:1.3em}.tv-snd[hidden]{display:none}
 @keyframes tvbeat{50%{transform:scale(1.06)}}
 .tv-wait{display:flex;flex-direction:column;align-items:center;gap:.8em;font-size:1.5em;text-align:center}
@@ -1545,6 +1546,29 @@ body.tv .toast{z-index:85}
 .tvpair-or{display:flex;align-items:center;gap:.8em;color:rgba(244,241,234,.55)}
 .tvpair-or input{width:5.5em;padding:.4em .6em;border-radius:.6em;border:1px solid var(--line);background:var(--panel);color:#f4f1ea;font:800 1.3em var(--uif);letter-spacing:.2em;text-align:center}
 .tvpair-note{color:var(--a);font-size:1.2em}
+.sc-lobby{gap:1.6em}
+.tvlb-row{display:flex;align-items:center;justify-content:center;gap:2.4em;width:100%;max-width:78em}
+.tvlb-join{flex:none}
+.tvlb-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:.9em}
+.tvlb-who h3{margin:0;font:700 1.25em/1 var(--uif);color:rgba(244,241,234,.6);letter-spacing:.02em}.tvlb-who h3 b{color:var(--a);font-size:1.3em}
+.tvlb-ppl{display:flex;flex-wrap:wrap;gap:1em 1.2em;align-content:flex-start}
+.tvlb-p{display:flex;flex-direction:column;align-items:center;gap:.45em;width:7.4em;text-align:center;animation:tvpop .55s var(--spring) both;animation-delay:calc(var(--i) * 60ms)}
+.tvlb-p b{font-size:1.15em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvlb-p small{font-size:.8em;color:var(--a);font-weight:700;margin-top:-.3em}
+.tvlb-games{display:flex;flex-direction:column;align-items:center;gap:.8em}
+.tvlb-games p{margin:0;color:rgba(244,241,234,.55);font-size:1.1em}
+.tvlb-games > div{display:flex;gap:1.2em}
+.tvlb-games span{display:flex;align-items:center;gap:.6em;padding:.5em 1.1em .5em .5em;border-radius:1em;background:var(--panel);border:1px solid var(--line);animation:tvslide .5s both;animation-delay:calc(.3s + var(--i) * 90ms)}
+.tvlb-games .tv-art{display:block;font-style:normal;zoom:calc(var(--z) * .62)}
+.tvlb-games b{font-size:1.15em}
+.tvctl{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.tvctl-st{display:flex;align-items:center;gap:9px;font-weight:600;color:var(--tx2)}
+.tvctl-st i{width:9px;height:9px;border-radius:50%;background:var(--tx3,#666)}.tvctl-st i.on{background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.18)}
+.tvctl .f-lb small{display:block;font-size:12.5px;color:var(--tx2);font-weight:500;margin-top:2px}
+.tvctl-lb{font-size:13px;font-weight:600;color:var(--tx2);margin-top:4px}.tvctl-lb small{font-weight:500}
+.tvctl input[type=range]{flex:1;max-width:60%;accent-color:var(--accent)}
+.tvctl .seg{display:flex}.tvctl .seg button{flex:1;min-width:0}
+.tvctl-more{margin-top:6px}
 .tv-inv{display:flex;flex-direction:column;align-items:center;gap:1.5em;font-size:1.3em}
 .tv-inv p{color:rgba(244,241,234,.65);text-align:center;max-width:30em}
 /* lounge */
@@ -1900,7 +1924,8 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .room-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .rbtn{height:92px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14.5px}
 .rbtn svg{width:26px;height:26px;color:var(--accent)}
-.room-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.room-act{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.room-act>*{flex:1 1 40%}.room-act:empty{display:none}
+.nbtn.danger{margin-top:0;background:rgba(255,77,94,.1);color:#ff6b78;border-color:rgba(255,77,94,.35)}.nbtn.danger:hover{background:rgba(255,77,94,.18);color:#ff8a94}
 .plist{display:flex;flex-direction:column;gap:8px}
 .prow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
 .prow .pi{width:22px;height:22px;display:grid;place-items:center;flex:none}
@@ -4336,7 +4361,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 61')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 62')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -4902,7 +4927,7 @@ function balloon(pl, kind, demo){
   const text = demo ? demoText(kind) : phraseFor(pl.id, kind); if (!text) return;
   if (!demo) addFeed(pl, kind, text);
   // nas telas dos modos (respostas, votação, conferência) os avisos de "escrevendo" só atrapalham: ficam só no histórico
-  if (!demo && (presenting || document.body.classList.contains('inmode')) && ['typing','drawing','erasing','idle','unready'].includes(kind)) return;
+  if (!demo && (presenting || document.body.classList.contains('inmode') || G) && /typing|drawing|erasing|idle|unready|pen/.test(kind)) return;
   // nas telas de preparação, correção e placar, "terminou" não quer dizer nada: só entra e sai
   if (!demo && document.body.classList.contains('inmode') && kind === 'ready' && !(G && ((G.mode === 'fluxo' && G.phase === 'write') || (G.mode === 'stop' && G.phase === 'play') || (G.mode === 'con' && G.phase === 'write')))) return;
   const bf = nz(S.g.balF, 2), key = pl.id + kind, now = performance.now();
@@ -5209,6 +5234,7 @@ function drawLetter(isSwap){
   G.letter = pick(pool.length ? pool : LETTERS); G.swap = []; G.spin = (G.spin || 0) + 1; G.dseed = Math.floor(Math.random() * 2147483647);
   // todos (celulares e telão) começam o sorteio no mesmo instante, no relógio do anfitrião: dá tempo de a mensagem chegar
   G.dAt = Date.now() + (NET.role === 'host' && NET.mode === 'online' ? 1100 : 250);
+  const tc = tvCfg(); G.tvq = tc.snd && tc.fx === 'tv' && tvPeers().some(pe => pe.tvst && pe.tvst.snd) ? 1 : 0;
   if (isSwap) G.swapped = (G.swapped || 0) + 1;
 }
 /* ordem da correção por jogador: sorteada, alfabética, de quem tem mais pontos ou de quem tem menos */
@@ -6578,7 +6604,12 @@ function drawFxStop(){ if (!DFX.t.length && !DFX.nodes.length) return; DFX.tok++
 const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const dBrake = (p, k) => 1 - Math.pow(1 - p, k);
 /* sons do sorteio (guardados para poder cortar se a tela mudar no meio) */
-function dSnd(){ return !S.g.mute && ac(); }
+function dSnd(){
+  if (TV.on){ const c = TV.cfg || {}; return TV.snd && c.snd !== 0 && c.fx !== 'cel' && ac() && AC.state === 'running'; }
+  // com telão tocando o som, os celulares ficam quietos no sorteio (um som só, sem eco)
+  if (G && G.tvq) return false;
+  return !S.g.mute && ac();
+}
 function dNoise(t, {f = 2000, q = .8, type = 'bandpass', vol = .2, dur = .08, hp = 0, f2 = 0} = {}){
   const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = dur > .5;
   const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
@@ -6593,13 +6624,20 @@ function dTone(t, f, {type = 'sine', vol = .2, dur = .2, f2 = 0, att = .004} = {
 }
 // rufar de caixa: batidas alternadas cada vez mais fortes, com um tímpano subindo por baixo
 function dRoll(t0, dur){
-  let t = t0, i = 0;
-  while (t < t0 + dur){
-    const p = (t - t0) / dur, vol = .03 + .15 * p * p + (i % 2 ? 0 : .02);
-    dNoise(t, {f: 1700 + (i % 2) * 300, q: .7, vol, dur: .07, hp: 600});
-    if (i % 2 === 0) dTone(t, 185 + p * 20, {type: 'triangle', vol: .025 + .05 * p, dur: .06});
-    t += .034 - .006 * p + (Math.random() - .5) * .004; i++;
-  }
+  // agenda em janelas curtas (TV fraca engasga criando centenas de sons de uma vez e o som sai atrasado)
+  let t = t0, i = 0; const tok = DFX.tok;
+  const pump = () => {
+    if (tok !== DFX.tok || !AC) return;
+    const lim = AC.currentTime + .4;
+    while (t < t0 + dur && t < lim){
+      const p = (t - t0) / dur, vol = .03 + .15 * p * p + (i % 2 ? 0 : .02);
+      if (t >= AC.currentTime){ dNoise(t, {f: 1700 + (i % 2) * 300, q: .7, vol, dur: .07, hp: 600});
+        if (i % 2 === 0) dTone(t, 185 + p * 20, {type: 'triangle', vol: .025 + .05 * p, dur: .06}); }
+      t += .034 - .006 * p + (Math.random() - .5) * .004; i++;
+    }
+    if (t < t0 + dur) DFX.t.push(setTimeout(pump, 200));
+  };
+  pump();
   for (let k = 0; k < dur / .5; k++) dTone(t0 + k * .5, 70 + k * 6, {vol: .05 + .05 * k / (dur / .5), dur: .45, f2: 60 + k * 6});
 }
 const dTick = (t, hi) => dNoise(t, {f: hi ? 5200 : 3800, q: 3, vol: .05, dur: .025});
@@ -7183,6 +7221,9 @@ function saveAns(){
 // saiu do app no meio da digitação: o que foi escrito não se perde
 addEventListener('pagehide', () => { if (ansT) saveAns(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && ansT) saveAns(); });
+// de volta ao app: as pontes do telão reconectam na hora
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (TVR.R) TVR.R.kick(); if (TVC.R) TVC.R.kick(); });
+addEventListener('online', () => { if (TVR.R) TVR.R.kick(); if (TVC.R) TVC.R.kick(); });
 modeEl.addEventListener('input', e => {
   const i = e.target.closest('[data-ans]'); if (!i) return;
   MV.ans[i.dataset.ans] = i.value; stopPlayStatus(); myStatus('typing', 3000);
@@ -7304,6 +7345,7 @@ function hostAccept(slot){
 function hostMsg(pe, m){
   pe.seen = Date.now();
   if (m.k === 'ping'){ pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
+  if (m.k === 'tvst'){ pe.tvst = m; tvCtlRefresh(); return; }
   if (m.k === 'hello'){
     // o mesmo aparelho voltando substitui a entrada antiga (e não conta como alguém novo: nada de "entrou" nem de esperar a próxima rodada)
     let back = false;
@@ -7316,11 +7358,12 @@ function hostMsg(pe, m){
       const was = pe.tv; pe.tv = true; pe.card = m.p;
       pushRoster();
       if (!was && !back){ toast('Telão conectado'); sfx('show'); }
+      pe.send({k:'tvcfg', c: tvCfg()});
       if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
       for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
       if (TM.run) pe.send({k:'timer', at: Date.now() + (TM.end - performance.now()), ms: TM.end - performance.now(), dur: TM.dur});
       if (G) pe.send({k:'gs', g:G});
-      if (NV.mode === 'tv'){ const e = $('#nvSt'); if (e) e.textContent = 'Telão conectado!'; setTimeout(() => { if (NV.mode === 'tv') nvClose(); }, 1400); }
+      if (NV.mode === 'tv'){ const e = $('#nvSt'); if (e) e.textContent = 'Telão conectado!'; setTimeout(() => { if (NV.mode === 'tv') openTvPair(); }, 900); }
       tvPairStop(); syncRoom(); tvProg();
       return;
     }
@@ -7436,6 +7479,30 @@ function setScore(id, delta){
 const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Conexões', '#b993ff', '#ffc53d'], free:['Lousa', '#ffad2a', '#ff5470']};
 const tvLink = () => `${location.origin}${location.pathname}#telao${TVR.id ? `-${TVR.id}.${TVR.key}.${NET.code}` : ''}`;
 const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
+/* ajustes do telão, feitos no celular do anfitrião e aplicados na TV na hora */
+const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby'}, S.g.tvc || {});
+function tvCfgSend(){ const c = tvCfg(); for (const pe of tvPeers()) pe.send({k:'tvcfg', c}); }
+function tvCtlHTML(){
+  const c = tvCfg(), ps = tvPeers(), n = ps.length, sndOk = ps.some(pe => pe.tvst && pe.tvst.snd);
+  const eng = ps.map(pe => pe.tvst && pe.tvst.eng).filter(Boolean)[0];
+  const sg = (k, opts) => `<div class="seg" data-tvc="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(c[k]) === String(v))}>${l}</button>`).join('')}</div>`;
+  return `<div class="tvctl" id="tvCtl">
+    <div class="tvctl-st"><i class="${n ? 'on' : ''}"></i><span>${n ? `${n === 1 ? 'Telão conectado' : n + ' telões conectados'}${eng ? ` · ${esc(eng)}` : ''}` : 'Nenhum telão conectado'}</span></div>
+    <div class="f-row"><span class="f-lb">Som do telão<small>${!c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som'}</small></span>${tg('data-tvt="snd"', !!c.snd)}</div>
+    <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
+    <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
+    ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}
+    <div class="tvctl-lb">Sem jogo rolando, o telão mostra</div>
+    ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}
+    <div class="tvctl-lb">Tamanho de tudo na TV</div>
+    ${sg('size', [['85', 'Menor'], ['100', 'Normal'], ['115', 'Maior'], ['130', 'Enorme']])}
+    <div class="tvctl-lb">Margem das bordas <small>(se a TV corta os cantos)</small></div>
+    ${sg('safe', [['0', 'Nenhuma'], ['2', 'Pequena'], ['5', 'Média'], ['8', 'Grande']])}
+    <div class="nv-row"><button class="nbtn press" data-nv="tvreload">Recarregar telão</button><button class="nbtn danger press" data-nv="tvbye">Desligar telão</button></div>
+  </div>`;
+}
+function tvCtlRefresh(){ const e = $('#tvCtl'); if (!e || NV.mode !== 'tv') return; const v = document.activeElement && document.activeElement.id === 'tvVol'; if (!v) e.outerHTML = tvCtlHTML(); }
+function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); save(); tvCfgSend(); tvCtlRefresh(); }
 /* ---------- ponte do telão: WebSocket (MQTT) em vez de WebRTC ----------
    Navegadores de TV (webOS, Android TV, Google TV) costumam ter WebRTC capado ou não achar o celular na mesma rede.
    O telão só assiste, então basta um canal de ida e volta por um servidor público de mensagens.
@@ -7466,6 +7533,7 @@ function mqConn(url, h){
       if (b.length < i + len) return;
       const h0 = b[0], body = b.subarray(i, i + len); c.buf = b.slice(i + len);
       const type = h0 >> 4;
+      if (type === 13){ clearTimeout(c.pw); c.pw = 0; continue; }
       if (type === 2){ if (body[1] === 0){ clearTimeout(c.to); c.ok = true; c.fails = 0; for (const t of h.subs()) raw(subPkt(t)); h.up && h.up(c); } else try{ c.ws.close(); }catch(_){} }
       else if (type === 3){
         const tl = (body[0] << 8) | body[1]; let p = 2 + tl; if ((h0 >> 1) & 3) p += 2;
@@ -7482,11 +7550,15 @@ function mqConn(url, h){
     ws.onopen = () => ws.send(mqPkt(0x10, u8cat([new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 45]), u8str('lousa' + Math.random().toString(36).slice(2, 12))])));
     ws.onmessage = e => { if (typeof e.data === 'string') return; c.buf = u8cat([c.buf, new Uint8Array(e.data)]); parse(); };
     ws.onerror = () => { try{ ws.close(); }catch(_){} };
-    ws.onclose = () => { clearTimeout(c.to); if (c.ws !== ws) return; c.ws = null; const was = c.ok; c.ok = false; if (was) nlog('mq-down', url); later(); };
+    ws.onclose = () => { clearTimeout(c.to); clearTimeout(c.pw); c.pw = 0; if (c.ws !== ws) return; c.ws = null; const was = c.ok; c.ok = false; if (was) nlog('mq-down', url); later(); };
   }
   function later(){ if (c.dead) return; clearTimeout(c.rt); c.rt = setTimeout(open, Math.min(20000, 1200 * Math.pow(2, c.fails++))); }
-  c.pi = setInterval(() => { if (c.ok) raw(new Uint8Array([0xC0, 0])); }, 25000);
-  c.close = () => { c.dead = true; c.ok = false; clearInterval(c.pi); clearTimeout(c.rt); clearTimeout(c.to); if (c.ws){ const w = c.ws; c.ws = null; try{ w.close(); }catch(_){} } };
+  // sinal de vida: sem resposta ao ping em 8 s, a conexão está morta (wi-fi da TV caiu, celular dormiu) e abre outra
+  const ping = () => { if (!c.ok || c.pw) return; raw(new Uint8Array([0xC0, 0])); c.pw = setTimeout(() => { c.pw = 0; if (c.ws) try{ c.ws.close(); }catch(_){} }, 8000); };
+  c.pi = setInterval(ping, 12000);
+  // reconectar já (o celular voltou para o app, ou vai parear agora), sem esperar a fila de tentativas
+  c.kick = () => { if (c.dead) return; if (c.ok){ ping(); return; } if (c.ws) return; clearTimeout(c.rt); c.fails = 0; open(); };
+  c.close = () => { c.dead = true; c.ok = false; clearInterval(c.pi); clearTimeout(c.pw); clearTimeout(c.rt); clearTimeout(c.to); if (c.ws){ const w = c.ws; c.ws = null; try{ w.close(); }catch(_){} } };
   open();
   return c;
 }
@@ -7527,6 +7599,7 @@ function relayNew(onMsg, onUp){
   R.sub = t => { R.subs.add(t); R.cs.forEach(c => c.sub(t)); };
   R.unsub = t => { R.subs.delete(t); R.cs.forEach(c => c.unsub(t)); };
   R.ok = () => R.cs.some(c => c.ok);
+  R.kick = () => R.cs.forEach(c => c.kick());
   R.pub = (t, data) => {
     const id = crypto.getRandomValues(new Uint32Array(1))[0], CH = 30000, n = Math.max(1, Math.ceil(data.length / CH));
     if (n > 250) return false;
@@ -7549,7 +7622,7 @@ function tvRelayHost(){
   Promise.all([relayKey(TVR.key), relayKey('sala|' + code)]).then(([k, ck]) => {
     if (NET.role !== 'host' || NET.code !== code) return;
     TVR.k = k; TVR.ck = ck;
-    TVR.R = relayNew(tvRelayIn);
+    TVR.R = relayNew(tvRelayIn, () => { if (TVR.pair && TVR.pair.send) TVR.pair.send(); });
     TVR.R.sub('r/' + TVR.id + '/u'); TVR.R.sub('c/' + code);
     saveHostSess();
   });
@@ -7638,6 +7711,7 @@ function tvRelayJoin(go){
     NET.hostSeen = Date.now(); TV.lost = false; TV.note = '';
     saveSess({role:'guest', code: go.code, tvr: go});
     hostSend({k:'hello', p: meCard()}); clockSync(); roomAwake(true);
+    TV.stj = undefined; setTimeout(tvState, 300);
     nlog('tv-join', go.code); tvSoon();
   });
 }
@@ -7665,14 +7739,16 @@ function openTvPair(){
     : os === 'android'
       ? '<li>Com Chromecast ou Google TV: o jeito mais firme é abrir <b>' + esc(site) + '#telao</b> num computador e transmitir a aba pelo Chrome.</li><li>Sem computador: na TV com navegador (Android TV, Smart TV, Fire TV) abra o endereço e digite as 4 letras acima.</li><li>Espelhar a tela do celular também funciona, mas aí a TV mostra o seu celular, não o telão.</li>'
       : '<li>Com Apple TV ou TV com AirPlay: abra <b>' + esc(site) + '#telao</b> num Mac, iPad ou computador e espelhe essa tela.</li><li>Com Chromecast: use um computador com Chrome e transmita a aba do telão.</li><li>Na TV com navegador, basta abrir o endereço e digitar as 4 letras acima.</li>';
-  nvShell('Telão', `
+  const pair = `
     <div class="nv-step"><div class="nv-n">1</div><div class="nv-lb">${on ? '<b>Telão conectado.</b> Para ligar mais uma tela, faça o mesmo nela.' : 'Na TV, ou num computador ligado nela, abra este endereço. Vai aparecer um código de 4 letras.'}</div>
       <div class="tvurl">${esc(site)}#telao</div></div>
     <div class="nv-step"><div class="nv-n">2</div><div class="nv-lb">Digite aqui o código que apareceu na TV</div>
       <input class="codein" id="nvTv" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
     <div class="nv-status" id="nvSt"></div>
     <div class="nv-row">${os === 'pc' ? '<button class="nbtn press" data-nv="tvtab">Abrir telão numa aba</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link</button></div>
-    <details class="nv-how"><summary>Como transmitir para Chromecast, AirPlay ou Smart TV</summary><ol>${how}</ol></details>`);
+    <details class="nv-how"><summary>Como transmitir para Chromecast, AirPlay ou Smart TV</summary><ol>${how}</ol></details>`;
+  nvShell('Telão', on ? `${tvCtlHTML()}<details class="nv-how tvctl-more"><summary>Ligar outra tela</summary>${pair}</details>` : pair);
+  if (relayOK()){ tvRelayHost(); if (TVR.R) TVR.R.kick(); }
   const inp = $('#nvTv');
   inp.addEventListener('input', () => { const c = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); inp.value = c; if (c.length === 4) tvPairHost(c); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.length === 4) tvPairHost(inp.value); });
@@ -7683,19 +7759,19 @@ function tvPairHost(pc){
   const say = t => { const e = $('#nvSt'); if (e) e.textContent = t; };
   if (NET.mode !== 'online'){ say('Telão só funciona no modo com internet'); return; }
   if (!relayOK()){ say('Este navegador não consegue ligar o telão'); return; }
-  tvPairStop(); tvRelayHost();
+  tvPairStop(); tvRelayHost(); if (TVR.R) TVR.R.kick();
   say(`Procurando o telão ${pc}…`);
   const P = TVR.pair = {code: pc, n:0};
   P.onOk = () => { if (TVR.pair !== P || P.ok) return; P.ok = true; say('Telão encontrado! Entrando na sala…'); setTimeout(() => { if (TVR.pair === P) tvPairStop(); }, 5000); };
   relayKey(pc).then(k => {
     if (TVR.pair !== P) return; P.k = k;
-    const send = () => { if (!TVR.R || !TVR.id){ return; } relaySeal(k, tvGo()).then(d => TVR.R && TVR.R.pub('p/' + pc, d)); };
+    const send = P.send = () => { if (!TVR.R || !TVR.id || TVR.pair !== P){ return; } relaySeal(k, tvGo()).then(d => TVR.R && TVR.R.pub('p/' + pc, d)); };
     const wait = setInterval(() => { if (TVR.pair !== P){ clearInterval(wait); return; } if (TVR.R){ clearInterval(wait); TVR.R.sub('p/' + pc + '/a'); send(); } }, 200);
     P.iv = setInterval(() => {
-      if (++P.n > 30){ if (!P.ok) say(TVR.R && TVR.R.ok() ? `Não achei o telão ${pc}. Confira as letras na TV e se ela está com o endereço aberto` : 'Sem acesso ao servidor do telão. Confira a internet deste celular'); tvPairStop(); return; }
+      if (++P.n > 40){ if (!P.ok) say(TVR.R && TVR.R.ok() ? `Não achei o telão ${pc}. Confira as letras na TV e se ela está com o endereço aberto` : 'Sem acesso ao servidor do telão. Confira a internet deste celular'); tvPairStop(); return; }
       if (P.n === 6 && TVR.R && !TVR.R.ok()) say('Conectando ao servidor do telão…');
       send();
-    }, 1500);
+    }, 1000);
   });
 }
 function tvPairStop(){ const P = TVR.pair; if (!P) return; TVR.pair = null; clearInterval(P.iv); if (TVR.R) TVR.R.unsub('p/' + P.code + '/a'); }
@@ -7714,6 +7790,7 @@ function tvProg(){
 /* ---------- lado da TV ---------- */
 function tvBoot(){
   TV.t0 = Date.now();
+  try{ TV.cfg = JSON.parse(localStorage.getItem('lousa.tvcfg') || 'null') || {}; }catch(_){ TV.cfg = {}; }
   document.body.classList.add('tv', 'inmode');
   const el = TV.el = document.createElement('div'); el.id = 'tv';
   // aparelho de TV fraco (pouca memória): fundo mais leve
@@ -7723,7 +7800,7 @@ function tvBoot(){
     <main class="tv-main" id="tvMain"></main><footer class="tv-strip" id="tvStrip"></footer><div class="tv-fx" id="tvFx"></div>
     <button class="tv-snd press" id="tvSnd">${svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', 2)}<span>Ativar som</span></button>`;
   document.body.appendChild(el);
-  const unlock = () => { TV.snd = true; ac(); $('#tvSnd').hidden = true; };
+  const unlock = () => { TV.snd = true; ac(); $('#tvSnd').hidden = true; tvApplyCfg(); };
   $('#tvSnd').addEventListener('click', unlock);
   addEventListener('keydown', e => { if (!TV.snd && /Enter| |Select/.test(e.key) && document.activeElement !== $('#tvCode')) unlock(); });
   el.addEventListener('input', e => { if (e.target.id !== 'tvCode') return; const c = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = c; if (c.length === 4){ TV.note = ''; tvSeek(c); e.target.value = ''; } });
@@ -7736,7 +7813,17 @@ function tvBoot(){
   setTimeout(() => { TV.ready = true; tvRender(); }, 900);
   setInterval(() => { if (TV.ready) tvRender(); }, 1000);
 }
-function tvResize(){ if (!TV.el) return; TV.el.style.setProperty('--z', Math.max(.9, Math.min(innerWidth * .5 / 430, (innerHeight - 190) / 600)).toFixed(3)); }
+function tvResize(){
+  if (!TV.el) return;
+  const c = TV.cfg || {}, fs = (c.size || 100) / 100, safe = c.safe != null ? c.safe : 2;
+  // margem de segurança (TVs que cortam as bordas) e tamanho do texto, ajustáveis pelo celular do anfitrião
+  TV.el.style.padding = `${safe}vh ${safe}vw`;
+  const w = innerWidth * (1 - safe / 50), h = innerHeight * (1 - safe / 50);
+  const base = innerHeight > innerWidth ? Math.max(9, Math.min(30, w * .023)) : Math.max(10, Math.min(46, Math.min(h * .0185, w * .0104)));
+  TV.el.style.fontSize = (base * fs).toFixed(2) + 'px';
+  TV.el.style.setProperty('--z', (Math.max(.55, Math.min(w * .5 / 430, (h - 190) / 600)) * fs).toFixed(3));
+  tvSoon();
+}
 function tvPairWait(){
   if (TV.pair || TV.seek || !relayOK()) return;
   // as letras ficam as mesmas por um tempo: se a página recarregar, o código na TV não muda
@@ -7746,9 +7833,19 @@ function tvPairWait(){
   const P = TV.pair = {code};
   relayKey(code).then(k => { if (TV.pair !== P) return; P.k = k; tvcRelay().sub('p/' + code); tvSoon(); });
 }
+function tvApplyCfg(){
+  const c = TV.cfg || {};
+  if (master && TV.on) try{ master.gain.setTargetAtTime(c.snd === 0 ? 0 : (c.vol != null ? c.vol : 80) / 100, AC.currentTime, .05); }catch(_){}
+  tvResize(); tvState();
+}
+// conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
+function tvState(){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine()}, j = JSON.stringify(st); if (TV.stj === j) return; TV.stj = j; hostSend(st); }
 function tvPairEnd(){ const P = TV.pair; if (!P) return; TV.pair = null; if (TVC.R) TVC.R.unsub('p/' + P.code); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
+  if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
+  if (m.k === 'tvreload'){ setTimeout(() => location.reload(), 150); return true; }
+  if (m.k === 'tvbye'){ setTimeout(() => { guestLost('', false); clearSess(); TV.note = 'O anfitrião desligou este telão.'; tvSoon(); }, 50); return true; }
   if (m.k === 'react'){ tvReact(m.id, m.e); return true; }
   if (m.k === 'act'){ tvBubble(m.id, m.s); return true; }
   if (m.k === 'tvp'){ TV.prog = m.p; return true; }
@@ -7767,13 +7864,13 @@ function tvPatch(el, html){
   if (el._h === html) return; el._h = html;
   const t = document.createElement('template'); t.innerHTML = html;
   const want = [...t.content.children];
-  if (!want.length || want.some(w => !w.dataset.k)){ el.innerHTML = html; tvFresh(el, true); return; }
+  if (!want.length || want.some(w => !w.dataset.k)){ el.innerHTML = html; tvStamp(el); tvFresh(el, true); return; }
   const have = new Map(); for (const c of [...el.children]){ if (c.dataset.k && !c.classList.contains('tv-gone')) have.set(c.dataset.k, c); else if (!c.classList.contains('tv-gone')) c.remove(); }
   let prev = null;
   for (const w of want){
     let c = have.get(w.dataset.k);
     if (c){ have.delete(w.dataset.k); tvSync(c, w); }
-    else { c = w; c.classList.add('tv-new'); tvFresh(c); }
+    else { c = w; tvStamp(c); c.classList.add('tv-new'); tvFresh(c); }
     const ref = prev ? prev.nextSibling : el.firstChild;
     if (c !== ref) el.insertBefore(c, ref);
     prev = c;
@@ -7788,8 +7885,29 @@ function tvSync(c, w){
   for (const a of [...c.attributes]) if (!w.hasAttribute(a.name)) c.removeAttribute(a.name);
   if (keep) c.classList.add('tv-new');
   if (w.hasAttribute('data-list')){ tvPatch(c, w.innerHTML); return; }
-  if (c.innerHTML !== w.innerHTML){ c.innerHTML = w.innerHTML; tvFresh(c); if (w.hasAttribute('data-flash')) c.animate([{transform:'scale(1.06)', filter:'brightness(1.6)'}, {transform:'none', filter:'none'}], {duration:900, easing:'cubic-bezier(.2,.8,.3,1)'}); }
+  // compara com o molde da última vez (não com o DOM vivo, que o ajuste de cores das TVs antigas altera)
+  const prev = c._w !== undefined ? c._w : c.innerHTML;
+  if (prev !== w.innerHTML){ const wh = w.innerHTML; tvMorph(c, w); c._w = wh; tvFresh(c); if (w.hasAttribute('data-flash')) c.animate([{transform:'scale(1.06)', filter:'brightness(1.6)'}, {transform:'none', filter:'none'}], {duration:900, easing:'cubic-bezier(.2,.8,.3,1)'}); }
 }
+// atualiza só o que mudou dentro de um pedaço: nós iguais ficam (as animações não recomeçam e as transições andam)
+function tvMorph(a, b){
+  const an = [...a.childNodes], bn = [...b.childNodes];
+  bn.forEach((y, i) => {
+    const x = an[i];
+    if (!x){ a.appendChild(y); if (y.nodeType === 1) tvStamp(y); return; }
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || (x.nodeType === 1 && (x.getAttribute('data-k') !== y.getAttribute('data-k') || x.className !== y.className && /\b(in|tv-new)\b/.test(y.className)))){ a.replaceChild(y, x); if (y.nodeType === 1) tvStamp(y); return; }
+    if (x.nodeType !== 1){ if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
+    for (const at of [...x.attributes]) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
+    for (const at of [...y.attributes]) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
+    if (x.tagName === 'CANVAS' || x.tagName === 'INPUT' || x.hasAttribute('data-keep')) return;
+    const yh = x.hasAttribute('data-k') ? y.innerHTML : null;
+    tvMorph(x, y);
+    if (yh !== null) x._w = yh;
+  });
+  for (let i = bn.length; i < an.length; i++) an[i].remove();
+}
+// guarda o molde de cada pedaço com chave logo que entra (antes de qualquer ajuste de estilo)
+function tvStamp(el){ el._w = el.innerHTML; const l = el.querySelectorAll('[data-k]'); for (let i = 0; i < l.length; i++) l[i]._w = l[i].innerHTML; }
 // som de quem acabou de entrar na tela
 function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
 function tvRender(){
@@ -7798,7 +7916,8 @@ function tvRender(){
   // sala anterior sem responder (o celular fechou o app ou abriu outra sala): volta ao pareamento
   if (TV.lost && NET.role === 'guest' && Date.now() - (NET.hostSeen || 0) > 30000){ TV.lost = false; guestLost('A sala não responde mais. Pareie de novo com as letras', false); clearSess(); TV.note = 'A sala anterior parou de responder. Pareie de novo com as letras acima.'; }
   // navegador que já libera o som (ex.: transmitido para o Chromecast): some o botão
-  if (!TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; }
+  if (!TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; tvApplyCfg(); }
+  if (NET.role === 'guest' && TV.stj === undefined) tvState();
   let sc; try{ sc = tvScene(); }catch(e){ nlog('tv-err', String(e && e.message)); sc = {k:'err', t:'Telão', h:`<div class="tv-wait" data-k="w"><b>Um instante…</b></div>`}; }
   const gk = G ? G.mode : 'free', g = TVG[gk] || TVG.free, root = TV.el;
   if (root.dataset.g !== gk){ root.dataset.g = gk; root.style.setProperty('--a', g[1]); root.style.setProperty('--a2', g[2]); }
@@ -7810,11 +7929,12 @@ function tvRender(){
   jc.hidden = !NET.code || !!sc.qr || !NET.role;
   if (!jc.hidden) setHTML(jc, `<canvas data-qr="${esc(link)}"></canvas><div><small>Entre na sala</small><b>${NET.code}</b></div>`);
   // cena: troca inteira quando muda de momento; dentro do mesmo momento, só o que mudou
-  const main = $('#tvMain'); let cur = main.querySelector('.tv-sc:not(.out)');
-  if (!cur || cur.dataset.k !== sc.k){
-    if (cur){ const o = cur; o.classList.add('out'); setTimeout(() => o.remove(), 520); }
-    cur = document.createElement('div'); cur.className = 'tv-sc in ' + (sc.cls || ''); cur.dataset.k = sc.k;
-    cur._h = sc.h; cur.innerHTML = sc.h; main.appendChild(cur); tvFresh(cur, true);
+  const main = $('#tvMain'); let wrap = main.querySelector('.tv-scw:not(.out)'), cur = wrap && wrap.firstElementChild;
+  if (!wrap || wrap.dataset.k !== sc.k){
+    if (wrap){ const o = wrap; o.classList.add('out'); setTimeout(() => o.remove(), 380); }
+    wrap = document.createElement('div'); wrap.className = 'tv-scw in'; wrap.dataset.k = sc.k;
+    cur = document.createElement('div'); cur.className = 'tv-sc ' + (sc.cls || ''); wrap.appendChild(cur);
+    cur._h = sc.h; cur.innerHTML = sc.h; tvStamp(cur); main.appendChild(wrap); tvFresh(cur, true);
     if (sc.snd) tvSnd(sc.snd);
   } else { cur.className = 'tv-sc ' + (sc.cls || ''); tvPatch(cur, sc.h); }
   tvPatch($('#tvStrip'), sc.strip === false || !NET.role ? '' : tvStrip(sc));
@@ -7824,6 +7944,27 @@ function tvRender(){
   if (sc.post) sc.post(cur);
   tvClocks();
   gapFix(TV.el);
+  tvFit(cur);
+}
+/* encaixe: se a cena não cabe na área livre (TV pequena, muita gente, texto grande), ela encolhe por inteiro e fica centralizada */
+function tvFit(sc){
+  if (!sc || !sc.isConnected) return;
+  const cs = getComputedStyle(sc), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+  const W = sc.clientWidth - pl - pr, H = sc.clientHeight - pt - pb;
+  let t = Infinity, b = -Infinity, l = Infinity, r = -Infinity;
+  for (let i = 0; i < sc.children.length; i++){
+    const k = sc.children[i]; if (k.classList.contains('tv-gone')) continue;
+    const h = Math.max(k.offsetHeight, k.scrollHeight), w = Math.max(k.offsetWidth, k.scrollWidth);
+    if (!h && !w) continue;
+    t = Math.min(t, k.offsetTop); b = Math.max(b, k.offsetTop + h); l = Math.min(l, k.offsetLeft); r = Math.max(r, k.offsetLeft + w);
+  }
+  let tf = '';
+  if (t !== Infinity && W > 0 && H > 0 && (t < pt - 1 || b > pt + H + 1 || l < pl - 1 || r > pl + W + 1)){
+    const s = Math.max(.45, Math.min(1, H / (b - t), W / (r - l)));
+    const tx = pl + (W - (r - l) * s) / 2 - l * s, ty = pt + (H - (b - t) * s) / 2 - t * s;
+    tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(3)})`;
+  }
+  if (sc._tf !== tf){ sc._tf = tf; sc.style.transformOrigin = '0 0'; sc.style.transform = tf; }
 }
 function tvPost(root){
   root.querySelectorAll('canvas[data-qr]').forEach(c => { if (c._q !== c.dataset.qr){ c._q = c.dataset.qr; try{ drawQR(c, c.dataset.qr); }catch(_){} } });
@@ -7993,9 +8134,20 @@ function tvPairScene(){
 function tvEngine(){ const u = navigator.userAgent, c = u.match(/Chrom(?:e|ium)\/(\d+)/), w = u.match(/Web0S|webOS/i); return (w ? 'webOS · ' : '') + (c ? 'Chromium ' + c[1] : (u.match(/Version\/(\d+)[^ ]* Safari/) ? 'Safari ' + RegExp.$1 : 'navegador')) + (GAPF ? ' · compat' : '') + (CMIX.on ? '+' : ''); }
 function tvFreeScene(){
   if (NET.phase === 'revealed') return tvGallery('Revelação');
-  const rs = gPlayers();
-  if (rs.length < 2) return {k:'invite', t:'Chama a turma!', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, cls:'sc-inv', h:`<div class="tv-inv" data-k="inv" data-list>${tvJoinBig('Entre pelo celular')}<p data-k="p">Quando todo mundo entrar, o anfitrião escolhe o jogo. O telão acompanha tudo.</p></div>`};
+  const rs = gPlayers(), c = TV.cfg || {};
+  // sem jogo: sala de espera (quem já entrou e o que dá para jogar); os quadros ao vivo só se o anfitrião pedir ou der o valendo
+  if (rs.length < 2 || (c.free !== 'live' && !TM.run && !TM.paused)) return tvLobby(rs);
   return tvWriting(TM.run ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
+}
+function tvLobby(rs){
+  const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Conexões']];
+  return {k:'lobby', t: rs.length < 2 ? 'Chama a turma!' : 'Sala de espera', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, strip:false, cls:'sc-lobby', h:`
+    <div class="tvlb-row" data-k="row" data-list>
+      <section class="tvlb-join" data-k="join" data-list>${tvJoinBig('Entre pelo celular')}</section>
+      <section class="tvlb-who" data-k="who" data-list><h3 data-k="h"><b>${rs.length}</b> ${rs.length === 1 ? 'na sala' : 'na sala'}</h3>
+        <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" data-snd="pop" style="--i:${i % 8}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
+    </div>
+    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<span style="--i:${i}"><i class="tv-art">${loungeArt(m)}</i><b>${n}</b></span>`).join('')}</div></div>`};
 }
 function tvStopScene(){
   const ph = G.phase, ids = tvIds();
@@ -8975,7 +9127,11 @@ async function nvGuestRead(code){
   }catch(_){ $('#nvSt').textContent = 'Não foi possível ler o convite'; }
   NV.reading = false;
 }
+nv.addEventListener('input', e => { if (e.target.id === 'tvVol'){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {vol: +e.target.value}); save(); clearTimeout(nv._vt); nv._vt = setTimeout(tvCfgSend, 120); } });
+nv.addEventListener('change', e => { if (e.target.id === 'tvVol') tvCfgSend(); });
 nv.addEventListener('click', e => {
+  const sv = e.target.closest('[data-tvc] button'); if (sv){ const k = sv.parentNode.dataset.tvc, v = sv.dataset.v; tvCtlSet(k, /^\d+$/.test(v) ? +v : v); sfx('ui'); return; }
+  const tt = e.target.closest('[data-tvt]'); if (tt){ tvCtlSet(tt.dataset.tvt, tvCfg()[tt.dataset.tvt] ? 0 : 1); sfx('ui'); return; }
   const b = e.target.closest('[data-nv]'); if (!b) return;
   const a = b.dataset.nv;
   if (a === 'close') nvClose();
@@ -8983,6 +9139,8 @@ nv.addEventListener('click', e => {
   if (a === 'copy'){ const m = $('#nvMine'); m.select(); try{ navigator.clipboard.writeText(m.value).then(() => toast('Copiado'), () => document.execCommand('copy')); }catch(_){ document.execCommand('copy'); } }
   if (a === 'go') joinRoomOnline($('#nvCode').value);
   if (a === 'tvtab'){ const w = window.open(tvLink(NET.code), 'lousa-telao'); if (!w) toast('O navegador bloqueou a aba. Use Copiar link'); else toast('Telão aberto. Agora transmita aquela aba'); return; }
+  if (a === 'tvreload'){ for (const pe of tvPeers()) pe.send({k:'tvreload'}); toast('Recarregando o telão…'); return; }
+  if (a === 'tvbye'){ for (const pe of tvPeers()){ pe.send({k:'tvbye'}); const p2 = pe; setTimeout(() => { p2.open = false; for (const [k, o] of NET.peers) if (o === p2) NET.peers.delete(k); pushRoster(); }, 600); } toast('Telão desligado'); setTimeout(() => { if (NV.mode === 'tv') openTvPair(); }, 800); return; }
   if (a === 'tvlink'){ const l = tvLink(NET.code); try{ navigator.clipboard.writeText(l).then(() => toast('Link do telão copiado'), () => toast(l)); }catch(_){ toast(l); } return; }
   if (a === 'copylink'){ const l = roomLink(NET.code); try{ navigator.clipboard.writeText(l).then(() => toast('Link copiado'), () => toast(l)); }catch(_){ toast(l); } }
   if (a === 'scanon'){ const st = $('#nvScanStep'); st.hidden = false; camStart($('#nvVid'), v => { const c = normCode(String(v).split('#sala-').pop()); if (c){ camStop(); st.hidden = true; $('#nvCode').value = c; joinRoomOnline(c); } }).catch(() => { $('#nvSt').textContent = 'Câmera indisponível'; }); }
@@ -9017,9 +9175,11 @@ const fsub = t => `<div class="f-sub">${t}</div>`;
 const RVLFX_TX = {own:'Cada quadro aparece com a transição que o jogador escolheu no Tema.', card:'Todos os quadros viram como uma carta, do mesmo jeito.'};
 const RVL_TX = {count:'Contagem de 3 s para todos virarem o celular para a mesa; depois os quadros aparecem.', now:'Os quadros aparecem na hora, sem contagem.', host:'Os quadros aparecem cobertos. Quando todos estiverem com a tela virada, o anfitrião toca na própria tela e revela todos juntos.'};
 const TEND_LB = {warn:'Só avisar', lock:'Travar', reveal:'Revelar'};
+// Conexões: duas palavras (etiquetas) que se juntam numa ideia só
+const CON_I = '<rect x="2.5" y="3.5" width="8.5" height="5.5" rx="2.75"/><rect x="2.5" y="15" width="8.5" height="5.5" rx="2.75"/><path d="M11 6.25c3.2 0 3.6 5.75 6.2 5.75M11 17.75c3.2 0 3.6-5.75 6.2-5.75"/><circle cx="19.2" cy="12" r="2.3" fill="currentColor"/>';
 const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>'],
   ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH],
-  ['con','Conexões','Cinco dados de cores, dez pares de palavras. Ache o que liga as duas; resposta igual à de alguém é match.','<rect x="3.5" y="3.5" width="8" height="8" rx="2"/><rect x="12.5" y="12.5" width="8" height="8" rx="2"/><path d="M11.5 7.5h3a2 2 0 0 1 2 2v3"/>']];
+  ['con','Conexões','Cinco dados de cores, dez pares de palavras. Ache o que liga as duas; resposta igual à de alguém é match.',CON_I]];
 /* ---------- Jogo › Rodada: tudo da rodada num lugar só, na ordem em que ela acontece ---------- */
 let foldT = false;
 const REV_LB = {together:'Pronto', timer:'Com tempo', each:'Cada um'}, RVL_LB = {count:'Contagem', now:'Direto', host:'Anfitrião vira'};
@@ -9158,7 +9318,7 @@ function roomHTML(){
   const gal = NET.gallery || (NET.secret ? null : Object.entries(NET.live).filter(([id]) => id !== myId()).map(([id, d]) => Object.assign({id}, d)));
   return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><div class="cbk"><span>Código da sala</span><b>${NET.code}</b></div><div class="cba"><button class="nbtn press" data-g="invite">${svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>', 2)}Convidar</button><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', 2)}${tvPeers().length ? 'Telão ✓' : 'Telão'}</button></div></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
       <div class="plist">${NET.roster.map(r => playerRow(r, false, host)).join('')}</div>
-      <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn quiet press" data-g="end">Encerrar sala</button>' : '<button class="nbtn quiet press" data-g="leave">Sair da sala</button>'}</div></div>
+      <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn danger press" data-g="end">Encerrar sala</button>' : '<button class="nbtn quiet press" data-g="leave">Sair da sala</button>'}</div></div>
     <div class="sec"><div class="sec-t">Rodada</div><div class="rsum" style="margin:0 0 10px">${esc(rodadaSummary())}</div>
       ${roundActs()}
       <div class="nv-row" style="margin-top:8px"><button class="nbtn press" data-g="gorodada">${host ? 'Opções da rodada' : 'Ver regras da rodada'}</button></div></div>
