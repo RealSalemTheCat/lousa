@@ -331,6 +331,22 @@ function mix(a,b,t){ const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A[0]+(
 function rgba(h,a){ const [r,g,b] = hex2rgb(h); return `rgba(${r},${g},${b},${a})`; }
 function lum(h){ const c = hex2rgb(h).map(v => { v /= 255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055) ** 2.4; }); return .2126*c[0] + .7152*c[1] + .0722*c[2]; }
 const penColor = c => c === 'ink' ? inkColor() : c;
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+
+/* ================= aparência da interface: claro/escuro e painéis em tela grande ================= */
+const SCHEME_MQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+const darkUI = () => /^#telao/i.test(location.hash) || S.g.scheme === 'dark' || (S.g.scheme !== 'light' && !!(SCHEME_MQ && SCHEME_MQ.matches));
+/* a cor do jogador como texto: escurece (ou clareia) só o necessário para ler bem sobre o painel */
+function accText(c, dark){ const bg = dark ? '#1c1c20' : '#ffffff', to = dark ? '#ffffff' : '#000000'; let t = 0, o = c; while (contrast(o, bg) < 4 && t < 1){ t += .08; o = mix(c, to, t); } return o; }
+function applyScheme(){
+  const d = darkUI(), r = document.documentElement;
+  r.dataset.scheme = d ? 'dark' : 'light';
+  document.body.dataset.panes = S.g.panes === 'center' ? 'center' : 'side';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#111114' : '#f2f0eb';
+  const ac = /^#[0-9a-f]{6}$/i.test(P().accent || '') ? P().accent : '#ffad2a';
+  r.style.setProperty('--acc-tx', accText(ac, d));
+}
+if (SCHEME_MQ){ const f = () => { if (S.g.scheme !== 'light' && S.g.scheme !== 'dark') applyScheme(); }; if (SCHEME_MQ.addEventListener) SCHEME_MQ.addEventListener('change', f); else if (SCHEME_MQ.addListener) SCHEME_MQ.addListener(f); }
 
 /* aparência do texto por tema */
 function textLook(tk, ink, g, o){
@@ -467,6 +483,7 @@ function applyTheme(anim){
     el.style.setProperty('--on-accent', lum(p.accent) > .45 ? '#141414' : '#ffffff');
   }
   board.style.setProperty('--accent', p.accent);
+  applyScheme();
   $('#playerName').textContent = p.name || 'Jogador';
   $('#playerIcon').innerHTML = iconHTML(p);
   $('#nameText').textContent = p.name || 'Jogador';
@@ -1755,8 +1772,7 @@ function updateFsBtn(){
   const b = $('#fsBtn'), on = !!fsEl();
   b.hidden = !fsOK;
   b.classList.toggle('on', on);
-  b.innerHTML = svg(on ? UI.fsOff : UI.fsOn, 1.9);
-  b.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+  b.innerHTML = svg(on ? UI.fsOff : UI.fsOn, 1.8) + `<span>${on ? 'Sair da tela cheia' : 'Tela cheia'}</span>`;
 }
 $('#fsBtn').addEventListener('click', () => {
   try{
@@ -2263,7 +2279,10 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Cor</div>${swatchRow(BGS, E('bg'), 'bg')}</div>
     ${T().flat ? '' : `<div class="sec"><div class="f-row"><span class="f-lb">${isLed() ? 'Pontos apagados e vinheta' : 'Textura do tema'}</span>${tg('data-ptg="texture"', p.texture)}</div></div>`}`;
   return `
-    <div class="sec">
+    <div class="sec"><div class="sec-t">Aparência</div>
+      <div class="f-stack"><span class="f-lb">Cores da interface</span>${seg('scheme', [['auto','Automático'],['light','Claro'],['dark','Escuro']], S.g.scheme === 'light' || S.g.scheme === 'dark' ? S.g.scheme : 'auto')}</div>
+      ${innerWidth >= 900 ? `<div class="f-stack"><span class="f-lb">Painéis</span>${seg('panes', [['side','Ao lado'],['center','No centro']], S.g.panes === 'center' ? 'center' : 'side')}</div>` : ''}</div>
+    <div class="sec"><div class="sec-t">Lousa</div>
       <div class="f-row"><span class="f-lb">Girar ao mostrar</span>${tg('data-gtg="rotate"', S.g.rotate)}</div>
       <div class="f-row"><span class="f-lb">Desenhos em pé não giram</span>${tg('data-gtg="rotAuto"', S.g.rotAuto !== false)}</div>
       <div class="f-stack"><span class="f-lb">Sentido do giro</span>${seg('rot', [['left','Esquerda'],['right','Direita']], S.g.rotDir)}</div>
@@ -2276,9 +2295,8 @@ function winHTML(){
       <div class="f-row"><span class="f-lb">Volume</span><span class="f-val" id="volVal">${Math.round(S.g.vol*100)}</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
-    ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 67')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 68')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2367,7 +2385,6 @@ sheetBody.addEventListener('click', e => {
   if (d.gtg){ S.g[d.gtg] = !S.g[d.gtg]; if (d.gtg === 'mute') updateMuteBtn(); if (d.gtg === 'showScore') renderScoreTag(); changed(); return; }
   if (d.gp != null){ const q = GRADS[+d.gp]; Object.assign(p.grad, {stops:q.s.slice(), preset:+d.gp}); p.gradOn = true; changed(); return; }
   if (d.gtoggle){ p.grad[d.gtoggle] = !p.grad[d.gtoggle]; changed(); return; }
-  if (d.fs){ $('#fsBtn').click(); setTimeout(syncSheet, 300); return; }
   const sg = t.closest('[data-seg]');
   if (sg && d.v){
     const k = sg.dataset.seg, v = d.v;
@@ -2377,6 +2394,8 @@ sheetBody.addEventListener('click', e => {
     else if (k === 'trans'){ p.trans = v; setTimeout(previewTrans, 60); }
     else if (k === 'dur') S.g.timerDur = +v;
     else if (k === 'netmode') S.g.netMode = v;
+    else if (k === 'scheme') S.g.scheme = v;
+    else if (k === 'panes') S.g.panes = v;
     else if (k === 'peek'){ setSecret(v === '0'); }
     else if (k === 'tick'){ S.g.tick = v; if (NET.role === 'host') pushRoster(); if (v !== 'off') timerTick(1); }
     else if (k === 'tendsnd'){ S.g.tEndSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) endSound(v); }
@@ -6971,7 +6990,7 @@ function nvClose(){
   if (NET.role === 'host') for (const [id, sl] of NET.slots){ try{ sl.pc.close(); }catch(_){} NET.slots.delete(id); }
 }
 function nvShell(title, body){
-  nv.innerHTML = `<div class="nv-head"><h2>${title}</h2><button class="done-btn press" data-nv="close">Fechar</button></div>${body}`;
+  nv.innerHTML = `<div class="nv-head"><h2>${title}</h2><button class="x-btn press" data-nv="close" aria-label="Fechar">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button></div>${body}`;
   nv.hidden = false;
 }
 async function openInvite(){

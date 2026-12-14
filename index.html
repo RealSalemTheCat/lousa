@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0e0e0f">
+<meta name="theme-color" content="#f2f0eb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lousa">
 <title>Lousa</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,6 +16,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bangers&family=Baloo+2:wght@800&family=Bungee&family=Dancing+Script:wght@700&family=Monoton&family=Pixelify+Sans:wght@700&family=Special+Elite&family=Mountains+of+Christmas:wght@700&family=Lilita+One&family=Coiny&family=Gloock&family=Overpass:wght@800&family=Shrikhand&family=Sniglet:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@700&family=DM+Serif+Display&family=Fredoka:wght@600&family=Pacifico&family=Permanent+Marker&family=Rubik+Mono+One&family=Schibsted+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css" id="appcss">
+<script>/* esquema de cores antes da primeira pintura (sem piscar): Ajustes › Aparência */
+(function(){var g={};try{g=(JSON.parse(localStorage.getItem('lousa.v2'))||{}).g||{}}catch(e){}
+var m=g.scheme||'auto',d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,18 +49,18 @@
 
 <div id="app">
   <header class="top">
-    <button class="chip-player press" id="playerBtn" aria-label="Jogador"><span class="pi" id="playerIcon"></span><span class="nm" id="playerName"></span></button>
-    <button class="room-chip press" id="roomBtn" aria-label="Sala"></button>
+    <button class="chip-player glass press" id="playerBtn" aria-label="Jogador"><span class="pi" id="playerIcon"></span><span class="nm" id="playerName"></span></button>
+    <button class="room-chip glass press" id="roomBtn" aria-label="Sala"></button>
     <div class="spacer"></div>
-    <div class="tools">
+    <div class="tools glass">
     <button class="icon-btn press" id="gameBtn" aria-label="Jogo"></button>
     <button class="icon-btn press" id="themeBtn" aria-label="Tema"></button>
-    <button class="icon-btn press" id="fsBtn" aria-label="Tela cheia"></button>
     <button class="icon-btn press" id="moreBtn" aria-label="Mais"></button>
     </div>
-    <div class="more" id="moreMenu" hidden>
+    <div class="more glass" id="moreMenu" hidden>
     <button class="mi press" id="secretBtn" hidden></button>
     <button class="mi press" id="muteBtn"></button>
+    <button class="mi press" id="fsBtn"></button>
     <button class="mi press" id="settingsBtn"></button>
     </div>
   </header>
@@ -101,12 +105,11 @@
     </div>
   </main>
 
-  <footer class="dock" id="dock">
+  <footer class="dock glass" id="dock">
     <div class="seg" id="modeSeg">
-      <button data-mode="text" aria-pressed="true">Texto</button>
-      <button data-mode="draw" aria-pressed="false">Desenho</button>
+      <button data-mode="text" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/></svg>Texto</button>
+      <button data-mode="draw" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13.5 6.5l4 4"/></svg>Desenho</button>
     </div>
-    <div class="spacer"></div>
     <button class="icon-btn press" id="clearBtn" aria-label="Limpar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
     </button>
@@ -117,7 +120,7 @@
 
   <div class="scrim" id="scrim"></div>
   <section class="sheet" id="sheet">
-    <div class="sheet-head"><h2 id="sheetTitle"></h2><button class="done-btn press" id="doneBtn">Concluído</button></div>
+    <div class="sheet-head"><h2 id="sheetTitle"></h2><button class="x-btn press" id="doneBtn" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="tabs" id="tabs" hidden></div>
     <div class="sheet-body" id="sheetBody"></div>
   </section>

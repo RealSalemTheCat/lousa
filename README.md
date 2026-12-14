@@ -22,3 +22,9 @@ qrcode-generator (MIT), jsQR (Apache-2.0), Trystero (MIT).
 - `app.js`: o código do app, num único escopo, organizado por seções (`/* ===== nome ===== */`).
 - `vendor/`: bibliotecas de terceiros, minificadas e sem alterações.
 - `sw.js`: guarda tudo para uso offline. Ao publicar uma versão, troque `VERSION` aqui e o rótulo "Lousa · versão N" em `app.js`.
+
+## Aparência da interface
+- Claro por padrão; escuro automático quando o aparelho está no modo escuro (Ajustes › Aparência permite fixar Claro ou Escuro). O telão é sempre escuro.
+- As cores da interface são tokens no topo de `app.css` (`:root` para o claro, `html[data-scheme=dark]` para o escuro). Use `var(--panel)`, `var(--tx)`, `var(--line)` etc. em vez de cores fixas; para estados use `--g` (certo), `--r` (erro), `--y` (dourado), `--b` (azul), `--o` (laranja).
+- `--accent` é a cor do jogador; como texto, use `--acc-tx` (a mesma cor ajustada para ser legível no esquema atual).
+- Painéis: no celular sobem de baixo; em telas a partir de 900 px ficam ao lado (padrão) ou no centro (Ajustes › Aparência › Painéis).
