@@ -106,7 +106,7 @@ svg{display:block}
 [data-theme=lousa] .noise{opacity:.06;mix-blend-mode:multiply}
 [data-theme=caderno] .bgfx{background:
   linear-gradient(to right,transparent 13%,rgba(220,70,70,.45) 13%,rgba(220,70,70,.45) calc(13% + 2px),transparent calc(13% + 2px)),
-  repeating-linear-gradient(to bottom,transparent 0,transparent 33px,rgba(70,120,210,.28) 33px,rgba(70,120,210,.28) 34px)}
+  linear-gradient(to bottom,transparent calc(100% - 1px),rgba(70,120,210,.3) calc(100% - 1px)) 0 var(--ro,0px)/100% var(--rp,34px)}
 [data-theme=caderno] .noise{opacity:.06;mix-blend-mode:multiply}
 [data-theme=postit] .bgfx{background:linear-gradient(to bottom,rgba(0,0,0,.06) 0,rgba(0,0,0,.06) 11%,transparent 11.5%),linear-gradient(160deg,rgba(255,255,255,.25),transparent 45%,rgba(0,0,0,.07))}
 [data-theme=postit] .noise{opacity:.1;mix-blend-mode:multiply}
@@ -299,8 +299,20 @@ body.presenting .top,body.presenting .dock,body.presenting .sheet{visibility:hid
 @keyframes sweepbar{from{left:-9%}to{left:100%}}
 .t-iris{--tin:tr-iris .6s cubic-bezier(.5,0,.25,1)}
 @keyframes tr-iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
-.t-curtain{--tin:tr-curtain .58s cubic-bezier(.6,0,.2,1)}
-@keyframes tr-curtain{from{clip-path:inset(0 50% 0 50%);filter:brightness(1.6)}to{clip-path:inset(0 0 0 0);filter:brightness(1)}}
+.t-curtain{--tin:tr-curtain .9s linear}
+@keyframes tr-curtain{from{opacity:.999}to{opacity:1}}
+/* cortina de veludo de verdade: duas bandas com pregas, sombra no alto e franja dourada, que se abrem para os lados */
+.board.pv.t-curtain.enter::before,.board.pv.t-curtain.enter::after,.board.present.t-curtain.enter::before,.board.present.t-curtain.enter::after,
+.board.present.t-curtain.leave::before,.board.present.t-curtain.leave::after{content:'';position:absolute;top:0;bottom:0;width:51%;z-index:30;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.4)),
+    linear-gradient(to top,#d9a840 0 1.6%,#8a6420 1.6% 2.2%,transparent 2.2%),
+    repeating-linear-gradient(90deg,#4a0710 0,#7d1220 2.2%,#b0283a 4%,#8c1626 5.6%,#4a0710 8%);
+  box-shadow:0 0 30px rgba(0,0,0,.6);animation:curtL .9s cubic-bezier(.55,0,.25,1) both}
+.board.t-curtain::before{left:0;transform-origin:0 50%}
+.board.t-curtain::after{right:0;transform-origin:100% 50%;animation-name:curtR!important}
+.board.present.t-curtain.leave::before,.board.present.t-curtain.leave::after{animation-duration:.4s;animation-direction:reverse;animation-fill-mode:forwards;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+@keyframes curtL{0%,12%{transform:none}100%{transform:translateX(-100%) scaleX(.55)}}
+@keyframes curtR{0%,12%{transform:none}100%{transform:translateX(100%) scaleX(.55)}}
 .t-flip{--tin:tr-flip .66s cubic-bezier(.3,1.2,.4,1)}
 @keyframes tr-flip{from{opacity:0;transform:var(--T) perspective(1200px) rotateX(-80deg) scale(.86)}40%{opacity:1}to{transform:var(--T) perspective(1200px) rotateX(0) scale(1)}}
 .t-zoom{--tin:tr-zoom .55s cubic-bezier(.2,.8,.2,1)}
@@ -359,6 +371,8 @@ body.back .board{animation:boardin .45s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes gradV{to{background-position:0 200%}}
 @keyframes gradD{to{background-position:200% 200%}}
 .hint{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font:600 13px var(--uif);padding:9px 15px;border-radius:999px;background:rgba(20,20,22,.72);color:#fff;opacity:0;transition:opacity .35s;pointer-events:none;z-index:35;white-space:nowrap;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* apresentando: o aviso desce para a margem, sem cobrir a última linha do texto */
+body.presenting .hint{bottom:max(8px,env(safe-area-inset-bottom));font-size:12px;padding:6px 12px}
 .hint.on{opacity:1}
 .ripple{position:fixed;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid rgba(255,255,255,.7);pointer-events:none;z-index:69;animation:ripple .5s ease-out forwards;mix-blend-mode:difference}
 @keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
@@ -2367,7 +2381,7 @@ const FONTS = {
   marker:{l:'Marcador', ov:.04,     f:"'Permanent Marker','Marker Felt','Comic Sans MS',cursive", w:400, lh:1.12},
   giz:{l:'Manuscrita', ov:.05,      f:"'Caveat','Segoe Print','Bradley Hand',cursive", w:700, lh:1.02},
   cond:{l:'Condensada',    f:"'Anton',Impact,'Arial Narrow',sans-serif", w:400, lh:1.08},
-  comic:{l:'Gibi',         f:"'Bangers',Impact,sans-serif", w:400, lh:1.06},
+  comic:{l:'Gibi',         f:"'Bangers',Impact,sans-serif", w:400, lh:1.06, ov:.07},
   round:{l:'Arredondada',  f:"'Fredoka','Arial Rounded MT Bold',sans-serif", w:600, lh:1.06},
   neon:{l:'Tubo',          f:"'Tilt Neon','Trebuchet MS',sans-serif", w:400, lh:1.1},
   script:{l:'Letreiro', ov:.09,     f:"'Pacifico','Brush Script MT',cursive", w:400, lh:1.25},
@@ -2406,7 +2420,7 @@ const THEMES = {
     {n:'Amarelo', ink:'#141414', bg:'#ffd43b'}, {n:'Vermelho', ink:'#ffffff', bg:'#e63228'}, {n:'Azul', ink:'#ffffff', bg:'#1f47c9'},
     {n:'Preto', ink:'#ffd43b', bg:'#121212'}, {n:'Rosa', ink:'#121212', bg:'#ff8fc2'}, {n:'Menta', ink:'#0f3b2e', bg:'#9ff0cf'}]},
   gibi:{l:'Gibi', font:'comic', glow:0, upper:true, intro:'pop', trans:'pow', v:[
-    {n:'Vermelho', ink:'#ffe14a', bg:'#e8423a'}, {n:'Azul', ink:'#ffffff', bg:'#2f6fe0'}, {n:'Amarelo', ink:'#ff4b4b', bg:'#ffd23f'},
+    {n:'Vermelho', ink:'#ffe14a', bg:'#e8423a'}, {n:'Azul', ink:'#ffffff', bg:'#2f6fe0'}, {n:'Amarelo', ink:'#e8262e', bg:'#ffd23f'},
     {n:'Verde', ink:'#ffe14a', bg:'#2fae5c'}, {n:'Roxo', ink:'#7dfcff', bg:'#7b3fe4'}]},
   neon:{l:'Neon', font:'neon', glow:80, upper:false, intro:'neon', trans:'flicker', v:[
     {n:'Rosa', ink:'#ff3f9e', bg:'#0d0b13'}, {n:'Azul', ink:'#3fc8ff', bg:'#070c14'}, {n:'Verde', ink:'#3dff8b', bg:'#06110b'},
@@ -2777,6 +2791,21 @@ function renderDom(fr){
   txt.style.fontSize = lo + 'px';
   txt.style.width = Math.max(10, fr.w - lo*ov*2) + 'px';
   setOutline(lo);
+  alignRuling(f, lo);
+}
+/* caderno: a pauta acompanha o texto. O espaçamento é uma fração da altura da linha e uma das pautas cai
+   exatamente na linha de base, então as letras "sentam" na linha em vez de flutuar entre duas */
+function alignRuling(f, fs){
+  const bg = board.querySelector('.bgfx');
+  if (P().theme !== 'caderno' || !bg || !txt.textContent.trim()){ board.style.removeProperty('--rp'); board.style.removeProperty('--ro'); return; }
+  const br = bg.getBoundingClientRect(), tr = txt.getBoundingClientRect();
+  if (!br.height || !tr.height) return;
+  const sc = bg.offsetHeight / br.height, k = txt.offsetHeight ? tr.height / txt.offsetHeight * sc : sc;
+  const L = fs * f.lh * k, gm = glyphMetrics(f), a = gm.fA * fs / 100 * k, d = gm.fD * fs / 100 * k;
+  const base = (tr.top - br.top) * sc + (L - (a + d)) / 2 + a;
+  const n = Math.max(1, Math.round(L / 34)), rp = L / n;
+  board.style.setProperty('--rp', rp.toFixed(2) + 'px');
+  board.style.setProperty('--ro', (((base + 1) % rp + rp) % rp).toFixed(2) + 'px');
 }
 const outlMorph = document.querySelector('#outl feMorphology');
 function setOutline(fs){ if (outlMorph) outlMorph.setAttribute('radius', Math.max(1, fs * .032).toFixed(2)); }
@@ -3082,14 +3111,15 @@ const MX_MARK = {'́':[0x02,0x04], '̀':[0x08,0x04], '̂':[0x04,0x0A], '̃':[0x0
 const mxCache = new Map();
 function mxGlyph(ch){
   if (mxCache.has(ch)) return mxCache.get(ch);
-  if (ch === ' '){ const g = {rows:Array(10).fill(0), w:3, x0:0, acc:false, desc:false}; mxCache.set(ch, g); return g; }
+  if (ch === ' '){ const g = {rows:Array(11).fill(0), w:3, x0:0, acc:false, desc:false}; mxCache.set(ch, g); return g; }
   const d = ch.normalize('NFD'), base = d[0].toUpperCase();
   const core = MX[base] || MX[ch] || MX['?'];
-  const rows = [0, 0, ...core, 0];
+  // duas linhas para o acento e uma de folga: o til e o circunflexo não encostam na letra
+  const rows = [0, 0, 0, ...core, 0];
   let acc = false, desc = false;
   for (const m of d.slice(1)){
     if (MX_MARK[m]){ rows[0] |= MX_MARK[m][0]; rows[1] |= MX_MARK[m][1]; acc = true; }
-    if (m === '̧'){ rows[9] |= 0x04; desc = true; }
+    if (m === '̧'){ rows[10] |= 0x04; desc = true; }
   }
   let mn = 5, mx = -1;
   rows.forEach(r => { for (let c = 0; c < 5; c++) if (r & (16 >> c)){ mn = Math.min(mn, c); mx = Math.max(mx, c); } });
@@ -3114,7 +3144,7 @@ function mxLayout(text, maxW){
 function mxRowsFor(text){
   let acc = false, desc = false;
   for (const c of text){ const g = mxGlyph(c); acc = acc || g.acc; desc = desc || g.desc; }
-  return {start: acc ? 0 : 2, end: desc ? 10 : 9};
+  return {start: acc ? 0 : 3, end: desc ? 11 : 10};
 }
 function mxFit(text, bW, bH){
   const {start, end} = mxRowsFor(text), lh = end - start;
@@ -4223,7 +4253,8 @@ function exitPresent(){
   board.classList.remove('enter');
   if (tr === 'none' || board.classList.contains('prep')){ finishExit(); return; }
   leaving = true;
-  if (isJsTrans(tr)){ runWrite(tr, true, () => setTimeout(finishExit, 60)); return; }
+  // escrita e giz: depois de apagar, o quadro vazio esmaece em vez de sumir de uma vez
+  if (isJsTrans(tr)){ runWrite(tr, true, () => { const an = board.animate ? board.animate([{opacity:1},{opacity:0}], {duration:200, easing:'ease-in', fill:'forwards'}) : null; setTimeout(() => { finishExit(); if (an) an.cancel(); }, 200); }); return; }
   void board.offsetWidth; board.classList.add('leave');
   setTimeout(finishExit, 390);
 }
@@ -4437,7 +4468,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 64')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 65')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
