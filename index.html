@@ -1990,6 +1990,7 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .ring.open .ring-center{opacity:1}
 .ring.closing .ring-item{transition-delay:0s}
 .txt-box.sample{opacity:1}
+.board.ghost .txt-box,.board.ghost .tick-box,.board.ghost .led-wrap{opacity:.16!important;transition:opacity .3s}
 body.haspill .empty{display:none}
 .empty.below{align-items:flex-end;padding-bottom:7%}
 /* toast */
@@ -2636,10 +2637,12 @@ function frame(phys){
 }
 
 /* ================= texto exibido ================= */
-const SAMPLE = 'Exemplo', SAMPLE_MX = 'Exemplo';
+// lousa vazia: um convite apagadinho (não parece resposta de ninguém); nos ajustes de tema, a prévia opaca
+const SAMPLE = 'Exemplo', SAMPLE_MX = 'Exemplo', SAMPLE_IDLE = 'Escreva aqui';
+const inThemeSheet = () => document.body.classList.contains('settings') && /^(theme|settings)$/.test(document.body.dataset.win || '');
 /* reinicia a animação de uma classe sem forçar layout (sem o truque do offsetWidth) */
 function replay(el, cls){ el.classList.remove(cls); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add(cls))); }
-function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && mode === 'text') ? (isLed() && E('font') === 'matrix' ? SAMPLE_MX : SAMPLE) : ''; }
+function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && mode === 'text') ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && E('font') === 'matrix' ? SAMPLE_MX : SAMPLE) : ''; }
 const isSample = () => !P().text.trim() && !!shownText();
 
 /* ================= render geral ================= */
@@ -2654,6 +2657,7 @@ function render(){
   renderDraw();
   stopTicker();
   const sample = isSample();
+  board.classList.toggle('ghost', sample && !inThemeSheet());
   const roll = E('anim') === 'roll' && !editing && !!shownText().trim();
   // no LED, digitar continua mostrando os pontinhos: o texto real fica invisível, só com o cursor
   const ledMode = isLed();
@@ -2670,7 +2674,7 @@ function render(){
   const has = p.text.trim() || p.strokes.length;
   empty.hidden = presenting || editing || (!!has && !sample) || (mode === 'draw' && !!has) || document.body.classList.contains('settings');
   empty.classList.toggle('below', sample);
-  const etx = mode === 'draw' ? 'Desenhe com o dedo' : 'Toque para escrever · dois toques para mostrar';
+  const etx = mode === 'draw' ? 'Desenhe com o dedo' : 'Toque para escrever · dois toques mostram para a turma';
   if (empty.textContent !== etx) empty.innerHTML = `<span>${etx}</span>`;
   placePanel();
   updateTools();
@@ -4361,7 +4365,7 @@ function winHTML(){
     ${balloonsHTML()}
     ${fsOK ? `<div class="sec"><div class="f-row"><span class="f-lb">Tela cheia</span>${tg('data-fs="1"', !!fsEl())}</div></div>` : ''}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 62')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 63')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -4390,10 +4394,10 @@ function openSheet(w){
   const same = win === w && document.body.classList.contains('settings');
   if (same){ closeSheet(); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
-  win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'game'); syncSheet(true);
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'game' || w === 'player'); syncSheet(true); render();
   if (w !== 'room' && w !== 'game') modeMin = modeMin || !!G; renderMode();
 }
-function closeSheet(){ document.body.classList.remove('settings', 'float'); win = null; setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+function closeSheet(){ document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'game') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
