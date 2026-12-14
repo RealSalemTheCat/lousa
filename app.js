@@ -591,7 +591,7 @@ function render(){
   tickBox.hidden = !(roll && !ledMode);
   tickBox.style.opacity = '1';
   // a caixa de texto continua no lugar (para tocar e editar), mas invisível quando outro modo desenha
-  txtBox.style.opacity = ((ledMode && !editing) || roll) ? '0' : '1';
+  txtBox.classList.toggle('off', (ledMode && !editing) || roll);
   renderDom(fr);
   if (roll && !ledMode) renderTicker(fr);
   if (ledMode) renderLED(fr);
@@ -2003,16 +2003,6 @@ const usesDomText = () => !isLed() && E('anim') !== 'roll' && !!P().text.trim();
 
 /* apresentação: prepara tudo escondido, espera o giro real da tela e só então anima */
 const nextFrames = n => new Promise(r => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-function waitResize(maxMs){
-  return new Promise(res => {
-    let t = 0, done = false;
-    const fin = () => { if (done) return; done = true; removeEventListener('resize', on); clearTimeout(t); clearTimeout(mx); res(); };
-    const on = () => { clearTimeout(t); t = setTimeout(fin, 140); };
-    addEventListener('resize', on);
-    const mx = setTimeout(fin, maxMs);
-  });
-}
-const willLock = () => !!(fsEl() && S.g.rotate && isPhone() && screen.orientation && screen.orientation.lock);
 let presentSeq = 0;
 async function present(){
   if (presenting) return;
@@ -2303,7 +2293,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Jogadores neste aparelho</div>${fsub('Para revezar o mesmo celular. Cada um guarda nome, cor, ícone e tema.')}<div class="profiles" style="margin-top:10px">
       ${S.profiles.map(q => `<button class="pchip press" data-pid="${q.id}" ${pressed(q.id === p.id)}><span class="pi" style="color:${q.accent}">${iconHTML(q)}</span>${esc(q.name || 'Jogador')}</button>`).join('')}
       <button class="pchip add press" id="addProfile">${svg(UI.plus, 2.2)}Novo</button></div>
-      ${S.profiles.length > 1 ? '<button class="danger" id="delProfile">Excluir este jogador</button>' : ''}</div>`;
+      ${S.profiles.length > 1 ? '<button class="delbtn" id="delProfile">Excluir este jogador</button>' : ''}</div>`;
   }
   if (win === 'theme' && tab === 'tema'){
     const t = T();
@@ -2366,7 +2356,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 72')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 73')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2406,7 +2396,6 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-ta
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
   announceMe(); }
-const clearOverrides = p => Object.assign(p, {font:null, ink:null, bg:null, glow:null, anim:null, upper:null, outline:false, shadow:false});
 /* cada tema guarda os próprios ajustes: trocar de tema mostra o padrão dele (ou o que você já ajustou nele) */
 const OVK = ['font','ink','bg','glow','anim','upper','outline','shadow','gradOn','grad','texture'];
 const ovDefaults = () => ({font:null, ink:null, bg:null, glow:null, anim:null, upper:null, outline:false, shadow:false, gradOn:false, texture:true, grad:{stops:GRADS[0].s.slice(), dir:'h', anim:false, preset:0, speed:3}});
@@ -4062,7 +4051,7 @@ function cxDust(stage, s, delay){
 /* MATCH (Explosão): clarão, letras uma a uma, confete; com 3 ou mais, a tela treme e a frase fica mais tempo. Tocar pula. */
 function cxMatch(cur, fresh){
   const g = G.groups[cur.gi], n = g ? g.who.length + 1 : 2;
-  $('#cxFront').classList.add('mt');
+  $('#cxFront').classList.add('matched');
   if (!fresh) return;
   const fx = $('#cxFx'), stage = $('#cxStage'), mr = modeEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
   const cx = sr.left - mr.left + sr.width / 2, cy = sr.top - mr.top + sr.height / 2 + 8, big = n >= 3, hold = big ? 1000 : 0, total = 1700 + hold;
@@ -4929,7 +4918,7 @@ function loungeInfo(mode){
 }
 function loungeHTML(mode, extra){
   const L = loungeInfo(mode), ids = gPlayers().map(r => r.id);
-  return `<div class="lg" data-lg="${mode}">
+  return `<div class="lounge" data-lg="${mode}">
     <div class="lg-hero">${loungeArt(mode)}<div class="lg-ht"><b class="lg-name">${L.name}</b><span class="lg-tag">${L.tag}</span></div><p class="lg-goal">${L.goal}</p></div>
     ${extra || ''}
     <div class="lg-sec">Como se joga</div>
@@ -4942,7 +4931,7 @@ function loungeHTML(mode, extra){
 }
 /* regra que o anfitrião acabou de mudar: pisca para quem está lendo */
 function loungeSync(){
-  const box = modeEl.querySelector('.lg'); if (!box){ MV.lgPrev = null; return; }
+  const box = modeEl.querySelector('.lounge'); if (!box){ MV.lgPrev = null; return; }
   const now = {}; box.querySelectorAll('[data-lgk]').forEach(li => { now[li.dataset.lgk] = li.textContent; });
   const prev = MV.lgPrev, same = prev && prev.mode === box.dataset.lg;
   if (same) box.querySelectorAll('[data-lgk]').forEach(li => { const k = li.dataset.lgk; if (prev.t[k] !== undefined && prev.t[k] !== now[k]){
@@ -5631,7 +5620,6 @@ function mqConn(url, h){
 }
 /* chaves: a da sala é aleatória; as do pareamento saem das letras ou do código digitado */
 const b64u = u => btoa(String.fromCharCode.apply(null, u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const ub64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
 const rndId = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); };
 function relayKey(secret){
   const s = window.crypto && crypto.subtle;
@@ -5907,7 +5895,6 @@ function tvApplyCfg(){
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
 function tvState(){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine()}, j = JSON.stringify(st); if (TV.stj === j) return; TV.stj = j; hostSend(st); }
-function tvPairEnd(){ const P = TV.pair; if (!P) return; TV.pair = null; if (TVC.R) TVC.R.unsub('p/' + P.code); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
