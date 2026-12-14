@@ -345,7 +345,36 @@ function applyScheme(){
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#111114' : '#f2f0eb';
   const ac = /^#[0-9a-f]{6}$/i.test(P().accent || '') ? P().accent : '#ffad2a';
   r.style.setProperty('--acc-tx', accText(ac, d));
+  document.body.classList.toggle('fxlite', fxLite());
 }
+/* ---------- efeitos leves (adaptativo) ----------
+   Aparelhos que não dão conta (Firefox sem placa de vídeo, celular antigo, modo economia) engasgam com as animações
+   contínuas do fundo e com o desfoque do vidro. O app mede a fluidez de verdade, neste aparelho, e se estiver lenta
+   congela o fundo animado (fica a imagem parada) e troca o vidro desfocado por uma cor sólida. A escolha manual
+   (Ajustes › Aparência › Efeitos) sempre vence. */
+const FX_KEY = 'lousa.fxslow';
+const fxSlowDev = () => { try{ const t = +localStorage.getItem(FX_KEY) || 0; return t > Date.now() - 7 * 864e5; }catch(_){ return false; } };
+function fxLite(){ const m = S.g.fx; return m === 'lite' || (m !== 'full' && fxSlowDev()); }
+let fxProbing = false;
+// mede ~1,6 s de quadros; só conta se a aba está visível. Lento = média acima de 34 ms ou 1/4 dos quadros acima de 50 ms
+function fxProbe(){
+  if (fxProbing || S.g.fx === 'lite' || S.g.fx === 'full' || fxSlowDev() || document.hidden) return;
+  fxProbing = true;
+  const d = []; let last = 0, t0 = 0;
+  const f = t => {
+    if (document.hidden){ fxProbing = false; return; }
+    if (last) d.push(t - last); else t0 = t;
+    last = t;
+    if (t - t0 < 1600) return requestAnimationFrame(f);
+    fxProbing = false;
+    if (d.length < 8) return;
+    d.shift(); // o primeiro quadro costuma carregar a mudança que disparou a medição
+    const avg = d.reduce((a, b) => a + b, 0) / d.length, slow = d.filter(x => x > 50).length / d.length;
+    if (avg > 34 || slow > .25){ try{ localStorage.setItem(FX_KEY, String(Date.now())); }catch(_){} applyScheme(); if (win === 'settings') syncSheet(); }
+  };
+  requestAnimationFrame(f);
+}
+setTimeout(fxProbe, 2500); // também mede logo depois de abrir, com o quadro parado
 if (SCHEME_MQ){ const f = () => { if (S.g.scheme !== 'light' && S.g.scheme !== 'dark') applyScheme(); }; if (SCHEME_MQ.addEventListener) SCHEME_MQ.addEventListener('change', f); else if (SCHEME_MQ.addListener) SCHEME_MQ.addListener(f); }
 
 /* aparência do texto por tema */
@@ -534,7 +563,8 @@ const SAMPLE = 'Exemplo', SAMPLE_MX = 'Exemplo', SAMPLE_IDLE = 'Escreva aqui';
 const inThemeSheet = () => document.body.classList.contains('settings') && /^(theme|settings)$/.test(document.body.dataset.win || '');
 /* reinicia a animação de uma classe sem forçar layout (sem o truque do offsetWidth) */
 function replay(el, cls){ el.classList.remove(cls); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add(cls))); }
-function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && mode === 'text') ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && E('font') === 'matrix' ? SAMPLE_MX : SAMPLE) : ''; }
+// nos ajustes de tema o exemplo aparece também no modo desenho (se o quadro ainda não tem traços), para ver a letra do tema
+function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && (mode === 'text' || (inThemeSheet() && !p.strokes.length))) ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && E('font') === 'matrix' ? SAMPLE_MX : SAMPLE) : ''; }
 const isSample = () => !P().text.trim() && !!shownText();
 
 /* ================= render geral ================= */
@@ -549,6 +579,8 @@ function render(){
   renderDraw();
   stopTicker();
   const sample = isSample();
+  // na primeira pintura o convite já nasce apagadinho (sem esmaecer a partir do opaco)
+  if (!render.done){ render.done = true; board.classList.add('boot'); requestAnimationFrame(() => requestAnimationFrame(() => board.classList.remove('boot'))); }
   board.classList.toggle('ghost', sample && !inThemeSheet());
   const roll = E('anim') === 'roll' && !editing && !!shownText().trim();
   // no LED, digitar continua mostrando os pontinhos: o texto real fica invisível, só com o cursor
@@ -2071,7 +2103,7 @@ function enterFx(tr){
   if (tr === 'pow' || tr === 'heart') genShapes(board.offsetWidth, board.offsetHeight);
   board.classList.remove('prep');
   sfx('show');
-  const settle = ms => { clearTimeout(enterT); enterT = setTimeout(() => { board.classList.remove('enter'); document.body.classList.add('settled'); }, ms); };
+  const settle = ms => { clearTimeout(enterT); enterT = setTimeout(() => { board.classList.remove('enter'); document.body.classList.add('settled'); setTimeout(() => { if (presenting) fxProbe(); }, 400); }, ms); };
   if (tr === 'none'){ document.body.classList.add('settled'); }
   else {
     board.classList.remove('enter'); void board.offsetWidth;
@@ -2317,6 +2349,8 @@ function winHTML(){
   return `
     <div class="sec"><div class="sec-t">Aparência</div>
       <div class="f-stack"><span class="f-lb">Cores da interface</span>${seg('scheme', [['auto','Automático'],['light','Claro'],['dark','Escuro']], S.g.scheme === 'light' || S.g.scheme === 'dark' ? S.g.scheme : 'auto')}</div>
+      <div class="f-stack"><span class="f-lb">Efeitos animados</span>${seg('fx', [['auto','Automático'],['full','Completos'],['lite','Leves']], S.g.fx === 'full' || S.g.fx === 'lite' ? S.g.fx : 'auto')}</div>
+      ${fsub(S.g.fx === 'lite' ? 'Fundos animados ficam parados e os painéis sem desfoque. Mais leve para o aparelho.' : S.g.fx === 'full' ? 'Tudo ligado, mesmo que o aparelho engasgue.' : fxSlowDev() ? 'Este aparelho engasgou com os efeitos, então eles estão leves aqui. Escolha Completos para ligar tudo.' : 'Ficam leves sozinhos se o aparelho engasgar.')}
       ${innerWidth >= 900 ? `<div class="f-stack"><span class="f-lb">Painéis</span>${seg('panes', [['side','Ao lado'],['center','No centro']], S.g.panes === 'center' ? 'center' : 'side')}</div>` : ''}</div>
     <div class="sec"><div class="sec-t">Lousa</div>
       <div class="f-row"><span class="f-lb">Girar ao mostrar</span>${tg('data-gtg="rotate"', S.g.rotate)}</div>
@@ -2332,7 +2366,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 70')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 71')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2434,6 +2468,7 @@ sheetBody.addEventListener('click', e => {
     else if (k === 'dur') S.g.timerDur = +v;
     else if (k === 'netmode') S.g.netMode = v;
     else if (k === 'scheme') S.g.scheme = v;
+    else if (k === 'fx'){ S.g.fx = v; if (v === 'full') try{ localStorage.removeItem(FX_KEY); }catch(_){} }
     else if (k === 'panes') S.g.panes = v;
     else if (k === 'peek'){ setSecret(v === '0'); }
     else if (k === 'tick'){ S.g.tick = v; if (NET.role === 'host') pushRoster(); if (v !== 'off') timerTick(1); }
@@ -2537,7 +2572,8 @@ const segQueue = () => { if (!segRaf) segRaf = requestAnimationFrame(segScan); }
 const segHit = n => n.nodeType === 1 && (n.matches('.seg,.tabs') || !!n.querySelector('.seg,.tabs'));
 new MutationObserver(rs => {
   if (presenting || TV.on) return;
-  for (const r of rs){ if (r.type === 'attributes' ? (r.target.closest && r.target.closest('.seg,.tabs,.sheet,#sheetBody')) || segHit(r.target) : [...r.addedNodes].some(segHit)){ cancelAnimationFrame(segRaf); segScan(); return; } }
+  // vale para atributos (aria-pressed/hidden) e para botões trocados dentro de um seletor (ex.: as abas, redesenhadas a cada troca)
+  for (const r of rs){ const t = r.target; if ((t.closest && t.closest('.seg,.tabs' + (r.type === 'attributes' ? ',.sheet,#sheetBody' : ''))) || (r.type === 'attributes' ? segHit(t) : [...r.addedNodes].some(segHit))){ cancelAnimationFrame(segRaf); segScan(); return; } }
 }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['aria-pressed','hidden']});
 addEventListener('resize', () => { document.querySelectorAll('.seg,.tabs').forEach(e => { e._seg = null; }); SEGX.clear(); segQueue(); });
 
@@ -3699,7 +3735,7 @@ function conHTML(){
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
         <div class="mrow"><span>Tempo</span>${host ? cxStep('time', f.time ? fmtT(f.time * 1000) : 'sem') : `<b>${f.time ? fmtT(f.time * 1000) : 'sem limite'}</b>`}</div>
-        ${host ? `<div class="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Livre']].map(([v, l]) => `<button class="press ${f.time === v ? 'on' : ''}" data-cxt="${v}">${l}</button>`).join('')}</div>` : ''}
+        ${host ? `<div class="seg cxtq" data-seg="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Livre']].map(([v, l]) => `<button data-cxt="${v}" ${pressed(f.time === v)}>${l}</button>`).join('')}</div>` : ''}
         <div class="mdesc">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
         ${ro('set', 'Conjunto de dados', [['rand', 'Sortear'], ['a', 'Conjunto 1'], ['b', 'Conjunto 2']])}
         ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
@@ -4259,8 +4295,10 @@ function morphKids(a, b){
     if (!x){ a.appendChild(y); return; }
     if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || mkey(x) !== mkey(y)){ a.replaceChild(y, x); return; }
     if (x.nodeType !== 1){ if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
-    for (const at of [...x.attributes]) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
-    for (const at of [...y.attributes]) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
+    // seletores com indicador deslizante: a classe .ind e as medidas (style) são do app, não do HTML; preserva
+    const live = !!x._seg;
+    for (const at of [...x.attributes]) if (!y.hasAttribute(at.name) && !(live && at.name === 'style')) x.removeAttribute(at.name);
+    for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + ' ind' : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
     if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA'){ if (x !== document.activeElement && x.tagName === 'TEXTAREA' && x.value !== y.value) x.value = y.value; return; }
     if (x.tagName === 'CANVAS') return;
     morphKids(x, y);
