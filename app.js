@@ -490,7 +490,30 @@ $('#gameBtn').innerHTML = svg('<rect x="3.5" y="3.5" width="17" height="17" rx="
 $('#settingsBtn').innerHTML = svg(UI.sliders, 1.8) + '<span>Ajustes</span>';
 $('#moreBtn').innerHTML = svg('<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>', 1.6);
 const moreMenu = $('#moreMenu');
-function toggleMore(on){ moreMenu.hidden = !(nz(on, moreMenu.hidden)); $('#moreBtn').classList.toggle('on', !moreMenu.hidden); }
+// abrir e fechar animados (antes ele sumia de uma vez ao fechar)
+let moreT = 0;
+function toggleMore(on){
+  const show = nz(on, moreMenu.hidden || moreMenu.classList.contains('out'));
+  clearTimeout(moreT);
+  $('#moreBtn').classList.toggle('on', show);
+  if (show){ moreMenu.classList.remove('out'); moreMenu.hidden = false; renderSchemeRow(); return; }
+  if (moreMenu.hidden) return;
+  moreMenu.classList.add('out');
+  moreT = setTimeout(() => { moreMenu.hidden = true; moreMenu.classList.remove('out'); }, document.body.classList.contains('fxlite') ? 0 : 170);
+}
+/* cores da interface direto no menu: automático, claro ou escuro */
+const SCHEME_IC = {auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', light:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>', dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'};
+function renderSchemeRow(){
+  const cur = S.g.scheme === 'light' || S.g.scheme === 'dark' ? S.g.scheme : 'auto';
+  const row = $('#schemeRow'), old = row.querySelectorAll('[data-v]');
+  if (old.length){ old.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur)); return; } // só move a pílula
+  setHTML(row, `<span class="ms-lb">Cores</span><div class="seg" data-seg="mscheme">${[['auto','Auto'],['light','Claro'],['dark','Escuro']].map(([v, l]) => `<button class="press" data-v="${v}" ${pressed(v === cur)} aria-label="Cores: ${l}">${svg(SCHEME_IC[v], 1.8)}<span>${l}</span></button>`).join('')}</div>`);
+}
+$('#schemeRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  S.g.scheme = b.dataset.v; save(); applyTheme(); renderSchemeRow();
+  if (win === 'settings') syncSheet();
+});
 $('#moreBtn').addEventListener('click', e => { e.stopPropagation(); toggleMore(); });
 moreMenu.addEventListener('click', e => { if (e.target.closest('.mi') && e.target.closest('.mi').id !== 'muteBtn' && e.target.closest('.mi').id !== 'secretBtn') toggleMore(false); });
 document.addEventListener('pointerdown', e => { if (!moreMenu.hidden && !e.target.closest('#moreMenu,#moreBtn')) toggleMore(false); }, true);
@@ -2254,15 +2277,15 @@ const TABS = [['tema','Tema'],['texto','Texto'],['efeitos','Efeitos'],['fundo','
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pressed = b => `aria-pressed="${!!b}"`;
 const tg = (attr, on) => `<button class="tg" role="switch" ${attr} aria-checked="${!!on}"></button>`;
-/* temas com ajustes próprios: um botão na aba Tema abre estes controles no lugar das variações,
-   sem esconder o quadro (o texto de exemplo mostra o efeito na hora) */
-let themeTools = false;
+/* temas com ajustes próprios: aparecem logo abaixo das variações na aba Tema, sem menu escondido;
+   o quadro continua visível e o texto de exemplo mostra o efeito na hora */
 const rollSpeedRow = p => `<div class="f-row"><span class="f-lb">Velocidade</span><span class="f-val" id="rsVal">${p.rollSpeed}</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>`;
 const THEME_TOOLS = {
   led: p => `
     <div class="f-stack"><span class="f-lb">Exibição</span>${seg('anim', [['none','Parado'],['roll','Letreiro rolando']], E('anim') === 'roll' ? 'roll' : 'none')}</div>
-    ${E('anim') === 'roll' ? `<div class="f-stack"><span class="f-lb">Velocidade <b id="rsVal">${p.rollSpeed}</b></span><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>` : ''}
+    ${E('anim') === 'roll' ? `<div class="f-stack"><span class="f-lb">Velocidade <b id="rsVal">${p.rollSpeed}</b></span><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>
+    <div class="f-stack"><span class="f-lb">Tamanho <b id="rzVal">${p.rollSize}%</b></span><input type="range" id="rzIn" min="30" max="100" step="1" value="${p.rollSize}" style="--p:${(p.rollSize-30)/70*100}%"></div>` : ''}
     <div class="f-stack"><span class="f-lb">Letra</span>${seg('mxf', [['matrix','Fina'],['matrixb','Grossa']], E('font') === 'matrixb' ? 'matrixb' : isMx() ? 'matrix' : '')}</div>
     <div class="f-stack"><span class="f-lb">Densidade</span>${seg('dens', [['low','Baixa'],['med','Média'],['high','Alta']], p.ledDensity)}</div>
     <div class="f-stack"><span class="f-lb">Ponto</span>${seg('shape', [['round','Redondo'],['square','Quadrado']], p.ledShape)}</div>`,
@@ -2322,11 +2345,11 @@ function winHTML(){
       ${S.profiles.length > 1 ? '<button class="delbtn" id="delProfile">Excluir este jogador</button>' : ''}</div>`;
   }
   if (win === 'theme' && tab === 'tema'){
-    const t = T(), tt = THEME_TOOLS[p.theme], tools = themeTools && !!tt;
+    const t = T(), tt = THEME_TOOLS[p.theme];
     return `
-    <div class="sticky"><div class="sec-t vrow"><span>${tools ? 'Ajustes' : 'Variações'} · ${t.l}</span><span class="vrow-r">${themeCustomized(p, p.theme) ? `<button class="link-btn press" id="resetTheme">${tools ? 'Restaurar' : 'Personalizado · Restaurar'}</button>` : ''}${tt ? `<button class="link-btn tt-btn press" id="ttBtn" ${pressed(tools)} aria-label="Ajustes próprios do tema">${tools ? 'Variações' : svg(UI.sliders, 2) + 'Ajustes'}</button>` : ''}</span></div>
-      ${tools ? `<div class="ttools">${tt(p)}</div>` : `<div class="vars">
-      ${t.v.map((v, i) => `<button class="vcard press" data-variant="${i}" ${pressed(i === p.variant)}>${themePreview(p.theme, i, true)}<span class="lb">${v.n}</span></button>`).join('')}</div>`}</div>
+    <div class="sticky"><div class="sec-t vrow">Variações · ${t.l}${themeCustomized(p, p.theme) ? '<button class="link-btn press" id="resetTheme">Personalizado · Restaurar</button>' : ''}</div><div class="vars">
+      ${t.v.map((v, i) => `<button class="vcard press" data-variant="${i}" ${pressed(i === p.variant)}>${themePreview(p.theme, i, true)}<span class="lb">${v.n}</span></button>`).join('')}</div></div>
+    ${tt ? `<div class="sec tt-sec"><div class="sec-t">${svg(UI.sliders, 2)}Ajustes do ${t.l}</div><div class="ttools">${tt(p)}</div></div>` : ''}
     <div class="sec"><div class="sec-t">Temas</div><div class="grid3">
       ${THEME_ORDER.map(k => `<button class="tcard press" data-theme-pick="${k}" ${pressed(k === p.theme)}>${themePreview(k, k === p.theme ? p.variant : 0)}<span class="lb">${THEMES[k].l}${themeCustomized(p, k) ? '<i class="tdot" aria-label="Personalizado"></i>' : ''}</span></button>`).join('')}</div></div>
     <div class="sec">${fsub('Fonte, cores, efeitos e fundo do tema escolhido ficam nas abas acima. Cada tema guarda os próprios ajustes.')}<button class="wide-btn press" id="resetTheme" style="margin-top:10px">Restaurar padrões do tema</button></div>`;
@@ -2382,7 +2405,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 74')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 75')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2462,7 +2485,6 @@ sheetBody.addEventListener('click', e => {
     S.profiles = S.profiles.filter(q => q.id !== p.id); switchProfile(S.profiles[0].id); return;
   }
   if (t.id === 'resetTheme'){ resetTheme(p); changed(true); return; }
-  if (t.id === 'ttBtn'){ themeTools = !themeTools; syncSheet(); return; }
   if ('icon' in d){ p.icon = d.icon || null; changed(); return; }
   if (d.accent){ p.accent = d.accent; changed(); return; }
   if (d.themePick){ if (d.themePick !== p.theme){ switchTheme(p, d.themePick); changed(true); } return; }
