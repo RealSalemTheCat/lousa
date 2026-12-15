@@ -157,8 +157,9 @@ body.presenting .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 [data-theme=lousa] .bgfx{background:radial-gradient(110% 70% at 22% 12%,rgba(255,255,255,var(--hl,.55)),transparent 60%),radial-gradient(80% 60% at 85% 95%,rgba(0,0,0,.05),transparent 65%)}
 [data-theme=lousa] .noise{opacity:.06;mix-blend-mode:multiply}
 [data-theme=caderno] .bgfx{background:
-  linear-gradient(to right,transparent 13%,rgba(220,70,70,.45) 13%,rgba(220,70,70,.45) calc(13% + 2px),transparent calc(13% + 2px)),
+  linear-gradient(to right,transparent 13%,var(--mgc,rgba(220,70,70,.45)) 13%,var(--mgc,rgba(220,70,70,.45)) calc(13% + 2px),transparent calc(13% + 2px)),
   linear-gradient(to bottom,transparent calc(100% - 1px),rgba(70,120,210,.3) calc(100% - 1px)) 0 var(--ro,0px)/100% var(--rp,34px)}
+[data-theme=caderno].nomargin .bgfx{--mgc:transparent}
 [data-theme=caderno] .noise{opacity:.06;mix-blend-mode:multiply}
 [data-theme=postit] .bgfx{background:linear-gradient(to bottom,rgba(0,0,0,.06) 0,rgba(0,0,0,.06) 11%,transparent 11.5%),linear-gradient(160deg,rgba(255,255,255,.25),transparent 45%,rgba(0,0,0,.07))}
 [data-theme=postit] .noise{opacity:.1;mix-blend-mode:multiply}
@@ -816,6 +817,11 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxintro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
 .cxintro > i{width:34px;height:34px;border-radius:10px;background:var(--c);color:#141416;padding:6px;box-shadow:var(--dvol-s)}
 .cxintro p{flex-basis:100%;margin:8px 0 0;color:var(--tx2);font-size:13.5px;line-height:1.5}.cxintro p b{color:var(--tx)}
+/* explicações de cada opção ficam recolhidas; o botão do quadro de introdução mostra todas */
+.mode:not(.cxhelp) .cxh{display:none}
+.cxhelp-b{flex-basis:100%;display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 0 0;font:700 13px var(--uif);color:var(--acc-tx);text-align:left}
+.cxhelp-b i{font-style:normal;font-size:17px;line-height:1;transition:transform .25s}.cxhelp-b.on i{transform:rotate(90deg)}
+.mode.cxhelp .cxh{animation:fadein .3s both}
 .seg.cxtq{margin:0 0 12px}
 /* rolagem: as cinco cores formam um grupo só (como as listas de ajustes); cada linha tem um dado de verdade */
 .cxroll{display:flex;flex-direction:column;padding-top:8px}

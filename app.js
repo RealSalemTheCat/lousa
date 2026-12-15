@@ -526,6 +526,7 @@ function applyTheme(anim){
   const p = P(), t = T(), v = V();
   board.dataset.theme = p.theme;
   board.classList.toggle('flat', !p.texture);
+  board.classList.toggle('nomargin', p.theme === 'caderno' && !!p.noMargin);
   const ink = E('ink'), bg = E('bg');
   board.style.setProperty('--ink', ink);
   board.style.setProperty('--bg', bg);
@@ -576,7 +577,7 @@ function frame(phys){
   const nameSpace = (p.showName ? ns * 2.4 : 0) + (timerLine ? ns * (p.showName ? 1.5 : 2.4) : 0);
   // temas com moldura, margem ou faixa reservam esse espaço (nome, texto e cronômetro ficam por dentro)
   const tp = (THEMES[p.theme] || {}).pad || {};
-  const L0 = W*(tp.l || 0), R0 = W*(tp.r || 0), T0 = Hh*(tp.t || 0), B0 = Hh*(tp.b || 0);
+  const L0 = W*(p.theme === 'caderno' && p.noMargin ? 0 : tp.l || 0), R0 = W*(tp.r || 0), T0 = Hh*(tp.t || 0), B0 = Hh*(tp.b || 0);
   const nameTop = T0 + Math.max(10, side*.55);
   const x = L0 + side, y = T0 + side + nameSpace;
   return {ns, nameTop, x, y, w: Math.max(10, W - x - R0 - side), h: Math.max(10, Hh - y - B0 - side - nameSpace*.4), right: R0};
@@ -667,7 +668,7 @@ function alignRuling(f, fs){
   const sc = bg.offsetHeight / br.height, k = txt.offsetHeight ? tr.height / txt.offsetHeight * sc : sc;
   const L = fs * f.lh * k, gm = glyphMetrics(f), a = gm.fA * fs / 100 * k, d = gm.fD * fs / 100 * k;
   const base = (tr.top - br.top) * sc + (L - (a + d)) / 2 + a;
-  const n = Math.max(1, Math.round(L / 34)), rp = L / n;
+  const n = Math.max(1, Math.round(L / ({wide:48, fine:24}[P().ruling] || 34))), rp = L / n;
   board.style.setProperty('--rp', rp.toFixed(2) + 'px');
   board.style.setProperty('--ro', (((base + 1) % rp + rp) % rp).toFixed(2) + 'px');
 }
@@ -2289,6 +2290,13 @@ const THEME_TOOLS = {
     <div class="f-stack"><span class="f-lb">Letra</span>${seg('mxf', [['matrix','Fina'],['matrixb','Grossa']], E('font') === 'matrixb' ? 'matrixb' : isMx() ? 'matrix' : '')}</div>
     <div class="f-stack"><span class="f-lb">Densidade</span>${seg('dens', [['low','Baixa'],['med','Média'],['high','Alta']], p.ledDensity)}</div>
     <div class="f-stack"><span class="f-lb">Ponto</span>${seg('shape', [['round','Redondo'],['square','Quadrado']], p.ledShape)}</div>`,
+  caderno: p => `
+    <div class="f-stack"><span class="f-lb">Pauta</span>${seg('ruling', [['wide','Larga'],['med','Média'],['fine','Estreita']], p.ruling || 'med')}</div>
+    <div class="f-stack"><span class="f-lb">Margem</span>${seg('nomargin', [['0','Com margem'],['1','Sem margem']], p.noMargin ? '1' : '0')}</div>`,
+  neon: p => `
+    <div class="f-stack"><span class="f-lb">Brilho <b id="glowVal">${E('glow')}</b></span><input type="range" id="glowIn" min="0" max="100" step="1" value="${E('glow')}" style="--p:${E('glow')}%"></div>
+    <div class="f-stack"><span class="f-lb">Letreiro</span>${seg('anim', [['none','Aceso'],['flicker','Piscando'],['roll','Rolando']], ['flicker','roll'].includes(E('anim')) ? E('anim') : 'none')}</div>
+    ${E('anim') === 'roll' ? `<div class="f-stack"><span class="f-lb">Velocidade <b id="rsVal">${p.rollSpeed}</b></span><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>` : ''}`,
 };
 function seg(name, opts, cur){ return `<div class="seg" data-seg="${name}">${opts.map(([v,l]) => `<button data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`; }
 function swatchRow(list, curVal, kind){
@@ -2405,7 +2413,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 75')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 76')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2446,8 +2454,8 @@ function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
   announceMe(); }
 /* cada tema guarda os próprios ajustes: trocar de tema mostra o padrão dele (ou o que você já ajustou nele) */
-const OVK = ['font','ink','bg','glow','anim','upper','outline','shadow','gradOn','grad','texture'];
-const ovDefaults = () => ({font:null, ink:null, bg:null, glow:null, anim:null, upper:null, outline:false, shadow:false, gradOn:false, texture:true, grad:{stops:GRADS[0].s.slice(), dir:'h', anim:false, preset:0, speed:3}});
+const OVK = ['font','ink','bg','glow','anim','upper','outline','shadow','gradOn','grad','texture','ruling','noMargin'];
+const ovDefaults = () => ({font:null, ink:null, bg:null, glow:null, anim:null, upper:null, outline:false, shadow:false, gradOn:false, texture:true, ruling:null, noMargin:false, grad:{stops:GRADS[0].s.slice(), dir:'h', anim:false, preset:0, speed:3}});
 function themeCustomized(p, key){
   const src = key === p.theme ? p : (p.tc && p.tc[key]);
   if (!src) return false;
@@ -2500,7 +2508,7 @@ sheetBody.addEventListener('click', e => {
   if (sg && d.v){
     const k = sg.dataset.seg, v = d.v;
     if (k === 'anim') p.anim = v; else if (k === 'align') p.align = v; else if (k === 'dens') p.ledDensity = v;
-    else if (k === 'shape') p.ledShape = v; else if (k === 'mxf') p.font = v; else if (k === 'rot'){ S.g.rotDir = v; applyLay(); }
+    else if (k === 'shape') p.ledShape = v; else if (k === 'mxf') p.font = v; else if (k === 'ruling') p.ruling = v; else if (k === 'nomargin') p.noMargin = v === '1'; else if (k === 'rot'){ S.g.rotDir = v; applyLay(); }
     else if (k === 'gmode') p.gradOn = v === 'grad';
     else if (k === 'trans'){ p.trans = v; setTimeout(previewTrans, 60); }
     else if (k === 'dur') S.g.timerDur = +v;
@@ -2885,9 +2893,9 @@ function fitTextEl(el, W, H, lh, ov){
 function renderMini(host, sp){
   const t = THEMES[sp.theme] || THEMES.lousa, v = t.v[sp.variant] || t.v[0];
   const ink = Eo(sp, 'ink'), bg = Eo(sp, 'bg'), f = FONTS[Eo(sp, 'font')] || FONTS.grotesk;
-  host.innerHTML = `<div class="mini${sp.texture === false ? ' flat' : ''}" data-theme="${sp.theme}" style="--bg:${bg};--ink:${ink};--c1:${v.c1 || ink};--c2:${v.c2 || ink};--c3:${v.c3 || ink};--hl:${lum(bg) > .4 ? '.55' : '.035'};background:${bg}"><span class="bgfx"></span><span class="noise"></span><span class="scan"></span><canvas></canvas><p class="mtxt"></p></div>`;
+  host.innerHTML = `<div class="mini${sp.texture === false ? ' flat' : ''}${sp.theme === 'caderno' && sp.noMargin ? ' nomargin' : ''}" data-theme="${sp.theme}" style="--bg:${bg};--ink:${ink};--c1:${v.c1 || ink};--c2:${v.c2 || ink};--c3:${v.c3 || ink};--hl:${lum(bg) > .4 ? '.55' : '.035'};background:${bg}"><span class="bgfx"></span><span class="noise"></span><span class="scan"></span><canvas></canvas><p class="mtxt"></p></div>`;
   const mini = host.firstChild, W = mini.clientWidth || 160, Hh = mini.clientHeight || 213;
-  const tpad = t.pad || {}, pad = Math.min(W, Hh) * .08 + Math.max((tpad.l || 0) * W, (tpad.r || 0) * W, (tpad.t || 0) * Hh, (tpad.b || 0) * Hh);
+  const tpad = t.pad || {}, pad = Math.min(W, Hh) * .08 + Math.max((sp.theme === 'caderno' && sp.noMargin ? 0 : tpad.l || 0) * W, (tpad.r || 0) * W, (tpad.t || 0) * Hh, (tpad.b || 0) * Hh);
   const el = mini.querySelector('.mtxt');
   const text = sp.text || '';
   if (text.trim()){
@@ -3766,15 +3774,15 @@ const cxStep = (k, txt) => `<div class="mstep"><button class="sbtn press" data-c
 function conHTML(){
   const c = G, host = NET.role === 'host';
   if (c.phase === 'setup'){
-    const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
+    const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc cxh">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
     if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">O anfitrião ajusta e rola os dados</span></div>`;
     return `${cxHead('Conexões', 'preparação')}<div class="mb">
-      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b>. Para cada par, escreva algo que ligue as duas palavras. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p></div>
+      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b>. Para cada par, escreva algo que ligue as duas palavras. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p><button class="cxhelp-b press${S.g.cxHelp ? ' on' : ''}" data-cx="help" aria-expanded="${!!S.g.cxHelp}">${S.g.cxHelp ? 'Esconder explicações' : 'Como funciona cada opção'}<i>›</i></button></div>
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
         <div class="mrow"><span>Tempo</span>${host ? cxStep('time', f.time ? fmtT(f.time * 1000) : 'sem') : `<b>${f.time ? fmtT(f.time * 1000) : 'sem limite'}</b>`}</div>
         ${host ? `<div class="seg cxtq" data-seg="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Livre']].map(([v, l]) => `<button data-cxt="${v}" ${pressed(f.time === v)}>${l}</button>`).join('')}</div>` : ''}
-        <div class="mdesc">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
+        <div class="mdesc cxh">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
         ${ro('set', 'Conjunto de dados', [['rand', 'Sortear'], ['a', 'Conjunto 1'], ['b', 'Conjunto 2']])}
         ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
       </div>
@@ -3783,7 +3791,7 @@ function conHTML(){
         ${ro('rev', 'Revelação', [['auto', 'Automática'], ['tap', 'Cada um revela']])}
         ${ro('vote', 'Votação', [['live', 'Vale / Não vale'], ['contest', 'Só contestar']])}
       </div>
-      <div class="mfoot">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
+      <div class="mfoot cxh">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">Rolar os dados</button>` : `<span class="mwait">O anfitrião ajusta e rola os dados</span>`}</div>`;
   }
   if (c.phase === 'roll'){
@@ -3837,7 +3845,7 @@ function conHTML(){
 /* fases com animação própria: a tela não é refeita a cada atualização, só sincronizada */
 const cxLive = () => G && G.mode === 'con' && /roll|write|collect|reveal/.test(G.phase);
 function cxAfter(){
-  modeEl.classList.add('cxm'); modeEl.classList.toggle('cb', !!S.g.cxcb);
+  modeEl.classList.add('cxm'); modeEl.classList.toggle('cb', !!S.g.cxcb); modeEl.classList.toggle('cxhelp', !!S.g.cxHelp);
   if (G.phase === 'roll') cxRollSync();
   if (G.phase === 'write' || G.phase === 'collect') cxWriteSync();
   if (G.phase === 'reveal') cxRvSync();
@@ -4164,6 +4172,7 @@ function cxClick(e){
   if (d.cxj != null){ const j = +d.cxj; if (j !== MV.cxi) cxGo(j, j > MV.cxi ? 1 : -1); return true; }
   if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} act({t:'vote', v: +d.cxv}); return true; }
   const k = d.cx; if (!k) return false;
+  if (k === 'help'){ S.g.cxHelp = !S.g.cxHelp; save(); renderMode(); return true; }
   if (k === 'cb'){ S.g.cxcb = !S.g.cxcb; save(); modeEl.classList.toggle('cb', !!S.g.cxcb); t.classList.toggle('on', !!S.g.cxcb); return true; }
   if (k === 'prev'){ cxGo(MV.cxi - 1, -1); return true; }
   if (k === 'next'){ cxGo(MV.cxi + 1, 1); return true; }
@@ -4265,10 +4274,13 @@ function renderMode(){
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
   voteArm();
   if (NET.role === 'host' && G && G.mode === 'con'){ cxWatch(); if (G.cur && G.cur.st === 'vote') cxVoteCheck(); }
-  if (!G || G.mode !== 'con'){ modeEl.classList.remove('cxm', 'cb'); cxClearLater(); }
+  if (!G || G.mode !== 'con'){ modeEl.classList.remove('cxm', 'cb', 'cxhelp'); cxClearLater(); }
   const show = modeOpen();
   if (modeEl.hidden !== !show && typeof refitVV === 'function') refitVV();
   modeEl.hidden = !show; if (!show) modeEl.dataset.placed = '';
+  // ao abrir uma tela de jogo, os balões que estavam no alto da lousa vão embora (cobriam o título e as abas);
+  // o que eles diziam continua no histórico da sala
+  if (show && !document.body.classList.contains('inmode')) balRows().forEach(r => { if (!r._demo) balRetire(r, true); });
   document.body.classList.toggle('inmode', show);
   // a lousa por trás da tela do modo não é desenhada (só depois que a tela terminou de entrar)
   clearTimeout(coverT); if (!show) document.body.classList.remove('covered'); else if (!document.body.classList.contains('covered')) coverT = setTimeout(() => { if (modeOpen()) document.body.classList.add('covered'); }, 450);
