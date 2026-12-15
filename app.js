@@ -2444,7 +2444,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 80')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 81')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3751,8 +3751,8 @@ function cxReveal(){
 function cxAfterFlip(){
   const c = G, cur = c.cur; if (!cur || cur.st !== 'flip') return;
   const gi = c.groups.findIndex(g => (g.keys || [g.key]).includes(cur.key));
-  if (c.cfg.rep === 'once' && (c.used[cur.id] || []).includes(cur.key)){ Object.assign(cur, {st:'verdict', ok:false, why:'used', at:Date.now()}); gPush(); cxTimer(1700, cxCommit); return; }
-  if (gi >= 0 && c.groups[gi].bad){ Object.assign(cur, {st:'verdict', ok:false, why:'rej', at:Date.now()}); gPush(); cxTimer(1700, cxCommit); return; }
+  if (c.cfg.rep === 'once' && (c.used[cur.id] || []).includes(cur.key)){ Object.assign(cur, {st:'verdict', ok:false, why:'used', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); return; }
+  if (gi >= 0 && c.groups[gi].bad){ Object.assign(cur, {st:'verdict', ok:false, why:'rej', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); return; }
   if (gi >= 0){ Object.assign(cur, {st:'match', gi, at:Date.now()}); gPush(); cxTimer(cxMatchMs(c.groups[gi].who.length + 1), cxCommit); return; }
   Object.assign(cur, {st:'vote', yes: c.cfg.vote === 'live' ? [cur.id] : [], no:[], at:Date.now()});
   if (c.cfg.vote === 'contest'){ cur.dl = Date.now() + 5000; cxTimer(5000, () => cxDecide(true)); }
@@ -3772,7 +3772,7 @@ function cxVoteCheck(){
   if (G.cfg.vote === 'live' && (yes * 2 > N || N === 1 || yes + no >= N)){ cxDecide(yes * 2 > N || N === 1); return true; }
   return false;
 }
-function cxDecide(ok){ const cur = G.cur; if (!cur || cur.st !== 'vote') return; Object.assign(cur, {st:'verdict', ok, at:Date.now()}); gPush(); cxTimer(ok ? 1350 : 1800, cxCommit); }
+function cxDecide(ok){ const cur = G.cur; if (!cur || cur.st !== 'vote') return; Object.assign(cur, {st:'verdict', ok, at:Date.now()}); gPush(); cxTimer(ok ? 1900 : 2000, cxCommit); }
 function cxJoin(gi){ const cur = G.cur; Object.assign(cur, {st:'match', gi, joined:true, at:Date.now()}); gPush(); cxTimer(cxMatchMs(G.groups[gi].who.length + 1), cxCommit); }
 function cxCommit(){
   const c = G, cur = c.cur; if (!cur) return;
@@ -3959,8 +3959,33 @@ function cxOneShow(dir){
   const fq = $('#cxFq'), inp = $('#cxIn'); if (!fq || !inp) return;
   fq.innerHTML = `${cxChip(a, 'lg')}<span class="cxamp">+</span>${cxChip(b, 'lg')}`;
   inp.value = MV.cxa[i]; inp.enterKeyHint = i < 9 ? 'next' : 'done'; cxWarn($('#cxCard'), i, inp.value);
+  cxFitWatch();
   if (dir) $('#cxCard').animate([{opacity:.2, transform:`translateX(${dir * 26}px)`}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.8,.3,1)'});
   cxOneMeta();
+}
+/* teclado aberto: o cartão ganha a altura que sobra e o conteúdo escala de forma contínua (--cs) para caber;
+   se já cabe, nada muda. As medidas vêm do CSS (ícone 48·s, rótulo 14+8·s, gaps 8·s) */
+let cxRO = null;
+function cxFitWatch(){
+  const card = $('#cxCard'); if (!card || card._fit) return; card._fit = 1;
+  if (!cxRO) cxRO = new ResizeObserver(() => cxFit());
+  cxRO.observe(card); cxFit();
+}
+function cxFit(){
+  const card = $('#cxCard'); if (!card) return;
+  let s = 1, noq = false, row = false;
+  if (modeEl.classList.contains('kbo')){
+    const cs = getComputedStyle(card), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const fixed = pad + [...card.children].filter(el => el.id !== 'cxFq' && !el.classList.contains('cxq') && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + 10, 0);
+    const wide = innerWidth >= 560, fq = k => wide ? Math.max(48 * k, (14 + 8 * k) * 1.25) : 96 * k + 16 * k + (14 + 8 * k);
+    const fit = q => { const A = card.clientHeight - fixed - q; let lo = .45, hi = 1; if (fq(1) <= A) return 1; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= A) lo = m; else hi = m; } return lo; };
+    // a pergunta é o que menos importa: some primeiro (com transição), e só então os ícones encolhem
+    s = fit(28); if (s < 1){ noq = true; s = fit(0); }
+    if (!wide && fq(s) > card.clientHeight - fixed){ row = true; s = Math.max(.45, Math.min(1, (card.clientHeight - fixed - 14) / 48)); }
+  }
+  s = Math.round(s * 100) / 100;
+  if (card.style.getPropertyValue('--cs') !== String(s)) card.style.setProperty('--cs', s);
+  card.classList.toggle('noq', noq); card.classList.toggle('row', row);
 }
 function cxOneMeta(){
   const d = $('#cxDots'); if (!d) return;
@@ -4012,19 +4037,30 @@ function cxRvSync(){
   if (!R.busy) cxBack(false);
 }
 function cxOrdPaint(){
-  const c = G, cur = c.cur, ids = c.ord || [], ri = cur ? ids.indexOf(cur.id) : c.ri;
+  const c = G, cur = c.cur, ids = c.ord || [], ri = cur ? ids.indexOf(cur.id) : c.ri, box = $('#cxOrd'); if (!box) return;
   let s = 0, e = ids.length; if (ids.length > 8){ s = Math.max(0, Math.min(ri - 2, ids.length - 7)); e = s + 7; }
-  const v = cur && cur.st === 'vote' ? cur : null;
-  const html = (s ? `<span class="cxmore" title="já revelaram">✓${s}</span>` : '') + ids.slice(s, e).map((id, k) => { const i = s + k;
-    const cls = [i < ri || (!cur && i < c.ri) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].join(' ');
-    return `<span class="cxo ${cls}">${avChip(id)}</span>`; }).join('') + (e < ids.length ? `<span class="cxmore" title="ainda vão revelar">+${ids.length - e}</span>` : '');
-  if (MV.cxr.ord !== html){ MV.cxr.ord = html; $('#cxOrd').innerHTML = html; }
+  const v = cur && cur.st === 'vote' ? cur : null, want = [];
+  if (s) want.push({k:'@s', cls:'cxmore', t:'✓' + s, ti:'já revelaram'});
+  ids.slice(s, e).forEach((id, k) => { const i = s + k;
+    want.push({k:id, id, cls:'cxo ' + [i < ri || (!cur && i < c.ri) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
+  if (e < ids.length) want.push({k:'@e', cls:'cxmore', t:'+' + (ids.length - e), ti:'ainda vão revelar'});
+  // atualiza no lugar (sem trocar o HTML): o anel desliza e só o selo do voto novo pula
+  const old = new Map([...box.children].map(el => [el.dataset.k, el]));
+  want.forEach((w, i) => { let el = old.get(w.k); old.delete(w.k);
+    if (!el){ el = document.createElement('span'); el.dataset.k = w.k; if (w.id) el.innerHTML = avChip(w.id); if (w.ti) el.title = w.ti; }
+    if (el.className !== w.cls) el.className = w.cls; if (w.t && el.textContent !== w.t) el.textContent = w.t;
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
+  old.forEach(el => el.remove());
 }
 function cxTallyPaint(){
   const t = $('#cxTally'), cur = G.cur; if (!t) return;
   const v = cur && cur.st === 'vote' ? cur : null; t.classList.toggle('on', !!v); if (!v) return;
+  if (!t.querySelector('.cxtb')) t.innerHTML = '<div class="cxtb"><i class="y"></i><i class="n"></i></div><span class="cxtt"></span>';
   const ids = gPlayers().map(p => p.id), N = ids.length, y = v.yes.filter(x => ids.includes(x)).length, no = v.no.filter(x => ids.includes(x)).length;
-  t.innerHTML = G.cfg.vote === 'contest' ? `👎 <b>${no}</b> de ${Math.ceil(N / 2)} para anular` : `👍 <b>${y}</b> · 👎 <b>${no}</b> · ${N - y - no > 0 ? `faltam ${N - y - no}` : 'todos votaram'}`;
+  const contest = G.cfg.vote === 'contest', need = Math.ceil(N / 2), D = contest ? need : Math.max(1, N - (ids.includes(v.id) ? 1 : 0));
+  t.querySelector('.y').style.width = contest ? '0' : (y / D * 100).toFixed(1) + '%';
+  t.querySelector('.n').style.width = (Math.min(1, no / D) * 100).toFixed(1) + '%';
+  setHTML(t.querySelector('.cxtt'), contest ? `👎 <b>${no}</b> de ${need} para anular` : `👍 <b>${y}</b> · 👎 <b>${no}</b> · ${N - y - no > 0 ? `faltam ${N - y - no}` : 'todos votaram'}`);
 }
 function cxFootPaint(){
   const c = G, cur = c.cur, host = NET.role === 'host', me = myId(), R = MV.cxr, f = $('#cxFoot'); if (!f) return;
@@ -4109,33 +4145,64 @@ function cxFlip(anim){
   fc.animate([{transform:'rotateY(0)'}, {transform:'rotateY(200deg) scale(1.06)', offset:.7}, {transform:'rotateY(180deg)'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
   cxSnd(() => { noise({f:2400, dur:.08, vol:.12}); tone({f:520, type:'triangle', dur:.12, vol:.05, delay:.3}); });
 }
-function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp').forEach(e => e.remove()); }
-/* veredito: aprovada brilha e ganha o selo; recusada treme, é riscada e o carimbo cai pesado */
+function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip').forEach(e => e.remove()); }
+/* veredito (mesma linguagem do Adedonha): o carimbo cai grande no meio da carta com uma onda,
+   depois assenta no canto. Vale: a carta pula, faíscas verdes e uma moeda voa até quem respondeu.
+   Não vale: tremida, clarão vermelho, risco e o carimbo cai pesado levantando poeira. */
 function cxVerdict(cur, fresh){
-  const stage = $('#cxStage'), f = $('#cxFront'); if (!stage || !f) return;
+  const stage = $('#cxStage'), f = $('#cxFront'), fc = $('#cxFc'); if (!stage || !f || !fc) return;
   const ok = cur.ok, lbl = ok ? 'VALE!' : cur.why === 'used' ? 'JÁ USADA' : cur.why === 'rej' ? 'JÁ RECUSADA' : 'NÃO VALE';
   f.classList.add(ok ? 'ok' : 'bad');
-  const s = document.createElement('div'); s.className = `cxstamp ${ok ? 'ok' : 'bad'}`; s.innerHTML = `<b>${lbl}</b>`; stage.appendChild(s);
-  if (!fresh){ s.style.opacity = 1; return; }
+  const sr = stage.getBoundingClientRect(), cr = fc.getBoundingClientRect();
+  const x = cr.left - sr.left + cr.width / 2, y = cr.top - sr.top + cr.height / 2;
+  const s = document.createElement('div'); s.className = `cxstamp ${ok ? 'ok' : 'bad'}`; s.innerHTML = `<b>${lbl}</b>`;
+  s.style.setProperty('--x', x + 'px'); s.style.setProperty('--y', y + 'px'); stage.appendChild(s);
+  // canto: encostado embaixo à direita da carta, em meia escala
+  const sw = s.offsetWidth * .5, dx = cr.width / 2 - sw / 2 - 10, dy = cr.height / 2 - 14;
+  const T = (tx, ty, k) => `translate(-50%,-50%) translate(${tx}px,${ty}px) rotate(-9deg) scale(${k})`, corner = T(dx, dy, .5);
+  if (!fresh){ s.style.opacity = 1; s.style.transform = corner; return; }
+  const d0 = ok ? 90 : 420;
+  s.animate([{opacity:0, transform:T(0, 0, 2.8)}, {opacity:1, transform:T(0, 0, .92), offset:.32}, {opacity:1, transform:T(0, 0, 1), offset:.42}, {opacity:1, transform:T(0, 0, 1), offset:.68}, {opacity:1, transform:corner}],
+    {duration:1150, delay:d0, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both'});
+  const ring = document.createElement('i'); ring.className = `cxring ${ok ? 'ok' : 'bad'}`; ring.style.setProperty('--x', x + 'px'); ring.style.setProperty('--y', y + 'px'); stage.appendChild(ring);
+  ring.animate([{opacity:0, transform:'scale(.4)'}, {opacity:.75, offset:.05}, {opacity:0, transform:'scale(1.5)'}], {duration:620, delay:d0 + 330, easing:'ease-out', fill:'both'}).onfinish = () => ring.remove();
   if (ok){
-    f.querySelector('.cxsweep').animate([{transform:'translateX(-120%) skewX(-18deg)', opacity:0}, {opacity:1, offset:.2}, {transform:'translateX(140%) skewX(-18deg)', opacity:0}], {duration:700, easing:'cubic-bezier(.3,.6,.3,1)'});
-    s.animate([{opacity:0, transform:'rotate(-8deg) scale(.4) translateY(14px)'}, {opacity:1, transform:'rotate(-8deg) scale(1.12)', offset:.6}, {opacity:1, transform:'rotate(-8deg) scale(1)'}], {duration:420, delay:120, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
-    const p = document.createElement('b'); p.className = 'cxplus1'; p.textContent = '+1'; stage.appendChild(p);
-    p.animate([{opacity:0, transform:'translate(-50%,10px) scale(.6)'}, {opacity:1, transform:'translate(-50%,-14px) scale(1.15)', offset:.35}, {opacity:0, transform:'translate(-50%,-40px)'}], {duration:1100, delay:260, easing:'ease-out', fill:'both'}).onfinish = () => p.remove();
-    cxSnd(() => { tone({f:784, type:'triangle', dur:.12, vol:.07}); tone({f:1175, type:'triangle', dur:.2, vol:.06, delay:.09}); });
-    if (navigator.vibrate) try{ navigator.vibrate(18); }catch(_){}
+    f.querySelector('.cxsweep').animate([{transform:'translateX(-120%) skewX(-18deg)', opacity:0}, {opacity:1, offset:.2}, {transform:'translateX(140%) skewX(-18deg)', opacity:0}], {duration:700, delay:d0 + 300, easing:'cubic-bezier(.3,.6,.3,1)'});
+    stage.querySelector('.cxfocus').animate([{transform:'none'}, {transform:'scale(1.045)', offset:.4}, {transform:'none'}], {duration:480, delay:d0 + 320, easing:'cubic-bezier(.2,1.5,.4,1)'});
+    const fx = $('#cxFx'), mr = modeEl.getBoundingClientRect();
+    setTimeout(() => { if (fx && s.isConnected) cxConfetti(fx, sr.left - mr.left + x, sr.top - mr.top + y, 18, 110, ['#3ddc84', '#a5f3c4', '#fff3d6', '#ffd27a']); }, d0 + 330);
+    cxCoin(stage, x, y, cur.id, d0 + 760);
+    cxSnd(() => { tone({f:784, type:'triangle', dur:.12, vol:.07, delay:.33}); tone({f:1175, type:'triangle', dur:.22, vol:.06, delay:.42}); noise({f:3000, dur:.12, vol:.06, delay:.33}); });
+    if (navigator.vibrate) try{ navigator.vibrate([0, 330, 22]); }catch(_){}
   } else {
     stage.animate([{transform:'none'}, {transform:'translateX(-7px)'}, {transform:'translateX(6px)'}, {transform:'translateX(-4px)'}, {transform:'translateX(2px)'}, {transform:'none'}], {duration:380});
     const fl = document.createElement('i'); fl.className = 'cxred'; stage.appendChild(fl);
     fl.animate([{opacity:0}, {opacity:1, offset:.25}, {opacity:0}], {duration:700, easing:'ease-out'}).onfinish = () => fl.remove();
-    f.querySelector('.cxstrike').animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:300, delay:180, easing:'cubic-bezier(.6,0,.3,1)', fill:'forwards'});
-    f.querySelector('.cxans span').animate([{opacity:1, transform:'none'}, {opacity:.5, transform:'translateY(3px) rotate(-1.5deg)'}], {duration:420, delay:380, easing:'cubic-bezier(.5,0,.5,1.4)', fill:'forwards'});
-    s.animate([{opacity:0, transform:'rotate(-8deg) scale(2.6)'}, {opacity:1, transform:'rotate(-8deg) scale(.9)', offset:.7}, {opacity:1, transform:'rotate(-8deg) scale(1)'}], {duration:300, delay:420, easing:'cubic-bezier(.5,0,.75,0)', fill:'both'});
-    stage.animate([{transform:'none'}, {transform:'translateY(4px) scale(.99)'}, {transform:'none'}], {duration:260, delay:630});
-    cxDust(stage, s, 650);
-    cxSnd(() => { tone({f:150, f2:60, type:'sawtooth', dur:.32, vol:.09, delay:.42}); noise({f:300, ft:'lowpass', dur:.22, vol:.16, delay:.42}); tone({f:220, type:'square', dur:.12, vol:.04}); });
-    if (navigator.vibrate) try{ navigator.vibrate([30, 40, 80]); }catch(_){}
+    f.querySelector('.cxstrike').animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:300, delay:180, easing:'cubic-bezier(.6,0,.3,1)', fill:'both'});
+    f.querySelector('.cxans span').animate([{opacity:1, transform:'none'}, {opacity:.5, transform:'translateY(3px) rotate(-1.5deg)'}], {duration:420, delay:380, easing:'cubic-bezier(.5,0,.5,1.4)', fill:'both'});
+    stage.animate([{transform:'none'}, {transform:'translateY(5px) scale(.985)'}, {transform:'none'}], {duration:280, delay:d0 + 360});
+    setTimeout(() => { if (s.isConnected) cxDust(stage, s, 0); }, d0 + 340);
+    const av = $(`#cxOrd [data-k="${cur.id}"]`); if (av) av.animate([{transform:'scale(1.18)'}, {transform:'scale(1.18) translateX(-3px) rotate(-8deg)'}, {transform:'scale(1.18) translateX(3px) rotate(6deg)'}, {transform:'scale(1.18)'}], {duration:360, delay:d0 + 420});
+    cxSnd(() => { tone({f:150, f2:60, type:'sawtooth', dur:.32, vol:.09, delay:.75}); noise({f:300, ft:'lowpass', dur:.22, vol:.16, delay:.75}); tone({f:220, type:'square', dur:.12, vol:.04}); });
+    if (navigator.vibrate) try{ navigator.vibrate([30, 720, 80]); }catch(_){}
   }
+}
+/* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra +1 */
+function cxCoin(stage, x, y, id, delay){
+  setTimeout(() => {
+    const av = $(`#cxOrd [data-k="${id}"]`); if (!stage.isConnected || !av) return;
+    const sr = stage.getBoundingClientRect(), ar = av.getBoundingClientRect(), tx = ar.left - sr.left + ar.width / 2, ty = ar.top - sr.top + ar.height / 2;
+    const c = document.createElement('i'); c.className = 'cxcoin'; c.style.left = x + 'px'; c.style.top = y + 'px'; stage.appendChild(c);
+    const mx = (tx - x) * .45, my = Math.min(ty - y, 0) - 40;
+    c.animate([{transform:'translate(0,0) scale(.3)', opacity:0}, {transform:'translate(0,-14px) scale(1.15)', opacity:1, offset:.18}, {transform:`translate(${mx}px,${my}px) scale(1)`, offset:.55}, {transform:`translate(${tx - x}px,${ty - y}px) scale(.55)`, opacity:1}],
+      {duration:620, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => {
+      c.remove(); if (!av.isConnected) return;
+      av.animate([{transform:getComputedStyle(av).transform}, {transform:'scale(1.45)', offset:.4}, {transform:getComputedStyle(av).transform}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
+      const p = document.createElement('b'); p.className = 'pip'; p.textContent = '+1'; av.appendChild(p);
+      p.animate([{opacity:0, transform:'translate(-50%,6px) scale(.6)'}, {opacity:1, transform:'translate(-50%,-4px) scale(1.15)', offset:.3}, {opacity:0, transform:'translate(-50%,-18px)'}], {duration:900, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
+      cxSnd(() => tone({f:1568, type:'sine', dur:.12, vol:.05}));
+    };
+  }, delay);
 }
 function cxDust(stage, s, delay){
   const sr = stage.getBoundingClientRect(), r = s.getBoundingClientRect(), x = r.left - sr.left + r.width / 2, y = r.top - sr.top + r.height / 2;
@@ -4170,8 +4237,8 @@ function cxMatch(cur, fresh){
   cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
   if (navigator.vibrate) try{ navigator.vibrate(big ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
 }
-function cxConfetti(fx, x, y, n, spread){
-  const cols = ['#ffad2a', '#fff3d6', '#ff6b9a', '#4cc3ff', '#4ade80', '#a78bfa'];
+function cxConfetti(fx, x, y, n, spread, cols){
+  cols = cols || ['#ffad2a', '#fff3d6', '#ff6b9a', '#4cc3ff', '#4ade80', '#a78bfa'];
   for (let i = 0; i < n; i++){ const c = document.createElement('i'); c.className = 'cxcf'; c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.background = cols[i % cols.length]; fx.appendChild(c);
     const ang = Math.random() * Math.PI * 2, d = 60 + Math.random() * spread;
     c.animate([{transform:'translate(-50%,-50%) scale(.4)', opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(ang) * d}px),calc(-50% + ${Math.sin(ang) * d - 30}px)) rotate(${Math.random() * 720}deg)`, opacity:1, offset:.7}, {transform:`translate(calc(-50% + ${Math.cos(ang) * d * 1.1}px),calc(-50% + ${Math.sin(ang) * d + 50}px)) rotate(${Math.random() * 900}deg) scale(.8)`, opacity:0}], {duration:1100 + Math.random() * 500, easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish = () => c.remove(); }
