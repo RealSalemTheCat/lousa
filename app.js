@@ -2444,7 +2444,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 83')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 84')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3665,12 +3665,24 @@ const cxPairLbl = pi => CX_PAIRS[pi].map(cxWord).join(' + ');
 const cxKey = t => coreT(t);
 const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
 const cxSnd = f => { if (!S.g.mute && ac()) try{ f(); }catch(_){} };
-const cxMatchMs = n => 3100 + (n >= 3 ? 500 : 0);
-const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live'};
+// duração do efeito de match (o host espera isso antes de seguir): Encontro ou Leque de cartas
+const cxMatchMs = n => G && G.cfg && G.cfg.mfx === 'fan' ? 2820 + 210 * Math.min(n, 6) : 3100 + (n >= 3 ? 500 : 0);
+/* nome do match conforme cresce (sem poluir: só o título muda, e um selinho discreto "match ×N").
+   Quando todo mundo que respondeu o par pensou igual, é UNANIMIDADE. */
+function cxStreak(n){
+  const all = n >= 3 && G && G.ord && n >= G.ord.length;
+  return all ? {t:'UNANIMIDADE!', s:6} : {t: ['MATCH!', 'MATCH!', 'MATCH!', 'TRINCA!', 'QUARTETO!', 'TELEPATIA!', 'MENTE COLMEIA!'][n] || 'SINTONIA TOTAL!', s: Math.min(n, 6)};
+}
+function cxTitle(n){
+  const {t, s} = cxStreak(n), L = [...t];
+  return `<div class="ttl s${s}" style="--k:${Math.min(1, 8.5 / L.length).toFixed(2)}">${L.map((ch, i) => `<i style="--h:${Math.round(i * 300 / L.length)}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</div>${n >= 3 ? `<div class="x">match ×${n}</div>` : ''}`;
+}
+const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live', mfx:'enc'};
 const CX_TX = {
   set:{rand:'Cada cor sorteia um dos seus dois dados na 1ª rodada; depois os dados se alternam sozinhos.', a:'Começa pelo 1º dado de cada cor.', b:'Começa pelo 2º dado de cada cor.'},
   rep:{once:'Regra oficial: cada conexão vale uma vez por jogador na partida. Repetir vale 0 (o app avisa enquanto você escreve).', free:'Pode repetir a mesma conexão em pares e rodadas diferentes.'},
-  lay:{list:'Os 10 pares numa lista. "Próximo" do teclado pula para o seguinte.', one:'Um par por vez, com palavras grandes. A tela se ajusta ao teclado.'},
+  lay:{list:'Os 10 pares numa lista. "Próximo" do teclado pula para o seguinte.', one:'Um par por vez, com palavras grandes. A tela se ajusta ao teclado.', hand:'Um par por vez, como duas cartas coloridas na mão. Com o teclado aberto, as cartas deitam e viram faixas.'},
+  mfx:{enc:'Encontro: quem deu a mesma resposta desce da fila e todos se chocam no meio da carta.', fan:'Leque de cartas: as respostas iguais se juntam num leque, cada carta com o nome de quem escreveu.'},
   rev:{auto:'Depois de cada voto, a próxima resposta vira sozinha. Mais rápido, como na Adedonha.', tap:'Cada um toca em Revelar na sua vez (o anfitrião também pode).'},
   vote:{live:'A cada resposta, a mesa vota Vale ou Não vale enquanto o autor defende. A maioria decide; no empate, o voto do autor não conta.', contest:'A resposta entra valendo se, em 5 s, a maioria não contestar.'}
 };
@@ -3832,9 +3844,10 @@ function conHTML(){
         ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
       </div>
       <div class="mgt">Escrever e revelar</div><div class="mgroup">
-        ${ro('lay', 'Tela de escrever', [['list', 'Lista'], ['one', 'Um por vez']])}
+        ${ro('lay', 'Tela de escrever', [['list', 'Lista'], ['one', 'Um por vez'], ['hand', 'Cartas']])}
         ${ro('rev', 'Revelação', [['auto', 'Automática'], ['tap', 'Cada um revela']])}
         ${ro('vote', 'Votação', [['live', 'Vale / Não vale'], ['contest', 'Só contestar']])}
+        ${ro('mfx', 'Efeito do match', [['enc', 'Encontro'], ['fan', 'Leque de cartas']])}
       </div>
       <div class="mfoot cxh">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">Rolar os dados</button>` : `<span class="mwait">O anfitrião ajusta e rola os dados</span>`}</div>`;
@@ -3853,14 +3866,14 @@ function conHTML(){
     if (MV.cxk !== wk){ MV.cxk = wk; MV.cxa = cxClean((c.ans || {})[myId()]); MV.cxi = 0; MV.cxDone = false;
       let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
       if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
-    const lock = c.phase !== 'write', one = c.cfg.lay === 'one';
+    const lock = c.phase !== 'write', one = c.cfg.lay === 'one' || c.cfg.lay === 'hand';
     const head = cxHead('Conexões', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
     const foot = `<div class="mf mfs cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
     if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
       ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
         <input class="txt-in" data-cxa="${i}" maxlength="40" value="${esc(MV.cxa[i])}" placeholder="Conexão…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="${i < 9 ? 'next' : 'done'}" ${lock ? 'disabled' : ''}><div class="cxwarn"></div></label>`).join('')}</div>${foot}`;
     return `${head}<div class="cxone" id="cxOne"><div class="cxdots" id="cxDots">${CX_PAIRS.map((_, i) => `<button class="press" data-cxj="${i}" aria-label="Par ${i + 1}"></button>`).join('')}</div>
-      <div class="cxcard" id="cxCard"><div class="cxfq" id="cxFq"></div><div class="cxq">O que tem a ver com os dois?</div>
+      <div class="cxcard ${c.cfg.lay === 'hand' ? 'hand' : ''}" id="cxCard"><div class="cxfq" id="cxFq"></div><div class="cxq">O que tem a ver com os dois?</div>
         <div class="cxir"><button class="cxnb press" data-cx="prev" aria-label="Anterior">‹</button><input class="txt-in" id="cxIn" data-cxa="one" maxlength="40" placeholder="Conexão…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}><button class="cxnb press" data-cx="next" aria-label="Próximo">›</button></div><div class="cxwarn"></div></div>
       <div class="cxck" id="cxCk"></div><div class="cxmini" id="cxMini">${CX_PAIRS.map(([a, b], i) => `<button class="press" data-cxj="${i}"><span class="ii"><i style="--c:var(--x${a})">${cxIcon(cxFace(a)[0])}</i><i style="--c:var(--x${b})">${cxIcon(cxFace(b)[0])}</i></span><span class="t"></span></button>`).join('')}</div></div>${foot}`;
   }
@@ -3963,10 +3976,18 @@ function cxWriteSync(){
   cxOneMeta();
 }
 /* um por vez: o mesmo campo serve a todos os pares (trocar de par não fecha o teclado, nem no iPhone) */
+/* "Cartas": as duas categorias como cartas coloridas inclinadas; a letra diminui com o tamanho do nome */
+function cxHand(a, b){
+  // a letra diminui com o tamanho do nome e com a palavra mais comprida (nunca corta a palavra no meio)
+  const card = (k, side) => { const w = cxWord(k), n = w.length, lw = Math.max(...w.split(/\s+/).map(x => x.length));
+    const fs = Math.min(n > 20 ? 16 : n > 14 ? 18 : 22, Math.floor(104 / (lw * .6))), fk = Math.min(n > 18 ? 13 : n > 12 ? 14.5 : 16, Math.floor(96 / (lw * .6)));
+    return `<div class="cxpc ${side}" style="--c:var(--x${k});--fs:${fs}px;--fk:${fk}px"><i>${cxIcon(cxFace(k)[0])}</i><b>${esc(w)}</b><small>${CX_COL[k].cat}<em class="cxsh"> ${CX_COL[k].sh}</em></small></div>`; };
+  return `<div class="cxdeck">${card(a, 'l')}<span class="cxknot">+</span>${card(b, 'r')}</div>`;
+}
 function cxOneShow(dir){
   const i = MV.cxi, [a, b] = CX_PAIRS[i]; MV.cxShown = MV.cxk + '|' + i;
   const fq = $('#cxFq'), inp = $('#cxIn'); if (!fq || !inp) return;
-  fq.innerHTML = `${cxChip(a, 'lg')}<span class="cxamp">+</span>${cxChip(b, 'lg')}`;
+  fq.innerHTML = G.cfg.lay === 'hand' ? cxHand(a, b) : `${cxChip(a, 'lg')}<span class="cxamp">+</span>${cxChip(b, 'lg')}`;
   inp.value = MV.cxa[i]; inp.enterKeyHint = i < 9 ? 'next' : 'done'; cxWarn($('#cxCard'), i, inp.value);
   cxFitWatch();
   if (dir) $('#cxCard').animate([{opacity:.2, transform:`translateX(${dir * 26}px)`}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.8,.3,1)'});
@@ -3983,6 +4004,16 @@ function cxFitWatch(){
 function cxFit(){
   const card = $('#cxCard'), one = $('#cxOne'); if (!card || !one) return;
   let s = 1, noq = false, row = false;
+  if (card.classList.contains('hand')){
+    // cartas: em pé se couber; senão deitam (faixas). Sem escala contínua: a troca é animada
+    let flat = false;
+    if (modeEl.classList.contains('kbo')){
+      const os = getComputedStyle(one), d = $('#cxDots'), ds = getComputedStyle(d), inr = card.querySelector('.cxir');
+      const A = one.clientHeight - parseFloat(os.paddingTop) - parseFloat(os.paddingBottom) - d.offsetHeight - parseFloat(ds.marginTop) - parseFloat(ds.marginBottom);
+      flat = A < 186 + 14 + inr.offsetHeight + 24;
+    }
+    card.classList.toggle('flat', flat); return;
+  }
   if (modeEl.classList.contains('kbo')){
     // altura que sobra para o cartão abaixo dos pontinhos; o cartão mantém a altura natural e só encolhe se não couber
     const os = getComputedStyle(one), d = $('#cxDots'), ds = getComputedStyle(d);
@@ -4168,7 +4199,7 @@ function cxFlip(anim){
   fc.animate([{transform:'rotateY(0)'}, {transform:'rotateY(200deg) scale(1.06)', offset:.7}, {transform:'rotateY(180deg)'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
   cxSnd(() => { noise({f:2400, dur:.08, vol:.12}); tone({f:520, type:'triangle', dur:.12, vol:.05, delay:.3}); });
 }
-function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip,.cxbig,.cxlink,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); modeEl.querySelectorAll('#cxOrd > span').forEach(e => { e.style.opacity = ''; }); }
+function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip,.cxbig,.cxlink,.cxfan,.cxfw,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); modeEl.querySelectorAll('#cxOrd > span').forEach(e => { e.style.opacity = ''; }); const fo = modeEl.querySelector('.cxfocus'); if (fo) fo.style.opacity = ''; }
 /* veredito (mesma linguagem do Adedonha): o carimbo cai grande no meio da carta com uma onda,
    depois assenta no canto. Vale: a carta pula, faíscas verdes e uma moeda voa até quem respondeu.
    Não vale: tremida, clarão vermelho, risco e o carimbo cai pesado levantando poeira. */
@@ -4238,6 +4269,7 @@ function cxMatch(cur, fresh){
   const g = G.groups[cur.gi], who = [...(g ? g.who : []), cur.id], n = who.length;
   const front = $('#cxFront'); front.classList.add('matched');
   if (!fresh) return;
+  if (G.cfg.mfx === 'fan') return cxMatchFan(cur, who);
   const stage = $('#cxStage'), fc = $('#cxFc'); if (!stage || !fc) return;
   const sr = stage.getBoundingClientRect(), cr = fc.getBoundingClientRect(), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
   const big = n >= 3, shown = who.slice(-6), m = shown.length, z = m <= 3 ? 46 : m <= 4 ? 40 : 34, live = [];
@@ -4273,12 +4305,11 @@ function cxMatch(cur, fresh){
     const fl = add(document.createElement('div')); fl.className = 'cxflash'; fl.style.setProperty('--sx', cx + 'px'); fl.style.setProperty('--sy', (cy - 30) + 'px');
     fl.animate([{opacity:0}, {opacity:1, offset:.15}, {opacity:0}], {duration: big ? 1000 : 750, easing:'ease-out', fill:'forwards'});
     stage.animate(big ? [{transform:'none'}, {transform:'translate(-6px,3px)'}, {transform:'translate(6px,-3px)'}, {transform:'translate(-3px,2px)'}, {transform:'none'}] : [{transform:'none'}, {transform:'translate(-3px,2px)'}, {transform:'translate(3px,-1px)'}, {transform:'none'}], {duration: big ? 380 : 280});
-    const lk = add(document.createElement('div')); lk.className = 'cxlink'; lk.innerHTML = n >= 3 ? '×' + n : svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>', 2.6);
+    const lk = add(document.createElement('div')); lk.className = 'cxlink'; lk.innerHTML = svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>', 2.6);
     lk.style.left = cx + 'px'; lk.style.top = (cy - 30 + z * .42) + 'px';
     lk.animate([{opacity:0, transform:'scale(0) rotate(-90deg)'}, {opacity:1, transform:'scale(1.3)', offset:.6}, {opacity:1, transform:'none'}], {duration:420, delay:120, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
     const st = add(document.createElement('div')); st.className = 'cxmt in'; st.style.setProperty('--sx', cx + 'px'); st.style.setProperty('--sy', (cy + 32) + 'px');
-    const phrase = n === 2 ? '' : n === 3 ? 'três mentes iguais!' : 'telepatia coletiva!';
-    st.innerHTML = `<div class="ttl">${'MATCH!'.split('').map(ch => `<i>${ch}</i>`).join('')}</div>${phrase ? `<div class="x">${phrase}</div>` : ''}`;
+    st.innerHTML = cxTitle(n);
     st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(30px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-6px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay:80 + i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
     const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(.5)'}, {opacity:1, transform:'scale(1.1)', offset:.5}, {opacity:1, transform:'none'}], {duration:400, delay:420, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
     cxConfetti(stage, cx, cy - 30, big ? 40 : 26, big ? 170 : 130);
@@ -4296,6 +4327,74 @@ function cxMatch(cur, fresh){
     cxSnd(() => shown.forEach((_, i) => tone({f:1568, type:'sine', dur:.1, vol:.04, delay:.5 + i * .04})));
   });
   later(cxMatchMs(n) - 150, finish);
+}
+/* MATCH (Leque de cartas): as cartas de quem já tinha dado a mesma resposta sobem da lista para trás da
+   carta nova, o leque abre mostrando o dono de cada uma, tudo fica dourado com o título, e cada carta solta
+   a moeda (+2) para o seu dono. Com 4 ou mais, a palavra vai para cima e as cartas mostram só quem escreveu.
+   Até 6 cartas no leque (as demais só recebem a moeda). Tocar pula. */
+function cxMatchFan(cur, who){
+  const stage = $('#cxStage'), focus = stage && stage.querySelector('.cxfocus'); if (!focus) return;
+  const n = who.length, shown = who.slice(-6), m = shown.length, comp = m >= 4, live = [];
+  const add = el => { stage.appendChild(el); live.push(el); return el; };
+  const W = stage.clientWidth, H = stage.clientHeight, cw = comp ? 100 : 132;
+  const ansOf = id => String(((G.ans || {})[id] || [])[G.pi] || '').trim() || cur.t;
+  const fs = t => t.length > 18 ? 14 : t.length > 11 ? 16 : 19;
+  const cards = shown.map((id, i) => { const e = add(document.createElement('div')); const t = ansOf(id);
+    e.className = 'cxfan' + (comp ? ' c' : '') + (m >= 5 ? ' c5' : ''); e.style.zIndex = 6 + i;
+    e.innerHTML = `<em class="p2">+2</em>${avChip(id)}<span>${esc(gName(id))}</span>${comp ? '' : `<b style="font-size:${fs(t)}px">${esc(t)}</b>`}`; return e; });
+  let wd = null; if (comp){ wd = add(document.createElement('div')); wd.className = 'cxfw'; wd.textContent = cur.t; }
+  const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
+  const sp = Math.min(12, 36 / Math.max(1, m - 1)), sc = m <= 2 ? .96 : m === 3 ? .86 : m === 4 ? .84 : m === 5 ? .78 : .72;
+  const step = m < 2 ? 0 : Math.min(104, (W - 76 - cw * sc) / (m - 1));
+  // a escala gira em torno de um ponto bem abaixo da carta (para o leque): compensa a descida
+  const dy = -(1 - sc) * (comp ? 88 * 1.6 : 112 * 1.4);
+  const pos = i => ({x: (i - (m - 1) / 2) * step, r: (i - (m - 1) / 2) * sp, y: Math.abs(i - (m - 1) / 2) * 6 + dy});
+  const T = (p, k) => `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${k})`;
+  const stack = i => `translate(0,6px) rotate(${(i - (m - 2) / 2) * 3}deg) scale(.9)`;
+  let fin = false;
+  const finish = () => { if (fin) return; fin = true; modeEl.removeEventListener('pointerdown', skip); live.forEach(e => e.remove()); focus.getAnimations().forEach(a => a.cancel()); focus.style.opacity = ''; };
+  const skip = e => { if (e.target.closest('.mf')) return; finish(); };
+  setTimeout(() => { if (!fin) modeEl.addEventListener('pointerdown', skip); }, 300);
+  const later = (ms, f) => setTimeout(() => { if (!fin && stage.isConnected) f(); }, ms);
+  // a carta do palco vira a última do leque
+  focus.style.opacity = '0'; focus.animate([{opacity:1}, {opacity:0}], {duration:180});
+  cards.forEach((c, i) => { c.style.transform = i < m - 1 ? stack(i) : 'none'; if (i < m - 1) c.style.opacity = '0'; });
+  cards[m - 1].animate([{opacity:0, transform:'scale(1.12)'}, {opacity:1, transform:'none'}], {duration:220, easing:'ease-out'});
+  // 1) as anteriores sobem de baixo (vindas da lista) para trás da nova
+  cards.slice(0, -1).forEach((c, i) => c.animate([{opacity:0, transform:`translate(0,${H}px) scale(.5)`}, {opacity:1, transform:stack(i)}], {duration:460, delay:200 + i * 70, easing:'cubic-bezier(.3,1.2,.5,1)', fill:'forwards'}));
+  cxSnd(() => cards.forEach((_, i) => tone({f:440 + i * 110, type:'triangle', dur:.1, vol:.04, delay:.2 + i * .07})));
+  // 2) o leque abre: cada carta mostra seu dono; tudo fica dourado
+  const open = 660 + m * 70, gold = open + 380;
+  later(open, () => cards.forEach((c, i) => { c.style.opacity = '1'; c.animate([{transform: i < m - 1 ? stack(i) : 'none'}, {transform:T(pos(i), sc)}], {duration:480, easing:'cubic-bezier(.3,1.35,.5,1)', fill:'forwards'}); }));
+  later(gold, () => {
+    if (wd) wd.animate([{opacity:0, transform:'translateX(-50%) scale(.6)'}, {opacity:1, transform:'translateX(-50%) scale(1.1)', offset:.6}, {opacity:1, transform:'translateX(-50%)'}], {duration:380, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
+    cards.forEach((c, i) => later(i * 90, () => { c.classList.add('gold'); c.querySelector('.mav').animate([{transform:'none'}, {transform:'scale(1.25)', offset:.5}, {transform:'none'}], {duration:360, easing:'cubic-bezier(.2,1.5,.4,1)'}); }));
+    const fl = add(document.createElement('div')); fl.className = 'cxflash'; fl.style.setProperty('--sx', W / 2 + 'px'); fl.style.setProperty('--sy', H * .5 + 'px');
+    fl.animate([{opacity:0}, {opacity:1, offset:.2}, {opacity:0}], {duration:900, fill:'forwards'});
+    const st = add(document.createElement('div')); st.className = 'cxmt fan'; st.innerHTML = cxTitle(n);
+    st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(24px) scale(.3) rotate(${i % 2 ? 20 : -20}deg)`}, {opacity:1, transform:'translateY(-5px) scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:360, delay:i * 40, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
+    const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(2.4) rotate(-10deg)'}, {opacity:1, transform:'scale(.92)', offset:.7}, {opacity:1, transform:'none'}], {duration:340, delay:320, easing:'cubic-bezier(.5,0,.75,0)', fill:'both'});
+    if (n >= 3) stage.animate([{transform:'none'}, {transform:'translate(-4px,2px)'}, {transform:'translate(4px,-2px)'}, {transform:'none'}], {duration:300});
+    cxConfetti(stage, W / 2, H * .45, n >= 3 ? 36 : 26, n >= 3 ? 150 : 120);
+    cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
+    if (navigator.vibrate) try{ navigator.vibrate(n >= 3 ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
+  });
+  // 3) cada carta solta a moeda para o seu dono, em sequência
+  const coins = gold + 700, sr = () => stage.getBoundingClientRect();
+  cards.forEach((c, i) => later(coins + i * 140, () => {
+    const r = c.getBoundingClientRect(), s0 = sr();
+    c.querySelector('.p2').animate([{opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
+    cxCoin(stage, r.left - s0.left + r.width / 2, r.top - s0.top + 26, shown[i], 0, '+2');
+  }));
+  who.filter(id => !shown.includes(id)).forEach((id, k) => later(coins + m * 140 + k * 80, () => cxCoin(stage, W / 2, H / 2, id, 0, '+2')));
+  // 4) o leque se fecha de volta na carta do palco
+  const end = coins + (m - 1) * 140 + 870;
+  later(end, () => {
+    live.forEach(e => { if (!e.classList.contains('cxfan')) e.animate([{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'}); });
+    cards.forEach((c, i) => c.animate([{transform:T(pos(i), sc), opacity:1}, {transform:'scale(.9)', opacity:0}], {duration:300, easing:'cubic-bezier(.5,0,.7,.4)', fill:'forwards'}));
+    focus.style.opacity = ''; focus.animate([{opacity:0, transform:'scale(.94)'}, {opacity:1, transform:'none'}], {duration:300, delay:120, easing:'cubic-bezier(.2,1.3,.4,1)', fill:'backwards'});
+  });
+  later(end + 350, finish);
 }
 /* avatar da fila pula e mostra o ganho */
 function cxPip(av, txt){
@@ -5122,7 +5221,7 @@ function loungeInfo(mode){
         ['rep', 'rep', cfg.rep === 'free' ? `Pode ${B('repetir')} a mesma conexão em pares diferentes` : `Cada conexão ${B('vale uma vez')} por jogador na partida`],
         ['vote', 'vote', cfg.vote === 'contest' ? `A resposta vale se a maioria ${B('não contestar')} em 5 s` : `Votação ${B('Vale / Não vale')} a cada resposta revelada`],
         ['rev', 'eye', cfg.rev === 'tap' ? `${B('Cada um revela')} a sua resposta na vez` : `Revelação ${B('automática')}, uma resposta depois da outra`],
-        ['lay', 'list', cfg.lay === 'one' ? `Escrita ${B('um par por vez')}, com palavras grandes` : `Escrita ${B('em lista')}, os 10 pares juntos`]]};
+        ['lay', 'list', cfg.lay === 'hand' ? `Escrita ${B('um par por vez')}, em cartas` : cfg.lay === 'one' ? `Escrita ${B('um par por vez')}, com palavras grandes` : `Escrita ${B('em lista')}, os 10 pares juntos`]]};
   }
   if (mode === 'fluxo'){
     const rm = revModeNow(), rv = rvlNow();
