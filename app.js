@@ -176,6 +176,7 @@ const FONTS = {
   xmas:{l:'Natalina',      f:"'Mountains of Christmas',Georgia,serif", w:700, lh:1.08},
   didone:{l:'Didone',      f:"'Abril Fatface',Georgia,serif", w:400, lh:1.08},
   matrix:{l:'Matriz 5×7',  f:"'Silkscreen','Courier New',monospace", w:400, lh:1.15, ledOnly:true},
+  matrixb:{l:'Matriz grossa', f:"'Silkscreen','Courier New',monospace", w:700, lh:1.15, ledOnly:true},
 };
 const THEMES = {
   lousa:{l:'Quadro', font:'grotesk', glow:0, upper:false, intro:'pop', trans:'spin', v:[
@@ -319,6 +320,7 @@ const V = () => { const t = T(); return t.v[P().variant] || t.v[0]; };
 const Eo = (p, k) => { if (p[k] != null) return p[k]; const t = THEMES[p.theme] || THEMES.lousa, v = t.v[p.variant] || t.v[0]; if (v[k] != null) return v[k]; return t[k]; };
 const E = k => Eo(P(), k);
 const isLed = () => T().r === 'led';
+const isMx = () => /^matrix/.test(E('font'));
 
 let mode = 'text', presenting = false, editing = false, presentAt = 0;
 const hist = {};
@@ -488,7 +490,30 @@ $('#gameBtn').innerHTML = svg('<rect x="3.5" y="3.5" width="17" height="17" rx="
 $('#settingsBtn').innerHTML = svg(UI.sliders, 1.8) + '<span>Ajustes</span>';
 $('#moreBtn').innerHTML = svg('<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>', 1.6);
 const moreMenu = $('#moreMenu');
-function toggleMore(on){ moreMenu.hidden = !(nz(on, moreMenu.hidden)); $('#moreBtn').classList.toggle('on', !moreMenu.hidden); }
+// abrir e fechar animados (antes ele sumia de uma vez ao fechar)
+let moreT = 0;
+function toggleMore(on){
+  const show = nz(on, moreMenu.hidden || moreMenu.classList.contains('out'));
+  clearTimeout(moreT);
+  $('#moreBtn').classList.toggle('on', show);
+  if (show){ moreMenu.classList.remove('out'); moreMenu.hidden = false; renderSchemeRow(); return; }
+  if (moreMenu.hidden) return;
+  moreMenu.classList.add('out');
+  moreT = setTimeout(() => { moreMenu.hidden = true; moreMenu.classList.remove('out'); }, document.body.classList.contains('fxlite') ? 0 : 170);
+}
+/* cores da interface direto no menu: automático, claro ou escuro */
+const SCHEME_IC = {auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', light:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>', dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'};
+function renderSchemeRow(){
+  const cur = S.g.scheme === 'light' || S.g.scheme === 'dark' ? S.g.scheme : 'auto';
+  const row = $('#schemeRow'), old = row.querySelectorAll('[data-v]');
+  if (old.length){ old.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur)); return; } // só move a pílula
+  setHTML(row, `<span class="ms-lb">Cores</span><div class="seg" data-seg="mscheme">${[['auto','Auto'],['light','Claro'],['dark','Escuro']].map(([v, l]) => `<button class="press" data-v="${v}" ${pressed(v === cur)} aria-label="Cores: ${l}">${svg(SCHEME_IC[v], 1.8)}<span>${l}</span></button>`).join('')}</div>`);
+}
+$('#schemeRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  S.g.scheme = b.dataset.v; save(); applyTheme(); renderSchemeRow();
+  if (win === 'settings') syncSheet();
+});
 $('#moreBtn').addEventListener('click', e => { e.stopPropagation(); toggleMore(); });
 moreMenu.addEventListener('click', e => { if (e.target.closest('.mi') && e.target.closest('.mi').id !== 'muteBtn' && e.target.closest('.mi').id !== 'secretBtn') toggleMore(false); });
 document.addEventListener('pointerdown', e => { if (!moreMenu.hidden && !e.target.closest('#moreMenu,#moreBtn')) toggleMore(false); }, true);
@@ -501,6 +526,7 @@ function applyTheme(anim){
   const p = P(), t = T(), v = V();
   board.dataset.theme = p.theme;
   board.classList.toggle('flat', !p.texture);
+  board.classList.toggle('nomargin', p.theme === 'caderno' && !!p.noMargin);
   const ink = E('ink'), bg = E('bg');
   board.style.setProperty('--ink', ink);
   board.style.setProperty('--bg', bg);
@@ -551,7 +577,7 @@ function frame(phys){
   const nameSpace = (p.showName ? ns * 2.4 : 0) + (timerLine ? ns * (p.showName ? 1.5 : 2.4) : 0);
   // temas com moldura, margem ou faixa reservam esse espaço (nome, texto e cronômetro ficam por dentro)
   const tp = (THEMES[p.theme] || {}).pad || {};
-  const L0 = W*(tp.l || 0), R0 = W*(tp.r || 0), T0 = Hh*(tp.t || 0), B0 = Hh*(tp.b || 0);
+  const L0 = W*(p.theme === 'caderno' && p.noMargin ? 0 : tp.l || 0), R0 = W*(tp.r || 0), T0 = Hh*(tp.t || 0), B0 = Hh*(tp.b || 0);
   const nameTop = T0 + Math.max(10, side*.55);
   const x = L0 + side, y = T0 + side + nameSpace;
   return {ns, nameTop, x, y, w: Math.max(10, W - x - R0 - side), h: Math.max(10, Hh - y - B0 - side - nameSpace*.4), right: R0};
@@ -564,7 +590,7 @@ const inThemeSheet = () => document.body.classList.contains('settings') && /^(th
 /* reinicia a animação de uma classe sem forçar layout (sem o truque do offsetWidth) */
 function replay(el, cls){ el.classList.remove(cls); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add(cls))); }
 // nos ajustes de tema o exemplo aparece também no modo desenho (se o quadro ainda não tem traços), para ver a letra do tema
-function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && (mode === 'text' || (inThemeSheet() && !p.strokes.length))) ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && E('font') === 'matrix' ? SAMPLE_MX : SAMPLE) : ''; }
+function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && (mode === 'text' || (inThemeSheet() && !p.strokes.length))) ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && isMx() ? SAMPLE_MX : SAMPLE) : ''; }
 const isSample = () => !P().text.trim() && !!shownText();
 
 /* ================= render geral ================= */
@@ -642,7 +668,7 @@ function alignRuling(f, fs){
   const sc = bg.offsetHeight / br.height, k = txt.offsetHeight ? tr.height / txt.offsetHeight * sc : sc;
   const L = fs * f.lh * k, gm = glyphMetrics(f), a = gm.fA * fs / 100 * k, d = gm.fD * fs / 100 * k;
   const base = (tr.top - br.top) * sc + (L - (a + d)) / 2 + a;
-  const n = Math.max(1, Math.round(L / 34)), rp = L / n;
+  const n = Math.max(1, Math.round(L / ({wide:48, fine:24}[P().ruling] || 34))), rp = L / n;
   board.style.setProperty('--rp', rp.toFixed(2) + 'px');
   board.style.setProperty('--ro', (((base + 1) % rp + rp) % rp).toFixed(2) + 'px');
 }
@@ -657,14 +683,19 @@ function glyphMetrics(f, text){
   const fA = m.fontBoundingBoxAscent || 90, fD = m.fontBoundingBoxDescent || 25;
   return {aA, aD, fA, fD, gh: Math.max(10, aA + aD)};
 }
-function rollBox(fr){ return P().rollTight ? {y:0, h:bh} : {y:fr.y, h:fr.h}; }
+// faixa do letreiro: com o quadro em pé, a altura fica limitada a meia largura (senão cabe uma letra por vez)
+function rollBox(fr){
+  const y = P().rollTight ? 0 : fr.y, H = P().rollTight ? bh : fr.h, W = P().rollTight ? bw : fr.w, h = Math.min(H, W * .5);
+  return {y: y + (H - h) / 2, h};
+}
 const rollPxPerSec = size => size * (.35 + .3 * P().rollSpeed);
 function rollLine(raw, sample){ if (raw == null){ raw = shownText(); sample = isSample(); } const t = raw.trim().replace(/\s*\n\s*/g, '   ·   '); return E('upper') ? t.toUpperCase() : t; }
 function renderTicker(fr){
   const p = P(), f = FONTS[E('font')], rb = rollBox(fr);
   styleText(tick, f);
   tick.style.lineHeight = '1';
-  Object.assign(tickBox.style, {left:'0px', top:rb.y+'px', width:bw+'px', height:rb.h+'px'});
+  // a caixa cobre o quadro todo (o brilho das letras não é cortado numa faixa); as letras vão para o centro da faixa
+  Object.assign(tickBox.style, {left:'0px', top:'0px', width:bw+'px', height:bh+'px'});
   const line = rollLine();
   tick.textContent = line;
   const gm = glyphMetrics(f, line);
@@ -673,7 +704,7 @@ function renderTicker(fr){
   setOutline(size);
   // centraliza as letras (e não a caixa da linha) na altura disponível
   const k = size/100, half = (size - (gm.fA + gm.fD)*k)/2;
-  const dy = size/2 - (half + gm.fA*k - (gm.aA - gm.aD)*k/2);
+  const dy = size/2 - (half + gm.fA*k - (gm.aA - gm.aD)*k/2) + (rb.y + rb.h/2 - bh/2);
   const tw = tick.scrollWidth, dist = bw + tw;
   tickAnim = tick.animate([{transform:`translate(${bw}px, ${dy}px)`},{transform:`translate(${-tw}px, ${dy}px)`}], {duration: dist/rollPxPerSec(size)*1000, iterations: Infinity});
 }
@@ -846,14 +877,16 @@ function matrixPlan(fr, p, m){
     if (!best || pt > best.pt + .01) best = {pt, lines};
     if (cw < mw) mw = cw;
   }
-  const k = Math.floor(best.pt / base);
-  if (k >= 1) return {pitch: base, fit: {k, lines: best.lines, start, end}};
-  return {pitch: Math.max(3, best.pt), fit: {k: 1, lines: best.lines, start, end}};
+  // k pontos por pixel da letra; o passo dos pontos se ajusta um pouco (±1/3) para a frase ocupar a área toda,
+  // em vez de sobrar até metade da largura quando a conta não fecha num número inteiro de pontos
+  const k = Math.max(1, Math.round(best.pt / base));
+  return {pitch: Math.max(3, best.pt / k), fit: {k, lines: best.lines, start, end}};
 }
 function renderLED(fr){
   const p = P(), m = Math.min(bw, bh);
   const N = {low:30, med:46, high:66}[p.ledDensity] || 46;
-  const plan = E('font') === 'matrix' ? matrixPlan(fr, p, m) : null;
+  MXB = E('font') === 'matrixb';
+  const plan = isMx() ? matrixPlan(fr, p, m) : null;
   const pitch = plan ? plan.pitch : Math.max(4, m / N);
   const cols = Math.floor(bw / pitch), rows = Math.floor(bh / pitch);
   const ox = (bw - cols*pitch)/2, oy = (bh - rows*pitch)/2;
@@ -876,7 +909,7 @@ function renderLED(fr){
   const sample = isSample();
   const raw = shownText();
   const text = E('upper') ? raw.toUpperCase() : raw;
-  const f = FONTS[E('font')], useMx = E('font') === 'matrix';
+  const f = FONTS[E('font')], useMx = isMx();
   const bx = (fr.x - ox)/pitch, by = (fr.y - oy)/pitch, bW = fr.w/pitch, bH = fr.h/pitch;
   const gs = gradSpec();
   ledWrap.style.opacity = '1';
@@ -948,9 +981,11 @@ const MX = (() => {
 })();
 const MX_MARK = {'́':[0x02,0x04], '̀':[0x08,0x04], '̂':[0x04,0x0A], '̃':[0x0D,0x16], '̈':[0x00,0x0A]};
 const mxCache = new Map();
+let MXB = false; // matriz grossa: cada pixel da letra também acende o vizinho da direita (traço de 2 pontos)
 function mxGlyph(ch){
-  if (mxCache.has(ch)) return mxCache.get(ch);
-  if (ch === ' '){ const g = {rows:Array(11).fill(0), w:3, x0:0, acc:false, desc:false}; mxCache.set(ch, g); return g; }
+  const key = MXB ? '\u0001' + ch : ch;
+  if (mxCache.has(key)) return mxCache.get(key);
+  if (ch === ' '){ const g = {rows:Array(11).fill(0), w:MXB ? 4 : 3, x0:0, top:16, acc:false, desc:false}; mxCache.set(key, g); return g; }
   const d = ch.normalize('NFD'), base = d[0].toUpperCase();
   const core = MX[base] || MX[ch] || MX['?'];
   // duas linhas para o acento e uma de folga: o til e o circunflexo não encostam na letra
@@ -960,11 +995,13 @@ function mxGlyph(ch){
     if (MX_MARK[m]){ rows[0] |= MX_MARK[m][0]; rows[1] |= MX_MARK[m][1]; acc = true; }
     if (m === '̧'){ rows[10] |= 0x04; desc = true; }
   }
-  let mn = 5, mx = -1;
-  rows.forEach(r => { for (let c = 0; c < 5; c++) if (r & (16 >> c)){ mn = Math.min(mn, c); mx = Math.max(mx, c); } });
+  const W = MXB ? 6 : 5, top = 1 << (W - 1);
+  if (MXB) rows.forEach((r, i) => { rows[i] = (r << 1) | r; });
+  let mn = W, mx = -1;
+  rows.forEach(r => { for (let c = 0; c < W; c++) if (r & (top >> c)){ mn = Math.min(mn, c); mx = Math.max(mx, c); } });
   if (mx < 0){ mn = 0; mx = 2; }
-  const g = {rows, w: mx - mn + 1, x0: mn, acc, desc};
-  mxCache.set(ch, g); return g;
+  const g = {rows, w: mx - mn + 1, x0: mn, top, acc, desc};
+  mxCache.set(key, g); return g;
 }
 function mxWidth(str){ let w = 0; [...str].forEach((c, i) => { w += mxGlyph(c).w + (i ? 1 : 0); }); return w; }
 function mxLayout(text, maxW){
@@ -1001,7 +1038,7 @@ function mxDrawLine(ctx, str, x, y, k, start, end){
     for (let r = start; r < end; r++){
       const row = g.rows[r];
       if (!row) continue;
-      for (let col = 0; col < g.w; col++) if (row & (16 >> (col + g.x0))) ctx.fillRect(cx + col*k, y + (r - start)*k, k, k);
+      for (let col = 0; col < g.w; col++) if (row & (g.top >> (col + g.x0))) ctx.fillRect(cx + col*k, y + (r - start)*k, k, k);
     }
     cx += (g.w + 1) * k;
   }
@@ -2241,6 +2278,57 @@ const TABS = [['tema','Tema'],['texto','Texto'],['efeitos','Efeitos'],['fundo','
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pressed = b => `aria-pressed="${!!b}"`;
 const tg = (attr, on) => `<button class="tg" role="switch" ${attr} aria-checked="${!!on}"></button>`;
+/* temas com ajustes próprios: o botão com a chave inglesa (ao lado das variações) abre um painel por cima
+   da lista de temas. Fecha no X, tocando fora ou puxando para baixo; o quadro continua visível em cima,
+   então o texto de exemplo mostra cada ajuste na hora */
+const WRENCH = '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
+let ttOpen = false, ttT = 0;
+const ttPanel = $('#ttPanel'), ttScrim = $('#ttScrim');
+function renderTT(){
+  const tt = win === 'theme' && tab === 'tema' && THEME_TOOLS[P().theme];
+  if (!ttOpen || !tt){ ttOpen = false; ttHide(); return; }
+  clearTimeout(ttT);
+  $('#ttTitle').textContent = 'Ajustes do ' + T().l;
+  setHTML($('#ttIc'), svg(WRENCH, 2));
+  morph($('#ttBody'), tt(P()));
+  if (ttPanel.hidden || ttPanel.classList.contains('out')){
+    ttPanel.classList.remove('out'); ttScrim.classList.remove('out'); ttPanel.style.transform = ''; ttPanel.hidden = ttScrim.hidden = false;
+  }
+}
+function ttHide(){
+  if (ttPanel.hidden || ttPanel.classList.contains('out')) return;
+  ttPanel.classList.add('out'); ttScrim.classList.add('out');
+  clearTimeout(ttT); ttT = setTimeout(() => { ttPanel.hidden = ttScrim.hidden = true; ttPanel.classList.remove('out'); ttScrim.classList.remove('out'); ttPanel.style.transform = ''; }, 220);
+}
+const ttClose = () => { ttOpen = false; ttHide(); };
+// puxar o painel para baixo (pela alça ou pelo título) também fecha
+function ttDrag(){
+  let d = null;
+  ttPanel.addEventListener('pointerdown', e => { if (e.button > 0 || !e.target.closest('.ttp-grab,.ttp-head') || e.target.closest('button')) return; d = {y: e.clientY, t: e.timeStamp, id: e.pointerId, dy: 0}; try{ ttPanel.setPointerCapture(e.pointerId); }catch(_){} });
+  ttPanel.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; d.dy = Math.max(0, e.clientY - d.y); ttPanel.style.transition = 'none'; ttPanel.style.transform = `translateY(${d.dy}px)`; });
+  const end = e => { if (!d || e.pointerId !== d.id) return; const v = d.dy / Math.max(1, e.timeStamp - d.t), close = d.dy > 70 || (d.dy > 24 && v > .5); d = null; ttPanel.style.transition = ''; if (close) ttClose(); else ttPanel.style.transform = ''; };
+  ttPanel.addEventListener('pointerup', end); ttPanel.addEventListener('pointercancel', end);
+  $('#ttClose').addEventListener('click', ttClose);
+  ttScrim.addEventListener('click', ttClose);
+}
+const rollSpeedRow = p => `<div class="f-row"><span class="f-lb">Velocidade</span><span class="f-val" id="rsVal">${p.rollSpeed}</span></div>
+      <div class="f-row" style="min-height:34px"><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>`;
+const THEME_TOOLS = {
+  led: p => `
+    <div class="f-stack"><span class="f-lb">Exibição</span>${seg('anim', [['none','Parado'],['roll','Letreiro rolando']], E('anim') === 'roll' ? 'roll' : 'none')}</div>
+    ${E('anim') === 'roll' ? `<div class="f-stack"><span class="f-lb">Velocidade <b id="rsVal">${p.rollSpeed}</b></span><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>
+    <div class="f-stack"><span class="f-lb">Tamanho <b id="rzVal">${p.rollSize}%</b></span><input type="range" id="rzIn" min="30" max="100" step="1" value="${p.rollSize}" style="--p:${(p.rollSize-30)/70*100}%"></div>` : ''}
+    <div class="f-stack"><span class="f-lb">Letra</span>${seg('mxf', [['matrix','Fina'],['matrixb','Grossa']], E('font') === 'matrixb' ? 'matrixb' : isMx() ? 'matrix' : '')}</div>
+    <div class="f-stack"><span class="f-lb">Densidade</span>${seg('dens', [['low','Baixa'],['med','Média'],['high','Alta']], p.ledDensity)}</div>
+    <div class="f-stack"><span class="f-lb">Ponto</span>${seg('shape', [['round','Redondo'],['square','Quadrado']], p.ledShape)}</div>`,
+  caderno: p => `
+    <div class="f-stack"><span class="f-lb">Pauta</span>${seg('ruling', [['wide','Larga'],['med','Média'],['fine','Estreita']], p.ruling || 'med')}</div>
+    <div class="f-stack"><span class="f-lb">Margem</span>${seg('nomargin', [['0','Com margem'],['1','Sem margem']], p.noMargin ? '1' : '0')}</div>`,
+  neon: p => `
+    <div class="f-stack"><span class="f-lb">Brilho <b id="glowVal">${E('glow')}</b></span><input type="range" id="glowIn" min="0" max="100" step="1" value="${E('glow')}" style="--p:${E('glow')}%"></div>
+    <div class="f-stack"><span class="f-lb">Letreiro</span>${seg('anim', [['none','Aceso'],['flicker','Piscando'],['roll','Rolando']], ['flicker','roll'].includes(E('anim')) ? E('anim') : 'none')}</div>
+    ${E('anim') === 'roll' ? `<div class="f-stack"><span class="f-lb">Velocidade <b id="rsVal">${p.rollSpeed}</b></span><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>` : ''}`,
+};
 function seg(name, opts, cur){ return `<div class="seg" data-seg="${name}">${opts.map(([v,l]) => `<button data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`; }
 function swatchRow(list, curVal, kind){
   const c = String(curVal).toLowerCase(), inList = list.includes(c);
@@ -2296,10 +2384,11 @@ function winHTML(){
       ${S.profiles.length > 1 ? '<button class="delbtn" id="delProfile">Excluir este jogador</button>' : ''}</div>`;
   }
   if (win === 'theme' && tab === 'tema'){
-    const t = T();
+    const t = T(), tt = THEME_TOOLS[p.theme];
     return `
-    <div class="sticky"><div class="sec-t vrow">Variações · ${t.l}${themeCustomized(p, p.theme) ? '<button class="link-btn press" id="resetTheme">Personalizado · Restaurar</button>' : ''}</div><div class="vars">
+    <div class="sticky"><div class="sec-t vrow"><span>Variações · ${t.l}</span><span class="vrow-r">${themeCustomized(p, p.theme) ? '<button class="link-btn press" id="resetTheme">Restaurar</button>' : ''}${tt ? `<button class="tt-open press" id="ttBtn" aria-haspopup="dialog">${svg(WRENCH, 2)}<span>Ajustes</span></button>` : ''}</span></div><div class="vars">
       ${t.v.map((v, i) => `<button class="vcard press" data-variant="${i}" ${pressed(i === p.variant)}>${themePreview(p.theme, i, true)}<span class="lb">${v.n}</span></button>`).join('')}</div></div>
+
     <div class="sec"><div class="sec-t">Temas</div><div class="grid3">
       ${THEME_ORDER.map(k => `<button class="tcard press" data-theme-pick="${k}" ${pressed(k === p.theme)}>${themePreview(k, k === p.theme ? p.variant : 0)}<span class="lb">${THEMES[k].l}${themeCustomized(p, k) ? '<i class="tdot" aria-label="Personalizado"></i>' : ''}</span></button>`).join('')}</div></div>
     <div class="sec">${fsub('Fonte, cores, efeitos e fundo do tema escolhido ficam nas abas acima. Cada tema guarda os próprios ajustes.')}<button class="wide-btn press" id="resetTheme" style="margin-top:10px">Restaurar padrões do tema</button></div>`;
@@ -2325,8 +2414,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Animação</div><div class="opt-grid" data-seg="anim">
       ${ANIMS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === E('anim'))}>${l}</button>`).join('')}</div></div>
     ${E('anim') === 'roll' ? `<div class="sec"><div class="sec-t">Rolagem</div>
-      <div class="f-row"><span class="f-lb">Velocidade</span><span class="f-val" id="rsVal">${p.rollSpeed}</span></div>
-      <div class="f-row" style="min-height:34px"><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>
+      ${rollSpeedRow(p)}
       <div class="f-row" style="margin-top:6px"><span class="f-lb">Altura do texto</span><span class="f-val" id="rzVal">${p.rollSize}%</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="rzIn" min="30" max="100" step="1" value="${p.rollSize}" style="--p:${(p.rollSize-30)/70*100}%"></div>
       <div class="f-row" style="margin-top:6px"><span class="f-lb">Sem margem</span>${tg('data-ptg="rollTight"', p.rollTight)}</div></div>` : ''}
@@ -2356,7 +2444,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 73')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 80')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2370,6 +2458,7 @@ function syncSheet(fade){
   if (fade && sheetBody.scrollTop) sheetBody.scrollTop = 0;
   sheetBody.innerHTML = win === 'room' ? gameHTML() : winHTML();
   afterGameRender();
+  renderTT();
   // conteúdo novo: com a classe já presente, os elementos novos animam sozinhos (sem forçar layout)
   if (fade) sheetBody.classList.add('fade');
   else {
@@ -2391,14 +2480,14 @@ function openSheet(w, gt){
   win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player'); syncSheet(true); render();
   if (w !== 'room') modeMin = modeMin || !!G; renderMode();
 }
-function closeSheet(){ document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+function closeSheet(){ ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
   announceMe(); }
 /* cada tema guarda os próprios ajustes: trocar de tema mostra o padrão dele (ou o que você já ajustou nele) */
-const OVK = ['font','ink','bg','glow','anim','upper','outline','shadow','gradOn','grad','texture'];
-const ovDefaults = () => ({font:null, ink:null, bg:null, glow:null, anim:null, upper:null, outline:false, shadow:false, gradOn:false, texture:true, grad:{stops:GRADS[0].s.slice(), dir:'h', anim:false, preset:0, speed:3}});
+const OVK = ['font','ink','bg','glow','anim','upper','outline','shadow','gradOn','grad','texture','ruling','noMargin'];
+const ovDefaults = () => ({font:null, ink:null, bg:null, glow:null, anim:null, upper:null, outline:false, shadow:false, gradOn:false, texture:true, ruling:null, noMargin:false, grad:{stops:GRADS[0].s.slice(), dir:'h', anim:false, preset:0, speed:3}});
 function themeCustomized(p, key){
   const src = key === p.theme ? p : (p.tc && p.tc[key]);
   if (!src) return false;
@@ -2416,7 +2505,7 @@ function switchTheme(p, key){
 function resetTheme(p){ Object.assign(p, ovDefaults()); if (p.tc) delete p.tc[p.theme]; }
 
 let delArmed = 0;
-sheetBody.addEventListener('click', e => {
+function sheetClick(e){
   const t = e.target.closest('button'); if (!t) return;
   if ((win === 'room' || win === 'settings') && gameClick(t)) return;
   const dk = Object.keys(t.dataset)[0];
@@ -2436,6 +2525,7 @@ sheetBody.addEventListener('click', e => {
     S.profiles = S.profiles.filter(q => q.id !== p.id); switchProfile(S.profiles[0].id); return;
   }
   if (t.id === 'resetTheme'){ resetTheme(p); changed(true); return; }
+  if (t.id === 'ttBtn'){ ttOpen = true; renderTT(); return; }
   if ('icon' in d){ p.icon = d.icon || null; changed(); return; }
   if (d.accent){ p.accent = d.accent; changed(); return; }
   if (d.themePick){ if (d.themePick !== p.theme){ switchTheme(p, d.themePick); changed(true); } return; }
@@ -2451,7 +2541,7 @@ sheetBody.addEventListener('click', e => {
   if (sg && d.v){
     const k = sg.dataset.seg, v = d.v;
     if (k === 'anim') p.anim = v; else if (k === 'align') p.align = v; else if (k === 'dens') p.ledDensity = v;
-    else if (k === 'shape') p.ledShape = v; else if (k === 'rot'){ S.g.rotDir = v; applyLay(); }
+    else if (k === 'shape') p.ledShape = v; else if (k === 'mxf') p.font = v; else if (k === 'ruling') p.ruling = v; else if (k === 'nomargin') p.noMargin = v === '1'; else if (k === 'rot'){ S.g.rotDir = v; applyLay(); }
     else if (k === 'gmode') p.gradOn = v === 'grad';
     else if (k === 'trans'){ p.trans = v; setTimeout(previewTrans, 60); }
     else if (k === 'dur') S.g.timerDur = +v;
@@ -2480,10 +2570,13 @@ sheetBody.addEventListener('click', e => {
     }
     changed();
   }
-});
+}
+sheetBody.addEventListener('click', sheetClick);
+ttPanel.addEventListener('click', e => { if (e.target.closest('#ttBody')) sheetClick(e); });
+ttDrag();
 sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); });
 sheetBody.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fold === 't') foldT = e.target.open; }, true);
-sheetBody.addEventListener('input', e => {
+function sheetInput(e){
   const t = e.target, p = P();
   if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); const mc = sheetBody.querySelector('.me-sec'); if (mc){ mc.style.setProperty('--c', t.value); mc.style.setProperty('--oc', lum(t.value) > .78 ? '#161616' : '#fff'); } save(); applyTheme(); announceMe(); return; }
   if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = t.value; save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = t.value || 'Jogador'; const av = $('#meAv'); if (av && !p.icon) av.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); const nn = sheetBody.querySelector('.icon-pick .none'); if (nn) nn.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); announceMe(); return; }
@@ -2500,7 +2593,9 @@ sheetBody.addEventListener('input', e => {
     save(); applyTheme(); return;
   }
   if (t.dataset.custom){ p[t.dataset.custom] = t.value; t.parentNode.style.setProperty('--c', t.value); save(); applyTheme(); }
-});
+}
+sheetBody.addEventListener('input', sheetInput);
+ttPanel.addEventListener('input', sheetInput);
 sheetBody.addEventListener('change', e => { if (e.target.id === 'volIn') sfx('key'); if (e.target.dataset.custom || e.target.dataset.gstop != null) syncSheet(); });
 sheetBody.addEventListener('keydown', e => { if (e.target.id === 'nameIn' && e.key === 'Enter') e.target.blur(); });
 $('#themeBtn').addEventListener('click', () => openSheet('theme'));
@@ -2514,7 +2609,7 @@ $('#doneBtn').addEventListener('click', closeSheet);
 (() => {
   const sh = $('#sheet'); let d = null;
   sh.addEventListener('pointerdown', e => {
-    if (innerWidth >= 900 || e.button > 0 || e.target.closest('button,input,textarea,label,select,.tabs,.sheet-body')) return;
+    if (innerWidth >= 900 || e.button > 0 || e.target.closest('button,input,textarea,label,select,.tabs,.sheet-body,.ttp,.ttp-scrim')) return;
     d = {y: e.clientY, t: e.timeStamp, id: e.pointerId, dy: 0};
     try{ sh.setPointerCapture(e.pointerId); }catch(_){}
   });
@@ -2836,9 +2931,9 @@ function fitTextEl(el, W, H, lh, ov){
 function renderMini(host, sp){
   const t = THEMES[sp.theme] || THEMES.lousa, v = t.v[sp.variant] || t.v[0];
   const ink = Eo(sp, 'ink'), bg = Eo(sp, 'bg'), f = FONTS[Eo(sp, 'font')] || FONTS.grotesk;
-  host.innerHTML = `<div class="mini${sp.texture === false ? ' flat' : ''}" data-theme="${sp.theme}" style="--bg:${bg};--ink:${ink};--c1:${v.c1 || ink};--c2:${v.c2 || ink};--c3:${v.c3 || ink};--hl:${lum(bg) > .4 ? '.55' : '.035'};background:${bg}"><span class="bgfx"></span><span class="noise"></span><span class="scan"></span><canvas></canvas><p class="mtxt"></p></div>`;
+  host.innerHTML = `<div class="mini${sp.texture === false ? ' flat' : ''}${sp.theme === 'caderno' && sp.noMargin ? ' nomargin' : ''}" data-theme="${sp.theme}" style="--bg:${bg};--ink:${ink};--c1:${v.c1 || ink};--c2:${v.c2 || ink};--c3:${v.c3 || ink};--hl:${lum(bg) > .4 ? '.55' : '.035'};background:${bg}"><span class="bgfx"></span><span class="noise"></span><span class="scan"></span><canvas></canvas><p class="mtxt"></p></div>`;
   const mini = host.firstChild, W = mini.clientWidth || 160, Hh = mini.clientHeight || 213;
-  const tpad = t.pad || {}, pad = Math.min(W, Hh) * .08 + Math.max((tpad.l || 0) * W, (tpad.r || 0) * W, (tpad.t || 0) * Hh, (tpad.b || 0) * Hh);
+  const tpad = t.pad || {}, pad = Math.min(W, Hh) * .08 + Math.max((sp.theme === 'caderno' && sp.noMargin ? 0 : tpad.l || 0) * W, (tpad.r || 0) * W, (tpad.t || 0) * Hh, (tpad.b || 0) * Hh);
   const el = mini.querySelector('.mtxt');
   const text = sp.text || '';
   if (text.trim()){
@@ -3717,15 +3812,15 @@ const cxStep = (k, txt) => `<div class="mstep"><button class="sbtn press" data-c
 function conHTML(){
   const c = G, host = NET.role === 'host';
   if (c.phase === 'setup'){
-    const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
+    const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc cxh">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
     if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">O anfitrião ajusta e rola os dados</span></div>`;
     return `${cxHead('Conexões', 'preparação')}<div class="mb">
-      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b>. Para cada par, escreva algo que ligue as duas palavras. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p></div>
+      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b>. Para cada par, escreva algo que ligue as duas palavras. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p><button class="cxhelp-b press${S.g.cxHelp ? ' on' : ''}" data-cx="help" aria-expanded="${!!S.g.cxHelp}">${S.g.cxHelp ? 'Esconder explicações' : 'Como funciona cada opção'}<i>›</i></button></div>
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
         <div class="mrow"><span>Tempo</span>${host ? cxStep('time', f.time ? fmtT(f.time * 1000) : 'sem') : `<b>${f.time ? fmtT(f.time * 1000) : 'sem limite'}</b>`}</div>
         ${host ? `<div class="seg cxtq" data-seg="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Livre']].map(([v, l]) => `<button data-cxt="${v}" ${pressed(f.time === v)}>${l}</button>`).join('')}</div>` : ''}
-        <div class="mdesc">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
+        <div class="mdesc cxh">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
         ${ro('set', 'Conjunto de dados', [['rand', 'Sortear'], ['a', 'Conjunto 1'], ['b', 'Conjunto 2']])}
         ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
       </div>
@@ -3734,7 +3829,7 @@ function conHTML(){
         ${ro('rev', 'Revelação', [['auto', 'Automática'], ['tap', 'Cada um revela']])}
         ${ro('vote', 'Votação', [['live', 'Vale / Não vale'], ['contest', 'Só contestar']])}
       </div>
-      <div class="mfoot">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
+      <div class="mfoot cxh">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">Rolar os dados</button>` : `<span class="mwait">O anfitrião ajusta e rola os dados</span>`}</div>`;
   }
   if (c.phase === 'roll'){
@@ -3788,7 +3883,7 @@ function conHTML(){
 /* fases com animação própria: a tela não é refeita a cada atualização, só sincronizada */
 const cxLive = () => G && G.mode === 'con' && /roll|write|collect|reveal/.test(G.phase);
 function cxAfter(){
-  modeEl.classList.add('cxm'); modeEl.classList.toggle('cb', !!S.g.cxcb);
+  modeEl.classList.add('cxm'); modeEl.classList.toggle('cb', !!S.g.cxcb); modeEl.classList.toggle('cxhelp', !!S.g.cxHelp);
   if (G.phase === 'roll') cxRollSync();
   if (G.phase === 'write' || G.phase === 'collect') cxWriteSync();
   if (G.phase === 'reveal') cxRvSync();
@@ -4115,6 +4210,7 @@ function cxClick(e){
   if (d.cxj != null){ const j = +d.cxj; if (j !== MV.cxi) cxGo(j, j > MV.cxi ? 1 : -1); return true; }
   if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} act({t:'vote', v: +d.cxv}); return true; }
   const k = d.cx; if (!k) return false;
+  if (k === 'help'){ S.g.cxHelp = !S.g.cxHelp; save(); renderMode(); return true; }
   if (k === 'cb'){ S.g.cxcb = !S.g.cxcb; save(); modeEl.classList.toggle('cb', !!S.g.cxcb); t.classList.toggle('on', !!S.g.cxcb); return true; }
   if (k === 'prev'){ cxGo(MV.cxi - 1, -1); return true; }
   if (k === 'next'){ cxGo(MV.cxi + 1, 1); return true; }
@@ -4216,10 +4312,13 @@ function renderMode(){
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
   voteArm();
   if (NET.role === 'host' && G && G.mode === 'con'){ cxWatch(); if (G.cur && G.cur.st === 'vote') cxVoteCheck(); }
-  if (!G || G.mode !== 'con'){ modeEl.classList.remove('cxm', 'cb'); cxClearLater(); }
+  if (!G || G.mode !== 'con'){ modeEl.classList.remove('cxm', 'cb', 'cxhelp'); cxClearLater(); }
   const show = modeOpen();
   if (modeEl.hidden !== !show && typeof refitVV === 'function') refitVV();
   modeEl.hidden = !show; if (!show) modeEl.dataset.placed = '';
+  // ao abrir uma tela de jogo, os balões que estavam no alto da lousa vão embora (cobriam o título e as abas);
+  // o que eles diziam continua no histórico da sala
+  if (show && !document.body.classList.contains('inmode')) balRows().forEach(r => { if (!r._demo) balRetire(r, true); });
   document.body.classList.toggle('inmode', show);
   // a lousa por trás da tela do modo não é desenhada (só depois que a tela terminou de entrar)
   clearTimeout(coverT); if (!show) document.body.classList.remove('covered'); else if (!document.body.classList.contains('covered')) coverT = setTimeout(() => { if (modeOpen()) document.body.classList.add('covered'); }, 450);
@@ -4324,7 +4423,7 @@ function stopHTML(){
       const shown = stopCats().map(c => c.id), rank = G.cfg.vote === 'rank';
       const yesI = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', noI = '<path d="M6 6l12 12M18 6 6 18"/>';
       body = `
-      ${host ? `<div class="cideas">${catIdeas().map(n => `<button class="press" data-idea="${esc(n)}">+ ${esc(n)}</button>`).join('')}<button class="press cmore" data-m="ideas">Outras ideias</button></div>` : ''}
+      ${host ? `<div class="cideas">${catIdeas().map(n => `<button class="press" data-idea="${esc(n)}" aria-label="Adicionar ${esc(n)}">+ ${esc(n)}</button>`).join('')}<button class="press cmore" data-m="ideas">Outras ideias ›</button></div>` : ''}
       <form class="madd" data-m="catform"><input class="txt-in" id="catIn" maxlength="40" placeholder="Sugerir categoria" autocomplete="off" enterkeyhint="send"><button class="nbtn pri press" type="submit">Sugerir</button></form>
       ${host ? `<div style="margin-top:12px">${seg('mvote', [['yn','Sim ou Não'],['rank','Mais votadas']], rank ? 'rank' : 'yn')}</div>` : ''}
       ${(() => { const st = G.cats.map(c => { const stt = catState(c), inn = shown.includes(c.id); return c.st === 'in' ? 'in' : c.st === 'out' ? 'out' : stt === 'in' ? (inn ? 'in' : 'fila') : 'out'; });
@@ -4395,7 +4494,7 @@ function stopHTML(){
     const sw = G.swap.length, need = half(n), mine = G.swap.includes(myId());
     return `${mHead('Adedonha', `rodada ${G.round + 1}`)}<div class="mb mcenter">
       <div class="mlab dlab">A letra é</div><div class="dstage" data-sig="draw|${G.letter}|${G.spin}"><div class="bigletter">${G.letter}</div></div>
-      <div class="mcats dlate">${G.final.map((c, k) => `<span style="--k:${k}">${esc(c)}</span>`).join('')}</div>
+      <ol class="mcats dlate">${G.final.map((c, k) => `<li style="--k:${k}"><i>${k + 1}</i>${esc(c)}</li>`).join('')}</ol>
       <div class="dlate dsw" data-r="dsw">${G.cfg.swapMax && G.swapped >= G.cfg.swapMax ? `<div class="f-sub">Sem trocas restantes nesta partida.</div>` : `<button class="nbtn press ${mine ? 'on' : ''}" data-m="swap">${mine ? 'Pediu troca' : 'Letra difícil? Pedir troca'} · ${sw}/${need}</button>`}
       ${G.swapped ? `<div class="f-sub">Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}${G.cfg.swapMax ? ` de ${G.cfg.swapMax}` : ''}.</div>` : ''}</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="redraw">Sortear de novo</button><button class="nbtn pri press" data-m="go">Valendo!</button>` : `<span class="mwait">Quando o anfitrião der o “valendo”, o tempo começa</span>`}</div>`;
