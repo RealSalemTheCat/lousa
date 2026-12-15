@@ -972,9 +972,15 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxctl button.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
 .cxctl button.bad{color:var(--no);border-color:color-mix(in srgb,var(--no) 50%,transparent)}
 /* votar é a ação da tela: os dois botões já vêm coloridos; o escolhido fica cheio, com contorno e um leve salto */
-.cxvb{--v:var(--ok);flex:1;height:48px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--v) 55%,transparent);background:color-mix(in srgb,var(--v) 18%,var(--panel));color:color-mix(in srgb,var(--v) 62%,var(--tx));font:800 16px var(--uif);transition:background-color .15s,border-color .15s,color .15s,transform .14s var(--spring)}
-.cxvb.no{--v:var(--no)}
-.cxvb.on{background:var(--v);border-color:var(--v);color:#141416;box-shadow:0 6px 16px -8px var(--v),inset 0 -3px 0 rgba(0,0,0,.14);transform:scale(1.02)}
+.cxvb{--v:var(--ok);position:relative;flex:1;height:50px;border-radius:15px;border:0;background:linear-gradient(135deg,color-mix(in srgb,var(--v) 72%,#fff),var(--v) 62%);color:#10130f;font:800 16.5px var(--uif);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 6px 16px -8px var(--v);transition:transform .16s var(--spring),opacity .2s,filter .2s,box-shadow .2s}
+.cxvb.no{--v:var(--no);color:#1c0a0c}
+.cxvb:active{transform:translateY(2px) scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.16),0 3px 8px -6px var(--v)}
+/* escolhido: anel por fora e um ✓; o outro recua (ainda dá para trocar o voto) */
+.cxvb.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--v),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 8px 22px -6px var(--v)}
+.cxvb.on::after{content:'✓';position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--v);font:900 12px/1 var(--uif);box-shadow:0 0 0 2px var(--v)}
+.mf:has(.cxvb.on) .cxvb:not(.on){opacity:.5;filter:saturate(.5)}
+.cxvfx{position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:15px;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--v);pointer-events:none}
+.cxvp{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--v);pointer-events:none}
 .cxm .mf{position:relative}
 .cxm .mf .cxjn{flex:none;max-width:none}
 .cxm .mf .mwait.cxl{text-align:left}
@@ -2316,3 +2322,16 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 @keyframes tr-zoom-l{from{opacity:0;transform:var(--T) scale(1.4)}to{opacity:1;transform:var(--T) scale(1)}}
 @keyframes tr-dissolve-l{from{opacity:0;transform:var(--T) scale(1.04)}to{opacity:1;transform:var(--T)}}
 @keyframes tr-spin-l{0%{opacity:0;transform:var(--T0) translateY(9%) rotate(-9deg) scale(.74)}40%{opacity:1}70%{transform:var(--T) rotate(.7deg) scale(1.012)}100%{transform:var(--T)}}
+
+/* match (Encontro): avatares que descem da fila, elo dourado e título dentro do palco */
+.cxbig{position:absolute;left:0;top:0;width:var(--z);height:var(--z);margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);pointer-events:none;will-change:transform}
+.cxbig .mav{width:100%;height:100%;font-size:calc(var(--z) * .38);box-shadow:0 0 0 3px var(--panel2),0 8px 18px -6px rgba(0,0,0,.6)}
+.cxbig .mav svg{width:58%;height:58%}
+.cxbig .cxcoin{left:auto;right:-4px;top:-4px;width:18px;height:18px;margin:0}
+.cxlink{position:absolute;z-index:14;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffe486,#ffad2a);color:#3a2205;font:800 13px var(--uif);box-shadow:0 0 0 3px var(--panel2),0 0 20px 4px rgba(255,173,42,.55);pointer-events:none}
+.cxlink svg{width:16px;height:16px}
+.cxring.gold{color:#ffc53d;border-style:solid}
+.cxstage .cxflash{z-index:5;pointer-events:none}
+.cxstage .cxmt{z-index:13;pointer-events:none}
+.cxstage .cxmt .ttl{font-size:44px}
+.cxstage .cxmt .x{margin-top:6px;padding:4px 12px;font-size:13px}

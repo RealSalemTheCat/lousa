@@ -2444,7 +2444,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 82')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 83')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3665,7 +3665,7 @@ const cxPairLbl = pi => CX_PAIRS[pi].map(cxWord).join(' + ');
 const cxKey = t => coreT(t);
 const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
 const cxSnd = f => { if (!S.g.mute && ac()) try{ f(); }catch(_){} };
-const cxMatchMs = n => 1900 + (n >= 3 ? 1000 : 0);
+const cxMatchMs = n => 3100 + (n >= 3 ? 500 : 0);
 const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live'};
 const CX_TX = {
   set:{rand:'Cada cor sorteia um dos seus dois dados na 1ª rodada; depois os dados se alternam sozinhos.', a:'Começa pelo 1º dado de cada cor.', b:'Começa pelo 2º dado de cada cor.'},
@@ -3682,7 +3682,7 @@ function cxAct(from, a, host){
   const c = G;
   if (a.t === 'cfg' && host && (c.phase === 'setup' || a.k === 'time')){ c.cfg[a.k] = a.v; }
   else if (a.t === 'start' && host && c.phase === 'setup'){
-    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null;
+    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null; c.cst = {}; c.big = null; c.table = 0;
     c.base = [0, 1, 2, 3, 4].map(() => c.cfg.set === 'a' ? 0 : c.cfg.set === 'b' ? 1 : Math.random() * 2 | 0);
     cxNewRound();
   }
@@ -3711,6 +3711,8 @@ function cxAct(from, a, host){
   gPush();
 }
 const cxClean = a => Array.from({length:10}, (_, i) => String((a || [])[i] || '').slice(0, 40));
+/* números para a retrospectiva do fim (destaques) */
+const cxSt = id => { const c = G, t = (c.cst || (c.cst = {})); return t[id] || (t[id] = {m:0, solo:0, bad:0, blank:0, vy:0, vn:0, fast:0, long:''}); };
 function cxNewRound(){
   const c = G; c.round++; c.phase = 'roll'; c.ans = {}; c.done = []; c.rt = {}; c.rs = {}; c.pi = 0; c.cur = null; c.groups = []; c.pend = false;
   c.roll = {face:[0, 1, 2, 3, 4].map(() => Math.random() * 6 | 0), n:(c.roll ? c.roll.n : 0) + 1, rr:-1, at:Date.now()};
@@ -3726,6 +3728,7 @@ function cxCollect(){
   const c = G; if (c.phase !== 'write') return;
   if (TM.run) stopTimer();
   c.phase = 'collect'; gPush();
+  if (c.done && c.done[0]) cxSt(c.done[0]).fast++;
   setTimeout(() => {
     if (!G || G.mode !== 'con' || G.phase !== 'collect') return;
     if (MV.cxa) G.ans[myId()] = cxClean(MV.cxa);
@@ -3772,7 +3775,7 @@ function cxVoteCheck(){
   if (G.cfg.vote === 'live' && (yes * 2 > N || N === 1 || yes + no >= N)){ cxDecide(yes * 2 > N || N === 1); return true; }
   return false;
 }
-function cxDecide(ok){ const cur = G.cur; if (!cur || cur.st !== 'vote') return; Object.assign(cur, {st:'verdict', ok, at:Date.now()}); gPush(); cxTimer(ok ? 1900 : 2000, cxCommit); }
+function cxDecide(ok){ const cur = G.cur; if (!cur || cur.st !== 'vote') return; cur.yes.forEach(id => { if (id !== cur.id) cxSt(id).vy++; }); cur.no.forEach(id => cxSt(id).vn++); Object.assign(cur, {st:'verdict', ok, at:Date.now()}); gPush(); cxTimer(ok ? 1900 : 2000, cxCommit); }
 function cxJoin(gi){ const cur = G.cur; Object.assign(cur, {st:'match', gi, joined:true, at:Date.now()}); gPush(); cxTimer(cxMatchMs(G.groups[gi].who.length + 1), cxCommit); }
 function cxCommit(){
   const c = G, cur = c.cur; if (!cur) return;
@@ -3784,9 +3787,13 @@ function cxCommit(){
 }
 function cxClosePair(){
   const c = G;
+  c.order.forEach(id => { if (!c.ord.includes(id)) cxSt(id).blank++; });
   for (const g of c.groups){
-    if (g.bad) continue;
+    if (g.bad){ g.who.forEach(id => cxSt(id).bad++); continue; }
     const m = g.who.length > 1;
+    g.who.forEach(id => { const st = cxSt(id); if (m) st.m++; else st.solo++; if (g.t.length > st.long.length) st.long = g.t; });
+    if (m && (!c.big || g.who.length > c.big.who.length)) c.big = {who: g.who.slice(), t: g.t, lbl: cxPairLbl(c.pi), r: c.round};
+    if (m && c.ord.length >= 3 && g.who.length === c.ord.length) c.table = (c.table || 0) + 1;
     g.who.forEach(id => { c.rt[id] = (c.rt[id] || 0) + (m ? 2 : 1); if (m) c.rs[id] = (c.rs[id] || 0) + 1; ((c.used[id] || (c.used[id] = []))).push(...(g.keys || [g.key])); });
     if (m) for (let i = 0; i < g.who.length; i++) for (let j = i + 1; j < g.who.length; j++){ const k = [g.who[i], g.who[j]].sort().join('|'); c.mates[k] = (c.mates[k] || 0) + 1; }
     if (!m && c.ord.length >= 3 && (!c.best || Math.random() < .3)) c.best = {id: g.who[0], t: g.t, pi: c.pi, r: c.round, lbl: cxPairLbl(c.pi)};
@@ -3874,7 +3881,7 @@ function conHTML(){
     const extra = `${mate && mate[1] > 1 ? `<div class="cxsoul"><span class="avs">${mate[0].split('|').map(id => avChip(id)).join('')}</span><div><b>Almas gêmeas: ${mate[0].split('|').map(id => esc(gName(id))).join(' e ')}</b><small>Deram match juntos em ${mate[1]} pares.</small></div></div>` : ''}
       ${c.best ? `<div class="cxbest">Única da rodada ${c.best.r}: <b>“${esc(c.best.t)}”</b> (${esc(gName(c.best.id))}) para ${esc(c.best.lbl)}.</div>` : ''}
       <div class="cxbest">Desempate: quem tiver mais matches ★ ganha.</div>`;
-    if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ' · ★' + x.s : ''}`})))}${extra}</div>
+    if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ' · ★' + x.s : ''}`})))}${awardsHTML(conAwards())}<div class="cxbest" style="margin-top:14px">Desempate: quem tiver mais matches ★ ganha.</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="again">Nova partida</button>` : `<span class="mwait">Boa partida!</span>`}</div>`;
     const last = c.round >= c.cfg.rounds;
     return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb"><div class="stab">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span><b class="st" data-count="${x.t}" data-from="${x.t - x.r}">${x.t}</b>${x.s ? `<sup class="cxstar">★${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
@@ -4085,6 +4092,17 @@ function cxFootPaint(){
     else if (id === me || host) h = `<span class="mwait cxl">${id === me ? 'Sua vez' : 'Vez de ' + nm(id)}<br>${c.ri + 1} de ${c.ord.length}</span><button class="nbtn pri press" data-cx="rev">${id === me ? 'Revelar a minha' : 'Revelar'}</button>`;
     else h = `<span class="mwait">Vez de ${nm(id)} revelar</span>`; }
   if (R.foot !== h){ R.foot = h; f.innerHTML = h; }
+  // voto recém-dado: o botão salta, solta uma onda e faíscas da cor dele (o rodapé acabou de ser refeito)
+  const fx = MV.cxvFx; if (fx && performance.now() - fx.at < 600){ MV.cxvFx = null; const b = f.querySelector(`[data-cxv="${fx.v}"].on`); if (b) cxVoteFx(b); }
+}
+function cxVoteFx(b){
+  b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
+  const r = document.createElement('i'); r.className = 'cxvfx'; b.appendChild(r);
+  r.animate([{opacity:.9, transform:'translate(-50%,-50%) scale(1)'}, {opacity:0, transform:'translate(-50%,-50%) scale(1.18,1.6)'}], {duration:520, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => r.remove();
+  for (let i = 0; i < 10; i++){ const p = document.createElement('i'); p.className = 'cxvp'; b.appendChild(p);
+    const a = Math.PI * 2 * i / 10 + Math.random() * .3, dx = Math.cos(a) * (b.offsetWidth * .5 + 12 + Math.random() * 14), dy = Math.sin(a) * (b.offsetHeight * .5 + 10 + Math.random() * 12);
+    p.animate([{opacity:1, transform:'translate(0,0) scale(1)'}, {opacity:0, transform:`translate(${dx}px,${dy}px) scale(.3)`}], {duration:520 + Math.random() * 200, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => p.remove(); }
+  cxSnd(() => tone({f: b.classList.contains('no') ? 330 : 660, type:'triangle', dur:.1, vol:.05}));
 }
 function cxListSync(hold){
   const c = G, host = NET.role === 'host', box = $('#cxList'), R = MV.cxr; if (!box) return;
@@ -4150,7 +4168,7 @@ function cxFlip(anim){
   fc.animate([{transform:'rotateY(0)'}, {transform:'rotateY(200deg) scale(1.06)', offset:.7}, {transform:'rotateY(180deg)'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
   cxSnd(() => { noise({f:2400, dur:.08, vol:.12}); tone({f:520, type:'triangle', dur:.12, vol:.05, delay:.3}); });
 }
-function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip').forEach(e => e.remove()); }
+function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip,.cxbig,.cxlink,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); modeEl.querySelectorAll('#cxOrd > span').forEach(e => { e.style.opacity = ''; }); }
 /* veredito (mesma linguagem do Adedonha): o carimbo cai grande no meio da carta com uma onda,
    depois assenta no canto. Vale: a carta pula, faíscas verdes e uma moeda voa até quem respondeu.
    Não vale: tremida, clarão vermelho, risco e o carimbo cai pesado levantando poeira. */
@@ -4193,7 +4211,7 @@ function cxVerdict(cur, fresh){
   }
 }
 /* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra +1 */
-function cxCoin(stage, x, y, id, delay){
+function cxCoin(stage, x, y, id, delay, txt){
   setTimeout(() => {
     const av = $(`#cxOrd [data-k="${id}"]`); if (!stage.isConnected || !av) return;
     const sr = stage.getBoundingClientRect(), ar = av.getBoundingClientRect(), tx = ar.left - sr.left + ar.width / 2, ty = ar.top - sr.top + ar.height / 2;
@@ -4201,10 +4219,7 @@ function cxCoin(stage, x, y, id, delay){
     const mx = (tx - x) * .45, my = Math.min(ty - y, 0) - 40;
     c.animate([{transform:'translate(0,0) scale(.3)', opacity:0}, {transform:'translate(0,-14px) scale(1.15)', opacity:1, offset:.18}, {transform:`translate(${mx}px,${my}px) scale(1)`, offset:.55}, {transform:`translate(${tx - x}px,${ty - y}px) scale(.55)`, opacity:1}],
       {duration:620, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => {
-      c.remove(); if (!av.isConnected) return;
-      av.animate([{transform:getComputedStyle(av).transform}, {transform:'scale(1.45)', offset:.4}, {transform:getComputedStyle(av).transform}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
-      const p = document.createElement('b'); p.className = 'pip'; p.textContent = '+1'; av.appendChild(p);
-      p.animate([{opacity:0, transform:'translate(-50%,6px) scale(.6)'}, {opacity:1, transform:'translate(-50%,-4px) scale(1.15)', offset:.3}, {opacity:0, transform:'translate(-50%,-18px)'}], {duration:900, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
+      c.remove(); if (!av.isConnected) return; cxPip(av, txt || '+1');
       cxSnd(() => tone({f:1568, type:'sine', dur:.12, vol:.05}));
     };
   }, delay);
@@ -4215,32 +4230,78 @@ function cxDust(stage, s, delay){
     const a = Math.PI * 2 * i / 12 + Math.random() * .4, dist = 34 + Math.random() * 34;
     d.animate([{opacity:0, transform:'translate(-50%,-50%) scale(.4)'}, {opacity:.9, transform:`translate(calc(-50% + ${Math.cos(a) * dist * .5}px),calc(-50% + ${Math.sin(a) * dist * .5}px)) scale(1)`, offset:.3}, {opacity:0, transform:`translate(calc(-50% + ${Math.cos(a) * dist}px),calc(-50% + ${Math.sin(a) * dist}px)) scale(.6)`}], {duration:620, delay, easing:'ease-out', fill:'both'}).onfinish = () => d.remove(); }
 }
-/* MATCH (Explosão): clarão, letras uma a uma, confete; com 3 ou mais, a tela treme e a frase fica mais tempo. Tocar pula. */
+/* MATCH (Encontro): quem deu a mesma resposta desce da fila, todos se espalham em volta da carta e correm
+   para o meio; no choque, onda e clarão dourados, o título MATCH! letra a letra e o elo entre eles.
+   Depois cada um volta para o seu lugar na fila levando a moeda (+2). Funciona com qualquer número:
+   até 6 avatares no encontro (os demais só recebem a moeda), num arco de lado a lado da carta. Tocar pula. */
 function cxMatch(cur, fresh){
-  const g = G.groups[cur.gi], n = g ? g.who.length + 1 : 2;
-  $('#cxFront').classList.add('matched');
+  const g = G.groups[cur.gi], who = [...(g ? g.who : []), cur.id], n = who.length;
+  const front = $('#cxFront'); front.classList.add('matched');
   if (!fresh) return;
-  const fx = $('#cxFx'), stage = $('#cxStage'), mr = modeEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-  const cx = sr.left - mr.left + sr.width / 2, cy = sr.top - mr.top + sr.height / 2 + 8, big = n >= 3, hold = big ? 1000 : 0, total = 1700 + hold;
-  fx.style.setProperty('--sx', cx + 'px'); fx.style.setProperty('--sy', cy + 'px');
-  const phrase = n === 2 ? '' : n === 3 ? '×3 · três mentes iguais!' : `×${n} · telepatia coletiva!`;
-  const focus = stage.querySelector('.cxfocus'), kill = () => { fx.innerHTML = ''; focus.getAnimations().forEach(a => a.cancel()); };
-  let fin = false; const finish = () => { if (fin) return; fin = true; kill(); modeEl.removeEventListener('pointerdown', skip); };
+  const stage = $('#cxStage'), fc = $('#cxFc'); if (!stage || !fc) return;
+  const sr = stage.getBoundingClientRect(), cr = fc.getBoundingClientRect(), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
+  const big = n >= 3, shown = who.slice(-6), m = shown.length, z = m <= 3 ? 46 : m <= 4 ? 40 : 34, live = [];
+  const add = el => { stage.appendChild(el); live.push(el); return el; };
+  const T = (x, y, k = 1) => `translate(${x}px,${y}px) scale(${k})`;
+  const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
+  // de onde cada um sai: o avatar na fila (ou o meio do topo, se estiver escondido no "+N")
+  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24}; const r = a.getBoundingClientRect(); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2}; });
+  // espalhados num arco de um lado a outro da carta; e o grupo final, colado no meio e um pouco acima
+  const rx = Math.min(cr.width / 2 - z * .6, 70 + 22 * m);
+  const ring = shown.map((_, i) => { const t = m === 1 ? .5 : i / (m - 1); return {x: cx - rx + t * 2 * rx, y: cy - 24 - Math.sin(Math.PI * t) * (m > 2 ? 16 : 0)}; });
+  const gap = z * .64, clu = shown.map((_, i) => ({x: cx + (i - (m - 1) / 2) * gap, y: cy - 30}));
+  const clones = shown.map((id, i) => { const e = add(document.createElement('div')); e.className = 'cxbig'; e.style.setProperty('--z', z + 'px'); e.style.zIndex = 6 + i; e.innerHTML = avChip(id); e.style.transform = T(from[i].x, from[i].y, .5); return e; });
+  const dimRow = on => shown.forEach(id => { const a = rowAv(id); if (a) a.style.opacity = on ? '.15' : ''; });
+  let fin = false;
+  const finish = () => { if (fin) return; fin = true; modeEl.removeEventListener('pointerdown', skip); live.forEach(e => e.remove()); dimRow(false); focus.getAnimations().forEach(a => a.cancel()); };
   const skip = e => { if (e.target.closest('.mf')) return; finish(); };
-  setTimeout(() => { if (!fin) modeEl.addEventListener('pointerdown', skip); }, 300); setTimeout(finish, total);
-  focus.animate([{opacity:1}, {opacity:1, offset:.05}, {opacity:.12, offset:.15}, {opacity:.12, offset:.88}, {opacity:1}], {duration:total});
-  const fl = document.createElement('div'); fl.className = 'cxflash'; fx.appendChild(fl);
-  fl.animate([{opacity:0}, {opacity:1, offset:.2}, {opacity:0}], {duration:big ? 1000 : 750, easing:'ease-out', fill:'forwards'});
-  const st = document.createElement('div'); st.className = 'cxmt';
-  st.innerHTML = `<div class="ttl">${'MATCH!'.split('').map(ch => `<i>${ch}</i>`).join('')}</div>${phrase ? `<div class="x">${phrase}</div>` : ''}<div class="who">${[...(g ? g.who : []), cur.id].map(id => avChip(id)).join('')}</div>`; fx.appendChild(st);
-  st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(40px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-8px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay:i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
-  const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(.5)'}, {opacity:1, transform:'scale(1.1)', offset:.5}, {opacity:1, transform:'none'}], {duration:400, delay:420, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
-  st.querySelector('.who').animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:300, delay:300, fill:'both'});
-  st.animate([{opacity:1}, {opacity:1, offset:.8}, {opacity:0, transform:'translate(-50%,-50%) scale(.8)'}], {duration:total, fill:'forwards'});
-  cxConfetti(fx, cx, cy, big ? 46 : 28, big ? 200 : 140);
-  if (big) stage.animate([{transform:'none'}, {transform:'translate(-5px,3px)'}, {transform:'translate(5px,-3px)'}, {transform:'translate(-3px,2px)'}, {transform:'none'}], {duration:380, delay:120});
-  cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
-  if (navigator.vibrate) try{ navigator.vibrate(big ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
+  setTimeout(() => { if (!fin) modeEl.addEventListener('pointerdown', skip); }, 300);
+  const later = (ms, f) => setTimeout(() => { if (!fin && stage.isConnected) f(); }, ms);
+  dimRow(true);
+  const focus = stage.querySelector('.cxfocus');
+  focus.animate([{opacity:1}, {opacity:.14, offset:.12}, {opacity:.14, offset:.62}, {opacity:1, offset:.78}, {opacity:1}], {duration: cxMatchMs(n) - 200});
+  // 1) descem e se espalham em volta da carta
+  clones.forEach((e, i) => e.animate([{transform:T(from[i].x, from[i].y, .5)}, {transform:T(ring[i].x, ring[i].y)}], {duration:440, delay:i * 50, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'both'}));
+  cxSnd(() => shown.forEach((_, i) => tone({f:523 + i * 120, type:'triangle', dur:.12, vol:.04, delay:i * .05})));
+  // 2) correm para o meio e se chocam
+  const hit = 560 + m * 50 + 250;
+  later(560 + m * 50, () => clones.forEach((e, i) => e.animate([{transform:T(ring[i].x, ring[i].y)}, {transform:T(cx + (clu[i].x - cx) * .55, clu[i].y, 1.12)}], {duration:250, easing:'cubic-bezier(.7,0,.9,.6)', fill:'both'})));
+  later(hit, () => {
+    clones.forEach((e, i) => e.animate([{transform:T(cx + (clu[i].x - cx) * .55, clu[i].y, 1.12)}, {transform:T(clu[i].x, clu[i].y)}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
+    const rg = document.createElement('i'); rg.className = 'cxring gold'; front.appendChild(rg); live.push(rg);
+    rg.animate([{opacity:.9, transform:'scale(.15)'}, {opacity:0, transform:'scale(1.4)'}], {duration:640, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'});
+    const fl = add(document.createElement('div')); fl.className = 'cxflash'; fl.style.setProperty('--sx', cx + 'px'); fl.style.setProperty('--sy', (cy - 30) + 'px');
+    fl.animate([{opacity:0}, {opacity:1, offset:.15}, {opacity:0}], {duration: big ? 1000 : 750, easing:'ease-out', fill:'forwards'});
+    stage.animate(big ? [{transform:'none'}, {transform:'translate(-6px,3px)'}, {transform:'translate(6px,-3px)'}, {transform:'translate(-3px,2px)'}, {transform:'none'}] : [{transform:'none'}, {transform:'translate(-3px,2px)'}, {transform:'translate(3px,-1px)'}, {transform:'none'}], {duration: big ? 380 : 280});
+    const lk = add(document.createElement('div')); lk.className = 'cxlink'; lk.innerHTML = n >= 3 ? '×' + n : svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>', 2.6);
+    lk.style.left = cx + 'px'; lk.style.top = (cy - 30 + z * .42) + 'px';
+    lk.animate([{opacity:0, transform:'scale(0) rotate(-90deg)'}, {opacity:1, transform:'scale(1.3)', offset:.6}, {opacity:1, transform:'none'}], {duration:420, delay:120, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+    const st = add(document.createElement('div')); st.className = 'cxmt in'; st.style.setProperty('--sx', cx + 'px'); st.style.setProperty('--sy', (cy + 32) + 'px');
+    const phrase = n === 2 ? '' : n === 3 ? 'três mentes iguais!' : 'telepatia coletiva!';
+    st.innerHTML = `<div class="ttl">${'MATCH!'.split('').map(ch => `<i>${ch}</i>`).join('')}</div>${phrase ? `<div class="x">${phrase}</div>` : ''}`;
+    st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(30px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-6px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay:80 + i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
+    const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(.5)'}, {opacity:1, transform:'scale(1.1)', offset:.5}, {opacity:1, transform:'none'}], {duration:400, delay:420, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+    cxConfetti(stage, cx, cy - 30, big ? 40 : 26, big ? 170 : 130);
+    cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
+    if (navigator.vibrate) try{ navigator.vibrate(big ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
+  });
+  // 3) cada um volta para a sua cadeira levando a moeda
+  const back = cxMatchMs(n) - 1150;
+  later(back, () => {
+    live.forEach(e => { if (!e.classList.contains('cxbig')) e.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'forwards'}); });
+    clones.forEach((e, i) => { const t = from[i], q = clu[i];
+      const cn = document.createElement('i'); cn.className = 'cxcoin'; e.appendChild(cn); cn.animate([{transform:'scale(0)'}, {transform:'scale(1.2)', offset:.6}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+      e.animate([{transform:T(q.x, q.y)}, {transform:T((q.x + t.x) / 2, Math.min(q.y, t.y) - 26, .8), offset:.5}, {transform:T(t.x, t.y, .52)}], {duration:540, delay:i * 40, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => { e.remove(); const a = rowAv(shown[i]); if (a){ a.style.opacity = ''; cxPip(a, '+2'); } }; });
+    who.filter(id => !shown.includes(id)).forEach((id, k) => cxCoin(stage, cx, cy, id, 120 + k * 80, '+2'));
+    cxSnd(() => shown.forEach((_, i) => tone({f:1568, type:'sine', dur:.1, vol:.04, delay:.5 + i * .04})));
+  });
+  later(cxMatchMs(n) - 150, finish);
+}
+/* avatar da fila pula e mostra o ganho */
+function cxPip(av, txt){
+  av.animate([{transform:getComputedStyle(av).transform}, {transform:'scale(1.45)', offset:.4}, {transform:getComputedStyle(av).transform}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
+  const p = document.createElement('b'); p.className = 'pip'; p.textContent = txt; av.appendChild(p);
+  p.animate([{opacity:0, transform:'translate(-50%,6px) scale(.6)'}, {opacity:1, transform:'translate(-50%,-4px) scale(1.15)', offset:.3}, {opacity:0, transform:'translate(-50%,-18px)'}], {duration:900, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
 }
 function cxConfetti(fx, x, y, n, spread, cols){
   cols = cols || ['#ffad2a', '#fff3d6', '#ff6b9a', '#4cc3ff', '#4ade80', '#a78bfa'];
@@ -4280,7 +4341,7 @@ function cxClick(e){
   if (d.cxs){ const k = d.cxs, dir = +d.d; act({t:'cfg', k, v: k === 'rounds' ? Math.max(1, Math.min(20, G.cfg.rounds + dir)) : Math.max(0, Math.min(900, G.cfg.time + dir * 30))}); return true; }
   if (d.cxt != null){ act({t:'cfg', k:'time', v: +d.cxt}); return true; }
   if (d.cxj != null){ const j = +d.cxj; if (j !== MV.cxi) cxGo(j, j > MV.cxi ? 1 : -1); return true; }
-  if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} act({t:'vote', v: +d.cxv}); return true; }
+  if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} MV.cxvFx = {v: d.cxv, at: performance.now()}; act({t:'vote', v: +d.cxv}); return true; }
   const k = d.cx; if (!k) return false;
   if (k === 'help'){ S.g.cxHelp = !S.g.cxHelp; save(); renderMode(); return true; }
   if (k === 'cb'){ S.g.cxcb = !S.g.cxcb; save(); modeEl.classList.toggle('cb', !!S.g.cxcb); t.classList.toggle('on', !!S.g.cxcb); return true; }
@@ -5249,10 +5310,32 @@ function fluxoAwards(){
     table ? {c:'#ffad2a', t:'Mesa afinada', icon:'table', who:[], d: `todo mundo pensou igual ${table} ${vez(table)}`} : null
   ]);
 }
+function conAwards(){
+  const c = G, st = c.cst || {}, ids = Object.keys(st), A = (k, cc, t, icon, d, min) => { const w = topOf(ids, id => k === 'long' ? (st[id].long || '').length : st[id][k] || 0, min); return w && {c: cc, t, icon, who:[w.id], d: d(w.v, w.id)}; };
+  const mate = Object.entries(c.mates || {}).sort((x, y) => y[1] - x[1]), m0 = mate[0], m1 = mate[1];
+  const fixed = [
+    // as histórias da partida vêm primeiro; as curiosidades por pessoa se revezam a cada jogo
+    m0 && m0[1] >= 2 && (!m1 || m1[1] < m0[1]) ? {c:'#ff5470', t:'Almas gêmeas', icon:'two', who: m0[0].split('|'), d: `deram match juntos em ${m0[1]} pares`} : null,
+    c.big && c.big.who.length >= 3 ? {c:'#ffad2a', t:'Maior match', icon:'table', who: c.big.who, d: `“${c.big.t}” para ${c.big.lbl}`} : null,
+    c.table ? {c:'#ffcf3f', t:'Mesa afinada', icon:'table', who:[], d: `todo mundo escreveu igual ${c.table} ${vez(c.table)}`} : null,
+    c.best ? {c:'#57e389', t:'Ninguém pensou nisso', icon:'star', who:[c.best.id], d: `“${c.best.t}” para ${c.best.lbl}`} : null
+  ].filter(Boolean).slice(0, 2);
+  const rest = pickAwards([
+    A('m', '#b77dff', 'Telepata', 'two', v => `deu match ${v} ${vez(v)}`, 2),
+    A('solo', '#57e389', 'Pensa diferente', 'star', v => `${v} respostas que mais ninguém deu`, 3),
+    A('bad', '#ff6b6b', 'Viajou na maionese', 'disc', v => `teve ${v} ${v === 1 ? 'resposta recusada' : 'respostas recusadas'}`),
+    A('blank', '#a8a39a', 'Deu branco', 'blank', v => `deixou ${v} ${v === 1 ? 'par' : 'pares'} sem resposta`, 2),
+    A('vn', '#ff8a3d', 'Juiz rigoroso', 'stop', v => `votou “não vale” ${v} ${vez(v)}`, 2),
+    A('vy', '#3fb6ff', 'Coração mole', 'up', v => `votou “vale” ${v} ${vez(v)}`, 3),
+    A('fast', '#ffad2a', 'Relâmpago', 'bolt', v => `terminou primeiro ${v} ${vez(v)}`),
+    A('long', '#b77dff', 'Resposta mais longa', 'long', (v, id) => `“${st[id].long}”, ${v} letras`, 12)
+  ]);
+  return [...fixed, ...rest].slice(0, 6);
+}
 function awardsHTML(list){
   if (!list.length) return '';
   return `<div class="aw-sec"><div class="aw-h">Destaques da partida</div>${list.map((a, i) => `<div class="aw" style="--c:${a.c};--d:${(5.7 + i * .18).toFixed(2)}s"><span class="aw-ic">${svg(AW_I[a.icon], 2)}</span>
-    <div class="aw-tx"><small>${a.t}</small><b>${a.who.length ? a.who.map(id => esc(gName(id))).join(' e ') : 'A mesa toda'}</b><span>${esc(a.d)}</span></div>${a.who.length ? `<span class="aw-av">${a.who.map(id => avChip(id)).join('')}</span>` : ''}</div>`).join('')}</div>`;
+    <div class="aw-tx"><small>${a.t}</small><b>${a.who.length ? a.who.map(id => esc(gName(id))).join(', ').replace(/, ([^,]*)$/, ' e $1') : 'A mesa toda'}</b><span>${esc(a.d)}</span></div>${a.who.length ? `<span class="aw-av">${a.who.map(id => avChip(id)).join('')}</span>` : ''}</div>`).join('')}</div>`;
 }
 /* animação do fim: contagem dos pontos do pódio, rufar, confete e a rolagem até os destaques */
 function cerRun(root){
