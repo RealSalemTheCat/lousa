@@ -986,15 +986,11 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .madd{display:flex;gap:8px}.madd .txt-in{flex:1}.madd .nbtn{flex:none}
 .cats{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 
-/* ideias de categoria: só os nomes, separados por pontinhos (tocar adiciona). O pontinho fica à esquerda de cada
-   nome, numa margem que a lista corta: quem abre uma linha nova não mostra pontinho sobrando */
-.cideas{margin:2px 2px 12px;overflow:hidden}
-.cideas .ci-lb{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:2px}
-.ci-list{display:flex;flex-wrap:wrap;margin-left:-19px}
-.ci-list button{position:relative;padding:5px 0 5px 19px;background:none;border:0;font-size:14px;font-weight:600;color:var(--tx);line-height:1.3}
-.ci-list button::before{content:"";position:absolute;left:8px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:var(--tx3)}
-.ci-list button:active{color:var(--acc-tx)}
-.ci-list button.cmore{color:var(--acc-tx);font-weight:700}
+/* ideias de categoria: tocáveis, então são pílulas (preenchimento suave, como os botões neutros) */
+.cideas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cideas button{height:32px;padding:0 11px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);border:0;font-size:13px;font-weight:600;color:var(--tx2)}
+.cideas button:active{background:color-mix(in srgb,var(--tx) 12%,transparent)}
+.cideas button.cmore{background:none;color:var(--acc-tx);font-weight:700}
 .cstat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px}
 .cstat span{display:inline-flex;align-items:baseline;gap:5px;padding:5px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--panel2);color:var(--tx2)}
 .cstat b{font-size:15px;font-weight:800}
@@ -1067,7 +1063,7 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .dlab.hot{color:var(--acc-tx)}
 .mb.dpend .dlate{opacity:0;pointer-events:none}
 .dlate{transition:opacity .4s}
-.mb.dland .mcats span{animation:dchip .45s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.5s + var(--k) * 60ms)}
+.mb.dland .mcats li{animation:dchip .45s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.5s + var(--k) * 60ms)}
 .mb.dland .dsw{animation:fadein .4s 1s both}
 @keyframes dchip{from{opacity:0;transform:translateY(12px) scale(.9)}}
 .dglow{width:calc(var(--ds) * 1.7);height:calc(var(--ds) * 1.7);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 30%,transparent),transparent);opacity:.25;pointer-events:none;transition:opacity .4s,transform .6s}
@@ -1101,8 +1097,11 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .dhl{position:absolute;left:0;top:0;border-radius:11px;border:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 60%,transparent);opacity:0;pointer-events:none}
 .dfly{position:absolute;left:50%;top:50%;font:800 calc(var(--ds) * .74)/1 'Bricolage Grotesque',var(--uif);color:var(--acc-tx);pointer-events:none;opacity:0;text-shadow:0 10px 40px color-mix(in srgb,var(--accent) 45%,transparent);z-index:2}
 @keyframes land{0%{transform:scale(1.5)}100%{transform:scale(1)}}
-.mcats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:420px}
-.mcats span{padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);border:0;font-size:13px;font-weight:600;color:var(--tx2)}
+/* categorias da rodada (só leitura): lista numerada em duas colunas, com linhas finas separando */
+.mcats{list-style:none;margin:0;padding:0;width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;column-gap:22px;text-align:left}
+.mcats li{display:flex;align-items:baseline;gap:9px;min-width:0;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14.5px;font-weight:600;color:var(--tx)}
+.mcats li i{flex:none;width:16px;font-style:normal;font-size:12px;font-weight:700;color:var(--tx3);text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:340px){.mcats{grid-template-columns:1fr}}
 .nbtn.on{border-color:var(--accent);color:var(--acc-tx)}
 .ans{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .ans span{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3)}
@@ -1782,8 +1781,8 @@ body.tv .toast{z-index:85}
 .tvl-side{flex:.9;align-items:center;gap:1.2em}
 .tvl-side .tv-big-qr{flex-direction:column;text-align:center}
 .tvl-side .tv-big-qr span{margin-inline:auto}
-.tvl-cats{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;max-width:24em}
-.tvl-cats span{padding:.35em .75em;border-radius:99px;background:color-mix(in srgb,var(--a) 18%,transparent);border:1px solid color-mix(in srgb,var(--a) 40%,transparent);font-weight:700;animation:tvpop .5s var(--spring) both;animation-delay:calc(var(--i) * 40ms)}
+.tvl-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.4em;width:100%;max-width:24em}
+.tvl-cats span{padding:.45em .2em;border-bottom:1px solid var(--line);font-weight:700;text-align:left;animation:tvpop .5s var(--spring) both;animation-delay:calc(var(--i) * 40ms)}
 /* escrevendo */
 .sc-write{justify-content:flex-start;padding-top:1em}
 .tvw-top{display:flex;align-items:center;gap:2em;justify-content:center}
@@ -1825,8 +1824,8 @@ body.tv .toast{z-index:85}
 .tvd-reel b{flex:none;height:calc(12em / 7.4);display:grid;place-items:center;font:800 7.4em/1 'Bricolage Grotesque',var(--uif);color:#141414}
 @keyframes tvreel{from{transform:translateY(0)}to{transform:translateY(calc(var(--n) * -12em))}}
 @keyframes tvland{40%{transform:scale(1.18) rotate(-4deg)}70%{transform:scale(.96) rotate(2deg)}}
-.tvd-cats{display:flex;flex-wrap:wrap;gap:.55em;justify-content:center;max-width:60em}
-.tvd-cats span{padding:.45em .95em;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:1.2em;font-weight:700;animation:tvpop .5s var(--spring) both;animation-delay:calc(2.3s + var(--i) * 70ms)}
+.tvd-cats{display:grid;grid-template-columns:repeat(3,minmax(0,14em));column-gap:1.6em;justify-content:center;max-width:60em}
+.tvd-cats span{padding:.5em .2em;border-bottom:1px solid var(--line);font-size:1.2em;font-weight:700;text-align:left;animation:tvpop .5s var(--spring) both;animation-delay:calc(2.3s + var(--i) * 70ms)}
 .tvd-sw{display:flex;align-items:center;gap:.5em;font-size:1.15em;color:rgba(244,241,234,.7);min-height:2.4em}
 .tvd-sw b{color:var(--a)}
 /* Adedonha: valendo (corrida) */

@@ -2444,7 +2444,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 79')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 80')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -4423,7 +4423,7 @@ function stopHTML(){
       const shown = stopCats().map(c => c.id), rank = G.cfg.vote === 'rank';
       const yesI = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', noI = '<path d="M6 6l12 12M18 6 6 18"/>';
       body = `
-      ${host ? `<div class="cideas"><span class="ci-lb">Ideias · toque para adicionar</span><div class="ci-list">${catIdeas().map(n => `<button class="press" data-idea="${esc(n)}" aria-label="Adicionar ${esc(n)}">${esc(n)}</button>`).join('')}<button class="press cmore" data-m="ideas">Outras ›</button></div></div>` : ''}
+      ${host ? `<div class="cideas">${catIdeas().map(n => `<button class="press" data-idea="${esc(n)}" aria-label="Adicionar ${esc(n)}">+ ${esc(n)}</button>`).join('')}<button class="press cmore" data-m="ideas">Outras ideias ›</button></div>` : ''}
       <form class="madd" data-m="catform"><input class="txt-in" id="catIn" maxlength="40" placeholder="Sugerir categoria" autocomplete="off" enterkeyhint="send"><button class="nbtn pri press" type="submit">Sugerir</button></form>
       ${host ? `<div style="margin-top:12px">${seg('mvote', [['yn','Sim ou Não'],['rank','Mais votadas']], rank ? 'rank' : 'yn')}</div>` : ''}
       ${(() => { const st = G.cats.map(c => { const stt = catState(c), inn = shown.includes(c.id); return c.st === 'in' ? 'in' : c.st === 'out' ? 'out' : stt === 'in' ? (inn ? 'in' : 'fila') : 'out'; });
@@ -4494,7 +4494,7 @@ function stopHTML(){
     const sw = G.swap.length, need = half(n), mine = G.swap.includes(myId());
     return `${mHead('Adedonha', `rodada ${G.round + 1}`)}<div class="mb mcenter">
       <div class="mlab dlab">A letra é</div><div class="dstage" data-sig="draw|${G.letter}|${G.spin}"><div class="bigletter">${G.letter}</div></div>
-      <div class="mcats dlate">${G.final.map((c, k) => `<span style="--k:${k}">${esc(c)}</span>`).join('')}</div>
+      <ol class="mcats dlate">${G.final.map((c, k) => `<li style="--k:${k}"><i>${k + 1}</i>${esc(c)}</li>`).join('')}</ol>
       <div class="dlate dsw" data-r="dsw">${G.cfg.swapMax && G.swapped >= G.cfg.swapMax ? `<div class="f-sub">Sem trocas restantes nesta partida.</div>` : `<button class="nbtn press ${mine ? 'on' : ''}" data-m="swap">${mine ? 'Pediu troca' : 'Letra difícil? Pedir troca'} · ${sw}/${need}</button>`}
       ${G.swapped ? `<div class="f-sub">Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}${G.cfg.swapMax ? ` de ${G.cfg.swapMax}` : ''}.</div>` : ''}</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="redraw">Sortear de novo</button><button class="nbtn pri press" data-m="go">Valendo!</button>` : `<span class="mwait">Quando o anfitrião der o “valendo”, o tempo começa</span>`}</div>`;
