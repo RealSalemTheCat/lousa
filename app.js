@@ -2445,7 +2445,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 87')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 88')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2478,7 +2478,7 @@ function openSheet(w, gt){
   if (gt) gtab = gt;
   if (open){ syncSheet(true); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
-  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player'); syncSheet(true); render();
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv'); syncSheet(true); render();
   if (w !== 'room') modeMin = modeMin || !!G; renderMode();
 }
 function closeSheet(){ ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
@@ -3881,7 +3881,7 @@ function conHTML(){
   if (c.phase === 'roll' && c.cfg.roll === 'deck'){
     // sorteio em cartas: cinco cartas grandes, viradas, que se revelam uma a uma
     return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · ${cxSide() ? 'verso' : 'frente'} das cartelas`)}<div class="mb cxdeal" id="cxRoll">
-      <div class="cxdg">${[0, 1, 2, 3, 4].map(k => `<div class="cxdc" data-k="${k}" style="--c:var(--x${k});--r:${[-4, 2, 5, -3, 3][k]}deg"><div class="cxdin"><div class="cxdb"><i>${CX_COL[k].sh}</i></div><div class="cxdf"></div></div>
+      <div class="cxdg">${[0, 1, 2, 3, 4].map(k => `<div class="cxdc bk" data-k="${k}" style="--c:var(--x${k});--r:${CX_DR[k]}deg"><div class="cxdin"><div class="cxdb"><i>${CX_COL[k].sh}</i></div><div class="cxdf"></div></div>
         ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Sortear de novo a ${CX_COL[k].cat}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}</div>
       <div class="cxsum" id="cxSum">10 combinações · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-cx="rollall">Sortear tudo</button><button class="nbtn pri press" data-cx="go" id="cxGo" disabled>Começar</button>` : `<span class="mwait">O anfitrião sorteia as cartas e começa</span>`}</div>`;
@@ -3952,12 +3952,19 @@ function cxDcFace(k){
   const w = cxWord(k), n = w.length, lw = Math.max(...w.split(/\s+/).map(x => x.length)), fs = Math.min(n > 20 ? 14 : n > 13 ? 16 : 19, Math.floor(98 / (lw * .6)));
   return `<i>${cxIcon(cxFace(k)[0])}</i><b style="font-size:${fs}px">${esc(w)}</b><small>${CX_COL[k].cat}<em class="cxsh"> ${CX_COL[k].sh}</em></small>`;
 }
+/* virar uma carta: gira até ficar de lado, troca o que aparece e termina de girar. Assim a face antiga
+   nunca aparece espelhada (o verso 3D falhava em alguns celulares) */
+const CX_DR = [-4, 2, 5, -3, 3];
+function cxDcTurn(c, mid, after){
+  const inn = c.querySelector('.cxdin'); inn.getAnimations().forEach(a => a.cancel());
+  const a = inn.animate([{transform:'perspective(700px) rotateY(0)'}, {transform:'perspective(700px) rotateY(90deg) scale(1.04)'}], {duration:170, easing:'cubic-bezier(.5,0,.9,.6)', fill:'forwards'});
+  a.onfinish = () => { mid(); a.cancel(); inn.animate([{transform:'perspective(700px) rotateY(-90deg) scale(1.04)'}, {transform:'perspective(700px) rotateY(8deg)', offset:.7}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,.9,.3,1)'}); if (after) after(); };
+}
 function cxDcSet(k, anim){
   const c = modeEl.querySelector(`.cxdc[data-k="${k}"]`); if (!c) return;
-  const inn = c.querySelector('.cxdin'); inn.getAnimations().forEach(a => a.cancel()); c.getAnimations().forEach(a => a.cancel());
-  c.querySelector('.cxdf').innerHTML = cxDcFace(k); c.classList.add('on');
-  if (anim){ inn.animate([{transform:'rotateY(180deg)'}, {transform:'rotateY(-12deg) scale(1.06)', offset:.7}, {transform:'none'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
-    c.animate([{filter:'brightness(1.6)'}, {filter:'none'}], {duration:500, delay:260}); }
+  const show = () => { c.querySelector('.cxdf').innerHTML = cxDcFace(k); c.classList.remove('bk'); c.classList.add('on'); };
+  if (!anim){ c.getAnimations().forEach(a => a.cancel()); c.querySelector('.cxdin').getAnimations().forEach(a => a.cancel()); show(); return; }
+  cxDcTurn(c, show, () => c.animate([{filter:'brightness(1.5)'}, {filter:'none'}], {duration:450}));
 }
 function cxDealSync(box, ks, all){
   const go = $('#cxGo'), sum = $('#cxSum'); let end = 0;
@@ -3965,13 +3972,15 @@ function cxDealSync(box, ks, all){
     const c = modeEl.querySelector(`.cxdc[data-k="${k}"]`); if (!c) return; const inn = c.querySelector('.cxdin');
     c.classList.remove('on'); inn.getAnimations().forEach(a => a.cancel());
     if (all){
+      // tudo de novo: as cartas já entram viradas (verso), sem mostrar as palavras antigas
+      c.classList.add('bk'); c.querySelector('.cxdf').innerHTML = '';
       // distribuídas viradas, saindo do monte embaixo
-      c.animate([{opacity:0, transform:`translate(${(2 - k) * 30}px,260px) rotate(${(k - 2) * 14}deg) scale(.7)`}, {opacity:1, transform:'none'}], {duration:520, delay:i * 90, easing:'cubic-bezier(.2,1.15,.4,1)', fill:'backwards'});
+      c.animate([{opacity:0, transform:`translate(${(2 - k) * 30}px,260px) rotate(${(k - 2) * 14}deg) scale(.7)`}, {opacity:1, transform:`rotate(${CX_DR[k]}deg)`}], {duration:520, delay:i * 90, easing:'cubic-bezier(.2,1.15,.4,1)', fill:'backwards'});
       cxLater(() => cxSnd(() => noise({f:2600, dur:.07, vol:.05})), i * 90);
     } else {
-      // volta a virar, embaralha e revela de novo
-      inn.animate([{transform:'none'}, {transform:'rotateY(180deg)'}], {duration:300, easing:'ease-in', fill:'forwards'});
-      c.animate([{transform:'none'}, {transform:'translateY(-8px) rotate(-5deg)', offset:.4}, {transform:'translateY(-4px) rotate(4deg)', offset:.7}, {transform:'none'}], {duration:520, delay:300});
+      // vira para o verso, dá uma balançada e revela de novo
+      cxDcTurn(c, () => { c.classList.add('bk'); c.querySelector('.cxdf').innerHTML = ''; });
+      c.animate([{transform:`rotate(${CX_DR[k]}deg)`}, {transform:'translateY(-8px) rotate(-5deg)', offset:.4}, {transform:'translateY(-4px) rotate(4deg)', offset:.7}, {transform:`rotate(${CX_DR[k]}deg)`}], {duration:520, delay:420});
       cxSnd(() => noise({f:2200, dur:.12, vol:.05}));
     }
     const at = all ? 700 + i * 300 : 900;
@@ -4051,7 +4060,7 @@ function cxWriteSync(){
 /* o par em cartas, versão baixinha para o topo da revelação: duas cartas deitadas unidas pela bolinha */
 function cxPairCards(a, b){
   const card = (k, side) => { const w = cxWord(k), n = w.length, lw = Math.max(...w.split(/\s+/).map(x => x.length)), fs = Math.min(n > 18 ? 13 : n > 12 ? 14.5 : 16, Math.floor(100 / (lw * .6)));
-    return `<div class="cxmc ${side}" style="--c:var(--x${k})"><i>${cxIcon(cxFace(k)[0])}</i><b style="font-size:${fs}px">${esc(w)}</b><em class="cxsh">${CX_COL[k].sh}</em></div>`; };
+    return `<div class="cxmc" style="--c:var(--x${k})"><i>${cxIcon(cxFace(k)[0])}</i><b style="font-size:${fs}px">${esc(w)}</b><em class="cxsh">${CX_COL[k].sh}</em></div>`; };
   return `<div class="cxpb cxmcs">${card(a, 'l')}<span class="cxknot">+</span>${card(b, 'r')}</div>`;
 }
 function cxHand(a, b){
@@ -7684,7 +7693,7 @@ function gamePickHTML(host, info){
   // a entrada anima só quando a vitrine aparece (a folha é redesenhada a cada mudança na sala)
   const ani = Date.now() - (MV.gpT || 0) > 1500; MV.gpT = Date.now();
   const card = ([k, l, dsc, ic, pp], i) => { const on = !info && cur === k, dis = info ? '' : host || on ? '' : 'disabled';
-    const arm = !info && armed('m:' + k);
+    const arm = false;
     return `<${info ? 'div' : 'button'} class="mcard gcard g-${k} ${info ? '' : 'press'} ${on ? 'on' : ''} ${arm ? 'armed' : ''}" ${info ? '' : `data-mode="${k}"`} ${dis} style="--i:${i}">
       <span class="gc-tx"><span class="gc-ic">${svg(ic, 1.9)}</span><b>${l}</b><small>${arm ? '<b class="arm">Toque de novo para trocar. A partida atual acaba.</b>' : GTAG[k]}</small>${pplHTML(pp)}</span>
       <span class="gc-art" aria-hidden="true">${loungeArt(k)}</span>${on ? '<i class="gc-now">em jogo</i>' : ''}</${info ? 'div' : 'button'}>`; };
@@ -7776,7 +7785,7 @@ function gameHTML(){
     return `<div class="sec"><div class="gp-h"><b>${host ? 'Escolha um jogo' : 'Jogos'}</b>${G ? `<span>em jogo: ${esc({stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Conexões'}[G.mode] || '')}</span>` : ''}</div>
       ${gamePickHTML(host, false)}
       ${guest ? fsub('Quem escolhe o modo é o anfitrião.') : ''}
-      ${G ? `<div class="nv-row" style="margin-top:12px">${host ? `<button class="nbtn press ${armed('restart') ? 'armed' : ''}" data-g="restart">${armed('restart') ? 'Toque de novo para recomeçar' : 'Recomeçar partida'}</button>` : ''}<button class="nbtn pri press" data-g="modeopen">Voltar ao jogo</button></div>${host && G.phase !== 'setup' ? fsub('Recomeçar volta para a configuração deste jogo, com o placar zerado.') : ''}` : ''}</div>`;
+      ${G ? `<div class="nv-row" style="margin-top:12px">${host ? `<button class="nbtn press" data-g="restart">Recomeçar partida</button>` : ''}<button class="nbtn pri press" data-g="modeopen">Voltar ao jogo</button></div>${host && G.phase !== 'setup' ? fsub('Recomeçar volta para a configuração deste jogo, com o placar zerado.') : ''}` : ''}</div>`;
   }
   if (gtab === 'rodada') return rodadaHTML();
   // placar
@@ -7898,9 +7907,21 @@ document.addEventListener('click', e => {
 }, true);
 /* dois toques para confirmar o que encerra uma partida. O estado fica fora do HTML porque a folha
    é redesenhada a cada mudança na sala */
-let ARM = {k:'', until:0};
-const armed = k => ARM.k === k && Date.now() < ARM.until;
-function modeArm(k){ ARM = {k, until: Date.now() + 3500}; syncSheet(); setTimeout(() => { if (ARM.k === k && Date.now() >= ARM.until){ ARM = {k:'', until:0}; syncSheet(); } }, 3600); }
+/* confirmação: um cartão sobre tudo, que espera a resposta. Confirmado, a folha fecha e só depois o jogo muda */
+function confirmBox(o){
+  const old = $('#cfm'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'cfm';
+  el.innerHTML = `<div class="cfm-s"></div><div class="cfm-c" role="dialog" aria-modal="true">${o.art || ''}<b>${o.title}</b><p>${o.text}</p>
+    <div class="cfm-b"><button class="nbtn press" data-c="no">${o.no || 'Cancelar'}</button><button class="nbtn pri press ${o.warn ? 'warn' : ''}" data-c="ok">${o.ok}</button></div></div>`;
+  document.body.appendChild(el);
+  const card = el.querySelector('.cfm-c'), scr = el.querySelector('.cfm-s');
+  scr.animate([{opacity:0}, {opacity:1}], {duration:200});
+  card.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
+  const close = () => { scr.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}); card.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(10px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (e.target === scr || (b && b.dataset.c === 'no')){ close(); return; }
+    if (b && b.dataset.c === 'ok'){ close(); closeSheet(); setTimeout(o.onOk, 320); } });
+}
+const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Conexões'};
 function gameClick(t){
   const d = t.dataset;
   if (d.sc){ setScore(d.sc, +d.d); return true; }
@@ -7910,8 +7931,9 @@ function gameClick(t){
     if (d.mode === 'free'){ if (G) endMode(); closeSheet(); return true; }
     if (G && G.mode === d.mode){ modeMin = false; closeSheet(); return true; }
     // com uma partida em andamento, trocar de jogo pede um segundo toque
-    if (G && G.phase !== 'setup' && !armed('m:' + d.mode)){ modeArm('m:' + d.mode); return true; }
-    ARM = {k:'', until:0}; startMode(d.mode); return true;
+    if (G && G.phase !== 'setup'){ const k = d.mode;
+      confirmBox({title:`Trocar para ${MODE_NM[k]}?`, text:`A partida de ${MODE_NM[G.mode]} acaba aqui e todos vão para a configuração do novo jogo.`, ok:'Trocar de jogo', no:'Voltar', onOk: () => startMode(k)}); return true; }
+    startMode(d.mode); return true;
   }
   if (d.kick){
     // dois toques para confirmar
@@ -7937,8 +7959,8 @@ function gameClick(t){
   else if (a === 'player') openSheet('player');
   else if (a === 'modeopen'){ modeMin = false; closeSheet(); }
   else if (a === 'restart'){ if (!G || NET.role !== 'host') return true;
-    if (!armed('restart')){ modeArm('restart'); return true; }
-    ARM = {k:'', until:0}; startMode(G.mode); }
+    const k = G.mode;
+    confirmBox({title:'Recomeçar a partida?', text:`O placar de ${MODE_NM[k]} volta a zero e todos voltam para a configuração. As regras escolhidas continuam.`, ok:'Recomeçar', no:'Voltar', warn:true, onOk: () => { if (G && G.mode === k) startMode(k); }}); }
   else if (a === 'end') endRoom();
   else if (a === 'leave') leaveRoom();
   else if (a === 'reveal') revealAll();
