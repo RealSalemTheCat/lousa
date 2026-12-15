@@ -345,7 +345,36 @@ function applyScheme(){
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#111114' : '#f2f0eb';
   const ac = /^#[0-9a-f]{6}$/i.test(P().accent || '') ? P().accent : '#ffad2a';
   r.style.setProperty('--acc-tx', accText(ac, d));
+  document.body.classList.toggle('fxlite', fxLite());
 }
+/* ---------- efeitos leves (adaptativo) ----------
+   Aparelhos que não dão conta (Firefox sem placa de vídeo, celular antigo, modo economia) engasgam com as animações
+   contínuas do fundo e com o desfoque do vidro. O app mede a fluidez de verdade, neste aparelho, e se estiver lenta
+   congela o fundo animado (fica a imagem parada) e troca o vidro desfocado por uma cor sólida. A escolha manual
+   (Ajustes › Aparência › Efeitos) sempre vence. */
+const FX_KEY = 'lousa.fxslow';
+const fxSlowDev = () => { try{ const t = +localStorage.getItem(FX_KEY) || 0; return t > Date.now() - 7 * 864e5; }catch(_){ return false; } };
+function fxLite(){ const m = S.g.fx; return m === 'lite' || (m !== 'full' && fxSlowDev()); }
+let fxProbing = false;
+// mede ~1,6 s de quadros; só conta se a aba está visível. Lento = média acima de 34 ms ou 1/4 dos quadros acima de 50 ms
+function fxProbe(){
+  if (fxProbing || S.g.fx === 'lite' || S.g.fx === 'full' || fxSlowDev() || document.hidden) return;
+  fxProbing = true;
+  const d = []; let last = 0, t0 = 0;
+  const f = t => {
+    if (document.hidden){ fxProbing = false; return; }
+    if (last) d.push(t - last); else t0 = t;
+    last = t;
+    if (t - t0 < 1600) return requestAnimationFrame(f);
+    fxProbing = false;
+    if (d.length < 8) return;
+    d.shift(); // o primeiro quadro costuma carregar a mudança que disparou a medição
+    const avg = d.reduce((a, b) => a + b, 0) / d.length, slow = d.filter(x => x > 50).length / d.length;
+    if (avg > 34 || slow > .25){ try{ localStorage.setItem(FX_KEY, String(Date.now())); }catch(_){} applyScheme(); if (win === 'settings') syncSheet(); }
+  };
+  requestAnimationFrame(f);
+}
+setTimeout(fxProbe, 2500); // também mede logo depois de abrir, com o quadro parado
 if (SCHEME_MQ){ const f = () => { if (S.g.scheme !== 'light' && S.g.scheme !== 'dark') applyScheme(); }; if (SCHEME_MQ.addEventListener) SCHEME_MQ.addEventListener('change', f); else if (SCHEME_MQ.addListener) SCHEME_MQ.addListener(f); }
 
 /* aparência do texto por tema */
@@ -534,7 +563,8 @@ const SAMPLE = 'Exemplo', SAMPLE_MX = 'Exemplo', SAMPLE_IDLE = 'Escreva aqui';
 const inThemeSheet = () => document.body.classList.contains('settings') && /^(theme|settings)$/.test(document.body.dataset.win || '');
 /* reinicia a animação de uma classe sem forçar layout (sem o truque do offsetWidth) */
 function replay(el, cls){ el.classList.remove(cls); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add(cls))); }
-function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && mode === 'text') ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && E('font') === 'matrix' ? SAMPLE_MX : SAMPLE) : ''; }
+// nos ajustes de tema o exemplo aparece também no modo desenho (se o quadro ainda não tem traços), para ver a letra do tema
+function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && (mode === 'text' || (inThemeSheet() && !p.strokes.length))) ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && E('font') === 'matrix' ? SAMPLE_MX : SAMPLE) : ''; }
 const isSample = () => !P().text.trim() && !!shownText();
 
 /* ================= render geral ================= */
@@ -549,6 +579,8 @@ function render(){
   renderDraw();
   stopTicker();
   const sample = isSample();
+  // na primeira pintura o convite já nasce apagadinho (sem esmaecer a partir do opaco)
+  if (!render.done){ render.done = true; board.classList.add('boot'); requestAnimationFrame(() => requestAnimationFrame(() => board.classList.remove('boot'))); }
   board.classList.toggle('ghost', sample && !inThemeSheet());
   const roll = E('anim') === 'roll' && !editing && !!shownText().trim();
   // no LED, digitar continua mostrando os pontinhos: o texto real fica invisível, só com o cursor
@@ -559,7 +591,7 @@ function render(){
   tickBox.hidden = !(roll && !ledMode);
   tickBox.style.opacity = '1';
   // a caixa de texto continua no lugar (para tocar e editar), mas invisível quando outro modo desenha
-  txtBox.style.opacity = ((ledMode && !editing) || roll) ? '0' : '1';
+  txtBox.classList.toggle('off', (ledMode && !editing) || roll);
   renderDom(fr);
   if (roll && !ledMode) renderTicker(fr);
   if (ledMode) renderLED(fr);
@@ -1971,16 +2003,6 @@ const usesDomText = () => !isLed() && E('anim') !== 'roll' && !!P().text.trim();
 
 /* apresentação: prepara tudo escondido, espera o giro real da tela e só então anima */
 const nextFrames = n => new Promise(r => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-function waitResize(maxMs){
-  return new Promise(res => {
-    let t = 0, done = false;
-    const fin = () => { if (done) return; done = true; removeEventListener('resize', on); clearTimeout(t); clearTimeout(mx); res(); };
-    const on = () => { clearTimeout(t); t = setTimeout(fin, 140); };
-    addEventListener('resize', on);
-    const mx = setTimeout(fin, maxMs);
-  });
-}
-const willLock = () => !!(fsEl() && S.g.rotate && isPhone() && screen.orientation && screen.orientation.lock);
 let presentSeq = 0;
 async function present(){
   if (presenting) return;
@@ -2071,7 +2093,7 @@ function enterFx(tr){
   if (tr === 'pow' || tr === 'heart') genShapes(board.offsetWidth, board.offsetHeight);
   board.classList.remove('prep');
   sfx('show');
-  const settle = ms => { clearTimeout(enterT); enterT = setTimeout(() => { board.classList.remove('enter'); document.body.classList.add('settled'); }, ms); };
+  const settle = ms => { clearTimeout(enterT); enterT = setTimeout(() => { board.classList.remove('enter'); document.body.classList.add('settled'); setTimeout(() => { if (presenting) fxProbe(); }, 400); }, ms); };
   if (tr === 'none'){ document.body.classList.add('settled'); }
   else {
     board.classList.remove('enter'); void board.offsetWidth;
@@ -2271,7 +2293,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Jogadores neste aparelho</div>${fsub('Para revezar o mesmo celular. Cada um guarda nome, cor, ícone e tema.')}<div class="profiles" style="margin-top:10px">
       ${S.profiles.map(q => `<button class="pchip press" data-pid="${q.id}" ${pressed(q.id === p.id)}><span class="pi" style="color:${q.accent}">${iconHTML(q)}</span>${esc(q.name || 'Jogador')}</button>`).join('')}
       <button class="pchip add press" id="addProfile">${svg(UI.plus, 2.2)}Novo</button></div>
-      ${S.profiles.length > 1 ? '<button class="danger" id="delProfile">Excluir este jogador</button>' : ''}</div>`;
+      ${S.profiles.length > 1 ? '<button class="delbtn" id="delProfile">Excluir este jogador</button>' : ''}</div>`;
   }
   if (win === 'theme' && tab === 'tema'){
     const t = T();
@@ -2317,6 +2339,8 @@ function winHTML(){
   return `
     <div class="sec"><div class="sec-t">Aparência</div>
       <div class="f-stack"><span class="f-lb">Cores da interface</span>${seg('scheme', [['auto','Automático'],['light','Claro'],['dark','Escuro']], S.g.scheme === 'light' || S.g.scheme === 'dark' ? S.g.scheme : 'auto')}</div>
+      <div class="f-stack"><span class="f-lb">Efeitos animados</span>${seg('fx', [['auto','Automático'],['full','Completos'],['lite','Leves']], S.g.fx === 'full' || S.g.fx === 'lite' ? S.g.fx : 'auto')}</div>
+      ${fsub(S.g.fx === 'lite' ? 'Fundos animados ficam parados e os painéis sem desfoque. Mais leve para o aparelho.' : S.g.fx === 'full' ? 'Tudo ligado, mesmo que o aparelho engasgue.' : fxSlowDev() ? 'Este aparelho engasgou com os efeitos, então eles estão leves aqui. Escolha Completos para ligar tudo.' : 'Ficam leves sozinhos se o aparelho engasgar.')}
       ${innerWidth >= 900 ? `<div class="f-stack"><span class="f-lb">Painéis</span>${seg('panes', [['side','Ao lado'],['center','No centro']], S.g.panes === 'center' ? 'center' : 'side')}</div>` : ''}</div>
     <div class="sec"><div class="sec-t">Lousa</div>
       <div class="f-row"><span class="f-lb">Girar ao mostrar</span>${tg('data-gtg="rotate"', S.g.rotate)}</div>
@@ -2332,7 +2356,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 70')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 73')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2372,7 +2396,6 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-ta
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
   announceMe(); }
-const clearOverrides = p => Object.assign(p, {font:null, ink:null, bg:null, glow:null, anim:null, upper:null, outline:false, shadow:false});
 /* cada tema guarda os próprios ajustes: trocar de tema mostra o padrão dele (ou o que você já ajustou nele) */
 const OVK = ['font','ink','bg','glow','anim','upper','outline','shadow','gradOn','grad','texture'];
 const ovDefaults = () => ({font:null, ink:null, bg:null, glow:null, anim:null, upper:null, outline:false, shadow:false, gradOn:false, texture:true, grad:{stops:GRADS[0].s.slice(), dir:'h', anim:false, preset:0, speed:3}});
@@ -2434,6 +2457,7 @@ sheetBody.addEventListener('click', e => {
     else if (k === 'dur') S.g.timerDur = +v;
     else if (k === 'netmode') S.g.netMode = v;
     else if (k === 'scheme') S.g.scheme = v;
+    else if (k === 'fx'){ S.g.fx = v; if (v === 'full') try{ localStorage.removeItem(FX_KEY); }catch(_){} }
     else if (k === 'panes') S.g.panes = v;
     else if (k === 'peek'){ setSecret(v === '0'); }
     else if (k === 'tick'){ S.g.tick = v; if (NET.role === 'host') pushRoster(); if (v !== 'off') timerTick(1); }
@@ -2537,7 +2561,8 @@ const segQueue = () => { if (!segRaf) segRaf = requestAnimationFrame(segScan); }
 const segHit = n => n.nodeType === 1 && (n.matches('.seg,.tabs') || !!n.querySelector('.seg,.tabs'));
 new MutationObserver(rs => {
   if (presenting || TV.on) return;
-  for (const r of rs){ if (r.type === 'attributes' ? (r.target.closest && r.target.closest('.seg,.tabs,.sheet,#sheetBody')) || segHit(r.target) : [...r.addedNodes].some(segHit)){ cancelAnimationFrame(segRaf); segScan(); return; } }
+  // vale para atributos (aria-pressed/hidden) e para botões trocados dentro de um seletor (ex.: as abas, redesenhadas a cada troca)
+  for (const r of rs){ const t = r.target; if ((t.closest && t.closest('.seg,.tabs' + (r.type === 'attributes' ? ',.sheet,#sheetBody' : ''))) || (r.type === 'attributes' ? segHit(t) : [...r.addedNodes].some(segHit))){ cancelAnimationFrame(segRaf); segScan(); return; } }
 }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['aria-pressed','hidden']});
 addEventListener('resize', () => { document.querySelectorAll('.seg,.tabs').forEach(e => { e._seg = null; }); SEGX.clear(); segQueue(); });
 
@@ -3540,7 +3565,7 @@ const cxDie = k => ((G.base || [0, 0, 0, 0, 0])[k] + Math.floor((Math.max(1, G.r
 const cxFace = k => CX_COL[k].d[cxDie(k)][((G.roll || {}).face || [0, 0, 0, 0, 0])[k]];
 const cxWord = k => cxFace(k)[1 + cxSide()];
 function cxIcon(name){ const v = CX_IC[name] || ''; const vb = Array.isArray(v) ? v[0] : '0 0 24 24', b = Array.isArray(v) ? v[1] : v; return `<svg class="cxi" viewBox="${vb}" fill="currentColor" aria-hidden="true">${b}</svg>`; }
-const cxChip = (k, sz) => `<span class="cxp ${sz || ''}" style="--c:var(--x${k})"><i>${cxIcon(cxFace(k)[0])}</i><b>${esc(cxWord(k))}</b><em class="cxsh">${CX_COL[k].sh}</em></span>`;
+const cxChip = (k, sz) => `<span class="cxp${sz ? ' cxp-' + sz : ''}" style="--c:var(--x${k})"><i>${cxIcon(cxFace(k)[0])}</i><b>${esc(cxWord(k))}</b><em class="cxsh">${CX_COL[k].sh}</em></span>`;
 const cxPairLbl = pi => CX_PAIRS[pi].map(cxWord).join(' + ');
 const cxKey = t => coreT(t);
 const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
@@ -3699,7 +3724,7 @@ function conHTML(){
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
         <div class="mrow"><span>Tempo</span>${host ? cxStep('time', f.time ? fmtT(f.time * 1000) : 'sem') : `<b>${f.time ? fmtT(f.time * 1000) : 'sem limite'}</b>`}</div>
-        ${host ? `<div class="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Livre']].map(([v, l]) => `<button class="press ${f.time === v ? 'on' : ''}" data-cxt="${v}">${l}</button>`).join('')}</div>` : ''}
+        ${host ? `<div class="seg cxtq" data-seg="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Livre']].map(([v, l]) => `<button data-cxt="${v}" ${pressed(f.time === v)}>${l}</button>`).join('')}</div>` : ''}
         <div class="mdesc">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
         ${ro('set', 'Conjunto de dados', [['rand', 'Sortear'], ['a', 'Conjunto 1'], ['b', 'Conjunto 2']])}
         ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
@@ -3714,7 +3739,7 @@ function conHTML(){
   }
   if (c.phase === 'roll'){
     return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · ${cxSide() ? 'verso' : 'frente'} das cartelas`)}<div class="mb cxroll" id="cxRoll">
-      ${[0, 1, 2, 3, 4].map(k => `<div class="cxrow" data-k="${k}" style="--c:var(--x${k})"><div class="cxreel"><div class="cxstrip"></div></div>
+      ${[0, 1, 2, 3, 4].map(k => `<div class="cxrow" data-k="${k}" style="--c:var(--x${k})"><div class="cxreel"><div class="cxstrip"></div><i class="cxbadge">${CX_COL[k].sh}</i></div>
         <div class="cxw"><b class="cxwt"></b><small>${CX_COL[k].n}<em class="cxsh"> ${CX_COL[k].sh}</em></small></div>
         ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Rolar só ${CX_COL[k].n}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}
       <div class="cxsum" id="cxSum">10 combinações · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>
@@ -3805,7 +3830,7 @@ function cxReel(k, delay, dur){
   const N = 18 + k * 4, seq = []; for (let i = 0; i < N; i++) seq.push(faces[(i + f0 + 1) % 6][0]); seq.push(faces[f0][0]);
   strip.innerHTML = seq.map(n => `<i>${cxIcon(n)}</i>`).join('');
   row.classList.remove('on'); row.querySelector('.cxwt').textContent = '';
-  const H = 46, brake = t => 1 - Math.pow(1 - t, 3.2), kf = [];
+  const H = 50, brake = t => 1 - Math.pow(1 - t, 3.2), kf = [];
   for (let i = 0; i <= 24; i++){ const t = i / 24; kf.push({transform:`translateY(${-brake(t) * N * H}px)`, offset:t}); }
   kf.splice(kf.length - 1, 0, {transform:`translateY(${-N * H - 6}px)`, offset:.97});
   strip.animate(kf, {duration:dur, delay, easing:'linear', fill:'both'});
@@ -4026,7 +4051,7 @@ function cxDust(stage, s, delay){
 /* MATCH (Explosão): clarão, letras uma a uma, confete; com 3 ou mais, a tela treme e a frase fica mais tempo. Tocar pula. */
 function cxMatch(cur, fresh){
   const g = G.groups[cur.gi], n = g ? g.who.length + 1 : 2;
-  $('#cxFront').classList.add('mt');
+  $('#cxFront').classList.add('matched');
   if (!fresh) return;
   const fx = $('#cxFx'), stage = $('#cxStage'), mr = modeEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
   const cx = sr.left - mr.left + sr.width / 2, cy = sr.top - mr.top + sr.height / 2 + 8, big = n >= 3, hold = big ? 1000 : 0, total = 1700 + hold;
@@ -4259,8 +4284,10 @@ function morphKids(a, b){
     if (!x){ a.appendChild(y); return; }
     if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || mkey(x) !== mkey(y)){ a.replaceChild(y, x); return; }
     if (x.nodeType !== 1){ if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
-    for (const at of [...x.attributes]) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
-    for (const at of [...y.attributes]) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
+    // seletores com indicador deslizante: a classe .ind e as medidas (style) são do app, não do HTML; preserva
+    const live = !!x._seg;
+    for (const at of [...x.attributes]) if (!y.hasAttribute(at.name) && !(live && at.name === 'style')) x.removeAttribute(at.name);
+    for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + ' ind' : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
     if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA'){ if (x !== document.activeElement && x.tagName === 'TEXTAREA' && x.value !== y.value) x.value = y.value; return; }
     if (x.tagName === 'CANVAS') return;
     morphKids(x, y);
@@ -4891,7 +4918,7 @@ function loungeInfo(mode){
 }
 function loungeHTML(mode, extra){
   const L = loungeInfo(mode), ids = gPlayers().map(r => r.id);
-  return `<div class="lg" data-lg="${mode}">
+  return `<div class="lounge" data-lg="${mode}">
     <div class="lg-hero">${loungeArt(mode)}<div class="lg-ht"><b class="lg-name">${L.name}</b><span class="lg-tag">${L.tag}</span></div><p class="lg-goal">${L.goal}</p></div>
     ${extra || ''}
     <div class="lg-sec">Como se joga</div>
@@ -4904,7 +4931,7 @@ function loungeHTML(mode, extra){
 }
 /* regra que o anfitrião acabou de mudar: pisca para quem está lendo */
 function loungeSync(){
-  const box = modeEl.querySelector('.lg'); if (!box){ MV.lgPrev = null; return; }
+  const box = modeEl.querySelector('.lounge'); if (!box){ MV.lgPrev = null; return; }
   const now = {}; box.querySelectorAll('[data-lgk]').forEach(li => { now[li.dataset.lgk] = li.textContent; });
   const prev = MV.lgPrev, same = prev && prev.mode === box.dataset.lg;
   if (same) box.querySelectorAll('[data-lgk]').forEach(li => { const k = li.dataset.lgk; if (prev.t[k] !== undefined && prev.t[k] !== now[k]){
@@ -5593,7 +5620,6 @@ function mqConn(url, h){
 }
 /* chaves: a da sala é aleatória; as do pareamento saem das letras ou do código digitado */
 const b64u = u => btoa(String.fromCharCode.apply(null, u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const ub64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
 const rndId = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); };
 function relayKey(secret){
   const s = window.crypto && crypto.subtle;
@@ -5869,7 +5895,6 @@ function tvApplyCfg(){
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
 function tvState(){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine()}, j = JSON.stringify(st); if (TV.stj === j) return; TV.stj = j; hostSend(st); }
-function tvPairEnd(){ const P = TV.pair; if (!P) return; TV.pair = null; if (TVC.R) TVC.R.unsub('p/' + P.code); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
