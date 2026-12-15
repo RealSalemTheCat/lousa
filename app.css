@@ -2380,3 +2380,9 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 .cxstage .cxmt.fan{top:auto;bottom:10px;transform:translateX(-50%);flex-direction:row;gap:8px}
 .cxstage .cxmt.fan .ttl{font-size:calc(34px * var(--k,1))}
 .cxstage .cxmt.fan .x{margin-top:0}
+
+/* quantos jogadores (só indicação) */
+.mppl{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font:700 12px var(--uif);font-style:normal;color:var(--tx2)}
+.mppl svg{width:14px!important;height:14px!important;margin:0!important;color:var(--tx3)!important}
+/* laboratório */
+.labl{margin:12px 0 6px;font:700 12.5px var(--uif);color:var(--tx3)}.labl b{color:var(--acc-tx)}

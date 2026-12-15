@@ -2443,8 +2443,8 @@ function winHTML(){
       <div class="f-row"><span class="f-lb">Volume</span><span class="f-val" id="volVal">${Math.round(S.g.vol*100)}</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
-    ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 84')}</div>`;
+    ${S.g.dev ? devHTML() + labHTML() : ''}
+    <div class="sec" id="verSec">${fsub('Lousa · versão 85')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3669,13 +3669,18 @@ const cxSnd = f => { if (!S.g.mute && ac()) try{ f(); }catch(_){} };
 const cxMatchMs = n => G && G.cfg && G.cfg.mfx === 'fan' ? 2820 + 210 * Math.min(n, 6) : 3100 + (n >= 3 ? 500 : 0);
 /* nome do match conforme cresce (sem poluir: só o título muda, e um selinho discreto "match ×N").
    Quando todo mundo que respondeu o par pensou igual, é UNANIMIDADE. */
-function cxStreak(n){
-  const all = n >= 3 && G && G.ord && n >= G.ord.length;
-  return all ? {t:'UNANIMIDADE!', s:6} : {t: ['MATCH!', 'MATCH!', 'MATCH!', 'TRINCA!', 'QUARTETO!', 'TELEPATIA!', 'MENTE COLMEIA!'][n] || 'SINTONIA TOTAL!', s: Math.min(n, 6)};
+function cxStreak(n, mesa){
+  // graus, não números: o nome depende da fração da mesa que pensou igual. 2 é sempre MATCH; a mesa inteira
+  // (3 ou mais) é TRANSCENDÊNCIA; no meio, três graus repartidos pelo tamanho da mesa (mesa pequena pula graus)
+  const P = Math.max(n, mesa || ((G && G.order) || []).length);
+  if (n <= 2) return {t:'MATCH!', s:2};
+  if (n >= P) return {t:'TRANSCENDÊNCIA!', s:6};
+  const l = Math.min(3, Math.max(1, Math.ceil((n - 2) / (P - 2) * 3)));
+  return {t: ['SINTONIA!', 'TELEPATIA!', 'MENTE COLMEIA!'][l - 1], s: l + 2};
 }
 function cxTitle(n){
   const {t, s} = cxStreak(n), L = [...t];
-  return `<div class="ttl s${s}" style="--k:${Math.min(1, 8.5 / L.length).toFixed(2)}">${L.map((ch, i) => `<i style="--h:${Math.round(i * 300 / L.length)}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</div>${n >= 3 ? `<div class="x">match ×${n}</div>` : ''}`;
+  return `<div class="ttl s${s}" style="--k:${Math.min(1, 10 / L.length).toFixed(2)}">${L.map((ch, i) => `<i style="--h:${Math.round(i * 300 / L.length)}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</div>${n >= 3 ? `<div class="x">match ×${n}</div>` : ''}`;
 }
 const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live', mfx:'enc'};
 const CX_TX = {
@@ -7587,9 +7592,12 @@ const RVL_TX = {count:'Contagem de 3 s para todos virarem o celular para a mesa;
 const TEND_LB = {warn:'Só avisar', lock:'Travar', reveal:'Revelar'};
 // Conexões: duas palavras (etiquetas) que se juntam numa ideia só
 const CON_I = '<rect x="2.5" y="3.5" width="8.5" height="5.5" rx="2.75"/><rect x="2.5" y="15" width="8.5" height="5.5" rx="2.75"/><path d="M11 6.25c3.2 0 3.6 5.75 6.2 5.75M11 17.75c3.2 0 3.6-5.75 6.2-5.75"/><circle cx="19.2" cy="12" r="2.3" fill="currentColor"/>';
-const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>'],
-  ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH],
-  ['con','Conexões','Cinco dados de cores, dez pares de palavras. Ache o que liga as duas; resposta igual à de alguém é match.',CON_I]];
+const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>', '2 ou mais jogadores'],
+  ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH, '4 a 8 jogadores · roda com mais'],
+  ['con','Conexões','Cinco dados de cores, dez pares de palavras. Ache o que liga as duas; resposta igual à de alguém é match.',CON_I, '2 a 8 jogadores · melhor de 4 a 6']];
+// quantos jogadores: só uma indicação para o anfitrião (nada é bloqueado)
+const PPL_I = '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.8.7 3 2.3 3.4 4.7"/>';
+const pplHTML = t => t ? `<em class="mppl">${svg(PPL_I, 2)}${t}</em>` : '';
 /* ---------- Jogo › Rodada: tudo da rodada num lugar só, na ordem em que ela acontece ---------- */
 let foldT = false;
 const REV_LB = {together:'Pronto', timer:'Com tempo', each:'Cada um'}, RVL_LB = {count:'Contagem', now:'Direto', host:'Anfitrião vira'};
@@ -7671,11 +7679,11 @@ function gameHTML(){
     // fora da sala: mostra o que dá para jogar; criar ou entrar fica na aba Sala
     if (!inRoom) return `<div class="sec"><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria a sala escolhe o jogo, ou fica só na lousa.</div>
       <div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="gotab" data-tab2="sala">Criar ou entrar numa sala</button></div></div>
-      <div class="sec"><div class="sec-t">Jogos</div><div class="modes">${MODES.map(([k, l, dsc, ic]) => `<div class="mcard info">${svg(ic, 1.8)}<span><b>${l}</b><small>${dsc}</small></span></div>`).join('')}</div></div>`;
+      <div class="sec"><div class="sec-t">Jogos</div><div class="modes">${MODES.map(([k, l, dsc, ic, pp]) => `<div class="mcard info">${svg(ic, 1.8)}<span><b>${l}</b><small>${dsc}</small>${pplHTML(pp)}</span></div>`).join('')}</div></div>`;
     return `<div class="sec"><div class="sec-t">${G ? 'Em andamento' : host ? 'Escolha um modo' : 'Modos de jogo'}</div>
-      <div class="modes">${[['free','Lousa livre','Cada um escreve ou desenha no quadro e todos revelam juntos.','<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>'], ...MODES].map(([k, l, dsc, ic]) => {
+      <div class="modes">${[['free','Lousa livre','Cada um escreve ou desenha no quadro e todos revelam juntos.','<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>'], ...MODES].map(([k, l, dsc, ic, pp]) => {
         const on = G ? G.mode === k : k === 'free';
-        return `<button class="mcard press ${on ? 'on' : ''}" data-mode="${k}" ${host || on ? '' : 'disabled'}>${svg(ic, 1.8)}<span><b>${l}</b><small>${dsc}</small></span>${on ? '<i>atual</i>' : ''}</button>`; }).join('')}</div>
+        return `<button class="mcard press ${on ? 'on' : ''}" data-mode="${k}" ${host || on ? '' : 'disabled'}>${svg(ic, 1.8)}<span><b>${l}</b><small>${dsc}</small>${pplHTML(pp)}</span>${on ? '<i>atual</i>' : ''}</button>`; }).join('')}</div>
       ${guest ? fsub('Quem escolhe o modo é o anfitrião.') : ''}
       ${G ? `<div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="modeopen">Voltar ao jogo</button></div>` : ''}</div>`;
   }
@@ -7816,6 +7824,60 @@ function devHTML(){
       : `${fsub('Abre uma sala de teste com jogadores automáticos. Eles digitam, marcam Pronto, respondem nos modos e reagem. Com internet, a sala é de verdade: dá para ligar o telão.')}<div class="nv-row"><button class="nbtn press" data-dev="3">3</button><button class="nbtn press" data-dev="5">5</button><button class="nbtn pri press" data-dev="8">8 jogadores</button></div>`}
     <div class="nv-row" style="margin-top:8px"><button class="nbtn press" data-dev="log">Copiar registro da rede</button><button class="nbtn press" data-dev="off">Esconder laboratório</button></div></div>`;
 }
+/* ---------- laboratório › animações do Conexões: dispara cada efeito na hora, numa sala simulada ---------- */
+const LAB = () => S.g.lab || (S.g.lab = {fx:'enc', p:6, n:3});
+function labHTML(){
+  const L = LAB(), b = (k, v, t, on) => `<button class="nbtn press ${on ? 'pri' : ''}" data-lab="${k}" data-v="${v}">${t}</button>`;
+  const sg = (k, opts, cur) => `<div class="seg" data-labseg="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`;
+  const P = [3, 4, 5, 6, 7, 8], N = []; for (let i = 2; i <= L.p; i++) N.push(i);
+  return `<div class="sec"><div class="sec-t">Animações do Conexões</div>
+    ${fsub('Abre uma sala de mentira já na revelação e dispara o efeito escolhido. Não use com gente de verdade na sala.')}
+    <div class="labl">Efeito do match</div>${sg('fx', [['enc', 'Encontro'], ['fan', 'Leque de cartas']], L.fx)}
+    <div class="labl">Jogadores na mesa</div>${sg('p', P.map(v => [String(v), v]), String(L.p))}
+    <div class="labl">Pensaram igual · <b>${cxStreak(L.n, L.p).t}</b></div>${sg('n', N.map(v => [String(v), v]), String(L.n))}
+    <div class="nv-row" style="margin-top:12px">${b('go', 'match', 'Ver match', true)}${b('go', 'vote', 'Votação')}</div>
+    <div class="nv-row">${b('go', 'ok', 'Vale')}${b('go', 'bad', 'Não vale')}</div>
+    <div class="nv-row">${b('go', 'end', 'Fim de jogo')}${b('go', 'write', 'Tela de escrever')}</div></div>`;
+}
+let labBusy = false;
+async function labRun(what){
+  if (labBusy) return; const L = LAB(), W = ms => new Promise(r => setTimeout(r, ms));
+  const bots = () => SIM.bots.filter(b => !b.dead).length;
+  if (NET.role && !(NET.role === 'host' && gPlayers().length - 1 <= bots())){ toast('Saia da sala com gente de verdade para ver as animações'); return; }
+  labBusy = true; closeSheet();
+  try {
+    const need = Math.max(L.p, what === 'end' ? 4 : 3) - 1;
+    if (!NET.role){ simStart(need); await W(700 + need * 400); }
+    else if (bots() < need){ for (let i = bots(); i < need; i++){ simAddBot(); await W(380); } await W(500); }
+    const ready = G && G.mode === 'con' && G.phase === 'reveal';
+    if (what === 'write'){
+      if (!G || G.mode !== 'con') startMode('con');
+      if (G.phase !== 'setup'){ clearTimeout(cxT); if (TM.run) stopTimer(); G.phase = 'setup'; gPush(); await W(300); }
+      act({t:'start'}); await W(400); act({t:'go'}); return;
+    }
+    if (!ready){
+      if (!G || G.mode !== 'con') startMode('con');
+      if (G.phase !== 'setup'){ clearTimeout(cxT); if (TM.run) stopTimer(); G.phase = 'setup'; gPush(); }
+      await W(400); act({t:'start'}); await W(500); act({t:'go'}); await W(400);
+      gAll().forEach(id => { G.ans[id] = Array(10).fill('Avião'); }); MV.cxa = Array(10).fill('Avião'); cxCollect(); await W(2000);
+    }
+    clearTimeout(cxT); G.cfg.rev = 'tap'; G.cfg.mfx = L.fx;
+    const all = gAll(), P = Math.min(L.p, all.length), o = [...all.filter(id => id !== myId()), myId()].slice(-P).reverse();
+    if (what === 'end'){
+      o.forEach((id, i) => { G.totals[id] = [14, 11, 9, 7, 5, 4, 3, 2][i] || 1; G.stars[id] = [3, 2, 2, 1, 0][i] || 0; Object.assign(cxSt(id), {m:[4, 3, 3, 1, 0][i] || 0, solo:[5, 6, 2, 3, 4][i] || 1, bad:[1, 0, 3, 1, 2][i] || 0, blank:[0, 2, 0, 4, 1][i] || 0, vy:[6, 8, 2, 9, 3][i] || 1, vn:[2, 1, 7, 0, 3][i] || 0, fast:[1, 0, 0, 1, 0][i] || 0, long:['Avião', 'Batata frita com cheddar', 'Elfo', 'Mar', 'Sol'][i] || 'Lua'}); });
+      G.mates[[o[0], o[1]].sort().join('|')] = 3; G.big = {who:o.slice(0, 3), t:'Gandalf', lbl:'Mago + Personagem', r:1}; G.table = 1; G.best = {id:o[2], t:'Vassoura voadora', lbl:'Mago + Viagem', r:1};
+      if (TM.run) stopTimer(); G.phase = 'end'; G.round = Math.max(1, G.round); G.v0 = Date.now(); gPush(); return;
+    }
+    G.order = o.slice(); G.ord = o.slice(); G.pend = false; G.groups = [];
+    const n = Math.min(L.n, P), who = o.slice(0, n - 1), me = what === 'match' ? o[n - 1] : o.find(id => id !== myId()) || o[0];
+    if (what === 'match') G.groups = [{id: ++G.gseq, t:'Avião', key: cxKey('Avião'), who, bad:false, ts: ++G.tick}];
+    G.ri = G.ord.indexOf(me); G.cur = {id: me, t:'Avião', key: cxKey('Avião'), st:'flip', at: Date.now(), n: ++G.curN}; gPush();
+    await W(950); clearTimeout(cxT);
+    if (what === 'match'){ Object.assign(G.cur, {st:'match', gi:0, at:Date.now()}); gPush(); cxTimer(cxMatchMs(n), cxCommit); }
+    else if (what === 'vote'){ Object.assign(G.cur, {st:'vote', yes:[me], no:[], at:Date.now()}); gPush(); }
+    else { Object.assign(G.cur, {st:'verdict', ok: what === 'ok', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); }
+  } finally { labBusy = false; }
+}
 let verTaps = 0, verT = 0;
 sheetBody.addEventListener('click', e => {
   if (e.target.closest('#verSec')){
@@ -7823,6 +7885,10 @@ sheetBody.addEventListener('click', e => {
     if (++verTaps >= 7){ verTaps = 0; S.g.dev = !S.g.dev; save(); toast(S.g.dev ? 'Laboratório liberado' : 'Laboratório escondido'); syncSheet(); }
     return;
   }
+  const lb = e.target.closest('[data-lab]'); if (lb){ labRun(lb.dataset.v); return; }
+  const ls = e.target.closest('[data-labseg] > button');
+  if (ls){ const L = LAB(), k = ls.parentNode.dataset.labseg, v = ls.dataset.v;
+    L[k] = k === 'fx' ? v : +v; if (L.n > L.p) L.n = L.p; save(); syncSheet(); return; }
   const b = e.target.closest('[data-dev]'); if (!b) return;
   const v = b.dataset.dev;
   if (v === 'off'){ S.g.dev = false; save(); syncSheet(); return; }
