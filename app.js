@@ -2444,7 +2444,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 85')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 86')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3207,6 +3207,8 @@ function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = 
 
 function startMode(kind){
   if (NET.role !== 'host') return;
+  // nada do jogo anterior pode continuar correndo (cronômetro, temporizadores do Conexões)
+  if (G){ if (TM.run) stopTimer(); clearTimeout(cxT); MV.cxadj = false; }
   const n = gPlayers().length;
   const sv = (S.g.modes || {})[kind];
   if (kind === 'stop'){
@@ -3682,11 +3684,12 @@ function cxTitle(n){
   const {t, s} = cxStreak(n), L = [...t];
   return `<div class="ttl s${s}" style="--k:${Math.min(1, 10 / L.length).toFixed(2)}">${L.map((ch, i) => `<i style="--h:${Math.round(i * 300 / L.length)}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</div>${n >= 3 ? `<div class="x">match ×${n}</div>` : ''}`;
 }
-const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live', mfx:'enc'};
+const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live', mfx:'enc', roll:'dice'};
 const CX_TX = {
   set:{rand:'Cada cor sorteia um dos seus dois dados na 1ª rodada; depois os dados se alternam sozinhos.', a:'Começa pelo 1º dado de cada cor.', b:'Começa pelo 2º dado de cada cor.'},
   rep:{once:'Regra oficial: cada conexão vale uma vez por jogador na partida. Repetir vale 0 (o app avisa enquanto você escreve).', free:'Pode repetir a mesma conexão em pares e rodadas diferentes.'},
   lay:{list:'Os 10 pares numa lista. "Próximo" do teclado pula para o seguinte.', one:'Um par por vez, com palavras grandes. A tela se ajusta ao teclado.', hand:'Um par por vez, como duas cartas coloridas na mão. Com o teclado aberto, as cartas deitam e viram faixas.'},
+  roll:{dice:'Dados: cinco roletas de ícones giram e param uma de cada vez.', deck:'Cartas: cinco cartas são distribuídas viradas e se revelam uma a uma, grandes, ocupando a tela.'},
   mfx:{enc:'Encontro: quem deu a mesma resposta desce da fila e todos se chocam no meio da carta.', fan:'Leque de cartas: as respostas iguais se juntam num leque, cada carta com o nome de quem escreveu.'},
   rev:{auto:'Depois de cada voto, a próxima resposta vira sozinha. Mais rápido, como na Adedonha.', tap:'Cada um toca em Revelar na sua vez (o anfitrião também pode).'},
   vote:{live:'A cada resposta, a mesa vota Vale ou Não vale enquanto o autor defende. A maioria decide; no empate, o voto do autor não conta.', contest:'A resposta entra valendo se, em 5 s, a maioria não contestar.'}
@@ -3723,6 +3726,8 @@ function cxAct(from, a, host){
   else if (a.t === 'next' && host && c.phase === 'reveal' && c.pend){ cxClosePair(); }
   else if (a.t === 'nextround' && host && c.phase === 'score'){ cxNewRound(); }
   else if (a.t === 'finish' && host && c.phase === 'score'){ c.phase = 'end'; c.v0 = Date.now(); }
+  // o anfitrião corrige o placar no intervalo (vale para o total e para a rodada)
+  else if (a.t === 'adj' && host && c.phase === 'score' && a.id){ const d = a.d > 0 ? 1 : -1; c.totals[a.id] = (c.totals[a.id] || 0) + d; (c.rt || (c.rt = {}))[a.id] = (c.rt[a.id] || 0) + d; }
   else if (a.t === 'again' && host && c.phase === 'end'){ c.phase = 'setup'; c.round = 0; }
   else return;
   gPush();
@@ -3846,6 +3851,7 @@ function conHTML(){
         ${host ? `<div class="seg cxtq" data-seg="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Livre']].map(([v, l]) => `<button data-cxt="${v}" ${pressed(f.time === v)}>${l}</button>`).join('')}</div>` : ''}
         <div class="mdesc cxh">${f.rounds} ${f.rounds === 1 ? 'rodada' : 'rodadas'} · ${f.rounds * 10} conexões por pessoa. O tempo pode ser ajustado de 30 em 30 segundos.</div>
         ${ro('set', 'Conjunto de dados', [['rand', 'Sortear'], ['a', 'Conjunto 1'], ['b', 'Conjunto 2']])}
+        ${ro('roll', 'Sorteio', [['dice', 'Dados'], ['deck', 'Cartas']])}
         ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
       </div>
       <div class="mgt">Escrever e revelar</div><div class="mgroup">
@@ -3856,6 +3862,14 @@ function conHTML(){
       </div>
       <div class="mfoot cxh">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">Rolar os dados</button>` : `<span class="mwait">O anfitrião ajusta e rola os dados</span>`}</div>`;
+  }
+  if (c.phase === 'roll' && c.cfg.roll === 'deck'){
+    // sorteio em cartas: cinco cartas grandes, viradas, que se revelam uma a uma
+    return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · ${cxSide() ? 'verso' : 'frente'} das cartelas`)}<div class="mb cxdeal" id="cxRoll">
+      <div class="cxdg">${[0, 1, 2, 3, 4].map(k => `<div class="cxdc" data-k="${k}" style="--c:var(--x${k});--r:${[-4, 2, 5, -3, 3][k]}deg"><div class="cxdin"><div class="cxdb"><i>${CX_COL[k].sh}</i></div><div class="cxdf"></div></div>
+        ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Sortear de novo a ${CX_COL[k].cat}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}</div>
+      <div class="cxsum" id="cxSum">10 combinações · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>
+      <div class="mf">${host ? `<button class="nbtn press" data-cx="rollall">Sortear tudo</button><button class="nbtn pri press" data-cx="go" id="cxGo" disabled>Começar</button>` : `<span class="mwait">O anfitrião sorteia as cartas e começa</span>`}</div>`;
   }
   if (c.phase === 'roll'){
     return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · ${cxSide() ? 'verso' : 'frente'} das cartelas`)}<div class="mb cxroll" id="cxRoll">
@@ -3902,7 +3916,8 @@ function conHTML(){
     if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ' · ★' + x.s : ''}`})))}${awardsHTML(conAwards())}<div class="cxbest" style="margin-top:14px">Desempate: quem tiver mais matches ★ ganha.</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="again">Nova partida</button>` : `<span class="mwait">Boa partida!</span>`}</div>`;
     const last = c.round >= c.cfg.rounds;
-    return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb"><div class="stab">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span><b class="st" data-count="${x.t}" data-from="${x.t - x.r}">${x.t}</b>${x.s ? `<sup class="cxstar">★${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
+    const adj = host && MV.cxadj;
+    return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb">${host ? `<div class="sec-t cxadjt">Placar <button class="lnk" data-cx="adjt">${adj ? 'pronto' : 'ajustar pontos'}</button></div>` : ''}<div class="stab ${adj ? 'adj' : ''}">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="st" ${adj ? '' : `data-count="${x.t}" data-from="${x.t - x.r}"`}>${x.t}</b>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}${x.s ? `<sup class="cxstar">★${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
       <div class="mf">${host ? (last ? `<button class="nbtn press" data-cx="nextround">Mais uma rodada</button><button class="nbtn pri press" data-cx="finish">Resultado final</button>` : `<button class="nbtn press" data-cx="finish">Encerrar</button><button class="nbtn pri press" data-cx="nextround">Rodada ${c.round + 1}</button>`) : `<span class="mwait">Aguardando o anfitrião</span>`}</div>`;
   }
   return '';
@@ -3917,17 +3932,53 @@ function cxAfter(){
 }
 
 /* ---------- rolagem: roletas. Na rolagem geral, um tique só (o da última roleta) e um "clank" diferente em cada parada ---------- */
+/* cartas do sorteio: a frente mostra o ícone (vetor), a palavra e a cor; a letra diminui com o nome */
+function cxDcFace(k){
+  const w = cxWord(k), n = w.length, lw = Math.max(...w.split(/\s+/).map(x => x.length)), fs = Math.min(n > 20 ? 14 : n > 13 ? 16 : 19, Math.floor(98 / (lw * .6)));
+  return `<i>${cxIcon(cxFace(k)[0])}</i><b style="font-size:${fs}px">${esc(w)}</b><small>${CX_COL[k].cat}<em class="cxsh"> ${CX_COL[k].sh}</em></small>`;
+}
+function cxDcSet(k, anim){
+  const c = modeEl.querySelector(`.cxdc[data-k="${k}"]`); if (!c) return;
+  const inn = c.querySelector('.cxdin'); inn.getAnimations().forEach(a => a.cancel()); c.getAnimations().forEach(a => a.cancel());
+  c.querySelector('.cxdf').innerHTML = cxDcFace(k); c.classList.add('on');
+  if (anim){ inn.animate([{transform:'rotateY(180deg)'}, {transform:'rotateY(-12deg) scale(1.06)', offset:.7}, {transform:'none'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
+    c.animate([{filter:'brightness(1.6)'}, {filter:'none'}], {duration:500, delay:260}); }
+}
+function cxDealSync(box, ks, all){
+  const go = $('#cxGo'), sum = $('#cxSum'); let end = 0;
+  ks.forEach((k, i) => {
+    const c = modeEl.querySelector(`.cxdc[data-k="${k}"]`); if (!c) return; const inn = c.querySelector('.cxdin');
+    c.classList.remove('on'); inn.getAnimations().forEach(a => a.cancel());
+    if (all){
+      // distribuídas viradas, saindo do monte embaixo
+      c.animate([{opacity:0, transform:`translate(${(2 - k) * 30}px,260px) rotate(${(k - 2) * 14}deg) scale(.7)`}, {opacity:1, transform:'none'}], {duration:520, delay:i * 90, easing:'cubic-bezier(.2,1.15,.4,1)', fill:'backwards'});
+      cxLater(() => cxSnd(() => noise({f:2600, dur:.07, vol:.05})), i * 90);
+    } else {
+      // volta a virar, embaralha e revela de novo
+      inn.animate([{transform:'none'}, {transform:'rotateY(180deg)'}], {duration:300, easing:'ease-in', fill:'forwards'});
+      c.animate([{transform:'none'}, {transform:'translateY(-8px) rotate(-5deg)', offset:.4}, {transform:'translateY(-4px) rotate(4deg)', offset:.7}, {transform:'none'}], {duration:520, delay:300});
+      cxSnd(() => noise({f:2200, dur:.12, vol:.05}));
+    }
+    const at = all ? 700 + i * 300 : 900;
+    cxLater(() => { cxDcSet(k, true); cxSnd(() => { tone({f: 420 + k * 80, type:'triangle', dur:.18, vol:.08}); noise({f:3200, dur:.05, vol:.05}); }); if (navigator.vibrate) try{ navigator.vibrate(10); }catch(_){} }, at);
+    end = Math.max(end, at + 520);
+  });
+  cxLater(() => { box.classList.add('ready'); if (go) go.disabled = false; if (sum) sum.classList.add('on');
+    if (all) cxSnd(() => [523, 659, 784].forEach((f, i) => tone({f, type:'triangle', dur:.3, vol:.05, delay: i * .06}))); }, end + 100);
+}
 function cxRollSync(){
   const box = $('#cxRoll'); if (!box) return;
+  const deck = box.classList.contains('cxdeal'), set = deck ? cxDcSet : cxReelSet;
   const r = G.roll, el = Date.now() - r.at, key = r.n + '|' + G.round;
-  if (MV.cxRollK === key){ if (box.dataset.k !== key){ box.dataset.k = key; [0, 1, 2, 3, 4].forEach(k => cxReelSet(k, false)); box.classList.add('ready'); const g = $('#cxGo'); if (g) g.disabled = false; const s = $('#cxSum'); if (s) s.classList.add('on'); } return; }
+  if (MV.cxRollK === key){ if (box.dataset.k !== key){ box.dataset.k = key; [0, 1, 2, 3, 4].forEach(k => set(k, false)); box.classList.add('ready'); const g = $('#cxGo'); if (g) g.disabled = false; const s = $('#cxSum'); if (s) s.classList.add('on'); } return; }
   box.dataset.k = key;
   const first = MV.cxRollK == null || String(MV.cxRollK).split('|')[1] !== String(G.round);
   MV.cxRollK = key;
   const ks = r.rr < 0 || first ? [0, 1, 2, 3, 4] : [r.rr], go = $('#cxGo');
-  if (el > 6000 && NET.role !== 'host'){ ks.forEach(k => cxReelSet(k, false)); box.classList.add('ready'); return; }
+  if (el > 6000 && NET.role !== 'host'){ ks.forEach(k => set(k, false)); box.classList.add('ready'); return; }
   if (go) go.disabled = true; box.classList.remove('ready');
   const sum = $('#cxSum'); if (sum && ks.length > 1) sum.classList.remove('on');
+  if (deck){ cxDealSync(box, ks, ks.length > 1); return; }
   let end = 0; const H = 46, durs = ks.map((k, i) => ks.length > 1 ? 1250 + i * 360 : 1300);
   ks.forEach((k, i) => { end = Math.max(end, cxReel(k, i * 60, durs[i])); });
   // um tique só, que acompanha a roleta mais lenta (cada roleta tocando o seu acumulava cinco sons)
@@ -4219,9 +4270,11 @@ function cxVerdict(cur, fresh){
   // canto: encostado embaixo à direita da carta, em meia escala
   const sw = s.offsetWidth * .5, dx = cr.width / 2 - sw / 2 - 10, dy = cr.height / 2 - 14;
   const T = (tx, ty, k) => `translate(-50%,-50%) translate(${tx}px,${ty}px) rotate(-9deg) scale(${k})`, corner = T(dx, dy, .5);
-  if (!fresh){ s.style.opacity = 1; s.style.transform = corner; return; }
+  if (!fresh){ if (ok) s.remove(); else { s.style.opacity = 1; s.style.transform = corner; } return; }
   const d0 = ok ? 90 : 420;
-  s.animate([{opacity:0, transform:T(0, 0, 2.8)}, {opacity:1, transform:T(0, 0, .92), offset:.32}, {opacity:1, transform:T(0, 0, 1), offset:.42}, {opacity:1, transform:T(0, 0, 1), offset:.68}, {opacity:1, transform:corner}],
+  if (ok) s.animate([{opacity:0, transform:T(0, 0, 2.8)}, {opacity:1, transform:T(0, 0, .92), offset:.24}, {opacity:1, transform:T(0, 0, 1), offset:.32}, {opacity:1, transform:T(0, 0, 1), offset:.62}, {opacity:0, transform:T(0, -14, 1.18), filter:'blur(3px)'}],
+    {duration:1500, delay:d0, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both'}).onfinish = () => s.remove();
+  else s.animate([{opacity:0, transform:T(0, 0, 2.8)}, {opacity:1, transform:T(0, 0, .92), offset:.32}, {opacity:1, transform:T(0, 0, 1), offset:.42}, {opacity:1, transform:T(0, 0, 1), offset:.68}, {opacity:1, transform:corner}],
     {duration:1150, delay:d0, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both'});
   const ring = document.createElement('i'); ring.className = `cxring ${ok ? 'ok' : 'bad'}`; f.appendChild(ring);
   ring.animate([{opacity:0, transform:'scale(.4)'}, {opacity:.75, offset:.05}, {opacity:0, transform:'scale(1.5)'}], {duration:620, delay:d0 + 330, easing:'ease-out', fill:'both'}).onfinish = () => ring.remove();
@@ -4324,7 +4377,8 @@ function cxMatch(cur, fresh){
   // 3) cada um volta para a sua cadeira levando a moeda
   const back = cxMatchMs(n) - 1150;
   later(back, () => {
-    live.forEach(e => { if (!e.classList.contains('cxbig')) e.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'forwards'}); });
+    // some a partir de onde cada um está (o anel do choque já sumiu: não pode reaparecer)
+    live.forEach(e => { if (!e.classList.contains('cxbig')) e.animate([{opacity: getComputedStyle(e).opacity}, {opacity:0}], {duration:260, fill:'forwards'}); });
     clones.forEach((e, i) => { const t = from[i], q = clu[i];
       const cn = document.createElement('i'); cn.className = 'cxcoin'; e.appendChild(cn); cn.animate([{transform:'scale(0)'}, {transform:'scale(1.2)', offset:.6}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
       e.animate([{transform:T(q.x, q.y)}, {transform:T((q.x + t.x) / 2, Math.min(q.y, t.y) - 26, .8), offset:.5}, {transform:T(t.x, t.y, .52)}], {duration:540, delay:i * 40, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => { e.remove(); const a = rowAv(shown[i]); if (a){ a.style.opacity = ''; cxPip(a, '+2'); } }; });
@@ -4395,7 +4449,7 @@ function cxMatchFan(cur, who){
   // 4) o leque se fecha de volta na carta do palco
   const end = coins + (m - 1) * 140 + 870;
   later(end, () => {
-    live.forEach(e => { if (!e.classList.contains('cxfan')) e.animate([{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'}); });
+    live.forEach(e => { if (!e.classList.contains('cxfan')) e.animate([{opacity: getComputedStyle(e).opacity}, {opacity:0}], {duration:240, fill:'forwards'}); });
     cards.forEach((c, i) => c.animate([{transform:T(pos(i), sc), opacity:1}, {transform:'scale(.9)', opacity:0}], {duration:300, easing:'cubic-bezier(.5,0,.7,.4)', fill:'forwards'}));
     focus.style.opacity = ''; focus.animate([{opacity:0, transform:'scale(.94)'}, {opacity:1, transform:'none'}], {duration:300, delay:120, easing:'cubic-bezier(.2,1.3,.4,1)', fill:'backwards'});
   });
@@ -4431,7 +4485,7 @@ function cxFly(g){
 
 /* ---------- toques e digitação ---------- */
 function cxClick(e){
-  const t = e.target.closest('[data-cx],[data-cxv],[data-cxseg] button,[data-cxs],[data-cxt],[data-cxj],.cxg'); if (!t || t.disabled) return false;
+  const t = e.target.closest('[data-cx],[data-cxv],[data-cxseg] button,[data-cxs],[data-cxt],[data-cxj],[data-cxadj],.cxg'); if (!t || t.disabled) return false;
   const d = t.dataset, host = NET.role === 'host', R = MV.cxr || {};
   if (t.classList.contains('cxg')){
     if (!host || G.phase !== 'reveal') return true;
@@ -4446,6 +4500,7 @@ function cxClick(e){
   if (d.cxt != null){ act({t:'cfg', k:'time', v: +d.cxt}); return true; }
   if (d.cxj != null){ const j = +d.cxj; if (j !== MV.cxi) cxGo(j, j > MV.cxi ? 1 : -1); return true; }
   if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} MV.cxvFx = {v: d.cxv, at: performance.now()}; act({t:'vote', v: +d.cxv}); return true; }
+  if (d.cxadj){ act({t:'adj', id: d.cxadj, d: +d.d}); return true; }
   const k = d.cx; if (!k) return false;
   if (k === 'help'){ S.g.cxHelp = !S.g.cxHelp; save(); renderMode(); return true; }
   if (k === 'cb'){ S.g.cxcb = !S.g.cxcb; save(); modeEl.classList.toggle('cb', !!S.g.cxcb); t.classList.toggle('on', !!S.g.cxcb); return true; }
@@ -4455,6 +4510,7 @@ function cxClick(e){
   if (k === 'end'){ const a = document.activeElement; if (a && a.blur) a.blur(); act({t:'end'}); return true; }
   if (k === 'join' || k === 'merge'){ R.pick = k; cxRvSync(); return true; }
   if (k === 'pickoff'){ R.pick = null; R.sel = null; cxRvSync(); return true; }
+  if (k === 'adjt'){ MV.cxadj = !MV.cxadj; renderMode(); return true; }
   if (k === 'set'){ R.sel = null; act({t:'set', gi: +d.gi, bad: d.bad === '1'}); return true; }
   const map = {start:{t:'start'}, rollall:{t:'roll'}, rr:{t:'roll', k: +d.k}, go:{t:'go'}, rev:{t:'rev'}, nextpair:{t:'next'}, nextround:{t:'nextround'}, finish:{t:'finish'}, again:{t:'again'}};
   if (map[k]){ act(map[k]); return true; }
@@ -7591,13 +7647,28 @@ const RVLFX_TX = {own:'Cada quadro aparece com a transição que o jogador escol
 const RVL_TX = {count:'Contagem de 3 s para todos virarem o celular para a mesa; depois os quadros aparecem.', now:'Os quadros aparecem na hora, sem contagem.', host:'Os quadros aparecem cobertos. Quando todos estiverem com a tela virada, o anfitrião toca na própria tela e revela todos juntos.'};
 const TEND_LB = {warn:'Só avisar', lock:'Travar', reveal:'Revelar'};
 // Conexões: duas palavras (etiquetas) que se juntam numa ideia só
-const CON_I = '<rect x="2.5" y="3.5" width="8.5" height="5.5" rx="2.75"/><rect x="2.5" y="15" width="8.5" height="5.5" rx="2.75"/><path d="M11 6.25c3.2 0 3.6 5.75 6.2 5.75M11 17.75c3.2 0 3.6-5.75 6.2-5.75"/><circle cx="19.2" cy="12" r="2.3" fill="currentColor"/>';
+// Conexões: duas ideias que se cruzam; o que liga as duas é o miolo
+const CON_I = '<circle cx="8.6" cy="12" r="6.1"/><circle cx="15.4" cy="12" r="6.1"/><path d="M12 7.05a6.1 6.1 0 0 1 0 9.9a6.1 6.1 0 0 1 0-9.9z" fill="currentColor" stroke="none"/>';
 const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>', '2 ou mais jogadores'],
   ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH, '4 a 8 jogadores · roda com mais'],
   ['con','Conexões','Cinco dados de cores, dez pares de palavras. Ache o que liga as duas; resposta igual à de alguém é match.',CON_I, '2 a 8 jogadores · melhor de 4 a 6']];
 // quantos jogadores: só uma indicação para o anfitrião (nada é bloqueado)
 const PPL_I = '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.8.7 3 2.3 3.4 4.7"/>';
 const pplHTML = t => t ? `<em class="mppl">${svg(PPL_I, 2)}${t}</em>` : '';
+const GTAG = {stop:'Uma letra, várias categorias, um STOP!', fluxo:'Pense como a maioria', con:'Ache o que liga duas palavras'};
+/* vitrine dos jogos: cada um com a sua cor e a sua arte; a lousa livre fica à parte, mais discreta */
+function gamePickHTML(host, info){
+  const cur = G ? G.mode : 'free';
+  // a entrada anima só quando a vitrine aparece (a folha é redesenhada a cada mudança na sala)
+  const ani = Date.now() - (MV.gpT || 0) > 1500; MV.gpT = Date.now();
+  const card = ([k, l, dsc, ic, pp], i) => { const on = !info && cur === k, dis = info ? '' : host || on ? '' : 'disabled';
+    const arm = !info && armed('m:' + k);
+    return `<${info ? 'div' : 'button'} class="mcard gcard g-${k} ${info ? '' : 'press'} ${on ? 'on' : ''} ${arm ? 'armed' : ''}" ${info ? '' : `data-mode="${k}"`} ${dis} style="--i:${i}">
+      <span class="gc-tx"><span class="gc-ic">${svg(ic, 1.9)}</span><b>${l}</b><small>${arm ? '<b class="arm">Toque de novo para trocar. A partida atual acaba.</b>' : GTAG[k]}</small>${pplHTML(pp)}</span>
+      <span class="gc-art" aria-hidden="true">${loungeArt(k)}</span>${on ? '<i class="gc-now">em jogo</i>' : ''}</${info ? 'div' : 'button'}>`; };
+  const free = info ? '' : `<button class="mcard gfree press ${cur === 'free' ? 'on' : ''}" data-mode="free" ${host || cur === 'free' ? '' : 'disabled'}>${svg('<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>', 1.8)}<span><b>Só a lousa</b><small>Cada um escreve ou desenha e todos revelam juntos.</small></span>${cur === 'free' ? '<i>atual</i>' : ''}</button>`;
+  return `<div class="gpick ${ani ? 'ani' : ''}">${MODES.map(card).join('')}</div>${free}`;
+}
 /* ---------- Jogo › Rodada: tudo da rodada num lugar só, na ordem em que ela acontece ---------- */
 let foldT = false;
 const REV_LB = {together:'Pronto', timer:'Com tempo', each:'Cada um'}, RVL_LB = {count:'Contagem', now:'Direto', host:'Anfitrião vira'};
@@ -7679,13 +7750,11 @@ function gameHTML(){
     // fora da sala: mostra o que dá para jogar; criar ou entrar fica na aba Sala
     if (!inRoom) return `<div class="sec"><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria a sala escolhe o jogo, ou fica só na lousa.</div>
       <div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="gotab" data-tab2="sala">Criar ou entrar numa sala</button></div></div>
-      <div class="sec"><div class="sec-t">Jogos</div><div class="modes">${MODES.map(([k, l, dsc, ic, pp]) => `<div class="mcard info">${svg(ic, 1.8)}<span><b>${l}</b><small>${dsc}</small>${pplHTML(pp)}</span></div>`).join('')}</div></div>`;
-    return `<div class="sec"><div class="sec-t">${G ? 'Em andamento' : host ? 'Escolha um modo' : 'Modos de jogo'}</div>
-      <div class="modes">${[['free','Lousa livre','Cada um escreve ou desenha no quadro e todos revelam juntos.','<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>'], ...MODES].map(([k, l, dsc, ic, pp]) => {
-        const on = G ? G.mode === k : k === 'free';
-        return `<button class="mcard press ${on ? 'on' : ''}" data-mode="${k}" ${host || on ? '' : 'disabled'}>${svg(ic, 1.8)}<span><b>${l}</b><small>${dsc}</small>${pplHTML(pp)}</span>${on ? '<i>atual</i>' : ''}</button>`; }).join('')}</div>
+      <div class="sec"><div class="sec-t">Jogos</div>${gamePickHTML(false, true)}</div>`;
+    return `<div class="sec"><div class="gp-h"><b>${host ? 'Escolha um jogo' : 'Jogos'}</b>${G ? `<span>em jogo: ${esc({stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Conexões'}[G.mode] || '')}</span>` : ''}</div>
+      ${gamePickHTML(host, false)}
       ${guest ? fsub('Quem escolhe o modo é o anfitrião.') : ''}
-      ${G ? `<div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="modeopen">Voltar ao jogo</button></div>` : ''}</div>`;
+      ${G ? `<div class="nv-row" style="margin-top:12px">${host ? `<button class="nbtn press ${armed('restart') ? 'armed' : ''}" data-g="restart">${armed('restart') ? 'Toque de novo para recomeçar' : 'Recomeçar partida'}</button>` : ''}<button class="nbtn pri press" data-g="modeopen">Voltar ao jogo</button></div>${host && G.phase !== 'setup' ? fsub('Recomeçar volta para a configuração deste jogo, com o placar zerado.') : ''}` : ''}</div>`;
   }
   if (gtab === 'rodada') return rodadaHTML();
   // placar
@@ -7766,6 +7835,11 @@ function syncRoomSoon(){
     if (list.length !== have.length || list.some(g => !have.includes(g.id))) syncSheet(); else afterGameRender();
   }, 500);
 }
+/* dois toques para confirmar o que encerra uma partida. O estado fica fora do HTML porque a folha
+   é redesenhada a cada mudança na sala */
+let ARM = {k:'', until:0};
+const armed = k => ARM.k === k && Date.now() < ARM.until;
+function modeArm(k){ ARM = {k, until: Date.now() + 3500}; syncSheet(); setTimeout(() => { if (ARM.k === k && Date.now() >= ARM.until){ ARM = {k:'', until:0}; syncSheet(); } }, 3600); }
 function gameClick(t){
   const d = t.dataset;
   if (d.sc){ setScore(d.sc, +d.d); return true; }
@@ -7774,7 +7848,9 @@ function gameClick(t){
     if (NET.role !== 'host') return true;
     if (d.mode === 'free'){ if (G) endMode(); closeSheet(); return true; }
     if (G && G.mode === d.mode){ modeMin = false; closeSheet(); return true; }
-    startMode(d.mode); return true;
+    // com uma partida em andamento, trocar de jogo pede um segundo toque
+    if (G && G.phase !== 'setup' && !armed('m:' + d.mode)){ modeArm('m:' + d.mode); return true; }
+    ARM = {k:'', until:0}; startMode(d.mode); return true;
   }
   if (d.kick){
     // dois toques para confirmar
@@ -7799,6 +7875,9 @@ function gameClick(t){
   else if (a === 'gotab'){ gtab = t.dataset.tab2; syncSheet(true); }
   else if (a === 'player') openSheet('player');
   else if (a === 'modeopen'){ modeMin = false; closeSheet(); }
+  else if (a === 'restart'){ if (!G || NET.role !== 'host') return true;
+    if (!armed('restart')){ modeArm('restart'); return true; }
+    ARM = {k:'', until:0}; startMode(G.mode); }
   else if (a === 'end') endRoom();
   else if (a === 'leave') leaveRoom();
   else if (a === 'reveal') revealAll();
