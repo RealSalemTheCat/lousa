@@ -986,9 +986,15 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .madd{display:flex;gap:8px}.madd .txt-in{flex:1}.madd .nbtn{flex:none}
 .cats{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 
-.cideas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.cideas button{height:32px;padding:0 11px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);border:0;font-size:13px;font-weight:600;color:var(--tx2)}
-.cideas button.cmore{background:none;border-style:dashed;color:var(--acc-tx)}
+/* ideias de categoria: só os nomes, separados por pontinhos (tocar adiciona). O pontinho fica à esquerda de cada
+   nome, numa margem que a lista corta: quem abre uma linha nova não mostra pontinho sobrando */
+.cideas{margin:2px 2px 12px;overflow:hidden}
+.cideas .ci-lb{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:2px}
+.ci-list{display:flex;flex-wrap:wrap;margin-left:-19px}
+.ci-list button{position:relative;padding:5px 0 5px 19px;background:none;border:0;font-size:14px;font-weight:600;color:var(--tx);line-height:1.3}
+.ci-list button::before{content:"";position:absolute;left:8px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:var(--tx3)}
+.ci-list button:active{color:var(--acc-tx)}
+.ci-list button.cmore{color:var(--acc-tx);font-weight:700}
 .cstat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px}
 .cstat span{display:inline-flex;align-items:baseline;gap:5px;padding:5px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--panel2);color:var(--tx2)}
 .cstat b{font-size:15px;font-weight:800}
@@ -2165,11 +2171,14 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .ttools{display:flex;flex-direction:column;gap:10px}
 /* botão dos ajustes do tema: chave inglesa, com a cor de destaque para ser achado de cara */
 .vrow-r{display:flex;gap:6px;align-items:center}
-/* pílula de ação: preenchimento suave e sem contorno, como as pílulas do topo e dos seletores */
-.tt-open,.vrow .link-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;border:0;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--tx);font:700 13px var(--uif);letter-spacing:0;text-transform:none;transition:background-color .15s}
-.tt-open{padding-left:10px}.tt-open svg{width:15px;height:15px;color:var(--acc-tx)}
-.vrow .link-btn{color:var(--tx2)}
-.tt-open:active,.vrow .link-btn:active{background:color-mix(in srgb,var(--tx) 12%,transparent)}
+/* Ajustes do tema: a versão pequena do botão principal (mesmo gradiente e relevo), ícone e texto numa cor só.
+   Restaurar fica como link discreto, para não competir */
+.tt-open{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px 0 11px;border-radius:99px;border:0;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent) 60%);color:var(--on-accent);font:700 13px var(--uif);letter-spacing:0;text-transform:none;
+  box-shadow:0 5px 12px -7px color-mix(in srgb,var(--accent) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(0,0,0,.12)}
+.tt-open svg{width:15px;height:15px}
+.vrow .link-btn{height:32px;padding:0 4px;border:0;background:none;color:var(--tx2);font:600 13px var(--uif);letter-spacing:0;text-transform:none}
+.vrow .link-btn:active{color:var(--tx)}
 /* painel dos ajustes: sobe por cima da lista de temas (que fica escurecida); o quadro continua à vista */
 .ttp-scrim{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(0,0,0,.3);animation:fadein .22s both}
 .ttp-scrim.out{animation:ttfade .2s forwards}
@@ -2181,7 +2190,7 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .ttp-grab{flex:none;width:38px;height:5px;border-radius:9px;background:var(--line2);margin:8px auto 2px;touch-action:none}
 .ttp-head{flex:none;display:flex;align-items:center;gap:10px;padding:8px 0 14px;touch-action:none}
 .ttp-head b{flex:1;font:800 17px var(--uif);color:var(--tx)}
-.ttp-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--acc-tx)}.ttp-ic svg{width:18px;height:18px}
+.ttp-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent) 60%);color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(0,0,0,.12)}.ttp-ic svg{width:18px;height:18px}
 .ttp-body{overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
 @media (prefers-reduced-motion:reduce){.ttp,.ttp.out,.ttp-scrim{animation-duration:.01s}}
 .ttools .f-stack{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:10px;margin:0}
