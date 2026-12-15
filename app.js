@@ -176,6 +176,7 @@ const FONTS = {
   xmas:{l:'Natalina',      f:"'Mountains of Christmas',Georgia,serif", w:700, lh:1.08},
   didone:{l:'Didone',      f:"'Abril Fatface',Georgia,serif", w:400, lh:1.08},
   matrix:{l:'Matriz 5×7',  f:"'Silkscreen','Courier New',monospace", w:400, lh:1.15, ledOnly:true},
+  matrixb:{l:'Matriz grossa', f:"'Silkscreen','Courier New',monospace", w:700, lh:1.15, ledOnly:true},
 };
 const THEMES = {
   lousa:{l:'Quadro', font:'grotesk', glow:0, upper:false, intro:'pop', trans:'spin', v:[
@@ -319,6 +320,7 @@ const V = () => { const t = T(); return t.v[P().variant] || t.v[0]; };
 const Eo = (p, k) => { if (p[k] != null) return p[k]; const t = THEMES[p.theme] || THEMES.lousa, v = t.v[p.variant] || t.v[0]; if (v[k] != null) return v[k]; return t[k]; };
 const E = k => Eo(P(), k);
 const isLed = () => T().r === 'led';
+const isMx = () => /^matrix/.test(E('font'));
 
 let mode = 'text', presenting = false, editing = false, presentAt = 0;
 const hist = {};
@@ -564,7 +566,7 @@ const inThemeSheet = () => document.body.classList.contains('settings') && /^(th
 /* reinicia a animação de uma classe sem forçar layout (sem o truque do offsetWidth) */
 function replay(el, cls){ el.classList.remove(cls); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add(cls))); }
 // nos ajustes de tema o exemplo aparece também no modo desenho (se o quadro ainda não tem traços), para ver a letra do tema
-function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && (mode === 'text' || (inThemeSheet() && !p.strokes.length))) ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && E('font') === 'matrix' ? SAMPLE_MX : SAMPLE) : ''; }
+function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!editing && !presenting && (mode === 'text' || (inThemeSheet() && !p.strokes.length))) ? (!inThemeSheet() ? SAMPLE_IDLE : isLed() && isMx() ? SAMPLE_MX : SAMPLE) : ''; }
 const isSample = () => !P().text.trim() && !!shownText();
 
 /* ================= render geral ================= */
@@ -657,14 +659,19 @@ function glyphMetrics(f, text){
   const fA = m.fontBoundingBoxAscent || 90, fD = m.fontBoundingBoxDescent || 25;
   return {aA, aD, fA, fD, gh: Math.max(10, aA + aD)};
 }
-function rollBox(fr){ return P().rollTight ? {y:0, h:bh} : {y:fr.y, h:fr.h}; }
+// faixa do letreiro: com o quadro em pé, a altura fica limitada a meia largura (senão cabe uma letra por vez)
+function rollBox(fr){
+  const y = P().rollTight ? 0 : fr.y, H = P().rollTight ? bh : fr.h, W = P().rollTight ? bw : fr.w, h = Math.min(H, W * .5);
+  return {y: y + (H - h) / 2, h};
+}
 const rollPxPerSec = size => size * (.35 + .3 * P().rollSpeed);
 function rollLine(raw, sample){ if (raw == null){ raw = shownText(); sample = isSample(); } const t = raw.trim().replace(/\s*\n\s*/g, '   ·   '); return E('upper') ? t.toUpperCase() : t; }
 function renderTicker(fr){
   const p = P(), f = FONTS[E('font')], rb = rollBox(fr);
   styleText(tick, f);
   tick.style.lineHeight = '1';
-  Object.assign(tickBox.style, {left:'0px', top:rb.y+'px', width:bw+'px', height:rb.h+'px'});
+  // a caixa cobre o quadro todo (o brilho das letras não é cortado numa faixa); as letras vão para o centro da faixa
+  Object.assign(tickBox.style, {left:'0px', top:'0px', width:bw+'px', height:bh+'px'});
   const line = rollLine();
   tick.textContent = line;
   const gm = glyphMetrics(f, line);
@@ -673,7 +680,7 @@ function renderTicker(fr){
   setOutline(size);
   // centraliza as letras (e não a caixa da linha) na altura disponível
   const k = size/100, half = (size - (gm.fA + gm.fD)*k)/2;
-  const dy = size/2 - (half + gm.fA*k - (gm.aA - gm.aD)*k/2);
+  const dy = size/2 - (half + gm.fA*k - (gm.aA - gm.aD)*k/2) + (rb.y + rb.h/2 - bh/2);
   const tw = tick.scrollWidth, dist = bw + tw;
   tickAnim = tick.animate([{transform:`translate(${bw}px, ${dy}px)`},{transform:`translate(${-tw}px, ${dy}px)`}], {duration: dist/rollPxPerSec(size)*1000, iterations: Infinity});
 }
@@ -846,14 +853,16 @@ function matrixPlan(fr, p, m){
     if (!best || pt > best.pt + .01) best = {pt, lines};
     if (cw < mw) mw = cw;
   }
-  const k = Math.floor(best.pt / base);
-  if (k >= 1) return {pitch: base, fit: {k, lines: best.lines, start, end}};
-  return {pitch: Math.max(3, best.pt), fit: {k: 1, lines: best.lines, start, end}};
+  // k pontos por pixel da letra; o passo dos pontos se ajusta um pouco (±1/3) para a frase ocupar a área toda,
+  // em vez de sobrar até metade da largura quando a conta não fecha num número inteiro de pontos
+  const k = Math.max(1, Math.round(best.pt / base));
+  return {pitch: Math.max(3, best.pt / k), fit: {k, lines: best.lines, start, end}};
 }
 function renderLED(fr){
   const p = P(), m = Math.min(bw, bh);
   const N = {low:30, med:46, high:66}[p.ledDensity] || 46;
-  const plan = E('font') === 'matrix' ? matrixPlan(fr, p, m) : null;
+  MXB = E('font') === 'matrixb';
+  const plan = isMx() ? matrixPlan(fr, p, m) : null;
   const pitch = plan ? plan.pitch : Math.max(4, m / N);
   const cols = Math.floor(bw / pitch), rows = Math.floor(bh / pitch);
   const ox = (bw - cols*pitch)/2, oy = (bh - rows*pitch)/2;
@@ -876,7 +885,7 @@ function renderLED(fr){
   const sample = isSample();
   const raw = shownText();
   const text = E('upper') ? raw.toUpperCase() : raw;
-  const f = FONTS[E('font')], useMx = E('font') === 'matrix';
+  const f = FONTS[E('font')], useMx = isMx();
   const bx = (fr.x - ox)/pitch, by = (fr.y - oy)/pitch, bW = fr.w/pitch, bH = fr.h/pitch;
   const gs = gradSpec();
   ledWrap.style.opacity = '1';
@@ -948,9 +957,11 @@ const MX = (() => {
 })();
 const MX_MARK = {'́':[0x02,0x04], '̀':[0x08,0x04], '̂':[0x04,0x0A], '̃':[0x0D,0x16], '̈':[0x00,0x0A]};
 const mxCache = new Map();
+let MXB = false; // matriz grossa: cada pixel da letra também acende o vizinho da direita (traço de 2 pontos)
 function mxGlyph(ch){
-  if (mxCache.has(ch)) return mxCache.get(ch);
-  if (ch === ' '){ const g = {rows:Array(11).fill(0), w:3, x0:0, acc:false, desc:false}; mxCache.set(ch, g); return g; }
+  const key = MXB ? '\u0001' + ch : ch;
+  if (mxCache.has(key)) return mxCache.get(key);
+  if (ch === ' '){ const g = {rows:Array(11).fill(0), w:MXB ? 4 : 3, x0:0, top:16, acc:false, desc:false}; mxCache.set(key, g); return g; }
   const d = ch.normalize('NFD'), base = d[0].toUpperCase();
   const core = MX[base] || MX[ch] || MX['?'];
   // duas linhas para o acento e uma de folga: o til e o circunflexo não encostam na letra
@@ -960,11 +971,13 @@ function mxGlyph(ch){
     if (MX_MARK[m]){ rows[0] |= MX_MARK[m][0]; rows[1] |= MX_MARK[m][1]; acc = true; }
     if (m === '̧'){ rows[10] |= 0x04; desc = true; }
   }
-  let mn = 5, mx = -1;
-  rows.forEach(r => { for (let c = 0; c < 5; c++) if (r & (16 >> c)){ mn = Math.min(mn, c); mx = Math.max(mx, c); } });
+  const W = MXB ? 6 : 5, top = 1 << (W - 1);
+  if (MXB) rows.forEach((r, i) => { rows[i] = (r << 1) | r; });
+  let mn = W, mx = -1;
+  rows.forEach(r => { for (let c = 0; c < W; c++) if (r & (top >> c)){ mn = Math.min(mn, c); mx = Math.max(mx, c); } });
   if (mx < 0){ mn = 0; mx = 2; }
-  const g = {rows, w: mx - mn + 1, x0: mn, acc, desc};
-  mxCache.set(ch, g); return g;
+  const g = {rows, w: mx - mn + 1, x0: mn, top, acc, desc};
+  mxCache.set(key, g); return g;
 }
 function mxWidth(str){ let w = 0; [...str].forEach((c, i) => { w += mxGlyph(c).w + (i ? 1 : 0); }); return w; }
 function mxLayout(text, maxW){
@@ -1001,7 +1014,7 @@ function mxDrawLine(ctx, str, x, y, k, start, end){
     for (let r = start; r < end; r++){
       const row = g.rows[r];
       if (!row) continue;
-      for (let col = 0; col < g.w; col++) if (row & (16 >> (col + g.x0))) ctx.fillRect(cx + col*k, y + (r - start)*k, k, k);
+      for (let col = 0; col < g.w; col++) if (row & (g.top >> (col + g.x0))) ctx.fillRect(cx + col*k, y + (r - start)*k, k, k);
     }
     cx += (g.w + 1) * k;
   }
@@ -2241,6 +2254,19 @@ const TABS = [['tema','Tema'],['texto','Texto'],['efeitos','Efeitos'],['fundo','
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pressed = b => `aria-pressed="${!!b}"`;
 const tg = (attr, on) => `<button class="tg" role="switch" ${attr} aria-checked="${!!on}"></button>`;
+/* temas com ajustes próprios: um botão na aba Tema abre estes controles no lugar das variações,
+   sem esconder o quadro (o texto de exemplo mostra o efeito na hora) */
+let themeTools = false;
+const rollSpeedRow = p => `<div class="f-row"><span class="f-lb">Velocidade</span><span class="f-val" id="rsVal">${p.rollSpeed}</span></div>
+      <div class="f-row" style="min-height:34px"><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>`;
+const THEME_TOOLS = {
+  led: p => `
+    <div class="f-stack"><span class="f-lb">Exibição</span>${seg('anim', [['none','Parado'],['roll','Letreiro rolando']], E('anim') === 'roll' ? 'roll' : 'none')}</div>
+    ${E('anim') === 'roll' ? `<div class="f-stack"><span class="f-lb">Velocidade <b id="rsVal">${p.rollSpeed}</b></span><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>` : ''}
+    <div class="f-stack"><span class="f-lb">Letra</span>${seg('mxf', [['matrix','Fina'],['matrixb','Grossa']], E('font') === 'matrixb' ? 'matrixb' : isMx() ? 'matrix' : '')}</div>
+    <div class="f-stack"><span class="f-lb">Densidade</span>${seg('dens', [['low','Baixa'],['med','Média'],['high','Alta']], p.ledDensity)}</div>
+    <div class="f-stack"><span class="f-lb">Ponto</span>${seg('shape', [['round','Redondo'],['square','Quadrado']], p.ledShape)}</div>`,
+};
 function seg(name, opts, cur){ return `<div class="seg" data-seg="${name}">${opts.map(([v,l]) => `<button data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`; }
 function swatchRow(list, curVal, kind){
   const c = String(curVal).toLowerCase(), inList = list.includes(c);
@@ -2296,10 +2322,11 @@ function winHTML(){
       ${S.profiles.length > 1 ? '<button class="delbtn" id="delProfile">Excluir este jogador</button>' : ''}</div>`;
   }
   if (win === 'theme' && tab === 'tema'){
-    const t = T();
+    const t = T(), tt = THEME_TOOLS[p.theme], tools = themeTools && !!tt;
     return `
-    <div class="sticky"><div class="sec-t vrow">Variações · ${t.l}${themeCustomized(p, p.theme) ? '<button class="link-btn press" id="resetTheme">Personalizado · Restaurar</button>' : ''}</div><div class="vars">
-      ${t.v.map((v, i) => `<button class="vcard press" data-variant="${i}" ${pressed(i === p.variant)}>${themePreview(p.theme, i, true)}<span class="lb">${v.n}</span></button>`).join('')}</div></div>
+    <div class="sticky"><div class="sec-t vrow"><span>${tools ? 'Ajustes' : 'Variações'} · ${t.l}</span><span class="vrow-r">${themeCustomized(p, p.theme) ? `<button class="link-btn press" id="resetTheme">${tools ? 'Restaurar' : 'Personalizado · Restaurar'}</button>` : ''}${tt ? `<button class="link-btn tt-btn press" id="ttBtn" ${pressed(tools)} aria-label="Ajustes próprios do tema">${tools ? 'Variações' : svg(UI.sliders, 2) + 'Ajustes'}</button>` : ''}</span></div>
+      ${tools ? `<div class="ttools">${tt(p)}</div>` : `<div class="vars">
+      ${t.v.map((v, i) => `<button class="vcard press" data-variant="${i}" ${pressed(i === p.variant)}>${themePreview(p.theme, i, true)}<span class="lb">${v.n}</span></button>`).join('')}</div>`}</div>
     <div class="sec"><div class="sec-t">Temas</div><div class="grid3">
       ${THEME_ORDER.map(k => `<button class="tcard press" data-theme-pick="${k}" ${pressed(k === p.theme)}>${themePreview(k, k === p.theme ? p.variant : 0)}<span class="lb">${THEMES[k].l}${themeCustomized(p, k) ? '<i class="tdot" aria-label="Personalizado"></i>' : ''}</span></button>`).join('')}</div></div>
     <div class="sec">${fsub('Fonte, cores, efeitos e fundo do tema escolhido ficam nas abas acima. Cada tema guarda os próprios ajustes.')}<button class="wide-btn press" id="resetTheme" style="margin-top:10px">Restaurar padrões do tema</button></div>`;
@@ -2325,8 +2352,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Animação</div><div class="opt-grid" data-seg="anim">
       ${ANIMS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === E('anim'))}>${l}</button>`).join('')}</div></div>
     ${E('anim') === 'roll' ? `<div class="sec"><div class="sec-t">Rolagem</div>
-      <div class="f-row"><span class="f-lb">Velocidade</span><span class="f-val" id="rsVal">${p.rollSpeed}</span></div>
-      <div class="f-row" style="min-height:34px"><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>
+      ${rollSpeedRow(p)}
       <div class="f-row" style="margin-top:6px"><span class="f-lb">Altura do texto</span><span class="f-val" id="rzVal">${p.rollSize}%</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="rzIn" min="30" max="100" step="1" value="${p.rollSize}" style="--p:${(p.rollSize-30)/70*100}%"></div>
       <div class="f-row" style="margin-top:6px"><span class="f-lb">Sem margem</span>${tg('data-ptg="rollTight"', p.rollTight)}</div></div>` : ''}
@@ -2356,7 +2382,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 73')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 74')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2436,6 +2462,7 @@ sheetBody.addEventListener('click', e => {
     S.profiles = S.profiles.filter(q => q.id !== p.id); switchProfile(S.profiles[0].id); return;
   }
   if (t.id === 'resetTheme'){ resetTheme(p); changed(true); return; }
+  if (t.id === 'ttBtn'){ themeTools = !themeTools; syncSheet(); return; }
   if ('icon' in d){ p.icon = d.icon || null; changed(); return; }
   if (d.accent){ p.accent = d.accent; changed(); return; }
   if (d.themePick){ if (d.themePick !== p.theme){ switchTheme(p, d.themePick); changed(true); } return; }
@@ -2451,7 +2478,7 @@ sheetBody.addEventListener('click', e => {
   if (sg && d.v){
     const k = sg.dataset.seg, v = d.v;
     if (k === 'anim') p.anim = v; else if (k === 'align') p.align = v; else if (k === 'dens') p.ledDensity = v;
-    else if (k === 'shape') p.ledShape = v; else if (k === 'rot'){ S.g.rotDir = v; applyLay(); }
+    else if (k === 'shape') p.ledShape = v; else if (k === 'mxf') p.font = v; else if (k === 'rot'){ S.g.rotDir = v; applyLay(); }
     else if (k === 'gmode') p.gradOn = v === 'grad';
     else if (k === 'trans'){ p.trans = v; setTimeout(previewTrans, 60); }
     else if (k === 'dur') S.g.timerDur = +v;

@@ -642,7 +642,7 @@ html[data-scheme=dark] .tabs button[aria-pressed=true]{background:var(--panel3)}
 .font-card[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .swatches{display:flex;flex-wrap:wrap;gap:11px}
 .sw{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line2);position:relative;flex:none}
-.swc{background:conic-gradient(#ff5470,#f4e04d,#4ade80,#3fb6ff,#b77dff,#ff5470);display:grid;place-items:center;overflow:hidden}
+.swc{position:relative;background:conic-gradient(#ff5470,#f4e04d,#4ade80,#3fb6ff,#b77dff,#ff5470);display:grid;place-items:center;overflow:hidden}
 .swc::after{content:"";width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--panel)}
 .swc input{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--tx)}
@@ -2147,6 +2147,16 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .codein:focus{border-color:var(--accent)}
 
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vrow-r{display:flex;gap:6px;align-items:center}
+.vrow .tt-btn{display:inline-flex;align-items:center;gap:5px}.vrow .tt-btn svg{width:14px;height:14px}
+.vrow .tt-btn[aria-pressed=true]{color:var(--tx2)}
+/* ajustes do tema: rótulo à esquerda e controle à direita, para caber no lugar das variações */
+.ttools{display:flex;flex-direction:column;gap:8px}
+.ttools .f-stack{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:10px;margin:0}
+.ttools .f-stack > .f-lb{font-size:13.5px}
+.ttools .seg button{padding-left:6px;padding-right:6px}
+.ttools .f-lb b{color:var(--acc-tx);font-weight:800;margin-left:2px}
+.ttools input[type=range]{width:100%;margin:0}
 .vrow .link-btn{font-size:11.5px;letter-spacing:.02em;text-transform:none;font-weight:600;color:var(--acc-tx);padding:4px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
 .tdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
 /* anel de ferramentas (menu de contexto próprio) */
