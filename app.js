@@ -2444,7 +2444,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 81')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 84')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -3638,19 +3638,19 @@ function fluxoAfterReveal(list){
    rodada 1: um dado de cada cor, frente · 2: o mesmo, verso · 3: o outro dado, frente · 4: verso · depois recomeça */
 const CX_IC = {"run-fast":"<path d=\"M16.5 5.5a2 2 0 0 0 2-2a2 2 0 0 0-2-2a2 2 0 0 0-2 2a2 2 0 0 0 2 2m-3.6 13.9l1-4.4l2.1 2v6h2v-7.5l-2.1-2l.6-3A7.3 7.3 0 0 0 22 13v-2c-1.76.03-3.4-.89-4.3-2.4l-1-1.6c-.36-.6-1-1-1.7-1c-.3 0-.5.1-.8.1L9 8.3V13h2V9.6l1.8-.7l-1.6 8.1l-4.9-1l-.4 2zM4 9a1 1 0 0 1-1-1a1 1 0 0 1 1-1h3v2zm1-4a1 1 0 0 1-1-1a1 1 0 0 1 1-1h5v2zm-2 8a1 1 0 0 1-1-1a1 1 0 0 1 1-1h4v2z\"/>","music":"<path d=\"M21 3v12.5a3.5 3.5 0 0 1-3.5 3.5a3.5 3.5 0 0 1-3.5-3.5a3.5 3.5 0 0 1 3.5-3.5c.54 0 1.05.12 1.5.34V6.47L9 8.6v8.9A3.5 3.5 0 0 1 5.5 21A3.5 3.5 0 0 1 2 17.5A3.5 3.5 0 0 1 5.5 14c.54 0 1.05.12 1.5.34V6z\"/>","castle":"<path d=\"M2 13h2v2h2v-2h2v2h2v-2h2v2h2v-5l3-3V1h2l4 2l-4 2v2l3 3v12H11v-3a2 2 0 0 0-2-2a2 2 0 0 0-2 2v3H2zm16-3c-.55 0-1 .54-1 1.2V13h2v-1.8c0-.66-.45-1.2-1-1.2\"/>","cellphone":"<path d=\"M17 19H7V5h10m0-4H7c-1.11 0-2 .89-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2\"/>","unicorn-variant":"<path d=\"M20 12v7l-3 1l-3-4.67c-.29-.44-1-.19-.92.34L14 23L4 18l.96-5.25C5.56 9.42 8.46 7 11.84 7H13l6-6l-2 6h3l-1.58 2.37C19.36 9.88 20 10.86 20 12\"/>","bike":"<path d=\"M5 20.5A3.5 3.5 0 0 1 1.5 17A3.5 3.5 0 0 1 5 13.5A3.5 3.5 0 0 1 8.5 17A3.5 3.5 0 0 1 5 20.5M5 12a5 5 0 0 0-5 5a5 5 0 0 0 5 5a5 5 0 0 0 5-5a5 5 0 0 0-5-5m9.8-2H19V8.2h-3.2l-1.94-3.27c-.29-.5-.86-.83-1.46-.83c-.47 0-.9.19-1.2.5L7.5 8.29C7.19 8.6 7 9 7 9.5c0 .63.33 1.16.85 1.47L11.2 13v5H13v-6.5l-2.25-1.65l2.32-2.35m5.93 13a3.5 3.5 0 0 1-3.5-3.5a3.5 3.5 0 0 1 3.5-3.5a3.5 3.5 0 0 1 3.5 3.5a3.5 3.5 0 0 1-3.5 3.5m0-8.5a5 5 0 0 0-5 5a5 5 0 0 0 5 5a5 5 0 0 0 5-5a5 5 0 0 0-5-5m-3-7.2c1 0 1.8-.8 1.8-1.8S17 1.2 16 1.2S14.2 2 14.2 3S15 4.8 16 4.8\"/>","human-male-female":"<path d=\"M7.5 2a2 2 0 0 1 2 2a2 2 0 0 1-2 2a2 2 0 0 1-2-2a2 2 0 0 1 2-2M6 7h3a2 2 0 0 1 2 2v5.5H9.5V22h-4v-7.5H4V9a2 2 0 0 1 2-2m10.5-5a2 2 0 0 1 2 2a2 2 0 0 1-2 2a2 2 0 0 1-2-2a2 2 0 0 1 2-2M15 22v-6h-3l2.59-7.59C14.84 7.59 15.6 7 16.5 7s1.66.59 1.91 1.41L21 16h-3v6z\"/>","movie-open":"<path d=\"m20.84 2.18l-3.93.78l2.74 3.54l1.97-.4zm-6.87 1.36L12 3.93l2.75 3.53l1.96-.39zm-4.9.96l-1.97.41l2.75 3.53l1.96-.39zm-4.91 1l-.98.19a2 2 0 0 0-1.57 2.35L2 10l4.9-.97zM2 10v10a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V10z\"/>","gift":"<path d=\"M9.06 1.93C7.17 1.92 5.33 3.74 6.17 6H3a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h9V8h2v3h9a1 1 0 0 0 1-1V8a2 2 0 0 0-2-2h-3.17C19 2.73 14.6.42 12.57 3.24L12 4l-.57-.78c-.63-.89-1.5-1.28-2.37-1.29M9 4c.89 0 1.34 1.08.71 1.71S8 5.89 8 5a1 1 0 0 1 1-1m6 0c.89 0 1.34 1.08.71 1.71S14 5.89 14 5a1 1 0 0 1 1-1M2 12v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-8h-9v8h-2v-8z\"/>","rocket-launch":"<path d=\"m13.16 22.19l-1.66-3.84c1.6-.58 3.07-1.35 4.43-2.27l-2.78 6.11m-7.5-9.69l-3.84-1.65l6.11-2.78a20 20 0 0 0-2.27 4.43M21.66 2.35S23.78 7.31 18.11 13c-2.2 2.17-4.58 3.5-6.73 4.34c-.74.28-1.57.1-2.12-.46l-2.13-2.13c-.56-.56-.74-1.38-.47-2.13C7.5 10.5 8.83 8.09 11 5.89C16.69.216 21.66 2.35 21.66 2.35M6.25 22H4.84l4.09-4.1c.3.21.63.36.97.45zM2 22v-1.41l4.77-4.78l1.43 1.42L3.41 22zm0-2.84v-1.41l3.65-3.65c.09.35.24.68.45.97zM16 6a2 2 0 1 0 0 4c1.11 0 2-.89 2-2a2 2 0 0 0-2-2\"/>","x-hat":"<path d=\"M7 17.6 9.9 10.4h7.2l2.4 7.2z\"/><path d=\"M10.6 8.7 12.3 4.4C13.1 2.5 15.6 1.7 18 3.2c-2 .1-2.9 1.3-2.6 3.4l.7 2.1z\"/><ellipse cx=\"12.8\" cy=\"19.2\" rx=\"10.2\" ry=\"2.6\"/><path d=\"M4.3 6.4l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\"/>","spider":"<path d=\"m21.29 16.71l1.42-1.42l-3.21-3.18l-3-.85l1.91-.26l4.19-3.2l-1.2-1.6l-3.81 2.85l-2.68.45l3.2-3.19L17 1.76l-2 .48l.86 3.45l-1.1 1.14a3 3 0 0 0-5.52 0L8.11 5.69L9 2.24l-2-.48l-1.11 4.55l3.2 3.19l-2.69-.45L2.6 6.2L1.4 7.8L5.6 11l1.86.31l-3 .85l-3.17 3.13l1.42 1.42l2.79-2.82l2.37-.67L4 16.54V22h2v-4.54l1.56-1.34a4.5 4.5 0 0 0 8.88 0L18 17.46V22h2v-5.46l-3.87-3.32l2.37.67Z\"/>","earth":"<path d=\"M17.9 17.39c-.26-.8-1.01-1.39-1.9-1.39h-1v-3a1 1 0 0 0-1-1H8v-2h2a1 1 0 0 0 1-1V7h2a2 2 0 0 0 2-2v-.41a7.984 7.984 0 0 1 2.9 12.8M11 19.93c-3.95-.49-7-3.85-7-7.93c0-.62.08-1.22.21-1.79L9 15v1a2 2 0 0 0 2 2m1-16A10 10 0 0 0 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2\"/>","star-shooting":"<path d=\"m18.09 11.77l1.47 6.33L14 14.74L8.44 18.1l1.46-6.33L5 7.5l6.47-.54L14 1l2.53 5.96L23 7.5zM2 12.43c.19 0 .38-.06.55-.17l3.2-2.11l-1.57-1.36l-2.73 1.8c-.461.3-.589.91-.29 1.41c.2.27.52.43.84.43m-.84 9.12c.2.29.52.45.84.45c.19 0 .38-.05.55-.16l4.11-2.71l.34-1.37l.31-1.45l-5.86 3.85c-.461.31-.589.93-.29 1.39m.29-6.17a1 1 0 0 0-.29 1.38c.2.3.52.45.84.45c.19 0 .38-.05.55-.16l5.42-3.55l.27-1.19l-.92-.81z\"/>","pine-tree":"<path d=\"M10 21v-3H3l5-5H5l5-5H7l5-5l5 5h-3l5 5h-3l5 5h-7v3z\"/>","slide":"<path d=\"M14.83 15.45c-.36-.55-.65-1.06-.92-1.53c-1.17-2.01-2.12-3.37-4.91-3.79V5.5C9 3.57 7.43 2 5.5 2S2 3.57 2 5.5V22h2v-2h3v2h2v-9.84c1.76.34 2.29 1.23 3.17 2.76c.29.51.61 1.05 1 1.64C15.41 19.92 17.67 22 22 22v-2c-3.47 0-5.2-1.6-7.17-4.55M5.5 4C6.33 4 7 4.67 7 5.5V10H4V5.5C4 4.67 4.67 4 5.5 4M4 18v-2h3v2zm3-4H4v-2h3z\"/>","elephant":"<path d=\"M19.5 15.5a.5.5 0 0 1-.5.5a.5.5 0 0 1-.5-.5v-7c0-1.93-2.07-3.5-4-3.5H6a4 4 0 0 0-4 4v10h4v-4h5v4h4v-4.5a.5.5 0 0 1 .5-.5a.5.5 0 0 1 .5.5V16a3 3 0 0 0 3 3a3 3 0 0 0 3-3v-2h-2.5z\"/>","book-open-variant":"<path d=\"M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5c-1.65 0-3.35.3-4.75 1.05c-.1.05-.15.05-.25.05c-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1c1.11-.35 2.33-.5 3.5-.5c1.95 0 4.05.4 5.5 1.5c1.45-1.1 3.55-1.5 5.5-1.5c1.17 0 2.39.15 3.5.5c.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5c-.1 0-.15 0-.25-.05c-1.4-.75-3.1-1.05-4.75-1.05c-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5c1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5c-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1c.91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99c1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24c-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99c1.04 0 1.88.08 2.5.24z\"/>","diamond-stone":"<path d=\"M16 9h3l-5 7m-4-7h4l-2 8M5 9h3l2 7m5-12h2l2 3h-3m-5-3h2l1 3h-4M7 4h2L8 7H5m1-5L2 8l10 14L22 8l-4-6z\"/>","hospital-box":"<path d=\"M18 14h-4v4h-4v-4H6v-4h4V6h4v4h4m1-7H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2\"/>","sail-boat":"<path d=\"m3 13.5l8-11.47V13.5zm9.5 0c1.35-3.75 1.17-8.79 0-12.5c4.76 1.54 8.4 7.4 8.46 12.5zm8.6 3.58c-.41.64-.89 1.19-1.45 1.66c-.65-.29-1.23-.74-1.69-1.24c-1.49 1.93-4.5 1.93-5.99 0c-1.47 1.93-4.5 1.93-5.97 0c-.5.5-1.05.95-1.7 1.24c-1.14-.94-2-2.28-2.3-3.74h19.94a6.4 6.4 0 0 1-.84 2.08M20.96 23q-1.59 0-3-.75c-1.84 1-4.15 1-5.99 0c-1.84 1-4.15 1-5.97 0c-1.23.69-2.64.8-4 .75v-2c1.41.05 2.77-.1 4-1c1.74 1.25 4.21 1.25 5.97 0c1.77 1.25 4.23 1.25 5.99 0c1.21.9 2.58 1.05 3.98 1v2z\"/>","airplane":"<path d=\"M20.56 3.91c.59.59.59 1.54 0 2.12l-3.89 3.89l2.12 9.19l-1.41 1.42l-3.88-7.43L9.6 17l.36 2.47l-1.07 1.06l-1.76-3.18l-3.19-1.77L5 14.5l2.5.37L11.37 11L3.94 7.09l1.42-1.41l9.19 2.12l3.89-3.89c.56-.58 1.56-.58 2.12 0\"/>","city":"<path d=\"M19 15h-2v-2h2m0 6h-2v-2h2M13 7h-2V5h2m0 6h-2V9h2m0 6h-2v-2h2m0 6h-2v-2h2m-6-6H5V9h2m0 6H5v-2h2m0 6H5v-2h2m8-6V5l-3-3l-3 3v2H3v14h18V11z\"/>","human-male-child":"<path d=\"M7 2c-1.1 0-2 .9-2 2s.9 2 2 2s2-.89 2-2s-.89-2-2-2M5 7c-1.11 0-2 .89-2 2v6h2v7h5V11.6l2.53 4.4h2.44L16 14.66V22h4v-5h1v-3c0-1.11-.89-2-2-2h-2.5c-.6 0-1.13.26-1.5.68c-.33.42-.68.88-1 1.32h-.31L10 7.66C9.84 7.38 9.22 7 8.5 7zm13 1c-.83 0-1.5.67-1.5 1.5S17.17 11 18 11s1.5-.67 1.5-1.5S18.83 8 18 8\"/>","palette":"<path d=\"M17.5 12a1.5 1.5 0 0 1-1.5-1.5A1.5 1.5 0 0 1 17.5 9a1.5 1.5 0 0 1 1.5 1.5a1.5 1.5 0 0 1-1.5 1.5m-3-4A1.5 1.5 0 0 1 13 6.5A1.5 1.5 0 0 1 14.5 5A1.5 1.5 0 0 1 16 6.5A1.5 1.5 0 0 1 14.5 8m-5 0A1.5 1.5 0 0 1 8 6.5A1.5 1.5 0 0 1 9.5 5A1.5 1.5 0 0 1 11 6.5A1.5 1.5 0 0 1 9.5 8m-3 4A1.5 1.5 0 0 1 5 10.5A1.5 1.5 0 0 1 6.5 9A1.5 1.5 0 0 1 8 10.5A1.5 1.5 0 0 1 6.5 12M12 3a9 9 0 0 0-9 9a9 9 0 0 0 9 9a1.5 1.5 0 0 0 1.5-1.5c0-.39-.15-.74-.39-1c-.23-.27-.38-.62-.38-1a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8\"/>","anchor":"<path d=\"M12 2a3 3 0 0 0-3 3a3 3 0 0 0 2 2.83V9H8v2h3v8.92c-.74-.13-1.5-.34-2.21-.65c-.74-.32-1.39-.71-1.97-1.18s-1.04-.98-1.38-1.54L7 15l-4-3v3c0 .97.27 1.88.82 2.72A8.2 8.2 0 0 0 6 19.95c.87.64 1.84 1.14 2.88 1.5c1.05.36 2.09.55 3.12.55s2.07-.2 3.12-.56c1.04-.36 2.01-.86 2.88-1.49c.92-.64 1.63-1.38 2.18-2.23c.55-.84.82-1.75.82-2.72v-3l-4 3l1.56 1.55c-.34.56-.8 1.07-1.38 1.54s-1.23.86-1.97 1.18c-.71.31-1.47.52-2.21.65V11h3V9h-3V7.82A3 3 0 0 0 15 5a3 3 0 0 0-3-3m0 2a1 1 0 0 1 1 1a1 1 0 0 1-1 1a1 1 0 0 1-1-1a1 1 0 0 1 1-1\"/>","pill":"<path d=\"m4.22 11.29l7.07-7.07a6.01 6.01 0 0 1 8.49 0c2.34 2.34 2.34 6.14 0 8.49l-7.07 7.07c-2.35 2.34-6.15 2.34-8.49 0a6.01 6.01 0 0 1 0-8.49m1.42 1.42a3.98 3.98 0 0 0-1.04 3.86l5.99-5.98l4.24 4.24l3.53-3.54a3.98 3.98 0 0 0 0-5.65a3.98 3.98 0 0 0-5.65 0z\"/>","x-pot":"<path d=\"M4.2 12.4h15.6v4.8a3.6 3.6 0 0 1-3.6 3.6H7.8a3.6 3.6 0 0 1-3.6-3.6z\"/><rect x=\"2.6\" y=\"9.6\" width=\"18.8\" height=\"2.2\" rx=\"1.1\"/><rect x=\"10\" y=\"8\" width=\"4\" height=\"2\" rx=\"1\"/><g stroke=\"currentColor\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M1.4 14h2M20.6 14h2\"/></g><g stroke=\"currentColor\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M8.4 7.4c-1.2-1.1-1.2-2.1 0-3.2s1.2-2.1 0-3M12.4 7.4c-1.2-1.1-1.2-2.1 0-3.2s1.2-2.1 0-3M16.4 7.4c-1.2-1.1-1.2-2.1 0-3.2s1.2-2.1 0-3\" transform=\"translate(-.4 .4)\"/></g>","drama-masks":"<path d=\"M8.11 19.45a6.95 6.95 0 0 1-4.4-5.1L2.05 6.54c-.24-1.08.45-2.14 1.53-2.37l9.77-2.07l.03-.01c1.07-.21 2.12.48 2.34 1.54l.35 1.67l4.35.93h.03c1.05.24 1.73 1.3 1.51 2.36l-1.66 7.82a6.993 6.993 0 0 1-8.3 5.38a6.9 6.9 0 0 1-3.89-2.34M20 8.18L10.23 6.1l-1.66 7.82v.03c-.57 2.68 1.16 5.32 3.85 5.89s5.35-1.15 5.92-3.84zm-4 8.32a2.96 2.96 0 0 1-3.17 1.39a2.97 2.97 0 0 1-2.33-2.55zM8.47 5.17L4 6.13l1.66 7.81l.01.03c.15.71.45 1.35.86 1.9c-.1-.77-.08-1.57.09-2.37l.43-2c-.45-.08-.84-.33-1.05-.69c.06-.61.56-1.15 1.25-1.31h.25l.78-3.81c.04-.19.1-.36.19-.52m6.56 7.06c.32-.53 1-.81 1.69-.66c.69.14 1.19.67 1.28 1.29c-.33.52-1 .8-1.7.64c-.69-.13-1.19-.66-1.27-1.27m-4.88-1.04c.32-.53.99-.81 1.68-.66c.67.14 1.2.68 1.28 1.29c-.33.52-1 .81-1.69.68c-.69-.17-1.19-.7-1.27-1.31m1.82-6.76l1.96.42l-.16-.8z\"/>","snowman":"<path d=\"M17 17a5 5 0 0 1-5 5a5 5 0 0 1-5-5c0-1.5.65-2.83 1.69-3.75C8.26 12.61 8 11.83 8 11v-.41L5.04 8.87l-.21-.16l-2.54.68l-.26-.96l2.21-.59l-1.98-1.15l.5-.87l1.98 1.15l-.59-2.22l.96-.25l.69 2.54l.24.1l2.69 1.55a3.9 3.9 0 0 1 1.49-1.27C9.5 6.87 9 6 9 5a3 3 0 0 1 3-3a3 3 0 0 1 3 3c0 1-.5 1.87-1.22 2.42c.6.29 1.11.73 1.49 1.27l2.69-1.55l.24-.1l.69-2.54l.96.25l-.59 2.22l1.98-1.15l.5.87l-1.98 1.15l2.21.59l-.26.96l-2.54-.68l-.21.16L16 10.59V11c0 .83-.26 1.61-.69 2.25C16.35 14.17 17 15.5 17 17\"/>","airballoon":"<path d=\"M11 23a2 2 0 0 1-2-2v-2h6v2a2 2 0 0 1-2 2zm1-22c.71 0 1.39.09 2.05.26C15.22 2.83 16 5.71 16 9c0 2.28-.38 4.37-1 7a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2c-.62-2.63-1-4.72-1-7c0-3.29.78-6.17 1.95-7.74C10.61 1.09 11.29 1 12 1m8 7c0 3.18-1.85 7.92-4.54 9.21C16.41 15.39 17 11.83 17 9s-.59-5.39-1.54-7.21C18.15 3.08 20 4.82 20 8M4 8c0-3.18 1.85-4.92 4.54-6.21C7.59 3.61 7 6.17 7 9s.59 6.39 1.54 8.21C5.85 15.92 4 11.18 4 8\"/>","shoe-sneaker":"<path d=\"M2 15s0-3 2-3c.68 0 1.46-.05 2.28-.18C7.2 12.54 8.5 13 10 13h.25l-1.69-1.71c.35-.11.69-.24 1.03-.38l1.91 1.91c.39-.08.75-.19 1.08-.32l-2.03-2.05c.3-.17.59-.34.88-.54L13.5 12c.3-.21.54-.44.75-.68l-2.03-2.03c.24-.22.48-.46.7-.71l1.87 1.87c.12-.31.21-.62.21-.95c0-.85-.45-1.61-1.16-2.22c.05-.09.11-.18.16-.28l1.53-.77c.85.94 2.61 1.61 4.72 1.74l.05.03h.7s1 1 1 4.5c0 .57 0 1.07-.04 1.5H19c-1.1 0-2.42.26-3.7.5c-1.18.26-2.4.5-3.3.5zm19 2s.58 0 .86-2H19c-2 0-5 1-7 1H2.28c.34.6.98 1 1.72 1z\"/>","human-cane":"<path d=\"M18 12.24V22h-.94v-9.76c0-.15-.06-.24-.13-.35a.42.42 0 0 0-.31-.13a.46.46 0 0 0-.35.13c-.09.11-.13.21-.13.35v.92h-.91v-.66c-.7-.17-1.33-.46-1.88-.87s-1.01-.89-1.39-1.44l-.35 1.2c-.11.42-.11.85-.11 1.29v.65l1.85 2.61V22H11.5v-4.66L9.82 15l-.17 3.25L6.86 22l-1.48-1.13l2.39-3.23v-4.96c0-.53.05-1.05.14-1.57l.34-1.57l-1.39.78v3.31H5v-4.4l5-2.83c.29-.14.59-.22.91-.22s.63.09.92.26c.32.18.56.44.74.79l.74 1.57c.29.58.73 1.07 1.33 1.46c.59.39 1.25.59 1.98.59c.38 0 .7.15.98.39c.28.26.4.59.4 1M12 2a2 2 0 0 1 2 2c0 1.11-.89 2-2 2a2 2 0 1 1 0-4\"/>","teddy-bear":"<path d=\"M15.75 19.13c-.83 0-1.5-.84-1.5-1.88c0-1.03.67-1.87 1.5-1.87s1.5.84 1.5 1.87c0 1.04-.67 1.88-1.5 1.88M12 11.25c-1.24 0-2.25-.84-2.25-1.87c0-1.04 1.01-1.88 2.25-1.88s2.25.84 2.25 1.88c0 1.03-1.01 1.87-2.25 1.87m-3.75 7.88c-.83 0-1.5-.84-1.5-1.88c0-1.03.67-1.87 1.5-1.87s1.5.84 1.5 1.87c0 1.04-.67 1.88-1.5 1.88M12 8.25c.41 0 .75.34.75.75s-.34.75-.75.75s-.75-.34-.75-.75s.34-.75.75-.75M18.75 12c-.32 0-.63.07-.91.2c-.48-.61-1.13-1.13-1.91-1.53c.57-.8.91-1.77.91-2.82v-.06c1.09-.23 1.91-1.2 1.91-2.37c0-1.33-1.09-2.42-2.42-2.42c-.69 0-1.33.29-1.75.75a4.81 4.81 0 0 0-5.16 0C9 3.29 8.36 3 7.67 3C6.34 3 5.25 4.09 5.25 5.42c0 1.16.82 2.13 1.9 2.37v.06c0 1.05.35 2.03.91 2.82c-.77.4-1.42.92-1.9 1.53A2.24 2.24 0 0 0 3 14.25c0 1.25 1 2.25 2.25 2.25h.06c-.04.24-.06.5-.06.75c0 2.07 1.34 3.75 3 3.75c1.01 0 1.9-.63 2.45-1.59c.42.06.85.09 1.3.09s.88-.03 1.3-.09c.55.96 1.44 1.59 2.45 1.59c1.66 0 3-1.68 3-3.75c0-.25-.02-.51-.06-.75h.06c1.25 0 2.25-1 2.25-2.25S20 12 18.75 12\"/>","x-tire":"<path fill-rule=\"evenodd\" d=\"M12 1.2a10.8 10.8 0 1 0 0 21.6a10.8 10.8 0 1 0 0-21.6zm0 4.6a6.2 6.2 0 1 1 0 12.4a6.2 6.2 0 1 1 0-12.4z\"/><circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"none\" stroke=\"#000\" stroke-opacity=\".0\"/><circle cx=\"12\" cy=\"12\" r=\"4.9\" stroke=\"currentColor\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"/><circle cx=\"12.00\" cy=\"8.90\" r=\".85\"/><circle cx=\"14.95\" cy=\"11.04\" r=\".85\"/><circle cx=\"13.82\" cy=\"14.51\" r=\".85\"/><circle cx=\"10.18\" cy=\"14.51\" r=\".85\"/><circle cx=\"9.05\" cy=\"11.04\" r=\".85\"/>","volume-high":"<path d=\"M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.84-5 6.7v2.07c4-.91 7-4.49 7-8.77s-3-7.86-7-8.77M16.5 12c0-1.77-1-3.29-2.5-4.03V16c1.5-.71 2.5-2.24 2.5-4M3 9v6h4l5 5V4L7 9z\"/>","skull-crossbones":"<path d=\"m15.8 18.5l6 1.6l-.4 1.9l-9.4-2.5L2.6 22l-.5-1.9l6-1.6L2 16.9l.5-1.9l9.4 2.5l9.4-2.5l.5 1.9zM18 8c0 1.8-.8 3.3-2 4.4V15h-2v-2h-1v2h-2v-2h-1v2H8v-2.6C6.8 11.3 6 9.8 6 8a6 6 0 0 1 6-6a6 6 0 0 1 6 6m-7-.5c0-.8-.7-1.5-1.5-1.5S8 6.7 8 7.5S8.7 9 9.5 9S11 8.3 11 7.5m2 3.5l-1-2l-1 2zm3-3.5c0-.8-.7-1.5-1.5-1.5S13 6.7 13 7.5S13.7 9 14.5 9S16 8.3 16 7.5\"/>","history":"<path d=\"M13.5 8H12v5l4.28 2.54l.72-1.21l-3.5-2.08zM13 3a9 9 0 0 0-9 9H1l3.96 4.03L9 12H6a7 7 0 0 1 7-7a7 7 0 0 1 7 7a7 7 0 0 1-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.9 8.9 0 0 0 13 21a9 9 0 0 0 9-9a9 9 0 0 0-9-9\"/>","sword":"<path d=\"M6.92 5H5l9 9l1-.94m4.96 6.06l-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12l-2.68 2.66l-1.41-1.41l1.42-1.42L3 7.75V3h4.75l8.92 8.92l1.42-1.42l1.41 1.41l-2.67 2.67l3.12 3.12c.4.4.4 1.03.01 1.42\"/>","tortoise":"<path d=\"M19.31 5.6c-1.22-.04-2.43.9-2.81 2.4c-.5 2-.5 2-1.5 3c-2 2-5 3-11 4c-1 .16-1.5.5-2 1c2 0 4 0 2.5 1.5L3 19h3l2-2c2 1 3.33 1 5.33 0l.67 2h3l-1-3s1-4 2-5s1 0 2 0s2-1 2-2.5C22 8 22 7 20.5 6c-.35-.24-.76-.38-1.19-.4M9 6a6 6 0 0 0-6 6c0 .6.13 1.08.23 1.6c5.92-.98 9.06-2.01 10.7-3.66l.5-.5A6.01 6.01 0 0 0 9 6\"/>","owl":"<path d=\"M12 16c.56.84 1.31 1.53 2.2 2L12 20.2L9.8 18c.89-.47 1.65-1.16 2.2-2m5-4.8a2 2 0 0 0-2 2a2 2 0 0 0 2 2a2 2 0 0 0 2-2a2 2 0 0 0-2-2m-10 0a2 2 0 0 0-2 2a2 2 0 0 0 2 2a2 2 0 0 0 2-2a2 2 0 0 0-2-2m10-2.5a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m-10 0a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4M2.24 1c1.76 3.7.49 6.46-.69 9.2c-.36.8-.55 1.63-.55 2.5a6 6 0 0 0 6 6c.21-.01.42-.02.63-.05l2.96 2.96L12 23l1.41-1.39l2.96-2.96c.21.03.42.04.63.05a6 6 0 0 0 6-6c0-.87-.19-1.7-.55-2.5C21.27 7.46 20 4.7 21.76 1c-2.64 2.06-6.4 3.69-9.76 3.7C8.64 4.69 4.88 3.06 2.24 1\"/>","home":"<path d=\"M10 20v-6h4v6h5v-8h3L12 3L2 12h3v8z\"/>","hand-back-right":"<path d=\"M13 24c-3.26 0-6.19-2-7.4-5l-3.03-7.63a1 1 0 0 1 1.24-1.32l.79.26c.56.19 1.02.61 1.24 1.16L7.25 15H8V3.25a1.25 1.25 0 0 1 2.5 0V12h1V1.25a1.25 1.25 0 0 1 2.5 0V12h1V2.75a1.25 1.25 0 0 1 2.5 0V12h1V5.75a1.25 1.25 0 0 1 2.5 0V16c0 4.42-3.58 8-8 8\"/>","knife":"<path d=\"M20.62 2c3.35 5.61-8.15 18.15-8.15 18.15L9.6 17.28L4.91 22l-2.14-2.14z\"/>","thermometer":"<path d=\"M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0m-3-9a1 1 0 0 1 1 1v3h-2V5a1 1 0 0 1 1-1\"/>","hammer-wrench":"<path d=\"m13.78 15.3l6 6l2.11-2.16l-6-6zm3.72-5.2c-.39 0-.81-.05-1.14-.19L4.97 21.25l-2.11-2.11l7.41-7.4L8.5 9.96l-.72.7l-1.45-1.41v2.86l-.7.7l-3.52-3.56l.7-.7h2.81l-1.4-1.41l3.56-3.56a2.976 2.976 0 0 1 4.22 0L9.89 5.74l1.41 1.4l-.71.71l1.79 1.78l1.82-1.88c-.14-.33-.2-.75-.2-1.12a3.49 3.49 0 0 1 3.5-3.52c.59 0 1.11.14 1.58.42L16.41 6.2l1.5 1.5l2.67-2.67c.28.47.42.97.42 1.6c0 1.92-1.55 3.47-3.5 3.47\"/>","bottle-soda":"<path d=\"M15 11v9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-9a2 2 0 0 1 .6-1.42C11.1 7.89 11 4 11 4h-1V2h4v2h-1s-.1 3.89 1.4 5.58A2 2 0 0 1 15 11\"/>","rabbit":"<path d=\"m18.05 21l-2.73-4.74c0-1.73-1.07-2.84-2.37-2.84c-.9 0-1.68.5-2.08 1.24c.33-.19.72-.29 1.13-.29c1.3 0 2.36 1.06 2.36 2.36c0 1.31-1.05 2.38-2.36 2.38h3.3V21H6.79c-.24 0-.49-.09-.67-.28a.95.95 0 0 1 0-1.34l.5-.5c-.34-.15-.62-.38-.9-.62c-.22.5-.72.85-1.3.85a1.425 1.425 0 0 1 0-2.85l.47.08v-1.97a4.73 4.73 0 0 1 4.74-4.74h.02c2.12.01 3.77.84 3.77-.47c0-.93.2-1.3.54-1.82c-.73-.34-1.56-.55-2.43-.55c-.53 0-.95-.42-.95-.95c0-.43.28-.79.67-.91l-.67-.04c-.52 0-.95-.42-.95-.94c0-.53.43-.95.95-.95h.95c2.1 0 3.94 1.15 4.93 2.85l.28-.01c.71 0 1.37.23 1.91.61l.45.38c2.17 1.95 1.9 3.27 1.9 3.28c0 1.28-1.06 2.33-2.35 2.33l-.49-.05v.08c0 1.11-.48 2.1-1.23 2.8L20.24 21zm.11-13.26c-.53 0-.95.42-.95.94c0 .53.42.95.95.95c.52 0 .95-.42.95-.95c0-.52-.43-.94-.95-.94\"/>","lion":["0 0 32 32","<g><path d=\"M9.04 8.43c.09-.13.18-.25.28-.37v-.01c.74-.92 1.67-1.68 2.72-2.23c-.36-.5-.95-.82-1.61-.82c-1.1 0-2 .9-2 2c0 .56.23 1.07.61 1.43m10.92-2.6a8.5 8.5 0 0 1 2.72 2.23l.091.117q.105.13.199.263c.37-.36.61-.87.61-1.43c0-1.1-.9-2-2-2c-.66 0-1.25.32-1.62.82m-7.92 5.67c-.4 0-.724.219-.93.494s-.32.632-.32 1.006v1c0 .374.114.731.32 1.006s.53.494.93.494s.724-.219.93-.494s.32-.632.32-1.006v-1c0-.374-.114-.731-.32-1.006s-.53-.494-.93-.494m7.92 0c-.4 0-.724.219-.93.494s-.32.632-.32 1.006v1c0 .374.114.731.32 1.006s.53.494.93.494s.724-.219.93-.494s.32-.632.32-1.006v-1c0-.374-.114-.731-.32-1.006s-.53-.494-.93-.494\"/><path d=\"m29.41 12.7l-.75-.37a.44.44 0 0 0-.65.3c-.04.2.06.41.24.5l1 .5c.46.23.75.7.75 1.21v6.45c0 2.79-1.85 5.24-4.53 6.01l-8.88 2.54c-.39.11-.8.11-1.18 0L6.53 27.3A6.255 6.255 0 0 1 2 21.29v-6.45c0-.52.29-.99.75-1.22l1-.5c.19-.09.29-.29.24-.5c-.07-.3-.37-.43-.65-.29l-.75.37a.405.405 0 0 1-.59-.36V8.41A3.415 3.415 0 0 1 5.41 5H6l-.59-1.77c-.2-.6.25-1.23.89-1.23H13c.65 0 1.28.21 1.79.61c.72.53 1.16 1.36 1.2 2.25H16c.05-.89.48-1.72 1.2-2.26c.52-.39 1.15-.6 1.8-.6h6.7c.64 0 1.09.63.89 1.23L26 5h.59A3.415 3.415 0 0 1 30 8.41v3.93c0 .3-.32.5-.59.36m-7.073 9.143A6.036 6.036 0 0 0 27 15.96c0-1.27-.4-2.52-1.15-3.55l-2.3-3.16c.65-.57 1.05-1.42 1.02-2.36C24.52 5.29 23.18 4 21.58 4c-1.08 0-2.02.56-2.55 1.41a4.347 4.347 0 0 1-6.06 0A3 3 0 0 0 10.42 4c-1.6 0-2.93 1.29-2.99 2.89c-.03.95.37 1.79 1.02 2.36l-2.3 3.16A6.02 6.02 0 0 0 5 15.96a6.036 6.036 0 0 0 4.68 5.887q-.178-.975-.18-2.113h.015a3.067 3.067 0 0 1 3.045-3.374a.43.43 0 0 0 .33-.145l.002-.002l1.99-2.3a1.47 1.47 0 0 1 2.226 0l1.986 2.296a.46.46 0 0 0 .336.151a3.07 3.07 0 0 1 3.055 3.374h.015q-.001 1.142-.163 2.109M15.44 19.72l-1.95-1.95a.526.526 0 0 1-.031-.72a1.44 1.44 0 0 1-.899.31c-1.133 0-2.06.925-2.06 2.07a2.07 2.07 0 0 0 2.07 2.07h1.29c.715 0 1.352-.37 1.724-.927l.413-.62a.8.8 0 0 1-.557-.233m-1.56-2.86h4.27q.129.001.23.05l-.032-.036l-.006-.007l-1.99-2.3a.47.47 0 0 0-.714 0l-1.988 2.298l-.001.001q-.038.045-.078.084a.55.55 0 0 1 .309-.09m4.65.91l-1.95 1.95a.82.82 0 0 1-.577.233l.413.62c.372.558 1.01.927 1.724.927h1.29a2.07 2.07 0 1 0 0-4.14c-.302 0-.592-.097-.832-.265a.53.53 0 0 1-.068.675m.9 4.73h-1.29a3.07 3.07 0 0 1-2.14-.873a3.07 3.07 0 0 1-2.14.873h-1.29a3.06 3.06 0 0 1-1.868-.633c.263 1.284.77 2.27 1.425 2.99c.977 1.073 2.335 1.604 3.873 1.604c1.555 0 2.91-.472 3.878-1.504c.67-.713 1.185-1.725 1.442-3.108a3.06 3.06 0 0 1-1.89.651\"/></g>"],"egg":"<path d=\"M19.5 14.5A7.5 7.5 0 0 1 12 22a7.5 7.5 0 0 1-7.5-7.5C4.5 10.36 7.86 2 12 2s7.5 8.36 7.5 12.5\"/>","leaf":"<path d=\"M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8\"/>","tooth":"<path d=\"M7 2C4 2 2 5 2 8c0 2.11 1 5 2 6s2 8 4 8c4.54 0 2-7 4-7s-.54 7 4 7c2 0 3-7 4-8s2-3.89 2-6c0-3-2-6-5-6s-3 1-5 1s-2-1-5-1\"/>","cupcake":"<path d=\"M12 1.5A2.5 2.5 0 0 1 14.5 4A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 9.5 4A2.5 2.5 0 0 1 12 1.5M15.87 5C18 5 20 7 20 9c2.7 0 2.7 4 0 4H4c-2.7 0-2.7-4 0-4c0-2 2-4 4.13-4c.44 1.73 2.01 3 3.87 3s3.43-1.27 3.87-3M5 15h3l1 7H7zm5 0h4l-1 7h-2zm6 0h3l-2 7h-2z\"/>","cup-water":"<path d=\"M18.32 8H5.67l-.44-4h13.54M12 19a3 3 0 0 1-3-3c0-2 3-5.4 3-5.4s3 3.4 3 5.4a3 3 0 0 1-3 3M3 2l2 18.23c.13 1 .97 1.77 2 1.77h10c1 0 1.87-.77 2-1.77L21 2z\"/>","french-fries":"<path d=\"M18 11V6h-3V4h-3V2H8v3H6v6H5l2 11h10l2-11zm-2.14 0c-.16.61-.46 1.16-.86 1.62v-4l2 1V11zM17 7v1.5l-2-1V7zm-5-2h2v3.5l-2 1zm0 5.62l2-1v3.83c-.59.35-1.27.55-2 .55zm-1 3.24c-.79-.21-1.5-.64-2-1.24v-3l2-1zM9 3h2v4.5L10 8V5H9zM7 6h2v2.5L8 9v2H7z\"/>","x-sun":"<circle cx=\"12\" cy=\"12\" r=\"4.6\"/><g stroke=\"currentColor\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.2\"><path d=\"M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8\"/></g>","campfire":"<path d=\"m15.9 18.5l6 1.6l-.4 1.9l-9.4-2.5L2.7 22l-.5-1.9l6-1.6l-6.1-1.6l.5-1.9l9.4 2.5l9.4-2.5l.5 1.9zm.17-10.58c-.16-.22-.36-.42-.57-.59c-.45-.43-1-.74-1.44-1.2C13 5.08 12.79 3.34 13.44 2c-.65.17-1.26.54-1.77.95C9.84 4.46 9.11 7.1 10 9.38c0 .07.04.15.04.24c0 .16-.11.3-.25.38a.51.51 0 0 1-.57-.23c-.8-1.03-.93-2.51-.38-3.7c-1.19.99-1.84 2.65-1.73 4.22c.02.36.07.71.19 1.07c.11.44.29.87.52 1.25c.75 1.25 2.08 2.15 3.5 2.33c1.52.2 3.14-.09 4.31-1.15c1.3-1.2 1.77-3.12 1.08-4.79l-.1-.17q-.21-.495-.57-.9zm-2.24 4.55c-.2.18-.52.36-.78.44c-.79.28-1.59-.12-2.05-.6c.84-.2 1.34-.84 1.5-1.48c.11-.58-.11-1.05-.21-1.61c-.08-.53-.07-.99.13-1.49c.13.27.27.55.44.77c.55.72 1.41 1.04 1.59 2c.02.13.05.22.05.33c0 .6-.24 1.24-.68 1.64\"/>","cat":"<path d=\"m12 8l-1.33.09C9.81 7.07 7.4 4.5 5 4.5c0 0-1.97 2.96-.04 6.91c-.55.83-.89 1.26-.96 2.25l-1.93.29l.21.98l1.76-.26l.14.71l-1.57.94l.47.89l1.45-.89C5.68 18.76 8.59 20 12 20s6.32-1.24 7.47-3.68l1.45.89l.47-.89l-1.57-.94l.14-.71l1.76.26l.21-.98l-1.93-.29c-.07-.99-.41-1.42-.96-2.25C20.97 7.46 19 4.5 19 4.5c-2.4 0-4.81 2.57-5.67 3.59zm-3 3a1 1 0 0 1 1 1a1 1 0 0 1-1 1a1 1 0 0 1-1-1a1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1a1 1 0 0 1-1 1a1 1 0 0 1-1-1a1 1 0 0 1 1-1m-4 3h2l-.7 1.39c.2.64.76 1.11 1.45 1.11a1.5 1.5 0 0 0 1.5-1.5h.5a2 2 0 0 1-2 2c-.75 0-1.4-.41-1.75-1c-.35.59-1 1-1.75 1a2 2 0 0 1-2-2h.5a1.5 1.5 0 0 0 1.5 1.5c.69 0 1.25-.47 1.45-1.11z\"/>","carrot":"<path d=\"m16 10l-.2 1h-2.3a.5.5 0 0 0-.5.5a.5.5 0 0 0 .5.5h2.1l-1 5h-2.1a.5.5 0 0 0-.5.5a.5.5 0 0 0 .5.5h1.9l-.4 2a2 2 0 0 1-2 2a2 2 0 0 1-2-2l-1-5h1.5a.5.5 0 0 0 .5-.5a.5.5 0 0 0-.5-.5H8.8L8 10c0-1.2.93-2.23 2.29-2.71L8.9 5.28a.997.997 0 0 1 .26-1.39a1 1 0 0 1 1.39.25l.45.66V3a1 1 0 0 1 1-1a1 1 0 0 1 1 1v2.28l1.5-1.74c.33-.42.97-.47 1.39-.11c.42.35.47.98.11 1.41l-2.13 2.51C15.14 7.85 16 8.85 16 10\"/>","fruit-cherries":"<path d=\"M16 13h-.5c-.7-1.3-1.2-3-1.7-4.7l.9.9c2.7 2.1 5.1 1.7 5.1 1.7s.7-3.8-2-5.8c-2.3-1.8-4.4-1.8-5-1.7c-.1-.6-.1-1.1-.2-1.5l-1.4.1c0 3.2-2.7 9.1-3.6 11c-2 .2-3.6 1.9-3.6 4c0 2.2 1.8 4 4 4c1.1 0 2-.4 2.7-1.1c-.4-.9-.7-1.9-.7-2.9s.3-2 .7-2.9c-.4-.4-1-.7-1.5-.9c.7-1.5 1.9-4.2 2.7-6.8c.4 2.3 1.2 5 2.2 7.1c-1.2.7-2.1 2-2.1 3.5c0 2.2 1.8 4 4 4s4-1.8 4-4s-1.8-4-4-4m-8 2.5c-.8 0-1.5.7-1.5 1.5h-1c0-1.4 1.1-2.5 2.5-2.5zm8 0c-.8 0-1.5.7-1.5 1.5h-1c0-1.4 1.1-2.5 2.5-2.5z\"/>"};
 const CX_COL = [
-  {n:'Vermelho', sh:'▲', d:[
+  {n:'Vermelho', cat:'categoria vermelha', sh:'▲', d:[
     [['run-fast','Olímpico','Esporte'],['music','Canção','Cantor(a) / Grupo musical'],['castle','Símbolo / Emblema','Walt Disney'],['cellphone','Aplicativo','Tecnologia'],['unicorn-variant','Contos e lendas','Fantasia'],['bike','Atividade ao ar livre','Hobby']],
     [['human-male-female','Mulher','Homem'],['movie-open','Celebridade','Filme'],['gift','Presente','Festa'],['rocket-launch','Universo','Ficção científica'],['x-hat','Mago','Magia'],['spider','Cabeludo / Peludo','Assustador']]]},
-  {n:'Amarelo', sh:'●', d:[
+  {n:'Amarelo', cat:'categoria amarela', sh:'●', d:[
     [['earth','Lugar','País'],['star-shooting','Espaço','Brilha'],['pine-tree','Madeira','Floresta'],['slide','Desliza','Num parque'],['elephant','Zoológico','Grande'],['book-open-variant','Livro','Escola']],
     [['diamond-stone','Caro','Raro'],['hospital-box','Hospital','Saúde'],['sail-boat','Água','Flutua'],['airplane','Viagem','Voa'],['city','Edificação','Cidade'],['human-male-child','Alto','Pequeno']]]},
-  {n:'Branco', sh:'■', d:[
+  {n:'Branco', cat:'categoria branca', sh:'■', d:[
     [['palette','Profissão','Arte'],['anchor','Marinho / Aquático','Pesado'],['pill','Doença / Enfermidade','Remédio / Droga'],['x-pot','Refeição cozida','Esquenta'],['drama-masks','Triste','Engraçado'],['snowman','Personagem','Feriado']],
     [['airballoon','Veículo','Dirigível'],['shoe-sneaker','Marca / Modelo','Roupa / Acessório'],['human-cane','Velho / Antigo','Jovem / Novo'],['teddy-bear','Lazer','Brinquedo / Jogo'],['x-tire','Invenção','Redondo'],['volume-high','Silencioso / Quieto','Barulhento']]]},
-  {n:'Turquesa', sh:'◆', d:[
+  {n:'Turquesa', cat:'categoria turquesa', sh:'◆', d:[
     [['skull-crossbones','Morte','Perigoso'],['history','História','Tempo'],['sword','Metal','Afiado'],['tortoise','Duro','Lento'],['owl','Noturno','Emplumado / Penugem'],['home','Tipo de habitação','Nova casa']],
     [['hand-back-right','Pode ser segurado','Parte do corpo'],['knife','Numa cozinha','Corta'],['thermometer','Quente','Frio'],['hammer-wrench','Construção','Ferramenta'],['bottle-soda','Reciclável','Plástico'],['rabbit','Macio','Rápido']]]},
-  {n:'Roxo', sh:'✚', d:[
+  {n:'Roxo', cat:'categoria roxa', sh:'✚', d:[
     [['lion','Carnívoro / Carne','Rei / Realeza'],['egg','Quebrável','Ovo'],['leaf','Herbívoro / Vegetariano','Verde'],['tooth','Branco','Comestível'],['cupcake','Doce','Sobremesa'],['cup-water','Potável','Líquido']],
     [['french-fries','Salgado','Fast food'],['x-sun','Amarelo','Férias'],['campfire','Pode queimar / Inflamável','Acampamento'],['cat','Halloween','Preto'],['carrot','Vegetal','Laranja'],['fruit-cherries','Vermelho','Fruta']]]},
 ];
@@ -3665,12 +3665,24 @@ const cxPairLbl = pi => CX_PAIRS[pi].map(cxWord).join(' + ');
 const cxKey = t => coreT(t);
 const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
 const cxSnd = f => { if (!S.g.mute && ac()) try{ f(); }catch(_){} };
-const cxMatchMs = n => 1900 + (n >= 3 ? 1000 : 0);
-const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live'};
+// duração do efeito de match (o host espera isso antes de seguir): Encontro ou Leque de cartas
+const cxMatchMs = n => G && G.cfg && G.cfg.mfx === 'fan' ? 2820 + 210 * Math.min(n, 6) : 3100 + (n >= 3 ? 500 : 0);
+/* nome do match conforme cresce (sem poluir: só o título muda, e um selinho discreto "match ×N").
+   Quando todo mundo que respondeu o par pensou igual, é UNANIMIDADE. */
+function cxStreak(n){
+  const all = n >= 3 && G && G.ord && n >= G.ord.length;
+  return all ? {t:'UNANIMIDADE!', s:6} : {t: ['MATCH!', 'MATCH!', 'MATCH!', 'TRINCA!', 'QUARTETO!', 'TELEPATIA!', 'MENTE COLMEIA!'][n] || 'SINTONIA TOTAL!', s: Math.min(n, 6)};
+}
+function cxTitle(n){
+  const {t, s} = cxStreak(n), L = [...t];
+  return `<div class="ttl s${s}" style="--k:${Math.min(1, 8.5 / L.length).toFixed(2)}">${L.map((ch, i) => `<i style="--h:${Math.round(i * 300 / L.length)}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</div>${n >= 3 ? `<div class="x">match ×${n}</div>` : ''}`;
+}
+const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live', mfx:'enc'};
 const CX_TX = {
   set:{rand:'Cada cor sorteia um dos seus dois dados na 1ª rodada; depois os dados se alternam sozinhos.', a:'Começa pelo 1º dado de cada cor.', b:'Começa pelo 2º dado de cada cor.'},
   rep:{once:'Regra oficial: cada conexão vale uma vez por jogador na partida. Repetir vale 0 (o app avisa enquanto você escreve).', free:'Pode repetir a mesma conexão em pares e rodadas diferentes.'},
-  lay:{list:'Os 10 pares numa lista. "Próximo" do teclado pula para o seguinte.', one:'Um par por vez, com palavras grandes. A tela se ajusta ao teclado.'},
+  lay:{list:'Os 10 pares numa lista. "Próximo" do teclado pula para o seguinte.', one:'Um par por vez, com palavras grandes. A tela se ajusta ao teclado.', hand:'Um par por vez, como duas cartas coloridas na mão. Com o teclado aberto, as cartas deitam e viram faixas.'},
+  mfx:{enc:'Encontro: quem deu a mesma resposta desce da fila e todos se chocam no meio da carta.', fan:'Leque de cartas: as respostas iguais se juntam num leque, cada carta com o nome de quem escreveu.'},
   rev:{auto:'Depois de cada voto, a próxima resposta vira sozinha. Mais rápido, como na Adedonha.', tap:'Cada um toca em Revelar na sua vez (o anfitrião também pode).'},
   vote:{live:'A cada resposta, a mesa vota Vale ou Não vale enquanto o autor defende. A maioria decide; no empate, o voto do autor não conta.', contest:'A resposta entra valendo se, em 5 s, a maioria não contestar.'}
 };
@@ -3682,12 +3694,12 @@ function cxAct(from, a, host){
   const c = G;
   if (a.t === 'cfg' && host && (c.phase === 'setup' || a.k === 'time')){ c.cfg[a.k] = a.v; }
   else if (a.t === 'start' && host && c.phase === 'setup'){
-    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null;
+    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null; c.cst = {}; c.big = null; c.table = 0;
     c.base = [0, 1, 2, 3, 4].map(() => c.cfg.set === 'a' ? 0 : c.cfg.set === 'b' ? 1 : Math.random() * 2 | 0);
     cxNewRound();
   }
   else if (a.t === 'roll' && host && c.phase === 'roll'){ cxRoll(a.k == null ? null : +a.k); }
-  else if (a.t === 'go' && host && c.phase === 'roll'){ c.phase = 'write'; c.ans = {}; c.done = []; if (c.cfg.time) startTimer(c.cfg.time * 1000); else if (TM.run) stopTimer(); }
+  else if (a.t === 'go' && host && c.phase === 'roll'){ c.phase = 'write'; c.ans = {}; c.wid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); c.done = []; if (c.cfg.time) startTimer(c.cfg.time * 1000); else if (TM.run) stopTimer(); }
   else if (a.t === 'ans' && c.ans && (c.phase === 'write' || c.phase === 'collect')){
     c.ans[from] = cxClean(a.a); saveHostSess(); tvProg();
     if (c.phase === 'write' && a.d != null){ const i = c.done.indexOf(from); if (a.d && i < 0) c.done.push(from); if (!a.d && i >= 0) c.done.splice(i, 1);
@@ -3711,6 +3723,8 @@ function cxAct(from, a, host){
   gPush();
 }
 const cxClean = a => Array.from({length:10}, (_, i) => String((a || [])[i] || '').slice(0, 40));
+/* números para a retrospectiva do fim (destaques) */
+const cxSt = id => { const c = G, t = (c.cst || (c.cst = {})); return t[id] || (t[id] = {m:0, solo:0, bad:0, blank:0, vy:0, vn:0, fast:0, long:''}); };
 function cxNewRound(){
   const c = G; c.round++; c.phase = 'roll'; c.ans = {}; c.done = []; c.rt = {}; c.rs = {}; c.pi = 0; c.cur = null; c.groups = []; c.pend = false;
   c.roll = {face:[0, 1, 2, 3, 4].map(() => Math.random() * 6 | 0), n:(c.roll ? c.roll.n : 0) + 1, rr:-1, at:Date.now()};
@@ -3726,6 +3740,7 @@ function cxCollect(){
   const c = G; if (c.phase !== 'write') return;
   if (TM.run) stopTimer();
   c.phase = 'collect'; gPush();
+  if (c.done && c.done[0]) cxSt(c.done[0]).fast++;
   setTimeout(() => {
     if (!G || G.mode !== 'con' || G.phase !== 'collect') return;
     if (MV.cxa) G.ans[myId()] = cxClean(MV.cxa);
@@ -3772,7 +3787,7 @@ function cxVoteCheck(){
   if (G.cfg.vote === 'live' && (yes * 2 > N || N === 1 || yes + no >= N)){ cxDecide(yes * 2 > N || N === 1); return true; }
   return false;
 }
-function cxDecide(ok){ const cur = G.cur; if (!cur || cur.st !== 'vote') return; Object.assign(cur, {st:'verdict', ok, at:Date.now()}); gPush(); cxTimer(ok ? 1900 : 2000, cxCommit); }
+function cxDecide(ok){ const cur = G.cur; if (!cur || cur.st !== 'vote') return; cur.yes.forEach(id => { if (id !== cur.id) cxSt(id).vy++; }); cur.no.forEach(id => cxSt(id).vn++); Object.assign(cur, {st:'verdict', ok, at:Date.now()}); gPush(); cxTimer(ok ? 1900 : 2000, cxCommit); }
 function cxJoin(gi){ const cur = G.cur; Object.assign(cur, {st:'match', gi, joined:true, at:Date.now()}); gPush(); cxTimer(cxMatchMs(G.groups[gi].who.length + 1), cxCommit); }
 function cxCommit(){
   const c = G, cur = c.cur; if (!cur) return;
@@ -3784,9 +3799,13 @@ function cxCommit(){
 }
 function cxClosePair(){
   const c = G;
+  c.order.forEach(id => { if (!c.ord.includes(id)) cxSt(id).blank++; });
   for (const g of c.groups){
-    if (g.bad) continue;
+    if (g.bad){ g.who.forEach(id => cxSt(id).bad++); continue; }
     const m = g.who.length > 1;
+    g.who.forEach(id => { const st = cxSt(id); if (m) st.m++; else st.solo++; if (g.t.length > st.long.length) st.long = g.t; });
+    if (m && (!c.big || g.who.length > c.big.who.length)) c.big = {who: g.who.slice(), t: g.t, lbl: cxPairLbl(c.pi), r: c.round};
+    if (m && c.ord.length >= 3 && g.who.length === c.ord.length) c.table = (c.table || 0) + 1;
     g.who.forEach(id => { c.rt[id] = (c.rt[id] || 0) + (m ? 2 : 1); if (m) c.rs[id] = (c.rs[id] || 0) + 1; ((c.used[id] || (c.used[id] = []))).push(...(g.keys || [g.key])); });
     if (m) for (let i = 0; i < g.who.length; i++) for (let j = i + 1; j < g.who.length; j++){ const k = [g.who[i], g.who[j]].sort().join('|'); c.mates[k] = (c.mates[k] || 0) + 1; }
     if (!m && c.ord.length >= 3 && (!c.best || Math.random() < .3)) c.best = {id: g.who[0], t: g.t, pi: c.pi, r: c.round, lbl: cxPairLbl(c.pi)};
@@ -3825,9 +3844,10 @@ function conHTML(){
         ${ro('rep', 'Conexão repetida', [['once', 'Vale uma vez'], ['free', 'Livre']])}
       </div>
       <div class="mgt">Escrever e revelar</div><div class="mgroup">
-        ${ro('lay', 'Tela de escrever', [['list', 'Lista'], ['one', 'Um por vez']])}
+        ${ro('lay', 'Tela de escrever', [['list', 'Lista'], ['one', 'Um por vez'], ['hand', 'Cartas']])}
         ${ro('rev', 'Revelação', [['auto', 'Automática'], ['tap', 'Cada um revela']])}
         ${ro('vote', 'Votação', [['live', 'Vale / Não vale'], ['contest', 'Só contestar']])}
+        ${ro('mfx', 'Efeito do match', [['enc', 'Encontro'], ['fan', 'Leque de cartas']])}
       </div>
       <div class="mfoot cxh">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">Rolar os dados</button>` : `<span class="mwait">O anfitrião ajusta e rola os dados</span>`}</div>`;
@@ -3835,23 +3855,25 @@ function conHTML(){
   if (c.phase === 'roll'){
     return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · ${cxSide() ? 'verso' : 'frente'} das cartelas`)}<div class="mb cxroll" id="cxRoll">
       ${[0, 1, 2, 3, 4].map(k => `<div class="cxrow" data-k="${k}" style="--c:var(--x${k})"><div class="cxreel"><div class="cxstrip"></div><i class="cxbadge">${CX_COL[k].sh}</i></div>
-        <div class="cxw"><b class="cxwt"></b><small>${CX_COL[k].n}<em class="cxsh"> ${CX_COL[k].sh}</em></small></div>
-        ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Rolar só ${CX_COL[k].n}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}
+        <div class="cxw"><b class="cxwt"></b><small>${CX_COL[k].cat}<em class="cxsh"> ${CX_COL[k].sh}</em></small></div>
+        ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Rolar de novo a ${CX_COL[k].cat}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}
       <div class="cxsum" id="cxSum">10 combinações · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-cx="rollall">Rolar tudo</button><button class="nbtn pri press" data-cx="go" id="cxGo" disabled>Começar</button>` : `<span class="mwait">O anfitrião rola os dados e começa</span>`}</div>`;
   }
   if (c.phase === 'write' || c.phase === 'collect'){
-    if (MV.cxk !== (NET.code || '') + c.round){ MV.cxk = (NET.code || '') + c.round; MV.cxa = cxClean((c.ans || {})[myId()]); MV.cxi = 0; MV.cxDone = false;
+    // cada rodada escrita tem um id próprio (c.wid): "nova partida" volta à rodada 1, mas não pode herdar respostas da anterior
+    const wk = (NET.code || '') + '|' + (c.wid || c.round);
+    if (MV.cxk !== wk){ MV.cxk = wk; MV.cxa = cxClean((c.ans || {})[myId()]); MV.cxi = 0; MV.cxDone = false;
       let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
       if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
-    const lock = c.phase !== 'write', one = c.cfg.lay === 'one';
+    const lock = c.phase !== 'write', one = c.cfg.lay === 'one' || c.cfg.lay === 'hand';
     const head = cxHead('Conexões', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
     const foot = `<div class="mf mfs cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
     if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
       ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
         <input class="txt-in" data-cxa="${i}" maxlength="40" value="${esc(MV.cxa[i])}" placeholder="Conexão…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="${i < 9 ? 'next' : 'done'}" ${lock ? 'disabled' : ''}><div class="cxwarn"></div></label>`).join('')}</div>${foot}`;
     return `${head}<div class="cxone" id="cxOne"><div class="cxdots" id="cxDots">${CX_PAIRS.map((_, i) => `<button class="press" data-cxj="${i}" aria-label="Par ${i + 1}"></button>`).join('')}</div>
-      <div class="cxcard" id="cxCard"><div class="cxfq" id="cxFq"></div><div class="cxq">O que tem a ver com os dois?</div>
+      <div class="cxcard ${c.cfg.lay === 'hand' ? 'hand' : ''}" id="cxCard"><div class="cxfq" id="cxFq"></div><div class="cxq">O que tem a ver com os dois?</div>
         <div class="cxir"><button class="cxnb press" data-cx="prev" aria-label="Anterior">‹</button><input class="txt-in" id="cxIn" data-cxa="one" maxlength="40" placeholder="Conexão…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}><button class="cxnb press" data-cx="next" aria-label="Próximo">›</button></div><div class="cxwarn"></div></div>
       <div class="cxck" id="cxCk"></div><div class="cxmini" id="cxMini">${CX_PAIRS.map(([a, b], i) => `<button class="press" data-cxj="${i}"><span class="ii"><i style="--c:var(--x${a})">${cxIcon(cxFace(a)[0])}</i><i style="--c:var(--x${b})">${cxIcon(cxFace(b)[0])}</i></span><span class="t"></span></button>`).join('')}</div></div>${foot}`;
   }
@@ -3872,7 +3894,7 @@ function conHTML(){
     const extra = `${mate && mate[1] > 1 ? `<div class="cxsoul"><span class="avs">${mate[0].split('|').map(id => avChip(id)).join('')}</span><div><b>Almas gêmeas: ${mate[0].split('|').map(id => esc(gName(id))).join(' e ')}</b><small>Deram match juntos em ${mate[1]} pares.</small></div></div>` : ''}
       ${c.best ? `<div class="cxbest">Única da rodada ${c.best.r}: <b>“${esc(c.best.t)}”</b> (${esc(gName(c.best.id))}) para ${esc(c.best.lbl)}.</div>` : ''}
       <div class="cxbest">Desempate: quem tiver mais matches ★ ganha.</div>`;
-    if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ' · ★' + x.s : ''}`})))}${extra}</div>
+    if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ' · ★' + x.s : ''}`})))}${awardsHTML(conAwards())}<div class="cxbest" style="margin-top:14px">Desempate: quem tiver mais matches ★ ganha.</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="again">Nova partida</button>` : `<span class="mwait">Boa partida!</span>`}</div>`;
     const last = c.round >= c.cfg.rounds;
     return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb"><div class="stab">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span><b class="st" data-count="${x.t}" data-from="${x.t - x.r}">${x.t}</b>${x.s ? `<sup class="cxstar">★${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
@@ -3954,10 +3976,18 @@ function cxWriteSync(){
   cxOneMeta();
 }
 /* um por vez: o mesmo campo serve a todos os pares (trocar de par não fecha o teclado, nem no iPhone) */
+/* "Cartas": as duas categorias como cartas coloridas inclinadas; a letra diminui com o tamanho do nome */
+function cxHand(a, b){
+  // a letra diminui com o tamanho do nome e com a palavra mais comprida (nunca corta a palavra no meio)
+  const card = (k, side) => { const w = cxWord(k), n = w.length, lw = Math.max(...w.split(/\s+/).map(x => x.length));
+    const fs = Math.min(n > 20 ? 16 : n > 14 ? 18 : 22, Math.floor(104 / (lw * .6))), fk = Math.min(n > 18 ? 13 : n > 12 ? 14.5 : 16, Math.floor(96 / (lw * .6)));
+    return `<div class="cxpc ${side}" style="--c:var(--x${k});--fs:${fs}px;--fk:${fk}px"><i>${cxIcon(cxFace(k)[0])}</i><b>${esc(w)}</b><small>${CX_COL[k].cat}<em class="cxsh"> ${CX_COL[k].sh}</em></small></div>`; };
+  return `<div class="cxdeck">${card(a, 'l')}<span class="cxknot">+</span>${card(b, 'r')}</div>`;
+}
 function cxOneShow(dir){
   const i = MV.cxi, [a, b] = CX_PAIRS[i]; MV.cxShown = MV.cxk + '|' + i;
   const fq = $('#cxFq'), inp = $('#cxIn'); if (!fq || !inp) return;
-  fq.innerHTML = `${cxChip(a, 'lg')}<span class="cxamp">+</span>${cxChip(b, 'lg')}`;
+  fq.innerHTML = G.cfg.lay === 'hand' ? cxHand(a, b) : `${cxChip(a, 'lg')}<span class="cxamp">+</span>${cxChip(b, 'lg')}`;
   inp.value = MV.cxa[i]; inp.enterKeyHint = i < 9 ? 'next' : 'done'; cxWarn($('#cxCard'), i, inp.value);
   cxFitWatch();
   if (dir) $('#cxCard').animate([{opacity:.2, transform:`translateX(${dir * 26}px)`}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.8,.3,1)'});
@@ -3969,19 +3999,32 @@ let cxRO = null;
 function cxFitWatch(){
   const card = $('#cxCard'); if (!card || card._fit) return; card._fit = 1;
   if (!cxRO) cxRO = new ResizeObserver(() => cxFit());
-  cxRO.observe(card); cxFit();
+  cxRO.observe($('#cxOne')); cxFit();
 }
 function cxFit(){
-  const card = $('#cxCard'); if (!card) return;
+  const card = $('#cxCard'), one = $('#cxOne'); if (!card || !one) return;
   let s = 1, noq = false, row = false;
+  if (card.classList.contains('hand')){
+    // cartas: em pé se couber; senão deitam (faixas). Sem escala contínua: a troca é animada
+    let flat = false;
+    if (modeEl.classList.contains('kbo')){
+      const os = getComputedStyle(one), d = $('#cxDots'), ds = getComputedStyle(d), inr = card.querySelector('.cxir');
+      const A = one.clientHeight - parseFloat(os.paddingTop) - parseFloat(os.paddingBottom) - d.offsetHeight - parseFloat(ds.marginTop) - parseFloat(ds.marginBottom);
+      flat = A < 186 + 14 + inr.offsetHeight + 24;
+    }
+    card.classList.toggle('flat', flat); return;
+  }
   if (modeEl.classList.contains('kbo')){
-    const cs = getComputedStyle(card), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    // altura que sobra para o cartão abaixo dos pontinhos; o cartão mantém a altura natural e só encolhe se não couber
+    const os = getComputedStyle(one), d = $('#cxDots'), ds = getComputedStyle(d);
+    const A = one.clientHeight - parseFloat(os.paddingTop) - parseFloat(os.paddingBottom) - d.offsetHeight - parseFloat(ds.marginTop) - parseFloat(ds.marginBottom);
+    const cs = getComputedStyle(card), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
     const fixed = pad + [...card.children].filter(el => el.id !== 'cxFq' && !el.classList.contains('cxq') && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + 10, 0);
     const wide = innerWidth >= 560, fq = k => wide ? Math.max(48 * k, (14 + 8 * k) * 1.25) : 96 * k + 16 * k + (14 + 8 * k);
-    const fit = q => { const A = card.clientHeight - fixed - q; let lo = .45, hi = 1; if (fq(1) <= A) return 1; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= A) lo = m; else hi = m; } return lo; };
+    const fit = q => { const R = A - fixed - q; if (fq(1) <= R) return 1; let lo = .45, hi = 1; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= R) lo = m; else hi = m; } return lo; };
     // a pergunta é o que menos importa: some primeiro (com transição), e só então os ícones encolhem
     s = fit(28); if (s < 1){ noq = true; s = fit(0); }
-    if (!wide && fq(s) > card.clientHeight - fixed){ row = true; s = Math.max(.45, Math.min(1, (card.clientHeight - fixed - 14) / 48)); }
+    if (!wide && fq(s) > A - fixed){ row = true; s = Math.max(.45, Math.min(1, (A - fixed - 14) / 48)); }
   }
   s = Math.round(s * 100) / 100;
   if (card.style.getPropertyValue('--cs') !== String(s)) card.style.setProperty('--cs', s);
@@ -4080,6 +4123,17 @@ function cxFootPaint(){
     else if (id === me || host) h = `<span class="mwait cxl">${id === me ? 'Sua vez' : 'Vez de ' + nm(id)}<br>${c.ri + 1} de ${c.ord.length}</span><button class="nbtn pri press" data-cx="rev">${id === me ? 'Revelar a minha' : 'Revelar'}</button>`;
     else h = `<span class="mwait">Vez de ${nm(id)} revelar</span>`; }
   if (R.foot !== h){ R.foot = h; f.innerHTML = h; }
+  // voto recém-dado: o botão salta, solta uma onda e faíscas da cor dele (o rodapé acabou de ser refeito)
+  const fx = MV.cxvFx; if (fx && performance.now() - fx.at < 600){ MV.cxvFx = null; const b = f.querySelector(`[data-cxv="${fx.v}"].on`); if (b) cxVoteFx(b); }
+}
+function cxVoteFx(b){
+  b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
+  const r = document.createElement('i'); r.className = 'cxvfx'; b.appendChild(r);
+  r.animate([{opacity:.9, transform:'translate(-50%,-50%) scale(1)'}, {opacity:0, transform:'translate(-50%,-50%) scale(1.18,1.6)'}], {duration:520, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => r.remove();
+  for (let i = 0; i < 10; i++){ const p = document.createElement('i'); p.className = 'cxvp'; b.appendChild(p);
+    const a = Math.PI * 2 * i / 10 + Math.random() * .3, dx = Math.cos(a) * (b.offsetWidth * .5 + 12 + Math.random() * 14), dy = Math.sin(a) * (b.offsetHeight * .5 + 10 + Math.random() * 12);
+    p.animate([{opacity:1, transform:'translate(0,0) scale(1)'}, {opacity:0, transform:`translate(${dx}px,${dy}px) scale(.3)`}], {duration:520 + Math.random() * 200, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => p.remove(); }
+  cxSnd(() => tone({f: b.classList.contains('no') ? 330 : 660, type:'triangle', dur:.1, vol:.05}));
 }
 function cxListSync(hold){
   const c = G, host = NET.role === 'host', box = $('#cxList'), R = MV.cxr; if (!box) return;
@@ -4145,7 +4199,7 @@ function cxFlip(anim){
   fc.animate([{transform:'rotateY(0)'}, {transform:'rotateY(200deg) scale(1.06)', offset:.7}, {transform:'rotateY(180deg)'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
   cxSnd(() => { noise({f:2400, dur:.08, vol:.12}); tone({f:520, type:'triangle', dur:.12, vol:.05, delay:.3}); });
 }
-function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip').forEach(e => e.remove()); }
+function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip,.cxbig,.cxlink,.cxfan,.cxfw,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); modeEl.querySelectorAll('#cxOrd > span').forEach(e => { e.style.opacity = ''; }); const fo = modeEl.querySelector('.cxfocus'); if (fo) fo.style.opacity = ''; }
 /* veredito (mesma linguagem do Adedonha): o carimbo cai grande no meio da carta com uma onda,
    depois assenta no canto. Vale: a carta pula, faíscas verdes e uma moeda voa até quem respondeu.
    Não vale: tremida, clarão vermelho, risco e o carimbo cai pesado levantando poeira. */
@@ -4164,13 +4218,13 @@ function cxVerdict(cur, fresh){
   const d0 = ok ? 90 : 420;
   s.animate([{opacity:0, transform:T(0, 0, 2.8)}, {opacity:1, transform:T(0, 0, .92), offset:.32}, {opacity:1, transform:T(0, 0, 1), offset:.42}, {opacity:1, transform:T(0, 0, 1), offset:.68}, {opacity:1, transform:corner}],
     {duration:1150, delay:d0, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both'});
-  const ring = document.createElement('i'); ring.className = `cxring ${ok ? 'ok' : 'bad'}`; ring.style.setProperty('--x', x + 'px'); ring.style.setProperty('--y', y + 'px'); stage.appendChild(ring);
+  const ring = document.createElement('i'); ring.className = `cxring ${ok ? 'ok' : 'bad'}`; f.appendChild(ring);
   ring.animate([{opacity:0, transform:'scale(.4)'}, {opacity:.75, offset:.05}, {opacity:0, transform:'scale(1.5)'}], {duration:620, delay:d0 + 330, easing:'ease-out', fill:'both'}).onfinish = () => ring.remove();
   if (ok){
     f.querySelector('.cxsweep').animate([{transform:'translateX(-120%) skewX(-18deg)', opacity:0}, {opacity:1, offset:.2}, {transform:'translateX(140%) skewX(-18deg)', opacity:0}], {duration:700, delay:d0 + 300, easing:'cubic-bezier(.3,.6,.3,1)'});
     stage.querySelector('.cxfocus').animate([{transform:'none'}, {transform:'scale(1.045)', offset:.4}, {transform:'none'}], {duration:480, delay:d0 + 320, easing:'cubic-bezier(.2,1.5,.4,1)'});
-    const fx = $('#cxFx'), mr = modeEl.getBoundingClientRect();
-    setTimeout(() => { if (fx && s.isConnected) cxConfetti(fx, sr.left - mr.left + x, sr.top - mr.top + y, 18, 110, ['#3ddc84', '#a5f3c4', '#fff3d6', '#ffd27a']); }, d0 + 330);
+    // faíscas ficam dentro do palco (ele recorta), como tudo do veredito
+    setTimeout(() => { if (s.isConnected) cxConfetti(stage, x, y, 18, 90, ['#3ddc84', '#a5f3c4', '#fff3d6', '#ffd27a']); }, d0 + 330);
     cxCoin(stage, x, y, cur.id, d0 + 760);
     cxSnd(() => { tone({f:784, type:'triangle', dur:.12, vol:.07, delay:.33}); tone({f:1175, type:'triangle', dur:.22, vol:.06, delay:.42}); noise({f:3000, dur:.12, vol:.06, delay:.33}); });
     if (navigator.vibrate) try{ navigator.vibrate([0, 330, 22]); }catch(_){}
@@ -4188,7 +4242,7 @@ function cxVerdict(cur, fresh){
   }
 }
 /* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra +1 */
-function cxCoin(stage, x, y, id, delay){
+function cxCoin(stage, x, y, id, delay, txt){
   setTimeout(() => {
     const av = $(`#cxOrd [data-k="${id}"]`); if (!stage.isConnected || !av) return;
     const sr = stage.getBoundingClientRect(), ar = av.getBoundingClientRect(), tx = ar.left - sr.left + ar.width / 2, ty = ar.top - sr.top + ar.height / 2;
@@ -4196,10 +4250,7 @@ function cxCoin(stage, x, y, id, delay){
     const mx = (tx - x) * .45, my = Math.min(ty - y, 0) - 40;
     c.animate([{transform:'translate(0,0) scale(.3)', opacity:0}, {transform:'translate(0,-14px) scale(1.15)', opacity:1, offset:.18}, {transform:`translate(${mx}px,${my}px) scale(1)`, offset:.55}, {transform:`translate(${tx - x}px,${ty - y}px) scale(.55)`, opacity:1}],
       {duration:620, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => {
-      c.remove(); if (!av.isConnected) return;
-      av.animate([{transform:getComputedStyle(av).transform}, {transform:'scale(1.45)', offset:.4}, {transform:getComputedStyle(av).transform}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
-      const p = document.createElement('b'); p.className = 'pip'; p.textContent = '+1'; av.appendChild(p);
-      p.animate([{opacity:0, transform:'translate(-50%,6px) scale(.6)'}, {opacity:1, transform:'translate(-50%,-4px) scale(1.15)', offset:.3}, {opacity:0, transform:'translate(-50%,-18px)'}], {duration:900, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
+      c.remove(); if (!av.isConnected) return; cxPip(av, txt || '+1');
       cxSnd(() => tone({f:1568, type:'sine', dur:.12, vol:.05}));
     };
   }, delay);
@@ -4210,32 +4261,146 @@ function cxDust(stage, s, delay){
     const a = Math.PI * 2 * i / 12 + Math.random() * .4, dist = 34 + Math.random() * 34;
     d.animate([{opacity:0, transform:'translate(-50%,-50%) scale(.4)'}, {opacity:.9, transform:`translate(calc(-50% + ${Math.cos(a) * dist * .5}px),calc(-50% + ${Math.sin(a) * dist * .5}px)) scale(1)`, offset:.3}, {opacity:0, transform:`translate(calc(-50% + ${Math.cos(a) * dist}px),calc(-50% + ${Math.sin(a) * dist}px)) scale(.6)`}], {duration:620, delay, easing:'ease-out', fill:'both'}).onfinish = () => d.remove(); }
 }
-/* MATCH (Explosão): clarão, letras uma a uma, confete; com 3 ou mais, a tela treme e a frase fica mais tempo. Tocar pula. */
+/* MATCH (Encontro): quem deu a mesma resposta desce da fila, todos se espalham em volta da carta e correm
+   para o meio; no choque, onda e clarão dourados, o título MATCH! letra a letra e o elo entre eles.
+   Depois cada um volta para o seu lugar na fila levando a moeda (+2). Funciona com qualquer número:
+   até 6 avatares no encontro (os demais só recebem a moeda), num arco de lado a lado da carta. Tocar pula. */
 function cxMatch(cur, fresh){
-  const g = G.groups[cur.gi], n = g ? g.who.length + 1 : 2;
-  $('#cxFront').classList.add('matched');
+  const g = G.groups[cur.gi], who = [...(g ? g.who : []), cur.id], n = who.length;
+  const front = $('#cxFront'); front.classList.add('matched');
   if (!fresh) return;
-  const fx = $('#cxFx'), stage = $('#cxStage'), mr = modeEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-  const cx = sr.left - mr.left + sr.width / 2, cy = sr.top - mr.top + sr.height / 2 + 8, big = n >= 3, hold = big ? 1000 : 0, total = 1700 + hold;
-  fx.style.setProperty('--sx', cx + 'px'); fx.style.setProperty('--sy', cy + 'px');
-  const phrase = n === 2 ? '' : n === 3 ? '×3 · três mentes iguais!' : `×${n} · telepatia coletiva!`;
-  const focus = stage.querySelector('.cxfocus'), kill = () => { fx.innerHTML = ''; focus.getAnimations().forEach(a => a.cancel()); };
-  let fin = false; const finish = () => { if (fin) return; fin = true; kill(); modeEl.removeEventListener('pointerdown', skip); };
+  if (G.cfg.mfx === 'fan') return cxMatchFan(cur, who);
+  const stage = $('#cxStage'), fc = $('#cxFc'); if (!stage || !fc) return;
+  const sr = stage.getBoundingClientRect(), cr = fc.getBoundingClientRect(), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
+  const big = n >= 3, shown = who.slice(-6), m = shown.length, z = m <= 3 ? 46 : m <= 4 ? 40 : 34, live = [];
+  const add = el => { stage.appendChild(el); live.push(el); return el; };
+  const T = (x, y, k = 1) => `translate(${x}px,${y}px) scale(${k})`;
+  const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
+  // de onde cada um sai: o avatar na fila (ou o meio do topo, se estiver escondido no "+N")
+  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24}; const r = a.getBoundingClientRect(); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2}; });
+  // espalhados num arco de um lado a outro da carta; e o grupo final, colado no meio e um pouco acima
+  const rx = Math.min(cr.width / 2 - z * .6, 70 + 22 * m);
+  const ring = shown.map((_, i) => { const t = m === 1 ? .5 : i / (m - 1); return {x: cx - rx + t * 2 * rx, y: cy - 24 - Math.sin(Math.PI * t) * (m > 2 ? 16 : 0)}; });
+  const gap = z * .64, clu = shown.map((_, i) => ({x: cx + (i - (m - 1) / 2) * gap, y: cy - 30}));
+  const clones = shown.map((id, i) => { const e = add(document.createElement('div')); e.className = 'cxbig'; e.style.setProperty('--z', z + 'px'); e.style.zIndex = 6 + i; e.innerHTML = avChip(id); e.style.transform = T(from[i].x, from[i].y, .5); return e; });
+  const dimRow = on => shown.forEach(id => { const a = rowAv(id); if (a) a.style.opacity = on ? '.15' : ''; });
+  let fin = false;
+  const finish = () => { if (fin) return; fin = true; modeEl.removeEventListener('pointerdown', skip); live.forEach(e => e.remove()); dimRow(false); focus.getAnimations().forEach(a => a.cancel()); };
   const skip = e => { if (e.target.closest('.mf')) return; finish(); };
-  setTimeout(() => { if (!fin) modeEl.addEventListener('pointerdown', skip); }, 300); setTimeout(finish, total);
-  focus.animate([{opacity:1}, {opacity:1, offset:.05}, {opacity:.12, offset:.15}, {opacity:.12, offset:.88}, {opacity:1}], {duration:total});
-  const fl = document.createElement('div'); fl.className = 'cxflash'; fx.appendChild(fl);
-  fl.animate([{opacity:0}, {opacity:1, offset:.2}, {opacity:0}], {duration:big ? 1000 : 750, easing:'ease-out', fill:'forwards'});
-  const st = document.createElement('div'); st.className = 'cxmt';
-  st.innerHTML = `<div class="ttl">${'MATCH!'.split('').map(ch => `<i>${ch}</i>`).join('')}</div>${phrase ? `<div class="x">${phrase}</div>` : ''}<div class="who">${[...(g ? g.who : []), cur.id].map(id => avChip(id)).join('')}</div>`; fx.appendChild(st);
-  st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(40px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-8px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay:i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
-  const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(.5)'}, {opacity:1, transform:'scale(1.1)', offset:.5}, {opacity:1, transform:'none'}], {duration:400, delay:420, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
-  st.querySelector('.who').animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:300, delay:300, fill:'both'});
-  st.animate([{opacity:1}, {opacity:1, offset:.8}, {opacity:0, transform:'translate(-50%,-50%) scale(.8)'}], {duration:total, fill:'forwards'});
-  cxConfetti(fx, cx, cy, big ? 46 : 28, big ? 200 : 140);
-  if (big) stage.animate([{transform:'none'}, {transform:'translate(-5px,3px)'}, {transform:'translate(5px,-3px)'}, {transform:'translate(-3px,2px)'}, {transform:'none'}], {duration:380, delay:120});
-  cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
-  if (navigator.vibrate) try{ navigator.vibrate(big ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
+  setTimeout(() => { if (!fin) modeEl.addEventListener('pointerdown', skip); }, 300);
+  const later = (ms, f) => setTimeout(() => { if (!fin && stage.isConnected) f(); }, ms);
+  dimRow(true);
+  const focus = stage.querySelector('.cxfocus');
+  focus.animate([{opacity:1}, {opacity:.14, offset:.12}, {opacity:.14, offset:.62}, {opacity:1, offset:.78}, {opacity:1}], {duration: cxMatchMs(n) - 200});
+  // 1) descem e se espalham em volta da carta
+  clones.forEach((e, i) => e.animate([{transform:T(from[i].x, from[i].y, .5)}, {transform:T(ring[i].x, ring[i].y)}], {duration:440, delay:i * 50, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'both'}));
+  cxSnd(() => shown.forEach((_, i) => tone({f:523 + i * 120, type:'triangle', dur:.12, vol:.04, delay:i * .05})));
+  // 2) correm para o meio e se chocam
+  const hit = 560 + m * 50 + 250;
+  later(560 + m * 50, () => clones.forEach((e, i) => e.animate([{transform:T(ring[i].x, ring[i].y)}, {transform:T(cx + (clu[i].x - cx) * .55, clu[i].y, 1.12)}], {duration:250, easing:'cubic-bezier(.7,0,.9,.6)', fill:'both'})));
+  later(hit, () => {
+    clones.forEach((e, i) => e.animate([{transform:T(cx + (clu[i].x - cx) * .55, clu[i].y, 1.12)}, {transform:T(clu[i].x, clu[i].y)}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
+    const rg = document.createElement('i'); rg.className = 'cxring gold'; front.appendChild(rg); live.push(rg);
+    rg.animate([{opacity:.9, transform:'scale(.15)'}, {opacity:0, transform:'scale(1.4)'}], {duration:640, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'});
+    const fl = add(document.createElement('div')); fl.className = 'cxflash'; fl.style.setProperty('--sx', cx + 'px'); fl.style.setProperty('--sy', (cy - 30) + 'px');
+    fl.animate([{opacity:0}, {opacity:1, offset:.15}, {opacity:0}], {duration: big ? 1000 : 750, easing:'ease-out', fill:'forwards'});
+    stage.animate(big ? [{transform:'none'}, {transform:'translate(-6px,3px)'}, {transform:'translate(6px,-3px)'}, {transform:'translate(-3px,2px)'}, {transform:'none'}] : [{transform:'none'}, {transform:'translate(-3px,2px)'}, {transform:'translate(3px,-1px)'}, {transform:'none'}], {duration: big ? 380 : 280});
+    const lk = add(document.createElement('div')); lk.className = 'cxlink'; lk.innerHTML = svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>', 2.6);
+    lk.style.left = cx + 'px'; lk.style.top = (cy - 30 + z * .42) + 'px';
+    lk.animate([{opacity:0, transform:'scale(0) rotate(-90deg)'}, {opacity:1, transform:'scale(1.3)', offset:.6}, {opacity:1, transform:'none'}], {duration:420, delay:120, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+    const st = add(document.createElement('div')); st.className = 'cxmt in'; st.style.setProperty('--sx', cx + 'px'); st.style.setProperty('--sy', (cy + 32) + 'px');
+    st.innerHTML = cxTitle(n);
+    st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(30px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-6px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay:80 + i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
+    const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(.5)'}, {opacity:1, transform:'scale(1.1)', offset:.5}, {opacity:1, transform:'none'}], {duration:400, delay:420, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+    cxConfetti(stage, cx, cy - 30, big ? 40 : 26, big ? 170 : 130);
+    cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
+    if (navigator.vibrate) try{ navigator.vibrate(big ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
+  });
+  // 3) cada um volta para a sua cadeira levando a moeda
+  const back = cxMatchMs(n) - 1150;
+  later(back, () => {
+    live.forEach(e => { if (!e.classList.contains('cxbig')) e.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'forwards'}); });
+    clones.forEach((e, i) => { const t = from[i], q = clu[i];
+      const cn = document.createElement('i'); cn.className = 'cxcoin'; e.appendChild(cn); cn.animate([{transform:'scale(0)'}, {transform:'scale(1.2)', offset:.6}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+      e.animate([{transform:T(q.x, q.y)}, {transform:T((q.x + t.x) / 2, Math.min(q.y, t.y) - 26, .8), offset:.5}, {transform:T(t.x, t.y, .52)}], {duration:540, delay:i * 40, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => { e.remove(); const a = rowAv(shown[i]); if (a){ a.style.opacity = ''; cxPip(a, '+2'); } }; });
+    who.filter(id => !shown.includes(id)).forEach((id, k) => cxCoin(stage, cx, cy, id, 120 + k * 80, '+2'));
+    cxSnd(() => shown.forEach((_, i) => tone({f:1568, type:'sine', dur:.1, vol:.04, delay:.5 + i * .04})));
+  });
+  later(cxMatchMs(n) - 150, finish);
+}
+/* MATCH (Leque de cartas): as cartas de quem já tinha dado a mesma resposta sobem da lista para trás da
+   carta nova, o leque abre mostrando o dono de cada uma, tudo fica dourado com o título, e cada carta solta
+   a moeda (+2) para o seu dono. Com 4 ou mais, a palavra vai para cima e as cartas mostram só quem escreveu.
+   Até 6 cartas no leque (as demais só recebem a moeda). Tocar pula. */
+function cxMatchFan(cur, who){
+  const stage = $('#cxStage'), focus = stage && stage.querySelector('.cxfocus'); if (!focus) return;
+  const n = who.length, shown = who.slice(-6), m = shown.length, comp = m >= 4, live = [];
+  const add = el => { stage.appendChild(el); live.push(el); return el; };
+  const W = stage.clientWidth, H = stage.clientHeight, cw = comp ? 100 : 132;
+  const ansOf = id => String(((G.ans || {})[id] || [])[G.pi] || '').trim() || cur.t;
+  const fs = t => t.length > 18 ? 14 : t.length > 11 ? 16 : 19;
+  const cards = shown.map((id, i) => { const e = add(document.createElement('div')); const t = ansOf(id);
+    e.className = 'cxfan' + (comp ? ' c' : '') + (m >= 5 ? ' c5' : ''); e.style.zIndex = 6 + i;
+    e.innerHTML = `<em class="p2">+2</em>${avChip(id)}<span>${esc(gName(id))}</span>${comp ? '' : `<b style="font-size:${fs(t)}px">${esc(t)}</b>`}`; return e; });
+  let wd = null; if (comp){ wd = add(document.createElement('div')); wd.className = 'cxfw'; wd.textContent = cur.t; }
+  const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
+  const sp = Math.min(12, 36 / Math.max(1, m - 1)), sc = m <= 2 ? .96 : m === 3 ? .86 : m === 4 ? .84 : m === 5 ? .78 : .72;
+  const step = m < 2 ? 0 : Math.min(104, (W - 76 - cw * sc) / (m - 1));
+  // a escala gira em torno de um ponto bem abaixo da carta (para o leque): compensa a descida
+  const dy = -(1 - sc) * (comp ? 88 * 1.6 : 112 * 1.4);
+  const pos = i => ({x: (i - (m - 1) / 2) * step, r: (i - (m - 1) / 2) * sp, y: Math.abs(i - (m - 1) / 2) * 6 + dy});
+  const T = (p, k) => `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${k})`;
+  const stack = i => `translate(0,6px) rotate(${(i - (m - 2) / 2) * 3}deg) scale(.9)`;
+  let fin = false;
+  const finish = () => { if (fin) return; fin = true; modeEl.removeEventListener('pointerdown', skip); live.forEach(e => e.remove()); focus.getAnimations().forEach(a => a.cancel()); focus.style.opacity = ''; };
+  const skip = e => { if (e.target.closest('.mf')) return; finish(); };
+  setTimeout(() => { if (!fin) modeEl.addEventListener('pointerdown', skip); }, 300);
+  const later = (ms, f) => setTimeout(() => { if (!fin && stage.isConnected) f(); }, ms);
+  // a carta do palco vira a última do leque
+  focus.style.opacity = '0'; focus.animate([{opacity:1}, {opacity:0}], {duration:180});
+  cards.forEach((c, i) => { c.style.transform = i < m - 1 ? stack(i) : 'none'; if (i < m - 1) c.style.opacity = '0'; });
+  cards[m - 1].animate([{opacity:0, transform:'scale(1.12)'}, {opacity:1, transform:'none'}], {duration:220, easing:'ease-out'});
+  // 1) as anteriores sobem de baixo (vindas da lista) para trás da nova
+  cards.slice(0, -1).forEach((c, i) => c.animate([{opacity:0, transform:`translate(0,${H}px) scale(.5)`}, {opacity:1, transform:stack(i)}], {duration:460, delay:200 + i * 70, easing:'cubic-bezier(.3,1.2,.5,1)', fill:'forwards'}));
+  cxSnd(() => cards.forEach((_, i) => tone({f:440 + i * 110, type:'triangle', dur:.1, vol:.04, delay:.2 + i * .07})));
+  // 2) o leque abre: cada carta mostra seu dono; tudo fica dourado
+  const open = 660 + m * 70, gold = open + 380;
+  later(open, () => cards.forEach((c, i) => { c.style.opacity = '1'; c.animate([{transform: i < m - 1 ? stack(i) : 'none'}, {transform:T(pos(i), sc)}], {duration:480, easing:'cubic-bezier(.3,1.35,.5,1)', fill:'forwards'}); }));
+  later(gold, () => {
+    if (wd) wd.animate([{opacity:0, transform:'translateX(-50%) scale(.6)'}, {opacity:1, transform:'translateX(-50%) scale(1.1)', offset:.6}, {opacity:1, transform:'translateX(-50%)'}], {duration:380, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
+    cards.forEach((c, i) => later(i * 90, () => { c.classList.add('gold'); c.querySelector('.mav').animate([{transform:'none'}, {transform:'scale(1.25)', offset:.5}, {transform:'none'}], {duration:360, easing:'cubic-bezier(.2,1.5,.4,1)'}); }));
+    const fl = add(document.createElement('div')); fl.className = 'cxflash'; fl.style.setProperty('--sx', W / 2 + 'px'); fl.style.setProperty('--sy', H * .5 + 'px');
+    fl.animate([{opacity:0}, {opacity:1, offset:.2}, {opacity:0}], {duration:900, fill:'forwards'});
+    const st = add(document.createElement('div')); st.className = 'cxmt fan'; st.innerHTML = cxTitle(n);
+    st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(24px) scale(.3) rotate(${i % 2 ? 20 : -20}deg)`}, {opacity:1, transform:'translateY(-5px) scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:360, delay:i * 40, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
+    const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(2.4) rotate(-10deg)'}, {opacity:1, transform:'scale(.92)', offset:.7}, {opacity:1, transform:'none'}], {duration:340, delay:320, easing:'cubic-bezier(.5,0,.75,0)', fill:'both'});
+    if (n >= 3) stage.animate([{transform:'none'}, {transform:'translate(-4px,2px)'}, {transform:'translate(4px,-2px)'}, {transform:'none'}], {duration:300});
+    cxConfetti(stage, W / 2, H * .45, n >= 3 ? 36 : 26, n >= 3 ? 150 : 120);
+    cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
+    if (navigator.vibrate) try{ navigator.vibrate(n >= 3 ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
+  });
+  // 3) cada carta solta a moeda para o seu dono, em sequência
+  const coins = gold + 700, sr = () => stage.getBoundingClientRect();
+  cards.forEach((c, i) => later(coins + i * 140, () => {
+    const r = c.getBoundingClientRect(), s0 = sr();
+    c.querySelector('.p2').animate([{opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
+    cxCoin(stage, r.left - s0.left + r.width / 2, r.top - s0.top + 26, shown[i], 0, '+2');
+  }));
+  who.filter(id => !shown.includes(id)).forEach((id, k) => later(coins + m * 140 + k * 80, () => cxCoin(stage, W / 2, H / 2, id, 0, '+2')));
+  // 4) o leque se fecha de volta na carta do palco
+  const end = coins + (m - 1) * 140 + 870;
+  later(end, () => {
+    live.forEach(e => { if (!e.classList.contains('cxfan')) e.animate([{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'}); });
+    cards.forEach((c, i) => c.animate([{transform:T(pos(i), sc), opacity:1}, {transform:'scale(.9)', opacity:0}], {duration:300, easing:'cubic-bezier(.5,0,.7,.4)', fill:'forwards'}));
+    focus.style.opacity = ''; focus.animate([{opacity:0, transform:'scale(.94)'}, {opacity:1, transform:'none'}], {duration:300, delay:120, easing:'cubic-bezier(.2,1.3,.4,1)', fill:'backwards'});
+  });
+  later(end + 350, finish);
+}
+/* avatar da fila pula e mostra o ganho */
+function cxPip(av, txt){
+  av.animate([{transform:getComputedStyle(av).transform}, {transform:'scale(1.45)', offset:.4}, {transform:getComputedStyle(av).transform}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
+  const p = document.createElement('b'); p.className = 'pip'; p.textContent = txt; av.appendChild(p);
+  p.animate([{opacity:0, transform:'translate(-50%,6px) scale(.6)'}, {opacity:1, transform:'translate(-50%,-4px) scale(1.15)', offset:.3}, {opacity:0, transform:'translate(-50%,-18px)'}], {duration:900, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
 }
 function cxConfetti(fx, x, y, n, spread, cols){
   cols = cols || ['#ffad2a', '#fff3d6', '#ff6b9a', '#4cc3ff', '#4ade80', '#a78bfa'];
@@ -4275,7 +4440,7 @@ function cxClick(e){
   if (d.cxs){ const k = d.cxs, dir = +d.d; act({t:'cfg', k, v: k === 'rounds' ? Math.max(1, Math.min(20, G.cfg.rounds + dir)) : Math.max(0, Math.min(900, G.cfg.time + dir * 30))}); return true; }
   if (d.cxt != null){ act({t:'cfg', k:'time', v: +d.cxt}); return true; }
   if (d.cxj != null){ const j = +d.cxj; if (j !== MV.cxi) cxGo(j, j > MV.cxi ? 1 : -1); return true; }
-  if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} act({t:'vote', v: +d.cxv}); return true; }
+  if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} MV.cxvFx = {v: d.cxv, at: performance.now()}; act({t:'vote', v: +d.cxv}); return true; }
   const k = d.cx; if (!k) return false;
   if (k === 'help'){ S.g.cxHelp = !S.g.cxHelp; save(); renderMode(); return true; }
   if (k === 'cb'){ S.g.cxcb = !S.g.cxcb; save(); modeEl.classList.toggle('cb', !!S.g.cxcb); t.classList.toggle('on', !!S.g.cxcb); return true; }
@@ -5056,7 +5221,7 @@ function loungeInfo(mode){
         ['rep', 'rep', cfg.rep === 'free' ? `Pode ${B('repetir')} a mesma conexão em pares diferentes` : `Cada conexão ${B('vale uma vez')} por jogador na partida`],
         ['vote', 'vote', cfg.vote === 'contest' ? `A resposta vale se a maioria ${B('não contestar')} em 5 s` : `Votação ${B('Vale / Não vale')} a cada resposta revelada`],
         ['rev', 'eye', cfg.rev === 'tap' ? `${B('Cada um revela')} a sua resposta na vez` : `Revelação ${B('automática')}, uma resposta depois da outra`],
-        ['lay', 'list', cfg.lay === 'one' ? `Escrita ${B('um par por vez')}, com palavras grandes` : `Escrita ${B('em lista')}, os 10 pares juntos`]]};
+        ['lay', 'list', cfg.lay === 'hand' ? `Escrita ${B('um par por vez')}, em cartas` : cfg.lay === 'one' ? `Escrita ${B('um par por vez')}, com palavras grandes` : `Escrita ${B('em lista')}, os 10 pares juntos`]]};
   }
   if (mode === 'fluxo'){
     const rm = revModeNow(), rv = rvlNow();
@@ -5244,10 +5409,32 @@ function fluxoAwards(){
     table ? {c:'#ffad2a', t:'Mesa afinada', icon:'table', who:[], d: `todo mundo pensou igual ${table} ${vez(table)}`} : null
   ]);
 }
+function conAwards(){
+  const c = G, st = c.cst || {}, ids = Object.keys(st), A = (k, cc, t, icon, d, min) => { const w = topOf(ids, id => k === 'long' ? (st[id].long || '').length : st[id][k] || 0, min); return w && {c: cc, t, icon, who:[w.id], d: d(w.v, w.id)}; };
+  const mate = Object.entries(c.mates || {}).sort((x, y) => y[1] - x[1]), m0 = mate[0], m1 = mate[1];
+  const fixed = [
+    // as histórias da partida vêm primeiro; as curiosidades por pessoa se revezam a cada jogo
+    m0 && m0[1] >= 2 && (!m1 || m1[1] < m0[1]) ? {c:'#ff5470', t:'Almas gêmeas', icon:'two', who: m0[0].split('|'), d: `deram match juntos em ${m0[1]} pares`} : null,
+    c.big && c.big.who.length >= 3 ? {c:'#ffad2a', t:'Maior match', icon:'table', who: c.big.who, d: `“${c.big.t}” para ${c.big.lbl}`} : null,
+    c.table ? {c:'#ffcf3f', t:'Mesa afinada', icon:'table', who:[], d: `todo mundo escreveu igual ${c.table} ${vez(c.table)}`} : null,
+    c.best ? {c:'#57e389', t:'Ninguém pensou nisso', icon:'star', who:[c.best.id], d: `“${c.best.t}” para ${c.best.lbl}`} : null
+  ].filter(Boolean).slice(0, 2);
+  const rest = pickAwards([
+    A('m', '#b77dff', 'Telepata', 'two', v => `deu match ${v} ${vez(v)}`, 2),
+    A('solo', '#57e389', 'Pensa diferente', 'star', v => `${v} respostas que mais ninguém deu`, 3),
+    A('bad', '#ff6b6b', 'Viajou na maionese', 'disc', v => `teve ${v} ${v === 1 ? 'resposta recusada' : 'respostas recusadas'}`),
+    A('blank', '#a8a39a', 'Deu branco', 'blank', v => `deixou ${v} ${v === 1 ? 'par' : 'pares'} sem resposta`, 2),
+    A('vn', '#ff8a3d', 'Juiz rigoroso', 'stop', v => `votou “não vale” ${v} ${vez(v)}`, 2),
+    A('vy', '#3fb6ff', 'Coração mole', 'up', v => `votou “vale” ${v} ${vez(v)}`, 3),
+    A('fast', '#ffad2a', 'Relâmpago', 'bolt', v => `terminou primeiro ${v} ${vez(v)}`),
+    A('long', '#b77dff', 'Resposta mais longa', 'long', (v, id) => `“${st[id].long}”, ${v} letras`, 12)
+  ]);
+  return [...fixed, ...rest].slice(0, 6);
+}
 function awardsHTML(list){
   if (!list.length) return '';
   return `<div class="aw-sec"><div class="aw-h">Destaques da partida</div>${list.map((a, i) => `<div class="aw" style="--c:${a.c};--d:${(5.7 + i * .18).toFixed(2)}s"><span class="aw-ic">${svg(AW_I[a.icon], 2)}</span>
-    <div class="aw-tx"><small>${a.t}</small><b>${a.who.length ? a.who.map(id => esc(gName(id))).join(' e ') : 'A mesa toda'}</b><span>${esc(a.d)}</span></div>${a.who.length ? `<span class="aw-av">${a.who.map(id => avChip(id)).join('')}</span>` : ''}</div>`).join('')}</div>`;
+    <div class="aw-tx"><small>${a.t}</small><b>${a.who.length ? a.who.map(id => esc(gName(id))).join(', ').replace(/, ([^,]*)$/, ' e $1') : 'A mesa toda'}</b><span>${esc(a.d)}</span></div>${a.who.length ? `<span class="aw-av">${a.who.map(id => avChip(id)).join('')}</span>` : ''}</div>`).join('')}</div>`;
 }
 /* animação do fim: contagem dos pontos do pódio, rufar, confete e a rolagem até os destaques */
 function cerRun(root){
