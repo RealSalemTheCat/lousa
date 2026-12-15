@@ -883,10 +883,8 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxmini .ii i{width:19px;height:19px;border-radius:6px;background:var(--c);color:#141416;padding:2.5px;box-shadow:var(--dvol-s)}
 .cxmini .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cxmini button.e .t{color:var(--tx3);opacity:.7}
-.mode.kbo .cxone{overflow:hidden;padding-bottom:8px}
-.mode.kbo .cxcard{flex:1}
+.mode.kbo .cxone{overflow:hidden}
 .mode.kbo .cxmini,.mode.kbo .cxck,.mode.kbo .cxwf{display:none}
-.mode.kbo.cxm .mh{padding-bottom:4px}
 /* revelação */
 .cxrv{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .cxpb{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px 10px;flex:none;min-width:0}
@@ -929,7 +927,7 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxfront.matched{border-color:color-mix(in srgb,var(--accent) 75%,transparent)}
 /* carimbo como no Adedonha: cai grande no meio da carta e depois assenta no canto */
 .cxstamp{position:absolute;left:var(--x,50%);top:var(--y,60%);z-index:3;padding:3px 14px;border-radius:12px;border:5px solid currentColor;background:rgba(14,14,15,.72);font:800 32px/1.1 'Bricolage Grotesque',var(--uif);letter-spacing:.03em;white-space:nowrap;transform:translate(-50%,-50%) translate(var(--dx,0px),var(--dy,0px)) rotate(-9deg) scale(.5);opacity:0;pointer-events:none}
-.cxring{position:absolute;left:var(--x,50%);top:var(--y,60%);z-index:2;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;border:3px dashed currentColor;opacity:0;pointer-events:none}
+.cxring{position:absolute;left:50%;top:50%;z-index:2;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;border:3px dashed currentColor;opacity:0;pointer-events:none}
 .cxring.ok{color:var(--ok)}.cxring.bad{color:var(--no)}
 .cxcoin{position:absolute;z-index:5;width:20px;height:20px;margin:-10px;border-radius:50%;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 0 3.5px #f2b42c,0 4px 10px -4px rgba(0,0,0,.6);pointer-events:none}
 .cxstamp.ok{color:var(--ok)}.cxstamp.bad{color:var(--no)}
@@ -993,7 +991,7 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxmt .ttl i:nth-child(odd){color:#ffd27a}
 .cxmt .x{margin-top:8px;padding:6px 16px;border-radius:999px;background:var(--accent);color:#1a1205;font:800 18px var(--uif);opacity:0;white-space:nowrap}
 .cxmt .who{display:flex;margin-top:10px;opacity:0}.cxmt .who .mav{width:30px;height:30px;margin-left:-8px;box-shadow:0 0 0 3px var(--ui)}.cxmt .who .mav:first-child{margin-left:0}
-.cxcf{position:absolute;width:8px;height:12px;border-radius:2px}
+.cxcf{position:absolute;width:8px;height:12px;border-radius:2px;z-index:4;pointer-events:none}
 /* placar */
 .cxstar{flex:none;color:var(--acc-tx);font:800 12px var(--uif);margin-left:-4px}
 .cxsoul{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
