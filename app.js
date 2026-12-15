@@ -2365,6 +2365,7 @@ function gradEditor(p){
     ${g.anim ? `<div class="f-stack"><span class="f-lb">Velocidade da animação</span>${seg('gspeed', [['6','Lenta'],['3','Média'],['1.4','Rápida']], String(g.speed || 3))}</div>` : ''}`;
 }
 function winHTML(){
+  if (win === 'pv') return pvHTML();
   const p = P();
   if (win === 'player'){
     // cartão primeiro: é assim que os outros te veem nos jogos. Nome, cor e ícone juntos, sem nada escondido lá embaixo.
@@ -2444,13 +2445,13 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 86')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 87')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
   if (!win) return;
   const st = sheetBody.scrollTop;
-  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar'}[win];
+  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida'}[win];
   const tabs = $('#tabs');
   tabs.hidden = win !== 'theme' && win !== 'room';
   if (win === 'theme') tabs.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === tab)}>${l}</button>`).join('');
@@ -3314,6 +3315,10 @@ function gameAct(from, a){
       for (const id in adj) if (!(id in r.tot)) r.tot[id] = 0;
       // estatísticas e memória da sessão: um erro aqui não pode impedir de seguir para a próxima letra
       try{ stopCommit(r, adj); }catch(err){ nlog('commit-err', String(err)); }
+      try{ const lg = plogRound(G.round, `Letra ${G.letter}`, true);
+        for (const id in r.tot){ G.final.forEach((cat, ci) => { const x = (r.res[ci] || []).find(o => o.id === id);
+          plogAdd(lg, id, !x || !x.t ? {q: cat, a:'', k:'x', p:0, n:'em branco'} : {q: cat, a: x.t, p: x.pts, k: x.st !== 'ok' || !x.pts ? 'x' : x.dup.length ? 'd' : 'ok', n: x.st !== 'ok' ? x.why : x.zero ? 'repetida da partida' : x.dup.length ? 'igual a ' + nameList(x.dup) : x.bon ? `bônus +${x.bon}` : 'só você'}); }); }
+        lg.tot = {}; for (const id in r.tot) lg.tot[id] = r.tot[id] + (adj[id] || 0); lg.adj = Object.assign({}, adj); }catch(err){ nlog('plog-err', String(err)); }
       for (const id in r.tot){ const v = r.tot[id] + (adj[id] || 0); G.totals[id] = (G.totals[id] || 0) + v; NET.scores[id] = (NET.scores[id] || 0) + v; }
       G.radj = {};
       if (a.t === 'finish'){ G.phase = 'end'; G.v0 = Date.now(); } else { G.phase = 'draw'; G.swap = []; drawLetter(); }
@@ -3614,7 +3619,7 @@ function fluxoFish(){
 /* placar do Segue o Fluxo: nome, peixes na mão, peixes desta rodada; quem criou a sala ajusta com − e + */
 function fishTable(f, host){
   const rows = gAll().map(id => ({id, n: G.fish[id] || 0, add: (f && f[id]) || 0})).sort((a, b) => (a.n + a.add) - (b.n + b.add));
-  return `<div class="ftab">${rows.map((x, i) => `<div class="frow ${x.id === myId() ? 'me' : ''} ${gOnline(x.id) ? '' : 'off'}">
+  return `<div class="ftab">${rows.map((x, i) => `<div class="frow pvok ${x.id === myId() ? 'me' : ''} ${gOnline(x.id) ? '' : 'off'}" data-pv="${x.id}">
     <span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}${gOnline(x.id) ? '' : ' <small>saiu</small>'}</span>
     ${x.add ? `<i class="add">+${x.add}</i>` : ''}
     ${host ? `<button class="sbtn press" data-fadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="fn">${svg(FISH, 1.8)}${x.n}</b>${host ? `<button class="sbtn press" data-fadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}</div>`).join('')}</div>`;
@@ -3680,9 +3685,11 @@ function cxStreak(n, mesa){
   const l = Math.min(3, Math.max(1, Math.ceil((n - 2) / (P - 2) * 3)));
   return {t: ['SINTONIA!', 'TELEPATIA!', 'MENTE COLMEIA!'][l - 1], s: l + 2};
 }
+// legenda discreta embaixo do nome: quantos pensaram igual (a palavra é que tem o peso)
+function cxCap(n){ const P = Math.max(n, ((G && G.order) || []).length); return n >= P ? `todos os ${P} pensaram igual` : `${n} de ${P} pensaram igual`; }
 function cxTitle(n){
   const {t, s} = cxStreak(n), L = [...t];
-  return `<div class="ttl s${s}" style="--k:${Math.min(1, 10 / L.length).toFixed(2)}">${L.map((ch, i) => `<i style="--h:${Math.round(i * 300 / L.length)}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</div>${n >= 3 ? `<div class="x">match ×${n}</div>` : ''}`;
+  return `<div class="ttl s${s}" style="--k:${Math.min(1, 10 / L.length).toFixed(2)}">${L.map((ch, i) => `<i style="--h:${Math.round(i * 300 / L.length)}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</div>${n >= 3 ? `<div class="cxcap">${cxCap(n)}</div>` : ''}`;
 }
 const CX_DEF = {rounds:2, time:180, set:'rand', rep:'once', lay:'list', rev:'auto', vote:'live', mfx:'enc', roll:'dice'};
 const CX_TX = {
@@ -3702,7 +3709,7 @@ function cxAct(from, a, host){
   const c = G;
   if (a.t === 'cfg' && host && (c.phase === 'setup' || a.k === 'time')){ c.cfg[a.k] = a.v; }
   else if (a.t === 'start' && host && c.phase === 'setup'){
-    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null; c.cst = {}; c.big = null; c.table = 0;
+    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null; c.cst = {}; c.big = null; c.table = 0; c.plog = [];
     c.base = [0, 1, 2, 3, 4].map(() => c.cfg.set === 'a' ? 0 : c.cfg.set === 'b' ? 1 : Math.random() * 2 | 0);
     cxNewRound();
   }
@@ -3727,7 +3734,8 @@ function cxAct(from, a, host){
   else if (a.t === 'nextround' && host && c.phase === 'score'){ cxNewRound(); }
   else if (a.t === 'finish' && host && c.phase === 'score'){ c.phase = 'end'; c.v0 = Date.now(); }
   // o anfitrião corrige o placar no intervalo (vale para o total e para a rodada)
-  else if (a.t === 'adj' && host && c.phase === 'score' && a.id){ const d = a.d > 0 ? 1 : -1; c.totals[a.id] = (c.totals[a.id] || 0) + d; (c.rt || (c.rt = {}))[a.id] = (c.rt[a.id] || 0) + d; }
+  else if (a.t === 'adj' && host && c.phase === 'score' && a.id){ const d = a.d > 0 ? 1 : -1; c.totals[a.id] = (c.totals[a.id] || 0) + d; (c.rt || (c.rt = {}))[a.id] = (c.rt[a.id] || 0) + d;
+    const lr = (c.plog || [])[(c.plog || []).length - 1]; if (lr && lr.r === c.round && lr.tot){ lr.tot[a.id] = (lr.tot[a.id] || 0) + d; (lr.adj || (lr.adj = {}))[a.id] = (lr.adj[a.id] || 0) + d; } }
   else if (a.t === 'again' && host && c.phase === 'end'){ c.phase = 'setup'; c.round = 0; }
   else return;
   gPush();
@@ -3809,6 +3817,12 @@ function cxCommit(){
 }
 function cxClosePair(){
   const c = G;
+  // histórico para o resumo de cada jogador: o que escreveu em cada par e quanto valeu
+  const lg = plogRound(c.round, `Rodada ${c.round}`), lbl = cxPairLbl(c.pi);
+  c.order.forEach(id => { if (!c.ord.includes(id)) plogAdd(lg, id, {q: lbl, a:'', k:'x', p:0, n:'em branco'}); });
+  for (const g of c.groups){ const m = !g.bad && g.who.length > 1;
+    g.who.forEach(id => plogAdd(lg, id, {q: lbl, a: String((c.ans[id] || [])[c.pi] || g.t).trim(), k: g.bad ? 'x' : m ? 'm' : 'ok', p: g.bad ? 0 : m ? 2 : 1,
+      n: g.bad ? (g.why === 'used' ? 'já usada' : g.why === 'rej' ? 'recusada' : 'não valeu') : m ? 'match com ' + nameList(g.who.filter(x => x !== id)) : ''})); }
   c.order.forEach(id => { if (!c.ord.includes(id)) cxSt(id).blank++; });
   for (const g of c.groups){
     if (g.bad){ g.who.forEach(id => cxSt(id).bad++); continue; }
@@ -3822,6 +3836,7 @@ function cxClosePair(){
   }
   c.pi++;
   if (c.pi < 10){ cxStartPair(); return; }
+  lg.tot = Object.assign({}, c.rt);
   for (const id in c.rt) c.totals[id] = (c.totals[id] || 0) + c.rt[id];
   for (const id in c.rs) c.stars[id] = (c.stars[id] || 0) + c.rs[id];
   for (const id in c.rt){ NET.scores[id] = (NET.scores[id] || 0) + c.rt[id]; }
@@ -3899,7 +3914,7 @@ function conHTML(){
   if (c.phase === 'reveal'){
     const [a, b] = CX_PAIRS[c.pi];
     return `${cxHead(`Par ${c.pi + 1} de 10`, `rodada ${c.round} · <i id="cxStg">revelação</i>`)}<div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
-      <div class="cxpb">${cxChip(a, 'md')}<span class="cxplus">+</span>${cxChip(b, 'md')}</div>
+      ${c.cfg.lay === 'hand' ? cxPairCards(a, b) : `<div class="cxpb">${cxChip(a, 'md')}<span class="cxplus">+</span>${cxChip(b, 'md')}</div>`}
       <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div></div>
       <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
       <div class="cxlist" id="cxList"></div></div>
@@ -3917,7 +3932,7 @@ function conHTML(){
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="again">Nova partida</button>` : `<span class="mwait">Boa partida!</span>`}</div>`;
     const last = c.round >= c.cfg.rounds;
     const adj = host && MV.cxadj;
-    return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb">${host ? `<div class="sec-t cxadjt">Placar <button class="lnk" data-cx="adjt">${adj ? 'pronto' : 'ajustar pontos'}</button></div>` : ''}<div class="stab ${adj ? 'adj' : ''}">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="st" ${adj ? '' : `data-count="${x.t}" data-from="${x.t - x.r}"`}>${x.t}</b>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}${x.s ? `<sup class="cxstar">★${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
+    return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb">${host ? `<div class="sec-t cxadjt">Placar <button class="lnk" data-cx="adjt">${adj ? 'pronto' : 'ajustar pontos'}</button></div>` : ''}<div class="stab ${adj ? 'adj' : ''}">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" data-pv="${x.id}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="st" ${adj ? '' : `data-count="${x.t}" data-from="${x.t - x.r}"`}>${x.t}</b>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}${x.s ? `<sup class="cxstar">★${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
       <div class="mf">${host ? (last ? `<button class="nbtn press" data-cx="nextround">Mais uma rodada</button><button class="nbtn pri press" data-cx="finish">Resultado final</button>` : `<button class="nbtn press" data-cx="finish">Encerrar</button><button class="nbtn pri press" data-cx="nextround">Rodada ${c.round + 1}</button>`) : `<span class="mwait">Aguardando o anfitrião</span>`}</div>`;
   }
   return '';
@@ -4033,6 +4048,12 @@ function cxWriteSync(){
 }
 /* um por vez: o mesmo campo serve a todos os pares (trocar de par não fecha o teclado, nem no iPhone) */
 /* "Cartas": as duas categorias como cartas coloridas inclinadas; a letra diminui com o tamanho do nome */
+/* o par em cartas, versão baixinha para o topo da revelação: duas cartas deitadas unidas pela bolinha */
+function cxPairCards(a, b){
+  const card = (k, side) => { const w = cxWord(k), n = w.length, lw = Math.max(...w.split(/\s+/).map(x => x.length)), fs = Math.min(n > 18 ? 13 : n > 12 ? 14.5 : 16, Math.floor(100 / (lw * .6)));
+    return `<div class="cxmc ${side}" style="--c:var(--x${k})"><i>${cxIcon(cxFace(k)[0])}</i><b style="font-size:${fs}px">${esc(w)}</b><em class="cxsh">${CX_COL[k].sh}</em></div>`; };
+  return `<div class="cxpb cxmcs">${card(a, 'l')}<span class="cxknot">+</span>${card(b, 'r')}</div>`;
+}
 function cxHand(a, b){
   // a letra diminui com o tamanho do nome e com a palavra mais comprida (nunca corta a palavra no meio)
   const card = (k, side) => { const w = cxWord(k), n = w.length, lw = Math.max(...w.split(/\s+/).map(x => x.length));
@@ -4369,7 +4390,7 @@ function cxMatch(cur, fresh){
     const st = add(document.createElement('div')); st.className = 'cxmt in'; st.style.setProperty('--sx', cx + 'px'); st.style.setProperty('--sy', (cy + 32) + 'px');
     st.innerHTML = cxTitle(n);
     st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(30px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-6px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay:80 + i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
-    const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(.5)'}, {opacity:1, transform:'scale(1.1)', offset:.5}, {opacity:1, transform:'none'}], {duration:400, delay:420, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+    const x = st.querySelector('.cxcap'); if (x) x.animate([{opacity:0, transform:'translateY(-6px)', letterSpacing:'.5em'}, {opacity:1, transform:'none', letterSpacing:'.16em'}], {duration:520, delay:480, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both'});
     cxConfetti(stage, cx, cy - 30, big ? 40 : 26, big ? 170 : 130);
     cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
     if (navigator.vibrate) try{ navigator.vibrate(big ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
@@ -4432,7 +4453,7 @@ function cxMatchFan(cur, who){
     fl.animate([{opacity:0}, {opacity:1, offset:.2}, {opacity:0}], {duration:900, fill:'forwards'});
     const st = add(document.createElement('div')); st.className = 'cxmt fan'; st.innerHTML = cxTitle(n);
     st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(24px) scale(.3) rotate(${i % 2 ? 20 : -20}deg)`}, {opacity:1, transform:'translateY(-5px) scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:360, delay:i * 40, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
-    const x = st.querySelector('.x'); if (x) x.animate([{opacity:0, transform:'scale(2.4) rotate(-10deg)'}, {opacity:1, transform:'scale(.92)', offset:.7}, {opacity:1, transform:'none'}], {duration:340, delay:320, easing:'cubic-bezier(.5,0,.75,0)', fill:'both'});
+    const x = st.querySelector('.cxcap'); if (x) x.animate([{opacity:0, transform:'translateY(-6px)', letterSpacing:'.5em'}, {opacity:1, transform:'none', letterSpacing:'.16em'}], {duration:520, delay:480, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both'});
     if (n >= 3) stage.animate([{transform:'none'}, {transform:'translate(-4px,2px)'}, {transform:'translate(4px,-2px)'}, {transform:'none'}], {duration:300});
     cxConfetti(stage, W / 2, H * .45, n >= 3 ? 36 : 26, n >= 3 ? 150 : 120);
     cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
@@ -4595,6 +4616,7 @@ function roundFlash(n){
 }
 function renderMode(){
   if (TV.on){ tvSoon(); return; }
+  if (MV.labOn || $('#labBar')) setTimeout(labBar, 0);
   // fase nova do jogo sempre abre a tela do jogo, mesmo que ela tenha sido minimizada antes
   const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false; }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
@@ -4932,7 +4954,7 @@ function stopHTML(){
       ${end ? cerHTML(rows.map(x => ({id: x.id, s: x.t, v: `${x.t} pts`}))) + awardsHTML(stopAwards()) : ''}
       ${!end ? `<div class="rhint" style="margin:2px auto 10px">${host ? 'Confira o placar: ajuste pontos com − e +, revise a correção ou siga para a próxima letra.' : 'O anfitrião está conferindo o placar. A próxima letra sai em seguida.'}</div>` : ''}
       ${end ? '' : `<div class="stab">${rows.map((x, i) => { const mv = G.round > 1 && !end ? before.indexOf(x.id) - i : 0;
-        return `<div class="srow ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end ? '' : `<small class="sr">+${x.r} nesta rodada${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>`}
+        return `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" data-pv="${x.id}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end ? '' : `<small class="sr">+${x.r} nesta rodada${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>`}
       ${host && !end ? `<div class="mgroup" style="margin-top:14px"><div class="mrow col"><span>Tempo da próxima rodada</span>${seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0')}</div>${G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}</div>` : ''}</div>
       <div class="mf">${host ? (end ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="restart">Nova partida</button>` : `<button class="nbtn press" data-m="back">Revisar</button><button class="nbtn press" data-m="finish">Encerrar</button><button class="nbtn pri press" data-m="next">Próxima letra</button>`) : `<span class="mwait">${end ? 'Boa partida!' : 'Aguardando o anfitrião'}</span>`}</div>`;
   }
@@ -5395,7 +5417,7 @@ function fluxoHTML(){
       <div class="rcard"><span>Próxima</span><b>Rodada ${G.round}</b><i>${svg(FISH, 1.8)} ${G.left} de ${G.cfg.pool} no cardume</i></div>
       <div class="pool fpool"><span style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>
       <div class="rhint">${host ? 'Leia a próxima carta e toque em começar quando a mesa estiver pronta.' : 'Aguarde o anfitrião ler a próxima carta.'}</div>
-      <div class="stab" style="width:100%;max-width:420px">${rows.map((x, i) => `<div class="srow ${x.id === myId() ? 'me' : ''}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span>${lf[x.id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${lf[x.id]}</i>` : ''}<b class="st">${svg(FISH, 1.8)}${x.f}</b></div>`).join('')}</div>
+      <div class="stab" style="width:100%;max-width:420px">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''}" data-pv="${x.id}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span>${lf[x.id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${lf[x.id]}</i>` : ''}<b class="st">${svg(FISH, 1.8)}${x.f}</b></div>`).join('')}</div>
 </div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="undo">Corrigir anterior</button><button class="nbtn pri press" data-m="nextround">Começar rodada ${G.round}</button>` : '<span class="mwait">O anfitrião começa a próxima rodada</span>'}</div>`;
   }
@@ -5418,7 +5440,7 @@ function cerHTML(rows){
   const rk = rows.map((r, i) => rows.findIndex(o => o.s === r.s) + 1);
   const tie = rows[1] && rk[1] === 1;
   const col = (i, k0, cls, crown, av) => { const r = rows[i]; if (!r) return ''; const k = 'gsb'[Math.min(2, rk[i] - 1)];
-    return `<div class="cer-col ${cls} p${'gsb'.indexOf(k) + 1} ${r.id === myId() ? 'me' : ''}"><span class="cer-crw">${crownSVG(k, crown)}</span>${i === 0 ? `<span class="cer-ttl">${tie ? 'EMPATE NO 1º LUGAR' : '1º LUGAR'}</span>` : ''}
+    return `<div class="cer-col pvok ${cls} p${'gsb'.indexOf(k) + 1} ${r.id === myId() ? 'me' : ''}" data-pv="${r.id}"><span class="cer-crw">${crownSVG(k, crown)}</span>${i === 0 ? `<span class="cer-ttl">${tie ? 'EMPATE NO 1º LUGAR' : '1º LUGAR'}</span>` : ''}
       <span class="cer-av" style="--av:${av}px">${avChip(r.id)}</span><b class="cer-nm">${esc(gName(r.id))}</b><span class="cer-pt" data-cer="${i}" data-n="${r.s}" data-txt="${esc(r.v)}">${still ? esc(r.v) : ''}</span><div class="cer-ped"><span>${rk[i]}</span></div></div>`; };
   const tw = [[-96,-40,.0],[92,-60,.4],[-70,40,.8],[104,22,.2],[0,-96,.6],[-120,-90,1]].map(([x, y, d]) => `<i class="cer-tw" style="--x:${x}px;--y:${y}px;--w:${d}s"></i>`).join('');
   return `<div class="cer ${still ? 'still' : ''}" data-sig="cer${G.v0}" style="--el:-${Math.round(el)}ms">
@@ -7765,12 +7787,12 @@ function gameHTML(){
   const playing = G && !['setup', 'end'].includes(G.phase);
   const zeroBtn = (k) => playing ? fsub('Termine o jogo para zerar o placar.') : `<div class="nv-row" style="margin-top:12px"><button class="nbtn press ${zeroArm > Date.now() ? 'warn' : ''}" data-g="${k}">${zeroArm > Date.now() ? 'Toque de novo para zerar' : 'Zerar placar'}</button></div>${zeroArm > Date.now() ? fsub('Todos os pontos voltam para 0.') : ''}`;
   const conTab = G && G.mode === 'con' && G.phase !== 'setup' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().sort((a, b) => tot(b) - tot(a) || (G.stars[b] || 0) - (G.stars[a] || 0));
-    return `<div class="sec"><div class="sec-t">Conexões · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow ${id === myId() ? 'me' : ''}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts${G.stars[id] ? ' ★' + G.stars[id] : ''}</b></div>`).join('')}</div>${fsub('Pontos somados ao fim de cada rodada. Desempate: mais matches ★.')}</div>`; })() : '';
+    return `<div class="sec"><div class="sec-t">Conexões · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts${G.stars[id] ? ' ★' + G.stars[id] : ''}</b></div>`).join('')}</div>${fsub('Pontos somados ao fim de cada rodada. Desempate: mais matches ★.')}</div>`; })() : '';
   const stopTab = G && G.mode === 'stop' && G.phase !== 'setup' ? (() => {
     // no resultado da rodada, os pontos dela já entram (como na tela de resultado)
     const live = {}; if (G.phase === 'summary'){ const r = stopScores(), adj = G.radj || {}; gAll().forEach(id => live[id] = (r.tot[id] || 0) + (adj[id] || 0)); }
     const tot = id => (G.totals[id] || 0) + (live[id] || 0), ids = gAll().sort((a, b) => tot(b) - tot(a));
-    return `<div class="sec"><div class="sec-t">Adedonha · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow ${id === myId() ? 'me' : ''}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts</b></div>`).join('')}</div>${fsub(G.phase === 'summary' ? 'Já com os pontos desta rodada.' : 'Pontos somados ao fim de cada rodada.')}</div>`; })() : '';
+    return `<div class="sec"><div class="sec-t">Adedonha · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts</b></div>`).join('')}</div>${fsub(G.phase === 'summary' ? 'Já com os pontos desta rodada.' : 'Pontos somados ao fim de cada rodada.')}</div>`; })() : '';
   if (NET.role) return `${stopTab}${conTab}<div class="sec"><div class="sec-t">Placar da sala</div><div class="plist">${NET.roster.map(r => playerRow(r, host)).join('')}</div>
       ${fsub('Soma todas as partidas jogadas na sala.')}${host ? zeroBtn('zeroNet') : fsub('Só o anfitrião muda os pontos.')}</div>
       <div class="sec"><div class="f-row"><span class="f-lb">Exibir meus pontos no quadro</span>${tg('data-gtg="showScore"', S.g.showScore)}</div></div>`;
@@ -7835,6 +7857,45 @@ function syncRoomSoon(){
     if (list.length !== have.length || list.some(g => !have.includes(g.id))) syncSheet(); else afterGameRender();
   }, 500);
 }
+/* ---------- histórico da partida e resumo de cada jogador ---------- */
+const nameList = ids => ids.map(id => gName(id)).join(', ').replace(/, ([^,]*)$/, ' e $1');
+function plogRound(r, t, fresh){ const L = (G.plog || (G.plog = [])); let e = L[L.length - 1]; if (!e || e.r !== r || fresh){ e = {r, t, it:{}}; L.push(e); } return e; }
+function plogAdd(e, id, x){ (e.it[id] || (e.it[id] = [])).push(x); }
+// o Segue o Fluxo já guarda cada rodada (para poder reabrir): o resumo lê dali
+function plogOf(){
+  if (!G) return [];
+  if (G.mode === 'fluxo') return (G.hist || []).map(h => { const it = {}, tot = {};
+    for (const id of Object.keys(h.ans || {})){ const n = (h.f || {})[id] || 0, g = (h.groups || []).find(x => (x.ids || []).includes(id)), w = g ? g.ids.length : 0;
+      it[id] = [{q:'Resposta', a: String(h.ans[id] || '').trim(), k: n ? 'x' : 'ok', p: n, n: n ? (w <= 1 ? 'fugiu do fluxo sozinho' : 'fora do fluxo') : `no fluxo com ${Math.max(0, w - 1)}`}]; tot[id] = n; }
+    return {r: h.round, t:`Rodada ${h.round}`, it, tot, fish:true}; });
+  return G.plog || [];
+}
+function pvAwards(id){
+  try{ const L = G.mode === 'con' ? conAwards() : G.mode === 'fluxo' ? fluxoAwards() : stopAwards(); return L.filter(a => a.who.includes(id)); }catch(_){ return []; }
+}
+function pvHTML(){
+  const id = MV.pv, log = plogOf(), fish = G && G.mode === 'fluxo';
+  if (!G || !id) return fsub('Nenhuma partida em andamento.');
+  const ids = gAll(), score = x => fish ? (G.fish[x] || 0) : (G.totals[x] || 0);
+  const rank = ids.slice().sort((a, b) => fish ? score(a) - score(b) : score(b) - score(a)), pos = rank.indexOf(id) + 1;
+  const lbl = {m:'match', ok:'valeu', d:'repetida', x:'não valeu'};
+  const pts = x => fish ? (x.p ? `+${x.p} ${svg(FISH, 2)}` : `${svg(FISH, 2)} 0`) : (x.k === 'x' ? '0' : `+${x.p}`);
+  const rounds = log.slice().reverse().map(r => { const it = r.it[id] || []; if (!it.length && !(id in (r.tot || {}))) return '';
+    const t = (r.tot || {})[id] || 0, aj = (r.adj || {})[id] || 0;
+    return `<div class="pv-r"><div class="pv-rh"><b>${esc(r.t)}</b><span>${fish ? `${t} ${t === 1 ? 'peixe' : 'peixes'}` : `${t >= 0 ? '+' : ''}${t} pts`}${aj ? ` · ajuste ${aj > 0 ? '+' : ''}${aj}` : ''}</span></div>
+      ${it.map(x => `<div class="pv-i k-${fish && x.k === 'ok' ? 'ok' : x.k}"><span class="pv-q">${esc(x.q)}</span><span class="pv-a">${x.a ? esc(x.a) : '<i>em branco</i>'}${x.n && x.a ? `<small>${esc(x.n)}</small>` : ''}</span><b class="pv-p" title="${lbl[x.k] || ''}">${pts(x)}</b></div>`).join('')}</div>`; }).join('');
+  const aw = pvAwards(id);
+  return `<div class="pv-who">${ids.map(x => `<button class="press ${x === id ? 'on' : ''}" data-pv="${x}" aria-label="${esc(gName(x))}">${avChip(x)}</button>`).join('')}</div>
+    <div class="pv-hd">${avChip(id)}<div><b>${esc(gName(id))}</b><span>${pos}º lugar · ${fish ? `${score(id)} ${score(id) === 1 ? 'peixe' : 'peixes'}` : `${score(id)} pts`}${G.mode === 'con' && G.stars[id] ? ` · ★${G.stars[id]}` : ''}</span></div></div>
+    ${aw.length ? `<div class="pv-aw">${aw.map(a => `<div class="pv-awi" style="--c:${a.c}"><span>${svg(AW_I[a.icon], 2)}</span><div><b>${a.t}</b><small>${esc(a.d)}</small></div></div>`).join('')}</div>` : ''}
+    ${rounds || `<div class="pv-none">${fsub('As respostas aparecem aqui quando a primeira rodada terminar.')}</div>`}`;
+}
+function openPv(id){ MV.pv = id; if (win === 'pv' && document.body.classList.contains('settings')){ syncSheet(true); return; } openSheet('pv'); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-pv]'); if (!t || !G) return;
+  if (e.target.closest('button') && !e.target.closest('button').hasAttribute('data-pv')) return;
+  e.stopPropagation(); openPv(t.dataset.pv);
+}, true);
 /* dois toques para confirmar o que encerra uma partida. O estado fica fora do HTML porque a folha
    é redesenhada a cada mudança na sala */
 let ARM = {k:'', until:0};
@@ -7914,16 +7975,18 @@ function labHTML(){
     <div class="labl">Efeito do match</div>${sg('fx', [['enc', 'Encontro'], ['fan', 'Leque de cartas']], L.fx)}
     <div class="labl">Jogadores na mesa</div>${sg('p', P.map(v => [String(v), v]), String(L.p))}
     <div class="labl">Pensaram igual · <b>${cxStreak(L.n, L.p).t}</b></div>${sg('n', N.map(v => [String(v), v]), String(L.n))}
-    <div class="nv-row" style="margin-top:12px">${b('go', 'match', 'Ver match', true)}${b('go', 'vote', 'Votação')}</div>
-    <div class="nv-row">${b('go', 'ok', 'Vale')}${b('go', 'bad', 'Não vale')}</div>
-    <div class="nv-row">${b('go', 'end', 'Fim de jogo')}${b('go', 'write', 'Tela de escrever')}</div></div>`;
+    <div class="labg">${b('go', 'match', 'Ver match', true)}${b('go', 'vote', 'Votação')}${b('go', 'ok', 'Vale')}${b('go', 'bad', 'Não vale')}${b('go', 'end', 'Fim de jogo')}${b('go', 'write', 'Tela de escrever')}</div>
+    ${fsub('Depois do primeiro, um painel pequeno fica por cima do jogo para repetir sem voltar aqui.')}</div>`;
 }
 let labBusy = false;
 async function labRun(what){
   if (labBusy) return; const L = LAB(), W = ms => new Promise(r => setTimeout(r, ms));
   const bots = () => SIM.bots.filter(b => !b.dead).length;
   if (NET.role && !(NET.role === 'host' && gPlayers().length - 1 <= bots())){ toast('Saia da sala com gente de verdade para ver as animações'); return; }
-  labBusy = true; closeSheet();
+  labBusy = true; MV.labOn = true;
+  // a folha fecha primeiro e o jogo aparece inteiro antes do efeito começar (para não perder o início)
+  if (document.body.classList.contains('settings')){ closeSheet(); await W(420); }
+  if (G && modeMin){ modeMin = false; renderMode(); await W(250); }
   try {
     const need = Math.max(L.p, what === 'end' ? 4 : 3) - 1;
     if (!NET.role){ simStart(need); await W(700 + need * 400); }
@@ -7955,7 +8018,27 @@ async function labRun(what){
     if (what === 'match'){ Object.assign(G.cur, {st:'match', gi:0, at:Date.now()}); gPush(); cxTimer(cxMatchMs(n), cxCommit); }
     else if (what === 'vote'){ Object.assign(G.cur, {st:'vote', yes:[me], no:[], at:Date.now()}); gPush(); }
     else { Object.assign(G.cur, {st:'verdict', ok: what === 'ok', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); }
-  } finally { labBusy = false; }
+  } finally { labBusy = false; labBar(); }
+}
+/* painel flutuante do laboratório: fica por cima do jogo para repetir os efeitos na hora */
+function labBar(){
+  let el = $('#labBar'); const on = S.g.dev && MV.labOn && G && G.mode === 'con';
+  if (!on){ if (el) el.remove(); return; }
+  if (!el){ el = document.createElement('div'); el.id = 'labBar'; document.body.appendChild(el);
+    el.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const L = LAB(), d = t.dataset;
+      if (d.lx === 'min'){ MV.labMin = !MV.labMin; labBar(); return; }
+      if (d.lx === 'off'){ MV.labOn = false; labBar(); return; }
+      if (d.lx === 'fx'){ L.fx = L.fx === 'enc' ? 'fan' : 'enc'; save(); labBar(); return; }
+      if (d.lx === 'p'){ L.p = Math.max(3, Math.min(8, L.p + +d.d)); L.n = Math.min(L.n, L.p); save(); labBar(); return; }
+      if (d.lx === 'n'){ L.n = Math.max(2, Math.min(L.p, L.n + +d.d)); save(); labBar(); return; }
+      if (d.lg) labRun(d.lg); }); }
+  const L = LAB();
+  el.className = MV.labMin ? 'min' : '';
+  el.innerHTML = MV.labMin ? `<button data-lx="min">Lab</button>` : `<div class="lb-r"><button class="lb-fx" data-lx="fx">${L.fx === 'enc' ? 'Encontro' : 'Leque'}</button>
+    <span class="lb-st"><button data-lx="p" data-d="-1">−</button><em>mesa ${L.p}</em><button data-lx="p" data-d="1">+</button></span>
+    <span class="lb-st"><button data-lx="n" data-d="-1">−</button><em>iguais ${L.n}</em><button data-lx="n" data-d="1">+</button></span>
+    <button data-lx="min" aria-label="Recolher">▾</button><button data-lx="off" aria-label="Fechar">✕</button></div>
+    <div class="lb-r lb-go"><button class="pri" data-lg="match">${cxStreak(L.n, L.p).t.replace('!', '')}</button><button data-lg="vote">Votação</button><button data-lg="ok">Vale</button><button data-lg="bad">Não vale</button><button data-lg="end">Fim</button></div>`;
 }
 let verTaps = 0, verT = 0;
 sheetBody.addEventListener('click', e => {
