@@ -2445,11 +2445,12 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 89')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 90')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
   if (!win) return;
+  document.body.dataset.gtab = win === 'room' ? gtab : '';
   const st = sheetBody.scrollTop;
   $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida'}[win];
   const tabs = $('#tabs');
@@ -4328,7 +4329,7 @@ function cxFlip(anim){
 }
 function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip,.cxbig,.cxlink,.cxfan,.cxfw,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); modeEl.querySelectorAll('#cxOrd > span').forEach(e => { e.style.opacity = ''; }); const fo = modeEl.querySelector('.cxfocus'); if (fo) fo.style.opacity = ''; }
 /* veredito (mesma linguagem do Adedonha): o carimbo cai grande no meio da carta com uma onda,
-   depois assenta no canto. Vale: a carta pula, faíscas verdes e uma moeda voa até quem respondeu.
+   fica o tempo de ler e sai (sem ir para o canto: a carta já mostra o resultado). Vale: a carta pula, faíscas verdes e uma moeda voa até quem respondeu.
    Não vale: tremida, clarão vermelho, risco e o carimbo cai pesado levantando poeira. */
 function cxVerdict(cur, fresh){
   const stage = $('#cxStage'), f = $('#cxFront'), fc = $('#cxFc'); if (!stage || !f || !fc) return;
@@ -4338,15 +4339,16 @@ function cxVerdict(cur, fresh){
   const x = cr.left - sr.left + cr.width / 2, y = cr.top - sr.top + cr.height / 2;
   const s = document.createElement('div'); s.className = `cxstamp ${ok ? 'ok' : 'bad'}`; s.innerHTML = `<b>${lbl}</b>`;
   s.style.setProperty('--x', x + 'px'); s.style.setProperty('--y', y + 'px'); stage.appendChild(s);
-  // canto: encostado embaixo à direita da carta, em meia escala
-  const sw = s.offsetWidth * .5, dx = cr.width / 2 - sw / 2 - 10, dy = cr.height / 2 - 14;
-  const T = (tx, ty, k) => `translate(-50%,-50%) translate(${tx}px,${ty}px) rotate(-9deg) scale(${k})`, corner = T(dx, dy, .5);
-  if (!fresh){ if (ok) s.remove(); else { s.style.opacity = 1; s.style.transform = corner; } return; }
+  const T = (tx, ty, k) => `translate(-50%,-50%) translate(${tx}px,${ty}px) rotate(-9deg) scale(${k})`;
+  if (!fresh){ s.remove(); return; }
   const d0 = ok ? 90 : 420;
-  if (ok) s.animate([{opacity:0, transform:T(0, 0, 2.8)}, {opacity:1, transform:T(0, 0, .92), offset:.24}, {opacity:1, transform:T(0, 0, 1), offset:.32}, {opacity:1, transform:T(0, 0, 1), offset:.62}, {opacity:0, transform:T(0, -14, 1.18), filter:'blur(3px)'}],
-    {duration:1500, delay:d0, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both'}).onfinish = () => s.remove();
-  else s.animate([{opacity:0, transform:T(0, 0, 2.8)}, {opacity:1, transform:T(0, 0, .92), offset:.32}, {opacity:1, transform:T(0, 0, 1), offset:.42}, {opacity:1, transform:T(0, 0, 1), offset:.68}, {opacity:1, transform:corner}],
-    {duration:1150, delay:d0, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both'});
+  // os dois carimbos fazem o mesmo gesto: caem, ficam o tempo de ler e saem sem borrão.
+  // Vale sai leve, levantando como um carimbo que sobe do papel; Não vale sai pesado, afundando na carta.
+  const out = ok ? [{opacity:1, transform:T(0, 0, 1), offset:.66, easing:'cubic-bezier(.4,0,.6,1)'}, {opacity:.85, transform:T(0, -4, 1.04), offset:.78}, {opacity:0, transform:T(0, -10, 1.1)}]
+                 : [{opacity:1, transform:T(0, 0, 1), offset:.68, easing:'cubic-bezier(.5,0,.7,1)'}, {opacity:.8, transform:T(0, 3, .97), offset:.8}, {opacity:0, transform:T(0, 6, .9)}];
+  // (o ritmo vai em cada trecho: uma curva única no efeito todo encurtaria o tempo de leitura)
+  s.animate([{opacity:0, transform:T(0, 0, 2.8), easing:'cubic-bezier(.5,0,.8,.5)'}, {opacity:1, transform:T(0, 0, .92), offset: ok ? .14 : .2, easing:'ease-out'}, {opacity:1, transform:T(0, 0, 1), offset: ok ? .22 : .28}, ...out],
+    {duration: ok ? 1720 : 1520, delay:d0, fill:'both'}).onfinish = () => s.remove();
   const ring = document.createElement('i'); ring.className = `cxring ${ok ? 'ok' : 'bad'}`; f.appendChild(ring);
   ring.animate([{opacity:0, transform:'scale(.4)'}, {opacity:.75, offset:.05}, {opacity:0, transform:'scale(1.5)'}], {duration:620, delay:d0 + 330, easing:'ease-out', fill:'both'}).onfinish = () => ring.remove();
   if (ok){
@@ -4406,13 +4408,15 @@ function cxMatch(cur, fresh){
   const T = (x, y, k = 1) => `translate(${x}px,${y}px) scale(${k})`;
   const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
   // de onde cada um sai: o avatar na fila (ou o meio do topo, se estiver escondido no "+N")
-  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24}; const r = a.getBoundingClientRect(); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2}; });
+  // (k: a escala que deixa o avatar grande do mesmo tamanho do da fila, para ele sair de lá sem pulo)
+  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24, k: .5}; const r = a.getBoundingClientRect(); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, k: Math.max(.3, Math.min(1, r.width / z))}; });
   // espalhados num arco de um lado a outro da carta; e o grupo final, colado no meio e um pouco acima
   const rx = Math.min(cr.width / 2 - z * .6, 70 + 22 * m);
   const ring = shown.map((_, i) => { const t = m === 1 ? .5 : i / (m - 1); return {x: cx - rx + t * 2 * rx, y: cy - 24 - Math.sin(Math.PI * t) * (m > 2 ? 16 : 0)}; });
   const gap = z * .64, clu = shown.map((_, i) => ({x: cx + (i - (m - 1) / 2) * gap, y: cy - 30}));
-  const clones = shown.map((id, i) => { const e = add(document.createElement('div')); e.className = 'cxbig'; e.style.setProperty('--z', z + 'px'); e.style.zIndex = 6 + i; e.innerHTML = avChip(id); e.style.transform = T(from[i].x, from[i].y, .5); return e; });
-  const dimRow = on => shown.forEach(id => { const a = rowAv(id); if (a) a.style.opacity = on ? '.15' : ''; });
+  const clones = shown.map((id, i) => { const e = add(document.createElement('div')); e.className = 'cxbig'; e.style.setProperty('--z', z + 'px'); e.style.zIndex = 6 + i; e.innerHTML = avChip(id); e.style.transform = T(from[i].x, from[i].y, from[i].k); return e; });
+  // quem participa SAI da fila (o lugar fica vazio) e volta depois: não fica uma cópia no fundo
+  const dimRow = on => shown.forEach(id => { const a = rowAv(id); if (a) a.style.opacity = on ? '0' : ''; });
   let fin = false;
   const finish = () => { if (fin) return; fin = true; modeEl.removeEventListener('pointerdown', skip); live.forEach(e => e.remove()); dimRow(false); focus.getAnimations().forEach(a => a.cancel()); };
   const skip = e => { if (e.target.closest('.mf')) return; finish(); };
@@ -4420,9 +4424,11 @@ function cxMatch(cur, fresh){
   const later = (ms, f) => setTimeout(() => { if (!fin && stage.isConnected) f(); }, ms);
   dimRow(true);
   const focus = stage.querySelector('.cxfocus');
-  focus.animate([{opacity:1}, {opacity:.14, offset:.12}, {opacity:.14, offset:.62}, {opacity:1, offset:.78}, {opacity:1}], {duration: cxMatchMs(n) - 200});
+  // a carta some de verdade enquanto o título está na tela (texto sobre texto confunde) e só volta depois que ele saiu
+  const fd = cxMatchMs(n) - 200, bk = cxMatchMs(n) - 1150, o = v => Math.min(.99, v / fd);
+  focus.animate([{opacity:1, easing:'ease-out'}, {opacity:.04, offset:o(240)}, {opacity:.04, offset:o(bk + 260), easing:'ease-in-out'}, {opacity:1, offset:o(bk + 600)}, {opacity:1}], {duration: fd});
   // 1) descem e se espalham em volta da carta
-  clones.forEach((e, i) => e.animate([{transform:T(from[i].x, from[i].y, .5)}, {transform:T(ring[i].x, ring[i].y)}], {duration:440, delay:i * 50, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'both'}));
+  clones.forEach((e, i) => e.animate([{transform:T(from[i].x, from[i].y, from[i].k)}, {transform:T(from[i].x, from[i].y - 10, from[i].k * 1.25), offset:.25}, {transform:T(ring[i].x, ring[i].y)}], {duration:480, delay:i * 50, easing:'cubic-bezier(.3,1.2,.5,1)', fill:'both'}));
   cxSnd(() => shown.forEach((_, i) => tone({f:523 + i * 120, type:'triangle', dur:.12, vol:.04, delay:i * .05})));
   // 2) correm para o meio e se chocam
   const hit = 560 + m * 50 + 250;
@@ -4452,7 +4458,7 @@ function cxMatch(cur, fresh){
     live.forEach(e => { if (!e.classList.contains('cxbig')) e.animate([{opacity: getComputedStyle(e).opacity}, {opacity:0}], {duration:260, fill:'forwards'}); });
     clones.forEach((e, i) => { const t = from[i], q = clu[i];
       const cn = document.createElement('i'); cn.className = 'cxcoin'; e.appendChild(cn); cn.animate([{transform:'scale(0)'}, {transform:'scale(1.2)', offset:.6}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
-      e.animate([{transform:T(q.x, q.y)}, {transform:T((q.x + t.x) / 2, Math.min(q.y, t.y) - 26, .8), offset:.5}, {transform:T(t.x, t.y, .52)}], {duration:540, delay:i * 40, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => { e.remove(); const a = rowAv(shown[i]); if (a){ a.style.opacity = ''; cxPip(a, '+2'); } }; });
+      e.animate([{transform:T(q.x, q.y)}, {transform:T((q.x + t.x) / 2, Math.min(q.y, t.y) - 26, .8), offset:.5}, {transform:T(t.x, t.y, t.k)}], {duration:540, delay:i * 40, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => { e.remove(); const a = rowAv(shown[i]); if (a){ a.style.opacity = ''; cxPip(a, '+2'); } }; });
     who.filter(id => !shown.includes(id)).forEach((id, k) => cxCoin(stage, cx, cy, id, 120 + k * 80, '+2'));
     cxSnd(() => shown.forEach((_, i) => tone({f:1568, type:'sine', dur:.1, vol:.04, delay:.5 + i * .04})));
   });
@@ -4482,14 +4488,25 @@ function cxMatchFan(cur, who){
   const T = (p, k) => `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${k})`;
   const stack = i => `translate(0,6px) rotate(${(i - (m - 2) / 2) * 3}deg) scale(.9)`;
   let fin = false;
-  const finish = () => { if (fin) return; fin = true; modeEl.removeEventListener('pointerdown', skip); live.forEach(e => e.remove()); focus.getAnimations().forEach(a => a.cancel()); focus.style.opacity = ''; };
+  const finish = () => { if (fin) return; fin = true; modeEl.removeEventListener('pointerdown', skip); live.forEach(e => e.remove()); focus.getAnimations().forEach(a => a.cancel()); focus.style.opacity = ''; focus.style.transform = ''; };
   const skip = e => { if (e.target.closest('.mf')) return; finish(); };
   setTimeout(() => { if (!fin) modeEl.addEventListener('pointerdown', skip); }, 300);
   const later = (ms, f) => setTimeout(() => { if (!fin && stage.isConnected) f(); }, ms);
-  // a carta do palco vira a última do leque
-  focus.style.opacity = '0'; focus.animate([{opacity:1}, {opacity:0}], {duration:180});
+  // a carta do palco se transforma na carta da frente do leque: uma encolhe e a outra nasce do tamanho dela
   cards.forEach((c, i) => { c.style.transform = i < m - 1 ? stack(i) : 'none'; if (i < m - 1) c.style.opacity = '0'; });
-  cards[m - 1].animate([{opacity:0, transform:'scale(1.12)'}, {opacity:1, transform:'none'}], {duration:220, easing:'ease-out'});
+  const morph = (rev) => {
+    const top = cards[m - 1], fr = focus.getBoundingClientRect(), tr = top.getBoundingClientRect();
+    const dx = (fr.left + fr.width / 2) - (tr.left + tr.width / 2), dy = (fr.top + fr.height / 2) - (tr.top + tr.height / 2), kx = fr.width / tr.width, ky = fr.height / tr.height;
+    const big = `translate(${dx}px,${dy}px) scale(${kx},${ky})`, small = `translate(${-dx / kx}px,${-dy / ky}px) scale(${1 / kx},${1 / ky})`;
+    const tk = [{transform:big, opacity:0}, {transform:`translate(${dx * .5}px,${dy * .5}px) scale(${(kx + 1) / 2},${(ky + 1) / 2})`, opacity:1, offset:.45}, {transform:'none', opacity:1}];
+    const fk = [{transform:'none', opacity:1}, {opacity:0, offset:.55}, {transform:small, opacity:0}];
+    const o = {duration:340, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'};
+    top.animate(rev ? tk.slice().reverse().map((k, j) => ({...k, offset: k.offset != null ? 1 - k.offset : undefined})) : tk, o);
+    focus.animate(rev ? fk.slice().reverse().map(k => ({...k, offset: k.offset != null ? 1 - k.offset : undefined})) : fk, o);
+    // o conteúdo da carta nova aparece só depois que a forma já é de carta (sem texto esticado)
+    [...top.children].forEach(ch => ch.animate(rev ? [{opacity:1}, {opacity:0, offset:.3}, {opacity:0}] : [{opacity:0}, {opacity:0, offset:.55}, {opacity:1}], {duration:340, fill:'forwards'}));
+  };
+  morph(false);
   // 1) as anteriores sobem de baixo (vindas da lista) para trás da nova
   cards.slice(0, -1).forEach((c, i) => c.animate([{opacity:0, transform:`translate(0,${H}px) scale(.5)`}, {opacity:1, transform:stack(i)}], {duration:460, delay:200 + i * 70, easing:'cubic-bezier(.3,1.2,.5,1)', fill:'forwards'}));
   cxSnd(() => cards.forEach((_, i) => tone({f:440 + i * 110, type:'triangle', dur:.1, vol:.04, delay:.2 + i * .07})));
@@ -4510,21 +4527,23 @@ function cxMatchFan(cur, who){
     if (navigator.vibrate) try{ navigator.vibrate(n >= 3 ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
   });
   // 3) cada carta solta a moeda para o seu dono, em sequência
-  const coins = gold + 700, sr = () => stage.getBoundingClientRect();
+  const coins = gold + 600, sr = () => stage.getBoundingClientRect();
   cards.forEach((c, i) => later(coins + i * 140, () => {
     const r = c.getBoundingClientRect(), s0 = sr();
     c.querySelector('.p2').animate([{opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
     cxCoin(stage, r.left - s0.left + r.width / 2, r.top - s0.top + 26, shown[i], 0, '+2');
   }));
   who.filter(id => !shown.includes(id)).forEach((id, k) => later(coins + m * 140 + k * 80, () => cxCoin(stage, W / 2, H / 2, id, 0, '+2')));
-  // 4) o leque se fecha de volta na carta do palco
-  const end = coins + (m - 1) * 140 + 870;
+  // 4) o leque se fecha num monte (título e palavra saem antes) e o monte volta a ser a carta do palco
+  const end = coins + (m - 1) * 140 + 560;
   later(end, () => {
-    live.forEach(e => { if (!e.classList.contains('cxfan')) e.animate([{opacity: getComputedStyle(e).opacity}, {opacity:0}], {duration:240, fill:'forwards'}); });
-    cards.forEach((c, i) => c.animate([{transform:T(pos(i), sc), opacity:1}, {transform:'scale(.9)', opacity:0}], {duration:300, easing:'cubic-bezier(.5,0,.7,.4)', fill:'forwards'}));
-    focus.style.opacity = ''; focus.animate([{opacity:0, transform:'scale(.94)'}, {opacity:1, transform:'none'}], {duration:300, delay:120, easing:'cubic-bezier(.2,1.3,.4,1)', fill:'backwards'});
+    live.forEach(e => { if (!e.classList.contains('cxfan')) e.animate([{opacity: getComputedStyle(e).opacity}, {opacity:0}], {duration:220, fill:'forwards'}); });
+    cards.forEach((c, i) => { c.getAnimations().forEach(a => { if (a.effect && a.effect.target === c) a.cancel(); }); c.style.transform = 'none';
+      c.animate([{transform:T(pos(i), sc)}, {transform: i < m - 1 ? stack(i) : 'none'}], {duration:300, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
+      if (i < m - 1) c.animate([{opacity:1}, {opacity:1, offset:.6}, {opacity:0}], {duration:300, fill:'forwards'}); c.classList.remove('gold'); });
   });
-  later(end + 350, finish);
+  later(end + 320, () => morph(true));
+  later(end + 680, finish);
 }
 /* avatar da fila pula e mostra o ganho */
 function cxPip(av, txt){

@@ -2398,7 +2398,7 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 .cxfan.c{top:86px;width:100px;margin-left:-50px;height:88px;transform-origin:50% 160%}
 .cxfan.c .mav{width:38px;height:38px;font-size:15px}.cxfan.c > span:not(.mav){font-size:13.5px;color:var(--tx)}
 .cxfan.c5 > span:not(.mav){display:none}.cxfan.c5 .mav{width:46px;height:46px;font-size:18px}
-.cxfw{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:12;max-width:calc(100% - 32px);font:800 21px/1.1 'Bricolage Grotesque',var(--uif);color:#ffd27a;text-shadow:0 2px 0 #7a4306,0 0 18px rgba(255,173,42,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none}
+.cxfw{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:12;width:max-content;max-width:calc(100% - 32px);font:800 21px/1.1 'Bricolage Grotesque',var(--uif);color:#ffd27a;text-shadow:0 2px 0 #7a4306,0 0 18px rgba(255,173,42,.5);text-align:center;overflow-wrap:anywhere;opacity:0;pointer-events:none}
 .cxstage .cxmt.fan{top:auto;bottom:6px;transform:translateX(-50%);gap:0}
 .cxstage .cxmt.fan .ttl{font-size:calc(34px * var(--k,1))}
 .cxstage .cxmt.fan .x{margin-top:0}
@@ -2444,7 +2444,28 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 .mcard.gfree{margin-top:12px;align-items:center;padding:12px 13px;border-radius:18px;background:transparent;border-style:dashed}
 .mcard.gfree svg{width:22px;height:22px;margin:0;color:var(--tx3)}
 .mcard.gcard.armed{border-color:#ff8a4c}
-.gcard .gc-art .lg-fish{transform:scale(.8)}
+.gcard .gc-art .lg-fish{width:126px;transform:scale(.74)}
+/* a arte de cada jogo usa as cores do próprio jogo (a regra geral dos cartões pintava os ícones com a cor do usuário) */
+.mcard.gcard .gc-art svg{color:inherit;margin:0}
+.mcard.gcard .lg-fish svg{width:100%;height:100%}
+.mcard.gcard .lg-dice svg{width:24px;height:24px}
+/* a vitrine de jogos ocupa a tela quase toda: os três jogos e a lousa cabem sem rolar */
+@media (max-width: 760px){
+  body.settings.float[data-win=room][data-gtab=modos] .sheet{height:calc(100% - env(safe-area-inset-top) - 12px);max-height:none}
+  .mcard.gcard{min-height:108px;padding:13px 8px 13px 15px}
+  .gcard .gc-ic{width:30px;height:30px;border-radius:10px;margin-bottom:6px}
+  .mcard.gcard .gc-ic svg{width:18px;height:18px}
+  .mcard.gcard .gc-tx > b{font-size:20px}
+  .gcard .mppl{margin-top:6px}
+}
+/* celular baixo: o ícone pequeno sai (a arte já representa o jogo) e os cartões ficam mais justos */
+@media (max-width: 760px) and (max-height: 860px){
+  .gpick{gap:9px}
+  .mcard.gcard{min-height:94px;padding:11px 6px 11px 14px}
+  .gcard .gc-ic{display:none}
+  .gcard .gc-art{height:70px}
+  .mcard.gfree{margin-top:9px;padding:9px 12px}
+}
 /* sorteio em cartas (Conexões) */
 .cxdeal{display:flex;flex-direction:column;justify-content:center;padding:10px 16px 8px}
 .cxdg{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 12px;width:100%;max-width:460px;margin:0 auto}
