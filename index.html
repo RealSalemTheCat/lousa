@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bangers&family=Baloo+2:wght@800&family=Bungee&family=Dancing+Script:wght@700&family=Monoton&family=Pixelify+Sans:wght@700&family=Special+Elite&family=Mountains+of+Christmas:wght@700&family=Lilita+One&family=Coiny&family=Gloock&family=Overpass:wght@800&family=Shrikhand&family=Sniglet:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@700&family=DM+Serif+Display&family=Fredoka:wght@600&family=Pacifico&family=Permanent+Marker&family=Rubik+Mono+One&family=Schibsted+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=76" id="appcss">
+<link rel="stylesheet" href="app.css?v=77" id="appcss">
 <script>/* esquema de cores antes da primeira pintura (sem piscar): Ajustes › Aparência */
 (function(){var g={};try{g=(JSON.parse(localStorage.getItem('lousa.v2'))||{}).g||{}}catch(e){}
 var m=g.scheme||'auto',d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -124,6 +124,8 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
     <div class="sheet-head"><h2 id="sheetTitle"></h2><button class="x-btn press" id="doneBtn" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="tabs" id="tabs" hidden></div>
     <div class="sheet-body" id="sheetBody"></div>
+    <div class="ttp-scrim" id="ttScrim" hidden></div>
+    <div class="ttp" id="ttPanel" hidden role="dialog" aria-labelledby="ttTitle"><div class="ttp-grab"></div><div class="ttp-head"><span class="ttp-ic" id="ttIc"></span><b id="ttTitle"></b><button class="x-btn press" id="ttClose" aria-label="Fechar ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="ttp-body ttools" id="ttBody"></div></div>
   </section>
 </div>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct"></button></div>
@@ -139,6 +141,6 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/trystero.js"></script>
 <script src="vendor/jsqr.js"></script>
-<script src="app.js?v=76"></script>
+<script src="app.js?v=77"></script>
 </body>
 </html>

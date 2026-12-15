@@ -2278,8 +2278,39 @@ const TABS = [['tema','Tema'],['texto','Texto'],['efeitos','Efeitos'],['fundo','
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pressed = b => `aria-pressed="${!!b}"`;
 const tg = (attr, on) => `<button class="tg" role="switch" ${attr} aria-checked="${!!on}"></button>`;
-/* temas com ajustes próprios: aparecem logo abaixo das variações na aba Tema, sem menu escondido;
-   o quadro continua visível e o texto de exemplo mostra o efeito na hora */
+/* temas com ajustes próprios: o botão com a chave inglesa (ao lado das variações) abre um painel por cima
+   da lista de temas. Fecha no X, tocando fora ou puxando para baixo; o quadro continua visível em cima,
+   então o texto de exemplo mostra cada ajuste na hora */
+const WRENCH = '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
+let ttOpen = false, ttT = 0;
+const ttPanel = $('#ttPanel'), ttScrim = $('#ttScrim');
+function renderTT(){
+  const tt = win === 'theme' && tab === 'tema' && THEME_TOOLS[P().theme];
+  if (!ttOpen || !tt){ ttOpen = false; ttHide(); return; }
+  clearTimeout(ttT);
+  $('#ttTitle').textContent = 'Ajustes do ' + T().l;
+  setHTML($('#ttIc'), svg(WRENCH, 2));
+  morph($('#ttBody'), tt(P()));
+  if (ttPanel.hidden || ttPanel.classList.contains('out')){
+    ttPanel.classList.remove('out'); ttScrim.classList.remove('out'); ttPanel.style.transform = ''; ttPanel.hidden = ttScrim.hidden = false;
+  }
+}
+function ttHide(){
+  if (ttPanel.hidden || ttPanel.classList.contains('out')) return;
+  ttPanel.classList.add('out'); ttScrim.classList.add('out');
+  clearTimeout(ttT); ttT = setTimeout(() => { ttPanel.hidden = ttScrim.hidden = true; ttPanel.classList.remove('out'); ttScrim.classList.remove('out'); ttPanel.style.transform = ''; }, 220);
+}
+const ttClose = () => { ttOpen = false; ttHide(); };
+// puxar o painel para baixo (pela alça ou pelo título) também fecha
+function ttDrag(){
+  let d = null;
+  ttPanel.addEventListener('pointerdown', e => { if (e.button > 0 || !e.target.closest('.ttp-grab,.ttp-head') || e.target.closest('button')) return; d = {y: e.clientY, t: e.timeStamp, id: e.pointerId, dy: 0}; try{ ttPanel.setPointerCapture(e.pointerId); }catch(_){} });
+  ttPanel.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; d.dy = Math.max(0, e.clientY - d.y); ttPanel.style.transition = 'none'; ttPanel.style.transform = `translateY(${d.dy}px)`; });
+  const end = e => { if (!d || e.pointerId !== d.id) return; const v = d.dy / Math.max(1, e.timeStamp - d.t), close = d.dy > 70 || (d.dy > 24 && v > .5); d = null; ttPanel.style.transition = ''; if (close) ttClose(); else ttPanel.style.transform = ''; };
+  ttPanel.addEventListener('pointerup', end); ttPanel.addEventListener('pointercancel', end);
+  $('#ttClose').addEventListener('click', ttClose);
+  ttScrim.addEventListener('click', ttClose);
+}
 const rollSpeedRow = p => `<div class="f-row"><span class="f-lb">Velocidade</span><span class="f-val" id="rsVal">${p.rollSpeed}</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>`;
 const THEME_TOOLS = {
@@ -2355,9 +2386,9 @@ function winHTML(){
   if (win === 'theme' && tab === 'tema'){
     const t = T(), tt = THEME_TOOLS[p.theme];
     return `
-    <div class="sticky"><div class="sec-t vrow">Variações · ${t.l}${themeCustomized(p, p.theme) ? '<button class="link-btn press" id="resetTheme">Personalizado · Restaurar</button>' : ''}</div><div class="vars">
+    <div class="sticky"><div class="sec-t vrow"><span>Variações · ${t.l}</span><span class="vrow-r">${themeCustomized(p, p.theme) ? '<button class="link-btn press" id="resetTheme">Restaurar</button>' : ''}${tt ? `<button class="tt-open press" id="ttBtn" aria-haspopup="dialog">${svg(WRENCH, 2)}<span>Ajustes</span></button>` : ''}</span></div><div class="vars">
       ${t.v.map((v, i) => `<button class="vcard press" data-variant="${i}" ${pressed(i === p.variant)}>${themePreview(p.theme, i, true)}<span class="lb">${v.n}</span></button>`).join('')}</div></div>
-    ${tt ? `<div class="sec tt-sec"><div class="sec-t">${svg(UI.sliders, 2)}Ajustes do ${t.l}</div><div class="ttools">${tt(p)}</div></div>` : ''}
+
     <div class="sec"><div class="sec-t">Temas</div><div class="grid3">
       ${THEME_ORDER.map(k => `<button class="tcard press" data-theme-pick="${k}" ${pressed(k === p.theme)}>${themePreview(k, k === p.theme ? p.variant : 0)}<span class="lb">${THEMES[k].l}${themeCustomized(p, k) ? '<i class="tdot" aria-label="Personalizado"></i>' : ''}</span></button>`).join('')}</div></div>
     <div class="sec">${fsub('Fonte, cores, efeitos e fundo do tema escolhido ficam nas abas acima. Cada tema guarda os próprios ajustes.')}<button class="wide-btn press" id="resetTheme" style="margin-top:10px">Restaurar padrões do tema</button></div>`;
@@ -2413,7 +2444,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 76')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 77')}</div>`;
 }
 let bumpSel = null;
 function syncSheet(fade){
@@ -2427,6 +2458,7 @@ function syncSheet(fade){
   if (fade && sheetBody.scrollTop) sheetBody.scrollTop = 0;
   sheetBody.innerHTML = win === 'room' ? gameHTML() : winHTML();
   afterGameRender();
+  renderTT();
   // conteúdo novo: com a classe já presente, os elementos novos animam sozinhos (sem forçar layout)
   if (fade) sheetBody.classList.add('fade');
   else {
@@ -2448,7 +2480,7 @@ function openSheet(w, gt){
   win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player'); syncSheet(true); render();
   if (w !== 'room') modeMin = modeMin || !!G; renderMode();
 }
-function closeSheet(){ document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+function closeSheet(){ ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
@@ -2473,7 +2505,7 @@ function switchTheme(p, key){
 function resetTheme(p){ Object.assign(p, ovDefaults()); if (p.tc) delete p.tc[p.theme]; }
 
 let delArmed = 0;
-sheetBody.addEventListener('click', e => {
+function sheetClick(e){
   const t = e.target.closest('button'); if (!t) return;
   if ((win === 'room' || win === 'settings') && gameClick(t)) return;
   const dk = Object.keys(t.dataset)[0];
@@ -2493,6 +2525,7 @@ sheetBody.addEventListener('click', e => {
     S.profiles = S.profiles.filter(q => q.id !== p.id); switchProfile(S.profiles[0].id); return;
   }
   if (t.id === 'resetTheme'){ resetTheme(p); changed(true); return; }
+  if (t.id === 'ttBtn'){ ttOpen = true; renderTT(); return; }
   if ('icon' in d){ p.icon = d.icon || null; changed(); return; }
   if (d.accent){ p.accent = d.accent; changed(); return; }
   if (d.themePick){ if (d.themePick !== p.theme){ switchTheme(p, d.themePick); changed(true); } return; }
@@ -2537,10 +2570,13 @@ sheetBody.addEventListener('click', e => {
     }
     changed();
   }
-});
+}
+sheetBody.addEventListener('click', sheetClick);
+ttPanel.addEventListener('click', e => { if (e.target.closest('#ttBody')) sheetClick(e); });
+ttDrag();
 sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); });
 sheetBody.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fold === 't') foldT = e.target.open; }, true);
-sheetBody.addEventListener('input', e => {
+function sheetInput(e){
   const t = e.target, p = P();
   if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); const mc = sheetBody.querySelector('.me-sec'); if (mc){ mc.style.setProperty('--c', t.value); mc.style.setProperty('--oc', lum(t.value) > .78 ? '#161616' : '#fff'); } save(); applyTheme(); announceMe(); return; }
   if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = t.value; save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = t.value || 'Jogador'; const av = $('#meAv'); if (av && !p.icon) av.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); const nn = sheetBody.querySelector('.icon-pick .none'); if (nn) nn.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); announceMe(); return; }
@@ -2557,7 +2593,9 @@ sheetBody.addEventListener('input', e => {
     save(); applyTheme(); return;
   }
   if (t.dataset.custom){ p[t.dataset.custom] = t.value; t.parentNode.style.setProperty('--c', t.value); save(); applyTheme(); }
-});
+}
+sheetBody.addEventListener('input', sheetInput);
+ttPanel.addEventListener('input', sheetInput);
 sheetBody.addEventListener('change', e => { if (e.target.id === 'volIn') sfx('key'); if (e.target.dataset.custom || e.target.dataset.gstop != null) syncSheet(); });
 sheetBody.addEventListener('keydown', e => { if (e.target.id === 'nameIn' && e.key === 'Enter') e.target.blur(); });
 $('#themeBtn').addEventListener('click', () => openSheet('theme'));
@@ -2571,7 +2609,7 @@ $('#doneBtn').addEventListener('click', closeSheet);
 (() => {
   const sh = $('#sheet'); let d = null;
   sh.addEventListener('pointerdown', e => {
-    if (innerWidth >= 900 || e.button > 0 || e.target.closest('button,input,textarea,label,select,.tabs,.sheet-body')) return;
+    if (innerWidth >= 900 || e.button > 0 || e.target.closest('button,input,textarea,label,select,.tabs,.sheet-body,.ttp,.ttp-scrim')) return;
     d = {y: e.clientY, t: e.timeStamp, id: e.pointerId, dy: 0};
     try{ sh.setPointerCapture(e.pointerId); }catch(_){}
   });
