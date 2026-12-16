@@ -1,0 +1,79 @@
+# Lousa — guia para sessões de desenvolvimento
+
+Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo e Conexões, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
+
+## Arquivos
+
+| Arquivo | O que tem |
+|---|---|
+| `index.html` | casca da página; carrega `app.css?v=N` e `app.js?v=N` |
+| `app.css` | todo o estilo (tokens de tema, componentes, cada jogo, telão) |
+| `app.js` | todo o app num IIFE só (~8.500 linhas): lousa, rede, jogos, telão, laboratório |
+| `sw.js` | service worker; `VERSION = 'lousa-vN'` |
+| `vendor/` | bibliotecas de terceiros (não editar) |
+| `mockups/` | páginas soltas de proposta visual para o dono validar |
+| `tests/` | testes Playwright (ver abaixo) |
+
+**A cada versão publicada, troque o número nos 3 lugares**: `sw.js` (`lousa-vN`), `index.html` (`?v=N`, 2 vezes) e `app.js` (`fsub('Lousa · versão N')`). Sem isso o celular continua com a versão antiga em cache.
+
+## Como o app é montado (o essencial para criar um modo de jogo)
+
+- **Rede**: um aparelho é o **anfitrião** (`NET.role === 'host'`) e manda em tudo; os outros são convidados. O estado do jogo é o objeto global `G` (`G.mode`, `G.phase`, `G.round`, `G.cfg`…). Ações passam por `act({t:'...'})`: no anfitrião vão direto para `gameAct(from, a)`, no convidado viajam até o anfitrião. Depois de mudar `G`, o anfitrião chama `gPush()` (espalha o estado e redesenha).
+- **Cada modo** tem seu roteador de ações (ex.: Conexões → `cxAct(from, a, host)`, chamado de dentro de `gameAct`), sua tela (HTML por fase, desenhada por `renderMode()`), sua cena de Telão (`tvStopScene`, `tvFluxoScene`, `tvConScene`…) e o comportamento dos bots (`botThink`).
+- **Para registrar um modo novo**: `MODES` (nome, descrição, ícone vetorial, faixa de jogadores), `MODE_NM`, `GTAG`, `startMode(kind)`, a arte da vitrine e do lounge (`loungeArt`, `loungeInfo`/`loungeHTML`), o cartão em `gamePickHTML`, a cena do Telão, os bots, o histórico do jogador (`plogAdd`/`plogRound` → `pvHTML`, o "Resumo da partida") e os destaques do fim (`awardsHTML`, pódio `cerHTML`).
+- **Folhas (sheets)**: `openSheet(win, aba)`, `syncSheet()`, `closeSheet()`. Janelas `room`, `player` e `pv` são "float" (abrem por cima do jogo, não da lousa).
+- **Ações destrutivas** (recomeçar, trocar de jogo, encerrar) pedem confirmação com `confirmBox({title, text, ok, no, warn, onOk})`. Nada de "toque duas vezes".
+
+## Design: regras já decididas
+
+- **Reaproveite os padrões existentes** antes de criar outro: botões `nbtn` / `nbtn pri` + `press` (o primário é o gradiente com relevo), seletor `seg(...)`, `stepper(...)`, grupos `mgroup`/`mrow`/`mdesc`, cabeçalho `mHead`/`cxHead`, títulos de seção, link de texto.
+- **Pílula só para o que é clicável.** Informação não vira pílula.
+- **Ícones sempre vetoriais** (`svg(path)`, `cxIcon(nome)`, conjunto Material Design Icons). **Nunca emoji** na interface.
+- **Funciona nos dois temas** (claro e escuro) e no modo daltonismo; use os tokens (`--panel`, `--panel2`, `--tx`, `--tx2`, `--tx3`, `--line`, `--accent`, `--acc-tx`…), nunca cores soltas para texto e fundo.
+- **Movimento orgânico, com vida e impacto, sem poluir**: entradas com mola, trocas com morph (o elemento que estava na tela vira o próximo; nada some "do nada"), nada que pisque ou reinicie sozinho.
+- **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
+- **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
+
+## Terminologia (mantenha igual em todos os modos)
+
+- **anfitrião** (nunca "host" na tela), **jogadores**, **a mesa** (quem está jogando), **partida** (o jogo inteiro) e **rodada**.
+- Botões do fim de jogo: **Sair do modo** e **Nova partida**. Voto: **Vale / Não vale**.
+- Conexões: as faces dos dados/cartas são **conceitos** (não "palavras", não "categorias"); o que o jogador escreve é a **conexão**. "Categoria" é termo da Adedonha.
+
+## Armadilhas que já custaram retrabalho (não repita)
+
+1. **Curva única no WAAPI**: `el.animate(frames, {easing})` aplica a curva na linha do tempo inteira e encurta pausas (um carimbo que devia ficar ~1 s ficou 0,4 s). Quando há pausas, ponha `easing` **em cada quadro-chave** e deixe o efeito linear.
+2. **Fade a partir de 1**: ao sumir com algo que já está meio apagado, comece de `getComputedStyle(el).opacity`, senão ele acende antes de apagar.
+3. **Reaparecer com transição de CSS**: se o elemento tem `transition: opacity` e você tira um `opacity:0` inline, ele "pisca". Troque sem transição (veja `cxSetOp`).
+4. **Brilho cortado**: `overflow:hidden` + `text-shadow`/glow desenha um retângulo colorido. Não recorte texto com brilho.
+5. **Regras genéricas vazando**: `.mcard svg{color:var(--acc-tx)}` pintou a arte dos jogos com a cor do usuário. Use `>` ou um seletor mais específico para a arte de cada jogo.
+6. **Redesenho que reinicia animação**: `syncSheet()` pula o redesenho quando o HTML não mudou. Então **não ponha nada que muda sozinho** (horário, `Date.now()`) no HTML; animação de entrada entra por classe adicionada ao abrir (ex.: `.gpick.ani`).
+7. **Palco recorta**: o palco do jogo tem `overflow:hidden`; o que pula para fora (ex.: "+2" acima do avatar no topo) é cortado. Mantenha os efeitos dentro dele.
+8. **Virar carta**: `backface-visibility` falha em alguns celulares e mostra a face antiga espelhada. Vire em duas metades e troque o conteúdo quando a carta estiver de lado (90°).
+9. **Cópia fantasma**: quando um avatar "sai" da fila para uma animação, esconda o original (o lugar fica vazio) e devolva no fim, na mesma posição, tamanho e opacidade.
+10. **Texto sobre texto**: título de efeito não pode aparecer por cima de outro texto ainda visível; esconda o de baixo antes e só traga de volta depois.
+11. **Mesmo efeito nos dois lados**: quando dois resultados são parecidos (Vale / Não vale), eles fazem o mesmo gesto com personalidade diferente.
+
+## Laboratório (para ver animações sem jogar)
+
+Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações do Conexões" e "Animações da Adedonha". `labRun('match' | 'vote' | 'ok' | 'bad' | 'end' | 'write' | 'letter' | 'stopend')` monta uma sala de mentira e dispara o efeito; uma barra pequena (`labBar`) fica por cima do jogo para repetir. Um modo novo deve ganhar sua seção no laboratório.
+
+## Testes
+
+- No `file://` o app expõe `window.__ev(expr)`, que avalia código dentro do app (acessa `G`, `act`, `simStart`…).
+- `simStart(n)` cria uma sala com n jogadores de mentira (bots); `simAddBot()` põe mais um.
+- `tests/run-all.sh` roda a bateria inteira (~6 min) e diz o que falhou. Cada teste também roda sozinho com `node tests/<arquivo>.js`; imagens vão para `tests/out/` (fora do git).
+  - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`: cada jogo de ponta a ponta.
+  - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
+  - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
+  - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
+  - `tv.js all`: Telão com todos os jogos.
+  - `perf-stop.js`: quadros perdidos no STOP com CPU 4× mais lenta.
+- **Antes de entregar**: rode a bateria e **olhe as imagens** dos quadros importantes (o que o teste não mede, o olho pega). Para animação, capture vários quadros em tempos fixos e monte uma tira.
+- Os avisos de conexão recusada a servidores de sinalização (relays nostr, MQTT) no ambiente de teste são esperados; não são erros do app.
+
+## Git
+
+- Trabalhe na branch indicada pela sessão; não abra PR sem pedido.
+- Mensagem do commit começa com a versão (`v92: ...`) e diz em português o que mudou para quem usa.
+- Não escreva identificadores de modelo em commits nem no código.

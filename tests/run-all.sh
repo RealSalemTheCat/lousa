@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Roda a bateria inteira e diz o que falhou. Uso: tests/run-all.sh   (≈ 6 min)
+# Precisa de Node e Playwright com Chromium (require('playwright') funcionando).
+cd "$(dirname "$0")"
+fail=0
+run(){ local out; out=$(timeout 300 node "$@" 2>&1 | grep -v -i "websocket\|agent-proxy\|readme\|connect_rejected\|host that\|allowed")
+  local code=${PIPESTATUS[0]}
+  if [ "$code" != 0 ] || echo "$out" | grep -qE 'errs \[[^]]|bad \[[^]]|com problema: \[[^]]|^H \[[^]]|T \[[^]]'; then echo "FALHOU  $*"; echo "$out" | tail -5; fail=1; else echo "ok      $*"; fi; }
+run smoke-con.js
+run smoke-stop.js
+run smoke-fluxo.js
+run picker.js
+run anim-match.js enc 8 8
+run anim-match.js fan 8 8
+run transitions.js
+run layers.js
+run tv.js all
+exit $fail
