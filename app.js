@@ -80,6 +80,14 @@ const KEY = 'lousa.v2';
 
 /* ================= ícones ================= */
 const svg = (d, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+/* ícones pequenos que entram no meio do texto (do tamanho da letra): use no lugar de símbolos e emoji */
+const ICO = {
+  ok:'<path d="M5 12.5l4.5 4.5L19 7"/>', no:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', chev:'<path d="M6 9l6 6 6-6"/>',
+  down:'<path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/>',
+  up:'<g transform="matrix(1 0 0 -1 0 24)"><path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/></g>',
+  star:'<path fill="currentColor" stroke="none" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'};
+const ico = (k, w = 2.4) => svg(ICO[k], w).replace('<svg ', '<svg class="ico" aria-hidden="true" ');
 const UI = {
   palette:'<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-.8-.5-1.3-.5-2s.6-1.5 1.5-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/>',
   fsOn:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -2456,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 101')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 103')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4007,12 +4015,12 @@ function conHTML(){
     const mate = Object.entries(c.mates || {}).sort((x, y) => y[1] - x[1])[0];
     const extra = `${mate && mate[1] > 1 ? `<div class="cxsoul"><span class="avs">${mate[0].split('|').map(id => avChip(id)).join('')}</span><div><b>Almas gêmeas: ${mate[0].split('|').map(id => esc(gName(id))).join(' e ')}</b><small>Deram match juntos em ${mate[1]} pares.</small></div></div>` : ''}
       ${c.best ? `<div class="cxbest">Única da rodada ${c.best.r}: <b>“${esc(c.best.t)}”</b> (${esc(gName(c.best.id))}) para ${esc(c.best.lbl)}.</div>` : ''}
-      <div class="cxbest">Desempate: quem tiver mais matches ★ ganha.</div>`;
-    if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ' · ★' + x.s : ''}`})))}${awardsHTML(conAwards())}<div class="cxbest" style="margin-top:14px">Desempate: quem tiver mais matches ★ ganha.</div></div>
+      <div class="cxbest">Desempate: quem tiver mais matches ${ico('star')} ganha.</div>`;
+    if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ` · ${x.s} ${x.s === 1 ? 'match' : 'matches'}` : ''}`})))}${awardsHTML(conAwards())}<div class="cxbest" style="margin-top:14px">Desempate: quem tiver mais matches ${ico('star')} ganha.</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="again">Nova partida</button>` : `<span class="mwait">Boa partida!</span>`}</div>`;
     const last = c.round >= c.cfg.rounds;
     const adj = host && MV.cxadj;
-    return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb">${host ? `<div class="sec-t cxadjt">Placar <button class="lnk" data-cx="adjt">${adj ? 'pronto' : 'ajustar pontos'}</button></div>` : ''}<div class="stab ${adj ? 'adj' : ''}">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" data-pv="${x.id}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="st" ${adj ? '' : `data-count="${x.t}" data-from="${x.t - x.r}"`}>${x.t}</b>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}${x.s ? `<sup class="cxstar">★${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
+    return `${cxHead(`Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb">${host ? `<div class="sec-t cxadjt">Placar <button class="lnk" data-cx="adjt">${adj ? 'pronto' : 'ajustar pontos'}</button></div>` : ''}<div class="stab ${adj ? 'adj' : ''}">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" data-pv="${x.id}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">+${x.r} nesta rodada${x.rs ? ` · ${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''}</small></span>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="st" ${adj ? '' : `data-count="${x.t}" data-from="${x.t - x.r}"`}>${x.t}</b>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}${x.s ? `<sup class="cxstar">${ico('star')}${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
       <div class="mf">${host ? (last ? `<button class="nbtn press" data-cx="nextround">Mais uma rodada</button><button class="nbtn pri press" data-cx="finish">Resultado final</button>` : `<button class="nbtn press" data-cx="finish">Encerrar</button><button class="nbtn pri press" data-cx="nextround">Rodada ${c.round + 1}</button>`) : `<span class="mwait">Aguardando o anfitrião</span>`}</div>`;
   }
   return '';
@@ -4167,7 +4175,7 @@ function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!
 function cxWriteSync(){
   const filled = MV.cxa.filter(x => x.trim()).length, f = $('#cxFill'); if (f) f.textContent = `${filled}/10 conexões`;
   const done = (G.done || []).includes(myId()), b = $('#cxDone');
-  if (b){ b.classList.toggle('on', done); b.textContent = done ? 'Pronto ✓' : 'Pronto'; b.disabled = G.phase !== 'write'; }
+  if (b){ b.classList.toggle('on', done); b.innerHTML = done ? `Pronto ${ico('ok')}` : 'Pronto'; b.disabled = G.phase !== 'write'; }
   const fu = $('#cxFull'), others = (G.done || []).filter(id => id !== myId()), fk = others.join();
   if (fu && fu.dataset.k !== fk){ fu.dataset.k = fk; fu.innerHTML = fullHTML(others, 'pronto', 'prontos'); }
   if (G.phase === 'collect'){ modeEl.querySelectorAll('[data-cxa]').forEach(i => { i.readOnly = true; }); const a = document.activeElement; if (a && modeEl.contains(a) && a.blur) a.blur();
@@ -4262,7 +4270,8 @@ function cxInput(i, v){
 }
 
 /* ---------- revelação: palco fixo em cima, lista embaixo, botões sempre no rodapé ---------- */
-const cxPts = g => g.bad ? (g.why === 'used' ? 'já usada' : 'sem pontos') : g.who.length > 1 ? '+2 cada' : '+1';
+// pontos são o VALOR da resposta (1 ou 2), não uma soma: por isso "2 pts", nunca "+2"
+const cxPts = g => g.bad ? (g.why === 'used' ? 'já usada' : 'sem pontos') : g.who.length > 1 ? '2 pts cada' : '1 pt';
 function cxRvSync(){
   const c = G, stage = $('#cxStage'); if (!stage) return;
   const pk = c.round + '|' + c.pi;
@@ -4290,7 +4299,7 @@ function cxOrdPaint(){
   const c = G, cur = c.cur, ids = c.ord || [], ri = cur ? ids.indexOf(cur.id) : c.ri, box = $('#cxOrd'); if (!box) return;
   let s = 0, e = ids.length; if (ids.length > 8){ s = Math.max(0, Math.min(ri - 2, ids.length - 7)); e = s + 7; }
   const v = cur && cur.st === 'vote' ? cur : null, want = [];
-  if (s) want.push({k:'@s', cls:'cxmore', t:'✓' + s, ti:'já revelaram'});
+  if (s) want.push({k:'@s', cls:'cxmore ok', t:String(s), ti:'já revelaram'});
   ids.slice(s, e).forEach((id, k) => { const i = s + k;
     want.push({k:id, id, cls:'cxo ' + [i < ri || (!cur && i < c.ri) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
   if (e < ids.length) want.push({k:'@e', cls:'cxmore', t:'+' + (ids.length - e), ti:'ainda vão revelar'});
@@ -4310,7 +4319,7 @@ function cxTallyPaint(){
   const contest = G.cfg.vote === 'contest', need = Math.ceil(N / 2), D = contest ? need : Math.max(1, N - (ids.includes(v.id) ? 1 : 0));
   t.querySelector('.y').style.width = contest ? '0' : (y / D * 100).toFixed(1) + '%';
   t.querySelector('.n').style.width = (Math.min(1, no / D) * 100).toFixed(1) + '%';
-  setHTML(t.querySelector('.cxtt'), contest ? `👎 <b>${no}</b> de ${need} para anular` : `👍 <b>${y}</b> · 👎 <b>${no}</b> · ${N - y - no > 0 ? `faltam ${N - y - no}` : 'todos votaram'}`);
+  setHTML(t.querySelector('.cxtt'), contest ? `${ico('down', 2)} <b>${no}</b> de ${need} para anular` : `${ico('up', 2)} <b>${y}</b> · ${ico('down', 2)} <b>${no}</b> · ${N - y - no > 0 ? `faltam ${N - y - no}` : 'todos votaram'}`);
 }
 function cxFootPaint(){
   const c = G, cur = c.cur, host = NET.role === 'host', me = myId(), R = MV.cxr, f = $('#cxFoot'); if (!f) return;
@@ -4320,8 +4329,8 @@ function cxFootPaint(){
   else if (cur && cur.st === 'vote'){
     const mine = cur.id === me, y = cur.yes.includes(me), n = cur.no.includes(me), jn = host && c.groups.some(g => !g.bad) ? `<button class="nbtn press cxjn" data-cx="join">Juntar</button>` : '';
     if (mine) h = `<span class="mwait cxdef">Sua resposta está em votação.<br><b>Defenda!</b></span>${jn}`;
-    else if (c.cfg.vote === 'contest') h = `<i class="cxbar" style="animation-duration:${Math.max(0, (cur.dl || 0) - cxNow())}ms"></i><span class="mwait">Vale se a maioria<br>não contestar</span>${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">👎 Contestar</button>`;
-    else h = `${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">👎 Não vale</button><button class="cxvb yes press ${y ? 'on' : ''}" data-cxv="1">👍 Vale</button>`;
+    else if (c.cfg.vote === 'contest') h = `<i class="cxbar" style="animation-duration:${Math.max(0, (cur.dl || 0) - cxNow())}ms"></i><span class="mwait">Vale se a maioria<br>não contestar</span>${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Contestar${n ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button>`;
+    else h = `${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Não vale${n ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button><button class="cxvb yes press ${y ? 'on' : ''}" data-cxv="1">${ico('up', 2)} Vale${y ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button>`;
   }
   else if (cur) h = `<span class="mwait">${cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : `${cur.id === me ? 'Sua resposta' : 'Resposta de ' + nm(cur.id)}…`}</span>`;
   else if (c.pend) h = host ? `<span class="mwait cxl">Toque numa resposta para corrigir</span><button class="nbtn pri press" data-cx="nextpair">${c.pi >= 9 ? 'Ver placar' : 'Próximo par'}</button>` : `<span class="mwait">O anfitrião confere e segue</span>`;
@@ -4356,7 +4365,7 @@ function cxListSync(hold){
       el.className = `cxg ${m ? 'm' : ''} ${g.bad ? 'no' : ''} ${g.who.includes(myId()) ? 'mine' : ''} ${sel ? 'sel' : ''} ${R.pick && R.sel === g.id ? 'src' : ''} ${el.classList.contains('hold') ? 'hold' : ''}`;
       el.innerHTML = `<i class="glow"></i>${m ? `<span class="mtag">${g.who.length > 2 ? 'MATCH ×' + g.who.length : 'MATCH!'}</span>` : ''}<span class="avs">${g.who.map(id => avChip(id)).join('')}</span>
         <div class="w"><small>${g.who.map(id => esc(gName(id))).join(', ')}</small><b>${esc(g.t)}</b></div><b class="pts">${cxPts(g)}</b>
-        ${sel ? `<div class="cxctl"><button class="press ${g.bad ? 'bad' : 'ok'}" data-cx="set" data-gi="${gi}" data-bad="${g.bad ? 0 : 1}">${g.bad ? '✗ Não vale · tornar válida' : '✓ Vale · anular'}</button>${c.groups.length > 1 ? `<button class="press" data-cx="merge" data-gi="${gi}">Juntar…</button>` : ''}</div>` : ''}`;
+        ${sel ? `<div class="cxctl"><button class="press ${g.bad ? 'bad' : 'ok'}" data-cx="set" data-gi="${gi}" data-bad="${g.bad ? 0 : 1}">${g.bad ? `${ico('no')} Não vale · tornar válida` : `${ico('ok')} Vale · anular`}</button>${c.groups.length > 1 ? `<button class="press" data-cx="merge" data-gi="${gi}">Juntar…</button>` : ''}</div>` : ''}`;
       if (was && g.who.length > was && hold !== g.id) cxBump(el, g.who.length);
     }
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
@@ -4451,7 +4460,7 @@ function cxVerdict(cur, fresh){
     if (navigator.vibrate) try{ navigator.vibrate([30, 720, 80]); }catch(_){}
   }
 }
-/* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra +1 */
+/* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra o valor (1 pt) */
 function cxCoin(stage, x, y, id, delay, txt){
   setTimeout(() => {
     const av = $(`#cxOrd [data-k="${id}"]`); if (!stage.isConnected || !av) return;
@@ -4460,7 +4469,7 @@ function cxCoin(stage, x, y, id, delay, txt){
     const mx = (tx - x) * .45, my = Math.min(ty - y, 0) - 40;
     c.animate([{transform:'translate(0,0) scale(.3)', opacity:0}, {transform:'translate(0,-14px) scale(1.15)', opacity:1, offset:.18}, {transform:`translate(${mx}px,${my}px) scale(1)`, offset:.55}, {transform:`translate(${tx - x}px,${ty - y}px) scale(.55)`, opacity:1}],
       {duration:620, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => {
-      c.remove(); if (!av.isConnected) return; cxPip(av, txt || '+1');
+      c.remove(); if (!av.isConnected) return; cxPip(av, txt || '1 pt');
       cxSnd(() => tone({f:1568, type:'sine', dur:.12, vol:.05}));
     };
   }, delay);
@@ -4479,7 +4488,10 @@ function cxMatch(cur, fresh){
   const g = G.groups[cur.gi], who = [...(g ? g.who : []), cur.id], n = who.length;
   const front = $('#cxFront'); front.classList.add('matched');
   if (!fresh) return;
-  if (G.cfg.mfx === 'fan') return cxMatchFan(cur, who);
+  // a resposta passa a valer 2 pts: muda para quem chegou e para quem estava sozinho (1 pt vira 2 pts).
+  // Quem já estava em match continua com os mesmos 2 pts: participa da união, mas não recebe moeda
+  const gain = new Set(n === 2 ? who : [cur.id]);
+  if (G.cfg.mfx === 'fan') return cxMatchFan(cur, who, gain);
   const stage = $('#cxStage'), fc = $('#cxFc'); if (!stage || !fc) return;
   const sr = stage.getBoundingClientRect(), cr = fc.getBoundingClientRect(), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
   const big = n >= 3, shown = who.slice(-10), m = shown.length, z = m <= 3 ? 46 : m <= 4 ? 40 : m <= 6 ? 34 : m <= 8 ? 30 : 27, live = [];
@@ -4537,12 +4549,12 @@ function cxMatch(cur, fresh){
     // some a partir de onde cada um está (o anel do choque já sumiu: não pode reaparecer)
     live.forEach(e => { if (!e.classList.contains('cxbig')) e.animate([{opacity: getComputedStyle(e).opacity}, {opacity:0}], {duration:260, fill:'forwards'}); });
     clones.forEach((e, i) => { const t = from[i], q = clu[i];
-      const cn = document.createElement('i'); cn.className = 'cxcoin'; e.appendChild(cn); cn.animate([{transform:'scale(0)'}, {transform:'scale(1.2)', offset:.6}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+      const cn = document.createElement('i'); cn.className = 'cxcoin'; if (gain.has(shown[i])) e.appendChild(cn); cn.animate([{transform:'scale(0)'}, {transform:'scale(1.2)', offset:.6}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
       e.animate([{transform:T(q.x, q.y), opacity:1}, {transform:T((q.x + t.x) / 2, Math.min(q.y, t.y) - 26, .8), offset:.5, opacity:1}, {transform:T(t.x, t.y, t.k), opacity:nat[i]}], {duration:540, delay:i * 40, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => {
         // o avatar da fila reaparece na hora, sem transição, no mesmo lugar e opacidade do clone: a troca é invisível
-        const a = rowAv(shown[i]); if (a) cxSetOp(a, ''); e.remove(); if (a) cxPip(a, '+2'); }; });
-    who.filter(id => !shown.includes(id)).forEach((id, k) => cxCoin(stage, cx, cy, id, 120 + k * 80, '+2'));
-    cxSnd(() => shown.forEach((_, i) => tone({f:1568, type:'sine', dur:.1, vol:.04, delay:.5 + i * .04})));
+        const a = rowAv(shown[i]); if (a) cxSetOp(a, ''); e.remove(); if (a) cxPip(a, gain.has(shown[i]) ? '2 pts' : ''); }; });
+    who.filter(id => !shown.includes(id) && gain.has(id)).forEach((id, k) => cxCoin(stage, cx, cy, id, 120 + k * 80, '2 pts'));
+    cxSnd(() => shown.filter(id => gain.has(id)).forEach((_, i) => tone({f:1568, type:'sine', dur:.1, vol:.04, delay:.5 + i * .04})));
   });
   later(cxMatchMs(n) - 150, finish);
 }
@@ -4550,7 +4562,7 @@ function cxMatch(cur, fresh){
    carta nova, o leque abre mostrando o dono de cada uma, tudo fica dourado com o título, e cada carta solta
    a moeda (+2) para o seu dono. Com 4 ou mais, a palavra vai para cima e as cartas mostram só quem escreveu.
    Até 6 cartas no leque (as demais só recebem a moeda). Tocar pula. */
-function cxMatchFan(cur, who){
+function cxMatchFan(cur, who, gain){
   const stage = $('#cxStage'), focus = stage && stage.querySelector('.cxfocus'); if (!focus) return;
   const n = who.length, shown = who.slice(-8), m = shown.length, comp = m >= 4, live = [];
   const add = el => { stage.appendChild(el); live.push(el); return el; };
@@ -4561,7 +4573,7 @@ function cxMatchFan(cur, who){
     e.className = 'cxfan' + (comp ? ' c' : '') + (m >= 5 ? ' c5' : ''); e.style.zIndex = 6 + i;
     // nome sempre visível; encolhe quando é comprido (e mais ainda nas cartas apertadas do leque cheio)
     const nm = gName(id), L = [...nm].length, nf = m >= 5 ? (L > 8 ? 12 : L > 5 ? 13.5 : 15) : (L > 14 ? 10.5 : L > 10 ? 11.5 : 0);
-    e.innerHTML = `<em class="p2">+2</em>${avChip(id)}<span${nf ? ` style="font-size:${nf}px"` : ''}>${esc(nm)}</span>${comp ? '' : `<b style="font-size:${fs(t)}px">${esc(t)}</b>`}`; return e; });
+    e.innerHTML = `<em class="p2">2 pts</em>${avChip(id)}<span${nf ? ` style="font-size:${nf}px"` : ''}>${esc(nm)}</span>${comp ? '' : `<b style="font-size:${fs(t)}px">${esc(t)}</b>`}`; return e; });
   let wd = null; if (comp){ wd = add(document.createElement('div')); wd.className = 'cxfw'; wd.textContent = cur.t; }
   const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
   const sp = Math.min(12, 36 / Math.max(1, m - 1)), sc = m <= 2 ? .96 : m === 3 ? .86 : m === 4 ? .84 : m === 5 ? .78 : m === 6 ? .72 : .66;
@@ -4620,12 +4632,15 @@ function cxMatchFan(cur, who){
   });
   // 3) cada carta solta a moeda para o seu dono, em sequência
   const coins = gold + 600, sr = () => stage.getBoundingClientRect();
-  cards.forEach((c, i) => later(coins + i * 140, () => {
-    const r = c.getBoundingClientRect(), s0 = sr();
+  // o selo é o valor da carta: quem já estava em match já tinha 2 pts (o selo aparece manso, junto com o dourado);
+  // quem chegou agora (e quem estava sozinho, no match de 2) ganha o selo com salto e a moeda, em sequência
+  cards.forEach((c, i) => { if (!gain.has(shown[i])) later(gold + i * 90, () => c.querySelector('.p2').animate([{opacity:0}, {opacity:1}], {duration:260, fill:'forwards'})); });
+  shown.filter(id => gain.has(id)).forEach((id, k) => later(coins + k * 140, () => {
+    const c = cards[shown.indexOf(id)], r = c.getBoundingClientRect(), s0 = sr();
     c.querySelector('.p2').animate([{opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
-    cxCoin(stage, r.left - s0.left + r.width / 2, r.top - s0.top + 26, shown[i], 0, '+2');
+    cxCoin(stage, r.left - s0.left + r.width / 2, r.top - s0.top + 26, id, 0, '2 pts');
   }));
-  who.filter(id => !shown.includes(id)).forEach((id, k) => later(coins + m * 140 + k * 80, () => cxCoin(stage, W / 2, H / 2, id, 0, '+2')));
+  who.filter(id => !shown.includes(id) && gain.has(id)).forEach((id, k) => later(coins + m * 140 + k * 80, () => cxCoin(stage, W / 2, H / 2, id, 0, '2 pts')));
   // 4) o leque se fecha num monte (título e palavra saem antes) e o monte volta a ser a carta do palco
   const end = coins + (m - 1) * 140 + 560;
   later(end, () => {
@@ -4644,8 +4659,10 @@ function cxPip(av, txt){
   // salto de quem pontua: sobe macio e volta com uma molinha (curva por trecho; a curva única com mola arrancava 30% no 1º quadro).
   // Anima o círculo de dentro: o tamanho da fila (destaque de quem é a vez) segue na transição do próprio avatar, sem um cortar o outro
   (av.querySelector('.mav') || av).animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.28)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:560});
-  const p = document.createElement('b'); p.className = 'pip'; p.textContent = txt; av.appendChild(p);
-  if (txt === '+2') p.classList.add('m');
+  if (!txt) return;
+  // "2 pts": o número grande e a unidade pequena (cabe entre dois avatares vizinhos)
+  const p = document.createElement('b'), mt = /^(\d+) (pts?)$/.exec(txt); p.className = 'pip'; if (mt) p.innerHTML = `${mt[1]}<small>${mt[2]}</small>`; else p.textContent = txt; av.appendChild(p);
+  if (txt === '2 pts') p.classList.add('m');
   // nasce no meio do avatar e sobe pouco: a fila fica no alto do palco, e o que passa da borda é cortado
   p.animate([{opacity:0, transform:'translate(-50%,-50%) translateY(4px) scale(.5)'}, {opacity:1, transform:'translate(-50%,-50%) translateY(-6px) scale(1.15)', offset:.25}, {opacity:1, transform:'translate(-50%,-50%) translateY(-9px) scale(1)', offset:.7}, {opacity:0, transform:'translate(-50%,-50%) translateY(-11px) scale(.95)'}], {duration:1100, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
 }
@@ -4923,7 +4940,7 @@ function stopHTML(){
         const nIn = st.filter(x => x === 'in').length, nF = st.filter(x => x === 'fila').length, nO = st.filter(x => x === 'out').length;
         const auto = G.cats.filter(c => c.st === 'auto'), voted = auto.filter(c => c.yes.includes(myId()) || c.no.includes(myId())).length;
         return `<div class="cstat"><span class="c-in"><b>${nIn}</b> entram</span>${nF ? `<span class="c-fila"><b>${nF}</b> na fila</span>` : ''}<span class="c-out"><b>${nO}</b> fora</span><span class="c-me">você votou em ${voted} de ${auto.length}</span></div>`; })()}
-      <div class="f-sub" style="margin:8px 2px 10px">${rank ? `Marque as que você quer. Entram as ${G.cfg.ncat || 6} mais marcadas.` : `Vote ✓ ou ✗ em cada uma. Entram as que tiverem mais ✓ que ✗${G.cfg.ncat ? ` (até ${G.cfg.ncat})` : ''}.`}${host ? ' Toque no nome para fixar, vetar ou apagar.' : ''}</div>
+      <div class="f-sub" style="margin:8px 2px 10px">${rank ? `Marque as que você quer. Entram as ${G.cfg.ncat || 6} mais marcadas.` : `Vote ${ico('ok')} ou ${ico('no')} em cada uma. Entram as que tiverem mais ${ico('ok')} que ${ico('no')}${G.cfg.ncat ? ` (até ${G.cfg.ncat})` : ''}.`}${host ? ' Toque no nome para fixar, vetar ou apagar.' : ''}</div>
       <div class="cats">${G.cats.map(c => { const stt = catState(c), inn = shown.includes(c.id), y = c.yes.includes(myId()), no = c.no.includes(myId());
         const tag = c.st === 'in' ? 'fixada' : c.st === 'out' ? 'vetada' : stt === 'in' ? (inn ? 'entra' : 'na fila') : 'fora';
         const sc = c.st === 'in' ? 'in' : c.st === 'out' ? 'vet' : stt === 'in' ? (inn ? 'in' : 'fila') : 'out', need = c.st === 'auto' && !y && !no;
@@ -5538,7 +5555,7 @@ function loungeInfo(mode){
       steps:[['dice', cfg.roll === 'deck' ? 'O anfitrião sorteia 5 cartas de cores. Cada dupla de cores forma um par de conceitos: 10 pares por rodada.' : 'O anfitrião rola 5 dados de cores. Cada dupla de cores forma um par de conceitos: 10 pares por rodada.'], ['pen', 'Escreva uma conexão para cada par, algo que tenha a ver com os dois conceitos.'], ['vote', 'Na revelação, a mesa decide se vale. Resposta igual à de alguém é match: 2 pontos para cada.']],
       rules:[['rounds', 'dice', `${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))} · ${cfg.rounds * 10} conexões por pessoa`],
         ['time', 'clock', t ? `${B(t)} para escrever as 10 conexões` : `${B('Sem limite')} de tempo para escrever`],
-        ['pts', 'star', `Aprovada ${B('+1')} · match ${B('+2 para cada')} · recusada ${B('sem pontos')}`],
+        ['pts', 'star', `Aprovada ${B('1 pt')} · match ${B('2 pts para cada')} · recusada ${B('sem pontos')}`],
         ['rep', 'rep', cfg.rep === 'free' ? `Pode ${B('repetir')} a mesma conexão em pares diferentes` : `Cada conexão ${B('vale uma vez')} por jogador na partida`],
         ['vote', 'vote', cfg.vote === 'contest' ? `A resposta vale se a maioria ${B('não contestar')} em 5 s` : `Votação ${B('Vale / Não vale')} a cada resposta revelada`],
         ['rev', 'eye', cfg.rev === 'tap' ? `${B('Cada um revela')} a sua resposta na vez` : `Revelação ${B('automática')}, uma resposta depois da outra`],
@@ -6810,7 +6827,7 @@ function tvRace(n, done){
   const ids = tvIds(), P = TV.prog || {};
   const cnt = id => P[id] != null ? P[id] : G && G.ans && G.ans[id] ? Object.values(G.ans[id]).filter(x => String(x || '').trim()).length : 0;
   return `<div class="tv-race" data-k="race" data-list>${ids.map((id, i) => { const v = Math.min(n, cnt(id)), d = done(id);
-    return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 3.2em) - ${d ? 0 : .9}em))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? '✓' : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
+    return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 3.2em) - ${d ? 0 : .9}em))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
 }
 function tvRank(rows, o){
   const max = Math.max(1, ...rows.map(x => Math.abs(x.t)));
@@ -6839,7 +6856,7 @@ function tvWriting(title, sub, top){
     <div class="tvw-grid" data-k="grid" data-list style="--n:${rs.length}">${rs.map((r, i) => { const live = !NET.secret && NET.live[r.id], b = tvBadge(r);
       return `<div class="tvw ${r.ready ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
         ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}<span class="tvw-st">${r.ready ? 'pronto!' : b ? b.h : 'pensando…'}</span></div>`}
-        <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${r.ready ? '<i class="tvw-ok" data-k="ok" data-snd="pop">✓</i>' : ''}</div>`; }).join('')}</div>`};
+        <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${r.ready ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
 }
 function tvGallery(title, sub){
   const cd = TV.cd && Date.now() - TV.cd < 3300;
@@ -7006,7 +7023,7 @@ function tvConScene(){
   if (ph === 'reveal') return tvConReveal();
   if (ph === 'score'){
     const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0, r: (c.rt || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
-    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:`Conexões · ${c.cfg.rounds - c.round > 0 ? `faltam ${c.cfg.rounds - c.round}` : 'última rodada'}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${x.t}${x.s ? ` <small>★${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''})))};
+    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:`Conexões · ${c.cfg.rounds - c.round > 0 ? `faltam ${c.cfg.rounds - c.round}` : 'última rodada'}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${x.t}${x.s ? ` <small>${ico('star')}${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''})))};
   }
   if (ph === 'end'){
     const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
@@ -7020,7 +7037,7 @@ function tvConReveal(){
   if (cur){
     const g = cur.st === 'match' ? gs[cur.gi] : null;
     const who = g ? [...g.who, cur.id] : [cur.id];
-    const stamp = cur.st === 'match' ? `<div class="tvx-stamp m" data-k="s-m" data-snd="match"><b>MATCH!</b><span>+2 para cada</span></div>`
+    const stamp = cur.st === 'match' ? `<div class="tvx-stamp m" data-k="s-m" data-snd="match"><b>MATCH!</b><span>2 pts para cada</span></div>`
       : cur.st === 'verdict' ? `<div class="tvx-stamp ${cur.ok ? 'ok' : 'no'}" data-k="s-v" data-snd="${cur.ok ? 'ok' : 'no'}"><b>${cur.ok ? 'Vale!' : cur.why === 'used' ? 'Já usada' : 'Não vale'}</b><span>${cur.ok ? '+1 ponto' : cur.why === 'used' ? 'repetiu uma conexão' : cur.why === 'rej' ? 'já foi recusada' : 'a mesa recusou'}</span></div>` : '';
     const votes = cur.st === 'vote' ? `<div class="tvv-votes" data-k="v"><div><span class="tvv-n ok">${cur.yes.length}</span><span class="tvv-av">${cur.yes.map(id => tvAv(id)).join('')}</span><small>vale</small></div><div><span class="tvv-n no">${cur.no.length}</span><span class="tvv-av">${cur.no.map(id => tvAv(id)).join('')}</span><small>não vale</small></div></div>` : '';
     card = `<div class="tvx-card ${cur.st}" data-k="c${cur.n}" data-list data-snd="flip"><div class="tvv-who" data-k="w${who.length}">${who.map(id => tvAv(id, 'lg')).join('')}<span>${who.map(id => tvNm(id)).join(' + ')}</span></div><b class="tvx-t" data-k="t">${esc(cur.t)}</b>${votes}${stamp}</div>`;
@@ -7034,7 +7051,7 @@ function tvConReveal(){
   return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', snd:'whoosh', h:`
     <div class="tvx-pair" data-k="pair">${tvPair(c.pi)}</div>
     <div class="tvx-stage" data-k="stage" data-list>${card}</div>
-    <div class="tvx-groups" data-k="g" data-list>${gs.map((g, i) => `<div class="tvx-g ${g.bad ? 'bad' : g.who.length > 1 ? 'm' : ''}" data-k="g${g.id}" style="--i:${i}"><b>${esc(g.t)}</b><span>${g.who.map(id => tvAv(id)).join('')}</span><i>${g.bad ? '0' : g.who.length > 1 ? '+2 cada' : '+1'}</i></div>`).join('')}</div>`};
+    <div class="tvx-groups" data-k="g" data-list>${gs.map((g, i) => `<div class="tvx-g ${g.bad ? 'bad' : g.who.length > 1 ? 'm' : ''}" data-k="g${g.id}" style="--i:${i}"><b>${esc(g.t)}</b><span>${g.who.map(id => tvAv(id)).join('')}</span><i>${g.bad ? '0' : g.who.length > 1 ? '2 pts cada' : '1 pt'}</i></div>`).join('')}</div>`};
 }
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
@@ -8116,7 +8133,7 @@ function gameHTML(){
   const playing = G && !['setup', 'end'].includes(G.phase);
   const zeroBtn = (k) => playing ? fsub('Termine o jogo para zerar o placar.') : `<div class="nv-row" style="margin-top:12px"><button class="nbtn press ${zeroArm > Date.now() ? 'warn' : ''}" data-g="${k}">${zeroArm > Date.now() ? 'Toque de novo para zerar' : 'Zerar placar'}</button></div>${zeroArm > Date.now() ? fsub('Todos os pontos voltam para 0.') : ''}`;
   const conTab = G && G.mode === 'con' && G.phase !== 'setup' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().sort((a, b) => tot(b) - tot(a) || (G.stars[b] || 0) - (G.stars[a] || 0));
-    return `<div class="sec"><div class="sec-t">Conexões · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts${G.stars[id] ? ' ★' + G.stars[id] : ''}</b></div>`).join('')}</div>${fsub('Pontos somados ao fim de cada rodada. Desempate: mais matches ★.')}</div>`; })() : '';
+    return `<div class="sec"><div class="sec-t">Conexões · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts${G.stars[id] ? ` ${ico('star')}${G.stars[id]}` : ''}</b></div>`).join('')}</div>${fsub(`Pontos somados ao fim de cada rodada. Desempate: mais matches ${ico('star')}.`)}</div>`; })() : '';
   const stopTab = G && G.mode === 'stop' && G.phase !== 'setup' ? (() => {
     // no resultado da rodada, os pontos dela já entram (como na tela de resultado)
     const live = {}; if (G.phase === 'summary'){ const r = stopScores(), adj = G.radj || {}; gAll().forEach(id => live[id] = (r.tot[id] || 0) + (adj[id] || 0)); }
@@ -8159,7 +8176,7 @@ function roomHTML(){
   }
   const host = NET.role === 'host';
   const gal = NET.gallery || (NET.secret ? null : Object.entries(NET.live).filter(([id]) => id !== myId()).map(([id, d]) => Object.assign({id}, d)));
-  return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><div class="cbk"><span>Código da sala</span><b>${NET.code}</b></div><div class="cba"><button class="nbtn press" data-g="invite">${svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>', 2)}Convidar</button><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', 2)}${tvPeers().length ? 'Telão ✓' : 'Telão'}</button></div></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
+  return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><div class="cbk"><span>Código da sala</span><b>${NET.code}</b></div><div class="cba"><button class="nbtn press" data-g="invite">${svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>', 2)}Convidar</button><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', 2)}${tvPeers().length ? `Telão ${ico('ok')}` : 'Telão'}</button></div></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
       <div class="plist">${NET.roster.map(r => playerRow(r, false, host)).join('')}</div>
       <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn danger press" data-g="end">Encerrar sala</button>' : '<button class="nbtn quiet press" data-g="leave">Sair da sala</button>'}</div></div>
     <div class="sec"><div class="sec-t">Rodada</div><div class="rsum" style="margin:0 0 10px">${esc(rodadaSummary())}</div>
@@ -8827,7 +8844,7 @@ function tvRabiscoScene(){
     const all = gPlayers().map(r => r.id), total = Object.values(G.bag || {}).reduce((t, l) => t + l.length, 0), want = all.length * G.cfg.bagN;
     return {k:'rsbag', t:'Saco preto', s:'cada um coloca as suas palavras', cls:'sc-write', h:`<div class="tvrs-bag" data-k="bag"><span class="tvrs-bagi">${svg(RS_I.bag, 1.4)}</span><b data-flash>${total}</b><small>de ${want} palavras no saco</small></div>
       <div class="tvw-grid" data-k="grid" data-list style="--n:${all.length}">${all.map((id, i) => { const ok = (G.bagOk || {})[id], k = (G.bag[id] || []).length;
-      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : `${k} de ${G.cfg.bagN}`}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? '<i class="tvw-ok" data-k="ok" data-snd="pop">✓</i>' : ''}</div>`; }).join('')}</div>`};
+      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : `${k} de ${G.cfg.bagN}`}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
   }
   if (ph === 'deal' || ph === 'step'){
     const ids = G.order, dr = ph === 'step' && G.step % 2 === 1, isDeal = ph === 'deal';
@@ -8835,7 +8852,7 @@ function tvRabiscoScene(){
     return {k:'rs' + ph + G.round + '.' + (G.step || 0), t: isDeal ? `Rodada ${G.round}` : dr ? 'Desenhem!' : 'Adivinhem!', s: isDeal ? (G.cfg.src === 'cards' ? 'cada um tira uma carta e digita a palavra' : 'cada um olha a sua palavra em segredo') : `página ${G.step} de ${G.S}`, cls:'sc-write', h:`
       <div class="tvw-top" data-k="top" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${cnt}</b><span>de ${ids.length} ${cnt === 1 ? 'pronto' : 'prontos'}</span></div></div>
       <div class="tvw-grid" data-k="grid" data-list style="--n:${ids.length}">${ids.map((id, i) => { const ok = dn(id);
-        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…'}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? '<i class="tvw-ok" data-k="ok" data-snd="pop">✓</i>' : ''}</div>`; }).join('')}</div>`};
+        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…'}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
   }
   if (ph === 'reveal'){
     const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];
@@ -8898,7 +8915,7 @@ function pvHTML(){
       ${it.map(x => `<div class="pv-i k-${fish && x.k === 'ok' ? 'ok' : x.k}"><span class="pv-q">${esc(x.q)}</span><span class="pv-a">${x.a ? esc(x.a) : '<i>em branco</i>'}${x.n && x.a ? `<small>${esc(x.n)}</small>` : ''}</span><b class="pv-p" title="${lbl[x.k] || ''}">${pts(x)}</b></div>`).join('')}</div>`; }).join('');
   const aw = pvAwards(id);
   return `<div class="pv-who">${ids.map(x => `<button class="press ${x === id ? 'on' : ''}" data-pv="${x}" aria-label="${esc(gName(x))}">${avChip(x)}</button>`).join('')}</div>
-    <div class="pv-hd">${avChip(id)}<div><b>${esc(gName(id))}</b><span>${pos}º lugar · ${fish ? `${score(id)} ${score(id) === 1 ? 'peixe' : 'peixes'}` : `${score(id)} pts`}${G.mode === 'con' && G.stars[id] ? ` · ★${G.stars[id]}` : ''}</span></div></div>
+    <div class="pv-hd">${avChip(id)}<div><b>${esc(gName(id))}</b><span>${pos}º lugar · ${fish ? `${score(id)} ${score(id) === 1 ? 'peixe' : 'peixes'}` : `${score(id)} pts`}${G.mode === 'con' && G.stars[id] ? ` · ${ico('star')}${G.stars[id]}` : ''}</span></div></div>
     ${aw.length ? `<div class="pv-aw">${aw.map(a => `<div class="pv-awi" style="--c:${a.c}"><span>${svg(AW_I[a.icon], 2)}</span><div><b>${a.t}</b><small>${esc(a.d)}</small></div></div>`).join('')}</div>` : ''}
     ${rounds || `<div class="pv-none">${fsub('As respostas aparecem aqui quando a primeira rodada terminar.')}</div>`}`;
 }
@@ -9086,12 +9103,12 @@ function labBar(){
   const L = LAB();
   el.className = MV.labMin ? 'min' : '';
   if (!MV.labMin && G.mode === 'stop'){ el.className = '';
-    el.innerHTML = `<div class="lb-r">${DRAW_ST.map(([v, l]) => `<button class="${L.ds === v ? 'lb-fx' : ''}" data-lx="ds" data-v="${v}">${l.replace("-", "\u2011")}</button>`).join('')}<button data-lx="min" aria-label="Recolher">▾</button><button data-lx="off" aria-label="Fechar">✕</button></div>
+    el.innerHTML = `<div class="lb-r">${DRAW_ST.map(([v, l]) => `<button class="${L.ds === v ? 'lb-fx' : ''}" data-lx="ds" data-v="${v}">${l.replace("-", "\u2011")}</button>`).join('')}<button data-lx="min" aria-label="Recolher">${ico('chev')}</button><button data-lx="off" aria-label="Fechar">${ico('no')}</button></div>
     <div class="lb-r lb-go"><button class="pri" data-lg="letter">Sortear letra</button><button data-lg="stopend">Fim de jogo</button></div>`; return; }
   el.innerHTML = MV.labMin ? `<button data-lx="min">Lab</button>` : `<div class="lb-r"><button class="lb-fx" data-lx="fx">${L.fx === 'enc' ? 'Encontro' : 'Leque'}</button>
     <span class="lb-st"><button data-lx="p" data-d="-1">−</button><em>mesa ${L.p}</em><button data-lx="p" data-d="1">+</button></span>
     <span class="lb-st"><button data-lx="n" data-d="-1">−</button><em>iguais ${L.n}</em><button data-lx="n" data-d="1">+</button></span>
-    <button data-lx="min" aria-label="Recolher">▾</button><button data-lx="off" aria-label="Fechar">✕</button></div>
+    <button data-lx="min" aria-label="Recolher">${ico('chev')}</button><button data-lx="off" aria-label="Fechar">${ico('no')}</button></div>
     <div class="lb-r lb-go"><button class="pri" data-lg="match">${cxStreak(L.n, L.p).t.replace('!', '')}</button><button data-lg="vote">Votação</button><button data-lg="ok">Vale</button><button data-lg="bad">Não vale</button><button data-lg="end">Fim</button></div>`;
 }
 let verTaps = 0, verT = 0;
