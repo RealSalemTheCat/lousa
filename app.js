@@ -2456,7 +2456,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 97')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 98')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4577,7 +4577,9 @@ function cxMatchFan(cur, who){
 function cxSetOp(a, v){ a.style.transition = 'none'; a.style.opacity = v; void a.offsetWidth; a.style.transition = ''; }
 /* avatar da fila pula e mostra o ganho */
 function cxPip(av, txt){
-  av.animate([{transform:getComputedStyle(av).transform}, {transform:'scale(1.45)', offset:.4}, {transform:getComputedStyle(av).transform}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
+  // salto de quem pontua: sobe macio e volta com uma molinha (curva por trecho; a curva única com mola arrancava 30% no 1º quadro).
+  // Anima o círculo de dentro: o tamanho da fila (destaque de quem é a vez) segue na transição do próprio avatar, sem um cortar o outro
+  (av.querySelector('.mav') || av).animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.28)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:560});
   const p = document.createElement('b'); p.className = 'pip'; p.textContent = txt; av.appendChild(p);
   if (txt === '+2') p.classList.add('m');
   // nasce no meio do avatar e sobe pouco: a fila fica no alto do palco, e o que passa da borda é cortado
@@ -4751,6 +4753,13 @@ function renderMode(){
   // a posição da tela do modo só é medida quando ela aparece (medir a cada atualização forçava o navegador a recalcular tudo, no meio das animações)
   if (modeEl.dataset.placed !== '1'){ modeEl.dataset.placed = '1'; modeEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px'; vvLast = ''; fitVV(); }
   const key = [G.mode, G.mode === 'con' && G.phase === 'collect' ? 'write' : G.phase, G.round, G.letter, G.ci, G.pi, G.si, G.step, G.ri, G.mode === 'rabisco' && G.done && G.done[myId()] ? 'd' : '', G.mode === 'rabisco' && G.phase === 'deal' && G.deal && G.deal[myId()] ? 'k' + G.deal[myId()].ok + G.deal[myId()].roll : ''].join('|');
+  // Conexões, revelação: se só mudou quem revela (G.ri), a tela é a mesma. Refazer trocava os avatares da fila
+  // e eles saltavam do fim do match para o estado novo sem transição; assim a fila se atualiza no lugar
+  if (G.mode === 'con' && G.phase === 'reveal' && modeEl.firstElementChild && MV.key && MV.key !== key && MV.kRi != null){
+    const a = String(MV.key).split('|'), b = key.split('|');
+    if (a.length === b.length && a.every((x, i) => x === b[i] || (x === String(MV.kRi) && b[i] === String(G.ri)))){ MV.key = key; MV.kRi = G.ri; afterMode(); return; }
+  }
+  MV.kRi = G.ri;
   // Conexões: rolagem, escrita e revelação não são refeitas a cada atualização (só sincronizadas); refazer fecharia o teclado e cortaria as animações
   if (G.mode === 'con' && MV.key === key && cxLive() && modeEl.firstElementChild){ afterMode(); return; }
   if (G.mode === 'con' && MV.key !== key) cxClearLater();
