@@ -2456,7 +2456,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 101')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 102')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4262,7 +4262,8 @@ function cxInput(i, v){
 }
 
 /* ---------- revelação: palco fixo em cima, lista embaixo, botões sempre no rodapé ---------- */
-const cxPts = g => g.bad ? (g.why === 'used' ? 'já usada' : 'sem pontos') : g.who.length > 1 ? '+2 cada' : '+1';
+// pontos são o VALOR da resposta (1 ou 2), não uma soma: por isso "2 pts", nunca "+2"
+const cxPts = g => g.bad ? (g.why === 'used' ? 'já usada' : 'sem pontos') : g.who.length > 1 ? '2 pts cada' : '1 pt';
 function cxRvSync(){
   const c = G, stage = $('#cxStage'); if (!stage) return;
   const pk = c.round + '|' + c.pi;
@@ -4451,7 +4452,7 @@ function cxVerdict(cur, fresh){
     if (navigator.vibrate) try{ navigator.vibrate([30, 720, 80]); }catch(_){}
   }
 }
-/* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra +1 */
+/* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra o valor (1 pt) */
 function cxCoin(stage, x, y, id, delay, txt){
   setTimeout(() => {
     const av = $(`#cxOrd [data-k="${id}"]`); if (!stage.isConnected || !av) return;
@@ -4460,7 +4461,7 @@ function cxCoin(stage, x, y, id, delay, txt){
     const mx = (tx - x) * .45, my = Math.min(ty - y, 0) - 40;
     c.animate([{transform:'translate(0,0) scale(.3)', opacity:0}, {transform:'translate(0,-14px) scale(1.15)', opacity:1, offset:.18}, {transform:`translate(${mx}px,${my}px) scale(1)`, offset:.55}, {transform:`translate(${tx - x}px,${ty - y}px) scale(.55)`, opacity:1}],
       {duration:620, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => {
-      c.remove(); if (!av.isConnected) return; cxPip(av, txt || '+1');
+      c.remove(); if (!av.isConnected) return; cxPip(av, txt || '1 pt');
       cxSnd(() => tone({f:1568, type:'sine', dur:.12, vol:.05}));
     };
   }, delay);
@@ -4479,7 +4480,10 @@ function cxMatch(cur, fresh){
   const g = G.groups[cur.gi], who = [...(g ? g.who : []), cur.id], n = who.length;
   const front = $('#cxFront'); front.classList.add('matched');
   if (!fresh) return;
-  if (G.cfg.mfx === 'fan') return cxMatchFan(cur, who);
+  // a resposta passa a valer 2 pts: muda para quem chegou e para quem estava sozinho (1 pt vira 2 pts).
+  // Quem já estava em match continua com os mesmos 2 pts: participa da união, mas não recebe moeda
+  const gain = new Set(n === 2 ? who : [cur.id]);
+  if (G.cfg.mfx === 'fan') return cxMatchFan(cur, who, gain);
   const stage = $('#cxStage'), fc = $('#cxFc'); if (!stage || !fc) return;
   const sr = stage.getBoundingClientRect(), cr = fc.getBoundingClientRect(), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
   const big = n >= 3, shown = who.slice(-10), m = shown.length, z = m <= 3 ? 46 : m <= 4 ? 40 : m <= 6 ? 34 : m <= 8 ? 30 : 27, live = [];
@@ -4537,12 +4541,12 @@ function cxMatch(cur, fresh){
     // some a partir de onde cada um está (o anel do choque já sumiu: não pode reaparecer)
     live.forEach(e => { if (!e.classList.contains('cxbig')) e.animate([{opacity: getComputedStyle(e).opacity}, {opacity:0}], {duration:260, fill:'forwards'}); });
     clones.forEach((e, i) => { const t = from[i], q = clu[i];
-      const cn = document.createElement('i'); cn.className = 'cxcoin'; e.appendChild(cn); cn.animate([{transform:'scale(0)'}, {transform:'scale(1.2)', offset:.6}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
+      const cn = document.createElement('i'); cn.className = 'cxcoin'; if (gain.has(shown[i])) e.appendChild(cn); cn.animate([{transform:'scale(0)'}, {transform:'scale(1.2)', offset:.6}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'});
       e.animate([{transform:T(q.x, q.y), opacity:1}, {transform:T((q.x + t.x) / 2, Math.min(q.y, t.y) - 26, .8), offset:.5, opacity:1}, {transform:T(t.x, t.y, t.k), opacity:nat[i]}], {duration:540, delay:i * 40, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}).onfinish = () => {
         // o avatar da fila reaparece na hora, sem transição, no mesmo lugar e opacidade do clone: a troca é invisível
-        const a = rowAv(shown[i]); if (a) cxSetOp(a, ''); e.remove(); if (a) cxPip(a, '+2'); }; });
-    who.filter(id => !shown.includes(id)).forEach((id, k) => cxCoin(stage, cx, cy, id, 120 + k * 80, '+2'));
-    cxSnd(() => shown.forEach((_, i) => tone({f:1568, type:'sine', dur:.1, vol:.04, delay:.5 + i * .04})));
+        const a = rowAv(shown[i]); if (a) cxSetOp(a, ''); e.remove(); if (a) cxPip(a, gain.has(shown[i]) ? '2 pts' : ''); }; });
+    who.filter(id => !shown.includes(id) && gain.has(id)).forEach((id, k) => cxCoin(stage, cx, cy, id, 120 + k * 80, '2 pts'));
+    cxSnd(() => shown.filter(id => gain.has(id)).forEach((_, i) => tone({f:1568, type:'sine', dur:.1, vol:.04, delay:.5 + i * .04})));
   });
   later(cxMatchMs(n) - 150, finish);
 }
@@ -4550,7 +4554,7 @@ function cxMatch(cur, fresh){
    carta nova, o leque abre mostrando o dono de cada uma, tudo fica dourado com o título, e cada carta solta
    a moeda (+2) para o seu dono. Com 4 ou mais, a palavra vai para cima e as cartas mostram só quem escreveu.
    Até 6 cartas no leque (as demais só recebem a moeda). Tocar pula. */
-function cxMatchFan(cur, who){
+function cxMatchFan(cur, who, gain){
   const stage = $('#cxStage'), focus = stage && stage.querySelector('.cxfocus'); if (!focus) return;
   const n = who.length, shown = who.slice(-8), m = shown.length, comp = m >= 4, live = [];
   const add = el => { stage.appendChild(el); live.push(el); return el; };
@@ -4561,7 +4565,7 @@ function cxMatchFan(cur, who){
     e.className = 'cxfan' + (comp ? ' c' : '') + (m >= 5 ? ' c5' : ''); e.style.zIndex = 6 + i;
     // nome sempre visível; encolhe quando é comprido (e mais ainda nas cartas apertadas do leque cheio)
     const nm = gName(id), L = [...nm].length, nf = m >= 5 ? (L > 8 ? 12 : L > 5 ? 13.5 : 15) : (L > 14 ? 10.5 : L > 10 ? 11.5 : 0);
-    e.innerHTML = `<em class="p2">+2</em>${avChip(id)}<span${nf ? ` style="font-size:${nf}px"` : ''}>${esc(nm)}</span>${comp ? '' : `<b style="font-size:${fs(t)}px">${esc(t)}</b>`}`; return e; });
+    e.innerHTML = `<em class="p2">2 pts</em>${avChip(id)}<span${nf ? ` style="font-size:${nf}px"` : ''}>${esc(nm)}</span>${comp ? '' : `<b style="font-size:${fs(t)}px">${esc(t)}</b>`}`; return e; });
   let wd = null; if (comp){ wd = add(document.createElement('div')); wd.className = 'cxfw'; wd.textContent = cur.t; }
   const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
   const sp = Math.min(12, 36 / Math.max(1, m - 1)), sc = m <= 2 ? .96 : m === 3 ? .86 : m === 4 ? .84 : m === 5 ? .78 : m === 6 ? .72 : .66;
@@ -4620,12 +4624,15 @@ function cxMatchFan(cur, who){
   });
   // 3) cada carta solta a moeda para o seu dono, em sequência
   const coins = gold + 600, sr = () => stage.getBoundingClientRect();
-  cards.forEach((c, i) => later(coins + i * 140, () => {
-    const r = c.getBoundingClientRect(), s0 = sr();
+  // o selo é o valor da carta: quem já estava em match já tinha 2 pts (o selo aparece manso, junto com o dourado);
+  // quem chegou agora (e quem estava sozinho, no match de 2) ganha o selo com salto e a moeda, em sequência
+  cards.forEach((c, i) => { if (!gain.has(shown[i])) later(gold + i * 90, () => c.querySelector('.p2').animate([{opacity:0}, {opacity:1}], {duration:260, fill:'forwards'})); });
+  shown.filter(id => gain.has(id)).forEach((id, k) => later(coins + k * 140, () => {
+    const c = cards[shown.indexOf(id)], r = c.getBoundingClientRect(), s0 = sr();
     c.querySelector('.p2').animate([{opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
-    cxCoin(stage, r.left - s0.left + r.width / 2, r.top - s0.top + 26, shown[i], 0, '+2');
+    cxCoin(stage, r.left - s0.left + r.width / 2, r.top - s0.top + 26, id, 0, '2 pts');
   }));
-  who.filter(id => !shown.includes(id)).forEach((id, k) => later(coins + m * 140 + k * 80, () => cxCoin(stage, W / 2, H / 2, id, 0, '+2')));
+  who.filter(id => !shown.includes(id) && gain.has(id)).forEach((id, k) => later(coins + m * 140 + k * 80, () => cxCoin(stage, W / 2, H / 2, id, 0, '2 pts')));
   // 4) o leque se fecha num monte (título e palavra saem antes) e o monte volta a ser a carta do palco
   const end = coins + (m - 1) * 140 + 560;
   later(end, () => {
@@ -4644,8 +4651,10 @@ function cxPip(av, txt){
   // salto de quem pontua: sobe macio e volta com uma molinha (curva por trecho; a curva única com mola arrancava 30% no 1º quadro).
   // Anima o círculo de dentro: o tamanho da fila (destaque de quem é a vez) segue na transição do próprio avatar, sem um cortar o outro
   (av.querySelector('.mav') || av).animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.28)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:560});
-  const p = document.createElement('b'); p.className = 'pip'; p.textContent = txt; av.appendChild(p);
-  if (txt === '+2') p.classList.add('m');
+  if (!txt) return;
+  // "2 pts": o número grande e a unidade pequena (cabe entre dois avatares vizinhos)
+  const p = document.createElement('b'), mt = /^(\d+) (pts?)$/.exec(txt); p.className = 'pip'; if (mt) p.innerHTML = `${mt[1]}<small>${mt[2]}</small>`; else p.textContent = txt; av.appendChild(p);
+  if (txt === '2 pts') p.classList.add('m');
   // nasce no meio do avatar e sobe pouco: a fila fica no alto do palco, e o que passa da borda é cortado
   p.animate([{opacity:0, transform:'translate(-50%,-50%) translateY(4px) scale(.5)'}, {opacity:1, transform:'translate(-50%,-50%) translateY(-6px) scale(1.15)', offset:.25}, {opacity:1, transform:'translate(-50%,-50%) translateY(-9px) scale(1)', offset:.7}, {opacity:0, transform:'translate(-50%,-50%) translateY(-11px) scale(.95)'}], {duration:1100, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
 }
@@ -5538,7 +5547,7 @@ function loungeInfo(mode){
       steps:[['dice', cfg.roll === 'deck' ? 'O anfitrião sorteia 5 cartas de cores. Cada dupla de cores forma um par de conceitos: 10 pares por rodada.' : 'O anfitrião rola 5 dados de cores. Cada dupla de cores forma um par de conceitos: 10 pares por rodada.'], ['pen', 'Escreva uma conexão para cada par, algo que tenha a ver com os dois conceitos.'], ['vote', 'Na revelação, a mesa decide se vale. Resposta igual à de alguém é match: 2 pontos para cada.']],
       rules:[['rounds', 'dice', `${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))} · ${cfg.rounds * 10} conexões por pessoa`],
         ['time', 'clock', t ? `${B(t)} para escrever as 10 conexões` : `${B('Sem limite')} de tempo para escrever`],
-        ['pts', 'star', `Aprovada ${B('+1')} · match ${B('+2 para cada')} · recusada ${B('sem pontos')}`],
+        ['pts', 'star', `Aprovada ${B('1 pt')} · match ${B('2 pts para cada')} · recusada ${B('sem pontos')}`],
         ['rep', 'rep', cfg.rep === 'free' ? `Pode ${B('repetir')} a mesma conexão em pares diferentes` : `Cada conexão ${B('vale uma vez')} por jogador na partida`],
         ['vote', 'vote', cfg.vote === 'contest' ? `A resposta vale se a maioria ${B('não contestar')} em 5 s` : `Votação ${B('Vale / Não vale')} a cada resposta revelada`],
         ['rev', 'eye', cfg.rev === 'tap' ? `${B('Cada um revela')} a sua resposta na vez` : `Revelação ${B('automática')}, uma resposta depois da outra`],
@@ -7020,7 +7029,7 @@ function tvConReveal(){
   if (cur){
     const g = cur.st === 'match' ? gs[cur.gi] : null;
     const who = g ? [...g.who, cur.id] : [cur.id];
-    const stamp = cur.st === 'match' ? `<div class="tvx-stamp m" data-k="s-m" data-snd="match"><b>MATCH!</b><span>+2 para cada</span></div>`
+    const stamp = cur.st === 'match' ? `<div class="tvx-stamp m" data-k="s-m" data-snd="match"><b>MATCH!</b><span>2 pts para cada</span></div>`
       : cur.st === 'verdict' ? `<div class="tvx-stamp ${cur.ok ? 'ok' : 'no'}" data-k="s-v" data-snd="${cur.ok ? 'ok' : 'no'}"><b>${cur.ok ? 'Vale!' : cur.why === 'used' ? 'Já usada' : 'Não vale'}</b><span>${cur.ok ? '+1 ponto' : cur.why === 'used' ? 'repetiu uma conexão' : cur.why === 'rej' ? 'já foi recusada' : 'a mesa recusou'}</span></div>` : '';
     const votes = cur.st === 'vote' ? `<div class="tvv-votes" data-k="v"><div><span class="tvv-n ok">${cur.yes.length}</span><span class="tvv-av">${cur.yes.map(id => tvAv(id)).join('')}</span><small>vale</small></div><div><span class="tvv-n no">${cur.no.length}</span><span class="tvv-av">${cur.no.map(id => tvAv(id)).join('')}</span><small>não vale</small></div></div>` : '';
     card = `<div class="tvx-card ${cur.st}" data-k="c${cur.n}" data-list data-snd="flip"><div class="tvv-who" data-k="w${who.length}">${who.map(id => tvAv(id, 'lg')).join('')}<span>${who.map(id => tvNm(id)).join(' + ')}</span></div><b class="tvx-t" data-k="t">${esc(cur.t)}</b>${votes}${stamp}</div>`;
@@ -7034,7 +7043,7 @@ function tvConReveal(){
   return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', snd:'whoosh', h:`
     <div class="tvx-pair" data-k="pair">${tvPair(c.pi)}</div>
     <div class="tvx-stage" data-k="stage" data-list>${card}</div>
-    <div class="tvx-groups" data-k="g" data-list>${gs.map((g, i) => `<div class="tvx-g ${g.bad ? 'bad' : g.who.length > 1 ? 'm' : ''}" data-k="g${g.id}" style="--i:${i}"><b>${esc(g.t)}</b><span>${g.who.map(id => tvAv(id)).join('')}</span><i>${g.bad ? '0' : g.who.length > 1 ? '+2 cada' : '+1'}</i></div>`).join('')}</div>`};
+    <div class="tvx-groups" data-k="g" data-list>${gs.map((g, i) => `<div class="tvx-g ${g.bad ? 'bad' : g.who.length > 1 ? 'm' : ''}" data-k="g${g.id}" style="--i:${i}"><b>${esc(g.t)}</b><span>${g.who.map(id => tvAv(id)).join('')}</span><i>${g.bad ? '0' : g.who.length > 1 ? '2 pts cada' : '1 pt'}</i></div>`).join('')}</div>`};
 }
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
