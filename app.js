@@ -4724,6 +4724,7 @@ function renderMode(){
   const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false; }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
   updateRoomUI();
+  rsTimerSync();
   rsBoardSync();
   if (!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) stopFxHide();
   if (!G || G.mode !== 'stop' || G.phase !== 'draw') drawFxStop();
@@ -8127,7 +8128,20 @@ function rsBegin(){
 function rsStep(s){
   G.step = s; G.done = {}; G.phase = 'step';
   const t = s % 2 ? G.cfg.dt : G.cfg.gt;
+  G.tEnd = t ? Date.now() + t * 1000 : 0; G.tDur = t * 1000; MV.rsTk = G.round + '.' + s;
   if (t) startTimer(t * 1000); else if (TM.run || TM.paused) stopTimer();
+}
+/* o cronômetro da página vem da hora de fim guardada na partida: depois de uma queda (tela apagada, página recarregada, troca de app)
+   cada aparelho refaz a conta em vez de recomeçar o tempo; se o prazo passou enquanto o anfitrião estava fora, a página fecha */
+function rsTimerSync(){
+  if (!G || G.mode !== 'rabisco' || G.phase !== 'step' || !G.tEnd) return;
+  const key = G.round + '.' + G.step;
+  if (TM.run || TM.paused){ MV.rsTk = key; return; }
+  if (MV.rsTk === key) return;
+  MV.rsTk = key;
+  const ms = G.tEnd - hostNow();
+  if (ms > 800) startTimer(ms, true, G.tDur);
+  else if (NET.role === 'host') setTimeout(rsTimeUp, 300);
 }
 /* fecha a página: quem não entregou fica em branco (nada trava a mesa) */
 function rsAdvance(){
@@ -8294,8 +8308,11 @@ function rsBoardSync(){
   document.body.classList.toggle('rsdraw', on);
   if (on){
     const k = G.round + '.' + G.step, p = P();
+    // página recarregada no meio do desenho: a lousa guardada é a do passo em andamento, não se limpa de novo
+    if (!RS.bk){ try{ const sv = JSON.parse(localStorage.getItem('lousa.rsbk') || 'null'); if (sv && sv.k === k && sv.code === (NET.code || '')){ RS.bk = k; if (!RS.stash) RS.stash = sv.stash; } }catch(_){} }
     if (RS.bk !== k){
       RS.bk = k; if (!RS.stash) RS.stash = {text: p.text, strokes: p.strokes, ref: p.ref};
+      try{ localStorage.setItem('lousa.rsbk', JSON.stringify({k, code: NET.code || '', stash: RS.stash})); }catch(_){}
       p.text = ''; p.strokes = []; p.ref = null; hist[p.id] = {u:[], r:[]}; txt.textContent = '';
       if (mode !== 'draw') setMode('draw'); else render();
       updateTools();
@@ -8304,7 +8321,7 @@ function rsBoardSync(){
   } else {
     const b = document.getElementById('rsBanner'); if (b) b.remove();
     if (RS.stash && (!G || G.mode !== 'rabisco' || ['setup', 'recap', 'end'].includes(G.phase))){
-      const p = P(), st = RS.stash; RS.stash = null; RS.bk = '';
+      const p = P(), st = RS.stash; RS.stash = null; RS.bk = ''; try{ localStorage.removeItem('lousa.rsbk'); }catch(_){}
       p.text = st.text; p.strokes = st.strokes; p.ref = st.ref; hist[p.id] = {u:[], r:[]}; txt.textContent = p.text || ''; render(); updateTools(); save();
     }
   }
@@ -8332,11 +8349,26 @@ function rsHydrate(root){
 /* entrega do jogador (ou, no fim do tempo, do que já estava feito) */
 function rsSubmit(auto){
   if (!G || G.mode !== 'rabisco' || G.phase !== 'step' || !rsMine() || G.done[myId()]) return;
-  if (G.step % 2){ const d = rsPack(); if (auto && !(d.strokes || []).length) return; act({t:'rsDraw', d}); }
+  let a;
+  if (G.step % 2){ const d = rsPack(); if (auto && !(d.strokes || []).length) return; a = {t:'rsDraw', d}; }
   else { const i = document.getElementById('rsGuess'), v = i ? i.value.trim() : '';
     if (!v && !auto){ toast('Escreva um palpite, mesmo que pareça bobo'); return; }
-    MV.rsGuessTxt = {k: G.round + '.' + G.step, v}; act({t:'rsGuess', x: v}); }
+    MV.rsGuessTxt = {k: G.round + '.' + G.step, v}; rsSaveGuess(); a = {t:'rsGuess', x: v}; }
+  // convidado: guarda a entrega até o anfitrião confirmar (a conexão pode cair no meio do caminho)
+  if (NET.role === 'guest') MV.rsPend = {r: G.round, s: G.step, a, n: 0};
+  act(a);
 }
+/* a entrega some do "pendente" quando o anfitrião confirma; se não confirmou, reenvia (o anfitrião ignora repetidas) */
+setInterval(() => {
+  const p = MV.rsPend; if (!p) return;
+  if (!G || G.mode !== 'rabisco' || G.phase !== 'step' || G.round !== p.r || G.step !== p.s || G.done[myId()] || p.n >= 8 || NET.role !== 'guest'){ MV.rsPend = null; return; }
+  if (NET.host && NET.host.open === false) return;
+  p.n++; act(p.a);
+}, 3000);
+/* o palpite que está sendo escrito sobrevive a recarregar a página */
+function rsSaveGuess(){ try{ if (MV.rsGuessTxt && MV.rsGuessTxt.v) localStorage.setItem('lousa.rsg', JSON.stringify(Object.assign({code: NET.code || '', t: Date.now()}, MV.rsGuessTxt))); else localStorage.removeItem('lousa.rsg'); }catch(_){} }
+try{ const g = JSON.parse(localStorage.getItem('lousa.rsg') || 'null'); if (g && Date.now() - g.t < 30 * 60e3) MV.rsGuessTxt = {k: g.k, v: g.v, code: g.code}; }catch(_){}
+modeEl.addEventListener('input', e => { if (e.target.id === 'rsGuess' && G && G.mode === 'rabisco'){ MV.rsGuessTxt = {k: G.round + '.' + G.step, v: e.target.value}; rsSaveGuess(); } });
 function rsTimeUp(){
   if (!G || G.mode !== 'rabisco' || G.phase !== 'step') return;
   const st = G.step, r = G.round;   // fixa o passo antes: entregar pode fechar a página na hora, e o prazo é da página que acabou
