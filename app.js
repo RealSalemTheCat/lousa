@@ -2445,7 +2445,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 94')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 95')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -7038,8 +7038,10 @@ function createRoomOnline(restore){
   if (restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
     NET.banned = new Set(restore.banned || []); G = restore.G || null; NET.feed = [];
+    if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
     pushRoster(); renderMode(); armBack();
     toast(`Sala ${code} reaberta. Quem estava nela volta sozinho`);
+    if (G && G.mode === 'rabisco') setTimeout(() => netBroadcast({k:'rsback'}), 2500);
     hostAnnounce(code);
     return;
   }
@@ -7262,12 +7264,14 @@ document.addEventListener('visibilitychange', () => {
 });
 const SESS = TV.on ? 'lousa.tvsess' : 'lousa.sess';
 function saveSess(o){ try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
-function clearSess(){ try{ localStorage.removeItem(SESS); }catch(_){} }
+function clearSess(){ try{ localStorage.removeItem(SESS); localStorage.removeItem('lousa.rsd'); }catch(_){} }
 let hostSaveT = 0;
 function saveHostSess(){
   if (NET.role !== 'host' || NET.mode !== 'online') return;
   clearTimeout(hostSaveT);
   hostSaveT = setTimeout(() => saveSess({role:'host', code: NET.code, tvr: TVR.id ? {id: TVR.id, key: TVR.key} : null, scores: NET.scores, secret: NET.secret, phase: NET.phase, banned: [...(NET.banned || [])], G}), 300);
+  // desenhos do Rabisco ficam fora de G (que vai inteiro a cada envio): guardados à parte, só na sessão do anfitrião
+  if (G && G.mode === 'rabisco') setTimeout(() => { try{ localStorage.setItem('lousa.rsd', JSON.stringify({code: NET.code, d: RSD})); }catch(_){} }, 350);
 }
 function guestLost(msg, keepSess){
   if (NET.role !== 'guest') return;
@@ -7302,6 +7306,7 @@ function guestMsg0(m){
   if (m.k === 'lob'){ if (m.who !== myId()) lobAdd(m.id, m.c, m.w, m.p || [], m.n, m.who); return; }
   if (m.k === 'react'){ if (m.id !== myId()) floatReact(NET.roster.find(r => r.id === m.id), m.e); return; }
   if (m.k === 'rsd'){ RSD[m.key] = m.d; if (G && G.mode === 'rabisco') renderMode(); return; }
+  if (m.k === 'rsback'){ if (G && G.mode === 'rabisco' && Object.keys(RSD).length) act({t:'rsPut', all: RSD}); return; }
   if (m.k === 'rsdall'){ Object.assign(RSD, m.all || {}); if (G && G.mode === 'rabisco') renderMode(); return; }
   if (m.k === 'gs'){ G = m.g; renderMode(); renderScoreTag(); if (win === 'room') syncSheet(); return; }
   if (m.k === 'fishmsg'){ setTimeout(() => fishToast(m.f), 300); return; }
@@ -8158,6 +8163,7 @@ function rsWatch(){
 function rsAct(from, a, host){
   const c = G.cfg, n = gPlayers().length;
   if (a.t === 'rsNeed'){ rsSendAll(from); return; }
+  if (a.t === 'rsPut'){ let n = 0; for (const k in (a.all || {})) if (!RSD[k]){ const d = rsClean(a.all[k]); if (d){ RSD[k] = d; n++; } } if (n){ rsSendAll(); saveHostSess(); renderMode(); } return; }
   if (a.t === 'cfg' && host && G.phase === 'setup'){
     const k = a.k; if (!(k in RS_DEF)) return;
     const ok = {src: v => v === 'cards' || v === 'bag', pick: v => v === 'dice' || v === 'choose', score: v => ['comp', 'friend', 'none'].includes(v), revBy: v => v === 'owner' || v === 'host', own: v => typeof v === 'boolean'}[k];
