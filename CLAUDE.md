@@ -36,6 +36,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - Pontos: competitiva (automática por `rsSame`, o dono/anfitrião ajusta), amistosa (favoritos) ou sem pontos.
 - **Identidade do caderno**: cada caderno tem uma cor com nome (`RS_NBC`, `rsNbC`/`rsNbName`/`rsNbTag`), mostrada como aramezinho no cartão da palavra, na tela do palpite e nos cartões da revelação. O prazo de uma página é da página que acabou: em `rsTimeUp` fixe `G.step` **antes** de entregar (entregar pode avançar o passo na hora).
 - **Tamanho dos desenhos**: use container query (`container-type:size` + `min(100cqw, 100cqh*var(--ar))`) para o desenho ocupar o espaço que sobra sem achatar nem vazar.
+- **Quedas e reconexão**: o fim da página é uma hora absoluta (`G.tEnd`, `rsTimerSync`): quem volta refaz a conta e, se o prazo passou com o anfitrião fora, a página fecha. O convidado guarda a entrega pendente (`MV.rsPend`) e reenvia a cada 3 s até o anfitrião confirmar (o anfitrião ignora repetidas). O desenho em andamento (`lousa.rsbk`) e o palpite digitado (`lousa.rsg`) sobrevivem a recarregar a página.
 - **Sem balões durante o desenho** (`balloon` retorna se `rsDrawing()`); o cartão da palavra esmaece enquanto o dedo está na lousa (`body.rsink`).
 
 ## Design: regras já decididas
