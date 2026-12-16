@@ -2456,7 +2456,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 100')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 101')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4565,13 +4565,15 @@ function cxMatchFan(cur, who){
   let wd = null; if (comp){ wd = add(document.createElement('div')); wd.className = 'cxfw'; wd.textContent = cur.t; }
   const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
   const sp = Math.min(12, 36 / Math.max(1, m - 1)), sc = m <= 2 ? .96 : m === 3 ? .86 : m === 4 ? .84 : m === 5 ? .78 : m === 6 ? .72 : .66;
-  const step = m < 2 ? 0 : Math.min(104, (W - 76 - cw * sc) / (m - 1));
-  // leque cheio: a carta da direita cobre o lado direito da anterior; avatar e nome ficam na faixa da esquerda, que aparece
-  if (m >= 5) cards.forEach((c, i) => { if (i === m - 1) return;
-    const vw = Math.max(40, step / sc * .9), sp = c.querySelector(':scope > span:not(.mav)'); c.style.setProperty('--vw', vw.toFixed(1) + 'px');
-    // só o primeiro nome, e a letra encolhe até caber na faixa (sem passar de um mínimo legível)
-    const fn = gName(shown[i]).trim().split(/\s+/)[0], L = [...fn].length;
-    if (sp){ sp.textContent = fn; sp.style.fontSize = Math.max(10, Math.min(14, (vw - 14) / (L * .68))).toFixed(1) + 'px'; } });
+  // com 5 ou mais, a largura da carta acompanha o passo do leque (só uma beirada de uma sob a outra)
+  const step = m < 2 ? 0 : m >= 5 ? Math.min(104, (W - 76 - 10 * sc) / m) : Math.min(104, (W - 76 - cw * sc) / (m - 1));
+  const cwN = Math.min(cw, step / sc + 10);
+  // leque cheio: as cartas ficam mais estreitas, quase sem se cobrir, e o conteúdo continua centralizado como na carta normal
+  if (m >= 5) cards.forEach((c, i) => {
+    c.style.width = cwN.toFixed(1) + 'px'; c.style.marginLeft = (-cwN / 2).toFixed(1) + 'px';
+    // só o primeiro nome, e a letra encolhe até caber na carta (sem passar de um mínimo legível)
+    const sp = c.querySelector(':scope > span:not(.mav)'), fn = gName(shown[i]).trim().split(/\s+/)[0], L = [...fn].length;
+    if (sp){ sp.textContent = fn; sp.style.fontSize = Math.max(9, Math.min(14, (cwN - 10) / (L * .64))).toFixed(1) + 'px'; } });
   // a escala gira em torno de um ponto bem abaixo da carta (para o leque): compensa a descida
   const dy = -(1 - sc) * (comp ? 88 * 1.6 : 112 * 1.4);
   const pos = i => ({x: (i - (m - 1) / 2) * step, r: (i - (m - 1) / 2) * sp, y: Math.abs(i - (m - 1) / 2) * 6 + dy});
