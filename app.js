@@ -2456,7 +2456,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 97')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 98')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';

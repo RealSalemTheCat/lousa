@@ -1,5 +1,5 @@
 // Lousa: guarda o app e as fontes para funcionar sem internet
-const VERSION = 'lousa-v97';
+const VERSION = 'lousa-v98';
 const SHELL = ['./', './index.html', './app.css', './app.js', './vendor/qrcode.js', './vendor/trystero.js', './vendor/jsqr.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
