@@ -34,6 +34,8 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Cada um fica com o próprio celular**: os cadernos viajam pelo app. Nunca peça para "passar o celular".
 - **Revelação em cartões** (`reveal`): `G.ri = -1` é a escolha de qual caderno abrir (`rsPick`, quem escolhe é `rsChooser()`: dono do anterior ou anfitrião; sobrando um só, abre sozinho). Num caderno, `G.rp`: 0 = verso, 1..S+1 = um cartão por vez (`rsSeq()`: páginas e a palavra secreta **no fim**, ou no começo com `cfg.wordAt`), S+2 = **conferência dos pontos** (cada linha mostra o motivo, `rsScore().why`; anfitrião/dono tocam no ponto para dar ou tirar, `rsJudge`). Virar cartão = o antigo gira até 90° (`rsGhostPrep` guarda uma cópia com o canvas) e o novo desabrocha (`rsFlip`).
 - Pontos: competitiva (automática por `rsSame`, o dono/anfitrião ajusta), amistosa (favoritos) ou sem pontos.
+- **Identidade do caderno**: cada caderno tem uma cor com nome (`RS_NBC`, `rsNbC`/`rsNbName`/`rsNbTag`), mostrada como aramezinho no cartão da palavra, na tela do palpite e nos cartões da revelação. O prazo de uma página é da página que acabou: em `rsTimeUp` fixe `G.step` **antes** de entregar (entregar pode avançar o passo na hora).
+- **Tamanho dos desenhos**: use container query (`container-type:size` + `min(100cqw, 100cqh*var(--ar))`) para o desenho ocupar o espaço que sobra sem achatar nem vazar.
 - **Sem balões durante o desenho** (`balloon` retorna se `rsDrawing()`); o cartão da palavra esmaece enquanto o dedo está na lousa (`body.rsink`).
 
 ## Design: regras já decididas

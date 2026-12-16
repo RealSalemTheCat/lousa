@@ -1268,6 +1268,7 @@ drawCv.addEventListener('pointerdown', e => {
     openRing(dlpXY[0], dlpXY[1], 'draw', pid); dlpXY = null;
   }, 480);
   try{ drawCv.setPointerCapture(e.pointerId); }catch(_){}
+  pkTap = dpPeek ? {id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false} : null;
   if (dpPeek){ dpPeek = false; placePanel(true); }
   const p = P(), tool = S.ui.tool;
   ghostPanel(true);
@@ -1297,7 +1298,9 @@ function addPoint(ev){
   const l = cur.p[cur.p.length-1];
   if (!l || Math.hypot(pt[0]-l[0], pt[1]-l[1]) >= 1) cur.p.push(pt);
 }
+let pkTap = null;   // toque que só serviu para recolher o painel aberto: não vira ponto nem risco
 drawCv.addEventListener('pointermove', e => {
+  if (pkTap && e.pointerId === pkTap.id && Math.hypot(e.clientX - pkTap.x, e.clientY - pkTap.y) > 8) pkTap.moved = true;
   if (dlpXY && Math.hypot(e.clientX - dlpXY[0], e.clientY - dlpXY[1]) > 8) cancelDrawHold();
   if (delAct && e.pointerId === delAct.id){ const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const ev of (evs.length ? evs : [e])) deleteAt(toRef(ev)); return; }
   if (fillPend && e.pointerId === fillPend.id && Math.hypot(e.clientX - fillPend.clientX, e.clientY - fillPend.clientY) > 12) fillPend = null;
@@ -1312,6 +1315,14 @@ drawCv.addEventListener('pointermove', e => {
 const endStroke = e => {
   cancelDrawHold();
   clearInterval(sprayT);
+  const pk = pkTap && e.pointerId === pkTap.id ? pkTap : null; if (pk) pkTap = null;
+  const justDismiss = !!pk && !pk.moved && e.timeStamp - pk.t < 450 && e.type === 'pointerup';
+  if (justDismiss){
+    const p = P();
+    if (fillPend && e.pointerId === fillPend.id){ fillPend = null; ghostPanel(false); return; }
+    if (delAct && e.pointerId === delAct.id){ [...delAct.items].sort((a, b) => a[0] - b[0]).forEach(([i, st]) => p.strokes.splice(Math.min(i, p.strokes.length), 0, st)); delAct = null; ghostPanel(false); render(); return; }
+    if (cur && e.pointerId === cur.id){ const i = p.strokes.indexOf(cur); if (i >= 0) p.strokes.splice(i, 1); cur = null; ghostPanel(false); render(); return; }
+  }
   if (fillPend && e.pointerId === fillPend.id){
     const pt = toRef(fillPend); fillPend = null; ghostPanel(false);
     if (e.type === 'pointerup') doFill(pt);
@@ -2445,7 +2456,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 96')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 97')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8048,6 +8059,10 @@ const RS_DEF = {src:'cards', pick:'dice', rounds:3, dt:60, gt:0, score:'comp', b
 const RS_WORDS = ('Zumbi,Pega-pega,Pizza,Foguete,Sereia,Vampiro,Churrasco,Sorvete,Balão,Castelo,Dinossauro,Robô,Piscina,Guarda-chuva,Violão,Bicicleta,Tubarão,Fantasma,Elefante,Girafa,Pirata,Palhaço,Astronauta,Bruxa,Dragão,Unicórnio,Árvore de Natal,Papai Noel,Boneco de neve,Moinho de vento,Farol,Ponte,Pirâmide,Torre Eiffel,Cristo Redentor,Pão de Açúcar,Carnaval,Samba,Feijoada,Brigadeiro,Coxinha,Pastel,Açaí,Churros,Hambúrguer,Cachorro-quente,Macarrão,Sushi,Taco,Bolo de aniversário,Pipoca,Algodão doce,Melancia,Banana,Abacaxi,Morango,Cenoura,Milho,Cogumelo,Girassol,Rosa,Cacto,Palmeira,Arco-íris,Relâmpago,Tornado,Vulcão,Cachoeira,Ilha deserta,Deserto,Iglu,Cabana,Barraca de camping,Fogueira,Lanterna,Mochila,Mapa do tesouro,Baú,Âncora,Submarino,Barco a vela,Jangada,Helicóptero,Balão de ar quente,Skate,Patins,Prancha de surfe,Esqui,Futebol,Basquete,Vôlei,Boliche,Xadrez,Dominó,Baralho,Quebra-cabeça,Pião,Pipa,Ioiô,Bambolê,Pula-corda,Escorregador,Gangorra,Balanço,Carrossel,Roda-gigante,Montanha-russa,Circo,Mágico,Cartola,Coelho,Pato,Galinha,Porco,Vaca,Cavalo,Ovelha,Cabra,Burro,Macaco,Gorila,Leão,Tigre,Urso,Panda,Canguru,Coala,Camelo,Zebra,Hipopótamo,Rinoceronte,Crocodilo,Cobra,Tartaruga,Sapo,Jacaré,Camaleão,Polvo,Caranguejo,Estrela-do-mar,Baleia,Golfinho,Pinguim,Coruja,Papagaio,Flamingo,Beija-flor,Águia,Morcego,Aranha,Borboleta,Abelha,Formiga,Joaninha,Minhoca,Caracol,Lagosta,Peixe-palhaço,Cavalo-marinho,Ornitorrinco,Preguiça,Tamanduá,Tatu,Onça,Capivara,Arara,Tucano,Boto,Saci,Curupira,Iara,Lobisomem,Mula sem cabeça,Chapeuzinho Vermelho,Cinderela,Branca de Neve,Rapunzel,Pinóquio,Peter Pan,Aladdin,Gênio da lâmpada,Tapete voador,Rei,Rainha,Princesa,Cavaleiro,Espada,Escudo,Arco e flecha,Capacete,Armadura,Coroa,Trono,Varinha mágica,Poção,Caldeirão,Vassoura,Corvo,Gato preto,Abóbora,Esqueleto,Caveira,Múmia,Casa mal-assombrada,Cemitério,Lápide,Teia de aranha,Morcego,Médico,Enfermeira,Dentista,Bombeiro,Policial,Padeiro,Cozinheiro,Garçom,Jardineiro,Pescador,Fazendeiro,Pedreiro,Carteiro,Professor,Cantor,Dançarino,Palhaço de circo,Detetive,Ladrão,Super-herói,Ninja,Cowboy,Sumô,Gladiador,Viking,Faraó,Índio,Esquimó,Camponês,Sol,Lua,Estrela cadente,Planeta,Saturno,Eclipse,Disco voador,Alienígena,Satélite,Telescópio,Constelação,Nuvem,Chuva,Neve,Furacão,Terremoto,Enchente,Incêndio,Raio,Vento,Geada,Orvalho,Escova de dentes,Pente,Espelho,Chuveiro,Banheira,Privada,Sabonete,Toalha,Chinelo,Meia furada,Cueca,Gravata,Óculos,Relógio,Anel,Colar,Chapéu,Boné,Bota,Salto alto,Mala,Carteira,Chave,Cadeado,Porta,Janela,Escada,Elevador,Telhado,Chaminé,Lareira,Sofá,Cama,Berço,Travesseiro,Cobertor,Despertador,Abajur,Ventilador,Geladeira,Fogão,Micro-ondas,Liquidificador,Torradeira,Panela de pressão,Frigideira,Colher,Garfo,Faca,Prato,Copo,Garrafa,Xícara,Bule,Rolo de macarrão,Ralador,Abridor de latas,Saca-rolhas,Vassoura de palha,Balde,Mangueira,Regador,Pá,Enxada,Carrinho de mão,Martelo,Serra,Chave de fenda,Alicate,Furadeira,Escada de pedreiro,Trator,Caminhão,Ônibus,Trem,Metrô,Avião,Navio,Motocicleta,Táxi,Carro de bombeiro,Ambulância,Carroça,Trenó,Patinete,Triciclo,Semáforo,Placa de pare,Pedágio,Posto de gasolina,Estacionamento,Aeroporto,Rodoviária,Hospital,Escola,Biblioteca,Museu,Cinema,Teatro,Estádio,Academia,Supermercado,Feira,Padaria,Açougue,Farmácia,Banco,Igreja,Cadeia,Zoológico,Aquário,Parque de diversões,Praia,Guarda-sol,Cadeira de praia,Boia,Castelo de areia,Mergulho,Pescaria,Piquenique,Churrasqueira,Rede de dormir,Violino,Piano,Bateria,Guitarra,Tambor,Flauta,Trombeta,Sanfona,Pandeiro,Microfone,Fone de ouvido,Televisão,Controle remoto,Videogame,Computador,Celular,Selfie,Foto,Câmera,Filme,Pipoca de cinema,Palco,Ingresso,Festa de aniversário,Casamento,Formatura,Natal,Ano-Novo,Páscoa,Festa junina,Fogos de artifício,Bandeirinha,Pescaria de prenda,Quadrilha,Fantasia,Máscara,Confete,Serpentina,Piñata,Presente,Cartão,Beijo,Abraço,Coração partido,Aperto de mão,Cócegas,Bocejo,Espirro,Soluço,Ronco,Pesadelo,Sonho,Mergulhar,Escalar,Pular corda,Dançar,Cozinhar,Pescar,Voar,Nadar,Surfar,Esquiar,Correr,Dormir,Chorar,Rir,Cantar,Escovar os dentes,Tomar banho,Lavar louça,Varrer,Regar plantas,Passear com o cachorro,Soltar pipa,Jogar bola,Fazer careta,Tirar foto').split(',').map(s => s.trim()).filter((s, i, a) => s && a.indexOf(s) === i);
 /* desenhos ficam fora de G (G é espalhado inteiro a cada mudança): chave "rodada.caderno.página" */
 const RSD = {};
+const RS_NBC = [['vermelho','#e5484d'],['laranja','#f08a24'],['amarelo','#e7b416'],['verde','#2fa84f'],['azul','#2f7de1'],['roxo','#8b5cf6'],['rosa','#e5539b'],['turquesa','#12a594'],['marrom','#9a6b43'],['cinza','#7d8590'],['lima','#8ab81f'],['ciano','#2aa7d8']];
+const rsNbC = i => RS_NBC[((i % RS_NBC.length) + RS_NBC.length) % RS_NBC.length][1];
+const rsNbName = i => `${RS_NBC[((i % RS_NBC.length) + RS_NBC.length) % RS_NBC.length][0]}${i >= RS_NBC.length ? ' ' + (Math.floor(i / RS_NBC.length) + 1) : ''}`;
+const rsNbTag = i => `<span class="rsnb" style="--nb:${rsNbC(i)}"><i></i>Caderno ${rsNbName(i)}</span>`;
 const RS_COLS = ['#1b1b1f', '#e5484d', '#2f7de1', '#2fa84f', '#f5a524'], RS_OKC = new Set([...RS_COLS, '#ffffff']);
 const rsBot = id => String(id).startsWith('bot-');
 const rsShuf = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
@@ -8291,7 +8306,8 @@ function rsBanner(){
   const nb = G.nb[rsNbOf(myId(), G.step)], prev = G.step > 1 && nb ? nb.pg[G.step - 2] : null, w = G.step === 1 ? nb.w : (prev && prev.t) || '';
   const on = G.order.filter(gOnline), d = on.filter(id => G.done[id]).length;
   let el = document.getElementById('rsBanner'); if (!el){ el = document.createElement('div'); el.id = 'rsBanner'; board.appendChild(el); }
-  const h = `<small>${G.step === 1 ? (G.shift ? 'Desenhe esta palavra' : 'Desenhe a sua palavra') : 'Desenhe este palpite'} · página ${G.step} de ${G.S}</small><b>${w ? esc(w) : 'Desenhe o que quiser'}</b><span>${d} de ${on.length} ${d === 1 ? 'pronto' : 'prontos'}</span>`;
+  const ni = rsNbOf(myId(), G.step); el.style.setProperty('--nb', rsNbC(ni));
+  const h = `<small>${G.step === 1 ? (G.shift ? 'Desenhe esta palavra' : 'Desenhe a sua palavra') : 'Desenhe este palpite'} · página ${G.step} de ${G.S}</small><b>${w ? esc(w) : 'Desenhe o que quiser'}</b><span>caderno ${rsNbName(ni)} · ${d} de ${on.length} ${d === 1 ? 'pronto' : 'prontos'}</span>`;
   if (el.innerHTML !== h) el.innerHTML = h;
 }
 /* um desenho recebido vira miniatura (a mesma peça das galerias da lousa) */
@@ -8314,8 +8330,9 @@ function rsSubmit(auto){
 }
 function rsTimeUp(){
   if (!G || G.mode !== 'rabisco' || G.phase !== 'step') return;
+  const st = G.step, r = G.round;   // fixa o passo antes: entregar pode fechar a página na hora, e o prazo é da página que acabou
   rsSubmit(true);
-  if (NET.role === 'host'){ const st = G.step, r = G.round; setTimeout(() => { if (G && G.mode === 'rabisco' && G.phase === 'step' && G.step === st && G.round === r){ rsAdvance(); gPush(); } }, 2600); }
+  if (NET.role === 'host'){ setTimeout(() => { if (G && G.mode === 'rabisco' && G.phase === 'step' && G.step === st && G.round === r){ rsAdvance(); gPush(); } }, 2600); }
 }
 /* ---- telas ---- */
 const rsAv = (id, extra) => avChip(id, extra);
@@ -8399,7 +8416,7 @@ function rsDealHTML(){
 }
 function rsStepHTML(){
   const host = NET.role === 'host', me = myId(), s = G.step, dr = s % 2 === 1, nbi = rsNbOf(me, s);
-  const head = rsHead(dr ? 'Desenhe' : 'Adivinhe', `página ${s} de ${G.S}`);
+  const head = rsHead(dr ? 'Desenhe' : 'Adivinhe', `página ${s} de ${G.S}${nbi >= 0 ? ' · caderno ' + rsNbName(nbi) : ''}`);
   if (nbi < 0) return `${head}<div class="mb mcenter"><div class="mstate"><b>A rodada já começou</b><span>Você entra na próxima. Enquanto isso, acompanhe a mesa.</span></div><div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>`;
   const nb = G.nb[nbi], done = !!G.done[me], prev = s > 1 ? nb.pg[s - 2] : null;
   const prompt = s === 1 ? nb.w : (prev && prev.t) || '';
@@ -8413,9 +8430,9 @@ function rsStepHTML(){
   }
   if (dr) return `${head}<div class="mb mcenter"><div class="mstate"><b>Desenhe na lousa</b><span>A tela de desenho já está aberta.</span></div></div>`;
   const dk = rsKey(nbi, s - 1);
-  return `${head}<div class="mb rsdraw">
-    <div class="rsprompt"><small>O que é este desenho?</small><b>${prev && prev.skip ? 'Ninguém desenhou: invente!' : 'Dê o seu palpite'}</b></div>
-    ${rsMini(dk, 'wipe')}
+  return `${head}<div class="mb rsdraw" style="--nb:${rsNbC(nbi)}">
+    <div class="rsprompt">${rsNbTag(nbi)}<small>O que é este desenho?</small><b>${prev && prev.skip ? 'Ninguém desenhou: invente!' : 'Dê o seu palpite'}</b></div>
+    <div class="rsdw" data-k="dw">${rsMini(dk, 'wipe')}</div>
     <form class="rsbag" id="rsGuessForm" autocomplete="off"><input id="rsGuess" maxlength="60" placeholder="Escreva o seu palpite" value="${esc(MV.rsGuessTxt && MV.rsGuessTxt.k === G.round + '.' + G.step ? MV.rsGuessTxt.v : '')}" enterkeyhint="send"></form>
     <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
     <div class="mf"><button class="nbtn pri press" data-rs="submit">Pronto</button></div>`;
@@ -8433,7 +8450,7 @@ function rsPickHTML(){
   const N = G.order.length, rd = G.rdone || [], ch = rsChooser(), mine = NET.role === 'host' || ch === myId();
   return `${mHead('Quem mostra agora?', `rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`)}<div class="mb mcenter">
     <div class="rspickg" data-k="pg">${G.nb.map((nb, i) => { const done = rd.includes(i), sc = done ? rsScore(nb) : null;
-      return `<button class="rsnbk press ${done ? 'done' : ''}" data-k="n${i}" data-rs="pick" data-i="${i}" ${mine && !done ? '' : 'disabled'}>${avChip(nb.o)}<b>${esc(gName(nb.o))}</b><small>${done ? (sc.fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small>${done ? `<i class="rsnbk-ok">${svg(RS_I.check, 2.4)}</i>` : ''}</button>`; }).join('')}</div>
+      return `<button class="rsnbk press ${done ? 'done' : ''}" style="--nb:${rsNbC(i)}" data-k="n${i}" data-rs="pick" data-i="${i}" ${mine && !done ? '' : 'disabled'}>${avChip(nb.o)}<b>${esc(gName(nb.o))}</b><small>${done ? (sc.fin ? 'voltou certa' : 'se perdeu') : 'caderno ' + rsNbName(i)}</small>${done ? `<i class="rsnbk-ok">${svg(RS_I.check, 2.4)}</i>` : ''}</button>`; }).join('')}</div>
     <div class="f-sub">${mine ? 'Escolha de quem é o próximo caderno a abrir.' : `${esc(gName(ch))} escolhe o próximo caderno.`}</div></div>
     <div class="mf"><span class="mwait">${mine ? 'Toque num caderno' : 'Aguarde a escolha'}</span></div>`;
 }
@@ -8460,13 +8477,13 @@ function rsRevHTML(){
   const left = N - rd.length - 1;
   const strip = `<div class="rsstrip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''} ${c === 'w' ? 'wd' : ''}"></i>`).join('')}</div>`;
   let stage;
-  if (rp === 0) stage = `<div class="rscard back" data-k="card" data-cid="${G.ri}.0"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${own}</b><small>${S} ${S === 1 ? 'página' : 'páginas'} para descobrir</small></div>`;
+  if (rp === 0) stage = `<div class="rscard back" data-k="card" data-cid="${G.ri}.0"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${own}</b><small>${rsNbTag(G.ri)} · ${S} ${S === 1 ? 'página' : 'páginas'} para descobrir</small></div>`;
   else if (rp <= T) stage = `<div class="rscard ${cur === 'w' ? 'wd' : nb.pg[cur] && nb.pg[cur].k === 'd' ? 'dr' : 'gs'}" data-k="card" data-cid="${G.ri}.${rp}">${rsFaceHTML(nb, cur)}</div>`;
   else stage = rsVerdictHTML(nb, can);
   const trail = rp >= 2 && rp <= T ? `<div class="rstrail" data-k="trail">${seq.slice(0, rp - 1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
     return `<div class="rstr ${c === 'w' ? 'wd' : ''}" data-k="t${i}">${c === 'w' ? `<span>${esc(nb.w)}</span>` : x && x.k === 'd' ? (x.skip ? '<span><i>em branco</i></span>' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : `<span>${x && x.t ? esc(x.t) : '<i>sem palpite</i>'}</span>`}</div>`; }).join('')}</div>` : '';
   const label = rp === 0 ? 'Virar o primeiro cartão' : rp < T ? 'Virar o próximo cartão' : rp === T ? (G.cfg.score === 'none' ? 'Concluir o caderno' : 'Conferir os pontos') : left <= 0 ? 'Ver o placar' : 'Próximo caderno';
-  return `${mHead(`Caderno de ${own}`, `${rd.length + 1} de ${N} · rodada ${G.round}`)}<div class="mb rsrev">${rp <= T ? strip : ''}<div class="rsstage" data-k="stage">${stage}</div>${trail}</div>
+  return `${mHead(`Caderno de ${own}`, `${rd.length + 1} de ${N} · rodada ${G.round}`)}<div class="mb rsrev" style="--nb:${rsNbC(G.ri)}">${rp <= T ? strip : ''}<div class="rsstage ${rp > T ? 'vd' : ''}" data-k="stage">${stage}</div>${trail}</div>
     <div class="mf">${can ? `${rp > 0 ? '<button class="nbtn press" data-rs="back">Voltar</button>' : ''}<button class="nbtn pri press" data-rs="next">${label}</button>` : `<span class="mwait">${rsCan() ? '' : `${G.cfg.revBy === 'owner' ? own : 'O anfitrião'} ${rp > T ? 'confere os pontos' : 'está virando os cartões'}`}</span>`}</div>`;
 }
 function rsRecapHTML(){
@@ -8586,6 +8603,7 @@ function rsFlip(){
   if (cid === MV.rsCid) return;
   const first = MV.rsCid == null; MV.rsCid = cid;
   if (!S.g.mute && !first) sfx('show');
+  const tr = modeEl.querySelector('.rstrail'); if (tr) tr.scrollLeft = tr.scrollWidth;
   if (!st || !card || !card.animate) return;
   const IN = 'cubic-bezier(.2,1.25,.4,1)';
   if (gh && !first){
