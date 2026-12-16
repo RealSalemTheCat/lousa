@@ -904,7 +904,8 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 @keyframes cxbadge{from{transform:scale(0) rotate(-40deg)}}
 .cxo.vy .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px color-mix(in srgb,var(--ok) 70%,transparent)}
 .cxo.vn .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px color-mix(in srgb,var(--no) 70%,transparent)}
-.cxo .pip{position:absolute;left:50%;bottom:100%;margin-bottom:2px;font:800 12px var(--uif);color:var(--ok);white-space:nowrap;pointer-events:none;transform:translateX(-50%);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.cxo .pip{position:absolute;left:50%;top:50%;z-index:3;padding:2px 6px;border-radius:8px;font:800 11.5px/1.1 var(--uif);background:var(--ok);color:#0c2a19;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.cxo .pip.m{background:linear-gradient(180deg,#ffe486,#ffc53d);color:#3a2205}
 .cxo.vy::after{content:'✓';background:var(--ok);color:#0c2a19}
 .cxo.vn::after{content:'✕';background:var(--no);color:#2a0c0c}
 .cxo.va::after{content:'🎤';background:var(--panel2);font-size:8px}
@@ -2418,7 +2419,7 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 .gp-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 12px}
 .gp-h b{font:800 22px/1.1 'Bricolage Grotesque',var(--uif)}.gp-h span{font:700 12px var(--uif);color:var(--acc-tx)}
 .gpick{display:flex;flex-direction:column;gap:12px}
-.g-stop{--g1:#ff5470;--g2:#ffad2a}.g-fluxo{--g1:#3fb6ff;--g2:#3fd3c6}
+.g-stop{--g1:#ff5470;--g2:#ffad2a}.g-free{--g1:#4cc98f;--g2:#c8e86a}.g-fluxo{--g1:#3fb6ff;--g2:#3fd3c6}
 .g-con{--g1:#b993ff;--g2:#ffc53d;--x0:#ff6b7d;--x1:#ffc53d;--x2:#efe9dd;--x3:#3fd3c6;--x4:#b993ff}
 .mcard.gcard{display:flex;align-items:center;gap:6px;min-height:124px;padding:16px 10px 16px 16px;border-radius:24px;overflow:hidden;
   background:radial-gradient(120% 150% at 100% 0%,color-mix(in srgb,var(--g1) 34%,transparent),transparent 62%),radial-gradient(90% 120% at 0% 110%,color-mix(in srgb,var(--g2) 20%,transparent),transparent 60%),var(--panel2);
@@ -2441,10 +2442,12 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 .gcard .gc-art .lg-lets{transform:scale(.72) rotate(3deg)}
 .gcard .gc-now{position:absolute;right:12px;top:10px;font:800 10.5px var(--uif);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:8px;background:var(--g1);color:#160f1e}
 .mcard.gcard:disabled{opacity:.6}
-.mcard.gfree{margin-top:12px;align-items:center;padding:12px 13px;border-radius:18px;background:transparent;border-style:dashed}
-.mcard.gfree svg{width:22px;height:22px;margin:0;color:var(--tx3)}
 .mcard.gcard.armed{border-color:#ff8a4c}
 .gcard .gc-art .lg-fish{width:126px;transform:scale(.74)}
+.gcard .lousa-art{width:104px;height:auto;transform:rotate(-3deg);filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.gpick.ani .lousa-art .lz1{stroke-dasharray:80;animation:lzdraw .9s calc(300ms + var(--i) * 70ms) ease-out backwards}
+.gpick.ani .lousa-art .lz2,.gpick.ani .lousa-art .lz3{animation:lgpop .5s calc(800ms + var(--i) * 70ms) cubic-bezier(.2,1.7,.4,1) backwards;transform-box:fill-box;transform-origin:center}
+@keyframes lzdraw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
 /* a arte de cada jogo usa as cores do próprio jogo (a regra geral dos cartões pintava os ícones com a cor do usuário) */
 .mcard.gcard .gc-art svg{color:inherit;margin:0}
 .mcard.gcard .lg-fish svg{width:100%;height:100%}
@@ -2464,7 +2467,6 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
   .mcard.gcard{min-height:94px;padding:11px 6px 11px 14px}
   .gcard .gc-ic{display:none}
   .gcard .gc-art{height:70px}
-  .mcard.gfree{margin-top:9px;padding:9px 12px}
 }
 /* sorteio em cartas (Conexões) */
 .cxdeal{display:flex;flex-direction:column;justify-content:center;padding:10px 16px 8px}
