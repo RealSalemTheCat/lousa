@@ -9,6 +9,7 @@ run(){ local out; out=$(timeout 300 node "$@" 2>&1 | grep -v -i "websocket\|agen
 run smoke-con.js
 run smoke-stop.js
 run smoke-fluxo.js
+run smoke-rs.js
 run picker.js
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
