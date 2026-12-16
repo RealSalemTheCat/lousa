@@ -73,6 +73,14 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 
 Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações do Conexões" e "Animações da Adedonha". `labRun('match' | 'vote' | 'ok' | 'bad' | 'end' | 'write' | 'letter' | 'stopend')` monta uma sala de mentira e dispara o efeito; uma barra pequena (`labBar`) fica por cima do jogo para repetir. Um modo novo deve ganhar sua seção no laboratório.
 
+## Quedas de conexão (v99)
+
+- **Cronômetro**: `TM.end` é hora de relógio (`Date.now`), nunca `performance.now` (o relógio monotônico para com a tela apagada). Leia o que falta com `tmLeft()`. O anfitrião guarda o cronômetro na sessão (`tmSnap`/`tmRestore`), então recarregar a página não o perde.
+- **Temporizadores do anfitrião que movem a partida** usam `hostLater(fn, ms)` / `hostClear(id)` (guardam a hora de vencimento). Ao voltar ao app, `hostCatchUp()` roda o que já venceu. Não use `setTimeout` puro para avançar a partida.
+- **Ações do convidado** passam por `act()` → fila `OQ` (`oqPush`): numeradas, guardadas em `lousa.outq`, reenviadas a cada 3 s até o anfitrião responder `gak`. O anfitrião não repete número já executado (`gaSeen`) e descarta ação de outra partida (`G.gid`) ou rodada. Ação nova precisa ser idempotente ou aceitar essa dedução; `ans` é "só a última vale" (`OQ_LAST`).
+- **Aviso**: `netStateTick` mostra a faixa `#netStrip` (informação, não botão) só enquanto está sem sinal.
+- `node tests/net-drop.js [cenário]` simula as quedas com dois celulares e um fio falso; `tests/quedas-manual.md` lista o que só aparelho real prova.
+
 ## Testes
 
 - No `file://` o app expõe `window.__ev(expr)`, que avalia código dentro do app (acessa `G`, `act`, `simStart`…).

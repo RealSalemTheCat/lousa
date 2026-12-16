@@ -1701,7 +1701,7 @@ function ringDefs(kind){
 }
 const RING_TITLE = {text:'Atalhos', draw:'Ferramentas', colors:'Cores', shapes:'Formas', erasers:'Apagar', timer:'Cronômetro', react:'Reagir', more:'Mais'};
 function ringTitle(kind){
-  if (kind === 'timer'){ const ms = TM.run ? TM.end - performance.now() : TM.paused ? TM.left : S.g.timerDur*1000; return fmtT(ms) + (TM.paused ? ' · pausado' : ''); }
+  if (kind === 'timer'){ const ms = TM.run ? tmLeft() : TM.paused ? TM.left : S.g.timerDur*1000; return fmtT(ms) + (TM.paused ? ' · pausado' : ''); }
   return RING_TITLE[kind] || 'Ferramentas';
 }
 function buildRing(kind, animate){
@@ -2456,7 +2456,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 98')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 99')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2681,7 +2681,10 @@ addEventListener('resize', () => { document.querySelectorAll('.seg,.tabs').forEa
 
 /* ================= jogo: cronômetro, placar, capa de revelação ================= */
 const timerEl = $('#timer'), tflash = $('#tflash'), coverEl = $('#cover');
+/* TM.end é uma hora de relógio (Date.now) e não de performance.now: o relógio monotônico do celular para quando a tela apaga,
+   então o cronômetro ficava parado durante o sono e a rodada nunca acabava */
 const TM = {end:0, dur:0, run:false, iv:0, lastSec:-1};
+const tmLeft = () => TM.end - Date.now();
 function fmtT(ms){ const s = Math.max(0, Math.ceil(ms/1000)); return Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0'); }
 /* o tempo fica numa linha logo abaixo do nome, no mesmo estilo, com uma ampulheta */
 function placeTimer(pf){
@@ -2707,7 +2710,7 @@ function rimPath(){
   rimEl.querySelectorAll('path').forEach(pa => { pa.setAttribute('d', d); pa.style.strokeWidth = sw; });
 }
 // o quadro muda de tamanho (teclado, girar, janelas): o contorno é refeito no tamanho novo
-if (window.ResizeObserver) new ResizeObserver(() => { rimKey = ''; if (TM.run) rimShow(TM.end - performance.now(), false); else if (TM.paused) rimShow(TM.left, true); }).observe(board);
+if (window.ResizeObserver) new ResizeObserver(() => { rimKey = ''; if (TM.run) rimShow(tmLeft(), false); else if (TM.paused) rimShow(TM.left, true); }).observe(board);
 function rimShow(left, paused){
   frzEl.classList.toggle('on', !!paused);
   const on = tRule('tRim') !== false && (TM.run || TM.paused) && TM.dur > 0;
@@ -2752,7 +2755,7 @@ const setTx = (el, t) => { if (el && el.textContent !== t) el.textContent = t; }
 /* só troca o conteúdo quando ele mudou de fato (refazer igual recriava elementos e reiniciava animações a cada aviso da sala) */
 const setHTML = (el, h) => { if (el && el._h !== h){ el._h = h; el.innerHTML = h; } };
 function tickTimer(){
-  const left = TM.end - performance.now();
+  const left = tmLeft();
   // com a tela de um jogo na frente, o relógio do quadro (escondido atrás) não é atualizado:
   // medir o quadro a cada 200 ms forçava a página inteira a se recalcular e travava o teclado do iPhone
   const covered = document.body.classList.contains('inmode');
@@ -2788,12 +2791,13 @@ function startTimer(ms, fromNet, dur){
   clearInterval(TM.iv); setTimeout(() => { if (G) renderMode(); updateRoomUI(); }, 0);
   if (lockMode) setLock(null);
   TM.paused = false; timerEl.classList.remove('paused');
-  TM.dur = dur || ms; TM.end = performance.now() + ms; TM.run = true; TM.lastSec = -1;
+  TM.dur = dur || ms; TM.end = Date.now() + ms; TM.run = true; TM.lastSec = -1;
   timerEl.hidden = false; timerEl.classList.remove('done', 'hot');
   tickTimer(); TM.iv = setInterval(tickTimer, 200);
   if (!NET.role) roomAwake(true); // a tela não apaga no meio da contagem
   render();
   if (!fromNet && NET.role === 'host') netBroadcast({k:'timer', at: Date.now() + ms, ms, dur: TM.dur});
+  if (NET.role === 'host') saveHostSess();
   if (win) syncSheet();
 }
 function stopTimer(fromNet){
@@ -2804,6 +2808,7 @@ function stopTimer(fromNet){
   // com a tela de um modo na frente, o quadro (escondido atrás dela) é refeito depois que as animações da tela passam
   if (!quiet){ if (document.body.classList.contains('inmode')){ clearTimeout(TM.rT); TM.rT = setTimeout(render, 1400); } else render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'timerStop'});
+  if (NET.role === 'host') saveHostSess();
   if (win) syncSheet();
 }
 function timerDone(){
@@ -2850,13 +2855,13 @@ function cancelTimer(){
 /* soma/subtrai segundos: no tempo correndo, no pausado ou na duração da próxima contagem */
 function adjTimer(sec){
   if (TM.paused){ TM.left = Math.max(1000, TM.left + sec * 1000); TM.dur = Math.max(TM.dur, TM.left); timerEl.querySelector('span').textContent = fmtT(TM.left); if (NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur}); return; }
-  if (TM.run){ const left = TM.end - performance.now(), nl = Math.max(1000, left + sec * 1000); TM.end = performance.now() + nl; TM.dur = Math.max(TM.dur, nl); TM.lastSec = -1; if (NET.role === 'host') netBroadcast({k:'timer', at: Date.now() + nl, ms: nl, dur: TM.dur}); tickTimer(); return; }
+  if (TM.run){ const left = tmLeft(), nl = Math.max(1000, left + sec * 1000); TM.end = Date.now() + nl; TM.dur = Math.max(TM.dur, nl); TM.lastSec = -1; if (NET.role === 'host') netBroadcast({k:'timer', at: Date.now() + nl, ms: nl, dur: TM.dur}); tickTimer(); return; }
   S.g.timerDur = Math.max(10, Math.min(900, S.g.timerDur + sec)); save(); if (win) syncSheet();
 }
 function pauseTimer(ms, fromNet){
   if (!TM.run && !fromNet) return;
   const was = TM.paused;
-  TM.left = ms != null ? ms : TM.end - performance.now(); clearInterval(TM.iv); TM.run = false; TM.paused = true;
+  TM.left = ms != null ? ms : tmLeft(); clearInterval(TM.iv); TM.run = false; TM.paused = true;
   timerEl.hidden = false; timerEl.classList.add('paused'); timerEl.querySelector('span').textContent = fmtT(TM.left); rimShow(TM.left, true);
   if (!timerLine && tRule('tPill') !== false){ timerLine = true; render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur});
@@ -3223,13 +3228,48 @@ const gOnline = id => gPlayers().some(p => p.id === id);
 function gAll(){ return [...new Set([...gPlayers().map(p => p.id), ...Object.keys((G && G.cards) || {}), ...Object.keys((G && G.fish) || {})])]; }
 function avChip(id, extra){ const r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   return `<span class="mav" style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>${extra || ''}`; }
-function act(a){ if (NET.role === 'host') gameAct(myId(), a); else if (NET.role === 'guest') hostSend({k:'ga', a}); }
+function act(a){ if (NET.role === 'host') gameAct(myId(), a); else if (NET.role === 'guest') oqPush(a); }
+/* ---------- fila de ações do convidado: nada some numa queda ----------
+   Cada ação do jogo ganha um número, fica guardada (também no celular, para sobreviver a recarregar a página) e é reenviada
+   até o anfitrião confirmar (gak). O anfitrião guarda os números já executados e confirma de novo sem repetir: seguro para
+   votos e outras ações de "liga/desliga". Respostas ('ans') são estado: só a mais nova precisa chegar. */
+const OQ = {sid: uid().slice(0, 8), n: 0, q: [], iv: 0, sentAt: 0}, OQ_KEY = 'lousa.outq', OQ_TTL = 10 * 60e3;
+const OQ_LAST = new Set(['ans']);
+function oqSave(){ try{ if (OQ.q.length) localStorage.setItem(OQ_KEY, JSON.stringify({code: NET.code || '', id: myId(), sid: OQ.sid, n: OQ.n, q: OQ.q})); else localStorage.removeItem(OQ_KEY); }catch(_){} }
+function oqLoad(){
+  try{ const o = JSON.parse(localStorage.getItem(OQ_KEY) || 'null');
+    if (o && o.code === (NET.code || '') && o.id === myId() && Array.isArray(o.q)){ OQ.sid = o.sid; OQ.n = o.n || 0; OQ.q = o.q.filter(x => Date.now() - x.at < OQ_TTL); }
+  }catch(_){}
+}
+function oqClear(){ OQ.q = []; try{ localStorage.removeItem(OQ_KEY); }catch(_){} }
+function oqPush(a){
+  if (OQ_LAST.has(a.t)) OQ.q = OQ.q.filter(x => x.a.t !== a.t);
+  OQ.q.push({n: ++OQ.n, a, gid: G && G.gid || 0, r: G ? G.round : null, at: Date.now()}); oqSave();
+  oqFlush(true);
+}
+/* a conexão está de pé? (ouviu o anfitrião há pouco) */
+const netUp = () => !!(NET.host && NET.host.open && navigator.onLine !== false && Date.now() - (NET.hostSeen || 0) < 13000);
+function oqFlush(fresh){
+  if (NET.role !== 'guest' || !OQ.q.length){ clearInterval(OQ.iv); OQ.iv = 0; return; }
+  OQ.q = OQ.q.filter(x => Date.now() - x.at < OQ_TTL);
+  if (!OQ.iv) OQ.iv = setInterval(() => oqFlush(), 3000);
+  const t = Date.now();
+  // ação nova sai na hora; o reenvio só repete o que ficou sem resposta há mais de 2,5 s
+  OQ.q.forEach(x => { if (fresh ? !x.s : (netUp() && t - (x.s || 0) > 2500)){ x.s = t; hostSend({k:'ga', a: x.a, n: x.n, sid: OQ.sid, gid: x.gid, r: x.r}); } });
+  if (!OQ.q.length){ clearInterval(OQ.iv); OQ.iv = 0; oqSave(); }
+}
+function oqAck(m){ if (m.sid !== OQ.sid) return; const k = OQ.q.length; OQ.q = OQ.q.filter(x => x.n !== m.n); if (OQ.q.length !== k) oqSave(); if (!OQ.q.length){ clearInterval(OQ.iv); OQ.iv = 0; } }
+/* anfitrião: números já executados por jogador (para não repetir um voto reenviado) */
+const GAS = new Map();
+function gaSeen(id, sid, n){ let e = GAS.get(id); if (!e || e.sid !== sid){ e = {sid, ns: new Set()}; GAS.set(id, e); } if (e.ns.has(n)) return true; e.ns.add(n); if (e.ns.size > 200){ e.ns.delete(e.ns.values().next().value); } return false; }
+function gaSeenSnap(){ const o = {}; GAS.forEach((e, id) => { o[id] = {sid: e.sid, ns: [...e.ns].slice(-60)}; }); return o; }
+function gaSeenLoad(o){ GAS.clear(); for (const id in (o || {})) GAS.set(id, {sid: o[id].sid, ns: new Set(o[id].ns || [])}); }
 function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
 
 function startMode(kind){
   if (NET.role !== 'host') return;
   // nada do jogo anterior pode continuar correndo (cronômetro, temporizadores do Conexões)
-  if (G){ if (TM.run) stopTimer(); clearTimeout(cxT); MV.cxadj = false; }
+  if (G){ if (TM.run) stopTimer(); hostClear(cxT); MV.cxadj = false; }
   const n = gPlayers().length;
   const sv = (S.g.modes || {})[kind];
   if (kind === 'stop'){
@@ -3243,9 +3283,10 @@ function startMode(kind){
   if (kind === 'fluxo') G = {mode:'fluxo', phase:'setup', cfg: Object.assign({pool: Math.max(12, n * 6), tie:'none'}, sv && sv.cfg, {uniq2: !!(sv && sv.cfg && sv.cfg.uniq2v2)}), fish:{}, round:0, left:0};
   if (kind === 'rabisco') G = {mode:'rabisco', phase:'setup', cfg: Object.assign({}, RS_DEF, sv && sv.cfg), round:0, totals:{}, base:{}, order:[], nb:[], plog:[], fh:[], skips:{}, usedW:[]};
   if (kind === 'rabisco'){ Object.keys(RSD).forEach(k => delete RSD[k]); RS.bk = ''; }
+  if (G) G.gid = uid().slice(0, 6);
   modeMin = false; closeSheet(); gPush();
 }
-function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco') && (TM.run || TM.paused)) stopTimer(); clearTimeout(cxT); G = null; gPush(); }
+function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco') && (TM.run || TM.paused)) stopTimer(); hostClear(cxT); G = null; gPush(); }
 /* regras perenes: o anfitrião não precisa configurar tudo de novo na próxima partida */
 function saveModeRules(){
   if (!G || NET.role !== 'host') return;
@@ -3325,7 +3366,7 @@ function gameAct(from, a){
       if (was !== a.v) (a.v > 0 ? m.ok : m.bad).push(from);
       gPush(); voteMaybeAdvance(); return;
     }
-    else if (a.t === 'si' && host && G.phase === 'review' && G.seq){ clearTimeout(voteAdvT); voteAdvT = 0; voteAdvSi = -1; G.si = a.d > 0 ? siNext(G.si) : siPrev(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); voteMaybeAdvance(); return; }
+    else if (a.t === 'si' && host && G.phase === 'review' && G.seq){ hostClear(voteAdvT); voteAdvT = 0; voteAdvSi = -1; G.si = a.d > 0 ? siNext(G.si) : siPrev(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); voteMaybeAdvance(); return; }
     else if (a.t === 'radj' && host && G.phase === 'summary'){ (G.radj || (G.radj = {})); G.radj[a.id] = (G.radj[a.id] || 0) + a.d; }
     else if (a.t === 'pi' && host && G.phase === 'review'){ G.pi = Math.max(0, Math.min(G.porder.length, G.pi + a.d)); if (G.pi >= G.porder.length) G.phase = 'summary'; }
     else if (a.t === 'ov' && host && G.phase === 'review'){ const was = rowOf(a.k); const m = (G.marks[a.k] || (G.marks[a.k] = {bad:[], ov:null})); m.ov = a.v; const now = rowOf(a.k);
@@ -3472,10 +3513,10 @@ let vtT = 0, vtSi = -1;
 function voteArm(){
   const ok = NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq;
   const it = ok && G.seq[G.si];
-  if (!ok || !it || it.recap || !G.cfg.vtime || voteCanon(it.ci, it.id) || voteMemo(it.ci, it.id)){ if (!ok || vtSi !== (G && G.si)){ clearTimeout(vtT); vtT = 0; vtSi = ok ? G.si : -1; } return; }
+  if (!ok || !it || it.recap || !G.cfg.vtime || voteCanon(it.ci, it.id) || voteMemo(it.ci, it.id)){ if (!ok || vtSi !== (G && G.si)){ hostClear(vtT); vtT = 0; vtSi = ok ? G.si : -1; } return; }
   if (vtSi === G.si && (vtT || G.vtOver === G.si)) return;
-  clearTimeout(vtT); vtSi = G.si; const si = G.si;
-  vtT = setTimeout(() => { vtT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.vtOver = si; gPush(); voteMaybeAdvance(); } }, G.cfg.vtime * 1000);
+  hostClear(vtT); vtSi = G.si; const si = G.si;
+  vtT = hostLater(() => { vtT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.vtOver = si; gPush(); voteMaybeAdvance(); } }, G.cfg.vtime * 1000);
 }
 let voteIv = 0;
 function voteWatch(){
@@ -3491,8 +3532,8 @@ function voteMaybeAdvance(){
   if (!ck && !memo && !(G.vdone || {})[k]){ ((G.vdone || (G.vdone = {})))[k] = Date.now(); gPush(); return; }
   // zerada ou bônus: espera a animação dos pontos terminar
   const r = rowOf(it.id + '|' + it.ci), slow = r && r.st === 'ok' && (r.zero || r.bon || (voteGroup(it.ci, it.id).length > 1 && G.cfg.rep < G.cfg.uniq));
-  const si = G.si; if (voteAdvSi === si && voteAdvT) return; clearTimeout(voteAdvT); voteAdvSi = si;
-  voteAdvT = setTimeout(() => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.si = siNext(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }, ck ? 2200 : slow ? (r.bon ? 5400 : 4000) : memo ? 2600 : 1900);
+  const si = G.si; if (voteAdvSi === si && voteAdvT) return; hostClear(voteAdvT); voteAdvSi = si;
+  voteAdvT = hostLater(() => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.si = siNext(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }, ck ? 2200 : slow ? (r.bon ? 5400 : 4000) : memo ? 2600 : 1900);
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
@@ -3727,8 +3768,21 @@ const CX_TX = {
   rev:{auto:'Depois de cada voto, a próxima resposta vira sozinha. Mais rápido, como na Adedonha.', tap:'Cada um toca em Revelar na sua vez (o anfitrião também pode).'},
   vote:{live:'A cada resposta, a mesa vota Vale ou Não vale enquanto o autor defende. A maioria decide; no empate, o voto do autor não conta.', contest:'A resposta entra valendo se, em 5 s, a maioria não contestar.'}
 };
+/* temporizadores do anfitrião que movem a partida (fim de voto, próxima carta do Conexões…): o setTimeout do navegador usa o relógio
+   monotônico, que não anda com a tela apagada, então depois de dormir 1 min um prazo de 2 s só vencia 1 min + 2 s depois.
+   Cada um guarda a hora em que vence; ao voltar ao app, o que já venceu roda na hora (hostCatchUp) */
+const HLT = new Map();
+function hostLater(fn, ms){
+  const o = {due: Date.now() + ms, fn}; o.id = setTimeout(() => { HLT.delete(o.id); fn(); }, ms); HLT.set(o.id, o); return o.id;
+}
+function hostClear(id){ if (id){ clearTimeout(id); HLT.delete(id); } }
+function hostCatchUp(){
+  const now = Date.now(), due = [...HLT.values()].filter(o => o.due <= now).sort((a, b) => a.due - b.due);
+  due.forEach(o => { clearTimeout(o.id); HLT.delete(o.id); try{ o.fn(); }catch(e){ console.error(e); } });
+  return due.length;
+}
 let cxT = 0, cxTN = 0;
-function cxTimer(ms, f){ const n = ++cxTN; clearTimeout(cxT); cxT = setTimeout(() => { if (n === cxTN && G && G.mode === 'con') f(); }, ms); }
+function cxTimer(ms, f){ const n = ++cxTN; hostClear(cxT); cxT = hostLater(() => { if (n === cxTN && G && G.mode === 'con') f(); }, ms); }
 
 /* ---------- ações (só o anfitrião executa) ---------- */
 function cxAct(from, a, host){
@@ -3927,7 +3981,7 @@ function conHTML(){
       let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
       if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
     const lock = c.phase !== 'write', one = c.cfg.lay === 'one' || c.cfg.lay === 'hand';
-    const head = cxHead('Conexões', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
+    const head = cxHead('Conexões', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
     const foot = `<div class="mf mfs cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
     if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
       ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
@@ -4936,7 +4990,7 @@ function stopHTML(){
       if (bk && bk.k === G.round + G.letter + (NET.code || '') && bk.a && G.phase === 'play'){ let more = false;
         for (const i in bk.a) if (String(bk.a[i] || '').trim() && !String(MV.ans[i] || '').trim()){ MV.ans[i] = bk.a[i]; more = true; }
         if (more) setTimeout(() => act({t:'ans', a: MV.ans}), 0); } }
-    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
+    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
       <div class="mf mfs"><span class="mfill"><span id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stopbtn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
@@ -6029,7 +6083,7 @@ function hostMsg(pe, m){
       pe.send({k:'tvcfg', c: tvCfg()});
       if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
       for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
-      if (TM.run) pe.send({k:'timer', at: Date.now() + (TM.end - performance.now()), ms: TM.end - performance.now(), dur: TM.dur});
+      if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
       if (G) pe.send({k:'gs', g:G});
       if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
       if (NV.mode === 'tv'){ const e = $('#nvSt'); if (e) e.textContent = 'Telão conectado!'; setTimeout(() => { if (NV.mode === 'tv') openTvPair(); }, 900); }
@@ -6045,7 +6099,7 @@ function hostMsg(pe, m){
     pushRoster();
     nvOnlineCount();
     if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
-    if (TM.run) pe.send({k:'timer', at: Date.now() + (TM.end - performance.now()), ms: TM.end - performance.now(), dur: TM.dur});
+    if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
     if (G) pe.send({k:'gs', g:G});
     if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
     return;
@@ -6056,7 +6110,14 @@ function hostMsg(pe, m){
   if (m.k === 'ping'){ pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
   if (m.k === 'lob'){ lobAdd(m.id, m.c, m.w, m.p || [], m.n, pe.card.id); for (const o of NET.peers.values()) if (o !== pe && o.open) o.send(Object.assign({who: pe.card.id}, m)); return; }
   if (m.k === 'react'){ floatReact(pe.card, m.e); for (const o of NET.peers.values()) if (o !== pe && o.open) o.send({k:'react', id: pe.card.id, e: m.e}); return; }
-  if (m.k === 'ga'){ gameAct(pe.card.id, m.a); return; }
+  if (m.k === 'ga'){
+    if (m.n != null){
+      // reenvio de uma ação que já foi executada: só confirma de novo. Ação de outra partida ou de outra rodada também é descartada
+      const dup = gaSeen(pe.card.id, m.sid, m.n), old = G && ((m.gid && G.gid && m.gid !== G.gid) || (m.r != null && G.round != null && m.r !== G.round));
+      pe.send({k:'gak', n: m.n, sid: m.sid});
+      if (dup || old) return;
+    }
+    gameAct(pe.card.id, m.a); return; }
   if (m.k === 'askT'){ if (TM.run){ sfx('ring'); toast(`${pe.card.name || 'Jogador'} pediu mais tempo`, '+15 s', () => adjTimer(15)); } return; }
   if (m.k === 'ready'){
     const v = !!m.v; if (v === !!pe.ready) return;
@@ -6091,7 +6152,7 @@ function maybeGallery(force){
   if (NET.veil) setTimeout(veilInfo, 0);
   const need = [myId(), ...[...NET.peers.values()].filter(p => p.open && p.card && !p.tv).map(p => p.card.id)];
   if (!force && !need.every(id => NET.collect[id])) return;
-  clearTimeout(NET.collectT);
+  hostClear(NET.collectT);
   NET.gallery = need.filter(id => NET.collect[id]).map(id => Object.assign({id}, NET.collect[id]));
   NET.collect = null;
   netBroadcast({k:'gallery', list: NET.gallery});
@@ -6104,7 +6165,7 @@ function collectAll(){
   NET.phase = 'revealed'; NET.collect = {}; NET.gallery = null;
   if (TM.run || TM.paused) stopTimer();
   netBroadcast({k:'collect'}); sendFinalSnap();
-  clearTimeout(NET.collectT); NET.collectT = setTimeout(() => maybeGallery(true), 6000);
+  hostClear(NET.collectT); NET.collectT = hostLater(() => maybeGallery(true), 6000);
   pushRoster();
 }
 function revealAll(){
@@ -6116,7 +6177,7 @@ function revealAll(){
   netBroadcast({k:'reveal', ms:3000});
   pushRoster();
   countdownThenShow();
-  clearTimeout(NET.collectT); NET.collectT = setTimeout(() => maybeGallery(true), 9000);
+  hostClear(NET.collectT); NET.collectT = hostLater(() => maybeGallery(true), 9000);
 }
 function newRound(){
   if (NET.role !== 'host') return;
@@ -6648,7 +6709,7 @@ function tvTick(left){
   TV.el.querySelectorAll('.tv-clock').forEach(c => { setTx(c.lastChild, fmtT(Math.max(0, left))); c.querySelector('.fg').style.strokeDashoffset = (100 * (1 - p)).toFixed(2); c.classList.toggle('warn', s <= 10 && s > 5); c.classList.toggle('hot', s <= 5 && left > 0); c.classList.remove('idle'); });
 }
 function tvClocks(){
-  if (TM.run) tvTick(TM.end - performance.now());
+  if (TM.run) tvTick(tmLeft());
   else TV.el.querySelectorAll('.tv-clock').forEach(c => { c.classList.add('idle'); c.classList.remove('warn', 'hot'); if (TM.paused) setTx(c.lastChild, fmtT(TM.left || 0)); });
 }
 /* sons do telão (só depois de alguém tocar na TV: os navegadores exigem) */
@@ -7062,6 +7123,7 @@ function createRoomOnline(restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
     NET.banned = new Set(restore.banned || []); G = restore.G || null; NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
+    gaSeenLoad(restore.gas); tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
     toast(`Sala ${code} reaberta. Quem estava nela volta sozinho`);
     if (G && G.mode === 'rabisco') setTimeout(() => netBroadcast({k:'rsback'}), 2500);
@@ -7130,6 +7192,7 @@ async function joinRoomOnline(raw){
       // o anfitrião recarregou e reabriu a sala: apresenta-se de novo
       NET.hostSeen = Date.now(); NET.host.peerId = ctx.peerId; NET.host.send = obj => act.send(obj, {target: ctx.peerId}).catch(() => {});
       hostSend({k:'hello', p: meCard()}); if (NET.myReady) hostSend({k:'ready', v:true}); NET.offOk = false; clockSync();
+      oqLoad(); setTimeout(() => oqFlush(), 500);
       return;
     }
     if (m.k === 'iam-host' && !NET.host){
@@ -7142,6 +7205,7 @@ async function joinRoomOnline(raw){
       const wasResume = !!NV.resume; NV.resume = null;
       nvClose(); toast(wasResume ? `De volta à sala de ${NET.hostName}` : `Conectado à sala de ${NET.hostName}`); sfx('show'); roomAwake(true); armBack();
       saveSess({role:'guest', code}); NET.offOk = false; clockSync();
+      oqLoad(); setTimeout(() => oqFlush(), 500);
       if (TV.on){ TV.note = ''; tvSoon(); }
       else if (!wasResume){ gtab = 'sala'; if (win === 'room') syncSheet(true); else openSheet('room'); }
       renderScoreTag();
@@ -7287,15 +7351,64 @@ document.addEventListener('visibilitychange', () => {
 });
 const SESS = TV.on ? 'lousa.tvsess' : 'lousa.sess';
 function saveSess(o){ try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
-function clearSess(){ try{ localStorage.removeItem(SESS); localStorage.removeItem('lousa.rsd'); }catch(_){} }
+function clearSess(){ try{ localStorage.removeItem(SESS); localStorage.removeItem('lousa.rsd'); }catch(_){} oqClear(); }
 let hostSaveT = 0;
 function saveHostSess(){
   if (NET.role !== 'host' || NET.mode !== 'online') return;
   clearTimeout(hostSaveT);
-  hostSaveT = setTimeout(() => saveSess({role:'host', code: NET.code, tvr: TVR.id ? {id: TVR.id, key: TVR.key} : null, scores: NET.scores, secret: NET.secret, phase: NET.phase, banned: [...(NET.banned || [])], G}), 300);
+  hostSaveT = setTimeout(() => saveSess({role:'host', code: NET.code, tvr: TVR.id ? {id: TVR.id, key: TVR.key} : null, scores: NET.scores, secret: NET.secret, phase: NET.phase, banned: [...(NET.banned || [])], G, tm: tmSnap(), gas: gaSeenSnap()}), 300);
   // desenhos do Rabisco ficam fora de G (que vai inteiro a cada envio): guardados à parte, só na sessão do anfitrião
   if (G && G.mode === 'rabisco') setTimeout(() => { try{ localStorage.setItem('lousa.rsd', JSON.stringify({code: NET.code, d: RSD})); }catch(_){} }, 350);
 }
+/* o cronômetro vai junto na sessão: se o anfitrião recarregar a página no meio da rodada, o tempo continua de onde estava */
+function tmSnap(){ return TM.run ? {end: TM.end, dur: TM.dur} : TM.paused ? {left: TM.left, dur: TM.dur, paused: true} : null; }
+function tmRestore(t){
+  if (!t) return;
+  if (t.paused){ startTimer(Math.max(1000, t.left || 1000), true, t.dur); pauseTimer(t.left, true); return; }
+  if (!t.end) return;
+  const ms = t.end - Date.now();
+  if (ms > 0) startTimer(ms, true, t.dur);
+  else { startTimer(1, true, t.dur); }   // o prazo já passou enquanto a página estava fora: termina na hora
+}
+/* ---------- aviso de conexão: aparece só enquanto está sem sinal; ao voltar, um aviso curto ---------- */
+const NS = {down: false, since: 0, el: null};
+const NS_ICON = svg('<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/><path d="M3 3l18 18"/>', 2);
+function netStateTick(){
+  if (TV.on || !NET.role || NET.mode === 'sim'){ if (NS.down) netStateSet(false); return; }
+  const off = navigator.onLine === false, silent = NET.role === 'guest' && NET.mode === 'online' && NET.hostSeen && Date.now() - NET.hostSeen > 13000;
+  netStateSet(off || !!silent, off);
+}
+function netStateSet(down, off){
+  if (down === NS.down) return;
+  NS.down = down;
+  if (!NS.el){ NS.el = document.createElement('div'); NS.el.id = 'netStrip'; NS.el.setAttribute('role', 'status'); document.body.appendChild(NS.el); }
+  if (down){
+    NS.since = Date.now();
+    NS.el.innerHTML = `${NS_ICON}<span>${off ? 'Sem internet neste celular' : NET.role === 'guest' ? 'Sem sinal da sala · suas ações ficam guardadas' : 'Sem conexão · a sala volta sozinha'}</span>`;
+    requestAnimationFrame(() => NS.el.classList.add('on'));
+  } else {
+    NS.el.classList.remove('on');
+    if (Date.now() - NS.since > 2500) toast('Conexão de volta');
+    if (NET.role === 'guest'){ hostSend({k:'ping', t: Date.now()}); oqFlush(); }
+  }
+}
+setInterval(netStateTick, 2000);
+addEventListener('offline', netStateTick); addEventListener('online', () => { netStateTick(); if (NET.role === 'guest') hostSend({k:'ping', t: Date.now()}); });
+/* o anfitrião volta ao app (tela desbloqueada, troca de app): o que venceu enquanto estava fora roda na hora e todos recebem o estado de novo */
+let hostAwayAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (NET.role !== 'host') return;
+  if (document.visibilityState === 'hidden'){ hostAwayAt = Date.now(); return; }
+  const away = hostAwayAt ? Date.now() - hostAwayAt : 0; hostAwayAt = 0;
+  if (TM.run) tickTimer();
+  if (away < 2500) return;
+  const n = hostCatchUp(); nlog('h-catchup', away, n);
+  if (NET.role !== 'host') return;
+  if (TM.run) netBroadcast({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
+  pushRoster(); if (G) gPush();
+});
+/* convidado volta ao app: relógio do cronômetro na hora (o intervalo de 200 ms fica congelado no fundo) */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && TM.run) tickTimer(); });
 function guestLost(msg, keepSess){
   if (NET.role !== 'guest') return;
   NET.lostMsg = msg;
@@ -7335,6 +7448,7 @@ function guestMsg0(m){
   if (m.k === 'fishmsg'){ setTimeout(() => fishToast(m.f), 300); return; }
   if (m.k === 'timer'){ const ms = m.at && NET.offOk ? m.at - NET.off - Date.now() : m.ms; const wasP = TM.paused; startTimer(Math.max(0, ms), true, m.dur); if (wasP) toast('Valendo de novo!'); return; }
   if (m.k === 'pong'){ clockSample(m); return; }
+  if (m.k === 'gak'){ oqAck(m); return; }
   if (m.k === 'hb'){ hostSend({k:'ping', t: Date.now()}); return; }
   if (m.k === 'tpause'){ TM.dur = m.dur || TM.dur; pauseTimer(m.ms, true); return; }
   if (m.k === 'timerStop'){ stopTimer(true); return; }
@@ -7850,8 +7964,8 @@ function playerRow(r, canEdit, kick){
 function tStep(v, dir){ const st = (dir > 0 ? v : v - 1) < 60 ? 5 : (dir > 0 ? v : v - 1) < 180 ? 15 : 30; return Math.min(900, Math.max(5, Math.round((v + dir*st) / st) * st)); }
 function stepTimer(dir){
   if (TM.run){
-    const left = TM.end - performance.now(), nl = Math.max(1000, left + dir * (left > 60000 ? 15000 : 5000));
-    TM.end = performance.now() + nl; TM.dur = Math.max(TM.dur, nl); TM.lastSec = -1;
+    const left = tmLeft(), nl = Math.max(1000, left + dir * (left > 60000 ? 15000 : 5000));
+    TM.end = Date.now() + nl; TM.dur = Math.max(TM.dur, nl); TM.lastSec = -1;
     if (NET.role === 'host') netBroadcast({k:'timer', at: Date.now() + nl, ms: nl, dur: TM.dur});
     tickTimer();
   } else { S.g.timerDur = tStep(S.g.timerDur, dir); save(); }
@@ -7923,7 +8037,7 @@ function rodadaHTML(){
     <div class="sec"><div class="sec-t">Como a rodada termina</div>${fsub(tog
       ? (rm === 'timer' ? 'Com tempo: o anfitrião inicia o tempo para todos; quando acabar, os quadros aparecem juntos. Terminou antes? Toque em Pronto.' : 'Quando terminar, toque em Pronto (ou dois toques no quadro). Todos mostram ao mesmo tempo.')
       : 'Cada um mostra quando quiser, como na mesa: dois toques no quadro ou Mostrar.')}</div>
-    <div class="sec"><div class="sec-t">Tempo</div>${TM.run ? `<div class="bigtime">${fmtT(TM.end - performance.now())}</div>` : ''}
+    <div class="sec"><div class="sec-t">Tempo</div>${TM.run ? `<div class="bigtime">${fmtT(tmLeft())}</div>` : ''}
       ${fsub(`Quando acabar: ${TEND_LB[R.tEnd || 'reveal'].toLowerCase()}${R.tEnd === 'lock' ? (R.lockW === 'text' ? ' só a escrita' : ' escrita e desenho') : ''}. O anfitrião define e inicia o tempo.`)}</div>
     ${tog ? `<div class="sec"><div class="sec-t">Revelação</div>${fsub(RVL_TX[rvlNow()] + ' ' + RVLFX_TX[rvlFxNow()])}</div>` : `<div class="sec"><div class="sec-t">Revelação</div>
       <div class="f-row"><span class="f-lb">Capa antes de revelar</span>${tg('data-gtg="cover"', S.g.cover)}</div>${fsub('O seu quadro aparece coberto e vira como uma carta.')}</div>`}
@@ -7936,7 +8050,7 @@ function rodadaHTML(){
       <div class="f-row"><span class="f-lb">Permitir mudar de ideia depois do Pronto</span>${tg('data-gtg="undoReady"', S.g.undoReady !== false)}</div>` : ''}
       ${roundActs()}</div>` : ''}
     <div class="sec"><div class="sec-t">Tempo</div>
-      <div class="tstep"><button class="sbtn press" data-g="tminus" aria-label="Menos">−</button><span class="tv" id="tVal">${TM.run ? fmtT(TM.end - performance.now()) : fmtT(S.g.timerDur * 1000)}</span><button class="sbtn press" data-g="tplus" aria-label="Mais">+</button></div>
+      <div class="tstep"><button class="sbtn press" data-g="tminus" aria-label="Menos">−</button><span class="tv" id="tVal">${TM.run ? fmtT(tmLeft()) : fmtT(S.g.timerDur * 1000)}</span><button class="sbtn press" data-g="tplus" aria-label="Mais">+</button></div>
       <div class="opt-grid" data-seg="dur">${DURS.map(d => `<button class="press" data-v="${d}" ${pressed(d === S.g.timerDur)}>${d < 60 ? d + ' s' : d % 60 ? fmtT(d*1000) : (d/60) + ' min'}</button>`).join('')}</div>
       <div class="nv-row" style="margin-top:12px">${TM.run || TM.paused ? '<button class="nbtn press" data-g="stopT">Parar</button>' : '<button class="nbtn pri press" data-g="startT">Iniciar</button>'}</div>
       ${host ? fsub('Vale para todos da sala, pelo mesmo relógio. Com o tempo correndo, − e + ajustam para todos.') : ''}
@@ -8381,8 +8495,8 @@ const RS_I = {die:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/>', bag:'
 const rsStepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="-1">−</button><b>${txt != null ? txt : v}</b><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="1">+</button></div>`;
 const rsTime = v => v ? fmtT(v * 1000) : 'sem tempo';
 function rsHead(title, sub){
-  const bar = TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : '';
-  return mHead(title, sub + (TM.run || TM.paused ? ` · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : ''}</i>${bar}` : ''));
+  const bar = TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : '';
+  return mHead(title, sub + (TM.run || TM.paused ? ` · <i id="mTime">${TM.run ? fmtT(tmLeft()) : ''}</i>${bar}` : ''));
 }
 function rsWaitHTML(){
   const dl = G.phase === 'deal', on = G.order.filter(gOnline), isOk = id => dl ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id];
@@ -8920,16 +9034,16 @@ async function labRun(what){
     const ready = G && G.mode === 'con' && G.phase === 'reveal';
     if (what === 'write'){
       if (!G || G.mode !== 'con') startMode('con');
-      if (G.phase !== 'setup'){ clearTimeout(cxT); if (TM.run) stopTimer(); G.phase = 'setup'; gPush(); await W(300); }
+      if (G.phase !== 'setup'){ hostClear(cxT); if (TM.run) stopTimer(); G.phase = 'setup'; gPush(); await W(300); }
       act({t:'start'}); await W(400); act({t:'go'}); return;
     }
     if (!ready){
       if (!G || G.mode !== 'con') startMode('con');
-      if (G.phase !== 'setup'){ clearTimeout(cxT); if (TM.run) stopTimer(); G.phase = 'setup'; gPush(); }
+      if (G.phase !== 'setup'){ hostClear(cxT); if (TM.run) stopTimer(); G.phase = 'setup'; gPush(); }
       await W(400); act({t:'start'}); await W(500); act({t:'go'}); await W(400);
       gAll().forEach(id => { G.ans[id] = Array(10).fill('Avião'); }); MV.cxa = Array(10).fill('Avião'); cxCollect(); await W(2000);
     }
-    clearTimeout(cxT); G.cfg.rev = 'tap'; G.cfg.mfx = L.fx;
+    hostClear(cxT); G.cfg.rev = 'tap'; G.cfg.mfx = L.fx;
     const all = gAll(), P = Math.min(L.p, all.length), o = [...all.filter(id => id !== myId()), myId()].slice(-P).reverse();
     if (what === 'end'){
       o.forEach((id, i) => { G.totals[id] = [14, 11, 9, 7, 5, 4, 3, 2][i] || 1; G.stars[id] = [3, 2, 2, 1, 0][i] || 0; Object.assign(cxSt(id), {m:[4, 3, 3, 1, 0][i] || 0, solo:[5, 6, 2, 3, 4][i] || 1, bad:[1, 0, 3, 1, 2][i] || 0, blank:[0, 2, 0, 4, 1][i] || 0, vy:[6, 8, 2, 9, 3][i] || 1, vn:[2, 1, 7, 0, 3][i] || 0, fast:[1, 0, 0, 1, 0][i] || 0, long:['Avião', 'Batata frita com cheddar', 'Elfo', 'Mar', 'Sol'][i] || 'Lua'}); });
@@ -8940,7 +9054,7 @@ async function labRun(what){
     const n = Math.min(L.n, P), who = o.slice(0, n - 1), me = what === 'match' ? o[n - 1] : o.find(id => id !== myId()) || o[0];
     if (what === 'match') G.groups = [{id: ++G.gseq, t:'Avião', key: cxKey('Avião'), who, bad:false, ts: ++G.tick}];
     G.ri = G.ord.indexOf(me); G.cur = {id: me, t:'Avião', key: cxKey('Avião'), st:'flip', at: Date.now(), n: ++G.curN}; gPush();
-    await W(950); clearTimeout(cxT);
+    await W(950); hostClear(cxT);
     if (what === 'match'){ Object.assign(G.cur, {st:'match', gi:0, at:Date.now()}); gPush(); cxTimer(cxMatchMs(n), cxCommit); }
     else if (what === 'vote'){ Object.assign(G.cur, {st:'vote', yes:[me], no:[], at:Date.now()}); gPush(); }
     else { Object.assign(G.cur, {st:'verdict', ok: what === 'ok', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); }
