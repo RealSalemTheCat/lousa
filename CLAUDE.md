@@ -1,6 +1,6 @@
 # Lousa — guia para sessões de desenvolvimento
 
-Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo e Conexões, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
+Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Conexões e Rabisco Sem Fio, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
 
 ## Arquivos
 
@@ -23,6 +23,14 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Para registrar um modo novo**: `MODES` (nome, descrição, ícone vetorial, faixa de jogadores), `MODE_NM`, `GTAG`, `startMode(kind)`, a arte da vitrine e do lounge (`loungeArt`, `loungeInfo`/`loungeHTML`), o cartão em `gamePickHTML`, a cena do Telão, os bots, o histórico do jogador (`plogAdd`/`plogRound` → `pvHTML`, o "Resumo da partida") e os destaques do fim (`awardsHTML`, pódio `cerHTML`).
 - **Folhas (sheets)**: `openSheet(win, aba)`, `syncSheet()`, `closeSheet()`. Janelas `room`, `player` e `pv` são "float" (abrem por cima do jogo, não da lousa).
 - **Ações destrutivas** (recomeçar, trocar de jogo, encerrar) pedem confirmação com `confirmBox({title, text, ok, no, warn, onOk})`. Nada de "toque duas vezes".
+
+## Rabisco Sem Fio (modo `rabisco`)
+
+- Código em `app.js` no bloco "Rabisco Sem Fio" (`rsAct`, `rsHTML`, `tvRabiscoScene`, `rsBotThink`). Fases: `setup → bag (só saco preto) → deal → step → reveal → recap → end`.
+- **Par/ímpar** (regra do jogo de tabuleiro): par = o dono desenha a própria palavra (`G.shift = 0`, N páginas); ímpar = o caderno vai direto ao vizinho (`G.shift = 1`, N−1 páginas), assim a última página é sempre palpite. `rsNbOf(id, passo)` diz qual caderno cada jogador tem em cada passo; `G.S` é o nº de páginas (par, no máx. `cfg.maxp`).
+- **Desenhar usa a própria lousa** (todas as ferramentas, cores e pincéis): no passo de desenho a tela do modo fecha (`modeOpen` falso, como no Fluxo), `rsBoardSync` limpa a lousa uma vez por passo (guarda o que o jogador tinha e devolve no fim), `#rsBanner` mostra a palavra e o botão Pronto da lousa entrega (`rsSubmit`). O desenho enviado é `snapOf` da lousa só com traços e é mostrado com `renderMini` (`rsMini`/`rsHydrate`, `data-rsmini`). Palpites usam a tela do modo.
+- **Desenhos ficam fora de `G`** (`RSD`, chave `rodada.caderno.página`), espalhados por `{k:'rsd'}` / `{k:'rsdall'}`; `G` só guarda quem fez cada página.
+- Palavras: cartas (banco `RS_WORDS`, dado ou escolha) ou saco preto (`G.bag` → `G.pool`; trocas queimam a palavra em `G.burn`, ninguém repete). Pontos: competitiva (automática por `rsSame`, o dono/anfitrião ajusta), amistosa (favoritos) ou sem pontos.
 
 ## Design: regras já decididas
 
@@ -63,7 +71,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
 - No `file://` o app expõe `window.__ev(expr)`, que avalia código dentro do app (acessa `G`, `act`, `simStart`…).
 - `simStart(n)` cria uma sala com n jogadores de mentira (bots); `simAddBot()` põe mais um.
 - `tests/run-all.sh` roda a bateria inteira (~6 min) e diz o que falhou. Cada teste também roda sozinho com `node tests/<arquivo>.js`; imagens vão para `tests/out/` (fora do git).
-  - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`: cada jogo de ponta a ponta.
+  - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`, `smoke-rs.js`: cada jogo de ponta a ponta.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.

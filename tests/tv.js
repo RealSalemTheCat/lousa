@@ -52,6 +52,23 @@ const OUT = require('./lib').OUT + '/tv-';
     await ev(H, `act({t:'confirm'})`); await shot('35_fl_break', 2500);
     await ev(H, `G.left = 0; G.phase = 'end'; G.v0 = Date.now(); gPush()`); await shot('36_fl_end', 7000);
   }
+  if (mode === 'all' || mode === 'rs'){
+    await ev(H, `startMode('rabisco')`); await shot('40_rs_lounge', 2000);
+    await ev(H, `act({t:'cfg',k:'rounds',v:1})`); await ev(H, `act({t:'cfg',k:'dt',v:0})`);
+    await ev(H, `act({t:'start'})`); await shot('41_rs_deal', 2500);
+    await ev(H, `act({t:'dealOk'})`); await shot('42_rs_draw', 3500);
+    for (let i = 0; i < 60 && await ev(H, `G.phase`) === 'step'; i++){
+      await ev(H, `(!G.done[myId()] && act(G.step % 2 ? {t:'rsDraw', d: rsScribble()} : {t:'rsGuess', x:'Tartaruga'}), 1)`); await H.waitForTimeout(700);
+      if (i === 3) await shot('43_rs_guess', 300);
+    }
+    await shot('44_rs_rev0', 1800);
+    for (let k = 0; k < 4; k++){ await ev(H, `act({t:'rsNext'})`); await H.waitForTimeout(1200); }
+    await shot('45_rs_rev', 2500);
+    await ev(H, `G.rp = G.S + 1; gPush()`); await shot('46_rs_revend', 2500);
+    await ev(H, `G.ri = G.order.length - 1; G.rp = G.S + 1; gPush(); act({t:'rsNext'})`); await shot('47_rs_recap', 2500);
+    await ev(H, `act({t:'rsRound'})`); await shot('48_rs_end', 7000);
+    await ev(H, `endMode()`); await H.waitForTimeout(500);
+  }
   run = false;
   console.log('H', H.errs, 'T', T.errs);
   await browser.close();

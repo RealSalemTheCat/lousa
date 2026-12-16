@@ -2445,7 +2445,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 93')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 94')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2806,6 +2806,7 @@ function timerDone(){
   setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; render(); } }, 2600);
   if (G && G.mode === 'stop'){ if (NET.role === 'host' && G.phase === 'play') stopNow(null); if (win) syncSheet(); return; }
   if (G && G.mode === 'con'){ if (NET.role === 'host' && G.phase === 'write') cxCollect(); if (win) syncSheet(); return; }
+  if (G && G.mode === 'rabisco'){ rsTimeUp(); if (win) syncSheet(); return; }
   const te = NET.role && revModeNow() === 'timer' ? 'reveal' : (S.g.tEnd || 'reveal'), lw = S.g.lockW || 'all';
   if (!NET.role){ if (te === 'reveal' && !presenting) present(); else if (te === 'lock') setLock(lw); }
   else if (NET.role === 'host' && NET.phase === 'writing'){
@@ -3169,7 +3170,7 @@ const CAT_BANK = ['Time de futebol','Instrumento musical','Bebida','Esporte','Do
 const DEF_CATS = ['Nome','Animal','Cidade, estado ou país','Fruta, verdura ou legume','Objeto','Cor','Marca','Profissão','Comida','Filme ou série','Parte do corpo','Minha sogra é…'];
 const FISH = '<path d="M2.5 12c3.4-4.6 9.4-6 14.2 0-4.8 6-10.8 4.6-14.2 0z"/><path d="M16.7 12l4.8-3.6v7.2zM7.6 11v.01"/>';
 let coverT = 0, modePtr = false, modePend = false;
-const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write'));
+const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write') && !rsDrawing());
 const modeEl = document.createElement('section'); modeEl.className = 'mode'; modeEl.hidden = true; document.getElementById('app').appendChild(modeEl);
 const pill = document.createElement('button'); pill.className = 'mpill press'; pill.hidden = true; document.body.appendChild(pill);
 pill.addEventListener('click', () => { if (G && G.mode === 'fluxo' && G.phase === 'write'){ openSheet('room', 'placar'); return; } modeMin = false; renderMode(); });
@@ -3227,9 +3228,11 @@ function startMode(kind){
   }
   if (kind === 'con') G = {mode:'con', phase:'setup', cfg: Object.assign({}, CX_DEF, sv && sv.cfg), round:0, totals:{}, stars:{}, used:{}, mates:{}, base:[0, 0, 0, 0, 0]};
   if (kind === 'fluxo') G = {mode:'fluxo', phase:'setup', cfg: Object.assign({pool: Math.max(12, n * 6), tie:'none'}, sv && sv.cfg, {uniq2: !!(sv && sv.cfg && sv.cfg.uniq2v2)}), fish:{}, round:0, left:0};
+  if (kind === 'rabisco') G = {mode:'rabisco', phase:'setup', cfg: Object.assign({}, RS_DEF, sv && sv.cfg), round:0, totals:{}, base:{}, order:[], nb:[], plog:[], fh:[], skips:{}, usedW:[]};
+  if (kind === 'rabisco'){ Object.keys(RSD).forEach(k => delete RSD[k]); RS.bk = ''; }
   modeMin = false; closeSheet(); gPush();
 }
-function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con') && TM.run) stopTimer(); clearTimeout(cxT); G = null; gPush(); }
+function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco') && (TM.run || TM.paused)) stopTimer(); clearTimeout(cxT); G = null; gPush(); }
 /* regras perenes: o anfitrião não precisa configurar tudo de novo na próxima partida */
 function saveModeRules(){
   if (!G || NET.role !== 'host') return;
@@ -3238,6 +3241,7 @@ function saveModeRules(){
     m.stop = {cfg: G.cfg, out: lettersOut().filter(L => (G.lf || {})[L] !== 'in'), cats: G.cats.map(c => ({id: c.id, name: c.name, st: c.st, def: inc.includes(c.id)}))}; }
   if (G.mode === 'fluxo') m.fluxo = {cfg: G.cfg};
   if (G.mode === 'con') m.con = {cfg: G.cfg};
+  if (G.mode === 'rabisco') m.rabisco = {cfg: G.cfg};
   save();
 }
 
@@ -3246,6 +3250,7 @@ function gameAct(from, a){
   if (!G || NET.role !== 'host' || !a) return;
   const host = from === myId(), n = gPlayers().length;
   if (G.mode === 'con'){ cxAct(from, a, host); return; }
+  if (G.mode === 'rabisco'){ rsAct(from, a, host); return; }
   if (G.mode === 'stop'){
     if (a.t === 'catAdd' && G.phase === 'setup'){
       const name = String(a.name || '').trim().slice(0, 40); if (!name) return;
@@ -4704,11 +4709,13 @@ function renderMode(){
   const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false; }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
   updateRoomUI();
+  rsBoardSync();
   if (!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) stopFxHide();
   if (!G || G.mode !== 'stop' || G.phase !== 'draw') drawFxStop();
   // alguém saiu no meio da votação: se os que ficaram já votaram, segue
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
   voteArm();
+  if (NET.role === 'host' && G && G.mode === 'rabisco') rsWatch();
   if (NET.role === 'host' && G && G.mode === 'con'){ cxWatch(); if (G.cur && G.cur.st === 'vote') cxVoteCheck(); }
   if (!G || G.mode !== 'con'){ modeEl.classList.remove('cxm', 'cb', 'cxhelp'); cxClearLater(); }
   const show = modeOpen();
@@ -4720,26 +4727,27 @@ function renderMode(){
   document.body.classList.toggle('inmode', show);
   // a lousa por trás da tela do modo não é desenhada (só depois que a tela terminou de entrar)
   clearTimeout(coverT); if (!show) document.body.classList.remove('covered'); else if (!document.body.classList.contains('covered')) coverT = setTimeout(() => { if (modeOpen()) document.body.classList.add('covered'); }, 450);
-  pill.hidden = !G || show || presenting || !!win || (NET.role && NET.myReady);
+  pill.hidden = !G || show || presenting || !!win || (NET.role && NET.myReady) || rsDrawing();
   document.body.classList.toggle('haspill', !pill.hidden);
   if (G && !show && !presenting){
     pill.innerHTML = G.mode === 'fluxo' && G.phase === 'write'
       ? (NET.phase === 'revealed' && NET.role === 'host' ? `${svg(FISH, 1.8)}<span>Recolhendo respostas…</span>` : `${svg(FISH, 1.8)}<span>${fluxoStep()}</span><b>placar</b>`)
-      : `<span>${G.mode === 'stop' ? 'Adedonha' : G.mode === 'con' ? 'Conexões' : 'Segue o Fluxo'}</span><b>voltar</b>`;
+      : `<span>${MODE_NM[G.mode] || 'Jogo'}</span><b>voltar</b>`;
   }
   if (!show) return;
   // a posição da tela do modo só é medida quando ela aparece (medir a cada atualização forçava o navegador a recalcular tudo, no meio das animações)
   if (modeEl.dataset.placed !== '1'){ modeEl.dataset.placed = '1'; modeEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px'; vvLast = ''; fitVV(); }
-  const key = [G.mode, G.mode === 'con' && G.phase === 'collect' ? 'write' : G.phase, G.round, G.letter, G.ci, G.pi, G.si].join('|');
+  const key = [G.mode, G.mode === 'con' && G.phase === 'collect' ? 'write' : G.phase, G.round, G.letter, G.ci, G.pi, G.si, G.step, G.ri, G.mode === 'rabisco' && G.done && G.done[myId()] ? 'd' : ''].join('|');
   // Conexões: rolagem, escrita e revelação não são refeitas a cada atualização (só sincronizadas); refazer fecharia o teclado e cortaria as animações
   if (G.mode === 'con' && MV.key === key && cxLive() && modeEl.firstElementChild){ afterMode(); return; }
   if (G.mode === 'con' && MV.key !== key) cxClearLater();
   if (G.mode === 'stop' && G.phase === 'play' && MV.key === key){ stopPlayStatus(); return; }
+  if (G.mode === 'rabisco' && MV.key === key && rsLive()){ rsStatus(); afterMode(); return; }
   // STOP: a tela da rodada fica como está (só os campos travam); refazer a tela agora engasgaria a animação do STOP
   const pk = String(MV.key || '').split('|');
   if (G.mode === 'stop' && (G.phase === 'stopping' || G.phase === 'collect') && pk[0] === 'stop' && (pk[1] === 'play' || pk[1] === 'stopping') && pk[2] === String(G.round) && modeEl.querySelector('[data-ans]')){
     MV.key = key; stopPlayStatus(); return; }
-  const html = G.mode === 'stop' ? stopHTML() : G.mode === 'con' ? conHTML() : fluxoHTML();
+  const html = G.mode === 'stop' ? stopHTML() : G.mode === 'con' ? conHTML() : G.mode === 'rabisco' ? rsHTML() : fluxoHTML();
   // nada mudou na tela: não refaz (refazer trocava os botões no meio do toque e o toque se perdia)
   if (MV.key === key && html === MV.lastHtml){ afterMode(); return; }
   // dedo encostado na tela do modo: espera soltar para refazer
@@ -4786,7 +4794,7 @@ function morphKids(a, b){
     for (const at of [...x.attributes]) if (!y.hasAttribute(at.name) && !(live && at.name === 'style')) x.removeAttribute(at.name);
     for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + ' ind' : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
     if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA'){ if (x !== document.activeElement && x.tagName === 'TEXTAREA' && x.value !== y.value) x.value = y.value; return; }
-    if (x.tagName === 'CANVAS') return;
+    if (x.tagName === 'CANVAS' || x.hasAttribute('data-rsmini')) return;
     morphKids(x, y);
   });
   for (let i = bn.length; i < an.length; i++) an[i].remove();
@@ -5414,14 +5422,28 @@ const LG_I = {
   letter:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 16l3-8 3 8M10 13.5h4"/>', stop:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/>', fish: FISH,
   clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>', star:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', rep:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
   list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', scale:'<path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>', gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
-  pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'};
+  pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  bag:'<path d="M8 6c0-2 2-3 4-3s4 1 4 3"/><path d="M7 6h10l2 5v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7z"/><path d="M9 6l3 3 3-3"/>'};
 function loungeArt(mode){
   if (mode === 'con') return `<div class="lg-art lg-dice">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k});--r:${[-12, 7, -4, 10, -8][k]}deg;--d:${k * 90}ms">${cxIcon(CX_COL[k].d[0][(k * 2 + 1) % 6][0])}</i>`).join('')}</div>`;
+  if (mode === 'rabisco') return `<div class="lg-art lg-rs"><i style="--r:-9deg;--d:0ms">${svg('<path d="M5 17c2-8 4-8 5-3s3 3 5-4 3-2 4 0"/>', 2.2)}</i><i style="--r:4deg;--d:110ms"><b>?</b></i><i style="--r:11deg;--d:220ms">${svg('<circle cx="12" cy="12" r="7"/><path d="M9 10h.01M15 10h.01M9 14c1.5 2 4.5 2 6 0"/>', 2)}</i></div>`;
   if (mode === 'fluxo') return `<div class="lg-art lg-fish">${[[0, 0], [1, 18], [2, -14], [3, 10], [4, -2]].map(([k, y]) => `<i class="${k === 3 ? 'rev' : ''}" style="--y:${y}px;--d:${k * 110}ms;--x:${k * 16 - 32}px">${svg(FISH, 1.7)}</i>`).join('')}</div>`;
   return `<div class="lg-art lg-lets">${['A', 'D', 'Z'].map((L, k) => `<i style="--r:${[-9, 4, 11][k]}deg;--d:${k * 110}ms">${L}</i>`).join('')}<i class="stp" style="--d:360ms">STOP</i></div>`;
 }
 function loungeInfo(mode){
   const cfg = G.cfg, B = s => `<b>${s}</b>`;
+  if (mode === 'rabisco'){
+    const n = gPlayers().length, S = rsPages(Math.max(2, n), cfg.maxp), sc = cfg.score;
+    return {name:'Rabisco Sem Fio', tag:'Desenhe, passe adiante, adivinhe',
+      goal:`Rir vendo no que a palavra virou. ${sc === 'none' ? 'Sem placar: o que vale é a história.' : `Quem ${B('desenha bem')} e ${B('adivinha melhor')} faz mais pontos.`}`,
+      steps:[[cfg.src === 'bag' ? 'bag' : 'card', cfg.src === 'bag' ? 'Cada um coloca palavras no saco preto; elas são sorteadas entre todos, sem repetir.' : 'Cada um recebe uma palavra secreta de uma carta.'], ['pen', 'Desenhe a palavra no celular. Cada página passa para outro jogador.'], ['eye', 'Quem recebe o desenho escreve um palpite; o próximo desenha o palpite, e assim por diante. No fim, o caderno volta ao dono e todos veem a história.']],
+      rules:[['src', cfg.src === 'bag' ? 'bag' : 'card', cfg.src === 'bag' ? `${B('Saco preto')}: ${B(cfg.bagN + (cfg.bagN === 1 ? ' palavra' : ' palavras'))} de cada jogador` : cfg.pick === 'dice' ? `${B('Cartas do jogo')}: um dado sorteia uma das 6 palavras` : `${B('Cartas do jogo')}: cada um escolhe uma das 6 palavras`],
+        ['swap', 'rep', cfg.swaps ? `${B(cfg.swaps + (cfg.swaps === 1 ? ' troca' : ' trocas'))} de palavra por rodada` : `${B('Sem trocas')} de palavra`],
+        ['rounds', 'dice', `${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))} · ${B(S + ' páginas')} por caderno com ${n} ${n === 1 ? 'jogador' : 'jogadores'}`],
+        ['time', 'clock', `Desenho: ${B(cfg.dt ? fmtT(cfg.dt * 1000) : 'sem tempo')} · palpite: ${B(cfg.gt ? fmtT(cfg.gt * 1000) : 'sem tempo')}`],
+        ['pts', 'star', sc === 'comp' ? `Pontos: ${B('competitiva')}, palpite e desenho certos valem 1` : sc === 'friend' ? `Pontos: ${B('amistosa')}, o dono escolhe os favoritos` : `${B('Sem pontos')}, só diversão`],
+        ['rev', 'eye', cfg.revBy === 'host' ? `Revelação: ${B('o anfitrião')} vira as páginas` : `Revelação: ${B('o dono')} vira as páginas do próprio caderno`]]};
+  }
   if (mode === 'con'){
     const t = cfg.time ? fmtT(cfg.time * 1000) : null;
     return {name:'Conexões', tag:'Ligue dois conceitos e combine com a mesa',
@@ -5736,6 +5758,7 @@ function afterMode(){
   vfxRun();
   if (G.mode === 'stop' && !fxWarm && /setup|draw|play/.test(G.phase)) setTimeout(warmFx, 400);
   if (G.mode === 'con') cxAfter();
+  if (G.mode === 'rabisco') rsAfter();
   loungeSync();
   // Segue o Fluxo: a conferência chega com som (acorde que sobe no fluxo, que desce sem fluxo), uma vez por rodada
   if (G.mode === 'fluxo' && G.phase === 'judge' && MV.fjSnd !== G.round && !S.g.mute){
@@ -5759,6 +5782,7 @@ modeEl.addEventListener('pointerdown', () => { modePtr = true; }, true);
 ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { if (!modePtr) return; modePtr = false; if (modePend){ modePend = false; setTimeout(renderMode, 0); } }, true));
 modeEl.addEventListener('click', e => {
   if (G && G.mode === 'con' && cxClick(e)) return;
+  if (G && G.mode === 'rabisco' && rsClick(e)) return;
   const t = e.target.closest('button,[data-grp]'); if (!t || t.disabled) return;
   const d = t.dataset, host = NET.role === 'host';
   if (d.m === 'min'){ modeMin = true; renderMode(); return; }
@@ -5984,6 +6008,7 @@ function hostMsg(pe, m){
       for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
       if (TM.run) pe.send({k:'timer', at: Date.now() + (TM.end - performance.now()), ms: TM.end - performance.now(), dur: TM.dur});
       if (G) pe.send({k:'gs', g:G});
+      if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
       if (NV.mode === 'tv'){ const e = $('#nvSt'); if (e) e.textContent = 'Telão conectado!'; setTimeout(() => { if (NV.mode === 'tv') openTvPair(); }, 900); }
       tvPairStop(); syncRoom(); tvProg();
       return;
@@ -5999,6 +6024,7 @@ function hostMsg(pe, m){
     if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
     if (TM.run) pe.send({k:'timer', at: Date.now() + (TM.end - performance.now()), ms: TM.end - performance.now(), dur: TM.dur});
     if (G) pe.send({k:'gs', g:G});
+    if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
     return;
   }
   if (!pe.card || pe.tv) return;
@@ -6097,7 +6123,7 @@ function setScore(id, delta){
 /* ================= Telão: uma TV (ou notebook, tablet) acompanha a sala como plateia ================= */
 // a TV entra na sala como um convidado que não joga: recebe tudo, não manda nada além do "oi" e do ping.
 // Pareamento: a TV mostra 4 letras; no celular de quem criou a sala, Sala › Telão › digita as letras.
-const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Conexões', '#b993ff', '#ffc53d'], free:['Lousa', '#ffad2a', '#ff5470']};
+const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Conexões', '#b993ff', '#ffc53d'], rabisco:['Rabisco Sem Fio', '#57e389', '#ffc53d'], free:['Lousa', '#ffad2a', '#ff5470']};
 const tvLink = () => `${location.origin}${location.pathname}#telao${TVR.id ? `-${TVR.id}.${TVR.key}.${NET.code}` : ''}`;
 const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 /* ajustes do telão, feitos no celular do anfitrião e aplicados na TV na hora */
@@ -6588,6 +6614,7 @@ function tvFit(sc){
 function tvPost(root){
   root.querySelectorAll('canvas[data-qr]').forEach(c => { if (c._q !== c.dataset.qr){ c._q = c.dataset.qr; try{ drawQR(c, c.dataset.qr); }catch(_){} } });
   const list = galList();
+  rsHydrate(root);
   root.querySelectorAll('[data-mini]').forEach(el => { const g = list.find(x => x.id === el.dataset.mini); if (g && el._s !== g && el.clientWidth){ el._s = g; try{ renderMini(el, g); }catch(_){} } });
 }
 /* relógio grande: anda com o cronômetro da sala */
@@ -6733,6 +6760,7 @@ function tvScene(){
   if (G && G.mode === 'stop') return tvStopScene();
   if (G && G.mode === 'fluxo') return tvFluxoScene();
   if (G && G.mode === 'con') return tvConScene();
+  if (G && G.mode === 'rabisco') return tvRabiscoScene();
   return tvFreeScene();
 }
 function tvPairScene(){
@@ -6741,7 +6769,7 @@ function tvPairScene(){
   const ok = relayOK(), up = TVC.R && TVC.R.ok();
   return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
     <div class="tvpair-art" data-k="art"><div class="tv-art">${loungeArt('stop')}</div><div class="tv-art">${loungeArt('con')}</div><div class="tv-art">${loungeArt('fluxo')}</div></div>
-    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo e Conexões na tela grande</span></div>
+    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Conexões e Rabisco Sem Fio na tela grande</span></div>
     ${ok ? `<div class="tvpair-code" data-k="code${P && up ? P.code : ''}">${P && up ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
     <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
@@ -6759,7 +6787,7 @@ function tvFreeScene(){
   return tvWriting(TM.run ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
 }
 function tvLobby(rs){
-  const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Conexões']];
+  const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Conexões'], ['rabisco', 'Rabisco Sem Fio']];
   return {k:'lobby', t: rs.length < 2 ? 'Chama a turma!' : 'Sala de espera', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, strip:false, cls:'sc-lobby', h:`
     <div class="tvlb-row" data-k="row" data-list>
       <section class="tvlb-join" data-k="join" data-list>${tvJoinBig('Entre pelo celular')}</section>
@@ -7273,6 +7301,8 @@ function guestMsg0(m){
   if (m.k === 'collect'){ NET.phase = 'revealed'; sendFinalSnap(); updateRoomUI(); return; }
   if (m.k === 'lob'){ if (m.who !== myId()) lobAdd(m.id, m.c, m.w, m.p || [], m.n, m.who); return; }
   if (m.k === 'react'){ if (m.id !== myId()) floatReact(NET.roster.find(r => r.id === m.id), m.e); return; }
+  if (m.k === 'rsd'){ RSD[m.key] = m.d; if (G && G.mode === 'rabisco') renderMode(); return; }
+  if (m.k === 'rsdall'){ Object.assign(RSD, m.all || {}); if (G && G.mode === 'rabisco') renderMode(); return; }
   if (m.k === 'gs'){ G = m.g; renderMode(); renderScoreTag(); if (win === 'room') syncSheet(); return; }
   if (m.k === 'fishmsg'){ setTimeout(() => fishToast(m.f), 300); return; }
   if (m.k === 'timer'){ const ms = m.at && NET.offOk ? m.at - NET.off - Date.now() : m.ms; const wasP = TM.paused; startTimer(Math.max(0, ms), true, m.dur); if (wasP) toast('Valendo de novo!'); return; }
@@ -7439,7 +7469,7 @@ function sendReact(e){
 const rbar = $('#rbar');
 rbar.innerHTML = REACTS.map(e => `<button data-rx="${e}" aria-label="Reação">${e}</button>`).join('') + `<button class="rlob" data-lob="1" aria-label="Saguão">${svg('<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14 6.5l3 3"/>', 2)}</button>`;
 rbar.addEventListener('click', e => { if (e.target.closest('[data-lob]')){ LOB.open ? closeLobby() : openLobby(); return; } const b = e.target.closest('[data-rx]'); if (b) sendReact(b.dataset.rx); });
-function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); rbar.hidden = !(NET.role && NET.myReady && !presenting && !win && !modeOpen()); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } if (!rbar.hidden) pill.hidden = true; else if (G && !modeOpen() && !presenting && !win && pill.innerHTML) pill.hidden = false; }
+function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); rbar.hidden = !(NET.role && NET.myReady && !presenting && !win && !modeOpen()); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } if (!rbar.hidden) pill.hidden = true; else if (G && !modeOpen() && !presenting && !win && pill.innerHTML && !rsDrawing()) pill.hidden = false; }
 
 
 /* ---------- saguão: enquanto esperam, quem já terminou desenha junto numa tela só (a tinta some sozinha) ---------- */
@@ -7543,6 +7573,7 @@ function stampReady(){
 /* tocar duas vezes / Mostrar: na sala, enquanto escrevem, vira o botão Pronto */
 function wantShow(){
   if (presenting) return;
+  if (rsDrawing()){ rsSubmit(false); return; }
   if (hostNewRoundBtn()){ newRound(); return; }
   if (!roomWriting()){ present(); return; }
   if (NET.role === 'host' && NET.myReady){ revealAll(); return; }
@@ -7554,9 +7585,15 @@ function updateRoomUI(){
   let cnt = sb.querySelector('.cnt');
   const ic = sb.querySelector('svg');
   if (!ic.dataset.orig) ic.dataset.orig = ic.innerHTML;
-  const want = roomWriting() ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : hostNewRoundBtn() ? '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5"/>' : ic.dataset.orig;
+  const rsd = rsDrawing();
+  const want = (rsd || roomWriting()) ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : hostNewRoundBtn() ? '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5"/>' : ic.dataset.orig;
   setHTML(ic, want);
-  if (roomWriting()){
+  if (rsd){
+    const on = G.order.filter(gOnline), dn = on.filter(id => G.done[id]).length;
+    setTx(lb, 'Pronto'); sb.classList.remove('ready', 'all');
+    if (!cnt){ cnt = document.createElement('span'); cnt.className = 'cnt'; sb.appendChild(cnt); }
+    setTx(cnt, `${dn}/${on.length}`); sb.style.setProperty('--rp', on.length ? (dn / on.length).toFixed(3) : 0); sb.classList.add('rp');
+  } else if (roomWriting()){
     const [r, n] = readyCount();
     const hostGo = NET.role === 'host' && NET.myReady;
     setTx(lb, hostGo ? 'Revelar' : NET.myReady ? 'Esperando' : 'Pronto');
@@ -7612,7 +7649,7 @@ $('#nameScore').addEventListener('click', e => { e.stopPropagation(); if (presen
 $('#nameScore').addEventListener('pointerdown', e => e.stopPropagation());
 function renderScoreTag(){
   const el = $('#nameScore');
-  if (G && (G.mode === 'fluxo' || G.mode === 'stop' || G.mode === 'con') && G.phase !== 'setup'){
+  if (G && (G.mode === 'fluxo' || G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco') && G.phase !== 'setup'){
     // no modo de jogo o placar vem do próprio jogo: peixes (menos é melhor) ou pontos
     const fl = G.mode === 'fluxo', ids = gAll(), val = id => fl ? (G.fish[id] || 0) : (G.totals[id] || 0);
     const me = val(myId()), pos = 1 + ids.filter(id => fl ? val(id) < me : val(id) > me).length;
@@ -7800,13 +7837,16 @@ const TEND_LB = {warn:'Só avisar', lock:'Travar', reveal:'Revelar'};
 // Conexões: duas palavras (etiquetas) que se juntam numa ideia só
 // Conexões: duas ideias que se cruzam; o que liga as duas é o miolo
 const CON_I = '<circle cx="8.6" cy="12" r="6.1"/><circle cx="15.4" cy="12" r="6.1"/><path d="M12 7.05a6.1 6.1 0 0 1 0 9.9a6.1 6.1 0 0 1 0-9.9z" fill="currentColor" stroke="none"/>';
+/* Rabisco Sem Fio: dois cadernos, um com rabisco e outro com linhas */
+const RS_ICON = '<rect x="3" y="4" width="9" height="11" rx="1.6"/><rect x="12" y="9" width="9" height="11" rx="1.6"/><path d="M5.5 11c1-3 2-3 3-1s1.6 1.6 2-.5"/><path d="M14.5 14.5h4M14.5 17h2.5"/>';
 const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>', '2 ou mais jogadores'],
   ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH, '4 a 8 jogadores · roda com mais'],
-  ['con','Conexões','Cinco dados de cores, dez pares de conceitos. Ache o que liga os dois; resposta igual à de alguém é match.',CON_I, '2 a 8 jogadores · melhor de 4 a 6']];
+  ['con','Conexões','Cinco dados de cores, dez pares de conceitos. Ache o que liga os dois; resposta igual à de alguém é match.',CON_I, '2 a 8 jogadores · melhor de 4 a 6'],
+  ['rabisco','Rabisco Sem Fio','Desenhe a palavra, passe adiante, adivinhe o desenho do colega. Veja no que a palavra virou.',RS_ICON, '4 a 8 jogadores · roda com mais']];
 // quantos jogadores: só uma indicação para o anfitrião (nada é bloqueado)
 const PPL_I = '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.8.7 3 2.3 3.4 4.7"/>';
 const pplHTML = t => t ? `<em class="mppl">${svg(PPL_I, 2)}${t}</em>` : '';
-const GTAG = {stop:'Uma letra, várias categorias, um STOP!', fluxo:'Pense como a maioria', con:'Ache o que liga dois conceitos'};
+const GTAG = {stop:'Uma letra, várias categorias, um STOP!', fluxo:'Pense como a maioria', con:'Ache o que liga dois conceitos', rabisco:'Desenhe, passe, adivinhe e ria'};
 /* vitrine dos jogos: cada um com a sua cor e a sua arte; a lousa livre fica à parte, mais discreta */
 /* arte do cartão "Só a lousa": um quadro com moldura de madeira, um rabisco de giz e o giz no canto */
 const LOUSA_ART = `<svg class="lousa-art" viewBox="0 0 120 84" width="120" height="84"><rect x="6" y="6" width="108" height="66" rx="8" fill="#c8894a"/><rect x="11" y="11" width="98" height="56" rx="4" fill="#24493a"/>
@@ -7910,7 +7950,7 @@ function gameHTML(){
     if (!inRoom) return `<div class="sec"><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria a sala escolhe o jogo, ou fica só na lousa.</div>
       <div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="gotab" data-tab2="sala">Criar ou entrar numa sala</button></div></div>
       <div class="sec"><div class="sec-t">Jogos</div>${gamePickHTML(false, true)}</div>`;
-    return `<div class="sec"><div class="gp-h"><b>${host ? 'Escolha um jogo' : 'Jogos'}</b>${G ? `<span>em jogo: ${esc({stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Conexões'}[G.mode] || '')}</span>` : ''}</div>
+    return `<div class="sec"><div class="gp-h"><b>${host ? 'Escolha um jogo' : 'Jogos'}</b>${G ? `<span>em jogo: ${esc(MODE_NM[G.mode] || '')}</span>` : ''}</div>
       ${gamePickHTML(host, false)}
       ${guest ? fsub('Quem escolhe o modo é o anfitrião.') : ''}
       ${G ? `<div class="nv-row" style="margin-top:12px">${host ? `<button class="nbtn press" data-g="restart">Recomeçar partida</button>` : ''}<button class="nbtn pri press" data-g="modeopen">Voltar ao jogo</button></div>${host && G.phase !== 'setup' ? fsub('Recomeçar volta para a configuração deste jogo, com o placar zerado.') : ''}` : ''}</div>`;
@@ -7930,7 +7970,9 @@ function gameHTML(){
     const live = {}; if (G.phase === 'summary'){ const r = stopScores(), adj = G.radj || {}; gAll().forEach(id => live[id] = (r.tot[id] || 0) + (adj[id] || 0)); }
     const tot = id => (G.totals[id] || 0) + (live[id] || 0), ids = gAll().sort((a, b) => tot(b) - tot(a));
     return `<div class="sec"><div class="sec-t">Adedonha · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts</b></div>`).join('')}</div>${fsub(G.phase === 'summary' ? 'Já com os pontos desta rodada.' : 'Pontos somados ao fim de cada rodada.')}</div>`; })() : '';
-  if (NET.role) return `${stopTab}${conTab}<div class="sec"><div class="sec-t">Placar da sala</div><div class="plist">${NET.roster.map(r => playerRow(r, host)).join('')}</div>
+  const rsTab = G && G.mode === 'rabisco' && G.phase !== 'setup' && G.cfg.score !== 'none' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().filter(id => id in G.totals).sort((a, b) => tot(b) - tot(a));
+    return `<div class="sec"><div class="sec-t">Rabisco Sem Fio · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts</b></div>`).join('')}</div>${fsub('Pontos somados ao fim de cada caderno revelado.')}</div>`; })() : '';
+  if (NET.role) return `${stopTab}${conTab}${rsTab}<div class="sec"><div class="sec-t">Placar da sala</div><div class="plist">${NET.roster.map(r => playerRow(r, host)).join('')}</div>
       ${fsub('Soma todas as partidas jogadas na sala.')}${host ? zeroBtn('zeroNet') : fsub('Só o anfitrião muda os pontos.')}</div>
       <div class="sec"><div class="f-row"><span class="f-lb">Exibir meus pontos no quadro</span>${tg('data-gtg="showScore"', S.g.showScore)}</div></div>`;
   return `<div class="sec"><div class="sec-t">Placar</div><div class="plist">${S.profiles.map(q => playerRow({id:q.id, name:q.name, icon:q.icon, accent:q.accent, score:q.score || 0}, true)).join('')}</div>
@@ -7994,6 +8036,539 @@ function syncRoomSoon(){
     if (list.length !== have.length || list.some(g => !have.includes(g.id))) syncSheet(); else afterGameRender();
   }, 500);
 }
+/* ---------- Rabisco Sem Fio: desenhe, passe adiante, adivinhe ---------- */
+const RS_DEF = {src:'cards', pick:'dice', rounds:3, dt:60, gt:0, score:'comp', bagN:4, swaps:2, own:true, revBy:'owner', maxp:8};
+const RS_WORDS = ('Zumbi,Pega-pega,Pizza,Foguete,Sereia,Vampiro,Churrasco,Sorvete,Balão,Castelo,Dinossauro,Robô,Piscina,Guarda-chuva,Violão,Bicicleta,Tubarão,Fantasma,Elefante,Girafa,Pirata,Palhaço,Astronauta,Bruxa,Dragão,Unicórnio,Árvore de Natal,Papai Noel,Boneco de neve,Moinho de vento,Farol,Ponte,Pirâmide,Torre Eiffel,Cristo Redentor,Pão de Açúcar,Carnaval,Samba,Feijoada,Brigadeiro,Coxinha,Pastel,Açaí,Churros,Hambúrguer,Cachorro-quente,Macarrão,Sushi,Taco,Bolo de aniversário,Pipoca,Algodão doce,Melancia,Banana,Abacaxi,Morango,Cenoura,Milho,Cogumelo,Girassol,Rosa,Cacto,Palmeira,Arco-íris,Relâmpago,Tornado,Vulcão,Cachoeira,Ilha deserta,Deserto,Iglu,Cabana,Barraca de camping,Fogueira,Lanterna,Mochila,Mapa do tesouro,Baú,Âncora,Submarino,Barco a vela,Jangada,Helicóptero,Balão de ar quente,Skate,Patins,Prancha de surfe,Esqui,Futebol,Basquete,Vôlei,Boliche,Xadrez,Dominó,Baralho,Quebra-cabeça,Pião,Pipa,Ioiô,Bambolê,Pula-corda,Escorregador,Gangorra,Balanço,Carrossel,Roda-gigante,Montanha-russa,Circo,Mágico,Cartola,Coelho,Pato,Galinha,Porco,Vaca,Cavalo,Ovelha,Cabra,Burro,Macaco,Gorila,Leão,Tigre,Urso,Panda,Canguru,Coala,Camelo,Zebra,Hipopótamo,Rinoceronte,Crocodilo,Cobra,Tartaruga,Sapo,Jacaré,Camaleão,Polvo,Caranguejo,Estrela-do-mar,Baleia,Golfinho,Pinguim,Coruja,Papagaio,Flamingo,Beija-flor,Águia,Morcego,Aranha,Borboleta,Abelha,Formiga,Joaninha,Minhoca,Caracol,Lagosta,Peixe-palhaço,Cavalo-marinho,Ornitorrinco,Preguiça,Tamanduá,Tatu,Onça,Capivara,Arara,Tucano,Boto,Saci,Curupira,Iara,Lobisomem,Mula sem cabeça,Chapeuzinho Vermelho,Cinderela,Branca de Neve,Rapunzel,Pinóquio,Peter Pan,Aladdin,Gênio da lâmpada,Tapete voador,Rei,Rainha,Princesa,Cavaleiro,Espada,Escudo,Arco e flecha,Capacete,Armadura,Coroa,Trono,Varinha mágica,Poção,Caldeirão,Vassoura,Corvo,Gato preto,Abóbora,Esqueleto,Caveira,Múmia,Casa mal-assombrada,Cemitério,Lápide,Teia de aranha,Morcego,Médico,Enfermeira,Dentista,Bombeiro,Policial,Padeiro,Cozinheiro,Garçom,Jardineiro,Pescador,Fazendeiro,Pedreiro,Carteiro,Professor,Cantor,Dançarino,Palhaço de circo,Detetive,Ladrão,Super-herói,Ninja,Cowboy,Sumô,Gladiador,Viking,Faraó,Índio,Esquimó,Camponês,Sol,Lua,Estrela cadente,Planeta,Saturno,Eclipse,Disco voador,Alienígena,Satélite,Telescópio,Constelação,Nuvem,Chuva,Neve,Furacão,Terremoto,Enchente,Incêndio,Raio,Vento,Geada,Orvalho,Escova de dentes,Pente,Espelho,Chuveiro,Banheira,Privada,Sabonete,Toalha,Chinelo,Meia furada,Cueca,Gravata,Óculos,Relógio,Anel,Colar,Chapéu,Boné,Bota,Salto alto,Mala,Carteira,Chave,Cadeado,Porta,Janela,Escada,Elevador,Telhado,Chaminé,Lareira,Sofá,Cama,Berço,Travesseiro,Cobertor,Despertador,Abajur,Ventilador,Geladeira,Fogão,Micro-ondas,Liquidificador,Torradeira,Panela de pressão,Frigideira,Colher,Garfo,Faca,Prato,Copo,Garrafa,Xícara,Bule,Rolo de macarrão,Ralador,Abridor de latas,Saca-rolhas,Vassoura de palha,Balde,Mangueira,Regador,Pá,Enxada,Carrinho de mão,Martelo,Serra,Chave de fenda,Alicate,Furadeira,Escada de pedreiro,Trator,Caminhão,Ônibus,Trem,Metrô,Avião,Navio,Motocicleta,Táxi,Carro de bombeiro,Ambulância,Carroça,Trenó,Patinete,Triciclo,Semáforo,Placa de pare,Pedágio,Posto de gasolina,Estacionamento,Aeroporto,Rodoviária,Hospital,Escola,Biblioteca,Museu,Cinema,Teatro,Estádio,Academia,Supermercado,Feira,Padaria,Açougue,Farmácia,Banco,Igreja,Cadeia,Zoológico,Aquário,Parque de diversões,Praia,Guarda-sol,Cadeira de praia,Boia,Castelo de areia,Mergulho,Pescaria,Piquenique,Churrasqueira,Rede de dormir,Violino,Piano,Bateria,Guitarra,Tambor,Flauta,Trombeta,Sanfona,Pandeiro,Microfone,Fone de ouvido,Televisão,Controle remoto,Videogame,Computador,Celular,Selfie,Foto,Câmera,Filme,Pipoca de cinema,Palco,Ingresso,Festa de aniversário,Casamento,Formatura,Natal,Ano-Novo,Páscoa,Festa junina,Fogos de artifício,Bandeirinha,Pescaria de prenda,Quadrilha,Fantasia,Máscara,Confete,Serpentina,Piñata,Presente,Cartão,Beijo,Abraço,Coração partido,Aperto de mão,Cócegas,Bocejo,Espirro,Soluço,Ronco,Pesadelo,Sonho,Mergulhar,Escalar,Pular corda,Dançar,Cozinhar,Pescar,Voar,Nadar,Surfar,Esquiar,Correr,Dormir,Chorar,Rir,Cantar,Escovar os dentes,Tomar banho,Lavar louça,Varrer,Regar plantas,Passear com o cachorro,Soltar pipa,Jogar bola,Fazer careta,Tirar foto').split(',').map(s => s.trim()).filter((s, i, a) => s && a.indexOf(s) === i);
+/* desenhos ficam fora de G (G é espalhado inteiro a cada mudança): chave "rodada.caderno.página" */
+const RSD = {};
+const RS_COLS = ['#1b1b1f', '#e5484d', '#2f7de1', '#2fa84f', '#f5a524'], RS_OKC = new Set([...RS_COLS, '#ffffff']);
+const rsBot = id => String(id).startsWith('bot-');
+const rsShuf = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const rsKey = (nb, p) => `${G.round}.${nb}.${p}`;
+/* quantas páginas tem cada caderno: com número par o dono desenha a própria palavra; com ímpar o caderno vai direto
+   para o vizinho (uma página a menos), para que a última seja sempre um palpite */
+function rsPages(n, maxp){ const full = n % 2 ? n - 1 : n; let S = Math.min(full, maxp || (G && G.cfg && G.cfg.maxp) || 8); if (S % 2) S--; return Math.max(2, S); }
+const rsNbOf = (id, s) => { const i = G.order.indexOf(id), N = G.order.length; return i < 0 ? -1 : (((i - (s - 1) - G.shift) % N) + N) % N; };
+const rsSame = (a, b) => !!a && !!b && (sameT(a, b) || nearT(a, b));
+const rsMine = () => G && G.order && G.order.includes(myId());
+function rsDeck(n){
+  let pool = RS_WORDS.filter(w => !(G.usedW || []).includes(w));
+  if (pool.length < n){ G.usedW = []; pool = RS_WORDS.slice(); }
+  const out = rsShuf(pool).slice(0, n); G.usedW = (G.usedW || []).concat(out); return out;
+}
+/* saco preto: as palavras de todos, sem repetir; ninguém recebe a sua (se der) nem uma que já foi descartada */
+function rsBagBuild(){
+  const seen = new Set(), pool = [];
+  for (const id of Object.keys(G.bag || {})) for (const w of G.bag[id]){ const k = coreT(w); if (!k || seen.has(k)) continue; seen.add(k); pool.push({w, by: id}); }
+  G.pool = rsShuf(pool); G.burn = [];
+}
+function rsBagDraw(id){
+  let i = G.cfg.own ? G.pool.findIndex(x => x.by !== id) : 0;
+  if (i < 0 && G.pool.length) i = 0;
+  if (i < 0 && G.burn.length){ G.pool = rsShuf(G.burn.map(w => ({w, by:''}))); G.burn = []; return rsBagDraw(id); }
+  if (i < 0) return rsDeck(1)[0];
+  return G.pool.splice(i, 1)[0].w;
+}
+function rsDealFor(id, d){
+  if (G.cfg.src === 'bag'){ if (d.w) G.burn.push(d.w); d.w = rsBagDraw(id); d.opts = null; d.idx = -1; }
+  else { d.opts = rsDeck(6); d.idx = G.cfg.pick === 'dice' ? Math.floor(Math.random() * 6) : -1; d.w = d.idx >= 0 ? d.opts[d.idx] : null; }
+  d.roll = (d.roll || 0) + 1;
+}
+function rsStartRound(){
+  const ids = gPlayers().map(r => r.id);
+  if (ids.length < 2) return false;
+  G.base = Object.assign({}, G.totals); G.round++; G.order = rsShuf(ids); G.shift = ids.length % 2; G.S = rsPages(ids.length);
+  G.deal = {}; G.nb = []; G.step = 0; G.ri = 0; G.rp = 1; G.done = {}; G.phase = 'deal'; G.rgain = null;
+  G.order.forEach(id => { const d = {used:0, ok:false}; rsDealFor(id, d); G.deal[id] = d; G.totals[id] = G.totals[id] || 0; });
+  if (TM.run || TM.paused) stopTimer();
+  return true;
+}
+function rsBegin(){
+  G.order.forEach(id => { const d = G.deal[id]; if (!d.w){ d.opts = d.opts || rsDeck(6); d.w = d.opts[0]; } });
+  G.nb = G.order.map(id => ({o: id, w: G.deal[id].w, pg:[]}));
+  rsStep(1);
+}
+function rsStep(s){
+  G.step = s; G.done = {}; G.phase = 'step';
+  const t = s % 2 ? G.cfg.dt : G.cfg.gt;
+  if (t) startTimer(t * 1000); else if (TM.run || TM.paused) stopTimer();
+}
+/* fecha a página: quem não entregou fica em branco (nada trava a mesa) */
+function rsAdvance(){
+  const s = G.step;
+  G.order.forEach(id => { if (G.done[id]) return; const nb = rsNbOf(id, s); if (nb < 0) return;
+    G.nb[nb].pg[s - 1] = {by: id, k: s % 2 ? 'd' : 'g', t:'', skip: 1}; G.skips = G.skips || {}; G.skips[id] = (G.skips[id] || 0) + 1; });
+  if (s < G.S) rsStep(s + 1);
+  else { G.phase = 'reveal'; G.ri = 0; G.rp = 1; if (TM.run || TM.paused) stopTimer(); }
+  setTimeout(rsWatch, 0);
+}
+/* pontos de um caderno. Competitiva: palpite igual à palavra ou ao palpite anterior; desenho que levou ao palpite certo;
+   dono se o último palpite acertou. Amistosa: os favoritos do dono + o último palpite. */
+function rsScore(nb){
+  const S = G.S, W = nb.w, cf = G.cfg.score, jd = nb.jd || {}, fav = nb.fav || {}, r = {pts:{}, ok:{}, det:[], fin:false};
+  const add = (id, n) => { if (id && n) r.pts[id] = (r.pts[id] || 0) + n; };
+  const lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '', own = gName(nb.o);
+  r.fin = 'o' in jd ? !!jd.o : rsSame(lastT, W);
+  nb.pg.forEach((x, p) => { if (!x) return;
+    let v = false;
+    if (cf === 'comp'){
+      if (x.k === 'g'){ const pv = p >= 2 && nb.pg[p - 2] ? nb.pg[p - 2].t : W; v = rsSame(x.t, W) || rsSame(x.t, pv); }
+      else { const nx = nb.pg[p + 1]; v = !!nx && rsSame(nx.t, W); }
+    } else if (cf === 'friend') v = fav[x.k] === p;
+    if (p in jd) v = !!jd[p];
+    r.ok[p] = v; if (cf !== 'none') add(x.by, v ? 1 : 0);
+    r.det.push({id: x.by, it:{q: x.k === 'd' ? 'Desenho' : 'Palpite', a: x.k === 'g' ? x.t : `caderno de ${own}`, k: v ? 'ok' : 'x', p: v ? 1 : 0, n: x.k === 'd' ? (v ? 'levou ao palpite certo' : '') : (v ? 'acertou o caminho' : '')}});
+  });
+  if (cf !== 'none') add(nb.o, r.fin ? 1 : 0);
+  r.det.push({id: nb.o, it:{q:'Sua palavra', a: `${W} → ${lastT || 'sem palpite'}`, k: r.fin ? 'ok' : 'x', p: r.fin ? 1 : 0, n: r.fin ? 'voltou certa' : 'se perdeu no caminho'}});
+  return r;
+}
+function rsCalc(){
+  const t = Object.assign({}, G.base || {});
+  (G.nb || []).forEach(nb => { if (nb.fin) for (const id in nb.pts) t[id] = (t[id] || 0) + nb.pts[id]; });
+  (G.order || []).forEach(id => { t[id] = t[id] || 0; }); G.totals = t;
+}
+function rsFinish(){
+  const nb = G.nb[G.ri], sc = rsScore(nb);
+  nb.fin = 1; nb.pts = sc.pts;
+  const e = plogRound(G.round, `Rodada ${G.round}`); sc.det.forEach(x => plogAdd(e, x.id, x.it));
+  (G.fh || (G.fh = [])).push({r: G.round, o: nb.o, w: nb.w, f: nb.pg[G.S - 1] ? nb.pg[G.S - 1].t : '', ok: sc.fin,
+    d: Object.fromEntries(Object.entries(sc.ok).filter(([p, v]) => v && nb.pg[p] && nb.pg[p].k === 'd').map(([p]) => [nb.pg[p].by, 1])),
+    g: Object.fromEntries(Object.entries(sc.ok).filter(([p, v]) => v && nb.pg[p] && nb.pg[p].k === 'g').map(([p]) => [nb.pg[p].by, 1]))});
+  rsCalc();
+  G.ri++; G.rp = 1;
+  if (G.ri >= G.order.length){ G.rgain = {}; G.nb.forEach(n => { for (const id in n.pts) G.rgain[id] = (G.rgain[id] || 0) + n.pts[id]; }); G.phase = 'recap'; }
+}
+function rsSendAll(to){
+  if (NET.role !== 'host') return;
+  const m = {k:'rsdall', all: RSD};
+  for (const pe of NET.peers.values()) if (pe.open && (!to || (pe.card && pe.card.id === to))) pe.send(m);
+}
+let rsBusy = false;
+function rsWatch(){
+  if (NET.role !== 'host' || !G || G.mode !== 'rabisco' || rsBusy) return;
+  rsBusy = true;
+  try{
+    const on = (G.order || []).filter(gOnline);
+    if (G.phase === 'step'){ if (!on.length || on.every(id => G.done[id])) rsAdvance(), gPush(); }
+    else if (G.phase === 'deal'){ if (on.length && on.every(id => G.deal[id] && G.deal[id].ok && G.deal[id].w)){ rsBegin(); gPush(); } }
+    else if (G.phase === 'bag'){ const ids = gPlayers().map(r => r.id); if (ids.length && ids.every(id => G.bagOk[id])){ rsBagBuild(); rsStartRound(); gPush(); } }
+  } finally { rsBusy = false; }
+}
+function rsAct(from, a, host){
+  const c = G.cfg, n = gPlayers().length;
+  if (a.t === 'rsNeed'){ rsSendAll(from); return; }
+  if (a.t === 'cfg' && host && G.phase === 'setup'){
+    const k = a.k; if (!(k in RS_DEF)) return;
+    const ok = {src: v => v === 'cards' || v === 'bag', pick: v => v === 'dice' || v === 'choose', score: v => ['comp', 'friend', 'none'].includes(v), revBy: v => v === 'owner' || v === 'host', own: v => typeof v === 'boolean'}[k];
+    const rg = {rounds:[1, 8], dt:[0, 180], gt:[0, 120], bagN:[1, 10], swaps:[0, 5], maxp:[2, 12]}[k];
+    if (ok && !ok(a.v)) return; if (rg) a.v = Math.max(rg[0], Math.min(rg[1], +a.v | 0));
+    c[k] = a.v;
+  }
+  else if (a.t === 'start' && host && G.phase === 'setup'){
+    if (n < 2){ toast('Chame mais alguém: o Rabisco Sem Fio precisa de pelo menos 2 jogadores'); return; }
+    saveModeRules(); G.totals = {}; G.base = {}; G.round = 0; G.plog = []; G.fh = []; G.skips = {}; G.usedW = []; G.nb = []; G.order = [];
+    Object.keys(RSD).forEach(k => delete RSD[k]);
+    if (c.src === 'bag'){ G.bag = {}; G.bagOk = {}; G.phase = 'bag'; } else rsStartRound();
+  }
+  else if (a.t === 'bagAdd' && G.phase === 'bag'){
+    const w = String(a.w || '').replace(/\s+/g, ' ').trim().slice(0, 40), l = (G.bag[from] || (G.bag[from] = []));
+    if (!w || l.length >= c.bagN || l.some(x => coreT(x) === coreT(w))) return;
+    l.push(w);
+  }
+  else if (a.t === 'bagDel' && G.phase === 'bag'){ const l = G.bag[from] || []; l.splice(+a.i, 1); if (l.length < c.bagN) delete G.bagOk[from]; }
+  else if (a.t === 'bagOk' && G.phase === 'bag'){ if (G.bagOk[from]) delete G.bagOk[from]; else if ((G.bag[from] || []).length >= c.bagN) G.bagOk[from] = 1; }
+  else if (a.t === 'bagGo' && host && G.phase === 'bag'){ rsBagBuild(); if (!rsStartRound()) return; }
+  else if (a.t === 'swap' && G.phase === 'deal'){
+    const d = G.deal[from]; if (!d || d.ok || d.used >= c.swaps) return;
+    d.used++; rsDealFor(from, d);
+  }
+  else if (a.t === 'pickw' && G.phase === 'deal'){ const d = G.deal[from]; if (!d || d.ok || !d.opts || !d.opts[+a.i]) return; d.idx = +a.i; d.w = d.opts[+a.i]; }
+  else if (a.t === 'dealOk' && G.phase === 'deal'){ const d = G.deal[from]; if (!d || !d.w) return; d.ok = !d.ok; }
+  else if (a.t === 'dealGo' && host && G.phase === 'deal'){ rsBegin(); }
+  else if (a.t === 'rsDraw' && G.phase === 'step' && G.step % 2 === 1 && rsNbOf(from, G.step) >= 0 && !G.done[from]){
+    const d = rsClean(a.d); if (!d) return;
+    const nb = rsNbOf(from, G.step), key = rsKey(nb, G.step);
+    RSD[key] = d; G.nb[nb].pg[G.step - 1] = {by: from, k:'d', t:''}; G.done[from] = 1;
+    netBroadcast({k:'rsd', key, d});
+  }
+  else if (a.t === 'rsGuess' && G.phase === 'step' && G.step % 2 === 0 && rsNbOf(from, G.step) >= 0 && !G.done[from]){
+    const nb = rsNbOf(from, G.step), t = String(a.x || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    G.nb[nb].pg[G.step - 1] = {by: from, k:'g', t, skip: t ? 0 : 1}; G.done[from] = 1;
+  }
+  else if (a.t === 'rsRedo' && G.phase === 'step' && G.done[from]){
+    const nb = rsNbOf(from, G.step); if (nb < 0) return;
+    G.nb[nb].pg[G.step - 1] = null; delete G.done[from]; delete RSD[rsKey(nb, G.step)];
+  }
+  else if (a.t === 'rsSkip' && host && G.phase === 'step'){ rsAdvance(); }
+  else if (G.phase === 'reveal' && (host || (c.revBy === 'owner' && G.nb[G.ri] && from === G.nb[G.ri].o))){
+    const nb = G.nb[G.ri];
+    if (a.t === 'rsNext'){ if (G.rp < G.S + 1) G.rp++; else rsFinish(); }
+    else if (a.t === 'rsJudge' && G.rp > G.S){ const p = a.p === 'o' ? 'o' : +a.p, jd = (nb.jd || (nb.jd = {})); const cur = p === 'o' ? rsScore(nb).fin : rsScore(nb).ok[p]; jd[p] = !cur; }
+    else if (a.t === 'rsFav' && G.rp > G.S && nb.pg[+a.p]){ const k = nb.pg[+a.p].k, f = (nb.fav || (nb.fav = {})); if (f[k] === +a.p) delete f[k]; else f[k] = +a.p; }
+    else return;
+  }
+  else if (a.t === 'rsRound' && host && G.phase === 'recap'){
+    if (G.round >= c.rounds){ G.phase = 'end'; G.v0 = Date.now(); } else if (!rsStartRound()) return;
+  }
+  else if (a.t === 'again' && host && (G.phase === 'end' || G.phase === 'recap')){ G.phase = 'setup'; G.round = 0; G.totals = {}; G.base = {}; G.nb = []; G.order = []; G.plog = []; G.fh = []; Object.keys(RSD).forEach(k => delete RSD[k]); if (TM.run || TM.paused) stopTimer(); }
+  else return;
+  gPush();
+  rsWatch();
+}
+/* ---- desenho: a própria lousa (todas as ferramentas, cores e pincéis dela) ---- */
+const RS = {bk:'', stash:null};
+function rsDrawing(){ return !!(G && G.mode === 'rabisco' && G.phase === 'step' && G.step % 2 === 1 && rsMine() && !G.done[myId()]); }
+/* o desenho enviado é uma foto da lousa só com os traços (mesmo formato das miniaturas da galeria) */
+function rsPack(){
+  const o = snapOf(P()); o.text = ''; delete o.name; delete o.icon; delete o.accent;
+  o.strokes = (o.strokes || []).map(st => Object.assign({}, st, st.p ? {p: st.p.map(q => q.map(n => +(+n).toFixed(1)))} : {}));
+  return o;
+}
+function rsClean(d){
+  if (!d || !Array.isArray(d.strokes) || d.strokes.length > 600) return null;
+  const strokes = d.strokes.filter(st => st && typeof st.t === 'string' && Array.isArray(st.p)).slice(0, 600);
+  const o = Object.assign({}, d, {strokes, text: ''});
+  if (o.ref && !(o.ref.w > 0 && o.ref.h > 0)) o.ref = null;
+  try{ if (JSON.stringify(o).length > 260000) return null; }catch(_){ return null; }
+  return o;
+}
+/* a lousa vira a folha de desenho: limpa na primeira vez do passo, guarda o que o jogador tinha e devolve depois */
+function rsBoardSync(){
+  const on = rsDrawing();
+  document.body.classList.toggle('rsdraw', on);
+  if (on){
+    const k = G.round + '.' + G.step, p = P();
+    if (RS.bk !== k){
+      RS.bk = k; if (!RS.stash) RS.stash = {text: p.text, strokes: p.strokes, ref: p.ref};
+      p.text = ''; p.strokes = []; p.ref = null; hist[p.id] = {u:[], r:[]}; txt.textContent = '';
+      if (mode !== 'draw') setMode('draw'); else render();
+      updateTools();
+    } else if (mode !== 'draw') setMode('draw');
+    rsBanner();
+  } else {
+    const b = document.getElementById('rsBanner'); if (b) b.remove();
+    if (RS.stash && (!G || G.mode !== 'rabisco' || ['setup', 'recap', 'end'].includes(G.phase))){
+      const p = P(), st = RS.stash; RS.stash = null; RS.bk = '';
+      p.text = st.text; p.strokes = st.strokes; p.ref = st.ref; hist[p.id] = {u:[], r:[]}; txt.textContent = p.text || ''; render(); updateTools(); save();
+    }
+  }
+}
+function rsBanner(){
+  const nb = G.nb[rsNbOf(myId(), G.step)], prev = G.step > 1 && nb ? nb.pg[G.step - 2] : null, w = G.step === 1 ? nb.w : (prev && prev.t) || '';
+  const on = G.order.filter(gOnline), d = on.filter(id => G.done[id]).length;
+  let el = document.getElementById('rsBanner'); if (!el){ el = document.createElement('div'); el.id = 'rsBanner'; board.appendChild(el); }
+  const h = `<small>${G.step === 1 ? 'Desenhe a sua palavra' : 'Desenhe este palpite'} · página ${G.step} de ${G.S}</small><b>${w ? esc(w) : 'Desenhe o que quiser'}</b><span>${d} de ${on.length} ${d === 1 ? 'pronto' : 'prontos'}</span>`;
+  if (el.innerHTML !== h) el.innerHTML = h;
+}
+/* um desenho recebido vira miniatura (a mesma peça das galerias da lousa) */
+function rsMini(key, cls){
+  const d = RSD[key], ar = d && d.ref ? (d.ref.w / d.ref.h).toFixed(3) : .75;
+  return `<div class="rsmini ${cls || ''}" data-rsmini="${key}" data-keep style="--ar:${ar}">${d ? '' : '<span class="rsload">carregando o desenho…</span>'}</div>`;
+}
+function rsHydrate(root){
+  root.querySelectorAll('[data-rsmini]').forEach(el => { const d = RSD[el.dataset.rsmini];
+    if (d && (el._s !== d || !el.firstChild) && el.clientWidth){ el._s = d; try{ renderMini(el, d); }catch(_){} } });
+}
+/* entrega do jogador (ou, no fim do tempo, do que já estava feito) */
+function rsSubmit(auto){
+  if (!G || G.mode !== 'rabisco' || G.phase !== 'step' || !rsMine() || G.done[myId()]) return;
+  if (G.step % 2){ act({t:'rsDraw', d: rsPack()}); }
+  else { const i = document.getElementById('rsGuess'), v = i ? i.value.trim() : '';
+    if (!v && !auto){ toast('Escreva um palpite, mesmo que pareça bobo'); return; }
+    MV.rsGuessTxt = {k: G.round + '.' + G.step, v}; act({t:'rsGuess', x: v}); }
+}
+function rsTimeUp(){
+  if (!G || G.mode !== 'rabisco' || G.phase !== 'step') return;
+  rsSubmit(true);
+  if (NET.role === 'host'){ const st = G.step, r = G.round; setTimeout(() => { if (G && G.mode === 'rabisco' && G.phase === 'step' && G.step === st && G.round === r){ rsAdvance(); gPush(); } }, 2600); }
+}
+/* ---- telas ---- */
+const rsAv = (id, extra) => avChip(id, extra);
+const RS_I = {die:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/>', bag:'<path d="M8 6c0-2 2-3 4-3s4 1 4 3"/><path d="M7 6h10l2 5v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7z"/><path d="M9 6l3 3 3-3"/>', swap:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>', eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', undo:'<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/>', trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', eraser:'<path d="M7 21h11M5 13l8-8a2.5 2.5 0 0 1 3.5 0l2.5 2.5a2.5 2.5 0 0 1 0 3.5L11 19H8z"/><path d="M9.5 8.5l6 6"/>', star:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+const rsStepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="-1">−</button><b>${txt != null ? txt : v}</b><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="1">+</button></div>`;
+const rsTime = v => v ? fmtT(v * 1000) : 'sem tempo';
+function rsHead(title, sub){
+  const bar = TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? TM.end - performance.now() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : '';
+  return mHead(title, sub + (TM.run || TM.paused ? ` · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : ''}</i>${bar}` : ''));
+}
+function rsWaitHTML(){
+  const on = G.order.filter(gOnline), done = on.filter(id => G.done[id]), left = on.filter(id => !G.done[id]);
+  return `<span class="rsw-n"><b>${done.length}</b> de ${on.length} ${done.length === 1 ? 'pronto' : 'prontos'}</span><span class="rsw-av">${left.slice(0, 6).map(id => avChip(id)).join('')}${left.length > 6 ? `<i>+${left.length - 6}</i>` : ''}</span>`;
+}
+function rsSetupHTML(){
+  const host = NET.role === 'host', c = G.cfg, n = gPlayers().length, S = rsPages(Math.max(2, n), c.maxp), odd = n % 2 === 1;
+  if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('rabisco')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
+  const need = n * c.rounds;
+  return `${mHead('Rabisco Sem Fio', 'preparação')}<div class="mb">
+    <div class="mrules"><p>Cada um recebe uma <b>palavra secreta</b> e a desenha. O caderno passa adiante: quem recebe <b>adivinha</b> o desenho, o próximo desenha o palpite, e assim por diante até o caderno voltar ao dono.</p>
+    <p>Na revelação, a mesa vê como a palavra se transformou no caminho.</p></div>
+    <div class="mgt">Palavras</div><div class="mgroup">
+    <div class="mrow col"><span>De onde vêm as palavras</span>${seg('rsrc', [['cards', 'Cartas do jogo'], ['bag', 'Saco preto']], c.src)}</div>
+    <div class="mdesc">${c.src === 'bag' ? 'Cada um escreve palavras ou expressões e coloca no saco. Elas são sorteadas entre todos, sem repetir.' : 'O app sorteia uma carta com 6 palavras para cada jogador, como no jogo de tabuleiro.'}</div>
+    ${c.src === 'bag' ? `<div class="mrow"><span>Palavras por jogador</span>${rsStepper('bagN', c.bagN)}</div>
+      <div class="mdesc">${n} ${n === 1 ? 'jogador' : 'jogadores'} → até <b>${n * c.bagN}</b> palavras no saco. Cada rodada gasta ${n}${c.swaps ? `, mais as trocas` : ''}; ${n * c.bagN >= need + n * c.swaps ? 'dá de sobra.' : 'se acabar, o app completa com palavras do jogo.'}</div>
+      <div class="mrow"><span>Ninguém pega a própria palavra</span>${tg('data-rs="tg" data-k="own"', c.own)}</div>`
+    : `<div class="mrow col"><span>Como escolher a palavra</span>${seg('rpick', [['dice', 'Dado'], ['choose', 'Escolher']], c.pick)}</div>
+      <div class="mdesc">${c.pick === 'dice' ? 'Um dado sorteia uma das 6 palavras da carta.' : 'Cada um escolhe uma das 6 palavras da carta.'}</div>`}
+    <div class="mrow"><span>Trocas de palavra por rodada</span>${rsStepper('swaps', c.swaps, c.swaps || 'sem trocas')}</div>
+    <div class="mdesc">${c.swaps ? 'Quem não gostar da palavra pode trocar. A nova nunca é uma que outro jogador já tenha.' : 'A palavra sorteada é a palavra.'}</div>
+    </div><div class="mgt">Rodadas e tempo</div><div class="mgroup">
+    <div class="mrow"><span>Rodadas</span>${rsStepper('rounds', c.rounds)}</div>
+    <div class="mrow"><span>Tempo para desenhar</span>${rsStepper('dt', c.dt, rsTime(c.dt))}</div>
+    <div class="mrow"><span>Tempo para o palpite</span>${rsStepper('gt', c.gt, rsTime(c.gt))}</div>
+    <div class="mrow"><span>Páginas por caderno (no máximo)</span>${rsStepper('maxp', c.maxp)}</div>
+    <div class="mdesc">Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${S}</b> páginas por caderno. ${odd ? 'Número ímpar: cada um passa o caderno logo de cara e desenha a palavra do vizinho, assim a última página é sempre um palpite.' : 'Número par: cada um começa desenhando a própria palavra e a última página é sempre um palpite.'}</div>
+    </div><div class="mgt">Pontos</div><div class="mgroup">
+    <div class="mrow col"><span>Pontuação</span>${seg('rscore', [['comp', 'Competitiva'], ['friend', 'Amistosa'], ['none', 'Sem pontos']], c.score)}</div>
+    <div class="mdesc">${{comp: 'Palpite igual à palavra ou ao palpite anterior vale 1. Desenho que levou ao palpite certo vale 1. O dono ganha 1 se o último palpite acertou.', friend: 'Na revelação, o dono do caderno escolhe o desenho e o palpite favoritos (1 ponto cada). Ele também ganha 1 se o último palpite acertou.', none: 'Só diversão: sem placar.'}[c.score]}</div>
+    <div class="mrow col"><span>Quem revela o caderno</span>${seg('rrev', [['owner', 'O dono'], ['host', 'Anfitrião']], c.revBy)}</div>
+    </div></div>
+    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-rs="start">${c.src === 'bag' ? 'Abrir o saco' : 'Começar'}</button></div>`;
+}
+function rsBagHTML(){
+  const host = NET.role === 'host', me = myId(), c = G.cfg, mine = G.bag[me] || [], ok = !!G.bagOk[me], all = gPlayers().map(r => r.id);
+  const total = Object.values(G.bag).reduce((t, l) => t + l.length, 0), done = all.filter(id => G.bagOk[id]);
+  return `${mHead('Saco preto', 'palavras de todos')}<div class="mb">
+    <div class="mstate"><b>Escreva ${c.bagN} ${c.bagN === 1 ? 'palavra ou expressão' : 'palavras ou expressões'}</b><span>Coisas que dê para desenhar: um objeto, um bicho, um lugar, uma cena, um ditado. Elas vão para o saco e são sorteadas entre todos.</span></div>
+    <form class="rsbag" id="rsBagForm" autocomplete="off"><input id="rsBagIn" maxlength="40" placeholder="${mine.length < c.bagN ? 'Escreva e toque em Adicionar' : 'Saco cheio'}" ${mine.length >= c.bagN || ok ? 'disabled' : ''} enterkeyhint="done"><button type="submit" class="nbtn pri press" ${mine.length >= c.bagN || ok ? 'disabled' : ''}>Adicionar</button></form>
+    <div class="rschips" data-k="chips">${mine.map((w, i) => `<button class="rschip press" data-rs="bagdel" data-i="${i}" ${ok ? 'disabled' : ''}>${esc(w)}<span>${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.4)}</span></button>`).join('') || '<span class="rsnone">Nenhuma ainda</span>'}</div>
+    <div class="f-sub">${mine.length} de ${c.bagN}${ok ? ' · pronto: esperando a mesa' : mine.length >= c.bagN ? ' · toque em Pronto' : ''}</div>
+    <div class="rsbagn"><span>${svg(RS_I.bag, 1.8)}</span><p><b>${total}</b> ${total === 1 ? 'palavra' : 'palavras'} no saco · <b>${done.length}</b> de ${all.length} ${done.length === 1 ? 'pronto' : 'prontos'}</p></div></div>
+    <div class="mf">${host ? '<button class="nbtn press" data-rs="baggo">Sortear agora</button>' : ''}<button class="nbtn pri press" data-rs="bagok" ${!ok && mine.length < c.bagN ? 'disabled' : ''}>${ok ? 'Desfazer pronto' : 'Pronto'}</button></div>`;
+}
+function rsDealHTML(){
+  const host = NET.role === 'host', me = myId(), c = G.cfg, d = G.deal[me];
+  if (!d) return `${mHead('Rodada ' + G.round, 'sorteando palavras')}<div class="mb mcenter"><div class="mstate"><b>A rodada já começou</b><span>Você entra na próxima. Enquanto isso, acompanhe a mesa.</span></div></div>`;
+  const left = c.swaps - d.used, odd = G.order.length % 2 === 1, peek = MV.rsPeek;
+  const word = peek ? `<div class="rsword" data-k="w${d.roll}"><small>Sua palavra secreta</small><b>${d.w ? esc(d.w) : 'Escolha abaixo'}</b><button class="lnk" data-rs="peek">esconder</button></div>` : `<button class="rscover press" data-rs="peek"><span>${svg(RS_I.eye, 1.8)}</span><b>Toque para ver sua palavra</b><small>em sigilo: só você olha</small></button>`;
+  const opts = d.opts ? (c.pick === 'dice' && peek ? `<div class="rsdice"><span class="rsdie" data-k="d${d.roll}">${svg(RS_I.die, 1.7)}<b>${d.idx + 1}</b></span><ol class="rsopts">${d.opts.map((w, i) => `<li class="${i === d.idx ? 'on' : ''}"><i>${i + 1}</i>${esc(w)}</li>`).join('')}</ol></div>`
+    : c.pick === 'choose' && peek ? `<div class="rspick">${d.opts.map((w, i) => `<button class="rsopt press ${i === d.idx ? 'on' : ''}" data-rs="pickw" data-i="${i}" ${d.ok ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>` : '') : '';
+  const on = G.order.filter(gOnline), nOk = on.filter(id => G.deal[id] && G.deal[id].ok).length;
+  return `${mHead('Sua palavra', `rodada ${G.round} de ${c.rounds}`)}<div class="mb mcenter">
+    ${word}${opts}
+    ${odd ? `<div class="mhint">Com ${G.order.length} jogadores o caderno vai direto para o vizinho: <b>você vai desenhar a palavra de outra pessoa</b>, e a sua palavra será desenhada por quem receber o seu caderno.</div>` : ''}
+    <div class="rsprog"><span class="rsw-n"><b>${nOk}</b> de ${on.length} ${nOk === 1 ? 'pronto' : 'prontos'}</span></div>
+    ${host ? `<button class="lnk" data-rs="dealgo" style="align-self:center;margin-top:6px">Começar sem esperar</button>` : ''}</div>
+    <div class="mf"><button class="nbtn press" data-rs="swap" ${left > 0 && !d.ok ? '' : 'disabled'}>${c.swaps ? `Trocar palavra · ${left}` : 'Sem trocas'}</button><button class="nbtn pri press" data-rs="dealok" ${d.w ? '' : 'disabled'}>${d.ok ? 'Desfazer pronto' : 'Pronto'}</button></div>`;
+}
+function rsStepHTML(){
+  const host = NET.role === 'host', me = myId(), s = G.step, dr = s % 2 === 1, nbi = rsNbOf(me, s);
+  const head = rsHead(dr ? 'Desenhe' : 'Adivinhe', `página ${s} de ${G.S}`);
+  if (nbi < 0) return `${head}<div class="mb mcenter"><div class="mstate"><b>A rodada já começou</b><span>Você entra na próxima. Enquanto isso, acompanhe a mesa.</span></div><div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>`;
+  const nb = G.nb[nbi], done = !!G.done[me], prev = s > 1 ? nb.pg[s - 2] : null;
+  const prompt = s === 1 ? nb.w : (prev && prev.t) || '';
+  if (done){
+    const mine = nb.pg[s - 1];
+    return `${head}<div class="mb mcenter"><div class="rsdone"><span class="rsok">${svg(RS_I.check, 2.4)}</span><b>${dr ? 'Desenho entregue' : 'Palpite entregue'}</b>
+      ${dr ? rsMini(rsKey(nbi, s), 'small') : `<div class="rsguess"><b>${esc((mine && mine.t) || '')}</b></div>`}
+      <span class="f-sub">Passe o celular adiante só em pensamento: o app já enviou. Aguarde a mesa.</span></div>
+      <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
+      <div class="mf"><button class="nbtn press" data-rs="redo">Editar</button>${host ? '<button class="nbtn press" data-rs="skip">Seguir sem esperar</button>' : ''}</div>`;
+  }
+  if (dr) return `${head}<div class="mb mcenter"><div class="mstate"><b>Desenhe na lousa</b><span>A tela de desenho já está aberta.</span></div></div>`;
+  const dk = rsKey(nbi, s - 1);
+  return `${head}<div class="mb rsdraw">
+    <div class="rsprompt"><small>O que é este desenho?</small><b>${prev && prev.skip ? 'Ninguém desenhou: invente!' : 'Dê o seu palpite'}</b></div>
+    ${rsMini(dk, 'wipe')}
+    <form class="rsbag" id="rsGuessForm" autocomplete="off"><input id="rsGuess" maxlength="60" placeholder="Escreva o seu palpite" value="${esc(MV.rsGuessTxt && MV.rsGuessTxt.k === G.round + '.' + G.step ? MV.rsGuessTxt.v : '')}" enterkeyhint="send"></form>
+    <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
+    <div class="mf"><button class="nbtn pri press" data-rs="submit">Pronto</button></div>`;
+}
+function rsCan(){ const nb = G.nb[G.ri]; return NET.role === 'host' || (G.cfg.revBy === 'owner' && nb && nb.o === myId()); }
+function rsRevHTML(){
+  const host = NET.role === 'host', nb = G.nb[G.ri], N = G.order.length, S = G.S, rp = G.rp, full = rp > S, sc = full ? rsScore(nb) : null, can = rsCan(), cf = G.cfg.score;
+  const own = esc(gName(nb.o)), fav = nb.fav || {};
+  const item = (x, p) => {
+    const last = p === rp - 2, who = `${avChip(x.by)}<span>${esc(gName(x.by))}</span>`, ok = sc && sc.ok[p];
+    const mark = !sc || cf === 'none' ? '' : cf === 'friend'
+      ? (can ? `<button class="rsj press ${fav[x.k] === p ? 'on' : ''}" data-rs="fav" data-i="${p}">${svg(RS_I.star, 1.9)}<span>Favorito</span></button>` : fav[x.k] === p ? `<span class="rspt">${svg(RS_I.star, 1.9)} favorito · +1</span>` : '')
+      : (can ? `<button class="rsj press ${ok ? 'on' : ''}" data-rs="judge" data-i="${p}">${ok ? '+1 ponto' : 'sem ponto'}</button>` : `<span class="rspt ${ok ? 'on' : ''}">${ok ? '+1 ponto' : ''}</span>`);
+    return `<div class="rsc ${x.k === 'd' ? 'dr' : 'gs'} ${last ? 'new' : ''}" data-k="p${p}"><div class="rsc-h">${who}<small>${x.k === 'd' ? 'desenhou' : p === S - 1 ? 'palpite final' : 'palpitou'}</small>${mark}</div>
+      ${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b><i>em branco</i></b></div>' : rsMini(rsKey(G.ri, p + 1), last ? 'wipe' : '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '<i>sem palpite</i>'}</b></div>`}</div>`; };
+  const items = nb.pg.slice(0, rp - 1);
+  const word = `<div class="rsc wd ${rp === 1 ? 'new' : ''}" data-k="w"><div class="rsc-h">${avChip(nb.o)}<span>${own}</span><small>palavra secreta</small></div><div class="rsguess"><b>${esc(nb.w)}</b></div></div>`;
+  let panel = '';
+  if (full){
+    const rows = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
+    const lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
+    panel = `<div class="rspan ${sc.fin ? 'ok' : 'bad'}" data-k="pan"><div class="rsh">${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</div>
+      <p><b>${esc(nb.w)}</b> virou <b>${esc(lastT || '…')}</b></p>
+      ${cf === 'none' ? '' : `<div class="rspr">${rows.map(([id, v]) => `<span>${avChip(id)}<em>${esc(gName(id))}</em><b>+${v}</b></span>`).join('') || '<em class="rsnone">Ninguém pontuou neste caderno</em>'}</div>
+      ${can && cf === 'comp' ? `<button class="lnk" data-rs="judge" data-i="o">${sc.fin ? 'O último palpite não vale' : 'O último palpite vale'}</button>` : ''}`}</div>`;
+  }
+  return `${mHead(`Caderno de ${own}`, `${G.ri + 1} de ${N} · rodada ${G.round}`)}<div class="mb rsrev"><div class="rschain">${word}${items.map((x, p) => x ? item(x, p) : '').join('')}</div>${panel}</div>
+    <div class="mf">${can ? `<button class="nbtn pri press" data-rs="next">${rp <= S ? (rp === 1 ? 'Mostrar o primeiro desenho' : 'Mostrar a próxima página') : G.ri + 1 >= N ? 'Ver o placar' : 'Próximo caderno'}</button>` : `<span class="mwait">${own} está revelando o caderno</span>`}</div>`;
+}
+function rsRecapHTML(){
+  const host = NET.role === 'host', ids = gAll().filter(id => id in G.totals).sort((a, b) => (G.totals[b] || 0) - (G.totals[a] || 0)), last = G.round >= G.cfg.rounds;
+  const fh = (G.fh || []).filter(x => x.r === G.round);
+  return `${mHead('Fim da rodada', `rodada ${G.round} de ${G.cfg.rounds}`)}<div class="mb mcenter">
+    ${G.cfg.score === 'none' ? '' : `<div class="stab" style="width:100%;max-width:420px">${ids.map((id, i) => `<div class="srow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(id)}<span class="sn">${esc(gName(id))}</span>${(G.rgain || {})[id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${G.rgain[id]}</i>` : ''}<b class="st">${G.totals[id] || 0}</b></div>`).join('')}</div>`}
+    <div class="rsrec">${fh.map((x, i) => `<div class="${x.ok ? 'ok' : ''}" style="--d:${i * 60}ms">${avChip(x.o)}<span><b>${esc(x.w)}</b> → ${x.f ? esc(x.f) : '<i>sem palpite</i>'}</span></div>`).join('')}</div></div>
+    <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-rs="round">${last ? 'Ver o resultado' : `Rodada ${G.round + 1}`}</button>` : `<span class="mwait">${last ? 'O anfitrião mostra o resultado' : 'O anfitrião começa a próxima rodada'}</span>`}</div>`;
+}
+function rsEndHTML(){
+  const host = NET.role === 'host', ids = gAll().filter(id => id in G.totals), rows = ids.map(id => ({id, s: G.totals[id] || 0})).sort((a, b) => b.s - a.s);
+  return `${mHead('Fim da partida', `${G.round} ${G.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">
+    ${G.cfg.score === 'none' ? `<div class="mstate"><b>Que rabiscos!</b><span>Partida sem pontos: o que valeu foi a risada.</span></div>` : cerHTML(rows.map(x => ({id: x.id, s: x.s, v: `${x.s} pts`})))}${awardsHTML(rsAwards())}</div>
+    <div class="mf">${host ? '<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-rs="again">Nova partida</button>' : '<span class="mwait">Boa partida!</span>'}</div>`;
+}
+function rsHTML(){
+  if (G.phase === 'setup') return rsSetupHTML();
+  if (G.phase === 'bag') return rsBagHTML();
+  if (G.phase === 'deal') return rsDealHTML();
+  if (G.phase === 'step') return rsStepHTML();
+  if (G.phase === 'reveal') return rsRevHTML();
+  if (G.phase === 'recap') return rsRecapHTML();
+  if (G.phase === 'end') return rsEndHTML();
+  return '';
+}
+function rsAwards(){
+  const F = G.fh || [], ids = gAll(), d = {}, g = {}, ok = {}, A = (m, c, t, icon, dd, min) => { const w = topOf(ids, id => m[id] || 0, min); return w && {c, t, icon, who:[w.id], d: dd(w.v)}; };
+  F.forEach(x => { for (const id in x.d) d[id] = (d[id] || 0) + 1; for (const id in x.g) g[id] = (g[id] || 0) + 1; if (x.ok) ok[x.o] = (ok[x.o] || 0) + 1; });
+  const lost = F.filter(x => !x.ok && x.f), broke = lost.length ? lost[Math.floor(Math.random() * lost.length)] : null;
+  return pickAwards([
+    A(d, '#ffc53d', 'Mestre do traço', 'gold', v => `${v} ${v === 1 ? 'desenho levou' : 'desenhos levaram'} ao palpite certo`, 2),
+    A(g, '#3fb6ff', 'Detetive', 'target', v => `${v} ${v === 1 ? 'palpite certeiro' : 'palpites certeiros'}`, 2),
+    A(ok, '#57e389', 'Caderno intacto', 'star', v => `a palavra voltou certa ${v} ${vez(v)}`, 2),
+    broke ? {c:'#ff8a3d', t:'Telefone quebrado', icon:'disc', who:[broke.o], d: `“${broke.w}” virou “${broke.f}”`} : null,
+    A(G.skips || {}, '#a8a39a', 'Deu branco', 'blank', v => `deixou ${v} ${v === 1 ? 'página' : 'páginas'} em branco`, 2)
+  ]);
+}
+/* ---- toques e teclado ---- */
+function rsClick(e){
+  const t = e.target.closest('[data-rs]'); if (!t || t.disabled) return false;
+  const d = t.dataset, a = d.rs, host = NET.role === 'host';
+  if (a === 'cfg'){ const k = d.k, dir = +d.d, c = G.cfg, st = {bagN:[1, 1, 10], swaps:[1, 0, 5], rounds:[1, 1, 8], dt:[15, 0, 180], gt:[15, 0, 120], maxp:[2, 2, 12]}[k];
+    if (!st) return true; const v = c[k] + dir * st[0];
+    act({t:'cfg', k, v: Math.max(st[1], Math.min(st[2], v))}); return true; }
+  if (a === 'tg'){ act({t:'cfg', k: d.k, v: !G.cfg[d.k]}); return true; }
+  if (a === 'start'){ act({t:'start'}); return true; }
+  if (a === 'bagok'){ act({t:'bagOk'}); return true; }
+  if (a === 'bagdel'){ act({t:'bagDel', i: +d.i}); return true; }
+  if (a === 'baggo'){ act({t:'bagGo'}); return true; }
+  if (a === 'peek'){ MV.rsPeek = !MV.rsPeek; renderMode(); return true; }
+  if (a === 'swap'){ act({t:'swap'}); return true; }
+  if (a === 'pickw'){ act({t:'pickw', i: +d.i}); return true; }
+  if (a === 'dealok'){ MV.rsPeek = false; act({t:'dealOk'}); return true; }
+  if (a === 'dealgo'){ act({t:'dealGo'}); return true; }
+  if (a === 'submit'){ rsSubmit(false); return true; }
+  if (a === 'redo'){ act({t:'rsRedo'}); return true; }
+  if (a === 'skip'){ act({t:'rsSkip'}); return true; }
+  if (a === 'next'){ act({t:'rsNext'}); return true; }
+  if (a === 'judge'){ act({t:'rsJudge', p: d.i}); return true; }
+  if (a === 'fav'){ act({t:'rsFav', p: +d.i}); return true; }
+  if (a === 'round'){ act({t:'rsRound'}); return true; }
+  if (a === 'again'){ act({t:'again'}); return true; }
+  return false;
+}
+function rsSegClick(e){
+  const t = e.target.closest('button[data-v]'); if (!t) return false;
+  const m = {rsrc:'src', rpick:'pick', rscore:'score', rrev:'revBy'}, sg = t.closest('[data-seg]');
+  if (sg && m[sg.dataset.seg]){ act({t:'cfg', k: m[sg.dataset.seg], v: t.dataset.v}); return true; }
+  return false;
+}
+modeEl.addEventListener('click', e => { if (G && G.mode === 'rabisco' && G.phase === 'setup' && NET.role === 'host') rsSegClick(e); });
+modeEl.addEventListener('submit', e => {
+  if (!G || G.mode !== 'rabisco') return;
+  if (e.target.id === 'rsBagForm'){ const i = document.getElementById('rsBagIn'); if (i && i.value.trim()){ act({t:'bagAdd', w: i.value}); i.value = ''; i.focus(); } }
+  else if (e.target.id === 'rsGuessForm') rsSubmit(false);
+});
+/* ---- depois de desenhar a tela ---- */
+function rsLive(){ return G && G.mode === 'rabisco' && G.phase === 'step' && !!modeEl.querySelector('#rsGuess'); }
+function rsStatus(){ const w = document.getElementById('rsWait'); if (w){ const h = rsWaitHTML(); if (w.innerHTML !== h) w.innerHTML = h; } }
+function rsAfter(){
+  if (G.phase !== 'deal') MV.rsPeek = false;
+  rsHydrate(modeEl);
+  // desenhos que ainda não chegaram (reconexão): pede de novo ao anfitrião, uma vez
+  if ((G.phase === 'step' || G.phase === 'reveal') && NET.role === 'guest' && G.nb && G.nb.length){
+    const miss = []; G.nb.forEach((nb, i) => nb.pg.forEach((x, p) => { if (x && x.k === 'd' && !x.skip && !RSD[rsKey(i, p + 1)]) miss.push(1); }));
+    if (miss.length && Date.now() - (MV.rsAsk || 0) > 4000){ MV.rsAsk = Date.now(); act({t:'rsNeed'}); }
+  }
+  if (G.phase === 'reveal'){
+    const k = `${G.round}.${G.ri}.${G.rp}`;
+    if (MV.rsRev !== k){ const first = MV.rsRev == null; MV.rsRev = k; if (!S.g.mute && !first) sfx('show');
+      setTimeout(() => { const n = modeEl.querySelector('.rsc.new, .rspan'), mb = modeEl.querySelector('.mb'); if (mb && n) mb.scrollTo({top: mb.scrollHeight, behavior:'smooth'}); }, 140); }
+  }
+}
+/* ---- jogadores de mentira ---- */
+function rsScribble(){
+  const R = (a, z) => a + Math.random() * (z - a), o = snapOf(P()), st = [], n = Math.round(R(2, 5));
+  o.text = ''; delete o.name; delete o.icon; delete o.accent; o.ref = {w:300, h:400};
+  for (let i = 0; i < n; i++){
+    const cx = R(80, 220), cy = R(100, 300), r = R(30, 90), p = [], kind = Math.floor(R(0, 3));
+    if (kind === 0) for (let a = 0; a <= 24; a++) p.push([+(cx + Math.cos(a / 24 * 6.4) * r).toFixed(1), +(cy + Math.sin(a / 24 * 6.4) * r * .8).toFixed(1)]);
+    else if (kind === 1) for (let a = 0; a < 9; a++) p.push([+R(30, 270).toFixed(1), +R(40, 360).toFixed(1)]);
+    else for (let a = 0; a < 14; a++) p.push([+(cx - r + a * r / 7).toFixed(1), +(cy + (a % 2 ? -r / 2 : r / 2)).toFixed(1)]);
+    st.push({t:'pen', c: pick(['#e5484d', '#2f7de1', '#2fa84f', '#f5a524', '#ffffff']), s: pick([3, 5, 8]), p});
+  }
+  o.strokes = st; return o;
+}
+function rsBotThink(b, g){
+  const me = b.card.id, key = [g.phase, g.round, g.step || 0].join(':');
+  if (key === b.key) return; b.key = key;
+  const ga = a => botSend(b, {k:'ga', a});
+  if (g.phase === 'bag'){
+    const have = (g.bag[me] || []).map(coreT), ws = rsShuf(RS_WORDS).filter(w => !have.includes(coreT(w))).slice(0, g.cfg.bagN - have.length);
+    ws.forEach((w, i) => botLater(b, brnd(500, 2500) + i * 450, () => ga({t:'bagAdd', w})));
+    botLater(b, 3500 + ws.length * 500, () => ga({t:'bagOk'}));
+    return;
+  }
+  if (g.phase === 'deal'){
+    const d = g.deal && g.deal[me]; if (!d || d.ok) return;
+    if (g.cfg.swaps && Math.random() < .35) botLater(b, brnd(700, 1800), () => ga({t:'swap'}));
+    if (g.cfg.src === 'cards' && g.cfg.pick === 'choose') botLater(b, brnd(2200, 3000), () => ga({t:'pickw', i: Math.floor(Math.random() * 6)}));
+    botLater(b, brnd(3200, 5000), () => ga({t:'dealOk'}));
+    return;
+  }
+  if (g.phase === 'step'){
+    const nbi = g.order.indexOf(me) < 0 ? -1 : (((g.order.indexOf(me) - (g.step - 1) - g.shift) % g.order.length) + g.order.length) % g.order.length;
+    if (nbi < 0 || g.done[me]) return;
+    const lim = Math.max(2500, ((g.step % 2 ? g.cfg.dt : g.cfg.gt) || 20) * 350), nb = g.nb[nbi];
+    if (g.step % 2) botLater(b, brnd(1200, lim), () => ga({t:'rsDraw', d: rsScribble()}));
+    else { const prev = g.step > 2 && nb.pg[g.step - 3] ? nb.pg[g.step - 3].t : nb.w, r = Math.random();
+      botLater(b, brnd(1000, lim), () => ga({t:'rsGuess', x: r < .3 ? nb.w : r < .5 ? prev : pick(RS_WORDS)})); }
+  }
+}
+/* ---- Telão ---- */
+function tvRabiscoScene(){
+  const ph = G.phase;
+  if (ph === 'setup') return tvLounge('rabisco');
+  if (ph === 'bag'){
+    const all = gPlayers().map(r => r.id), total = Object.values(G.bag || {}).reduce((t, l) => t + l.length, 0), want = all.length * G.cfg.bagN;
+    return {k:'rsbag', t:'Saco preto', s:'cada um coloca as suas palavras', cls:'sc-write', h:`<div class="tvrs-bag" data-k="bag"><span class="tvrs-bagi">${svg(RS_I.bag, 1.4)}</span><b data-flash>${total}</b><small>de ${want} palavras no saco</small></div>
+      <div class="tvw-grid" data-k="grid" data-list style="--n:${all.length}">${all.map((id, i) => { const ok = (G.bagOk || {})[id], k = (G.bag[id] || []).length;
+      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : `${k} de ${G.cfg.bagN}`}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? '<i class="tvw-ok" data-k="ok" data-snd="pop">✓</i>' : ''}</div>`; }).join('')}</div>`};
+  }
+  if (ph === 'deal' || ph === 'step'){
+    const ids = G.order, dr = ph === 'step' && G.step % 2 === 1, isDeal = ph === 'deal';
+    const dn = id => isDeal ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id], cnt = ids.filter(dn).length;
+    return {k:'rs' + ph + G.round + '.' + (G.step || 0), t: isDeal ? `Rodada ${G.round}` : dr ? 'Desenhem!' : 'Adivinhem!', s: isDeal ? 'cada um olha a sua palavra em segredo' : `página ${G.step} de ${G.S}`, cls:'sc-write', h:`
+      <div class="tvw-top" data-k="top" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${cnt}</b><span>de ${ids.length} ${cnt === 1 ? 'pronto' : 'prontos'}</span></div></div>
+      <div class="tvw-grid" data-k="grid" data-list style="--n:${ids.length}">${ids.map((id, i) => { const ok = dn(id);
+        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…'}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? '<i class="tvw-ok" data-k="ok" data-snd="pop">✓</i>' : ''}</div>`; }).join('')}</div>`};
+  }
+  if (ph === 'reveal'){
+    const nb = G.nb[G.ri], S = G.S, rp = G.rp, full = rp > S, sc = full ? rsScore(nb) : null, cf = G.cfg.score;
+    const card = (x, p) => `<div class="tvrs ${x.k === 'd' ? 'dr' : 'gs'} ${p === rp - 2 ? 'new' : ''}" data-k="p${p}"><div class="tvrs-h">${tvAv(x.by)}<b>${tvNm(x.by)}</b>${sc && cf !== 'none' && sc.ok[p] ? '<i>+1</i>' : ''}</div>
+      ${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, p + 1), p === rp - 2 ? 'wipe' : '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}</div>`;
+    const lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${G.ri + 1} de ${G.order.length} · rodada ${G.round}`, cls:'sc-rsrev', snd:'whoosh', h:`
+      <div class="tvrs-chain" data-k="chain" data-list style="--n:${rp}"><div class="tvrs wd ${rp === 1 ? 'new' : ''}" data-k="w"><div class="tvrs-h">${tvAv(nb.o)}<b>${tvNm(nb.o)}</b><small>palavra secreta</small></div><div class="rsguess"><b>${esc(nb.w)}</b></div></div>
+      ${nb.pg.slice(0, rp - 1).map((x, p) => x ? card(x, p) : '').join('')}</div>
+      ${full ? `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span></div>` : ''}`};
+  }
+  if (ph === 'recap'){
+    const rows = gAll().filter(id => id in G.totals).map(id => ({id, t: G.totals[id] || 0})).sort((a, b) => b.t - a.t);
+    return {k:'rsrec' + G.round, t:'Fim da rodada', s:`rodada ${G.round} de ${G.cfg.rounds}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: x.t, add: (G.rgain || {})[x.id] ? '+' + G.rgain[x.id] : ''})))};
+  }
+  if (ph === 'end'){
+    const rows = gAll().filter(id => id in G.totals).map(id => ({id, s: G.totals[id] || 0})).sort((a, b) => b.s - a.s);
+    return tvPodium(rows.map(x => ({id: x.id, s: x.s, v: `${x.s} pts`})), `Fim de jogo · ${G.round} ${G.round === 1 ? 'rodada' : 'rodadas'}`, rsAwards());
+  }
+  return {k:'w', t:'Rabisco Sem Fio', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
+}
 /* ---------- histórico da partida e resumo de cada jogador ---------- */
 const nameList = ids => ids.map(id => gName(id)).join(', ').replace(/, ([^,]*)$/, ' e $1');
 function plogRound(r, t, fresh){ const L = (G.plog || (G.plog = [])); let e = L[L.length - 1]; if (!e || e.r !== r || fresh){ e = {r, t, it:{}}; L.push(e); } return e; }
@@ -8008,7 +8583,7 @@ function plogOf(){
   return G.plog || [];
 }
 function pvAwards(id){
-  try{ const L = G.mode === 'con' ? conAwards() : G.mode === 'fluxo' ? fluxoAwards() : stopAwards(); return L.filter(a => a.who.includes(id)); }catch(_){ return []; }
+  try{ const L = G.mode === 'con' ? conAwards() : G.mode === 'fluxo' ? fluxoAwards() : G.mode === 'rabisco' ? rsAwards() : stopAwards(); return L.filter(a => a.who.includes(id)); }catch(_){ return []; }
 }
 function pvHTML(){
   const id = MV.pv, log = plogOf(), fish = G && G.mode === 'fluxo';
@@ -8049,7 +8624,7 @@ function confirmBox(o){
   el.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (e.target === scr || (b && b.dataset.c === 'no')){ close(); return; }
     if (b && b.dataset.c === 'ok'){ close(); closeSheet(); setTimeout(o.onOk, 320); } });
 }
-const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Conexões'};
+const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Conexões', rabisco:'Rabisco Sem Fio'};
 function gameClick(t){
   const d = t.dataset;
   if (d.sc){ setScore(d.sc, +d.d); return true; }
@@ -8130,7 +8705,10 @@ function labHTML(){
     <div class="sec"><div class="sec-t">Animações da Adedonha</div>
     ${fsub('Sorteia uma letra numa partida de mentira, no estilo escolhido. O sorteio pode enganar no final, então repita para ver as variações.')}
     <div class="labl">Sorteio da letra</div>${sg('ds', DRAW_ST, L.ds)}
-    <div class="labg">${b('go', 'letter', 'Sortear letra', true)}${b('go', 'stopend', 'Fim de jogo')}</div></div>`;
+    <div class="labg">${b('go', 'letter', 'Sortear letra', true)}${b('go', 'stopend', 'Fim de jogo')}</div></div>
+    <div class="sec"><div class="sec-t">Animações do Rabisco Sem Fio</div>
+    ${fsub('Monta uma partida de mentira com os cadernos já preenchidos e para no ponto escolhido. Na revelação, toque em Mostrar a próxima página.')}
+    <div class="labg">${b('go', 'rsdeal', 'Sorteio da palavra', true)}${b('go', 'rsrev', 'Revelação')}${b('go', 'rsend', 'Fim de jogo')}</div></div>`;
 }
 let labBusy = false;
 async function labRun(what){
@@ -8145,6 +8723,16 @@ async function labRun(what){
     const need = Math.max(L.p, what === 'end' ? 4 : 3) - 1;
     if (!NET.role){ simStart(need); await W(700 + need * 400); }
     else if (bots() < need){ for (let i = bots(); i < need; i++){ simAddBot(); await W(380); } await W(500); }
+    if (what === 'rsdeal' || what === 'rsrev' || what === 'rsend'){
+      if (TM.run) stopTimer(); startMode('rabisco'); await W(500);
+      act({t:'cfg', k:'dt', v:0}); act({t:'cfg', k:'rounds', v:1}); act({t:'start'}); await W(500);
+      if (what === 'rsdeal') return;
+      act({t:'dealGo'}); await W(300);
+      for (let s = 1; s <= G.S && G.phase === 'step'; s++) G.order.slice().forEach(id => rsAct(id, s % 2 ? {t:'rsDraw', d: rsScribble()} : {t:'rsGuess', x: pick(RS_WORDS)}, false));
+      if (what === 'rsrev') return;
+      gAll().forEach((id, i) => { G.totals[id] = [9, 7, 7, 4, 3, 2, 1, 0][i] || 0; });
+      G.round = 1; G.phase = 'end'; G.v0 = Date.now(); gPush(); return;
+    }
     if (what === 'letter' || what === 'stopend'){
       // Adedonha: partida nova a cada vez (o sorteio só acontece a partir da configuração)
       if (TM.run) stopTimer(); startMode('stop'); await W(500);
@@ -8287,6 +8875,7 @@ function botRecv(b, m){
 /* cada jogador de mentira olha o estado do jogo e decide o que fazer, uma vez por situação */
 function botThink(b){
   if (b.dead) return;
+  if (G && G.mode === 'rabisco'){ rsBotThink(b, G); return; }
   const g = G, phase = g ? g.mode + ':' + g.phase + ':' + (g.round || 0) + ':' + (g.letter || '') + ':' + (g.si || 0) + (g.mode === 'con' ? ':' + (g.pi || 0) + ':' + (g.ri || 0) + ':' + (g.cur ? g.cur.n + g.cur.st : '') + ':' + (g.pend ? 1 : 0) + ':' + ((g.roll || {}).n || 0) : '') : 'free:' + NET.phase;
   if (phase === b.key) return;
   b.key = phase;
