@@ -2445,7 +2445,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 95')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 96')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3087,6 +3087,8 @@ function balloon(pl, kind, demo){
   if (!demo && (presenting || document.body.classList.contains('inmode') || G) && /typing|drawing|erasing|idle|unready|pen/.test(kind)) return;
   // nas telas de preparação, correção e placar, "terminou" não quer dizer nada: só entra e sai
   if (!demo && document.body.classList.contains('inmode') && kind === 'ready' && !(G && ((G.mode === 'fluxo' && G.phase === 'write') || (G.mode === 'stop' && G.phase === 'play') || (G.mode === 'con' && G.phase === 'write')))) return;
+  // desenhando no Rabisco: nada de balões por cima da lousa (o cartão da palavra já mostra quantos estão prontos)
+  if (!demo && rsDrawing()) return;
   const bf = nz(S.g.balF, 2), key = pl.id + kind, now = performance.now();
   if (presenting || (bf === 0 && !demo)) return;
   if (bf === 1 && !demo && !['join','leave','ready','kick','dispute','show'].includes(kind)) return;
@@ -4737,7 +4739,7 @@ function renderMode(){
   if (!show) return;
   // a posição da tela do modo só é medida quando ela aparece (medir a cada atualização forçava o navegador a recalcular tudo, no meio das animações)
   if (modeEl.dataset.placed !== '1'){ modeEl.dataset.placed = '1'; modeEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px'; vvLast = ''; fitVV(); }
-  const key = [G.mode, G.mode === 'con' && G.phase === 'collect' ? 'write' : G.phase, G.round, G.letter, G.ci, G.pi, G.si, G.step, G.ri, G.mode === 'rabisco' && G.done && G.done[myId()] ? 'd' : ''].join('|');
+  const key = [G.mode, G.mode === 'con' && G.phase === 'collect' ? 'write' : G.phase, G.round, G.letter, G.ci, G.pi, G.si, G.step, G.ri, G.mode === 'rabisco' && G.done && G.done[myId()] ? 'd' : '', G.mode === 'rabisco' && G.phase === 'deal' && G.deal && G.deal[myId()] ? 'k' + G.deal[myId()].ok + G.deal[myId()].roll : ''].join('|');
   // Conexões: rolagem, escrita e revelação não são refeitas a cada atualização (só sincronizadas); refazer fecharia o teclado e cortaria as animações
   if (G.mode === 'con' && MV.key === key && cxLive() && modeEl.firstElementChild){ afterMode(); return; }
   if (G.mode === 'con' && MV.key !== key) cxClearLater();
@@ -4771,7 +4773,7 @@ function renderMode(){
   const fe = document.activeElement, keep = fe && modeEl.contains(fe) && fe.id ? {id: fe.id, v: fe.value, a: fe.selectionStart, b: fe.selectionEnd} : null;
   modeEl.classList.toggle('same', MV.key === key);
   // mesma tela com dados novos (voto, sugestão, alguém pronto): só o que mudou é trocado. Refazer tudo fazia a tela piscar
-  if (MV.key === key && modeEl.firstElementChild){ morph(modeEl, html); afterMode(); return; }
+  if (MV.key === key && modeEl.firstElementChild){ if (G.mode === 'rabisco') rsGhostPrep(html); morph(modeEl, html); afterMode(); return; }
   modeEl.innerHTML = html;
   if (keep){ const ni = document.getElementById(keep.id); if (ni){ ni.value = keep.v; try{ ni.focus({preventScroll:true}); ni.setSelectionRange(keep.a, keep.b); }catch(_){} } }
   const mb = modeEl.querySelector('.mb'); if (mb && MV.key === key) mb.scrollTop = sc;
@@ -5436,13 +5438,13 @@ function loungeInfo(mode){
     const n = gPlayers().length, S = rsPages(Math.max(2, n), cfg.maxp), sc = cfg.score;
     return {name:'Rabisco Sem Fio', tag:'Desenhe, passe adiante, adivinhe',
       goal:`Rir vendo no que a palavra virou. ${sc === 'none' ? 'Sem placar: o que vale é a história.' : `Quem ${B('desenha bem')} e ${B('adivinha melhor')} faz mais pontos.`}`,
-      steps:[[cfg.src === 'bag' ? 'bag' : 'card', cfg.src === 'bag' ? 'Cada um coloca palavras no saco preto; elas são sorteadas entre todos, sem repetir.' : 'Cada um recebe uma palavra secreta de uma carta.'], ['pen', 'Desenhe a palavra no celular. Cada página passa para outro jogador.'], ['eye', 'Quem recebe o desenho escreve um palpite; o próximo desenha o palpite, e assim por diante. No fim, o caderno volta ao dono e todos veem a história.']],
-      rules:[['src', cfg.src === 'bag' ? 'bag' : 'card', cfg.src === 'bag' ? `${B('Saco preto')}: ${B(cfg.bagN + (cfg.bagN === 1 ? ' palavra' : ' palavras'))} de cada jogador` : cfg.pick === 'dice' ? `${B('Cartas do jogo')}: um dado sorteia uma das 6 palavras` : `${B('Cartas do jogo')}: cada um escolhe uma das 6 palavras`],
+      steps:[[cfg.src === 'bag' ? 'bag' : 'card', cfg.src === 'bag' ? 'Cada um coloca palavras no saco preto; elas são sorteadas entre todos, sem repetir.' : cfg.src === 'cards' ? 'Cada um tira uma carta do jogo; o app rola o dado e a pessoa digita a palavra.' : 'Cada um recebe uma palavra secreta de uma carta do app.'], ['pen', 'Cada um fica com o próprio celular e desenha na lousa. Os cadernos viajam pelo app.'], ['eye', 'Quem recebe o desenho dá um palpite; o próximo desenha o palpite, e assim por diante. No fim, os cadernos são abertos em cartões, um a um.']],
+      rules:[['src', cfg.src === 'bag' ? 'bag' : 'card', cfg.src === 'bag' ? `${B('Saco preto')}: ${B(cfg.bagN + (cfg.bagN === 1 ? ' palavra' : ' palavras'))} de cada jogador` : cfg.src === 'cards' ? (cfg.pick === 'dice' ? `${B('Cartas do jogo')}: o app rola o dado, vale a palavra daquele número` : `${B('Cartas do jogo')}: cada um escolhe uma palavra da carta`) : `${B('Banco do app')}: ${cfg.pick === 'dice' ? 'um dado sorteia uma das 6 palavras' : 'cada um escolhe uma das 6 palavras'}`],
         ['swap', 'rep', cfg.swaps ? `${B(cfg.swaps + (cfg.swaps === 1 ? ' troca' : ' trocas'))} de palavra por rodada` : `${B('Sem trocas')} de palavra`],
         ['rounds', 'dice', `${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))} · ${B(S + ' páginas')} por caderno com ${n} ${n === 1 ? 'jogador' : 'jogadores'}`],
         ['time', 'clock', `Desenho: ${B(cfg.dt ? fmtT(cfg.dt * 1000) : 'sem tempo')} · palpite: ${B(cfg.gt ? fmtT(cfg.gt * 1000) : 'sem tempo')}`],
         ['pts', 'star', sc === 'comp' ? `Pontos: ${B('competitiva')}, palpite e desenho certos valem 1` : sc === 'friend' ? `Pontos: ${B('amistosa')}, o dono escolhe os favoritos` : `${B('Sem pontos')}, só diversão`],
-        ['rev', 'eye', cfg.revBy === 'host' ? `Revelação: ${B('o anfitrião')} vira as páginas` : `Revelação: ${B('o dono')} vira as páginas do próprio caderno`]]};
+        ['rev', 'eye', (cfg.revBy === 'host' ? `Revelação: ${B('o anfitrião')} vira os cartões` : `Revelação: ${B('o dono')} vira os cartões do próprio caderno`) + `, palavra secreta ${B(cfg.wordAt === 'first' ? 'no começo' : 'no final')}`]]};
   }
   if (mode === 'con'){
     const t = cfg.time ? fmtT(cfg.time * 1000) : null;
@@ -8042,7 +8044,7 @@ function syncRoomSoon(){
   }, 500);
 }
 /* ---------- Rabisco Sem Fio: desenhe, passe adiante, adivinhe ---------- */
-const RS_DEF = {src:'cards', pick:'dice', rounds:3, dt:60, gt:0, score:'comp', bagN:4, swaps:2, own:true, revBy:'owner', maxp:8};
+const RS_DEF = {src:'cards', pick:'dice', rounds:3, dt:60, gt:0, score:'comp', bagN:4, swaps:2, own:true, revBy:'owner', maxp:8, wordAt:'last'};
 const RS_WORDS = ('Zumbi,Pega-pega,Pizza,Foguete,Sereia,Vampiro,Churrasco,Sorvete,Balão,Castelo,Dinossauro,Robô,Piscina,Guarda-chuva,Violão,Bicicleta,Tubarão,Fantasma,Elefante,Girafa,Pirata,Palhaço,Astronauta,Bruxa,Dragão,Unicórnio,Árvore de Natal,Papai Noel,Boneco de neve,Moinho de vento,Farol,Ponte,Pirâmide,Torre Eiffel,Cristo Redentor,Pão de Açúcar,Carnaval,Samba,Feijoada,Brigadeiro,Coxinha,Pastel,Açaí,Churros,Hambúrguer,Cachorro-quente,Macarrão,Sushi,Taco,Bolo de aniversário,Pipoca,Algodão doce,Melancia,Banana,Abacaxi,Morango,Cenoura,Milho,Cogumelo,Girassol,Rosa,Cacto,Palmeira,Arco-íris,Relâmpago,Tornado,Vulcão,Cachoeira,Ilha deserta,Deserto,Iglu,Cabana,Barraca de camping,Fogueira,Lanterna,Mochila,Mapa do tesouro,Baú,Âncora,Submarino,Barco a vela,Jangada,Helicóptero,Balão de ar quente,Skate,Patins,Prancha de surfe,Esqui,Futebol,Basquete,Vôlei,Boliche,Xadrez,Dominó,Baralho,Quebra-cabeça,Pião,Pipa,Ioiô,Bambolê,Pula-corda,Escorregador,Gangorra,Balanço,Carrossel,Roda-gigante,Montanha-russa,Circo,Mágico,Cartola,Coelho,Pato,Galinha,Porco,Vaca,Cavalo,Ovelha,Cabra,Burro,Macaco,Gorila,Leão,Tigre,Urso,Panda,Canguru,Coala,Camelo,Zebra,Hipopótamo,Rinoceronte,Crocodilo,Cobra,Tartaruga,Sapo,Jacaré,Camaleão,Polvo,Caranguejo,Estrela-do-mar,Baleia,Golfinho,Pinguim,Coruja,Papagaio,Flamingo,Beija-flor,Águia,Morcego,Aranha,Borboleta,Abelha,Formiga,Joaninha,Minhoca,Caracol,Lagosta,Peixe-palhaço,Cavalo-marinho,Ornitorrinco,Preguiça,Tamanduá,Tatu,Onça,Capivara,Arara,Tucano,Boto,Saci,Curupira,Iara,Lobisomem,Mula sem cabeça,Chapeuzinho Vermelho,Cinderela,Branca de Neve,Rapunzel,Pinóquio,Peter Pan,Aladdin,Gênio da lâmpada,Tapete voador,Rei,Rainha,Princesa,Cavaleiro,Espada,Escudo,Arco e flecha,Capacete,Armadura,Coroa,Trono,Varinha mágica,Poção,Caldeirão,Vassoura,Corvo,Gato preto,Abóbora,Esqueleto,Caveira,Múmia,Casa mal-assombrada,Cemitério,Lápide,Teia de aranha,Morcego,Médico,Enfermeira,Dentista,Bombeiro,Policial,Padeiro,Cozinheiro,Garçom,Jardineiro,Pescador,Fazendeiro,Pedreiro,Carteiro,Professor,Cantor,Dançarino,Palhaço de circo,Detetive,Ladrão,Super-herói,Ninja,Cowboy,Sumô,Gladiador,Viking,Faraó,Índio,Esquimó,Camponês,Sol,Lua,Estrela cadente,Planeta,Saturno,Eclipse,Disco voador,Alienígena,Satélite,Telescópio,Constelação,Nuvem,Chuva,Neve,Furacão,Terremoto,Enchente,Incêndio,Raio,Vento,Geada,Orvalho,Escova de dentes,Pente,Espelho,Chuveiro,Banheira,Privada,Sabonete,Toalha,Chinelo,Meia furada,Cueca,Gravata,Óculos,Relógio,Anel,Colar,Chapéu,Boné,Bota,Salto alto,Mala,Carteira,Chave,Cadeado,Porta,Janela,Escada,Elevador,Telhado,Chaminé,Lareira,Sofá,Cama,Berço,Travesseiro,Cobertor,Despertador,Abajur,Ventilador,Geladeira,Fogão,Micro-ondas,Liquidificador,Torradeira,Panela de pressão,Frigideira,Colher,Garfo,Faca,Prato,Copo,Garrafa,Xícara,Bule,Rolo de macarrão,Ralador,Abridor de latas,Saca-rolhas,Vassoura de palha,Balde,Mangueira,Regador,Pá,Enxada,Carrinho de mão,Martelo,Serra,Chave de fenda,Alicate,Furadeira,Escada de pedreiro,Trator,Caminhão,Ônibus,Trem,Metrô,Avião,Navio,Motocicleta,Táxi,Carro de bombeiro,Ambulância,Carroça,Trenó,Patinete,Triciclo,Semáforo,Placa de pare,Pedágio,Posto de gasolina,Estacionamento,Aeroporto,Rodoviária,Hospital,Escola,Biblioteca,Museu,Cinema,Teatro,Estádio,Academia,Supermercado,Feira,Padaria,Açougue,Farmácia,Banco,Igreja,Cadeia,Zoológico,Aquário,Parque de diversões,Praia,Guarda-sol,Cadeira de praia,Boia,Castelo de areia,Mergulho,Pescaria,Piquenique,Churrasqueira,Rede de dormir,Violino,Piano,Bateria,Guitarra,Tambor,Flauta,Trombeta,Sanfona,Pandeiro,Microfone,Fone de ouvido,Televisão,Controle remoto,Videogame,Computador,Celular,Selfie,Foto,Câmera,Filme,Pipoca de cinema,Palco,Ingresso,Festa de aniversário,Casamento,Formatura,Natal,Ano-Novo,Páscoa,Festa junina,Fogos de artifício,Bandeirinha,Pescaria de prenda,Quadrilha,Fantasia,Máscara,Confete,Serpentina,Piñata,Presente,Cartão,Beijo,Abraço,Coração partido,Aperto de mão,Cócegas,Bocejo,Espirro,Soluço,Ronco,Pesadelo,Sonho,Mergulhar,Escalar,Pular corda,Dançar,Cozinhar,Pescar,Voar,Nadar,Surfar,Esquiar,Correr,Dormir,Chorar,Rir,Cantar,Escovar os dentes,Tomar banho,Lavar louça,Varrer,Regar plantas,Passear com o cachorro,Soltar pipa,Jogar bola,Fazer careta,Tirar foto').split(',').map(s => s.trim()).filter((s, i, a) => s && a.indexOf(s) === i);
 /* desenhos ficam fora de G (G é espalhado inteiro a cada mudança): chave "rodada.caderno.página" */
 const RSD = {};
@@ -8068,14 +8070,19 @@ function rsBagBuild(){
   G.pool = rsShuf(pool); G.burn = [];
 }
 function rsBagDraw(id){
-  let i = G.cfg.own ? G.pool.findIndex(x => x.by !== id) : 0;
+  let i = !G.pool.length ? -1 : G.cfg.own ? G.pool.findIndex(x => x.by !== id) : 0;
   if (i < 0 && G.pool.length) i = 0;
   if (i < 0 && G.burn.length){ G.pool = rsShuf(G.burn.map(w => ({w, by:''}))); G.burn = []; return rsBagDraw(id); }
   if (i < 0) return rsDeck(1)[0];
   return G.pool.splice(i, 1)[0].w;
 }
 function rsDealFor(id, d){
-  if (G.cfg.src === 'bag'){ if (d.w) G.burn.push(d.w); d.w = rsBagDraw(id); d.opts = null; d.idx = -1; }
+  const src = G.cfg.src;
+  if (src === 'bag'){ if (d.w) G.burn.push(d.w); d.w = rsBagDraw(id); d.opts = null; d.idx = -1; }
+  else if (src === 'cards'){   // cartas do jogo de tabuleiro: o app só rola o dado, a pessoa digita a palavra da carta
+    let n = 0; if (G.cfg.pick === 'dice') do { n = 1 + Math.floor(Math.random() * 6); } while (n === d.n && d.roll);
+    d.n = n; d.w = ''; d.opts = null; d.idx = -1; d.ok = false;
+  }
   else { d.opts = rsDeck(6); d.idx = G.cfg.pick === 'dice' ? Math.floor(Math.random() * 6) : -1; d.w = d.idx >= 0 ? d.opts[d.idx] : null; }
   d.roll = (d.roll || 0) + 1;
 }
@@ -8104,24 +8111,27 @@ function rsAdvance(){
   G.order.forEach(id => { if (G.done[id]) return; const nb = rsNbOf(id, s); if (nb < 0) return;
     G.nb[nb].pg[s - 1] = {by: id, k: s % 2 ? 'd' : 'g', t:'', skip: 1}; G.skips = G.skips || {}; G.skips[id] = (G.skips[id] || 0) + 1; });
   if (s < G.S) rsStep(s + 1);
-  else { G.phase = 'reveal'; G.ri = 0; G.rp = 1; if (TM.run || TM.paused) stopTimer(); }
+  else { G.phase = 'reveal'; G.ri = -1; G.rp = 0; G.rdone = []; G.lastO = ''; if (TM.run || TM.paused) stopTimer(); }
   setTimeout(rsWatch, 0);
 }
 /* pontos de um caderno. Competitiva: palpite igual à palavra ou ao palpite anterior; desenho que levou ao palpite certo;
    dono se o último palpite acertou. Amistosa: os favoritos do dono + o último palpite. */
 function rsScore(nb){
-  const S = G.S, W = nb.w, cf = G.cfg.score, jd = nb.jd || {}, fav = nb.fav || {}, r = {pts:{}, ok:{}, det:[], fin:false};
+  const S = G.S, W = nb.w, cf = G.cfg.score, jd = nb.jd || {}, fav = nb.fav || {}, r = {pts:{}, ok:{}, why:{}, man:{}, det:[], fin:false};
   const add = (id, n) => { if (id && n) r.pts[id] = (r.pts[id] || 0) + n; };
   const lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '', own = gName(nb.o);
-  r.fin = 'o' in jd ? !!jd.o : rsSame(lastT, W);
+  const fin = rsSame(lastT, W);
+  r.fin = 'o' in jd ? !!jd.o : fin; r.man.o = 'o' in jd;
+  r.why.o = r.man.o ? 'ajustado na conferência' : r.fin ? 'o último palpite voltou igual à palavra' : lastT ? 'o último palpite não bateu com a palavra' : 'não houve palpite final';
   nb.pg.forEach((x, p) => { if (!x) return;
-    let v = false;
+    let v = false, why = '';
     if (cf === 'comp'){
-      if (x.k === 'g'){ const pv = p >= 2 && nb.pg[p - 2] ? nb.pg[p - 2].t : W; v = rsSame(x.t, W) || rsSame(x.t, pv); }
-      else { const nx = nb.pg[p + 1]; v = !!nx && rsSame(nx.t, W); }
-    } else if (cf === 'friend') v = fav[x.k] === p;
-    if (p in jd) v = !!jd[p];
-    r.ok[p] = v; if (cf !== 'none') add(x.by, v ? 1 : 0);
+      if (x.k === 'g'){ const pv = p >= 2 && nb.pg[p - 2] ? nb.pg[p - 2].t : W, a = rsSame(x.t, W), b = rsSame(x.t, pv); v = a || b;
+        why = !x.t ? 'ficou em branco' : a ? 'igual à palavra secreta' : b ? 'igual ao palpite anterior' : 'não bateu com a palavra nem com o palpite anterior'; }
+      else { const nx = nb.pg[p + 1]; v = !!nx && rsSame(nx.t, W); why = x.skip ? 'ficou em branco' : v ? 'o palpite seguinte acertou a palavra' : 'o palpite seguinte não chegou na palavra'; }
+    } else if (cf === 'friend'){ v = fav[x.k] === p; why = v ? 'favorito do dono do caderno' : ''; }
+    r.man[p] = p in jd; if (p in jd){ v = !!jd[p]; why = 'ajustado na conferência'; }
+    r.ok[p] = v; r.why[p] = why; if (cf !== 'none') add(x.by, v ? 1 : 0);
     r.det.push({id: x.by, it:{q: x.k === 'd' ? 'Desenho' : 'Palpite', a: x.k === 'g' ? x.t : `caderno de ${own}`, k: v ? 'ok' : 'x', p: v ? 1 : 0, n: x.k === 'd' ? (v ? 'levou ao palpite certo' : '') : (v ? 'acertou o caminho' : '')}});
   });
   if (cf !== 'none') add(nb.o, r.fin ? 1 : 0);
@@ -8141,9 +8151,15 @@ function rsFinish(){
     d: Object.fromEntries(Object.entries(sc.ok).filter(([p, v]) => v && nb.pg[p] && nb.pg[p].k === 'd').map(([p]) => [nb.pg[p].by, 1])),
     g: Object.fromEntries(Object.entries(sc.ok).filter(([p, v]) => v && nb.pg[p] && nb.pg[p].k === 'g').map(([p]) => [nb.pg[p].by, 1]))});
   rsCalc();
-  G.ri++; G.rp = 1;
-  if (G.ri >= G.order.length){ G.rgain = {}; G.nb.forEach(n => { for (const id in n.pts) G.rgain[id] = (G.rgain[id] || 0) + n.pts[id]; }); G.phase = 'recap'; }
+  (G.rdone || (G.rdone = [])).push(G.ri); G.lastO = nb.o; G.ri = -1; G.rp = 0;
+  const left = G.nb.map((_, i) => i).filter(i => !G.rdone.includes(i));
+  if (!left.length){ G.rgain = {}; G.nb.forEach(n => { for (const id in n.pts) G.rgain[id] = (G.rgain[id] || 0) + n.pts[id]; }); G.phase = 'recap'; }
+  else if (left.length === 1) G.ri = left[0];   // sobrou um só: não precisa escolher
 }
+/* quem escolhe o próximo caderno a revelar: o dono do caderno anterior (se estiver na mesa) ou o anfitrião */
+function rsChooser(){ const lo = G.lastO; return G.cfg.revBy === 'owner' && lo && !rsBot(lo) && gOnline(lo) ? lo : hostId(); }
+/* ordem dos cartões de um caderno: as páginas e a palavra secreta (no fim, para dar suspense, ou no começo) */
+function rsSeq(){ const L = []; for (let p = 0; p < G.S; p++) L.push(p); return G.cfg.wordAt === 'first' ? ['w'].concat(L) : L.concat(['w']); }
 function rsSendAll(to){
   if (NET.role !== 'host') return;
   const m = {k:'rsdall', all: RSD};
@@ -8166,7 +8182,7 @@ function rsAct(from, a, host){
   if (a.t === 'rsPut'){ let n = 0; for (const k in (a.all || {})) if (!RSD[k]){ const d = rsClean(a.all[k]); if (d){ RSD[k] = d; n++; } } if (n){ rsSendAll(); saveHostSess(); renderMode(); } return; }
   if (a.t === 'cfg' && host && G.phase === 'setup'){
     const k = a.k; if (!(k in RS_DEF)) return;
-    const ok = {src: v => v === 'cards' || v === 'bag', pick: v => v === 'dice' || v === 'choose', score: v => ['comp', 'friend', 'none'].includes(v), revBy: v => v === 'owner' || v === 'host', own: v => typeof v === 'boolean'}[k];
+    const ok = {src: v => ['cards', 'bag', 'app'].includes(v), wordAt: v => v === 'last' || v === 'first', pick: v => v === 'dice' || v === 'choose', score: v => ['comp', 'friend', 'none'].includes(v), revBy: v => v === 'owner' || v === 'host', own: v => typeof v === 'boolean'}[k];
     const rg = {rounds:[1, 8], dt:[0, 180], gt:[0, 120], bagN:[1, 10], swaps:[0, 5], maxp:[2, 12]}[k];
     if (ok && !ok(a.v)) return; if (rg) a.v = Math.max(rg[0], Math.min(rg[1], +a.v | 0));
     c[k] = a.v;
@@ -8190,7 +8206,10 @@ function rsAct(from, a, host){
     d.used++; rsDealFor(from, d);
   }
   else if (a.t === 'pickw' && G.phase === 'deal'){ const d = G.deal[from]; if (!d || d.ok || !d.opts || !d.opts[+a.i]) return; d.idx = +a.i; d.w = d.opts[+a.i]; }
-  else if (a.t === 'dealOk' && G.phase === 'deal'){ const d = G.deal[from]; if (!d || !d.w) return; d.ok = !d.ok; }
+  else if (a.t === 'dealOk' && G.phase === 'deal'){
+    const d = G.deal[from]; if (!d) return;
+    if (c.src === 'cards' && !d.ok){ const w = String(a.w || '').replace(/\s+/g, ' ').trim().slice(0, 40); if (!w) return; d.w = w; }
+    if (!d.w) return; d.ok = !d.ok; }
   else if (a.t === 'dealGo' && host && G.phase === 'deal'){ rsBegin(); }
   else if (a.t === 'rsDraw' && G.phase === 'step' && G.step % 2 === 1 && rsNbOf(from, G.step) >= 0 && !G.done[from]){
     const d = rsClean(a.d); if (!d) return;
@@ -8207,11 +8226,17 @@ function rsAct(from, a, host){
     G.nb[nb].pg[G.step - 1] = null; delete G.done[from]; delete RSD[rsKey(nb, G.step)];
   }
   else if (a.t === 'rsSkip' && host && G.phase === 'step'){ rsAdvance(); }
-  else if (G.phase === 'reveal' && (host || (c.revBy === 'owner' && G.nb[G.ri] && from === G.nb[G.ri].o))){
-    const nb = G.nb[G.ri];
-    if (a.t === 'rsNext'){ if (G.rp < G.S + 1) G.rp++; else rsFinish(); }
-    else if (a.t === 'rsJudge' && G.rp > G.S){ const p = a.p === 'o' ? 'o' : +a.p, jd = (nb.jd || (nb.jd = {})); const cur = p === 'o' ? rsScore(nb).fin : rsScore(nb).ok[p]; jd[p] = !cur; }
-    else if (a.t === 'rsFav' && G.rp > G.S && nb.pg[+a.p]){ const k = nb.pg[+a.p].k, f = (nb.fav || (nb.fav = {})); if (f[k] === +a.p) delete f[k]; else f[k] = +a.p; }
+  else if (G.phase === 'reveal'){
+    const cur = G.ri >= 0 ? G.nb[G.ri] : null, ctl = host || (cur && c.revBy === 'owner' && from === cur.o), T = G.S + 1;
+    if (a.t === 'rsPick'){
+      if (G.ri !== -1 || !(host || from === rsChooser())) return;
+      const i = +a.i; if (!G.nb[i] || (G.rdone || []).includes(i)) return; G.ri = i; G.rp = 0;
+    }
+    else if (!cur || !ctl) return;
+    else if (a.t === 'rsNext'){ if (G.rp <= T) G.rp++; else rsFinish(); }
+    else if (a.t === 'rsBack'){ if (G.rp > 0) G.rp--; else return; }
+    else if (a.t === 'rsJudge' && G.rp > T && (a.p === 'o' || cur.pg[+a.p])){ const p = a.p === 'o' ? 'o' : +a.p, jd = (cur.jd || (cur.jd = {})); const sc = rsScore(cur), now = p === 'o' ? sc.fin : sc.ok[p]; jd[p] = !now; }
+    else if (a.t === 'rsFav' && G.rp > T && cur.pg[+a.p]){ const k = cur.pg[+a.p].k, f = (cur.fav || (cur.fav = {})); if (f[k] === +a.p) delete f[k]; else f[k] = +a.p; }
     else return;
   }
   else if (a.t === 'rsRound' && host && G.phase === 'recap'){
@@ -8260,11 +8285,13 @@ function rsBoardSync(){
     }
   }
 }
+drawCv.addEventListener('pointerdown', () => { if (document.body.classList.contains('rsdraw')) document.body.classList.add('rsink'); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => drawCv.addEventListener(ev, () => document.body.classList.remove('rsink')));
 function rsBanner(){
   const nb = G.nb[rsNbOf(myId(), G.step)], prev = G.step > 1 && nb ? nb.pg[G.step - 2] : null, w = G.step === 1 ? nb.w : (prev && prev.t) || '';
   const on = G.order.filter(gOnline), d = on.filter(id => G.done[id]).length;
   let el = document.getElementById('rsBanner'); if (!el){ el = document.createElement('div'); el.id = 'rsBanner'; board.appendChild(el); }
-  const h = `<small>${G.step === 1 ? 'Desenhe a sua palavra' : 'Desenhe este palpite'} · página ${G.step} de ${G.S}</small><b>${w ? esc(w) : 'Desenhe o que quiser'}</b><span>${d} de ${on.length} ${d === 1 ? 'pronto' : 'prontos'}</span>`;
+  const h = `<small>${G.step === 1 ? (G.shift ? 'Desenhe esta palavra' : 'Desenhe a sua palavra') : 'Desenhe este palpite'} · página ${G.step} de ${G.S}</small><b>${w ? esc(w) : 'Desenhe o que quiser'}</b><span>${d} de ${on.length} ${d === 1 ? 'pronto' : 'prontos'}</span>`;
   if (el.innerHTML !== h) el.innerHTML = h;
 }
 /* um desenho recebido vira miniatura (a mesma peça das galerias da lousa) */
@@ -8274,12 +8301,13 @@ function rsMini(key, cls){
 }
 function rsHydrate(root){
   root.querySelectorAll('[data-rsmini]').forEach(el => { const d = RSD[el.dataset.rsmini];
-    if (d && (el._s !== d || !el.firstChild) && el.clientWidth){ el._s = d; try{ renderMini(el, d); }catch(_){} } });
+    if (!d){ if (el._s){ el._s = null; el.innerHTML = '<span class="rsload">carregando o desenho…</span>'; } return; }
+    if ((el._s !== d || !el.firstChild || el.firstChild.classList.contains('rsload')) && el.clientWidth){ el._s = d; try{ renderMini(el, d); }catch(_){} } });
 }
 /* entrega do jogador (ou, no fim do tempo, do que já estava feito) */
 function rsSubmit(auto){
   if (!G || G.mode !== 'rabisco' || G.phase !== 'step' || !rsMine() || G.done[myId()]) return;
-  if (G.step % 2){ act({t:'rsDraw', d: rsPack()}); }
+  if (G.step % 2){ const d = rsPack(); if (auto && !(d.strokes || []).length) return; act({t:'rsDraw', d}); }
   else { const i = document.getElementById('rsGuess'), v = i ? i.value.trim() : '';
     if (!v && !auto){ toast('Escreva um palpite, mesmo que pareça bobo'); return; }
     MV.rsGuessTxt = {k: G.round + '.' + G.step, v}; act({t:'rsGuess', x: v}); }
@@ -8299,36 +8327,42 @@ function rsHead(title, sub){
   return mHead(title, sub + (TM.run || TM.paused ? ` · <i id="mTime">${TM.run ? fmtT(TM.end - performance.now()) : ''}</i>${bar}` : ''));
 }
 function rsWaitHTML(){
-  const on = G.order.filter(gOnline), done = on.filter(id => G.done[id]), left = on.filter(id => !G.done[id]);
+  const dl = G.phase === 'deal', on = G.order.filter(gOnline), isOk = id => dl ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id];
+  const done = on.filter(isOk), left = on.filter(id => !isOk(id));
   return `<span class="rsw-n"><b>${done.length}</b> de ${on.length} ${done.length === 1 ? 'pronto' : 'prontos'}</span><span class="rsw-av">${left.slice(0, 6).map(id => avChip(id)).join('')}${left.length > 6 ? `<i>+${left.length - 6}</i>` : ''}</span>`;
 }
 function rsSetupHTML(){
   const host = NET.role === 'host', c = G.cfg, n = gPlayers().length, S = rsPages(Math.max(2, n), c.maxp), odd = n % 2 === 1;
   if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('rabisco')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
-  const need = n * c.rounds;
+  const need = n * c.rounds, cardsLike = c.src === 'cards';
   return `${mHead('Rabisco Sem Fio', 'preparação')}<div class="mb">
-    <div class="mrules"><p>Cada um recebe uma <b>palavra secreta</b> e a desenha. O caderno passa adiante: quem recebe <b>adivinha</b> o desenho, o próximo desenha o palpite, e assim por diante até o caderno voltar ao dono.</p>
-    <p>Na revelação, a mesa vê como a palavra se transformou no caminho.</p></div>
+    <div class="mrules"><p><b>Cada um fica com o próprio celular.</b> Os cadernos viajam pelo app, ninguém passa o aparelho adiante.</p>
+    <p>Cada jogador tem uma <b>palavra secreta</b> e a desenha na lousa. O caderno segue para outro jogador, que vê só o desenho e <b>dá um palpite</b>; o próximo <b>desenha esse palpite</b>, e assim por diante até o caderno voltar ao dono.</p>
+    <p>No fim, os cadernos são abertos um a um, em cartões, para ver como a palavra se transformou.</p></div>
     <div class="mgt">Palavras</div><div class="mgroup">
-    <div class="mrow col"><span>De onde vêm as palavras</span>${seg('rsrc', [['cards', 'Cartas do jogo'], ['bag', 'Saco preto']], c.src)}</div>
-    <div class="mdesc">${c.src === 'bag' ? 'Cada um escreve palavras ou expressões e coloca no saco. Elas são sorteadas entre todos, sem repetir.' : 'O app sorteia uma carta com 6 palavras para cada jogador, como no jogo de tabuleiro.'}</div>
+    <div class="mrow col"><span>De onde vêm as palavras</span>${seg('rsrc', [['cards', 'Cartas do jogo'], ['bag', 'Saco preto'], ['app', 'Banco do app']], c.src)}</div>
+    <div class="mdesc">${cardsLike ? 'Para quem tem as cartas do jogo de tabuleiro: cada um tira uma carta, o app rola o dado, e a pessoa digita a palavra daquele número. Quando todos estiverem prontos, a partida começa.' : c.src === 'bag' ? 'Cada um escreve palavras ou expressões e coloca no saco. Elas são sorteadas entre todos, sem repetir.' : 'Sem as cartas do jogo: o app sorteia uma carta com 6 palavras de um banco próprio dele.'}</div>
     ${c.src === 'bag' ? `<div class="mrow"><span>Palavras por jogador</span>${rsStepper('bagN', c.bagN)}</div>
-      <div class="mdesc">${n} ${n === 1 ? 'jogador' : 'jogadores'} → até <b>${n * c.bagN}</b> palavras no saco. Cada rodada gasta ${n}${c.swaps ? `, mais as trocas` : ''}; ${n * c.bagN >= need + n * c.swaps ? 'dá de sobra.' : 'se acabar, o app completa com palavras do jogo.'}</div>
+      <div class="mdesc">${n} ${n === 1 ? 'jogador' : 'jogadores'} → até <b>${n * c.bagN}</b> palavras no saco. Cada rodada gasta ${n}${c.swaps ? `, mais as trocas` : ''}; ${n * c.bagN >= need + n * c.swaps ? 'dá de sobra.' : 'se acabar, o app completa com palavras do banco dele.'}</div>
       <div class="mrow"><span>Ninguém pega a própria palavra</span>${tg('data-rs="tg" data-k="own"', c.own)}</div>`
-    : `<div class="mrow col"><span>Como escolher a palavra</span>${seg('rpick', [['dice', 'Dado'], ['choose', 'Escolher']], c.pick)}</div>
-      <div class="mdesc">${c.pick === 'dice' ? 'Um dado sorteia uma das 6 palavras da carta.' : 'Cada um escolhe uma das 6 palavras da carta.'}</div>`}
-    <div class="mrow"><span>Trocas de palavra por rodada</span>${rsStepper('swaps', c.swaps, c.swaps || 'sem trocas')}</div>
-    <div class="mdesc">${c.swaps ? 'Quem não gostar da palavra pode trocar. A nova nunca é uma que outro jogador já tenha.' : 'A palavra sorteada é a palavra.'}</div>
+    : `<div class="mrow col"><span>${cardsLike ? 'Qual palavra da carta' : 'Como escolher a palavra'}</span>${seg('rpick', [['dice', cardsLike ? 'Dado do app' : 'Dado'], ['choose', cardsLike ? 'Livre escolha' : 'Escolher']], c.pick)}</div>
+      <div class="mdesc">${cardsLike ? (c.pick === 'dice' ? 'O app rola um dado para cada jogador: vale a palavra com aquele número na carta que ele tirou.' : 'Cada um escolhe a palavra que quiser da carta que tirou.') : (c.pick === 'dice' ? 'Um dado sorteia uma das 6 palavras da carta.' : 'Cada um escolhe uma das 6 palavras da carta.')}</div>`}
+    <div class="mrow"><span>${cardsLike ? 'Trocas de carta por rodada' : 'Trocas de palavra por rodada'}</span>${rsStepper('swaps', c.swaps, c.swaps || 'sem trocas')}</div>
+    <div class="mdesc">${c.swaps ? (cardsLike ? 'Quem não gostar da palavra pode tirar outra carta e rolar o dado de novo.' : 'Quem não gostar da palavra pode trocar. A nova nunca é uma que outro jogador já tenha.') : 'A palavra sorteada é a palavra.'}</div>
     </div><div class="mgt">Rodadas e tempo</div><div class="mgroup">
     <div class="mrow"><span>Rodadas</span>${rsStepper('rounds', c.rounds)}</div>
     <div class="mrow"><span>Tempo para desenhar</span>${rsStepper('dt', c.dt, rsTime(c.dt))}</div>
     <div class="mrow"><span>Tempo para o palpite</span>${rsStepper('gt', c.gt, rsTime(c.gt))}</div>
     <div class="mrow"><span>Páginas por caderno (no máximo)</span>${rsStepper('maxp', c.maxp)}</div>
-    <div class="mdesc">Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${S}</b> páginas por caderno. ${odd ? 'Número ímpar: cada um passa o caderno logo de cara e desenha a palavra do vizinho, assim a última página é sempre um palpite.' : 'Número par: cada um começa desenhando a própria palavra e a última página é sempre um palpite.'}</div>
+    <div class="mdesc">Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${S}</b> páginas por caderno. ${odd ? 'Número ímpar: ninguém desenha a própria palavra. Cada um passa o caderno logo de cara e desenha a palavra de outra pessoa, assim a última página é sempre um palpite.' : 'Número par: cada um começa desenhando a própria palavra e a última página é sempre um palpite.'}</div>
+    </div><div class="mgt">Revelação</div><div class="mgroup">
+    <div class="mrow col"><span>Palavra secreta</span>${seg('rwat', [['last', 'No final'], ['first', 'No começo']], c.wordAt)}</div>
+    <div class="mdesc">${c.wordAt === 'last' ? 'Cada caderno abre pelo primeiro desenho. A palavra só aparece por último, para a mesa confirmar a suspeita.' : 'A palavra aparece primeiro e os desenhos vêm em seguida.'}</div>
+    <div class="mrow col"><span>Quem vira os cartões</span>${seg('rrev', [['owner', 'O dono do caderno'], ['host', 'Anfitrião']], c.revBy)}</div>
+    <div class="mdesc">O anfitrião pode virar os cartões e conferir os pontos de qualquer caderno.</div>
     </div><div class="mgt">Pontos</div><div class="mgroup">
     <div class="mrow col"><span>Pontuação</span>${seg('rscore', [['comp', 'Competitiva'], ['friend', 'Amistosa'], ['none', 'Sem pontos']], c.score)}</div>
-    <div class="mdesc">${{comp: 'Palpite igual à palavra ou ao palpite anterior vale 1. Desenho que levou ao palpite certo vale 1. O dono ganha 1 se o último palpite acertou.', friend: 'Na revelação, o dono do caderno escolhe o desenho e o palpite favoritos (1 ponto cada). Ele também ganha 1 se o último palpite acertou.', none: 'Só diversão: sem placar.'}[c.score]}</div>
-    <div class="mrow col"><span>Quem revela o caderno</span>${seg('rrev', [['owner', 'O dono'], ['host', 'Anfitrião']], c.revBy)}</div>
+    <div class="mdesc">${{comp: 'Palpite igual à palavra ou ao palpite anterior vale 1. Desenho que levou ao palpite certo vale 1. O dono ganha 1 se o último palpite acertou. Ao fim de cada caderno, o anfitrião confere os pontos (palpites escritos errado, por exemplo).', friend: 'Ao fim de cada caderno, o desenho e o palpite favoritos valem 1 ponto cada. O dono também ganha 1 se o último palpite acertou.', none: 'Só diversão: sem placar.'}[c.score]}</div>
     </div></div>
     <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-rs="start">${c.src === 'bag' ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
@@ -8346,17 +8380,22 @@ function rsBagHTML(){
 function rsDealHTML(){
   const host = NET.role === 'host', me = myId(), c = G.cfg, d = G.deal[me];
   if (!d) return `${mHead('Rodada ' + G.round, 'sorteando palavras')}<div class="mb mcenter"><div class="mstate"><b>A rodada já começou</b><span>Você entra na próxima. Enquanto isso, acompanhe a mesa.</span></div></div>`;
-  const left = c.swaps - d.used, odd = G.order.length % 2 === 1, peek = MV.rsPeek;
+  const left = c.swaps - d.used, odd = G.order.length % 2 === 1, cards = c.src === 'cards', peek = MV.rsPeek;
+  const on = G.order.filter(gOnline), nOk = on.filter(id => G.deal[id] && G.deal[id].ok).length;
+  const oddTxt = odd ? `<div class="mhint">Somos ${G.order.length} (número ímpar): <b>ninguém desenha a própria palavra</b>. Seu caderno já segue para outro jogador, e você desenha a palavra do caderno que chegar até você.</div>` : '';
+  const prog = `<div class="rsprog" id="rsWait">${rsWaitHTML()}</div>${host ? `<button class="lnk" data-rs="dealgo" style="align-self:center;margin-top:6px">Começar sem esperar</button>` : ''}`;
+  const foot = `<div class="mf"><button class="nbtn press" data-rs="swap" ${left > 0 && !d.ok ? '' : 'disabled'}>${c.swaps ? `${cards ? 'Outra carta' : 'Trocar palavra'} · ${left}` : 'Sem trocas'}</button><button class="nbtn pri press" data-rs="dealok" ${d.w || cards ? '' : 'disabled'}>${d.ok ? 'Desfazer pronto' : 'Pronto'}</button></div>`;
+  if (cards){
+    const die = c.pick === 'dice' ? `<div class="rsdealc"><span class="rsdie big" data-k="d${d.roll}">${svg(RS_I.die, 1.5)}<b>${d.n}</b></span><p>Tire uma carta do jogo e procure a <b>palavra nº ${d.n}</b>.</p></div>` : `<div class="rsdealc"><p>Tire uma carta do jogo e <b>escolha uma das palavras</b>.</p></div>`;
+    return `${mHead('Sua palavra', `rodada ${G.round} de ${c.rounds}`)}<div class="mb mcenter">${die}
+      <form class="rsbag" id="rsDealForm" autocomplete="off" data-k="df${d.roll}"><input id="rsDealIn" maxlength="40" placeholder="${c.pick === 'dice' ? `Digite a palavra nº ${d.n}` : 'Digite a palavra escolhida'}" value="${esc(d.ok ? d.w : '')}" ${d.ok ? 'disabled' : ''} enterkeyhint="done"></form>
+      <div class="f-sub">${d.ok ? 'Palavra registrada. Esperando a mesa.' : 'Só você vê a carta: digite a palavra e toque em Pronto.'}</div>
+      ${oddTxt}${prog}</div>${foot}`;
+  }
   const word = peek ? `<div class="rsword" data-k="w${d.roll}"><small>Sua palavra secreta</small><b>${d.w ? esc(d.w) : 'Escolha abaixo'}</b><button class="lnk" data-rs="peek">esconder</button></div>` : `<button class="rscover press" data-rs="peek"><span>${svg(RS_I.eye, 1.8)}</span><b>Toque para ver sua palavra</b><small>em sigilo: só você olha</small></button>`;
   const opts = d.opts ? (c.pick === 'dice' && peek ? `<div class="rsdice"><span class="rsdie" data-k="d${d.roll}">${svg(RS_I.die, 1.7)}<b>${d.idx + 1}</b></span><ol class="rsopts">${d.opts.map((w, i) => `<li class="${i === d.idx ? 'on' : ''}"><i>${i + 1}</i>${esc(w)}</li>`).join('')}</ol></div>`
     : c.pick === 'choose' && peek ? `<div class="rspick">${d.opts.map((w, i) => `<button class="rsopt press ${i === d.idx ? 'on' : ''}" data-rs="pickw" data-i="${i}" ${d.ok ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>` : '') : '';
-  const on = G.order.filter(gOnline), nOk = on.filter(id => G.deal[id] && G.deal[id].ok).length;
-  return `${mHead('Sua palavra', `rodada ${G.round} de ${c.rounds}`)}<div class="mb mcenter">
-    ${word}${opts}
-    ${odd ? `<div class="mhint">Com ${G.order.length} jogadores o caderno vai direto para o vizinho: <b>você vai desenhar a palavra de outra pessoa</b>, e a sua palavra será desenhada por quem receber o seu caderno.</div>` : ''}
-    <div class="rsprog"><span class="rsw-n"><b>${nOk}</b> de ${on.length} ${nOk === 1 ? 'pronto' : 'prontos'}</span></div>
-    ${host ? `<button class="lnk" data-rs="dealgo" style="align-self:center;margin-top:6px">Começar sem esperar</button>` : ''}</div>
-    <div class="mf"><button class="nbtn press" data-rs="swap" ${left > 0 && !d.ok ? '' : 'disabled'}>${c.swaps ? `Trocar palavra · ${left}` : 'Sem trocas'}</button><button class="nbtn pri press" data-rs="dealok" ${d.w ? '' : 'disabled'}>${d.ok ? 'Desfazer pronto' : 'Pronto'}</button></div>`;
+  return `${mHead('Sua palavra', `rodada ${G.round} de ${c.rounds}`)}<div class="mb mcenter">${word}${opts}${oddTxt}${prog}</div>${foot}`;
 }
 function rsStepHTML(){
   const host = NET.role === 'host', me = myId(), s = G.step, dr = s % 2 === 1, nbi = rsNbOf(me, s);
@@ -8368,7 +8407,7 @@ function rsStepHTML(){
     const mine = nb.pg[s - 1];
     return `${head}<div class="mb mcenter"><div class="rsdone"><span class="rsok">${svg(RS_I.check, 2.4)}</span><b>${dr ? 'Desenho entregue' : 'Palpite entregue'}</b>
       ${dr ? rsMini(rsKey(nbi, s), 'small') : `<div class="rsguess"><b>${esc((mine && mine.t) || '')}</b></div>`}
-      <span class="f-sub">Passe o celular adiante só em pensamento: o app já enviou. Aguarde a mesa.</span></div>
+      <span class="f-sub">${dr ? 'Seu desenho já seguiu para o próximo jogador.' : 'Seu palpite já seguiu para o próximo jogador.'} Aguarde a mesa terminar a página.</span></div>
       <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
       <div class="mf"><button class="nbtn press" data-rs="redo">Editar</button>${host ? '<button class="nbtn press" data-rs="skip">Seguir sem esperar</button>' : ''}</div>`;
   }
@@ -8381,30 +8420,54 @@ function rsStepHTML(){
     <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
     <div class="mf"><button class="nbtn pri press" data-rs="submit">Pronto</button></div>`;
 }
-function rsCan(){ const nb = G.nb[G.ri]; return NET.role === 'host' || (G.cfg.revBy === 'owner' && nb && nb.o === myId()); }
+function rsCan(){ const nb = G.nb[G.ri]; return NET.role === 'host' || (G.cfg.revBy === 'owner' && !!nb && nb.o === myId()); }
+/* rótulo e conteúdo de cada cartão do caderno (desenho, palpite ou a palavra secreta) */
+function rsFaceHTML(nb, c, mini){
+  if (c === 'w') return `<div class="rscf-h">${avChip(nb.o)}<span>${esc(gName(nb.o))}</span><small>${G.cfg.wordAt === 'first' ? 'A palavra secreta é' : 'A palavra secreta era'}</small></div><div class="rscf-b word"><b>${esc(nb.w)}</b></div>`;
+  const x = nb.pg[c], dr = !!x && x.k === 'd';
+  if (!x) return `<div class="rscf-h"><span>Página ${c + 1}</span><small>em branco</small></div><div class="rscf-b"><div class="rsguess"><b><i>sem resposta</i></b></div></div>`;
+  return `<div class="rscf-h">${avChip(x.by)}<span>${esc(gName(x.by))}</span><small>${dr ? 'desenhou' : c === G.S - 1 ? 'palpite final' : 'palpitou'}</small></div>
+    <div class="rscf-b">${dr ? (x.skip ? '<div class="rsguess"><b><i>deixou em branco</i></b></div>' : rsMini(rsKey(G.ri, c + 1), mini || '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '<i>sem palpite</i>'}</b></div>`}</div>`;
+}
+function rsPickHTML(){
+  const N = G.order.length, rd = G.rdone || [], ch = rsChooser(), mine = NET.role === 'host' || ch === myId();
+  return `${mHead('Quem mostra agora?', `rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`)}<div class="mb mcenter">
+    <div class="rspickg" data-k="pg">${G.nb.map((nb, i) => { const done = rd.includes(i), sc = done ? rsScore(nb) : null;
+      return `<button class="rsnbk press ${done ? 'done' : ''}" data-k="n${i}" data-rs="pick" data-i="${i}" ${mine && !done ? '' : 'disabled'}>${avChip(nb.o)}<b>${esc(gName(nb.o))}</b><small>${done ? (sc.fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small>${done ? `<i class="rsnbk-ok">${svg(RS_I.check, 2.4)}</i>` : ''}</button>`; }).join('')}</div>
+    <div class="f-sub">${mine ? 'Escolha de quem é o próximo caderno a abrir.' : `${esc(gName(ch))} escolhe o próximo caderno.`}</div></div>
+    <div class="mf"><span class="mwait">${mine ? 'Toque num caderno' : 'Aguarde a escolha'}</span></div>`;
+}
+function rsVerdictHTML(nb, can){
+  const S = G.S, cf = G.cfg.score, sc = rsScore(nb), fav = nb.fav || {}, lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
+  const rows = nb.pg.map((x, p) => {
+    if (!x) return '';
+    const ok = sc.ok[p], pt = cf === 'friend'
+      ? (can ? `<button class="rsj press ${fav[x.k] === p ? 'on' : ''}" data-rs="fav" data-i="${p}">${svg(RS_I.star, 1.9)}<span>${fav[x.k] === p ? '+1' : 'favorito'}</span></button>` : fav[x.k] === p ? `<span class="rspt on">+1</span>` : '')
+      : (can ? `<button class="rsj press ${ok ? 'on' : ''}" data-rs="judge" data-i="${p}" aria-label="${ok ? 'tirar o ponto' : 'dar o ponto'}">${ok ? '+1' : '0'}</button>` : `<span class="rspt ${ok ? 'on' : ''}">${ok ? '+1' : '0'}</span>`);
+    return `<div class="rsv ${ok ? 'on' : ''}" data-k="v${p}">${avChip(x.by)}<span class="rsv-t"><b>${esc(gName(x.by))}</b> <em>${x.k === 'd' ? (x.skip ? 'deixou em branco' : 'desenhou') : x.t ? `palpitou “${esc(x.t)}”` : 'sem palpite'}</em>${sc.why[p] ? `<small>${esc(sc.why[p])}</small>` : ''}</span>${pt}</div>`; }).join('');
+  const own = cf === 'none' ? '' : `<div class="rsv own ${sc.fin ? 'on' : ''}" data-k="vo">${avChip(nb.o)}<span class="rsv-t"><b>${esc(gName(nb.o))}</b> <em>dono do caderno</em><small>${esc(sc.why.o)}</small></span>${can ? `<button class="rsj press ${sc.fin ? 'on' : ''}" data-rs="judge" data-i="o">${sc.fin ? '+1' : '0'}</button>` : `<span class="rspt ${sc.fin ? 'on' : ''}">${sc.fin ? '+1' : '0'}</span>`}</div>`;
+  const tot = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
+  return `<div class="rsverd ${sc.fin ? 'ok' : 'bad'}" data-k="verd"><div class="rsh">${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</div>
+    <p><b>${esc(nb.w)}</b> virou <b>${esc(lastT || '…')}</b></p>
+    ${cf === 'none' ? '' : `<div class="rsvh"><b>${can ? 'Conferir os pontos' : 'Pontos do caderno'}</b><small>${can ? (cf === 'friend' ? 'toque na estrela dos favoritos' : 'toque no ponto para dar ou tirar') : ''}</small></div>
+    <div class="rsvl">${rows}${own}</div>
+    <div class="rspr">${tot.map(([id, v]) => `<span>${avChip(id)}<em>${esc(gName(id))}</em><b>+${v}</b></span>`).join('') || '<em class="rsnone">Ninguém pontuou neste caderno</em>'}</div>`}</div>`;
+}
 function rsRevHTML(){
-  const host = NET.role === 'host', nb = G.nb[G.ri], N = G.order.length, S = G.S, rp = G.rp, full = rp > S, sc = full ? rsScore(nb) : null, can = rsCan(), cf = G.cfg.score;
-  const own = esc(gName(nb.o)), fav = nb.fav || {};
-  const item = (x, p) => {
-    const last = p === rp - 2, who = `${avChip(x.by)}<span>${esc(gName(x.by))}</span>`, ok = sc && sc.ok[p];
-    const mark = !sc || cf === 'none' ? '' : cf === 'friend'
-      ? (can ? `<button class="rsj press ${fav[x.k] === p ? 'on' : ''}" data-rs="fav" data-i="${p}">${svg(RS_I.star, 1.9)}<span>Favorito</span></button>` : fav[x.k] === p ? `<span class="rspt">${svg(RS_I.star, 1.9)} favorito · +1</span>` : '')
-      : (can ? `<button class="rsj press ${ok ? 'on' : ''}" data-rs="judge" data-i="${p}">${ok ? '+1 ponto' : 'sem ponto'}</button>` : `<span class="rspt ${ok ? 'on' : ''}">${ok ? '+1 ponto' : ''}</span>`);
-    return `<div class="rsc ${x.k === 'd' ? 'dr' : 'gs'} ${last ? 'new' : ''}" data-k="p${p}"><div class="rsc-h">${who}<small>${x.k === 'd' ? 'desenhou' : p === S - 1 ? 'palpite final' : 'palpitou'}</small>${mark}</div>
-      ${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b><i>em branco</i></b></div>' : rsMini(rsKey(G.ri, p + 1), last ? 'wipe' : '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '<i>sem palpite</i>'}</b></div>`}</div>`; };
-  const items = nb.pg.slice(0, rp - 1);
-  const word = `<div class="rsc wd ${rp === 1 ? 'new' : ''}" data-k="w"><div class="rsc-h">${avChip(nb.o)}<span>${own}</span><small>palavra secreta</small></div><div class="rsguess"><b>${esc(nb.w)}</b></div></div>`;
-  let panel = '';
-  if (full){
-    const rows = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
-    const lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
-    panel = `<div class="rspan ${sc.fin ? 'ok' : 'bad'}" data-k="pan"><div class="rsh">${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</div>
-      <p><b>${esc(nb.w)}</b> virou <b>${esc(lastT || '…')}</b></p>
-      ${cf === 'none' ? '' : `<div class="rspr">${rows.map(([id, v]) => `<span>${avChip(id)}<em>${esc(gName(id))}</em><b>+${v}</b></span>`).join('') || '<em class="rsnone">Ninguém pontuou neste caderno</em>'}</div>
-      ${can && cf === 'comp' ? `<button class="lnk" data-rs="judge" data-i="o">${sc.fin ? 'O último palpite não vale' : 'O último palpite vale'}</button>` : ''}`}</div>`;
-  }
-  return `${mHead(`Caderno de ${own}`, `${G.ri + 1} de ${N} · rodada ${G.round}`)}<div class="mb rsrev"><div class="rschain">${word}${items.map((x, p) => x ? item(x, p) : '').join('')}</div>${panel}</div>
-    <div class="mf">${can ? `<button class="nbtn pri press" data-rs="next">${rp <= S ? (rp === 1 ? 'Mostrar o primeiro desenho' : 'Mostrar a próxima página') : G.ri + 1 >= N ? 'Ver o placar' : 'Próximo caderno'}</button>` : `<span class="mwait">${own} está revelando o caderno</span>`}</div>`;
+  if (G.ri < 0) return rsPickHTML();
+  const N = G.order.length, S = G.S, T = S + 1, rp = G.rp, nb = G.nb[G.ri], own = esc(gName(nb.o)), can = rsCan(), seq = rsSeq(), rd = G.rdone || [];
+  const cur = rp >= 1 && rp <= T ? seq[rp - 1] : null;
+  const left = N - rd.length - 1;
+  const strip = `<div class="rsstrip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''} ${c === 'w' ? 'wd' : ''}"></i>`).join('')}</div>`;
+  let stage;
+  if (rp === 0) stage = `<div class="rscard back" data-k="card" data-cid="${G.ri}.0"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${own}</b><small>${S} ${S === 1 ? 'página' : 'páginas'} para descobrir</small></div>`;
+  else if (rp <= T) stage = `<div class="rscard ${cur === 'w' ? 'wd' : nb.pg[cur] && nb.pg[cur].k === 'd' ? 'dr' : 'gs'}" data-k="card" data-cid="${G.ri}.${rp}">${rsFaceHTML(nb, cur)}</div>`;
+  else stage = rsVerdictHTML(nb, can);
+  const trail = rp >= 2 && rp <= T ? `<div class="rstrail" data-k="trail">${seq.slice(0, rp - 1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
+    return `<div class="rstr ${c === 'w' ? 'wd' : ''}" data-k="t${i}">${c === 'w' ? `<span>${esc(nb.w)}</span>` : x && x.k === 'd' ? (x.skip ? '<span><i>em branco</i></span>' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : `<span>${x && x.t ? esc(x.t) : '<i>sem palpite</i>'}</span>`}</div>`; }).join('')}</div>` : '';
+  const label = rp === 0 ? 'Virar o primeiro cartão' : rp < T ? 'Virar o próximo cartão' : rp === T ? (G.cfg.score === 'none' ? 'Concluir o caderno' : 'Conferir os pontos') : left <= 0 ? 'Ver o placar' : 'Próximo caderno';
+  return `${mHead(`Caderno de ${own}`, `${rd.length + 1} de ${N} · rodada ${G.round}`)}<div class="mb rsrev">${rp <= T ? strip : ''}<div class="rsstage" data-k="stage">${stage}</div>${trail}</div>
+    <div class="mf">${can ? `${rp > 0 ? '<button class="nbtn press" data-rs="back">Voltar</button>' : ''}<button class="nbtn pri press" data-rs="next">${label}</button>` : `<span class="mwait">${rsCan() ? '' : `${G.cfg.revBy === 'owner' ? own : 'O anfitrião'} ${rp > T ? 'confere os pontos' : 'está virando os cartões'}`}</span>`}</div>`;
 }
 function rsRecapHTML(){
   const host = NET.role === 'host', ids = gAll().filter(id => id in G.totals).sort((a, b) => (G.totals[b] || 0) - (G.totals[a] || 0)), last = G.round >= G.cfg.rounds;
@@ -8457,7 +8520,9 @@ function rsClick(e){
   if (a === 'peek'){ MV.rsPeek = !MV.rsPeek; renderMode(); return true; }
   if (a === 'swap'){ act({t:'swap'}); return true; }
   if (a === 'pickw'){ act({t:'pickw', i: +d.i}); return true; }
-  if (a === 'dealok'){ MV.rsPeek = false; act({t:'dealOk'}); return true; }
+  if (a === 'dealok'){ MV.rsPeek = false; const i = document.getElementById('rsDealIn'); act({t:'dealOk', w: i ? i.value : ''}); return true; }
+  if (a === 'pick'){ act({t:'rsPick', i: +d.i}); return true; }
+  if (a === 'back'){ act({t:'rsBack'}); return true; }
   if (a === 'dealgo'){ act({t:'dealGo'}); return true; }
   if (a === 'submit'){ rsSubmit(false); return true; }
   if (a === 'redo'){ act({t:'rsRedo'}); return true; }
@@ -8471,7 +8536,7 @@ function rsClick(e){
 }
 function rsSegClick(e){
   const t = e.target.closest('button[data-v]'); if (!t) return false;
-  const m = {rsrc:'src', rpick:'pick', rscore:'score', rrev:'revBy'}, sg = t.closest('[data-seg]');
+  const m = {rsrc:'src', rpick:'pick', rscore:'score', rrev:'revBy', rwat:'wordAt'}, sg = t.closest('[data-seg]');
   if (sg && m[sg.dataset.seg]){ act({t:'cfg', k: m[sg.dataset.seg], v: t.dataset.v}); return true; }
   return false;
 }
@@ -8480,9 +8545,15 @@ modeEl.addEventListener('submit', e => {
   if (!G || G.mode !== 'rabisco') return;
   if (e.target.id === 'rsBagForm'){ const i = document.getElementById('rsBagIn'); if (i && i.value.trim()){ act({t:'bagAdd', w: i.value}); i.value = ''; i.focus(); } }
   else if (e.target.id === 'rsGuessForm') rsSubmit(false);
+  else if (e.target.id === 'rsDealForm'){ const i = document.getElementById('rsDealIn'); if (i && i.value.trim()){ MV.rsPeek = false; act({t:'dealOk', w: i.value}); } }
 });
 /* ---- depois de desenhar a tela ---- */
-function rsLive(){ return G && G.mode === 'rabisco' && G.phase === 'step' && !!modeEl.querySelector('#rsGuess'); }
+function rsLive(){
+  if (!G || G.mode !== 'rabisco') return false;
+  if (G.phase === 'step') return !!modeEl.querySelector('#rsGuess');
+  if (G.phase === 'deal'){ const i = modeEl.querySelector('#rsDealIn'); return !!i && !i.disabled; }
+  return false;
+}
 function rsStatus(){ const w = document.getElementById('rsWait'); if (w){ const h = rsWaitHTML(); if (w.innerHTML !== h) w.innerHTML = h; } }
 function rsAfter(){
   if (G.phase !== 'deal') MV.rsPeek = false;
@@ -8492,10 +8563,38 @@ function rsAfter(){
     const miss = []; G.nb.forEach((nb, i) => nb.pg.forEach((x, p) => { if (x && x.k === 'd' && !x.skip && !RSD[rsKey(i, p + 1)]) miss.push(1); }));
     if (miss.length && Date.now() - (MV.rsAsk || 0) > 4000){ MV.rsAsk = Date.now(); act({t:'rsNeed'}); }
   }
-  if (G.phase === 'reveal'){
-    const k = `${G.round}.${G.ri}.${G.rp}`;
-    if (MV.rsRev !== k){ const first = MV.rsRev == null; MV.rsRev = k; if (!S.g.mute && !first) sfx('show');
-      setTimeout(() => { const n = modeEl.querySelector('.rsc.new, .rspan'), mb = modeEl.querySelector('.mb'); if (mb && n) mb.scrollTo({top: mb.scrollHeight, behavior:'smooth'}); }, 140); }
+  if (G.phase === 'reveal') rsFlip();
+  else MV.rsCid = null;
+}
+/* antes de trocar o cartão na tela: guarda uma cópia do cartão que estava lá (com o desenho) para ele virar e sair */
+function rsGhostPrep(html){
+  MV.rsGhost = null;
+  if (G.phase !== 'reveal') return;
+  const old = modeEl.querySelector('.rsstage > .rscard'); if (!old) return;
+  const m = /data-cid="([^"]*)"/.exec(html); if (m && m[1] === old.dataset.cid) return;
+  const g = old.cloneNode(true), oc = old.querySelectorAll('canvas'), gc = g.querySelectorAll('canvas');
+  oc.forEach((c, i) => { const t = gc[i]; if (t){ t.width = c.width; t.height = c.height; try{ t.getContext('2d').drawImage(c, 0, 0); }catch(_){} } });
+  g.removeAttribute('data-k'); g.classList.add('rsghost');
+  g.style.cssText = `left:${old.offsetLeft}px;top:${old.offsetTop}px;width:${old.offsetWidth}px;height:${old.offsetHeight}px`;
+  MV.rsGhost = g;
+}
+/* virar o cartão: o antigo gira até ficar de lado (90°), some, e o novo desabrocha do outro lado.
+   Curva em cada quadro-chave (a curva única encurtaria as pausas) */
+function rsFlip(){
+  const st = modeEl.querySelector('.rsstage'), card = st && st.firstElementChild, gh = MV.rsGhost; MV.rsGhost = null;
+  const cid = card ? (card.dataset.cid || card.dataset.k) : '';
+  if (cid === MV.rsCid) return;
+  const first = MV.rsCid == null; MV.rsCid = cid;
+  if (!S.g.mute && !first) sfx('show');
+  if (!st || !card || !card.animate) return;
+  const IN = 'cubic-bezier(.2,1.25,.4,1)';
+  if (gh && !first){
+    st.appendChild(gh);
+    const out = gh.animate([{transform:'rotateY(0deg) scale(1)', opacity:1, easing:'cubic-bezier(.55,0,.9,.6)'}, {transform:'rotateY(90deg) scale(.96)', opacity:1}], {duration:200, fill:'forwards'});
+    out.onfinish = () => gh.remove();
+    card.animate([{transform:'rotateY(-90deg) scale(.96)', easing: IN}, {transform:'rotateY(0deg) scale(1)'}], {duration:420, delay:190, fill:'backwards'});
+  } else {
+    card.animate([{transform:'translateY(26px) scale(.92)', opacity:0, easing: IN}, {transform:'none', opacity:1}], {duration:520, fill:'backwards'});
   }
 }
 /* ---- jogadores de mentira ---- */
@@ -8512,7 +8611,7 @@ function rsScribble(){
   o.strokes = st; return o;
 }
 function rsBotThink(b, g){
-  const me = b.card.id, key = [g.phase, g.round, g.step || 0].join(':');
+  const me = b.card.id, key = [g.phase, g.round, g.step || 0, g.phase === 'deal' && g.deal && g.deal[me] ? g.deal[me].roll : ''].join(':');
   if (key === b.key) return; b.key = key;
   const ga = a => botSend(b, {k:'ga', a});
   if (g.phase === 'bag'){
@@ -8524,8 +8623,8 @@ function rsBotThink(b, g){
   if (g.phase === 'deal'){
     const d = g.deal && g.deal[me]; if (!d || d.ok) return;
     if (g.cfg.swaps && Math.random() < .35) botLater(b, brnd(700, 1800), () => ga({t:'swap'}));
-    if (g.cfg.src === 'cards' && g.cfg.pick === 'choose') botLater(b, brnd(2200, 3000), () => ga({t:'pickw', i: Math.floor(Math.random() * 6)}));
-    botLater(b, brnd(3200, 5000), () => ga({t:'dealOk'}));
+    if (g.cfg.src === 'app' && g.cfg.pick === 'choose') botLater(b, brnd(2200, 3000), () => ga({t:'pickw', i: Math.floor(Math.random() * 6)}));
+    botLater(b, brnd(3200, 5000), () => { const dd = G && G.deal && G.deal[me]; if (dd && !dd.ok) ga({t:'dealOk', w: g.cfg.src === 'cards' ? pick(RS_WORDS) : ''}); });
     return;
   }
   if (g.phase === 'step'){
@@ -8550,20 +8649,32 @@ function tvRabiscoScene(){
   if (ph === 'deal' || ph === 'step'){
     const ids = G.order, dr = ph === 'step' && G.step % 2 === 1, isDeal = ph === 'deal';
     const dn = id => isDeal ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id], cnt = ids.filter(dn).length;
-    return {k:'rs' + ph + G.round + '.' + (G.step || 0), t: isDeal ? `Rodada ${G.round}` : dr ? 'Desenhem!' : 'Adivinhem!', s: isDeal ? 'cada um olha a sua palavra em segredo' : `página ${G.step} de ${G.S}`, cls:'sc-write', h:`
+    return {k:'rs' + ph + G.round + '.' + (G.step || 0), t: isDeal ? `Rodada ${G.round}` : dr ? 'Desenhem!' : 'Adivinhem!', s: isDeal ? (G.cfg.src === 'cards' ? 'cada um tira uma carta e digita a palavra' : 'cada um olha a sua palavra em segredo') : `página ${G.step} de ${G.S}`, cls:'sc-write', h:`
       <div class="tvw-top" data-k="top" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${cnt}</b><span>de ${ids.length} ${cnt === 1 ? 'pronto' : 'prontos'}</span></div></div>
       <div class="tvw-grid" data-k="grid" data-list style="--n:${ids.length}">${ids.map((id, i) => { const ok = dn(id);
         return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…'}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? '<i class="tvw-ok" data-k="ok" data-snd="pop">✓</i>' : ''}</div>`; }).join('')}</div>`};
   }
   if (ph === 'reveal'){
-    const nb = G.nb[G.ri], S = G.S, rp = G.rp, full = rp > S, sc = full ? rsScore(nb) : null, cf = G.cfg.score;
-    const card = (x, p) => `<div class="tvrs ${x.k === 'd' ? 'dr' : 'gs'} ${p === rp - 2 ? 'new' : ''}" data-k="p${p}"><div class="tvrs-h">${tvAv(x.by)}<b>${tvNm(x.by)}</b>${sc && cf !== 'none' && sc.ok[p] ? '<i>+1</i>' : ''}</div>
-      ${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, p + 1), p === rp - 2 ? 'wipe' : '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}</div>`;
-    const lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
-    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${G.ri + 1} de ${G.order.length} · rodada ${G.round}`, cls:'sc-rsrev', snd:'whoosh', h:`
-      <div class="tvrs-chain" data-k="chain" data-list style="--n:${rp}"><div class="tvrs wd ${rp === 1 ? 'new' : ''}" data-k="w"><div class="tvrs-h">${tvAv(nb.o)}<b>${tvNm(nb.o)}</b><small>palavra secreta</small></div><div class="rsguess"><b>${esc(nb.w)}</b></div></div>
-      ${nb.pg.slice(0, rp - 1).map((x, p) => x ? card(x, p) : '').join('')}</div>
-      ${full ? `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span></div>` : ''}`};
+    const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];
+    if (G.ri < 0){
+      return {k:'rspick' + G.round + '.' + rd.length, t:'Quem mostra agora?', s:`rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`, cls:'sc-rsrev', snd:'whoosh', h:`
+      <div class="tvrs-pick" data-k="pg" data-list style="--n:${N}">${G.nb.map((nb, i) => { const done = rd.includes(i);
+        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list>${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
+    }
+    const nb = G.nb[G.ri], rp = G.rp, seq = rsSeq(), sc = rp > T ? rsScore(nb) : null, cf = G.cfg.score, lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
+    const face = c => { if (c === 'w') return `<div class="tvrs-h">${tvAv(nb.o)}<b>${tvNm(nb.o)}</b><small>${G.cfg.wordAt === 'first' ? 'a palavra secreta é' : 'a palavra secreta era'}</small></div><div class="rsguess word"><b>${esc(nb.w)}</b></div>`;
+      const x = nb.pg[c]; if (!x) return '<div class="rsguess"><b>…</b></div>';
+      return `<div class="tvrs-h">${tvAv(x.by)}<b>${tvNm(x.by)}</b><small>${x.k === 'd' ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou'}</small></div>${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}`; };
+    let main;
+    if (rp === 0) main = `<div class="tvrs-card back new" data-k="c0"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
+    else if (rp <= T){ const c = seq[rp - 1]; main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''}" data-k="c${rp}">${face(c)}</div>`; }
+    else main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
+      ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
+    const trail = rp >= 2 && rp <= T ? `<div class="tvrs-trail" data-k="tr" data-list>${seq.slice(0, rp - 1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
+      return `<div class="tvrs-t ${c === 'w' ? 'wd' : ''}" data-k="t${i}" data-list>${c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…')}</div>`; }).join('')}</div>` : '';
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round}`, cls:'sc-rsrev', snd:'whoosh', h:`
+      <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
+      <div class="tvrs-stage" data-k="stage">${main}</div>${trail}`};
   }
   if (ph === 'recap'){
     const rows = gAll().filter(id => id in G.totals).map(id => ({id, t: G.totals[id] || 0})).sort((a, b) => b.t - a.t);
@@ -8735,7 +8846,7 @@ async function labRun(what){
       if (what === 'rsdeal') return;
       act({t:'dealGo'}); await W(300);
       for (let s = 1; s <= G.S && G.phase === 'step'; s++) G.order.slice().forEach(id => rsAct(id, s % 2 ? {t:'rsDraw', d: rsScribble()} : {t:'rsGuess', x: pick(RS_WORDS)}, false));
-      if (what === 'rsrev') return;
+      if (what === 'rsrev'){ if (G.phase === 'reveal'){ act({t:'rsPick', i:0}); act({t:'rsNext'}); await W(900); act({t:'rsNext'}); } return; }
       gAll().forEach((id, i) => { G.totals[id] = [9, 7, 7, 4, 3, 2, 1, 0][i] || 0; });
       G.round = 1; G.phase = 'end'; G.v0 = Date.now(); gPush(); return;
     }

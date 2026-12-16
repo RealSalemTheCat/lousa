@@ -1,5 +1,12 @@
+global.__dc = 0;
 // Rabisco Sem Fio de ponta a ponta: mesa ímpar com cartas (5) e mesa par com saco preto (4).
 const { launch, phone, room, done } = require('./lib');
+async function dealMine(H, tag, shot){
+  if (await H.ev('G.cfg.src') === 'cards'){
+    await H.waitForSelector('#rsDealIn'); await H.fill('#rsDealIn', 'Elefante na chuva'); if (shot) await H.shot(`rs-${tag}-deal`);
+  } else { await H.click('[data-rs="peek"]'); await H.waitForTimeout(700); if (shot) await H.shot(`rs-${tag}-deal`); }
+  await H.click('[data-rs="dealok"]');
+}
 async function play(H, tag, nBots, cfg){
   await room(H, nBots);
   await H.ev(`startMode('rabisco')`); await H.waitForTimeout(700); await H.shot(`rs-${tag}-setup`);
@@ -14,11 +21,12 @@ async function play(H, tag, nBots, cfg){
     for (let i = 0; i < 30 && await H.ev('G.phase') === 'bag'; i++) await H.waitForTimeout(500);
   }
   console.log(tag, 'fase após saco', await H.ev('G.phase'), 'S', await H.ev('G.S'), 'shift', await H.ev('G.shift'));
-  await H.waitForTimeout(600); await H.click('[data-rs="peek"]'); await H.waitForTimeout(700); await H.shot(`rs-${tag}-deal`);
-  await H.click('[data-rs="dealok"]');
+  await H.waitForTimeout(600); await dealMine(H, tag, true);
   const rounds = cfg.rounds || 1;
   for (let guard = 0; guard < 400; guard++){
     const ph = await H.ev('G.phase');
+    if (process.env.RSDBG && ph === 'deal' && ++global.__dc === 25) console.log('DEAL', await H.ev('JSON.stringify(G.deal)'), await H.ev('JSON.stringify(G.order)'), await H.ev('NET.roster.map(r=>r.id+":"+r.st).join()'));
+    if (process.env.RSDBG) console.log('ph', ph, await H.ev('G.step+":"+G.ri+":"+G.rp'));
     if (ph === 'step'){
       const dr = await H.ev('G.step % 2 === 1'), done = await H.ev('!!G.done[myId()]');
       if (!done){
@@ -39,13 +47,14 @@ async function play(H, tag, nBots, cfg){
     } else if (ph === 'reveal'){
       let k = 0;
       while (await H.ev(`G.phase === 'reveal'`)){
-        await H.click('[data-rs="next"]'); await H.waitForTimeout(350); k++;
-        if (k === 3) await H.shot(`rs-${tag}-reveal`);
-        if (await H.ev('G.rp > G.S')){ if (k < 40) await H.shot(`rs-${tag}-revend`); }
+        if (await H.ev('G.ri < 0')){ await H.waitForTimeout(500); if (k === 0) await H.shot(`rs-${tag}-pick`); await H.click('[data-rs="pick"]:not([disabled])'); await H.waitForTimeout(500); k++; continue; }
+        await H.click('[data-rs="next"]'); await H.waitForTimeout(650); k++;
+        if (k === 4) await H.shot(`rs-${tag}-reveal`);
+        if (await H.ev('G.rp > G.S + 1')){ if (k < 40) await H.shot(`rs-${tag}-revend`); }
       }
     } else if (ph === 'recap'){ await H.waitForTimeout(900); await H.shot(`rs-${tag}-recap`); await H.click('[data-rs="round"]'); await H.waitForTimeout(500);
-      if (await H.ev('G.phase') === 'deal'){ await H.waitForTimeout(500); await H.click('[data-rs="peek"]'); await H.click('[data-rs="dealok"]'); } }
-    else if (ph === 'deal'){ await H.waitForTimeout(500); if (!await H.ev('G.deal[myId()].ok')){ await H.click('[data-rs="dealok"]'); } }
+      if (await H.ev('G.phase') === 'deal'){ await H.waitForTimeout(500); await dealMine(H, tag, false); } }
+    else if (ph === 'deal'){ await H.waitForTimeout(500); if (!await H.ev('G.deal[myId()].ok')) await dealMine(H, tag, false); }
     else if (ph === 'end') break;
     else await H.waitForTimeout(400);
   }
