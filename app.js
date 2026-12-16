@@ -3170,7 +3170,7 @@ const CAT_BANK = ['Time de futebol','Instrumento musical','Bebida','Esporte','Do
 const DEF_CATS = ['Nome','Animal','Cidade, estado ou país','Fruta, verdura ou legume','Objeto','Cor','Marca','Profissão','Comida','Filme ou série','Parte do corpo','Minha sogra é…'];
 const FISH = '<path d="M2.5 12c3.4-4.6 9.4-6 14.2 0-4.8 6-10.8 4.6-14.2 0z"/><path d="M16.7 12l4.8-3.6v7.2zM7.6 11v.01"/>';
 let coverT = 0, modePtr = false, modePend = false;
-const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write'));
+const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write') && !rsDrawing());
 const modeEl = document.createElement('section'); modeEl.className = 'mode'; modeEl.hidden = true; document.getElementById('app').appendChild(modeEl);
 const pill = document.createElement('button'); pill.className = 'mpill press'; pill.hidden = true; document.body.appendChild(pill);
 pill.addEventListener('click', () => { if (G && G.mode === 'fluxo' && G.phase === 'write'){ openSheet('room', 'placar'); return; } modeMin = false; renderMode(); });
@@ -3229,7 +3229,7 @@ function startMode(kind){
   if (kind === 'con') G = {mode:'con', phase:'setup', cfg: Object.assign({}, CX_DEF, sv && sv.cfg), round:0, totals:{}, stars:{}, used:{}, mates:{}, base:[0, 0, 0, 0, 0]};
   if (kind === 'fluxo') G = {mode:'fluxo', phase:'setup', cfg: Object.assign({pool: Math.max(12, n * 6), tie:'none'}, sv && sv.cfg, {uniq2: !!(sv && sv.cfg && sv.cfg.uniq2v2)}), fish:{}, round:0, left:0};
   if (kind === 'rabisco') G = {mode:'rabisco', phase:'setup', cfg: Object.assign({}, RS_DEF, sv && sv.cfg), round:0, totals:{}, base:{}, order:[], nb:[], plog:[], fh:[], skips:{}, usedW:[]};
-  if (kind === 'rabisco'){ Object.keys(RSD).forEach(k => delete RSD[k]); RSP.st = []; RSP.key = ''; }
+  if (kind === 'rabisco'){ Object.keys(RSD).forEach(k => delete RSD[k]); RS.bk = ''; }
   modeMin = false; closeSheet(); gPush();
 }
 function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco') && (TM.run || TM.paused)) stopTimer(); clearTimeout(cxT); G = null; gPush(); }
@@ -4709,6 +4709,7 @@ function renderMode(){
   const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false; }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
   updateRoomUI();
+  rsBoardSync();
   if (!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) stopFxHide();
   if (!G || G.mode !== 'stop' || G.phase !== 'draw') drawFxStop();
   // alguém saiu no meio da votação: se os que ficaram já votaram, segue
@@ -4726,7 +4727,7 @@ function renderMode(){
   document.body.classList.toggle('inmode', show);
   // a lousa por trás da tela do modo não é desenhada (só depois que a tela terminou de entrar)
   clearTimeout(coverT); if (!show) document.body.classList.remove('covered'); else if (!document.body.classList.contains('covered')) coverT = setTimeout(() => { if (modeOpen()) document.body.classList.add('covered'); }, 450);
-  pill.hidden = !G || show || presenting || !!win || (NET.role && NET.myReady);
+  pill.hidden = !G || show || presenting || !!win || (NET.role && NET.myReady) || rsDrawing();
   document.body.classList.toggle('haspill', !pill.hidden);
   if (G && !show && !presenting){
     pill.innerHTML = G.mode === 'fluxo' && G.phase === 'write'
@@ -4793,7 +4794,7 @@ function morphKids(a, b){
     for (const at of [...x.attributes]) if (!y.hasAttribute(at.name) && !(live && at.name === 'style')) x.removeAttribute(at.name);
     for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + ' ind' : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
     if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA'){ if (x !== document.activeElement && x.tagName === 'TEXTAREA' && x.value !== y.value) x.value = y.value; return; }
-    if (x.tagName === 'CANVAS') return;
+    if (x.tagName === 'CANVAS' || x.hasAttribute('data-rsmini')) return;
     morphKids(x, y);
   });
   for (let i = bn.length; i < an.length; i++) an[i].remove();
@@ -6613,6 +6614,7 @@ function tvFit(sc){
 function tvPost(root){
   root.querySelectorAll('canvas[data-qr]').forEach(c => { if (c._q !== c.dataset.qr){ c._q = c.dataset.qr; try{ drawQR(c, c.dataset.qr); }catch(_){} } });
   const list = galList();
+  rsHydrate(root);
   root.querySelectorAll('[data-mini]').forEach(el => { const g = list.find(x => x.id === el.dataset.mini); if (g && el._s !== g && el.clientWidth){ el._s = g; try{ renderMini(el, g); }catch(_){} } });
 }
 /* relógio grande: anda com o cronômetro da sala */
@@ -7467,7 +7469,7 @@ function sendReact(e){
 const rbar = $('#rbar');
 rbar.innerHTML = REACTS.map(e => `<button data-rx="${e}" aria-label="Reação">${e}</button>`).join('') + `<button class="rlob" data-lob="1" aria-label="Saguão">${svg('<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14 6.5l3 3"/>', 2)}</button>`;
 rbar.addEventListener('click', e => { if (e.target.closest('[data-lob]')){ LOB.open ? closeLobby() : openLobby(); return; } const b = e.target.closest('[data-rx]'); if (b) sendReact(b.dataset.rx); });
-function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); rbar.hidden = !(NET.role && NET.myReady && !presenting && !win && !modeOpen()); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } if (!rbar.hidden) pill.hidden = true; else if (G && !modeOpen() && !presenting && !win && pill.innerHTML) pill.hidden = false; }
+function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); rbar.hidden = !(NET.role && NET.myReady && !presenting && !win && !modeOpen()); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } if (!rbar.hidden) pill.hidden = true; else if (G && !modeOpen() && !presenting && !win && pill.innerHTML && !rsDrawing()) pill.hidden = false; }
 
 
 /* ---------- saguão: enquanto esperam, quem já terminou desenha junto numa tela só (a tinta some sozinha) ---------- */
@@ -7571,6 +7573,7 @@ function stampReady(){
 /* tocar duas vezes / Mostrar: na sala, enquanto escrevem, vira o botão Pronto */
 function wantShow(){
   if (presenting) return;
+  if (rsDrawing()){ rsSubmit(false); return; }
   if (hostNewRoundBtn()){ newRound(); return; }
   if (!roomWriting()){ present(); return; }
   if (NET.role === 'host' && NET.myReady){ revealAll(); return; }
@@ -7582,9 +7585,15 @@ function updateRoomUI(){
   let cnt = sb.querySelector('.cnt');
   const ic = sb.querySelector('svg');
   if (!ic.dataset.orig) ic.dataset.orig = ic.innerHTML;
-  const want = roomWriting() ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : hostNewRoundBtn() ? '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5"/>' : ic.dataset.orig;
+  const rsd = rsDrawing();
+  const want = (rsd || roomWriting()) ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : hostNewRoundBtn() ? '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5"/>' : ic.dataset.orig;
   setHTML(ic, want);
-  if (roomWriting()){
+  if (rsd){
+    const on = G.order.filter(gOnline), dn = on.filter(id => G.done[id]).length;
+    setTx(lb, 'Pronto'); sb.classList.remove('ready', 'all');
+    if (!cnt){ cnt = document.createElement('span'); cnt.className = 'cnt'; sb.appendChild(cnt); }
+    setTx(cnt, `${dn}/${on.length}`); sb.style.setProperty('--rp', on.length ? (dn / on.length).toFixed(3) : 0); sb.classList.add('rp');
+  } else if (roomWriting()){
     const [r, n] = readyCount();
     const hostGo = NET.role === 'host' && NET.myReady;
     setTx(lb, hostGo ? 'Revelar' : NET.myReady ? 'Esperando' : 'Pronto');
@@ -8130,18 +8139,6 @@ function rsFinish(){
   G.ri++; G.rp = 1;
   if (G.ri >= G.order.length){ G.rgain = {}; G.nb.forEach(n => { for (const id in n.pts) G.rgain[id] = (G.rgain[id] || 0) + n.pts[id]; }); G.phase = 'recap'; }
 }
-/* desenho: valida o que veio da rede (cores, tamanhos, quantidade de pontos) */
-function rsClean(d){
-  if (!d || !Array.isArray(d.s)) return null;
-  const out = []; let tot = 0;
-  for (const st of d.s.slice(0, 120)){
-    if (!Array.isArray(st) || typeof st[0] !== 'string' || !RS_OKC.has(st[0]) || !Array.isArray(st[2])) continue;
-    const w = Math.max(2, Math.min(40, Math.round(+st[1]) || 8)), p = [];
-    for (let i = 0; i + 1 < st[2].length && tot < 2400; i += 2){ p.push(Math.max(0, Math.min(1000, Math.round(+st[2][i]) || 0)), Math.max(0, Math.min(750, Math.round(+st[2][i + 1]) || 0))); tot++; }
-    if (p.length >= 2) out.push([st[0], w, p]);
-  }
-  return {s: out};
-}
 function rsSendAll(to){
   if (NET.role !== 'host') return;
   const m = {k:'rsdall', all: RSD};
@@ -8219,47 +8216,59 @@ function rsAct(from, a, host){
   gPush();
   rsWatch();
 }
-/* ---- desenho em tela ---- */
-function rsPath(p){
-  let s = `M${p[0]} ${p[1]}`; const n = p.length / 2;
-  if (n === 1) return s + 'l0 .1';
-  for (let i = 1; i < n - 1; i++) s += `Q${p[i * 2]} ${p[i * 2 + 1]} ${(p[i * 2] + p[i * 2 + 2]) >> 1} ${(p[i * 2 + 1] + p[i * 2 + 3]) >> 1}`;
-  return s + `L${p[n * 2 - 2]} ${p[n * 2 - 1]}`;
-}
-/* desenho como SVG (cabe em qualquer tamanho, no celular e no telão); anim = os traços se desenham em sequência */
-function rsSVG(d, anim){
-  const ss = d ? d.s : [], st = Math.min(.14, 1.7 / Math.max(1, ss.length)).toFixed(3);
-  return `<svg class="rsv ${anim ? 'anim' : ''}" viewBox="0 0 1000 750" style="--st:${st}s" aria-hidden="true">${ss.map(([c, w, p], i) => `<path d="${rsPath(p)}" stroke="${c}" stroke-width="${w}" ${anim && p.length > 2 ? `pathLength="1" style="--i:${i}"` : ''}/>`).join('')}</svg>`;
-}
-const RSP = {cv:null, st:[], col:0, w:9, er:false, cur:null, key:'', last:null};
-function rsPadPaint(){
-  const cv = RSP.cv; if (!cv) return; const x = cv.getContext('2d'), k = cv.width / 1000;
-  x.clearRect(0, 0, cv.width, cv.height); x.lineCap = x.lineJoin = 'round';
-  for (const s of RSP.st){ x.strokeStyle = s.c; x.fillStyle = s.c; x.lineWidth = s.w * k; const p = s.p;
-    if (p.length < 4){ x.beginPath(); x.arc(p[0] * k, p[1] * k, s.w * k / 2, 0, 7); x.fill(); continue; }
-    x.beginPath(); x.moveTo(p[0] * k, p[1] * k); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i] * k, p[i + 1] * k); x.stroke(); }
-}
-function rsPadInit(){
-  const cv = document.getElementById('rsCv');
-  if (!G || G.mode !== 'rabisco' || G.phase !== 'step'){ RSP.cv = null; return; }
-  const key = G.round + '.' + G.step; if (RSP.key !== key){ RSP.key = key; RSP.st = []; RSP.cur = null; }
-  if (!cv){ RSP.cv = null; return; }
-  if (RSP.cv === cv) return;
-  RSP.cv = cv; rsPadPaint();
-  const pt = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1000), Math.round((e.clientY - r.top) / r.height * 750)]; };
-  cv.addEventListener('pointerdown', e => { e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
-    const [x, y] = pt(e); RSP.cur = {c: RSP.er ? '#ffffff' : RS_COLS[RSP.col], w: RSP.er ? 34 : RSP.w, p:[x, y]}; RSP.st.push(RSP.cur); rsPadPaint(); rsPadUndoBtn(); });
-  cv.addEventListener('pointermove', e => { const s = RSP.cur; if (!s) return;
-    for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])){ const [x, y] = pt(ev), n = s.p.length; if (Math.hypot(x - s.p[n - 2], y - s.p[n - 1]) < 3) continue;
-      s.p.push(x, y); const c = cv.getContext('2d'), k = cv.width / 1000; c.lineCap = 'round'; c.strokeStyle = s.c; c.lineWidth = s.w * k; c.beginPath(); c.moveTo(s.p[n - 2] * k, s.p[n - 1] * k); c.lineTo(x * k, y * k); c.stroke(); } });
-  const end = () => { RSP.cur = null; };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-}
-function rsPadUndoBtn(){ const u = modeEl.querySelector('[data-rs="undo"]'), c = modeEl.querySelector('[data-rs="clear"]'); if (u) u.disabled = !RSP.st.length; if (c) c.disabled = !RSP.st.length; }
+/* ---- desenho: a própria lousa (todas as ferramentas, cores e pincéis dela) ---- */
+const RS = {bk:'', stash:null};
+function rsDrawing(){ return !!(G && G.mode === 'rabisco' && G.phase === 'step' && G.step % 2 === 1 && rsMine() && !G.done[myId()]); }
+/* o desenho enviado é uma foto da lousa só com os traços (mesmo formato das miniaturas da galeria) */
 function rsPack(){
-  let tot = RSP.st.reduce((t, s) => t + s.p.length / 2, 0), skip = Math.max(1, Math.ceil(tot / 1500));
-  const s = RSP.st.map(st => { let p = st.p; if (skip > 1){ const q = []; for (let i = 0; i < p.length; i += 2 * skip) q.push(p[i], p[i + 1]); q.push(p[p.length - 2], p[p.length - 1]); p = q; } return [st.c, st.w, p]; });
-  return {s};
+  const o = snapOf(P()); o.text = ''; delete o.name; delete o.icon; delete o.accent;
+  o.strokes = (o.strokes || []).map(st => Object.assign({}, st, st.p ? {p: st.p.map(q => q.map(n => +(+n).toFixed(1)))} : {}));
+  return o;
+}
+function rsClean(d){
+  if (!d || !Array.isArray(d.strokes) || d.strokes.length > 600) return null;
+  const strokes = d.strokes.filter(st => st && typeof st.t === 'string' && Array.isArray(st.p)).slice(0, 600);
+  const o = Object.assign({}, d, {strokes, text: ''});
+  if (o.ref && !(o.ref.w > 0 && o.ref.h > 0)) o.ref = null;
+  try{ if (JSON.stringify(o).length > 260000) return null; }catch(_){ return null; }
+  return o;
+}
+/* a lousa vira a folha de desenho: limpa na primeira vez do passo, guarda o que o jogador tinha e devolve depois */
+function rsBoardSync(){
+  const on = rsDrawing();
+  document.body.classList.toggle('rsdraw', on);
+  if (on){
+    const k = G.round + '.' + G.step, p = P();
+    if (RS.bk !== k){
+      RS.bk = k; if (!RS.stash) RS.stash = {text: p.text, strokes: p.strokes, ref: p.ref};
+      p.text = ''; p.strokes = []; p.ref = null; hist[p.id] = {u:[], r:[]}; txt.textContent = '';
+      if (mode !== 'draw') setMode('draw'); else render();
+      updateTools();
+    } else if (mode !== 'draw') setMode('draw');
+    rsBanner();
+  } else {
+    const b = document.getElementById('rsBanner'); if (b) b.remove();
+    if (RS.stash && (!G || G.mode !== 'rabisco' || ['setup', 'recap', 'end'].includes(G.phase))){
+      const p = P(), st = RS.stash; RS.stash = null; RS.bk = '';
+      p.text = st.text; p.strokes = st.strokes; p.ref = st.ref; hist[p.id] = {u:[], r:[]}; txt.textContent = p.text || ''; render(); updateTools(); save();
+    }
+  }
+}
+function rsBanner(){
+  const nb = G.nb[rsNbOf(myId(), G.step)], prev = G.step > 1 && nb ? nb.pg[G.step - 2] : null, w = G.step === 1 ? nb.w : (prev && prev.t) || '';
+  const on = G.order.filter(gOnline), d = on.filter(id => G.done[id]).length;
+  let el = document.getElementById('rsBanner'); if (!el){ el = document.createElement('div'); el.id = 'rsBanner'; board.appendChild(el); }
+  const h = `<small>${G.step === 1 ? 'Desenhe a sua palavra' : 'Desenhe este palpite'} · página ${G.step} de ${G.S}</small><b>${w ? esc(w) : 'Desenhe o que quiser'}</b><span>${d} de ${on.length} ${d === 1 ? 'pronto' : 'prontos'}</span>`;
+  if (el.innerHTML !== h) el.innerHTML = h;
+}
+/* um desenho recebido vira miniatura (a mesma peça das galerias da lousa) */
+function rsMini(key, cls){
+  const d = RSD[key], ar = d && d.ref ? (d.ref.w / d.ref.h).toFixed(3) : .75;
+  return `<div class="rsmini ${cls || ''}" data-rsmini="${key}" data-keep style="--ar:${ar}">${d ? '' : '<span class="rsload">carregando o desenho…</span>'}</div>`;
+}
+function rsHydrate(root){
+  root.querySelectorAll('[data-rsmini]').forEach(el => { const d = RSD[el.dataset.rsmini];
+    if (d && (el._s !== d || !el.firstChild) && el.clientWidth){ el._s = d; try{ renderMini(el, d); }catch(_){} } });
 }
 /* entrega do jogador (ou, no fim do tempo, do que já estava feito) */
 function rsSubmit(auto){
@@ -8352,27 +8361,16 @@ function rsStepHTML(){
   if (done){
     const mine = nb.pg[s - 1];
     return `${head}<div class="mb mcenter"><div class="rsdone"><span class="rsok">${svg(RS_I.check, 2.4)}</span><b>${dr ? 'Desenho entregue' : 'Palpite entregue'}</b>
-      ${dr ? `<div class="rspaper small">${rsSVG(RSD[rsKey(nbi, s)])}</div>` : `<div class="rsguess"><b>${esc((mine && mine.t) || '')}</b></div>`}
+      ${dr ? rsMini(rsKey(nbi, s), 'small') : `<div class="rsguess"><b>${esc((mine && mine.t) || '')}</b></div>`}
       <span class="f-sub">Passe o celular adiante só em pensamento: o app já enviou. Aguarde a mesa.</span></div>
       <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
       <div class="mf"><button class="nbtn press" data-rs="redo">Editar</button>${host ? '<button class="nbtn press" data-rs="skip">Seguir sem esperar</button>' : ''}</div>`;
   }
-  if (dr){
-    const txt = prompt || '';
-    return `${head}<div class="mb rsdraw">
-      <div class="rsprompt"><small>${s === 1 ? 'Desenhe a sua palavra' : 'Desenhe este palpite'}</small><b>${txt ? esc(txt) : 'Desenhe o que quiser'}</b></div>
-      <div class="rspaper"><canvas id="rsCv" width="800" height="600"></canvas></div>
-      <div class="rstools">
-        <span class="rscols">${RS_COLS.map((c, i) => `<button class="rscol press ${!RSP.er && RSP.col === i ? 'on' : ''}" data-rs="col" data-i="${i}" style="--c:${c}" aria-label="Cor ${i + 1}"></button>`).join('')}</span>
-        <span class="rsws">${[5, 9, 16].map(w => `<button class="rsw press ${!RSP.er && RSP.w === w ? 'on' : ''}" data-rs="w" data-i="${w}" aria-label="Espessura"><i style="--w:${w}"></i></button>`).join('')}</span>
-        <span class="rsact"><button class="icon-btn press ${RSP.er ? 'on' : ''}" data-rs="er" aria-label="Borracha">${svg(RS_I.eraser, 1.9)}</button><button class="icon-btn press" data-rs="undo" aria-label="Desfazer" ${RSP.st.length ? '' : 'disabled'}>${svg(RS_I.undo, 1.9)}</button><button class="icon-btn press" data-rs="clear" aria-label="Limpar" ${RSP.st.length ? '' : 'disabled'}>${svg(RS_I.trash, 1.9)}</button></span></div>
-      <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
-      <div class="mf"><button class="nbtn pri press" data-rs="submit">Pronto</button></div>`;
-  }
-  const dk = rsKey(nbi, s - 1), dd = RSD[dk];
+  if (dr) return `${head}<div class="mb mcenter"><div class="mstate"><b>Desenhe na lousa</b><span>A tela de desenho já está aberta.</span></div></div>`;
+  const dk = rsKey(nbi, s - 1);
   return `${head}<div class="mb rsdraw">
     <div class="rsprompt"><small>O que é este desenho?</small><b>${prev && prev.skip ? 'Ninguém desenhou: invente!' : 'Dê o seu palpite'}</b></div>
-    <div class="rspaper" data-k="${dk}">${dd ? rsSVG(dd, true) : '<span class="rsload">carregando o desenho…</span>'}</div>
+    ${rsMini(dk, 'wipe')}
     <form class="rsbag" id="rsGuessForm" autocomplete="off"><input id="rsGuess" maxlength="60" placeholder="Escreva o seu palpite" value="${esc(MV.rsGuessTxt && MV.rsGuessTxt.k === G.round + '.' + G.step ? MV.rsGuessTxt.v : '')}" enterkeyhint="send"></form>
     <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
     <div class="mf"><button class="nbtn pri press" data-rs="submit">Pronto</button></div>`;
@@ -8387,7 +8385,7 @@ function rsRevHTML(){
       ? (can ? `<button class="rsj press ${fav[x.k] === p ? 'on' : ''}" data-rs="fav" data-i="${p}">${svg(RS_I.star, 1.9)}<span>Favorito</span></button>` : fav[x.k] === p ? `<span class="rspt">${svg(RS_I.star, 1.9)} favorito · +1</span>` : '')
       : (can ? `<button class="rsj press ${ok ? 'on' : ''}" data-rs="judge" data-i="${p}">${ok ? '+1 ponto' : 'sem ponto'}</button>` : `<span class="rspt ${ok ? 'on' : ''}">${ok ? '+1 ponto' : ''}</span>`);
     return `<div class="rsc ${x.k === 'd' ? 'dr' : 'gs'} ${last ? 'new' : ''}" data-k="p${p}"><div class="rsc-h">${who}<small>${x.k === 'd' ? 'desenhou' : p === S - 1 ? 'palpite final' : 'palpitou'}</small>${mark}</div>
-      ${x.k === 'd' ? `<div class="rspaper">${x.skip ? '<span class="rsload">em branco</span>' : RSD[rsKey(G.ri, p + 1)] ? rsSVG(RSD[rsKey(G.ri, p + 1)], last) : '<span class="rsload">carregando…</span>'}</div>` : `<div class="rsguess"><b>${x.t ? esc(x.t) : '<i>sem palpite</i>'}</b></div>`}</div>`; };
+      ${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b><i>em branco</i></b></div>' : rsMini(rsKey(G.ri, p + 1), last ? 'wipe' : '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '<i>sem palpite</i>'}</b></div>`}</div>`; };
   const items = nb.pg.slice(0, rp - 1);
   const word = `<div class="rsc wd ${rp === 1 ? 'new' : ''}" data-k="w"><div class="rsc-h">${avChip(nb.o)}<span>${own}</span><small>palavra secreta</small></div><div class="rsguess"><b>${esc(nb.w)}</b></div></div>`;
   let panel = '';
@@ -8455,11 +8453,6 @@ function rsClick(e){
   if (a === 'pickw'){ act({t:'pickw', i: +d.i}); return true; }
   if (a === 'dealok'){ MV.rsPeek = false; act({t:'dealOk'}); return true; }
   if (a === 'dealgo'){ act({t:'dealGo'}); return true; }
-  if (a === 'col'){ RSP.col = +d.i; RSP.er = false; rsToolSync(); return true; }
-  if (a === 'w'){ RSP.w = +d.i; RSP.er = false; rsToolSync(); return true; }
-  if (a === 'er'){ RSP.er = !RSP.er; rsToolSync(); return true; }
-  if (a === 'undo'){ RSP.st.pop(); rsPadPaint(); rsPadUndoBtn(); return true; }
-  if (a === 'clear'){ RSP.st = []; rsPadPaint(); rsPadUndoBtn(); return true; }
   if (a === 'submit'){ rsSubmit(false); return true; }
   if (a === 'redo'){ act({t:'rsRedo'}); return true; }
   if (a === 'skip'){ act({t:'rsSkip'}); return true; }
@@ -8469,11 +8462,6 @@ function rsClick(e){
   if (a === 'round'){ act({t:'rsRound'}); return true; }
   if (a === 'again'){ act({t:'again'}); return true; }
   return false;
-}
-function rsToolSync(){
-  modeEl.querySelectorAll('.rscol').forEach((b, i) => b.classList.toggle('on', !RSP.er && RSP.col === i));
-  modeEl.querySelectorAll('.rsw').forEach(b => b.classList.toggle('on', !RSP.er && RSP.w === +b.dataset.i));
-  const er = modeEl.querySelector('[data-rs="er"]'); if (er) er.classList.toggle('on', RSP.er);
 }
 function rsSegClick(e){
   const t = e.target.closest('button[data-v]'); if (!t) return false;
@@ -8488,11 +8476,11 @@ modeEl.addEventListener('submit', e => {
   else if (e.target.id === 'rsGuessForm') rsSubmit(false);
 });
 /* ---- depois de desenhar a tela ---- */
-function rsLive(){ return G && G.mode === 'rabisco' && G.phase === 'step' && !!modeEl.querySelector('#rsCv,#rsGuess'); }
+function rsLive(){ return G && G.mode === 'rabisco' && G.phase === 'step' && !!modeEl.querySelector('#rsGuess'); }
 function rsStatus(){ const w = document.getElementById('rsWait'); if (w){ const h = rsWaitHTML(); if (w.innerHTML !== h) w.innerHTML = h; } }
 function rsAfter(){
   if (G.phase !== 'deal') MV.rsPeek = false;
-  rsPadInit(); rsPadUndoBtn();
+  rsHydrate(modeEl);
   // desenhos que ainda não chegaram (reconexão): pede de novo ao anfitrião, uma vez
   if ((G.phase === 'step' || G.phase === 'reveal') && NET.role === 'guest' && G.nb && G.nb.length){
     const miss = []; G.nb.forEach((nb, i) => nb.pg.forEach((x, p) => { if (x && x.k === 'd' && !x.skip && !RSD[rsKey(i, p + 1)]) miss.push(1); }));
@@ -8506,15 +8494,16 @@ function rsAfter(){
 }
 /* ---- jogadores de mentira ---- */
 function rsScribble(){
-  const R = (a, z) => Math.round(a + Math.random() * (z - a)), s = [], n = R(2, 5);
+  const R = (a, z) => a + Math.random() * (z - a), o = snapOf(P()), st = [], n = Math.round(R(2, 5));
+  o.text = ''; delete o.name; delete o.icon; delete o.accent; o.ref = {w:300, h:400};
   for (let i = 0; i < n; i++){
-    const col = pick(RS_COLS), cx = R(200, 800), cy = R(160, 600), r = R(50, 160), p = [], kind = R(0, 2);
-    if (kind === 0) for (let a = 0; a <= 24; a++) p.push(Math.round(cx + Math.cos(a / 24 * 6.4) * r), Math.round(cy + Math.sin(a / 24 * 6.4) * r * .8));
-    else if (kind === 1) for (let a = 0; a < 9; a++) p.push(R(100, 900), R(100, 650));
-    else for (let a = 0; a < 14; a++) p.push(Math.round(cx - r + a * r / 7), Math.round(cy + (a % 2 ? -r / 2 : r / 2)));
-    s.push([col, pick([5, 9, 16]), p]);
+    const cx = R(80, 220), cy = R(100, 300), r = R(30, 90), p = [], kind = Math.floor(R(0, 3));
+    if (kind === 0) for (let a = 0; a <= 24; a++) p.push([+(cx + Math.cos(a / 24 * 6.4) * r).toFixed(1), +(cy + Math.sin(a / 24 * 6.4) * r * .8).toFixed(1)]);
+    else if (kind === 1) for (let a = 0; a < 9; a++) p.push([+R(30, 270).toFixed(1), +R(40, 360).toFixed(1)]);
+    else for (let a = 0; a < 14; a++) p.push([+(cx - r + a * r / 7).toFixed(1), +(cy + (a % 2 ? -r / 2 : r / 2)).toFixed(1)]);
+    st.push({t:'pen', c: pick(['#e5484d', '#2f7de1', '#2fa84f', '#f5a524', '#ffffff']), s: pick([3, 5, 8]), p});
   }
-  return {s};
+  o.strokes = st; return o;
 }
 function rsBotThink(b, g){
   const me = b.card.id, key = [g.phase, g.round, g.step || 0].join(':');
@@ -8563,7 +8552,7 @@ function tvRabiscoScene(){
   if (ph === 'reveal'){
     const nb = G.nb[G.ri], S = G.S, rp = G.rp, full = rp > S, sc = full ? rsScore(nb) : null, cf = G.cfg.score;
     const card = (x, p) => `<div class="tvrs ${x.k === 'd' ? 'dr' : 'gs'} ${p === rp - 2 ? 'new' : ''}" data-k="p${p}"><div class="tvrs-h">${tvAv(x.by)}<b>${tvNm(x.by)}</b>${sc && cf !== 'none' && sc.ok[p] ? '<i>+1</i>' : ''}</div>
-      ${x.k === 'd' ? `<div class="rspaper">${x.skip ? '' : rsSVG(RSD[rsKey(G.ri, p + 1)], p === rp - 2)}</div>` : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}</div>`;
+      ${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, p + 1), p === rp - 2 ? 'wipe' : '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}</div>`;
     const lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
     return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${G.ri + 1} de ${G.order.length} · rodada ${G.round}`, cls:'sc-rsrev', snd:'whoosh', h:`
       <div class="tvrs-chain" data-k="chain" data-list style="--n:${rp}"><div class="tvrs wd ${rp === 1 ? 'new' : ''}" data-k="w"><div class="tvrs-h">${tvAv(nb.o)}<b>${tvNm(nb.o)}</b><small>palavra secreta</small></div><div class="rsguess"><b>${esc(nb.w)}</b></div></div>

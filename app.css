@@ -2566,23 +2566,7 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 .rsprompt{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:8px 6px 2px}
 .rsprompt small,.rsword small{color:var(--tx3);font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .rsprompt b{font:800 clamp(24px,7vw,34px)/1.1 'Bricolage Grotesque',var(--uif);color:var(--tx);overflow-wrap:anywhere}
-.rspaper{position:relative;width:100%;max-width:560px;align-self:center;aspect-ratio:4/3;border-radius:14px;background:#fbfaf5;border:1px solid rgba(0,0,0,.18);box-shadow:0 10px 24px -12px rgba(0,0,0,.55),inset 0 0 0 5px #fbfaf5;overflow:hidden;color:#1b1b1f}
-.rspaper.small{max-width:260px}
-.rspaper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.rsv{position:absolute;inset:0;width:100%;height:100%}
-.rsv path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.rsv.anim path[pathLength]{stroke-dasharray:1;stroke-dashoffset:1;animation:rsdr .55s calc(.25s + var(--i) * var(--st)) cubic-bezier(.4,.1,.3,1) forwards}
-@keyframes rsdr{to{stroke-dashoffset:0}}
 .rsload{position:absolute;inset:0;display:grid;place-items:center;color:#8a867c;font-size:14px}
-.rstools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;max-width:560px;width:100%;align-self:center}
-.rscols,.rsws,.rsact{display:flex;align-items:center;gap:7px}
-.rscol{width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid var(--panel);box-shadow:0 0 0 1.5px var(--line2)}
-.rscol.on{box-shadow:0 0 0 3px var(--accent)}
-.rsw{width:34px;height:34px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;border:1px solid var(--line)}
-.rsw i{width:calc(var(--w) * 1px + 2px);height:calc(var(--w) * 1px + 2px);border-radius:50%;background:var(--tx)}
-.rsw.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel2))}
-.rsact .icon-btn.on{background:color-mix(in srgb,var(--accent) 22%,var(--panel2));color:var(--acc-tx)}
-.rsact .icon-btn:disabled{opacity:.35}
 .rsprog{display:flex;align-items:center;justify-content:center;gap:10px;min-height:30px;color:var(--tx2);font-size:13.5px}
 .rsw-n b{color:var(--tx)}
 .rsw-av{display:flex;gap:-4px}.rsw-av .mav{width:24px;height:24px;margin-left:-5px}.rsw-av i{font-style:normal;margin-left:4px;color:var(--tx3)}
@@ -2623,7 +2607,6 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 @keyframes rsin{from{opacity:0;transform:translateY(26px) scale(.94)}}
 .rsc-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.rsc-h small{color:var(--tx3);font-weight:600;flex:1}
 .rsc.wd{background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
-.rsc .rspaper{max-width:none}
 .rsj{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:var(--panel3);border:1px solid var(--line2);font:700 12.5px var(--uif);color:var(--tx2)}
 .rsj svg{width:14px;height:14px}.rsj.on{background:color-mix(in srgb,#3ddc84 24%,var(--panel2));border-color:#3ddc84;color:var(--tx)}
 .rspt{margin-left:auto;font-size:13px;font-weight:800;color:var(--tx3);display:inline-flex;align-items:center;gap:4px}.rspt.on{color:#3ddc84}.rspt svg{width:14px;height:14px}
@@ -2649,3 +2632,16 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
   .gcard .gc-art{height:62px}
   .gcard .mppl{margin-top:4px}
 }
+
+.rsmini{position:relative;width:min(100%,calc(46vh * var(--ar)));aspect-ratio:var(--ar);margin:0 auto;border-radius:12px;overflow:hidden}
+.rsmini.small{width:min(60%,calc(30vh * var(--ar)))}
+.rsmini.wipe{animation:rswipe 1s .1s cubic-bezier(.4,.1,.3,1) both}
+@keyframes rswipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.rsmini .rsload{position:absolute;inset:0;display:grid;place-items:center;color:var(--tx3);font-size:14px;text-align:center;padding:10px}
+.tvrs .rsmini{width:min(100%,calc(26vh * var(--ar)))}
+/* a lousa como folha de desenho do Rabisco */
+body.rsdraw #modeSeg{display:none}
+#rsBanner{position:absolute;left:50%;top:calc(var(--bt,0px) + 62px);transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:1px;max-width:86%;padding:8px 18px 9px;border-radius:16px;background:var(--glass);border:1px solid var(--line2);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 24px -14px rgba(0,0,0,.5);pointer-events:none;text-align:center;animation:rsin .5s cubic-bezier(.2,1.25,.4,1) both}
+#rsBanner small{color:var(--tx2);font:700 11.5px var(--uif);letter-spacing:.04em;text-transform:uppercase}
+#rsBanner b{color:var(--tx);font:800 clamp(22px,6.5vw,30px)/1.1 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
+#rsBanner span{color:var(--tx2);font-size:12.5px}

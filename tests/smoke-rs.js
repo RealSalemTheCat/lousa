@@ -23,12 +23,12 @@ async function play(H, tag, nBots, cfg){
       const dr = await H.ev('G.step % 2 === 1'), done = await H.ev('!!G.done[myId()]');
       if (!done){
         if (dr){
-          await H.waitForSelector('#rsCv'); const box = await H.locator('#rsCv').boundingBox();
-          await H.mouse.move(box.x + 40, box.y + 40); await H.mouse.down();
-          for (let i = 0; i < 20; i++) await H.mouse.move(box.x + 40 + i * 8, box.y + 40 + Math.sin(i / 2) * 50 + i * 4);
+          await H.waitForSelector('#rsBanner'); await H.waitForTimeout(500); const box = await H.locator('#drawCv').boundingBox();
+          await H.mouse.move(box.x + 60, box.y + 200); await H.mouse.down();
+          for (let i = 0; i < 20; i++) await H.mouse.move(box.x + 60 + i * 8, box.y + 200 + Math.sin(i / 2) * 50 + i * 4);
           await H.mouse.up();
           if (guard % 7 === 0) await H.shot(`rs-${tag}-draw`);
-          await H.click('[data-rs="submit"]');
+          await H.click('#showBtn');
         } else {
           await H.waitForSelector('#rsGuess'); await H.fill('#rsGuess', 'Um palpite qualquer');
           if (guard % 7 === 1) await H.shot(`rs-${tag}-guess`);

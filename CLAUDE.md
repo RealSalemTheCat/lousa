@@ -28,7 +28,8 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 
 - Código em `app.js` no bloco "Rabisco Sem Fio" (`rsAct`, `rsHTML`, `tvRabiscoScene`, `rsBotThink`). Fases: `setup → bag (só saco preto) → deal → step → reveal → recap → end`.
 - **Par/ímpar** (regra do jogo de tabuleiro): par = o dono desenha a própria palavra (`G.shift = 0`, N páginas); ímpar = o caderno vai direto ao vizinho (`G.shift = 1`, N−1 páginas), assim a última página é sempre palpite. `rsNbOf(id, passo)` diz qual caderno cada jogador tem em cada passo; `G.S` é o nº de páginas (par, no máx. `cfg.maxp`).
-- **Desenhos ficam fora de `G`** (`RSD`, chave `rodada.caderno.página`), espalhados por `{k:'rsd'}` / `{k:'rsdall'}`; `G` só guarda quem fez cada página. Desenho = traços em grade 1000×750; na revelação e no Telão vira SVG (`rsSVG`), só a tela de desenhar usa canvas (`#rsCv`, não é refeito enquanto o passo é o mesmo: `rsLive()`).
+- **Desenhar usa a própria lousa** (todas as ferramentas, cores e pincéis): no passo de desenho a tela do modo fecha (`modeOpen` falso, como no Fluxo), `rsBoardSync` limpa a lousa uma vez por passo (guarda o que o jogador tinha e devolve no fim), `#rsBanner` mostra a palavra e o botão Pronto da lousa entrega (`rsSubmit`). O desenho enviado é `snapOf` da lousa só com traços e é mostrado com `renderMini` (`rsMini`/`rsHydrate`, `data-rsmini`). Palpites usam a tela do modo.
+- **Desenhos ficam fora de `G`** (`RSD`, chave `rodada.caderno.página`), espalhados por `{k:'rsd'}` / `{k:'rsdall'}`; `G` só guarda quem fez cada página.
 - Palavras: cartas (banco `RS_WORDS`, dado ou escolha) ou saco preto (`G.bag` → `G.pool`; trocas queimam a palavra em `G.burn`, ninguém repete). Pontos: competitiva (automática por `rsSame`, o dono/anfitrião ajusta), amistosa (favoritos) ou sem pontos.
 
 ## Design: regras já decididas
