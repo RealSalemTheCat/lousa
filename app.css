@@ -2853,3 +2853,31 @@ body.rsink #rsBanner{opacity:.14}
 .tvcxp.port .tvcxt{grid-column:1}
 .tvcxp.port .cxstage{grid-column:1;grid-row:2}
 .tvcxp.port .tvcxr{grid-column:1;grid-row:3;height:auto}
+
+/* ===== Adedonha na TV: votação com o cartão do celular ===== */
+.sc-vote{flex-direction:row;align-items:center;justify-content:center;gap:3.5em}
+.tvsv{display:flex;align-items:center;justify-content:center;gap:3.5em;width:100%}
+.tvsv.port{flex-direction:column;gap:1.6em}
+.tvstp-box{position:relative;flex:none}
+.tvstp{position:absolute;left:0;top:0;width:560px;height:470px;transform:scale(var(--tvk));transform-origin:0 0;display:flex;flex-direction:column;justify-content:center;
+  --panel:#1b1c24;--panel2:#23242e;--line:rgba(255,255,255,.12);--tx:#f4f4f7;--tx2:rgba(244,244,247,.72);--tx3:rgba(244,244,247,.5)}
+.tvstp .vtcard{width:100%;min-height:400px}
+.tvstp .vnear{display:none}
+.tvstp .vcoin{position:absolute}
+.tvsv-r{display:flex;flex-direction:column;gap:1.1em;min-width:22em;width:26em;max-width:34vw;align-self:stretch;justify-content:center}
+.tvsv.port .tvsv-r{width:90%;max-width:none;align-self:center;min-width:0}
+.tvsv-votes{display:flex;flex-direction:column;gap:.7em}
+.tvsv-v{display:flex;align-items:center;gap:.7em;min-height:2.6em}
+.tvsv-n{min-width:2em;height:2em;padding:0 .4em;border-radius:99px;display:grid;place-items:center;font:800 1.4em/1 'Bricolage Grotesque',var(--uif);color:#fff}
+.tvsv-v.ok .tvsv-n{background:#1fa463}.tvsv-v.no .tvsv-n{background:#e0404f}
+.tvsv-av{display:flex;flex-wrap:wrap}.tvsv-av .tv-av{width:2em;height:2em;margin-left:-.4em}
+.tvsv-v small{margin-left:auto;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.06em;font-size:.8em}
+.tvsv-note{font-weight:700;opacity:.8;font-size:1.1em}
+.tvsv-hl{display:flex;justify-content:space-between;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.08em;font-size:.8em;padding:0 .3em}
+.tvsv-hist{display:flex;flex-direction:column;gap:.45em;height:15em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.tvsv-hist:empty{display:none}
+.tvsv-hist span{display:flex;align-items:center;gap:.6em;padding:.35em .9em .35em .35em;border-radius:99px;background:rgba(255,255,255,.08);flex:none}
+.tvsv-hist span i{font-style:normal;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tvsv-hist span b{margin-left:auto;font:800 1.1em/1 'Bricolage Grotesque',var(--uif)}
+.tvsv-hist span.ok b{color:var(--ok)}.tvsv-hist span.no{opacity:.6}.tvsv-hist span.no i{text-decoration:line-through}
+.tvsv-hist .tv-av{width:1.7em;height:1.7em}
