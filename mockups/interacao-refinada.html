@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-scheme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Lousa, interações entre jogadores, avisos discretos com avatares, regra de foco, resumo ao levantar o dedo, mockup interativo em vidro e luz">
+<title>Lousa · Interações da mesa (refinado)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--app:#f2f0eb;--app-bg:radial-gradient(120% 70% at 0% 0%,#fff6e8 0%,transparent 55%),radial-gradient(90% 70% at 100% 100%,#e9eefb 0%,transparent 60%),#f2f0eb;--glass:rgba(255,255,255,.7);--glass-hi:rgba(255,255,255,.88);--glass-line:rgba(255,255,255,.9);--panel:#fff;--panel2:#f5f3ef;--panel3:#e9e6e0;--line:rgba(28,22,12,.09);--line2:rgba(28,22,12,.16);--tx:#19181c;--tx2:#57534e;--tx3:#8b867e;--sh1:0 1px 2px rgba(40,28,10,.06),0 6px 18px -6px rgba(40,28,10,.16);--sh2:0 2px 6px rgba(40,28,10,.06),0 24px 60px -16px rgba(40,28,10,.3);--accent:#ffad2a;--on-accent:#141414;--acc-tx:#b56b00;--ok:#1f9d5a;--paper:#fffdf8;--uif:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--big:'Bricolage Grotesque','Schibsted Grotesk',system-ui,sans-serif;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.25,.9,.3,1)}
+html[data-scheme=dark]{color-scheme:dark;--app:#111114;--app-bg:radial-gradient(110% 70% at 0% 0%,#2a2018 0%,transparent 55%),radial-gradient(90% 70% at 100% 100%,#171c2b 0%,transparent 60%),#111114;--glass:rgba(34,34,39,.66);--glass-hi:rgba(48,48,55,.88);--glass-line:rgba(255,255,255,.08);--panel:#1c1c20;--panel2:#25252a;--panel3:#323238;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--tx:#f3f1ec;--tx2:#b9b4ab;--tx3:#8a867f;--sh1:0 1px 2px rgba(0,0,0,.3),0 8px 22px -8px rgba(0,0,0,.55);--sh2:0 2px 8px rgba(0,0,0,.3),0 28px 70px -18px rgba(0,0,0,.75);--acc-tx:#ffad2a;--ok:#57e389;--paper:#202024}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--app-bg) fixed,var(--app);color:var(--tx);font-family:var(--uif);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}svg{display:block}
+.press{transition:transform .14s var(--spring)}.press:active{transform:scale(.94)}
+.page{max-width:1000px;margin:0 auto;padding:22px 16px 40px;display:flex;gap:26px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.ctl{width:310px;display:flex;flex-direction:column;gap:13px}
+.ctl h1{font:800 24px/1.1 var(--big);margin:0}.ctl p{margin:0;color:var(--tx2);font-size:13.5px;line-height:1.45}
+.grp{display:flex;flex-direction:column;gap:6px}.grp>b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:600}
+.seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:2px;border:1px solid var(--line)}
+.seg button{flex:1;padding:8px 4px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--tx2);transition:background .2s,color .2s,box-shadow .2s}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--tx);box-shadow:var(--sh1)}
+.nbtn{padding:10px 12px;border-radius:13px;font-weight:700;font-size:13px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh1);display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.nbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nbtn.pri{background:linear-gradient(180deg,#ffc455,#ffad2a 55%,#f09a10);color:var(--on-accent);border-color:rgba(160,90,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px -6px rgba(240,154,16,.7)}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hint{font-size:12px;color:var(--tx3);line-height:1.45}
+.foco{font-size:13px;color:var(--tx2);padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.foco b{color:var(--tx)}
+/* celular */
+.phone{width:390px;height:780px;border-radius:38px;border:1px solid var(--line2);box-shadow:var(--sh2);overflow:hidden;position:relative;background:var(--app-bg),var(--app);flex:none;display:flex;flex-direction:column;isolation:isolate}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);box-shadow:var(--sh1)}
+.top{height:58px;margin:10px 10px 0;border-radius:20px;flex:none;position:relative;display:flex;align-items:center;padding:0 14px;gap:10px;z-index:20}
+.top .ttl{flex:1;min-width:0;transition:opacity .35s var(--ease),transform .5s var(--ease)}
+.top .ttl small{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:600}
+.top .ttl b{font:800 16px var(--big);white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+.top.capon .ttl{opacity:0;transform:translateX(-6px)}
+.top.capon .avs,.top.capon .hold{opacity:0}
+.top .avs,.top .hold{transition:opacity .3s}
+.mav{width:var(--s,26px);height:var(--s,26px);border-radius:50%;background:var(--c);color:var(--oc,#141414);display:grid;place-items:center;flex:none}
+.mav svg{width:calc(var(--s,26px)*.58);height:calc(var(--s,26px)*.58);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cnt{display:flex;align-items:center;gap:6px;color:var(--tx2);font-size:12.5px;font-weight:600}
+.cnt svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* avatares da mesa com anel de estado */
+.av{position:relative;flex:none;border-radius:50%;cursor:pointer;transition:transform .5s var(--spring),opacity .3s}
+.av .mav{box-shadow:0 0 0 2px var(--rg,var(--panel));transition:box-shadow .5s}
+.av[data-st=draw]{--ringc:var(--accent)}.av[data-st=write]{--ringc:var(--tx3)}.av[data-st=done]{--ringc:var(--ok)}
+.av[data-st]:not([data-st=idle])::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1.5px solid var(--ringc);opacity:.9;animation:rg 2.8s ease-in-out infinite}
+.av[data-st=done]::after{animation:none}
+@keyframes rg{50%{opacity:.25;transform:scale(1.07)}}
+.av.pu::before{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--acc-tx);animation:pu .9s var(--ease) forwards;pointer-events:none}
+@keyframes pu{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+.av.wg{animation:wg .7s var(--spring)}
+@keyframes wg{20%{transform:rotate(-14deg) scale(1.12)}45%{transform:rotate(10deg) scale(1.1)}70%{transform:rotate(-5deg)}}
+.avs{display:flex;align-items:center;padding-left:0}
+.avs .av+.av,.avs .av+.more{margin-left:-8px}
+.more{height:28px;min-width:28px;padding:0 6px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2);font-size:11px;font-weight:700;color:var(--tx2);display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel)}
+.hold{min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:800 11px/18px var(--big);text-align:center;padding:0 5px;display:none}
+.hold.on{display:block}
+/* capsula (alternativa 1) */
+.cap{position:absolute;z-index:30;border-radius:20px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--glass-line);box-shadow:var(--sh1);overflow:hidden;opacity:0;pointer-events:none;transition:left .55s var(--spring),width .55s var(--spring),top .5s var(--ease),height .5s var(--ease),opacity .25s,border-radius .5s var(--ease);display:flex;align-items:center}
+.cap.on{opacity:1}
+.cap .ci{display:flex;align-items:center;gap:9px;padding:0 10px 0 9px;width:100%;opacity:0;transition:opacity .25s;white-space:normal}
+.cap.show .ci{opacity:1;transition:opacity .3s .12s}
+.cap .tx{font-size:13px;font-weight:600;line-height:1.2;flex:1;min-width:0}
+.cap .tx small{display:block;font-size:11px;color:var(--tx3);font-weight:500}
+.gl{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--acc-tx);flex:none}
+.gl svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mini{display:flex}.mini .mav{box-shadow:0 0 0 2px var(--glass-hi)}.mini .mav+.mav{margin-left:-7px}
+/* palco */
+.stage{flex:1;position:relative;margin:10px;min-height:0;display:flex;flex-direction:column;gap:10px}
+.board{flex:1;border-radius:20px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--sh1);position:relative;overflow:hidden;touch-action:none;cursor:crosshair;min-height:0}
+.board::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line2) 1px,transparent 1.4px);background-size:22px 22px;opacity:.55}
+.board canvas{position:absolute;inset:0;width:100%;height:100%}
+.board .lbl{position:absolute;left:14px;top:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--tx3);transition:opacity .3s}
+.board.touch{box-shadow:var(--sh1),0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+.board.touch .lbl{opacity:0}
+.dock{height:60px;border-radius:22px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px;position:relative;z-index:5}
+.dock .tl{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--tx2)}
+.dock .tl[aria-pressed=true]{background:var(--panel2);color:var(--tx)}
+.dock .tl svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dock .sp{flex:1}
+.dock .nbtn{height:42px;border-radius:14px;padding:0 18px}
+.sheet{flex:1;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1);padding:18px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.sheet .big{font:800 54px/1 var(--big);color:var(--acc-tx)}
+.sheet .cat{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:600}
+.sheet .inp{border-radius:14px;border:1px solid var(--line2);background:var(--panel2);padding:14px;font-size:16px;color:var(--tx2);min-height:50px;display:flex;align-items:center}
+.sheet .inp i{width:2px;height:20px;background:var(--acc-tx);margin-left:2px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.opt{display:flex;align-items:center;gap:11px;padding:12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:600;font-size:14.5px}
+.room{flex:1;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--tx3);font-size:13px;text-align:center;padding:20px;min-height:0}
+.room b{font:800 20px var(--big);color:var(--tx)}
+/* alternativa 2: trilho */
+.rail{position:absolute;right:6px;top:0;bottom:0;width:32px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;z-index:15;pointer-events:none}
+.rail .av{pointer-events:auto}
+.rail .rcw{position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px}
+.tag{position:absolute;right:36px;top:50%;transform:translateY(-50%) translateX(14px) scaleX(.6);transform-origin:right center;opacity:0;pointer-events:none;background:var(--glass-hi);border:1px solid var(--glass-line);box-shadow:var(--sh1);border-radius:14px;padding:6px 11px;font-size:12.5px;font-weight:600;width:max-content;max-width:210px;line-height:1.25;transition:opacity .25s,transform .55s var(--spring)}
+.tag.on{opacity:1;transform:translateY(-50%)}
+.tag.dig{max-width:230px}
+.tag small{display:block;font-size:10.5px;color:var(--tx3);font-weight:500}
+.rail .hold{margin-bottom:2px}
+/* alternativa 3: faixa no rodape */
+.strip{height:44px;border-radius:18px;flex:none;display:none;align-items:center;gap:10px;padding:0 10px 0 10px;position:relative;z-index:5}
+.strip.on{display:flex}
+.strip .avs{flex:none}
+.strip .msg{flex:1;min-width:0;height:36px;position:relative;overflow:hidden}
+.strip .ln{position:absolute;inset:0;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;line-height:1.2;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .55s var(--spring)}
+.strip .ln.on{opacity:1;transform:none}.strip .ln.out{opacity:0;transform:translateY(-12px)}
+.strip .ln span{min-width:0}
+.strip .idle{color:var(--tx3);font-weight:500}
+/* alternativa 0: como é hoje */
+.old{position:absolute;z-index:25;padding:9px 13px;border-radius:18px;background:#fff;color:#222;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;animation:fl 2.6s ease-out forwards;pointer-events:none}
+.old::after{content:"";position:absolute;bottom:-6px;left:22px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+@keyframes fl{0%{opacity:0;transform:translateY(20px) scale(.6)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
+.legend{position:absolute;left:10px;right:10px;bottom:6px;font-size:11px;color:var(--tx3);text-align:center;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="page">
+ <div class="ctl">
+  <h1>Interações da mesa</h1>
+  <p>Avisos que usam só os avatares, ícones e nomes que já existem. Escolha o lugar, a cena e a intensidade, depois dispare ou deixe no automático.</p>
+  <div class="grp"><b>Onde aparece</b><div class="seg" id="sAlt"><button data-v="1" aria-pressed="true">Cabeçalho</button><button data-v="2" aria-pressed="false">Trilho</button><button data-v="3" aria-pressed="false">Rodapé</button><button data-v="0" aria-pressed="false">Hoje</button></div><div class="hint" id="altd"></div></div>
+  <div class="grp"><b>Cena</b><div class="seg" id="sSc"><button data-v="sala" aria-pressed="false">Sala</button><button data-v="voto" aria-pressed="false">Voto</button><button data-v="texto" aria-pressed="false">Texto</button><button data-v="lousa" aria-pressed="true">Lousa</button></div></div>
+  <div class="foco" id="foco"></div>
+  <div class="grp"><b>Intensidade</b><div class="seg" id="sInt"><button data-v="off" aria-pressed="false">Desligado</button><button data-v="disc" aria-pressed="true">Discreto</button><button data-v="norm" aria-pressed="false">Normal</button><button data-v="fest" aria-pressed="false">Festa</button></div></div>
+  <div class="grp"><b>Mesa</b><div class="seg" id="sN"><button data-v="4" aria-pressed="false">4</button><button data-v="8" aria-pressed="true">8</button><button data-v="13" aria-pressed="false">13</button></div></div>
+  <div class="grp"><b>Simular</b><div class="sim" id="sim"></div></div>
+  <div class="row2" style="display:flex;gap:7px"><button class="nbtn press" id="bAuto" style="flex:1">Automático: não</button><button class="nbtn press" id="bRain" style="flex:1">Chuva de avisos</button></div>
+  <div class="grp"><b>Tema</b><div class="seg" id="sTh"><button data-v="dark" aria-pressed="true">Escuro</button><button data-v="light" aria-pressed="false">Claro</button></div></div>
+  <div class="hint">Na lousa, segure o dedo (ou o mouse) sobre o papel para ver o modo imersivo: nada se mexe. Ao soltar, os avisos viram um resumo.</div>
+ </div>
+ <div class="phone" id="ph"></div>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const I={
+star:'<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.8l-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',bolt:'<path d="M13.5 2.5 4.5 14h7l-1 7.5 9-11.5h-7z"/>',
+heart:'<path d="M12 20.5s-7.5-4.6-9.2-9.4A4.9 4.9 0 0 1 12 7.4a4.9 4.9 0 0 1 9.2 3.7c-1.7 4.8-9.2 9.4-9.2 9.4z"/>',
+flame:'<path d="M12 21.5c3.9 0 6.8-2.8 6.8-6.7 0-3.2-2.2-5.6-3.7-7.6-.4 1.8-1.4 2.9-2.8 3.1.9-3-.9-5.9-3-7.8.1 3.9-4.1 6.2-4.1 11.9 0 4.1 2.9 7.1 6.8 7.1z"/>',
+moon:'<path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/>',ghost:'<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.4-1.8-2.3 1.8-2.3-1.8-2.3 1.8-2.3-1.8z"/><path d="M9.5 10.5v1M14.5 10.5v1"/>',
+planet:'<circle cx="12" cy="12" r="5.5"/><path d="M6.6 10.4C3.2 11.6 1.8 13 2.3 14.2c.8 1.9 7 .9 12.6-1.8s9.2-6.2 8.4-8c-.5-1.1-2.6-1.2-5.6-.3"/>',
+fish:'<path d="M3 12c3.5-5 9.5-6.2 14 0-4.5 6.2-10.5 5-14 0z"/><path d="M17 12l4-3.5v7zM8 11v.01"/>',cat:'<path d="M4.5 20.5V5l4.3 3.8h6.4L19.5 5v15.5z"/><path d="M9.2 13.5v.8M14.8 13.5v.8M10.8 17h2.4"/>',
+gem:'<path d="M6.5 3.5h11l4 5.5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 20.5 16.5 9 15 3.5"/>',rocket:'<path d="M12 2.5c3.2 2.2 5 5.8 5 10l-1.8 3.5H8.8L7 12.5c0-4.2 1.8-7.8 5-10z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M8.8 16 6 19.5l3.2-.4M15.2 16l2.8 3.5-3.2-.4"/>',
+leaf:'<path d="M5 19.5C5 10.5 10.8 4 20 4c0 9.2-6.5 15.5-15 15.5z"/><path d="M5 19.5l8.5-8.5"/>',pizza:'<path d="M3.5 6.5C9 3.5 15 3.5 20.5 6.5L12 21z"/><path d="M5 9.2c4.6-2 9.4-2 14 0"/><circle cx="10" cy="11.5" r="1"/><circle cx="13.6" cy="14.6" r="1"/>',
+alien:'<path d="M12 3c4.4 0 7.5 3 7.5 7 0 4.8-4.6 10.5-7.5 10.5S4.5 14.8 4.5 10c0-4 3.1-7 7.5-7z"/><path d="M7.5 11.2c1.4 0 2.6.9 3 2.2M16.5 11.2c-1.4 0-2.6.9-3 2.2"/>',
+riso:'<circle cx="12" cy="12" r="8.5"/><path d="M7.8 13.2h8.4a4.2 4.2 0 0 1-8.4 0z"/><path d="M9.2 9.6v.4M14.8 9.6v.4"/>',
+uau:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="15.4" r="1.7"/><path d="M9.2 9.6v.4M14.8 9.6v.4"/>',
+olho:'<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+bravo:'<path d="M12 3.5v4M5.4 6.4l2.6 2.8M18.6 6.4 16 9.2"/><path d="M8.5 21 6 11.5l3.2 1.2L10 9l3 .6 1-3.3 3.2 1.1-1.6 6.3z" transform="translate(0 -1)"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M9 4.5H5.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H9M14 8l4 4-4 4M18 12H9.5"/>',
+flag:'<path d="M5.5 21V4M5.5 5h11l-2 3.5 2 3.5h-11"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+pen:'<path d="M4 20l1-4.2L16.5 4.3a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M14.5 6.5l3 3"/>',eraser:'<path d="M9 19.5h10M5.2 15.3l8.5-8.5a2 2 0 0 1 2.8 0l2.4 2.4a2 2 0 0 1 0 2.8L12 19.5H8.3z"/>',
+pal:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.5-2.2-.6-1.4.2-2.8 1.8-2.8H18a2.5 2.5 0 0 0 2.5-2.6C20.2 6.8 16.6 3.5 12 3.5z"/><circle cx="7.8" cy="11.5" r="1"/><circle cx="10.8" cy="7.6" r="1"/><circle cx="15.2" cy="7.9" r="1"/>',undo:'<path d="M8.5 6.5 4.5 10.5l4 4M5 10.5h8a5.5 5.5 0 0 1 0 11h-2"/>',
+people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M16 5.8a3 3 0 0 1 0 5.4M17.8 14.3a5 5 0 0 1 2.7 5.2"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const ACC=['#ffad2a','#ff7a3d','#ff5470','#f472b6','#b77dff','#7c6cff','#3f6cff','#3fb6ff','#22d3ee','#2dd4bf','#4ade80','#a3e635','#f4e04d','#c08a5a'];
+const NM=['Ana','Bruno','Carla','Davi','Elisa','Fábio','Gabi','Heitor','Íris','João','Keila','Lucas','Marina','Nando'];
+const IC=['star','rocket','cat','flame','moon','bolt','heart','ghost','planet','fish','leaf','pizza','alien','gem'];
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const mav=(p,s)=>`<span class="mav" style="--s:${s}px;--c:${p.c};--oc:${lum(p.c)>.55?'#141414':'#fff'}">${svg(p.ic)}</span>`;
+/* tipos de aviso: prioridade 0 (mais importante) a 3 */
+const K={
+ enter:{i:'plus',p:0,s:'entrou',pl:'entraram'},leave:{i:'out',p:0,s:'saiu',pl:'saíram'},contest:{i:'flag',p:0,s:'contestou',pl:'contestaram'},poke:{i:'bolt',p:0,s:'cutucou você',pl:'cutucaram você'},
+ done:{i:'check',p:1,s:'terminou',pl:'terminaram'},
+ riso:{i:'riso',p:3,s:'riu',pl:'riram'},fogo:{i:'flame',p:3,s:'pegou fogo',pl:'pegaram fogo'},uau:{i:'uau',p:3,s:'se surpreendeu',pl:'se surpreenderam'},olho:{i:'olho',p:3,s:'está de olho',pl:'estão de olho'},amei:{i:'heart',p:3,s:'amou',pl:'amaram'},bravo:{i:'bravo',p:3,s:'aplaudiu',pl:'aplaudiram'}};
+const SIM=[['enter','Entrou','plus'],['done','Terminou','check'],['riso','Riu','riso'],['fogo','Fogo','flame'],['uau','Uau','uau'],['contest','Contestou','flag'],['poke','Cutucou','bolt'],['bravo','Aplauso','bravo']];
+$('#sim').innerHTML=SIM.map(s=>`<button class="nbtn press" data-k="${s[0]}">${svg(s[2])}${s[1]}</button>`).join('');
+const st={alt:1,n:8,int:'disc',scene:'lousa',touch:false,auto:false};
+let others=[],held=[],queue=[],busy=false,gen=0;
+const names=(ps)=>ps.length===1?ps[0].nm:ps.length===2?`${ps[0].nm} e ${ps[1].nm}`:`${ps[0].nm}, ${ps[1].nm} e +${ps.length-2}`;
+const textOf=(kind,ps)=>`${names(ps)} ${ps.length>1?K[kind].pl:K[kind].s}`;
+/* ---------- regra de foco ---------- */
+const level=()=>st.scene==='sala'?0:st.scene==='voto'?1:st.scene==='texto'?2:(st.touch?3:2);
+const LN=['livre','leve','ocupado','imerso'];
+const CAP={disc:{0:1,1:0,2:-1,3:0},norm:{0:2,1:1,2:0,3:1},fest:{0:2,1:2,2:1,3:2}};
+function decide(kind){
+  if(st.int==='off')return'none';
+  const l=level(),p=K[kind].p;if(l===3)return'hold';
+  const c=CAP[st.int][p];
+  if(l<=c)return'full';
+  if(p===0&&l<=2)return'compact';
+  return'mark';
+}
+function updFoco(){
+  const l=level();const e={0:'avisos completos',1:'só o importante em texto, o resto vira sinal no avatar',2:'só sinais discretos nos avatares',3:'nada se mexe: guardo e mostro um resumo ao soltar'}[l];
+  $('#foco').innerHTML=`Foco agora: <b>${LN[l]}</b><br>${st.int==='off'?'Avisos desligados.':e}`;
+}
+/* ---------- montagem do celular ---------- */
+const ph=$('#ph');let topEl,stageEl,cap,holdEls=[];
+const you={nm:'Você',ic:'star',c:ACC[0]};
+function build(){
+  gen++;queue=[];busy=false;held=[];
+  const n=st.n;others=[];for(let i=0;i<n-1;i++){const k=(i+1)%14;others.push({id:i,nm:NM[k],ic:IC[k],c:ACC[k],stt:'idle'})}
+  const sc=st.scene;
+  const ttl={sala:['Adedonha','Sala de espera'],voto:['Adedonha · rodada 2','Hora de votar'],texto:['Adedonha · rodada 2','Letra M · Cidade'],lousa:['Rabisco · passo 3','Desenhe: guarda-chuva']}[sc];
+  ph.innerHTML=`<div class="top glass"><div class="ttl"><small>${ttl[0]}</small><b>${ttl[1]}</b></div>${st.alt===1?'<span class="hold"></span><div class="avs" id="hs"></div>':`<span class="cnt">${svg('people')}${n}</span>`}</div>
+  <div class="stage" id="stage">${sceneHTML(sc)}${st.alt===3?'<div class="strip glass on" id="strip"><span class="hold"></span><div class="avs" id="ss"></div><div class="msg"><div class="ln on idle"><span>Mesa em silêncio</span></div></div></div>':''}${dockHTML(sc)}${st.alt===2?'<div class="rail" id="rail"></div>':''}</div>
+  <div class="legend">${st.alt===0?'Como é hoje: balões por cima de tudo, inclusive da lousa':''}</div>`;
+  topEl=$('.top');stageEl=$('#stage');holdEls=$$('.hold');
+  if(st.alt===1){topEl.insertAdjacentHTML('beforeend','<div class="cap" id="cap"></div>');cap=$('#cap');window.cap1=cap;window.top1=topEl}
+  mount();bindScene();updFoco();
+}
+const sceneHTML=sc=>sc==='lousa'?`<div class="board" id="board"><span class="lbl">Toque e desenhe</span><canvas></canvas></div>`:
+ sc==='texto'?`<div class="sheet"><div class="cat">Cidade</div><div class="big">M</div><div class="inp">Mac<i></i></div><div class="hint">Todos escrevem ao mesmo tempo.</div></div>`:
+ sc==='voto'?`<div class="sheet"><div class="cat">Cidade · letra M</div>${['Manaus','Maceió','Marte'].map((t,i)=>`<div class="opt">${mav(others[i]||you,28)}${t}</div>`).join('')}<div class="hint">Vale ou não vale.</div></div>`:
+ `<div class="room"><b>Aguardando a mesa</b>Falta pouco para começar.</div>`;
+const dockHTML=sc=>`<div class="dock glass">${sc==='lousa'?['pen','eraser','pal','undo'].map((t,i)=>`<button class="tl press" aria-pressed="${i===0}">${svg(t)}</button>`).join('')+'<span class="sp"></span>':'<span class="sp"></span>'}<button class="nbtn pri press">Pronto</button></div>`;
+function mount(){
+  const vis=st.alt===1?4:st.alt===3?5:7;
+  const mk=p=>`<div class="av" data-id="${p.id}" data-st="${p.stt}" title="${p.nm}">${mav(p,st.alt===2?26:28)}</div>`;
+  const list=others.slice(0,vis),rest=others.length-list.length;
+  const mhtml=list.map(mk).join('')+(rest>0?`<div class="more" data-more="1">+${rest}</div>`:'');
+  if(st.alt===1)$('#hs').innerHTML=mhtml;
+  if(st.alt===3)$('#ss').innerHTML=mhtml;
+  if(st.alt===2)$('#rail').innerHTML=`<div class="rcw" id="dgw"><span class="hold"></span><div class="tag dig"></div></div>`+list.map(p=>`<div class="rcw">${mk(p)}<div class="tag"></div></div>`).join('')+(rest>0?`<div class="rcw"><div class="more" data-more="1">+${rest}</div><div class="tag"></div></div>`:'');
+  holdEls=$$('.hold');
+  $$('.av').forEach(a=>a.onclick=()=>poke(+a.dataset.id));
+}
+/* ---------- lousa: desenhar de verdade ---------- */
+function bindScene(){
+  const b=$('#board');if(!b)return;const c=$('canvas',b);const r=b.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;
+  const x=c.getContext('2d');x.scale(2,2);x.lineCap='round';x.lineJoin='round';x.lineWidth=3.2;
+  const ink=()=>getComputedStyle(document.documentElement).getPropertyValue('--tx').trim();
+  // rabisco inicial
+  x.strokeStyle=ink();x.globalAlpha=.85;x.beginPath();x.moveTo(r.width*.3,r.height*.52);x.bezierCurveTo(r.width*.3,r.height*.2,r.width*.7,r.height*.2,r.width*.7,r.height*.52);x.bezierCurveTo(r.width*.62,r.height*.46,r.width*.58,r.height*.46,r.width*.5,r.height*.52);x.bezierCurveTo(r.width*.44,r.height*.46,r.width*.38,r.height*.46,r.width*.3,r.height*.52);x.moveTo(r.width*.5,r.height*.52);x.lineTo(r.width*.5,r.height*.7);x.bezierCurveTo(r.width*.5,r.height*.78,r.width*.42,r.height*.78,r.width*.42,r.height*.7);x.stroke();x.globalAlpha=1;
+  let dn=false,lx,ly;
+  const pt=e=>{const q=b.getBoundingClientRect();return[e.clientX-q.left,e.clientY-q.top]};
+  b.onpointerdown=e=>{dn=true;[lx,ly]=pt(e);b.setPointerCapture(e.pointerId);b.classList.add('touch');setTouch(true)};
+  b.onpointermove=e=>{if(!dn)return;const[px,py]=pt(e);x.strokeStyle=ink();x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py};
+  const up=()=>{if(!dn)return;dn=false;b.classList.remove('touch');setTouch(false)};
+  b.onpointerup=up;b.onpointercancel=up;
+}
+function setTouch(v){st.touch=v;updFoco();if(!v)flushDigest()}
+/* ---------- eventos ---------- */
+function emit(kind,pid){
+  const p=pid==null?others[Math.floor(Math.random()*others.length)]:others[pid];
+  const d=decide(kind);
+  if(d==='none')return;
+  const ev={kind,p,t:Date.now()};
+  if(d==='hold'){held.push(ev);paintHold();return}
+  if(d==='mark'){mark(p);return}
+  queue.push({ev,compact:d==='compact'});pump();
+}
+function mark(p){ // só um pulso no avatar
+  if(st.alt===0)return;
+  $$(`.av[data-id="${p.id}"]`).forEach(a=>{a.classList.remove('pu');void a.offsetWidth;a.classList.add('pu')});
+}
+function paintHold(){holdEls.forEach(h=>{h.textContent=held.length;h.classList.toggle('on',held.length>0)})}
+async function pump(){
+  if(busy)return;busy=true;const my=gen;
+  while(queue.length&&my===gen){
+    const first=queue.shift();let grp=[first.ev];
+    // junta avisos iguais que estão esperando
+    for(let i=queue.length-1;i>=0;i--)if(queue[i].ev.kind===first.ev.kind&&!first.compact&&!queue[i].compact){grp.push(queue[i].ev);queue.splice(i,1)}
+    const ps=[...new Map(grp.map(e=>[e.p.id,e.p])).values()];
+    await SHOW[st.alt]({kind:first.ev.kind,ps,compact:first.compact},my);
+    await sleep(250);
+  }
+  if(my===gen)busy=false;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function flushDigest(){
+  if(!held.length)return;
+  const by={};held.forEach(e=>{(by[e.kind]=by[e.kind]||new Map()).set(e.p.id,e.p)});
+  const groups=Object.keys(by).sort((a,b)=>K[a].p-K[b].p).map(k=>({kind:k,ps:[...by[k].values()]}));
+  const all=held.length;held=[];paintHold();
+  queue.push({ev:null,digest:{groups,all}});
+  digestPump();
+}
+async function digestPump(){
+  const d=queue.find(q=>q.digest);if(!d)return;queue.splice(queue.indexOf(d),1);
+  while(busy)await sleep(120);
+  busy=true;const my=gen;
+  const txt=d.digest.groups.slice(0,2).map(g=>textOf(g.kind,g.ps)).join(' · ')+(d.digest.groups.length>2?` · +${d.digest.groups.length-2}`:'');
+  const seen=[...new Map(d.digest.groups.flatMap(g=>g.ps).map(p=>[p.id,p])).values()].slice(0,3);
+  await SHOW[st.alt]({digest:true,txt,count:d.digest.all,seen},my);
+  if(my===gen)busy=false;
+  if(queue.length)pump();
+}
+/* ---------- apresentações ---------- */
+const SHOW={};
+const glyph=k=>`<span class="gl">${svg(K[k].i)}</span>`;
+// 1 · cabeçalho: o avatar vira uma cápsula de vidro
+SHOW[1]=async(o,my)=>{
+  const cap=window.cap1,topEl=window.top1;
+  const p=o.ps?o.ps[0]:null;
+  let src=p?$(`#hs .av[data-id="${p.id}"]`)||$('#hs .more'):$('#hs');
+  const tb=topEl.getBoundingClientRect(),sr=src.getBoundingClientRect();
+  const W=tb.width,H=tb.height;
+  const l0=sr.left-tb.left,t0=sr.top-tb.top,w0=sr.width,h0=sr.height;
+  const mini=o.digest?`<span class="mini">${o.seen.map(q=>mav(q,24)).join('')}</span>`:(p&&p.id!=null&&!$(`#hs .av[data-id="${p.id}"]`)?mav(p,28):mav(p,28));
+  cap.innerHTML=`<div class="ci">${mini}<div class="tx">${o.digest?`${o.txt}<small>Enquanto você desenhava · ${o.count} ${o.count>1?'avisos':'aviso'}</small>`:o.compact?'':textOf(o.kind,o.ps)}</div>${o.digest?'':glyph(o.kind)}</div>`;
+  cap.style.cssText=`left:${l0}px;top:${t0}px;width:${w0}px;height:${h0}px;border-radius:${h0/2}px`;
+  cap.classList.remove('show');cap.classList.add('on');if(src)src.style.opacity=0;
+  await nextF();if(my!==gen)return;
+  const h=o.digest?46:38,w=o.compact?96:W-20;
+  const l=o.compact?Math.min(W-w-8,sr.right-tb.left-w+10):10;
+  cap.style.cssText=`left:${l}px;top:${(H-h)/2}px;width:${w}px;height:${h}px;border-radius:${h/2}px`;
+  topEl.classList.add('capon');cap.classList.add('show');
+  await sleep(o.digest?3000:o.compact?1500:1900);if(my!==gen)return;
+  cap.classList.remove('show');
+  cap.style.cssText=`left:${l0}px;top:${t0}px;width:${w0}px;height:${h0}px;border-radius:${h0/2}px`;
+  topEl.classList.remove('capon');
+  await sleep(380);cap.classList.remove('on');if(src)src.style.opacity='';
+  await sleep(120);
+};
+const nextF=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+// 2 · trilho: a ficha do avatar abre um rótulo para a esquerda
+SHOW[2]=async(o,my)=>{
+  let tag;
+  if(o.digest){tag=$('#dgw .tag');tag.innerHTML=`${o.txt}<small>Enquanto você desenhava · ${o.count} ${o.count>1?'avisos':'aviso'}</small>`}
+  else{const p=o.ps[0];const av=$(`.rail .av[data-id="${p.id}"]`);const w=av?av.closest('.rcw'):$('.rail .more').closest('.rcw');tag=$('.tag',w);
+    tag.innerHTML=o.compact?`${glyphInline(o.kind)}`:`<span style="display:flex;align-items:center;gap:7px">${glyphInline(o.kind)}<span>${textOf(o.kind,o.ps)}</span></span>`;
+    if(!av)tag.style.right='40px'}
+  tag.classList.toggle('dig',!!o.digest);void tag.offsetWidth;tag.classList.add('on');
+  await sleep(o.digest?3000:o.compact?1300:1900);if(my!==gen)return;
+  tag.classList.remove('on');await sleep(450);
+};
+const glyphInline=k=>`<span class="gl" style="width:20px;height:20px">${svg(K[k].i).replace('<svg','<svg style="width:12px;height:12px"')}</span>`;
+// 3 · rodapé: a faixa acima do dock, longe do papel
+SHOW[3]=async(o,my)=>{
+  const msg=$('#strip .msg');
+  $$('.ln',msg).forEach(l=>{l.classList.remove('on');l.classList.add('out');setTimeout(()=>l.remove(),500)});
+  const l=document.createElement('div');l.className='ln';
+  if(o.digest)l.innerHTML=`<span class="mini">${o.seen.map(q=>mav(q,20)).join('')}</span><span>${o.txt}<br><small style="color:var(--tx3);font-weight:500">Enquanto você desenhava · ${o.count}</small></span>`;
+  else l.innerHTML=`${glyphInline(o.kind)}<span>${o.compact?K[o.kind].s.replace(' você',''):textOf(o.kind,o.ps)}</span>`;
+  msg.appendChild(l);await nextF();l.classList.add('on');
+  if(!o.digest){const a=$(`#ss .av[data-id="${o.ps[0].id}"]`);if(a)a.style.transform='scale(1.22) translateY(-3px)';var aa=a}
+  await sleep(o.digest?3000:o.compact?1300:1900);if(my!==gen)return;
+  if(aa)aa.style.transform='';
+  l.classList.remove('on');l.classList.add('out');
+  if(!$('.ln.on',msg)){const idle=document.createElement('div');idle.className='ln idle';idle.innerHTML='<span>Mesa em silêncio</span>';msg.appendChild(idle);await nextF();idle.classList.add('on')}
+  await sleep(300);
+};
+// 0 · como é hoje
+SHOW[0]=async(o,my)=>{
+  const b=$('.board')||$('.sheet')||$('.room');const r=b.getBoundingClientRect(),q=ph.getBoundingClientRect();
+  const d=document.createElement('div');d.className='old';d.style.left=(r.left-q.left+20+Math.random()*(r.width-170))+'px';d.style.top=(r.top-q.top+40+Math.random()*(r.height-120))+'px';
+  d.innerHTML=o.digest?o.txt:`${mav(o.ps[0],24)}<span>${o.compact?K[o.kind].s:textOf(o.kind,o.ps)}</span>`;ph.appendChild(d);
+  await sleep(500);setTimeout(()=>d.remove(),2700);
+};
+// o modo "Hoje" não segue a regra de foco (como era)
+const _decide=decide;
+function poke(id){
+  const a=$$(`.av[data-id="${id}"]`);a.forEach(x=>{x.classList.remove('wg');void x.offsetWidth;x.classList.add('wg')});
+  if(st.int!=='off'&&level()<3)setTimeout(()=>emit('poke',id),1100);
+}
+/* ---------- estados e simulação ---------- */
+function setStates(){
+  others.forEach(p=>{if(Math.random()<.35){p.stt=['draw','write','done','idle'][Math.floor(Math.random()*4)];$$(`.av[data-id="${p.id}"]`).forEach(a=>a.dataset.st=p.stt)}});
+}
+let autoT,rainT;
+const KS=Object.keys(K);
+function autoTick(){if(!st.auto)return;setStates();const r=Math.random();emit(r<.12?'enter':r<.3?'done':r<.38?'contest':KS.slice(5)[Math.floor(Math.random()*6)]);autoT=setTimeout(autoTick,1800+Math.random()*2200)}
+$('#sim').onclick=e=>{const b=e.target.closest('button');if(b)emit(b.dataset.k)};
+$('#bRain').onclick=()=>{let i=0;const f=()=>{if(i++>13)return;emit(KS[Math.floor(Math.random()*KS.length)]);rainT=setTimeout(f,300+Math.random()*350)};f()};
+$('#bAuto').onclick=()=>{st.auto=!st.auto;$('#bAuto').textContent='Automático: '+(st.auto?'sim':'não');clearTimeout(autoT);if(st.auto){setStates();autoTick()}};
+const DESC={1:'A pilha de avatares do cabeçalho. Quando alguém faz algo, o avatar vira uma cápsula de vidro que cresce sobre o título e volta.',2:'Fichas de avatar na borda direita. O aviso abre para a esquerda, perto do polegar, e some. O papel fica livre.',3:'Os avatares ficam numa faixa acima do dock, fora do papel. O aviso aparece como uma linha na própria faixa.',0:'Como é hoje, para comparar: balões por cima de tudo.'};
+function bind(id,key,num){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));const v=b.dataset.v;st[key]=num?+v:v;if(key==='alt')$('#altd').textContent=DESC[st.alt];if(key==='int'){updFoco();return}build()})}
+bind('sAlt','alt',1);bind('sSc','scene');bind('sInt','int');bind('sN','n',1);
+$$('#sTh button').forEach(b=>b.onclick=()=>{$$('#sTh button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.documentElement.dataset.scheme=b.dataset.v;build()});
+// "Hoje" ignora o foco
+const decide0=decide;
+window.decide=function(k){return st.alt===0&&st.int!=='off'?'full':decide0(k)};
+$('#altd').textContent=DESC[1];
+build();
+</script>
+</body>
+</html>
