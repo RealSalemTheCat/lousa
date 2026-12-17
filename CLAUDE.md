@@ -69,6 +69,15 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 10. **Texto sobre texto**: título de efeito não pode aparecer por cima de outro texto ainda visível; esconda o de baixo antes e só traga de volta depois.
 11. **Mesmo efeito nos dois lados**: quando dois resultados são parecidos (Vale / Não vale), eles fazem o mesmo gesto com personalidade diferente.
 
+## Telão (v104)
+
+- **Cena nunca contém filho absoluto**: o `tvFit` mede só os filhos no fluxo e centraliza o bloco. Selo no canto, balão e rodapé ficam **fora** de `.tv-sc` (ex.: `#tvLink`, `.tv-dock`). Um `position:absolute` dentro da cena já deslocou tudo 150 px para a esquerda.
+- **Grade de cartas** (`.tvw-grid`) usa `tvGrid(n)` (colunas, linhas e escala do avatar por quantidade e orientação) com flex-wrap centralizado; não use `aspect-ratio` + `max-height` em item de grid (as linhas encolhem e as cartas se sobrepõem).
+- **Ajustes do anfitrião** (`tvCfg`, `tvCtlHTML`): som, volume, onde toca o sorteio, tamanho, margem, guia de bordas (`cal`), sala de espera x quadros, esconder andamento (`priv`), rodapé (`strip`), QR (`qr`), reações (`rx`). Novo ajuste: entra em `tvCfg`, em `tvCtlHTML` e é lido na TV por `TV.cfg`.
+- **Esconder andamento** (`tvPriv()`): a TV mostra só totais; nenhuma cena nova pode mostrar quem terminou, quem digita ou conteúdo escrito/desenhado antes da revelação.
+- **Estabilidade**: a TV manda `tvst` a cada 12 s (tela, motor, conexão); o anfitrião manda `tvhb` com a assinatura da fase (`tvSig`) a cada 6 s e, se a TV está em outra fase, ela pede `tvsync` e o anfitrião reenvia tudo (`tvFull`). O selo `#tvLink` mostra Ao vivo / Reconectando / Sem sinal. Ao voltar de suspensão a TV reconecta a ponte e pede o estado.
+- Decisões visuais pendentes ficam em `mockups/telao-decisoes.html`.
+
 ## Laboratório (para ver animações sem jogar)
 
 Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações do Conexões" e "Animações da Adedonha". `labRun('match' | 'vote' | 'ok' | 'bad' | 'end' | 'write' | 'letter' | 'stopend')` monta uma sala de mentira e dispara o efeito; uma barra pequena (`labBar`) fica por cima do jogo para repetir. Um modo novo deve ganhar sua seção no laboratório.
@@ -91,6 +100,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
   - `tv.js all`: Telão com todos os jogos.
+  - `tv-sizes.js [all|tela]`: Telão em formatos de tela (sem argumento: TV 1080p, o notebook do print e tablet em pé; `all`: 10 formatos, ~20 min) com 11 jogadores; falha se algo sai da tela ou fica fora do centro. `N=14 node tests/tv-sizes.js all` testa mesa maior.
   - `perf-stop.js`: quadros perdidos no STOP com CPU 4× mais lenta.
 - **Antes de entregar**: rode a bateria e **olhe as imagens** dos quadros importantes (o que o teste não mede, o olho pega). Para animação, capture vários quadros em tempos fixos e monte uma tira.
 - Os avisos de conexão recusada a servidores de sinalização (relays nostr, MQTT) no ambiente de teste são esperados; não são erros do app.

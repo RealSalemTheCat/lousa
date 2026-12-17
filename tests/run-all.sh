@@ -16,4 +16,6 @@ run anim-match.js fan 8 8
 run transitions.js
 run layers.js
 run tv.js all
+run tv-sizes.js
+run tv-sync.js
 exit $fail
