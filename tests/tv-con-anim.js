@@ -29,6 +29,10 @@ const { URL, OUT } = require('./lib');
     await ev(H, `G.phase==='reveal' && !G.cur ? act({t: G.pend ? 'next' : 'rev'}) : 0`); await T.waitForTimeout(hit ? 120 : 900);
   }
   console.log('quadros', n, 'match', hit);
+  // continua até o par fechar e tira o quadro com a lista cheia
+  const t1 = Date.now();
+  while (Date.now() - t1 < 70000 && !(await ev(T, `!!G.pend`))){ await ev(H, `G.phase==='reveal' && !G.cur && !G.pend ? act({t:'rev'}) : 0`); await T.waitForTimeout(500); }
+  await T.waitForTimeout(1500); await T.screenshot({path: OUT + '/tvca-lista.png'});
   console.log('ord', await ev(H, `JSON.stringify([gAll().length, Object.keys(G.ans).length, (G.ord||[]).length, (G.order||[]).length])`));
   const info = await ev(T, `JSON.stringify({ph:G.phase, st:G.cur&&G.cur.st, k:FXK, box:!!document.querySelector('.tvcxp'), groups:(G.groups||[]).length})`);
   console.log(info);
