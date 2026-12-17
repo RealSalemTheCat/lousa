@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 103')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 106')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2997,23 +2997,25 @@ $('#viewer').addEventListener('click', () => { $('#viewer').hidden = true; });
 /* ================= balões de atividade ================= */
 /* frases dos balões: mudam conforme o que a pessoa vem fazendo (começo, insistência, troca de atividade) */
 const PHRASES = {
-  typing:[['começou a escrever','está escrevendo','pegou o lápis','teve uma ideia'],
-          ['continua escrevendo','ainda está escrevendo','não para de digitar','segue firme'],
-          ['está escrevendo um livro, pelo visto','já fez uma redação','vai precisar de mais quadro','digita como se não houvesse amanhã']],
-  drawing:[['começou a desenhar','pegou o pincel','está rabiscando'],
-           ['continua desenhando','caprichando no traço','desenha algo… suspeito'],
-           ['virou Picasso','está fazendo uma obra-prima','não larga esse desenho por nada','jura que isso é um cavalo']],
-  erasing:[['apagou um pedaço','corrigiu alguma coisa','deu uma ajeitada'],
-           ['está apagando bastante','apagou mais um pouco','segue apagando'],
-           ['apagou tudo. De novo.','está apagando as evidências','desistiu e começou do zero']],
-  ready:[['terminou','está pronto','bateu o martelo','finalizou. Alguém mais?','terminou e está se achando']],
-  unready:[['voltou atrás','lembrou de mais uma coisa','pediu mais um minutinho']],
-  join:[['entrou na sala','chegou na festa','apareceu!','chegou chegando']],
-  leave:[['saiu da sala','saiu de fininho','caiu da sala']],
+  typing:[['começou a escrever','está escrevendo','pegou o lápis','teve uma ideia','achou que sabe a resposta','abriu a cabeça e despejou','cravou os dedos no teclado','está tramando algo'],
+          ['continua escrevendo','ainda está escrevendo','não para de digitar','segue firme','escreve e sorri sozinho','está inspirado','tem muito a dizer','digita com ar de gênio'],
+          ['está escrevendo um livro, pelo visto','já fez uma redação','vai precisar de mais quadro','digita como se não houvesse amanhã','entrou em transe criativo','vai pedir folha extra','escreve como quem tem prova']],
+  drawing:[['começou a desenhar','pegou o pincel','está rabiscando','encarou a tela em branco','traçou a primeira linha','tem um plano, aparentemente'],
+           ['continua desenhando','caprichando no traço','desenha algo… suspeito','está sombreando, sim, sombreando','mudou de cor e de ideia','faz careta enquanto desenha'],
+           ['virou Picasso','está fazendo uma obra-prima','não larga esse desenho por nada','jura que isso é um cavalo','está numa fase abstrata','vai pedir exposição no museu','esqueceu que tem prazo']],
+  erasing:[['apagou um pedaço','corrigiu alguma coisa','deu uma ajeitada','pensou melhor','achou um erro','passou a borracha'],
+           ['está apagando bastante','apagou mais um pouco','segue apagando','não está satisfeito','refaz tudo com cara de dúvida','a borracha já está quente'],
+           ['apagou tudo. De novo.','está apagando as evidências','desistiu e começou do zero','destruiu a própria obra de arte','abraçou o caos e apagou','fez um recomeço dramático']],
+  ready:[['terminou','está pronto','bateu o martelo','finalizou. Alguém mais?','terminou e está se achando','entregou e já relaxou','largou o lápis e cruzou os braços','acabou antes do café esfriar']],
+  unready:[['voltou atrás','lembrou de mais uma coisa','pediu mais um minutinho','teve um estalo de última hora','abriu de novo, vai que melhora']],
+  join:[['entrou na sala','chegou na festa','apareceu!','chegou chegando','estava atrasado, mas chegou','entrou com estilo','acabou de pousar na sala']],
+  leave:[['saiu da sala','saiu de fininho','caiu da sala','sumiu no meio da festa','foi buscar um lanche, quem sabe']],
   kick:[['foi removido da sala']],
-  show:[['mostrou a resposta','virou o celular','revelou o quadro']],
-  dispute:[['pediu revisão','não concordou','quer recontar isso aí']],
+  show:[['mostrou a resposta','virou o celular','revelou o quadro','jogou a carta na mesa','não aguentou e mostrou']],
+  dispute:[['pediu revisão','não concordou','quer recontar isso aí','levantou a mão e chamou o juiz','não engoliu essa decisão','quer conversar sobre isso']],
 };
+// quando o relógio está acabando
+const PANIC = {typing:['está em pânico','escreve com a mão tremendo','olhou o relógio e engoliu seco','corre contra o tempo','digita com os olhos fechados'], drawing:['desenha com muita pressa','virou abstrato por falta de tempo','faz o traço mais rápido da vida','rabisca desesperado']};
 const TAILS = {typing:[' com convicção',' a mil por hora',' sem tirar o olho do quadro'], drawing:[' com convicção',' com muita calma',' em silêncio total']};
 const SWITCH = {
   'typing>erasing':['escreveu, pensou melhor e apagou','se arrependeu do que escreveu'],
@@ -3031,6 +3033,8 @@ function phraseFor(id, kind){
   const longPrev = st.n >= 3 ? st.k : null;
   st.n = st.k === kind && now - st.t < 15000 ? st.n + 1 : 1; st.k = kind; st.t = now;
   streak[id] = st;
+  if (PANIC[kind] && TM.run && tmLeft() < 12000 && Math.random() < .55) return pick(PANIC[kind]);
+  if (kind === 'erasing' && st.n >= 4 && Math.random() < .6) return pick([`apagou pela ${st.n}ª vez`, `${st.n} apagadas e nenhuma satisfação`, `já apagou ${st.n} vezes seguidas`]);
   if (kind === 'ready' && longPrev === 'typing' && Math.random() < .6) return 'terminou o textão';
   if (kind === 'ready' && longPrev === 'drawing' && Math.random() < .6) return 'finalizou a obra';
   if (sw && Math.random() < .75) return pick(sw);
@@ -6094,7 +6098,8 @@ function hostAccept(slot){
 function hostMsg(pe, m){
   pe.seen = Date.now();
   if (m.k === 'ping'){ pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
-  if (m.k === 'tvst'){ pe.tvst = m; tvCtlRefresh(); return; }
+  if (m.k === 'tvst'){ const a = pe.tvst; pe.tvst = m; if (!a || a.snd !== m.snd || a.eng !== m.eng || a.t !== m.t || a.s !== m.s || a.g !== m.g) tvCtlRefresh(); else tvCtlTick(); return; }
+  if (m.k === 'tvsync'){ if (pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('tv-sync', 'pedido'); tvFull(pe); } return; }
   if (m.k === 'hello'){
     // o mesmo aparelho voltando substitui a entrada antiga (e não conta como alguém novo: nada de "entrou" nem de esperar a próxima rodada)
     let back = false;
@@ -6107,12 +6112,7 @@ function hostMsg(pe, m){
       const was = pe.tv; pe.tv = true; pe.card = m.p;
       pushRoster();
       if (!was && !back){ toast('Telão conectado'); sfx('show'); }
-      pe.send({k:'tvcfg', c: tvCfg()});
-      if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
-      for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
-      if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
-      if (G) pe.send({k:'gs', g:G});
-      if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
+      tvFull(pe);
       if (NV.mode === 'tv'){ const e = $('#nvSt'); if (e) e.textContent = 'Telão conectado!'; setTimeout(() => { if (NV.mode === 'tv') openTvPair(); }, 900); }
       tvPairStop(); syncRoom(); tvProg();
       return;
@@ -6238,29 +6238,74 @@ const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#
 const tvLink = () => `${location.origin}${location.pathname}#telao${TVR.id ? `-${TVR.id}.${TVR.key}.${NET.code}` : ''}`;
 const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 /* ajustes do telão, feitos no celular do anfitrião e aplicados na TV na hora */
-const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby'}, S.g.tvc || {});
+const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby', priv:0, qr:1, strip:1, rx:1, cal:0}, S.g.tvc || {});
+/* tudo o que a TV precisa para mostrar a tela certa agora (entrada, volta da conexão ou pedido de sincronização) */
+function tvFull(pe){
+  pe.send({k:'tvcfg', c: tvCfg()});
+  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+  for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
+  if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
+  if (G) pe.send({k:'gs', g:G});
+  if (G && G.mode === 'rabisco' && pe.card) rsSendAll(pe.card.id);
+}
+/* assinatura da fase: o anfitrião a manda de tempos em tempos; se a TV está em outra, perdeu alguma mensagem e pede tudo de novo */
+const tvSig = () => G ? [G.gid, G.mode, G.phase, G.round, G.step, G.ci, G.si, G.ri, G.rp, G.pi, G.spin].join('|') : '-';
 function tvCfgSend(){ const c = tvCfg(); for (const pe of tvPeers()) pe.send({k:'tvcfg', c}); }
+/* o que o anfitrião vê do telão: estado, tela e há quanto tempo ouviu o sinal dele */
+function tvInfo(){
+  const ps = tvPeers(), pe = ps.slice().sort((a, b) => (b.seen || 0) - (a.seen || 0))[0], st = pe && pe.tvst || {};
+  const age = pe ? Math.max(0, Math.round((Date.now() - (pe.seen || 0)) / 1000)) : 0;
+  const lv = !ps.length ? 'off' : age > 25 ? 'bad' : age > 12 || st.up === false ? 'slow' : 'on';
+  const txt = !ps.length ? 'Nenhum telão conectado' : (ps.length > 1 ? ps.length + ' telões conectados' : lv === 'on' ? 'Telão ao vivo' : lv === 'slow' ? 'Telão reconectando' : 'Telão sem sinal');
+  const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
+  return {lv, txt, det, n: ps.length, st};
+}
+let tvMoreOpen = false;
+const tvStep = (k, lb, v, txt) => `<div class="f-row"><span class="f-lb">${lb}</span><div class="mstep"><button class="sbtn press" data-tvs="${k}" data-d="-1" aria-label="Diminuir">−</button><b>${txt}</b><button class="sbtn press" data-tvs="${k}" data-d="1" aria-label="Aumentar">+</button></div></div>`;
+/* prévia da TV: mostra a cena de agora, a moldura da margem e o que está ligado no canto e no rodapé */
+function tvPreviewHTML(c, I){
+  const st = I.st || {}, g = TVG[st.g] || TVG.free, safe = c.safe != null ? c.safe : 2, sz = (c.size || 100) / 100;
+  return `<div class="tvp" style="--a:${g[1]};--sf:${safe};--sz:${sz}">
+    <div class="tvp-m"></div>
+    <div class="tvp-c"><b>${esc(st.t || (I.n ? 'Telão' : 'Sem telão'))}</b><span>${esc(st.s || '')}</span></div>
+    ${c.qr === 0 ? '' : '<i class="tvp-qr"></i>'}${c.strip === 0 ? '' : '<i class="tvp-st"></i>'}
+    <em class="${I.lv}">${I.lv === 'on' ? 'ao vivo' : I.lv === 'off' ? 'sem telão' : 'reconectando'}</em></div>`;
+}
 function tvCtlHTML(){
-  const c = tvCfg(), ps = tvPeers(), n = ps.length, sndOk = ps.some(pe => pe.tvst && pe.tvst.snd);
-  const eng = ps.map(pe => pe.tvst && pe.tvst.eng).filter(Boolean)[0];
+  const c = tvCfg(), I = tvInfo(), sndOk = tvPeers().some(pe => pe.tvst && pe.tvst.snd);
   const sg = (k, opts) => `<div class="seg" data-tvc="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(c[k]) === String(v))}>${l}</button>`).join('')}</div>`;
+  const row = (k, lb, sm) => `<div class="f-row"><span class="f-lb">${lb}${sm ? `<small>${sm}</small>` : ''}</span>${tg(`data-tvt="${k}"`, !!c[k])}</div>`;
   return `<div class="tvctl" id="tvCtl">
-    <div class="tvctl-st"><i class="${n ? 'on' : ''}"></i><span>${n ? `${n === 1 ? 'Telão conectado' : n + ' telões conectados'}${eng ? ` · ${esc(eng)}` : ''}` : 'Nenhum telão conectado'}</span></div>
-    <div class="f-row"><span class="f-lb">Som do telão<small>${!c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som'}</small></span>${tg('data-tvt="snd"', !!c.snd)}</div>
-    <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
-    <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
-    ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}
-    <div class="tvctl-lb">Sem jogo rolando, o telão mostra</div>
-    ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}
-    <div class="tvctl-lb">Tamanho de tudo na TV</div>
-    ${sg('size', [['85', 'Menor'], ['100', 'Normal'], ['115', 'Maior'], ['130', 'Enorme']])}
-    <div class="tvctl-lb">Margem das bordas <small>(se a TV corta os cantos)</small></div>
-    ${sg('safe', [['0', 'Nenhuma'], ['2', 'Pequena'], ['5', 'Média'], ['8', 'Grande']])}
+    ${tvPreviewHTML(c, I)}
+    <div class="tvctl-st ${I.lv}"><i></i><span><b id="tvStT">${I.txt}</b><small id="tvStD">${esc(I.det) || '&nbsp;'}</small></span><button class="nbtn press" data-nv="tvsync" ${I.n ? '' : 'disabled'}>Sincronizar</button></div>
+    ${tvStep('safe', 'Margem das bordas', c.safe, c.safe + '%')}
+    ${tvStep('size', 'Tamanho de tudo', c.size, c.size + '%')}
+    ${row('snd', 'Som do telão', !c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
+    ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
+    <details class="nv-how tvctl-more" id="tvMore" ${tvMoreOpen ? 'open' : ''}><summary>Mais ajustes</summary>
+      <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
+      <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
+      ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}
+      <div class="tvctl-lb">Sem jogo rolando, o telão mostra</div>
+      ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}
+      ${row('cal', 'Mostrar guia de bordas', 'desenha a moldura na TV por 1 minuto')}
+      ${row('strip', 'Jogadores no rodapé')}
+      ${row('qr', 'Código e QR no canto')}
+      ${row('rx', 'Reações e balões')}
+    </details>
     <div class="nv-row"><button class="nbtn press" data-nv="tvreload">Recarregar telão</button><button class="nbtn danger press" data-nv="tvbye">Desligar telão</button></div>
   </div>`;
 }
+/* só o texto do estado muda a cada poucos segundos, sem refazer os botões (um toque no meio da troca se perderia) */
+function tvCtlTick(){
+  const a = $('#tvStT'); if (!a || NV.mode !== 'tv') return;
+  const I = tvInfo(); a.textContent = I.txt; setTx($('#tvStD'), I.det || '\u00a0');
+  const st = a.closest('.tvctl-st'); if (st) st.className = 'tvctl-st ' + I.lv;
+  const b = st && st.querySelector('button'); if (b) b.disabled = !I.n;
+}
+setInterval(tvCtlTick, 2000);
 function tvCtlRefresh(){ const e = $('#tvCtl'); if (!e || NV.mode !== 'tv') return; const v = document.activeElement && document.activeElement.id === 'tvVol'; if (!v) e.outerHTML = tvCtlHTML(); }
-function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); save(); tvCfgSend(); tvCtlRefresh(); }
+function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); save(); tvCfgSend(); tvCtlRefresh(); if (k === 'cal'){ clearTimeout(tvCtlSet.ct); if (v) tvCtlSet.ct = setTimeout(() => { if (tvCfg().cal) tvCtlSet('cal', 0); }, 62000); } }
 /* ---------- ponte do telão: WebSocket (MQTT) em vez de WebRTC ----------
    Navegadores de TV (webOS, Android TV, Google TV) costumam ter WebRTC capado ou não achar o celular na mesma rede.
    O telão só assiste, então basta um canal de ida e volta por um servidor público de mensagens.
@@ -6554,11 +6599,20 @@ function tvBoot(){
   if ((navigator.deviceMemory || 4) <= 2) el.classList.add('lite');
   el.innerHTML = `<div class="tv-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tv-bits">${Array.from({length: 9}, (_, i) => `<b style="--i:${i}"></b>`).join('')}</span></div>
     <header class="tv-top"><div class="tv-brand" id="tvBrand"></div><div class="tv-title" id="tvTitle"></div><div class="tv-jc" id="tvJoin"></div></header>
-    <main class="tv-main" id="tvMain"></main><footer class="tv-strip" id="tvStrip"></footer><div class="tv-fx" id="tvFx"></div>
-    <button class="tv-snd press" id="tvSnd">${svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', 2)}<span>Ativar som</span></button>`;
+    <main class="tv-main" id="tvMain"></main><footer class="tv-strip" id="tvStrip"></footer><div class="tv-fx" id="tvFx"></div><i class="tv-hot" aria-hidden="true"></i>
+    <div class="tv-cal" id="tvCal" hidden aria-hidden="true"><i></i><b></b><span></span></div>
+    <footer class="tv-foot"><div class="tv-dock"><button class="tv-snd press" id="tvSnd">${svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', 2)}<span>Ativar som</span></button>
+    <button class="tv-snd tv-fs press" id="tvFs" hidden>${svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', 2)}<span>Tela cheia</span></button></div>
+    <div class="tv-say" id="tvSay" aria-live="polite"></div><div class="tv-link" id="tvLink" role="status"></div></footer>`;
   document.body.appendChild(el);
   const unlock = () => { TV.snd = true; ac(); $('#tvSnd').hidden = true; tvApplyCfg(); };
   $('#tvSnd').addEventListener('click', unlock);
+  // tela cheia: só aparece onde o navegador deixa e enquanto não está em tela cheia
+  const fsEl = document.documentElement, fsReq = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+  const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const fsSync = () => { const b = $('#tvFs'); if (b) b.hidden = !fsReq || fsOn(); };
+  $('#tvFs').addEventListener('click', () => { try{ const r = fsReq.call(fsEl); if (r && r.catch) r.catch(() => {}); }catch(_){} });
+  document.addEventListener('fullscreenchange', () => { fsSync(); tvResize(); }); document.addEventListener('webkitfullscreenchange', () => { fsSync(); tvResize(); }); fsSync();
   addEventListener('keydown', e => { if (!TV.snd && /Enter| |Select/.test(e.key) && document.activeElement !== $('#tvCode')) unlock(); });
   el.addEventListener('input', e => { if (e.target.id !== 'tvCode') return; const c = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = c; if (c.length === 4){ TV.note = ''; tvSeek(c); e.target.value = ''; } });
   addEventListener('resize', tvResize); tvResize();
@@ -6569,6 +6623,22 @@ function tvBoot(){
     if (ss && ss.tvr && Date.now() - ss.t < 6 * 3600e3){ TV.auto = ss.code; setTimeout(() => { if (!NET.role) tvRelayJoin(ss.tvr); }, 300); } }
   setTimeout(() => { TV.ready = true; tvRender(); }, 900);
   setInterval(() => { if (TV.ready) tvRender(); }, 1000);
+  // a TV avisa o anfitrião a cada 12 s que está viva (e com que tela e conexão): é o que alimenta o painel do celular
+  setInterval(() => { if (NET.role === 'guest') tvState(true); }, 12000);
+  // acordou do sono / voltou o wi-fi: reconecta a ponte já, sem esperar a fila de tentativas, e pede o estado todo
+  const wake = () => { if (document.visibilityState === 'hidden') return; if (TVC.R) TVC.R.kick(); if (NET.role === 'guest'){ hostSend({k:'ping', t: Date.now()}); tvState(true); hostSend({k:'tvsync'}); } tvSoon(); };
+  document.addEventListener('visibilitychange', wake); addEventListener('online', wake);
+}
+/* selo no canto da TV: está ao vivo, reconectando ou sem sinal (e qual aparelho é este) */
+function tvLinkTick(){
+  const e = $('#tvLink'); if (!e) return;
+  const up = !TVC.R || TVC.R.ok(), age = Date.now() - (NET.hostSeen || 0);
+  let lv, tx;
+  if (!NET.role){ lv = up && TVC.R ? 'on' : 'slow'; tx = lv === 'on' ? 'Pronto para parear' : 'Conectando…'; }
+  else if (!up || age > 30000){ lv = 'bad'; tx = up ? 'Sem sinal da sala' : 'Sem internet na TV'; }
+  else if (age > 9000 || TV.lost){ lv = 'slow'; tx = 'Reconectando…'; }
+  else { lv = 'on'; tx = 'Ao vivo'; }
+  setHTML(e, `<i class="${lv}"></i><b>${tx}</b><span>${esc(tvEngine())}</span>`);
 }
 function tvResize(){
   if (!TV.el) return;
@@ -6579,6 +6649,7 @@ function tvResize(){
   const base = innerHeight > innerWidth ? Math.max(9, Math.min(30, w * .023)) : Math.max(10, Math.min(46, Math.min(h * .0185, w * .0104)));
   TV.el.style.fontSize = (base * fs).toFixed(2) + 'px';
   TV.el.style.setProperty('--z', (Math.max(.55, Math.min(w * .5 / 430, (h - 190) / 600)) * fs).toFixed(3));
+  TV.el.style.setProperty('--sf', safe);
   tvSoon();
 }
 function tvPairWait(){
@@ -6593,17 +6664,28 @@ function tvPairWait(){
 function tvApplyCfg(){
   const c = TV.cfg || {};
   if (master && TV.on) try{ master.gain.setTargetAtTime(c.snd === 0 ? 0 : (c.vol != null ? c.vol : 80) / 100, AC.currentTime, .05); }catch(_){}
-  tvResize(); tvState();
+  TV.calUntil = c.cal ? Date.now() + 60000 : 0;
+  tvResize(); tvState(); tvCal();
+}
+/* guia de bordas: moldura na margem escolhida, cantos e centro, para o anfitrião acertar tamanho e margem olhando a TV */
+function tvCal(){
+  const e = $('#tvCal'); if (!e) return;
+  const on = !!(TV.cfg && TV.cfg.cal) && Date.now() < (TV.calUntil || 0);
+  e.hidden = !on; if (!on) return;
+  const c = TV.cfg || {};
+  setTx(e.querySelector('b'), `${c.safe != null ? c.safe : 2}% de margem · tamanho ${c.size || 100}%`);
+  setTx(e.querySelector('span'), `${innerWidth}×${innerHeight}`);
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
-function tvState(){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine()}, j = JSON.stringify(st); if (TV.stj === j) return; TV.stj = j; hostSend(st); }
+function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
   if (m.k === 'tvreload'){ setTimeout(() => location.reload(), 150); return true; }
+  if (m.k === 'tvhb'){ if (m.sig !== tvSig() && Date.now() - (TV.syncAt || 0) > 6000){ TV.syncAt = Date.now(); nlog('tv-resync', m.sig + ' != ' + tvSig()); hostSend({k:'tvsync'}); } return true; }
   if (m.k === 'tvbye'){ setTimeout(() => { guestLost('', false); clearSess(); TV.note = 'O anfitrião desligou este telão.'; tvSoon(); }, 50); return true; }
   if (m.k === 'react'){ tvReact(m.id, m.e); return true; }
-  if (m.k === 'act'){ tvBubble(m.id, m.s); return true; }
+  if (m.k === 'act'){ tvSay(m.id, m.s); return true; }
   if (m.k === 'tvp'){ TV.prog = m.p; return true; }
   if (m.k === 'lock' || m.k === 'spect' || m.k === 'fishmsg' || m.k === 'unveil') return true;
   if (m.k === 'collect'){ NET.phase = 'revealed'; return true; }
@@ -6677,12 +6759,15 @@ function tvRender(){
   let sc; try{ sc = tvScene(); }catch(e){ nlog('tv-err', String(e && e.message)); sc = {k:'err', t:'Telão', h:`<div class="tv-wait" data-k="w"><b>Um instante…</b></div>`}; }
   const gk = G ? G.mode : 'free', g = TVG[gk] || TVG.free, root = TV.el;
   if (root.dataset.g !== gk){ root.dataset.g = gk; root.style.setProperty('--a', g[1]); root.style.setProperty('--a2', g[2]); }
-  root.classList.toggle('nostrip', sc.strip === false || !NET.role);
+  const tc = TV.cfg || {};
+  root.classList.toggle('nostrip', sc.strip === false || !NET.role || tc.strip === 0);
+  tvLinkTick(); tvCal();
   setHTML($('#tvBrand'), `<span class="tv-logo"><i></i><i></i><i></i></span><b>Lousa</b>${NET.role ? `<span>${G ? g[0] : 'Telão'}</span>` : ''}${NET.role && TV.pair && TVC.R && TVC.R.ok() ? `<em class="tv-pc" title="Letras deste telão">${TV.pair.code}</em>` : ''}`);
   const tk = (sc.t || '') + '|' + (sc.s || ''), tt = $('#tvTitle');
+  if (TV.ttk !== tk){ TV.ttk = tk; const pl = h => { const d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').slice(0, 60); }; TV.ttl = pl(sc.t); TV.sub = pl(sc.s); tvState(); }
   if (tt._k !== tk){ const first = tt._k === undefined; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b>${sc.s ? `<span>${sc.s}</span>` : ''}`; if (!first) tt.animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
   const jc = $('#tvJoin'), link = NET.code ? roomLink(NET.code) : '';
-  jc.hidden = !NET.code || !!sc.qr || !NET.role;
+  jc.hidden = !NET.code || !!sc.qr || !NET.role || tc.qr === 0;
   if (!jc.hidden) setHTML(jc, `<canvas data-qr="${esc(link)}"></canvas><div><small>Entre na sala</small><b>${NET.code}</b></div>`);
   // cena: troca inteira quando muda de momento; dentro do mesmo momento, só o que mudou
   const main = $('#tvMain'); let wrap = main.querySelector('.tv-scw:not(.out)'), cur = wrap && wrap.firstElementChild;
@@ -6694,6 +6779,7 @@ function tvRender(){
     if (sc.snd) tvSnd(sc.snd);
   } else { cur.className = 'tv-sc ' + (sc.cls || ''); tvPatch(cur, sc.h); }
   tvPatch($('#tvStrip'), sc.strip === false || !NET.role ? '' : tvStrip(sc));
+  $('#tvStrip').classList.toggle('many', gPlayers().length > 8);
   // sorteio da letra: a mesma animação dos celulares, no instante combinado
   if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvd[data-k="d${G.spin}"] .dstage`); if (getSt()){ TV.dShown = G.letter + G.spin; drawAt(getSt); } }
   tvPost(root);
@@ -6710,13 +6796,15 @@ function tvFit(sc){
   let t = Infinity, b = -Infinity, l = Infinity, r = -Infinity;
   for (let i = 0; i < sc.children.length; i++){
     const k = sc.children[i]; if (k.classList.contains('tv-gone')) continue;
+    // o que está fora do fluxo (selo no canto, balão) não faz parte do bloco: contá-lo deslocava a cena inteira
+    const pos = getComputedStyle(k).position; if (pos === 'absolute' || pos === 'fixed') continue;
     const h = Math.max(k.offsetHeight, k.scrollHeight), w = Math.max(k.offsetWidth, k.scrollWidth);
     if (!h && !w) continue;
     t = Math.min(t, k.offsetTop); b = Math.max(b, k.offsetTop + h); l = Math.min(l, k.offsetLeft); r = Math.max(r, k.offsetLeft + w);
   }
   let tf = '';
   if (t !== Infinity && W > 0 && H > 0 && (t < pt - 1 || b > pt + H + 1 || l < pl - 1 || r > pl + W + 1)){
-    const s = Math.max(.45, Math.min(1, H / (b - t), W / (r - l)));
+    const s = Math.max(.28, Math.min(1, H / (b - t), W / (r - l)));
     const tx = pl + (W - (r - l) * s) / 2 - l * s, ty = pt + (H - (b - t) * s) / 2 - t * s;
     tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(3)})`;
   }
@@ -6733,11 +6821,13 @@ function tvClockHTML(){ return `<div class="tv-clock" data-k="clk" data-keep><sv
 function tvTick(left){
   if (!TV.el) return;
   const s = Math.ceil(left / 1000), p = TM.dur ? Math.max(0, Math.min(1, left / TM.dur)) : 0;
+  const hot = s <= 5 && left > 0; TV.el.classList.toggle('hot', hot);
+  if (hot && TV.hotS !== s){ TV.hotS = s; tvSnd('tick'); } else if (!hot) TV.hotS = 0;
   TV.el.querySelectorAll('.tv-clock').forEach(c => { setTx(c.lastChild, fmtT(Math.max(0, left))); c.querySelector('.fg').style.strokeDashoffset = (100 * (1 - p)).toFixed(2); c.classList.toggle('warn', s <= 10 && s > 5); c.classList.toggle('hot', s <= 5 && left > 0); c.classList.remove('idle'); });
 }
 function tvClocks(){
   if (TM.run) tvTick(tmLeft());
-  else TV.el.querySelectorAll('.tv-clock').forEach(c => { c.classList.add('idle'); c.classList.remove('warn', 'hot'); if (TM.paused) setTx(c.lastChild, fmtT(TM.left || 0)); });
+  else { TV.el.classList.remove('hot'); TV.el.querySelectorAll('.tv-clock').forEach(c => { c.classList.add('idle'); c.classList.remove('warn', 'hot'); if (TM.paused) setTx(c.lastChild, fmtT(TM.left || 0)); }); }
 }
 /* sons do telão (só depois de alguém tocar na TV: os navegadores exigem) */
 function tvSnd(k){
@@ -6757,6 +6847,7 @@ function tvSnd(k){
     else if (k === 'chord') arp([392, 494, 587, 784], {dur:.5, vol:.06, type:'sine', step:.08});
     else if (k === 'sad') arp([392, 330, 262], {dur:.4, vol:.06, type:'triangle', step:.14});
     else if (k === 'rank') arp([440, 554, 659], {dur:.25, vol:.05, type:'triangle', step:.09});
+    else if (k === 'tick') tone({f:1040, dur:.07, vol:.06, type:'square', lp:2200});
   }catch(_){}
 }
 /* reações e balões: saem do avatar de quem mandou */
@@ -6766,7 +6857,7 @@ function tvAnchor(id){
   const r = el.getBoundingClientRect(); return {x: r.left + Math.min(r.width / 2, 40), y: r.top};
 }
 function tvReact(id, e){
-  if (!REACTS.includes(e) || !TV.el) return;
+  if (!REACTS.includes(e) || !TV.el || (TV.cfg && TV.cfg.rx === 0)) return;
   const box = $('#tvFx'); if (box.children.length > 30) box.firstChild.remove();
   const p = tvAnchor(id), r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   const i = document.createElement('i'); i.className = 'tv-rx';
@@ -6776,28 +6867,69 @@ function tvReact(id, e){
   box.appendChild(i); setTimeout(() => i.remove(), dur * 1000 + 100);
   tvSnd('pop');
 }
-const TV_SAY = {ready:1, unready:1, join:1, leave:1, show:1, dispute:1};
-function tvBubble(id, s){
-  const r = NET.roster.find(x => x.id === id); if (!r || !PHRASES[s] || !TV_SAY[s] || !TV.el) return;
-  if ((s === 'ready' || s === 'unready') && G && !(G.mode === 'fluxo' && G.phase === 'write')) return;
-  (TV.say || (TV.say = {})); const k = id + s, now = Date.now();
-  if (TV_SAY[s] > 1 && now - (TV.say[k] || 0) < TV_SAY[s]) return; TV.say[k] = now;
-  const box = $('#tvFx'), p = tvAnchor(id), b = document.createElement('div');
-  // balões ao mesmo tempo sobem em degraus para não cobrir um ao outro
-  const up = box.querySelectorAll('.tv-bub').length % 3;
-  b.className = 'tv-bub'; b.dataset.id = id; b.dataset.up = up; tvBubPlace(b, p);
-  b.innerHTML = `<b>${esc(r.name || 'Jogador')}</b> ${esc(pick(PHRASES[s][0]))}`;
-  box.appendChild(b); setTimeout(() => b.remove(), 3200);
-  tvBubFollow();
+// 1 = sempre; número maior = tempo mínimo (ms) entre dois balões da mesma pessoa e do mesmo tipo
+const TV_SAY = {ready:1, unready:1, join:1, leave:1, show:1, dispute:1, typing:9000, drawing:9000, erasing:7000};
+const TV_ACT = {typing:1, drawing:1, erasing:1, ready:1, unready:1};
+// ações do celular que viram balão na TV: a lousa livre e a escrita do Segue o Fluxo mostram tudo; nos outros jogos só quem escreve ou desenha no caderno
+function tvActOk(s){
+  if (!TV_ACT[s]) return true;
+  if (!G) return true;
+  if (G.mode === 'fluxo') return G.phase === 'write';
+  if (G.mode === 'rabisco') return G.phase === 'step';
+  return false;
 }
-/* o balão acompanha a pessoa: se a fila de jogadores muda (alguém entra, a ordem do placar muda), ele vai junto */
-function tvBubPlace(b, p){ const fs = parseFloat(getComputedStyle(TV.el).fontSize); b.style.left = Math.max(120, Math.min(innerWidth - 120, p.x)) + 'px'; b.style.top = (p.y - (+b.dataset.up || 0) * 3.4 * fs) + 'px'; }
-function tvBubFollow(){
-  if (TV.bubRaf) return;
-  const step = () => { const l = TV.el.querySelectorAll('#tvFx .tv-bub'); if (!l.length){ TV.bubRaf = 0; return; } l.forEach(b => { const el = TV.el.classList.contains('nostrip') ? null : [...TV.el.querySelectorAll('#tvStrip .tv-p')].find(x => x.dataset.k === b.dataset.id); if (el){ const r = el.getBoundingClientRect(); tvBubPlace(b, {x: r.left + Math.min(r.width / 2, 40), y: r.top}); } }); TV.bubRaf = requestAnimationFrame(step); };
-  TV.bubRaf = requestAnimationFrame(step);
+/* frase da TV: as dos celulares (que escalonam com a insistência) mais comentários que só fazem sentido com a mesa toda à vista */
+function tvPhrase(id, s, r){
+  if (s === 'ready'){
+    const rs = gPlayers(), n = rs.filter(x => x.ready).length;
+    if (rs.length > 2 && n === 1 && Math.random() < .7) return pick(['foi o primeiro a terminar', 'saiu na frente', 'abriu a vantagem']);
+    if (rs.length > 2 && n >= rs.length && Math.random() < .8) return pick(['foi o último a terminar e a mesa esperou', 'fechou a fila, finalmente', 'chegou em último, mas chegou']);
+  }
+  return phraseFor(id, s) || pick(PHRASES[s][0]);
+}
+/* atividade da mesa vira frase: dentro da carta da pessoa (no lugar do status) ou, sem carta, na faixa "Ao vivo" do rodapé. Nada flutua sobre o jogo */
+function tvSay(id, s){
+  const r = NET.roster.find(x => x.id === id); if (!r || !PHRASES[s] || !TV_SAY[s] || !TV.el || (TV.cfg && TV.cfg.rx === 0)) return;
+  if (tvPriv() && TV_ACT[s]) return;
+  if (!tvActOk(s)) return;
+  const now = Date.now();
+  if (TV_ACT[s] && now - (TV.sayAt || 0) < 1200) return;
+  (TV.say || (TV.say = {})); const k = id + s;
+  if (TV_SAY[s] > 1 && now - (TV.say[k] || 0) < TV_SAY[s]) return;
+  TV.say[k] = now; TV.sayAt = now;
+  const txt = tvPhrase(id, s, r);
+  const card = [...TV.el.querySelectorAll('.tvw[data-k] .tvw-st')].some(e => e.closest('.tvw').dataset.k === id);
+  if (card){
+    (TV.says || (TV.says = {}))[id] = {t: txt, seq: ++TV.sayN || (TV.sayN = 1), until: now + 5500};
+    setTimeout(tvSoon, 5600); tvSoon();
+  } else {
+    TV.feed = {id, t: txt, seq: (TV.feedN = (TV.feedN || 0) + 1)};
+    const box = $('#tvSay'); if (!box) return;
+    box.innerHTML = `<span class="tv-say-in" data-s="${TV.feed.seq}"><span class="tv-say-av">${tvAv(id)}</span><span class="tv-say-tx"><b>${esc(r.name || 'Jogador')}</b> ${esc(txt)}</span></span>`;
+    box.classList.add('on');
+    const q = TV.feed.seq; setTimeout(() => { if (TV.feed && TV.feed.seq === q){ box.classList.remove('on'); TV.feed = null; } }, 5000);
+  }
+}
+/* espaço do status da carta: mostra a frase por alguns segundos e volta ao status */
+function tvSaySlot(id, st){
+  const m = TV.says && TV.says[id];
+  if (m && m.until > Date.now()) return `<span class="tvw-st say on" data-k="sy${m.seq}">${esc(m.t)}</span>`;
+  return `<span class="tvw-st say" data-k="st">${st}</span>`;
 }
 /* ---------- peças das cenas ---------- */
+/* grade de cartas dos jogadores: colunas e linhas certas para a quantidade e o formato da tela (2 a 16+), sem sobrepor */
+function tvGrid(n){
+  const port = innerHeight > innerWidth * 1.05;
+  const cols = Math.max(1, port ? (n <= 2 ? n : n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5) : (n <= 4 ? n : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 16 ? 8 : 9));
+  const rows = Math.ceil(n / cols), cs = rows <= 1 ? 1 : rows === 2 ? .8 : rows === 3 ? .62 : .5;
+  return `--n:${n};--cols:${cols};--rows:${rows};--cs:${cs}`;
+}
+/* andamento escondido: cartas viradas sem rosto nem nome; as primeiras acendem conforme a mesa termina, sem dizer quem */
+function tvAnon(n, done){
+  return `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(n)}">${Array.from({length: n}, (_, i) => `<div class="tvw anon ${i < done ? 'ready' : ''}" data-k="a${i}" data-list style="--i:${i};--c:#8d8a96"><div class="tvw-back" data-k="b"><span class="tvw-q">?</span></div>${i < done ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`).join('')}</div>`;
+}
+// com "esconder andamento" a TV só mostra totais: nada de quem terminou, quem está escrevendo ou o que aparece nos quadros
+const tvPriv = () => !!(TV.cfg && TV.cfg.priv);
 function tvAv(id, cls){ const r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   return `<span class="tv-av ${cls || ''}" style="--c:${c};--oc:${lum(c) > .6 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>`; }
 const tvIds = () => gPlayers().map(r => r.id);
@@ -6810,13 +6942,13 @@ function tvScore(id){
 }
 function tvBadge(r){
   // "pronto" e "escrevendo" só valem na lousa (sem jogo ou na escrita do Segue o Fluxo)
-  if (NET.phase === 'revealed' || (G && !(G.mode === 'fluxo' && G.phase === 'write'))) return null;
+  if (NET.phase === 'revealed' || tvPriv() || (G && !(G.mode === 'fluxo' && G.phase === 'write'))) return null;
   if (r.ready) return {c:'ok', h:'pronto'};
   if (r.st === 'typing' || r.st === 'drawing' || r.st === 'erasing') return {c:'typ', h:`${{typing:'escrevendo', drawing:'desenhando', erasing:'apagando'}[r.st]}<i class="tv-dots"><i></i><i></i><i></i></i>`};
   return null;
 }
 function tvStrip(sc){
-  return gPlayers().map(r => { const b = sc.badge ? sc.badge(r.id, r) : tvBadge(r);
+  return gPlayers().map(r => { const b = tvPriv() ? null : sc.badge ? sc.badge(r.id, r) : tvBadge(r);
     return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}">${tvAv(r.id)}<span class="tv-pn">${esc(r.name || 'Jogador')}</span>${b ? `<span class="tv-pb">${b.h}</span>` : ''}${tvScore(r.id)}</div>`; }).join('');
 }
 function tvJoinBig(title){
@@ -6825,6 +6957,8 @@ function tvJoinBig(title){
 }
 function tvRace(n, done){
   const ids = tvIds(), P = TV.prog || {};
+  if (tvPriv()){ const d = ids.filter(done).length, t = Math.max(1, ids.length);
+    return `<div class="tv-race tvr-priv" data-k="race" data-list><div class="tvr-all" data-k="all"><div class="tvr-pips">${ids.map((_, i) => `<i class="${i < d ? 'on' : ''}"></i>`).join('')}</div><b data-flash>${d} de ${ids.length}</b><small>${d === 1 ? 'terminou' : 'terminaram'}</small></div></div>`; }
   const cnt = id => P[id] != null ? P[id] : G && G.ans && G.ans[id] ? Object.values(G.ans[id]).filter(x => String(x || '').trim()).length : 0;
   return `<div class="tv-race" data-k="race" data-list>${ids.map((id, i) => { const v = Math.min(n, cnt(id)), d = done(id);
     return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 3.2em) - ${d ? 0 : .9}em))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
@@ -6853,10 +6987,10 @@ function tvWriting(title, sub, top){
   const rs = gPlayers(), ready = rs.filter(r => r.ready).length;
   return {k:'write-' + (G ? G.mode + G.round : 'free'), t: title, s: sub, cls:'sc-write', h:`
     <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
-    <div class="tvw-grid" data-k="grid" data-list style="--n:${rs.length}">${rs.map((r, i) => { const live = !NET.secret && NET.live[r.id], b = tvBadge(r);
-      return `<div class="tvw ${r.ready ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
-        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}<span class="tvw-st">${r.ready ? 'pronto!' : b ? b.h : 'pensando…'}</span></div>`}
-        <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${r.ready ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
+    ${tvPriv() ? tvAnon(rs.length, ready) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(rs.length)}">${rs.map((r, i) => { const pv = tvPriv(), live = !pv && !NET.secret && NET.live[r.id], b = tvBadge(r), rd = r.ready && !pv;
+      return `<div class="tvw ${rd ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
+        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}${tvSaySlot(r.id, rd ? 'pronto!' : b ? b.h : 'pensando…')}</div>`}
+        <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${rd ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
 }
 function tvGallery(title, sub){
   const cd = TV.cd && Date.now() - TV.cd < 3300;
@@ -6879,7 +7013,7 @@ function tvPairScene(){
   if (joining) return {k:'joining', t:'Telão', s:'conectando', strip:false, h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Entrando na sala ${esc(joining)}…</b><span>${esc(TV.note || '')}</span></div>`};
   const ok = relayOK(), up = TVC.R && TVC.R.ok();
   return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
-    <div class="tvpair-art" data-k="art"><div class="tv-art">${loungeArt('stop')}</div><div class="tv-art">${loungeArt('con')}</div><div class="tv-art">${loungeArt('fluxo')}</div></div>
+    <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco'].map(m => `<div class="tvpair-g"><div class="tvpair-ar"><div class="tv-art">${loungeArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
     <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Conexões e Rabisco Sem Fio na tela grande</span></div>
     ${ok ? `<div class="tvpair-code" data-k="code${P && up ? P.code : ''}">${P && up ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
@@ -6887,7 +7021,7 @@ function tvPairScene(){
     : `<p class="tvpair-how" data-k="how">Este navegador não consegue abrir o telão. Tente outro navegador nesta TV.</p>`}
     ${ok && !up && TVC.R && Date.now() - (TV.t0 || 0) > 12000 ? `<p class="tvpair-note" data-k="slow">Ainda conectando ao servidor do telão… confira a internet da TV</p>` : ''}
     ${TV.note ? `<p class="tvpair-note" data-k="note">${esc(TV.note)}</p>` : ''}
-    <p class="tvpair-eng" data-k="eng">${esc(tvEngine())}</p>`};
+    `};
 }
 function tvEngine(){ const u = navigator.userAgent, c = u.match(/Chrom(?:e|ium)\/(\d+)/), w = u.match(/Web0S|webOS/i); return (w ? 'webOS · ' : '') + (c ? 'Chromium ' + c[1] : (u.match(/Version\/(\d+)[^ ]* Safari/) ? 'Safari ' + RegExp.$1 : 'navegador')) + (GAPF ? ' · compat' : '') + (CMIX.on ? '+' : ''); }
 function tvFreeScene(){
@@ -7362,6 +7496,7 @@ setInterval(() => {
     hostSend({k:'ping', t: Date.now()});
     if (NET.mode === 'online' && NET.hostSeen && Date.now() - NET.hostSeen > 22000) guestDropped(NET.code);
   }
+  if (NET.role === 'host'){ const tp = tvPeers(); if (tp.length){ const hb = {k:'tvhb', sig: tvSig()}; tp.forEach(pe => pe.send(hb)); } }
   if (NET.role === 'host' && NET.mode === 'online'){
     for (const [k, pe] of NET.peers) if (pe.open && pe.card && pe.seen && Date.now() - pe.seen > 40000){ pe.open = false; balloon(pe.card, 'leave'); pushRoster(); }
   }
@@ -7957,8 +8092,10 @@ async function nvGuestRead(code){
 }
 nv.addEventListener('input', e => { if (e.target.id === 'tvVol'){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {vol: +e.target.value}); save(); clearTimeout(nv._vt); nv._vt = setTimeout(tvCfgSend, 120); } });
 nv.addEventListener('change', e => { if (e.target.id === 'tvVol') tvCfgSend(); });
+nv.addEventListener('toggle', e => { if (e.target.id === 'tvMore') tvMoreOpen = e.target.open; }, true);
 nv.addEventListener('click', e => {
   const sv = e.target.closest('[data-tvc] button'); if (sv){ const k = sv.parentNode.dataset.tvc, v = sv.dataset.v; tvCtlSet(k, /^\d+$/.test(v) ? +v : v); sfx('ui'); return; }
+  const ts = e.target.closest('[data-tvs]'); if (ts){ const k = ts.dataset.tvs, c = tvCfg(), d = +ts.dataset.d; tvCtlSet(k, k === 'safe' ? Math.max(0, Math.min(10, c.safe + d)) : Math.max(70, Math.min(150, c.size + d * 5))); sfx('ui'); return; }
   const tt = e.target.closest('[data-tvt]'); if (tt){ tvCtlSet(tt.dataset.tvt, tvCfg()[tt.dataset.tvt] ? 0 : 1); sfx('ui'); return; }
   const b = e.target.closest('[data-nv]'); if (!b) return;
   const a = b.dataset.nv;
@@ -7968,6 +8105,7 @@ nv.addEventListener('click', e => {
   if (a === 'go') joinRoomOnline($('#nvCode').value);
   if (a === 'tvtab'){ const w = window.open(tvLink(NET.code), 'lousa-telao'); if (!w) toast('O navegador bloqueou a aba. Use Copiar link'); else toast('Telão aberto. Agora transmita aquela aba'); return; }
   if (a === 'tvreload'){ for (const pe of tvPeers()) pe.send({k:'tvreload'}); toast('Recarregando o telão…'); return; }
+  if (a === 'tvsync'){ const ps = tvPeers(); if (!ps.length) return; ps.forEach(pe => tvFull(pe)); if (TVR.R) TVR.R.kick(); toast('Telão sincronizado'); return; }
   if (a === 'tvbye'){ for (const pe of tvPeers()){ pe.send({k:'tvbye'}); const p2 = pe; setTimeout(() => { p2.open = false; for (const [k, o] of NET.peers) if (o === p2) NET.peers.delete(k); pushRoster(); }, 600); } toast('Telão desligado'); setTimeout(() => { if (NV.mode === 'tv') openTvPair(); }, 800); return; }
   if (a === 'tvlink'){ const l = tvLink(NET.code); try{ navigator.clipboard.writeText(l).then(() => toast('Link do telão copiado'), () => toast(l)); }catch(_){ toast(l); } return; }
   if (a === 'copylink'){ const l = roomLink(NET.code); try{ navigator.clipboard.writeText(l).then(() => toast('Link copiado'), () => toast(l)); }catch(_){ toast(l); } }
@@ -8837,22 +8975,25 @@ function rsBotThink(b, g){
   }
 }
 /* ---- Telão ---- */
+const TV_I = {pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', ask:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'};
 function tvRabiscoScene(){
   const ph = G.phase;
   if (ph === 'setup') return tvLounge('rabisco');
   if (ph === 'bag'){
     const all = gPlayers().map(r => r.id), total = Object.values(G.bag || {}).reduce((t, l) => t + l.length, 0), want = all.length * G.cfg.bagN;
     return {k:'rsbag', t:'Saco preto', s:'cada um coloca as suas palavras', cls:'sc-write', h:`<div class="tvrs-bag" data-k="bag"><span class="tvrs-bagi">${svg(RS_I.bag, 1.4)}</span><b data-flash>${total}</b><small>de ${want} palavras no saco</small></div>
-      <div class="tvw-grid" data-k="grid" data-list style="--n:${all.length}">${all.map((id, i) => { const ok = (G.bagOk || {})[id], k = (G.bag[id] || []).length;
-      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : `${k} de ${G.cfg.bagN}`}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
+      ${tvPriv() ? tvAnon(all.length, all.filter(id => (G.bagOk || {})[id]).length) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(all.length)}">${all.map((id, i) => { const ok = (G.bagOk || {})[id] && !tvPriv(), k = (G.bag[id] || []).length;
+      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}${tvSaySlot(id, ok ? 'pronto!' : tvPriv() ? 'pensando…' : `${k} de ${G.cfg.bagN}`)}</div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
   if (ph === 'deal' || ph === 'step'){
     const ids = G.order, dr = ph === 'step' && G.step % 2 === 1, isDeal = ph === 'deal';
     const dn = id => isDeal ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id], cnt = ids.filter(dn).length;
     return {k:'rs' + ph + G.round + '.' + (G.step || 0), t: isDeal ? `Rodada ${G.round}` : dr ? 'Desenhem!' : 'Adivinhem!', s: isDeal ? (G.cfg.src === 'cards' ? 'cada um tira uma carta e digita a palavra' : 'cada um olha a sua palavra em segredo') : `página ${G.step} de ${G.S}`, cls:'sc-write', h:`
       <div class="tvw-top" data-k="top" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${cnt}</b><span>de ${ids.length} ${cnt === 1 ? 'pronto' : 'prontos'}</span></div></div>
-      <div class="tvw-grid" data-k="grid" data-list style="--n:${ids.length}">${ids.map((id, i) => { const ok = dn(id);
-        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…'}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
+      ${isDeal ? '' : `<div class="tvrs-steps" data-k="steps" data-list>${Array.from({length: G.S}, (_, i) => { const n = i + 1, dw = n % 2 === 1;
+        return `<span class="${n < G.step ? 'past' : n === G.step ? 'cur' : ''}" data-k="s${n}" style="--i:${i}">${svg(dw ? TV_I.pen : TV_I.ask, 2)}</span>`; }).join('<i></i>')}</div>`}
+      ${tvPriv() ? tvAnon(ids.length, ids.filter(dn).length) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(ids.length)}">${ids.map((id, i) => { const ok = dn(id) && !tvPriv();
+        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}${tvSaySlot(id, ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…')}</div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
   if (ph === 'reveal'){
     const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];
