@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 105')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 106')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6603,7 +6603,7 @@ function tvBoot(){
     <div class="tv-cal" id="tvCal" hidden aria-hidden="true"><i></i><b></b><span></span></div>
     <footer class="tv-foot"><div class="tv-dock"><button class="tv-snd press" id="tvSnd">${svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', 2)}<span>Ativar som</span></button>
     <button class="tv-snd tv-fs press" id="tvFs" hidden>${svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', 2)}<span>Tela cheia</span></button></div>
-    <div class="tv-link" id="tvLink" role="status"></div></footer>`;
+    <div class="tv-say" id="tvSay" aria-live="polite"></div><div class="tv-link" id="tvLink" role="status"></div></footer>`;
   document.body.appendChild(el);
   const unlock = () => { TV.snd = true; ac(); $('#tvSnd').hidden = true; tvApplyCfg(); };
   $('#tvSnd').addEventListener('click', unlock);
@@ -6685,7 +6685,7 @@ function tvMsg(m){
   if (m.k === 'tvhb'){ if (m.sig !== tvSig() && Date.now() - (TV.syncAt || 0) > 6000){ TV.syncAt = Date.now(); nlog('tv-resync', m.sig + ' != ' + tvSig()); hostSend({k:'tvsync'}); } return true; }
   if (m.k === 'tvbye'){ setTimeout(() => { guestLost('', false); clearSess(); TV.note = 'O anfitrião desligou este telão.'; tvSoon(); }, 50); return true; }
   if (m.k === 'react'){ tvReact(m.id, m.e); return true; }
-  if (m.k === 'act'){ tvBubble(m.id, m.s); return true; }
+  if (m.k === 'act'){ tvSay(m.id, m.s); return true; }
   if (m.k === 'tvp'){ TV.prog = m.p; return true; }
   if (m.k === 'lock' || m.k === 'spect' || m.k === 'fishmsg' || m.k === 'unveil') return true;
   if (m.k === 'collect'){ NET.phase = 'revealed'; return true; }
@@ -6887,29 +6887,34 @@ function tvPhrase(id, s, r){
   }
   return phraseFor(id, s) || pick(PHRASES[s][0]);
 }
-function tvBubble(id, s){
+/* atividade da mesa vira frase: dentro da carta da pessoa (no lugar do status) ou, sem carta, na faixa "Ao vivo" do rodapé. Nada flutua sobre o jogo */
+function tvSay(id, s){
   const r = NET.roster.find(x => x.id === id); if (!r || !PHRASES[s] || !TV_SAY[s] || !TV.el || (TV.cfg && TV.cfg.rx === 0)) return;
   if (tvPriv() && TV_ACT[s]) return;
   if (!tvActOk(s)) return;
-  // atividade é frequente: no máximo 3 balões na tela e um novo a cada 1,5 s, para não cobrir o jogo
-  if (TV_ACT[s]){ const nw = Date.now(); if (nw - (TV.bubAt || 0) < 1500 || TV.el.querySelectorAll('#tvFx .tv-bub').length >= 3) return; TV.bubAt = nw; }
-  (TV.say || (TV.say = {})); const k = id + s, now = Date.now();
-  if (TV_SAY[s] > 1 && now - (TV.say[k] || 0) < TV_SAY[s]) return; TV.say[k] = now;
-  const box = $('#tvFx'), p = tvAnchor(id), b = document.createElement('div');
-  // balões ao mesmo tempo sobem em degraus para não cobrir um ao outro
-  const up = box.querySelectorAll('.tv-bub').length % 3;
-  b.className = 'tv-bub'; b.dataset.id = id; b.dataset.up = up; tvBubPlace(b, p);
+  const now = Date.now();
+  if (TV_ACT[s] && now - (TV.sayAt || 0) < 1200) return;
+  (TV.say || (TV.say = {})); const k = id + s;
+  if (TV_SAY[s] > 1 && now - (TV.say[k] || 0) < TV_SAY[s]) return;
+  TV.say[k] = now; TV.sayAt = now;
   const txt = tvPhrase(id, s, r);
-  b.innerHTML = `<span class="tv-bub-av">${tvAv(id)}</span><span><b>${esc(r.name || 'Jogador')}</b> ${esc(txt)}</span>`;
-  box.appendChild(b); setTimeout(() => b.remove(), 3200);
-  tvBubFollow();
+  const card = [...TV.el.querySelectorAll('.tvw[data-k] .tvw-st')].some(e => e.closest('.tvw').dataset.k === id);
+  if (card){
+    (TV.says || (TV.says = {}))[id] = {t: txt, seq: ++TV.sayN || (TV.sayN = 1), until: now + 5500};
+    setTimeout(tvSoon, 5600); tvSoon();
+  } else {
+    TV.feed = {id, t: txt, seq: (TV.feedN = (TV.feedN || 0) + 1)};
+    const box = $('#tvSay'); if (!box) return;
+    box.innerHTML = `<span class="tv-say-in" data-s="${TV.feed.seq}"><span class="tv-say-av">${tvAv(id)}</span><span class="tv-say-tx"><b>${esc(r.name || 'Jogador')}</b> ${esc(txt)}</span></span>`;
+    box.classList.add('on');
+    const q = TV.feed.seq; setTimeout(() => { if (TV.feed && TV.feed.seq === q){ box.classList.remove('on'); TV.feed = null; } }, 5000);
+  }
 }
-/* o balão acompanha a pessoa: se a fila de jogadores muda (alguém entra, a ordem do placar muda), ele vai junto */
-function tvBubPlace(b, p){ const fs = parseFloat(getComputedStyle(TV.el).fontSize); b.style.left = Math.max(120, Math.min(innerWidth - 120, p.x)) + 'px'; b.style.top = (p.y - (+b.dataset.up || 0) * 4.2 * fs) + 'px'; }
-function tvBubFollow(){
-  if (TV.bubRaf) return;
-  const step = () => { const l = TV.el.querySelectorAll('#tvFx .tv-bub'); if (!l.length){ TV.bubRaf = 0; return; } l.forEach(b => { const el = TV.el.classList.contains('nostrip') ? null : [...TV.el.querySelectorAll('#tvStrip .tv-p')].find(x => x.dataset.k === b.dataset.id); if (el){ const r = el.getBoundingClientRect(); tvBubPlace(b, {x: r.left + Math.min(r.width / 2, 40), y: r.top}); } }); TV.bubRaf = requestAnimationFrame(step); };
-  TV.bubRaf = requestAnimationFrame(step);
+/* espaço do status da carta: mostra a frase por alguns segundos e volta ao status */
+function tvSaySlot(id, st){
+  const m = TV.says && TV.says[id];
+  if (m && m.until > Date.now()) return `<span class="tvw-st say on" data-k="sy${m.seq}">${esc(m.t)}</span>`;
+  return `<span class="tvw-st say" data-k="st">${st}</span>`;
 }
 /* ---------- peças das cenas ---------- */
 /* grade de cartas dos jogadores: colunas e linhas certas para a quantidade e o formato da tela (2 a 16+), sem sobrepor */
@@ -6984,7 +6989,7 @@ function tvWriting(title, sub, top){
     <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
     ${tvPriv() ? tvAnon(rs.length, ready) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(rs.length)}">${rs.map((r, i) => { const pv = tvPriv(), live = !pv && !NET.secret && NET.live[r.id], b = tvBadge(r), rd = r.ready && !pv;
       return `<div class="tvw ${rd ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
-        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}<span class="tvw-st">${rd ? 'pronto!' : b ? b.h : 'pensando…'}</span></div>`}
+        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}${tvSaySlot(r.id, rd ? 'pronto!' : b ? b.h : 'pensando…')}</div>`}
         <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${rd ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
 }
 function tvGallery(title, sub){
@@ -8978,7 +8983,7 @@ function tvRabiscoScene(){
     const all = gPlayers().map(r => r.id), total = Object.values(G.bag || {}).reduce((t, l) => t + l.length, 0), want = all.length * G.cfg.bagN;
     return {k:'rsbag', t:'Saco preto', s:'cada um coloca as suas palavras', cls:'sc-write', h:`<div class="tvrs-bag" data-k="bag"><span class="tvrs-bagi">${svg(RS_I.bag, 1.4)}</span><b data-flash>${total}</b><small>de ${want} palavras no saco</small></div>
       ${tvPriv() ? tvAnon(all.length, all.filter(id => (G.bagOk || {})[id]).length) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(all.length)}">${all.map((id, i) => { const ok = (G.bagOk || {})[id] && !tvPriv(), k = (G.bag[id] || []).length;
-      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : tvPriv() ? 'pensando…' : `${k} de ${G.cfg.bagN}`}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
+      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}${tvSaySlot(id, ok ? 'pronto!' : tvPriv() ? 'pensando…' : `${k} de ${G.cfg.bagN}`)}</div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
   if (ph === 'deal' || ph === 'step'){
     const ids = G.order, dr = ph === 'step' && G.step % 2 === 1, isDeal = ph === 'deal';
@@ -8988,7 +8993,7 @@ function tvRabiscoScene(){
       ${isDeal ? '' : `<div class="tvrs-steps" data-k="steps" data-list>${Array.from({length: G.S}, (_, i) => { const n = i + 1, dw = n % 2 === 1;
         return `<span class="${n < G.step ? 'past' : n === G.step ? 'cur' : ''}" data-k="s${n}" style="--i:${i}">${svg(dw ? TV_I.pen : TV_I.ask, 2)}</span>`; }).join('<i></i>')}</div>`}
       ${tvPriv() ? tvAnon(ids.length, ids.filter(dn).length) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(ids.length)}">${ids.map((id, i) => { const ok = dn(id) && !tvPriv();
-        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…'}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
+        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}${tvSaySlot(id, ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…')}</div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
   if (ph === 'reveal'){
     const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];

@@ -1743,9 +1743,6 @@ body.tv .toast{z-index:85}
 .tv-rx{position:absolute;font-style:normal;font-size:4.2em;line-height:1;animation:tvrx var(--dur) cubic-bezier(.2,.7,.3,1) forwards}
 .tv-rx span{display:block;transform:translate(-50%,-50%);filter:drop-shadow(0 .1em .15em rgba(0,0,0,.4))}
 @keyframes tvrx{0%{transform:translate(0,0) scale(.3);opacity:0}12%{transform:translate(calc(var(--dx) * .2),-12vh) scale(1.25) rotate(var(--rot));opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),-70vh) scale(.9) rotate(calc(var(--rot) * -1));opacity:0}}
-.tv-bub{position:absolute;transform:translate(-50%,-100%);margin-top:-.8em;white-space:nowrap;display:flex;align-items:center;gap:.6em;padding:.45em 1.1em .45em .45em;border-radius:99px;background:#f4f1ea;color:#141414;font-size:1.15em;box-shadow:0 .5em 1.5em rgba(0,0,0,.4);animation:tvbub 3.2s cubic-bezier(.3,1.5,.5,1) forwards}
-.tv-bub::after{content:'';position:absolute;left:50%;bottom:-.45em;width:.9em;height:.9em;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:.15em}
-@keyframes tvbub{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}10%{opacity:1;transform:translate(-50%,-100%) scale(1)}85%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-140%)}}
 .tv-foot{position:relative;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:1em;padding:0 1.4em .7em;min-height:2.9em}
 .tv-dock{display:flex;align-items:center;gap:.7em;font-size:.85em}
 .tv-snd{position:relative;z-index:6;display:flex;align-items:center;gap:.5em;padding:.7em 1.1em;border-radius:99px;background:var(--a);color:#141414;font:800 1em var(--uif);box-shadow:0 .4em 1.4em rgba(0,0,0,.4);animation:tvbeat 2.4s ease-in-out infinite}
@@ -2802,7 +2799,6 @@ body.rsink #rsBanner{opacity:.14}
   .tvl-side .tv-big-qr{flex-direction:row;text-align:left}
 }
 
-.tv-bub-av .tv-av{width:2em;height:2em;box-shadow:none}
 
 .tvw.anon .tvw-back{background:repeating-linear-gradient(135deg,transparent 0 1.2em,rgba(255,255,255,.05) 1.2em 2.4em)}
 .tvw-q{font:800 4em/1 'Bricolage Grotesque',var(--uif);color:rgba(255,255,255,.22)}.tvw.anon.ready .tvw-q{color:var(--ok)}
@@ -2819,3 +2815,16 @@ body.rsink #rsBanner{opacity:.14}
 .tvp-st{position:absolute;left:calc(var(--sf) * 1% + 8px);right:calc(var(--sf) * 1% + 8px);bottom:calc(var(--sf) * 1% + 6px);height:9px;border-radius:99px;background:rgba(255,255,255,.18)}
 .tvp em{position:absolute;right:6px;bottom:3px;font:700 9px var(--uif);font-style:normal;color:#3ddc84}.tvp em.slow{color:#ffc53d}.tvp em.bad,.tvp em.off{color:#ff5d6c}
 .tvctl .mstep{display:flex;align-items:center;gap:10px}.tvctl .mstep b{min-width:48px;text-align:center}
+
+/* frase da brincadeira dentro da carta: altura fixa, a carta não muda de tamanho */
+.tvw-st{min-height:3.3em;justify-content:center;text-align:center;line-height:1.15;max-width:100%}
+.tvw-st.on{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;position:relative;padding:.4em .7em;border-radius:.8em;background:#f4f1ea;color:#141414;font-weight:700;animation:tvpop .5s cubic-bezier(.3,1.5,.5,1)}
+.tvw.ready .tvw-st.on{color:#141414}
+@keyframes tvpop{0%{opacity:0;transform:scale(.6) translateY(.5em)}100%{opacity:1;transform:none}}
+/* faixa "Ao vivo" no rodapé: espaço reservado, sem sobrepor o jogo */
+.tv-say{flex:1;min-width:0;height:2.9em;display:flex;align-items:center;justify-content:center;font-size:.95em}
+.tv-say-in{display:none;align-items:center;gap:.6em;max-width:100%;padding:.3em 1.1em .3em .3em;border-radius:99px;background:#f4f1ea;color:#141414;box-shadow:0 .4em 1.2em rgba(0,0,0,.35)}
+.tv-say.on .tv-say-in{display:flex;animation:tvpop .5s cubic-bezier(.3,1.5,.5,1)}
+.tv-say-av .tv-av{width:2em;height:2em;box-shadow:none}
+.tv-say-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (orientation:portrait){.tv-foot{flex-wrap:wrap}.tv-say{order:-1;flex:1 0 100%}}
