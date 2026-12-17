@@ -2828,3 +2828,11 @@ body.rsink #rsBanner{opacity:.14}
 .tv-say-av .tv-av{width:2em;height:2em;box-shadow:none}
 .tv-say-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (orientation:portrait){.tv-foot{flex-wrap:wrap}.tv-say{order:-1;flex:1 0 100%}}
+
+/* Conexões na TV: o palco do celular, ampliado ao lado do par grande */
+.tvcx-row{display:flex;align-items:center;justify-content:center;gap:4em}
+.tvcx-pair{display:flex;flex-direction:column;align-items:center;gap:1em;min-width:14em}
+.tvcx-st{font:800 1.6em var(--uif);color:var(--a)}.tvcx-st::first-letter{text-transform:uppercase}.tvcx-pair .tvx-pair{font-size:1.3em}
+.tvcx-box{position:relative;flex:none}
+.tvcxp{position:absolute;left:0;top:0;right:auto;bottom:auto;width:400px;height:440px;z-index:1;animation:none;background:transparent;transform-origin:0 0;transform:scale(var(--tvk,1));--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.03);--line:rgba(255,255,255,.12);--tx:#f4f1ea;--tx2:rgba(244,241,234,.7);--tx3:rgba(244,241,234,.5)}
+.tvcxp .cxrv{height:100%}
