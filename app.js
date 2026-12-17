@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 111')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 112')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -7182,7 +7182,7 @@ function tvConReveal(){
   const nx = (c.ord || [])[c.ri];
   const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
-      <div class="tvcxt"><div class="tvcxt-pair">${tvPair(c.pi)}</div><b class="tvcxt-st" id="tvcxSt">${st}</b></div>
+      <div class="tvcxt">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
       <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div></div>
       <div class="tvcxr"><div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div><div class="cxlist" id="cxList"></div></div></div><div class="cxfx" id="cxFx"></div></div>`;
   return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', sm:true, h:`
