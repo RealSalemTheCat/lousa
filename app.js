@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 106')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 107')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6355,7 +6355,7 @@ function mqConn(url, h){
     ws.onerror = () => { try{ ws.close(); }catch(_){} };
     ws.onclose = () => { clearTimeout(c.to); clearTimeout(c.pw); c.pw = 0; if (c.ws !== ws) return; c.ws = null; const was = c.ok; c.ok = false; if (was) nlog('mq-down', url); later(); };
   }
-  function later(){ if (c.dead) return; clearTimeout(c.rt); c.rt = setTimeout(open, Math.min(20000, 1200 * Math.pow(2, c.fails++))); }
+  function later(){ if (c.dead) return; clearTimeout(c.rt); c.rt = setTimeout(open, Math.min(20000, 500 * Math.pow(2, c.fails++))); }
   // sinal de vida: sem resposta ao ping em 8 s, a conexão está morta (wi-fi da TV caiu, celular dormiu) e abre outra
   const ping = () => { if (!c.ok || c.pw) return; raw(new Uint8Array([0xC0, 0])); c.pw = setTimeout(() => { c.pw = 0; if (c.ws) try{ c.ws.close(); }catch(_){} }, 8000); };
   c.pi = setInterval(ping, 12000);
@@ -6482,7 +6482,7 @@ function tvcIn(t, b){
     return;
   }
   const P = TV.pair;
-  if (P && t === 'p/' + P.code) relayOpen(P.k, b).then(o => { if (o && o.k === 'tvgo' && TV.pair === P){ relaySeal(P.k, {k:'tvok'}).then(d => tvcRelay().pub('p/' + P.code + '/a', d)); tvRelayJoin(o); } }).catch(() => {});
+  if (P && t === 'p/' + P.code) relayOpen(P.k, b).then(o => { if (o && o.k === 'tvgo' && TV.pair === P){ relaySeal(P.k, {k:'tvok'}).then(d => tvcRelay().pub('p/' + P.code + '/a', d)); TV.note = 'Telão encontrado. Entrando na sala…'; tvSoon(); tvRelayJoin(o); } }).catch(() => {});
   const S2 = TV.seek;
   if (S2 && t === 'c/' + S2.code + '/a') relayOpen(S2.k, b).then(o => { if (o && o.k === 'tvgo' && TV.seek === S2) tvRelayJoin(o); }).catch(() => {});
 }
@@ -6526,7 +6526,7 @@ function tvSeek(code){
     if (TV.seek !== S2) return;
     S2.k = k; const R = tvcRelay(); R.sub('c/' + code + '/a');
     const ask = () => relaySeal(k, {k:'seek'}).then(d => R.pub('c/' + code, d));
-    ask(); S2.iv = setInterval(() => { if (++S2.n > 12){ tvSeekEnd(); TV.note = `Não achei a sala ${code}. Confira o código e se o celular de quem criou está com o app aberto`; tvSoon(); return; } ask(); }, 2000);
+    ask(); S2.iv = setInterval(() => { if (++S2.n > 56){ tvSeekEnd(); TV.note = `Não achei a sala ${code}. Confira o código e se o celular de quem criou está com o app aberto`; tvSoon(); return; } if (S2.n <= 12 || S2.n % 4 === 0) ask(); }, 500);
   });
 }
 function tvSeekEnd(){ const S2 = TV.seek; if (!S2) return; TV.seek = null; clearInterval(S2.iv); if (TVC.R) TVC.R.unsub('c/' + S2.code + '/a'); }
@@ -6570,10 +6570,11 @@ function tvPairHost(pc){
     const send = P.send = () => { if (!TVR.R || !TVR.id || TVR.pair !== P){ return; } relaySeal(k, tvGo()).then(d => TVR.R && TVR.R.pub('p/' + pc, d)); };
     const wait = setInterval(() => { if (TVR.pair !== P){ clearInterval(wait); return; } if (TVR.R){ clearInterval(wait); TVR.R.sub('p/' + pc + '/a'); send(); } }, 200);
     P.iv = setInterval(() => {
-      if (++P.n > 40){ if (!P.ok) say(TVR.R && TVR.R.ok() ? `Não achei o telão ${pc}. Confira as letras na TV e se ela está com o endereço aberto` : 'Sem acesso ao servidor do telão. Confira a internet deste celular'); tvPairStop(); return; }
-      if (P.n === 6 && TVR.R && !TVR.R.ok()) say('Conectando ao servidor do telão…');
-      send();
-    }, 1000);
+      // no começo tenta a cada 300 ms (a TV já está esperando); depois a cada ~1 s
+      if (++P.n > 150){ if (!P.ok) say(TVR.R && TVR.R.ok() ? `Não achei o telão ${pc}. Confira as letras na TV e se ela está com o endereço aberto` : 'Sem acesso ao servidor do telão. Confira a internet deste celular'); tvPairStop(); return; }
+      if (P.n === 20 && TVR.R && !TVR.R.ok()) say('Conectando ao servidor do telão…');
+      if (P.n <= 12 || P.n % 3 === 0) send();
+    }, 300);
   });
 }
 function tvPairStop(){ const P = TVR.pair; if (!P) return; TVR.pair = null; clearInterval(P.iv); if (TVR.R) TVR.R.unsub('p/' + P.code + '/a'); }
@@ -7015,11 +7016,11 @@ function tvPairScene(){
   return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
     <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco'].map(m => `<div class="tvpair-g"><div class="tvpair-ar"><div class="tv-art">${loungeArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
     <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Conexões e Rabisco Sem Fio na tela grande</span></div>
-    ${ok ? `<div class="tvpair-code" data-k="code${P && up ? P.code : ''}">${P && up ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
+    ${ok ? `<div class="tvpair-code" data-k="code${P ? P.code : ''}">${P ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
     <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
     : `<p class="tvpair-how" data-k="how">Este navegador não consegue abrir o telão. Tente outro navegador nesta TV.</p>`}
-    ${ok && !up && TVC.R && Date.now() - (TV.t0 || 0) > 12000 ? `<p class="tvpair-note" data-k="slow">Ainda conectando ao servidor do telão… confira a internet da TV</p>` : ''}
+    ${ok && !up && TVC.R ? `<p class="tvpair-note" data-k="slow">${Date.now() - (TV.t0 || 0) > 12000 ? 'Ainda conectando ao servidor do telão… confira a internet da TV' : 'Conectando ao servidor do telão…'}</p>` : ''}
     ${TV.note ? `<p class="tvpair-note" data-k="note">${esc(TV.note)}</p>` : ''}
     `};
 }

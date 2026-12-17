@@ -79,6 +79,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Painel do celular (escolha 1B)**: prévia da TV no topo (cena atual vem em `tvst`: `t`, `s`, `g`), margem e tamanho por − / +, som e esconder andamento à vista, o resto em "Mais ajustes".
 - **Esconder andamento (escolha 2B)**: `tvAnon(n, feitos)` mostra cartas viradas sem rosto nem nome que acendem conforme a mesa termina; na corrida (`tvRace`) viram pontinhos.
 - **Atividade na TV (v106)**: `tvSay` mostra escrevendo, desenhando e apagando (só na lousa livre, na escrita do Segue o Fluxo e nos passos do Rabisco; nunca com esconder andamento). Com carta da pessoa na tela a frase ocupa o lugar do status da carta (`tvSaySlot`, altura fixa, 5,5 s); sem carta vai para a faixa `#tvSay` no rodapé. Nada flutua sobre o jogo. As frases são as de `PHRASES` mais `tvPhrase`; frase nova de balão: ponha em `PHRASES`, vale para celular e TV.
+- **Pareamento rápido (v107)**: o anfitrião tenta enviar o `tvgo` a cada 300 ms no começo, a busca por código da sala pergunta a cada 500 ms, a TV mostra as 4 letras assim que a página abre e o MQTT reconecta com espera curta (500 ms × 2ⁿ). `tests/tv-pareio.js` mede o pareamento com um broker MQTT local (veja o comentário no arquivo); com 250 ms por salto ficou em ~1 s. O que sobra de demora real é a rede dos brokers públicos.
 - Mockup das decisões: `mockups/telao-decisoes.html`.
 
 ## Laboratório (para ver animações sem jogar)
