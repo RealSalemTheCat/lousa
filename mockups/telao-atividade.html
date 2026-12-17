@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Telão: onde ficam as mensagens da brincadeira</title>
+<style>
+:root{--tx:#f4f1ea;--tx2:#c9c4ba;--tx3:#8d8a84;--accent:#ffad2a;--ok:#3ddc84;--line:rgba(255,255,255,.12);--panel:rgba(255,255,255,.06);--uif:system-ui,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:var(--tx);font:500 15px/1.4 var(--uif);padding:24px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:34px}
+h1{font:800 26px/1.1 var(--uif)}h2{font:800 19px/1.1 var(--uif)}
+.sec{width:min(1000px,100%);display:flex;flex-direction:column;gap:10px}
+.sec > p{color:var(--tx2);max-width:780px}
+.sec h2 i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#1a1205;margin-right:8px;font-size:15px}
+/* TV 16:9 fixa em 960x540: tudo em px */
+.tv{width:960px;max-width:100%;height:540px;border-radius:12px;border:3px solid #26262b;background:radial-gradient(circle at 15% 0,#0f2f4a,#0b0a10 62%);position:relative;overflow:hidden;font-size:13px;display:flex;flex-direction:column;padding:18px 26px 14px;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;height:46px;flex:none}
+.brand{font:800 17px var(--uif)}.brand b{font-size:10px;letter-spacing:.08em;padding:4px 9px;border-radius:99px;background:rgba(63,182,255,.2);color:#3fb6ff;margin-left:8px}
+.ttl{text-align:center}.ttl b{display:block;font:800 26px/1 var(--uif)}.ttl span{color:var(--tx3);font-size:12px}
+.qr{width:150px;height:46px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 8px}.qr i{width:32px;height:32px;border-radius:5px;background:#fff}.qr b{font:800 20px var(--uif);letter-spacing:.08em}
+.body{flex:1;min-height:0;display:flex;gap:16px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.cnt{text-align:center;flex:none;height:56px}.cnt b{font:800 34px/1 var(--uif);color:#3fb6ff}.cnt span{margin-left:8px;color:var(--tx3)}
+.grid{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center}
+.card{width:112px;height:150px;border-radius:12px;border:2px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 14%,#15141c);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.card .bk{flex:1;display:grid;place-items:center}
+.av{width:50px;height:50px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #0b0a10}
+.card .nm{height:28px;display:grid;place-items:center;background:rgba(0,0,0,.28);font-weight:800;font-size:13px}
+.card.ok{border-color:var(--ok)}.card.ok::after{content:'';position:absolute;top:6px;right:6px;width:16px;height:16px;border-radius:50%;background:var(--ok)}
+.strip{height:40px;flex:none;display:flex;gap:8px;justify-content:center}
+.strip span{display:flex;align-items:center;gap:6px;padding:0 12px 0 5px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:12px}
+.strip span i{width:26px;height:26px;border-radius:50%;background:var(--c)}
+.foot{display:flex;justify-content:space-between;color:var(--tx3);font-size:11px;flex:none;height:14px}
+/* A: coluna lateral */
+.rail{width:252px;flex:none;border-radius:14px;background:var(--panel);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}
+.rail h4{font:800 11px var(--uif);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);display:flex;align-items:center;gap:6px;height:16px;flex:none}
+.rail h4 i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.slot{height:58px;flex:none;display:flex;align-items:center;gap:9px;padding:0 10px 0 7px;border-radius:12px;background:rgba(255,255,255,.07)}
+.slot .av{width:34px;height:34px;flex:none;box-shadow:none}
+.slot p{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slot p b{display:block}
+.slot.o1{opacity:.7}.slot.o2{opacity:.5}.slot.o3{opacity:.32}.slot.o4{opacity:.2}
+.slot.new{background:#f4f1ea;color:#141414}
+/* B: faixa */
+.band{height:62px;flex:none;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 14px}
+.band .big{display:flex;align-items:center;gap:12px;flex:none;width:380px;padding:6px 16px 6px 8px;border-radius:99px;background:#f4f1ea;color:#141414;font-size:15px;height:46px}
+.band .big .av{width:34px;height:34px;box-shadow:none}.band .big span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .old{flex:1;min-width:0;display:flex;gap:8px;overflow:hidden}
+.band .old span{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 4px;border-radius:99px;background:rgba(255,255,255,.07);font-size:11.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .old .av{width:24px;height:24px;flex:none;box-shadow:none}
+.band .lb{font:800 10px var(--uif);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);flex:none;display:flex;align-items:center;gap:6px}.band .lb i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+/* C: dentro da carta */
+.card.c{height:188px;width:118px}
+.say{height:56px;flex:none;margin:0 6px 6px;padding:5px 8px;border-radius:9px;background:#f4f1ea;color:#141414;font-size:11.5px;font-weight:700;line-height:1.15;display:flex;align-items:center;text-align:center;justify-content:center;position:relative}
+.say::before{content:'';position:absolute;top:-5px;left:50%;width:10px;height:10px;background:#f4f1ea;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.say.idle{background:transparent;color:var(--tx3);font-weight:500}.say.idle::before{display:none}
+.say span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pros{color:var(--tx2);font-size:13.5px;max-width:780px}
+</style>
+</head>
+<body>
+<h1>Telão: onde ficam as mensagens da brincadeira</h1>
+<p style="color:var(--tx2);max-width:780px;text-align:center">Nos três jeitos, as mensagens têm um lugar reservado de tamanho fixo. Nada flutua por cima do jogo e nada muda de tamanho quando chega mensagem. Me diga a letra (e se quiser, combine duas).</p>
+
+<section class="sec"><h2><i>A</i>Coluna "Ao vivo" na direita</h2>
+<p>Um painel fixo com 5 espaços. A mensagem nova entra no topo, as antigas descem e esmaecem. Mostra o histórico recente da brincadeira.</p>
+<div class="tv">
+  <div class="top"><div class="brand">Lousa<b>SEGUE O FLUXO</b></div><div class="ttl"><b>Rodada 1</b><span>escreva o que a maioria vai escrever</span></div><div class="qr"><i></i><b>4821</b></div></div>
+  <div class="body"><div class="main"><div class="cnt"><b>2</b><span>de 7 prontos</span></div>
+    <div class="grid"><div class="card" style="--c:#ffad2a"><div class="bk"><div class="av"></div></div><div class="nm">Jogador 1</div></div><div class="card ok" style="--c:#ff5470"><div class="bk"><div class="av"></div></div><div class="nm">Ana</div></div><div class="card" style="--c:#7a6cff"><div class="bk"><div class="av"></div></div><div class="nm">Beto</div></div><div class="card" style="--c:#3ddc84"><div class="bk"><div class="av"></div></div><div class="nm">Caju</div></div><div class="card" style="--c:#9aa7bd"><div class="bk"><div class="av"></div></div><div class="nm">Duda</div></div><div class="card ok" style="--c:#ff6bb5"><div class="bk"><div class="av"></div></div><div class="nm">Enzo</div></div></div></div>
+    <div class="rail"><h4><i></i>Ao vivo</h4>
+      <div class="slot new" style="--c:#ff6bb5"><div class="av"></div><p><b>Enzo</b>terminou e está se achando</p></div>
+      <div class="slot o1" style="--c:#7a6cff"><div class="av"></div><p><b>Beto</b>destruiu a própria obra de arte</p></div>
+      <div class="slot o2" style="--c:#3ddc84"><div class="av"></div><p><b>Caju</b>olhou o relógio e engoliu seco</p></div>
+      <div class="slot o3" style="--c:#9aa7bd"><div class="av"></div><p><b>Duda</b>está numa fase abstrata</p></div>
+      <div class="slot o4" style="--c:#ff5470"><div class="av"></div><p><b>Ana</b>saiu na frente</p></div></div></div>
+  <div class="strip"><span style="--c:#ffad2a"><i></i>Jogador 1</span><span style="--c:#ff5470"><i></i>Ana</span><span style="--c:#7a6cff"><i></i>Beto</span><span style="--c:#3ddc84"><i></i>Caju</span><span style="--c:#9aa7bd"><i></i>Duda</span><span style="--c:#ff6bb5"><i></i>Enzo</span></div>
+</div></section>
+
+<section class="sec"><h2><i>B</i>Faixa "Ao vivo" acima do rodapé</h2>
+<p>Uma faixa de altura fixa: a mensagem mais recente em destaque, grande, e as 3 anteriores ao lado, pequenas. Fica na largura toda, fácil de ler de longe.</p>
+<div class="tv">
+  <div class="top"><div class="brand">Lousa<b>SEGUE O FLUXO</b></div><div class="ttl"><b>Rodada 1</b><span>escreva o que a maioria vai escrever</span></div><div class="qr"><i></i><b>4821</b></div></div>
+  <div class="main" style="flex:1;min-height:0"><div class="cnt"><b>2</b><span>de 7 prontos</span></div>
+    <div class="grid"><div class="card" style="--c:#ffad2a"><div class="bk"><div class="av"></div></div><div class="nm">Jogador 1</div></div><div class="card ok" style="--c:#ff5470"><div class="bk"><div class="av"></div></div><div class="nm">Ana</div></div><div class="card" style="--c:#7a6cff"><div class="bk"><div class="av"></div></div><div class="nm">Beto</div></div><div class="card" style="--c:#3ddc84"><div class="bk"><div class="av"></div></div><div class="nm">Caju</div></div><div class="card" style="--c:#9aa7bd"><div class="bk"><div class="av"></div></div><div class="nm">Duda</div></div><div class="card ok" style="--c:#ff6bb5"><div class="bk"><div class="av"></div></div><div class="nm">Enzo</div></div><div class="card" style="--c:#3fb6ff"><div class="bk"><div class="av"></div></div><div class="nm">Fafá</div></div></div></div>
+  <div class="band"><span class="lb"><i></i>Ao vivo</span><div class="big" style="--c:#ff6bb5"><div class="av"></div><span><b>Enzo</b> terminou e está se achando</span></div>
+    <div class="old"><span style="--c:#7a6cff"><i class="av"></i>Beto destruiu a própria obra</span><span style="--c:#3ddc84"><i class="av"></i>Caju engoliu seco</span><span style="--c:#9aa7bd"><i class="av"></i>Duda fase abstrata</span></div></div>
+  <div class="strip"><span style="--c:#ffad2a"><i></i>Jogador 1</span><span style="--c:#ff5470"><i></i>Ana</span><span style="--c:#7a6cff"><i></i>Beto</span><span style="--c:#3ddc84"><i></i>Caju</span><span style="--c:#9aa7bd"><i></i>Duda</span><span style="--c:#ff6bb5"><i></i>Enzo</span><span style="--c:#3fb6ff"><i></i>Fafá</span></div>
+</div></section>
+
+<section class="sec"><h2><i>C</i>A mensagem aparece dentro da carta da pessoa</h2>
+<p>Cada carta tem um espaço fixo de duas linhas embaixo. Quando a pessoa faz algo, a frase aparece ali, no estilo de balão, e some depois de alguns segundos. Vários ao mesmo tempo, sem esbarrar. É o mais direto: você vê quem fez o quê olhando para a própria carta. Nas telas sem cartas (corrida da Adedonha, ranking) a frase aparece na linha da pessoa.</p>
+<div class="tv">
+  <div class="top"><div class="brand">Lousa<b>SEGUE O FLUXO</b></div><div class="ttl"><b>Rodada 1</b><span>escreva o que a maioria vai escrever</span></div><div class="qr"><i></i><b>4821</b></div></div>
+  <div class="main" style="flex:1;min-height:0"><div class="cnt"><b>2</b><span>de 7 prontos</span></div>
+    <div class="grid"><div class="card c" style="--c:#ffad2a"><div class="bk"><div class="av"></div></div><div class="say idle"><span>pensando…</span></div><div class="nm">Jogador 1</div></div>
+    <div class="card c ok" style="--c:#ff5470"><div class="bk"><div class="av"></div></div><div class="say"><span>saiu na frente</span></div><div class="nm">Ana</div></div>
+    <div class="card c" style="--c:#7a6cff"><div class="bk"><div class="av"></div></div><div class="say"><span>destruiu a própria obra de arte</span></div><div class="nm">Beto</div></div>
+    <div class="card c" style="--c:#3ddc84"><div class="bk"><div class="av"></div></div><div class="say"><span>olhou o relógio e engoliu seco</span></div><div class="nm">Caju</div></div>
+    <div class="card c" style="--c:#9aa7bd"><div class="bk"><div class="av"></div></div><div class="say idle"><span>escrevendo…</span></div><div class="nm">Duda</div></div>
+    <div class="card c ok" style="--c:#ff6bb5"><div class="bk"><div class="av"></div></div><div class="say"><span>terminou e está se achando</span></div><div class="nm">Enzo</div></div>
+    <div class="card c" style="--c:#3fb6ff"><div class="bk"><div class="av"></div></div><div class="say idle"><span>pensando…</span></div><div class="nm">Fafá</div></div></div></div>
+  <div class="strip"><span style="--c:#ffad2a"><i></i>Jogador 1</span><span style="--c:#ff5470"><i></i>Ana</span><span style="--c:#7a6cff"><i></i>Beto</span><span style="--c:#3ddc84"><i></i>Caju</span><span style="--c:#9aa7bd"><i></i>Duda</span><span style="--c:#ff6bb5"><i></i>Enzo</span><span style="--c:#3fb6ff"><i></i>Fafá</span></div>
+</div></section>
+<p class="pros">Minha sugestão: C nas telas com cartas e A (coluna) nas telas sem cartas, assim cada tela tem um lugar natural para a brincadeira.</p>
+</body>
+</html>
