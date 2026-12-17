@@ -2829,10 +2829,16 @@ body.rsink #rsBanner{opacity:.14}
 .tv-say-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (orientation:portrait){.tv-foot{flex-wrap:wrap}.tv-say{order:-1;flex:1 0 100%}}
 
-/* Conexões na TV: o palco do celular, ampliado ao lado do par grande */
-.tvcx-row{display:flex;align-items:center;justify-content:center;gap:4em}
-.tvcx-pair{display:flex;flex-direction:column;align-items:center;gap:1em;min-width:14em}
-.tvcx-st{font:800 1.6em var(--uif);color:var(--a)}.tvcx-st::first-letter{text-transform:uppercase}.tvcx-pair .tvx-pair{font-size:1.3em}
+/* Conexões na TV: pares grandes no alto, o status logo abaixo e embaixo o "quadro": palco do celular à esquerda, respostas em duas colunas à direita */
+.sc-rev{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em}
+.tvcx-pair{font-size:1.6em}
+.tvcx-st{font:800 1.7em var(--uif);color:var(--a);min-height:1.2em;margin-bottom:.4em}
 .tvcx-box{position:relative;flex:none}
-.tvcxp{position:absolute;left:0;top:0;right:auto;bottom:auto;width:400px;height:440px;z-index:1;animation:none;background:transparent;transform-origin:0 0;transform:scale(var(--tvk,1));--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.03);--line:rgba(255,255,255,.12);--tx:#f4f1ea;--tx2:rgba(244,241,234,.7);--tx3:rgba(244,241,234,.5)}
-.tvcxp .cxrv{height:100%}
+.tvcxp{position:absolute;left:0;top:0;width:900px;height:480px;z-index:1;transform-origin:0 0;transform:scale(var(--tvk,1));--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.03);--line:rgba(255,255,255,.12);--tx:#f4f1ea;--tx2:rgba(244,241,234,.7);--tx3:rgba(244,241,234,.5)}
+.tvcxp .cxrv{height:100%;display:flex;flex-direction:column;align-items:center}
+.tvcxp .cxstage{flex:none;width:400px;margin:0}
+.tvcxp .cxlh{align-self:stretch;padding:14px 6px 6px;justify-content:center;gap:1.6em}
+.tvcxp .cxlist{align-self:stretch;flex:1;padding:4px 0;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px;align-content:flex-start;overflow:hidden}
+.tvcxp .cxlist .empty{flex:1 0 100%}
+.tvcxp .cxg{padding:7px 10px;flex:0 0 calc(33.33% - 6px);box-sizing:border-box}
+.tvcxp .cxlist.many{gap:6px}.tvcxp .cxlist.many .cxg{padding:4px 8px}

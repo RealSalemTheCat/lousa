@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 108')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 109')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -7172,20 +7172,20 @@ function tvConScene(){
   return {k:'w', t:'Conexões', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
 /* revelação: o palco é o MESMO do celular (cxRvSync dirige carta, carimbos, match, voto e lista), só ampliado; a TV põe o par grande ao lado */
-const TV_CXW = 400, TV_CXH = 440;
+const TV_CXW = 900, TV_CXH = 480;
 function tvConReveal(){
-  const c = G, gs = c.groups || [], cur = c.cur;
-  const k = Math.max(.7, Math.min((innerHeight * .62) / TV_CXH, (innerWidth * .4) / TV_CXW)).toFixed(3);
-  const st = cur ? (cur.st === 'vote' ? 'votação' : cur.st === 'match' ? 'match' : cur.st === 'verdict' ? (cur.ok ? 'vale' : 'não vale') : 'revelando') : c.pend ? 'par fechado' : 'vez de ' + (tvNm((c.ord || [])[c.ri]) || '…');
+  const c = G, cur = c.cur;
+  const k = Math.max(.7, Math.min((innerHeight * .66) / TV_CXH, (innerWidth * .7) / TV_CXW)).toFixed(3);
+  const nx = (c.ord || [])[c.ri];
+  const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div></div>
       <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
       <div class="cxlist" id="cxList"></div></div><div class="cxfx" id="cxFx"></div></div>`;
   return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', h:`
-    <div class="tvcx-row" data-k="row" data-list>
-      <div class="tvcx-pair" data-k="pair${c.pi}"><div class="tvx-pair" data-k="pp">${tvPair(c.pi)}</div><b class="tvcx-st" data-k="st">${st}</b></div>
-      <div class="tvcx-box" data-k="bx${c.round}-${c.pi}" data-keep style="--tvk:${k};width:${(TV_CXW * k).toFixed(0)}px;height:${(TV_CXH * k).toFixed(0)}px">${panel}</div>
-    </div>`};
+    <div class="tvx-pair tvcx-pair" data-k="pair${c.pi}">${tvPair(c.pi)}</div>
+    <b class="tvcx-st" data-k="st">${st}</b>
+    <div class="tvcx-box" data-k="bx${c.round}-${c.pi}" data-keep style="--tvk:${k};width:${(TV_CXW * k).toFixed(0)}px;height:${(TV_CXH * k).toFixed(0)}px">${panel}</div>`};
 }
 /* depois de cada redesenho da TV: mede a ampliação e deixa o código do celular dirigir o palco */
 function tvCxPost(root){
@@ -7193,6 +7193,7 @@ function tvCxPost(root){
   if (!p || !G || G.mode !== 'con' || G.phase !== 'reveal'){ FXK = 1; return; }
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
   try{ cxRvSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
+  const ls = p.querySelector('#cxList'); if (ls) ls.classList.toggle('many', (G.groups || []).length > 10);
 }
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
