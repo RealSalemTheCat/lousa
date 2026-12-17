@@ -76,7 +76,10 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Ajustes do anfitrião** (`tvCfg`, `tvCtlHTML`): som, volume, onde toca o sorteio, tamanho, margem, guia de bordas (`cal`), sala de espera x quadros, esconder andamento (`priv`), rodapé (`strip`), QR (`qr`), reações (`rx`). Novo ajuste: entra em `tvCfg`, em `tvCtlHTML` e é lido na TV por `TV.cfg`.
 - **Esconder andamento** (`tvPriv()`): a TV mostra só totais; nenhuma cena nova pode mostrar quem terminou, quem digita ou conteúdo escrito/desenhado antes da revelação.
 - **Estabilidade**: a TV manda `tvst` a cada 12 s (tela, motor, conexão); o anfitrião manda `tvhb` com a assinatura da fase (`tvSig`) a cada 6 s e, se a TV está em outra fase, ela pede `tvsync` e o anfitrião reenvia tudo (`tvFull`). O selo `#tvLink` mostra Ao vivo / Reconectando / Sem sinal. Ao voltar de suspensão a TV reconecta a ponte e pede o estado.
-- Decisões visuais pendentes ficam em `mockups/telao-decisoes.html`.
+- **Painel do celular (escolha 1B)**: prévia da TV no topo (cena atual vem em `tvst`: `t`, `s`, `g`), margem e tamanho por − / +, som e esconder andamento à vista, o resto em "Mais ajustes".
+- **Esconder andamento (escolha 2B)**: `tvAnon(n, feitos)` mostra cartas viradas sem rosto nem nome que acendem conforme a mesa termina; na corrida (`tvRace`) viram pontinhos.
+- **Balões na TV**: `tvBubble` mostra também escrevendo, desenhando e apagando (só na lousa livre, na escrita do Segue o Fluxo e nos passos do Rabisco; nunca com esconder andamento). No máximo 3 por vez e 1 a cada 1,5 s. As frases são as de `PHRASES` (escalonam com a insistência, `PANIC` com o relógio acabando, "apagou pela Nª vez") mais comentários de `tvPhrase` (primeiro e último a terminar). Frase nova de balão: ponha em `PHRASES`, vale para celular e TV.
+- Mockup das decisões: `mockups/telao-decisoes.html`.
 
 ## Laboratório (para ver animações sem jogar)
 
@@ -101,6 +104,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
   - `tv.js all`: Telão com todos os jogos.
   - `tv-sizes.js [all|tela]`: Telão em formatos de tela (sem argumento: TV 1080p, o notebook do print e tablet em pé; `all`: 10 formatos, ~20 min) com 11 jogadores; falha se algo sai da tela ou fica fora do centro. `N=14 node tests/tv-sizes.js all` testa mesa maior.
+  - `tv-sync.js`: TV perde mensagem e se corrige; `tv-baloes.js`: balões de atividade e modo esconder andamento.
   - `perf-stop.js`: quadros perdidos no STOP com CPU 4× mais lenta.
 - **Antes de entregar**: rode a bateria e **olhe as imagens** dos quadros importantes (o que o teste não mede, o olho pega). Para animação, capture vários quadros em tempos fixos e monte uma tira.
 - Os avisos de conexão recusada a servidores de sinalização (relays nostr, MQTT) no ambiente de teste são esperados; não são erros do app.

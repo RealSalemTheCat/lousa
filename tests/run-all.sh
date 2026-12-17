@@ -18,4 +18,5 @@ run layers.js
 run tv.js all
 run tv-sizes.js
 run tv-sync.js
+run tv-baloes.js
 exit $fail

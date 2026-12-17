@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 104')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 105')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2997,23 +2997,25 @@ $('#viewer').addEventListener('click', () => { $('#viewer').hidden = true; });
 /* ================= balões de atividade ================= */
 /* frases dos balões: mudam conforme o que a pessoa vem fazendo (começo, insistência, troca de atividade) */
 const PHRASES = {
-  typing:[['começou a escrever','está escrevendo','pegou o lápis','teve uma ideia'],
-          ['continua escrevendo','ainda está escrevendo','não para de digitar','segue firme'],
-          ['está escrevendo um livro, pelo visto','já fez uma redação','vai precisar de mais quadro','digita como se não houvesse amanhã']],
-  drawing:[['começou a desenhar','pegou o pincel','está rabiscando'],
-           ['continua desenhando','caprichando no traço','desenha algo… suspeito'],
-           ['virou Picasso','está fazendo uma obra-prima','não larga esse desenho por nada','jura que isso é um cavalo']],
-  erasing:[['apagou um pedaço','corrigiu alguma coisa','deu uma ajeitada'],
-           ['está apagando bastante','apagou mais um pouco','segue apagando'],
-           ['apagou tudo. De novo.','está apagando as evidências','desistiu e começou do zero']],
-  ready:[['terminou','está pronto','bateu o martelo','finalizou. Alguém mais?','terminou e está se achando']],
-  unready:[['voltou atrás','lembrou de mais uma coisa','pediu mais um minutinho']],
-  join:[['entrou na sala','chegou na festa','apareceu!','chegou chegando']],
-  leave:[['saiu da sala','saiu de fininho','caiu da sala']],
+  typing:[['começou a escrever','está escrevendo','pegou o lápis','teve uma ideia','achou que sabe a resposta','abriu a cabeça e despejou','cravou os dedos no teclado','está tramando algo'],
+          ['continua escrevendo','ainda está escrevendo','não para de digitar','segue firme','escreve e sorri sozinho','está inspirado','tem muito a dizer','digita com ar de gênio'],
+          ['está escrevendo um livro, pelo visto','já fez uma redação','vai precisar de mais quadro','digita como se não houvesse amanhã','entrou em transe criativo','vai pedir folha extra','escreve como quem tem prova']],
+  drawing:[['começou a desenhar','pegou o pincel','está rabiscando','encarou a tela em branco','traçou a primeira linha','tem um plano, aparentemente'],
+           ['continua desenhando','caprichando no traço','desenha algo… suspeito','está sombreando, sim, sombreando','mudou de cor e de ideia','faz careta enquanto desenha'],
+           ['virou Picasso','está fazendo uma obra-prima','não larga esse desenho por nada','jura que isso é um cavalo','está numa fase abstrata','vai pedir exposição no museu','esqueceu que tem prazo']],
+  erasing:[['apagou um pedaço','corrigiu alguma coisa','deu uma ajeitada','pensou melhor','achou um erro','passou a borracha'],
+           ['está apagando bastante','apagou mais um pouco','segue apagando','não está satisfeito','refaz tudo com cara de dúvida','a borracha já está quente'],
+           ['apagou tudo. De novo.','está apagando as evidências','desistiu e começou do zero','destruiu a própria obra de arte','abraçou o caos e apagou','fez um recomeço dramático']],
+  ready:[['terminou','está pronto','bateu o martelo','finalizou. Alguém mais?','terminou e está se achando','entregou e já relaxou','largou o lápis e cruzou os braços','acabou antes do café esfriar']],
+  unready:[['voltou atrás','lembrou de mais uma coisa','pediu mais um minutinho','teve um estalo de última hora','abriu de novo, vai que melhora']],
+  join:[['entrou na sala','chegou na festa','apareceu!','chegou chegando','estava atrasado, mas chegou','entrou com estilo','acabou de pousar na sala']],
+  leave:[['saiu da sala','saiu de fininho','caiu da sala','sumiu no meio da festa','foi buscar um lanche, quem sabe']],
   kick:[['foi removido da sala']],
-  show:[['mostrou a resposta','virou o celular','revelou o quadro']],
-  dispute:[['pediu revisão','não concordou','quer recontar isso aí']],
+  show:[['mostrou a resposta','virou o celular','revelou o quadro','jogou a carta na mesa','não aguentou e mostrou']],
+  dispute:[['pediu revisão','não concordou','quer recontar isso aí','levantou a mão e chamou o juiz','não engoliu essa decisão','quer conversar sobre isso']],
 };
+// quando o relógio está acabando
+const PANIC = {typing:['está em pânico','escreve com a mão tremendo','olhou o relógio e engoliu seco','corre contra o tempo','digita com os olhos fechados'], drawing:['desenha com muita pressa','virou abstrato por falta de tempo','faz o traço mais rápido da vida','rabisca desesperado']};
 const TAILS = {typing:[' com convicção',' a mil por hora',' sem tirar o olho do quadro'], drawing:[' com convicção',' com muita calma',' em silêncio total']};
 const SWITCH = {
   'typing>erasing':['escreveu, pensou melhor e apagou','se arrependeu do que escreveu'],
@@ -3031,6 +3033,8 @@ function phraseFor(id, kind){
   const longPrev = st.n >= 3 ? st.k : null;
   st.n = st.k === kind && now - st.t < 15000 ? st.n + 1 : 1; st.k = kind; st.t = now;
   streak[id] = st;
+  if (PANIC[kind] && TM.run && tmLeft() < 12000 && Math.random() < .55) return pick(PANIC[kind]);
+  if (kind === 'erasing' && st.n >= 4 && Math.random() < .6) return pick([`apagou pela ${st.n}ª vez`, `${st.n} apagadas e nenhuma satisfação`, `já apagou ${st.n} vezes seguidas`]);
   if (kind === 'ready' && longPrev === 'typing' && Math.random() < .6) return 'terminou o textão';
   if (kind === 'ready' && longPrev === 'drawing' && Math.random() < .6) return 'finalizou a obra';
   if (sw && Math.random() < .75) return pick(sw);
@@ -6094,7 +6098,7 @@ function hostAccept(slot){
 function hostMsg(pe, m){
   pe.seen = Date.now();
   if (m.k === 'ping'){ pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
-  if (m.k === 'tvst'){ const a = pe.tvst; pe.tvst = m; if (!a || a.snd !== m.snd || a.eng !== m.eng) tvCtlRefresh(); else tvCtlTick(); return; }
+  if (m.k === 'tvst'){ const a = pe.tvst; pe.tvst = m; if (!a || a.snd !== m.snd || a.eng !== m.eng || a.t !== m.t || a.s !== m.s || a.g !== m.g) tvCtlRefresh(); else tvCtlTick(); return; }
   if (m.k === 'tvsync'){ if (pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('tv-sync', 'pedido'); tvFull(pe); } return; }
   if (m.k === 'hello'){
     // o mesmo aparelho voltando substitui a entrada antiga (e não conta como alguém novo: nada de "entrou" nem de esperar a próxima rodada)
@@ -6256,30 +6260,39 @@ function tvInfo(){
   const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
   return {lv, txt, det, n: ps.length, st};
 }
+let tvMoreOpen = false;
+const tvStep = (k, lb, v, txt) => `<div class="f-row"><span class="f-lb">${lb}</span><div class="mstep"><button class="sbtn press" data-tvs="${k}" data-d="-1" aria-label="Diminuir">−</button><b>${txt}</b><button class="sbtn press" data-tvs="${k}" data-d="1" aria-label="Aumentar">+</button></div></div>`;
+/* prévia da TV: mostra a cena de agora, a moldura da margem e o que está ligado no canto e no rodapé */
+function tvPreviewHTML(c, I){
+  const st = I.st || {}, g = TVG[st.g] || TVG.free, safe = c.safe != null ? c.safe : 2, sz = (c.size || 100) / 100;
+  return `<div class="tvp" style="--a:${g[1]};--sf:${safe};--sz:${sz}">
+    <div class="tvp-m"></div>
+    <div class="tvp-c"><b>${esc(st.t || (I.n ? 'Telão' : 'Sem telão'))}</b><span>${esc(st.s || '')}</span></div>
+    ${c.qr === 0 ? '' : '<i class="tvp-qr"></i>'}${c.strip === 0 ? '' : '<i class="tvp-st"></i>'}
+    <em class="${I.lv}">${I.lv === 'on' ? 'ao vivo' : I.lv === 'off' ? 'sem telão' : 'reconectando'}</em></div>`;
+}
 function tvCtlHTML(){
   const c = tvCfg(), I = tvInfo(), sndOk = tvPeers().some(pe => pe.tvst && pe.tvst.snd);
   const sg = (k, opts) => `<div class="seg" data-tvc="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(c[k]) === String(v))}>${l}</button>`).join('')}</div>`;
   const row = (k, lb, sm) => `<div class="f-row"><span class="f-lb">${lb}${sm ? `<small>${sm}</small>` : ''}</span>${tg(`data-tvt="${k}"`, !!c[k])}</div>`;
   return `<div class="tvctl" id="tvCtl">
+    ${tvPreviewHTML(c, I)}
     <div class="tvctl-st ${I.lv}"><i></i><span><b id="tvStT">${I.txt}</b><small id="tvStD">${esc(I.det) || '&nbsp;'}</small></span><button class="nbtn press" data-nv="tvsync" ${I.n ? '' : 'disabled'}>Sincronizar</button></div>
-    <div class="tvctl-h">Som</div>
+    ${tvStep('safe', 'Margem das bordas', c.safe, c.safe + '%')}
+    ${tvStep('size', 'Tamanho de tudo', c.size, c.size + '%')}
     ${row('snd', 'Som do telão', !c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
-    <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
-    <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
-    ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}
-    <div class="tvctl-h">Imagem</div>
-    <div class="tvctl-lb2">Tamanho de tudo na TV</div>
-    ${sg('size', [['85', 'Menor'], ['100', 'Normal'], ['115', 'Maior'], ['130', 'Enorme']])}
-    <div class="tvctl-lb2">Margem das bordas <small>(se a TV corta os cantos)</small></div>
-    ${sg('safe', [['0', 'Nenhuma'], ['2', 'Pequena'], ['5', 'Média'], ['8', 'Grande']])}
-    ${row('cal', 'Mostrar guia de bordas', 'desenha a moldura na TV por 1 minuto')}
-    <div class="tvctl-h">Durante o jogo</div>
-    <div class="tvctl-lb2">Sem jogo rolando, o telão mostra</div>
-    ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}
     ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
-    ${row('strip', 'Jogadores no rodapé')}
-    ${row('qr', 'Código e QR no canto')}
-    ${row('rx', 'Reações e balões')}
+    <details class="nv-how tvctl-more" id="tvMore" ${tvMoreOpen ? 'open' : ''}><summary>Mais ajustes</summary>
+      <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
+      <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
+      ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}
+      <div class="tvctl-lb">Sem jogo rolando, o telão mostra</div>
+      ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}
+      ${row('cal', 'Mostrar guia de bordas', 'desenha a moldura na TV por 1 minuto')}
+      ${row('strip', 'Jogadores no rodapé')}
+      ${row('qr', 'Código e QR no canto')}
+      ${row('rx', 'Reações e balões')}
+    </details>
     <div class="nv-row"><button class="nbtn press" data-nv="tvreload">Recarregar telão</button><button class="nbtn danger press" data-nv="tvbye">Desligar telão</button></div>
   </div>`;
 }
@@ -6664,7 +6677,7 @@ function tvCal(){
   setTx(e.querySelector('span'), `${innerWidth}×${innerHeight}`);
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
-function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok()}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
+function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
@@ -6751,6 +6764,7 @@ function tvRender(){
   tvLinkTick(); tvCal();
   setHTML($('#tvBrand'), `<span class="tv-logo"><i></i><i></i><i></i></span><b>Lousa</b>${NET.role ? `<span>${G ? g[0] : 'Telão'}</span>` : ''}${NET.role && TV.pair && TVC.R && TVC.R.ok() ? `<em class="tv-pc" title="Letras deste telão">${TV.pair.code}</em>` : ''}`);
   const tk = (sc.t || '') + '|' + (sc.s || ''), tt = $('#tvTitle');
+  if (TV.ttk !== tk){ TV.ttk = tk; const pl = h => { const d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').slice(0, 60); }; TV.ttl = pl(sc.t); TV.sub = pl(sc.s); tvState(); }
   if (tt._k !== tk){ const first = tt._k === undefined; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b>${sc.s ? `<span>${sc.s}</span>` : ''}`; if (!first) tt.animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
   const jc = $('#tvJoin'), link = NET.code ? roomLink(NET.code) : '';
   jc.hidden = !NET.code || !!sc.qr || !NET.role || tc.qr === 0;
@@ -6853,22 +6867,45 @@ function tvReact(id, e){
   box.appendChild(i); setTimeout(() => i.remove(), dur * 1000 + 100);
   tvSnd('pop');
 }
-const TV_SAY = {ready:1, unready:1, join:1, leave:1, show:1, dispute:1};
+// 1 = sempre; número maior = tempo mínimo (ms) entre dois balões da mesma pessoa e do mesmo tipo
+const TV_SAY = {ready:1, unready:1, join:1, leave:1, show:1, dispute:1, typing:9000, drawing:9000, erasing:7000};
+const TV_ACT = {typing:1, drawing:1, erasing:1, ready:1, unready:1};
+// ações do celular que viram balão na TV: a lousa livre e a escrita do Segue o Fluxo mostram tudo; nos outros jogos só quem escreve ou desenha no caderno
+function tvActOk(s){
+  if (!TV_ACT[s]) return true;
+  if (!G) return true;
+  if (G.mode === 'fluxo') return G.phase === 'write';
+  if (G.mode === 'rabisco') return G.phase === 'step';
+  return false;
+}
+/* frase da TV: as dos celulares (que escalonam com a insistência) mais comentários que só fazem sentido com a mesa toda à vista */
+function tvPhrase(id, s, r){
+  if (s === 'ready'){
+    const rs = gPlayers(), n = rs.filter(x => x.ready).length;
+    if (rs.length > 2 && n === 1 && Math.random() < .7) return pick(['foi o primeiro a terminar', 'saiu na frente', 'abriu a vantagem']);
+    if (rs.length > 2 && n >= rs.length && Math.random() < .8) return pick(['foi o último a terminar e a mesa esperou', 'fechou a fila, finalmente', 'chegou em último, mas chegou']);
+  }
+  return phraseFor(id, s) || pick(PHRASES[s][0]);
+}
 function tvBubble(id, s){
   const r = NET.roster.find(x => x.id === id); if (!r || !PHRASES[s] || !TV_SAY[s] || !TV.el || (TV.cfg && TV.cfg.rx === 0)) return;
-  if ((s === 'ready' || s === 'unready') && G && !(G.mode === 'fluxo' && G.phase === 'write')) return;
+  if (tvPriv() && TV_ACT[s]) return;
+  if (!tvActOk(s)) return;
+  // atividade é frequente: no máximo 3 balões na tela e um novo a cada 1,5 s, para não cobrir o jogo
+  if (TV_ACT[s]){ const nw = Date.now(); if (nw - (TV.bubAt || 0) < 1500 || TV.el.querySelectorAll('#tvFx .tv-bub').length >= 3) return; TV.bubAt = nw; }
   (TV.say || (TV.say = {})); const k = id + s, now = Date.now();
   if (TV_SAY[s] > 1 && now - (TV.say[k] || 0) < TV_SAY[s]) return; TV.say[k] = now;
   const box = $('#tvFx'), p = tvAnchor(id), b = document.createElement('div');
   // balões ao mesmo tempo sobem em degraus para não cobrir um ao outro
   const up = box.querySelectorAll('.tv-bub').length % 3;
   b.className = 'tv-bub'; b.dataset.id = id; b.dataset.up = up; tvBubPlace(b, p);
-  b.innerHTML = `<b>${esc(r.name || 'Jogador')}</b> ${esc(pick(PHRASES[s][0]))}`;
+  const txt = tvPhrase(id, s, r);
+  b.innerHTML = `<span class="tv-bub-av">${tvAv(id)}</span><span><b>${esc(r.name || 'Jogador')}</b> ${esc(txt)}</span>`;
   box.appendChild(b); setTimeout(() => b.remove(), 3200);
   tvBubFollow();
 }
 /* o balão acompanha a pessoa: se a fila de jogadores muda (alguém entra, a ordem do placar muda), ele vai junto */
-function tvBubPlace(b, p){ const fs = parseFloat(getComputedStyle(TV.el).fontSize); b.style.left = Math.max(120, Math.min(innerWidth - 120, p.x)) + 'px'; b.style.top = (p.y - (+b.dataset.up || 0) * 3.4 * fs) + 'px'; }
+function tvBubPlace(b, p){ const fs = parseFloat(getComputedStyle(TV.el).fontSize); b.style.left = Math.max(120, Math.min(innerWidth - 120, p.x)) + 'px'; b.style.top = (p.y - (+b.dataset.up || 0) * 4.2 * fs) + 'px'; }
 function tvBubFollow(){
   if (TV.bubRaf) return;
   const step = () => { const l = TV.el.querySelectorAll('#tvFx .tv-bub'); if (!l.length){ TV.bubRaf = 0; return; } l.forEach(b => { const el = TV.el.classList.contains('nostrip') ? null : [...TV.el.querySelectorAll('#tvStrip .tv-p')].find(x => x.dataset.k === b.dataset.id); if (el){ const r = el.getBoundingClientRect(); tvBubPlace(b, {x: r.left + Math.min(r.width / 2, 40), y: r.top}); } }); TV.bubRaf = requestAnimationFrame(step); };
@@ -6881,6 +6918,10 @@ function tvGrid(n){
   const cols = Math.max(1, port ? (n <= 2 ? n : n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5) : (n <= 4 ? n : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 16 ? 8 : 9));
   const rows = Math.ceil(n / cols), cs = rows <= 1 ? 1 : rows === 2 ? .8 : rows === 3 ? .62 : .5;
   return `--n:${n};--cols:${cols};--rows:${rows};--cs:${cs}`;
+}
+/* andamento escondido: cartas viradas sem rosto nem nome; as primeiras acendem conforme a mesa termina, sem dizer quem */
+function tvAnon(n, done){
+  return `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(n)}">${Array.from({length: n}, (_, i) => `<div class="tvw anon ${i < done ? 'ready' : ''}" data-k="a${i}" data-list style="--i:${i};--c:#8d8a96"><div class="tvw-back" data-k="b"><span class="tvw-q">?</span></div>${i < done ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`).join('')}</div>`;
 }
 // com "esconder andamento" a TV só mostra totais: nada de quem terminou, quem está escrevendo ou o que aparece nos quadros
 const tvPriv = () => !!(TV.cfg && TV.cfg.priv);
@@ -6912,7 +6953,7 @@ function tvJoinBig(title){
 function tvRace(n, done){
   const ids = tvIds(), P = TV.prog || {};
   if (tvPriv()){ const d = ids.filter(done).length, t = Math.max(1, ids.length);
-    return `<div class="tv-race tvr-priv" data-k="race" data-list><div class="tvr-all" data-k="all"><div class="tvr-bar"><i style="transform:scaleX(${(d / t).toFixed(3)})"></i></div><b data-flash>${d} de ${ids.length}</b><small>${d === 1 ? 'terminou' : 'terminaram'}</small></div></div>`; }
+    return `<div class="tv-race tvr-priv" data-k="race" data-list><div class="tvr-all" data-k="all"><div class="tvr-pips">${ids.map((_, i) => `<i class="${i < d ? 'on' : ''}"></i>`).join('')}</div><b data-flash>${d} de ${ids.length}</b><small>${d === 1 ? 'terminou' : 'terminaram'}</small></div></div>`; }
   const cnt = id => P[id] != null ? P[id] : G && G.ans && G.ans[id] ? Object.values(G.ans[id]).filter(x => String(x || '').trim()).length : 0;
   return `<div class="tv-race" data-k="race" data-list>${ids.map((id, i) => { const v = Math.min(n, cnt(id)), d = done(id);
     return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 3.2em) - ${d ? 0 : .9}em))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
@@ -6941,10 +6982,10 @@ function tvWriting(title, sub, top){
   const rs = gPlayers(), ready = rs.filter(r => r.ready).length;
   return {k:'write-' + (G ? G.mode + G.round : 'free'), t: title, s: sub, cls:'sc-write', h:`
     <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
-    <div class="tvw-grid" data-k="grid" data-list style="${tvGrid(rs.length)}">${rs.map((r, i) => { const pv = tvPriv(), live = !pv && !NET.secret && NET.live[r.id], b = tvBadge(r), rd = r.ready && !pv;
+    ${tvPriv() ? tvAnon(rs.length, ready) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(rs.length)}">${rs.map((r, i) => { const pv = tvPriv(), live = !pv && !NET.secret && NET.live[r.id], b = tvBadge(r), rd = r.ready && !pv;
       return `<div class="tvw ${rd ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
         ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}<span class="tvw-st">${rd ? 'pronto!' : b ? b.h : 'pensando…'}</span></div>`}
-        <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${rd ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
+        <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${rd ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
 }
 function tvGallery(title, sub){
   const cd = TV.cd && Date.now() - TV.cd < 3300;
@@ -8046,8 +8087,10 @@ async function nvGuestRead(code){
 }
 nv.addEventListener('input', e => { if (e.target.id === 'tvVol'){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {vol: +e.target.value}); save(); clearTimeout(nv._vt); nv._vt = setTimeout(tvCfgSend, 120); } });
 nv.addEventListener('change', e => { if (e.target.id === 'tvVol') tvCfgSend(); });
+nv.addEventListener('toggle', e => { if (e.target.id === 'tvMore') tvMoreOpen = e.target.open; }, true);
 nv.addEventListener('click', e => {
   const sv = e.target.closest('[data-tvc] button'); if (sv){ const k = sv.parentNode.dataset.tvc, v = sv.dataset.v; tvCtlSet(k, /^\d+$/.test(v) ? +v : v); sfx('ui'); return; }
+  const ts = e.target.closest('[data-tvs]'); if (ts){ const k = ts.dataset.tvs, c = tvCfg(), d = +ts.dataset.d; tvCtlSet(k, k === 'safe' ? Math.max(0, Math.min(10, c.safe + d)) : Math.max(70, Math.min(150, c.size + d * 5))); sfx('ui'); return; }
   const tt = e.target.closest('[data-tvt]'); if (tt){ tvCtlSet(tt.dataset.tvt, tvCfg()[tt.dataset.tvt] ? 0 : 1); sfx('ui'); return; }
   const b = e.target.closest('[data-nv]'); if (!b) return;
   const a = b.dataset.nv;
@@ -8934,8 +8977,8 @@ function tvRabiscoScene(){
   if (ph === 'bag'){
     const all = gPlayers().map(r => r.id), total = Object.values(G.bag || {}).reduce((t, l) => t + l.length, 0), want = all.length * G.cfg.bagN;
     return {k:'rsbag', t:'Saco preto', s:'cada um coloca as suas palavras', cls:'sc-write', h:`<div class="tvrs-bag" data-k="bag"><span class="tvrs-bagi">${svg(RS_I.bag, 1.4)}</span><b data-flash>${total}</b><small>de ${want} palavras no saco</small></div>
-      <div class="tvw-grid" data-k="grid" data-list style="${tvGrid(all.length)}">${all.map((id, i) => { const ok = (G.bagOk || {})[id] && !tvPriv(), k = (G.bag[id] || []).length;
-      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : tvPriv() ? 'pensando…' : `${k} de ${G.cfg.bagN}`}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
+      ${tvPriv() ? tvAnon(all.length, all.filter(id => (G.bagOk || {})[id]).length) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(all.length)}">${all.map((id, i) => { const ok = (G.bagOk || {})[id] && !tvPriv(), k = (G.bag[id] || []).length;
+      return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : tvPriv() ? 'pensando…' : `${k} de ${G.cfg.bagN}`}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
   if (ph === 'deal' || ph === 'step'){
     const ids = G.order, dr = ph === 'step' && G.step % 2 === 1, isDeal = ph === 'deal';
@@ -8944,8 +8987,8 @@ function tvRabiscoScene(){
       <div class="tvw-top" data-k="top" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${cnt}</b><span>de ${ids.length} ${cnt === 1 ? 'pronto' : 'prontos'}</span></div></div>
       ${isDeal ? '' : `<div class="tvrs-steps" data-k="steps" data-list>${Array.from({length: G.S}, (_, i) => { const n = i + 1, dw = n % 2 === 1;
         return `<span class="${n < G.step ? 'past' : n === G.step ? 'cur' : ''}" data-k="s${n}" style="--i:${i}">${svg(dw ? TV_I.pen : TV_I.ask, 2)}</span>`; }).join('<i></i>')}</div>`}
-      <div class="tvw-grid" data-k="grid" data-list style="${tvGrid(ids.length)}">${ids.map((id, i) => { const ok = dn(id) && !tvPriv();
-        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…'}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`};
+      ${tvPriv() ? tvAnon(ids.length, ids.filter(dn).length) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(ids.length)}">${ids.map((id, i) => { const ok = dn(id) && !tvPriv();
+        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}<span class="tvw-st">${ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…'}</span></div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
   if (ph === 'reveal'){
     const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];
