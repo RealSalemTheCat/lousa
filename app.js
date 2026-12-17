@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 109')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 110')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6765,6 +6765,7 @@ function tvRender(){
   const gk = G ? G.mode : 'free', g = TVG[gk] || TVG.free, root = TV.el;
   if (root.dataset.g !== gk){ root.dataset.g = gk; root.style.setProperty('--a', g[1]); root.style.setProperty('--a2', g[2]); }
   const tc = TV.cfg || {};
+  root.classList.toggle('stripsm', !!sc.sm);
   root.classList.toggle('nostrip', sc.strip === false || !NET.role || tc.strip === 0);
   tvLinkTick(); tvCal();
   setHTML($('#tvBrand'), `<span class="tv-logo"><i></i><i></i><i></i></span><b>Lousa</b>${NET.role ? `<span>${G ? g[0] : 'Telão'}</span>` : ''}${NET.role && TV.pair && TVC.R && TVC.R.ok() ? `<em class="tv-pc" title="Letras deste telão">${TV.pair.code}</em>` : ''}`);
@@ -7172,20 +7173,21 @@ function tvConScene(){
   return {k:'w', t:'Conexões', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
 /* revelação: o palco é o MESMO do celular (cxRvSync dirige carta, carimbos, match, voto e lista), só ampliado; a TV põe o par grande ao lado */
-const TV_CXW = 900, TV_CXH = 480;
+const TV_CXW = 1240, TV_CXH = 460, TV_CXPW = 520, TV_CXPH = 980;
 function tvConReveal(){
-  const c = G, cur = c.cur;
-  const k = Math.max(.7, Math.min((innerHeight * .66) / TV_CXH, (innerWidth * .7) / TV_CXW)).toFixed(3);
+  const c = G, cur = c.cur, [pa, pb] = CX_PAIRS[c.pi];
+  // telas largas: três colunas; telas em pé: uma coluna (par e status, palco, respostas). O quadro cresce até caber, em qualquer tamanho
+  const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH;
+  const k = Math.max(.5, Math.min((innerHeight * (port ? .66 : .62)) / Hh, (innerWidth * .94) / W)).toFixed(3);
   const nx = (c.ord || [])[c.ri];
   const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
-  const panel = `<div class="tvcxp"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
+  // três colunas de mesmo peso: o par e o status à esquerda, o palco do celular no meio (o herói) e as respostas à direita
+  const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
+      <div class="tvcxl"><div class="tvcxl-pair">${cxChip(pa, 'md')}<span class="cxplus">+</span>${cxChip(pb, 'md')}</div><b class="tvcxl-st" id="tvcxSt">${st}</b></div>
       <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div></div>
-      <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
-      <div class="cxlist" id="cxList"></div></div><div class="cxfx" id="cxFx"></div></div>`;
-  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', h:`
-    <div class="tvx-pair tvcx-pair" data-k="pair${c.pi}">${tvPair(c.pi)}</div>
-    <b class="tvcx-st" data-k="st">${st}</b>
-    <div class="tvcx-box" data-k="bx${c.round}-${c.pi}" data-keep style="--tvk:${k};width:${(TV_CXW * k).toFixed(0)}px;height:${(TV_CXH * k).toFixed(0)}px">${panel}</div>`};
+      <div class="tvcxr"><div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div><div class="cxlist" id="cxList"></div></div></div><div class="cxfx" id="cxFx"></div></div>`;
+  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', sm:true, h:`
+    <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px">${panel}</div>`};
 }
 /* depois de cada redesenho da TV: mede a ampliação e deixa o código do celular dirigir o palco */
 function tvCxPost(root){
@@ -7193,7 +7195,8 @@ function tvCxPost(root){
   if (!p || !G || G.mode !== 'con' || G.phase !== 'reveal'){ FXK = 1; return; }
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
   try{ cxRvSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
-  const ls = p.querySelector('#cxList'); if (ls) ls.classList.toggle('many', (G.groups || []).length > 10);
+  const ls = p.querySelector('#cxList'); if (ls) ls.classList.toggle('many', (G.groups || []).length > 6);
+  const sx = p.querySelector('#tvcxSt'); if (sx){ const cur = G.cur, nx = (G.ord || [])[G.ri]; setTx(sx, cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : G.pend ? 'Par fechado' : nx ? 'Vez de ' + gName(nx) : ''); }
 }
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
