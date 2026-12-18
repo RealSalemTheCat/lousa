@@ -18,6 +18,22 @@ const JOGOS = (process.env.JOGOS || 'pair,lobby,stop,con,fluxo,rs').split(',');
 const FOTOS = process.env.FOTOS !== '0', PAR = +(process.env.PAR || 2);
 const NOMES = ['Maria Eduarda', 'Ana', 'Beto Carvalho', 'Caju', 'Duda', 'Enzo Gabriel', 'Fafá', 'Gui', 'Heloísa', 'Iago', 'Juju', 'Kiko', 'Lara'];
 
+const GAPS = `(() => { const out = {}; const sc = document.querySelector('#tv'); if (!sc) return '';
+  const icons = sc.querySelectorAll('.tv-av, .mav, svg, .tvx-n, .tvk-pos, .pos');
+  for (const ic of icons){ if (ic.closest('svg') !== ic && ic.tagName.toLowerCase() !== 'svg' && ic.closest('svg')) continue;
+    if (ic.tagName.toLowerCase() === 'svg' && ic.parentElement && ic.parentElement.children.length === 1 && ic.parentElement.textContent.trim() === '') { /* ícone dentro de caixa: mede a caixa */ }
+    const box = (ic.tagName.toLowerCase() === 'svg' && ic.parentElement && ic.parentElement.children.length === 1 && !ic.parentElement.textContent.trim()) ? ic.parentElement : ic;
+    const r = box.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue; const cs = getComputedStyle(box); if (cs.visibility === 'hidden') continue;
+    let nx = box.nextElementSibling; while (nx && (!nx.textContent.trim() || getComputedStyle(nx).display === 'none')) nx = nx.nextElementSibling;
+    let txt = null; if (nx) txt = nx; else { const tn = [...box.parentNode.childNodes].slice([...box.parentNode.childNodes].indexOf(box) + 1).find(n => n.nodeType === 3 && n.nodeValue.trim()); if (tn){ const rg = document.createRange(); rg.selectNodeContents(tn); txt = rg; } }
+    if (!txt) continue; const q = txt.getBoundingClientRect(); if (!q.width) continue;
+    if (Math.abs((q.top + q.bottom) / 2 - (r.top + r.bottom) / 2) > r.height * .6) continue; // não está na mesma linha
+    const gap = q.left - r.right, k = (box.parentElement.className.baseVal !== undefined ? '' : String(box.parentElement.className).split(' ')[0]) + '>' + (box.className.baseVal !== undefined ? 'svg' : String(box.className).split(' ')[0]);
+    const ratio = +(gap / r.height).toFixed(2); if (!out[k]) out[k] = [Math.round(r.height), Math.round(gap), ratio]; }
+  const off = [...sc.querySelectorAll('.tv-av, .mav')].filter(a => { const r = a.getBoundingClientRect(); if (r.width < 8) return false; const k = a.firstElementChild; let q;
+    if (k) q = k.getBoundingClientRect(); else { const rg = document.createRange(); rg.selectNodeContents(a); q = rg.getBoundingClientRect(); }
+    return q.width && Math.abs((q.left + q.right) / 2 - (r.left + r.right) / 2) > r.width * .12; }).map(a => a.parentElement.className.toString().split(' ')[0]);
+  return Object.entries(out).map(([k, v]) => k + ' h' + v[0] + ' gap' + v[1] + ' (' + v[2] + ')').join(' | ') + (off.length ? ' | DESCENTRADO ' + [...new Set(off)].join(',') : ''); })()`;
 // roda dentro da TV: amostra a cada 100 ms
 const SAMPLER = `(() => {
   if (window.__z) return; const Z = window.__z = {s:[], deep:[], mv:[], n:0};
@@ -78,6 +94,8 @@ async function combo(browser, tela, mesa, rel){
   const ev = (p, s) => p.evaluate(s => window.__ev(s), s);
   const shot = async (n, ms) => { await T.waitForTimeout(ms || 1200); if (FOTOS) await T.screenshot({path: `${OUT}/tvz-${tag}-${n}.png`});
     // DUMP=1: medidas de cada filho da cena (para achar quem não cabe)
+    // GAPS=1: distância entre cada ícone/avatar e o texto ao lado (em proporção ao tamanho do ícone)
+    if (process.env.GAPS) console.log('GAPS ' + n + ' ' + await ev(T, GAPS));
     if (process.env.DUMP) console.log(n, await ev(T, `(()=>{ const sc=document.querySelector('.tv-scw:not(.out) .tv-sc'), m=document.querySelector('.tv-main').getBoundingClientRect(); if(!sc) return ''; const f=x=>Math.round(x); const d=e=>{const q=e.getBoundingClientRect(); return (e.dataset.k||e.className).toString().slice(0,14)+' '+f(q.top)+'..'+f(q.bottom);}; return 'palco '+f(m.top)+'..'+f(m.bottom)+' '+sc.style.transform+' | '+[...sc.children].map(k=>d(k)+' ['+[...k.children].map(d).join(', ')+']').join(' | '); })()`)); };
   await H.goto(URL); await T.goto(URL + '#telao');
   await T.waitForTimeout(200); await ev(T, SAMPLER);
