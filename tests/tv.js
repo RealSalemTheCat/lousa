@@ -14,6 +14,8 @@ const OUT = require('./lib').OUT + '/tv-';
   await ev(T, `(TV.pair && (()=>{const P=TV.pair;if(!P)return;TV.pair=null;if(TVC.R)TVC.R.unsub('p/'+P.code);})(), NET.role='guest', NET.host={open:true,send(){}}, NET.code='4821', NET.rules={rev:'together', rvl:'count'}, 1)`);
   let run = true;
   (async () => { while (run){ try{ const q = await ev(H, `(()=>{const q=window.__q||[]; window.__q=[]; const tp=NET.peers.get('tvp'); if (tp){ tp.seen=Date.now(); tp.open=true; } return q})()`); if (q.length) await ev(T, `(${JSON.stringify(q)}).forEach(x=>guestMsg(JSON.parse(x))),1`); }catch(e){} await new Promise(r => setTimeout(r, 120)); } })();
+  // monitor: nós movidos (reiniciam animações) e ajustes de escala por cena
+  await ev(T, `(()=>{ window.__mv=[]; window.__tf={}; const rm=new Map(); new MutationObserver(ms=>ms.forEach(m=>{ m.removedNodes.forEach(n=>rm.set(n,performance.now())); m.addedNodes.forEach(n=>{ if (rm.has(n) && performance.now()-rm.get(n)<80 && n.nodeType===1) window.__mv.push((G&&G.mode+'/'+G.phase)+' '+String(n.className).slice(0,24)+' em '+String(m.target.className).slice(0,20)); }); })).observe(document.querySelector('#tvMain'),{subtree:true,childList:true}); setInterval(()=>{ const w=document.querySelector('.tv-scw:not(.out)'), sc=w&&w.querySelector('.tv-sc'); if(!sc) return; const k=(G?G.mode+'/'+G.phase:'free')+' '+w.dataset.k; (window.__tf[k]=window.__tf[k]||new Set()).add(sc.style.transform); },100); })()`);
   const shot = async (n, w) => { await T.waitForTimeout(w || 1500); await T.screenshot({path: OUT + n + '.png'}); };
   const mode = process.argv[2] || 'all';
   if (mode === 'all' || mode === 'free'){
@@ -71,6 +73,8 @@ const OUT = require('./lib').OUT + '/tv-';
     await ev(H, `endMode()`); await H.waitForTimeout(500);
   }
   run = false;
+  console.log('MOVIDOS', await ev(T, `JSON.stringify([...new Set(window.__mv)])`));
+  console.log('ESCALAS', await ev(T, `JSON.stringify(Object.entries(window.__tf).filter(([k,v])=>v.size>1).map(([k,v])=>[k,[...v].map(x=>(x.match(/scale\\(([\\d.]+)/)||['','1'])[1])]))`));
   console.log('H', H.errs, 'T', T.errs);
   await browser.close();
 })();
