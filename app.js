@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 131')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 132')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -7172,7 +7172,7 @@ const tvLbS = n => innerHeight > innerWidth * 1.05 ? (n <= 3 ? 1 : n <= 6 ? .82 
 function tvLobby(rs){
   const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Conexões'], ['rabisco', 'Rabisco Sem Fio']];
   return {k:'lobby', t: rs.length < 2 ? 'Chama a turma!' : 'Sala de espera', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, strip:false, cls:'sc-lobby', h:`
-    <div class="tvlb-row" data-k="row" data-list>
+    <div class="tvlb-row" data-k="row" data-list data-box>
       <section class="tvlb-join" data-k="join" data-list>${NET.code ? `<div class="tvlb-inv" data-k="inv" data-list><small data-k="h">Entre pelo celular</small>
         <div class="tvlb-qr" data-k="qr" data-list><canvas data-k="cv" data-qr="${esc(roomLink(NET.code))}" data-keep></canvas></div>
         <div class="tvlb-code" data-k="code${NET.code}">${[...String(NET.code)].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('')}</div>

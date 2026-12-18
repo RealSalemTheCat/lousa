@@ -199,7 +199,7 @@ function analyse(tag, W, Hh, Z, errs, rel){
     if (sc.length > 1) probs.push(`ESCALA muda em "${k}" (${L[0].ph}): ${sc.join(' → ')}`);
     // salto: depois da entrada, o bloco da cena muda de posição ou de tamanho de uma vez (mais de 6 px em 100 ms)
     let prev = null, jumps = [];
-    for (const s of L){ if (!s.lay || s.ani){ prev = null; continue; } if (prev){ const d = Math.max(...s.lay.map((v, i) => Math.abs(v - prev.lay[i]))); if (d > 6) jumps.push(`${d}px` + (prev.kids !== s.kids ? ` [${prev.kids} → ${s.kids}]` : '')); } prev = s; }
+    for (const s of L){ if (!s.lay || s.ani){ prev = null; continue; } if (prev){ const d = Math.max(...s.lay.map((v, i) => Math.abs(v - prev.lay[i]))); if (d > 6){ jumps.push(`${d}px` + (prev.kids !== s.kids ? ` [${prev.kids} → ${s.kids}]` : '')); if (process.env.JDBG) console.log('JDBG', k, s.t, JSON.stringify(prev.lay), '→', JSON.stringify(s.lay), prev.tf, '→', s.tf); } } prev = s; }
     if (jumps.length) probs.push(`SALTO em "${k}" (${L[0].ph}): ${jumps.length}x (${jumps.slice(0, 6).join(', ')})`);
     // conteúdo invade cabeçalho ou faixa (depois da entrada da cena)
     let inv = null;
