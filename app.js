@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 106')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 117')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4290,8 +4290,8 @@ function cxRvSync(){
   const n = c.groups.length; $('#cxCnt').textContent = n ? `${n} ${n === 1 ? 'resposta' : 'respostas'}` : '';
   const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : c.pend ? 'par fechado' : 'revelação';
   if (cur){
-    if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; R.sel = null; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200); }
-    if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500; R.st = cur.st;
+    if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; R.sel = null; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200 + (TV.on ? 2400 : 0)); }
+    if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500 + (TV.on ? 2400 : 0); R.st = cur.st;
       if (cur.st === 'verdict') cxVerdict(cur, fresh);
       if (cur.st === 'match') cxMatch(cur, fresh); }
     return;
@@ -4346,6 +4346,10 @@ function cxFootPaint(){
   // voto recém-dado: o botão salta, solta uma onda e faíscas da cor dele (o rodapé acabou de ser refeito)
   const fx = MV.cxvFx; if (fx && performance.now() - fx.at < 600){ MV.cxvFx = null; const b = f.querySelector(`[data-cxv="${fx.v}"].on`); if (b) cxVoteFx(b); }
 }
+/* escala dos efeitos: no Telão o palco do celular aparece ampliado (transform); as medidas dos efeitos voltam ao tamanho original */
+let FXK = 1;
+function rc(el){ const r = el.getBoundingClientRect(), k = FXK; return k === 1 ? r : {left: r.left / k, top: r.top / k, width: r.width / k, height: r.height / k, right: r.right / k, bottom: r.bottom / k}; }
+const cxRoot = () => (TV.on && document.querySelector('.tvcxp')) || modeEl;
 function cxVoteFx(b){
   b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
   const r = document.createElement('i'); r.className = 'cxvfx'; b.appendChild(r);
@@ -4419,7 +4423,7 @@ function cxFlip(anim){
   fc.animate([{transform:'rotateY(0)'}, {transform:'rotateY(200deg) scale(1.06)', offset:.7}, {transform:'rotateY(180deg)'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
   cxSnd(() => { noise({f:2400, dur:.08, vol:.12}); tone({f:520, type:'triangle', dur:.12, vol:.05, delay:.3}); });
 }
-function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; modeEl.querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip,.cxbig,.cxlink,.cxfan,.cxfw,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); modeEl.querySelectorAll('#cxOrd > span').forEach(e => { if (e.style.opacity) cxSetOp(e, ''); }); const fo = modeEl.querySelector('.cxfocus'); if (fo) fo.style.opacity = ''; }
+function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; cxRoot().querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxo .pip,.cxbig,.cxlink,.cxfan,.cxfw,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); modeEl.querySelectorAll('#cxOrd > span').forEach(e => { if (e.style.opacity) cxSetOp(e, ''); }); const fo = modeEl.querySelector('.cxfocus'); if (fo) fo.style.opacity = ''; }
 /* veredito (mesma linguagem do Adedonha): o carimbo cai grande no meio da carta com uma onda,
    fica o tempo de ler e sai (sem ir para o canto: a carta já mostra o resultado). Vale: a carta pula, faíscas verdes e uma moeda voa até quem respondeu.
    Não vale: tremida, clarão vermelho, risco e o carimbo cai pesado levantando poeira. */
@@ -4427,7 +4431,7 @@ function cxVerdict(cur, fresh){
   const stage = $('#cxStage'), f = $('#cxFront'), fc = $('#cxFc'); if (!stage || !f || !fc) return;
   const ok = cur.ok, lbl = ok ? 'VALE!' : cur.why === 'used' ? 'JÁ USADA' : cur.why === 'rej' ? 'JÁ RECUSADA' : 'NÃO VALE';
   f.classList.add(ok ? 'ok' : 'bad');
-  const sr = stage.getBoundingClientRect(), cr = fc.getBoundingClientRect();
+  const sr = rc(stage), cr = rc(fc);
   const x = cr.left - sr.left + cr.width / 2, y = cr.top - sr.top + cr.height / 2;
   const s = document.createElement('div'); s.className = `cxstamp ${ok ? 'ok' : 'bad'}`; s.innerHTML = `<b>${lbl}</b>`;
   s.style.setProperty('--x', x + 'px'); s.style.setProperty('--y', y + 'px'); stage.appendChild(s);
@@ -4468,7 +4472,7 @@ function cxVerdict(cur, fresh){
 function cxCoin(stage, x, y, id, delay, txt){
   setTimeout(() => {
     const av = $(`#cxOrd [data-k="${id}"]`); if (!stage.isConnected || !av) return;
-    const sr = stage.getBoundingClientRect(), ar = av.getBoundingClientRect(), tx = ar.left - sr.left + ar.width / 2, ty = ar.top - sr.top + ar.height / 2;
+    const sr = rc(stage), ar = rc(av), tx = ar.left - sr.left + ar.width / 2, ty = ar.top - sr.top + ar.height / 2;
     const c = document.createElement('i'); c.className = 'cxcoin'; c.style.left = x + 'px'; c.style.top = y + 'px'; stage.appendChild(c);
     const mx = (tx - x) * .45, my = Math.min(ty - y, 0) - 40;
     c.animate([{transform:'translate(0,0) scale(.3)', opacity:0}, {transform:'translate(0,-14px) scale(1.15)', opacity:1, offset:.18}, {transform:`translate(${mx}px,${my}px) scale(1)`, offset:.55}, {transform:`translate(${tx - x}px,${ty - y}px) scale(.55)`, opacity:1}],
@@ -4479,7 +4483,7 @@ function cxCoin(stage, x, y, id, delay, txt){
   }, delay);
 }
 function cxDust(stage, s, delay){
-  const sr = stage.getBoundingClientRect(), r = s.getBoundingClientRect(), x = r.left - sr.left + r.width / 2, y = r.top - sr.top + r.height / 2;
+  const sr = rc(stage), r = rc(s), x = r.left - sr.left + r.width / 2, y = r.top - sr.top + r.height / 2;
   for (let i = 0; i < 12; i++){ const d = document.createElement('i'); d.className = 'cxdust'; d.style.left = x + 'px'; d.style.top = y + 'px'; stage.appendChild(d);
     const a = Math.PI * 2 * i / 12 + Math.random() * .4, dist = 34 + Math.random() * 34;
     d.animate([{opacity:0, transform:'translate(-50%,-50%) scale(.4)'}, {opacity:.9, transform:`translate(calc(-50% + ${Math.cos(a) * dist * .5}px),calc(-50% + ${Math.sin(a) * dist * .5}px)) scale(1)`, offset:.3}, {opacity:0, transform:`translate(calc(-50% + ${Math.cos(a) * dist}px),calc(-50% + ${Math.sin(a) * dist}px)) scale(.6)`}], {duration:620, delay, easing:'ease-out', fill:'both'}).onfinish = () => d.remove(); }
@@ -4497,14 +4501,14 @@ function cxMatch(cur, fresh){
   const gain = new Set(n === 2 ? who : [cur.id]);
   if (G.cfg.mfx === 'fan') return cxMatchFan(cur, who, gain);
   const stage = $('#cxStage'), fc = $('#cxFc'); if (!stage || !fc) return;
-  const sr = stage.getBoundingClientRect(), cr = fc.getBoundingClientRect(), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
+  const sr = rc(stage), cr = rc(fc), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
   const big = n >= 3, shown = who.slice(-10), m = shown.length, z = m <= 3 ? 46 : m <= 4 ? 40 : m <= 6 ? 34 : m <= 8 ? 30 : 27, live = [];
   const add = el => { stage.appendChild(el); live.push(el); return el; };
   const T = (x, y, k = 1) => `translate(${x}px,${y}px) scale(${k})`;
   const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
   // de onde cada um sai: o avatar na fila (ou o meio do topo, se estiver escondido no "+N")
   // (k: a escala que deixa o avatar grande do mesmo tamanho do da fila, para ele sair de lá sem pulo)
-  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24, k: .5}; const r = a.getBoundingClientRect(); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, k: Math.max(.3, Math.min(1, r.width / z))}; });
+  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24, k: .5}; const r = rc(a); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, k: Math.max(.3, Math.min(1, r.width / z))}; });
   // espalhados num arco de um lado a outro da carta; e o grupo final, colado no meio e um pouco acima
   const rx = Math.min(cr.width / 2 - z * .6, 70 + 22 * m);
   const ring = shown.map((_, i) => { const t = m === 1 ? .5 : i / (m - 1); return {x: cx - rx + t * 2 * rx, y: cy - 24 - Math.sin(Math.PI * t) * (m > 2 ? 16 : 0)}; });
@@ -4603,7 +4607,7 @@ function cxMatchFan(cur, who, gain){
   // a carta do palco se transforma na carta da frente do leque: uma encolhe e a outra nasce do tamanho dela
   cards.forEach((c, i) => { c.style.transform = i < m - 1 ? stack(i) : 'none'; if (i < m - 1) c.style.opacity = '0'; });
   const morph = (rev) => {
-    const top = cards[m - 1], fr = focus.getBoundingClientRect(), tr = top.getBoundingClientRect();
+    const top = cards[m - 1], fr = rc(focus), tr = rc(top);
     const dx = (fr.left + fr.width / 2) - (tr.left + tr.width / 2), dy = (fr.top + fr.height / 2) - (tr.top + tr.height / 2), kx = fr.width / tr.width, ky = fr.height / tr.height;
     const big = `translate(${dx}px,${dy}px) scale(${kx},${ky})`, small = `translate(${-dx / kx}px,${-dy / ky}px) scale(${1 / kx},${1 / ky})`;
     const tk = [{transform:big, opacity:0}, {transform:`translate(${dx * .5}px,${dy * .5}px) scale(${(kx + 1) / 2},${(ky + 1) / 2})`, opacity:1, offset:.45}, {transform:'none', opacity:1}];
@@ -4635,12 +4639,12 @@ function cxMatchFan(cur, who, gain){
     if (navigator.vibrate) try{ navigator.vibrate(n >= 3 ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
   });
   // 3) cada carta solta a moeda para o seu dono, em sequência
-  const coins = gold + 600, sr = () => stage.getBoundingClientRect();
+  const coins = gold + 600, sr = () => rc(stage);
   // o selo é o valor da carta: quem já estava em match já tinha 2 pts (o selo aparece manso, junto com o dourado);
   // quem chegou agora (e quem estava sozinho, no match de 2) ganha o selo com salto e a moeda, em sequência
   cards.forEach((c, i) => { if (!gain.has(shown[i])) later(gold + i * 90, () => c.querySelector('.p2').animate([{opacity:0}, {opacity:1}], {duration:260, fill:'forwards'})); });
   shown.filter(id => gain.has(id)).forEach((id, k) => later(coins + k * 140, () => {
-    const c = cards[shown.indexOf(id)], r = c.getBoundingClientRect(), s0 = sr();
+    const c = cards[shown.indexOf(id)], r = rc(c), s0 = sr();
     c.querySelector('.p2').animate([{opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'forwards'});
     cxCoin(stage, r.left - s0.left + r.width / 2, r.top - s0.top + 26, id, 0, '2 pts');
   }));
@@ -4680,11 +4684,11 @@ function cxConfetti(fx, x, y, n, spread, cols){
 function cxFly(g){
   const R = MV.cxr, fc = $('#cxFc'), el = $(`#cxList [data-g="${g.id}"]`); if (!fc || !el){ cxBack(true); return; }
   R.busy = true; cxClearFx();
-  const mr = modeEl.getBoundingClientRect(), a = fc.getBoundingClientRect(), b = el.getBoundingClientRect();
+  const mr = rc(cxRoot()), a = rc(fc), b = rc(el);
   const fl = document.createElement('div'); fl.className = 'cxfly' + (g.bad ? ' no' : '');
   fl.style.cssText = `left:${a.left - mr.left}px;top:${a.top - mr.top}px;width:${a.width}px;height:${a.height}px`;
   fl.textContent = (($('#cxFront .cxans span') || {}).textContent) || g.t;
-  modeEl.appendChild(fl); fc.style.visibility = 'hidden';
+  cxRoot().appendChild(fl); fc.style.visibility = 'hidden';
   const sc = Math.min(b.width / a.width, b.height / a.height), dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
   const done = () => { fl.remove(); R.busy = false; if (el.classList.contains('hold')){ el.classList.remove('hold'); el.animate([{opacity:0, transform:'scale(.96)'}, {opacity:1, transform:'none'}], {duration:220}); } else if (g.who.length > 1) cxBump(el, g.who.length); if (G && G.mode === 'con' && G.phase === 'reveal' && !G.cur) cxBack(true); };
   const an = fl.animate([{transform:'none', opacity:1}, {transform:`translate(${dx}px,${dy}px) scale(${sc})`, opacity:.2}], {duration:420, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
@@ -4923,6 +4927,60 @@ function mHead(title, sub){
   return `<div class="mh"><div class="mt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
+/* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
+function stVtCard(it, ci, res){
+  const host = NET.role === 'host', N = G.final.length;
+  const rows = res[ci] || [], r = rows.find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok', bad:[], ok:[]};
+  const ck = voteCanon(ci, it.id), k = ck || (it.id + '|' + ci), m = (G.marks || {})[k] || {ok:[], bad:[]};
+  const memo = !ck && voteMemo(ci, it.id), excl = voteExcl(ci, it.id);
+  const grp = ck ? [it.id] : voteGroup(ci, it.id);
+  const done = !!(ck || memo || G.vtOver === G.si || (G.vdone || {})[k]), verdict = r.st === 'ok' ? 'ok' : 'no';
+  // quem chegou (ou voltou) com o cartão já decidido vê o resultado assentado: selo no canto, palavra legível
+  const rk = G.round + '|' + k; (MV.undone || (MV.undone = {})); if (!done) MV.undone[rk] = 1;
+  // há quanto tempo o anfitrião decidiu (relógio dele): quem volta no meio da animação a vê do ponto certo
+  const vt = (G.vdone || {})[k], hostNow = Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0), since = vt > 1 ? Math.max(0, hostNow - vt) : -1;
+  const settled = done && !ck && !memo && !MV.undone[rk] && (since < 0 || since > 4400);
+  const inCat = G.seq.filter(x => x.ci === ci && !x.recap && !voteCanon(x.ci, x.id)), pos = Math.max(1, inCat.indexOf(it) + 1);
+  const sub = `letra ${G.letter} · ${ck ? 'resposta igual' : `resposta ${pos}/${inCat.length}`} · categoria ${ci + 1}/${N}`;
+  // carimbo e animação de pontos, conforme o resultado
+  const kind = !done ? '' : verdict === 'no' ? 'no' : r.zero ? 'zero' : r.bon ? 'gold' : grp.length > 1 && G.cfg.rep < G.cfg.uniq ? 'split' : 'ok';
+  const stampT = {no:'Anulada', zero:'Já usada', gold:'Criativa!', split:'Vale!', ok: grp.length > 1 ? 'Vale para todos' : 'Vale!'}[kind];
+  const corner = kind === 'zero' || kind === 'gold' || kind === 'split' || settled, vk = `${(G.book && G.book.g) || 0}|${G.round}|${k}|${kind}`;
+  (MV.vAt || (MV.vAt = {})); if (kind && !MV.vAt[vk]) MV.vAt[vk] = performance.now() - (since > 0 ? Math.min(since, 9000) : 0);
+  const el = kind ? performance.now() - MV.vAt[vk] : 0, still = settled || el > (kind === 'gold' ? 5600 : 4400);
+  const allSame = grp.length > 1 && grp.length === (G.porder || []).length;
+  // valor "de face": o que aparece antes do veredito é o mesmo número de onde a animação do veredito parte
+  // (repetida: 10 que depois divide; já usada: 10 que depois zera; anulada: o valor que desce a 0)
+  const pk = r.zero ? 'zero' : r.bon ? 'gold' : grp.length > 1 && G.cfg.rep < G.cfg.uniq ? 'split' : 'ok';
+  const face = pk === 'split' ? G.cfg.uniq : r.base;
+  const ptsTo = kind === 'no' ? 0 : r.auto, ptsFrom = kind && kind !== 'ok' ? face : ptsTo;
+  // muita gente: até 7 numa linha, depois duas linhas iguais; o "+5" fica embaixo de cada avatar
+  const per = grp.length <= 7 ? grp.length : Math.ceil(grp.length / 2), gap = Math.max(45, Math.min(170, 700 / grp.length));
+  const head = grp.length > 1
+    ? `<div class="vgrp"><span class="vstack ${kind === 'split' ? 'sp' : ''} ${kind === 'split' && (still || el > 1600) ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => kind === 'split' ? `<span class="vsa ${i % per === 0 ? 'rs' : ''}" data-i="${i}" data-at="${Math.round(1950 + i * gap)}">${avChip(id)}${still || el > 2450 + i * gap ? `<b class="vbadge">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
+    : `<div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
+  const line = ck ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
+    : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
+  // bônus: a moeda (com o valor do bônus) sai do carimbo, cai no número e ele rola até o total
+  const reel = Array.from({length: Math.max(1, ptsTo - ptsFrom + 1)}, (_, i) => `<b>${ptsFrom + i}</b>`).join('');
+  const pts = kind === 'gold'
+    ? `<div class="vpts vgp"><i class="vhalo"></i><span class="vhit"><span class="vreel"><span class="vstrip" style="--k:${ptsTo - ptsFrom}">${reel}</span></span>pts</span>${[[-58,-6],[62,-18],[6,34]].map(([x, y], i) => `<i class="vgl" style="--x:${x}px;--y:${y}px;--d:${(3.35 + i * .16).toFixed(2)}s"></i>`).join('')}<span class="vcap">+${r.bon}</span></div>`
+    : `<div class="vpts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vcnt ${kind === 'zero' ? 'down' : kind === 'split' ? 'down split' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vpc">para cada um</div>` : ''}`;
+  const coin = kind === 'gold' ? `<i class="vemit"></i><span class="vcoin2"><span class="vspin"><span class="vface">${r.bon}</span></span></span>` : '';
+  const sparks = kind === 'gold' ? '<i class="vsweep"></i>' : '';
+  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + (done ? 0 : (r.near || []).length) + '|' + grp.length + '|' + (r.t || ''))}" class="vtcard ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 4 ? 'vg' : ''} ${kind ? 'v-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
+          <div class="vin">${head}
+            <div class="vans">${esc(r.t)}</div>
+            <div class="vdup">${line}</div>
+            ${kind === 'gold' && r.before ? `<div class="vmem g">${svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', 2.2)}Resposta nova · antes ${it.id === myId() ? 'você deu' : 'deu'} “${esc(r.before)}”</div>` : ''}
+            ${kind === 'zero' && r.prev ? `<div class="vmem">${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', 2.2)}${it.id === myId() ? 'Você usou' : esc(gName(it.id)) + ' usou'} ${prevLabel(r.prev)}</div>` : ''}
+            ${pts}
+            ${!done && (r.near || []).length ? `<div class="vnear">${r.near.map(o => `<button class="lk near press" data-link="${pairKey(ci, it.id, o)}" data-eq="1">Juntar com “${esc((rows.find(x => x.id === o) || {}).t || '')}” (${esc(gName(o))})</button>`).join('')}</div>` : ''}
+          </div>
+          ${coin}${kind ? `<i class="vdust ${kind}"></i><div class="vst ${kind} ${corner ? 'corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''}"><b>${stampT}</b></div>` : ''}
+        </div>`;
+  return {rows, r, ck, k, m, memo, excl, grp, done, sub, verdict, kind, vk, card};
+}
 function stopHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
   if (G.phase === 'setup'){
@@ -5072,44 +5130,7 @@ function stopHTML(){
           <div class="rlist">${rows.map(r => corrRow(r, ci, rows)).join('')}</div></div>
           <div class="mf">${host ? navHost(ci === N - 1 ? 'Ver resultado' : 'Próxima categoria') : `<span class="mwait">O anfitrião confere e segue</span>`}</div>`;
       }
-      const rows = res[ci] || [], r = rows.find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok', bad:[], ok:[]};
-      const ck = voteCanon(ci, it.id), k = ck || (it.id + '|' + ci), m = (G.marks || {})[k] || {ok:[], bad:[]};
-      const memo = !ck && voteMemo(ci, it.id), excl = voteExcl(ci, it.id);
-      const grp = ck ? [it.id] : voteGroup(ci, it.id);
-      const done = !!(ck || memo || G.vtOver === G.si || (G.vdone || {})[k]), verdict = r.st === 'ok' ? 'ok' : 'no';
-      // quem chegou (ou voltou) com o cartão já decidido vê o resultado assentado: selo no canto, palavra legível
-      const rk = G.round + '|' + k; (MV.undone || (MV.undone = {})); if (!done) MV.undone[rk] = 1;
-      // há quanto tempo o anfitrião decidiu (relógio dele): quem volta no meio da animação a vê do ponto certo
-      const vt = (G.vdone || {})[k], hostNow = Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0), since = vt > 1 ? Math.max(0, hostNow - vt) : -1;
-      const settled = done && !ck && !memo && !MV.undone[rk] && (since < 0 || since > 4400);
-      const inCat = G.seq.filter(x => x.ci === ci && !x.recap && !voteCanon(x.ci, x.id)), pos = Math.max(1, inCat.indexOf(it) + 1);
-      const sub = `letra ${G.letter} · ${ck ? 'resposta igual' : `resposta ${pos}/${inCat.length}`} · categoria ${ci + 1}/${N}`;
-      // carimbo e animação de pontos, conforme o resultado
-      const kind = !done ? '' : verdict === 'no' ? 'no' : r.zero ? 'zero' : r.bon ? 'gold' : grp.length > 1 && G.cfg.rep < G.cfg.uniq ? 'split' : 'ok';
-      const stampT = {no:'Anulada', zero:'Já usada', gold:'Criativa!', split:'Vale!', ok: grp.length > 1 ? 'Vale para todos' : 'Vale!'}[kind];
-      const corner = kind === 'zero' || kind === 'gold' || kind === 'split' || settled, vk = `${(G.book && G.book.g) || 0}|${G.round}|${k}|${kind}`;
-      (MV.vAt || (MV.vAt = {})); if (kind && !MV.vAt[vk]) MV.vAt[vk] = performance.now() - (since > 0 ? Math.min(since, 9000) : 0);
-      const el = kind ? performance.now() - MV.vAt[vk] : 0, still = settled || el > (kind === 'gold' ? 5600 : 4400);
-      const allSame = grp.length > 1 && grp.length === (G.porder || []).length;
-      // valor "de face": o que aparece antes do veredito é o mesmo número de onde a animação do veredito parte
-      // (repetida: 10 que depois divide; já usada: 10 que depois zera; anulada: o valor que desce a 0)
-      const pk = r.zero ? 'zero' : r.bon ? 'gold' : grp.length > 1 && G.cfg.rep < G.cfg.uniq ? 'split' : 'ok';
-      const face = pk === 'split' ? G.cfg.uniq : r.base;
-      const ptsTo = kind === 'no' ? 0 : r.auto, ptsFrom = kind && kind !== 'ok' ? face : ptsTo;
-      // muita gente: até 7 numa linha, depois duas linhas iguais; o "+5" fica embaixo de cada avatar
-      const per = grp.length <= 7 ? grp.length : Math.ceil(grp.length / 2), gap = Math.max(45, Math.min(170, 700 / grp.length));
-      const head = grp.length > 1
-        ? `<div class="vgrp"><span class="vstack ${kind === 'split' ? 'sp' : ''} ${kind === 'split' && (still || el > 1600) ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => kind === 'split' ? `<span class="vsa ${i % per === 0 ? 'rs' : ''}" data-i="${i}" data-at="${Math.round(1950 + i * gap)}">${avChip(id)}${still || el > 2450 + i * gap ? `<b class="vbadge">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
-        : `<div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
-      const line = ck ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
-        : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
-      // bônus: a moeda (com o valor do bônus) sai do carimbo, cai no número e ele rola até o total
-      const reel = Array.from({length: Math.max(1, ptsTo - ptsFrom + 1)}, (_, i) => `<b>${ptsFrom + i}</b>`).join('');
-      const pts = kind === 'gold'
-        ? `<div class="vpts vgp"><i class="vhalo"></i><span class="vhit"><span class="vreel"><span class="vstrip" style="--k:${ptsTo - ptsFrom}">${reel}</span></span>pts</span>${[[-58,-6],[62,-18],[6,34]].map(([x, y], i) => `<i class="vgl" style="--x:${x}px;--y:${y}px;--d:${(3.35 + i * .16).toFixed(2)}s"></i>`).join('')}<span class="vcap">+${r.bon}</span></div>`
-        : `<div class="vpts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vcnt ${kind === 'zero' ? 'down' : kind === 'split' ? 'down split' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vpc">para cada um</div>` : ''}`;
-      const coin = kind === 'gold' ? `<i class="vemit"></i><span class="vcoin2"><span class="vspin"><span class="vface">${r.bon}</span></span></span>` : '';
-      const sparks = kind === 'gold' ? '<i class="vsweep"></i>' : '';
+      const V = stVtCard(it, ci, res), {rows, r, ck, k, m, memo, excl, grp, done, sub, card} = V;
       const mine = excl.includes(myId());
       const myV = (m.ok || []).includes(myId()) ? 1 : (m.bad || []).includes(myId()) ? -1 : 0;
       const voters = voteVoters(excl), nv = voters.filter(id => (m.ok || []).includes(id) || (m.bad || []).includes(id)).length;
@@ -5122,17 +5143,7 @@ function stopHTML(){
         : mine ? `<div class="vwait">${grp.length > 1 ? 'Você escreveu igual: a mesa está votando' : 'É a sua resposta: a mesa está votando'}</div>`
         : `<div class="vbtns ${done ? 'shut' : ''}"><button class="vbig ok press ${myV === 1 ? 'on' : ''}" data-vote="${k}" data-v="1" ${done ? 'disabled' : ''}>${svg(okI, 2.6)}<span>Vale</span><i>${(m.ok || []).length}</i></button><button class="vbig no press ${myV === -1 ? 'on' : ''}" data-vote="${k}" data-v="-1" ${done ? 'disabled' : ''}>${svg(noI, 2.6)}<span>Não vale</span><i>${(m.bad || []).length}</i></button></div>`;
       return `${mHead(esc(cat), sub)}<div class="mb vbody"><div class="vprog" data-r="vp"><b style="width:${prog}%"></b></div>
-        <div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + (done ? 0 : (r.near || []).length) + '|' + grp.length + '|' + (r.t || ''))}" class="vtcard ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 4 ? 'vg' : ''} ${kind ? 'v-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
-          <div class="vin">${head}
-            <div class="vans">${esc(r.t)}</div>
-            <div class="vdup">${line}</div>
-            ${kind === 'gold' && r.before ? `<div class="vmem g">${svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', 2.2)}Resposta nova · antes ${it.id === myId() ? 'você deu' : 'deu'} “${esc(r.before)}”</div>` : ''}
-            ${kind === 'zero' && r.prev ? `<div class="vmem">${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', 2.2)}${it.id === myId() ? 'Você usou' : esc(gName(it.id)) + ' usou'} ${prevLabel(r.prev)}</div>` : ''}
-            ${pts}
-            ${!done && (r.near || []).length ? `<div class="vnear">${r.near.map(o => `<button class="lk near press" data-link="${pairKey(ci, it.id, o)}" data-eq="1">Juntar com “${esc((rows.find(x => x.id === o) || {}).t || '')}” (${esc(gName(o))})</button>`).join('')}</div>` : ''}
-          </div>
-          ${coin}${kind ? `<i class="vdust ${kind}"></i><div class="vst ${kind} ${corner ? 'corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''}"><b>${stampT}</b></div>` : ''}
-        </div>
+        ${card}
         <div data-r="vb" style="display:contents">${timer}${bottom}
         ${ck || memo ? '' : `<div class="vstat"><span>${nv} de ${voters.length} votaram${away.length ? `<br><em>esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · Próximo segue sem' : ''}</em>` : ''}</span><span class="vavs">${voters.map(id => `<span class="${(m.ok || []).includes(id) || (m.bad || []).includes(id) ? 'on' : ''} ${gOnline(id) ? '' : 'away'}">${avChip(id)}</span>`).join('')}</span></div>`}</div></div>
         <div class="mf" data-r="mf">${host ? navHost('Próximo') : `<span class="mwait">${ck || memo ? 'Segue sozinho' : 'Quando todos votarem, segue sozinho'}</span>`}</div>`;
@@ -5694,7 +5705,7 @@ function crownSVG(k, sz){ const [a, b] = CROWN_C[k];
   return `<svg class="crown" viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="cr${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="url(#cr${k})" stroke="rgba(0,0,0,.45)" stroke-width=".9" stroke-linejoin="round"/><circle cx="3" cy="8" r="1.3" fill="${a}"/><circle cx="21" cy="8" r="1.3" fill="${a}"/><circle cx="12" cy="5" r="1.4" fill="${a}"/></svg>`; }
 /* rows: do melhor para o pior, {id, s (número que ordena), v (texto)} */
 function cerHTML(rows){
-  (MV.cerAt || (MV.cerAt = {})); if (!MV.cerAt[G.v0]) MV.cerAt[G.v0] = performance.now();
+  (MV.cerAt || (MV.cerAt = {})); if (!MV.cerAt[G.v0]) MV.cerAt[G.v0] = performance.now() - Math.max(0, Math.min(9000, G.v0 > 1e12 ? hostNow() - G.v0 : 0)); // pelo relógio do anfitrião: celular e TV começam juntos
   const el = performance.now() - MV.cerAt[G.v0], still = el > 9000;
   const rk = rows.map((r, i) => rows.findIndex(o => o.s === r.s) + 1);
   const tie = rows[1] && rk[1] === 1;
@@ -5806,8 +5817,9 @@ function confetti(){
 }
 const VFX = {};
 /* animações do cartão de votação: selo no canto, pontos que despencam, moeda do bônus e moedas da divisão */
-function vfxRun(){
-  const card = modeEl.querySelector('.vtcard.v-zero, .vtcard.v-gold, .vtcard.v-split, .vtcard.v-no, .vtcard.settled'); if (!card) return;
+function vfxRun(root){
+  const base = root || modeEl, tvr = !!root;
+  const card = base.querySelector('.vtcard.v-zero, .vtcard.v-gold, .vtcard.v-split, .vtcard.v-no, .vtcard.settled'); if (!card) return;
   const sb = card.querySelector('.vst.corner b');
   // alvo do selo no canto, medido no próprio cartão (largura de tela qualquer)
   if (sb){ const w = card.clientWidth, h = card.clientHeight, bw = sb.offsetWidth * .55, bh = sb.offsetHeight * .55;
@@ -5816,7 +5828,7 @@ function vfxRun(){
   const el = -parseFloat(card.style.getPropertyValue('--el')) || 0, vk = card.dataset.vk, reg = (VFX[vk] || (VFX[vk] = {snd:new Set(), coin:new Set()}));
   const snd = (at, f) => { if (at < el || reg.snd.has(at)) return; reg.snd.add(at); if (!S.g.mute) setTimeout(() => { if (ac()) try{ f(); }catch(_){} }, at - el); };
   if (card.classList.contains('v-gold')){
-    const v = card.querySelector('.vpts'), cr = card.getBoundingClientRect(), vr = v.getBoundingClientRect();
+    const v = card.querySelector('.vpts'), cr = rc(card), vr = rc(v);
     const sx = cr.width / 2 + parseFloat(sb.style.getPropertyValue('--cx')), sy = cr.height / 2 + parseFloat(sb.style.getPropertyValue('--cy')) + 6;
     const nx = vr.left - cr.left + vr.width / 2 - 14, ny = vr.top - cr.top + vr.height / 2 + 13 - 24, qx = (sx + nx) / 2 + 18, qy = Math.min(sy, ny) - 34;
     const cn = card.querySelector('.vcoin2'); cn.style.offsetPath = `path('M ${sx} ${sy} Q ${qx} ${qy} ${nx} ${ny}')`;
@@ -5849,12 +5861,12 @@ function vfxRun(){
   const st = card.querySelector('.vstack');
   setTimeout(() => st && st.classList.add('spread'), Math.max(0, 1600 - el));
   // cada moeda sai uma vez só por cartão, mesmo que a tela seja redesenhada no meio
-  const cur = sel => modeEl.querySelector(`.vtcard[data-vk="${CSS.escape(vk)}"] ${sel}`);
+  const cur = sel => base.querySelector(`.vtcard[data-vk="${CSS.escape(vk)}"] ${sel}`);
   card.querySelectorAll('.vsa').forEach(a => {
     const i = +a.dataset.i, at = +a.dataset.at - el; if (at + 500 < 0 || a.querySelector('.vbadge') || reg.coin.has(i)) return;
     reg.coin.add(i);
-    setTimeout(() => { const c2 = cur('.vcnt'), a2 = cur(`.vsa[data-i="${i}"]`); if (!c2 || !a2) return; const s0 = c2.getBoundingClientRect(), d = a2.getBoundingClientRect(), k = document.createElement('i'); k.className = 'vcoin';
-      k.style.left = (s0.left + s0.width / 2) + 'px'; k.style.top = (s0.top + s0.height / 2) + 'px'; document.body.appendChild(k);
+    setTimeout(() => { const c2 = cur('.vcnt'), a2 = cur(`.vsa[data-i="${i}"]`); if (!c2 || !a2) return; const s0 = rc(c2), d = rc(a2), k = document.createElement('i'); k.className = 'vcoin'; const o0 = tvr ? rc(base) : {left:0, top:0};
+      k.style.left = (s0.left + s0.width / 2 - o0.left) + 'px'; k.style.top = (s0.top + s0.height / 2 - o0.top) + 'px'; (tvr ? base : document.body).appendChild(k);
       const tf = `translate(${d.left + d.width / 2 - s0.left - s0.width / 2}px,${d.top + d.height / 2 - s0.top - s0.height / 2}px) scale(.7)`;
       k.animate([{transform:'none'}, {transform: tf}], {duration:550, easing:'cubic-bezier(.5,-.3,.4,1)', fill:'forwards'}); k.animate([{opacity:1}, {opacity:0}], {duration:200, delay:450, fill:'forwards'});
       setTimeout(() => { k.remove(); const a = cur(`.vsa[data-i="${i}"]`); if (!a || a.querySelector('.vbadge')) return; a.classList.add('got'); const bd = document.createElement('b'); bd.className = 'vbadge pop'; bd.textContent = '+' + to; a.appendChild(bd);
@@ -6355,7 +6367,7 @@ function mqConn(url, h){
     ws.onerror = () => { try{ ws.close(); }catch(_){} };
     ws.onclose = () => { clearTimeout(c.to); clearTimeout(c.pw); c.pw = 0; if (c.ws !== ws) return; c.ws = null; const was = c.ok; c.ok = false; if (was) nlog('mq-down', url); later(); };
   }
-  function later(){ if (c.dead) return; clearTimeout(c.rt); c.rt = setTimeout(open, Math.min(20000, 1200 * Math.pow(2, c.fails++))); }
+  function later(){ if (c.dead) return; clearTimeout(c.rt); c.rt = setTimeout(open, Math.min(20000, 500 * Math.pow(2, c.fails++))); }
   // sinal de vida: sem resposta ao ping em 8 s, a conexão está morta (wi-fi da TV caiu, celular dormiu) e abre outra
   const ping = () => { if (!c.ok || c.pw) return; raw(new Uint8Array([0xC0, 0])); c.pw = setTimeout(() => { c.pw = 0; if (c.ws) try{ c.ws.close(); }catch(_){} }, 8000); };
   c.pi = setInterval(ping, 12000);
@@ -6482,7 +6494,7 @@ function tvcIn(t, b){
     return;
   }
   const P = TV.pair;
-  if (P && t === 'p/' + P.code) relayOpen(P.k, b).then(o => { if (o && o.k === 'tvgo' && TV.pair === P){ relaySeal(P.k, {k:'tvok'}).then(d => tvcRelay().pub('p/' + P.code + '/a', d)); tvRelayJoin(o); } }).catch(() => {});
+  if (P && t === 'p/' + P.code) relayOpen(P.k, b).then(o => { if (o && o.k === 'tvgo' && TV.pair === P){ relaySeal(P.k, {k:'tvok'}).then(d => tvcRelay().pub('p/' + P.code + '/a', d)); TV.note = 'Telão encontrado. Entrando na sala…'; tvSoon(); tvRelayJoin(o); } }).catch(() => {});
   const S2 = TV.seek;
   if (S2 && t === 'c/' + S2.code + '/a') relayOpen(S2.k, b).then(o => { if (o && o.k === 'tvgo' && TV.seek === S2) tvRelayJoin(o); }).catch(() => {});
 }
@@ -6526,7 +6538,7 @@ function tvSeek(code){
     if (TV.seek !== S2) return;
     S2.k = k; const R = tvcRelay(); R.sub('c/' + code + '/a');
     const ask = () => relaySeal(k, {k:'seek'}).then(d => R.pub('c/' + code, d));
-    ask(); S2.iv = setInterval(() => { if (++S2.n > 12){ tvSeekEnd(); TV.note = `Não achei a sala ${code}. Confira o código e se o celular de quem criou está com o app aberto`; tvSoon(); return; } ask(); }, 2000);
+    ask(); S2.iv = setInterval(() => { if (++S2.n > 56){ tvSeekEnd(); TV.note = `Não achei a sala ${code}. Confira o código e se o celular de quem criou está com o app aberto`; tvSoon(); return; } if (S2.n <= 12 || S2.n % 4 === 0) ask(); }, 500);
   });
 }
 function tvSeekEnd(){ const S2 = TV.seek; if (!S2) return; TV.seek = null; clearInterval(S2.iv); if (TVC.R) TVC.R.unsub('c/' + S2.code + '/a'); }
@@ -6570,10 +6582,11 @@ function tvPairHost(pc){
     const send = P.send = () => { if (!TVR.R || !TVR.id || TVR.pair !== P){ return; } relaySeal(k, tvGo()).then(d => TVR.R && TVR.R.pub('p/' + pc, d)); };
     const wait = setInterval(() => { if (TVR.pair !== P){ clearInterval(wait); return; } if (TVR.R){ clearInterval(wait); TVR.R.sub('p/' + pc + '/a'); send(); } }, 200);
     P.iv = setInterval(() => {
-      if (++P.n > 40){ if (!P.ok) say(TVR.R && TVR.R.ok() ? `Não achei o telão ${pc}. Confira as letras na TV e se ela está com o endereço aberto` : 'Sem acesso ao servidor do telão. Confira a internet deste celular'); tvPairStop(); return; }
-      if (P.n === 6 && TVR.R && !TVR.R.ok()) say('Conectando ao servidor do telão…');
-      send();
-    }, 1000);
+      // no começo tenta a cada 300 ms (a TV já está esperando); depois a cada ~1 s
+      if (++P.n > 150){ if (!P.ok) say(TVR.R && TVR.R.ok() ? `Não achei o telão ${pc}. Confira as letras na TV e se ela está com o endereço aberto` : 'Sem acesso ao servidor do telão. Confira a internet deste celular'); tvPairStop(); return; }
+      if (P.n === 20 && TVR.R && !TVR.R.ok()) say('Conectando ao servidor do telão…');
+      if (P.n <= 12 || P.n % 3 === 0) send();
+    }, 300);
   });
 }
 function tvPairStop(){ const P = TVR.pair; if (!P) return; TVR.pair = null; clearInterval(P.iv); if (TVR.R) TVR.R.unsub('p/' + P.code + '/a'); }
@@ -6760,6 +6773,7 @@ function tvRender(){
   const gk = G ? G.mode : 'free', g = TVG[gk] || TVG.free, root = TV.el;
   if (root.dataset.g !== gk){ root.dataset.g = gk; root.style.setProperty('--a', g[1]); root.style.setProperty('--a2', g[2]); }
   const tc = TV.cfg || {};
+  root.classList.toggle('stripsm', !!sc.sm);
   root.classList.toggle('nostrip', sc.strip === false || !NET.role || tc.strip === 0);
   tvLinkTick(); tvCal();
   setHTML($('#tvBrand'), `<span class="tv-logo"><i></i><i></i><i></i></span><b>Lousa</b>${NET.role ? `<span>${G ? g[0] : 'Telão'}</span>` : ''}${NET.role && TV.pair && TVC.R && TVC.R.ok() ? `<em class="tv-pc" title="Letras deste telão">${TV.pair.code}</em>` : ''}`);
@@ -6772,7 +6786,7 @@ function tvRender(){
   // cena: troca inteira quando muda de momento; dentro do mesmo momento, só o que mudou
   const main = $('#tvMain'); let wrap = main.querySelector('.tv-scw:not(.out)'), cur = wrap && wrap.firstElementChild;
   if (!wrap || wrap.dataset.k !== sc.k){
-    if (wrap){ const o = wrap; o.classList.add('out'); setTimeout(() => o.remove(), 380); }
+    if (wrap){ const o = wrap; o.classList.add('out'); setTimeout(() => o.remove(), 260); }
     wrap = document.createElement('div'); wrap.className = 'tv-scw in'; wrap.dataset.k = sc.k;
     cur = document.createElement('div'); cur.className = 'tv-sc ' + (sc.cls || ''); wrap.appendChild(cur);
     cur._h = sc.h; cur.innerHTML = sc.h; tvStamp(cur); main.appendChild(wrap); tvFresh(cur, true);
@@ -6811,6 +6825,7 @@ function tvFit(sc){
   if (sc._tf !== tf){ sc._tf = tf; sc.style.transformOrigin = '0 0'; sc.style.transform = tf; }
 }
 function tvPost(root){
+  tvCxPost(root); tvStopPost(root);
   root.querySelectorAll('canvas[data-qr]').forEach(c => { if (c._q !== c.dataset.qr){ c._q = c.dataset.qr; try{ drawQR(c, c.dataset.qr); }catch(_){} } });
   const list = galList();
   rsHydrate(root);
@@ -7015,11 +7030,11 @@ function tvPairScene(){
   return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
     <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco'].map(m => `<div class="tvpair-g"><div class="tvpair-ar"><div class="tv-art">${loungeArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
     <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Conexões e Rabisco Sem Fio na tela grande</span></div>
-    ${ok ? `<div class="tvpair-code" data-k="code${P && up ? P.code : ''}">${P && up ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
+    ${ok ? `<div class="tvpair-code" data-k="code${P ? P.code : ''}">${P ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
     <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
     : `<p class="tvpair-how" data-k="how">Este navegador não consegue abrir o telão. Tente outro navegador nesta TV.</p>`}
-    ${ok && !up && TVC.R && Date.now() - (TV.t0 || 0) > 12000 ? `<p class="tvpair-note" data-k="slow">Ainda conectando ao servidor do telão… confira a internet da TV</p>` : ''}
+    ${ok && !up && TVC.R ? `<p class="tvpair-note" data-k="slow">${Date.now() - (TV.t0 || 0) > 12000 ? 'Ainda conectando ao servidor do telão… confira a internet da TV' : 'Conectando ao servidor do telão…'}</p>` : ''}
     ${TV.note ? `<p class="tvpair-note" data-k="note">${esc(TV.note)}</p>` : ''}
     `};
 }
@@ -7087,25 +7102,36 @@ function tvStopList(ci, title){
     <div class="tvc-grid" data-k="g" data-list style="--n:${rows.length}">${rows.map((r, i) => { const [k, l] = tvChip(r);
       return `<div class="tvc ${k}" data-k="${esc(r.id)}" style="--i:${i};--c:${tvAcc(r.id)}"><div class="tvc-who">${tvAv(r.id)}<span>${tvNm(r.id)}</span></div><b class="tvc-t">${r.t ? esc(r.t) : '—'}</b><div class="tvc-f"><i class="tvc-k">${l}</i><b class="tvc-p" data-flash>${r.pts}</b></div></div>`; }).join('')}</div>`};
 }
+const TV_STW = 560, TV_STH = 470;
 function tvStopReview(){
   if (!G.seq) return tvStopList(G.ci);
   const it = G.seq[G.si]; if (!it) return tvStopList(0);
   if (it.recap) return tvStopList(it.ci, 'resumo');
-  const ci = it.ci, res = stopScores().res[ci] || [], r = res.find(x => x.id === it.id) || {t:'', dup:[], st:'ok', pts:0};
-  const ck = voteCanon(ci, it.id), k = ck || (it.id + '|' + ci), m = (G.marks || {})[k] || {ok:[], bad:[]};
-  const memo = !ck && voteMemo(ci, it.id), grp = ck ? [it.id] : voteGroup(ci, it.id);
-  const done = !!(ck || memo || G.vtOver === G.si || (G.vdone || {})[k]), ok = r.st === 'ok';
-  const stamp = !done ? '' : !ok ? 'Anulada' : r.zero ? 'Já usada' : r.bon ? 'Criativa!' : grp.length > 1 ? 'Vale para todos' : 'Vale!';
+  const ci = it.ci, all = stopScores().res, res = all[ci] || [];
+  // o cartão é o mesmo do celular (mesmo HTML, mesmos carimbos e contagem), num palco ampliado
+  const V = stVtCard(it, ci, all), {m, ck, memo, grp, done, r, vk} = V;
   const before = G.seq.slice(0, G.si).filter(x => x.ci === ci && !x.recap);
-  const vrow = (l, c) => `<span class="tvv-n ${c}">${l.length}</span><span class="tvv-av">${l.map(id => tvAv(id)).join('')}</span>`;
-  return {k:'rs' + G.round + '-' + G.si, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'sc-vote', snd:'flip', h:`
-    <div class="tvv ${done ? (ok ? 'ok' : 'no') : ''}" data-k="card" data-list>
-      <div class="tvv-who" data-k="w">${grp.map(id => tvAv(id, 'lg')).join('')}<span>${grp.map(id => tvNm(id)).join(', ')}</span></div>
-      <b class="tvv-t" data-k="t">${r.t ? esc(r.t) : '—'}</b>
-      <div class="tvv-votes" data-k="v${done ? 'd' : ''}"><div>${vrow(m.ok || [], 'ok')}<small>vale</small></div><div>${vrow(m.bad || [], 'no')}<small>não vale</small></div></div>
-      ${done ? `<div class="tvv-stamp ${ok ? (r.bon ? 'g' : 'ok') : 'no'}" data-k="s" data-snd="${ok ? 'ok' : 'no'}"><b>${stamp}</b><span>${ok ? `+${r.pts} ${r.pts === 1 ? 'ponto' : 'pontos'}` : '0 pontos'}</span></div>` : ''}
-    </div>
-    <div class="tvv-hist" data-k="h" data-list>${before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}${esc(rr.t || '—')}<b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).join('')}</div>`};
+  const port = innerHeight > innerWidth * 1.05;
+  const k = Math.max(.5, Math.min((innerHeight * (port ? .46 : .68)) / TV_STH, (innerWidth * (port ? .9 : .5)) / TV_STW)).toFixed(3);
+  const vrow = (l, c, lb) => `<div class="tvsv-v ${c}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
+  const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i>${esc(rr.t || '–')}</i><b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).reverse().join('');
+  const info = ck || memo ? `<div class="tvsv-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
+  return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'sc-vote', sm:true, h:`
+    <div class="tvsv ${port ? 'port' : ''}" data-k="sv">
+      <div class="tvstp-box" data-k="b${G.si}-${esc(vk)}" data-keep style="--tvk:${k};width:${(TV_STW * k).toFixed(0)}px;height:${(TV_STH * k).toFixed(0)}px"><div class="tvstp">${V.card}</div></div>
+      <div class="tvsv-r" data-k="r">
+        ${ck || memo ? info : `<div class="tvsv-votes" data-k="vt">${vrow(m.ok || [], 'ok', 'Vale')}${vrow(m.bad || [], 'no', 'Não vale')}</div>`}
+        <div class="tvsv-hl" data-k="hl"><span>Já votadas</span><span>${before.length}</span></div>
+        <div class="tvsv-hist" data-k="h" data-list>${hist}</div>
+      </div>
+    </div>`};
+}
+/* depois de cada redesenho da TV: mede a ampliação e deixa o código do celular animar o cartão de votação */
+function tvStopPost(root){
+  const p = root.querySelector('.tvstp');
+  if (!p || !G || G.mode !== 'stop' || G.phase !== 'review'){ if (!root.querySelector('.tvcxp')) FXK = 1; return; }
+  const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
+  try{ vfxRun(p); }catch(e){ nlog('tv-st', String(e && e.message)); }
 }
 function tvFluxoScene(){
   const ph = G.phase;
@@ -7121,7 +7147,7 @@ function tvFluxoScene(){
       <div class="tvf-hero ${fg ? 'ok' : 'none'}" data-k="hero${fg ? esc(fg.label) : '-'}">${fg ? `<small>O fluxo foi</small><b class="tvf-w">${esc(fg.label)}</b><span>${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span><div class="tvf-av">${fg.ids.map((id, i) => `<i style="--i:${i}">${tvAv(id, 'lg')}</i>`).join('')}</div>` : `<b class="tvf-w">Sem fluxo!</b><span>${G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.'}</span>`}
         <svg class="tvf-wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 V60 H0z"/></svg></div>
       <div class="tvf-groups" data-k="g" data-list>${order.filter(gi => gi !== flow).map((gi, i) => { const g = G.groups[gi], v = g.ids.reduce((t, id) => t + (f[id] || 0), 0);
-        return `<div class="tvf-g" data-k="${esc(g.label)}" style="--i:${i}"><b>${esc(g.label)}</b><span class="tvf-gav">${g.ids.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">${v ? `+${v / g.ids.length > 1 ? (v / g.ids.length) + ' ' : ''}${svg(FISH, 1.8)}` : 'sem peixe'}</i></div>`; }).join('')}</div>`};
+        return `<div class="tvf-g" data-k="${esc(g.label)}" style="--i:${i}"><b>${esc(g.label)}</b><span class="tvf-gav">${g.ids.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">${v ? `+${v / g.ids.length > 1 ? (v / g.ids.length) + ' ' : ''}${svg(FISH, 1.8)}` : 'sem peixe'}</i></div>`; }).join('')}${(() => { const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id)); return miss.length ? `<div class="tvf-g miss" data-k="sem-resposta" style="--i:${order.length}"><b>Sem resposta</b><span class="tvf-gav">${miss.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">sem peixe</i></div>` : ''; })()}</div>`};
   }
   if (ph === 'break'){
     const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {};
@@ -7165,27 +7191,30 @@ function tvConScene(){
   }
   return {k:'w', t:'Conexões', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
+/* revelação: o palco é o MESMO do celular (cxRvSync dirige carta, carimbos, match, voto e lista), só ampliado; a TV põe o par grande ao lado */
+const TV_CXW = 1180, TV_CXH = 560, TV_CXPW = 560, TV_CXPH = 1040;
 function tvConReveal(){
-  const c = G, cur = c.cur, gs = c.groups || [];
-  let card;
-  if (cur){
-    const g = cur.st === 'match' ? gs[cur.gi] : null;
-    const who = g ? [...g.who, cur.id] : [cur.id];
-    const stamp = cur.st === 'match' ? `<div class="tvx-stamp m" data-k="s-m" data-snd="match"><b>MATCH!</b><span>2 pts para cada</span></div>`
-      : cur.st === 'verdict' ? `<div class="tvx-stamp ${cur.ok ? 'ok' : 'no'}" data-k="s-v" data-snd="${cur.ok ? 'ok' : 'no'}"><b>${cur.ok ? 'Vale!' : cur.why === 'used' ? 'Já usada' : 'Não vale'}</b><span>${cur.ok ? '+1 ponto' : cur.why === 'used' ? 'repetiu uma conexão' : cur.why === 'rej' ? 'já foi recusada' : 'a mesa recusou'}</span></div>` : '';
-    const votes = cur.st === 'vote' ? `<div class="tvv-votes" data-k="v"><div><span class="tvv-n ok">${cur.yes.length}</span><span class="tvv-av">${cur.yes.map(id => tvAv(id)).join('')}</span><small>vale</small></div><div><span class="tvv-n no">${cur.no.length}</span><span class="tvv-av">${cur.no.map(id => tvAv(id)).join('')}</span><small>não vale</small></div></div>` : '';
-    card = `<div class="tvx-card ${cur.st}" data-k="c${cur.n}" data-list data-snd="flip"><div class="tvv-who" data-k="w${who.length}">${who.map(id => tvAv(id, 'lg')).join('')}<span>${who.map(id => tvNm(id)).join(' + ')}</span></div><b class="tvx-t" data-k="t">${esc(cur.t)}</b>${votes}${stamp}</div>`;
-  } else if (c.pend){
-    const good = gs.filter(g => !g.bad);
-    card = `<div class="tvx-card pend" data-k="pend${c.pi}"><div class="tvx-done"><b>Par fechado!</b><span>${good.filter(g => g.who.length > 1).length ? `${good.filter(g => g.who.length > 1).length} ${good.filter(g => g.who.length > 1).length === 1 ? 'match' : 'matches'}` : 'nenhum match'} · ${good.length} ${good.length === 1 ? 'resposta valeu' : 'respostas valeram'}</span></div></div>`;
-  } else {
-    const nx = (c.ord || [])[c.ri];
-    card = `<div class="tvx-card wait" data-k="wait${c.pi}-${c.ri}"><div class="tvv-who">${nx ? tvAv(nx, 'lg') + `<span>Vez de <b>${tvNm(nx)}</b></span>` : ''}</div><b class="tvx-t back">?</b></div>`;
-  }
-  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', snd:'whoosh', h:`
-    <div class="tvx-pair" data-k="pair">${tvPair(c.pi)}</div>
-    <div class="tvx-stage" data-k="stage" data-list>${card}</div>
-    <div class="tvx-groups" data-k="g" data-list>${gs.map((g, i) => `<div class="tvx-g ${g.bad ? 'bad' : g.who.length > 1 ? 'm' : ''}" data-k="g${g.id}" style="--i:${i}"><b>${esc(g.t)}</b><span>${g.who.map(id => tvAv(id)).join('')}</span><i>${g.bad ? '0' : g.who.length > 1 ? '2 pts cada' : '1 pt'}</i></div>`).join('')}</div>`};
+  const c = G, cur = c.cur;
+  // em cima, centralizado, o par colorido e o status; embaixo, em duas colunas, a palavra que está saindo (palco do celular) e a lista das que já saíram
+  const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH;
+  const k = Math.max(.5, Math.min((innerHeight * (port ? .68 : .66)) / Hh, (innerWidth * .94) / W)).toFixed(3);
+  const nx = (c.ord || [])[c.ri];
+  const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
+  const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
+      <div class="tvcxt">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
+      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div></div>
+      <div class="tvcxr"><div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div><div class="cxlist" id="cxList"></div></div></div><div class="cxfx" id="cxFx"></div></div>`;
+  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', sm:true, h:`
+    <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px">${panel}</div>`};
+}
+/* depois de cada redesenho da TV: mede a ampliação e deixa o código do celular dirigir o palco */
+function tvCxPost(root){
+  const p = root.querySelector('.tvcxp');
+  if (!p || !G || G.mode !== 'con' || G.phase !== 'reveal'){ if (!root.querySelector('.tvstp')) FXK = 1; return; }
+  const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
+  try{ cxRvSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
+  const ls = p.querySelector('#cxList'); if (ls) ls.classList.toggle('many', false);
+  const sx = p.querySelector('#tvcxSt'); if (sx){ const cur = G.cur, nx = (G.ord || [])[G.ri]; setTx(sx, cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : G.pend ? 'Par fechado' : nx ? 'Vez de ' + gName(nx) : ''); }
 }
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
@@ -9000,22 +9029,41 @@ function tvRabiscoScene(){
     if (G.ri < 0){
       return {k:'rspick' + G.round + '.' + rd.length, t:'Quem mostra agora?', s:`rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`, cls:'sc-rsrev', snd:'whoosh', h:`
       <div class="tvrs-pick" data-k="pg" data-list style="--n:${N}">${G.nb.map((nb, i) => { const done = rd.includes(i);
-        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list>${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
+        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list style="--nb:${rsNbC(i)}">${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
     }
     const nb = G.nb[G.ri], rp = G.rp, seq = rsSeq(), sc = rp > T ? rsScore(nb) : null, cf = G.cfg.score, lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
-    const face = c => { if (c === 'w') return `<div class="tvrs-h">${tvAv(nb.o)}<b>${tvNm(nb.o)}</b><small>${G.cfg.wordAt === 'first' ? 'a palavra secreta é' : 'a palavra secreta era'}</small></div><div class="rsguess word"><b>${esc(nb.w)}</b></div>`;
+    const nbc = `--nb:${rsNbC(G.ri)}`, lastIdx = seq.length - 1;
+    // o que cada passo é: autor, ação, rótulo do passo
+    const info = c => { if (c === 'w') return {by: nb.o, act: G.cfg.wordAt === 'first' ? 'a palavra secreta é' : 'a palavra secreta era', ic: RS_ICON, step: 'Palavra secreta', n: ''};
+      const x = nb.pg[c] || {}, d = x.k === 'd'; return {by: x.by || nb.o, act: d ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou', ic: d ? TV_I.pen : TV_I.ask, step: `Página ${c + 1} de ${S}`, n: c + 1, d, x}; };
+    const body = c => { if (c === 'w') return `<div class="rsguess word"><b>${esc(nb.w)}</b></div>`;
       const x = nb.pg[c]; if (!x) return '<div class="rsguess"><b>…</b></div>';
-      return `<div class="tvrs-h">${tvAv(x.by)}<b>${tvNm(x.by)}</b><small>${x.k === 'd' ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou'}</small></div>${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}`; };
-    let main;
-    if (rp === 0) main = `<div class="tvrs-card back new" data-k="c0"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
-    else if (rp <= T){ const c = seq[rp - 1]; main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''}" data-k="c${rp}">${face(c)}</div>`; }
-    else main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
-      ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
-    const trail = rp >= 2 && rp <= T ? `<div class="tvrs-trail" data-k="tr" data-list>${seq.slice(0, rp - 1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
-      return `<div class="tvrs-t ${c === 'w' ? 'wd' : ''}" data-k="t${i}" data-list>${c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…')}</div>`; }).join('')}</div>` : '';
-    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round}`, cls:'sc-rsrev', snd:'whoosh', h:`
+      return x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`; };
+    let main, who;
+    if (rp === 0){
+      main = `<div class="tvrs-card back new" data-k="c0" style="${nbc}"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
+      who = `${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
+    } else if (rp <= T){
+      const c = seq[rp - 1], f = info(c), dr = f.d && f.x && !f.x.skip;
+      main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''} ${dr ? 'dr' : ''}" data-k="c${rp}" style="${nbc}">${body(c)}</div>`;
+      who = `${tvAv(f.by, 'xl')}<b>${tvNm(f.by)}</b><small><i>${svg(f.ic, 2)}</i>${f.act}</small><span class="tvrs-stp">${f.step}</span>`;
+    } else {
+      main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="${nbc}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
+        ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
+      who = `${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
+    }
+    // lista à direita: o que já passou, o mais novo em cima
+    const shown = rp > T ? seq.length : Math.max(0, rp - 1);
+    const rows = seq.slice(0, shown).map((c, i) => { const f = info(c), x = f.x;
+      const ct = c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…');
+      return `<div class="tvrs-r ${c === 'w' ? 'wd' : ''}" data-k="r${i}" data-list><i class="tvrs-n">${c === 'w' ? svg(RS_ICON, 2) : f.n}</i>${tvAv(f.by)}<span class="tvrs-rn">${tvNm(f.by)}<small>${f.act}</small></span><span class="tvrs-ct ${x && x.k === 'd' ? 'dw' : ''}">${ct}</span></div>`; }).reverse().join('');
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev rsw', snd:'whoosh', h:`
       <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
-      <div class="tvrs-stage" data-k="stage">${main}</div>${trail}`};
+      <div class="tvrs-lay" data-k="lay">
+        <div class="tvrs-who" data-k="who${rp}" style="${nbc}">${who}</div>
+        <div class="tvrs-stage" data-k="stage">${main}</div>
+        <div class="tvrs-side" data-k="side"><div class="tvrs-sh"><span>Já passaram</span><span>${shown} de ${seq.length}</span></div><div class="tvrs-list" data-k="ls" data-list>${rows}</div></div>
+      </div>`};
   }
   if (ph === 'recap'){
     const rows = gAll().filter(id => id in G.totals).map(id => ({id, t: G.totals[id] || 0})).sort((a, b) => b.t - a.t);

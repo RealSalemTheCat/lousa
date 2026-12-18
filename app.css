@@ -1716,8 +1716,8 @@ body.tv .toast{z-index:85}
 .tv-main{position:relative;z-index:1;min-height:0}
 .tv-scw{position:absolute;top:0;right:0;bottom:0;left:0}
 .tv-sc{position:absolute;top:0;right:0;bottom:0;left:0;padding:.6em 2.4em 1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3em}
-.tv-scw.in{animation:tvscin .6s .12s cubic-bezier(.2,1.2,.4,1) both}
-.tv-scw.out{animation:tvscout .35s ease-in both;pointer-events:none}
+.tv-scw.in{animation:tvscin .55s .2s cubic-bezier(.2,1.2,.4,1) both}
+.tv-scw.out{animation:tvscout .2s ease-in both;pointer-events:none}
 @keyframes tvscin{from{opacity:0;transform:translateY(2.5em) scale(.96)}}
 @keyframes tvscout{to{opacity:0;transform:translateY(-2em) scale(1.03)}}
 .tv-new{animation:tvpop .55s var(--spring) both}
@@ -2828,3 +2828,104 @@ body.rsink #rsBanner{opacity:.14}
 .tv-say-av .tv-av{width:2em;height:2em;box-shadow:none}
 .tv-say-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (orientation:portrait){.tv-foot{flex-wrap:wrap}.tv-say{order:-1;flex:1 0 100%}}
+
+/* Conexões na TV: o par colorido no alto, centralizado; embaixo, duas colunas de mesmo peso: a palavra que está saindo (palco do celular) e a lista das que já saíram (a mais nova em cima, as antigas esmaecem para baixo) */
+.sc-rev{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tvcx-box{position:relative;flex:none}
+.tvcxp{position:absolute;left:0;top:0;width:1180px;height:560px;z-index:1;transform-origin:0 0;transform:scale(var(--tvk,1));--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.03);--line:rgba(255,255,255,.12);--tx:#f4f1ea;--tx2:rgba(244,241,234,.7);--tx3:rgba(244,241,234,.5)}
+.tvcxp .cxrv{height:100%;display:grid;grid-template-columns:560px 560px;grid-template-rows:auto 1fr;column-gap:60px;row-gap:26px;justify-content:center}
+.tvcxt{grid-column:1 / 3;display:flex;justify-content:center}
+.tvcxt .cxpb.cxmcs{gap:56px;padding:0}
+.tvcxt .cxmc{max-width:none;flex:none;min-height:84px;padding:12px 26px 12px 18px;gap:16px;border-radius:22px}
+.tvcxt .cxmc i{width:50px;height:50px}
+.tvcxt .cxmc b{font-size:36px!important;white-space:nowrap}
+.tvcxt .cxmc .cxsh{font-size:26px}
+.tvcxt .cxpb.cxmcs .cxknot{width:44px;height:44px;margin-left:-22px;margin-top:-22px;font-size:26px}
+.tvcxp .cxstage{grid-column:1;grid-row:2;margin:0;width:560px;height:400px;align-self:start}
+.tvcxr{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-width:0;min-height:0;height:400px}
+.tvcxp .cxlh{padding:0 6px 10px;justify-content:space-between}
+.tvcxp .cxlist{flex:1;min-height:0;padding:0 0 0;display:flex;flex-direction:column;gap:9px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.tvcxp .cxlist .empty{padding:20px 0}
+.tvcxp .cxg{padding:10px 14px}
+#tv.stripsm .tv-strip{font-size:.8em;opacity:.9}
+.tvcxp.port{width:560px;height:1040px}
+.tvcxp.port .cxrv{grid-template-columns:560px;grid-template-rows:auto auto 1fr;row-gap:22px}
+.tvcxp.port .tvcxt{grid-column:1}
+.tvcxp.port .cxstage{grid-column:1;grid-row:2}
+.tvcxp.port .tvcxr{grid-column:1;grid-row:3;height:auto}
+
+/* ===== Adedonha na TV: votação com o cartão do celular ===== */
+.sc-vote{flex-direction:row;align-items:center;justify-content:center;gap:3.5em}
+.tvsv{display:flex;align-items:center;justify-content:center;gap:3.5em;width:100%}
+.tvsv.port{flex-direction:column;gap:1.6em}
+.tvstp-box{position:relative;flex:none}
+.tvstp{position:absolute;left:0;top:0;width:560px;height:470px;transform:scale(var(--tvk));transform-origin:0 0;display:flex;flex-direction:column;justify-content:center;
+  --panel:#1b1c24;--panel2:#23242e;--line:rgba(255,255,255,.12);--tx:#f4f4f7;--tx2:rgba(244,244,247,.72);--tx3:rgba(244,244,247,.5)}
+.tvstp .vtcard{width:100%;min-height:400px}
+.tvstp .vnear{display:none}
+.tvstp .vcoin{position:absolute}
+.tvsv-r{display:flex;flex-direction:column;gap:1.1em;min-width:22em;width:26em;max-width:34vw;align-self:stretch;justify-content:center}
+.tvsv.port .tvsv-r{width:90%;max-width:none;align-self:center;min-width:0}
+.tvsv-votes{display:flex;flex-direction:column;gap:.7em}
+.tvsv-v{display:flex;align-items:center;gap:.7em;min-height:2.6em}
+.tvsv-n{min-width:2em;height:2em;padding:0 .4em;border-radius:99px;display:grid;place-items:center;font:800 1.4em/1 'Bricolage Grotesque',var(--uif);color:#fff}
+.tvsv-v.ok .tvsv-n{background:#1fa463}.tvsv-v.no .tvsv-n{background:#e0404f}
+.tvsv-av{display:flex;flex-wrap:wrap}.tvsv-av .tv-av{width:2em;height:2em;margin-left:-.4em}
+.tvsv-v small{margin-left:auto;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.06em;font-size:.8em}
+.tvsv-note{font-weight:700;opacity:.8;font-size:1.1em}
+.tvsv-hl{display:flex;justify-content:space-between;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.08em;font-size:.8em;padding:0 .3em}
+.tvsv-hist{display:flex;flex-direction:column;gap:.45em;height:15em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.tvsv-hist:empty{display:none}
+.tvsv-hist span{display:flex;align-items:center;gap:.6em;padding:.35em .9em .35em .35em;border-radius:99px;background:rgba(255,255,255,.08);flex:none}
+.tvsv-hist span i{font-style:normal;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tvsv-hist span b{margin-left:auto;font:800 1.1em/1 'Bricolage Grotesque',var(--uif)}
+.tvsv-hist span.ok b{color:var(--ok)}.tvsv-hist span.no{opacity:.6}.tvsv-hist span.no i{text-decoration:line-through}
+.tvsv-hist .tv-av{width:1.7em;height:1.7em}
+.tvf-g.miss{opacity:.75;border-style:dashed}
+
+/* Rabisco na TV: identidade do caderno (cor e espiral), como no celular */
+.tvrs-card{--coil:radial-gradient(circle at 50% 50%,var(--nb,transparent) 0 .15em,transparent .18em) 0 0/100% .55em repeat-y;position:relative;font-size:1.6em;width:min(30em,90%);padding-left:2.4em}
+.tvrs-card::before{content:'';position:absolute;left:.7em;top:.7em;bottom:.7em;width:.5em;background:var(--coil);pointer-events:none}
+.tvrs-card.back{padding-left:2.4em}
+.tvrs-nb{border-top:.35em solid var(--nb,var(--line2))}
+.tvrs-res{border-left-width:.4em}
+.tvrs-res::before{content:none}
+
+/* Rabisco na TV: três colunas (quem e qual passo | folha em destaque | já passaram), centradas como o cabeçalho */
+.sc-rsrev.rsw{display:flex;flex-direction:column;align-items:center;gap:1.4em;width:100%}
+.tvrs-lay{width:100%;max-width:104em;height:64vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr);gap:2.2em;align-items:center}
+.tvrs-who{display:flex;flex-direction:column;align-items:center;gap:.5em;text-align:center}
+.tvrs-who .tv-av{margin-bottom:.2em}
+.tvrs-who > b{font:800 1.9em/1.1 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
+.tvrs-who > small{display:flex;align-items:center;gap:.4em;font-size:1.25em;color:var(--tx2)}
+.tvrs-who > small i{display:grid;width:1.3em;height:1.3em}.tvrs-who > small svg{width:100%;height:100%}
+.tvrs-stp{margin-top:.5em;padding-top:.7em;border-top:.18em solid var(--nb,var(--line2));font:800 .95em var(--uif);letter-spacing:.14em;text-transform:uppercase;color:var(--tx2)}
+.tvrs-stp .rsnb{font-size:1.1em;letter-spacing:0;text-transform:none}
+.sc-rsrev.rsw .tvrs-stage{height:100%;width:100%;display:grid;place-items:center;min-width:0}
+.sc-rsrev.rsw .tvrs-card{font-size:1.5em;width:min(100%,24em);padding:1em 1em 1em 2.4em}
+.tvrs-card.dr{width:auto;max-width:100%;padding:.8em .8em .8em 2.4em}
+.tvrs-card.dr .rsmini{display:block;width:calc(56vh * var(--ar));max-width:100%}
+.tvrs-side{align-self:stretch;display:flex;flex-direction:column;min-height:0;min-width:0}
+.tvrs-sh{display:flex;justify-content:space-between;padding:0 .4em .6em;font-weight:800;font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);border-bottom:1px solid var(--line)}
+.tvrs-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5em;padding-top:.7em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.tvrs-r{flex:none;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:.6em;padding:.45em .7em .45em .45em;border-radius:.9em;background:var(--panel);border:1px solid var(--line)}
+.tvrs-r.wd{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.tvrs-n{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--panel2);font:800 .95em var(--uif);font-style:normal;color:var(--tx2)}
+.tvrs-n svg{width:70%;height:70%}
+.tvrs-r .tv-av{width:2em;height:2em}
+.tvrs-rn{display:flex;flex-direction:column;line-height:1.15;font-weight:700;min-width:0;overflow-wrap:anywhere}.tvrs-rn small{font-weight:600;color:var(--tx3);font-size:.8em}
+.tvrs-ct{font-weight:700;color:var(--tx);text-align:right;overflow-wrap:anywhere;max-width:9em}
+.tvrs-ct .rsmini.tiny{width:3.4em;margin:0;border-radius:.4em}
+@media (max-aspect-ratio:21/20){
+  .tvrs-lay{height:auto;grid-template-columns:1fr;max-width:none;gap:1.2em}
+  .tvrs-who{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.8em}
+  .tvrs-stp{margin:0;padding:0;border:0}
+  .tvrs-card.dr .rsmini{width:min(80vw,calc(34vh * var(--ar)))}
+  .tvrs-list{max-height:22vh}
+}
+.tvrs-card.dr{padding:.8em 2.4em .8em 2.4em}
+.tvrs-r{gap:.9em}
+.tvrs-r .tv-av{margin:0 .1em}
+.tvrs-card.dr{padding-right:4em}
+.sc-rsrev.rsw .tvrs-res{font-size:1.5em}
+@media (max-aspect-ratio:21/20){ .tvrs-who .tv-av{width:3.6em;height:3.6em;margin:0} }
