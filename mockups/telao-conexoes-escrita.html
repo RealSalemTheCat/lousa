@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Telão: Conexões, tela de escrita</title>
+<style>
+:root{--tx:#f4f1ea;--tx2:rgba(244,241,234,.7);--tx3:rgba(244,241,234,.5);--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--ok:#3ddc84;--a:#b993ff;--a2:#ffc53d;
+  --x0:#ff6b7d;--x1:#ffc53d;--x2:#efe9dd;--x3:#3fd3c6;--x4:#b993ff;--uif:system-ui,'Segoe UI',sans-serif;--tt:'Bricolage Grotesque',system-ui,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:var(--tx);font:500 15px/1.4 var(--uif);padding:24px 16px 80px;display:flex;flex-direction:column;align-items:center;gap:40px}
+h1{font:800 26px/1.1 var(--uif)}
+.sec{width:min(1240px,100%);display:flex;flex-direction:column;gap:12px}
+.sec h2{font:800 20px/1.1 var(--uif);display:flex;align-items:center;gap:10px}
+.sec h2 i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffad2a;color:#1a1205}
+.sec > p{color:rgba(244,241,234,.75);max-width:880px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button{height:32px;padding:0 14px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:#222;color:var(--tx);font:700 13px var(--uif);cursor:pointer}
+.bar button.on{background:#ffad2a;color:#1a1205;border-color:#ffad2a}
+/* moldura: a tela da TV no tamanho real (1845×955), reduzida para caber */
+.fw{width:100%;aspect-ratio:1845/955;position:relative;border-radius:10px;overflow:hidden;outline:1px solid #333}
+.tv{position:absolute;left:0;top:0;width:1845px;height:955px;transform-origin:0 0;background:#0b0a10;font:500 17.7px/1.25 var(--uif);overflow:hidden;display:grid;grid-template-rows:7em minmax(0,1fr) auto 3.6em;padding:19px 37px}
+.tv::before,.tv::after{content:'';position:absolute;width:1300px;height:1300px;border-radius:50%;opacity:.3;pointer-events:none}
+.tv::before{left:-500px;top:-600px;background:radial-gradient(circle,var(--a) 0,transparent 62%)}
+.tv::after{right:-560px;top:-300px;background:radial-gradient(circle,var(--a2) 0,transparent 62%);opacity:.22}
+.top{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:.9em 2em .3em}
+.brand{display:flex;align-items:center;gap:.55em;font:800 1.35em/1 var(--tt)}
+.brand span{font:700 .62em/1 var(--uif);letter-spacing:.08em;text-transform:uppercase;padding:.45em .8em;border-radius:99px;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
+.ttl{text-align:center}.ttl b{display:block;font:800 2.5em/1.05 var(--tt)}.ttl span{display:block;margin-top:.3em;color:var(--tx2);font-size:1.1em}
+.qr{justify-self:end;display:flex;align-items:center;gap:.8em;padding:.45em 1em .45em .45em;border-radius:1em;background:var(--panel);border:1px solid var(--line)}
+.qr i{width:4.6em;height:4.6em;border-radius:.45em;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/.6em .6em;border:.3em solid #fff}
+.qr small{display:block;color:var(--tx2);font-size:.85em}.qr b{font:800 2em/1 var(--tt);letter-spacing:.08em}
+.main{position:relative;z-index:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3em;padding:.6em 2.4em 1em}
+.foot{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:0 1.4em .7em}
+.fs{display:flex;align-items:center;gap:.5em;padding:.6em 1em;border-radius:99px;border:1px solid var(--line);font:800 .85em var(--uif)}
+.live{width:13em;padding:.5em .9em;border-radius:.9em;background:rgba(0,0,0,.28);font-size:.78em}.live b::before{content:'';display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--ok);margin-right:.5em}
+/* pares */
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em 1em;width:100%}
+.pr{display:flex;align-items:center;gap:.5em;padding:.4em .7em;min-height:3.3em;border-radius:.9em;background:var(--panel);border:1px solid var(--line);font-size:1em}
+.pr .n{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800;font-size:.85em}
+.die{display:inline-flex;align-items:center;gap:.45em;padding:.3em .8em .3em .35em;border-radius:.7em;background:var(--c);color:#141416;font:800 1em/1.1 var(--uif);white-space:nowrap;box-shadow:inset 0 -.15em 0 rgba(0,0,0,.18)}
+.die i{width:1.4em;height:1.4em;border-radius:.4em;background:rgba(0,0,0,.18)}
+.die em{font-style:normal;opacity:.55}
+.plus{opacity:.5;font-weight:800}
+/* faixa de jogadores com o andamento dentro do cartão */
+.strip{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,15em));justify-content:center;grid-auto-rows:3.3em;gap:.55em;padding:.5em 2em}
+.p{position:relative;display:flex;align-items:center;gap:.6em;padding:0 .7em 0 .4em;border-radius:.9em;background:var(--panel);border:1px solid var(--line);overflow:hidden;min-width:0}
+.p .fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v) * 100%);background:color-mix(in srgb,var(--c) 26%,transparent);border-right:.18em solid color-mix(in srgb,var(--c) 80%,transparent);transition:width .6s}
+.p.done{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}.p.done .fill{background:color-mix(in srgb,var(--ok) 20%,transparent);border-right:0}
+.av{position:relative;width:2.4em;height:2.4em;border-radius:50%;flex:none;background:var(--c);display:grid;place-items:center;color:#141414;font-weight:800;box-shadow:0 0 0 .14em #0b0a10}
+.p .nm{position:relative;flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p .v{position:relative;flex:none;font:800 1.05em/1 var(--tt);font-variant-numeric:tabular-nums}
+.p.done .v{color:var(--ok)}
+/* A: barra de tempo larga */
+.tbar{width:100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.1em}
+.tbar .tt{display:flex;flex-direction:column;align-items:flex-end;min-width:6.2em}
+.tbar .tt b{font:800 3em/1 var(--tt);font-variant-numeric:tabular-nums}.tbar .tt small{color:var(--tx3);font-size:.9em;letter-spacing:.06em;text-transform:uppercase;font-weight:800}
+.tbar .tk{height:1.5em;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.tbar .tk i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--t) * 100%);border-radius:inherit;background:linear-gradient(90deg,var(--tc,var(--a)),color-mix(in srgb,var(--tc,var(--a)) 60%,#fff))}
+.tbar .tk::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(11,10,16,.6) 0 10%)}
+/* B: relógio no centro */
+.mid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2.2em;width:100%}
+.col{display:flex;flex-direction:column;gap:.6em}
+.ring{position:relative;width:15em;height:15em;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}.ring .bg{stroke:rgba(255,255,255,.1)}.ring .fg{stroke:var(--a);stroke-linecap:round;stroke-dasharray:100}
+.ring div{text-align:center;position:relative}.ring b{display:block;font:800 3.6em/1 var(--tt);font-variant-numeric:tabular-nums}.ring small{display:block;color:var(--tx3);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.85em;margin-top:.3em}
+.cnt{margin-top:1em;text-align:center;font-size:1.15em}.cnt b{font:800 1.6em/1 var(--tt);color:var(--a)}
+/* C: painel lateral alto */
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 24em;gap:1.6em;width:100%;height:100%;align-items:stretch}
+.lay .pairs{align-content:center}
+.side{display:flex;flex-direction:column;gap:1em;padding:1.2em 1.3em;border-radius:1.4em;background:var(--panel);border:1px solid var(--line);min-height:0}
+.dig{display:flex;align-items:baseline;justify-content:space-between;gap:.5em;padding-bottom:.8em;border-bottom:1px solid var(--line)}
+.dig b{font:800 4em/1 var(--tt);font-variant-numeric:tabular-nums}.dig small{color:var(--tx3);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.85em;text-align:right}
+.dig .tk{grid-column:1/3}
+.lanes{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:.5em;min-height:0}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:.25em}
+.ln .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ln .v{font:800 1.05em/1 var(--tt);text-align:right}
+.ln .tr{grid-column:1/3;height:1.1em;border-radius:99px;background:rgba(255,255,255,.08);position:relative}
+.ln .tr i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v) * 100%);min-width:1.1em;border-radius:inherit;background:var(--c)}
+.ln.done .v{color:var(--ok)}
+.note{font-size:13px;color:rgba(244,241,234,.6)}
+</style>
+</head>
+<body>
+<h1>Telão · Conexões, tela de escrita (cronômetro e andamento)</h1>
+<p class="note" style="max-width:1240px">As três telas estão no tamanho da janela de 1845×955 com 5 jogadores, reduzidas para caber. Os botões abaixo de cada uma trocam para 11 jogadores e para o fim do tempo (últimos 20 s).</p>
+
+<section class="sec" data-o="a">
+  <h2><i>A</i>Barra de tempo larga, andamento na faixa de jogadores</h2>
+  <p>O tempo vira uma barra da largura da tela logo abaixo do título, com o número grande ao lado. Os pares ocupam a largura toda em duas colunas. A corrida separada some: cada cartão da faixa de jogadores enche com a cor da pessoa conforme ela escreve (4/10, 7/10…) e fica verde quando termina. Os nomes aparecem uma vez só.</p>
+  <div class="bar"><button data-n="5" class="on">5 jogadores</button><button data-n="11">11 jogadores</button><button data-end>Fim do tempo</button></div>
+  <div class="fw"><div class="tv"></div></div>
+</section>
+
+<section class="sec" data-o="b">
+  <h2><i>B</i>Relógio no centro, entre as duas colunas de pares</h2>
+  <p>Pares 1 a 5 à esquerda e 6 a 10 à direita, com um relógio grande no meio e, embaixo dele, quantos já terminaram. O andamento de cada um também vai para a faixa de jogadores, como na A.</p>
+  <div class="bar"><button data-n="5" class="on">5 jogadores</button><button data-n="11">11 jogadores</button><button data-end>Fim do tempo</button></div>
+  <div class="fw"><div class="tv"></div></div>
+</section>
+
+<section class="sec" data-o="c">
+  <h2><i>C</i>Painel lateral da altura do palco (tempo em números e corrida)</h2>
+  <p>Mais perto do que existe hoje, mas pensado para a tela toda: o painel da direita vai do topo ao pé do palco, o tempo em números grandes com uma barra fina, e embaixo uma raia por jogador com o nome inteiro numa linha (nunca quebra). Nesta tela a faixa de jogadores some, porque a corrida já mostra todos, e o palco ganha altura.</p>
+  <div class="bar"><button data-n="5" class="on">5 jogadores</button><button data-n="11">11 jogadores</button><button data-end>Fim do tempo</button></div>
+  <div class="fw"><div class="tv"></div></div>
+</section>
+
+<script>
+const C = ['#ff6b7d', '#ffc53d', '#efe9dd', '#3fd3c6', '#b993ff'];
+const W = [['Cabeludo / Peludo', 0, '▲'], ['Lugar', 1, '●'], ['Velho / Antigo', 2, '■'], ['História', 3, '◆'], ['Quebrável', 4, '+']];
+const PAIRS = [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];
+const NAMES = ['SalemTheCat','Maria Eduarda','Ana','Beto Carvalho','Caju','Duda','Enzo Gabriel','Fafá','Gui','Heloísa','Iago'];
+const ACC = ['#ffad2a','#ff5d6c','#7b6cff','#3ddc84','#8fa3bf','#ff7ac6','#3fb6ff','#ffd23f','#c38bff','#ff8a4c','#5be0c8'];
+const PROG = [4, 10, 7, 2, 9, 0, 5, 10, 3, 6, 8];
+const die = k => `<span class="die" style="--c:${C[k]}"><i></i>${W[k][0]} <em>${W[k][2]}</em></span>`;
+const pr = i => `<div class="pr"><span class="n">${i + 1}</span>${die(PAIRS[i][0])}<b class="plus">+</b>${die(PAIRS[i][1])}</div>`;
+const av = i => `<span class="av" style="--c:${ACC[i]}">${NAMES[i][0]}</span>`;
+function strip(n){ const per = n > 12 ? 7 : 6, rows = Math.ceil(n / per), cols = Math.ceil(n / rows);
+  return `<div class="strip" style="--cols:${cols};${n > 8 ? 'font-size:.88em' : ''}">${NAMES.slice(0, n).map((nm, i) => { const v = PROG[i]; return `<div class="p ${v === 10 ? 'done' : ''}" style="--c:${ACC[i]};--v:${v / 10}"><span class="fill"></span>${av(i)}<span class="nm">${nm}</span><b class="v">${v === 10 ? '<svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-.12em" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : v + '/10'}</b></div>`; }).join('')}</div>`; }
+const frame = (main, st, ttl) => `<div class="top"><div class="brand"><span style="width:1.2em;height:1em;padding:0;background:var(--a2);border-radius:.2em"></span>Lousa<span>Conexões</span></div><div class="ttl"><b>${ttl || 'Conectem!'}</b><span>rodada 1 · uma conexão para cada par</span></div><div class="qr"><i></i><div><small>Entre na sala</small><b>4821</b></div></div></div>
+  <div class="main">${main}</div>${st}<div class="foot"><span class="fs">Tela cheia</span><span class="live"><b>Ao vivo</b></span></div>`;
+function A(n, end){ const t = end ? .11 : .82, s = end ? '0:20' : '2:28', col = end ? '#ff5d6c' : 'var(--a)';
+  return frame(`<div class="tbar" style="--tc:${col}"><div class="tt"><b style="${end ? 'color:#ff8a95' : ''}">${s}</b><small>tempo restante</small></div><div class="tk" style="--t:${t}"><i></i></div></div>
+    <div class="pairs">${PAIRS.map((_, i) => pr(i)).join('')}</div>`, strip(n)); }
+function B(n, end){ const t = end ? 11 : 82, s = end ? '0:20' : '2:28', col = end ? '#ff5d6c' : 'var(--a)', d = PROG.slice(0, n).filter(v => v === 10).length;
+  return frame(`<div class="mid"><div class="col">${[0,1,2,3,4].map(pr).join('')}</div>
+    <div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46" pathLength="100" style="stroke:${col};stroke-dashoffset:${100 - t}"/></svg><div><b style="${end ? 'color:#ff8a95' : ''}">${s}</b><small>tempo restante</small></div></div>
+    <div class="cnt"><b>${d}</b> de ${n} terminaram</div></div>
+    <div class="col">${[5,6,7,8,9].map(pr).join('')}</div></div>`, strip(n)); }
+function Cc(n, end){ const t = end ? .11 : .82, s = end ? '0:20' : '2:28', col = end ? '#ff5d6c' : 'var(--a)';
+  return frame(`<div class="lay"><div class="pairs">${PAIRS.map((_, i) => pr(i)).join('')}</div>
+    <div class="side"><div class="dig" style="flex-wrap:wrap"><b style="${end ? 'color:#ff8a95' : ''}">${s}</b><small>tempo<br>restante</small><div class="tbar" style="width:100%;display:block;--tc:${col}"><div class="tk" style="--t:${t};height:.6em"><i></i></div></div></div>
+    <div class="lanes" style="${n > 8 ? 'font-size:.86em;gap:.3em' : ''}">${NAMES.slice(0, n).map((nm, i) => { const v = PROG[i]; return `<div class="ln ${v === 10 ? 'done' : ''}" style="--c:${ACC[i]};--v:${v / 10}"><span class="nm">${nm}</span><b class="v">${v === 10 ? 'pronto' : v + '/10'}</b><span class="tr"><i></i></span></div>`; }).join('')}</div></div></div>`, ''); }
+const F = {a: A, b: B, c: Cc};
+document.querySelectorAll('.sec').forEach(sec => {
+  const o = sec.dataset.o, tv = sec.querySelector('.tv'), st = {n:5, end:false};
+  const draw = () => { tv.innerHTML = F[o](st.n, st.end); if (o === 'c') tv.style.gridTemplateRows = '7em minmax(0,1fr) 0 3.6em'; };
+  sec.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { st.n = +b.dataset.n; sec.querySelectorAll('[data-n]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  sec.querySelector('[data-end]').onclick = e => { st.end = !st.end; e.target.classList.toggle('on', st.end); draw(); };
+  draw();
+});
+const fit = () => document.querySelectorAll('.fw').forEach(f => { f.querySelector('.tv').style.transform = `scale(${f.clientWidth / 1845})`; });
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

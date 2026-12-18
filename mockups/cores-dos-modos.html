@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Cor própria do Rabisco Sem Fio</title>
+<style>
+:root{--tx:#f4f1ea;--tx2:#c9c4ba;--tx3:#8d8a84;--panel:#1b1b1e;--line:#2e2e33;--uif:system-ui,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e0e0f;color:var(--tx);font:500 15px/1.4 var(--uif);padding:24px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:30px}
+h1{font:800 24px/1.1 var(--uif)}
+p.note{max-width:900px;color:var(--tx2);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+.opt{width:330px;display:flex;flex-direction:column;gap:10px}
+.opt > b{display:flex;align-items:center;gap:8px;font-size:15px}.opt > b i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffad2a;color:#1a1205}
+.gc{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(180deg,var(--g2),var(--g1));box-shadow:inset 0 -3px 0 rgba(0,0,0,.16);flex:none}
+.ic svg{width:20px;height:20px;stroke:#1a1206;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gc b{display:block;font:800 18px/1.1 var(--uif)}.gc small{display:block;font:700 12.5px/1.3 var(--uif);color:color-mix(in srgb,var(--g1) 55%,var(--tx))}
+.tv{height:64px;border-radius:14px;background:#0b0a10;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 16px}
+.tv::before{content:'';position:absolute;width:300px;height:300px;left:-90px;top:-160px;border-radius:50%;background:radial-gradient(circle,var(--g1),transparent 62%);opacity:.45}
+.tv span{position:relative;font:700 11px/1 var(--uif);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--g1) 22%,transparent);color:var(--g1)}
+.tv b{position:relative;font:800 20px var(--uif)}
+.cmp{display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+<h1>Cor própria do Rabisco Sem Fio</h1>
+<p class="note">Hoje "Só a lousa" (verde para verde-limão) e o Rabisco (verde para amarelo) parecem iguais. A lousa fica com o verde, que combina com a arte do quadro de giz. Abaixo, três cores para o Rabisco, cada uma ao lado dos outros jogos para comparar. A escolhida vale na vitrine, no lounge, no Telão e em tudo que usa a cor do jogo.</p>
+<div class="row" id="row"></div>
+<script>
+const PEN = '<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>';
+const SQ = '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>';
+const FIX = [['Adedonha', '#ff5470', '#ffad2a', SQ], ['Segue o Fluxo', '#3fb6ff', '#3fd3c6', SQ], ['Conexões', '#b993ff', '#ffc53d', SQ], ['Só a lousa', '#4cc98f', '#c8e86a', PEN]];
+const OPTS = [['Rosa-choque', '#ff5fbf', '#ffb36b'], ['Tangerina', '#ff8a3d', '#ffd23f'], ['Anil', '#6a6cff', '#9fd0ff']];
+const gc = (n, g1, g2, ic, sm) => `<div class="gc" style="--g1:${g1};--g2:${g2}"><span class="ic"><svg viewBox="0 0 24 24">${ic}</svg></span><span><b>${n}</b><small>${sm}</small></span></div>`;
+document.getElementById('row').innerHTML = OPTS.map(([n, a, b], i) => `<div class="opt"><b><i>${i + 1}</i>${n}</b>
+  <div class="tv" style="--g1:${a}"><span>Rabisco Sem Fio</span><b>Desenhem!</b></div>
+  <div class="cmp">${gc('Rabisco Sem Fio', a, b, PEN, 'Desenhe, passe, adivinhe e ria')}${FIX.map(([m, x, y, ic]) => gc(m, x, y, ic, 'outro modo')).join('')}</div></div>`).join('');
+</script>
+</body>
+</html>
