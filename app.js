@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 113')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 114')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6786,7 +6786,7 @@ function tvRender(){
   // cena: troca inteira quando muda de momento; dentro do mesmo momento, só o que mudou
   const main = $('#tvMain'); let wrap = main.querySelector('.tv-scw:not(.out)'), cur = wrap && wrap.firstElementChild;
   if (!wrap || wrap.dataset.k !== sc.k){
-    if (wrap){ const o = wrap; o.classList.add('out'); setTimeout(() => o.remove(), 380); }
+    if (wrap){ const o = wrap; o.classList.add('out'); setTimeout(() => o.remove(), 260); }
     wrap = document.createElement('div'); wrap.className = 'tv-scw in'; wrap.dataset.k = sc.k;
     cur = document.createElement('div'); cur.className = 'tv-sc ' + (sc.cls || ''); wrap.appendChild(cur);
     cur._h = sc.h; cur.innerHTML = sc.h; tvStamp(cur); main.appendChild(wrap); tvFresh(cur, true);
@@ -7147,7 +7147,7 @@ function tvFluxoScene(){
       <div class="tvf-hero ${fg ? 'ok' : 'none'}" data-k="hero${fg ? esc(fg.label) : '-'}">${fg ? `<small>O fluxo foi</small><b class="tvf-w">${esc(fg.label)}</b><span>${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span><div class="tvf-av">${fg.ids.map((id, i) => `<i style="--i:${i}">${tvAv(id, 'lg')}</i>`).join('')}</div>` : `<b class="tvf-w">Sem fluxo!</b><span>${G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.'}</span>`}
         <svg class="tvf-wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 V60 H0z"/></svg></div>
       <div class="tvf-groups" data-k="g" data-list>${order.filter(gi => gi !== flow).map((gi, i) => { const g = G.groups[gi], v = g.ids.reduce((t, id) => t + (f[id] || 0), 0);
-        return `<div class="tvf-g" data-k="${esc(g.label)}" style="--i:${i}"><b>${esc(g.label)}</b><span class="tvf-gav">${g.ids.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">${v ? `+${v / g.ids.length > 1 ? (v / g.ids.length) + ' ' : ''}${svg(FISH, 1.8)}` : 'sem peixe'}</i></div>`; }).join('')}</div>`};
+        return `<div class="tvf-g" data-k="${esc(g.label)}" style="--i:${i}"><b>${esc(g.label)}</b><span class="tvf-gav">${g.ids.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">${v ? `+${v / g.ids.length > 1 ? (v / g.ids.length) + ' ' : ''}${svg(FISH, 1.8)}` : 'sem peixe'}</i></div>`; }).join('')}${(() => { const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id)); return miss.length ? `<div class="tvf-g miss" data-k="sem-resposta" style="--i:${order.length}"><b>Sem resposta</b><span class="tvf-gav">${miss.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">sem peixe</i></div>` : ''; })()}</div>`};
   }
   if (ph === 'break'){
     const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {};

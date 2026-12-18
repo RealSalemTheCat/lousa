@@ -1716,8 +1716,8 @@ body.tv .toast{z-index:85}
 .tv-main{position:relative;z-index:1;min-height:0}
 .tv-scw{position:absolute;top:0;right:0;bottom:0;left:0}
 .tv-sc{position:absolute;top:0;right:0;bottom:0;left:0;padding:.6em 2.4em 1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3em}
-.tv-scw.in{animation:tvscin .6s .12s cubic-bezier(.2,1.2,.4,1) both}
-.tv-scw.out{animation:tvscout .35s ease-in both;pointer-events:none}
+.tv-scw.in{animation:tvscin .55s .2s cubic-bezier(.2,1.2,.4,1) both}
+.tv-scw.out{animation:tvscout .2s ease-in both;pointer-events:none}
 @keyframes tvscin{from{opacity:0;transform:translateY(2.5em) scale(.96)}}
 @keyframes tvscout{to{opacity:0;transform:translateY(-2em) scale(1.03)}}
 .tv-new{animation:tvpop .55s var(--spring) both}
@@ -2881,3 +2881,4 @@ body.rsink #rsBanner{opacity:.14}
 .tvsv-hist span b{margin-left:auto;font:800 1.1em/1 'Bricolage Grotesque',var(--uif)}
 .tvsv-hist span.ok b{color:var(--ok)}.tvsv-hist span.no{opacity:.6}.tvsv-hist span.no i{text-decoration:line-through}
 .tvsv-hist .tv-av{width:1.7em;height:1.7em}
+.tvf-g.miss{opacity:.75;border-style:dashed}
