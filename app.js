@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 126')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 127')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -7189,7 +7189,7 @@ function tvStopScene(){
     return {k:'draw' + G.round + '-' + G.spin, t:`Rodada ${G.round + 1}`, s:'sorteando a letra', cls:'sc-draw', h:`
       <div class="tvd-row" data-k="row" data-list data-box>
       <div class="tvd" data-k="d${G.spin}" data-keep><div class="tvd-fx"><div class="mlab dlab">Sorteando a letra…</div><div class="dstage"><div class="bigletter dq">?</div></div></div></div>
-      <div class="tvd-cats" data-k="cats"><h3>Categorias da rodada</h3><div>${G.final.map((c, i) => `<span style="--i:${i}"><i>${i + 1}</i>${esc(c)}</span>`).join('')}</div></div></div>
+      <div class="tvd-cats" data-k="cats" style="--cc:${Math.max(1, Math.min(4, G.final.length))}"><h3>Categorias da rodada</h3><div>${G.final.map((c, i) => `<span style="--i:${i}"><i>${i + 1}</i>${esc(c)}</span>`).join('')}</div></div></div>
       <div class="tvd-sw" data-k="sw">${G.swap.length ? `${G.swap.map(id => tvAv(id)).join('')}<span><b>${G.swap.length} de ${need}</b> pediram troca de letra</span>` : G.swapped ? `<span>Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}</span>` : '<span>Quando o anfitrião der o valendo, o tempo começa</span>'}</div>`};
   }
   if (ph === 'play'){
