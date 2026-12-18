@@ -111,7 +111,10 @@ async function combo(browser, tela, mesa, rel){
     await H.waitForTimeout(4000); await shot('14-stop-review', 2000);
     await ev(H, `act({t:'ci', d:1})`); await shot('15-stop-review2', 2000);
     await ev(H, `G.ci = G.final.length - 1; act({t:'ci', d:1})`); await shot('16-stop-sum', 2500);
-    await ev(H, `act({t:'finish'})`); await shot('17-stop-end', 7000);
+    await ev(H, `act({t:'finish'})`);
+    // FIM=1: quadros da cerimônia em tempos fixos (pódio, classificação e destaques entrando)
+    if (process.env.FIM){ let t0 = 0; for (const t of [600, 1500, 2600, 3800, 4800, 6000, 7000, 8200, 9400, 11000, 13500]){ await shot('17-fim-' + String(t).padStart(5, '0'), t - t0); t0 = t; } }
+    else await shot('17-stop-end', 7000);
     await ev(H, `endMode()`); await T.waitForTimeout(800);
   }
   if (JOGOS.includes('con')){
