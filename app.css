@@ -1738,7 +1738,7 @@ body.tv .toast{z-index:85}
 .tv-pt{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1;line-height:1.15}
 .tv-pb:empty{display:none}
 .tv-p.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
-.tv-pn{font-weight:700;overflow:hidden;line-height:1.08;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;word-break:normal;font-size:calc(1em * var(--nf,1))}
+.tv-pn{font-weight:700;overflow:hidden;line-height:1.08;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;word-break:normal;font-size:calc(1em * var(--nf,1) * var(--nfx,1))}
 .tv-p:has(.tv-pb:not(:empty)) .tv-pn{-webkit-line-clamp:1}
 .tv-pb{font-size:.8em;color:rgba(244,241,234,.7);display:inline-flex;align-items:center;gap:.3em}
 .tv-p.ok .tv-pb{color:var(--ok);font-weight:800}
@@ -1942,9 +1942,6 @@ body.tv .toast{z-index:85}
 .tvp-l{display:flex;flex-direction:column;align-items:center;gap:1em}
 .tvp-let{width:2.4em;height:2.4em;border-radius:.3em;display:grid;place-items:center;background:#f4f1ea;color:#141414;font:800 6em/1 'Bricolage Grotesque',var(--uif);box-shadow:inset 0 -.06em 0 rgba(0,0,0,.18),0 .2em .5em rgba(0,0,0,.4),0 0 0 .05em var(--a);animation:tvsway 5s ease-in-out infinite}
 @keyframes tvsway{50%{transform:rotate(-3deg) scale(1.03)}}
-.tvp-cats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,16em));gap:.5em 1.2em}
-.tvp-cats li{display:flex;align-items:center;gap:.6em;padding:.55em .8em;border-radius:.8em;background:var(--panel);border:1px solid var(--line);font-size:1.25em;font-weight:700;animation:tvslide .5s both;animation-delay:calc(var(--i) * 60ms)}
-.tvp-cats li span{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 25%,transparent);color:var(--a);font-size:.8em}
 .tv-race{width:100%;max-width:70em;display:flex;flex-direction:column;gap:.45em}
 .tvr{display:grid;grid-template-columns:11em 1fr 3.8em;align-items:center;gap:1em;animation:tvslide .5s both;animation-delay:calc(var(--i) * 60ms)}
 .tvr-nm{font-weight:700;text-align:right;line-height:1.1;overflow-wrap:anywhere}
@@ -2877,7 +2874,7 @@ body.rsink #rsBanner{opacity:.14}
 
 /* Telão em tela vertical (tablet em pé, TV girada): o que era lado a lado empilha */
 @media (orientation:portrait){
-  .tv-top{grid-template-columns:minmax(0,1fr) auto;gap:.6em 1em;height:10.5em}.tv-brand{min-width:0}.tv-title{order:3;grid-column:1 / 3;max-width:none}.tv-title b{font-size:2.1em}.tv-jc{min-width:0}
+  .tv-top{grid-template-columns:minmax(0,1fr) auto;gap:.6em 1em;height:11.4em}.tv-brand{min-width:0}.tv-title{order:3;grid-column:1 / 3;max-width:none}.tv-title b{font-size:2.1em}.tv-jc{min-width:0}
   .sc-pair .tvpair-art{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:1em}.tvpair-h b{font-size:3em}
   .tvlb-row{flex-direction:column;gap:1.2em}.tvlb-join{justify-content:center}.tvlb-inv{display:grid;grid-template-columns:auto auto;column-gap:1.4em;row-gap:.6em;width:auto;text-align:left}.tvlb-inv > .tvlb-qr{grid-row:1 / 4;grid-column:1}.tvlb-inv > small,.tvlb-inv > .tvlb-code,.tvlb-inv > span{grid-column:2}.tvlb-qr canvas{width:9em;height:9em}.tvlb-who{width:100%;align-items:center;flex:1 1 0;min-height:0}.tvlb-ppl{justify-content:center}
   .tvlb-games > div{grid-template-columns:repeat(4,minmax(0,1fr));gap:.7em}.tvlb-games span{padding:.8em .4em .7em}.tvlb-games b{font-size:1.1em}.tvlb-games .tv-art{height:80px}
@@ -3050,5 +3047,6 @@ body.tv .sfx-bg{background:radial-gradient(ellipse at 50% 45%,#7a232c,#650b17 55
 .tv-sc{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 
 /* sorteio: o traço separa linhas; a primeira linha não tem traço em cima (nada acima dela além do título) */
-.tvd-cats span:nth-child(-n + 4){border-top-color:transparent}
-@media (orientation:portrait){.tvd-cats span:nth-child(-n + 4){border-top-color:var(--line)}.tvd-cats span:nth-child(-n + 2){border-top-color:transparent}}
+.tvd-cats span.r1{border-top-color:transparent}
+@media (orientation:portrait){.tvd-cats span.r1{border-top-color:var(--line)}.tvd-cats span.r1p{border-top-color:transparent}}
+.tvd-cats.tvp-cats{font-size:1.12em}

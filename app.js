@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 129')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 130')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6923,9 +6923,12 @@ function tvPost(root){
   tvCxPost(root); tvStopPost(root);
   root.querySelectorAll('canvas[data-qr]').forEach(c => { if (c._q !== c.dataset.qr){ c._q = c.dataset.qr; try{ drawQR(c, c.dataset.qr); }catch(_){} } });
   const list = galList();
-  rsHydrate(root);
+  rsHydrate(root); tvNameFit();
   root.querySelectorAll('[data-mini]').forEach(el => { const g = list.find(x => x.id === el.dataset.mini); if (g && el._s !== g && el.clientWidth){ el._s = g; try{ renderMini(el, g); }catch(_){} } });
 }
+/* nome na faixa de jogadores: palavra que não cabe na largura do cartão diminui a letra (nunca corta) */
+function tvNameFit(){ document.querySelectorAll('#tvStrip .tv-pn').forEach(e => { if (e.scrollWidth <= e.clientWidth + 1) return; const k = +e.style.getPropertyValue('--nfx') || 1;
+  e.style.setProperty('--nfx', Math.max(.55, k * e.clientWidth / e.scrollWidth * .97).toFixed(3)); }); }
 /* relógio grande: anda com o cronômetro da sala */
 function tvClockHTML(){ return `<div class="tv-clock" data-k="clk" data-keep><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100"/></svg><b></b></div>`; }
 function tvTick(left){
@@ -7191,7 +7194,7 @@ function tvStopScene(){
     return {k:'draw' + G.round + '-' + G.spin, t:`Rodada ${G.round + 1}`, s:'sorteando a letra', cls:'sc-draw', h:`
       <div class="tvd-row" data-k="row" data-list data-box>
       <div class="tvd" data-k="d${G.spin}" data-keep><div class="tvd-fx"><div class="mlab dlab">Sorteando a letra…</div><div class="dstage"><div class="bigletter dq">?</div></div></div></div>
-      <div class="tvd-cats" data-k="cats" style="--cc:${Math.max(1, Math.min(4, G.final.length))}"><h3>Categorias da rodada</h3><div>${G.final.map((c, i) => `<span style="--i:${i}"><i>${i + 1}</i>${esc(c)}</span>`).join('')}</div></div></div>
+      ${tvCatsHTML(Math.max(1, Math.min(4, G.final.length)))}</div>
       <div class="tvd-sw" data-k="sw">${G.swap.length ? `${G.swap.map(id => tvAv(id)).join('')}<span><b>${G.swap.length} de ${need}</b> pediram troca de letra</span>` : G.swapped ? `<span>Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}</span>` : '<span>Quando o anfitrião der o valendo, o tempo começa</span>'}</div>`};
   }
   if (ph === 'play'){
@@ -7199,7 +7202,7 @@ function tvStopScene(){
     return {k:'play' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round} · ${G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP'}`, cls:'sc-play',
       badge: id => full.includes(id) ? {c:'ok', h:'completou!'} : null, h:`
       <div class="tvp-l" data-k="l" data-list><div class="tvp-let" data-k="let">${G.letter}</div>${TM.run || TM.paused ? tvClockHTML() : ''}</div>
-      <ol class="tvp-cats" data-k="cats">${G.final.map((c, i) => `<li style="--i:${i}"><span>${i + 1}</span>${esc(c)}</li>`).join('')}</ol>
+      ${tvCatsHTML(G.final.length > 8 ? 3 : Math.min(2, G.final.length), 'tvp-cats')}
       ${tvRace(G.final.length, id => full.includes(id))}`};
   }
   if (ph === 'stopping' || ph === 'collect'){
@@ -7219,6 +7222,8 @@ function tvStopScene(){
   }
   return {k:'w', t:'Adedonha', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
+// painel das categorias da rodada: o mesmo no sorteio da letra e na escrita (cc = colunas; r1 = primeira linha, sem traço em cima)
+const tvCatsHTML = (cc, cls) => `<div class="tvd-cats ${cls || ''}" data-k="cats" style="--cc:${cc}"><h3>Categorias da rodada</h3><div>${G.final.map((c, i) => `<span class="${i < cc ? 'r1' : ''} ${i < Math.min(2, cc) ? 'r1p' : ''}" style="--i:${i}"><i>${i + 1}</i>${esc(c)}</span>`).join('')}</div></div>`;
 const tvChip = r => !r.t ? ['b', 'em branco'] : normT(r.t)[0] !== (G.letter || '').toLowerCase() ? ['b', 'letra errada'] : r.st !== 'ok' ? ['x', r.why === 'anulada' ? 'anulada' : r.why || 'anulada'] : r.zero ? ['x', 'já usada'] : r.bon ? ['g', `criativa +${r.bon}`] : r.dup.length ? ['r', 'repetida'] : ['u', 'única'];
 function tvStopList(ci, title){
   const rows = stopScores().res[ci] || [];
