@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 124')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 125')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6723,12 +6723,15 @@ function tvPatch(el, html){
   const keys = new Set(want.map(w => w.dataset.k)), leaving = [];
   have.forEach((c, k) => { if (!keys.has(k)) leaving.push(c); });
   leaving.forEach(c => c.classList.add('tv-gone'));
-  let prev = null;
+  // data-ord: a ordem vem do CSS (order), nenhum nó é movido (mover reinicia a animação de entrada)
+  const ord = el.hasAttribute('data-ord');
+  let prev = null, oi = 0;
   for (const w of want){
     let c = have.get(w.dataset.k);
     if (c){ have.delete(w.dataset.k); tvSync(c, w); }
     else { c = w; tvStamp(c); c.classList.add('tv-new'); tvFresh(c); if (c.classList.contains('tvlb-p')) lbNew = c; }
     // pula os que estão saindo (tv-gone): mover um nó que já está certo reinicia as animações dele
+    if (ord){ c.style.order = oi++; if (!c.parentNode) el.appendChild(c); prev = c; continue; }
     let ref = prev ? prev.nextElementSibling : el.firstElementChild;
     while (ref && ref !== c && ref.classList.contains('tv-gone')) ref = ref.nextElementSibling;
     if (c !== ref) el.insertBefore(c, ref);
@@ -6802,17 +6805,19 @@ function tvRender(){
   // navegador que já libera o som (ex.: transmitido para o Chromecast): some o botão
   if (!TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; tvApplyCfg(); }
   if (NET.role === 'guest' && TV.stj === undefined) tvState();
+  tvStripLay();
   let sc; try{ sc = tvScene(); }catch(e){ nlog('tv-err', String(e && e.message)); sc = {k:'err', t:'Telão', h:`<div class="tv-wait" data-k="w"><b>Um instante…</b></div>`}; }
   const gk = G ? G.mode : 'free', g = TVG[gk] || TVG.free, root = TV.el;
   if (root.dataset.g !== gk){ root.dataset.g = gk; root.style.setProperty('--a', g[1]); root.style.setProperty('--a2', g[2]); }
   const tc = TV.cfg || {};
   root.classList.toggle('stripsm', !!sc.sm);
-  root.classList.toggle('nostrip', sc.strip === false || !NET.role || tc.strip === 0);
+  root.classList.toggle('nostrip', !tvStripOn(sc));
+  { const S = tvStage(tvStripOn(sc)), v = S.h.toFixed(0) + 'px'; if (TV.sth !== v){ TV.sth = v; root.style.setProperty('--sth', v); root.style.setProperty('--stw', S.w.toFixed(0) + 'px'); } }
   tvLinkTick(); tvCal();
   setHTML($('#tvBrand'), `<span class="tv-logo"><i></i><i></i><i></i></span><b>Lousa</b>${NET.role ? `<span>${G ? g[0] : 'Telão'}</span>` : ''}${NET.role && TV.pair && TVC.R && TVC.R.ok() ? `<em class="tv-pc" title="Letras deste telão">${TV.pair.code}</em>` : ''}`);
   const tk = (sc.t || '') + '|' + (sc.s || ''), tt = $('#tvTitle');
   if (TV.ttk !== tk){ TV.ttk = tk; const pl = h => { const d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').slice(0, 60); }; TV.ttl = pl(sc.t); TV.sub = pl(sc.s); tvState(); }
-  if (tt._k !== tk){ const first = tt._k === undefined; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b>${sc.s ? `<span>${sc.s}</span>` : ''}`; if (!first) tt.animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
+  if (tt._k !== tk){ const first = tt._k === undefined; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b><span>${sc.s || ''}</span>`; if (!first) tt.animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
   const jc = $('#tvJoin'), link = NET.code ? roomLink(NET.code) : '';
   jc.hidden = !NET.code || !!sc.qr || !NET.role || tc.qr === 0;
   if (!jc.hidden) setHTML(jc, `<canvas data-qr="${esc(link)}"></canvas><div><small>Entre na sala</small><b>${NET.code}</b></div>`);
@@ -6826,8 +6831,6 @@ function tvRender(){
     if (sc.snd) tvSnd(sc.snd);
   } else { cur.className = 'tv-sc ' + (sc.cls || ''); tvPatch(cur, sc.h); }
   tvPatch($('#tvStrip'), sc.strip === false || !NET.role ? '' : tvStrip(sc));
-  { const n = gPlayers().length, st = $('#tvStrip'), per = innerHeight > innerWidth * 1.05 ? 3 : n > 12 ? 7 : 6, rows = Math.max(1, Math.ceil(n / per)), cols = Math.max(1, Math.ceil(n / rows));
-    st.classList.toggle('many', n > 8); st.style.setProperty('--cols', cols); st.style.setProperty('--pw', n > 12 ? '11em' : n > 8 ? '13em' : '15em'); }
   // sorteio da letra: a mesma animação dos celulares, no instante combinado
   if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvd[data-k="d${G.spin}"] .dstage`); if (getSt()){ TV.dShown = G.letter + G.spin; drawAt(getSt); } }
   tvPost(root);
@@ -6836,21 +6839,46 @@ function tvRender(){
   gapFix(TV.el);
   tvFit(cur);
 }
+/* zonas da tela: cabeçalho, faixa e rodapé têm altura fixa por formato de tela; o palco é o que sobra e só muda com a troca de cena */
+function tvStripOn(sc){ return !!NET.role && (TV.cfg || {}).strip !== 0 && (!sc || sc.strip !== false); }
+function tvStripLay(){
+  const n = gPlayers().length, st = $('#tvStrip'), per = innerHeight > innerWidth * 1.05 ? 3 : n > 12 ? 7 : 6, rows = Math.max(1, Math.ceil(n / per)), cols = Math.max(1, Math.ceil(n / rows));
+  st.classList.toggle('many', n > 8); st.style.setProperty('--cols', cols); st.style.setProperty('--rows', rows); st.style.setProperty('--pw', n > 12 ? '14em' : '15em');
+}
+// tamanho útil do palco (sem o respiro da cena), já descontando a faixa de jogadores se a cena a mostra
+function tvStage(strip = tvStripOn()){
+  const el = TV.el, cs = getComputedStyle(el), px = v => parseFloat(v) || 0, st = $('#tvStrip');
+  let h = el.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom) - el.querySelector('.tv-top').offsetHeight - el.querySelector('.tv-foot').offsetHeight;
+  if (strip){ const sf = px(getComputedStyle(st).fontSize), r = +st.style.getPropertyValue('--rows') || 1; h -= sf * (r * 3.3 + (r - 1) * .55 + 1); }
+  const f = px(cs.fontSize);
+  return {w: Math.max(100, el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) - f * 4.8), h: Math.max(100, h - f * 1.6)};
+}
 /* encaixe: se a cena não cabe na área livre (TV pequena, muita gente, texto grande), ela encolhe por inteiro e fica centralizada */
 function tvFit(sc){
   if (!sc || !sc.isConnected) return;
   const cs = getComputedStyle(sc), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
   const W = sc.clientWidth - pl - pr, H = sc.clientHeight - pt - pb;
   let t = Infinity, b = -Infinity, l = Infinity, r = -Infinity;
+  // filho com zoom (pódio): mede pela caixa desenhada (dividida pela ampliação atual), porque o offset vem sem o zoom
+  const sR = sc.getBoundingClientRect(), sK = sc.offsetWidth ? sR.width / sc.offsetWidth : 1;
   for (let i = 0; i < sc.children.length; i++){
     const k = sc.children[i]; if (k.classList.contains('tv-gone')) continue;
     // o que está fora do fluxo (selo no canto, balão) não faz parte do bloco: contá-lo deslocava a cena inteira
     const pos = getComputedStyle(k).position; if (pos === 'absolute' || pos === 'fixed') continue;
     // palcos de tamanho fixo (o conteúdo é ampliado por dentro) não crescem com o que se mexe neles: medir só a caixa
-    const fixed = k.classList.contains('tvcx-box') || k.classList.contains('tvstp-box') || k.classList.contains('tvd') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvstp-box');
-    const h = fixed ? k.offsetHeight : Math.max(k.offsetHeight, k.scrollHeight), w = fixed ? k.offsetWidth : Math.max(k.offsetWidth, k.scrollWidth);
+    // data-box: a altura vem do CSS (do palco), não do conteúdo; o que gira ou vira lá dentro (carta virando) não conta
+    const fixed = k.hasAttribute('data-box') || k.classList.contains('tvcx-box') || k.classList.contains('tvstp-box') || k.classList.contains('tvd') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvstp-box');
+    let h = fixed ? k.offsetHeight : Math.max(k.offsetHeight, k.scrollHeight), w = fixed ? k.offsetWidth : Math.max(k.offsetWidth, k.scrollWidth), up = 0;
     if (!h && !w) continue;
-    t = Math.min(t, k.offsetTop); b = Math.max(b, k.offsetTop + h); l = Math.min(l, k.offsetLeft); r = Math.max(r, k.offsetLeft + w);
+    // coluna centralizada que transborda (ex.: seções do lounge esticadas até a altura do palco): o excesso sai para cima e para baixo, e o scrollHeight só vê o de baixo
+    if (!fixed){ const ks = getComputedStyle(k); if (ks.display === 'flex' && ks.flexDirection === 'column' && k.children.length){
+      let n = 0, sum = (parseFloat(ks.paddingTop) || 0) + (parseFloat(ks.paddingBottom) || 0);
+      for (const c of k.children){ const cs2 = getComputedStyle(c); if (cs2.position === 'absolute' || cs2.display === 'none') continue; sum += c.offsetHeight + (parseFloat(cs2.marginTop) || 0) + (parseFloat(cs2.marginBottom) || 0); n++; }
+      sum += (parseFloat(ks.rowGap) || 0) * Math.max(0, n - 1);
+      if (sum > k.offsetHeight + 1){ if (ks.justifyContent === 'center'){ up = (sum - k.offsetHeight) / 2; h = k.offsetHeight + up; } else h = Math.max(h, sum); } } }
+    t = Math.min(t, k.offsetTop - up); b = Math.max(b, k.offsetTop + h); l = Math.min(l, k.offsetLeft); r = Math.max(r, k.offsetLeft + w);
+    if (!fixed && sK > 0 && (k.style.zoom || getComputedStyle(k).zoom) !== '1'){ const q = k.getBoundingClientRect(), qt = (q.top - sR.top) / sK, ql = (q.left - sR.left) / sK;
+      t = Math.min(t, qt); b = Math.max(b, qt + q.height / sK); l = Math.min(l, ql); r = Math.max(r, ql + q.width / sK); }
   }
   // a escala só diminui dentro de uma mesma cena (nunca "cresce de volta"): o que se mexe dentro não faz a cena saltar
   let tf = '';
@@ -7016,7 +7044,7 @@ function tvBadge(r){
 }
 function tvStrip(sc){
   return gPlayers().map(r => { const b = tvPriv() ? null : sc.badge ? sc.badge(r.id, r) : tvBadge(r);
-    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}">${tvAv(r.id)}<span class="tv-pt"><span class="tv-pn">${esc(r.name || 'Jogador')}</span><span class="tv-pb">${b ? b.h : ''}</span></span>${tvScore(r.id)}</div>`; }).join('');
+    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}">${tvAv(r.id)}<span class="tv-pt"><span class="tv-pn" style="--nf:${tvNf(r.name, 11)}">${esc(r.name || 'Jogador')}</span><span class="tv-pb">${b ? b.h : ''}</span></span>${tvScore(r.id)}</div>`; }).join('');
 }
 function tvJoinBig(title){
   if (!NET.code) return '';
@@ -7064,7 +7092,10 @@ function tvGallery(title, sub){
   if (cd) return {k:'cd' + TV.cd, t: title, s:'todo mundo mostra junto', cls:'sc-cd', snd:'cd', h:`<div class="tv-cd" data-k="cd">${[3, 2, 1].map((n, i) => `<b style="--d:${i}s">${n}</b>`).join('')}<b class="go" style="--d:3s">Já!</b></div>`};
   const list = NET.gallery;
   if (!list) return {k:'collect', t: title, s:'recolhendo os quadros…', h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Recolhendo os quadros</b></div>`};
-  return {k:'gal' + (TV.galN || 0), t: title, s: sub || `${list.length} ${list.length === 1 ? 'quadro' : 'quadros'}`, cls:'sc-gal', snd:'whoosh', h:`<div class="tv-gal" data-k="gal" data-list style="--n:${list.length}">${list.map((g, i) => `<figure class="tvg" data-k="${esc(g.id)}" data-list style="--i:${i};--c:${tvAcc(g.id)};--r:${((i * 37) % 7 - 3) * .8}deg"><div class="tvg-mini" data-k="m" data-mini="${esc(g.id)}" data-keep></div><figcaption data-k="c">${tvAv(g.id)}${tvNm(g.id)}</figcaption></figure>`).join('')}</div>`};
+  // quantas colunas: a que deixa os quadros maiores sem passar do palco (as linhas nunca se sobrepõem)
+  const S = tvStage(), fs = parseFloat(getComputedStyle(TV.el).fontSize) || 16, gp = 1.4 * fs, n = Math.max(1, list.length); let G2 = {c: 1, h: 0};
+  for (let c = 1; c <= n; c++){ const r = Math.ceil(n / c), h = Math.min((S.h - (r - 1) * gp) / r, (S.w - (c - 1) * gp) / c * 4 / 3); if (h > G2.h) G2 = {c, h}; }
+  return {k:'gal' + (TV.galN || 0), t: title, s: sub || `${list.length} ${list.length === 1 ? 'quadro' : 'quadros'}`, cls:'sc-gal', snd:'whoosh', h:`<div class="tv-gal" data-k="gal" data-list style="--n:${list.length};--cols:${G2.c};--gh:${Math.floor(G2.h * .96)}px">${list.map((g, i) => `<figure class="tvg" data-k="${esc(g.id)}" data-list style="--i:${i};--c:${tvAcc(g.id)};--r:${((i * 37) % 7 - 3) * .8}deg"><div class="tvg-mini" data-k="m" data-mini="${esc(g.id)}" data-keep></div><figcaption data-k="c">${tvAv(g.id)}${tvNm(g.id)}</figcaption></figure>`).join('')}</div>`};
 }
 /* ---------- cenas ---------- */
 function tvScene(){
@@ -7086,8 +7117,7 @@ function tvPairScene(){
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
     <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
     : `<p class="tvpair-how" data-k="how">Este navegador não consegue abrir o telão. Tente outro navegador nesta TV.</p>`}
-    ${ok && !up && TVC.R ? `<p class="tvpair-note" data-k="slow">${Date.now() - (TV.t0 || 0) > 12000 ? 'Ainda conectando ao servidor do telão… confira a internet da TV' : 'Conectando ao servidor do telão…'}</p>` : ''}
-    ${TV.note ? `<p class="tvpair-note" data-k="note">${esc(TV.note)}</p>` : ''}
+    <p class="tvpair-note" data-k="note">${TV.note ? esc(TV.note) : ok && !up && TVC.R ? (Date.now() - (TV.t0 || 0) > 12000 ? 'Ainda conectando ao servidor do telão… confira a internet da TV' : 'Conectando ao servidor do telão…') : ''}</p>
     `};
 }
 function tvEngine(){ const u = navigator.userAgent, c = u.match(/Chrom(?:e|ium)\/(\d+)/), w = u.match(/Web0S|webOS/i); return (w ? 'webOS · ' : '') + (c ? 'Chromium ' + c[1] : (u.match(/Version\/(\d+)[^ ]* Safari/) ? 'Safari ' + RegExp.$1 : 'navegador')) + (GAPF ? ' · compat' : '') + (CMIX.on ? '+' : ''); }
@@ -7098,13 +7128,17 @@ function tvFreeScene(){
   if (rs.length < 2 || (c.free !== 'live' && !TM.run && !TM.paused)) return tvLobby(rs);
   return tvWriting(TM.run ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
 }
+// nome que não cabe inteiro numa linha: a letra diminui (nunca quebra no meio da palavra)
+const tvNf = (nm, max) => { const w = Math.max(...String(nm || 'Jogador').split(/\s+/).map(x => x.length)); return w > max ? +(max / w).toFixed(3) : 1; };
+// tamanho dos avatares da sala de espera pela quantidade de gente (em pé cabe menos por linha)
+const tvLbS = n => innerHeight > innerWidth * 1.05 ? (n <= 3 ? 1 : n <= 6 ? .82 : n <= 9 ? .7 : n <= 15 ? .6 : .5) : (n <= 8 ? 1 : n <= 12 ? .86 : n <= 18 ? .74 : .62);
 function tvLobby(rs){
   const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Conexões'], ['rabisco', 'Rabisco Sem Fio']];
   return {k:'lobby', t: rs.length < 2 ? 'Chama a turma!' : 'Sala de espera', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, strip:false, cls:'sc-lobby', h:`
     <div class="tvlb-row" data-k="row" data-list>
       <section class="tvlb-join" data-k="join" data-list>${tvJoinBig('Entre pelo celular')}</section>
       <section class="tvlb-who" data-k="who" data-list><h3 data-k="h"><b>${rs.length}</b> ${rs.length === 1 ? 'na sala' : 'na sala'}</h3>
-        <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" data-snd="pop" style="--i:${i % 8}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
+        <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length};--s:${tvLbS(rs.length)}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" data-snd="pop" style="--i:${i % 8};--nf:${tvNf(r.name, 10)}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
     </div>
     <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<span style="--i:${i};--g:${TVG[m][1]}"><i class="tv-art">${loungeArt(m)}</i><b>${n}</b></span>`).join('')}</div></div>`};
 }
@@ -7112,7 +7146,7 @@ function tvStopScene(){
   const ph = G.phase, ids = tvIds();
   if (ph === 'setup'){
     const cats = stopCats();
-    return tvLounge('stop', `<div class="tvl-cats" data-k="cats" data-list>${cats.map((c, i) => `<span data-k="${esc(c.id)}" style="--i:${i}">${esc(c.name)}</span>`).join('')}</div>`);
+    return tvLounge('stop', `<div class="tvl-cats" data-k="cats" data-list data-ord style="--cr:${Math.ceil(Math.max(G.cfg.ncat || 8, cats.length) / 2)}">${cats.map((c, i) => `<span data-k="${esc(c.id)}" style="--i:${i}">${esc(c.name)}</span>`).join('')}</div>`);
   }
   if (ph === 'draw'){
     // a mesma animação dos celulares (mesmo estilo, mesmas enganadinhas, mesmo tempo), começando no mesmo instante
@@ -7164,7 +7198,7 @@ function tvStopReview(){
   const V = stVtCard(it, ci, all), {m, ck, memo, grp, done, r, vk} = V;
   const before = G.seq.slice(0, G.si).filter(x => x.ci === ci && !x.recap);
   const port = innerHeight > innerWidth * 1.05;
-  const k = Math.max(.5, Math.min((innerHeight * (port ? .46 : .68)) / TV_STH, (innerWidth * (port ? .9 : .5)) / TV_STW)).toFixed(3);
+  const S = tvStage(), k = Math.max(.3, Math.min((S.h * (port ? .55 : .92)) / TV_STH, (S.w * (port ? 1 : .52)) / TV_STW)).toFixed(3);
   const vrow = (l, c, lb) => `<div class="tvsv-v ${c}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
   const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i>${esc(rr.t || '–')}</i><b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).reverse().join('');
   const info = ck || memo ? `<div class="tvsv-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
@@ -7222,8 +7256,8 @@ function tvConScene(){
   const c = G, ph = c.phase;
   if (ph === 'setup') return tvLounge('con');
   if (ph === 'roll'){
-    const port = innerHeight > innerWidth * 1.05, W = port ? 560 : 1180, Hh = port ? 840 : 420;
-    const k = Math.max(.5, Math.min((innerHeight * (port ? .6 : .58)) / Hh, (innerWidth * .94) / W)).toFixed(3);
+    const port = innerHeight > innerWidth * 1.05, W = port ? 560 : 1180, Hh = port ? 860 : 470, S = tvStage();
+    const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
     return {k:'roll' + c.round, t:`Rodada ${c.round}`, s: c.cfg.roll === 'deck' ? 'as cartas da rodada' : 'os dados da rodada', cls:'sc-roll', sm:true, h:`
       <div class="tvcx-box" data-k="rl${c.round}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px"><div class="tvcxp tvrl ${port ? 'port' : ''}">${cxRollBox(false)}<div class="tvrp" id="tvRp"></div></div></div>`};
   }
@@ -7250,8 +7284,8 @@ const TV_CXW = 1180, TV_CXH = 560, TV_CXPW = 560, TV_CXPH = 1040;
 function tvConReveal(){
   const c = G, cur = c.cur;
   // em cima, centralizado, o par colorido e o status; embaixo, em duas colunas, a palavra que está saindo (palco do celular) e a lista das que já saíram
-  const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH;
-  const k = Math.max(.5, Math.min((innerHeight * (port ? .68 : .66)) / Hh, (innerWidth * .94) / W)).toFixed(3);
+  const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH, S = tvStage();
+  const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
   const nx = (c.ord || [])[c.ri];
   const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
@@ -9089,7 +9123,7 @@ function tvRabiscoScene(){
     const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];
     if (G.ri < 0){
       return {k:'rspick' + G.round + '.' + rd.length, t:'Quem mostra agora?', s:`rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`, cls:'sc-rsrev', snd:'whoosh', h:`
-      <div class="tvrs-pick" data-k="pg" data-list style="--n:${N}">${G.nb.map((nb, i) => { const done = rd.includes(i);
+      <div class="tvrs-pick" data-k="pg" data-list style="--n:${N};--ps:${N <= 6 ? 1 : N <= 9 ? .86 : N <= 12 ? .74 : .64}">${G.nb.map((nb, i) => { const done = rd.includes(i);
         return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list style="--nb:${rsNbC(i)}">${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
     }
     const nb = G.nb[G.ri], rp = G.rp, seq = rsSeq(), sc = rp > T ? rsScore(nb) : null, cf = G.cfg.score, lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
@@ -9120,7 +9154,7 @@ function tvRabiscoScene(){
       return `<div class="tvrs-r ${c === 'w' ? 'wd' : ''}" data-k="r${i}" data-list><i class="tvrs-n">${c === 'w' ? svg(RS_ICON, 2) : f.n}</i>${tvAv(f.by)}<span class="tvrs-rn">${tvNm(f.by)}<small>${f.act}</small></span><span class="tvrs-ct ${x && x.k === 'd' ? 'dw' : ''}">${ct}</span></div>`; }).reverse().join('');
     return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev rsw', snd:'whoosh', h:`
       <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
-      <div class="tvrs-lay" data-k="lay">
+      <div class="tvrs-lay" data-k="lay" data-box>
         <div class="tvrs-who" data-k="who${rp}" style="${nbc}">${who}</div>
         <div class="tvrs-stage" data-k="stage">${main}</div>
         <div class="tvrs-side" data-k="side"><div class="tvrs-sh"><span>Já passaram</span><span>${shown} de ${seq.length}</span></div><div class="tvrs-list" data-k="ls" data-list>${rows}</div></div>
