@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 117')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 118')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6610,7 +6610,7 @@ function tvBoot(){
   const el = TV.el = document.createElement('div'); el.id = 'tv';
   // aparelho de TV fraco (pouca memória): fundo mais leve
   if ((navigator.deviceMemory || 4) <= 2) el.classList.add('lite');
-  el.innerHTML = `<div class="tv-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tv-bits">${Array.from({length: 9}, (_, i) => `<b style="--i:${i}"></b>`).join('')}</span></div>
+  el.innerHTML = `<div class="tv-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tv-bits">${tvBits()}</span></div>
     <header class="tv-top"><div class="tv-brand" id="tvBrand"></div><div class="tv-title" id="tvTitle"></div><div class="tv-jc" id="tvJoin"></div></header>
     <main class="tv-main" id="tvMain"></main><footer class="tv-strip" id="tvStrip"></footer><div class="tv-fx" id="tvFx"></div><i class="tv-hot" aria-hidden="true"></i>
     <div class="tv-cal" id="tvCal" hidden aria-hidden="true"><i></i><b></b><span></span></div>
@@ -6871,6 +6871,15 @@ function tvAnchor(id){
   if (!el || TV.el.classList.contains('nostrip')) return {x: innerWidth * (.15 + Math.random() * .7), y: innerHeight * .92};
   const r = el.getBoundingClientRect(); return {x: r.left + Math.min(r.width / 2, 40), y: r.top};
 }
+/* confetes do fundo: posição, tamanho, balanço e tempo espalhados (sem seguir uma ordem), gerados por uma sequência fixa para não mudar a cada redesenho */
+function tvBits(){
+  let h = 20240611; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; let o = '';
+  for (let i = 0; i < 16; i++){
+    const x = (i * 6.18 % 1) * 100 * .94 + 2 + rnd() * 3, sz = .55 + rnd() * .75, dur = 15 + rnd() * 17, dl = -rnd() * 30, sw = 1.2 + rnd() * 2, r = 120 + rnd() * 500;
+    o += `<b style="--x:${x.toFixed(1)}%;--sz:${sz.toFixed(2)}em;--dur:${dur.toFixed(1)}s;--dl:${dl.toFixed(1)}s;--swd:${sw.toFixed(1)}s;--rot:${r.toFixed(0)}deg;--k:${i % 4}"></b>`;
+  }
+  return o;
+}
 function tvReact(id, e){
   if (!REACTS.includes(e) || !TV.el || (TV.cfg && TV.cfg.rx === 0)) return;
   const box = $('#tvFx'); if (box.children.length > 30) box.firstChild.remove();
@@ -6878,7 +6887,7 @@ function tvReact(id, e){
   const i = document.createElement('i'); i.className = 'tv-rx';
   const dur = 3 + Math.random();
   i.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${c};--dx:${Math.round((Math.random() - .5) * 160)}px;--rot:${Math.round((Math.random() - .5) * 40)}deg;--dur:${dur.toFixed(2)}s`;
-  i.innerHTML = `<span>${e}</span>`;
+  i.innerHTML = `<span>${e}<em class="tv-rxn">${tvAv(id)}<b>${esc(r.name || 'Jogador')}</b></em></span>`;
   box.appendChild(i); setTimeout(() => i.remove(), dur * 1000 + 100);
   tvSnd('pop');
 }
@@ -7054,7 +7063,7 @@ function tvLobby(rs){
       <section class="tvlb-who" data-k="who" data-list><h3 data-k="h"><b>${rs.length}</b> ${rs.length === 1 ? 'na sala' : 'na sala'}</h3>
         <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" data-snd="pop" style="--i:${i % 8}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
     </div>
-    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<span style="--i:${i}"><i class="tv-art">${loungeArt(m)}</i><b>${n}</b></span>`).join('')}</div></div>`};
+    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<span style="--i:${i};--g:${TVG[m][1]}"><i class="tv-art">${loungeArt(m)}</i><b>${n}</b></span>`).join('')}</div></div>`};
 }
 function tvStopScene(){
   const ph = G.phase, ids = tvIds();
