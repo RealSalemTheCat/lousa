@@ -1,6 +1,6 @@
 // Lousa: guarda o app e as fontes para funcionar sem internet
-const VERSION = 'lousa-v124';
-const SHELL = ['./', './index.html', './app.css', './app.js', './vendor/qrcode.js', './vendor/trystero.js', './vendor/jsqr.js',
+const VERSION = 'lousa-v125';
+const SHELL = ['./', './index.html', './app.css', './app.js', './vendor/qrcode.js', './vendor/trystero.js', './vendor/jsqr.js', './palavras.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   // cache:'reload' ignora o cache HTTP do navegador, para a versão nova não guardar arquivos velhos
@@ -29,6 +29,6 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   if (req.mode === 'navigate'){ e.respondWith(fresh(req, './index.html')); return; }
   // o código do app muda a cada versão: rede primeiro; bibliotecas e imagens: cópia guardada primeiro
-  if (/\/(app\.(js|css)|index\.html)$/.test(url.pathname)){ e.respondWith(fresh(req)); return; }
+  if (/\/(app\.(js|css)|palavras\.js|index\.html)$/.test(url.pathname)){ e.respondWith(fresh(req)); return; }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
 });

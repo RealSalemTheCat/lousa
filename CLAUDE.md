@@ -1,6 +1,6 @@
 # Lousa — guia para sessões de desenvolvimento
 
-Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Conexões e Rabisco Sem Fio, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
+Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Conexões, Rabisco Sem Fio e Super Senha, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
 
 ## Arquivos
 
@@ -10,6 +10,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 | `app.css` | todo o estilo (tokens de tema, componentes, cada jogo, telão) |
 | `app.js` | todo o app num IIFE só (~8.500 linhas): lousa, rede, jogos, telão, laboratório |
 | `sw.js` | service worker; `VERSION = 'lousa-vN'` |
+| `palavras.js` | banco de palavras do Super Senha (`docs/banco-de-palavras.md`) |
 | `vendor/` | bibliotecas de terceiros (não editar) |
 | `mockups/` | páginas soltas de proposta visual para o dono validar |
 | `tests/` | testes Playwright (ver abaixo) |
@@ -38,6 +39,22 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Tamanho dos desenhos**: use container query (`container-type:size` + `min(100cqw, 100cqh*var(--ar))`) para o desenho ocupar o espaço que sobra sem achatar nem vazar.
 - **Quedas e reconexão**: o fim da página é uma hora absoluta (`G.tEnd`, `rsTimerSync`): quem volta refaz a conta e, se o prazo passou com o anfitrião fora, a página fecha. O convidado guarda a entrega pendente (`MV.rsPend`) e reenvia a cada 3 s até o anfitrião confirmar (o anfitrião ignora repetidas). O desenho em andamento (`lousa.rsbk`) e o palpite digitado (`lousa.rsg`) sobrevivem a recarregar a página.
 - **Sem balões durante o desenho** (`balloon` retorna se `rsDrawing()`); o cartão da palavra esmaece enquanto o dedo está na lousa (`body.rsink`).
+
+## Super Senha (modo `senha`, v125)
+
+Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si. Dois jogos: **Carta na Testa** (`cfg.mode = 'nt'`, uma carta por vez até o tempo acabar; na testa ou no Telão; visual **pilha de cartas** ou **letreiro**) e **Rajada** (`'lr'`, uma lista fixa por vez; pular só gira dentro dela).
+
+- **Fases**: `setup → bag (saco preto, se ligado) → teams (sorteio das equipes) → prep (antessala da vez) → play → vez (conferência, contestação) → score (placar da rodada) → enc (encomenda) → end`. Roteador `ssAct`; telas `ssHTML` (uma função `ss*HTML` por fase); Telão `tvSenhaScene`; bots `ssBotThink`; laboratório `ssLab` (`ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssend`).
+- **Palavras fora de `G`**: o baralho do anfitrião é `SSD` (salvo em `lousa.ssd`); `G.tn.q` só tem as cartas da vez. O banco fica em `palavras.js` (carregado só quando o modo abre, `ssBank()`); veja `docs/banco-de-palavras.md`.
+- **A vez é um registro**: `G.tn.log` é uma string (`o` acertou, `s` pulou, `f` anulada) com versão `lv`; quem marca manda o registro inteiro (`ssLog`, que está em `OQ_LAST`: só o último vale). `ssView(tn, log)` deriva tudo (fila, pontos, pulos restantes, prazo com bônus). Desfazer = tirar a última letra. Nunca guarde estado derivado em `G`.
+- **Relógio**: `tn.c0` = começo da contagem 3-2-1, `tn.t0` = começo da vez, tudo em `hostNow()`; o fim é `ssTEnd(tn, view)` (com os segundos ganhos e perdidos). Quem volta recalcula.
+- **Camada da vez** `#ssPlay`: fica no `body` (classe `body.ssplay`), FORA de `.mode`, para a tela cheia e o celular deitado. `ssKind()` diz o que este aparelho mostra: `head` (carta na testa, gestos), `ctl` (controle: Anular e Acertou em cima, Pular com pulos restantes, Desfazer), `watch` (quem assiste). Enquanto ela está aberta, o aviso "Vire o celular em pé" e a trava em pé da lousa ficam desligados.
+- **Motor visual** `class SsStage`: um palco por aparelho (`head`/`ctl`/`watch`/`tv`). Ele recebe o registro e anima só a diferença (uma letra a mais = efeito; uma a menos = desfazer; o resto = remonta sem efeito). Contagem, "Vai!", vira carta, voo para a lista (`flyToList`, trajeto reto, nunca passando pelo relógio), tempo ganho e perdido (`ssTimeFx`). Carta do saco preto = carta preta (`.ss-card.sbag`) e letreiro violeta misterioso (`.ss-pin.sbag`); encomenda = `.enc`.
+- **Telão**: o palco da TV é uma caixa de tamanho fixo `SS_TVW × SS_TVH` (`ss-tvbox`) ampliada por `transform` (`ssTvK`); o tamanho fica em `data-ssk` e `ssK0` divide as medidas por ele (como o `FXK` do Conexões). `tvFit` mede essa caixa pela classe. Conteúdo gerenciado pelo motor fica em nó com `data-keep`.
+- **Classes (regra do modo)**: TODA classe do modo começa com `ss-` e toda variável com `--ss-`; o CSS do modo é um bloco só no fim de `app.css`. Para ajustar o visual, mexa só em seletores `.ss-*`. Componentes do app usados de propósito: `nbtn`, `seg`, `tg`, `mstep`, `mgroup`/`mrow`, `lnk`, `sbtn`, pódio `cer`. Não crie regra genérica (`.mode button`, `.mb svg`…) para acertar algo do modo; e nenhuma regra `.ss-*` pode pegar elemento de outro modo. `node tests/classes.js` abre todas as telas do modo e falha se algo vazar (nos dois sentidos).
+- **Tamanho**: as cartas usam container query (`container-type:size` no palco + `cqw/cqh`), então o mesmo HTML serve para celular em pé, deitado e TV. Elementos de tamanho fixo: nada muda de tamanho ao passar o dedo.
+- **Ainda não feito**: o formato "todas as duplas juntas" do revezamento; a fonte "Dicionário" está vazia até o banco definitivo.
+- Testes: `node tests/smoke-senha.js [nt|plate|lr|tv]` (partida inteira com bots; quadros `tests/out/ss-*`, a vez fotografada com o celular deitado), `node tests/classes.js`, `node tests/tv.js ss` (quadros `tv-5*`/`tv-6*`).
 
 ## Design: regras já decididas
 
@@ -100,7 +117,8 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
 - No `file://` o app expõe `window.__ev(expr)`, que avalia código dentro do app (acessa `G`, `act`, `simStart`…).
 - `simStart(n)` cria uma sala com n jogadores de mentira (bots); `simAddBot()` põe mais um.
 - `tests/run-all.sh` roda a bateria inteira (~6 min) e diz o que falhou. Cada teste também roda sozinho com `node tests/<arquivo>.js`; imagens vão para `tests/out/` (fora do git).
-  - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`, `smoke-rs.js`: cada jogo de ponta a ponta.
+  - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`, `smoke-rs.js`, `smoke-senha.js`: cada jogo de ponta a ponta.
+  - `classes.js`: vazamento de CSS entre o Super Senha e o resto do app.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
