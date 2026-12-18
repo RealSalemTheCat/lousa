@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 116')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 117')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -9032,19 +9032,38 @@ function tvRabiscoScene(){
         return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list style="--nb:${rsNbC(i)}">${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
     }
     const nb = G.nb[G.ri], rp = G.rp, seq = rsSeq(), sc = rp > T ? rsScore(nb) : null, cf = G.cfg.score, lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
-    const face = c => { if (c === 'w') return `<div class="tvrs-h">${tvAv(nb.o)}<b>${tvNm(nb.o)}</b><small>${G.cfg.wordAt === 'first' ? 'a palavra secreta é' : 'a palavra secreta era'}</small></div><div class="rsguess word"><b>${esc(nb.w)}</b></div>`;
+    const nbc = `--nb:${rsNbC(G.ri)}`, lastIdx = seq.length - 1;
+    // o que cada passo é: autor, ação, rótulo do passo
+    const info = c => { if (c === 'w') return {by: nb.o, act: G.cfg.wordAt === 'first' ? 'a palavra secreta é' : 'a palavra secreta era', ic: RS_ICON, step: 'Palavra secreta', n: ''};
+      const x = nb.pg[c] || {}, d = x.k === 'd'; return {by: x.by || nb.o, act: d ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou', ic: d ? TV_I.pen : TV_I.ask, step: `Página ${c + 1} de ${S}`, n: c + 1, d, x}; };
+    const body = c => { if (c === 'w') return `<div class="rsguess word"><b>${esc(nb.w)}</b></div>`;
       const x = nb.pg[c]; if (!x) return '<div class="rsguess"><b>…</b></div>';
-      return `<div class="tvrs-h">${tvAv(x.by)}<b>${tvNm(x.by)}</b><small>${x.k === 'd' ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou'}</small></div>${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}`; };
-    let main;
-    if (rp === 0) main = `<div class="tvrs-card back new" data-k="c0" style="--nb:${rsNbC(G.ri)}"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
-    else if (rp <= T){ const c = seq[rp - 1]; main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''} ${c !== 'w' && nb.pg[c] && nb.pg[c].k === 'd' && !nb.pg[c].skip ? 'dr' : ''}" data-k="c${rp}" style="--nb:${rsNbC(G.ri)}">${face(c)}</div>`; }
-    else main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="--nb:${rsNbC(G.ri)}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
-      ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
-    const trail = rp <= T ? `<div class="tvrs-trail" data-k="tr" data-list>${seq.slice(0, -1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
-      return i < rp - 1 ? `<div class="tvrs-t ${c === 'w' ? 'wd' : ''}" data-k="t${i}" data-list>${c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…')}</div>` : `<div class="tvrs-t empty" data-k="t${i}e" data-list></div>`; }).join('')}</div>` : '';
-    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev' + (rp <= T ? ' rsw' : ''), snd:'whoosh', h:`
+      return x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`; };
+    let main, who;
+    if (rp === 0){
+      main = `<div class="tvrs-card back new" data-k="c0" style="${nbc}"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
+      who = `${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
+    } else if (rp <= T){
+      const c = seq[rp - 1], f = info(c), dr = f.d && f.x && !f.x.skip;
+      main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''} ${dr ? 'dr' : ''}" data-k="c${rp}" style="${nbc}">${body(c)}</div>`;
+      who = `${tvAv(f.by, 'xl')}<b>${tvNm(f.by)}</b><small><i>${svg(f.ic, 2)}</i>${f.act}</small><span class="tvrs-stp">${f.step}</span>`;
+    } else {
+      main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="${nbc}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
+        ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
+      who = `${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
+    }
+    // lista à direita: o que já passou, o mais novo em cima
+    const shown = rp > T ? seq.length : Math.max(0, rp - 1);
+    const rows = seq.slice(0, shown).map((c, i) => { const f = info(c), x = f.x;
+      const ct = c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…');
+      return `<div class="tvrs-r ${c === 'w' ? 'wd' : ''}" data-k="r${i}" data-list><i class="tvrs-n">${c === 'w' ? svg(RS_ICON, 2) : f.n}</i>${tvAv(f.by)}<span class="tvrs-rn">${tvNm(f.by)}<small>${f.act}</small></span><span class="tvrs-ct ${x && x.k === 'd' ? 'dw' : ''}">${ct}</span></div>`; }).reverse().join('');
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev rsw', snd:'whoosh', h:`
       <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
-      ${trail}<div class="tvrs-stage" data-k="stage">${main}</div>`};
+      <div class="tvrs-lay" data-k="lay">
+        <div class="tvrs-who" data-k="who${rp}" style="${nbc}">${who}</div>
+        <div class="tvrs-stage" data-k="stage">${main}</div>
+        <div class="tvrs-side" data-k="side"><div class="tvrs-sh"><span>Já passaram</span><span>${shown} de ${seq.length}</span></div><div class="tvrs-list" data-k="ls" data-list>${rows}</div></div>
+      </div>`};
   }
   if (ph === 'recap'){
     const rows = gAll().filter(id => id in G.totals).map(id => ({id, t: G.totals[id] || 0})).sort((a, b) => b.t - a.t);

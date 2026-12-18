@@ -3,7 +3,7 @@ const OUT = require('./lib').OUT + '/tv-';
 (async () => {
   const browser = await chromium.launch();
   const H = await (await browser.newContext({viewport:{width:420,height:860}})).newPage();
-  const T = await (await browser.newContext({viewport:{width:1920,height:1080}})).newPage();
+  const T = await (await browser.newContext({viewport:{width:+process.env.W||1920,height:+process.env.HT||1080}})).newPage();
   for (const p of [H, T]){ p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); }
   await H.goto(require('./lib').URL + ''); await T.goto(require('./lib').URL + '#telao');
   await H.waitForTimeout(1000); await T.waitForTimeout(1200);

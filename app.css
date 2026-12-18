@@ -2891,22 +2891,41 @@ body.rsink #rsBanner{opacity:.14}
 .tvrs-res{border-left-width:.4em}
 .tvrs-res::before{content:none}
 
-/* Rabisco na TV: o desenho ocupa o máximo da tela; as páginas já vistas ficam numa coluna ao lado */
-.sc-rsrev.rsw{display:grid;grid-template-columns:15em minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:2em;align-items:center;justify-items:center;width:100%}
-.sc-rsrev.rsw .tvrs-strip{grid-column:1 / -1;grid-row:1}
-.sc-rsrev.rsw .tvrs-trail{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,7em));gap:.5em;align-content:center;justify-content:center;width:100%}
-.sc-rsrev.rsw .tvrs-stage{grid-column:2;grid-row:2;width:100%;height:100%}
-.sc-rsrev.rsw .tvrs-t{max-width:none;min-height:4.2em;overflow-wrap:anywhere;font-size:.8em;text-align:center}
-.sc-rsrev.rsw .tvrs-t.empty{background:transparent;border:1px dashed var(--line);opacity:.5}
-.sc-rsrev.rsw .tvrs-t .rsmini.tiny{width:3.4em}
-.tvrs-card.dr{flex-direction:row;align-items:center;gap:1.4em;width:auto;max-width:96%;padding-right:1em}
-.tvrs-card.dr .tvrs-h{flex-direction:column;align-items:center;text-align:center;width:6.5em;flex:none;gap:.3em}
-.tvrs-card.dr .tvrs-h small{flex:none}
-.tvrs-card.dr .rsmini{flex:none;width:calc(54vh * var(--ar));max-width:46vw}
+/* Rabisco na TV: três colunas (quem e qual passo | folha em destaque | já passaram), centradas como o cabeçalho */
+.sc-rsrev.rsw{display:flex;flex-direction:column;align-items:center;gap:1.4em;width:100%}
+.tvrs-lay{width:100%;max-width:104em;height:64vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr);gap:2.2em;align-items:center}
+.tvrs-who{display:flex;flex-direction:column;align-items:center;gap:.5em;text-align:center}
+.tvrs-who .tv-av{margin-bottom:.2em}
+.tvrs-who > b{font:800 1.9em/1.1 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
+.tvrs-who > small{display:flex;align-items:center;gap:.4em;font-size:1.25em;color:var(--tx2)}
+.tvrs-who > small i{display:grid;width:1.3em;height:1.3em}.tvrs-who > small svg{width:100%;height:100%}
+.tvrs-stp{margin-top:.5em;padding-top:.7em;border-top:.18em solid var(--nb,var(--line2));font:800 .95em var(--uif);letter-spacing:.14em;text-transform:uppercase;color:var(--tx2)}
+.tvrs-stp .rsnb{font-size:1.1em;letter-spacing:0;text-transform:none}
+.sc-rsrev.rsw .tvrs-stage{height:100%;width:100%;display:grid;place-items:center;min-width:0}
+.sc-rsrev.rsw .tvrs-card{font-size:1.5em;width:min(100%,24em);padding:1em 1em 1em 2.4em}
+.tvrs-card.dr{width:auto;max-width:100%;padding:.8em .8em .8em 2.4em}
+.tvrs-card.dr .rsmini{display:block;width:calc(56vh * var(--ar));max-width:100%}
+.tvrs-side{align-self:stretch;display:flex;flex-direction:column;min-height:0;min-width:0}
+.tvrs-sh{display:flex;justify-content:space-between;padding:0 .4em .6em;font-weight:800;font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);border-bottom:1px solid var(--line)}
+.tvrs-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5em;padding-top:.7em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.tvrs-r{flex:none;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:.6em;padding:.45em .7em .45em .45em;border-radius:.9em;background:var(--panel);border:1px solid var(--line)}
+.tvrs-r.wd{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.tvrs-n{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--panel2);font:800 .95em var(--uif);font-style:normal;color:var(--tx2)}
+.tvrs-n svg{width:70%;height:70%}
+.tvrs-r .tv-av{width:2em;height:2em}
+.tvrs-rn{display:flex;flex-direction:column;line-height:1.15;font-weight:700;min-width:0;overflow-wrap:anywhere}.tvrs-rn small{font-weight:600;color:var(--tx3);font-size:.8em}
+.tvrs-ct{font-weight:700;color:var(--tx);text-align:right;overflow-wrap:anywhere;max-width:9em}
+.tvrs-ct .rsmini.tiny{width:3.4em;margin:0;border-radius:.4em}
 @media (max-aspect-ratio:21/20){
-  .sc-rsrev.rsw{display:flex;flex-direction:column}
-  .sc-rsrev.rsw .tvrs-trail{display:flex;flex-wrap:wrap;width:auto}
-  .tvrs-card.dr{flex-direction:column}
-  .tvrs-card.dr .tvrs-h{flex-direction:row;width:auto}
-  .tvrs-card.dr .rsmini{width:min(80vw,calc(36vh * var(--ar)))}
+  .tvrs-lay{height:auto;grid-template-columns:1fr;max-width:none;gap:1.2em}
+  .tvrs-who{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.8em}
+  .tvrs-stp{margin:0;padding:0;border:0}
+  .tvrs-card.dr .rsmini{width:min(80vw,calc(34vh * var(--ar)))}
+  .tvrs-list{max-height:22vh}
 }
+.tvrs-card.dr{padding:.8em 2.4em .8em 2.4em}
+.tvrs-r{gap:.9em}
+.tvrs-r .tv-av{margin:0 .1em}
+.tvrs-card.dr{padding-right:4em}
+.sc-rsrev.rsw .tvrs-res{font-size:1.5em}
+@media (max-aspect-ratio:21/20){ .tvrs-who .tv-av{width:3.6em;height:3.6em;margin:0} }
