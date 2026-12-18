@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 121')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 122')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6839,15 +6839,23 @@ function tvFit(sc){
     const k = sc.children[i]; if (k.classList.contains('tv-gone')) continue;
     // o que está fora do fluxo (selo no canto, balão) não faz parte do bloco: contá-lo deslocava a cena inteira
     const pos = getComputedStyle(k).position; if (pos === 'absolute' || pos === 'fixed') continue;
-    const h = Math.max(k.offsetHeight, k.scrollHeight), w = Math.max(k.offsetWidth, k.scrollWidth);
+    // palcos de tamanho fixo (o conteúdo é ampliado por dentro) não crescem com o que se mexe neles: medir só a caixa
+    const fixed = k.classList.contains('tvcx-box') || k.classList.contains('tvstp-box') || k.classList.contains('tvd') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvstp-box');
+    const h = fixed ? k.offsetHeight : Math.max(k.offsetHeight, k.scrollHeight), w = fixed ? k.offsetWidth : Math.max(k.offsetWidth, k.scrollWidth);
     if (!h && !w) continue;
     t = Math.min(t, k.offsetTop); b = Math.max(b, k.offsetTop + h); l = Math.min(l, k.offsetLeft); r = Math.max(r, k.offsetLeft + w);
   }
+  // a escala só diminui dentro de uma mesma cena (nunca "cresce de volta"): o que se mexe dentro não faz a cena saltar
   let tf = '';
-  if (t !== Infinity && W > 0 && H > 0 && (t < pt - 1 || b > pt + H + 1 || l < pl - 1 || r > pl + W + 1)){
-    const s = Math.max(.28, Math.min(1, H / (b - t), W / (r - l)));
-    const tx = pl + (W - (r - l) * s) / 2 - l * s, ty = pt + (H - (b - t) * s) / 2 - t * s;
-    tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(3)})`;
+  const dk = Math.round(W) + 'x' + Math.round(H); if (sc._tfd !== dk){ sc._tfd = dk; sc._tfs = 0; }
+  if (t !== Infinity && W > 0 && H > 0){
+    const need = (t < pt - 1 || b > pt + H + 1 || l < pl - 1 || r > pl + W + 1);
+    let s = need ? Math.max(.28, Math.min(1, H / (b - t), W / (r - l))) : 1;
+    if (sc._tfs && sc._tfs < s) s = sc._tfs;
+    if (s < 1){
+      const tx = pl + (W - (r - l) * s) / 2 - l * s, ty = pt + (H - (b - t) * s) / 2 - t * s;
+      tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(3)})`; sc._tfs = s;
+    }
   }
   if (sc._tf !== tf){ sc._tf = tf; sc.style.transformOrigin = '0 0'; sc.style.transform = tf; }
 }
