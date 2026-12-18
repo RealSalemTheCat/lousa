@@ -1729,15 +1729,17 @@ body.tv .toast{z-index:85}
 .tv-new{animation:tvpop .55s var(--spring) both}
 @keyframes tvpop{from{opacity:0;transform:scale(.6)}}
 /* faixa de jogadores */
-.tv-strip{position:relative;z-index:2;display:flex;justify-content:center;flex-wrap:wrap;gap:.6em;padding:.5em 2em .5em}
+.tv-strip{position:relative;z-index:2;display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,var(--pw,12.5em)));justify-content:center;gap:.55em;padding:.5em 2em .5em}
 #tv.nostrip .tv-strip{display:none}
-.tv-strip.many{gap:.45em;padding-left:1em;padding-right:1em}.tv-strip.many .tv-p{font-size:.88em}.tv-strip.many .tv-pn{max-width:6em}
-.tv-p{display:flex;align-items:center;gap:.5em;padding:.35em .9em .35em .35em;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:1.05em;transition:background .4s,border-color .4s}
+.tv-strip.many{gap:.4em;padding-left:1em;padding-right:1em}.tv-strip.many .tv-p{font-size:.88em}
+.tv-p{display:flex;align-items:center;gap:.6em;padding:.4em .6em .4em .4em;border-radius:.9em;background:var(--panel);border:1px solid var(--line);font-size:1.05em;min-width:0;transition:background .4s,border-color .4s}
+.tv-pt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.15}
+.tv-pb{min-height:1.15em}
 .tv-p.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
-.tv-pn{font-weight:700;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-pn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tv-pb{font-size:.8em;color:rgba(244,241,234,.7);display:inline-flex;align-items:center;gap:.3em}
 .tv-p.ok .tv-pb{color:var(--ok);font-weight:800}
-.tv-ps{display:inline-flex;align-items:center;gap:.2em;padding:.15em .55em;border-radius:99px;background:rgba(255,255,255,.1);font:800 1em/1 'Bricolage Grotesque',var(--uif)}
+.tv-ps{display:inline-flex;align-items:center;gap:.2em;padding:.2em .5em;border-radius:.5em;background:rgba(255,255,255,.1);flex:none;font:800 1em/1 'Bricolage Grotesque',var(--uif)}
 .tv-ps svg{width:1em;height:1em}
 .tv-dots{display:inline-flex;gap:.18em}.tv-dots i{width:.32em;height:.32em;border-radius:50%;background:currentColor;animation:tvdot 1.1s ease-in-out infinite}
 .tv-dots i:nth-child(2){animation-delay:.15s}.tv-dots i:nth-child(3){animation-delay:.3s}
@@ -1899,9 +1901,9 @@ body.tv .toast{z-index:85}
 .tvg figcaption .tv-av{width:1.7em;height:1.7em;box-shadow:none}
 /* Adedonha: sorteio */
 .tvd{display:flex;flex-direction:column;align-items:center;gap:.6em}
-.tvd-fx{display:flex;flex-direction:column;align-items:center;gap:10px;width:320px;height:310px;transform:scale(calc(var(--z) * 1.5));transform-origin:50% 0;margin-bottom:calc(310px * (var(--z) * 1.5 - 1))}
+.tvd-fx{display:flex;flex-direction:column;align-items:center;gap:10px;width:320px;height:310px;transform:scale(calc(var(--z) * .8));transform-origin:50% 0;margin-bottom:calc(310px * (var(--z) * .8 - 1))}
 .tvd-fx .dlab{font:700 18px var(--uif);color:rgba(244,241,234,.7);letter-spacing:.04em}
-.tvd-fx .dstage{--ds:230px}
+.tvd-fx .dstage{--ds:230px;grid-template-columns:minmax(0,1fr)}
 .tvd-fx .bigletter{font-size:190px}
 .tvd-lb{font-size:1.4em;color:rgba(244,241,234,.65);animation:tvslide .5s both}
 .tvd-box{width:12em;height:12em;border-radius:1.6em;background:#f4f1ea;overflow:hidden;box-shadow:inset 0 -.4em 0 rgba(0,0,0,.18),0 1.5em 3em rgba(0,0,0,.5),0 0 0 .3em var(--a);animation:tvland .6s var(--spring) both;animation-delay:1.85s}
@@ -1909,7 +1911,7 @@ body.tv .toast{z-index:85}
 .tvd-reel b{flex:none;height:calc(12em / 7.4);display:grid;place-items:center;font:800 7.4em/1 'Bricolage Grotesque',var(--uif);color:#141414}
 @keyframes tvreel{from{transform:translateY(0)}to{transform:translateY(calc(var(--n) * -12em))}}
 @keyframes tvland{40%{transform:scale(1.18) rotate(-4deg)}70%{transform:scale(.96) rotate(2deg)}}
-.tvd-cats{display:grid;grid-template-columns:repeat(3,minmax(0,14em));column-gap:1.6em;justify-content:center;align-content:start;max-width:60em;min-height:9.6em}
+.tvd-cats{display:grid;grid-template-columns:repeat(3,minmax(0,14em));column-gap:1.6em;justify-content:center;align-content:start;width:60em;max-width:100%;min-height:11.4em}
 .tvd-cats span{padding:.5em .2em;border-bottom:1px solid var(--line);font-size:1.4em;font-weight:700;text-align:left;animation:tvpop .5s var(--spring) both;animation-delay:calc(2.3s + var(--i) * 70ms)}
 .tvd-sw{display:flex;align-items:center;gap:.5em;font-size:1.15em;color:rgba(244,241,234,.7);min-height:2.4em}
 .tvd-sw b{color:var(--a)}
@@ -1922,14 +1924,14 @@ body.tv .toast{z-index:85}
 .tvp-cats li{display:flex;align-items:center;gap:.6em;padding:.55em .8em;border-radius:.8em;background:var(--panel);border:1px solid var(--line);font-size:1.25em;font-weight:700;animation:tvslide .5s both;animation-delay:calc(var(--i) * 60ms)}
 .tvp-cats li span{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 25%,transparent);color:var(--a);font-size:.8em}
 .tv-race{width:100%;max-width:70em;display:flex;flex-direction:column;gap:.45em}
-.tvr{display:grid;grid-template-columns:9em 1fr 3.6em;align-items:center;gap:1em;animation:tvslide .5s both;animation-delay:calc(var(--i) * 60ms)}
-.tvr-nm{font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tvr-tr{position:relative;height:2.3em;border-radius:99px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 .6em,transparent .6em 1.2em);overflow:hidden}
-.tvr-tr::after{content:'';position:absolute;right:0;top:0;bottom:0;width:.6em;background:repeating-linear-gradient(0deg,#fff 0 .3em,#141414 .3em .6em);opacity:.6}
-.tvr-run{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;justify-content:flex-end;border-radius:99px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 45%,transparent));transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
+.tvr{display:grid;grid-template-columns:11em 1fr 3.8em;align-items:center;gap:1em;animation:tvslide .5s both;animation-delay:calc(var(--i) * 60ms)}
+.tvr-nm{font-weight:700;text-align:right;line-height:1.1;overflow-wrap:anywhere}
+.tvr-tr{position:relative;height:2.3em;border-radius:.8em;background:linear-gradient(90deg,transparent calc(100% - 1px),rgba(255,255,255,.14) 0) 0 0/calc(100% / var(--n,10)) 100%,rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.tvr-tr::after{content:'';position:absolute;right:.35em;top:.35em;bottom:.35em;width:0;border-right:2px dashed rgba(255,255,255,.35)}
+.tvr-run{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;justify-content:flex-end;border-radius:.8em;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 8%,transparent),color-mix(in srgb,var(--c) 62%,transparent));transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
 .tvr-run .tv-av{box-shadow:0 0 0 .14em var(--c)}
 .tvr.done .tvr-run .tv-av{animation:tvbeat 1s ease-in-out infinite}
-.tvr-n{font:800 1.3em/1 'Bricolage Grotesque',var(--uif)}.tvr.done .tvr-n{color:var(--ok)}
+.tvr-n{font:800 1.3em/1 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums}.tvr.done .tvr-n{color:var(--ok)}
 /* STOP */
 .tvs{display:flex;flex-direction:column;align-items:center;gap:1.4em}
 .tvs-oct{width:18em;height:18em;display:grid;place-items:center;background:#e8283f;clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%);animation:tvslam .6s cubic-bezier(.2,1.6,.4,1) both}
@@ -2035,7 +2037,7 @@ body.tv .toast{z-index:85}
 .tvx-pr{display:flex;align-items:center;gap:.45em;padding:.4em .6em;border-radius:.9em;background:var(--panel);border:1px solid var(--line);font-size:1.05em;min-width:0;animation:tvslide .45s both;animation-delay:calc(.9s + var(--i) * 50ms)}
 .tvx-n{flex:none;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800;font-size:.85em}
 .tvx-plus{font-style:normal;opacity:.5;font-weight:800}
-.tvx-pr .tvx-die{min-width:0;overflow:hidden}.tvx-pr .tvx-die b{overflow:hidden;text-overflow:ellipsis}
+.tvx-pr .tvx-die{min-width:0;white-space:normal;flex:0 1 auto}.tvx-pr .tvx-die b{line-height:1.05;overflow-wrap:normal}.tvx-pr{min-height:3.3em;font-size:.95em}
 .sc-cwrite{flex-direction:row;gap:2.5em}
 .sc-cwrite .tvx-pr{animation-delay:calc(var(--i) * 50ms)}
 .tvx-side{display:flex;flex-direction:column;align-items:center;gap:1.2em;width:30em;max-width:40%}

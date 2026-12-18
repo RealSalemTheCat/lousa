@@ -19,8 +19,11 @@ const { URL, OUT } = require('./lib');
   await ev(H, `act({t:'start'})`);
   for (let i = 0; i < 14; i++){ await T.waitForTimeout(i < 3 ? 250 : 500); await T.screenshot({path: OUT + '/tvroll-' + String(i).padStart(2, '0') + '.png'}); }
   console.log(await ev(T, `JSON.stringify({ph:G.phase, box:!!document.querySelector('.tvrl'), ready:!!document.querySelector('#cxRoll.ready'), k:FXK, pairs:document.querySelectorAll('#tvRp .tvx-pr').length})`));
-  await ev(H, `act({t:'roll', k:2})`); await T.waitForTimeout(700); await T.screenshot({path: OUT + '/tvroll-rr1.png'});
-  await T.waitForTimeout(2200); await T.screenshot({path: OUT + '/tvroll-rr2.png'});
+  const samp = `JSON.stringify((()=>{const b=document.querySelector('.tvcx-box'),r=b.getBoundingClientRect(),m=document.querySelector('.tv-main').getBoundingClientRect(),sc=document.querySelector('.tv-sc');return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height),Math.round(m.height),sc&&sc.style.transform||'']})())`;
+  for (const act of [`act({t:'roll', k:2})`, `act({t:'roll'})`]){
+    await ev(H, act); const out = []; for (let i = 0; i < 40; i++){ await T.waitForTimeout(100); out.push(await ev(T, samp)); }
+    const u = [...new Set(out)]; console.log(act, u.length, u.slice(0, 6).join(' | '));
+  }
   run = false; await pump;
   const errs = [...H.errs, ...T.errs]; console.log('erros', JSON.stringify(errs));
   await browser.close(); process.exit(errs.length ? 1 : 0);
