@@ -63,7 +63,7 @@ const OUT = require('./lib').OUT + '/tv-';
     }
     await shot('44_rs_rev0', 1800);
     await ev(H, `act({t:'rsPick', i:0})`); await shot('44b_rs_back', 1500);
-    for (let k = 0; k < 4; k++){ await ev(H, `act({t:'rsNext'})`); await H.waitForTimeout(1200); }
+    for (let k = 0; k < 4; k++){ await ev(H, `act({t:'rsNext'})`); await H.waitForTimeout(1200); if (k === 0) await shot('45a_rs_draw', 1500); }
     await shot('45_rs_rev', 2500);
     await ev(H, `G.rp = G.S + 2; gPush()`); await shot('46_rs_revend', 2500);
     await ev(H, `G.rdone = G.order.map((x, i) => i).slice(0, -1); G.ri = G.order.length - 1; G.rp = G.S + 2; gPush(); act({t:'rsNext'})`); await shot('47_rs_recap', 2500);

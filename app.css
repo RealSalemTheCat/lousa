@@ -2890,3 +2890,23 @@ body.rsink #rsBanner{opacity:.14}
 .tvrs-nb{border-top:.35em solid var(--nb,var(--line2))}
 .tvrs-res{border-left-width:.4em}
 .tvrs-res::before{content:none}
+
+/* Rabisco na TV: o desenho ocupa o máximo da tela; as páginas já vistas ficam numa coluna ao lado */
+.sc-rsrev.rsw{display:grid;grid-template-columns:15em minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:2em;align-items:center;justify-items:center;width:100%}
+.sc-rsrev.rsw .tvrs-strip{grid-column:1 / -1;grid-row:1}
+.sc-rsrev.rsw .tvrs-trail{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,7em));gap:.5em;align-content:center;justify-content:center;width:100%}
+.sc-rsrev.rsw .tvrs-stage{grid-column:2;grid-row:2;width:100%;height:100%}
+.sc-rsrev.rsw .tvrs-t{max-width:none;min-height:4.2em;overflow-wrap:anywhere;font-size:.8em;text-align:center}
+.sc-rsrev.rsw .tvrs-t.empty{background:transparent;border:1px dashed var(--line);opacity:.5}
+.sc-rsrev.rsw .tvrs-t .rsmini.tiny{width:3.4em}
+.tvrs-card.dr{flex-direction:row;align-items:center;gap:1.4em;width:auto;max-width:96%;padding-right:1em}
+.tvrs-card.dr .tvrs-h{flex-direction:column;align-items:center;text-align:center;width:6.5em;flex:none;gap:.3em}
+.tvrs-card.dr .tvrs-h small{flex:none}
+.tvrs-card.dr .rsmini{flex:none;width:calc(54vh * var(--ar));max-width:46vw}
+@media (max-aspect-ratio:21/20){
+  .sc-rsrev.rsw{display:flex;flex-direction:column}
+  .sc-rsrev.rsw .tvrs-trail{display:flex;flex-wrap:wrap;width:auto}
+  .tvrs-card.dr{flex-direction:column}
+  .tvrs-card.dr .tvrs-h{flex-direction:row;width:auto}
+  .tvrs-card.dr .rsmini{width:min(80vw,calc(36vh * var(--ar)))}
+}

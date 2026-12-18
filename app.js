@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 115')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 116')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4290,8 +4290,8 @@ function cxRvSync(){
   const n = c.groups.length; $('#cxCnt').textContent = n ? `${n} ${n === 1 ? 'resposta' : 'respostas'}` : '';
   const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : c.pend ? 'par fechado' : 'revelação';
   if (cur){
-    if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; R.sel = null; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200); }
-    if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500; R.st = cur.st;
+    if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; R.sel = null; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200 + (TV.on ? 2400 : 0)); }
+    if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500 + (TV.on ? 2400 : 0); R.st = cur.st;
       if (cur.st === 'verdict') cxVerdict(cur, fresh);
       if (cur.st === 'match') cxMatch(cur, fresh); }
     return;
@@ -5705,7 +5705,7 @@ function crownSVG(k, sz){ const [a, b] = CROWN_C[k];
   return `<svg class="crown" viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="cr${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="url(#cr${k})" stroke="rgba(0,0,0,.45)" stroke-width=".9" stroke-linejoin="round"/><circle cx="3" cy="8" r="1.3" fill="${a}"/><circle cx="21" cy="8" r="1.3" fill="${a}"/><circle cx="12" cy="5" r="1.4" fill="${a}"/></svg>`; }
 /* rows: do melhor para o pior, {id, s (número que ordena), v (texto)} */
 function cerHTML(rows){
-  (MV.cerAt || (MV.cerAt = {})); if (!MV.cerAt[G.v0]) MV.cerAt[G.v0] = performance.now();
+  (MV.cerAt || (MV.cerAt = {})); if (!MV.cerAt[G.v0]) MV.cerAt[G.v0] = performance.now() - Math.max(0, Math.min(9000, G.v0 > 1e12 ? hostNow() - G.v0 : 0)); // pelo relógio do anfitrião: celular e TV começam juntos
   const el = performance.now() - MV.cerAt[G.v0], still = el > 9000;
   const rk = rows.map((r, i) => rows.findIndex(o => o.s === r.s) + 1);
   const tie = rows[1] && rk[1] === 1;
@@ -9037,14 +9037,14 @@ function tvRabiscoScene(){
       return `<div class="tvrs-h">${tvAv(x.by)}<b>${tvNm(x.by)}</b><small>${x.k === 'd' ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou'}</small></div>${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}`; };
     let main;
     if (rp === 0) main = `<div class="tvrs-card back new" data-k="c0" style="--nb:${rsNbC(G.ri)}"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
-    else if (rp <= T){ const c = seq[rp - 1]; main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''}" data-k="c${rp}" style="--nb:${rsNbC(G.ri)}">${face(c)}</div>`; }
+    else if (rp <= T){ const c = seq[rp - 1]; main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''} ${c !== 'w' && nb.pg[c] && nb.pg[c].k === 'd' && !nb.pg[c].skip ? 'dr' : ''}" data-k="c${rp}" style="--nb:${rsNbC(G.ri)}">${face(c)}</div>`; }
     else main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="--nb:${rsNbC(G.ri)}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
       ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
-    const trail = rp >= 2 && rp <= T ? `<div class="tvrs-trail" data-k="tr" data-list>${seq.slice(0, rp - 1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
-      return `<div class="tvrs-t ${c === 'w' ? 'wd' : ''}" data-k="t${i}" data-list>${c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…')}</div>`; }).join('')}</div>` : '';
-    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev', snd:'whoosh', h:`
+    const trail = rp <= T ? `<div class="tvrs-trail" data-k="tr" data-list>${seq.slice(0, -1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
+      return i < rp - 1 ? `<div class="tvrs-t ${c === 'w' ? 'wd' : ''}" data-k="t${i}" data-list>${c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…')}</div>` : `<div class="tvrs-t empty" data-k="t${i}e" data-list></div>`; }).join('')}</div>` : '';
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev' + (rp <= T ? ' rsw' : ''), snd:'whoosh', h:`
       <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
-      <div class="tvrs-stage" data-k="stage">${main}</div>${trail}`};
+      ${trail}<div class="tvrs-stage" data-k="stage">${main}</div>`};
   }
   if (ph === 'recap'){
     const rows = gAll().filter(id => id in G.totals).map(id => ({id, t: G.totals[id] || 0})).sort((a, b) => b.t - a.t);
