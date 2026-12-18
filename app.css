@@ -1941,7 +1941,8 @@ body.tv .toast{z-index:85}
 .tvs-who b{color:var(--a2)}
 .tvs-sub{font-size:1.3em;color:rgba(244,241,234,.6)}
 /* Adedonha: correção */
-.tvc-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17em,100%),1fr));gap:1em;align-content:center;max-width:min(100%,calc(var(--n) * 22em))}
+.tvc-grid{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:1em;align-content:center;max-width:min(100%,calc(var(--n) * 22em))}
+.tvc-grid > .tvc{flex:1 1 17em;max-width:22em;min-width:0}
 .tvc{border-radius:1.1em;padding:1em 1.1em;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:.6em;animation:tvdeal .6s var(--spring) both;animation-delay:calc(var(--i) * 110ms)}
 .tvc-who{display:flex;align-items:center;gap:.5em;font-weight:700;color:rgba(244,241,234,.75)}
 .tvc-t{font:800 2.1em/1.1 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
@@ -2872,7 +2873,7 @@ body.rsink #rsBanner{opacity:.14}
 .tvstp .vtcard{width:100%;min-height:400px}
 .tvstp .vnear{display:none}
 .tvstp .vcoin{position:absolute}
-.tvsv-r{display:flex;flex-direction:column;gap:1.1em;min-width:22em;width:26em;max-width:34vw;align-self:stretch;justify-content:center}
+.tvsv-r{font-size:1.3em;display:flex;flex-direction:column;gap:1.1em;min-width:22em;width:26em;max-width:34vw;align-self:stretch;justify-content:center}
 .tvsv.port .tvsv-r{width:90%;max-width:none;align-self:center;min-width:0}
 .tvsv-votes{display:flex;flex-direction:column;gap:.7em}
 .tvsv-v{display:flex;align-items:center;gap:.7em;min-height:2.6em}
@@ -2959,3 +2960,7 @@ body.rsink #rsBanner{opacity:.14}
 .tvrp{display:flex;flex-direction:column;gap:7px;opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,1.2,.4,1);font-size:15px}
 .tvrl .cxroll.ready ~ .tvrp,.tvrl .cxdeal.ready ~ .tvrp{opacity:1;transform:none}
 .tvrp .tvx-pr{animation:none;font-size:1em}
+
+/* STOP na TV: o mesmo efeito do celular, ampliado para a tela grande */
+body.tv .sfx-stage,body.tv .sfx-truth{zoom:2.3}
+body.tv .sfx-bg{background:radial-gradient(ellipse at 50% 45%,#7a232c,#650b17 55%,#080507 100%);box-shadow:none}
