@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 122')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 123')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6724,7 +6724,9 @@ function tvPatch(el, html){
     let c = have.get(w.dataset.k);
     if (c){ have.delete(w.dataset.k); tvSync(c, w); }
     else { c = w; tvStamp(c); c.classList.add('tv-new'); tvFresh(c); if (c.classList.contains('tvlb-p')) lbNew = c; }
-    const ref = prev ? prev.nextSibling : el.firstChild;
+    // pula os que estão saindo (tv-gone): mover um nó que já está certo reinicia as animações dele
+    let ref = prev ? prev.nextElementSibling : el.firstElementChild;
+    while (ref && ref !== c && ref.classList.contains('tv-gone')) ref = ref.nextElementSibling;
     if (c !== ref) el.insertBefore(c, ref);
     prev = c;
     if (lbNew === c){ lbNew = null; requestAnimationFrame(() => tvLbBurst(c, true)); }
@@ -6820,7 +6822,8 @@ function tvRender(){
     if (sc.snd) tvSnd(sc.snd);
   } else { cur.className = 'tv-sc ' + (sc.cls || ''); tvPatch(cur, sc.h); }
   tvPatch($('#tvStrip'), sc.strip === false || !NET.role ? '' : tvStrip(sc));
-  $('#tvStrip').classList.toggle('many', gPlayers().length > 8);
+  { const n = gPlayers().length, st = $('#tvStrip'), per = innerHeight > innerWidth * 1.05 ? 3 : n > 12 ? 7 : 6, rows = Math.max(1, Math.ceil(n / per)), cols = Math.max(1, Math.ceil(n / rows));
+    st.classList.toggle('many', n > 8); st.style.setProperty('--cols', cols); st.style.setProperty('--pw', n > 12 ? '10.5em' : '12.5em'); }
   // sorteio da letra: a mesma animação dos celulares, no instante combinado
   if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvd[data-k="d${G.spin}"] .dstage`); if (getSt()){ TV.dShown = G.letter + G.spin; drawAt(getSt); } }
   tvPost(root);
@@ -7009,7 +7012,7 @@ function tvBadge(r){
 }
 function tvStrip(sc){
   return gPlayers().map(r => { const b = tvPriv() ? null : sc.badge ? sc.badge(r.id, r) : tvBadge(r);
-    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}">${tvAv(r.id)}<span class="tv-pn">${esc(r.name || 'Jogador')}</span>${b ? `<span class="tv-pb">${b.h}</span>` : ''}${tvScore(r.id)}</div>`; }).join('');
+    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}">${tvAv(r.id)}<span class="tv-pt"><span class="tv-pn">${esc(r.name || 'Jogador')}</span><span class="tv-pb">${b ? b.h : ''}</span></span>${tvScore(r.id)}</div>`; }).join('');
 }
 function tvJoinBig(title){
   if (!NET.code) return '';
@@ -7021,7 +7024,7 @@ function tvRace(n, done){
     return `<div class="tv-race tvr-priv" data-k="race" data-list><div class="tvr-all" data-k="all"><div class="tvr-pips">${ids.map((_, i) => `<i class="${i < d ? 'on' : ''}"></i>`).join('')}</div><b data-flash>${d} de ${ids.length}</b><small>${d === 1 ? 'terminou' : 'terminaram'}</small></div></div>`; }
   const cnt = id => P[id] != null ? P[id] : G && G.ans && G.ans[id] ? Object.values(G.ans[id]).filter(x => String(x || '').trim()).length : 0;
   return `<div class="tv-race" data-k="race" data-list>${ids.map((id, i) => { const v = Math.min(n, cnt(id)), d = done(id);
-    return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 3.2em) - ${d ? 0 : .9}em))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
+    return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)};--n:${n}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 3.2em) - ${d ? 0 : .9}em))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
 }
 function tvRank(rows, o){
   const max = Math.max(1, ...rows.map(x => Math.abs(x.t)));
