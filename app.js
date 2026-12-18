@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 130')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 131')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8961,7 +8961,7 @@ function rsVerdictHTML(nb, can){
     return `<div class="rsv ${ok ? 'on' : ''}" data-k="v${p}">${avChip(x.by)}<span class="rsv-t"><b>${esc(gName(x.by))}</b> <em>${x.k === 'd' ? (x.skip ? 'deixou em branco' : 'desenhou') : x.t ? `palpitou “${esc(x.t)}”` : 'sem palpite'}</em>${sc.why[p] ? `<small>${esc(sc.why[p])}</small>` : ''}</span>${pt}</div>`; }).join('');
   const own = cf === 'none' ? '' : `<div class="rsv own ${sc.fin ? 'on' : ''}" data-k="vo">${avChip(nb.o)}<span class="rsv-t"><b>${esc(gName(nb.o))}</b> <em>dono do caderno</em><small>${esc(sc.why.o)}</small></span>${can ? `<button class="rsj press ${sc.fin ? 'on' : ''}" data-rs="judge" data-i="o">${sc.fin ? '+1' : '0'}</button>` : `<span class="rspt ${sc.fin ? 'on' : ''}">${sc.fin ? '+1' : '0'}</span>`}</div>`;
   const tot = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
-  return `<div class="rsverd ${sc.fin ? 'ok' : 'bad'}" data-k="verd"><div class="rsh">${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</div>
+  return `<div class="rsverd ${sc.fin ? 'ok' : 'bad'}" data-k="verd"><div class="rsh">${sc.fin ? 'A palavra secreta voltou certa!' : 'A palavra secreta se perdeu no caminho'}</div>
     <p><b>${esc(nb.w)}</b> virou <b>${esc(lastT || '…')}</b></p>
     ${cf === 'none' ? '' : `<div class="rsvh"><b>${can ? 'Conferir os pontos' : 'Pontos do caderno'}</b><small>${can ? (cf === 'friend' ? 'toque na estrela dos favoritos' : 'toque no ponto para dar ou tirar') : ''}</small></div>
     <div class="rsvl">${rows}${own}</div>
@@ -9196,8 +9196,15 @@ function tvRabiscoScene(){
       main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''} ${dr ? 'dr' : ''}" data-k="c${rp}" style="${nbc}">${body(c)}</div>`;
       who = `${tvAv(f.by, 'xl')}<b>${tvNm(f.by)}</b><small><i>${svg(f.ic, 2)}</i>${f.act}</small><span class="tvrs-stp">${f.step}</span>`;
     } else {
-      main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="${nbc}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
-        ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
+      // resultado (escolha A): a folha do caderno com a palavra secreta e o palpite final; um carimbo bate em cima e os pontos pulam um a um
+      const lb = (nb.pg[S - 1] || {}).by, pl = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
+      const wf = Math.min(tvNf(nb.w, 8), tvNf(lastT || 'sem palpite', 8)); // as duas palavras no mesmo tamanho; palavra longa diminui, nunca quebra no meio
+      main = `<div class="tvrs-sheet ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="${nbc};--wf:${wf}" data-snd="flip">
+        <div class="tvrs-pair"><div><span class="tvrs-k">Palavra secreta</span><b class="tvrs-w">${esc(nb.w)}</b><span class="tvrs-by">${tvAv(nb.o)}${tvNm(nb.o)}</span></div>
+        <span class="tvrs-arr">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.4)}</span>
+        <div class="tvrs-fin"><span class="tvrs-k">Palpite final</span><b class="tvrs-w">${lastT ? esc(lastT) : 'sem palpite'}</b><span class="tvrs-by">${lb ? tvNm(lb) + tvAv(lb) : ''}</span></div></div>
+        ${cf === 'none' ? '' : `<div class="tvrs-foot"><span class="tvrs-k">${sc.fin ? 'Pontos' : 'Quem pontuou'}</span><div class="tvrs-pts ${pl.length > 8 ? 'many' : ''}" data-k="pts" data-list>${pl.map(([id, v], i) => `<span data-k="p${esc(id)}" style="--i:${i}">${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em data-k="none">ninguém pontuou</em>'}</div></div>`}
+        <i class="tvrs-ring"></i><b class="tvrs-stamp">${sc.fin ? 'Voltou certa!' : 'Se perdeu!'}</b></div>`;
       who = `${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
     }
     // lista à direita: o que já passou, o mais novo em cima
@@ -9205,7 +9212,7 @@ function tvRabiscoScene(){
     const rows = seq.slice(0, shown).map((c, i) => { const f = info(c), x = f.x;
       const ct = c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…');
       return `<div class="tvrs-r ${c === 'w' ? 'wd' : ''}" data-k="r${i}" data-list><i class="tvrs-n">${c === 'w' ? svg(RS_ICON, 2) : f.n}</i>${tvAv(f.by)}<span class="tvrs-rn">${tvNm(f.by)}<small>${f.act}</small></span><span class="tvrs-ct ${x && x.k === 'd' ? 'dw' : ''}">${ct}</span></div>`; }).reverse().join('');
-    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev rsw', snd:'whoosh', h:`
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev rsw', snd:'whoosh', post: tvRsSheetSnd, h:`
       <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="tvrs-lay" data-k="lay" data-box>
         <div class="tvrs-who" data-k="who${rp}" style="${nbc}">${who}</div>
@@ -9223,6 +9230,10 @@ function tvRabiscoScene(){
   }
   return {k:'w', t:'Rabisco Sem Fio', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
+// som do resultado do caderno: o carimbo bate (~1,3 s depois da folha) e cada ponto estala ao pular
+function tvRsSheetSnd(root){ const sh = root.querySelector('.tvrs-sheet'); if (!sh || sh._snd) return; sh._snd = 1;
+  setTimeout(() => tvSnd(sh.classList.contains('ok') ? 'chord' : 'sad'), 1300);
+  sh.querySelectorAll('.tvrs-pts > span').forEach((x, i) => setTimeout(() => tvSnd('pop'), 1800 + i * 160)); }
 /* ---------- histórico da partida e resumo de cada jogador ---------- */
 const nameList = ids => ids.map(id => gName(id)).join(', ').replace(/, ([^,]*)$/, ' e $1');
 function plogRound(r, t, fresh){ const L = (G.plog || (G.plog = [])); let e = L[L.length - 1]; if (!e || e.r !== r || fresh){ e = {r, t, it:{}}; L.push(e); } return e; }

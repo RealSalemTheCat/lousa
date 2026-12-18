@@ -169,6 +169,12 @@ async function combo(browser, tela, mesa, rel){
     for (let k = 0; k < 3; k++){ await ev(H, `act({t:'rsNext'})`); await T.waitForTimeout(1300); if (k === 0) await shot('46-rs-card', 600); }
     await shot('47-rs-card3', 1500);
     await ev(H, `G.rp = G.S + 2; gPush()`); await shot('48-rs-res', 2500);
+    // o mesmo caderno dado como certo, com todos pontuando: a folha troca e o carimbo bate de novo (RSRES=1 grava quadros da animação)
+    await ev(H, `(() => { if (!(G.ri >= 0)) G.ri = 0; G.rp = G.S + 2; const nb = G.nb[G.ri], jd = nb.jd || (nb.jd = {}); jd.o = true; nb.w = 'Caranguejo'; if (nb.pg[G.S - 1]) nb.pg[G.S - 1].t = 'Paralelepípedo'; nb.pg.forEach((x, p) => { if (x && !rsScore(nb).ok[p]) jd[p] = true; }); gPush(); })()`);
+    if (process.env.RSRES && FOTOS) { for (const t of [150, 450, 900, 1150, 1350, 1600, 2000, 2600]) { await T.waitForTimeout(t - (globalThis.__t0 || 0)); globalThis.__t0 = t; await T.screenshot({path: `${OUT}/tvz-${tag}-48c-${t}.png`}); } globalThis.__t0 = 0; }
+    await shot('48b-rs-res-ok', 2600);
+    { const o = await ev(T, `(() => { const a = document.querySelector('.tvrs-sheet'), b = document.querySelector('.tvrs-stage'); if (!a || !b) return 'sem folha'; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); const w = [...a.querySelectorAll('.tvrs-w')].find(x => x.scrollWidth > x.clientWidth + 1 || x.getClientRects().length > 1 && x.textContent.indexOf(' ') < 0); return r.bottom > q.bottom + 1 || r.top < q.top - 1 ? 'folha passa da faixa: ' + Math.round(r.top - q.top) + ' / ' + Math.round(r.bottom - q.bottom) : w ? 'palavra não cabe: ' + w.textContent : ''; })()`);
+      if (o) T.errs.push('rs-res ' + o); }
     await ev(H, `G.rdone = G.order.map((x, i) => i).slice(0, -1); G.ri = G.order.length - 1; G.rp = G.S + 2; gPush(); act({t:'rsNext'})`); await shot('49-rs-recap', 2500);
     await ev(H, `act({t:'rsRound'})`); await shot('50-rs-end', 6000);
     await ev(H, `endMode()`); await T.waitForTimeout(800);

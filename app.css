@@ -3050,3 +3050,40 @@ body.tv .sfx-bg{background:radial-gradient(ellipse at 50% 45%,#7a232c,#650b17 55
 .tvd-cats span.r1{border-top-color:transparent}
 @media (orientation:portrait){.tvd-cats span.r1{border-top-color:var(--line)}.tvd-cats span.r1p{border-top-color:transparent}}
 .tvd-cats.tvp-cats{font-size:1.12em}
+
+/* Rabisco na TV, resultado do caderno (v131, escolha A "carimbo"): folha de papel com a lombada do caderno,
+   palavra secreta e palpite final lado a lado; o carimbo bate em cima, a folha afunda e solta um anel; os pontos pulam um a um */
+.tvrs-sheet{--sc:#1fae5f;position:relative;width:min(100%,38em);font-size:min(1.2em,calc(100cqh / 19.5));padding:1.6em 2em 1.5em 4.6em;border-radius:1.4em;background:#f6f1e6;color:#1d1b22;box-shadow:0 1.6em 3.4em -1em rgba(0,0,0,.6);
+  animation:rsshin .7s cubic-bezier(.2,1.3,.4,1) both,rsshthud .45s 1.32s both}
+.tvrs-sheet.bad{--sc:#e8692a}
+.tvrs-sheet::before{content:var(--nbn,'');position:absolute;left:0;top:0;bottom:0;width:3em;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 1.4em 1.4em 0;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--nb,#555) 78%,#000),var(--nb,#555) 55%);box-shadow:inset .08em 0 0 rgba(255,255,255,.25);font:800 .62em/1 var(--uif);letter-spacing:.24em;text-transform:uppercase;color:color-mix(in srgb,var(--nb,#555) 12%,#0b0b0e);white-space:nowrap;overflow:hidden}
+@keyframes rsshin{from{opacity:0;transform:translateY(1.6em) rotate(-2deg) scale(.9)}}
+@keyframes rsshthud{0%{transform:none}30%{transform:translateY(.3em) scale(.985)}100%{transform:none}}
+.tvrs-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.2em}
+.tvrs-pair > div{display:flex;flex-direction:column;gap:.45em;min-width:0}
+.tvrs-pair > .tvrs-fin{text-align:right;align-items:flex-end}
+.tvrs-k{font:800 .72em/1 var(--uif);letter-spacing:.16em;text-transform:uppercase;color:rgba(29,27,34,.5)}
+.tvrs-w{font:800 calc(2.5em * var(--wf,1))/1.02 'Bricolage Grotesque',var(--uif);overflow-wrap:normal;word-break:normal;hyphens:manual}
+.tvrs-sheet.bad .tvrs-fin .tvrs-w{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--sc) 85%,transparent);text-decoration-thickness:.08em;animation:rsstrike .5s 1.3s both}
+@keyframes rsstrike{from{text-decoration-color:transparent}}
+.tvrs-by{display:flex;align-items:center;gap:.5em;font-weight:700;color:rgba(29,27,34,.65)}
+.tvrs-by .tv-av{width:1.7em;height:1.7em;font-size:.8em;box-shadow:none}
+.tvrs-arr{width:2.8em;height:2.8em;border-radius:50%;display:grid;place-items:center;background:rgba(29,27,34,.08);color:rgba(29,27,34,.7)}
+.tvrs-arr svg{width:1.4em;height:1.4em}
+.tvrs-foot{margin-top:1.3em;padding-top:1em;border-top:2px dashed rgba(29,27,34,.16);display:flex;flex-direction:column;align-items:flex-start;gap:.7em;min-height:5.6em}
+.tvrs-foot > .tvrs-k{white-space:nowrap}
+.tvrs-sheet .tvrs-pts{margin:0;justify-content:flex-start;gap:.5em .8em}
+.tvrs-sheet .tvrs-pts.many{gap:.4em .55em}.tvrs-sheet .tvrs-pts.many .tv-av{width:2em;height:2em}.tvrs-sheet .tvrs-pts.many b{font-size:.85em}
+.tvrs-sheet .tvrs-pts > span{flex-direction:column;gap:.25em;animation:rsptpop .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(1.75s + var(--i) * .16s)}
+.tvrs-sheet .tvrs-pts .tv-av{width:2.4em;height:2.4em;box-shadow:0 0 0 .14em #f6f1e6}
+.tvrs-sheet .tvrs-pts b{color:#169c53;font-size:1em}
+.tvrs-sheet .tvrs-pts em{color:rgba(29,27,34,.55);font-weight:700;animation:rsptpop .5s 1.75s both}
+@keyframes rsptpop{from{opacity:0;transform:translateY(.6em) scale(0)}}
+.tvrs-stamp{position:absolute;right:-1em;top:-1.9em;padding:.3em .7em;border:.2em solid var(--sc);border-radius:.4em;color:var(--sc);font:800 2.1em/1 'Bricolage Grotesque',var(--uif);text-transform:uppercase;white-space:nowrap;
+  background:color-mix(in srgb,var(--sc) 10%,#f6f1e6);box-shadow:0 .35em .9em rgba(0,0,0,.28);transform:rotate(-8deg);pointer-events:none;
+  animation:rsstamp 1s .85s both linear}
+@keyframes rsstamp{0%{transform:rotate(-20deg) scale(3);opacity:0;animation-timing-function:cubic-bezier(.6,0,1,.6)}45%{transform:rotate(-8deg) scale(.92);opacity:1;animation-timing-function:ease-out}62%{transform:rotate(-8deg) scale(1.05);animation-timing-function:ease-in-out}100%{transform:rotate(-8deg) scale(1)}}
+.tvrs-ring{position:absolute;right:3.5em;top:-1.2em;width:8em;height:8em;border-radius:50%;border:.28em solid var(--sc);opacity:0;pointer-events:none;animation:rsring .9s 1.3s ease-out}
+@keyframes rsring{0%{transform:scale(.3);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+@media (max-aspect-ratio:21/20){.tvrs-sheet{font-size:min(1em,calc(100cqh / 17.5));padding:3em 1.6em 1.1em 4.2em}.tvrs-w{font-size:calc(2.1em * var(--wf,1))}.tvrs-foot{margin-top:.9em;padding-top:.8em;min-height:4.9em;gap:.5em}.tvrs-stamp{top:-.7em;right:.4em;font-size:1.6em}.tvrs-ring{top:-1.5em;right:2.5em}}
