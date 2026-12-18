@@ -2882,3 +2882,11 @@ body.rsink #rsBanner{opacity:.14}
 .tvsv-hist span.ok b{color:var(--ok)}.tvsv-hist span.no{opacity:.6}.tvsv-hist span.no i{text-decoration:line-through}
 .tvsv-hist .tv-av{width:1.7em;height:1.7em}
 .tvf-g.miss{opacity:.75;border-style:dashed}
+
+/* Rabisco na TV: identidade do caderno (cor e espiral), como no celular */
+.tvrs-card{--coil:radial-gradient(circle at 50% 50%,var(--nb,transparent) 0 .15em,transparent .18em) 0 0/100% .55em repeat-y;position:relative;font-size:1.6em;width:min(30em,90%);padding-left:2.4em}
+.tvrs-card::before{content:'';position:absolute;left:.7em;top:.7em;bottom:.7em;width:.5em;background:var(--coil);pointer-events:none}
+.tvrs-card.back{padding-left:2.4em}
+.tvrs-nb{border-top:.35em solid var(--nb,var(--line2))}
+.tvrs-res{border-left-width:.4em}
+.tvrs-res::before{content:none}

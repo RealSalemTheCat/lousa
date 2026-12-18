@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 114')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 115')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -9029,20 +9029,20 @@ function tvRabiscoScene(){
     if (G.ri < 0){
       return {k:'rspick' + G.round + '.' + rd.length, t:'Quem mostra agora?', s:`rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`, cls:'sc-rsrev', snd:'whoosh', h:`
       <div class="tvrs-pick" data-k="pg" data-list style="--n:${N}">${G.nb.map((nb, i) => { const done = rd.includes(i);
-        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list>${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
+        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list style="--nb:${rsNbC(i)}">${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
     }
     const nb = G.nb[G.ri], rp = G.rp, seq = rsSeq(), sc = rp > T ? rsScore(nb) : null, cf = G.cfg.score, lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
     const face = c => { if (c === 'w') return `<div class="tvrs-h">${tvAv(nb.o)}<b>${tvNm(nb.o)}</b><small>${G.cfg.wordAt === 'first' ? 'a palavra secreta é' : 'a palavra secreta era'}</small></div><div class="rsguess word"><b>${esc(nb.w)}</b></div>`;
       const x = nb.pg[c]; if (!x) return '<div class="rsguess"><b>…</b></div>';
       return `<div class="tvrs-h">${tvAv(x.by)}<b>${tvNm(x.by)}</b><small>${x.k === 'd' ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou'}</small></div>${x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`}`; };
     let main;
-    if (rp === 0) main = `<div class="tvrs-card back new" data-k="c0"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
-    else if (rp <= T){ const c = seq[rp - 1]; main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''}" data-k="c${rp}">${face(c)}</div>`; }
-    else main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
+    if (rp === 0) main = `<div class="tvrs-card back new" data-k="c0" style="--nb:${rsNbC(G.ri)}"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
+    else if (rp <= T){ const c = seq[rp - 1]; main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''}" data-k="c${rp}" style="--nb:${rsNbC(G.ri)}">${face(c)}</div>`; }
+    else main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="--nb:${rsNbC(G.ri)}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
       ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
     const trail = rp >= 2 && rp <= T ? `<div class="tvrs-trail" data-k="tr" data-list>${seq.slice(0, rp - 1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
       return `<div class="tvrs-t ${c === 'w' ? 'wd' : ''}" data-k="t${i}" data-list>${c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…')}</div>`; }).join('')}</div>` : '';
-    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round}`, cls:'sc-rsrev', snd:'whoosh', h:`
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev', snd:'whoosh', h:`
       <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="tvrs-stage" data-k="stage">${main}</div>${trail}`};
   }
