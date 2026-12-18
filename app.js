@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 123')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 124')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6719,6 +6719,10 @@ function tvPatch(el, html){
   const want = [...t.content.children];
   if (!want.length || want.some(w => !w.dataset.k)){ el.innerHTML = html; tvStamp(el); tvFresh(el, true); return; }
   const have = new Map(); for (const c of [...el.children]){ if (c.dataset.k && !c.classList.contains('tv-gone')) have.set(c.dataset.k, c); else if (!c.classList.contains('tv-gone')) c.remove(); }
+  // quem vai sair já sai antes de ordenar: senão ele ainda conta como vizinho e empurra (move) os que ficam
+  const keys = new Set(want.map(w => w.dataset.k)), leaving = [];
+  have.forEach((c, k) => { if (!keys.has(k)) leaving.push(c); });
+  leaving.forEach(c => c.classList.add('tv-gone'));
   let prev = null;
   for (const w of want){
     let c = have.get(w.dataset.k);
@@ -6731,7 +6735,7 @@ function tvPatch(el, html){
     prev = c;
     if (lbNew === c){ lbNew = null; requestAnimationFrame(() => tvLbBurst(c, true)); }
   }
-  have.forEach(c => { if (c.classList.contains('tvlb-p')){ c.classList.add('tv-gone'); tvLbBurst(c, false); tvSnd('bye'); return; } c.classList.add('tv-gone'); const a = c.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.85)'}], {duration:300, easing:'ease-in', fill:'forwards'}); a.onfinish = () => c.remove(); });
+  leaving.forEach(c => { if (c.classList.contains('tvlb-p')){ c.classList.add('tv-gone'); tvLbBurst(c, false); tvSnd('bye'); return; } c.classList.add('tv-gone'); const a = c.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.85)'}], {duration:300, easing:'ease-in', fill:'forwards'}); a.onfinish = () => c.remove(); });
 }
 /* sala de espera: quem chega cai com mola e solta faíscas na sua cor; quem sai acena, sobe e os outros fecham o vão */
 function tvLbBurst(c, enter){
@@ -6823,7 +6827,7 @@ function tvRender(){
   } else { cur.className = 'tv-sc ' + (sc.cls || ''); tvPatch(cur, sc.h); }
   tvPatch($('#tvStrip'), sc.strip === false || !NET.role ? '' : tvStrip(sc));
   { const n = gPlayers().length, st = $('#tvStrip'), per = innerHeight > innerWidth * 1.05 ? 3 : n > 12 ? 7 : 6, rows = Math.max(1, Math.ceil(n / per)), cols = Math.max(1, Math.ceil(n / rows));
-    st.classList.toggle('many', n > 8); st.style.setProperty('--cols', cols); st.style.setProperty('--pw', n > 12 ? '10.5em' : '12.5em'); }
+    st.classList.toggle('many', n > 8); st.style.setProperty('--cols', cols); st.style.setProperty('--pw', n > 12 ? '11em' : n > 8 ? '13em' : '15em'); }
   // sorteio da letra: a mesma animação dos celulares, no instante combinado
   if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvd[data-k="d${G.spin}"] .dstage`); if (getSt()){ TV.dShown = G.letter + G.spin; drawAt(getSt); } }
   tvPost(root);
@@ -7228,7 +7232,7 @@ function tvConScene(){
     return {k:'cwrite' + c.round, t: ph === 'collect' ? 'Tempo!' : 'Conectem!', s: ph === 'collect' ? 'recolhendo as conexões…' : `rodada ${c.round} · uma conexão para cada par`, cls:'sc-cwrite',
       badge: id => done.includes(id) ? {c:'ok', h:'terminou'} : null, h:`
       <div class="tvx-pairs w" data-k="p" data-list>${CX_PAIRS.map((_, i) => `<div class="tvx-pr" data-k="${i}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`).join('')}</div>
-      <div class="tvx-side" data-k="side" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}${tvRace(10, id => done.includes(id))}</div>`};
+      <div class="tvx-side" data-k="side" data-list>${TM.run || TM.paused ? `<div class="tvx-clk" data-k="ck" data-list>${tvClockHTML()}<small data-k="cap">Tempo restante</small></div>` : ''}${tvRace(10, id => done.includes(id))}</div>`};
   }
   if (ph === 'reveal') return tvConReveal();
   if (ph === 'score'){

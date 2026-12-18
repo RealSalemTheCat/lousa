@@ -1876,14 +1876,14 @@ body.tv .toast{z-index:85}
 .tvw-cnt{text-align:center}.tvw-cnt b{display:block;font:800 4em/1 'Bricolage Grotesque',var(--uif);color:var(--a)}.tvw-cnt span{color:rgba(244,241,234,.65)}
 .tvw-grid{flex:1;min-height:0;width:100%;max-width:calc(var(--cols,4) * 16em + (var(--cols,4) - 1) * 1.2em);margin-inline:auto;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:1.2em}
 .tvw{position:relative;flex:none;width:min(16em,calc((100% - 1.2em * (var(--cols,4) - 1)) / var(--cols,4)));height:min(24em,calc((100% - 1.2em * (var(--rows,1) - 1)) / var(--rows,1)));border-radius:1.2em;background:color-mix(in srgb,var(--c) 14%,#15141c);border:2px solid color-mix(in srgb,var(--c) 40%,transparent);display:flex;flex-direction:column;overflow:hidden;animation:tvdeal .7s var(--spring) both;animation-delay:calc(var(--i) * 90ms);transition:border-color .4s,transform .5s var(--spring)}
-.tvw .tv-av.xl{font-size:calc(1.8em * var(--cs,1))}
+.tvw .tv-av.xl{font-size:calc(1.5em * var(--cs,1))}
 .tvw.ready{border-color:var(--ok);transform:translateY(-.4em)}
-.tvw-back{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9em;background:repeating-linear-gradient(135deg,transparent 0 1.2em,rgba(255,255,255,.035) 1.2em 2.4em)}
+.tvw-back{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9em;padding:1.1em .6em .6em;background:repeating-linear-gradient(135deg,transparent 0 1.2em,rgba(255,255,255,.035) 1.2em 2.4em)}
 .tvw.typ .tv-av{animation:tvwob 1.4s ease-in-out infinite}
 @keyframes tvwob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 .tvw-st{font-size:1.05em;color:rgba(244,241,234,.7);display:flex;align-items:center;gap:.35em}
 .tvw.ready .tvw-st{color:var(--ok);font-weight:800}
-.tvw-nm{padding:.6em .8em;text-align:center;font-size:1.15em;background:rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvw-nm{padding:.6em .8em;text-align:center;font-size:1.15em;background:rgba(0,0,0,.25);overflow-wrap:anywhere;line-height:1.1}
 .tvw-ok{position:absolute;top:.5em;right:.5em;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#0b0a10;font:900 1.1em/1 var(--uif);font-style:normal;animation:tvstamp .5s var(--spring) both}
 @keyframes tvstamp{from{transform:scale(2.4) rotate(-25deg);opacity:0}}
 .tvw-mini,.tvg-mini{flex:1;position:relative;min-height:0}
@@ -2040,7 +2040,10 @@ body.tv .toast{z-index:85}
 .tvx-pr .tvx-die{min-width:0;white-space:normal;flex:0 1 auto}.tvx-pr .tvx-die b{line-height:1.05;overflow-wrap:normal}.tvx-pr{min-height:3.3em;font-size:.95em}
 .sc-cwrite{flex-direction:row;gap:2.5em}
 .sc-cwrite .tvx-pr{animation-delay:calc(var(--i) * 50ms)}
-.tvx-side{display:flex;flex-direction:column;align-items:center;gap:1.2em;width:30em;max-width:40%}
+.tvx-side{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:.8em;width:30em;max-width:40%;align-self:center;padding:1.1em 1.3em;border-radius:1.4em;background:var(--panel);border:1px solid var(--line)}
+.tvx-clk{display:flex;flex-direction:column;align-items:center;gap:.5em;padding-bottom:1em;border-bottom:1px solid var(--line)}
+.tvx-clk small{font-size:.9em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,241,234,.6)}
+.tvx-clk .tv-clock{width:6.2em;height:6.2em}.tvx-clk .tv-clock b{font-size:1.9em}.tvx-clk{padding-bottom:.8em}.tvx-side .tv-race{gap:.35em}.tvx-side .tvr-tr{height:1.9em}.tvx-side .tvr-run .tv-av{width:1.9em;height:1.9em}
 .tvx-side .tvr{grid-template-columns:6em 1fr 2.8em}
 .sc-rev{justify-content:flex-start;padding-top:.6em}
 .tvx-pair{display:flex;align-items:center;gap:.8em;font-size:1.7em;animation:tvslam .6s cubic-bezier(.2,1.4,.4,1) both}
@@ -2966,3 +2969,4 @@ body.rsink #rsBanner{opacity:.14}
 /* STOP na TV: o mesmo efeito do celular, ampliado para a tela grande */
 body.tv .sfx-stage,body.tv .sfx-truth{zoom:2.3}
 body.tv .sfx-bg{background:radial-gradient(ellipse at 50% 45%,#7a232c,#650b17 55%,#080507 100%);box-shadow:none}
+.tv-sc{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
