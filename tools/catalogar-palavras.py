@@ -85,7 +85,6 @@ for c,w,sc,k in cand:
   n=nrm(w);b=base(n)
   if n in seen or b in seen: out('repetida (outra categoria/plural/diminutivo)',w);continue
   hd=re.split(r'[ \-]',n)[0]
-  if (' ' in w or '-' in w) and (c,hd) in heads and hd!=n: out('composto com núcleo já presente',w);continue
   seen[n]=seen[b]=c;keep.append((c,w,sc))
 res=collections.defaultdict(list)
 for c,w,sc in keep: res[c].append((w,sc))
