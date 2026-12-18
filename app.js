@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 120')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 121')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -7165,6 +7165,10 @@ function tvStopReview(){
 }
 /* depois de cada redesenho da TV: mede a ampliação e deixa o código do celular animar o cartão de votação */
 function tvStopPost(root){
+  // STOP: o mesmo efeito de tela cheia do celular (círculo vermelho, letras, "Hora da verdade")
+  if (G && G.mode === 'stop' && (G.phase === 'stopping' || G.phase === 'collect')){
+    try{ stopFxShow(G.stopBy); if (G.phase === 'collect') stopFxStage(); }catch(e){ nlog('tv-sfx', String(e && e.message)); }
+  } else if (!stopFx.hidden) stopFxHide();
   const p = root.querySelector('.tvstp');
   if (!p || !G || G.mode !== 'stop' || G.phase !== 'review'){ if (!root.querySelector('.tvcxp')) FXK = 1; return; }
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
