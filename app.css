@@ -1917,7 +1917,7 @@ body.tv .toast{z-index:85}
 .tvg figcaption .tv-av{width:1.7em;height:1.7em;box-shadow:none}
 /* Adedonha: sorteio */
 .tvd{display:flex;flex-direction:column;align-items:center;gap:.6em}
-.tvd-fx{display:flex;flex-direction:column;align-items:center;gap:10px;width:320px;height:310px;transform:scale(calc(var(--z) * .8));transform-origin:50% 0;margin-bottom:calc(310px * (var(--z) * .8 - 1))}
+.tvd-fx{display:flex;flex-direction:column;align-items:center;gap:10px;width:320px;height:310px;transform:scale(calc(var(--z) * .8));transform-origin:50% 0;margin-bottom:calc(310px * (var(--z) * .8 - 1) + 44px * var(--z) * .8)}
 .tvd-fx .dlab{font:700 18px var(--uif);color:rgba(244,241,234,.7);letter-spacing:.04em}
 .tvd-fx .dstage{--ds:230px;grid-template-columns:minmax(0,1fr)}
 .tvd-fx .bigletter{font-size:190px}
@@ -1930,9 +1930,9 @@ body.tv .toast{z-index:85}
 /* sorteio da letra: a letra num lado, as categorias num painel ao lado (antes ficavam coladas embaixo da letra caindo) */
 .tvd-row{display:flex;flex-direction:column;align-items:center;gap:2.2em}
 .tvd-cats{max-width:100%;padding:1em 1.6em .9em;border-radius:1.4em;background:var(--panel);border:1px solid var(--line)}
-.tvd-cats h3{margin:0 0 .5em;font:800 .85em/1 var(--uif);letter-spacing:.16em;text-transform:uppercase;color:rgba(244,241,234,.5)}
+.tvd-cats h3{margin:0 0 .35em;font:800 .85em/1 var(--uif);letter-spacing:.16em;text-transform:uppercase;color:rgba(244,241,234,.5)}
 .tvd-cats > div{display:grid;grid-template-columns:repeat(var(--cc,4),minmax(0,13.5em));column-gap:1.4em}
-.tvd-cats span{display:flex;align-items:center;gap:.6em;padding:.5em 0;border-bottom:1px solid var(--line);font-size:1.1em;font-weight:700;line-height:1.15;animation:tvpop .5s var(--spring) both;animation-delay:calc(.2s + var(--i) * 60ms)}
+.tvd-cats span{display:flex;align-items:center;gap:.6em;padding:.5em 0;border-top:1px solid var(--line);font-size:1.1em;font-weight:700;line-height:1.15;animation:tvpop .5s var(--spring) both;animation-delay:calc(.2s + var(--i) * 60ms)}
 .tvd-cats span i{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font:800 .7em/1 var(--uif);font-style:normal;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
 @media (orientation:portrait){.tvd-cats > div{grid-template-columns:repeat(min(2,var(--cc,4)),minmax(0,15em))}}
 .tvd-sw{display:flex;align-items:center;gap:.5em;font-size:1.15em;color:rgba(244,241,234,.7);min-height:2.4em}
@@ -3048,3 +3048,7 @@ body.rsink #rsBanner{opacity:.14}
 body.tv .sfx-stage,body.tv .sfx-truth{zoom:2.3}
 body.tv .sfx-bg{background:radial-gradient(ellipse at 50% 45%,#7a232c,#650b17 55%,#080507 100%);box-shadow:none}
 .tv-sc{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+
+/* sorteio: o traço separa linhas; a primeira linha não tem traço em cima (nada acima dela além do título) */
+.tvd-cats span:nth-child(-n + 4){border-top-color:transparent}
+@media (orientation:portrait){.tvd-cats span:nth-child(-n + 4){border-top-color:var(--line)}.tvd-cats span:nth-child(-n + 2){border-top-color:transparent}}

@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 127')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 128')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -5376,14 +5376,16 @@ function drawFx(st){
     if (snd) dBoom(AC.currentTime + .01);
     say('A letra é'); lab && lab.classList.add('hot');
     box.classList.remove('dpend'); box.classList.add('dland');
+    // na TV os efeitos ficam em volta da letra (as categorias estão logo abaixo); no celular espalham mais
+    const onTv = document.body.classList.contains('tv'), rk = onTv ? 1.45 : 2.1, dk = onTv ? .55 : 1, fall = onTv ? 40 : 200;
     for (let k = 0; k < 2; k++){ const r = document.createElement('i'); r.className = 'dring'; st.appendChild(r);
-      r.animate([{transform: 'scale(.3)', opacity: 1}, {transform: 'scale(2.1)', opacity: 0}], {duration: 900, delay: k * 120, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'both'}).onfinish = () => r.remove(); }
+      r.animate([{transform: 'scale(.3)', opacity: 1}, {transform: `scale(${rk})`, opacity: 0}], {duration: 900, delay: k * 120, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'both'}).onfinish = () => r.remove(); }
     const cols = ['var(--accent)', '#fff3d6', '#ff6b3d', '#ffd166', '#ffffff'];
     for (let i = 0; i < 26; i++){
       const c = document.createElement('i'); c.className = 'dconf'; c.style.background = cols[i % cols.length]; st.appendChild(c);
-      const a = Math.random() * 6.283, d = 110 + Math.random() * 140, x = Math.cos(a) * d, y = Math.sin(a) * d - 50;
+      const a = Math.random() * 6.283, d = (110 + Math.random() * 140) * dk, x = Math.cos(a) * d * (onTv ? 1.6 : 1), y = Math.sin(a) * d - 50 * dk;
       c.animate([{opacity: 1, transform: 'translate(-50%,-50%) scale(.6)'}, {opacity: 1, transform: `translate(${x}px,${y}px) rotate(${Math.random() * 600 - 300}deg)`, offset: .55},
-                 {opacity: 0, transform: `translate(${x * 1.1}px,${y + 200}px) rotate(${Math.random() * 1000 - 500}deg) scale(.8)`}],
+                 {opacity: 0, transform: `translate(${x * 1.1}px,${y + fall}px) rotate(${Math.random() * 1000 - 500}deg) scale(.8)`}],
                 {duration: 1300 + Math.random() * 600, easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'forwards'}).onfinish = () => c.remove();
     }
     if (navigator.vibrate) try{ navigator.vibrate([30, 40, 90]); }catch(_){}
