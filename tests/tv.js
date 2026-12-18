@@ -19,7 +19,7 @@ const OUT = require('./lib').OUT + '/tv-';
   if (mode === 'all' || mode === 'free'){
     await shot('01_free_write', 2500);
     await ev(H, `sendReact && 0`);
-    await ev(H, `revealAll()`); await shot('02_cd', 1200); await shot('03_gal', 9000);
+    await ev(H, `revealAll()`); await shot('02_cd', 1200); await ev(T, `(()=>{ const ids=gAll(); tvReact(ids[1], REACTS[0]); tvReact(ids[2], REACTS[1]); tvReact(ids[3], REACTS[2]); })()`); await shot('03b_rx', 900); await shot('03_gal', 9000);
     await ev(H, `newRound()`); await H.waitForTimeout(800);
   }
   if (mode === 'all' || mode === 'stop'){

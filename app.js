@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 117')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 120')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3970,21 +3970,9 @@ function conHTML(){
       <div class="mfoot cxh">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">${c.cfg.roll === 'deck' ? 'Sortear as cartas' : 'Rolar os dados'}</button>` : `<span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span>`}</div>`;
   }
-  if (c.phase === 'roll' && c.cfg.roll === 'deck'){
-    // sorteio em cartas: cinco cartas grandes, viradas, que se revelam uma a uma
-    return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · conceitos ${cxSide() ? 'do verso' : 'da frente'}`)}<div class="mb cxdeal" id="cxRoll">
-      <div class="cxdg">${[0, 1, 2, 3, 4].map(k => `<div class="cxdc bk" data-k="${k}" style="--c:var(--x${k});--r:${CX_DR[k]}deg"><span class="cxfl"></span><div class="cxdin"><div class="cxdb"><i>${CX_COL[k].sh}</i></div><div class="cxdf"></div></div>
-        ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Sortear de novo a carta ${CX_COL[k].f}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}</div>
-      <div class="cxsum" id="cxSum">10 pares · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>
-      <div class="mf">${host ? `<button class="nbtn press" data-cx="rollall">Sortear tudo</button><button class="nbtn pri press" data-cx="go" id="cxGo" disabled>Começar</button>` : `<span class="mwait">O anfitrião sorteia as cartas e começa</span>`}</div>`;
-  }
   if (c.phase === 'roll'){
-    return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · conceitos ${cxSide() ? 'do verso' : 'da frente'}`)}<div class="mb cxroll" id="cxRoll">
-      ${[0, 1, 2, 3, 4].map(k => `<div class="cxrow" data-k="${k}" style="--c:var(--x${k})"><div class="cxreel"><div class="cxstrip"></div><i class="cxbadge">${CX_COL[k].sh}</i></div>
-        <div class="cxw"><b class="cxwt"></b><small><em class="cxsh">${CX_COL[k].sh}</em></small></div>
-        ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Rolar de novo o dado ${CX_COL[k].n.toLowerCase()}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}
-      <div class="cxsum" id="cxSum">10 pares · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>
-      <div class="mf">${host ? `<button class="nbtn press" data-cx="rollall">Rolar tudo</button><button class="nbtn pri press" data-cx="go" id="cxGo" disabled>Começar</button>` : `<span class="mwait">O anfitrião rola os dados e começa</span>`}</div>`;
+    return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · conceitos ${cxSide() ? 'do verso' : 'da frente'}`)}${cxRollBox(host)}
+      <div class="mf">${host ? `<button class="nbtn press" data-cx="rollall">${c.cfg.roll === 'deck' ? 'Sortear tudo' : 'Rolar tudo'}</button><button class="nbtn pri press" data-cx="go" id="cxGo" disabled>Começar</button>` : `<span class="mwait">O anfitrião ${c.cfg.roll === 'deck' ? 'sorteia as cartas' : 'rola os dados'} e começa</span>`}</div>`;
   }
   if (c.phase === 'write' || c.phase === 'collect'){
     // cada rodada escrita tem um id próprio (c.wid): "nova partida" volta à rodada 1, mas não pode herdar respostas da anterior
@@ -4089,7 +4077,7 @@ function cxDcHit(c, big){
   }
 }
 function cxDcSet(k, anim, big){
-  const c = modeEl.querySelector(`.cxdc[data-k="${k}"]`); if (!c) return;
+  const c = cxRoot().querySelector(`.cxdc[data-k="${k}"]`); if (!c) return;
   const show = () => { c.querySelector('.cxdf').innerHTML = cxDcFace(k); c.classList.remove('bk'); c.classList.add('on'); };
   if (!anim || matchMedia('(prefers-reduced-motion: reduce)').matches){ c.getAnimations({subtree:true}).forEach(a => a.cancel()); show(); return; }
   cxDcTurn(c, show, null, big);
@@ -4097,7 +4085,7 @@ function cxDcSet(k, anim, big){
 function cxDealSync(box, ks, all){
   const go = $('#cxGo'), sum = $('#cxSum'); let end = 0;
   ks.forEach((k, i) => {
-    const c = modeEl.querySelector(`.cxdc[data-k="${k}"]`); if (!c) return; const inn = c.querySelector('.cxdin');
+    const c = cxRoot().querySelector(`.cxdc[data-k="${k}"]`); if (!c) return; const inn = c.querySelector('.cxdin');
     c.classList.remove('on'); inn.getAnimations().forEach(a => a.cancel());
     if (all){
       // tudo de novo: as cartas já entram viradas (verso), sem mostrar as palavras antigas,
@@ -4122,6 +4110,19 @@ function cxDealSync(box, ks, all){
   });
   cxLater(() => { box.classList.add('ready'); if (go) go.disabled = false; if (sum) sum.classList.add('on');
     if (all) cxSnd(() => [523, 659, 784].forEach((f, i) => tone({f, type:'triangle', dur:.3, vol:.05, delay: i * .06}))); }, end + 100);
+}
+/* o palco do sorteio (dados ou cartas): o mesmo HTML serve ao celular e ao Telão (que o amplia) */
+function cxRollBox(host){
+  const c = G;
+  if (c.cfg.roll === 'deck') return `<div class="mb cxdeal" id="cxRoll">
+      <div class="cxdg">${[0, 1, 2, 3, 4].map(k => `<div class="cxdc bk" data-k="${k}" style="--c:var(--x${k});--r:${CX_DR[k]}deg"><span class="cxfl"></span><div class="cxdin"><div class="cxdb"><i>${CX_COL[k].sh}</i></div><div class="cxdf"></div></div>
+        ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Sortear de novo a carta ${CX_COL[k].f}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}</div>
+      <div class="cxsum" id="cxSum">10 pares · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>`;
+  return `<div class="mb cxroll" id="cxRoll">
+      ${[0, 1, 2, 3, 4].map(k => `<div class="cxrow" data-k="${k}" style="--c:var(--x${k})"><div class="cxreel"><div class="cxstrip"></div><i class="cxbadge">${CX_COL[k].sh}</i></div>
+        <div class="cxw"><b class="cxwt"></b><small><em class="cxsh">${CX_COL[k].sh}</em></small></div>
+        ${host ? `<button class="cxrr press" data-cx="rr" data-k="${k}" aria-label="Rolar de novo o dado ${CX_COL[k].n.toLowerCase()}">${svg(CX_RR, 2)}</button>` : ''}</div>`).join('')}
+      <div class="cxsum" id="cxSum">10 pares · ${c.cfg.time ? fmtT(c.cfg.time * 1000) : 'sem tempo'}</div></div>`;
 }
 function cxRollSync(){
   const box = $('#cxRoll'); if (!box) return;
@@ -4148,14 +4149,14 @@ let cxLT = [];
 function cxLater(f, ms){ cxLT.push(setTimeout(f, ms)); }
 function cxClearLater(){ cxLT.forEach(clearTimeout); cxLT = []; }
 function cxReelSet(k, anim){
-  const row = modeEl.querySelector(`.cxrow[data-k="${k}"]`); if (!row) return;
+  const row = cxRoot().querySelector(`.cxrow[data-k="${k}"]`); if (!row) return;
   const st = row.querySelector('.cxstrip'); st.getAnimations().forEach(x => x.cancel()); st.innerHTML = `<i>${cxIcon(cxFace(k)[0])}</i>`;
   row.querySelector('.cxwt').textContent = cxWord(k); row.classList.add('on');
   if (anim){ row.querySelector('.cxw').animate([{opacity:0, transform:'translateX(-10px)'}, {opacity:1, transform:'none'}], {duration:360, easing:'cubic-bezier(.2,1.3,.4,1)'});
     row.animate([{transform:'scale(.98)'}, {transform:'scale(1.02)', offset:.4}, {transform:'none'}], {duration:380}); }
 }
 function cxReel(k, delay, dur){
-  const row = modeEl.querySelector(`.cxrow[data-k="${k}"]`); if (!row) return 0;
+  const row = cxRoot().querySelector(`.cxrow[data-k="${k}"]`); if (!row) return 0;
   const strip = row.querySelector('.cxstrip'), faces = CX_COL[k].d[cxDie(k)], f0 = G.roll.face[k];
   const N = 18 + k * 4, seq = []; for (let i = 0; i < N; i++) seq.push(faces[(i + f0 + 1) % 6][0]); seq.push(faces[f0][0]);
   strip.innerHTML = seq.map(n => `<i>${cxIcon(n)}</i>`).join('');
@@ -6610,7 +6611,7 @@ function tvBoot(){
   const el = TV.el = document.createElement('div'); el.id = 'tv';
   // aparelho de TV fraco (pouca memória): fundo mais leve
   if ((navigator.deviceMemory || 4) <= 2) el.classList.add('lite');
-  el.innerHTML = `<div class="tv-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tv-bits">${Array.from({length: 9}, (_, i) => `<b style="--i:${i}"></b>`).join('')}</span></div>
+  el.innerHTML = `<div class="tv-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tv-bits">${tvBits()}</span></div>
     <header class="tv-top"><div class="tv-brand" id="tvBrand"></div><div class="tv-title" id="tvTitle"></div><div class="tv-jc" id="tvJoin"></div></header>
     <main class="tv-main" id="tvMain"></main><footer class="tv-strip" id="tvStrip"></footer><div class="tv-fx" id="tvFx"></div><i class="tv-hot" aria-hidden="true"></i>
     <div class="tv-cal" id="tvCal" hidden aria-hidden="true"><i></i><b></b><span></span></div>
@@ -6712,6 +6713,7 @@ let tvRaf = 0;
 function tvSoon(){ if (!TV.on || !TV.ready || tvRaf) return; tvRaf = requestAnimationFrame(() => { tvRaf = 0; tvRender(); }); }
 /* reconciliação simples: filhos com data-k são mantidos (só mudam o que mudou); novos entram animados */
 function tvPatch(el, html){
+  let lbNew = null;
   if (el._h === html) return; el._h = html;
   const t = document.createElement('template'); t.innerHTML = html;
   const want = [...t.content.children];
@@ -6721,12 +6723,37 @@ function tvPatch(el, html){
   for (const w of want){
     let c = have.get(w.dataset.k);
     if (c){ have.delete(w.dataset.k); tvSync(c, w); }
-    else { c = w; tvStamp(c); c.classList.add('tv-new'); tvFresh(c); }
+    else { c = w; tvStamp(c); c.classList.add('tv-new'); tvFresh(c); if (c.classList.contains('tvlb-p')) lbNew = c; }
     const ref = prev ? prev.nextSibling : el.firstChild;
     if (c !== ref) el.insertBefore(c, ref);
     prev = c;
+    if (lbNew === c){ lbNew = null; requestAnimationFrame(() => tvLbBurst(c, true)); }
   }
-  have.forEach(c => { c.classList.add('tv-gone'); const a = c.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.85)'}], {duration:300, easing:'ease-in', fill:'forwards'}); a.onfinish = () => c.remove(); });
+  have.forEach(c => { if (c.classList.contains('tvlb-p')){ c.classList.add('tv-gone'); tvLbBurst(c, false); tvSnd('bye'); return; } c.classList.add('tv-gone'); const a = c.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.85)'}], {duration:300, easing:'ease-in', fill:'forwards'}); a.onfinish = () => c.remove(); });
+}
+/* sala de espera: quem chega cai com mola e solta faíscas na sua cor; quem sai acena, sobe e os outros fecham o vão */
+function tvLbBurst(c, enter){
+  const fx = $('#tvFx'), av = c.querySelector('.tv-av'); if (!fx || !av) return;
+  const r = av.getBoundingClientRect(), f = fx.getBoundingClientRect(), col = getComputedStyle(av).getPropertyValue('--c') || '#ffad2a';
+  if (!enter){
+    const w = c.offsetWidth, gap = parseFloat(getComputedStyle(c.parentNode).columnGap) || 0;
+    c.style.pointerEvents = 'none';
+    c.animate([{opacity:1, transform:'none', width:w + 'px', marginInline:'0'},
+      {opacity:1, transform:'translateY(.2em) scale(1.1) rotate(-8deg)', width:w + 'px', marginInline:'0', offset:.22},
+      {opacity:0, transform:'translateY(-4em) scale(.55) rotate(16deg)', width:w + 'px', marginInline:'0', offset:.62},
+      {opacity:0, transform:'translateY(-4em) scale(.5)', width:'0px', marginInline:(-gap / 2) + 'px'}], {duration:900, easing:'ease-in-out', fill:'forwards'}).onfinish = () => c.remove();
+  }
+  const n = enter ? 14 : 8, cx = r.left - f.left + r.width / 2, cy = r.top - f.top + r.height / 2;
+  for (let i = 0; i < n; i++){
+    const d = document.createElement('i'), sz = 6 + Math.random() * 9, a = (i / n) * Math.PI * 2 + Math.random() * .5, dist = (enter ? 60 : 45) + Math.random() * 70;
+    d.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;width:${sz}px;height:${sz}px;border-radius:${i % 3 ? '50%' : '2px'};background:${col};margin:${-sz / 2}px 0 0 ${-sz / 2}px;opacity:0`;
+    fx.appendChild(d);
+    const dy = enter ? 0 : -30, dl = enter ? 380 : 120;
+    d.animate([{opacity:1, transform:'translate(0,0) scale(1)'}, {opacity:1, transform:`translate(${Math.cos(a) * dist * .7}px,${Math.sin(a) * dist * .7 + dy}px) rotate(120deg) scale(1)`, offset:.55}, {opacity:0, transform:`translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist + dy + (enter ? 40 : 0)}px) rotate(260deg) scale(.3)`}],
+      {duration:700 + Math.random() * 300, delay: dl, easing:'cubic-bezier(.15,.7,.3,1)', fill:'both'}).onfinish = () => d.remove();
+  }
+  if (enter){ const ring = document.createElement('i'); ring.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;width:${r.width}px;height:${r.width}px;margin:${-r.width / 2}px 0 0 ${-r.width / 2}px;border-radius:50%;border:.25em solid ${col};opacity:0;box-sizing:border-box`;
+    fx.appendChild(ring); ring.animate([{opacity:.9, transform:'scale(.9)'}, {opacity:0, transform:'scale(2.6)'}], {duration:900, delay:380, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'}).onfinish = () => ring.remove(); }
 }
 function tvSync(c, w){
   const keep = c.classList.contains('tv-new');
@@ -6856,6 +6883,7 @@ function tvSnd(k){
     else if (k === 'ok') arp([523, 659, 784], {dur:.3, vol:.07, type:'triangle', step:.06});
     else if (k === 'no'){ tone({f:330, f2:200, dur:.35, vol:.08, type:'sawtooth', lp:1200}); tone({f:247, f2:150, dur:.4, vol:.06, type:'sawtooth', lp:1000, delay:.12}); }
     else if (k === 'match'){ arp([523, 659, 784, 1047, 1319], {dur:.4, vol:.07, type:'triangle', step:.05}); noise({f:4000, f2:9000, ft:'highpass', dur:.5, vol:.04, delay:.2}); }
+    else if (k === 'bye') tone({f:660, f2:330, dur:.22, vol:.05, type:'triangle'});
     else if (k === 'flip') noise({f:2200, f2:700, dur:.18, vol:.06, q:.7});
     else if (k === 'cd'){ [0, 1, 2].forEach(i => tone({f:660, dur:.12, vol:.08, type:'square', lp:1800, delay:i})); tone({f:1320, dur:.4, vol:.09, type:'square', lp:2400, delay:3}); }
     else if (k === 'roll'){ for (let i = 0; i < 10; i++) noise({f:1800 + Math.random() * 1500, dur:.04, vol:.07, q:2, delay: i * .07 + Math.random() * .03}); tone({f:392, f2:523, dur:.2, vol:.05, type:'triangle', delay:.75}); }
@@ -6871,6 +6899,15 @@ function tvAnchor(id){
   if (!el || TV.el.classList.contains('nostrip')) return {x: innerWidth * (.15 + Math.random() * .7), y: innerHeight * .92};
   const r = el.getBoundingClientRect(); return {x: r.left + Math.min(r.width / 2, 40), y: r.top};
 }
+/* confetes do fundo: posição, tamanho, balanço e tempo espalhados (sem seguir uma ordem), gerados por uma sequência fixa para não mudar a cada redesenho */
+function tvBits(){
+  let h = 20240611; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; let o = '';
+  for (let i = 0; i < 16; i++){
+    const x = (i * 6.18 % 1) * 100 * .94 + 2 + rnd() * 3, sz = .55 + rnd() * .75, dur = 15 + rnd() * 17, dl = -rnd() * 30, sw = 1.2 + rnd() * 2, r = 120 + rnd() * 500;
+    o += `<b style="--x:${x.toFixed(1)}%;--sz:${sz.toFixed(2)}em;--dur:${dur.toFixed(1)}s;--dl:${dl.toFixed(1)}s;--swd:${sw.toFixed(1)}s;--rot:${r.toFixed(0)}deg;--k:${i % 4}"></b>`;
+  }
+  return o;
+}
 function tvReact(id, e){
   if (!REACTS.includes(e) || !TV.el || (TV.cfg && TV.cfg.rx === 0)) return;
   const box = $('#tvFx'); if (box.children.length > 30) box.firstChild.remove();
@@ -6878,7 +6915,7 @@ function tvReact(id, e){
   const i = document.createElement('i'); i.className = 'tv-rx';
   const dur = 3 + Math.random();
   i.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${c};--dx:${Math.round((Math.random() - .5) * 160)}px;--rot:${Math.round((Math.random() - .5) * 40)}deg;--dur:${dur.toFixed(2)}s`;
-  i.innerHTML = `<span>${e}</span>`;
+  i.innerHTML = `<span>${e}<em class="tv-rxn">${tvAv(id)}<b>${esc(r.name || 'Jogador')}</b></em></span>`;
   box.appendChild(i); setTimeout(() => i.remove(), dur * 1000 + 100);
   tvSnd('pop');
 }
@@ -7054,7 +7091,7 @@ function tvLobby(rs){
       <section class="tvlb-who" data-k="who" data-list><h3 data-k="h"><b>${rs.length}</b> ${rs.length === 1 ? 'na sala' : 'na sala'}</h3>
         <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" data-snd="pop" style="--i:${i % 8}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
     </div>
-    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<span style="--i:${i}"><i class="tv-art">${loungeArt(m)}</i><b>${n}</b></span>`).join('')}</div></div>`};
+    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<span style="--i:${i};--g:${TVG[m][1]}"><i class="tv-art">${loungeArt(m)}</i><b>${n}</b></span>`).join('')}</div></div>`};
 }
 function tvStopScene(){
   const ph = G.phase, ids = tvIds();
@@ -7166,12 +7203,10 @@ function tvConScene(){
   const c = G, ph = c.phase;
   if (ph === 'setup') return tvLounge('con');
   if (ph === 'roll'){
-    const R = c.roll || {face:[], n:0}; (TV.dice || (TV.dice = {r: -1}));
-    if (TV.dice.r !== c.round){ TV.dice = {r: c.round, n: R.n, f: R.face.slice(), v:[0, 0, 0, 0, 0]}; }
-    else { R.face.forEach((f, k) => { if (f !== TV.dice.f[k] || (R.rr === -1 && R.n !== TV.dice.n)) TV.dice.v[k]++; }); TV.dice.f = R.face.slice(); TV.dice.n = R.n; }
-    return {k:'roll' + c.round, t:`Rodada ${c.round}`, s:'os dados da rodada', cls:'sc-roll', h:`
-      <div class="tvx-dice" data-k="d" data-list>${[0, 1, 2, 3, 4].map(k => `<div class="tvx-dw" data-k="d${k}-${TV.dice.v[k]}" style="--i:${k}" data-snd="roll">${tvDie(k, true)}</div>`).join('')}</div>
-      <div class="tvx-pairs" data-k="p" data-list>${CX_PAIRS.map((_, i) => `<div class="tvx-pr" data-k="${i}-${esc(cxPairLbl(i))}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`).join('')}</div>`};
+    const port = innerHeight > innerWidth * 1.05, W = port ? 560 : 1180, Hh = port ? 840 : 420;
+    const k = Math.max(.5, Math.min((innerHeight * (port ? .6 : .58)) / Hh, (innerWidth * .94) / W)).toFixed(3);
+    return {k:'roll' + c.round, t:`Rodada ${c.round}`, s: c.cfg.roll === 'deck' ? 'as cartas da rodada' : 'os dados da rodada', cls:'sc-roll', sm:true, h:`
+      <div class="tvcx-box" data-k="rl${c.round}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px"><div class="tvcxp tvrl ${port ? 'port' : ''}">${cxRollBox(false)}<div class="tvrp" id="tvRp"></div></div></div>`};
   }
   if (ph === 'write' || ph === 'collect'){
     const done = c.done || [];
@@ -7210,6 +7245,13 @@ function tvConReveal(){
 /* depois de cada redesenho da TV: mede a ampliação e deixa o código do celular dirigir o palco */
 function tvCxPost(root){
   const p = root.querySelector('.tvcxp');
+  if (p && p.classList.contains('tvrl') && G && G.mode === 'con' && G.phase === 'roll'){
+    const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
+    try{ cxRollSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
+    const rp = p.querySelector('#tvRp'), sg = G.roll.face.join();
+    if (rp && rp.dataset.k !== sg){ rp.dataset.k = sg; rp.innerHTML = CX_PAIRS.map((_, i) => `<div class="tvx-pr"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`).join(''); }
+    return;
+  }
   if (!p || !G || G.mode !== 'con' || G.phase !== 'reveal'){ if (!root.querySelector('.tvstp')) FXK = 1; return; }
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
   try{ cxRvSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
