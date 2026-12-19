@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 125')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 133')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -5382,14 +5382,16 @@ function drawFx(st){
     if (snd) dBoom(AC.currentTime + .01);
     say('A letra é'); lab && lab.classList.add('hot');
     box.classList.remove('dpend'); box.classList.add('dland');
+    // na TV os efeitos ficam em volta da letra (as categorias estão logo abaixo); no celular espalham mais
+    const onTv = document.body.classList.contains('tv'), rk = onTv ? 1.45 : 2.1, dk = onTv ? .55 : 1, fall = onTv ? 40 : 200;
     for (let k = 0; k < 2; k++){ const r = document.createElement('i'); r.className = 'dring'; st.appendChild(r);
-      r.animate([{transform: 'scale(.3)', opacity: 1}, {transform: 'scale(2.1)', opacity: 0}], {duration: 900, delay: k * 120, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'both'}).onfinish = () => r.remove(); }
+      r.animate([{transform: 'scale(.3)', opacity: 1}, {transform: `scale(${rk})`, opacity: 0}], {duration: 900, delay: k * 120, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'both'}).onfinish = () => r.remove(); }
     const cols = ['var(--accent)', '#fff3d6', '#ff6b3d', '#ffd166', '#ffffff'];
     for (let i = 0; i < 26; i++){
       const c = document.createElement('i'); c.className = 'dconf'; c.style.background = cols[i % cols.length]; st.appendChild(c);
-      const a = Math.random() * 6.283, d = 110 + Math.random() * 140, x = Math.cos(a) * d, y = Math.sin(a) * d - 50;
+      const a = Math.random() * 6.283, d = (110 + Math.random() * 140) * dk, x = Math.cos(a) * d * (onTv ? 1.6 : 1), y = Math.sin(a) * d - 50 * dk;
       c.animate([{opacity: 1, transform: 'translate(-50%,-50%) scale(.6)'}, {opacity: 1, transform: `translate(${x}px,${y}px) rotate(${Math.random() * 600 - 300}deg)`, offset: .55},
-                 {opacity: 0, transform: `translate(${x * 1.1}px,${y + 200}px) rotate(${Math.random() * 1000 - 500}deg) scale(.8)`}],
+                 {opacity: 0, transform: `translate(${x * 1.1}px,${y + fall}px) rotate(${Math.random() * 1000 - 500}deg) scale(.8)`}],
                 {duration: 1300 + Math.random() * 600, easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'forwards'}).onfinish = () => c.remove();
     }
     if (navigator.vibrate) try{ navigator.vibrate([30, 40, 90]); }catch(_){}
@@ -5667,7 +5669,7 @@ function fluxoHTML(){
     const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id));
     return `${mHead('Conferência', `rodada ${G.round} · ${G.left} no cardume`)}<div class="mb">
       <div class="fhero ${fg ? 'ok' : 'none'}">
-        <svg class="fh-wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 V60 H0z"/></svg>
+        <svg class="fh-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 T500 34 T600 34 T700 34 T800 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 T500 42 T600 42 T700 42 T800 42 V60 H0z"/></svg>
         ${fg ? `<small>O fluxo foi</small><b class="fh-w">${esc(fg.label)}</b>
           <span class="fh-n">${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span>
           <div class="fh-av">${fg.ids.map((id, i) => `<i style="--d:${(450 + i * 70)}ms">${avChip(id)}</i>`).join('')}</div>`
@@ -5793,9 +5795,9 @@ function conAwards(){
   ]);
   return [...fixed, ...rest].slice(0, 6);
 }
-function awardsHTML(list){
+function awardsHTML(list, d0 = 5.7, ds = .18){
   if (!list.length) return '';
-  return `<div class="aw-sec"><div class="aw-h">Destaques da partida</div>${list.map((a, i) => `<div class="aw" style="--c:${a.c};--d:${(5.7 + i * .18).toFixed(2)}s"><span class="aw-ic">${svg(AW_I[a.icon], 2)}</span>
+  return `<div class="aw-sec"><div class="aw-h">Destaques da partida</div>${list.map((a, i) => `<div class="aw" style="--c:${a.c};--d:${(d0 + i * ds).toFixed(2)}s"><span class="aw-ic">${svg(AW_I[a.icon], 2)}</span>
     <div class="aw-tx"><small>${a.t}</small><b>${a.who.length ? a.who.map(id => esc(gName(id))).join(', ').replace(/, ([^,]*)$/, ' e $1') : 'A mesa toda'}</b><span>${esc(a.d)}</span></div>${a.who.length ? `<span class="aw-av">${a.who.map(id => avChip(id)).join('')}</span>` : ''}</div>`).join('')}</div>`;
 }
 /* animação do fim: contagem dos pontos do pódio, rufar, confete e a rolagem até os destaques */
@@ -6257,7 +6259,7 @@ function setScore(id, delta){
 /* ================= Telão: uma TV (ou notebook, tablet) acompanha a sala como plateia ================= */
 // a TV entra na sala como um convidado que não joga: recebe tudo, não manda nada além do "oi" e do ping.
 // Pareamento: a TV mostra 4 letras; no celular de quem criou a sala, Sala › Telão › digita as letras.
-const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Conexões', '#b993ff', '#ffc53d'], rabisco:['Rabisco Sem Fio', '#57e389', '#ffc53d'], senha:['Super Senha', '#ffad2a', '#b993ff'], free:['Lousa', '#ffad2a', '#ff5470']};
+const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Conexões', '#b993ff', '#ffc53d'], rabisco:['Rabisco Sem Fio', '#6a6cff', '#9fd0ff'], senha:['Super Senha', '#ffad2a', '#b993ff'], free:['Lousa', '#ffad2a', '#ff5470']};
 const tvLink = () => `${location.origin}${location.pathname}#telao${TVR.id ? `-${TVR.id}.${TVR.key}.${NET.code}` : ''}`;
 const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 /* ajustes do telão, feitos no celular do anfitrião e aplicados na TV na hora */
@@ -6723,8 +6725,9 @@ let tvRaf = 0;
 function tvSoon(){ if (!TV.on || !TV.ready || tvRaf) return; tvRaf = requestAnimationFrame(() => { tvRaf = 0; tvRender(); }); }
 /* reconciliação simples: filhos com data-k são mantidos (só mudam o que mudou); novos entram animados */
 function tvPatch(el, html){
-  let lbNew = null;
+  const lbNew = [];
   if (el._h === html) return; el._h = html;
+  const flip = el.classList.contains('tvlb-ppl') ? tvFlipStart(el) : null;
   const t = document.createElement('template'); t.innerHTML = html;
   const want = [...t.content.children];
   if (!want.length || want.some(w => !w.dataset.k)){ el.innerHTML = html; tvStamp(el); tvFresh(el, true); return; }
@@ -6733,48 +6736,72 @@ function tvPatch(el, html){
   const keys = new Set(want.map(w => w.dataset.k)), leaving = [];
   have.forEach((c, k) => { if (!keys.has(k)) leaving.push(c); });
   leaving.forEach(c => c.classList.add('tv-gone'));
-  let prev = null;
+  // data-ord: a ordem vem do CSS (order), nenhum nó é movido (mover reinicia a animação de entrada)
+  const ord = el.hasAttribute('data-ord');
+  let prev = null, oi = 0;
   for (const w of want){
     let c = have.get(w.dataset.k);
     if (c){ have.delete(w.dataset.k); tvSync(c, w); }
-    else { c = w; tvStamp(c); c.classList.add('tv-new'); tvFresh(c); if (c.classList.contains('tvlb-p')) lbNew = c; }
+    else { c = w; tvStamp(c); c.classList.add('tv-new'); tvFresh(c); if (c.classList.contains('tvlb-p') && flip){ c._kc = new Set(['lbq', 'lbw']); c.classList.add('lbq', 'lbw'); lbNew.push(c); } }
     // pula os que estão saindo (tv-gone): mover um nó que já está certo reinicia as animações dele
+    if (ord){ c.style.order = oi++; if (!c.parentNode) el.appendChild(c); prev = c; continue; }
     let ref = prev ? prev.nextElementSibling : el.firstElementChild;
     while (ref && ref !== c && ref.classList.contains('tv-gone')) ref = ref.nextElementSibling;
     if (c !== ref) el.insertBefore(c, ref);
     prev = c;
-    if (lbNew === c){ lbNew = null; requestAnimationFrame(() => tvLbBurst(c, true)); }
   }
-  leaving.forEach(c => { if (c.classList.contains('tvlb-p')){ c.classList.add('tv-gone'); tvLbBurst(c, false); tvSnd('bye'); return; } c.classList.add('tv-gone'); const a = c.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.85)'}], {duration:300, easing:'ease-in', fill:'forwards'}); a.onfinish = () => c.remove(); });
+  if (flip) tvFlipEnd(el, flip);
+  lbNew.forEach(c => tvLbIn(c));
+  leaving.forEach(c => { if (c.classList.contains('tvlb-p') && flip){ tvLbOut(c); return; } c.classList.add('tv-gone'); const a = c.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.85)'}], {duration:300, easing:'ease-in', fill:'forwards'}); a.onfinish = () => c.remove(); });
 }
-/* sala de espera: quem chega cai com mola e solta faíscas na sua cor; quem sai acena, sobe e os outros fecham o vão */
-function tvLbBurst(c, enter){
-  const fx = $('#tvFx'), av = c.querySelector('.tv-av'); if (!fx || !av) return;
-  const r = av.getBoundingClientRect(), f = fx.getBoundingClientRect(), col = getComputedStyle(av).getPropertyValue('--c') || '#ffad2a';
-  if (!enter){
-    const w = c.offsetWidth, gap = parseFloat(getComputedStyle(c.parentNode).columnGap) || 0;
-    c.style.pointerEvents = 'none';
-    c.animate([{opacity:1, transform:'none', width:w + 'px', marginInline:'0'},
-      {opacity:1, transform:'translateY(.2em) scale(1.1) rotate(-8deg)', width:w + 'px', marginInline:'0', offset:.22},
-      {opacity:0, transform:'translateY(-4em) scale(.55) rotate(16deg)', width:w + 'px', marginInline:'0', offset:.62},
-      {opacity:0, transform:'translateY(-4em) scale(.5)', width:'0px', marginInline:(-gap / 2) + 'px'}], {duration:900, easing:'ease-in-out', fill:'forwards'}).onfinish = () => c.remove();
-  }
-  const n = enter ? 14 : 8, cx = r.left - f.left + r.width / 2, cy = r.top - f.top + r.height / 2;
-  for (let i = 0; i < n; i++){
-    const d = document.createElement('i'), sz = 6 + Math.random() * 9, a = (i / n) * Math.PI * 2 + Math.random() * .5, dist = (enter ? 60 : 45) + Math.random() * 70;
-    d.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;width:${sz}px;height:${sz}px;border-radius:${i % 3 ? '50%' : '2px'};background:${col};margin:${-sz / 2}px 0 0 ${-sz / 2}px;opacity:0`;
-    fx.appendChild(d);
-    const dy = enter ? 0 : -30, dl = enter ? 380 : 120;
-    d.animate([{opacity:1, transform:'translate(0,0) scale(1)'}, {opacity:1, transform:`translate(${Math.cos(a) * dist * .7}px,${Math.sin(a) * dist * .7 + dy}px) rotate(120deg) scale(1)`, offset:.55}, {opacity:0, transform:`translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist + dy + (enter ? 40 : 0)}px) rotate(260deg) scale(.3)`}],
-      {duration:700 + Math.random() * 300, delay: dl, easing:'cubic-bezier(.15,.7,.3,1)', fill:'both'}).onfinish = () => d.remove();
-  }
-  if (enter){ const ring = document.createElement('i'); ring.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;width:${r.width}px;height:${r.width}px;margin:${-r.width / 2}px 0 0 ${-r.width / 2}px;border-radius:50%;border:.25em solid ${col};opacity:0;box-sizing:border-box`;
-    fx.appendChild(ring); ring.animate([{opacity:.9, transform:'scale(.9)'}, {opacity:0, transform:'scale(2.6)'}], {duration:900, delay:380, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'}).onfinish = () => ring.remove(); }
+/* sala de espera (escolha 3, "acende no lugar"): o lugar abre primeiro (os outros deslizam, FLIP), depois um círculo na cor da pessoa
+   se desenha, o avatar acende com mola e solta faíscas. Quem chega junto entra em fila (um a cada ~200 ms), e os efeitos vivem DENTRO
+   do cartão, então se a fila empurra alguém no meio do efeito, o efeito vai junto. Quem sai apaga, encolhe e só então o vão fecha. */
+function tvFlipStart(box){ const m = new Map(); for (const k of box.children){ m.set(k, k.getBoundingClientRect()); if (k._fl){ k._fl.cancel(); k._fl = null; } } return m; }
+function tvFlipEnd(box, before){
+  const r = box.getBoundingClientRect(), K = box.offsetWidth ? r.width / box.offsetWidth : 1;
+  for (const k of box.children){ const a = before.get(k); if (!a || k.classList.contains('tv-gone') && !k._lbOut) continue;
+    const b = k.getBoundingClientRect(), dx = (a.left - b.left) / K, dy = (a.top - b.top) / K;
+    if (Math.abs(dx) + Math.abs(dy) < 1) continue;
+    k._fl = k.animate([{transform:`translate(${dx}px,${dy}px)`}, {transform:'none'}], {duration:460, easing:'cubic-bezier(.3,1.3,.5,1)'}); k._fl.onfinish = () => { k._fl = null; }; }
+}
+function tvLbIn(c){
+  const now = performance.now(), gap = 190, at = Math.max(now + 140, (TV.lbNext || 0)); TV.lbNext = at + gap;
+  setTimeout(() => { if (!c.isConnected) return; c._kc.delete('lbw'); c.classList.remove('lbw'); tvLbFx(c); }, at - now);
+}
+function tvLbFx(c){
+  const av = c.querySelector('.tv-av'); if (!av) return;
+  const col = getComputedStyle(c).getPropertyValue('--c').trim() || '#ffad2a', w = av.offsetWidth, x = av.offsetLeft + w / 2, y = av.offsetTop + w / 2, R = w * .64, ns = 'http://www.w3.org/2000/svg';
+  tvSnd('pop');
+  const s = document.createElementNS(ns, 'svg'); s.setAttribute('class', 'tvlb-fx'); s.setAttribute('width', R * 2 + 12); s.setAttribute('height', R * 2 + 12);
+  s.style.cssText = `left:${x - R - 6}px;top:${y - R - 6}px`;
+  s.innerHTML = `<circle cx="${R + 6}" cy="${R + 6}" r="${R}" fill="none" stroke="${col}" stroke-width="${Math.max(3, w * .05)}" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 ${R + 6} ${R + 6})"/>`;
+  c.appendChild(s);
+  s.firstChild.animate([{strokeDashoffset:100}, {strokeDashoffset:0}], {duration:340, easing:'cubic-bezier(.55,0,.3,1)', fill:'forwards'});
+  s.animate([{opacity:1, transform:'scale(1)'}, {opacity:1, transform:'scale(1)', offset:.42, easing:'cubic-bezier(.2,.7,.3,1)'}, {opacity:0, transform:'scale(1.55)'}], {duration:820, fill:'forwards'}).onfinish = () => s.remove();
+  av.animate([{transform:'scale(0)', filter:'brightness(2)', opacity:0, offset:0}, {transform:'scale(0)', filter:'brightness(2)', opacity:0, offset:.24, easing:'cubic-bezier(.2,1.6,.4,1)'}, {transform:'scale(1.16)', filter:'brightness(1.35)', opacity:1, offset:.62, easing:'ease-in-out'}, {transform:'scale(.97)', filter:'brightness(1.05)', offset:.82, easing:'ease-out'}, {transform:'none', filter:'none'}], {duration:720});
+  av.animate([{boxShadow:`0 0 0 0 ${col}`}, {boxShadow:`0 0 1.6em .35em ${col}`, offset:.35}, {boxShadow:'0 0 0 0 transparent'}], {duration:1100, delay:300, easing:'ease-out'});
+  // faíscas na hora em que o círculo fecha
+  setTimeout(() => { if (!c.isConnected) return;
+    for (let i = 0; i < 10; i++){ const d = document.createElement('i'), sz = w * (.06 + Math.random() * .06), a = (i / 10) * Math.PI * 2 + Math.random() * .4, dist = w * (.75 + Math.random() * .45);
+      d.className = 'tvlb-fx'; d.style.cssText = `left:${x - sz / 2}px;top:${y - sz / 2}px;width:${sz}px;height:${sz}px;border-radius:${i % 3 ? '50%' : '2px'};background:${col}`;
+      c.appendChild(d);
+      d.animate([{opacity:1, transform:'translate(0,0) scale(1)'}, {opacity:1, transform:`translate(${Math.cos(a) * dist * .75}px,${Math.sin(a) * dist * .75}px) rotate(140deg)`, offset:.5}, {opacity:0, transform:`translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist + w * .25}px) rotate(260deg) scale(.3)`}],
+        {duration:620 + Math.random() * 220, easing:'cubic-bezier(.15,.7,.3,1)', fill:'both'}).onfinish = () => d.remove(); } }, 300);
+  c.querySelectorAll(':scope > b, :scope > small').forEach(n => n.animate([{opacity:0, transform:'translateY(.5em)'}, {opacity:1, transform:'none'}], {duration:320, delay:320, easing:'cubic-bezier(.2,1.3,.4,1)', fill:'backwards'}));
+}
+function tvLbOut(c){
+  c.classList.add('tv-gone'); c._lbOut = true; c._kc = new Set(['lbq', 'tv-gone']); c.style.pointerEvents = 'none'; tvSnd('bye');
+  const av = c.querySelector('.tv-av');
+  if (av) av.animate([{filter:'none', transform:'none', opacity:1}, {filter:'grayscale(1) brightness(.75)', transform:'scale(1.08)', opacity:1, offset:.25, easing:'cubic-bezier(.6,0,.7,.2)'}, {filter:'grayscale(1) brightness(.5)', transform:'scale(0)', opacity:0}], {duration:520, fill:'forwards'});
+  c.querySelectorAll(':scope > b, :scope > small').forEach(n => n.animate([{opacity:getComputedStyle(n).opacity}, {opacity:0, transform:'translateY(.3em)'}], {duration:280, fill:'forwards'}));
+  setTimeout(() => { const box = c.parentNode; if (!box){ return; } const f = tvFlipStart(box); c.remove(); tvFlipEnd(box, f); }, 500);
 }
 function tvSync(c, w){
   const keep = c.classList.contains('tv-new');
   for (const a of [...w.attributes]) if (c.getAttribute(a.name) !== a.value) c.setAttribute(a.name, a.value);
   // data-keep: o conteúdo é cuidado por outro código (relógio, miniatura, QR, pódio); só os atributos do molde mudam
+  if (c._kc) c._kc.forEach(k => c.classList.add(k));
   if (w.hasAttribute('data-keep')){ if (keep) c.classList.add('tv-new'); return; }
   for (const a of [...c.attributes]) if (!w.hasAttribute(a.name)) c.removeAttribute(a.name);
   if (keep) c.classList.add('tv-new');
@@ -6812,17 +6839,19 @@ function tvRender(){
   // navegador que já libera o som (ex.: transmitido para o Chromecast): some o botão
   if (!TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; tvApplyCfg(); }
   if (NET.role === 'guest' && TV.stj === undefined) tvState();
+  tvStripLay();
   let sc; try{ sc = tvScene(); }catch(e){ nlog('tv-err', String(e && e.message)); sc = {k:'err', t:'Telão', h:`<div class="tv-wait" data-k="w"><b>Um instante…</b></div>`}; }
   const gk = G ? G.mode : 'free', g = TVG[gk] || TVG.free, root = TV.el;
   if (root.dataset.g !== gk){ root.dataset.g = gk; root.style.setProperty('--a', g[1]); root.style.setProperty('--a2', g[2]); }
   const tc = TV.cfg || {};
   root.classList.toggle('stripsm', !!sc.sm);
-  root.classList.toggle('nostrip', sc.strip === false || !NET.role || tc.strip === 0);
+  root.classList.toggle('nostrip', !tvStripOn(sc));
+  { const S = tvStage(tvStripOn(sc)), v = S.h.toFixed(0) + 'px'; if (TV.sth !== v){ TV.sth = v; root.style.setProperty('--sth', v); root.style.setProperty('--stw', S.w.toFixed(0) + 'px'); } }
   tvLinkTick(); tvCal();
   setHTML($('#tvBrand'), `<span class="tv-logo"><i></i><i></i><i></i></span><b>Lousa</b>${NET.role ? `<span>${G ? g[0] : 'Telão'}</span>` : ''}${NET.role && TV.pair && TVC.R && TVC.R.ok() ? `<em class="tv-pc" title="Letras deste telão">${TV.pair.code}</em>` : ''}`);
   const tk = (sc.t || '') + '|' + (sc.s || ''), tt = $('#tvTitle');
   if (TV.ttk !== tk){ TV.ttk = tk; const pl = h => { const d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').slice(0, 60); }; TV.ttl = pl(sc.t); TV.sub = pl(sc.s); tvState(); }
-  if (tt._k !== tk){ const first = tt._k === undefined; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b>${sc.s ? `<span>${sc.s}</span>` : ''}`; if (!first) tt.animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
+  if (tt._k !== tk){ const first = tt._k === undefined; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b><span>${sc.s || ''}</span>`; if (!first) tt.animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
   const jc = $('#tvJoin'), link = NET.code ? roomLink(NET.code) : '';
   jc.hidden = !NET.code || !!sc.qr || !NET.role || tc.qr === 0;
   if (!jc.hidden) setHTML(jc, `<canvas data-qr="${esc(link)}"></canvas><div><small>Entre na sala</small><b>${NET.code}</b></div>`);
@@ -6836,8 +6865,6 @@ function tvRender(){
     if (sc.snd) tvSnd(sc.snd);
   } else { cur.className = 'tv-sc ' + (sc.cls || ''); tvPatch(cur, sc.h); }
   tvPatch($('#tvStrip'), sc.strip === false || !NET.role ? '' : tvStrip(sc));
-  { const n = gPlayers().length, st = $('#tvStrip'), per = innerHeight > innerWidth * 1.05 ? 3 : n > 12 ? 7 : 6, rows = Math.max(1, Math.ceil(n / per)), cols = Math.max(1, Math.ceil(n / rows));
-    st.classList.toggle('many', n > 8); st.style.setProperty('--cols', cols); st.style.setProperty('--pw', n > 12 ? '11em' : n > 8 ? '13em' : '15em'); }
   // sorteio da letra: a mesma animação dos celulares, no instante combinado
   if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvd[data-k="d${G.spin}"] .dstage`); if (getSt()){ TV.dShown = G.letter + G.spin; drawAt(getSt); } }
   tvPost(root);
@@ -6846,21 +6873,47 @@ function tvRender(){
   gapFix(TV.el);
   tvFit(cur);
 }
+/* zonas da tela: cabeçalho, faixa e rodapé têm altura fixa por formato de tela; o palco é o que sobra e só muda com a troca de cena */
+function tvStripOn(sc){ return !!NET.role && (TV.cfg || {}).strip !== 0 && (!sc || sc.strip !== false); }
+function tvStripLay(){
+  const n = gPlayers().length, st = $('#tvStrip'), per = innerHeight > innerWidth * 1.05 ? 3 : n > 12 ? 7 : 6, rows = Math.max(1, Math.ceil(n / per)), cols = Math.max(1, Math.ceil(n / rows));
+  st.classList.toggle('many', n > 8); st.style.setProperty('--cols', cols); st.style.setProperty('--rows', rows); st.style.setProperty('--pw', n > 12 ? '14em' : '15em');
+}
+// tamanho útil do palco (sem o respiro da cena), já descontando a faixa de jogadores se a cena a mostra
+function tvStage(strip = tvStripOn()){
+  const el = TV.el, cs = getComputedStyle(el), px = v => parseFloat(v) || 0, st = $('#tvStrip');
+  let h = el.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom) - el.querySelector('.tv-top').offsetHeight - el.querySelector('.tv-foot').offsetHeight;
+  if (strip){ const sf = px(getComputedStyle(st).fontSize), r = +st.style.getPropertyValue('--rows') || 1; h -= sf * (r * 3.3 + (r - 1) * .55 + 1); }
+  const f = px(cs.fontSize);
+  return {w: Math.max(100, el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) - f * 4.8), h: Math.max(100, h - f * 1.6)};
+}
 /* encaixe: se a cena não cabe na área livre (TV pequena, muita gente, texto grande), ela encolhe por inteiro e fica centralizada */
 function tvFit(sc){
   if (!sc || !sc.isConnected) return;
   const cs = getComputedStyle(sc), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
   const W = sc.clientWidth - pl - pr, H = sc.clientHeight - pt - pb;
   let t = Infinity, b = -Infinity, l = Infinity, r = -Infinity;
+  // filho com zoom (pódio): mede pela caixa desenhada (dividida pela ampliação atual), porque o offset vem sem o zoom
+  const sR = sc.getBoundingClientRect(), sK = sc.offsetWidth ? sR.width / sc.offsetWidth : 1;
   for (let i = 0; i < sc.children.length; i++){
     const k = sc.children[i]; if (k.classList.contains('tv-gone')) continue;
     // o que está fora do fluxo (selo no canto, balão) não faz parte do bloco: contá-lo deslocava a cena inteira
     const pos = getComputedStyle(k).position; if (pos === 'absolute' || pos === 'fixed') continue;
     // palcos de tamanho fixo (o conteúdo é ampliado por dentro) não crescem com o que se mexe neles: medir só a caixa
-    const fixed = k.classList.contains('tvcx-box') || k.classList.contains('tvstp-box') || k.classList.contains('tvd') || k.classList.contains('ss-tvbox') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvstp-box');
-    const h = fixed ? k.offsetHeight : Math.max(k.offsetHeight, k.scrollHeight), w = fixed ? k.offsetWidth : Math.max(k.offsetWidth, k.scrollWidth);
+    // data-box: a altura vem do CSS (do palco), não do conteúdo; o que gira ou vira lá dentro (carta virando) não conta
+    const fixed = k.hasAttribute('data-box') || k.classList.contains('tvcx-box') || k.classList.contains('tvstp-box') || k.classList.contains('tvd') || k.classList.contains('ss-tvbox') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvstp-box');
+    // filho com zoom (pódio): só a caixa desenhada conta (o scrollHeight inclui raios e colunas animadas, e a cena encolhia aos poucos)
+    if (sK > 0 && (k.style.zoom || getComputedStyle(k).zoom) !== '1'){ const q = k.getBoundingClientRect(); if (!q.width && !q.height) continue; const qt = (q.top - sR.top) / sK, ql = (q.left - sR.left) / sK;
+      t = Math.min(t, qt); b = Math.max(b, qt + q.height / sK); l = Math.min(l, ql); r = Math.max(r, ql + q.width / sK); continue; }
+    let h = fixed ? k.offsetHeight : Math.max(k.offsetHeight, k.scrollHeight), w = fixed ? k.offsetWidth : Math.max(k.offsetWidth, k.scrollWidth), up = 0;
     if (!h && !w) continue;
-    t = Math.min(t, k.offsetTop); b = Math.max(b, k.offsetTop + h); l = Math.min(l, k.offsetLeft); r = Math.max(r, k.offsetLeft + w);
+    // coluna centralizada que transborda (ex.: seções do lounge esticadas até a altura do palco): o excesso sai para cima e para baixo, e o scrollHeight só vê o de baixo
+    if (!fixed){ const ks = getComputedStyle(k); if (ks.display === 'flex' && ks.flexDirection === 'column' && k.children.length){
+      let n = 0, sum = (parseFloat(ks.paddingTop) || 0) + (parseFloat(ks.paddingBottom) || 0);
+      for (const c of k.children){ const cs2 = getComputedStyle(c); if (cs2.position === 'absolute' || cs2.display === 'none') continue; sum += c.offsetHeight + (parseFloat(cs2.marginTop) || 0) + (parseFloat(cs2.marginBottom) || 0); n++; }
+      sum += (parseFloat(ks.rowGap) || 0) * Math.max(0, n - 1);
+      if (sum > k.offsetHeight + 1){ if (ks.justifyContent === 'center'){ up = (sum - k.offsetHeight) / 2; h = k.offsetHeight + up; } else h = Math.max(h, sum); } } }
+    t = Math.min(t, k.offsetTop - up); b = Math.max(b, k.offsetTop + h); l = Math.min(l, k.offsetLeft); r = Math.max(r, k.offsetLeft + w);
   }
   // a escala só diminui dentro de uma mesma cena (nunca "cresce de volta"): o que se mexe dentro não faz a cena saltar
   let tf = '';
@@ -6880,9 +6933,12 @@ function tvPost(root){
   tvCxPost(root); tvStopPost(root); ssTvPost(root);
   root.querySelectorAll('canvas[data-qr]').forEach(c => { if (c._q !== c.dataset.qr){ c._q = c.dataset.qr; try{ drawQR(c, c.dataset.qr); }catch(_){} } });
   const list = galList();
-  rsHydrate(root);
+  rsHydrate(root); tvNameFit();
   root.querySelectorAll('[data-mini]').forEach(el => { const g = list.find(x => x.id === el.dataset.mini); if (g && el._s !== g && el.clientWidth){ el._s = g; try{ renderMini(el, g); }catch(_){} } });
 }
+/* nome na faixa de jogadores: palavra que não cabe na largura do cartão diminui a letra (nunca corta) */
+function tvNameFit(){ document.querySelectorAll('#tvStrip .tv-pn').forEach(e => { if (e.scrollWidth <= e.clientWidth + 1) return; const k = +e.style.getPropertyValue('--nfx') || 1;
+  e.style.setProperty('--nfx', Math.max(.55, k * e.clientWidth / e.scrollWidth * .97).toFixed(3)); }); }
 /* relógio grande: anda com o cronômetro da sala */
 function tvClockHTML(){ return `<div class="tv-clock" data-k="clk" data-keep><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100"/></svg><b></b></div>`; }
 function tvTick(left){
@@ -7026,17 +7082,18 @@ function tvBadge(r){
 }
 function tvStrip(sc){
   return gPlayers().map(r => { const b = tvPriv() ? null : sc.badge ? sc.badge(r.id, r) : tvBadge(r);
-    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}">${tvAv(r.id)}<span class="tv-pt"><span class="tv-pn">${esc(r.name || 'Jogador')}</span><span class="tv-pb">${b ? b.h : ''}</span></span>${tvScore(r.id)}</div>`; }).join('');
+    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}"${b && b.v != null ? ` style="--v:${(+b.v).toFixed(2)};--c:${tvAcc(r.id)}"` : ''}>${tvAv(r.id)}<span class="tv-pt"><span class="tv-pn" style="--nf:${tvNf(r.name, 11)}">${esc(r.name || 'Jogador')}</span><span class="tv-pb">${b ? b.h : ''}</span></span>${tvScore(r.id)}</div>`; }).join('');
 }
 function tvJoinBig(title){
   if (!NET.code) return '';
   return `<div class="tv-big-qr" data-k="qr" data-list><canvas data-k="cv" data-qr="${esc(roomLink(NET.code))}" data-keep></canvas><div data-k="tx"><small>${title || 'Entre pelo celular'}</small><b>${NET.code}</b><span>Câmera no QR, ou <b>Sala › Entrar na sala</b> e digite o código</span></div></div>`;
 }
+const tvProgOf = id => { const P = TV.prog || {}; return P[id] != null ? P[id] : G && G.ans && G.ans[id] ? Object.values(G.ans[id]).filter(x => String(x || '').trim()).length : 0; };
 function tvRace(n, done){
   const ids = tvIds(), P = TV.prog || {};
   if (tvPriv()){ const d = ids.filter(done).length, t = Math.max(1, ids.length);
     return `<div class="tv-race tvr-priv" data-k="race" data-list><div class="tvr-all" data-k="all"><div class="tvr-pips">${ids.map((_, i) => `<i class="${i < d ? 'on' : ''}"></i>`).join('')}</div><b data-flash>${d} de ${ids.length}</b><small>${d === 1 ? 'terminou' : 'terminaram'}</small></div></div>`; }
-  const cnt = id => P[id] != null ? P[id] : G && G.ans && G.ans[id] ? Object.values(G.ans[id]).filter(x => String(x || '').trim()).length : 0;
+  const cnt = tvProgOf;
   return `<div class="tv-race" data-k="race" data-list>${ids.map((id, i) => { const v = Math.min(n, cnt(id)), d = done(id);
     return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)};--n:${n}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 3.2em) - ${d ? 0 : .9}em))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
 }
@@ -7057,8 +7114,16 @@ function tvLounge(mode, extra){
       <h3 data-k="h2">Regras desta partida</h3><ul class="tvl-rules" data-k="rules" data-list>${L.rules.map(([k, ic, t], i) => `<li data-k="${k}" data-flash style="--i:${i}"><span>${svg(LG_I[ic], 1.9)}</span><p>${t}</p></li>`).join('')}</ul></section>
     <section class="tvl-side" data-k="side" data-list>${tvJoinBig('Ainda dá tempo de entrar')}${extra || ''}</section>`};
 }
+/* fim de jogo na TV: classificação | pódio grande (sem moldura de celular) | destaques, que entram um a um depois do pódio */
+const TV_AW0 = 6.2, TV_AWS = 1.1;
 function tvPodium(rows, sub, aw){
-  return {k:'end' + G.v0, t:'Fim de jogo', s: sub, strip:false, cls:'sc-end', h:`<div class="tv-cer" data-k="cer" data-keep>${cerHTML(rows)}</div>${aw && aw.length ? `<div class="tv-aw" data-k="aw" data-keep>${awardsHTML(aw)}</div>` : ''}`, post: root => cerRun(root)};
+  const cer = cerHTML(rows), el = performance.now() - (MV.cerAt[G.v0] || 0), n = aw ? aw.length : 0;
+  return {k:'end' + G.v0, t:'Fim de jogo', s: sub, strip:false, cls:'sc-end', h:`<div class="tv-end ${rows.length > 3 ? 'hl' : ''} ${n ? 'ha' : ''} ${rows.length > 11 ? 'many' : ''}" data-k="end" data-keep>${cer}${n ? `<div class="tv-aw ${el > (TV_AW0 + n * TV_AWS + 1) * 1000 ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${awardsHTML(aw, TV_AW0, TV_AWS)}</div>` : ''}</div>`,
+    post: root => { cerRun(root); tvAwSnd(n, el); }};
+}
+function tvAwSnd(n, el){
+  if (TV.awFor === G.v0) return; TV.awFor = G.v0;
+  for (let i = 0; i < n; i++){ const at = (TV_AW0 + i * TV_AWS) * 1000 + 120 - el; if (at > 0) setTimeout(() => { if (G && G.phase === 'end') tvSnd('pop'); }, at); }
 }
 function tvWriting(title, sub, top){
   const rs = gPlayers(), ready = rs.filter(r => r.ready).length;
@@ -7074,7 +7139,10 @@ function tvGallery(title, sub){
   if (cd) return {k:'cd' + TV.cd, t: title, s:'todo mundo mostra junto', cls:'sc-cd', snd:'cd', h:`<div class="tv-cd" data-k="cd">${[3, 2, 1].map((n, i) => `<b style="--d:${i}s">${n}</b>`).join('')}<b class="go" style="--d:3s">Já!</b></div>`};
   const list = NET.gallery;
   if (!list) return {k:'collect', t: title, s:'recolhendo os quadros…', h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Recolhendo os quadros</b></div>`};
-  return {k:'gal' + (TV.galN || 0), t: title, s: sub || `${list.length} ${list.length === 1 ? 'quadro' : 'quadros'}`, cls:'sc-gal', snd:'whoosh', h:`<div class="tv-gal" data-k="gal" data-list style="--n:${list.length}">${list.map((g, i) => `<figure class="tvg" data-k="${esc(g.id)}" data-list style="--i:${i};--c:${tvAcc(g.id)};--r:${((i * 37) % 7 - 3) * .8}deg"><div class="tvg-mini" data-k="m" data-mini="${esc(g.id)}" data-keep></div><figcaption data-k="c">${tvAv(g.id)}${tvNm(g.id)}</figcaption></figure>`).join('')}</div>`};
+  // quantas colunas: a que deixa os quadros maiores sem passar do palco (as linhas nunca se sobrepõem)
+  const S = tvStage(), fs = parseFloat(getComputedStyle(TV.el).fontSize) || 16, gp = 1.4 * fs, n = Math.max(1, list.length); let G2 = {c: 1, h: 0};
+  for (let c = 1; c <= n; c++){ const r = Math.ceil(n / c), h = Math.min((S.h - (r - 1) * gp) / r, (S.w - (c - 1) * gp) / c * 4 / 3); if (h > G2.h) G2 = {c, h}; }
+  return {k:'gal' + (TV.galN || 0), t: title, s: sub || `${list.length} ${list.length === 1 ? 'quadro' : 'quadros'}`, cls:'sc-gal', snd:'whoosh', h:`<div class="tv-gal" data-k="gal" data-list style="--n:${list.length};--cols:${G2.c};--gh:${Math.floor(G2.h * .96)}px">${list.map((g, i) => `<figure class="tvg" data-k="${esc(g.id)}" data-list style="--i:${i};--c:${tvAcc(g.id)};--r:${((i * 37) % 7 - 3) * .8}deg"><div class="tvg-mini" data-k="m" data-mini="${esc(g.id)}" data-keep></div><figcaption data-k="c">${tvAv(g.id)}${tvNm(g.id)}</figcaption></figure>`).join('')}</div>`};
 }
 /* ---------- cenas ---------- */
 function tvScene(){
@@ -7097,8 +7165,7 @@ function tvPairScene(){
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
     <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
     : `<p class="tvpair-how" data-k="how">Este navegador não consegue abrir o telão. Tente outro navegador nesta TV.</p>`}
-    ${ok && !up && TVC.R ? `<p class="tvpair-note" data-k="slow">${Date.now() - (TV.t0 || 0) > 12000 ? 'Ainda conectando ao servidor do telão… confira a internet da TV' : 'Conectando ao servidor do telão…'}</p>` : ''}
-    ${TV.note ? `<p class="tvpair-note" data-k="note">${esc(TV.note)}</p>` : ''}
+    <p class="tvpair-note" data-k="note">${TV.note ? esc(TV.note) : ok && !up && TVC.R ? (Date.now() - (TV.t0 || 0) > 12000 ? 'Ainda conectando ao servidor do telão… confira a internet da TV' : 'Conectando ao servidor do telão…') : ''}</p>
     `};
 }
 function tvEngine(){ const u = navigator.userAgent, c = u.match(/Chrom(?:e|ium)\/(\d+)/), w = u.match(/Web0S|webOS/i); return (w ? 'webOS · ' : '') + (c ? 'Chromium ' + c[1] : (u.match(/Version\/(\d+)[^ ]* Safari/) ? 'Safari ' + RegExp.$1 : 'navegador')) + (GAPF ? ' · compat' : '') + (CMIX.on ? '+' : ''); }
@@ -7109,13 +7176,20 @@ function tvFreeScene(){
   if (rs.length < 2 || (c.free !== 'live' && !TM.run && !TM.paused)) return tvLobby(rs);
   return tvWriting(TM.run ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
 }
+// nome que não cabe inteiro numa linha: a letra diminui (nunca quebra no meio da palavra)
+const tvNf = (nm, max) => { const w = Math.max(...String(nm || 'Jogador').split(/\s+/).map(x => x.length)); return w > max ? +(max / w).toFixed(3) : 1; };
+// tamanho dos avatares da sala de espera pela quantidade de gente (em pé cabe menos por linha)
+const tvLbS = n => innerHeight > innerWidth * 1.05 ? (n <= 3 ? 1 : n <= 6 ? .82 : n <= 9 ? .7 : n <= 15 ? .6 : .5) : (n <= 4 ? 1.3 : n <= 8 ? 1.1 : n <= 12 ? .9 : n <= 18 ? .76 : .62);
 function tvLobby(rs){
   const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Conexões'], ['rabisco', 'Rabisco Sem Fio'], ['senha', 'Super Senha']];
   return {k:'lobby', t: rs.length < 2 ? 'Chama a turma!' : 'Sala de espera', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, strip:false, cls:'sc-lobby', h:`
-    <div class="tvlb-row" data-k="row" data-list>
-      <section class="tvlb-join" data-k="join" data-list>${tvJoinBig('Entre pelo celular')}</section>
+    <div class="tvlb-row" data-k="row" data-list data-box>
+      <section class="tvlb-join" data-k="join" data-list>${NET.code ? `<div class="tvlb-inv" data-k="inv" data-list><small data-k="h">Entre pelo celular</small>
+        <div class="tvlb-qr" data-k="qr" data-list><canvas data-k="cv" data-qr="${esc(roomLink(NET.code))}" data-keep></canvas></div>
+        <div class="tvlb-code" data-k="code${NET.code}">${[...String(NET.code)].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('')}</div>
+        <span data-k="how">Câmera no QR, ou <b>Sala › Entrar na sala</b> e digite o código</span></div>` : ''}</section>
       <section class="tvlb-who" data-k="who" data-list><h3 data-k="h"><b>${rs.length}</b> ${rs.length === 1 ? 'na sala' : 'na sala'}</h3>
-        <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" data-snd="pop" style="--i:${i % 8}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
+        <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length};--s:${tvLbS(rs.length)}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" style="--i:${i % 8};--nf:${tvNf(r.name, 10)};--c:${tvAcc(r.id)}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
     </div>
     <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<span style="--i:${i};--g:${TVG[m][1]}"><i class="tv-art">${loungeArt(m)}</i><b>${n}</b></span>`).join('')}</div></div>`};
 }
@@ -7123,14 +7197,15 @@ function tvStopScene(){
   const ph = G.phase, ids = tvIds();
   if (ph === 'setup'){
     const cats = stopCats();
-    return tvLounge('stop', `<div class="tvl-cats" data-k="cats" data-list>${cats.map((c, i) => `<span data-k="${esc(c.id)}" style="--i:${i}">${esc(c.name)}</span>`).join('')}</div>`);
+    return tvLounge('stop', `<div class="tvl-cats" data-k="cats" data-list data-ord style="--cr:${Math.ceil(Math.max(G.cfg.ncat || 8, cats.length) / 2)}">${cats.map((c, i) => `<span data-k="${esc(c.id)}" style="--i:${i}">${esc(c.name)}</span>`).join('')}</div>`);
   }
   if (ph === 'draw'){
     // a mesma animação dos celulares (mesmo estilo, mesmas enganadinhas, mesmo tempo), começando no mesmo instante
     const need = half(ids.length);
     return {k:'draw' + G.round + '-' + G.spin, t:`Rodada ${G.round + 1}`, s:'sorteando a letra', cls:'sc-draw', h:`
+      <div class="tvd-row" data-k="row" data-list data-box>
       <div class="tvd" data-k="d${G.spin}" data-keep><div class="tvd-fx"><div class="mlab dlab">Sorteando a letra…</div><div class="dstage"><div class="bigletter dq">?</div></div></div></div>
-      <div class="tvd-cats" data-k="cats">${G.final.map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('')}</div>
+      ${tvCatsHTML(Math.max(1, Math.min(4, G.final.length)))}</div>
       <div class="tvd-sw" data-k="sw">${G.swap.length ? `${G.swap.map(id => tvAv(id)).join('')}<span><b>${G.swap.length} de ${need}</b> pediram troca de letra</span>` : G.swapped ? `<span>Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}</span>` : '<span>Quando o anfitrião der o valendo, o tempo começa</span>'}</div>`};
   }
   if (ph === 'play'){
@@ -7138,7 +7213,7 @@ function tvStopScene(){
     return {k:'play' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round} · ${G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP'}`, cls:'sc-play',
       badge: id => full.includes(id) ? {c:'ok', h:'completou!'} : null, h:`
       <div class="tvp-l" data-k="l" data-list><div class="tvp-let" data-k="let">${G.letter}</div>${TM.run || TM.paused ? tvClockHTML() : ''}</div>
-      <ol class="tvp-cats" data-k="cats">${G.final.map((c, i) => `<li style="--i:${i}"><span>${i + 1}</span>${esc(c)}</li>`).join('')}</ol>
+      ${tvCatsHTML(G.final.length > 8 ? 3 : Math.min(2, G.final.length), 'tvp-cats')}
       ${tvRace(G.final.length, id => full.includes(id))}`};
   }
   if (ph === 'stopping' || ph === 'collect'){
@@ -7158,6 +7233,8 @@ function tvStopScene(){
   }
   return {k:'w', t:'Adedonha', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
+// painel das categorias da rodada: o mesmo no sorteio da letra e na escrita (cc = colunas; r1 = primeira linha, sem traço em cima)
+const tvCatsHTML = (cc, cls) => `<div class="tvd-cats ${cls || ''}" data-k="cats" style="--cc:${cc}"><h3>Categorias da rodada</h3><div>${G.final.map((c, i) => `<span class="${i < cc ? 'r1' : ''} ${i < Math.min(2, cc) ? 'r1p' : ''}" style="--i:${i}"><i>${i + 1}</i>${esc(c)}</span>`).join('')}</div></div>`;
 const tvChip = r => !r.t ? ['b', 'em branco'] : normT(r.t)[0] !== (G.letter || '').toLowerCase() ? ['b', 'letra errada'] : r.st !== 'ok' ? ['x', r.why === 'anulada' ? 'anulada' : r.why || 'anulada'] : r.zero ? ['x', 'já usada'] : r.bon ? ['g', `criativa +${r.bon}`] : r.dup.length ? ['r', 'repetida'] : ['u', 'única'];
 function tvStopList(ci, title){
   const rows = stopScores().res[ci] || [];
@@ -7175,7 +7252,7 @@ function tvStopReview(){
   const V = stVtCard(it, ci, all), {m, ck, memo, grp, done, r, vk} = V;
   const before = G.seq.slice(0, G.si).filter(x => x.ci === ci && !x.recap);
   const port = innerHeight > innerWidth * 1.05;
-  const k = Math.max(.5, Math.min((innerHeight * (port ? .46 : .68)) / TV_STH, (innerWidth * (port ? .9 : .5)) / TV_STW)).toFixed(3);
+  const S = tvStage(), k = Math.max(.3, Math.min((S.h * (port ? .55 : .92)) / TV_STH, (S.w * (port ? 1 : .52)) / TV_STW)).toFixed(3);
   const vrow = (l, c, lb) => `<div class="tvsv-v ${c}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
   const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i>${esc(rr.t || '–')}</i><b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).reverse().join('');
   const info = ck || memo ? `<div class="tvsv-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
@@ -7212,7 +7289,7 @@ function tvFluxoScene(){
     const out = all.reduce((t, id) => t + (f[id] || 0), 0);
     return {k:'judge' + G.round, t:`Rodada ${G.round}`, s:`${out ? `${out} ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume` : 'ninguém pega peixe'}`, cls:'sc-judge', snd: fg ? 'chord' : 'sad', h:`
       <div class="tvf-hero ${fg ? 'ok' : 'none'}" data-k="hero${fg ? esc(fg.label) : '-'}">${fg ? `<small>O fluxo foi</small><b class="tvf-w">${esc(fg.label)}</b><span>${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span><div class="tvf-av">${fg.ids.map((id, i) => `<i style="--i:${i}">${tvAv(id, 'lg')}</i>`).join('')}</div>` : `<b class="tvf-w">Sem fluxo!</b><span>${G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.'}</span>`}
-        <svg class="tvf-wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 V60 H0z"/></svg></div>
+        <svg class="tvf-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 T500 34 T600 34 T700 34 T800 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 T500 42 T600 42 T700 42 T800 42 V60 H0z"/></svg></div>
       <div class="tvf-groups" data-k="g" data-list>${order.filter(gi => gi !== flow).map((gi, i) => { const g = G.groups[gi], v = g.ids.reduce((t, id) => t + (f[id] || 0), 0);
         return `<div class="tvf-g" data-k="${esc(g.label)}" style="--i:${i}"><b>${esc(g.label)}</b><span class="tvf-gav">${g.ids.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">${v ? `+${v / g.ids.length > 1 ? (v / g.ids.length) + ' ' : ''}${svg(FISH, 1.8)}` : 'sem peixe'}</i></div>`; }).join('')}${(() => { const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id)); return miss.length ? `<div class="tvf-g miss" data-k="sem-resposta" style="--i:${order.length}"><b>Sem resposta</b><span class="tvf-gav">${miss.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">sem peixe</i></div>` : ''; })()}</div>`};
   }
@@ -7233,17 +7310,25 @@ function tvConScene(){
   const c = G, ph = c.phase;
   if (ph === 'setup') return tvLounge('con');
   if (ph === 'roll'){
-    const port = innerHeight > innerWidth * 1.05, W = port ? 560 : 1180, Hh = port ? 840 : 420;
-    const k = Math.max(.5, Math.min((innerHeight * (port ? .6 : .58)) / Hh, (innerWidth * .94) / W)).toFixed(3);
+    const port = innerHeight > innerWidth * 1.05, W = port ? 560 : 1180, Hh = port ? 860 : 470, S = tvStage();
+    const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
     return {k:'roll' + c.round, t:`Rodada ${c.round}`, s: c.cfg.roll === 'deck' ? 'as cartas da rodada' : 'os dados da rodada', cls:'sc-roll', sm:true, h:`
       <div class="tvcx-box" data-k="rl${c.round}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px"><div class="tvcxp tvrl ${port ? 'port' : ''}">${cxRollBox(false)}<div class="tvrp" id="tvRp"></div></div></div>`};
   }
   if (ph === 'write' || ph === 'collect'){
     const done = c.done || [];
+    // escolha B: pares 1–5 | relógio e "N de M terminaram" | pares 6–10; o andamento de cada um vai no cartão da faixa
+    const ids = tvIds(), nd = ids.filter(id => done.includes(id)).length, clk = !!(c.cfg.time || TM.run || TM.paused);
+    const col = (a, b) => CX_PAIRS.slice(a, b).map((_, j) => { const i = a + j; return `<div class="tvx-pr" data-k="${i}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`; }).join('');
     return {k:'cwrite' + c.round, t: ph === 'collect' ? 'Tempo!' : 'Conectem!', s: ph === 'collect' ? 'recolhendo as conexões…' : `rodada ${c.round} · uma conexão para cada par`, cls:'sc-cwrite',
-      badge: id => done.includes(id) ? {c:'ok', h:'terminou'} : null, h:`
-      <div class="tvx-pairs w" data-k="p" data-list>${CX_PAIRS.map((_, i) => `<div class="tvx-pr" data-k="${i}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`).join('')}</div>
-      <div class="tvx-side" data-k="side" data-list>${TM.run || TM.paused ? `<div class="tvx-clk" data-k="ck" data-list>${tvClockHTML()}<small data-k="cap">Tempo restante</small></div>` : ''}${tvRace(10, id => done.includes(id))}</div>`};
+      badge: id => done.includes(id) ? {c:'ok', h:`${ico('ok', 3)} terminou`, v:1} : (v => ({c:'pg', h:`${v}/10`, v: v / 10}))(Math.min(10, tvProgOf(id))), h:`
+      <div class="tvx-mid" data-k="mid" data-list>
+        <div class="tvx-col" data-k="c1" data-list>${col(0, 5)}</div>
+        <div class="tvx-ctr" data-k="ctr" data-list>${clk ? `<div class="tvx-ring" data-k="ck">${tvClockHTML()}<small>Tempo restante</small></div>` : ''}
+          <div class="tvx-cnt" data-k="cnt"><b data-flash>${nd}</b><span>de ${ids.length} ${nd === 1 ? 'terminou' : 'terminaram'}</span></div>
+          <div class="tvr-pips" data-k="pips">${ids.map((_, i) => `<i class="${i < nd ? 'on' : ''}"></i>`).join('')}</div></div>
+        <div class="tvx-col" data-k="c2" data-list>${col(5, 10)}</div>
+      </div>`};
   }
   if (ph === 'reveal') return tvConReveal();
   if (ph === 'score'){
@@ -7252,7 +7337,7 @@ function tvConScene(){
   }
   if (ph === 'end'){
     const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
-    return tvPodium(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts`})), `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`);
+    return tvPodium(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts`})), `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`, conAwards());
   }
   return {k:'w', t:'Conexões', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
@@ -7261,8 +7346,8 @@ const TV_CXW = 1180, TV_CXH = 560, TV_CXPW = 560, TV_CXPH = 1040;
 function tvConReveal(){
   const c = G, cur = c.cur;
   // em cima, centralizado, o par colorido e o status; embaixo, em duas colunas, a palavra que está saindo (palco do celular) e a lista das que já saíram
-  const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH;
-  const k = Math.max(.5, Math.min((innerHeight * (port ? .68 : .66)) / Hh, (innerWidth * .94) / W)).toFixed(3);
+  const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH, S = tvStage();
+  const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
   const nx = (c.ord || [])[c.ri];
   const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
@@ -8456,6 +8541,8 @@ const RS_NBC = [['vermelho','#e5484d'],['laranja','#f08a24'],['amarelo','#e7b416
 const rsNbC = i => RS_NBC[((i % RS_NBC.length) + RS_NBC.length) % RS_NBC.length][1];
 const rsNbName = i => `${RS_NBC[((i % RS_NBC.length) + RS_NBC.length) % RS_NBC.length][0]}${i >= RS_NBC.length ? ' ' + (Math.floor(i / RS_NBC.length) + 1) : ''}`;
 const rsNbTag = i => `<span class="rsnb" style="--nb:${rsNbC(i)}"><i></i>Caderno ${rsNbName(i)}</span>`;
+// cor e nome do caderno para a lombada (barra colorida à esquerda, com o nome deitado)
+const rsNbS = i => `--nb:${rsNbC(i)};--nbn:'caderno ${rsNbName(i)}'`;
 const RS_COLS = ['#1b1b1f', '#e5484d', '#2f7de1', '#2fa84f', '#f5a524'], RS_OKC = new Set([...RS_COLS, '#ffffff']);
 const rsBot = id => String(id).startsWith('bot-');
 const rsShuf = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
@@ -8854,7 +8941,7 @@ function rsStepHTML(){
   }
   if (dr) return `${head}<div class="mb mcenter"><div class="mstate"><b>Desenhe na lousa</b><span>A tela de desenho já está aberta.</span></div></div>`;
   const dk = rsKey(nbi, s - 1);
-  return `${head}<div class="mb rsdraw" style="--nb:${rsNbC(nbi)}">
+  return `${head}<div class="mb rsdraw" style="${rsNbS(nbi)}">
     <div class="rsprompt">${rsNbTag(nbi)}<small>O que é este desenho?</small><b>${prev && prev.skip ? 'Ninguém desenhou: invente!' : 'Dê o seu palpite'}</b></div>
     <div class="rsdw" data-k="dw">${rsMini(dk, 'wipe')}</div>
     <form class="rsbag" id="rsGuessForm" autocomplete="off"><input id="rsGuess" maxlength="60" placeholder="Escreva o seu palpite" value="${esc(MV.rsGuessTxt && MV.rsGuessTxt.k === G.round + '.' + G.step ? MV.rsGuessTxt.v : '')}" enterkeyhint="send"></form>
@@ -8874,7 +8961,7 @@ function rsPickHTML(){
   const N = G.order.length, rd = G.rdone || [], ch = rsChooser(), mine = NET.role === 'host' || ch === myId();
   return `${mHead('Quem mostra agora?', `rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`)}<div class="mb mcenter">
     <div class="rspickg" data-k="pg">${G.nb.map((nb, i) => { const done = rd.includes(i), sc = done ? rsScore(nb) : null;
-      return `<button class="rsnbk press ${done ? 'done' : ''}" style="--nb:${rsNbC(i)}" data-k="n${i}" data-rs="pick" data-i="${i}" ${mine && !done ? '' : 'disabled'}>${avChip(nb.o)}<b>${esc(gName(nb.o))}</b><small>${done ? (sc.fin ? 'voltou certa' : 'se perdeu') : 'caderno ' + rsNbName(i)}</small>${done ? `<i class="rsnbk-ok">${svg(RS_I.check, 2.4)}</i>` : ''}</button>`; }).join('')}</div>
+      return `<button class="rsnbk press ${done ? 'done' : ''}" style="${rsNbS(i)}" data-k="n${i}" data-rs="pick" data-i="${i}" ${mine && !done ? '' : 'disabled'}>${avChip(nb.o)}<b>${esc(gName(nb.o))}</b><small>${done ? (sc.fin ? 'voltou certa' : 'se perdeu') : 'caderno ' + rsNbName(i)}</small>${done ? `<i class="rsnbk-ok">${svg(RS_I.check, 2.4)}</i>` : ''}</button>`; }).join('')}</div>
     <div class="f-sub">${mine ? 'Escolha de quem é o próximo caderno a abrir.' : `${esc(gName(ch))} escolhe o próximo caderno.`}</div></div>
     <div class="mf"><span class="mwait">${mine ? 'Toque num caderno' : 'Aguarde a escolha'}</span></div>`;
 }
@@ -8888,7 +8975,7 @@ function rsVerdictHTML(nb, can){
     return `<div class="rsv ${ok ? 'on' : ''}" data-k="v${p}">${avChip(x.by)}<span class="rsv-t"><b>${esc(gName(x.by))}</b> <em>${x.k === 'd' ? (x.skip ? 'deixou em branco' : 'desenhou') : x.t ? `palpitou “${esc(x.t)}”` : 'sem palpite'}</em>${sc.why[p] ? `<small>${esc(sc.why[p])}</small>` : ''}</span>${pt}</div>`; }).join('');
   const own = cf === 'none' ? '' : `<div class="rsv own ${sc.fin ? 'on' : ''}" data-k="vo">${avChip(nb.o)}<span class="rsv-t"><b>${esc(gName(nb.o))}</b> <em>dono do caderno</em><small>${esc(sc.why.o)}</small></span>${can ? `<button class="rsj press ${sc.fin ? 'on' : ''}" data-rs="judge" data-i="o">${sc.fin ? '+1' : '0'}</button>` : `<span class="rspt ${sc.fin ? 'on' : ''}">${sc.fin ? '+1' : '0'}</span>`}</div>`;
   const tot = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
-  return `<div class="rsverd ${sc.fin ? 'ok' : 'bad'}" data-k="verd"><div class="rsh">${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</div>
+  return `<div class="rsverd ${sc.fin ? 'ok' : 'bad'}" data-k="verd"><div class="rsh">${sc.fin ? 'A palavra secreta voltou certa!' : 'A palavra secreta se perdeu no caminho'}</div>
     <p><b>${esc(nb.w)}</b> virou <b>${esc(lastT || '…')}</b></p>
     ${cf === 'none' ? '' : `<div class="rsvh"><b>${can ? 'Conferir os pontos' : 'Pontos do caderno'}</b><small>${can ? (cf === 'friend' ? 'toque na estrela dos favoritos' : 'toque no ponto para dar ou tirar') : ''}</small></div>
     <div class="rsvl">${rows}${own}</div>
@@ -8907,7 +8994,7 @@ function rsRevHTML(){
   const trail = rp >= 2 && rp <= T ? `<div class="rstrail" data-k="trail">${seq.slice(0, rp - 1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
     return `<div class="rstr ${c === 'w' ? 'wd' : ''}" data-k="t${i}">${c === 'w' ? `<span>${esc(nb.w)}</span>` : x && x.k === 'd' ? (x.skip ? '<span><i>em branco</i></span>' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : `<span>${x && x.t ? esc(x.t) : '<i>sem palpite</i>'}</span>`}</div>`; }).join('')}</div>` : '';
   const label = rp === 0 ? 'Virar o primeiro cartão' : rp < T ? 'Virar o próximo cartão' : rp === T ? (G.cfg.score === 'none' ? 'Concluir o caderno' : 'Conferir os pontos') : left <= 0 ? 'Ver o placar' : 'Próximo caderno';
-  return `${mHead(`Caderno de ${own}`, `${rd.length + 1} de ${N} · rodada ${G.round}`)}<div class="mb rsrev" style="--nb:${rsNbC(G.ri)}">${rp <= T ? strip : ''}<div class="rsstage ${rp > T ? 'vd' : ''}" data-k="stage">${stage}</div>${trail}</div>
+  return `${mHead(`Caderno de ${own}`, `${rd.length + 1} de ${N} · rodada ${G.round}`)}<div class="mb rsrev" style="${rsNbS(G.ri)}">${rp <= T ? strip : ''}<div class="rsstage ${rp > T ? 'vd' : ''}" data-k="stage">${stage}</div>${trail}</div>
     <div class="mf">${can ? `${rp > 0 ? '<button class="nbtn press" data-rs="back">Voltar</button>' : ''}<button class="nbtn pri press" data-rs="next">${label}</button>` : `<span class="mwait">${rsCan() ? '' : `${G.cfg.revBy === 'owner' ? own : 'O anfitrião'} ${rp > T ? 'confere os pontos' : 'está virando os cartões'}`}</span>`}</div>`;
 }
 function rsRecapHTML(){
@@ -9103,11 +9190,11 @@ function tvRabiscoScene(){
     const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];
     if (G.ri < 0){
       return {k:'rspick' + G.round + '.' + rd.length, t:'Quem mostra agora?', s:`rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`, cls:'sc-rsrev', snd:'whoosh', h:`
-      <div class="tvrs-pick" data-k="pg" data-list style="--n:${N}">${G.nb.map((nb, i) => { const done = rd.includes(i);
-        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list style="--nb:${rsNbC(i)}">${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
+      <div class="tvrs-pick" data-k="pg" data-list style="--n:${N};--ps:${N <= 6 ? 1 : N <= 9 ? .86 : N <= 12 ? .74 : .64}">${G.nb.map((nb, i) => { const done = rd.includes(i);
+        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list style="${rsNbS(i)}">${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
     }
     const nb = G.nb[G.ri], rp = G.rp, seq = rsSeq(), sc = rp > T ? rsScore(nb) : null, cf = G.cfg.score, lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
-    const nbc = `--nb:${rsNbC(G.ri)}`, lastIdx = seq.length - 1;
+    const nbc = rsNbS(G.ri), lastIdx = seq.length - 1;
     // o que cada passo é: autor, ação, rótulo do passo
     const info = c => { if (c === 'w') return {by: nb.o, act: G.cfg.wordAt === 'first' ? 'a palavra secreta é' : 'a palavra secreta era', ic: RS_ICON, step: 'Palavra secreta', n: ''};
       const x = nb.pg[c] || {}, d = x.k === 'd'; return {by: x.by || nb.o, act: d ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou', ic: d ? TV_I.pen : TV_I.ask, step: `Página ${c + 1} de ${S}`, n: c + 1, d, x}; };
@@ -9123,8 +9210,15 @@ function tvRabiscoScene(){
       main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''} ${dr ? 'dr' : ''}" data-k="c${rp}" style="${nbc}">${body(c)}</div>`;
       who = `${tvAv(f.by, 'xl')}<b>${tvNm(f.by)}</b><small><i>${svg(f.ic, 2)}</i>${f.act}</small><span class="tvrs-stp">${f.step}</span>`;
     } else {
-      main = `<div class="tvrs-res ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="${nbc}" data-snd="${sc.fin ? 'chord' : 'sad'}"><b>${sc.fin ? 'A palavra voltou certa!' : 'A palavra se perdeu no caminho'}</b><span>${esc(nb.w)} → ${esc(lastT || '…')}</span>
-        ${cf === 'none' ? '' : `<div class="tvrs-pts">${Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<span>${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em>ninguém pontuou</em>'}</div>`}</div>`;
+      // resultado (escolha A): a folha do caderno com a palavra secreta e o palpite final; um carimbo bate em cima e os pontos pulam um a um
+      const lb = (nb.pg[S - 1] || {}).by, pl = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
+      const wf = Math.min(tvNf(nb.w, 8), tvNf(lastT || 'sem palpite', 8)); // as duas palavras no mesmo tamanho; palavra longa diminui, nunca quebra no meio
+      main = `<div class="tvrs-sheet ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="${nbc};--wf:${wf}" data-snd="flip">
+        <div class="tvrs-pair"><div><span class="tvrs-k">Palavra secreta</span><b class="tvrs-w">${esc(nb.w)}</b><span class="tvrs-by">${tvAv(nb.o)}${tvNm(nb.o)}</span></div>
+        <span class="tvrs-arr">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.4)}</span>
+        <div class="tvrs-fin"><span class="tvrs-k">Palpite final</span><b class="tvrs-w">${lastT ? esc(lastT) : 'sem palpite'}</b><span class="tvrs-by">${lb ? tvNm(lb) + tvAv(lb) : ''}</span></div></div>
+        ${cf === 'none' ? '' : `<div class="tvrs-foot"><span class="tvrs-k">${sc.fin ? 'Pontos' : 'Quem pontuou'}</span><div class="tvrs-pts ${pl.length > 8 ? 'many' : ''}" data-k="pts" data-list>${pl.map(([id, v], i) => `<span data-k="p${esc(id)}" style="--i:${i}">${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em data-k="none">ninguém pontuou</em>'}</div></div>`}
+        <i class="tvrs-ring"></i><b class="tvrs-stamp">${sc.fin ? 'Voltou certa!' : 'Se perdeu!'}</b></div>`;
       who = `${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
     }
     // lista à direita: o que já passou, o mais novo em cima
@@ -9132,9 +9226,9 @@ function tvRabiscoScene(){
     const rows = seq.slice(0, shown).map((c, i) => { const f = info(c), x = f.x;
       const ct = c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…');
       return `<div class="tvrs-r ${c === 'w' ? 'wd' : ''}" data-k="r${i}" data-list><i class="tvrs-n">${c === 'w' ? svg(RS_ICON, 2) : f.n}</i>${tvAv(f.by)}<span class="tvrs-rn">${tvNm(f.by)}<small>${f.act}</small></span><span class="tvrs-ct ${x && x.k === 'd' ? 'dw' : ''}">${ct}</span></div>`; }).reverse().join('');
-    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev rsw', snd:'whoosh', h:`
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev rsw', snd:'whoosh', post: tvRsSheetSnd, h:`
       <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
-      <div class="tvrs-lay" data-k="lay">
+      <div class="tvrs-lay" data-k="lay" data-box>
         <div class="tvrs-who" data-k="who${rp}" style="${nbc}">${who}</div>
         <div class="tvrs-stage" data-k="stage">${main}</div>
         <div class="tvrs-side" data-k="side"><div class="tvrs-sh"><span>Já passaram</span><span>${shown} de ${seq.length}</span></div><div class="tvrs-list" data-k="ls" data-list>${rows}</div></div>
@@ -9150,6 +9244,10 @@ function tvRabiscoScene(){
   }
   return {k:'w', t:'Rabisco Sem Fio', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
+// som do resultado do caderno: o carimbo bate (~1,3 s depois da folha) e cada ponto estala ao pular
+function tvRsSheetSnd(root){ const sh = root.querySelector('.tvrs-sheet'); if (!sh || sh._snd) return; sh._snd = 1;
+  setTimeout(() => tvSnd(sh.classList.contains('ok') ? 'chord' : 'sad'), 1300);
+  sh.querySelectorAll('.tvrs-pts > span').forEach((x, i) => setTimeout(() => tvSnd('pop'), 1800 + i * 160)); }
 /* ---------- histórico da partida e resumo de cada jogador ---------- */
 const nameList = ids => ids.map(id => gName(id)).join(', ').replace(/, ([^,]*)$/, ' e $1');
 /* =====================================================================
@@ -9218,7 +9316,7 @@ function ssBank(){
   });
   return ssBankWait;
 }
-const SS_VER = 125;
+const SS_VER = 133;
 /* quantas palavras do banco entram com a escolha de agora (fontes, dificuldades, categorias) */
 function ssBankFit(c){ if (!SSB) return null; const src = c.src, cats = new Set(c.cats), dif = new Set(c.diff); return SSB.filter(x => src.includes(x.s) && cats.has(x.c) && dif.has(x.d)); }
 

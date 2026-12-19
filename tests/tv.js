@@ -83,6 +83,7 @@ const OUT = require('./lib').OUT + '/tv-';
     await ev(H, `act({t:'ssDev', id: myId()}); act({t:'ssReady'})`); await shot('55_ss_count', 1500); await shot('56_ss_plate', 3500);
     await ev(H, `ssMark('o')`); await shot('57_ss_plate_ok', 700); await ev(H, `ssMark('s')`); await shot('58_ss_plate_skip', 900);
     await ev(H, `act({t:'ssEndTurn'})`); await shot('59_ss_vez', 2000);
+    for (let i = 0; i < 20 && await ev(H, `G.phase`) !== 'vez'; i++) await H.waitForTimeout(300); // o fim da vez espera marcações atrasadas
     await ev(H, `G.cfg.look = 'pile'; gPush(); act({t:'ssNext'})`); await H.waitForTimeout(800);
     await ev(H, `act({t:'ssDev', id: myId()}); act({t:'ssReady'})`); await shot('60_ss_pile', 5000);
     await ev(H, `ssMark('o')`); await shot('61_ss_pile_ok', 500); await shot('61b_ss_pile_ok', 700); await ev(H, `ssMark('o')`); await ev(H, `ssMark('s')`); await shot('62_ss_pile_skip', 900);

@@ -20,6 +20,11 @@ const { URL, OUT } = require('./lib');
   await T.waitForTimeout(1500);
   await ev(H, `(()=>{const id=gAll().slice(-1)[0]; const pe=[...NET.peers.values()].find(p=>p.card&&p.card.id===id); if(pe){pe.open=false; pushRoster();} else if (window.simDrop) simDrop(id); return !!pe})()`);
   for (let i = 1; i <= 5; i++){ await T.waitForTimeout(220); await T.screenshot({path: OUT + '/tvlb-out' + i + '.png'}); }
+  await T.waitForTimeout(1200);
+  // várias pessoas ao mesmo tempo: entram em fila, sem se embolar
+  for (let i = 0; i < 4; i++){ await ev(H, `simAddBot()`); await H.waitForTimeout(40); }
+  for (let i = 1; i <= 14; i++){ await T.waitForTimeout(110); await T.screenshot({path: OUT + '/tvlb-burst' + String(i).padStart(2, '0') + '.png'}); }
+  await T.waitForTimeout(1200); await T.screenshot({path: OUT + '/tvlb-fim.png'});
   console.log(await ev(T, `document.querySelectorAll('.tvlb-p').length`));
   run = false; await pump;
   const errs = [...H.errs, ...T.errs]; console.log('erros', JSON.stringify(errs));
