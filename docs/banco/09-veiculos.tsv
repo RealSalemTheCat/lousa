@@ -1,0 +1,197 @@
+# --- fácil ---
+carro	1	a
+ônibus	1	a
+avião	1	a
+barco	1	a
+moto	1	a
+trem	1	a
+caminhão	1	a
+navio	1	a
+helicóptero	1	a
+carro de polícia	1	a
+carro de corrida	1	a
+jipe	1	a
+caminhonete	1	a
+van	1	a
+ônibus escolar	1	a
+ônibus de dois andares	1	a
+caminhão de lixo	1	a
+caminhão-pipa	1	a
+caminhão de mudança	1	a
+guindaste	1	a
+scooter	1	a
+bicicleta de rodinha	1	a
+triciclo	1	a
+carrinho de bebê	1	a
+carrinho de supermercado	1	a
+skate elétrico	1	a
+patinete elétrico	1	a
+carro de boi	1	a
+carruagem	1	a
+barco a remo	1	a
+barco a vela	1	a
+veleiro	1	a
+bote	1	a
+bote inflável	1	a
+prancha	1	a
+boia	1	a
+navio pirata	1	a
+navio de cruzeiro	1	a
+avião de papel	1	a
+jatinho	1	a
+avião a jato	1	a
+avião de caça	1	a
+paraquedas	1	a
+disco voador	1	a
+nave espacial	1	a
+ônibus espacial	1	a
+carro voador	1	a
+trem-bala	1	a
+trem de carga	1	a
+vagão	1	a
+bondinho	1	a
+carro elétrico	1	a
+carro conversível	1	a
+guincho	1	a
+bugue	1	a
+moto de trilha	1	a
+helicóptero de resgate	1	a
+avião de carga	1	a
+balão de ar quente	1	a
+foguete espacial	1	a
+carrinho de golfe	1	a
+carrinho de pipoca	1	a
+carrinho de sorvete	1	a
+tanque de guerra	1	a
+metrô	1	a
+ambulância	1	a
+foguete	1	a
+submarino	1	a
+trator	1	a
+patinete	1	a
+carroça	1	a
+táxi	1	a
+canoa	1	a
+balão	1	a
+carro de bombeiro	1	a
+trenó	1	a
+escavadeira	1	a
+jet ski	1	a
+satélite	1	a
+# --- normal ---
+viatura	2	a
+micro-ônibus	2	a
+betoneira	2	a
+empilhadeira	2	a
+retroescavadeira	2	a
+rolo compressor	2	a
+colheitadeira	2	a
+motoneta	2	a
+charrete	2	a
+iate	2	a
+transatlântico	2	a
+balsa	2	a
+rebocador	2	a
+locomotiva	2	a
+maria-fumaça	2	a
+monotrilho	2	a
+limusine	2	a
+reboque	2	a
+quadriciclo	2	a
+mototáxi	2	a
+hidroavião	2	a
+zepelim	2	a
+módulo lunar	2	a
+jangada	2	a
+lancha	2	a
+picape	2	a
+carro popular	2	a
+carro esportivo	2	a
+carro rebaixado	2	a
+carro antigo	2	a
+calhambeque	2	a
+ônibus articulado	2	a
+ônibus leito	2	a
+ônibus de turismo	2	a
+carreta	2	a
+caminhão-cegonha	2	a
+caminhão-tanque	2	a
+caminhão frigorífico	2	a
+caminhão baú	2	a
+trator de esteira	2	a
+blindado	2	a
+carro-forte	2	a
+porta-aviões	2	a
+cargueiro	2	a
+navio quebra-gelo	2	a
+barco de pesca	2	a
+traineira	2	a
+saveiro	2	a
+escuna	2	a
+catamarã	2	a
+trimarã	2	a
+gôndola	2	a
+vaporeto	2	a
+barcaça	2	a
+moto aquática	2	a
+aerobarco	2	a
+pedalinho	2	a
+canoa havaiana	2	a
+ultraleve	2	a
+monomotor	2	a
+bimotor	2	a
+avião supersônico	2	a
+drone	2	a
+balão meteorológico	2	a
+sonda espacial	2	a
+cápsula espacial	2	a
+jipe lunar	2	a
+bicicleta tandem	2	a
+bicicleta ergométrica	2	a
+bicicleta elétrica	2	a
+hoverboard	2	a
+cadeira de rodas	2	a
+trenó de cachorro	2	a
+motoneve	2	a
+tuk-tuk	2	a
+caravela	2	a
+lotação	2	a
+teleférico	2	a
+dirigível	2	a
+caiaque	2	a
+bonde	2	a
+maca	2	a
+diligência	2	a
+# --- difícil ---
+sedã	3	a
+hatch	3	a
+bitrem	3	a
+basculante	3	a
+motoniveladora	3	a
+fragata	3	a
+corveta	3	a
+destróier	3	a
+cruzador	3	a
+petroleiro	3	a
+voadeira	3	a
+jumbo	3	a
+autogiro	3	a
+funicular	3	a
+liteira	3	a
+tílburi	3	a
+caleche	3	a
+riquixá	3	a
+planador	3	a
+batiscafo	3	a
+submersível	3	a
+nau	3	a
+galeão	3	a
+piroga	3	a
+ubá	3	a
+biplano	3	a
+carro anfíbio	3	a
+rover marciano	3	a
+cabriolé	3	a
+coche	3	a
+carroção	3	a
+pau de arara	3	a

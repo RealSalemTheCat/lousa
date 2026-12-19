@@ -1,0 +1,283 @@
+# --- fácil ---
+camisa	1	a
+calça	1	a
+sapato	1	a
+chapéu	1	a
+meia	1	a
+vestido	1	a
+óculos	1	a
+boné	1	a
+relógio	1	a
+chinelo	1	a
+pijama	1	a
+cueca	1	a
+camiseta	1	a
+blusa	1	a
+regata	1	a
+shorts	1	a
+bermuda	1	a
+saia	1	a
+macacão	1	a
+jardineira	1	a
+casaco	1	a
+moletom	1	a
+agasalho	1	a
+blusa de frio	1	a
+suéter	1	a
+capa de chuva	1	a
+bota	1	a
+tênis de corrida	1	a
+sapatilha	1	a
+pantufa	1	a
+meia-calça	1	a
+calcinha	1	a
+sutiã	1	a
+maiô	1	a
+sunga	1	a
+roupão	1	a
+camisola	1	a
+uniforme	1	a
+fantasia	1	a
+máscara	1	a
+coroa	1	a
+cinto	1	a
+carteira	1	a
+chapéu de palha	1	a
+chapéu de bruxa	1	a
+chapéu de caubói	1	a
+gorro	1	a
+touca	1	a
+óculos de sol	1	a
+óculos de natação	1	a
+pulseira de relógio	1	a
+relógio de pulso	1	a
+laço de cabelo	1	a
+elástico de cabelo	1	a
+tiara de orelhinha	1	a
+cordão	1	a
+corrente	1	a
+botão	1	a
+zíper	1	a
+bolso	1	a
+capuz	1	a
+cadarço	1	a
+salto alto	1	a
+chinelo de dedo	1	a
+sandália de praia	1	a
+roupa de banho	1	a
+roupa de festa	1	a
+roupa de mergulho	1	a
+colete salva-vidas	1	a
+avental de cozinha	1	a
+babador	1	a
+fralda	1	a
+touca de natação	1	a
+luva de lã	1	a
+cachecol de lã	1	a
+camisa de time	1	a
+camisa polo	1	a
+camisa xadrez	1	a
+calça jeans	1	a
+jaqueta jeans	1	a
+jaqueta de couro	1	a
+terno	1	a
+vestido de noiva	1	a
+véu	1	a
+buquê	1	a
+gravata-borboleta	1	a
+cartola	1	a
+faixa de cabelo	1	a
+joelheira	1	a
+cotoveleira	1	a
+mochila de rodinha	1	a
+pochete	1	a
+maleta	1	a
+mala	1	a
+sacola de compras	1	a
+guarda-chuva de bolso	1	a
+legging	1	a
+minissaia	1	a
+quimono	1	a
+poncho	1	a
+chapéu de sol	1	a
+tapa-olho	1	a
+lente de contato	1	a
+aparelho nos dentes	1	a
+colar de pérolas	1	a
+pérola	1	a
+aliança	1	a
+peruca	1	a
+luva	1	a
+biquíni	1	a
+mochila	1	a
+bolsa	1	a
+colar	1	a
+anel	1	a
+brinco	1	a
+sandália	1	a
+capacete	1	a
+guarda-chuva	1	a
+avental	1	a
+pulseira	1	a
+tiara	1	a
+lenço	1	a
+gravata	1	a
+jaqueta	1	a
+# --- normal ---
+galocha	2	a
+viseira	2	a
+presilha	2	a
+fivela	2	a
+pingente	2	a
+broche	2	a
+gola	2	a
+sola	2	a
+tamanco	2	a
+jaleco	2	a
+meião	2	a
+smoking	2	a
+chapéu-coco	2	a
+boina	2	a
+bandana	2	a
+munhequeira	2	a
+cachecol	2	a
+blazer	2	a
+cardigã	2	a
+parca	2	a
+corta-vento	2	a
+jaqueta bomber	2	a
+camisa social	2	a
+bata	2	a
+túnica	2	a
+collant	2	a
+calça de moletom	2	a
+calça cargo	2	a
+calça pantalona	2	a
+saia plissada	2	a
+saia rodada	2	a
+vestido longo	2	a
+tubinho	2	a
+macaquinho	2	a
+chambre	2	a
+robe	2	a
+sári	2	a
+xale	2	a
+estola	2	a
+pashmina	2	a
+echarpe	2	a
+prendedor de gravata	2	a
+cinta	2	a
+espartilho	2	a
+anágua	2	a
+cueca samba-canção	2	a
+cueca boxer	2	a
+meia soquete	2	a
+meia três-quartos	2	a
+mocassim	2	a
+sapato social	2	a
+scarpin	2	a
+sandália rasteira	2	a
+rasteirinha	2	a
+bota de cano longo	2	a
+bota de chuva	2	a
+botina	2	a
+alpargata	2	a
+sapatênis	2	a
+tênis de cano alto	2	a
+palmilha	2	a
+salto agulha	2	a
+bolsa tiracolo	2	a
+bolsa de mão	2	a
+porta-moedas	2	a
+necessaire	2	a
+chapéu panamá	2	a
+chapéu de pescador	2	a
+quepe	2	a
+boné de aba reta	2	a
+touca ninja	2	a
+máscara de dormir	2	a
+monóculo	2	a
+piercing	2	a
+argola	2	a
+brinco de pressão	2	a
+gargantilha	2	a
+anel de noivado	2	a
+tornozeleira	2	a
+bracelete	2	a
+medalhão	2	a
+coroa de flores	2	a
+grinalda	2	a
+arranjo de cabelo	2	a
+aplique	2	a
+trança postiça	2	a
+cílio postiço	2	a
+unha postiça	2	a
+lantejoula	2	a
+paetê	2	a
+miçanga	2	a
+renda	2	a
+bordado	2	a
+estampa	2	a
+listra	2	a
+poá	2	a
+oncinha	2	a
+suspensório	2	a
+coturno	2	a
+sobretudo	2	a
+colete	2	a
+cinturão	2	a
+colarinho	2	a
+elmo	2	a
+armadura	2	a
+# --- difícil ---
+frasqueira	3	a
+valise	3	a
+balaclava	3	a
+berloque	3	a
+relicário	3	a
+camafeu	3	a
+diadema	3	a
+polaina	3	a
+abotoadura	3	a
+casaca	3	a
+fraque	3	a
+redingote	3	a
+sobrecasaca	3	a
+gibão	3	a
+bombacha	3	a
+guaiaca	3	a
+chapéu de couro	3	a
+perneira	3	a
+espora	3	a
+jabô	3	a
+lapela	3	a
+botoeira	3	a
+ombreira	3	a
+bainha	3	a
+prega	3	a
+babado	3	a
+tomara que caia	3	a
+frente única	3	a
+decote	3	a
+gola rolê	3	a
+manga bufante	3	a
+manga morcego	3	a
+saiote	3	a
+crinolina	3	a
+corpete	3	a
+bustiê	3	a
+burca	3	a
+turbante	3	a
+kipá	3	a
+solidéu	3	a
+mitra	3	a
+sombreiro	3	a
+tricórnio	3	a
+bicorne	3	a
+cota de malha	3	a
+toga	3	a
+beca	3	a
+capelo	3	a
+batina	3	a
+coldre	3	a
+cartucheira	3	a

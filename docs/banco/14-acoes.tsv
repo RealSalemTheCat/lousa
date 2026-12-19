@@ -1,0 +1,451 @@
+# --- fácil ---
+dormir	1	a
+correr	1	a
+pular	1	a
+nadar	1	a
+cantar	1	a
+dançar	1	a
+comer	1	a
+chorar	1	a
+rir	1	a
+ler	1	a
+escrever	1	a
+beijar	1	a
+andar	1	a
+caminhar	1	a
+sentar	1	a
+levantar	1	a
+deitar	1	a
+acordar	1	a
+sonhar	1	a
+beber	1	a
+mastigar	1	a
+engolir	1	a
+lamber	1	a
+morder	1	a
+cheirar	1	a
+tossir	1	a
+escovar os dentes	1	a
+pentear o cabelo	1	a
+tomar banho	1	a
+lavar as mãos	1	a
+lavar a louça	1	a
+varrer	1	a
+passar pano	1	a
+arrumar a cama	1	a
+guardar os brinquedos	1	a
+vestir	1	a
+calçar o sapato	1	a
+amarrar o cadarço	1	a
+abotoar	1	a
+fechar o zíper	1	a
+abrir a porta	1	a
+fechar a porta	1	a
+bater na porta	1	a
+tocar a campainha	1	a
+atender o telefone	1	a
+ligar a televisão	1	a
+mudar de canal	1	a
+tirar foto	1	a
+tirar selfie	1	a
+filmar	1	a
+gritar	1	a
+falar	1	a
+conversar	1	a
+ouvir	1	a
+olhar	1	a
+espiar	1	a
+apontar	1	a
+acenar	1	a
+dar tchau	1	a
+cumprimentar	1	a
+apertar a mão	1	a
+bater palmas	1	a
+estalar a língua	1	a
+fazer cócegas	1	a
+fazer carinho	1	a
+mandar beijo	1	a
+piscar o olho	1	a
+sorrir	1	a
+gargalhar	1	a
+chorar de rir	1	a
+ficar bravo	1	a
+ficar com medo	1	a
+se assustar	1	a
+tremer de frio	1	a
+suar	1	a
+cochilar	1	a
+coçar a cabeça	1	a
+coçar as costas	1	a
+pensar	1	a
+contar até dez	1	a
+ler um livro	1	a
+escrever uma carta	1	a
+colorir	1	a
+pintar	1	a
+recortar	1	a
+dobrar	1	a
+amassar	1	a
+rasgar	1	a
+jogar fora	1	a
+pegar	1	a
+soltar	1	a
+chutar	1	a
+agarrar	1	a
+defender	1	a
+correr de costas	1	a
+pular num pé só	1	a
+saltar	1	a
+rolar	1	a
+girar	1	a
+cair	1	a
+subir a escada	1	a
+descer a escada	1	a
+subir na árvore	1	a
+balançar	1	a
+escorregar	1	a
+boiar	1	a
+surfar	1	a
+andar de bicicleta	1	a
+andar de skate	1	a
+patinar	1	a
+pedalar	1	a
+dirigir	1	a
+buzinar	1	a
+voar	1	a
+remar	1	a
+plantar	1	a
+regar as plantas	1	a
+cavar	1	a
+construir	1	a
+martelar	1	a
+serrar	1	a
+pintar a parede	1	a
+lavar o carro	1	a
+passear com o cachorro	1	a
+dar comida ao gato	1	a
+alimentar os peixes	1	a
+andar a cavalo	1	a
+fritar ovo	1	a
+fazer bolo	1	a
+mexer a panela	1	a
+provar a comida	1	a
+assoprar	1	a
+soprar as velas	1	a
+cantar parabéns	1	a
+abrir presente	1	a
+encher balão	1	a
+estourar balão	1	a
+soltar pipa	1	a
+fazer bolha de sabão	1	a
+brincar de casinha	1	a
+brincar de boneca	1	a
+brincar de carrinho	1	a
+jogar videogame	1	a
+jogar bola	1	a
+jogar cartas	1	a
+rolar o dado	1	a
+pular corda	1	a
+pular elástico	1	a
+brincar de roda	1	a
+contar piada	1	a
+contar história	1	a
+trocar fralda	1	a
+dar mamadeira	1	a
+passear	1	a
+viajar	1	a
+fazer as malas	1	a
+acampar	1	a
+fazer fogueira	1	a
+tomar sol	1	a
+passar protetor solar	1	a
+fazer castelo de areia	1	a
+enterrar na areia	1	a
+pular onda	1	a
+soltar fogos	1	a
+rodar o bambolê	1	a
+girar o pião	1	a
+tirar par ou ímpar	1	a
+fazer coração com as mãos	1	a
+dar joinha	1	a
+ajoelhar	1	a
+levantar a mão	1	a
+apagar a lousa	1	a
+tirar cara ou coroa	1	a
+espirrar	1	a
+bocejar	1	a
+assobiar	1	a
+abraçar	1	a
+cozinhar	1	a
+pescar	1	a
+desenhar	1	a
+tropeçar	1	a
+piscar	1	a
+roncar	1	a
+mergulhar	1	a
+escalar	1	a
+soluçar	1	a
+costurar	1	a
+equilibrar	1	a
+fazer careta	1	a
+dar cambalhota	1	a
+estalar os dedos	1	a
+fazer xixi na cama	1	a
+colar na prova	1	a
+fazer um brinde	1	a
+procurar	1	a
+esquecer	1	a
+adivinhar	1	a
+mentir	1	a
+fingir	1	a
+fugir	1	a
+consertar	1	a
+derrubar	1	a
+assinar	1	a
+# --- normal ---
+assoar o nariz	2	a
+sussurrar	2	a
+fazer cafuné	2	a
+fazer bico	2	a
+emburrar	2	a
+espreguiçar	2	a
+sonambular	2	a
+roer as unhas	2	a
+arremessar	2	a
+rebater	2	a
+quicar a bola	2	a
+driblar	2	a
+saltitar	2	a
+engatinhar	2	a
+rastejar	2	a
+rodopiar	2	a
+frear	2	a
+estacionar	2	a
+pilotar avião	2	a
+ordenhar a vaca	2	a
+embrulhar presente	2	a
+embaralhar	2	a
+fazer pose	2	a
+desfilar	2	a
+ninar	2	a
+embalar o bebê	2	a
+montar barraca	2	a
+assar marshmallow	2	a
+catar conchas	2	a
+alongar	2	a
+aquecer	2	a
+fazer flexão	2	a
+fazer abdominal	2	a
+polichinelo	2	a
+agachar	2	a
+dar estrelinha	2	a
+plantar bananeira	2	a
+fazer ponte	2	a
+dar mortal	2	a
+fazer espacate	2	a
+rebolar	2	a
+sambar	2	a
+fazer o passinho	2	a
+dançar quadrilha	2	a
+bater cabeça	2	a
+tocar violão	2	a
+tocar bateria	2	a
+tocar piano	2	a
+assobiar música	2	a
+beatbox	2	a
+latir	2	a
+miar	2	a
+mugir	2	a
+relinchar	2	a
+rugir	2	a
+uivar	2	a
+coaxar	2	a
+cacarejar	2	a
+piar	2	a
+zumbir	2	a
+rosnar	2	a
+ciscar	2	a
+andar como pinguim	2	a
+pular como sapo	2	a
+se esconder	2	a
+perseguir	2	a
+prender	2	a
+amarrar	2	a
+dar nó	2	a
+bordar	2	a
+desmontar	2	a
+montar quebra-cabeça	2	a
+empilhar	2	a
+equilibrar um prato	2	a
+engolir espada	2	a
+cuspir fogo	2	a
+fazer mágica	2	a
+tirar coelho da cartola	2	a
+fazer mímica	2	a
+desmaiar	2	a
+fingir de morto	2	a
+escorregar na casca de banana	2	a
+bater a cabeça	2	a
+torcer o pé	2	a
+mancar	2	a
+enfaixar	2	a
+fazer curativo	2	a
+tomar remédio	2	a
+tomar vacina	2	a
+medir a febre	2	a
+ir ao médico	2	a
+escovar o cachorro	2	a
+dar banho no cachorro	2	a
+botar ovo	2	a
+construir ninho	2	a
+hibernar	2	a
+afiar	2	a
+apontar o lápis	2	a
+apagar	2	a
+sublinhar	2	a
+carimbar	2	a
+digitar	2	a
+mandar mensagem	2	a
+gravar áudio	2	a
+fazer chamada de vídeo	2	a
+carregar o celular	2	a
+tirar print	2	a
+postar foto	2	a
+maquiar	2	a
+passar batom	2	a
+pintar as unhas	2	a
+fazer a barba	2	a
+cortar o cabelo	2	a
+fazer trança	2	a
+alisar o cabelo	2	a
+secar o cabelo	2	a
+passar roupa	2	a
+estender a roupa	2	a
+dobrar roupa	2	a
+pregar botão	2	a
+lavar roupa	2	a
+torcer a roupa	2	a
+tirar o pó	2	a
+aspirar	2	a
+esfregar	2	a
+secar a louça	2	a
+pôr a mesa	2	a
+tirar a mesa	2	a
+servir	2	a
+brindar	2	a
+fazer churrasco	2	a
+virar a carne	2	a
+amassar pão	2	a
+rechear	2	a
+temperar	2	a
+picar cebola	2	a
+chorar cortando cebola	2	a
+descascar	2	a
+ralar	2	a
+espremer	2	a
+passar café	2	a
+bater vitamina	2	a
+fazer pipoca	2	a
+estourar pipoca	2	a
+abrir lata	2	a
+abrir garrafa	2	a
+trocar lâmpada	2	a
+pregar quadro	2	a
+furar parede	2	a
+levar bronca	2	a
+pedir desculpa	2	a
+fazer as pazes	2	a
+fazer fila	2	a
+furar fila	2	a
+pegar ônibus	2	a
+dar sinal	2	a
+pedir carona	2	a
+pegar táxi	2	a
+chamar o garçom	2	a
+pagar a conta	2	a
+pedir pizza	2	a
+fazer compras	2	a
+empurrar carrinho	2	a
+pesar fruta	2	a
+dar troco	2	a
+contar dinheiro	2	a
+guardar no cofrinho	2	a
+cochichar	2	a
+gaguejar	2	a
+tricotar	2	a
+malabarismo	2	a
+estourar bombinha	2	a
+depilar	2	a
+rezar o terço	2	a
+puxar o saco	2	a
+tirar a roupa	2	a
+abrir o vinho	2	a
+tomar um porre	2	a
+disfarçar	2	a
+espionar	2	a
+soletrar	2	a
+decorar	2	a
+# --- difícil ---
+valsar	3	a
+sapatear	3	a
+reger orquestra	3	a
+hipnotizar	3	a
+tosar	3	a
+chocar ovo	3	a
+migrar	3	a
+trocar de pele	3	a
+ferroar	3	a
+encerar	3	a
+enxaguar	3	a
+sovar massa	3	a
+abrir massa	3	a
+coar café	3	a
+desentupir pia	3	a
+pechinchar	3	a
+levitar	3	a
+teletransportar	3	a
+fazer origami	3	a
+fazer crochê	3	a
+tecer	3	a
+fiar	3	a
+entalhar	3	a
+esculpir	3	a
+modelar argila	3	a
+soprar vidro	3	a
+forjar	3	a
+ferrar cavalo	3	a
+laçar boi	3	a
+peneirar	3	a
+debulhar milho	3	a
+moer café	3	a
+defumar	3	a
+pisar uva	3	a
+tosquiar ovelha	3	a
+pular fogueira	3	a
+equilibrar na corda bamba	3	a
+andar de perna de pau	3	a
+andar de monociclo	3	a
+dançar break	3	a
+fazer rapel	3	a
+saltar de paraquedas	3	a
+mergulhar de snorkel	3	a
+remar contra a maré	3	a
+dar braçada	3	a
+fazer pirueta	3	a
+enrolar a linha da pipa	3	a
+aparar pipa	3	a
+fazer pipa	3	a
+colecionar figurinhas	3	a
+trocar figurinhas	3	a
+bater figurinha	3	a
+fazer queda de braço	3	a
+fazer guerra de dedão	3	a
+brincar de adoleta	3	a
+fazer sinal de paz	3	a
+bater continência	3	a
+fazer reverência	3	a
+fazer serenata	3	a
+declamar poesia	3	a
+discursar	3	a
+recitar	3	a
+fazer chamada	3	a

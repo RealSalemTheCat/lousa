@@ -1,0 +1,264 @@
+# --- fácil ---
+sol	1	a
+lua	1	a
+chuva	1	a
+estrela	1	a
+mar	1	a
+rio	1	a
+nuvem	1	a
+vento	1	a
+neve	1	a
+montanha	1	a
+fogo	1	a
+céu	1	a
+terra	1	a
+planeta	1	a
+lua cheia	1	a
+lua minguante	1	a
+meia-lua	1	a
+pôr do sol	1	a
+nascer do sol	1	a
+dia	1	a
+noite	1	a
+sombra	1	a
+luz do sol	1	a
+raio de sol	1	a
+calor	1	a
+frio	1	a
+garoa	1	a
+chuvisco	1	a
+temporal	1	a
+enchente	1	a
+poça d'água	1	a
+lama	1	a
+barro	1	a
+areia	1	a
+pedra	1	a
+rocha	1	a
+pedregulho	1	a
+morro	1	a
+colina	1	a
+vale	1	a
+planície	1	a
+campo	1	a
+pasto	1	a
+gramado	1	a
+bosque	1	a
+selva	1	a
+mata	1	a
+oceano	1	a
+onda	1	a
+maré	1	a
+concha	1	a
+recife	1	a
+lagoa	1	a
+riacho	1	a
+córrego	1	a
+fonte	1	a
+poço	1	a
+gota de chuva	1	a
+orvalho	1	a
+gelo	1	a
+iceberg	1	a
+floco de neve	1	a
+boneco de neve	1	a
+tornado	1	a
+redemoinho	1	a
+ventania	1	a
+brisa	1	a
+raio	1	a
+trovoada	1	a
+nuvem de chuva	1	a
+nevoeiro	1	a
+fumaça	1	a
+faísca	1	a
+brasa	1	a
+chama	1	a
+lava	1	a
+cinza	1	a
+estrela cadente	1	a
+galáxia	1	a
+universo	1	a
+espaço	1	a
+lua nova	1	a
+primavera	1	a
+verão	1	a
+outono	1	a
+inverno	1	a
+estação do ano	1	a
+toca	1	a
+ninho	1	a
+colmeia	1	a
+formigueiro	1	a
+teia de aranha	1	a
+casulo	1	a
+pedra preciosa	1	a
+diamante	1	a
+ouro	1	a
+prata	1	a
+cristal	1	a
+fóssil	1	a
+meteoro	1	a
+arco-íris	1	a
+vulcão	1	a
+cachoeira	1	a
+trovão	1	a
+relâmpago	1	a
+deserto	1	a
+floresta	1	a
+ilha	1	a
+terremoto	1	a
+tempestade	1	a
+lago	1	a
+caverna	1	a
+furacão	1	a
+cometa	1	a
+neblina	1	a
+areia movediça	1	a
+fogueira	1	a
+pedra de gelo	1	a
+céu estrelado	1	a
+seca	1	a
+gravidade	1	a
+petróleo	1	a
+# --- normal ---
+constelação	2	a
+buraco negro	2	a
+estalactite	2	a
+asteroide	2	a
+cratera	2	a
+baía	2	a
+enseada	2	a
+golfo	2	a
+delta	2	a
+foz	2	a
+nascente	2	a
+afluente	2	a
+cânion	2	a
+desfiladeiro	2	a
+penhasco	2	a
+cordilheira	2	a
+planalto	2	a
+duna	2	a
+oásis	2	a
+savana	2	a
+cerrado	2	a
+caatinga	2	a
+pantanal	2	a
+pampa	2	a
+mangue	2	a
+brejo	2	a
+pântano	2	a
+avalanche	2	a
+deslizamento	2	a
+erosão	2	a
+enxurrada	2	a
+alagamento	2	a
+incêndio florestal	2	a
+onda de calor	2	a
+frente fria	2	a
+geada	2	a
+nevasca	2	a
+tromba-d'água	2	a
+ciclone	2	a
+tufão	2	a
+vendaval	2	a
+ressaca do mar	2	a
+tsunami	2	a
+correnteza	2	a
+fonte termal	2	a
+olho-d'água	2	a
+cascata	2	a
+corredeira	2	a
+gruta	2	a
+cupinzeiro	2	a
+lua crescente	2	a
+lua de sangue	2	a
+superlua	2	a
+eclipse solar	2	a
+eclipse lunar	2	a
+fase da lua	2	a
+maré alta	2	a
+maré baixa	2	a
+atmosfera	2	a
+camada de ozônio	2	a
+aquecimento global	2	a
+poluição	2	a
+reciclagem	2	a
+chuva ácida	2	a
+mineral	2	a
+quartzo	2	a
+ametista	2	a
+esmeralda	2	a
+rubi	2	a
+safira	2	a
+granito	2	a
+mármore	2	a
+argila	2	a
+carvão	2	a
+pepita	2	a
+cristal de rocha	2	a
+magma	2	a
+fenda	2	a
+eclipse	2	a
+maremoto	2	a
+geleira	2	a
+granizo	2	a
+manguezal	2	a
+pico	2	a
+cume	2	a
+encosta	2	a
+recife de coral	2	a
+banco de areia	2	a
+salina	2	a
+calota polar	2	a
+miragem	2	a
+chuva de meteoros	2	a
+opala	2	a
+âmbar	2	a
+jade	2	a
+pirita	2	a
+chapada	2	a
+órbita	2	a
+# --- difícil ---
+arquipélago	3	a
+península	3	a
+falésia	3	a
+restinga	3	a
+gêiser	3	a
+estalagmite	3	a
+tundra	3	a
+taiga	3	a
+várzea	3	a
+atol	3	a
+fiorde	3	a
+monção	3	a
+lençol freático	3	a
+solstício	3	a
+equinócio	3	a
+nebulosa	3	a
+supernova	3	a
+fotossíntese	3	a
+evaporação	3	a
+topázio	3	a
+turmalina	3	a
+ardósia	3	a
+calcário	3	a
+sal-gema	3	a
+geodo	3	a
+placa tectônica	3	a
+aurora boreal	3	a
+pororoca	3	a
+aluvião	3	a
+monólito	3	a
+corrente marítima	3	a
+fossa abissal	3	a
+sol da meia-noite	3	a
+cúmulo-nimbo	3	a
+cinturão de asteroides	3	a
+exoplaneta	3	a
+mancha solar	3	a
+obsidiana	3	a
+pedra-pomes	3	a
+ágata	3	a
+lápis-lazúli	3	a

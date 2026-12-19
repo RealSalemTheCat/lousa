@@ -1,0 +1,223 @@
+# --- fácil ---
+alegria	1	a
+tristeza	1	a
+raiva	1	a
+medo	1	a
+susto	1	a
+nojo	1	a
+surpresa	1	a
+vergonha	1	a
+saudade	1	a
+ciúme	1	a
+inveja	1	a
+amor	1	a
+paixão	1	a
+ódio	1	a
+preguiça	1	a
+cansaço	1	a
+sono	1	a
+fome	1	a
+sede	1	a
+frio na barriga	1	a
+dor de barriga	1	a
+dor de cabeça	1	a
+dor de dente	1	a
+coceira	1	a
+tédio	1	a
+ansiedade	1	a
+nervosismo	1	a
+estresse	1	a
+alívio	1	a
+orgulho	1	a
+culpa	1	a
+arrependimento	1	a
+esperança	1	a
+felicidade	1	a
+carinho	1	a
+timidez	1	a
+empolgação	1	a
+euforia	1	a
+animação	1	a
+desânimo	1	a
+mau humor	1	a
+bom humor	1	a
+cara feia	1	a
+cara de sono	1	a
+cara de pau	1	a
+cara de nojo	1	a
+cara de bravo	1	a
+cara de choro	1	a
+cara de anjo	1	a
+cara de paisagem	1	a
+olhar apaixonado	1	a
+sorriso amarelo	1	a
+gargalhada	1	a
+choro	1	a
+beicinho	1	a
+birra	1	a
+chilique	1	a
+piti	1	a
+ataque de riso	1	a
+crise de choro	1	a
+pânico	1	a
+pavor	1	a
+desespero	1	a
+coração partido	1	a
+amor à primeira vista	1	a
+mico	1	a
+gafe	1	a
+tontura	1	a
+enjoo	1	a
+ressaca	1	a
+fome de leão	1	a
+preguiça de segunda-feira	1	a
+risada	1	a
+careta de limão	1	a
+cara de culpado	1	a
+cara de inocente	1	a
+olhos brilhando	1	a
+queixo caído	1	a
+mão na testa	1	a
+dedo na boca	1	a
+cruzar os braços	1	a
+bater o pé	1	a
+revirar os olhos	1	a
+sorriso de orelha a orelha	1	a
+# --- normal ---
+dor de cotovelo	2	a
+vergonha alheia	2	a
+nervos à flor da pele	2	a
+melancolia	2	a
+nostalgia	2	a
+angústia	2	a
+aflição	2	a
+agonia	2	a
+apreensão	2	a
+impaciência	2	a
+irritação	2	a
+frustração	2	a
+decepção	2	a
+indignação	2	a
+revolta	2	a
+ressentimento	2	a
+rancor	2	a
+mágoa	2	a
+remorso	2	a
+compaixão	2	a
+pena	2	a
+ternura	2	a
+admiração	2	a
+gratidão	2	a
+confiança	2	a
+desconfiança	2	a
+insegurança	2	a
+autoestima	2	a
+vaidade	2	a
+teimosia	2	a
+curiosidade	2	a
+espanto	2	a
+assombro	2	a
+perplexidade	2	a
+encabulado	2	a
+constrangimento	2	a
+frio na espinha	2	a
+nó na garganta	2	a
+borboletas no estômago	2	a
+aperto no peito	2	a
+coração acelerado	2	a
+suor frio	2	a
+mãos tremendo	2	a
+pernas bambas	2	a
+branco na prova	2	a
+crise de riso	2	a
+riso nervoso	2	a
+choro de alegria	2	a
+lágrimas de crocodilo	2	a
+fazer cena	2	a
+fazer drama	2	a
+fazer charme	2	a
+fazer manha	2	a
+fazer doce	2	a
+fazer pirraça	2	a
+ficar emburrado	2	a
+ficar sem graça	2	a
+ficar vermelho	2	a
+ficar roxo de raiva	2	a
+ficar boquiaberto	2	a
+olho gordo	2	a
+olho comprido	2	a
+rabugento	2	a
+encantado	2	a
+deslumbrado	2	a
+furioso	2	a
+contente	2	a
+radiante	2	a
+satisfeito	2	a
+preocupado	2	a
+chateado	2	a
+carente	2	a
+ranço	2	a
+deboche	2	a
+ironia	2	a
+sarcasmo	2	a
+arrogância	2	a
+humildade	2	a
+luto	2	a
+fobia	2	a
+claustrofobia	2	a
+engolir sapo	2	a
+pisar em ovos	2	a
+estar nas nuvens	2	a
+dar um branco	2	a
+ficar uma fera	2	a
+morrer de rir	2	a
+morrer de vergonha	2	a
+morrer de medo	2	a
+# --- difícil ---
+êxtase	3	a
+catarse	3	a
+epifania	3	a
+melindre	3	a
+desdém	3	a
+menosprezo	3	a
+escárnio	3	a
+cinismo	3	a
+soberba	3	a
+presunção	3	a
+modéstia	3	a
+resignação	3	a
+conformismo	3	a
+apatia	3	a
+letargia	3	a
+torpor	3	a
+abatimento	3	a
+prostração	3	a
+desalento	3	a
+consternação	3	a
+pesar	3	a
+comoção	3	a
+enlevo	3	a
+devaneio	3	a
+fascínio	3	a
+estupefação	3	a
+ojeriza	3	a
+repulsa	3	a
+asco	3	a
+aversão	3	a
+aracnofobia	3	a
+acrofobia	3	a
+crise existencial	3	a
+saudosismo	3	a
+banzo	3	a
+chorar as pitangas	3	a
+ficar com a pulga atrás da orelha	3	a
+ter um troço	3	a
+perder as estribeiras	3	a
+soltar os cachorros	3	a
+fazer tempestade em copo d'água	3	a
+estar com a cabeça quente	3	a
+ter um treco	3	a
+ficar de cara	3	a
+ficar de bode	3	a
+chorar rios	3	a
+sorrir de canto	3	a

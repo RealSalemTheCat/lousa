@@ -1,0 +1,456 @@
+# --- fácil ---
+pizza	1	a
+hambúrguer	1	a
+pipoca	1	a
+sorvete	1	a
+bolo	1	a
+pão	1	a
+arroz	1	a
+feijão	1	a
+macarrão	1	a
+ovo	1	a
+leite	1	a
+café	1	a
+suco	1	a
+chocolate	1	a
+biscoito	1	a
+queijo	1	a
+água	1	a
+refrigerante	1	a
+achocolatado	1	a
+iogurte	1	a
+manteiga	1	a
+requeijão	1	a
+presunto	1	a
+salsicha	1	a
+linguiça	1	a
+bife	1	a
+frango	1	a
+carne	1	a
+peixe frito	1	a
+batata frita	1	a
+purê de batata	1	a
+salada	1	a
+sopa	1	a
+sanduíche	1	a
+misto-quente	1	a
+torrada	1	a
+pão francês	1	a
+pão de forma	1	a
+pão doce	1	a
+bolacha recheada	1	a
+salgadinho	1	a
+bala	1	a
+pirulito	1	a
+chiclete	1	a
+jujuba	1	a
+algodão-doce	1	a
+maçã do amor	1	a
+cupcake	1	a
+rosquinha	1	a
+sonho	1	a
+brownie	1	a
+gelatina	1	a
+mingau	1	a
+vitamina	1	a
+limonada	1	a
+chá	1	a
+chocolate quente	1	a
+leite com chocolate	1	a
+ovo frito	1	a
+ovo cozido	1	a
+ovo de páscoa	1	a
+bolo de chocolate	1	a
+bolo de cenoura	1	a
+bolo de aniversário	1	a
+torta	1	a
+pizza de calabresa	1	a
+empada	1	a
+enroladinho de salsicha	1	a
+espaguete	1	a
+almôndega	1	a
+estrogonofe	1	a
+arroz doce	1	a
+farofa	1	a
+mel	1	a
+açúcar	1	a
+sal	1	a
+geleia	1	a
+doce de leite	1	a
+leite condensado	1	a
+chantili	1	a
+picolé	1	a
+sorvete de casquinha	1	a
+milho cozido	1	a
+batata assada	1	a
+frango assado	1	a
+peixe assado	1	a
+carne moída	1	a
+ketchup	1	a
+maionese	1	a
+mostarda	1	a
+azeite	1	a
+farinha	1	a
+cereal	1	a
+panetone	1	a
+chocotone	1	a
+paçoca	1	a
+pé de moleque	1	a
+cocada	1	a
+beijinho	1	a
+bombom	1	a
+trufa	1	a
+barra de chocolate	1	a
+sanduíche natural	1	a
+lámen	1	a
+sushi	1	a
+pastel de feira	1	a
+água de coco	1	a
+suco de laranja	1	a
+leite de vaca	1	a
+queijo ralado	1	a
+mortadela	1	a
+bacon	1	a
+espetinho	1	a
+ovo mexido	1	a
+bolo de fubá	1	a
+pavê	1	a
+torta de limão	1	a
+sorvete de morango	1	a
+chocolate branco	1	a
+granulado	1	a
+marshmallow	1	a
+pão de mel	1	a
+pipoca doce	1	a
+churros	1	a
+waffle	1	a
+bolinho de chuva	1	a
+pastel de vento	1	a
+pizza doce	1	a
+refresco	1	a
+sopa de letrinhas	1	a
+bolinho de arroz	1	a
+pastel de queijo	1	a
+taco	1	a
+panqueca americana	1	a
+rabanada	1	a
+bolo formigueiro	1	a
+sorvete de flocos	1	a
+banana split	1	a
+açaí na tigela	1	a
+chá gelado	1	a
+café com leite	1	a
+chocolate em pó	1	a
+leite em pó	1	a
+creme de leite	1	a
+peru de natal	1	a
+molho de tomate	1	a
+goiabada	1	a
+croissant	1	a
+bisnaguinha	1	a
+rosca	1	a
+sorvete de massa	1	a
+raspadinha	1	a
+geladinho	1	a
+sacolé	1	a
+brigadeiro	1	a
+coxinha	1	a
+pastel	1	a
+lasanha	1	a
+panqueca	1	a
+pudim	1	a
+churrasco	1	a
+cachorro-quente	1	a
+milk-shake	1	a
+cerveja	1	a
+chope	1	a
+vinho	1	a
+cachaça	1	a
+caipirinha	1	a
+champanhe	1	a
+vodca	1	a
+uísque	1	a
+drinque	1	a
+# --- normal ---
+mel de engenho	2	a
+esfirra	2	a
+quibe	2	a
+vinagre	2	a
+fubá	2	a
+aveia	2	a
+granola	2	a
+nhoque	2	a
+ravióli	2	a
+temaki	2	a
+yakisoba	2	a
+caldo de cana	2	a
+salame	2	a
+picanha	2	a
+coração de galinha	2	a
+polenta	2	a
+pirão	2	a
+cuscuz de milho	2	a
+bolo de pote	2	a
+mousse	2	a
+sagu	2	a
+merengue	2	a
+suspiro	2	a
+confeito	2	a
+biscoito de polvilho	2	a
+crepe	2	a
+petit gâteau	2	a
+cheesecake	2	a
+rocambole	2	a
+cocada preta	2	a
+feijoada	2	a
+tapioca	2	a
+açaí	2	a
+pão de queijo	2	a
+omelete	2	a
+feijão tropeiro	2	a
+arroz carreteiro	2	a
+galinhada	2	a
+frango com quiabo	2	a
+carne de sol	2	a
+carne-seca	2	a
+charque	2	a
+paçoca de carne	2	a
+virado à paulista	2	a
+bife à parmegiana	2	a
+filé à milanesa	2	a
+frango à passarinho	2	a
+picadinho	2	a
+rabada	2	a
+dobradinha	2	a
+buchada	2	a
+sarapatel	2	a
+mocotó	2	a
+caldo verde	2	a
+canja	2	a
+creme de milho	2	a
+bolinho de bacalhau	2	a
+quibe cru	2	a
+tabule	2	a
+homus	2	a
+falafel	2	a
+kebab	2	a
+burrito	2	a
+guacamole	2	a
+risoto	2	a
+paella	2	a
+fondue	2	a
+quiche	2	a
+suflê	2	a
+bolo de rolo	2	a
+bolo-de-noiva	2	a
+bolo prestígio	2	a
+torta holandesa	2	a
+pavlova	2	a
+tiramisu	2	a
+cannoli	2	a
+sundae	2	a
+vitamina de abacate	2	a
+mate	2	a
+chimarrão	2	a
+tereré	2	a
+garapa	2	a
+guaraná natural	2	a
+suco verde	2	a
+chá de camomila	2	a
+cappuccino	2	a
+pingado	2	a
+expresso	2	a
+nata	2	a
+coalhada	2	a
+queijo coalho	2	a
+queijo minas	2	a
+queijo prato	2	a
+muçarela	2	a
+parmesão	2	a
+provolone	2	a
+ricota	2	a
+gorgonzola	2	a
+cream cheese	2	a
+peito de peru	2	a
+lombo	2	a
+pernil	2	a
+tender	2	a
+leitão à pururuca	2	a
+fraldinha	2	a
+alcatra	2	a
+maminha	2	a
+contrafilé	2	a
+filé-mignon	2	a
+linguiça toscana	2	a
+torresmo	2	a
+pururuca	2	a
+farofa de ovo	2	a
+molho branco	2	a
+molho pesto	2	a
+molho shoyu	2	a
+vinagrete	2	a
+pimenta-do-reino	2	a
+cravo	2	a
+noz-moscada	2	a
+colorau	2	a
+açafrão	2	a
+cominho	2	a
+orégano	2	a
+louro	2	a
+fermento	2	a
+polvilho	2	a
+goma de tapioca	2	a
+amido de milho	2	a
+melado	2	a
+açúcar mascavo	2	a
+doce de abóbora	2	a
+marmelada	2	a
+bananada	2	a
+cajuzinho	2	a
+olho de sogra	2	a
+bem-casado	2	a
+brigadeiro de colher	2	a
+quentão	2	a
+arroz de leite	2	a
+curau	2	a
+munguzá	2	a
+pão de batata	2	a
+pão sírio	2	a
+pão italiano	2	a
+baguete	2	a
+broa de milho	2	a
+biscoito de maizena	2	a
+sequilho	2	a
+bolacha maria	2	a
+wafer	2	a
+frapê	2	a
+angu	2	a
+carpaccio	2	a
+ceviche	2	a
+bruschetta	2	a
+focaccia	2	a
+brioche	2	a
+profiterole	2	a
+macaron	2	a
+mil-folhas	2	a
+sashimi	2	a
+guioza	2	a
+harumaki	2	a
+rolinho primavera	2	a
+frango xadrez	2	a
+tofu	2	a
+charuto de repolho	2	a
+kafta	2	a
+shawarma	2	a
+carne de panela	2	a
+acarajé	2	a
+moqueca	2	a
+quindim	2	a
+cuscuz	2	a
+canjica	2	a
+pamonha	2	a
+rapadura	2	a
+baião de dois	2	a
+escondidinho	2	a
+espumante	2	a
+tequila	2	a
+rum	2	a
+gim	2	a
+licor	2	a
+conhaque	2	a
+saquê	2	a
+sangria	2	a
+batida de coco	2	a
+vinho quente	2	a
+cerveja artesanal	2	a
+caipiroska	2	a
+coquetel	2	a
+vinho branco	2	a
+vinho tinto	2	a
+# --- difícil ---
+mané-pelado	3	a
+vatapá	3	a
+tacacá	3	a
+maniçoba	3	a
+pato no tucupi	3	a
+tucupi	3	a
+jambu	3	a
+caruru	3	a
+bobó de camarão	3	a
+abará	3	a
+xinxim de galinha	3	a
+cocada baiana	3	a
+arroz de cuxá	3	a
+sururu	3	a
+caranguejada	3	a
+peixada	3	a
+caldeirada	3	a
+mojica	3	a
+moqueca capixaba	3	a
+torta capixaba	3	a
+barreado	3	a
+arroz com pequi	3	a
+empadão goiano	3	a
+chipa	3	a
+sopa paraguaia	3	a
+entrevero	3	a
+strudel	3	a
+chucrute	3	a
+sagu de vinho	3	a
+ambrosia	3	a
+papo de anjo	3	a
+baba de moça	3	a
+toucinho do céu	3	a
+fios de ovos	3	a
+pastel de belém	3	a
+bolo souza leão	3	a
+bolo de macaxeira	3	a
+cajuína	3	a
+aluá	3	a
+xerém	3	a
+quibebe	3	a
+cuscuz paulista	3	a
+virado de feijão	3	a
+afogado	3	a
+cuscuz marroquino	3	a
+gaspacho	3	a
+ratatouille	3	a
+goulash	3	a
+antepasto	3	a
+ciabatta	3	a
+éclair	3	a
+crème brûlée	3	a
+sorbet	3	a
+gelato	3	a
+kefir	3	a
+kombucha	3	a
+missoshiru	3	a
+chop suey	3	a
+dim sum	3	a
+wasabi	3	a
+babaganuche	3	a
+coalhada seca	3	a
+tahine	3	a
+polvilho azedo	3	a
+rapadura de leite	3	a
+alfenim	3	a
+puxa-puxa	3	a
+doce de buriti	3	a
+bala de coco	3	a
+quebra-queixo	3	a
+maria-mole	3	a
+sorvete de tapioca	3	a
+vaca atolada	3	a
+arrumadinho	3	a
+escaldado	3	a
+cabidela	3	a
+galinha de cabidela	3	a
+sarrabulho	3	a
+feijão-verde	3	a
+paçoca de pilão	3	a
+matambre	3	a
+mojito	3	a
+absinto	3	a
+hidromel	3	a
+rabo de galo	3	a
+licor de jenipapo	3	a

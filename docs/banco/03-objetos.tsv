@@ -1,0 +1,638 @@
+# --- fácil ---
+cama	1	a
+mesa	1	a
+cadeira	1	a
+sofá	1	a
+geladeira	1	a
+televisão	1	a
+espelho	1	a
+travesseiro	1	a
+lâmpada	1	a
+porta	1	a
+janela	1	a
+colher	1	a
+garfo	1	a
+copo	1	a
+prato	1	a
+faca	1	a
+xícara	1	a
+caneca	1	a
+tigela	1	a
+jarra	1	a
+garrafa	1	a
+chaleira	1	a
+bule	1	a
+frigideira	1	a
+forno	1	a
+fogão	1	a
+pia	1	a
+torneira	1	a
+privada	1	a
+chuveiro	1	a
+banheira	1	a
+sabonete	1	a
+xampu	1	a
+pasta de dente	1	a
+papel higiênico	1	a
+pente	1	a
+escova de cabelo	1	a
+secador de cabelo	1	a
+toalha de rosto	1	a
+cobertor	1	a
+lençol	1	a
+edredom	1	a
+almofada	1	a
+colchão	1	a
+beliche	1	a
+berço	1	a
+armário	1	a
+gaveta	1	a
+estante	1	a
+prateleira	1	a
+cômoda	1	a
+criado-mudo	1	a
+poltrona	1	a
+banquinho	1	a
+rede	1	a
+relógio de parede	1	a
+quadro	1	a
+porta-retrato	1	a
+vaso	1	a
+vaso de flor	1	a
+vela	1	a
+telefone	1	a
+celular	1	a
+computador	1	a
+notebook	1	a
+impressora	1	a
+rádio	1	a
+caixa de som	1	a
+fone de ouvido	1	a
+videogame	1	a
+controle de videogame	1	a
+tomada	1	a
+interruptor	1	a
+pilha	1	a
+carregador	1	a
+campainha	1	a
+chave de casa	1	a
+fechadura	1	a
+maçaneta	1	a
+cadeado	1	a
+lixeira	1	a
+saco de lixo	1	a
+balde	1	a
+rodo	1	a
+pano de chão	1	a
+esponja	1	a
+detergente	1	a
+sabão em pó	1	a
+máquina de lavar	1	a
+pregador	1	a
+cesto de roupa	1	a
+tábua de passar	1	a
+aspirador de pó	1	a
+pá de lixo	1	a
+ventilador de teto	1	a
+ar-condicionado	1	a
+aquecedor	1	a
+guarda-sol	1	a
+cofrinho	1	a
+caixa de brinquedo	1	a
+brinquedo	1	a
+boneca	1	a
+ursinho de pelúcia	1	a
+livro	1	a
+caderno	1	a
+estojo	1	a
+calendário	1	a
+agenda	1	a
+envelope	1	a
+carta	1	a
+caixa de correio	1	a
+tapete de banheiro	1	a
+cortina de banho	1	a
+espelho de banheiro	1	a
+escova de roupa	1	a
+toalha de mesa	1	a
+guardanapo	1	a
+palito de dente	1	a
+canudo	1	a
+prato fundo	1	a
+pratinho	1	a
+bandeja	1	a
+garrafa térmica	1	a
+pote	1	a
+pote de biscoito	1	a
+marmita	1	a
+lancheira	1	a
+sanduicheira	1	a
+torradeira	1	a
+batedeira	1	a
+cafeteira	1	a
+panela de pressão	1	a
+forma de bolo	1	a
+rolo de massa	1	a
+abridor de lata	1	a
+abridor de garrafa	1	a
+fruteira	1	a
+mesa de centro	1	a
+sofá-cama	1	a
+cadeira de balanço	1	a
+antena	1	a
+controle do portão	1	a
+freezer	1	a
+bebedouro	1	a
+churrasqueira	1	a
+luva de cozinha	1	a
+colher de pau	1	a
+escorredor de macarrão	1	a
+tampa de panela	1	a
+taça	1	a
+baú	1	a
+cama de casal	1	a
+saco de dormir	1	a
+luminária	1	a
+pisca-pisca	1	a
+árvore de natal	1	a
+enfeite	1	a
+presépio	1	a
+sacola	1	a
+touca de banho	1	a
+balança de banheiro	1	a
+cotonete	1	a
+algodão	1	a
+cortador de unha	1	a
+fio dental	1	a
+perfume	1	a
+desodorante	1	a
+protetor solar	1	a
+batom	1	a
+esmalte	1	a
+ventilador	1	a
+controle remoto	1	a
+escova de dente	1	a
+guarda-roupa	1	a
+tapete	1	a
+cortina	1	a
+panela	1	a
+vassoura	1	a
+toalha	1	a
+despertador	1	a
+cabide	1	a
+varal	1	a
+ferro de passar	1	a
+cigarro	1	a
+charuto	1	a
+cachimbo	1	a
+maquiagem	1	a
+martelo	1	a
+tesoura	1	a
+prego	1	a
+régua	1	a
+lápis	1	a
+borracha	1	a
+chave	1	a
+cola	1	a
+pá	1	a
+ancinho	1	a
+rastelo	1	a
+foice	1	a
+machado	1	a
+serra	1	a
+serra elétrica	1	a
+chave inglesa	1	a
+chave de boca	1	a
+parafusadeira	1	a
+broca	1	a
+porca	1	a
+arruela	1	a
+fita métrica	1	a
+caneta	1	a
+marca-texto	1	a
+canetinha	1	a
+giz	1	a
+giz de cera	1	a
+lápis de cor	1	a
+apontador	1	a
+estilete	1	a
+compasso	1	a
+transferidor	1	a
+calculadora	1	a
+lupa	1	a
+ímã	1	a
+cola branca	1	a
+cola quente	1	a
+fita crepe	1	a
+barbante	1	a
+corda	1	a
+arame	1	a
+bomba de encher pneu	1	a
+macaco de carro	1	a
+estepe	1	a
+pneu	1	a
+extintor	1	a
+pincel de parede	1	a
+rolo de pintura	1	a
+bandeja de tinta	1	a
+lata de tinta	1	a
+tinta	1	a
+spray	1	a
+massinha de modelar	1	a
+clipe	1	a
+percevejo	1	a
+alfinete	1	a
+agulha	1	a
+carretel	1	a
+dedal	1	a
+cola bastão	1	a
+caixa de ferramentas	1	a
+fósforo	1	a
+isqueiro	1	a
+termômetro	1	a
+balança	1	a
+cronômetro	1	a
+bússola	1	a
+binóculo	1	a
+luneta	1	a
+telescópio	1	a
+microscópio	1	a
+tubo de ensaio	1	a
+megafone	1	a
+walkie-talkie	1	a
+pá de pedreiro	1	a
+colher de pedreiro	1	a
+cortador de grama	1	a
+lapiseira	1	a
+vara de pescar	1	a
+anzol	1	a
+isca	1	a
+armadilha	1	a
+ratoeira	1	a
+estilingue	1	a
+rede de borboleta	1	a
+carimbo	1	a
+serrote	1	a
+alicate	1	a
+chave de fenda	1	a
+furadeira	1	a
+parafuso	1	a
+trena	1	a
+pincel	1	a
+fita adesiva	1	a
+lanterna	1	a
+escada	1	a
+mangueira	1	a
+grampeador	1	a
+lixa	1	a
+carrinho de mão	1	a
+metro	1	a
+nível	1	a
+# --- normal ---
+lustre	2	a
+castiçal	2	a
+extensão	2	a
+secadora	2	a
+lava-louça	2	a
+espanador	2	a
+capacho	2	a
+jogo americano	2	a
+açucareiro	2	a
+saleiro	2	a
+assadeira	2	a
+espátula	2	a
+escumadeira	2	a
+porta-guardanapo	2	a
+mosquiteiro	2	a
+cortina blecaute	2	a
+persiana	2	a
+televisão de tubo	2	a
+liquidificador	2	a
+micro-ondas	2	a
+chaveiro	2	a
+frigobar	2	a
+coifa	2	a
+exaustor	2	a
+purificador de água	2	a
+filtro de barro	2	a
+filtro de água	2	a
+garrafão de água	2	a
+galão	2	a
+porta-temperos	2	a
+moedor de pimenta	2	a
+pilão	2	a
+socador de alho	2	a
+espremedor de laranja	2	a
+mixer	2	a
+panela de arroz	2	a
+airfryer	2	a
+fogareiro	2	a
+espeto	2	a
+grelha	2	a
+pegador de massa	2	a
+fouet	2	a
+batedor de ovos	2	a
+descascador	2	a
+fatiador	2	a
+cortador de pizza	2	a
+tábua de carne	2	a
+escorredor de louça	2	a
+coador de café	2	a
+leiteira	2	a
+cuscuzeira	2	a
+panela de barro	2	a
+caldeirão	2	a
+wok	2	a
+travessa	2	a
+sopeira	2	a
+molheira	2	a
+manteigueira	2	a
+queijeira	2	a
+boleira	2	a
+compoteira	2	a
+licoreira	2	a
+cálice	2	a
+porta-chaves	2	a
+cabideiro	2	a
+sapateira	2	a
+penteadeira	2	a
+arca	2	a
+biombo	2	a
+divã	2	a
+pufe	2	a
+recamier	2	a
+aparador	2	a
+buffet	2	a
+cristaleira	2	a
+escrivaninha	2	a
+mesa de cabeceira	2	a
+rack	2	a
+painel de televisão	2	a
+colchonete	2	a
+futon	2	a
+fronha	2	a
+colcha	2	a
+manta	2	a
+varão de cortina	2	a
+umidificador	2	a
+aromatizador	2	a
+incenso	2	a
+vela aromática	2	a
+luz noturna	2	a
+guirlanda	2	a
+porta-joias	2	a
+caixa de costura	2	a
+cesto de vime	2	a
+varal de chão	2	a
+tanque	2	a
+balde de gelo	2	a
+cooler	2	a
+filme plástico	2	a
+papel-alumínio	2	a
+olho mágico	2	a
+trinco	2	a
+ferrolho	2	a
+dobradiça	2	a
+rodapé	2	a
+soleira	2	a
+toldo	2	a
+caixa-d'água	2	a
+disjuntor	2	a
+hidrômetro	2	a
+saboneteira	2	a
+porta-escova	2	a
+toalheiro	2	a
+desentupidor	2	a
+bucha de banho	2	a
+tapete antiderrapante	2	a
+lixa de unha	2	a
+pinça	2	a
+barbeador	2	a
+enxaguante bucal	2	a
+moedor de café	2	a
+chaleira elétrica	2	a
+tacho	2	a
+caçarola	2	a
+funil	2	a
+ampulheta	2	a
+balança de cozinha	2	a
+borrifador	2	a
+regador	2	a
+gaveteiro	2	a
+closet	2	a
+ducha higiênica	2	a
+ralo	2	a
+vaso sanitário	2	a
+registro	2	a
+lareira	2	a
+candelabro	2	a
+lampião	2	a
+flanela	2	a
+estopa	2	a
+palha de aço	2	a
+sabão em barra	2	a
+lixeira de pedal	2	a
+abajur	2	a
+saca-rolhas	2	a
+ralador	2	a
+peneira	2	a
+interfone	2	a
+escorredor	2	a
+tranca	2	a
+narguilé	2	a
+barril de chope	2	a
+marreta	2	a
+talhadeira	2	a
+cinzel	2	a
+plaina	2	a
+serra circular	2	a
+esmerilhadeira	2	a
+lixadeira	2	a
+grampo	2	a
+prensa	2	a
+bigorna	2	a
+chave allen	2	a
+chave estrela	2	a
+chave de roda	2	a
+fio de prumo	2	a
+broxa	2	a
+trincha	2	a
+pistola de pintura	2	a
+compressor de ar	2	a
+gerador	2	a
+bomba d'água	2	a
+roldana	2	a
+alavanca	2	a
+pé de cabra	2	a
+cunha	2	a
+rebite	2	a
+pistola de pregos	2	a
+ferro de solda	2	a
+chave de teste	2	a
+fita isolante	2	a
+abraçadeira	2	a
+enforca-gato	2	a
+bucha de parede	2	a
+ventosa	2	a
+carrinho de carga	2	a
+cavadeira	2	a
+roçadeira	2	a
+tesoura de poda	2	a
+pulverizador	2	a
+enxadão	2	a
+forcado	2	a
+arado	2	a
+facão	2	a
+canivete	2	a
+canivete suíço	2	a
+machadinha	2	a
+martelo de borracha	2	a
+prancheta	2	a
+cortador de vidro	2	a
+bisturi	2	a
+agulha de tricô	2	a
+agulha de crochê	2	a
+tear	2	a
+máquina de costura	2	a
+alfineteira	2	a
+almofada de carimbo	2	a
+perfurador de papel	2	a
+tira-grampo	2	a
+fichário	2	a
+caneta esferográfica	2	a
+caneta tinteiro	2	a
+lâmina de barbear	2	a
+tesoura de unha	2	a
+seringa	2	a
+estetoscópio	2	a
+rede de pesca	2	a
+molinete	2	a
+lança	2	a
+arpão	2	a
+laço	2	a
+chicote	2	a
+detector de metais	2	a
+chave mestra	2	a
+luva de borracha	2	a
+óculos de proteção	2	a
+protetor auricular	2	a
+cone de trânsito	2	a
+triângulo de sinalização	2	a
+esquadro	2	a
+maçarico	2	a
+picareta	2	a
+enxada	2	a
+bafômetro	2	a
+torno	2	a
+calibre	2	a
+# --- difícil ---
+descanso de panela	3	a
+almotolia	3	a
+galheteiro	3	a
+paliteiro	3	a
+porta-ovos	3	a
+quebra-nozes	3	a
+descaroçador	3	a
+mandolina	3	a
+cafeteira italiana	3	a
+prensa francesa	3	a
+samovar	3	a
+cuscuzeiro	3	a
+banho-maria	3	a
+ramequim	3	a
+terrina	3	a
+sousplat	3	a
+porta-pão	3	a
+cesta de pão	3	a
+porta-bolo	3	a
+abafador	3	a
+peneira de farinha	3	a
+conta-gotas	3	a
+timer de cozinha	3	a
+termômetro de cozinha	3	a
+sifão	3	a
+aspersor	3	a
+pá de jardim	3	a
+escabelo	3	a
+mocho	3	a
+tamborete	3	a
+otomana	3	a
+chaise longue	3	a
+chiffonier	3	a
+armário embutido	3	a
+roupeiro	3	a
+bidê	3	a
+caixa acoplada	3	a
+boia de caixa	3	a
+aquecedor a gás	3	a
+atiçador	3	a
+fole	3	a
+porta-lenha	3	a
+cinzeiro	3	a
+castiçal de mesa	3	a
+lamparina	3	a
+cúpula de abajur	3	a
+quebra-luz	3	a
+dossel	3	a
+mancebo	3	a
+cabideiro de pé	3	a
+espanador de penas	3	a
+cesto de pregadores	3	a
+varal sanfonado	3	a
+calçadeira	3	a
+engraxadeira	3	a
+bucha vegetal	3	a
+cera de chão	3	a
+enceradeira	3	a
+vassoura de piaçava	3	a
+rodinho de pia	3	a
+porta-detergente	3	a
+triturador	3	a
+chopeira	3	a
+goiva	3	a
+grosa	3	a
+serra tico-tico	3	a
+politriz	3	a
+tenaz	3	a
+torquês	3	a
+torquímetro	3	a
+soquete	3	a
+desempenadeira	3	a
+multímetro	3	a
+chumbador	3	a
+paleteira	3	a
+podão	3	a
+sacho	3	a
+semeadeira	3	a
+enxó	3	a
+paquímetro	3	a
+micrômetro	3	a
+régua t	3	a
+escalímetro	3	a
+formão	3	a
+verruma	3	a
+trado	3	a
+sovela	3	a
+furador	3	a
+punção	3	a
+tarraxa	3	a
+gabarito	3	a
+chave de grifo	3	a
+saca-polia	3	a
+cavalete	3	a
+bancada	3	a
+raspador	3	a
+buril	3	a
+pedra de afiar	3	a
+chaira	3	a
+esmeril	3	a
+escova de aço	3	a
+máscara de solda	3	a
+nanquim	3	a
+otoscópio	3	a
+tarrafa	3	a
+puçá	3	a
+picador de gelo	3	a
+gazua	3	a
+mosquetão	3	a
+roca	3	a

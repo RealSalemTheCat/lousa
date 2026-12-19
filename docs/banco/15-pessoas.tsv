@@ -1,0 +1,247 @@
+# --- fácil ---
+mãe	1	a
+pai	1	a
+filho	1	a
+filha	1	a
+irmão	1	a
+irmã	1	a
+avô	1	a
+avó	1	a
+neto	1	a
+tio	1	a
+tia	1	a
+primo	1	a
+sobrinho	1	a
+padrinho	1	a
+madrinha	1	a
+afilhado	1	a
+sogra	1	a
+sogro	1	a
+genro	1	a
+nora	1	a
+cunhado	1	a
+marido	1	a
+esposa	1	a
+namorado	1	a
+namorada	1	a
+noivo	1	a
+noiva	1	a
+bebê	1	a
+criança	1	a
+adolescente	1	a
+adulto	1	a
+idoso	1	a
+gêmeo	1	a
+caçula	1	a
+filho único	1	a
+família	1	a
+parente	1	a
+vizinho	1	a
+amigo	1	a
+melhor amigo	1	a
+colega de trabalho	1	a
+colega de sala	1	a
+chefe	1	a
+patrão	1	a
+visita	1	a
+hóspede	1	a
+turista	1	a
+estrangeiro	1	a
+desconhecido	1	a
+convidado	1	a
+aniversariante	1	a
+padrasto	1	a
+madrasta	1	a
+ex-namorado	1	a
+ex-marido	1	a
+solteiro	1	a
+casal	1	a
+recém-casado	1	a
+mãe de primeira viagem	1	a
+pai coruja	1	a
+mendigo	1	a
+morador de rua	1	a
+torcedor fanático	1	a
+fã	1	a
+ídolo	1	a
+celebridade	1	a
+famoso	1	a
+herói	1	a
+vilão	1	a
+mocinho	1	a
+bandido	1	a
+ladrão	1	a
+valentão	1	a
+puxa-saco	1	a
+fofoqueiro	1	a
+preguiçoso	1	a
+mentiroso	1	a
+bagunceiro	1	a
+nerd	1	a
+gênio	1	a
+palhaço da turma	1	a
+tímido	1	a
+chato	1	a
+ranzinza	1	a
+mão de vaca	1	a
+gastador	1	a
+comilão	1	a
+dorminhoco	1	a
+atrasado	1	a
+apressado	1	a
+desastrado	1	a
+distraído	1	a
+esquecido	1	a
+vaidoso	1	a
+metido	1	a
+exibido	1	a
+bonzinho	1	a
+mimado	1	a
+pirralho	1	a
+moleque	1	a
+malandro	1	a
+folgado	1	a
+canhoto	1	a
+pai de pet	1	a
+dona de casa	1	a
+# --- normal ---
+enteado	2	a
+viúvo	2	a
+órfão	2	a
+tataravô	2	a
+bisavô	2	a
+bisavó	2	a
+bisneto	2	a
+trineto	2	a
+meio-irmão	2	a
+primo de segundo grau	2	a
+compadre	2	a
+comadre	2	a
+afilhada	2	a
+padrinho de casamento	2	a
+dama de honra	2	a
+pajem	2	a
+daminha	2	a
+filho adotivo	2	a
+pai adotivo	2	a
+guardião	2	a
+tutor	2	a
+herdeiro	2	a
+primogênito	2	a
+irmão do meio	2	a
+raspa do tacho	2	a
+filhinho de papai	2	a
+patricinha	2	a
+mauricinho	2	a
+playboy	2	a
+boêmio	2	a
+baladeiro	2	a
+caseiro	2	a
+festeiro	2	a
+galã	2	a
+conquistador	2	a
+paquera	2	a
+crush	2	a
+ficante	2	a
+amante	2	a
+rival	2	a
+inimigo	2	a
+aliado	2	a
+cúmplice	2	a
+confidente	2	a
+aprendiz	2	a
+novato	2	a
+veterano	2	a
+calouro	2	a
+formando	2	a
+estagiário	2	a
+colega de quarto	2	a
+vizinho barulhento	2	a
+síndico	2	a
+inquilino	2	a
+proprietário	2	a
+sócio	2	a
+cliente	2	a
+freguês	2	a
+multidão	2	a
+torcida organizada	2	a
+fã-clube	2	a
+seguidor	2	a
+retirante	2	a
+migrante	2	a
+imigrante	2	a
+refugiado	2	a
+exilado	2	a
+forasteiro	2	a
+caipira	2	a
+matuto	2	a
+roceiro	2	a
+caiçara	2	a
+ribeirinho	2	a
+quilombola	2	a
+indígena	2	a
+sem-terra	2	a
+terceira idade	2	a
+adolescente rebelde	2	a
+criança birrenta	2	a
+bebê chorão	2	a
+recém-nascido	2	a
+prematuro	2	a
+gestante	2	a
+grávida	2	a
+cônjuge	2	a
+irmão de criação	2	a
+ovelha negra	2	a
+nômade	2	a
+andarilho	2	a
+peregrino	2	a
+devoto	2	a
+coroinha	2	a
+sobrevivente	2	a
+náufrago	2	a
+fugitivo	2	a
+impostor	2	a
+trapaceiro	2	a
+vigarista	2	a
+pilantra	2	a
+aproveitador	2	a
+linguarudo	2	a
+tagarela	2	a
+sonâmbulo	2	a
+centenário	2	a
+quarentão	2	a
+tia do zap	2	a
+# --- difícil ---
+concunhado	3	a
+agregado	3	a
+temporão	3	a
+mentor	3	a
+discípulo	3	a
+tetraneto	3	a
+primo-irmão	3	a
+filho pródigo	3	a
+enjeitado	3	a
+madrinha de bateria	3	a
+anfitrião	3	a
+cicerone	3	a
+mecenas	3	a
+benfeitor	3	a
+filantropo	3	a
+avarento	3	a
+perdulário	3	a
+misantropo	3	a
+eremita	3	a
+romeiro	3	a
+penitente	3	a
+carola	3	a
+sacristão	3	a
+noviço	3	a
+veterano de guerra	3	a
+charlatão	3	a
+bajulador	3	a
+fanfarrão	3	a
+sabe-tudo	3	a
+hipocondríaco	3	a
+ambidestro	3	a
+sexagenário	3	a
+balzaquiana	3	a
