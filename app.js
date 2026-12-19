@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 133')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 134')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -9746,7 +9746,7 @@ function ssRing(el, col, host){ host = host || el.offsetParent || el.parentEleme
   g.style.cssText = `left:${(a.left - h.left + a.width / 2) / k}px;top:${(a.top - h.top + a.height / 2) / k}px;width:${s}px;height:${s}px;--rc:${col}`;
   host.append(g); g.animate([{transform:'translate(-50%,-50%) scale(.6)', opacity:1, easing:'cubic-bezier(.2,.8,.3,1)'}, {transform:'translate(-50%,-50%) scale(1.9)', opacity:0}], {duration:620}).onfinish = () => g.remove(); }
 /* na TV o palco é ampliado por transform: medidas da tela divididas pela escala */
-function ssK0(el){ const b = el.closest && el.closest('[data-ssk]'); return b ? +b.dataset.ssk || 1 : 1; }
+function ssK0(el){ const b = el.closest && el.closest('[data-ssk]'); if (!b) return 1; const w = b.offsetWidth; return w ? b.getBoundingClientRect().width / w : +b.dataset.ssk || 1; }   // escala real (a do palco vezes a do tvFit)
 function ssRel(el, base){ const a = el.getBoundingClientRect(), s = base.getBoundingClientRect(), k = ssK0(base); return {x:(a.left - s.left + a.width / 2) / k, y:(a.top - s.top + a.height / 2) / k, w:a.width / k, h:a.height / k, l:(a.left - s.left) / k, t:(a.top - s.top) / k}; }
 /* tempo que entra e sai: o selo "+3 s" voa da carta para o relógio; o "−2 s" cai do relógio, que treme em vermelho */
 function ssTimeFx(host, base, clk, bar, from, dt, l0, dur){
@@ -9795,7 +9795,7 @@ class SsStage {
     s.animate([{transform:`translate(0,0) scale(${sz})`, opacity:1, easing:'cubic-bezier(.15,.8,.3,1)'}, {transform:`translate(${Math.cos(a) * r}px,${Math.sin(a) * r * .75}px) scale(0)`, opacity:.2}], {duration:620 + Math.random() * 260}).onfinish = () => s.remove(); } }
   floatTxt(x, y, txt, col){ const p = document.createElement('div'); p.className = 'ss-plus'; p.textContent = txt; p.style.color = col; p.style.left = x + 'px'; p.style.top = y + 'px'; this.fx.append(p);
     p.animate([{transform:'translateY(6px) scale(.4)', opacity:0, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'translateY(-10px) scale(1.15)', opacity:1, offset:.3, easing:'ease-in'}, {transform:'translateY(-34px) scale(1)', opacity:0}], {duration:1000}).onfinish = () => p.remove(); }
-  bump(delta, val){ const b = this.ref.scN, sc = this.ref.sc; if (!b) return; ssRing(b, delta > 0 ? ssOk() : ssNo(), this.ref.fxh || null);
+  bump(delta, val){ const b = this.ref.scN, sc = this.ref.sc; if (!b) return; ssRing(b, delta > 0 ? ssOk() : ssNo(), this.ref.fxh || this.ref.tfx || null);
     b.animate([{transform:'translateY(0)', opacity:1, easing:'ease-in'}, {transform:`translateY(${delta > 0 ? -9 : 9}px)`, opacity:0, offset:.4}, {transform:`translateY(${delta > 0 ? 9 : -9}px)`, opacity:0, offset:.41, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'translateY(0)', opacity:1}], {duration:360});
     setTimeout(() => { b.textContent = val; }, 145);
     sc && sc.animate([{transform:'scale(1)', easing:'cubic-bezier(.34,1.8,.64,1)'}, {transform:`scale(${delta > 0 ? 1.2 : .9})`, offset:.35, easing:'cubic-bezier(.34,1.4,.64,1)'}, {transform:'scale(1)'}], {duration:520}); }
@@ -9991,7 +9991,7 @@ class SsStage {
     const ok = v.done.filter(x => x.r === 'o').length, sk = v.done.filter(x => x.r === 's').length, fo = v.done.filter(x => x.r === 'f').length;
     const sum = tn.lr ? `${ok} de ${tn.q.length} · ${ssPl2(v.pts, 'ponto', 'pontos')}` : `${ssPl2(ok, 'acerto', 'acertos')} · ${ssPl2(sk, 'pulo', 'pulos')} · ${ssPl2(fo, 'anulada', 'anuladas')}`;
     setTimeout(() => { if (!this.el.isConnected) return; this.el.classList.add('cnt');
-      this.over.innerHTML = `<div class="ss-endx"><div class="ss-big n">${full ? 'Completa!' : tn.why === 'host' ? 'Encerrada' : tn.why === 'out' ? 'Acabaram!' : 'Tempo!'}</div><div class="ss-sub">${sum}${full ? ` · +${G.cfg.lrBonus} de bônus` : ''}</div></div>`;
+      this.over.innerHTML = `<div class="ss-endx"><div class="ss-big n">${full ? 'Completa!' : tn.why === 'host' ? 'Encerrada' : tn.why === 'out' ? 'Acabaram!' : 'Tempo!'}</div><div class="ss-endsum">${sum}${full ? ` · +${G.cfg.lrBonus} de bônus` : ''}</div></div>`;
       this.over.firstElementChild.animate([{transform:'translateY(18px) scale(.7)', opacity:0, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'none', opacity:1}], {duration:520}); }, full ? 300 : 640);
   }
   kill(){ try{ this.ro.disconnect(); }catch(_){} }
@@ -10009,7 +10009,7 @@ function ssKind(){
 const ssPlayOn = () => !!(G && G.mode === 'senha' && G.phase === 'play' && G.tn && !TV.on);
 function ssRolesHTML(tn, cls){
   const g = tn.g[0], d = tn.d;
-  return `<div class="ss-roles ${cls || ''}"><div class="ss-rl g">${avChip(g)}<span><small>Adivinha</small><b>${ssNm(g)}</b></span></div><div class="ss-rl d">${d.length ? avChip(d[0]) : ''}<span><small>Dá a dica</small><b>${d.length > 2 ? 'Todos' : d.map(ssNm).join(' e ') || '–'}</b></span></div></div>`;
+  return `<div class="ss-roles ${cls || ''}"><div class="ss-rl g">${avChip(g)}<span class="ss-rlt"><small>Adivinha</small><b>${ssNm(g)}</b></span></div><div class="ss-rl d">${d.length ? avChip(d[0]) : ''}<span class="ss-rlt"><small>Dá a dica</small><b>${d.length > 2 ? 'Todos' : d.map(ssNm).join(' e ') || '–'}</b></span></div></div>`;
 }
 function ssTurnTitle(tn){ return ssIsTeam(tn.k) ? `Vez da ${esc(ssKName(tn.k))}` : `Vez de ${ssNm(tn.k)}`; }
 function ssPlayHTML(kind){
@@ -10017,7 +10017,7 @@ function ssPlayHTML(kind){
   const ruleTag = rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : '';
   const endBtn = host && tn.dev !== myId() ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : '';
   if (kind === 'head') return `<div class="ss-headw"><div class="ss-st"></div>
-    <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span>${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk">0:00</div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
+    <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk">0:00</div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-zones"><span class="z-s">${ssI('skip', 2.4)}<em>Pular</em></span><span class="z-o"><em>Acertou</em>${ssI('ok', 2.6)}</span></div>
     ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button><div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div></div>`;
   if (kind === 'ctl') return `<div class="ss-ctlw"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk">0:00</div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
@@ -10411,14 +10411,14 @@ function ssVezHTML(){
   const row = (e, i) => { const sp = e.s === 'bag' || e.s === 'enc', canCt = sp && e.r !== 'o' && !e.judged && c.judge !== 'no' && !vt && e.r !== 'm';
     const meta = sp ? `<span class="ss-wm">${ssI(e.s === 'bag' ? 'bag' : 'gift', 2.2)}${e.s === 'bag' ? 'Saco preto' : 'Encomenda da ' + esc(ssKName(e.by))}${canCt ? '<button class="lnk ss-ct press" data-ss="contest" data-i="' + i + '">Contestar</button>' : e.judged ? `<b class="ss-vd ${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</b>` : ''}</span>` : '';
     const voting = vt && vt.i === i;
-    return `<div class="ss-wr ${sp ? 'sp' : ''} ${voting ? 'voting' : ''}" data-k="w${i}"><div class="ss-wl"><div class="ss-wcol"><span class="ss-w ${e.x ? 'x' : ''}">${esc(e.w)}</span>${meta}</div>
+    return `<div class="ss-wr ${sp ? 'sp' : ''} ${voting ? 'voting' : ''}" data-k="w${i}"><div class="ss-wrow"><div class="ss-wcol"><span class="ss-w ${e.x ? 'x' : ''}">${esc(e.w)}</span>${meta}</div>
       ${e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', 's', 'f'].map(r => `<button class="press" data-ss="fix" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6)}</button>`).join('')}</div>`}</div>
       ${voting ? ssVoteHTML(e, vt) : ''}</div>`; };
-  return `${mHead('Fim da vez', ssTurnTitle({k: h.k}))}<div class="mb ss-vezm">
+  return `${mHead('Fim da vez', `rodada ${h.round} · vez ${G.si + 1} de ${G.sched.length}`)}<div class="mb ss-vezm">
     <div class="ss-vhero">${ssRolesHTML(h, 'vz')}<em class="${p < 0 ? 'neg' : ''}">${p > 0 ? '+' : ''}${p}</em></div>
     <div class="ss-vsum">${[[ok, 'Acertos', 'var(--g)'], [sk, 'Pulos', 'var(--ss-sk)'], [fo, 'Anuladas', 'var(--r)']].concat(ms ? [[ms, 'Sem tempo', 'var(--tx3)']] : []).map(([n, l, col]) => `<div><b style="color:${col}">${n}</b><span>${l}</span></div>`).join('')}</div>
     ${h.bonus ? `<div class="ss-lrbonus">Lista completa: +${h.bonus} de bônus</div>` : ''}
-    ${h.cards.length ? `<div class="ss-wlist">${h.cards.map(row).join('')}</div>` : `<div class="mstate"><b>Nenhuma carta marcada</b><span>${h.why === 'skip' ? 'O anfitrião pulou esta vez.' : 'O tempo acabou antes da primeira marca.'}</span></div>`}
+    ${h.cards.length ? `<div class="mgt">Palavras da vez</div><div class="mgroup"><div class="ss-wlist">${h.cards.map(row).join('')}</div></div>` : `<div class="mstate"><b>Nenhuma carta marcada</b><span>${h.why === 'skip' ? 'O anfitrião pulou esta vez.' : 'O tempo acabou antes da primeira marca.'}</span></div>`}
     ${canFix && h.cards.length ? ssDesc('Errou o toque? Toque no certo para corrigir: os pontos se ajustam.') : ''}
     </div><div class="mf">${host || me === h.dev ? `${host ? '<button class="nbtn press" data-ss="endnow">Encerrar partida</button>' : ''}<button class="nbtn pri press" data-ss="next" ${vt ? 'disabled' : ''}>${G.si + 1 < G.sched.length ? 'Próxima vez' : 'Ver o placar'}</button>` : `<span class="mwait">${vt ? 'Votação aberta' : 'Conferindo a vez'}</span>`}</div>`;
 }
@@ -10446,7 +10446,7 @@ function ssScoreHTML(){
     ${end ? `<div class="mstate"><b>${R[0] && R[0].p >= c.goal && c.endm !== 'turns' ? `${esc(ssKName(R[0].k))} chegou à meta!` : 'Última rodada concluída'}</b><span>Hora de ver quem ganhou.</span></div>` : ''}
     ${ssBoardHTML(host)}
     ${host ? ssDesc('Toque em − ou + para corrigir os pontos de alguém.') : ''}
-    <div class="mgt">Nesta rodada</div><div class="ss-past">${turns.map(h => `<div class="ss-pastr">${avChip(h.g[0])}<span><b>${ssNm(h.g[0])}</b><small>${h.cards.filter(e => e.r === 'o').map(e => esc(e.w)).join(', ') || 'nenhum acerto'}</small></span><em>${ssHPts(h) > 0 ? '+' : ''}${ssHPts(h)}</em></div>`).join('')}</div>
+    <div class="mgt">Nesta rodada</div><div class="ss-past">${turns.map(h => `<div class="ss-pastr">${avChip(h.g[0])}<span class="ss-pastt"><b>${ssNm(h.g[0])}</b><small>${h.cards.filter(e => e.r === 'o').map(e => esc(e.w)).join(', ') || 'nenhum acerto'}</small></span><em>${ssHPts(h) > 0 ? '+' : ''}${ssHPts(h)}</em></div>`).join('')}</div>
     ${c.rounds && !end ? `<div class="ss-axrule"><i>${ssI(SS_RULE[Math.min(2, c.rSame && !SSD.deck.length && NET.role === 'host' ? (G.rd || 0) + 1 : rule)][1], 2.2)}</i><span><b>Rodada com regra: ${SS_RULE[Math.min(2, rule)][0]}</b><small>${SS_RULE[Math.min(2, rule)][2]}</small></span></div>` : ''}
     </div><div class="mf">${host ? `<button class="nbtn press" data-ss="endnow">Encerrar partida</button><button class="nbtn pri press" data-ss="scorego">${end ? 'Ver o resultado' : 'Próxima rodada'}</button>` : `<span class="mwait">${end ? 'O resultado vem aí' : 'O anfitrião segue'}</span>`}</div>`;
 }
@@ -10592,8 +10592,9 @@ function ssTvBoxHTML(tn){
 }
 function ssTvFill(box, tn){
   const rule = tn.rule >= 0 ? SS_RULE[tn.rule] : null;
-  box.innerHTML = `<div class="ss-tvh">${ssRolesHTML(tn)}<div class="ss-tvc"><div class="ss-clk">0:00</div><div class="ss-tbar"><i></i></div></div>${rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : ''}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
-    <div class="ss-tvm"><div class="ss-st"></div><div class="ss-wl">${tn.lr ? '<div class="ss-lrl"></div>' : '<h6>Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div>'}</div></div><div class="ss-tfx"></div>`;
+  // como no mockup: papéis à esquerda, relógio no centro, pontos à direita; a barra do tempo fica em cima da carta
+  box.innerHTML = `<div class="ss-tvh">${ssRolesHTML(tn)}<div class="ss-clk">0:00</div><div class="ss-tvr">${rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : ''}<div class="ss-sc"><span class="ss-scl">Pontos</span><b>0</b></div></div></div>
+    <div class="ss-tvm"><div class="ss-tbar"><i></i></div><div class="ss-st"></div><div class="ss-wl">${tn.lr ? '<div class="ss-lrl"></div>' : '<h6>Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div>'}</div></div><div class="ss-tfx"></div>`;
   const st = box.querySelector('.ss-st');
   const S0 = new SsStage(st, 'tv', {clk: box.querySelector('.ss-clk'), bar: box.querySelector('.ss-tbar i'), sc: box.querySelector('.ss-sc'), scN: box.querySelector('.ss-sc b'), list: box.querySelector('.ss-lst'), tfx: box.querySelector('.ss-tfx'),
     onList: () => { const n = box.querySelector('.ss-wn'); if (n){ const v = ssView(tn, G.tn ? G.tn.log : ''); n.textContent = v.ok ? ssPl2(v.ok, 'acerto', 'acertos') : ''; } }});
@@ -10686,6 +10687,9 @@ async function ssLab(what, W){
   Object.assign(G.cfg, cfg); gPush(); await W(200);
   act({t:'ssStart'}); await W(400);
   if (G.phase === 'teams'){ act({t:'ssDraw', mode:'all'}); if (what === 'ssdraw') return; act({t:'ssDrawSkip'}); await W(200); act({t:'ssTeamsOk'}); await W(300); }
+  if (what === 'ssvez' || what === 'ssscore'){   // fim da vez (com carta do saco preto) e placar da rodada
+    for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; if (tn.q[1]) Object.assign(tn.q[1], {s:'bag', by: tn.d[0] || myId()}); tn.log = 'osofo'.slice(0, 3 + (i % 3)); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); if (what === 'ssvez') break; ssAfterVez(); }
+    gPush(); return; }
   if (what === 'ssend'){
     for (let i = 0; i < 3 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = 'oosoofo'.slice(0, 3 + i * 2); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); }
     ssFinish(); gPush(); return; }
@@ -10833,7 +10837,7 @@ function labHTML(){
     <div class="labg">${b('go', 'rsdeal', 'Sorteio da palavra', true)}${b('go', 'rsrev', 'Revelação')}${b('go', 'rsend', 'Fim de jogo')}</div></div>
     <div class="sec"><div class="sec-t">Animações do Super Senha</div>
     ${fsub('Monta uma partida de mentira com jogadores de mentira e começa uma vez com este celular marcando. Na testa, toque à direita (acertou), à esquerda (pular) ou segure (anular).')}
-    <div class="labg">${b('go', 'ssnt', 'Pilha na testa', true)}${b('go', 'ssplate', 'Letreiro')}${b('go', 'sstv', 'Controle (telão)')}${b('go', 'sslr', 'Rajada')}${b('go', 'ssdraw', 'Sorteio das equipes')}${b('go', 'ssend', 'Fim de jogo')}</div></div>`;
+    <div class="labg">${b('go', 'ssnt', 'Pilha na testa', true)}${b('go', 'ssplate', 'Letreiro')}${b('go', 'sstv', 'Controle (telão)')}${b('go', 'sslr', 'Rajada')}${b('go', 'ssdraw', 'Sorteio das equipes')}${b('go', 'ssvez', 'Fim da vez')}${b('go', 'ssscore', 'Placar')}${b('go', 'ssend', 'Fim de jogo')}</div></div>`;
 }
 let labBusy = false;
 async function labRun(what){
