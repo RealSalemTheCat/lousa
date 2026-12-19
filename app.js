@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 138')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 139')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8340,36 +8340,32 @@ const CON_I = '<circle cx="8.6" cy="12" r="6.1"/><circle cx="15.4" cy="12" r="6.
 /* Rabisco Sem Fio: dois cadernos, um com rabisco e outro com linhas */
 const RS_ICON = '<rect x="3" y="4" width="9" height="11" rx="1.6"/><rect x="12" y="9" width="9" height="11" rx="1.6"/><path d="M5.5 11c1-3 2-3 3-1s1.6 1.6 2-.5"/><path d="M14.5 14.5h4M14.5 17h2.5"/>';
 const SS_ICON = '<rect x="6" y="3" width="12" height="18" rx="2.5" transform="rotate(-8 12 12)"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6"/><path d="M12 16.6v.1"/>';
-const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>', '2 ou mais jogadores'],
-  ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH, '4 a 8 jogadores · roda com mais'],
-  ['con','Conexões','Cinco dados de cores, dez pares de conceitos. Ache o que liga os dois; resposta igual à de alguém é match.',CON_I, '2 a 8 jogadores · melhor de 4 a 6'],
-  ['rabisco','Rabisco Sem Fio','Desenhe a palavra, passe adiante, adivinhe o desenho do colega. Veja no que a palavra virou.',RS_ICON, '4 a 8 jogadores · roda com mais'],
-  ['senha','Super Senha','Dê a dica sem dizer a palavra: Carta na Testa ou Rajada, em equipes ou todos com todos.', SS_ICON, '2 ou mais · melhor de 4 a 10']];
+const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>', '2 ou mais'],
+  ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH, '4 a 8 · roda com mais'],
+  ['con','Conexões','Cinco dados de cores, dez pares de conceitos. Ache o que liga os dois; resposta igual à de alguém é match.',CON_I, '2 a 8 · ideal 4 a 6'],
+  ['rabisco','Rabisco Sem Fio','Desenhe a palavra, passe adiante, adivinhe o desenho do colega. Veja no que a palavra virou.',RS_ICON, '4 a 8 · roda com mais'],
+  ['senha','Super Senha','Dê a dica sem dizer a palavra: Carta na Testa ou Rajada, em equipes ou todos com todos.', SS_ICON, '2 ou mais · ideal 4 a 10']];
 
 // quantos jogadores: só uma indicação para o anfitrião (nada é bloqueado)
 const PPL_I = '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.8.7 3 2.3 3.4 4.7"/>';
-const pplHTML = t => t ? `<em class="mppl">${svg(PPL_I, 2)}${t}</em>` : '';
+const pplHTML = t => t ? `<span class="gc-p">${svg(PPL_I, 2)}<span class="gc-pt">${t}</span></span>` : '';
 const GTAG = {stop:'Uma letra, várias categorias, um STOP!', fluxo:'Pense como a maioria', con:'Ache o que liga dois conceitos', rabisco:'Desenhe, passe, adivinhe e ria', senha:'Dê a dica, a mesa adivinha'};
-/* vitrine dos jogos: cada um com a sua cor e a sua arte; a lousa livre fica à parte, mais discreta */
-/* arte do cartão "Só a lousa": um quadro com moldura de madeira, um rabisco de giz e o giz no canto */
-const LOUSA_ART = `<svg class="lousa-art" viewBox="0 0 120 84" width="120" height="84"><rect x="6" y="6" width="108" height="66" rx="8" fill="#c8894a"/><rect x="11" y="11" width="98" height="56" rx="4" fill="#24493a"/>
-  <path class="lz1" d="M22 44c6-14 12-14 14 0s8 12 12-2 9-12 12 4" fill="none" stroke="#f4f1e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
-  <path class="lz2" d="M76 24l3 7 7 1-5 5 1.5 7-6.5-3.5-6.5 3.5 1.5-7-5-5 7-1z" fill="none" stroke="#ffd27a" stroke-width="2.4" stroke-linejoin="round"/>
-  <path class="lz3" d="M70 56h26" stroke="#9fd8ff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
-  <rect x="84" y="70" width="18" height="6" rx="2" fill="#f4f1e8" transform="rotate(-8 93 73)"/></svg>`;
+/* vitrine dos jogos (v139, "lista firme"): cinco cartões iguais que dividem a altura da janela e a lousa numa faixa baixa.
+   Toda classe da vitrine começa com gc- (gcard, gpick); nada de componente genérico: o antigo .mcard pintava a arte dos jogos */
+const GC_PEN = '<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>';
+const GC_PLAY = '<path d="M8 5.5v13l10.5-6.5z"/>';  // o jogo atual troca a linha de jogadores por "em jogo" (texto, não selo: nada cobre a arte)
 function gamePickHTML(host, info){
   const cur = G ? G.mode : 'free';
-  const card = ([k, l, dsc, ic, pp], i) => { const on = !info && cur === k, dis = info ? '' : host || on ? '' : 'disabled';
-    return `<${info ? 'div' : 'button'} class="mcard gcard g-${k} ${info ? '' : 'press'} ${on ? 'on' : ''}" ${info ? '' : `data-mode="${k}"`} ${dis} style="--i:${i}">
-      <span class="gc-tx"><span class="gc-ic">${svg(ic, 1.9)}</span><b>${l}</b><small>${GTAG[k]}</small>${pplHTML(pp)}</span>
-      <span class="gc-art" aria-hidden="true">${loungeArt(k)}</span>${on ? '<i class="gc-now">em jogo</i>' : ''}</${info ? 'div' : 'button'}>`; };
-  // a lousa é onde o app nasceu: cartão igual aos jogos, com arte própria (um quadro com giz)
+  const card = ([k, l, dsc, ic, pp], i) => { const on = !info && cur === k, dis = info ? '' : host || on ? '' : 'disabled', tag = info ? 'div' : 'button';
+    return `<${tag} class="gcard g-${k} ${info ? '' : 'press'} ${on ? 'on' : ''}" ${info ? '' : `data-mode="${k}"`} ${dis} style="--i:${i}">
+      <span class="gc-tx"><b class="gc-n">${l}</b><span class="gc-t">${GTAG[k]}</span>${on ? `<span class="gc-p gc-on">${svg(GC_PLAY, 2)}<span class="gc-pt">em jogo</span></span>` : pplHTML(pp)}</span>
+      <span class="gc-art" aria-hidden="true">${loungeArt(k)}</span></${tag}>`; };
+  // a lousa livre: uma faixa baixa no fim da lista (é o que o app faz quando não há jogo)
   const freeOn = cur === 'free';
-  const free = info ? '' : `<button class="mcard gcard g-free press ${freeOn ? 'on' : ''}" data-mode="free" ${host || freeOn ? '' : 'disabled'} style="--i:${MODES.length}">
-      <span class="gc-tx"><span class="gc-ic">${svg('<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>', 1.9)}</span><b>Só a lousa</b><small>Escreva ou desenhe; todos revelam juntos</small>${pplHTML('qualquer número de pessoas')}</span>
-      <span class="gc-art" aria-hidden="true">${LOUSA_ART}</span>${freeOn ? '<i class="gc-now">agora</i>' : ''}</button>`;
+  const free = info ? '' : `<button class="gc-free press ${freeOn ? 'on' : ''}" data-mode="free" ${host || freeOn ? '' : 'disabled'} style="--i:${MODES.length}">
+      <span class="gc-fi">${svg(GC_PEN, 2)}</span><span class="gc-ft"><b class="gc-fn">Só a lousa</b><span class="gc-fd">Escreva ou desenhe; todos revelam juntos</span></span>${freeOn ? '<span class="gc-now">agora</span>' : ''}</button>`;
   // sem "ani" aqui: a entrada só toca quando a folha abre (syncSheet com fade), não a cada atualização da sala
-  return `<div class="gpick">${MODES.map(card).join('')}${free}</div>`;
+  return `<div class="gpick ${info ? 'info' : ''}" style="--n:${MODES.length}">${MODES.map(card).join('')}${free}</div>`;
 }
 /* ---------- Jogo › Rodada: tudo da rodada num lugar só, na ordem em que ela acontece ---------- */
 let foldT = false;
@@ -8452,9 +8448,8 @@ function gameHTML(){
     // fora da sala: mostra o que dá para jogar; criar ou entrar fica na aba Sala
     if (!inRoom) return `<div class="sec"><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria a sala escolhe o jogo, ou fica só na lousa.</div>
       <div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="gotab" data-tab2="sala">Criar ou entrar numa sala</button></div></div>
-      <div class="sec"><div class="sec-t">Jogos</div>${gamePickHTML(false, true)}</div>`;
-    return `<div class="sec"><div class="gp-h"><b>${host ? 'Escolha um jogo' : 'Jogos'}</b>${G ? `<span>em jogo: ${esc(MODE_NM[G.mode] || '')}</span>` : ''}</div>
-      ${gamePickHTML(host, false)}
+      <div class="sec gc-sec gc-out"><div class="sec-t">Jogos</div>${gamePickHTML(false, true)}</div>`;
+    return `<div class="sec gc-sec">${gamePickHTML(host, false)}
       ${guest ? fsub('Quem escolhe o modo é o anfitrião.') : ''}
       ${G ? `<div class="nv-row" style="margin-top:12px">${host ? `<button class="nbtn press" data-g="restart">Recomeçar partida</button>` : ''}<button class="nbtn pri press" data-g="modeopen">Voltar ao jogo</button></div>${host && G.phase !== 'setup' ? fsub('Recomeçar volta para a configuração deste jogo, com o placar zerado.') : ''}` : ''}</div>`;
   }
@@ -10890,7 +10885,7 @@ function gameClick(t){
   const d = t.dataset;
   if (d.sc){ setScore(d.sc, +d.d); return true; }
   if (d.fadj){ act({t:'fishAdj', id: d.fadj, d: +d.d}); return true; }
-  if (d.mode && t.classList.contains('mcard')){
+  if (d.mode && (t.classList.contains('gcard') || t.classList.contains('gc-free'))){
     if (NET.role !== 'host') return true;
     if (d.mode === 'free'){ if (G) endMode(); closeSheet(); return true; }
     if (G && G.mode === d.mode){ modeMin = false; closeSheet(); return true; }

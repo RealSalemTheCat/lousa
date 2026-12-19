@@ -75,6 +75,14 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
 - **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
 
+## Janelas e vitrine de jogos (v139, escolha A "lista firme", `mockups/lousa-jogos.html`)
+
+- **Janela com abas tem altura fixa**: a Sala tem a mesma altura em todas as abas (celular: quase a tela toda; tela grande no centro: `min(86vh,820px)`), então as abas nunca saem de baixo do dedo. O conteúdo rola por dentro. Janela nova com abas: altura fixa desde o começo; nunca deixe a altura seguir o conteúdo.
+- **Vitrine** (`gamePickHTML`): cinco cartões iguais dividem a altura (`grid-template-rows:repeat(var(--n),minmax(84px,1fr)) 62px`, `--n` = `MODES.length`) e "Só a lousa" é uma faixa baixa no fim. O jogo atual troca a linha de jogadores por "em jogo" (texto; nada de selo por cima da arte). `MODES[i][4]` é a linha curta de jogadores ("2 a 8 · ideal 4 a 6").
+- **Tamanho pelo componente, não pela tela**: o cartão é `container-type:size` e escolhe letra e arte por `@container` (altura e largura dele). Nada de degraus `@media (max-height:...)` para acertar um componente: eles se acumulam (a vitrine tinha três) e um sempre esquece um caso.
+- **Classes da vitrine**: tudo começa com `gc-` (mais `gpick`, `gcard`, e a cor `g-<jogo>`); a arte é a do lounge (`lg-*`). Nada de componente genérico com tag solta (`.mcard svg`, `.mcard b`): cada texto tem classe própria (`gc-n`, `gc-t`, `gc-pt`, `gc-fn`, `gc-fd`).
+- `node tests/vitrine.js` (5 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS (as abas mudam de lugar ao trocar de aba), ROLA, ALTURA (cartões diferentes), ARTE (arte sai do cartão), CORTA (texto cortado), SELO (marcador cobre texto ou arte), TOQUE (tocar no cartão não abre o jogo), VAZA (regra de fora que pega a vitrine sem citá-la, ou `.mcard` de volta) e NOME (classe da vitrine em dois blocos). Jogo novo entra em `MODES` e o teste já confere o cartão dele.
+
 ## Terminologia (mantenha igual em todos os modos)
 
 - **anfitrião** (nunca "host" na tela), **jogadores**, **a mesa** (quem está jogando), **partida** (o jogo inteiro) e **rodada**.
@@ -87,7 +95,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 2. **Fade a partir de 1**: ao sumir com algo que já está meio apagado, comece de `getComputedStyle(el).opacity`, senão ele acende antes de apagar.
 3. **Reaparecer com transição de CSS**: se o elemento tem `transition: opacity` e você tira um `opacity:0` inline, ele "pisca". Troque sem transição (veja `cxSetOp`).
 4. **Brilho cortado**: `overflow:hidden` + `text-shadow`/glow desenha um retângulo colorido. Não recorte texto com brilho.
-5. **Regras genéricas vazando**: `.mcard svg{color:var(--acc-tx)}` pintou a arte dos jogos com a cor do usuário. Use `>` ou um seletor mais específico para a arte de cada jogo.
+5. **Regras genéricas vazando**: `.mcard svg{color:var(--acc-tx)}` pintou a arte dos jogos com a cor do usuário, e a vitrine passou anos desfazendo isso com `.mcard.gcard ...` (o `.mcard` saiu na v139). Use `>` ou um seletor mais específico para a arte de cada jogo.
 6. **Redesenho que reinicia animação**: `syncSheet()` pula o redesenho quando o HTML não mudou. Então **não ponha nada que muda sozinho** (horário, `Date.now()`) no HTML; animação de entrada entra por classe adicionada ao abrir (ex.: `.gpick.ani`).
 7. **Palco recorta**: o palco do jogo tem `overflow:hidden`; o que pula para fora (ex.: "+2" acima do avatar no topo) é cortado. Mantenha os efeitos dentro dele.
 8. **Virar carta**: `backface-visibility` falha em alguns celulares e mostra a face antiga espelhada. Vire em duas metades e troque o conteúdo quando a carta estiver de lado (90°).
@@ -137,6 +145,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`, `smoke-rs.js`, `smoke-senha.js`: cada jogo de ponta a ponta.
   - `classes.js`: vazamento de CSS entre o Super Senha e o resto do app.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
+  - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
   - `tv.js all`: Telão com todos os jogos.

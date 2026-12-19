@@ -14,6 +14,7 @@ run smoke-senha.js nt
 run smoke-senha.js lr
 run classes.js
 run picker.js
+run vitrine.js
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
 run transitions.js
