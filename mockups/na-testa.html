@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esboço · Na Testa (adivinhe a palavra)</title>
+<style>
+:root{--bg:#0e0e0f;--panel:#1b1b1e;--panel2:#242428;--line:#2e2e33;--tx:#f4f1ea;--tx2:#c9c4ba;--tx3:#8d8a84;--accent:#ffad2a;--ok:#3ddc84;--no:#ff5d6c;--sk:#5aa9ff;--uif:system-ui,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:var(--tx);font:500 15px/1.45 var(--uif);padding:24px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:40px}
+h1{font:800 26px/1.1 var(--uif);text-align:center}h2{font:800 20px/1.15 var(--uif);margin-bottom:2px}
+.sec{width:min(1180px,100%);display:flex;flex-direction:column;gap:14px}
+.sec > p,.lead{color:var(--tx2);max-width:780px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.opt{display:flex;flex-direction:column;gap:10px}
+.opt > b{display:flex;align-items:center;gap:8px;font-size:15px}
+.opt > b i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1a1205;font-weight:800;flex:none}
+.opt > small{color:var(--tx3);max-width:340px;font-size:13px}
+.tip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--tx2);max-width:780px;font-size:14px}
+.tip b{color:var(--tx)}
+/* celular em pé */
+.ph{width:300px;height:610px;border-radius:24px;border:1px solid var(--line);background:var(--bg);overflow:hidden;display:flex;flex-direction:column;flex:none}
+.ph-h{padding:14px 16px 10px;border-bottom:1px solid var(--line);font:800 16px var(--uif);display:flex;justify-content:space-between;align-items:center}
+.ph-h span{font-weight:600;font-size:12px;color:var(--tx3)}
+.ph-b{flex:1;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.h{font:800 10.5px var(--uif);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);padding-top:9px;border-top:1px solid var(--line)}
+.h:first-child{border-top:0;padding-top:0}
+.fr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;min-height:30px}.fr small{display:block;font-size:11px;color:var(--tx3)}
+.seg{display:flex;gap:4px;background:var(--panel);padding:3px;border-radius:10px}.seg span{flex:1;text-align:center;padding:7px 2px;border-radius:8px;font:700 11.5px var(--uif);color:var(--tx3);white-space:nowrap}.seg span.on{background:var(--panel2);color:var(--tx);box-shadow:0 0 0 1px var(--line) inset}
+.stp{display:flex;align-items:center;gap:6px;font:800 13px var(--uif)}.stp span{width:28px;height:28px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--tx2)}.stp b{min-width:42px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips span{padding:5px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font:700 11.5px var(--uif);color:var(--tx3)}.chips span.on{border-color:var(--accent);color:var(--tx);background:rgba(255,173,42,.12)}
+.tg{width:40px;height:23px;border-radius:99px;background:#3a3a40;position:relative;flex:none}.tg::after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#bbb}
+.tg.on{background:var(--accent)}.tg.on::after{left:20px;background:#1a1205}
+.btn{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);font:800 14px var(--uif);display:flex;align-items:center;justify-content:center}
+.btn.pri{background:linear-gradient(180deg,#ffc25a,#ff9d14);color:#1a1205;border-color:#ffb43a;box-shadow:0 3px 0 #b86c00}
+.est{font-size:11.5px;color:var(--tx3);text-align:center}
+/* celular deitado (na testa) */
+.ls{width:520px;height:250px;border-radius:24px;border:1px solid var(--line);background:var(--bg);overflow:hidden;position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none}
+.ls .z{display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font:800 11px var(--uif);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+.ls .z + .z{border-left:1px dashed var(--line)}
+.ls .w{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;gap:6px}
+.ls .w b{font:900 54px/1 var(--uif);letter-spacing:-.01em}
+.ls .w small{font:700 12px var(--uif);color:var(--tx3);text-transform:uppercase;letter-spacing:.1em}
+.ls .top{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;font:800 15px var(--uif)}
+.ls .top span{color:var(--tx3);font-weight:700}
+.ls.ok{background:radial-gradient(circle,#0f3d25,#0b1f15)}.ls.ok .w b{color:var(--ok)}
+.ls.sk{background:radial-gradient(circle,#123150,#0b1624)}.ls.sk .w b{color:var(--sk)}
+.ls.no{background:radial-gradient(circle,#3a1418,#1d0b0d)}.ls.no .w b{color:var(--no)}
+.mini{display:flex;gap:14px;flex-wrap:wrap}
+.mini .ls{width:250px;height:120px}.mini .ls .w b{font-size:24px}.mini .ls .w small{font-size:10px}
+/* lista do fim do turno */
+.it{display:flex;align-items:center;gap:9px;min-height:34px;font-size:14px;border-bottom:1px solid var(--line)}
+.it i{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font:900 12px var(--uif);font-style:normal;color:#0b0b0b}
+.it.ok i{background:var(--ok)}.it.sk i{background:var(--sk)}.it.no i{background:var(--no)}
+.it span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{color:var(--tx3);font-size:11.5px}
+/* formatos */
+.fmt{width:270px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fmt b{font-size:15px}.fmt p{font-size:13px;color:var(--tx2)}
+.av{width:26px;height:26px;border-radius:50%;background:var(--c);display:inline-grid;place-items:center;font:800 11px var(--uif);color:#111;flex:none}
+.tm{display:flex;gap:6px;flex-wrap:wrap}.tm div{display:flex;gap:3px;padding:5px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.rr{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:12px;color:var(--tx2);align-items:center}
+.rr u{text-decoration:none;color:var(--tx3);font-weight:800}
+.pair{display:inline-flex;gap:2px;margin-right:6px}
+/* banco */
+table{border-collapse:collapse;font-size:13px;width:100%;max-width:780px}
+td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--tx3);font:800 11px var(--uif);text-transform:uppercase;letter-spacing:.06em}
+td b{color:var(--tx)}td{color:var(--tx2)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.pipe div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;max-width:200px}.pipe div b{display:block;font-size:13px}.pipe div small{color:var(--tx3);font-size:11.5px}
+.pipe s{text-decoration:none;color:var(--tx3);font-weight:900}
+.bad{color:var(--no)}.good{color:var(--ok)}
+</style>
+</head>
+<body>
+<h1>Esboço: Na Testa</h1>
+<p class="lead" style="text-align:center">Um jogador põe o celular na testa, a palavra aparece para todos menos para ele, e a mesa dá dicas até ele adivinhar. Nome provisório. Este esboço mostra os formatos de partida, os gestos, as telas principais e o banco de palavras. As decisões estão numeradas: me diga as letras (por exemplo 1A, 2B).</p>
+
+<!-- ============ FORMATOS ============ -->
+<section class="sec">
+  <h2>Formatos de partida</h2>
+  <p>Duplas e trios viram um caso de "Equipes" (equipes de 2 ou de 3), então são três formatos. Em todos, uma pessoa adivinha com o celular na testa e a vez dela dura o tempo do turno.</p>
+  <div class="row">
+    <div class="fmt">
+      <b>Equipes</b>
+      <p>Duplas, trios ou 2 a 4 equipes. O app sorteia (ou o anfitrião arrasta). Na vez da equipe, um adivinha e os colegas dão dica; quem adivinha muda a cada turno. As outras equipes fiscalizam.</p>
+      <div class="tm"><div><span class="av" style="--c:#ffad2a">A</span><span class="av" style="--c:#ffd27a">B</span></div><div><span class="av" style="--c:#5aa9ff">C</span><span class="av" style="--c:#9ccaff">D</span></div><div><span class="av" style="--c:#3ddc84">E</span><span class="av" style="--c:#8ff0b8">F</span></div></div>
+      <p style="color:var(--tx3);font-size:12px">Ponto vai para a equipe.</p>
+    </div>
+    <div class="fmt">
+      <b>Todos com todos</b>
+      <p>Cada um faz dupla com cada outro uma vez (rodízio). Em cada dupla, um adivinha e o outro dá a dica; na volta trocam. Ponto vai para os dois da dupla, então no fim ganha quem combinou melhor com todo mundo.</p>
+      <div class="rr">
+        <u>R1</u><div><span class="pair"><span class="av" style="--c:#ffad2a">A</span><span class="av" style="--c:#5aa9ff">B</span></span><span class="pair"><span class="av" style="--c:#3ddc84">C</span><span class="av" style="--c:#ff8fb1">D</span></span></div>
+        <u>R2</u><div><span class="pair"><span class="av" style="--c:#ffad2a">A</span><span class="av" style="--c:#3ddc84">C</span></span><span class="pair"><span class="av" style="--c:#5aa9ff">B</span><span class="av" style="--c:#ff8fb1">D</span></span></div>
+        <u>R3</u><div><span class="pair"><span class="av" style="--c:#ffad2a">A</span><span class="av" style="--c:#ff8fb1">D</span></span><span class="pair"><span class="av" style="--c:#5aa9ff">B</span><span class="av" style="--c:#3ddc84">C</span></span></div>
+      </div>
+      <p style="color:var(--tx3);font-size:12px">Mesa ímpar: um descansa por rodada, sempre um diferente.</p>
+    </div>
+    <div class="fmt">
+      <b>Cada um por si</b>
+      <p>A vez passa de um em um. Quem está com o celular na testa adivinha e a mesa inteira dá dica. Ponto vai para quem adivinhou. Bom para mesa grande e partida rápida.</p>
+      <div class="tm"><div><span class="av" style="--c:#ffad2a">A</span><span class="av" style="--c:#5aa9ff">B</span><span class="av" style="--c:#3ddc84">C</span><span class="av" style="--c:#ff8fb1">D</span><span class="av" style="--c:#b48cff">E</span></div></div>
+    </div>
+  </div>
+  <div class="tip"><b>Todos com todos fica longo depressa:</b> 8 jogadores dão 28 duplas; ida e volta com 60 s são 56 turnos, perto de uma hora. Por isso a configuração mostra a estimativa de duração e deixa escolher abaixo.</div>
+
+  <h2 style="margin-top:6px">1. No "Todos com todos", as duplas jogam como?</h2>
+  <div class="row">
+    <div class="opt"><b><i>A</i>Uma dupla por vez</b><small>A mesa toda assiste e o telão acompanha. Mais divertido, mais demorado. "Só ida" (cada dupla joga uma vez, papel sorteado) corta o tempo pela metade.</small></div>
+    <div class="opt"><b><i>B</i>Todas as duplas da rodada ao mesmo tempo</b><small>Cada dupla com um celular, cronômetro único. Rápido (8 jogadores: 7 rodadas), mas barulhento e sem fiscal.</small></div>
+    <div class="opt"><b><i>C</i>Os dois, à escolha do anfitrião</b><small>Fica nos ajustes da partida, com a estimativa de duração mudando conforme a escolha.</small></div>
+  </div>
+</section>
+
+<!-- ============ GESTOS ============ -->
+<section class="sec">
+  <h2>2. Como marcar acertou, pular e anular</h2>
+  <p>Quem está com o celular na testa não vê a tela. Toque duplo e toque simples funcionam, mas o app precisa esperar ~0,3 s para saber se vem o segundo toque, e um toque sem querer pula a palavra. Anular é diferente das outras: a palavra é ruim (ninguém conhece, saiu repetida, ofensiva), não conta ponto nem pulo, e vai para a lista de "não usar mais", o que ajuda a limpar o banco.</p>
+  <div class="row">
+    <div class="opt"><b><i>A</i>Toques (o que você descreveu)</b><small>Toque duplo = acertou. Toque simples = pular. Segurar 1 s = anular.</small></div>
+    <div class="opt"><b><i>B</i>Metades da tela</b><small>Tela dividida: lado direito = acertou, lado esquerdo = pular (sem esperar). Segurar em qualquer lado = anular. É o desenho abaixo.</small></div>
+    <div class="opt"><b><i>C</i>Inclinar o celular</b><small>Testa para baixo = acertou, para cima = pular (sensor de movimento). Segurar = anular. Precisa da permissão de movimento no iPhone; fica como alternativa nos ajustes, com os toques valendo sempre.</small></div>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <div class="ls">
+      <div class="top"><span>Equipe Laranja</span>0:42<span>3 acertos</span></div>
+      <div class="z">‹ Pular</div><div class="z">Acertou ›</div>
+      <div class="w"><b>Capivara</b><small>Animais</small></div>
+    </div>
+    <div class="opt" style="max-width:330px"><b>Durante a vez</b><small>Celular deitado, palavra enorme para a mesa ler. Cronômetro e acertos no alto. Ao marcar, a tela pisca na cor do resultado, vibra, toca um som, e a próxima palavra entra. Nos últimos 10 s o cronômetro pulsa.</small>
+      <div class="mini">
+        <div class="ls ok"><div class="w"><small>Acertou</small><b>Capivara</b></div></div>
+        <div class="ls sk"><div class="w"><small>Pulou</small><b>Sanfona</b></div></div>
+        <div class="ls no"><div class="w"><small>Anulada</small><b>Leitelho</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TELAS ============ -->
+<section class="sec">
+  <h2>Telas</h2>
+  <div class="row">
+    <div class="ph">
+      <div class="ph-h">Na Testa<span>Ajustes da partida</span></div>
+      <div class="ph-b">
+        <div class="h">Formato</div>
+        <div class="seg"><span class="on">Equipes</span><span>Todos com todos</span><span>Cada um</span></div>
+        <div class="fr">Tamanho das equipes<div class="seg" style="width:150px"><span class="on">2</span><span>3</span><span>Livre</span></div></div>
+        <div class="h">Turno</div>
+        <div class="fr">Tempo<div class="stp"><span>−</span><b>60 s</b><span>+</span></div></div>
+        <div class="fr">Turnos por pessoa<div class="stp"><span>−</span><b>2</b><span>+</span></div></div>
+        <div class="fr"><div>Pulos<small>pular tira 1 ponto</small></div><div class="seg" style="width:150px"><span>Livres</span><span class="on">3</span><span>−1</span></div></div>
+        <div class="h">Palavras</div>
+        <div class="seg"><span>Fácil</span><span class="on">Normal</span><span>Difícil</span><span>Misto</span></div>
+        <div class="chips"><span class="on">Animais</span><span class="on">Comidas</span><span class="on">Objetos</span><span>Profissões</span><span class="on">Lugares</span><span>Esportes</span><span>Música</span><span>Personagens</span><span>+4</span></div>
+        <div class="fr"><div>Palavras da mesa<small>cada um pode mandar algumas</small></div><span class="tg"></span></div>
+        <div style="flex:1"></div>
+        <div class="est">3 equipes · 2 turnos cada · cerca de 12 min</div>
+        <div class="btn pri">Começar</div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="ph-h">Na Testa<span>Rodada 2 de 6</span></div>
+      <div class="ph-b" style="align-items:center;justify-content:center;text-align:center;gap:14px">
+        <span class="av" style="--c:#ffad2a;width:72px;height:72px;font-size:28px">A</span>
+        <div style="font:800 20px var(--uif)">Ana adivinha</div>
+        <div style="color:var(--tx2);font-size:14px">Bruno dá as dicas</div>
+        <div class="tip" style="font-size:13px;text-align:left">Ana, deite o celular na testa com a tela para fora. A vez começa em 3, 2, 1 quando você tocar em Pronto.</div>
+        <div class="btn pri" style="width:100%">Pronto</div>
+        <div class="est">Nos outros celulares: a mesma palavra aparece para quem dá dica (opcional), com o botão Acertou para o fiscal.</div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="ph-h">Fim da vez<span>Ana · 0:00</span></div>
+      <div class="ph-b">
+        <div style="font:900 34px var(--uif);text-align:center">5 <span style="font-size:15px;color:var(--tx3);font-weight:700">pontos</span></div>
+        <div class="it ok"><i>✓</i><span>Capivara</span><small>Animais</small></div>
+        <div class="it ok"><i>✓</i><span>Pastel</span><small>Comidas</small></div>
+        <div class="it sk"><i>›</i><span>Sanfona</span><small>Música</small></div>
+        <div class="it ok"><i>✓</i><span>Farol</span><small>Lugares</small></div>
+        <div class="it no"><i>×</i><span>Leitelho</span><small>não usar mais</small></div>
+        <div class="it ok"><i>✓</i><span>Guarda-chuva</span><small>Objetos</small></div>
+        <div class="it ok"><i>✓</i><span>Pipoca</span><small>Comidas</small></div>
+        <div class="est" style="margin-top:4px">Tocou errado? Toque na palavra para trocar o resultado. A mesa vê a mudança.</div>
+        <div style="flex:1"></div>
+        <div class="btn pri">Próxima vez: Carla</div>
+      </div>
+    </div>
+  </div>
+  <div class="tip"><b>Telão:</b> mostra a vez, o cronômetro, o placar e cada acerto chegando, mas <b>não mostra a palavra</b> enquanto a vez corre (quem adivinha costuma estar de frente para a TV). As palavras aparecem no fim da vez, como no resumo acima. <b>Ícones:</b> no app os ✓ › × deste esboço viram ícones vetoriais.</div>
+</section>
+
+<!-- ============ BANCO ============ -->
+<section class="sec">
+  <h2>Banco de palavras: dá para fazer</h2>
+  <p>Achei duas bases gratuitas no GitHub, em português do Brasil, com licença que permite usar no app. Juntas elas dão categoria e dificuldade automáticas. Rodei um protótipo do catalogador com as duas.</p>
+  <table>
+    <tr><th>Base</th><th>O que dá</th><th>Licença</th></tr>
+    <tr><td><b>OpenWordnet-PT</b><br>own-pt/openWordnet-PT</td><td>34 mil grupos de substantivos com a "árvore" de significados (capivara → roedor → mamífero → animal). É dela que sai a <b>categoria</b>, e só pega substantivo, então verbo conjugado nem entra.</td><td>CC BY 4.0 (citar a fonte nos créditos)</td></tr>
+    <tr><td><b>pt-br</b><br>fserb/pt-br</td><td>Frequência de 419 mil palavras em textos brasileiros. É dela que sai a <b>dificuldade</b>: palavra comum = fácil, rara = difícil. Tem também a lista de conjugações, para descartar formas verbais.</td><td>MIT</td></tr>
+  </table>
+
+  <div class="pipe">
+    <div><b>1. Categoria</b><small>sobe a árvore até achar animal, comida, profissão…</small></div><s>›</s>
+    <div><b>2. Limpeza</b><small>tira nome próprio, expressão longa, plural de palavra que já existe</small></div><s>›</s>
+    <div><b>3. Repetição</b><small>uma palavra fica em uma categoria só; família (cão, cãozinho) vira uma</small></div><s>›</s>
+    <div><b>4. Dificuldade</b><small>40% mais comuns fácil, 35% normal, resto difícil</small></div><s>›</s>
+    <div><b>5. Revisão</b><small>lista de bloqueio e correções à mão</small></div><s>›</s>
+    <div><b>Arquivo no app</b><small>~3 mil palavras, ~60 KB</small></div>
+  </div>
+
+  <p>Resultado bruto do protótipo (12 categorias, 3.283 palavras):</p>
+  <table>
+    <tr><th>Categoria</th><th>Fácil</th><th>Difícil</th></tr>
+    <tr><td><b>Instrumentos</b></td><td class="good">violão, guitarra, piano, triângulo</td><td>vibrafone, pífano, flautim, castanhola</td></tr>
+    <tr><td><b>Frutas e legumes</b></td><td class="good">laranja, limão, tomate, banana, maçã</td><td>endívia, alcachofra, <span class="bad">quivi</span></td></tr>
+    <tr><td><b>Animais</b></td><td><span class="bad">mundo, homem, lula, secretário</span>, peixe</td><td>narval, suricate, mangusto</td></tr>
+    <tr><td><b>Roupas</b></td><td><span class="bad">boa, fez, fato</span>, meia, vestido, camisa</td><td>sobrecasaca, <span class="bad">peúga, gabardina</span></td></tr>
+  </table>
+  <div class="tip"><b>A ressalva:</b> o automático acerta a estrutura mas erra o sentido. Uma palavra com vários significados cai na categoria errada ("lula" o molusco, "boa" a cobra/estola), há termos genéricos ("fruta", "veículo"), palavras de Portugal ("peúga", "quivi") e algumas impróprias. A solução é o passo 5: um filtro que só aceita a palavra pelo sentido principal dela, mais uma lista de bloqueio, e uma passada de revisão em que eu marco o que sai (são ~3 mil linhas, dá para revisar em blocos). Depois disso o botão <b>Anular</b> do jogo continua limpando o que escapar.</div>
+
+  <h2 style="margin-top:6px">3. Categorias além do dicionário</h2>
+  <p>"Personagens", "Filmes", "Famosos" e "Novelas" são os temas mais divertidos desse tipo de jogo, mas nenhuma base aberta boa traz isso em português com dificuldade.</p>
+  <div class="row">
+    <div class="opt"><b><i>A</i>Eu escrevo à mão</b><small>Listas curtas e curadas (folclore, desenhos, personagens de livros e lendas, comidas típicas), junto com o banco automático. O banco do Rabisco (~470 palavras) já serve de começo.</small></div>
+    <div class="opt"><b><i>B</i>Só o automático</b><small>Fica com as categorias do dicionário. Mais simples, menos graça.</small></div>
+    <div class="opt"><b><i>C</i>A + palavras da mesa</b><small>Além das listas, cada jogador pode mandar algumas palavras antes da partida (como o saco preto do Rabisco). Ninguém recebe a própria palavra.</small></div>
+  </div>
+  <div class="tip"><b>Sem repetir:</b> o app guarda as palavras que já saíram (no aparelho do anfitrião, entre partidas) e só repete quando a categoria esgota. Palavras da mesma família não saem na mesma partida.</div>
+</section>
+</body>
+</html>

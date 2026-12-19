@@ -72,6 +72,24 @@ const OUT = require('./lib').OUT + '/tv-';
     await ev(H, `act({t:'rsRound'})`); await shot('48_rs_end', 7000);
     await ev(H, `endMode()`); await H.waitForTimeout(500);
   }
+  if (mode === 'all' || mode === 'ss'){
+    await ev(H, `startMode('senha')`); await shot('50_ss_lounge', 2000);
+    await ev(H, `Object.assign(G.cfg, {mode:'nt', where:'tv', look:'plate', fmt:'teams', tsize:2, src:['app', 'bag'], bagN:1, bagEnd:'all', enc:false, endm:'turns', turns:1, time:30}); gPush()`);
+    await ev(H, `ssBank().then(() => act({t:'ssStart'}))`); await shot('51_ss_bag', 1500);
+    await ev(H, `act({t:'ssBagAdd', w:'Pastel de vento'})`); await H.waitForTimeout(500);
+    for (let i = 0; i < 30 && await ev(H, `G.phase`) === 'bag'; i++) await H.waitForTimeout(400);
+    await ev(H, `act({t:'ssDraw', mode:'all'})`); await shot('52_ss_draw', 1800); await shot('53_ss_draw2', 3500);
+    await ev(H, `act({t:'ssDrawSkip'}); act({t:'ssTeamsOk'})`); await shot('54_ss_prep', 1500);
+    await ev(H, `act({t:'ssDev', id: myId()}); act({t:'ssReady'})`); await shot('55_ss_count', 1500); await shot('56_ss_plate', 3500);
+    await ev(H, `ssMark('o')`); await shot('57_ss_plate_ok', 700); await ev(H, `ssMark('s')`); await shot('58_ss_plate_skip', 900);
+    await ev(H, `act({t:'ssEndTurn'})`); await shot('59_ss_vez', 2000);
+    for (let i = 0; i < 20 && await ev(H, `G.phase`) !== 'vez'; i++) await H.waitForTimeout(300); // o fim da vez espera marcações atrasadas
+    await ev(H, `G.cfg.look = 'pile'; gPush(); act({t:'ssNext'})`); await H.waitForTimeout(800);
+    await ev(H, `act({t:'ssDev', id: myId()}); act({t:'ssReady'})`); await shot('60_ss_pile', 5000);
+    await ev(H, `ssMark('o')`); await shot('61_ss_pile_ok', 500); await shot('61b_ss_pile_ok', 700); await ev(H, `ssMark('o')`); await ev(H, `ssMark('s')`); await shot('62_ss_pile_skip', 900);
+    await ev(H, `ssFinish(); gPush()`); await shot('63_ss_end', 7000);
+    await ev(H, `endMode()`); await H.waitForTimeout(500);
+  }
   run = false;
   console.log('MOVIDOS', await ev(T, `JSON.stringify([...new Set(window.__mv)])`));
   console.log('ESCALAS', await ev(T, `JSON.stringify(Object.entries(window.__tf).filter(([k,v])=>v.size>1).map(([k,v])=>[k,[...v].map(x=>(x.match(/scale\\(([\\d.]+)/)||['','1'])[1])]))`));

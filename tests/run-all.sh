@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Roda a bateria inteira e diz o que falhou. Uso: tests/run-all.sh   (≈ 6 min)
+# Roda a bateria inteira e diz o que falhou. Uso: tests/run-all.sh   (≈ 12 min)
 # Precisa de Node e Playwright com Chromium (require('playwright') funcionando).
 cd "$(dirname "$0")"
 fail=0
@@ -10,6 +10,9 @@ run smoke-con.js
 run smoke-stop.js
 run smoke-fluxo.js
 run smoke-rs.js
+run smoke-senha.js nt
+run smoke-senha.js lr
+run classes.js
 run picker.js
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
