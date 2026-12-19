@@ -29,10 +29,14 @@ P = "(?:d')?[a-zà-öø-ÿ]+"  # palavra; aceita "d'" no começo (pau-d'água, p
 LETRAS = re.compile(f"^{P}(?:[ -]{P})*$")
 
 def chave(p):
-    """Compara sem acento, sem maiúscula e sem diferença entre hífen e espaço."""
-    s = unicodedata.normalize('NFD', p.lower())
-    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+    """Duplicata = mesma grafia, sem diferença de maiúscula nem entre hífen e espaço.
+    O acento conta: camelo e camelô são palavras diferentes."""
+    s = unicodedata.normalize('NFC', p.lower())
     return re.sub(r'[\s-]+', ' ', s).strip()
+
+def sem_acento(p):
+    s = unicodedata.normalize('NFD', chave(p))
+    return ''.join(c for c in s if unicodedata.category(c) != 'Mn')
 
 def ler():
     erros, avisos, dados = [], [], []   # dados: (palavra, cat, dif, fonte, arquivo, linha)
@@ -131,6 +135,10 @@ def main():
     for e in erros: print('ERRO:', e)
     contagens(finais)
     if '--avisos' in args:
+        grupos = {}
+        for w, c, *_ in finais: grupos.setdefault(sem_acento(w), []).append(f'{w} ({c})')
+        par = [' / '.join(g) for g in grupos.values() if len(g) > 1]
+        print(f'\ndiferem só no acento ({len(par)}), confira se não é a mesma palavra escrita de dois jeitos:\n' + '; '.join(par))
         sus = [w for w, *_ in finais if w.endswith('s')]
         print(f'\nterminadas em "s" ({len(sus)}), confira se não é plural:\n' + ', '.join(sus))
     if '--amostra' in args:

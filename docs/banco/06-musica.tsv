@@ -88,6 +88,10 @@ samba	1	a
 triângulo	1	a
 xilofone	1	a
 gaita	1	a
+ópera	1	a
+show	1	a
+jazz	1	a
+concerto	1	a
 # --- normal ---
 axé	2	a
 frevo	2	a
@@ -101,7 +105,6 @@ baqueta	2	a
 palheta	2	a
 sapateado	2	a
 música clássica	2	a
-ópera	2	a
 refrão	2	a
 vuvuzela	2	a
 escaleta	2	a
@@ -111,7 +114,6 @@ harpa	2	a
 maestro	2	a
 orquestra	2	a
 forró	2	a
-show	2	a
 bossa nova	2	a
 chorinho	2	a
 baião	2	a
@@ -140,7 +142,6 @@ heavy metal	2	a
 punk	2	a
 reggae	2	a
 blues	2	a
-jazz	2	a
 soul	2	a
 gospel	2	a
 country	2	a
@@ -153,7 +154,6 @@ zumba	2	a
 cumbia	2	a
 mariachi	2	a
 sinfonia	2	a
-concerto	2	a
 dueto	2	a
 trio	2	a
 quarteto	2	a
@@ -197,6 +197,7 @@ tuba	2	a
 contrabaixo	2	a
 partitura	2	a
 ukulele	2	a
+crescendo	2	a
 # --- difícil ---
 sonata	3	a
 ária	3	a
@@ -241,7 +242,7 @@ violão de sete cordas	3	a
 barítono	3	a
 falsete	3	a
 vibrato	3	a
-crescendo	3	a
 diapasão	3	a
 cifra	3	a
 arco de violino	3	a
+carimbó	3	a

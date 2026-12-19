@@ -1,6 +1,6 @@
 # Banco de palavras do Super Senha
 
-Este documento é a passagem de bastão para montar o banco **definitivo** de palavras do modo Super Senha. Hoje `palavras.js` tem 553 palavras provisórias, todas curadas à mão (fonte `a`). A meta é chegar a **4 a 6 mil**.
+Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são cerca de 4.800 palavras curadas (fonte `a`); a meta era de 4 a 6 mil.
 
 ## Onde fica e como o app lê
 
@@ -43,34 +43,45 @@ A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js
 - **Sem conjugação**: verbo só no infinitivo ("pular corda"), nunca "pulou", "pulando".
 - **Sem plural**, a não ser quando a coisa só existe assim ("óculos", "parabéns").
 - **Palavras compostas são bem-vindas** e ficam ao lado das simples: "pé" e "pé de moleque" podem conviver.
-- **Sem nomes próprios de pessoas, marcas ou nomes comerciais.**
-- **Sem palavrão nem conteúdo pesado**: o jogo é de festa, com crianças na mesa.
+- **Sem nomes próprios de pessoas, marcas ou nomes comerciais.** Exceção aprovada: "jet ski", porque é como as pessoas falam ("moto aquática" também fica).
+- **Público adulto**: o jogo é jogado principalmente por maiores de 18 anos. Bebida alcoólica e palavras do dia a dia adulto entram; nada de palavrão.
 - **Dificuldade**:
-  - 1 = uma criança de 8 anos conhece;
-  - 2 = todo adulto conhece;
+  - pelo quão **comum** a palavra é entre adultos (não pelo que uma criança conhece);
+  - 1 = muito comum, aparece no dia a dia;
+  - 2 = todo adulto conhece, mas é menos frequente;
   - 3 = é conhecida, mas é rara ou difícil de explicar ("ornitorrinco", "astrolábio").
-- **Sem duplicatas**: compare sem acento e sem maiúsculas. Uma palavra pertence a uma categoria só, a que for mais óbvia.
+- **Sem duplicatas**: mesma grafia, sem diferença de maiúscula nem entre hífen e espaço. **O acento conta**: "camelo" e "camelô", "maçã" e "maca" são palavras diferentes e ficam as duas. Uma palavra pertence a uma categoria só, a que for mais óbvia.
 - **Equilíbrio**: cada categoria com pelo menos ~150 palavras, cerca de 40% fáceis, 40% normais e 20% difíceis.
 
-## Fonte `d` (dicionário)
+## Fonte `d` (dicionário): fontes escolhidas, ainda não implementado
 
-O app tem a opção "Dicionário" (fonte `dic`) para quem quer mais variedade. Ela usa as linhas com fonte `d`. Hoje não há nenhuma, então a opção não traz palavras.
+Ela alimenta a opção "Dicionário" (fonte `dic`). Hoje não há linhas `d`, então a opção não traz palavras. Fontes escolhidas:
 
-Caminho sugerido:
+| Fonte | Para quê | Licença |
+|---|---|---|
+| OpenWordNet-PT (`github.com/own-pt/openWordnet-PT`) | substantivos e verbos com a hierarquia de sentidos (animal, alimento, ferramenta…), que sugere a categoria | CC BY 4.0 (conferida no LICENSE do projeto) |
+| Lista de frequência pt-BR do FrequencyWords (`github.com/hermitdave/FrequencyWords`, legendas do OpenSubtitles) | quão comum é a palavra, para a dificuldade e para cortar as raras demais | CC BY-SA 4.0 para os dados (conferida no README); só é usada como régua, não vai para o `palavras.js` |
 
-1. Extrair candidatos de uma lista de frequência ou de um léxico do português **com licença livre**, por exemplo o vocabulário do LibreOffice/Hunspell pt-BR ou o léxico do projeto Natura/Unitex-PB.
-2. Filtrar: só substantivos no singular e verbos no infinitivo, de 3 a 20 letras, sem nome próprio.
-3. Classificar a categoria e a dificuldade (com IA ajuda muito) e **revisar à mão**: tudo o que ficar estranho sai.
-4. Anotar a licença e a origem no cabeçalho de `palavras.js` e neste documento.
+Caminho:
 
-## Script
+1. Tirar do OpenWordNet-PT os lemas (singular, infinitivo) dos ramos que casam com cada categoria, de 3 a 20 letras, sem nome próprio.
+2. Descartar o que já está nas listas `a` e o que é raro demais pela frequência.
+3. Dar a dificuldade pela posição na lista de frequência (dentro da categoria: 40% mais comuns = 1, 40% seguintes = 2, resto = 3).
+4. Revisar à mão: o que ficar estranho sai. As linhas entram nos mesmos `.tsv` com fonte `d`.
+5. Anotar a atribuição no cabeçalho do `palavras.js` ("contém dados do OpenWordNet-PT, CC BY 4.0").
 
-O provisório foi gerado por um script que junta listas em Python e escreve `palavras.js`. Para o definitivo, vale manter as listas em `docs/banco/*.tsv` (uma por categoria: `palavra<TAB>dificuldade<TAB>fonte`) e um `docs/banco/montar.py` que:
+## Script (`docs/banco/montar.py`)
 
-- valida o formato e as regras acima;
-- remove duplicatas e acusa palavras repetidas em duas categorias;
-- imprime a contagem por categoria e dificuldade;
-- escreve `palavras.js`.
+Uma lista por categoria: `docs/banco/NN-id.tsv` (o número é o índice em `SS_CATS`), uma linha por palavra: `palavra<TAB>dificuldade<TAB>fonte`. Linhas com `#` são comentário.
+
+```
+python3 docs/banco/montar.py            valida, mostra as contagens e escreve palavras.js
+python3 docs/banco/montar.py --checar   só valida e mostra as contagens
+python3 docs/banco/montar.py --avisos   lista as que terminam em "s" (plural?) e as que diferem só no acento
+python3 docs/banco/montar.py --amostra  10 palavras de cada dificuldade por categoria
+```
+
+Ele recusa escrever o `palavras.js` se houver erro de formato ou palavra em duas categorias, e avisa categoria com menos de 150 palavras ou longe de 40/40/20. Categoria nova: crie o `.tsv` com o próximo número e acrescente o id e o nome em `CATS`/`NOMES` no script, além de `SS_CATS`/`SS_CSHORT` em `app.js`.
 
 ## Como testar
 

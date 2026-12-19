@@ -5,7 +5,7 @@
      10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Ferramentas
    - dificuldade: 1 fácil, 2 normal, 3 difícil
    - fonte: a = banco curado do app, d = dicionário (extração automática revisada)
-   Total: 4738 palavras. Veja docs/banco-de-palavras.md */
+   Total: 4800 palavras. Veja docs/banco-de-palavras.md */
 window.SS_BANK = {w:`cachorro|0|1|a
 gato|0|1|a
 elefante|0|1|a
@@ -562,6 +562,15 @@ pudim|1|1|a
 churrasco|1|1|a
 cachorro-quente|1|1|a
 milk-shake|1|1|a
+cerveja|1|1|a
+chope|1|1|a
+vinho|1|1|a
+cachaça|1|1|a
+caipirinha|1|1|a
+champanhe|1|1|a
+vodca|1|1|a
+uísque|1|1|a
+drinque|1|1|a
 mel de engenho|1|2|a
 esfirra|1|2|a
 quibe|1|2|a
@@ -742,6 +751,21 @@ pamonha|1|2|a
 rapadura|1|2|a
 baião de dois|1|2|a
 escondidinho|1|2|a
+espumante|1|2|a
+tequila|1|2|a
+rum|1|2|a
+gim|1|2|a
+licor|1|2|a
+conhaque|1|2|a
+saquê|1|2|a
+sangria|1|2|a
+batida de coco|1|2|a
+vinho quente|1|2|a
+cerveja artesanal|1|2|a
+caipiroska|1|2|a
+coquetel|1|2|a
+vinho branco|1|2|a
+vinho tinto|1|2|a
 mané-pelado|1|3|a
 vatapá|1|3|a
 tacacá|1|3|a
@@ -823,6 +847,11 @@ sarrabulho|1|3|a
 feijão-verde|1|3|a
 paçoca de pilão|1|3|a
 matambre|1|3|a
+mojito|1|3|a
+absinto|1|3|a
+hidromel|1|3|a
+rabo de galo|1|3|a
+licor de jenipapo|1|3|a
 banana|2|1|a
 maçã|2|1|a
 laranja|2|1|a
@@ -1034,6 +1063,7 @@ funcho|2|3|a
 erva-doce|2|3|a
 araruta|2|3|a
 broto de bambu|2|3|a
+taro|2|3|a
 cama|3|1|a
 mesa|3|1|a
 cadeira|3|1|a
@@ -1217,6 +1247,10 @@ despertador|3|1|a
 cabide|3|1|a
 varal|3|1|a
 ferro de passar|3|1|a
+cigarro|3|1|a
+charuto|3|1|a
+cachimbo|3|1|a
+maquiagem|3|1|a
 lustre|3|2|a
 castiçal|3|2|a
 extensão|3|2|a
@@ -1337,7 +1371,6 @@ lixa de unha|3|2|a
 pinça|3|2|a
 barbeador|3|2|a
 enxaguante bucal|3|2|a
-maquiagem|3|2|a
 moedor de café|3|2|a
 chaleira elétrica|3|2|a
 tacho|3|2|a
@@ -1367,6 +1400,9 @@ ralador|3|2|a
 peneira|3|2|a
 interfone|3|2|a
 escorredor|3|2|a
+tranca|3|2|a
+narguilé|3|2|a
+barril de chope|3|2|a
 descanso de panela|3|3|a
 almotolia|3|3|a
 galheteiro|3|3|a
@@ -1429,6 +1465,7 @@ vassoura de piaçava|3|3|a
 rodinho de pia|3|3|a
 porta-detergente|3|3|a
 triturador|3|3|a
+chopeira|3|3|a
 praia|4|1|a
 escola|4|1|a
 hospital|4|1|a
@@ -1589,8 +1626,26 @@ restaurante|4|1|a
 quintal|4|1|a
 farol|4|1|a
 cemitério|4|1|a
+porão|4|1|a
+quartel|4|1|a
+tribunal|4|1|a
+vila|4|1|a
+interior|4|1|a
+academia|4|1|a
+delegacia|4|1|a
+bar|4|1|a
+galeria|4|1|a
+clínica|4|1|a
+recepção|4|1|a
+cobertura|4|1|a
+pensão|4|1|a
+boate|4|1|a
+trilha|4|1|a
+beco|4|1|a
+lavanderia|4|1|a
+cassino|4|1|a
+motel|4|1|a
 sótão|4|2|a
-porão|4|2|a
 açougue|4|2|a
 peixaria|4|2|a
 floricultura|4|2|a
@@ -1605,16 +1660,12 @@ berçário|4|2|a
 pronto-socorro|4|2|a
 posto de saúde|4|2|a
 prefeitura|4|2|a
-quartel|4|2|a
-tribunal|4|2|a
 pousada|4|2|a
 resort|4|2|a
 spa|4|2|a
 capela|4|2|a
 templo|4|2|a
-vila|4|2|a
 roça|4|2|a
-interior|4|2|a
 aldeia|4|2|a
 vestiário|4|2|a
 provador|4|2|a
@@ -1623,8 +1674,6 @@ quiosque|4|2|a
 calçadão|4|2|a
 orla|4|2|a
 rodoviária|4|2|a
-academia|4|2|a
-delegacia|4|2|a
 hipermercado|4|2|a
 atacadão|4|2|a
 mercearia|4|2|a
@@ -1637,9 +1686,7 @@ churrascaria|4|2|a
 rodízio|4|2|a
 pastelaria|4|2|a
 boteco|4|2|a
-bar|4|2|a
 restaurante por quilo|4|2|a
-galeria|4|2|a
 camelódromo|4|2|a
 ótica|4|2|a
 joalheria|4|2|a
@@ -1668,18 +1715,14 @@ emissora de tv|4|2|a
 agência de turismo|4|2|a
 imobiliária|4|2|a
 banco de sangue|4|2|a
-clínica|4|2|a
 maternidade|4|2|a
 centro cirúrgico|4|2|a
 enfermaria|4|2|a
 sala de espera|4|2|a
-recepção|4|2|a
 portaria|4|2|a
 guarita|4|2|a
 condomínio|4|2|a
-cobertura|4|2|a
 quitinete|4|2|a
-pensão|4|2|a
 albergue|4|2|a
 cortiço|4|2|a
 casarão|4|2|a
@@ -1702,7 +1745,6 @@ autódromo|4|2|a
 kartódromo|4|2|a
 pista de patinação|4|2|a
 casa de shows|4|2|a
-boate|4|2|a
 gafieira|4|2|a
 parque nacional|4|2|a
 reserva florestal|4|2|a
@@ -1710,7 +1752,6 @@ jardim botânico|4|2|a
 horto|4|2|a
 viveiro|4|2|a
 mirante|4|2|a
-trilha|4|2|a
 balneário|4|2|a
 marina|4|2|a
 píer|4|2|a
@@ -1726,7 +1767,6 @@ rotatória|4|2|a
 pedágio|4|2|a
 acostamento|4|2|a
 encruzilhada|4|2|a
-beco|4|2|a
 viela|4|2|a
 ladeira|4|2|a
 escadaria|4|2|a
@@ -1762,30 +1802,33 @@ usina nuclear|4|2|a
 plataforma de petróleo|4|2|a
 bunker|4|2|a
 cartório|4|2|a
-lavanderia|4|2|a
 observatório|4|2|a
 planetário|4|2|a
 feira livre|4|2|a
 sambódromo|4|2|a
 consultório|4|2|a
 canteiro de obras|4|2|a
+mosteiro|4|2|a
+alfândega|4|2|a
+consulado|4|2|a
+senado|4|2|a
+hangar|4|2|a
+necrotério|4|2|a
+manicômio|4|2|a
+hospício|4|2|a
+povoado|4|2|a
+subúrbio|4|2|a
 metrópole|4|3|a
 basílica|4|3|a
-mosteiro|4|3|a
 hipódromo|4|3|a
 velódromo|4|3|a
 rinque|4|3|a
 estaleiro|4|3|a
 doca|4|3|a
-alfândega|4|3|a
-consulado|4|3|a
 câmara municipal|4|3|a
 assembleia|4|3|a
-senado|4|3|a
 aqueduto|4|3|a
 heliporto|4|3|a
-hangar|4|3|a
-necrotério|4|3|a
 crematório|4|3|a
 mausoléu|4|3|a
 jazigo|4|3|a
@@ -1818,16 +1861,12 @@ cartório eleitoral|4|3|a
 junta comercial|4|3|a
 juizado|4|3|a
 reformatório|4|3|a
-manicômio|4|3|a
 sanatório|4|3|a
 casa de repouso|4|3|a
-hospício|4|3|a
 laboratório clínico|4|3|a
 hemocentro|4|3|a
-povoado|4|3|a
 arraial|4|3|a
 distrito|4|3|a
-subúrbio|4|3|a
 zona franca|4|3|a
 porto seco|4|3|a
 eclusa|4|3|a
@@ -1963,12 +2002,25 @@ piloto|5|1|a
 enfermeiro|5|1|a
 garçom|5|1|a
 salva-vidas|5|1|a
+governador|5|1|a
+jornalista|5|1|a
+advogado|5|1|a
+promotor|5|1|a
+contador|5|1|a
+gerente|5|1|a
+empresário|5|1|a
+psiquiatra|5|1|a
+sargento|5|1|a
+general|5|1|a
+coronel|5|1|a
+tenente|5|1|a
+ministro|5|1|a
+senador|5|1|a
 vigia|5|2|a
 psicólogo|5|2|a
 ilustrador|5|2|a
 cartunista|5|2|a
 cinegrafista|5|2|a
-governador|5|2|a
 deputado|5|2|a
 vereador|5|2|a
 coordenador|5|2|a
@@ -1998,14 +2050,8 @@ personal trainer|5|2|a
 investigador|5|2|a
 carcereiro|5|2|a
 fotógrafo|5|2|a
-jornalista|5|2|a
 cabeleireiro|5|2|a
-advogado|5|2|a
 perito criminal|5|2|a
-promotor|5|2|a
-contador|5|2|a
-gerente|5|2|a
-empresário|5|2|a
 banqueiro|5|2|a
 bancário|5|2|a
 corretor de imóveis|5|2|a
@@ -2023,7 +2069,6 @@ sushiman|5|2|a
 churrasqueiro|5|2|a
 nutricionista|5|2|a
 fisioterapeuta|5|2|a
-psiquiatra|5|2|a
 cardiologista|5|2|a
 dermatologista|5|2|a
 oftalmologista|5|2|a
@@ -2063,14 +2108,8 @@ boiadeiro|5|2|a
 guarda-florestal|5|2|a
 policial rodoviário|5|2|a
 guarda municipal|5|2|a
-sargento|5|2|a
-general|5|2|a
-coronel|5|2|a
-tenente|5|2|a
 diplomata|5|2|a
 embaixador|5|2|a
-ministro|5|2|a
-senador|5|2|a
 coveiro|5|2|a
 agente funerário|5|2|a
 legista|5|2|a
@@ -2081,12 +2120,14 @@ arqueólogo|5|2|a
 tradutor|5|2|a
 maquinista|5|2|a
 dublador|5|2|a
+camelô|5|2|a
+procurador|5|2|a
+almirante|5|2|a
 defensor público|5|3|a
 tenor|5|3|a
 soprano|5|3|a
 escrivão|5|3|a
 oficial de justiça|5|3|a
-procurador|5|3|a
 desembargador|5|3|a
 juiz de paz|5|3|a
 tabelião|5|3|a
@@ -2118,7 +2159,6 @@ avicultor|5|3|a
 piscicultor|5|3|a
 tropeiro|5|3|a
 seringueiro|5|3|a
-almirante|5|3|a
 cônsul|5|3|a
 meteorologista|5|3|a
 sommelier|5|3|a
@@ -2252,6 +2292,10 @@ samba|6|1|a
 triângulo|6|1|a
 xilofone|6|1|a
 gaita|6|1|a
+ópera|6|1|a
+show|6|1|a
+jazz|6|1|a
+concerto|6|1|a
 axé|6|2|a
 frevo|6|2|a
 marchinha|6|2|a
@@ -2264,7 +2308,6 @@ baqueta|6|2|a
 palheta|6|2|a
 sapateado|6|2|a
 música clássica|6|2|a
-ópera|6|2|a
 refrão|6|2|a
 vuvuzela|6|2|a
 escaleta|6|2|a
@@ -2274,7 +2317,6 @@ harpa|6|2|a
 maestro|6|2|a
 orquestra|6|2|a
 forró|6|2|a
-show|6|2|a
 bossa nova|6|2|a
 chorinho|6|2|a
 baião|6|2|a
@@ -2303,7 +2345,6 @@ heavy metal|6|2|a
 punk|6|2|a
 reggae|6|2|a
 blues|6|2|a
-jazz|6|2|a
 soul|6|2|a
 gospel|6|2|a
 country|6|2|a
@@ -2316,7 +2357,6 @@ zumba|6|2|a
 cumbia|6|2|a
 mariachi|6|2|a
 sinfonia|6|2|a
-concerto|6|2|a
 dueto|6|2|a
 trio|6|2|a
 quarteto|6|2|a
@@ -2360,6 +2400,7 @@ tuba|6|2|a
 contrabaixo|6|2|a
 partitura|6|2|a
 ukulele|6|2|a
+crescendo|6|2|a
 sonata|6|3|a
 ária|6|3|a
 jukebox|6|3|a
@@ -2403,10 +2444,10 @@ violão de sete cordas|6|3|a
 barítono|6|3|a
 falsete|6|3|a
 vibrato|6|3|a
-crescendo|6|3|a
 diapasão|6|3|a
 cifra|6|3|a
 arco de violino|6|3|a
+carimbó|6|3|a
 futebol|7|1|a
 bola|7|1|a
 piscina|7|1|a
@@ -2536,9 +2577,10 @@ trampolim|7|1|a
 bolinha de gude|7|1|a
 cabo de guerra|7|1|a
 queimada|7|1|a
+beisebol|7|1|a
+golfe|7|1|a
 motocross|7|2|a
 futebol americano|7|2|a
-beisebol|7|2|a
 kung fu|7|2|a
 sumô|7|2|a
 levantamento de peso|7|2|a
@@ -2580,7 +2622,6 @@ frescobol|7|2|a
 futevôlei|7|2|a
 surfe|7|2|a
 boliche|7|2|a
-golfe|7|2|a
 pentatlo|7|2|a
 decatlo|7|2|a
 triatlo|7|2|a
@@ -2662,6 +2703,10 @@ esgrima|7|2|a
 maratona|7|2|a
 peteca|7|2|a
 salto com vara|7|2|a
+roleta|7|2|a
+buraco|7|2|a
+paciência|7|2|a
+forca|7|2|a
 biatlo|7|3|a
 heptatlo|7|3|a
 salto triplo|7|3|a
@@ -2695,12 +2740,9 @@ carretilha|7|3|a
 bets|7|3|a
 mancala|7|3|a
 truco|7|3|a
-buraco|7|3|a
 canastra|7|3|a
-paciência|7|3|a
 palitinho|7|3|a
 adedonha|7|3|a
-forca|7|3|a
 batalha naval|7|3|a
 dama chinesa|7|3|a
 mahjong|7|3|a
@@ -2838,6 +2880,8 @@ avental|8|1|a
 pulseira|8|1|a
 tiara|8|1|a
 lenço|8|1|a
+gravata|8|1|a
+jaqueta|8|1|a
 galocha|8|2|a
 viseira|8|2|a
 presilha|8|2|a
@@ -2854,9 +2898,7 @@ chapéu-coco|8|2|a
 boina|8|2|a
 bandana|8|2|a
 munhequeira|8|2|a
-gravata|8|2|a
 cachecol|8|2|a
-jaqueta|8|2|a
 blazer|8|2|a
 cardigã|8|2|a
 parca|8|2|a
@@ -2941,6 +2983,10 @@ suspensório|8|2|a
 coturno|8|2|a
 sobretudo|8|2|a
 colete|8|2|a
+cinturão|8|2|a
+colarinho|8|2|a
+elmo|8|2|a
+armadura|8|2|a
 frasqueira|8|3|a
 valise|8|3|a
 balaclava|8|3|a
@@ -2960,9 +3006,7 @@ guaiaca|8|3|a
 chapéu de couro|8|3|a
 perneira|8|3|a
 espora|8|3|a
-cinturão|8|3|a
 jabô|8|3|a
-colarinho|8|3|a
 lapela|8|3|a
 botoeira|8|3|a
 ombreira|8|3|a
@@ -2987,13 +3031,13 @@ mitra|8|3|a
 sombreiro|8|3|a
 tricórnio|8|3|a
 bicorne|8|3|a
-elmo|8|3|a
-armadura|8|3|a
 cota de malha|8|3|a
 toga|8|3|a
 beca|8|3|a
 capelo|8|3|a
 batina|8|3|a
+coldre|8|3|a
+cartucheira|8|3|a
 carro|9|1|a
 ônibus|9|1|a
 avião|9|1|a
@@ -3072,6 +3116,8 @@ balão|9|1|a
 carro de bombeiro|9|1|a
 trenó|9|1|a
 escavadeira|9|1|a
+jet ski|9|1|a
+satélite|9|1|a
 viatura|9|2|a
 micro-ônibus|9|2|a
 betoneira|9|2|a
@@ -3085,7 +3131,6 @@ iate|9|2|a
 transatlântico|9|2|a
 balsa|9|2|a
 rebocador|9|2|a
-satélite|9|2|a
 locomotiva|9|2|a
 maria-fumaça|9|2|a
 monotrilho|9|2|a
@@ -3154,6 +3199,8 @@ teleférico|9|2|a
 dirigível|9|2|a
 caiaque|9|2|a
 bonde|9|2|a
+maca|9|2|a
+diligência|9|2|a
 sedã|9|3|a
 hatch|9|3|a
 bitrem|9|3|a
@@ -3170,7 +3217,6 @@ autogiro|9|3|a
 funicular|9|3|a
 liteira|9|3|a
 tílburi|9|3|a
-diligência|9|3|a
 caleche|9|3|a
 riquixá|9|3|a
 planador|9|3|a
@@ -3287,6 +3333,8 @@ pulmão|10|1|a
 esqueleto|10|1|a
 cílio|10|1|a
 queixo|10|1|a
+dedo do meio|10|1|a
+fígado|10|1|a
 quadril|10|2|a
 panturrilha|10|2|a
 pé de galinha|10|2|a
@@ -3304,7 +3352,6 @@ bacia|10|2|a
 esterno|10|2|a
 mandíbula|10|2|a
 maxilar|10|2|a
-fígado|10|2|a
 rim|10|2|a
 bexiga|10|2|a
 vesícula|10|2|a
@@ -3476,33 +3523,51 @@ suculenta|11|1|a
 vitória-régia|11|1|a
 bonsai|11|1|a
 mandacaru|11|1|a
-cerca viva|11|2|a
-trepadeira|11|2|a
+trepadeira|11|1|a
+jasmim|11|1|a
+hibisco|11|1|a
+espada-de-são-jorge|11|1|a
+comigo-ninguém-pode|11|1|a
+cerejeira|11|1|a
+carvalho|11|1|a
+figueira|11|1|a
+seiva|11|1|a
+parreira|11|1|a
+videira|11|1|a
+oliveira|11|1|a
+hortênsia|11|1|a
+erva-cidreira|11|1|a
+camomila|11|1|a
+erva-mate|11|1|a
+guaraná|11|1|a
+manjericão|11|1|a
+alecrim|11|1|a
+musgo|11|1|a
+ipê-amarelo|11|1|a
 hera|11|2|a
-jasmim|11|2|a
-hibisco|11|2|a
 papoula|11|2|a
+copo-de-leite|11|2|a
+palmeira imperial|11|2|a
+resina|11|2|a
+araucária|11|2|a
+seringueira|11|2|a
+canavial|11|2|a
+cafezal|11|2|a
+amor-perfeito|11|2|a
+boldo|11|2|a
+arruda|11|2|a
+cerca viva|11|2|a
 begônia|11|2|a
 azaleia|11|2|a
 bromélia|11|2|a
 gérbera|11|2|a
 crisântemo|11|2|a
-copo-de-leite|11|2|a
-espada-de-são-jorge|11|2|a
-comigo-ninguém-pode|11|2|a
-cerejeira|11|2|a
 salgueiro|11|2|a
-carvalho|11|2|a
 baobá|11|2|a
-palmeira imperial|11|2|a
 castanheira|11|2|a
-figueira|11|2|a
 sempre-viva|11|2|a
 flor de cerejeira|11|2|a
-seiva|11|2|a
-resina|11|2|a
 bolota|11|2|a
-araucária|11|2|a
 pinheiro-do-paraná|11|2|a
 ipê-roxo|11|2|a
 ipê-branco|11|2|a
@@ -3516,18 +3581,12 @@ cedro|11|2|a
 mogno|11|2|a
 carnaúba|11|2|a
 açaizeiro|11|2|a
-seringueira|11|2|a
 cacaueiro|11|2|a
 algodoeiro|11|2|a
-canavial|11|2|a
-cafezal|11|2|a
 trigal|11|2|a
 arrozal|11|2|a
 mandiocal|11|2|a
 vinhedo|11|2|a
-parreira|11|2|a
-videira|11|2|a
-oliveira|11|2|a
 amendoeira|11|2|a
 nogueira|11|2|a
 tamareira|11|2|a
@@ -3537,8 +3596,6 @@ magnólia|11|2|a
 camélia|11|2|a
 gardênia|11|2|a
 dália|11|2|a
-hortênsia|11|2|a
-amor-perfeito|11|2|a
 boca-de-leão|11|2|a
 onze-horas|11|2|a
 maria-sem-vergonha|11|2|a
@@ -3551,29 +3608,34 @@ avenca|11|2|a
 rosa-do-deserto|11|2|a
 cacto-bola|11|2|a
 xique-xique|11|2|a
-erva-cidreira|11|2|a
 capim-santo|11|2|a
 capim-limão|11|2|a
-camomila|11|2|a
-boldo|11|2|a
-arruda|11|2|a
 alfazema|11|2|a
 tomilho|11|2|a
 sálvia|11|2|a
-erva-mate|11|2|a
-guaraná|11|2|a
 urucum|11|2|a
 papiro|11|2|a
 junco|11|2|a
 aguapé|11|2|a
 líquen|11|2|a
 orelha-de-pau|11|2|a
-manjericão|11|2|a
-alecrim|11|2|a
-musgo|11|2|a
-ipê-amarelo|11|2|a
 árvore frutífera|11|2|a
 folhagem|11|2|a
+sequoia|11|2|a
+jequitibá|11|2|a
+andiroba|11|2|a
+copaíba|11|2|a
+juazeiro|11|2|a
+acácia|11|2|a
+gladíolo|11|2|a
+narciso|11|2|a
+jacinto|11|2|a
+petúnia|11|2|a
+urtiga|11|2|a
+mamona|11|2|a
+mandrágora|11|2|a
+visco|11|2|a
+azevinho|11|2|a
 sibipiruna|11|3|a
 embaúba|11|3|a
 angico|11|3|a
@@ -3590,16 +3652,10 @@ manjerona|11|3|a
 estragão|11|3|a
 poejo|11|3|a
 taboa|11|3|a
-sequoia|11|3|a
-jequitibá|11|3|a
 pau-ferro|11|3|a
 samaúma|11|3|a
-andiroba|11|3|a
-copaíba|11|3|a
 pequizeiro|11|3|a
-juazeiro|11|3|a
 pata-de-vaca|11|3|a
-acácia|11|3|a
 dormideira|11|3|a
 flor-de-maio|11|3|a
 estrelítzia|11|3|a
@@ -3607,24 +3663,15 @@ helicônia|11|3|a
 bastão-do-imperador|11|3|a
 agapanto|11|3|a
 amarílis|11|3|a
-gladíolo|11|3|a
-narciso|11|3|a
-jacinto|11|3|a
-petúnia|11|3|a
 sálvia-vermelha|11|3|a
 calêndula|11|3|a
 bem-me-quer|11|3|a
 edelvais|11|3|a
 cardo|11|3|a
-urtiga|11|3|a
-mamona|11|3|a
 espirradeira|11|3|a
 chapéu-de-napoleão|11|3|a
 beladona|11|3|a
 cicuta|11|3|a
-mandrágora|11|3|a
-visco|11|3|a
-azevinho|11|3|a
 barba-de-velho|11|3|a
 saci|12|1|a
 sereia|12|1|a
@@ -3714,6 +3761,8 @@ múmia|12|1|a
 zumbi|12|1|a
 papai noel|12|1|a
 gnomo|12|1|a
+diabinho|12|1|a
+maldição|12|1|a
 pau de fita|12|2|a
 mamulengo|12|2|a
 curupira|12|2|a
@@ -3753,7 +3802,6 @@ xamã|12|2|a
 pajé|12|2|a
 oráculo|12|2|a
 profecia|12|2|a
-maldição|12|2|a
 encantamento|12|2|a
 amuleto|12|2|a
 talismã|12|2|a
@@ -3780,11 +3828,12 @@ trava-língua|12|2|a
 quadrinha|12|2|a
 boitatá|12|2|a
 cuca|12|2|a
+fênix|12|2|a
+vidente|12|2|a
 caipora|12|3|a
 negrinho do pastoreio|12|3|a
 minotauro|12|3|a
 centauro|12|3|a
-fênix|12|3|a
 medusa|12|3|a
 anhangá|12|3|a
 ipupiara|12|3|a
@@ -3810,10 +3859,10 @@ runa|12|3|a
 tarô|12|3|a
 quiromancia|12|3|a
 cartomante|12|3|a
-vidente|12|3|a
 astrologia|12|3|a
 horóscopo|12|3|a
 signo|12|3|a
+exorcismo|12|3|a
 sol|13|1|a
 lua|13|1|a
 chuva|13|1|a
@@ -3933,6 +3982,9 @@ areia movediça|13|1|a
 fogueira|13|1|a
 pedra de gelo|13|1|a
 céu estrelado|13|1|a
+seca|13|1|a
+gravidade|13|1|a
+petróleo|13|1|a
 constelação|13|2|a
 buraco negro|13|2|a
 estalactite|13|2|a
@@ -3966,7 +4018,6 @@ deslizamento|13|2|a
 erosão|13|2|a
 enxurrada|13|2|a
 alagamento|13|2|a
-seca|13|2|a
 incêndio florestal|13|2|a
 onda de calor|13|2|a
 frente fria|13|2|a
@@ -3993,7 +4044,6 @@ eclipse lunar|13|2|a
 fase da lua|13|2|a
 maré alta|13|2|a
 maré baixa|13|2|a
-gravidade|13|2|a
 atmosfera|13|2|a
 camada de ozônio|13|2|a
 aquecimento global|13|2|a
@@ -4010,7 +4060,6 @@ granito|13|2|a
 mármore|13|2|a
 argila|13|2|a
 carvão|13|2|a
-petróleo|13|2|a
 pepita|13|2|a
 cristal de rocha|13|2|a
 magma|13|2|a
@@ -4033,10 +4082,11 @@ opala|13|2|a
 âmbar|13|2|a
 jade|13|2|a
 pirita|13|2|a
+chapada|13|2|a
+órbita|13|2|a
 arquipélago|13|3|a
 península|13|3|a
 falésia|13|3|a
-chapada|13|3|a
 restinga|13|3|a
 gêiser|13|3|a
 estalagmite|13|3|a
@@ -4051,7 +4101,6 @@ solstício|13|3|a
 equinócio|13|3|a
 nebulosa|13|3|a
 supernova|13|3|a
-órbita|13|3|a
 fotossíntese|13|3|a
 evaporação|13|3|a
 topázio|13|3|a
@@ -4267,6 +4316,18 @@ equilibrar|14|1|a
 fazer careta|14|1|a
 dar cambalhota|14|1|a
 estalar os dedos|14|1|a
+fazer xixi na cama|14|1|a
+colar na prova|14|1|a
+fazer um brinde|14|1|a
+procurar|14|1|a
+esquecer|14|1|a
+adivinhar|14|1|a
+mentir|14|1|a
+fingir|14|1|a
+fugir|14|1|a
+consertar|14|1|a
+derrubar|14|1|a
+assinar|14|1|a
 assoar o nariz|14|2|a
 sussurrar|14|2|a
 fazer cafuné|14|2|a
@@ -4332,22 +4393,14 @@ ciscar|14|2|a
 andar como pinguim|14|2|a
 pular como sapo|14|2|a
 se esconder|14|2|a
-procurar|14|2|a
-esquecer|14|2|a
-adivinhar|14|2|a
-mentir|14|2|a
-fingir|14|2|a
 perseguir|14|2|a
-fugir|14|2|a
 prender|14|2|a
 amarrar|14|2|a
 dar nó|14|2|a
 bordar|14|2|a
-consertar|14|2|a
 desmontar|14|2|a
 montar quebra-cabeça|14|2|a
 empilhar|14|2|a
-derrubar|14|2|a
 equilibrar um prato|14|2|a
 engolir espada|14|2|a
 cuspir fogo|14|2|a
@@ -4376,7 +4429,6 @@ apontar o lápis|14|2|a
 apagar|14|2|a
 sublinhar|14|2|a
 carimbar|14|2|a
-assinar|14|2|a
 digitar|14|2|a
 mandar mensagem|14|2|a
 gravar áudio|14|2|a
@@ -4447,11 +4499,20 @@ cochichar|14|2|a
 gaguejar|14|2|a
 tricotar|14|2|a
 malabarismo|14|2|a
+estourar bombinha|14|2|a
+depilar|14|2|a
+rezar o terço|14|2|a
+puxar o saco|14|2|a
+tirar a roupa|14|2|a
+abrir o vinho|14|2|a
+tomar um porre|14|2|a
+disfarçar|14|2|a
+espionar|14|2|a
+soletrar|14|2|a
+decorar|14|2|a
 valsar|14|3|a
 sapatear|14|3|a
 reger orquestra|14|3|a
-disfarçar|14|3|a
-espionar|14|3|a
 hipnotizar|14|3|a
 tosar|14|3|a
 chocar ovo|14|3|a
@@ -4510,9 +4571,7 @@ fazer reverência|14|3|a
 fazer serenata|14|3|a
 declamar poesia|14|3|a
 discursar|14|3|a
-soletrar|14|3|a
 recitar|14|3|a
-decorar|14|3|a
 fazer chamada|14|3|a
 martelo|15|1|a
 tesoura|15|1|a
@@ -4614,6 +4673,8 @@ mangueira|15|1|a
 grampeador|15|1|a
 lixa|15|1|a
 carrinho de mão|15|1|a
+metro|15|1|a
+nível|15|1|a
 marreta|15|2|a
 talhadeira|15|2|a
 cinzel|15|2|a
@@ -4692,10 +4753,12 @@ protetor auricular|15|2|a
 cone de trânsito|15|2|a
 triângulo de sinalização|15|2|a
 esquadro|15|2|a
-nível|15|2|a
 maçarico|15|2|a
 picareta|15|2|a
 enxada|15|2|a
+bafômetro|15|2|a
+torno|15|2|a
+calibre|15|2|a
 goiva|15|3|a
 grosa|15|3|a
 serra tico-tico|15|3|a
@@ -4717,14 +4780,12 @@ micrômetro|15|3|a
 régua t|15|3|a
 escalímetro|15|3|a
 formão|15|3|a
-torno|15|3|a
 verruma|15|3|a
 trado|15|3|a
 sovela|15|3|a
 furador|15|3|a
 punção|15|3|a
 tarraxa|15|3|a
-calibre|15|3|a
 gabarito|15|3|a
 chave de grifo|15|3|a
 saca-polia|15|3|a
@@ -4743,4 +4804,5 @@ tarrafa|15|3|a
 puçá|15|3|a
 picador de gelo|15|3|a
 gazua|15|3|a
-mosquetão|15|3|a`};
+mosquetão|15|3|a
+roca|15|3|a`};

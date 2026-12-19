@@ -162,6 +162,15 @@ pudim	1	a
 churrasco	1	a
 cachorro-quente	1	a
 milk-shake	1	a
+cerveja	1	a
+chope	1	a
+vinho	1	a
+cachaça	1	a
+caipirinha	1	a
+champanhe	1	a
+vodca	1	a
+uísque	1	a
+drinque	1	a
 # --- normal ---
 mel de engenho	2	a
 esfirra	2	a
@@ -343,6 +352,21 @@ pamonha	2	a
 rapadura	2	a
 baião de dois	2	a
 escondidinho	2	a
+espumante	2	a
+tequila	2	a
+rum	2	a
+gim	2	a
+licor	2	a
+conhaque	2	a
+saquê	2	a
+sangria	2	a
+batida de coco	2	a
+vinho quente	2	a
+cerveja artesanal	2	a
+caipiroska	2	a
+coquetel	2	a
+vinho branco	2	a
+vinho tinto	2	a
 # --- difícil ---
 mané-pelado	3	a
 vatapá	3	a
@@ -425,3 +449,8 @@ sarrabulho	3	a
 feijão-verde	3	a
 paçoca de pilão	3	a
 matambre	3	a
+mojito	3	a
+absinto	3	a
+hidromel	3	a
+rabo de galo	3	a
+licor de jenipapo	3	a

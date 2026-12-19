@@ -87,6 +87,8 @@ múmia	1	a
 zumbi	1	a
 papai noel	1	a
 gnomo	1	a
+diabinho	1	a
+maldição	1	a
 # --- normal ---
 pau de fita	2	a
 mamulengo	2	a
@@ -127,7 +129,6 @@ xamã	2	a
 pajé	2	a
 oráculo	2	a
 profecia	2	a
-maldição	2	a
 encantamento	2	a
 amuleto	2	a
 talismã	2	a
@@ -154,12 +155,13 @@ trava-língua	2	a
 quadrinha	2	a
 boitatá	2	a
 cuca	2	a
+fênix	2	a
+vidente	2	a
 # --- difícil ---
 caipora	3	a
 negrinho do pastoreio	3	a
 minotauro	3	a
 centauro	3	a
-fênix	3	a
 medusa	3	a
 anhangá	3	a
 ipupiara	3	a
@@ -185,7 +187,7 @@ runa	3	a
 tarô	3	a
 quiromancia	3	a
 cartomante	3	a
-vidente	3	a
 astrologia	3	a
 horóscopo	3	a
 signo	3	a
+exorcismo	3	a

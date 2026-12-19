@@ -118,6 +118,9 @@ areia movediça	1	a
 fogueira	1	a
 pedra de gelo	1	a
 céu estrelado	1	a
+seca	1	a
+gravidade	1	a
+petróleo	1	a
 # --- normal ---
 constelação	2	a
 buraco negro	2	a
@@ -152,7 +155,6 @@ deslizamento	2	a
 erosão	2	a
 enxurrada	2	a
 alagamento	2	a
-seca	2	a
 incêndio florestal	2	a
 onda de calor	2	a
 frente fria	2	a
@@ -179,7 +181,6 @@ eclipse lunar	2	a
 fase da lua	2	a
 maré alta	2	a
 maré baixa	2	a
-gravidade	2	a
 atmosfera	2	a
 camada de ozônio	2	a
 aquecimento global	2	a
@@ -196,7 +197,6 @@ granito	2	a
 mármore	2	a
 argila	2	a
 carvão	2	a
-petróleo	2	a
 pepita	2	a
 cristal de rocha	2	a
 magma	2	a
@@ -219,11 +219,12 @@ opala	2	a
 âmbar	2	a
 jade	2	a
 pirita	2	a
+chapada	2	a
+órbita	2	a
 # --- difícil ---
 arquipélago	3	a
 península	3	a
 falésia	3	a
-chapada	3	a
 restinga	3	a
 gêiser	3	a
 estalagmite	3	a
@@ -238,7 +239,6 @@ solstício	3	a
 equinócio	3	a
 nebulosa	3	a
 supernova	3	a
-órbita	3	a
 fotossíntese	3	a
 evaporação	3	a
 topázio	3	a

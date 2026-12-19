@@ -121,13 +121,26 @@ piloto	1	a
 enfermeiro	1	a
 garçom	1	a
 salva-vidas	1	a
+governador	1	a
+jornalista	1	a
+advogado	1	a
+promotor	1	a
+contador	1	a
+gerente	1	a
+empresário	1	a
+psiquiatra	1	a
+sargento	1	a
+general	1	a
+coronel	1	a
+tenente	1	a
+ministro	1	a
+senador	1	a
 # --- normal ---
 vigia	2	a
 psicólogo	2	a
 ilustrador	2	a
 cartunista	2	a
 cinegrafista	2	a
-governador	2	a
 deputado	2	a
 vereador	2	a
 coordenador	2	a
@@ -157,14 +170,8 @@ personal trainer	2	a
 investigador	2	a
 carcereiro	2	a
 fotógrafo	2	a
-jornalista	2	a
 cabeleireiro	2	a
-advogado	2	a
 perito criminal	2	a
-promotor	2	a
-contador	2	a
-gerente	2	a
-empresário	2	a
 banqueiro	2	a
 bancário	2	a
 corretor de imóveis	2	a
@@ -182,7 +189,6 @@ sushiman	2	a
 churrasqueiro	2	a
 nutricionista	2	a
 fisioterapeuta	2	a
-psiquiatra	2	a
 cardiologista	2	a
 dermatologista	2	a
 oftalmologista	2	a
@@ -222,14 +228,8 @@ boiadeiro	2	a
 guarda-florestal	2	a
 policial rodoviário	2	a
 guarda municipal	2	a
-sargento	2	a
-general	2	a
-coronel	2	a
-tenente	2	a
 diplomata	2	a
 embaixador	2	a
-ministro	2	a
-senador	2	a
 coveiro	2	a
 agente funerário	2	a
 legista	2	a
@@ -240,13 +240,15 @@ arqueólogo	2	a
 tradutor	2	a
 maquinista	2	a
 dublador	2	a
+camelô	2	a
+procurador	2	a
+almirante	2	a
 # --- difícil ---
 defensor público	3	a
 tenor	3	a
 soprano	3	a
 escrivão	3	a
 oficial de justiça	3	a
-procurador	3	a
 desembargador	3	a
 juiz de paz	3	a
 tabelião	3	a
@@ -278,7 +280,6 @@ avicultor	3	a
 piscicultor	3	a
 tropeiro	3	a
 seringueiro	3	a
-almirante	3	a
 cônsul	3	a
 meteorologista	3	a
 sommelier	3	a

@@ -128,10 +128,11 @@ trampolim	1	a
 bolinha de gude	1	a
 cabo de guerra	1	a
 queimada	1	a
+beisebol	1	a
+golfe	1	a
 # --- normal ---
 motocross	2	a
 futebol americano	2	a
-beisebol	2	a
 kung fu	2	a
 sumô	2	a
 levantamento de peso	2	a
@@ -173,7 +174,6 @@ frescobol	2	a
 futevôlei	2	a
 surfe	2	a
 boliche	2	a
-golfe	2	a
 pentatlo	2	a
 decatlo	2	a
 triatlo	2	a
@@ -255,6 +255,10 @@ esgrima	2	a
 maratona	2	a
 peteca	2	a
 salto com vara	2	a
+roleta	2	a
+buraco	2	a
+paciência	2	a
+forca	2	a
 # --- difícil ---
 biatlo	3	a
 heptatlo	3	a
@@ -289,12 +293,9 @@ carretilha	3	a
 bets	3	a
 mancala	3	a
 truco	3	a
-buraco	3	a
 canastra	3	a
-paciência	3	a
 palitinho	3	a
 adedonha	3	a
-forca	3	a
 batalha naval	3	a
 dama chinesa	3	a
 mahjong	3	a

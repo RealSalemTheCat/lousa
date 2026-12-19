@@ -121,6 +121,8 @@ avental	1	a
 pulseira	1	a
 tiara	1	a
 lenço	1	a
+gravata	1	a
+jaqueta	1	a
 # --- normal ---
 galocha	2	a
 viseira	2	a
@@ -138,9 +140,7 @@ chapéu-coco	2	a
 boina	2	a
 bandana	2	a
 munhequeira	2	a
-gravata	2	a
 cachecol	2	a
-jaqueta	2	a
 blazer	2	a
 cardigã	2	a
 parca	2	a
@@ -225,6 +225,10 @@ suspensório	2	a
 coturno	2	a
 sobretudo	2	a
 colete	2	a
+cinturão	2	a
+colarinho	2	a
+elmo	2	a
+armadura	2	a
 # --- difícil ---
 frasqueira	3	a
 valise	3	a
@@ -245,9 +249,7 @@ guaiaca	3	a
 chapéu de couro	3	a
 perneira	3	a
 espora	3	a
-cinturão	3	a
 jabô	3	a
-colarinho	3	a
 lapela	3	a
 botoeira	3	a
 ombreira	3	a
@@ -272,10 +274,10 @@ mitra	3	a
 sombreiro	3	a
 tricórnio	3	a
 bicorne	3	a
-elmo	3	a
-armadura	3	a
 cota de malha	3	a
 toga	3	a
 beca	3	a
 capelo	3	a
 batina	3	a
+coldre	3	a
+cartucheira	3	a

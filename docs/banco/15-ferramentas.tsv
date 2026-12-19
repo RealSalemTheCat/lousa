@@ -99,6 +99,8 @@ mangueira	1	a
 grampeador	1	a
 lixa	1	a
 carrinho de mão	1	a
+metro	1	a
+nível	1	a
 # --- normal ---
 marreta	2	a
 talhadeira	2	a
@@ -178,10 +180,12 @@ protetor auricular	2	a
 cone de trânsito	2	a
 triângulo de sinalização	2	a
 esquadro	2	a
-nível	2	a
 maçarico	2	a
 picareta	2	a
 enxada	2	a
+bafômetro	2	a
+torno	2	a
+calibre	2	a
 # --- difícil ---
 goiva	3	a
 grosa	3	a
@@ -204,14 +208,12 @@ micrômetro	3	a
 régua t	3	a
 escalímetro	3	a
 formão	3	a
-torno	3	a
 verruma	3	a
 trado	3	a
 sovela	3	a
 furador	3	a
 punção	3	a
 tarraxa	3	a
-calibre	3	a
 gabarito	3	a
 chave de grifo	3	a
 saca-polia	3	a
@@ -231,3 +233,4 @@ puçá	3	a
 picador de gelo	3	a
 gazua	3	a
 mosquetão	3	a
+roca	3	a

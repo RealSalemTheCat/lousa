@@ -159,9 +159,27 @@ restaurante	1	a
 quintal	1	a
 farol	1	a
 cemitério	1	a
+porão	1	a
+quartel	1	a
+tribunal	1	a
+vila	1	a
+interior	1	a
+academia	1	a
+delegacia	1	a
+bar	1	a
+galeria	1	a
+clínica	1	a
+recepção	1	a
+cobertura	1	a
+pensão	1	a
+boate	1	a
+trilha	1	a
+beco	1	a
+lavanderia	1	a
+cassino	1	a
+motel	1	a
 # --- normal ---
 sótão	2	a
-porão	2	a
 açougue	2	a
 peixaria	2	a
 floricultura	2	a
@@ -176,16 +194,12 @@ berçário	2	a
 pronto-socorro	2	a
 posto de saúde	2	a
 prefeitura	2	a
-quartel	2	a
-tribunal	2	a
 pousada	2	a
 resort	2	a
 spa	2	a
 capela	2	a
 templo	2	a
-vila	2	a
 roça	2	a
-interior	2	a
 aldeia	2	a
 vestiário	2	a
 provador	2	a
@@ -194,8 +208,6 @@ quiosque	2	a
 calçadão	2	a
 orla	2	a
 rodoviária	2	a
-academia	2	a
-delegacia	2	a
 hipermercado	2	a
 atacadão	2	a
 mercearia	2	a
@@ -208,9 +220,7 @@ churrascaria	2	a
 rodízio	2	a
 pastelaria	2	a
 boteco	2	a
-bar	2	a
 restaurante por quilo	2	a
-galeria	2	a
 camelódromo	2	a
 ótica	2	a
 joalheria	2	a
@@ -239,18 +249,14 @@ emissora de tv	2	a
 agência de turismo	2	a
 imobiliária	2	a
 banco de sangue	2	a
-clínica	2	a
 maternidade	2	a
 centro cirúrgico	2	a
 enfermaria	2	a
 sala de espera	2	a
-recepção	2	a
 portaria	2	a
 guarita	2	a
 condomínio	2	a
-cobertura	2	a
 quitinete	2	a
-pensão	2	a
 albergue	2	a
 cortiço	2	a
 casarão	2	a
@@ -273,7 +279,6 @@ autódromo	2	a
 kartódromo	2	a
 pista de patinação	2	a
 casa de shows	2	a
-boate	2	a
 gafieira	2	a
 parque nacional	2	a
 reserva florestal	2	a
@@ -281,7 +286,6 @@ jardim botânico	2	a
 horto	2	a
 viveiro	2	a
 mirante	2	a
-trilha	2	a
 balneário	2	a
 marina	2	a
 píer	2	a
@@ -297,7 +301,6 @@ rotatória	2	a
 pedágio	2	a
 acostamento	2	a
 encruzilhada	2	a
-beco	2	a
 viela	2	a
 ladeira	2	a
 escadaria	2	a
@@ -333,31 +336,34 @@ usina nuclear	2	a
 plataforma de petróleo	2	a
 bunker	2	a
 cartório	2	a
-lavanderia	2	a
 observatório	2	a
 planetário	2	a
 feira livre	2	a
 sambódromo	2	a
 consultório	2	a
 canteiro de obras	2	a
+mosteiro	2	a
+alfândega	2	a
+consulado	2	a
+senado	2	a
+hangar	2	a
+necrotério	2	a
+manicômio	2	a
+hospício	2	a
+povoado	2	a
+subúrbio	2	a
 # --- difícil ---
 metrópole	3	a
 basílica	3	a
-mosteiro	3	a
 hipódromo	3	a
 velódromo	3	a
 rinque	3	a
 estaleiro	3	a
 doca	3	a
-alfândega	3	a
-consulado	3	a
 câmara municipal	3	a
 assembleia	3	a
-senado	3	a
 aqueduto	3	a
 heliporto	3	a
-hangar	3	a
-necrotério	3	a
 crematório	3	a
 mausoléu	3	a
 jazigo	3	a
@@ -390,16 +396,12 @@ cartório eleitoral	3	a
 junta comercial	3	a
 juizado	3	a
 reformatório	3	a
-manicômio	3	a
 sanatório	3	a
 casa de repouso	3	a
-hospício	3	a
 laboratório clínico	3	a
 hemocentro	3	a
-povoado	3	a
 arraial	3	a
 distrito	3	a
-subúrbio	3	a
 zona franca	3	a
 porto seco	3	a
 eclusa	3	a

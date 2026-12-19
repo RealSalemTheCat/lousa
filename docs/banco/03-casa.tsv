@@ -182,6 +182,10 @@ despertador	1	a
 cabide	1	a
 varal	1	a
 ferro de passar	1	a
+cigarro	1	a
+charuto	1	a
+cachimbo	1	a
+maquiagem	1	a
 # --- normal ---
 lustre	2	a
 castiçal	2	a
@@ -303,7 +307,6 @@ lixa de unha	2	a
 pinça	2	a
 barbeador	2	a
 enxaguante bucal	2	a
-maquiagem	2	a
 moedor de café	2	a
 chaleira elétrica	2	a
 tacho	2	a
@@ -333,6 +336,9 @@ ralador	2	a
 peneira	2	a
 interfone	2	a
 escorredor	2	a
+tranca	2	a
+narguilé	2	a
+barril de chope	2	a
 # --- difícil ---
 descanso de panela	3	a
 almotolia	3	a
@@ -396,3 +402,4 @@ vassoura de piaçava	3	a
 rodinho de pia	3	a
 porta-detergente	3	a
 triturador	3	a
+chopeira	3	a

@@ -77,6 +77,8 @@ balão	1	a
 carro de bombeiro	1	a
 trenó	1	a
 escavadeira	1	a
+jet ski	1	a
+satélite	1	a
 # --- normal ---
 viatura	2	a
 micro-ônibus	2	a
@@ -91,7 +93,6 @@ iate	2	a
 transatlântico	2	a
 balsa	2	a
 rebocador	2	a
-satélite	2	a
 locomotiva	2	a
 maria-fumaça	2	a
 monotrilho	2	a
@@ -160,6 +161,8 @@ teleférico	2	a
 dirigível	2	a
 caiaque	2	a
 bonde	2	a
+maca	2	a
+diligência	2	a
 # --- difícil ---
 sedã	3	a
 hatch	3	a
@@ -177,7 +180,6 @@ autogiro	3	a
 funicular	3	a
 liteira	3	a
 tílburi	3	a
-diligência	3	a
 caleche	3	a
 riquixá	3	a
 planador	3	a

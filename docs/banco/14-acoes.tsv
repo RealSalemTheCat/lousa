@@ -190,6 +190,18 @@ equilibrar	1	a
 fazer careta	1	a
 dar cambalhota	1	a
 estalar os dedos	1	a
+fazer xixi na cama	1	a
+colar na prova	1	a
+fazer um brinde	1	a
+procurar	1	a
+esquecer	1	a
+adivinhar	1	a
+mentir	1	a
+fingir	1	a
+fugir	1	a
+consertar	1	a
+derrubar	1	a
+assinar	1	a
 # --- normal ---
 assoar o nariz	2	a
 sussurrar	2	a
@@ -256,22 +268,14 @@ ciscar	2	a
 andar como pinguim	2	a
 pular como sapo	2	a
 se esconder	2	a
-procurar	2	a
-esquecer	2	a
-adivinhar	2	a
-mentir	2	a
-fingir	2	a
 perseguir	2	a
-fugir	2	a
 prender	2	a
 amarrar	2	a
 dar nó	2	a
 bordar	2	a
-consertar	2	a
 desmontar	2	a
 montar quebra-cabeça	2	a
 empilhar	2	a
-derrubar	2	a
 equilibrar um prato	2	a
 engolir espada	2	a
 cuspir fogo	2	a
@@ -300,7 +304,6 @@ apontar o lápis	2	a
 apagar	2	a
 sublinhar	2	a
 carimbar	2	a
-assinar	2	a
 digitar	2	a
 mandar mensagem	2	a
 gravar áudio	2	a
@@ -371,12 +374,21 @@ cochichar	2	a
 gaguejar	2	a
 tricotar	2	a
 malabarismo	2	a
+estourar bombinha	2	a
+depilar	2	a
+rezar o terço	2	a
+puxar o saco	2	a
+tirar a roupa	2	a
+abrir o vinho	2	a
+tomar um porre	2	a
+disfarçar	2	a
+espionar	2	a
+soletrar	2	a
+decorar	2	a
 # --- difícil ---
 valsar	3	a
 sapatear	3	a
 reger orquestra	3	a
-disfarçar	3	a
-espionar	3	a
 hipnotizar	3	a
 tosar	3	a
 chocar ovo	3	a
@@ -435,7 +447,5 @@ fazer reverência	3	a
 fazer serenata	3	a
 declamar poesia	3	a
 discursar	3	a
-soletrar	3	a
 recitar	3	a
-decorar	3	a
 fazer chamada	3	a
