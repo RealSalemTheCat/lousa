@@ -1,11 +1,12 @@
 /* Banco de palavras do Super Senha. NÃO EDITE À MÃO: gerado por docs/banco/montar.py a partir de docs/banco/*.tsv.
    Formato: uma palavra por linha, "palavra|categoria|dificuldade|fonte"
-   - categoria: índice em SS_CATS (app.js): 0 Animais, 1 Comidas e bebidas, 2 Frutas e legumes, 3 Objetos da casa,
+   - categoria: índice em SS_CATS (app.js): 0 Animais, 1 Comidas e bebidas, 2 Frutas e legumes, 3 Objetos,
      4 Lugares, 5 Profissões, 6 Música e instrumentos, 7 Esportes e jogos, 8 Roupas e acessórios, 9 Veículos,
-     10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Ferramentas
+     10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Pessoas e família,
+     16 Sentimentos e expressões, 17 Festas e ocasiões, 18 Cinema, TV e internet
    - dificuldade: 1 fácil, 2 normal, 3 difícil
    - fonte: a = banco curado do app, d = dicionário (extração automática revisada)
-   Total: 4800 palavras. Veja docs/banco-de-palavras.md */
+   Total: 5666 palavras. Veja docs/banco-de-palavras.md */
 window.SS_BANK = {w:`cachorro|0|1|a
 gato|0|1|a
 elefante|0|1|a
@@ -1251,6 +1252,108 @@ cigarro|3|1|a
 charuto|3|1|a
 cachimbo|3|1|a
 maquiagem|3|1|a
+martelo|3|1|a
+tesoura|3|1|a
+prego|3|1|a
+régua|3|1|a
+lápis|3|1|a
+borracha|3|1|a
+chave|3|1|a
+cola|3|1|a
+pá|3|1|a
+ancinho|3|1|a
+rastelo|3|1|a
+foice|3|1|a
+machado|3|1|a
+serra|3|1|a
+serra elétrica|3|1|a
+chave inglesa|3|1|a
+chave de boca|3|1|a
+parafusadeira|3|1|a
+broca|3|1|a
+porca|3|1|a
+arruela|3|1|a
+fita métrica|3|1|a
+caneta|3|1|a
+marca-texto|3|1|a
+canetinha|3|1|a
+giz|3|1|a
+giz de cera|3|1|a
+lápis de cor|3|1|a
+apontador|3|1|a
+estilete|3|1|a
+compasso|3|1|a
+transferidor|3|1|a
+calculadora|3|1|a
+lupa|3|1|a
+ímã|3|1|a
+cola branca|3|1|a
+cola quente|3|1|a
+fita crepe|3|1|a
+barbante|3|1|a
+corda|3|1|a
+arame|3|1|a
+bomba de encher pneu|3|1|a
+macaco de carro|3|1|a
+estepe|3|1|a
+pneu|3|1|a
+extintor|3|1|a
+pincel de parede|3|1|a
+rolo de pintura|3|1|a
+bandeja de tinta|3|1|a
+lata de tinta|3|1|a
+tinta|3|1|a
+spray|3|1|a
+massinha de modelar|3|1|a
+clipe|3|1|a
+percevejo|3|1|a
+alfinete|3|1|a
+agulha|3|1|a
+carretel|3|1|a
+dedal|3|1|a
+cola bastão|3|1|a
+caixa de ferramentas|3|1|a
+fósforo|3|1|a
+isqueiro|3|1|a
+termômetro|3|1|a
+balança|3|1|a
+cronômetro|3|1|a
+bússola|3|1|a
+binóculo|3|1|a
+luneta|3|1|a
+telescópio|3|1|a
+microscópio|3|1|a
+tubo de ensaio|3|1|a
+megafone|3|1|a
+walkie-talkie|3|1|a
+pá de pedreiro|3|1|a
+colher de pedreiro|3|1|a
+cortador de grama|3|1|a
+lapiseira|3|1|a
+vara de pescar|3|1|a
+anzol|3|1|a
+isca|3|1|a
+armadilha|3|1|a
+ratoeira|3|1|a
+estilingue|3|1|a
+rede de borboleta|3|1|a
+carimbo|3|1|a
+serrote|3|1|a
+alicate|3|1|a
+chave de fenda|3|1|a
+furadeira|3|1|a
+parafuso|3|1|a
+trena|3|1|a
+pincel|3|1|a
+fita adesiva|3|1|a
+lanterna|3|1|a
+escada|3|1|a
+mangueira|3|1|a
+grampeador|3|1|a
+lixa|3|1|a
+carrinho de mão|3|1|a
+metro|3|1|a
+nível|3|1|a
 lustre|3|2|a
 castiçal|3|2|a
 extensão|3|2|a
@@ -1403,6 +1506,90 @@ escorredor|3|2|a
 tranca|3|2|a
 narguilé|3|2|a
 barril de chope|3|2|a
+marreta|3|2|a
+talhadeira|3|2|a
+cinzel|3|2|a
+plaina|3|2|a
+serra circular|3|2|a
+esmerilhadeira|3|2|a
+lixadeira|3|2|a
+grampo|3|2|a
+prensa|3|2|a
+bigorna|3|2|a
+chave allen|3|2|a
+chave estrela|3|2|a
+chave de roda|3|2|a
+fio de prumo|3|2|a
+broxa|3|2|a
+trincha|3|2|a
+pistola de pintura|3|2|a
+compressor de ar|3|2|a
+gerador|3|2|a
+bomba d'água|3|2|a
+roldana|3|2|a
+alavanca|3|2|a
+pé de cabra|3|2|a
+cunha|3|2|a
+rebite|3|2|a
+pistola de pregos|3|2|a
+ferro de solda|3|2|a
+chave de teste|3|2|a
+fita isolante|3|2|a
+abraçadeira|3|2|a
+enforca-gato|3|2|a
+bucha de parede|3|2|a
+ventosa|3|2|a
+carrinho de carga|3|2|a
+cavadeira|3|2|a
+roçadeira|3|2|a
+tesoura de poda|3|2|a
+pulverizador|3|2|a
+enxadão|3|2|a
+forcado|3|2|a
+arado|3|2|a
+facão|3|2|a
+canivete|3|2|a
+canivete suíço|3|2|a
+machadinha|3|2|a
+martelo de borracha|3|2|a
+prancheta|3|2|a
+cortador de vidro|3|2|a
+bisturi|3|2|a
+agulha de tricô|3|2|a
+agulha de crochê|3|2|a
+tear|3|2|a
+máquina de costura|3|2|a
+alfineteira|3|2|a
+almofada de carimbo|3|2|a
+perfurador de papel|3|2|a
+tira-grampo|3|2|a
+fichário|3|2|a
+caneta esferográfica|3|2|a
+caneta tinteiro|3|2|a
+lâmina de barbear|3|2|a
+tesoura de unha|3|2|a
+seringa|3|2|a
+estetoscópio|3|2|a
+rede de pesca|3|2|a
+molinete|3|2|a
+lança|3|2|a
+arpão|3|2|a
+laço|3|2|a
+chicote|3|2|a
+detector de metais|3|2|a
+chave mestra|3|2|a
+luva de borracha|3|2|a
+óculos de proteção|3|2|a
+protetor auricular|3|2|a
+cone de trânsito|3|2|a
+triângulo de sinalização|3|2|a
+esquadro|3|2|a
+maçarico|3|2|a
+picareta|3|2|a
+enxada|3|2|a
+bafômetro|3|2|a
+torno|3|2|a
+calibre|3|2|a
 descanso de panela|3|3|a
 almotolia|3|3|a
 galheteiro|3|3|a
@@ -1466,6 +1653,53 @@ rodinho de pia|3|3|a
 porta-detergente|3|3|a
 triturador|3|3|a
 chopeira|3|3|a
+goiva|3|3|a
+grosa|3|3|a
+serra tico-tico|3|3|a
+politriz|3|3|a
+tenaz|3|3|a
+torquês|3|3|a
+torquímetro|3|3|a
+soquete|3|3|a
+desempenadeira|3|3|a
+multímetro|3|3|a
+chumbador|3|3|a
+paleteira|3|3|a
+podão|3|3|a
+sacho|3|3|a
+semeadeira|3|3|a
+enxó|3|3|a
+paquímetro|3|3|a
+micrômetro|3|3|a
+régua t|3|3|a
+escalímetro|3|3|a
+formão|3|3|a
+verruma|3|3|a
+trado|3|3|a
+sovela|3|3|a
+furador|3|3|a
+punção|3|3|a
+tarraxa|3|3|a
+gabarito|3|3|a
+chave de grifo|3|3|a
+saca-polia|3|3|a
+cavalete|3|3|a
+bancada|3|3|a
+raspador|3|3|a
+buril|3|3|a
+pedra de afiar|3|3|a
+chaira|3|3|a
+esmeril|3|3|a
+escova de aço|3|3|a
+máscara de solda|3|3|a
+nanquim|3|3|a
+otoscópio|3|3|a
+tarrafa|3|3|a
+puçá|3|3|a
+picador de gelo|3|3|a
+gazua|3|3|a
+mosquetão|3|3|a
+roca|3|3|a
 praia|4|1|a
 escola|4|1|a
 hospital|4|1|a
@@ -3092,7 +3326,6 @@ bondinho|9|1|a
 carro elétrico|9|1|a
 carro conversível|9|1|a
 guincho|9|1|a
-trailer|9|1|a
 bugue|9|1|a
 moto de trilha|9|1|a
 helicóptero de resgate|9|1|a
@@ -3728,7 +3961,6 @@ alma penada|12|1|a
 lobo mau|12|1|a
 sapo príncipe|12|1|a
 sapatinho de cristal|12|1|a
-madrasta|12|1|a
 bruxa malvada|12|1|a
 espelho mágico|12|1|a
 maçã envenenada|12|1|a
@@ -3993,7 +4225,6 @@ cratera|13|2|a
 baía|13|2|a
 enseada|13|2|a
 golfo|13|2|a
-canal|13|2|a
 delta|13|2|a
 foz|13|2|a
 nascente|13|2|a
@@ -4573,236 +4804,872 @@ declamar poesia|14|3|a
 discursar|14|3|a
 recitar|14|3|a
 fazer chamada|14|3|a
-martelo|15|1|a
-tesoura|15|1|a
-prego|15|1|a
-régua|15|1|a
-lápis|15|1|a
-borracha|15|1|a
-chave|15|1|a
-cola|15|1|a
-pá|15|1|a
-ancinho|15|1|a
-rastelo|15|1|a
-foice|15|1|a
-machado|15|1|a
-serra|15|1|a
-serra elétrica|15|1|a
-chave inglesa|15|1|a
-chave de boca|15|1|a
-parafusadeira|15|1|a
-broca|15|1|a
-porca|15|1|a
-arruela|15|1|a
-fita métrica|15|1|a
-caneta|15|1|a
-marca-texto|15|1|a
-canetinha|15|1|a
-giz|15|1|a
-giz de cera|15|1|a
-lápis de cor|15|1|a
-apontador|15|1|a
-estilete|15|1|a
-compasso|15|1|a
-transferidor|15|1|a
-calculadora|15|1|a
-lupa|15|1|a
-ímã|15|1|a
-cola branca|15|1|a
-cola quente|15|1|a
-fita crepe|15|1|a
-barbante|15|1|a
-corda|15|1|a
-arame|15|1|a
-bomba de encher pneu|15|1|a
-macaco de carro|15|1|a
-estepe|15|1|a
-pneu|15|1|a
-extintor|15|1|a
-pincel de parede|15|1|a
-rolo de pintura|15|1|a
-bandeja de tinta|15|1|a
-lata de tinta|15|1|a
-tinta|15|1|a
-spray|15|1|a
-massinha de modelar|15|1|a
-clipe|15|1|a
-percevejo|15|1|a
-alfinete|15|1|a
-agulha|15|1|a
-carretel|15|1|a
-dedal|15|1|a
-cola bastão|15|1|a
-caixa de ferramentas|15|1|a
-fósforo|15|1|a
-isqueiro|15|1|a
-termômetro|15|1|a
-balança|15|1|a
-cronômetro|15|1|a
-bússola|15|1|a
-binóculo|15|1|a
-luneta|15|1|a
-telescópio|15|1|a
-microscópio|15|1|a
-tubo de ensaio|15|1|a
-megafone|15|1|a
-walkie-talkie|15|1|a
-pá de pedreiro|15|1|a
-colher de pedreiro|15|1|a
-cortador de grama|15|1|a
-lapiseira|15|1|a
-vara de pescar|15|1|a
-anzol|15|1|a
-isca|15|1|a
-armadilha|15|1|a
-ratoeira|15|1|a
-estilingue|15|1|a
-rede de borboleta|15|1|a
-carimbo|15|1|a
-serrote|15|1|a
-alicate|15|1|a
-chave de fenda|15|1|a
-furadeira|15|1|a
-parafuso|15|1|a
-trena|15|1|a
-pincel|15|1|a
-fita adesiva|15|1|a
-lanterna|15|1|a
-escada|15|1|a
-mangueira|15|1|a
-grampeador|15|1|a
-lixa|15|1|a
-carrinho de mão|15|1|a
-metro|15|1|a
-nível|15|1|a
-marreta|15|2|a
-talhadeira|15|2|a
-cinzel|15|2|a
-plaina|15|2|a
-serra circular|15|2|a
-esmerilhadeira|15|2|a
-lixadeira|15|2|a
-grampo|15|2|a
-prensa|15|2|a
-bigorna|15|2|a
-chave allen|15|2|a
-chave estrela|15|2|a
-chave de roda|15|2|a
-fio de prumo|15|2|a
-broxa|15|2|a
-trincha|15|2|a
-pistola de pintura|15|2|a
-compressor de ar|15|2|a
-gerador|15|2|a
-bomba d'água|15|2|a
-roldana|15|2|a
-alavanca|15|2|a
-pé de cabra|15|2|a
-cunha|15|2|a
-rebite|15|2|a
-pistola de pregos|15|2|a
-ferro de solda|15|2|a
-chave de teste|15|2|a
-fita isolante|15|2|a
-abraçadeira|15|2|a
-enforca-gato|15|2|a
-bucha de parede|15|2|a
-ventosa|15|2|a
-carrinho de carga|15|2|a
-cavadeira|15|2|a
-roçadeira|15|2|a
-tesoura de poda|15|2|a
-pulverizador|15|2|a
-enxadão|15|2|a
-forcado|15|2|a
-arado|15|2|a
-facão|15|2|a
-canivete|15|2|a
-canivete suíço|15|2|a
-machadinha|15|2|a
-martelo de borracha|15|2|a
-prancheta|15|2|a
-cortador de vidro|15|2|a
-bisturi|15|2|a
-agulha de tricô|15|2|a
-agulha de crochê|15|2|a
-tear|15|2|a
-máquina de costura|15|2|a
-alfineteira|15|2|a
-almofada de carimbo|15|2|a
-perfurador de papel|15|2|a
-tira-grampo|15|2|a
-fichário|15|2|a
-caneta esferográfica|15|2|a
-caneta tinteiro|15|2|a
-lâmina de barbear|15|2|a
-tesoura de unha|15|2|a
-seringa|15|2|a
-estetoscópio|15|2|a
-rede de pesca|15|2|a
-molinete|15|2|a
-lança|15|2|a
-arpão|15|2|a
-laço|15|2|a
-chicote|15|2|a
-detector de metais|15|2|a
-chave mestra|15|2|a
-luva de borracha|15|2|a
-óculos de proteção|15|2|a
-protetor auricular|15|2|a
-cone de trânsito|15|2|a
-triângulo de sinalização|15|2|a
-esquadro|15|2|a
-maçarico|15|2|a
-picareta|15|2|a
-enxada|15|2|a
-bafômetro|15|2|a
-torno|15|2|a
-calibre|15|2|a
-goiva|15|3|a
-grosa|15|3|a
-serra tico-tico|15|3|a
-politriz|15|3|a
-tenaz|15|3|a
-torquês|15|3|a
-torquímetro|15|3|a
-soquete|15|3|a
-desempenadeira|15|3|a
-multímetro|15|3|a
-chumbador|15|3|a
-paleteira|15|3|a
-podão|15|3|a
-sacho|15|3|a
-semeadeira|15|3|a
-enxó|15|3|a
-paquímetro|15|3|a
-micrômetro|15|3|a
-régua t|15|3|a
-escalímetro|15|3|a
-formão|15|3|a
-verruma|15|3|a
-trado|15|3|a
-sovela|15|3|a
-furador|15|3|a
-punção|15|3|a
-tarraxa|15|3|a
-gabarito|15|3|a
-chave de grifo|15|3|a
-saca-polia|15|3|a
-cavalete|15|3|a
-bancada|15|3|a
-raspador|15|3|a
-buril|15|3|a
-pedra de afiar|15|3|a
-chaira|15|3|a
-esmeril|15|3|a
-escova de aço|15|3|a
-máscara de solda|15|3|a
-nanquim|15|3|a
-otoscópio|15|3|a
-tarrafa|15|3|a
-puçá|15|3|a
-picador de gelo|15|3|a
-gazua|15|3|a
-mosquetão|15|3|a
-roca|15|3|a`};
+mãe|15|1|a
+pai|15|1|a
+filho|15|1|a
+filha|15|1|a
+irmão|15|1|a
+irmã|15|1|a
+avô|15|1|a
+avó|15|1|a
+neto|15|1|a
+tio|15|1|a
+tia|15|1|a
+primo|15|1|a
+sobrinho|15|1|a
+padrinho|15|1|a
+madrinha|15|1|a
+afilhado|15|1|a
+sogra|15|1|a
+sogro|15|1|a
+genro|15|1|a
+nora|15|1|a
+cunhado|15|1|a
+marido|15|1|a
+esposa|15|1|a
+namorado|15|1|a
+namorada|15|1|a
+noivo|15|1|a
+noiva|15|1|a
+bebê|15|1|a
+criança|15|1|a
+adolescente|15|1|a
+adulto|15|1|a
+idoso|15|1|a
+gêmeo|15|1|a
+caçula|15|1|a
+filho único|15|1|a
+família|15|1|a
+parente|15|1|a
+vizinho|15|1|a
+amigo|15|1|a
+melhor amigo|15|1|a
+colega de trabalho|15|1|a
+colega de sala|15|1|a
+chefe|15|1|a
+patrão|15|1|a
+visita|15|1|a
+hóspede|15|1|a
+turista|15|1|a
+estrangeiro|15|1|a
+desconhecido|15|1|a
+convidado|15|1|a
+aniversariante|15|1|a
+padrasto|15|1|a
+madrasta|15|1|a
+ex-namorado|15|1|a
+ex-marido|15|1|a
+solteiro|15|1|a
+casal|15|1|a
+recém-casado|15|1|a
+mãe de primeira viagem|15|1|a
+pai coruja|15|1|a
+mendigo|15|1|a
+morador de rua|15|1|a
+torcedor fanático|15|1|a
+fã|15|1|a
+ídolo|15|1|a
+celebridade|15|1|a
+famoso|15|1|a
+herói|15|1|a
+vilão|15|1|a
+mocinho|15|1|a
+bandido|15|1|a
+ladrão|15|1|a
+valentão|15|1|a
+puxa-saco|15|1|a
+fofoqueiro|15|1|a
+preguiçoso|15|1|a
+mentiroso|15|1|a
+bagunceiro|15|1|a
+nerd|15|1|a
+gênio|15|1|a
+palhaço da turma|15|1|a
+tímido|15|1|a
+chato|15|1|a
+ranzinza|15|1|a
+mão de vaca|15|1|a
+gastador|15|1|a
+comilão|15|1|a
+dorminhoco|15|1|a
+atrasado|15|1|a
+apressado|15|1|a
+desastrado|15|1|a
+distraído|15|1|a
+esquecido|15|1|a
+vaidoso|15|1|a
+metido|15|1|a
+exibido|15|1|a
+bonzinho|15|1|a
+mimado|15|1|a
+pirralho|15|1|a
+moleque|15|1|a
+malandro|15|1|a
+folgado|15|1|a
+canhoto|15|1|a
+pai de pet|15|1|a
+dona de casa|15|1|a
+enteado|15|2|a
+viúvo|15|2|a
+órfão|15|2|a
+tataravô|15|2|a
+bisavô|15|2|a
+bisavó|15|2|a
+bisneto|15|2|a
+trineto|15|2|a
+meio-irmão|15|2|a
+primo de segundo grau|15|2|a
+compadre|15|2|a
+comadre|15|2|a
+afilhada|15|2|a
+padrinho de casamento|15|2|a
+dama de honra|15|2|a
+pajem|15|2|a
+daminha|15|2|a
+filho adotivo|15|2|a
+pai adotivo|15|2|a
+guardião|15|2|a
+tutor|15|2|a
+herdeiro|15|2|a
+primogênito|15|2|a
+irmão do meio|15|2|a
+raspa do tacho|15|2|a
+filhinho de papai|15|2|a
+patricinha|15|2|a
+mauricinho|15|2|a
+playboy|15|2|a
+boêmio|15|2|a
+baladeiro|15|2|a
+caseiro|15|2|a
+festeiro|15|2|a
+galã|15|2|a
+conquistador|15|2|a
+paquera|15|2|a
+crush|15|2|a
+ficante|15|2|a
+amante|15|2|a
+rival|15|2|a
+inimigo|15|2|a
+aliado|15|2|a
+cúmplice|15|2|a
+confidente|15|2|a
+aprendiz|15|2|a
+novato|15|2|a
+veterano|15|2|a
+calouro|15|2|a
+formando|15|2|a
+estagiário|15|2|a
+colega de quarto|15|2|a
+vizinho barulhento|15|2|a
+síndico|15|2|a
+inquilino|15|2|a
+proprietário|15|2|a
+sócio|15|2|a
+cliente|15|2|a
+freguês|15|2|a
+multidão|15|2|a
+torcida organizada|15|2|a
+fã-clube|15|2|a
+seguidor|15|2|a
+retirante|15|2|a
+migrante|15|2|a
+imigrante|15|2|a
+refugiado|15|2|a
+exilado|15|2|a
+forasteiro|15|2|a
+caipira|15|2|a
+matuto|15|2|a
+roceiro|15|2|a
+caiçara|15|2|a
+ribeirinho|15|2|a
+quilombola|15|2|a
+indígena|15|2|a
+sem-terra|15|2|a
+terceira idade|15|2|a
+adolescente rebelde|15|2|a
+criança birrenta|15|2|a
+bebê chorão|15|2|a
+recém-nascido|15|2|a
+prematuro|15|2|a
+gestante|15|2|a
+grávida|15|2|a
+cônjuge|15|2|a
+irmão de criação|15|2|a
+ovelha negra|15|2|a
+nômade|15|2|a
+andarilho|15|2|a
+peregrino|15|2|a
+devoto|15|2|a
+coroinha|15|2|a
+sobrevivente|15|2|a
+náufrago|15|2|a
+fugitivo|15|2|a
+impostor|15|2|a
+trapaceiro|15|2|a
+vigarista|15|2|a
+pilantra|15|2|a
+aproveitador|15|2|a
+linguarudo|15|2|a
+tagarela|15|2|a
+sonâmbulo|15|2|a
+centenário|15|2|a
+quarentão|15|2|a
+tia do zap|15|2|a
+concunhado|15|3|a
+agregado|15|3|a
+temporão|15|3|a
+mentor|15|3|a
+discípulo|15|3|a
+tetraneto|15|3|a
+primo-irmão|15|3|a
+filho pródigo|15|3|a
+enjeitado|15|3|a
+madrinha de bateria|15|3|a
+anfitrião|15|3|a
+cicerone|15|3|a
+mecenas|15|3|a
+benfeitor|15|3|a
+filantropo|15|3|a
+avarento|15|3|a
+perdulário|15|3|a
+misantropo|15|3|a
+eremita|15|3|a
+romeiro|15|3|a
+penitente|15|3|a
+carola|15|3|a
+sacristão|15|3|a
+noviço|15|3|a
+veterano de guerra|15|3|a
+charlatão|15|3|a
+bajulador|15|3|a
+fanfarrão|15|3|a
+sabe-tudo|15|3|a
+hipocondríaco|15|3|a
+ambidestro|15|3|a
+sexagenário|15|3|a
+balzaquiana|15|3|a
+alegria|16|1|a
+tristeza|16|1|a
+raiva|16|1|a
+medo|16|1|a
+susto|16|1|a
+nojo|16|1|a
+surpresa|16|1|a
+vergonha|16|1|a
+saudade|16|1|a
+ciúme|16|1|a
+inveja|16|1|a
+amor|16|1|a
+paixão|16|1|a
+ódio|16|1|a
+preguiça|16|1|a
+cansaço|16|1|a
+sono|16|1|a
+fome|16|1|a
+sede|16|1|a
+frio na barriga|16|1|a
+dor de barriga|16|1|a
+dor de cabeça|16|1|a
+dor de dente|16|1|a
+coceira|16|1|a
+tédio|16|1|a
+ansiedade|16|1|a
+nervosismo|16|1|a
+estresse|16|1|a
+alívio|16|1|a
+orgulho|16|1|a
+culpa|16|1|a
+arrependimento|16|1|a
+esperança|16|1|a
+felicidade|16|1|a
+carinho|16|1|a
+timidez|16|1|a
+empolgação|16|1|a
+euforia|16|1|a
+animação|16|1|a
+desânimo|16|1|a
+mau humor|16|1|a
+bom humor|16|1|a
+cara feia|16|1|a
+cara de sono|16|1|a
+cara de pau|16|1|a
+cara de nojo|16|1|a
+cara de bravo|16|1|a
+cara de choro|16|1|a
+cara de anjo|16|1|a
+cara de paisagem|16|1|a
+olhar apaixonado|16|1|a
+sorriso amarelo|16|1|a
+gargalhada|16|1|a
+choro|16|1|a
+beicinho|16|1|a
+birra|16|1|a
+chilique|16|1|a
+piti|16|1|a
+ataque de riso|16|1|a
+crise de choro|16|1|a
+pânico|16|1|a
+pavor|16|1|a
+desespero|16|1|a
+coração partido|16|1|a
+amor à primeira vista|16|1|a
+mico|16|1|a
+gafe|16|1|a
+tontura|16|1|a
+enjoo|16|1|a
+ressaca|16|1|a
+fome de leão|16|1|a
+preguiça de segunda-feira|16|1|a
+risada|16|1|a
+careta de limão|16|1|a
+cara de culpado|16|1|a
+cara de inocente|16|1|a
+olhos brilhando|16|1|a
+queixo caído|16|1|a
+mão na testa|16|1|a
+dedo na boca|16|1|a
+cruzar os braços|16|1|a
+bater o pé|16|1|a
+revirar os olhos|16|1|a
+sorriso de orelha a orelha|16|1|a
+dor de cotovelo|16|2|a
+vergonha alheia|16|2|a
+nervos à flor da pele|16|2|a
+melancolia|16|2|a
+nostalgia|16|2|a
+angústia|16|2|a
+aflição|16|2|a
+agonia|16|2|a
+apreensão|16|2|a
+impaciência|16|2|a
+irritação|16|2|a
+frustração|16|2|a
+decepção|16|2|a
+indignação|16|2|a
+revolta|16|2|a
+ressentimento|16|2|a
+rancor|16|2|a
+mágoa|16|2|a
+remorso|16|2|a
+compaixão|16|2|a
+pena|16|2|a
+ternura|16|2|a
+admiração|16|2|a
+gratidão|16|2|a
+confiança|16|2|a
+desconfiança|16|2|a
+insegurança|16|2|a
+autoestima|16|2|a
+vaidade|16|2|a
+teimosia|16|2|a
+curiosidade|16|2|a
+espanto|16|2|a
+assombro|16|2|a
+perplexidade|16|2|a
+encabulado|16|2|a
+constrangimento|16|2|a
+frio na espinha|16|2|a
+nó na garganta|16|2|a
+borboletas no estômago|16|2|a
+aperto no peito|16|2|a
+coração acelerado|16|2|a
+suor frio|16|2|a
+mãos tremendo|16|2|a
+pernas bambas|16|2|a
+branco na prova|16|2|a
+crise de riso|16|2|a
+riso nervoso|16|2|a
+choro de alegria|16|2|a
+lágrimas de crocodilo|16|2|a
+fazer cena|16|2|a
+fazer drama|16|2|a
+fazer charme|16|2|a
+fazer manha|16|2|a
+fazer doce|16|2|a
+fazer pirraça|16|2|a
+ficar emburrado|16|2|a
+ficar sem graça|16|2|a
+ficar vermelho|16|2|a
+ficar roxo de raiva|16|2|a
+ficar boquiaberto|16|2|a
+olho gordo|16|2|a
+olho comprido|16|2|a
+rabugento|16|2|a
+encantado|16|2|a
+deslumbrado|16|2|a
+furioso|16|2|a
+contente|16|2|a
+radiante|16|2|a
+satisfeito|16|2|a
+preocupado|16|2|a
+chateado|16|2|a
+carente|16|2|a
+ranço|16|2|a
+deboche|16|2|a
+ironia|16|2|a
+sarcasmo|16|2|a
+arrogância|16|2|a
+humildade|16|2|a
+luto|16|2|a
+fobia|16|2|a
+claustrofobia|16|2|a
+engolir sapo|16|2|a
+pisar em ovos|16|2|a
+estar nas nuvens|16|2|a
+dar um branco|16|2|a
+ficar uma fera|16|2|a
+morrer de rir|16|2|a
+morrer de vergonha|16|2|a
+morrer de medo|16|2|a
+êxtase|16|3|a
+catarse|16|3|a
+epifania|16|3|a
+melindre|16|3|a
+desdém|16|3|a
+menosprezo|16|3|a
+escárnio|16|3|a
+cinismo|16|3|a
+soberba|16|3|a
+presunção|16|3|a
+modéstia|16|3|a
+resignação|16|3|a
+conformismo|16|3|a
+apatia|16|3|a
+letargia|16|3|a
+torpor|16|3|a
+abatimento|16|3|a
+prostração|16|3|a
+desalento|16|3|a
+consternação|16|3|a
+pesar|16|3|a
+comoção|16|3|a
+enlevo|16|3|a
+devaneio|16|3|a
+fascínio|16|3|a
+estupefação|16|3|a
+ojeriza|16|3|a
+repulsa|16|3|a
+asco|16|3|a
+aversão|16|3|a
+aracnofobia|16|3|a
+acrofobia|16|3|a
+crise existencial|16|3|a
+saudosismo|16|3|a
+banzo|16|3|a
+chorar as pitangas|16|3|a
+ficar com a pulga atrás da orelha|16|3|a
+ter um troço|16|3|a
+perder as estribeiras|16|3|a
+soltar os cachorros|16|3|a
+fazer tempestade em copo d'água|16|3|a
+estar com a cabeça quente|16|3|a
+ter um treco|16|3|a
+ficar de cara|16|3|a
+ficar de bode|16|3|a
+chorar rios|16|3|a
+sorrir de canto|16|3|a
+aniversário|17|1|a
+festa surpresa|17|1|a
+vela de aniversário|17|1|a
+parabéns pra você|17|1|a
+presente|17|1|a
+balão de festa|17|1|a
+chapéu de festa|17|1|a
+língua de sogra|17|1|a
+confete|17|1|a
+serpentina|17|1|a
+docinho|17|1|a
+lembrancinha|17|1|a
+convite|17|1|a
+casamento|17|1|a
+noivado|17|1|a
+chá de bebê|17|1|a
+chá de panela|17|1|a
+chá revelação|17|1|a
+batizado|17|1|a
+formatura|17|1|a
+baile de formatura|17|1|a
+festa de quinze anos|17|1|a
+valsa dos quinze|17|1|a
+natal|17|1|a
+ceia de natal|17|1|a
+amigo secreto|17|1|a
+papai noel de shopping|17|1|a
+ano-novo|17|1|a
+réveillon|17|1|a
+fogos de artifício|17|1|a
+contagem regressiva|17|1|a
+páscoa|17|1|a
+caça aos ovos|17|1|a
+dia das mães|17|1|a
+dia dos pais|17|1|a
+dia das crianças|17|1|a
+dia dos namorados|17|1|a
+halloween|17|1|a
+festa à fantasia|17|1|a
+baile de máscaras|17|1|a
+carnaval de rua|17|1|a
+desfile de escola de samba|17|1|a
+festa do pijama|17|1|a
+churrasco de domingo|17|1|a
+almoço de domingo|17|1|a
+festa da firma|17|1|a
+confraternização|17|1|a
+happy hour|17|1|a
+festa infantil|17|1|a
+pula-pula|17|1|a
+animador de festa|17|1|a
+pescaria|17|1|a
+quermesse|17|1|a
+correio elegante|17|1|a
+casamento caipira|17|1|a
+despedida de solteiro|17|1|a
+lua de mel|17|1|a
+bodas de ouro|17|1|a
+bodas de prata|17|1|a
+buquê da noiva|17|1|a
+jogar o buquê|17|1|a
+bolo de casamento|17|1|a
+véu e grinalda|17|1|a
+sim no altar|17|1|a
+beijo dos noivos|17|1|a
+chuva de arroz|17|1|a
+inauguração|17|1|a
+open bar|17|1|a
+piquenique|17|1|a
+acampamento de férias|17|1|a
+excursão|17|1|a
+viagem de formatura|17|1|a
+colação de grau|17|1|a
+chá da tarde|17|1|a
+baile funk|17|1|a
+bodas|17|2|a
+bodas de diamante|17|2|a
+chá de lingerie|17|2|a
+chá de fraldas|17|2|a
+open house|17|2|a
+recepção de casamento|17|2|a
+cerimônia|17|2|a
+celebrante|17|2|a
+debutante|17|2|a
+baile de gala|17|2|a
+jantar de gala|17|2|a
+coquetel de lançamento|17|2|a
+noite de autógrafos|17|2|a
+serenata de aniversário|17|2|a
+festa do peão|17|2|a
+rodeio|17|2|a
+procissão|17|2|a
+romaria|17|2|a
+malhação de judas|17|2|a
+queima de fogos|17|2|a
+micareta|17|2|a
+camarote|17|2|a
+pré-carnaval|17|2|a
+quarta-feira de cinzas|17|2|a
+ressaca de carnaval|17|2|a
+feriado prolongado|17|2|a
+emenda de feriado|17|2|a
+dia de folga|17|2|a
+férias|17|2|a
+férias de julho|17|2|a
+recesso|17|2|a
+troca de presentes|17|2|a
+sorteio do amigo secreto|17|2|a
+coelho de chocolate|17|2|a
+almoço de páscoa|17|2|a
+sexta-feira santa|17|2|a
+dia de finados|17|2|a
+dia dos professores|17|2|a
+dia do trabalho|17|2|a
+dia da independência|17|2|a
+festa de bairro|17|2|a
+festa de rua|17|2|a
+arraiá|17|2|a
+mesa de doces|17|2|a
+painel de festa|17|2|a
+arco de balões|17|2|a
+bolo de andar|17|2|a
+topo de bolo|17|2|a
+cortar o bolo|17|2|a
+valsa dos noivos|17|2|a
+chuva de pétalas|17|2|a
+tapete vermelho|17|2|a
+lista de presentes|17|2|a
+cartão de felicitações|17|2|a
+discurso do padrinho|17|2|a
+penetra|17|2|a
+after|17|2|a
+saideira|17|2|a
+vaquinha|17|2|a
+bolão|17|2|a
+brunch|17|2|a
+luau|17|2|a
+rave|17|2|a
+matinê|17|2|a
+boca do palhaço|17|2|a
+bota-fora|17|3|a
+vernissage|17|3|a
+sarau|17|3|a
+vaquejada|17|3|a
+cavalgada|17|3|a
+folia de reis|17|3|a
+reisado|17|3|a
+presépio vivo|17|3|a
+missa do galo|17|3|a
+cantata de natal|17|3|a
+colomba pascal|17|3|a
+quaresma|17|3|a
+bar mitzvá|17|3|a
+primeira comunhão|17|3|a
+crisma|17|3|a
+bodas de papel|17|3|a
+jubileu|17|3|a
+efeméride|17|3|a
+aniversário de casamento|17|3|a
+renovação de votos|17|3|a
+casamento comunitário|17|3|a
+casamento no civil|17|3|a
+banquete|17|3|a
+ágape|17|3|a
+sarau literário|17|3|a
+convescote|17|3|a
+regabofe|17|3|a
+comilança|17|3|a
+boca-livre|17|3|a
+baile da saudade|17|3|a
+tertúlia|17|3|a
+cotilhão|17|3|a
+leilão de prendas|17|3|a
+prenda|17|3|a
+argola na garrafa|17|3|a
+filme|18|1|a
+cinema em casa|18|1|a
+novela|18|1|a
+série|18|1|a
+desenho animado|18|1|a
+filme de terror|18|1|a
+filme de comédia|18|1|a
+filme de ação|18|1|a
+filme de romance|18|1|a
+filme de super-herói|18|1|a
+filme de ficção científica|18|1|a
+documentário|18|1|a
+reality show|18|1|a
+programa de auditório|18|1|a
+jornal da tv|18|1|a
+previsão do tempo|18|1|a
+comercial|18|1|a
+propaganda|18|1|a
+intervalo|18|1|a
+capítulo|18|1|a
+temporada|18|1|a
+episódio|18|1|a
+final feliz|18|1|a
+vilão de novela|18|1|a
+mocinha|18|1|a
+galã de novela|18|1|a
+cena de beijo|18|1|a
+cena de luta|18|1|a
+perseguição de carro|18|1|a
+explosão|18|1|a
+efeito especial|18|1|a
+dublagem|18|1|a
+legenda|18|1|a
+trailer|18|1|a
+pipoca de cinema|18|1|a
+ingresso|18|1|a
+fila do cinema|18|1|a
+sessão da tarde|18|1|a
+maratona de série|18|1|a
+spoiler|18|1|a
+canal|18|1|a
+tela plana|18|1|a
+internet|18|1|a
+wi-fi|18|1|a
+senha|18|1|a
+e-mail|18|1|a
+site|18|1|a
+aplicativo|18|1|a
+rede social|18|1|a
+perfil|18|1|a
+foto de perfil|18|1|a
+curtida|18|1|a
+comentário|18|1|a
+meme|18|1|a
+vídeo viral|18|1|a
+figurinha|18|1|a
+emoji|18|1|a
+áudio de três minutos|18|1|a
+mensagem|18|1|a
+grupo da família|18|1|a
+chamada de vídeo|18|1|a
+live|18|1|a
+transmissão ao vivo|18|1|a
+selfie de grupo|18|1|a
+filtro de foto|18|1|a
+notificação|18|1|a
+carregador portátil|18|1|a
+bateria fraca|18|1|a
+sem sinal|18|1|a
+tela rachada|18|1|a
+print|18|1|a
+download|18|1|a
+atualização|18|1|a
+senha esquecida|18|1|a
+vírus de computador|18|1|a
+hacker|18|1|a
+robô|18|1|a
+inteligência artificial|18|1|a
+jogo de celular|18|1|a
+videogame portátil|18|1|a
+playlist|18|1|a
+pegadinha|18|1|a
+modo avião|18|1|a
+modo silencioso|18|1|a
+papel de parede|18|1|a
+pen drive|18|1|a
+anúncio|18|1|a
+link|18|1|a
+boleto|18|1|a
+compra online|18|1|a
+frete grátis|18|1|a
+tutorial|18|1|a
+vida extra|18|1|a
+game over|18|1|a
+zapear|18|2|a
+televisão de cachorro|18|2|a
+hashtag|18|2|a
+streaming|18|2|a
+podcast|18|2|a
+novela das nove|18|2|a
+novela mexicana|18|2|a
+minissérie|18|2|a
+série policial|18|2|a
+anime|18|2|a
+mangá|18|2|a
+história em quadrinhos|18|2|a
+gibi|18|2|a
+tirinha|18|2|a
+charge|18|2|a
+super-herói|18|2|a
+super-vilão|18|2|a
+anti-herói|18|2|a
+protagonista|18|2|a
+figurante|18|2|a
+cena pós-créditos|18|2|a
+créditos finais|18|2|a
+plano-sequência|18|2|a
+câmera lenta|18|2|a
+câmera escondida|18|2|a
+erro de gravação|18|2|a
+bastidor|18|2|a
+making of|18|2|a
+claquete|18|2|a
+roteiro|18|2|a
+estatueta|18|2|a
+festival de cinema|18|2|a
+crítica de cinema|18|2|a
+estreia|18|2|a
+pré-estreia|18|2|a
+bilheteria|18|2|a
+sucesso de bilheteria|18|2|a
+cinema drive-in|18|2|a
+filme mudo|18|2|a
+filme em preto e branco|18|2|a
+faroeste|18|2|a
+filme de zumbi|18|2|a
+filme de catástrofe|18|2|a
+final surpresa|18|2|a
+reviravolta|18|2|a
+flashback|18|2|a
+narrador|18|2|a
+trilha sonora|18|2|a
+abertura de novela|18|2|a
+vinheta|18|2|a
+plantão de notícias|18|2|a
+âncora|18|2|a
+programa de culinária|18|2|a
+programa de calouros|18|2|a
+programa de namoro|18|2|a
+quiz show|18|2|a
+telejornal|18|2|a
+entrevista|18|2|a
+debate|18|2|a
+horário eleitoral|18|2|a
+horário nobre|18|2|a
+tv aberta|18|2|a
+tv a cabo|18|2|a
+antena parabólica|18|2|a
+chuvisco na tela|18|2|a
+tela azul|18|2|a
+internet caiu|18|2|a
+tela de bloqueio|18|2|a
+nuvem de arquivos|18|2|a
+backup|18|2|a
+cartão de memória|18|2|a
+roteador|18|2|a
+modem|18|2|a
+cabo de rede|18|2|a
+provedor|18|2|a
+navegador|18|2|a
+aba|18|2|a
+pop-up|18|2|a
+qr code|18|2|a
+código de verificação|18|2|a
+carrinho de compras|18|2|a
+unboxing|18|2|a
+blogueirinha|18|2|a
+cancelamento|18|2|a
+treta|18|2|a
+textão|18|2|a
+fake news|18|2|a
+bot|18|2|a
+avatar|18|2|a
+login|18|2|a
+cadastro|18|2|a
+termos de uso|18|2|a
+sitcom|18|3|a
+cliffhanger|18|3|a
+algoritmo|18|3|a
+engajamento|18|3|a
+viralizar|18|3|a
+timeline|18|3|a
+feed|18|3|a
+dancinha de rede social|18|3|a
+desafio viral|18|3|a
+trend|18|3|a
+lacração|18|3|a
+cringe|18|3|a
+biscoito na internet|18|3|a
+hater|18|3|a
+troll de internet|18|3|a
+stalker|18|3|a
+catfish|18|3|a
+deepfake|18|3|a
+phishing|18|3|a
+spam|18|3|a
+cookie|18|3|a
+criptomoeda|18|3|a
+blockchain|18|3|a
+metaverso|18|3|a
+realidade virtual|18|3|a
+óculos de realidade virtual|18|3|a
+holograma|18|3|a
+chatbot|18|3|a
+assistente virtual|18|3|a
+comando de voz|18|3|a
+casa inteligente|18|3|a
+relógio inteligente|18|3|a
+gamer|18|3|a
+chefão do jogo|18|3|a
+fase bônus|18|3|a
+checkpoint|18|3|a
+easter egg|18|3|a
+lag|18|3|a
+servidor|18|3|a
+criptografia|18|3|a
+firewall|18|3|a
+código-fonte|18|3|a
+programação|18|3|a
+bug|18|3|a`};

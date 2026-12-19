@@ -1,6 +1,6 @@
 # Banco de palavras do Super Senha
 
-Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são cerca de 4.800 palavras curadas (fonte `a`); a meta era de 4 a 6 mil.
+Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são cerca de 5.700 palavras curadas (fonte `a`); a meta era de 4 a 6 mil.
 
 ## Onde fica e como o app lê
 
@@ -26,14 +26,16 @@ palavra|categoria|dificuldade|fonte
 
 | # | Categoria | # | Categoria |
 |---|---|---|---|
-| 0 | Animais | 8 | Roupas e acessórios |
-| 1 | Comidas e bebidas | 9 | Veículos |
-| 2 | Frutas e legumes | 10 | Corpo |
-| 3 | Objetos da casa | 11 | Plantas |
-| 4 | Lugares | 12 | Folclore e mitos |
-| 5 | Profissões | 13 | Natureza |
-| 6 | Música e instrumentos | 14 | Ações e brincadeiras |
-| 7 | Esportes e jogos | 15 | Ferramentas |
+| 0 | Animais | 10 | Corpo |
+| 1 | Comidas e bebidas | 11 | Plantas |
+| 2 | Frutas e legumes | 12 | Folclore e mitos |
+| 3 | Objetos (casa e ferramentas, juntas desde a v134) | 13 | Natureza |
+| 4 | Lugares | 14 | Ações e brincadeiras |
+| 5 | Profissões | 15 | Pessoas e família (até a v133 era Ferramentas) |
+| 6 | Música e instrumentos | 16 | Sentimentos e expressões |
+| 7 | Esportes e jogos | 17 | Festas e ocasiões |
+| 8 | Roupas e acessórios | 18 | Cinema, TV e internet |
+| 9 | Veículos | | |
 
 A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js`, sempre **no fim**: a ordem é o índice, e trocar a ordem muda a categoria das palavras que já existem. Também é preciso um ícone (o 4º campo de `SS_CATS` é o nome do ícone em `SS_I`).
 

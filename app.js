@@ -9265,7 +9265,7 @@ const SS_DEF = {mode:'nt', preset:'classic', where:'head', look:'pile', room:'of
   fmt:'teams', tsize:2, tmake:'s', tdraw:'one', tguess:'r', rrrole:2, rrpts:'b', sgive:'all', giverPts:true,
   endm:'turns', turns:2, goal:20, time:60, tBonus:false, tOk:3, tSkip:2, tFoul:5, skipMode:'free', skips:3, skipPts:1, skipTo:'deck', foulPts:0,
   gest:'halves', tap1:'skip', sens:35, tiltTaps:true, vib:true, rounds:false, rSame:true,
-  src:['app', 'dic'], diff:[1, 2], cats:[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+  src:['app', 'dic'], diff:[1, 2], cats:[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
   bagN:3, bagEnd:'all', bagT:90, bagDup:'join', bagEmpty:'fill', judge:'vote', bagPen:1,
   enc:false, encWho:'last', encN:2, encWhere:'first', encSkip:'no', encPts:2, encLost:1,
   norep:true, tick:true, lrN:8, lrTime:60, lrBonus:2};
@@ -9274,7 +9274,7 @@ const SS_I = {phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path 
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.5 5.2"/>',
   host:'<path d="M4 18 6 7l4 4 2-6 2 6 4-4 2 11z"/><path d="M4 21h16"/>', list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/>',
   clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>', hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V12m0-3.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.9-2.5L3.7 14a1.6 1.6 0 0 1 2.5-2L8 13.5"/>',
-  chat:'<path d="M4 5h16v11H9l-5 4z"/>', mask:'<path d="M3 7c3-2 6-2 9 0 3-2 6-2 9 0v4c0 5-4 8-9 9-5-1-9-4-9-9z"/><path d="M8 11h2M14 11h2"/>', one:'<path d="M9 7l4-3v16M9 20h8"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>', face:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1M9 9.5h1M14 9.5h1"/>', mask:'<path d="M3 7c3-2 6-2 9 0 3-2 6-2 9 0v4c0 5-4 8-9 9-5-1-9-4-9-9z"/><path d="M8 11h2M14 11h2"/>', one:'<path d="M9 7l4-3v16M9 20h8"/>',
   swap:'<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>', bag:'<path d="M7.5 8h9l2.2 11.3a1.4 1.4 0 0 1-1.4 1.7H6.7a1.4 1.4 0 0 1-1.4-1.7z"/><path d="M9.2 8 7.8 4.2c2.8 1 5.6 1 8.4 0L14.8 8M9.5 8h5"/>',
   gift:'<rect x="3.5" y="8.5" width="17" height="12" rx="2"/><path d="M12 8.5v12M3.5 12.5h17M12 8.5c-1.5-3-5-3.5-5-1.3 0 1.3 2.5 1.3 5 1.3m0 0c1.5-3 5-3.5 5-1.3 0 1.3-2.5 1.3-5 1.3"/>',
   q:'<path d="M9 9.2a3 3 0 1 1 4.4 2.6c-.9.5-1.4 1.2-1.4 2.1v.6"/><path d="M12 17.6v.2" stroke-width="2.6"/>', pin:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
@@ -9293,11 +9293,12 @@ const SS_I = {phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path 
   card:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 8h14"/>', sign:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="6" cy="9" r=".8" fill="currentColor"/><circle cx="18" cy="9" r=".8" fill="currentColor"/><circle cx="6" cy="15" r=".8" fill="currentColor"/><circle cx="18" cy="15" r=".8" fill="currentColor"/>'};
 const ssI = (k, w) => svg(SS_I[k] || ICO[k] || ICONS[k] || '', w || 2.1);
 /* categorias do banco de palavras: id, nome, cor, ícone. A ordem é a do arquivo palavras.js (índice da coluna 2) */
-const SS_CATS = [['animais', 'Animais', '#3ddc84', 'paw'], ['comidas', 'Comidas e bebidas', '#ffad2a', 'pizza'], ['frutas', 'Frutas e legumes', '#ff7a45', 'apple'], ['casa', 'Objetos da casa', '#b993ff', 'lamp'],
+const SS_CATS = [['animais', 'Animais', '#3ddc84', 'paw'], ['comidas', 'Comidas e bebidas', '#ffad2a', 'pizza'], ['frutas', 'Frutas e legumes', '#ff7a45', 'apple'], ['objetos', 'Objetos', '#b993ff', 'lamp'],
   ['lugares', 'Lugares', '#5aa9ff', 'pin'], ['profissoes', 'Profissões', '#ff8fb1', 'brief'], ['musica', 'Música e instrumentos', '#ffd24a', 'music'], ['esportes', 'Esportes e jogos', '#ff5d6c', 'ball'],
   ['roupas', 'Roupas e acessórios', '#e58cff', 'shirt'], ['veiculos', 'Veículos', '#4fc3f7', 'car'], ['corpo', 'Corpo', '#ffb38a', 'body'], ['plantas', 'Plantas', '#7bd88f', 'flower'],
-  ['folclore', 'Folclore e mitos', '#3fd3c6', 'ghost'], ['natureza', 'Natureza', '#9ccc65', 'mount'], ['acoes', 'Ações e brincadeiras', '#ff9ec7', 'run'], ['ferramentas', 'Ferramentas', '#c9a27a', 'tool']];
-const SS_CSHORT = ['Animais', 'Comidas', 'Frutas', 'Casa', 'Lugares', 'Profissões', 'Música', 'Esportes', 'Roupas', 'Veículos', 'Corpo', 'Plantas', 'Folclore', 'Natureza', 'Ações', 'Ferramentas'];
+  ['folclore', 'Folclore e mitos', '#3fd3c6', 'ghost'], ['natureza', 'Natureza', '#9ccc65', 'mount'], ['acoes', 'Ações e brincadeiras', '#ff9ec7', 'run'], ['pessoas', 'Pessoas e família', '#8c8cff', 'users'],
+  ['sentimentos', 'Sentimentos e expressões', '#ff6fd8', 'face'], ['festas', 'Festas e ocasiões', '#d4b24c', 'gift'], ['midia', 'Cinema, TV e internet', '#9fb3c8', 'tv']];
+const SS_CSHORT = ['Animais', 'Comidas', 'Frutas', 'Objetos', 'Lugares', 'Profissões', 'Música', 'Esportes', 'Roupas', 'Veículos', 'Corpo', 'Plantas', 'Folclore', 'Natureza', 'Ações', 'Pessoas', 'Sentimentos', 'Festas', 'Cinema e TV'];
 /* equipes: nome e cor */
 const SS_TN = [['Laranja', '#ffad2a'], ['Azul', '#5aa9ff'], ['Verde', '#3ddc84'], ['Rosa', '#ff8fb1'], ['Roxa', '#b993ff'], ['Turquesa', '#3fd3c6'], ['Amarela', '#ffd24a'], ['Vermelha', '#ff5d6c']];
 const SS_DIF = ['Fácil', 'Normal', 'Difícil'];

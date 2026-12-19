@@ -18,11 +18,13 @@ RAIZ = os.path.normpath(os.path.join(AQUI, '..', '..'))
 SAIDA = os.path.join(RAIZ, 'palavras.js')
 
 # Mesma ordem de SS_CATS em app.js (a ordem é o índice).
-CATS = ['animais', 'comidas', 'frutas', 'casa', 'lugares', 'profissoes', 'musica', 'esportes',
-        'roupas', 'veiculos', 'corpo', 'plantas', 'folclore', 'natureza', 'acoes', 'ferramentas']
-NOMES = ['Animais', 'Comidas e bebidas', 'Frutas e legumes', 'Objetos da casa', 'Lugares', 'Profissões',
+CATS = ['animais', 'comidas', 'frutas', 'objetos', 'lugares', 'profissoes', 'musica', 'esportes',
+        'roupas', 'veiculos', 'corpo', 'plantas', 'folclore', 'natureza', 'acoes', 'pessoas',
+        'sentimentos', 'festas', 'midia']
+NOMES = ['Animais', 'Comidas e bebidas', 'Frutas e legumes', 'Objetos', 'Lugares', 'Profissões',
          'Música e instrumentos', 'Esportes e jogos', 'Roupas e acessórios', 'Veículos', 'Corpo', 'Plantas',
-         'Folclore e mitos', 'Natureza', 'Ações e brincadeiras', 'Ferramentas']
+         'Folclore e mitos', 'Natureza', 'Ações e brincadeiras', 'Pessoas e família',
+         'Sentimentos e expressões', 'Festas e ocasiões', 'Cinema, TV e internet']
 MINIMO = 150          # palavras por categoria
 META = (.40, .40, .20)  # fáceis, normais, difíceis
 P = "(?:d')?[a-zà-öø-ÿ]+"  # palavra; aceita "d'" no começo (pau-d'água, poça d'água)
@@ -110,9 +112,10 @@ def contagens(finais):
 
 CABEC = '''/* Banco de palavras do Super Senha. NÃO EDITE À MÃO: gerado por docs/banco/montar.py a partir de docs/banco/*.tsv.
    Formato: uma palavra por linha, "palavra|categoria|dificuldade|fonte"
-   - categoria: índice em SS_CATS (app.js): 0 Animais, 1 Comidas e bebidas, 2 Frutas e legumes, 3 Objetos da casa,
+   - categoria: índice em SS_CATS (app.js): 0 Animais, 1 Comidas e bebidas, 2 Frutas e legumes, 3 Objetos,
      4 Lugares, 5 Profissões, 6 Música e instrumentos, 7 Esportes e jogos, 8 Roupas e acessórios, 9 Veículos,
-     10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Ferramentas
+     10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Pessoas e família,
+     16 Sentimentos e expressões, 17 Festas e ocasiões, 18 Cinema, TV e internet
    - dificuldade: 1 fácil, 2 normal, 3 difícil
    - fonte: a = banco curado do app, d = dicionário (extração automática revisada)
    Total: {n} palavras. Veja docs/banco-de-palavras.md */
