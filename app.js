@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 134')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 135')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3947,7 +3947,8 @@ function cxHead(title, sub, extra){
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
 const cxSeg = (k, opts) => `<div class="seg" data-cxseg="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(G.cfg[k]) === v)}>${l}</button>`).join('')}</div>`;
-const cxStep = (k, txt) => `<div class="mstep"><button class="sbtn press" data-cxs="${k}" data-d="-1" aria-label="Menos">−</button><b>${txt}</b><button class="sbtn press" data-cxs="${k}" data-d="1" aria-label="Mais">+</button></div>`;
+const CX_ST = {rounds:[1, 1, 20, ''], time:[10, 0, 900, 's']};   // [passo, mínimo, máximo, unidade]
+const cxStep = (k, txt) => `<div class="mstep"><button class="sbtn press" data-cxs="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="mstn" data-cxn="${k}" aria-label="Digitar o valor">${txt}</button></b><button class="sbtn press" data-cxs="${k}" data-d="1" aria-label="Mais">+</button></div>`;
 function conHTML(){
   const c = G, host = NET.role === 'host';
   if (c.phase === 'setup'){
@@ -4702,7 +4703,7 @@ function cxFly(g){
 
 /* ---------- toques e digitação ---------- */
 function cxClick(e){
-  const t = e.target.closest('[data-cx],[data-cxv],[data-cxseg] button,[data-cxs],[data-cxt],[data-cxj],[data-cxadj],.cxg'); if (!t || t.disabled) return false;
+  const t = e.target.closest('[data-cx],[data-cxv],[data-cxseg] button,[data-cxs],[data-cxn],[data-cxt],[data-cxj],[data-cxadj],.cxg'); if (!t || t.disabled) return false;
   const d = t.dataset, host = NET.role === 'host', R = MV.cxr || {};
   if (t.classList.contains('cxg')){
     if (!host || G.phase !== 'reveal') return true;
@@ -4713,7 +4714,8 @@ function cxClick(e){
     R.sel = R.sel === G.groups[gi].id ? null : G.groups[gi].id; cxRvSync(); return true;
   }
   const seg = t.closest('[data-cxseg]'); if (seg && d.v){ act({t:'cfg', k: seg.dataset.cxseg, v: d.v}); return true; }
-  if (d.cxs){ const k = d.cxs, dir = +d.d; act({t:'cfg', k, v: k === 'rounds' ? Math.max(1, Math.min(20, G.cfg.rounds + dir)) : Math.max(0, Math.min(900, G.cfg.time + dir * 30))}); return true; }
+  if (d.cxs){ const k = d.cxs, R = CX_ST[k]; act({t:'cfg', k, v: Math.max(R[1], Math.min(R[2], G.cfg[k] + +d.d * R[0]))}); return true; }
+  if (d.cxn){ const k = d.cxn, R = CX_ST[k], row = t.closest('.mrow'); if (NET.role === 'host' && R) numBox({title: row ? row.firstElementChild.textContent.trim() : 'Valor', v: G.cfg[k], min: R[1], max: R[2], unit: R[3], onOk: v => act({t:'cfg', k, v})}); return true; }
   if (d.cxt != null){ act({t:'cfg', k:'time', v: +d.cxt}); return true; }
   if (d.cxj != null){ const j = +d.cxj; if (j !== MV.cxi) cxGo(j, j > MV.cxi ? 1 : -1); return true; }
   if (d.cxv){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} MV.cxvFx = {v: d.cxv, at: performance.now()}; act({t:'vote', v: +d.cxv}); return true; }
@@ -4805,7 +4807,10 @@ function catIdeas(){
   const out = []; for (let i = 0; i < pool.length && out.length < 6; i++) out.push(pool[(MV.ideaSeed + i * 7) % pool.length]);
   return [...new Set(out)];
 }
-const stepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-mcfg="${k}" data-d="-1">−</button><b>${txt != null ? txt : v}</b><button class="sbtn press" data-mcfg="${k}" data-d="1">+</button></div>`;
+// ajustes dos jogos: [passo, mínimo, máximo, unidade]; o número é um botão que abre numBox para digitar
+const MCFG = {ncat:[1, 0, 15, ''], swapMax:[1, 0, 9, ''], time:[5, 20, 600, 's'], uniq:[1, 1, 50, 'pts'], rep:[1, 0, 50, 'pts'], pool:[1, 4, 200, ''], bonus:[1, 1, 99, 'pts'], vtime:[1, 10, 90, 's']};
+const stepper = (k, v, txt) => { const t = txt != null ? txt : v;
+  return `<div class="mstep"><button class="sbtn press" data-mcfg="${k}" data-d="-1">−</button><b>${MCFG[k] ? `<button class="mstn" data-mnum="${k}" aria-label="Digitar o valor">${t}</button>` : t}</b><button class="sbtn press" data-mcfg="${k}" data-d="1">+</button></div>`; };
 function roundFlash(n){
   const el = document.createElement('div'); el.className = 'rflash'; el.innerHTML = `<span>Rodada</span><b>${n}</b>`;
   document.body.appendChild(el); setTimeout(() => el.remove(), 1700); sfx('show');
@@ -5927,8 +5932,10 @@ modeEl.addEventListener('click', e => {
   if (d.let){ act({t:'letter', L: d.let}); return; }
   if (d.mcfg){ const k = d.mcfg, dir = +d.d, c = G.cfg;
     if (k === 'ftime'){ stepTimer(dir); renderMode(); return; }
-    const step = {ncat:[1, 0, 15], swapMax:[1, 0, 9], time:[c.time < 60 ? 10 : 15, 20, 600], uniq:[5, 5, 50], rep:[5, 0, 50], pool:[2, 4, 200], bonus:[1, 1, 99], vtime:[5, 10, 90]}[k];
-    act({t:'cfg', k, v: Math.min(step[2], Math.max(step[1], c[k] + dir * step[0]))}); return; }
+    const step = MCFG[k], cur = k === 'bonus' ? (c.bonus || 3) : c[k];
+    act({t:'cfg', k, v: Math.min(step[2], Math.max(step[1], cur + dir * step[0]))}); return; }
+  if (d.mnum){ const k = d.mnum, R = MCFG[k], row = t.closest('.mrow'), lb = row && row.firstElementChild ? row.firstElementChild.textContent.trim() : 'Valor';
+    if (host && R) numBox({title: lb, v: k === 'bonus' ? (G.cfg.bonus || 3) : G.cfg[k], min: R[1], max: R[2], unit: R[3], onOk: v => act({t:'cfg', k, v})}); return; }
   if (d.mtg){ act({t:'cfg', k: d.mtg, v: d.mtg === 'inter' ? G.cfg.inter === false : !G.cfg[d.mtg]}); return; }
   const sg = t.closest('[data-seg="mtie"]'); if (sg && d.v){ act({t:'cfg', k:'tie', v: d.v}); return; }
   const sv = t.closest('[data-seg="mvote"]'); if (sv && d.v){ act({t:'cfg', k:'vote', v: d.v}); return; }
@@ -8691,8 +8698,8 @@ function rsAct(from, a, host){
   if (a.t === 'cfg' && host && G.phase === 'setup'){
     const k = a.k; if (!(k in RS_DEF)) return;
     const ok = {src: v => ['cards', 'bag', 'app'].includes(v), wordAt: v => v === 'last' || v === 'first', pick: v => v === 'dice' || v === 'choose', score: v => ['comp', 'friend', 'none'].includes(v), revBy: v => v === 'owner' || v === 'host', own: v => typeof v === 'boolean'}[k];
-    const rg = {rounds:[1, 8], dt:[0, 180], gt:[0, 120], bagN:[1, 10], swaps:[0, 5], maxp:[2, 12]}[k];
-    if (ok && !ok(a.v)) return; if (rg) a.v = Math.max(rg[0], Math.min(rg[1], +a.v | 0));
+    const rg = RS_ST[k];
+    if (ok && !ok(a.v)) return; if (rg) a.v = Math.max(rg[1], Math.min(rg[2], +a.v | 0)); if (k === 'maxp') a.v -= a.v % 2;
     c[k] = a.v;
   }
   else if (a.t === 'start' && host && G.phase === 'setup'){
@@ -8848,7 +8855,8 @@ function rsTimeUp(){
 /* ---- telas ---- */
 const rsAv = (id, extra) => avChip(id, extra);
 const RS_I = {die:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/>', bag:'<path d="M8 6c0-2 2-3 4-3s4 1 4 3"/><path d="M7 6h10l2 5v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7z"/><path d="M9 6l3 3 3-3"/>', swap:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>', eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', undo:'<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/>', trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', eraser:'<path d="M7 21h11M5 13l8-8a2.5 2.5 0 0 1 3.5 0l2.5 2.5a2.5 2.5 0 0 1 0 3.5L11 19H8z"/><path d="M9.5 8.5l6 6"/>', star:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
-const rsStepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="-1">−</button><b>${txt != null ? txt : v}</b><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="1">+</button></div>`;
+const RS_ST = {bagN:[1, 1, 10, ''], swaps:[1, 0, 5, ''], rounds:[1, 1, 8, ''], dt:[5, 0, 300, 's'], gt:[5, 0, 180, 's'], maxp:[2, 2, 12, '']};   // [passo, mínimo, máximo, unidade]
+const rsStepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="-1">−</button><b>${k === 'maxp' ? (txt != null ? txt : v) : `<button class="mstn" data-rs="num" data-k="${k}" aria-label="Digitar o valor">${txt != null ? txt : v}</button>`}</b><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="1">+</button></div>`;
 const rsTime = v => v ? fmtT(v * 1000) : 'sem tempo';
 function rsHead(title, sub){
   const bar = TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : '';
@@ -9037,7 +9045,8 @@ function rsAwards(){
 function rsClick(e){
   const t = e.target.closest('[data-rs]'); if (!t || t.disabled) return false;
   const d = t.dataset, a = d.rs, host = NET.role === 'host';
-  if (a === 'cfg'){ const k = d.k, dir = +d.d, c = G.cfg, st = {bagN:[1, 1, 10], swaps:[1, 0, 5], rounds:[1, 1, 8], dt:[15, 0, 180], gt:[15, 0, 120], maxp:[2, 2, 12]}[k];
+  if (a === 'num'){ const k = d.k, R = RS_ST[k], row = t.closest('.mrow'); if (host && R) numBox({title: row ? row.firstElementChild.textContent.trim() : 'Valor', v: G.cfg[k], min: R[1], max: R[2], unit: R[3], onOk: v => act({t:'cfg', k, v})}); return true; }
+  if (a === 'cfg'){ const k = d.k, dir = +d.d, c = G.cfg, st = RS_ST[k];
     if (!st) return true; const v = c[k] + dir * st[0];
     act({t:'cfg', k, v: Math.max(st[1], Math.min(st[2], v))}); return true; }
   if (a === 'tg'){ act({t:'cfg', k: d.k, v: !G.cfg[d.k]}); return true; }
@@ -9597,12 +9606,14 @@ function ssFinish(){ G.phase = 'end'; G.v0 = hostNow(); ssSyncTotals();
 }
 
 /* ---------- ações (só o anfitrião executa) ---------- */
+/* limites dos números dos ajustes (folgados; a lista da Rajada e a encomenda param onde a tela ainda mostra tudo) */
+const SS_R = {tsize:[2, 4], rrrole:[1, 2], turns:[1, 20], goal:[1, 200], time:[10, 600], tOk:[1, 30], tSkip:[0, 30], tFoul:[0, 30], skips:[1, 30], skipPts:[1, 10], foulPts:[0, 10], sens:[10, 80],
+  bagN:[1, 20], bagT:[15, 600], bagPen:[0, 10], encN:[1, 3], encPts:[1, 10], encLost:[0, 10], lrN:[3, 15], lrTime:[15, 600], lrBonus:[0, 20]};
 function ssCfgOk(k, v){
   const E = {mode:['nt', 'lr'], where:['head', 'tv'], look:['pile', 'plate'], room:['off', 'on'], dev:['host', 'player', 'pick'], who:['self', 'opp'], others:['all', 'need'], fmt:['teams', 'rr', 'solo'],
     tmake:['s', 'm'], tdraw:['one', 'all'], tguess:['r', 's'], rrpts:['b', 'g'], sgive:['all', 'nx', 'rd'], endm:['turns', 'goal', 'both'], skipMode:['free', 'lim', 'cost'], skipTo:['deck', 'out'],
     gest:['halves', 'taps', 'tilt'], tap1:['skip', 'ok'], bagEnd:['all', 't', 'h'], bagDup:['join', 'keep'], bagEmpty:['fill', 'end'], judge:['vote', 'host', 'no'], encWho:['last', 'once'], encWhere:['first', 'mix'], encSkip:['no', 'yes']};
-  const R = {tsize:[2, 4], rrrole:[1, 2], turns:[1, 10], goal:[5, 60], time:[20, 180], tOk:[1, 10], tSkip:[0, 10], tFoul:[0, 10], skips:[1, 10], skipPts:[1, 3], foulPts:[0, 3], sens:[20, 60],
-    bagN:[1, 10], bagT:[30, 300], bagPen:[0, 3], encN:[1, 3], encPts:[1, 3], encLost:[0, 2], lrN:[3, 15], lrTime:[30, 180], lrBonus:[0, 5]};
+  const R = SS_R;
   if (E[k]) return E[k].includes(String(v)) ? String(v) : undefined;
   if (R[k]){ const n = +v; return isFinite(n) ? Math.max(R[k][0], Math.min(R[k][1], Math.round(n))) : undefined; }
   if (['tBonus', 'giverPts', 'tiltTaps', 'vib', 'rounds', 'rSame', 'enc', 'norep', 'tick'].includes(k)) return !!v;
@@ -10182,9 +10193,9 @@ const ssSeg = (k, opts, cur) => seg('ss:' + k, opts.map(([v, l]) => [String(v), 
 const ssRow = (label, ctl, col, sub) => `<div class="mrow ${col ? 'col' : ''}" data-ssrow><span>${label}${sub ? `<small class="ss-sub">${sub}</small>` : ''}</span>${ctl}</div>`;
 const ssDesc = t => `<div class="mdesc">${t}</div>`;
 const SS_LAB = {foulPts: v => v ? v + ' pt' : 'só anula', bagPen: v => v ? v + ' pt' : 'nada', encLost: v => v ? v + ' pt' : 'nada', tSkip: v => v ? v + ' s' : 'nada', tFoul: v => v ? v + ' s' : 'nada', lrBonus: v => v ? v + ' pt' : 'nada', skipPts: v => v + ' pt', encPts: v => v + ' pt'};
-const SS_STEP = {turns:1, goal:5, time:10, tOk:1, tSkip:1, tFoul:1, skips:1, skipPts:1, foulPts:1, sens:5, bagN:1, bagT:30, bagPen:1, encN:1, encPts:1, encLost:1, lrN:1, lrTime:15, lrBonus:1};
+const SS_STEP = {turns:1, goal:1, time:5, tOk:1, tSkip:1, tFoul:1, skips:1, skipPts:1, foulPts:1, sens:2, bagN:1, bagT:10, bagPen:1, encN:1, encPts:1, encLost:1, lrN:1, lrTime:5, lrBonus:1};
 const SS_UNIT = {time:' s', tOk:' s', lrTime:' s', bagT:' s', sens:'°'};
-const ssStep = k => { const v = G.cfg[k], txt = SS_LAB[k] ? SS_LAB[k](v) : v + (SS_UNIT[k] || ''); return `<div class="mstep"><button class="sbtn press" data-ssc="${k}" data-d="-1" aria-label="Menos">−</button><b>${txt}</b><button class="sbtn press" data-ssc="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
+const ssStep = k => { const v = G.cfg[k], txt = SS_LAB[k] ? SS_LAB[k](v) : v + (SS_UNIT[k] || ''); return `<div class="mstep"><button class="sbtn press" data-ssc="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="ss-stn" data-ssn="${k}" aria-label="Digitar o valor">${txt}</button></b><button class="sbtn press" data-ssc="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
 const ssTg = k => tg(`data-sst="${k}"`, G.cfg[k]);
 const ssSec = (t, html) => `<div class="mgt">${t}</div><div class="mgroup">${html}</div>`;
 function ssRolesBox(){
@@ -10507,10 +10518,12 @@ function ssAfter(){
 }
 /* toques nas telas do modo */
 function ssClick(e){
-  const t = e.target.closest('[data-ss],[data-ssc],[data-sst],[data-seg^="ss:"] button[data-v]'); if (!t || t.disabled) return false;
+  const t = e.target.closest('[data-ss],[data-ssc],[data-ssn],[data-sst],[data-seg^="ss:"] button[data-v]'); if (!t || t.disabled) return false;
   const d = t.dataset, a = d.ss, host = NET.role === 'host', c = G.cfg;
   const sg = t.closest('[data-seg^="ss:"]'); if (sg && !a){ const k = sg.dataset.seg.slice(3); act({t:'ssCfg', k, v: ['tsize', 'rrrole'].includes(k) ? +d.v : d.v}); return true; }
   if (d.ssc){ const k = d.ssc; act({t:'ssCfg', k, v: c[k] + (+d.d) * (SS_STEP[k] || 1)}); return true; }
+  if (d.ssn){ const k = d.ssn, R = SS_R[k], row = t.closest('.mrow'), lb = row && row.firstElementChild ? row.firstElementChild.firstChild.textContent.trim() : 'Valor';
+    if (host && R) numBox({title: lb, v: c[k], min: R[0], max: R[1], unit: (SS_UNIT[k] || '').trim(), onOk: v => act({t:'ssCfg', k, v})}); return true; }
   if (d.sst){ act({t:'ssCfg', k: d.sst, v: !c[d.sst]}); return true; }
   if (a === 'mode'){ act({t:'ssCfg', k:'mode', v: d.v}); return true; }
   if (a === 'preset'){ act({t:'ssCfg', preset: d.v}); return true; }
@@ -10749,6 +10762,24 @@ function confirmBox(o){
   const close = () => { scr.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}); card.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(10px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); };
   el.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (e.target === scr || (b && b.dataset.c === 'no')){ close(); return; }
     if (b && b.dataset.c === 'ok'){ close(); closeSheet(); setTimeout(o.onOk, 320); } });
+}
+/* caixa para digitar um número dentro de um limite (tocar no número de um ajuste) */
+function numBox(o){
+  const old = $('#cfm'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'cfm'; const u = o.unit ? ' ' + o.unit : '';
+  el.innerHTML = `<div class="cfm-s"></div><form class="cfm-c" role="dialog" aria-modal="true" novalidate><b>${esc(o.title)}</b><p>De ${o.min} a ${o.max}${u}</p>
+    <div class="cfm-nw"><input class="cfm-n" type="number" inputmode="numeric" min="${o.min}" max="${o.max}" step="1" value="${o.v}"><span>${esc(o.unit || '')}</span></div>
+    <div class="cfm-b"><button type="button" class="nbtn press" data-c="no">Cancelar</button><button type="submit" class="nbtn pri press" data-c="ok">OK</button></div></form>`;
+  document.body.appendChild(el);
+  const card = el.querySelector('.cfm-c'), scr = el.querySelector('.cfm-s'), inp = el.querySelector('input');
+  scr.animate([{opacity:0}, {opacity:1}], {duration:200});
+  card.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
+  setTimeout(() => { inp.focus(); inp.select(); }, 60);
+  const close = () => { scr.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}); card.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(10px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); };
+  el.addEventListener('click', e => { if (e.target === scr || e.target.closest('[data-c="no"]')) close(); });
+  card.addEventListener('submit', e => { e.preventDefault(); const n = Math.round(+inp.value);
+    if (inp.value === '' || !isFinite(n)){ inp.focus(); return; }
+    close(); o.onOk(Math.max(o.min, Math.min(o.max, n))); });
 }
 const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Conexões', rabisco:'Rabisco Sem Fio', senha:'Super Senha'};
 function gameClick(t){
