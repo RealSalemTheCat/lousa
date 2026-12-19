@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 139')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 140')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -9351,9 +9351,18 @@ function ssBuildDeck(bankOnly){
   let bank = c.src.some(s => s !== 'bag') || bankOnly ? (ssBankFit(bankOnly ? Object.assign({}, c, {src: ['app', 'dic']}) : c) || []) : [];
   let pool = bank.filter(x => !used.has(normT(x.w)));
   if (bank.length && pool.length < 30){ pool = bank.slice(); if (c.norep) MV.ssReset = true; }
-  const deck = pool.map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
-  if (!bankOnly && c.src.includes('bag')) ssBagCards().forEach(x => deck.push(x));
-  return ssShuffle(deck);
+  const deck = ssSpread(pool).map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
+  // cartas do saco preto: cada uma num lugar sorteado do baralho (como antes)
+  if (!bankOnly && c.src.includes('bag')) ssBagCards().forEach(x => deck.splice(Math.floor(Math.random() * (deck.length + 1)), 0, x));
+  return deck;
+}
+/* embaralha espalhando as categorias: cada uma entra em proporção à raiz do seu tamanho (Objetos, com mais de 600 palavras,
+   não sai quatro vezes mais que Festas, com menos de 200) e as cartas de uma mesma categoria ficam distribuídas, sem amontoar */
+function ssSpread(cards){
+  const by = {}, keyed = [];
+  cards.forEach(x => (by[x.c] || (by[x.c] = [])).push(x));
+  Object.values(by).forEach(g => { ssShuffle(g); const r = Math.sqrt(g.length); g.forEach((x, i) => keyed.push([(i + Math.random()) / r, x])); });
+  return keyed.sort((a, b) => a[0] - b[0]).map(p => p[1]);
 }
 /* cartas do saco preto: palavras iguais viram uma carta só (se a regra pedir) */
 function ssBagCards(){
@@ -10212,17 +10221,27 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- Super Senha: telas do celular (dentro de .mode) ---------- */
+/* regras prontas: cada uma diz também as categorias e as dificuldades, para dar sempre a mesma partida
+   (antes herdavam o que estivesse marcado). SS_CALL = todas; SS_CPOP = cultura pop; SS_CKID = só coisas concretas */
+const ssCix = ids => ids.map(id => SS_CATS.findIndex(c => c[0] === id)).filter(i => i >= 0);
+const SS_CALL = () => SS_CATS.map((_, i) => i);
+const SS_CPOP = () => ssCix(['midia', 'musica', 'esportes', 'festas', 'folclore']);
+const SS_CKID = () => SS_CALL().filter(i => !['sentimentos', 'midia'].includes(SS_CATS[i][0]));
 function ssPresets(m){
-  return m === 'lr' ? [['lclassic', 'Clássica', 'list', '#ffad2a', '8 palavras, 60 s, bônus 2', {lrN:8, lrTime:60, lrBonus:2, fmt:'teams', diff:[1, 2], skipMode:'free', tBonus:false}],
-    ['marathon', 'Maratona', 'clock', '#5aa9ff', '12 palavras, 90 s, bônus 3', {lrN:12, lrTime:90, lrBonus:3, fmt:'teams', diff:[1, 2, 3], skipMode:'free'}],
-    ['kids', 'Para crianças', 'smile', '#3ddc84', '5 fáceis, 60 s, nada desconta', {lrN:5, lrTime:60, lrBonus:1, diff:[1], skipMode:'free', foulPts:0, tBonus:false}],
+  const all = SS_CALL(), pop = SS_CPOP();
+  return m === 'lr' ? [['lclassic', 'Clássica', 'list', '#ffad2a', '8 palavras, 60 s, bônus 2', {lrN:8, lrTime:60, lrBonus:2, fmt:'teams', diff:[1, 2], cats:all, src:['app', 'dic'], skipMode:'free', tBonus:false}],
+    ['marathon', 'Maratona', 'clock', '#5aa9ff', '12 palavras, 90 s, bônus 3', {lrN:12, lrTime:90, lrBonus:3, fmt:'teams', diff:[1, 2, 3], cats:all, src:['app', 'dic'], skipMode:'free'}],
+    ['lpop', 'Cultura pop', 'tv', '#9fb3c8', 'Filmes, música, esportes e festas', {lrN:8, lrTime:60, lrBonus:2, fmt:'teams', diff:[1, 2, 3], cats:pop, src:['app', 'dic'], skipMode:'free', tBonus:false}],
+    ['kids', 'Para crianças', 'smile', '#3ddc84', '5 fáceis, 60 s, nada desconta', {lrN:5, lrTime:60, lrBonus:1, diff:[1], cats:SS_CKID(), src:['app', 'dic'], skipMode:'free', foulPts:0, tBonus:false}],
     ['lbag', 'Lista da mesa', 'bag', '#b993ff', 'Listas tiradas do saco preto', {lrN:6, lrTime:60, src:['bag'], bagN:4, judge:'vote'}],
     ['custom', 'Personalizado', 'pencil', '#8a867f', 'Acende quando você mexe', {}]]
-  : [['classic', 'Clássico', 'users', '#ffad2a', 'Duplas, 60 s, pulos livres', {fmt:'teams', tsize:2, time:60, skipMode:'free', endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], rounds:false, enc:false, foulPts:0}],
-    ['rapid', 'Rapidinha', 'bolt', '#5aa9ff', '45 s; acerto +3 s, pulo −2 s', {fmt:'teams', tsize:2, time:45, tBonus:true, tOk:3, tSkip:2, tFoul:5, skipMode:'free', endm:'turns', turns:1, src:['app', 'dic'], rounds:false, enc:false}],
+  : [['classic', 'Clássico', 'users', '#ffad2a', 'Duplas, 60 s, pulos livres', {fmt:'teams', tsize:2, time:60, skipMode:'free', endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[1, 2], cats:all, rounds:false, enc:false, foulPts:0}],
+    ['rapid', 'Rapidinha', 'bolt', '#5aa9ff', '45 s; acerto +3 s, pulo −2 s', {fmt:'teams', tsize:2, time:45, tBonus:true, tOk:3, tSkip:2, tFoul:5, skipMode:'free', endm:'turns', turns:1, src:['app', 'dic'], diff:[1, 2], cats:all, rounds:false, enc:false}],
+    ['pop', 'Cultura pop', 'tv', '#9fb3c8', 'Filmes, música, esportes e festas', {fmt:'teams', tsize:2, time:60, skipMode:'free', endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[1, 2, 3], cats:pop, rounds:false, enc:false, foulPts:0}],
+    ['hard', 'Desafio', 'trophy', '#ff5d6c', 'Palavras difíceis, 75 s, 3 pulos', {fmt:'teams', tsize:2, time:75, skipMode:'lim', skips:3, endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[2, 3], cats:all, rounds:false, enc:false, foulPts:0}],
     ['bag', 'Saco preto', 'bag', '#b993ff', 'Só palavras da mesa, com voto', {fmt:'teams', tsize:2, time:60, src:['bag'], bagN:4, judge:'vote', rounds:false, enc:true, skipMode:'free', endm:'turns', turns:2}],
     ['three', 'Três rodadas', 'mask', '#3ddc84', 'Fala livre, uma palavra, mímica', {fmt:'teams', tsize:2, time:60, src:['bag'], bagN:5, rounds:true, rSame:true, enc:false, skipMode:'free', endm:'turns', turns:1}],
-    ['rr', 'Todos com todos', 'swap', '#ff8fb1', 'Cada dupla joga uma vez', {fmt:'rr', rrrole:2, rrpts:'b', time:45, src:['app', 'dic'], rounds:false, enc:false, endm:'turns', turns:1}],
+    ['rr', 'Todos com todos', 'swap', '#ff8fb1', 'Cada dupla joga uma vez', {fmt:'rr', rrrole:2, rrpts:'b', time:45, src:['app', 'dic'], diff:[1, 2], cats:all, rounds:false, enc:false, endm:'turns', turns:1}],
     ['custom', 'Personalizado', 'pencil', '#8a867f', 'Acende quando você mexe', {}]];
 }
 /* peças dos ajustes (no estilo do app: .mgroup/.mrow/.mdesc, seg e stepper) */
