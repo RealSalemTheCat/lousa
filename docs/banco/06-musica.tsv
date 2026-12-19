@@ -1,0 +1,247 @@
+# --- fácil ---
+violão	1	a
+piano	1	a
+bateria	1	a
+guitarra	1	a
+flauta	1	a
+microfone	1	a
+tambor	1	a
+música	1	a
+dança	1	a
+karaokê	1	a
+canção	1	a
+cantiga de roda	1	a
+parabéns	1	a
+hino	1	a
+rock	1	a
+funk	1	a
+rap	1	a
+pagode	1	a
+sertanejo	1	a
+carnaval	1	a
+bloco de carnaval	1	a
+banda	1	a
+coral	1	a
+dupla sertaneja	1	a
+festival	1	a
+plateia	1	a
+aplauso	1	a
+alto-falante	1	a
+rádio de pilha	1	a
+disco	1	a
+caixinha de música	1	a
+nota musical	1	a
+assobio	1	a
+apito	1	a
+sino	1	a
+sininho	1	a
+chocalho	1	a
+maraca	1	a
+buzina de festa	1	a
+corneta	1	a
+trombeta	1	a
+guitarra elétrica	1	a
+piano de cauda	1	a
+teclado eletrônico	1	a
+bateria eletrônica	1	a
+reco-reco	1	a
+prato de bateria	1	a
+corda de violão	1	a
+valsa	1	a
+balé	1	a
+hip-hop	1	a
+quadrilha	1	a
+musical	1	a
+letra de música	1	a
+batuque	1	a
+ritmo	1	a
+melodia	1	a
+som	1	a
+barulho	1	a
+silêncio	1	a
+eco	1	a
+flauta doce	1	a
+pianinho	1	a
+toca-discos	1	a
+tamborim	1	a
+escola de samba	1	a
+carro alegórico	1	a
+trio elétrico	1	a
+rock and roll	1	a
+solo	1	a
+ensaio	1	a
+trombone	1	a
+cantor de rua	1	a
+canção de ninar	1	a
+dancinha	1	a
+show de talentos	1	a
+roda de capoeira	1	a
+apito de juiz	1	a
+sino de igreja	1	a
+campainha de bicicleta	1	a
+violino	1	a
+trompete	1	a
+pandeiro	1	a
+sanfona	1	a
+teclado	1	a
+samba	1	a
+triângulo	1	a
+xilofone	1	a
+gaita	1	a
+# --- normal ---
+axé	2	a
+frevo	2	a
+marchinha	2	a
+vinil	2	a
+surdo	2	a
+cuíca	2	a
+agogô	2	a
+bumbo	2	a
+baqueta	2	a
+palheta	2	a
+sapateado	2	a
+música clássica	2	a
+ópera	2	a
+refrão	2	a
+vuvuzela	2	a
+escaleta	2	a
+saxofone	2	a
+cavaquinho	2	a
+harpa	2	a
+maestro	2	a
+orquestra	2	a
+forró	2	a
+show	2	a
+bossa nova	2	a
+chorinho	2	a
+baião	2	a
+xote	2	a
+xaxado	2	a
+maracatu	2	a
+coco de roda	2	a
+ciranda	2	a
+lambada	2	a
+brega	2	a
+arrocha	2	a
+piseiro	2	a
+forró pé de serra	2	a
+samba-enredo	2	a
+samba de roda	2	a
+partido-alto	2	a
+roda de samba	2	a
+bateria de escola de samba	2	a
+mestre-sala	2	a
+porta-bandeira	2	a
+rainha de bateria	2	a
+ala das baianas	2	a
+enredo	2	a
+abadá	2	a
+heavy metal	2	a
+punk	2	a
+reggae	2	a
+blues	2	a
+jazz	2	a
+soul	2	a
+gospel	2	a
+country	2	a
+eletrônica	2	a
+tango	2	a
+salsa	2	a
+bolero	2	a
+flamenco	2	a
+zumba	2	a
+cumbia	2	a
+mariachi	2	a
+sinfonia	2	a
+concerto	2	a
+dueto	2	a
+trio	2	a
+quarteto	2	a
+acústico	2	a
+playback	2	a
+turnê	2	a
+mesa de som	2	a
+amplificador	2	a
+pedal de guitarra	2	a
+caixa acústica	2	a
+toca-fitas	2	a
+fita cassete	2	a
+vitrola	2	a
+gramofone	2	a
+viola caipira	2	a
+viola	2	a
+violoncelo	2	a
+banjo	2	a
+clarinete	2	a
+flauta transversal	2	a
+gaita de fole	2	a
+órgão	2	a
+sintetizador	2	a
+atabaque	2	a
+conga	2	a
+bongô	2	a
+cajón	2	a
+ganzá	2	a
+castanhola	2	a
+marimba	2	a
+clave de sol	2	a
+acorde	2	a
+dó-ré-mi	2	a
+zabumba	2	a
+lira	2	a
+gongo	2	a
+pau de chuva	2	a
+flauta de pã	2	a
+berimbau	2	a
+tuba	2	a
+contrabaixo	2	a
+partitura	2	a
+ukulele	2	a
+# --- difícil ---
+sonata	3	a
+ária	3	a
+jukebox	3	a
+bandolim	3	a
+oboé	3	a
+fagote	3	a
+trompa	3	a
+flautim	3	a
+timbal	3	a
+caxixi	3	a
+carrilhão	3	a
+vibrafone	3	a
+pentagrama	3	a
+escala musical	3	a
+solfejo	3	a
+batuta	3	a
+afinador	3	a
+metrônomo	3	a
+alfaia	3	a
+rabeca	3	a
+pífano	3	a
+viola de cocho	3	a
+kalimba	3	a
+didgeridoo	3	a
+sitar	3	a
+cítara	3	a
+alaúde	3	a
+theremin	3	a
+realejo	3	a
+djembê	3	a
+tabla	3	a
+tambor de crioula	3	a
+repinique	3	a
+caixa de guerra	3	a
+tarol	3	a
+afoxé	3	a
+matraca	3	a
+ocarina	3	a
+guitarra baiana	3	a
+violão de sete cordas	3	a
+barítono	3	a
+falsete	3	a
+vibrato	3	a
+crescendo	3	a
+diapasão	3	a
+cifra	3	a
+arco de violino	3	a

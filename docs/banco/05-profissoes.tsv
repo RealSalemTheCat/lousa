@@ -1,0 +1,325 @@
+# --- fácil ---
+médico	1	a
+professor	1	a
+bombeiro	1	a
+policial	1	a
+cozinheiro	1	a
+dentista	1	a
+motorista	1	a
+cantor	1	a
+pintor	1	a
+palhaço	1	a
+pescador	1	a
+padeiro	1	a
+pedreiro	1	a
+encanador	1	a
+eletricista	1	a
+faxineiro	1	a
+babá	1	a
+vendedor	1	a
+caixa de supermercado	1	a
+feirante	1	a
+sorveteiro	1	a
+pipoqueiro	1	a
+pizzaiolo	1	a
+confeiteiro	1	a
+açougueiro	1	a
+fazendeiro	1	a
+agricultor	1	a
+caminhoneiro	1	a
+taxista	1	a
+motoboy	1	a
+entregador	1	a
+lixeiro	1	a
+gari	1	a
+porteiro	1	a
+segurança	1	a
+guarda de trânsito	1	a
+soldado	1	a
+marinheiro	1	a
+capitão	1	a
+comissário de bordo	1	a
+cientista	1	a
+inventor	1	a
+engenheiro	1	a
+escritor	1	a
+poeta	1	a
+desenhista	1	a
+artista	1	a
+ator	1	a
+dançarino	1	a
+bailarina	1	a
+músico	1	a
+baterista	1	a
+guitarrista	1	a
+pianista	1	a
+violinista	1	a
+dj	1	a
+mágico	1	a
+malabarista	1	a
+apresentador	1	a
+repórter	1	a
+juiz	1	a
+treinador	1	a
+jogador de futebol	1	a
+nadador	1	a
+lutador	1	a
+surfista	1	a
+skatista	1	a
+ciclista	1	a
+presidente	1	a
+prefeito	1	a
+diretor da escola	1	a
+secretário	1	a
+costureira	1	a
+sapateiro	1	a
+padre	1	a
+freira	1	a
+pastor	1	a
+chef de cozinha	1	a
+doméstica	1	a
+florista	1	a
+modelo	1	a
+barbeiro	1	a
+professor de educação física	1	a
+mergulhador	1	a
+explorador	1	a
+detetive	1	a
+espião	1	a
+vaqueiro	1	a
+peão	1	a
+pediatra	1	a
+cirurgião	1	a
+farmacêutico	1	a
+arquiteto	1	a
+escultor	1	a
+acrobata	1	a
+equilibrista	1	a
+domador	1	a
+árbitro	1	a
+recepcionista	1	a
+programador	1	a
+marceneiro	1	a
+adestrador	1	a
+zelador	1	a
+manicure	1	a
+delegado	1	a
+xerife	1	a
+agente secreto	1	a
+dublê	1	a
+mímico	1	a
+influenciador	1	a
+piloto de corrida	1	a
+motorista de ônibus	1	a
+lenhador	1	a
+astronauta	1	a
+veterinário	1	a
+carteiro	1	a
+jardineiro	1	a
+mecânico	1	a
+piloto	1	a
+enfermeiro	1	a
+garçom	1	a
+salva-vidas	1	a
+# --- normal ---
+vigia	2	a
+psicólogo	2	a
+ilustrador	2	a
+cartunista	2	a
+cinegrafista	2	a
+governador	2	a
+deputado	2	a
+vereador	2	a
+coordenador	2	a
+telefonista	2	a
+técnico de informática	2	a
+alfaiate	2	a
+relojoeiro	2	a
+ferreiro	2	a
+carpinteiro	2	a
+serralheiro	2	a
+vidraceiro	2	a
+monge	2	a
+frentista	2	a
+manobrista	2	a
+merendeira	2	a
+lavadeira	2	a
+passadeira	2	a
+cuidador de idosos	2	a
+tratador de animais	2	a
+bibliotecário	2	a
+livreiro	2	a
+estilista	2	a
+maquiador	2	a
+tatuador	2	a
+massagista	2	a
+personal trainer	2	a
+investigador	2	a
+carcereiro	2	a
+fotógrafo	2	a
+jornalista	2	a
+cabeleireiro	2	a
+advogado	2	a
+perito criminal	2	a
+promotor	2	a
+contador	2	a
+gerente	2	a
+empresário	2	a
+banqueiro	2	a
+bancário	2	a
+corretor de imóveis	2	a
+designer gráfico	2	a
+roteirista	2	a
+diretor de cinema	2	a
+produtor musical	2	a
+compositor	2	a
+cantor de ópera	2	a
+locutor	2	a
+narrador esportivo	2	a
+barman	2	a
+barista	2	a
+sushiman	2	a
+churrasqueiro	2	a
+nutricionista	2	a
+fisioterapeuta	2	a
+psiquiatra	2	a
+cardiologista	2	a
+dermatologista	2	a
+oftalmologista	2	a
+ortopedista	2	a
+ginecologista	2	a
+parteira	2	a
+socorrista	2	a
+biólogo	2	a
+químico	2	a
+físico	2	a
+matemático	2	a
+astrônomo	2	a
+geólogo	2	a
+oceanógrafo	2	a
+paleontólogo	2	a
+historiador	2	a
+geógrafo	2	a
+filósofo	2	a
+reitor	2	a
+intérprete de libras	2	a
+guia turístico	2	a
+agente de viagens	2	a
+camareira	2	a
+mensageiro	2	a
+carregador de malas	2	a
+controlador de voo	2	a
+engenheiro civil	2	a
+mestre de obras	2	a
+paisagista	2	a
+decorador	2	a
+metalúrgico	2	a
+soldador	2	a
+borracheiro	2	a
+cobrador	2	a
+apicultor	2	a
+boiadeiro	2	a
+guarda-florestal	2	a
+policial rodoviário	2	a
+guarda municipal	2	a
+sargento	2	a
+general	2	a
+coronel	2	a
+tenente	2	a
+diplomata	2	a
+embaixador	2	a
+ministro	2	a
+senador	2	a
+coveiro	2	a
+agente funerário	2	a
+legista	2	a
+ceramista	2	a
+joalheiro	2	a
+vendedor ambulante	2	a
+arqueólogo	2	a
+tradutor	2	a
+maquinista	2	a
+dublador	2	a
+# --- difícil ---
+defensor público	3	a
+tenor	3	a
+soprano	3	a
+escrivão	3	a
+oficial de justiça	3	a
+procurador	3	a
+desembargador	3	a
+juiz de paz	3	a
+tabelião	3	a
+despachante	3	a
+cenógrafo	3	a
+figurinista	3	a
+iluminador	3	a
+sonoplasta	3	a
+fonoaudiólogo	3	a
+otorrinolaringologista	3	a
+anestesista	3	a
+radiologista	3	a
+oncologista	3	a
+geriatra	3	a
+doula	3	a
+biomédico	3	a
+bioquímico	3	a
+sociólogo	3	a
+antropólogo	3	a
+linguista	3	a
+pedagogo	3	a
+topógrafo	3	a
+vitrinista	3	a
+torneiro mecânico	3	a
+funileiro	3	a
+timoneiro	3	a
+estivador	3	a
+avicultor	3	a
+piscicultor	3	a
+tropeiro	3	a
+seringueiro	3	a
+almirante	3	a
+cônsul	3	a
+meteorologista	3	a
+sommelier	3	a
+agrônomo	3	a
+ourives	3	a
+leiloeiro	3	a
+analista de sistemas	3	a
+cientista de dados	3	a
+criptógrafo	3	a
+testador de jogos	3	a
+ventríloquo	3	a
+titereiro	3	a
+luthier	3	a
+afinador de piano	3	a
+restaurador	3	a
+curador	3	a
+museólogo	3	a
+arquivista	3	a
+numismata	3	a
+filatelista	3	a
+cartógrafo	3	a
+vulcanólogo	3	a
+entomólogo	3	a
+ornitólogo	3	a
+botânico	3	a
+enólogo	3	a
+cervejeiro	3	a
+queijeiro	3	a
+perfumista	3	a
+degustador	3	a
+provador de café	3	a
+taxidermista	3	a
+calígrafo	3	a
+oleiro	3	a
+lapidador	3	a
+armeiro	3	a
+faroleiro	3	a
+ascensorista	3	a
+bobo da corte	3	a
+escudeiro	3	a
+menestrel	3	a
+trovador	3	a
+alquimista	3	a
+escriba	3	a

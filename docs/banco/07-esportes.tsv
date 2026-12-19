@@ -1,0 +1,312 @@
+# --- fácil ---
+futebol	1	a
+bola	1	a
+piscina	1	a
+corrida	1	a
+bicicleta	1	a
+xadrez	1	a
+vôlei	1	a
+basquete	1	a
+natação	1	a
+goleiro	1	a
+gol	1	a
+pipa	1	a
+futsal	1	a
+handebol	1	a
+tênis de mesa	1	a
+pingue-pongue	1	a
+ginástica	1	a
+ginástica olímpica	1	a
+mergulho	1	a
+remo	1	a
+ciclismo	1	a
+corrida de carro	1	a
+corrida de cavalo	1	a
+karatê	1	a
+luta livre	1	a
+musculação	1	a
+ioga	1	a
+alongamento	1	a
+bambolê	1	a
+ioiô	1	a
+pião	1	a
+bola de futebol	1	a
+bola de basquete	1	a
+bola de vôlei	1	a
+raquete	1	a
+rede de vôlei	1	a
+cesta de basquete	1	a
+trave	1	a
+cartão amarelo	1	a
+cartão vermelho	1	a
+pênalti	1	a
+chute	1	a
+drible	1	a
+torcida	1	a
+torcedor	1	a
+chuteira	1	a
+caneleira	1	a
+luva de goleiro	1	a
+medalha	1	a
+troféu	1	a
+campeão	1	a
+copa do mundo	1	a
+olimpíada	1	a
+campeonato	1	a
+baralho	1	a
+dado	1	a
+jogo da velha	1	a
+jogo da memória	1	a
+jogo de damas	1	a
+cubo mágico	1	a
+palavras cruzadas	1	a
+caça-palavras	1	a
+bingo	1	a
+adivinhação	1	a
+mímica	1	a
+telefone sem fio	1	a
+passa-anel	1	a
+ciranda-cirandinha	1	a
+estátua	1	a
+morto-vivo	1	a
+batata quente	1	a
+dança das cadeiras	1	a
+coelhinho sai da toca	1	a
+polícia e ladrão	1	a
+pique-bandeira	1	a
+mamãe da rua	1	a
+elefante colorido	1	a
+cabra-cega	1	a
+corrida de saco	1	a
+ovo na colher	1	a
+gangorra	1	a
+escorregador	1	a
+balanço	1	a
+trepa-trepa	1	a
+gira-gira	1	a
+cama elástica	1	a
+castelo de areia	1	a
+guerra de travesseiro	1	a
+guerra de balão de água	1	a
+bola de sabão	1	a
+pebolim	1	a
+totó	1	a
+vôlei de praia	1	a
+stand up paddle	1	a
+bodyboard	1	a
+salto em altura	1	a
+nado de costas	1	a
+sinuca	1	a
+dardos	1	a
+xeque-mate	1	a
+tabuleiro	1	a
+jogo de tabuleiro	1	a
+pega-varetas	1	a
+bola de meia	1	a
+carrinho de controle remoto	1	a
+kart	1	a
+futebol de botão	1	a
+gol a gol	1	a
+pelada	1	a
+travinha	1	a
+embaixadinha	1	a
+saque	1	a
+enterrada	1	a
+skate	1	a
+tênis	1	a
+boxe	1	a
+judô	1	a
+patins	1	a
+dominó	1	a
+quebra-cabeça	1	a
+esconde-esconde	1	a
+amarelinha	1	a
+pega-pega	1	a
+capoeira	1	a
+arco e flecha	1	a
+trampolim	1	a
+bolinha de gude	1	a
+cabo de guerra	1	a
+queimada	1	a
+# --- normal ---
+motocross	2	a
+futebol americano	2	a
+beisebol	2	a
+kung fu	2	a
+sumô	2	a
+levantamento de peso	2	a
+escalada	2	a
+alpinismo	2	a
+esqui	2	a
+patinação no gelo	2	a
+escanteio	2	a
+gol contra	2	a
+cabeçada	2	a
+pódio	2	a
+salto em distância	2	a
+corrida de revezamento	2	a
+jiu-jítsu	2	a
+ludo	2	a
+autorama	2	a
+tirolesa	2	a
+rúgbi	2	a
+hóquei	2	a
+badminton	2	a
+atletismo	2	a
+canoagem	2	a
+hipismo	2	a
+taekwondo	2	a
+pilates	2	a
+rapel	2	a
+paraquedismo	2	a
+asa-delta	2	a
+snowboard	2	a
+impedimento	2	a
+gol de placa	2	a
+charada	2	a
+lenço atrás	2	a
+corre-cutia	2	a
+pau de sebo	2	a
+carrinho de rolimã	2	a
+minigolfe	2	a
+frescobol	2	a
+futevôlei	2	a
+surfe	2	a
+boliche	2	a
+golfe	2	a
+pentatlo	2	a
+decatlo	2	a
+triatlo	2	a
+maratona aquática	2	a
+arremesso de peso	2	a
+lançamento de dardo	2	a
+lançamento de disco	2	a
+corrida de obstáculos	2	a
+bastão de revezamento	2	a
+barreira	2	a
+cem metros rasos	2	a
+nado borboleta	2	a
+nado peito	2	a
+nado livre	2	a
+polo aquático	2	a
+salto ornamental	2	a
+plataforma de salto	2	a
+saltos sobre trampolim	2	a
+ginástica rítmica	2	a
+ginástica artística	2	a
+barras paralelas	2	a
+trave de equilíbrio	2	a
+fita de ginástica	2	a
+muay thai	2	a
+kickboxing	2	a
+tiro esportivo	2	a
+tiro com arco	2	a
+hóquei no gelo	2	a
+salto de esqui	2	a
+críquete	2	a
+polo	2	a
+bocha	2	a
+malha	2	a
+bilhar	2	a
+snooker	2	a
+bispo	2	a
+gamão	2	a
+resta um	2	a
+cinco-marias	2	a
+ferrorama	2	a
+aeromodelismo	2	a
+skate de dedo	2	a
+parkour	2	a
+slackline	2	a
+rali	2	a
+motociclismo	2	a
+mountain bike	2	a
+wakeboard	2	a
+kitesurfe	2	a
+windsurfe	2	a
+esqui aquático	2	a
+rafting	2	a
+pesca esportiva	2	a
+trekking	2	a
+montanhismo	2	a
+bungee jump	2	a
+arvorismo	2	a
+paintball	2	a
+laser tag	2	a
+rachão	2	a
+voleio	2	a
+cobrança de falta	2	a
+tiro de meta	2	a
+lateral	2	a
+prorrogação	2	a
+disputa de pênaltis	2	a
+morte súbita	2	a
+cortada	2	a
+bloqueio	2	a
+manchete	2	a
+cesta de três	2	a
+rebote	2	a
+toco	2	a
+lance livre	2	a
+tabela	2	a
+touchdown	2	a
+home run	2	a
+esgrima	2	a
+maratona	2	a
+peteca	2	a
+salto com vara	2	a
+# --- difícil ---
+biatlo	3	a
+heptatlo	3	a
+salto triplo	3	a
+lançamento de martelo	3	a
+marcha atlética	3	a
+nado sincronizado	3	a
+cavalo com alças	3	a
+luta greco-romana	3	a
+curling	3	a
+bobsled	3	a
+luge	3	a
+skeleton	3	a
+biribol	3	a
+vôlei sentado	3	a
+goalball	3	a
+pedalada	3	a
+trivela	3	a
+tie-break	3	a
+maculelê	3	a
+huka-huka	3	a
+tiro ao alvo	3	a
+tiro ao prato	3	a
+arco composto	3	a
+zarabatana	3	a
+bumerangue	3	a
+bilboquê	3	a
+diabolô	3	a
+finca	3	a
+rabiola	3	a
+carretilha	3	a
+bets	3	a
+mancala	3	a
+truco	3	a
+buraco	3	a
+canastra	3	a
+paciência	3	a
+palitinho	3	a
+adedonha	3	a
+forca	3	a
+batalha naval	3	a
+dama chinesa	3	a
+mahjong	3	a
+tangram	3	a
+origami	3	a
+cama de gato	3	a
+perna de pau	3	a
+monociclo	3	a
+corda bamba	3	a
+trapézio	3	a
+tecido acrobático	3	a
+pirâmide humana	3	a
+bandeirinha	3	a
+caça ao tesouro	3	a
+gincana	3	a

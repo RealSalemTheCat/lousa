@@ -1,0 +1,214 @@
+# --- fácil ---
+banana	1	a
+maçã	1	a
+laranja	1	a
+uva	1	a
+morango	1	a
+melancia	1	a
+abacaxi	1	a
+limão	1	a
+cenoura	1	a
+batata	1	a
+tomate	1	a
+alface	1	a
+milho	1	a
+cebola	1	a
+melão	1	a
+pêssego	1	a
+ameixa	1	a
+cereja	1	a
+framboesa	1	a
+amora	1	a
+tangerina	1	a
+mexerica	1	a
+limão-siciliano	1	a
+banana-prata	1	a
+banana-nanica	1	a
+maçã verde	1	a
+uva-passa	1	a
+uva verde	1	a
+coco verde	1	a
+coco seco	1	a
+ervilha	1	a
+vagem	1	a
+couve	1	a
+repolho	1	a
+couve-flor	1	a
+espinafre	1	a
+salsinha	1	a
+cebolinha	1	a
+alho	1	a
+gengibre	1	a
+batata-doce	1	a
+aipim	1	a
+macaxeira	1	a
+abobrinha	1	a
+pimenta	1	a
+pimenta vermelha	1	a
+tomate-cereja	1	a
+azeitona	1	a
+milho-verde	1	a
+espiga de milho	1	a
+amendoim	1	a
+castanha	1	a
+castanha-do-pará	1	a
+castanha de caju	1	a
+noz	1	a
+figo	1	a
+salada de frutas	1	a
+maçã vermelha	1	a
+moranga	1	a
+mamão-papaia	1	a
+tamarindo	1	a
+romã	1	a
+pitaia	1	a
+jabuticaba	1	a
+caju	1	a
+maracujá	1	a
+cacho de banana	1	a
+casca de banana	1	a
+cacho de uva	1	a
+fatia de melancia	1	a
+verdura	1	a
+legume	1	a
+fruta	1	a
+laranja-lima	1	a
+cesta de frutas	1	a
+caroço de abacate	1	a
+uva roxa	1	a
+limão-galego	1	a
+tomate verde	1	a
+laranja-baía	1	a
+# --- normal ---
+mirtilo	2	a
+rúcula	2	a
+agrião	2	a
+rabanete	2	a
+nabo	2	a
+coentro	2	a
+inhame	2	a
+cogumelo-de-paris	2	a
+grão-de-bico	2	a
+lentilha	2	a
+avelã	2	a
+amêndoa	2	a
+pistache	2	a
+tâmara	2	a
+lichia	2	a
+laranja-pera	2	a
+limão-taiti	2	a
+mandioquinha	2	a
+batata-baroa	2	a
+soja	2	a
+broto de feijão	2	a
+palmito	2	a
+aspargo	2	a
+alho-poró	2	a
+aipo	2	a
+salsão	2	a
+endívia	2	a
+acelga	2	a
+mostarda-folha	2	a
+manga	2	a
+mamão	2	a
+abacate	2	a
+coco	2	a
+pera	2	a
+kiwi	2	a
+goiaba	2	a
+beterraba	2	a
+pepino	2	a
+abóbora	2	a
+brócolis	2	a
+pimentão	2	a
+berinjela	2	a
+mandioca	2	a
+cupuaçu	2	a
+bacuri	2	a
+buriti	2	a
+pequi	2	a
+umbu	2	a
+cajá	2	a
+seriguela	2	a
+acerola	2	a
+cajá-manga	2	a
+jaca	2	a
+fruta-do-conde	2	a
+pinha	2	a
+atemoia	2	a
+amora-preta	2	a
+nectarina	2	a
+damasco	2	a
+caqui	2	a
+pomelo	2	a
+toranja	2	a
+lima-da-pérsia	2	a
+maracujá-doce	2	a
+melão-cantalupo	2	a
+banana-da-terra	2	a
+banana-maçã	2	a
+pimenta-de-cheiro	2	a
+pimenta-dedo-de-moça	2	a
+pimenta-malagueta	2	a
+pimenta-biquinho	2	a
+pimentão amarelo	2	a
+batata-yacon	2	a
+gergelim	2	a
+chia	2	a
+quinoa	2	a
+castanha-portuguesa	2	a
+noz-pecã	2	a
+abóbora-japonesa	2	a
+cabotiá	2	a
+couve-de-bruxelas	2	a
+couve-manteiga	2	a
+alface-americana	2	a
+alface-crespa	2	a
+repolho-roxo	2	a
+carambola	2	a
+pitanga	2	a
+graviola	2	a
+quiabo	2	a
+chuchu	2	a
+jiló	2	a
+# --- difícil ---
+sapoti	3	a
+jambo	3	a
+mangaba	3	a
+murici	3	a
+ingá	3	a
+jenipapo	3	a
+jatobá	3	a
+pupunha	3	a
+tucumã	3	a
+groselha	3	a
+physalis	3	a
+marmelo	3	a
+nêspera	3	a
+kinkan	3	a
+maxixe	3	a
+taioba	3	a
+ora-pro-nóbis	3	a
+almeirão	3	a
+chicória	3	a
+alcaparra	3	a
+cará	3	a
+linhaça	3	a
+macadâmia	3	a
+babaçu	3	a
+jurubeba	3	a
+bucha	3	a
+cabaça	3	a
+alcachofra	3	a
+pitomba	3	a
+camu-camu	3	a
+umbu-cajá	3	a
+rambutã	3	a
+mangostim	3	a
+fruta-pão	3	a
+raiz-forte	3	a
+pastinaca	3	a
+funcho	3	a
+erva-doce	3	a
+araruta	3	a
+broto de bambu	3	a

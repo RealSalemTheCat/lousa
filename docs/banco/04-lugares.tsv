@@ -1,0 +1,415 @@
+# --- fácil ---
+praia	1	a
+escola	1	a
+hospital	1	a
+igreja	1	a
+parque	1	a
+cinema	1	a
+padaria	1	a
+farmácia	1	a
+banco	1	a
+casa	1	a
+cozinha	1	a
+banheiro	1	a
+rua	1	a
+mercado	1	a
+sala	1	a
+quarto	1	a
+garagem	1	a
+jardim	1	a
+varanda	1	a
+escada rolante	1	a
+elevador	1	a
+piscina pública	1	a
+praça	1	a
+parquinho	1	a
+sorveteria	1	a
+pizzaria	1	a
+lanchonete	1	a
+supermercado	1	a
+feira	1	a
+loja de brinquedos	1	a
+livraria	1	a
+papelaria	1	a
+pet shop	1	a
+salão de beleza	1	a
+posto de gasolina	1	a
+estacionamento	1	a
+ponte	1	a
+túnel	1	a
+estrada	1	a
+rodovia	1	a
+calçada	1	a
+esquina	1	a
+semáforo	1	a
+faixa de pedestre	1	a
+ponto de ônibus	1	a
+estação de trem	1	a
+estação de metrô	1	a
+porto	1	a
+castelo	1	a
+palácio	1	a
+torre	1	a
+prédio	1	a
+casa na árvore	1	a
+cabana	1	a
+barraca	1	a
+acampamento	1	a
+sítio	1	a
+chácara	1	a
+galinheiro	1	a
+chiqueiro	1	a
+horta	1	a
+parque de diversões	1	a
+parque aquático	1	a
+montanha-russa	1	a
+roda-gigante	1	a
+carrossel	1	a
+trem fantasma	1	a
+casa mal-assombrada	1	a
+aquário	1	a
+fazendinha	1	a
+sala de aula	1	a
+recreio	1	a
+quadra	1	a
+ginásio	1	a
+pátio	1	a
+cantina	1	a
+diretoria	1	a
+laboratório	1	a
+creche	1	a
+hospital veterinário	1	a
+correio	1	a
+corpo de bombeiros	1	a
+cadeia	1	a
+prisão	1	a
+hotel	1	a
+camping	1	a
+clube	1	a
+academia de dança	1	a
+teatro	1	a
+salão de festas	1	a
+buffet infantil	1	a
+cidade	1	a
+bairro	1	a
+favela	1	a
+centro da cidade	1	a
+oca	1	a
+iglu	1	a
+pirâmide	1	a
+polo norte	1	a
+polo sul	1	a
+espaço sideral	1	a
+banheiro público	1	a
+caixa eletrônico	1	a
+telhado	1	a
+chaminé	1	a
+muro	1	a
+portão	1	a
+cerca	1	a
+barraca de praia	1	a
+beira-mar	1	a
+piscina de bolinhas	1	a
+doceria	1	a
+hamburgueria	1	a
+praça de alimentação	1	a
+shopping center	1	a
+oficina mecânica	1	a
+lava-jato	1	a
+fábrica	1	a
+escritório	1	a
+apartamento	1	a
+mansão	1	a
+universidade	1	a
+faculdade	1	a
+pista de skate	1	a
+fliperama	1	a
+ilha deserta	1	a
+estação espacial	1	a
+ponte levadiça	1	a
+masmorra	1	a
+torre de vigia	1	a
+corredor	1	a
+loja	1	a
+sala de jantar	1	a
+fundo do mar	1	a
+casa da avó	1	a
+brinquedoteca	1	a
+loja de roupas	1	a
+mercadinho	1	a
+sala de cinema	1	a
+camarim	1	a
+palco	1	a
+pista de dança	1	a
+praça de esportes	1	a
+ponto de táxi	1	a
+estação de esqui	1	a
+fábrica de brinquedos	1	a
+casa de praia	1	a
+casa de campo	1	a
+aeroporto	1	a
+biblioteca	1	a
+museu	1	a
+zoológico	1	a
+estádio	1	a
+shopping	1	a
+circo	1	a
+fazenda	1	a
+restaurante	1	a
+quintal	1	a
+farol	1	a
+cemitério	1	a
+# --- normal ---
+sótão	2	a
+porão	2	a
+açougue	2	a
+peixaria	2	a
+floricultura	2	a
+barbearia	2	a
+cais	2	a
+celeiro	2	a
+estábulo	2	a
+curral	2	a
+pomar	2	a
+refeitório	2	a
+berçário	2	a
+pronto-socorro	2	a
+posto de saúde	2	a
+prefeitura	2	a
+quartel	2	a
+tribunal	2	a
+pousada	2	a
+resort	2	a
+spa	2	a
+capela	2	a
+templo	2	a
+vila	2	a
+roça	2	a
+interior	2	a
+aldeia	2	a
+vestiário	2	a
+provador	2	a
+banca de jornal	2	a
+quiosque	2	a
+calçadão	2	a
+orla	2	a
+rodoviária	2	a
+academia	2	a
+delegacia	2	a
+hipermercado	2	a
+atacadão	2	a
+mercearia	2	a
+quitanda	2	a
+empório	2	a
+adega	2	a
+confeitaria	2	a
+cafeteria	2	a
+churrascaria	2	a
+rodízio	2	a
+pastelaria	2	a
+boteco	2	a
+bar	2	a
+restaurante por quilo	2	a
+galeria	2	a
+camelódromo	2	a
+ótica	2	a
+joalheria	2	a
+relojoaria	2	a
+sapataria	2	a
+alfaiataria	2	a
+borracharia	2	a
+autoescola	2	a
+concessionária	2	a
+ferro-velho	2	a
+depósito	2	a
+armazém	2	a
+galpão	2	a
+usina	2	a
+hidrelétrica	2	a
+refinaria	2	a
+mina	2	a
+pedreira	2	a
+olaria	2	a
+serraria	2	a
+marcenaria	2	a
+carpintaria	2	a
+gráfica	2	a
+estúdio	2	a
+emissora de tv	2	a
+agência de turismo	2	a
+imobiliária	2	a
+banco de sangue	2	a
+clínica	2	a
+maternidade	2	a
+centro cirúrgico	2	a
+enfermaria	2	a
+sala de espera	2	a
+recepção	2	a
+portaria	2	a
+guarita	2	a
+condomínio	2	a
+cobertura	2	a
+quitinete	2	a
+pensão	2	a
+albergue	2	a
+cortiço	2	a
+casarão	2	a
+sobrado	2	a
+bangalô	2	a
+chalé	2	a
+palafita	2	a
+ruína	2	a
+sítio arqueológico	2	a
+catedral	2	a
+convento	2	a
+sinagoga	2	a
+mesquita	2	a
+terreiro	2	a
+centro espírita	2	a
+auditório	2	a
+anfiteatro	2	a
+arena	2	a
+autódromo	2	a
+kartódromo	2	a
+pista de patinação	2	a
+casa de shows	2	a
+boate	2	a
+gafieira	2	a
+parque nacional	2	a
+reserva florestal	2	a
+jardim botânico	2	a
+horto	2	a
+viveiro	2	a
+mirante	2	a
+trilha	2	a
+balneário	2	a
+marina	2	a
+píer	2	a
+embaixada	2	a
+quartel-general	2	a
+base militar	2	a
+forte	2	a
+fortaleza	2	a
+muralha	2	a
+viaduto	2	a
+passarela	2	a
+rotatória	2	a
+pedágio	2	a
+acostamento	2	a
+encruzilhada	2	a
+beco	2	a
+viela	2	a
+ladeira	2	a
+escadaria	2	a
+terminal de ônibus	2	a
+torre de controle	2	a
+pista de pouso	2	a
+sala de embarque	2	a
+esteira de bagagem	2	a
+despensa	2	a
+lavabo	2	a
+área de serviço	2	a
+estufa	2	a
+haras	2	a
+granja	2	a
+frigorífico	2	a
+fórum	2	a
+penitenciária	2	a
+asilo	2	a
+orfanato	2	a
+abrigo	2	a
+posto de vacinação	2	a
+aldeia indígena	2	a
+quilombo	2	a
+vilarejo	2	a
+periferia	2	a
+zona rural	2	a
+barragem	2	a
+represa	2	a
+açude	2	a
+aterro sanitário	2	a
+lixão	2	a
+usina nuclear	2	a
+plataforma de petróleo	2	a
+bunker	2	a
+cartório	2	a
+lavanderia	2	a
+observatório	2	a
+planetário	2	a
+feira livre	2	a
+sambódromo	2	a
+consultório	2	a
+canteiro de obras	2	a
+# --- difícil ---
+metrópole	3	a
+basílica	3	a
+mosteiro	3	a
+hipódromo	3	a
+velódromo	3	a
+rinque	3	a
+estaleiro	3	a
+doca	3	a
+alfândega	3	a
+consulado	3	a
+câmara municipal	3	a
+assembleia	3	a
+senado	3	a
+aqueduto	3	a
+heliporto	3	a
+hangar	3	a
+necrotério	3	a
+crematório	3	a
+mausoléu	3	a
+jazigo	3	a
+ossuário	3	a
+catacumba	3	a
+cripta	3	a
+sacristia	3	a
+campanário	3	a
+claustro	3	a
+átrio	3	a
+alpendre	3	a
+pérgola	3	a
+caramanchão	3	a
+edícula	3	a
+mezanino	3	a
+chapelaria	3	a
+guarda-volumes	3	a
+almoxarifado	3	a
+varanda gourmet	3	a
+solário	3	a
+apiário	3	a
+pocilga	3	a
+aviário	3	a
+abatedouro	3	a
+entreposto	3	a
+ceasa	3	a
+bolsa de valores	3	a
+casa da moeda	3	a
+cartório eleitoral	3	a
+junta comercial	3	a
+juizado	3	a
+reformatório	3	a
+manicômio	3	a
+sanatório	3	a
+casa de repouso	3	a
+hospício	3	a
+laboratório clínico	3	a
+hemocentro	3	a
+povoado	3	a
+arraial	3	a
+distrito	3	a
+subúrbio	3	a
+zona franca	3	a
+porto seco	3	a
+eclusa	3	a
+poço artesiano	3	a
+estação de tratamento	3	a
+parque eólico	3	a
+base antártica	3	a
+trincheira	3	a
+paiol	3	a
+arsenal	3	a
+posto de fronteira	3	a
+fosso	3	a
+calabouço	3	a
