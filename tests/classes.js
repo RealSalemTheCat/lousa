@@ -75,6 +75,9 @@ const AV = avCheck(CSS);
       await H.ev(`(typeof labStop === 'function') && labStop()`); await W(H, 300); }
     /* telas do anfitrião fora do laboratório */
     await H.ev(`startMode('senha')`); await W(H, 800); await take('setup');
+    await H.ev(`ssLkOpen()`); await W(H, 500); await take('carta');   // janela "Carta e letreiro" (v137)
+    await H.ev(`MV.ssLk.look = 'plate'; MV.ssLk.ctx = 'v'; act({t:'ssCfg', k:'fit', v:'fill'}); ssLkDraw()`); await W(H, 400); await take('carta-letreiro');
+    await H.ev(`act({t:'ssCfg', k:'fit', v:'std'}); ssLkClose(true)`);
     await H.ev(`endMode()`); await W(H, 400);
   }
   const bad = Object.keys(inn).filter(k => !OK.some(re => re.test(k)));

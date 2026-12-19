@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 136')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 137')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -9277,7 +9277,8 @@ const SS_DEF = {mode:'nt', preset:'classic', where:'head', look:'pile', room:'of
   src:['app', 'dic'], diff:[1, 2], cats:[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
   bagN:3, bagEnd:'all', bagT:90, bagDup:'join', bagEmpty:'fill', judge:'vote', bagPen:1,
   enc:false, encWho:'last', encN:2, encWhere:'first', encSkip:'no', encPts:2, encLost:1,
-  norep:true, tick:true, lrN:8, lrTime:60, lrBonus:2};
+  norep:true, tick:true, lrN:8, lrTime:60, lrBonus:2,
+  car:175, par:200, fit:'std', fmul:100};   // carta e letreiro (v137): forma em centésimos (1,75 : 1), letra padrão ou enchendo, ajuste fino em %
 /* ícones próprios do modo (traço, 24×24) */
 const SS_I = {phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', tv:'<rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.5 5.2"/>',
@@ -9620,11 +9621,14 @@ function ssFinish(){ G.phase = 'end'; G.v0 = hostNow(); ssSyncTotals();
 /* ---------- ações (só o anfitrião executa) ---------- */
 /* limites dos números dos ajustes (folgados; a lista da Rajada e a encomenda param onde a tela ainda mostra tudo) */
 const SS_R = {tsize:[2, 4], rrrole:[1, 2], turns:[1, 20], goal:[1, 200], time:[10, 600], tOk:[1, 30], tSkip:[0, 30], tFoul:[0, 30], skips:[1, 30], skipPts:[1, 10], foulPts:[0, 10], sens:[10, 80],
-  bagN:[1, 20], bagT:[15, 600], bagPen:[0, 10], encN:[1, 3], encPts:[1, 10], encLost:[0, 10], lrN:[3, 15], lrTime:[15, 600], lrBonus:[0, 20]};
+  bagN:[1, 20], bagT:[15, 600], bagPen:[0, 10], encN:[1, 3], encPts:[1, 10], encLost:[0, 10], lrN:[3, 15], lrTime:[15, 600], lrBonus:[0, 20], car:[140, 260], par:[160, 280], fmul:[50, 150]};
+/* ajuste fino da letra: no padrão de 70 a 150%; enchendo a carta só diminui (50 a 100%) */
+const ssFmulR = c => c.fit === 'fill' ? [50, 100] : [70, 150];
+const SS_VIS = ['car', 'par', 'fit', 'fmul'];   // aparência: não muda a regra pronta escolhida
 function ssCfgOk(k, v){
   const E = {mode:['nt', 'lr'], where:['head', 'tv'], look:['pile', 'plate'], room:['off', 'on'], dev:['host', 'player', 'pick'], who:['self', 'opp'], others:['all', 'need'], fmt:['teams', 'rr', 'solo'],
     tmake:['s', 'm'], tdraw:['one', 'all'], tguess:['r', 's'], rrpts:['b', 'g'], sgive:['all', 'nx', 'rd'], endm:['turns', 'goal', 'both'], skipMode:['free', 'lim', 'cost'], skipTo:['deck', 'out'],
-    gest:['halves', 'taps', 'tilt'], tap1:['skip', 'ok'], bagEnd:['all', 't', 'h'], bagDup:['join', 'keep'], bagEmpty:['fill', 'end'], judge:['vote', 'host', 'no'], encWho:['last', 'once'], encWhere:['first', 'mix'], encSkip:['no', 'yes']};
+    gest:['halves', 'taps', 'tilt'], tap1:['skip', 'ok'], fit:['std', 'fill'], bagEnd:['all', 't', 'h'], bagDup:['join', 'keep'], bagEmpty:['fill', 'end'], judge:['vote', 'host', 'no'], encWho:['last', 'once'], encWhere:['first', 'mix'], encSkip:['no', 'yes']};
   const R = SS_R;
   if (E[k]) return E[k].includes(String(v)) ? String(v) : undefined;
   if (R[k]){ const n = +v; return isFinite(n) ? Math.max(R[k][0], Math.min(R[k][1], Math.round(n))) : undefined; }
@@ -9639,7 +9643,8 @@ function ssAct(from, a, host){
   if (a.t === 'ssCfg' && host && G.phase === 'setup'){
     if (a.preset){ const p = ssPresets(c.mode).find(x => x[0] === a.preset); if (!p) return; Object.assign(c, p[5]); c.preset = a.preset; }
     else if (a.k === 'mode'){ const m = ssCfgOk('mode', a.v); if (!m || m === c.mode) return; c.mode = m; const p = ssPresets(m)[0]; Object.assign(c, p[5]); c.preset = p[0]; }
-    else { const v = ssCfgOk(a.k, a.v); if (v === undefined) return; c[a.k] = v; c.preset = 'custom';
+    else { const v = ssCfgOk(a.k, a.v); if (v === undefined) return; c[a.k] = v; if (!SS_VIS.includes(a.k)) c.preset = 'custom';
+      if (a.k === 'fit' || a.k === 'fmul'){ const r = ssFmulR(c); c.fmul = Math.max(r[0], Math.min(r[1], c.fmul)); }
       if (a.k === 'room' && v === 'off') c.who = 'self'; if (a.k === 'who' && v === 'opp') c.room = 'on'; }
   }
   else if (a.t === 'ssStart' && host && G.phase === 'setup'){ if (!ssBegin()) return; }
@@ -9761,6 +9766,29 @@ function ssFace(o){
   return `<div class="ss-band" style="--cc:${m.c};--bt:${bt}">${ssI(m.i, 2.2)}<span>${m.n}</span></div><div class="ss-wd"><b style="--k:${ssK(o.w)}">${esc(o.w)}</b></div>
     <div class="ss-ft" style="--cc:${o.s === 'bag' ? '#9d8cff' : o.s === 'enc' ? '#fff' : m.c}"><span class="${o.s === 'bag' || o.s === 'enc' ? 'ss-tagb' : ''}">${m.t}</span>${ssI(o.s === 'enc' ? 'gift' : m.i, 2.2)}</div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`;
 }
+/* tamanho da palavra (v137, janela "Carta e letreiro"): "Padrão" é o de sempre (pelo número de letras), com teto no que cabe;
+   "Encher a carta" é o maior que cabe dentro das margens (7% da altura na carta, 3% no letreiro). A palavra nunca quebra no meio,
+   só nos espaços. Mede uma vez em px e grava em cqh da face/placa: se a carta só muda de escala, o tamanho continua certo. */
+function ssShape(){ const c = G && G.cfg; if (!c || c.car == null) return; const r = document.documentElement.style;
+  r.setProperty('--ss-car', c.car / 100); r.setProperty('--ss-par', c.par / 100); }
+const ssFitKey = c => [c.fit, c.fmul, c.car, c.par].join('|');
+function ssFitWd(b, cfg){
+  const c = cfg || (G && G.cfg); if (!c || c.fmul == null) return;
+  const wd = b.parentElement, host = wd && wd.closest('.ss-face,.ss-pin'); if (!host) return;
+  const H = host.clientHeight, W = wd.clientWidth; if (!H || !W) return;   // ainda sem tamanho: o palco tenta de novo quando ganhar
+  const key = ssFitKey(c) + '|' + Math.round(H) + '|' + b.textContent; if (b._fk === key) return;
+  b.style.fontSize = ''; b.classList.remove('ss-fit'); const base = parseFloat(getComputedStyle(b).fontSize);
+  b.classList.add('ss-fit');
+  const cs = getComputedStyle(wd), vp = H * (host.classList.contains('ss-face') ? .07 : .03);
+  const aw = W - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ah = wd.clientHeight - vp * 2;
+  let lo = 4, hi = Math.max(8, ah / 1.02);
+  for (let i = 0; i < 16; i++){ const m = (lo + hi) / 2; b.style.fontSize = m + 'px'; if (b.scrollWidth <= aw + .5 && b.offsetHeight <= ah + .5) lo = m; else hi = m; }
+  const px = c.fit === 'fill' ? lo * c.fmul / 100 : Math.min(lo, base * c.fmul / 100);
+  b.style.fontSize = (px / H * 100).toFixed(3) + 'cqh'; b._fk = key;
+}
+const ssFitIn = (root, cfg) => root && root.querySelectorAll('.ss-wd > b').forEach(b => ssFitWd(b, cfg));
+if (document.fonts){ const re = () => document.querySelectorAll('.ss-wd > b').forEach(b => { b._fk = ''; ssFitWd(b); });
+  document.fonts.ready.then(re); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', re); }
 const ssT = d => `translate(-50%,-50%) translateY(${-d * 2.8}%) scale(${1 - d * .045}) rotate(${[0, -1.3, 1.5, 0][d] || 0}deg)`;
 const ssCurT = el => { const t = getComputedStyle(el).transform; return t === 'none' ? 'translate(-50%,-50%)' : t; };
 /* anel que se abre em volta de um elemento */
@@ -9808,7 +9836,8 @@ class SsStage {
     el.classList.add('ss-stage', 'ss-s-' + kind);
     el.innerHTML = `<div class="ss-flash"></div><div class="ss-half l"></div><div class="ss-half r"></div><div class="ss-pile"></div><div class="ss-fx"></div><div class="ss-over"></div>`;
     this.pile = el.querySelector('.ss-pile'); this.fx = el.querySelector('.ss-fx'); this.over = el.querySelector('.ss-over');
-    this.ro = new ResizeObserver(() => { const p = this.cards[0]; if (p && p.classList.contains('ss-plate')) ssLamps(p); }); this.ro.observe(el);
+    this.ro = new ResizeObserver(() => { const p = this.cards[0]; if (p && p.classList.contains('ss-plate')) ssLamps(p); ssFitIn(this.pile); }); this.ro.observe(el);
+    ssShape(); new MutationObserver(() => ssFitIn(this.pile)).observe(this.pile, {childList: true, subtree: true});   // toda carta/placa nova acerta a letra antes de aparecer
   }
   get look(){ return G.cfg.mode === 'lr' ? 'pile' : G.cfg.look; }
   o(i){ const x = this.tn.q[i]; return x; }
@@ -10204,10 +10233,11 @@ function ssPresets(m){
 const ssSeg = (k, opts, cur) => seg('ss:' + k, opts.map(([v, l]) => [String(v), l]), String(cur));
 const ssRow = (label, ctl, col, sub) => `<div class="mrow ${col ? 'col' : ''}" data-ssrow><span>${label}${sub ? `<small class="ss-sub">${sub}</small>` : ''}</span>${ctl}</div>`;
 const ssDesc = t => `<div class="mdesc">${t}</div>`;
-const SS_LAB = {foulPts: v => v ? v + ' pt' : 'só anula', bagPen: v => v ? v + ' pt' : 'nada', encLost: v => v ? v + ' pt' : 'nada', tSkip: v => v ? v + ' s' : 'nada', tFoul: v => v ? v + ' s' : 'nada', lrBonus: v => v ? v + ' pt' : 'nada', skipPts: v => v + ' pt', encPts: v => v + ' pt'};
-const SS_STEP = {turns:1, goal:1, time:5, tOk:1, tSkip:1, tFoul:1, skips:1, skipPts:1, foulPts:1, sens:2, bagN:1, bagT:10, bagPen:1, encN:1, encPts:1, encLost:1, lrN:1, lrTime:5, lrBonus:1};
+const ssAr = v => (v / 100).toFixed(2).replace('.', ',') + ' : 1';
+const SS_LAB = {car: ssAr, par: ssAr, fmul: v => v + '%', foulPts: v => v ? v + ' pt' : 'só anula', bagPen: v => v ? v + ' pt' : 'nada', encLost: v => v ? v + ' pt' : 'nada', tSkip: v => v ? v + ' s' : 'nada', tFoul: v => v ? v + ' s' : 'nada', lrBonus: v => v ? v + ' pt' : 'nada', skipPts: v => v + ' pt', encPts: v => v + ' pt'};
+const SS_STEP = {car:5, par:5, fmul:5, turns:1, goal:1, time:5, tOk:1, tSkip:1, tFoul:1, skips:1, skipPts:1, foulPts:1, sens:2, bagN:1, bagT:10, bagPen:1, encN:1, encPts:1, encLost:1, lrN:1, lrTime:5, lrBonus:1};
 const SS_UNIT = {time:' s', tOk:' s', lrTime:' s', bagT:' s', sens:'°'};
-const ssStep = k => { const v = G.cfg[k], txt = SS_LAB[k] ? SS_LAB[k](v) : v + (SS_UNIT[k] || ''); return `<div class="mstep"><button class="sbtn press" data-ssc="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="ss-stn" data-ssn="${k}" aria-label="Digitar o valor">${txt}</button></b><button class="sbtn press" data-ssc="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
+const ssStep = (k, fix) => { const v = G.cfg[k], txt = SS_LAB[k] ? SS_LAB[k](v) : v + (SS_UNIT[k] || ''); return `<div class="mstep"><button class="sbtn press" data-ssc="${k}" data-d="-1" aria-label="Menos">−</button><b>${fix ? txt : `<button class="ss-stn" data-ssn="${k}" aria-label="Digitar o valor">${txt}</button>`}</b><button class="sbtn press" data-ssc="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
 const ssTg = k => tg(`data-sst="${k}"`, G.cfg[k]);
 const ssSec = (t, html) => `<div class="mgt">${t}</div><div class="mgroup">${html}</div>`;
 function ssRolesBox(){
@@ -10233,6 +10263,63 @@ function ssPlayersBox(){
     <div class="ss-nml">${L.map((n, i) => `<div class="ss-nm ${n.on ? 'on' : ''}"><button class="ss-nmck press" data-ss="nmtg" data-i="${i}" role="checkbox" aria-checked="${!!n.on}" aria-label="Joga">${ssI('ok', 3)}</button>${avChip(n.id)}<b>${esc(n.name)}</b><button class="ss-nmx press" data-ss="nmdel" data-i="${i}" aria-label="Tirar ${esc(n.name)}">${ssI('x', 2.4)}</button></div>`).join('')}</div>
     <form class="ss-addf" data-ssf="name"><input id="ssNmIn" maxlength="18" placeholder="Nome de quem joga" autocomplete="off"><button class="nbtn press" type="submit">${ssI('plus', 2.4)}Pôr</button></form>`;
 }
+/* ---------- janela "Carta e letreiro" (v137): forma da carta e do letreiro e tamanho da palavra, com prévia ao vivo ----------
+   só o anfitrião abre; cada toque já vale para a partida (ssCfg) e a prévia redesenha com as cartas de verdade (ssFace/setPlate + ssFitWd) */
+const SS_LKW = [['gato', 'animais'], ['pizza', 'comidas'], ['farmácia', 'lugares'], ['correr', 'acoes'], ['paralelepípedo', 'objetos', 'casa'], ['guitarra elétrica', 'musica'], ['ar-condicionado', 'objetos', 'casa'], ['carro de bombeiro', 'veiculos']];
+const ssCi = ids => { for (const id of ids){ const i = SS_CATS.findIndex(c => c[0] === id); if (i >= 0) return i; } return 0; };
+const ssLkSum = c => `${c.mode !== 'lr' && c.look === 'plate' ? 'letreiro ' + ssAr(c.par) : 'carta ' + ssAr(c.car)} · letra ${c.fit === 'fill' ? 'enchendo a carta' : 'padrão'}${c.fmul !== 100 ? ' ' + c.fmul + '%' : ''}`;
+function ssLkOpen(){
+  ssLkClose(true); const c = G.cfg, lr = c.mode === 'lr';
+  MV.ssLk = Object.assign({ctx: lr || c.where === 'tv' ? 'v' : 't', w: 0}, MV.ssLk, {look: lr ? 'pile' : c.look});
+  const el = document.createElement('div'); el.id = 'ssLk'; el.className = 'ss-lk';
+  el.innerHTML = `<div class="ss-lkbg"></div><div class="ss-lkwin" role="dialog" aria-modal="true" aria-label="Carta e letreiro">
+    <div class="ss-lkhd"><b class="ss-lkt">Carta e letreiro</b><button class="ss-lkx press" data-lk="close" aria-label="Fechar">${ssI('x', 2.4)}</button></div>
+    <div class="ss-lkbd"><div class="ss-lkpv"></div><div class="ss-lkset"></div></div>
+    <div class="ss-lkft"><button class="lnk press" data-lk="reset">Restaurar</button><button class="nbtn pri press" data-lk="close">Pronto</button></div></div>`;
+  document.body.append(el);
+  const bg = el.querySelector('.ss-lkbg'), w = el.querySelector('.ss-lkwin'), pv = el.querySelector('.ss-lkpv');
+  el.addEventListener('click', e => { const t = e.target;
+    if (t === bg || t.closest('[data-lk="close"]')){ ssLkClose(); return; }
+    const sg = t.closest('[data-seg^="sslk:"] > button[data-v]'); if (sg){ MV.ssLk[sg.parentElement.dataset.seg.slice(5)] = sg.dataset.v; ssLkDraw(); return; }
+    const ch = t.closest('[data-lkw]'); if (ch){ MV.ssLk.w = +ch.dataset.lkw; ssLkDraw(); return; }
+    if (t.closest('[data-lk="reset"]')){ SS_VIS.forEach(k => act({t:'ssCfg', k, v: SS_DEF[k]})); ssLkDraw(); return; }
+    const st = t.closest('[data-ssc]'); if (st && !lr && (st.dataset.ssc === 'car' || st.dataset.ssc === 'par')) MV.ssLk.look = st.dataset.ssc === 'car' ? 'pile' : 'plate';   // a prévia mostra o que está sendo ajustado
+    if (ssClick(e)) ssLkDraw(); });
+  el._key = e => { if (e.key === 'Escape' && !$('#cfm')) ssLkClose(); }; addEventListener('keydown', el._key);
+  el._ro = new ResizeObserver(() => { ssLkScale(pv); ssFitIn(pv); const p = pv.querySelector('.ss-plate'); if (p) ssLamps(p); }); el._ro.observe(pv);
+  ssLkDraw();
+  bg.animate([{opacity:0}, {opacity:1}], {duration:200});
+  w.animate([{opacity:0, transform:'translateY(18px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.2,.4,1)'});
+}
+/* a prévia é desenhada no tamanho de uma tela de verdade (celular deitado, controle, TV) e reduzida por transform:
+   margens, lâmpadas e a medida da palavra ficam iguais às do jogo */
+function ssLkScale(pv){ const f = pv.querySelector('.ss-lkfr'), i = f && f.firstElementChild; if (i && i.offsetWidth) i.style.transform = `scale(${f.clientWidth / i.offsetWidth})`; }
+function ssLkClose(now){ const el = $('#ssLk'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); el._ro && el._ro.disconnect();
+  if (now){ el.remove(); return; }
+  el.querySelector('.ss-lkbg').animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'});
+  el.querySelector('.ss-lkwin').animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(12px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); }
+function ssLkDraw(){
+  const el = $('#ssLk'); if (!el || el._bye) return;
+  if (!G || G.mode !== 'senha' || G.phase !== 'setup' || NET.role !== 'host'){ ssLkClose(); return; }
+  ssShape(); const c = G.cfg, S = MV.ssLk, lr = c.mode === 'lr', look = lr ? 'pile' : S.look, x = SS_LKW[S.w] || SS_LKW[0], o = {w: x[0], c: ssCi(x.slice(1)), d: 2};
+  const card = look === 'pile' ? `<div class="ss-card up ss-lkcd"><div class="ss-cin"><div class="ss-face">${ssFace(o)}</div><div class="ss-back"></div></div></div>` : '<div class="ss-plate lit"><div class="ss-pin"></div></div>';
+  const extra = {t: '<div class="ss-lkzn"><span class="ss-lkzt">Pular · 3</span><span class="ss-lkzt">Acertou</span></div>',
+    c: '<div class="ss-lkbt"><i class="ss-lkq" style="--ss-qc:var(--ss-no)"></i><i class="ss-lkq" style="--ss-qc:var(--ss-ok)"></i><i class="ss-lkq ss-lkqw" style="--ss-qc:var(--ss-sk)"></i></div>',
+    v: `<div class="ss-lkls">${'<i class="ss-lkli"></i>'.repeat(5)}</div>`}[S.ctx] || '';
+  const pv = el.querySelector('.ss-lkpv');
+  pv.innerHTML = seg('sslk:ctx', [['t', 'Na testa'], ['c', 'Controle'], ['v', 'Telão']], S.ctx) + (lr ? '' : seg('sslk:look', [['pile', 'Pilha de cartas'], ['plate', 'Letreiro']], look))
+    + `<div class="ss-lkfr ss-lk-${S.ctx}"><div class="ss-lkin">${`<div class="ss-lkpile">${card}</div>`}${extra}</div></div>`
+    + `<div class="ss-lkchs">${SS_LKW.map((w, i) => `<button class="ss-lkch press" data-lkw="${i}" aria-pressed="${i === S.w}">${w[0]}</button>`).join('')}</div>`;
+  ssLkScale(pv); if (look === 'plate') SsStage.prototype.setPlate.call(null, pv.querySelector('.ss-plate'), o);
+  ssFitIn(pv);
+  el.querySelector('.ss-lkset').innerHTML = ssSec('Forma', ssRow('Carta', ssStep('car', 1)) + (lr ? '' : ssRow('Letreiro', ssStep('par', 1))))
+    + '<div class="mdesc ss-lkd">Largura em relação à altura. Mais larga = mais espaço para a palavra.</div>'
+    + ssSec('Letra', ssRow('Tamanho da palavra', ssSeg('fit', [['std', 'Padrão'], ['fill', 'Encher a carta']], c.fit), 1)
+      + ssDesc(c.fit === 'fill' ? 'Cada palavra ocupa todo o espaço da carta, dentro das margens. Nome composto pode ir para duas linhas; nenhuma palavra quebra no meio.' : 'Vai pelo número de letras: palavras curtas ficam todas do mesmo tamanho.')
+      + ssRow('Ajuste fino', ssStep('fmul')))
+    + `<div class="mdesc ss-lkd">Vale para ${lr ? 'as cartas' : 'a carta e o letreiro'}, em todos os celulares e no Telão.</div>`;
+  segQueue();
+}
 function ssSetupHTML(){
   const host = NET.role === 'host', c = G.cfg, lr = c.mode === 'lr';
   if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('senha')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
@@ -10244,6 +10331,7 @@ function ssSetupHTML(){
     ${ssSec('Jogadores', ssPlayersBox())}
     ${ssSec('Celulares e telão', (lr ? '' : ssRow('Onde fica a palavra', ssSeg('where', [['head', 'Na testa'], ['tv', 'No telão']], c.where), 1) + ssDesc(c.where === 'head' ? 'O celular vai na testa de quem adivinha.' : 'Quem adivinha fica de costas para a TV; quem dá a dica segura o celular.')
       + ssRow('Carta', ssSeg('look', [['pile', 'Pilha de cartas'], ['plate', 'Letreiro']], c.look), 1) + ssDesc(c.look === 'pile' ? 'Cartas de papel com a categoria na faixa. Acertou: voa para o placar. Pular: volta para o fundo. Anular: leva o carimbo e despenca.' : 'Placa de letreiro com lâmpadas na borda. Acertou: gira para cima. Pular: gira de lado. Anular: a placa cai e outra desce.'))
+      + ssRow(lr ? 'Carta' : 'Carta e letreiro', '<button class="nbtn press" data-ss="lk">Ajustar</button>', 0, ssLkSum(c))
       + ssRow('Celulares', ssSeg('room', [['off', 'Só este'], ['on', 'Sala com celulares']], c.room), 1)
       + (c.room === 'on' ? ssRow('Celular da vez', ssSeg('dev', [['host', 'Anfitrião'], ['player', 'De quem joga'], ['pick', 'Escolhido']], c.dev), 1, 'o que mostra a palavra e marca')
         + ssRow('Quem marca', ssSeg('who', [['self', c.where === 'tv' || lr ? 'Quem dá a dica' : 'Quem adivinha'], ['opp', 'Adversário']], c.who), 1)
@@ -10508,7 +10596,7 @@ function ssAwards(){
 
 /* ---------- roteador da tela ---------- */
 function ssHTML(){
-  ssLoadDeck();
+  ssLoadDeck(); ssShape();
   if (G.phase === 'setup') return ssSetupHTML();
   if (G.phase === 'bag') return ssBagHTML();
   if (G.phase === 'teams') return ssTeamsHTML();
@@ -10523,6 +10611,7 @@ function ssHTML(){
 const ssLive = () => !!(G && G.mode === 'senha' && G.phase === 'teams' && G.draw && G.draw.st === 'run' && modeEl.querySelector('.ss-draw'));
 function ssAfter(){
   if (G.phase === 'teams') ssDrawAnim(modeEl);
+  if (G.phase !== 'setup') ssLkClose(true);
   if (G.phase === 'bag'){ if (G.bagShut) ssBagCloseFx(modeEl, hostNow() - G.bagShut); const n = modeEl.querySelector('[data-k="bn"]'); if (n && +n.textContent !== ssBagTot()) n.textContent = ssBagTot(); }
   if (G.phase === 'setup' && NET.role === 'host' && !SSB) ssBank().then(() => { if (G && G.mode === 'senha' && G.phase === 'setup') { MV.lastHtml = ''; renderMode(); } });
   if (G.phase === 'vez' && G.vz && G.vz.last && MV.ssLastV !== G.vz.last.at){ MV.ssLastV = G.vz.last.at; const L = G.vz.last; toast(L.down ? 'Não valeu: a palavra foi derrubada' : 'Valeu: fica como estava'); ssSnd(L.down ? 'f' : 'ok', .6); }
@@ -10534,11 +10623,12 @@ function ssClick(e){
   const d = t.dataset, a = d.ss, host = NET.role === 'host', c = G.cfg;
   const sg = t.closest('[data-seg^="ss:"]'); if (sg && !a){ const k = sg.dataset.seg.slice(3); act({t:'ssCfg', k, v: ['tsize', 'rrrole'].includes(k) ? +d.v : d.v}); return true; }
   if (d.ssc){ const k = d.ssc; act({t:'ssCfg', k, v: c[k] + (+d.d) * (SS_STEP[k] || 1)}); return true; }
-  if (d.ssn){ const k = d.ssn, R = SS_R[k], row = t.closest('.mrow'), lb = row && row.firstElementChild ? row.firstElementChild.firstChild.textContent.trim() : 'Valor';
-    if (host && R) numBox({title: lb, v: c[k], min: R[0], max: R[1], unit: (SS_UNIT[k] || '').trim(), onOk: v => act({t:'ssCfg', k, v})}); return true; }
+  if (d.ssn){ const k = d.ssn, R = k === 'fmul' ? ssFmulR(c) : SS_R[k], row = t.closest('.mrow'), lb = row && row.firstElementChild ? row.firstElementChild.firstChild.textContent.trim() : 'Valor';
+    if (host && R) numBox({title: lb, v: c[k], min: R[0], max: R[1], unit: k === 'fmul' ? '%' : (SS_UNIT[k] || '').trim(), onOk: v => { act({t:'ssCfg', k, v}); ssLkDraw(); }}); return true; }
   if (d.sst){ act({t:'ssCfg', k: d.sst, v: !c[d.sst]}); return true; }
   if (a === 'mode'){ act({t:'ssCfg', k:'mode', v: d.v}); return true; }
   if (a === 'preset'){ act({t:'ssCfg', preset: d.v}); return true; }
+  if (a === 'lk'){ if (host) ssLkOpen(); return true; }
   if (a === 'chip'){ const k = d.k, v = k === 'src' ? d.v : +d.v, cur = c[k].slice(), i = cur.indexOf(v);
     if (i >= 0){ if (cur.length === 1){ toast('Deixe pelo menos uma marcada'); t.animate([{translate:'0 0'}, {translate:'4px 0'}, {translate:'-4px 0'}, {translate:'0 0'}], {duration:260}); return true; } cur.splice(i, 1); } else cur.push(v);
     act({t:'ssCfg', k, v: cur}); return true; }
@@ -10649,6 +10739,7 @@ function ssDrawBoxHTML(){
 }
 function tvSenhaScene(){
   const c = G.cfg, ph = G.phase, tn = G.tn, sub = c.mode === 'lr' ? 'Rajada' : 'Carta na Testa';
+  ssShape();
   if (ph === 'setup') return tvLounge('senha');
   if (ph === 'bag'){ const tot = ssBagTot(), n = G.pl.length, done = G.pl.filter(id => (G.bag[id] || []).length >= c.bagN).length;
     return {k:'ssbag' + G.gid, t:'Saco preto', s:`${ssPl2(c.bagN, 'palavra', 'palavras')} de cada um`, cls:'sc-ss', h:`
