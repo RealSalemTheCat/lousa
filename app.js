@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 135')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 136')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3295,7 +3295,7 @@ function startMode(kind){
   if (kind === 'fluxo') G = {mode:'fluxo', phase:'setup', cfg: Object.assign({pool: Math.max(12, n * 6), tie:'none'}, sv && sv.cfg, {uniq2: !!(sv && sv.cfg && sv.cfg.uniq2v2)}), fish:{}, round:0, left:0};
   if (kind === 'rabisco') G = {mode:'rabisco', phase:'setup', cfg: Object.assign({}, RS_DEF, sv && sv.cfg), round:0, totals:{}, base:{}, order:[], nb:[], plog:[], fh:[], skips:{}, usedW:[]};
   if (kind === 'rabisco'){ Object.keys(RSD).forEach(k => delete RSD[k]); RS.bk = ''; }
-  if (kind === 'senha'){ G = {mode:'senha', phase:'setup', cfg: Object.assign({}, SS_DEF, sv && sv.cfg), round:0, totals:{}, cards:{}, hist:[], adj:{}, pl:[], teams:[], plog:[]}; if (gPlayers().length > 1) G.cfg.room = 'on'; ssBank(); } // com gente na sala, os celulares entram
+  if (kind === 'senha'){ G = {mode:'senha', phase:'setup', cfg: Object.assign({}, SS_DEF, sv && sv.cfg, {cats: ssCatsFix(sv)}), round:0, totals:{}, cards:{}, hist:[], adj:{}, pl:[], teams:[], plog:[]}; if (gPlayers().length > 1) G.cfg.room = 'on'; ssBank(); } // com gente na sala, os celulares entram
   if (G) G.gid = uid().slice(0, 6);
   modeMin = false; closeSheet(); gPush();
 }
@@ -3309,7 +3309,7 @@ function saveModeRules(){
   if (G.mode === 'fluxo') m.fluxo = {cfg: G.cfg};
   if (G.mode === 'con') m.con = {cfg: G.cfg};
   if (G.mode === 'rabisco') m.rabisco = {cfg: G.cfg};
-  if (G.mode === 'senha') m.senha = {cfg: G.cfg};
+  if (G.mode === 'senha') m.senha = {cfg: G.cfg, cids: SS_CATS.map(c => c[0])};   // categorias pelo nome (ssCatsFix)
   save();
 }
 
@@ -9326,6 +9326,18 @@ function ssBank(){
   return ssBankWait;
 }
 const SS_VER = 133;
+/* as categorias escolhidas são guardadas por número; quando o banco ganha, junta ou reordena categorias, a escolha é refeita pelo nome.
+   Categoria nova entra ligada; categorias juntadas (SS_CALIAS) ficam ligadas se alguma das antigas estava */
+const SS_CAT0 = ['animais', 'comidas', 'frutas', 'casa', 'lugares', 'profissoes', 'musica', 'esportes', 'roupas', 'veiculos', 'corpo', 'plantas', 'folclore', 'natureza', 'acoes', 'ferramentas'];   // lista da v133 à v136 (saves sem cids)
+const SS_CALIAS = {casa:'objetos', ferramentas:'objetos'};
+function ssCatsFix(sv){
+  const all = SS_CATS.map(c => c[0]), cfg = sv && sv.cfg;
+  if (!cfg || !Array.isArray(cfg.cats)) return all.map((_, i) => i);
+  const old = Array.isArray(sv.cids) ? sv.cids : SS_CAT0, to = id => all.includes(id) ? id : SS_CALIAS[id], on = new Set();
+  cfg.cats.forEach(i => { const j = all.indexOf(to(old[i])); if (j >= 0) on.add(j); });
+  all.forEach((id, j) => { if (!old.some(o => to(o) === id)) on.add(j); });
+  return [...on].sort((a, b) => a - b);
+}
 /* quantas palavras do banco entram com a escolha de agora (fontes, dificuldades, categorias) */
 function ssBankFit(c){ if (!SSB) return null; const src = c.src, cats = new Set(c.cats), dif = new Set(c.diff); return SSB.filter(x => src.includes(x.s) && cats.has(x.c) && dif.has(x.d)); }
 
@@ -9548,7 +9560,7 @@ function ssClose(){
   const back = [], bottom = [];
   if (!tn.lr){ v.Q.forEach(i => { const x = tn.q[i]; if (x.s === 'enc'){ if (!reached.has(i)) cards.push({w: x.w, c: x.c, d: x.d, s: x.s, by: x.by, r:'m', i}); return; } (reached.has(i) ? bottom : back).push(x); }); }
   SSD.deck = back.concat(SSD.deck, bottom); ssSaveDeck();
-  if (c.norep){ const u = ssUsed(); cards.forEach(e => { if (e.s !== 'bag' && e.s !== 'enc' && e.r !== 'm'){ const k = normT(e.w); if (!u.includes(k)) u.push(k); } }); if (u.length > 6000) u.splice(0, u.length - 6000); save(); }
+  if (c.norep){ const u = ssUsed(); cards.forEach(e => { if (e.s !== 'bag' && e.s !== 'enc' && e.r !== 'm'){ const k = normT(e.w); if (!u.includes(k)) u.push(k); } }); if (u.length > 20000) u.splice(0, u.length - 20000); save(); }
   const h = {k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards, bonus: v.full ? c.lrBonus : 0, why: tn.why, dev: tn.dev, at: tn.c0, dur: tn.dur, ts: ssTimes(tn)};
   G.hist.push(h); ssStats(h, tn);
   G.tn = null; G.phase = 'vez'; G.vz = {h: G.hist.length - 1, vote: null};
