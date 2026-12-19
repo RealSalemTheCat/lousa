@@ -78,7 +78,7 @@ const OUT = require('./lib').OUT + '/tv-';
     const AV = require('./avcheck').avCheck(require('fs').readFileSync(require('./lib').ROOT + '/app.css', 'utf8'));
     const shotS = async (n, w) => { await shot(n, w); for (const [p, nm] of [[T, 'tv'], [H, 'cel']]) for (const x of await ev(p, AV)) (avp[x] = avp[x] || new Set()).add(nm + ':' + n); };
     await ev(H, `startMode('senha')`); await shotS('50_ss_lounge', 2000);
-    await ev(H, `Object.assign(G.cfg, {mode:'nt', where:'tv', look:'plate', fmt:'teams', tsize:2, src:['app', 'bag'], bagN:1, bagEnd:'all', enc:false, endm:'turns', turns:1, time:30}); gPush()`);
+    await ev(H, `Object.assign(G.cfg, {mode:'nt', where:'tv', look:'plate', fmt:'teams', tsize:2, src:['app', 'bag'], bagN:1, bagEnd:'all', enc:false, endm:'turns', turns:1, time:30, fit:'${process.env.FIT || 'std'}'}); gPush()`);   // FIT=fill: letra enchendo a carta (v137)
     await ev(H, `ssBank().then(() => act({t:'ssStart'}))`); await shotS('51_ss_bag', 1500);
     await ev(H, `act({t:'ssBagAdd', w:'Pastel de vento'})`); await H.waitForTimeout(500);
     for (let i = 0; i < 30 && await ev(H, `G.phase`) === 'bag'; i++) await H.waitForTimeout(400);
