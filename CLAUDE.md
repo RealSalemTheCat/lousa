@@ -103,7 +103,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 8. **Virar carta**: `backface-visibility` falha em alguns celulares e mostra a face antiga espelhada. Vire em duas metades e troque o conteúdo quando a carta estiver de lado (90°).
 9. **Cópia fantasma**: quando um avatar "sai" da fila para uma animação, esconda o original (o lugar fica vazio) e devolva no fim, na mesma posição, tamanho e opacidade.
 10. **Texto sobre texto**: título de efeito não pode aparecer por cima de outro texto ainda visível; esconda o de baixo antes e só traga de volta depois.
-12. **Filho maior que a grade empurra o resto** (v143): em `display:grid` sem `grid-template-columns`, um filho largo (brilho, anel) alarga a trilha e tudo sai do centro. O sorteio da letra no celular ficou ~22 px à direita por causa do `.dglow`. Palco em grade com efeito por cima: `grid-template-columns:minmax(0,1fr)`.
+12. **Filho maior que a grade empurra o resto** (v143): em `display:grid` sem `grid-template-columns`, um filho largo (brilho, anel) alarga a trilha e tudo sai do centro. O sorteio da letra no celular ficou ~22 px à direita por causa do `.dglow`. Palco em grade com efeito por cima: `grid-template-columns:minmax(0,1fr)`. `GRADE=1 node tests/smoke-*.js` (ou `tv.js all`) procura a cada 150 ms qualquer grade cuja trilha passou da caixa e imprime `GRADE` com o maior filho; a bateria já roda assim. `CEL=360x740` troca o tamanho do celular em qualquer teste.
 11. **Mesmo efeito nos dois lados**: quando dois resultados são parecidos (Vale / Não vale), eles fazem o mesmo gesto com personalidade diferente.
 
 ## Telão (v104)
