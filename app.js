@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 141')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 142')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6571,7 +6571,7 @@ function openTvPair(){
   const how = os === 'pc'
     ? '<li>Toque em <b>Abrir telão numa aba</b>.</li><li>Nessa aba, abra o menu <b>⋮</b> do Chrome › <b>Transmitir, salvar e compartilhar</b> › <b>Transmitir</b> e escolha a TV.</li><li>Deixe a aba aberta. Pode voltar para esta e jogar.</li>'
     : os === 'android'
-      ? '<li>Com Chromecast ou Google TV: toque em <b>Transmitir para Chromecast</b> e escolha a TV. O telão entra sozinho na sala.</li><li>Sem computador: na TV com navegador (Android TV, Smart TV, Fire TV) abra o endereço e digite as 4 letras acima.</li><li>Espelhar a tela do celular também funciona, mas aí a TV mostra o seu celular, não o telão.</li>'
+      ? '<li>Com Chromecast ou Google TV: toque em <b>Transmitir</b> e escolha a TV. O telão entra sozinho na sala.</li><li>Sem computador: na TV com navegador (Android TV, Smart TV, Fire TV) abra o endereço e digite as 4 letras acima.</li><li>Espelhar a tela do celular também funciona, mas aí a TV mostra o seu celular, não o telão.</li>'
       : '<li>Com Apple TV ou TV com AirPlay: abra <b>' + esc(site) + '#telao</b> num Mac, iPad ou computador e espelhe essa tela.</li><li>Com Chromecast: use um computador com Chrome e transmita a aba do telão.</li><li>Na TV com navegador, basta abrir o endereço e digitar as 4 letras acima.</li>';
   const pair = `
     <div class="nv-step"><div class="nv-n">1</div><div class="nv-lb">${on ? '<b>Telão conectado.</b> Para ligar mais uma tela, faça o mesmo nela.' : 'Na TV, ou num computador ligado nela, abra este endereço. Vai aparecer um código de 4 letras.'}</div>
@@ -6579,7 +6579,7 @@ function openTvPair(){
     <div class="nv-step"><div class="nv-n">2</div><div class="nv-lb">Digite aqui o código que apareceu na TV</div>
       <input class="codein" id="nvTv" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
     <div class="nv-status" id="nvSt"></div>
-    <div class="nv-row"><button class="nbtn pri press" data-nv="cast" ${CAST.ok ? '' : 'hidden'}>Transmitir para Chromecast</button>${os === 'pc' ? '<button class="nbtn press" data-nv="tvtab">Abrir telão numa aba</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link</button></div>
+    <div class="nv-row"><button class="nbtn pri press" data-nv="cast" ${CAST.ok ? '' : 'hidden'}>${svg(CAST_I, 2)}Transmitir</button>${os === 'pc' ? '<button class="nbtn press" data-nv="tvtab">Abrir telão numa aba</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link</button></div>
     <details class="nv-how"><summary>Como transmitir para Chromecast, AirPlay ou Smart TV</summary><ol>${how}</ol></details>`;
   nvShell('Telão', on ? `${tvCtlHTML()}<details class="nv-how tvctl-more"><summary>Ligar outra tela</summary>${pair}</details>` : pair);
   if (relayOK()){ tvRelayHost(); if (TVR.R) TVR.R.kick(); }
@@ -6591,6 +6591,7 @@ function openTvPair(){
 }
 /* ---------- Chromecast (v141): o anfitrião transmite o telão; o Chromecast abre #telao e recebe o link da sala ----------
    App de receptor no console do Google Cast: 3E7D6C14 (URL https://realsalemthecat.github.io/lousa#telao) */
+const CAST_I = '<path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M3 12a9 9 0 0 1 9 9M3 16a5 5 0 0 1 5 5M3 20h.01"/>';   // ícone clássico de transmitir
 const CAST = {id:'3E7D6C14', ns:'urn:x-cast:lousa', ok:false, ld:false};
 function castLoad(){
   if (CAST.ld || !location.protocol.startsWith('http')) return; CAST.ld = true;
