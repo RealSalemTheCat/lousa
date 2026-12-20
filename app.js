@@ -2464,7 +2464,7 @@ function winHTML(){
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 140')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 141')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6571,7 +6571,7 @@ function openTvPair(){
   const how = os === 'pc'
     ? '<li>Toque em <b>Abrir telão numa aba</b>.</li><li>Nessa aba, abra o menu <b>⋮</b> do Chrome › <b>Transmitir, salvar e compartilhar</b> › <b>Transmitir</b> e escolha a TV.</li><li>Deixe a aba aberta. Pode voltar para esta e jogar.</li>'
     : os === 'android'
-      ? '<li>Com Chromecast ou Google TV: o jeito mais firme é abrir <b>' + esc(site) + '#telao</b> num computador e transmitir a aba pelo Chrome.</li><li>Sem computador: na TV com navegador (Android TV, Smart TV, Fire TV) abra o endereço e digite as 4 letras acima.</li><li>Espelhar a tela do celular também funciona, mas aí a TV mostra o seu celular, não o telão.</li>'
+      ? '<li>Com Chromecast ou Google TV: toque em <b>Transmitir para Chromecast</b> e escolha a TV. O telão entra sozinho na sala.</li><li>Sem computador: na TV com navegador (Android TV, Smart TV, Fire TV) abra o endereço e digite as 4 letras acima.</li><li>Espelhar a tela do celular também funciona, mas aí a TV mostra o seu celular, não o telão.</li>'
       : '<li>Com Apple TV ou TV com AirPlay: abra <b>' + esc(site) + '#telao</b> num Mac, iPad ou computador e espelhe essa tela.</li><li>Com Chromecast: use um computador com Chrome e transmita a aba do telão.</li><li>Na TV com navegador, basta abrir o endereço e digitar as 4 letras acima.</li>';
   const pair = `
     <div class="nv-step"><div class="nv-n">1</div><div class="nv-lb">${on ? '<b>Telão conectado.</b> Para ligar mais uma tela, faça o mesmo nela.' : 'Na TV, ou num computador ligado nela, abra este endereço. Vai aparecer um código de 4 letras.'}</div>
@@ -6579,14 +6579,45 @@ function openTvPair(){
     <div class="nv-step"><div class="nv-n">2</div><div class="nv-lb">Digite aqui o código que apareceu na TV</div>
       <input class="codein" id="nvTv" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
     <div class="nv-status" id="nvSt"></div>
-    <div class="nv-row">${os === 'pc' ? '<button class="nbtn press" data-nv="tvtab">Abrir telão numa aba</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link</button></div>
+    <div class="nv-row"><button class="nbtn pri press" data-nv="cast" ${CAST.ok ? '' : 'hidden'}>Transmitir para Chromecast</button>${os === 'pc' ? '<button class="nbtn press" data-nv="tvtab">Abrir telão numa aba</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link</button></div>
     <details class="nv-how"><summary>Como transmitir para Chromecast, AirPlay ou Smart TV</summary><ol>${how}</ol></details>`;
   nvShell('Telão', on ? `${tvCtlHTML()}<details class="nv-how tvctl-more"><summary>Ligar outra tela</summary>${pair}</details>` : pair);
   if (relayOK()){ tvRelayHost(); if (TVR.R) TVR.R.kick(); }
+  castLoad();
   const inp = $('#nvTv');
   inp.addEventListener('input', () => { const c = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); inp.value = c; if (c.length === 4) tvPairHost(c); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.length === 4) tvPairHost(inp.value); });
   if (os === 'pc') setTimeout(() => inp.focus(), 250);
+}
+/* ---------- Chromecast (v141): o anfitrião transmite o telão; o Chromecast abre #telao e recebe o link da sala ----------
+   App de receptor no console do Google Cast: 3E7D6C14 (URL https://realsalemthecat.github.io/lousa#telao) */
+const CAST = {id:'3E7D6C14', ns:'urn:x-cast:lousa', ok:false, ld:false};
+function castLoad(){
+  if (CAST.ld || !location.protocol.startsWith('http')) return; CAST.ld = true;
+  window.__onGCastApiAvailable = ok => { if (!ok || !window.cast || !cast.framework) return; try{
+    cast.framework.CastContext.getInstance().setOptions({receiverApplicationId: CAST.id, autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
+    CAST.ok = true; const b = document.querySelector('[data-nv="cast"]'); if (b) b.hidden = false; }catch(_){} };
+  const sc = document.createElement('script'); sc.src = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1'; document.head.appendChild(sc);
+}
+function castStart(){
+  if (!CAST.ok || NET.role !== 'host' || !NET.code) return;
+  if (!relayOK()){ toast('Este navegador não consegue ligar o telão'); return; }
+  tvRelayHost(); if (TVR.R) TVR.R.kick();
+  const ctx = cast.framework.CastContext.getInstance(), send = () => { const se = ctx.getCurrentSession(); if (se && TVR.id) se.sendMessage(CAST.ns, {link: tvLink()}).catch(() => {}); };
+  const go = () => { send(); setTimeout(send, 2500); toast('Transmitindo: o telão entra sozinho na sala'); };
+  if (ctx.getCurrentSession()) return go();
+  ctx.requestSession().then(go, e => { if (e !== 'cancel' && e !== chrome.cast.ErrorCode.CANCEL) toast('Não deu para transmitir'); });
+}
+/* lado da TV: só roda dentro do Chromecast (CrKey); sem o SDK do receptor o aparelho fecha o app em segundos */
+function castRecv(){
+  if (!/CrKey/.test(navigator.userAgent)) return;
+  const sc = document.createElement('script'); sc.src = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
+  sc.onload = () => { try{ const ctx = cast.framework.CastReceiverContext.getInstance();
+    ctx.addCustomMessageListener(CAST.ns, ev => { const d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data, m = String(d && d.link || '').match(/#telao-([a-z0-9]+)\.([A-Za-z0-9_-]+)\.(\d{4})$/);
+      if (!m || (TV.auto === m[3] && (NET.role || Date.now() - (CAST.t || 0) < 8000))) return; TV.auto = m[3]; CAST.t = Date.now(); clearSess(); tvRelayJoin({r: m[1], key: m[2], code: m[3]}); tvRender(); });
+    const o = new cast.framework.CastReceiverOptions(); o.disableIdleTimeout = true; o.customNamespaces = {[CAST.ns]: cast.framework.system.MessageType.JSON};
+    ctx.start(o); }catch(_){} };
+  document.head.appendChild(sc);
 }
 function tvPairHost(pc){
   if (NET.role !== 'host' || !NET.code) return;
@@ -6654,6 +6685,7 @@ function tvBoot(){
   if (m){ TV.auto = m[3]; clearSess(); setTimeout(() => { if (!NET.role) tvRelayJoin({r: m[1], key: m[2], code: m[3]}); }, 300); }
   else { let ss = null; try{ ss = JSON.parse(localStorage.getItem(SESS) || 'null'); }catch(_){}
     if (ss && ss.tvr && Date.now() - ss.t < 6 * 3600e3){ TV.auto = ss.code; setTimeout(() => { if (!NET.role) tvRelayJoin(ss.tvr); }, 300); } }
+  castRecv();
   setTimeout(() => { TV.ready = true; tvRender(); }, 900);
   setInterval(() => { if (TV.ready) tvRender(); }, 1000);
   // a TV avisa o anfitrião a cada 12 s que está viva (e com que tela e conexão): é o que alimenta o painel do celular
@@ -8296,6 +8328,7 @@ nv.addEventListener('click', e => {
   if (a === 'text'){ const t = $('#nvText'); t.hidden = !t.hidden; }
   if (a === 'copy'){ const m = $('#nvMine'); m.select(); try{ navigator.clipboard.writeText(m.value).then(() => toast('Copiado'), () => document.execCommand('copy')); }catch(_){ document.execCommand('copy'); } }
   if (a === 'go') joinRoomOnline($('#nvCode').value);
+  if (a === 'cast'){ castStart(); return; }
   if (a === 'tvtab'){ const w = window.open(tvLink(NET.code), 'lousa-telao'); if (!w) toast('O navegador bloqueou a aba. Use Copiar link'); else toast('Telão aberto. Agora transmita aquela aba'); return; }
   if (a === 'tvreload'){ for (const pe of tvPeers()) pe.send({k:'tvreload'}); toast('Recarregando o telão…'); return; }
   if (a === 'tvsync'){ const ps = tvPeers(); if (!ps.length) return; ps.forEach(pe => tvFull(pe)); if (TVR.R) TVR.R.kick(); toast('Telão sincronizado'); return; }
