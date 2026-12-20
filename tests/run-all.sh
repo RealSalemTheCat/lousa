@@ -3,15 +3,16 @@
 # Precisa de Node e Playwright com Chromium (require('playwright') funcionando).
 cd "$(dirname "$0")"
 fail=0
+# GRADE=1 (só nas partidas e no Telão): falha se uma grade fica mais larga que a caixa (armadilha 12)
 run(){ local out; out=$(timeout 300 node "$@" 2>&1 | grep -v -i "websocket\|agent-proxy\|readme\|connect_rejected\|host that\|allowed")
   local code=${PIPESTATUS[0]}
-  if [ "$code" != 0 ] || echo "$out" | grep -qE 'errs \[[^]]|bad \[[^]]|com problema: \[[^]]|^H \[[^]]|T \[[^]]'; then echo "FALHOU  $*"; echo "$out" | tail -5; fail=1; else echo "ok      $*"; fi; }
-run smoke-con.js
-run smoke-stop.js
-run smoke-fluxo.js
-run smoke-rs.js
-run smoke-senha.js nt
-run smoke-senha.js lr
+  if [ "$code" != 0 ] || echo "$out" | grep -qE 'errs \[[^]]|bad \[[^]]|com problema: \[[^]]|^H \[[^]]|T \[[^]]|^  GRADE '; then echo "FALHOU  $*"; echo "$out" | tail -5; fail=1; else echo "ok      $*"; fi; }
+GRADE=1 run smoke-con.js
+GRADE=1 run smoke-stop.js
+GRADE=1 run smoke-fluxo.js
+GRADE=1 run smoke-rs.js
+GRADE=1 run smoke-senha.js nt
+GRADE=1 run smoke-senha.js lr
 run classes.js
 run picker.js
 run vitrine.js
@@ -19,7 +20,7 @@ run anim-match.js enc 8 8
 run anim-match.js fan 8 8
 run transitions.js
 run layers.js
-run tv.js all
+GRADE=1 run tv.js all
 run tv-sizes.js
 TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
 run tv-sync.js

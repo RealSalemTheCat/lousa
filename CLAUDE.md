@@ -103,7 +103,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 8. **Virar carta**: `backface-visibility` falha em alguns celulares e mostra a face antiga espelhada. Vire em duas metades e troque o conteúdo quando a carta estiver de lado (90°).
 9. **Cópia fantasma**: quando um avatar "sai" da fila para uma animação, esconda o original (o lugar fica vazio) e devolva no fim, na mesma posição, tamanho e opacidade.
 10. **Texto sobre texto**: título de efeito não pode aparecer por cima de outro texto ainda visível; esconda o de baixo antes e só traga de volta depois.
-12. **Filho maior que a grade empurra o resto** (v143): em `display:grid` sem `grid-template-columns`, um filho largo (brilho, anel) alarga a trilha e tudo sai do centro. O sorteio da letra no celular ficou ~22 px à direita por causa do `.dglow`. Palco em grade com efeito por cima: `grid-template-columns:minmax(0,1fr)`.
+12. **Filho maior que a grade empurra o resto** (v143): em `display:grid` sem `grid-template-columns`, um filho largo (brilho, anel) alarga a trilha e tudo sai do centro. O sorteio da letra no celular ficou ~22 px à direita por causa do `.dglow`. Palco em grade com efeito por cima: `grid-template-columns:minmax(0,1fr)`. `GRADE=1 node tests/smoke-*.js` (ou `tv.js all`) procura a cada 150 ms qualquer grade cuja trilha passou da caixa e imprime `GRADE` com o maior filho; a bateria já roda assim. `CEL=360x740` troca o tamanho do celular em qualquer teste.
 11. **Mesmo efeito nos dois lados**: quando dois resultados são parecidos (Vale / Não vale), eles fazem o mesmo gesto com personalidade diferente.
 
 ## Telão (v104)
@@ -139,6 +139,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
 - **Temporizadores do anfitrião que movem a partida** usam `hostLater(fn, ms)` / `hostClear(id)` (guardam a hora de vencimento). Ao voltar ao app, `hostCatchUp()` roda o que já venceu. Não use `setTimeout` puro para avançar a partida.
 - **Ações do convidado** passam por `act()` → fila `OQ` (`oqPush`): numeradas, guardadas em `lousa.outq`, reenviadas a cada 3 s até o anfitrião responder `gak`. O anfitrião não repete número já executado (`gaSeen`) e descarta ação de outra partida (`G.gid`) ou rodada. Ação nova precisa ser idempotente ou aceitar essa dedução; `ans` é "só a última vale" (`OQ_LAST`).
 - **Aviso**: `netStateTick` mostra a faixa `#netStrip` (informação, não botão) só enquanto está sem sinal.
+- **Ponte de reserva (v144)**: alguns aparelhos não fecham a ligação direta (WebRTC) com o anfitrião, mesmo na mesma rede: acham só outro convidado, que não responde ao `seek`. Sem resposta do anfitrião em 5 s, `guestBridge` pergunta pela sala no canal `c/<código>` da ponte do telão (MQTT, `tvcRelay`); o anfitrião responde `tvgo` (ele liga a ponte ao criar a sala) e `guestBridgeIn` entra por ela (`NET.host.relay`). `guestIn` é a entrada comum (direta ou ponte). Queda na ponte: religa e se apresenta de novo (`NET.bLost`), só recarrega depois de 20 s. Teste: `node tests/ponte.js` (precisa de `node tests/mq-broker.js 18830`; lá a ligação direta nunca fecha).
 - `node tests/net-drop.js [cenário]` simula as quedas com dois celulares e um fio falso; `tests/quedas-manual.md` lista o que só aparelho real prova.
 
 ## Testes
