@@ -10636,7 +10636,8 @@ const ssOk = () => '#2fd27a', ssSk = () => '#4b9dff', ssNo = () => '#ff5d6c';
 const ssFmtT = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const ssPl2 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 /* cor do tempo: verde → amarelo → laranja → vermelho */
-function ssTCol(k){ const S0 = [[0, [47, 210, 122]], [.5, [255, 210, 74]], [.75, [255, 154, 60]], [.9, [255, 93, 108]], [1, [255, 93, 108]]];
+const ssLight = () => !TV.on && document.documentElement.dataset.scheme !== 'dark';
+function ssTCol(k){ const S0 = ssLight() ? [[0, [14, 135, 69]], [.5, [168, 95, 0]], [.75, [190, 70, 20]], [.9, [207, 35, 56]], [1, [207, 35, 56]]] : [[0, [47, 210, 122]], [.5, [255, 210, 74]], [.75, [255, 154, 60]], [.9, [255, 93, 108]], [1, [255, 93, 108]]];
   for (let i = 1; i < S0.length; i++) if (k <= S0[i][0]){ const [a, A] = S0[i - 1], [b, B] = S0[i], q = (k - a) / (b - a || 1); return `rgb(${A.map((v, j) => Math.round(v + (B[j] - v) * q)).join(',')})`; }
   return '#ff5d6c'; }
 /* o raio do vermelho que fecha no dedo (segurar para anular) é uma propriedade registrada, para animar */
@@ -10689,27 +10690,30 @@ function ssRing(el, col, host){ host = host || el.offsetParent || el.parentEleme
 /* na TV o palco é ampliado por transform: medidas da tela divididas pela escala */
 function ssK0(el){ const b = el.closest && el.closest('[data-ssk]'); if (!b) return 1; const w = b.offsetWidth; return w ? b.getBoundingClientRect().width / w : +b.dataset.ssk || 1; }   // escala real (a do palco vezes a do tvFit)
 function ssRel(el, base){ const a = el.getBoundingClientRect(), s = base.getBoundingClientRect(), k = ssK0(base); return {x:(a.left - s.left + a.width / 2) / k, y:(a.top - s.top + a.height / 2) / k, w:a.width / k, h:a.height / k, l:(a.left - s.left) / k, t:(a.top - s.top) / k}; }
-/* tempo que entra e sai: o selo "+3 s" voa da carta para o relógio; o "−2 s" cai do relógio, que treme em vermelho */
-function ssTimeFx(host, base, clk, bar, from, dt, l0, dur){
-  if (!host || !clk || !clk.isConnected) return;
-  const c = ssRel(clk, base), cx = c.x, cy = c.y, plus = dt > 0, col = plus ? ssOk() : ssNo(), chip = document.createElement('div'); chip.className = 'ss-tchip ' + (plus ? 'up' : 'dn');
-  chip.innerHTML = `${ssI('clock', 2.4)}${plus ? '+' : '−'}${Math.abs(dt)} s`; host.append(chip);
-  const w = chip.offsetWidth, h = chip.offsetHeight;
-  if (plus && from){ const sx = from.x - w / 2, sy = from.t - h * .7, ex = cx - w / 2, ey = cy - h / 2;
-    chip.animate([{transform:`translate(${sx}px,${sy + 18}px) scale(.3)`, opacity:0, easing:'cubic-bezier(.34,1.7,.64,1)'}, {transform:`translate(${sx}px,${sy}px) scale(1.12)`, opacity:1, offset:.28},
-      {transform:`translate(${sx}px,${sy - 4}px) scale(1)`, opacity:1, offset:.46, easing:'cubic-bezier(.55,0,.4,1)'}, {transform:`translate(${ex}px,${ey}px) scale(.45)`, opacity:.9}], {duration:900, fill:'forwards'}).onfinish = () => {
-      chip.remove(); ssSnd('pop', .8); clk.animate([{transform:'scale(1)', textShadow:`0 0 0 ${col}`, easing:'cubic-bezier(.34,1.8,.64,1)'}, {transform:'scale(1.35)', textShadow:`0 0 22px ${col}`, offset:.35}, {transform:'scale(1)', textShadow:'0 0 0 transparent'}], {duration:620});
-      ssRing(clk, col, host); ssBarPiece(bar, l0, dt, dur, col, true); };
+/* relógio: num segundo comum só troca o texto; quando tempo entra ou sai, os algarismos rolam (dir 1 = sobe, -1 = desce) */
+function ssClkSet(clk, t, old, dir){
+  if (!dir || !old || old.length !== t.length){ clk.textContent = t; return; }
+  clk.innerHTML = [...t].map((c, i) => `<span class="ss-dg"><i class="ss-dgn">${c}</i>${c === old[i] ? '' : `<i class="ss-dgo">${old[i]}</i>`}</span>`).join('');
+  clk.querySelectorAll('.ss-dgo').forEach(p => { const n = p.previousElementSibling, z = {duration:130, easing:'cubic-bezier(.3,.9,.4,1)', fill:'both'}; n.animate([{transform:`translateY(${dir * 100}%)`}, {transform:'none'}], z); p.animate([{transform:'none'}, {transform:`translateY(${dir * -100}%)`}], z).onfinish = () => p.remove(); });
+}
+/* tempo que entra e sai. Entrou: um rastro de luz vai da carta até a ponta da barra, a barra cresce acesa e o relógio conta segundo por segundo.
+   Saiu: o relógio leva o tranco, o pedaço da barra fica vermelho e some, os algarismos descem. ease(ms, f) é do palco: anda o relógio */
+function ssTimeFx(stg, host, dt, from, l0, l1, ease){
+  const clk = stg.ref.clk, bar = stg.ref.bar, box = bar && bar.parentElement; if (!host || !clk || !clk.isConnected){ ease(1); return; }
+  const c = ssRel(clk, host), b = box ? ssRel(box, host) : null, dur = stg.tn.dur, light = ssLight(), col = dt > 0 ? (light ? '#0e8745' : '#3ddc84') : (light ? '#cf2338' : '#ff5d6c'), n = Math.max(1, Math.round(Math.abs(l1 - l0) / 1000)), px = l => b.l + b.w * Math.max(0, Math.min(1, l / dur)), z = Math.max(1, c.h / 34);
+  const label = () => { const e = document.createElement('b'); e.className = 'ss-tlab'; e.textContent = `${dt > 0 ? '+' : '−'}${Math.abs(dt)} s`; e.style.color = col; e.style.fontSize = Math.max(17, Math.min(44, c.h * .72)) + 'px'; host.append(e); const x = c.l + c.w + 10 * z, y = c.y - e.offsetHeight / 2, d = dt > 0 ? 1 : -1;
+    e.animate([{transform:`translate(${x}px,${y + 14 * d}px)`, opacity:0}, {transform:`translate(${x}px,${y}px)`, opacity:1, offset:.18}, {transform:`translate(${x}px,${y}px)`, opacity:1, offset:.7}, {transform:`translate(${x}px,${y - 12 * d}px)`, opacity:0}], {duration:1200, fill:'both'}).onfinish = () => e.remove(); };
+  const piece = bg => { if (!box) return null; const lo = Math.max(0, Math.min(l0, l1) / dur), hi = Math.min(1, Math.max(l0, l1) / dur), g = document.createElement('i'); g.className = 'ss-bpiece'; g.style.cssText = `left:${lo * 100}%;width:${(hi - lo) * 100}%;background:${bg}`; box.append(g); return g; };
+  if (dt > 0){
+    const x0 = from.x, y0 = from.t + from.h * .3, x1 = b ? px(l0) : c.x, y1 = b ? b.y : c.y, bow = (x1 > x0 ? 1 : -1) * 46 * z, fr = []; ssSnd('sw', .45);
+    for (let j = 0; j <= 12; j++){ const u = j / 12; fr.push([x0 + (x1 - x0) * u + Math.sin(Math.PI * u) * bow, y0 + (y1 - y0) * u, 1 - u * .5, u < .08 ? 0 : 1]); }
+    for (let g = 0; g < 12; g++){ const e = document.createElement('i'), k = 1 - g / 12; e.className = 'ss-cmt'; e.style.setProperty('--ss-cz', 17 * z + 'px'); if (light) e.classList.add('lt'); host.append(e); e.animate(fr.map(f => ({transform:`translate(${f[0]}px,${f[1]}px) translate(-50%,-50%) scale(${f[2] * (.35 + .65 * k)})`, opacity:f[3] * k})), {duration:380, delay:60 + g * 11, easing:'cubic-bezier(.45,0,.55,1)', fill:'both'}).onfinish = () => e.remove(); }
+    setTimeout(() => { if (!clk.isConnected) return; label(); const g = piece(light ? '#0b5f31' : '#fff'), T = n * Math.min(150, 900 / n); if (g) g.animate([{opacity:1, clipPath:'inset(0 100% 0 0)'}, {opacity:1, clipPath:'inset(0 0% 0 0)', offset:.42}, {opacity:0, clipPath:'inset(0 0% 0 0)'}], {duration:T * 2.2, fill:'both'}).onfinish = () => g.remove();
+      ssRing(clk, col, host); ease(T, (k, N) => { ssSnd('step', .5, k * 2); clk.animate([{transform:`scale(${1.04 + Math.min(6, k) * .035})`}, {transform:'none'}], {duration:k === N ? 460 : 220, easing:'cubic-bezier(.3,1.3,.5,1)'}); }); }, 440);
   } else {
-    chip.animate([{transform:`translate(${cx - w / 2}px,${cy + h * .7}px) scale(.4)`, opacity:0, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:`translate(${cx - w / 2}px,${cy + h * .9}px) scale(1.1)`, opacity:1, offset:.3},
-      {transform:`translate(${cx - w / 2}px,${cy + h * .9}px) scale(1)`, opacity:1, offset:.7, easing:'cubic-bezier(.5,0,.75,0)'}, {transform:`translate(${cx - w / 2 + 6}px,${cy + h * 3}px) rotate(14deg) scale(.9)`, opacity:0}], {duration:1100, fill:'forwards'}).onfinish = () => chip.remove();
-    ssSnd('down', .8); clk.dataset.hold = ''; clk.style.color = col; setTimeout(() => delete clk.dataset.hold, 520);
-    clk.animate([{translate:'0 0'}, {translate:'-6px 0'}, {translate:'5px 0'}, {translate:'-3px 0'}, {translate:'0 0'}], {duration:420});
-    ssBarPiece(bar, l0, dt, dur, col, false); } }
-function ssBarPiece(bar, l0, dt, dur, col, plus){ const box = bar && bar.parentElement; if (!box) return; const f0 = Math.max(0, Math.min(1, l0 / dur)), f1 = Math.max(0, Math.min(1, (l0 + dt * 1000) / dur));
-  const a = Math.min(f0, f1), b = Math.max(f0, f1); if (b - a < .002) return; const g = document.createElement('i'); g.className = 'ss-bpiece';
-  g.style.cssText = `left:${a * 100}%;width:${(b - a) * 100}%;background:${col}`; box.append(g);
-  g.animate(plus ? [{opacity:1, filter:'brightness(1.8)'}, {opacity:1, offset:.4}, {opacity:0}] : [{opacity:1, transform:'none'}, {opacity:1, transform:'scaleY(1.6)', offset:.25}, {opacity:0, transform:'scaleY(.2)'}], {duration:plus ? 900 : 700, easing:'ease-out'}).onfinish = () => g.remove(); }
+    label(); ssSnd('down', .8); const big = n > 2, T = big ? 480 : 300, g = piece(col); if (g) g.animate([{opacity:1, clipPath:'inset(0 0% 0 0)'}, {opacity:1, clipPath:'inset(0 0% 0 0)', offset:.2}, {opacity:1, clipPath:'inset(0 100% 0 0)'}], {duration:T + 160, fill:'both'}).onfinish = () => g.remove();
+    clk.animate([{transform:'none', color:col}, {transform:'translateY(7px) scale(1.06,.9)', color:col, offset:.16}, {transform:'translateY(-3px)', color:col, offset:.36}, {transform:'none', color:col, offset:.8}, {transform:'none'}], {duration:T + 260}); ease(T);
+  } }
 /* lâmpadas do letreiro: um retângulo SVG do tamanho exato da placa, com pontos de espaçamento igual */
 function ssLamps(p){ const pin = p && p.querySelector('.ss-pin'); if (!pin) return; const w = pin.clientWidth, h = pin.clientHeight; if (!w) return;
   let s = pin.querySelector('.ss-lamps'); if (!s){ s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.classList.add('ss-lamps'); pin.prepend(s); }
@@ -10741,10 +10745,15 @@ class SsStage {
     b.animate([{transform:'translateY(0)', opacity:1, easing:'ease-in'}, {transform:`translateY(${delta > 0 ? -9 : 9}px)`, opacity:0, offset:.4}, {transform:`translateY(${delta > 0 ? 9 : -9}px)`, opacity:0, offset:.41, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'translateY(0)', opacity:1}], {duration:360});
     setTimeout(() => { b.textContent = val; }, 145);
     sc && sc.animate([{transform:'scale(1)', easing:'cubic-bezier(.34,1.8,.64,1)'}, {transform:`scale(${delta > 0 ? 1.2 : .9})`, offset:.35, easing:'cubic-bezier(.34,1.4,.64,1)'}, {transform:'scale(1)'}], {duration:520}); }
-  timeFx(dt, l0){ const host = this.ref.tfx || this.fx, base = this.ref.tfx || this.el; const from = dt > 0 ? ssRel(this.pile, base) : null; ssTimeFx(host, base, this.ref.clk, this.ref.bar, from, dt, l0, this.tn.dur); }
-  setTime(left){ const dur = this.tn ? this.tn.dur : 60000, k = 1 - Math.max(0, Math.min(1, left / dur)), c = ssTCol(k), bar = this.ref.bar, clk = this.ref.clk;
+timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.v) - now, l0 = l1 - dt * 1000; if (l1 <= 0) return;
+    const seen = Math.min(max, l0 + (this.toff || 0)), off = seen - Math.min(max, l1); this.toff = seen - l1; const my = this.tfn = (this.tfn || 0) + 1, host = this.ref.tfx || this.fx;
+    if (Math.abs(off) < 400){ this.toff = 0; if (!this.ref.clk) return; }
+    ssTimeFx(this, host, dt, dt > 0 ? ssRel(this.pile, host) : null, seen, Math.min(max, l1), (ms, f) => { if (my !== this.tfn) return; const o0 = this.toff, t0 = performance.now(), n = Math.max(1, Math.round(Math.abs(o0) / 1000)); let k = 0; this.tdir = o0 < 0 ? 1 : -1;
+      const go = () => { if (my !== this.tfn || !this.el.isConnected) return; const x = Math.min(1, (performance.now() - t0) / ms); this.toff = o0 * (1 - x); while (k < Math.floor(n * x + .001)){ k++; if (f) f(k, n); } if (x < 1) requestAnimationFrame(go); else { this.toff = 0; setTimeout(() => { if (my === this.tfn) this.tdir = 0; }, 60); } }; go(); }); }
+  /* toff = o tempo (ms) que entrou ou saiu e o olho ainda não viu mudar: o relógio só anda quando a luz chega */
+  setTime(real){ const left = Math.max(0, Math.min(this.tn ? this.tn.dur : 6e4, real + (this.toff || 0))); if (this.ended) this.toff = 0; const dur = this.tn ? this.tn.dur : 60000, k = 1 - Math.max(0, Math.min(1, left / dur)), c = ssTCol(k), bar = this.ref.bar, clk = this.ref.clk;
     if (bar){ bar.style.transform = `scaleX(${Math.max(0, Math.min(1, left / dur))})`; bar.style.backgroundColor = c; }
-    if (clk){ if (!('hold' in clk.dataset)) clk.style.color = c; const t = ssFmtT(left); if (clk.textContent !== t) clk.textContent = t; } }
+    if (clk){ if (!('hold' in clk.dataset)) clk.style.color = c; const t = ssFmtT(left); if (this.clkT !== t || !clk.firstChild){ ssClkSet(clk, t, this.clkT || '', this.tdir || 0); this.clkT = t; } } }
   mk(o, up){ const c = document.createElement('div'); c.className = 'ss-card' + (up ? ' up' : '') + (o.s === 'enc' ? ' enc' : '') + (o.s === 'bag' ? ' sbag' : ''); c._o = o;
     c.innerHTML = `<div class="ss-cin"><div class="ss-face">${ssFace(o)}</div><div class="ss-back"><i>${ssI('q', 2.4)}</i></div></div>`; return c; }
   place(el, d, ms, delay){ const to = ssT(d), op = d >= 3 ? 0 : 1, fl = d ? `brightness(${(1 - d * .07).toFixed(2)})` : 'none'; el.style.zIndex = 50 - d;
@@ -10905,9 +10914,9 @@ class SsStage {
     } else if (log !== this.log){
       const prev = this.v; this.v = ssView(tn, log);
       if (log.length === this.log.length + 1 && log.startsWith(this.log) && this.cnt >= 4 && !this.ended){ const x = this.v.done[this.v.done.length - 1]; this.act(log[log.length - 1], x.i, this.v.pts - prev.pts);
-        if (G.cfg.tBonus && !this.quiet){ const r = log[log.length - 1], dt = r === 'o' ? G.cfg.tOk : -(r === 's' ? G.cfg.tSkip : G.cfg.tFoul); if (dt){ const l0 = ssTEnd(tn, prev) - now; setTimeout(() => this.timeFx(dt, l0), 200); } } }
+        if (G.cfg.tBonus && !this.quiet){ const r = log[log.length - 1], dt = r === 'o' ? G.cfg.tOk : -(r === 's' ? G.cfg.tSkip : G.cfg.tFoul); if (dt) this.timeFx(dt); } }
       else if (log.length === this.log.length - 1 && this.log.startsWith(log) && this.cnt >= 4 && !this.ended){ this.undo(); const d = this.v.pts - prev.pts; if (d) this.bump(d, this.v.pts); if (this.ref.list && this.ref.list.firstElementChild) this.ref.list.firstElementChild.remove(); this.ref.onList && this.ref.onList();
-        if (G.cfg.tBonus){ const r = this.log[this.log.length - 1], dt = r === 'o' ? G.cfg.tOk : -(r === 's' ? G.cfg.tSkip : G.cfg.tFoul); if (dt) this.timeFx(-dt, ssTEnd(tn, prev) - now); } }
+        if (G.cfg.tBonus){ const r = this.log[this.log.length - 1], dt = r === 'o' ? G.cfg.tOk : -(r === 's' ? G.cfg.tSkip : G.cfg.tFoul); if (dt) this.timeFx(-dt); } }
       else { if (this.cnt >= 4 && !this.ended) this.build(true); /* marca que chegou depois do fim: só a lista e os pontos, as cartas já caíram */ if (this.ref.list){ this.ref.list.innerHTML = ''; this.v.done.forEach(x => this.listAdd(this.o(x.i), x.r, 0)); } if (this.ref.scN) this.ref.scN.textContent = this.v.pts; }
       this.log = log; this.n = log.length;
     }
@@ -11410,14 +11419,35 @@ addEventListener('pointerup', e => { if (!ssDG || e.pointerId !== ssDG.pid) retu
   const box = modeEl.querySelector('.ss-draw'); if (box) ssMoveDv(box, id, t, false); ssSnd('land'); act({t:'ssTeam', id, to: t}); });
 
 /* ---------- antessala: antes de cada vez, quem vai para onde ---------- */
-function ssFlowHTML(tn, sz, tv){
-  const c = G.cfg, head = c.mode === 'nt' && c.where === 'head', g = tn.g[0], d = tn.d;
-  const gT = head ? 'Celular na testa, tela para a mesa' : 'Senta de costas para a TV', dT = head ? `Fica de frente para ${ssNm(g)}` : tv ? 'Pega o celular' : tn.dev === myId() ? 'Pega este celular' : 'Pega o celular da vez';
-  const av = id => `<span class="ss-axav" style="--av:${sz}px">${avChip(id)}</span>`;
-  return `<div class="ss-axflow" style="--av:${sz}px"><div class="ss-axp ss-axd">${d.length ? av(d[0]) : ''}<small>Dá a dica</small><b>${d.length > 2 ? 'Todos os outros' : d.map(ssNm).join(' e ') || '–'}</b><span class="ss-axtx">${dT}</span></div>
-    <div class="ss-axway" aria-hidden="true"><i class="ss-axpu"></i><i class="ss-axpu"></i><i class="ss-axpu"></i><span class="ss-axhd">${svg('<path d="M9 5l7 7-7 7"/>', 2.6)}</span></div>
-    <div class="ss-axp ss-axg"><em class="ss-axrg"></em>${av(g)}<small>Adivinha</small><b>${ssNm(g)}</b><span class="ss-axtx">${gT}</span></div></div>`;
+/* conversa: quem adivinha em cima, com a carta (ou de costas para a TV, ou sem ver a lista), e embaixo quem dá as dicas, falando com ele.
+   Muda com a regra: um dando a dica, dois ou três, ou a mesa toda. O mesmo HTML no celular e no Telão (tamanhos em --ss-cu) */
+function ssCnHTML(tn){
+  const c = G.cfg, kind = tn.lr ? 'lr' : c.where === 'head' ? 'head' : 'tv', g = tn.g[0], d = tn.d, n = d.length, G1 = ssNm(g), pl = n > 1, who = n > 3 ? ssIsTeam(tn.k) ? 'Os outros da equipe' : 'Todos os outros' : n > 1 ? d.slice(0, -1).map(ssNm).join(', ') + ' e ' + ssNm(d[n - 1]) : n ? ssNm(d[0]) : 'A mesa', V = (a, b) => pl ? b : a;
+  const tx = {head: [`${G1} põe o celular na testa, com a tela para a mesa.`, `${who} ${V('fala', 'falam')} sem dizer a palavra da carta.`], tv: [`${G1} senta de costas para a TV.`, `${who} ${V('vê', 'veem')} a palavra na TV e ${V('fala', 'falam')} sem dizê-la.`],
+    lr: [`${G1} não pode ver a lista.`, `${who} ${V('vê', 'veem')} a lista e ${V('fala', 'falam')} sem dizer as palavras.`]}[kind];
+  const z = n < 2 ? 72 : n < 4 ? 58 : n < 9 ? 38 : 30, per = n > 7 ? Math.ceil(n / 2) : n || 1;
+  return `<div class="ss-cnw"><div class="ss-cn k-${kind}" data-sig="cn${tn.id}" style="--ss-cnc:${ssTC(tn.k)}"><div class="ss-cng"><span class="ss-cnk">${kind === 'lr' ? '<i class="ss-cnl"></i><i class="ss-cnl"></i><i class="ss-cnl"></i>' : ssI('q', 2.8)}</span><span class="ss-cna ss-cnag">${avChip(g)}</span></div><p class="ss-cnp ss-cnp1"><b class="ss-cnn">${G1}</b> adivinha</p>
+    <div class="ss-cnd" style="--ss-cz:${z};--ss-cp:${per}">${d.map(id => `<span class="ss-cna">${avChip(id)}</span>`).join('')}</div><p class="ss-cnp ss-cnp2"><b class="ss-cnn">${who}</b> ${V('dá', 'dão')} as dicas</p></div>
+    <div class="ss-cnh"><p class="ss-cnt">${ssI('phone', 2)}<span class="ss-cntx">${tx[0]}</span></p><p class="ss-cnt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM7 8.5h10M7 12h6"/></svg><span class="ss-cntx">${tx[1]}</span></p></div></div>`;
 }
+/* as falas saem de quem dá a dica, uma pessoa por vez, e chegam à carta. Param sozinhas quando a tela muda */
+function ssCnRun(root){
+  const el = root.querySelector('.ss-cn'); if (!el || el._on) return; el._on = 1; const g = el.querySelector('.ss-cnag'), cd = el.querySelector('.ss-cnk'), D = [...el.querySelectorAll('.ss-cnd > .ss-cna')], n = D.length, loud = TV.on || NET.role === 'host', key = G.tn.id, first = MV.ssCnK !== key; MV.ssCnK = key;
+  const at = (ms, f) => setTimeout(() => el.isConnected && f(), ms), A = (e, fr, o) => e && e.animate(fr, {fill:'backwards', ...o});
+  if (first){ A(g, [{transform:'scale(0)'}, {transform:'scale(1.15)', offset:.6}, {transform:'none'}], {duration:520, easing:'ease-out'});
+    A(cd, [{transform:'translateY(-220%) rotate(-30deg)', opacity:0, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:'translateY(12%) rotate(3deg)', opacity:1, offset:.6, easing:'ease-out'}, {transform:'none', opacity:1}], {duration:620, delay:330}); at(700, () => { if (loud) ssSnd('hit', .4); A(g, [{transform:'none'}, {transform:'scale(1.06,.92)'}, {transform:'none'}], {duration:260}); });
+    D.forEach((e, i) => A(e, [{transform:'translateY(120%) scale(.4)', opacity:0}, {transform:'translateY(-8%) scale(1.08)', opacity:1, offset:.65}, {transform:'none', opacity:1}], {duration:520, delay:500 + i * Math.min(70, 600 / n), easing:'ease-out'}));
+    A(el.querySelector('.ss-cnp1'), [{opacity:0}, {opacity:1}], {duration:360, delay:380}); A(el.querySelector('.ss-cnp2'), [{opacity:0}, {opacity:1}], {duration:360, delay:950}); }
+  if (!n || matchMedia('(prefers-reduced-motion:reduce)').matches) return; let i = 0;
+  const talk = () => { if (document.hidden){ at(900, talk); return; } const q = D[(i * 7) % n], p = ssRel2(q, el), t = ssRel2(cd, el), s = i % 2 ? 1 : -1, k = el.offsetWidth / 330, w = Math.max(p.w * .5, 20 * Math.min(k, 1.8)), b = document.createElement('i'); i++; b.className = 'ss-cnb'; b.style.cssText = `width:${w}px;height:${w}px;color:${getComputedStyle(q.firstElementChild).backgroundColor}`;
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-5 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M6.5 8h11M6.5 12h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'; el.append(b);
+    const X = (x, y, z) => `translate(${x - w / 2}px,${y - w / 2}px) scale(${z})`, my = (p.y + t.y) / 2; A(q, [{transform:'none'}, {transform:'translateY(-6%) scale(1.07)'}, {transform:'none'}], {duration:260});
+    b.animate([{transform:X(p.x, p.y - p.h * .3, .2), opacity:0}, {transform:X(p.x + s * p.w * .3, p.y - p.h * .8, 1.1), opacity:1, offset:.3}, {transform:X(t.x + s * t.w * 1.45, my - (p.y - t.y) * .1, 1), opacity:1, offset:.66}, {transform:X(t.x + s * t.w * .6, t.y + t.h * .5, .25), opacity:0}], {duration:1250, fill:'both', easing:'ease-in-out'}).onfinish = () => b.remove();
+    at(1150, () => A(cd, [{transform:'none'}, {transform:`rotate(${s * 5}deg) translateY(-6%)`}, {transform:'none'}], {duration:300})); at(n > 3 ? 520 : 950, talk); };
+  at(first ? 1700 : 300, talk);
+}
+/* medida dentro de um elemento que pode estar ampliado por fora (Telão) */
+function ssRel2(e, base){ const a = e.getBoundingClientRect(), s = base.getBoundingClientRect(), k = s.width / base.offsetWidth || 1; return {x:(a.left - s.left + a.width / 2) / k, y:(a.top - s.top + a.height / 2) / k, w:a.width / k, h:a.height / k}; }
 function ssEncInfo(tn){ const n = tn.q.filter(x => x.s === 'enc').length; if (!n || tn.lr) return ''; const c = G.cfg, from = tn.q.find(x => x.s === 'enc').by;
   const where = c.encWhere === 'mix' ? 'a 1ª vem primeiro, as outras no meio' : n > 1 ? 'vêm primeiro' : 'vem primeiro';
   return `<div class="ss-axenc"><span class="ss-axgift">${ssI('gift', 2.2)}</span><span><b>Encomenda da ${esc(ssKName(from))}</b><small>${ssPl2(n, 'palavra', 'palavras')}, ${where} · acertou: +${c.encPts}${c.encSkip === 'yes' ? '' : ' · não dá para pular'}</small></span></div>`; }
@@ -11425,7 +11455,7 @@ function ssPrepHTML(){
   const tn = G.tn, c = G.cfg, host = NET.role === 'host', me = myId(), mine = tn.dev === me || tn.g.includes(me) || tn.d.includes(me) || host, rule = tn.rule >= 0 ? SS_RULE[tn.rule] : null;
   const devs = c.room === 'on' && c.dev === 'pick' && host ? [me].concat(ssPl().filter(id => ssHasDev(id) && id !== me)) : [];
   return `${mHead(ssTurnTitle(tn), `rodada ${G.round}${tn.lr ? ` · lista de ${tn.q.length}` : ''}`)}<div class="mb ss-prepm"><div class="ss-ax">
-    <div class="ss-axtop"><i style="background:${ssTC(tn.k)}"></i><span>${ssTurnTitle(tn)}</span></div>${ssFlowHTML(tn, 66)}
+    ${ssCnHTML(tn)}
     ${rule ? `<div class="ss-axrule"><i>${ssI(rule[1], 2.2)}</i><span><b>Rodada ${tn.rule + 1}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn)}
     ${devs.length > 1 ? `<div class="ss-for"><span>Qual celular mostra a palavra</span><div>${devs.map(id => `<button class="ss-forb press" data-ss="dev" data-id="${esc(id)}" aria-pressed="${tn.dev === id}">${avChip(id)}<b>${id === me ? 'Este' : ssNm(id)}</b></button>`).join('')}</div></div>`
       : c.room === 'on' ? `<p class="ss-axdev">${ssI('phone', 2)}<span class="ss-axdevt">${tn.dev === me ? 'A palavra vai aparecer <b>neste celular</b>.' : `A palavra vai aparecer no celular de <b>${ssNm(tn.dev)}</b>.`}</span></p>` : ''}
@@ -11709,6 +11739,7 @@ function ssHTML(){
 /* sorteio rodando: a tela não é refeita (as posições vêm da animação) */
 const ssLive = () => !!(G && G.mode === 'senha' && G.phase === 'teams' && G.draw && G.draw.st === 'run' && modeEl.querySelector('.ss-draw'));
 function ssAfter(){
+  if (G.phase === 'prep') ssCnRun(modeEl);
   if (G.phase === 'teams'){ ssDrawAnim(modeEl); const b = modeEl.querySelector('.ss-draw'); if (b && G.draw.st !== 'run' && !(ssDG && ssDG.on)) G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), false)); }   // o anfitrião mudou alguém: anda aqui também
   if (G.phase !== 'setup') ssLkClose(true);
   if (G.phase === 'bag'){ if (G.bagShut) ssBagCloseFx(modeEl, hostNow() - G.bagShut); const n = modeEl.querySelector('[data-k="bn"]'); if (n && +n.textContent !== ssBagTot()) n.textContent = ssBagTot(); }
@@ -11829,6 +11860,7 @@ function ssTvPost(root){
   } else ssTvStop();
   if (G.phase === 'bag' && G.bagShut) ssBagCloseFx(root, hostNow() - G.bagShut);
   if (G.phase === 'vez'){ const b = root.querySelector('.ss-cvtv'); if (b && G.vz.vote){ if (b._key !== ssCvKey()){ b.innerHTML = ssCvHTML(true); ssCvOpen(b, true); } else ssCvUpd(b); } else ssTlRun(root); }
+  if (G.phase === 'prep') ssCnRun(root);
   if (G.phase === 'score') ssBdRun(root); ssGiftSync();
   if (G.phase === 'teams'){ const b = root.querySelector('.ss-tvdraw'); if (b){ const d = G.draw, base = [G.gid, d.n, d.st === 'run', G.teams.length, G.pl.length].join(), sig = base + d.st + JSON.stringify(G.teams.map(t => t.m));
     if (b._sig !== sig){ if (b._base === base && d.st !== 'run' && b.firstElementChild) G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), true));   // mudança à mão: a pessoa vai de uma caixa à outra
@@ -11858,7 +11890,7 @@ function tvSenhaScene(){
   }
   if (ph === 'teams') return {k:'ssteams' + G.gid, t:'Equipes', s: G.draw.st === 'run' ? 'sorteando…' : G.draw.st === 'hand' ? 'o anfitrião monta à mão' : G.draw.st === 'done' ? 'prontas' : 'o sorteio vem aí', strip:false, cls:'sc-ss', h:`<div class="ss-tvdraw" data-k="dr" data-keep></div>`};
   if (ph === 'prep' && tn){ const rule = tn.rule >= 0 ? SS_RULE[tn.rule] : null;
-    return {k:'ssprep' + tn.id, t: ssTurnTitle(tn), s:`rodada ${G.round} · ${sub}`, strip:false, cls:'sc-ss', snd:'whoosh', h:`<div class="ss-tvax" data-k="ax">${ssFlowHTML(tn, 150, true)}</div>
+    return {k:'ssprep' + tn.id, t: ssTurnTitle(tn), s:`rodada ${G.round} · ${sub}`, strip:false, cls:'sc-ss', snd:'whoosh', h:`<div class="ss-tvcn" data-k="cn">${ssCnHTML(tn)}</div>
       ${rule ? `<div class="ss-axrule ss-tvrule" data-k="rl"><i>${ssI(rule[1], 2.2)}</i><span><b>Rodada ${tn.rule + 1}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn) ? `<div class="ss-tvenc" data-k="enc">${ssEncInfo(tn)}</div>` : ''}
       <p class="ss-tvhint" data-k="hint">Quando estiverem prontos, toquem em <b>Estamos prontos</b> no celular</p>`};
   }

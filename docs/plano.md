@@ -180,8 +180,9 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    quem entra na sala com as equipes abertas vai para "Na mesa"; arraste interrompido não deixa cópia na tela. `tests/ss-mesa.js` confere.
 6. **Feito, falta conferir no aparelho.** Palavras banidas (`mockups/super-senha-banir.html`): marcar na lista, no Fim da vez e no placar; mais da metade
    da mesa bane, o anfitrião bane na hora; a lista fica no aparelho do anfitrião, com janela para buscar e devolver.
-7. **Falta fazer** (escolhas do dono em `mockups/super-senha-polimento.html`): quem dá a dica em forma de conversa, adaptada às regras; tempo que entra e sai
-   com o relógio no comando e rastro de luz. Sorteio das equipes: espera ele dizer onde entra cada animação.
+7. **Feito, falta conferir no aparelho** (escolhas do dono em `mockups/super-senha-polimento.html`): quem dá a dica em forma de conversa, que muda com a regra
+   (testa, Telão ou lista; uma pessoa, a equipe ou a mesa toda); tempo que entra e sai com o relógio no comando e rastro de luz, com contraste no tema claro.
+   Sorteio das equipes: espera ele dizer onde entra cada animação.
 8. Mover alguém de equipe com um toque (além de arrastar): espera o gesto único da frente "juntar, separar e mover".
 
 ## 5. Pendências antigas
