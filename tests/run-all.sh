@@ -19,6 +19,7 @@ CEL=360x640 run stop-votos.js 11
 run tv-fluxo-anim.js flow
 run teclado.js
 CEL=360x740 run teclado.js
+CEL=412x915 run teclado.js
 run picker.js
 run vitrine.js
 run resumo.js

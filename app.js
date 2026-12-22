@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 151')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 152')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4504,7 +4504,7 @@ function cxFit(){
   let s = 1, noq = false, row = false;
   const kbo = modeEl.classList.contains('kbo'), px = (el, ...k) => { const c = getComputedStyle(el); return k.reduce((t, x) => t + parseFloat(c[x]), 0); };
   // altura que sobra para o cartão, descontados os pontinhos e (com o teclado fechado) a lista dos pares
-  const A = one.clientHeight - px(one, 'paddingTop', 'paddingBottom') - [...one.children].filter(el => el !== card && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + px(el, 'marginTop', 'marginBottom'), 0);
+  const A = one.clientHeight - px(one, 'paddingTop', 'paddingBottom') - [...one.children].filter(el => el !== card && el.offsetHeight && (!kbo || el.id === 'cxDots')).reduce((h, el) => h + el.offsetHeight + px(el, 'marginTop', 'marginBottom'), 0);
   if (card.classList.contains('hand')){
     // cartas: em pé, do tamanho que couber; só deitam (faixas) quando em pé ficariam baixas demais
     let flat = false, v = ['', '', ''];
@@ -4528,6 +4528,34 @@ function cxFit(){
   s = Math.round(s * 100) / 100;
   if (card.style.getPropertyValue('--cs') !== String(s)) card.style.setProperty('--cs', s);
   card.classList.toggle('noq', noq); card.classList.toggle('row', row);
+}
+/* o teclado abre ou fecha: o cartão vai da altura que está na tela até a nova (a caixa de texto, presa embaixo, vai junto)
+   e a lista dos pares some e volta esmaecendo. "muda" aplica a tela nova; se o teclado sobe em etapas, cada uma parte de onde parou */
+let cxKbA = null;
+function cxKbMove(muda){
+  const card = $('#cxCard'), one = $('#cxOne');
+  if (!card || !one || matchMedia('(prefers-reduced-motion: reduce)').matches){ muda(); return; }
+  const h0 = card.offsetHeight, was = modeEl.classList.contains('kbo'), low = [$('#cxCk'), $('#cxMini')], y0 = low.map(el => el.offsetTop);
+  const op0 = low.map(el => +getComputedStyle(el).opacity);
+  if (cxKbA){ cxKbA.cancel(); cxKbA = null; }
+  muda(); cxFit();
+  const kbo = modeEl.classList.contains('kbo');
+  // altura final: a das trocas de tamanho dos conceitos já terminadas (elas voltam para o começo logo em seguida)
+  const tr = card.getAnimations({subtree:true}).filter(a => a.transitionProperty).map(a => [a, a.currentTime]);
+  tr.forEach(([a]) => { a.currentTime = a.effect.getComputedTiming().endTime - .5; });
+  const h1 = card.offsetHeight;
+  tr.forEach(([a, t]) => { a.currentTime = t; });
+  if (Math.abs(h1 - h0) > 1){
+    const a = cxKbA = card.animate([{height:h0 + 'px', flex:'0 0 auto'}, {height:h1 + 'px', flex:'0 0 auto'}], {duration:340, easing:'cubic-bezier(.35,.05,.2,1)'});
+    a.onfinish = () => { if (cxKbA === a) cxKbA = null; };
+  }
+  if (was === kbo) return;
+  low.forEach((el, i) => {
+    el.getAnimations().forEach(a => a.cancel());
+    // abrindo, a lista já saiu da conta da altura: fica solta no mesmo lugar só enquanto esmaece
+    if (kbo) el.animate([{display:'grid', position:'absolute', left:'16px', right:'16px', top:y0[i] + 'px', margin:0, opacity:op0[i]}, {display:'grid', position:'absolute', left:'16px', right:'16px', top:y0[i] + 'px', margin:0, opacity:0}], {duration:150, easing:'ease-out'});
+    else el.animate([{opacity:0}, {opacity:0, offset:.25}, {opacity:1}], {duration:380, easing:'ease-out'});
+  });
 }
 function cxOneMeta(){
   const d = $('#cxDots'); if (!d) return;
@@ -12001,9 +12029,10 @@ function fitVVNow(){
   if (!mOn || !app.style.height) app.style.height = h + 'px';
   app.style.top = t + 'px';
   // as telas dos modos acompanham a parte visível (acima do teclado): no iPhone a página não fica "presa" lá embaixo
-  if (mOn){ modeEl.style.top = (t + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, h - 58) + 'px'; }
-  // teclado aberto: telas que se ajustam (Conexões, um por vez) escondem o que não cabe
-  if (typeof modeEl !== 'undefined') modeEl.classList.toggle('kbo', !!(mOn && h < fullH() * .8));
+  const fit = () => { if (mOn){ modeEl.style.top = (t + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, h - 58) + 'px'; }
+    // teclado aberto: telas que se ajustam (Conexões, um por vez) escondem o que não cabe
+    if (typeof modeEl !== 'undefined') modeEl.classList.toggle('kbo', !!(mOn && h < fullH() * .8)); };
+  if (mOn && G && G.mode === 'con') cxKbMove(fit); else fit();
 }
 // o teclado pode fechar enquanto a apresentação ou um modo está na frente: reajusta a altura quando voltar
 const refitVV = () => { [60, 350, 800].forEach(ms => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body){ const se = document.scrollingElement; if (se && se.scrollTop) se.scrollTop = 0; } fitVV(); }, ms)); };
