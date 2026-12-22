@@ -3550,7 +3550,7 @@ function voteMaybeAdvance(){
   // zerada ou bônus: espera a animação dos pontos terminar
   const r = rowOf(it.id + '|' + it.ci), slow = r && r.st === 'ok' && (r.zero || r.bon || (voteGroup(it.ci, it.id).length > 1 && G.cfg.rep < G.cfg.uniq));
   const si = G.si; if (voteAdvSi === si && voteAdvT) return; hostClear(voteAdvT); voteAdvSi = si;
-  voteAdvT = hostLater(() => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.si = siNext(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }, ck ? 2200 : slow ? (r.bon ? 5400 : 4000) : memo ? 2600 : 1900);
+  voteAdvT = hostLater(() => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.si = siNext(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }, ck ? 2200 : slow ? (r.bon ? 5400 : 4000) : memo ? 2800 : 2500);
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
@@ -5155,7 +5155,8 @@ function renderMode(){
     if (nSig && nSig.dataset.sig === oldSig.dataset.sig){
       const regs = [...tpl.querySelectorAll('[data-r]')];
       if (regs.every(n => modeEl.querySelector(`[data-r="${n.dataset.r}"]`))){
-        regs.forEach(n => modeEl.querySelector(`[data-r="${n.dataset.r}"]`).replaceWith(n));
+        // na Adedonha os pedaços são atualizados no lugar (a barra de votos anda, o botão não troca no meio do salto)
+        regs.forEach(n => { const o = modeEl.querySelector(`[data-r="${n.dataset.r}"]`); if (G.mode === 'stop') morphEl(o, n); else o.replaceWith(n); });
         afterMode(); return;
       }
     }
@@ -5165,7 +5166,8 @@ function renderMode(){
   const fe = document.activeElement, keep = fe && modeEl.contains(fe) && fe.id ? {id: fe.id, v: fe.value, a: fe.selectionStart, b: fe.selectionEnd} : null;
   modeEl.classList.toggle('same', MV.key === key);
   // mesma tela com dados novos (voto, sugestão, alguém pronto): só o que mudou é trocado. Refazer tudo fazia a tela piscar
-  if (MV.key === key && modeEl.firstElementChild){ if (G.mode === 'rabisco') rsGhostPrep(html); if (G.mode === 'fluxo') flxPre(); morph(modeEl, html); afterMode(); return; }
+  if (MV.key === key && modeEl.firstElementChild){ if (G.mode === 'rabisco') rsGhostPrep(html); if (G.mode === 'fluxo') flxPre(); if (G.mode === 'stop') adPre(); morph(modeEl, html); afterMode(); return; }
+  if (G.mode === 'stop') adPre();
   modeEl.innerHTML = html;
   if (keep){ const ni = document.getElementById(keep.id); if (ni){ ni.value = keep.v; try{ ni.focus({preventScroll:true}); ni.setSelectionRange(keep.a, keep.b); }catch(_){} } }
   const mb = modeEl.querySelector('.mb'); if (mb && MV.key === key) mb.scrollTop = sc;
@@ -5176,6 +5178,11 @@ function renderMode(){
 /* atualiza um pedaço da tela para ficar igual ao HTML novo mexendo só no que mudou (nós, textos e atributos) */
 function morph(dst, html){ const t = document.createElement('div'); t.innerHTML = html; morphKids(dst, t); }
 const mkey = n => n.nodeType === 1 ? (n.id || n.getAttribute('data-k') || n.getAttribute('data-r') || n.getAttribute('data-sig') || '') : '';
+function morphAttrs(x, y, live){
+  for (const at of [...x.attributes]) if (!y.hasAttribute(at.name) && !(live && at.name === 'style')) x.removeAttribute(at.name);
+  for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + ' ind' : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
+}
+const morphEl = (x, y) => { morphAttrs(x, y); morphKids(x, y); };
 function morphKids(a, b){
   const an = [...a.childNodes], bn = [...b.childNodes];
   bn.forEach((y, i) => {
@@ -5185,8 +5192,7 @@ function morphKids(a, b){
     if (x.nodeType !== 1){ if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
     // seletores com indicador deslizante: a classe .ind e as medidas (style) são do app, não do HTML; preserva
     const live = !!x._seg;
-    for (const at of [...x.attributes]) if (!y.hasAttribute(at.name) && !(live && at.name === 'style')) x.removeAttribute(at.name);
-    for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + ' ind' : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
+    morphAttrs(x, y, live);
     if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA'){ if (x !== document.activeElement && x.tagName === 'TEXTAREA' && x.value !== y.value) x.value = y.value; return; }
     if (x.tagName === 'CANVAS' || x.hasAttribute('data-rsmini')) return;
     morphKids(x, y);
@@ -5250,9 +5256,9 @@ function stVtCard(it, ci, res){
     : `<div class="vpts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vcnt ${kind === 'zero' ? 'down' : kind === 'split' ? 'down split' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vpc">para cada um</div>` : ''}`;
   const coin = kind === 'gold' ? `<i class="vemit"></i><span class="vcoin2"><span class="vspin"><span class="vface">${r.bon}</span></span></span>` : '';
   const sparks = kind === 'gold' ? '<i class="vsweep"></i>' : '';
-  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + (done ? 0 : (r.near || []).length) + '|' + grp.length + '|' + (r.t || ''))}" class="vtcard ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 4 ? 'vg' : ''} ${kind ? 'v-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
+  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + (done ? 0 : (r.near || []).length) + '|' + grp.length + '|' + (r.t || ''))}" data-pts="${ptsTo}" class="vtcard ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 4 ? 'vg' : ''} ${pk === 'split' && grp.length > 7 ? 'v2' : ''} ${kind ? 'v-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
           <div class="vin">${head}
-            <div class="vans">${esc(r.t)}</div>
+            <div class="vans" style="--vl:${Math.max(1, r.t.length)}">${esc(r.t)}</div>
             <div class="vdup">${line}</div>
             ${kind === 'gold' && r.before ? `<div class="vmem g">${svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', 2.2)}Resposta nova · antes ${it.id === myId() ? 'você deu' : 'deu'} “${esc(r.before)}”</div>` : ''}
             ${kind === 'zero' && r.prev ? `<div class="vmem">${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', 2.2)}${it.id === myId() ? 'Você usou' : esc(gName(it.id)) + ' usou'} ${prevLabel(r.prev)}</div>` : ''}
@@ -5395,7 +5401,7 @@ function stopHTML(){
           ${r.ov != null && r.ov !== r.auto ? `<div class="cadj">Ajustado por você · era ${r.auto} pts <button class="press" data-pov="${k}" data-v="${r.auto}" data-auto="${r.auto}">desfazer</button></div>` : ''}`;
       }
       const contest = !byP && !me && okL && r.fz == null ? `<button class="rbad press ${r.bad.includes(myId()) ? 'on' : ''}" data-bad="${k}" aria-label="Contestar">${svg(thumbI, 1.8)}${r.bad.length || ''}</button>` : '';
-      return `<div class="crow ${r.st === 'x' ? 'x' : ''} ${me ? 'me' : ''} ${hl ? 'hl' : ''}"><div class="ctop">${avChip(r.id)}<div class="cw"><small>${esc(gName(r.id))}</small><b>${r.t ? esc(r.t) : '–'}</b></div>
+      return `<div class="crow ${r.st === 'x' ? 'x' : ''} ${me ? 'me' : ''} ${hl ? 'hl' : ''}" data-ac="${esc(k)}" data-ap="${r.pts}"><div class="ctop">${avChip(r.id)}<div class="cw"><small>${esc(gName(r.id))}</small><b>${r.t ? esc(r.t) : '–'}</b></div>
         <span class="cchip ${chip[0]}">${chip[1]}</span>${contest}<b class="cpt ${r.ov != null && r.ov !== r.auto ? 'ov' : ''}">${r.pts}</b></div>${ctl}</div>`;
     };
     const corrBan = ci => (corrLive = !!(G.corr && MV.corrN !== G.corr.n), !host && G.corr && G.corr.ci === ci) ? `<div class="cban ${MV.corrN !== G.corr.n ? 'live' : ''}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 2)}<div><b>O anfitrião corrigiu</b><span>${esc(G.corr.msg)}</span></div></div>` : '';
@@ -5408,7 +5414,7 @@ function stopHTML(){
       if (it.recap){
         const rows = res[ci] || [], ban = corrBan(ci); corrSeen();
         return `${mHead(esc(cat), `resumo · categoria ${ci + 1} de ${N} · letra ${G.letter}`)}<div class="mb"><div class="vprog"><b style="width:${prog}%"></b></div>
-          ${ban || `<div class="f-sub" style="margin-top:0">${host ? 'Confira antes de seguir. Toque em 0, 5 ou 10 para mudar pontos.' : 'O anfitrião está conferindo esta categoria. Qualquer mudança aparece aqui.'}</div>`}
+          ${ban || `<div class="f-sub adx-tip">${host ? 'Confira antes de seguir. Toque em 0, 5 ou 10 para mudar pontos.' : 'O anfitrião está conferindo esta categoria. Qualquer mudança aparece aqui.'}</div>`}
           <div class="rlist">${rows.map(r => corrRow(r, ci, rows)).join('')}</div></div>
           <div class="mf">${host ? navHost(ci === N - 1 ? 'Ver resultado' : 'Próxima categoria') : `<span class="mwait">O anfitrião confere e segue</span>`}</div>`;
       }
@@ -5421,14 +5427,18 @@ function stopHTML(){
       if (MV.vtSi !== G.si + '|' + G.round){ MV.vtSi = G.si + '|' + G.round; MV.vt0 = performance.now(); }
       const vtLeft = G.cfg.vtime ? Math.max(0, G.cfg.vtime * 1000 - (performance.now() - MV.vt0)) : 0;
       const timer = G.cfg.vtime && !ck && !memo && !done ? `<div class="vtime"><b style="animation-duration:${G.cfg.vtime}s;animation-delay:-${((G.cfg.vtime * 1000 - vtLeft) / 1000).toFixed(2)}s"></b></div>` : '';
-      const bottom = ck || memo ? `<div class="vwait">${ck ? 'Mesma resposta: não precisa votar de novo' : `Já ${memo === 'ok' ? 'valeu' : 'foi anulada'} em outra rodada: não precisa votar`}</div>`
-        : mine ? `<div class="vwait">${grp.length > 1 ? 'Você escreveu igual: a mesa está votando' : 'É a sua resposta: a mesa está votando'}</div>`
-        : `<div class="vbtns ${done ? 'shut' : ''}"><button class="vbig ok press ${myV === 1 ? 'on' : ''}" data-vote="${k}" data-v="1" ${done ? 'disabled' : ''}>${svg(okI, 2.6)}<span>Vale</span><i>${(m.ok || []).length}</i></button><button class="vbig no press ${myV === -1 ? 'on' : ''}" data-vote="${k}" data-v="-1" ${done ? 'disabled' : ''}>${svg(noI, 2.6)}<span>Não vale</span><i>${(m.bad || []).length}</i></button></div>`;
-      return `${mHead(esc(cat), sub)}<div class="mb vbody"><div class="vprog" data-r="vp"><b style="width:${prog}%"></b></div>
-        ${card}
-        <div data-r="vb" style="display:contents">${timer}${bottom}
-        ${ck || memo ? '' : `<div class="vstat"><span>${nv} de ${voters.length} votaram${away.length ? `<br><em>esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · Próximo segue sem' : ''}</em>` : ''}</span><span class="vavs">${voters.map(id => `<span class="${(m.ok || []).includes(id) || (m.bad || []).includes(id) ? 'on' : ''} ${gOnline(id) ? '' : 'away'}">${avChip(id)}</span>`).join('')}</span></div>`}</div></div>
-        <div class="mf" data-r="mf">${host ? navHost('Próximo') : `<span class="mwait">${ck || memo ? 'Segue sozinho' : 'Quando todos votarem, segue sozinho'}</span>`}</div>`;
+      const nOk = voters.filter(id => (m.ok || []).includes(id)).length, nNo = nv - nOk, tot = Math.max(1, voters.length), free = ck || memo;
+      const vb = (cls, v, ic, tx, n) => `<button class="adx-vb ${cls} press ${myV === v ? 'on' : ''}" data-vote="${k}" data-v="${v}" ${done ? 'disabled' : ''}>${ico(ic, 2)}<span class="adx-vt">${tx}</span>${n ? `<i class="adx-vn">${n}</i>` : ''}</button>`;
+      const foot = free ? `<span class="mwait">${ck ? 'Mesma resposta: não precisa votar de novo' : `Já ${memo === 'ok' ? 'valeu' : 'foi anulada'} em outra rodada: não precisa votar`}</span>`
+        : mine ? `<span class="mwait">${grp.length > 1 ? 'Você escreveu igual: a mesa está votando' : 'É a sua resposta: a mesa está votando'}</span>`
+        : `<div class="adx-vbs ${done ? 'shut' : ''}">${vb('no', -1, 'down', 'Não vale', (m.bad || []).length)}${vb('yes', 1, 'up', 'Vale', (m.ok || []).length)}</div>`;
+      return `${adHead(esc(cat), sub)}<div class="mb adx-b"><div class="vprog" data-r="vp"><b style="width:${prog}%"></b></div>
+        <div class="adx-st">${adQueue(ci, grp, m)}
+          <div class="adx-cd">${card}</div>
+          <div class="adx-tl ${free ? 'off' : ''}" data-r="vb">${timer}<span class="adx-bar"><i class="adx-by" style="width:${(nOk / tot * 100).toFixed(1)}%"></i><i class="adx-bn" style="width:${(nNo / tot * 100).toFixed(1)}%"></i></span>
+            <span class="adx-tx">${nv === voters.length ? 'Todos votaram' : `${nv} de ${voters.length} votaram`}${away.length ? ` <em class="adx-aw">esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · a seta segue sem' : ''}</em>` : ''}</span></div></div>
+        ${adList(ci, rows)}</div>
+        <div class="mf adx-f" data-r="mf">${foot}</div>`;
     }
     const rows = res[G.ci] || [], ci = G.ci, cat = G.final[ci], ban = corrBan(ci); corrSeen();
     return `${mHead(esc(cat), `categoria ${ci + 1} de ${G.final.length} · letra ${G.letter}`)}<div class="mb">
@@ -5446,11 +5456,150 @@ function stopHTML(){
       ${end ? cerHTML(rows.map(x => ({id: x.id, s: x.t, v: `${x.t} pts`}))) + awardsHTML(stopAwards()) : ''}
       ${!end ? `<div class="rhint" style="margin:2px auto 10px">${host ? 'Confira o placar: ajuste pontos com − e +, revise a correção ou siga para a próxima letra.' : 'O anfitrião está conferindo o placar. A próxima letra sai em seguida.'}</div>` : ''}
       ${end ? '' : `<div class="stab">${rows.map((x, i) => { const mv = G.round > 1 && !end ? before.indexOf(x.id) - i : 0;
-        return `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" data-pv="${x.id}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end ? '' : `<small class="sr">+${x.r} nesta rodada${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>`}
+        return `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 ? 'lead' : ''}" data-pv="${x.id}" data-ap="${x.t}" style="--w:${(x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end ? '' : `<small class="sr">+${x.r} nesta rodada${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>`}
       ${host && !end ? `<div class="mgroup" style="margin-top:14px"><div class="mrow col"><span>Tempo da próxima rodada</span>${seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0')}</div>${G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}</div>` : ''}</div>
       <div class="mf">${host ? (end ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="restart">Nova partida</button>` : `<button class="nbtn press" data-m="back">Revisar</button><button class="nbtn press" data-m="finish">Encerrar</button><button class="nbtn pri press" data-m="next">Próxima letra</button>`) : `<span class="mwait">${end ? 'Boa partida!' : 'Aguardando o anfitrião'}</span>`}</div>`;
   }
   return '';
+}
+/* ---------- Adedonha: palco com a lista (votação uma resposta por vez) ----------
+   O cartão (stVtCard) e a contagem de pontos (vfxRun) são os mesmos no celular e no Telão. Aqui ficam o que está em volta:
+   a fila da mesa, a carta que vira, o carimbo com som, a moeda que vai até quem pontuou, os pontos que despencam de quem
+   perdeu e a carta que voa para "Já saíram". Os efeitos moram numa camada do body (.adx-ov), fora do que é redesenhado. */
+const ADX = {card:'', vk:'', rec:'', sum:'', snap:null};
+const adAv = (ids, max = 4) => `<span class="adx-avs">${ids.slice(0, max).map(id => avChip(id)).join('')}${ids.length > max ? `<b class="adx-more">+${ids.length - max}</b>` : ''}</span>`;
+/* a fila: quem respondeu nesta categoria, na ordem em que sai; depois quem ficou em branco. Com muita gente diminui e vira duas linhas */
+function adQueue(ci, grp, m){
+  const seq = G.seq.filter(x => x.ci === ci && !x.recap).map(x => x.id), ids = [...seq, ...voteCand().filter(id => !seq.includes(id))], n = ids.length, per = n > 12 ? Math.ceil(n / 2) : n;
+  const cur = Math.max(...grp.map(id => seq.indexOf(id)), -1), at = seq.indexOf(grp[0]);
+  return `<div class="adx-q" data-r="q" style="--per:${per}">${ids.map(id => { const i = seq.indexOf(id), y = (m.ok || []).includes(id), no = (m.bad || []).includes(id), c = grp.includes(id);
+    const past = i >= 0 && !c && (i < at || !!voteCanon(ci, id) && seq.indexOf(voteCanon(ci, id).split('|')[0]) < at);
+    return `<span class="adx-o ${c ? 'cur' : past ? 'done' : i < 0 ? 'blank' : ''} ${y ? 'y' : no ? 'n' : ''} ${gOnline(id) ? '' : 'away'}" data-ao="${esc(id)}">${avChip(id)}${y || no ? `<i class="adx-bg">${ico(y ? 'ok' : 'no', 3.4)}</i>` : ''}</span>`; }).join('')}</div>`;
+}
+/* "Já saíram": as respostas decididas desta categoria, a mais nova em cima */
+function adList(ci, rows){
+  const L = G.seq.slice(0, G.si).filter(x => x.ci === ci && !x.recap && !voteCanon(ci, x.id)).reverse();
+  const tot = G.seq.filter(x => x.ci === ci && !x.recap && !voteCanon(ci, x.id)).length;
+  return `<div class="adx-lh" data-r="lh"><span class="adx-lt">Já saíram</span><span class="adx-ln">${L.length} de ${tot}</span></div>
+    <div class="adx-ls" data-r="ls">${L.length ? L.map(x => { const r = rows.find(o => o.id === x.id) || {t:'', pts:0, st:'x'}, g = r.st === 'ok' ? voteGroup(ci, x.id) : [x.id, ...voteGroup(ci, x.id).filter(o => o !== x.id)], lost = r.st !== 'ok' || !r.pts;
+      return `<div class="adx-it ${r.st !== 'ok' ? 'no' : ''}" data-ai="${esc(x.id)}">${adAv(g)}<span class="adx-ix"><small class="adx-iw">${g.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}</small><b class="adx-ia">${esc(r.t)}</b></span><b class="adx-ip ${lost ? 'z' : ''}">${r.st !== 'ok' ? 'não vale' : r.zero && !r.pts ? 'já usada' : g.length > 1 ? `${r.pts} cada` : r.pts}</b></div>`; }).join('') : '<div class="adx-no">As respostas decididas ficam aqui.</div>'}</div>`;
+}
+function adHead(title, sub){
+  const host = NET.role === 'host', i = d => svg(`<path d="${d}"/>`, 2.2);
+  return `<div class="mh"><div class="mt"><b>${title}</b><span>${sub}</span></div>${host ? `<button class="icon-btn press" data-m="prevs" aria-label="Anterior" ${G.si ? '' : 'disabled'}>${i('M15 5l-7 7 7 7')}</button><button class="icon-btn press" data-m="nexts" aria-label="Próximo">${i('M9 5l7 7-7 7')}</button>` : ''}
+    <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
+}
+const adS = {
+  deal: () => flxSnd(() => noise({f:900, f2:2600, dur:.18, vol:.05, att:.05})),
+  flip: () => flxSnd(() => { noise({f:2400, f2:800, dur:.13, vol:.075, q:.8}); tone({f:520, f2:780, type:'triangle', dur:.1, vol:.03, delay:.05}); }),
+  vote: ok => flxSnd(() => tone({f: ok ? 660 : 330, type:'triangle', dur:.1, vol:.05})),
+  ok: () => flxSnd(() => { noise({f:3000, dur:.12, vol:.06}); tone({f:784, type:'triangle', dur:.12, vol:.07}); tone({f:1175, type:'triangle', dur:.22, vol:.06, delay:.09}); }),
+  no: () => flxSnd(() => { tone({f:150, f2:60, type:'sawtooth', dur:.32, vol:.09}); noise({f:300, ft:'lowpass', dur:.22, vol:.16}); }),
+  coin: k => flxSnd(() => tone({f: 1568 * Math.pow(1.06, Math.min(k, 6)), dur:.12, vol:.05})),
+  // perder: três notas que caem e o baque no chão
+  lose: () => flxSnd(() => { [392, 330, 247].forEach((f, i) => tone({f, f2:f * .9, type:'triangle', dur:.17, vol:.075, delay:i * .1})); tone({f:120, f2:52, dur:.24, vol:.14, delay:.38}); noise({f:420, ft:'lowpass', dur:.16, vol:.1, delay:.38}); }),
+  list: () => flxSnd(() => noise({f:1500, f2:500, ft:'lowpass', dur:.16, vol:.05})),
+};
+function adOv(){ let o = $('#adxOv'); if (!o){ o = document.createElement('div'); o.id = 'adxOv'; o.className = 'adx-ov'; document.body.appendChild(o); } return o; }
+const adC = e => { const r = e.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height}; };
+const adT = (x, y, k = 1, r = 0) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${k}) rotate(${r}deg)`;
+function adAdd(cls, html){ const e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; adOv().appendChild(e); return e; }
+function adPip(p, txt, K, cls){
+  const e = adAdd('adx-pip ' + (cls || ''), txt); e.style.fontSize = 13 * K + 'px'; const y = d => p.y + d * K;
+  e.animate([{opacity:0, transform:adT(p.x, y(0), .3), easing:'cubic-bezier(.2,1.5,.4,1)'}, {opacity:1, transform:adT(p.x, y(-20), 1.2), offset:.2, easing:'ease-out'}, {opacity:1, transform:adT(p.x, y(-22)), offset:.34}, {opacity:1, transform:adT(p.x, y(-24)), offset:.76, easing:'ease-in'}, {opacity:0, transform:adT(p.x, y(-32), .9)}], {duration:1250, fill:'both'}).onfinish = () => e.remove();
+}
+/* a moeda sai dos pontos num arco até o avatar */
+function adCoin(a, el, txt, K, k){
+  if (!el || !el.isConnected) return; const b = adC(el), c = adAdd('adx-coin'); c.style.width = c.style.height = 20 * K + 'px';
+  c.animate([{opacity:0, transform:adT(a.x, a.y, .3)}, {opacity:1, transform:adT(a.x, a.y - 14 * K, 1.15), offset:.18}, {opacity:1, transform:adT((a.x + b.x) / 2, Math.min(a.y, b.y) - 22 * K), offset:.55}, {opacity:1, transform:adT(b.x, b.y, .55)}], {duration:600, easing:'cubic-bezier(.45,0,.55,1)', fill:'both'}).onfinish = () => { c.remove(); if (!el.isConnected) return;
+    adPip(adC(el), txt, K); adS.coin(k); el.animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.28)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:520}); };
+}
+/* perda de pontos: o que saiu do número se solta, despenca girando e quebra; quem perdeu sente o baque */
+function adLose(num, n, K, who){
+  if (!num || !num.isConnected || !(n > 0)) return; const p = adC(num), fl = num.closest('.vtcard,.crow,.srow'), ln = !fl || !fl.classList.contains('vtcard'), g = (fl ? fl.getBoundingClientRect().bottom - p.y : 40 * K) - 13 * K, X = (ln ? 22 : num.offsetWidth / 2 + 12) * K, e = adAdd('adx-loss', `−${n}`); e.style.fontSize = 26 * K + 'px'; adS.lose();
+  e.animate([{opacity:0, transform:adT(p.x, p.y, .5), easing:'cubic-bezier(.2,1.4,.4,1)'}, {opacity:1, transform:adT(p.x + X, p.y - 14 * K, 1.35, -8), offset:.24, easing:'cubic-bezier(.6,0,.9,.55)'}, {opacity:1, transform:adT(p.x + X + 12 * K, p.y + g, 1, 24), offset:.62, easing:'ease-out'}, {opacity:1, transform:adT(p.x + X + 15 * K, p.y + g - 9 * K, 1, 30), offset:.72, easing:'ease-in'}, {opacity:0, transform:adT(p.x + X + 18 * K, p.y + g, .85, 36)}], {duration:920, fill:'both'}).onfinish = () => e.remove();
+  setTimeout(() => { for (let i = 0; i < 9; i++){ const d = adAdd('adx-shard'), s = (4 + Math.random() * 5) * K, dx = (Math.random() - .5) * 96 * K, up = (14 + Math.random() * 30) * K; d.style.width = d.style.height = s + 'px'; const x = p.x + X + 12 * K, y = p.y + g;
+    d.animate([{opacity:1, transform:adT(x, y), easing:'cubic-bezier(.2,.7,.5,1)'}, {opacity:1, transform:adT(x + dx * .6, y - up, 1, 90), offset:.45, easing:'cubic-bezier(.5,0,.9,.6)'}, {opacity:0, transform:adT(x + dx, y + 14 * K, .5, 200)}], {duration:460 + Math.random() * 200, fill:'both'}).onfinish = () => d.remove(); } }, 560);
+  (who || []).forEach(a => a && a.animate([{transform:'none'}, {transform:'translateY(3px) rotate(-9deg) scale(.9)', offset:.2}, {transform:'translateX(-3px) rotate(6deg) scale(.94)', offset:.42}, {transform:'translateX(3px) rotate(-4deg)', offset:.64}, {transform:'none'}], {duration:520, delay:480}));
+}
+/* veredito: som e gesto no tempo do carimbo, moeda ou queda no tempo da contagem (vfxRun usa os mesmos tempos) */
+function adVerdict(card, tv){
+  const vk = card.dataset.vk, kind = (vk || '').split('|').pop(); if (!kind || !card.classList.contains('live') || ADX.vk === vk) return; ADX.vk = vk; if (flxCalm()) return;
+  const el = -parseFloat(card.style.getPropertyValue('--el')) || 0, box = tv ? card.closest('.tvstp') : card.closest('.adx-st'); if (!box) return;
+  const K = tv ? (box.getBoundingClientRect().width / box.offsetWidth || 1) : 1, at = (ms, f) => { if (ms + 80 >= el) setTimeout(() => { if (card.isConnected && card.dataset.vk === vk) f(); }, Math.max(0, ms - el)); };
+  const num = () => card.querySelector('.vpts'), cnt = card.querySelector('.vcnt'), from = cnt ? +cnt.dataset.from : 0, to = cnt ? +cnt.dataset.to : 0;
+  const who = () => tv ? [...card.querySelectorAll('.vwho .mav,.vstack .mav')] : [...box.querySelectorAll('.adx-o.cur .mav')], good = kind !== 'no' && kind !== 'zero', me = !tv && !!box.querySelector(`.adx-o.cur[data-ao="${CSS.escape(myId())}"]`);
+  const buzz = p => { if (!tv && navigator.vibrate) try{ navigator.vibrate(p); }catch(_){} };
+  at(300, () => { const c = adC(card); if (good){ adS.ok(); adBits(c, K, kind === 'gold' ? ['#ffcf3f', '#ffe486', '#fff3d6'] : ['#3ddc84', '#a5f3c4', '#fff3d6', '#ffd27a']); buzz(22); }
+    else { adS.no(); buzz(70); (tv ? card : box).animate([{transform:'none'}, {transform:`translateX(-7px)`}, {transform:'translateX(6px)'}, {transform:'translateX(-4px)'}, {transform:'translateX(2px)'}, {transform:'none'}], {duration:380}); } });
+  if (kind === 'ok') at(980, () => { const w = who(), a = adC(num()); w.forEach((e, i) => setTimeout(() => adCoin(a, e, `+${to}`, K, i), i * Math.min(80, 420 / w.length))); });
+  else if (kind === 'no') at(1080, () => { adLose(num(), from, K, who()); if (me) buzz([60, 60, 90]); });
+  else if (kind === 'gold') at(4050, () => { const w = who()[0]; adCoin(adC(num()), w, `+${card.dataset.pts}`, K, 3); });
+  else { const n = Math.abs(from - to), end = 1350 + n * adStep(n); at(end, () => { adLose(num(), n, K, kind === 'zero' ? who() : []); if (me && kind === 'zero') buzz([60, 60, 90]); });
+    if (kind === 'split' && !tv) card.querySelectorAll('.vsa').forEach((x, i) => at(+x.dataset.at + 560, () => { const e = who()[i]; if (e) e.animate([{transform:'scale(1)'}, {transform:'scale(1.28)', offset:.4}, {transform:'scale(1)'}], {duration:420}); })); }
+}
+// a contagem que desce leva no máximo ~1,1 s, mesmo com resposta valendo 50
+const adStep = n => Math.min(110, 1100 / Math.max(1, n));
+function adBits(c, K, cols){
+  for (let i = 0; i < 18; i++){ const b = adAdd('adx-bit'), a = Math.random() * 6.28, d = (50 + Math.random() * 90) * K; b.style.cssText = `width:${7 * K}px;height:${9 * K}px;background:${cols[i % cols.length]}`;
+    b.animate([{opacity:1, transform:adT(c.x, c.y, .4)}, {opacity:1, transform:adT(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d * .7 - 26 * K, 1, 300), offset:.6}, {opacity:0, transform:adT(c.x + Math.cos(a) * d * 1.1, c.y + Math.sin(a) * d * .7 + 46 * K, .8, 620)}], {duration:950 + Math.random() * 400, easing:'cubic-bezier(.15,.7,.4,1)', fill:'both'}).onfinish = () => b.remove(); }
+}
+/* a carta chega virada, com o nome de quem respondeu, e vira em duas metades */
+function adFlipIn(card, delay, tv){
+  const box = card.parentNode, it = G.seq[G.si], g = voteGroup(it.ci, it.id), bk = document.createElement('div'); bk.className = 'adx-bk'; bk.style.height = card.offsetHeight + 'px';
+  bk.innerHTML = `${adAv(g, 5)}<b class="adx-bt">${g.length > 1 ? `${g.length} respostas iguais` : g[0] === myId() ? 'Sua resposta' : 'Resposta de ' + esc(gName(g[0]))}</b>`; box.appendChild(bk);
+  const t1 = delay + 330 + 330; setTimeout(adS.deal, delay);
+  bk.animate([{opacity:0, transform:'translateX(105%) rotate(6deg)'}, {opacity:1, transform:'none'}], {duration:330, delay, easing:'cubic-bezier(.2,1.1,.3,1)', fill:'backwards'});
+  bk.animate([{transform:'rotateY(0)'}, {transform:'rotateY(90deg)'}], {duration:170, delay:t1, easing:'ease-in', fill:'forwards'}).onfinish = () => { bk.remove(); if (card.isConnected) adS.flip(); };
+  const N = t1 + 170 + 340; card.animate([{opacity:0, transform:'rotateY(-90deg)'}, {opacity:0, transform:'rotateY(-90deg)', offset:(t1 + 169) / N}, {opacity:1, transform:'rotateY(-90deg)', offset:(t1 + 170) / N, easing:'ease-out'}, {opacity:1, transform:'rotateY(10deg) scale(1.03)', offset:(t1 + 170 + 210) / N, easing:'ease-in-out'}, {opacity:1, transform:'none'}], {duration:N, fill:'backwards'});
+}
+const adRows = () => { const m = new Map(); modeEl.querySelectorAll('[data-ai],[data-ac],.stab .srow[data-pv]').forEach(e => m.set(e.dataset.ai || e.dataset.ac || e.dataset.pv, {y: e.getBoundingClientRect().top, p: e.dataset.ap})); return m; };
+/* antes de refazer a tela: onde estavam a carta e as linhas */
+function adPre(){
+  ADX.snap = null; if (!G || G.mode !== 'stop' || (G.phase !== 'review' && G.phase !== 'summary') || modeEl.hidden || flxCalm()) return;
+  const c = modeEl.querySelector('.adx-st .vtcard'), w = c && c.querySelector('.vans');
+  ADX.snap = {rows: adRows(), key: ADX.at, fly: c && {r: c.getBoundingClientRect(), t: w ? w.textContent : '', no: /v-no|v-zero/.test(c.className), id: ADX.id, si: ADX.si, ci: ADX.ci}};
+}
+function adAfter(){
+  const s = ADX.snap, was = ADX.at; ADX.snap = null; ADX.at = G.phase + '|' + G.round + '|' + (G.seq ? 's' : G.ci) + '|' + ((G.seq && G.seq[G.si] || {}).ci);
+  if (G.phase !== 'review' && G.phase !== 'summary'){ ADX.card = ''; return; }
+  if (flxCalm()) return;
+  const same = s && s.key === ADX.at && was === ADX.at, it = G.phase === 'review' && G.seq && G.seq[G.si], card = modeEl.querySelector('.adx-st .vtcard');
+  // linhas que mudaram de lugar deslizam; pontos que mudaram na conferência ou no placar caem ou saltam
+  const slide = (e, dy) => e.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:400, easing:'cubic-bezier(.3,.9,.3,1)'});
+  if (same) modeEl.querySelectorAll('[data-ai],[data-ac],.stab .srow[data-pv]').forEach(e => { const o = s.rows.get(e.dataset.ai || e.dataset.ac || e.dataset.pv); if (!o) return; const dy = o.y - e.getBoundingClientRect().top; const mv = Math.abs(dy) > 2 && Math.abs(dy) < 900; if (mv) slide(e, dy);
+    const d = +e.dataset.ap - +o.p; if (!d || e.dataset.ap == null || o.p == null) return;
+    setTimeout(() => { if (!e.isConnected) return; const n = e.querySelector('.cpt,.st'), av = e.querySelector('.mav'); if (d < 0) adLose(n, -d, .8, [av]); else { adPip(adC(n), `+${d}`, 1); adS.coin(0); n.animate([{transform:'none'}, {transform:'scale(1.35)', offset:.4}, {transform:'none'}], {duration:380, easing:'ease-out'}); } }, mv ? 380 : 0); });
+  if (it && !it.recap && card){
+    const key = `${G.gid}|${G.round}|${G.si}`, next = ADX.card !== key; ADX.card = key;
+    if (next){ let d = stopFx.hidden ? 0 : 340; const f = s && s.fly;
+      if (f && f.ci === it.ci && f.si < G.si){ adFly(f); d = 200; }
+      if (!card.classList.contains('live') && !card.classList.contains('still')) adFlipIn(card, d); else card.animate([{opacity:0, transform:'translateX(60%) rotate(4deg)'}, {opacity:1, transform:'none'}], {duration:340, delay:d, easing:'cubic-bezier(.2,1.1,.3,1)', fill:'backwards'}); }
+    ADX.id = it.id; ADX.si = G.si; ADX.ci = it.ci; adVerdict(card, false); return;
+  }
+  ADX.card = '';
+  const rise = (e, i) => e.animate([{opacity:0, transform:'translateY(30px) scale(.95)', easing:'cubic-bezier(.2,.8,.4,1)'}, {opacity:1, transform:'translateY(-3px) scale(1.01)', offset:.7, easing:'ease-out'}, {opacity:1, transform:'none'}], {duration:420, delay:Math.min(i, 10) * 50, fill:'backwards'});
+  if (G.phase === 'review'){ const k = `${G.gid}|${G.round}|${G.seq ? G.si : 'c' + G.ci}`; if (ADX.rec !== k){ ADX.rec = k; adS.list(); modeEl.querySelectorAll('.rlist > .crow').forEach(rise); } return; }
+  // placar da rodada: entra na ordem de antes, os pontos contam e só então as linhas trocam de lugar
+  const k = `${G.gid}|${G.round}`; if (ADX.sum === k) return; ADX.sum = k;
+  const L = [...modeEl.querySelectorAll('.stab .srow[data-pv]')], p = L.map(e => +(e.querySelector('.st').dataset.from || 0)), ord = L.map((_, i) => i).sort((a, b) => p[b] - p[a] || a - b), tops = L.map(e => e.offsetTop), T = 1350 + Math.min(L.length, 10) * 60, N = T + 620;
+  const first = !p.some(Boolean); if (!first && ord.some((x, i) => x !== i)) setTimeout(() => { if (G && G.phase === 'summary') flxSnd(() => noise({f:700, f2:1900, dur:.3, vol:.04, att:.12})); }, T);
+  L.forEach((e, i) => { const at = first ? i : ord.indexOf(i), dy = tops[at] - tops[i], z = dy > 0 ? 3 : 1;
+    e.animate([{opacity:0, transform:`translateY(${dy + 22}px) scale(.94)`, zIndex:z, easing:'cubic-bezier(.2,1.3,.4,1)'}, {opacity:1, transform:`translateY(${dy}px)`, zIndex:z, offset:380 / N}, {opacity:1, transform:`translateY(${dy}px)`, zIndex:z, offset:T / N, easing:'cubic-bezier(.45,0,.3,1)'}, {opacity:1, transform:`translateY(${dy / 2}px) scale(${dy > 0 ? 1.04 : dy < 0 ? .97 : 1})`, zIndex:z, offset:(T + 300) / N, easing:'cubic-bezier(.3,0,.3,1)'}, {opacity:1, transform:'none', zIndex:z}], {duration:N, delay:at * 45, fill:'backwards'}); });
+}
+/* a carta decidida encolhe e voa até o lugar dela na lista, que já está aberto */
+function adFly(f){
+  const e = modeEl.querySelector(`[data-ai="${CSS.escape(f.id)}"]`); if (!e) return; const b = e.getBoundingClientRect(), a = f.r, foot = modeEl.querySelector('.mf'), by = foot ? Math.min(b.top, foot.getBoundingClientRect().top - b.height) : b.top, c = adAdd('adx-fly' + (f.no ? ' no' : ''), esc(f.t));
+  c.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`; e.style.opacity = 0;
+  c.animate([{transform:'none', opacity:1}, {transform:`translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${by + b.height / 2 - a.top - a.height / 2}px) scale(${(b.width / a.width).toFixed(3)},${(b.height / a.height).toFixed(3)})`, opacity:.25}], {duration:400, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
+  setTimeout(() => { c.remove(); const x = modeEl.querySelector(`[data-ai="${CSS.escape(f.id)}"]`); if (!x) return; x.style.opacity = ''; adS.list(); x.animate([{transform:'scale(1.04)'}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)'}); }, 390);
+}
+/* voto dado: o botão salta e solta uma onda e faíscas da cor dele */
+function adPress(b, ok){
+  adS.vote(ok); b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'}); if (flxCalm()) return;
+  const c = adC(b), w = adAdd('adx-wave' + (ok ? '' : ' no')); w.style.width = c.w + 'px'; w.style.height = c.h + 'px';
+  w.animate([{opacity:.9, transform:adT(c.x, c.y)}, {opacity:0, transform:adT(c.x, c.y) + ' scale(1.16,1.5)'}], {duration:520, easing:'ease-out', fill:'both'}).onfinish = () => w.remove();
+  for (let i = 0; i < 10; i++){ const p = adAdd('adx-sp' + (ok ? '' : ' no')), t = Math.PI * i / 5 + Math.random() * .3; p.animate([{opacity:1, transform:adT(c.x + Math.cos(t) * c.w * .3, c.y + Math.sin(t) * c.h * .3)}, {opacity:0, transform:adT(c.x + Math.cos(t) * (c.w * .5 + 18), c.y + Math.sin(t) * (c.h * .5 + 16), .3)}], {duration:560, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'}).onfinish = () => p.remove(); }
 }
 function stopPlayStatus(){
   const filled = G.final.filter((_, i) => String(MV.ans[i] || '').trim()).length, all = filled === G.final.length;
@@ -6124,7 +6273,7 @@ function vfxRun(root){
   const from = +c.dataset.from, to = +c.dataset.to, split = c.classList.contains('split'), no = c.classList.contains('no'), n = Math.abs(to - from), box = c.closest('.vpts');
   if (!n) return;
   // anulada: desce logo depois do carimbo, depressa; as outras esperam o carimbo ir para o canto
-  const step = no ? Math.max(40, 560 / n) : 110, t0 = performance.now() - el + (no ? 620 : 1350);
+  const step = no ? 560 / n : adStep(n), t0 = performance.now() - el + (no ? 620 : 1350);
   const HOP = no ? [{transform: 'none'}, {transform: 'translateX(-3px)', offset: .3}, {transform: 'translateX(3px)', offset: .7}, {transform: 'none'}] : [{transform: 'none'}, {transform: 'translateY(-7px) scale(1.12)', offset: .45}, {transform: 'none'}];
   let shown = -1;
   const tick = now => {
@@ -6164,6 +6313,7 @@ function afterMode(){
   if (G.mode === 'senha') ssAfter();
   loungeSync();
   if (G.mode === 'fluxo') flxAfter();
+  if (G.mode === 'stop') adAfter();
   modeEl.querySelectorAll('[data-count]').forEach((el, i) => {
     const to = +el.dataset.count, from = +el.dataset.from, t0 = performance.now() + 250 + i * 90;
     if (to === from || modeEl.classList.contains('same')){ el.textContent = to; return; }
@@ -6217,7 +6367,7 @@ modeEl.addEventListener('click', e => {
   if (d.bad){ act({t:'bad', k: d.bad}); return; }
   if (d.idea){ act({t:'catAdd', name: d.idea}); return; }
   if (d.m === 'ideas'){ MV.ideaSeed = Math.floor(Math.random() * 1000); renderMode(); return; }
-  if (d.vote){ if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} act({t:'vote', k: d.vote, v: +d.v}); return; }
+  if (d.vote){ adPress(t, +d.v > 0); if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} act({t:'vote', k: d.vote, v: +d.v}); return; }
   if (d.radj){ act({t:'radj', id: d.radj, d: +d.d}); return; }
   if (d.ov){ const u = G.cfg.uniq, r = G.cfg.rep, seq = ['a', String(u), String(r), '0'].filter((x, i, a) => a.indexOf(x) === i);
     const nx = seq[(seq.indexOf(d.cur) + 1) % seq.length]; act({t:'ov', k: d.ov, v: nx === 'a' ? null : +nx}); return; }
@@ -7597,12 +7747,13 @@ function tvStopReview(){
   const before = G.seq.slice(0, G.si).filter(x => x.ci === ci && !x.recap);
   const port = innerHeight > innerWidth * 1.05;
   const S = tvStage(), k = Math.max(.3, Math.min((S.h * (port ? .55 : .92)) / TV_STH, (S.w * (port ? 1 : .52)) / TV_STW)).toFixed(3);
-  const vrow = (l, c, lb) => `<div class="tvsv-v ${c}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
+  TV.stCard = V.card;
+  const vrow = (l, c, lb) => `<div class="tvsv-v ${c}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av" style="--n:${Math.max(2, l.length)}">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
   const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i>${esc(rr.t || '–')}</i><b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).reverse().join('');
   const info = ck || memo ? `<div class="tvsv-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
   return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'sc-vote', sm:true, h:`
     <div class="tvsv ${port ? 'port' : ''}" data-k="sv">
-      <div class="tvstp-box" data-k="b${G.si}-${esc(vk)}" data-keep style="--tvk:${k};width:${(TV_STW * k).toFixed(0)}px;height:${(TV_STH * k).toFixed(0)}px"><div class="tvstp">${V.card}</div></div>
+      <div class="tvstp-box" data-k="stg" data-keep style="--tvk:${k};width:${(TV_STW * k).toFixed(0)}px;height:${(TV_STH * k).toFixed(0)}px"><div class="tvstp"></div></div>
       <div class="tvsv-r" data-k="r">
         ${ck || memo ? info : `<div class="tvsv-votes" data-k="vt">${vrow(m.ok || [], 'ok', 'Vale')}${vrow(m.bad || [], 'no', 'Não vale')}</div>`}
         <div class="tvsv-hl" data-k="hl"><span>Já votadas</span><span>${before.length}</span></div>
@@ -7618,8 +7769,15 @@ function tvStopPost(root){
   } else if (!stopFx.hidden) stopFxHide();
   const p = root.querySelector('.tvstp');
   if (!p || !G || G.mode !== 'stop' || G.phase !== 'review'){ if (!root.querySelector('.tvcxp')) FXK = 1; return; }
+  const h = TV.stCard || '', sg = (/data-sig="([^"]*)"/.exec(h) || [])[1];
+  if (p._sg !== sg){ const sk = `${G.round}|${G.si}`, first = p._sk !== sk, old = p.querySelector('.vtcard'); p._sg = sg; p._sk = sk;
+    // resposta nova: a carta decidida sai na direção da lista enquanto a próxima chega virada
+    if (first && old && !flxCalm()){ const a = old.getBoundingClientRect(), g = old.cloneNode(true), f = adAdd('adx-tvout'), z = a.width / old.offsetWidth, up = innerHeight > innerWidth * 1.05; g.classList.remove('live'); g.classList.add('still'); f.appendChild(g);
+      f.style.cssText = `left:${a.left}px;top:${a.top}px;width:${old.offsetWidth}px;height:${old.offsetHeight}px;transform:scale(${z})`; adS.list();
+      f.animate([{transform:`scale(${z})`, opacity:1}, {transform:`translate(${up ? 0 : a.width * .8}px,${up ? a.height * .9 : a.height * .2}px) scale(${z * .35})`, opacity:0}], {duration:380, easing:'cubic-bezier(.5,0,.4,1)', fill:'forwards'}).onfinish = () => f.remove(); }
+    p.innerHTML = h; const c = p.firstElementChild; if (first && !flxCalm() && !/ (live|still|settled) /.test(' ' + c.className + ' ')) adFlipIn(c, 180, true); }
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
-  try{ vfxRun(p); }catch(e){ nlog('tv-st', String(e && e.message)); }
+  try{ vfxRun(p); adVerdict(p.firstElementChild, true); }catch(e){ nlog('tv-st', String(e && e.message)); }
 }
 /* cartões das respostas na TV: a letra diminui até a lista caber embaixo do palco */
 function flxTvFit(cur){
@@ -11561,7 +11719,7 @@ function labHTML(){
     <div class="sec"><div class="sec-t">Animações da Adedonha</div>
     ${fsub('Sorteia uma letra numa partida de mentira, no estilo escolhido. O sorteio pode enganar no final, então repita para ver as variações.')}
     <div class="labl">Sorteio da letra</div>${sg('ds', DRAW_ST, L.ds)}
-    <div class="labg">${b('go', 'letter', 'Sortear letra', true)}${b('go', 'stopend', 'Fim de jogo')}</div></div>
+    <div class="labg">${b('go', 'letter', 'Sortear letra', true)}${b('go', 'adok', 'Vale')}${b('go', 'adno', 'Não vale')}${b('go', 'adsame', 'Respostas iguais')}${b('go', 'stopend', 'Fim de jogo')}</div></div>
     <div class="sec"><div class="sec-t">Animações do Segue o Fluxo</div>
     ${fsub('Monta a conferência de uma rodada de mentira com a mesa do tamanho escolhido acima.')}
     <div class="labg">${b('go', 'flflow', 'Achou o fluxo', true)}${b('go', 'flall', 'Mesa afinada')}${b('go', 'flnone', 'Sem fluxo')}${b('go', 'flbreak', 'Intervalo')}</div></div>
@@ -11612,6 +11770,16 @@ async function labRun(what){
       const ids = gAll(); ids.forEach((id, i) => { G.totals[id] = [58, 47, 47, 31, 22, 15, 9, 4][i] || 2; });
       G.round = 3; G.phase = 'end'; G.v0 = Date.now(); gPush(); return;
     }
+    if (/^ad(ok|no|same)$/.test(what)){
+      // Adedonha: uma resposta decidida pela mesa, com a letra e as respostas já prontas
+      if (TM.run) stopTimer(); startMode('stop'); Object.assign(G.cfg, {review:'player', ncat:3, time:0, rep:5, uniq:10}); act({t:'start'}); await W(300);
+      const L3 = ['Banana', 'Bolacha', 'Beterraba', 'Brócolis', 'Bolo', 'Batata', 'Bife', 'Baunilha'];
+      G.letter = 'B'; G.ans = {}; gAll().forEach((id, i) => { G.ans[id] = {0: what === 'adsame' ? (i % 2 ? 'Banana' : 'Bolacha') : L3[i % 8] + (i > 7 ? ' ' + i : ''), 1:'Bola ' + i, 2:'Bia ' + i}; }); MV.ans = G.ans[myId()];
+      Object.assign(G, {phase:'review', ci:0, si:0, marks:{}, links:{}, vdone:{}, porder: reviewOrder()}); G.seq = voteSeq(); gPush(); await W(1700);
+      const it = G.seq && G.seq[G.si]; if (!it) return; const v = what === 'adno' ? -1 : 1, k = it.id + '|' + it.ci;
+      for (const id of gAll()){ if (G.si) break; if (voteExcl(it.ci, it.id).includes(id)) continue; gameAct(id, {t:'vote', k, v}); await W(90); }
+      return;
+    }
     const ready = G && G.mode === 'con' && G.phase === 'reveal';
     if (what === 'write'){
       if (!G || G.mode !== 'con') startMode('con');
@@ -11660,7 +11828,7 @@ function labBar(){
     <div class="lb-r lb-go"><button class="pri" data-lg="flflow">Fluxo</button><button data-lg="flall">Todos iguais</button><button data-lg="flnone">Sem fluxo</button><button data-lg="flbreak">Intervalo</button></div>`; return; }
   if (!MV.labMin && G.mode === 'stop'){ el.className = '';
     el.innerHTML = `<div class="lb-r">${DRAW_ST.map(([v, l]) => `<button class="${L.ds === v ? 'lb-fx' : ''}" data-lx="ds" data-v="${v}">${l.replace("-", "\u2011")}</button>`).join('')}<button data-lx="min" aria-label="Recolher">${ico('chev')}</button><button data-lx="off" aria-label="Fechar">${ico('no')}</button></div>
-    <div class="lb-r lb-go"><button class="pri" data-lg="letter">Sortear letra</button><button data-lg="stopend">Fim de jogo</button></div>`; return; }
+    <div class="lb-r lb-go"><button class="pri" data-lg="letter">Sortear letra</button><button data-lg="adok">Vale</button><button data-lg="adno">Não vale</button><button data-lg="adsame">Iguais</button><button data-lg="stopend">Fim de jogo</button></div>`; return; }
   el.innerHTML = MV.labMin ? `<button data-lx="min">Lab</button>` : `<div class="lb-r"><button class="lb-fx" data-lx="fx">${L.fx === 'enc' ? 'Encontro' : 'Leque'}</button>
     <span class="lb-st"><button data-lx="p" data-d="-1">−</button><em>mesa ${L.p}</em><button data-lx="p" data-d="1">+</button></span>
     <span class="lb-st"><button data-lx="n" data-d="-1">−</button><em>iguais ${L.n}</em><button data-lx="n" data-d="1">+</button></span>
