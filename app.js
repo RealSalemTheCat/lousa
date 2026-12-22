@@ -2466,7 +2466,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 148')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 149')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4232,7 +4232,8 @@ function cxOneShow(dir){
 }
 /* teclado aberto: o cartão ocupa a altura toda até o teclado (a caixa de texto fica logo acima dele) e os conceitos
    crescem ou encolhem de forma contínua para caber. "Um par por vez" usa --cs (ícone 48·s, rótulo 14+8·s, gaps 8·s);
-   "em cartas" usa --hh/--hw (altura e largura da carta) e --hz (letra e ícone) */
+   "em cartas" usa --hh/--hw (altura e largura da carta) e --hz (letra e ícone).
+   Teclado fechado: a lista dos 10 pares fica inteira e o par cresce só com o que sobra (nunca menor que o tamanho normal) */
 // largura do conceito mais comprido da rodada, por px de letra (com o símbolo do modo daltonismo, se estiver ligado)
 let cxCv = null;
 function cxWordW(){
@@ -4252,32 +4253,28 @@ function cxFit(){
   const card = $('#cxCard'), one = $('#cxOne'); if (!card || !one) return;
   let s = 1, noq = false, row = false;
   const kbo = modeEl.classList.contains('kbo'), px = (el, ...k) => { const c = getComputedStyle(el); return k.reduce((t, x) => t + parseFloat(c[x]), 0); };
-  // altura que sobra para o cartão abaixo dos pontinhos
-  const d = $('#cxDots'), A = kbo ? one.clientHeight - px(one, 'paddingTop', 'paddingBottom') - d.offsetHeight - px(d, 'marginTop', 'marginBottom') : 0;
+  // altura que sobra para o cartão, descontados os pontinhos e (com o teclado fechado) a lista dos pares
+  const A = one.clientHeight - px(one, 'paddingTop', 'paddingBottom') - [...one.children].filter(el => el !== card && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + px(el, 'marginTop', 'marginBottom'), 0);
   if (card.classList.contains('hand')){
     // cartas: em pé, do tamanho que couber; só deitam (faixas) quando em pé ficariam baixas demais
     let flat = false, v = ['', '', ''];
-    if (kbo){
-      const gap = px(card, 'rowGap'), D = A - px(card, 'paddingTop') - [...card.children].filter(el => el.id !== 'cxFq' && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + gap, 0) - 16;
-      const w0 = Math.min(140, innerWidth * .4), wm = Math.max(w0, Math.min(190, (innerWidth - 56) / 2));
-      flat = D < 132;
-      if (flat) v = [Math.max(72, Math.min(100, D)) + 'px', '', ''];
-      else { const w = Math.max(w0, Math.min(wm, D / 1.2)), h = Math.min(D, w * 1.4); v = [Math.round(h) + 'px', Math.round(w) + 'px', (w / w0).toFixed(3)]; }
-    }
+    const gap = px(card, 'rowGap'), D = A - px(card, 'paddingTop') - [...card.children].filter(el => el.id !== 'cxFq' && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + gap, 0) - 16;
+    const w0 = Math.min(140, innerWidth * .4), wm = Math.max(w0, Math.min(190, (innerWidth - 56) / 2));
+    flat = kbo && D < 132;
+    if (flat) v = [Math.max(72, Math.min(100, D)) + 'px', '', ''];
+    else if (kbo || D > 162){ const w = Math.max(w0, Math.min(wm, D / 1.2)), h = Math.min(D, w * 1.4); v = [Math.round(h) + 'px', Math.round(w) + 'px', (w / w0).toFixed(3)]; }
     ['--hh', '--hw', '--hz'].forEach((k, i) => { if (card.style.getPropertyValue(k) !== v[i]) v[i] ? card.style.setProperty(k, v[i]) : card.style.removeProperty(k); });
     card.classList.toggle('flat', flat); return;
   }
-  if (kbo){
-    const pad = px(card, 'paddingTop', 'paddingBottom') + 2;
-    const fixed = pad + [...card.children].filter(el => el.id !== 'cxFq' && !el.classList.contains('cxq') && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + 10, 0);
-    const wide = innerWidth >= 560, fq = k => wide ? Math.max(48 * k, (14 + 8 * k) * 1.25) : 96 * k + 16 * k + (14 + 8 * k);
-    // teto: o conceito mais comprido da rodada cabe na largura (assim o tamanho é o mesmo em todos os pares)
-    const top = wide ? 1 : Math.max(1, Math.min(1.7, (card.clientWidth - px(card, 'paddingLeft', 'paddingRight') - 10 - 14 * cxWordW()) / (52 + 8 * cxWordW())));
-    const fit = q => { const R = A - fixed - q; if (fq(top) <= R) return top; let lo = .45, hi = top; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= R) lo = m; else hi = m; } return lo; };
-    // a pergunta é o que menos importa: some primeiro (com transição), e só então os ícones encolhem
-    s = fit(28); if (s < 1){ noq = true; s = Math.min(1, fit(0)); }
-    if (!wide && fq(s) > A - fixed){ row = true; s = Math.max(.45, Math.min(1, (A - fixed - 14) / 48)); }
-  }
+  const pad = px(card, 'paddingTop', 'paddingBottom') + 2;
+  const fixed = pad + [...card.children].filter(el => el.id !== 'cxFq' && !el.classList.contains('cxq') && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + 10, 0);
+  const wide = innerWidth >= 560, fq = k => wide ? Math.max(48 * k, (14 + 8 * k) * 1.25) : 96 * k + 16 * k + (14 + 8 * k);
+  // teto: o conceito mais comprido da rodada cabe na largura (assim o tamanho é o mesmo em todos os pares)
+  const top = wide ? 1 : Math.max(1, Math.min(1.7, (card.clientWidth - px(card, 'paddingLeft', 'paddingRight') - 10 - 14 * cxWordW()) / (52 + 8 * cxWordW())));
+  const fit = q => { const R = A - fixed - q; if (fq(top) <= R) return top; let lo = .45, hi = top; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= R) lo = m; else hi = m; } return lo; };
+  // a pergunta é o que menos importa: some primeiro (com transição), e só então os ícones encolhem
+  s = fit(28); if (!kbo) s = Math.max(1, s); else if (s < 1){ noq = true; s = Math.min(1, fit(0)); }
+  if (kbo && !wide && fq(s) > A - fixed){ row = true; s = Math.max(.45, Math.min(1, (A - fixed - 14) / 48)); }
   s = Math.round(s * 100) / 100;
   if (card.style.getPropertyValue('--cs') !== String(s)) card.style.setProperty('--cs', s);
   card.classList.toggle('noq', noq); card.classList.toggle('row', row);
