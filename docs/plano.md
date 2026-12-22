@@ -175,10 +175,14 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    Contra toque acidental, os botões só valem depois de encher (1,5 s contado em cada celular), o toque precisa começar com eles ligados,
    o prazo de 10 s começa aí e dá para trocar o voto até o fim. `tests/ss-contesta.js` confere.
 4. **Feito, falta conferir no aparelho.** Fim da vez com a trilha da vez (escolha do dono), no celular e no Telão: uma casa por palavra e os pontos subindo.
-5. **Espera a escolha do dono** (`mockups/super-senha-polimento.html`, segunda rodada): sorteio das equipes (cartas na mesa, carta a carta ou globo),
-   tempo que entra e sai (rastro de luz, relógio no comando ou pavio) e quem dá a dica a quem (conversa ou cartas de papel).
-6. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
-   chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
+5. **Feito, falta conferir no aparelho.** Celular pequeno sem botão nem nome cortado; placar que entra na ordem de antes, soma e troca as linhas de lugar;
+   corrigir uma palavra de uma vez antiga, no placar; momento próprio para a chegada da encomenda; "Na mesa" continua como lugar neutro, mais baixa quando vazia;
+   quem entra na sala com as equipes abertas vai para "Na mesa"; arraste interrompido não deixa cópia na tela. `tests/ss-mesa.js` confere.
+6. **Feito, falta conferir no aparelho.** Palavras banidas (`mockups/super-senha-banir.html`): marcar na lista, no Fim da vez e no placar; mais da metade
+   da mesa bane, o anfitrião bane na hora; a lista fica no aparelho do anfitrião, com janela para buscar e devolver.
+7. **Falta fazer** (escolhas do dono em `mockups/super-senha-polimento.html`): quem dá a dica em forma de conversa, adaptada às regras; tempo que entra e sai
+   com o relógio no comando e rastro de luz. Sorteio das equipes: espera ele dizer onde entra cada animação.
+8. Mover alguém de equipe com um toque (além de arrastar): espera o gesto único da frente "juntar, separar e mover".
 
 ## 5. Pendências antigas
 
