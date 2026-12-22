@@ -3722,6 +3722,255 @@ function fluxoAfterReveal(list){
   G.groups = fluxoGroups(list); G.fov = {}; G.phase = 'judge'; gPush();
 }
 
+/* ---------- Segue o Fluxo: a correnteza (mesmo palco no celular e no Telão) ----------
+   O HTML traz sempre o estado final. Na primeira vez que a rodada aparece, flxRun esconde a lista (classe flx-on na raiz),
+   põe uma camada por cima (.flx-fx) e conta a história: as respostas caem na água, as iguais se puxam e viram o fluxo,
+   e o peixe pula do cardume em quem ficou de fora. Tudo é WAAPI + flxAt; flxEnd corta em qualquer ponto e deixa o final. */
+const FLX = {on:null, seen:new Set(), pend:false, snap:null};
+const flxCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flxKey = () => `${G.gid || 0}|${G.round}`;
+const flxSig = () => JSON.stringify([G.phase, G.round, G.groups, G.fov]);
+function flxChars(s){ try{ if (window.Intl && Intl.Segmenter) return [...new Intl.Segmenter('pt', {granularity:'grapheme'}).segment(s)].map(x => x.segment); }catch(_){} return Array.from(s); }
+/* a palavra do fluxo, letra a letra; o tamanho sai da palavra mais longa (nunca quebra no meio) e do texto todo */
+function flxWord(t, cls){
+  const ws = String(t || '').trim().split(/\s+/).map(flxChars), long = Math.max(4, ...ws.map(w => w.length)), all = ws.reduce((a, w) => a + w.length + 1, 0);
+  return `<b class="flx-w ${cls || ''}" style="--flx-l:${long};--flx-s:${all > 60 ? .5 : all > 34 ? .62 : all > 20 ? .8 : 1}" aria-label="${esc(t)}">${ws.map(w => `<span class="flx-wd">${w.map(c => `<i class="flx-l">${esc(c)}</i>`).join('')}</span>`).join(' ')}</b>`;
+}
+const FLX_WAVE = '<svg class="flx-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path class="flx-wv1" d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 T500 34 T600 34 T700 34 T800 34 V60 H0z"/><path class="flx-wv2" d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 T500 42 T600 42 T700 42 T800 42 V60 H0z"/></svg>';
+function flxStage(av){
+  const flow = fluxoFlow(), f = fluxoFish(), all = gAll(), fg = flow >= 0 ? G.groups[flow] : null, out = all.reduce((t, id) => t + (f[id] || 0), 0);
+  const why = !G.groups.length ? 'Ninguém respondeu nesta rodada.' : G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.';
+  return `<div class="flx-st ${fg ? 'ok' : 'none'}"><div class="flx-clip">${FLX_WAVE}</div>
+    <div class="flx-hero"><small class="flx-k">${fg ? 'O fluxo foi' : `Rodada ${G.round}`}</small>${fg ? flxWord(fg.label) : flxWord('Sem fluxo!', 'no')}
+      <span class="flx-n">${fg ? (fg.ids.length === all.length ? '<b class="flx-nb">Mesa afinada!</b> Todo mundo pensou igual' : `<b class="flx-nb">${fg.ids.length}</b> de ${all.length} seguiram o fluxo`) : `${why} ${G.cfg.tie === 'all' ? 'Todos levam 1 peixe.' : 'Ninguém leva peixe.'}`}</span>
+      <div class="flx-av ${fg && fg.ids.length > 8 ? 'many' : ''}">${fg ? fg.ids.map(id => `<span class="flx-a" data-fa="${esc(id)}">${av(id)}</span>`).join('') : ''}</div></div>
+    <div class="flx-pool">${svg(FISH, 1.8)}<span class="flx-pt">${out ? `<b class="flx-nb">${out}</b> ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume` : 'Nenhum peixe sai do cardume'}</span></div></div>`;
+}
+/* sons: no Telão só depois que alguém liberou o som da TV */
+const flxSnd = f => { if (TV.on ? TV.snd : !S.g.mute){ if (ac()) try{ f(); }catch(_){} } };
+const flxS = {
+  drop: k => flxSnd(() => tone({f: 250 + (k % 5) * 38, f2: 640 + (k % 5) * 70, dur:.075, vol:.055})),
+  pull: () => flxSnd(() => { noise({f:260, f2:1700, ft:'lowpass', dur:.62, vol:.075, att:.4}); tone({f:170, f2:400, dur:.6, vol:.045, att:.35}); }),
+  join: () => flxSnd(() => { noise({f:1500, f2:260, ft:'lowpass', dur:.5, vol:.13}); tone({f:120, f2:62, dur:.24, vol:.16});
+    [0, 1, 2, 3, 4, 5].forEach(i => tone({f: 330 + i * 80, f2: 860 + i * 150, dur:.06, vol:.05, delay:.06 + i * .055}));
+    [523, 659, 784, 1047].forEach((f, i) => tone({f, type:'triangle', dur:.34, vol:.085, delay:.12 + i * .08})); }),
+  leap: () => flxSnd(() => { tone({f:300, f2:820, dur:.14, vol:.045}); noise({f:900, f2:2400, dur:.12, vol:.035}); }),
+  // pegar peixe é perder: a batida na água e duas notas que caem, mais graves a cada um
+  hit: (k, v) => flxSnd(() => { const d = Math.pow(.955, Math.min(k, 9)); noise({f:1100, f2:240, ft:'lowpass', dur:.24, vol:.14}); tone({f:392 * d, f2:277 * d, type:'triangle', dur:.16, vol:.085, delay:.02}); tone({f:262 * d, f2:175 * d, type:'triangle', dur: v > 1 ? .34 : .24, vol:.085, delay:.13}); }),
+  bump: () => flxSnd(() => { tone({f:150, f2:80, dur:.16, vol:.13}); tone({f:140, f2:74, dur:.18, vol:.11, delay:.13}); }),
+  dry: () => flxSnd(() => { [494, 415, 349].forEach((f, i) => tone({f, type:'triangle', dur:.32, vol:.09, delay:i * .1})); noise({f:1400, f2:220, ft:'lowpass', dur:.8, vol:.07, att:.1}); }),
+  back: () => flxSnd(() => { tone({f:420, f2:980, dur:.12, vol:.05}); tone({f:660, f2:1180, type:'triangle', dur:.16, vol:.05, delay:.1}); }),
+  land: () => flxSnd(() => noise({f:1800, f2:500, ft:'lowpass', dur:.3, vol:.045, att:.06})),
+};
+const flxT = (x, y, k = 1, r = 0) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k}) rotate(${r}deg)`;
+/* bolhas: abrem em volta do ponto, sobem balançando e estouram (no lugar de confete, que é do Conexões) */
+function flxBubbles(box, x, y, n, spread, z, cut){
+  for (let i = 0; i < n; i++){
+    const b = document.createElement('i'), a = Math.PI * 2 * (i / n) + Math.random() * .7, d = spread * (.3 + Math.random() * .7), s = z * (.35 + Math.random() * Math.random() * 1.25), sw = (Math.random() - .5) * z * 1.6;
+    b.className = 'flx-b' + (i % 3 === 1 ? ' lt' : ''); b.style.cssText = `left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px`; box.appendChild(b);
+    const px = Math.cos(a) * d, py = Math.sin(a) * d * .62, up = Math.min(cut == null ? 1e4 : Math.max(0, y + py - cut), z * (3 + Math.random() * 5));
+    b.animate([{transform:flxT(0, 0, .2), opacity:0, easing:'cubic-bezier(.1,.75,.3,1)'}, {transform:flxT(px, py, 1), opacity:1, offset:.3, easing:'ease-in-out'},
+      {transform:flxT(px + sw, py - up * .55, 1.05), opacity:.95, offset:.62, easing:'ease-in-out'}, {transform:flxT(px - sw * .4, py - up, 1), opacity:.9, offset:.93, easing:'ease-out'}, {transform:flxT(px - sw * .4, py - up, 1.5), opacity:0}],
+      {duration: 1250 + Math.random() * 900, fill:'both'}).onfinish = () => b.remove();
+  }
+}
+/* respingo de um ponto só: anel achatado na água e gotas que sobem e caem */
+function flxSplash(box, x, y, z){
+  const r = document.createElement('i'); r.className = 'flx-ring'; r.style.cssText = `left:${x - z}px;top:${y - z}px;width:${z * 2}px;height:${z * 2}px`; box.appendChild(r);
+  r.animate([{opacity:.9, transform:'scale(.25,.12)'}, {opacity:0, transform:'scale(1.5,.7)'}], {duration:560, easing:'ease-out', fill:'both'}).onfinish = () => r.remove();
+  for (let i = 0; i < 6; i++){ const d = document.createElement('i'), s = z * (.16 + Math.random() * .14), dx = (i - 2.5) * z * .34; d.className = 'flx-b lt'; d.style.cssText = `left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px`; box.appendChild(d);
+    d.animate([{transform:flxT(0, 0, .6), opacity:1, easing:'cubic-bezier(.2,.7,.5,1)'}, {transform:flxT(dx * .7, -z * (.7 + Math.random() * .6)), opacity:1, offset:.45, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:flxT(dx, z * .3, .5), opacity:0}], {duration:480 + Math.random() * 160, fill:'both'}).onfinish = () => d.remove(); }
+}
+/* "+1 peixe" que sobe de quem pegou */
+function flxPip(box, x, y, v, z){
+  const p = document.createElement('b'); p.className = 'flx-pip'; p.innerHTML = `+${v}${svg(FISH, 2.2)}`; p.style.cssText = `left:${x}px;top:${y}px;font-size:${z}px`; box.appendChild(p);
+  const T = (dy, k) => `translate(-50%,-50%) translateY(${dy * z}px) scale(${k})`;
+  p.animate([{opacity:0, transform:T(0, .3), easing:'cubic-bezier(.2,1.5,.4,1)'}, {opacity:1, transform:T(-1.5, 1.2), offset:.2, easing:'ease-out'}, {opacity:1, transform:T(-1.6, 1), offset:.34}, {opacity:1, transform:T(-1.7, 1), offset:.78, easing:'ease-in'}, {opacity:0, transform:T(-2.3, .9)}], {duration:1350, fill:'both'}).onfinish = () => p.remove();
+}
+/* o baque de quem pega o peixe: tranco, afunda e volta */
+const FLX_HIT = [{transform:'none', easing:'ease-out'}, {transform:'translateY(5px) rotate(-5deg) scale(.94)', offset:.16}, {transform:'translateX(-5px) rotate(4deg)', offset:.34}, {transform:'translateX(4px) rotate(-3deg)', offset:.54}, {transform:'translateX(-2px)', offset:.76, easing:'ease-out'}, {transform:'none'}];
+/* peixe que salta de um ponto a outro, com o corpo acompanhando o arco */
+function flxLeap(box, a, b, z, ms, cb){
+  const f = document.createElement('i'); f.className = 'flx-fish'; f.innerHTML = svg(FISH, 2); f.style.cssText = `width:${z}px;height:${z}px;margin:${-z / 2}px`; box.appendChild(f);
+  const dir = b.x < a.x ? 1 : -1, top = Math.min(a.y, b.y) - Math.max(z * 1.6, Math.abs(b.x - a.x) * .16), n = 8, fr = [];
+  const cx = (a.x + b.x) / 2, cy = 2 * top - (a.y + b.y) / 2, q = t => ({x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * cx + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * cy + t * t * b.y});
+  for (let i = 0; i <= n; i++){ const t = i / n, p = q(t), e = q(Math.min(1, t + .04)), s = q(Math.max(0, t - .04)), g = Math.atan2(e.y - s.y, e.x - s.x) * 180 / Math.PI + 180;
+    // o desenho olha para a esquerda: indo para a direita ele é espelhado, para não nadar de barriga para cima
+    fr.push({transform: `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${g.toFixed(1)}deg) scale(${.75 + Math.sin(Math.PI * t) * .55},${(dir > 0 ? 1 : -1) * (.75 + Math.sin(Math.PI * t) * .55)})`, opacity: i ? 1 : 0}); }
+  f.animate(fr, {duration:ms, easing:'cubic-bezier(.35,.1,.65,.9)', fill:'both'}).onfinish = () => { f.remove(); if (cb) cb(); };
+}
+function flxEnd(quiet){
+  const R = FLX.on; if (!R) return; FLX.on = null;
+  R.ts.forEach(clearTimeout); const h0 = R.st.isConnected ? R.st.offsetHeight : 0;
+  R.an.forEach(a => { try{ a.cancel(); }catch(_){} }); R.fx.remove(); R.root.classList.remove('flx-on'); R.root.style.removeProperty('--flx-h');
+  if (R.num && R.num.isConnected) R.num.innerHTML = R.num0;
+  if (!R.st.isConnected) return;
+  if (!R.tv && !quiet){
+    // o palco encolhe até o tamanho final e as respostas pousam embaixo dele
+    const h1 = R.st.offsetHeight; if (h0 > h1 + 2) R.st.animate([{height:h0 + 'px'}, {height:h1 + 'px'}], {duration:460, easing:'cubic-bezier(.3,.9,.3,1)'});
+    let k = 0; [...R.st.parentNode.children].forEach(e => { if (e === R.st) return; const L = e.classList.contains('groups') ? [...e.children] : [e];
+      L.forEach(x => { x.animate([{opacity:0, transform:'translateY(-34px) scale(.92)', easing:'cubic-bezier(.2,.8,.4,1)'}, {opacity:1, transform:'translateY(4px) scale(1.012)', offset:.68, easing:'ease-out'}, {opacity:1, transform:'none'}], {duration:460, delay:Math.min(k++, 9) * 55, fill:'backwards'}); }); });
+    const mf = R.root.querySelector('.mf'); if (mf) mf.animate([{opacity:0}, {opacity:1}], {duration:260});
+  }
+  if (!quiet) flxS.land();
+  if (FLX.pend){ FLX.pend = false; setTimeout(R.tv ? tvSoon : renderMode, 0); }
+}
+function flxRun(root, tv){
+  const st = root.querySelector('.flx-st'); if (!st) return;
+  const key = flxKey(); if (FLX.seen.has(key)) return; FLX.seen.add(key);
+  if (flxCalm()) return;
+  const flow = fluxoFlow(), f = fluxoFish(), has = flow >= 0;
+  const P = G.groups.flatMap((g, gi) => g.ids.map(id => ({id, gi, t: String(G.ans[id] || g.label), v: f[id] || 0, in: gi === flow})));
+  // cada um acha a sua: a minha entra primeiro e grande, como saiu da lousa
+  P.sort((a, b) => (b.id === myId()) - (a.id === myId()));
+  const box = tv ? st.closest('.flx-tv') : st, fx = document.createElement('div'); fx.className = 'flx-fx'; box.appendChild(fx);
+  const R = FLX.on = {id: key, sig: flxSig(), root, st, fx, tv, ts:[], an:[]};
+  root.classList.add('flx-on');
+  const at = (ms, fn) => R.ts.push(setTimeout(() => { if (FLX.on === R && st.isConnected) fn(); }, ms));
+  // o que vem depois da entrada usa fill:'forwards': com 'both' o efeito seguinte valeria desde já e apagaria o anterior
+  const A = (e, fr, o) => { const a = e.animate(fr, Object.assign({fill:'both'}, o)); R.an.push(a); return a; };
+  const br = () => box.getBoundingClientRect(), K = br().width / box.offsetWidth || 1;
+  const ctr = e => { const r = e.getBoundingClientRect(), b = br(); return {x: (r.left - b.left + r.width / 2) / K, y: (r.top - b.top + r.height / 2) / K, w: r.width / K, h: r.height / K}; };
+  const W = box.offsetWidth, n = P.length, q = s => st.querySelector(s), hero = q('.flx-hero'), word = q('.flx-w'), poolT = q('.flx-pt'), base = parseFloat(getComputedStyle(box).fontSize) || 16;
+  // fichas: medidas uma vez no tamanho cheio; o tamanho final sai da melhor grade para esta quantidade de gente
+  const U = tv ? base * 1.7 : 15.5;
+  const chip = p => { const c = document.createElement('div'); c.className = 'flx-chip' + (!tv && p.id === myId() ? ' me' : ''); c.innerHTML = `${tv ? tvAv(p.id) : avChip(p.id)}<span class="flx-ct">${esc(p.t)}</span>`; c.style.fontSize = U + 'px'; fx.appendChild(c); return c; };
+  P.forEach(p => { p.el = chip(p); });
+  const outs = P.filter(p => !has || !p.in), cy = ctr(word).y, wc = ctr(word).x, poolH = q('.flx-pool').offsetHeight + (tv ? base : 14);
+  const heroB = (() => { const h = ctr(hero); return h.y + h.h / 2; })();
+  // linhas de fichas: a maior letra em que tudo cabe na altura dada (a resposta comprida termina em reticências; inteira, ela está na lista)
+  const lay = (L, w, h, max) => {
+    if (!L.length) return {f:max, h:0};
+    let o; for (let f2 = max; ; f2 *= .93){
+      const cap = Math.min(w * .6, f2 * 15), ch = f2 * 2.15, gx = f2 * .55, rows = [[]]; let rw = 0;
+      L.forEach(p => { p.el.style.maxWidth = cap / f2 + 'em'; const pw = Math.min(cap, p.w * f2); if (rw && rw + gx + pw > w){ rows.push([]); rw = 0; } rows[rows.length - 1].push([p, pw]); rw += (rw ? gx : 0) + pw; });
+      o = {f:f2, rows, ch, h: rows.length * ch * 1.42}; if (o.h <= h || f2 < max * .52) break; }
+    return o; };
+  P.forEach(p => { p.w = (p.el.offsetWidth + 1) / U; });
+  const put = (o, w, x0, y0, h, key2) => { if (!o.rows) return; const pitch = Math.min(h / o.rows.length, o.ch * 2.1), y1 = y0 + (h - pitch * o.rows.length) / 2;
+    o.rows.forEach((r, i) => { const gx = o.f * .55, tw = r.reduce((s, x) => s + x[1], 0) + gx * (r.length - 1); let x = x0 + (w - tw) / 2; r.forEach(([p, pw], j) => { p[key2] = {x: x + pw / 2, y: y1 + pitch * (i + .5) + (key2 === 'a' ? ((i + j) % 2 ? 1 : -1) * Math.min(5, pitch * .08) : 0), k: o.f / U}; x += pw + gx; }); }); };
+  const pad = tv ? base * 1.5 : 10;
+  let H = box.offsetHeight;
+  if (!tv){
+    const mb = st.closest('.mb'), room2 = Math.max(260, (mb ? mb.clientHeight : 560) - 30);
+    const o = lay(outs, W - pad * 2, Math.max(60, room2 - heroB - poolH), U * .92); H = Math.min(room2, Math.max(n > 6 ? 360 : 300, heroB + 14 + o.h * 1.38 + poolH)); root.style.setProperty('--flx-h', H + 'px');
+    put(o, W - pad * 2, pad, heroB + 6, H - heroB - 6 - poolH, 'b');
+  }
+  // a água é o palco: na TV ele é só uma parte da cena
+  const sb = tv ? ctr(st) : {x:W / 2, y:H / 2, w:W, h:H}, sx = sb.x - sb.w / 2 + pad, sy = sb.y - sb.h / 2 + pad, sw = sb.w - pad * 2, sh = sb.h - poolH - pad * 2, mx = sb.x, my = sb.y - sb.h * .08;
+  const a0 = lay(P, sw, sh, U); put(a0, sw, sx, sy, sh, 'a');
+  // no Telão cada um de fora pousa direto no cartão da própria resposta
+  if (tv) outs.forEach(p => { const e = box.querySelector(`.tvf-g [data-fm="${CSS.escape(p.id)}"]`); p.card = e && e.closest('.tvf-g'); const c = e ? ctr(e) : p.a; p.b = {x: c.x, y: c.y, k: .45}; });
+  const TT = (p, s, k = 1, r = 0, dx = 0, dy = 0) => `translate(${(s.x + dx).toFixed(1)}px,${(s.y + dy).toFixed(1)}px) translate(-50%,-50%) scale(${(s.k * k).toFixed(3)}) rotate(${r}deg)`;
+  const t0 = tv ? 260 : 60, step = Math.min(70, 640 / Math.max(1, n)), t1 = t0 + (n ? 860 + n * step : 100);
+  const hid = [q('.flx-k'), word, q('.flx-n'), q('.flx-av'), q('.flx-pool')];
+  // o contador do cardume já está lá desde o começo, com o total de antes
+  R.num = poolT; R.num0 = poolT.innerHTML; let left = G.left; poolT.innerHTML = `<b class="flx-nb">${left}</b> no cardume`;
+  P.forEach((p, i) => { const me = !tv && p.id === myId(), d = t0 + i * step, r = i % 2 ? 9 : -9;
+    if (me) A(p.el, [{opacity:0, transform:TT(p, {x:W / 2, y:H * .42, k:p.a.k}, 2.6), easing:'ease-out'}, {opacity:1, transform:TT(p, {x:W / 2, y:H * .42, k:p.a.k}, 2.35), offset:.2, easing:'cubic-bezier(.5,0,.2,1)'}, {opacity:1, transform:TT(p, p.a, .96, 0, 0, 6), offset:.82, easing:'ease-out'}, {opacity:1, transform:TT(p, p.a)}], {duration:760, delay:d});
+    else A(p.el, [{opacity:0, transform:TT(p, {x:p.a.x, y:sb.y - sb.h / 2 - 30, k:p.a.k}, 1, r), easing:'cubic-bezier(.5,.1,.8,.6)'}, {opacity:1, transform:TT(p, p.a, 1, 0, 0, 9), offset:.58, easing:'cubic-bezier(.3,.6,.4,1)'}, {opacity:1, transform:TT(p, p.a, 1.03, 0, 0, -3), offset:.8, easing:'ease-in-out'}, {opacity:1, transform:TT(p, p.a)}], {duration:640, delay:d});
+    at(d + (me ? 600 : 370), () => { flxS.drop(i); flxSplash(fx, p.a.x, p.a.y + U * .9 * p.a.k, U * 1.5 * p.a.k); }); });
+  const Z = tv ? base * 1.9 : 24, clip = q('.flx-clip'), cc = () => { const c = clip.getBoundingClientRect(), b = br(); return {x: (c.left - b.left) / K, y: (c.top - b.top) / K}; };
+  const bub = (x, y, m, sp, z) => { const c = cc(); flxBubbles(clip, x - c.x, y - c.y, m, sp, z, 0); };
+  const show = (e, d) => e && A(e, [{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:320, delay:d, easing:'ease-out'});
+  const shake = k => { const a = st.animate([{transform:'none'}, {transform:`translate(${-4 * k}px,${2 * k}px)`}, {transform:`translate(${4 * k}px,${-2 * k}px)`}, {transform:`translate(${-2 * k}px,0)`}, {transform:'none'}], {duration:320}); R.an.push(a); };
+  const settle = d => outs.forEach((p, i) => { if (!p.b) return; const dl = d + Math.min(i * 30, 300);
+    p.mv = A(p.el, [{opacity: has ? .45 : 1, transform:TT(p, p.a), easing:'cubic-bezier(.3,.8,.3,1)'}, {opacity:1, transform:TT(p, p.b), ...(tv ? {offset:.76} : {})}, ...(tv ? [{opacity:0, transform:TT(p, p.b, .8)}] : [])], {duration:tv ? 620 : 520, delay:dl, fill:'forwards'});
+    if (tv && p.card && !p.card._in){ p.card._in = 1; const c = p.card; A(c, [{opacity:0, transform:'scale(.7)'}, {opacity:1, transform:'scale(1.06)', offset:.6}, {opacity:1, transform:'none'}], {duration:420, delay:dl + 440, easing:'ease-out'}); at(dl + 900, () => { c._in = 0; }); } });
+  if (tv) box.querySelectorAll('.tvf-g.miss').forEach(c => A(c, [{opacity:0}, {opacity:.75}], {duration:400, delay:t1 + 1700}));
+  let tf;   // quando os peixes começam a pular
+  A(hid[0], [{opacity:0}, {opacity:0}], {duration:1});
+  if (has){
+    const inn = P.filter(p => p.in), ds = Math.min(28, 260 / inn.length), t2 = t1 + 660 + inn.length * ds;
+    at(t1, flxS.pull);
+    inn.forEach((p, i) => { const dx = (p.a.x - wc) * .14, dy = (p.a.y - cy) * .1;
+      A(p.el, [{opacity:1, transform:TT(p, p.a), easing:'cubic-bezier(.3,.6,.5,1)'}, {opacity:1, transform:TT(p, p.a, 1.07, 0, dx, dy), offset:.36, easing:'cubic-bezier(.75,0,.9,.55)'}, {opacity:1, transform:TT(p, {x:wc, y:cy, k:p.a.k}, 1.08), offset:.97}, {opacity:0, transform:TT(p, {x:wc, y:cy, k:p.a.k}, 1.3)}], {duration:660, delay:t1 + i * ds, fill:'forwards'}); });
+    outs.forEach(p => A(p.el, [{opacity:1, transform:TT(p, p.a)}, {opacity:.45, transform:TT(p, p.a)}], {duration:400, delay:t1, fill:'forwards'}));
+    at(t2 - 30, () => { flxS.join(); shake(tv ? 1.8 : 1); bub(wc, cy, tv ? 44 : 30, tv ? base * 13 : 150, Z * .85); flxSplash(fx, wc, cy, Z * 4);
+      if (navigator.vibrate && !tv) try{ navigator.vibrate(P.some(p => p.in && p.id === myId()) ? [18, 40, 34] : 14); }catch(_){} });
+    const ls = [...word.querySelectorAll('.flx-l')], lp = Math.min(55, 520 / ls.length);
+    ls.forEach((l, i) => A(l, [{opacity:0, transform:`translateY(.7em) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`, easing:'cubic-bezier(.2,.7,.4,1)'}, {opacity:1, transform:'translateY(-.14em) scale(1.24)', offset:.58, easing:'ease-in-out'}, {opacity:1, transform:'none'}], {duration:420, delay:t2 + 20 + i * lp}));
+    show(hid[0], t2 + 200); show(hid[2], t2 + 520);
+    [...hid[3].children].forEach((e, i, l) => A(e, [{opacity:0, transform:'scale(0)', easing:'cubic-bezier(.2,.8,.4,1)'}, {opacity:1, transform:'scale(1.24)', offset:.6, easing:'ease-in-out'}, {opacity:1, transform:'none'}], {duration:360, delay:t2 + 420 + i * Math.min(60, 480 / l.length)}));
+    settle(t2 + 60); tf = t2 + 1250;
+  } else {
+    // sem fluxo: ensaiam se juntar, batem, voltam; a água baixa e o título cai
+    A(word, [{opacity:0}, {opacity:0}], {duration:1}); A(hid[2], [{opacity:0}, {opacity:0}], {duration:1});
+    if (n){ at(t1, flxS.pull); at(t1 + 470, () => { flxS.bump(); shake(tv ? 1.6 : 1); bub(mx, my, 8, Z * 3, Z * .6); });
+      P.forEach((p, i) => A(p.el, [{opacity:1, transform:TT(p, p.a), easing:'cubic-bezier(.6,0,.85,.55)'}, {opacity:1, transform:TT(p, p.a, 1.04, 0, (mx - p.a.x) * .4, (my - p.a.y) * .4), offset:.47, easing:'cubic-bezier(.15,.7,.3,1)'}, {opacity:1, transform:TT(p, p.a, 1, i % 2 ? 6 : -6, (p.a.x - mx) * .1, 0), offset:.76, easing:'ease-in-out'}, {opacity:1, transform:TT(p, p.a)}], {duration:1000, delay:t1, fill:'forwards'})); }
+    const t2 = t1 + (n ? 1020 : 200); settle(t2);
+    A(clip.firstElementChild, [{bottom:'0px'}, {bottom:getComputedStyle(clip.firstElementChild).bottom}], {duration:1000, delay:t2 - 300, easing:'ease-in-out'});
+    A(word, [{opacity:0, transform:'translateY(-140%) rotate(-5deg)', easing:'cubic-bezier(.5,0,.9,.6)'}, {opacity:1, transform:'translateY(8%) rotate(2deg)', offset:.55, easing:'ease-out'}, {opacity:1, transform:'translateY(-5%) rotate(-1deg)', offset:.78, easing:'ease-in-out'}, {opacity:1, transform:'none'}], {duration:680, delay:t2 + 180});
+    at(t2 + 180, flxS.dry); show(hid[0], t2 + 700); show(hid[2], t2 + 760); tf = t2 + 1500;
+  }
+  // os peixes: um por vez, cada vez mais juntos quando a mesa é grande
+  const pays = outs.filter(p => p.v > 0), fs = Math.min(230, 1500 / Math.max(1, pays.length)), fly = tv ? 680 : 600;
+  pays.forEach((p, i) => { for (let v = 0; v < p.v; v++) at(tf + i * fs + v * 130, () => {
+    const from = ctr(q('.flx-pool svg')), to = tv ? p.b : {x: p.b.x, y: p.b.y}; flxS.leap(); left = Math.max(0, left - 1); poolT.innerHTML = `<b class="flx-nb">${left}</b> no cardume`; hid[4].animate([{transform:'none'}, {transform:'scale(1.07)', offset:.4}, {transform:'none'}], {duration:220});
+    flxLeap(fx, from, to, Z, fly, () => { if (FLX.on !== R || v < p.v - 1) return; flxS.hit(i, p.v); flxSplash(fx, to.x, to.y, Z); flxPip(fx, to.x, to.y - (tv ? base : 6), p.v, tv ? base * 1.35 : 14);
+      const me = !tv && p.id === myId(), el = tv ? p.card : p.el.querySelector('.flx-ct').parentNode; if (!el) return;
+      if (tv) el.animate(FLX_HIT, {duration:520}); else { const T0 = TT(p, p.b); el.classList.add('hit'); R.an.push(el.animate(FLX_HIT.map(k => Object.assign({}, k, {transform: T0 + (k.transform === 'none' ? '' : ' ' + k.transform)})), {duration:520})); }
+      if (me && navigator.vibrate) try{ navigator.vibrate([45, 40, 80]); }catch(_){} }); }); });
+  at(tf + (pays.length ? (pays.length - 1) * fs + fly + 1150 : has ? 350 : 700), () => flxEnd());
+}
+/* conferência já aberta: juntar, separar ou mudar um peixe mostra de onde veio e para onde foi */
+function flxPre(){
+  FLX.snap = null; if (!G || G.mode !== 'fluxo' || G.phase !== 'judge' || flxCalm() || modeEl.hidden || !modeEl.querySelector('.flx-st')) return;
+  const m = new Map(); modeEl.querySelectorAll('.grp').forEach(g => { const l = g.querySelector('.glab'); g.querySelectorAll('[data-gp] > .mav').forEach(a => { const r = a.getBoundingClientRect(); m.set(a.parentNode.dataset.gp, {r, g: l ? l.textContent : ''}); }); });
+  const w = modeEl.querySelector('.flx-w'); FLX.snap = {m, f: FLX.f || {}, w: w ? w.getAttribute('aria-label') : '', n: FLX.nf || 0, key: FLX.fk};
+}
+function flxPost(){
+  const s = FLX.snap, f = fluxoFish(), fl = fluxoFlow(), nf = fl >= 0 ? G.groups[fl].ids.length : 0, k = flxKey(); FLX.snap = null;
+  FLX.f = f; FLX.nf = nf; FLX.fk = k;
+  if (!s || s.key !== k || FLX.on) return;
+  const st = modeEl.querySelector('.flx-st'), pool = st && st.querySelector('.flx-pool svg'); if (!pool) return;
+  let ov = $('#flxOv'); if (!ov){ ov = document.createElement('div'); ov.id = 'flxOv'; ov.className = 'flx-ov'; document.body.appendChild(ov); }
+  const C = r => ({x: r.left + r.width / 2, y: r.top + r.height / 2}), pc = C(pool.getBoundingClientRect()); let up = 0, i = 0;
+  modeEl.querySelectorAll('.grp').forEach(g => { const l = g.querySelector('.glab'), lb = l ? l.textContent : '';
+    g.querySelectorAll('[data-gp] > .mav').forEach(a => { const id = a.parentNode.dataset.gp, o = s.m.get(id); if (!o) return; const b = C(a.getBoundingClientRect()), c = C(o.r), d = (f[id] || 0) - (s.f[id] || 0);
+      if (o.g !== lb && Math.hypot(b.x - c.x, b.y - c.y) > 6){
+        const gh = a.cloneNode(true); gh.classList.add('flx-gh'); ov.appendChild(gh); a.style.visibility = 'hidden';
+        const T = (x, y, z) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${z})`;
+        gh.animate([{transform:T(c.x, c.y, 1), easing:'cubic-bezier(.4,0,.6,1)'}, {transform:T((b.x + c.x) / 2 + 14, Math.min(b.y, c.y) - 20, 1.4), offset:.5, easing:'cubic-bezier(.4,0,.5,1)'}, {transform:T(b.x, b.y, 1)}], {duration:540, delay:i * 45, fill:'both'}).onfinish = () => { gh.remove(); a.style.visibility = ''; a.animate([{transform:'scale(1.25)'}, {transform:'none'}], {duration:260, easing:'cubic-bezier(.2,1.5,.4,1)'}); };
+        i++; }
+      if (d < 0){ up++; flxLeap(ov, c, pc, 22, 640); } else if (d > 0){ flxS.leap(); flxLeap(ov, pc, b, 22, 620, () => { flxS.hit(0, d); flxSplash(ov, b.x, b.y, 20); flxPip(ov, b.x, b.y, d, 14); a.parentNode.animate(FLX_HIT, {duration:480}); }); } }); });
+  if (up) flxS.back();
+  const w = st.querySelector('.flx-w'), wl = w ? w.getAttribute('aria-label') : '';
+  if (fl >= 0 && (nf > s.n || wl !== s.w)) setTimeout(() => { if (!st.isConnected) return; const c = st.querySelector('.flx-clip'); flxBubbles(c, c.offsetWidth / 2, c.offsetHeight * .4, 18, 130, 18, 0);
+    w.animate([{transform:'none'}, {transform:'scale(1.1)', offset:.4}, {transform:'none'}], {duration:420, easing:'ease-out'}); st.querySelector('.flx-n').animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:320}); flxSnd(() => [0, 1, 2].forEach(j => tone({f:420 + j * 90, f2:950 + j * 160, dur:.06, vol:.05, delay:j * .05}))); }, 420);
+}
+/* intervalo: os peixes saem do cardume, chegam em cada linha e a ordem muda à vista de todos */
+function flxBreak(root){
+  const key = 'b' + flxKey(); if (FLX.seen.has(key)) return; FLX.seen.add(key); if (flxCalm()) return;
+  const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {}, box = root.querySelector('.flx-rows'); if (!box) return;
+  const rows = [...box.children], ids = rows.map(r => r.dataset.pv), was = id => (G.fish[id] || 0) - (lf[id] || 0), sum = ids.reduce((a, id) => a + (lf[id] || 0), 0);
+  const old = ids.slice().sort((a, b) => was(a) - was(b) || ids.indexOf(a) - ids.indexOf(b)), tops = rows.map(r => r.offsetTop), dy = ids.map((id, i) => tops[old.indexOf(id)] - tops[i]);
+  const fx = document.createElement('div'); fx.className = 'flx-ov'; const mr = root.querySelector('.mb').getBoundingClientRect(); fx.style.cssText = `inset:auto;left:${mr.left}px;top:${mr.top}px;width:${mr.width}px;height:${mr.height}px`; document.body.appendChild(fx); setTimeout(() => fx.remove(), 7000);
+  const bar = root.querySelector('.fpool span'), num = root.querySelector('.flx-left'), pct = v => Math.max(0, v / G.cfg.pool * 100) + '%', pay = ids.filter(id => lf[id]), fs = Math.min(190, 1300 / Math.max(1, pay.length));
+  const t0 = 420 + Math.min(rows.length, 10) * 50, tEnd = t0 + (pay.length ? (pay.length - 1) * fs + 620 : 0), dur = tEnd + 900;
+  rows.forEach((r, i) => { const u = i % 2 ? 1 : -1, T = dy[i], z = dy[i] < 0 ? 3 : 1;
+    r.animate([{opacity:0, transform:`translateY(${T + 18}px) scale(.95)`, zIndex:z, easing:'cubic-bezier(.2,1.3,.4,1)'}, {opacity:1, transform:`translateY(${T}px)`, zIndex:z, offset:380 / dur}, {opacity:1, transform:`translateY(${T}px)`, zIndex:z, offset:(tEnd + 260) / dur, easing:'cubic-bezier(.45,0,.3,1)'}, {opacity:1, transform:'none', zIndex:z}], {duration:dur, delay:old.indexOf(ids[i]) * 40, fill:'backwards'});
+    const n = r.querySelector('.flx-num'), g = r.querySelector('.fgot'); if (n && lf[ids[i]]) n.textContent = was(ids[i]); if (g) g.style.setProperty('--d', (t0 + pay.indexOf(ids[i]) * fs + 620) + 'ms'); });
+  let left = G.left + sum; if (num) num.textContent = left; if (bar) bar.animate([{width:pct(left)}, {width:pct(left), offset:t0 / tEnd}, {width:pct(G.left)}], {duration:tEnd + 200});
+  const C = e => { const r = e.getBoundingClientRect(); return {x: r.left - mr.left + r.width / 2, y: r.top - mr.top + r.height / 2}; };
+  const same = () => G && G.mode === 'fluxo' && G.phase === 'break' && 'b' + flxKey() === key && box.isConnected && !root.hidden;
+  pay.forEach((id, k) => setTimeout(() => { if (!same()) return; const r = rows[ids.indexOf(id)], s = r.querySelector('.st'); flxS.leap(); left -= lf[id]; if (num) num.textContent = Math.max(0, left);
+    flxLeap(fx, C(bar.parentNode), C(s), 24, 600, () => { if (!same()) return; const n = r.querySelector('.flx-num'), c = C(s); if (n) n.textContent = G.fish[id] || 0; flxS.hit(k, lf[id]); flxSplash(fx, c.x, c.y, 20); s.animate([{transform:'none'}, {transform:'scale(1.45)', offset:.35}, {transform:'none'}], {duration:380, easing:'ease-out'});
+      r.querySelector('.mav').animate(FLX_HIT, {duration:480}); if (id === myId() && navigator.vibrate) try{ navigator.vibrate([45, 40, 80]); }catch(_){} }); }, t0 + k * fs));
+  if (dy.some(Boolean)) setTimeout(() => { if (same()) flxSnd(() => noise({f:700, f2:1900, dur:.3, vol:.04, att:.12})); }, tEnd + 300);
+}
+/* chamado depois de cada desenho da tela do jogo no celular */
+function flxAfter(){
+  if (G.phase !== 'judge' && FLX.on && !FLX.on.tv) flxEnd(true);
+  if (G.phase === 'judge'){ flxRun(modeEl, false); flxPost(); } else if (G.phase === 'break') flxBreak(modeEl);
+}
+/* no meio da correnteza a tela não é refeita: se só mudou o que está em volta, espera; se a conferência mudou, corta para o final */
+function flxHold(){
+  const R = FLX.on; if (!R) return false;
+  if (G && G.mode === 'fluxo' && G.phase === 'judge' && R.st.isConnected && R.sig === flxSig()){ FLX.pend = true; return true; }
+  flxEnd(true); return false;
+}
+
 /* ================= Conexões: 5 dados de cores, 10 pares de conceitos ================= */
 /* cada cor tem 2 dados (6 faces) e cada face tem frente e verso, como as cartelas do jogo de caixa.
    rodada 1: um dado de cada cor, frente · 2: o mesmo, verso · 3: o outro dado, frente · 4: verso · depois recomeça */
@@ -4832,6 +5081,8 @@ const stepper = (k, v, txt) => { const t = txt != null ? txt : v;
 function roundFlash(n){
   const el = document.createElement('div'); el.className = 'rflash'; el.innerHTML = `<span>Rodada</span><b>${n}</b>`;
   document.body.appendChild(el); setTimeout(() => el.remove(), 1700); sfx('show');
+  // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
+  document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1450);
 }
 function renderMode(){
   if (TV.on){ tvSoon(); return; }
@@ -4868,7 +5119,7 @@ function renderMode(){
       ? (NET.phase === 'revealed' && NET.role === 'host' ? `${svg(FISH, 1.8)}<span>Recolhendo respostas…</span>` : `${svg(FISH, 1.8)}<span>${fluxoStep()}</span><b>placar</b>`)
       : `<span>${MODE_NM[G.mode] || 'Jogo'}</span><b>voltar</b>`;
   }
-  if (!show) return;
+  if (!show){ if (FLX.on && !FLX.on.tv) flxEnd(true); return; }
   // a posição da tela do modo só é medida quando ela aparece (medir a cada atualização forçava o navegador a recalcular tudo, no meio das animações)
   if (modeEl.dataset.placed !== '1'){ modeEl.dataset.placed = '1'; modeEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px'; vvLast = ''; fitVV(); }
   const key = [G.mode, G.mode === 'con' && G.phase === 'collect' ? 'write' : G.phase, G.round, G.letter, G.ci, G.pi, G.si, G.step, G.ri, G.mode === 'rabisco' && G.done && G.done[myId()] ? 'd' : '', G.mode === 'rabisco' && G.phase === 'deal' && G.deal && G.deal[myId()] ? 'k' + G.deal[myId()].ok + G.deal[myId()].roll : ''].join('|');
@@ -4892,6 +5143,7 @@ function renderMode(){
   const html = G.mode === 'stop' ? stopHTML() : G.mode === 'con' ? conHTML() : G.mode === 'rabisco' ? rsHTML() : G.mode === 'senha' ? ssHTML() : fluxoHTML();
   // nada mudou na tela: não refaz (refazer trocava os botões no meio do toque e o toque se perdia)
   if (MV.key === key && html === MV.lastHtml){ afterMode(); return; }
+  if (FLX.on && !FLX.on.tv && flxHold()) return;
   // dedo encostado na tela do modo: espera soltar para refazer
   if (MV.key === key && modePtr){ modePend = true; return; }
   MV.lastHtml = html;
@@ -4913,7 +5165,7 @@ function renderMode(){
   const fe = document.activeElement, keep = fe && modeEl.contains(fe) && fe.id ? {id: fe.id, v: fe.value, a: fe.selectionStart, b: fe.selectionEnd} : null;
   modeEl.classList.toggle('same', MV.key === key);
   // mesma tela com dados novos (voto, sugestão, alguém pronto): só o que mudou é trocado. Refazer tudo fazia a tela piscar
-  if (MV.key === key && modeEl.firstElementChild){ if (G.mode === 'rabisco') rsGhostPrep(html); morph(modeEl, html); afterMode(); return; }
+  if (MV.key === key && modeEl.firstElementChild){ if (G.mode === 'rabisco') rsGhostPrep(html); if (G.mode === 'fluxo') flxPre(); morph(modeEl, html); afterMode(); return; }
   modeEl.innerHTML = html;
   if (keep){ const ni = document.getElementById(keep.id); if (ni){ ni.value = keep.v; try{ ni.focus({preventScroll:true}); ni.setSelectionRange(keep.a, keep.b); }catch(_){} } }
   const mb = modeEl.querySelector('.mb'); if (mb && MV.key === key) mb.scrollTop = sc;
@@ -5685,48 +5937,39 @@ function fluxoHTML(){
     ${host ? `<div class="mgroup" style="margin-top:14px"><button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button></div>` : ''}</div>
     <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="start">Começar</button>` : '<span class="mwait">O anfitrião começa</span>'}</div>`;
   if (G.phase === 'judge'){
-    const flow = fluxoFlow(), f = fluxoFish(), all = gAll(), fg = flow >= 0 ? G.groups[flow] : null;
+    const flow = fluxoFlow(), f = fluxoFish(), all = gAll();
     const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
-    const out = all.reduce((t, id) => t + (f[id] || 0), 0);
     // o que cada grupo leva (o anfitrião ainda pode mudar uma pessoa tocando no peixe dela)
     const gOut = (g, gi) => flow < 0 ? (G.cfg.tie === 'all' ? 1 : 0) : gi === flow ? 0 : (G.cfg.uniq2 && g.ids.length === 1 ? 2 : 1);
     const pill = v => v ? `<span class="gpts fish">+${v} ${svg(FISH, 1.8)}</span>` : `<span class="gpts ${flow >= 0 ? 'ok' : 'zero'}">${flow >= 0 ? 'no fluxo' : 'sem peixe'}</span>`;
     const chip = (id, dv) => { const v = f[id] || 0, ov = v !== dv;
       return `${avChip(id)}<span>${esc(gName(id))}${gOnline(id) ? '' : ' <small>saiu</small>'}</span>${host ? `<b class="fs ${v ? '' : 'z'} ${ov ? 'ov' : ''}" data-fov="${id}">${v ? svg(FISH, 1.8) + (v > 1 ? '×' + v : '') : '0'}</b>` : ov ? `<b class="fs ov">${v ? svg(FISH, 1.8) + (v > 1 ? '×' + v : '') : '0'}</b>` : ''}`; };
-    const why = !G.groups.length ? 'Ninguém respondeu nesta rodada.' : G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.';
     const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id));
     return `${mHead('Conferência', `rodada ${G.round} · ${G.left} no cardume`)}<div class="mb">
-      <div class="fhero ${fg ? 'ok' : 'none'}">
-        <svg class="fh-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 T500 34 T600 34 T700 34 T800 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 T500 42 T600 42 T700 42 T800 42 V60 H0z"/></svg>
-        ${fg ? `<small>O fluxo foi</small><b class="fh-w">${esc(fg.label)}</b>
-          <span class="fh-n">${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span>
-          <div class="fh-av">${fg.ids.map((id, i) => `<i style="--d:${(450 + i * 70)}ms">${avChip(id)}</i>`).join('')}</div>`
-        : `<small>Rodada ${G.round}</small><b class="fh-w">Sem fluxo!</b><span class="fh-n">${why} ${G.cfg.tie === 'all' ? 'Todos levam 1 peixe.' : 'Ninguém leva peixe.'}</span>`}
-        <div class="fh-pool">${svg(FISH, 1.8)}<span>${out ? `<b>${out}</b> ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume nesta rodada` : 'Nenhum peixe sai do cardume nesta rodada'}</span></div>
-      </div>
+      ${flxStage(id => avChip(id))}
       <div class="sec-t" style="margin-top:18px">Respostas <small>${G.groups.length}</small></div>
-      <div class="groups">${order.map((gi, k) => { const g = G.groups[gi], dv = gOut(g, gi);
+      <div class="groups">${order.map(gi => { const g = G.groups[gi], dv = gOut(g, gi);
         const target = host && (MV.sel || (MV.mfrom != null && MV.mfrom !== gi));
-        return `<div class="grp ${gi === flow ? 'flow' : ''} ${target ? 'target' : ''} ${MV.mfrom === gi ? 'from' : ''}" data-grp="${gi}" style="--d:${(fg ? 650 : 400) + k * 80}ms">
+        return `<div class="grp ${gi === flow ? 'flow' : ''} ${target ? 'target' : ''} ${MV.mfrom === gi ? 'from' : ''}" data-grp="${gi}">
           <div class="ghd"><div class="glab">${esc(g.label)}</div>${pill(dv)}</div>
           <div class="gmem">${g.ids.map(id => `<button class="gp press ${MV.sel === id ? 'sel' : ''}" data-gp="${id}">${chip(id, dv)}</button>`).join('')}</div>
           ${host && !MV.sel && MV.mfrom == null && G.groups.length > 1 ? `<div class="gacts">${flow >= 0 && gi !== flow ? `<button class="gbtn pri press" data-gmerge="${gi}" data-to="${flow}">É igual ao fluxo</button>` : ''}<button class="gbtn press" data-gjoin="${gi}">Juntar com…</button></div>` : ''}</div>`; }).join('')}
         ${host && MV.sel ? `<div class="grp new" data-grp="new"><div class="glab">Separar em outro grupo</div></div>` : ''}
-        ${miss.length ? `<div class="grp miss" style="--d:${(fg ? 650 : 400) + order.length * 80}ms"><div class="ghd"><div class="glab">Sem resposta</div></div><div class="gmem">${miss.map(id => `<span class="gp">${chip(id, 0)}</span>`).join('')}</div></div>` : ''}</div>
+        ${miss.length ? `<div class="grp miss"><div class="ghd"><div class="glab">Sem resposta</div></div><div class="gmem">${miss.map(id => `<span class="gp">${chip(id, 0)}</span>`).join('')}</div></div>` : ''}</div>
       ${host && (MV.sel || MV.mfrom != null) ? `<div class="mhint">${MV.sel ? `Mover <b>${esc(gName(MV.sel))}</b>: toque no grupo certo` : `Juntar <b>${esc(G.groups[MV.mfrom] ? G.groups[MV.mfrom].label : '')}</b>: toque no grupo com a mesma resposta`} <button class="lnk" data-m="cancelsel">cancelar</button></div>` : ''}
       <div class="f-sub">${host ? 'Respostas iguais (sem contar acento, maiúscula e plural) já vêm juntas. Parecidas: “É igual ao fluxo” ou “Juntar com…”. Toque num nome para mover só aquela pessoa e no peixe para ajustar.' : 'Discordou de algum grupo? Peça revisão e combinem em voz alta: o anfitrião ajusta.'}</div>
       <div class="sec-t" style="margin-top:18px">Placar depois desta rodada ${host ? `<button class="lnk" data-m="fadjt">${MV.fadj ? 'pronto' : 'ajustar'}</button>` : ''}</div>
       ${fishTable(f, host && MV.fadj)}</div>
-      <div class="mf">${host ? `<button class="nbtn pri press" data-m="confirm">Confirmar peixes</button>` : `<button class="nbtn press" data-m="dispute">Pedir revisão</button>`}</div>`;
+      <div class="mf"><span class="flx-skip">Toque para pular</span>${host ? `<button class="nbtn pri press" data-m="confirm">Confirmar peixes</button>` : `<button class="nbtn press" data-m="dispute">Pedir revisão</button>`}</div>`;
   }
   if (G.phase === 'break'){
     const rows = gAll().map(id => ({id, f: G.fish[id] || 0})).sort((a, b) => a.f - b.f);
     const last = (G.hist || [])[G.hist ? G.hist.length - 1 : 0], lf = (last && last.f) || {};
     return `${mHead('Intervalo', `${G.left} peixes no cardume`)}<div class="mb mcenter">
-      <div class="rcard"><span>Próxima</span><b>Rodada ${G.round}</b><i>${svg(FISH, 1.8)} ${G.left} de ${G.cfg.pool} no cardume</i></div>
+      <div class="rcard"><span>Próxima</span><b>Rodada ${G.round}</b><i>${svg(FISH, 1.8)}<span class="flx-left">${G.left}</span> de ${G.cfg.pool} no cardume</i></div>
       <div class="pool fpool"><span style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>
       <div class="rhint">${host ? 'Leia a próxima carta e toque em começar quando a mesa estiver pronta.' : 'Aguarde o anfitrião ler a próxima carta.'}</div>
-      <div class="stab" style="width:100%;max-width:420px">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''}" data-pv="${x.id}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span>${lf[x.id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${lf[x.id]}</i>` : ''}<b class="st">${svg(FISH, 1.8)}${x.f}</b></div>`).join('')}</div>
+      <div class="stab flx-rows">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''}" data-pv="${x.id}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span>${lf[x.id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${lf[x.id]}</i>` : ''}<b class="st">${svg(FISH, 1.8)}<span class="flx-num">${x.f}</span></b></div>`).join('')}</div>
 </div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="undo">Corrigir anterior</button><button class="nbtn pri press" data-m="nextround">Começar rodada ${G.round}</button>` : '<span class="mwait">O anfitrião começa a próxima rodada</span>'}</div>`;
   }
@@ -5920,11 +6163,7 @@ function afterMode(){
   if (G.mode === 'rabisco') rsAfter();
   if (G.mode === 'senha') ssAfter();
   loungeSync();
-  // Segue o Fluxo: a conferência chega com som (acorde que sobe no fluxo, que desce sem fluxo), uma vez por rodada
-  if (G.mode === 'fluxo' && G.phase === 'judge' && MV.fjSnd !== G.round && !S.g.mute){
-    MV.fjSnd = G.round; const ok = fluxoFlow() >= 0;
-    try{ if (ac()){ (ok ? [523, 659, 784, 1047] : [494, 415, 349]).forEach((f, i) => tone({f, type:'triangle', dur: .32, vol: .1, delay: .18 + i * .09})); noise({f: 1400, f2: 300, ft: 'lowpass', dur: .55, vol: .06, att: .08, delay: .05}); } }catch(_){}
-  }
+  if (G.mode === 'fluxo') flxAfter();
   modeEl.querySelectorAll('[data-count]').forEach((el, i) => {
     const to = +el.dataset.count, from = +el.dataset.from, t0 = performance.now() + 250 + i * 90;
     if (to === from || modeEl.classList.contains('same')){ el.textContent = to; return; }
@@ -5941,6 +6180,8 @@ function afterMode(){
 modeEl.addEventListener('pointerdown', () => { modePtr = true; }, true);
 ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { if (!modePtr) return; modePtr = false; if (modePend){ modePend = false; setTimeout(renderMode, 0); } }, true));
 modeEl.addEventListener('click', e => {
+  // correnteza andando: um toque pula para o resultado (e não aperta o que está escondido embaixo)
+  if (FLX.on && !FLX.on.tv && !e.target.closest('[data-m="min"]')){ flxEnd(); return; }
   if (G && G.mode === 'con' && cxClick(e)) return;
   if (G && G.mode === 'rabisco' && rsClick(e)) return;
   if (G && G.mode === 'senha' && ssClick(e)) return;
@@ -7380,21 +7621,29 @@ function tvStopPost(root){
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
   try{ vfxRun(p); }catch(e){ nlog('tv-st', String(e && e.message)); }
 }
+/* cartões das respostas na TV: a letra diminui até a lista caber embaixo do palco */
+function flxTvFit(cur){
+  const b = cur.querySelector('.flx-tv'), g = b && b.querySelector('.tvf-groups'); if (!g || b._ft === FLX.h + innerWidth) return; b._ft = FLX.h + innerWidth;
+  let z = 1.5; for (; z > .45; z -= .06){ b.style.setProperty('--fz', z.toFixed(2)); if (g.scrollHeight <= g.clientHeight + 1 && g.scrollWidth <= g.clientWidth + 1) break; }
+}
 function tvFluxoScene(){
   const ph = G.phase;
+  if (ph !== 'judge' && FLX.on && FLX.on.tv) flxEnd(true);
   if (ph === 'setup') return tvLounge('fluxo');
   const holdGal = ph === 'judge' && TV.galAt && TV.galR === G.round && Date.now() - TV.galAt < 7000;
   if ((ph === 'write' && NET.phase === 'revealed') || holdGal) return tvGallery(`Rodada ${G.round}`, 'as respostas');
   if (ph === 'write') return tvWriting(`Rodada ${G.round}`, 'escreva o que a maioria vai escrever', tvPool());
   if (ph === 'judge'){
-    const flow = fluxoFlow(), f = fluxoFish(), all = gAll(), fg = flow >= 0 ? G.groups[flow] : null;
+    const flow = fluxoFlow(), f = fluxoFish(), all = gAll();
     const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
-    const out = all.reduce((t, id) => t + (f[id] || 0), 0);
-    return {k:'judge' + G.round, t:`Rodada ${G.round}`, s:`${out ? `${out} ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume` : 'ninguém pega peixe'}`, cls:'sc-judge', snd: fg ? 'chord' : 'sad', h:`
-      <div class="tvf-hero ${fg ? 'ok' : 'none'}" data-k="hero${fg ? esc(fg.label) : '-'}">${fg ? `<small>O fluxo foi</small><b class="tvf-w">${esc(fg.label)}</b><span>${fg.ids.length === all.length ? '<b>Mesa afinada!</b> Todo mundo pensou igual' : `<b>${fg.ids.length}</b> de ${all.length} seguiram o fluxo`}</span><div class="tvf-av">${fg.ids.map((id, i) => `<i style="--i:${i}">${tvAv(id, 'lg')}</i>`).join('')}</div>` : `<b class="tvf-w">Sem fluxo!</b><span>${G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.'}</span>`}
-        <svg class="tvf-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 T500 34 T600 34 T700 34 T800 34 V60 H0z"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 T500 42 T600 42 T700 42 T800 42 V60 H0z"/></svg></div>
-      <div class="tvf-groups" data-k="g" data-list>${order.filter(gi => gi !== flow).map((gi, i) => { const g = G.groups[gi], v = g.ids.reduce((t, id) => t + (f[id] || 0), 0);
-        return `<div class="tvf-g" data-k="${esc(g.label)}" style="--i:${i}"><b>${esc(g.label)}</b><span class="tvf-gav">${g.ids.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">${v ? `+${v / g.ids.length > 1 ? (v / g.ids.length) + ' ' : ''}${svg(FISH, 1.8)}` : 'sem peixe'}</i></div>`; }).join('')}${(() => { const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id)); return miss.length ? `<div class="tvf-g miss" data-k="sem-resposta" style="--i:${order.length}"><b>Sem resposta</b><span class="tvf-gav">${miss.map(id => tvAv(id)).join('')}</span><i class="tvf-fish">sem peixe</i></div>` : ''; })()}</div>`};
+    const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id));
+    const R = FLX.on, run = R && R.tv && R.sig === flxSig(); if (R && R.tv && !run) flxEnd(true);
+    const card = (cls, lb, ids, pay) => `<div class="tvf-g ${cls}"><b class="tvf-gl">${esc(lb)}</b><span class="tvf-gav">${ids.map(id => `<span class="tvf-gm" data-fm="${esc(id)}">${tvAv(id)}</span>`).join('')}</span><i class="tvf-fish">${pay}</i></div>`;
+    const cards = order.filter(gi => gi !== flow).map(gi => { const g = G.groups[gi], v = g.ids.reduce((t, id) => t + (f[id] || 0), 0); return card('', g.label, g.ids, v ? `+${v % g.ids.length ? v : v / g.ids.length}${svg(FISH, 1.8)}` : 'sem peixe'); });
+    if (miss.length) cards.push(card('miss', 'Sem resposta', miss, 'sem peixe'));
+    // no meio da correnteza a cena fica como está (as fichas estão voando sobre ela)
+    if (!run) FLX.h = `<div class="flx-tv" data-k="flx" data-box>${flxStage(id => tvAv(id))}<div class="tvf-groups">${cards.join('')}</div></div>`;
+    return {k:'judge' + G.round, t:`Rodada ${G.round}`, s:'conferência', cls:'sc-judge', h: FLX.h, post: cur => { flxTvFit(cur); flxRun(TV.el, true); }};
   }
   if (ph === 'break'){
     const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {};
@@ -11313,12 +11562,22 @@ function labHTML(){
     ${fsub('Sorteia uma letra numa partida de mentira, no estilo escolhido. O sorteio pode enganar no final, então repita para ver as variações.')}
     <div class="labl">Sorteio da letra</div>${sg('ds', DRAW_ST, L.ds)}
     <div class="labg">${b('go', 'letter', 'Sortear letra', true)}${b('go', 'stopend', 'Fim de jogo')}</div></div>
+    <div class="sec"><div class="sec-t">Animações do Segue o Fluxo</div>
+    ${fsub('Monta a conferência de uma rodada de mentira com a mesa do tamanho escolhido acima.')}
+    <div class="labg">${b('go', 'flflow', 'Achou o fluxo', true)}${b('go', 'flall', 'Mesa afinada')}${b('go', 'flnone', 'Sem fluxo')}${b('go', 'flbreak', 'Intervalo')}</div></div>
     <div class="sec"><div class="sec-t">Animações do Rabisco Sem Fio</div>
     ${fsub('Monta uma partida de mentira com os cadernos já preenchidos e para no ponto escolhido. Na revelação, toque em Mostrar a próxima página.')}
     <div class="labg">${b('go', 'rsdeal', 'Sorteio da palavra', true)}${b('go', 'rsrev', 'Revelação')}${b('go', 'rsend', 'Fim de jogo')}</div></div>
     <div class="sec"><div class="sec-t">Animações do Super Senha</div>
     ${fsub('Monta uma partida de mentira com jogadores de mentira e começa uma vez com este celular marcando. Na testa, toque à direita (acertou), à esquerda (pular) ou segure (anular).')}
     <div class="labg">${b('go', 'ssnt', 'Pilha na testa', true)}${b('go', 'ssplate', 'Letreiro')}${b('go', 'sstv', 'Controle (telão)')}${b('go', 'sslr', 'Rajada')}${b('go', 'ssdraw', 'Sorteio das equipes')}${b('go', 'ssvez', 'Fim da vez')}${b('go', 'ssscore', 'Placar')}${b('go', 'ssend', 'Fim de jogo')}</div></div>`;
+}
+/* laboratório: uma rodada pronta, sem escrever na lousa */
+async function flxLab(what, W){
+  if (TM.run) stopTimer(); startMode('fluxo'); await W(500); act({t:'start'}); await W(1500);
+  const w = {flall:['Pizza'], flnone:['Pizza', 'Sushi', 'Lasanha', 'Feijoada', 'Pão de queijo', 'Açaí', 'Coxinha', 'Bolo']}[what] || ['Pizza', 'Lasanha', 'Pizza', 'Sushi', 'Pizza', 'Pizza', 'Lasanha', 'Pão de queijo'];
+  fluxoAfterReveal(gAll().map((id, i) => ({id, text: w[i % w.length] + (what === 'flnone' && i >= w.length ? ' ' + i : '')})));
+  if (what === 'flbreak'){ flxEnd(true); await W(300); act({t:'confirm'}); }
 }
 let labBusy = false;
 async function labRun(what){
@@ -11334,6 +11593,7 @@ async function labRun(what){
     if (!NET.role){ simStart(need); await W(700 + need * 400); }
     else if (bots() < need){ for (let i = bots(); i < need; i++){ simAddBot(); await W(380); } await W(500); }
     if (/^ss/.test(what)){ await ssLab(what, W); return; }
+    if (/^fl/.test(what)){ await flxLab(what, W); return; }
     if (what === 'rsdeal' || what === 'rsrev' || what === 'rsend'){
       if (TM.run) stopTimer(); startMode('rabisco'); await W(500);
       act({t:'cfg', k:'dt', v:0}); act({t:'cfg', k:'rounds', v:1}); act({t:'start'}); await W(500);
@@ -11383,7 +11643,7 @@ async function labRun(what){
 }
 /* painel flutuante do laboratório: fica por cima do jogo para repetir os efeitos na hora */
 function labBar(){
-  let el = $('#labBar'); const on = S.g.dev && MV.labOn && G && (G.mode === 'con' || G.mode === 'stop');
+  let el = $('#labBar'); const on = S.g.dev && MV.labOn && G && (G.mode === 'con' || G.mode === 'stop' || G.mode === 'fluxo');
   if (!on){ if (el) el.remove(); return; }
   if (!el){ el = document.createElement('div'); el.id = 'labBar'; document.body.appendChild(el);
     el.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const L = LAB(), d = t.dataset;
@@ -11396,6 +11656,8 @@ function labBar(){
       if (d.lg) labRun(d.lg); }); }
   const L = LAB();
   el.className = MV.labMin ? 'min' : '';
+  if (!MV.labMin && G.mode === 'fluxo'){ el.innerHTML = `<div class="lb-r"><span class="lb-st"><button data-lx="p" data-d="-1">−</button><em>mesa ${L.p}</em><button data-lx="p" data-d="1">+</button></span><button data-lx="min" aria-label="Recolher">${ico('chev')}</button><button data-lx="off" aria-label="Fechar">${ico('no')}</button></div>
+    <div class="lb-r lb-go"><button class="pri" data-lg="flflow">Fluxo</button><button data-lg="flall">Todos iguais</button><button data-lg="flnone">Sem fluxo</button><button data-lg="flbreak">Intervalo</button></div>`; return; }
   if (!MV.labMin && G.mode === 'stop'){ el.className = '';
     el.innerHTML = `<div class="lb-r">${DRAW_ST.map(([v, l]) => `<button class="${L.ds === v ? 'lb-fx' : ''}" data-lx="ds" data-v="${v}">${l.replace("-", "\u2011")}</button>`).join('')}<button data-lx="min" aria-label="Recolher">${ico('chev')}</button><button data-lx="off" aria-label="Fechar">${ico('no')}</button></div>
     <div class="lb-r lb-go"><button class="pri" data-lg="letter">Sortear letra</button><button data-lg="stopend">Fim de jogo</button></div>`; return; }
