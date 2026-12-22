@@ -132,7 +132,7 @@ Polimento (v153, falta conferir no aparelho): janela de altura fixa (trocar de j
 o contorno inteiro, troca de jogador com entrada pelo lado, saída animada nos quatro jeitos de fechar e ícone do cartão no
 tamanho e na cor certos. Em aberto: a fila do resumo mostra também quem entrou no meio e ainda não está no placar (0 pts).
 
-## 7. Laboratório: ver e testar tudo com facilidade (feito, falta conferir no aparelho)
+## 7. Laboratório: ver e testar tudo com facilidade (feito na v158, falta conferir no aparelho)
 
 Relato (dez/2026): na Adedonha, ao apertar "Vale" no laboratório, os votos marcavam e desmarcavam e a cena não terminava.
 
