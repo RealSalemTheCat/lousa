@@ -153,7 +153,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
 - **A cena tem que terminar e ficar parada no resultado.** É montada atrás da cortina (`labDown`/`labUp`: suba a cortina logo antes do que se quer ver) e os bots não jogam enquanto `labBusy`. Sem isso o laboratório e os bots votavam pela mesma pessoa, e voto igual repetido desmarca: a votação não fechava.
 - Depois da cena, nas votações, os bots esperam a pessoa e repetem o voto dela (`labLead`).
 - Comece com `labStart(modo)`: regras de fábrica, e `saveModeRules` não grava nada dessa partida. Espere sempre com o `W` recebido: tocar em outra cena interrompe a atual por ele.
-- `node tests/lab.js [jogo]` abre todas as cenas (`N=16` mesa, `CENA=adok,adno`, `FOTOS=1` grava tiras `lab-<cena>.png`).
+- `node tests/lab.js [jogo]` abre todas as cenas (`N=16` mesa, `TELAO=1` com um Telão na sala, `CENA=adok,adno`, `FOTOS=1` grava tiras `lab-<cena>.png`).
 
 ## Quedas de conexão (v99)
 

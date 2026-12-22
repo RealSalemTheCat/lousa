@@ -11916,7 +11916,8 @@ async function adLab(what, W){
   if (what === 'letter'){ labStart('stop'); G.cfg.draw = LAB().ds; gPush(); await W(150); labUp(); act({t:'start'}); return; }
   const L = labStop(), P = G.porder, nome = P[0];
   if (what === 'stopend'){ gAll().forEach((id, i) => { G.totals[id] = [58, 47, 47, 31, 22, 15, 9, 4][i] || 2; }); G.round = 3; G.phase = 'end'; G.v0 = Date.now(); gPush(); labUp(); return; }
-  if (what === 'adstop'){ G.phase = 'play'; gPush(); await W(200); labUp(); await W(700); stopNow(nome); await W(4600); return; }
+  if (what === 'adstop'){ G.cfg.order = 'least'; G.totals[myId()] = 1; G.phase = 'play';   // a pessoa fica por último na fila e pode votar
+    gPush(); await W(200); labUp(); await W(700); stopNow(nome); await W(4600); return; }
   const n = Math.min(L.n, P.length);
   if (what === 'adsame') P.slice(0, n).forEach(id => { G.ans[id][0] = 'Banana'; });
   if (what === 'adbon' || what === 'adzero'){ const w = what === 'adbon' ? 'Bolinho' : 'Banana'; G.round = 2; G.cfg.rule = what === 'adbon' ? 'bonus' : 'zero'; G.book.u[nome] = {[catK(0)]: [{k: normT(w), t: w, r:1, g:1}]}; }
