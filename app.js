@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 154')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 155')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2509,8 +2509,12 @@ function openSheet(w, gt){
   if (w === 'theme' && win !== 'theme') tab = 'tema';
   win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv'); syncSheet(true); render();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
-  if (w !== 'room' && w !== 'pv') modeMin = modeMin || !!G; renderMode();
+  if (w !== 'room' && w !== 'pv' && G && !modeMin) modeMin = modeBack = true;
+  renderMode();
 }
+/* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
+   Se a própria pessoa minimizou o jogo antes, continua na lousa */
+let modeBack = false;
 /* a pessoa fechou a janela (X, fundo, arrastar, voltar do celular): o resumo aberto pela Sala volta para a mesma aba e altura.
    Quando é o app que fecha (trocar de jogo, recomeçar), use closeSheet */
 let pvBack = null, pvOut = null;
@@ -2532,7 +2536,7 @@ function sheetBack(dragged){
   if (dragged !== true) pvOut.push($('#sheet').animate([{translate:'0 0', opacity:1}, to], o));
   const L = pvOut; L[0].onfinish = () => { if (pvOut === L) closeSheet(); };
 }
-function closeSheet(){ pvOutStop(); ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+function closeSheet(){ pvOutStop(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
@@ -2654,6 +2658,15 @@ $('#themeBtn').addEventListener('click', () => openSheet('theme'));
 $('#gameBtn').addEventListener('click', () => openSheet('room', 'modos'));
 $('#roomBtn').addEventListener('click', () => openSheet('room', 'sala'));
 $('#scrim').addEventListener('click', () => sheetBack());
+/* tocar várias vezes seguidas no X: os toques que sobram caíam no que estava atrás (na lousa, três toques marcavam Pronto
+   ou abriam a tela cheia, sem nenhum botão). Toque repetido no mesmo lugar logo depois de fechar não vale */
+let shutTap = null;
+document.addEventListener('click', e => {
+  const near = shutTap && e.isTrusted && performance.now() - shutTap.t < 400 && Math.hypot(e.clientX - shutTap.x, e.clientY - shutTap.y) < 40;
+  if (near){ shutTap.t = performance.now(); e.preventDefault(); e.stopPropagation(); return; }
+  shutTap = null;
+  if (win && e.isTrusted && (e.target.closest('#doneBtn,#scrim') || board.contains(e.target))) shutTap = {t: performance.now(), x: e.clientX, y: e.clientY};
+}, true);
 $('#settingsBtn').addEventListener('click', () => openSheet('settings'));
 $('#playerBtn').addEventListener('click', () => openSheet('player'));
 $('#doneBtn').addEventListener('click', () => sheetBack());
@@ -5169,7 +5182,9 @@ function renderMode(){
   if (TV.on){ tvSoon(); return; }
   if (MV.labOn || $('#labBar')) setTimeout(labBar, 0);
   // fase nova do jogo sempre abre a tela do jogo, mesmo que ela tenha sido minimizada antes
-  const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false; }
+  const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false;
+    // no celular o jogo cobre Tema, Ajustes e Jogador: a janela fecha junto, em vez de ficar aberta e escondida atrás dele
+    if (win && win !== 'room' && win !== 'pv' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
   updateRoomUI();
   rsTimerSync();
