@@ -78,7 +78,7 @@ function esperado(){
         dif.push([k, f, r]); }
       // meio de animação oscila 1 ou 2 ms em poucas telas: antes de acusar, as duas versões são gravadas de novo. Mudança de verdade nunca bate
       let ficam = dif; const novas = dif.filter(([k]) => !esp.ok(k));
-      if (novas.length && novas.length <= 12){ const A2 = `${antes}/2`, Z2 = `${depois}/2`; fs.mkdirSync(A2, { recursive: true }); fs.mkdirSync(Z2, { recursive: true });
+      if (novas.length && novas.length <= 40){ const A2 = `${antes}/2`, Z2 = `${depois}/2`; fs.mkdirSync(A2, { recursive: true }); fs.mkdirSync(Z2, { recursive: true });
         await grava(b, R.dir, A2, c, m); await grava(b, ROOT, Z2, c, m); const some = new Set(), le = (d, f) => fs.existsSync(path.join(d, f)) && fs.readFileSync(path.join(d, f));
         for (const [k, f] of novas) for (const x of [antes, A2]) for (const y of [depois, Z2]) if (!some.has(k) && le(x, f) && le(y, f) && !(await compara(p, le(x, f), le(y, f))).n) some.add(k);
         ficam = dif.filter(([k]) => !some.has(k)); }

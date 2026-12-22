@@ -151,6 +151,7 @@ const ROTEIRO = {
     await ev(`(act({t:'confirm'}), 1)`); await step(800); await take('fluxo-intervalo-1'); await step(2500); await long('fluxo-intervalo-2');
     await ev(`(G.left = 0, G.phase = 'end', G.v0 = Date.now(), gPush(), 1)`); await step(10000); await long('fluxo-fim');
     await resumo(S, 'fluxo');
+    await ev(`(NET.roster.find(r => r.id === gAll()[1]).st = 'off', openSheet('room', 'placar'), 1)`); await step(900); await take('fluxo-placar-saiu', { only: 'cel' }); await ev(`(closeSheet(), 1)`); await step(500);
   },
   async con(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
@@ -175,6 +176,8 @@ const ROTEIRO = {
     await ev(`(act({t:'cfg', k:'src', v:'bag'}), gPush(), 1)`); await step(400); await long('rabisco-regras-saco');
     await ev(`(act({t:'start'}), 1)`); await step(1200); await take('rabisco-saco');
     for (const src of ['app', 'cards']){ await ev(`(startMode('rabisco'), G.cfg.src = '${src}', G.cfg.rounds = 1, G.cfg.dt = 0, G.cfg.gt = 0, act({t:'start'}), 1)`); await step(900); await take(`rabisco-palavra-${src}-1`); if (src === 'app') await S.H.click('[data-rs="peek"]'); await step(2200); await take(`rabisco-palavra-${src}-2`); }
+    await ev(`(startMode('rabisco'), G.cfg.src = 'app', G.cfg.pick = 'choose', G.cfg.rounds = 1, G.cfg.dt = 0, G.cfg.gt = 0, act({t:'start'}), 1)`); await step(900); await S.H.click('[data-rs="peek"]'); await step(2200); await take('rabisco-palavra-escolhe');
+    await ev(`(startMode('rabisco'), G.cfg.src = 'cards', G.cfg.pick = 'dice', G.cfg.rounds = 1, G.cfg.dt = 0, G.cfg.gt = 0, act({t:'start'}), 1)`); await step(900);
     await ev(`(gAll().forEach(id => rsAct(id, {t:'dealOk', w:'Tartaruga'}, id === myId())), gPush(), 1)`); await step(1800); await take('rabisco-desenho');
     const outros = `gAll().filter(id => id !== myId())`, faz = ids => ev(`(${ids}.forEach(id => { if (!G.done[id]) rsAct(id, G.step % 2 ? {t:'rsDraw', d: rsScribble()} : {t:'rsGuess', x:'Tartaruga marinha'}, false); }), gPush(), 1)`);
     await faz('[myId()]'); await step(1200); await take('rabisco-entregue'); await faz(outros); await step(1800); await take('rabisco-palpite');
@@ -182,6 +185,8 @@ const ROTEIRO = {
     for (let i = 0; i < 12 && await ev(`G.phase`) === 'step'; i++){ await faz('gAll()'); await step(1200); }
     await step(900); await take('rabisco-escolha'); await ev(`(act({t:'rsPick', i:0}), 1)`); await step(1300); await take('rabisco-verso');
     const S2 = await ev('G.S'); for (let k = 1; k <= S2 + 2; k++){ await ev(`(act({t:'rsNext'}), 1)`); await step(200); if (k === 2) await take('rabisco-vira'); await step(1500); await take(`rabisco-cartao-${k}`); }
+    await ev(`(G.cfg.score = 'friend', gPush(), 1)`); await step(900); await take('rabisco-conta-amistosa'); await ev(`(G.cfg.score = 'comp', gPush(), 1)`); await step(3200); await take('rabisco-pontos'); await espera(S, 'rabisco-conta-espera');
+    await ev(`(G.nb[G.ri].pg[1].t = '', G.nb[G.ri].pg[0].skip = true, G.rp = 1, gPush(), 1)`); await step(1800); await take('rabisco-branco-1'); await ev(`(act({t:'rsNext'}), 1)`); await step(1800); await take('rabisco-branco-2'); await ev(`(act({t:'rsNext'}), 1)`); await step(1800); await take('rabisco-branco-3');
     await ev(`(G.rdone = G.order.map((x, i) => i).slice(0, -1), G.ri = G.order.length - 1, G.rp = G.S + 2, gPush(), act({t:'rsNext'}), 1)`); await step(2500); await long('rabisco-placar');
     await ev(`(act({t:'rsRound'}), 1)`); await step(2000); await take('rabisco-fim-1'); await step(8000); await long('rabisco-fim-2');
     await resumo(S, 'rabisco');
