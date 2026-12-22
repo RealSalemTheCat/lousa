@@ -11843,7 +11843,7 @@ function ssTvStop(){ if (ssTv.raf) cancelAnimationFrame(ssTv.raf); if (ssTv.st) 
 function ssDrawBoxHTML(){
   const P = ssDrawPos(), pool = G.pl.filter(id => P.at[id] == null), d = G.draw;
   const dv = id => `<div class="ss-dv" data-k="${esc(id)}" data-dv="${esc(id)}">${avChip(id)}<span>${ssNm(id)}</span></div>`;
-  return `<div class="ss-draw" data-sig="dr${d.n}${d.st === 'run' ? 'r' : ''}${G.pl.length}"><div class="ss-dpool ${pool.length || d.st === 'run' ? '' : 'nil'}" data-ssdrop="-1"><h6>Na mesa<span class="ss-dpe">Lugar neutro: arraste alguém para cá</span></h6><div class="ss-din" data-k="pool">${pool.map(dv).join('')}</div></div>
+  return `<div class="ss-draw" data-sig="dr${d.n}${d.st === 'run' ? 'r' : ''}${G.pl.length}"><div class="ss-dpool ${pool.length || d.st === 'run' ? '' : 'nil'}" data-ssdrop="-1"><h6>Na mesa<span class="ss-dpe">Arraste alguém para cá</span></h6><div class="ss-din" data-k="pool">${pool.map(dv).join('')}</div></div>
     <div class="ss-tboxes" style="--nt:${G.teams.length}">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" style="--tc:${SS_TN[i][1]}"><h6><i></i>Equipe ${SS_TN[i][0]}<em>${G.pl.filter(id => P.at[id] === i).length}</em></h6><div class="ss-din" data-k="t${i}">${G.pl.filter(id => P.at[id] === i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
 }
 function tvSenhaScene(){

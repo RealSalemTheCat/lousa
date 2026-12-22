@@ -3820,7 +3820,7 @@ body.ssplay{overflow:hidden}
 .ss-tvw > em{font:800 14px var(--uif);font-style:normal;text-transform:uppercase;letter-spacing:.06em}.ss-tvw > em.ok{color:#57e389}.ss-tvw > em.no{color:#ff7a7a}
 .ss-tvsc{width:min(1100px,90vw)}
 .ss-tvsc .ss-board{--panel2:rgba(255,255,255,.05);--line:rgba(255,255,255,.08);--tx:#f3f1ec;--tx2:#b9b4ab;--tx3:#8a867f;gap:12px}
-.ss-tvsc .ss-trow{grid-template-columns:44px minmax(0,1fr) auto;padding:16px 20px;border-radius:20px;border-left-width:6px}
+.ss-tvsc .ss-trow{background:#1c1a22;grid-template-columns:44px minmax(0,1fr) auto;padding:16px 20px;border-radius:20px;border-left-width:6px}
 .ss-tvsc .ss-kname{font-size:28px}.ss-tvsc .ss-pos{font-size:24px}.ss-tvsc .ss-ptn{min-width:80px}.ss-tvsc .ss-ptb{font-size:40px}.ss-tvsc .ss-ptd{min-height:22px;font-size:19px;line-height:22px}
 .ss-tvsc .ss-avrow .mav{width:34px;height:34px;font-size:15px}.ss-tvsc .ss-avrow .mav svg{width:20px;height:20px}.ss-tvsc .ss-kmem{font-size:17px}.ss-tvsc .ss-bar{height:8px}
 .ss-tvencw{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;max-width:900px}
