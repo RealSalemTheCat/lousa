@@ -61,7 +61,8 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Quem dá a dica** (`ss-cn*`): `ssCnHTML(tn)` serve ao celular e ao Telão (tamanhos em `--ss-cu`) e muda com a regra: `k-head`, `k-tv` ou `k-lr`; de 1 a 15 pessoas embaixo. `ssCnRun` faz a entrada e as falas.
 - **Placar** (`ssBoardHTML`, `ssBdRun`): o HTML já é o final; a animação parte da ordem e dos pontos de antes da rodada (`ssRoundBase`). As vezes jogadas ficam embaixo (`ssPastHTML`): tocar numa abre as palavras e o anfitrião corrige (`ssFix` com `h`).
 - **Palavras banidas** (`ss-bn*`): `S.g.ssBan` no aparelho do anfitrião; `ssBankFit` já tira as banidas do sorteio. `G.ban[palavra]` = `{v, q, at}` são as marcas da partida. O toque do anfitrião bane na hora (e desfaz); a mesa vota se `cfg.banM`, com `ssBanNeed()` votos. Palavra do saco preto e de encomenda não entra (`ssCanBan`). Janela `ssBanOpen`.
-- **Equipes à mão**: "Na mesa" é lugar neutro e nunca some (vazia, fica baixa: `.nil`). Quem entra na sala nessa hora vai para lá (`ssLateIn`). Mudança feita pelo anfitrião anda nos outros aparelhos e no Telão por `ssMoveDv`.
+- **Equipes à mão**: "Na mesa" é lugar neutro e nunca some (vazia, fica baixa: `.nil`). Quem entra na sala nessa hora vai para lá (`ssLateIn`). Mudança feita pelo anfitrião anda nos outros aparelhos e no Telão por `ssMoveDv`. O gesto é o de todos os jogos (seção "Pegar e soltar"): peças `data-pgi="s:<id>"`, caixas `data-pgt` (`-1` = Na mesa).
+- **Sorteio das equipes** (`ssDrawBoxHTML`, uma peça por pessoa: pílula em "Na mesa", carta na equipe): de uma vez = cartas na mesa; um por um = carta a carta, começa devagar, acelera e faz suspense na última. `ssDrawPlan(d)` é o único lugar com os tempos (serve ao anfitrião, ao celular e ao Telão); `ssDrawFit` escolhe o tamanho das cartas e uma letra só para todos os nomes (nome longo não espreme o ícone); `ssDrawAnim` move cópias (`.ss-dk`) na camada `.ss-dov` e esconde a carta real (`.wait`) até ela pousar. `ssDrawSig` faz o celular redesenhar quando o sorteio muda. Escolha do dono: "Carta do jogo", `mockups/super-senha-sorteio.html`.
 - **Encomenda chegando** (`ss-gf*`, `ssGiftSync`): nó no `body` em todos os aparelhos, sem botão; segura os toques e some sozinho.
 - Teste: `node tests/ss-mesa.js` (equipes, banidas e placar em 3 celulares).
 - **Tela cheia** (`ssFull`, `ssFullAuto`): só entra logo depois de um toque; um pedido por vez. Quem sai de propósito não volta sozinho na mesma vez (`MV.ssFsNo`).
@@ -108,6 +109,17 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Efeitos moram fora do que é redesenhado**: camada `.adx-ov` no `body` (medidas de `getBoundingClientRect`, `K` = ampliação da TV). Sons sempre por `flxSnd` (na TV só com o som ligado).
 - **Telão**: o palco da votação é um nó só durante a categoria (`data-k="stg"`); a troca de resposta acontece dentro dele, em `tvStopPost`. Não anime o `transform` de `.tvstp` (é ele que guarda a ampliação).
 - Atualização de pedaço (`data-r`) na Adedonha usa `morphEl`: tirar e devolver o nó à página reinicia as animações de CSS.
+
+## Pegar e soltar: juntar, separar e mover (`pg-`)
+
+Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só para o anfitrião: tocar na peça e no destino, ou arrastar. A mesa vê o resultado deslizar.
+
+- **O que muda em cada jogo está em `pgCtx()`**: `info` (nome e avatares da peça), `can` (destinos), `drop`, `sep`/`doSep`, `extra` (botões próprios), `snap`/`back` (Desfazer) e `sig`. O gesto, o rodapé (`#pgBar`), o aviso com Desfazer (`#pgMsg`) e a cópia no dedo (`.pg-gh`) são os mesmos para todos. Jogo novo: um ramo em `pgCtx` e os atributos `data-pgi` (peça: `g:` grupo, `p:` pessoa, `a:` resposta, `s:` jogador) e `data-pgt` (destino) no HTML; as classes `pg-it`, `pg-on`, `pg-dst` quem põe é `pgPaint`.
+- **Para o arraste nunca ficar preso**: a peça tem `touch-action:none` (com a rolagem do navegador ele cancela o gesto no meio) e o app decide entre rolar (dedo rápido na vertical, com embalo) e pegar (de lado, ou parado 180 ms). Nada é refeito na tela com o dedo encostado: se a peça tocada sai da página, o fim do toque se perde. `touchend` no próprio alvo, `blur` e `visibilitychange` são a reserva. Todo caminho de saída passa por `pgStop`.
+- **Toque a mais**: com a peça na mão o `#pgBar` cobre o rodapé do jogo, do mesmo tamanho, e por 0,7 s depois de soltar o botão principal não responde (`PG.hold`).
+- **Movimento**: toda mudança passa por `pgDo`, que grava `G.pgm`; nos outros aparelhos `pgPre`/`pgPost` fazem o avatar deslizar (`data-pgp`, `data-fm`, `data-dv`) e o Telão mostra a frase no subtítulo por 4,5 s. O Segue o Fluxo (`flxPost`) e o Super Senha (`ssMoveDv`) usam o próprio movimento no celular.
+- Na Adedonha, juntar divide os pontos: o número só pulsa, sem queda nem vermelho.
+- `node tests/pegar.js [jogo]` (dedo e mouse de verdade; `N`, `CEL`, `SCH`, `FOTOS=1`) falha com TOQUE, ARRASTA, ROLA, SEPARA, DESFAZ, PRESO, PASSA, FORA e AZUL; `node tests/pegar-tv.js [jogo]` confere convidado e Telão (FASE, VOA, PRESO, SUMIU, LUGAR, AVISO).
 
 ## Terminologia (mantenha igual em todos os modos)
 

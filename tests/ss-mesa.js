@@ -17,12 +17,12 @@ const LARGO = () => [...document.querySelectorAll('.mode *, #ssBn *')].filter(e 
     await lab('ssdraw'); await H.waitForFunction(() => window.__ev('G && G.phase === "teams" && G.draw.st === "run"'), null, {timeout: 9000}); await H.ev(`(act({t:'ssDrawSkip'}), 1)`); await W(500);
     const who = await H.ev(`G.teams[0].m[0]`), chip = `.ss-dv[data-dv="${who}"]`, team = () => H.ev(`ssTeamOf(${JSON.stringify(who)})`);
     await H.shot(`ssms-${id}-0`); await corta('equipes');
-    const drag = async (to, end = 'touchEnd') => { const a = await mid(chip), z = await mid(to); await T('touchStart', ...a); for (let i = 1; i <= 6; i++){ await T('touchMove', a[0] + (z[0] - a[0]) * i / 6, a[1] + (z[1] - a[1]) * i / 6); await W(20); } await T(end); await W(650); };
+    const drag = async (to, end = 'touchEnd') => { const a = await mid(chip), z = await mid(to); await T('touchStart', ...a); await W(240); for (let i = 1; i <= 6; i++){ await T('touchMove', a[0] + (z[0] - a[0]) * i / 6, a[1] + (z[1] - a[1]) * i / 6); await W(20); } await T(end); await W(650); };
     await H.evaluate(() => { document.querySelector('.ss-drawm').scrollTop = 0; }); await drag('.ss-dpool'); if (await team() !== -1) no('ARRASTE', 'para a mesa'); await H.shot(`ssms-${id}-1`);
-    await drag('.ss-tbox[data-ssdrop="1"]', 'touchCancel'); if (await H.$('.ss-dghost') || await H.$('.ss-dv.lift')) no('PRESA'); if (await team() !== -1) no('ARRASTE', 'interrompido moveu');
+    await drag('.ss-tbox[data-ssdrop="1"]', 'touchCancel'); if (await H.$('.pg-gh:not(.pg-off)') || await H.$('.ss-dv.pg-on')) no('PRESA'); if (await team() !== -1) no('ARRASTE', 'interrompido moveu');
     await drag('.ss-tbox[data-ssdrop="1"]'); if (await team() !== 1) no('ARRASTE', 'para a equipe');
     if (await H.evaluate(() => { const m = document.querySelector('.ss-drawm'); m.scrollTop = 0; return m.scrollHeight - m.clientHeight > 40; })){ const a = await mid('.ss-tbox[data-ssdrop="0"] .ss-dv'), y = await H.evaluate(() => document.querySelector('.ss-drawm').getBoundingClientRect().bottom - 8);
-      await T('touchStart', ...a); await T('touchMove', a[0], a[1] + 20); await T('touchMove', a[0], y); await W(700); if (await H.evaluate(() => document.querySelector('.ss-drawm').scrollTop) < 30) no('ROLA'); await T('touchCancel'); }
+      await T('touchStart', ...a); await W(240); await T('touchMove', a[0], a[1] + 20); await T('touchMove', a[0], y); await W(700); if (await H.evaluate(() => document.querySelector('.ss-drawm').scrollTop) < 30) no('ROLA'); await T('touchCancel'); }
     const k = await H.ev(`G.pl.length`); await H.ev(`(simAddBot(), 1)`); await W(1600); if (await H.ev(`G.pl.length`) !== k + 1 || !await H.$('.ss-dpool .ss-dv')) no('ATRASO');
     await H.ev(`(gameAct(myId(), {t:'ssTeam', id: ${JSON.stringify(who)}, to: 0}), 1)`); await W(700); if (!await H.$(`.ss-tbox[data-ssdrop="0"] ${chip}`)) no('ARRASTE', 'mudança de fora não aparece');
     // banir

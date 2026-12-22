@@ -223,8 +223,27 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    da mesa bane, o anfitrião bane na hora; a lista fica no aparelho do anfitrião, com janela para buscar e devolver.
 7. **Feito, falta conferir no aparelho** (escolhas do dono em `mockups/super-senha-polimento.html`): quem dá a dica em forma de conversa, que muda com a regra
    (testa, Telão ou lista; uma pessoa, a equipe ou a mesa toda); tempo que entra e sai com o relógio no comando e rastro de luz, com contraste no tema claro.
-   Sorteio das equipes: espera ele dizer onde entra cada animação.
-8. Mover alguém de equipe com um toque (além de arrastar): espera o gesto único da frente "juntar, separar e mover".
+8. **Feito, falta conferir no aparelho.** Sorteio das equipes com a "Carta do jogo" (escolha do dono em `mockups/super-senha-sorteio.html`): tudo de vez = cartas na mesa;
+   um por um = carta a carta, acelerando e segurando na última. O nome tem um tamanho só na mesa toda.
+
+## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
+
+Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
+
+1. **Feito.** Levantamento com 2, 6 e 16 pessoas, no celular, no computador e no Telão:
+   - Cada jogo faz de um jeito: na Adedonha, um botão por linha que abre uma lista; no Segue o Fluxo, tocar na pessoa e rolar até o
+     grupo; no Conexões, tocar na resposta, em "Juntar…" e em outra resposta; no Super Senha, só arrastar.
+   - Conexões: não há como separar depois de juntar. Adedonha: separar só no resumo da categoria, e "Juntar com…" vale no primeiro toque.
+   - Nenhum tem "Desfazer". No Fluxo com 16 pessoas a tela tem mais de três alturas, e o "Separar em outro grupo" fica no fim da lista.
+   - Os defeitos da tela de equipes do Super Senha foram passados para a frente desse jogo.
+2. **Feito.** Dois defeitos (`tests/juntar.js`): na Adedonha, quem virava autor depois de juntar continuava com o voto valendo na própria
+   resposta; no Segue o Fluxo, juntar ou mover apagava os peixes ajustados à mão nas outras pessoas.
+3. **Feito.** Mockup com três opções: `mockups/juntar-mover.html`. O dono escolheu **pegar e soltar**, com a condição de o arraste funcionar por completo
+   no celular dele (no primeiro mockup o navegador cancelava o arraste). Sem botão Organizar: são telas de ajuste e só o anfitrião mexe.
+4. **Feito.** "Pegar e soltar" nos quatro jogos, com "Separar", "Cancelar" e "Desfazer" no mesmo lugar em todos; no celular dos convidados
+   e no Telão as pessoas deslizam até o lugar novo e o Telão diz o que mudou. Como funciona: seção "Pegar e soltar" do `CLAUDE.md`.
+   Testes: `tests/pegar.js`, `tests/pegar-tv.js` e `tests/juntar.js`.
+5. Conferir no aparelho do dono (Firefox no Android): arrastar várias vezes seguidas em cada jogo, sem nada ficar preso.
 
 ## 5. Pendências antigas
 
