@@ -79,7 +79,7 @@ const $ = s => document.querySelector(s);
 const KEY = 'lousa.v2';
 
 /* ================= ícones ================= */
-const svg = (d, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const svg = (d, w = 1.9, cls) => `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 /* ícones pequenos que entram no meio do texto (do tamanho da letra): use no lugar de símbolos e emoji */
 const ICO = {
   ok:'<path d="M5 12.5l4.5 4.5L19 7"/>', no:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', chev:'<path d="M6 9l6 6 6-6"/>',
@@ -3742,10 +3742,10 @@ function fluxoFish(){
 /* placar do Segue o Fluxo: nome, peixes na mão, peixes desta rodada; quem criou a sala ajusta com − e + */
 function fishTable(f, host){
   const rows = gAll().map(id => ({id, n: G.fish[id] || 0, add: (f && f[id]) || 0})).sort((a, b) => (a.n + a.add) - (b.n + b.add));
-  return `<div class="ftab">${rows.map((x, i) => `<div class="frow pvok ${x.id === myId() ? 'me' : ''} ${gOnline(x.id) ? '' : 'off'}" data-pv="${x.id}">
-    <span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}${gOnline(x.id) ? '' : ' <small>saiu</small>'}</span>
-    ${x.add ? `<i class="add">+${x.add}</i>` : ''}
-    ${host ? `<button class="sbtn press" data-fadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="fn">${svg(FISH, 1.8)}${x.n}</b>${host ? `<button class="sbtn press" data-fadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}</div>`).join('')}</div>`;
+  return `<div class="flx-tab">${rows.map((x, i) => `<div class="flx-row pvok ${x.id === myId() ? 'me' : ''} ${gOnline(x.id) ? '' : 'off'}" data-pv="${x.id}">
+    <span class="flx-pos">${i + 1}</span>${avChip(x.id)}<span class="flx-nm">${esc(gName(x.id))}${gOnline(x.id) ? '' : ' <small class="flx-out">saiu</small>'}</span>
+    ${x.add ? `<i class="flx-add">+${x.add}</i>` : ''}
+    ${host ? `<button class="sbtn press" data-fadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="flx-hand">${svg(FISH, 1.8, 'flx-ic')}${x.n}</b>${host ? `<button class="sbtn press" data-fadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}</div>`).join('')}</div>`;
 }
 function fluxoStep(){
   const rm = revModeNow();
@@ -3987,7 +3987,7 @@ function flxBreak(root){
   const rows = [...box.children], ids = rows.map(r => r.dataset.pv), was = id => (G.fish[id] || 0) - (lf[id] || 0), sum = ids.reduce((a, id) => a + (lf[id] || 0), 0);
   const old = ids.slice().sort((a, b) => was(a) - was(b) || ids.indexOf(a) - ids.indexOf(b)), tops = rows.map(r => r.offsetTop), dy = ids.map((id, i) => tops[old.indexOf(id)] - tops[i]);
   const fx = document.createElement('div'); fx.className = 'flx-ov'; const mr = root.querySelector('.mb').getBoundingClientRect(); fx.style.cssText = `inset:auto;left:${mr.left}px;top:${mr.top}px;width:${mr.width}px;height:${mr.height}px`; document.body.appendChild(fx); setTimeout(() => fx.remove(), 7000);
-  const bar = root.querySelector('.fpool span'), num = root.querySelector('.flx-left'), pct = v => Math.max(0, v / G.cfg.pool * 100) + '%', pay = ids.filter(id => lf[id]), fs = Math.min(190, 1300 / Math.max(1, pay.length));
+  const bar = root.querySelector('.flx-bf'), num = root.querySelector('.flx-left'), pct = v => Math.max(0, v / G.cfg.pool * 100) + '%', pay = ids.filter(id => lf[id]), fs = Math.min(190, 1300 / Math.max(1, pay.length));
   const t0 = 420 + Math.min(rows.length, 10) * 50, tEnd = t0 + (pay.length ? (pay.length - 1) * fs + 620 : 0), dur = tEnd + 900;
   rows.forEach((r, i) => { const u = i % 2 ? 1 : -1, T = dy[i], z = dy[i] < 0 ? 3 : 1;
     r.animate([{opacity:0, transform:`translateY(${T + 18}px) scale(.95)`, zIndex:z, easing:'cubic-bezier(.2,1.3,.4,1)'}, {opacity:1, transform:`translateY(${T}px)`, zIndex:z, offset:380 / dur}, {opacity:1, transform:`translateY(${T}px)`, zIndex:z, offset:(tEnd + 260) / dur, easing:'cubic-bezier(.45,0,.3,1)'}, {opacity:1, transform:'none', zIndex:z}], {duration:dur, delay:old.indexOf(ids[i]) * 40, fill:'backwards'});
@@ -5178,7 +5178,7 @@ const stepper = (k, v, txt) => { const t = txt != null ? txt : v;
   return `<div class="mstep"><button class="sbtn press" data-mcfg="${k}" data-d="-1">−</button><b>${MCFG[k] ? `<button class="mstn" data-mnum="${k}" aria-label="Digitar o valor">${t}</button>` : t}</b><button class="sbtn press" data-mcfg="${k}" data-d="1">+</button></div>`; };
 function roundFlash(n){
   hideToast();
-  const el = document.createElement('div'); el.className = 'rflash'; el.innerHTML = `<span>Rodada</span><b>${n}</b>`;
+  const el = document.createElement('div'); el.className = 'flx-flash'; el.innerHTML = `<span class="flx-fl1">Rodada</span><b class="flx-fl2">${n}</b>`;
   document.body.appendChild(el); setTimeout(() => el.remove(), 1700); sfx('show');
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
@@ -6245,8 +6245,8 @@ function fluxoHTML(){
     const rows = gAll().map(id => ({id, f: G.fish[id] || 0})).sort((a, b) => a.f - b.f);
     const last = (G.hist || [])[G.hist ? G.hist.length - 1 : 0], lf = (last && last.f) || {};
     return `${mHead('Intervalo', `${G.left} peixes no cardume`)}<div class="mb mcenter">
-      <div class="rcard"><span>Próxima</span><b>Rodada ${G.round}</b><i>${svg(FISH, 1.8)}<span class="flx-left">${G.left}</span> de ${G.cfg.pool} no cardume</i></div>
-      <div class="pool fpool"><span style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>
+      <div class="flx-next"><span class="flx-nx1">Próxima</span><b class="flx-nx2">Rodada ${G.round}</b><i class="flx-nx3">${svg(FISH, 1.8, 'flx-ic')}<span class="flx-left">${G.left}</span> de ${G.cfg.pool} no cardume</i></div>
+      <div class="flx-bar brk"><span class="flx-bf" style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>
       <div class="rhint">${host ? 'Leia a próxima carta e toque em começar quando a mesa estiver pronta.' : 'Aguarde o anfitrião ler a próxima carta.'}</div>
       <div class="stab flx-rows">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''}" data-pv="${x.id}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(x.id)}<span class="sn">${esc(gName(x.id))}</span>${lf[x.id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${lf[x.id]}</i>` : ''}<b class="st">${svg(FISH, 1.8)}<span class="flx-num">${x.f}</span></b></div>`).join('')}</div>
 </div>
@@ -7716,7 +7716,7 @@ function tvRank(rows, o){
 }
 function tvPool(){
   const p = Math.max(0, Math.min(1, G.left / Math.max(1, G.cfg.pool)));
-  return `<div class="tv-pool" data-k="pool"><span class="tv-fishes">${[0, 1, 2, 3, 4].map(i => `<i style="--i:${i}">${svg(FISH, 1.7)}</i>`).join('')}</span><div class="tv-pool-b"><span style="transform:scaleX(${p.toFixed(3)})"></span></div><b data-flash>${G.left}</b><small>de ${G.cfg.pool} peixes no cardume</small></div>`;
+  return `<div class="tvf-pool" data-k="pool"><span class="tvf-sea">${[0, 1, 2, 3, 4].map(i => `<i class="tvf-sw ${i === 3 ? 'rev' : ''}" style="--i:${i}">${svg(FISH, 1.7, 'tvf-ic')}</i>`).join('')}</span><div class="tvf-bar"><span class="tvf-bf" style="transform:scaleX(${p.toFixed(3)})"></span></div><span class="tvf-left" data-flash>${G.left}</span><span class="tvf-of">de ${G.cfg.pool} peixes no cardume</span></div>`;
 }
 function tvLounge(mode, extra){
   const L = loungeInfo(mode);
@@ -9314,7 +9314,7 @@ function gameHTML(){
   if (gtab === 'rodada') return rodadaHTML();
   // placar
   if (G && G.mode === 'fluxo') return `<div class="sec"><div class="sec-t">Segue o Fluxo · rodada ${G.round}</div>${fishTable(null, NET.role === 'host')}
-      <div class="pool"><span style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>${fsub(`${G.left} de ${G.cfg.pool} peixes ainda no cardume. Vence quem tiver menos.${NET.role === 'host' ? ' − e + corrigem o placar de qualquer um, inclusive de quem saiu.' : ''}`)}
+      <div class="flx-bar"><span class="flx-bf" style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>${fsub(`${G.left} de ${G.cfg.pool} peixes ainda no cardume. Vence quem tiver menos.${NET.role === 'host' ? ' − e + corrigem o placar de qualquer um, inclusive de quem saiu.' : ''}`)}
       ${NET.role === 'host' && G.hist && G.hist.length && G.phase === 'write' ? `<div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-g="undoround">Reabrir a rodada ${G.hist[G.hist.length - 1].round}</button></div>` : ''}</div>`;
   // Adedonha em andamento: a classificação da partida vem primeiro; o placar da sala soma as partidas
   const playing = G && !['setup', 'end'].includes(G.phase);

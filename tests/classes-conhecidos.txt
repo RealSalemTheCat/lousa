@@ -215,8 +215,6 @@ SOLTA .flx-fish svg
 SOLTA .flx-pip svg
 SOLTA .flx-pool > svg
 SOLTA .flx-tv .flx-pool > svg
-SOLTA .frow .fn svg
-SOLTA .frow small
 SOLTA .gc-fi > svg
 SOLTA .gc-p > svg
 SOLTA .gp .fs svg
@@ -236,14 +234,7 @@ SOLTA .mcats li
 SOLTA .mcats li i
 SOLTA .mode.flx-on .mb > :not(.flx-st)
 SOLTA .mode.flx-on .mf > :not(.flx-skip)
-SOLTA .pool span
 SOLTA .rbad svg
-SOLTA .rcard > span
-SOLTA .rcard b
-SOLTA .rcard i
-SOLTA .rcard i svg
-SOLTA .rflash b
-SOLTA .rflash span
 SOLTA .rsbag input
 SOLTA .rsbag input:focus
 SOLTA .rsbagn b
@@ -509,12 +500,6 @@ SOLTA .ss-zones svg
 SOLTA .stopfx.go .sfx-t span
 SOLTA .stopfx.out .sfx-truth b
 SOLTA .stopfx.out .sfx-truth span
-SOLTA .tv-fishes i
-SOLTA .tv-fishes i:nth-child(4)
-SOLTA .tv-fishes svg
-SOLTA .tv-pool b
-SOLTA .tv-pool small
-SOLTA .tv-pool-b span
 SOLTA .tv-wait span:not(.tv-spin)
 SOLTA .tvcxt .cxmc b
 SOLTA .tvcxt .cxmc i

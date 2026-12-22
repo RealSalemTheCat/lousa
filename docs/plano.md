@@ -85,7 +85,7 @@ vitrine (`gc-`), migrando aos poucos e sem mudar o visual. Uma etapa por modo, c
 - `tests/classes.js`: vale para todos os modos. Os conflitos que já existiam estão em `tests/classes-conhecidos.txt`; a lista só
   diminui, e conflito novo reprova. `tests/donos.js` diz de quem é cada classe.
 
-O que o levantamento achou (619 itens na v159; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
+O que o levantamento achou (619 itens na v159; 604 depois da parte 1 do Segue o Fluxo; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
 
 | Tipo | Quantos | Exemplos |
 |---|---|---|
@@ -100,7 +100,9 @@ das classes do Rabisco. Achados de fora do teste: a arte do Super Senha na vitri
 tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido reinicia animação).
 
 Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
-1. Segue o Fluxo (`flx-`, `tvf-`).
+1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 feita, falta o dono ver os quadros:** placar, intervalo, aviso de rodada e cardume, no celular
+   e no Telão. **Parte 2:** a conferência (`grp`, `gp`, `ghd`, `glab`, `gmem`, `gpts`, `sc-judge`) e as tags soltas do palco da correnteza,
+   depois que o gesto novo de juntar e mover entrar na main.
 2. Rabisco Sem Fio (`rs`, `tvrs-`).
 3. Conexões (`cx`, `tvcx`, `tvx-`).
 4. Adedonha (`adx-`), em duas partes: celular e Telão.

@@ -785,7 +785,7 @@ body.settings .bals:not(.demo){opacity:0}
 .mb{flex:1;min-height:0;overflow-y:auto;padding:4px var(--gut) 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none}
 .mb::-webkit-scrollbar{display:none}
 /* a mesma tela sendo atualizada (votos chegando) não repete as animações de entrada */
-.mode.same .srow,.mode.same .srow::before,.mode.same .cat,.mode.same .frow,.mode.same .vtcard,.mode.same .vans{animation:none!important}
+.mode.same .srow,.mode.same .srow::before,.mode.same .cat,.mode.same .flx-row,.mode.same .vtcard,.mode.same .vans{animation:none!important}
 .mf{flex:none;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px var(--gut) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
 .mf .nbtn{flex:1 1 auto;max-width:220px;white-space:nowrap;padding-left:12px;padding-right:12px}
 .mf .nbtn.pri{flex-grow:1.6}
@@ -1500,13 +1500,12 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 
 .stab{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
-.srow.me,.frow.me{border-color:color-mix(in srgb,var(--accent) 75%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 20%,var(--panel2)),var(--panel2) 55%,color-mix(in srgb,var(--accent) 12%,var(--panel2)));box-shadow:0 8px 26px -12px var(--accent)}
-.frow{position:relative;overflow:hidden}
-.srow.me::after,.frow.me::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.16) 48%,rgba(255,255,255,.05) 55%,transparent 70%);transform:translateX(-130%);animation:meshine 5s ease-in-out 1.2s infinite}
+.srow.me,.flx-row.me{border-color:color-mix(in srgb,var(--accent) 75%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 20%,var(--panel2)),var(--panel2) 55%,color-mix(in srgb,var(--accent) 12%,var(--panel2)));box-shadow:0 8px 26px -12px var(--accent)}
+.srow.me::after,.flx-row.me::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.16) 48%,rgba(255,255,255,.05) 55%,transparent 70%);transform:translateX(-130%);animation:meshine 5s ease-in-out 1.2s infinite}
 @keyframes meshine{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .srow .sn.col{display:flex;flex-direction:column;min-width:0;gap:1px}.srow .sn.col .sr{font-size:12px}
 .srow.me .snm::after,.srow.me .sn:not(.col)::after{content:"você";margin-left:8px;padding:2px 7px;border-radius:999px;font:800 10px var(--uif);letter-spacing:.08em;text-transform:uppercase;vertical-align:2px;background:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--tx)}
-@media (prefers-reduced-motion:reduce){.srow.me::after,.frow.me::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.srow.me::after,.flx-row.me::after{animation:none}}
 .srow{position:relative;overflow:hidden;animation:tilein .45s cubic-bezier(.3,1.5,.5,1) var(--d,0ms) backwards}
 .srow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:color-mix(in srgb,var(--accent) 12%,transparent);transform-origin:0 50%;animation:barw .9s cubic-bezier(.3,1,.4,1) calc(var(--d,0ms) + 200ms) backwards}
 .srow > *{position:relative}
@@ -1514,19 +1513,22 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 @keyframes barw{from{transform:scaleX(0)}}
 .srow .mv{font-style:normal;font-size:11px;font-weight:800;margin-left:6px}.srow .mv.up{color:var(--g)}.srow .mv.dn{color:var(--r)}
 .srow .st.pop{animation:land .45s cubic-bezier(.2,1.8,.4,1)}
-.ftab{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.frow{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 8px 6px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
-.frow.off{opacity:.6}
-.frow .pos{width:16px;color:var(--tx3);font-weight:800}.frow .sn{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.frow small,.gp small{font-weight:700;font-size:11px;color:var(--tx3)}
-.frow .add{font-style:normal;font-weight:800;font-size:13px;color:var(--b)}
-.frow .fn{display:flex;align-items:center;gap:4px;min-width:46px;justify-content:center;font:800 18px var(--uif)}.frow .fn svg{width:18px;height:18px;color:var(--b)}
+.flx-tab{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.flx-row{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 8px 6px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.flx-row.off{opacity:.6}
+.flx-pos{width:16px;color:var(--tx3);font-weight:800}
+.flx-nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flx-out,.gp small{font-weight:700;font-size:11px;color:var(--tx3)}
+.flx-add{font-style:normal;font-weight:800;font-size:13px;color:var(--b)}
+.flx-hand{display:flex;align-items:center;gap:4px;min-width:46px;justify-content:center;font:800 18px var(--uif)}
+.flx-ic{width:18px;height:18px;color:var(--b)}
 .grp.miss{border-style:dashed}
 .mstate{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 10%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);margin-bottom:14px}
 .mstate b{font-size:16px}.mstate span{color:var(--tx2);font-size:14px;line-height:1.45}
 .lnk{color:var(--acc-tx);font-weight:700;text-decoration:underline;padding:0}
 
-.pool{height:8px;border-radius:99px;background:var(--panel3);margin-top:14px;overflow:hidden}.pool span{display:block;height:100%;width:var(--p);background:linear-gradient(90deg,#3fb6ff,#2dd4bf);border-radius:99px;transition:width .6s}
+.flx-bar{height:8px;border-radius:99px;background:var(--panel3);margin-top:14px;overflow:hidden}
+.flx-bf{display:block;height:100%;width:var(--p);background:linear-gradient(90deg,#3fb6ff,#2dd4bf);border-radius:99px;transition:width .6s}
 .srow .pos{width:18px;color:var(--tx3);font-weight:800}
 .srow .sn{flex:1;font-weight:700}.srow .sr{color:var(--g);font-weight:800;font-size:14px}
 .srow .st{display:flex;align-items:center;gap:4px;font:800 20px var(--uif);min-width:40px;justify-content:flex-end}.srow .st svg{width:18px;height:18px;color:var(--acc-tx)}
@@ -1624,7 +1626,7 @@ body.inmode .timer svg{animation:none}body.inmode .trim .fg{transition:none}
 .gp .fs.ov{box-shadow:0 0 0 1.5px currentColor;border-radius:99px;padding:0 4px}
 .fgot{font-style:normal;font:800 13px var(--uif);color:var(--b);margin-right:2px;animation:fgot .5s cubic-bezier(.2,1.8,.4,1) var(--d,0ms) backwards}
 @keyframes fgot{from{opacity:0;transform:translateY(8px) scale(.5)}}
-.fpool{flex:none;width:100%;max-width:300px;margin-top:0}
+.flx-bar.brk{flex:none;width:100%;max-width:300px;margin-top:0}
 /* entrada: só quando a tela é nova (atualizações da mesma tela não reanimam) */
 /* centralizado sem cortar o topo quando o conteúdo é mais alto que a tela */
 .mcenter{justify-content:flex-start}.mcenter > :first-child{margin-top:auto}.mcenter > :last-child{margin-bottom:auto}
@@ -1997,7 +1999,7 @@ body.tv .toast{z-index:85}
 .tvk-add{font-style:normal;font-weight:800;color:var(--ok);font-size:.85em;padding:.2em .6em;border-radius:99px;background:color-mix(in srgb,var(--ok) 15%,transparent);animation:tvpop .5s var(--spring) both;animation-delay:calc(.9s + var(--i) * 110ms)}
 .tvk-v{font:800 1.4em/1 'Bricolage Grotesque',var(--uif);text-align:right;display:inline-flex;align-items:center;justify-content:flex-end;gap:.25em}
 .tvk-v svg{width:.9em;height:.9em}.tvk-v small{font-size:.6em;color:#ffcf3f}
-.sc-rank .tv-pool{margin-bottom:.4em}
+.sc-rank .tvf-pool{margin-bottom:.4em}
 /* pódio */
 .sc-end{flex-direction:row;gap:2em;align-items:center}
 /* fim de jogo na TV: classificação | pódio | destaques numa grade só; o pódio fica no centro da tela e sem a moldura do celular */
@@ -2037,14 +2039,17 @@ body.tv .toast{z-index:85}
 @keyframes awring{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(2.3)}}
 @keyframes awshine{0%{background-position:120% 0;opacity:1}100%{background-position:-30% 0;opacity:1}}
 /* Segue o Fluxo */
-.tv-pool{display:flex;align-items:center;gap:.8em;font-size:1.15em}
-.tv-pool b{font:800 2em/1 'Bricolage Grotesque',var(--uif);color:var(--a)}.tv-pool small{color:rgba(244,241,234,.6);font-size:.9em}
-.tv-pool-b{width:14em;height:.8em;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-.tv-pool-b span{display:block;height:100%;background:linear-gradient(90deg,var(--a2),var(--a));transform-origin:left;transition:transform 1s cubic-bezier(.2,1,.3,1)}
-.tv-fishes{display:flex;gap:.1em;color:var(--a)}.tv-fishes i{width:1.6em;height:1.6em;animation:tvswim 2.2s ease-in-out infinite;animation-delay:calc(var(--i) * -.4s)}.tv-fishes svg{width:100%;height:100%}
-.tv-fishes i:nth-child(4){transform:scaleX(-1);color:var(--a2);animation-name:tvswimr}
-@keyframes tvswim{50%{transform:translate(.3em,-.25em)}}
-@keyframes tvswimr{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translate(.3em,.25em)}}
+.tvf-pool{display:flex;align-items:center;gap:.8em;font-size:1.15em}
+.tvf-left{font:800 2em/1 'Bricolage Grotesque',var(--uif);color:var(--a)}
+.tvf-of{color:rgba(244,241,234,.6);font-size:.9em}
+.tvf-bar{width:14em;height:.8em;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.tvf-bf{display:block;height:100%;background:linear-gradient(90deg,var(--a2),var(--a));transform-origin:left;transition:transform 1s cubic-bezier(.2,1,.3,1)}
+.tvf-sea{display:flex;gap:.1em;color:var(--a)}
+.tvf-sw{width:1.6em;height:1.6em;animation:tvf-swim 2.2s ease-in-out infinite;animation-delay:calc(var(--i) * -.4s)}
+.tvf-sw.rev{transform:scaleX(-1);color:var(--a2);animation-name:tvf-swimr}
+.tvf-ic{width:100%;height:100%}
+@keyframes tvf-swim{50%{transform:translate(.3em,-.25em)}}
+@keyframes tvf-swimr{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translate(.3em,.25em)}}
 .sc-judge{gap:1.6em}
 /* Conexões */
 .tvx-die{display:inline-flex;align-items:center;gap:.45em;padding:.3em .8em .3em .3em;border-radius:.7em;background:var(--c);color:#141416;font:800 1em/1.1 var(--uif);white-space:nowrap;box-shadow:inset 0 -.15em 0 rgba(0,0,0,.18)}
@@ -2111,12 +2116,14 @@ body.tv .toast{z-index:85}
 .tvurl{font:800 17px/1.2 var(--uif);color:var(--accent);word-break:break-all;text-align:center;padding:8px 12px;border-radius:12px;background:var(--panel2);margin:2px 0 6px}
 /* interlúdio, cartão de rodada, festa, pausa */
 .mcenter .stab{text-align:left}
-.rcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 30px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);animation:land .6s cubic-bezier(.2,1.6,.4,1)}
-.rcard > span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}.rcard b{font:800 44px/1 'Bricolage Grotesque',var(--uif)}
-.rcard i{font-style:normal;display:flex;align-items:center;gap:6px;color:var(--tx2);font-size:14px;margin-top:6px}.rcard i svg{width:18px;height:18px;color:var(--b)}
-.rflash{position:fixed;left:50%;top:42%;z-index:96;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;padding:20px 36px;border-radius:26px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh2);pointer-events:none;animation:rflash 1.7s cubic-bezier(.3,1.4,.5,1) forwards}
-.rflash span{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}.rflash b{font:800 64px/1 'Bricolage Grotesque',var(--uif);color:var(--acc-tx)}
-@keyframes rflash{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(.96)}}
+.flx-next{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 30px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);animation:land .6s cubic-bezier(.2,1.6,.4,1)}
+.flx-nx1{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.flx-nx2{font:800 44px/1 'Bricolage Grotesque',var(--uif)}
+.flx-nx3{font-style:normal;display:flex;align-items:center;gap:6px;color:var(--tx2);font-size:14px;margin-top:6px}
+.flx-flash{position:fixed;left:50%;top:42%;z-index:96;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;padding:20px 36px;border-radius:26px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh2);pointer-events:none;animation:flx-flash 1.7s cubic-bezier(.3,1.4,.5,1) forwards}
+.flx-fl1{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
+.flx-fl2{font:800 64px/1 'Bricolage Grotesque',var(--uif);color:var(--acc-tx)}
+@keyframes flx-flash{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(.96)}}
 .confetti{position:fixed;top:0;right:0;bottom:0;left:0;z-index:97;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-20px;border-radius:2px;animation:confall linear forwards}
 @keyframes confall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}

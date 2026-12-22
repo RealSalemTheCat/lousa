@@ -151,6 +151,7 @@ const ROTEIRO = {
     await ev(`(act({t:'confirm'}), 1)`); await step(800); await take('fluxo-intervalo-1'); await step(2500); await long('fluxo-intervalo-2');
     await ev(`(G.left = 0, G.phase = 'end', G.v0 = Date.now(), gPush(), 1)`); await step(10000); await long('fluxo-fim');
     await resumo(S, 'fluxo');
+    await ev(`(NET.roster.find(r => r.id === gAll()[1]).st = 'off', openSheet('room', 'placar'), 1)`); await step(900); await take('fluxo-placar-saiu', { only: 'cel' }); await ev(`(closeSheet(), 1)`); await step(500);
   },
   async con(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
