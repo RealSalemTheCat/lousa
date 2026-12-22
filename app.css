@@ -1221,7 +1221,7 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .vtcard.v-no.live .vin > :not(.vpts){animation:vdim .5s calc(.25s + var(--el,0s)) both}
 @keyframes vdim{from{filter:none}to{filter:brightness(.45) grayscale(.6)}}
 .vtcard.v-zero.live .vin{animation:vdimfix 1.4s calc(.35s + var(--el,0s)) both}
-@keyframes vdimfix{0%,55%{filter:brightness(.45) grayscale(.6)}100%{filter:none}}
+@keyframes vdimfix{0%{opacity:1}12%,55%{opacity:.4}100%{opacity:1}}
 .vtcard.live .vin > *:not(.vmem):not(.vpc):not(.vpts){animation:none}
 .vtcard.live{animation:tilein .45s cubic-bezier(.3,1.5,.5,1) both,vthud .35s calc(.22s + var(--el,0s))}
 @keyframes vthud{40%{transform:scale(.97)}}

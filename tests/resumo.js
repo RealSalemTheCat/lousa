@@ -65,7 +65,9 @@ async function sala(H, nome, how, shot){
   await H.ev(`(txt.textContent='Pizza', P().text='Pizza', myContentChanged(), 1)`); await H.ev(`setReady(true)`);
   for (let i = 0; i < 40 && await H.ev('G.phase') === 'write'; i++){ await W(H, 700); if (await H.ev(`roomPlayers().every(r=>r.ready||r.spect)`)) await H.ev('revealAll()'); }
   for (let i = 0; i < 40 && await H.ev('G.phase') !== 'judge'; i++) await W(H, 500);
-  await W(H, 1500); await H.ev(`presenting && exitPresent()`); await W(H, 1500); await game(H, 'fluxo-conferencia', 'fundo');
+  await W(H, 1500); await H.ev(`presenting && exitPresent()`); await W(H, 1500);
+  // a correnteza termina antes: ao assentar, o palco encolhe e a rolagem se acerta sozinha para nada pular na tela
+  await H.ev('(flxEnd(true), 1)'); await W(H, 700); await game(H, 'fluxo-conferencia', 'fundo');
   await H.ev(`act({t:'confirm'})`); await W(H, 2500); await game(H, 'fluxo-intervalo', 'pronto', true);
   await H.ev(`(G.left = 0, G.phase = 'end', G.v0 = Date.now() - 20000, gPush(), 1)`); await W(H, 1500); await game(H, 'fluxo-fim', 'voltar');
   // Rabisco
