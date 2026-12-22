@@ -5189,8 +5189,8 @@ function renderMode(){
   updateRoomUI();
   rsTimerSync();
   rsBoardSync();
-  ssPlaySync();
-  if (NET.role === 'host' && G && G.mode === 'senha'){ ssLoadDeck(); if (G.phase === 'play' && !ssWT) ssWatch(); }
+  ssPlaySync(); ssCvSync();
+  if (NET.role === 'host' && G && G.mode === 'senha'){ ssLoadDeck(); if (G.phase === 'play' && !ssWT) ssWatch(); if (G.phase === 'vez' && !MV.ssVoteT) ssVoteArm(); }
   if (!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) stopFxHide();
   if (!G || G.mode !== 'stop' || G.phase !== 'draw') drawFxStop();
   // alguém saiu no meio da votação: se os que ficaram já votaram, segue
@@ -10544,12 +10544,12 @@ function ssAct(from, a, host){
     const h = G.hist[G.vz.h], e = h && h.cards[a.i]; if (!e || e.r === 'o' || (e.s !== 'bag' && e.s !== 'enc') || e.judged) return;
     const writers = e.s === 'bag' ? (e.by || []) : ssKMem(e.by);
     const voters = c.judge === 'vote' ? ssPl().filter(id => ssHasDev(id) && !writers.includes(id)) : [];
-    G.vz.vote = {i: a.i, y: [], n: [], who: from, t0: hostNow(), end: hostNow() + 10000, voters, host: c.judge === 'host' || !voters.length};
-    hostClear(MV.ssVoteT); if (!G.vz.vote.host) MV.ssVoteT = hostLater(() => { if (G && G.vz && G.vz.vote){ ssVerdict(); gPush(); } }, 10200);
+    G.vz.vote = {i: a.i, y: [], n: [], who: from, t0: hostNow(), open: hostNow() + SS_CVO, end: hostNow() + SS_CVO + 10000, voters, host: c.judge === 'host' || !voters.length};
+    ssVoteArm();
   }
-  else if (a.t === 'ssVote' && G.phase === 'vez' && G.vz && G.vz.vote){ const vt = G.vz.vote; if (vt.host){ if (!host) return; ssVerdict(a.v === 0); }
+  else if (a.t === 'ssVote' && G.phase === 'vez' && G.vz && G.vz.vote){ const vt = G.vz.vote; if (vt.res) return; if (vt.host){ if (!host) return; ssVerdict(a.v === 0); }
     else { if (!vt.voters.includes(from)) return; vt.y = vt.y.filter(x => x !== from); vt.n = vt.n.filter(x => x !== from); (a.v ? vt.y : vt.n).push(from);
-      if (vt.y.length + vt.n.length >= vt.voters.length){ hostClear(MV.ssVoteT); MV.ssVoteT = hostLater(() => { if (G && G.vz && G.vz.vote === vt){ ssVerdict(); gPush(); } }, 900); } } }
+      if (vt.y.length + vt.n.length >= vt.voters.length){ ssVoteArm(900); } } }
   else if (a.t === 'ssNext' && G.phase === 'vez' && (host || from === (G.hist[G.vz.h] || {}).dev)){ if (G.vz.vote) return; ssAfterVez(); }
   else if (a.t === 'ssAdj' && host && (G.phase === 'score' || G.phase === 'vez' || G.phase === 'prep') && ssKeys().includes(a.k)){ G.adj[a.k] = (G.adj[a.k] || 0) + (a.d > 0 ? 1 : -1); ssSyncTotals(); if (G.phase === 'score') G.scoreEnd = ssShouldEnd(); }
   else if (a.t === 'ssScoreGo' && host && G.phase === 'score'){ ssAfterScore(); }
@@ -10576,14 +10576,22 @@ function ssWordErr(w, mine){
 }
 function ssBagTimer(){ hostClear(MV.ssBagT); if (G.cfg.bagEnd === 't' && G.bagTEnd) MV.ssBagT = hostLater(() => { if (G && G.mode === 'senha' && G.phase === 'bag' && !G.bagShut){ ssBagClose(); gPush(); } }, Math.max(0, G.bagTEnd - hostNow())); }
 function ssBagClose(){ if (G.bagShut) return; G.bagShut = hostNow(); hostClear(MV.ssBagT); MV.ssBagT = hostLater(() => { if (G && G.mode === 'senha' && G.phase === 'bag' && G.bagShut){ ssAfterBag(); gPush(); } }, 4600); }
+const SS_CVO = 1700, SS_CVR = 3400;   // a tela da contestação abre e só depois aceita voto; o resultado fica à vista antes de fechar
 function ssVerdict(forceDown){
-  const vt = G.vz.vote, h = G.hist[G.vz.h], e = h.cards[vt.i]; hostClear(MV.ssVoteT);
+  const vt = G.vz.vote, h = G.hist[G.vz.h], e = h.cards[vt.i]; if (vt.res) return;
   const down = forceDown != null ? forceDown : vt.n.length > vt.y.length;
-  e.judged = 1; e.x = down ? 1 : 0; G.vz.last = {i: vt.i, down, at: hostNow()}; G.vz.vote = null; ssSyncTotals();
+  e.judged = 1; e.x = down ? 1 : 0; vt.res = {down, at: hostNow()}; ssSyncTotals(); ssVoteArm();
+}
+/* próximo passo da contestação: fechar a votação (no prazo, ou logo depois do último voto) e, com o resultado, fechar a tela.
+   Chamada também quando o anfitrião recarrega a página, para a votação nunca ficar presa */
+function ssVoteArm(soon){
+  hostClear(MV.ssVoteT); MV.ssVoteT = 0; const vt = G && G.vz && G.vz.vote; if (!vt || (vt.host && !vt.res)) return;
+  const due = vt.res ? vt.res.at + SS_CVR : vt.end + 200;
+  MV.ssVoteT = hostLater(() => { MV.ssVoteT = 0; if (!G || !G.vz || !G.vz.vote || G.phase !== 'vez') return; if (G.vz.vote.res) G.vz.vote = null; else ssVerdict(); gPush(); }, soon || Math.max(0, due - hostNow()));
 }
 
 /* ---------- Super Senha: sons ---------- */
-function ssSnd(k, g){
+function ssSnd(k, g, n){
   g = g == null ? 1 : g;
   if (S.g.mute || (TV.on && !TV.snd)) return; if (!ac()) return;
   const T = (f, d0, dur, type, vol, f2) => tone({f, f2, delay: d0, dur, type, vol: vol * g, att: .008}), N = (d0, dur, f, f2, vol) => noise({f, f2, dur, vol: vol * g, delay: d0, q: 1.4});
@@ -10592,7 +10600,7 @@ function ssSnd(k, g){
     enc(){ [784, 988, 1175, 1568].forEach((f, i) => T(f, i * .06, .3, 'triangle', .18)); },
     s(){ N(0, .26, 2400, 500, .32); T(520, 0, .12, 'sine', .06, 380); },
     f(){ T(330, 0, .32, 'square', .07, 150); T(110, .16, .3, 'sine', .35, 55); N(.17, .12, 300, 120, .3); },
-    flip(){ N(0, .08, 4000, 2500, .12); }, tick(){ T(1300, 0, .04, 'square', .05); }, tock(){ T(1700, 0, .06, 'square', .07); },
+    flip(){ N(0, .08, 4000, 2500, .12); }, sw(){ N(0, .32, 400, 2400, .2); }, hit(){ T(130, 0, .26, 'sine', .32, 52); N(0, .2, 700, 160, .3); }, step(){ T(523 * 1.06 ** ((n || 0) % 14), 0, .1, 'triangle', .16); }, tick(){ T(1300, 0, .04, 'square', .05); }, tock(){ T(1700, 0, .06, 'square', .07); },
     beep(){ T(660, 0, .14, 'triangle', .2); }, go(){ T(990, 0, .3, 'triangle', .24); T(1480, .02, .3, 'sine', .08); },
     end(){ T(196, 0, .7, 'sawtooth', .09); T(147, 0, .7, 'sawtooth', .07); }, pop(){ T(900, 0, .07, 'sine', .12, 1400); }, down(){ T(600, 0, .1, 'sine', .1, 380); },
     plop(){ T(240, 0, .16, 'sine', .3, 90); N(0, .1, 900, 300, .18); }, shuf(){ for (let i = 0; i < 7; i++) N(i * .045, .05, 3000, 1800, .14); },
@@ -11398,28 +11406,115 @@ function ssPrepHTML(){
 /* ---------- fim da vez: conferência e contestação ---------- */
 const SS_RI = {o:0, s:1, f:2};
 function ssVezHTML(){
-  const h = G.hist[G.vz.h], c = G.cfg, host = NET.role === 'host', me = myId(), canFix = host || me === h.dev, vt = G.vz.vote, p = ssHPts(h);
-  const ok = h.cards.filter(e => e.r === 'o').length, sk = h.cards.filter(e => e.r === 's').length, fo = h.cards.filter(e => e.r === 'f').length, ms = h.cards.filter(e => e.r === 'm').length;
+  const h = G.hist[G.vz.h], c = G.cfg, host = NET.role === 'host', me = myId(), canFix = host || me === h.dev, vt = G.vz.vote;
   const row = (e, i) => { const sp = e.s === 'bag' || e.s === 'enc', canCt = sp && e.r !== 'o' && !e.judged && c.judge !== 'no' && !vt && e.r !== 'm';
     const meta = sp ? `<span class="ss-wm">${ssI(e.s === 'bag' ? 'bag' : 'gift', 2.2)}${e.s === 'bag' ? 'Saco preto' : 'Encomenda da ' + esc(ssKName(e.by))}${canCt ? '<button class="lnk ss-ct press" data-ss="contest" data-i="' + i + '">Contestar</button>' : e.judged ? `<b class="ss-vd ${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</b>` : ''}</span>` : '';
-    const voting = vt && vt.i === i;
-    return `<div class="ss-wr ${sp ? 'sp' : ''} ${voting ? 'voting' : ''}" data-k="w${i}"><div class="ss-wrow"><div class="ss-wcol"><span class="ss-w ${e.x ? 'x' : ''}">${esc(e.w)}</span>${meta}</div>
-      ${e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', 's', 'f'].map(r => `<button class="press" data-ss="fix" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6)}</button>`).join('')}</div>`}</div>
-      ${voting ? ssVoteHTML(e, vt) : ''}</div>`; };
+    return `<div class="ss-wr ${sp ? 'sp' : ''}" data-k="w${i}"><div class="ss-wrow"><div class="ss-wcol"><span class="ss-w ${e.x ? 'x' : ''}">${esc(e.w)}</span>${meta}</div>
+      ${e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', 's', 'f'].map(r => `<button class="press" data-ss="fix" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6)}</button>`).join('')}</div>`}</div></div>`; };
   return `${mHead('Fim da vez', `rodada ${h.round} · vez ${G.si + 1} de ${G.sched.length}`)}<div class="mb ss-vezm">
-    <div class="ss-vhero">${ssRolesHTML(h, 'vz')}<em class="${p < 0 ? 'neg' : ''}">${p > 0 ? '+' : ''}${p}</em></div>
-    <div class="ss-vsum">${[[ok, 'Acertos', 'var(--g)'], [sk, 'Pulos', 'var(--ss-sk)'], [fo, 'Anuladas', 'var(--r)']].concat(ms ? [[ms, 'Sem tempo', 'var(--tx3)']] : []).map(([n, l, col]) => `<div><b style="color:${col}">${n}</b><span>${l}</span></div>`).join('')}</div>
+    ${ssTlHTML(h)}
     ${h.bonus ? `<div class="ss-lrbonus">Lista completa: +${h.bonus} de bônus</div>` : ''}
     ${h.cards.length ? `<div class="mgt">Palavras da vez</div><div class="mgroup"><div class="ss-wlist">${h.cards.map(row).join('')}</div></div>` : `<div class="mstate"><b>Nenhuma carta marcada</b><span>${h.why === 'skip' ? 'O anfitrião pulou esta vez.' : 'O tempo acabou antes da primeira marca.'}</span></div>`}
     ${canFix && h.cards.length ? ssDesc('Errou o toque? Toque no certo para corrigir: os pontos se ajustam.') : ''}
     </div><div class="mf">${host || me === h.dev ? `${host ? '<button class="nbtn press" data-ss="endnow">Encerrar partida</button>' : ''}<button class="nbtn pri press" data-ss="next" ${vt ? 'disabled' : ''}>${G.si + 1 < G.sched.length ? 'Próxima vez' : 'Ver o placar'}</button>` : `<span class="mwait">${vt ? 'Votação aberta' : 'Conferindo a vez'}</span>`}</div>`;
 }
-function ssVoteHTML(e, vt){
-  const me = myId(), can = vt.host ? NET.role === 'host' : vt.voters.includes(me), mine = vt.y.includes(me) ? 1 : vt.n.includes(me) ? 0 : -1;
-  const left = Math.max(0, vt.end - hostNow());
-  return `<div class="ss-vote" data-k="vote"><p>"${esc(e.w)}" foi justa?${vt.host ? ' O anfitrião decide.' : ' A mesa vota; quem escreveu não vota.'}</p>${vt.host ? '' : `<div class="ss-cbar"><i style="animation-duration:${left}ms"></i></div>`}
-    <div class="ss-vv">${[[1, 'Vale', 'ok'], [0, 'Não vale', 'no']].map(([v, l, k]) => `<button class="ss-vb ${k} press" data-ss="vote" data-v="${v}" aria-pressed="${mine === v}" ${can ? '' : 'disabled'}><b>${l}</b><span>${(v ? vt.y : vt.n).map(id => avChip(id)).join('')}</span></button>`).join('')}</div></div>`;
+/* trilha da vez (v159): uma casa por palavra, na ordem em que saíram; o mesmo HTML no celular e no Telão */
+function ssTlHTML(h){
+  const p = ssHPts(h), n = h.cards.length, N = r => h.cards.filter(e => e.r === r).length, d = h.d, many = d.length > 2;
+  const lg = [[N('o'), 'acerto', 'acertos'], [N('s'), 'pulo', 'pulos'], [N('f'), 'anulada', 'anuladas']].concat(N('m') ? [[N('m'), 'sem tempo', 'sem tempo']] : []);
+  const nm = x => `<b class="ss-tlnm">${x}</b>`;
+  return `<div class="ss-tl ${p < 0 ? 'neg' : ''}" data-k="tl"><div class="ss-tl1"><div class="ss-tla">${d.length ? `<span class="ss-tlv ss-tld">${avChip(d[0])}</span>` : ''}<span class="ss-tlv ss-tlgv">${avChip(h.g[0])}</span>${d.length ? '<span class="ss-tlbu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-5 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M6.5 8h11M6.5 12h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>' : ''}</div>
+      <div class="ss-tln">${d.length ? `<p class="ss-tlp">${nm(many ? 'Todos' : d.map(ssNm).join(' e '))} ${d.length > 1 ? 'deram' : 'deu'} as dicas</p>` : ''}<p class="ss-tlp">${nm(ssNm(h.g[0]))} adivinhou</p></div><b class="ss-tlb" data-p="${p}">${p > 0 ? '+' : ''}${p}</b></div>
+    ${n ? `<div class="ss-tls" style="--n:${n > 12 ? Math.ceil(n / Math.ceil(n / 12)) : n}">${h.cards.map(e => `<i class="ss-tlc ${e.r} ${e.x ? 'x' : ''}">${e.r === 'm' ? ssI('clock', 2.6) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 3)}</i>`).join('')}</div>
+    <div class="ss-tlg">${lg.map(([k, a, b]) => `<span class="ss-tlgi"><b class="ss-tlgn">${k}</b> ${k === 1 ? a : b}</span>`).join('')}</div>` : ''}</div>`;
 }
+/* entrada da trilha: uma vez por vez jogada. Se a tela é refeita no meio, continua de onde estava */
+function ssTlRun(root){
+  const el = root.querySelector('.ss-tl'); if (!el || !G.vz) return; const h = G.hist[G.vz.h], key = G.gid + ':' + G.vz.h, big = el.querySelector('.ss-tlb'), fin = +big.dataset.p, fmt = p => (p > 0 ? '+' : '') + p;
+  const pump = k => big.animate([{transform:'scale(1)'}, {transform:`scale(${k})`, offset:.35, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'scale(1)'}], {duration:420});
+  if (MV.ssTlK !== key){ MV.ssTlK = key; MV.ssTlT = performance.now(); MV.ssTlP = null; }
+  const cells = [...el.querySelectorAll('.ss-tlc')], st = Math.min(150, 1700 / Math.max(1, cells.length)), D = 820, end = D + cells.length * st + 240, now = performance.now() - MV.ssTlT;
+  if (el._tl === MV.ssTlT || now > end){ el.classList.add('fin'); if (MV.ssTlP != null && MV.ssTlP !== fin && now > end) pump(1.25); MV.ssTlP = fin; return; }
+  el._tl = MV.ssTlT;
+  const A = (e, fr, o) => { if (!e) return; const a = e.animate(fr, {fill:'backwards', ...o}); a.currentTime = now; }, at = (ms, f) => { if (ms >= now) setTimeout(() => el.isConnected && el._tl === MV.ssTlT && f(), ms - now); };
+  const loud = NET.role === 'host' || TV.on, q = s => el.querySelector(s);
+  A(q('.ss-tld'), [{transform:'translateX(-70px) rotate(-60deg)', opacity:0}, {transform:'none', opacity:1}], {duration:520, delay:120, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  A(q('.ss-tlgv'), [{transform:'translateX(90px) rotate(60deg)', opacity:0}, {transform:'none', opacity:1}], {duration:520, delay:200, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  A(q('.ss-tlbu'), [{transform:'scale(0) rotate(-30deg)'}, {transform:'scale(1.25)', offset:.6}, {transform:'none'}], {duration:420, delay:620});
+  A(q('.ss-tlg'), [{opacity:0}, {opacity:1}], {duration:300, delay:D + cells.length * st});
+  let sum = 0, k = 0; big.textContent = '0';
+  cells.forEach((c, i) => { const e = h.cards[i], v = ssPts(e), t = D + i * st;
+    A(c, v > 0 ? [{transform:'translateY(-26px) scale(.3)', opacity:0}, {transform:'translateY(3px) scale(1.12)', opacity:1, offset:.6}, {transform:'none'}] : [{transform:'translateY(14px) scale(.5)', opacity:0}, {transform:'none', opacity:1}], {duration:360, delay:t, easing:'ease-out'});
+    sum += v; const s = sum, kk = v > 0 ? ++k : k, set = () => { big.textContent = fmt(s); };
+    if (t + 180 < now) set(); else at(t + 180, () => { if (v){ set(); pump(v > 0 ? 1.16 : .88); } if (loud){ if (v > 0) ssSnd('step', .8, kk); else if (v < 0) ssSnd('down', .7); } }); });
+  at(end, () => { big.textContent = fmt(fin); MV.ssTlP = fin; el.classList.add('fin'); if (fin > 0){ pump(1.4); ssRing(big, ssOk(), el); ssSparks(big, [ssOk(), '#a5f3c4', '#ffd27a'], el, 16, 70); if (loud) ssSnd('land', .8); } });
+}
+/* faíscas em volta de um elemento, dentro de host (na TV, medidas divididas pela ampliação) */
+function ssSparks(el, cols, host, n, d){ if (!host || !el.isConnected) return; const c = ssRel(el, host);
+  for (let i = 0; i < n; i++){ const s = document.createElement('i'), a = 6.28 * i / n + Math.random() * .5, r = d * (.5 + Math.random() * .6), z = 4 + Math.random() * 6; s.className = 'ss-spk'; s.style.cssText = `left:${c.x}px;top:${c.y}px;width:${z}px;height:${z}px;margin:${-z / 2}px;background:${cols[i % cols.length]}`; host.append(s);
+    s.animate([{transform:'none', opacity:1, easing:'cubic-bezier(.15,.8,.3,1)'}, {transform:`translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.2)`, opacity:0}], {duration:560 + Math.random() * 260, fill:'both'}).onfinish = () => s.remove(); } }
+
+/* contestação em tela inteira (v159): surge sozinha em todos os celulares, por cima do que a pessoa fazia. Por isso os botões
+   nascem desligados e só valem depois de encher (e o toque precisa começar com eles já ligados). O mesmo nó vai para o Telão, sem botões. */
+let ssCvEl = null;
+const ssCvKey = () => G.gid + ':' + G.vz.h + ':' + G.vz.vote.i + ':' + G.vz.vote.t0;
+const SS_NO = '<path d="M6 6l12 12M18 6 6 18"/>';
+function ssCvHTML(tv){
+  const vt = G.vz.vote, e = G.hist[G.vz.h].cards[vt.i], can = !tv && (vt.host ? NET.role === 'host' : vt.voters.includes(myId())), bag = e.s === 'bag';
+  const rc = c => `<rect class="${c}" pathLength="100" x="2.5" y="2.5" rx="24" width="calc(100% - 5px)" height="calc(100% - 5px)"/>`;
+  return `<div class="ss-cvw">${avChip(vt.who)}<p class="ss-cvwt"><b class="ss-cvwn">${ssNm(vt.who)}</b>contestou uma palavra ${bag ? 'do saco preto' : 'da encomenda'}</p></div>
+    <div class="ss-cvc ${bag ? '' : 'enc'}"><svg class="ss-cvrg" aria-hidden="true">${vt.host ? '' : rc('ss-cvr0') + rc('ss-cvr1')}</svg><span class="ss-cvk">${ssI(bag ? 'bag' : 'gift', 2.2)}${bag ? 'Saco preto' : 'Encomenda'}</span><b class="ss-cvword">${esc(e.w)}</b><span class="ss-cvst"></span></div>
+    <div class="ss-cvb"><p class="ss-cvq">A palavra foi justa?</p><p class="ss-cvs" aria-live="polite"></p>${tv && tvPriv() ? '' : `<div class="ss-cvv">${vt.voters.map(id => `<span class="ss-cvp" data-id="${esc(id)}">${avChip(id)}<i class="ss-cvm">${ssI('ok', 4)}</i></span>`).join('')}</div>`}
+      ${can ? `<div class="ss-cvbs">${[[1, 'Vale', 'ok', ICO.ok || SS_I.ok], [0, 'Não vale', 'no', SS_NO]].map(([v, l, k, ic]) => `<button class="ss-cvbt ${k}" data-v="${v}" aria-disabled="true"><span class="ss-cvbl">${svg(ic, 3)}${l}</span></button>`).join('')}</div>` : ''}</div><div class="ss-cvfx"></div>`;
+}
+function ssCvFit(el){ const b = el.querySelector('.ss-cvword'), c = b && b.parentElement; if (!c || !c.clientWidth) return; const w = c.clientWidth - 28, h = c.clientHeight - 56; let f = Math.min(64, c.clientHeight * .24);
+  b.style.overflowWrap = 'normal'; for (; f > 15; f--){ b.style.fontSize = f + 'px'; if (b.scrollWidth <= w && b.offsetHeight <= h) return; } b.style.overflowWrap = 'anywhere'; }
+/* abre a tela: entrada, prazo em volta da carta e a liberação dos botões */
+function ssCvOpen(el, tv){
+  const vt = G.vz.vote, q = s => el.querySelector(s), t0 = performance.now(), late = hostNow() - vt.t0 > 1500 + netSlack(); el._key = ssCvKey(); el._tv = tv; ssCvFit(el);
+  const loud = tv || NET.role === 'host' || vt.voters.includes(myId());
+  const ring = q('.ss-cvr1'); if (ring){ el._ring = ring.animate([{strokeDashoffset:0}, {strokeDashoffset:100}], {duration: vt.end - vt.open, fill:'both'}); el._ring.currentTime = hostNow() - vt.open; if (hostNow() < vt.open){ el._ring.pause(); setTimeout(() => { if (el.isConnected && !el._res){ el._ring.play(); el._ring.currentTime = Math.max(0, hostNow() - vt.open); } }, vt.open - hostNow()); } }
+  if (!tv) el.animate([{clipPath:'circle(0% at 50% 34%)'}, {clipPath:'circle(120% at 50% 34%)'}], {duration:460, easing:'cubic-bezier(.4,0,.3,1)'});
+  const A = (s, fr, o) => { const e = q(s); if (e) e.animate(fr, {fill:'backwards', ...o}); };
+  A('.ss-cvw', [{opacity:0, transform:'translateX(-60px)'}, {opacity:1, transform:'none'}], {duration:420, delay:220, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  A('.ss-cvc', [{opacity:0, transform:'scale(1.5) rotate(-9deg)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'scale(.95) rotate(2deg)', offset:.6, easing:'ease-out'}, {opacity:1, transform:'none'}], {duration:520, delay:320});
+  A('.ss-cvb', [{opacity:0, transform:'translateY(30px)'}, {opacity:1, transform:'none'}], {duration:360, delay:560});
+  if (loud && !late){ ssSnd('sw', .7); setTimeout(() => el.isConnected && ssSnd('hit', .7), 640); }
+  const bs = [...el.querySelectorAll('.ss-cvbt')]; if (!bs.length){ ssCvUpd(el); return; }
+  /* o prazo é contado neste aparelho, a partir de quando a tela apareceu nele */
+  requestAnimationFrame(() => setTimeout(() => el.classList.add('fill'), 560));
+  setTimeout(() => { if (!el.isConnected || el._res) return; el.classList.add('arm'); el._arm = performance.now(); bs.forEach(b => { b.setAttribute('aria-disabled', 'false'); b.animate([{transform:'scale(1)'}, {transform:'scale(1.05)'}, {transform:'scale(1)'}], {duration:300}); }); ssSnd('pop', .5); ssCvUpd(el); }, 1500);
+  let dn = 0; el.addEventListener('pointerdown', () => { dn = performance.now(); });
+  el.addEventListener('click', ev => { const b = ev.target.closest('.ss-cvbt'); if (!b || el._res) return;
+    if (!el._arm || (ev.detail && dn < el._arm)){ el._early = 1; ssCvUpd(el); b.animate([0, -5, 4, 0].map(v => ({transform:`translateX(${v}px)`})), {duration:220}); return; }
+    el._mine = +b.dataset.v; ssSnd('pop'); b.animate([{transform:'scale(1)'}, {transform:'scale(1.06)'}, {transform:'scale(1)'}], {duration:300}); act({t:'ssVote', v: el._mine}); if (el.isConnected) ssCvUpd(el); });
+  void t0; ssCvUpd(el);
+}
+/* só muda o que mudou: quem já votou (sem dizer em quê), a frase e, no fim, o resultado */
+function ssCvUpd(el){
+  const vt = G && G.vz && G.vz.vote; if (!vt || ssCvKey() !== el._key) return; const me = myId(), q = s => el.querySelector(s), e = G.hist[G.vz.h].cards[vt.i], bs = [...el.querySelectorAll('.ss-cvbt')], did = new Set(vt.y.concat(vt.n));
+  const say = (s, t) => { const x = q(s); if (x && x.textContent !== t) x.textContent = t; };
+  const mine = vt.y.includes(me) ? 1 : vt.n.includes(me) ? 0 : el._mine == null ? -1 : el._mine; bs.forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === mine)); el.classList.toggle('sel', mine >= 0 && !!bs.length); if (mine >= 0 && !vt.host && bs.length) did.add(me);
+  el.querySelectorAll('.ss-cvp').forEach(x => x.classList.toggle('did', did.has(x.dataset.id)));
+  if (!vt.res){ const wrote = !el._tv && (e.s === 'bag' ? (e.by || []).includes(me) : ssKMem(e.by).includes(me)), n = `${did.size} de ${vt.voters.length} ${vt.voters.length === 1 ? 'votou' : 'votaram'}`;
+    say('.ss-cvs', bs.length && !el._arm ? (el._early ? 'Espere um instante: os botões estão abrindo' : 'Os botões abrem já') : vt.host ? (bs.length ? 'Você decide' : 'O anfitrião decide') : wrote ? `Você escreveu, então não vota. ${n}` : bs.length && mine >= 0 ? `${n}. Dá para trocar até o fim` : n); return; }
+  if (el._res) return; el._res = 1; const down = vt.res.down, late = hostNow() - vt.res.at > 1600, k = down ? 'var(--ss-no)' : 'var(--ss-ok)', ps = [...el.querySelectorAll('.ss-cvp')].filter(x => did.has(x.dataset.id)), gap = Math.min(70, 600 / Math.max(1, ps.length)), loud = el._tv || NET.role === 'host';
+  if (el._ring) el._ring.pause(); el.classList.add('res');
+  const T = (ms, f) => late ? f() : setTimeout(() => el.isConnected && f(), ms);
+  ps.forEach((x, i) => T(i * gap, () => { const no = vt.n.includes(x.dataset.id), m = x.querySelector('.ss-cvm'); m.classList.add(no ? 'no' : 'ok'); m.innerHTML = no ? svg(SS_NO, 4) : ssI('ok', 4); if (loud && !late) ssSnd('step', .5, i); }));
+  T(ps.length ? 820 : 120, () => { const s = q('.ss-cvst'); s.textContent = down ? 'Derrubada' : 'Valeu'; s.style.setProperty('--k', k); s.classList.add('on');
+    say('.ss-cvq', down ? 'Não conta para ninguém' : 'Fica como estava'); say('.ss-cvs', vt.host ? 'Decisão do anfitrião' : !did.size ? 'Ninguém votou' : `${vt.y.length} Vale, ${vt.n.length} Não vale`);
+    if (late) return; s.animate([{opacity:0, transform:'rotate(-14deg) scale(2.6)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'rotate(-5deg) scale(.92)', offset:.6}, {opacity:1, transform:'rotate(-7deg)'}], {duration:360});
+    setTimeout(() => { if (!el.isConnected) return; ssSnd('hit', .8); ssSnd(down ? 'f' : 'ok', .5); ssSparks(s, [getComputedStyle(s).borderTopColor, '#fff'], q('.ss-cvfx'), 16, 80); }, 210); });
+}
+function ssCvSync(){
+  const on = !!(G && G.mode === 'senha' && G.phase === 'vez' && G.vz && G.vz.vote) && !TV.on && modeOpen();
+  if (ssCvEl && (!on || ssCvEl._key !== ssCvKey())){ const el = ssCvEl; ssCvEl = null; el.classList.add('out'); el.animate([{clipPath:'circle(120% at 50% 34%)'}, {clipPath:'circle(0% at 50% 34%)'}], {duration:380, fill:'both', easing:'cubic-bezier(.5,0,.7,.4)'}).onfinish = () => el.remove(); if (el._res) ssSnd('sw', .3); }
+  if (!on) return;
+  if (!ssCvEl){ const el = ssCvEl = document.createElement('div'); el.id = 'ssCv'; el.className = 'ss-cv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Contestação'); el.innerHTML = ssCvHTML(false); document.body.append(el); ssCvOpen(el, false); }
+  else ssCvUpd(ssCvEl);
+}
+addEventListener('resize', () => { if (ssCvEl) ssCvFit(ssCvEl); });
 
 /* ---------- placar entre as rodadas ---------- */
 function ssBoardHTML(edit){
@@ -11495,7 +11590,7 @@ function ssAfter(){
   if (G.phase !== 'setup') ssLkClose(true);
   if (G.phase === 'bag'){ if (G.bagShut) ssBagCloseFx(modeEl, hostNow() - G.bagShut); const n = modeEl.querySelector('[data-k="bn"]'); if (n && +n.textContent !== ssBagTot()) n.textContent = ssBagTot(); }
   if (G.phase === 'setup' && NET.role === 'host' && !SSB) ssBank().then(() => { if (G && G.mode === 'senha' && G.phase === 'setup') { MV.lastHtml = ''; renderMode(); } });
-  if (G.phase === 'vez' && G.vz && G.vz.last && MV.ssLastV !== G.vz.last.at){ MV.ssLastV = G.vz.last.at; const L = G.vz.last; toast(L.down ? 'Não valeu: a palavra foi derrubada' : 'Valeu: fica como estava'); ssSnd(L.down ? 'f' : 'ok', .6); }
+  if (G.phase === 'vez') ssTlRun(modeEl);
   if (G.phase === 'enc' && G.encSent && MV.ssEncS !== G.encSent.at){ MV.ssEncS = G.encSent.at; }
 }
 /* toques nas telas do modo */
@@ -11533,7 +11628,6 @@ function ssClick(e){
   if (a === 'skipturn'){ confirmBox({title:'Pular esta vez?', text:'A vez passa sem pontos e as cartas voltam ao baralho.', ok:'Pular a vez', no:'Voltar', onOk: () => act({t:'ssSkipTurn'})}); return true; }
   if (a === 'fix'){ act({t:'ssFix', i: +d.i, r: d.r}); return true; }
   if (a === 'contest'){ act({t:'ssContest', i: +d.i}); return true; }
-  if (a === 'vote'){ act({t:'ssVote', v: +d.v}); return true; }
   if (a === 'next'){ act({t:'ssNext'}); return true; }
   if (a === 'adj'){ act({t:'ssAdj', k: d.k, d: +d.d}); return true; }
   if (a === 'scorego'){ act({t:'ssScoreGo'}); return true; }
@@ -11604,6 +11698,7 @@ function ssTvPost(root){
     if (!ssTv.raf) ssTv.raf = requestAnimationFrame(ssTvLoop);
   } else ssTvStop();
   if (G.phase === 'bag' && G.bagShut) ssBagCloseFx(root, hostNow() - G.bagShut);
+  if (G.phase === 'vez'){ const b = root.querySelector('.ss-cvtv'); if (b && G.vz.vote){ if (b._key !== ssCvKey()){ b.innerHTML = ssCvHTML(true); ssCvOpen(b, true); } else ssCvUpd(b); } else ssTlRun(root); }
   if (G.phase === 'teams'){ const b = root.querySelector('.ss-tvdraw'); if (b){ const sig = G.draw.n + G.draw.st + JSON.stringify(G.teams.map(t => t.m)); if (b._sig !== sig){ b._sig = sig; b.innerHTML = ssDrawBoxHTML(); } ssDrawAnim(b); } }
 }
 function ssTvLoop(){ ssTv.raf = 0; if (!ssTv.st || !ssTv.box || !ssTv.box.isConnected || !G || !G.tn){ ssTvStop(); return; }
@@ -11635,10 +11730,10 @@ function tvSenhaScene(){
       <p class="ss-tvhint" data-k="hint">Quando estiverem prontos, toquem em <b>Estamos prontos</b> no celular</p>`};
   }
   if (ph === 'play' && tn) return {k:'ssplay' + tn.id, t: ssTurnTitle(tn), s:`rodada ${G.round} · ${sub}`, strip:false, cls:'sc-ss', h: ssTvBoxHTML(tn)};
-  if (ph === 'vez' && G.vz){ const h = G.hist[G.vz.h], p = ssHPts(h), vt = G.vz.vote;
+  if (ph === 'vez' && G.vz){ const h = G.hist[G.vz.h], vt = G.vz.vote;
+    if (vt) return {k:'sscv' + ssCvKey(), t:'Contestação', s: vt.host ? 'o anfitrião decide' : 'a mesa vota no celular', strip:false, cls:'sc-ss', h:`<div class="ss-cvtv" data-k="cv" data-keep data-box></div>`};
     const rows = h.cards.map((e, i) => `<div class="ss-tvw ${e.r} ${e.x ? 'x' : ''}" data-k="w${i}" style="--i:${i}"><i>${e.r === 'm' ? ssI('clock', 2.4) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 2.6)}</i><b>${esc(e.w)}</b>${e.s === 'bag' ? `<small>${ssI('bag', 2.2)}saco</small>` : e.s === 'enc' ? `<small>${ssI('gift', 2.2)}encomenda</small>` : ''}${e.judged ? `<em class="${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</em>` : ''}</div>`).join('');
-    return {k:'ssvez' + G.vz.h, t:'Fim da vez', s: ssTurnTitle({k: h.k}), cls:'sc-ss', h:`<div class="ss-tvvh" data-k="vh">${ssRolesHTML(h)}<em class="${p < 0 ? 'neg' : ''}" data-flash>${p > 0 ? '+' : ''}${p}</em></div>
-      ${vt ? `<div class="ss-tvvote" data-k="vt"><p>“${esc(h.cards[vt.i].w)}” foi justa?</p><div>${[[vt.y, 'ok', 'Vale'], [vt.n, 'no', 'Não vale']].map(([l, k, t]) => `<span class="${k}"><b>${l.length}</b><span>${l.map(id => tvAv(id)).join('')}</span><small>${t}</small></span>`).join('')}</div></div>` : ''}
+    return {k:'ssvez' + G.vz.h, t:'Fim da vez', s: ssTurnTitle({k: h.k}), cls:'sc-ss', h:`${ssTlHTML(h)}
       <div class="ss-tvws" data-k="ws" data-list>${rows || '<p class="ss-tvhint">Nenhuma carta marcada</p>'}</div>`};
   }
   if (ph === 'score') return {k:'ssscore' + G.round, t: G.scoreEnd ? 'Placar final' : `Placar da rodada ${G.round}`, s:'Super Senha', strip:false, cls:'sc-ss', snd:'rank', h:`<div class="ss-tvsc" data-k="b">${ssBoardHTML(false)}</div>`};
@@ -11670,7 +11765,7 @@ function ssBotThink(b, g){
       const vw = ssView(G.tn, log); if (!vw.out && (m !== 's' || ssSkipsLeft(vw) > 0) && !(m === 's' && G.tn.q[vw.Q[0]] && G.tn.q[vw.Q[0]].s === 'enc')){ log += m; ga({t:'ssLog', id: tn.id, log, v: ++v}); }
       botLater(b, brnd(1500, 3400), step); };
     botLater(b, Math.max(0, tn.t0 - hostNow()) + brnd(1200, 2600), step); }
-  if (g.phase === 'vez' && vt && !vt.host && vt.voters.includes(me) && !vt.y.includes(me) && !vt.n.includes(me)) botLater(b, brnd(1200, 5000), () => ga({t:'ssVote', v: Math.random() < .6 ? 1 : 0}));
+  if (g.phase === 'vez' && vt && !vt.host && !vt.res && vt.voters.includes(me) && !vt.y.includes(me) && !vt.n.includes(me)) botLater(b, brnd(2200, 6000), () => ga({t:'ssVote', v: Math.random() < .6 ? 1 : 0}));
   if (g.phase === 'enc' && g.encW && ssKMem(g.encW.from).includes(me) && b.ssEnc !== g.round){ b.ssEnc = g.round; const ws = ssShuffle(SS_BOTW.slice()).slice(0, g.cfg.encN);
     ws.forEach((w, i) => botLater(b, 1500 + i * 1200, () => ga({t:'ssEncAdd', w}))); botLater(b, 2200 + ws.length * 1200, () => ga({t:'ssEncSend'})); }
 }
