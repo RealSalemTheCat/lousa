@@ -2463,8 +2463,10 @@ function winHTML(){
       <div class="f-row"><span class="f-lb">Volume</span><span class="f-val" id="volVal">${Math.round(S.g.vol*100)}</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
+    <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
+      <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 145')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 146')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3469,7 +3471,7 @@ function drawLetter(isSwap){
   if (!pool.length){ G.used = []; pool = LETTERS.filter(L => !out.includes(L) && L !== G.letter); }
   G.letter = pick(pool.length ? pool : LETTERS); G.swap = []; G.spin = (G.spin || 0) + 1; G.dseed = Math.floor(Math.random() * 2147483647);
   // todos (celulares e telão) começam o sorteio no mesmo instante, no relógio do anfitrião: dá tempo de a mensagem chegar
-  G.dAt = Date.now() + (NET.role === 'host' && NET.mode === 'online' ? 1100 : 250);
+  G.dAt = Date.now() + (NET.role === 'host' && NET.mode === 'online' ? netLead() : 250);
   const tc = tvCfg(); G.tvq = tc.snd && tc.fx === 'tv' && tvPeers().some(pe => pe.tvst && pe.tvst.snd) ? 1 : 0;
   if (isSwap) G.swapped = (G.swapped || 0) + 1;
 }
@@ -4311,8 +4313,8 @@ function cxRvSync(){
   const n = c.groups.length; $('#cxCnt').textContent = n ? `${n} ${n === 1 ? 'resposta' : 'respostas'}` : '';
   const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : c.pend ? 'par fechado' : 'revelação';
   if (cur){
-    if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; R.sel = null; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200 + (TV.on ? 2400 : 0)); }
-    if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500 + (TV.on ? 2400 : 0); R.st = cur.st;
+    if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; R.sel = null; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200 + netSlack()); }
+    if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500 + netSlack(); R.st = cur.st;
       if (cur.st === 'verdict') cxVerdict(cur, fresh);
       if (cur.st === 'match') cxMatch(cur, fresh); }
     return;
@@ -4974,7 +4976,7 @@ function stVtCard(it, ci, res){
   const kind = !done ? '' : verdict === 'no' ? 'no' : r.zero ? 'zero' : r.bon ? 'gold' : grp.length > 1 && G.cfg.rep < G.cfg.uniq ? 'split' : 'ok';
   const stampT = {no:'Anulada', zero:'Já usada', gold:'Criativa!', split:'Vale!', ok: grp.length > 1 ? 'Vale para todos' : 'Vale!'}[kind];
   const corner = kind === 'zero' || kind === 'gold' || kind === 'split' || settled, vk = `${(G.book && G.book.g) || 0}|${G.round}|${k}|${kind}`;
-  (MV.vAt || (MV.vAt = {})); if (kind && !MV.vAt[vk]) MV.vAt[vk] = performance.now() - (since > 0 ? Math.min(since, 9000) : 0);
+  (MV.vAt || (MV.vAt = {})); if (kind && !MV.vAt[vk]) MV.vAt[vk] = performance.now() - (since > 0 ? Math.min(netLate(since), 9000) : 0);
   const el = kind ? performance.now() - MV.vAt[vk] : 0, still = settled || el > (kind === 'gold' ? 5600 : 4400);
   const allSame = grp.length > 1 && grp.length === (G.porder || []).length;
   // valor "de face": o que aparece antes do veredito é o mesmo número de onde a animação do veredito parte
@@ -5368,6 +5370,11 @@ function drawPlan(style){
 }
 /* espera o instante combinado (G.dAt) e começa; quem chegou muito atrasado vê só a letra */
 const hostNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
+/* a ponte demora mais que a ligação direta. Sorteio: o anfitrião marca a largada com folga para o mais lento da sala.
+   Resto: quem está na ponte aceita um atraso maior como "acabou de acontecer", e o que chega até 2 s depois começa do início, não do meio */
+const netLead = () => { let r = 0; for (const pe of NET.peers.values()) if (pe.open && pe.relay && pe.card) r = Math.max(r, pe.rtt || 800); return Math.round(Math.max(1100, Math.min(2400, r ? r * .75 + 500 : 0))); };
+const netSlack = () => TV.on ? 2400 : onBridge() ? 1800 : 0;
+const netLate = ms => !TV.on && onBridge() && ms < 2000 ? 0 : ms;
 function drawAt(getSt){
   const st0 = getSt(); if (!st0) return;
   const late = G.dAt ? hostNow() - G.dAt : 0, wait = G.dAt && NET.role === 'guest' && !NET.offOk ? 500 : -late;
@@ -5737,7 +5744,7 @@ function crownSVG(k, sz){ const [a, b] = CROWN_C[k];
   return `<svg class="crown" viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="cr${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="url(#cr${k})" stroke="rgba(0,0,0,.45)" stroke-width=".9" stroke-linejoin="round"/><circle cx="3" cy="8" r="1.3" fill="${a}"/><circle cx="21" cy="8" r="1.3" fill="${a}"/><circle cx="12" cy="5" r="1.4" fill="${a}"/></svg>`; }
 /* rows: do melhor para o pior, {id, s (número que ordena), v (texto)} */
 function cerHTML(rows){
-  (MV.cerAt || (MV.cerAt = {})); if (!MV.cerAt[G.v0]) MV.cerAt[G.v0] = performance.now() - Math.max(0, Math.min(9000, G.v0 > 1e12 ? hostNow() - G.v0 : 0)); // pelo relógio do anfitrião: celular e TV começam juntos
+  (MV.cerAt || (MV.cerAt = {})); if (!MV.cerAt[G.v0]) MV.cerAt[G.v0] = performance.now() - Math.max(0, Math.min(9000, G.v0 > 1e12 ? netLate(hostNow() - G.v0) : 0)); // pelo relógio do anfitrião: celular e TV começam juntos
   const el = performance.now() - MV.cerAt[G.v0], still = el > 9000;
   const rk = rows.map((r, i) => rows.findIndex(o => o.s === r.s) + 1);
   const tie = rows[1] && rk[1] === 1;
@@ -6111,7 +6118,12 @@ function hostRoster(){
   const others = [...NET.peers.values()].filter(pe => pe.card && !pe.tv).map(pe => Object.assign({}, pe.card, {st: pe.open ? pe.st : 'off', ready: pe.open && !!pe.ready, spect: !!pe.spect, score: NET.scores[pe.card.id] || 0}));
   return [me, ...others];
 }
-function netBroadcast(obj){ for (const pe of NET.peers.values()) if (pe.open) pe.send(obj); }
+// quem está na ponte recebe o que é para todos numa mensagem só (antes ia uma cópia por pessoa, pesado no celular do anfitrião)
+function netBroadcast(obj){
+  const all = tvRelayMulti(); let q = false;
+  for (const pe of NET.peers.values()) if (pe.open){ if (pe.relay && all) q = true; else pe.send(obj); }
+  if (q) tvRelayQ('*', obj);
+}
 const hostSend = obj => { if (NET.host && NET.host.open) NET.host.send(obj); };
 function pushRoster(){
   NET.roster = hostRoster(); saveHostSess();
@@ -6143,9 +6155,21 @@ function hostAccept(slot){
   NET.peers.set(slot.id, pe);
   if (NV.mode === 'invite') nvInviteNext(true);
 }
+/* estado inteiro para um jogador: entrou, voltou de uma queda ou percebeu que perdeu uma mensagem */
+function hostFull(pe){
+  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+  if (TM.run) pe.send({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
+  pe.send({k:'gs', g:G});
+  if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
+}
+/* alguém dado como fora voltou a falar sem se apresentar de novo */
+function peBack(pe){ pe.open = true; if (!pe.card || pe.tv){ if (pe.card) setTimeout(syncRoom, 0); return; } nlog('h-return', pe.card.id); pushRoster(); hostFull(pe); }
 function hostMsg(pe, m){
   pe.seen = Date.now();
-  if (m.k === 'ping'){ pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
+  // fala mas não se apresentou (o "oi" se perdeu enquanto o anfitrião estava com a tela apagada): pede de novo
+  if (!pe.card && m.k !== 'hello' && Date.now() - (pe.whoAt || 0) > 2000){ pe.whoAt = Date.now(); pe.send({k:'who'}); }
+  if (m.k === 'ping'){ if (m.r) pe.rtt = m.r; pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
+  if (m.k === 'sync'){ if (pe.card && !pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('h-sync', pe.card.id); pushRoster(); hostFull(pe); } return; }
   if (m.k === 'tvst'){ const a = pe.tvst; pe.tvst = m; if (!a || a.snd !== m.snd || a.eng !== m.eng || a.t !== m.t || a.s !== m.s || a.g !== m.g) tvCtlRefresh(); else tvCtlTick(); return; }
   if (m.k === 'tvsync'){ if (pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('tv-sync', 'pedido'); tvFull(pe); } return; }
   if (m.k === 'hello'){
@@ -6173,6 +6197,8 @@ function hostMsg(pe, m){
     }
     pushRoster();
     nvOnlineCount();
+    // o endereço da ponte vai junto: se a ligação direta cair, a pessoa continua por ela sem recarregar
+    if (!pe.relay && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
     if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
     if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
     if (G) pe.send({k:'gs', g:G});
@@ -6464,7 +6490,7 @@ function relayNew(onMsg, onUp){
   return R;
 }
 /* anfitrião: cada telão vira um "convidado" comum na lista de conexões; o que vai para ele é juntado e enviado em lotes */
-const TVR = {R:null, id:null, key:null, k:null, q:{}, seq:0, ft:0, last:0, pair:null};
+const TVR = {R:null, id:null, key:null, k:null, q:[], seq:0, ft:0, last:0, pair:null, out:Promise.resolve()};
 function tvRelayHost(){
   if (NET.role !== 'host' || NET.mode !== 'online' || TVR.R || !relayOK() || !window.crypto || !crypto.getRandomValues) return;
   TVR.id = TVR.id || rndId(12); TVR.key = TVR.key || b64u(crypto.getRandomValues(new Uint8Array(16)));
@@ -6486,7 +6512,8 @@ function tvRelayIn(t, b){
       const key = 'tvr-' + o.f;
       let pe = NET.peers.get(key);
       if (!pe){ pe = {relay:true, open:true, st:'idle', card:null, send: m => tvRelayQ(o.f, m), close(){ pe.open = false; }}; NET.peers.set(key, pe); }
-      if (!pe.open){ pe.open = true; if (pe.card) setTimeout(syncRoom, 0); }
+      pe.rb = !!o.b;
+      if (!pe.open) peBack(pe);
       for (const m of o.m) if (m && typeof m === 'object') hostMsg(pe, m);
     }).catch(() => {});
     return;
@@ -6498,35 +6525,53 @@ function tvRelayIn(t, b){
   const P = TVR.pair;
   if (P && t === 'p/' + P.code + '/a') relayOpen(P.k, b).then(o => { if (o && o.k === 'tvok') P.onOk(); }).catch(() => {});
 }
+/* todo mundo na ponte entende o quadro único? (página de uma versão antiga ainda aberta recebe do jeito antigo) */
+const tvRelayMulti = () => { for (const pe of NET.peers.values()) if (pe.relay && pe.open && !pe.rb) return false; return true; };
+/* fila em ordem do que sai pela ponte: {f: destino ('*' = todos), m: mensagem} */
 function tvRelayQ(f, m){
-  const q = TVR.q[f] || (TVR.q[f] = []);
-  // o que só vale o último (estado do jogo, relógio, quadro ao vivo de alguém) substitui o anterior na fila
-  if (m.k === 'gs' || m.k === 'timer' || m.k === 'roster'){ for (let i = q.length - 1; i >= 0; i--) if (q[i].k === m.k) q.splice(i, 1); }
-  if (m.k === 'live'){ for (let i = q.length - 1; i >= 0; i--) if (q[i].k === 'live' && q[i].id === m.id) q.splice(i, 1); }
-  q.push(m);
-  // resposta de relógio vai na hora (é ela que acerta o relógio do telão); o resto sai em lotes curtos
+  const q = TVR.q, drop = same => { for (let i = q.length - 1; i >= 0; i--) if (q[i].f === f && q[i].m.k === m.k && same(q[i].m)) q.splice(i, 1); };
+  // o que só vale o último (relógio, lista da sala, quadro ao vivo de alguém) substitui o anterior na fila.
+  // Do jogo, só o da MESMA fase: cada fase precisa chegar, senão a animação dela não acontece no celular de quem está na ponte
+  if (m.k === 'gs'){ const sg = gsSig(m.g); drop(x => gsSig(x.g) === sg); m = JSON.parse(JSON.stringify(m)); }
+  if (m.k === 'timer' || m.k === 'roster') drop(() => true);
+  if (m.k === 'live') drop(x => x.id === m.id);
+  q.push({f, m});
+  // resposta de relógio vai na hora (é ela que acerta o relógio de quem está na ponte); o resto sai em lotes curtos
   if (m.k === 'pong'){ clearTimeout(TVR.ft); TVR.ft = 0; tvRelayFlush(); return; }
-  if (!TVR.ft) TVR.ft = setTimeout(tvRelayFlush, Math.max(30, 140 - (Date.now() - TVR.last)));
+  if (!TVR.ft) TVR.ft = setTimeout(tvRelayFlush, Math.max(15, 70 - (Date.now() - TVR.last)));
 }
+const gsSig = g => g ? [g.gid, g.mode, g.phase, g.round, g.step, g.ci, g.si, g.ri, g.rp, g.pi, g.spin, g.cur && g.cur.n, g.cur && g.cur.st, g.draw && g.draw.st, g.tn && g.tn.c0].join('|') : '-';
+/* cifrar é assíncrono e o tempo varia com o tamanho: a corrente mantém a ordem de saída */
+function tvRelayOut(o){ TVR.out = TVR.out.then(() => relaySeal(TVR.k, o)).then(d => { if (TVR.R) TVR.R.pub('r/' + TVR.id + '/d', d); }).catch(() => {}); }
 function tvRelayFlush(){
   TVR.ft = 0; TVR.last = Date.now();
-  if (!TVR.R || !TVR.k && window.crypto && crypto.subtle){ TVR.q = {}; return; }
-  for (const f in TVR.q){
-    const m = TVR.q[f]; if (!m.length) continue; TVR.q[f] = [];
-    relaySeal(TVR.k, {t: f, s: ++TVR.seq, m}).then(d => { if (TVR.R) TVR.R.pub('r/' + TVR.id + '/d', d); });
-  }
+  const q = TVR.q; TVR.q = [];
+  if (!q.length || !TVR.R || !TVR.k && window.crypto && crypto.subtle) return;
+  if (tvRelayMulti()){ tvRelayOut({t:'*', s: ++TVR.seq, x: q.map(x => [x.f === '*' ? 0 : x.f, x.m])}); return; }
+  const by = {}, ids = []; for (const [k, pe] of NET.peers) if (pe.relay && pe.open) ids.push(k.slice(4));
+  for (const x of q) for (const f of x.f === '*' ? ids : [x.f]) (by[f] || (by[f] = [])).push(x.m);
+  for (const f in by) tvRelayOut({t: f, s: ++TVR.seq, m: by[f]});
 }
-function tvRelayEnd(){ if (TVR.R) TVR.R.close(); clearTimeout(TVR.ft); if (TVR.pair) clearInterval(TVR.pair.iv); Object.assign(TVR, {R:null, id:null, key:null, k:null, ck:null, q:{}, ft:0, pair:null}); for (const [k, pe] of NET.peers) if (pe.relay) NET.peers.delete(k); }
+function tvRelayEnd(){ if (TVR.R) TVR.R.close(); clearTimeout(TVR.ft); if (TVR.pair) clearInterval(TVR.pair.iv); Object.assign(TVR, {R:null, id:null, key:null, k:null, ck:null, q:[], ft:0, pair:null}); for (const [k, pe] of NET.peers) if (pe.relay) NET.peers.delete(k); }
 /* TV: entra pela ponte e passa a conversar com o anfitrião como um convidado qualquer */
-const TVC = {R:null, r:null, k:null, q:[], ft:0, s:0, go:null};
-function tvcRelay(){ if (!TVC.R) TVC.R = relayNew(tvcIn, () => { if (TVC.r && NET.role === 'guest') hostSend({k:'hello', p: meCard()}); tvSoon(); }); return TVC.R; }
+const TVC = {R:null, r:null, k:null, q:[], ft:0, s:0, go:null, seq:0, inq:Promise.resolve(), gapAt:0};
+const onBridge = () => NET.role === 'guest' && !!(NET.host && NET.host.relay);
+function tvcRelay(){ if (!TVC.R) TVC.R = relayNew(tvcIn, () => { if (TVC.r && onBridge()) hostSend({k:'hello', p: meCard()}); tvSoon(); }); return TVC.R; }
 function tvcIn(t, b){
   if (TVC.r && t === 'r/' + TVC.r + '/d'){
-    relayOpen(TVC.k, b).then(o => {
-      if (!o || o.t !== myId() || !Array.isArray(o.m) || NET.role !== 'guest') return;
+    const op = relayOpen(TVC.k, b).catch(() => null);
+    // abre em paralelo, entrega na ordem em que chegou
+    TVC.inq = TVC.inq.then(() => op).then(o => {
+      if (!o || !onBridge()) return;
+      let l = null;
+      if (o.t === '*' && Array.isArray(o.x)){ const me = myId(); l = o.x.filter(x => !x[0] || x[0] === me).map(x => x[1]); }
+      else if (o.t === myId() && Array.isArray(o.m)) l = o.m;
+      if (!l) return;
+      // faltou um número: um servidor caiu no meio e a mensagem se perdeu. Pede o estado de novo
+      if (o.t === '*'){ const gap = TVC.seq && o.s > TVC.seq + 1; TVC.seq = o.s; if (gap && !TV.on && Date.now() - TVC.gapAt > 1500){ TVC.gapAt = Date.now(); nlog('g-gap', o.s); hostSend({k:'sync'}); } }
       NET.hostSeen = Date.now(); NET.bLost = 0; if (TV.lost){ TV.lost = false; TV.note = ''; tvSoon(); }
-      for (const m of o.m) if (m && typeof m === 'object' && NET.role === 'guest') guestMsg(m);
-    }).catch(() => {});
+      for (const m of l) if (m && typeof m === 'object' && NET.role === 'guest') try{ guestMsg(m); }catch(e){ nlog('g-msg-err', m.k, String(e && e.message)); }
+    });
     return;
   }
   const P = TV.pair;
@@ -6540,13 +6585,13 @@ function tvcSend(m){
   if (m.k === 'ping' && TVC.q.some(x => x.k === 'ping')) return;
   TVC.q.push(m); if (TVC.q.length > 30) TVC.q.splice(0, TVC.q.length - 30);
   if (m.k === 'ping'){ clearTimeout(TVC.ft); TVC.ft = 0; tvcFlush(); return; }
-  if (!TVC.ft) TVC.ft = setTimeout(tvcFlush, 80);
+  if (!TVC.ft) TVC.ft = setTimeout(tvcFlush, m.k === 'ga' ? 15 : 60);
 }
 function tvcFlush(){
   TVC.ft = 0; if (!TVC.r || !TVC.q.length) return;
   if (!TVC.R || !TVC.R.ok()){ TVC.ft = setTimeout(tvcFlush, 1000); return; }
   const m = TVC.q; TVC.q = [];
-  relaySeal(TVC.k, {f: myId(), s: ++TVC.s, m}).then(d => TVC.R.pub('r/' + TVC.r + '/u', d));
+  relaySeal(TVC.k, {f: myId(), s: ++TVC.s, b: 1, m}).then(d => TVC.R.pub('r/' + TVC.r + '/u', d));
 }
 function tvRelayJoin(go){
   if (!go || !go.r || !go.key || TVC.r === go.r && NET.role === 'guest') return;
@@ -6557,7 +6602,7 @@ function tvRelayJoin(go){
     if (window.crypto && crypto.subtle && !k) return;
     const R = tvcRelay();
     if (TVC.r && TVC.r !== go.r) R.unsub('r/' + TVC.r + '/d');
-    TVC.r = go.r; TVC.k = k; TVC.go = go; R.sub('r/' + go.r + '/d');
+    TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; R.sub('r/' + go.r + '/d');
     NET.role = 'guest'; NET.mode = 'online'; NET.code = go.code || ''; NET.hostName = go.name || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
     NET.host = {open:true, relay:true, send: tvcSend, close(){}};
     NET.hostSeen = Date.now(); TV.lost = false; TV.note = '';
@@ -7450,13 +7495,155 @@ const roomLink = code => location.protocol.startsWith('http') ? `${location.orig
 const NLOG = (() => { try{ return JSON.parse(sessionStorage.getItem('lousa.nlog') || '[]'); }catch(_){ return []; } })(); let nlogT = 0;
 const nlog = (...a) => { const d = new Date(); NLOG.push([d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0'), ...a]); if (NLOG.length > 300) NLOG.shift();
   clearTimeout(nlogT); nlogT = setTimeout(() => { try{ sessionStorage.setItem('lousa.nlog', JSON.stringify(NLOG)); }catch(_){} }, 400); };
+/* servidores de encontro, na ordem que a biblioteca sorteia pelo APP_ID. É a mesma em todo aparelho, e precisa ser:
+   dois celulares só se acham se tiverem um servidor em comum. Os RELAY_N primeiros são os usados (até a v144 eram 6); os outros, reserva medida no teste */
+const RELAYS = ['nostr.liberty.fans', 'relay.guggero.org', 'relay.nostr.net', 'relay.masize.com', 'relay.ditto.pub', 'yabu.me',
+  'no.str.cr', 'relay.nostrhub.fr', 'nostr.overmind.lol', 'nostr.data.haus', 'relay.primal.net', 'relay.mostro.network', 'soloco.nl', 'relay.fundstr.me',
+  'relay.dwadziesciajeden.pl', 'nostr.sathoarder.com', 'relay.minibolt.info', 'nostr-pub.wellorder.net', 'relay.nostr.com', 'nostr-01.yakihonne.com'].map(h => 'wss://' + h);
+const RELAY_N = 10;
 function relayCfg(){
   let urls = null;
   try{ urls = JSON.parse(localStorage.getItem('lousa.relays') || 'null'); }catch(_){}
-  return urls ? {urls, redundancy: urls.length} : {redundancy: 6};
+  if (!Array.isArray(urls) || !urls.length) urls = RELAYS.slice(0, RELAY_N);
+  return {urls, redundancy: urls.length};
+}
+/* ---------- teste de rede (v146): o que este celular alcança, para saber por que alguém não entra ----------
+   Encontro = servidores que apresentam os celulares; ponte = servidores que levam a partida quando a ligação direta
+   não fecha; direta = STUN (o endereço visto da internet) e uma ligação do aparelho com ele mesmo. Nenhum endereço IP é mostrado ou copiado */
+const NT = {on:false, run:0, t:0, rel:null, br:null, ice:null, loop:null, relX:null, brX:null};
+const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
+const ntHost = u => u.replace(/^wss?:\/\//, '').replace(/\/.*$/, '');
+/* um servidor de encontro só vale se aceitar uma consulta e responder, não basta abrir a conexão */
+function ntRelay(u){
+  return new Promise(res => {
+    const t0 = Date.now(); let ws, end = false;
+    const done = (ok, why) => { if (end) return; end = true; clearTimeout(to); try{ ws && ws.close(); }catch(_){} res({u, ok, ms: Date.now() - t0, why: why || ''}); };
+    const to = setTimeout(() => done(false, ws && ws.readyState === 1 ? 'abriu e não respondeu' : 'sem resposta'), 8000);
+    try{ ws = new WebSocket(u); }catch(_){ done(false, 'bloqueado'); return; }
+    ws.onopen = () => ws.send(JSON.stringify(['REQ', 'lousa' + rndId(8), {kinds:[21000], '#x':[rndId(20)], limit:1}]));
+    ws.onmessage = e => { let m; try{ m = JSON.parse(e.data); }catch(_){ return; } if (m[0] === 'EOSE') done(true); else if (m[0] === 'CLOSED') done(false, 'recusou'); };
+    ws.onerror = () => done(false, 'não conectou'); ws.onclose = () => done(false, 'fechou');
+  });
+}
+/* ponte: conecta, assina um canal só deste teste e espera a própria mensagem voltar */
+function ntBroker(u){
+  return new Promise(res => {
+    const t0 = Date.now(), t = 'd/' + rndId(12); let end = false, up = 0, c = null;
+    const done = ok => { if (end) return; end = true; clearTimeout(to); setTimeout(() => c && c.close(), 0); res({u, ok, ms: Date.now() - t0, rt: ok ? Date.now() - up : 0, why: ok ? '' : up ? 'conectou e não devolveu a mensagem' : 'sem resposta'}); };
+    const to = setTimeout(() => done(false), 8000);
+    c = mqConn(u, {subs: () => [t], up: k => { up = Date.now(); k.pub(t, new Uint8Array([1])); }, msg: () => done(true)});
+  });
+}
+function ntIce(){
+  return new Promise(res => {
+    const r = {host:0, mdns:0, v6:0, pub:false, vary:false, ms:0}, ports = {}, t0 = Date.now(); let pc, end = false, v4 = 0;
+    const done = () => { if (end) return; end = true; clearTimeout(to); try{ pc.close(); }catch(_){}
+      // dois servidores enxergando portas diferentes no mesmo endereço = roteador que troca a porta a cada destino
+      r.vary = Object.values(ports).some(x => x.size > Math.max(1, v4)); res(r); };
+    const to = setTimeout(done, 6000);
+    try{
+      pc = new RTCPeerConnection({iceServers: [{urls:'stun:stun.l.google.com:19302'}, {urls:'stun:stun.cloudflare.com:3478'}]});
+      pc.onicecandidate = e => {
+        if (!e.candidate) return done();
+        const f = (e.candidate.candidate || '').split(' '), ip = f[4] || '', ty = f[7];
+        if ((f[2] || '').toLowerCase() !== 'udp') return;
+        if (ty === 'host'){ r.host++; if (/\.local$/.test(ip)) r.mdns++; else if (ip.indexOf(':') >= 0) r.v6++; else v4++; }
+        if (ty === 'srflx'){ if (!r.pub) r.ms = Date.now() - t0; r.pub = true; (ports[ip] || (ports[ip] = new Set())).add(f[5]); }
+      };
+      pc.createDataChannel('t'); pc.createOffer().then(o => pc.setLocalDescription(o)).catch(done);
+    }catch(_){ r.err = true; done(); }
+  });
+}
+function ntLoop(){
+  return new Promise(res => {
+    let a, b, end = false; const t0 = Date.now();
+    const done = ok => { if (end) return; end = true; clearTimeout(to); try{ a.close(); b.close(); }catch(_){} res({ok, ms: Date.now() - t0}); };
+    const to = setTimeout(() => done(false), 7000);
+    try{
+      a = new RTCPeerConnection(); b = new RTCPeerConnection();
+      a.onicecandidate = e => e.candidate && b.addIceCandidate(e.candidate).catch(() => {}); b.onicecandidate = e => e.candidate && a.addIceCandidate(e.candidate).catch(() => {});
+      a.createDataChannel('t').onopen = () => done(true);
+      (async () => { await a.setLocalDescription(await a.createOffer()); await b.setRemoteDescription(a.localDescription); await b.setLocalDescription(await b.createAnswer()); await a.setRemoteDescription(b.localDescription); })().catch(() => done(false));
+    }catch(_){ done(false); }
+  });
+}
+async function ntRun(){
+  const my = ++NT.run; Object.assign(NT, {on:true, t: Date.now(), rel:null, br:null, ice:null, loop:null, relX:null, brX:null}); ntDraw();
+  const put = (k, p) => p.then(v => { if (my === NT.run){ NT[k] = v; ntDraw(); } });
+  const urls = relayCfg().urls;
+  await Promise.all([put('rel', Promise.all(urls.map(ntRelay))), put('br', Promise.all(BROKERS.map(ntBroker))), put('ice', ntIce()), put('loop', ntLoop())]);
+  if (my !== NT.run) return;
+  // as reservas vêm depois, para não disputar a rede com o que está em uso
+  if (!localStorage.getItem('lousa.relays')) await Promise.all([put('relX', Promise.all(RELAYS.filter(u => !urls.includes(u)).map(ntRelay))), put('brX', Promise.all(NT_BRX.map(ntBroker)))]);
+  if (my !== NT.run) return;
+  NT.on = false; ntDraw(); nlog('net-test', ntVerdict().k);
+}
+const ntOk = l => (l || []).filter(x => x.ok), ntMed = (l, k) => { const v = ntOk(l).map(x => x[k || 'ms']).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 0; };
+function ntVerdict(){
+  if (navigator.onLine === false) return {k:'off', c:'bad', t:'Sem internet neste celular', d:'Ligue o Wi-Fi ou os dados e teste de novo.'};
+  if (!NT.rel || !NT.br || !NT.ice || !NT.loop) return {k:'run', c:'', t:'Testando…', d:'Leva até 10 segundos.'};
+  const R = ntOk(NT.rel).length, B = ntOk(NT.br).length, dir = NT.ice.pub && !NT.ice.vary && NT.loop.ok;
+  if (!R && !B) return {k:'none', c:'bad', t:'Esta rede bloqueia a sala', d:'Troque o Wi-Fi pelos dados do celular, ou o contrário.'};
+  if (!R) return {k:'bridge-only', c:'mid', t:'Só entra pela ponte', d:'Esta rede não alcança os servidores de encontro. Funciona, com um pouco mais de atraso.'};
+  if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.'};
+  if (!dir) return {k:'hard-direct', c:'mid', t:'Ligação direta difícil', d:'Com alguns celulares ela não fecha, e a sala usa a ponte.'};
+  return {k:'ok', c:'ok', t:'Rede boa para jogar', d:'Todos os caminhos respondem.'};
+}
+function ntRows(){
+  const srv = (l, k) => { if (!l) return ['', 'testando…', '']; const n = ntOk(l).length, bad = l.filter(x => !x.ok);
+    return [n ? n > l.length / 2 ? 'ok' : 'mid' : 'bad', `${n} de ${l.length}${n ? ' · ' + ntMed(l, k) + ' ms' : ''}`, bad.length ? 'Sem resposta: ' + bad.map(x => ntHost(x.u).replace(/:\d+$/, '')).join(', ') : '']; };
+  const I = NT.ice, L = NT.loop;
+  const stun = !I ? ['', 'testando…', ''] : I.pub ? [I.vary ? 'mid' : 'ok', I.vary ? 'muda a cada destino' : 'encontrado', I.vary ? 'O roteador ou a operadora troca a porta a cada destino, o que dificulta a ligação direta.' : ''] : ['bad', I.host ? 'só o endereço local' : 'nenhum', 'Este celular só fecha ligação direta com quem está na mesma rede.'];
+  const loop = !L ? ['', 'testando…', ''] : [L.ok ? 'ok' : 'bad', L.ok ? 'funciona' : 'não fechou', L.ok ? '' : 'O navegador ou uma extensão pode estar bloqueando.'];
+  return [['Servidores de encontro', ...srv(NT.rel)], ['Servidores da ponte', ...srv(NT.br, 'rt')], ['Endereço na internet', ...stun], ['Ligação direta neste navegador', ...loop]];
+}
+function ntDraw(){
+  if (NV.mode !== 'net') return;
+  const v = ntVerdict(), h = `<div class="nt-v ${v.c}"><b>${v.t}</b><span>${v.d}</span></div>
+    <div class="nt-l">${ntRows().map(([n, c, t, d]) => `<div class="nt-r"><i class="nt-dot ${c}"></i><div class="nt-b"><div class="nt-h"><span class="nt-n">${n}</span><span class="nt-t">${t}</span></div>${d ? `<small class="nt-d">${esc(d)}</small>` : ''}</div></div>`).join('')}</div>`;
+  const e = $('#ntBox'); if (e && e.innerHTML !== h) e.innerHTML = h;
+  const st = $('#nvSt'); if (st) st.textContent = NT.on && v.k !== 'run' ? 'Medindo os servidores reserva…' : '';
+  for (const b of nv.querySelectorAll('[data-nv="ntcopy"],[data-nv="ntrun"]')) b.disabled = NT.on;
+}
+function openNetTest(){
+  NV.mode = 'net';
+  nvShell('Teste de rede', `<div class="nt-box" id="ntBox"></div><div class="nv-status" id="nvSt"></div>
+    <div class="nv-row"><button class="nbtn press" data-nv="ntrun">Testar de novo</button><button class="nbtn pri press" data-nv="ntcopy">Copiar resultado</button></div>
+    <div class="nv-lb">O resultado vai junto com o registro do que a rede fez nesta sessão. Cole na conversa quando alguém não conseguir entrar.</div>`);
+  ntRun();
+}
+/* por onde cada um está ligado, na lista da Sala: o anfitrião vê todos; o convidado, só o próprio caminho */
+function netWay(id){
+  if (NET.mode !== 'online') return '';
+  if (NET.role === 'guest') return id === myId() && NET.host ? (NET.host.relay ? 'pela ponte' : 'direto') : '';
+  if (NET.role !== 'host' || String(id).startsWith('bot-')) return '';
+  for (const pe of NET.peers.values()) if (pe.open && !pe.tv && pe.card && pe.card.id === id) return pe.relay ? 'pela ponte' : 'direto';
+  return '';
+}
+function netLogTxt(){
+  const srv = l => (l || []).map(x => `  ${x.ok ? 'ok ' : 'FALHA'} ${ntHost(x.u)} ${x.ok ? x.ms + ' ms' + (x.rt != null ? ' (ida e volta ' + x.rt + ' ms)' : '') : x.why}`).join('\n');
+  const I = NT.ice, cn = navigator.connection, out = [`Lousa ${$('#verSec') ? $('#verSec').textContent.trim() : ''} · ${navigator.userAgent}`];
+  if (NT.t) out.push(`Teste de rede: ${ntVerdict().t}${cn && (cn.type || cn.effectiveType) ? ' · rede ' + [cn.type, cn.effectiveType].filter(Boolean).join(' ') : ''}`,
+    'Encontro', srv(NT.rel), 'Ponte', srv(NT.br),
+    `Endereço: ${I ? `${I.pub ? 'público em ' + I.ms + ' ms' : 'sem público'}${I.vary ? ', porta varia' : ''} · locais ${I.host} (escondidos ${I.mdns}, IPv6 ${I.v6})` : '?'}`, `Ligação consigo mesmo: ${NT.loop ? NT.loop.ok ? NT.loop.ms + ' ms' : 'não fechou' : '?'}`);
+  if (NT.relX) out.push('Encontro (reserva)', srv(NT.relX), 'Ponte (reserva)', srv(NT.brX));
+  if (NET.role) out.push(`Sala: ${NET.role === 'host' ? 'anfitrião' : 'convidado'} · ` + (NET.role === 'host' ? [...NET.peers.values()].filter(p => p.card).map((p, i) => `${p.tv ? 'telão' : 'jogador ' + (i + 1)} ${p.open ? p.relay ? 'ponte' : 'direto' : 'fora'}`).join(', ') || 'sozinho' : netWay(myId())));
+  return out.concat('Registro', NLOG.map(l => l.join(' '))).join('\n');
+}
+function netLogCopy(ok){
+  (navigator.clipboard ? navigator.clipboard.writeText(netLogTxt()) : Promise.reject()).then(() => toast(ok), () => toast('Não deu para copiar'));
+}
+/* que tipo de endereço fechou a ligação direta: host = mesma rede, srflx = pela internet, relay = TURN */
+function netPath(room, peerId, tag){
+  setTimeout(() => { try{
+    const o = room.getPeers()[peerId], pc = o && (o.connection || o); if (!pc || !pc.getStats) return;
+    pc.getStats().then(st => { const by = {}; let pr = null; st.forEach(x => { by[x.id] = x; if (x.type === 'candidate-pair' && x.state === 'succeeded' && (x.nominated || !pr)) pr = x; });
+      if (pr) nlog(tag, peerId, ((by[pr.localCandidateId] || {}).candidateType || '?') + '/' + ((by[pr.remoteCandidateId] || {}).candidateType || '?'), Math.round((pr.currentRoundTripTime || 0) * 1000) + ' ms'); }).catch(() => {});
+  }catch(_){} }, 1500);
 }
 function openRoomOnline(code){
   const room = TrysteroLib.joinRoom({appId: APP_ID, password: code, relayConfig: relayCfg()}, 'sala-' + code);
+  if (room.onError) room.onError(e => nlog('rtc-err', e && e.code, e && e.peerId || '', String(e && e.message || '').slice(0, 90)));
   const act = room.makeAction('m');
   NET.room = room; NET.act = act; NET.code = code; NET.usedRoom = true;
   return {room, act};
@@ -7465,8 +7652,10 @@ function openRoomOnline(code){
 function hostWire(code){
   const {room, act} = openRoomOnline(code);
   NET.hostAt = Date.now();
-  room.onPeerJoin(({peerId}) => { nlog('h-join', peerId); act.send({k:'iam-host', name: NET.hostName}, {target: peerId}).catch(e => nlog('h-iam-fail', peerId, String(e))); });
-  room.onPeerLeave(({peerId}) => { const pe = NET.peers.get(peerId); if (pe && pe.open){ pe.open = false; if (pe.card){ balloon(pe.card, 'leave'); pushRoster(); } } });
+  room.onPeerJoin(({peerId}) => { nlog('h-join', peerId); netPath(room, peerId, 'h-path'); act.send({k:'iam-host', name: NET.hostName}, {target: peerId}).catch(e => nlog('h-iam-fail', peerId, String(e))); });
+  // 3,5 s de tolerância: quem caiu da direta costuma voltar em seguida pela ponte, sem "saiu" e "entrou" na tela de todos
+  room.onPeerLeave(({peerId}) => { const pe = NET.peers.get(peerId), t = Date.now(); if (!pe || !pe.open) return; nlog('h-leave', peerId);
+    setTimeout(() => { if (NET.peers.get(peerId) === pe && pe.open && (pe.seen || 0) <= t){ pe.open = false; if (pe.card){ balloon(pe.card, 'leave'); pushRoster(); } } }, pe.card ? 3500 : 0); });
   act.onMessage((m, ctx) => {
     if (NET.role !== 'host' || !m || typeof m !== 'object') return;
     // quem volta depois de recarregar pode ter o mesmo id de antes: responde a quem está procurando a sala
@@ -7475,7 +7664,7 @@ function hostWire(code){
     if (!pe){ pe = {close: () => {}, open:true, st:'idle', card:null}; NET.peers.set(ctx.peerId, pe); }
     // sempre pela sala atual (depois de reabrir, a antiga não entrega mais nada)
     pe.send = obj => act.send(obj, {target: ctx.peerId}).catch(() => {});
-    pe.open = true;
+    if (!pe.open){ if (m.k === 'hello') pe.open = true; else peBack(pe); }
     hostMsg(pe, m);
     if (m.k === 'hello' && NV.mode === 'inviteOn') nvOnlineCount();
   });
@@ -7575,17 +7764,56 @@ function guestBridgeIn(go, S2){
   relayKey(go.key).then(k => {
     if (!k || S2.my !== joinSeq || NET.host) return;
     nlog('g-bridge-in', go.code);
-    // a tentativa direta fica de lado: quem manda agora é a ponte
-    if (NET.room){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); }
-    const R = tvcRelay(); if (TVC.r && TVC.r !== go.r) R.unsub('r/' + TVC.r + '/d');
-    TVC.r = go.r; TVC.k = k; TVC.go = go; R.sub('r/' + go.r + '/d');
-    guestIn(S2.code, {open:true, relay:true, send: tvcSend, close(){}}, go.name);
+    // a sala direta continua aberta em segundo plano: se ela fechar com o anfitrião, a partida passa para ela
+    guestIn(S2.code, bridgeHost(go, k), go.name);
   });
 }
+function bridgeHost(go, k){
+  const R = tvcRelay(); clearTimeout(TVC.off); if (TVC.r && TVC.r !== go.r) R.unsub('r/' + TVC.r + '/d');
+  TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; TVC.q = []; R.sub('r/' + go.r + '/d'); R.kick();
+  return {open:true, relay:true, send: tvcSend, close(){}};
+}
+/* a ligação direta caiu ou emudeceu no meio da partida: continua pela ponte, sem recarregar a página */
+function guestToBridge(why){
+  const go = NET.br; if (TV.on || NET.role !== 'guest' || NET.mode !== 'online' || onBridge() || !go || !go.r || !go.key || !relayOK()) return false;
+  if (NET.toBr) return true;
+  NET.toBr = true; NET.dirBad = (NET.dirBad || 0) + 1; NET.dirAt = Date.now();
+  relayKey(go.key).then(k => {
+    NET.toBr = false; if (!k || NET.role !== 'guest' || onBridge()) return;
+    nlog('g-to-bridge', why);
+    // hostSeen fica como está: enquanto a ponte não responder, o aviso de "sem sinal" continua valendo
+    NET.host = bridgeHost(go, k); NET.bLost = Date.now(); guestHi(); syncRoom();
+  });
+  return true;
+}
+/* o anfitrião respondeu pela ligação direta: passa a usar ela (a primeira vez, uma volta, ou saindo da ponte) */
+function guestToDirect(act, room, peerId){
+  const was = onBridge();
+  // direta que cai toda hora: cada queda aumenta a espera antes de confiar nela de novo
+  if (was && NET.dirBad && Date.now() - NET.dirAt < Math.min(300000, 10000 * Math.pow(2, NET.dirBad))) return;
+  if (was) nlog('g-to-direct', peerId);
+  const t = NET.hostSeen = Date.now();
+  NET.host = {peerId, open:true, send: obj => act.send(obj, {target: peerId}).catch(() => {}), close: () => { if (NET.room === room) NET.room = null; room.leave().catch(() => {}); }};
+  if (was){
+    if (TVC.R && TVC.r) TVC.R.unsub('r/' + TVC.r + '/d'); NET.br = NET.br || TVC.go; TVC.r = null; TVC.q = []; NET.bLost = 0; syncRoom();
+    // o anfitrião precisa confirmar por aqui; se calar, volta para a ponte
+    setTimeout(() => { if (NET.role === 'guest' && NET.host && NET.host.peerId === peerId && NET.hostSeen <= t) guestToBridge('sem resposta'); }, 3500);
+    clearTimeout(TVC.off); TVC.off = setTimeout(() => { if (!TV.on && !TVC.r && !GB && TVC.R){ TVC.R.close(); TVC.R = null; } }, 60000);
+  }
+  guestHi();
+}
+/* apresenta-se de novo pelo caminho atual e reenvia o que ficou sem confirmação */
+function guestHi(){
+  hostSend({k:'hello', p: meCard()}); if (NET.myReady) hostSend({k:'ready', v:true}); NET.offOk = false; clockSync();
+  oqLoad(); setTimeout(() => oqFlush(), 500);
+}
+// na ponte, pergunta de vez em quando pela direta a quem já está ligado
+setInterval(() => { if (onBridge() && !TV.on && NET.room && NET.act && Object.keys(NET.room.getPeers()).length) NET.act.send({k:'seek'}).catch(() => {}); }, 12000);
 function joinSay(t, retry){
   if (TV.on){ TV.note = t; tvSoon(); }
   const e = $('#nvSt'); if (e) e.textContent = t;
   const g = nv.querySelector('[data-nv=go]'); if (g) g.textContent = retry ? 'Tentar de novo' : 'Entrar';
+  const q = $('#nvNet'); if (q) q.hidden = !retry;
 }
 function joinStop(){ clearTimeout(NET.joinT); clearInterval(NET.joinIv); clearTimeout(NET.bridgeT); gbEnd(); NV.joining = null; }
 async function joinRoomOnline(raw){
@@ -7602,7 +7830,7 @@ async function joinRoomOnline(raw){
     return true;
   }
   joinStop(); NV.joining = code;
-  const my = ++joinSeq; nlog('join', code, my);
+  const my = ++joinSeq; let nh = false; nlog('join', code, my);
   // uma tentativa anterior presa impede entrar de novo na mesma sala: sai dela antes
   if (NET.room){ const r = NET.room; NET.room = null; try{ await Promise.race([r.leave(), new Promise(res => setTimeout(res, 1500))]); }catch(_){} }
   if (my !== joinSeq || NET.role) return false;
@@ -7634,16 +7862,18 @@ async function joinRoomOnline(raw){
     try{ room.leave(); }catch(_){} if (NET.room === room) NET.room = null;
   }, NV.resume ? 24000 : 28000);
   // ponte de reserva (v144): alguns aparelhos não fecham a ligação direta com o anfitrião (acham só outro convidado,
-  // mesmo na mesma rede). Sem resposta do anfitrião em 5 s, procura a sala também pela ponte de internet do telão
-  NET.bridgeT = setTimeout(() => { if (my === joinSeq && !NET.host) guestBridge(code, my); }, 5000);
+  // mesmo na mesma rede). Sem resposta do anfitrião em 2,5 s, procura a sala também pela ponte de internet do telão
+  NET.bridgeT = setTimeout(() => { if (my === joinSeq && !NET.host) guestBridge(code, my); }, 2500);
   const seekIv = setInterval(() => { if (my !== joinSeq || NET.host || !NET.room){ clearInterval(seekIv); return; } nlog('g-seek', Object.keys(room.getPeers()).length); act.send({k:'seek'}).catch(e => nlog('g-seek-fail', String(e))); }, 2000);
   act.onMessage((m, ctx) => {
     if (!m || typeof m !== 'object') return;
+    // outro convidado procurando a sala: avisa que aqui não é o anfitrião, para ele não ficar esperando
+    if (m.k === 'seek'){ if (NET.role === 'guest' && NET.host) act.send({k:'not-host'}, {target: ctx.peerId}).catch(() => {}); return; }
+    // achou só um convidado: dá 1,2 s para o anfitrião responder direto e, se não vier, procura pela ponte
+    if (m.k === 'not-host'){ if (!NET.host && my === joinSeq && !nh){ nh = true; nlog('g-nothost'); clearTimeout(NET.bridgeT); NET.bridgeT = setTimeout(() => { if (my === joinSeq && !NET.host) guestBridge(code, my); }, 1200); } return; }
     if (m.k === 'iam-host' && NET.host && NET.role === 'guest' && NET.room === room){
       // o anfitrião recarregou e reabriu a sala: apresenta-se de novo
-      NET.hostSeen = Date.now(); NET.host.peerId = ctx.peerId; NET.host.send = obj => act.send(obj, {target: ctx.peerId}).catch(() => {});
-      hostSend({k:'hello', p: meCard()}); if (NET.myReady) hostSend({k:'ready', v:true}); NET.offOk = false; clockSync();
-      oqLoad(); setTimeout(() => oqFlush(), 500);
+      guestToDirect(act, room, ctx.peerId);
       return;
     }
     if (m.k === 'iam-host' && !NET.host){
@@ -7653,11 +7883,12 @@ async function joinRoomOnline(raw){
     }
     if (NET.host && ctx.peerId === NET.host.peerId){ NET.hostSeen = Date.now(); guestMsg(m); }
   });
-  room.onPeerJoin(({peerId}) => { nlog('g-join', peerId); if (!NET.host && my === joinSeq) joinSay('Achei alguém na sala, entrando…'); });
+  room.onPeerJoin(({peerId}) => { nlog('g-join', peerId); netPath(room, peerId, 'g-path'); if (my === joinSeq && (!NET.host || onBridge())){ if (!NET.host) joinSay('Achei alguém na sala, entrando…'); act.send({k:'seek'}, {target: peerId}).catch(() => {}); } });
   // o anfitrião saiu da rede: pode estar só reabrindo a sala (voltou do fundo). Espera ele se anunciar antes de recarregar
   room.onPeerLeave(({peerId}) => {
     if (!NET.host || peerId !== NET.host.peerId) return;
     const t = Date.now(); nlog('g-hostleft');
+    if (NET.br){ setTimeout(() => { if (NET.role === 'guest' && NET.room === room && NET.host && NET.host.peerId === peerId && (NET.hostSeen || 0) < t) guestToBridge('direta caiu'); }, 600); return; }
     setTimeout(() => { if (NET.role === 'guest' && NET.room === room && (NET.hostSeen || 0) < t) guestDropped(code); }, 9000);
   });
   return true;
@@ -7720,7 +7951,7 @@ function openJoinOnline(prefill){
       <input class="codein" id="nvCode" maxlength="7" placeholder="0000" inputmode="numeric" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" value="${esc(prefill || '')}">
       <button class="nbtn pri press" data-nv="go" style="width:min(76vw,320px)">Entrar</button></div>
     <div class="nv-status" id="nvSt"></div>
-    <div class="nv-row"><button class="nbtn press" data-nv="scanon">Ler QR Code</button></div>
+    <div class="nv-row"><button class="nbtn press" data-nv="scanon">Ler QR Code</button><button class="nbtn press" id="nvNet" data-nv="nettest" hidden>Testar a rede</button></div>
     <div class="nv-step" id="nvScanStep" hidden><div class="cam"><video id="nvVid"></video></div></div>`);
   const inp = $('#nvCode');
   inp.addEventListener('input', () => { const c = inp.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); inp.value = c; if (/^\d{4}$/.test(c)) joinRoomOnline(c); });
@@ -7754,6 +7985,7 @@ function guestDropped(code){
   if (NET.role !== 'guest') return;
   nlog('g-dropped', NET.mode, Date.now() - (NET.hostSeen || 0));
   try{ sessionStorage.setItem('lousa.nlog', JSON.stringify(NLOG)); }catch(_){}
+  if (guestToBridge('sem sinal')) return;
   if (TV.on && NET.host && NET.host.relay){
     // telão pela ponte: não recarrega (o código mudaria e piscaria a tela); a ponte se reconecta sozinha
     if (!TV.lost){ TV.lost = true; TV.note = 'Reconectando com a sala…'; tvSoon(); hostSend({k:'hello', p: meCard()}); }
@@ -7762,7 +7994,8 @@ function guestDropped(code){
   if (NET.host && NET.host.relay){
     // convidado pela ponte: religa os servidores e se apresenta de novo; só recarrega se ficar 20 s sem nada
     if (!NET.bLost){ NET.bLost = Date.now(); if (TVC.R) TVC.R.kick(); hostSend({k:'hello', p: meCard()}); return; }
-    if (Date.now() - NET.bLost < 20000) return;
+    // os servidores respondem: a rede daqui está boa e é o anfitrião que saiu da tela. Recarregar não ajuda, só espera (até 5 min)
+    if (Date.now() - NET.bLost < (TVC.R && TVC.R.ok() ? 300000 : 20000)) return;
   }
   if (NET.mode === 'online'){
     // voltar com a mesma identidade de conexão costuma travar (o anfitrião ainda guarda a antiga):
@@ -7777,8 +8010,8 @@ function guestDropped(code){
 /* sinal de vida: o anfitrião responde aos pings; sem resposta por um tempo, a conexão morreu sem avisar */
 setInterval(() => {
   if (NET.role === 'guest'){
-    hostSend({k:'ping', t: Date.now()});
-    if (NET.mode === 'online' && NET.hostSeen && Date.now() - NET.hostSeen > 22000) guestDropped(NET.code);
+    hostSend({k:'ping', t: Date.now(), r: NET.offOk ? NET.rtt : 0});
+    if (NET.mode === 'online' && NET.hostSeen && Date.now() - NET.hostSeen > (NET.br && !onBridge() ? 13000 : 22000)) guestDropped(NET.code);
   }
   if (NET.role === 'host'){ const tp = tvPeers(); if (tp.length){ const hb = {k:'tvhb', sig: tvSig()}; tp.forEach(pe => pe.send(hb)); } }
   if (NET.role === 'host' && NET.mode === 'online'){
@@ -7861,6 +8094,7 @@ function guestLost(msg, keepSess){
   NET.role = null; NET.host = null; NET.roster = []; NET.myReady = false; NET.secret = true; NET.phase = 'writing'; G = null; setTimeout(renderMode, 0);
   if (NET.room){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); }
   if (TVC.r){ if (TVC.R) TVC.R.unsub('r/' + TVC.r + '/d'); TVC.r = null; TVC.q = []; }
+  NET.br = null; NET.dirBad = 0;
   toast(NET.lostMsg || 'Conexão com a sala encerrada'); NET.lostMsg = null; roomAwake(false); setLock(null);
   if (!keepSess) clearSess();
   syncRoom();
@@ -7895,6 +8129,8 @@ function guestMsg0(m){
   if (m.k === 'timer'){ const ms = m.at && NET.offOk ? m.at - NET.off - Date.now() : m.ms; const wasP = TM.paused; startTimer(Math.max(0, ms), true, m.dur); if (wasP) toast('Valendo de novo!'); return; }
   if (m.k === 'pong'){ clockSample(m); return; }
   if (m.k === 'gak'){ oqAck(m); return; }
+  if (m.k === 'br'){ NET.br = m.go; return; }
+  if (m.k === 'who'){ if (Date.now() - (NET.whoAt || 0) > 2000){ NET.whoAt = Date.now(); guestHi(); } return; }
   if (m.k === 'hb'){ hostSend({k:'ping', t: Date.now()}); return; }
   if (m.k === 'tpause'){ TM.dur = m.dur || TM.dur; pauseTimer(m.ms, true); return; }
   if (m.k === 'timerStop'){ stopTimer(true); return; }
@@ -8387,6 +8623,9 @@ nv.addEventListener('click', e => {
   if (a === 'text'){ const t = $('#nvText'); t.hidden = !t.hidden; }
   if (a === 'copy'){ const m = $('#nvMine'); m.select(); try{ navigator.clipboard.writeText(m.value).then(() => toast('Copiado'), () => document.execCommand('copy')); }catch(_){ document.execCommand('copy'); } }
   if (a === 'go') joinRoomOnline($('#nvCode').value);
+  if (a === 'nettest'){ openNetTest(); return; }
+  if (a === 'ntrun'){ ntRun(); return; }
+  if (a === 'ntcopy'){ netLogCopy('Resultado copiado. Cole na conversa'); return; }
   if (a === 'cast'){ castStart(); return; }
   if (a === 'tvtab'){ const w = window.open(tvLink(NET.code), 'lousa-telao'); if (!w) toast('O navegador bloqueou a aba. Use Copiar link'); else toast('Telão aberto. Agora transmita aquela aba'); return; }
   if (a === 'tvreload'){ for (const pe of tvPeers()) pe.send({k:'tvreload'}); toast('Recarregando o telão…'); return; }
@@ -8403,10 +8642,10 @@ let gtab = 'sala';
 const GTABS = [['sala','Sala'],['modos','Jogos'],['rodada','Rodada'],['placar','Placar']];
 const DURS = [15, 30, 45, 60, 90, 120, 180, 300];
 const ST_LB = {show:'mostrou', idle:'parado', typing:'escrevendo', drawing:'desenhando', erasing:'apagando', ready:'pronto', off:'desconectado'};
-function playerRow(r, canEdit, kick){
+function playerRow(r, canEdit, kick, way){
   const ac = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   return `<div class="prow${r.st === 'off' ? ' off' : ''}"><span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>
-    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? '<span class="stc ready">pronto</span>' : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}</span></span>
+    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? '<span class="stc ready">pronto</span>' : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}${way ? `<span class="pway">${way}</span>` : ''}</span></span>
     ${kick && !r.host && r.id !== myId() ? `<button class="kbtn press" data-kick="${r.id}" aria-label="Remover">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button>` : ''}
     <span class="score">${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="-1">−</button>` : ''}<b>${r.score || 0}</b>${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="1">+</button>` : ''}</span></div>`;
 }
@@ -8598,7 +8837,7 @@ function roomHTML(){
   const host = NET.role === 'host';
   const gal = NET.gallery || (NET.secret ? null : Object.entries(NET.live).filter(([id]) => id !== myId()).map(([id, d]) => Object.assign({id}, d)));
   return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><div class="cbk"><span>Código da sala</span><b>${NET.code}</b></div><div class="cba"><button class="nbtn press" data-g="invite">${svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>', 2)}Convidar</button><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', 2)}${tvPeers().length ? `Telão ${ico('ok')}` : 'Telão'}</button></div></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
-      <div class="plist">${NET.roster.map(r => playerRow(r, false, host)).join('')}</div>
+      <div class="plist">${NET.roster.map(r => playerRow(r, false, host, r.st === 'off' ? '' : netWay(r.id))).join('')}</div>
       <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn danger press" data-g="end">Encerrar sala</button>' : '<button class="nbtn quiet press" data-g="leave">Sair da sala</button>'}</div></div>
     <div class="sec"><div class="sec-t">Rodada</div><div class="rsum" style="margin:0 0 10px">${esc(rodadaSummary())}</div>
       ${roundActs()}
@@ -11011,6 +11250,7 @@ function gameClick(t){
     kickPlayer(d.kick); return true;
   }
   if (d.bs){ S.g.balS = d.bs; save(); syncSheet(); setTimeout(() => balloon({id:'demo', name: P().name || 'Exemplo', accent:P().accent, icon:P().icon}, pick(['typing','drawing','erasing','ready']), true), 60); return true; }
+  if (d.g === 'nettest'){ openNetTest(); return true; }
   if (d.g === 'baltest'){ balloon({id:'demo', name: P().name || 'Exemplo', accent:P().accent, icon:P().icon}, pick(['typing','drawing','erasing','ready','join']), true); return true; }
   if (d.gal){ const g = galList().find(x => x.id === d.gal); if (g) openViewer(g); return true; }
   const a = d.g; if (!a) return false;
@@ -11180,8 +11420,7 @@ sheetBody.addEventListener('click', e => {
   const v = b.dataset.dev;
   if (v === 'off'){ S.g.dev = false; save(); syncSheet(); return; }
   // diagnóstico: o que a rede fez nesta sessão (entradas, quedas, voltas), para mandar quando algo der errado
-  if (v === 'log'){ const txt = `Lousa ${$('#verSec') ? $('#verSec').textContent : ''} · ${navigator.userAgent}\n` + NLOG.map(l => l.join(' ')).join('\n');
-    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Registro copiado. Cole na conversa'), () => toast('Não deu para copiar')); return; }
+  if (v === 'log'){ netLogCopy('Registro copiado. Cole na conversa'); return; }
   if (v === 'end'){ simEnd(); syncSheet(); return; }
   if (v === 'add'){ simAddBot(); syncSheet(); return; }
   simStart(+v); syncSheet();

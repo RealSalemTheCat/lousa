@@ -3717,3 +3717,20 @@ body.ssplay{overflow:hidden}
 .ss-lkd{margin:8px 4px 4px}
 .ss-lkft{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 14px;border-top:1px solid var(--line)}
 .ss-lkft > .nbtn{min-width:140px;margin:0}
+
+/* ---------- teste de rede (v146): classes nt-* ---------- */
+.pway{font-size:11.5px;font-weight:600;color:var(--tx3)}
+.nt-box{display:flex;flex-direction:column;gap:12px;width:100%;max-width:480px}
+.nt-v{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--tx3)}
+.nt-v > b{font:800 18px/1.25 var(--uif);color:var(--tx)}
+.nt-v > span{font:500 14px/1.4 var(--uif);color:var(--tx2)}
+.nt-v.ok{border-left-color:var(--g)} .nt-v.mid{border-left-color:var(--o)} .nt-v.bad{border-left-color:var(--r)}
+.nt-l{display:flex;flex-direction:column;border-radius:14px;background:var(--panel2);border:1px solid var(--line);padding:2px 14px}
+.nt-r{display:flex;gap:12px;padding:12px 0;min-height:46px}
+.nt-r + .nt-r{border-top:1px solid var(--line)}
+.nt-dot{flex:none;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--panel3);box-shadow:inset 0 0 0 1.5px var(--tx3)}
+.nt-dot.ok,.nt-dot.mid,.nt-dot.bad{box-shadow:none} .nt-dot.ok{background:var(--g)} .nt-dot.mid{background:var(--o)} .nt-dot.bad{background:var(--r)}
+.nt-b{flex:1;min-width:0}
+.nt-h{display:flex;justify-content:space-between;gap:12px;font:600 14.5px/1.4 var(--uif)}
+.nt-n{color:var(--tx)} .nt-t{color:var(--tx2);text-align:right;white-space:nowrap}
+.nt-d{display:block;margin-top:3px;font:500 12.5px/1.4 var(--uif);color:var(--tx3);overflow-wrap:anywhere}
