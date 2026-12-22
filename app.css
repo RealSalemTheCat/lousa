@@ -2447,7 +2447,7 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 .cxcard.flat .cxpc{height:var(--hh,84px);width:min(150px,43vw);flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:8px 10px}
 .cxcard.flat .cxpc.l{padding-right:16px}.cxcard.flat .cxpc.r{padding-left:18px}
 .cxcard.flat .cxpc i{width:26px;height:26px}
-.cxcard.flat .cxpc b{font-size:var(--fk,15px);min-width:0}
+.cxcard.flat .cxpc b{font-size:min(var(--fk,15px),var(--hl,16px));overflow-wrap:normal;transition:none;min-width:0}
 .cxcard.flat .cxpc small{display:none}
 .cxcard.flat .cxpc.l{left:calc(50% - min(150px,43vw) - 4px);transform:rotate(-3deg)}
 .cxcard.flat .cxpc.r{left:calc(50% + 4px);transform:rotate(3deg)}

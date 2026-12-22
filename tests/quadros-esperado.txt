@@ -1,0 +1,4 @@
+# Telas que mudam DE PROPÓSITO nesta versão (tests/quadros.js deixa passar). Uma por linha:
+#   v153 con-escrita*            o par em destaque ficou maior
+#   v153 tv:con-voto             só no Telão (cel: = só no celular; sem prefixo = os dois)
+# Só vale a linha da versão que está no app.js; pode apagar as antigas.
