@@ -51,5 +51,6 @@ run tv-sizes.js
 TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
 run tv-sync.js
 run tv-baloes.js
+run tv-frase.js
 for c in teste direta convidado ponte queda servidor dorme mesa versoes; do run rede.js $c; done
 exit $fail
