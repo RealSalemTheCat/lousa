@@ -78,17 +78,22 @@ As moedas passavam até 22 px acima do palco e sumiam; os avatares voltando para
 `tests/con-pontos.js` entrou no `run-all.sh` (mesas de 2 e 10, Vale, Encontro e Leque) e o `tv-con-anim.js` mede o mesmo na TV.
 Na v150, a etiqueta "MATCH!" da primeira resposta da lista "Já saíram" do Telão também deixou de ser cortada (o mesmo teste confere).
 
-## 3. Tela preta depois de abrir a Sala no meio do Conexões
+## 3. Tela preta depois de fechar os Ajustes no meio do Conexões (feito, falta conferir no aparelho)
 
-Relato: no meio de uma partida do Conexões, abrir a Sala (para recomeçar e mudar as regras), trocar de aba e
-fechar deixou a tela toda preta.
+Relatos (dez/2026): abrir a Sala, ou os Ajustes para ver a versão, no meio do Conexões e, ao fechar, a tela toda ficou escura e
+parecia travada.
 
-Não reproduzido no simulador: como anfitrião, na escrita (um par por vez e em cartas), trocando todas as abas,
-recomeçando pela confirmação e fechando, com e sem teclado aberto (`tests/teclado.js` confere isso como SALA).
+Reproduzido no simulador pelos Ajustes: ao fechar Tema, Ajustes ou Jogador a pessoa caía na lousa, não no jogo. Tocando mais de uma
+vez no X, os toques que sobravam caíam na lousa: três toques abriam a apresentação em tela cheia (com a contagem "Virem os celulares",
+quando todos já estavam prontos na lousa), sem barra nem botão, e o jogo ficava escondido enquanto isso. Num tema escuro sem texto a
+tela fica toda escura. Não há prova de que foi essa a sequência no aparelho do dono; a tela preta com um toque só não apareceu.
+Pela Sala o caso não foi reproduzido.
 
-Falta saber: em que fase estava (sorteio, escrita, revelação), se era anfitrião, se o teclado estava aberto,
-se a TV estava ligada, e um print. Suspeitas: `body.covered` sem a tela do modo por cima; altura da tela do
-modo presa num valor do teclado (`fitVVNow` só ajusta `#app` quando o modo está fechado).
+Agora fechar devolve ao jogo (quem minimizou o jogo por conta própria continua na lousa), os toques repetidos no mesmo lugar logo depois
+de fechar não valem, e, se o jogo muda de fase com uma dessas janelas aberta no celular, ela fecha em vez de ficar escondida atrás do jogo.
+`tests/ajustes.js` confere tudo isso e entrou no `run-all.sh`.
+
+Se acontecer de novo: saber se tocar duas vezes na tela a traz de volta, qual o tema da lousa, e um print.
 
 ## 4. Adedonha e Segue o Fluxo no nível do Conexões
 
