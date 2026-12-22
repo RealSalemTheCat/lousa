@@ -67,7 +67,8 @@ Passos:
 ## 2. Conexões: teclado na escrita "um par por vez" e "em cartas" (feito, falta conferir no aparelho)
 
 Com o teclado aberto (`.kbo`) o cartão vai até o teclado, a caixa de texto fica logo acima dele e os conceitos
-crescem ou encolhem para ocupar o espaço (`cxFit`). `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
+crescem ou encolhem para ocupar o espaço (`cxFit`). Com o teclado fechado, o par cresce só com o que
+sobra abaixo da lista dos 10 pares, que nunca é empurrada para fora. `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
 e falha com ESPACO, CORTA e SALA. Falta conferir num Android e num iPhone de verdade.
 
 ## 3. Tela preta depois de abrir a Sala no meio do Conexões
