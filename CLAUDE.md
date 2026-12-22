@@ -26,6 +26,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Para registrar um modo novo**: `MODES` (nome, descrição, ícone vetorial, faixa de jogadores), `MODE_NM`, `GTAG`, `startMode(kind)`, a arte da vitrine e do lounge (`loungeArt`, `loungeInfo`/`loungeHTML`), o cartão em `gamePickHTML`, a cena do Telão, os bots, o histórico do jogador (`plogAdd`/`plogRound` → `pvHTML`, o "Resumo da partida") e os destaques do fim (`awardsHTML`, pódio `cerHTML`).
 - **Folhas (sheets)**: `openSheet(win, aba)`, `syncSheet()`, `closeSheet()`. Janelas `room`, `player` e `pv` são "float" (abrem por cima do jogo, não da lousa).
 - **Fechar janela (v148)**: o que a pessoa fecha (X, fundo, arrastar, voltar do celular) passa por `sheetBack()`, que devolve o resumo do jogador (`pv`) para onde ele foi aberto: a tela do jogo, que fica intacta por baixo, ou a aba da Sala (`pvBack`). `closeSheet()` é só para quando o app fecha tudo (trocar de jogo, recomeçar). `openSheet` só minimiza o jogo (`modeMin`) em Tema, Ajustes e Jogador, e `closeSheet` o traz de volta (`modeBack`), menos quando foi a própria pessoa que minimizou. Toque repetido no lugar do X logo depois de fechar não vale (`shutTap`). Testes: `node tests/resumo.js` e `node tests/ajustes.js`.
+- **Resumo do jogador (v153)**: altura fixa (a da Sala quando aberto por ela, `body.pvroom`); `.pv-top` é a fila presa no topo e `.pv-b` o corpo. Trocar de jogador passa por `pvSwap`, que troca só o corpo: nunca redesenhe a janela inteira (a fila perderia a rolagem). A saída é animada em `sheetBack` (`pvOut`); quem fecha pelo app cancela com `pvOutStop`.
 - **Ações destrutivas** (recomeçar, trocar de jogo, encerrar) pedem confirmação com `confirmBox({title, text, ok, no, warn, onOk})`. Nada de "toque duas vezes".
 
 ## Rabisco Sem Fio (modo `rabisco`)
@@ -172,7 +173,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
-  - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ e SALA (`CEL=360x560` para as listas rolarem).
+  - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
   - `con-pontos.js`: moedas e pontos do Conexões inteiros, com 2 e 10 na fila (`FOTOS=1` grava quadros).
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
