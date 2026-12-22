@@ -11,7 +11,7 @@ async function pair(b, { bots = 2, mode = 'stop' } = {}){
   const Gp = await ctx.newPage(); Gp.errs = [];
   Gp.on('pageerror', e => Gp.errs.push(e.message));
   // o fio: cada ponta chama a função exposta, que (se o fio estiver ligado) entrega na outra
-  await H.exposeFunction('__toGuest', async j => { W.sent.toGuest++; if (!W.up || (W.dropAck && /"k":"gak"/.test(j))){ W.lost.toGuest++; return; } await Gp.evaluate(j => window.__ev(`NET.hostSeen = Date.now(); guestMsg(${j})`), j).catch(() => {}); });
+  await H.exposeFunction('__toGuest', async j => { W.sent.toGuest++; if (/^{"k":"br"/.test(j)) return; /* sem ponte aqui: o teste é do fio */ if (!W.up || (W.dropAck && /"k":"gak"/.test(j))){ W.lost.toGuest++; return; } await Gp.evaluate(j => window.__ev(`NET.hostSeen = Date.now(); guestMsg(${j})`), j).catch(() => {}); });
   await Gp.exposeFunction('__toHost', async j => { W.sent.toHost++; if (!W.up){ W.lost.toHost++; return; } await H.evaluate(j => window.__ev(`__fromGuest(${j})`), j).catch(() => {}); });
   await Gp.goto(URL); await Gp.waitForTimeout(1200);
   Gp.ev = x => Gp.evaluate(x => window.__ev(x), x);

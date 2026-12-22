@@ -1,5 +1,5 @@
 // Bateria de rede: celulares de verdade (abas) com servidores de mentira e ligação direta real entre as abas.
-// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado
+// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa
 const { servidores, launchRede, celular, ate } = require('./servidores');
 const { OUT } = require('./lib'), path = require('path');
 const only = process.argv[2], fails = [];
@@ -7,6 +7,15 @@ const say = (k, ok, v) => { console.log((ok ? 'ok      ' : 'FALHOU  ') + k.padEn
 const dentro = (H, n) => H.ev(`[...NET.peers.values()].filter(p => p.card && p.open && !p.tv).length >= ${n}`);
 const via = p => p.ev(`NET.role === 'guest' && NET.host ? (NET.host.relay ? 'ponte' : 'direto') : 'fora'`);
 const log = (p, k) => p.ev(`NLOG.filter(l => l[1] === '${k}').length`);
+// anota, em cada celular, quando cada estado do jogo chegou e quando cada animação começou
+const anota = p => p.ev(`(window.__gs = [], window.__fx = [], guestMsg0 = (o => m => { if (m.k === 'gs' && m.g) window.__gs.push([m.g.v, Date.now(), tvSigOf(m.g)]); o(m); })(guestMsg0),
+  gPush = (o => () => { o(); if (G) window.__gs.push([G.v, Date.now(), tvSigOf(G)]); })(gPush),
+  drawFx = (o => st => { window.__fx.push(['sorteio', Date.now() - G.dAt]); o(st); })(drawFx), cxFlip = (o => anim => { if (G.cur) window.__fx.push([anim ? 'carta' : 'carta pronta', Date.now() - G.cur.at]); o(anim); })(cxFlip), 1)`);
+const zera = p => p.ev(`(window.__gs = [], window.__fx = [], 1)`);
+const compara = async (H, G) => { const h = await H.ev(`window.__gs`), g = await G.ev(`window.__gs`), fx = await G.ev(`window.__fx`), hv = new Map(h.map(x => [x[0], x[1]])), gv = new Set(g.map(x => x[0]));
+  // fases diferentes que o anfitrião mostrou e o convidado nunca recebeu
+  const fas = [...new Set(h.map(x => x[2]))].filter(f => !g.some(x => x[2] === f)), d = g.filter(x => hv.has(x[0])).map(x => x[1] - hv.get(x[0])).sort((a, b) => a - b);
+  return { env: h.length, rec: h.filter(x => gv.has(x[0])).length, fas, med: d[d.length >> 1] || 0, max: d[d.length - 1] || 0, fx }; };
 const C = {
   // teste de rede dentro do app: tudo no ar, um servidor fora, nada no ar
   async teste(b){
@@ -44,6 +53,80 @@ const C = {
     await G2.ev(`(joinRoomOnline('${code}'), 1)`); const ms = await ate(() => dentro(H, 2), 20000);
     say('[convidado] entra sem ficar preso a outro convidado', ms >= 0 && ms < 4000 && await log(G2, 'g-nothost') === 1, `${ms} ms · ${await via(G2)}`);
     s.close(); return [H, G1, G2];
+  },
+  // a mesma partida vista por um convidado direto e por um na ponte com atraso: nenhuma fase some, as animações rodam inteiras
+  async ponte(b){
+    const s = await servidores(), [H, G1, G2] = await Promise.all([['Ana'], ['Beto'], ['Caju', true]].map(([nome, semDireta]) => celular(b, s, { nome, semDireta })));
+    s.brokers.forEach(q => { q.lat = +process.env.LAT || 300; q.jit = 150; });
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code');
+    await G1.ev(`(joinRoomOnline('${code}'), 1)`); await G2.ev(`(joinRoomOnline('${code}'), 1)`); say('[ponte] os dois entram', await ate(() => dentro(H, 2), 20000) >= 0, await via(G1) + ', ' + await via(G2));
+    await H.waitForTimeout(3500); for (const p of [H, G1, G2]) await p.ev(`(globalThis.tvSigOf = g => [g.gid, g.mode, g.phase, g.round, g.ci, g.si, g.ri, g.spin, g.cur && g.cur.n, g.cur && g.cur.st].join('|'), 1)`);
+    for (const p of [H, G1, G2]) await anota(p);
+    await H.ev(`(startMode('stop'), 1)`); await H.waitForTimeout(400); await H.ev(`(act({t:'start'}), 1)`); await H.waitForTimeout(5500);
+    for (const p of [G1, G2]){ const r = await compara(H, p); console.log('        sorteio', await via(p), JSON.stringify(r)); const f = r.fx.find(x => x[0] === 'sorteio');
+      say(`[ponte] sorteio começa junto com o anfitrião (${await via(p)})`, r.fas.length === 0 && f && Math.abs(f[1]) < 250, f && f[1] + ' ms'); }
+    await H.ev(`(act({t:'go'}), 1)`); await H.waitForTimeout(500); for (const p of [H, G1, G2]) await zera(p);
+    // Conexões: fases curtas em sequência
+    await H.ev(`(startMode('con'), act({t:'cfg',k:'rev',v:'auto'}), 1)`); await H.waitForTimeout(400); await H.ev(`(act({t:'start'}), 1)`); await H.waitForTimeout(4500); await H.ev(`(act({t:'roll',k:1}), 1)`); await H.waitForTimeout(1500); await H.ev(`(act({t:'go'}), 1)`); await H.waitForTimeout(700);
+    for (const p of [H, G1, G2]) await p.ev(`(MV.cxa = Array(10).fill('${p === G2 ? 'Navio' : 'Avião'}'), 1)`); await H.ev(`(cxCollect(), 1)`); await H.waitForTimeout(3800);
+    for (let i = 0; i < 3; i++){ await H.ev(`(act({t:'rev'}), 1)`); await H.waitForTimeout(1500); await H.ev(`(G.cur && G.cur.st === 'vote' && gAll().filter(id => id !== G.cur.id).forEach(id => cxVote(id, 1)), 1)`); await H.waitForTimeout(2500); }
+    await H.waitForTimeout(700);
+    for (const p of [G1, G2]){ const r = await compara(H, p); console.log('        conexões', await via(p), JSON.stringify(r));
+      say(`[ponte] nenhuma fase some no Conexões (${await via(p)})`, r.fas.length === 0, `${r.rec} de ${r.env} estados`);
+      const c = r.fx.filter(x => x[0].startsWith('carta')); say(`[ponte] cartas viram com animação (${await via(p)})`, c.length > 0 && c.every(x => x[0] === 'carta'), c.map(x => x[1]).join(' ') + ' ms'); }
+    s.close(); return [H, G1, G2];
+  },
+  // a ligação direta cai no meio da partida: segue pela ponte sem recarregar e sem "saiu"; depois volta para a direta
+  async queda(b){
+    const s = await servidores(), [H, G1] = await Promise.all([['Ana'], ['Beto']].map(([nome]) => celular(b, s, { nome })));
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code');
+    await G1.ev(`(joinRoomOnline('${code}'), window.__marca = 1)`); await ate(() => dentro(H, 1), 15000); await ate(() => G1.ev(`!!NET.br`), 5000);
+    await H.ev(`(window.__saiu = 0, balloon = (o => (c, k, d) => { if (k === 'leave' || k === 'join') window.__saiu++; return o(c, k, d); })(balloon), startMode('stop'), 1)`); await H.waitForTimeout(500);
+    await H.ev(`(act({t:'start'}), 1)`); await H.waitForTimeout(4500); await H.ev(`(act({t:'go'}), 1)`); await H.waitForTimeout(600);
+    await G1.ev(`(window.__nd = true, Object.values(NET.room.getPeers()).forEach(o => o.connection.close()), act({t:'ans', a:{0:'Gato'}}), 1)`); await H.ev(`(window.__nd = true, 1)`);
+    const ms = await ate(() => G1.ev(`onBridge()`), 20000); say('[queda] passa para a ponte', ms >= 0 && ms < 16000, ms + ' ms');
+    const id = await G1.ev('myId()'), r = await ate(() => H.ev(`!!((G.ans || {})['${id}'] || {})[0]`), 12000); say('[queda] a resposta dada durante a queda chega', r >= 0, r + ' ms');
+    await H.waitForTimeout(4500); say('[queda] sem recarregar e sem "saiu/entrou"', await G1.evaluate(() => window.__marca === 1) && await H.evaluate(() => window.__saiu) === 0, 'avisos: ' + await H.evaluate(() => window.__saiu));
+    await Promise.all([H, G1].map(p => p.ev(`(window.__nd = false, NET.dirAt = 0, 1)`)));
+    const v = await ate(() => G1.ev(`!onBridge() && NET.role === 'guest'`), 80000); say('[queda] volta para a direta quando ela fecha', v >= 0, v + ' ms');
+    await H.waitForTimeout(4000); await H.ev(`(stopNow(myId()), 1)`); say('[queda] continua recebendo o jogo', await ate(async () => await G1.ev('G.phase') === await H.ev('G.phase') && await G1.ev('G.v') === await H.ev('G.v') && await H.ev('G.phase') !== 'play', 6000) >= 0, await G1.ev('G.phase') + ' · ' + await via(G1));
+    s.close(); return [H, G1];
+  },
+  // na ponte: um servidor cai (nada muda), depois todos (o convidado alcança o estado certo quando voltam, sem recarregar)
+  async servidor(b){
+    const s = await servidores(), [H, G1, G2] = await Promise.all([['Ana'], ['Beto', true], ['Caju', true]].map(([nome, semDireta]) => celular(b, s, { nome, semDireta })));
+    s.brokers.forEach(q => { q.lat = 150; q.jit = 100; });
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code');
+    for (const p of [G1, G2]) await p.ev(`(joinRoomOnline('${code}'), window.__marca = 1)`); say('[servidor] dois entram pela ponte', await ate(() => dentro(H, 2), 20000) >= 0);
+    await H.ev(`(startMode('stop'), 1)`); await H.waitForTimeout(1200); const igual = async () => (await Promise.all([G1, G2].map(p => p.ev('G && G.v')))).every((v, i, a) => v === a[0]) && await G1.ev('G.v') === await H.ev('G.v');
+    say('[servidor] um quadro só para os dois', await H.ev(`tvRelayMulti()`));
+    s.brokers[0].cai(); await H.ev(`(act({t:'start'}), 1)`); say('[servidor] um caído: o jogo segue', await ate(igual, 3000) >= 0 && await G1.ev('G.phase') === 'draw');
+    s.brokers[1].cai(); await H.waitForTimeout(500); await H.ev(`(act({t:'go'}), 1)`); await H.waitForTimeout(6000); s.brokers.forEach(x => x.volta());
+    const m = await ate(async () => await igual() && await G1.ev('G.phase') === 'play', 25000); say('[servidor] todos caídos 6 s: alcança ao voltar', m >= 0, m + ' ms');
+    say('[servidor] ninguém recarregou', (await Promise.all([G1, G2].map(p => p.evaluate(() => window.__marca)))).every(x => x === 1));
+    s.close(); return [H, G1, G2];
+  },
+  // o anfitrião some por 55 s (tela apagada): quem está direto e quem está na ponte esperam sem recarregar em laço
+  async dorme(b){
+    const s = await servidores(), [H, G1, G2] = await Promise.all([['Ana'], ['Beto'], ['Caju', true]].map(([nome, semDireta]) => celular(b, s, { nome, semDireta })));
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code');
+    for (const p of [G1, G2]) await p.ev(`(joinRoomOnline('${code}'), window.__marca = 1)`); await ate(() => dentro(H, 2), 20000); await ate(() => G1.ev(`!!NET.br`), 5000);
+    await H.ev(`(window.__hm = hostMsg, hostMsg = () => {}, 1)`); await H.waitForTimeout(48000); await H.ev(`(hostMsg = window.__hm, 1)`);
+    const m = await ate(async () => await dentro(H, 2) && await G1.ev('Date.now() - NET.hostSeen < 7500') && await G2.ev('Date.now() - NET.hostSeen < 7500'), 15000);
+    say('[dorme] os dois continuam na sala quando ele volta', m >= 0, `${m} ms · ${await via(G1)}, ${await via(G2)}`);
+    say('[dorme] ninguém recarregou', (await Promise.all([G1, G2].map(p => p.evaluate(() => window.__marca)))).every(x => x === 1));
+    s.close(); return [H, G1, G2];
+  },
+  // mesa cheia: 9 convidados, metade pela ponte
+  async mesa(b){
+    const s = await servidores(), P = await Promise.all(Array.from({ length: 10 }, (_, i) => celular(b, s, { nome: 'J' + i, semDireta: i > 0 && i % 2 === 0 }))), H = P[0];
+    s.brokers.forEach(q => { q.lat = 150; q.jit = 100; });
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code');
+    for (const p of P.slice(1)) await p.ev(`(joinRoomOnline('${code}'), 1)`);
+    const m = await ate(() => dentro(H, 9), 40000); say('[mesa] os 9 entram', m >= 0, m + ' ms · ' + (await Promise.all(P.slice(1).map(via))).join(' '));
+    await H.ev(`(startMode('stop'), 1)`); await H.waitForTimeout(800); await H.ev(`(act({t:'start'}), 1)`);
+    say('[mesa] todos recebem o sorteio', await ate(async () => (await Promise.all(P.map(p => p.ev('G && G.phase + G.letter')))).every((v, i, a) => v && v === a[0] && v.startsWith('draw')), 4000) >= 0);
+    s.close(); return P;
   },
 };
 (async () => {

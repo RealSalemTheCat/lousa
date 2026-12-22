@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Roda a bateria inteira e diz o que falhou. Uso: tests/run-all.sh   (≈ 12 min)
+# Roda a bateria inteira e diz o que falhou. Uso: tests/run-all.sh   (≈ 17 min)
 # Precisa de Node e Playwright com Chromium (require('playwright') funcionando).
 cd "$(dirname "$0")"
 fail=0
@@ -25,4 +25,5 @@ run tv-sizes.js
 TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
 run tv-sync.js
 run tv-baloes.js
+for c in teste direta convidado ponte queda servidor dorme mesa; do run rede.js $c; done
 exit $fail

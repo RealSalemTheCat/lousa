@@ -15,21 +15,24 @@ trava nem atrasa para ninguém. Hoje há três caminhos e cada um tem um ponto f
 | Ponte (MQTT, 3 servidores de teste públicos) | Telão e, desde a v144, quem não fecha a direta | servidores de teste caem (`mq-down` nos registros; num deles só um dos três chegou a conectar), lotes de 140 ms e só o último estado |
 
 Passos, em ordem:
-1. **Diagnóstico dentro do app**: nos Ajustes, um botão que testa a rede deste celular (alcança os relays?
+1. **Feito na v146 (falta ver o resultado em celulares de verdade).** **Diagnóstico dentro do app**: nos Ajustes, um botão que testa a rede deste celular (alcança os relays?
    os 3 servidores da ponte? o STUN devolve endereço público ou só endereço local escondido?) e copia o
    resultado junto com o registro de rede. Na lista da Sala, o anfitrião vê por onde cada um está ligado
    (direto ou ponte). Com isso o caso da amiga deixa de ser mistério.
-2. **Convidado nunca fica preso a outro convidado**: quem é convidado e recebe `seek` responde "não sou o
+2. **Feito na v146 (espera 1,2 s pela direta e vai para a ponte).** **Convidado nunca fica preso a outro convidado**: quem é convidado e recebe `seek` responde "não sou o
    anfitrião"; o que procura parte para a ponte na hora, sem esperar 5 s.
-3. **Ponte boa para jogador** (ver item 1 abaixo): não descartar estado intermediário, folga no tempo das
+3. **Feito na v146.** **Ponte boa para jogador** (ver item 1 abaixo): não descartar estado intermediário, folga no tempo das
    animações, e voltar para a direta quando ela fechar.
-4. **Mais servidores e escolha pelo que responde**: medir quais relays e servidores de ponte respondem rápido
+4. **Em parte na v146 (de 6 para 10 servidores de encontro; o teste de rede mede também as reservas).** Falta trocar os
+   mortos pelos que responderem nos celulares. A lista precisa ser a MESMA em todos os aparelhos (dois só se acham com um
+   servidor em comum), então nada de cada celular escolher a sua. **Mais servidores e escolha pelo que responde**: medir quais relays e servidores de ponte respondem rápido
    e preferir esses (guardar a lista boa no aparelho); ter servidores de reserva.
 5. **Servidor TURN** (retransmissão do WebRTC): resolve de vez os pares que não fecham, sem a demora da ponte.
    Precisa de conta num serviço com plano gratuito (decisão do dono: qual serviço e onde guardar a chave).
-6. **Malha menor**: o Trystero liga todo mundo com todo mundo (com 10 jogadores, 45 ligações), mas o jogo só
+6. (O modo `passive` do Trystero serviria, mas o anfitrião só se anuncia a cada 60 s depois do começo: quem entra esperaria até
+   1 min. Precisa de outro jeito, como o anfitrião dizer pela ponte qual é o id dele.) **Malha menor**: o Trystero liga todo mundo com todo mundo (com 10 jogadores, 45 ligações), mas o jogo só
    precisa de cada convidado com o anfitrião. Ver se dá para os convidados não se ligarem entre si.
-7. **Bateria de rede automática**: um teste que roda os cenários (direta, ponte com atraso, servidor caindo,
+7. **Feito na v146 (`tests/rede.js`).** **Bateria de rede automática**: um teste que roda os cenários (direta, ponte com atraso, servidor caindo,
    anfitrião indo para o fundo, convidado recarregando, 10 jogadores) e entra no `run-all.sh`.
 
 ## 1. Rede: convidado pela ponte (v144) com atraso e animação cortada
@@ -45,6 +48,10 @@ Causa provável (lida no código, ainda não medida):
   não roda (pula direto para o estado seguinte).
 - Cada salto pelo servidor MQTT público custa centenas de ms. Animações presas à hora do anfitrião
   (`G.dAt` no sorteio da letra, 1,1 s de folga) começam atrasadas ou no meio.
+
+Medido na v146 (`LAT=1100 node tests/rede.js ponte`): até ~0,4 s de atraso a v144 já mostrava tudo; com 1,1 s as cartas do Conexões
+passavam do limite de 1,2 s e apareciam prontas. Nenhuma fase se perdeu nas medições, mas o lote podia descartar uma. Os passos 1 a 4
+estão feitos na v146; falta confirmar com a mesa de verdade (passo 5).
 
 Passos:
 1. Medir: teste com dois celulares, um pela ponte (`tests/ponte.js` + `LAT=300 node tests/mq-broker.js 18830`),
