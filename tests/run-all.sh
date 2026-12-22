@@ -26,6 +26,7 @@ run picker.js
 run vitrine.js
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
+run ajustes.js
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
 run con-pontos.js

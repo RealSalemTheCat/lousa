@@ -2509,8 +2509,12 @@ function openSheet(w, gt){
   if (w === 'theme' && win !== 'theme') tab = 'tema';
   win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv'); syncSheet(true); render();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
-  if (w !== 'room' && w !== 'pv') modeMin = modeMin || !!G; renderMode();
+  if (w !== 'room' && w !== 'pv' && G && !modeMin) modeMin = modeBack = true;
+  renderMode();
 }
+/* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
+   Se a própria pessoa minimizou o jogo antes, continua na lousa */
+let modeBack = false;
 /* a pessoa fechou a janela (X, fundo, arrastar, voltar do celular): o resumo aberto pela Sala volta para a mesma aba e altura.
    Quando é o app que fecha (trocar de jogo, recomeçar), use closeSheet */
 let pvBack = null, pvOut = null;
@@ -2532,7 +2536,7 @@ function sheetBack(dragged){
   if (dragged !== true) pvOut.push($('#sheet').animate([{translate:'0 0', opacity:1}, to], o));
   const L = pvOut; L[0].onfinish = () => { if (pvOut === L) closeSheet(); };
 }
-function closeSheet(){ pvOutStop(); ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+function closeSheet(){ pvOutStop(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
@@ -2654,6 +2658,15 @@ $('#themeBtn').addEventListener('click', () => openSheet('theme'));
 $('#gameBtn').addEventListener('click', () => openSheet('room', 'modos'));
 $('#roomBtn').addEventListener('click', () => openSheet('room', 'sala'));
 $('#scrim').addEventListener('click', () => sheetBack());
+/* tocar várias vezes seguidas no X: os toques que sobram caíam no que estava atrás (na lousa, três toques marcavam Pronto
+   ou abriam a tela cheia, sem nenhum botão). Toque repetido no mesmo lugar logo depois de fechar não vale */
+let shutTap = null;
+document.addEventListener('click', e => {
+  const near = shutTap && e.isTrusted && performance.now() - shutTap.t < 400 && Math.hypot(e.clientX - shutTap.x, e.clientY - shutTap.y) < 40;
+  if (near){ shutTap.t = performance.now(); e.preventDefault(); e.stopPropagation(); return; }
+  shutTap = null;
+  if (win && e.isTrusted && (e.target.closest('#doneBtn,#scrim') || board.contains(e.target))) shutTap = {t: performance.now(), x: e.clientX, y: e.clientY};
+}, true);
 $('#settingsBtn').addEventListener('click', () => openSheet('settings'));
 $('#playerBtn').addEventListener('click', () => openSheet('player'));
 $('#doneBtn').addEventListener('click', () => sheetBack());
@@ -5169,7 +5182,9 @@ function renderMode(){
   if (TV.on){ tvSoon(); return; }
   if (MV.labOn || $('#labBar')) setTimeout(labBar, 0);
   // fase nova do jogo sempre abre a tela do jogo, mesmo que ela tenha sido minimizada antes
-  const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false; }
+  const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false;
+    // no celular o jogo cobre Tema, Ajustes e Jogador: a janela fecha junto, em vez de ficar aberta e escondida atrás dele
+    if (win && win !== 'room' && win !== 'pv' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
   updateRoomUI();
   rsTimerSync();
@@ -5337,7 +5352,7 @@ function stVtCard(it, ci, res){
   const pts = kind === 'gold'
     ? `<div class="vpts vgp"><i class="vhalo"></i><span class="vhit"><span class="vreel"><span class="vstrip" style="--k:${ptsTo - ptsFrom}">${reel}</span></span>pts</span>${[[-58,-6],[62,-18],[6,34]].map(([x, y], i) => `<i class="vgl" style="--x:${x}px;--y:${y}px;--d:${(3.35 + i * .16).toFixed(2)}s"></i>`).join('')}<span class="vcap">+${r.bon}</span></div>`
     // iguais: o 10 vira moeda, a moeda racha em fatias e o 5 aparece quando a última fatia sai (a moeda é desenhada por adSplit)
-    : kind === 'split' ? `<div class="vpts pb vsp" style="--t1:${Math.round(AD_SP.fly + (grp.length - 1) * gap + 180)}ms">${still ? '' : `<span class="vsp0"><b class="vspn">${ptsFrom}</b>pts</span>`}<span class="vsp1"><b class="vspn">${ptsTo}</b>pts</span></div><div class="vpc" style="--t1:${Math.round(AD_SP.fly + (grp.length - 1) * gap + 330)}ms">para cada um</div>`
+    : kind === 'split' ? `<div class="vpts pb adx-dv" style="--t1:${Math.round(AD_SP.fly + (grp.length - 1) * gap + 180)}ms">${still ? '' : `<span class="adx-dv0"><b class="adx-dvn">${ptsFrom}</b>pts</span>`}<span class="adx-dv1"><b class="adx-dvn">${ptsTo}</b>pts</span></div><div class="vpc" style="--t1:${Math.round(AD_SP.fly + (grp.length - 1) * gap + 330)}ms">para cada um</div>`
     : `<div class="vpts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vcnt ${kind === 'zero' ? 'down' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vpc">${pk === 'split' ? 'para dividir' : 'para cada um'}</div>` : ''}`;
   const coin = kind === 'gold' ? `<i class="vemit"></i><span class="vcoin2"><span class="vspin"><span class="vface">${r.bon}</span></span></span>` : '';
   const sparks = kind === 'gold' ? '<i class="vsweep"></i>' : '';
@@ -5628,7 +5643,7 @@ function adVerdict(card, tv){
 /* respostas iguais: os pontos são rachados. O número vira uma moeda, ela quebra em uma fatia por pessoa e cada fatia vai
    para o seu dono. Nada cai nem fica vermelho: isso é só de quem perde (adLose) */
 function adSplit(card, box, K, tv, el, at, who){
-  const av = [...card.querySelectorAll('.vsa')], n = av.length, p0 = card.querySelector('.vsp0'); if (!p0 || n < 2 || el > AD_SP.coin + 80) return;
+  const av = [...card.querySelectorAll('.vsa')], n = av.length, p0 = card.querySelector('.adx-dv0'); if (!p0 || n < 2 || el > AD_SP.coin + 80) return;
   const D = 54 * K, txt = parseInt(p0.textContent, 10), face = `<b class="adx-pn" style="font-size:${24 * K}px">${txt}</b>`; let pc = [], P = null;
   // fatia i: a primeira aponta para a esquerda e as outras seguem em volta, na ordem dos avatares
   const ang = i => Math.PI + Math.PI * 2 * i / n + (n === 2 ? .22 : 0), wedge = i => { const a = ang(i), h = Math.PI / n, pt = [[50, 50]]; for (let k = 0; k <= 8; k++){ const t = a - h + 2 * h * k / 8; pt.push([50 + Math.cos(t) * 72, 50 + Math.sin(t) * 72]); } return `polygon(${pt.map(q => q[0].toFixed(1) + '% ' + q[1].toFixed(1) + '%').join(',')})`; };
@@ -6392,7 +6407,7 @@ function vfxRun(root){
     if (!c.isConnected) return;
     const k = now < t0 ? 0 : Math.min(n, Math.floor((now - t0) / step) + 1);
     if (k !== shown){ shown = k; c.textContent = from - k;
-      if (k){ box.classList.add('run'); 
+      if (k){ box.classList.add('run');
         box.animate(HOP, {duration: no ? 90 : 110, easing: 'ease-out'});
         if (!S.g.mute && !reg.snd.has('z' + k) && (reg.snd.add('z' + k), true) && ac() && now - t0 < step * (k + 1)) try{ no ? tone({f: 330 - k * 14, type:'sine', dur:.05, vol:.035}) : tone({f: 520 - k * 30, type:'triangle', dur:.06, vol:.04}); }catch(_){} } }
     if (k >= n && now >= t0){ box.classList.add('end'); return; }
