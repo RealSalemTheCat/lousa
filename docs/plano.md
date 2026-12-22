@@ -100,10 +100,10 @@ das classes do Rabisco (resolvida na etapa 2). Achados de fora do teste: a arte 
 tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido reinicia animação).
 
 Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
-1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 feita, falta o dono ver os quadros:** placar, intervalo, aviso de rodada e cardume, no celular
+1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 publicada na v165:** placar, intervalo, aviso de rodada e cardume, no celular
    e no Telão. **Parte 2:** a conferência (`grp`, `gp`, `ghd`, `glab`, `gmem`, `gpts`, `sc-judge`) e as tags soltas do palco da correnteza,
-   depois que o gesto novo de juntar e mover entrar na main.
-2. Rabisco Sem Fio (`rs`, `tvrs-`). **Feita, falta o dono ver os quadros:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
+   liberadas com a v164 (o gesto novo de juntar e mover já está na main).
+2. Rabisco Sem Fio (`rs`, `tvrs-`). **Publicada na v165:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
    sem uso da primeira versão apagadas; a Adedonha não usa mais `.rs`. Defeito mantido de propósito: avatar da conferência dos pontos (`.rspr .mav`).
 3. Conexões (`cx`, `tvcx`, `tvx-`).
 4. Adedonha (`adx-`), em duas partes: celular e Telão.
