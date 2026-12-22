@@ -3,7 +3,7 @@
 #   v153 tv:con-voto             só no Telão (cel: = só no celular; sem prefixo = os dois)
 # Só vale a linha da versão que está no app.js; pode apagar as antigas.
 # pacote do Super Senha: contestação, trilha da vez, placar, conversa da dica, tempo com rastro de luz, equipes (a ordem do acaso muda o fim)
-v164 senha-*
+v167 senha-*
 v164 cel:con-lista*          texto do rodapé: "Toque ou arraste para corrigir"
 v164 cel:stop-conferencia*   sem o botão "Juntar…" (agora é tocar na resposta ou arrastar) e texto novo
 v164 cel:stop-lista*         sem o botão "Juntar…" e texto novo

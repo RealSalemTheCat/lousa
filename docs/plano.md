@@ -212,7 +212,7 @@ fechavam todos os votos. O temporizador da cena anterior também podia avançar 
 5. **Feito.** Super Senha: cenas "Quem dá a dica", "Ganhar tempo", "Perder tempo" e "Encerrar a vez".
 6. Falta o Ítalo conferir no celular.
 
-## 8. Super Senha: polimento (em andamento)
+## 8. Super Senha: polimento (publicado na v167; falta conferir no aparelho)
 
 Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, som e mesas de qualquer tamanho.
 
