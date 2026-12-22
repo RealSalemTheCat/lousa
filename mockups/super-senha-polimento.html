@@ -172,6 +172,28 @@ h2{font:800 clamp(24px,4.5vw,32px)/1.1 var(--tt);margin-top:60px}
 .dim{position:absolute;inset:0;z-index:19;background:rgba(0,0,0,.5)}
 .tip{position:absolute;left:50%;bottom:-2px;z-index:30;white-space:nowrap}
 .now{margin-top:26px;color:var(--tx2);font-size:15px;max-width:66ch}
+
+/* 3 tempo: barra e relógio */
+.clk i{display:block;font-style:normal}.clk span{position:relative}.clk .old{position:absolute;inset:0}
+.t-contador{justify-content:center;margin-top:12px;position:relative}.t-contador .clk{font-size:62px}.t-contador .pts{position:absolute;right:0;bottom:4px}
+.bar{position:relative;flex:none;height:14px;border-radius:7px;background:var(--panel3)}
+.bar i{position:absolute;top:0;bottom:0;left:0;border-radius:7px}
+.bar .fill{background:linear-gradient(180deg,color-mix(in srgb,var(--lc) 78%,#fff),var(--lc) 50%)}
+.bar .gh{width:0;border-radius:0 7px 7px 0}
+.bar .sw{width:18%;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent)}
+.bar .tipm{display:none}
+.b-contador{height:8px}
+.b-pavio{height:8px}.b-pavio .fill{background:repeating-linear-gradient(115deg,color-mix(in srgb,var(--lc) 70%,#fff) 0 5px,var(--lc) 5px 11px)}
+.b-pavio .tipm{display:block;top:50%;bottom:auto;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 22%,#ffd27a 45%,#ff8a3d);box-shadow:0 0 14px 3px rgba(255,150,60,.75)}
+.cmt{position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#eafff2 18%,#3ddc84 52%,transparent 74%)}
+/* 2B cartas de papel */
+.pp{flex:1;min-height:0;display:grid;grid-template-rows:1fr 1fr;gap:14px;padding-bottom:16px}
+.pcd{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#fffdf8,#f4efe3);color:#1b1a1e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:42px 14px 8px;text-align:center;box-shadow:0 16px 30px -18px rgba(0,0,0,.6)}
+.pcd.bk{padding:0}
+.pcd h5{position:absolute;left:0;right:0;top:0;height:36px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;font:800 16px/1 var(--tt);background:#5aa9ff;background-image:radial-gradient(circle,rgba(255,255,255,.25) 1px,transparent 1.6px);background-size:8px 8px}
+.pcd.g h5{background-color:#ffad2a}.pcd h5 svg{width:19px;height:19px}
+.pg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:5px}
+.pcd>b{font:800 30px/1.05 var(--tt);overflow-wrap:anywhere}.pcd>span{font:600 14px/1.3 var(--uif);color:#5d5a55}
 </style>
 </head>
 <body>
@@ -181,14 +203,18 @@ h2{font:800 clamp(24px,4.5vw,32px)/1.1 var(--tt);margin-top:60px}
 <div class="ctl"><div class="seg" id="mesa" aria-label="Jogadores"><button data-n="4" aria-pressed="false">4</button><button data-n="8" aria-pressed="true">8</button><button data-n="16" aria-pressed="false">16 pessoas</button></div><div class="seg" id="tema"><button data-v="dark" aria-pressed="true">Escuro</button><button data-v="light" aria-pressed="false">Claro</button></div><div class="seg" id="som"><button aria-pressed="false">Som</button></div></div>
 <h2>Sorteio das equipes</h2>
 <div class="row"><div class="opt"><h3>B. Cartas na mesa, refeita</h3><p>As cartas agora são deitadas, como as do jogo, com o nome no maior tamanho que cabe. Todas as equipes viram juntas, uma fileira por vez.</p><div class="ph" id="s-cartas"></div><button class="again" data-play="cartas">Repetir</button></div><div class="opt"><h3>C. Carta a carta, nova</h3><p>Uma carta grande vira com o nome, as cores correm e ela cai na equipe. O ritmo acelera e segura no último.</p><div class="ph" id="s-umauma"></div><button class="again" data-play="umauma">Repetir</button></div><div class="opt"><h3>A. Globo</h3><p>Como estava, para comparar.</p><div class="ph" id="s-globo"></div><button class="again" data-play="globo">Repetir</button></div></div>
+<h2>Tempo que entra e sai</h2>
+<p>Nada mais de gotas e pedaços. O acerto, o pulo e a anulação tocam sozinhos; depois use os botões.</p>
+<div class="row"><div class="opt"><h3>A. Rastro de luz</h3><p>O acerto vira um risco de luz que sai da carta e estica a barra. Na perda, o trecho fica vermelho e se recolhe.</p><div class="ph" id="s-luz"></div><button class="again" data-play="luz">Repetir</button></div><div class="opt"><h3>B. Relógio no comando</h3><p>O relógio cresce no centro e conta segundo por segundo, para cima ou para baixo. A barra só acompanha.</p><div class="ph" id="s-contador"></div><button class="again" data-play="contador">Repetir</button></div><div class="opt"><h3>C. Pavio</h3><p>A barra é um pavio aceso. No acerto, a luz corre e refaz o pavio; na perda, a brasa dispara para trás.</p><div class="ph" id="s-pavio"></div><button class="again" data-play="pavio">Repetir</button></div></div>
+<h2>Quem dá a dica a quem</h2>
+<div class="row"><div class="opt"><h3>A. Conversa</h3><p>A que você já viu: os balões saem de quem dá a dica e chegam a quem adivinha.</p><div class="ph" id="s-conversa"></div><button class="again" data-play="conversa">Repetir</button></div><div class="opt"><h3>B. Cartas de papel, nova</h3><p>Duas cartas viram e dizem o papel de cada um, no mesmo estilo das cartas do sorteio.</p><div class="ph" id="s-papeis"></div><button class="again" data-play="papeis">Repetir</button></div></div>
 <h2>Contestação do saco preto</h2>
 <p class="lead">Nos dois casos, os botões chegam vazios e enchem em 1 segundo. Só depois valem, e só então o tempo começa. Dá para trocar o voto até o fim. Toque antes da hora para testar.</p>
 <div class="row"><div class="opt"><h3>A. Tela inteira</h3><p>Abre em todos os celulares, onde a pessoa estiver. Mostra quem contestou, a palavra, o tempo em volta da carta e quem já votou.</p><div class="ph" id="s-tela"></div><button class="again" data-play="tela">Repetir</button></div><div class="opt"><h3>B. Folha de baixo</h3><p>Sobe por cima da tela e deixa a lista à vista. É mais discreta, e os botões ficam mais perto de onde a pessoa já tocava.</p><div class="ph" id="s-folha"></div><button class="again" data-play="folha">Repetir</button></div></div>
 <h2>Fim da vez</h2>
 <p class="lead">Só o cabeçalho muda. A lista de palavras fica como está.</p>
 <div class="row"><div class="opt"><h3>A. Trilha da vez</h3><p>Uma casa por palavra, na ordem em que saíram. Os pontos sobem a cada acerto.</p><div class="ph" id="s-trilha"></div><button class="again" data-play="trilha">Repetir</button></div><div class="opt"><h3>B. Pontos no centro</h3><p>A dupla fica dos dois lados e os pontos, no meio. A contagem vem em uma linha só.</p><div class="ph" id="s-meio"></div><button class="again" data-play="meio">Repetir</button></div></div>
-<h2>Quem dá a dica e tempo</h2>
-<div class="row"><div class="opt"><h3>Quem dá a dica a quem</h3><p>Os balões saem de quem dá a dica e chegam a quem adivinha, que está com a carta na testa. Serve para uma pessoa ou para a mesa toda.</p><div class="ph" id="s-conversa"></div><button class="again" data-play="conversa">Repetir</button></div><div class="opt"><h3>Ganhar e perder tempo</h3><p>Acertou: cada segundo cai como uma gota e enche a barra. Pulou ou anulou: um pedaço da barra racha e despenca. Toque nos botões.</p><div class="ph" id="s-tempo"></div><button class="again" data-play="tempo">Repetir</button></div></div>
+
 </div>
 <script>
 {
@@ -206,7 +232,7 @@ let N = 8, SND = false, AC = null, NB = null;
 const tone = o => { const t = AC.currentTime + (o.d || 0), D = o.t || .1, s = AC.createOscillator(), g = AC.createGain(); s.type = o.y || 'sine'; s.frequency.setValueAtTime(o.f, t); if (o.f2) s.frequency.exponentialRampToValueAtTime(o.f2, t + D); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.v || .08, t + (o.a || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + D); s.connect(g).connect(AC.destination); s.start(t); s.stop(t + D + .02); };
 const nois = o => { const t = AC.currentTime + (o.d || 0), D = o.t || .1, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NB; f.type = o.y || 'bandpass'; f.frequency.setValueAtTime(o.f, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + D); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.v || .1, t + (o.a || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + D); s.connect(f).connect(g).connect(AC.destination); s.start(t); s.stop(t + D + .02); };
 const snd = f => { if (SND && AC) try{ f(); }catch(_){} };
-const S = {tick: (k = 0) => snd(() => tone({f:520 * 1.06 ** (k % 14), y:'triangle', t:.09, v:.09})), no: () => snd(() => tone({f:260, f2:190, y:'triangle', t:.12, v:.08})), join: () => snd(() => [523, 659, 784, 1047].forEach((f, i) => tone({f, y:'triangle', t:.32, v:.09, d:i * .07}))),
+const S = {join2: () => snd(() => [659, 988].forEach((f, i) => tone({f, y:'triangle', t:.24, v:.09, d:i * .06}))), down: () => snd(() => tone({f:420, f2:210, y:'triangle', t:.2, v:.1})), fuse: () => snd(() => nois({f:3200, f2:900, t:.5, v:.13, a:.02})), tick: (k = 0) => snd(() => tone({f:520 * 1.06 ** (k % 14), y:'triangle', t:.09, v:.09})), no: () => snd(() => tone({f:260, f2:190, y:'triangle', t:.12, v:.08})), join: () => snd(() => [523, 659, 784, 1047].forEach((f, i) => tone({f, y:'triangle', t:.32, v:.09, d:i * .07}))),
   drop: k => snd(() => tone({f:300 + k * 80, f2:720 + k * 130, t:.1, v:.1})), crack: () => snd(() => { nois({f:2400, t:.06, v:.16}); nois({f:1500, t:.09, v:.12, d:.06}); [392, 294].forEach((f, i) => tone({f, f2:f * .85, y:'triangle', t:.2, v:.09, d:.08 + i * .1})); }),
   hit: () => snd(() => { tone({f:130, f2:52, t:.26, v:.2}); nois({f:700, f2:160, y:'lowpass', t:.22, v:.16}); }), whoosh: () => snd(() => nois({f:400, f2:2400, t:.32, v:.09, a:.18})), pop: () => snd(() => tone({f:420, f2:1100, t:.09, v:.1})), chat: k => snd(() => tone({f:360 + (k % 4) * 60, f2:300 + (k % 4) * 60, y:'triangle', t:.06, v:.035})), flip: () => snd(() => nois({f:3800, f2:2200, t:.07, v:.12}))};
 /* cada cena tem um dono: repetir cancela o que estava correndo */
@@ -275,32 +301,74 @@ function conversa(h, R){
     R.at(1150, () => { A(cd, [{transform:'none'}, {transform:`rotate(${dx > 0 ? 5 : -5}deg) translateY(-3px)`}, {transform:'none'}], {duration:300}); }); R.at(n > 3 ? 420 : 900, talk); };
   R.at(1700, talk);
 }
-/* 3: o tempo é líquido: entra em gotas, sai em pedaço */
-function tempo(h, R){
-  const WD = ['guitarra', 'pipoca', 'farol', 'girafa', 'mochila', 'violino'];
-  const fx = phone(h, '', '', `<div style="height:18px"></div><div class="tk"><div class="clk"></div><div class="pts">${svg(IC.ok, 3)}<b>0</b></div></div><div class="liq"><div class="in"><svg viewBox="0 0 720 18" preserveAspectRatio="none"><path fill="#fff" d="M0 9${' q30 -9 60 0 t60 0'.repeat(6)} V0 H0z"/></svg></div></div><div class="pile"></div>
-    <div class="kp"><button class="kb" style="--k:#d8434f" data-r="f">Anular <small>−5 s</small></button><button class="kb" style="--k:#1f9d5a" data-r="o">Acertou <small>+3 s</small></button><button class="kb" style="--k:#2f7fd6" data-r="s">Pular <small>−2 s</small></button></div><div class="vig"></div>`);
-  const q = s => h.querySelector(s), clk = q('.clk'), bar = q('.in'), liq = q('.liq'), pile = q('.pile'), D = 60; let left = 38, pts = 0, wi = 0, last = '', card = null;
-  const col = l => l > 25 ? '#2fd27a' : l > 13 ? '#ffc53d' : '#ff5d6c', fmt = l => { const s = Math.max(0, Math.ceil(l)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-  const draw = dir => { const t = fmt(left); bar.style.width = Math.max(2, left / D * 100) + '%'; liq.style.setProperty('--lc', col(left)); clk.style.color = col(left); if (t === last) return; const o = last; last = t;
-    if (!o || !dir || o.length !== t.length){ clk.innerHTML = [...t].map(c => `<span>${c}</span>`).join(''); return; }
-    [...t].forEach((c, i) => { if (c === o[i]) return; const s = clk.children[i]; s.innerHTML = `<i style="display:block;font-style:normal">${dir > 0 ? c : o[i]}</i><i style="display:block;font-style:normal">${dir > 0 ? o[i] : c}</i>`; [...s.children].forEach(e => A(e, [{transform:`translateY(${dir > 0 ? -100 : 0}%)`}, {transform:`translateY(${dir > 0 ? 0 : -100}%)`}], {duration:260, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'both'})); }); };
-  const deal = () => { card = el(`<div class="crd"><i>Objetos</i><b>${WD[wi++ % WD.length]}</b></div>`, pile); A(card, [{transform:'translateY(26px) scale(.9)', opacity:0}, {transform:'none', opacity:1}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)'}); };
-  const tip = () => { const c = ctr(liq, fx); return {x:c.x - c.w / 2 + c.w * Math.max(.02, left / D), y:c.y}; };
-  const mark = r => { if (!R.on) return; const c0 = card, p = ctr(c0, fx);
-    A(c0, r === 'o' ? [{transform:'none', opacity:1}, {transform:'scale(1.06)', opacity:1, offset:.3}, {transform:'translateY(-190px) scale(.2)', opacity:0}] : r === 's' ? [{transform:'none', opacity:1}, {transform:'translateX(-130%) rotate(-14deg)', opacity:0}] : [{transform:'none'}, {transform:'rotate(-3deg)', offset:.15}, {transform:'rotate(3deg)', offset:.3}, {transform:'translateY(420px) rotate(20deg)'}], {duration:r === 'f' ? 640 : 460, fill:'forwards', easing:'ease-in'}).onfinish = () => c0.remove(); deal();
-    if (r === 'o'){ pts++; q('.pts b').textContent = pts; pump(q('.pts')); sparks(fx, p.x, p.y, ['#3ddc84', '#fff6d6'], 14, 110);
-      const k0 = ctr(clk, fx), lb = el('<b class="lab" style="color:var(--ok)">+3 s</b>', fx); A(lb, [{transform:T(k0.x + 92, k0.y + 14, .3), opacity:0}, {transform:T(k0.x + 92, k0.y - 2, 1.2), opacity:1, offset:.25}, {transform:T(k0.x + 92, k0.y, 1), opacity:1, offset:.75}, {transform:T(k0.x + 92, k0.y - 14, .9), opacity:0}], {duration:1300, fill:'both', delay:140}).onfinish = () => lb.remove();
-      for (let i = 0; i < 3; i++) R.at(120 + i * 130, () => { const d = el('<i class="drop"></i>', fx), t = tip(), sx = p.x + (i - 1) * 46, sy = p.y - 40, fr = []; t.x += i * 5; for (let j = 0; j <= 8; j++){ const u = j / 8; fr.push({transform:T(sx + (t.x - sx) * u, sy + (t.y - sy) * u - Math.sin(Math.PI * u) * 60 + 0, .7 + Math.sin(Math.PI * u) * .7, u * 180)}); }
-        A(d, fr, {duration:430, fill:'both', easing:'cubic-bezier(.4,.1,.7,.9)'}).onfinish = () => { d.remove(); if (!R.on) return; left = Math.min(D, left + 1); draw(1); S.drop(i); const y = tip(); sparks(fx, y.x, y.y, ['#3ddc84', '#d9ffe8'], 7, 26); A(liq, [{transform:'scaleY(1)'}, {transform:'scaleY(1.45)', offset:.3}, {transform:'scaleY(.9)', offset:.6}, {transform:'none'}], {duration:360}); A(bar, [{filter:'brightness(1.6)'}, {filter:'none'}], {duration:320}); pump(clk, 1.08); }; }); }
-    else { const n = r === 'f' ? 5 : 2, t0 = tip(), w = ctr(liq, fx).w * n / D, x = t0.x - w / 2;
-      R.at(130, () => { left = Math.max(1, left - n); draw(-1); S.crack(); const ch = el(`<i class="chunk" style="width:${w + 6}px"></i>`, fx);
-        A(ch, [{transform:T(x, t0.y), easing:'ease-out'}, {transform:T(x + 5, t0.y - 5, 1.15, 5), offset:.2, easing:'cubic-bezier(.55,0,.85,.5)'}, {transform:T(x + 22, t0.y + 120, 1, 70)}], {duration:560, fill:'both'}).onfinish = () => { ch.remove(); sparks(fx, x + 22, t0.y + 120, ['#ff5d6c', '#ffb3ba'], n + 5, 46); };
-        const c = ctr(clk, fx), lb = el(`<b class="lab" style="color:var(--no)">−${n} s</b>`, fx); A(lb, [{transform:T(c.x + 92, c.y, .4), opacity:0}, {transform:T(c.x + 92, c.y - 8, 1.3, -6), opacity:1, offset:.2}, {transform:T(c.x + 92, c.y - 4, 1.1, -4), opacity:1, offset:.55, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:T(c.x + 112, c.y + 110, .9, 28), opacity:0}], {duration:1000, fill:'both'}).onfinish = () => lb.remove();
-        const m = n > 2 ? 7 : 4; A(clk, [0, -m, m, -m * .6, m * .3, 0].map(v => ({transform:`translateX(${v}px) rotate(${v * .4}deg)`})), {duration:380}); A(liq, [0, m * .6, -m * .4, 0].map(v => ({transform:`translateY(${v}px)`})), {duration:300}); if (n > 2) A(q('.vig'), [{opacity:.7}, {opacity:0}], {duration:520}); }); } };
-  q('.kp').onclick = e => { const b = e.target.closest('[data-r]'); if (b){ R.auto = false; mark(b.dataset.r); } };
-  deal(); draw(0); R.loop(d => { left = left > 1 ? left - d / 1000 : 38; draw(0); }); R.auto = true; ['o', 's', 'o', 'f'].forEach((r, i) => R.at(900 + i * 1700, () => R.auto && mark(r)));
+/* 2B: duas cartas de papel, da mesma família das cartas do sorteio e do jogo */
+function papeis(h, R){
+  const L = givers(), n = L.length, ro = n > 9 ? Math.ceil(n / 2) : n, z = n === 1 ? 74 : n < 4 ? 62 : 34;
+  const fx = phone(h, 'Vez da Equipe Azul', 'Rodada 1 · vez 2 de 4', `<div class="pp" style="--tc:#5aa9ff"><div class="pcd d"><h5>${svg(IC.chat, 2.4)}Dá a dica</h5><div class="pg" style="max-width:${ro * (z + 6)}px">${L.map(i => av(i, z)).join('')}</div><b>${gname(L)}</b><span>Sem dizer a palavra da carta</span></div>
+    <div class="pcd g"><h5>${svg(IC.q, 2.6)}Adivinha</h5><div class="pg">${av(1, 74)}</div><b>Enzo</b><span>Celular na testa, com a tela para a mesa</span></div></div>`, '<div class="ft"><button class="nb">Pular esta vez</button><button class="nb pri">Estamos prontos</button></div>');
+  const cs = [...h.querySelectorAll('.pcd')]; cs.forEach((c, i) => { const html = c.innerHTML, sd = i ? 1 : -1; c.classList.add('bk'); c.innerHTML = `<div class="ncb">${svg(IC.q, 2.6)}</div>`;
+    A(c, [{transform:`translate(${sd * 60}px,${i ? 420 : 560}px) rotate(${sd * 26}deg)`}, {transform:`rotate(${-sd * 2}deg)`, offset:.8}, {transform:'none'}], {duration:520, delay:i * 130, easing:'cubic-bezier(.2,.9,.3,1)'}); R.at(300 + i * 130, S.flip);
+    R.at(780 + i * 420, () => A(c, [{transform:'none'}, {transform:'translateY(-8px) scale(1.03,0)'}], {duration:140, easing:'ease-in', fill:'forwards'}).onfinish = () => { if (!R.on) return; c.classList.remove('bk'); c.innerHTML = html; c.getAnimations().forEach(a => a.cancel()); S.join2(); A(c, [{transform:'translateY(-8px) scale(1.03,0)'}, {transform:'translateY(-4px) scale(1.03)', offset:.6}, {transform:'none'}], {duration:340, easing:'ease-out'});
+      c.querySelectorAll('.av').forEach((a, j) => A(a, [{transform:'scale(.2)', opacity:0}, {transform:'scale(1.14)', opacity:1, offset:.6}, {transform:'none'}], {duration:360, delay:90 + j * Math.min(60, 420 / n)})); }); });
+  R.at(1900, () => { const d = cs[0].querySelectorAll('.av'), g = cs[1].querySelector('.av'); let i = 0; const talk = () => { const a = d[(i * 7) % d.length], p = ctr(a, fx), q = ctr(g, fx), sd = i % 2 ? 1 : -1, z2 = n > 3 ? 22 : 30; i++; const b = el(`<span class="bub" style="width:${z2}px;height:${z2}px;color:#2f86e0">${BUB}</span>`, fx); S.chat(i); A(a, [{transform:'none'}, {transform:'translateY(-4px) scale(1.06)'}, {transform:'none'}], {duration:260});
+    A(b, [{transform:T(p.x + p.w * .35, p.y - p.h * .3, .2), opacity:0}, {transform:T(p.x + p.w * .5, p.y - p.h * .55, 1.1), opacity:1, offset:.2}, {transform:T(q.x + sd * 128, (p.y + q.y) / 2, 1), opacity:1, offset:.62}, {transform:T(q.x + sd * 44, q.y - 6, .25), opacity:0}], {duration:1200, fill:'both', easing:'ease-in-out'}).onfinish = () => b.remove(); R.at(1100, () => A(g, [{transform:'none'}, {transform:`rotate(${sd * 6}deg) scale(1.05)`}, {transform:'none'}], {duration:300})); R.at(n > 3 ? 640 : 1300, talk); }; talk(); });
 }
+/* 3: o tempo que entra e sai, em três jeitos. A barra e o relógio são os mesmos; muda o gesto */
+const tempo = md => (h, R) => {
+  const WD = ['guitarra', 'pipoca', 'farol', 'girafa', 'mochila', 'violino'];
+  const fx = phone(h, '', '', `<div style="height:18px"></div><div class="tk t-${md}"><div class="clk"></div><div class="pts">${svg(IC.ok, 3)}<b>0</b></div></div><div class="bar b-${md}"><i class="fill"></i><i class="gh"></i><i class="sw"></i><i class="tipm"></i></div><div class="pile"></div>
+    <div class="kp"><button class="kb" style="--k:#d8434f" data-r="f">Anular <small>−5 s</small></button><button class="kb" style="--k:#1f9d5a" data-r="o">Acertou <small>+3 s</small></button><button class="kb" style="--k:#2f7fd6" data-r="s">Pular <small>−2 s</small></button></div><div class="vig"></div>`);
+  const q = s => h.querySelector(s), clk = q('.clk'), bar = q('.bar'), fill = q('.fill'), gh = q('.gh'), sw = q('.sw'), tm = q('.tipm'), pile = q('.pile'), D = 60; let left = 38, off = 0, pts = 0, wi = 0, last = '', card = null, gn = 0;
+  const col = l => l > 25 ? '#2fd27a' : l > 13 ? '#ffc53d' : '#ff5d6c', fmt = l => { const s = Math.max(0, Math.ceil(l)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const pc = l => Math.max(0, Math.min(1, l / D)) * 100, W = bar.clientWidth;
+  /* off = o que o olho ainda não viu mudar: a barra e os números andam até o tempo de verdade */
+  const draw = dir => { const l = Math.max(0, left + off), t = fmt(l); fill.style.width = pc(l) + '%'; tm.style.left = pc(l) + '%'; bar.style.setProperty('--lc', col(l)); clk.style.color = col(l); if (t === last) return; const o = last; last = t;
+    if (!o || o.length !== t.length){ clk.innerHTML = [...t].map(c => `<span><i>${c}</i></span>`).join(''); return; }
+    [...t].forEach((c, i) => { if (c === o[i]) return; const s = clk.children[i], up = dir > 0; s.innerHTML = `<i>${c}</i><i class="old">${o[i]}</i>`; const [n, p] = s.children, ms = dir ? 150 : 240, ez = {duration:ms, easing:'cubic-bezier(.3,.9,.4,1)', fill:'both'};
+      A(n, [{transform:`translateY(${up ? 100 : -100}%)`}, {transform:'none'}], ez); A(p, [{transform:'none'}, {transform:`translateY(${up ? -100 : 100}%)`}], ez).onfinish = () => p.remove(); }); };
+  /* leva o que se vê de "off" até zero em ms, com curva; em cada segundo cheio, f(k) */
+  const ease = (ms, cv, f) => { const o0 = off, t0 = performance.now(), my = ++gn; let k = 0; const go = () => { if (!R.on || my !== gn) return; const u = Math.min(1, (performance.now() - t0) / ms), v = cv(u); off = o0 * (1 - v); const kk = Math.floor(Math.abs(o0) * v + .001); while (k < kk){ k++; f && f(k); } draw(o0 < 0 ? 1 : -1); if (u < 1) requestAnimationFrame(go); }; go(); };
+  const out3 = u => 1 - (1 - u) ** 3, io = u => u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2;
+  const deal = () => { card = el(`<div class="crd"><i>Objetos</i><b>${WD[wi++ % WD.length]}</b></div>`, pile); A(card, [{transform:'translateY(26px) scale(.9)', opacity:0}, {transform:'none', opacity:1}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)'}); };
+  const tip = l => { const c = ctr(bar, fx); return {x:c.x - c.w / 2 + c.w * pc(l) / 100, y:c.y}; };
+  const label = (n, fr, o) => { const e = el(`<b class="lab" style="color:var(--${n > 0 ? 'ok' : 'no'})">${n > 0 ? '+' : '−'}${Math.abs(n)} s</b>`, fx); A(e, fr, {fill:'both', ...o}).onfinish = () => e.remove(); return e; };
+  const seg = (l0, l1, c) => { gh.style.left = pc(Math.min(l0, l1)) + '%'; gh.style.width = pc(Math.abs(l1 - l0)) + '%'; gh.style.background = c; gh.getAnimations().forEach(a => a.cancel()); };
+  const nudge = m => A(clk, [0, -m, m * .7, -m * .35, 0].map(v => ({transform:`translateX(${v}px)`})), {duration:300});
+  const plus = (n, p) => {
+    const l0 = left + off; n = Math.min(n, D - left); left += n; off -= n; draw(0); const l1 = left, k0 = ctr(clk, fx), T0 = tip(l0);
+    if (md === 'luz'){
+      const fr = [], x1 = T0.x, y1 = T0.y; for (let j = 0; j <= 12; j++){ const u = j / 12, x = p.x + (x1 - p.x) * u + Math.sin(Math.PI * u) * 46, y = p.y - 60 + (y1 - p.y + 60) * u; fr.push({transform:T(x, y, 1 - u * .55), opacity:u < .08 ? 0 : 1}); }
+      for (let g = 0; g < 9; g++){ const d = el(`<i class="cmt" style="opacity:${1 - g * .1}"></i>`, fx); A(d, fr.map(f => ({transform:f.transform + ` scale(${1 - g * .09})`})), {duration:430, delay:60 + g * 13, easing:'cubic-bezier(.45,0,.55,1)', fill:'both'}).onfinish = () => d.remove(); }
+      S.whoosh(); R.at(480, () => { S.join2(); ease(420, out3); seg(l0, l1, '#fff'); A(gh, [{opacity:1, clipPath:'inset(0 100% 0 0)'}, {opacity:1, clipPath:'inset(0 0% 0 0)', offset:.42}, {opacity:0, clipPath:'inset(0 0% 0 0)'}], {duration:900, fill:'both', easing:'ease-out'}); A(sw, [{left:'-20%', opacity:0}, {opacity:.75, offset:.3}, {left:pc(l1) + '%', opacity:0}], {duration:620, easing:'ease-out', fill:'both'});
+        A(clk, [{transform:'none', filter:'drop-shadow(0 0 0 transparent)'}, {transform:'scale(1.1)', filter:'drop-shadow(0 0 9px #3ddc84)', offset:.3}, {transform:'none', filter:'drop-shadow(0 0 0 transparent)'}], {duration:560}); label(n, [{transform:T(k0.x + 96, k0.y + 12), opacity:0}, {transform:T(k0.x + 96, k0.y), opacity:1, offset:.22}, {transform:T(k0.x + 96, k0.y), opacity:1, offset:.72}, {transform:T(k0.x + 96, k0.y - 8), opacity:0}], {duration:1150}); });
+    } else if (md === 'contador'){
+      label(n, [{transform:T(p.x, p.y - 40, .5), opacity:0}, {transform:T(p.x, p.y - 74, 1.5), opacity:1, offset:.24}, {transform:T(p.x, p.y - 78, 1.4), opacity:1, offset:.44, easing:'cubic-bezier(.6,0,.7,1)'}, {transform:T(k0.x, k0.y, .7), opacity:.2}], {duration:640});
+      R.at(620, () => { ease(n * 130, u => u, k => { S.tick(k * 3); const e = Math.min(1.13, 1.04 + k * .03); A(clk, [{transform:`scale(${e})`}, {transform:'none'}], {duration:260, easing:'cubic-bezier(.3,1.4,.5,1)'}); }); ring(fx, k0.x, k0.y, 96, '#3ddc84'); });
+    } else {
+      S.whoosh(); A(sw, [{left:'-12%', opacity:0}, {opacity:1, offset:.12}, {left:pc(l0) + '%', opacity:1}], {duration:360, easing:'cubic-bezier(.5,0,.8,.6)'}); label(n, [{transform:T(k0.x + 96, k0.y + 12), opacity:0}, {transform:T(k0.x + 96, k0.y), opacity:1, offset:.22}, {transform:T(k0.x + 96, k0.y), opacity:1, offset:.72}, {transform:T(k0.x + 96, k0.y - 8), opacity:0}], {duration:1200, delay:200});
+      R.at(340, () => { S.join2(); ease(460, out3); seg(l0, l1, '#d9ffe8'); A(gh, [{opacity:1, clipPath:'inset(0 100% 0 0)'}, {opacity:1, clipPath:'inset(0 0% 0 0)', offset:.45}, {opacity:0}], {duration:1000, fill:'both', easing:'ease-out'}); A(tm, [{transform:'translate(-50%,-50%) scale(1)'}, {transform:'translate(-50%,-50%) scale(2.1)', offset:.3}, {transform:'translate(-50%,-50%) scale(1)'}], {duration:560}); pump(clk, 1.1); });
+    } };
+  const minus = n => {
+    const l0 = left + off; n = Math.min(n, left - 1); left -= n; off += n; draw(0); const l1 = left, k0 = ctr(clk, fx), big = n > 2;
+    if (big) A(q('.vig'), [{opacity:.6}, {opacity:0}], {duration:560});
+    if (md === 'luz'){
+      off = 0; gn++; draw(-1); S.down(); seg(l0, l1, '#ff5d6c'); A(gh, [{opacity:1, clipPath:'inset(0 0% 0 0)'}, {opacity:1, clipPath:'inset(0 0% 0 0)', offset:.4, easing:'cubic-bezier(.6,0,.8,.5)'}, {opacity:1, clipPath:'inset(0 100% 0 0)'}], {duration:760, fill:'both'}); nudge(big ? 6 : 3);
+      A(clk, [{color:'#ff5d6c'}, {color:'#ff5d6c', offset:.6}, {}], {duration:640}); label(-n, [{transform:T(k0.x + 96, k0.y - 10), opacity:0}, {transform:T(k0.x + 96, k0.y), opacity:1, offset:.18}, {transform:T(k0.x + 96, k0.y), opacity:1, offset:.62}, {transform:T(k0.x + 96, k0.y + 12), opacity:0}], {duration:1000});
+    } else if (md === 'contador'){
+      S.hit(); label(-n, [{transform:T(k0.x - 134, k0.y, .7), opacity:0}, {transform:T(k0.x - 122, k0.y, 1.25), opacity:1, offset:.2}, {transform:T(k0.x - 122, k0.y, 1.15), opacity:1, offset:.7}, {transform:T(k0.x - 122, k0.y, 1), opacity:0}], {duration:950});
+      A(clk, [{transform:'none', color:'#ff5d6c'}, {transform:'translateY(7px) scale(1.06,.9)', color:'#ff5d6c', offset:.16}, {transform:'translateY(-3px)', color:'#ff5d6c', offset:.36}, {transform:'none', color:'#ff5d6c', offset:.8}, {transform:'none'}], {duration:620}); ease(big ? 420 : 240, u => u, () => S.tick(-3));
+    } else {
+      S.fuse(); const ms = big ? 620 : 380; ease(ms, io); seg(l0, l1, 'linear-gradient(90deg,#ffb14a,#ff5d6c 55%,#5b2a2e)'); A(gh, [{opacity:0, clipPath:'inset(0 0 0 100%)'}, {opacity:1, clipPath:'inset(0 0 0 60%)', offset:.2}, {opacity:1, clipPath:'inset(0 0 0 0%)', offset:.5}, {opacity:0, clipPath:'inset(0 0 0 0%)'}], {duration:ms * 2, fill:'both'});
+      for (let i = 0; i < (big ? 9 : 5); i++) R.at(ms * i / (big ? 9 : 5), () => { const t = tip(Math.max(0, left + off)); sparks(fx, t.x, t.y, ['#ffd27a', '#ff8a3d', '#fff'], 3, 24); }); A(tm, [{transform:'translate(-50%,-50%) scale(1)'}, {transform:'translate(-50%,-50%) scale(1.9)', offset:.35}, {transform:'translate(-50%,-50%) scale(1)'}], {duration:ms + 160}); nudge(big ? 5 : 3);
+      label(-n, [{transform:T(k0.x + 96, k0.y - 10), opacity:0}, {transform:T(k0.x + 96, k0.y), opacity:1, offset:.18}, {transform:T(k0.x + 96, k0.y), opacity:1, offset:.62}, {transform:T(k0.x + 96, k0.y + 12), opacity:0}], {duration:1000});
+    } };
+  const mark = r => { if (!R.on) return; const c0 = card, p = ctr(c0, fx);
+    A(c0, r === 'o' ? [{transform:'none', opacity:1}, {transform:'scale(1.05)', opacity:1, offset:.3}, {transform:'translateY(-90px) scale(.6)', opacity:0}] : r === 's' ? [{transform:'none', opacity:1}, {transform:'translateX(-130%) rotate(-14deg)', opacity:0}] : [{transform:'none'}, {transform:'rotate(-3deg)', offset:.15}, {transform:'rotate(3deg)', offset:.3}, {transform:'translateY(420px) rotate(20deg)'}], {duration:r === 'f' ? 640 : 460, fill:'forwards', easing:'ease-in'}).onfinish = () => c0.remove(); deal();
+    if (r === 'o'){ pts++; q('.pts b').textContent = pts; pump(q('.pts')); plus(3, p); } else R.at(120, () => minus(r === 'f' ? 5 : 2)); };
+  q('.kp').onclick = e => { const b = e.target.closest('[data-r]'); if (b){ R.auto = false; mark(b.dataset.r); } };
+  deal(); draw(0); let em = 0; R.loop(d => { left = left > 1 ? left - d / 1000 : 38; draw(0); if (md === 'pavio' && (em += d) > 170){ em = 0; const t = tip(Math.max(0, left + off)), s = el('<i class="dot" style="width:3px;height:3px;background:#ffd27a"></i>', fx), x = (Math.random() - .3) * 16, y = -8 - Math.random() * 14; A(s, [{transform:T(t.x, t.y), opacity:1}, {transform:T(t.x + x, t.y + y, .3), opacity:0}], {duration:420, fill:'both'}).onfinish = () => s.remove(); } });
+  R.auto = true; ['o', 's', 'o', 'f'].forEach((r, i) => R.at(900 + i * 1900, () => R.auto && mark(r)));
+};
 const deck = () => { const L = [...Array(N).keys()], t = N === 4 ? 2 : 4; for (let i = N - 1; i; i--){ const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return {t, seq:L.map((p, i) => [p, i % t])}; };
 const boxes = (t, cls = '') => Array.from({length:t}, (_, i) => `<div class="tm" style="--tc:${TM[i][1]}"><h6>${TM[i][0]}</h6><div class="tin um ${cls}"></div></div>`).join('');
 /* 4A: globo com os avatares; cada bolinha sai, gira as cores e cai na equipe */
@@ -390,7 +458,7 @@ const contesta = full => (h, R) => {
       mine = i ? 0 : 1; c.classList.add('sel'); bs.forEach(x => x.classList.toggle('on', x === b)); vt[0].classList.add('d'); S.pop(); pump(b, 1.06); count(); });
   });
 };
-const SC = {trilha, meio, conversa, tempo, globo, cartas, umauma, tela: contesta(true), folha: contesta(false)}, run = {};
+const SC = {trilha, meio, conversa, papeis, luz: tempo('luz'), contador: tempo('contador'), pavio: tempo('pavio'), globo, cartas, umauma, tela: contesta(true), folha: contesta(false)}, run = {};
 const play = id => { if (run[id]) run[id].stop(); const h = document.getElementById('s-' + id); if (!h) return; h.getAnimations({subtree:true}).forEach(a => a.cancel()); run[id] = new Run(h); SC[id](h, run[id]); };
 document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => play(b.dataset.play));
 const io = new IntersectionObserver(L => L.forEach(x => { const id = x.target.id.slice(2); if (x.isIntersecting && !run[id]) play(id); }), {threshold:.55});
