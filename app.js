@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 160')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 161')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3280,7 +3280,8 @@ function gName(id){ return gCard(id).name || 'Jogador'; }
 const gOnline = id => gPlayers().some(p => p.id === id);
 /* todos que já jogaram esta partida (quem saiu continua no placar e pode ser ajustado) */
 function gAll(){ return [...new Set([...gPlayers().map(p => p.id), ...Object.keys((G && G.cards) || {}), ...Object.keys((G && G.fish) || {})])]; }
-function avChip(id, extra){ const r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
+const avCol = r => /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
+function avChip(id, extra){ const r = gCard(id), c = avCol(r);
   return `<span class="mav" style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>${extra || ''}`; }
 function act(a){ if (NET.role === 'host') gameAct(myId(), a); else if (NET.role === 'guest') oqPush(a); }
 /* ---------- fila de ações do convidado: nada some numa queda ----------
@@ -5317,8 +5318,18 @@ function mHead(title, sub){
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
 /* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
-/* respostas iguais: tempos da divisão, em ms desde o veredito. A moeda se forma, racha e as fatias saem */
-const AD_SP = {coin:1400, crack:1900, fly:2350, land:500};
+/* respostas iguais: tempos da divisão, em ms desde o veredito. A barra nasce embaixo do número (bar), se abre em partes
+   iguais enquanto ele rola do valor cheio até o de cada um (cut, roll), e cada parte sobe até o seu dono (fly, land) */
+const AD_SP = {bar:1400, cut:1840, roll:480, fly:2620, land:520};
+/* o número que rola e a barra com uma parte por pessoa, na cor dela. É tudo CSS com atraso contado do veredito (resiste a
+   redesenho); só o voo de cada parte é medido na hora, por adSplit */
+function adDiv(grp, from, to, per, gap){
+  const n = grp.length, d = Math.min(8, Math.abs(from - to)), roll = Array.from({length: d + 1}, (_, i) => Math.round(from + (to - from) * i / Math.max(1, d)));
+  // com duas linhas de avatares, os de cima e os de baixo se alternam na barra: cada parte sobe quase reto
+  const col = i => n > per ? Math.min(n - 1, (i % per) * 2 + Math.floor(i / per)) : i;
+  return `<span class="adx-dvw" style="--dl:${String(from).length - String(to).length}"><span class="adx-rl"><span class="adx-rf" style="--k:${d}">${roll.map(v => `<span class="adx-rn">${v}</span>`).join('')}</span></span>pts</span><span class="adx-sb" style="--n:${n}">${grp.map((id, i) => { const c = col(i);
+    return `<i class="adx-sg ${c === 0 ? 'a' : c === n - 1 ? 'z' : ''}" data-i="${i}" style="--c:${avCol(gCard(id))};--o:${c - (n - 1) / 2};--at:${Math.round(AD_SP.fly + i * gap)}ms"></i>`; }).join('')}</span>`;
+}
 function stVtCard(it, ci, res){
   const host = NET.role === 'host', N = G.final.length;
   const rows = res[ci] || [], r = rows.find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok', bad:[], ok:[]};
@@ -5354,10 +5365,11 @@ function stVtCard(it, ci, res){
     : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
   // bônus: a moeda (com o valor do bônus) sai do carimbo, cai no número e ele rola até o total
   const reel = Array.from({length: Math.max(1, ptsTo - ptsFrom + 1)}, (_, i) => `<b>${ptsFrom + i}</b>`).join('');
+  const divT = `--t0:${AD_SP.bar}ms;--t1:${AD_SP.cut}ms;--tr:${AD_SP.roll}ms;--te:${Math.round(AD_SP.fly + (grp.length - 1) * gap + 200)}ms`;
   const pts = kind === 'gold'
     ? `<div class="vpts vgp"><i class="vhalo"></i><span class="vhit"><span class="vreel"><span class="vstrip" style="--k:${ptsTo - ptsFrom}">${reel}</span></span>pts</span>${[[-58,-6],[62,-18],[6,34]].map(([x, y], i) => `<i class="vgl" style="--x:${x}px;--y:${y}px;--d:${(3.35 + i * .16).toFixed(2)}s"></i>`).join('')}<span class="vcap">+${r.bon}</span></div>`
-    // iguais: o 10 vira moeda, a moeda racha em fatias e o 5 aparece quando a última fatia sai (a moeda é desenhada por adSplit)
-    : kind === 'split' ? `<div class="vpts pb adx-dv" style="--t1:${Math.round(AD_SP.fly + (grp.length - 1) * gap + 180)}ms">${still ? '' : `<span class="adx-dv0"><b class="adx-dvn">${ptsFrom}</b>pts</span>`}<span class="adx-dv1"><b class="adx-dvn">${ptsTo}</b>pts</span></div><div class="vpc" style="--t1:${Math.round(AD_SP.fly + (grp.length - 1) * gap + 330)}ms">para cada um</div>`
+    // iguais: o número rola do valor cheio até o de cada um enquanto a barra embaixo dele se abre em partes iguais
+    : kind === 'split' ? `<div class="vpts pb adx-dv" style="${divT}">${still ? `<span class="adx-dvw"><span class="adx-rn">${ptsTo}</span>pts</span>` : adDiv(grp, ptsFrom, ptsTo, per, gap)}</div><div class="vpc adx-dc" style="${divT}">${still ? '' : '<span class="adx-dc0">para dividir</span>'}<span class="adx-dc1">para cada um</span></div>`
     : `<div class="vpts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vcnt ${kind === 'zero' ? 'down' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vpc">${pk === 'split' ? 'para dividir' : 'para cada um'}</div>` : ''}`;
   const coin = kind === 'gold' ? `<i class="vemit"></i><span class="vcoin2"><span class="vspin"><span class="vface">${r.bon}</span></span></span>` : '';
   const sparks = kind === 'gold' ? '<i class="vsweep"></i>' : '';
@@ -5603,8 +5615,8 @@ const adS = {
   coin: k => flxSnd(() => tone({f: 1568 * Math.pow(1.06, Math.min(k, 6)), dur:.12, vol:.05})),
   // perder: três notas que caem e o baque no chão
   lose: () => flxSnd(() => { [392, 330, 247].forEach((f, i) => tone({f, f2:f * .9, type:'triangle', dur:.17, vol:.075, delay:i * .1})); tone({f:120, f2:52, dur:.24, vol:.14, delay:.38}); noise({f:420, ft:'lowpass', dur:.16, vol:.1, delay:.38}); }),
-  // moeda rachando: dois estalos secos e um brilho
-  crack: () => flxSnd(() => { noise({f:2600, dur:.05, vol:.14, q:1.2}); noise({f:1700, dur:.07, vol:.1, q:1, delay:.07}); [1047, 1319].forEach((f, i) => tone({f, type:'triangle', dur:.12, vol:.04, delay:.06 + i * .06})); }),
+  // a barra se abrindo: um toque macio por número que passa, subindo (dividir não é perder)
+  open: () => flxSnd(() => { noise({f:1400, f2:3200, dur:.3, vol:.045, att:.06}); [523, 587, 659, 784, 880].forEach((f, i) => tone({f, type:'triangle', dur:.09, vol:.04, delay:.05 + i * .075})); }),
   list: () => flxSnd(() => noise({f:1500, f2:500, ft:'lowpass', dur:.16, vol:.05})),
 };
 function adOv(){ let o = $('#adxOv'); if (!o){ o = document.createElement('div'); o.id = 'adxOv'; o.className = 'adx-ov'; document.body.appendChild(o); } return o; }
@@ -5645,26 +5657,16 @@ function adVerdict(card, tv){
   else if (kind === 'zero'){ const n = Math.abs(from - to); at(1350 + n * adStep(n), () => { adLose(num(), n, K, who()); if (me) buzz([60, 60, 90]); }); }
   else adSplit(card, box, K, tv, el, at, who);
 }
-/* respostas iguais: os pontos são rachados. O número vira uma moeda, ela quebra em uma fatia por pessoa e cada fatia vai
-   para o seu dono. Nada cai nem fica vermelho: isso é só de quem perde (adLose) */
+/* respostas iguais: os pontos são repartidos. O número e a barra andam por CSS (adDiv); aqui ficam o som e o voo de cada
+   parte até o selo do seu dono. Nada cai nem fica vermelho: isso é só de quem perde (adLose) */
 function adSplit(card, box, K, tv, el, at, who){
-  const av = [...card.querySelectorAll('.vsa')], n = av.length, p0 = card.querySelector('.adx-dv0'); if (!p0 || n < 2 || el > AD_SP.coin + 80) return;
-  const D = 54 * K, txt = parseInt(p0.textContent, 10), face = `<b class="adx-pn" style="font-size:${24 * K}px">${txt}</b>`; let pc = [], P = null;
-  // fatia i: a primeira aponta para a esquerda e as outras seguem em volta, na ordem dos avatares
-  const ang = i => Math.PI + Math.PI * 2 * i / n + (n === 2 ? .22 : 0), wedge = i => { const a = ang(i), h = Math.PI / n, pt = [[50, 50]]; for (let k = 0; k <= 8; k++){ const t = a - h + 2 * h * k / 8; pt.push([50 + Math.cos(t) * 72, 50 + Math.sin(t) * 72]); } return `polygon(${pt.map(q => q[0].toFixed(1) + '% ' + q[1].toFixed(1) + '%').join(',')})`; };
-  const out = (i, d) => ({x: P.x + Math.cos(ang(i)) * d * K, y: P.y + Math.sin(ang(i)) * d * K});
-  at(AD_SP.coin, () => { P = adC(p0); const c = adAdd('adx-pie', face); c.style.width = c.style.height = D + 'px'; pc.whole = c; adS.coin(0);
-    c.animate([{opacity:0, transform:adT(P.x, P.y, .35), easing:'cubic-bezier(.2,1.5,.4,1)'}, {opacity:1, transform:adT(P.x, P.y, 1.08), offset:.55, easing:'ease-out'}, {opacity:1, transform:adT(P.x, P.y)}], {duration:340, fill:'both'});
-    setTimeout(() => c.remove(), AD_SP.crack - AD_SP.coin + 400); });
-  at(AD_SP.crack, () => { if (!P) return; pc.whole.remove(); adS.crack(); adBits(P, K * .55, ['#ffe486', '#ffc53d', '#f2b42c']);
-    pc = av.map((_, i) => { const e = adAdd('adx-pie', n > 3 ? '' : face); e.style.width = e.style.height = D + 'px'; e.style.clipPath = wedge(i); const a = out(i, 2.5), b = out(i, 7);
-      e.animate([{transform:adT(P.x, P.y), easing:'ease-out'}, {transform:adT(a.x, a.y, 1.05), offset:.25}, {transform:adT(a.x, a.y), offset:.5, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:adT(b.x, b.y)}], {duration:380, fill:'forwards'}); return e; });
-    setTimeout(() => pc.forEach(e => e.remove()), 2600); });
-  av.forEach((a, i) => at(+a.dataset.at, () => { const e = pc[i], cur = (tv ? box : modeEl).querySelector(`.vsa[data-i="${i}"] .mav`); if (!e || !cur) return; const o = out(i, 7), d = adC(cur);
-    // o centro da fatia não é o centro da moeda: acerta a mira para ela cair no meio do avatar
-    const off = D * .25 * .5, tx = d.x - Math.cos(ang(i)) * off, ty = d.y - Math.sin(ang(i)) * off;
-    e.animate([{opacity:1, transform:adT(o.x, o.y)}, {opacity:1, transform:adT((o.x + tx) / 2 + Math.cos(ang(i)) * 16 * K, (o.y + ty) / 2, .85), offset:.45}, {opacity:1, transform:adT(tx, ty, .5), offset:.92}, {opacity:0, transform:adT(tx, ty, .4)}], {duration:AD_SP.land, easing:'cubic-bezier(.45,0,.5,1)', fill:'forwards'}).onfinish = () => { e.remove(); adS.coin(i % 7);
-      [cur, tv ? null : who()[i]].forEach(x => x && x.isConnected && x.animate([{transform:'scale(1)'}, {transform:'scale(1.14)', offset:.4}, {transform:'scale(1)'}], {duration:420, easing:'ease-out'})); }; }));
+  if (!card.querySelector('.adx-sb')) return;
+  at(AD_SP.bar, () => adS.coin(0)); at(AD_SP.cut, adS.open);
+  card.querySelectorAll('.vsa').forEach((v, i) => at(+v.dataset.at, () => {
+    const e = card.querySelector(`.adx-sg[data-i="${i}"]`), av = v.querySelector('.mav'), bd = v.querySelector('.vbadge'); if (!e || !av || !bd) return;
+    const a = adC(e), b = adC(bd), x = new DOMMatrix(getComputedStyle(e).transform).e, dx = (b.x - a.x) / K, dy = (b.y - a.y) / K, k = Math.min(1, 22 / e.offsetWidth), T = (x, y, s) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scaleX(${s})`;
+    e.animate([{opacity:1, transform:T(x, 0, 1)}, {opacity:1, transform:T(x + dx, dy, k), offset:.9}, {opacity:0, transform:T(x + dx, dy, k)}], {duration:AD_SP.land, easing:'cubic-bezier(.5,0,.2,1)', fill:'both'}).onfinish = () => { adS.coin(i % 7);
+      [av, tv ? null : who()[i]].forEach(q => q && q.isConnected && q.animate([{transform:'scale(1)'}, {transform:'scale(1.14)', offset:.4}, {transform:'scale(1)'}], {duration:420, easing:'ease-out'})); }; }));
 }
 // a contagem que desce leva no máximo ~1,1 s, mesmo com resposta valendo 50
 const adStep = n => Math.min(110, 1100 / Math.max(1, n));

@@ -3894,16 +3894,36 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 /* o risco aparece embaixo do carimbo, não antes dele */
 .vtcard.v-no.live .vin > .vans{animation:vdimfix 1.5s calc(.25s + var(--el,0s)) both,adxstrike .2s calc(.5s + var(--el,0s)) backwards}
 @keyframes adxstrike{from{color:var(--tx);text-decoration-color:transparent}}
-/* pontos rachados entre iguais: o número inteiro sai, a moeda (adx-pie) ocupa o lugar e o valor de cada um entra no fim */
-.adx-dv{display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
-.adx-dv0,.adx-dv1{grid-area:1/1;display:flex;align-items:baseline;gap:4px}
-.adx-dv0{color:var(--tx)}.adx-dv1{color:var(--g)}
-.adx-dvn{font:inherit}
-.live .adx-dv0{animation:adxdvout .16s ease-in calc(1.4s + var(--el,0s)) forwards}
-.live .adx-dv1{animation:adxdvin .42s cubic-bezier(.2,1.6,.4,1) calc(var(--t1) + var(--el,0s)) both}
-.live .adx-dv + .vpc{animation:fadein .3s calc(var(--t1) + var(--el,0s)) both}
-@keyframes adxdvout{to{opacity:0;transform:scale(.5)}}
-@keyframes adxdvin{from{opacity:0;transform:scale(.4)}}
+/* pontos repartidos entre iguais (adDiv): o número rola do valor cheio até o de cada um enquanto a barra (adx-sb) se abre
+   em uma parte por pessoa (adx-sg). A barra passa por trás dos textos */
+.v-split .vin{position:relative;z-index:0}
+.adx-dv{position:relative;--w:200px}
+.adx-dvw{display:flex;align-items:baseline;gap:4px;color:var(--g)}
+.adx-rl{display:block;height:1.2em;overflow:hidden;text-align:right;-webkit-mask:linear-gradient(transparent,#000 16%,#000 88%,transparent);mask:linear-gradient(transparent,#000 16%,#000 88%,transparent)}
+.adx-rf{display:block;transform:translateY(calc(var(--k) * -1.2em))}
+.adx-rn{display:block;height:1.2em;line-height:1.2}
+.live .adx-dvw{--sx:calc(var(--dl) * .5ch);animation:adxdvup .32s cubic-bezier(.2,.8,.2,1) calc(var(--t0) + var(--el,0s)) backwards,adxdvgo var(--tr) cubic-bezier(.45,0,.2,1) calc(var(--t1) + var(--el,0s)) both,adxdvpop .34s ease-out calc(var(--t1) + var(--tr) - 80ms + var(--el,0s)),adxdvdn .3s ease-out calc(var(--te) + var(--el,0s)) forwards}
+.live .adx-rf{animation:adxroll var(--tr) cubic-bezier(.45,0,.2,1) calc(var(--t1) + var(--el,0s)) backwards}
+@keyframes adxroll{from{transform:none}}
+@keyframes adxdvgo{from{color:var(--tx);transform:none}to{color:var(--g);transform:translateX(calc(var(--sx) * -1))}}
+@keyframes adxdvpop{50%{scale:1.16}}
+@keyframes adxdvdn{to{translate:0 0}}
+@keyframes adxdvup{from{translate:0 0}}
+.live .adx-dvw{translate:0 -8px}
+.adx-sb{position:absolute;left:50%;bottom:0;z-index:-1;width:0;height:8px}
+.adx-sg{position:absolute;top:0;left:0;--p:calc(var(--w) / var(--n));width:calc(var(--p) + .6px);height:8px;margin-left:calc(var(--p) / -2);--x0:calc(var(--o) * var(--p));--x1:calc(var(--o) * (var(--p) + min(8px,46px / var(--n))));background:var(--c);box-shadow:0 0 0 .5px var(--line2);border-radius:4px;transform:translateX(var(--x1))}
+.adx-sg.a{--r0:4px 0 0 4px}.adx-sg.z{--r0:0 4px 4px 0}
+.live .adx-sg{animation:adxsgin .36s cubic-bezier(.2,.8,.2,1) calc(var(--t0) + var(--el,0s)) backwards,adxsgcut var(--tr) cubic-bezier(.3,1.3,.5,1) calc(var(--t1) + var(--el,0s)) backwards,adxsgout .2s calc(var(--at) + var(--el,0s)) forwards}
+@keyframes adxsgin{from{opacity:0;background:#ffc53d;border-radius:var(--r0,0);transform:translateX(0) scaleX(.1)}to{opacity:1;background:#ffc53d;border-radius:var(--r0,0);transform:translateX(var(--x0))}}
+@keyframes adxsgcut{from{background:#ffc53d;border-radius:var(--r0,0);transform:translateX(var(--x0))}}
+@keyframes adxsgout{to{opacity:0}}
+@keyframes adxdcout{from{opacity:1}to{opacity:0}}
+.adx-dc{display:grid;place-items:center}
+.adx-dc0,.adx-dc1{grid-area:1/1}.adx-dc0{opacity:0}
+/* com a legenda ao lado, ela sobe junto com o número para a barra passar livre embaixo dos dois */
+.live .adx-dl .adx-dc{translate:0 -8px;animation:adxdvup .32s cubic-bezier(.2,.8,.2,1) calc(var(--t0) + var(--el,0s)) backwards,adxdvdn .3s ease-out calc(var(--te) + var(--el,0s)) forwards}
+.live .adx-dc0{animation:adxdcout .18s calc(var(--t1) + var(--el,0s)) both}
+.live .adx-dc1{animation:fadein .26s calc(var(--t1) + 260ms + var(--el,0s)) both}
 /* barra dos votos: Vale cresce da esquerda, Não vale da direita */
 .adx-tl{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:28px}
 .adx-tl.off{visibility:hidden}
@@ -3939,8 +3959,6 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-pip{padding:.2em .45em;border-radius:.6em;background:#3ddc84;color:#0c2a19;font-family:var(--uif);font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .adx-loss{font-family:var(--uif);font-weight:800;line-height:1;color:#ff5d6c;white-space:nowrap;-webkit-text-stroke:.12em var(--panel);paint-order:stroke fill}
 .adx-coin{border-radius:50%;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 .22em #f2b42c,0 4px 10px -4px rgba(0,0,0,.6)}
-.adx-pie{position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(160deg,#ffe486,#ffc53d 70%);box-shadow:inset 0 0 0 .22em #f2b42c}
-.adx-pn{font-family:'Bricolage Grotesque',var(--uif);font-weight:800;line-height:1;color:#3a2205}
 .adx-shard{border-radius:2px;background:#ff7a86}
 .adx-bit{border-radius:2px}
 .adx-wave{border-radius:16px;border:3px solid #3ddc84}.adx-wave.no{border-color:#ff5d6c}
