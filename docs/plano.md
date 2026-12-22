@@ -113,16 +113,15 @@ Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, dupli
    liberadas com a v164 (o gesto novo de juntar e mover já está na main).
 2. Rabisco Sem Fio (`rs`, `tvrs-`). **Publicada na v165:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
    sem uso da primeira versão apagadas; a Adedonha não usa mais `.rs`. Defeito mantido de propósito: avatar da conferência dos pontos (`.rspr .mav`).
-3. Conexões (`cx`, `tvcx`, `tvx-`). **Feita, falta o dono ver os quadros:** cartas, dados, escrita, placar e Telão sem tag solta. Ficam para depois:
+3. Conexões (`cx`, `tvcx`, `tvx-`). **Publicada na v169:** cartas, dados, escrita, placar e Telão sem tag solta. Ficam para depois:
    a tela em que o par fecha (`.cxg*`, `.cxnote`, `.cxlist`), liberada com a v164; os ajustes da
    partida (`.cxintro`, `.cxhelp-b`) e o relógio do Telão (`.tv-clock`), até o dono escolher o mockup dos menus.
-4. Adedonha (`adx-` palco, `vtc-` carta do voto, `cfr-` conferência, `ltr-` sorteio da letra, `stp-` STOP, `tvst-` Telão). **Feita, falta o dono
-   ver os quadros.** Ficam para depois os menus de categorias e letras (`cat`, `let`, `yn`, `tvl-cats`…) e a barra do tempo do voto (`vtime`),
+4. Adedonha (`adx-` palco, `vtc-` carta do voto, `cfr-` conferência, `ltr-` sorteio da letra, `stp-` STOP, `tvst-` Telão). **Publicada na v169.** Ficam para depois os menus de categorias e letras (`cat`, `let`, `yn`, `tvl-cats`…) e a barra do tempo do voto (`vtime`),
    até o dono escolher o mockup dos menus. Nomes de propaganda (`ads-`, `adv-`) não servem de prefixo: bloqueadores escondem esses elementos.
 5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.
 
 À parte da migração: palavra que quebrava no meio em 360 px (conferência da Adedonha e cartas do sorteio do Conexões) agora diminui, e a situação
-desce para a linha de baixo quando não cabe ao lado; `tests/palavras-partidas.js` confere todas as telas. **Falta o ok do dono.**
+desce para a linha de baixo quando não cabe ao lado; `tests/palavras-partidas.js` confere todas as telas. Publicado na v169.
 
 A migração não muda o visual. Os defeitos que já existem (avatares fora do centro, arte da vitrine) são corrigidos à parte, com antes e
 depois para o dono aprovar, na etapa do modo em que aparecem.
