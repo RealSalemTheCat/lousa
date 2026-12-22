@@ -80,6 +80,7 @@ sobra abaixo da lista dos 10 pares, que nunca é empurrada para fora. Abrir e fe
 leva o cartão de uma altura à outra sem salto (`cxKbMove`). Em celular baixo, `cxFit` aperta em dois níveis
 (`cxt1`, `cxt2`) para o par caber inteiro, também com o aviso de resposta repetida (360×640 e 320×568 na bateria). `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
 e falha com ESPACO, CORTA e SALA. O dono conferiu no Android dele; não há registro de teste em iPhone.
+Em telas muito baixas (320×568), as margens, os pontinhos e a pergunta mudam junto com o movimento, sem o pulo de ~16 px, e o nome nas cartas deitadas diminui em vez de quebrar no meio da palavra.
 
 ### Pontos cortados no match (feito na v147, conferido no aparelho)
 

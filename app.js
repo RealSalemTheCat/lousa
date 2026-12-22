@@ -4516,12 +4516,12 @@ function cxOneShow(dir){
    Teclado fechado: a lista dos 10 pares fica inteira e o par cresce só com o que sobra (nunca menor que o tamanho normal) */
 // largura do conceito mais comprido da rodada, por px de letra (com o símbolo do modo daltonismo, se estiver ligado)
 let cxCv = null;
-function cxWordW(){
+function cxWordW(solta){   // solta: só a palavra mais comprida (nas cartas o nome quebra nos espaços)
   const b = $('#cxFq b'); if (!b) return 8;
   if (!cxCv) cxCv = document.createElement('canvas').getContext('2d');
   cxCv.font = `800 100px ${getComputedStyle(b).fontFamily}`;
   const sh = $('#cxFq .cxsh'), ex = sh && sh.offsetWidth ? 1.6 : 0;
-  return Math.max(...[0, 1, 2, 3, 4].map(k => cxCv.measureText(cxWord(k)).width)) / 100 * 1.03 + ex;
+  return Math.max(...[0, 1, 2, 3, 4].flatMap(k => solta ? cxWord(k).split(/\s+/) : [cxWord(k)]).map(w => cxCv.measureText(w).width)) / 100 * 1.03 + ex;
 }
 let cxRO = null;
 function cxFitWatch(){
@@ -4554,7 +4554,7 @@ function cxFitHand(card, kbo, D){
     const h = Math.max(22, D + 12), w = Math.min(150, innerWidth * .43);
     v = [h + 'px', '', '', (Math.floor(Math.min(16, h * .55, (w - 58) / cxWordW()) * 10) / 10) + 'px'];
   }
-  else if (flat) v = [Math.min(100, D) + 'px', '', '', ''];
+  else if (flat) v = [Math.min(100, D) + 'px', '', '', (Math.floor((Math.min(150, innerWidth * .43) - 63) / cxWordW(true) * 10) / 10) + 'px'];
   else if (kbo || D > 162){ const w = Math.max(w0, Math.min(wm, D / 1.2)), h = Math.min(D, w * 1.4); v = [Math.round(h) + 'px', Math.round(w) + 'px', (w / w0).toFixed(3), '']; }
   ['--hh', '--hw', '--hz', '--hl'].forEach((k, i) => { if (card.style.getPropertyValue(k) !== v[i]) v[i] ? card.style.setProperty(k, v[i]) : card.style.removeProperty(k); });
   card.classList.toggle('flat', flat); card.classList.toggle('cxlow', low);
@@ -4587,8 +4587,9 @@ function cxKbMove(muda){
   const h0 = card.offsetHeight, was = modeEl.classList.contains('kbo'), low = [$('#cxCk'), $('#cxMini')], y0 = low.map(el => el.offsetTop);
   const op0 = low.map(el => +getComputedStyle(el).opacity);
   const par = [...$('#cxFq').children], lado = card.classList.contains('row'), p0 = par.map(el => el.getBoundingClientRect());
+  const cx = [card, $('#cxFq'), $('#cxIn').parentElement], topo = el => (el.id === 'cxFq' && par[0] || el).getBoundingClientRect().top, t0 = cx.map(topo);
   if (cxKbA){ cxKbA.cancel(); cxKbA = null; }
-  par.forEach(el => el._kb && el._kb.cancel());
+  [...par, ...cx].forEach(el => el._kb && el._kb.cancel());
   muda(); cxFit();
   const kbo = modeEl.classList.contains('kbo');
   // altura final: a das trocas de tamanho dos conceitos já terminadas (elas voltam para o começo logo em seguida)
@@ -4601,6 +4602,9 @@ function cxKbMove(muda){
     const a = cxKbA = card.animate([{height:h0 + 'px', flex:'0 0 auto'}, {height:h1 + 'px', flex:'0 0 auto'}], {duration:340, easing:'cubic-bezier(.35,.05,.2,1)'});
     a.onfinish = () => { if (cxKbA === a) cxKbA = null; };
   }
+  // celular baixo: margens, pontinhos e pergunta mudam de uma vez; o cartão, o par e a caixa de texto partem de onde estavam
+  cx.forEach((el, i) => { const d = t0[i] - topo(el); el._kb = null;
+    if (Math.abs(d) > .5) el._kb = el.animate([{transform:`translateY(${d}px)`}, {transform:'none'}], {duration:340, easing:'cubic-bezier(.35,.05,.2,1)'}); });
   // o par passou de um embaixo do outro para lado a lado (ou o contrário): cada um desliza de onde estava
   if (lado !== card.classList.contains('row')) par.forEach((el, i) => { const r = el.getBoundingClientRect();
     el._kb = el.animate([{transform:`translate(${p0[i].left - r.left}px,${p0[i].top - r.top}px)`}, {transform:'none'}], {duration:340, easing:'cubic-bezier(.35,.05,.2,1)'}); });
