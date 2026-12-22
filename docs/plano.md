@@ -176,7 +176,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    tempo com relógio e rastro de luz, quem dá a dica em forma de conversa. Falta escolher onde entra cada animação do sorteio das equipes.
 4. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
    chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
-## 8. Juntar, separar e mover, igual em todos os jogos (falta o dono escolher)
+## 9. Juntar, separar e mover, igual em todos os jogos (falta o dono escolher)
 
 Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
 
