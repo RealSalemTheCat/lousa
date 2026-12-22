@@ -1,4 +1,4 @@
-'<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR" data-scheme="dark">
 <head>
 <meta charset="utf-8">
@@ -269,7 +269,7 @@ function marca(h, R){
   const fx = phone(h, 'Fim da vez', 'Rodada 1 · vez 1 de 4', `<div class="lh"><span class="lb">Palavras da vez</span><button class="lk" data-m>Banir palavra</button></div><div class="wl bl">${W.map(([w, r], i) => `<div data-i="${i}"><span class="bw"><b>${w}</b><small></small></span><i class="k-${r} res">${svg(IC[RI[r]], 2.6)}</i><button class="bb" aria-label="Banir ${w}">${svg(IC.foul, 2.4)}</button></div>`).join('')}</div><p class="hint"></p>`, FT);
   const L = h.querySelector('.bl'), mb = h.querySelector('[data-m]'), hint = h.querySelector('.hint'), rows = [...L.children]; let mode = false;
   const upd = i => { const r = rows[i], v = V[i], s = r.querySelector('small'), done = v.length >= need(); r.classList.toggle('mine', v.includes(0)); if (done && !r.classList.contains('ban')){ r.classList.add('ban'); s.textContent = 'Banida pela mesa'; const st = el('<em class="bst">Banida</em>', r); A(st, [{opacity:0, transform:'rotate(-14deg) scale(2.4)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'rotate(-5deg) scale(.94)', offset:.6}, {opacity:1, transform:'rotate(-7deg)'}], {duration:360}); R.at(210, () => { S.hit(); const c = ctr(st, fx); sparks(fx, c.x, c.y, ['#ff5d6c', '#fff'], 12, 60); }); return; }
-    if (!done) s.innerHTML = v.length ? `${stack(v, 18, 5)}<span class="vn">${v.length} de ${need()} para banir</span>` : ''; if (v.length && !done) pump(s, 1.05); };
+    if (!done) s.innerHTML = v.length ? `${stack(v, 18, 5)}<span class="vn">${v.length} de ${need()} votos</span>` : ''; if (v.length && !done) pump(s, 1.05); };
   const set = on => { mode = on; L.classList.toggle('on', on); mb.textContent = on ? 'Pronto' : 'Banir palavra'; hint.textContent = on ? `Marque o que não deve sair nunca mais. Com ${need()} de ${N} marcas, a palavra é banida.` : ''; if (on) L.querySelectorAll('.bb').forEach((b, i) => A(b, [{transform:'scale(0)'}, {transform:'scale(1.15)', offset:.6}, {transform:'none'}], {duration:300, delay:i * 35})); };
   const vote = (i, p) => { if (rows[i].classList.contains('ban')) return; const v = V[i], k = v.indexOf(p); if (k < 0) v.push(p); else if (!p) v.splice(k, 1); S.pop(); upd(i); };
   mb.onclick = () => { R.auto = false; set(!mode); }; L.onclick = e => { const b = e.target.closest('.bb'); if (b){ const i = +b.closest('[data-i]').dataset.i; vote(i, 0); if (V[i].includes(0)) for (let p = 1; p < need(); p++) R.at(700 + p * Math.min(700, 2600 / N), () => vote(i, p)); } };
