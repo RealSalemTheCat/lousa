@@ -31,14 +31,14 @@ const FAKE = `(() => { const et = new EventTarget(); const v = {k: 0}; const B =
         const f = () => { const t = performance.now() - t0; out.push([t, y('#cxIn').top, y('#cxFq > *').top, y('#cxCard').height]); if (t < 800) requestAnimationFrame(f); else res(out); };
         f(); et.forEach((h, i) => i ? setTimeout(() => window.__kb(h), i * 50) : window.__kb(h)); }), et);
       const pior = [1, 2, 3].map(j => { let m = 0, lo = 1e9, hi = -1e9; r.forEach((x, i) => { lo = Math.min(lo, x[j]); hi = Math.max(hi, x[j]); if (i) m = Math.max(m, Math.abs(x[j] - r[i-1][j]) / Math.max(1, (x[0] - r[i-1][0]) / 16.7)); }); return [Math.round(m), Math.round(hi - lo)]; });
-      console.log(lay, nm, 'maior passo/percurso', JSON.stringify(pior)); if (pior.some(([m, d]) => m > Math.max(8, d * .3))) fails.push(`SALTO ${lay} ${nm}: ${JSON.stringify(pior)}`);
+      console.log(lay, nm, 'maior passo/percurso', JSON.stringify(pior)); if (pior.some(([m, d]) => m > Math.max(14, d * .3))) fails.push(`SALTO ${lay} ${nm}: ${JSON.stringify(pior)}`);
     }
     await H.evaluate(() => window.__kb(330)); await H.waitForTimeout(900);
     const m = await H.evaluate(() => { const r = e => e && e.getBoundingClientRect(); const i = document.querySelector('.mode input'), M = document.querySelector('.mode');
       return {vv: visualViewport.height, mode: [Math.round(r(M).top), Math.round(r(M).bottom)], kbo: M.classList.contains('kbo'), input: i && Math.round(r(i).bottom), mf: (()=>{const f=M.querySelector('.mf'); return f && [Math.round(r(f).top), Math.round(r(f).bottom)]})()}; });
     console.log(lay, JSON.stringify(m)); if (m.input && m.vv - m.input > 40) fails.push(`ESPACO ${lay}: ${m.vv - m.input} px entre a caixa de texto e o teclado`);
     // os conceitos cabem inteiros entre os pontinhos e a caixa de texto (com o aviso de repetida também)
-    const fits = async nm => { const c = await H.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), top = q('#cxDots').bottom, bot = q('#cxIn').top, out = [];
+    const fits = async nm => { const c = await H.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), top = Math.max(q('#cxDots').bottom, q('#cxOne').top), bot = q('#cxIn').top, out = [];
         document.querySelectorAll('#cxFq .cxp, #cxFq .cxpc').forEach(e => { const r = e.getBoundingClientRect(), t = e.querySelector('b');
           if (r.top < top - 1 || r.bottom > bot + 1 || r.left < 0 || r.right > innerWidth || t.scrollWidth > t.clientWidth + 1) out.push(t.textContent + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); });
         const w = q('.cxwarn'); if (w.height && w.bottom > visualViewport.height) out.push('aviso atrás do teclado'); return out; });

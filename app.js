@@ -4470,7 +4470,7 @@ function cxDup(i, v){
   if (cxPrev().includes(t)) return 'numa rodada anterior';
   const j = MV.cxa.findIndex((x, n) => n !== i && cxKey(x) === t); return j >= 0 ? `em ${cxPairLbl(j)}` : '';
 }
-function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); const was = w.classList.contains('on'); w.classList.toggle('on', !!d); if (d) w.textContent = `Você já usou “${v.trim()}” ${d}. Pela regra, cada conexão vale uma vez por partida.`;
+function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); const was = w.classList.contains('on'); w.classList.toggle('on', !!d); if (d) w.innerHTML = `<span class="cxwl">${esc(`Você já usou “${v.trim()}” ${d}. Pela regra, cada conexão vale uma vez por partida.`)}</span><span class="cxws">${esc(`Já usada ${d}`)}</span>`;
   if (was !== !!d && box.id === 'cxCard') cxFit(); }
 function cxWriteSync(){
   const filled = MV.cxa.filter(x => x.trim()).length, f = $('#cxFill'); if (f) f.textContent = `${filled}/10 conexões`;
@@ -4529,32 +4529,51 @@ function cxFitWatch(){
 }
 function cxFit(){
   const card = $('#cxCard'), one = $('#cxOne'); if (!card || !one) return;
-  let s = 1, noq = false, row = false;
-  const kbo = modeEl.classList.contains('kbo'), px = (el, ...k) => { const c = getComputedStyle(el); return k.reduce((t, x) => t + parseFloat(c[x]), 0); };
-  // altura que sobra para o cartão, descontados os pontinhos e (com o teclado fechado) a lista dos pares
-  const A = one.clientHeight - px(one, 'paddingTop', 'paddingBottom') - [...one.children].filter(el => el !== card && el.offsetHeight && (!kbo || el.id === 'cxDots')).reduce((h, el) => h + el.offsetHeight + px(el, 'marginTop', 'marginBottom'), 0);
-  if (card.classList.contains('hand')){
-    // cartas: em pé, do tamanho que couber; só deitam (faixas) quando em pé ficariam baixas demais
-    let flat = false, v = ['', '', ''];
-    const gap = px(card, 'rowGap'), D = A - px(card, 'paddingTop') - [...card.children].filter(el => el.id !== 'cxFq' && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + gap, 0) - 16;
-    const w0 = Math.min(140, innerWidth * .4), wm = Math.max(w0, Math.min(190, (innerWidth - 56) / 2));
-    flat = kbo && D < 132;
-    if (flat) v = [Math.max(72, Math.min(100, D)) + 'px', '', ''];
-    else if (kbo || D > 162){ const w = Math.max(w0, Math.min(wm, D / 1.2)), h = Math.min(D, w * 1.4); v = [Math.round(h) + 'px', Math.round(w) + 'px', (w / w0).toFixed(3)]; }
-    ['--hh', '--hw', '--hz'].forEach((k, i) => { if (card.style.getPropertyValue(k) !== v[i]) v[i] ? card.style.setProperty(k, v[i]) : card.style.removeProperty(k); });
-    card.classList.toggle('flat', flat); return;
+  const kbo = modeEl.classList.contains('kbo'), hand = card.classList.contains('hand');
+  // aperto (teclado aberto em celular baixo): 1 = margens e campo menores, aviso numa linha; 2 = sai também a fileira de pontinhos
+  let A = 0, R = 0;
+  for (let t = 0; t < 3; t++){
+    one.classList.toggle('cxt1', t > 0); one.classList.toggle('cxt2', t > 1);
+    // altura que sobra para o cartão, descontados os pontinhos e (com o teclado fechado) a lista dos pares
+    A = one.clientHeight - cxPx(one, 'paddingTop', 'paddingBottom') - [...one.children].filter(el => el !== card && el.offsetHeight && (!kbo || el.id === 'cxDots')).reduce((h, el) => h + el.offsetHeight + cxPx(el, 'marginTop', 'marginBottom'), 0);
+    // e, dentro dele, a que sobra para o par (a pergunta entra na conta depois)
+    R = A - cxPx(card, 'paddingTop', 'paddingBottom') - (hand ? 0 : 2) - [...card.children].filter(el => el.id !== 'cxFq' && !el.classList.contains('cxq') && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + cxPx(el, 'marginTop') + cxPx(card, 'rowGap'), 0);
+    if (!kbo || R >= (hand ? 88 : 57)) break;
   }
-  const pad = px(card, 'paddingTop', 'paddingBottom') + 2;
-  const fixed = pad + [...card.children].filter(el => el.id !== 'cxFq' && !el.classList.contains('cxq') && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + 10, 0);
-  const wide = innerWidth >= 560, fq = k => wide ? Math.max(48 * k, (14 + 8 * k) * 1.25) : 96 * k + 16 * k + (14 + 8 * k);
+  if (hand) cxFitHand(card, kbo, R - 16); else cxFitOne(card, kbo, R);
+}
+const cxPx = (el, ...k) => { const c = getComputedStyle(el); return k.reduce((t, x) => t + (parseFloat(c[x]) || 0), 0); };
+/* cartas: em pé, do tamanho que couber; só deitam (faixas) quando em pé ficariam baixas demais */
+function cxFitHand(card, kbo, D){
+  let v = ['', '', '', ''];
+  const w0 = Math.min(140, innerWidth * .4), wm = Math.max(w0, Math.min(190, (innerWidth - 56) / 2)), flat = kbo && D < 132, low = flat && D < 56;
+  if (low){
+    // faixa baixa: sem inclinação, nome numa linha só, do tamanho em que o mais comprido da rodada cabe
+    const h = Math.max(22, D + 12), w = Math.min(150, innerWidth * .43);
+    v = [h + 'px', '', '', (Math.floor(Math.min(16, h * .55, (w - 58) / cxWordW()) * 10) / 10) + 'px'];
+  }
+  else if (flat) v = [Math.min(100, D) + 'px', '', '', ''];
+  else if (kbo || D > 162){ const w = Math.max(w0, Math.min(wm, D / 1.2)), h = Math.min(D, w * 1.4); v = [Math.round(h) + 'px', Math.round(w) + 'px', (w / w0).toFixed(3), '']; }
+  ['--hh', '--hw', '--hz', '--hl'].forEach((k, i) => { if (card.style.getPropertyValue(k) !== v[i]) v[i] ? card.style.setProperty(k, v[i]) : card.style.removeProperty(k); });
+  card.classList.toggle('flat', flat); card.classList.toggle('cxlow', low);
+}
+function cxFitOne(card, kbo, R){
+  let s = 1, z = 1, noq = false, row = false;
+  const W = card.clientWidth - cxPx(card, 'paddingLeft', 'paddingRight'), T = cxWordW();
+  const wide = innerWidth >= 560, fq = k => wide ? Math.max(48 * k, (14 + 8 * k) * 1.25) : 2 * Math.max(16, 48 * k, (14 + 8 * k) * 1.15) + 16 * k + (14 + 8 * k);
   // teto: o conceito mais comprido da rodada cabe na largura (assim o tamanho é o mesmo em todos os pares)
-  const top = wide ? 1 : Math.max(1, Math.min(1.7, (card.clientWidth - px(card, 'paddingLeft', 'paddingRight') - 10 - 14 * cxWordW()) / (52 + 8 * cxWordW())));
-  const fit = q => { const R = A - fixed - q; if (fq(top) <= R) return top; let lo = .45, hi = top; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= R) lo = m; else hi = m; } return lo; };
+  const top = wide ? 1 : Math.max(1, Math.min(1.7, (W - 10 - 14 * T) / (52 + 8 * T)));
+  const fit = q => { if (fq(top) <= R - q) return top; let lo = .25, hi = top; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= R - q) lo = m; else hi = m; } return lo; };
   // a pergunta é o que menos importa: some primeiro (com transição), e só então os ícones encolhem
   s = fit(28); if (!kbo) s = Math.max(1, s); else if (s < 1){ noq = true; s = Math.min(1, fit(0)); }
-  if (kbo && !wide && fq(s) > A - fixed){ row = true; s = Math.max(.45, Math.min(1, (A - fixed - 14) / 48)); }
-  s = Math.round(s * 100) / 100;
-  if (card.style.getPropertyValue('--cs') !== String(s)) card.style.setProperty('--cs', s);
+  if (kbo && !wide && fq(s) > R){
+    // lado a lado numa linha só: a altura escolhe o tamanho e a largura dos dois nomes mais compridos dá o teto
+    row = true; s = Math.max(.35, Math.min(1, R / 48));
+    z = Math.min(1, R / ((14 + 8 * s) * 1.25), W / (2 * (52 * s + 6) + (2 * T + 1) * (14 + 8 * s) + 24));
+  }
+  else if (!wide) z = Math.min(1, W / (52 * s + 6 + T * (14 + 8 * s)));   // conceito mais comprido que a linha: diminui, não corta
+  const set = (k, x) => { x = String(Math.round(x * 100) / 100); if (card.style.getPropertyValue(k) !== x) card.style.setProperty(k, x); };
+  set('--cs', s); set('--cz', Math.floor(z * 100) / 100);
   card.classList.toggle('noq', noq); card.classList.toggle('row', row);
 }
 /* o teclado abre ou fecha: o cartão vai da altura que está na tela até a nova (a caixa de texto, presa embaixo, vai junto)
@@ -4565,7 +4584,9 @@ function cxKbMove(muda){
   if (!card || !one || matchMedia('(prefers-reduced-motion: reduce)').matches){ muda(); return; }
   const h0 = card.offsetHeight, was = modeEl.classList.contains('kbo'), low = [$('#cxCk'), $('#cxMini')], y0 = low.map(el => el.offsetTop);
   const op0 = low.map(el => +getComputedStyle(el).opacity);
+  const par = [...$('#cxFq').children], lado = card.classList.contains('row'), p0 = par.map(el => el.getBoundingClientRect());
   if (cxKbA){ cxKbA.cancel(); cxKbA = null; }
+  par.forEach(el => el._kb && el._kb.cancel());
   muda(); cxFit();
   const kbo = modeEl.classList.contains('kbo');
   // altura final: a das trocas de tamanho dos conceitos já terminadas (elas voltam para o começo logo em seguida)
@@ -4573,10 +4594,14 @@ function cxKbMove(muda){
   tr.forEach(([a]) => { a.currentTime = a.effect.getComputedTiming().endTime - .5; });
   const h1 = card.offsetHeight;
   tr.forEach(([a, t]) => { a.currentTime = t; });
-  if (Math.abs(h1 - h0) > 1){
+  // mesmo com alturas iguais: com os conceitos ainda mudando de tamanho, o cartão solto acompanharia o conteúdo
+  if (Math.abs(h1 - h0) > 1 || tr.length){
     const a = cxKbA = card.animate([{height:h0 + 'px', flex:'0 0 auto'}, {height:h1 + 'px', flex:'0 0 auto'}], {duration:340, easing:'cubic-bezier(.35,.05,.2,1)'});
     a.onfinish = () => { if (cxKbA === a) cxKbA = null; };
   }
+  // o par passou de um embaixo do outro para lado a lado (ou o contrário): cada um desliza de onde estava
+  if (lado !== card.classList.contains('row')) par.forEach((el, i) => { const r = el.getBoundingClientRect();
+    el._kb = el.animate([{transform:`translate(${p0[i].left - r.left}px,${p0[i].top - r.top}px)`}, {transform:'none'}], {duration:340, easing:'cubic-bezier(.35,.05,.2,1)'}); });
   if (was === kbo) return;
   low.forEach((el, i) => {
     el.getAnimations().forEach(a => a.cancel());

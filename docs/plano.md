@@ -69,7 +69,8 @@ Passos:
 Com o teclado aberto (`.kbo`) o cartão vai até o teclado, a caixa de texto fica logo acima dele e os conceitos
 crescem ou encolhem para ocupar o espaço (`cxFit`). Com o teclado fechado, o par cresce só com o que
 sobra abaixo da lista dos 10 pares, que nunca é empurrada para fora. Abrir e fechar o teclado
-leva o cartão de uma altura à outra sem salto (`cxKbMove`). `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
+leva o cartão de uma altura à outra sem salto (`cxKbMove`). Em celular baixo, `cxFit` aperta em dois níveis
+(`cxt1`, `cxt2`) para o par caber inteiro, também com o aviso de resposta repetida (360×640 e 320×568 na bateria). `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
 e falha com ESPACO, CORTA e SALA. Falta conferir num Android e num iPhone de verdade.
 
 ### Pontos cortados no match (feito na v147, conferido no aparelho)
