@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Divisão dos pontos na Adedonha</title>
-<meta name="claude:search" content="Mockup animado da carta de votação de um jogo de palavras quando várias pessoas escrevem a mesma resposta. Mostra três jeitos de dividir 10 pontos: o número se reparte, fios de luz ligam o número a cada pessoa, ou uma barra se abre em partes coloridas. A pessoa toca em Repetir e troca quantas respostas são iguais, a velocidade e o tema.">
+<meta name="claude:search" content="Mockup animado da carta de votação de um jogo de palavras quando várias pessoas escrevem a mesma resposta. Mostra uma barra que divide 10 pontos em partes iguais, com o número em cima dela ou dentro dela, ao lado da versão anterior. A pessoa toca em Repetir e troca quantas respostas são iguais, a velocidade e o tema.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--app:#f2f0eb;--panel:#fff;--panel2:#f5f3ef;--panel3:#e9e6e0;--line2:rgba(28,22,12,.18);--tx:#19181c;--tx2:#57534e;--tx3:#756f67;--g:#148a49;--ok:#3ddc84;--gold:#b87700;--acc-tx:#9a5a00;
@@ -50,6 +50,8 @@ h1{font:800 clamp(28px,6vw,42px)/1.05 var(--tt)}
 .mv{position:absolute;left:0;top:0;white-space:nowrap}
 .m5{font:800 30px/1 var(--tt);color:var(--g)}
 .sg{border-radius:4px}
+.rolo{display:block;height:1em;overflow:hidden;text-align:right;-webkit-mask:linear-gradient(transparent,#000 22%,#000 82%,transparent);mask:linear-gradient(transparent,#000 14%,#000 90%,transparent)}.rolo-f{display:block}.rolo-n{display:block;height:1em;line-height:1}
+.den{font:800 30px/1 var(--tt);color:#2b1d00}.pt5{display:grid;place-items:center}.pt5-n{font:800 26px/1 var(--tt);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .same,.word,.who,.pts,.cap,.avs{position:relative;z-index:1}
 .fx.tras{z-index:0}
 .wire{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -58,7 +60,7 @@ h1{font:800 clamp(28px,6vw,42px)/1.05 var(--tt)}
 <body>
 <div class="wrap">
   <h1>Como dividir os 10 pontos</h1>
-  <p class="lead">Três alternativas para a carta de respostas iguais, sem moeda, fatias ou migalhas. Os 10 pontos continuam se repartindo, e cada pessoa vê a sua parte chegar.</p>
+  <p class="lead">A barra em partes iguais, agora com o número fazendo parte dela. São dois jeitos de ligar o 10 ao 5, e a versão anterior ao lado para comparar.</p>
   <div class="ctl">
     <div class="seg" id="qt" role="group" aria-label="Respostas iguais"><button data-v="2">2</button><button data-v="4" aria-pressed="true">4</button><button data-v="8">8</button><button data-v="14">14</button></div>
     <div class="seg" id="vel" role="group" aria-label="Velocidade"><button data-v="1" aria-pressed="true">Normal</button><button data-v=".4">Lenta</button></div>
@@ -72,9 +74,9 @@ const CORES = ['#ff5470','#4ade80','#f472b6','#f2b705','#7c6cff','#38b6ff','#ff7
 const NOMES = ['Ana','Caju','Enzo','Gui','Beto','Fafá','Helô','Iago','Juju','Duda','Lara','Kiko','Nina','Téo'];
 const FIG = ['<path d="M12 20S4 15 4 9.500A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.500C20 15 12 20 12 20z"/>','<path d="M7 8h10a4 4 0 0 1 4 5l-1 4-4-3H8l-4 3-1-4a4 4 0 0 1 4-5z"/>','<path d="M4 8h4l1.500-2h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3"/>','<path d="M12 4l2.500 5 5.500.8-4 3.900.9 5.500L12 16.600 7.100 19.200 8 13.700 4 9.800 9.500 9z"/>','<path d="M13 3L6 13h5l-1 8 7-10h-5z"/>','<path d="M9 17a6 6 0 1 1 6 0v2H9z"/>','<path d="M6 20V11a6 6 0 0 1 12 0v9l-3-2-3 2-3-2z"/>'];
 const OPS = [
-  ['a','A. O número se reparte','O 10 se abre em um 5 para cada pessoa. Cada 5 sobe e vira o selo dela. Só tipografia, sem objeto novo na tela.'],
-  ['b','B. Fios de luz','Um fio fino sai do número e chega a cada pessoa ao mesmo tempo. O anel dela acende e o selo aparece. É a mais discreta.'],
-  ['c','C. Barra em partes iguais','Os 10 pontos são uma barra. Ela se abre em partes iguais, cada uma com a cor da pessoa, e cada parte sobe até o dono.']];
+  ['d','1. Número em cima da barra','O número fica sempre à vista. A barra é a base dele: quando ela se abre em partes, o 10 desce para 5 no mesmo instante. Depois cada parte sobe até o dono.'],
+  ['e','2. Número dentro da barra','A barra nasce em volta do 10. Ela se corta em partes iguais, o 10 dá lugar a um 5 em cada parte, e cada parte sobe e vira o selo da pessoa.'],
+  ['c','Como estava','A versão que você viu antes, para comparar: o 10 some, vira barra e só depois aparece o 5.']];
 const $ = (s, r = document) => r.querySelector(s), row = $('#row');
 let N = 4, V = 1; const run = {};
 document.documentElement.dataset.scheme = 'dark';
@@ -106,34 +108,49 @@ function toca(k){
     an(n5, [{opacity:0, transform:'scale(1.12)', filter:'blur(5px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {delay:t, duration:380});
     an($('.cap-a', card), [{opacity:1}, {opacity:0}], {delay:sai, duration:200}); an($('.cap-b', card), [{opacity:0}, {opacity:1}], {delay:t + 160, duration:300}); };
 
-  if (k === 'a'){
-    // o 10 se abre para os lados em vários 5 e cada um sobe para o seu dono, encolhendo até o tamanho do selo
-    const larg = Math.min(R.width - 60, Math.max(60, N * 34)), gap = N > 1 ? larg / (N - 1) : 0;
-    const esc = Math.min(1, gap / 24);
-    avs.forEach((a, i) => { const e = document.createElement('b'); e.className = 'mv m5'; e.textContent = '5'; fx.appendChild(e);
-      const col = N > 6 ? (i % Math.ceil(N / 2)) * 2 + Math.floor(i / Math.ceil(N / 2)) : i, x = P.x - larg / 2 + Math.min(col, N - 1) * gap, d = C(bds[i]), t = (x, y, s) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
-      const ini = T0, sobe = T0 + 420 + i * passo;
-      an(e, [{opacity:0, transform:t(P.x, P.y, .9)}, {opacity:1, transform:t(x, P.y, esc)}], {delay:ini, duration:400, easing:'cubic-bezier(.2,.8,.2,1)'});
-      an(e, [{opacity:1, transform:t(x, P.y, esc)}, {opacity:1, transform:t(d.x, d.y, .36), offset:.88}, {opacity:0, transform:t(d.x, d.y, .36)}], {delay:sobe, duration:560, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
-      recebe(i, sobe + 470, false); });
-    troca(T0 + 420 + (N - 1) * passo + 330, T0 - 40);
+  const ordem = i => Math.min(N - 1, N > 6 ? (i % Math.ceil(N / 2)) * 2 + Math.floor(i / Math.ceil(N / 2)) : i);
+  const mv = (x, y, sx = 1, sy = 1) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${sx},${sy})`;
+  const canto = (c, r) => N === 1 ? `${r}px` : c === 0 ? `${r}px 0 0 ${r}px` : c === N - 1 ? `0 ${r}px ${r}px 0` : '0px';
+  if (k === 'd'){
+    // o número fica sempre à vista: rola de 10 até 5 enquanto a barra embaixo dele se abre
+    fx.classList.add('tras');
+    const W = Math.min(R.width - 80, 250), sw = W / N, abre = Math.min(8, 46 / N), y = P.y + 21, corte = T0 + 420, desce = 460;
+    an(n10, [{transform:'none'}, {transform:'translateY(-7px)'}], {delay:T0, duration:320, easing:'cubic-bezier(.2,.8,.2,1)'});
+    // rolo com 10, 9, 8, 7, 6 e 5
+    const rolo = document.createElement('span'); rolo.className = 'rolo'; rolo.innerHTML = `<span class="rolo-f">${[10,9,8,7,6,5].map(v => `<span class="rolo-n">${v}</span>`).join('')}</span>`;
+    const u = $('.num-u', n10); n10.textContent = ''; n10.append(rolo, u); const f = $('.rolo-f', rolo);
+    an(f, [{transform:'translateY(0)', color:getComputedStyle(card).color}, {transform:`translateY(${-500 / 6}%)`, color:verde}], {delay:corte, duration:desce, easing:'cubic-bezier(.45,0,.2,1)'});
+    an(u, [{color:getComputedStyle(card).color}, {color:verde}], {delay:corte, duration:desce});
+    an(n10, [{transform:'translateY(-7px) scale(1)'}, {transform:'translateY(-7px) scale(1.16)'}, {transform:'translateY(-7px) scale(1)'}], {delay:corte + desce - 90, duration:340, fill:'forwards'});
+    an($('.cap-a', card), [{opacity:1}, {opacity:0}], {delay:corte, duration:180}); an($('.cap-b', card), [{opacity:0}, {opacity:1}], {delay:corte + 260, duration:260});
+    avs.forEach((a, i) => { const e = document.createElement('i'), c = ordem(i), d = C(bds[i]), x0 = P.x - W / 2 + (c + .5) * sw, x1 = x0 + (c - (N - 1) / 2) * abre, sobe = corte + desce + 260 + i * passo, m = Math.min(1, 24 / sw);
+      e.className = 'mv sg'; e.style.cssText = `width:${sw + .6}px;height:10px;background:#ffc53d;border-radius:${canto(c, 5)}`; fx.appendChild(e);
+      an(e, [{opacity:0, transform:mv(P.x, y, .1, 1)}, {opacity:1, transform:mv(x0, y), offset:1}], {delay:T0, duration:360, easing:'cubic-bezier(.2,.8,.2,1)'});
+      an(e, [{transform:mv(x0, y), backgroundColor:'#ffc53d', borderRadius:canto(c, 5)}, {transform:mv(x1, y), backgroundColor:CORES[i], borderRadius:'5px'}], {delay:corte, duration:desce, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'forwards'});
+      an(e, [{opacity:1, transform:mv(x1, y)}, {opacity:1, transform:mv(d.x, d.y, m), offset:.88}, {opacity:0, transform:mv(d.x, d.y, m)}], {delay:sobe, duration:540, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
+      recebe(i, sobe + 450, false); });
+    const fim = corte + desce + 260 + (N - 1) * passo + 200;
+    an(n10, [{transform:'translateY(-7px)'}, {transform:'none'}], {delay:fim, duration:300, fill:'forwards'});
   }
-  if (k === 'b'){
-    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'wire'); fx.classList.add('tras'); fx.appendChild(s);
-    const per = N > 6 ? Math.ceil(N / 2) : N;
-    avs.forEach((a, i) => { const d = C(a), y0 = P.y - 20, y1 = d.y + d.w / 2 + 3, m = y0 - (y0 - y1) * .5, p = document.createElementNS(NS, 'path');
-      // na linha de cima o fio passa pelo vão entre os avatares de baixo
-      const cima = N > 6 && i < per, vx = d.x + (d.x < P.x ? 1 : -1) * (d.w / 2 + 4), baixo = cima ? C(avs[Math.min(N - 1, i + per)]).y + d.w / 2 + 10 : 0;
-      p.setAttribute('d', cima ? `M${P.x},${y0} C${P.x},${(y0 + baixo) / 2} ${vx},${(y0 + baixo) / 2} ${vx},${baixo} L${vx},${y1 + 14} Q${vx},${y1 + 5} ${d.x},${y1}` : `M${P.x},${y0} C${P.x},${m} ${d.x},${m} ${d.x},${y1}`);
-      p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--gold)'); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-linecap', 'round'); s.appendChild(p);
-      const q = p.cloneNode(); q.setAttribute('stroke-width', '4.5'); q.setAttribute('stroke', verde); s.appendChild(q);
-      const len = p.getTotalLength(), t = T0 + i * passo * .35;
-      p.style.strokeDasharray = `${len} ${len}`; q.style.strokeDasharray = `16 ${len + 20}`;
-      an(p, [{strokeDashoffset:len, opacity:0}, {strokeDashoffset:len * .9, opacity:.55, offset:.1}, {strokeDashoffset:0, opacity:.55}], {delay:t, duration:460, easing:'cubic-bezier(.4,0,.2,1)'});
-      an(q, [{strokeDashoffset:16, opacity:0}, {strokeDashoffset:0, opacity:1, offset:.08}, {strokeDashoffset:-len + 12, opacity:1, offset:.92}, {strokeDashoffset:-len + 8, opacity:0}], {delay:t + 440, duration:520, easing:'cubic-bezier(.4,0,.2,1)'});
-      an(p, [{opacity:.55}, {opacity:0}], {delay:t + 940, duration:300, fill:'forwards'});
-      recebe(i, t + 900); });
-    troca(T0 + 560);
+  if (k === 'e'){
+    // a barra nasce em volta do 10, se corta em partes com um 5 dentro e, ao subir, descobre o 5 que fica
+    const W = Math.min(R.width - 90, Math.max(120, N * 40)), sw = W / N, abre = Math.min(8, 46 / N), y = P.y, H = 40, corte = T0 + 520;
+    const n = document.createElement('b'); n.className = 'mv den'; n.textContent = '10'; const c10 = C(n10);
+    an(n10, [{opacity:1}, {opacity:0}], {delay:T0 + 60, duration:140});
+    avs.forEach((a, i) => { const e = document.createElement('i'), t5 = document.createElement('b'), c = ordem(i), d = C(bds[i]), x0 = P.x - W / 2 + (c + .5) * sw, x1 = x0 + (c - (N - 1) / 2) * abre, sobe = corte + 640 + i * passo, r = `${Math.min(12, sw / 2)}px`;
+      e.className = 'mv sg pt5'; e.style.cssText = `width:${sw + 1.5}px;height:${H}px;background:#ffc53d;border-radius:${canto(c, 12)}`; t5.className = 'pt5-n'; t5.style.fontSize = Math.min(26, sw * .9) + 'px'; t5.textContent = '5'; e.appendChild(t5); fx.appendChild(e);
+      an(e, [{opacity:0, transform:mv(P.x, y, .3, .7)}, {opacity:1, transform:mv(x0, y)}], {delay:T0, duration:360, easing:'cubic-bezier(.2,.8,.2,1)'});
+      an(e, [{transform:mv(x0, y), backgroundColor:'#ffc53d', borderRadius:canto(c, 12)}, {transform:mv(x1, y), backgroundColor:CORES[i], borderRadius:r}], {delay:corte, duration:320, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'forwards'});
+      an(t5, [{opacity:0, transform:'translateY(60%)'}, {opacity:1, transform:'none'}], {delay:corte + 130, duration:280, easing:'cubic-bezier(.2,1.2,.4,1)'});
+      const mx = 25 / (sw + .6), my = 15 / H;
+      an(e, [{opacity:1, transform:mv(x1, y), backgroundColor:CORES[i]}, {opacity:1, transform:mv(d.x, d.y, mx, my), backgroundColor:'#57e389', offset:.88}, {opacity:0, transform:mv(d.x, d.y, mx, my), backgroundColor:'#57e389'}], {delay:sobe, duration:540, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
+      an(t5, [{opacity:1}, {opacity:0}], {delay:sobe + 300, duration:160, fill:'forwards'});
+      recebe(i, sobe + 450, false); });
+    fx.appendChild(n);
+    an(n, [{opacity:0, transform:mv(c10.x - 14, y)}, {opacity:1, transform:mv(P.x, y)}], {delay:T0 + 60, duration:240});
+    an(n, [{opacity:1, transform:mv(P.x, y)}, {opacity:0, transform:mv(P.x, y - 12)}], {delay:corte - 30, duration:150, fill:'forwards'});
+    an(n5, [{opacity:0, transform:'scale(.9)'}, {opacity:1, transform:'none'}], {delay:corte + 700, duration:300});
+    an($('.cap-a', card), [{opacity:1}, {opacity:0}], {delay:corte, duration:180}); an($('.cap-b', card), [{opacity:0}, {opacity:1}], {delay:corte + 260, duration:260});
   }
   if (k === 'c'){
     const W = Math.min(R.width - 70, 270), sw = W / N, abre = Math.min(6, 40 / N), y = P.y + 4;
