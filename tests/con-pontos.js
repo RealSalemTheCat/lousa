@@ -17,7 +17,7 @@ const MESAS = (process.env.MESAS || '2,10').split(',').map(Number);
       if (process.env.FOTOS){ let i = 0; while (Date.now() - T0 < fim){ await H.waitForTimeout(60); await H.shot(`pts-${nm}-${String(i++).padStart(2, '0')}`, { x: 0, y: 50, width: H.viewportSize().width, height: 330 }); } }
       else await H.waitForTimeout(fim);
       const R = await H.evaluate(() => { const R = window.__pts; R.on = false; return R; });
-      const bad = [...Object.entries(R.cut).map(([k, v]) => `CORTA ${k} ${v}px`), ...(R.seen.pip && R.seen.cxcoin ? [] : ['FALTA ' + JSON.stringify(R.seen)]), ...Object.keys(R.out).map(k => 'FORA ' + k)];
+      const bad = [...Object.entries(R.cut).map(([k, v]) => `CORTA ${k} ${v}px`), ...(R.seen.cxpip && R.seen.cxcoin ? [] : ['FALTA ' + JSON.stringify(R.seen)]), ...Object.keys(R.out).map(k => 'FORA ' + k)];
       console.log(nm, JSON.stringify(R.seen), bad.length ? bad.join('; ') : 'ok'); bad.forEach(x => H.errs.push(nm + ': ' + x));
     }
   }
