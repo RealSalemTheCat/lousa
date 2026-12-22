@@ -161,6 +161,21 @@ fechavam todos os votos. O temporizador da cena anterior também podia avançar 
 4. **Feito.** `tests/lab.js` no `run-all.sh`.
 5. Falta o Ítalo conferir no celular.
 
+## 8. Super Senha: polimento (em andamento)
+
+Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, som e mesas de qualquer tamanho.
+
+1. **Feito, falta conferir no aparelho.** Ao encerrar a vez, sobrava a ponta das cartas acima da lista: a queda era medida pela altura da
+   carta, e em celular alto o palco é maior que isso. Agora vai até sair do palco (`SsStage.out`), também na carta anulada e no letreiro.
+   "Encerrada" não é mais cortada em celular estreito, e o resumo embaixo dela aparece no tema claro. `tests/ss-fim.js` confere.
+2. **Feito, falta conferir no aparelho (Firefox no Android).** Tela cheia na Carta na Testa: entra ao girar, onde o navegador deixa, ou no
+   primeiro toque em qualquer lugar da tela; o botão some quando já está em tela cheia. O navegador exige um toque, mesmo no app instalado,
+   e o modo de abertura `fullscreen` do app instalado tem defeito aberto no Firefox (bug 1902265), então o app não mudou de modo.
+3. **Escolhas feitas, em implementação** (`mockups/super-senha-polimento.html`): contestação do saco preto em tela inteira, Fim da vez com a trilha,
+   tempo com relógio e rastro de luz, quem dá a dica em forma de conversa. Falta escolher onde entra cada animação do sorteio das equipes.
+4. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
+   chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
