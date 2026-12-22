@@ -120,7 +120,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    bolhas no lugar do confete, revisão das classes e mesas de qualquer tamanho. Mockup: `mockups/adedonha-fluxo.html`.
 4. **Feito na v151 (o dono conferiu o Segue o Fluxo; a Adedonha, só em parte).** Celular e Telão, nos dois temas, com mesas de 2, 5, 11 e 16.
    Retorno do dono: Segue o Fluxo aprovado (é o padrão de acabamento para os outros jogos). Respostas iguais da Adedonha: no
-   lugar do "–5" que caía, a moeda do 10 racha em uma fatia por pessoa (pronto, **esperando o ok do dono**).
+   lugar do "–5" que caía, a moeda do 10 racha em uma fatia por pessoa (feito na v156, aprovado pelo dono; falta ele conferir ritmo e som no celular).
 5. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)
