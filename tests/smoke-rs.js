@@ -28,7 +28,8 @@ async function play(H, tag, nBots, cfg){
     if (process.env.RSDBG && ph === 'deal' && ++global.__dc === 25) console.log('DEAL', await H.ev('JSON.stringify(G.deal)'), await H.ev('JSON.stringify(G.order)'), await H.ev('NET.roster.map(r=>r.id+":"+r.st).join()'));
     if (process.env.RSDBG) console.log('ph', ph, await H.ev('G.step+":"+G.ri+":"+G.rp'));
     if (ph === 'step'){
-      const dr = await H.ev('G.step % 2 === 1'), done = await H.ev('!!G.done[myId()]');
+      // uma leitura só: em duas, o passo podia virar no meio e o teste esperava a tela errada
+      const [dr, done] = await H.ev('[G.step % 2 === 1, !!G.done[myId()]]');
       if (!done){
         if (dr){
           await H.waitForSelector('#rsBanner'); await H.waitForTimeout(500); const box = await H.locator('#drawCv').boundingBox();
