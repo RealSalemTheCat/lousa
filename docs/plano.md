@@ -155,7 +155,8 @@ fechavam todos os votos. O temporizador da cena anterior também podia avançar 
 3. **Feito.** Cenas que faltavam: STOP!, votação, bônus, já usada e placar (Adedonha); fim de jogo (Fluxo); dados, cartas e placar
    (Conexões); escolha do caderno, pontos e placar (Rabisco).
 4. **Feito.** `tests/lab.js` no `run-all.sh`.
-5. Falta o Ítalo conferir no celular.
+5. **Feito (v161).** Super Senha: cenas "Quem dá a dica", "Ganhar tempo", "Perder tempo" e "Encerrar a vez".
+6. Falta o Ítalo conferir no celular.
 
 ## 5. Pendências antigas
 
