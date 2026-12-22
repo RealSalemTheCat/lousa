@@ -6707,6 +6707,7 @@ function hostMsg(pe, m){
     if (!pe.relay && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
     if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
     if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
+    if (G && G.mode === 'senha' && (G.pl || []).indexOf(pe.card.id) < 0){ ssLateIn(pe.card.id); if (G.pl.includes(pe.card.id)) gPush(); }
     if (G) pe.send({k:'gs', g:G});
     if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
     return;
@@ -10130,7 +10131,7 @@ const SS_DEF = {mode:'nt', preset:'classic', where:'head', look:'pile', room:'of
   src:['app', 'dic'], diff:[1, 2], cats:[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
   bagN:3, bagEnd:'all', bagT:90, bagDup:'join', bagEmpty:'fill', judge:'vote', bagPen:1,
   enc:false, encWho:'last', encN:2, encWhere:'first', encSkip:'no', encPts:2, encLost:1,
-  norep:true, tick:true, lrN:8, lrTime:60, lrBonus:2,
+  norep:true, banM:true, tick:true, lrN:8, lrTime:60, lrBonus:2,
   car:175, par:200, fit:'std', fmul:100};   // carta e letreiro (v137): forma em centésimos (1,75 : 1), letra padrão ou enchendo, ajuste fino em %
 /* ícones próprios do modo (traço, 24×24) */
 const SS_I = {phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', tv:'<rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/>',
@@ -10194,7 +10195,16 @@ function ssCatsFix(sv){
   return [...on].sort((a, b) => a - b);
 }
 /* quantas palavras do banco entram com a escolha de agora (fontes, dificuldades, categorias) */
-function ssBankFit(c){ if (!SSB) return null; const src = c.src, cats = new Set(c.cats), dif = new Set(c.diff); return SSB.filter(x => src.includes(x.s) && cats.has(x.c) && dif.has(x.d)); }
+function ssBankFit(c){ if (!SSB) return null; const src = c.src, cats = new Set(c.cats), dif = new Set(c.diff); const ban = ssBanSet(); return SSB.filter(x => src.includes(x.s) && cats.has(x.c) && dif.has(x.d) && !ban.has(normT(x.w))); }
+/* palavras banidas: a lista mora no aparelho do anfitrião e vale para todas as salas que ele abrir. {w, c: categoria, q: 'm' mesa | 'h' anfitrião, at} */
+const ssBans = () => (S.g.ssBan || (S.g.ssBan = []));
+const ssBanSet = () => new Set(NET.role === 'host' || !NET.role ? ssBans().map(x => normT(x.w)) : []);
+/* só palavra do banco: a do saco preto e a da encomenda ninguém sorteia */
+const ssCanBan = e => e.s !== 'bag' && e.s !== 'enc';
+const ssBanVoters = () => ssPl().filter(ssHasDev), ssBanNeed = () => Math.floor(ssBanVoters().length / 2) + 1;
+/* G.ban[palavra] = {v: quem marcou, q: quem baniu ('m' | 'h' | ''), at} */
+function ssBanDo(e, q){ const k = normT(e.w), b = G.ban[k], L = ssBans(); b.q = q; b.at = hostNow(); if (!L.some(x => normT(x.w) === k)) L.unshift({w: e.w, c: (SS_CATS[e.c] || [])[1] || '', q, at: Date.now()}); save();
+  SSD.deck = SSD.deck.filter(x => !ssCanBan(x) || normT(x.w) !== k); ssSaveDeck(); }
 
 /* ---------- baralho do anfitrião (fora de G: ninguém vê as palavras que ainda não saíram) ---------- */
 const SSD = {gid:'', deck:[], n:0};
@@ -10335,6 +10345,8 @@ function ssPickDev(sp){
 }
 
 /* ---------- começar a partida ---------- */
+/* quem entra na sala com o saco ou as equipes abertos também joga: vai para "Na mesa" */
+function ssLateIn(id){ if (!G || G.mode !== 'senha' || G.cfg.room !== 'on' || !G.pl || G.pl.includes(id)) return; if (G.phase === 'teams' || (G.phase === 'bag' && !G.bagShut)) G.pl.push(id); }
 function ssStartPlayers(){
   const c = G.cfg, ids = [];
   if (c.room === 'on') gPlayers().forEach(r => ids.push(r.id));
@@ -10350,7 +10362,7 @@ function ssBegin(){
   if (c.src.some(s => s !== 'bag') && !SSB){ toast('Carregando as palavras… toque de novo'); ssBank().then(() => renderMode()); return false; }
   if (c.src.some(s => s !== 'bag') && !(ssBankFit(c) || []).length && !c.src.includes('bag')){ toast('Nenhuma palavra com essa escolha: marque mais categorias ou dificuldades'); return false; }
   saveModeRules();
-  G.hist = []; G.adj = {}; G.round = 0; G.rd = 0; G.bag = {}; G.bagOk = {}; G.enc = {}; G.encDone = []; G.tn = null; G.vz = null; G.teams = []; G.v0 = 0; G.stats = {};
+  G.hist = []; G.adj = {}; G.round = 0; G.rd = 0; G.bag = {}; G.bagOk = {}; G.enc = {}; G.encDone = []; G.tn = null; G.vz = null; G.teams = []; G.v0 = 0; G.stats = {}; G.ban = {};
   SSD.gid = G.gid; SSD.deck = []; SSD.n = 0; MV.ssReset = false;
   if (c.src.includes('bag')){ G.phase = 'bag'; G.bagT0 = hostNow(); if (c.bagEnd === 't') G.bagTEnd = hostNow() + c.bagT * 1000; ssBagTimer(); return true; }
   return ssAfterBag();
@@ -10463,7 +10475,7 @@ function ssShouldEnd(){
 function ssAfterScore(){
   const c = G.cfg;
   if (G.scoreEnd){ ssFinish(); return; }
-  if (c.rounds && c.rSame && !SSD.deck.length){ G.rd = (G.rd || 0) + 1; SSD.deck = ssShuffle(G.hist.flatMap(h => h.cards).filter(e => e.s !== 'enc' && (e.r === 'o' || e.r === 'f' || e.r === 's')).filter((e, i, a) => a.findIndex(x => normT(x.w) === normT(e.w)) === i).map(e => ssCard(e.w, {c: e.c, d: e.d, s: e.s, by: e.by}))); ssSaveDeck(); }
+  if (c.rounds && c.rSame && !SSD.deck.length){ G.rd = (G.rd || 0) + 1; SSD.deck = ssShuffle(G.hist.flatMap(h => h.cards).filter(e => e.s !== 'enc' && (e.r === 'o' || e.r === 'f' || e.r === 's') && !(ssCanBan(e) && ssBanSet().has(normT(e.w)))).filter((e, i, a) => a.findIndex(x => normT(x.w) === normT(e.w)) === i).map(e => ssCard(e.w, {c: e.c, d: e.d, s: e.s, by: e.by}))); ssSaveDeck(); }
   if (c.enc && c.fmt === 'teams' && !c.rounds){ const e = ssEncPair(); if (e){ G.encW = {from: e.from, to: e.to, w: [], who: null}; G.phase = 'enc'; return; } }
   ssNextPass();
 }
@@ -10495,7 +10507,7 @@ function ssCfgOk(k, v){
   const R = SS_R;
   if (E[k]) return E[k].includes(String(v)) ? String(v) : undefined;
   if (R[k]){ const n = +v; return isFinite(n) ? Math.max(R[k][0], Math.min(R[k][1], Math.round(n))) : undefined; }
-  if (['tBonus', 'giverPts', 'tiltTaps', 'vib', 'rounds', 'rSame', 'enc', 'norep', 'tick'].includes(k)) return !!v;
+  if (['tBonus', 'giverPts', 'tiltTaps', 'vib', 'rounds', 'rSame', 'enc', 'norep', 'tick', 'banM'].includes(k)) return !!v;
   if (k === 'src') return Array.isArray(v) && v.length ? v.filter(x => ['app', 'dic', 'bag'].includes(x)) : undefined;
   if (k === 'diff') return Array.isArray(v) && v.length ? v.map(Number).filter(x => x >= 1 && x <= 3) : undefined;
   if (k === 'cats') return Array.isArray(v) && v.length ? v.map(Number).filter(x => x >= 0 && x < SS_CATS.length) : undefined;
@@ -10543,7 +10555,14 @@ function ssAct(from, a, host){
     if (tn.st === 'go') ssWatch();
   }
   else if (a.t === 'ssEndTurn' && host && G.phase === 'play' && tn && tn.st === 'go'){ ssStop('host'); return; }
+  else if (a.t === 'ssFix' && G.phase === 'score'){   // corrigir uma vez antiga, no placar
+    const h = host && G.hist[a.h], e = h && h.cards[a.i]; if (!e || e.r === 'm' || !['o', 's', 'f'].includes(a.r)) return; e.r = a.r; e.fixed = 1; ssSyncTotals(); G.scoreEnd = ssShouldEnd(); }
   else if (a.t === 'ssFix' && G.phase === 'vez' && G.vz){ const h = G.hist[G.vz.h]; if (!h || !(host || from === h.dev)) return; const e = h.cards[a.i]; if (!e || !['o', 's', 'f'].includes(a.r)) return; e.r = a.r; e.fixed = 1; ssSyncTotals(); }
+  else if (a.t === 'ssBan' && (G.phase === 'vez' || G.phase === 'score')){   // marcar para banir; o toque do anfitrião já bane (e desfaz)
+    const h = G.hist[a.h], e = h && h.cards[a.i]; if (!e || !ssCanBan(e) || !(host || (c.banM !== false && ssBanVoters().includes(from)))) return;
+    const k = normT(e.w), b = (G.ban || (G.ban = {}))[k] || (G.ban[k] = {v: [], q: '', at: 0});
+    if (host){ if (a.v) { if (!b.q) ssBanDo(e, 'h'); } else { b.q = ''; b.v = []; S.g.ssBan = ssBans().filter(x => normT(x.w) !== k); save(); } }
+    else { if (b.q) return; b.v = b.v.filter(x => x !== from); if (a.v) b.v.push(from); if (b.v.length >= ssBanNeed()) ssBanDo(e, 'm'); } }
   else if (a.t === 'ssContest' && G.phase === 'vez' && G.vz && !G.vz.vote && c.judge !== 'no'){
     const h = G.hist[G.vz.h], e = h && h.cards[a.i]; if (!e || e.r === 'o' || (e.s !== 'bag' && e.s !== 'enc') || e.judged) return;
     const writers = e.s === 'bag' ? (e.by || []) : ssKMem(e.by);
@@ -10563,7 +10582,7 @@ function ssAct(from, a, host){
   else if (a.t === 'ssEncSend' && G.phase === 'enc' && G.encW){ const e = G.encW; if (!(host || ssKMem(e.from).includes(from)) || !e.w.length) return; G.enc[e.to] = {from: e.from, w: e.w.slice()}; G.encDone.push(e.from); G.encW = null; G.encSent = {from: e.from, to: e.to, n: e.w.length, at: hostNow()}; ssNextPass(); }
   else if (a.t === 'ssEncSkip' && host && G.phase === 'enc'){ G.encW = null; ssNextPass(); }
   else if (a.t === 'ssEndNow' && host && G.phase !== 'setup' && G.phase !== 'end'){ if (G.tn && G.phase === 'play'){ G.tn.st = 'end'; ssClose(); } G.tn = null; ssFinish(); }
-  else if (a.t === 'again' && host && G.phase === 'end'){ G.phase = 'setup'; G.round = 0; G.hist = []; G.adj = {}; G.totals = {}; G.tn = null; G.vz = null; G.teams = []; G.plog = []; G.gid = uid().slice(0, 6); G.stats = {}; G.fast = null; G.duo = null; G.cruel = null; }
+  else if (a.t === 'again' && host && G.phase === 'end'){ G.phase = 'setup'; G.round = 0; G.hist = []; G.adj = {}; G.totals = {}; G.tn = null; G.vz = null; G.teams = []; G.plog = []; G.gid = uid().slice(0, 6); G.stats = {}; G.ban = {}; G.fast = null; G.duo = null; G.cruel = null; }
   else if (a.t === 'ssReset' && host && G.phase === 'setup'){ S.g.ssUsed = []; save(); }
   else return;
   gPush();
@@ -10946,7 +10965,7 @@ function ssPlayHTML(kind){
     <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk">0:00</div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-zones"><span class="z-s">${ssI('skip', 2.4)}<em>Pular</em></span><span class="z-o"><em>Acertou</em>${ssI('ok', 2.6)}</span></div>
     ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div></div>`;
-  if (kind === 'ctl') return `<div class="ss-ctlw"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk">0:00</div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
+  if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk">0:00</div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
     <div class="ss-kp"><button class="ss-kb ss-kb-fo press" data-ssk="f">${ssI('foul', 2.4)}<b>Anular</b></button><button class="ss-kb ss-kb-ok press" data-ssk="o">${ssI('ok', 2.8)}<b>Acertou</b></button>
       <button class="ss-kb ss-kb-sk press" data-ssk="s">${ssI('skip', 2.4)}<b>Pular</b><small></small></button>
@@ -11008,8 +11027,8 @@ function ssPlayTick(){
 /* Rajada: a lista da vez (no controle e no telão) */
 function ssLrListHTML(tn, v, open){
   const last = {}; v.done.forEach(x => last[x.i] = x.r); const cur = v.Q[0], ok = v.done.filter(x => x.r === 'o').length;
-  return `<h6><span>Lista da vez</span><span>${ok} de ${tn.q.length}</span></h6><div class="ss-lrg">${tn.q.map((o, i) => { const r = last[i], isCur = i === cur && open && tn.st === 'go';
-    const st = r === 'o' ? 'o' : r === 'f' ? 'f' : r === 's' ? 's' : ''; return `<div class="ss-lri ${isCur ? 'cur' : st}"><span class="n">${r === 'o' ? ssI('ok', 3) : r === 'f' ? ssI('foul', 2.6) : i + 1}</span><span class="w">${open || tn.st !== 'go' ? esc(o.w) : '•••'}</span></div>`; }).join('')}</div>`;
+  return `<h6><span>Lista da vez</span><span>${ok} de ${tn.q.length}</span></h6><div class="ss-lrg" style="--ss-lr:${Math.ceil(tn.q.length / 2)}">${tn.q.map((o, i) => { const r = last[i], isCur = i === cur && open && tn.st === 'go';
+    const st = r === 'o' ? 'o' : r === 'f' ? 'f' : r === 's' ? 's' : ''; return `<div class="ss-lri ${isCur ? 'cur' : st}"><span class="n">${r === 'o' ? ssI('ok', 3) : r === 'f' ? ssI('foul', 2.6) : i + 1}</span><span class="w ${o.w.length > 12 ? 'lg' : ''}">${open || tn.st !== 'go' ? esc(o.w) : '•••'}</span></div>`; }).join('')}</div>`;
 }
 
 /* ---------- marcar (só no aparelho de quem marca) ---------- */
@@ -11267,6 +11286,7 @@ function ssSetupHTML(){
         + ssRow('Pular encomenda', ssSeg('encSkip', [['no', 'Não pode'], ['yes', 'Pode']], c.encSkip), 1) + ssDesc(c.encSkip === 'no' ? 'Quem recebe tem que acertar ou anular; o tempo continua correndo.' : 'Pulada conta como perdida e não volta.')
         + ssRow('Encomenda acertada vale', ssStep('encPts')) + ssRow('Perdida dá a quem mandou', ssStep('encLost'), 0, 'pulada, anulada ou sem tempo') : ''))}
     ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep')) + (c.norep ? ssRow('Já saíram neste aparelho', `<b class="ss-num">${used.toLocaleString('pt-BR')}</b>`) + `<div class="mrow ss-btns"><button class="nbtn press" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></div>` : ''))}
+    ${ssSec('Palavras banidas', ssRow('A mesa também pode banir', ssTg('banM'), 0, 'O anfitrião sempre pode') + ssRow('Banidas até agora', `<span class="ss-bnr"><b class="ss-num">${ssBans().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="bans">Gerenciar</button></span>`))}
     ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick')))}
     <div class="ss-est"><span>${est[0]}</span><b>${est[1]}</b></div>
     </div><div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-ss="start">${bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
@@ -11342,7 +11362,7 @@ function ssTeamsHTML(){
   const host = NET.role === 'host', d = G.draw, run = d.st === 'run';
   return `${mHead('Equipes', d.st === 'hand' ? 'montar à mão · arraste' : run ? 'sorteando…' : d.st === 'done' ? 'prontas · arraste para trocar' : 'sorteio')}<div class="mb ss-drawm">
     ${ssDrawBoxHTML()}
-    ${host ? `<p class="mdesc ss-dnote">${d.st === 'hand' ? 'Arraste cada jogador para uma equipe.' : 'Depois do sorteio, arraste para trocar alguém de equipe.'}</p>` : ''}
+    ${host ? `<p class="mdesc ss-dnote">${d.st === 'hand' ? 'Arraste cada jogador para uma equipe.' : 'Arraste para trocar alguém de equipe.'}</p>` : ''}
     </div><div class="mf">${host ? (run ? `<button class="nbtn press" data-ss="drawskip">Pular a animação</button>` :
       d.st === 'done' || d.st === 'hand' ? `<button class="nbtn press" data-ss="drawgo" data-v="${G.cfg.tdraw}" data-redo="1">${d.st === 'hand' ? 'Sortear' : 'Refazer'}</button><button class="nbtn pri press" data-ss="teamsok">Começar</button>`
       : `<button class="nbtn press" data-ss="drawgo" data-v="${G.cfg.tdraw === 'one' ? 'all' : 'one'}">${G.cfg.tdraw === 'one' ? 'Tudo de vez' : 'Um por um'}</button><button class="nbtn pri press" data-ss="drawgo" data-v="${G.cfg.tdraw}">Sortear</button>`)
@@ -11364,7 +11384,7 @@ function ssDrawAnim(root){
 function ssMoveDv(box, id, t, arc){
   const el = box.querySelector(`[data-dv="${CSS.escape(id)}"]`), dest = t < 0 ? box.querySelector('.ss-dpool .ss-din') : box.querySelector(`.ss-tbox[data-ssdrop="${t}"] .ss-din`); if (!el || !dest || el.parentElement === dest) return;
   const a = el.getBoundingClientRect(), sibs = [...box.querySelectorAll('.ss-dv')].filter(x => x !== el), before = new Map(sibs.map(x => [x, x.getBoundingClientRect()]));
-  dest.append(el); el.style.zIndex = 30; const b = el.getBoundingClientRect(), k = (b.width / el.offsetWidth) || 1, dx = (a.left - b.left) / k, dy = (a.top - b.top) / k; // no telão a cena pode estar reduzida
+  dest.append(el); const pl = box.querySelector('.ss-dpool'); pl.classList.toggle('nil', !pl.querySelector('.ss-dv') && G.draw.st !== 'run'); el.style.zIndex = 30; const b = el.getBoundingClientRect(), k = (b.width / el.offsetWidth) || 1, dx = (a.left - b.left) / k, dy = (a.top - b.top) / k; // no telão a cena pode estar reduzida
   el.animate(arc ? [{transform:`translate(${dx}px,${dy}px) scale(1.15)`, easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:`translate(${dx * .45}px,${dy * .45 - 46}px) scale(1.3)`, offset:.45, easing:'cubic-bezier(.5,0,.6,1)'}, {transform:'translate(0,-4px) scale(.92)', offset:.82, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'none'}]
     : [{transform:`translate(${dx}px,${dy}px)`, easing:'cubic-bezier(.34,1.25,.64,1)'}, {transform:'none'}], {duration: arc ? 760 : 520}).onfinish = () => { el.style.zIndex = ''; };
   sibs.forEach(x => { const p = before.get(x), q = x.getBoundingClientRect(), ex = (p.left - q.left) / k, ey = (p.top - q.top) / k; if (Math.abs(ex) + Math.abs(ey) > .5) x.animate([{transform:`translate(${ex}px,${ey}px)`, easing:'cubic-bezier(.34,1.25,.64,1)'}, {transform:'none'}], {duration:520}); });
@@ -11373,16 +11393,21 @@ function ssMoveDv(box, id, t, arc){
 }
 /* arrastar (anfitrião): leva qualquer um para outra equipe ou de volta para a mesa */
 let ssDG = null;
-document.addEventListener('pointerdown', e => { const dv = e.target.closest('.mode .ss-draw .ss-dv'); if (!dv || NET.role !== 'host' || !G || G.mode !== 'senha' || G.phase !== 'teams' || G.draw.st === 'run') return; ssDG = {dv, x: e.clientX, y: e.clientY, on: false}; });
-addEventListener('pointermove', e => { if (!ssDG) return; const D = ssDG;
-  if (!D.on){ if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 6) return; D.on = true; D.g = document.createElement('div'); D.g.className = 'ss-dghost'; D.g.innerHTML = D.dv.innerHTML; document.body.append(D.g); D.dv.classList.add('lift'); ssSnd('tick'); }
+document.addEventListener('pointerdown', e => { const dv = e.target.closest('.mode .ss-draw .ss-dv'); if (!dv || NET.role !== 'host' || !G || G.mode !== 'senha' || G.phase !== 'teams' || G.draw.st === 'run') return; if (ssDG && ssDG.on) return; ssDG = {dv, pid: e.pointerId, x: e.clientX, y: e.clientY, on: false}; });
+/* perto da borda de cima ou de baixo, a lista anda sozinha (mesa grande não cabe inteira) */
+function ssDGScroll(){ const D = ssDG; if (!D || !D.on) return; const m = modeEl.querySelector('.ss-drawm'); if (m){ const r = m.getBoundingClientRect(), z = 56, v = D.cy < r.top + z ? -(r.top + z - D.cy) : D.cy > r.bottom - z ? D.cy - r.bottom + z : 0; if (v){ m.scrollTop += Math.max(-14, Math.min(14, v / 4)); ssDGOver(D); } } requestAnimationFrame(ssDGScroll); }
+function ssDGOver(D){ const over = document.elementsFromPoint(D.cx, D.cy).map(x => x.closest && x.closest('[data-ssdrop]')).find(Boolean) || null;
+  document.querySelectorAll('.ss-draw .dov').forEach(b => b !== over && b.classList.remove('dov'));
+  if (over && !over.classList.contains('dov')){ over.classList.add('dov'); ssSnd('tick', .5); } D.over = over; }
+function ssDGEnd(){ const D = ssDG; ssDG = null; if (!D || !D.on) return null; document.querySelectorAll('.ss-draw .dov').forEach(b => b.classList.remove('dov')); document.querySelectorAll('.ss-dv.lift').forEach(b => b.classList.remove('lift')); D.g.remove(); return D; }
+addEventListener('pointercancel', e => { if (ssDG && ssDG.pid === e.pointerId) ssDGEnd(); });
+addEventListener('pointermove', e => { if (!ssDG || e.pointerId !== ssDG.pid) return; const D = ssDG; D.cx = e.clientX; D.cy = e.clientY;
+  if (!D.on){ if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 6) return; D.on = true; D.g = document.createElement('div'); D.g.className = 'ss-dghost'; D.g.innerHTML = D.dv.innerHTML; document.body.append(D.g); D.dv.classList.add('lift'); ssSnd('tick'); requestAnimationFrame(ssDGScroll); }
   e.preventDefault(); D.g.style.left = e.clientX + 'px'; D.g.style.top = e.clientY + 'px';
-  const over = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('[data-ssdrop]')).find(Boolean) || null;
-  document.querySelectorAll('.ss-tbox.dov').forEach(b => b !== over && b.classList.remove('dov'));
-  if (over && over.classList.contains('ss-tbox') && !over.classList.contains('dov')){ over.classList.add('dov'); ssSnd('tick', .5); } D.over = over; }, {passive:false});
-addEventListener('pointerup', () => { if (!ssDG) return; const D = ssDG; ssDG = null; if (!D.on) return; D.dv.classList.remove('lift'); document.querySelectorAll('.ss-tbox.dov').forEach(b => b.classList.remove('dov')); D.g.remove();
+  ssDGOver(D); }, {passive:false});
+addEventListener('pointerup', e => { if (!ssDG || e.pointerId !== ssDG.pid) return; const D = ssDGEnd(); if (!D) return;
   if (!D.over) return; const t = +D.over.dataset.ssdrop, id = D.dv.dataset.dv; if (t === ssTeamOf(id) || (t === -1 && ssTeamOf(id) < 0)) return;
-  const box = D.dv.closest('.ss-draw'); if (box) ssMoveDv(box, id, t, false); ssSnd('land'); act({t:'ssTeam', id, to: t}); });
+  const box = modeEl.querySelector('.ss-draw'); if (box) ssMoveDv(box, id, t, false); ssSnd('land'); act({t:'ssTeam', id, to: t}); });
 
 /* ---------- antessala: antes de cada vez, quem vai para onde ---------- */
 function ssFlowHTML(tn, sz, tv){
@@ -11409,17 +11434,56 @@ function ssPrepHTML(){
 
 /* ---------- fim da vez: conferência e contestação ---------- */
 const SS_RI = {o:0, s:1, f:2};
+/* uma palavra jogada, com o certo, pulou e anulada (ou o botão de banir). act = botão extra da linha; hv = índice da vez */
+function ssWrHTML(e, i, canFix, act, hv){
+  const sp = !ssCanBan(e), b = !sp && G.ban && G.ban[normT(e.w)], host = NET.role === 'host', on = MV.ssBan && !sp, mine = b && b.v.includes(myId());
+  const meta = sp ? `<span class="ss-wm">${ssI(e.s === 'bag' ? 'bag' : 'gift', 2.2)}${e.s === 'bag' ? 'Saco preto' : 'Encomenda da ' + esc(ssKName(e.by))}${(MV.ssBan ? '' : act) || (e.judged ? `<b class="ss-vd ${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</b>` : '')}</span>`
+    : b && b.q ? `<span class="ss-wm">${b.q === 'h' ? 'Banida pelo anfitrião' : 'Banida pela mesa'}</span>` : b && b.v.length ? `<span class="ss-wm"><span class="ss-bnv">${b.v.slice(0, 5).map(id => avChip(id)).join('')}</span>${b.v.length > 5 ? `<b class="ss-bnm">+${b.v.length - 5}</b>` : ''}${b.v.length} de ${ssBanNeed()} votos</span>` : '';
+  const ctl = on ? b && b.q ? `<span class="ss-bnst" data-at="${b.at}">Banida</span>${host ? `<button class="lnk ss-bnu press" data-ss="ban" data-h="${hv}" data-i="${i}" data-v="0">Desfazer</button>` : ''}`
+      : `<button class="ss-bnb press" data-ss="ban" data-h="${hv}" data-i="${i}" data-v="${mine ? 0 : 1}" aria-pressed="${!!mine}" aria-label="Banir ${esc(e.w)}">${ssI('foul', 2.4)}</button>`
+    : MV.ssBan ? '' : e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', 's', 'f'].map(r => `<button class="press" data-ss="fix" data-h="${hv}" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6)}</button>`).join('')}</div>`;
+  return `<div class="ss-wr ${sp ? 'sp' : ''}" data-k="w${hv}-${i}"><div class="ss-wrow"><div class="ss-wcol"><span class="ss-w ${e.x || (b && b.q) ? 'x' : ''}">${esc(e.w)}</span>${meta}</div>${ctl}</div></div>`;
+}
+/* título de seção com o atalho de banir. O anfitrião sempre pode; a mesa, se a regra deixar */
+function ssBanHead(t, cards){
+  const host = NET.role === 'host', can = cards.some(ssCanBan) && (host || (G.cfg.banM !== false && ssBanVoters().includes(myId())));
+  return `<div class="mgt ss-bnhd">${t}${can ? `<button class="lnk ss-bnk press" data-ss="banmode">${MV.ssBan ? 'Pronto' : 'Banir palavra'}</button>` : ''}</div>`;
+}
+const ssBanNote = () => ssDesc(NET.role === 'host' ? `Toque na palavra que não deve sair nunca mais neste aparelho.${G.cfg.banM !== false ? ` A mesa também vota: com ${ssBanNeed()} de ${ssBanVoters().length}, ela é banida.` : ''}` : `Marque o que não deve sair nunca mais. Com ${ssBanNeed()} de ${ssBanVoters().length} votos, a palavra é banida.`);
+/* carimbo "Banida", só para a que acabou de ser banida */
+function ssBanFx(root){ root.querySelectorAll('.ss-bnst').forEach(x => { const at = +x.dataset.at; if (x._f || hostNow() - at > 900 + netSlack() || (MV.ssBnF || (MV.ssBnF = {}))[at]) return; x._f = MV.ssBnF[at] = 1;
+  x.animate([{opacity:0, transform:'rotate(-14deg) scale(2.4)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'rotate(-5deg) scale(.94)', offset:.6}, {opacity:1, transform:'rotate(-7deg)'}], {duration:360});
+  setTimeout(() => { if (!x.isConnected) return; ssSnd('hit', .6); ssSparks(x, [ssNo(), '#fff'], x.closest('.ss-wrow'), 12, 46); }, 210); }); }
+/* janela "Palavras banidas" (só o anfitrião: a lista é do aparelho dele) */
+function ssBanClose(){ const el = $('#ssBn'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); el.querySelector('.ss-lkbg').animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'});
+  el.querySelector('.ss-lkwin').animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(12px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); if (G && G.mode === 'senha'){ MV.lastHtml = ''; renderMode(); } }
+function ssBanOpen(){
+  const old = $('#ssBn'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'ssBn'; el.className = 'ss-lk';
+  el.innerHTML = `<div class="ss-lkbg"></div><div class="ss-lkwin ss-bnwin" role="dialog" aria-modal="true" aria-label="Palavras banidas"><div class="ss-lkhd"><b class="ss-lkt">Palavras banidas</b><button class="ss-lkx press" data-bn="close" aria-label="Fechar">${ssI('x', 2.4)}</button></div>
+    <div class="ss-bnsr"><input class="ss-bnin" type="search" placeholder="Buscar palavra" aria-label="Buscar palavra" autocomplete="off"></div><div class="ss-lkbd ss-bnbd"><p class="ss-bnn" aria-live="polite"></p><div class="ss-bnl"></div></div>
+    <div class="ss-lkft"><button class="lnk press" data-bn="all">Devolver todas</button><button class="nbtn pri press" data-bn="close">Pronto</button></div></div>`;
+  document.body.append(el); const L = el.querySelector('.ss-bnl'), inp = el.querySelector('input'), note = el.querySelector('.ss-bnn');
+  const D = at => { const d = new Date(at); return d.toLocaleDateString('pt-BR', {day:'numeric', month:'short'}).replace(' de ', ' ').replace('.', ''); };
+  const draw = () => { const q = normT(inp.value), A = ssBans(), F = A.filter(x => !q || normT(x.w).includes(q));
+    note.textContent = !A.length ? 'Nenhuma palavra banida. No fim de cada vez, toque em "Banir palavra" para tirar uma do jogo.' : q && !F.length ? 'Nenhuma palavra banida com esse nome.' : `${ssPl2(A.length, 'palavra não é sorteada', 'palavras não são sorteadas')} neste aparelho.`;
+    el.querySelector('[data-bn="all"]').hidden = !A.length; el.querySelector('.ss-bnsr').hidden = A.length < 6 && !q;
+    L.innerHTML = F.map(x => `<div class="ss-bnrow" data-w="${esc(normT(x.w))}"><span class="ss-wcol"><b class="ss-w">${esc(x.w)}</b><small class="ss-bns">${[x.c, x.q === 'h' ? 'pelo anfitrião' : 'pela mesa', D(x.at)].filter(Boolean).map(esc).join(' · ')}</small></span><button class="nbtn press ss-bng" data-bn="back">Devolver</button></div>`).join(''); };
+  const back = ks => { S.g.ssBan = ssBans().filter(x => !ks.includes(normT(x.w))); if (G && G.ban) ks.forEach(k => { if (G.ban[k]){ G.ban[k].q = ''; G.ban[k].v = []; } }); save(); };
+  draw(); inp.oninput = draw;
+  el.addEventListener('click', e => { const t = e.target, b = t.closest('[data-bn]'), a = b && b.dataset.bn; if (t.classList.contains('ss-lkbg') || a === 'close'){ ssBanClose(); return; }
+    if (a === 'back'){ const r = b.closest('.ss-bnrow'); if (r._go) return; r._go = 1; b.disabled = true; back([r.dataset.w]); ssSnd('pop'); const h = r.offsetHeight + 'px'; r.animate([{height:h, minHeight:'0px', opacity:1, transform:'none'}, {height:h, minHeight:'0px', opacity:0, transform:'translateX(40%)', offset:.5}, {height:'0px', minHeight:'0px', paddingTop:0, paddingBottom:0, opacity:0, transform:'translateX(40%)'}], {duration:380, fill:'forwards', easing:'ease-in-out'}).onfinish = draw; }
+    if (a === 'all') confirmBox({title:'Devolver todas?', text:`${ssPl2(ssBans().length, 'palavra volta', 'palavras voltam')} a poder sair.`, ok:'Devolver', no:'Voltar', warn:true, onOk: () => { back(ssBans().map(x => normT(x.w))); draw(); }}); });
+  el._key = e => { if (e.key === 'Escape' && !$('#cfm')) ssBanClose(); }; addEventListener('keydown', el._key);
+  el.querySelector('.ss-lkbg').animate([{opacity:0}, {opacity:1}], {duration:200}); el.querySelector('.ss-lkwin').animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
+}
 function ssVezHTML(){
   const h = G.hist[G.vz.h], c = G.cfg, host = NET.role === 'host', me = myId(), canFix = host || me === h.dev, vt = G.vz.vote;
-  const row = (e, i) => { const sp = e.s === 'bag' || e.s === 'enc', canCt = sp && e.r !== 'o' && !e.judged && c.judge !== 'no' && !vt && e.r !== 'm';
-    const meta = sp ? `<span class="ss-wm">${ssI(e.s === 'bag' ? 'bag' : 'gift', 2.2)}${e.s === 'bag' ? 'Saco preto' : 'Encomenda da ' + esc(ssKName(e.by))}${canCt ? '<button class="lnk ss-ct press" data-ss="contest" data-i="' + i + '">Contestar</button>' : e.judged ? `<b class="ss-vd ${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</b>` : ''}</span>` : '';
-    return `<div class="ss-wr ${sp ? 'sp' : ''}" data-k="w${i}"><div class="ss-wrow"><div class="ss-wcol"><span class="ss-w ${e.x ? 'x' : ''}">${esc(e.w)}</span>${meta}</div>
-      ${e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', 's', 'f'].map(r => `<button class="press" data-ss="fix" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6)}</button>`).join('')}</div>`}</div></div>`; };
+  const row = (e, i) => ssWrHTML(e, i, canFix, (e.s === 'bag' || e.s === 'enc') && e.r !== 'o' && !e.judged && c.judge !== 'no' && !vt && e.r !== 'm' ? '<button class="lnk ss-ct press" data-ss="contest" data-i="' + i + '">Contestar</button>' : '', G.vz.h);
   return `${mHead('Fim da vez', `rodada ${h.round} · vez ${G.si + 1} de ${G.sched.length}`)}<div class="mb ss-vezm">
     ${ssTlHTML(h)}
     ${h.bonus ? `<div class="ss-lrbonus">Lista completa: +${h.bonus} de bônus</div>` : ''}
-    ${h.cards.length ? `<div class="mgt">Palavras da vez</div><div class="mgroup"><div class="ss-wlist">${h.cards.map(row).join('')}</div></div>` : `<div class="mstate"><b>Nenhuma carta marcada</b><span>${h.why === 'skip' ? 'O anfitrião pulou esta vez.' : 'O tempo acabou antes da primeira marca.'}</span></div>`}
-    ${canFix && h.cards.length ? ssDesc('Errou o toque? Toque no certo para corrigir: os pontos se ajustam.') : ''}
+    ${h.cards.length ? `${ssBanHead('Palavras da vez', h.cards)}<div class="mgroup"><div class="ss-wlist">${h.cards.map(row).join('')}</div></div>` : `<div class="mstate"><b>Nenhuma carta marcada</b><span>${h.why === 'skip' ? 'O anfitrião pulou esta vez.' : 'O tempo acabou antes da primeira marca.'}</span></div>`}
+    ${MV.ssBan && h.cards.length ? ssBanNote() : canFix && h.cards.length ? ssDesc('Errou o toque? Toque no certo para corrigir: os pontos se ajustam.') : ''}
     </div><div class="mf">${host || me === h.dev ? `${host ? '<button class="nbtn press" data-ss="endnow">Encerrar partida</button>' : ''}<button class="nbtn pri press" data-ss="next" ${vt ? 'disabled' : ''}>${G.si + 1 < G.sched.length ? 'Próxima vez' : 'Ver o placar'}</button>` : `<span class="mwait">${vt ? 'Votação aberta' : 'Conferindo a vez'}</span>`}</div>`;
 }
 /* trilha da vez (v159): uma casa por palavra, na ordem em que saíram; o mesmo HTML no celular e no Telão */
@@ -11521,25 +11585,80 @@ function ssCvSync(){
 addEventListener('resize', () => { if (ssCvEl) ssCvFit(ssCvEl); });
 
 /* ---------- placar entre as rodadas ---------- */
+/* pontos de cada um antes desta rodada: o placar entra assim e anda até o de agora */
+function ssRoundBase(){ const i = G.hist.findIndex(h => h.round === G.round); return ssTotals(i < 0 ? G.hist.length : i); }
 function ssBoardHTML(edit){
-  const R = ssRank(), T = ssTotals(G.hist.length), c = G.cfg, max = c.endm === 'turns' ? Math.max(1, ...R.map(x => x.p)) : c.goal;
-  return `<div class="ss-board">${R.map((x, i) => { const mem = ssKMem(x.k), team = ssIsTeam(x.k);
-    return `<div class="ss-trow" data-k="${esc(x.k)}" style="--tc:${ssTC(x.k)}"><div class="ss-thd"><span class="ss-pos">${i + 1}º</span>
-      <span class="ss-nm2"><em>${esc(ssKName(x.k))}</em><span class="ss-sub2"><span class="ss-avrow">${mem.slice(0, 4).map(id => avChip(id)).join('')}${mem.length > 4 ? `<span class="ss-more">+${mem.length - 4}</span>` : ''}</span>${team ? `<small>${mem.map(ssNm).join(', ')}</small>` : ''}</span>
-      <span class="ss-bar"><i style="transform:scaleX(${Math.max(0, Math.min(1, x.p / max)).toFixed(3)})"></i></span></span>
-      <span class="ss-pts">${edit ? `<button class="press" data-ss="adj" data-k="${esc(x.k)}" data-d="-1" aria-label="Menos um">−</button>` : ''}<b>${x.p}</b>${edit ? `<button class="press" data-ss="adj" data-k="${esc(x.k)}" data-d="1" aria-label="Mais um">+</button>` : ''}</span></div></div>`; }).join('')}</div>`;
+  const R = ssRank(), B = ssRoundBase(), c = G.cfg, max = c.endm === 'turns' ? Math.max(1, ...R.map(x => x.p)) : c.goal, sc = p => Math.max(0, Math.min(1, p / max)).toFixed(3);
+  return `<div class="ss-board">${R.map((x, i) => { const mem = ssKMem(x.k), team = ssIsTeam(x.k), d = x.p - (B[x.k] || 0);
+    return `<div class="ss-trow" data-k="${esc(x.k)}" data-p0="${B[x.k] || 0}" data-p="${x.p}" data-s0="${sc(B[x.k] || 0)}" style="--tc:${ssTC(x.k)}"><span class="ss-pos">${i + 1}º</span><b class="ss-kname">${esc(ssKName(x.k))}</b>
+      <span class="ss-pts">${edit ? `<button class="press" data-ss="adj" data-k="${esc(x.k)}" data-d="-1" aria-label="Menos um">−</button>` : ''}<span class="ss-ptn"><b class="ss-ptb">${x.p}</b><small class="ss-ptd ${d < 0 ? 'neg' : ''}">${d ? (d > 0 ? '+' : '−') + Math.abs(d) : ''}</small></span>${edit ? `<button class="press" data-ss="adj" data-k="${esc(x.k)}" data-d="1" aria-label="Mais um">+</button>` : ''}</span>
+      <span class="ss-sub2"><span class="ss-avrow">${mem.slice(0, 4).map(id => avChip(id)).join('')}${mem.length > 4 ? `<span class="ss-more">+${mem.length - 4}</span>` : ''}</span>${team ? `<small class="ss-kmem">${mem.map(ssNm).join(', ')}</small>` : ''}</span>
+      <span class="ss-bar"><i style="transform:scaleX(${sc(x.p)})"></i></span></div>`; }).join('')}</div>`;
+}
+/* entrada do placar, uma vez por rodada: as linhas aparecem na ordem de antes, os pontos da rodada entram e só então elas trocam de
+   lugar. Tudo por animação (o HTML já é o final). Se a tela é refeita no meio, continua de onde estava; correção depois disso só desliza. */
+function ssBdRun(root){
+  const el = root.querySelector('.ss-board'); if (!el) return; const rows = [...el.children], key = G.gid + ':' + G.round, now = performance.now(), ord = rows.map(r => r.dataset.k);
+  if (MV.ssBdK !== key){ MV.ssBdK = key; MV.ssBdT = now; MV.ssBdO = null; }
+  const N = rows.length, st = Math.min(110, 700 / N), C0 = 420 + N * Math.min(60, 360 / N), CD = 620, M0 = C0 + CD + (N - 1) * st + 260, MD = 760, t = now - MV.ssBdT, loud = NET.role === 'host' || TV.on;
+  const from = o => { const at = {}; let y = 0; const gap = rows[1] ? rows[1].offsetTop - rows[0].offsetTop - rows[0].offsetHeight : 0; o.forEach(k => { const r = rows[ord.indexOf(k)]; if (!r) return; at[k] = y; y += r.offsetHeight + gap; }); return rows.map(r => (at[r.dataset.k] == null ? 0 : at[r.dataset.k] - (r.offsetTop - rows[0].offsetTop))); };
+  const slide = (o, delay, cur) => from(o).forEach((d, i) => { const r = rows[i], up = d > 0; if (Math.abs(d) < 1) return; if (up) r.style.zIndex = 2;
+    const a = r.animate([{transform:`translateY(${d}px)`, easing:'cubic-bezier(.4,0,.2,1)'}, {transform:`translateY(${d * .04 - (up ? 5 : 0)}px) scale(${up ? 1.03 : .98})`, offset:.72, easing:'ease-out'}, {transform:'none'}], {duration:MD, delay, fill:'backwards'}); a.currentTime = cur; a.onfinish = () => { r.style.zIndex = ''; }; });
+  if (el._t === MV.ssBdT || t > M0 + MD){ if (MV.ssBdO && MV.ssBdO.join() !== ord.join()) slide(MV.ssBdO, 0, 0); MV.ssBdO = ord; return; }
+  el._t = MV.ssBdT; MV.ssBdO = ord;
+  const p0 = r => +r.dataset.p0, was = rows.slice().sort((a, b) => p0(b) - p0(a) || ord.indexOf(a.dataset.k) - ord.indexOf(b.dataset.k)).map(r => r.dataset.k), alive = () => el.isConnected && el._t === MV.ssBdT;
+  const at = (ms, f) => { if (ms >= t) setTimeout(() => alive() && f(), ms - t); }, A = (e, fr, o) => { const a = e.animate(fr, {fill:'backwards', ...o}); a.currentTime = t; };
+  slide(was, M0, t);
+  rows.forEach(r => { const i = was.indexOf(r.dataset.k), p = p0(r), q = +r.dataset.p, d = q - p, b = r.querySelector('.ss-ptb'), dl = r.querySelector('.ss-ptd'), pos = r.querySelector('.ss-pos'), bar = r.querySelector('.ss-bar > i'), s = C0 + i * st, fin = ord.indexOf(r.dataset.k);
+    A(r, [{opacity:0, translate:'0 18px'}, {opacity:1, translate:'0 0'}], {duration:380, delay:i * Math.min(60, 360 / N), easing:'cubic-bezier(.3,1.3,.5,1)'});
+    A(bar, [{transform:`scaleX(${r.dataset.s0})`}, {transform:bar.style.transform}], {duration:CD, delay:s, easing:'cubic-bezier(.3,.7,.3,1)'});
+    if (t < M0 + MD * .5){ pos.textContent = `${i + 1}º`; at(M0 + MD * .5, () => { pos.textContent = `${fin + 1}º`; if (fin < i) pos.animate([{transform:'none'}, {transform:'scale(1.35)', offset:.4}, {transform:'none'}], {duration:360}); }); }
+    if (!d) return;
+    A(dl, [{opacity:0, transform:'translateY(-10px) scale(.4)'}, {opacity:1, transform:'translateY(0) scale(1.35)', offset:.6}, {opacity:1, transform:'none'}], {duration:420, delay:s});
+    if (t < s + CD){ b.textContent = p; const go = () => { if (!alive()) return; const x = Math.max(0, Math.min(1, (performance.now() - MV.ssBdT - s) / CD)), v = Math.round(p + d * (1 - (1 - x) ** 3)); if (b.textContent !== String(v)) b.textContent = v; if (x < 1) requestAnimationFrame(go); }; go(); }
+    at(s + CD * .8, () => { b.animate(d > 0 ? [{transform:'none'}, {transform:'scale(1.3)', offset:.35, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'none'}] : [{transform:'none'}, {transform:'translateX(-4px)'}, {transform:'translateX(4px)'}, {transform:'none'}], {duration:400}); if (loud) ssSnd(d > 0 ? 'step' : 'down', .7, i * 2); }); });
+  const moved = was.join() !== ord.join(), top = rows[0];
+  if (moved) at(M0, () => loud && ssSnd('sw', .5));
+  at(M0 + (moved ? MD * .8 : 0), () => { if (!(+top.dataset.p > 0)) return; const b = top.querySelector('.ss-ptb'); b.animate([{transform:'none'}, {transform:'scale(1.35)', offset:.35, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'none'}], {duration:480}); ssSparks(b, [getComputedStyle(top).getPropertyValue('--tc').trim() || '#ffd27a', '#fff'], top, 14, 54); if (loud) ssSnd('land', .8); });
+}
+/* as vezes jogadas, no placar: tocar numa abre as palavras; o anfitrião corrige ali mesmo e os pontos se refazem */
+function ssPastHTML(){
+  const host = NET.role === 'host', fmt = p => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p);
+  const row = (h, i) => { const on = MV.ssPast === i, ok = h.cards.filter(e => e.r === 'o' && !e.x).map(e => esc(e.w)).join(', ');
+    return `<div class="ss-pastw ${on ? 'on' : ''}" data-k="p${i}"><button class="ss-pastr press" data-ss="past" data-i="${i}" aria-expanded="${on}">${avChip(h.g[0])}<span class="ss-pastt"><b class="ss-pastn">${ssNm(h.g[0])}</b><small class="ss-pasto">${on ? (h.d.length ? `dica de ${h.d.length > 2 ? 'todos' : h.d.map(ssNm).join(' e ')}` : '') : ok || 'nenhum acerto'}</small></span><em class="ss-pastp">${fmt(ssHPts(h))}</em><i class="ss-pastc">${svg('<path d="M6 9l6 6 6-6"/>', 2.4)}</i></button>
+      ${on ? `<div class="ss-pastb"><div class="ss-wlist">${h.cards.length ? h.cards.map((e, j) => ssWrHTML(e, j, host, '', i)).join('') : `<p class="ss-pasto">${h.why === 'skip' ? 'O anfitrião pulou esta vez.' : 'Nenhuma carta marcada.'}</p>`}</div></div>` : ''}</div>`; };
+  const list = r => G.hist.map((h, i) => [h, i]).filter(x => x[0].round === r).map(x => row(...x)).join(''), old = []; for (let r = G.round - 1; r > 0; r--) if (G.hist.some(h => h.round === r)) old.push(r);
+  return `${ssBanHead('Nesta rodada', MV.ssPast >= 0 && G.hist[MV.ssPast] ? G.hist[MV.ssPast].cards : [])}<div class="ss-past">${list(G.round)}</div>
+    ${old.length ? MV.ssPastAll ? old.map(r => `<div class="mgt">Rodada ${r}</div><div class="ss-past">${list(r)}</div>`).join('') : `<button class="lnk ss-pastm press" data-ss="pastall">Ver as rodadas anteriores</button>` : ''}`;
 }
 function ssScoreHTML(){
   const host = NET.role === 'host', c = G.cfg, end = G.scoreEnd, R = ssRank(), rule = ssRuleIdx();
   const goalTxt = c.endm === 'turns' ? `rodada ${G.round} de ${ssPassesMax()}` : `meta: ${c.goal} pontos`;
-  const turns = G.hist.filter(h => h.round === G.round);
   return `${mHead('Placar', goalTxt)}<div class="mb ss-scm">
     ${end ? `<div class="mstate"><b>${R[0] && R[0].p >= c.goal && c.endm !== 'turns' ? `${esc(ssKName(R[0].k))} chegou à meta!` : 'Última rodada concluída'}</b><span>Hora de ver quem ganhou.</span></div>` : ''}
     ${ssBoardHTML(host)}
-    ${host ? ssDesc('Toque em − ou + para corrigir os pontos de alguém.') : ''}
-    <div class="mgt">Nesta rodada</div><div class="ss-past">${turns.map(h => `<div class="ss-pastr">${avChip(h.g[0])}<span class="ss-pastt"><b>${ssNm(h.g[0])}</b><small>${h.cards.filter(e => e.r === 'o').map(e => esc(e.w)).join(', ') || 'nenhum acerto'}</small></span><em>${ssHPts(h) > 0 ? '+' : ''}${ssHPts(h)}</em></div>`).join('')}</div>
+    ${host ? ssDesc('Toque numa vez, abaixo, para corrigir uma palavra. Os botões − e + mudam só o total.') : ''}
+    ${ssPastHTML()}
     ${c.rounds && !end ? `<div class="ss-axrule"><i>${ssI(SS_RULE[Math.min(2, c.rSame && !SSD.deck.length && NET.role === 'host' ? (G.rd || 0) + 1 : rule)][1], 2.2)}</i><span><b>Rodada com regra: ${SS_RULE[Math.min(2, rule)][0]}</b><small>${SS_RULE[Math.min(2, rule)][2]}</small></span></div>` : ''}
     </div><div class="mf">${host ? `<button class="nbtn press" data-ss="endnow">Encerrar partida</button><button class="nbtn pri press" data-ss="scorego">${end ? 'Ver o resultado' : 'Próxima rodada'}</button>` : `<span class="mwait">${end ? 'O resultado vem aí' : 'O anfitrião segue'}</span>`}</div>`;
+}
+
+/* ---------- a encomenda chega: o presente sai de quem mandou e cai em quem vai jogar ---------- */
+/* surge sozinha em todos os aparelhos: não tem botão, segura os toques enquanto está na tela e some sozinha */
+function ssGiftSync(){
+  const s = G && G.mode === 'senha' && G.encSent; if (!s || MV.ssGift === s.at) return; const late = hostNow() - s.at; MV.ssGift = s.at; if (late > 900 + netSlack()) return;
+  const av = k => `<span class="ss-gfa">${ssKMem(k).slice(0, 4).map(id => avChip(id)).join('')}</span><b class="ss-gfn">${esc(ssKName(k))}</b>`;
+  const el = document.createElement('div'); el.className = 'ss-gf'; el.style.setProperty('--ss-gfc', ssTC(s.to)); el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="ss-gfw"><div class="ss-gfs ss-gf1">${av(s.from)}</div><div class="ss-gfm"><span class="ss-gfb">${ssI('gift', 1.8)}</span></div><div class="ss-gfs ss-gf2">${av(s.to)}</div></div><p class="ss-gft">Encomenda para a ${esc(ssKName(s.to))}</p><p class="ss-gfd">${ssPl2(s.n, 'palavra difícil', 'palavras difíceis')} na próxima vez dela</p><div class="ss-gfx"></div>`;
+  document.body.append(el); const q = x => el.querySelector(x), A = (x, fr, o) => q(x).animate(fr, {fill:'backwards', ...o}), a = ssRel(q('.ss-gf1'), el), m = ssRel(q('.ss-gfm'), el), b = ssRel(q('.ss-gf2'), el), loud = TV.on || NET.role === 'host' || ssKMem(s.to).includes(myId()), T = (ms, f) => setTimeout(() => el.isConnected && f(), ms);
+  el.animate([{opacity:0}, {opacity:1}], {duration:220});
+  A('.ss-gf1', [{opacity:0, transform:'scale(.6)'}, {opacity:1, transform:'none'}], {duration:380, delay:120, easing:'cubic-bezier(.3,1.5,.5,1)'});
+  A('.ss-gf2', [{opacity:0, transform:'scale(.6)'}, {opacity:1, transform:'none'}], {duration:380, delay:240, easing:'cubic-bezier(.3,1.5,.5,1)'});
+  A('.ss-gfb', [{transform:`translate(${a.x - m.x}px,${a.y - m.y}px) scale(0)`, easing:'cubic-bezier(.3,1.5,.5,1)'}, {transform:`translate(${a.x - m.x}px,${a.y - m.y}px) scale(.8) rotate(-10deg)`, offset:.26, easing:'cubic-bezier(.35,0,.35,1)'}, {transform:'translate(0,-14vmin) scale(1.15) rotate(8deg)', offset:.62, easing:'cubic-bezier(.6,0,.9,.6)'}, {transform:'translate(0,0) scale(1.12,.86)', offset:.8, easing:'cubic-bezier(.3,1.6,.5,1)'}, {transform:'none'}], {duration:1250, delay:480});
+  T(520, () => loud && ssSnd('pop', .7)); T(900, () => loud && ssSnd('sw', .5));
+  T(1480, () => { if (loud){ ssSnd('hit', .8); ssSnd('enc', .8); } ssSparks(q('.ss-gfb'), [ssTC(s.to), '#ffd27a', '#fff'], q('.ss-gfx'), 20, Math.min(innerWidth, innerHeight) * .2); q('.ss-gf2').animate([{transform:'none'}, {transform:'scale(1.12)', offset:.35}, {transform:'none'}], {duration:460}); });
+  A('.ss-gft', [{opacity:0, transform:'translateY(16px) scale(.9)'}, {opacity:1, transform:'none'}], {duration:380, delay:1500, easing:'cubic-bezier(.3,1.4,.5,1)'}); A('.ss-gfd', [{opacity:0}, {opacity:1}], {duration:300, delay:1700});
+  T(3500, () => { el.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(1.04)'}], {duration:300, fill:'both'}).onfinish = () => el.remove(); });
 }
 
 /* ---------- encomenda: a equipe em último escreve para a que lidera ---------- */
@@ -11590,12 +11709,14 @@ function ssHTML(){
 /* sorteio rodando: a tela não é refeita (as posições vêm da animação) */
 const ssLive = () => !!(G && G.mode === 'senha' && G.phase === 'teams' && G.draw && G.draw.st === 'run' && modeEl.querySelector('.ss-draw'));
 function ssAfter(){
-  if (G.phase === 'teams') ssDrawAnim(modeEl);
+  if (G.phase === 'teams'){ ssDrawAnim(modeEl); const b = modeEl.querySelector('.ss-draw'); if (b && G.draw.st !== 'run' && !(ssDG && ssDG.on)) G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), false)); }   // o anfitrião mudou alguém: anda aqui também
   if (G.phase !== 'setup') ssLkClose(true);
   if (G.phase === 'bag'){ if (G.bagShut) ssBagCloseFx(modeEl, hostNow() - G.bagShut); const n = modeEl.querySelector('[data-k="bn"]'); if (n && +n.textContent !== ssBagTot()) n.textContent = ssBagTot(); }
   if (G.phase === 'setup' && NET.role === 'host' && !SSB) ssBank().then(() => { if (G && G.mode === 'senha' && G.phase === 'setup') { MV.lastHtml = ''; renderMode(); } });
   if (G.phase === 'vez') ssTlRun(modeEl);
-  if (G.phase === 'enc' && G.encSent && MV.ssEncS !== G.encSent.at){ MV.ssEncS = G.encSent.at; }
+  if (G.phase !== 'vez' && G.phase !== 'score') MV.ssBan = false; else ssBanFx(modeEl);
+  if (G.phase === 'score') ssBdRun(modeEl); else if (MV.ssPast != null) MV.ssPast = MV.ssPastAll = null;
+  ssGiftSync();
 }
 /* toques nas telas do modo */
 function ssClick(e){
@@ -11630,7 +11751,12 @@ function ssClick(e){
   if (a === 'dev'){ act({t:'ssDev', id: d.id}); return true; }
   if (a === 'ready'){ if (G.tn && G.tn.dev === myId() && c.mode === 'nt' && c.where === 'head'){ ssFull(true); if (c.gest === 'tilt') ssTiltStart(); } act({t:'ssReady'}); return true; }
   if (a === 'skipturn'){ confirmBox({title:'Pular esta vez?', text:'A vez passa sem pontos e as cartas voltam ao baralho.', ok:'Pular a vez', no:'Voltar', onOk: () => act({t:'ssSkipTurn'})}); return true; }
-  if (a === 'fix'){ act({t:'ssFix', i: +d.i, r: d.r}); return true; }
+  if (a === 'fix'){ act({t:'ssFix', i: +d.i, r: d.r, h: +d.h}); return true; }
+  if (a === 'banmode'){ MV.ssBan = !MV.ssBan; MV.lastHtml = ''; renderMode(); if (MV.ssBan) modeEl.querySelectorAll('.ss-bnb').forEach((b, i) => b.animate([{transform:'scale(0)'}, {transform:'scale(1.15)', offset:.6}, {transform:'none'}], {duration:300, delay: i * 30, fill:'backwards'})); return true; }
+  if (a === 'ban'){ ssSnd('pop', .8); act({t:'ssBan', h: +d.h, i: +d.i, v: +d.v}); return true; }
+  if (a === 'bans'){ if (host) ssBanOpen(); return true; }
+  if (a === 'past'){ if (MV.ssPast === +d.i) MV.ssBan = false; MV.ssPast = MV.ssPast === +d.i ? -1 : +d.i; MV.lastHtml = ''; renderMode(); const b = modeEl.querySelector('.ss-pastb'); if (b) b.animate([{height:'0px', opacity:0}, {height:b.offsetHeight + 'px', opacity:1}], {duration:260, easing:'cubic-bezier(.3,.8,.3,1)'}); return true; }
+  if (a === 'pastall'){ MV.ssPastAll = 1; MV.lastHtml = ''; renderMode(); return true; }
   if (a === 'contest'){ act({t:'ssContest', i: +d.i}); return true; }
   if (a === 'next'){ act({t:'ssNext'}); return true; }
   if (a === 'adj'){ act({t:'ssAdj', k: d.k, d: +d.d}); return true; }
@@ -11703,7 +11829,10 @@ function ssTvPost(root){
   } else ssTvStop();
   if (G.phase === 'bag' && G.bagShut) ssBagCloseFx(root, hostNow() - G.bagShut);
   if (G.phase === 'vez'){ const b = root.querySelector('.ss-cvtv'); if (b && G.vz.vote){ if (b._key !== ssCvKey()){ b.innerHTML = ssCvHTML(true); ssCvOpen(b, true); } else ssCvUpd(b); } else ssTlRun(root); }
-  if (G.phase === 'teams'){ const b = root.querySelector('.ss-tvdraw'); if (b){ const sig = G.draw.n + G.draw.st + JSON.stringify(G.teams.map(t => t.m)); if (b._sig !== sig){ b._sig = sig; b.innerHTML = ssDrawBoxHTML(); } ssDrawAnim(b); } }
+  if (G.phase === 'score') ssBdRun(root); ssGiftSync();
+  if (G.phase === 'teams'){ const b = root.querySelector('.ss-tvdraw'); if (b){ const d = G.draw, base = [G.gid, d.n, d.st === 'run', G.teams.length, G.pl.length].join(), sig = base + d.st + JSON.stringify(G.teams.map(t => t.m));
+    if (b._sig !== sig){ if (b._base === base && d.st !== 'run' && b.firstElementChild) G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), true));   // mudança à mão: a pessoa vai de uma caixa à outra
+      else b.innerHTML = ssDrawBoxHTML(); b._sig = sig; b._base = base; } ssDrawAnim(b); } }
 }
 function ssTvLoop(){ ssTv.raf = 0; if (!ssTv.st || !ssTv.box || !ssTv.box.isConnected || !G || !G.tn){ ssTvStop(); return; }
   const tn = G.tn, now = hostNow(); ssTv.st.sync(tn, tn.log || '', now);
@@ -11714,7 +11843,7 @@ function ssTvStop(){ if (ssTv.raf) cancelAnimationFrame(ssTv.raf); if (ssTv.st) 
 function ssDrawBoxHTML(){
   const P = ssDrawPos(), pool = G.pl.filter(id => P.at[id] == null), d = G.draw;
   const dv = id => `<div class="ss-dv" data-k="${esc(id)}" data-dv="${esc(id)}">${avChip(id)}<span>${ssNm(id)}</span></div>`;
-  return `<div class="ss-draw" data-sig="dr${d.n}${d.st === 'run' ? 'r' : ''}"><div class="ss-dpool" data-ssdrop="-1"><h6>Na mesa</h6><div class="ss-din" data-k="pool">${pool.map(dv).join('')}</div></div>
+  return `<div class="ss-draw" data-sig="dr${d.n}${d.st === 'run' ? 'r' : ''}${G.pl.length}"><div class="ss-dpool ${pool.length || d.st === 'run' ? '' : 'nil'}" data-ssdrop="-1"><h6>Na mesa<span class="ss-dpe">Lugar neutro: arraste alguém para cá</span></h6><div class="ss-din" data-k="pool">${pool.map(dv).join('')}</div></div>
     <div class="ss-tboxes" style="--nt:${G.teams.length}">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" style="--tc:${SS_TN[i][1]}"><h6><i></i>Equipe ${SS_TN[i][0]}<em>${G.pl.filter(id => P.at[id] === i).length}</em></h6><div class="ss-din" data-k="t${i}">${G.pl.filter(id => P.at[id] === i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
 }
 function tvSenhaScene(){
@@ -11736,7 +11865,7 @@ function tvSenhaScene(){
   if (ph === 'play' && tn) return {k:'ssplay' + tn.id, t: ssTurnTitle(tn), s:`rodada ${G.round} · ${sub}`, strip:false, cls:'sc-ss', h: ssTvBoxHTML(tn)};
   if (ph === 'vez' && G.vz){ const h = G.hist[G.vz.h], vt = G.vz.vote;
     if (vt) return {k:'sscv' + ssCvKey(), t:'Contestação', s: vt.host ? 'o anfitrião decide' : 'a mesa vota no celular', strip:false, cls:'sc-ss', h:`<div class="ss-cvtv" data-k="cv" data-keep data-box></div>`};
-    const rows = h.cards.map((e, i) => `<div class="ss-tvw ${e.r} ${e.x ? 'x' : ''}" data-k="w${i}" style="--i:${i}"><i>${e.r === 'm' ? ssI('clock', 2.4) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 2.6)}</i><b>${esc(e.w)}</b>${e.s === 'bag' ? `<small>${ssI('bag', 2.2)}saco</small>` : e.s === 'enc' ? `<small>${ssI('gift', 2.2)}encomenda</small>` : ''}${e.judged ? `<em class="${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</em>` : ''}</div>`).join('');
+    const rows = h.cards.map((e, i) => `<div class="ss-tvw ${e.r} ${e.x ? 'x' : ''}" data-k="w${i}" style="--i:${i}"><i>${e.r === 'm' ? ssI('clock', 2.4) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 2.6)}</i><b>${esc(e.w)}</b>${e.s === 'bag' ? `<small>${ssI('bag', 2.2)}saco</small>` : e.s === 'enc' ? `<small>${ssI('gift', 2.2)}encomenda</small>` : ''}${e.judged ? `<em class="${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</em>` : ssCanBan(e) && G.ban && (G.ban[normT(e.w)] || {}).q ? '<em class="no">banida</em>' : ''}</div>`).join('');
     return {k:'ssvez' + G.vz.h, t:'Fim da vez', s: ssTurnTitle({k: h.k}), cls:'sc-ss', h:`${ssTlHTML(h)}
       <div class="ss-tvws" data-k="ws" data-list>${rows || '<p class="ss-tvhint">Nenhuma carta marcada</p>'}</div>`};
   }
@@ -11758,7 +11887,7 @@ function ssTabHTML(){
 /* ---------- jogadores de mentira ---------- */
 const SS_BOTW = ['Pastel de feira', 'Saci', 'Geladeira', 'Bicicleta', 'Arco-íris', 'Escova de dente', 'Pipoca', 'Girafa', 'Roda-gigante', 'Guarda-chuva', 'Paçoca', 'Astronauta', 'Chinelo', 'Cachoeira', 'Violão', 'Brigadeiro'];
 function ssBotThink(b, g){
-  const me = b.card.id, tn = g.tn, vt = g.vz && g.vz.vote, key = [g.phase, g.round, g.si, tn ? tn.id + tn.st : '', vt ? vt.i + ':' + vt.y.length + vt.n.length : '', g.encW ? g.encW.w.length : ''].join(':');
+  const me = b.card.id, tn = g.tn, vt = g.vz && g.vz.vote, key = [g.phase, g.round, g.si, tn ? tn.id + tn.st : '', vt ? vt.i + ':' + vt.y.length + vt.n.length : '', g.encW ? g.encW.w.length : '', g.phase === 'vez' && g.ban ? Object.keys(g.ban).filter(k => g.ban[k].v.length).join() : ''].join(':');
   if (key === b.key) return; b.key = key;
   const ga = a => botSend(b, {k:'ga', a});
   if (g.phase === 'bag' && !g.bagShut && g.pl.includes(me)){ const have = (g.bag[me] || []).length; if (b.ssBag === g.gid) return; b.ssBag = g.gid;
@@ -11770,6 +11899,7 @@ function ssBotThink(b, g){
       botLater(b, brnd(1500, 3400), step); };
     botLater(b, Math.max(0, tn.t0 - hostNow()) + brnd(1200, 2600), step); }
   if (g.phase === 'vez' && vt && !vt.host && !vt.res && vt.voters.includes(me) && !vt.y.includes(me) && !vt.n.includes(me)) botLater(b, brnd(2200, 6000), () => ga({t:'ssVote', v: Math.random() < .6 ? 1 : 0}));
+  if (g.phase === 'vez' && g.ban && g.cfg.banM !== false && !vt) g.hist[g.vz.h].cards.forEach((e, i) => { const x = g.ban[normT(e.w)]; if (x && !x.q && x.v.length && !x.v.includes(me) && ssBanVoters().includes(me) && Math.random() < .7) botLater(b, brnd(900, 3200), () => ga({t:'ssBan', h: g.vz.h, i, v:1})); });
   if (g.phase === 'enc' && g.encW && ssKMem(g.encW.from).includes(me) && b.ssEnc !== g.round){ b.ssEnc = g.round; const ws = ssShuffle(SS_BOTW.slice()).slice(0, g.cfg.encN);
     ws.forEach((w, i) => botLater(b, 1500 + i * 1200, () => ga({t:'ssEncAdd', w}))); botLater(b, 2200 + ws.length * 1200, () => ga({t:'ssEncSend'})); }
 }
@@ -11785,7 +11915,9 @@ async function ssLab(what, W){
   if (G.phase === 'teams'){ if (what === 'ssdraw') labUp(); act({t:'ssDraw', mode:'all'}); if (what === 'ssdraw') return; act({t:'ssDrawSkip'}); await W(200); act({t:'ssTeamsOk'}); await W(300); }
   if (what === 'ssvez' || what === 'ssvote' || what === 'ssscore'){   // fim da vez (com carta do saco preto) e placar da rodada
     for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; if (tn.q[1]) Object.assign(tn.q[1], {s:'bag', by: [ssPl().find(x => x !== myId()) || myId()]}); tn.log = 'osofo'.slice(0, 3 + (i % 3)); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); if (what !== 'ssscore') break; ssAfterVez(); }
+    if (what === 'ssscore' && G.phase === 'score'){ ssNextPass(); for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = ['f', 'oo', 'oso', 'ooooo'][i % 4]; tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); } }   // a 2ª rodada muda a ordem do placar
     gPush(); labUp(); if (what === 'ssvote'){ await W(900); const who = ssPl().find(x => x !== myId() && !(G.hist[0].cards[1].by || []).includes(x)); if (G && G.vz) gameAct(who || myId(), {t:'ssContest', i:1}); } return; }
+  if (what === 'ssenc'){ const k = ssKeys(); G.enc[k[0]] = {from: k[1], w: ['paralelepípedo', 'otorrinolaringologista']}; if (G.phase === 'prep'){ G.si = 0; ssPrep(); } G.encSent = {from: k[1], to: k[0], n: 2, at: hostNow()}; labUp(); gPush(); return; }
   if (what === 'ssend'){
     for (let i = 0; i < 3 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = 'oosoofo'.slice(0, 3 + i * 2); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); }
     ssFinish(); gPush(); labUp(); return; }
@@ -11954,7 +12086,7 @@ const LAB_SC = {
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim de jogo']],
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim de jogo']],
-  senha: [['ssdraw', 'Sorteio das equipes'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
+  senha: [['ssdraw', 'Sorteio das equipes'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',

@@ -17,7 +17,7 @@ const OK = [/^(\*|html|body|button|input|textarea|select|svg|b|i|em|small|span|d
   /^\.press\b/, /^\.nbtn\b/, /^\.seg\b/, /^\.mav\b/, /^\.avc\b/, /^\.mgroup\b/, /^\.mrow\b/, /^\.mdesc\b/, /^\.mhead\b/i, /^body\.(dark|light|cb)/, /^\[data-theme/,
   /^\.mode\b/, /^\.mbody\b/, /^\.mfoot\b/, /^\.mtitle\b/, /^\.msub\b/, /^\.mtop\b/, /^\.sec\b/, /^\.tv\b/, /^body\.tv\b/, /^#tv\b/, /^\.tv-/, /^\.cer\b/, /^\.cer-/, /^\.c\d(\.p\d)? \.cer-/, /^html\[data-scheme="dark"\] \.seg\b/,
   /* componentes do app que o modo usa de propósito: seletor, interruptor, passo, corpo da folha, link, botão pequeno */
-  /^\.mb\b/, /^\.tg\b/, /^\.mgt\b/, /^\.mstep\b/, /^\.lnk\b/, /^\.sbtn\b/, /^\.aw/, /^\.pod/];
+  /^\.mb\b/, /^\.tg\b/, /^\.mgt\b/, /^\.mstep\b/, /^\.lnk\b/, /^\.sbtn\b/, /^\.aw/, /^\.pod/, /^\.mstate\b/];
 const CSS = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
 
 /* (4) nomes repetidos: só o bloco do modo, só regras de primeiro nível (fora de @media/@container) */
