@@ -3,10 +3,11 @@
 //  - Date, performance.now, setTimeout, setInterval e requestAnimationFrame só andam quando o teste manda (S.step);
 //  - Math.random, crypto.getRandomValues e randomUUID usam semente fixa;
 //  - a linha do tempo das animações fica parada (Animation.setPlaybackRate 0) e cada passo empurra todas juntas;
+//  - animação que se repete sem fim (o ponto verde do topo, brilhos) fica parada num ponto fixo;
 //  - WebSocket e RTCPeerConnection não ligam a nada.
 // Tela nova: ponha no roteiro do modo dela, com S.take('modo-tela'). Nome é único e não muda (é a chave da comparação).
 // O roteiro não pode citar classes do app: elas mudam de nome. Use act(), G e atributos data-*.
-const path = require('path');
+const fs = require('fs'), path = require('path');
 const { devices } = require('playwright');
 const { ROOT } = require('./lib');
 const MODOS = ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha'];
@@ -46,12 +47,17 @@ const FAKE = () => {
         if (!n) break; now = Math.max(now, n.at); if (n.iv) n.at = now + n.iv; else q.delete(n.id); call(n.f, n.a); await macro(); }
       now = to;
       for (const a of document.getAnimations()) if (a.playState === 'running') try{   // conta própria: o navegador às vezes começa a animação com um atraso
+        const g = a.effect.getComputedTiming(); if (g.iterations === Infinity){ a.currentTime = Math.max(0, g.delay) + g.duration * .4; a.pause(); continue; }   // pulsa sem parar: fica sempre no mesmo ponto
         const c = +a.currentTime || 0, t = (tempo.has(a) && c >= tempo.get(a) - 1 ? tempo.get(a) : 0) + d * a.playbackRate; tempo.set(a, t); a.currentTime = t; }catch(_){}
       const r = rafs; rafs = []; r.forEach(x => call(x.f, [now - EP])); await macro();
       await new Promise(real.raf); await macro();                                       // quadro de verdade: layout, observadores, fim de animação
     }
   };
 };
+
+/* quem pulsa sem parar e pede camada própria (will-change) é desenhado com a nitidez do primeiro quadro, que varia: aqui fica sem a camada */
+const semCamada = root => { const S = (fs.readFileSync(path.join(root, 'app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g) || []).filter(x => /infinite/.test(x) && /will-change/.test(x)).map(x => x.slice(0, x.indexOf('{')).trim());
+  return S.length ? S.join(',') + '{will-change:auto!important}' : ''; };
 
 /* abre um celular (e uma TV ligada a ele, se tv = {w, h}) com o app que está em root */
 async function abrir(b, { root = ROOT, scheme = 'dark', w = 412, h = 839, tv = null, avisa = () => {} } = {}){
@@ -61,6 +67,7 @@ async function abrir(b, { root = ROOT, scheme = 'dark', w = 412, h = 839, tv = n
     p.on('pageerror', e => errs.push(e.message));
     await ctx.route(/^https?:/, r => r.abort());                                        // nada de fora: fonte ou servidor que responde às vezes muda a tela
     await p.addInitScript(FAKE);
+    await p.addInitScript(css => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s); }), semCamada(root));
     const c = await ctx.newCDPSession(p); await c.send('Animation.enable'); await c.send('Animation.setPlaybackRate', { playbackRate: 0 });
     await p.goto(url + hash); await c.send('Animation.setPlaybackRate', { playbackRate: 0 });
     await p.evaluate(() => document.fonts.ready.then(() => 1));
