@@ -72,6 +72,43 @@ Passos:
 5. Quando acontecer de novo: pedir o registro de rede do anfitrião e do convidado (linhas `g-bridge`,
    `g-bridge-in`, `h-join`, `mq-up`/`mq-down`).
 
+## 7. Harmonia do CSS no app inteiro (vem logo depois da rede)
+
+Pedido do dono (dez/2026): nenhum modo mexer no visual de outro. Cada modo com prefixo próprio, como o Super Senha (`ss-`) e a
+vitrine (`gc-`), migrando aos poucos e sem mudar o visual. Uma etapa por modo, com merge só depois de o dono ver os quadros.
+
+**Etapa 0, levantamento e testes: feita (não muda nada no app).**
+- `tests/telas.js`: roteiro único com as telas dos cinco jogos, da lousa e do Telão, com relógio, acaso e animações de mentira
+  (o mesmo código dá sempre o mesmo quadro).
+- `tests/quadros.js`: compara cada tela com a versão da main (360 e 412 px, dois temas, Telão deitado e em pé) e falha se algo mudou.
+  Mudança de propósito: uma linha em `tests/quadros-esperado.txt`.
+- `tests/classes.js`: vale para todos os modos. Os conflitos que já existiam estão em `tests/classes-conhecidos.txt`; a lista só
+  diminui, e conflito novo reprova. `tests/donos.js` diz de quem é cada classe.
+
+O que o levantamento achou (622 itens; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
+
+| Tipo | Quantos | Exemplos |
+|---|---|---|
+| Regra que alcança componente de outro por tag | 26 | `#tv b` entra em 15 peças dos cinco jogos; `.tvsv-hist span`, `.rspr span` e `.rstr span` pegam avatar e miniatura |
+| Avatar fora do centro ou desproporcional | 21 | Rabisco, conferência dos pontos (ícone até 9 px fora do centro); Telão, "Já votadas" da Adedonha (cinza, ícone minúsculo); pódio do Telão |
+| Mesma classe definida duas vezes com valores diferentes | 26 | `.rstr` (grid e depois flex), `.sc-vote`, `.tvrs-card`, `.hostb`, `.youb`, `.lg-rules` |
+| Nome curto usado por dois ou mais modos | 44 | `.ok` e `.no` (quase todos), `.n`, `.x`, `.w`, `.cur`, `.done`, `.big`, `.gold` |
+| Regra de modo com tag solta (risco, mesmo sem pegar ninguém hoje) | 505 | Super Senha 198, Conexões 96, Rabisco 92, Adedonha 90, Segue o Fluxo 26, vitrine 3 |
+
+Nomes ainda sem prefixo: Adedonha 184, Segue o Fluxo 20, Conexões 11, Rabisco 1. Uma colisão de prefixo: a Adedonha usa `.rs`, começo
+das classes do Rabisco. Achados de fora do teste: a arte do Super Senha na vitrine é 6 px mais larga que a caixa (`GRADE=1 node
+tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido reinicia animação).
+
+Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
+1. Segue o Fluxo (`flx-`, `tvf-`).
+2. Rabisco Sem Fio (`rs`, `tvrs-`).
+3. Conexões (`cx`, `tvcx`, `tvx-`).
+4. Adedonha (`adx-`), em duas partes: celular e Telão.
+5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.
+
+A migração não muda o visual. Os defeitos que já existem (avatares fora do centro, arte da vitrine) são corrigidos à parte, com antes e
+depois para o dono aprovar, na etapa do modo em que aparecem.
+
 ## 2. Conexões: teclado na escrita "um par por vez" e "em cartas" (feito, conferido no Android do dono)
 
 Com o teclado aberto (`.kbo`) o cartão vai até o teclado, a caixa de texto fica logo acima dele e os conceitos

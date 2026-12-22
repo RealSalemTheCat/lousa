@@ -1,0 +1,624 @@
+# Conflitos de CSS que já existiam quando a conferência nasceu (tests/classes.js). A lista só diminui: resolveu, saiu.
+# Refaça com GRAVA=1 node tests/classes.js, nunca à mão para acrescentar.
+AVATAR COMPONENTE .mav display flex (base inline-grid) em  > span.mav
+AVATAR DESCENTRADO svg #,# px num avatar de # em  > span.mav
+AVATAR DESCENTRADO svg #,# px num avatar de # em ok > span.tv-av
+AVATAR PROPORÇÃO svg # num avatar de # em aw-av > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em cer-row > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em ctop > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em cxfan > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em cxfan.c > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em cxfan.gold > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em ok > span.tv-av
+AVATAR PROPORÇÃO svg # num avatar de # em pv-wb.press > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em rsnbk.press > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em sfx-who > span.mav
+AVATAR PROPORÇÃO txt # num avatar de # em  > span.tv-av
+AVATAR PROPORÇÃO txt # num avatar de # em flx-a > span.tv-av
+AVATAR PROPORÇÃO txt # num avatar de # em flx-chip > span.tv-av
+AVATAR PROPORÇÃO txt # num avatar de # em rsnbk.press > span.mav
+AVATAR PROPORÇÃO txt # num avatar de # em tvlb-p > span.tv-av.lg
+AVATAR PROPORÇÃO txt # num avatar de # em tvrs-nb > span.tv-av.xl
+AVATAR PROPORÇÃO txt # num avatar de # em tvrs-who > span.tv-av.xl
+AVATAR PROPORÇÃO txt # num avatar de # em tvw-back > span.tv-av.xl
+CURTO .bad
+CURTO .big
+CURTO .blank
+CURTO .cb
+CURTO .cur
+CURTO .dim
+CURTO .done
+CURTO .f
+CURTO .g
+CURTO .go
+CURTO .gold
+CURTO .ico
+CURTO .l
+CURTO .m
+CURTO .many
+CURTO .mav
+CURTO .mb
+CURTO .me
+CURTO .mf
+CURTO .mine
+CURTO .mode
+CURTO .n
+CURTO .nbtn
+CURTO .new
+CURTO .no
+CURTO .off
+CURTO .ok
+CURTO .on
+CURTO .out
+CURTO .ov
+CURTO .port
+CURTO .r
+CURTO .same
+CURTO .sel
+CURTO .small
+CURTO .up
+CURTO .vn
+CURTO .vy
+CURTO .w
+CURTO .wait
+CURTO .x
+CURTO .y
+CURTO .z
+CURTO .zero
+DUPLA .hostb { font-size }
+DUPLA .hostb { margin-left }
+DUPLA .lg-rules { padding }
+DUPLA .lobby { z-index }
+DUPLA .rscard { min-height }
+DUPLA .rscf-b { min-height }
+DUPLA .rstr (layout)
+DUPLA .rstr { display }
+DUPLA .rstr { max-width }
+DUPLA .rstr { min-width }
+DUPLA .rstr { padding }
+DUPLA .rstrail { flex-wrap }
+DUPLA .rstrail { justify-content }
+DUPLA .sc-rev { justify-content }
+DUPLA .sc-vote (layout)
+DUPLA .sc-vote { gap }
+DUPLA .tv-rxn { gap }
+DUPLA .tv-rxn { padding }
+DUPLA .tvrs-card { font-size }
+DUPLA .tvrs-card { width }
+DUPLA .tvrs-r { gap }
+DUPLA .tvstp { position }
+DUPLA .tvx-clk { padding-bottom }
+DUPLA .tvx-pr { font-size }
+DUPLA .youb { font-size }
+DUPLA .youb { margin-left }
+PEGA #tv b → .adx-dvn
+PEGA #tv b → .cxans
+PEGA #tv b → .dfly
+PEGA #tv b → .flx-nb
+PEGA #tv b → .flx-w
+PEGA #tv b → .pip
+PEGA #tv b → .ss-fit
+PEGA #tv b → .ss-wn
+PEGA #tv b → .tvc-p
+PEGA #tv b → .tvc-t
+PEGA #tv b → .tvf-gl
+PEGA #tv b → .tvr-n
+PEGA #tv b → .tvrs-stamp
+PEGA #tv b → .tvrs-w
+PEGA #tv b → .vbadge
+PEGA .cxdf i svg → .cxi
+PEGA .cxmc i svg → .cxi
+PEGA .mrow > span:first-child → .ss-cath
+PEGA .mrow b → .ss-num
+PEGA .nbtn svg → .ico
+PEGA .rspr span → .mav
+PEGA .rstr span → .bgfx
+PEGA .ss-li > i svg → .ico
+PEGA .ss-tvm .ss-li > i svg → .ico
+PEGA .tvk-v svg → .ico
+PEGA .tvsv-hist span → .tv-av
+SOLTA .adx-bk .mav svg
+SOLTA .adx-o .mav svg
+SOLTA .cadj button
+SOLTA .cat .vt svg
+SOLTA .cban b
+SOLTA .cban span
+SOLTA .cban svg
+SOLTA .cer-av .ss-tav .mav svg
+SOLTA .cideas button
+SOLTA .cideas button:active
+SOLTA .cpts button
+SOLTA .crow.x .cw b
+SOLTA .cstat b
+SOLTA .cstat span
+SOLTA .cw b
+SOLTA .cw small
+SOLTA .cxans span
+SOLTA .cxback b
+SOLTA .cxback small
+SOLTA .cxbest b
+SOLTA .cxbig .mav svg
+SOLTA .cxcard.cxlow .cxpc b
+SOLTA .cxcard.cxlow .cxpc i
+SOLTA .cxcard.flat .cxpc b
+SOLTA .cxcard.flat .cxpc i
+SOLTA .cxcard.flat .cxpc small
+SOLTA .cxctl button
+SOLTA .cxdb i
+SOLTA .cxdef b
+SOLTA .cxdf b
+SOLTA .cxdf i
+SOLTA .cxdf i svg
+SOLTA .cxdf small
+SOLTA .cxdin > div
+SOLTA .cxdots button
+SOLTA .cxfan > span:not(.mav)
+SOLTA .cxfan b
+SOLTA .cxfan.c > span:not(.mav)
+SOLTA .cxfan.c5 > span:not(.mav)
+SOLTA .cxfc > div
+SOLTA .cxfq .cxp.cxp-lg i
+SOLTA .cxfront small
+SOLTA .cxfront small .mav
+SOLTA .cxfront.bad .cxans span
+SOLTA .cxg .w b
+SOLTA .cxg .w small
+SOLTA .cxg.no .w b
+SOLTA .cxhelp-b i
+SOLTA .cxhelp-b.on i
+SOLTA .cxintro > i
+SOLTA .cxintro p
+SOLTA .cxintro p b
+SOLTA .cxlink svg
+SOLTA .cxmc b
+SOLTA .cxmc i
+SOLTA .cxmc i svg
+SOLTA .cxmini .ii i
+SOLTA .cxmini button
+SOLTA .cxmt .ttl i
+SOLTA .cxmt .ttl i:nth-child(odd)
+SOLTA .cxmt .ttl.s3 i
+SOLTA .cxmt .ttl.s3 i:nth-child(odd)
+SOLTA .cxmt .ttl.s4 i
+SOLTA .cxmt .ttl.s4 i:nth-child(odd)
+SOLTA .cxmt .ttl.s5 i
+SOLTA .cxmt .ttl.s5 i:nth-child(odd)
+SOLTA .cxmt .ttl.s6 i
+SOLTA .cxmt .ttl.s6 i:nth-child(odd)
+SOLTA .cxnote b
+SOLTA .cxnote p
+SOLTA .cxo .mav svg
+SOLTA .cxo .pip small
+SOLTA .cxp b
+SOLTA .cxp i
+SOLTA .cxp.cxp-lg i
+SOLTA .cxp.cxp-md i
+SOLTA .cxp.cxp-sm i
+SOLTA .cxpc b
+SOLTA .cxpc i
+SOLTA .cxpc i svg
+SOLTA .cxpc small
+SOLTA .cxsoul b
+SOLTA .cxsoul small
+SOLTA .cxstrip i
+SOLTA .cxtally b
+SOLTA .cxtb i
+SOLTA .cxw small
+SOLTA .dbc.dim .dfc2 b
+SOLTA .dbi > div
+SOLTA .dbk b
+SOLTA .dfc2 b
+SOLTA .dgrid span
+SOLTA .dstage>*
+SOLTA .dstrip i
+SOLTA .dwin span
+SOLTA .flx-chip .mav svg
+SOLTA .flx-fish svg
+SOLTA .flx-pip svg
+SOLTA .flx-pool > svg
+SOLTA .flx-tv .flx-pool > svg
+SOLTA .frow .fn svg
+SOLTA .frow small
+SOLTA .gc-fi > svg
+SOLTA .gc-p > svg
+SOLTA .gp .fs svg
+SOLTA .gp small
+SOLTA .gpick.ani .gc-art .lg-art:not(.lg-fish) i
+SOLTA .gpts.fish svg
+SOLTA .let i
+SOLTA .live .vst b
+SOLTA .live .vst.corner b
+SOLTA .live .vst:not(.corner) b
+SOLTA .lkey b
+SOLTA .lkey span
+SOLTA .mb.dland .mcats li
+SOLTA .mb.rsdraw>*
+SOLTA .mb.rsrev>*
+SOLTA .mcats li
+SOLTA .mcats li i
+SOLTA .mode.flx-on .mb > :not(.flx-st)
+SOLTA .mode.flx-on .mf > :not(.flx-skip)
+SOLTA .pool span
+SOLTA .rbad svg
+SOLTA .rcard > span
+SOLTA .rcard b
+SOLTA .rcard i
+SOLTA .rcard i svg
+SOLTA .rflash b
+SOLTA .rflash span
+SOLTA .rsbag input
+SOLTA .rsbag input:focus
+SOLTA .rsbagn b
+SOLTA .rsbagn p
+SOLTA .rsbagn span
+SOLTA .rsbagn svg
+SOLTA .rsbk-i svg
+SOLTA .rsc-h small
+SOLTA .rscard.back b
+SOLTA .rscard.back small
+SOLTA .rscf-b.word b
+SOLTA .rscf-h small
+SOLTA .rschip span
+SOLTA .rschip span svg
+SOLTA .rscover b
+SOLTA .rscover small
+SOLTA .rscover span
+SOLTA .rscover span svg
+SOLTA .rsdealc p
+SOLTA .rsdealc p b
+SOLTA .rsdie b
+SOLTA .rsdie svg
+SOLTA .rsdie.big b
+SOLTA .rsdone > b
+SOLTA .rsguess b
+SOLTA .rsguess i
+SOLTA .rsj svg
+SOLTA .rsnb i
+SOLTA .rsnbk b
+SOLTA .rsnbk small
+SOLTA .rsnbk-ok svg
+SOLTA .rsok svg
+SOLTA .rsopts li
+SOLTA .rsopts li i
+SOLTA .rspan p
+SOLTA .rspan p b
+SOLTA .rspr b
+SOLTA .rspr em
+SOLTA .rspr span
+SOLTA .rsprompt b
+SOLTA .rsprompt small
+SOLTA .rspt svg
+SOLTA .rsrec b
+SOLTA .rsrec div
+SOLTA .rsstrip i
+SOLTA .rstr i
+SOLTA .rstr span
+SOLTA .rsv-t em
+SOLTA .rsv-t small
+SOLTA .rsverd p
+SOLTA .rsverd p b
+SOLTA .rsvh b
+SOLTA .rsvh small
+SOLTA .rsw-av i
+SOLTA .rsw-n b
+SOLTA .rsword b
+SOLTA .rsword small
+SOLTA .sfx-bar b
+SOLTA .sfx-fan i
+SOLTA .sfx-fan i::after
+SOLTA .sfx-fan i:nth-child(1)
+SOLTA .sfx-fan i:nth-child(2)
+SOLTA .sfx-fan i:nth-child(3)
+SOLTA .sfx-t span
+SOLTA .sfx-truth b
+SOLTA .sfx-truth span
+SOLTA .ss-addf > input
+SOLTA .ss-addf > input:focus
+SOLTA .ss-avrow .mav svg
+SOLTA .ss-axav .mav svg
+SOLTA .ss-axd > small
+SOLTA .ss-axdev svg
+SOLTA .ss-axenc b
+SOLTA .ss-axenc small
+SOLTA .ss-axg > small
+SOLTA .ss-axgift svg
+SOLTA .ss-axhd svg
+SOLTA .ss-axp > b
+SOLTA .ss-axp > small
+SOLTA .ss-axrule > i
+SOLTA .ss-axrule > i svg
+SOLTA .ss-axrule b
+SOLTA .ss-axrule small
+SOLTA .ss-axtop > i
+SOLTA .ss-back i
+SOLTA .ss-back i svg
+SOLTA .ss-bagmsg > b
+SOLTA .ss-bagmsg > span
+SOLTA .ss-bagn small
+SOLTA .ss-band span
+SOLTA .ss-band svg
+SOLTA .ss-bar > i
+SOLTA .ss-card.enc .ss-ft svg
+SOLTA .ss-card.enc .ss-wd b
+SOLTA .ss-card.sbag .ss-band svg
+SOLTA .ss-card.sbag .ss-wd b
+SOLTA .ss-cath > span
+SOLTA .ss-cbar > i
+SOLTA .ss-chip > i
+SOLTA .ss-chip[aria-pressed=true] > i
+SOLTA .ss-dots > i
+SOLTA .ss-dpool h6
+SOLTA .ss-encg svg
+SOLTA .ss-encr > div
+SOLTA .ss-encr b
+SOLTA .ss-encr i
+SOLTA .ss-encr i svg
+SOLTA .ss-encto b
+SOLTA .ss-encto small
+SOLTA .ss-encwait > i
+SOLTA .ss-endt svg
+SOLTA .ss-est b
+SOLTA .ss-for > div
+SOLTA .ss-for > span
+SOLTA .ss-forb > em
+SOLTA .ss-fsb svg
+SOLTA .ss-ft span
+SOLTA .ss-ft svg
+SOLTA .ss-ghits > i
+SOLTA .ss-ghits svg
+SOLTA .ss-gp > b
+SOLTA .ss-gp > i
+SOLTA .ss-gp > i svg
+SOLTA .ss-gp > small
+SOLTA .ss-gsc b
+SOLTA .ss-gsc span
+SOLTA .ss-inroom > div
+SOLTA .ss-inroom > span
+SOLTA .ss-kb > small
+SOLTA .ss-kb > small:empty
+SOLTA .ss-kb > svg
+SOLTA .ss-kb-sk > small
+SOLTA .ss-kb-sk.lock > svg
+SOLTA .ss-kb-un > small
+SOLTA .ss-lamps rect
+SOLTA .ss-li > i
+SOLTA .ss-li > i svg
+SOLTA .ss-li > span
+SOLTA .ss-li.f > i
+SOLTA .ss-li.f > span
+SOLTA .ss-li.o > i
+SOLTA .ss-li.s > i
+SOLTA .ss-li.wait > *
+SOLTA .ss-lkx > svg
+SOLTA .ss-lri .n svg
+SOLTA .ss-lrl h6
+SOLTA .ss-mine > span
+SOLTA .ss-mine > span > button
+SOLTA .ss-mine > span > button svg
+SOLTA .ss-nm > b
+SOLTA .ss-nm2 > em
+SOLTA .ss-nmck svg
+SOLTA .ss-nmx svg
+SOLTA .ss-pastr > em
+SOLTA .ss-pastr b
+SOLTA .ss-pastr small
+SOLTA .ss-pi > i
+SOLTA .ss-pi > i svg
+SOLTA .ss-pin .ss-wd b
+SOLTA .ss-pin.enc .ss-wd b
+SOLTA .ss-pin.sbag .ss-wd b
+SOLTA .ss-plate.lit .ss-pin.sbag .ss-wd b
+SOLTA .ss-play .mav svg
+SOLTA .ss-prog > div
+SOLTA .ss-prog > div > span:nth-child(2)
+SOLTA .ss-pset > small
+SOLTA .ss-pts > b
+SOLTA .ss-pts > button
+SOLTA .ss-pwm svg
+SOLTA .ss-rl b
+SOLTA .ss-rl small
+SOLTA .ss-rl.d small
+SOLTA .ss-rl.g small
+SOLTA .ss-role > i
+SOLTA .ss-role > i svg
+SOLTA .ss-role b
+SOLTA .ss-role span
+SOLTA .ss-roles.vz .mav svg
+SOLTA .ss-roles.vz b
+SOLTA .ss-rot > div
+SOLTA .ss-rot b
+SOLTA .ss-rot span
+SOLTA .ss-rot svg
+SOLTA .ss-rule svg
+SOLTA .ss-sc b
+SOLTA .ss-sc svg
+SOLTA .ss-setup .mrow.col > span:first-child
+SOLTA .ss-sub2 > small
+SOLTA .ss-tbar > i
+SOLTA .ss-tbox h6
+SOLTA .ss-tbox h6 > em
+SOLTA .ss-tbox h6 > i
+SOLTA .ss-tchip svg
+SOLTA .ss-tri > button
+SOLTA .ss-tri > button > svg
+SOLTA .ss-tri.ro > button
+SOLTA .ss-tvax .ss-axp > b
+SOLTA .ss-tvax .ss-axp > small
+SOLTA .ss-tvbag .ss-bagmsg > b
+SOLTA .ss-tvbag .ss-bagmsg > span
+SOLTA .ss-tvbn > b
+SOLTA .ss-tvbn > small
+SOLTA .ss-tvbn > span
+SOLTA .ss-tvdraw .ss-dv .mav svg
+SOLTA .ss-tvdraw h6
+SOLTA .ss-tvenc b
+SOLTA .ss-tvenc small
+SOLTA .ss-tvencw .ss-encg svg
+SOLTA .ss-tvencw .ss-encwait > i
+SOLTA .ss-tvencw > b
+SOLTA .ss-tvh .ss-rl .mav svg
+SOLTA .ss-tvh .ss-rl b
+SOLTA .ss-tvh .ss-rl small
+SOLTA .ss-tvh .ss-rule svg
+SOLTA .ss-tvh .ss-sc > b
+SOLTA .ss-tvhint b
+SOLTA .ss-tvm .ss-li > i
+SOLTA .ss-tvm .ss-li > i svg
+SOLTA .ss-tvm .ss-lri .n svg
+SOLTA .ss-tvm .ss-wl h6
+SOLTA .ss-tvprog .ss-dots > i
+SOLTA .ss-tvprog > div
+SOLTA .ss-tvprog > div > b
+SOLTA .ss-tvrule b
+SOLTA .ss-tvrule small
+SOLTA .ss-tvsc .ss-avrow .mav svg
+SOLTA .ss-tvsc .ss-nm2 > em
+SOLTA .ss-tvsc .ss-pts > b
+SOLTA .ss-tvsc .ss-sub2 > small
+SOLTA .ss-tvvh .ss-rl b
+SOLTA .ss-tvvh .ss-rl small
+SOLTA .ss-tvvh .ss-roles .mav svg
+SOLTA .ss-tvvh > em
+SOLTA .ss-tvvote .no > b
+SOLTA .ss-tvvote .ok > b
+SOLTA .ss-tvvote > div
+SOLTA .ss-tvvote > div > span
+SOLTA .ss-tvvote > div > span > b
+SOLTA .ss-tvvote > p
+SOLTA .ss-tvvote small
+SOLTA .ss-tvw > em
+SOLTA .ss-tvw > i
+SOLTA .ss-tvw > i svg
+SOLTA .ss-tvw > small
+SOLTA .ss-tvw > small svg
+SOLTA .ss-tvw.f > b
+SOLTA .ss-tvw.f > i
+SOLTA .ss-tvw.o > i
+SOLTA .ss-tvw.s > i
+SOLTA .ss-tvw.x > b
+SOLTA .ss-vb > span
+SOLTA .ss-vb > span .mav + .mav
+SOLTA .ss-vhero > em
+SOLTA .ss-vote > p
+SOLTA .ss-vsum > div
+SOLTA .ss-vsum b
+SOLTA .ss-vsum span
+SOLTA .ss-wd b
+SOLTA .ss-wl h6
+SOLTA .ss-wm > svg
+SOLTA .ss-zones > span
+SOLTA .ss-zones em
+SOLTA .ss-zones svg
+SOLTA .stopfx.go .sfx-t span
+SOLTA .stopfx.out .sfx-truth b
+SOLTA .stopfx.out .sfx-truth span
+SOLTA .tv-fishes i
+SOLTA .tv-fishes i:nth-child(4)
+SOLTA .tv-fishes svg
+SOLTA .tv-pool b
+SOLTA .tv-pool small
+SOLTA .tv-pool-b span
+SOLTA .tv-wait span:not(.tv-spin)
+SOLTA .tvcxt .cxmc b
+SOLTA .tvcxt .cxmc i
+SOLTA .tvd-cats > div
+SOLTA .tvd-cats h3
+SOLTA .tvd-cats span
+SOLTA .tvd-cats span i
+SOLTA .tvd-reel b
+SOLTA .tvd-sw b
+SOLTA .tvf-fish svg
+SOLTA .tvl-cats span
+SOLTA .tvr-pips i
+SOLTA .tvrs .rsguess b
+SOLTA .tvrs-arr svg
+SOLTA .tvrs-bag b
+SOLTA .tvrs-bag small
+SOLTA .tvrs-bagi svg
+SOLTA .tvrs-card .rsguess b
+SOLTA .tvrs-card .rsguess.word b
+SOLTA .tvrs-card .tvrs-h b
+SOLTA .tvrs-card.back b
+SOLTA .tvrs-card.back small
+SOLTA .tvrs-h b
+SOLTA .tvrs-h i
+SOLTA .tvrs-h small
+SOLTA .tvrs-n svg
+SOLTA .tvrs-nb small
+SOLTA .tvrs-pair > div
+SOLTA .tvrs-pts > span
+SOLTA .tvrs-pts b
+SOLTA .tvrs-res > b
+SOLTA .tvrs-res > span
+SOLTA .tvrs-rn small
+SOLTA .tvrs-sheet .tvrs-pts > span
+SOLTA .tvrs-sheet .tvrs-pts b
+SOLTA .tvrs-sheet .tvrs-pts em
+SOLTA .tvrs-sheet .tvrs-pts.many b
+SOLTA .tvrs-steps i
+SOLTA .tvrs-steps span
+SOLTA .tvrs-steps span svg
+SOLTA .tvrs-strip i
+SOLTA .tvrs-who > b
+SOLTA .tvrs-who > small
+SOLTA .tvrs-who > small i
+SOLTA .tvrs-who > small svg
+SOLTA .tvs-oct b
+SOLTA .tvs-who b
+SOLTA .tvstp .vwho .mav svg
+SOLTA .tvsv-hist span
+SOLTA .tvsv-hist span b
+SOLTA .tvsv-hist span i
+SOLTA .tvsv-hist span.no i
+SOLTA .tvsv-hist span.ok b
+SOLTA .tvsv-v small
+SOLTA .tvv-hist span
+SOLTA .tvv-hist span b
+SOLTA .tvv-hist span.ok b
+SOLTA .tvv-stamp b
+SOLTA .tvv-stamp span
+SOLTA .tvv-votes > div
+SOLTA .tvv-votes small
+SOLTA .tvx-clk .tv-clock b
+SOLTA .tvx-clk small
+SOLTA .tvx-cnt b
+SOLTA .tvx-ctr .tvr-pips i
+SOLTA .tvx-die em
+SOLTA .tvx-die i
+SOLTA .tvx-die.big i
+SOLTA .tvx-done b
+SOLTA .tvx-done span
+SOLTA .tvx-g > b
+SOLTA .tvx-g > i
+SOLTA .tvx-g > span
+SOLTA .tvx-g > span .tv-av
+SOLTA .tvx-g.bad > i
+SOLTA .tvx-g.m > i
+SOLTA .tvx-pr .tvx-die b
+SOLTA .tvx-ring .tv-clock b
+SOLTA .tvx-ring .tv-clock circle
+SOLTA .tvx-ring small
+SOLTA .tvx-stage > *
+SOLTA .tvx-stamp b
+SOLTA .tvx-stamp span
+SOLTA .v-gold .vstrip b
+SOLTA .v-gold.live .vstrip b
+SOLTA .vmem svg
+SOLTA .vprog b
+SOLTA .vst b
+SOLTA .vst.corner b
+SOLTA .vst.gold b
+SOLTA .vst.no b
+SOLTA .vst.ok b
+SOLTA .vst.small b
+SOLTA .vst.split b
+SOLTA .vst.zero b
+SOLTA .vstrip b
+SOLTA .vtcard.live .vin > *:not(.vmem):not(.vpc):not(.vpts)
+SOLTA .vtcard.settled .vst.corner b
+SOLTA .vtcard.still *
+SOLTA .vtcard.v-no .vin > :not(.vpts)
+SOLTA .vtcard.v-no.live .vin > :not(.vpts)
+SOLTA .vtime b
+SOLTA .yn button
+SOLTA .yn svg

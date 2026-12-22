@@ -5,10 +5,11 @@
 //  COMPONENTE   componente do app (.mav, .nbtn, .seg...) com display/alinhamento diferente da base;
 //  SEM NOME     regra do modo (ss-) que pega um componente do app sem citar a classe dele
 //               (ex.: ".ss-rl > span" pegando o .mav, que também é span).
+// avCheck(css, true) confere os três primeiros em toda a página, em qualquer modo (a regra SEM NOME dos outros modos é a PEGA de classes.js).
 const SHARED = ['mav', 'nbtn', 'seg', 'tg', 'lnk', 'mstep', 'sbtn', 'mgroup', 'mrow', 'mgt', 'mdesc'];
 const PROPS = ['display', 'alignItems', 'justifyContent', 'justifyItems', 'flexDirection', 'position'];
-function avCheck(css){ return `((css, SHARED, PROPS) => {
-  const isSS = el => { for (let e = el; e && e.nodeType === 1; e = e.parentElement){ if (e.id === 'ssPlay' || [...e.classList].some(c => c.startsWith('ss-'))) return true; } return false; };
+function avCheck(css, tudo){ return `((css, SHARED, PROPS, TUDO) => {
+  const isSS = el => { if (TUDO) return true; for (let e = el; e && e.nodeType === 1; e = e.parentElement){ if (e.id === 'ssPlay' || [...e.classList].some(c => c.startsWith('ss-'))) return true; } return false; };
   const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const where = e => { const p = e.parentElement; return (p ? (p.className.baseVal ?? p.className).toString().split(' ').filter(Boolean).slice(0, 2).join('.') : '?') + ' > ' + e.tagName.toLowerCase() + '.' + [...e.classList].slice(0, 2).join('.'); };
   const out = [];
@@ -21,7 +22,7 @@ function avCheck(css){ return `((css, SHARED, PROPS) => {
     for (const c of SHARED){ if (!e.classList.contains(c)) continue; const r = ref[c + '/' + (['span', 'div', 'button'].includes(e.tagName.toLowerCase()) ? e.tagName.toLowerCase() : 'div')]; if (!r) continue;
       const cs = getComputedStyle(e); const dif = PROPS.filter(k => k !== 'position' && cs[k] !== r[k] && !(k === 'display' && cs[k].replace('inline-', '') === r[k].replace('inline-', '')) && !(cs.display === 'none'));
       if (c === 'mav' && dif.length) out.push('COMPONENTE .mav ' + dif.map(k => k + ' ' + cs[k] + ' (base ' + r[k] + ')').join(', ') + ' em ' + where(e)); }
-    if (!e.classList.contains('mav')) continue;
+    if (!e.classList.contains('mav') && !(TUDO && e.classList.contains('tv-av'))) continue;
     const a = e.getBoundingClientRect(); if (a.width < 8) continue;
     const k = e.firstElementChild; let q, kind;
     if (k){ q = k.getBoundingClientRect(); kind = 'svg'; }
@@ -33,6 +34,7 @@ function avCheck(css){ return `((css, SHARED, PROPS) => {
   }
   box.remove();
   /* regras do modo que pegam componente do app sem citar a classe dele */
+  if (TUDO) return [...new Set(out)];
   const walk = rules => { for (const r of rules){
     if (r.cssRules && !r.selectorText){ walk(r.cssRules); continue; }
     if (!r.selectorText || !/ss-/.test(r.selectorText)) continue;
@@ -45,5 +47,5 @@ function avCheck(css){ return `((css, SHARED, PROPS) => {
         if ((own || kid) && !new RegExp('\\\\.' + c + '(?![\\\\w-])').test(sel)) out.push('SEM NOME ' + sel + ' pega ' + (kid ? 'o filho de ' : '') + '.' + c + ' em ' + where(e)); } } } } };
   const sh = new CSSStyleSheet(); sh.replaceSync(css); walk(sh.cssRules);
   return [...new Set(out)];
-})(${JSON.stringify(css)}, ${JSON.stringify(SHARED)}, ${JSON.stringify(PROPS)})`; }
+})(${JSON.stringify(css)}, ${JSON.stringify(SHARED)}, ${JSON.stringify(PROPS)}, ${!!tudo})`; }
 module.exports = { avCheck, SHARED };
