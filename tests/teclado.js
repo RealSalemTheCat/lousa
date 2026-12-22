@@ -1,6 +1,7 @@
 // Teclado de mentira: troca o visualViewport por um que encolhe como o teclado do Android (330 px) e confere
 // a escrita do Conexões (um par por vez e em cartas). Falha com ESPACO (sobra vão entre a caixa de texto e o teclado)
 // e SALA (abrir a Sala com o teclado aberto, trocar de aba e fechar deixa a tela do jogo fora do lugar).
+// SALTO (ao abrir ou fechar o teclado, de uma vez ou em etapas, a caixa ou o par anda quase tudo num quadro só),
 // LISTA (teclado fechado: o par cresce e empurra a lista dos 10 pares, ou sobra espaço e ele não cresce),
 // CORTA (conceito cortado ou por cima da caixa de texto ou dos pontinhos). CEL=360x740 troca o celular.
 // Uso: node tests/teclado.js   (quadros tests/out/kb-*.png)
@@ -20,8 +21,18 @@ const FAKE = `(() => { const et = new EventTarget(); const v = {k: 0}; const B =
     // teclado fechado: o par usa a sobra sem empurrar a lista
     const cl = await H.evaluate(() => { const o = document.querySelector('#cxOne'), c = document.querySelector('#cxCard'), big = c.classList.contains('hand') ? !!c.style.getPropertyValue('--hh') : +c.style.getPropertyValue('--cs') > 1;
       return {rola: o.scrollHeight - o.clientHeight, sobra: Math.round(o.getBoundingClientRect().bottom - document.querySelector('#cxMini').getBoundingClientRect().bottom), big}; });
+    // conceito tão comprido que já ocupa a largura toda: em "um par por vez" não há como crescer
+    if (lay === 'one' && await H.ev(`(() => { const c = $('#cxCard'), s = getComputedStyle(c), W = cxWordW(); return (c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 10 - 14 * W) / (52 + 8 * W) < 1.03; })()`)) cl.sobra = 0;
     console.log(lay, 'fechado', JSON.stringify(cl)); if (cl.big ? cl.rola > 1 : cl.sobra > 60) fails.push(`LISTA ${lay}: ${JSON.stringify(cl)}`); await H.shot('kb-'+lay+TAG+'-fechado');
     const inp = await H.$('.mode input'); await inp.focus();
+    // teclado mais baixo, que deixa sobra: mede a caixa, o par e a altura do cartão a cada quadro
+    for (const [nm, et] of [['abre', [260]], ['fecha', [0]], ['abre em etapas', [90, 170, 230, 260]], ['fecha em etapas', [170, 90, 0]]]){
+      const r = await H.evaluate(et => new Promise(res => { const y = s => document.querySelector(s).getBoundingClientRect(), out = [], t0 = performance.now();
+        const f = () => { const t = performance.now() - t0; out.push([t, y('#cxIn').top, y('#cxFq > *').top, y('#cxCard').height]); if (t < 800) requestAnimationFrame(f); else res(out); };
+        f(); et.forEach((h, i) => i ? setTimeout(() => window.__kb(h), i * 50) : window.__kb(h)); }), et);
+      const pior = [1, 2, 3].map(j => { let m = 0, lo = 1e9, hi = -1e9; r.forEach((x, i) => { lo = Math.min(lo, x[j]); hi = Math.max(hi, x[j]); if (i) m = Math.max(m, Math.abs(x[j] - r[i-1][j]) / Math.max(1, (x[0] - r[i-1][0]) / 16.7)); }); return [Math.round(m), Math.round(hi - lo)]; });
+      console.log(lay, nm, 'maior passo/percurso', JSON.stringify(pior)); if (pior.some(([m, d]) => m > Math.max(8, d * .3))) fails.push(`SALTO ${lay} ${nm}: ${JSON.stringify(pior)}`);
+    }
     await H.evaluate(() => window.__kb(330)); await H.waitForTimeout(900);
     const m = await H.evaluate(() => { const r = e => e && e.getBoundingClientRect(); const i = document.querySelector('.mode input'), M = document.querySelector('.mode');
       return {vv: visualViewport.height, mode: [Math.round(r(M).top), Math.round(r(M).bottom)], kbo: M.classList.contains('kbo'), input: i && Math.round(r(i).bottom), mf: (()=>{const f=M.querySelector('.mf'); return f && [Math.round(r(f).top), Math.round(r(f).bottom)]})()}; });

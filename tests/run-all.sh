@@ -16,6 +16,7 @@ GRADE=1 run smoke-senha.js lr
 run classes.js
 run teclado.js
 CEL=360x740 run teclado.js
+CEL=412x915 run teclado.js
 run picker.js
 run vitrine.js
 run resumo.js
