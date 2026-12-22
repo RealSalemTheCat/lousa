@@ -118,7 +118,6 @@ PEGA .ss-tvm .ss-li > i svg → .ico
 PEGA .tvk-v svg → .ico
 PEGA .tvsv-hist span → .tv-av
 SOLTA .adx-bk .mav svg
-SOLTA .adx-o .mav svg
 SOLTA .cadj button
 SOLTA .cat .vt svg
 SOLTA .cban b
@@ -187,7 +186,6 @@ SOLTA .cxmt .ttl.s6 i
 SOLTA .cxmt .ttl.s6 i:nth-child(odd)
 SOLTA .cxnote b
 SOLTA .cxnote p
-SOLTA .cxo .mav svg
 SOLTA .cxo .pip small
 SOLTA .cxp b
 SOLTA .cxp i
@@ -496,8 +494,7 @@ SOLTA .ss-tvw.f > i
 SOLTA .ss-tvw.o > i
 SOLTA .ss-tvw.s > i
 SOLTA .ss-tvw.x > b
-SOLTA .ss-vb > span
-SOLTA .ss-vb > span .mav + .mav
+SOLTA .ss-vbw .mav svg
 SOLTA .ss-vhero > em
 SOLTA .ss-vote > p
 SOLTA .ss-vsum > div

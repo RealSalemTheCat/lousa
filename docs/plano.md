@@ -85,7 +85,7 @@ vitrine (`gc-`), migrando aos poucos e sem mudar o visual. Uma etapa por modo, c
 - `tests/classes.js`: vale para todos os modos. Os conflitos que já existiam estão em `tests/classes-conhecidos.txt`; a lista só
   diminui, e conflito novo reprova. `tests/donos.js` diz de quem é cada classe.
 
-O que o levantamento achou (622 itens; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
+O que o levantamento achou (619 itens na v159; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
 
 | Tipo | Quantos | Exemplos |
 |---|---|---|
@@ -93,7 +93,7 @@ O que o levantamento achou (622 itens; `TUDO=1 node tests/classes.js` mostra cad
 | Avatar fora do centro ou desproporcional | 21 | Rabisco, conferência dos pontos (ícone até 9 px fora do centro); Telão, "Já votadas" da Adedonha (cinza, ícone minúsculo); pódio do Telão |
 | Mesma classe definida duas vezes com valores diferentes | 26 | `.rstr` (grid e depois flex), `.sc-vote`, `.tvrs-card`, `.hostb`, `.youb`, `.lg-rules` |
 | Nome curto usado por dois ou mais modos | 44 | `.ok` e `.no` (quase todos), `.n`, `.x`, `.w`, `.cur`, `.done`, `.big`, `.gold` |
-| Regra de modo com tag solta (risco, mesmo sem pegar ninguém hoje) | 505 | Super Senha 198, Conexões 96, Rabisco 92, Adedonha 90, Segue o Fluxo 26, vitrine 3 |
+| Regra de modo com tag solta (risco, mesmo sem pegar ninguém hoje) | 502 | Super Senha 197, Conexões 95, Rabisco 92, Adedonha 89, Segue o Fluxo 26, vitrine 3 |
 
 Nomes ainda sem prefixo: Adedonha 184, Segue o Fluxo 20, Conexões 11, Rabisco 1. Uma colisão de prefixo: a Adedonha usa `.rs`, começo
 das classes do Rabisco. Achados de fora do teste: a arte do Super Senha na vitrine é 6 px mais larga que a caixa (`GRADE=1 node
