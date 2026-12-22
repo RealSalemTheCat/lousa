@@ -21,11 +21,13 @@ const LISTA = path.join(__dirname, 'classes-conhecidos.txt');
 const CSS = fs.readFileSync(path.join(ROOT, 'app.css'), 'utf8');
 /* regras de fora que podem valer dentro de um modo pronto (base do app, de propósito) */
 const OK = [/^(\*|html|body|button|input|textarea|select|svg|b|i|em|small|span|div|a|img|canvas|h\d|p|ul|li|label|::?[\w-]+|\*::?[\w-]+|:root)(,|$)/,
-  /^\.press\b/, /^\.nbtn\b/, /^\.seg\b/, /^\.mav\b/, /^\.avc\b/, /^\.mgroup\b/, /^\.mrow\b/, /^\.mdesc\b/, /^\.mhead\b/i, /^body\.(dark|light|cb)/, /^\[data-theme/,
+  /^\.press\b/, /^\.pg-/, /^\.nbtn\b/, /^\.seg\b/, /^\.mav\b/, /^\.avc\b/, /^\.mgroup\b/, /^\.mrow\b/, /^\.mdesc\b/, /^\.mhead\b/i, /^body\.(dark|light|cb)/, /^\[data-theme/,
   /^\.mode\b/, /^\.mbody\b/, /^\.mfoot\b/, /^\.mtitle\b/, /^\.msub\b/, /^\.mtop\b/, /^\.sec\b/, /^\.tv\b/, /^body\.tv\b/, /^#tv\b/, /^\.tv-/, /^\.cer\b/, /^\.cer-/, /^\.c\d(\.p\d)? \.cer-/, /^html\[data-scheme="?dark"?\] \.seg\b/, /^\.ico\b/,
   /* componentes do app usados de propósito: seletor, interruptor, passo, corpo da folha, link, botão pequeno */
   /^\.mb\b/, /^\.tg\b/, /^\.mgt\b/, /^\.mstep\b/, /^\.lnk\b/, /^\.sbtn\b/, /^\.aw/, /^\.pod/,
   /* desde que o Telão entrou na conferência: palco e cena da TV, sala de espera, celular do jogador */
+  /* miniatura da lousa, linha de apoio e tela centrada */
+  /^\.mini\b/, /^\.bgfx\b/, /^\.noise\b/, /^\.f-sub\b/, /^\.mcenter\b/,
   /^(body)?\.fxlite\b/, /^body\.tv\b/, /^\.tvl-/, /^\.sc-/];
 
 /* ---------- leitura do app.css ---------- */
@@ -63,7 +65,7 @@ const VER = ([SOLTAS, TODAS, PRONTOS]) => {
   const vistas = [...new Set(els.flatMap(e => [...e.classList]))], pega = [], entra = [], sai = [];
   for (const s of SOLTAS){ let q; try{ q = els.filter(e => e.classList.length && e.matches(lim(s))); }catch(_){ continue; }
     for (const e of q) if (![...e.classList].some(c => new RegExp('\\.' + c + '(?![\\w-])').test(s))) pega.push([s, [...e.classList]]); }
-  for (const [m, pref, ant] of PRONTOS){ const minha = c => ant.includes(c) || pref.some(p => c.startsWith(p)), dentro = new Set(els.filter(e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) if ([...x.classList].some(minha)) return true; return false; }));
+  for (const [m, pref, ant] of PRONTOS){ const minha = c => ant.includes(c) || pref.some(p => c.startsWith(p)), dentro = new Set(els.filter(e => { for (let x = e; x && x !== document.body; x = x.parentElement) if ([...x.classList].some(minha)) return true; return false; }));
     if (!dentro.size) continue; const re = new RegExp('\\.(' + pref.map(p => p + '[\\w-]*').concat(ant).join('|') + ')(?![\\w-])');
     for (const s of TODAS){ let q; const meu = re.test(s); try{ q = meu ? els.filter(e => !dentro.has(e) && e.matches(lim(s))) : [...dentro].filter(e => e.matches(lim(s))); }catch(_){ continue; } if (q.length) (meu ? sai : entra).push([m, s]); } }
   return { vistas, pega, entra, sai }; };
