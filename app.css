@@ -3250,6 +3250,7 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-axgift,.ss-encg{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(160deg,#ff9b3d,#d9480f);box-shadow:0 6px 14px -6px #e8590c}
 .ss-axgift svg,.ss-encg svg{width:20px;height:20px}
 .ss-axdev{display:flex;align-items:center;gap:8px;margin:0;font:500 13.5px var(--uif);color:var(--tx2)}
+.ss-axdevt{min-width:0}
 .ss-axdev svg{width:18px;height:18px;flex:none;color:var(--acc-tx)}
 
 /* ---------- fim da vez ---------- */
@@ -3378,7 +3379,8 @@ body.ssplay{overflow:hidden}
 .ss-big.go{font-size:104px;letter-spacing:-.03em;color:#fff8e6;text-shadow:0 5px 0 #1a1208,0 0 46px rgba(255,173,42,.55),0 16px 30px rgba(0,0,0,.4)}
 .ss-s-ctl .ss-big.go{font-size:88px}.ss-s-tv .ss-big{font-size:120px}.ss-s-watch .ss-big{font-size:70px}.ss-s-watch .ss-big.go{font-size:80px}
 .ss-endx{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 12px}
-.ss-endx .ss-endsum{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);font:700 15px var(--uif);margin:0}
+.ss-s-ctl .ss-endx > .ss-big{font-size:min(92px,20cqw)}.ss-s-watch .ss-endx > .ss-big{font-size:min(70px,20cqw)}   /* a palavra inteira cabe em celular estreito */
+.ss-endx .ss-endsum{color:var(--tx);text-shadow:0 0 10px var(--ss-stage);font:700 15px var(--uif);margin:0}
 .ss-s-tv .ss-endx .ss-endsum{font-size:24px}
 .ss-nope{position:absolute;left:50%;bottom:6px;z-index:9;padding:9px 14px;border-radius:14px;background:#2a1408;color:#ffd9b8;font:800 13px var(--uif);border:1px solid #a0521c;white-space:nowrap;pointer-events:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
 .ss-hold{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--hx) var(--hy),transparent calc(var(--ss-hr) - 1px),rgba(255,255,255,.95) var(--ss-hr),rgba(255,255,255,.95) calc(var(--ss-hr) + 3px),color-mix(in srgb,var(--ss-no) 82%,transparent) calc(var(--ss-hr) + 5px))}
@@ -3501,6 +3503,7 @@ body.ssplay{overflow:hidden}
 .ss-hrule{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:5}
 .ss-fsb{position:absolute;right:10px;bottom:6px;z-index:9;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--tx3)}
 .ss-fsb svg{width:18px;height:18px}
+:fullscreen .ss-fsb{display:none}   /* já em tela cheia: sai pelo gesto de voltar do aparelho */
 .ss-rot{display:none;position:absolute;inset:0;z-index:20;background:var(--app);place-items:center;text-align:center;padding:24px}
 .ss-rot > div{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:260px}
 .ss-rot svg{width:48px;height:48px;color:var(--acc-tx);animation:ss-rot 1.8s var(--ease) infinite}
