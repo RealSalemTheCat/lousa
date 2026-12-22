@@ -145,9 +145,15 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Chromecast (v141)**: app de receptor `3E7D6C14` no console do Google Cast, URL `https://realsalemthecat.github.io/lousa#telao`. O anfitrião carrega o SDK de envio ao abrir o pareamento (`castLoad`); o botão "Transmitir" (com o ícone de transmitir) só aparece se o SDK estiver disponível e manda `tvLink()` no canal `urn:x-cast:lousa` (`castStart`). No Chromecast (`CrKey` no navegador) `castRecv` carrega o SDK do receptor (sem ele o aparelho fecha o app) e entra na sala pelo link, como o `#telao-sala.chave.código`. Só funciona com o site publicado (https), não no `file://` dos testes.
 - Mockup das decisões: `mockups/telao-decisoes.html`.
 
-## Laboratório (para ver animações sem jogar)
+## Laboratório (para ver animações sem jogar; refeito na v158)
 
-Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações do Conexões" e "Animações da Adedonha". `labRun('match' | 'vote' | 'ok' | 'bad' | 'end' | 'write' | 'letter' | 'stopend' | 'adok' | 'adno' | 'adsame' | 'flflow' | 'flall' | 'flnone' | 'flbreak')` monta uma sala de mentira e dispara o efeito; uma barra pequena (`labBar`) fica por cima do jogo para repetir. Um modo novo deve ganhar sua seção no laboratório.
+Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas dos cinco jogos. `labRun('<cena>')` monta uma sala de mentira e mostra a cena; um botão pequeno (`#labBar`, `.lb-pill`, dá para arrastar) repete ou abre o painel com as outras cenas, a mesa (2 a 16) e as opções.
+
+- **Cena nova**: uma linha em `LAB_SC`, o ramo dela na função do jogo (`adLab`, `flxLab`, `cxLab`, `rsLab`, `ssLab`) e o estado final em `END` de `tests/lab.js`. Modo novo ganha sua lista e sua função.
+- **A cena tem que terminar e ficar parada no resultado.** É montada atrás da cortina (`labDown`/`labUp`: suba a cortina logo antes do que se quer ver) e os bots não jogam enquanto `labBusy`. Sem isso o laboratório e os bots votavam pela mesma pessoa, e voto igual repetido desmarca: a votação não fechava.
+- Depois da cena, nas votações, os bots esperam a pessoa e repetem o voto dela (`labLead`).
+- Comece com `labStart(modo)`: regras de fábrica, e `saveModeRules` não grava nada dessa partida. Espere sempre com o `W` recebido: tocar em outra cena interrompe a atual por ele.
+- `node tests/lab.js [jogo]` abre todas as cenas (`N=16` mesa, `TELAO=1` com um Telão na sala, `CENA=adok,adno`, `FOTOS=1` grava tiras `lab-<cena>.png`).
 
 ## Quedas de conexão (v99)
 
@@ -170,6 +176,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
 - `tests/run-all.sh` roda a bateria inteira (~6 min) e diz o que falhou. Cada teste também roda sozinho com `node tests/<arquivo>.js`; imagens vão para `tests/out/` (fora do git).
   - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`, `smoke-rs.js`, `smoke-senha.js`: cada jogo de ponta a ponta.
   - `classes.js`: vazamento de CSS entre o Super Senha e o resto do app.
+  - `lab.js [stop|fluxo|con|rabisco|senha]`: cada cena do laboratório termina, fica parada e aceita repetir e trocar no meio.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
