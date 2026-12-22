@@ -85,7 +85,7 @@ vitrine (`gc-`), migrando aos poucos e sem mudar o visual. Uma etapa por modo, c
 - `tests/classes.js`: vale para todos os modos. Os conflitos que já existiam estão em `tests/classes-conhecidos.txt`; a lista só
   diminui, e conflito novo reprova. `tests/donos.js` diz de quem é cada classe.
 
-O que o levantamento achou (618 itens na v161; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
+O que o levantamento achou (618 itens na v161; 496 depois da parte 1 do Segue o Fluxo e do Rabisco; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
 
 | Tipo | Quantos | Exemplos |
 |---|---|---|
@@ -95,13 +95,16 @@ O que o levantamento achou (618 itens na v161; `TUDO=1 node tests/classes.js` mo
 | Nome curto usado por dois ou mais modos | 44 | `.ok` e `.no` (quase todos), `.n`, `.x`, `.w`, `.cur`, `.done`, `.big`, `.gold` |
 | Regra de modo com tag solta (risco, mesmo sem pegar ninguém hoje) | 502 | Super Senha 197, Conexões 95, Rabisco 92, Adedonha 89, Segue o Fluxo 26, vitrine 3 |
 
-Nomes ainda sem prefixo: Adedonha 184, Segue o Fluxo 20, Conexões 11, Rabisco 1. Uma colisão de prefixo: a Adedonha usa `.rs`, começo
-das classes do Rabisco. Achados de fora do teste: a arte do Super Senha na vitrine é 6 px mais larga que a caixa (`GRADE=1 node
+Nomes ainda sem prefixo: Adedonha 184, Segue o Fluxo 20, Conexões 11, Rabisco 1. Uma colisão de prefixo: a Adedonha usava `.rs`, começo
+das classes do Rabisco (resolvida na etapa 2). Achados de fora do teste: a arte do Super Senha na vitrine é 6 px mais larga que a caixa (`GRADE=1 node
 tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido reinicia animação).
 
 Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
-1. Segue o Fluxo (`flx-`, `tvf-`).
-2. Rabisco Sem Fio (`rs`, `tvrs-`).
+1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 publicada na v165:** placar, intervalo, aviso de rodada e cardume, no celular
+   e no Telão. **Parte 2:** a conferência (`grp`, `gp`, `ghd`, `glab`, `gmem`, `gpts`, `sc-judge`) e as tags soltas do palco da correnteza,
+   liberadas com a v164 (o gesto novo de juntar e mover já está na main).
+2. Rabisco Sem Fio (`rs`, `tvrs-`). **Publicada na v165:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
+   sem uso da primeira versão apagadas; a Adedonha não usa mais `.rs`. Defeito mantido de propósito: avatar da conferência dos pontos (`.rspr .mav`).
 3. Conexões (`cx`, `tvcx`, `tvx-`).
 4. Adedonha (`adx-`), em duas partes: celular e Telão.
 5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.

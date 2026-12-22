@@ -1,8 +1,9 @@
 # Conflitos de CSS que já existiam quando a conferência nasceu (tests/classes.js). A lista só diminui: resolveu, saiu.
 # Refaça com GRAVA=1 node tests/classes.js, nunca à mão para acrescentar.
-AVATAR COMPONENTE .mav display flex (base inline-grid) em  > span.mav
-AVATAR DESCENTRADO svg #,# px num avatar de # em  > span.mav
+AVATAR COMPONENTE .mav display flex (base inline-grid) em rspr-p > span.mav
 AVATAR DESCENTRADO svg #,# px num avatar de # em ok > span.tv-av
+AVATAR DESCENTRADO svg #,# px num avatar de # em rspr-p > span.mav
+AVATAR DESCENTRADO txt #,# px num avatar de # em rspr-p > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em aw-av > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em cer-row > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em ctop > span.mav
@@ -67,23 +68,11 @@ DUPLA .hostb { font-size }
 DUPLA .hostb { margin-left }
 DUPLA .lg-rules { padding }
 DUPLA .lobby { z-index }
-DUPLA .rscard { min-height }
-DUPLA .rscf-b { min-height }
-DUPLA .rstr (layout)
-DUPLA .rstr { display }
-DUPLA .rstr { max-width }
-DUPLA .rstr { min-width }
-DUPLA .rstr { padding }
-DUPLA .rstrail { flex-wrap }
-DUPLA .rstrail { justify-content }
 DUPLA .sc-rev { justify-content }
 DUPLA .sc-vote (layout)
 DUPLA .sc-vote { gap }
 DUPLA .tv-rxn { gap }
 DUPLA .tv-rxn { padding }
-DUPLA .tvrs-card { font-size }
-DUPLA .tvrs-card { width }
-DUPLA .tvrs-r { gap }
 DUPLA .tvstp { position }
 DUPLA .tvx-clk { padding-bottom }
 DUPLA .tvx-pr { font-size }
@@ -100,16 +89,12 @@ PEGA #tv b → .tvc-p
 PEGA #tv b → .tvc-t
 PEGA #tv b → .tvf-gl
 PEGA #tv b → .tvr-n
-PEGA #tv b → .tvrs-stamp
-PEGA #tv b → .tvrs-w
 PEGA #tv b → .vbadge
 PEGA .cxdf i svg → .cxi
 PEGA .cxmc i svg → .cxi
 PEGA .mrow > span:first-child → .ss-cath
 PEGA .mrow b → .ss-num
 PEGA .nbtn svg → .ico
-PEGA .rspr span → .mav
-PEGA .rstr span → .bgfx
 PEGA .ss-li > i svg → .ico
 PEGA .ss-tvm .ss-li > i svg → .ico
 PEGA .tvk-v svg → .ico
@@ -211,8 +196,6 @@ SOLTA .flx-fish svg
 SOLTA .flx-pip svg
 SOLTA .flx-pool > svg
 SOLTA .flx-tv .flx-pool > svg
-SOLTA .frow .fn svg
-SOLTA .frow small
 SOLTA .gc-fi > svg
 SOLTA .gc-p > svg
 SOLTA .gp .fs svg
@@ -226,77 +209,11 @@ SOLTA .live .vst:not(.corner) b
 SOLTA .lkey b
 SOLTA .lkey span
 SOLTA .mb.dland .mcats li
-SOLTA .mb.rsdraw>*
-SOLTA .mb.rsrev>*
 SOLTA .mcats li
 SOLTA .mcats li i
 SOLTA .mode.flx-on .mb > :not(.flx-st)
 SOLTA .mode.flx-on .mf > :not(.flx-skip)
-SOLTA .pool span
 SOLTA .rbad svg
-SOLTA .rcard > span
-SOLTA .rcard b
-SOLTA .rcard i
-SOLTA .rcard i svg
-SOLTA .rflash b
-SOLTA .rflash span
-SOLTA .rsbag input
-SOLTA .rsbag input:focus
-SOLTA .rsbagn b
-SOLTA .rsbagn p
-SOLTA .rsbagn span
-SOLTA .rsbagn svg
-SOLTA .rsbk-i svg
-SOLTA .rsc-h small
-SOLTA .rscard.back b
-SOLTA .rscard.back small
-SOLTA .rscf-b.word b
-SOLTA .rscf-h small
-SOLTA .rschip span
-SOLTA .rschip span svg
-SOLTA .rscover b
-SOLTA .rscover small
-SOLTA .rscover span
-SOLTA .rscover span svg
-SOLTA .rsdealc p
-SOLTA .rsdealc p b
-SOLTA .rsdie b
-SOLTA .rsdie svg
-SOLTA .rsdie.big b
-SOLTA .rsdone > b
-SOLTA .rsguess b
-SOLTA .rsguess i
-SOLTA .rsj svg
-SOLTA .rsnb i
-SOLTA .rsnbk b
-SOLTA .rsnbk small
-SOLTA .rsnbk-ok svg
-SOLTA .rsok svg
-SOLTA .rsopts li
-SOLTA .rsopts li i
-SOLTA .rspan p
-SOLTA .rspan p b
-SOLTA .rspr b
-SOLTA .rspr em
-SOLTA .rspr span
-SOLTA .rsprompt b
-SOLTA .rsprompt small
-SOLTA .rspt svg
-SOLTA .rsrec b
-SOLTA .rsrec div
-SOLTA .rsstrip i
-SOLTA .rstr i
-SOLTA .rstr span
-SOLTA .rsv-t em
-SOLTA .rsv-t small
-SOLTA .rsverd p
-SOLTA .rsverd p b
-SOLTA .rsvh b
-SOLTA .rsvh small
-SOLTA .rsw-av i
-SOLTA .rsw-n b
-SOLTA .rsword b
-SOLTA .rsword small
 SOLTA .sfx-bar b
 SOLTA .sfx-fan i
 SOLTA .sfx-fan i::after
@@ -505,12 +422,6 @@ SOLTA .ss-zones svg
 SOLTA .stopfx.go .sfx-t span
 SOLTA .stopfx.out .sfx-truth b
 SOLTA .stopfx.out .sfx-truth span
-SOLTA .tv-fishes i
-SOLTA .tv-fishes i:nth-child(4)
-SOLTA .tv-fishes svg
-SOLTA .tv-pool b
-SOLTA .tv-pool small
-SOLTA .tv-pool-b span
 SOLTA .tv-wait span:not(.tv-spin)
 SOLTA .tvcxt .cxmc b
 SOLTA .tvcxt .cxmc i
@@ -523,39 +434,6 @@ SOLTA .tvd-sw b
 SOLTA .tvf-fish svg
 SOLTA .tvl-cats span
 SOLTA .tvr-pips i
-SOLTA .tvrs .rsguess b
-SOLTA .tvrs-arr svg
-SOLTA .tvrs-bag b
-SOLTA .tvrs-bag small
-SOLTA .tvrs-bagi svg
-SOLTA .tvrs-card .rsguess b
-SOLTA .tvrs-card .rsguess.word b
-SOLTA .tvrs-card .tvrs-h b
-SOLTA .tvrs-card.back b
-SOLTA .tvrs-card.back small
-SOLTA .tvrs-h b
-SOLTA .tvrs-h i
-SOLTA .tvrs-h small
-SOLTA .tvrs-n svg
-SOLTA .tvrs-nb small
-SOLTA .tvrs-pair > div
-SOLTA .tvrs-pts > span
-SOLTA .tvrs-pts b
-SOLTA .tvrs-res > b
-SOLTA .tvrs-res > span
-SOLTA .tvrs-rn small
-SOLTA .tvrs-sheet .tvrs-pts > span
-SOLTA .tvrs-sheet .tvrs-pts b
-SOLTA .tvrs-sheet .tvrs-pts em
-SOLTA .tvrs-sheet .tvrs-pts.many b
-SOLTA .tvrs-steps i
-SOLTA .tvrs-steps span
-SOLTA .tvrs-steps span svg
-SOLTA .tvrs-strip i
-SOLTA .tvrs-who > b
-SOLTA .tvrs-who > small
-SOLTA .tvrs-who > small i
-SOLTA .tvrs-who > small svg
 SOLTA .tvs-oct b
 SOLTA .tvs-who b
 SOLTA .tvstp .vwho .mav svg
