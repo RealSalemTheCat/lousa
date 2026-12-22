@@ -14,6 +14,8 @@ GRADE=1 run smoke-rs.js
 GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
 run classes.js
+run teclado.js
+CEL=360x740 run teclado.js
 run picker.js
 run vitrine.js
 run anim-match.js enc 8 8
