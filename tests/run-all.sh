@@ -24,6 +24,8 @@ CEL=360x640 run teclado.js
 CEL=320x568 run teclado.js
 run picker.js
 run vitrine.js
+for j in stop fluxo con rabisco senha; do run lab.js $j; done
+N=16 CEL=360x640 run lab.js stop
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js

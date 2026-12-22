@@ -132,6 +132,21 @@ Polimento (v153, falta conferir no aparelho): janela de altura fixa (trocar de j
 o contorno inteiro, troca de jogador com entrada pelo lado, saída animada nos quatro jeitos de fechar e ícone do cartão no
 tamanho e na cor certos. Em aberto: a fila do resumo mostra também quem entrou no meio e ainda não está no placar (0 pts).
 
+## 7. Laboratório: ver e testar tudo com facilidade (feito, falta conferir no aparelho)
+
+Relato (dez/2026): na Adedonha, ao apertar "Vale" no laboratório, os votos marcavam e desmarcavam e a cena não terminava.
+
+Causa: o laboratório votava por todos e os bots votavam também; um segundo voto igual desmarca o primeiro, então nunca
+fechavam todos os votos. O temporizador da cena anterior também podia avançar a nova.
+
+1. **Feito.** Todas as cenas dos cinco jogos terminam e ficam paradas no resultado; na votação a mesa espera e segue o voto da pessoa.
+2. **Feito.** Montagem escondida, botão pequeno para repetir ou trocar de cena (antes o painel cobria o jogo e faltava no Rabisco
+   e no Super Senha), mesa de 2 a 16, e as regras guardadas da pessoa não mudam mais.
+3. **Feito.** Cenas que faltavam: STOP!, votação, bônus, já usada e placar (Adedonha); fim de jogo (Fluxo); dados, cartas e placar
+   (Conexões); escolha do caderno, pontos e placar (Rabisco).
+4. **Feito.** `tests/lab.js` no `run-all.sh`.
+5. Falta o Ítalo conferir no celular.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
