@@ -3,6 +3,35 @@
 Lista do que falta, por frente. Cada conversa nova pega um item, faz, testa e risca aqui no mesmo commit.
 Ordem sugerida: de cima para baixo (primeiro o que quebra a partida, depois o polimento).
 
+## 0. Rede: todo mundo se encontra e ninguém cai (frente geral)
+
+Meta: qualquer celular entra em qualquer sala em poucos segundos, sem recarregar em laço, e a partida não
+trava nem atrasa para ninguém. Hoje há três caminhos e cada um tem um ponto fraco:
+
+| Caminho | Para que serve | Ponto fraco |
+|---|---|---|
+| Sinalização (Trystero, ~6 relays Nostr públicos sorteados) | os celulares se acharem | relay lento ou bloqueado atrasa ou impede o encontro |
+| Ligação direta (WebRTC, só STUN do Google, sem TURN) | a partida em si | alguns pares nunca fecham (caso da amiga: só fechava com um aparelho, mesmo no mesmo Wi-Fi) |
+| Ponte (MQTT, 3 servidores de teste públicos) | Telão e, desde a v144, quem não fecha a direta | servidores de teste caem (`mq-down` nos registros; num deles só um dos três chegou a conectar), lotes de 140 ms e só o último estado |
+
+Passos, em ordem:
+1. **Diagnóstico dentro do app**: nos Ajustes, um botão que testa a rede deste celular (alcança os relays?
+   os 3 servidores da ponte? o STUN devolve endereço público ou só endereço local escondido?) e copia o
+   resultado junto com o registro de rede. Na lista da Sala, o anfitrião vê por onde cada um está ligado
+   (direto ou ponte). Com isso o caso da amiga deixa de ser mistério.
+2. **Convidado nunca fica preso a outro convidado**: quem é convidado e recebe `seek` responde "não sou o
+   anfitrião"; o que procura parte para a ponte na hora, sem esperar 5 s.
+3. **Ponte boa para jogador** (ver item 1 abaixo): não descartar estado intermediário, folga no tempo das
+   animações, e voltar para a direta quando ela fechar.
+4. **Mais servidores e escolha pelo que responde**: medir quais relays e servidores de ponte respondem rápido
+   e preferir esses (guardar a lista boa no aparelho); ter servidores de reserva.
+5. **Servidor TURN** (retransmissão do WebRTC): resolve de vez os pares que não fecham, sem a demora da ponte.
+   Precisa de conta num serviço com plano gratuito (decisão do dono: qual serviço e onde guardar a chave).
+6. **Malha menor**: o Trystero liga todo mundo com todo mundo (com 10 jogadores, 45 ligações), mas o jogo só
+   precisa de cada convidado com o anfitrião. Ver se dá para os convidados não se ligarem entre si.
+7. **Bateria de rede automática**: um teste que roda os cenários (direta, ponte com atraso, servidor caindo,
+   anfitrião indo para o fundo, convidado recarregando, 10 jogadores) e entra no `run-all.sh`.
+
 ## 1. Rede: convidado pela ponte (v144) com atraso e animação cortada
 
 Relato (dez/2026): sala criada por uma amiga cujo celular não fecha ligação direta com a maioria (mesmo Wi-Fi,
