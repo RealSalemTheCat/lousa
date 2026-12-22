@@ -2463,6 +2463,8 @@ function winHTML(){
       <div class="f-row"><span class="f-lb">Volume</span><span class="f-val" id="volVal">${Math.round(S.g.vol*100)}</span></div>
       <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
     ${balloonsHTML()}
+    <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
+      <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
     <div class="sec" id="verSec">${fsub('Lousa · versão 144')}</div>`;
 }
@@ -7434,13 +7436,155 @@ const roomLink = code => location.protocol.startsWith('http') ? `${location.orig
 const NLOG = (() => { try{ return JSON.parse(sessionStorage.getItem('lousa.nlog') || '[]'); }catch(_){ return []; } })(); let nlogT = 0;
 const nlog = (...a) => { const d = new Date(); NLOG.push([d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0'), ...a]); if (NLOG.length > 300) NLOG.shift();
   clearTimeout(nlogT); nlogT = setTimeout(() => { try{ sessionStorage.setItem('lousa.nlog', JSON.stringify(NLOG)); }catch(_){} }, 400); };
+/* servidores de encontro, na ordem que a biblioteca sorteia pelo APP_ID. É a mesma em todo aparelho, e precisa ser:
+   dois celulares só se acham se tiverem um servidor em comum. Os 6 primeiros são os usados; os outros, reserva medida no teste */
+const RELAYS = ['nostr.liberty.fans', 'relay.guggero.org', 'relay.nostr.net', 'relay.masize.com', 'relay.ditto.pub', 'yabu.me',
+  'no.str.cr', 'relay.nostrhub.fr', 'nostr.overmind.lol', 'nostr.data.haus', 'relay.primal.net', 'relay.mostro.network', 'soloco.nl', 'relay.fundstr.me',
+  'relay.dwadziesciajeden.pl', 'nostr.sathoarder.com', 'relay.minibolt.info', 'nostr-pub.wellorder.net', 'relay.nostr.com', 'nostr-01.yakihonne.com'].map(h => 'wss://' + h);
+const RELAY_N = 6;
 function relayCfg(){
   let urls = null;
   try{ urls = JSON.parse(localStorage.getItem('lousa.relays') || 'null'); }catch(_){}
-  return urls ? {urls, redundancy: urls.length} : {redundancy: 6};
+  if (!Array.isArray(urls) || !urls.length) urls = RELAYS.slice(0, RELAY_N);
+  return {urls, redundancy: urls.length};
+}
+/* ---------- teste de rede (v145): o que este celular alcança, para saber por que alguém não entra ----------
+   Encontro = servidores que apresentam os celulares; ponte = servidores que levam a partida quando a ligação direta
+   não fecha; direta = STUN (o endereço visto da internet) e uma ligação do aparelho com ele mesmo. Nenhum endereço IP é mostrado ou copiado */
+const NT = {on:false, run:0, t:0, rel:null, br:null, ice:null, loop:null, relX:null, brX:null};
+const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
+const ntHost = u => u.replace(/^wss?:\/\//, '').replace(/\/.*$/, '');
+/* um servidor de encontro só vale se aceitar uma consulta e responder, não basta abrir a conexão */
+function ntRelay(u){
+  return new Promise(res => {
+    const t0 = Date.now(); let ws, end = false;
+    const done = (ok, why) => { if (end) return; end = true; clearTimeout(to); try{ ws && ws.close(); }catch(_){} res({u, ok, ms: Date.now() - t0, why: why || ''}); };
+    const to = setTimeout(() => done(false, ws && ws.readyState === 1 ? 'abriu e não respondeu' : 'sem resposta'), 8000);
+    try{ ws = new WebSocket(u); }catch(_){ done(false, 'bloqueado'); return; }
+    ws.onopen = () => ws.send(JSON.stringify(['REQ', 'lousa' + rndId(8), {kinds:[21000], '#x':[rndId(20)], limit:1}]));
+    ws.onmessage = e => { let m; try{ m = JSON.parse(e.data); }catch(_){ return; } if (m[0] === 'EOSE') done(true); else if (m[0] === 'CLOSED') done(false, 'recusou'); };
+    ws.onerror = () => done(false, 'não conectou'); ws.onclose = () => done(false, 'fechou');
+  });
+}
+/* ponte: conecta, assina um canal só deste teste e espera a própria mensagem voltar */
+function ntBroker(u){
+  return new Promise(res => {
+    const t0 = Date.now(), t = 'd/' + rndId(12); let end = false, up = 0, c = null;
+    const done = ok => { if (end) return; end = true; clearTimeout(to); setTimeout(() => c && c.close(), 0); res({u, ok, ms: Date.now() - t0, rt: ok ? Date.now() - up : 0, why: ok ? '' : up ? 'conectou e não devolveu a mensagem' : 'sem resposta'}); };
+    const to = setTimeout(() => done(false), 8000);
+    c = mqConn(u, {subs: () => [t], up: k => { up = Date.now(); k.pub(t, new Uint8Array([1])); }, msg: () => done(true)});
+  });
+}
+function ntIce(){
+  return new Promise(res => {
+    const r = {host:0, mdns:0, v6:0, pub:false, vary:false, ms:0}, ports = {}, t0 = Date.now(); let pc, end = false, v4 = 0;
+    const done = () => { if (end) return; end = true; clearTimeout(to); try{ pc.close(); }catch(_){}
+      // dois servidores enxergando portas diferentes no mesmo endereço = roteador que troca a porta a cada destino
+      r.vary = Object.values(ports).some(x => x.size > Math.max(1, v4)); res(r); };
+    const to = setTimeout(done, 6000);
+    try{
+      pc = new RTCPeerConnection({iceServers: [{urls:'stun:stun.l.google.com:19302'}, {urls:'stun:stun.cloudflare.com:3478'}]});
+      pc.onicecandidate = e => {
+        if (!e.candidate) return done();
+        const f = (e.candidate.candidate || '').split(' '), ip = f[4] || '', ty = f[7];
+        if ((f[2] || '').toLowerCase() !== 'udp') return;
+        if (ty === 'host'){ r.host++; if (/\.local$/.test(ip)) r.mdns++; else if (ip.indexOf(':') >= 0) r.v6++; else v4++; }
+        if (ty === 'srflx'){ if (!r.pub) r.ms = Date.now() - t0; r.pub = true; (ports[ip] || (ports[ip] = new Set())).add(f[5]); }
+      };
+      pc.createDataChannel('t'); pc.createOffer().then(o => pc.setLocalDescription(o)).catch(done);
+    }catch(_){ r.err = true; done(); }
+  });
+}
+function ntLoop(){
+  return new Promise(res => {
+    let a, b, end = false; const t0 = Date.now();
+    const done = ok => { if (end) return; end = true; clearTimeout(to); try{ a.close(); b.close(); }catch(_){} res({ok, ms: Date.now() - t0}); };
+    const to = setTimeout(() => done(false), 7000);
+    try{
+      a = new RTCPeerConnection(); b = new RTCPeerConnection();
+      a.onicecandidate = e => e.candidate && b.addIceCandidate(e.candidate).catch(() => {}); b.onicecandidate = e => e.candidate && a.addIceCandidate(e.candidate).catch(() => {});
+      a.createDataChannel('t').onopen = () => done(true);
+      (async () => { await a.setLocalDescription(await a.createOffer()); await b.setRemoteDescription(a.localDescription); await b.setLocalDescription(await b.createAnswer()); await a.setRemoteDescription(b.localDescription); })().catch(() => done(false));
+    }catch(_){ done(false); }
+  });
+}
+async function ntRun(){
+  const my = ++NT.run; Object.assign(NT, {on:true, t: Date.now(), rel:null, br:null, ice:null, loop:null, relX:null, brX:null}); ntDraw();
+  const put = (k, p) => p.then(v => { if (my === NT.run){ NT[k] = v; ntDraw(); } });
+  const urls = relayCfg().urls;
+  await Promise.all([put('rel', Promise.all(urls.map(ntRelay))), put('br', Promise.all(BROKERS.map(ntBroker))), put('ice', ntIce()), put('loop', ntLoop())]);
+  if (my !== NT.run) return;
+  // as reservas vêm depois, para não disputar a rede com o que está em uso
+  if (!localStorage.getItem('lousa.relays')) await Promise.all([put('relX', Promise.all(RELAYS.filter(u => !urls.includes(u)).map(ntRelay))), put('brX', Promise.all(NT_BRX.map(ntBroker)))]);
+  if (my !== NT.run) return;
+  NT.on = false; ntDraw(); nlog('net-test', ntVerdict().k);
+}
+const ntOk = l => (l || []).filter(x => x.ok), ntMed = (l, k) => { const v = ntOk(l).map(x => x[k || 'ms']).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 0; };
+function ntVerdict(){
+  if (navigator.onLine === false) return {k:'off', c:'bad', t:'Sem internet neste celular', d:'Ligue o Wi-Fi ou os dados e teste de novo.'};
+  if (!NT.rel || !NT.br || !NT.ice || !NT.loop) return {k:'run', c:'', t:'Testando…', d:'Leva até 10 segundos.'};
+  const R = ntOk(NT.rel).length, B = ntOk(NT.br).length, dir = NT.ice.pub && !NT.ice.vary && NT.loop.ok;
+  if (!R && !B) return {k:'none', c:'bad', t:'Esta rede bloqueia a sala', d:'Troque o Wi-Fi pelos dados do celular, ou o contrário.'};
+  if (!R) return {k:'bridge-only', c:'mid', t:'Só entra pela ponte', d:'Esta rede não alcança os servidores de encontro. Funciona, com um pouco mais de atraso.'};
+  if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.'};
+  if (!dir) return {k:'hard-direct', c:'mid', t:'Ligação direta difícil', d:'Com alguns celulares ela não fecha, e a sala usa a ponte.'};
+  return {k:'ok', c:'ok', t:'Rede boa para jogar', d:'Todos os caminhos respondem.'};
+}
+function ntRows(){
+  const srv = (l, k) => { if (!l) return ['', 'testando…', '']; const n = ntOk(l).length, bad = l.filter(x => !x.ok);
+    return [n ? n > l.length / 2 ? 'ok' : 'mid' : 'bad', `${n} de ${l.length}${n ? ' · ' + ntMed(l, k) + ' ms' : ''}`, bad.length ? 'Sem resposta: ' + bad.map(x => ntHost(x.u).replace(/:\d+$/, '')).join(', ') : '']; };
+  const I = NT.ice, L = NT.loop;
+  const stun = !I ? ['', 'testando…', ''] : I.pub ? [I.vary ? 'mid' : 'ok', I.vary ? 'muda a cada destino' : 'encontrado', I.vary ? 'O roteador ou a operadora troca a porta a cada destino, o que dificulta a ligação direta.' : ''] : ['bad', I.host ? 'só o endereço local' : 'nenhum', 'Este celular só fecha ligação direta com quem está na mesma rede.'];
+  const loop = !L ? ['', 'testando…', ''] : [L.ok ? 'ok' : 'bad', L.ok ? 'funciona' : 'não fechou', L.ok ? '' : 'O navegador ou uma extensão pode estar bloqueando.'];
+  return [['Servidores de encontro', ...srv(NT.rel)], ['Servidores da ponte', ...srv(NT.br, 'rt')], ['Endereço na internet', ...stun], ['Ligação direta neste navegador', ...loop]];
+}
+function ntDraw(){
+  if (NV.mode !== 'net') return;
+  const v = ntVerdict(), h = `<div class="nt-v ${v.c}"><b>${v.t}</b><span>${v.d}</span></div>
+    <div class="nt-l">${ntRows().map(([n, c, t, d]) => `<div class="nt-r"><i class="nt-dot ${c}"></i><div class="nt-b"><div class="nt-h"><span class="nt-n">${n}</span><span class="nt-t">${t}</span></div>${d ? `<small class="nt-d">${esc(d)}</small>` : ''}</div></div>`).join('')}</div>`;
+  const e = $('#ntBox'); if (e && e.innerHTML !== h) e.innerHTML = h;
+  const st = $('#nvSt'); if (st) st.textContent = NT.on && v.k !== 'run' ? 'Medindo os servidores reserva…' : '';
+  for (const b of nv.querySelectorAll('[data-nv="ntcopy"],[data-nv="ntrun"]')) b.disabled = NT.on;
+}
+function openNetTest(){
+  NV.mode = 'net';
+  nvShell('Teste de rede', `<div class="nt-box" id="ntBox"></div><div class="nv-status" id="nvSt"></div>
+    <div class="nv-row"><button class="nbtn press" data-nv="ntrun">Testar de novo</button><button class="nbtn pri press" data-nv="ntcopy">Copiar resultado</button></div>
+    <div class="nv-lb">O resultado vai junto com o registro do que a rede fez nesta sessão. Cole na conversa quando alguém não conseguir entrar.</div>`);
+  ntRun();
+}
+/* por onde cada um está ligado, na lista da Sala: o anfitrião vê todos; o convidado, só o próprio caminho */
+function netWay(id){
+  if (NET.mode !== 'online') return '';
+  if (NET.role === 'guest') return id === myId() && NET.host ? (NET.host.relay ? 'pela ponte' : 'direto') : '';
+  if (NET.role !== 'host' || String(id).startsWith('bot-')) return '';
+  for (const pe of NET.peers.values()) if (pe.open && !pe.tv && pe.card && pe.card.id === id) return pe.relay ? 'pela ponte' : 'direto';
+  return '';
+}
+function netLogTxt(){
+  const srv = l => (l || []).map(x => `  ${x.ok ? 'ok ' : 'FALHA'} ${ntHost(x.u)} ${x.ok ? x.ms + ' ms' + (x.rt != null ? ' (ida e volta ' + x.rt + ' ms)' : '') : x.why}`).join('\n');
+  const I = NT.ice, cn = navigator.connection, out = [`Lousa ${$('#verSec') ? $('#verSec').textContent.trim() : ''} · ${navigator.userAgent}`];
+  if (NT.t) out.push(`Teste de rede: ${ntVerdict().t}${cn && (cn.type || cn.effectiveType) ? ' · rede ' + [cn.type, cn.effectiveType].filter(Boolean).join(' ') : ''}`,
+    'Encontro', srv(NT.rel), 'Ponte', srv(NT.br),
+    `Endereço: ${I ? `${I.pub ? 'público em ' + I.ms + ' ms' : 'sem público'}${I.vary ? ', porta varia' : ''} · locais ${I.host} (escondidos ${I.mdns}, IPv6 ${I.v6})` : '?'}`, `Ligação consigo mesmo: ${NT.loop ? NT.loop.ok ? NT.loop.ms + ' ms' : 'não fechou' : '?'}`);
+  if (NT.relX) out.push('Encontro (reserva)', srv(NT.relX), 'Ponte (reserva)', srv(NT.brX));
+  if (NET.role) out.push(`Sala: ${NET.role === 'host' ? 'anfitrião' : 'convidado'} · ` + (NET.role === 'host' ? [...NET.peers.values()].filter(p => p.card).map((p, i) => `${p.tv ? 'telão' : 'jogador ' + (i + 1)} ${p.open ? p.relay ? 'ponte' : 'direto' : 'fora'}`).join(', ') || 'sozinho' : netWay(myId())));
+  return out.concat('Registro', NLOG.map(l => l.join(' '))).join('\n');
+}
+function netLogCopy(ok){
+  (navigator.clipboard ? navigator.clipboard.writeText(netLogTxt()) : Promise.reject()).then(() => toast(ok), () => toast('Não deu para copiar'));
+}
+/* que tipo de endereço fechou a ligação direta: host = mesma rede, srflx = pela internet, relay = TURN */
+function netPath(room, peerId, tag){
+  setTimeout(() => { try{
+    const o = room.getPeers()[peerId], pc = o && (o.connection || o); if (!pc || !pc.getStats) return;
+    pc.getStats().then(st => { const by = {}; let pr = null; st.forEach(x => { by[x.id] = x; if (x.type === 'candidate-pair' && x.state === 'succeeded' && (x.nominated || !pr)) pr = x; });
+      if (pr) nlog(tag, peerId, ((by[pr.localCandidateId] || {}).candidateType || '?') + '/' + ((by[pr.remoteCandidateId] || {}).candidateType || '?'), Math.round((pr.currentRoundTripTime || 0) * 1000) + ' ms'); }).catch(() => {});
+  }catch(_){} }, 1500);
 }
 function openRoomOnline(code){
   const room = TrysteroLib.joinRoom({appId: APP_ID, password: code, relayConfig: relayCfg()}, 'sala-' + code);
+  if (room.onError) room.onError(e => nlog('rtc-err', e && e.code, e && e.peerId || '', String(e && e.message || '').slice(0, 90)));
   const act = room.makeAction('m');
   NET.room = room; NET.act = act; NET.code = code; NET.usedRoom = true;
   return {room, act};
@@ -7449,7 +7593,7 @@ function openRoomOnline(code){
 function hostWire(code){
   const {room, act} = openRoomOnline(code);
   NET.hostAt = Date.now();
-  room.onPeerJoin(({peerId}) => { nlog('h-join', peerId); act.send({k:'iam-host', name: NET.hostName}, {target: peerId}).catch(e => nlog('h-iam-fail', peerId, String(e))); });
+  room.onPeerJoin(({peerId}) => { nlog('h-join', peerId); netPath(room, peerId, 'h-path'); act.send({k:'iam-host', name: NET.hostName}, {target: peerId}).catch(e => nlog('h-iam-fail', peerId, String(e))); });
   room.onPeerLeave(({peerId}) => { const pe = NET.peers.get(peerId); if (pe && pe.open){ pe.open = false; if (pe.card){ balloon(pe.card, 'leave'); pushRoster(); } } });
   act.onMessage((m, ctx) => {
     if (NET.role !== 'host' || !m || typeof m !== 'object') return;
@@ -7570,6 +7714,7 @@ function joinSay(t, retry){
   if (TV.on){ TV.note = t; tvSoon(); }
   const e = $('#nvSt'); if (e) e.textContent = t;
   const g = nv.querySelector('[data-nv=go]'); if (g) g.textContent = retry ? 'Tentar de novo' : 'Entrar';
+  const q = $('#nvNet'); if (q) q.hidden = !retry;
 }
 function joinStop(){ clearTimeout(NET.joinT); clearInterval(NET.joinIv); clearTimeout(NET.bridgeT); gbEnd(); NV.joining = null; }
 async function joinRoomOnline(raw){
@@ -7586,7 +7731,7 @@ async function joinRoomOnline(raw){
     return true;
   }
   joinStop(); NV.joining = code;
-  const my = ++joinSeq; nlog('join', code, my);
+  const my = ++joinSeq; let nh = false; nlog('join', code, my);
   // uma tentativa anterior presa impede entrar de novo na mesma sala: sai dela antes
   if (NET.room){ const r = NET.room; NET.room = null; try{ await Promise.race([r.leave(), new Promise(res => setTimeout(res, 1500))]); }catch(_){} }
   if (my !== joinSeq || NET.role) return false;
@@ -7623,6 +7768,10 @@ async function joinRoomOnline(raw){
   const seekIv = setInterval(() => { if (my !== joinSeq || NET.host || !NET.room){ clearInterval(seekIv); return; } nlog('g-seek', Object.keys(room.getPeers()).length); act.send({k:'seek'}).catch(e => nlog('g-seek-fail', String(e))); }, 2000);
   act.onMessage((m, ctx) => {
     if (!m || typeof m !== 'object') return;
+    // outro convidado procurando a sala: avisa que aqui não é o anfitrião, para ele não ficar esperando
+    if (m.k === 'seek'){ if (NET.role === 'guest' && NET.host) act.send({k:'not-host'}, {target: ctx.peerId}).catch(() => {}); return; }
+    // achou só um convidado: dá 1,2 s para o anfitrião responder direto e, se não vier, procura pela ponte
+    if (m.k === 'not-host'){ if (!NET.host && my === joinSeq && !nh){ nh = true; nlog('g-nothost'); clearTimeout(NET.bridgeT); NET.bridgeT = setTimeout(() => { if (my === joinSeq && !NET.host) guestBridge(code, my); }, 1200); } return; }
     if (m.k === 'iam-host' && NET.host && NET.role === 'guest' && NET.room === room){
       // o anfitrião recarregou e reabriu a sala: apresenta-se de novo
       NET.hostSeen = Date.now(); NET.host.peerId = ctx.peerId; NET.host.send = obj => act.send(obj, {target: ctx.peerId}).catch(() => {});
@@ -7637,7 +7786,7 @@ async function joinRoomOnline(raw){
     }
     if (NET.host && ctx.peerId === NET.host.peerId){ NET.hostSeen = Date.now(); guestMsg(m); }
   });
-  room.onPeerJoin(({peerId}) => { nlog('g-join', peerId); if (!NET.host && my === joinSeq) joinSay('Achei alguém na sala, entrando…'); });
+  room.onPeerJoin(({peerId}) => { nlog('g-join', peerId); netPath(room, peerId, 'g-path'); if (!NET.host && my === joinSeq){ joinSay('Achei alguém na sala, entrando…'); act.send({k:'seek'}, {target: peerId}).catch(() => {}); } });
   // o anfitrião saiu da rede: pode estar só reabrindo a sala (voltou do fundo). Espera ele se anunciar antes de recarregar
   room.onPeerLeave(({peerId}) => {
     if (!NET.host || peerId !== NET.host.peerId) return;
@@ -7704,7 +7853,7 @@ function openJoinOnline(prefill){
       <input class="codein" id="nvCode" maxlength="7" placeholder="0000" inputmode="numeric" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" value="${esc(prefill || '')}">
       <button class="nbtn pri press" data-nv="go" style="width:min(76vw,320px)">Entrar</button></div>
     <div class="nv-status" id="nvSt"></div>
-    <div class="nv-row"><button class="nbtn press" data-nv="scanon">Ler QR Code</button></div>
+    <div class="nv-row"><button class="nbtn press" data-nv="scanon">Ler QR Code</button><button class="nbtn press" id="nvNet" data-nv="nettest" hidden>Testar a rede</button></div>
     <div class="nv-step" id="nvScanStep" hidden><div class="cam"><video id="nvVid"></video></div></div>`);
   const inp = $('#nvCode');
   inp.addEventListener('input', () => { const c = inp.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); inp.value = c; if (/^\d{4}$/.test(c)) joinRoomOnline(c); });
@@ -8371,6 +8520,9 @@ nv.addEventListener('click', e => {
   if (a === 'text'){ const t = $('#nvText'); t.hidden = !t.hidden; }
   if (a === 'copy'){ const m = $('#nvMine'); m.select(); try{ navigator.clipboard.writeText(m.value).then(() => toast('Copiado'), () => document.execCommand('copy')); }catch(_){ document.execCommand('copy'); } }
   if (a === 'go') joinRoomOnline($('#nvCode').value);
+  if (a === 'nettest'){ openNetTest(); return; }
+  if (a === 'ntrun'){ ntRun(); return; }
+  if (a === 'ntcopy'){ netLogCopy('Resultado copiado. Cole na conversa'); return; }
   if (a === 'cast'){ castStart(); return; }
   if (a === 'tvtab'){ const w = window.open(tvLink(NET.code), 'lousa-telao'); if (!w) toast('O navegador bloqueou a aba. Use Copiar link'); else toast('Telão aberto. Agora transmita aquela aba'); return; }
   if (a === 'tvreload'){ for (const pe of tvPeers()) pe.send({k:'tvreload'}); toast('Recarregando o telão…'); return; }
@@ -8387,10 +8539,10 @@ let gtab = 'sala';
 const GTABS = [['sala','Sala'],['modos','Jogos'],['rodada','Rodada'],['placar','Placar']];
 const DURS = [15, 30, 45, 60, 90, 120, 180, 300];
 const ST_LB = {show:'mostrou', idle:'parado', typing:'escrevendo', drawing:'desenhando', erasing:'apagando', ready:'pronto', off:'desconectado'};
-function playerRow(r, canEdit, kick){
+function playerRow(r, canEdit, kick, way){
   const ac = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   return `<div class="prow${r.st === 'off' ? ' off' : ''}"><span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>
-    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? '<span class="stc ready">pronto</span>' : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}</span></span>
+    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? '<span class="stc ready">pronto</span>' : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}${way ? `<span class="pway">${way}</span>` : ''}</span></span>
     ${kick && !r.host && r.id !== myId() ? `<button class="kbtn press" data-kick="${r.id}" aria-label="Remover">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button>` : ''}
     <span class="score">${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="-1">−</button>` : ''}<b>${r.score || 0}</b>${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="1">+</button>` : ''}</span></div>`;
 }
@@ -8582,7 +8734,7 @@ function roomHTML(){
   const host = NET.role === 'host';
   const gal = NET.gallery || (NET.secret ? null : Object.entries(NET.live).filter(([id]) => id !== myId()).map(([id, d]) => Object.assign({id}, d)));
   return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><div class="cbk"><span>Código da sala</span><b>${NET.code}</b></div><div class="cba"><button class="nbtn press" data-g="invite">${svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>', 2)}Convidar</button><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', 2)}${tvPeers().length ? `Telão ${ico('ok')}` : 'Telão'}</button></div></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
-      <div class="plist">${NET.roster.map(r => playerRow(r, false, host)).join('')}</div>
+      <div class="plist">${NET.roster.map(r => playerRow(r, false, host, r.st === 'off' ? '' : netWay(r.id))).join('')}</div>
       <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn danger press" data-g="end">Encerrar sala</button>' : '<button class="nbtn quiet press" data-g="leave">Sair da sala</button>'}</div></div>
     <div class="sec"><div class="sec-t">Rodada</div><div class="rsum" style="margin:0 0 10px">${esc(rodadaSummary())}</div>
       ${roundActs()}
@@ -10995,6 +11147,7 @@ function gameClick(t){
     kickPlayer(d.kick); return true;
   }
   if (d.bs){ S.g.balS = d.bs; save(); syncSheet(); setTimeout(() => balloon({id:'demo', name: P().name || 'Exemplo', accent:P().accent, icon:P().icon}, pick(['typing','drawing','erasing','ready']), true), 60); return true; }
+  if (d.g === 'nettest'){ openNetTest(); return true; }
   if (d.g === 'baltest'){ balloon({id:'demo', name: P().name || 'Exemplo', accent:P().accent, icon:P().icon}, pick(['typing','drawing','erasing','ready','join']), true); return true; }
   if (d.gal){ const g = galList().find(x => x.id === d.gal); if (g) openViewer(g); return true; }
   const a = d.g; if (!a) return false;
@@ -11164,8 +11317,7 @@ sheetBody.addEventListener('click', e => {
   const v = b.dataset.dev;
   if (v === 'off'){ S.g.dev = false; save(); syncSheet(); return; }
   // diagnóstico: o que a rede fez nesta sessão (entradas, quedas, voltas), para mandar quando algo der errado
-  if (v === 'log'){ const txt = `Lousa ${$('#verSec') ? $('#verSec').textContent : ''} · ${navigator.userAgent}\n` + NLOG.map(l => l.join(' ')).join('\n');
-    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Registro copiado. Cole na conversa'), () => toast('Não deu para copiar')); return; }
+  if (v === 'log'){ netLogCopy('Registro copiado. Cole na conversa'); return; }
   if (v === 'end'){ simEnd(); syncSheet(); return; }
   if (v === 'add'){ simAddBot(); syncSheet(); return; }
   simStart(+v); syncSheet();
