@@ -185,7 +185,7 @@ const ROTEIRO = {
     for (let i = 0; i < 12 && await ev(`G.phase`) === 'step'; i++){ await faz('gAll()'); await step(1200); }
     await step(900); await take('rabisco-escolha'); await ev(`(act({t:'rsPick', i:0}), 1)`); await step(1300); await take('rabisco-verso');
     const S2 = await ev('G.S'); for (let k = 1; k <= S2 + 2; k++){ await ev(`(act({t:'rsNext'}), 1)`); await step(200); if (k === 2) await take('rabisco-vira'); await step(1500); await take(`rabisco-cartao-${k}`); }
-    await ev(`(G.cfg.score = 'friend', gPush(), 1)`); await step(900); await take('rabisco-conta-amistosa'); await ev(`(G.cfg.score = 'comp', gPush(), 1)`); await step(400); await espera(S, 'rabisco-conta-espera');
+    await ev(`(G.cfg.score = 'friend', gPush(), 1)`); await step(900); await take('rabisco-conta-amistosa'); await ev(`(G.cfg.score = 'comp', gPush(), 1)`); await step(3200); await take('rabisco-pontos'); await espera(S, 'rabisco-conta-espera');
     await ev(`(G.nb[G.ri].pg[1].t = '', G.nb[G.ri].pg[0].skip = true, G.rp = 1, gPush(), 1)`); await step(1800); await take('rabisco-branco-1'); await ev(`(act({t:'rsNext'}), 1)`); await step(1800); await take('rabisco-branco-2'); await ev(`(act({t:'rsNext'}), 1)`); await step(1800); await take('rabisco-branco-3');
     await ev(`(G.rdone = G.order.map((x, i) => i).slice(0, -1), G.ri = G.order.length - 1, G.rp = G.S + 2, gPush(), act({t:'rsNext'}), 1)`); await step(2500); await long('rabisco-placar');
     await ev(`(act({t:'rsRound'}), 1)`); await step(2000); await take('rabisco-fim-1'); await step(8000); await long('rabisco-fim-2');
