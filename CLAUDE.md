@@ -155,7 +155,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
-  - `teclado.js`: teclado de mentira (o `visualViewport` encolhe como no Android) na escrita do Conexões; serve para qualquer tela com campo de texto.
+  - `teclado.js`: teclado de mentira (o `visualViewport` encolhe como no Android) na escrita do Conexões; falha com ESPACO (vão acima do teclado), CORTA (conceito cortado ou fora do lugar) e SALA; serve para qualquer tela com campo de texto.
   - `tv.js all`: Telão com todos os jogos.
   - `tv-sizes.js [all|tela]`: Telão em formatos de tela (sem argumento: TV 1080p, o notebook do print e tablet em pé; `all`: 10 formatos, ~20 min) com 11 jogadores; falha se algo sai da tela ou fica fora do centro. `N=14 node tests/tv-sizes.js all` testa mesa maior.
   - `tv-sync.js`: TV perde mensagem e se corrige; `tv-baloes.js`: balões de atividade e modo esconder andamento.

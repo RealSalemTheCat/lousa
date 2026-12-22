@@ -4180,7 +4180,8 @@ function cxDup(i, v){
   if (cxPrev().includes(t)) return 'numa rodada anterior';
   const j = MV.cxa.findIndex((x, n) => n !== i && cxKey(x) === t); return j >= 0 ? `em ${cxPairLbl(j)}` : '';
 }
-function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); w.classList.toggle('on', !!d); if (d) w.textContent = `Você já usou “${v.trim()}” ${d}. Pela regra, cada conexão vale uma vez por partida.`; }
+function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); const was = w.classList.contains('on'); w.classList.toggle('on', !!d); if (d) w.textContent = `Você já usou “${v.trim()}” ${d}. Pela regra, cada conexão vale uma vez por partida.`;
+  if (was !== !!d && box.id === 'cxCard') cxFit(); }
 function cxWriteSync(){
   const filled = MV.cxa.filter(x => x.trim()).length, f = $('#cxFill'); if (f) f.textContent = `${filled}/10 conexões`;
   const done = (G.done || []).includes(myId()), b = $('#cxDone');
@@ -4217,8 +4218,18 @@ function cxOneShow(dir){
   if (dir) $('#cxCard').animate([{opacity:.2, transform:`translateX(${dir * 26}px)`}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.8,.3,1)'});
   cxOneMeta();
 }
-/* teclado aberto: o cartão ganha a altura que sobra e o conteúdo escala de forma contínua (--cs) para caber;
-   se já cabe, nada muda. As medidas vêm do CSS (ícone 48·s, rótulo 14+8·s, gaps 8·s) */
+/* teclado aberto: o cartão ocupa a altura toda até o teclado (a caixa de texto fica logo acima dele) e os conceitos
+   crescem ou encolhem de forma contínua para caber. "Um par por vez" usa --cs (ícone 48·s, rótulo 14+8·s, gaps 8·s);
+   "em cartas" usa --hh/--hw (altura e largura da carta) e --hz (letra e ícone) */
+// largura do conceito mais comprido da rodada, por px de letra (com o símbolo do modo daltonismo, se estiver ligado)
+let cxCv = null;
+function cxWordW(){
+  const b = $('#cxFq b'); if (!b) return 8;
+  if (!cxCv) cxCv = document.createElement('canvas').getContext('2d');
+  cxCv.font = `800 100px ${getComputedStyle(b).fontFamily}`;
+  const sh = $('#cxFq .cxsh'), ex = sh && sh.offsetWidth ? 1.6 : 0;
+  return Math.max(...[0, 1, 2, 3, 4].map(k => cxCv.measureText(cxWord(k)).width)) / 100 * 1.03 + ex;
+}
 let cxRO = null;
 function cxFitWatch(){
   const card = $('#cxCard'); if (!card || card._fit) return; card._fit = 1;
@@ -4228,26 +4239,31 @@ function cxFitWatch(){
 function cxFit(){
   const card = $('#cxCard'), one = $('#cxOne'); if (!card || !one) return;
   let s = 1, noq = false, row = false;
+  const kbo = modeEl.classList.contains('kbo'), px = (el, ...k) => { const c = getComputedStyle(el); return k.reduce((t, x) => t + parseFloat(c[x]), 0); };
+  // altura que sobra para o cartão abaixo dos pontinhos
+  const d = $('#cxDots'), A = kbo ? one.clientHeight - px(one, 'paddingTop', 'paddingBottom') - d.offsetHeight - px(d, 'marginTop', 'marginBottom') : 0;
   if (card.classList.contains('hand')){
-    // cartas: em pé se couber; senão deitam (faixas). Sem escala contínua: a troca é animada
-    let flat = false;
-    if (modeEl.classList.contains('kbo')){
-      const os = getComputedStyle(one), d = $('#cxDots'), ds = getComputedStyle(d), inr = card.querySelector('.cxir');
-      const A = one.clientHeight - parseFloat(os.paddingTop) - parseFloat(os.paddingBottom) - d.offsetHeight - parseFloat(ds.marginTop) - parseFloat(ds.marginBottom);
-      flat = A < 186 + 14 + inr.offsetHeight + 24;
+    // cartas: em pé, do tamanho que couber; só deitam (faixas) quando em pé ficariam baixas demais
+    let flat = false, v = ['', '', ''];
+    if (kbo){
+      const gap = px(card, 'rowGap'), D = A - px(card, 'paddingTop') - [...card.children].filter(el => el.id !== 'cxFq' && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + gap, 0) - 16;
+      const w0 = Math.min(140, innerWidth * .4), wm = Math.max(w0, Math.min(190, (innerWidth - 56) / 2));
+      flat = D < 132;
+      if (flat) v = [Math.max(72, Math.min(100, D)) + 'px', '', ''];
+      else { const w = Math.max(w0, Math.min(wm, D / 1.2)), h = Math.min(D, w * 1.4); v = [Math.round(h) + 'px', Math.round(w) + 'px', (w / w0).toFixed(3)]; }
     }
+    ['--hh', '--hw', '--hz'].forEach((k, i) => { if (card.style.getPropertyValue(k) !== v[i]) v[i] ? card.style.setProperty(k, v[i]) : card.style.removeProperty(k); });
     card.classList.toggle('flat', flat); return;
   }
-  if (modeEl.classList.contains('kbo')){
-    // altura que sobra para o cartão abaixo dos pontinhos; o cartão mantém a altura natural e só encolhe se não couber
-    const os = getComputedStyle(one), d = $('#cxDots'), ds = getComputedStyle(d);
-    const A = one.clientHeight - parseFloat(os.paddingTop) - parseFloat(os.paddingBottom) - d.offsetHeight - parseFloat(ds.marginTop) - parseFloat(ds.marginBottom);
-    const cs = getComputedStyle(card), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
+  if (kbo){
+    const pad = px(card, 'paddingTop', 'paddingBottom') + 2;
     const fixed = pad + [...card.children].filter(el => el.id !== 'cxFq' && !el.classList.contains('cxq') && el.offsetHeight).reduce((h, el) => h + el.offsetHeight + 10, 0);
     const wide = innerWidth >= 560, fq = k => wide ? Math.max(48 * k, (14 + 8 * k) * 1.25) : 96 * k + 16 * k + (14 + 8 * k);
-    const fit = q => { const R = A - fixed - q; if (fq(1) <= R) return 1; let lo = .45, hi = 1; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= R) lo = m; else hi = m; } return lo; };
+    // teto: o conceito mais comprido da rodada cabe na largura (assim o tamanho é o mesmo em todos os pares)
+    const top = wide ? 1 : Math.max(1, Math.min(1.7, (card.clientWidth - px(card, 'paddingLeft', 'paddingRight') - 10 - 14 * cxWordW()) / (52 + 8 * cxWordW())));
+    const fit = q => { const R = A - fixed - q; if (fq(top) <= R) return top; let lo = .45, hi = top; for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; if (fq(m) <= R) lo = m; else hi = m; } return lo; };
     // a pergunta é o que menos importa: some primeiro (com transição), e só então os ícones encolhem
-    s = fit(28); if (s < 1){ noq = true; s = fit(0); }
+    s = fit(28); if (s < 1){ noq = true; s = Math.min(1, fit(0)); }
     if (!wide && fq(s) > A - fixed){ row = true; s = Math.max(.45, Math.min(1, (A - fixed - 14) / 48)); }
   }
   s = Math.round(s * 100) / 100;
