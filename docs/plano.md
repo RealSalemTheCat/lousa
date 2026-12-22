@@ -258,8 +258,6 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
 
 ## 5. Pendências antigas
 
-- Telão: a frase da lousa livre ("Beto está tramando algo") fica até 5 s na faixa do rodapé depois que um jogo começa, até na
-  Adedonha, onde ninguém deveria ver que alguém escreve. Falta apagar a faixa ao trocar de jogo ou de fase (`tvSay`, `TV.feed`).
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
   "Vezes anteriores" e "Correções desta partida".
 - Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).

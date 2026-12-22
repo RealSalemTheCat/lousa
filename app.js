@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 167')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 168')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -7645,6 +7645,7 @@ function tvRender(){
   // navegador que já libera o som (ex.: transmitido para o Chromecast): some o botão
   if (!TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; tvApplyCfg(); }
   if (NET.role === 'guest' && TV.stj === undefined) tvState();
+  tvSayFresh();
   tvStripLay();
   pgPre($('#tvMain'));
   let sc; try{ sc = tvScene(); }catch(e){ nlog('tv-err', String(e && e.message)); sc = {k:'err', t:'Telão', h:`<div class="tv-wait" data-k="w"><b>Um instante…</b></div>`}; }
@@ -7845,12 +7846,21 @@ function tvSay(id, s){
     (TV.says || (TV.says = {}))[id] = {t: txt, seq: ++TV.sayN || (TV.sayN = 1), until: now + 5500};
     setTimeout(tvSoon, 5600); tvSoon();
   } else {
-    TV.feed = {id, t: txt, seq: (TV.feedN = (TV.feedN || 0) + 1)};
+    TV.feed = {id, s, t: txt, seq: (TV.feedN = (TV.feedN || 0) + 1)};
     const box = $('#tvSay'); if (!box) return;
     box.innerHTML = `<span class="tv-say-in" data-s="${TV.feed.seq}"><span class="tv-say-av">${tvAv(id)}</span><span class="tv-say-tx"><b>${esc(r.name || 'Jogador')}</b> ${esc(txt)}</span></span>`;
     box.classList.add('on');
     const q = TV.feed.seq; setTimeout(() => { if (TV.feed && TV.feed.seq === q){ box.classList.remove('on'); TV.feed = null; } }, 5000);
   }
+}
+/* trocou de jogo ou de fase: a frase do momento anterior sai na hora (senão "está tramando algo" ficava até 5 s por cima do jogo que começou).
+   Quem entrou ou saiu da sala continua, porque vale em qualquer momento */
+function tvSayFresh(){
+  const k = G ? [G.gid, G.mode, G.phase].join('|') : 'free';
+  if (TV.sayK === k) return;
+  TV.sayK = k; TV.says = null;
+  if (!TV.feed || TV.feed.s === 'join' || TV.feed.s === 'leave') return;
+  TV.feed = null; const box = $('#tvSay'); if (box) box.classList.remove('on');
 }
 /* espaço do status da carta: mostra a frase por alguns segundos e volta ao status */
 function tvSaySlot(id, st){
