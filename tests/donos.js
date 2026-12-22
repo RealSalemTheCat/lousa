@@ -7,8 +7,8 @@ const l = s => s.trim().split(/\s+/);
 const DONOS = {
   senha: { nome: 'Super Senha', pref: ['ss-'], pronto: true, antigas: [] },
   vitrine: { nome: 'Vitrine', pref: ['gc-'], antigas: [] },
-  stop: { nome: 'Adedonha', pref: ['adx-', 'vtc-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`
-    cact cat cats cban cchip cctl cideas cmore cname cpick cadj cpt cpts crow cstat ctag ctop cw c-in c-fila c-me c-out s-in s-fila s-out s-vet entra fixada vetada k-u k-r k-d k-b let lets lkey madd mtabs need rbad rlist sc-rv tv-race tv-spin tvc tvc-f tvc-grid tvc-k tvc-p tvc-t tvc-who tvl-cats tvr tvr-n tvr-nm tvr-run tvr-tr vtime yn`) },
+  stop: { nome: 'Adedonha', pref: ['adx-', 'vtc-', 'cfr-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`
+    cact cat cats cideas cmore cname cstat ctag c-in c-fila c-me c-out s-in s-fila s-out s-vet entra fixada vetada let lets lkey madd mtabs need tvl-cats vtime yn`) },
   fluxo: { nome: 'Segue o Fluxo', pref: ['flx-', 'tvf-'], antigas: l(`fish flow ghd glab gmem gp gpts groups grp sc-judge`) },
   con: { nome: 'Conexões', pref: ['cx', 'tvcx', 'tvx-', 'tvrl', 'tvrp'], antigas: l(`mtag`) },
   rabisco: { nome: 'Rabisco Sem Fio', pref: ['rs', 'tvrs-'], pronto: true, antigas: [] },

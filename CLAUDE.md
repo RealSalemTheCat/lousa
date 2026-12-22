@@ -70,7 +70,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Categorias do banco**: a escolha (`cfg.cats`) é por número, mas as regras salvas guardam também os nomes (`cids`); `ssCatsFix` refaz a escolha pelo nome quando `SS_CATS` muda: categoria nova entra ligada, categorias juntadas seguem `SS_CALIAS` (casa e ferramentas → objetos). Ao juntar ou renomear categoria, acrescente o par em `SS_CALIAS`. O "não repetir" guarda até 20.000 palavras (`ssUsed`).
 - **Tamanho**: as cartas usam container query (`container-type:size` no palco + `cqw/cqh`), então o mesmo HTML serve para celular em pé, deitado e TV. Elementos de tamanho fixo: nada muda de tamanho ao passar o dedo.
 - **Ainda não feito**: o formato "todas as duplas juntas" do revezamento; a fonte "Dicionário" ainda está vazia (o banco curado é montado em `docs/banco` com `montar.py` desde a v138; fontes escolhidas em `docs/banco-de-palavras.md`); no placar, o que o mockup 6 tem e o app não: "Com equipes / Sem equipes", "Vezes anteriores" (abrir uma vez antiga e corrigir palavra por palavra) e "Correções desta partida".
-- **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssscore` (placar), `ssend`.
+- **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssscore` (placar), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
 - Testes: `node tests/smoke-senha.js [nt|plate|lr|tv]` (partida inteira com bots; quadros `tests/out/ss-*`, a vez fotografada com o celular deitado), `node tests/classes.js`, `node tests/tv.js ss` (quadros `tv-5*`/`tv-6*`).
 
 ## Design: regras já decididas
@@ -99,6 +99,17 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Efeitos moram fora do que é redesenhado**: camada `.adx-ov` no `body` (medidas de `getBoundingClientRect`, `K` = ampliação da TV). Sons sempre por `flxSnd` (na TV só com o som ligado).
 - **Telão**: o palco da votação é um nó só durante a categoria (`data-k="stg"`); a troca de resposta acontece dentro dele, em `tvStopPost`. Não anime o `transform` de `.tvstp` (é ele que guarda a ampliação).
 - Atualização de pedaço (`data-r`) na Adedonha usa `morphEl`: tirar e devolver o nó à página reinicia as animações de CSS.
+
+## Pegar e soltar: juntar, separar e mover (`pg-`)
+
+Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só para o anfitrião: tocar na peça e no destino, ou arrastar. A mesa vê o resultado deslizar.
+
+- **O que muda em cada jogo está em `pgCtx()`**: `info` (nome e avatares da peça), `can` (destinos), `drop`, `sep`/`doSep`, `extra` (botões próprios), `snap`/`back` (Desfazer) e `sig`. O gesto, o rodapé (`#pgBar`), o aviso com Desfazer (`#pgMsg`) e a cópia no dedo (`.pg-gh`) são os mesmos para todos. Jogo novo: um ramo em `pgCtx` e os atributos `data-pgi` (peça: `g:` grupo, `p:` pessoa, `a:` resposta, `s:` jogador) e `data-pgt` (destino) no HTML; as classes `pg-it`, `pg-on`, `pg-dst` quem põe é `pgPaint`.
+- **Para o arraste nunca ficar preso**: a peça tem `touch-action:none` (com a rolagem do navegador ele cancela o gesto no meio) e o app decide entre rolar (dedo rápido na vertical, com embalo) e pegar (de lado, ou parado 180 ms). Nada é refeito na tela com o dedo encostado: se a peça tocada sai da página, o fim do toque se perde. `touchend` no próprio alvo, `blur` e `visibilitychange` são a reserva. Todo caminho de saída passa por `pgStop`.
+- **Toque a mais**: com a peça na mão o `#pgBar` cobre o rodapé do jogo, do mesmo tamanho, e por 0,7 s depois de soltar o botão principal não responde (`PG.hold`).
+- **Movimento**: toda mudança passa por `pgDo`, que grava `G.pgm`; nos outros aparelhos `pgPre`/`pgPost` fazem o avatar deslizar (`data-pgp`, `data-fm`, `data-dv`) e o Telão mostra a frase no subtítulo por 4,5 s. O Segue o Fluxo (`flxPost`) e o Super Senha (`ssMoveDv`) usam o próprio movimento no celular.
+- Na Adedonha, juntar divide os pontos: o número só pulsa, sem queda nem vermelho.
+- `node tests/pegar.js [jogo]` (dedo e mouse de verdade; `N`, `CEL`, `SCH`, `FOTOS=1`) falha com TOQUE, ARRASTA, ROLA, SEPARA, DESFAZ, PRESO, PASSA, FORA e AZUL; `node tests/pegar-tv.js [jogo]` confere convidado e Telão (FASE, VOA, PRESO, SUMIU, LUGAR, AVISO).
 
 ## Terminologia (mantenha igual em todos os modos)
 
@@ -180,6 +191,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `classes.js`: conflito de CSS entre os modos (regra que pega elemento de outro, classe repetida, nome curto em dois modos, avatar torto). O que já existia está em `classes-conhecidos.txt`, que só diminui; o dono de cada classe está em `donos.js` (classe nova de um modo leva o prefixo dele).
   - `quadros.js [modo]`: fotografa todas as telas na main e na versão atual e falha se algo mudou sem querer (lado a lado em `tests/out/quadros/dif/`). Mudou de propósito: linha em `quadros-esperado.txt`. Tela nova entra no roteiro `telas.js`, que serve aos dois.
   - `lab.js [stop|fluxo|con|rabisco|senha]`: cada cena do laboratório termina, fica parada e aceita repetir e trocar no meio.
+  - `camadas.js [stop|fluxo|con|rabisco]`: efeito que voa ou salta (moeda, "+5", peixe, selo) passando por trás de barra, texto ou cartão, em todas as cenas do laboratório, no celular e no Telão; falha com ATRAS. Efeito novo: ponha a classe na lista `FX`.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.

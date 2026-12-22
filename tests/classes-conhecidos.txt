@@ -44,7 +44,6 @@ CURTO .mine
 CURTO .mode
 CURTO .n
 CURTO .nbtn
-CURTO .new
 CURTO .no
 CURTO .off
 CURTO .ok
@@ -54,7 +53,6 @@ CURTO .ov
 CURTO .port
 CURTO .r
 CURTO .same
-CURTO .sel
 CURTO .small
 CURTO .up
 CURTO .vn
@@ -108,7 +106,6 @@ SOLTA .cstat span
 SOLTA .cw b
 SOLTA .cw small
 SOLTA .cxbig .mav svg
-SOLTA .cxctl button
 SOLTA .cxg .w b
 SOLTA .cxg .w small
 SOLTA .cxg.no .w b

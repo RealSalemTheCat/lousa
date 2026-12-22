@@ -100,13 +100,13 @@ das classes do Rabisco (resolvida na etapa 2). Achados de fora do teste: a arte 
 tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido reinicia animação).
 
 Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
-1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 feita e aprovada:** placar, intervalo, aviso de rodada e cardume, no celular
+1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 publicada na v165:** placar, intervalo, aviso de rodada e cardume, no celular
    e no Telão. **Parte 2:** a conferência (`grp`, `gp`, `ghd`, `glab`, `gmem`, `gpts`, `sc-judge`) e as tags soltas do palco da correnteza,
-   depois que o gesto novo de juntar e mover entrar na main.
-2. Rabisco Sem Fio (`rs`, `tvrs-`). **Feita e aprovada:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
+   liberadas com a v164 (o gesto novo de juntar e mover já está na main).
+2. Rabisco Sem Fio (`rs`, `tvrs-`). **Publicada na v165:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
    sem uso da primeira versão apagadas; a Adedonha não usa mais `.rs`. Defeito mantido de propósito: avatar da conferência dos pontos (`.rspr .mav`).
 3. Conexões (`cx`, `tvcx`, `tvx-`). **Feita, falta o dono ver os quadros:** cartas, dados, escrita, placar e Telão sem tag solta. Ficam para depois:
-   a tela em que o par fecha (`.cxg*`, `.cxctl`, `.cxnote`, `.cxlist`), até o gesto novo de juntar e mover entrar na main; os ajustes da
+   a tela em que o par fecha (`.cxg*`, `.cxnote`, `.cxlist`), liberada com a v164; os ajustes da
    partida (`.cxintro`, `.cxhelp-b`) e o relógio do Telão (`.tv-clock`), até o dono escolher o mockup dos menus.
 4. Adedonha (`adx-`), em duas partes: celular e Telão.
 5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.
@@ -203,7 +203,8 @@ fechavam todos os votos. O temporizador da cena anterior também podia avançar 
 3. **Feito.** Cenas que faltavam: STOP!, votação, bônus, já usada e placar (Adedonha); fim de jogo (Fluxo); dados, cartas e placar
    (Conexões); escolha do caderno, pontos e placar (Rabisco).
 4. **Feito.** `tests/lab.js` no `run-all.sh`.
-5. Falta o Ítalo conferir no celular.
+5. **Feito.** Super Senha: cenas "Quem dá a dica", "Ganhar tempo", "Perder tempo" e "Encerrar a vez".
+6. Falta o Ítalo conferir no celular.
 
 ## 8. Super Senha: polimento (em andamento)
 
@@ -219,6 +220,24 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    tempo com relógio e rastro de luz, quem dá a dica em forma de conversa. Falta escolher onde entra cada animação do sorteio das equipes.
 4. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
    chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
+## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
+
+Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
+
+1. **Feito.** Levantamento com 2, 6 e 16 pessoas, no celular, no computador e no Telão:
+   - Cada jogo faz de um jeito: na Adedonha, um botão por linha que abre uma lista; no Segue o Fluxo, tocar na pessoa e rolar até o
+     grupo; no Conexões, tocar na resposta, em "Juntar…" e em outra resposta; no Super Senha, só arrastar.
+   - Conexões: não há como separar depois de juntar. Adedonha: separar só no resumo da categoria, e "Juntar com…" vale no primeiro toque.
+   - Nenhum tem "Desfazer". No Fluxo com 16 pessoas a tela tem mais de três alturas, e o "Separar em outro grupo" fica no fim da lista.
+   - Os defeitos da tela de equipes do Super Senha foram passados para a frente desse jogo.
+2. **Feito.** Dois defeitos (`tests/juntar.js`): na Adedonha, quem virava autor depois de juntar continuava com o voto valendo na própria
+   resposta; no Segue o Fluxo, juntar ou mover apagava os peixes ajustados à mão nas outras pessoas.
+3. **Feito.** Mockup com três opções: `mockups/juntar-mover.html`. O dono escolheu **pegar e soltar**, com a condição de o arraste funcionar por completo
+   no celular dele (no primeiro mockup o navegador cancelava o arraste). Sem botão Organizar: são telas de ajuste e só o anfitrião mexe.
+4. **Feito.** "Pegar e soltar" nos quatro jogos, com "Separar", "Cancelar" e "Desfazer" no mesmo lugar em todos; no celular dos convidados
+   e no Telão as pessoas deslizam até o lugar novo e o Telão diz o que mudou. Como funciona: seção "Pegar e soltar" do `CLAUDE.md`.
+   Testes: `tests/pegar.js`, `tests/pegar-tv.js` e `tests/juntar.js`.
+5. Conferir no aparelho do dono (Firefox no Android): arrastar várias vezes seguidas em cada jogo, sem nada ficar preso.
 
 ## 5. Pendências antigas
 

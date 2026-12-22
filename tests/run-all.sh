@@ -21,6 +21,10 @@ run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6
 CEL=320x568 IG=10 run stop-votos.js 12
+run juntar.js
+run pegar.js
+N=16 CEL=320x568 SCH=light run pegar.js
+run pegar-tv.js
 run filas.js con
 run filas.js stop
 run tv-fluxo-anim.js flow
@@ -37,6 +41,8 @@ TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
+for j in stop fluxo con rabisco; do run camadas.js $j; done
+CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
 run con-pontos.js
