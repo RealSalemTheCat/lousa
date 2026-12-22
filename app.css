@@ -853,6 +853,7 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxpair .txt-in,.cxir .txt-in{width:100%}
 .cxwarn{display:none;margin-top:6px;color:var(--y);font:600 12px/1.4 var(--uif)}
 .cxwarn.on{display:block}
+.cxws{display:none}
 /* escrever: um por vez (o cartão usa a altura que sobra acima do teclado) */
 .cxone{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 16px 12px;overflow-y:auto;scrollbar-width:none}
 .cxone::-webkit-scrollbar{display:none}
@@ -862,14 +863,14 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxdots button.cur{background:var(--accent);transform:scaleY(1.5)}
 .cxcard{flex:none;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
 /* --cs (0,45 a 1): escala contínua calculada pelo cxFit conforme a altura que sobra; nada muda de degrau */
-.cxcard{--cs:1}
+.cxcard{--cs:1;--cz:1}
 .cxfq{display:flex;flex-direction:column;align-items:center;gap:calc(8px * var(--cs));max-width:100%;transition:gap .28s var(--ease)}
 .cxfq .cxp{background:none;box-shadow:none;padding:0}
-.cxfq .cxp.cxp-lg{font-size:calc(14px + 8px * var(--cs));gap:calc(6px + 4px * var(--cs));transition:font-size .28s var(--ease),gap .28s var(--ease)}
-.cxfq .cxp.cxp-lg i{width:calc(48px * var(--cs));height:calc(48px * var(--cs));border-radius:calc(13px * var(--cs));padding:calc(8px * var(--cs));box-shadow:var(--dvol);transition:width .28s var(--ease),height .28s var(--ease),padding .28s var(--ease),border-radius .28s var(--ease)}
-.cxcard.row .cxfq{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:12px}
+.cxfq .cxp.cxp-lg{font-size:calc((14px + 8px * var(--cs)) * var(--cz));gap:calc((6px + 4px * var(--cs)) * var(--cz));transition:font-size .28s var(--ease),gap .28s var(--ease)}
+.cxfq .cxp.cxp-lg i{width:max(16px,48px * var(--cs) * var(--cz));height:max(16px,48px * var(--cs) * var(--cz));border-radius:max(5px,13px * var(--cs) * var(--cz));padding:max(2px,8px * var(--cs) * var(--cz));box-shadow:var(--dvol);transition:width .28s var(--ease),height .28s var(--ease),padding .28s var(--ease),border-radius .28s var(--ease)}
+.cxcard.row .cxfq{flex-direction:row;flex-wrap:nowrap;justify-content:center;column-gap:calc(12px * var(--cz))}
 @media (min-width:560px){.cxfq{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:16px}}
-.cxamp{font:800 22px/1 'Bricolage Grotesque',var(--uif);font-size:calc(14px + 8px * var(--cs));color:var(--tx3);transition:font-size .28s var(--ease)}
+.cxamp{font:800 22px/1 'Bricolage Grotesque',var(--uif);font-size:calc((14px + 8px * var(--cs)) * var(--cz));color:var(--tx3);transition:font-size .28s var(--ease)}
 .cxq{color:var(--tx3);font:600 13px/18px var(--uif);max-height:18px;overflow:hidden;transition:opacity .2s,max-height .28s var(--ease),margin .28s var(--ease)}
 .cxcard.noq .cxq{opacity:0;max-height:0;margin:-5px 0}
 .cxir{display:flex;align-items:center;gap:8px;width:100%}
@@ -889,6 +890,17 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxcard > .cxfq{flex:1 1 auto;min-height:0;justify-content:center;align-content:center}
 .cxcard.hand > .cxfq{display:flex;flex-direction:column;flex-wrap:nowrap}
 .mode.kbo .cxmini,.mode.kbo .cxck,.mode.kbo .cxwf{display:none}
+/* teclado aberto em celular baixo (cxFit escolhe): cxt1 aperta margens e campo e deixa o aviso numa linha; cxt2 tira os pontinhos */
+.cxone.cxt1{padding-top:2px;padding-bottom:8px}
+.cxt1 .cxdots{margin-bottom:6px}
+.cxt2 .cxdots{display:none}
+.cxt1 .cxcard{padding:8px 12px;gap:6px}
+.cxt1 .cxcard.hand{padding:0;gap:6px}
+.cxt1 .cxq{display:none}
+.cxt1 .cxir .txt-in,.cxt1 .cxnb{height:44px}
+.cxt1 .cxwarn{margin-top:0;line-height:16px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxt1 .cxwl{display:none}
+.cxt1 .cxws{display:inline}
 /* revelação */
 .cxrv{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .cxpb{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px 10px;flex:none;min-width:0}
@@ -2450,6 +2462,12 @@ body.fxlite .t-spin{--tin:tr-spin-l .72s cubic-bezier(.22,.75,.3,1)}
 .cxcard.flat .cxpc.l{left:calc(50% - min(150px,43vw) - 4px);transform:rotate(-3deg)}
 .cxcard.flat .cxpc.r{left:calc(50% + 4px);transform:rotate(3deg)}
 .cxcard.flat .cxknot{top:calc(50% - 15px)}
+.cxcard.cxlow .cxdeck{height:var(--hh)}
+.cxcard.cxlow .cxpc{top:0;border-radius:12px;padding-top:2px;padding-bottom:2px;gap:6px}
+.cxcard.cxlow .cxpc.l,.cxcard.cxlow .cxpc.r{transform:none}
+.cxcard.cxlow .cxpc i{width:16px;height:16px}
+.cxcard.cxlow .cxpc b{font-size:var(--hl);white-space:nowrap}
+.cxcard.cxlow .cxknot{width:22px;height:22px;margin-left:-11px;font-size:13px;top:calc(50% - 11px)}
 
 /* nomes do match conforme cresce: a cor esquenta (dourado → laranja → rosa → roxo → arco-íris) */
 .cxmt .ttl.s3 i{text-shadow:0 4px 0 #b8430a,0 0 34px rgba(255,120,40,.8)}.cxmt .ttl.s3 i:nth-child(odd){color:#ffb36b}
