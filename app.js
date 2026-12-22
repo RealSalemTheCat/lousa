@@ -4248,7 +4248,7 @@ function conHTML(){
     const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc cxh">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
     if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span></div>`;
     return `${cxHead('Conexões', 'preparação')}<div class="mb">
-      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i class="cxintro-i" style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p class="cxintro-p">Cinco dados de cores formam <b class="cxhl">10 pares</b> de conceitos. Para cada par, escreva algo que ligue os dois. Resposta aprovada vale <b class="cxhl">1</b>; igual à de alguém (<b class="cxhl">match</b>) vale <b class="cxhl">2 para cada</b>.</p><button class="cxhelp-b press${S.g.cxHelp ? ' on' : ''}" data-cx="help" aria-expanded="${!!S.g.cxHelp}">${S.g.cxHelp ? 'Esconder explicações' : 'Como funciona cada opção'}<i class="cxhelp-i">›</i></button></div>
+      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b> de conceitos. Para cada par, escreva algo que ligue os dois. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p><button class="cxhelp-b press${S.g.cxHelp ? ' on' : ''}" data-cx="help" aria-expanded="${!!S.g.cxHelp}">${S.g.cxHelp ? 'Esconder explicações' : 'Como funciona cada opção'}<i>›</i></button></div>
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
         <div class="mrow"><span>Tempo</span>${host ? cxStep('time', f.time ? fmtT(f.time * 1000) : 'sem') : `<b>${f.time ? fmtT(f.time * 1000) : 'sem limite'}</b>`}</div>
@@ -7559,7 +7559,7 @@ function tvPost(root){
 function tvNameFit(){ document.querySelectorAll('#tvStrip .tv-pn').forEach(e => { if (e.scrollWidth <= e.clientWidth + 1) return; const k = +e.style.getPropertyValue('--nfx') || 1;
   e.style.setProperty('--nfx', Math.max(.55, k * e.clientWidth / e.scrollWidth * .97).toFixed(3)); }); }
 /* relógio grande: anda com o cronômetro da sala */
-function tvClockHTML(){ return `<div class="tv-clock" data-k="clk" data-keep><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100"/></svg><b class="tv-ckn"></b></div>`; }
+function tvClockHTML(){ return `<div class="tv-clock" data-k="clk" data-keep><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100"/></svg><b></b></div>`; }
 function tvTick(left){
   if (!TV.el) return;
   const s = Math.ceil(left / 1000), p = TM.dur ? Math.max(0, Math.min(1, left / TM.dur)) : 0;

@@ -815,12 +815,13 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxp.cxp-lg{font-size:22px;padding:9px 18px 9px 9px;border-radius:16px;gap:10px}.cxp.cxp-lg .cxp-i{width:40px;height:40px;border-radius:11px;padding:6px}
 .cxplus{color:var(--tx3);font:800 15px var(--uif);flex:none}
 .cxintro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
-.cxintro-i{width:34px;height:34px;border-radius:10px;background:var(--c);color:#141416;padding:6px;box-shadow:var(--dvol-s)}
-.cxintro-p{flex-basis:100%;margin:8px 0 0;color:var(--tx2);font-size:13.5px;line-height:1.5}.cxhl{color:var(--tx)}.cxtally-n{color:var(--tx);font-weight:900}
+.cxintro > i{width:34px;height:34px;border-radius:10px;background:var(--c);color:#141416;padding:6px;box-shadow:var(--dvol-s)}
+.cxintro p{flex-basis:100%;margin:8px 0 0;color:var(--tx2);font-size:13.5px;line-height:1.5}.cxintro p b{color:var(--tx)}
+.cxhl{color:var(--tx)}.cxtally-n{color:var(--tx);font-weight:900}
 /* explicações de cada opção ficam recolhidas; o botão do quadro de introdução mostra todas */
 .mode:not(.cxhelp) .cxh{display:none}
 .cxhelp-b{flex-basis:100%;display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 0 0;font:700 13px var(--uif);color:var(--acc-tx);text-align:left}
-.cxhelp-i{font-style:normal;font-size:17px;line-height:1;transition:transform .25s}.cxhelp-b.on .cxhelp-i{transform:rotate(90deg)}
+.cxhelp-b i{font-style:normal;font-size:17px;line-height:1;transition:transform .25s}.cxhelp-b.on i{transform:rotate(90deg)}
 .mode.cxhelp .cxh{animation:fadein .3s both}
 .seg.cxtq{margin:0 0 12px}
 /* rolagem: as cinco cores formam um grupo só (como as listas de ajustes); cada linha tem um dado de verdade */
@@ -2066,12 +2067,12 @@ body.tv .toast{z-index:85}
 .tvx-col{display:flex;flex-direction:column;gap:.6em;min-width:0}
 .tvx-ctr{display:flex;flex-direction:column;align-items:center;gap:1em;text-align:center}
 .tvx-ring{display:flex;flex-direction:column;align-items:center}
-.tvx-ring .tv-clock{width:13em;height:13em}.tvx-ring .tv-clock .bg,.tvx-ring .tv-clock .fg{stroke-width:5.5}.tvx-ring .tv-ckn{font-size:3.3em}
+.tvx-ring .tv-clock{width:13em;height:13em}.tvx-ring .tv-clock circle{stroke-width:5.5}.tvx-ring .tv-clock b{font-size:3.3em}
 .tvx-ring-s{margin-top:.6em;font-size:.85em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,241,234,.6)}
 .tvx-cnt{display:flex;align-items:baseline;justify-content:center;gap:.4em;font-size:1.15em;white-space:nowrap}.tvx-cnt-n{font:800 1.7em/1 'Bricolage Grotesque',var(--uif);color:var(--a)}
 .tvx-ctr .tv-pips{margin:0;max-width:14em;gap:.4em}.tvx-ctr .tv-pip{width:.9em;height:.9em}
 .tvx-col .tvx-pr{min-height:3.5em;font-size:1.15em}
-@media (orientation:portrait){.tvx-mid{grid-template-columns:minmax(0,1fr);gap:1em}.tvx-ctr{order:-1;flex-direction:row;gap:1.4em}.tvx-ring .tv-clock{width:8em;height:8em}.tvx-ring .tv-ckn{font-size:2.2em}}
+@media (orientation:portrait){.tvx-mid{grid-template-columns:minmax(0,1fr);gap:1em}.tvx-ctr{order:-1;flex-direction:row;gap:1.4em}.tvx-ring .tv-clock{width:8em;height:8em}.tvx-ring .tv-clock b{font-size:2.2em}}
 /* andamento dentro do cartão da faixa: a cor da pessoa enche o cartão */
 .tv-p.tvx-pg,.tv-p.ok{position:relative;overflow:hidden;isolation:isolate}
 .tv-p.tvx-pg::before,.tv-p.ok::before{content:'';position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;transform:scaleX(var(--v,0));background:color-mix(in srgb,var(--c,var(--a)) 24%,transparent);z-index:-1;transition:transform .6s var(--spring)}
