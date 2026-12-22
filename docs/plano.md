@@ -98,6 +98,13 @@ A Adedonha tem momentos mais secos. Passos:
 3. Mockup com as propostas para o dono escolher, depois implementar.
 4. Mesmo exercício depois para Segue o Fluxo e Rabisco.
 
+## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, falta conferir no aparelho)
+
+Relato (dez/2026): no placar da rodada, tocar num jogador abre o resumo dele, mas fechar levava para a lousa.
+Acontecia nos cinco jogos, no placar e no pódio. Agora o jogo fica aberto por baixo do resumo, na mesma altura e sem
+refazer o pódio; aberto pela aba Placar da Sala, fechar volta para essa aba. `tests/resumo.js` confere os quatro jeitos
+de fechar (X, fundo, arrastar, voltar do celular) e entrou no `run-all.sh`.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
