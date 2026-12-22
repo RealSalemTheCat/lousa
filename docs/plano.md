@@ -172,9 +172,11 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
    - Os defeitos da tela de equipes do Super Senha foram passados para a frente desse jogo.
 2. **Feito.** Dois defeitos (`tests/juntar.js`): na Adedonha, quem virava autor depois de juntar continuava com o voto valendo na própria
    resposta; no Segue o Fluxo, juntar ou mover apagava os peixes ajustados à mão nas outras pessoas.
-3. Mockup com três opções: `mockups/juntar-mover.html`. **Esperando a escolha do dono.**
-4. Pôr a opção escolhida nos quatro jogos e no Telão, com "Desfazer" e "Separar" em todos. No dedo, o arraste segura 240 ms, e o ouvinte
-   de `touchmove` fica na peça tocada, porque ela sai da página no redesenho.
+3. **Feito.** Mockup com três opções: `mockups/juntar-mover.html`. O dono escolheu **pegar e soltar**, com a condição de o arraste funcionar por completo
+   no celular dele (no primeiro mockup o navegador cancelava o arraste). Sem botão Organizar: são telas de ajuste e só o anfitrião mexe.
+4. Pôr a opção escolhida nos quatro jogos e no Telão, com "Desfazer" e "Separar" em todos.
+   Cada jogo mantém a própria tela e o próprio visual; iguais ficam o gesto, o rodapé e as peças. No dedo, as peças usam `touch-action:none`
+   e o app decide entre rolar e arrastar; com a rolagem do navegador ele cancela o arraste no meio (`pointercancel`).
 
 ## 5. Pendências antigas
 

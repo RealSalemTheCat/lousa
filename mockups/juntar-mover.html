@@ -45,6 +45,7 @@ button:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
 .two .gr-w{font-size:15.5px}
 .gr-m{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .pp{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 4px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font:700 13px var(--uif);max-width:100%;transition:box-shadow .15s}
+.pp,.gr-h,.pega .gr{touch-action:none}
 .pp-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff}
 .av-i{width:58%;height:58%;display:block}
@@ -136,7 +137,7 @@ const J = {
   cx:{t:'Par 1 de 10', s:'Olímpico + Hospital · par fechado', ok:'Próximo par', w:['Atleta','Maca','Atletas','Médico','Corrida','Medalha','Médico','Fisioterapia','Exame','Raio X','Corrida','Doping','Lesão','Atleta','Joelho','Maca'], p:n => n > 1 ? '2 pts cada' : '1 pt'},
   ss:{t:'Equipes', s:'Prontas · dá para trocar', ok:'Começar'}};
 const OPS = [
-  ['a','A. Pegar e soltar','Toque em alguém e depois no destino, ou arraste direto. Tudo que pode receber acende. Tocar no nome da resposta pega o grupo inteiro.'],
+  ['a','A. Pegar e soltar','Toque em alguém e depois no destino, ou arraste. Se a lista rolar, segure um instante antes de levar para cima ou para baixo. Tudo que pode receber acende. Tocar no nome da resposta pega o grupo inteiro.'],
   ['b','B. Folha de destinos','Toque em alguém e escolha o destino numa lista que sobe. Sem arrastar. São mais toques, mas os alvos são grandes.'],
   ['c','C. Modo organizar','Nada se mexe até tocar em Organizar. Aí dá para marcar várias pessoas, mover de uma vez e aplicar no fim.']];
 let jogo = 'ad', mesa = 6, demoT = 0;
@@ -237,8 +238,9 @@ function toca(P, t){
     muda(P, pk, x.id); return; }
   if (it) pega(P, P.k === 'c' ? {ids:it.ids} : it);
 }
-/* arrastar: com o mouse, na hora; com o dedo, segurando um instante (assim a tela continua rolando) */
-let D = null, supr = 0; const trava = e => { if (D && D.on) e.preventDefault(); };
+/* arrastar. Nas peças o navegador não rola nada (touch-action:none), então ele não cancela o arraste no meio:
+   dedo rápido na vertical rola a lista (rolagem feita aqui, com embalo); de lado, ou segurando um instante, arrasta */
+let D = null, supr = 0; const trava = e => { if (D && e.cancelable) e.preventDefault(); };
 const soltaD = () => { if (!D) return; clearTimeout(D.h); cancelAnimationFrame(D.raf); if (D.gh) D.gh.remove(); const d = D; D = null; return d; };
 function erguer(){ const d = D, P = d.P; d.on = 1; try{ P.el.setPointerCapture(d.id); }catch(_){} const src = d.pk.grp ? $(`[data-g="${d.pk.grp}"] .gr-w`, P.el).textContent : null;
   pega(P, d.pk); d.gh = document.createElement('div'); d.gh.className = 'pp dg'; d.gh.innerHTML = src ? `${d.pk.ids.slice(0, 3).map(av).join('')}<span class="pp-n">${src}</span>` : `${av(d.pk.ids[0])}<span class="pp-n">${NOMES[d.pk.ids[0]]}</span>`; document.body.append(d.gh); if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){}
@@ -247,9 +249,11 @@ function segue(){ const d = D; d.gh.style.left = d.x + 'px'; d.gh.style.top = d.
 document.addEventListener('pointerdown', e => { const ph = e.target.closest('.ph'); if (!ph || !e.isPrimary) return; const P = PH[ph.dataset.o]; if (e.isTrusted) paraDemo(P); if (P.k === 'b' || P.k === 'c' && !P.org || P.pick) return; const pk = deItem(P, e.target); if (!pk) return;
   D = {P, pk: P.k === 'c' ? {ids:pk.ids} : pk, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, id:e.pointerId, m:e.pointerType === 'mouse'};
   e.target.addEventListener('touchmove', trava, {passive:false}); // a peça tocada sai da página quando a tela é redesenhada: o ouvinte precisa estar nela
-  if (!D.m) D.h = setTimeout(() => D && erguer(), 240); });
-document.addEventListener('pointermove', e => { if (!D) return; D.x = e.clientX; D.y = e.clientY; const far = Math.hypot(D.x - D.x0, D.y - D.y0); if (!D.on){ if (far > 7){ if (D.m) erguer(); else soltaD(); } return; } segue(); });
-document.addEventListener('pointerup', () => { const d = soltaD(); if (!d || !d.on) return; supr = performance.now() + 60; if (d.to) muda(d.P, d.pk, d.to); else if (Math.hypot(d.x - d.x0, d.y - d.y0) > 12){ d.P.pick = null; pinta(d.P); } });
+  if (!D.m) D.h = setTimeout(() => D && !D.rol && erguer(), 170); });
+document.addEventListener('pointermove', e => { if (!D) return; D.x = e.clientX; D.y = e.clientY; const far = Math.hypot(D.x - D.x0, D.y - D.y0); if (!D.on){ if (D.rol){ const bd = $('.bd', D.P.el), n = performance.now(); bd.scrollTop -= D.y - D.ya; D.v = .7 * (D.v || 0) + .3 * (D.ya - D.y) / Math.max(1, n - D.ta); D.ya = D.y; D.ta = n; }
+    else if (far > 7){ const bd = $('.bd', D.P.el); if (D.m || bd.scrollHeight - bd.clientHeight < 8 || Math.abs(D.x - D.x0) >= Math.abs(D.y - D.y0)){ clearTimeout(D.h); erguer(); } else { clearTimeout(D.h); D.rol = 1; D.ya = D.y; D.ta = performance.now(); } } return; } segue(); });
+const embalo = (bd, v) => { let a = performance.now(); const f = n => { const dt = n - a; a = n; bd.scrollTop += v * dt; v *= Math.pow(.996, dt); if (Math.abs(v) > .03 && !D) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+document.addEventListener('pointerup', () => { const d = soltaD(); if (d && d.rol){ supr = performance.now() + 60; embalo($('.bd', d.P.el), d.v || 0); } if (!d || !d.on) return; supr = performance.now() + 60; if (d.to) muda(d.P, d.pk, d.to); else if (Math.hypot(d.x - d.x0, d.y - d.y0) > 12){ d.P.pick = null; pinta(d.P); } });
 document.addEventListener('pointercancel', () => { const d = soltaD(); if (d && d.on){ d.P.pick = null; pinta(d.P); } });
 document.addEventListener('contextmenu', e => { if (e.target.closest('.ph')) e.preventDefault(); });
 document.addEventListener('click', e => { const ph = e.target.closest('.ph'); if (!ph || performance.now() < supr) return; if (e.isTrusted) paraDemo(PH[ph.dataset.o]); toca(PH[ph.dataset.o], e.target); });
