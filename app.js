@@ -11429,7 +11429,7 @@ function ssTlHTML(h){
   const nm = x => `<b class="ss-tlnm">${x}</b>`;
   return `<div class="ss-tl ${p < 0 ? 'neg' : ''}" data-k="tl"><div class="ss-tl1"><div class="ss-tla">${d.length ? `<span class="ss-tlv ss-tld">${avChip(d[0])}</span>` : ''}<span class="ss-tlv ss-tlgv">${avChip(h.g[0])}</span>${d.length ? '<span class="ss-tlbu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-5 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M6.5 8h11M6.5 12h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>' : ''}</div>
       <div class="ss-tln">${d.length ? `<p class="ss-tlp">${nm(many ? 'Todos' : d.map(ssNm).join(' e '))} ${d.length > 1 ? 'deram' : 'deu'} as dicas</p>` : ''}<p class="ss-tlp">${nm(ssNm(h.g[0]))} adivinhou</p></div><b class="ss-tlb" data-p="${p}">${p > 0 ? '+' : ''}${p}</b></div>
-    ${n ? `<div class="ss-tls" style="--n:${n > 12 ? Math.ceil(n / Math.ceil(n / 12)) : n}">${h.cards.map(e => `<i class="ss-tlc ${e.r} ${e.x ? 'x' : ''}">${e.r === 'm' ? ssI('clock', 2.6) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 3)}</i>`).join('')}</div>
+    ${n ? `<div class="ss-tls" style="--ss-tn:${n > 12 ? Math.ceil(n / Math.ceil(n / 12)) : n}">${h.cards.map(e => `<i class="ss-tlc ${e.r} ${e.x ? 'x' : ''}">${e.r === 'm' ? ssI('clock', 2.6) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 3)}</i>`).join('')}</div>
     <div class="ss-tlg">${lg.map(([k, a, b]) => `<span class="ss-tlgi"><b class="ss-tlgn">${k}</b> ${k === 1 ? a : b}</span>`).join('')}</div>` : ''}</div>`;
 }
 /* entrada da trilha: uma vez por vez jogada. Se a tela é refeita no meio, continua de onde estava */
@@ -11471,7 +11471,7 @@ function ssCvHTML(tv){
     <div class="ss-cvb"><p class="ss-cvq">A palavra foi justa?</p><p class="ss-cvs" aria-live="polite"></p>${tv && tvPriv() ? '' : `<div class="ss-cvv">${vt.voters.map(id => `<span class="ss-cvp" data-id="${esc(id)}">${avChip(id)}<i class="ss-cvm">${ssI('ok', 4)}</i></span>`).join('')}</div>`}
       ${can ? `<div class="ss-cvbs">${[[1, 'Vale', 'ok', ICO.ok || SS_I.ok], [0, 'Não vale', 'no', SS_NO]].map(([v, l, k, ic]) => `<button class="ss-cvbt ${k}" data-v="${v}" aria-disabled="true"><span class="ss-cvbl">${svg(ic, 3)}${l}</span></button>`).join('')}</div>` : ''}</div><div class="ss-cvfx"></div>`;
 }
-function ssCvFit(el){ const b = el.querySelector('.ss-cvword'), c = b && b.parentElement; if (!c || !c.clientWidth) return; const w = c.clientWidth - 28, h = c.clientHeight - 56; let f = Math.min(64, c.clientHeight * .24);
+function ssCvFit(el){ const b = el.querySelector('.ss-cvword'), c = b && b.parentElement; if (!c || !c.clientWidth) return; const w = c.clientWidth - 28, h = c.clientHeight - 72; let f = Math.min(64, c.clientHeight * .24);
   b.style.overflowWrap = 'normal'; for (; f > 15; f--){ b.style.fontSize = f + 'px'; if (b.scrollWidth <= w && b.offsetHeight <= h) return; } b.style.overflowWrap = 'anywhere'; }
 /* abre a tela: entrada, prazo em volta da carta e a liberação dos botões */
 function ssCvOpen(el, tv){
@@ -11506,7 +11506,7 @@ function ssCvUpd(el){
   if (el._ring) el._ring.pause(); el.classList.add('res');
   const T = (ms, f) => late ? f() : setTimeout(() => el.isConnected && f(), ms);
   ps.forEach((x, i) => T(i * gap, () => { const no = vt.n.includes(x.dataset.id), m = x.querySelector('.ss-cvm'); m.classList.add(no ? 'no' : 'ok'); m.innerHTML = no ? svg(SS_NO, 4) : ssI('ok', 4); if (loud && !late) ssSnd('step', .5, i); }));
-  T(ps.length ? 820 : 120, () => { const s = q('.ss-cvst'); s.textContent = down ? 'Derrubada' : 'Valeu'; s.style.setProperty('--k', k); s.classList.add('on');
+  T(ps.length ? 820 : 120, () => { const s = q('.ss-cvst'); s.textContent = down ? 'Derrubada' : 'Valeu'; s.style.setProperty('--ss-ck', k); s.classList.add('on');
     say('.ss-cvq', down ? 'Não conta para ninguém' : 'Fica como estava'); say('.ss-cvs', vt.host ? 'Decisão do anfitrião' : !did.size ? 'Ninguém votou' : `${vt.y.length} Vale, ${vt.n.length} Não vale`);
     if (late) return; s.animate([{opacity:0, transform:'rotate(-14deg) scale(2.6)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'rotate(-5deg) scale(.92)', offset:.6}, {opacity:1, transform:'rotate(-7deg)'}], {duration:360});
     setTimeout(() => { if (!el.isConnected) return; ssSnd('hit', .8); ssSnd(down ? 'f' : 'ok', .5); ssSparks(s, [getComputedStyle(s).borderTopColor, '#fff'], q('.ss-cvfx'), 16, 80); }, 210); });
@@ -11783,9 +11783,9 @@ async function ssLab(what, W){
   Object.assign(G.cfg, cfg); gPush(); await W(200);
   act({t:'ssStart'}); await W(300);
   if (G.phase === 'teams'){ if (what === 'ssdraw') labUp(); act({t:'ssDraw', mode:'all'}); if (what === 'ssdraw') return; act({t:'ssDrawSkip'}); await W(200); act({t:'ssTeamsOk'}); await W(300); }
-  if (what === 'ssvez' || what === 'ssscore'){   // fim da vez (com carta do saco preto) e placar da rodada
-    for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; if (tn.q[1]) Object.assign(tn.q[1], {s:'bag', by: tn.d[0] || myId()}); tn.log = 'osofo'.slice(0, 3 + (i % 3)); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); if (what === 'ssvez') break; ssAfterVez(); }
-    gPush(); labUp(); return; }
+  if (what === 'ssvez' || what === 'ssvote' || what === 'ssscore'){   // fim da vez (com carta do saco preto) e placar da rodada
+    for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; if (tn.q[1]) Object.assign(tn.q[1], {s:'bag', by: [ssPl().find(x => x !== myId()) || myId()]}); tn.log = 'osofo'.slice(0, 3 + (i % 3)); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); if (what !== 'ssscore') break; ssAfterVez(); }
+    gPush(); labUp(); if (what === 'ssvote'){ await W(900); const who = ssPl().find(x => x !== myId() && !(G.hist[0].cards[1].by || []).includes(x)); if (G && G.vz) gameAct(who || myId(), {t:'ssContest', i:1}); } return; }
   if (what === 'ssend'){
     for (let i = 0; i < 3 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = 'oosoofo'.slice(0, 3 + i * 2); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); }
     ssFinish(); gPush(); labUp(); return; }
@@ -11954,7 +11954,7 @@ const LAB_SC = {
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim de jogo']],
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim de jogo']],
-  senha: [['ssdraw', 'Sorteio das equipes'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssvez', 'Fim da vez'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
+  senha: [['ssdraw', 'Sorteio das equipes'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',

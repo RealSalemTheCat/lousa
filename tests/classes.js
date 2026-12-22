@@ -70,7 +70,7 @@ const AV = avCheck(CSS);
       for (const p of await H.ev(AV)) (comp[p] = comp[p] || new Set()).add(tag); };
     const labs = ['ssnt', 'ssplate', 'sslr', 'sstv', 'ssdraw', 'ssvez', 'ssscore', 'ssend'];
     for (const l of labs){ await H.ev(`labRun('${l}')`); await W(H, 2600); await take(l);
-      if (l === 'ssvez'){ await H.ev(`act({t:'ssContest', i:1})`); await W(H, 900); await take('ssvote'); }
+      if (l === 'ssvez'){ await H.ev(`act({t:'ssContest', i:1})`); await W(H, 2200); await take('ssvote'); await H.ev(`act({t:'ssVote', v:0})`); await H.waitForFunction(() => document.querySelector('.ss-cvst.on'), null, {timeout:15000}); await take('ssvote-fim'); }
       if (l === 'ssnt' || l === 'sslr'){ const fs = () => H.ev(`document.fullscreenElement && document.exitFullscreen()`); await fs(); await W(H, 300); await H.setViewportSize({width: 839, height: 412}); await W(H, 900); await take(l + '-deitado'); await fs(); await W(H, 300); await H.setViewportSize({width: 412, height: 839}); await W(H, 500); }
       await H.ev(`(typeof labStop === 'function') && labStop()`); await W(H, 300); }
     /* telas do anfitrião fora do laboratório */
