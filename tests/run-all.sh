@@ -18,6 +18,7 @@ LIM=900 run classes.js
 for m in base stop fluxo con rabisco senha; do LIM=900 run quadros.js $m; done
 run ss-fim.js
 run ss-contesta.js
+run ss-tempo.js
 run ss-mesa.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11

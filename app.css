@@ -3602,6 +3602,7 @@ body.ssplay{overflow:hidden}
 .ss-who{font:700 13px var(--uif);color:var(--tx2);display:flex;align-items:center;gap:8px;min-width:0}
 .ss-whot{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ss-headw > .ss-tbar{position:absolute;left:16px;right:16px;top:46px;z-index:5}
+.ss-headw > .ss-tfx{z-index:10}   /* por cima do relógio e da linha do tempo, por baixo do aviso de girar */
 .ss-zones{position:absolute;left:0;right:0;bottom:0;height:32px;display:grid;grid-template-columns:1fr 1fr;z-index:4;pointer-events:none;font:700 10.5px var(--uif);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);transition:opacity .3s,transform .4s var(--ease)}
 .ss-zones > span{display:flex;align-items:center;justify-content:center;gap:6px}
 .ss-zones svg{width:14px;height:14px}

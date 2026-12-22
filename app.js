@@ -10936,7 +10936,7 @@ class SsStage {
   sparks(x, y, col, n, host){ host = host || this.fx; for (let i = 0; i < (n || 12); i++){ const s = document.createElement('i'); s.className = 'ss-spark'; s.style.background = i % 3 ? col : '#fff6d6'; s.style.left = x + 'px'; s.style.top = y + 'px'; host.append(s);
     const a = (i / n) * Math.PI * 2 + Math.random() * .4, r = (this.tv ? 80 : 60) + Math.random() * 70, sz = .5 + Math.random() * .8;
     s.animate([{transform:`translate(0,0) scale(${sz})`, opacity:1, easing:'cubic-bezier(.15,.8,.3,1)'}, {transform:`translate(${Math.cos(a) * r}px,${Math.sin(a) * r * .75}px) scale(0)`, opacity:.2}], {duration:620 + Math.random() * 260}).onfinish = () => s.remove(); } }
-  floatTxt(x, y, txt, col){ const p = document.createElement('div'); p.className = 'ss-plus'; p.textContent = txt; p.style.color = col; p.style.left = x + 'px'; p.style.top = y + 'px'; this.fx.append(p);
+  floatTxt(x, y, txt, col){ const p = document.createElement('div'); p.className = 'ss-plus'; p.textContent = txt; p.style.color = col; p.style.left = x + 'px'; p.style.top = y + 'px'; (this.ref.tfx || this.fx).append(p);   // por cima da linha do tempo
     p.animate([{transform:'translateY(6px) scale(.4)', opacity:0, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'translateY(-10px) scale(1.15)', opacity:1, offset:.3, easing:'ease-in'}, {transform:'translateY(-34px) scale(1)', opacity:0}], {duration:1000}).onfinish = () => p.remove(); }
   bump(delta, val){ const b = this.ref.scN, sc = this.ref.sc; if (!b) return; ssRing(b, delta > 0 ? ssOk() : ssNo(), this.ref.fxh || this.ref.tfx || null);
     b.animate([{transform:'translateY(0)', opacity:1, easing:'ease-in'}, {transform:`translateY(${delta > 0 ? -9 : 9}px)`, opacity:0, offset:.4}, {transform:`translateY(${delta > 0 ? 9 : -9}px)`, opacity:0, offset:.41, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'translateY(0)', opacity:1}], {duration:360});
@@ -10981,7 +10981,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     if (this.look === 'pile') this.pileAct(r, o, win); else this.plateAct(r, o, win);
     this.win = win.slice();
     if (this.loud){ ssSnd(r === 'o' ? (o.s === 'enc' ? 'enc' : 'ok') : r); }
-    if (delta && this.ref.scN) setTimeout(() => { this.bump(delta, this.score()); if (!this.tv && this.ref.sc){ const t = ssRel(this.ref.sc, this.el); this.floatTxt(t.x - 20, t.y + 34, (delta > 0 ? '+' : '−') + Math.abs(delta), delta > 0 ? ssOk() : ssNo()); } }, r === 'o' ? 560 : 520);
+    if (delta && this.ref.scN) setTimeout(() => { this.bump(delta, this.score()); if (!this.tv && this.ref.sc){ const t = ssRel(this.ref.sc, this.ref.tfx || this.el); this.floatTxt(t.x - 20, t.y + 34, (delta > 0 ? '+' : '−') + Math.abs(delta), delta > 0 ? ssOk() : ssNo()); } }, r === 'o' ? 560 : 520);
     if (this.ref.list && !(r === 'o' && this.look === 'pile')) this.listAdd(o, r, 140);
   }
   score(){ return this.v ? this.v.pts : 0; }
@@ -11170,7 +11170,7 @@ function ssPlayHTML(kind){
   if (kind === 'head') return `<div class="ss-headw"><div class="ss-st"></div>
     <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk">0:00</div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-zones"><span class="z-s">${ssI('skip', 2.4)}<em>Pular</em></span><span class="z-o"><em>Acertou</em>${ssI('ok', 2.6)}</span></div>
-    ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div></div>`;
+    ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div><div class="ss-tfx"></div></div>`;
   if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk">0:00</div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
     <div class="ss-kp"><button class="ss-kb ss-kb-fo press" data-ssk="f">${ssI('foul', 2.4)}<b>Anular</b></button><button class="ss-kb ss-kb-ok press" data-ssk="o">${ssI('ok', 2.8)}<b>Acertou</b></button>
