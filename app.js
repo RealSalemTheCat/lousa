@@ -8111,14 +8111,18 @@ async function ntRun(){
   NT.on = false; ntDraw(); nlog('net-test', ntVerdict().k);
 }
 const ntOk = l => (l || []).filter(x => x.ok), ntMed = (l, k) => { const v = ntOk(l).map(x => x[k || 'ms']).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 0; };
+/* DNS privado com bloqueio de anúncios (NextDNS, AdGuard) barra servidores da ponte: foi a causa no celular do dono */
+const NT_DNS = 'DNS privado, VPN ou bloqueador de anúncios pode ser a causa: desligue e teste de novo.';
 function ntVerdict(){
   if (navigator.onLine === false) return {k:'off', c:'bad', t:'Sem internet neste celular', d:'Ligue o Wi-Fi ou os dados e teste de novo.'};
   if (!NT.rel || !NT.br || !NT.ice || !NT.loop) return {k:'run', c:'', t:'Testando…', d:'Leva até 10 segundos.'};
   const R = ntOk(NT.rel).length, B = ntOk(NT.br).length, dir = NT.ice.pub && !NT.ice.vary && NT.loop.ok;
-  if (!R && !B) return {k:'none', c:'bad', t:'Esta rede bloqueia a sala', d:'Troque o Wi-Fi pelos dados do celular, ou o contrário.'};
+  if (!R && !B) return {k:'none', c:'bad', t:'Esta rede bloqueia a sala', d:'Troque o Wi-Fi pelos dados do celular, ou o contrário. ' + NT_DNS};
   if (!R) return {k:'bridge-only', c:'mid', t:'Só entra pela ponte', d:'Esta rede não alcança os servidores de encontro. Funciona, com um pouco mais de atraso.'};
-  if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.' + (ntOk(NT.brX).length ? ' Um servidor extra da ponte respondeu, mas o jogo ainda não o usa.' : '')};
+  if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.' + (ntOk(NT.brX).length ? ' Um servidor extra da ponte respondeu, mas o jogo ainda não o usa.' : '') + ' ' + NT_DNS};
   if (!dir) return {k:'hard-direct', c:'mid', t:'Ligação direta difícil', d:'Com alguns celulares ela não fecha, e a sala usa a ponte.'};
+  // um só de um tipo ainda joga, mas se ele cair não sobra outro
+  if ((B === 1 && NT.br.length > 1) || (R === 1 && NT.rel.length > 1)) return {k:'thin', c:'ok', t:'Dá para jogar, com pouca folga', d:`Só um servidor ${B === 1 ? 'da ponte' : 'de encontro'} respondeu. ${NT_DNS}`};
   return {k:'ok', c:'ok', t:'Rede boa para jogar', d:'Todos os caminhos respondem.'};
 }
 function ntRows(){

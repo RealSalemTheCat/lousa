@@ -28,13 +28,17 @@ const C = {
     s.relays.forEach(r => r.cai()); v = await roda('sem-encontro'); say('[teste] sem encontro: só pela ponte', v.k === 'bridge-only', v.k);
     s.brokers.forEach(r => r.cai()); v = await roda('nada'); say('[teste] nada no ar: rede bloqueia', v.k === 'none', v.k);
     const t = await p.ev(`netLogTxt()`); say('[teste] texto copiado sem endereço IP', !/\d+\.\d+\.\d+\.\d+(?!:\d)/.test(t.split('\n').slice(1).join('\n').replace(/127\.0\.0\.1:\d+/g, '')), t.split('\n').length + ' linhas');
+    // um só servidor da ponte de pé: dá para jogar, mas avisa a pouca folga (a direta é posta como boa, aqui não há STUN)
+    const fino = await p.ev(`(NT.ice = {pub:true, vary:false, host:1}, NT.rel = [1,2,3].map(() => ({u:'wss://x', ok:true, ms:9})), NT.br = [{u:'wss://y', ok:true, ms:9, rt:3}, {u:'wss://z', ok:false, ms:9, why:'não conectou'}], ntDraw(), JSON.stringify([ntVerdict().k, (NT.br[1].ok = true, ntVerdict().k)]))`);
+    await p.ev(`(NT.br[1].ok = false, ntDraw(), 1)`); await p.screenshot({ path: path.join(OUT, 'rede-folga.png') });
+    say('[teste] avisa a pouca folga só com um servidor da ponte', fino === '["thin","ok"]', fino);
     // cada jeito de falhar aparece com o próprio nome, e o aviso muda quando só uma reserva responde
     s.relays.forEach(r => r.volta()); s.brokers[1].volta(); s.brokers[1].mudo = true;
     v = await roda('sem-ponte'); const w = await p.ev(`NT.br.map(x => x.why).join(' | ')`);
     say('[teste] sem ponte: separa recusa de silêncio', v.k === 'no-bridge' && /^não conectou \(\d+ tentativas\) \| sem resposta \| não conectou/.test(w), w);
     const d0 = await p.ev(`ntVerdict().d`); await p.ev(`(NT.brX = [{u:'wss://x', ok:true, ms:9, rt:3, why:''}], ntDraw(), 1)`);
     const d1 = await p.ev(`ntVerdict().d`); await p.screenshot({ path: path.join(OUT, 'rede-reserva.png') });
-    say('[teste] avisa que só um servidor extra respondeu', d1.length > d0.length && d1.startsWith(d0), d1);
+    say('[teste] avisa que só um servidor extra respondeu', !/servidor extra/.test(d0) && /servidor extra/.test(d1), d1);
     s.brokers.forEach(r => r.cai()); await p.ev(`(createRoomOnline(), 1)`); await p.waitForTimeout(3000);
     say('[teste] a sala registra a ponte que não abriu', await log(p, 'mq-fail') >= 3 && /Ponte aberta agora: 0 de 3/.test(await p.ev(`netLogTxt()`)));
     const key = await p.ev(`TVR.key`);
