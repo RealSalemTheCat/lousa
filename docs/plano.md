@@ -160,6 +160,22 @@ fechavam todos os votos. O temporizador da cena anterior também podia avançar 
 4. **Feito.** `tests/lab.js` no `run-all.sh`.
 5. Falta o Ítalo conferir no celular.
 
+## 8. Juntar, separar e mover, igual em todos os jogos (falta o dono escolher)
+
+Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
+
+1. **Feito.** Levantamento com 2, 6 e 16 pessoas, no celular, no computador e no Telão:
+   - Cada jogo faz de um jeito: na Adedonha, um botão por linha que abre uma lista; no Segue o Fluxo, tocar na pessoa e rolar até o
+     grupo; no Conexões, tocar na resposta, em "Juntar…" e em outra resposta; no Super Senha, só arrastar.
+   - Conexões: não há como separar depois de juntar. Adedonha: separar só no resumo da categoria, e "Juntar com…" vale no primeiro toque.
+   - Nenhum tem "Desfazer". No Fluxo com 16 pessoas a tela tem mais de três alturas, e o "Separar em outro grupo" fica no fim da lista.
+   - Os defeitos da tela de equipes do Super Senha foram passados para a frente desse jogo.
+2. **Feito.** Dois defeitos (`tests/juntar.js`): na Adedonha, quem virava autor depois de juntar continuava com o voto valendo na própria
+   resposta; no Segue o Fluxo, juntar ou mover apagava os peixes ajustados à mão nas outras pessoas.
+3. Mockup com três opções: `mockups/juntar-mover.html`. **Esperando a escolha do dono.**
+4. Pôr a opção escolhida nos quatro jogos e no Telão, com "Desfazer" e "Separar" em todos. No dedo, o arraste segura 240 ms, e o ouvinte
+   de `touchmove` fica na peça tocada, porque ela sai da página no redesenho.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",

@@ -3413,6 +3413,10 @@ function gameAct(from, a){
         const [ci, x, y] = a.k.split('|'), tx = String((G.ans[x] || {})[ci] || ''), ty = String((G.ans[y] || {})[ci] || ''), eq = nz(linkState(a.k), sameT(tx, ty));
         corrNote(+ci, `“${tx}” (${gName(x)}) e “${ty}” (${gName(y)}) ${eq ? 'agora contam como a mesma resposta' : 'agora contam como respostas diferentes'}.`, [x + '|' + ci, y + '|' + ci]); }
       else { const mine = a.eq ? l.eq : l.neq, other = a.eq ? l.neq : l.eq; const i = mine.indexOf(from); if (i >= 0) mine.splice(i, 1); else { mine.push(from); const j = other.indexOf(from); if (j >= 0) other.splice(j, 1); } }
+      // quem entrou no grupo virou autor: o voto que já tinha dado nesta resposta sai, e a votação confere de novo se já acabou
+      if (G.seq){ const ci = +a.k.split('|')[0];
+        G.porder.forEach(id => { const m = (G.marks || {})[id + '|' + ci]; if (!m || (G.vdone || {})[id + '|' + ci]) return; const ex = voteExcl(ci, id); m.bad = m.bad.filter(x => !ex.includes(x)); m.ok = (m.ok || []).filter(x => !ex.includes(x)); });
+        gPush(); voteMaybeAdvance(); return; }
     }
     else if (a.t === 'vote' && G.phase === 'review' && G.seq){
       const k = String(a.k || ''), [kid, kci] = k.split('|'); if (voteExcl(+kci, kid).includes(from)) return;
@@ -3454,12 +3458,13 @@ function gameAct(from, a){
     if (a.t === 'cfg' && host && G.phase === 'setup' || a.t === 'cfg' && host && a.k === 'inter'){ G.cfg[a.k] = a.v; if (a.k === 'uniq2') G.cfg.uniq2v2 = a.v; if (a.k === 'pool') G.cfg.poolMan = a.v !== fishSuggest(gPlayers().length); }
     else if (a.t === 'start' && host && G.phase === 'setup'){ if (!G.cfg.poolMan) G.cfg.pool = fishSuggest(n); saveModeRules(); G.left = G.cfg.pool; G.hist = []; G.round = 1; G.fish = {}; G.phase = 'write'; newRound(); }
     else if (a.t === 'move' && host && G.phase === 'judge'){
+      const fl = G.groups[fluxoFlow()];
       for (const g of G.groups){ const i = g.ids.indexOf(a.id); if (i >= 0) g.ids.splice(i, 1); }
       if (a.to === 'new') G.groups.push({label: (G.ans[a.id] || '–'), ids:[a.id]}); else { const g = G.groups[a.to]; if (g) g.ids.push(a.id); }
-      G.groups = G.groups.filter(g => g.ids.length); G.fov = {};
+      G.groups = G.groups.filter(g => g.ids.length); fluxoFovKeep(fl, [a.id]);
     }
     else if (a.t === 'fov' && host && G.phase === 'judge'){ G.fov[a.id] = a.v; }
-    else if (a.t === 'merge' && host && G.phase === 'judge'){ const A = G.groups[a.from], B = G.groups[a.to]; if (!A || !B || A === B) return; B.ids.push(...A.ids); G.groups = G.groups.filter(g => g !== A); G.fov = {}; }
+    else if (a.t === 'merge' && host && G.phase === 'judge'){ const A = G.groups[a.from], B = G.groups[a.to]; if (!A || !B || A === B) return; const fl = G.groups[fluxoFlow()], ids = A.ids.slice(); B.ids.push(...ids); G.groups = G.groups.filter(g => g !== A); fluxoFovKeep(fl, ids); }
     else if (a.t === 'undo' && host && G.hist && G.hist.length && (G.phase === 'write' || G.phase === 'end' || G.phase === 'break')){
       // reabre a última conferência: devolve os peixes ao cardume e volta para os grupos
       const h = G.hist.pop();
@@ -3723,6 +3728,8 @@ function fluxoGroups(list){
   }
   return groups;
 }
+/* juntar ou mover na conferência: os peixes ajustados à mão continuam, menos os de quem mudou de grupo (ou todos, se o fluxo passou a ser outro) */
+function fluxoFovKeep(was, ids){ if (G.groups[fluxoFlow()] !== was) G.fov = {}; else ids.forEach(id => delete G.fov[id]); }
 function fluxoFlow(){
   const gs = G.groups, max = Math.max(0, ...gs.map(g => g.ids.length));
   const top = gs.filter(g => g.ids.length === max);
