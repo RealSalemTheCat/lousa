@@ -10,3 +10,8 @@ v164 cel:stop-lista*         sem o botão "Juntar…" e texto novo
 v164 cel:fluxo-achou*        conferência sem os botões "Juntar com…" e "É igual ao fluxo" em cada grupo
 v164 cel:fluxo-sem*          conferência sem os botões "Juntar com…" e "É igual ao fluxo" em cada grupo
 v164 cel:senha-equipes*      texto novo: tocar na pessoa e no destino, ou arrastar
+v168 tv:stop-regras*         sem a frase da lousa livre no rodapé quando o jogo abre
+v168 tv:fluxo-regras*        sem a frase da lousa livre no rodapé quando o jogo abre
+v168 tv:con-regras*          sem a frase da lousa livre no rodapé quando o jogo abre
+v168 tv:rabisco-regras*      sem a frase da lousa livre no rodapé quando o jogo abre
+v168 tv:senha-regras*        sem a frase da lousa livre no rodapé quando o jogo abre
