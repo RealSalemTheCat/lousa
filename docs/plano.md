@@ -64,15 +64,11 @@ Passos:
 5. Quando acontecer de novo: pedir o registro de rede do anfitrião e do convidado (linhas `g-bridge`,
    `g-bridge-in`, `h-join`, `mq-up`/`mq-down`).
 
-## 2. Conexões: teclado não ajusta a escrita "um par por vez" e "em cartas"
+## 2. Conexões: teclado na escrita "um par por vez" e "em cartas" (feito, falta conferir no aparelho)
 
-Reproduzido com `node tests/teclado.js` (teclado de mentira de 330 px): com o teclado aberto a tela do modo
-encolhe e a classe `.kbo` esconde a lista dos 10 pares (`.cxmini`, `.cxck`, `.cxwf`), mas o cartão fica no
-alto e sobram ~110 px vazios entre a caixa de texto e o teclado. O teste falha com ESPACO até corrigir.
-
-Passos: com `.kbo`, o cartão desce até encostar no teclado ou os conceitos crescem para ocupar o espaço
-(decidir com mockup). Conferir em 360×740 e 412×915, deitado não se aplica. Depois pôr `teclado.js` no
-`run-all.sh`.
+Com o teclado aberto (`.kbo`) o cartão vai até o teclado, a caixa de texto fica logo acima dele e os conceitos
+crescem ou encolhem para ocupar o espaço (`cxFit`). `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
+e falha com ESPACO, CORTA e SALA. Falta conferir num Android e num iPhone de verdade.
 
 ## 3. Tela preta depois de abrir a Sala no meio do Conexões
 
