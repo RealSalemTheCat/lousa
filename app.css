@@ -893,7 +893,9 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxrv{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .cxpb{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px 10px;flex:none;min-width:0}
 .cxpb .cxp{min-width:0;flex:0 1 auto}
-.cxstage{position:relative;flex:none;height:226px;margin:0 16px;border-radius:22px;background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.cxstage{position:relative;flex:none;height:226px;margin:0 16px;border-radius:22px;background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* só os efeitos que precisam de recorte moram aqui (cxClip); sem z-index de propósito, para não mudar a ordem das peças */
+.cxclip{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:21px;overflow:hidden;pointer-events:none}
 .cxord{position:absolute;top:12px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;z-index:2}
 /* quem está na vez cresce e abre espaço (margem), e o anel fica por fora com folga: não encosta nos vizinhos */
 .cxo{position:relative;display:grid;opacity:.35;transition:opacity .3s,transform .35s var(--spring),margin .35s var(--spring)}
