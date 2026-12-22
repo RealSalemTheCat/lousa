@@ -13,6 +13,7 @@ GRADE=1 run smoke-fluxo.js
 GRADE=1 run smoke-rs.js
 GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
+run ss-fim.js
 run classes.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11

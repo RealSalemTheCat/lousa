@@ -131,7 +131,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    lugar do "–5" que caía, a moeda do 10 racha em uma fatia por pessoa (v156).
    O dono achou polida, mas cartunesca demais ("parece que tá repartindo um biscoito"). Escolheu no mockup
    (`mockups/adedonha-divisao.html`) a barra em partes iguais com o número em cima: o 10 rola até o 5 enquanto a barra se
-   abre, e cada parte sobe até o dono. Feito para a v162; falta publicar e conferir no aparelho.
+   abre, e cada parte sobe até o dono. Feito na v161; falta conferir no aparelho.
    Fila de avatares (pedido do dono): anéis e selos quase se encostavam com 8 na mesa. Feito: componente `avq` no Conexões e na
    Adedonha, celular e Telão, de 2 a 16 jogadores, com teste (`tests/filas.js`). Publicado na v159; falta conferir no aparelho.
 5. Mesmo exercício depois para o Rabisco.
@@ -161,6 +161,21 @@ fechavam todos os votos. O temporizador da cena anterior também podia avançar 
    (Conexões); escolha do caderno, pontos e placar (Rabisco).
 4. **Feito.** `tests/lab.js` no `run-all.sh`.
 5. Falta o Ítalo conferir no celular.
+
+## 8. Super Senha: polimento (em andamento)
+
+Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, som e mesas de qualquer tamanho.
+
+1. **Feito, falta conferir no aparelho.** Ao encerrar a vez, sobrava a ponta das cartas acima da lista: a queda era medida pela altura da
+   carta, e em celular alto o palco é maior que isso. Agora vai até sair do palco (`SsStage.out`), também na carta anulada e no letreiro.
+   "Encerrada" não é mais cortada em celular estreito, e o resumo embaixo dela aparece no tema claro. `tests/ss-fim.js` confere.
+2. **Feito, falta conferir no aparelho (Firefox no Android).** Tela cheia na Carta na Testa: entra ao girar, onde o navegador deixa, ou no
+   primeiro toque em qualquer lugar da tela; o botão some quando já está em tela cheia. O navegador exige um toque, mesmo no app instalado,
+   e o modo de abertura `fullscreen` do app instalado tem defeito aberto no Firefox (bug 1902265), então o app não mudou de modo.
+3. **Escolhas feitas, em implementação** (`mockups/super-senha-polimento.html`): contestação do saco preto em tela inteira, Fim da vez com a trilha,
+   tempo com relógio e rastro de luz, quem dá a dica em forma de conversa. Falta escolher onde entra cada animação do sorteio das equipes.
+4. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
+   chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
 
 ## 5. Pendências antigas
 
