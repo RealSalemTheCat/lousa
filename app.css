@@ -2580,15 +2580,27 @@ body.settings[data-win=room][data-gtab=modos] .sheet-body{display:flex;flex-dire
 .cxdeal .cxsum{margin-top:16px}
 .cxdeal.ready .cxrr{opacity:1;pointer-events:auto}
 
-.labg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.labg .nbtn{width:100%;margin:0}
-#labBar{position:fixed;z-index:60;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 86px);padding:8px;border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px dashed var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:6px;font:700 12.5px var(--uif);color:var(--tx)}
-#labBar.min{left:auto;padding:4px}
-#labBar button{height:32px;padding:0 10px;border-radius:10px;background:var(--panel3);color:var(--tx);font:700 12.5px var(--uif)}
-#labBar button.pri{background:linear-gradient(180deg,#ffc55a,#ffad2a);color:#2a1a02}
-.lb-r{display:flex;align-items:center;gap:6px}.lb-go button{flex:1 1 auto;padding:0 6px!important;white-space:nowrap;font-size:12px!important}
-.lb-fx{min-width:78px}
-.lb-st{display:flex;align-items:center;gap:2px;background:var(--panel2);border-radius:10px}.lb-st button{width:28px;padding:0!important;background:none!important}.lb-st em{font-style:normal;white-space:nowrap;font-size:12px;color:var(--tx2)}
-.lb-r > button[data-lx="min"]{margin-left:auto}
+/* laboratório: opções e cenas (nos Ajustes e no painel), botão flutuante e cortina */
+.lb-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.lb-g .lb-s{width:100%;min-width:0;margin:0;padding:0 8px;font-size:13.5px}
+.lb-o{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.lb-ol{font:700 12.5px var(--uif);color:var(--tx3);min-width:0}.lb-om{color:var(--acc-tx)}
+.lb-sg{width:100%;grid-auto-columns:minmax(0,1fr)}.lb-sg .lb-sb{min-width:0;padding:0 2px;font-size:13px}
+/* botão flutuante: em cima da barra do app (não do jogo); arrasta para qualquer lugar */
+.lb-pill{position:fixed;z-index:99;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 6px);display:flex;align-items:center;gap:4px;padding:4px;border-radius:15px;background:var(--panel);border:1px dashed var(--line2);box-shadow:var(--sh2);touch-action:none;user-select:none;-webkit-user-select:none}
+.lb-b{height:38px;min-width:38px;padding:0 9px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--panel3);color:var(--tx);font:700 13px var(--uif)}
+.lb-bn{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-i{width:18px;height:18px;flex:none}
+.lb-pill.lb-ss{top:auto;bottom:calc(env(safe-area-inset-bottom) + 6px)}
+.lb-ss .lb-bn{display:none}
+/* painel das cenas: sobe por cima do jogo e sai quando a cena é escolhida */
+.lb-panel{position:fixed;z-index:99;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:520px;max-height:min(74vh,560px);overflow-y:auto;overscroll-behavior:contain;margin:0 auto;padding:12px;border-radius:22px;background:var(--panel);color:var(--tx);border:1px solid var(--line2);box-shadow:var(--sh2)}
+.lb-h{display:flex;align-items:center;gap:8px}.lb-ht{flex:1;min-width:0;font:750 16px var(--uif)}
+.lb-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.lb-t{height:42px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);color:var(--tx2)}
+.lb-t.on{background:var(--panel3);color:var(--acc-tx);box-shadow:inset 0 0 0 1.5px var(--acc-tx)}
+body.settings .lb-pill,body.settings .lb-panel{display:none}
+.lb-cv{position:fixed;inset:0;z-index:98;display:grid;place-items:center;background:var(--app);color:var(--tx3);font:700 14px var(--uif)}
 
 .cxmt .cxcap{margin-top:5px;font:800 10px/1 var(--uif);letter-spacing:.16em;text-transform:uppercase;color:#ffd27a;opacity:0;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 

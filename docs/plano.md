@@ -142,7 +142,22 @@ Polimento (v153, falta conferir no aparelho): janela de altura fixa (trocar de j
 o contorno inteiro, troca de jogador com entrada pelo lado, saída animada nos quatro jeitos de fechar e ícone do cartão no
 tamanho e na cor certos. Em aberto: a fila do resumo mostra também quem entrou no meio e ainda não está no placar (0 pts).
 
-## 7. Super Senha: polimento (em andamento)
+## 7. Laboratório: ver e testar tudo com facilidade (feito na v158, falta conferir no aparelho)
+
+Relato (dez/2026): na Adedonha, ao apertar "Vale" no laboratório, os votos marcavam e desmarcavam e a cena não terminava.
+
+Causa: o laboratório votava por todos e os bots votavam também; um segundo voto igual desmarca o primeiro, então nunca
+fechavam todos os votos. O temporizador da cena anterior também podia avançar a nova.
+
+1. **Feito.** Todas as cenas dos cinco jogos terminam e ficam paradas no resultado; na votação a mesa espera e segue o voto da pessoa.
+2. **Feito.** Montagem escondida, botão pequeno para repetir ou trocar de cena (antes o painel cobria o jogo e faltava no Rabisco
+   e no Super Senha), mesa de 2 a 16, e as regras guardadas da pessoa não mudam mais.
+3. **Feito.** Cenas que faltavam: STOP!, votação, bônus, já usada e placar (Adedonha); fim de jogo (Fluxo); dados, cartas e placar
+   (Conexões); escolha do caderno, pontos e placar (Rabisco).
+4. **Feito.** `tests/lab.js` no `run-all.sh`.
+5. Falta o Ítalo conferir no celular.
+
+## 8. Super Senha: polimento (em andamento)
 
 Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, som e mesas de qualquer tamanho.
 
@@ -152,11 +167,14 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
 2. **Feito, falta conferir no aparelho (Firefox no Android).** Tela cheia na Carta na Testa: entra ao girar, onde o navegador deixa, ou no
    primeiro toque em qualquer lugar da tela; o botão some quando já está em tela cheia. O navegador exige um toque, mesmo no app instalado,
    e o modo de abertura `fullscreen` do app instalado tem defeito aberto no Firefox (bug 1902265), então o app não mudou de modo.
-3. **Mockup pronto, espera a escolha do dono** (`mockups/super-senha-polimento.html`): sorteio das equipes (globo ou cartas), contestação do
-   saco preto (tela inteira ou folha de baixo), cabeçalho do Fim da vez (trilha ou pontos no centro), quem dá a dica a quem, ganhar e perder tempo.
-   Contestação: hoje a votação fica dentro da linha da palavra. Num celular de 360×640 com 14 palavras ela abre 317 px abaixo do que se vê, sem aviso.
-   Contra toque acidental: os botões enchem em cerca de 1 s e só depois valem, o tempo da votação começa aí, e dá para trocar o voto até o fim.
-4. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
+3. **Feito, falta conferir no aparelho.** Contestação em tela inteira, no celular e no Telão (escolha do dono): diz quem contestou, a palavra,
+   o prazo em volta da carta e quem já votou, sem mostrar o voto até o fim. Antes a votação ficava na linha da palavra e podia abrir fora da vista.
+   Contra toque acidental, os botões só valem depois de encher (1,5 s contado em cada celular), o toque precisa começar com eles ligados,
+   o prazo de 10 s começa aí e dá para trocar o voto até o fim. `tests/ss-contesta.js` confere.
+4. **Feito, falta conferir no aparelho.** Fim da vez com a trilha da vez (escolha do dono), no celular e no Telão: uma casa por palavra e os pontos subindo.
+5. **Espera a escolha do dono** (`mockups/super-senha-polimento.html`, segunda rodada): sorteio das equipes (cartas na mesa, carta a carta ou globo),
+   tempo que entra e sai (rastro de luz, relógio no comando ou pavio) e quem dá a dica a quem (conversa ou cartas de papel).
+6. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
    chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
 
 ## 5. Pendências antigas
