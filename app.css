@@ -1334,9 +1334,8 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 @keyframes vsoft{35%{box-shadow:0 0 0 1px #ffcf3f,0 12px 50px -6px rgba(255,207,63,.85)}}
 /* ---- dividir: muitas pessoas ---- */
 .vtcard.vg{padding-top:84px}
-.vstack.sp{justify-content:center;row-gap:22px;transition:padding .4s}
+.vstack.sp{justify-content:center;row-gap:22px;padding-bottom:14px}
 .vstack.sp.spread{flex-wrap:wrap;max-width:calc(var(--per) * 38px + 6px)}
-.vstack.sp.spread{padding-bottom:14px}
 .vstack.sp.spread .vsa.rs{margin-left:0}
 .vbadge{position:absolute;left:50%;top:100%;right:auto;margin-top:3px;transform:translateX(-50%);font:800 10.5px var(--uif);color:#0b2a17;background:#57e389;border-radius:99px;padding:0 5px;white-space:nowrap}
 .live .vbadge{animation:vbadge2 .4s cubic-bezier(.2,1.8,.4,1) calc(var(--bd,0ms) + var(--el,0s)) both}
@@ -3826,8 +3825,17 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-cd{position:relative;perspective:900px}
 /* altura única: a carta não cresce quando os pontos se dividem nem de uma resposta para outra */
 .adx-cd .vtcard{min-height:clamp(234px,calc(100svh - 420px),264px);padding:34px 14px 14px;gap:8px;border-radius:18px;border-color:var(--line2);animation:none}
-.adx-cd .vtcard.vg{padding-top:60px;min-height:284px}
-.adx-cd .vtcard.v2{min-height:clamp(306px,calc(100svh - 370px),338px)}
+.adx-cd .vtcard.vg{padding-top:clamp(48px,calc(100svh * .0625 + 12.5px),60px);min-height:clamp(256px,calc(100svh - 330px),284px)}
+/* duas linhas de avatares: em celular baixo tudo encolhe um pouco, para os pontos nunca ficarem atrás dos botões */
+.adx-cd .vtcard.v2{min-height:clamp(270px,calc(100svh - 400px),338px)}
+.adx-cd .v2 .vin{gap:clamp(4px,calc(100svh * .021 - 8px),8px)}
+.adx-cd .v2 .vstack{--av:clamp(24px,calc(100svh * .031 + 6.4px),30px);row-gap:18px;max-width:calc(var(--per) * (var(--av) + 8px))}
+.adx-cd .v2 .vsa .mav{width:var(--av);height:var(--av)}
+/* os pontos ficam no centro e a legenda ao lado, em duas linhas */
+.adx-dl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;width:100%}
+.adx-dl .vpts{grid-column:2}
+.adx-dl .vpc{grid-column:3;max-width:52px;margin-top:0;font-size:12px;line-height:1.15;text-align:left}
+.tvstp .adx-dl .vpc{max-width:66px;font-size:15px}
 .adx-cd .vtcard .vin{width:100%}
 .adx-tip{margin-top:12px}
 .adx-cd .vtcard.live{animation:vthud .35s calc(.22s + var(--el,0s))}
