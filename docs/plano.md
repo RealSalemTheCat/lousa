@@ -64,14 +64,14 @@ Passos:
 5. Quando acontecer de novo: pedir o registro de rede do anfitrião e do convidado (linhas `g-bridge`,
    `g-bridge-in`, `h-join`, `mq-up`/`mq-down`).
 
-## 2. Conexões: teclado na escrita "um par por vez" e "em cartas" (feito, falta conferir no aparelho)
+## 2. Conexões: teclado na escrita "um par por vez" e "em cartas" (feito, conferido no Android do dono)
 
 Com o teclado aberto (`.kbo`) o cartão vai até o teclado, a caixa de texto fica logo acima dele e os conceitos
 crescem ou encolhem para ocupar o espaço (`cxFit`). Com o teclado fechado, o par cresce só com o que
 sobra abaixo da lista dos 10 pares, que nunca é empurrada para fora. Abrir e fechar o teclado
 leva o cartão de uma altura à outra sem salto (`cxKbMove`). Em celular baixo, `cxFit` aperta em dois níveis
 (`cxt1`, `cxt2`) para o par caber inteiro, também com o aviso de resposta repetida (360×640 e 320×568 na bateria). `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
-e falha com ESPACO, CORTA e SALA. Falta conferir num Android e num iPhone de verdade.
+e falha com ESPACO, CORTA e SALA. O dono conferiu no Android dele; não há registro de teste em iPhone.
 
 ### Pontos cortados no match (feito na v147, conferido no aparelho)
 
@@ -113,7 +113,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    - Já está bom e fica: o efeito do STOP, o sorteio da letra, a divisão dos pontos das iguais, bônus e "Já usada", pódio.
 3. **Feito.** O dono escolheu a Adedonha A ("palco com a lista") e o Fluxo A ("correnteza"), com perda de pontos animada, sons,
    bolhas no lugar do confete, revisão das classes e mesas de qualquer tamanho. Mockup: `mockups/adedonha-fluxo.html`.
-4. **Feito na v151 (falta conferir no aparelho).** Celular e Telão, nos dois temas, com mesas de 2, 5, 11 e 16.
+4. **Feito na v151 (o dono conferiu o Segue o Fluxo; a Adedonha, só em parte).** Celular e Telão, nos dois temas, com mesas de 2, 5, 11 e 16.
    Retorno do dono: Segue o Fluxo aprovado (é o padrão de acabamento para os outros jogos). Respostas iguais da Adedonha: no
    lugar do "–5" que caía, a moeda do 10 racha em uma fatia por pessoa (pronto, **esperando o ok do dono**).
 5. Mesmo exercício depois para o Rabisco.
