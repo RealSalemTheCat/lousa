@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divisão dos pontos na Adedonha</title>
+<meta name="claude:search" content="Mockup animado da carta de votação de um jogo de palavras quando várias pessoas escrevem a mesma resposta. Mostra três jeitos de dividir 10 pontos: o número se reparte, fios de luz ligam o número a cada pessoa, ou uma barra se abre em partes coloridas. A pessoa toca em Repetir e troca quantas respostas são iguais, a velocidade e o tema.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--app:#f2f0eb;--panel:#fff;--panel2:#f5f3ef;--panel3:#e9e6e0;--line2:rgba(28,22,12,.18);--tx:#19181c;--tx2:#57534e;--tx3:#756f67;--g:#148a49;--ok:#3ddc84;--gold:#b87700;--acc-tx:#9a5a00;
+  --uif:'Schibsted Grotesk',system-ui,'Segoe UI',Roboto,sans-serif;--tt:'Bricolage Grotesque',var(--uif)}
+:root[data-scheme=dark]{color-scheme:dark;--app:#111114;--panel:#1c1c20;--panel2:#25252a;--panel3:#323238;--line2:rgba(255,255,255,.16);--tx:#f3f1ec;--tx2:#b9b4ab;--tx3:#918d85;--g:#57e389;--gold:#ffc53d;--acc-tx:#ffad2a}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--app);color:var(--tx);font:500 16px/1.5 var(--uif);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 16px 70px}
+h1{font:800 clamp(28px,6vw,42px)/1.05 var(--tt)}
+.lead{color:var(--tx2);max-width:64ch;margin-top:10px}
+.ctl{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;margin-top:14px;background:var(--app)}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--panel3)}
+.seg button{min-height:40px;min-width:42px;padding:0 12px;border-radius:9px;font:700 14px var(--uif);color:var(--tx2)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:34px 26px;margin-top:18px;justify-items:center}
+.opt{width:100%;max-width:370px;display:flex;flex-direction:column;gap:10px}
+.opt h2{font:800 20px/1.2 var(--uif)}
+.opt p{color:var(--tx2);font-size:15px}
+.again{min-height:46px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);font:700 15px var(--uif)}
+.again:active{transform:scale(.97)}
+/* a carta */
+.card{position:relative;height:334px;border-radius:20px;border:1.5px solid var(--line2);background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 14px 18px;gap:7px;transition:border-color .3s,box-shadow .3s}
+.card.ok{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.avs{display:grid;grid-template-columns:repeat(var(--per),auto);gap:20px 8px;padding-bottom:18px;justify-content:center}
+.av{position:relative;width:var(--z);height:var(--z);border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff}
+.av-i{width:56%;height:56%;display:block}
+.bd{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:0 5px;border-radius:99px;background:#57e389;color:#0b2a17;font:800 10.5px/1.4 var(--uif);opacity:0;white-space:nowrap}
+.same{font:800 12px var(--uif);letter-spacing:.14em;text-transform:uppercase;color:var(--acc-tx)}
+.word{font:800 34px/1.1 var(--uif)}
+.same,.word,.who{text-shadow:0 0 5px var(--panel2),0 0 5px var(--panel2),0 0 5px var(--panel2),0 0 3px var(--panel2)}
+.who{font:600 13px/1.3 var(--uif);color:var(--tx3);text-align:center}
+.pts{display:grid;place-items:center;height:42px;width:100%;margin-top:6px}
+.num{grid-area:1/1;display:flex;align-items:baseline;gap:5px;font:800 34px/1 var(--tt)}
+.num-u{font:800 22px/1 var(--uif)}
+.n5{color:var(--g);opacity:0}
+.cap{font:700 13px/1.2 var(--uif);color:var(--tx2);height:16px;display:grid;place-items:center;width:100%}
+.cap-a,.cap-b{grid-area:1/1}.cap-b{opacity:0}
+.bar{position:absolute;left:50%;top:50%;height:12px;display:flex}
+.stamp{position:absolute;right:14px;top:12px;padding:1px 10px;border:3px solid var(--g);border-radius:9px;color:var(--g);font:800 18px/1.3 var(--tt);transform:rotate(-8deg);opacity:0}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:3}
+.mv{position:absolute;left:0;top:0;white-space:nowrap}
+.m5{font:800 30px/1 var(--tt);color:var(--g)}
+.sg{border-radius:4px}
+.same,.word,.who,.pts,.cap,.avs{position:relative;z-index:1}
+.fx.tras{z-index:0}
+.wire{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Como dividir os 10 pontos</h1>
+  <p class="lead">Três alternativas para a carta de respostas iguais, sem moeda, fatias ou migalhas. Os 10 pontos continuam se repartindo, e cada pessoa vê a sua parte chegar.</p>
+  <div class="ctl">
+    <div class="seg" id="qt" role="group" aria-label="Respostas iguais"><button data-v="2">2</button><button data-v="4" aria-pressed="true">4</button><button data-v="8">8</button><button data-v="14">14</button></div>
+    <div class="seg" id="vel" role="group" aria-label="Velocidade"><button data-v="1" aria-pressed="true">Normal</button><button data-v=".4">Lenta</button></div>
+    <div class="seg" id="tema" role="group" aria-label="Tema"><button data-v="dark" aria-pressed="true">Escuro</button><button data-v="light">Claro</button></div>
+  </div>
+  <div class="row" id="row"></div>
+</div>
+<script>
+{
+const CORES = ['#ff5470','#4ade80','#f472b6','#f2b705','#7c6cff','#38b6ff','#ff7a3d','#b57bff','#2dd4bf','#8b98ab','#e11d48','#3f6bff','#84cc16','#ffad2a'];
+const NOMES = ['Ana','Caju','Enzo','Gui','Beto','Fafá','Helô','Iago','Juju','Duda','Lara','Kiko','Nina','Téo'];
+const FIG = ['<path d="M12 20S4 15 4 9.500A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.500C20 15 12 20 12 20z"/>','<path d="M7 8h10a4 4 0 0 1 4 5l-1 4-4-3H8l-4 3-1-4a4 4 0 0 1 4-5z"/>','<path d="M4 8h4l1.500-2h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3"/>','<path d="M12 4l2.500 5 5.500.8-4 3.900.9 5.500L12 16.600 7.100 19.200 8 13.700 4 9.800 9.500 9z"/>','<path d="M13 3L6 13h5l-1 8 7-10h-5z"/>','<path d="M9 17a6 6 0 1 1 6 0v2H9z"/>','<path d="M6 20V11a6 6 0 0 1 12 0v9l-3-2-3 2-3-2z"/>'];
+const OPS = [
+  ['a','A. O número se reparte','O 10 se abre em um 5 para cada pessoa. Cada 5 sobe e vira o selo dela. Só tipografia, sem objeto novo na tela.'],
+  ['b','B. Fios de luz','Um fio fino sai do número e chega a cada pessoa ao mesmo tempo. O anel dela acende e o selo aparece. É a mais discreta.'],
+  ['c','C. Barra em partes iguais','Os 10 pontos são uma barra. Ela se abre em partes iguais, cada uma com a cor da pessoa, e cada parte sobe até o dono.']];
+const $ = (s, r = document) => r.querySelector(s), row = $('#row');
+let N = 4, V = 1; const run = {};
+document.documentElement.dataset.scheme = 'dark';
+row.innerHTML = OPS.map(([k, t, d]) => `<section class="opt"><h2>${t}</h2><div class="card" id="c-${k}"></div><button class="again" data-k="${k}">Repetir</button><p>${d}</p></section>`).join('');
+
+function monta(k){
+  const per = N > 6 ? Math.ceil(N / 2) : N, z = N > 12 ? 28 : N > 6 ? 30 : 34;
+  const card = $('#c-' + k); card.className = 'card';
+  card.innerHTML = `<div class="stamp">VALE!</div><div class="avs" style="--per:${per};--z:${z}px">${Array.from({length:N}, (_, i) => `<span class="av" style="--c:${CORES[i]}"><svg class="av-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${FIG[i % FIG.length]}</svg><b class="bd">+5</b></span>`).join('')}</div>
+    <div class="same">${N} respostas iguais</div><div class="word">Banana</div>${N > 8 ? '' : `<div class="who">${NOMES.slice(0, N).join(', ')}</div>`}
+    <div class="pts"><span class="num n10">10<span class="num-u">pts</span></span><span class="num n5">5<span class="num-u">pts</span></span></div>
+    <div class="cap"><span class="cap-a">para dividir</span><span class="cap-b">para cada um</span></div><div class="fx"></div>`;
+  return card;
+}
+// todas as animações começam juntas com o seu atraso, então a velocidade vale para tudo
+function toca(k){
+  (run[k] || []).forEach(a => a.cancel()); const L = run[k] = [], card = monta(k), fx = $('.fx', card), R = card.getBoundingClientRect();
+  const an = (e, f, o) => { const a = e.animate(f, {fill:'both', easing:'ease-out', ...o}); a.playbackRate = V; L.push(a); return a; };
+  const C = e => { const r = e.getBoundingClientRect(); return {x: r.left - R.left - card.clientLeft + r.width / 2, y: r.top - R.top - card.clientTop + r.height / 2, w: r.width}; };
+  const avs = [...card.querySelectorAll('.av')], bds = [...card.querySelectorAll('.bd')], P = C($('.pts', card)), n10 = $('.n10', card), n5 = $('.n5', card), T0 = 1500;
+  const passo = Math.min(110, 620 / N), chega = i => T0 + 620 + i * passo;
+  const verde = getComputedStyle(document.documentElement).getPropertyValue('--g').trim();
+  an(card, [{}, {}], {duration:1}); setTimeout(() => card.isConnected && card.classList.add('ok'), 650 / V);
+  an($('.stamp', card), [{opacity:0, transform:'rotate(-8deg) scale(2.2)'}, {opacity:1, transform:'rotate(-8deg) scale(1)'}], {delay:650, duration:260, easing:'cubic-bezier(.3,1.4,.5,1)'});
+  // o que é igual nas três: a pessoa acende, o selo entra e o 5 fica no lugar do 10
+  const recebe = (i, t, selo = true) => { an(avs[i], [{boxShadow:`0 0 0 0 ${verde}`}, {boxShadow:`0 0 0 2.5px ${verde}`, offset:.3}, {boxShadow:'0 0 0 3px transparent'}], {delay:t, duration:900, fill:'forwards'});
+    an(bds[i], selo ? [{opacity:0, transform:'translateX(-50%) translateY(5px)'}, {opacity:1, transform:'translateX(-50%)'}] : [{opacity:0, transform:'translateX(-50%)'}, {opacity:1, transform:'translateX(-50%)'}], {delay:t, duration: selo ? 260 : 120}); };
+  const troca = (t, sai = t - 60) => { an(n10, [{opacity:1, transform:'none', filter:'blur(0)'}, {opacity:0, transform:'scale(.9)', filter:'blur(5px)'}], {delay:sai, duration:260});
+    an(n5, [{opacity:0, transform:'scale(1.12)', filter:'blur(5px)'}, {opacity:1, transform:'none', filter:'blur(0)'}], {delay:t, duration:380});
+    an($('.cap-a', card), [{opacity:1}, {opacity:0}], {delay:sai, duration:200}); an($('.cap-b', card), [{opacity:0}, {opacity:1}], {delay:t + 160, duration:300}); };
+
+  if (k === 'a'){
+    // o 10 se abre para os lados em vários 5 e cada um sobe para o seu dono, encolhendo até o tamanho do selo
+    const larg = Math.min(R.width - 60, Math.max(60, N * 34)), gap = N > 1 ? larg / (N - 1) : 0;
+    const esc = Math.min(1, gap / 24);
+    avs.forEach((a, i) => { const e = document.createElement('b'); e.className = 'mv m5'; e.textContent = '5'; fx.appendChild(e);
+      const col = N > 6 ? (i % Math.ceil(N / 2)) * 2 + Math.floor(i / Math.ceil(N / 2)) : i, x = P.x - larg / 2 + Math.min(col, N - 1) * gap, d = C(bds[i]), t = (x, y, s) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
+      const ini = T0, sobe = T0 + 420 + i * passo;
+      an(e, [{opacity:0, transform:t(P.x, P.y, .9)}, {opacity:1, transform:t(x, P.y, esc)}], {delay:ini, duration:400, easing:'cubic-bezier(.2,.8,.2,1)'});
+      an(e, [{opacity:1, transform:t(x, P.y, esc)}, {opacity:1, transform:t(d.x, d.y, .36), offset:.88}, {opacity:0, transform:t(d.x, d.y, .36)}], {delay:sobe, duration:560, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
+      recebe(i, sobe + 470, false); });
+    troca(T0 + 420 + (N - 1) * passo + 330, T0 - 40);
+  }
+  if (k === 'b'){
+    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'wire'); fx.classList.add('tras'); fx.appendChild(s);
+    const per = N > 6 ? Math.ceil(N / 2) : N;
+    avs.forEach((a, i) => { const d = C(a), y0 = P.y - 20, y1 = d.y + d.w / 2 + 3, m = y0 - (y0 - y1) * .5, p = document.createElementNS(NS, 'path');
+      // na linha de cima o fio passa pelo vão entre os avatares de baixo
+      const cima = N > 6 && i < per, vx = d.x + (d.x < P.x ? 1 : -1) * (d.w / 2 + 4), baixo = cima ? C(avs[Math.min(N - 1, i + per)]).y + d.w / 2 + 10 : 0;
+      p.setAttribute('d', cima ? `M${P.x},${y0} C${P.x},${(y0 + baixo) / 2} ${vx},${(y0 + baixo) / 2} ${vx},${baixo} L${vx},${y1 + 14} Q${vx},${y1 + 5} ${d.x},${y1}` : `M${P.x},${y0} C${P.x},${m} ${d.x},${m} ${d.x},${y1}`);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--gold)'); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-linecap', 'round'); s.appendChild(p);
+      const q = p.cloneNode(); q.setAttribute('stroke-width', '4.5'); q.setAttribute('stroke', verde); s.appendChild(q);
+      const len = p.getTotalLength(), t = T0 + i * passo * .35;
+      p.style.strokeDasharray = `${len} ${len}`; q.style.strokeDasharray = `16 ${len + 20}`;
+      an(p, [{strokeDashoffset:len, opacity:0}, {strokeDashoffset:len * .9, opacity:.55, offset:.1}, {strokeDashoffset:0, opacity:.55}], {delay:t, duration:460, easing:'cubic-bezier(.4,0,.2,1)'});
+      an(q, [{strokeDashoffset:16, opacity:0}, {strokeDashoffset:0, opacity:1, offset:.08}, {strokeDashoffset:-len + 12, opacity:1, offset:.92}, {strokeDashoffset:-len + 8, opacity:0}], {delay:t + 440, duration:520, easing:'cubic-bezier(.4,0,.2,1)'});
+      an(p, [{opacity:.55}, {opacity:0}], {delay:t + 940, duration:300, fill:'forwards'});
+      recebe(i, t + 900); });
+    troca(T0 + 560);
+  }
+  if (k === 'c'){
+    const W = Math.min(R.width - 70, 270), sw = W / N, abre = Math.min(6, 40 / N), y = P.y + 4;
+    // o 10 sobe um pouco e dá lugar à barra
+    avs.forEach((a, i) => { const e = document.createElement('i'); e.className = 'mv sg'; e.style.cssText = `width:${sw + .6}px;height:14px;background:#ffc53d;border-radius:${i ? 0 : '7px'} ${i === N - 1 ? '7px 7px' : '0 0'} ${i ? 0 : '7px'}`; fx.appendChild(e);
+      const col = N > 6 ? (i % Math.ceil(N / 2)) * 2 + Math.floor(i / Math.ceil(N / 2)) : i, c = Math.min(col, N - 1); e.style.borderRadius = c === 0 ? '7px 0 0 7px' : c === N - 1 ? '0 7px 7px 0' : '0';
+      const x0 = P.x - W / 2 + (c + .5) * sw, x1 = x0 + (c - (N - 1) / 2) * abre, d = C(bds[i]), t = (x, y, sx = 1, sy = 1) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${sx},${sy})`, sobe = T0 + 700 + i * passo;
+      an(e, [{opacity:0, transform:t(P.x, y, .1, .6)}, {opacity:1, transform:t(x0, y)}], {delay:T0 - 60, duration:360, easing:'cubic-bezier(.2,.8,.2,1)'});
+      an(e, [{transform:t(x0, y), backgroundColor:'#ffc53d', borderRadius:e.style.borderRadius}, {transform:t(x1, y), backgroundColor:CORES[i], borderRadius:'7px'}], {delay:T0 + 360, duration:300, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'forwards'});
+      an(e, [{opacity:1, transform:t(x1, y)}, {opacity:1, transform:t(d.x, d.y, Math.min(1, 22 / sw), 1), offset:.88}, {opacity:0, transform:t(d.x, d.y, Math.min(1, 22 / sw), 1)}], {delay:sobe, duration:540, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
+      recebe(i, sobe + 450, false); });
+    troca(T0 + 700 + (N - 1) * passo + 280, T0 - 160);
+  }
+}
+const todas = () => OPS.forEach(([k]) => toca(k));
+row.addEventListener('click', e => { const b = e.target.closest('.again'); if (b) toca(b.dataset.k); });
+for (const [id, f] of [['qt', v => { N = +v; }], ['vel', v => { V = +v; }], ['tema', v => { document.documentElement.dataset.scheme = v; }]])
+  $('#' + id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#' + id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.v); todas(); });
+window.toca = toca; window.todas = todas;
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(todas);
+}
+</script>
+</body>
+</html>

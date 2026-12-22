@@ -908,16 +908,24 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxstage{position:relative;flex:none;height:226px;margin:0 16px;border-radius:22px;background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
 /* só os efeitos que precisam de recorte moram aqui (cxClip); sem z-index de propósito, para não mudar a ordem das peças */
 .cxclip{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:21px;overflow:hidden;pointer-events:none}
-.cxord{position:absolute;top:12px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;z-index:2}
-/* quem está na vez cresce e abre espaço (margem), e o anel fica por fora com folga: não encosta nos vizinhos */
-.cxo{position:relative;display:grid;opacity:.35;transition:opacity .3s,transform .35s var(--spring),margin .35s var(--spring)}
-.cxo .mav{width:24px;height:24px;font-size:10px;box-shadow:0 0 0 2px var(--panel);transition:box-shadow .3s}
-.cxo .mav svg{width:58%;height:58%}
+/* fila da mesa (avq): quem está na vez, quem já foi e o voto de cada um. Um componente só para o Conexões e a Adedonha, no
+   celular e no Telão. Cada pessoa tem uma casa de largura --p e tudo (avatar, anel e selo) cabe dentro dela, então
+   ninguém encosta no vizinho. Quem está na vez fica do tamanho cheio e os outros um pouco menores (nada cresce para fora).
+   Quem usa põe --per (quantos por linha). Teste: node tests/filas.js */
+.avq{--px:43px;--zx:29px;container-type:inline-size;width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:0 auto;max-width:calc(var(--per,1) * var(--px))}
+.avq-m{--px:37px;--zx:24px;row-gap:3px}
+.avq-i{--p:calc(100cqw / var(--per,1) - .05px);--z:clamp(12px,calc((var(--p) - 10px) * .9),var(--zx));--bd:calc(var(--z) * .46);position:relative;flex:none;display:grid;place-items:center;width:var(--p);height:calc(var(--z) + 8px);transform:scale(.88);transition:opacity .3s,transform .35s var(--spring)}
+.avq-i.cur{transform:none}
+.avq-i .mav{width:var(--z);height:var(--z);font-size:calc(var(--z) * .42);box-shadow:0 0 0 2px var(--panel);transition:box-shadow .3s}
+.avq-i .mav svg{width:58%;height:58%}
+/* selo do voto: no canto do avatar, sem sair da casa */
+.avq-b,.avq-i::after{position:absolute;left:calc(50% + var(--z) * .354 - var(--bd) / 2);top:calc(50% + var(--z) * .354 - var(--bd) / 2);width:var(--bd);height:var(--bd);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel)}
+.cxord{position:absolute;top:10px;left:0;right:0;width:calc(100% - 16px);z-index:2}
+.cxo{opacity:.35}
 .cxo.done{opacity:.85}
-.cxo.cur{opacity:1;transform:scale(1.18);margin:0 7px}.cxo.cur .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
+.cxo.cur{opacity:1}.cxo.cur .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
 .cxo.va,.cxo.vy,.cxo.vn{opacity:1}.cxo.vp{opacity:.4}
 .cxo.va .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
-.cxo::after{position:absolute;right:-6px;bottom:-5px;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;font:900 8.5px/1 var(--uif);box-shadow:0 0 0 2px var(--panel)}
 .cxo.vy::after,.cxo.vn::after{animation:cxbadge .42s var(--spring) both}
 @keyframes cxbadge{from{transform:scale(0) rotate(-40deg)}}
 .cxo.vy .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px color-mix(in srgb,var(--ok) 70%,transparent)}
@@ -925,9 +933,9 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxo .pip{position:absolute;left:50%;top:50%;z-index:3;padding:2px 5px;border-radius:8px;font:800 11.5px/1.1 var(--uif);background:var(--ok);color:#0c2a19;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .cxo .pip small{font-size:8.5px;margin-left:1px;letter-spacing:-.01em}
 .cxo .pip.m{background:linear-gradient(180deg,#ffe486,#ffc53d);color:#3a2205}
-.cxo.vy::after{content:'';background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c2a19' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/9px no-repeat}
-.cxo.vn::after{content:'';background:var(--no) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a0c0c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E") center/8px no-repeat}
-.cxo.va::after{content:'';background:var(--panel3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a1' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21'/%3E%3C/svg%3E") center/9px no-repeat}
+.cxo.vy::after{content:'';background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c2a19' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/64% no-repeat}
+.cxo.vn::after{content:'';background:var(--no) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a0c0c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E") center/58% no-repeat}
+.cxo.va::after{content:'';background:var(--panel3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a1' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21'/%3E%3C/svg%3E") center/64% no-repeat}
 .cxmore.ok::before{content:'';display:inline-block;width:10px;height:10px;margin-right:2px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a1' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat}
 .cxmore{height:22px;padding:0 7px;border-radius:11px;background:var(--panel3);color:var(--tx2);font:800 11px/22px var(--uif)}
 .cxfocus{position:relative;width:calc(100% - 36px);height:120px;margin:6px 0 14px;perspective:900px}
@@ -2922,6 +2930,7 @@ body.rsink #rsBanner{opacity:.14}
 .tvcxt .cxpb.cxmcs .cxknot{width:44px;height:44px;margin-left:-22px;margin-top:-22px;font-size:26px}
 .tvcxp .cxstage{grid-column:1;grid-row:2;margin:0;width:560px;height:400px;align-self:start}
 .tvcxr{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-width:0;min-height:0;height:400px}
+.tvcxp .avq{--px:56px;--zx:40px;--panel:#19141f}
 .tvcxp .cxlh{padding:0 6px 10px;justify-content:space-between}
 /* a lista recorta (as antigas esmaecem embaixo): a folga em cima e dos lados, devolvida na margem, deixa a etiqueta MATCH! e o brilho inteiros sem mudar o lugar dos cartões */
 .tvcxp .cxlist{flex:1;min-height:0;padding:20px 14px 0;margin:-20px -14px 0;display:flex;flex-direction:column;gap:9px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
@@ -2949,7 +2958,10 @@ body.rsink #rsBanner{opacity:.14}
 .tvsv-v{display:flex;align-items:center;gap:.7em;min-height:2.6em}
 .tvsv-n{min-width:2em;height:2em;padding:0 .4em;border-radius:99px;display:grid;place-items:center;font:800 1.4em/1 'Bricolage Grotesque',var(--uif);color:#fff}
 .tvsv-v.ok .tvsv-n{background:#1fa463}.tvsv-v.no .tvsv-n{background:#e0404f}
-.tvsv-av{display:flex;flex:1;min-width:0}.tvsv-av .tv-av{width:2em;height:2em;margin-left:max(-1.4em,min(-.4em,calc((100% - 2em) / (var(--n) - 1) - 2em)));flex:none}.tvsv-av .tv-av:first-child{margin-left:-.4em}
+/* quem votou: cada um inteiro, até 8 numa linha; com mais gente, duas linhas menores */
+.tvsv-av{container-type:inline-size;display:flex;flex-wrap:wrap;gap:.3em;flex:1;min-width:0;max-width:calc(var(--per) * 2.2em)}
+.tvsv-v.tvsv-m{min-height:4.3em}
+.tvsv-av .tv-av{width:min(1.9em,calc(100cqw / var(--per) - .32em));height:min(1.9em,calc(100cqw / var(--per) - .32em));font-size:1em}
 .tvsv-v small{margin-left:auto;flex:none;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.06em;font-size:.8em}
 .tvsv-note{font-weight:700;opacity:.8;font-size:1.1em}
 .tvsv-hl{display:flex;justify-content:space-between;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.08em;font-size:.8em;padding:0 .3em}
@@ -3278,8 +3290,9 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 @keyframes ss-cbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .ss-vv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ss-vb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line);font:800 14px var(--uif)}
-.ss-vb > span{display:flex;min-height:26px}
-.ss-vb > span .mav + .mav{margin-left:-7px}
+.ss-vbw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:26px}
+.ss-vbw .mav{width:22px;height:22px;font-size:9.5px}
+.ss-vbw .mav svg{width:58%;height:58%}
 .ss-vb.ok[aria-pressed=true]{border-color:var(--ss-ok);background:color-mix(in srgb,var(--ss-ok) 12%,var(--panel))}
 .ss-vb.no[aria-pressed=true]{border-color:var(--ss-no);background:color-mix(in srgb,var(--ss-no) 12%,var(--panel))}
 .ss-vb:disabled{opacity:.7}
@@ -3815,33 +3828,31 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 /* ================= ADEDONHA: palco com a lista (votação uma resposta por vez) =================
    Toda classe começa com adx-. O cartão é o vtcard de sempre (serve também ao Telão); aqui só muda o que é dele no palco. */
 .adx-b{display:flex;flex-direction:column;gap:10px;padding-top:4px}
-.adx-st{--ok:#3ddc84;--no:#ff5d6c;position:relative;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 12px 10px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%);container-type:inline-size}
-/* fila: o tamanho sai de quantos cabem na linha (com muita gente, duas linhas iguais) */
-.adx-q{--z:clamp(17px,calc(100cqw / var(--per) - 7px),28px);display:grid;grid-template-columns:repeat(var(--per),auto);justify-content:center;gap:13px calc(min(10px,100cqw / var(--per) - var(--z)));padding:3px 0}
-.adx-o{position:relative;display:grid;opacity:.5;transition:opacity .3s,transform .35s var(--spring)}
-.adx-o .mav{width:var(--z);height:var(--z);font-size:calc(var(--z) * .42);box-shadow:0 0 0 2px var(--panel);transition:box-shadow .3s}
-.adx-o .mav svg{width:58%;height:58%}
+.adx-st{--ok:#3ddc84;--no:#ff5d6c;position:relative;flex:none;display:flex;flex-direction:column;gap:clamp(4px,calc(8svh - 41.5px),10px);padding:clamp(5px,calc(10svh - 52px),12px) 12px 10px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%);container-type:inline-size}
+/* fila: o tamanho e o espaço são do avq; aqui só o estado de cada um */
+.adx-o{opacity:.5}
 .adx-o.done{opacity:.85}.adx-o.blank{opacity:.28}
 .adx-o.cur,.adx-o.y,.adx-o.n{opacity:1}
-.adx-o.cur{transform:scale(1.14)}
 .adx-o.cur .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
 .adx-o.y .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ok)}
 .adx-o.n .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--no)}
 .adx-o.y,.adx-o.n{animation:adxvoted .36s cubic-bezier(.2,1.5,.4,1)}
-@keyframes adxvoted{0%{transform:scale(.7)}50%{transform:scale(1.22)}}
-.adx-bg{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#0c2a19;box-shadow:0 0 0 2px var(--panel)}
+@keyframes adxvoted{0%{transform:scale(.6)}50%{transform:scale(1)}}
+.adx-bg{background:var(--ok);color:#0c2a19}
 .adx-o.n .adx-bg{background:var(--no);color:#2a0c0c}
-.adx-bg .ico{width:9px;height:9px;margin:0}
+.adx-bg .ico{width:70%;height:70%;margin:0}
 .adx-o.away{filter:grayscale(.8)}
 /* a carta */
 .adx-cd{position:relative;perspective:900px}
 /* altura única: a carta não cresce quando os pontos se dividem nem de uma resposta para outra */
-.adx-cd .vtcard{min-height:clamp(234px,calc(100svh - 420px),264px);padding:34px 14px 14px;gap:8px;border-radius:18px;border-color:var(--line2);animation:none}
+.adx-cd .vtcard{min-height:clamp(200px,calc(42svh - 35px),264px);padding:34px 14px 14px;gap:8px;border-radius:18px;border-color:var(--line2);animation:none}
 .adx-cd .vtcard.vg{padding-top:clamp(48px,calc(100svh * .0625 + 12.5px),60px);min-height:clamp(256px,calc(100svh - 330px),284px)}
 /* duas linhas de avatares: em celular baixo tudo encolhe um pouco, para os pontos nunca ficarem atrás dos botões */
-.adx-cd .vtcard.v2{min-height:clamp(270px,calc(100svh - 400px),338px)}
+.adx-cd .vtcard.v2{min-height:clamp(240px,calc(100svh - 400px),338px);padding-top:clamp(40px,calc(11svh - 21px),60px);padding-bottom:clamp(6px,calc(11svh - 56px),14px)}
 .adx-cd .v2 .vin{gap:clamp(4px,calc(100svh * .021 - 8px),8px)}
-.adx-cd .v2 .vstack{--av:clamp(24px,calc(100svh * .031 + 6.4px),30px);row-gap:18px;max-width:calc(var(--per) * (var(--av) + 8px))}
+.adx-cd .v2 .vstack{padding-bottom:clamp(12px,calc(4svh - 12px),14px)}
+.adx-cd .v2 .vbadge{margin-top:1px}
+.adx-cd .v2 .vstack{--av:clamp(20px,calc(9svh - 31px),30px);row-gap:17px;max-width:calc(var(--per) * (var(--av) + 8px))}
 .adx-cd .v2 .vsa .mav{width:var(--av);height:var(--av)}
 /* os pontos ficam no centro e a legenda ao lado, em duas linhas */
 .adx-dl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;width:100%}

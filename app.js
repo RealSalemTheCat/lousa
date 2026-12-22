@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 158')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 159')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4291,7 +4291,7 @@ function conHTML(){
     const [a, b] = CX_PAIRS[c.pi];
     return `${cxHead(`Par ${c.pi + 1} de 10`, `rodada ${c.round} · <i id="cxStg">revelação</i>`)}<div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       ${c.cfg.lay === 'hand' ? cxPairCards(a, b) : `<div class="cxpb">${cxChip(a, 'md')}<span class="cxplus">+</span>${cxChip(b, 'md')}</div>`}
-      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
+      <div class="cxstage" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
       <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
       <div class="cxlist" id="cxList"></div></div>
       <div class="mf" id="cxFoot"></div><div class="cxfx" id="cxFx"></div>`;
@@ -4668,8 +4668,9 @@ function cxOrdPaint(){
   const v = cur && cur.st === 'vote' ? cur : null, want = [];
   if (s) want.push({k:'@s', cls:'cxmore ok', t:String(s), ti:'já revelaram'});
   ids.slice(s, e).forEach((id, k) => { const i = s + k;
-    want.push({k:id, id, cls:'cxo ' + [i < ri || (!cur && i < c.ri) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
+    want.push({k:id, id, cls:'cxo avq-i ' + [i < ri || (!cur && i < c.ri) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
   if (e < ids.length) want.push({k:'@e', cls:'cxmore', t:'+' + (ids.length - e), ti:'ainda vão revelar'});
+  box.style.setProperty('--per', want.length);
   // atualiza no lugar (sem trocar o HTML): o anel desliza e só o selo do voto novo pula
   const old = new Map([...box.children].map(el => [el.dataset.k, el]));
   want.forEach((w, i) => { let el = old.get(w.k); old.delete(w.k);
@@ -4826,7 +4827,7 @@ function cxVerdict(cur, fresh){
     f.querySelector('.cxans span').animate([{opacity:1, transform:'none'}, {opacity:.5, transform:'translateY(3px) rotate(-1.5deg)'}], {duration:420, delay:380, easing:'cubic-bezier(.5,0,.5,1.4)', fill:'both'});
     stage.animate([{transform:'none'}, {transform:'translateY(5px) scale(.985)'}, {transform:'none'}], {duration:280, delay:d0 + 360});
     setTimeout(() => { if (s.isConnected) cxDust(stage, s, 0); }, d0 + 340);
-    const av = $(`#cxOrd [data-k="${cur.id}"]`); if (av) av.animate([{transform:'scale(1.18)'}, {transform:'scale(1.18) translateX(-3px) rotate(-8deg)'}, {transform:'scale(1.18) translateX(3px) rotate(6deg)'}, {transform:'scale(1.18)'}], {duration:360, delay:d0 + 420});
+    const av = $(`#cxOrd [data-k="${cur.id}"]`); if (av) av.animate([{transform:'none'}, {transform:'translateX(-3px) rotate(-8deg)'}, {transform:'translateX(3px) rotate(6deg)'}, {transform:'none'}], {duration:360, delay:d0 + 420});
     cxSnd(() => { tone({f:150, f2:60, type:'sawtooth', dur:.32, vol:.09, delay:.75}); noise({f:300, ft:'lowpass', dur:.22, vol:.16, delay:.75}); tone({f:220, type:'square', dur:.12, vol:.04}); });
     if (navigator.vibrate) try{ navigator.vibrate([30, 720, 80]); }catch(_){}
   }
@@ -4875,7 +4876,7 @@ function cxMatch(cur, fresh){
   const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
   // de onde cada um sai: o avatar na fila (ou o meio do topo, se estiver escondido no "+N")
   // (k: a escala que deixa o avatar grande do mesmo tamanho do da fila, para ele sair de lá sem pulo)
-  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24, k: .5}; const r = rc(a); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, k: Math.max(.3, Math.min(1, r.width / z))}; });
+  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24, k: .5}; const r = rc(a.querySelector('.mav') || a); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, k: Math.max(.3, Math.min(1, r.width / z))}; });
   // espalhados num arco de um lado a outro da carta; e o grupo final, colado no meio e um pouco acima
   const rx = Math.min(cr.width / 2 - z * .6, 70 + 22 * m);
   const ring = shown.map((_, i) => { const t = m === 1 ? .5 : i / (m - 1); return {x: cx - rx + t * 2 * rx, y: cy - 24 - Math.sin(Math.PI * t) * (m > 2 ? 16 : 0)}; });
@@ -5033,7 +5034,7 @@ function cxSetOp(a, v){ a.style.transition = 'none'; a.style.opacity = v; void a
 function cxPip(av, txt){
   // salto de quem pontua: sobe macio e volta com uma molinha (curva por trecho; a curva única com mola arrancava 30% no 1º quadro).
   // Anima o círculo de dentro: o tamanho da fila (destaque de quem é a vez) segue na transição do próprio avatar, sem um cortar o outro
-  (av.querySelector('.mav') || av).animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.28)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:560});
+  (av.querySelector('.mav') || av).animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.14)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:560});
   if (!txt) return;
   // "2 pts": o número grande e a unidade pequena (cabe entre dois avatares vizinhos)
   const p = document.createElement('b'), mt = /^(\d+) (pts?)$/.exec(txt); p.className = 'pip'; if (mt) p.innerHTML = `${mt[1]}<small>${mt[2]}</small>`; else p.textContent = txt; av.appendChild(p);
@@ -5316,8 +5317,8 @@ function mHead(title, sub){
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
 /* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
-/* respostas iguais: tempos da divisão, em ms desde o veredito. O grupo se afasta, a moeda se forma, racha e as fatias saem */
-const AD_SP = {open:950, coin:1400, crack:1900, fly:2350, land:500};
+/* respostas iguais: tempos da divisão, em ms desde o veredito. A moeda se forma, racha e as fatias saem */
+const AD_SP = {coin:1400, crack:1900, fly:2350, land:500};
 function stVtCard(it, ci, res){
   const host = NET.role === 'host', N = G.final.length;
   const rows = res[ci] || [], r = rows.find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok', bad:[], ok:[]};
@@ -5347,7 +5348,7 @@ function stVtCard(it, ci, res){
   // muita gente: até 6 numa linha, depois duas linhas iguais (já separadas desde o começo, para a carta não crescer no veredito); o "+5" fica embaixo de cada avatar
   const per = grp.length <= 6 ? grp.length : Math.ceil(grp.length / 2), gap = Math.max(45, Math.min(170, 700 / grp.length));
   const head = grp.length > 1
-    ? `<div class="vgrp"><span class="vstack ${pk === 'split' ? 'sp' : ''} ${pk === 'split' && (grp.length > 6 || kind === 'split' && (still || el > AD_SP.open)) ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vsa ${i % per === 0 ? 'rs' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<b class="vbadge" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
+    ? `<div class="vgrp"><span class="vstack ${pk === 'split' ? 'sp' : ''} ${pk === 'split' ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vsa ${i % per === 0 ? 'rs' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<b class="vbadge" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
     : `<div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
   const line = ck ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
     : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
@@ -5572,13 +5573,13 @@ function stopHTML(){
    perdeu e a carta que voa para "Já saíram". Os efeitos moram numa camada do body (.adx-ov), fora do que é redesenhado. */
 const ADX = {card:'', vk:'', rec:'', sum:'', snap:null};
 const adAv = (ids, max = 4) => `<span class="adx-avs">${ids.slice(0, max).map(id => avChip(id)).join('')}${ids.length > max ? `<b class="adx-more">+${ids.length - max}</b>` : ''}</span>`;
-/* a fila: quem respondeu nesta categoria, na ordem em que sai; depois quem ficou em branco. Com muita gente diminui e vira duas linhas */
+/* a fila: quem respondeu nesta categoria, na ordem em que sai; depois quem ficou em branco. Até 8 numa linha; com mais gente, linhas iguais */
 function adQueue(ci, grp, m){
-  const seq = G.seq.filter(x => x.ci === ci && !x.recap).map(x => x.id), ids = [...seq, ...voteCand().filter(id => !seq.includes(id))], n = ids.length, per = n > 12 ? Math.ceil(n / 2) : n;
+  const seq = G.seq.filter(x => x.ci === ci && !x.recap).map(x => x.id), ids = [...seq, ...voteCand().filter(id => !seq.includes(id))], n = ids.length, rows = Math.max(1, Math.ceil(n / 8)), per = Math.ceil(n / rows);
   const cur = Math.max(...grp.map(id => seq.indexOf(id)), -1), at = seq.indexOf(grp[0]);
-  return `<div class="adx-q" data-r="q" style="--per:${per}">${ids.map(id => { const i = seq.indexOf(id), y = (m.ok || []).includes(id), no = (m.bad || []).includes(id), c = grp.includes(id);
+  return `<div class="adx-q avq ${rows > 1 ? 'avq-m' : ''}" data-r="q" style="--per:${per}">${ids.map(id => { const i = seq.indexOf(id), y = (m.ok || []).includes(id), no = (m.bad || []).includes(id), c = grp.includes(id);
     const past = i >= 0 && !c && (i < at || !!voteCanon(ci, id) && seq.indexOf(voteCanon(ci, id).split('|')[0]) < at);
-    return `<span class="adx-o ${c ? 'cur' : past ? 'done' : i < 0 ? 'blank' : ''} ${y ? 'y' : no ? 'n' : ''} ${gOnline(id) ? '' : 'away'}" data-ao="${esc(id)}">${avChip(id)}${y || no ? `<i class="adx-bg">${ico(y ? 'ok' : 'no', 3.4)}</i>` : ''}</span>`; }).join('')}</div>`;
+    return `<span class="adx-o avq-i ${c ? 'cur' : past ? 'done' : i < 0 ? 'blank' : ''} ${y ? 'y' : no ? 'n' : ''} ${gOnline(id) ? '' : 'away'}" data-ao="${esc(id)}">${avChip(id)}${y || no ? `<i class="adx-bg avq-b">${ico(y ? 'ok' : 'no', 3.4)}</i>` : ''}</span>`; }).join('')}</div>`;
 }
 /* "Já saíram": as respostas decididas desta categoria, a mais nova em cima */
 function adList(ci, rows){
@@ -5618,7 +5619,7 @@ function adPip(p, txt, K, cls){
 function adCoin(a, el, txt, K, k){
   if (!el || !el.isConnected) return; const b = adC(el), c = adAdd('adx-coin'); c.style.width = c.style.height = 20 * K + 'px';
   c.animate([{opacity:0, transform:adT(a.x, a.y, .3)}, {opacity:1, transform:adT(a.x, a.y - 14 * K, 1.15), offset:.18}, {opacity:1, transform:adT((a.x + b.x) / 2, Math.min(a.y, b.y) - 22 * K), offset:.55}, {opacity:1, transform:adT(b.x, b.y, .55)}], {duration:600, easing:'cubic-bezier(.45,0,.55,1)', fill:'both'}).onfinish = () => { c.remove(); if (!el.isConnected) return;
-    adPip(adC(el), txt, K); adS.coin(k); el.animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.28)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:520}); };
+    adPip(adC(el), txt, K); adS.coin(k); el.animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.14)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:520}); };
 }
 /* perda de pontos: o que saiu do número se solta, despenca girando e quebra; quem perdeu sente o baque */
 function adLose(num, n, K, who){
@@ -5663,7 +5664,7 @@ function adSplit(card, box, K, tv, el, at, who){
     // o centro da fatia não é o centro da moeda: acerta a mira para ela cair no meio do avatar
     const off = D * .25 * .5, tx = d.x - Math.cos(ang(i)) * off, ty = d.y - Math.sin(ang(i)) * off;
     e.animate([{opacity:1, transform:adT(o.x, o.y)}, {opacity:1, transform:adT((o.x + tx) / 2 + Math.cos(ang(i)) * 16 * K, (o.y + ty) / 2, .85), offset:.45}, {opacity:1, transform:adT(tx, ty, .5), offset:.92}, {opacity:0, transform:adT(tx, ty, .4)}], {duration:AD_SP.land, easing:'cubic-bezier(.45,0,.5,1)', fill:'forwards'}).onfinish = () => { e.remove(); adS.coin(i % 7);
-      [cur, tv ? null : who()[i]].forEach(x => x && x.isConnected && x.animate([{transform:'scale(1)'}, {transform:'scale(1.28)', offset:.4}, {transform:'scale(1)'}], {duration:420, easing:'ease-out'})); }; }));
+      [cur, tv ? null : who()[i]].forEach(x => x && x.isConnected && x.animate([{transform:'scale(1)'}, {transform:'scale(1.14)', offset:.4}, {transform:'scale(1)'}], {duration:420, easing:'ease-out'})); }; }));
 }
 // a contagem que desce leva no máximo ~1,1 s, mesmo com resposta valendo 50
 const adStep = n => Math.min(110, 1100 / Math.max(1, n));
@@ -6398,8 +6399,7 @@ function vfxRun(root){
     snd(3220, () => [660, 880, 1320].forEach((f, i) => setTimeout(() => tone({f, type:'triangle', dur:.14, vol:.045}), i * 70)));
     return;
   }
-  // resposta igual: o grupo se afasta para receber as fatias (adSplit)
-  if (card.classList.contains('v-split')){ const st = card.querySelector('.vstack'); setTimeout(() => st && st.classList.add('spread'), Math.max(0, AD_SP.open - el)); return; }
+  if (card.classList.contains('v-split')) return; // resposta igual: quem cuida é adSplit
   const c = card.querySelector('.vcnt'); if (!c || c.dataset.run) return; c.dataset.run = 1;
   const from = +c.dataset.from, to = +c.dataset.to, no = c.classList.contains('no'), n = Math.abs(to - from), box = c.closest('.vpts');
   if (!n) return;
@@ -7866,7 +7866,7 @@ function tvStopReview(){
   const port = innerHeight > innerWidth * 1.05;
   const S = tvStage(), k = Math.max(.3, Math.min((S.h * (port ? .55 : .92)) / TV_STH, (S.w * (port ? 1 : .52)) / TV_STW)).toFixed(3);
   TV.stCard = V.card;
-  const vrow = (l, c, lb) => `<div class="tvsv-v ${c}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av" style="--n:${Math.max(2, l.length)}">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
+  const vrow = (l, c, lb) => `<div class="tvsv-v ${c} ${voteCand().length > 9 ? 'tvsv-m' : ''}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av" style="--per:${l.length > 8 ? Math.ceil(l.length / 2) : 8}">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
   const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i>${esc(rr.t || '–')}</i><b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).reverse().join('');
   const info = ck || memo ? `<div class="tvsv-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
   return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'sc-vote', sm:true, h:`
@@ -7980,7 +7980,7 @@ function tvConReveal(){
   const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       <div class="tvcxt">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
-      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
+      <div class="cxstage" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
       <div class="tvcxr"><div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div><div class="cxlist" id="cxList"></div></div></div><div class="cxfx" id="cxFx"></div></div>`;
   return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', sm:true, h:`
     <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px">${panel}</div>`};
@@ -11410,7 +11410,7 @@ function ssVoteHTML(e, vt){
   const me = myId(), can = vt.host ? NET.role === 'host' : vt.voters.includes(me), mine = vt.y.includes(me) ? 1 : vt.n.includes(me) ? 0 : -1;
   const left = Math.max(0, vt.end - hostNow());
   return `<div class="ss-vote" data-k="vote"><p>"${esc(e.w)}" foi justa?${vt.host ? ' O anfitrião decide.' : ' A mesa vota; quem escreveu não vota.'}</p>${vt.host ? '' : `<div class="ss-cbar"><i style="animation-duration:${left}ms"></i></div>`}
-    <div class="ss-vv">${[[1, 'Vale', 'ok'], [0, 'Não vale', 'no']].map(([v, l, k]) => `<button class="ss-vb ${k} press" data-ss="vote" data-v="${v}" aria-pressed="${mine === v}" ${can ? '' : 'disabled'}><b>${l}</b><span>${(v ? vt.y : vt.n).map(id => avChip(id)).join('')}</span></button>`).join('')}</div></div>`;
+    <div class="ss-vv">${[[1, 'Vale', 'ok'], [0, 'Não vale', 'no']].map(([v, l, k]) => `<button class="ss-vb ${k} press" data-ss="vote" data-v="${v}" aria-pressed="${mine === v}" ${can ? '' : 'disabled'}><b>${l}</b><span class="ss-vbw">${(v ? vt.y : vt.n).map(id => avChip(id)).join('')}</span></button>`).join('')}</div></div>`;
 }
 
 /* ---------- placar entre as rodadas ---------- */
