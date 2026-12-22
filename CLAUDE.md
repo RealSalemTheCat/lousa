@@ -164,6 +164,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `tv.js all`: Telão com todos os jogos.
   - `tv-sizes.js [all|tela]`: Telão em formatos de tela (sem argumento: TV 1080p, o notebook do print e tablet em pé; `all`: 10 formatos, ~20 min) com 11 jogadores; falha se algo sai da tela ou fica fora do centro. `N=14 node tests/tv-sizes.js all` testa mesa maior.
   - `tv-sync.js`: TV perde mensagem e se corrige; `tv-baloes.js`: balões de atividade e modo esconder andamento.
+  - `tiras.js [con|stop|fluxo|all]`: tiras de quadros dos mesmos momentos nos três jogos, para comparar o acabamento (fora da bateria; `SCH=light`, `N=10`).
   - `perf-stop.js`: quadros perdidos no STOP com CPU 4× mais lenta.
 - **Antes de entregar**: rode a bateria e **olhe as imagens** dos quadros importantes (o que o teste não mede, o olho pega). Para animação, capture vários quadros em tempos fixos e monte uma tira.
 - Os avisos de conexão recusada a servidores de sinalização (relays nostr, MQTT) no ambiente de teste são esperados; não são erros do app.

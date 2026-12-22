@@ -82,15 +82,31 @@ Falta saber: em que fase estava (sorteio, escrita, revelação), se era anfitri�
 se a TV estava ligada, e um print. Suspeitas: `body.covered` sem a tela do modo por cima; altura da tela do
 modo presa num valor do teclado (`fitVVNow` só ajusta `#app` quando o modo está fechado).
 
-## 4. Adedonha com o mesmo polimento do Conexões
+## 4. Adedonha e Segue o Fluxo no nível do Conexões
 
-O Conexões tem palco próprio com carta, carimbos, match em leque, voo para a lista e trocas por morph.
-A Adedonha tem momentos mais secos. Passos:
-1. Gravar tiras de quadros de cada momento da Adedonha (sorteio, escrita, STOP, votação, placar, fim) e do
-   equivalente no Conexões, lado a lado.
-2. Listar o que falta em cada momento (entrada com mola, morph entre fases, impacto do resultado, fim de rodada).
-3. Mockup com as propostas para o dono escolher, depois implementar.
-4. Mesmo exercício depois para Segue o Fluxo e Rabisco.
+Pedido do dono (dez/2026): botões Vale / Não vale, entradas, transições entre fases e efeitos de resultado com o mesmo
+acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo para a lista e trocas por morph.
+
+1. **Feito.** Tiras de quadros dos mesmos momentos nos três jogos: `node tests/tiras.js [con|stop|fluxo|all]`
+   (`tests/out/tira-<momento>-<jogo>.png`).
+2. **Feito.** Diferenças encontradas:
+   - **Botões de voto**: na Adedonha são caixas cinza que mudam de cor num quadro só; no Conexões têm cor, relevo, salto,
+     onda, faíscas e selo no avatar de quem votou.
+   - **Entrada da resposta**: na Adedonha a carta entra aberta e a anterior some de repente; no Conexões chega virada e vira.
+   - **Vale / Não vale**: na Adedonha o carimbo fica parado sobre a palavra até a próxima tela; no Conexões ele sai, a moeda
+     vai ao avatar e a carta voa para "Já saíram".
+   - **Resultado no Fluxo**: a revelação do fluxo é um texto que cresce, e "Sem fluxo!" aparece pronto, sem efeito.
+   - **Passagens com texto sobre texto**: "Hora da verdade" some por cima da votação; a lousa apaga por cima da conferência
+     do Fluxo (e o aviso "Edição" aparece no meio); o cartão "Rodada N" cai em cima de "Escreva aqui".
+   - **Juntar respostas no Fluxo**: a lista muda inteira num quadro só.
+   - **Intervalo do Fluxo**: os peixes não saem do cardume. As linhas do placar não trocam de lugar em nenhum dos dois jogos.
+   - Já está bom e fica: o efeito do STOP, o sorteio da letra, a divisão dos pontos das iguais, bônus e "Já usada", pódio.
+3. **Esperando a escolha do dono.** Mockup: `mockups/adedonha-fluxo.html` (Adedonha A "palco com a lista" ou B "cartão
+   grande"; Fluxo A "correnteza" ou B "grupo a grupo"; as passagens entram com qualquer opção).
+4. Implementar o escolhido no celular e no Telão (a TV usa o mesmo cartão `stVtCard`), nos dois temas, com mesa de 2 e de 10,
+   sem tirar nada: Anterior / Próximo, tempo para votar, "Juntar com…", resposta lembrada, bônus, repetida que zera e a
+   correção em lista por categoria. Gravar as tiras de novo e comparar.
+5. Mesmo exercício depois para o Rabisco.
 
 ## 5. Pendências antigas
 

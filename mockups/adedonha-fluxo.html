@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polimento da Adedonha e do Fluxo</title>
+<meta name="claude:search" content="Mockup animado de telas de celular para dois jogos de festa, Adedonha e Segue o Fluxo. A pessoa toca em Repetir para ver cada proposta de votação, revelação e passagem entre fases, troca o tamanho da mesa, o resultado, a velocidade e o tema, e compara com tiras de quadros de como é hoje. Protótipo de animação, comparação de opções.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--app:#f2f0eb;--panel:#fff;--panel2:#f5f3ef;--panel3:#e9e6e0;--line:rgba(28,22,12,.1);--line2:rgba(28,22,12,.18);--tx:#19181c;--tx2:#57534e;--tx3:#756f67;
+  --g:#148a49;--r:#d63445;--b:#1170c4;--acc-tx:#9a5a00;--accent:#ffad2a;--ok:#3ddc84;--no:#ff5d6c;--sea:#3fb6ff;--glass:rgba(255,255,255,.75);
+  --uif:'Schibsted Grotesk',system-ui,'Segoe UI',Roboto,sans-serif;--tt:'Bricolage Grotesque',var(--uif);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root[data-scheme=dark]{color-scheme:dark;--app:#111114;--panel:#1c1c20;--panel2:#25252a;--panel3:#323238;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--tx:#f3f1ec;--tx2:#b9b4ab;--tx3:#918d85;
+  --g:#57e389;--r:#ff7a7a;--b:#6cc8ff;--acc-tx:#ffad2a;--glass:rgba(34,34,39,.75)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-padding-top:80px}
+body{background:var(--app);color:var(--tx);font:500 16px/1.5 var(--uif);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
+svg{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 80px}
+h1{font:800 clamp(30px,6vw,44px)/1.05 var(--tt)}
+h2{font:800 clamp(24px,4.5vw,32px)/1.1 var(--tt);margin-top:56px}
+.lead{color:var(--tx2);max-width:68ch;margin-top:10px}
+/* controles: valem para todas as telas da página */
+.ctl{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 0;margin-top:18px;background:var(--app);border-bottom:1px solid var(--line)}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--panel3)}
+.seg button{min-height:38px;padding:0 12px;border-radius:9px;font:700 14px var(--uif);color:var(--tx2)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,328px),1fr));gap:34px 26px;margin-top:22px;justify-items:center}
+.opt{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.opt h3{font:800 19px/1.2 var(--uif)}
+.opt p{color:var(--tx2);font-size:15px}
+.opt ul{padding-left:18px;color:var(--tx2);font-size:15px}
+.again{align-self:stretch;min-height:46px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);font:700 15px var(--uif);display:flex;align-items:center;justify-content:center;gap:8px}
+.again svg{width:20px;height:20px}
+.again:active{transform:scale(.97)}
+/* ---------- celular ---------- */
+.ph{position:relative;width:100%;height:640px;border-radius:30px;background:var(--app);border:1px solid var(--line2);box-shadow:0 22px 50px -26px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;user-select:none}
+.ph.lo{height:560px}
+.hd{flex:none;display:flex;align-items:center;gap:8px;padding:16px 16px 10px}
+.hd .t{flex:1}.hd b{display:block;font:800 22px/1.15 var(--uif)}
+.hd small{display:block;font:700 12px/1.3 var(--uif);color:var(--tx3);margin-top:2px}
+.ib{flex:none;width:36px;height:36px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font:800 18px/1 var(--uif)}
+.bd{position:relative;flex:1;min-height:0;padding:0 16px;display:flex;flex-direction:column}
+.ft{flex:none;height:76px;display:flex;align-items:center;gap:10px;padding:0 16px;border-top:1px solid var(--line);background:var(--glass)}
+.ft .w{flex:1;text-align:center;color:var(--tx3);font:600 14px/1.3 var(--uif)}
+.nb{flex:1;height:46px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font:700 15px var(--uif)}
+.nb.pri{flex:1.6;border:0;color:#141414;background:linear-gradient(135deg,#ffc56a,var(--accent) 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.14)}
+.av{flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--c);color:#17130c;font:800 12px/1 var(--uif)}
+/* botões Vale / Não vale: a receita é a do Conexões */
+.vb{--v:var(--ok);position:relative;flex:1;height:50px;border-radius:15px;background:linear-gradient(135deg,color-mix(in srgb,var(--v) 72%,#fff),var(--v) 62%);color:#10130f;font:800 16.5px var(--uif);display:flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 6px 16px -8px var(--v);transition:transform .16s var(--spring),opacity .2s,box-shadow .2s}
+.vb.no{--v:var(--no);color:#1c0a0c}
+.vb:active{transform:translateY(2px) scale(.97)}
+.vb.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--v),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16)}
+.vbs:has(.on) .vb:not(.on){opacity:.45}
+.vb svg{width:20px;height:20px}
+.vb .ck{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;display:none;place-items:center;background:var(--panel);color:color-mix(in srgb,var(--v) 70%,var(--tx));box-shadow:0 0 0 2px var(--v)}
+.vb.on .ck{display:grid}.vb .ck svg{width:12px;height:12px}
+.vb .wv{position:absolute;inset:0;border-radius:15px;box-shadow:0 0 0 3px var(--v);pointer-events:none}
+.vb .sp{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--v);pointer-events:none}
+.vbs{display:flex;gap:10px;flex:1}
+.vbs.big .vb{height:92px;border-radius:20px;flex-direction:column;gap:5px}.vbs.big .vb svg{width:26px;height:26px}.vbs.big .wv{border-radius:20px}
+.vbs .n{position:absolute;right:12px;top:9px;font:800 14px/1 var(--uif)}
+/* ---------- palco ---------- */
+.st{position:relative;flex:none;height:236px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%)}
+.clip{position:absolute;inset:0;border-radius:21px;overflow:hidden;pointer-events:none}   /* só confete, clarão e poeira são recortados */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:8}                               /* pontos e avatares: nunca recortados */
+.q{position:absolute;top:13px;left:0;right:0;display:flex;justify-content:center;gap:9px;z-index:3}
+.q.many{gap:4px}
+.q .o{position:relative;display:grid;opacity:.4;transition:opacity .3s,transform .35s var(--spring)}
+.q .o.done{opacity:.85}.q .o.cur{opacity:1;transform:scale(1.18)}
+.q .o.cur .av{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
+.q .o.y .av{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ok)}.q .o.n .av{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--no)}
+.q .o.y,.q .o.n{opacity:1}
+.cd{position:absolute;left:18px;right:18px;top:54px;height:126px;perspective:900px;z-index:2}
+.cd .in{position:absolute;inset:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;background:var(--panel2);border:1px solid var(--line2)}
+.cd .in.bk{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tx) 6%,var(--panel2)) 0 12px,var(--panel2) 12px 24px);border:1.5px dashed var(--line2)}
+.cd .in.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--panel2))}
+.cd .in.bad{border-color:var(--no)}
+.cd .in.fl{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--panel2))}
+.cd small{display:flex;align-items:center;gap:7px;font:700 14px var(--uif);color:var(--tx2)}
+.wd{position:relative;font:800 34px/1.08 var(--uif);letter-spacing:-.01em}
+.cd .pt{font:800 16px/1 var(--uif);color:var(--tx3)}
+.cd .pt.g{color:var(--g)}.cd .pt.r{color:var(--r)}
+.sk{position:absolute;left:-4%;right:-4%;top:52%;height:4px;border-radius:2px;background:var(--no);transform:scaleX(0);transform-origin:0 50%}
+.bar{position:absolute;left:50%;bottom:27px;width:62%;height:6px;margin-left:-31%;border-radius:3px;background:var(--panel3);overflow:hidden;opacity:0;transition:opacity .25s}
+.bar i{position:absolute;top:0;bottom:0;width:0;transition:width .45s var(--spring)}.bar .y{left:0;background:var(--ok)}.bar .n{right:0;background:var(--no)}
+.tl{position:absolute;left:0;right:0;bottom:7px;text-align:center;font:700 13px/1.2 var(--uif);color:var(--tx3);opacity:0;transition:opacity .25s}
+.st.vt .bar,.st.vt .tl{opacity:1}
+.stamp{position:absolute;z-index:9;left:50%;top:50%;padding:3px 14px;border-radius:12px;border:5px solid currentColor;background:rgba(14,14,15,.8);font:800 32px/1.1 var(--tt);white-space:nowrap}
+.stamp.ok{color:#3ddc84}.stamp.bad{color:#ff6b78}
+.ring{position:absolute;width:200px;height:200px;margin:-100px;border-radius:50%;border:3px dashed currentColor}
+.coin{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 3.5px #f2b42c,0 4px 10px -4px rgba(0,0,0,.6)}
+.pip{position:absolute;padding:3px 6px;border-radius:8px;font:800 12px/1.1 var(--uif);background:var(--ok);color:#0c2a19;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pip.f{background:#8fd6ff;color:#06273d;display:flex;align-items:center;gap:2px}.pip svg{width:14px;height:14px}
+.bit{position:absolute;width:7px;height:9px;border-radius:2px}
+.bigav{position:absolute;left:0;top:0;width:var(--z);height:var(--z);margin:calc(var(--z)/-2) 0 0 calc(var(--z)/-2)}
+.bigav .av{width:100%;height:100%;font-size:calc(var(--z)*.4);box-shadow:0 0 0 3px var(--panel2),0 8px 18px -6px rgba(0,0,0,.6)}
+.lh{display:flex;justify-content:space-between;padding:12px 2px 8px;font:700 13px var(--uif);color:var(--tx3)}
+.ls{position:relative;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px}
+.it{position:relative;flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:15px;background:var(--panel2);border:1px solid var(--line)}
+.it .vs{display:flex;flex:none}.it .vs .av{margin-left:-9px;box-shadow:0 0 0 2.5px var(--panel2)}.it .vs .av:first-child{margin-left:0}
+.it .x{flex:1}.it .x small{display:block;font:600 13px/1.25 var(--uif);color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .x b{display:block;font:800 18px/1.15 var(--uif)}
+.it .p{flex:none;font:800 16px var(--uif);color:var(--g);display:flex;align-items:center;gap:3px}
+.it .p.f{color:var(--b)}.it .p.z{color:var(--tx3);font-size:14px}.it .p svg{width:18px;height:18px}
+.it.no .x b{color:var(--tx3);text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:2px}
+.it.flow{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--panel2))}
+.it.eq{border-color:color-mix(in srgb,var(--accent) 70%,transparent)}
+.pg{height:5px;border-radius:3px;background:var(--panel3);overflow:hidden;margin-bottom:12px;flex:none}.pg i{display:block;height:100%;background:var(--accent);transition:width .5s}
+/* cartão grande (opção B da Adedonha) */
+.bc{position:relative;flex:none;height:270px}
+.bc .cd{inset:0;height:auto}.bc .in{border-radius:22px;gap:12px}.bc .wd{font:800 42px/1.08 var(--tt)}.bc .pt{font-size:24px}
+.who{display:flex;align-items:center;justify-content:space-between;height:44px;font:600 14px var(--uif);color:var(--tx3)}
+.who .q{position:static}
+/* ---------- correnteza ---------- */
+.sea{height:300px;transition:height .5s cubic-bezier(.3,.9,.3,1)}
+.sea.s{height:200px}
+.wave{position:absolute;left:-10%;width:220%;bottom:0;height:56px;color:color-mix(in srgb,var(--sea) 24%,transparent)}
+.chip{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 11px 0 5px;border-radius:12px;background:var(--panel);border:1px solid var(--line2);font:800 15px/1 var(--uif);white-space:nowrap;box-shadow:0 6px 14px -8px rgba(0,0,0,.5);z-index:4}
+.chip .av{width:24px;height:24px;font-size:11px}
+.chip.sm{height:29px;font-size:13px;padding-right:8px}.chip.sm .av{width:20px;height:20px;font-size:10px}
+.hero{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;z-index:5}
+.hero small{font:700 14px/1.2 var(--uif);color:var(--tx2)}
+.hero .h{display:flex;font:800 50px/1 var(--tt);color:var(--g)}
+.hero .h i{font-style:normal;display:inline-block}.hero .h.x{color:var(--tx);font-size:40px}
+.hero .avs{display:flex;gap:4px;height:28px}
+.pool{position:absolute;left:12px;bottom:10px;z-index:6;display:flex;align-items:center;gap:5px;font:800 14px/1 var(--uif);color:var(--b)}.pool svg{width:22px;height:22px}
+.fish{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px;color:var(--b);z-index:9}
+.fish svg{width:100%;height:100%}
+/* lousa */
+.bo{text-align:center;position:absolute;inset:16px 14px 14px;border-radius:20px;background:#f6f5f1;color:#141414;display:grid;place-items:center;font:800 68px/1 var(--uif);z-index:20}
+.rc{position:absolute;left:50%;top:44%;padding:18px 26px;border-radius:20px;background:#1a1a1e;color:#cfcac0;text-align:center;font:700 14px/1.2 var(--uif);z-index:22}.rc b{display:block;font:800 42px/1 var(--tt);color:var(--accent)}
+.full{position:absolute;inset:0;z-index:30;display:grid;place-items:center}
+.red{background:radial-gradient(circle,#d3203a,#5c0713 75%);color:#fff;font:800 74px/1 var(--tt)}
+.fan{position:absolute;left:50%;width:78px;height:108px;margin-left:-39px;border-radius:14px;background:#24211c;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:800 34px var(--tt);z-index:32}
+.truth{position:absolute;left:0;right:0;text-align:center;font:800 34px/1.1 var(--tt);color:var(--acc-tx);z-index:31}
+.pb{position:relative;height:12px;border-radius:6px;background:var(--panel3);overflow:hidden;margin:8px 0 14px}.pb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3fb6ff,#2dd4bf);transition:width .7s}
+.pbl{display:flex;justify-content:space-between;font:700 15px var(--uif);color:var(--tx2)}
+/* comparação com hoje */
+.cmp{margin-top:26px}.cmp h3{font:800 18px/1.25 var(--uif)}
+.cmp p{color:var(--tx2);font-size:15px;max-width:72ch;margin:4px 0 8px}
+.sc{overflow-x:auto;border-radius:12px;background:#333}.sc img{display:block;height:auto;max-width:none}
+@media(max-width:600px){.ctl{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.ctl .seg{flex:none}.seg button{padding:0 9px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Adedonha e Segue o Fluxo no nível do Conexões</h1>
+  <p class="lead">São duas escolhas, uma por jogo. As passagens do fim da página valem para qualquer opção. Toque em Repetir quantas vezes quiser; respostas e nomes são de exemplo.</p>
+  <div class="ctl" id="ctl"></div>
+
+  <h2>Adedonha: a votação</h2>
+  <p class="lead">Quatro resultados seguidos: vale, não vale, respostas iguais que dividem os pontos, e a categoria fechada. Os botões também respondem ao toque.</p>
+  <div class="row">
+    <div class="opt" data-s="a1"><h3>Opção A: palco com a lista</h3></div>
+    <div class="opt" data-s="a2"><h3>Opção B: cartão grande</h3></div>
+  </div>
+
+  <h2>Segue o Fluxo: a revelação</h2>
+  <p class="lead">Troque o resultado para “Sem fluxo” e a mesa para 10 lá em cima para ver os outros casos.</p>
+  <div class="row">
+    <div class="opt" data-s="f1"><h3>Opção A: correnteza</h3></div>
+    <div class="opt" data-s="f2"><h3>Opção B: grupo a grupo</h3></div>
+  </div>
+
+  <h2>Passagens que entram com qualquer opção</h2>
+  <div class="row">
+    <div class="opt" data-s="p1"><h3>Adedonha: do STOP para a primeira resposta</h3></div>
+    <div class="opt" data-s="p2"><h3>Fluxo: da lousa para a conferência</h3></div>
+    <div class="opt" data-s="p3"><h3>Fluxo: o anfitrião junta uma resposta</h3></div>
+    <div class="opt" data-s="p4"><h3>Fluxo: intervalo e placar</h3></div>
+  </div>
+
+  <h2>Como é hoje, lado a lado</h2>
+  <p class="lead">Quadros gravados do app na versão atual, nos mesmos tempos. Arraste as tiras para o lado.</p>
+  <div id="cmp"></div>
+</div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+const ic = (p, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const FISH = '<path d="M2.5 12c3.4-4.6 9.4-6 14.2 0-4.8 6-10.8 4.6-14.2 0z"/><path d="M16.7 12l4.8-3.6v7.2zM7.6 11v.01"/>';
+const TH = '<path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/>';
+const DN = ic(TH), UP = ic(`<g transform="matrix(1 0 0 -1 0 24)">${TH}</g>`), CK = ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3.4);
+const WAVE = '<svg class="wave" viewBox="0 0 800 60" preserveAspectRatio="none"><path fill="currentColor" d="M0 30 Q50 8 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V60 H0z"/></svg>';
+const PP = [['Ana','#ff6b9a'],['Beto','#9d8bff'],['Caju','#4ade80'],['Duda','#4cc3ff'],['Edu','#ff9d5c'],['Fê','#e0c34a'],['Gabi','#e58bff'],['Hugo','#5fd8c8'],['Iara','#ff8080']].map(([n, c]) => ({n, c}));
+const ME = {n:'Você', c:'#ffad2a'};
+const C = {n: 4, flow: 1, sp: 1};
+const people = () => [...PP.slice(0, C.n - 1), ME];
+const av = p => `<span class="av" style="--c:${p.c}">${p.n[0]}</span>`;
+const names = l => l.map(p => p.n).join(', ');
+
+/* ---------- motor: tudo de uma cena para quando ela recomeça ---------- */
+class Stop extends Error {}
+function scene(ph){
+  const S = {ph, dead:false, an:[]};
+  S.w = ms => new Promise((ok, no) => setTimeout(() => S.dead ? no(new Stop) : ok(), ms / C.sp));
+  S.a = (e, fr, o) => { const a = e.animate(fr, Object.assign({fill:'both'}, o)); a.playbackRate = C.sp; S.an.push(a); return a; };
+  S.at = (ms, f) => S.w(ms).then(f).catch(e => { if (!(e instanceof Stop)) throw e; });
+  // centro de um elemento medido dentro de outro
+  S.c = (e, base) => { const r = e.getBoundingClientRect(), b = base.getBoundingClientRect(); return {x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, w: r.width, h: r.height}; };
+  return S;
+}
+const SPR = 'cubic-bezier(.2,1.5,.4,1)', OUT = 'cubic-bezier(.2,.7,.3,1)', IO = 'cubic-bezier(.45,0,.55,1)';
+const T = (x, y, k = 1, r = 0) => `translate(${x}px,${y}px) scale(${k}) rotate(${r}deg)`;
+
+function phone(title, sub, nav){
+  return `<div class="hd"><div class="t"><b>${title}</b><small>${sub}</small></div>${nav ? '<button class="ib" aria-label="Anterior">‹</button><button class="ib" aria-label="Próximo">›</button>' : ''}</div>`;
+}
+const vbtns = (big, n) => `<div class="vbs ${big ? 'big' : ''}"><button class="vb no">${DN}<span>Não vale</span>${n ? '<i class="n" style="font-style:normal">0</i>' : ''}<span class="ck">${CK}</span></button><button class="vb yes">${UP}<span>Vale</span>${n ? '<i class="n" style="font-style:normal">0</i>' : ''}<span class="ck">${CK}</span></button></div>`;
+/* voto dado: o botão salta, solta uma onda e faíscas da cor dele */
+function pressFx(b){
+  $$('.vb', b.parentNode).forEach(x => x.classList.toggle('on', x === b));
+  const go = (e, f, d) => { const a = e.animate(f, {duration:d, easing:OUT}); a.playbackRate = C.sp; return a; };
+  const j = b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:SPR}); j.playbackRate = C.sp;
+  const w = el('wv', '', 'i'); b.appendChild(w); go(w, [{opacity:.9, transform:'none'}, {opacity:0, transform:'scale(1.18,1.55)'}], 520).onfinish = () => w.remove();
+  for (let i = 0; i < 10; i++){ const p = el('sp', '', 'i'), t = Math.PI * i / 5; b.appendChild(p);
+    go(p, [{opacity:1, transform:'none'}, {opacity:0, transform:T(Math.cos(t) * (b.offsetWidth * .5 + 18), Math.sin(t) * (b.offsetHeight * .5 + 16), .3)}], 600).onfinish = () => p.remove(); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('.vb'); if (b) pressFx(b); });
+
+function bits(S, box, x, y, n, cols, spread = 100){
+  for (let i = 0; i < n; i++){ const c = el('bit', '', 'i'); c.style.cssText = `left:${x}px;top:${y}px;background:${cols[i % cols.length]}`; box.appendChild(c);
+    const g = Math.random() * 6.28, d = 45 + Math.random() * spread;
+    S.a(c, [{transform:T(0, 0, .4), opacity:1}, {transform:T(Math.cos(g) * d, Math.sin(g) * d - 26, 1, 300), opacity:1, offset:.6}, {transform:T(Math.cos(g) * d * 1.1, Math.sin(g) * d + 50, .8, 620), opacity:0}], {duration:1000 + Math.random() * 400, easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish = () => c.remove(); }
+}
+function pip(S, fx, x, y, html, cls = ''){
+  const p = el('pip ' + cls, html); p.style.cssText = `left:${x}px;top:${y}px`; fx.appendChild(p);
+  S.a(p, [{transform:'translate(-50%,-50%) scale(0)'}, {transform:'translate(-50%,-150%) scale(1.25)', offset:.2}, {transform:'translate(-50%,-140%) scale(1)', offset:.32}, {transform:'translate(-50%,-140%) scale(1)', offset:.8}, {transform:'translate(-50%,-200%) scale(.9)', opacity:0}], {duration:1500}).onfinish = () => p.remove();
+}
+/* o carimbo cai, fica o tempo de ler e sai; vale leve, não vale pesado */
+async function stamp(S, host, clip, ok, txt, y){
+  const s = el('stamp ' + (ok ? 'ok' : 'bad'), txt); s.style.top = y + 'px'; host.appendChild(s);
+  const K = (k, dy = 0) => `translate(-50%,-50%) translateY(${dy}px) rotate(-9deg) scale(${k})`;
+  S.a(s, [{opacity:0, transform:K(2.8), easing:'cubic-bezier(.5,0,.8,.5)'}, {opacity:1, transform:K(.92), offset:.17, easing:'ease-out'}, {opacity:1, transform:K(1), offset:.25}, {opacity:1, transform:K(1), offset:.7, easing:IO}, {opacity:0, transform: ok ? K(1.1, -10) : K(.9, 6)}], {duration:1650}).onfinish = () => s.remove();
+  await S.w(290);
+  const r = el('ring', '', 'i'); r.style.cssText = `left:50%;top:${y}px;color:${ok ? 'var(--ok)' : 'var(--no)'}`; clip.appendChild(r);
+  S.a(r, [{opacity:.8, transform:'scale(.3)'}, {opacity:0, transform:'scale(1.5)'}], {duration:620, easing:'ease-out'}).onfinish = () => r.remove();
+  bits(S, clip, clip.offsetWidth / 2, y, ok ? 18 : 10, ok ? ['#3ddc84','#a5f3c4','#fff3d6','#ffd27a'] : ['#b8aaa4','#d8c9c2'], ok ? 90 : 40);
+}
+/* vira em duas metades: o conteúdo troca com a carta de lado */
+async function flip(S, cd, cls, html){
+  const o = $('.in', cd); S.a(o, [{transform:'rotateY(0)'}, {transform:'rotateY(90deg)'}], {duration:190, easing:'ease-in'}); await S.w(190);
+  const n = el('in ' + cls, html); o.replaceWith(n);
+  S.a(n, [{transform:'rotateY(-90deg)'}, {transform:'rotateY(12deg) scale(1.05)', offset:.6}, {transform:'none'}], {duration:360, easing:'ease-out'}); await S.w(340); return n;
+}
+async function deal(S, cd, html, from = 1){ cd.innerHTML = ''; const n = el('in bk', html); cd.appendChild(n);
+  S.a(n, [{transform:`translateX(${110 * from}%) rotate(${6 * from}deg)`, opacity:0}, {transform:'none', opacity:1}], {duration:380, easing:'cubic-bezier(.2,1.1,.3,1)'}); await S.w(420); }
+/* a carta do palco encolhe e voa até o lugar dela na lista, que já está aberto */
+async function toList(S, cd, ls, it){
+  const old = $$('.it', ls), y0 = old.map(e => e.offsetTop); ls.prepend(it); it.style.opacity = 0;
+  old.forEach((e, i) => S.a(e, [{transform:`translateY(${y0[i] - e.offsetTop}px)`}, {transform:'none'}], {duration:380, easing:OUT}));
+  const c = $('.in', cd), a = S.c(c, S.ph), b = S.c(it, S.ph), f = c.cloneNode(true); f.style.cssText = `position:absolute;inset:auto;left:${a.x - a.w / 2}px;top:${a.y - a.h / 2}px;width:${a.w}px;height:${a.h}px;z-index:12`;
+  const box = el('cd'); box.style.cssText = 'inset:0;height:auto;perspective:none;z-index:12;pointer-events:none'; box.appendChild(f); S.ph.appendChild(box); c.style.visibility = 'hidden';
+  S.a(f, [{transform:'none', opacity:1}, {transform:`translate(${b.x - a.x}px,${b.y - a.y}px) scale(${b.w / a.w},${b.h / a.h})`, opacity:.25}], {duration:420, easing:'cubic-bezier(.5,0,.3,1)'});
+  await S.w(400); box.remove(); it.style.opacity = ''; S.a(it, [{transform:'scale(1.04)'}, {transform:'none'}], {duration:300, easing:SPR});
+}
+const queue = P => `<div class="q ${P.length > 7 ? 'many' : ''}">${P.map((p, i) => `<span class="o" data-i="${i}">${av(p)}</span>`).join('')}</div>`;
+const item = (ps, w, p, cls = '', pc = '') => el('it ' + cls, `<span class="vs">${ps.slice(0, 4).map(av).join('')}</span><span class="x"><small>${names(ps)}</small><b>${w}</b></span><span class="p ${pc}">${p}</span>`);
+async function coin(S, fx, from, to, txt, delay = 0){
+  await S.w(delay); const c = el('coin'); fx.appendChild(c);
+  S.a(c, [{transform:T(from.x, from.y, .3), opacity:0}, {transform:T(from.x, from.y - 14, 1.15), opacity:1, offset:.2}, {transform:T((from.x + to.x) / 2, Math.min(from.y, to.y) - 26), offset:.6}, {transform:T(to.x, to.y, .55)}], {duration:600, easing:IO});
+  await S.w(600); c.remove(); pip(S, fx, to.x, to.y, txt);
+}
+/* avatares saem da fila, se encontram no meio e voltam com a parte deles */
+async function meet(S, st, idx, P, title, back){
+  const fx = $('.fx', st), n = idx.length, z = n <= 3 ? 46 : n <= 6 ? 34 : 28, cx = st.offsetWidth / 2, cy = 112;
+  const from = idx.map(i => S.c($(`.o[data-i="${i}"]`, st), st));
+  const B = idx.map((i, k) => { const e = el('bigav', av(P[i])); e.style.setProperty('--z', z + 'px'); e.style.zIndex = 3 + k; fx.appendChild(e); $(`.o[data-i="${i}"]`, st).style.visibility = 'hidden'; return e; });
+  const card = $('.cd', st); S.a(card, [{opacity:1}, {opacity:0}], {duration:260});
+  const rx = Math.min(130, 60 + 14 * n), rg = k => ({x: cx - rx + (n === 1 ? .5 : k / (n - 1)) * 2 * rx, y: cy}), cl = k => ({x: cx + (k - (n - 1) / 2) * z * .64, y: cy - 14});
+  B.forEach((e, k) => S.a(e, [{transform:T(from[k].x, from[k].y, 26 / z)}, {transform:T(rg(k).x, rg(k).y)}], {duration:460, delay:k * 40, easing:'cubic-bezier(.3,1.2,.5,1)'}));
+  await S.w(540 + n * 40);
+  B.forEach((e, k) => S.a(e, [{transform:T(rg(k).x, rg(k).y)}, {transform:T(cl(k).x, cl(k).y, 1.15), offset:.45, easing:SPR}, {transform:T(cl(k).x, cl(k).y)}], {duration:520, easing:'cubic-bezier(.7,0,.9,.6)'}));
+  await S.w(230); bits(S, $('.clip', st), cx, cy - 14, 26, ['#ffad2a','#fff3d6','#ff6b9a','#4cc3ff','#4ade80'], 130);
+  const h = el('hero', title); h.style.top = '162px'; st.appendChild(h);
+  S.a(h, [{transform:'translateY(-50%) scale(.3)', opacity:0}, {transform:'translateY(-50%) scale(1.12)', opacity:1, offset:.6}, {transform:'translateY(-50%)'}], {duration:420, easing:'ease-out'});
+  await S.w(1300); S.a(h, [{opacity:1}, {opacity:0}], {duration:240});
+  B.forEach((e, k) => S.a(e, [{transform:T(cl(k).x, cl(k).y)}, {transform:T((cl(k).x + from[k].x) / 2, 60, .8), offset:.5}, {transform:T(from[k].x, from[k].y, 26 / z)}], {duration:520, delay:k * 40, easing:IO}));
+  await S.w(540 + n * 40); h.remove(); B.forEach((e, k) => { e.remove(); $(`.o[data-i="${idx[k]}"]`, st).style.visibility = ''; pip(S, fx, from[k].x, from[k].y, back); });
+  S.a(card, [{opacity:0}, {opacity:1}], {duration:260}); await S.w(260);
+}
+const TURN = p => `${av(p)}<b>${p === ME ? 'Sua resposta' : 'Resposta de ' + p.n}</b>`;
+const ANS = () => { const P = people(), n = P.length, m = n > 4 ? 5 : 2; return {P, L: [{w:'Banana', who:[0], ok:1}, {w:'Pedra', who:[1], ok:0}, {w:'Bahia', who:Array.from({length:m}, (_, i) => n - 1 - i).reverse(), ok:1}]}; };
+
+const SC = {
+/* ================= Adedonha A ================= */
+a1: {txt:`<p>O mesmo palco do Conexões: a fila de quem falta, a carta que vira, o carimbo que cai e sai, a moeda até o avatar e a carta voando para “Já saíram”.</p><ul><li>Usa a metade de baixo da tela, hoje vazia.</li><li>A lista vira a conferência da categoria no mesmo lugar, com 0, 5 e 10 para o anfitrião.</li><li>Anterior e Próximo do anfitrião sobem para o topo.</li></ul>`,
+  init(ph){ const {P} = ANS(); ph.innerHTML = phone('Nome', 'letra B · categoria 1 de 3', 1) + `<div class="bd"><div class="st"><div class="clip"></div>${queue(P)}<div class="cd"><div class="in bk">${TURN(P[0])}</div></div><div class="bar"><i class="y"></i><i class="n"></i></div><div class="tl"></div><div class="fx"></div></div><div class="lh"><span>Já saíram</span><span class="ct"></span></div><div class="ls"></div></div><div class="ft">${vbtns()}</div>`; },
+  async run(S){ const {P, L} = ANS(), ph = S.ph, st = $('.st', ph), cd = $('.cd', ph), ls = $('.ls', ph), ft = $('.ft', ph), fx = $('.fx', ph), clip = $('.clip', ph);
+    const o = i => $(`.o[data-i="${i}"]`, st); ft.innerHTML = '<span class="w">Resposta de Ana…</span>'; o(0).classList.add('cur'); await S.w(700);
+    for (const [k, r] of L.entries()){
+      if (k){ r.who.forEach(i => o(i).classList.add('cur')); ft.innerHTML = `<span class="w">${r.who.length > 1 ? 'Respostas iguais…' : 'Resposta de ' + P[r.who[0]].n + '…'}</span>`; await deal(S, cd, r.who.length > 1 ? `<b>${r.who.length} respostas iguais</b>` : TURN(P[r.who[0]])); await S.w(250); }
+      const card = await flip(S, cd, '', `<small>${r.who.length > 1 ? `${r.who.length} respostas iguais` : av(P[r.who[0]]) + P[r.who[0]].n}</small><b class="wd">${r.w}<i class="sk"></i></b><span class="pt">10 pts</span>`);
+      // votos
+      const mine = r.who.includes(P.length - 1), V = P.map((_, i) => i).filter(i => !r.who.includes(i)), lim = V.length; let y = 0, n = 0; st.classList.add('vt');
+      ft.innerHTML = mine ? '<span class="w">Sua resposta está em votação. <b>Defenda!</b></span>' : vbtns();
+      const paint = () => { $('.bar .y', st).style.width = y / lim * 100 + '%'; $('.bar .n', st).style.width = n / lim * 100 + '%'; $('.tl', st).textContent = lim - y - n ? `${y + n} de ${lim} votaram` : 'todos votaram'; }; paint();
+      for (const i of V){ await S.w(lim > 4 ? 170 : 420); const v = r.ok ? !(lim > 4 && i === 2) : lim > 4 && i === 4; v ? y++ : n++; o(i).classList.add(v ? 'y' : 'n'); S.a(o(i), [{transform:'scale(.7)'}, {transform:'scale(1.25)', offset:.5}, {transform:'none'}], {duration:360, fill:'none'}); if (P[i] === ME) pressFx($(r.ok ? '.yes' : '.no', ft)); paint(); }
+      await S.w(520); st.classList.remove('vt'); $$('.o', st).forEach(e => e.classList.remove('y', 'n')); card.classList.add(r.ok ? 'ok' : 'bad'); ft.innerHTML = `<span class="w">${r.ok ? 'Vale!' : 'Não vale'}</span>`;
+      const pt = $('.pt', card);
+      if (!r.ok){ S.a($('.sk', card), [{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:300}); S.a(st, [{transform:'none'}, {transform:'translateX(-6px)'}, {transform:'translateX(5px)'}, {transform:'translateX(-3px)'}, {transform:'none'}], {duration:360, fill:'none'}); }
+      await stamp(S, st, clip, r.ok, r.ok ? 'VALE!' : 'NÃO VALE', 117); pt.classList.add(r.ok ? 'g' : 'r'); if (!r.ok){ pt.textContent = '0 pts'; $('.sk', card).style.transform = 'scaleX(1)'; } await S.w(1150);
+      if (r.who.length > 1){ pt.textContent = '5 pts para cada'; await meet(S, st, r.who, P, `<div class="h x">${r.who.length} iguais</div><small>10 pontos viram 5 para cada</small>`, '+5'); await S.w(500); }
+      else if (r.ok){ await coin(S, fx, {x: st.offsetWidth / 2, y: 150}, S.c(o(r.who[0]), st), '+10'); await S.w(250); }
+      r.who.forEach(i => { o(i).classList.remove('cur'); o(i).classList.add('done'); });
+      await toList(S, cd, ls, item(r.who.map(i => P[i]), r.w, r.ok ? (r.who.length > 1 ? '5 cada' : '10') : '0', (r.ok ? '' : 'no ') + (r.who.length > 1 ? 'eq' : ''), r.ok ? '' : 'z')); $('.ct', ph).textContent = `${k + 1} ${k ? 'respostas' : 'resposta'}`; await S.w(150);
+    }
+    const c = el('in', '<b style="font:800 22px var(--uif)">Categoria fechada</b><small>2 respostas valeram · 1 não valeu</small>'); cd.innerHTML = ''; cd.appendChild(c); S.a(c, [{opacity:0, transform:'scale(.92)'}, {opacity:1, transform:'none'}], {duration:360, easing:SPR});
+    ft.innerHTML = '<span class="w" style="text-align:left">Toque numa resposta para corrigir</span><button class="nb pri">Próxima categoria</button>';
+  }},
+/* ================= Adedonha B ================= */
+a2: {txt:`<p>A tela de hoje, com o acabamento do Conexões: a carta entra virada, os botões têm cor e relevo, o carimbo sai depois de lido e a carta antiga sai para o lado quando a nova chega.</p><ul><li>Palavra e botões maiores, com os votos no próprio botão.</li><li>Anterior e Próximo ficam onde estão.</li><li>Não mostra o que já saiu até o resumo da categoria.</li></ul>`,
+  init(ph){ const {P} = ANS(); ph.innerHTML = phone('Nome', 'letra B · resposta 1 de 3 · categoria 1 de 3') + `<div class="bd"><div class="pg"><i style="width:4%"></i></div><div class="bc"><div class="clip" style="border-radius:22px;z-index:4"></div><div class="cd"><div class="in bk">${TURN(P[0])}</div></div><div class="fx"></div></div><div class="vz" style="margin-top:14px;display:flex">${vbtns(1, 1)}</div><div class="who"><span class="tl2">0 votaram</span>${queue(P)}</div></div><div class="ft"><button class="nb">Anterior</button><button class="nb pri">Próximo</button></div>`; },
+  async run(S){ const {P, L} = ANS(), ph = S.ph, bc = $('.bc', ph), cd = $('.cd', ph), vz = $('.vz', ph), fx = $('.fx', ph), clip = $('.clip', ph), o = i => $(`.o[data-i="${i}"]`, ph);
+    vz.style.minHeight = '92px'; await S.w(700);
+    for (const [k, r] of L.entries()){
+      if (k){ const old = $('.in', cd); S.a(old, [{transform:'none', opacity:1}, {transform:'translateX(-115%) rotate(-7deg)', opacity:0}], {duration:320, easing:'ease-in'}); await S.w(230); vz.innerHTML = vbtns(1, 1); $('.tl2', ph).textContent = '0 votaram'; $$('.o', ph).forEach(e => e.classList.remove('y', 'n')); $('.hd small', ph).textContent = `letra B · resposta ${k + 1} de 3 · categoria 1 de 3`; await deal(S, cd, r.who.length > 1 ? `<b>${r.who.length} respostas iguais</b>` : TURN(P[r.who[0]])); }
+      const card = await flip(S, cd, '', `<small>${r.who.length > 1 ? r.who.slice(0, 6).map(i => av(P[i])).join('') : av(P[r.who[0]]) + P[r.who[0]].n}</small><b class="wd">${r.w}<i class="sk"></i></b><span class="pt">10 pts</span>`);
+      const mine = r.who.includes(P.length - 1), V = P.map((_, i) => i).filter(i => !r.who.includes(i)); let y = 0, n = 0;
+      vz.innerHTML = mine ? '<span class="w" style="flex:1;height:92px;border-radius:20px;border:1px dashed var(--line2);display:grid;place-items:center;color:var(--tx2);font-weight:600">Você escreveu igual: a mesa está votando</span>' : vbtns(1, 1);
+      $$('.o', ph).forEach(e => e.classList.remove('y', 'n'));
+      for (const i of V){ await S.w(V.length > 4 ? 170 : 420); const v = r.ok; v ? y++ : n++; o(i).classList.add(v ? 'y' : 'n'); if (!mine){ if (P[i] === ME) pressFx($(v ? '.yes' : '.no', vz)); $(v ? '.yes .n' : '.no .n', vz).textContent = v ? y : n; } $('.tl2', ph).textContent = `${y + n} de ${V.length} votaram`; }
+      await S.w(450); card.classList.add(r.ok ? 'ok' : 'bad');
+      if (!r.ok) S.a($('.sk', card), [{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:300});
+      await stamp(S, bc, clip, r.ok, r.ok ? 'VALE!' : 'NÃO VALE', 135); const pt = $('.pt', card); pt.classList.add(r.ok ? 'g' : 'r'); await S.w(1150);
+      if (!r.ok) pt.textContent = '0 pts';
+      if (r.who.length > 1){ const from = S.c(pt, bc); pt.textContent = '5 pts para cada'; await Promise.all($$('small .av', card).map((a, i) => coin(S, fx, from, S.c(a, bc), '+5', i * 70))); }
+      else S.a(pt, [{transform:'none'}, {transform:'scale(1.3)', offset:.4}, {transform:'none'}], {duration:380, easing:'ease-out'});
+      $('.pg i', ph).style.width = (k + 1) * 11 + '%'; await S.w(900);
+    }
+  }},
+/* ================= Fluxo A ================= */
+f1: {txt:`<p>As respostas de todos caem na água. As iguais se puxam, batem e viram o fluxo, letra a letra. Cada um que ficou de fora vê o peixe pular do cardume até ele.</p><ul><li>Leva uns 6 segundos, e quase não muda com mesa de 10.</li><li>No fim, o palco encolhe e cada resposta pousa no seu grupo, onde o anfitrião confere como hoje.</li></ul>`,
+  init(ph){ ph.innerHTML = phone('Conferência', 'rodada 1') + `<div class="bd"><div class="st sea"><div class="clip">${WAVE}</div><div class="pool">${ic(FISH, 1.8)}<span>24</span></div><div class="fx"></div></div><div class="lh"><span>Respostas</span><span class="ct"></span></div><div class="ls"></div></div><div class="ft"><span class="w">Olha a correnteza…</span></div>`; chips(ph); },
+  async run(S){ const ph = S.ph, st = $('.st', ph), fx = $('.fx', ph), clip = $('.clip', ph), {P, W, G} = answers(), pos = chips(ph), ch = $$('.chip', st), cx = st.offsetWidth / 2, F = C.flow ? G[0] : null;
+    S.a($('.wave', st), [{transform:'none'}, {transform:'translateX(-22.7%)'}], {duration:5200, iterations:4, easing:'linear'});
+    ch.forEach((e, i) => S.a(e, [{transform:T(pos[i].x, -60, 1, i % 2 ? 9 : -9), opacity:0}, {transform:T(pos[i].x, pos[i].y + 9, 1), opacity:1, offset:.6}, {transform:T(pos[i].x, pos[i].y)}], {duration:560, delay:i * 60, easing:'ease-out'}));
+    await S.w(900 + P.length * 60);
+    const mid = i => ({x: cx - ch[i].offsetWidth / 2, y: 104});
+    if (F){
+      F.ids.forEach((i, k) => S.a(ch[i], [{transform:T(pos[i].x, pos[i].y)}, {transform:T(pos[i].x + (pos[i].x - mid(i).x) * .12, pos[i].y, 1.06), offset:.35, easing:'cubic-bezier(.7,0,.9,.6)'}, {transform:T(mid(i).x, mid(i).y, 1.05)}], {duration:640, delay:k * 25}));
+      G.slice(1).flatMap(g => g.ids).forEach(i => S.a(ch[i], [{opacity:1}, {opacity:.45}], {duration:400}));
+      await S.w(640 + F.ids.length * 25); F.ids.forEach(i => ch[i].style.visibility = 'hidden');
+      bits(S, clip, cx, 120, 30, ['#3ddc84','#a5f3c4','#8fd6ff','#fff3d6'], 140); S.a(st, [{transform:'none'}, {transform:'translate(-4px,2px)'}, {transform:'translate(4px,-2px)'}, {transform:'none'}], {duration:280, fill:'none'});
+      // quem ficou de fora vai para a beira, longe do título
+      const outs = G.slice(1).flatMap(g => g.ids), per = Math.ceil(outs.length / Math.ceil(outs.length / 3));
+      const edge = outs.map((i, k) => { const r = Math.floor(k / per), inRow = outs.slice(r * per, r * per + per), tw = inRow.reduce((a, j) => a + ch[j].offsetWidth + 6, -6), before = inRow.slice(0, k % per).reduce((a, j) => a + ch[j].offsetWidth + 6, 0); return {x: cx - tw / 2 + before, y: 196 + r * 34}; });
+      outs.forEach((i, k) => S.a(ch[i], [{transform:T(pos[i].x, pos[i].y), opacity:.45}, {transform:T(edge[k].x, edge[k].y), opacity:1}], {duration:480, easing:OUT}));
+      const h = hero(P, F); st.appendChild(h); h.style.top = '92px'; letters(S, h);
+      await S.w(1250); $('.ct', ph).textContent = `${F.ids.length} de ${P.length} no fluxo`;
+      let left = 24; for (const [k, i] of outs.entries()) S.at(k * 160, async () => { const f = el('fish', ic(FISH, 2)); fx.appendChild(f); const a = S.c($('.pool', st), st), x = edge[k].x + ch[i].offsetWidth - 12, y = edge[k].y; left--; $('.pool span', st).textContent = left;
+        S.a(f, [{transform:T(a.x, a.y, .7)}, {transform:T((a.x + x) / 2, Math.min(a.y, y) - 46, 1.4, 20), offset:.5, easing:'ease-in'}, {transform:T(x, y, 1, 60)}], {duration:620, easing:'ease-out'}); await S.w(620); f.remove(); pip(S, fx, x, y, '+1' + ic(FISH), 'f'); });
+      await S.w(1500 + outs.length * 160); S.a(h, [{top:'92px'}, {top:'82px'}], {duration:400});
+    } else {
+      // sem fluxo: ensaiam se juntar, batem, a água baixa e cada um volta para o seu canto
+      ch.forEach((e, i) => S.a(e, [{transform:T(pos[i].x, pos[i].y)}, {transform:T(pos[i].x + (mid(i).x - pos[i].x) * .45, pos[i].y + (104 - pos[i].y) * .45), offset:.45, easing:'ease-out'}, {transform:T(pos[i].x + (pos[i].x - mid(i).x) * .08, pos[i].y, 1, i % 2 ? 5 : -5), offset:.75}, {transform:T(pos[i].x, pos[i].y), opacity:0}], {duration:1100, easing:'cubic-bezier(.6,0,.8,.6)'}));
+      S.a($('.wave', st), [{bottom:0}, {bottom:'-26px'}], {duration:900, delay:500}); await S.w(1080);
+      const h = el('hero', '<div class="h x">Sem fluxo!</div><small>Ninguém leva peixe nesta rodada</small>'); st.appendChild(h);
+      S.a(h, [{transform:'translateY(-130%) rotate(-5deg)', opacity:0}, {transform:'translateY(-44%) rotate(2deg)', opacity:1, offset:.6}, {transform:'translateY(-50%)'}], {duration:620, easing:'ease-in'}); await S.w(2000);
+    }
+    await land(S, ph, G, P, F);
+  }},
+/* ================= Fluxo B ================= */
+f2: {txt:`<p>O palco do Conexões: os grupos abrem do menor para o maior, com suspense, e o fluxo é a última carta. Os avatares se encontram como no match.</p><ul><li>Mais tensão: dá para torcer até o fim.</li><li>Demora mais quando quase todo mundo escreve diferente: uns 20 segundos com 10 respostas soltas.</li></ul>`,
+  init(ph){ const {P} = answers(); ph.innerHTML = phone('Conferência', 'rodada 1') + `<div class="bd"><div class="st"><div class="clip"></div>${queue(P)}<div class="cd"><div class="in bk"><b>Do menor para o maior</b><small>o fluxo é o último</small></div></div><div class="pool">${ic(FISH, 1.8)}<span>24</span></div><div class="fx"></div></div><div class="lh"><span>Já saíram</span><span class="ct"></span></div><div class="ls"></div></div><div class="ft"><span class="w">Abrindo as respostas…</span></div>`; },
+  async run(S){ const ph = S.ph, st = $('.st', ph), cd = $('.cd', ph), ls = $('.ls', ph), fx = $('.fx', ph), {P, G} = answers(), R = G.slice().reverse(), o = i => $(`.o[data-i="${i}"]`, st), q = R.length > 5 ? .6 : 1; let left = 24;
+    await S.w(700);
+    for (const [k, g] of R.entries()){ const F = C.flow && g === G[0]; if (k || F) await deal(S, cd, F ? '<b style="font:800 24px var(--tt)">E o fluxo é…</b>' : `<b>${g.ids.length === 1 ? 'Uma pessoa escreveu' : g.ids.length + ' pessoas escreveram'}</b>`);
+      await S.w(F ? 900 : 300 * q); g.ids.forEach(i => o(i).classList.add('cur'));
+      const card = await flip(S, cd, F ? 'fl' : '', `<small>${g.ids.length === 1 ? av(P[g.ids[0]]) + P[g.ids[0]].n : g.ids.length + ' pessoas'}</small><b class="wd">${g.w}</b>`); await S.w(450 * q);
+      if (F){ await meet(S, st, g.ids, P, `<div class="h">FLUXO!</div><small>${g.ids.length} de ${P.length} pensaram igual</small>`, CK); await S.w(500); }
+      else if (C.flow) await Promise.all(g.ids.map(async (i, j) => { await S.w(j * 90); const f = el('fish', ic(FISH, 2)); fx.appendChild(f); const a = S.c($('.pool', st), st), b = S.c(o(i), st); $('.pool span', st).textContent = --left;
+        S.a(f, [{transform:T(a.x, a.y, .7)}, {transform:T((a.x + b.x) / 2 - 20, (a.y + b.y) / 2 - 20, 1.4, -30), offset:.5}, {transform:T(b.x, b.y, .8, -10)}], {duration:560, easing:IO}); await S.w(560); f.remove(); pip(S, fx, b.x, b.y, '+1' + ic(FISH), 'f'); }));
+      g.ids.forEach(i => { o(i).classList.remove('cur'); o(i).classList.add('done'); }); await S.w(200 * q);
+      await toList(S, cd, ls, gitem(g, P, F)); $('.ct', ph).textContent = `${k + 1} de ${R.length}`; }
+    const c = el('in', C.flow ? `<small>O fluxo foi</small><b class="wd" style="color:var(--g)">${G[0].w}</b>` : '<b class="wd" style="font-family:var(--tt)">Sem fluxo!</b><small>Ninguém leva peixe</small>'); cd.innerHTML = ''; cd.appendChild(c);
+    S.a(c, [{opacity:0, transform:'scale(.85)'}, {opacity:1, transform:'none'}], {duration:420, easing:SPR}); $('.ft', ph).innerHTML = '<button class="nb pri">Confirmar peixes</button>';
+  }},
+/* ================= passagens ================= */
+p1: {lo:1, txt:`<p>As três cartas da “Hora da verdade” não somem: a do meio cresce e vira a carta da primeira resposta. Hoje o texto antigo aparece por cima da tela nova.</p>`,
+  init(ph){ ph.innerHTML = phone('Nome', 'letra B · categoria 1 de 3', 1) + `<div class="bd"><div class="st"><div class="clip"></div>${queue(people())}<div class="cd"></div></div><div class="lh"><span>Já saíram</span></div></div><div class="ft"><span class="w">Resposta de Ana…</span></div><div class="full red"><span>STOP!</span></div>`; },
+  async run(S){ const ph = S.ph, red = $('.red', ph); S.a(red.firstChild, [{transform:'scale(2.3) rotate(-8deg)', opacity:0}, {transform:'scale(.95)', opacity:1, offset:.7}, {transform:'none'}], {duration:420, easing:'ease-in'}); await S.w(1200);
+    const bg = el('full'); bg.style.cssText = 'background:var(--app);z-index:29'; ph.appendChild(bg);
+    S.a(red, [{opacity:1}, {opacity:0}], {duration:320}); const t = el('truth', 'Hora da verdade'); t.style.top = '340px'; ph.appendChild(t); S.a(t, [{opacity:0, transform:'scale(.6)'}, {opacity:1, transform:'none'}], {duration:420, delay:450, easing:SPR});
+    const F = [-1, 0, 1].map(k => { const f = el('fan', '?'); f.style.top = '200px'; if (!k) f.style.zIndex = 33; ph.appendChild(f); S.a(f, [{transform:T(0, 380)}, {transform:T(k * 74, Math.abs(k) * 10, 1, k * 13)}], {duration:480, delay:150 + (k + 1) * 110, easing:'cubic-bezier(.2,1.2,.4,1)'}); return f; });
+    await S.w(1900); S.a(t, [{opacity:1}, {opacity:0, transform:'translateY(14px)'}], {duration:220}); await S.w(200); t.remove();
+    const cd = $('.cd', ph), a = S.c(F[1], ph), b = S.c(cd, ph); S.a(bg, [{opacity:1}, {opacity:0}], {duration:420, delay:150});
+    [0, 2].forEach(k => S.a(F[k], [{transform:T((k - 1) * 74, 10, 1, (k - 1) * 13), opacity:1}, {transform:T((k - 1) * 210, 60, .8, (k - 1) * 40), opacity:0}], {duration:380, easing:'ease-in'}));
+    F[1].textContent = ''; const fr = {left: a.x - a.w / 2, top: a.y - a.h / 2};
+    F[1].style.cssText += `;left:${fr.left}px;margin:0`; S.a(F[1], [{left:fr.left + 'px', top:fr.top + 'px', width:a.w + 'px', height:a.h + 'px', opacity:1}, {left:b.x - b.w / 2 + 'px', top:b.y - b.h / 2 + 'px', width:b.w + 'px', height:b.h + 'px', opacity:1}], {duration:520, easing:'cubic-bezier(.3,1.15,.4,1)'});
+    await S.w(500); cd.appendChild(el('in bk', TURN(PP[0]))); S.a(F[1], [{opacity:1}, {opacity:0}], {duration:240}); $('.o', ph).classList.add('cur'); await S.w(900);
+    bg.remove(); F.forEach(f => f.remove()); red.remove(); await flip(S, cd, '', `<small>${av(PP[0])}Ana</small><b class="wd">Banana</b><span class="pt">10 pts</span>`); }},
+p2: {lo:1, txt:`<p>O que você escreveu encolhe até virar a sua resposta no palco, no lugar das duas telas sobrepostas de hoje. No começo da rodada, “Escreva aqui” só aparece depois que o cartão “Rodada 2” sai.</p>`,
+  init(ph){ ph.innerHTML = phone('Conferência', 'rodada 1') + `<div class="bd"><div class="st sea"><div class="clip">${WAVE}</div><div class="fx"></div></div></div><div class="ft"><span class="w">Olha a correnteza…</span></div><div class="full" style="background:var(--app)"><div class="bo"><span style="color:#c9c6bf"></span></div></div>`; },
+  async run(S){ const ph = S.ph, bo = $('.bo', ph), full = $('.full', ph), sp = bo.firstChild; const c = el('rc', 'Rodada<b>1</b>'); full.appendChild(c);
+    S.a(c, [{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%)', opacity:1}], {duration:380, easing:SPR}); await S.w(1100);
+    S.a(c, [{transform:'translate(-50%,-50%)', opacity:1}, {transform:'translate(-50%,-85%) scale(.7)', opacity:0}], {duration:260, easing:'ease-in'}); await S.w(260); c.remove();
+    sp.innerHTML = 'Escreva<br>aqui'; S.a(sp, [{opacity:0, transform:'translateY(12px)'}, {opacity:1, transform:'none'}], {duration:300}); await S.w(900);
+    sp.style.color = '#141414'; for (const w of ['P','Pi','Piz','Pizz','Pizza']){ sp.textContent = w; await S.w(130); } await S.w(900);
+    const st = $('.st', ph), chip = el('chip', av(ME) + 'Pizza'); st.appendChild(chip); const cx = st.offsetWidth / 2 - chip.offsetWidth / 2; chip.style.transform = T(cx, 110); chip.style.opacity = 0;
+    const a = S.c(bo, ph), b = S.c(chip, ph); full.style.background = 'none'; sp.style.whiteSpace = 'nowrap';
+    S.a(bo, [{left:a.x - a.w / 2 + 'px', top:a.y - a.h / 2 + 'px', width:a.w + 'px', height:a.h + 'px', borderRadius:'20px', fontSize:'68px', opacity:1}, {opacity:1, offset:.8}, {left:b.x - b.w / 2 + 'px', top:b.y - b.h / 2 + 'px', width:b.w + 'px', height:b.h + 'px', borderRadius:'12px', fontSize:'15px', opacity:0}], {duration:620, easing:'cubic-bezier(.4,0,.2,1)'});
+    [$('.hd', ph), $('.ft', ph), st].forEach(e => S.a(e, [{opacity:0}, {opacity:1}], {duration:360, delay:220})); await S.w(480); S.a(chip, [{opacity:0, transform:T(cx, 110)}, {opacity:1, transform:T(cx, 122), offset:.5}, {opacity:1, transform:T(cx, 110)}], {duration:460, easing:'ease-out'}); await S.w(300);
+    [['Lasanha', 0, 24, 40], ['Pizza', 1, 205, 34], ['Pizza', 2, 40, 180]].forEach(([w, i, x, y], k) => { const e = el('chip', av(PP[i]) + w); st.appendChild(e); S.a(e, [{transform:T(x, -60, 1, 8), opacity:0}, {transform:T(x, y + 9), opacity:1, offset:.6}, {transform:T(x, y)}], {duration:560, delay:k * 90, easing:'ease-out'}); }); await S.w(900); full.remove(); }},
+p3: {lo:1, txt:`<p>“É igual ao fluxo” leva a resposta para dentro do grupo: o avatar entra na roda, o peixe volta para o cardume e a contagem muda. Hoje a troca é seca, em um quadro só.</p>`,
+  init(ph){ const g = [{w:'Pizza', ids:[2, 1, 3]}, {w:'Piza de queijo', ids:[0]}], P = [PP[0], PP[1], PP[2], ME]; ph.innerHTML = phone('Conferência', 'rodada 1') + `<div class="bd"><div class="st sea s"><div class="clip">${WAVE}</div><div class="pool">${ic(FISH, 1.8)}<span>23</span></div><div class="hero"><small>O fluxo foi</small><div class="h">Pizza</div><small class="ds">3 de 4 seguiram o fluxo</small></div><div class="fx"></div></div><div class="lh"><span>Respostas</span></div><div class="ls"></div></div><div class="ft"><button class="nb jn">É igual ao fluxo</button><button class="nb pri">Confirmar peixes</button></div>`; g.forEach((x, i) => $('.ls', ph).appendChild(gitem(x, P, !i, 1))); },
+  async run(S){ const ph = S.ph, [A, B] = $$('.it', ph), st = $('.st', ph); await S.w(1000); S.a($('.jn', ph), [{transform:'none'}, {transform:'scale(.94)', offset:.4}, {transform:'none'}], {duration:240}); await S.w(220);
+    const a = S.c($('.av', B), ph), vs = $('.vs', A), t = S.c(vs.lastElementChild, ph), f = el('fish', ic(FISH, 2)), fp = S.c($('.p', B), ph), pl = S.c($('.pool', ph), ph); ph.appendChild(f);
+    S.a(f, [{transform:T(fp.x, fp.y)}, {transform:T((fp.x + pl.x) / 2, pl.y - 50, 1.4, -30), offset:.5}, {transform:T(pl.x, pl.y, .7, -60)}], {duration:640, easing:IO}).onfinish = () => { f.remove(); $('.pool span', ph).textContent = 24; };
+    const g = el('bigav', av(PP[0])); g.style.cssText = '--z:26px;z-index:14'; ph.appendChild(g); $('.av', B).style.visibility = 'hidden';
+    S.a(B, [{transform:'none', opacity:1}, {transform:`translateY(${A.offsetTop - B.offsetTop}px) scale(.94)`, opacity:0}], {duration:420, easing:'cubic-bezier(.5,0,.3,1)'});
+    S.a(g, [{transform:T(a.x, a.y)}, {transform:T((a.x + t.x) / 2 + 10, Math.min(a.y, t.y) - 18, 1.35), offset:.5}, {transform:T(t.x + 17, t.y)}], {duration:520, easing:IO}); await S.w(520); g.remove(); B.remove();
+    vs.insertAdjacentHTML('beforeend', av(PP[0])); $('.x small', A).textContent = 'Beto, Caju, Você, Ana'; S.a(A, [{transform:'scale(.95)'}, {transform:'scale(1.04)', offset:.5}, {transform:'none'}], {duration:420, easing:'ease-out'});
+    $('.ds', ph).textContent = 'Mesa afinada! Todo mundo pensou igual'; S.a($('.ds', ph), [{transform:'translateY(8px)', opacity:0}, {transform:'none', opacity:1}], {duration:320}); bits(S, $('.clip', ph), st.offsetWidth / 2, 90, 20, ['#3ddc84','#a5f3c4','#fff3d6'], 110); $('.jn', ph).remove(); }},
+p4: {lo:1, txt:`<p>Os peixes saem do cardume e chegam a cada pessoa, a barra baixa junto e as linhas trocam de lugar quando a ordem muda. O placar da Adedonha ganha a mesma troca de lugar.</p>`,
+  rows:[{p:PP[0], n:1, add:0}, {p:ME, n:2, add:1}, {p:PP[1], n:2, add:0}, {p:PP[2], n:3, add:1}],
+  init(ph){ ph.innerHTML = phone('Intervalo', 'próxima: rodada 3') + `<div class="bd"><div class="pbl"><span>Cardume</span><span class="lf">16 de 24</span></div><div class="pb"><i style="width:${16 / 24 * 100}%"></i></div><div class="ls">${this.rows.map(r => `<div class="it"><span class="vs">${av(r.p)}</span><span class="x"><b>${r.p.n}</b></span><span class="p f">${ic(FISH, 1.8)}<i style="font-style:normal">${r.n}</i></span></div>`).join('')}</div></div><div class="ft"><button class="nb">Corrigir anterior</button><button class="nb pri">Começar rodada 3</button></div>`; },
+  async run(S){ const ph = S.ph, ls = $('.ls', ph), it = $$('.it', ls); it.forEach((e, i) => S.a(e, [{opacity:0, transform:'translateY(16px) scale(.95)'}, {opacity:1, transform:'none'}], {duration:380, delay:i * 70, easing:SPR})); await S.w(1000);
+    const a = S.c($('.pb', ph), ph); let l = 16; await Promise.all(this.rows.map(async (r, i) => { if (!r.add) return; await S.w(i * 110); const p = $('.p', it[i]), b = S.c(p, ph), f = el('fish', ic(FISH, 2)); ph.appendChild(f); l--; $('.lf', ph).textContent = `${l} de 24`; $('.pb i', ph).style.width = l / 24 * 100 + '%';
+      S.a(f, [{transform:T(a.x, a.y, .7)}, {transform:T((a.x + b.x) / 2, a.y - 34, 1.5, 25), offset:.45}, {transform:T(b.x, b.y, .8, 80)}], {duration:680, easing:IO}); await S.w(680); f.remove(); $('.p i', it[i]).textContent = r.n + r.add; S.a(p, [{transform:'none'}, {transform:'scale(1.4)', offset:.4}, {transform:'none'}], {duration:360, easing:'ease-out'}); }));
+    await S.w(500); const y = it.map(e => e.offsetTop); ls.insertBefore(it[2], it[1]); it.forEach((e, i) => { const d = y[i] - e.offsetTop; if (d) S.a(e, [{transform:`translateY(${d}px)`, zIndex:i === 2 ? 3 : 1}, {transform:`translateY(${d / 2}px) scale(${i === 2 ? 1.05 : .97})`, zIndex:i === 2 ? 3 : 1, offset:.5}, {transform:'none', zIndex:1}], {duration:560, easing:IO}); }); }}
+};
+/* respostas do Fluxo conforme a mesa e o resultado escolhidos */
+function answers(){ const P = people(), n = P.length;
+  const W = C.flow ? (n > 4 ? ['Lasanha','Pizza','Pizza','Sushi','Pizza','Bolo','Pizza','Lasanha','Pizza','Pizza'] : ['Lasanha','Pizza','Pizza','Pizza']) : ['Lasanha','Sopa','Bolo','Pizza','Sushi','Feijão','Ovo','Açaí','Torta','Milho'].slice(0, n);
+  const m = new Map(); W.forEach((w, i) => m.has(w) ? m.get(w).ids.push(i) : m.set(w, {w, ids:[i]})); return {P, W, G:[...m.values()].sort((a, b) => b.ids.length - a.ids.length)}; }
+function chips(ph){ const st = $('.st', ph), {P, W} = answers(), n = P.length; $$('.chip', st).forEach(e => e.remove()); const cols = n > 4 ? 3 : 2, W0 = st.offsetWidth || 326, cw = (W0 - 16) / cols, rows = Math.ceil(n / cols), H = 236;
+  return P.map((p, i) => { const e = el('chip' + (n > 4 ? ' sm' : ''), av(p) + W[i]); st.appendChild(e); const r = Math.floor(i / cols), inR = Math.min(cols, n - r * cols), x = 8 + (cols - inR) * cw / 2 + (i % cols) * cw + (cw - e.offsetWidth) / 2 + (i % 2 ? 4 : -4), y = 18 + r * (H / rows) + (i % 3) * 7; e.style.transform = T(x, y); return {x, y}; }); }
+function hero(P, F){ return el('hero', `<small>O fluxo foi</small><div class="h">${[...F.w].map(c => `<i>${c}</i>`).join('')}</div><small>${F.ids.length} de ${P.length} pensaram igual</small><div class="avs">${F.ids.map(i => av(P[i])).join('')}</div>`); }
+function letters(S, h){ $$('.h i', h).forEach((l, i) => S.a(l, [{opacity:0, transform:`translateY(30px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-6px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:400, delay:60 + i * 55, easing:'ease-out'})); $$('small', h).forEach((e, i) => S.a(e, [{opacity:0}, {opacity:1}], {duration:300, delay:350 + i * 150})); $$('.av', h).forEach((e, i) => S.a(e, [{transform:'scale(0)'}, {transform:'scale(1.25)', offset:.6}, {transform:'none'}], {duration:340, delay:500 + i * 50})); }
+function gitem(g, P, F, force){ const ps = g.ids.map(i => P[i]); return item(ps, g.w, F ? 'no fluxo' : C.flow || force ? '+1 ' + ic(FISH, 1.8) : 'sem peixe', F ? 'flow' : '', F ? '' : C.flow || force ? 'f' : 'z'); }
+/* o palco encolhe e cada resposta pousa no seu grupo */
+async function land(S, ph, G, P, F){ const st = $('.st', ph), ls = $('.ls', ph); st.classList.add('s'); const old = $$('.chip', st).filter(e => e.style.visibility !== 'hidden').map(e => [e, S.c(e, ph)]);
+  const its = G.map(g => { const e = gitem(g, P, g === F); ls.appendChild(e); return e; }); old.forEach(([e]) => S.a(e, [{opacity: C.flow ? 1 : 0}, {opacity:0}], {duration:260}));
+  its.forEach((e, i) => S.a(e, [{opacity:0, transform:'translateY(-46px) scale(.8)'}, {opacity:1, transform:'translateY(4px) scale(1.02)', offset:.7}, {opacity:1, transform:'none'}], {duration:440, delay:120 + i * 70, easing:'ease-out'})); $('.ft', ph).innerHTML = '<button class="nb pri">Confirmar peixes</button>'; await S.w(600); }
+
+/* ---------- liga as telas ---------- */
+const live = {}, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function play(k){ const d = SC[k], o = live[k]; if (o.S){ o.S.dead = true; o.S.an.forEach(a => a.cancel()); } o.seen = true; d.init(o.ph); const S = o.S = scene(o.ph); return d.run(S).catch(e => { if (!(e instanceof Stop)) throw e; }); }
+$$('[data-s]').forEach(b => { const k = b.dataset.s, ph = el('ph' + (SC[k].lo ? ' lo' : '')), r = el('again', ic('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>') + 'Repetir', 'button'); r.dataset.k = k; b.append(ph, r); b.insertAdjacentHTML('beforeend', SC[k].txt); live[k] = {ph}; SC[k].init(ph); r.onclick = () => play(k); });
+const io = new IntersectionObserver(es => es.forEach(e => { const k = e.target.parentNode.dataset.s; if (e.isIntersecting && !live[k].seen && !still && !window.__manual) play(k); }), {threshold:.55});
+document.fonts.ready.then(() => Object.values(live).forEach(o => io.observe(o.ph)));
+window.__play = play; window.__c = C;
+const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+const CT = [['sch', [['light','Claro'],['dark','Escuro']], dark ? 'dark' : 'light'], ['n', [[4,'Mesa de 4'],[10,'Mesa de 10']], 4], ['flow', [[1,'Com fluxo'],[0,'Sem fluxo']], 1], ['sp', [[1,'Normal'],[.35,'Câmera lenta']], 1]];
+const set = (k, v) => { if (k === 'sch') document.documentElement.dataset.scheme = v; else { C[k] = +v; for (const s in live){ const o = live[s]; if (k === 'sp') continue; if (o.S){ o.S.dead = true; o.S.an.forEach(a => a.cancel()); o.S = null; } SC[s].init(o.ph); const r = o.ph.getBoundingClientRect(); if (o.seen && !still && r.bottom > 200 && r.top < innerHeight - 100) play(s); else o.seen = false; } } $$(`[data-c="${k}"] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); };
+$('#ctl').innerHTML = CT.map(([k, o]) => `<div class="seg" data-c="${k}">${o.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`).join('');
+$('#ctl').onclick = e => { const b = e.target.closest('button'); if (b) set(b.parentNode.dataset.c, b.dataset.v); };
+CT.forEach(([k, , v]) => { if (k === 'sch') set(k, v); else $$(`[data-c="${k}"] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); });
+
+const CMP = [
+ ['Botões de voto', 'Conexões: botão com cor e relevo, salto, onda, faíscas e selo no avatar de quem votou. Adedonha: caixa cinza que muda de cor num quadro, sem resposta ao toque.', ['voto-con','voto-stop']],
+ ['Entrada da resposta', 'Conexões: a carta chega virada e vira. Adedonha: a carta já entra aberta; da segunda em diante só cresce no lugar da antiga, que some de repente. Fluxo: tudo aparece quase junto.', ['resposta-con','vale-fluxo']],
+ ['Vale', 'Conexões: o carimbo cai, solta confete, sai, a moeda vai até o avatar e a carta voa para a lista. Adedonha: o carimbo cai e fica parado em cima da palavra até a próxima tela.', ['vale-con','vale-stop']],
+ ['Não vale', 'Conexões: tremida, risco na palavra e poeira. Adedonha: a palavra apaga, os pontos descem e a tela seguinte entra num corte.', ['naovale-con','naovale-stop']],
+ ['Respostas iguais e o fluxo', 'Conexões: os avatares se encontram, título letra a letra e moedas. Adedonha: a divisão dos pontos já é boa e fica. Fluxo: o momento mais importante do jogo é um texto que cresce.', ['igual-con','igual-stop','vale-fluxo']],
+ ['Sem fluxo', 'A tela aparece pronta, sem nenhum efeito.', ['naovale-fluxo']],
+ ['Passagem para a correção', 'STOP tem bom impacto, mas a “Hora da verdade” some por cima da tela nova. No Fluxo, a lousa apaga por cima da conferência, e o aviso “Edição” aparece no meio.', ['corrige-stop','sai-fluxo']],
+ ['Juntar respostas no Fluxo', 'A lista muda inteira entre um quadro e outro.', ['igual-fluxo']],
+ ['Placar', 'Conexões e Adedonha já têm a mesma entrada em cascata. No Fluxo os peixes não saem do cardume, e o cartão da rodada nova cai em cima de “Escreva aqui”.', ['placar-con','placar-stop','placar-fluxo','proxima-fluxo']]];
+const GN = {con:'Conexões', stop:'Adedonha', fluxo:'Segue o Fluxo'};
+$('#cmp').innerHTML = CMP.map(([t, d, l]) => `<div class="cmp"><h3>${t}</h3><p>${d}</p>${l.map(f => `<p style="margin:10px 0 4px;color:var(--tx);font-weight:700">${GN[f.split('-')[1]]}</p><div class="sc"><img loading="lazy" src="adedonha-fluxo-tiras/${f}.jpg" alt="Quadros: ${t}, ${GN[f.split('-')[1]]}"></div>`).join('')}</div>`).join('');
+}
+</script>
+</body>
+</html>
