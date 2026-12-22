@@ -27,6 +27,14 @@ Passos, em ordem:
    mortos pelos que responderem nos celulares. A lista precisa ser a MESMA em todos os aparelhos (dois só se acham com um
    servidor em comum), então nada de cada celular escolher a sua. **Mais servidores e escolha pelo que responde**: medir quais relays e servidores de ponte respondem rápido
    e preferir esses (guardar a lista boa no aparelho); ter servidores de reserva.
+   **Primeiro resultado real (dez/2026, celular do dono, Firefox no Android)**: encontro 8 de 10 (falharam `relay.guggero.org` e
+   `relay.masize.com`; das 10 reservas, 8 responderam), endereço público e ligação consigo mesmo funcionando, mas ponte 0 de 3. Só a
+   reserva `broker-cn.emqx.io` respondeu. A causa não ficou provada: um monitor público dava EMQX e HiveMQ no ar no mesmo dia, o que
+   aponta para o caminho entre aquele celular e eles (rede, DNS, bloqueador ou navegador), e o teste antigo não separava recusa de silêncio.
+   **Feito na v157**: o teste diz como cada ponte falhou e quantas vezes tentou, o registro anota a ponte que não abre (`mq-fail`) e quantas
+   estão abertas na sala, o aviso conta quando só um servidor extra responde, e o registro copiado não leva mais a chave da sala nem a partida.
+   Falta: decidir o quarto servidor da ponte (`broker-cn`, somado aos três), repetir o teste no mesmo celular com outra rede e outro navegador,
+   e só trocar servidor de encontro depois do resultado de outro celular.
 5. **Servidor TURN** (retransmissão do WebRTC): resolve de vez os pares que não fecham, sem a demora da ponte.
    Precisa de conta num serviço com plano gratuito (decisão do dono: qual serviço e onde guardar a chave).
 6. (O modo `passive` do Trystero serviria, mas o anfitrião só se anuncia a cada 60 s depois do começo: quem entra esperaria até
