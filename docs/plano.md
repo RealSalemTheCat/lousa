@@ -174,7 +174,7 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
    resposta; no Segue o Fluxo, juntar ou mover apagava os peixes ajustados à mão nas outras pessoas.
 3. **Feito.** Mockup com três opções: `mockups/juntar-mover.html`. O dono escolheu **pegar e soltar**, com a condição de o arraste funcionar por completo
    no celular dele (no primeiro mockup o navegador cancelava o arraste). Sem botão Organizar: são telas de ajuste e só o anfitrião mexe.
-4. Pôr a opção escolhida nos quatro jogos e no Telão, com "Desfazer" e "Separar" em todos.
+4. (Ordem: o Segue o Fluxo por último, depois da migração das classes dele na frente de harmonia do CSS.) Pôr a opção escolhida nos quatro jogos e no Telão, com "Desfazer" e "Separar" em todos.
    Cada jogo mantém a própria tela e o próprio visual; iguais ficam o gesto, o rodapé e as peças. No dedo, as peças usam `touch-action:none`
    e o app decide entre rolar e arrastar; com a rolagem do navegador ele cancela o arraste no meio (`pointercancel`).
 
