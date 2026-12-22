@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 156')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 157')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6886,7 +6886,7 @@ function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); s
    Navegadores de TV (webOS, Android TV, Google TV) costumam ter WebRTC capado ou não achar o celular na mesma rede.
    O telão só assiste, então basta um canal de ida e volta por um servidor público de mensagens.
    Tudo vai cifrado (AES-GCM) com uma chave da sala; o anfitrião manda por todos os servidores, a TV ouve de qualquer um. */
-const BROKERS = (() => { try{ const l = JSON.parse(localStorage.getItem('lousa.brokers') || 'null'); if (Array.isArray(l) && l.length) return l; }catch(_){} return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt']; })();
+const BROKERS = (() => { try{ const l = JSON.parse(localStorage.getItem('lousa.brokers') || 'null'); if (Array.isArray(l) && l.length) return l; }catch(_){} return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt']; })();
 const MQ_ROOT = 'lousa-tv1/';
 const relayOK = () => typeof WebSocket === 'function' && typeof TextEncoder === 'function' && typeof Uint8Array === 'function';
 const u8cat = list => { let n = 0; for (const x of list) n += x.length; const o = new Uint8Array(n); let i = 0; for (const x of list){ o.set(x, i); i += x.length; } return o; };
@@ -6898,7 +6898,7 @@ function mqPkt(h0, body){
 }
 /* cliente MQTT 3.1.1 mínimo: conectar, assinar, publicar (QoS 0), manter vivo e reconectar sozinho */
 function mqConn(url, h){
-  const c = {url, ok:false, dead:false, ws:null, fails:0, pid:1, buf:new Uint8Array(0)};
+  const c = {url, ok:false, dead:false, ws:null, fails:0, why:'', pid:1, buf:new Uint8Array(0)};
   const raw = b => { if (c.ws && c.ws.readyState === 1) try{ c.ws.send(b); }catch(_){} };
   const subPkt = t => { c.pid = (c.pid % 65000) + 1; return mqPkt(0x82, u8cat([new Uint8Array([c.pid >> 8, c.pid & 255]), u8str(MQ_ROOT + t), new Uint8Array([0])])); };
   c.sub = t => { if (c.ok) raw(subPkt(t)); };
@@ -6923,13 +6923,16 @@ function mqConn(url, h){
   }
   function open(){
     if (c.dead) return;
-    let ws; try{ ws = new WebSocket(url, 'mqtt'); }catch(_){ later(); return; }
+    let ws, opened = false, late = false; const t0 = Date.now(); try{ ws = new WebSocket(url, 'mqtt'); }catch(_){ c.why = 'bloqueado'; later(); return; }
     c.ws = ws; ws.binaryType = 'arraybuffer'; c.buf = new Uint8Array(0);
-    c.to = setTimeout(() => { try{ ws.close(); }catch(_){} }, 9000);
-    ws.onopen = () => ws.send(mqPkt(0x10, u8cat([new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 45]), u8str('lousa' + Math.random().toString(36).slice(2, 12))])));
+    c.to = setTimeout(() => { late = true; try{ ws.close(); }catch(_){} }, 9000);
+    ws.onopen = () => { opened = true; ws.send(mqPkt(0x10, u8cat([new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 45]), u8str('lousa' + Math.random().toString(36).slice(2, 12))]))); };
     ws.onmessage = e => { if (typeof e.data === 'string') return; c.buf = u8cat([c.buf, new Uint8Array(e.data)]); parse(); };
     ws.onerror = () => { try{ ws.close(); }catch(_){} };
-    ws.onclose = () => { clearTimeout(c.to); clearTimeout(c.pw); c.pw = 0; if (c.ws !== ws) return; c.ws = null; const was = c.ok; c.ok = false; if (was) nlog('mq-down', url); later(); };
+    ws.onclose = () => { clearTimeout(c.to); clearTimeout(c.pw); c.pw = 0; if (c.ws !== ws) return; c.ws = null; const was = c.ok; c.ok = false;
+      // diz em que ponto parou: recusado na hora e parado até o limite têm causas diferentes
+      if (was) nlog('mq-down', url); else { c.why = opened ? 'abriu e não respondeu' : late ? 'sem resposta' : 'não conectou'; h.fail && h.fail(c, Date.now() - t0); }
+      later(); };
   }
   function later(){ if (c.dead) return; clearTimeout(c.rt); c.rt = setTimeout(open, Math.min(20000, 500 * Math.pow(2, c.fails++))); }
   // sinal de vida: sem resposta ao ping em 8 s, a conexão está morta (wi-fi da TV caiu, celular dormiu) e abre outra
@@ -6963,7 +6966,7 @@ function relayOpen(key, u){
 /* vários servidores ao mesmo tempo: manda por todos, recebe de qualquer um, sem repetir; mensagens grandes vão em pedaços */
 function relayNew(onMsg, onUp){
   const R = {subs:new Set(), seen:[], parts:{}};
-  const hooks = {subs: () => R.subs, up: c => { nlog('mq-up', c.url); onUp && onUp(); }, msg: (t, b) => {
+  const hooks = {subs: () => R.subs, up: c => { nlog('mq-up', c.url); onUp && onUp(); }, fail: (c, ms) => { if (c.fails < 2 || c.fails % 10 === 0) nlog('mq-fail', c.url, c.why, ms + ' ms'); }, msg: (t, b) => {
     if (b.length < 7 || b[0] !== 7) return;
     const id = ((b[1] << 24) >>> 0) + (b[2] << 16) + (b[3] << 8) + b[4], i = b[5], n = b[6];
     if (R.seen.indexOf(id) >= 0) return;
@@ -8029,7 +8032,7 @@ function relayCfg(){
    Encontro = servidores que apresentam os celulares; ponte = servidores que levam a partida quando a ligação direta
    não fecha; direta = STUN (o endereço visto da internet) e uma ligação do aparelho com ele mesmo. Nenhum endereço IP é mostrado ou copiado */
 const NT = {on:false, run:0, t:0, rel:null, br:null, ice:null, loop:null, relX:null, brX:null};
-const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
+const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt'];
 const ntHost = u => u.replace(/^wss?:\/\//, '').replace(/\/.*$/, '');
 /* um servidor de encontro só vale se aceitar uma consulta e responder, não basta abrir a conexão */
 function ntRelay(u){
@@ -8047,7 +8050,7 @@ function ntRelay(u){
 function ntBroker(u){
   return new Promise(res => {
     const t0 = Date.now(), t = 'd/' + rndId(12); let end = false, up = 0, c = null;
-    const done = ok => { if (end) return; end = true; clearTimeout(to); setTimeout(() => c && c.close(), 0); res({u, ok, ms: Date.now() - t0, rt: ok ? Date.now() - up : 0, why: ok ? '' : up ? 'conectou e não devolveu a mensagem' : 'sem resposta'}); };
+    const done = ok => { if (end) return; end = true; clearTimeout(to); setTimeout(() => c && c.close(), 0); res({u, ok, ms: Date.now() - t0, rt: ok ? Date.now() - up : 0, why: ok ? '' : up ? 'conectou e não devolveu a mensagem' : c && c.ws && c.ws.readyState === 1 ? 'abriu e não respondeu' : c && c.fails ? `${c.why} (${c.fails} ${c.fails > 1 ? 'tentativas' : 'tentativa'})` : 'sem resposta'}); };
     const to = setTimeout(() => done(false), 8000);
     c = mqConn(u, {subs: () => [t], up: k => { up = Date.now(); k.pub(t, new Uint8Array([1])); }, msg: () => done(true)});
   });
@@ -8103,7 +8106,7 @@ function ntVerdict(){
   const R = ntOk(NT.rel).length, B = ntOk(NT.br).length, dir = NT.ice.pub && !NT.ice.vary && NT.loop.ok;
   if (!R && !B) return {k:'none', c:'bad', t:'Esta rede bloqueia a sala', d:'Troque o Wi-Fi pelos dados do celular, ou o contrário.'};
   if (!R) return {k:'bridge-only', c:'mid', t:'Só entra pela ponte', d:'Esta rede não alcança os servidores de encontro. Funciona, com um pouco mais de atraso.'};
-  if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.'};
+  if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.' + (ntOk(NT.brX).length ? ' Um servidor extra da ponte respondeu, mas o jogo ainda não o usa.' : '')};
   if (!dir) return {k:'hard-direct', c:'mid', t:'Ligação direta difícil', d:'Com alguns celulares ela não fecha, e a sala usa a ponte.'};
   return {k:'ok', c:'ok', t:'Rede boa para jogar', d:'Todos os caminhos respondem.'};
 }
@@ -8145,6 +8148,8 @@ function netLogTxt(){
     'Encontro', srv(NT.rel), 'Ponte', srv(NT.br),
     `Endereço: ${I ? `${I.pub ? 'público em ' + I.ms + ' ms' : 'sem público'}${I.vary ? ', porta varia' : ''} · locais ${I.host} (escondidos ${I.mdns}, IPv6 ${I.v6})` : '?'}`, `Ligação consigo mesmo: ${NT.loop ? NT.loop.ok ? NT.loop.ms + ' ms' : 'não fechou' : '?'}`);
   if (NT.relX) out.push('Encontro (reserva)', srv(NT.relX), 'Ponte (reserva)', srv(NT.brX));
+  // a ponte que a sala mantém aberta, à parte das conexões do teste
+  const R = TVR.R || TVC.R; if (R) out.push(`Ponte aberta agora: ${R.cs.filter(c => c.ok).length} de ${R.cs.length}`);
   if (NET.role) out.push(`Sala: ${NET.role === 'host' ? 'anfitrião' : 'convidado'} · ` + (NET.role === 'host' ? [...NET.peers.values()].filter(p => p.card).map((p, i) => `${p.tv ? 'telão' : 'jogador ' + (i + 1)} ${p.open ? p.relay ? 'ponte' : 'direto' : 'fora'}`).join(', ') || 'sozinho' : netWay(myId())));
   return out.concat('Registro', NLOG.map(l => l.join(' '))).join('\n');
 }
@@ -12138,7 +12143,8 @@ armBack();
 // voltou depois de fechar sem querer: retoma a sala (só no modo com internet)
 setTimeout(() => {
   let ss = null; try{ ss = JSON.parse(localStorage.getItem(SESS) || 'null'); }catch(_){}
-  nlog('boot', JSON.stringify(ss), !!NET.role, NV.mode, onlineOK());
+  // só o necessário: a sessão guarda a chave da ponte, nomes e a partida, e o registro é feito para ser copiado
+  nlog('boot', ss ? `${ss.role} ${ss.code} há ${Math.round((Date.now() - ss.t) / 1000)} s` : 'sem sessão', !!NET.role, NV.mode, onlineOK());
   if (!ss || TV.on || NET.role || NV.mode === 'joinOn' || TV.auto || Date.now() - ss.t > 3 * 3600e3 || !onlineOK() || !ss.code) return;
   if (ss.role === 'host'){ createRoomOnline(ss); return; }
   const base = ss.retry || Date.now(); NV.resume = {code: ss.code, base, until: base + 600000};
