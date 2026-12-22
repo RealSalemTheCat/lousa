@@ -20,6 +20,7 @@ run picker.js
 run vitrine.js
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
+run con-pontos.js
 run transitions.js
 run layers.js
 GRADE=1 run tv.js all
