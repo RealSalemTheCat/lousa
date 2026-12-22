@@ -1266,13 +1266,12 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 @keyframes vring{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.8);opacity:0}}
 
 .vmem.g{background:color-mix(in srgb,#ffcf3f 20%,var(--panel2));color:color-mix(in srgb,#e0a800 75%,var(--tx))}
-.vpc{font:700 13px var(--uif);color:var(--tx2);margin-top:-6px}.v-split.live .vpc{animation:fadein .35s calc(2.75s + var(--el,0s)) both}
+.vpc{font:700 13px var(--uif);color:var(--tx2);margin-top:-6px}
 .vsa{position:relative;display:inline-flex;margin-left:-8px;transition:margin .35s cubic-bezier(.2,1.4,.4,1)}.vsa:first-child{margin-left:0}
 .vstack.spread .vsa:first-child{margin-left:0}
 .vsa .mav{margin-left:0!important}.vsa.got .mav{animation:vgot .35s cubic-bezier(.2,1.8,.4,1)}@keyframes vgot{50%{transform:scale(1.3)}}
 
 
-.vcoin{position:fixed;border-radius:50%;z-index:120;pointer-events:none}
 .v-zero.still .vpts,.v-zero .vpts.end{transform:scale(.82)}
 .v-zero .vpts.end{animation:vshrink .55s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes vshrink{0%{transform:scale(1.35)}60%{transform:scale(.72)}100%{transform:scale(.82)}}
@@ -1328,9 +1327,9 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .vstack.sp.spread{padding-bottom:14px}
 .vstack.sp.spread .vsa.rs{margin-left:0}
 .vbadge{position:absolute;left:50%;top:100%;right:auto;margin-top:3px;transform:translateX(-50%);font:800 10.5px var(--uif);color:#0b2a17;background:#57e389;border-radius:99px;padding:0 5px;white-space:nowrap}
-.vbadge.pop{animation:vbadge2 .4s cubic-bezier(.2,1.8,.4,1) both}@keyframes vbadge2{from{transform:translateX(-50%) scale(0)}}
+.live .vbadge{animation:vbadge2 .4s cubic-bezier(.2,1.8,.4,1) calc(var(--bd,0ms) + var(--el,0s)) both}
+@keyframes vbadge2{from{transform:translateX(-50%) scale(0)}}
 .vstack.spread .vsa{margin-left:8px}
-.vcoin{width:18px;height:18px;margin:-9px;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 0 3.5px #f2b42c,0 4px 10px -4px rgba(0,0,0,.6)}
 .gsrow{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
 .gsrow.me{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}.gsrow .gsn{width:26px;font-weight:800;color:var(--tx3)}.gsrow .mav{width:28px;height:28px}
 .gsrow .gsname{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsrow .gspts{font-weight:800;font-variant-numeric:tabular-nums}
@@ -2915,7 +2914,6 @@ body.rsink #rsBanner{opacity:.14}
   --panel:#1b1c24;--panel2:#23242e;--line:rgba(255,255,255,.12);--tx:#f4f4f7;--tx2:rgba(244,244,247,.72);--tx3:rgba(244,244,247,.5)}
 .tvstp .vtcard{width:100%;min-height:400px}
 .tvstp .vnear{display:none}
-.tvstp .vcoin{position:absolute}
 .tvsv-r{font-size:1.3em;display:flex;flex-direction:column;gap:1.1em;min-width:22em;width:26em;max-width:34vw;align-self:stretch;justify-content:center}
 .tvsv.port .tvsv-r{font-size:1.12em;gap:.6em;width:90%;height:calc(var(--sth) * .45 - 1.6em);max-width:none;align-self:center;min-width:0}
 .tvsv-votes{display:flex;flex-direction:column;gap:.7em}
@@ -3810,8 +3808,8 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-cd{position:relative;perspective:900px}
 /* altura única: a carta não cresce quando os pontos se dividem nem de uma resposta para outra */
 .adx-cd .vtcard{min-height:clamp(234px,calc(100svh - 420px),264px);padding:34px 14px 14px;gap:8px;border-radius:18px;border-color:var(--line2);animation:none}
-.adx-cd .vtcard.vg{padding-top:50px;min-height:272px}
-.adx-cd .vtcard.v2{min-height:clamp(296px,calc(100svh - 380px),326px)}
+.adx-cd .vtcard.vg{padding-top:60px;min-height:284px}
+.adx-cd .vtcard.v2{min-height:clamp(306px,calc(100svh - 370px),338px)}
 .adx-cd .vtcard .vin{width:100%}
 .adx-tip{margin-top:12px}
 .adx-cd .vtcard.live{animation:vthud .35s calc(.22s + var(--el,0s))}
@@ -3837,6 +3835,16 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 /* o risco aparece embaixo do carimbo, não antes dele */
 .vtcard.v-no.live .vin > .vans{animation:vdimfix 1.5s calc(.25s + var(--el,0s)) both,adxstrike .2s calc(.5s + var(--el,0s)) backwards}
 @keyframes adxstrike{from{color:var(--tx);text-decoration-color:transparent}}
+/* pontos rachados entre iguais: o número inteiro sai, a moeda (adx-pie) ocupa o lugar e o valor de cada um entra no fim */
+.vsp{display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
+.vsp0,.vsp1{grid-area:1/1;display:flex;align-items:baseline;gap:4px}
+.vsp0{color:var(--tx)}.vsp1{color:var(--g)}
+.vspn{font:inherit}
+.live .vsp0{animation:vspout .16s ease-in calc(1.4s + var(--el,0s)) forwards}
+.live .vsp1{animation:vspin .42s cubic-bezier(.2,1.6,.4,1) calc(var(--t1) + var(--el,0s)) both}
+.live .vsp + .vpc{animation:fadein .3s calc(var(--t1) + var(--el,0s)) both}
+@keyframes vspout{to{opacity:0;transform:scale(.5)}}
+@keyframes vspin{from{opacity:0;transform:scale(.4)}}
 /* barra dos votos: Vale cresce da esquerda, Não vale da direita */
 .adx-tl{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:28px}
 .adx-tl.off{visibility:hidden}
@@ -3872,6 +3880,8 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-pip{padding:.2em .45em;border-radius:.6em;background:#3ddc84;color:#0c2a19;font-family:var(--uif);font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .adx-loss{font-family:var(--uif);font-weight:800;line-height:1;color:#ff5d6c;white-space:nowrap;-webkit-text-stroke:.12em var(--panel);paint-order:stroke fill}
 .adx-coin{border-radius:50%;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 .22em #f2b42c,0 4px 10px -4px rgba(0,0,0,.6)}
+.adx-pie{position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(160deg,#ffe486,#ffc53d 70%);box-shadow:inset 0 0 0 .22em #f2b42c}
+.adx-pn{font-family:'Bricolage Grotesque',var(--uif);font-weight:800;line-height:1;color:#3a2205}
 .adx-shard{border-radius:2px;background:#ff7a86}
 .adx-bit{border-radius:2px}
 .adx-wave{border-radius:16px;border:3px solid #3ddc84}.adx-wave.no{border-color:#ff5d6c}
