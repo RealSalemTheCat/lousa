@@ -72,11 +72,12 @@ sobra abaixo da lista dos 10 pares, que nunca é empurrada para fora. Abrir e fe
 leva o cartão de uma altura à outra sem salto (`cxKbMove`). `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
 e falha com ESPACO, CORTA e SALA. Falta conferir num Android e num iPhone de verdade.
 
-### Pontos cortados no match (feito na v147, falta conferir no aparelho)
+### Pontos cortados no match (feito na v147, conferido no aparelho)
 
 As moedas passavam até 22 px acima do palco e sumiam; os avatares voltando para a fila também eram cortados. O palco
 (`.cxstage`) não recorta mais: só a camada `.cxclip` (confete, clarão, poeira, carimbo, título e leque) recorta.
 `tests/con-pontos.js` entrou no `run-all.sh` (mesas de 2 e 10, Vale, Encontro e Leque) e o `tv-con-anim.js` mede o mesmo na TV.
+Na v150, a etiqueta "MATCH!" da primeira resposta da lista "Já saíram" do Telão também deixou de ser cortada (o mesmo teste confere).
 
 ## 3. Tela preta depois de abrir a Sala no meio do Conexões
 
@@ -90,15 +91,29 @@ Falta saber: em que fase estava (sorteio, escrita, revelação), se era anfitri�
 se a TV estava ligada, e um print. Suspeitas: `body.covered` sem a tela do modo por cima; altura da tela do
 modo presa num valor do teclado (`fitVVNow` só ajusta `#app` quando o modo está fechado).
 
-## 4. Adedonha com o mesmo polimento do Conexões
+## 4. Adedonha e Segue o Fluxo no nível do Conexões
 
-O Conexões tem palco próprio com carta, carimbos, match em leque, voo para a lista e trocas por morph.
-A Adedonha tem momentos mais secos. Passos:
-1. Gravar tiras de quadros de cada momento da Adedonha (sorteio, escrita, STOP, votação, placar, fim) e do
-   equivalente no Conexões, lado a lado.
-2. Listar o que falta em cada momento (entrada com mola, morph entre fases, impacto do resultado, fim de rodada).
-3. Mockup com as propostas para o dono escolher, depois implementar.
-4. Mesmo exercício depois para Segue o Fluxo e Rabisco.
+Pedido do dono (dez/2026): botões Vale / Não vale, entradas, transições entre fases e efeitos de resultado com o mesmo
+acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo para a lista e trocas por morph.
+
+1. **Feito.** Tiras de quadros dos mesmos momentos nos três jogos: `node tests/tiras.js [con|stop|fluxo|all]`
+   (`tests/out/tira-<momento>-<jogo>.png`).
+2. **Feito.** Diferenças encontradas:
+   - **Botões de voto**: na Adedonha são caixas cinza que mudam de cor num quadro só; no Conexões têm cor, relevo, salto,
+     onda, faíscas e selo no avatar de quem votou.
+   - **Entrada da resposta**: na Adedonha a carta entra aberta e a anterior some de repente; no Conexões chega virada e vira.
+   - **Vale / Não vale**: na Adedonha o carimbo fica parado sobre a palavra até a próxima tela; no Conexões ele sai, a moeda
+     vai ao avatar e a carta voa para "Já saíram".
+   - **Resultado no Fluxo**: a revelação do fluxo é um texto que cresce, e "Sem fluxo!" aparece pronto, sem efeito.
+   - **Passagens com texto sobre texto**: "Hora da verdade" some por cima da votação; a lousa apaga por cima da conferência
+     do Fluxo (e o aviso "Edição" aparece no meio); o cartão "Rodada N" cai em cima de "Escreva aqui".
+   - **Juntar respostas no Fluxo**: a lista muda inteira num quadro só.
+   - **Intervalo do Fluxo**: os peixes não saem do cardume. As linhas do placar não trocam de lugar em nenhum dos dois jogos.
+   - Já está bom e fica: o efeito do STOP, o sorteio da letra, a divisão dos pontos das iguais, bônus e "Já usada", pódio.
+3. **Feito.** O dono escolheu a Adedonha A ("palco com a lista") e o Fluxo A ("correnteza"), com perda de pontos animada, sons,
+   bolhas no lugar do confete, revisão das classes e mesas de qualquer tamanho. Mockup: `mockups/adedonha-fluxo.html`.
+4. **Feito na v151 (falta conferir no aparelho).** Celular e Telão, nos dois temas, com mesas de 2, 5, 11 e 16.
+5. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, falta conferir no aparelho)
 

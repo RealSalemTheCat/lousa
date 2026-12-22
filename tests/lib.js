@@ -48,7 +48,7 @@ const PTS_JS = `(() => {
   const clipBy = e => { const l = []; for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') l.push(p); return l; };
   const tick = () => {
     if (!R.on) return;
-    document.querySelectorAll('.cxo .pip,.cxcoin,.cxfan .p2').forEach(e => {
+    document.querySelectorAll('.cxo .pip,.cxcoin,.cxfan .p2,.tvcxp .cxg:first-child .mtag').forEach(e => {
       if (vis(e) < .15) return; const r = e.getBoundingClientRect(); if (r.width < 4) return;
       const k = e.classList[0]; R.seen[k] = (R.seen[k] || 0) + 1;
       const n = p => Math.max(p.top - r.top, r.bottom - p.bottom, p.left - r.left, r.right - p.right);

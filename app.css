@@ -1206,21 +1206,9 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .vtcard.ok{border-color:#57e389;box-shadow:0 0 0 1px #57e389,0 10px 30px -12px #57e389}
 .vtcard.no{border-color:#ff6b6b;box-shadow:0 0 0 1px #ff6b6b,0 10px 30px -12px #ff6b6b}
 .vtcard.no .vans{text-decoration:line-through;text-decoration-thickness:3px;color:var(--tx3)}
-.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
-.vbtns.shut .vbig{opacity:.4;transition:opacity .3s}.vbtns.shut .vbig.on{opacity:.75}
-.vbig{height:96px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--panel2);border:1px solid var(--line);font:800 16px var(--uif);color:var(--tx);position:relative}
-.vbig svg{width:28px;height:28px}.vbig i{position:absolute;right:12px;top:10px;font:800 13px var(--uif);font-style:normal;color:var(--tx3);font-variant-numeric:tabular-nums}
-.vbig.ok svg{color:var(--g)}.vbig.no svg{color:var(--r)}
-.vbig.ok.on{background:#57e389;border-color:#57e389;color:#0d2a17}.vbig.ok.on svg,.vbig.ok.on i{color:#0d2a17}
-.vbig.no.on{background:#ff6b6b;border-color:#ff6b6b;color:#2a0d0d}.vbig.no.on svg,.vbig.no.on i{color:#2a0d0d}
-.vwait{height:96px;display:grid;place-items:center;border-radius:20px;border:1px dashed var(--line2);color:var(--tx2);font:600 15px var(--uif);flex:none}
-.vstat{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 13px var(--uif);color:var(--tx3);min-height:30px}
-.vstat em{font-style:normal;color:var(--y)}
-.vavs > span.away{opacity:.3;filter:grayscale(1)}
 .vnear{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:2px}
 .lk.near{background:color-mix(in srgb,#ffb020 20%,var(--panel2));color:color-mix(in srgb,#e08a00 75%,var(--tx))}
 .vtcard.copy .vans{opacity:.9}
-.vavs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.vavs > span{opacity:.3;transition:opacity .25s}.vavs > span.on{opacity:1}.vavs .mav{width:24px;height:24px;font-size:10px}
 /* ---- votação: carimbo grande, brilho, zerada e bônus ---- */
 .vtcard{padding:62px 18px 24px;min-height:262px}
 .vtcard.late:not(.live){animation-delay:.34s}
@@ -1233,12 +1221,12 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .vtcard.v-no.live .vin > :not(.vpts){animation:vdim .5s calc(.25s + var(--el,0s)) both}
 @keyframes vdim{from{filter:none}to{filter:brightness(.45) grayscale(.6)}}
 .vtcard.v-zero.live .vin{animation:vdimfix 1.4s calc(.35s + var(--el,0s)) both}
-@keyframes vdimfix{0%,55%{filter:brightness(.45) grayscale(.6)}100%{filter:none}}
+@keyframes vdimfix{0%{opacity:1}12%,55%{opacity:.4}100%{opacity:1}}
 .vtcard.live .vin > *:not(.vmem):not(.vpc):not(.vpts){animation:none}
 .vtcard.live{animation:tilein .45s cubic-bezier(.3,1.5,.5,1) both,vthud .35s calc(.22s + var(--el,0s))}
 @keyframes vthud{40%{transform:scale(.97)}}
 .vst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:100% 0;z-index:3;pointer-events:none}
-.vst b{display:block;font:800 clamp(34px,11.5vw,50px)/1.1 'Bricolage Grotesque',var(--uif);padding:4px 18px;border:6px solid;border-radius:14px;transform:rotate(-12deg);text-transform:uppercase;background:rgba(14,14,15,.6);white-space:nowrap}
+.vst b{display:block;font:800 clamp(34px,11.5vw,50px)/1.1 'Bricolage Grotesque',var(--uif);padding:4px 18px;border:6px solid;border-radius:14px;transform:rotate(-12deg);text-transform:uppercase;background:color-mix(in srgb,var(--panel2) 80%,transparent);white-space:nowrap}
 .vst.small b{font-size:clamp(24px,8vw,34px);border-width:5px}
 .vst.ok b,.vst.split b{color:var(--g);border-color:#57e389}.vst.no b,.vst.zero b{color:var(--r);border-color:#ff6b6b}.vst.gold b{color:var(--y);border-color:#ffcf3f}
 .vst.corner b{font-size:clamp(28px,9vw,40px);box-shadow:0 10px 18px -8px rgba(0,0,0,.6)}
@@ -1405,7 +1393,10 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .sfx-truth b{font:800 clamp(38px,12vw,58px)/1 'Bricolage Grotesque',var(--uif);text-align:center;background:linear-gradient(90deg,#ffad2a,#fff3d6,#ffad2a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sfxpop .6s .7s cubic-bezier(.2,1.5,.4,1) both,cergold 2.4s 1.3s linear infinite}
 @keyframes sfxpop{from{opacity:0;transform:scale(.6)}}
 .sfx-truth span{font:700 13px var(--uif);letter-spacing:.18em;text-transform:uppercase;color:#b6b1a8;animation:fadein .35s .95s both;max-width:86vw;text-align:center}
-.stopfx.out.truth{transition-duration:.45s}
+.stopfx.out.truth{transition-duration:.36s;transition-delay:.14s}
+/* o texto some antes do fundo: a votação não aparece por baixo dele */
+.stopfx.out .sfx-truth b,.stopfx.out .sfx-truth span{animation:sfxgone .14s ease-in forwards}
+@keyframes sfxgone{to{opacity:0}}
 .stopfx.out .sfx-fan{transition:transform .45s cubic-bezier(.5,0,.7,.4),opacity .45s;transform:translateY(-40px) scale(1.3);opacity:0}
 /* ---- fim de jogo: pódio ---- */
 .cer{position:relative;margin:0 -4px}
@@ -1604,20 +1595,7 @@ body.inmode .timer svg{animation:none}body.inmode .trim .fg{transition:none}
 @keyframes edgep{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 
 /* Segue o Fluxo: conferência com destaque da resposta do fluxo, grupos com o resultado à direita */
-.fhero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:18px 16px 14px;border-radius:22px;background:linear-gradient(165deg,color-mix(in srgb,#3fb6ff 16%,var(--panel2)),var(--panel2) 70%);border:1px solid color-mix(in srgb,#3fb6ff 30%,var(--line))}
-.fhero.ok{background:linear-gradient(165deg,color-mix(in srgb,#57e389 20%,var(--panel2)),var(--panel2) 70%);border-color:color-mix(in srgb,#57e389 45%,transparent)}
-.fhero > *{position:relative}
-.fhero small{font:800 11.5px var(--uif);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
-.fhero .fh-w{font:800 clamp(30px,10vw,46px)/1.05 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere;max-width:100%}
-.fhero.ok .fh-w{color:var(--g)}
-.fhero .fh-n{color:var(--tx2);font-size:14px;line-height:1.4;max-width:34ch}.fhero .fh-n b{color:var(--tx)}
-.fh-av{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:6px}.fh-av i{display:block}
-.fh-pool{display:flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.25);font-size:12.5px;color:var(--tx2)}.fh-pool svg{width:17px;height:17px;color:var(--b);flex:none}.fh-pool b{color:var(--tx)}
-/* onda sem emenda: o desenho tem duas voltas iguais e anda meia largura (nunca aparece a ponta cortada) */
-.fh-wave{position:absolute !important;left:0;bottom:0;width:200%;height:46px;opacity:.5;pointer-events:none;animation:wflow 9s linear infinite}
 @keyframes wflow{to{transform:translateX(-50%)}}
-.fh-wave path{fill:color-mix(in srgb,#3fb6ff 16%,transparent)}.fh-wave path + path{fill:color-mix(in srgb,#3fb6ff 10%,transparent)}
-.fhero.ok .fh-wave path{fill:color-mix(in srgb,#57e389 16%,transparent)}.fhero.ok .fh-wave path + path{fill:color-mix(in srgb,#57e389 10%,transparent)}
 .sec-t small{margin-left:6px;color:var(--tx3);font-weight:700}
 .sec-t .lnk{float:right;text-transform:none;letter-spacing:0;font-size:13px}
 .ghd{display:flex;align-items:flex-start;gap:10px}.ghd .glab{flex:1;min-width:0;padding-right:0}
@@ -1628,17 +1606,8 @@ body.inmode .timer svg{animation:none}body.inmode .trim .fg{transition:none}
 .gp .fs.ov{box-shadow:0 0 0 1.5px currentColor;border-radius:99px;padding:0 4px}
 .fgot{font-style:normal;font:800 13px var(--uif);color:var(--b);margin-right:2px;animation:fgot .5s cubic-bezier(.2,1.8,.4,1) var(--d,0ms) backwards}
 @keyframes fgot{from{opacity:0;transform:translateY(8px) scale(.5)}}
-.fpool{width:100%;max-width:300px;margin-top:0}
+.fpool{flex:none;width:100%;max-width:300px;margin-top:0}
 /* entrada: só quando a tela é nova (atualizações da mesma tela não reanimam) */
-.mode:not(.same) .fhero{animation:fhin .6s cubic-bezier(.25,1.4,.5,1) backwards}
-.mode:not(.same) .fhero .fh-w{animation:fhword .7s cubic-bezier(.2,1.6,.4,1) .25s backwards}
-.mode:not(.same) .fh-av i{animation:tilein .45s cubic-bezier(.3,1.5,.5,1) var(--d) backwards}
-.mode:not(.same) .fh-wave{animation:wflow 9s linear infinite,fhrise 1.2s cubic-bezier(.3,.8,.4,1) backwards}
-.mode:not(.same) .groups .grp{animation:grpin .45s cubic-bezier(.25,1.3,.5,1) var(--d,0ms) backwards}
-@keyframes fhin{from{opacity:0;transform:translateY(16px) scale(.94)}}
-@keyframes fhword{from{opacity:0;transform:scale(.4)}}
-@keyframes fhrise{from{bottom:-30px}}
-@keyframes grpin{from{opacity:0;transform:translateY(14px)}}
 /* centralizado sem cortar o topo quando o conteúdo é mais alto que a tela */
 .mcenter{justify-content:flex-start}.mcenter > :first-child{margin-top:auto}.mcenter > :last-child{margin-bottom:auto}
 
@@ -2059,20 +2028,6 @@ body.tv .toast{z-index:85}
 @keyframes tvswim{50%{transform:translate(.3em,-.25em)}}
 @keyframes tvswimr{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translate(.3em,.25em)}}
 .sc-judge{gap:1.6em}
-.tvf-hero{position:relative;overflow:hidden;min-width:min(44em,80vw);padding:1.6em 3em 3em;border-radius:1.8em;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 35%,#15141c),#15141c);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);display:flex;flex-direction:column;align-items:center;gap:.5em;animation:tvdeal .8s var(--spring) both}
-.tvf-hero.none{background:linear-gradient(160deg,#3a2430,#15141c);border-color:rgba(255,93,108,.4)}
-.tvf-hero small{font-size:1.3em;color:rgba(244,241,234,.7)}
-.tvf-w{font:800 5.4em/1 'Bricolage Grotesque',var(--uif);animation:tvslam .7s .25s cubic-bezier(.2,1.6,.4,1) both;overflow-wrap:anywhere}
-.tvf-hero > span{font-size:1.4em}.tvf-hero > span b{color:var(--a)}
-.tvf-av{display:flex;gap:.3em;margin-top:.3em}.tvf-av i{animation:tvpop .5s var(--spring) both;animation-delay:calc(.7s + var(--i) * 80ms)}
-.tvf-wave{position:absolute;left:0;bottom:0;width:200%;height:2.6em;pointer-events:none;animation:wflow 12s linear infinite}
-.tvf-wave path{fill:color-mix(in srgb,var(--a) 30%,transparent)}
-.tvf-wave path + path{fill:color-mix(in srgb,var(--a) 18%,transparent)}
-.tvf-groups{display:flex;flex-wrap:wrap;gap:.9em;justify-content:center;max-width:90em}
-.tvf-g{display:flex;align-items:center;gap:.7em;padding:.6em 1em;border-radius:1em;background:var(--panel);border:1px solid var(--line);font-size:1.2em;animation:tvpop .55s var(--spring) both;animation-delay:calc(1s + var(--i) * 100ms)}
-.tvf-g > b{font:800 1.3em/1.1 'Bricolage Grotesque',var(--uif)}
-.tvf-gav{display:flex}.tvf-gav .tv-av{width:1.8em;height:1.8em;margin-left:-.35em}
-.tvf-fish{font-style:normal;font-weight:800;display:inline-flex;align-items:center;gap:.2em;color:var(--a2)}.tvf-fish svg{width:1.2em;height:1.2em}
 /* Conexões */
 .tvx-die{display:inline-flex;align-items:center;gap:.45em;padding:.3em .8em .3em .3em;border-radius:.7em;background:var(--c);color:#141416;font:800 1em/1.1 var(--uif);white-space:nowrap;box-shadow:inset 0 -.15em 0 rgba(0,0,0,.18)}
 .tvx-die i{width:1.6em;height:1.6em;border-radius:.45em;padding:.1em;display:grid;place-items:center}
@@ -2139,7 +2094,7 @@ body.tv .toast{z-index:85}
 /* interlúdio, cartão de rodada, festa, pausa */
 .mcenter .stab{text-align:left}
 .rcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 30px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);animation:land .6s cubic-bezier(.2,1.6,.4,1)}
-.rcard span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}.rcard b{font:800 44px/1 'Bricolage Grotesque',var(--uif)}
+.rcard > span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}.rcard b{font:800 44px/1 'Bricolage Grotesque',var(--uif)}
 .rcard i{font-style:normal;display:flex;align-items:center;gap:6px;color:var(--tx2);font-size:14px;margin-top:6px}.rcard i svg{width:18px;height:18px;color:var(--b)}
 .rflash{position:fixed;left:50%;top:42%;z-index:96;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;padding:20px 36px;border-radius:26px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh2);pointer-events:none;animation:rflash 1.7s cubic-bezier(.3,1.4,.5,1) forwards}
 .rflash span{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}.rflash b{font:800 64px/1 'Bricolage Grotesque',var(--uif);color:var(--acc-tx)}
@@ -2927,7 +2882,8 @@ body.rsink #rsBanner{opacity:.14}
 .tvcxp .cxstage{grid-column:1;grid-row:2;margin:0;width:560px;height:400px;align-self:start}
 .tvcxr{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-width:0;min-height:0;height:400px}
 .tvcxp .cxlh{padding:0 6px 10px;justify-content:space-between}
-.tvcxp .cxlist{flex:1;min-height:0;padding:0 0 0;display:flex;flex-direction:column;gap:9px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+/* a lista recorta (as antigas esmaecem embaixo): a folga em cima e dos lados, devolvida na margem, deixa a etiqueta MATCH! e o brilho inteiros sem mudar o lugar dos cartões */
+.tvcxp .cxlist{flex:1;min-height:0;padding:20px 14px 0;margin:-20px -14px 0;display:flex;flex-direction:column;gap:9px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 .tvcxp .cxlist .empty{padding:20px 0}
 .tvcxp .cxg{padding:10px 14px}
 #tv.stripsm .tv-strip{opacity:.9}
@@ -2948,23 +2904,21 @@ body.rsink #rsBanner{opacity:.14}
 .tvstp .vnear{display:none}
 .tvstp .vcoin{position:absolute}
 .tvsv-r{font-size:1.3em;display:flex;flex-direction:column;gap:1.1em;min-width:22em;width:26em;max-width:34vw;align-self:stretch;justify-content:center}
-.tvsv.port .tvsv-r{width:90%;max-width:none;align-self:center;min-width:0}
+.tvsv.port .tvsv-r{font-size:1.12em;gap:.6em;width:90%;height:calc(var(--sth) * .45 - 1.6em);max-width:none;align-self:center;min-width:0}
 .tvsv-votes{display:flex;flex-direction:column;gap:.7em}
 .tvsv-v{display:flex;align-items:center;gap:.7em;min-height:2.6em}
 .tvsv-n{min-width:2em;height:2em;padding:0 .4em;border-radius:99px;display:grid;place-items:center;font:800 1.4em/1 'Bricolage Grotesque',var(--uif);color:#fff}
 .tvsv-v.ok .tvsv-n{background:#1fa463}.tvsv-v.no .tvsv-n{background:#e0404f}
-.tvsv-av{display:flex;flex-wrap:wrap}.tvsv-av .tv-av{width:2em;height:2em;margin-left:-.4em}
-.tvsv-v small{margin-left:auto;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.06em;font-size:.8em}
+.tvsv-av{display:flex;flex:1;min-width:0}.tvsv-av .tv-av{width:2em;height:2em;margin-left:max(-1.4em,min(-.4em,calc((100% - 2em) / (var(--n) - 1) - 2em)));flex:none}.tvsv-av .tv-av:first-child{margin-left:-.4em}
+.tvsv-v small{margin-left:auto;flex:none;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.06em;font-size:.8em}
 .tvsv-note{font-weight:700;opacity:.8;font-size:1.1em}
 .tvsv-hl{display:flex;justify-content:space-between;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.08em;font-size:.8em;padding:0 .3em}
-.tvsv-hist{display:flex;flex-direction:column;gap:.45em;height:15em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
-.tvsv-hist:empty{display:none}
+.tvsv-hist{display:flex;flex-direction:column;gap:.45em;flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .tvsv-hist span{display:flex;align-items:center;gap:.6em;padding:.35em .9em .35em .35em;border-radius:99px;background:rgba(255,255,255,.08);flex:none}
 .tvsv-hist span i{font-style:normal;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tvsv-hist span b{margin-left:auto;font:800 1.1em/1 'Bricolage Grotesque',var(--uif)}
 .tvsv-hist span.ok b{color:var(--ok)}.tvsv-hist span.no{opacity:.6}.tvsv-hist span.no i{text-decoration:line-through}
 .tvsv-hist .tv-av{width:1.7em;height:1.7em}
-.tvf-g.miss{opacity:.75;border-style:dashed}
 
 /* Rabisco na TV: identidade do caderno (cor e espiral), como no celular */
 .tvrs-card{position:relative;font-size:1.6em;width:min(30em,90%);padding-left:2.4em}
@@ -3736,3 +3690,195 @@ body.ssplay{overflow:hidden}
 .nt-h{display:flex;justify-content:space-between;gap:12px;font:600 14.5px/1.4 var(--uif)}
 .nt-n{color:var(--tx)} .nt-t{color:var(--tx2);text-align:right;white-space:nowrap}
 .nt-d{display:block;margin-top:3px;font:500 12.5px/1.4 var(--uif);color:var(--tx3);overflow-wrap:anywhere}
+
+/* ================= SEGUE O FLUXO: a correnteza (celular e Telão) =================
+   Toda classe começa com flx- (na TV, os cartões das respostas são tvf-). Nada de tag solta depois da classe:
+   o avatar é um span com svg dentro. O palco não recorta (o "+1" e os peixes passam da borda); só .flx-clip recorta. */
+.flx-st{--sea:#3fb6ff;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 12px;border-radius:22px;border:1px solid color-mix(in srgb,var(--sea) 34%,var(--line));background:linear-gradient(170deg,var(--panel2),color-mix(in srgb,var(--sea) 15%,var(--panel2)));container-type:inline-size}
+.mode.flx-on .flx-st{height:var(--flx-h)}
+.flx-clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+/* onda sem emenda: o desenho tem duas voltas iguais e anda meia largura (nunca aparece a ponta cortada) */
+.flx-wave{position:absolute;left:0;bottom:0;width:200%;height:54px;pointer-events:none;animation:wflow 9s linear infinite}
+.flx-st.none .flx-wave{bottom:-30px}
+.flx-wv1{fill:color-mix(in srgb,var(--sea) 17%,transparent)}.flx-wv2{fill:color-mix(in srgb,var(--sea) 13%,transparent)}
+.flx-hero{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;text-align:center}
+.flx-k{font:700 13.5px/1.2 var(--uif);color:var(--tx2)}
+.flx-w{display:block;max-width:100%;font-family:'Bricolage Grotesque',var(--uif);font-weight:800;font-size:calc(min(46px,96cqw / (var(--flx-l) * .62)) * var(--flx-s));line-height:1.06;color:var(--b)}
+.flx-w.no{color:var(--tx)}
+.flx-wd{display:inline-block;white-space:nowrap}
+.flx-l{display:inline-block;font-style:normal}
+.flx-n{max-width:34ch;font:500 14px/1.4 var(--uif);color:var(--tx2)}
+.flx-nb{font-weight:800;color:var(--tx)}
+.flx-av{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:28px}
+.flx-av:empty{display:none}
+.flx-a{display:block;height:26px}
+.flx-av.many{gap:3px}
+.flx-pool{position:relative;display:flex;align-items:center;gap:7px;margin-top:auto;font:600 13px/1.3 var(--uif);color:var(--tx2)}
+.flx-pool > svg{flex:none;width:20px;height:20px;color:var(--b)}
+.flx-pt{font-variant-numeric:tabular-nums}
+/* camada da animação */
+.flx-fx{position:absolute;inset:0;z-index:4;pointer-events:none}
+.flx-ov{position:fixed;inset:0;z-index:92;pointer-events:none;overflow:hidden}
+.flx-chip{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.45em;height:2.15em;padding:0 .7em 0 .3em;border-radius:.8em;background:var(--panel);border:1px solid var(--line2);color:var(--tx);font-family:var(--uif);font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(0,0,0,.5);will-change:transform}
+.flx-chip.me{border-color:var(--accent)}
+.flx-chip.hit{background:color-mix(in srgb,#3fb6ff 20%,var(--panel));border-color:#3fb6ff}
+.flx-ct{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.flx-chip .mav,.flx-chip .tv-av{width:1.6em;height:1.6em;font-size:1em;box-shadow:none}
+.flx-chip .mav{font-size:.68em;width:2.35em;height:2.35em}
+.flx-chip .mav svg{width:58%;height:58%}
+.flx-gh{position:absolute;left:0;top:0}
+.flx-b{position:absolute;border-radius:50%;border:1.5px solid color-mix(in srgb,#3fb6ff 78%,#fff);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,.3) 18%,rgba(63,182,255,.1) 52%,rgba(63,182,255,.34) 100%)}
+.flx-b.lt{border-color:color-mix(in srgb,#3fd3c6 70%,#fff)}
+.flx-ring{position:absolute;border-radius:50%;border:2.5px solid #6cc8ff}
+.flx-fish{position:absolute;left:0;top:0;color:var(--b);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.flx-fish svg{display:block;width:100%;height:100%}
+.flx-pip{position:absolute;display:flex;align-items:center;gap:.15em;padding:.2em .5em;border-radius:.6em;font-family:var(--uif);font-weight:800;line-height:1.1;white-space:nowrap;background:#8fd6ff;color:#06273d;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.flx-pip svg{width:1.2em;height:1.2em}
+/* enquanto a correnteza anda, o resto da conferência espera */
+.mode.flx-on .mb{overflow:hidden}
+.mode.flx-on .mb > :not(.flx-st),.mode.flx-on .mf > :not(.flx-skip){visibility:hidden}
+.flx-skip{display:none}
+.mode.flx-on .mf{position:relative}
+.mode.flx-on .flx-skip{display:block;position:absolute;inset:0;display:grid;place-items:center;color:var(--tx3);font:600 13.5px var(--uif)}
+.flx-rows{width:100%;max-width:420px}
+.mode .flx-rows .srow{animation:none}
+.flx-num{font-variant-numeric:tabular-nums}
+body.flx-rf .board.ghost .layer{opacity:0 !important}
+/* Telão: o palco em cima e um cartão por resposta embaixo; a altura é do palco da TV, nunca do conteúdo */
+.flx-tv{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.4em;width:var(--stw);height:var(--sth)}
+.flx-tv .flx-st{flex:0 1 auto;width:min(48em,100%);min-height:min(25em,58%);gap:.6em;padding:1.5em 2.4em 1.1em;border-radius:1.8em;background:linear-gradient(165deg,#15141c,color-mix(in srgb,var(--sea) 30%,#15141c));border-color:color-mix(in srgb,var(--sea) 50%,transparent)}
+.flx-tv .flx-hero{gap:.5em;margin:auto 0}
+.flx-tv .flx-pool{margin-top:0;gap:.45em;font-size:1.25em}
+.flx-tv .flx-pool > svg{width:1.6em;height:1.6em}
+.flx-tv .flx-k{font-size:1.3em;color:rgba(244,241,234,.75)}
+.flx-tv .flx-w{font-size:calc(min(5.2em,96cqw / (var(--flx-l) * .62)) * var(--flx-s))}
+.flx-tv .flx-n{max-width:none;font-size:1.4em}
+.flx-tv .flx-av{gap:.35em;min-height:3.2em}
+.flx-tv .flx-a{height:auto}
+.flx-tv .flx-a .tv-av{width:3.2em;height:3.2em}
+.flx-tv .flx-av.many .tv-av{width:2.4em;height:2.4em}
+.flx-tv .flx-wave{height:3.4em}
+.flx-tv .flx-st.none .flx-wave{bottom:-1.8em}
+.flx-tv .flx-chip{background:#24232c;border-color:rgba(255,255,255,.18);color:#f4f1ea}
+.flx-tv .flx-fish{color:#7fd0ff}
+.tvf-groups{flex:1 1 0;min-height:0;width:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:.9em;font-size:calc(1.2em * var(--fz,1))}
+.tvf-g{display:flex;align-items:center;gap:.7em;max-width:100%;padding:.55em 1em;border-radius:1em;background:var(--panel);border:1px solid var(--line)}
+.tvf-g.miss{opacity:.75;border-style:dashed}
+.flx-on .tvf-g{opacity:0}
+.tvf-gl{min-width:0;font:800 1.3em/1.1 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
+.tvf-gav{display:flex;flex:none;padding-left:.35em}
+.tvf-gm{display:block;margin-left:.12em}
+.tvf-gm .tv-av{width:1.9em;height:1.9em}
+.tvf-fish{flex:none;font-style:normal;font-weight:800;display:inline-flex;align-items:center;gap:.2em;color:var(--a2)}
+.tvf-fish svg{width:1.2em;height:1.2em}
+
+/* ================= ADEDONHA: palco com a lista (votação uma resposta por vez) =================
+   Toda classe começa com adx-. O cartão é o vtcard de sempre (serve também ao Telão); aqui só muda o que é dele no palco. */
+.adx-b{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.adx-st{--ok:#3ddc84;--no:#ff5d6c;position:relative;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 12px 10px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%);container-type:inline-size}
+/* fila: o tamanho sai de quantos cabem na linha (com muita gente, duas linhas iguais) */
+.adx-q{--z:clamp(17px,calc(100cqw / var(--per) - 7px),28px);display:grid;grid-template-columns:repeat(var(--per),auto);justify-content:center;gap:13px calc(min(10px,100cqw / var(--per) - var(--z)));padding:3px 0}
+.adx-o{position:relative;display:grid;opacity:.5;transition:opacity .3s,transform .35s var(--spring)}
+.adx-o .mav{width:var(--z);height:var(--z);font-size:calc(var(--z) * .42);box-shadow:0 0 0 2px var(--panel);transition:box-shadow .3s}
+.adx-o .mav svg{width:58%;height:58%}
+.adx-o.done{opacity:.85}.adx-o.blank{opacity:.28}
+.adx-o.cur,.adx-o.y,.adx-o.n{opacity:1}
+.adx-o.cur{transform:scale(1.14)}
+.adx-o.cur .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
+.adx-o.y .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ok)}
+.adx-o.n .mav{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--no)}
+.adx-o.y,.adx-o.n{animation:adxvoted .36s cubic-bezier(.2,1.5,.4,1)}
+@keyframes adxvoted{0%{transform:scale(.7)}50%{transform:scale(1.22)}}
+.adx-bg{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#0c2a19;box-shadow:0 0 0 2px var(--panel)}
+.adx-o.n .adx-bg{background:var(--no);color:#2a0c0c}
+.adx-bg .ico{width:9px;height:9px;margin:0}
+.adx-o.away{filter:grayscale(.8)}
+/* a carta */
+.adx-cd{position:relative;perspective:900px}
+/* altura única: a carta não cresce quando os pontos se dividem nem de uma resposta para outra */
+.adx-cd .vtcard{min-height:clamp(234px,calc(100svh - 420px),264px);padding:34px 14px 14px;gap:8px;border-radius:18px;border-color:var(--line2);animation:none}
+.adx-cd .vtcard.vg{padding-top:50px;min-height:272px}
+.adx-cd .vtcard.v2{min-height:clamp(296px,calc(100svh - 380px),326px)}
+.adx-cd .vtcard .vin{width:100%}
+.adx-tip{margin-top:12px}
+.adx-cd .vtcard.live{animation:vthud .35s calc(.22s + var(--el,0s))}
+.adx-cd .vtcard.v-gold.live{animation:vthud .35s calc(.22s + var(--el,0s)),vsoft .6s ease-out calc(3.2s + var(--el,0s))}
+.adx-cd .vtcard.v-ok,.adx-cd .vtcard.v-split{border-color:#57e389;box-shadow:0 0 0 1px #57e389}
+.adx-cd .vtcard.v-no,.adx-cd .vtcard.v-zero{border-color:#ff6b6b;box-shadow:0 0 0 1px #ff6b6b}
+.adx-cd .vtcard.v-gold{border-color:#ffcf3f;box-shadow:0 0 0 1px #ffcf3f}
+.adx-bk{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:18px;border:1.5px dashed var(--line2);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tx) 6%,var(--panel2)) 0 12px,var(--panel2) 12px 24px);color:var(--tx)}
+.adx-bt{font:800 19px/1.2 var(--uif);text-align:center;padding:0 14px}
+.adx-avs{display:flex;flex:none;align-items:center}
+.adx-avs .mav{margin-left:-9px;box-shadow:0 0 0 2.5px var(--panel2)}
+.adx-avs .mav:first-child{margin-left:0}
+.adx-bk .mav{width:44px;height:44px;font-size:18px}
+.adx-bk .mav svg{width:58%;height:58%}
+.adx-more{display:grid;place-items:center;min-width:26px;height:26px;margin-left:-9px;padding:0 5px;border-radius:13px;background:var(--panel3);color:var(--tx2);font:800 11.5px/1 var(--uif);box-shadow:0 0 0 2.5px var(--panel2)}
+/* o carimbo é lido e sai: a carta já mostra o resultado pela cor, pelo risco e pelos pontos (celular e Telão) */
+.live .vst:not(.corner) b{animation:vstamp .45s cubic-bezier(.2,1.6,.4,1) calc(.08s + var(--el,0s)) both,adxout .34s ease-in calc(1.12s + var(--el,0s)) forwards}
+.still .vst:not(.corner){display:none}
+@keyframes adxout{to{opacity:0;transform:translateY(-10px) scale(1.08) rotate(-12deg)}}
+.vtcard.v-no .vin > :not(.vpts){filter:none}
+.vtcard.v-no.live .vin > :not(.vpts){animation:vdimfix 1.5s calc(.25s + var(--el,0s)) both}
+.vtcard.v-no .vans{color:var(--tx3);text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#ff6b6b}
+/* o risco aparece embaixo do carimbo, não antes dele */
+.vtcard.v-no.live .vin > .vans{animation:vdimfix 1.5s calc(.25s + var(--el,0s)) both,adxstrike .2s calc(.5s + var(--el,0s)) backwards}
+@keyframes adxstrike{from{color:var(--tx);text-decoration-color:transparent}}
+/* barra dos votos: Vale cresce da esquerda, Não vale da direita */
+.adx-tl{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:28px}
+.adx-tl.off{visibility:hidden}
+.adx-tl .vtime{width:100%;margin:0}
+.adx-bar{position:relative;display:block;width:64%;height:6px;border-radius:3px;background:var(--panel3);overflow:hidden}
+.adx-by,.adx-bn{position:absolute;top:0;bottom:0;transition:width .45s var(--spring)}
+.adx-by{left:0;background:var(--ok)}.adx-bn{right:0;background:var(--no)}
+.adx-tx{font:700 13px/1.25 var(--uif);color:var(--tx3);text-align:center}
+.adx-aw{display:block;font-style:normal;color:var(--y)}
+/* já saíram */
+.adx-lh{display:flex;justify-content:space-between;padding:4px 2px 0;font:700 13px var(--uif);color:var(--tx3)}
+.adx-ls{display:flex;flex-direction:column;gap:8px}
+.adx-no{padding:14px 12px;border-radius:15px;border:1px dashed var(--line2);color:var(--tx3);font:500 13.5px/1.4 var(--uif);text-align:center}
+.adx-it{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:15px;background:var(--panel2);border:1px solid var(--line)}
+.adx-ix{flex:1;min-width:0;display:flex;flex-direction:column}
+.adx-iw{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12.5px/1.3 var(--uif);color:var(--tx3)}
+.adx-ia{font:800 18px/1.15 var(--uif);overflow-wrap:anywhere;color:var(--tx)}
+.adx-it.no .adx-ia{color:var(--tx3);text-decoration:line-through;text-decoration-color:#ff6b6b;text-decoration-thickness:2px}
+.adx-ip{flex:none;font:800 16px var(--uif);color:var(--g)}.adx-ip.z{font-size:13.5px;color:var(--tx3)}
+/* botões */
+.adx-vbs{flex:1;display:flex;gap:10px}
+.adx-vb{--v:#3ddc84;position:relative;flex:1;height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--v) 72%,#fff),var(--v) 62%);color:#10130f;font:800 16.5px var(--uif);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 8px 18px -10px var(--v);transition:opacity .3s,filter .3s,box-shadow .2s}
+.adx-vb.no{--v:#ff5d6c;color:#1c0a0c}
+.adx-vb .ico{width:20px;height:20px}
+.adx-vb.on{box-shadow:0 0 0 3px var(--app-bg),0 0 0 5px var(--v),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16)}
+.adx-vbs:has(.on) .adx-vb:not(.on){opacity:.5;filter:saturate(.5)}
+.adx-vbs.shut .adx-vb{opacity:.4}.adx-vbs.shut .adx-vb.on{opacity:.8}
+.adx-vn{position:absolute;right:11px;top:7px;font:800 13px/1 var(--uif);font-style:normal;opacity:.75;font-variant-numeric:tabular-nums}
+.adx-f{min-height:77px}
+/* camada dos efeitos: fica no body, sempre por cima, e nunca recebe toque */
+.adx-ov{position:fixed;inset:0;z-index:93;pointer-events:none;overflow:hidden}
+.adx-pip,.adx-loss,.adx-coin,.adx-shard,.adx-bit,.adx-wave,.adx-sp{position:absolute;left:0;top:0}
+.adx-pip{padding:.2em .45em;border-radius:.6em;background:#3ddc84;color:#0c2a19;font-family:var(--uif);font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.adx-loss{font-family:var(--uif);font-weight:800;line-height:1;color:#ff5d6c;white-space:nowrap;-webkit-text-stroke:.12em var(--panel);paint-order:stroke fill}
+.adx-coin{border-radius:50%;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 .22em #f2b42c,0 4px 10px -4px rgba(0,0,0,.6)}
+.adx-shard{border-radius:2px;background:#ff7a86}
+.adx-bit{border-radius:2px}
+.adx-wave{border-radius:16px;border:3px solid #3ddc84}.adx-wave.no{border-color:#ff5d6c}
+.adx-sp{width:7px;height:7px;border-radius:50%;background:#3ddc84}.adx-sp.no{background:#ff5d6c}
+.adx-fly{position:absolute;display:grid;place-items:center;border-radius:18px;border:1.5px solid #57e389;background:var(--panel2);color:var(--tx);font:800 34px/1.1 'Bricolage Grotesque',var(--uif)}
+.adx-fly.no{border-color:#ff6b6b;color:var(--tx3)}
+/* Telão: o verso da carta no tamanho do cartão ampliado */
+.tvstp{position:relative;perspective:1400px}
+.tvstp .vtcard{animation:none}
+.tvstp .vtcard.live{animation:vthud .35s calc(.22s + var(--el,0s))}
+.tvstp .vtcard.v-gold.live{animation:vthud .35s calc(.22s + var(--el,0s)),vsoft .6s ease-out calc(3.2s + var(--el,0s))}
+.tvstp .adx-bt{font-size:30px}
+.tvstp .adx-bk .mav{width:70px;height:70px;font-size:28px}
+.tvstp .vans{font-size:clamp(38px,calc(860px / var(--vl)),66px)}
+.tvstp .vwho{font-size:22px}
+.tvstp .vwho .mav{width:46px;height:46px;font-size:19px}
+.tvstp .vwho .mav svg{width:58%;height:58%}
+.tvstp .vdup{font-size:17px}
+.tvstp .vin{gap:12px}
+.adx-tvout{position:absolute;left:0;top:0;transform-origin:0 0}
+.adx-tvout .vtcard{width:100%;height:100%}
+.adx-tvout .vnear{display:none}
+.tvstp .adx-more{min-width:58px;height:58px;border-radius:29px;font-size:22px;margin-left:-16px}
