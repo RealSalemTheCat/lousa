@@ -12,7 +12,7 @@ trava nem atrasa para ninguém. Hoje há três caminhos e cada um tem um ponto f
 |---|---|---|
 | Sinalização (Trystero, ~6 relays Nostr públicos sorteados) | os celulares se acharem | relay lento ou bloqueado atrasa ou impede o encontro |
 | Ligação direta (WebRTC, só STUN do Google, sem TURN) | a partida em si | alguns pares nunca fecham (caso da amiga: só fechava com um aparelho, mesmo no mesmo Wi-Fi) |
-| Ponte (MQTT, 3 servidores de teste públicos) | Telão e, desde a v144, quem não fecha a direta | servidores de teste caem (`mq-down` nos registros; num deles só um dos três chegou a conectar), lotes de 140 ms e só o último estado |
+| Ponte (MQTT, 4 servidores de teste públicos desde a v157) | Telão e, desde a v144, quem não fecha a direta | servidores de teste caem (`mq-down` nos registros; num deles só um dos três chegou a conectar), lotes de 140 ms e só o último estado |
 
 Passos, em ordem:
 1. **Feito na v146 (falta ver o resultado em celulares de verdade).** **Diagnóstico dentro do app**: nos Ajustes, um botão que testa a rede deste celular (alcança os relays?
@@ -27,6 +27,14 @@ Passos, em ordem:
    mortos pelos que responderem nos celulares. A lista precisa ser a MESMA em todos os aparelhos (dois só se acham com um
    servidor em comum), então nada de cada celular escolher a sua. **Mais servidores e escolha pelo que responde**: medir quais relays e servidores de ponte respondem rápido
    e preferir esses (guardar a lista boa no aparelho); ter servidores de reserva.
+   **Primeiro resultado real (dez/2026, celular do dono, Firefox no Android)**: encontro 8 de 10 (falharam `relay.guggero.org` e
+   `relay.masize.com`; das 10 reservas, 8 responderam), endereço público e ligação consigo mesmo funcionando, mas ponte 0 de 3. Só a
+   reserva `broker-cn.emqx.io` respondeu. A causa não ficou provada: um monitor público dava EMQX e HiveMQ no ar no mesmo dia, o que
+   aponta para o caminho entre aquele celular e eles (rede, DNS, bloqueador ou navegador), e o teste antigo não separava recusa de silêncio.
+   **Feito na v157**: o teste diz como cada ponte falhou e quantas vezes tentou, o registro anota a ponte que não abre (`mq-fail`) e quantas
+   estão abertas na sala, o aviso conta quando só um servidor extra responde, e o registro copiado não leva mais a chave da sala nem a partida.
+   O dono aprovou o quarto servidor da ponte (`broker-cn`, somado aos três). Falta: repetir o teste no mesmo celular com outra rede e outro navegador,
+   e só trocar servidor de encontro depois do resultado de outro celular.
 5. **Servidor TURN** (retransmissão do WebRTC): resolve de vez os pares que não fecham, sem a demora da ponte.
    Precisa de conta num serviço com plano gratuito (decisão do dono: qual serviço e onde guardar a chave).
 6. (O modo `passive` do Trystero serviria, mas o anfitrião só se anuncia a cada 60 s depois do começo: quem entra esperaria até
@@ -64,14 +72,14 @@ Passos:
 5. Quando acontecer de novo: pedir o registro de rede do anfitrião e do convidado (linhas `g-bridge`,
    `g-bridge-in`, `h-join`, `mq-up`/`mq-down`).
 
-## 2. Conexões: teclado na escrita "um par por vez" e "em cartas" (feito, falta conferir no aparelho)
+## 2. Conexões: teclado na escrita "um par por vez" e "em cartas" (feito, conferido no Android do dono)
 
 Com o teclado aberto (`.kbo`) o cartão vai até o teclado, a caixa de texto fica logo acima dele e os conceitos
 crescem ou encolhem para ocupar o espaço (`cxFit`). Com o teclado fechado, o par cresce só com o que
 sobra abaixo da lista dos 10 pares, que nunca é empurrada para fora. Abrir e fechar o teclado
 leva o cartão de uma altura à outra sem salto (`cxKbMove`). Em celular baixo, `cxFit` aperta em dois níveis
 (`cxt1`, `cxt2`) para o par caber inteiro, também com o aviso de resposta repetida (360×640 e 320×568 na bateria). `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
-e falha com ESPACO, CORTA e SALA. Falta conferir num Android e num iPhone de verdade.
+e falha com ESPACO, CORTA e SALA. O dono conferiu no Android dele; não há registro de teste em iPhone.
 
 ### Pontos cortados no match (feito na v147, conferido no aparelho)
 
@@ -118,7 +126,9 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    - Já está bom e fica: o efeito do STOP, o sorteio da letra, a divisão dos pontos das iguais, bônus e "Já usada", pódio.
 3. **Feito.** O dono escolheu a Adedonha A ("palco com a lista") e o Fluxo A ("correnteza"), com perda de pontos animada, sons,
    bolhas no lugar do confete, revisão das classes e mesas de qualquer tamanho. Mockup: `mockups/adedonha-fluxo.html`.
-4. **Feito na v151 (falta conferir no aparelho).** Celular e Telão, nos dois temas, com mesas de 2, 5, 11 e 16.
+4. **Feito na v151 (o dono conferiu o Segue o Fluxo; a Adedonha, só em parte).** Celular e Telão, nos dois temas, com mesas de 2, 5, 11 e 16.
+   Retorno do dono: Segue o Fluxo aprovado (é o padrão de acabamento para os outros jogos). Respostas iguais da Adedonha: no
+   lugar do "–5" que caía, a moeda do 10 racha em uma fatia por pessoa (feito na v156, aprovado pelo dono; falta ele conferir ritmo e som no celular).
 5. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)

@@ -28,6 +28,19 @@ const C = {
     s.relays.forEach(r => r.cai()); v = await roda('sem-encontro'); say('[teste] sem encontro: só pela ponte', v.k === 'bridge-only', v.k);
     s.brokers.forEach(r => r.cai()); v = await roda('nada'); say('[teste] nada no ar: rede bloqueia', v.k === 'none', v.k);
     const t = await p.ev(`netLogTxt()`); say('[teste] texto copiado sem endereço IP', !/\d+\.\d+\.\d+\.\d+(?!:\d)/.test(t.split('\n').slice(1).join('\n').replace(/127\.0\.0\.1:\d+/g, '')), t.split('\n').length + ' linhas');
+    // cada jeito de falhar aparece com o próprio nome, e o aviso muda quando só uma reserva responde
+    s.relays.forEach(r => r.volta()); s.brokers[1].volta(); s.brokers[1].mudo = true;
+    v = await roda('sem-ponte'); const w = await p.ev(`NT.br.map(x => x.why).join(' | ')`);
+    say('[teste] sem ponte: separa recusa de silêncio', v.k === 'no-bridge' && /^não conectou \(\d+ tentativas\) \| sem resposta \| não conectou/.test(w), w);
+    const d0 = await p.ev(`ntVerdict().d`); await p.ev(`(NT.brX = [{u:'wss://x', ok:true, ms:9, rt:3, why:''}], ntDraw(), 1)`);
+    const d1 = await p.ev(`ntVerdict().d`); await p.screenshot({ path: path.join(OUT, 'rede-reserva.png') });
+    say('[teste] avisa que só um servidor extra respondeu', d1.length > d0.length && d1.startsWith(d0), d1);
+    s.brokers.forEach(r => r.cai()); await p.ev(`(createRoomOnline(), 1)`); await p.waitForTimeout(3000);
+    say('[teste] a sala registra a ponte que não abriu', await log(p, 'mq-fail') >= 3 && /Ponte aberta agora: 0 de 3/.test(await p.ev(`netLogTxt()`)));
+    const key = await p.ev(`TVR.key`);
+    // no file:// o navegador às vezes perde o que foi guardado ao recarregar: a sessão é posta de volta antes de o app abrir
+    await p.addInitScript(v => localStorage.setItem('lousa.sess', v), await p.ev(`localStorage.getItem(SESS)`)); await p.reload(); await p.waitForTimeout(1500);
+    const l = await p.ev(`netLogTxt()`); say('[teste] registro copiado sem a chave da sala', !!key && !l.includes(key) && / boot host /.test(l), (l.match(/.* boot .*/g) || []).pop());
     s.close(); return [p];
   },
   // ligação direta real; a lista da Sala diz por onde cada um está
