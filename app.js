@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 161')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 162')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4520,9 +4520,10 @@ let cxCv = null;
 function cxWordW(solta){   // solta: só a palavra mais comprida (nas cartas o nome quebra nos espaços)
   const b = $('#cxFq b'); if (!b) return 8;
   if (!cxCv) cxCv = document.createElement('canvas').getContext('2d');
-  cxCv.font = `800 100px ${getComputedStyle(b).fontFamily}`;
+  // mede no tamanho em que o nome aparece: a fonte tem corte óptico, e a 100 px as letras saem uns 10% mais estreitas
+  cxCv.font = `800 14px ${getComputedStyle(b).fontFamily}`;
   const sh = $('#cxFq .cxsh'), ex = sh && sh.offsetWidth ? 1.6 : 0;
-  return Math.max(...[0, 1, 2, 3, 4].flatMap(k => solta ? cxWord(k).split(/\s+/) : [cxWord(k)]).map(w => cxCv.measureText(w).width)) / 100 * 1.03 + ex;
+  return Math.max(...[0, 1, 2, 3, 4].flatMap(k => solta ? cxWord(k).split(/\s+/) : [cxWord(k)]).map(w => cxCv.measureText(w).width)) / 14 * 1.03 + ex;
 }
 let cxRO = null;
 function cxFitWatch(){
