@@ -192,6 +192,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `quadros.js [modo]`: fotografa todas as telas na main e na versão atual e falha se algo mudou sem querer (lado a lado em `tests/out/quadros/dif/`). Mudou de propósito: linha em `quadros-esperado.txt`. Tela nova entra no roteiro `telas.js`, que serve aos dois.
   - `lab.js [stop|fluxo|con|rabisco|senha]`: cada cena do laboratório termina, fica parada e aceita repetir e trocar no meio.
   - `camadas.js [stop|fluxo|con|rabisco]`: efeito que voa ou salta (moeda, "+5", peixe, selo) passando por trás de barra, texto ou cartão, em todas as cenas do laboratório, no celular e no Telão; falha com ATRAS. Efeito novo: ponha a classe na lista `FX`.
+  - `palavras-partidas.js`: palavra que quebra no meio ("Banan/a") em qualquer tela do roteiro, em 320 e 360 px; falha com PARTIDA. Para um texto num lugar estreito, use `wdEm(texto)` (largura da palavra mais comprida) numa variável `--wd` e `font-size:min(…, calc(100cqw / var(--wd)))` com o pai em `container-type:inline-size`.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.

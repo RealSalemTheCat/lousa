@@ -4346,10 +4346,18 @@ function cxAfter(){
 }
 
 /* ---------- rolagem: roletas. Na rolagem geral, um tique só (o da última roleta) e um "clank" diferente em cada parada ---------- */
+/* largura da palavra mais comprida de um texto, em vezes o tamanho da letra: com ela o CSS diminui a letra em vez de partir a palavra.
+   Mede a 16 px (a fonte tem corte óptico) e deixa 3% de folga */
+let wdCv = null;
+function wdEm(t, f = `800 16px 'Bricolage Grotesque',Inter,sans-serif`){
+  if (!wdCv) wdCv = document.createElement('canvas').getContext('2d');
+  wdCv.font = f; return Math.max(.5, ...String(t).split(/[\s-]+/).map(w => wdCv.measureText(w).width / 16 * 1.03));
+}
+const wdW = (t, f) => { wdEm(''); wdCv.font = f; return wdCv.measureText(t).width; };   // largura de um texto inteiro, em px
 /* cartas do sorteio: a frente mostra o ícone (vetor), a palavra e a cor; a letra diminui com o nome */
 function cxDcFace(k){
   const w = cxWord(k), n = w.length, lw = Math.max(...w.split(/\s+/).map(x => x.length)), fs = Math.min(n > 20 ? 14 : n > 13 ? 16 : 19, Math.floor(98 / (lw * .6)));
-  return `<i class="cxdf-i">${cxIcon(cxFace(k)[0])}</i><span class="cxdf-b" style="font-size:${fs}px">${esc(w)}</span><small class="cxdf-s"><em class="cxsh">${CX_COL[k].sh}</em></small><span class="cxgl"></span>`;
+  return `<i class="cxdf-i">${cxIcon(cxFace(k)[0])}</i><span class="cxdf-b" style="--fs:${fs}px;--wd:${wdEm(w).toFixed(2)}">${esc(w)}</span><small class="cxdf-s"><em class="cxsh">${CX_COL[k].sh}</em></small><span class="cxgl"></span>`;
 }
 /* virar uma carta, com peso: a carta se levanta do pano (a sombra encolhe), gira em 3D escurecendo como se
    saísse da luz, troca o que aparece quando está de lado (a face antiga nunca aparece espelhada) e desce com
@@ -5534,8 +5542,10 @@ function stopHTML(){
         ctl = `<div class="cfr-ctl">${r.st === 'ok' ? `<span class="cfr-ps">${vals.map(v => `<button class="cfr-pb press ${r.pts === v ? 'on' : ''}" data-pov="${k}" data-v="${v}" data-auto="${r.auto}">${v}</button>`).join('')}</span>` : ''}${acts.join('')}</div>
           ${r.ov != null && r.ov !== r.auto ? `<div class="cfr-adj">Ajustado por você · era ${r.auto} pts <button class="cfr-ub press" data-pov="${k}" data-v="${r.auto}" data-auto="${r.auto}">desfazer</button></div>` : ''}`;
       }
+      // a palavra diminui até 15 px; se nem assim couber ao lado da situação, a situação desce para a linha de baixo
+      const wd = wdEm(r.t || '–'), chipW = Math.min(.46 * (modeEl.clientWidth - 58), 17 + wdW(chip[1].toUpperCase(), `800 10.5px 'Schibsted Grotesk',sans-serif`) + chip[1].length * .53), duas = wd * 15 > modeEl.clientWidth - 58 - 42 - chipW - 20 - 34 - (byP || me || !okL || r.fz != null ? 0 : 48);
       const contest = !byP && !me && okL && r.fz == null ? `<button class="cfr-bad press ${r.bad.includes(myId()) ? 'on' : ''}" data-bad="${k}" aria-label="Contestar">${svg(thumbI, 1.8, 'cfr-bi')}${r.bad.length || ''}</button>` : '';
-      return `<div class="cfr-it ${r.st === 'x' ? 'x' : ''} ${me ? 'me' : ''} ${hl ? 'hl' : ''}" ${host && r.st === 'ok' ? `data-pgi="a:${ci}:${esc(r.id)}" data-pgt="${ci}:${esc(r.id)}"` : ''} data-ac="${esc(k)}" data-ap="${r.pts}"><div class="cfr-top">${avChip(r.id)}<div class="cfr-w"><small class="cfr-n">${esc(gName(r.id))}</small><b class="cfr-t">${r.t ? esc(r.t) : '–'}</b></div>
+      return `<div class="cfr-it ${r.st === 'x' ? 'x' : ''} ${me ? 'me' : ''} ${hl ? 'hl' : ''}" ${host && r.st === 'ok' ? `data-pgi="a:${ci}:${esc(r.id)}" data-pgt="${ci}:${esc(r.id)}"` : ''} data-ac="${esc(k)}" data-ap="${r.pts}"><div class="cfr-top ${duas ? 'cfr-2' : ''}">${avChip(r.id)}<div class="cfr-w" style="--wd:${wd.toFixed(2)}"><small class="cfr-n">${esc(gName(r.id))}</small><b class="cfr-t">${r.t ? esc(r.t) : '–'}</b></div>
         <span class="cfr-chip ${chip[0]}">${chip[1]}</span>${contest}<b class="cfr-p ${r.ov != null && r.ov !== r.auto ? 'ov' : ''}">${r.pts}</b></div>${ctl}</div>`;
     };
     const corrBan = ci => (corrLive = !!(G.corr && MV.corrN !== G.corr.n), !host && G.corr && G.corr.ci === ci) ? `<div class="cfr-bn ${MV.corrN !== G.corr.n ? 'live' : ''}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 2, 'cfr-bni')}<div><b class="cfr-bnt">O anfitrião corrigiu</b><span class="cfr-bnx">${esc(G.corr.msg)}</span></div></div>` : '';

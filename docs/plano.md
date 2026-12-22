@@ -113,6 +113,9 @@ Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, dupli
    até o dono escolher o mockup dos menus. Nomes de propaganda (`ads-`, `adv-`) não servem de prefixo: bloqueadores escondem esses elementos.
 5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.
 
+À parte da migração: palavra que quebrava no meio em 360 px (conferência da Adedonha e cartas do sorteio do Conexões) agora diminui, e a situação
+desce para a linha de baixo quando não cabe ao lado; `tests/palavras-partidas.js` confere todas as telas. **Falta o ok do dono.**
+
 A migração não muda o visual. Os defeitos que já existem (avatares fora do centro, arte da vitrine) são corrigidos à parte, com antes e
 depois para o dono aprovar, na etapa do modo em que aparecem.
 

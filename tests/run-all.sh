@@ -16,6 +16,7 @@ GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
 LIM=900 run classes.js
 for m in base stop fluxo con rabisco senha; do LIM=900 run quadros.js $m; done
+run palavras-partidas.js
 run ss-fim.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
