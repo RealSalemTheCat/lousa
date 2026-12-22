@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 162')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 163')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -11868,7 +11868,7 @@ async function ssLab(what, W){
   labStart('senha'); await W(100); await ssBank(); await W(50);
   const cfg = {room:'on', dev:'host', who:'self', fmt:'teams', tsize:2, tmake:'s', tdraw:'all', src:['app', 'dic'], judge:'vote', enc:false, rounds:false, endm:'turns', turns:1, norep:false};
   if (what === 'sslr') Object.assign(cfg, {mode:'lr', lrN:8, lrTime:60, skipMode:'lim', skips:3});
-  else Object.assign(cfg, {mode:'nt', where: what === 'sstv' ? 'tv' : 'head', look: what === 'ssplate' ? 'plate' : 'pile', time:60, tBonus: true, tOk:3, tSkip:2, tFoul:5, skipMode:'lim', skips:3});
+  else Object.assign(cfg, {mode:'nt', where: ['sstv', 'ssplus', 'ssless', 'ssforce'].includes(what) ? 'tv' : 'head', look: what === 'ssplate' ? 'plate' : 'pile', time:60, tBonus: true, tOk:3, tSkip:2, tFoul:5, skipMode:'lim', skips:3});
   Object.assign(G.cfg, cfg); gPush(); await W(200);
   act({t:'ssStart'}); await W(300);
   if (G.phase === 'teams'){ if (what === 'ssdraw') labUp(); act({t:'ssDraw', mode:'all'}); if (what === 'ssdraw') return; act({t:'ssDrawSkip'}); await W(200); act({t:'ssTeamsOk'}); await W(300); }
@@ -11878,7 +11878,15 @@ async function ssLab(what, W){
   if (what === 'ssend'){
     for (let i = 0; i < 3 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = 'oosoofo'.slice(0, 3 + i * 2); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); }
     ssFinish(); gPush(); labUp(); return; }
-  if (G.tn){ G.tn.dev = myId(); gPush(); labUp(); await W(500); act({t:'ssReady'}); }
+  const tn = G.tn; if (!tn) return; tn.dev = myId();
+  if (what === 'ssgive'){   // antessala com a pessoa dando a dica
+    const me = myId(), t = G.teams[ssTeamOf(me)], o = t.m.find(id => id !== me), sp = G.sched[G.si]; tn.k = sp.k = ssKeyOf(me); tn.g = sp.g = [o]; tn.d = sp.d = [me]; gPush(); labUp(); return; }
+  if (what === 'ssplus' || what === 'ssless' || what === 'ssforce'){   // no meio da vez, com 20 s já gastos; as marcas são as do próprio controle
+    tn.st = 'go'; tn.t0 = hostNow() - 20000; tn.c0 = tn.t0 - 3850; G.phase = 'play'; ssWatch(); gPush(); await W(300); labUp(); await W(900);
+    for (const r of what === 'ssplus' ? 'ooo' : what === 'ssless' ? 'sfs' : 'os'){ ssMark(r); await W(1900); }
+    if (what === 'ssforce'){ act({t:'ssEndTurn'}); await W(3000); }
+    return; }
+  gPush(); labUp(); await W(500); act({t:'ssReady'});
 }
 
 function ssClearT(){ hostClear(ssWT); ssWT = 0; hostClear(MV.ssBagT); hostClear(MV.ssDrawT); hostClear(MV.ssVoteT); }
@@ -12043,7 +12051,7 @@ const LAB_SC = {
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim de jogo']],
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim de jogo']],
-  senha: [['ssdraw', 'Sorteio das equipes'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssvez', 'Fim da vez'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
+  senha: [['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',
