@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 157')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 159')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3152,6 +3152,7 @@ function balloon(pl, kind, demo){
   if (!pl || pl.tv) return;
   const text = demo ? demoText(kind) : phraseFor(pl.id, kind); if (!text) return;
   if (!demo) addFeed(pl, kind, text);
+  if (!demo && $('#labCv')) return;   // laboratório montando a cena
   // nas telas dos modos (respostas, votação, conferência) os avisos de "escrevendo" só atrapalham: ficam só no histórico
   if (!demo && (presenting || document.body.classList.contains('inmode') || G) && /typing|drawing|erasing|idle|unready|pen/.test(kind)) return;
   // nas telas de preparação, correção e placar, "terminou" não quer dizer nada: só entra e sai
@@ -3323,6 +3324,7 @@ function startMode(kind){
   if (NET.role !== 'host') return;
   // nada do jogo anterior pode continuar correndo (cronômetro, temporizadores do Conexões)
   if (G){ if (TM.run) stopTimer(); hostClear(cxT); MV.cxadj = false; ssClearT(); }
+  hostClear(voteAdvT); hostClear(vtT); voteAdvT = vtT = 0; voteAdvSi = vtSi = -1;
   const n = gPlayers().length;
   const sv = (S.g.modes || {})[kind];
   if (kind === 'stop'){
@@ -3343,7 +3345,7 @@ function startMode(kind){
 function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco') && (TM.run || TM.paused)) stopTimer(); hostClear(cxT); ssClearT(); G = null; gPush(); }
 /* regras perenes: o anfitrião não precisa configurar tudo de novo na próxima partida */
 function saveModeRules(){
-  if (!G || NET.role !== 'host') return;
+  if (!G || NET.role !== 'host' || G.gid === MV.labG) return;   // partida do laboratório não troca as regras guardadas
   const m = (S.g.modes || (S.g.modes = {}));
   if (G.mode === 'stop'){ const inc = stopCats().map(c => c.id);
     m.stop = {cfg: G.cfg, out: lettersOut().filter(L => (G.lf || {})[L] !== 'in'), cats: G.cats.map(c => ({id: c.id, name: c.name, st: c.st, def: inc.includes(c.id)}))}; }
@@ -3593,11 +3595,11 @@ function voteMaybeAdvance(){
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
-  G.phase = 'stopping'; G.stopBy = by || null; stopTimer(); gPush();
+  G.phase = 'stopping'; G.stopBy = by || null; stopTimer(); gPush(); const gid = G.gid;
   setTimeout(() => {
-    if (!G || G.phase !== 'stopping') return;
+    if (!G || G.phase !== 'stopping' || G.gid !== gid) return;
     G.phase = 'collect'; gPush();
-    setTimeout(() => { if (!G || G.phase !== 'collect') return; G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
+    setTimeout(() => { if (!G || G.phase !== 'collect' || G.gid !== gid) return; G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
   }, 2000);
 }
 /* pontos da rodada: em branco ou letra errada 0; anulada pela maioria 0; repetida e única conforme a regra */
@@ -4289,7 +4291,7 @@ function conHTML(){
     const [a, b] = CX_PAIRS[c.pi];
     return `${cxHead(`Par ${c.pi + 1} de 10`, `rodada ${c.round} · <i id="cxStg">revelação</i>`)}<div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       ${c.cfg.lay === 'hand' ? cxPairCards(a, b) : `<div class="cxpb">${cxChip(a, 'md')}<span class="cxplus">+</span>${cxChip(b, 'md')}</div>`}
-      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
+      <div class="cxstage" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
       <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
       <div class="cxlist" id="cxList"></div></div>
       <div class="mf" id="cxFoot"></div><div class="cxfx" id="cxFx"></div>`;
@@ -4666,8 +4668,9 @@ function cxOrdPaint(){
   const v = cur && cur.st === 'vote' ? cur : null, want = [];
   if (s) want.push({k:'@s', cls:'cxmore ok', t:String(s), ti:'já revelaram'});
   ids.slice(s, e).forEach((id, k) => { const i = s + k;
-    want.push({k:id, id, cls:'cxo ' + [i < ri || (!cur && i < c.ri) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
+    want.push({k:id, id, cls:'cxo avq-i ' + [i < ri || (!cur && i < c.ri) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
   if (e < ids.length) want.push({k:'@e', cls:'cxmore', t:'+' + (ids.length - e), ti:'ainda vão revelar'});
+  box.style.setProperty('--per', want.length);
   // atualiza no lugar (sem trocar o HTML): o anel desliza e só o selo do voto novo pula
   const old = new Map([...box.children].map(el => [el.dataset.k, el]));
   want.forEach((w, i) => { let el = old.get(w.k); old.delete(w.k);
@@ -4824,7 +4827,7 @@ function cxVerdict(cur, fresh){
     f.querySelector('.cxans span').animate([{opacity:1, transform:'none'}, {opacity:.5, transform:'translateY(3px) rotate(-1.5deg)'}], {duration:420, delay:380, easing:'cubic-bezier(.5,0,.5,1.4)', fill:'both'});
     stage.animate([{transform:'none'}, {transform:'translateY(5px) scale(.985)'}, {transform:'none'}], {duration:280, delay:d0 + 360});
     setTimeout(() => { if (s.isConnected) cxDust(stage, s, 0); }, d0 + 340);
-    const av = $(`#cxOrd [data-k="${cur.id}"]`); if (av) av.animate([{transform:'scale(1.18)'}, {transform:'scale(1.18) translateX(-3px) rotate(-8deg)'}, {transform:'scale(1.18) translateX(3px) rotate(6deg)'}, {transform:'scale(1.18)'}], {duration:360, delay:d0 + 420});
+    const av = $(`#cxOrd [data-k="${cur.id}"]`); if (av) av.animate([{transform:'none'}, {transform:'translateX(-3px) rotate(-8deg)'}, {transform:'translateX(3px) rotate(6deg)'}, {transform:'none'}], {duration:360, delay:d0 + 420});
     cxSnd(() => { tone({f:150, f2:60, type:'sawtooth', dur:.32, vol:.09, delay:.75}); noise({f:300, ft:'lowpass', dur:.22, vol:.16, delay:.75}); tone({f:220, type:'square', dur:.12, vol:.04}); });
     if (navigator.vibrate) try{ navigator.vibrate([30, 720, 80]); }catch(_){}
   }
@@ -4873,7 +4876,7 @@ function cxMatch(cur, fresh){
   const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
   // de onde cada um sai: o avatar na fila (ou o meio do topo, se estiver escondido no "+N")
   // (k: a escala que deixa o avatar grande do mesmo tamanho do da fila, para ele sair de lá sem pulo)
-  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24, k: .5}; const r = rc(a); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, k: Math.max(.3, Math.min(1, r.width / z))}; });
+  const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24, k: .5}; const r = rc(a.querySelector('.mav') || a); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, k: Math.max(.3, Math.min(1, r.width / z))}; });
   // espalhados num arco de um lado a outro da carta; e o grupo final, colado no meio e um pouco acima
   const rx = Math.min(cr.width / 2 - z * .6, 70 + 22 * m);
   const ring = shown.map((_, i) => { const t = m === 1 ? .5 : i / (m - 1); return {x: cx - rx + t * 2 * rx, y: cy - 24 - Math.sin(Math.PI * t) * (m > 2 ? 16 : 0)}; });
@@ -5031,7 +5034,7 @@ function cxSetOp(a, v){ a.style.transition = 'none'; a.style.opacity = v; void a
 function cxPip(av, txt){
   // salto de quem pontua: sobe macio e volta com uma molinha (curva por trecho; a curva única com mola arrancava 30% no 1º quadro).
   // Anima o círculo de dentro: o tamanho da fila (destaque de quem é a vez) segue na transição do próprio avatar, sem um cortar o outro
-  (av.querySelector('.mav') || av).animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.28)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:560});
+  (av.querySelector('.mav') || av).animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.14)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:560});
   if (!txt) return;
   // "2 pts": o número grande e a unidade pequena (cabe entre dois avatares vizinhos)
   const p = document.createElement('b'), mt = /^(\d+) (pts?)$/.exec(txt); p.className = 'pip'; if (mt) p.innerHTML = `${mt[1]}<small>${mt[2]}</small>`; else p.textContent = txt; av.appendChild(p);
@@ -5152,9 +5155,11 @@ function cxBotThink(b, g){
   if (g.phase === 'collect'){ ga({t:'ans', a: (b.cx || cxClean()).slice()}); return; }
   if (g.phase === 'reveal'){
     const cur = g.cur;
-    if (cur && cur.st === 'vote' && cur.id !== b.card.id) botLater(b, brnd(700, 2800), () => { if (!G || !G.cur || G.cur.n !== cur.n || G.cur.st !== 'vote') return;
-      if (G.cfg.vote === 'contest'){ if (Math.random() < .15) ga({t:'vote', v:-1}); } else ga({t:'vote', v: Math.random() < .86 ? 1 : -1}); });
-    if (!cur && !g.pend && g.cfg.rev === 'tap' && g.ord[g.ri] === b.card.id) botLater(b, brnd(900, 2200), () => ga({t:'rev'}));
+    const lead = cur && cur.st === 'vote' ? labLead(cur.yes.includes(myId()), cur.no.includes(myId()), cur.id === myId()) : 2;
+    if (!lead){ b.key = ''; return; }
+    if (cur && cur.st === 'vote' && cur.id !== b.card.id) botLater(b, lead > 1 ? brnd(700, 2800) : brnd(250, 1300), () => { if (!G || !G.cur || G.cur.n !== cur.n || G.cur.st !== 'vote') return;
+      if (G.cfg.vote === 'contest'){ if (Math.random() < .15) ga({t:'vote', v:-1}); } else ga({t:'vote', v: lead > 1 ? (Math.random() < .86 ? 1 : -1) : lead}); });
+    if (!cur && !g.pend && g.cfg.rev === 'tap' && !labIn() && g.ord[g.ri] === b.card.id) botLater(b, brnd(900, 2200), () => ga({t:'rev'}));
   }
 }
 
@@ -5312,8 +5317,8 @@ function mHead(title, sub){
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
 /* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
-/* respostas iguais: tempos da divisão, em ms desde o veredito. O grupo se afasta, a moeda se forma, racha e as fatias saem */
-const AD_SP = {open:950, coin:1400, crack:1900, fly:2350, land:500};
+/* respostas iguais: tempos da divisão, em ms desde o veredito. A moeda se forma, racha e as fatias saem */
+const AD_SP = {coin:1400, crack:1900, fly:2350, land:500};
 function stVtCard(it, ci, res){
   const host = NET.role === 'host', N = G.final.length;
   const rows = res[ci] || [], r = rows.find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok', bad:[], ok:[]};
@@ -5343,7 +5348,7 @@ function stVtCard(it, ci, res){
   // muita gente: até 6 numa linha, depois duas linhas iguais (já separadas desde o começo, para a carta não crescer no veredito); o "+5" fica embaixo de cada avatar
   const per = grp.length <= 6 ? grp.length : Math.ceil(grp.length / 2), gap = Math.max(45, Math.min(170, 700 / grp.length));
   const head = grp.length > 1
-    ? `<div class="vgrp"><span class="vstack ${pk === 'split' ? 'sp' : ''} ${pk === 'split' && (grp.length > 6 || kind === 'split' && (still || el > AD_SP.open)) ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vsa ${i % per === 0 ? 'rs' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<b class="vbadge" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
+    ? `<div class="vgrp"><span class="vstack ${pk === 'split' ? 'sp' : ''} ${pk === 'split' ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vsa ${i % per === 0 ? 'rs' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<b class="vbadge" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
     : `<div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
   const line = ck ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
     : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
@@ -5568,13 +5573,13 @@ function stopHTML(){
    perdeu e a carta que voa para "Já saíram". Os efeitos moram numa camada do body (.adx-ov), fora do que é redesenhado. */
 const ADX = {card:'', vk:'', rec:'', sum:'', snap:null};
 const adAv = (ids, max = 4) => `<span class="adx-avs">${ids.slice(0, max).map(id => avChip(id)).join('')}${ids.length > max ? `<b class="adx-more">+${ids.length - max}</b>` : ''}</span>`;
-/* a fila: quem respondeu nesta categoria, na ordem em que sai; depois quem ficou em branco. Com muita gente diminui e vira duas linhas */
+/* a fila: quem respondeu nesta categoria, na ordem em que sai; depois quem ficou em branco. Até 8 numa linha; com mais gente, linhas iguais */
 function adQueue(ci, grp, m){
-  const seq = G.seq.filter(x => x.ci === ci && !x.recap).map(x => x.id), ids = [...seq, ...voteCand().filter(id => !seq.includes(id))], n = ids.length, per = n > 12 ? Math.ceil(n / 2) : n;
+  const seq = G.seq.filter(x => x.ci === ci && !x.recap).map(x => x.id), ids = [...seq, ...voteCand().filter(id => !seq.includes(id))], n = ids.length, rows = Math.max(1, Math.ceil(n / 8)), per = Math.ceil(n / rows);
   const cur = Math.max(...grp.map(id => seq.indexOf(id)), -1), at = seq.indexOf(grp[0]);
-  return `<div class="adx-q" data-r="q" style="--per:${per}">${ids.map(id => { const i = seq.indexOf(id), y = (m.ok || []).includes(id), no = (m.bad || []).includes(id), c = grp.includes(id);
+  return `<div class="adx-q avq ${rows > 1 ? 'avq-m' : ''}" data-r="q" style="--per:${per}">${ids.map(id => { const i = seq.indexOf(id), y = (m.ok || []).includes(id), no = (m.bad || []).includes(id), c = grp.includes(id);
     const past = i >= 0 && !c && (i < at || !!voteCanon(ci, id) && seq.indexOf(voteCanon(ci, id).split('|')[0]) < at);
-    return `<span class="adx-o ${c ? 'cur' : past ? 'done' : i < 0 ? 'blank' : ''} ${y ? 'y' : no ? 'n' : ''} ${gOnline(id) ? '' : 'away'}" data-ao="${esc(id)}">${avChip(id)}${y || no ? `<i class="adx-bg">${ico(y ? 'ok' : 'no', 3.4)}</i>` : ''}</span>`; }).join('')}</div>`;
+    return `<span class="adx-o avq-i ${c ? 'cur' : past ? 'done' : i < 0 ? 'blank' : ''} ${y ? 'y' : no ? 'n' : ''} ${gOnline(id) ? '' : 'away'}" data-ao="${esc(id)}">${avChip(id)}${y || no ? `<i class="adx-bg avq-b">${ico(y ? 'ok' : 'no', 3.4)}</i>` : ''}</span>`; }).join('')}</div>`;
 }
 /* "Já saíram": as respostas decididas desta categoria, a mais nova em cima */
 function adList(ci, rows){
@@ -5614,7 +5619,7 @@ function adPip(p, txt, K, cls){
 function adCoin(a, el, txt, K, k){
   if (!el || !el.isConnected) return; const b = adC(el), c = adAdd('adx-coin'); c.style.width = c.style.height = 20 * K + 'px';
   c.animate([{opacity:0, transform:adT(a.x, a.y, .3)}, {opacity:1, transform:adT(a.x, a.y - 14 * K, 1.15), offset:.18}, {opacity:1, transform:adT((a.x + b.x) / 2, Math.min(a.y, b.y) - 22 * K), offset:.55}, {opacity:1, transform:adT(b.x, b.y, .55)}], {duration:600, easing:'cubic-bezier(.45,0,.55,1)', fill:'both'}).onfinish = () => { c.remove(); if (!el.isConnected) return;
-    adPip(adC(el), txt, K); adS.coin(k); el.animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.28)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:520}); };
+    adPip(adC(el), txt, K); adS.coin(k); el.animate([{transform:'scale(1)', easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:'scale(1.14)', offset:.36, easing:'cubic-bezier(.3,1.35,.5,1)'}, {transform:'scale(1)'}], {duration:520}); };
 }
 /* perda de pontos: o que saiu do número se solta, despenca girando e quebra; quem perdeu sente o baque */
 function adLose(num, n, K, who){
@@ -5659,7 +5664,7 @@ function adSplit(card, box, K, tv, el, at, who){
     // o centro da fatia não é o centro da moeda: acerta a mira para ela cair no meio do avatar
     const off = D * .25 * .5, tx = d.x - Math.cos(ang(i)) * off, ty = d.y - Math.sin(ang(i)) * off;
     e.animate([{opacity:1, transform:adT(o.x, o.y)}, {opacity:1, transform:adT((o.x + tx) / 2 + Math.cos(ang(i)) * 16 * K, (o.y + ty) / 2, .85), offset:.45}, {opacity:1, transform:adT(tx, ty, .5), offset:.92}, {opacity:0, transform:adT(tx, ty, .4)}], {duration:AD_SP.land, easing:'cubic-bezier(.45,0,.5,1)', fill:'forwards'}).onfinish = () => { e.remove(); adS.coin(i % 7);
-      [cur, tv ? null : who()[i]].forEach(x => x && x.isConnected && x.animate([{transform:'scale(1)'}, {transform:'scale(1.28)', offset:.4}, {transform:'scale(1)'}], {duration:420, easing:'ease-out'})); }; }));
+      [cur, tv ? null : who()[i]].forEach(x => x && x.isConnected && x.animate([{transform:'scale(1)'}, {transform:'scale(1.14)', offset:.4}, {transform:'scale(1)'}], {duration:420, easing:'ease-out'})); }; }));
 }
 // a contagem que desce leva no máximo ~1,1 s, mesmo com resposta valendo 50
 const adStep = n => Math.min(110, 1100 / Math.max(1, n));
@@ -6394,8 +6399,7 @@ function vfxRun(root){
     snd(3220, () => [660, 880, 1320].forEach((f, i) => setTimeout(() => tone({f, type:'triangle', dur:.14, vol:.045}), i * 70)));
     return;
   }
-  // resposta igual: o grupo se afasta para receber as fatias (adSplit)
-  if (card.classList.contains('v-split')){ const st = card.querySelector('.vstack'); setTimeout(() => st && st.classList.add('spread'), Math.max(0, AD_SP.open - el)); return; }
+  if (card.classList.contains('v-split')) return; // resposta igual: quem cuida é adSplit
   const c = card.querySelector('.vcnt'); if (!c || c.dataset.run) return; c.dataset.run = 1;
   const from = +c.dataset.from, to = +c.dataset.to, no = c.classList.contains('no'), n = Math.abs(to - from), box = c.closest('.vpts');
   if (!n) return;
@@ -7862,7 +7866,7 @@ function tvStopReview(){
   const port = innerHeight > innerWidth * 1.05;
   const S = tvStage(), k = Math.max(.3, Math.min((S.h * (port ? .55 : .92)) / TV_STH, (S.w * (port ? 1 : .52)) / TV_STW)).toFixed(3);
   TV.stCard = V.card;
-  const vrow = (l, c, lb) => `<div class="tvsv-v ${c}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av" style="--n:${Math.max(2, l.length)}">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
+  const vrow = (l, c, lb) => `<div class="tvsv-v ${c} ${voteCand().length > 9 ? 'tvsv-m' : ''}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av" style="--per:${l.length > 8 ? Math.ceil(l.length / 2) : 8}">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
   const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i>${esc(rr.t || '–')}</i><b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).reverse().join('');
   const info = ck || memo ? `<div class="tvsv-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
   return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'sc-vote', sm:true, h:`
@@ -7976,7 +7980,7 @@ function tvConReveal(){
   const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       <div class="tvcxt">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
-      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
+      <div class="cxstage" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
       <div class="tvcxr"><div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div><div class="cxlist" id="cxList"></div></div></div><div class="cxfx" id="cxFx"></div></div>`;
   return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', sm:true, h:`
     <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px">${panel}</div>`};
@@ -11406,7 +11410,7 @@ function ssVoteHTML(e, vt){
   const me = myId(), can = vt.host ? NET.role === 'host' : vt.voters.includes(me), mine = vt.y.includes(me) ? 1 : vt.n.includes(me) ? 0 : -1;
   const left = Math.max(0, vt.end - hostNow());
   return `<div class="ss-vote" data-k="vote"><p>"${esc(e.w)}" foi justa?${vt.host ? ' O anfitrião decide.' : ' A mesa vota; quem escreveu não vota.'}</p>${vt.host ? '' : `<div class="ss-cbar"><i style="animation-duration:${left}ms"></i></div>`}
-    <div class="ss-vv">${[[1, 'Vale', 'ok'], [0, 'Não vale', 'no']].map(([v, l, k]) => `<button class="ss-vb ${k} press" data-ss="vote" data-v="${v}" aria-pressed="${mine === v}" ${can ? '' : 'disabled'}><b>${l}</b><span>${(v ? vt.y : vt.n).map(id => avChip(id)).join('')}</span></button>`).join('')}</div></div>`;
+    <div class="ss-vv">${[[1, 'Vale', 'ok'], [0, 'Não vale', 'no']].map(([v, l, k]) => `<button class="ss-vb ${k} press" data-ss="vote" data-v="${v}" aria-pressed="${mine === v}" ${can ? '' : 'disabled'}><b>${l}</b><span class="ss-vbw">${(v ? vt.y : vt.n).map(id => avChip(id)).join('')}</span></button>`).join('')}</div></div>`;
 }
 
 /* ---------- placar entre as rodadas ---------- */
@@ -11665,20 +11669,20 @@ function ssBotThink(b, g){
 
 /* ---------- laboratório ---------- */
 async function ssLab(what, W){
-  if (TM.run) stopTimer(); startMode('senha'); await W(400); await ssBank();
+  labStart('senha'); await W(100); await ssBank(); await W(50);
   const cfg = {room:'on', dev:'host', who:'self', fmt:'teams', tsize:2, tmake:'s', tdraw:'all', src:['app', 'dic'], judge:'vote', enc:false, rounds:false, endm:'turns', turns:1, norep:false};
   if (what === 'sslr') Object.assign(cfg, {mode:'lr', lrN:8, lrTime:60, skipMode:'lim', skips:3});
   else Object.assign(cfg, {mode:'nt', where: what === 'sstv' ? 'tv' : 'head', look: what === 'ssplate' ? 'plate' : 'pile', time:60, tBonus: true, tOk:3, tSkip:2, tFoul:5, skipMode:'lim', skips:3});
   Object.assign(G.cfg, cfg); gPush(); await W(200);
-  act({t:'ssStart'}); await W(400);
-  if (G.phase === 'teams'){ act({t:'ssDraw', mode:'all'}); if (what === 'ssdraw') return; act({t:'ssDrawSkip'}); await W(200); act({t:'ssTeamsOk'}); await W(300); }
+  act({t:'ssStart'}); await W(300);
+  if (G.phase === 'teams'){ if (what === 'ssdraw') labUp(); act({t:'ssDraw', mode:'all'}); if (what === 'ssdraw') return; act({t:'ssDrawSkip'}); await W(200); act({t:'ssTeamsOk'}); await W(300); }
   if (what === 'ssvez' || what === 'ssscore'){   // fim da vez (com carta do saco preto) e placar da rodada
     for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; if (tn.q[1]) Object.assign(tn.q[1], {s:'bag', by: tn.d[0] || myId()}); tn.log = 'osofo'.slice(0, 3 + (i % 3)); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); if (what === 'ssvez') break; ssAfterVez(); }
-    gPush(); return; }
+    gPush(); labUp(); return; }
   if (what === 'ssend'){
     for (let i = 0; i < 3 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = 'oosoofo'.slice(0, 3 + i * 2); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); }
-    ssFinish(); gPush(); return; }
-  if (G.tn){ G.tn.dev = myId(); gPush(); await W(300); act({t:'ssReady'}); }
+    ssFinish(); gPush(); labUp(); return; }
+  if (G.tn){ G.tn.dev = myId(); gPush(); labUp(); await W(500); act({t:'ssReady'}); }
 }
 
 function ssClearT(){ hostClear(ssWT); ssWT = 0; hostClear(MV.ssBagT); hostClear(MV.ssDrawT); hostClear(MV.ssVoteT); }
@@ -11834,137 +11838,189 @@ function devHTML(){
       : `${fsub('Abre uma sala de teste com jogadores automáticos. Eles digitam, marcam Pronto, respondem nos modos e reagem. Com internet, a sala é de verdade: dá para ligar o telão.')}<div class="nv-row"><button class="nbtn press" data-dev="3">3</button><button class="nbtn press" data-dev="5">5</button><button class="nbtn pri press" data-dev="8">8 jogadores</button></div>`}
     <div class="nv-row" style="margin-top:8px"><button class="nbtn press" data-dev="log">Copiar registro da rede</button><button class="nbtn press" data-dev="off">Esconder laboratório</button></div></div>`;
 }
-/* ---------- laboratório › animações do Conexões: dispara cada efeito na hora, numa sala simulada ---------- */
+/* ---------- laboratório › cenas: cada efeito na hora, numa partida de mentira ----------
+   Regras: a cena é montada atrás de uma cortina, começa quando ela sobe, termina sozinha e fica parada no resultado.
+   Durante a montagem os bots não jogam (labBusy); depois, nas votações, eles esperam e seguem o voto da pessoa (labLead).
+   Cena nova: entra em LAB_SC, no ramo dela em labRun e pronto: aparece nos Ajustes, no painel e no teste (tests/lab.js). */
+const LAB_SC = {
+  stop: [['letter', 'Sortear letra'], ['adstop', 'STOP!'], ['advote', 'Votação'], ['adok', 'Vale'], ['adno', 'Não vale'], ['adsame', 'Respostas iguais'], ['adbon', 'Bônus'], ['adzero', 'Já usada'], ['adsum', 'Placar da rodada'], ['stopend', 'Fim de jogo']],
+  fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim de jogo']],
+  con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
+  rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim de jogo']],
+  senha: [['ssdraw', 'Sorteio das equipes'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssvez', 'Fim da vez'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
+};
+const LAB_TX = {
+  stop: 'Na votação, vote você: a mesa acompanha o seu voto.',
+  fluxo: 'Monta a conferência de uma rodada. Toque na água para pular a animação.',
+  con: 'Na votação, vote você: a mesa acompanha o seu voto. Depois de cada efeito, Revelar mostra a próxima resposta.',
+  rabisco: 'Os cadernos já vêm preenchidos. Na revelação, vire os cartões no seu ritmo.',
+  senha: 'Este celular marca a vez. Na testa (celular deitado), toque à direita para acertou, à esquerda para pular ou segure para anular.',
+};
+const LAB_MX = 16, LAB_RE = '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>', LAB_LS = '<path d="M4 6h16M4 12h16M4 18h16"/>';
 const LAB = () => { const L = S.g.lab || (S.g.lab = {fx:'enc', p:6, n:3}); if (!L.ds) L.ds = 'card'; return L; };
-function labHTML(){
-  const L = LAB(), b = (k, v, t, on) => `<button class="nbtn press ${on ? 'pri' : ''}" data-lab="${k}" data-v="${v}">${t}</button>`;
-  const sg = (k, opts, cur) => `<div class="seg" data-labseg="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`;
-  const P = [3, 4, 5, 6, 7, 8], N = []; for (let i = 2; i <= L.p; i++) N.push(i);
-  return `<div class="sec"><div class="sec-t">Animações do Conexões</div>
-    ${fsub('Abre uma sala de mentira já na revelação e dispara o efeito escolhido. Não use com gente de verdade na sala.')}
-    <div class="labl">Efeito do match</div>${sg('fx', [['enc', 'Encontro'], ['fan', 'Leque de cartas']], L.fx)}
-    <div class="labl">Jogadores na mesa</div>${sg('p', P.map(v => [String(v), v]), String(L.p))}
-    <div class="labl">Pensaram igual · <b>${cxStreak(L.n, L.p).t}</b></div>${sg('n', N.map(v => [String(v), v]), String(L.n))}
-    <div class="labg">${b('go', 'match', 'Ver match', true)}${b('go', 'vote', 'Votação')}${b('go', 'ok', 'Vale')}${b('go', 'bad', 'Não vale')}${b('go', 'end', 'Fim de jogo')}${b('go', 'write', 'Tela de escrever')}</div>
-    ${fsub('Depois do primeiro, um painel pequeno fica por cima do jogo para repetir sem voltar aqui.')}</div>
-    <div class="sec"><div class="sec-t">Animações da Adedonha</div>
-    ${fsub('Sorteia uma letra numa partida de mentira, no estilo escolhido. O sorteio pode enganar no final, então repita para ver as variações.')}
-    <div class="labl">Sorteio da letra</div>${sg('ds', DRAW_ST, L.ds)}
-    <div class="labg">${b('go', 'letter', 'Sortear letra', true)}${b('go', 'adok', 'Vale')}${b('go', 'adno', 'Não vale')}${b('go', 'adsame', 'Respostas iguais')}${b('go', 'stopend', 'Fim de jogo')}</div></div>
-    <div class="sec"><div class="sec-t">Animações do Segue o Fluxo</div>
-    ${fsub('Monta a conferência de uma rodada de mentira com a mesa do tamanho escolhido acima.')}
-    <div class="labg">${b('go', 'flflow', 'Achou o fluxo', true)}${b('go', 'flall', 'Mesa afinada')}${b('go', 'flnone', 'Sem fluxo')}${b('go', 'flbreak', 'Intervalo')}</div></div>
-    <div class="sec"><div class="sec-t">Animações do Rabisco Sem Fio</div>
-    ${fsub('Monta uma partida de mentira com os cadernos já preenchidos e para no ponto escolhido. Na revelação, toque em Mostrar a próxima página.')}
-    <div class="labg">${b('go', 'rsdeal', 'Sorteio da palavra', true)}${b('go', 'rsrev', 'Revelação')}${b('go', 'rsend', 'Fim de jogo')}</div></div>
-    <div class="sec"><div class="sec-t">Animações do Super Senha</div>
-    ${fsub('Monta uma partida de mentira com jogadores de mentira e começa uma vez com este celular marcando. Na testa, toque à direita (acertou), à esquerda (pular) ou segure (anular).')}
-    <div class="labg">${b('go', 'ssnt', 'Pilha na testa', true)}${b('go', 'ssplate', 'Letreiro')}${b('go', 'sstv', 'Controle (telão)')}${b('go', 'sslr', 'Rajada')}${b('go', 'ssdraw', 'Sorteio das equipes')}${b('go', 'ssvez', 'Fim da vez')}${b('go', 'ssscore', 'Placar')}${b('go', 'ssend', 'Fim de jogo')}</div></div>`;
+const labOf = what => Object.keys(LAB_SC).find(m => LAB_SC[m].some(x => x[0] === what));
+const labIn = () => !!(MV.labOn && G && G.gid === MV.labG);
+/* como o bot vota: 2 = por conta própria; 1 ou -1 = igual à pessoa; 0 = espera a pessoa votar */
+const labLead = (yes, no, own) => !labIn() ? 2 : own || yes ? 1 : no ? -1 : 0;
+function labBody(m){
+  const L = LAB(), sg = (k, opts, cur) => `<div class="seg lb-sg" data-labseg="${k}">${opts.map(([v, l]) => `<button class="lb-sb" data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`;
+  const st = (k, l) => `<div class="lb-o"><span class="lb-ol">${l}</span><div class="mstep"><button class="sbtn press" data-labst="${k}" data-d="-1" aria-label="Menos">−</button><b>${L[k]}</b><button class="sbtn press" data-labst="${k}" data-d="1" aria-label="Mais">+</button></div></div>`;
+  return `${st('p', 'Jogadores na mesa')}${m === 'con' ? st('n', `Pensaram igual · <span class="lb-om">${cxStreak(L.n, L.p).t}</span>`) : m === 'stop' ? st('n', 'Respostas iguais') : ''}
+    ${m === 'con' ? `<div class="labl">Efeito do match</div>${sg('fx', [['enc', 'Encontro'], ['fan', 'Leque de cartas']], L.fx)}` : m === 'stop' ? `<div class="labl">Sorteio da letra</div>${sg('ds', DRAW_ST, L.ds)}` : ''}
+    <div class="lb-g">${LAB_SC[m].map(([v, t]) => `<button class="nbtn press lb-s ${MV.labSc === v ? 'pri' : ''}" data-lab="${v}">${t}</button>`).join('')}</div>`;
 }
-/* laboratório: uma rodada pronta, sem escrever na lousa */
+function labHTML(){
+  return Object.keys(LAB_SC).map((m, i) => `<div class="sec"><div class="sec-t">Animações: ${MODE_NM[m]}</div>
+    ${fsub((i ? '' : 'Abre uma sala de mentira e mostra a cena escolhida. As suas regras guardadas não mudam. Um botão pequeno fica por cima do jogo para repetir ou trocar de cena. ') + LAB_TX[m])}${labBody(m)}</div>`).join('');
+}
+/* toques nas opções e nas cenas (Ajustes e painel) */
+function labTap(e){
+  const L = LAB(), b = e.target.closest('[data-lab]'); if (b){ labRun(b.dataset.lab); return true; }
+  const st = e.target.closest('[data-labst]'), sg = e.target.closest('[data-labseg] > button'); if (!st && !sg) return false;
+  if (st){ const k = st.dataset.labst; L[k] = Math.max(2, Math.min(k === 'p' ? LAB_MX : L.p, L[k] + +st.dataset.d)); L.n = Math.min(L.n, L.p); }
+  else L[sg.parentNode.dataset.labseg] = sg.dataset.v;
+  save(); if (document.body.classList.contains('settings')) syncSheet(); labBar(); return true;
+}
+/* cortina: esconde a montagem (configuração, sorteio, escrita) */
+function labDown(){ if ($('#labCv')) return; const c = document.createElement('div'); c.id = 'labCv'; c.className = 'lb-cv'; c.textContent = 'Montando a cena'; document.body.appendChild(c); }
+function labUp(){ const c = $('#labCv'); if (!c) return; c.removeAttribute('id'); c.style.pointerEvents = 'none'; c.animate([{opacity:1}, {opacity:0}], {duration:140, fill:'forwards'}).onfinish = () => c.remove(); }
+/* partida nova com as regras de fábrica: a cena sai sempre igual, e as regras guardadas da pessoa não mudam (saveModeRules) */
+function labStart(kind){ const m = S.g.modes; S.g.modes = {}; try{ startMode(kind); } finally { S.g.modes = m; } MV.labG = G.gid; }
+/* deixa a sala com n pessoas (a pessoa e n − 1 bots) */
+async function labMesa(n, W){
+  if (!NET.role){ simStart(0); hideToast(); await W(80); }
+  SIM.bots = SIM.bots.filter(b => !b.dead);
+  while (SIM.bots.length > n - 1){ const b = SIM.bots.pop(); botKill(b); if (NET.peers.get(b.card.id) === b.pe) NET.peers.delete(b.card.id); }
+  while (SIM.bots.length < n - 1) simAddBot();
+  pushRoster(); await W(60);
+}
+const LAB_W = [
+  ['Banana', 'Bolacha', 'Beterraba', 'Brócolis', 'Bolo', 'Batata', 'Bife', 'Baunilha', 'Bacalhau', 'Berinjela', 'Biscoito', 'Broa', 'Brigadeiro', 'Beiju', 'Bala', 'Bombom', 'Bisteca'],
+  ['Bola', 'Balde', 'Bandeja', 'Bicicleta', 'Binóculo', 'Buzina', 'Berço', 'Baú', 'Bússola', 'Bateria', 'Botão', 'Brinco', 'Boné', 'Barco', 'Bengala', 'Bule', 'Broche'],
+  ['Bruno', 'Beatriz', 'Bernardo', 'Bárbara', 'Breno', 'Benjamin', 'Bella', 'Baltazar', 'Brenda', 'Boris', 'Bento', 'Bianca', 'Benício', 'Belinda', 'Betina', 'Bartolomeu', 'Brigite']];
+/* Adedonha: correção pronta com a letra B. Os bots vêm primeiro na fila, para a pessoa votar */
+function labStop(){
+  const L = LAB(); labStart('stop'); Object.assign(G.cfg, {review:'player', time:0, rep:5, uniq:10});
+  Object.assign(G, {final:['Comida', 'Objeto', 'Nome'], letter:'B', round:1, used:['B'], swap:[], ans:{}, marks:{}, links:{}, vdone:{}, force:{}, radj:{}, full:[], corr:null, vtOver:-1, ci:0, pi:0, si:0, book:{v:{}, u:{}, sep:{}, g:1}});
+  G.porder = [...gAll().filter(id => id !== myId()), myId()];
+  G.porder.forEach((id, i) => { G.ans[id] = Object.fromEntries(LAB_W.map((w, c) => [c, w[i % w.length]])); }); MV.ans = G.ans[myId()];
+  return L;
+}
+/* Segue o Fluxo: uma rodada pronta, sem escrever na lousa */
 async function flxLab(what, W){
-  if (TM.run) stopTimer(); startMode('fluxo'); await W(500); act({t:'start'}); await W(1500);
+  labStart('fluxo'); act({t:'start'}); await W(1750);
   const w = {flall:['Pizza'], flnone:['Pizza', 'Sushi', 'Lasanha', 'Feijoada', 'Pão de queijo', 'Açaí', 'Coxinha', 'Bolo']}[what] || ['Pizza', 'Lasanha', 'Pizza', 'Sushi', 'Pizza', 'Pizza', 'Lasanha', 'Pão de queijo'];
   fluxoAfterReveal(gAll().map((id, i) => ({id, text: w[i % w.length] + (what === 'flnone' && i >= w.length ? ' ' + i : '')})));
-  if (what === 'flbreak'){ flxEnd(true); await W(300); act({t:'confirm'}); }
+  if (what === 'flbreak'){ flxEnd(true); await W(300); labUp(); act({t:'confirm'}); }
+  else if (what === 'flend'){ flxEnd(true); await W(100); gAll().forEach((id, i) => { G.fish[id] = [2, 4, 4, 6, 7, 9, 10, 12][i] || 12 + i; }); G.left = 0; G.round = 6; G.phase = 'end'; G.v0 = Date.now(); gPush(); labUp(); }
+  else labUp();
 }
-let labBusy = false;
+async function rsLab(what, W){
+  labStart('rabisco'); act({t:'cfg', k:'dt', v:0}); act({t:'cfg', k:'rounds', v:1});
+  if (what === 'rsdeal'){ await W(150); labUp(); act({t:'start'}); return; }
+  act({t:'start'}); await W(100); act({t:'dealGo'}); await W(200);
+  for (let s = 1; s <= G.S && G.phase === 'step'; s++) G.order.slice().forEach(id => { const n = rsNbOf(id, s); if (n < 0) return; rsAct(id, s % 2 ? {t:'rsDraw', d: rsScribble()} : {t:'rsGuess', x: n % 2 ? pick(RS_WORDS) : G.nb[n].w}, false); });
+  if (what === 'rsend'){
+    gAll().forEach((id, i) => { G.totals[id] = [9, 7, 7, 4, 3, 2, 1, 0][i] || 0; });
+    G.round = 1; G.phase = 'end'; G.v0 = Date.now(); gPush(); labUp(); return; }
+  if (G.phase !== 'reveal') return;
+  if (what === 'rspick'){ labUp(); return; }
+  if (what === 'rssum'){ for (let i = 0; i < 40 && G.phase === 'reveal'; i++){ if (G.ri < 0) G.ri = G.nb.findIndex((_, k) => !G.rdone.includes(k)); rsFinish(); } gPush(); labUp(); return; }
+  act({t:'rsPick', i:0}); await W(150);
+  if (what === 'rspts'){ G.rp = G.S + 1; gPush(); labUp(); await W(900); act({t:'rsNext'}); return; }
+  labUp(); await W(500); act({t:'rsNext'}); await W(1100); act({t:'rsNext'});
+}
+async function adLab(what, W){
+  if (what === 'letter'){ labStart('stop'); G.cfg.draw = LAB().ds; gPush(); await W(150); labUp(); act({t:'start'}); return; }
+  const L = labStop(), P = G.porder, nome = P[0];
+  if (what === 'stopend'){ gAll().forEach((id, i) => { G.totals[id] = [58, 47, 47, 31, 22, 15, 9, 4][i] || 2; }); G.round = 3; G.phase = 'end'; G.v0 = Date.now(); gPush(); labUp(); return; }
+  if (what === 'adstop'){ G.cfg.order = 'least'; G.totals[myId()] = 1; G.phase = 'play';   // a pessoa fica por último na fila e pode votar
+    gPush(); await W(200); labUp(); await W(700); stopNow(nome); await W(4600); return; }
+  const n = Math.min(L.n, P.length);
+  if (what === 'adsame') P.slice(0, n).forEach(id => { G.ans[id][0] = 'Banana'; });
+  if (what === 'adbon' || what === 'adzero'){ const w = what === 'adbon' ? 'Bolinho' : 'Banana'; G.round = 2; G.cfg.rule = what === 'adbon' ? 'bonus' : 'zero'; G.book.u[nome] = {[catK(0)]: [{k: normT(w), t: w, r:1, g:1}]}; }
+  G.phase = 'review'; G.seq = voteSeq();
+  if (what === 'adsum'){   // placar: quem estava embaixo sobe; há resposta igual, em branco e anulada
+    G.round = 2; P.forEach((id, i) => { G.totals[id] = [12, 18, 25, 30][i % 4]; if (i % 4 === 3){ G.ans[id][0] = ''; G.ans[id][1] = LAB_W[1][2]; } });
+    G.seq = voteSeq(); G.marks[P[P.length > 2 ? 2 : 1] + '|2'] = {bad:[nome], ok:[], ov:null}; G.si = G.seq.length - 1; gPush(); await W(300); labUp(); act({t:'si', d:1}); return; }
+  gPush(); labUp(); if (what === 'advote') return;
+  await W(1700); const it = G.seq[0], v = what === 'adno' ? -1 : 1, ex = voteExcl(it.ci, it.id), voters = gAll().filter(id => !ex.includes(id));
+  for (const id of voters){ gameAct(id, {t:'vote', k: it.id + '|' + it.ci, v}); await W(Math.min(90, 700 / voters.length)); }
+}
+async function cxLab(what, W){
+  const L = LAB(), P = gPlayers().length;
+  if (what === 'roll' || what === 'deck' || what === 'write'){
+    labStart('con'); G.cfg.roll = what === 'deck' ? 'deck' : 'dice'; await W(150);
+    if (what !== 'write'){ labUp(); act({t:'start'}); return; }
+    act({t:'start'}); await W(150); act({t:'go'}); labUp(); return;
+  }
+  const o = [myId(), ...gPlayers().map(p => p.id).filter(id => id !== myId())], n = Math.min(L.n, P), words = CX_BOT.filter(w => w !== 'Avião');
+  // repetir na mesma mesa troca só de par: a tela já está aberta e o efeito começa na hora
+  if (!labIn() || G.mode !== 'con' || G.phase !== 'reveal' || (G.order || []).length !== P || o.some(id => !G.order.includes(id))){
+    labStart('con'); act({t:'start'}); await W(60); Object.assign(G, {phase:'reveal', order: o.slice(), pi:9, tick:0, gseq:0, curN:0}); }
+  else { cxClearLater(); hostClear(cxT); }
+  Object.assign(G.cfg, {rev:'tap', mfx: L.fx});
+  const me = what === 'match' ? o[n - 1] : o[1];
+  o.forEach((id, i) => { G.ans[id] = Array(10).fill((what === 'match' ? i < n : id === me) ? 'Avião' : words[i % words.length]); }); MV.cxa = G.ans[myId()];
+  Object.assign(G, {used:{}, pi: (G.pi + 1) % 10, ord: o.slice(), ri: o.indexOf(me), cur:null, pend:false, groups:[]});
+  if (what === 'end'){
+    o.forEach((id, i) => { G.totals[id] = [14, 11, 9, 7, 5, 4, 3, 2][i] || 1; G.stars[id] = [3, 2, 2, 1, 0][i] || 0; Object.assign(cxSt(id), {m:[4, 3, 3, 1, 0][i] || 0, solo:[5, 6, 2, 3, 4][i] || 1, bad:[1, 0, 3, 1, 2][i] || 0, blank:[0, 2, 0, 4, 1][i] || 0, vy:[6, 8, 2, 9, 3][i] || 1, vn:[2, 1, 7, 0, 3][i] || 0, fast:[1, 0, 0, 1, 0][i] || 0, long:['Avião', 'Batata frita com cheddar', 'Elfo', 'Mar', 'Sol'][i] || 'Lua'}); });
+    G.mates[[o[0], o[1]].sort().join('|')] = 3; G.big = {who:o.slice(0, 3), t:'Gandalf', lbl:'Mago + Personagem', r:1}; G.table = 1; G.best = {id:o[Math.min(2, P - 1)], t:'Vassoura voadora', lbl:'Mago + Viagem', r:1};
+    G.phase = 'end'; G.round = Math.max(1, G.round); G.v0 = Date.now(); gPush(); labUp(); return;
+  }
+  const grp = (t, who, bad) => ({id: ++G.gseq, t, key: cxKey(t), who, bad: !!bad, ts: ++G.tick});
+  if (what === 'sum'){
+    G.pi = 9; G.round = 1; G.pend = true; G.rt = {}; G.rs = {}; o.forEach((id, i) => { G.totals[id] = 0; G.rt[id] = [5, 9, 7, 12, 4, 8][i % 6]; if (i % 3 === 1) G.rs[id] = 2; });
+    G.groups = [grp('Avião', o.slice(0, n)), ...o.slice(n).map((id, i) => grp(words[n + i], [id], i === 1))]; gPush(); await W(200); labUp(); act({t:'next'}); return;
+  }
+  if (what === 'match') G.groups = [grp('Avião', o.slice(0, n - 1))];
+  G.cur = {id: me, t:'Avião', key: cxKey('Avião'), st:'flip', at: Date.now(), n: ++G.curN}; gPush(); labUp();
+  await W(950); hostClear(cxT);
+  if (what === 'match'){ Object.assign(G.cur, {st:'match', gi:0, at:Date.now()}); gPush(); cxTimer(cxMatchMs(n), cxCommit); }
+  else if (what === 'vote'){ Object.assign(G.cur, {st:'vote', yes:[me], no:[], at:Date.now()}); gPush(); }
+  else { Object.assign(G.cur, {st:'verdict', ok: what === 'ok', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); }
+}
+let labBusy = false, labTk = 0;
+const LAB_OUT = {};   // cena interrompida por outra
 async function labRun(what){
-  if (labBusy) return; const L = LAB(), W = ms => new Promise(r => setTimeout(r, ms));
-  const bots = () => SIM.bots.filter(b => !b.dead).length;
-  if (NET.role && !(NET.role === 'host' && gPlayers().length - 1 <= bots())){ toast('Saia da sala com gente de verdade para ver as animações'); return; }
-  labBusy = true; MV.labOn = true;
-  // a folha fecha primeiro e o jogo aparece inteiro antes do efeito começar (para não perder o início)
-  if (document.body.classList.contains('settings')){ closeSheet(); await W(420); }
-  if (G && modeMin){ modeMin = false; renderMode(); await W(250); }
+  const m = labOf(what), L = LAB(); if (!m) return;
+  const bots = SIM.bots.filter(b => !b.dead).length;
+  if (NET.role && !(NET.role === 'host' && gPlayers().length - 1 <= bots)){ toast('Saia da sala com gente de verdade para ver as animações'); return; }
+  // tocar em outra cena (ou de novo na mesma) interrompe a que estava na tela
+  const tk = ++labTk, W = ms => new Promise((ok, no) => setTimeout(() => tk === labTk ? ok() : no(LAB_OUT), ms));
+  labBusy = true; Object.assign(MV, {labOn:true, labSc:what, labOpen:false});
+  SIM.bots.forEach(b => { b.t.forEach(clearTimeout); b.t = []; b.key = ''; });
+  const same = labIn() && m === 'con' && G.mode === 'con' && G.phase === 'reveal' && gPlayers().length === L.p && !modeMin && !document.body.classList.contains('settings');
+  if (!same) labDown(); labBar();
   try {
-    const need = Math.max(L.p, what === 'end' ? 4 : 3) - 1;
-    if (!NET.role){ simStart(need); await W(700 + need * 400); }
-    else if (bots() < need){ for (let i = bots(); i < need; i++){ simAddBot(); await W(380); } await W(500); }
-    if (/^ss/.test(what)){ await ssLab(what, W); return; }
-    if (/^fl/.test(what)){ await flxLab(what, W); return; }
-    if (what === 'rsdeal' || what === 'rsrev' || what === 'rsend'){
-      if (TM.run) stopTimer(); startMode('rabisco'); await W(500);
-      act({t:'cfg', k:'dt', v:0}); act({t:'cfg', k:'rounds', v:1}); act({t:'start'}); await W(500);
-      if (what === 'rsdeal') return;
-      act({t:'dealGo'}); await W(300);
-      for (let s = 1; s <= G.S && G.phase === 'step'; s++) G.order.slice().forEach(id => rsAct(id, s % 2 ? {t:'rsDraw', d: rsScribble()} : {t:'rsGuess', x: pick(RS_WORDS)}, false));
-      if (what === 'rsrev'){ if (G.phase === 'reveal'){ act({t:'rsPick', i:0}); act({t:'rsNext'}); await W(900); act({t:'rsNext'}); } return; }
-      gAll().forEach((id, i) => { G.totals[id] = [9, 7, 7, 4, 3, 2, 1, 0][i] || 0; });
-      G.round = 1; G.phase = 'end'; G.v0 = Date.now(); gPush(); return;
-    }
-    if (what === 'letter' || what === 'stopend'){
-      // Adedonha: partida nova a cada vez (o sorteio só acontece a partir da configuração)
-      if (TM.run) stopTimer(); startMode('stop'); await W(500);
-      G.cfg.draw = L.ds; gPush();
-      if (what === 'letter'){ act({t:'start'}); return; }
-      const ids = gAll(); ids.forEach((id, i) => { G.totals[id] = [58, 47, 47, 31, 22, 15, 9, 4][i] || 2; });
-      G.round = 3; G.phase = 'end'; G.v0 = Date.now(); gPush(); return;
-    }
-    if (/^ad(ok|no|same)$/.test(what)){
-      // Adedonha: uma resposta decidida pela mesa, com a letra e as respostas já prontas
-      if (TM.run) stopTimer(); startMode('stop'); Object.assign(G.cfg, {review:'player', ncat:3, time:0, rep:5, uniq:10}); act({t:'start'}); await W(300);
-      const L3 = ['Banana', 'Bolacha', 'Beterraba', 'Brócolis', 'Bolo', 'Batata', 'Bife', 'Baunilha'];
-      G.letter = 'B'; G.ans = {}; gAll().forEach((id, i) => { G.ans[id] = {0: what === 'adsame' ? (i % 2 ? 'Banana' : 'Bolacha') : L3[i % 8] + (i > 7 ? ' ' + i : ''), 1:'Bola ' + i, 2:'Bia ' + i}; }); MV.ans = G.ans[myId()];
-      Object.assign(G, {phase:'review', ci:0, si:0, marks:{}, links:{}, vdone:{}, porder: reviewOrder()}); G.seq = voteSeq(); gPush(); await W(1700);
-      const it = G.seq && G.seq[G.si]; if (!it) return; const v = what === 'adno' ? -1 : 1, k = it.id + '|' + it.ci;
-      for (const id of gAll()){ if (G.si) break; if (voteExcl(it.ci, it.id).includes(id)) continue; gameAct(id, {t:'vote', k, v}); await W(90); }
-      return;
-    }
-    const ready = G && G.mode === 'con' && G.phase === 'reveal';
-    if (what === 'write'){
-      if (!G || G.mode !== 'con') startMode('con');
-      if (G.phase !== 'setup'){ hostClear(cxT); if (TM.run) stopTimer(); G.phase = 'setup'; gPush(); await W(300); }
-      act({t:'start'}); await W(400); act({t:'go'}); return;
-    }
-    if (!ready){
-      if (!G || G.mode !== 'con') startMode('con');
-      if (G.phase !== 'setup'){ hostClear(cxT); if (TM.run) stopTimer(); G.phase = 'setup'; gPush(); }
-      await W(400); act({t:'start'}); await W(500); act({t:'go'}); await W(400);
-      gAll().forEach(id => { G.ans[id] = Array(10).fill('Avião'); }); MV.cxa = Array(10).fill('Avião'); cxCollect(); await W(2000);
-    }
-    hostClear(cxT); G.cfg.rev = 'tap'; G.cfg.mfx = L.fx;
-    const all = gAll(), P = Math.min(L.p, all.length), o = [...all.filter(id => id !== myId()), myId()].slice(-P).reverse();
-    if (what === 'end'){
-      o.forEach((id, i) => { G.totals[id] = [14, 11, 9, 7, 5, 4, 3, 2][i] || 1; G.stars[id] = [3, 2, 2, 1, 0][i] || 0; Object.assign(cxSt(id), {m:[4, 3, 3, 1, 0][i] || 0, solo:[5, 6, 2, 3, 4][i] || 1, bad:[1, 0, 3, 1, 2][i] || 0, blank:[0, 2, 0, 4, 1][i] || 0, vy:[6, 8, 2, 9, 3][i] || 1, vn:[2, 1, 7, 0, 3][i] || 0, fast:[1, 0, 0, 1, 0][i] || 0, long:['Avião', 'Batata frita com cheddar', 'Elfo', 'Mar', 'Sol'][i] || 'Lua'}); });
-      G.mates[[o[0], o[1]].sort().join('|')] = 3; G.big = {who:o.slice(0, 3), t:'Gandalf', lbl:'Mago + Personagem', r:1}; G.table = 1; G.best = {id:o[2], t:'Vassoura voadora', lbl:'Mago + Viagem', r:1};
-      if (TM.run) stopTimer(); G.phase = 'end'; G.round = Math.max(1, G.round); G.v0 = Date.now(); gPush(); return;
-    }
-    G.order = o.slice(); G.ord = o.slice(); G.pend = false; G.groups = [];
-    const n = Math.min(L.n, P), who = o.slice(0, n - 1), me = what === 'match' ? o[n - 1] : o.find(id => id !== myId()) || o[0];
-    if (what === 'match') G.groups = [{id: ++G.gseq, t:'Avião', key: cxKey('Avião'), who, bad:false, ts: ++G.tick}];
-    G.ri = G.ord.indexOf(me); G.cur = {id: me, t:'Avião', key: cxKey('Avião'), st:'flip', at: Date.now(), n: ++G.curN}; gPush();
-    await W(950); hostClear(cxT);
-    if (what === 'match'){ Object.assign(G.cur, {st:'match', gi:0, at:Date.now()}); gPush(); cxTimer(cxMatchMs(n), cxCommit); }
-    else if (what === 'vote'){ Object.assign(G.cur, {st:'vote', yes:[me], no:[], at:Date.now()}); gPush(); }
-    else { Object.assign(G.cur, {st:'verdict', ok: what === 'ok', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); }
-  } finally { labBusy = false; labBar(); }
+    if (document.body.classList.contains('settings')){ closeSheet(); await W(420); }
+    if (presenting) exitPresent();
+    if (!same){ hostClear(cxT); if (TM.run || TM.paused) stopTimer(); await labMesa(Math.max(L.p, m === 'senha' || what === 'end' ? 4 : m === 'fluxo' ? 3 : 2), W); }
+    await ({stop: adLab, fluxo: flxLab, con: cxLab, rabisco: rsLab, senha: ssLab})[m](what, W);
+  } catch(err){ if (err !== LAB_OUT) throw err; }
+  finally { if (tk === labTk){ labBusy = false; labUp(); labBar(); } }
 }
-/* painel flutuante do laboratório: fica por cima do jogo para repetir os efeitos na hora */
+/* botão flutuante (repetir e trocar de cena) e painel das cenas */
 function labBar(){
-  let el = $('#labBar'); const on = S.g.dev && MV.labOn && G && (G.mode === 'con' || G.mode === 'stop' || G.mode === 'fluxo');
-  if (!on){ if (el) el.remove(); return; }
-  if (!el){ el = document.createElement('div'); el.id = 'labBar'; document.body.appendChild(el);
-    el.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const L = LAB(), d = t.dataset;
-      if (d.lx === 'min'){ MV.labMin = !MV.labMin; labBar(); return; }
-      if (d.lx === 'off'){ MV.labOn = false; labBar(); return; }
-      if (d.lx === 'fx'){ L.fx = L.fx === 'enc' ? 'fan' : 'enc'; save(); labBar(); return; }
-      if (d.lx === 'ds'){ L.ds = d.v; save(); labBar(); return; }
-      if (d.lx === 'p'){ L.p = Math.max(3, Math.min(8, L.p + +d.d)); L.n = Math.min(L.n, L.p); save(); labBar(); return; }
-      if (d.lx === 'n'){ L.n = Math.max(2, Math.min(L.p, L.n + +d.d)); save(); labBar(); return; }
-      if (d.lg) labRun(d.lg); }); }
-  const L = LAB();
-  el.className = MV.labMin ? 'min' : '';
-  if (!MV.labMin && G.mode === 'fluxo'){ el.innerHTML = `<div class="lb-r"><span class="lb-st"><button data-lx="p" data-d="-1">−</button><em>mesa ${L.p}</em><button data-lx="p" data-d="1">+</button></span><button data-lx="min" aria-label="Recolher">${ico('chev')}</button><button data-lx="off" aria-label="Fechar">${ico('no')}</button></div>
-    <div class="lb-r lb-go"><button class="pri" data-lg="flflow">Fluxo</button><button data-lg="flall">Todos iguais</button><button data-lg="flnone">Sem fluxo</button><button data-lg="flbreak">Intervalo</button></div>`; return; }
-  if (!MV.labMin && G.mode === 'stop'){ el.className = '';
-    el.innerHTML = `<div class="lb-r">${DRAW_ST.map(([v, l]) => `<button class="${L.ds === v ? 'lb-fx' : ''}" data-lx="ds" data-v="${v}">${l.replace("-", "\u2011")}</button>`).join('')}<button data-lx="min" aria-label="Recolher">${ico('chev')}</button><button data-lx="off" aria-label="Fechar">${ico('no')}</button></div>
-    <div class="lb-r lb-go"><button class="pri" data-lg="letter">Sortear letra</button><button data-lg="adok">Vale</button><button data-lg="adno">Não vale</button><button data-lg="adsame">Iguais</button><button data-lg="stopend">Fim de jogo</button></div>`; return; }
-  el.innerHTML = MV.labMin ? `<button data-lx="min">Lab</button>` : `<div class="lb-r"><button class="lb-fx" data-lx="fx">${L.fx === 'enc' ? 'Encontro' : 'Leque'}</button>
-    <span class="lb-st"><button data-lx="p" data-d="-1">−</button><em>mesa ${L.p}</em><button data-lx="p" data-d="1">+</button></span>
-    <span class="lb-st"><button data-lx="n" data-d="-1">−</button><em>iguais ${L.n}</em><button data-lx="n" data-d="1">+</button></span>
-    <button data-lx="min" aria-label="Recolher">${ico('chev')}</button><button data-lx="off" aria-label="Fechar">${ico('no')}</button></div>
-    <div class="lb-r lb-go"><button class="pri" data-lg="match">${cxStreak(L.n, L.p).t.replace('!', '')}</button><button data-lg="vote">Votação</button><button data-lg="ok">Vale</button><button data-lg="bad">Não vale</button><button data-lg="end">Fim</button></div>`;
+  let el = $('#labBar'); if (!(S.g.dev && MV.labOn && G)){ if (el && !labBusy) el.remove(); return; }
+  if (!el){ el = document.createElement('div'); el.id = 'labBar'; document.body.appendChild(el); labDrag(el);
+    el.addEventListener('click', e => { if (labTap(e)) return; const t = e.target.closest('[data-lx]'); if (!t || MV.labMv) return; const x = t.dataset.lx;
+      if (x === 're') labRun(MV.labSc); else if (x === 'off'){ MV.labOn = false; labBar(); }
+      else { if (x === 'tab') MV.labTab = t.dataset.v; else { MV.labOpen = x === 'open'; MV.labTab = ''; } labBar(); } }); }
+  const m = MV.labTab || (LAB_SC[G.mode] ? G.mode : 'stop'), sc = (LAB_SC[labOf(MV.labSc)] || []).find(x => x[0] === MV.labSc), ic = p => svg(p, 2.2).replace('<svg ', '<svg class="lb-i" aria-hidden="true" ');
+  const cls = MV.labOpen ? 'lb-panel' : 'lb-pill' + (document.body.classList.contains('ssplay') ? ' lb-ss' : ''), html = MV.labOpen
+    ? `<div class="lb-h"><span class="lb-ht">${MODE_NM[m]}</span><button class="lb-b press" data-lx="off">Sair do laboratório</button><button class="lb-b press" data-lx="shut" aria-label="Fechar">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+      <div class="lb-tabs">${Object.keys(LAB_SC).map(k => `<button class="lb-t press ${k === m ? 'on' : ''}" data-lx="tab" data-v="${k}" aria-label="${MODE_NM[k]}">${ic((MODES.find(x => x[0] === k) || [])[3] || '')}</button>`).join('')}</div>${labBody(m)}`
+    : `<button class="lb-b press" data-lx="re" aria-label="Repetir a cena">${ic(LAB_RE)}<span class="lb-bn">${sc ? sc[1] : 'Repetir'}</span></button><button class="lb-b press" data-lx="open" aria-label="Escolher outra cena">${ic(LAB_LS)}</button>`;
+  if (el.className !== cls){ el.className = cls; el.style.cssText = ''; if (!MV.labOpen && MV.labXY) labPut(el, MV.labXY[0], MV.labXY[1]); }
+  if (el._h !== html){ el._h = html; el.innerHTML = html; }   // só quando muda: redesenhar no meio de um toque perdia o toque
+}
+function labPut(el, x, y){ const w = el.offsetWidth, h = el.offsetHeight; MV.labXY = [x, y]; Object.assign(el.style, {left: Math.max(4, Math.min(innerWidth - w - 4, x)) + 'px', top: Math.max(4, Math.min(innerHeight - h - 4, y)) + 'px', bottom:'auto'}); }
+function labDrag(el){
+  let d = null;
+  el.addEventListener('pointerdown', e => { MV.labMv = false; if (MV.labOpen) return; const r = el.getBoundingClientRect(); d = {x: e.clientX, y: e.clientY, l: r.left, t: r.top}; });
+  addEventListener('pointermove', e => { if (!d) return; const x = e.clientX - d.x, y = e.clientY - d.y; if (!MV.labMv && Math.hypot(x, y) < 8) return; MV.labMv = true; labPut(el, d.l + x, d.t + y); });
+  ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => { d = null; }));
 }
 let verTaps = 0, verT = 0;
 sheetBody.addEventListener('click', e => {
@@ -11973,10 +12029,7 @@ sheetBody.addEventListener('click', e => {
     if (++verTaps >= 7){ verTaps = 0; S.g.dev = !S.g.dev; save(); toast(S.g.dev ? 'Laboratório liberado' : 'Laboratório escondido'); syncSheet(); }
     return;
   }
-  const lb = e.target.closest('[data-lab]'); if (lb){ labRun(lb.dataset.v); return; }
-  const ls = e.target.closest('[data-labseg] > button');
-  if (ls){ const L = LAB(), k = ls.parentNode.dataset.labseg, v = ls.dataset.v;
-    L[k] = k === 'fx' || k === 'ds' ? v : +v; if (L.n > L.p) L.n = L.p; save(); syncSheet(); return; }
+  if (labTap(e)) return;
   const b = e.target.closest('[data-dev]'); if (!b) return;
   const v = b.dataset.dev;
   if (v === 'off'){ S.g.dev = false; save(); syncSheet(); return; }
@@ -12045,7 +12098,7 @@ function botRecv(b, m){
 }
 /* cada jogador de mentira olha o estado do jogo e decide o que fazer, uma vez por situação */
 function botThink(b){
-  if (b.dead) return;
+  if (b.dead || labBusy) return;   // cena do laboratório em montagem: só ela mexe no jogo
   if (G && G.mode === 'rabisco'){ rsBotThink(b, G); return; }
   if (G && G.mode === 'senha'){ ssBotThink(b, G); return; }
   const g = G, phase = g ? g.mode + ':' + g.phase + ':' + (g.round || 0) + ':' + (g.letter || '') + ':' + (g.si || 0) + (g.mode === 'con' ? ':' + (g.pi || 0) + ':' + (g.ri || 0) + ':' + (g.cur ? g.cur.n + g.cur.st : '') + ':' + (g.pend ? 1 : 0) + ':' + ((g.roll || {}).n || 0) : '') : 'free:' + NET.phase;
@@ -12084,7 +12137,11 @@ function botThink(b){
     if (g.phase === 'stopping' || g.phase === 'collect'){ ga({t:'ans', a: Object.assign({}, b.ans)}); return; }
     if (g.phase === 'review' && g.seq){
       const it = g.seq[g.si];
-      if (it && !it.recap && it.id !== b.card.id && !voteCanon(it.ci, it.id)) botLater(b, brnd(700, 3200), () => { if (G && G.seq && G.si === g.si) ga({t:'vote', k: it.id + '|' + it.ci, v: Math.random() < .82 ? 1 : -1}); });
+      if (!it || it.recap || it.id === b.card.id || voteCanon(it.ci, it.id)) return;
+      const k = it.id + '|' + it.ci, si = g.si, vd = (l, id) => (((G.marks || {})[k] || {})[l] || []).includes(id), lead = labLead(vd('ok', myId()), vd('bad', myId()), voteExcl(it.ci, it.id).includes(myId()));
+      if (!lead){ b.key = ''; return; }
+      // um voto por resposta: repetir o mesmo voto desmarca, e a votação nunca fechava
+      botLater(b, lead > 1 ? brnd(700, 3200) : brnd(250, 1300), () => { if (G === g && G.phase === 'review' && G.si === si && !vd('ok', b.card.id) && !vd('bad', b.card.id)) ga({t:'vote', k, v: lead > 1 ? (Math.random() < .82 ? 1 : -1) : lead}); });
       return;
     }
     if (g.phase === 'review' && g.marks){ if (Math.random() < .15){ const others = Object.keys(g.ans || {}).filter(id => id !== b.card.id); if (others.length) botLater(b, brnd(1000, 4000), () => ga({t:'bad', k: pick(others) + '|' + Math.floor(Math.random() * g.final.length)})); } b.key = phase + ':' + (g.ci || 0) + ':' + (g.pi || 0); return; }

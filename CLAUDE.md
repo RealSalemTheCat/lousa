@@ -92,7 +92,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 ## Adedonha e Segue o Fluxo: palcos (v151, mockup `mockups/adedonha-fluxo.html`)
 
 - **Adedonha, palco com a lista** (`adx-`; `adHead`, `adQueue`, `adList`, `adPre`/`adAfter`): fila da mesa com selo do voto | carta | barra dos votos | "Já saíram" | botões. Vale para a votação uma resposta por vez. A carta continua sendo `stVtCard` e a contagem `vfxRun`, iguais no celular e no Telão; `adVerdict` põe em volta som, tremor, moeda (`adCoin`) e **perda de pontos** (`adLose`: o "−10" despenca dentro da carta e quebra, quem perdeu balança). **Respostas iguais dividem, não perdem** (`adSplit`, tempos em `AD_SP`): o número vira moeda, a moeda racha em uma fatia por pessoa e cada fatia vira "+5" no avatar; nunca use queda, vermelho ou sinal de menos aí. O número e os selos "+5" entram por CSS com atraso contado do veredito, então resistem a redesenho. O placar da rodada entra na ordem de antes e depois as linhas trocam de lugar; tirar ponto no ajuste também usa `adLose`.
-- **Fila com muita gente**: `--per` (quantos por linha) decide o tamanho; acima de 12, duas linhas iguais. A carta tem altura fixa por tipo (`.v2` = 7 ou mais iguais, em duas linhas desde antes do veredito; em celular baixo ela encolhe para os pontos não ficarem atrás dos botões) e nunca encolhe no veredito (`ADX.h`).
+- **Fila da mesa (`avq`)**: um componente só para o Conexões e a Adedonha, no celular e no Telão. Cada pessoa tem uma casa (`avq-i`) e avatar, anel e selo (`avq-b` ou `::after`) cabem dentro dela, então ninguém encosta no vizinho. Quem está na vez (`.cur`) fica do tamanho cheio e os outros em 88%: nunca aumente alguém da fila por `scale` acima de 1 nem ponha selo com `right` negativo. `--per` = quantos por linha (Adedonha: mais de 8 vira linhas iguais, `avq-m`; Conexões: até 8, depois 7 e “+N”). Fila nova em outro jogo: use `avq`. Teste: `node tests/filas.js`. Quem votou na TV (`tvsv-av`) e quem escreveu igual ficam lado a lado, sem empilhar. A carta tem altura fixa por tipo (`.v2` = 7 ou mais iguais, em duas linhas desde antes do veredito; em celular baixo ela encolhe para os pontos não ficarem atrás dos botões) e nunca encolhe no veredito (`ADX.h`).
 - **Segue o Fluxo, correnteza** (`flx-` no celular, `tvf-` na TV; `flxRun`, `flxBreak`): as respostas caem na água, as iguais se juntam e o fluxo salta com bolhas. Toque em qualquer lugar pula.
 - **Efeitos moram fora do que é redesenhado**: camada `.adx-ov` no `body` (medidas de `getBoundingClientRect`, `K` = ampliação da TV). Sons sempre por `flxSnd` (na TV só com o som ligado).
 - **Telão**: o palco da votação é um nó só durante a categoria (`data-k="stg"`); a troca de resposta acontece dentro dele, em `tvStopPost`. Não anime o `transform` de `.tvstp` (é ele que guarda a ampliação).
@@ -145,9 +145,15 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Chromecast (v141)**: app de receptor `3E7D6C14` no console do Google Cast, URL `https://realsalemthecat.github.io/lousa#telao`. O anfitrião carrega o SDK de envio ao abrir o pareamento (`castLoad`); o botão "Transmitir" (com o ícone de transmitir) só aparece se o SDK estiver disponível e manda `tvLink()` no canal `urn:x-cast:lousa` (`castStart`). No Chromecast (`CrKey` no navegador) `castRecv` carrega o SDK do receptor (sem ele o aparelho fecha o app) e entra na sala pelo link, como o `#telao-sala.chave.código`. Só funciona com o site publicado (https), não no `file://` dos testes.
 - Mockup das decisões: `mockups/telao-decisoes.html`.
 
-## Laboratório (para ver animações sem jogar)
+## Laboratório (para ver animações sem jogar; refeito na v158)
 
-Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações do Conexões" e "Animações da Adedonha". `labRun('match' | 'vote' | 'ok' | 'bad' | 'end' | 'write' | 'letter' | 'stopend' | 'adok' | 'adno' | 'adsame' | 'flflow' | 'flall' | 'flnone' | 'flbreak')` monta uma sala de mentira e dispara o efeito; uma barra pequena (`labBar`) fica por cima do jogo para repetir. Um modo novo deve ganhar sua seção no laboratório.
+Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas dos cinco jogos. `labRun('<cena>')` monta uma sala de mentira e mostra a cena; um botão pequeno (`#labBar`, `.lb-pill`, dá para arrastar) repete ou abre o painel com as outras cenas, a mesa (2 a 16) e as opções.
+
+- **Cena nova**: uma linha em `LAB_SC`, o ramo dela na função do jogo (`adLab`, `flxLab`, `cxLab`, `rsLab`, `ssLab`) e o estado final em `END` de `tests/lab.js`. Modo novo ganha sua lista e sua função.
+- **A cena tem que terminar e ficar parada no resultado.** É montada atrás da cortina (`labDown`/`labUp`: suba a cortina logo antes do que se quer ver) e os bots não jogam enquanto `labBusy`. Sem isso o laboratório e os bots votavam pela mesma pessoa, e voto igual repetido desmarca: a votação não fechava.
+- Depois da cena, nas votações, os bots esperam a pessoa e repetem o voto dela (`labLead`).
+- Comece com `labStart(modo)`: regras de fábrica, e `saveModeRules` não grava nada dessa partida. Espere sempre com o `W` recebido: tocar em outra cena interrompe a atual por ele.
+- `node tests/lab.js [jogo]` abre todas as cenas (`N=16` mesa, `TELAO=1` com um Telão na sala, `CENA=adok,adno`, `FOTOS=1` grava tiras `lab-<cena>.png`).
 
 ## Quedas de conexão (v99)
 
@@ -171,6 +177,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`, `smoke-rs.js`, `smoke-senha.js`: cada jogo de ponta a ponta.
   - `classes.js`: conflito de CSS entre os modos (regra que pega elemento de outro, classe repetida, nome curto em dois modos, avatar torto). O que já existia está em `classes-conhecidos.txt`, que só diminui; o dono de cada classe está em `donos.js` (classe nova de um modo leva o prefixo dele).
   - `quadros.js [modo]`: fotografa todas as telas na main e na versão atual e falha se algo mudou sem querer (lado a lado em `tests/out/quadros/dif/`). Mudou de propósito: linha em `quadros-esperado.txt`. Tela nova entra no roteiro `telas.js`, que serve aos dois.
+  - `lab.js [stop|fluxo|con|rabisco|senha]`: cada cena do laboratório termina, fica parada e aceita repetir e trocar no meio.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
@@ -183,6 +190,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `tv-sizes.js [all|tela]`: Telão em formatos de tela (sem argumento: TV 1080p, o notebook do print e tablet em pé; `all`: 10 formatos, ~20 min) com 11 jogadores; falha se algo sai da tela ou fica fora do centro. `N=14 node tests/tv-sizes.js all` testa mesa maior.
   - `tv-sync.js`: TV perde mensagem e se corrige; `tv-baloes.js`: balões de atividade e modo esconder andamento.
   - `stop-votos.js [jogadores]`: votação da Adedonha no celular (tiras `adx-*`); falha com efeito preso, algo fora da tela ou carta que muda de altura.
+  - `filas.js [con|stop] [celular|tv]`: fila da mesa de 2 a 16 com todos votando; falha com ENCOSTA, SAI, CARTA, SUMIU, VOTOS, PEQUENO e PILHA (`MESAS=8,16`).
   - `tv-fluxo-anim.js [flow|none]`: a correnteza no Telão (`N`, `W`, `HT`; quadros `tvfl-*`).
   - `tiras.js [con|stop|fluxo|all]`: tiras de quadros dos mesmos momentos nos três jogos, para comparar o acabamento (fora da bateria; `SCH=light`, `N=10`).
   - `perf-stop.js`: quadros perdidos no STOP com CPU 4× mais lenta.
