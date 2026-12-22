@@ -41,6 +41,23 @@ const GRADE_JS = `(() => {
     }
   }, 150);
 })()`;
+// moedas e selos de pontos do Conexões contra todo ancestral que recorta (con-pontos.js e tv-con-anim.js); resultado em window.__pts
+const PTS_JS = `(() => {
+  const R = window.__pts = {cut: {}, seen: {}, out: {}, on: true};
+  const vis = e => { let o = 1; for (let p = e; p && p.nodeType === 1; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; };
+  const clipBy = e => { const l = []; for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') l.push(p); return l; };
+  const tick = () => {
+    if (!R.on) return;
+    document.querySelectorAll('.cxo .pip,.cxcoin,.cxfan .p2').forEach(e => {
+      if (vis(e) < .15) return; const r = e.getBoundingClientRect(); if (r.width < 4) return;
+      const k = e.classList[0]; R.seen[k] = (R.seen[k] || 0) + 1;
+      const n = p => Math.max(p.top - r.top, r.bottom - p.bottom, p.left - r.left, r.right - p.right);
+      for (const p of clipBy(e)){ const v = n(p.getBoundingClientRect()); if (v > .5) R.cut[k + ' por ' + (p.id || p.className)] = Math.max(R.cut[k + ' por ' + (p.id || p.className)] || 0, Math.round(v)); }
+      const w = n({left:0, top:0, right:innerWidth, bottom:innerHeight}); if (w > .5) R.cut[k + ' pela tela'] = Math.round(w);
+    });
+    const st = document.querySelector('#cxStage'); if (st) st.querySelectorAll('.cxcf,.cxflash,.cxred,.cxdust').forEach(e => { if (!clipBy(e).some(p => st.contains(p))) R.out[e.classList[0]] = 1; });
+    requestAnimationFrame(tick);
+  }; tick(); })()`;
 // sala simulada com n jogadores de mentira (bots); espera todos entrarem
 async function room(H, n){ await H.ev(`simStart(${n})`); await H.waitForTimeout(800 + n * 420); }
 async function gradeOut(pages){
@@ -56,4 +73,4 @@ async function done(b, pages, extra){
   console.log(extra ? extra + ' ' : '', 'errs', JSON.stringify(errs));
   return b.close().then(() => process.exit(errs.length ? 1 : 0));
 }
-module.exports = { GRADE_JS, gradeOut, ROOT, URL, OUT, wait, launch, phone, room, done, devices };
+module.exports = { GRADE_JS, PTS_JS, gradeOut, ROOT, URL, OUT, wait, launch, phone, room, done, devices };

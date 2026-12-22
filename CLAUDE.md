@@ -25,6 +25,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Cada modo** tem seu roteador de ações (ex.: Conexões → `cxAct(from, a, host)`, chamado de dentro de `gameAct`), sua tela (HTML por fase, desenhada por `renderMode()`), sua cena de Telão (`tvStopScene`, `tvFluxoScene`, `tvConScene`…) e o comportamento dos bots (`botThink`).
 - **Para registrar um modo novo**: `MODES` (nome, descrição, ícone vetorial, faixa de jogadores), `MODE_NM`, `GTAG`, `startMode(kind)`, a arte da vitrine e do lounge (`loungeArt`, `loungeInfo`/`loungeHTML`), o cartão em `gamePickHTML`, a cena do Telão, os bots, o histórico do jogador (`plogAdd`/`plogRound` → `pvHTML`, o "Resumo da partida") e os destaques do fim (`awardsHTML`, pódio `cerHTML`).
 - **Folhas (sheets)**: `openSheet(win, aba)`, `syncSheet()`, `closeSheet()`. Janelas `room`, `player` e `pv` são "float" (abrem por cima do jogo, não da lousa).
+- **Fechar janela (v148)**: o que a pessoa fecha (X, fundo, arrastar, voltar do celular) passa por `sheetBack()`, que devolve o resumo do jogador (`pv`) para onde ele foi aberto: a tela do jogo, que fica intacta por baixo, ou a aba da Sala (`pvBack`). `closeSheet()` é só para quando o app fecha tudo (trocar de jogo, recomeçar). `openSheet` só minimiza o jogo (`modeMin`) em Tema, Ajustes e Jogador. Teste: `node tests/resumo.js`.
 - **Ações destrutivas** (recomeçar, trocar de jogo, encerrar) pedem confirmação com `confirmBox({title, text, ok, no, warn, onOk})`. Nada de "toque duas vezes".
 
 ## Rabisco Sem Fio (modo `rabisco`)
@@ -101,7 +102,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 4. **Brilho cortado**: `overflow:hidden` + `text-shadow`/glow desenha um retângulo colorido. Não recorte texto com brilho.
 5. **Regras genéricas vazando**: `.mcard svg{color:var(--acc-tx)}` pintou a arte dos jogos com a cor do usuário, e a vitrine passou anos desfazendo isso com `.mcard.gcard ...` (o `.mcard` saiu na v139). Use `>` ou um seletor mais específico para a arte de cada jogo.
 6. **Redesenho que reinicia animação**: `syncSheet()` pula o redesenho quando o HTML não mudou. Então **não ponha nada que muda sozinho** (horário, `Date.now()`) no HTML; animação de entrada entra por classe adicionada ao abrir (ex.: `.gpick.ani`).
-7. **Palco recorta**: o palco do jogo tem `overflow:hidden`; o que pula para fora (ex.: "+2" acima do avatar no topo) é cortado. Mantenha os efeitos dentro dele.
+7. **Palco recorta só o que precisa**: no Conexões o palco (`.cxstage`) não tem `overflow:hidden`; quem recorta é a camada `.cxclip` dentro dele (`cxClip(stage)`): confete, clarão, poeira, carimbo, título e leque. Moedas, selos de pontos e avatares do match vão direto no palco e podem passar da borda. Efeito novo: escolha um dos dois lugares; `node tests/con-pontos.js` falha com CORTA, FALTA e FORA.
 8. **Virar carta**: `backface-visibility` falha em alguns celulares e mostra a face antiga espelhada. Vire em duas metades e troque o conteúdo quando a carta estiver de lado (90°).
 9. **Cópia fantasma**: quando um avatar "sai" da fila para uma animação, esconda o original (o lugar fica vazio) e devolva no fim, na mesma posição, tamanho e opacidade.
 10. **Texto sobre texto**: título de efeito não pode aparecer por cima de outro texto ainda visível; esconda o de baixo antes e só traga de volta depois.
@@ -158,7 +159,9 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `classes.js`: vazamento de CSS entre o Super Senha e o resto do app.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
+  - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ e SALA (`CEL=360x560` para as listas rolarem).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
+  - `con-pontos.js`: moedas e pontos do Conexões inteiros, com 2 e 10 na fila (`FOTOS=1` grava quadros).
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
   - `teclado.js`: teclado de mentira (o `visualViewport` encolhe como no Android) na escrita do Conexões; falha com ESPACO (vão acima do teclado), LISTA (teclado fechado: o par empurra a lista ou não usa a sobra), CORTA (conceito cortado ou fora do lugar) e SALA; serve para qualquer tela com campo de texto.
   - `tv.js all`: Telão com todos os jogos.

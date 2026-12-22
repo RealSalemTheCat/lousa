@@ -71,6 +71,12 @@ crescem ou encolhem para ocupar o espaço (`cxFit`). Com o teclado fechado, o pa
 sobra abaixo da lista dos 10 pares, que nunca é empurrada para fora. `tests/teclado.js` entrou no `run-all.sh` (412×839 e 360×740)
 e falha com ESPACO, CORTA e SALA. Falta conferir num Android e num iPhone de verdade.
 
+### Pontos cortados no match (feito na v147, falta conferir no aparelho)
+
+As moedas passavam até 22 px acima do palco e sumiam; os avatares voltando para a fila também eram cortados. O palco
+(`.cxstage`) não recorta mais: só a camada `.cxclip` (confete, clarão, poeira, carimbo, título e leque) recorta.
+`tests/con-pontos.js` entrou no `run-all.sh` (mesas de 2 e 10, Vale, Encontro e Leque) e o `tv-con-anim.js` mede o mesmo na TV.
+
 ## 3. Tela preta depois de abrir a Sala no meio do Conexões
 
 Relato: no meio de uma partida do Conexões, abrir a Sala (para recomeçar e mudar as regras), trocar de aba e
@@ -92,6 +98,13 @@ A Adedonha tem momentos mais secos. Passos:
 2. Listar o que falta em cada momento (entrada com mola, morph entre fases, impacto do resultado, fim de rodada).
 3. Mockup com as propostas para o dono escolher, depois implementar.
 4. Mesmo exercício depois para Segue o Fluxo e Rabisco.
+
+## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, falta conferir no aparelho)
+
+Relato (dez/2026): no placar da rodada, tocar num jogador abre o resumo dele, mas fechar levava para a lousa.
+Acontecia nos cinco jogos, no placar e no pódio. Agora o jogo fica aberto por baixo do resumo, na mesma altura e sem
+refazer o pódio; aberto pela aba Placar da Sala, fechar volta para essa aba. `tests/resumo.js` confere os quatro jeitos
+de fechar (X, fundo, arrastar, voltar do celular) e entrou no `run-all.sh`.
 
 ## 5. Pendências antigas
 

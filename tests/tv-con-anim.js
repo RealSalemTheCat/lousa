@@ -1,7 +1,7 @@
 // Conexões na TV: o palco da revelação é o do celular ampliado. Captura quadros da revelação (carta, carimbo, match, voto).
 // Uso: node tests/tv-con-anim.js   (imagens em tests/out/tvca-*.png)
 const { chromium } = require('playwright');
-const { URL, OUT } = require('./lib');
+const { URL, OUT, PTS_JS } = require('./lib');
 (async () => {
   const browser = await chromium.launch();
   const H = await (await browser.newContext({viewport:{width:420,height:860}})).newPage();
@@ -19,6 +19,7 @@ const { URL, OUT } = require('./lib');
   await ev(H, `G.cfg.vote='live'; gAll().forEach((id,i)=>{G.ans[id]=Array.from({length:10},(_,k)=>(i<3||k%2?'Avião':'Coisa '+i+k))}); MV.cxa=Array(10).fill('Avião'); G.done=gAll().slice(); cxCollect()`);
   await T.waitForTimeout(2600);
   await ev(H, `G.ans={}; gAll().forEach((id,i)=>{G.ans[id]=Array.from({length:10},(_,k)=>(i<3||k%2?'Avião':'Coisa '+i+k))}); G.order=gAll().slice(); cxStartPair(); gPush()`);
+  await T.evaluate(PTS_JS); // moedas e pontos não podem ser cortados na TV
   // espera o primeiro match e tira quadros densos dele; antes, alguns quadros do voto e do veredito
   let n = 0, hit = 0, t0 = Date.now();
   while (Date.now() - t0 < 70000 && n < 90){
@@ -39,6 +40,8 @@ const { URL, OUT } = require('./lib');
   console.log(info);
   run = false; await pump;
   console.log('ajustes de escala distintos:', [...TFS].length, [...TFS].slice(0,6).join(' | '));
+  const pts = await T.evaluate(() => window.__pts); console.log('pontos', JSON.stringify(pts.seen), Object.keys(pts.cut).length ? 'CORTA ' + JSON.stringify(pts.cut) : 'ok');
+  Object.entries(pts.cut).forEach(([k, n]) => T.errs.push(`CORTA ${k} ${n}px`)); Object.keys(pts.out).forEach(k => T.errs.push('FORA ' + k));
   const errs = [...H.errs, ...T.errs]; console.log('erros', JSON.stringify(errs));
   await browser.close(); process.exit(errs.length ? 1 : 0);
 })();
