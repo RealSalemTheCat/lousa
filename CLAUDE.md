@@ -88,7 +88,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Classes da vitrine**: tudo começa com `gc-` (mais `gpick`, `gcard`, e a cor `g-<jogo>`); a arte é a do lounge (`lg-*`). Nada de componente genérico com tag solta (`.mcard svg`, `.mcard b`): cada texto tem classe própria (`gc-n`, `gc-t`, `gc-pt`, `gc-fn`, `gc-fd`).
 - `node tests/vitrine.js` (5 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS (as abas mudam de lugar ao trocar de aba), ROLA, ALTURA (cartões diferentes), ARTE (arte sai do cartão), CORTA (texto cortado), SELO (marcador cobre texto ou arte), TOQUE (tocar no cartão não abre o jogo), VAZA (regra de fora que pega a vitrine sem citá-la, ou `.mcard` de volta) e NOME (classe da vitrine em dois blocos). Jogo novo entra em `MODES` e o teste já confere o cartão dele.
 
-## Adedonha e Segue o Fluxo: palcos (v150, mockup `mockups/adedonha-fluxo.html`)
+## Adedonha e Segue o Fluxo: palcos (v152, mockup `mockups/adedonha-fluxo.html`)
 
 - **Adedonha, palco com a lista** (`adx-`; `adHead`, `adQueue`, `adList`, `adPre`/`adAfter`): fila da mesa com selo do voto | carta | barra dos votos | "Já saíram" | botões. Vale para a votação uma resposta por vez. A carta continua sendo `stVtCard` e a contagem `vfxRun`, iguais no celular e no Telão; `adVerdict` põe em volta som, tremor, moeda (`adCoin`) e **perda de pontos** (`adLose`: o "−10" despenca dentro da carta e quebra, quem perdeu balança). O placar da rodada entra na ordem de antes e depois as linhas trocam de lugar; tirar ponto no ajuste também usa `adLose`.
 - **Fila com muita gente**: `--per` (quantos por linha) decide o tamanho; acima de 12, duas linhas iguais. A carta tem altura fixa por tipo (`.v2` = 8 ou mais iguais) e nunca encolhe no veredito (`ADX.h`).
@@ -118,7 +118,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 12. **Filho maior que a grade empurra o resto** (v143): em `display:grid` sem `grid-template-columns`, um filho largo (brilho, anel) alarga a trilha e tudo sai do centro. O sorteio da letra no celular ficou ~22 px à direita por causa do `.dglow`. Palco em grade com efeito por cima: `grid-template-columns:minmax(0,1fr)`. `GRADE=1 node tests/smoke-*.js` (ou `tv.js all`) procura a cada 150 ms qualquer grade cuja trilha passou da caixa e imprime `GRADE` com o maior filho; a bateria já roda assim. `CEL=360x740` troca o tamanho do celular em qualquer teste.
 11. **Mesmo efeito nos dois lados**: quando dois resultados são parecidos (Vale / Não vale), eles fazem o mesmo gesto com personalidade diferente.
 
-13. **Efeitos em sequência com `fill:'both'`** (v150): a segunda animação do mesmo elemento já vale antes de começar e apaga a primeira. A de entrada usa `backwards`; as seguintes, `forwards`.
+13. **Efeitos em sequência com `fill:'both'`** (v152): a segunda animação do mesmo elemento já vale antes de começar e apaga a primeira. A de entrada usa `backwards`; as seguintes, `forwards`.
 14. **Variável registrada**: `--fa` é um ângulo (`@property`); usar o mesmo nome para tamanho invalida a regra. Variável nova leva o prefixo do componente.
 
 ## Telão (v104)
