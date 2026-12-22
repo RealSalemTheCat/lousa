@@ -5364,30 +5364,30 @@ function stVtCard(it, ci, res){
   // muita gente: até 6 numa linha, depois duas linhas iguais (já separadas desde o começo, para a carta não crescer no veredito); o "+5" fica embaixo de cada avatar
   const per = grp.length <= 6 ? grp.length : Math.ceil(grp.length / 2), gap = Math.max(45, Math.min(170, 700 / grp.length));
   const head = grp.length > 1
-    ? `<div class="vgrp"><span class="vstack ${pk === 'split' ? 'sp' : ''} ${pk === 'split' ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vsa ${i % per === 0 ? 'adx-r1' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<b class="vbadge" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
-    : `<div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
+    ? `<div class="vtc-grp vtc-p"><span class="vtc-av ${pk === 'split' ? 'sp' : ''} ${pk === 'split' ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vtc-sa ${i % per === 0 ? 'adx-r1' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<span class="vtc-bg" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</span>` : ''}</span>` : avChip(id)).join('')}</span><span class="vtc-same">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
+    : `<div class="vtc-who vtc-p">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
   const line = ck ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
     : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
   // bônus: a moeda (com o valor do bônus) sai do carimbo, cai no número e ele rola até o total
-  const reel = Array.from({length: Math.max(1, ptsTo - ptsFrom + 1)}, (_, i) => `<b>${ptsFrom + i}</b>`).join('');
+  const reel = Array.from({length: Math.max(1, ptsTo - ptsFrom + 1)}, (_, i) => `<span class="vtc-sn">${ptsFrom + i}</span>`).join('');
   const divT = `--t0:${AD_SP.bar}ms;--t1:${AD_SP.cut}ms;--tr:${AD_SP.roll}ms;--te:${Math.round(AD_SP.fly + (grp.length - 1) * gap + 200)}ms`;
   const pts = kind === 'gold'
-    ? `<div class="vpts vgp"><i class="vhalo"></i><span class="vhit"><span class="vreel"><span class="vstrip" style="--k:${ptsTo - ptsFrom}">${reel}</span></span>pts</span>${[[-58,-6],[62,-18],[6,34]].map(([x, y], i) => `<i class="vgl" style="--x:${x}px;--y:${y}px;--d:${(3.35 + i * .16).toFixed(2)}s"></i>`).join('')}<span class="vcap">+${r.bon}</span></div>`
+    ? `<div class="vtc-pts vtc-gp"><i class="vtc-halo"></i><span class="vtc-hit"><span class="vtc-reel"><span class="vtc-strip" style="--k:${ptsTo - ptsFrom}">${reel}</span></span>pts</span>${[[-58,-6],[62,-18],[6,34]].map(([x, y], i) => `<i class="vtc-gl" style="--x:${x}px;--y:${y}px;--d:${(3.35 + i * .16).toFixed(2)}s"></i>`).join('')}<span class="vtc-cap">+${r.bon}</span></div>`
     // iguais: o número rola do valor cheio até o de cada um enquanto a barra embaixo dele se abre em partes iguais
-    : kind === 'split' ? `<div class="vpts pb adx-dv" style="${divT}">${still ? `<span class="adx-dvw"><span class="adx-rn">${ptsTo}</span>pts</span>` : adDiv(grp, ptsFrom, ptsTo, per, gap)}</div><div class="vpc adx-dc" style="${divT}">${still ? '' : '<span class="adx-dc0">para dividir</span>'}<span class="adx-dc1">para cada um</span></div>`
-    : `<div class="vpts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vcnt ${kind === 'zero' ? 'down' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vpc">${pk === 'split' ? 'para dividir' : 'para cada um'}</div>` : ''}`;
-  const coin = kind === 'gold' ? `<i class="vemit"></i><span class="vcoin2"><span class="vspin"><span class="vface">${r.bon}</span></span></span>` : '';
-  const sparks = kind === 'gold' ? '<i class="vsweep"></i>' : '';
-  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + (done ? 0 : (r.near || []).length) + '|' + grp.length + '|' + (r.t || ''))}" data-pts="${ptsTo}" class="vtcard ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 2 ? 'vg' : ''} ${pk === 'split' && grp.length > 6 ? 'v2' : ''} ${kind ? 'v-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
-          <div class="vin">${head}
-            <div class="vans" style="--vl:${Math.max(1, r.t.length)}">${esc(r.t)}</div>
-            <div class="vdup">${line}</div>
-            ${kind === 'gold' && r.before ? `<div class="vmem g">${svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', 2.2)}Resposta nova · antes ${it.id === myId() ? 'você deu' : 'deu'} “${esc(r.before)}”</div>` : ''}
-            ${kind === 'zero' && r.prev ? `<div class="vmem">${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', 2.2)}${it.id === myId() ? 'Você usou' : esc(gName(it.id)) + ' usou'} ${prevLabel(r.prev)}</div>` : ''}
-            ${pk === 'split' && grp.length > 6 ? `<div class="adx-dl">${pts}</div>` : pts}
-            ${!done && (r.near || []).length ? `<div class="vnear">${r.near.map(o => `<button class="lk near press" data-link="${pairKey(ci, it.id, o)}" data-eq="1">Juntar com “${esc((rows.find(x => x.id === o) || {}).t || '')}” (${esc(gName(o))})</button>`).join('')}</div>` : ''}
+    : kind === 'split' ? `<div class="vtc-pts pb adx-dv" style="${divT}">${still ? `<span class="adx-dvw"><span class="adx-rn">${ptsTo}</span>pts</span>` : adDiv(grp, ptsFrom, ptsTo, per, gap)}</div><div class="vtc-pc vtc-p adx-dc" style="${divT}">${still ? '' : '<span class="adx-dc0">para dividir</span>'}<span class="adx-dc1">para cada um</span></div>`
+    : `<div class="vtc-pts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vtc-cnt ${kind === 'zero' ? 'down' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vtc-pc vtc-p">${pk === 'split' ? 'para dividir' : 'para cada um'}</div>` : ''}`;
+  const coin = kind === 'gold' ? `<i class="vtc-emit"></i><span class="vtc-coin"><span class="vtc-spin"><span class="vtc-face">${r.bon}</span></span></span>` : '';
+  const sparks = kind === 'gold' ? '<i class="vtc-sweep"></i>' : '';
+  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + (done ? 0 : (r.near || []).length) + '|' + grp.length + '|' + (r.t || ''))}" data-pts="${ptsTo}" class="vtc-card ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 2 ? 'vtc-tall' : ''} ${pk === 'split' && grp.length > 6 ? 'v2' : ''} ${kind ? 'vtc-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
+          <div class="vtc-in">${head}
+            <div class="vtc-ans vtc-p" style="--vl:${Math.max(1, r.t.length)}">${esc(r.t)}</div>
+            <div class="vtc-dup vtc-p">${line}</div>
+            ${kind === 'gold' && r.before ? `<div class="vtc-mem g vtc-p">${svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', 2.2, 'vtc-mi')}Resposta nova · antes ${it.id === myId() ? 'você deu' : 'deu'} “${esc(r.before)}”</div>` : ''}
+            ${kind === 'zero' && r.prev ? `<div class="vtc-mem vtc-p">${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', 2.2, 'vtc-mi')}${it.id === myId() ? 'Você usou' : esc(gName(it.id)) + ' usou'} ${prevLabel(r.prev)}</div>` : ''}
+            ${pk === 'split' && grp.length > 6 ? `<div class="adx-dl vtc-p">${pts}</div>` : pts}
+            ${!done && (r.near || []).length ? `<div class="vtc-near vtc-p">${r.near.map(o => `<button class="lk near press" data-link="${pairKey(ci, it.id, o)}" data-eq="1">Juntar com “${esc((rows.find(x => x.id === o) || {}).t || '')}” (${esc(gName(o))})</button>`).join('')}</div>` : ''}
           </div>
-          ${coin}${kind ? `<i class="vdust ${kind}"></i><div class="vst ${kind} ${corner ? 'corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''}"><b>${stampT}</b></div>` : ''}
+          ${coin}${kind ? `<i class="vtc-dust ${kind}"></i><div class="vtc-st ${kind} ${corner ? 'vtc-corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''}"><span class="vtc-sb">${stampT}</span></div>` : ''}
         </div>`;
   return {rows, r, ck, k, m, memo, excl, grp, done, sub, verdict, kind, vk, card};
 }
@@ -5475,9 +5475,9 @@ function stopHTML(){
   if (G.phase === 'draw'){
     const sw = G.swap.length, need = half(n), mine = G.swap.includes(myId());
     return `${mHead('Adedonha', `rodada ${G.round + 1}`)}<div class="mb mcenter">
-      <div class="mlab dlab">A letra é</div><div class="dstage" data-sig="draw|${G.letter}|${G.spin}"><div class="bigletter">${G.letter}</div></div>
-      <ol class="mcats dlate">${G.final.map((c, k) => `<li style="--k:${k}"><i>${k + 1}</i>${esc(c)}</li>`).join('')}</ol>
-      <div class="dlate dsw" data-r="dsw">${G.cfg.swapMax && G.swapped >= G.cfg.swapMax ? `<div class="f-sub">Sem trocas restantes nesta partida.</div>` : `<button class="nbtn press ${mine ? 'on' : ''}" data-m="swap">${mine ? 'Pediu troca' : 'Letra difícil? Pedir troca'} · ${sw}/${need}</button>`}
+      <div class="ltr-lab">A letra é</div><div class="ltr-stage" data-sig="draw|${G.letter}|${G.spin}"><div class="ltr-big">${G.letter}</div></div>
+      <ol class="ltr-cats ltr-late">${G.final.map((c, k) => `<li class="ltr-cat" style="--k:${k}"><i class="ltr-cn">${k + 1}</i>${esc(c)}</li>`).join('')}</ol>
+      <div class="ltr-late ltr-sw" data-r="dsw">${G.cfg.swapMax && G.swapped >= G.cfg.swapMax ? `<div class="f-sub">Sem trocas restantes nesta partida.</div>` : `<button class="nbtn press ${mine ? 'on' : ''}" data-m="swap">${mine ? 'Pediu troca' : 'Letra difícil? Pedir troca'} · ${sw}/${need}</button>`}
       ${G.swapped ? `<div class="f-sub">Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}${G.cfg.swapMax ? ` de ${G.cfg.swapMax}` : ''}.</div>` : ''}</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="redraw">Sortear de novo</button><button class="nbtn pri press" data-m="go">Valendo!</button>` : `<span class="mwait">Quando o anfitrião der o “valendo”, o tempo começa</span>`}</div>`;
   }
@@ -5491,7 +5491,7 @@ function stopHTML(){
         if (more) setTimeout(() => act({t:'ans', a: MV.ans}), 0); } }
     return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
-      <div class="mf mfs"><span class="mfill"><span id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stopbtn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
+      <div class="mf mfs"><span class="mfill"><span id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
   }
   if (G.phase === 'review'){
@@ -5535,7 +5535,7 @@ function stopHTML(){
       const navHost = (last) => `<button class="nbtn press" data-m="prevs" ${G.si ? '' : 'disabled'}>Anterior</button><button class="nbtn pri press" data-m="nexts">${last}</button>`;
       if (it.recap){
         const rows = res[ci] || [], ban = corrBan(ci); corrSeen();
-        return `${mHead(esc(cat), `resumo · categoria ${ci + 1} de ${N} · letra ${G.letter}`)}<div class="mb"><div class="vprog"><b style="width:${prog}%"></b></div>
+        return `${mHead(esc(cat), `resumo · categoria ${ci + 1} de ${N} · letra ${G.letter}`)}<div class="mb"><div class="vtc-prog"><b class="vtc-pf" style="width:${prog}%"></b></div>
           ${ban || `<div class="f-sub adx-tip">${host ? 'Confira antes de seguir. Toque em 0, 5 ou 10 para mudar pontos.' : 'O anfitrião está conferindo esta categoria. Qualquer mudança aparece aqui.'}</div>`}
           <div class="rlist">${rows.map(r => corrRow(r, ci, rows)).join('')}</div></div>
           <div class="mf">${host ? navHost(ci === N - 1 ? 'Ver resultado' : 'Próxima categoria') : `<span class="mwait">O anfitrião confere e segue</span>`}</div>`;
@@ -5554,7 +5554,7 @@ function stopHTML(){
       const foot = free ? `<span class="mwait">${ck ? 'Mesma resposta: não precisa votar de novo' : `Já ${memo === 'ok' ? 'valeu' : 'foi anulada'} em outra rodada: não precisa votar`}</span>`
         : mine ? `<span class="mwait">${grp.length > 1 ? 'Você escreveu igual: a mesa está votando' : 'É a sua resposta: a mesa está votando'}</span>`
         : `<div class="adx-vbs ${done ? 'shut' : ''}">${vb('no', -1, 'down', 'Não vale', (m.bad || []).length)}${vb('yes', 1, 'up', 'Vale', (m.ok || []).length)}</div>`;
-      return `${adHead(esc(cat), sub)}<div class="mb adx-b"><div class="vprog" data-r="vp"><b style="width:${prog}%"></b></div>
+      return `${adHead(esc(cat), sub)}<div class="mb adx-b"><div class="vtc-prog" data-r="vp"><b class="vtc-pf" style="width:${prog}%"></b></div>
         <div class="adx-st">${adQueue(ci, grp, m)}
           <div class="adx-cd">${card}</div>
           <div class="adx-tl ${free ? 'off' : ''}" data-r="vb">${timer}<span class="adx-bar"><i class="adx-by" style="width:${(nOk / tot * 100).toFixed(1)}%"></i><i class="adx-bn" style="width:${(nNo / tot * 100).toFixed(1)}%"></i></span>
@@ -5640,7 +5640,7 @@ function adCoin(a, el, txt, K, k){
 }
 /* perda de pontos: o que saiu do número se solta, despenca girando e quebra; quem perdeu sente o baque */
 function adLose(num, n, K, who){
-  if (!num || !num.isConnected || !(n > 0)) return; const p = adC(num), fl = num.closest('.vtcard,.crow,.srow'), ln = !fl || !fl.classList.contains('vtcard'), g = (fl ? fl.getBoundingClientRect().bottom - p.y : 40 * K) - 13 * K, X = (ln ? 22 : num.offsetWidth / 2 + 12) * K, e = adAdd('adx-loss', `−${n}`); e.style.fontSize = 26 * K + 'px'; adS.lose();
+  if (!num || !num.isConnected || !(n > 0)) return; const p = adC(num), fl = num.closest('.vtc-card,.crow,.srow'), ln = !fl || !fl.classList.contains('vtc-card'), g = (fl ? fl.getBoundingClientRect().bottom - p.y : 40 * K) - 13 * K, X = (ln ? 22 : num.offsetWidth / 2 + 12) * K, e = adAdd('adx-loss', `−${n}`); e.style.fontSize = 26 * K + 'px'; adS.lose();
   e.animate([{opacity:0, transform:adT(p.x, p.y, .5), easing:'cubic-bezier(.2,1.4,.4,1)'}, {opacity:1, transform:adT(p.x + X, p.y - 14 * K, 1.35, -8), offset:.24, easing:'cubic-bezier(.6,0,.9,.55)'}, {opacity:1, transform:adT(p.x + X + 12 * K, p.y + g, 1, 24), offset:.62, easing:'ease-out'}, {opacity:1, transform:adT(p.x + X + 15 * K, p.y + g - 9 * K, 1, 30), offset:.72, easing:'ease-in'}, {opacity:0, transform:adT(p.x + X + 18 * K, p.y + g, .85, 36)}], {duration:920, fill:'both'}).onfinish = () => e.remove();
   setTimeout(() => { for (let i = 0; i < 9; i++){ const d = adAdd('adx-shard'), s = (4 + Math.random() * 5) * K, dx = (Math.random() - .5) * 96 * K, up = (14 + Math.random() * 30) * K; d.style.width = d.style.height = s + 'px'; const x = p.x + X + 12 * K, y = p.y + g;
     d.animate([{opacity:1, transform:adT(x, y), easing:'cubic-bezier(.2,.7,.5,1)'}, {opacity:1, transform:adT(x + dx * .6, y - up, 1, 90), offset:.45, easing:'cubic-bezier(.5,0,.9,.6)'}, {opacity:0, transform:adT(x + dx, y + 14 * K, .5, 200)}], {duration:460 + Math.random() * 200, fill:'both'}).onfinish = () => d.remove(); } }, 560);
@@ -5649,10 +5649,10 @@ function adLose(num, n, K, who){
 /* veredito: som e gesto no tempo do carimbo, moeda ou queda no tempo da contagem (vfxRun usa os mesmos tempos) */
 function adVerdict(card, tv){
   const vk = card.dataset.vk, kind = (vk || '').split('|').pop(); if (!kind || !card.classList.contains('live') || ADX.vk === vk) return; ADX.vk = vk; if (flxCalm()) return;
-  const el = -parseFloat(card.style.getPropertyValue('--el')) || 0, box = tv ? card.closest('.tvstp') : card.closest('.adx-st'); if (!box) return;
+  const el = -parseFloat(card.style.getPropertyValue('--el')) || 0, box = tv ? card.closest('.tvst-pal') : card.closest('.adx-st'); if (!box) return;
   const K = tv ? (box.getBoundingClientRect().width / box.offsetWidth || 1) : 1, at = (ms, f) => { if (ms + 80 >= el) setTimeout(() => { if (card.isConnected && card.dataset.vk === vk) f(); }, Math.max(0, ms - el)); };
-  const num = () => card.querySelector('.vpts'), cnt = card.querySelector('.vcnt'), from = cnt ? +cnt.dataset.from : 0, to = cnt ? +cnt.dataset.to : 0;
-  const who = () => tv ? [...card.querySelectorAll('.vwho .mav,.vstack .mav')] : [...box.querySelectorAll('.adx-o.cur .mav')], good = kind !== 'no' && kind !== 'zero', me = !tv && !!box.querySelector(`.adx-o.cur[data-ao="${CSS.escape(myId())}"]`);
+  const num = () => card.querySelector('.vtc-pts'), cnt = card.querySelector('.vtc-cnt'), from = cnt ? +cnt.dataset.from : 0, to = cnt ? +cnt.dataset.to : 0;
+  const who = () => tv ? [...card.querySelectorAll('.vtc-who .mav,.vtc-av .mav')] : [...box.querySelectorAll('.adx-o.cur .mav')], good = kind !== 'no' && kind !== 'zero', me = !tv && !!box.querySelector(`.adx-o.cur[data-ao="${CSS.escape(myId())}"]`);
   const buzz = p => { if (!tv && navigator.vibrate) try{ navigator.vibrate(p); }catch(_){} };
   at(300, () => { const c = adC(card); if (good){ adS.ok(); adBits(c, K, kind === 'gold' ? ['#ffcf3f', '#ffe486', '#fff3d6'] : ['#3ddc84', '#a5f3c4', '#fff3d6', '#ffd27a']); buzz(22); }
     else { adS.no(); buzz(70); (tv ? card : box).animate([{transform:'none'}, {transform:`translateX(-7px)`}, {transform:'translateX(6px)'}, {transform:'translateX(-4px)'}, {transform:'translateX(2px)'}, {transform:'none'}], {duration:380}); } });
@@ -5667,8 +5667,8 @@ function adVerdict(card, tv){
 function adSplit(card, box, K, tv, el, at, who){
   if (!card.querySelector('.adx-sb')) return;
   at(AD_SP.bar, () => adS.coin(0)); at(AD_SP.cut, adS.open);
-  card.querySelectorAll('.vsa').forEach((v, i) => at(+v.dataset.at, () => {
-    const e = card.querySelector(`.adx-sg[data-i="${i}"]`), av = v.querySelector('.mav'), bd = v.querySelector('.vbadge'); if (!e || !av || !bd) return;
+  card.querySelectorAll('.vtc-sa').forEach((v, i) => at(+v.dataset.at, () => {
+    const e = card.querySelector(`.adx-sg[data-i="${i}"]`), av = v.querySelector('.mav'), bd = v.querySelector('.vtc-bg'); if (!e || !av || !bd) return;
     const a = adC(e), b = adC(bd), x = new DOMMatrix(getComputedStyle(e).transform).e, dx = (b.x - a.x) / K, dy = (b.y - a.y) / K, k = Math.min(1, 22 / e.offsetWidth), T = (x, y, s) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scaleX(${s})`;
     e.animate([{opacity:1, transform:T(x, 0, 1)}, {opacity:1, transform:T(x + dx, dy, k), offset:.9}, {opacity:0, transform:T(x + dx, dy, k)}], {duration:AD_SP.land, easing:'cubic-bezier(.5,0,.2,1)', fill:'both'}).onfinish = () => { adS.coin(i % 7);
       [av, tv ? null : who()[i]].forEach(q => q && q.isConnected && q.animate([{transform:'scale(1)'}, {transform:'scale(1.14)', offset:.4}, {transform:'scale(1)'}], {duration:420, easing:'ease-out'})); }; }));
@@ -5692,14 +5692,14 @@ const adRows = () => { const m = new Map(); modeEl.querySelectorAll('[data-ai],[
 /* antes de refazer a tela: onde estavam a carta e as linhas */
 function adPre(){
   ADX.snap = null; if (!G || G.mode !== 'stop' || (G.phase !== 'review' && G.phase !== 'summary') || modeEl.hidden || flxCalm()) return;
-  const c = modeEl.querySelector('.adx-st .vtcard'), w = c && c.querySelector('.vans');
-  ADX.snap = {rows: adRows(), key: ADX.at, fly: c && {r: c.getBoundingClientRect(), t: w ? w.textContent : '', no: /v-no|v-zero/.test(c.className), id: ADX.id, si: ADX.si, ci: ADX.ci}};
+  const c = modeEl.querySelector('.adx-st .vtc-card'), w = c && c.querySelector('.vtc-ans');
+  ADX.snap = {rows: adRows(), key: ADX.at, fly: c && {r: c.getBoundingClientRect(), t: w ? w.textContent : '', no: /vtc-no|vtc-zero/.test(c.className), id: ADX.id, si: ADX.si, ci: ADX.ci}};
 }
 function adAfter(){
   const s = ADX.snap, was = ADX.at; ADX.snap = null; ADX.at = G.phase + '|' + G.round + '|' + (G.seq ? 's' : G.ci) + '|' + ((G.seq && G.seq[G.si] || {}).ci);
   if (G.phase !== 'review' && G.phase !== 'summary'){ ADX.card = ''; return; }
   if (flxCalm()) return;
-  const same = s && s.key === ADX.at && was === ADX.at, it = G.phase === 'review' && G.seq && G.seq[G.si], card = modeEl.querySelector('.adx-st .vtcard');
+  const same = s && s.key === ADX.at && was === ADX.at, it = G.phase === 'review' && G.seq && G.seq[G.si], card = modeEl.querySelector('.adx-st .vtc-card');
   // linhas que mudaram de lugar deslizam; pontos que mudaram na conferência ou no placar caem ou saltam
   const slide = (e, dy) => e.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:400, easing:'cubic-bezier(.3,.9,.3,1)'});
   if (same) modeEl.querySelectorAll('[data-ai],[data-ac],.stab .srow[data-pv]').forEach(e => { const o = s.rows.get(e.dataset.ai || e.dataset.ac || e.dataset.pv); if (!o) return; const dy = o.y - e.getBoundingClientRect().top; const mv = Math.abs(dy) > 2 && Math.abs(dy) < 900; if (mv) slide(e, dy);
@@ -5751,7 +5751,7 @@ function stopPlayStatus(){
   }
 }
 /* STOP!: aparece na hora para quem apertou e, logo em seguida, para todos, com quem parou; depois anuncia a correção */
-const stopFx = document.createElement('div'); stopFx.className = 'stopfx'; stopFx.hidden = true; document.body.appendChild(stopFx);
+const stopFx = document.createElement('div'); stopFx.className = 'stp-fx'; stopFx.hidden = true; document.body.appendChild(stopFx);
 let stopFxRound = '', stopFxT = 0, stopFxOnT = 0;
 /* STOP: os campos param de aceitar digitação e o teclado começa a descer na hora (as letras do STOP esperam ele sair) */
 function kbOff(){
@@ -5775,8 +5775,8 @@ function warmFx(){
   const w = document.createElement('div');
   w.setAttribute('aria-hidden', 'true');
   w.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;opacity:.002;pointer-events:none;z-index:-1;overflow:hidden;contain:strict';
-  w.innerHTML = `<div class="stopfx on go" style="position:absolute;--bd:400px"><div class="sfx-burst"></div><div class="sfx-bg"></div><div class="sfx-stage"><div class="sfx-glow"></div><div class="sfx-ring"></div><b class="sfx-t" data-t="STOP!TEMPO">${'STOP!TEMPO'.split('').map((c, i) => `<span style="--i:${i % 5}">${c}</span>`).join('')}</b></div><div class="sfx-truth" style="opacity:1"><div class="sfx-fan"><i></i><i></i><i></i></div><b>Hora da verdade</b></div></div>
-    <div class="vtcard v-ok live" style="position:absolute;left:0;top:0;width:340px">${['Vale!', 'Anulada', 'Já usada', 'Criativa!', 'Vale para todos'].map((t, i) => `<div class="vst ${['ok','no','zero','gold','ok small'][i]}"><b>${t}</b></div>`).join('')}<i class="vdust ok"></i><div class="vans">Bota</div></div>`;
+  w.innerHTML = `<div class="stp-fx on go" style="position:absolute;--bd:400px"><div class="stp-burst"></div><div class="stp-bg"></div><div class="stp-stage"><div class="stp-glow"></div><div class="stp-ring"></div><b class="stp-t" data-t="STOP!TEMPO">${'STOP!TEMPO'.split('').map((c, i) => `<span class="stp-l" style="--i:${i % 5}">${c}</span>`).join('')}</b></div><div class="stp-truth" style="opacity:1"><div class="stp-fan"><i class="stp-c"></i><i class="stp-c"></i><i class="stp-c"></i></div><b class="stp-tt">Hora da verdade</b></div></div>
+    <div class="vtc-card vtc-ok live" style="position:absolute;left:0;top:0;width:340px">${['Vale!', 'Anulada', 'Já usada', 'Criativa!', 'Vale para todos'].map((t, i) => `<div class="vtc-st ${['ok','no','zero','gold','ok small'][i]}"><span class="vtc-sb">${t}</span></div>`).join('')}<i class="vtc-dust ok"></i><div class="vtc-ans">Bota</div></div>`;
   document.body.appendChild(w);
   setTimeout(() => w.remove(), 1600);
 }
@@ -5785,7 +5785,7 @@ function stopFxShow(by){
   if (!stopFx.hidden && stopFxRound === key){ if (by && !stopFx.dataset.by) stopFxName(by); return; }
   stopFxRound = key; clearTimeout(stopFxT); clearTimeout(stopFxOnT);
   const title = by ? 'STOP!' : 'TEMPO!';
-  stopFx.innerHTML = `<div class="sfx-burst"></div><div class="sfx-bg"></div><div class="sfx-stage"><div class="sfx-glow"></div><div class="sfx-ring"></div><div class="sfx-ring r2"></div><b class="sfx-t" data-t="${title}">${title.split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</b><div class="sfx-who"></div><div class="sfx-next"><span>Larga a caneta!</span></div></div>`;
+  stopFx.innerHTML = `<div class="stp-burst"></div><div class="stp-bg"></div><div class="stp-stage"><div class="stp-glow"></div><div class="stp-ring"></div><div class="stp-ring r2"></div><b class="stp-t" data-t="${title}">${title.split('').map((c, i) => `<span class="stp-l" style="--i:${i}">${c}</span>`).join('')}</b><div class="stp-who"></div><div class="stp-next"><span>Larga a caneta!</span></div></div>`;
   // a tela vermelha tem o tamanho da tela inteira (sem teclado) desde o início e não muda durante a animação
   const fh = Math.round(Math.max(fullH(), innerHeight, (vv && vv.height) || 0)), fw = innerWidth;
   const kb = !!(vv && vv.height < fh * .85);
@@ -5794,7 +5794,7 @@ function stopFxShow(by){
   const ox = r && r.width ? r.left + r.width / 2 : fw / 2, oy = r && r.width ? r.top + r.height / 2 : fh * .45;
   const bd = Math.ceil(2 * Math.hypot(Math.max(ox, fw - ox), Math.max(oy, fh - oy)) + 8);
   stopFx.style.cssText = `top:auto;right:auto;bottom:auto;left:auto;left:0;top:0;width:100%;height:${fh}px;--ox:${Math.round(ox)}px;--oy:${Math.round(oy)}px;--bd:${bd}px`;
-  stopFx.hidden = false; stopFx.classList.remove('on', 'out', 'truth', 'go');
+  stopFx.hidden = false; stopFx.classList.remove('on', 'out', 'stp-verd', 'go');
   stopFxName(by);
   const t0 = performance.now();
   // as letras entram quando o círculo já cobriu a tela e o teclado saiu (no máximo meio segundo)
@@ -5821,24 +5821,24 @@ function fullH(){
   return Math.max(fullHv, typing ? 0 : innerHeight);
 }
 function stopFxName(by){
-  const w = stopFx.querySelector('.sfx-who'); if (!w) return;
+  const w = stopFx.querySelector('.stp-who'); if (!w) return;
   stopFx.dataset.by = by || '';
   w.innerHTML = !by ? '<span>O tempo acabou</span>' : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : by === myId() ? '<span>Você parou a rodada!</span>' : `${avChip(by)}<span><b>${esc(gName(by))}</b> parou a rodada</span>`;
 }
 /* depois do STOP, a tela escurece e as cartas são distribuídas: começa a correção */
 function stopFxStage(){
-  if (stopFx.hidden || stopFx.classList.contains('truth')) return;
+  if (stopFx.hidden || stopFx.classList.contains('stp-verd')) return;
   document.body.classList.remove('sfxon');
   const byP = G && (G.cfg.review || 'cat') === 'player';
-  const t = document.createElement('div'); t.className = 'sfx-truth';
-  t.innerHTML = `<div class="sfx-spot"></div><div class="sfx-fan"><i></i><i></i><i></i></div><b>Hora da verdade</b><span>${byP && G.final ? `categoria 1 de ${G.final.length} · ${esc(G.final[0])}` : 'vamos conferir as respostas'}</span>`;
-  stopFx.appendChild(t); void t.offsetWidth; stopFx.classList.add('truth');
+  const t = document.createElement('div'); t.className = 'stp-truth';
+  t.innerHTML = `<div class="stp-spot"></div><div class="stp-fan"><i class="stp-c"></i><i class="stp-c"></i><i class="stp-c"></i></div><b class="stp-tt">Hora da verdade</b><span class="stp-ts">${byP && G.final ? `categoria 1 de ${G.final.length} · ${esc(G.final[0])}` : 'vamos conferir as respostas'}</span>`;
+  stopFx.appendChild(t); void t.offsetWidth; stopFx.classList.add('stp-verd');
   if (!S.g.mute && ac()) try{ [330, 440, 554].forEach((f, i) => setTimeout(() => tone({f, type:'triangle', dur:.22, vol:.06}), 380 + i * 110)); }catch(_){}
 }
 function stopFxHide(){
   if (stopFx.hidden) return;
   stopFx.classList.add('out'); clearTimeout(stopFxT); document.body.classList.remove('sfxon');
-  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out', 'truth', 'go'); stopFx.dataset.by = ''; }, 520);
+  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out', 'stp-verd', 'go'); stopFx.dataset.by = ''; }, 520);
 }
 /* ================= sorteio da letra: três estilos, à escolha do anfitrião =================
    Todos os celulares montam a mesma animação a partir da semente do sorteio (G.dseed): mesmas letras passando,
@@ -5917,29 +5917,29 @@ function drawAt(getSt){
   const st0 = getSt(); if (!st0) return;
   const late = G.dAt ? hostNow() - G.dAt : 0, wait = G.dAt && NET.role === 'guest' && !NET.offOk ? 500 : -late;
   const key = G.letter + G.spin;
-  if (late > 4000 && !(NET.role === 'guest' && !NET.offOk)){ st0.innerHTML = `<div class="bigletter">${G.letter}</div>`; return; }
+  if (late > 4000 && !(NET.role === 'guest' && !NET.offOk)){ st0.innerHTML = `<div class="ltr-big">${G.letter}</div>`; return; }
   if (wait > 20){
     drawFxStop();
-    st0.innerHTML = '<div class="bigletter dq">?</div>';
-    const box = st0.closest('.mb') || st0.closest('.tvd'), lab = box && box.querySelector('.dlab'); if (lab){ lab.textContent = 'Sorteando a letra…'; lab.classList.remove('hot'); }
-    if (box){ box.classList.remove('dland'); box.classList.add('dpend'); }
+    st0.innerHTML = '<div class="ltr-big ltr-q">?</div>';
+    const box = st0.closest('.mb') || st0.closest('.tvst-let'), lab = box && box.querySelector('.ltr-lab'); if (lab){ lab.textContent = 'Sorteando a letra…'; lab.classList.remove('hot'); }
+    if (box){ box.classList.remove('ltr-land'); box.classList.add('ltr-pend'); }
     const tok = ++DFX.tok;
     DFX.t.push(setTimeout(() => { const st = getSt(); if (tok === DFX.tok && st && G && G.phase === 'draw' && G.letter + G.spin === key) drawFx(st); }, Math.min(wait, 3000)));
   } else drawFx(st0);
 }
 function drawFx(st){
   drawFxStop();
-  const tok = DFX.tok, style = (G.cfg.draw || 'flip'), box = st.closest('.mb') || st.closest('.tvd') || modeEl, lab = box.querySelector('.dlab');
+  const tok = DFX.tok, style = (G.cfg.draw || 'flip'), box = st.closest('.mb') || st.closest('.tvst-let') || modeEl, lab = box.querySelector('.ltr-lab');
   const later = (fn, ms) => DFX.t.push(setTimeout(() => { if (tok === DFX.tok && st.isConnected) fn(); }, ms));
   if (matchMedia('(prefers-reduced-motion: reduce)').matches){ sfx('show'); return; }
   const pl = drawPlan(style), T = pl.T;
   const snd = dSnd(), t0 = snd ? AC.currentTime + .06 : 0;
   const at = ms => t0 + ms / 1000;
-  box.classList.remove('dland'); box.classList.add('dpend');
+  box.classList.remove('ltr-land'); box.classList.add('ltr-pend');
   const say = x => { if (lab) lab.textContent = x; };
   say('Sorteando a letra…'); lab && lab.classList.remove('hot');
   st.innerHTML = '';
-  const glow = document.createElement('i'); glow.className = 'dglow'; st.appendChild(glow);
+  const glow = document.createElement('i'); glow.className = 'ltr-glow'; st.appendChild(glow);
   const breathe = glow.animate([{opacity: .25, transform: 'scale(.85)'}, {opacity: .7, transform: 'scale(1.05)'}], {duration: 800, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out'});
   // o final de todas: o tambor já parou, um instante de silêncio… e BUM
   const land = (ms, reveal) => later(() => {
@@ -5947,14 +5947,14 @@ function drawFx(st){
     reveal && reveal();
     if (snd) dBoom(AC.currentTime + .01);
     say('A letra é'); lab && lab.classList.add('hot');
-    box.classList.remove('dpend'); box.classList.add('dland');
+    box.classList.remove('ltr-pend'); box.classList.add('ltr-land');
     // na TV os efeitos ficam em volta da letra (as categorias estão logo abaixo); no celular espalham mais
     const onTv = document.body.classList.contains('tv'), rk = onTv ? 1.45 : 2.1, dk = onTv ? .55 : 1, fall = onTv ? 40 : 200;
-    for (let k = 0; k < 2; k++){ const r = document.createElement('i'); r.className = 'dring'; st.appendChild(r);
+    for (let k = 0; k < 2; k++){ const r = document.createElement('i'); r.className = 'ltr-ring'; st.appendChild(r);
       r.animate([{transform: 'scale(.3)', opacity: 1}, {transform: `scale(${rk})`, opacity: 0}], {duration: 900, delay: k * 120, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'both'}).onfinish = () => r.remove(); }
     const cols = ['var(--accent)', '#fff3d6', '#ff6b3d', '#ffd166', '#ffffff'];
     for (let i = 0; i < 26; i++){
-      const c = document.createElement('i'); c.className = 'dconf'; c.style.background = cols[i % cols.length]; st.appendChild(c);
+      const c = document.createElement('i'); c.className = 'ltr-conf'; c.style.background = cols[i % cols.length]; st.appendChild(c);
       const a = Math.random() * 6.283, d = (110 + Math.random() * 140) * dk, x = Math.cos(a) * d * (onTv ? 1.6 : 1), y = Math.sin(a) * d - 50 * dk;
       c.animate([{opacity: 1, transform: 'translate(-50%,-50%) scale(.6)'}, {opacity: 1, transform: `translate(${x}px,${y}px) rotate(${Math.random() * 600 - 300}deg)`, offset: .55},
                  {opacity: 0, transform: `translate(${x * 1.1}px,${y + fall}px) rotate(${Math.random() * 1000 - 500}deg) scale(.8)`}],
@@ -5966,15 +5966,15 @@ function drawFx(st){
 
   if (style === 'flip'){
     /* letreiro: a letra velha sobe e some, a nova entra por baixo (ao contrário quando volta) */
-    st.insertAdjacentHTML('beforeend', '<div class="dflip"><i class="dorb"></i><div class="dbeat"><div class="dwin"><span>?</span></div></div></div>');
-    const win = st.querySelector('.dwin'), beat = st.querySelector('.dbeat');
-    const orb = st.querySelector('.dorb').animate([{transform: 'rotate(0)'}, {transform: 'rotate(360deg)'}], {duration: 520, iterations: Infinity});
+    st.insertAdjacentHTML('beforeend', '<div class="ltr-flip"><i class="ltr-orb"></i><div class="ltr-beat"><div class="ltr-win"><span class="ltr-wl">?</span></div></div></div>');
+    const win = st.querySelector('.ltr-win'), beat = st.querySelector('.ltr-beat');
+    const orb = st.querySelector('.ltr-orb').animate([{transform: 'rotate(0)'}, {transform: 'rotate(360deg)'}], {duration: 520, iterations: Infinity});
     const total = 3400, times = []; let t = 0; while (t < total){ t += 45 + 520 * Math.pow(t / total, 3); times.push(t); }
     const seq = []; times.forEach((_, i) => seq.push(pl.pk(pl.P, seq[i - 1])));
     const first = pl.kind === 'switch' ? pl.decoy : T; seq[seq.length - 1] = first;
     if (seq.length > 1 && seq[seq.length - 2] === first) seq[seq.length - 2] = pl.pk(pl.P, first);
     const swap = (L, dur, dim, rev) => {
-      const old = win.lastElementChild, n = document.createElement('span'); n.textContent = L; if (dim) n.className = 'dim';
+      const old = win.lastElementChild, n = document.createElement('span'); n.textContent = L; n.className = dim ? 'ltr-wl dim' : 'ltr-wl';
       win.appendChild(n); const k = rev ? -1 : 1;
       n.animate([{transform: `translateY(${58 * k}%) scaleY(.55)`, opacity: 0}, {transform: 'none', opacity: 1}], {duration: dur, easing: 'cubic-bezier(.2,.8,.3,1)'});
       if (old) old.animate([{transform: 'none', opacity: 1}, {transform: `translateY(${-58 * k}%) scaleY(.55)`, opacity: 0}], {duration: dur, easing: 'ease-in', fill: 'forwards'}).onfinish = () => old.remove();
@@ -5989,7 +5989,7 @@ function drawFx(st){
       if (last) beat.animate([{transform: 'scale(1)'}, {transform: 'scale(1.06)', offset: .15}, {transform: 'scale(1)', offset: .35}, {transform: 'scale(1.04)', offset: .5}, {transform: 'scale(1)'}], {duration: 600});
     }, ms));
     hold(tEnd);
-    const slam = () => { orb.cancel(); const sp = win.lastElementChild; sp.className = 'on';
+    const slam = () => { orb.cancel(); const sp = win.lastElementChild; sp.className = 'ltr-wl on';
       beat.animate([{transform: 'scale(1.9)', opacity: .3}, {transform: 'scale(.93)', opacity: 1, offset: .6}, {transform: 'scale(1)'}], {duration: 520, easing: 'cubic-bezier(.2,.9,.3,1)'}); };
     if (pl.kind === 'switch'){
       // parou numa letra… e troca de verdade
@@ -6006,12 +6006,12 @@ function drawFx(st){
   else if (style === 'reel'){
     /* caça-níquel: a tira de letras só se move com transform; a curva é conhecida, então os tiques são agendados no relógio do som */
     const H = TV.on ? 150 : Math.round(Math.min(innerWidth * .36, 150));
-    st.insertAdjacentHTML('beforeend', `<div class="dreel" style="--h:${H}px"><i class="dblur"></i><i class="drw"></i><div class="dstrip"></div></div>`);
-    const reel = st.querySelector('.dreel'), strip = st.querySelector('.dstrip');
+    st.insertAdjacentHTML('beforeend', `<div class="ltr-reel" style="--h:${H}px"><i class="ltr-blur"></i><i class="ltr-rwin"></i><div class="ltr-strip"></div></div>`);
+    const reel = st.querySelector('.ltr-reel'), strip = st.querySelector('.ltr-strip');
     const N = 40 + Math.floor(pl.R() * 6), seq = [];
     for (let i = 0; i < N; i++) seq.push(pl.pk(pl.P, seq[i - 1]));
     if (pl.kind === 'switch'){ seq.push(pl.decoy, T, pl.pk(pl.P, T)); } else { seq[N - 1] = pl.pk(pl.P, T); seq.push(T, pl.pk(pl.P, T)); }
-    strip.innerHTML = seq.map(L => `<i>${L}</i>`).join('');
+    strip.innerHTML = seq.map(L => `<i class="ltr-sl">${L}</i>`).join('');
     const dist = N * H, D = 4400, K = 80, kk = 3.4, frames = [];
     const end = pl.kind === 'short' ? dist - H * .4 : pl.kind === 'back' ? dist + H * .45 : dist;
     for (let k = 0; k <= K; k++) frames.push({transform: `translateY(${-(end * dBrake(k / K, kk)).toFixed(1)}px)`, offset: (k / K) * .88});
@@ -6036,8 +6036,8 @@ function drawFx(st){
   else if (style !== 'card'){
     /* holofote: o alfabeto todo; a luz pula de letra em letra e a escolhida voa para o centro */
     const out = lettersOut(), used = G.used || [];
-    st.insertAdjacentHTML('beforeend', `<div class="dgrid">${LETTERS.map(L => `<span data-l="${L}" class="${out.includes(L) && L !== T ? 'out' : used.includes(L) ? 'used' : ''}">${L}</span>`).join('')}<i class="dhl"></i></div><b class="dfly"></b>`);
-    const grid = st.querySelector('.dgrid'), hl = st.querySelector('.dhl'), cell = L => grid.querySelector(`[data-l="${L}"]`);
+    st.insertAdjacentHTML('beforeend', `<div class="ltr-grid">${LETTERS.map(L => `<span data-l="${L}" class="ltr-cell ${out.includes(L) && L !== T ? 'out' : used.includes(L) ? 'used' : ''}">${L}</span>`).join('')}<i class="ltr-hl"></i></div><span class="ltr-fly"></span>`);
+    const grid = st.querySelector('.ltr-grid'), hl = st.querySelector('.ltr-hl'), cell = L => grid.querySelector(`[data-l="${L}"]`);
     const c0 = cell('A'); hl.style.width = c0.offsetWidth + 'px'; hl.style.height = c0.offsetHeight + 'px';
     const P = pl.P.filter(L => !used.includes(L) || L === T), n = 26, hops = []; let t = 0, prev = '';
     for (let i = 0; i < n; i++){ const L = pl.pk(P.filter(x => x !== T), prev); prev = L; t += 70 + 480 * Math.pow(i / n, 3.2); hops.push([t, L]); }
@@ -6051,7 +6051,7 @@ function drawFx(st){
     else if (pl.kind === 'back'){ hold(t); later(() => { say('Quase…'); place(pl.decoy); if (snd) dTick(AC.currentTime, true); }, t + 520);
       later(() => { place(T); if (snd) dZip(AC.currentTime); }, t + 1100); tEnd = t + 1100 + 300; }
     later(() => {
-      const c = cell(T), fly = st.querySelector('.dfly'), sr = st.getBoundingClientRect(), cr = c.getBoundingClientRect();
+      const c = cell(T), fly = st.querySelector('.ltr-fly'), sr = st.getBoundingClientRect(), cr = c.getBoundingClientRect();
       fly.textContent = T;
       const zk = sr.width / (st.offsetWidth || sr.width) || 1, dx = (cr.left + cr.width / 2 - (sr.left + sr.width / 2)) / zk, dy = (cr.top + cr.height / 2 - (sr.top + sr.height / 2)) / zk;
       grid.classList.add('dim'); hl.style.opacity = 0;
@@ -6065,9 +6065,9 @@ function drawFx(st){
     /* cartas: um leque de cinco cartas viradas; a luz pula de carta em carta, cada vez mais devagar; a escolhida
        voa para o centro, cresce, se levanta e vira em 3D (a mesma virada do sorteio em cartas do Conexões).
        Enganadinhas: vira mostrando outra letra e vira de novo; ou a luz passa da carta e volta */
-    st.insertAdjacentHTML('beforeend', `<div class="dcards">${[0, 1, 2, 3, 4].map(i => `<i class="dfc" style="--i:${i - 2}"></i>`).join('')}
-      <div class="dbc"><span class="dfl2"></span><div class="dbi"><div class="dbk"><b>?</b></div><div class="dfc2"><b></b><span class="dgl"></span></div></div></div></div>`);
-    const fan = [...st.querySelectorAll('.dfc')], bc = st.querySelector('.dbc'), bi = bc.querySelector('.dbi'), face = bc.querySelector('.dfc2 b');
+    st.insertAdjacentHTML('beforeend', `<div class="ltr-cards">${[0, 1, 2, 3, 4].map(i => `<i class="ltr-fan" style="--i:${i - 2}"></i>`).join('')}
+      <div class="ltr-card"><span class="ltr-sh"></span><div class="ltr-ci"><div class="ltr-cbk"><span class="ltr-cq">?</span></div><div class="ltr-cfc"><span class="ltr-cl"></span><span class="ltr-gl"></span></div></div></div></div>`);
+    const fan = [...st.querySelectorAll('.ltr-fan')], bc = st.querySelector('.ltr-card'), bi = bc.querySelector('.ltr-ci'), face = bc.querySelector('.ltr-cl');
     const n = 22, hops = []; let t = 0, prev = -1;
     for (let i = 0; i < n; i++){ let k; do k = Math.floor(pl.R() * 5); while (k === prev); prev = k; t += 80 + 460 * Math.pow(i / n, 3.2); hops.push([t, k]); }
     const lit = k => fan.forEach((c, i) => c.classList.toggle('on', i === k));
@@ -6080,7 +6080,7 @@ function drawFx(st){
     later(() => {
       const c = fan[pick], sr = bc.getBoundingClientRect(), cr = c.getBoundingClientRect(), zk = sr.width / (bc.offsetWidth || sr.width) || 1;
       const dx = (cr.left + cr.width / 2 - (sr.left + sr.width / 2)) / zk, dy = (cr.top + cr.height / 2 - (sr.top + sr.height / 2)) / zk, sc = cr.width / sr.width;
-      c.style.visibility = 'hidden'; st.querySelector('.dcards').classList.add('go'); bc.style.opacity = 1;
+      c.style.visibility = 'hidden'; st.querySelector('.ltr-cards').classList.add('go'); bc.style.opacity = 1;
       bc.animate([{transform: `translate(${dx}px,${dy}px) rotate(${(pick - 2) * 9}deg) scale(${sc})`}, {transform: 'translateY(-12px) rotate(-3deg) scale(1.05)', offset: .7}, {transform: 'none'}],
         {duration: 620, easing: 'cubic-bezier(.5,0,.3,1)'});
       if (snd) dZip(AC.currentTime);
@@ -6099,7 +6099,7 @@ function drawFx(st){
     const tFlip = tSel + 420 + 620 + 450;
     later(() => { say('É essa?'); if (snd) dHeart(AC.currentTime + .03);
       bc.animate([{transform: 'none'}, {transform: 'translateX(-3px) rotate(-1.5deg)', offset: .25}, {transform: 'translateX(3px) rotate(1.5deg)', offset: .5}, {transform: 'translateX(-2px)', offset: .75}, {transform: 'none'}], {duration: 360}); }, tFlip - 450);
-    const hit = () => { const g = bc.querySelector('.dgl'); g.animate([{transform: 'translateX(-130%) skewX(-18deg)', opacity: 0}, {opacity: .9, offset: .2}, {transform: 'translateX(130%) skewX(-18deg)', opacity: 0}], {duration: 700, easing: 'cubic-bezier(.3,.6,.4,1)'}); };
+    const hit = () => { const g = bc.querySelector('.ltr-gl'); g.animate([{transform: 'translateX(-130%) skewX(-18deg)', opacity: 0}, {opacity: .9, offset: .2}, {transform: 'translateX(130%) skewX(-18deg)', opacity: 0}], {duration: 700, easing: 'cubic-bezier(.3,.6,.4,1)'}); };
     if (pl.kind === 'switch'){
       later(() => turn(pl.decoy, true), tFlip);
       later(() => { say('Opa!'); if (snd) dZip(AC.currentTime); turn(T, false); }, tFlip + 1250);
@@ -6387,28 +6387,28 @@ const VFX = {};
 /* animações do cartão de votação: selo no canto, pontos que despencam, moeda do bônus e moedas da divisão */
 function vfxRun(root){
   const base = root || modeEl, tvr = !!root;
-  const card = base.querySelector('.vtcard.v-zero, .vtcard.v-gold, .vtcard.v-split, .vtcard.v-no, .vtcard.settled'); if (!card) return;
-  const sb = card.querySelector('.vst.corner b');
+  const card = base.querySelector('.vtc-card.vtc-zero, .vtc-card.vtc-gold, .vtc-card.vtc-split, .vtc-card.vtc-no, .vtc-card.settled'); if (!card) return;
+  const sb = card.querySelector('.vtc-st.vtc-corner .vtc-sb');
   // alvo do selo no canto, medido no próprio cartão (largura de tela qualquer)
   if (sb){ const w = card.clientWidth, h = card.clientHeight, bw = sb.offsetWidth * .55, bh = sb.offsetHeight * .55;
     sb.style.setProperty('--cx', (w / 2 - 16 - bw / 2) + 'px'); sb.style.setProperty('--cy', -(h / 2 - 16 - bh / 2) + 'px'); }
   if (!card.classList.contains('live')) return;
   const el = -parseFloat(card.style.getPropertyValue('--el')) || 0, vk = card.dataset.vk, reg = (VFX[vk] || (VFX[vk] = {snd:new Set(), coin:new Set()}));
   const snd = (at, f) => { if (at < el || reg.snd.has(at)) return; reg.snd.add(at); if (!S.g.mute) setTimeout(() => { if (ac()) try{ f(); }catch(_){} }, at - el); };
-  if (card.classList.contains('v-gold')){
-    const v = card.querySelector('.vpts'), cr = rc(card), vr = rc(v);
+  if (card.classList.contains('vtc-gold')){
+    const v = card.querySelector('.vtc-pts'), cr = rc(card), vr = rc(v);
     const sx = cr.width / 2 + parseFloat(sb.style.getPropertyValue('--cx')), sy = cr.height / 2 + parseFloat(sb.style.getPropertyValue('--cy')) + 6;
     const nx = vr.left - cr.left + vr.width / 2 - 14, ny = vr.top - cr.top + vr.height / 2 + 13 - 24, qx = (sx + nx) / 2 + 18, qy = Math.min(sy, ny) - 34;
-    const cn = card.querySelector('.vcoin2'); cn.style.offsetPath = `path('M ${sx} ${sy} Q ${qx} ${qy} ${nx} ${ny}')`;
+    const cn = card.querySelector('.vtc-coin'); cn.style.offsetPath = `path('M ${sx} ${sy} Q ${qx} ${qy} ${nx} ${ny}')`;
     card.style.setProperty('--ex', sx + 'px'); card.style.setProperty('--ey', sy + 'px');
     snd(1950, () => tone({f:988, type:'sine', dur:.08, vol:.04}));
     snd(2800, () => tone({f:1319, type:'triangle', dur:.16, vol:.05}));
     snd(3220, () => [660, 880, 1320].forEach((f, i) => setTimeout(() => tone({f, type:'triangle', dur:.14, vol:.045}), i * 70)));
     return;
   }
-  if (card.classList.contains('v-split')) return; // resposta igual: quem cuida é adSplit
-  const c = card.querySelector('.vcnt'); if (!c || c.dataset.run) return; c.dataset.run = 1;
-  const from = +c.dataset.from, to = +c.dataset.to, no = c.classList.contains('no'), n = Math.abs(to - from), box = c.closest('.vpts');
+  if (card.classList.contains('vtc-split')) return; // resposta igual: quem cuida é adSplit
+  const c = card.querySelector('.vtc-cnt'); if (!c || c.dataset.run) return; c.dataset.run = 1;
+  const from = +c.dataset.from, to = +c.dataset.to, no = c.classList.contains('no'), n = Math.abs(to - from), box = c.closest('.vtc-pts');
   if (!n) return;
   // anulada: desce logo depois do carimbo, depressa; as outras esperam o carimbo ir para o canto
   const step = no ? 560 / n : adStep(n), t0 = performance.now() - el + (no ? 620 : 1350);
@@ -6443,8 +6443,8 @@ function afterMode(){
     requestAnimationFrame(step);
   });
   if (G.mode === 'stop' && G.phase === 'draw'){
-    const st = modeEl.querySelector('.dstage');
-    if (st && MV.letterShown !== G.letter + G.spin){ MV.letterShown = G.letter + G.spin; drawAt(() => modeEl.querySelector('.dstage')); }
+    const st = modeEl.querySelector('.ltr-stage');
+    if (st && MV.letterShown !== G.letter + G.spin){ MV.letterShown = G.letter + G.spin; drawAt(() => modeEl.querySelector('.ltr-stage')); }
   }
   if (G.mode === 'stop' && (G.phase === 'play' || G.phase === 'stopping' || G.phase === 'collect')) stopPlayStatus();
 }
@@ -7485,7 +7485,7 @@ function tvRender(){
   } else { cur.className = 'tv-sc ' + (sc.cls || ''); tvPatch(cur, sc.h); }
   tvPatch($('#tvStrip'), sc.strip === false || !NET.role ? '' : tvStrip(sc));
   // sorteio da letra: a mesma animação dos celulares, no instante combinado
-  if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvd[data-k="d${G.spin}"] .dstage`); if (getSt()){ TV.dShown = G.letter + G.spin; drawAt(getSt); } }
+  if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvst-let[data-k="d${G.spin}"] .ltr-stage`); if (getSt()){ TV.dShown = G.letter + G.spin; drawAt(getSt); } }
   tvPost(root);
   if (sc.post) sc.post(cur);
   tvClocks();
@@ -7520,7 +7520,7 @@ function tvFit(sc){
     const pos = getComputedStyle(k).position; if (pos === 'absolute' || pos === 'fixed') continue;
     // palcos de tamanho fixo (o conteúdo é ampliado por dentro) não crescem com o que se mexe neles: medir só a caixa
     // data-box: a altura vem do CSS (do palco), não do conteúdo; o que gira ou vira lá dentro (carta virando) não conta
-    const fixed = k.hasAttribute('data-box') || k.classList.contains('tvcx-box') || k.classList.contains('tvstp-box') || k.classList.contains('tvd') || k.classList.contains('ss-tvbox') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvstp-box');
+    const fixed = k.hasAttribute('data-box') || k.classList.contains('tvcx-box') || k.classList.contains('tvst-box') || k.classList.contains('tvst-let') || k.classList.contains('ss-tvbox') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvst-box');
     // filho com zoom (pódio): só a caixa desenhada conta (o scrollHeight inclui raios e colunas animadas, e a cena encolhia aos poucos)
     if (sK > 0 && (k.style.zoom || getComputedStyle(k).zoom) !== '1'){ const q = k.getBoundingClientRect(); if (!q.width && !q.height) continue; const qt = (q.top - sR.top) / sK, ql = (q.left - sR.left) / sK;
       t = Math.min(t, qt); b = Math.max(b, qt + q.height / sK); l = Math.min(l, ql); r = Math.max(r, ql + q.width / sK); continue; }
@@ -7821,24 +7821,24 @@ function tvStopScene(){
   if (ph === 'draw'){
     // a mesma animação dos celulares (mesmo estilo, mesmas enganadinhas, mesmo tempo), começando no mesmo instante
     const need = half(ids.length);
-    return {k:'draw' + G.round + '-' + G.spin, t:`Rodada ${G.round + 1}`, s:'sorteando a letra', cls:'sc-draw', h:`
-      <div class="tvd-row" data-k="row" data-list data-box>
-      <div class="tvd" data-k="d${G.spin}" data-keep><div class="tvd-fx"><div class="mlab dlab">Sorteando a letra…</div><div class="dstage"><div class="bigletter dq">?</div></div></div></div>
+    return {k:'draw' + G.round + '-' + G.spin, t:`Rodada ${G.round + 1}`, s:'sorteando a letra', cls:'tvst-scdraw', h:`
+      <div class="tvst-row" data-k="row" data-list data-box>
+      <div class="tvst-let" data-k="d${G.spin}" data-keep><div class="tvst-letfx"><div class="ltr-lab">Sorteando a letra…</div><div class="ltr-stage"><div class="ltr-big ltr-q">?</div></div></div></div>
       ${tvCatsHTML(Math.max(1, Math.min(4, G.final.length)))}</div>
-      <div class="tvd-sw" data-k="sw">${G.swap.length ? `${G.swap.map(id => tvAv(id)).join('')}<span><b>${G.swap.length} de ${need}</b> pediram troca de letra</span>` : G.swapped ? `<span>Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}</span>` : '<span>Quando o anfitrião der o valendo, o tempo começa</span>'}</div>`};
+      <div class="tvst-sw" data-k="sw">${G.swap.length ? `${G.swap.map(id => tvAv(id)).join('')}<span><span class="tvst-sn">${G.swap.length} de ${need}</span> pediram troca de letra</span>` : G.swapped ? `<span>Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}</span>` : '<span>Quando o anfitrião der o valendo, o tempo começa</span>'}</div>`};
   }
   if (ph === 'play'){
     const full = G.full || [];
-    return {k:'play' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round} · ${G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP'}`, cls:'sc-play',
+    return {k:'play' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round} · ${G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP'}`, cls:'tvst-scplay',
       badge: id => full.includes(id) ? {c:'ok', h:'completou!'} : null, h:`
-      <div class="tvp-l" data-k="l" data-list><div class="tvp-let" data-k="let">${G.letter}</div>${TM.run || TM.paused ? tvClockHTML() : ''}</div>
-      ${tvCatsHTML(G.final.length > 8 ? 3 : Math.min(2, G.final.length), 'tvp-cats')}
+      <div class="tvst-wl" data-k="l" data-list><div class="tvst-wlet" data-k="let">${G.letter}</div>${TM.run || TM.paused ? tvClockHTML() : ''}</div>
+      ${tvCatsHTML(G.final.length > 8 ? 3 : Math.min(2, G.final.length), 'tvst-wcats')}
       ${tvRace(G.final.length, id => full.includes(id))}`};
   }
   if (ph === 'stopping' || ph === 'collect'){
-    const by = G.stopBy, who = by && by !== 'host' ? `${tvAv(by, 'lg')}<span><b>${tvNm(by)}</b> gritou STOP!</span>` : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : '<span>Acabou o tempo!</span>';
-    return {k:'stop' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round}`, cls:'sc-stop', h:`<div class="tvs" data-k="s"><div class="tvs-oct" data-snd="stop"><b>STOP!</b></div><div class="tvs-who">${who}</div></div>
-      <div class="tvs-sub" data-k="sub">${ph === 'collect' ? '<span class="tv-spin"></span> recolhendo as respostas…' : 'larguem os lápis!'}</div>`};
+    const by = G.stopBy, who = by && by !== 'host' ? `${tvAv(by, 'lg')}<span><span class="tvst-wn">${tvNm(by)}</span> gritou STOP!</span>` : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : '<span>Acabou o tempo!</span>';
+    return {k:'stop' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round}`, cls:'tvst-scstop', h:`<div class="tvst-stop" data-k="s"><div class="tvst-oct" data-snd="stop"><span class="tvst-ot">STOP!</span></div><div class="tvst-who">${who}</div></div>
+      <div class="tvst-sub" data-k="sub">${ph === 'collect' ? '<span class="tv-spin"></span> recolhendo as respostas…' : 'larguem os lápis!'}</div>`};
   }
   if (ph === 'review') return tvStopReview();
   if (ph === 'summary'){
@@ -7853,7 +7853,7 @@ function tvStopScene(){
   return {k:'w', t:'Adedonha', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
 // painel das categorias da rodada: o mesmo no sorteio da letra e na escrita (cc = colunas; r1 = primeira linha, sem traço em cima)
-const tvCatsHTML = (cc, cls) => `<div class="tvd-cats ${cls || ''}" data-k="cats" style="--cc:${cc}"><h3>Categorias da rodada</h3><div>${G.final.map((c, i) => `<span class="${i < cc ? 'r1' : ''} ${i < Math.min(2, cc) ? 'r1p' : ''}" style="--i:${i}"><i>${i + 1}</i>${esc(c)}</span>`).join('')}</div></div>`;
+const tvCatsHTML = (cc, cls) => `<div class="tvst-cats ${cls || ''}" data-k="cats" style="--cc:${cc}"><h3 class="tvst-ch">Categorias da rodada</h3><div class="tvst-cg">${G.final.map((c, i) => `<span class="tvst-c ${i < cc ? 'r1' : ''} ${i < Math.min(2, cc) ? 'r1p' : ''}" style="--i:${i}"><i class="tvst-cn">${i + 1}</i>${esc(c)}</span>`).join('')}</div></div>`;
 const tvChip = r => !r.t ? ['b', 'em branco'] : normT(r.t)[0] !== (G.letter || '').toLowerCase() ? ['b', 'letra errada'] : r.st !== 'ok' ? ['x', r.why === 'anulada' ? 'anulada' : r.why || 'anulada'] : r.zero ? ['x', 'já usada'] : r.bon ? ['g', `criativa +${r.bon}`] : r.dup.length ? ['r', 'repetida'] : ['u', 'única'];
 function tvStopList(ci, title){
   const rows = stopScores().res[ci] || [];
@@ -7873,16 +7873,16 @@ function tvStopReview(){
   const port = innerHeight > innerWidth * 1.05;
   const S = tvStage(), k = Math.max(.3, Math.min((S.h * (port ? .55 : .92)) / TV_STH, (S.w * (port ? 1 : .52)) / TV_STW)).toFixed(3);
   TV.stCard = V.card;
-  const vrow = (l, c, lb) => `<div class="tvsv-v ${c} ${voteCand().length > 9 ? 'tvsv-m' : ''}"><span class="tvsv-n">${l.length}</span><span class="tvsv-av" style="--per:${l.length > 8 ? Math.ceil(l.length / 2) : 8}">${l.map(id => tvAv(id)).join('')}</span><small>${lb}</small></div>`;
-  const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i>${esc(rr.t || '–')}</i><b>${rr.st === 'ok' ? rr.pts : 0}</b></span>`; }).reverse().join('');
-  const info = ck || memo ? `<div class="tvsv-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
-  return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'sc-vote', sm:true, h:`
-    <div class="tvsv ${port ? 'port' : ''}" data-k="sv">
-      <div class="tvstp-box" data-k="stg" data-keep style="--tvk:${k};width:${(TV_STW * k).toFixed(0)}px;height:${(TV_STH * k).toFixed(0)}px"><div class="tvstp"></div></div>
-      <div class="tvsv-r" data-k="r">
-        ${ck || memo ? info : `<div class="tvsv-votes" data-k="vt">${vrow(m.ok || [], 'ok', 'Vale')}${vrow(m.bad || [], 'no', 'Não vale')}</div>`}
-        <div class="tvsv-hl" data-k="hl"><span>Já votadas</span><span>${before.length}</span></div>
-        <div class="tvsv-hist" data-k="h" data-list>${hist}</div>
+  const vrow = (l, c, lb) => `<div class="tvst-v ${c} ${voteCand().length > 9 ? 'tvst-m' : ''}"><span class="tvst-n">${l.length}</span><span class="tvst-av" style="--per:${l.length > 8 ? Math.ceil(l.length / 2) : 8}">${l.map(id => tvAv(id)).join('')}</span><small class="tvst-vl">${lb}</small></div>`;
+  const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="tvst-h ${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i class="tvst-ht">${esc(rr.t || '–')}</i><span class="tvst-hp">${rr.st === 'ok' ? rr.pts : 0}</span></span>`; }).reverse().join('');
+  const info = ck || memo ? `<div class="tvst-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
+  return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'tvst-scvote', sm:true, h:`
+    <div class="tvst-sv ${port ? 'port' : ''}" data-k="sv">
+      <div class="tvst-box" data-k="stg" data-keep style="--tvk:${k};width:${(TV_STW * k).toFixed(0)}px;height:${(TV_STH * k).toFixed(0)}px"><div class="tvst-pal"></div></div>
+      <div class="tvst-r" data-k="r">
+        ${ck || memo ? info : `<div class="tvst-votes" data-k="vt">${vrow(m.ok || [], 'ok', 'Vale')}${vrow(m.bad || [], 'no', 'Não vale')}</div>`}
+        <div class="tvst-hl" data-k="hl"><span>Já votadas</span><span>${before.length}</span></div>
+        <div class="tvst-hist" data-k="h" data-list>${hist}</div>
       </div>
     </div>`};
 }
@@ -7892,10 +7892,10 @@ function tvStopPost(root){
   if (G && G.mode === 'stop' && (G.phase === 'stopping' || G.phase === 'collect')){
     try{ stopFxShow(G.stopBy); if (G.phase === 'collect') stopFxStage(); }catch(e){ nlog('tv-sfx', String(e && e.message)); }
   } else if (!stopFx.hidden) stopFxHide();
-  const p = root.querySelector('.tvstp');
+  const p = root.querySelector('.tvst-pal');
   if (!p || !G || G.mode !== 'stop' || G.phase !== 'review'){ if (!root.querySelector('.tvcxp')) FXK = 1; return; }
   const h = TV.stCard || '', sg = (/data-sig="([^"]*)"/.exec(h) || [])[1];
-  if (p._sg !== sg){ const sk = `${G.round}|${G.si}`, first = p._sk !== sk, old = p.querySelector('.vtcard'); p._sg = sg; p._sk = sk;
+  if (p._sg !== sg){ const sk = `${G.round}|${G.si}`, first = p._sk !== sk, old = p.querySelector('.vtc-card'); p._sg = sg; p._sk = sk;
     // resposta nova: a carta decidida sai na direção da lista enquanto a próxima chega virada
     if (first && old && !flxCalm()){ const a = old.getBoundingClientRect(), g = old.cloneNode(true), f = adAdd('adx-tvout'), z = a.width / old.offsetWidth, up = innerHeight > innerWidth * 1.05; g.classList.remove('live'); g.classList.add('still'); f.appendChild(g);
       f.style.cssText = `left:${a.left}px;top:${a.top}px;width:${old.offsetWidth}px;height:${old.offsetHeight}px;transform:scale(${z})`; adS.list();
@@ -8002,7 +8002,7 @@ function tvCxPost(root){
     if (rp && rp.dataset.k !== sg){ rp.dataset.k = sg; rp.innerHTML = CX_PAIRS.map((_, i) => `<div class="tvx-pr"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`).join(''); }
     return;
   }
-  if (!p || !G || G.mode !== 'con' || G.phase !== 'reveal'){ if (!root.querySelector('.tvstp')) FXK = 1; return; }
+  if (!p || !G || G.mode !== 'con' || G.phase !== 'reveal'){ if (!root.querySelector('.tvst-pal')) FXK = 1; return; }
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
   try{ cxRvSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
   const ls = p.querySelector('#cxList'); if (ls) ls.classList.toggle('many', false);
@@ -9149,7 +9149,7 @@ nv.addEventListener('change', e => { if (e.target.id === 'tvVol') tvCfgSend(); }
 nv.addEventListener('toggle', e => { if (e.target.id === 'tvMore') tvMoreOpen = e.target.open; }, true);
 nv.addEventListener('click', e => {
   const sv = e.target.closest('[data-tvc] button'); if (sv){ const k = sv.parentNode.dataset.tvc, v = sv.dataset.v; tvCtlSet(k, /^\d+$/.test(v) ? +v : v); sfx('ui'); return; }
-  const ts = e.target.closest('[data-tvs]'); if (ts){ const k = ts.dataset.tvs, c = tvCfg(), d = +ts.dataset.d; tvCtlSet(k, k === 'safe' ? Math.max(0, Math.min(10, c.safe + d)) : Math.max(70, Math.min(150, c.size + d * 5))); sfx('ui'); return; }
+  const ts = e.target.closest('[data-tvs]'); if (ts){ const k = ts.dataset.tvst-stop, c = tvCfg(), d = +ts.dataset.d; tvCtlSet(k, k === 'safe' ? Math.max(0, Math.min(10, c.safe + d)) : Math.max(70, Math.min(150, c.size + d * 5))); sfx('ui'); return; }
   const tt = e.target.closest('[data-tvt]'); if (tt){ tvCtlSet(tt.dataset.tvt, tvCfg()[tt.dataset.tvt] ? 0 : 1); sfx('ui'); return; }
   const b = e.target.closest('[data-nv]'); if (!b) return;
   const a = b.dataset.nv;
