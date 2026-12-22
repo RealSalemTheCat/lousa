@@ -10393,7 +10393,7 @@ function ssDrawRun(mode){
   L.forEach(id => { const cnt = G.teams.map((t, i) => [t.m.length + seq.filter(s => s[1] === i).length, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); seq.push([id, cnt[0][1]]); });
   G.draw = {n: G.draw.n + 1, seq, st: 'run', mode, t0: hostNow(), base: G.teams.map(t => t.m.slice())};
   seq.forEach(([id, t]) => G.teams[t].m.push(id));
-  const ms = mode === 'all' ? 1500 + seq.length * 230 + 700 : seq.length * 1900 + 400;
+  const ms = ssDrawPlan(G.draw).end;
   hostClear(MV.ssDrawT); MV.ssDrawT = hostLater(() => { if (G && G.mode === 'senha' && G.phase === 'teams' && G.draw.st === 'run'){ G.draw.st = 'done'; gPush(); } }, ms);
 }
 function ssNextPass(){
@@ -11367,17 +11367,20 @@ function ssSlip(root, from, text){
 }
 
 /* ---------- sorteio das equipes ---------- */
-function ssDrawPos(){ // quem já está em qual equipe, pelo relógio do sorteio (todos os aparelhos veem o mesmo momento)
-  const d = G.draw, at = {}; G.teams.forEach((t, i) => t.m.forEach(id => at[id] = i));
-  if (d.st !== 'run' || !d.t0) return {at, cur: null, k: d.seq.length};
-  const e = hostNow() - d.t0, step = d.mode === 'all' ? 230 : 1900, lead = d.mode === 'all' ? 1200 : 0, k = Math.max(0, Math.min(d.seq.length, Math.floor((e - lead) / step) + (d.mode === 'all' ? 1 : 0)));
-  const base = {}; (d.base || []).forEach((m, i) => m.forEach(id => base[id] = i));
-  d.seq.forEach(([id], j) => { if (j >= k) { if (base[id] == null) delete at[id]; else at[id] = base[id]; } });
-  return {at, cur: d.mode === 'one' && k < d.seq.length ? d.seq[k] : null, k};
+/* o tempo de cada carta, em ms desde G.draw.t0: igual em todos os aparelhos. De uma vez = cartas na mesa (dá = f, vira = v);
+   um por um = carta a carta (v = vira na pilha, h = quanto fica à mostra, f = quanto voa): acelera e segura na última */
+function ssDrawPlan(d){
+  const n = d.seq.length, nt = G.teams.length, cnt = (d.base || []).map(m => m.length), L = [];
+  if (d.mode === 'all'){ const ds = Math.min(110, 900 / n), r0 = 1420 + n * ds + 480, J = d.seq.map(([, t]) => cnt[t] = (cnt[t] || 0) + 1), m0 = Math.min(...J), m = Math.max(...J) - m0, rs = m > 1 ? 380 : 620;
+    d.seq.forEach(([id, t], i) => { const j = J[i] - m0, last = j === m; L.push({id, t, i, deal: 1420 + i * ds, last, wob: r0 + j * rs + 90, v: r0 + j * rs + (last ? 560 + t * Math.min(190, 1100 / nt) : t * 55)}); });
+    const e = Math.max(...L.map(x => x.v)) + 480; return {L, boom: e, end: e + 900}; }
+  let at = 900; const k = n > 8 ? .72 : n > 4 ? .76 : .84;
+  d.seq.forEach(([id, t], i) => { const last = i === n - 1, st = last ? 1500 : Math.max(170, 1050 * k ** i), h = last ? 1080 : Math.max(260, st * .66), v = at + (last ? 260 : 0); L.push({id, t, i, st, last, v, h, f: st < 260 ? 230 : 300}); at = last ? v + h + 330 : at + st; });
+  return {L, grow: at + 200, boom: at + 760, end: at + 1600};
 }
 function ssTeamsHTML(){
   const host = NET.role === 'host', d = G.draw, run = d.st === 'run';
-  return `${mHead('Equipes', d.st === 'hand' ? 'montar à mão · arraste' : run ? 'sorteando…' : d.st === 'done' ? 'prontas · arraste para trocar' : 'sorteio')}<div class="mb ss-drawm">
+  return `${mHead('Equipes', d.st === 'hand' ? 'montar à mão · arraste' : run ? 'sorteando…' : d.st === 'done' ? 'prontas · arraste para trocar' : 'sorteio')}<div class="mb ss-drawm ${run ? 'ss-drun' : ''}">
     ${ssDrawBoxHTML()}
     ${host ? `<p class="mdesc ss-dnote">${d.st === 'hand' ? 'Arraste cada jogador para uma equipe.' : 'Arraste para trocar alguém de equipe.'}</p>` : ''}
     </div><div class="mf">${host ? (run ? `<button class="nbtn press" data-ss="drawskip">Pular a animação</button>` :
@@ -11385,23 +11388,75 @@ function ssTeamsHTML(){
       : `<button class="nbtn press" data-ss="drawgo" data-v="${G.cfg.tdraw === 'one' ? 'all' : 'one'}">${G.cfg.tdraw === 'one' ? 'Tudo de vez' : 'Um por um'}</button><button class="nbtn pri press" data-ss="drawgo" data-v="${G.cfg.tdraw}">Sortear</button>`)
       : `<span class="mwait">${run ? 'Sorteando…' : 'O anfitrião monta as equipes'}</span>`}</div>`;
 }
-/* animação do sorteio: o destaque passa pela mesa e cai em quem foi sorteado; o avatar voa em arco até a equipe */
-let ssDrawSeen = '';
+/* tamanho das cartas: cabem na tela e o nome tem UMA letra só na mesa toda (a maior em que todos os nomes cabem) */
+let ssDrCtx = null;
+function ssDrawType(box, cw, ch, row, u){
+  const p = (row ? 8 : 11) * u, av = row ? Math.min(ch - 11 * u, 32 * u) : Math.min(36 * u, ch * .42), w = row ? cw - p - av - 17 * u : cw - p * 2, h = row ? ch - 4 : ch * .76 - av * .58 - p - 2;
+  if (!ssDrCtx) ssDrCtx = document.createElement('canvas').getContext('2d'); const fam = getComputedStyle(box).fontFamily, wd = (t, f) => { ssDrCtx.font = `700 ${f}px ${fam}`; return ssDrCtx.measureText(t).width * 1.02; };
+  let f = (row ? 16 : 18) * u; const N = G.pl.map(gName); for (; f > 10 * u; f -= .5) if (N.every(t => wd(t, f) <= w ? f * 1.12 <= h : f * 2.24 <= h && Math.max(...t.split(' ').map(x => wd(x, f))) <= w)) break;
+  return {dch:ch + 'px', dp:p + 'px', da:av.toFixed(1) + 'px', df:f + 'px', db:Math.round(ch * .24) + 'px'};
+}
+function ssDrawFit(box){
+  const tb = box.querySelector('.ss-tboxes'), W = tb && tb.offsetWidth; if (!W) return; const nt = G.teams.length, tv = !!box.closest('.ss-tvdraw'), u = tv ? 1.5 : 1, sc = box.closest('.ss-drawm');
+  const cols = W > 900 ? (nt <= 4 ? nt : Math.ceil(nt / 2)) : nt <= 3 ? 1 : 2, rows = Math.ceil(nt / cols), g = 8 * u, pd = 9 * u, head = 30 * u, gp = 7 * u, bw = (W - g * (cols - 1)) / cols, cc = bw > 250 * u ? 2 : 1, cw = (bw - pd * 2 - 3 - gp * (cc - 1)) / cc;
+  const need = Math.ceil(G.pl.length / nt), rw0 = Math.ceil(Math.max(need, ...G.teams.map(t => t.m.length)) / cc), H = tv ? tvStage().h * .9 : sc ? sc.clientHeight - 22 - 58 - 46 : 500;
+  let ch = Math.max(36 * u, Math.min(cw / 1.75, 96 * u, ((H - g * (rows - 1)) / rows - head - pd - 3) / rw0 - gp)); const row = ch < 64 * u; if (row) ch = Math.min(ch, 50 * u); ch = Math.floor(ch);
+  const V = {...ssDrawType(box, cw, ch, row, u), dcol:cols, dcc:cc, dmin: G.draw.st !== 'run' && G.draw.st !== 'done' ? 70 * u + 'px' : Math.round(head + pd + rw0 * ch + (rw0 - 1) * gp + 3) + 'px'}; for (const k in V) box.style.setProperty('--ss-' + k, V[k]); box.classList.toggle('ss-drow', row);
+}
+addEventListener('resize', () => { if (G && G.mode === 'senha' && G.phase === 'teams' && G.draw && G.draw.st !== 'run') document.querySelectorAll('.ss-draw').forEach(ssDrawFit); });
+/* onde cada um está agora (sem contar ampliação nem animação): é daqui que as cartas saem quando o sorteio começa */
+const ssDrOff = (e, box) => { let x = e.offsetWidth / 2, y = e.offsetHeight / 2; const w = e.offsetWidth, h = e.offsetHeight; for (; e && e !== box; e = e.offsetParent){ x += e.offsetLeft; y += e.offsetTop; } return {x, y, w, h}; };
+const ssDrWas = {m:null, tv:null};
+function ssDrawNote(box, tv){ const o = {}; box.querySelectorAll('.ss-dv[data-dv]').forEach(e => o[e.dataset.dv] = ssDrOff(e, box)); const sc = box.closest('.ss-drawm'); o.top = sc ? sc.scrollTop : 0; ssDrWas[tv ? 'tv' : 'm'] = o; }
+/* sorteio: as cartas verdadeiras já estão nas caixas, escondidas (.wait); quem anda e vira é uma cópia na camada .ss-dov.
+   O instante de cada passo vem do relógio do anfitrião: quem chega no meio vê o que já saiu e pega o resto andando */
 function ssDrawAnim(root){
-  const d = G.draw; if (!d || d.st !== 'run' || !d.t0) return; const sig = d.n + ':' + G.gid; const box = root.querySelector('.ss-draw'); if (!box || box._sig === sig) return; box._sig = sig;
-  const t0 = d.t0, step = d.mode === 'all' ? 230 : 1900, lead = d.mode === 'all' ? 1200 : 0;
-  if (d.mode === 'all'){ const e0 = hostNow() - t0; if (e0 < lead){ box.querySelectorAll('.ss-dpool .ss-dv .mav').forEach((m, i) => m.animate([{transform:'none'}, {transform:'translateY(-9px) scale(1.12) rotate(-6deg)', offset:.25, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'none', offset:.5}, {transform:'translateY(-6px) rotate(5deg)', offset:.72}, {transform:'none'}], {duration:560, delay:(i % 8) * 50, iterations:2})); for (let i = 0; i < 10; i++) setTimeout(() => ssSnd('flip', .6), i * 95); } }
-  d.seq.forEach(([id, t], j) => { const at = t0 + lead + j * step + (d.mode === 'one' ? 1300 : 0), wait = at - hostNow(); if (wait < -200) return;
-    if (d.mode === 'one'){ // a roleta: o destaque passa por quem ainda está na mesa
-      const rs = at - 1300 - hostNow(); if (rs > -100) for (let i = 0; i < 9; i++) setTimeout(() => { const pool = [...box.querySelectorAll('.ss-dpool .ss-dv')]; pool.forEach(x => x.classList.add('dim')); const x = i === 8 ? box.querySelector(`.ss-dpool [data-dv="${CSS.escape(id)}"]`) : pick(pool); if (x){ x.classList.remove('dim'); x.classList.add('hi'); setTimeout(() => x.classList.remove('hi'), i === 8 ? 600 : 110); } ssSnd('tick', .5 + i / 18); }, Math.max(0, rs) + 45 * i + 190 * Math.pow(i / 9, 2.2) * 4);
-    }
-    setTimeout(() => { if (!box.isConnected) return; box.querySelectorAll('.ss-dv.dim').forEach(x => x.classList.remove('dim')); ssMoveDv(box, id, t, true); ssSnd('land', .55); }, Math.max(0, wait));
-  });
+  const d = G.draw; if (!d || d.st !== 'run' || !d.t0) return; const sig = d.n + ':' + G.gid, box = root.querySelector('.ss-draw'); if (!box || box._sig === sig) return; box._sig = sig;
+  const sc = box.closest('.ss-drawm'), tv = !sc, P = ssDrawPlan(d), was = ssDrWas[tv ? 'tv' : 'm'] || {}, el = id => box.querySelector(`.ss-tbox .ss-dv[data-dv="${CSS.escape(id)}"]`), one = d.mode !== 'all', still = calm(), n = P.L.length;
+  const on = () => box.isConnected && box._sig === sig && G && G.draw && G.draw.st === 'run', at = (t, f, tol) => { const w = d.t0 + t - hostNow(); if (w > -(tol || 200)) setTimeout(() => on() && f(), Math.max(0, w)); return w > -(tol || 200); };
+  const show = c => { const e = el(c.id); if (e) e.classList.remove('wait'); if (c.e) c.e.remove(); };
+  if (still){ P.L.forEach(c => { if (!at(one ? c.v + c.h : c.v, () => { show(c); ssSnd('land', .4); })) show(c); }); return; }
+  if (sc) sc.scrollTop = 0; const tb = box.querySelector('.ss-tboxes'), T = [...box.querySelectorAll('.ss-tbox')], b0 = ssDrOff(tb, box), W = box.offsetWidth, H = Math.max(tv ? box.offsetHeight : sc.clientHeight - 22, 260), cx = W / 2, u = tv ? 1.5 : 1;
+  const ov = document.createElement('div'); ov.className = 'ss-dov'; ov.style.height = H + 'px'; box.append(ov);
+  /* a mesa inteira cabe na tela enquanto corre: encolhe e, no fim, volta ao tamanho */
+  const top = one ? Math.min(210 * u, H * .37) : 0, y0 = b0.y - b0.h / 2, q = Math.min(1, one ? (H - top) / b0.h : (H - y0) / b0.h), ty = one ? top + (H - top - b0.h * q) / 2 - y0 : 0, small = `translateY(${ty}px) scale(${q})`, mv = q < 1 || ty; if (mv) tb.style.transform = small;
+  const S0 = p => ({x: cx + (p.x - cx) * q, y: y0 + ty + (p.y - y0) * q}), F = (x, y, k, a) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${k}) rotate(${a || 0}deg)`, A = (e, fr, o) => e.animate(fr, {fill:'backwards', ...o});
+  const e0 = hostNow() - d.t0, C = P.L.map(c => { const e = el(c.id); return e ? {...c, el: e, ...ssDrOff(e, box), tb: T[c.t]} : null; }).filter(Boolean); if (!C.length) return; const cw = C[0].w, ch = C[0].h;
+  const row = box.classList.contains('ss-drow'), bh = one && row ? Math.round(cw / 1.75) : ch, VB = bh !== ch && ssDrawType(box, cw, bh, false, u);   // na pilha a carta é sempre uma carta; vira linha ao voar para a caixa
+  const G1 = one ? Math.min((top - 30 * u) / bh, 270 * u / cw) : Math.min(1.5, 165 * u / cw, H * .3 / ch), zx = cx, zy = one ? top / 2 - 4 * u : Math.min(H, b0.y + b0.h / 2) / 2;
+  const face = c => { const f = c.el.cloneNode(true); f.removeAttribute('data-dv'); f.removeAttribute('data-k'); f.classList.remove('wait'); c.e.innerHTML = ''; c.e.append(f); }, tint = (c, t) => c.e.style.setProperty('--tc', SS_TN[t][1]);
+  if (e0 < 700) A(tb, [{opacity:.2, transform:`translateY(${ty + 14}px) scale(${q * .97})`}, {opacity:1, transform: mv ? small : 'none'}], {duration:380, easing:'cubic-bezier(.3,1.2,.5,1)'});
+  C.forEach(c => { const gone = e0 > (one ? c.v + c.h + c.f : c.v + 300); if (gone){ show(c); return; }
+    c.s = S0(c); c.e = document.createElement('div'); c.e.className = 'ss-dk' + (row && !VB ? ' ss-dkr' : ''); if (VB) for (const k in VB) c.e.style.setProperty('--ss-' + k, VB[k]); c.e.innerHTML = `<div class="ss-back"><i>${ssI('q', 2.8)}</i></div>`; c.e.style.cssText += `;width:${cw}px;height:${bh}px;z-index:${n - c.i}`; const y = zy - c.i * .8 * u; c.e.style.transform = !one && e0 > c.deal ? F(c.s.x, c.s.y, q) : F(zx, y, G1); ov.append(c.e);
+    /* cada um sai de onde estava e vira carta na pilha */
+    if (e0 < 500){ const p = was[c.id], k = p ? Math.min(1, p.h / ch) : .5; A(c.e, [{transform:F(p ? p.x : zx, p ? p.y - was.top : zy + 300, k), opacity:0}, {opacity:1, offset:.25}, {transform:F(zx, y, G1), opacity:1}], {duration:420, delay:Math.min(240, c.i * 22), easing:'cubic-bezier(.35,1.15,.5,1)'}); } });
+  at(120, () => ssSnd('sw', .7)); const boxPulse = (t, b) => T[t] && A(T[t], [{boxShadow:`0 0 0 0 ${SS_TN[t][1]}`}, {boxShadow:`0 0 0 ${3 * u}px ${SS_TN[t][1]}`, offset:.4}, {boxShadow:`0 0 0 ${8 * u}px transparent`}], {duration: b || 320});
+  const spark = (e, t, k, z) => ssSparks(e, [SS_TN[t][1], '#fff6d6'], ov, k, z * u);
+  if (one){ const nt = G.teams.length, z = c => zy - 4 * u;
+    C.forEach(c => { if (!c.e) return; at(c.v, () => { ssSnd('flip'); c.e.style.zIndex = 200 - c.i; c.e.animate([{transform:F(zx, zy - c.i * .8 * u, G1)}, {transform:F(zx, zy - 6 * u, G1 * 1.05) + ' scaleX(0)'}], {duration:90, easing:'ease-in', fill:'forwards'}).onfinish = () => { if (!on()) return; face(c); const fl = Math.min(nt * 2 + 1, c.last ? 9 : c.st > 600 ? 5 : c.st > 330 ? 3 : 1); tint(c, (c.t + fl) % nt); c.e.getAnimations().forEach(a => a.cancel());
+        A(c.e, [{transform:F(zx, zy - 6 * u, G1 * 1.05) + ' scaleX(0)'}, {transform:F(zx, zy - 5 * u, G1 * 1.09, c.i % 2 ? 1.6 : -1.6), offset:.6}, {transform:F(zx, z(c), G1 * 1.03)}], {duration: c.st < 260 ? 150 : 240, easing:'ease-out', fill:'both'});
+        for (let k = 0; k <= fl; k++) setTimeout(() => { if (!on() || !c.e.isConnected) return; const t = (c.t + fl - k) % nt; tint(c, t); ssSnd('step', .6, k * 2); if (k === fl) boxPulse(t); }, (c.h - (c.last ? 260 : 170)) * .85 * Math.pow(k / fl, 1.35)); }; }, c.h + 100);
+      at(c.v + c.h, () => { if (!c.e.querySelector('.ss-dv')) face(c); tint(c, c.t); c.e.getAnimations().forEach(a => a.cancel()); c.e.style.transform = F(c.s.x, c.s.y, q);
+        if (VB){ for (const k in VB) c.e.style.removeProperty('--ss-' + k); c.e.classList.add('ss-dkr'); c.e.style.height = ch + 'px'; const o = {duration:c.f, easing:'cubic-bezier(.5,0,.4,1)'}; A(c.e, [{height:bh + 'px'}, {height:ch + 'px'}], o); A(c.e.firstElementChild, [{height:bh + 'px'}, {height:ch + 'px'}], o); }
+        const dir = c.s.x > zx + 4 ? 1 : c.s.x < zx - 4 ? -1 : 0;
+        A(c.e, [{transform:F(zx, z(c), G1 * 1.03)}, {transform:F((zx + c.s.x) / 2 + dir * 14, (zy + c.s.y) / 2 - 10, (G1 + q) / 2, dir * 8), offset:.5}, {transform:F(c.s.x, c.s.y, q)}], {duration:c.f, easing:'cubic-bezier(.5,0,.4,1)'}).onfinish = () => { if (!on()) return; show(c);
+          A(c.el, [{transform:'translateY(3px) scale(1.05,.88)'}, {transform:'scale(.98,1.05)', offset:.45}, {transform:'none'}], {duration:300}); spark(c.el, c.t, 7, 42); ssSnd('land', .5); }; }, c.f + 100); });
+    if (mv && !at(P.grow, () => { ssSnd('sw', .6); tb.animate([{transform:small}, {transform:'none'}], {duration:520, easing:'cubic-bezier(.4,.1,.2,1)'}); tb.style.transform = ''; })) tb.style.transform = '';
+  } else {
+    if (e0 < 700) C.forEach(c => { const y = zy - c.i * .8 * u, s = c.i % 2 ? 1 : -1, X = 90 * u; c.e && at(580, () => { if (!c.i) ssSnd('shuf'); A(c.e, [{transform:F(zx, y, G1)}, {transform:F(zx + s * X, y + 4, G1, s * 9), offset:.3}, {transform:F(zx + s * X * .24, y - c.i * 2.2, G1, s * 3), offset:.52}, {transform:F(zx - s * X * .76, y - 4, G1, -s * 6), offset:.74}, {transform:F(zx, y, G1)}], {duration:760, delay:c.i * 4}); }); });
+    C.forEach(c => { if (!c.e) return; const {x, y} = c.s;
+      at(c.deal, () => { if (!(c.i % 2)) ssSnd('flip', .7); c.e.style.transform = F(x, y, q); A(c.e, [{transform:F(zx, zy, G1)}, {transform:F((zx + x) / 2, (zy + y) / 2 - 18 * u, (q + G1) / 2, x < zx ? -14 : 14), offset:.45}, {transform:F(x, y, q * .94), offset:.85}, {transform:F(x, y, q)}], {duration:460, easing:'cubic-bezier(.4,.1,.4,1)'}); });
+      if (c.last) at(c.wob, () => A(c.e, [0, -1.6, 1.6, -2, 2, -2.4, 2.4, -1.2, 0].map((v, k) => ({transform:F(x, y - Math.min(k, 4) * 1.4 * u, q * (1 + Math.min(k, 4) * .008), v)})), {duration: c.v - c.wob}));
+      at(c.v, () => { ssSnd('step', .6, c.t); c.e.style.zIndex = 60; const up = F(x, y - 7 * u, q * 1.05); c.e.animate([{transform:F(x, y, q)}, {transform:up + ' scaleX(0)'}], {duration:130, easing:'ease-in', fill:'forwards'}).onfinish = () => { if (!on()) return; face(c); tint(c, c.t); c.e.getAnimations().forEach(a => a.cancel());
+          A(c.e, [{transform:up + ' scaleX(0)'}, {transform:F(x, y - 4 * u, q * 1.07, c.i % 2 ? 1.5 : -1.5), offset:.55}, {transform:F(x, y, q)}], {duration:320, easing:'ease-out'}).onfinish = () => on() && show(c); spark(c.e, c.t, 7, 52); }; }, 300); });
+    if (mv && !at(P.boom - 60, () => { tb.animate([{transform:small}, {transform:'none'}], {duration:460, easing:'cubic-bezier(.4,.1,.2,1)'}); tb.style.transform = ''; })) tb.style.transform = '';
+  }
+  at(P.boom, () => { ssSnd('done', .8); T.forEach((e, i) => setTimeout(() => { if (!on()) return; A(e, [{transform:'none'}, {transform:'scale(1.03)', offset:.35}, {transform:'none'}], {duration:460}); boxPulse(i, 460); spark(e, i, 12, 90); }, i * 60)); });
 }
 function ssMoveDv(box, id, t, arc){
   const el = box.querySelector(`[data-dv="${CSS.escape(id)}"]`), dest = t < 0 ? box.querySelector('.ss-dpool .ss-din') : box.querySelector(`.ss-tbox[data-ssdrop="${t}"] .ss-din`); if (!el || !dest || el.parentElement === dest) return;
   const a = el.getBoundingClientRect(), sibs = [...box.querySelectorAll('.ss-dv')].filter(x => x !== el), before = new Map(sibs.map(x => [x, x.getBoundingClientRect()]));
-  dest.append(el); const pl = box.querySelector('.ss-dpool'); pl.classList.toggle('nil', !pl.querySelector('.ss-dv') && G.draw.st !== 'run'); el.style.zIndex = 30; const b = el.getBoundingClientRect(), k = (b.width / el.offsetWidth) || 1, dx = (a.left - b.left) / k, dy = (a.top - b.top) / k; // no telão a cena pode estar reduzida
+  dest.append(el); ssDrawFit(box); const pl = box.querySelector('.ss-dpool'); pl.classList.toggle('nil', !pl.querySelector('.ss-dv') && G.draw.st !== 'run'); el.style.zIndex = 30; const b = el.getBoundingClientRect(), k = (b.width / el.offsetWidth) || 1, dx = (a.left - b.left) / k, dy = (a.top - b.top) / k; // no telão a cena pode estar reduzida
   el.animate(arc ? [{transform:`translate(${dx}px,${dy}px) scale(1.15)`, easing:'cubic-bezier(.3,.6,.4,1)'}, {transform:`translate(${dx * .45}px,${dy * .45 - 46}px) scale(1.3)`, offset:.45, easing:'cubic-bezier(.5,0,.6,1)'}, {transform:'translate(0,-4px) scale(.92)', offset:.82, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'none'}]
     : [{transform:`translate(${dx}px,${dy}px)`, easing:'cubic-bezier(.34,1.25,.64,1)'}, {transform:'none'}], {duration: arc ? 760 : 520}).onfinish = () => { el.style.zIndex = ''; };
   sibs.forEach(x => { const p = before.get(x), q = x.getBoundingClientRect(), ex = (p.left - q.left) / k, ey = (p.top - q.top) / k; if (Math.abs(ex) + Math.abs(ey) > .5) x.animate([{transform:`translate(${ex}px,${ey}px)`, easing:'cubic-bezier(.34,1.25,.64,1)'}, {transform:'none'}], {duration:520}); });
@@ -11745,10 +11800,10 @@ function ssHTML(){
   return ssEndHTML();
 }
 /* sorteio rodando: a tela não é refeita (as posições vêm da animação) */
-const ssLive = () => !!(G && G.mode === 'senha' && G.phase === 'teams' && G.draw && G.draw.st === 'run' && modeEl.querySelector('.ss-draw'));
+const ssLive = () => !!(G && G.mode === 'senha' && G.phase === 'teams' && G.draw && G.draw.st === 'run' && modeEl.querySelector(`.ss-draw[data-sig="${ssDrawSig()}"]`));
 function ssAfter(){
   if (G.phase === 'prep') ssCnRun(modeEl);
-  if (G.phase === 'teams'){ ssDrawAnim(modeEl); const b = modeEl.querySelector('.ss-draw'); if (b && G.draw.st !== 'run' && !(ssDG && ssDG.on)) G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), false)); }   // o anfitrião mudou alguém: anda aqui também
+  if (G.phase === 'teams'){ const b = modeEl.querySelector('.ss-draw'); if (b) ssDrawFit(b); ssDrawAnim(modeEl); if (b && G.draw.st !== 'run' && !(ssDG && ssDG.on)){ G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), false)); ssDrawNote(b); } }   // o anfitrião mudou alguém: anda aqui também
   if (G.phase !== 'setup') ssLkClose(true);
   if (G.phase === 'bag'){ if (G.bagShut) ssBagCloseFx(modeEl, hostNow() - G.bagShut); const n = modeEl.querySelector('[data-k="bn"]'); if (n && +n.textContent !== ssBagTot()) n.textContent = ssBagTot(); }
   if (G.phase === 'setup' && NET.role === 'host' && !SSB) ssBank().then(() => { if (G && G.mode === 'senha' && G.phase === 'setup') { MV.lastHtml = ''; renderMode(); } });
@@ -11872,7 +11927,7 @@ function ssTvPost(root){
   if (G.phase === 'score') ssBdRun(root); ssGiftSync();
   if (G.phase === 'teams'){ const b = root.querySelector('.ss-tvdraw'); if (b){ const d = G.draw, base = [G.gid, d.n, d.st === 'run', G.teams.length, G.pl.length].join(), sig = base + d.st + JSON.stringify(G.teams.map(t => t.m));
     if (b._sig !== sig){ if (b._base === base && d.st !== 'run' && b.firstElementChild) G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), true));   // mudança à mão: a pessoa vai de uma caixa à outra
-      else b.innerHTML = ssDrawBoxHTML(); b._sig = sig; b._base = base; } ssDrawAnim(b); } }
+      else b.innerHTML = ssDrawBoxHTML(); b._sig = sig; b._base = base; } const w = b.firstElementChild; ssDrawFit(w); if (d.st !== 'run') ssDrawNote(w, true); ssDrawAnim(b); } }
 }
 function ssTvLoop(){ ssTv.raf = 0; if (!ssTv.st || !ssTv.box || !ssTv.box.isConnected || !G || !G.tn){ ssTvStop(); return; }
   const tn = G.tn, now = hostNow(); ssTv.st.sync(tn, tn.log || '', now);
@@ -11880,11 +11935,13 @@ function ssTvLoop(){ ssTv.raf = 0; if (!ssTv.st || !ssTv.box || !ssTv.box.isConn
   ssTv.raf = requestAnimationFrame(ssTvLoop); }
 function ssTvStop(){ if (ssTv.raf) cancelAnimationFrame(ssTv.raf); if (ssTv.st) ssTv.st.kill(); ssTv = {st: null, raf: 0, box: null}; }
 /* caixas das equipes (celular e telão usam o mesmo HTML) */
+const ssDrawSig = () => `dr${G.draw.n}${G.draw.st === 'run' ? 'r' : '-' + G.pl.length}`;   // quem entra durante o sorteio não refaz a tela
 function ssDrawBoxHTML(){
-  const P = ssDrawPos(), pool = G.pl.filter(id => P.at[id] == null), d = G.draw;
-  const dv = id => `<div class="ss-dv" data-k="${esc(id)}" data-dv="${esc(id)}">${avChip(id)}<span>${ssNm(id)}</span></div>`;
-  return `<div class="ss-draw" data-sig="dr${d.n}${d.st === 'run' ? 'r' : ''}${G.pl.length}"><div class="ss-dpool ${pool.length || d.st === 'run' ? '' : 'nil'}" data-ssdrop="-1"><h6 class="ss-dph">Na mesa<span class="ss-dpe">Arraste alguém para cá</span></h6><div class="ss-din" data-k="pool">${pool.map(dv).join('')}</div></div>
-    <div class="ss-tboxes" style="--nt:${G.teams.length}">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" style="--tc:${SS_TN[i][1]}"><h6><i></i>Equipe ${SS_TN[i][0]}<em>${G.pl.filter(id => P.at[id] === i).length}</em></h6><div class="ss-din" data-k="t${i}">${G.pl.filter(id => P.at[id] === i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
+  const d = G.draw, run = d.st === 'run', of = i => G.teams[i].m.filter(id => G.pl.includes(id)), pool = G.pl.filter(id => ssTeamOf(id) < 0), wait = new Set(run ? d.seq.map(s => s[0]) : []);
+  /* a mesma peça serve aos dois lugares: na mesa é uma pílula, na equipe é uma carta */
+  const dv = id => `<div class="ss-dv ${wait.has(id) ? 'wait' : ''}" data-k="${esc(id)}" data-dv="${esc(id)}"><i class="ss-dbd"></i>${avChip(id)}<span class="ss-dnm">${ssNm(id)}</span></div>`;
+  return `<div class="ss-draw" data-sig="${ssDrawSig()}"><div class="ss-dpool ${pool.length ? '' : 'nil'} ${run ? 'ss-drun' : ''}" data-ssdrop="-1"><h6 class="ss-dph">Na mesa<span class="ss-dpe">Arraste alguém para cá</span></h6><div class="ss-din" data-k="pool">${pool.map(dv).join('')}</div></div>
+    <div class="ss-tboxes">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" style="--tc:${SS_TN[i][1]}"><h6 class="ss-dth"><i></i>${SS_TN[i][0]}<em>${of(i).length}</em></h6><div class="ss-din" data-k="t${i}">${of(i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
 }
 function tvSenhaScene(){
   const c = G.cfg, ph = G.phase, tn = G.tn, sub = c.mode === 'lr' ? 'Rajada' : 'Carta na Testa';

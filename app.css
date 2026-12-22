@@ -3198,9 +3198,11 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-forb[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel2))}
 
 /* ---------- equipes ---------- */
-.ss-draw{display:flex;flex-direction:column;gap:12px}
-.ss-dpool,.ss-tbox{border-radius:16px;padding:10px;min-height:70px}
-.ss-dpool{background:var(--panel2);border:1px dashed var(--line2);transition:border-color .15s,background-color .15s}
+.ss-draw{position:relative;display:flex;flex-direction:column;gap:12px}
+.ss-drawm.ss-drun{overflow:hidden}
+.ss-drawm.ss-drun .ss-dnote{visibility:hidden}
+.ss-dpool,.ss-tbox{border-radius:16px;padding:10px;min-height:var(--ss-dmin,70px)}
+.ss-dpool{--ss-dmin:70px;background:var(--panel2);border:1px dashed var(--line2);transition:border-color .15s,background-color .15s}
 .ss-dpool.dov{border-color:var(--tx3);background:var(--panel3)}
 .ss-dpe{display:none;font:600 12.5px/1.3 var(--uif);letter-spacing:0;text-transform:none;color:var(--tx3)}
 /* vazia, fica baixa, mas continua sendo o lugar neutro para onde se arrasta alguém */
@@ -3209,16 +3211,29 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-dpool.nil .ss-dpe{display:inline}
 .ss-dpool.nil > .ss-din{display:none}
 .ss-dpool h6,.ss-tbox h6{margin:0 0 8px;display:flex;align-items:center;gap:7px;font:800 11px var(--uif);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)}
-.ss-tboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ss-tboxes{display:grid;grid-template-columns:repeat(var(--ss-dcol,2),minmax(0,1fr));gap:8px;transform-origin:50% 0}
+.ss-dpool.ss-drun{opacity:0}
 .ss-tbox{background:color-mix(in srgb,var(--tc) 9%,var(--panel2));border:1.5px solid color-mix(in srgb,var(--tc) 40%,transparent);transition:border-color .15s,background-color .15s}
-.ss-tbox h6{color:var(--tx)}
+.ss-tbox h6{color:var(--tx);font-size:13.5px;font-weight:700;letter-spacing:0;text-transform:none;line-height:14px}
 .ss-tbox h6 > i{width:10px;height:10px;border-radius:50%;background:var(--tc);flex:none}
 .ss-tbox h6 > em{margin-left:auto;font-style:normal;color:var(--tx3);font-variant-numeric:tabular-nums}
 .ss-tbox.dov{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 18%,var(--panel2))}
 .ss-din{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
 .ss-dv{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px 0 4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font:600 13px var(--uif);touch-action:none;transition:opacity .15s,box-shadow .15s}
-.ss-dv.dim{opacity:.4}
-.ss-dv.hi{box-shadow:0 0 0 2.5px var(--accent);opacity:1}
+.ss-dbd{display:none}
+/* na equipe a pessoa é uma carta: papel claro e faixa na cor da equipe. Tamanhos em ssDrawFit; carta baixa vira linha (.ss-drow) */
+.ss-tbox > .ss-din{display:grid;grid-template-columns:repeat(var(--ss-dcc,1),minmax(0,1fr));gap:7px;align-content:start}
+.ss-tbox .ss-dv,.ss-dk .ss-dv{display:block;width:100%;height:var(--ss-dch,50px);padding:0;border:0;border-radius:clamp(8px,calc(var(--ss-dch,50px)*.16),16px);overflow:hidden;background:linear-gradient(170deg,#fffefa,#f5f1e7);color:#232126;box-shadow:0 1px 1px rgba(0,0,0,.16),0 8px 14px -10px rgba(0,0,0,.5)}
+.ss-tbox .ss-dbd,.ss-dk .ss-dbd{display:block;position:absolute;left:0;top:0;right:0;height:var(--ss-db);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 88%,#fff),var(--tc))}
+.ss-tbox .ss-dv > .mav,.ss-dk .ss-dv > .mav{position:absolute;left:var(--ss-dp);top:calc(var(--ss-db) - var(--ss-da)*.42);width:var(--ss-da);height:var(--ss-da);font-size:calc(var(--ss-da)*.42);--mav-i:58%;box-shadow:0 0 0 2.5px #fffdf8}
+.ss-tbox .ss-dnm,.ss-dk .ss-dnm{position:absolute;left:var(--ss-dp);right:var(--ss-dp);bottom:var(--ss-dp);font:700 var(--ss-df)/1.1 var(--uif);overflow-wrap:break-word}
+.ss-drow .ss-tbox .ss-dbd,.ss-dkr .ss-dbd{right:auto;bottom:0;height:auto;width:calc(var(--ss-dp) + var(--ss-da)*.5)}
+.ss-drow .ss-tbox .ss-dv > .mav,.ss-dkr .ss-dv > .mav{top:calc(50% - var(--ss-da)/2)}
+.ss-drow .ss-tbox .ss-dnm,.ss-dkr .ss-dnm{left:calc(var(--ss-dp) + var(--ss-da) + 9px);right:6px;top:0;bottom:0;display:flex;align-items:center}
+.ss-dv.wait{visibility:hidden}
+.ss-dov{position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:5}
+.ss-dk{position:absolute;left:0;top:0;--tc:var(--accent)}
+.ss-dk > .ss-back{border-radius:12px;box-shadow:0 1px 1px rgba(0,0,0,.16),0 8px 14px -10px rgba(0,0,0,.5)}
 .ss-dv.lift{opacity:.25}
 .ss-dghost{position:fixed;z-index:200;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 5px;border-radius:999px;background:var(--panel);border:1px solid var(--line2);font:600 13px var(--uif);box-shadow:var(--sh2);transform:translate(-50%,-60%) scale(1.08) rotate(-3deg);pointer-events:none}
 .ss-dnote{margin-top:12px}
@@ -3785,12 +3800,15 @@ body.ssplay{overflow:hidden}
 .ss-tvprog .ss-dots > i.on{background:#3ddc84}
 .ss-tvdraw{width:min(1500px,94vw)}
 .ss-tvdraw .ss-draw{gap:18px;--panel:#1f1f24;--panel2:rgba(255,255,255,.05);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--tx:#f3f1ec;--tx3:#8a867f}
-.ss-tvdraw .ss-tboxes{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.ss-tvdraw .ss-dpool,.ss-tvdraw .ss-tbox{padding:16px;border-radius:22px;min-height:110px}
-.ss-tvdraw h6{font-size:16px}
+.ss-tvdraw .ss-draw{min-height:calc(var(--sth,700px)*.86);justify-content:center}
+.ss-tvdraw .ss-tboxes{gap:12px}.ss-tvdraw .ss-tbox > .ss-din{gap:10.5px}
+.ss-tvdraw .ss-dpool.ss-drun{position:absolute;visibility:hidden}
+.ss-tvdraw .ss-dpool{padding:16px;border-radius:22px;min-height:110px}
+.ss-tvdraw .ss-tbox{padding:13px;border-radius:22px}
+.ss-tvdraw h6{font-size:16px}.ss-tvdraw .ss-dth{font-size:20px;line-height:21px;margin-bottom:12px}
 .ss-tvdraw .ss-dpool.nil{display:none}
-.ss-tvdraw .ss-dv{height:50px;font-size:20px;padding:0 16px 0 5px;gap:9px}
-.ss-tvdraw .ss-dv .mav{width:40px;height:40px;font-size:17px}.ss-tvdraw .ss-dv .mav svg{width:58%;height:58%}
+.ss-tvdraw .ss-dpool .ss-dv{height:50px;font-size:20px;padding:0 16px 0 5px;gap:9px}
+.ss-tvdraw .ss-dpool .ss-dv > .mav{width:40px;height:40px;font-size:17px;--mav-i:58%}
 .ss-tvcn{--panel:#1f1f24;--panel2:#17171c;--tx:#f3f1ec;--tx2:#b9b4ab}
 .ss-tvcn > .ss-cnw{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:52px;width:min(1240px,92vw);max-width:none}
 .ss-tvcn .ss-cn{--ss-cu:clamp(1px,.17vh,2.4px);width:min(640px,44vw)}
