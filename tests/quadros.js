@@ -1,20 +1,27 @@
 // Quadros antes/depois: percorre as telas do app (telas.js) na versão de referência e na atual e falha se algo mudou sem querer.
 // Celular de 360 e 412 px nos dois temas e Telão deitado e em pé (o Telão é sempre escuro). O relógio e o acaso são de mentira,
 // então o mesmo código dá o mesmo quadro; mudança de propósito entra em tests/quadros-esperado.txt.
-//  MUDOU    a tela ficou diferente (antes | depois | diferença em tests/out/quadros/dif/)
+//  MUDOU    a tela ficou diferente (antes | depois | diferença na pasta que o teste diz no fim)
 //  SUMIU    a tela existia na referência e não aparece mais
 //  ERRO     o roteiro não chegou ao fim ou a página deu erro na versão atual
 // Uso: node tests/quadros.js [base stop fluxo con rabisco senha]   (sem nada: todos)
 //   REF=v150   commit de referência (padrão: onde este branch saiu da main)
 //   SO=360d    só uma combinação (360d 360l 412d 412l; as de 412 levam o Telão)    PAR=3 quantas ao mesmo tempo
+// Cada execução tem pasta própria (tests/out/quadros/run-<processo>), então vários podem rodar ao mesmo tempo; só a referência é comum.
 //   IGUAL=1    compara a versão atual com ela mesma (confere se o roteiro é estável)
 const fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
-const { ROOT, OUT, launch } = require('./lib');
+const { chromium } = require('playwright');
+const { ROOT, OUT } = require('./lib');
 const { MODOS, ROTEIRO, abrir } = require('./telas');
-const DIR = path.join(OUT, 'quadros'), DIF = path.join(DIR, 'dif'), APP = ['index.html', 'app.css', 'app.js', 'palavras.js', 'vendor'];
+const DIR = path.join(OUT, 'quadros'), RUN = path.join(DIR, 'run-' + process.pid), DIF = path.join(RUN, 'dif'), APP = ['index.html', 'app.css', 'app.js', 'palavras.js', 'vendor'];
 const COMB = { '360d': { w: 360, h: 740, scheme: 'dark' }, '360l': { w: 360, h: 740, scheme: 'light' },
   '412d': { w: 412, h: 839, scheme: 'dark', tv: { w: 1845, h: 955 } }, '412l': { w: 412, h: 839, scheme: 'light', tv: { w: 800, h: 1280 } } };
 const LIM = 16, MIN = 8;   // um ponto conta como diferente a partir de 16 (de 255); menos de 8 pontos é ruído de suavização
+// sem isto o navegador aproveita pedaços do desenho anterior e, com a máquina ocupada, a mesma tela sai com alguns pontos diferentes
+const NAV = { args: ['--disable-partial-raster'] };
+// grava com outro nome e troca no fim: quem roda ao mesmo tempo nunca lê pela metade
+const poe = (f, d) => { const t = `${f}.${process.pid}`; fs.writeFileSync(t, d); fs.renameSync(t, f); };
+const apaga = d => fs.rmSync(d, { recursive: true, force: true });
 const git = (...a) => cp.execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 28 });
 const sh1 = (...b) => { const h = crypto.createHash('sha1'); b.forEach(x => h.update(x)); return h.digest('hex').slice(0, 10); };
 const files = d => fs.statSync(d).isDirectory() ? fs.readdirSync(d).sort().flatMap(f => files(path.join(d, f))) : [d];
@@ -23,7 +30,8 @@ function ref(){
   let r = process.env.REF; if (!r) for (const m of ['origin/main', 'main']) try{ r = git('merge-base', 'HEAD', m).toString().trim(); break; }catch(_){}
   if (!r) throw new Error('sem referência: use REF=<commit>');
   const sha = git('rev-parse', '--short=10', r + '^{commit}').toString().trim(), dir = path.join(DIR, 'app-' + sha);
-  if (!fs.existsSync(path.join(dir, 'index.html'))){ fs.mkdirSync(dir, { recursive: true }); cp.execFileSync('tar', ['-x', '-C', dir], { input: git('archive', sha, ...APP) }); }
+  if (!fs.existsSync(path.join(dir, 'index.html'))){ const t = `${dir}.${process.pid}`; fs.mkdirSync(t, { recursive: true }); cp.execFileSync('tar', ['-x', '-C', t], { input: git('archive', sha, ...APP) });
+    try{ fs.renameSync(t, dir); }catch(e){ apaga(t); if (!fs.existsSync(path.join(dir, 'index.html'))) throw e; } }   // outra execução pode ter chegado antes
   return { sha, dir };
 }
 async function grava(b, root, out, comb, modo){
@@ -31,7 +39,7 @@ async function grava(b, root, out, comb, modo){
   S.cb = async (onde, nome, p) => {
     await p.evaluate(() => { const w = document.createTreeWalker(document.body, 4); let n; while ((n = w.nextNode())) if (/versão \d+/.test(n.data)) n.data = n.data.replace(/versão \d+/, 'versão N'); });
     const k = `${onde}:${nome}`; if (feitas.includes(k)) throw new Error('tela com nome repetido: ' + k); feitas.push(k);
-    fs.writeFileSync(path.join(out, `${comb}-${onde}-${nome}.png`), await p.screenshot()); };
+    poe(path.join(out, `${comb}-${onde}-${nome}.png`), await p.screenshot()); };
   let erro = ''; try{ await ROTEIRO[modo](S); }catch(e){ erro = e.message.split('\n')[0]; }
   await S.close(); return { feitas, erro, errs: [...new Set(S.errs)] };
 }
@@ -62,13 +70,14 @@ function esperado(){
   const igual = !!process.env.IGUAL, R = igual ? { sha: 'atual', dir: ROOT } : ref(), t0 = Date.now();
   const soma = d => sh1(...APP.flatMap(f => files(path.join(d, f))).map(f => fs.readFileSync(f)));
   if (!igual && soma(R.dir) === soma(ROOT)){ console.log('app igual à referência', R.sha, '(nada para comparar)'); return; }
-  const chave = sh1(fs.readFileSync(path.join(__dirname, 'telas.js')), fs.readFileSync(__filename)), antes = path.join(DIR, igual ? 'antes-atual' : `antes-${R.sha}-${chave}`), depois = path.join(DIR, 'depois');
-  for (const d of [depois, DIF].concat(igual ? [antes] : [])) fs.rmSync(d, { recursive: true, force: true });
+  const chave = sh1(fs.readFileSync(path.join(__dirname, 'telas.js')), fs.readFileSync(__filename)), antes = igual ? path.join(RUN, 'antes') : path.join(DIR, `antes-${R.sha}-${chave}`), depois = path.join(RUN, 'depois');
+  for (const d of fs.readdirSync(DIR).filter(d => /^run-/.test(d) && Date.now() - fs.statSync(path.join(DIR, d)).mtimeMs > 864e5)) apaga(path.join(DIR, d));   // execuções de mais de um dia
+  apaga(RUN);
   for (const d of [depois, DIF, antes]) fs.mkdirSync(d, { recursive: true });
-  const b = await launch(), esp = esperado(), falhas = [], fila = modos.flatMap(m => combs.map(c => [m, c])); let total = 0, mudou = 0;
+  const b = await chromium.launch(NAV), esp = esperado(), falhas = [], fila = modos.flatMap(m => combs.map(c => [m, c])); let total = 0, mudou = 0;
   const um = async () => { const p = await (await b.newContext()).newPage();
     for (let j; (j = fila.shift());){ const [m, c] = j, nota = path.join(antes, `${c}-${m}.json`);
-      if (!fs.existsSync(nota)) fs.writeFileSync(nota, JSON.stringify(await grava(b, R.dir, antes, c, m)));   // a referência fica guardada: só é gravada uma vez
+      if (!fs.existsSync(nota)) poe(nota, JSON.stringify(await grava(b, R.dir, antes, c, m)));   // a referência fica guardada: só é gravada uma vez
       const A = JSON.parse(fs.readFileSync(nota)), Z = await grava(b, ROOT, depois, c, m); let nm = 0; const dif = [];
       if (A.erro) console.log(`  aviso: a referência não terminou o roteiro ${m} (${c}): ${A.erro}`);
       if (Z.erro || Z.errs.length) falhas.push(`ERRO ${m} (${c}): ${[Z.erro, ...Z.errs].filter(Boolean).join(' / ')}`);
@@ -78,7 +87,7 @@ function esperado(){
         dif.push([k, f, r]); }
       // meio de animação oscila 1 ou 2 ms em poucas telas: antes de acusar, as duas versões são gravadas de novo. Mudança de verdade nunca bate
       let ficam = dif; const novas = dif.filter(([k]) => !esp.ok(k));
-      if (novas.length && novas.length <= 12){ const A2 = `${antes}/2`, Z2 = `${depois}/2`; fs.mkdirSync(A2, { recursive: true }); fs.mkdirSync(Z2, { recursive: true });
+      if (novas.length && (novas.length <= 40 || novas.every(([, , r]) => r.n <= 60))){ const A2 = `${RUN}/antes-2`, Z2 = `${RUN}/depois-2`; fs.mkdirSync(A2, { recursive: true }); fs.mkdirSync(Z2, { recursive: true });
         await grava(b, R.dir, A2, c, m); await grava(b, ROOT, Z2, c, m); const some = new Set(), le = (d, f) => fs.existsSync(path.join(d, f)) && fs.readFileSync(path.join(d, f));
         for (const [k, f] of novas) for (const x of [antes, A2]) for (const y of [depois, Z2]) if (!some.has(k) && le(x, f) && le(y, f) && !(await compara(p, le(x, f), le(y, f))).n) some.add(k);
         ficam = dif.filter(([k]) => !some.has(k)); }
@@ -88,5 +97,6 @@ function esperado(){
   esp.L.filter(x => !x.usada && modos.length === MODOS.length).forEach(x => console.log('  aviso: nada mudou em', x.l, '(tire de quadros-esperado.txt)'));
   falhas.sort().forEach(f => console.log('FALHA', f));
   console.log(`${total} telas comparadas com ${R.sha}, ${mudou} diferentes, ${falhas.length} sem querer, ${Math.round((Date.now() - t0) / 1000)} s`);
+  if (fs.readdirSync(DIF).length){ console.log('imagens em', path.relative(ROOT, DIF)); for (const d of ['antes', 'antes-2', 'depois', 'depois-2']) apaga(path.join(RUN, d)); } else apaga(RUN);
   await b.close(); process.exit(falhas.length ? 1 : 0);
-})().catch(e => { console.log('FALHA', e.message); process.exit(1); });
+})().catch(e => { console.log('FALHA', e.message); apaga(RUN); process.exit(1); });

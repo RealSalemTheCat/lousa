@@ -3,10 +3,11 @@
 //  - Date, performance.now, setTimeout, setInterval e requestAnimationFrame só andam quando o teste manda (S.step);
 //  - Math.random, crypto.getRandomValues e randomUUID usam semente fixa;
 //  - a linha do tempo das animações fica parada (Animation.setPlaybackRate 0) e cada passo empurra todas juntas;
+//  - animação que se repete sem fim (o ponto verde do topo, brilhos) fica parada num ponto fixo;
 //  - WebSocket e RTCPeerConnection não ligam a nada.
 // Tela nova: ponha no roteiro do modo dela, com S.take('modo-tela'). Nome é único e não muda (é a chave da comparação).
 // O roteiro não pode citar classes do app: elas mudam de nome. Use act(), G e atributos data-*.
-const path = require('path');
+const fs = require('fs'), path = require('path');
 const { devices } = require('playwright');
 const { ROOT } = require('./lib');
 const MODOS = ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha'];
@@ -46,12 +47,17 @@ const FAKE = () => {
         if (!n) break; now = Math.max(now, n.at); if (n.iv) n.at = now + n.iv; else q.delete(n.id); call(n.f, n.a); await macro(); }
       now = to;
       for (const a of document.getAnimations()) if (a.playState === 'running') try{   // conta própria: o navegador às vezes começa a animação com um atraso
+        const g = a.effect.getComputedTiming(); if (g.iterations === Infinity){ a.currentTime = Math.max(0, g.delay) + g.duration * .4; a.pause(); continue; }   // pulsa sem parar: fica sempre no mesmo ponto
         const c = +a.currentTime || 0, t = (tempo.has(a) && c >= tempo.get(a) - 1 ? tempo.get(a) : 0) + d * a.playbackRate; tempo.set(a, t); a.currentTime = t; }catch(_){}
       const r = rafs; rafs = []; r.forEach(x => call(x.f, [now - EP])); await macro();
       await new Promise(real.raf); await macro();                                       // quadro de verdade: layout, observadores, fim de animação
     }
   };
 };
+
+/* quem pulsa sem parar e pede camada própria (will-change) é desenhado com a nitidez do primeiro quadro, que varia: aqui fica sem a camada */
+const semCamada = root => { const S = (fs.readFileSync(path.join(root, 'app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g) || []).filter(x => /infinite/.test(x) && /will-change/.test(x)).map(x => x.slice(0, x.indexOf('{')).trim());
+  return S.length ? S.join(',') + '{will-change:auto!important}' : ''; };
 
 /* abre um celular (e uma TV ligada a ele, se tv = {w, h}) com o app que está em root */
 async function abrir(b, { root = ROOT, scheme = 'dark', w = 412, h = 839, tv = null, avisa = () => {} } = {}){
@@ -61,6 +67,7 @@ async function abrir(b, { root = ROOT, scheme = 'dark', w = 412, h = 839, tv = n
     p.on('pageerror', e => errs.push(e.message));
     await ctx.route(/^https?:/, r => r.abort());                                        // nada de fora: fonte ou servidor que responde às vezes muda a tela
     await p.addInitScript(FAKE);
+    await p.addInitScript(css => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s); }), semCamada(root));
     const c = await ctx.newCDPSession(p); await c.send('Animation.enable'); await c.send('Animation.setPlaybackRate', { playbackRate: 0 });
     await p.goto(url + hash); await c.send('Animation.setPlaybackRate', { playbackRate: 0 });
     await p.evaluate(() => document.fonts.ready.then(() => 1));
@@ -151,6 +158,7 @@ const ROTEIRO = {
     await ev(`(act({t:'confirm'}), 1)`); await step(800); await take('fluxo-intervalo-1'); await step(2500); await long('fluxo-intervalo-2');
     await ev(`(G.left = 0, G.phase = 'end', G.v0 = Date.now(), gPush(), 1)`); await step(10000); await long('fluxo-fim');
     await resumo(S, 'fluxo');
+    await ev(`(NET.roster.find(r => r.id === gAll()[1]).st = 'off', openSheet('room', 'placar'), 1)`); await step(900); await take('fluxo-placar-saiu', { only: 'cel' }); await ev(`(closeSheet(), 1)`); await step(500);
   },
   async con(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
@@ -175,6 +183,8 @@ const ROTEIRO = {
     await ev(`(act({t:'cfg', k:'src', v:'bag'}), gPush(), 1)`); await step(400); await long('rabisco-regras-saco');
     await ev(`(act({t:'start'}), 1)`); await step(1200); await take('rabisco-saco');
     for (const src of ['app', 'cards']){ await ev(`(startMode('rabisco'), G.cfg.src = '${src}', G.cfg.rounds = 1, G.cfg.dt = 0, G.cfg.gt = 0, act({t:'start'}), 1)`); await step(900); await take(`rabisco-palavra-${src}-1`); if (src === 'app') await S.H.click('[data-rs="peek"]'); await step(2200); await take(`rabisco-palavra-${src}-2`); }
+    await ev(`(startMode('rabisco'), G.cfg.src = 'app', G.cfg.pick = 'choose', G.cfg.rounds = 1, G.cfg.dt = 0, G.cfg.gt = 0, act({t:'start'}), 1)`); await step(900); await S.H.click('[data-rs="peek"]'); await step(2200); await take('rabisco-palavra-escolhe');
+    await ev(`(startMode('rabisco'), G.cfg.src = 'cards', G.cfg.pick = 'dice', G.cfg.rounds = 1, G.cfg.dt = 0, G.cfg.gt = 0, act({t:'start'}), 1)`); await step(900);
     await ev(`(gAll().forEach(id => rsAct(id, {t:'dealOk', w:'Tartaruga'}, id === myId())), gPush(), 1)`); await step(1800); await take('rabisco-desenho');
     const outros = `gAll().filter(id => id !== myId())`, faz = ids => ev(`(${ids}.forEach(id => { if (!G.done[id]) rsAct(id, G.step % 2 ? {t:'rsDraw', d: rsScribble()} : {t:'rsGuess', x:'Tartaruga marinha'}, false); }), gPush(), 1)`);
     await faz('[myId()]'); await step(1200); await take('rabisco-entregue'); await faz(outros); await step(1800); await take('rabisco-palpite');
@@ -182,6 +192,8 @@ const ROTEIRO = {
     for (let i = 0; i < 12 && await ev(`G.phase`) === 'step'; i++){ await faz('gAll()'); await step(1200); }
     await step(900); await take('rabisco-escolha'); await ev(`(act({t:'rsPick', i:0}), 1)`); await step(1300); await take('rabisco-verso');
     const S2 = await ev('G.S'); for (let k = 1; k <= S2 + 2; k++){ await ev(`(act({t:'rsNext'}), 1)`); await step(200); if (k === 2) await take('rabisco-vira'); await step(1500); await take(`rabisco-cartao-${k}`); }
+    await ev(`(G.cfg.score = 'friend', gPush(), 1)`); await step(900); await take('rabisco-conta-amistosa'); await ev(`(G.cfg.score = 'comp', gPush(), 1)`); await step(3200); await take('rabisco-pontos'); await espera(S, 'rabisco-conta-espera');
+    await ev(`(G.nb[G.ri].pg[1].t = '', G.nb[G.ri].pg[0].skip = true, G.rp = 1, gPush(), 1)`); await step(1800); await take('rabisco-branco-1'); await ev(`(act({t:'rsNext'}), 1)`); await step(1800); await take('rabisco-branco-2'); await ev(`(act({t:'rsNext'}), 1)`); await step(1800); await take('rabisco-branco-3');
     await ev(`(G.rdone = G.order.map((x, i) => i).slice(0, -1), G.ri = G.order.length - 1, G.rp = G.S + 2, gPush(), act({t:'rsNext'}), 1)`); await step(2500); await long('rabisco-placar');
     await ev(`(act({t:'rsRound'}), 1)`); await step(2000); await take('rabisco-fim-1'); await step(8000); await long('rabisco-fim-2');
     await resumo(S, 'rabisco');

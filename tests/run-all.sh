@@ -21,6 +21,10 @@ run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6
 CEL=320x568 IG=10 run stop-votos.js 12
+run juntar.js
+run pegar.js
+N=16 CEL=320x568 SCH=light run pegar.js
+run pegar-tv.js
 run filas.js con
 run filas.js stop
 run tv-fluxo-anim.js flow
@@ -47,5 +51,5 @@ run tv-sizes.js
 TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
 run tv-sync.js
 run tv-baloes.js
-for c in teste direta convidado ponte queda servidor dorme mesa; do run rede.js $c; done
+for c in teste direta convidado ponte queda servidor dorme mesa versoes; do run rede.js $c; done
 exit $fail
