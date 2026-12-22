@@ -2240,7 +2240,8 @@ async function finishExit(){
     document.body.classList.remove('back'); void document.body.offsetWidth; document.body.classList.add('back');
     clearTimeout(backT); backT = setTimeout(() => document.body.classList.remove('back'), 520);
   }
-  if (S.g.editMsg){ const m = $('#backmsg'); replay(m, 'on'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 1240); }
+  // na conferência do Segue o Fluxo o aviso cairia em cima da correnteza
+  if (S.g.editMsg && !(G && G.mode === 'fluxo' && G.phase === 'judge')){ const m = $('#backmsg'); replay(m, 'on'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 1240); }
 }
 function ripple(x, y){ const r = document.createElement('span'); r.className = 'ripple'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 520); }
 board.addEventListener('pointerup', e => {
@@ -2466,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 147')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 150')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -5083,10 +5084,11 @@ const MCFG = {ncat:[1, 0, 15, ''], swapMax:[1, 0, 9, ''], time:[5, 20, 600, 's']
 const stepper = (k, v, txt) => { const t = txt != null ? txt : v;
   return `<div class="mstep"><button class="sbtn press" data-mcfg="${k}" data-d="-1">−</button><b>${MCFG[k] ? `<button class="mstn" data-mnum="${k}" aria-label="Digitar o valor">${t}</button>` : t}</b><button class="sbtn press" data-mcfg="${k}" data-d="1">+</button></div>`; };
 function roundFlash(n){
+  hideToast();
   const el = document.createElement('div'); el.className = 'rflash'; el.innerHTML = `<span>Rodada</span><b>${n}</b>`;
   document.body.appendChild(el); setTimeout(() => el.remove(), 1700); sfx('show');
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
-  document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1450);
+  document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
 function renderMode(){
   if (TV.on){ tvSoon(); return; }
@@ -5579,6 +5581,8 @@ function adAfter(){
     if (next){ let d = stopFx.hidden ? 0 : 340; const f = s && s.fly;
       if (f && f.ci === it.ci && f.si < G.si){ adFly(f); d = 200; }
       if (!card.classList.contains('live') && !card.classList.contains('still')) adFlipIn(card, d); else card.animate([{opacity:0, transform:'translateX(60%) rotate(4deg)'}, {opacity:1, transform:'none'}], {duration:340, delay:d, easing:'cubic-bezier(.2,1.1,.3,1)', fill:'backwards'}); }
+    // o veredito tira os botões "Juntar com…": a carta guarda a altura que tinha, para nada pular embaixo dela
+    if (next) ADX.h = 0; if (ADX.h > card.offsetHeight + 1) card.style.minHeight = ADX.h + 'px'; else ADX.h = card.offsetHeight;
     ADX.id = it.id; ADX.si = G.si; ADX.ci = it.ci; adVerdict(card, false); return;
   }
   ADX.card = '';

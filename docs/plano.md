@@ -107,11 +107,9 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    - **Juntar respostas no Fluxo**: a lista muda inteira num quadro só.
    - **Intervalo do Fluxo**: os peixes não saem do cardume. As linhas do placar não trocam de lugar em nenhum dos dois jogos.
    - Já está bom e fica: o efeito do STOP, o sorteio da letra, a divisão dos pontos das iguais, bônus e "Já usada", pódio.
-3. **Esperando a escolha do dono.** Mockup: `mockups/adedonha-fluxo.html` (Adedonha A "palco com a lista" ou B "cartão
-   grande"; Fluxo A "correnteza" ou B "grupo a grupo"; as passagens entram com qualquer opção).
-4. Implementar o escolhido no celular e no Telão (a TV usa o mesmo cartão `stVtCard`), nos dois temas, com mesa de 2 e de 10,
-   sem tirar nada: Anterior / Próximo, tempo para votar, "Juntar com…", resposta lembrada, bônus, repetida que zera e a
-   correção em lista por categoria. Gravar as tiras de novo e comparar.
+3. **Feito.** O dono escolheu a Adedonha A ("palco com a lista") e o Fluxo A ("correnteza"), com perda de pontos animada, sons,
+   bolhas no lugar do confete, revisão das classes e mesas de qualquer tamanho. Mockup: `mockups/adedonha-fluxo.html`.
+4. **Feito na v150 (falta conferir no aparelho).** Celular e Telão, nos dois temas, com mesas de 2, 5, 11 e 16.
 5. Mesmo exercício depois para o Rabisco.
 
 ## 5. Pendências antigas

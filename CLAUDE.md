@@ -87,6 +87,15 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Classes da vitrine**: tudo começa com `gc-` (mais `gpick`, `gcard`, e a cor `g-<jogo>`); a arte é a do lounge (`lg-*`). Nada de componente genérico com tag solta (`.mcard svg`, `.mcard b`): cada texto tem classe própria (`gc-n`, `gc-t`, `gc-pt`, `gc-fn`, `gc-fd`).
 - `node tests/vitrine.js` (5 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS (as abas mudam de lugar ao trocar de aba), ROLA, ALTURA (cartões diferentes), ARTE (arte sai do cartão), CORTA (texto cortado), SELO (marcador cobre texto ou arte), TOQUE (tocar no cartão não abre o jogo), VAZA (regra de fora que pega a vitrine sem citá-la, ou `.mcard` de volta) e NOME (classe da vitrine em dois blocos). Jogo novo entra em `MODES` e o teste já confere o cartão dele.
 
+## Adedonha e Segue o Fluxo: palcos (v150, mockup `mockups/adedonha-fluxo.html`)
+
+- **Adedonha, palco com a lista** (`adx-`; `adHead`, `adQueue`, `adList`, `adPre`/`adAfter`): fila da mesa com selo do voto | carta | barra dos votos | "Já saíram" | botões. Vale para a votação uma resposta por vez. A carta continua sendo `stVtCard` e a contagem `vfxRun`, iguais no celular e no Telão; `adVerdict` põe em volta som, tremor, moeda (`adCoin`) e **perda de pontos** (`adLose`: o "−10" despenca dentro da carta e quebra, quem perdeu balança). O placar da rodada entra na ordem de antes e depois as linhas trocam de lugar; tirar ponto no ajuste também usa `adLose`.
+- **Fila com muita gente**: `--per` (quantos por linha) decide o tamanho; acima de 12, duas linhas iguais. A carta tem altura fixa por tipo (`.v2` = 8 ou mais iguais) e nunca encolhe no veredito (`ADX.h`).
+- **Segue o Fluxo, correnteza** (`flx-` no celular, `tvf-` na TV; `flxRun`, `flxBreak`): as respostas caem na água, as iguais se juntam e o fluxo salta com bolhas. Toque em qualquer lugar pula.
+- **Efeitos moram fora do que é redesenhado**: camada `.adx-ov` no `body` (medidas de `getBoundingClientRect`, `K` = ampliação da TV). Sons sempre por `flxSnd` (na TV só com o som ligado).
+- **Telão**: o palco da votação é um nó só durante a categoria (`data-k="stg"`); a troca de resposta acontece dentro dele, em `tvStopPost`. Não anime o `transform` de `.tvstp` (é ele que guarda a ampliação).
+- Atualização de pedaço (`data-r`) na Adedonha usa `morphEl`: tirar e devolver o nó à página reinicia as animações de CSS.
+
 ## Terminologia (mantenha igual em todos os modos)
 
 - **anfitrião** (nunca "host" na tela), **jogadores**, **a mesa** (quem está jogando), **partida** (o jogo inteiro) e **rodada**.
@@ -107,6 +116,9 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 10. **Texto sobre texto**: título de efeito não pode aparecer por cima de outro texto ainda visível; esconda o de baixo antes e só traga de volta depois.
 12. **Filho maior que a grade empurra o resto** (v143): em `display:grid` sem `grid-template-columns`, um filho largo (brilho, anel) alarga a trilha e tudo sai do centro. O sorteio da letra no celular ficou ~22 px à direita por causa do `.dglow`. Palco em grade com efeito por cima: `grid-template-columns:minmax(0,1fr)`. `GRADE=1 node tests/smoke-*.js` (ou `tv.js all`) procura a cada 150 ms qualquer grade cuja trilha passou da caixa e imprime `GRADE` com o maior filho; a bateria já roda assim. `CEL=360x740` troca o tamanho do celular em qualquer teste.
 11. **Mesmo efeito nos dois lados**: quando dois resultados são parecidos (Vale / Não vale), eles fazem o mesmo gesto com personalidade diferente.
+
+13. **Efeitos em sequência com `fill:'both'`** (v150): a segunda animação do mesmo elemento já vale antes de começar e apaga a primeira. A de entrada usa `backwards`; as seguintes, `forwards`.
+14. **Variável registrada**: `--fa` é um ângulo (`@property`); usar o mesmo nome para tamanho invalida a regra. Variável nova leva o prefixo do componente.
 
 ## Telão (v104)
 
@@ -133,7 +145,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 
 ## Laboratório (para ver animações sem jogar)
 
-Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações do Conexões" e "Animações da Adedonha". `labRun('match' | 'vote' | 'ok' | 'bad' | 'end' | 'write' | 'letter' | 'stopend')` monta uma sala de mentira e dispara o efeito; uma barra pequena (`labBar`) fica por cima do jogo para repetir. Um modo novo deve ganhar sua seção no laboratório.
+Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações do Conexões" e "Animações da Adedonha". `labRun('match' | 'vote' | 'ok' | 'bad' | 'end' | 'write' | 'letter' | 'stopend' | 'adok' | 'adno' | 'adsame' | 'flflow' | 'flall' | 'flnone' | 'flbreak')` monta uma sala de mentira e dispara o efeito; uma barra pequena (`labBar`) fica por cima do jogo para repetir. Um modo novo deve ganhar sua seção no laboratório.
 
 ## Quedas de conexão (v99)
 
@@ -165,6 +177,8 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparece "Animações
   - `tv.js all`: Telão com todos os jogos.
   - `tv-sizes.js [all|tela]`: Telão em formatos de tela (sem argumento: TV 1080p, o notebook do print e tablet em pé; `all`: 10 formatos, ~20 min) com 11 jogadores; falha se algo sai da tela ou fica fora do centro. `N=14 node tests/tv-sizes.js all` testa mesa maior.
   - `tv-sync.js`: TV perde mensagem e se corrige; `tv-baloes.js`: balões de atividade e modo esconder andamento.
+  - `stop-votos.js [jogadores]`: votação da Adedonha no celular (tiras `adx-*`); falha com efeito preso, algo fora da tela ou carta que muda de altura.
+  - `tv-fluxo-anim.js [flow|none]`: a correnteza no Telão (`N`, `W`, `HT`; quadros `tvfl-*`).
   - `tiras.js [con|stop|fluxo|all]`: tiras de quadros dos mesmos momentos nos três jogos, para comparar o acabamento (fora da bateria; `SCH=light`, `N=10`).
   - `perf-stop.js`: quadros perdidos no STOP com CPU 4× mais lenta.
 - **Antes de entregar**: rode a bateria e **olhe as imagens** dos quadros importantes (o que o teste não mede, o olho pega). Para animação, capture vários quadros em tempos fixos e monte uma tira.
