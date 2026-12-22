@@ -4011,7 +4011,7 @@ function conHTML(){
     const [a, b] = CX_PAIRS[c.pi];
     return `${cxHead(`Par ${c.pi + 1} de 10`, `rodada ${c.round} · <i id="cxStg">revelação</i>`)}<div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       ${c.cfg.lay === 'hand' ? cxPairCards(a, b) : `<div class="cxpb">${cxChip(a, 'md')}<span class="cxplus">+</span>${cxChip(b, 'md')}</div>`}
-      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div></div>
+      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
       <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
       <div class="cxlist" id="cxList"></div></div>
       <div class="mf" id="cxFoot"></div><div class="cxfx" id="cxFx"></div>`;
@@ -4467,7 +4467,7 @@ function cxVerdict(cur, fresh){
   const sr = rc(stage), cr = rc(fc);
   const x = cr.left - sr.left + cr.width / 2, y = cr.top - sr.top + cr.height / 2;
   const s = document.createElement('div'); s.className = `cxstamp ${ok ? 'ok' : 'bad'}`; s.innerHTML = `<b>${lbl}</b>`;
-  s.style.setProperty('--x', x + 'px'); s.style.setProperty('--y', y + 'px'); stage.appendChild(s);
+  s.style.setProperty('--x', x + 'px'); s.style.setProperty('--y', y + 'px'); cxClip(stage).appendChild(s);
   const T = (tx, ty, k) => `translate(-50%,-50%) translate(${tx}px,${ty}px) rotate(-9deg) scale(${k})`;
   if (!fresh){ s.remove(); return; }
   const d0 = ok ? 90 : 420;
@@ -4483,14 +4483,14 @@ function cxVerdict(cur, fresh){
   if (ok){
     f.querySelector('.cxsweep').animate([{transform:'translateX(-120%) skewX(-18deg)', opacity:0}, {opacity:1, offset:.2}, {transform:'translateX(140%) skewX(-18deg)', opacity:0}], {duration:700, delay:d0 + 300, easing:'cubic-bezier(.3,.6,.3,1)'});
     stage.querySelector('.cxfocus').animate([{transform:'none'}, {transform:'scale(1.045)', offset:.4}, {transform:'none'}], {duration:480, delay:d0 + 320, easing:'cubic-bezier(.2,1.5,.4,1)'});
-    // faíscas ficam dentro do palco (ele recorta), como tudo do veredito
-    setTimeout(() => { if (s.isConnected) cxConfetti(stage, x, y, 18, 90, ['#3ddc84', '#a5f3c4', '#fff3d6', '#ffd27a']); }, d0 + 330);
+    // faíscas ficam dentro do palco (a camada .cxclip recorta), como tudo do veredito
+    setTimeout(() => { if (s.isConnected) cxConfetti(cxClip(stage), x, y, 18, 90, ['#3ddc84', '#a5f3c4', '#fff3d6', '#ffd27a']); }, d0 + 330);
     cxCoin(stage, x, y, cur.id, d0 + 760);
     cxSnd(() => { tone({f:784, type:'triangle', dur:.12, vol:.07, delay:.33}); tone({f:1175, type:'triangle', dur:.22, vol:.06, delay:.42}); noise({f:3000, dur:.12, vol:.06, delay:.33}); });
     if (navigator.vibrate) try{ navigator.vibrate([0, 330, 22]); }catch(_){}
   } else {
     stage.animate([{transform:'none'}, {transform:'translateX(-7px)'}, {transform:'translateX(6px)'}, {transform:'translateX(-4px)'}, {transform:'translateX(2px)'}, {transform:'none'}], {duration:380});
-    const fl = document.createElement('i'); fl.className = 'cxred'; stage.appendChild(fl);
+    const fl = document.createElement('i'); fl.className = 'cxred'; cxClip(stage).appendChild(fl);
     fl.animate([{opacity:0}, {opacity:1, offset:.25}, {opacity:0}], {duration:700, easing:'ease-out'}).onfinish = () => fl.remove();
     f.querySelector('.cxstrike').animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:300, delay:180, easing:'cubic-bezier(.6,0,.3,1)', fill:'both'});
     f.querySelector('.cxans span').animate([{opacity:1, transform:'none'}, {opacity:.5, transform:'translateY(3px) rotate(-1.5deg)'}], {duration:420, delay:380, easing:'cubic-bezier(.5,0,.5,1.4)', fill:'both'});
@@ -4501,6 +4501,10 @@ function cxVerdict(cur, fresh){
     if (navigator.vibrate) try{ navigator.vibrate([30, 720, 80]); }catch(_){}
   }
 }
+/* o palco não recorta: só a camada .cxclip (confete, clarão, poeira, carimbo, título e leque), que tem o tamanho dele.
+   Moedas, selos de pontos e os avatares do match ficam direto no palco e podem passar da borda.
+   A camada não tem z-index, então a ordem entre o que está dentro e fora dela continua pelo z-index de cada peça */
+const cxClip = stage => stage.querySelector('.cxclip') || stage;
 /* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra o valor (1 pt) */
 function cxCoin(stage, x, y, id, delay, txt){
   setTimeout(() => {
@@ -4517,7 +4521,7 @@ function cxCoin(stage, x, y, id, delay, txt){
 }
 function cxDust(stage, s, delay){
   const sr = rc(stage), r = rc(s), x = r.left - sr.left + r.width / 2, y = r.top - sr.top + r.height / 2;
-  for (let i = 0; i < 12; i++){ const d = document.createElement('i'); d.className = 'cxdust'; d.style.left = x + 'px'; d.style.top = y + 'px'; stage.appendChild(d);
+  for (let i = 0; i < 12; i++){ const d = document.createElement('i'); d.className = 'cxdust'; d.style.left = x + 'px'; d.style.top = y + 'px'; cxClip(stage).appendChild(d);
     const a = Math.PI * 2 * i / 12 + Math.random() * .4, dist = 34 + Math.random() * 34;
     d.animate([{opacity:0, transform:'translate(-50%,-50%) scale(.4)'}, {opacity:.9, transform:`translate(calc(-50% + ${Math.cos(a) * dist * .5}px),calc(-50% + ${Math.sin(a) * dist * .5}px)) scale(1)`, offset:.3}, {opacity:0, transform:`translate(calc(-50% + ${Math.cos(a) * dist}px),calc(-50% + ${Math.sin(a) * dist}px)) scale(.6)`}], {duration:620, delay, easing:'ease-out', fill:'both'}).onfinish = () => d.remove(); }
 }
@@ -4536,7 +4540,7 @@ function cxMatch(cur, fresh){
   const stage = $('#cxStage'), fc = $('#cxFc'); if (!stage || !fc) return;
   const sr = rc(stage), cr = rc(fc), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
   const big = n >= 3, shown = who.slice(-10), m = shown.length, z = m <= 3 ? 46 : m <= 4 ? 40 : m <= 6 ? 34 : m <= 8 ? 30 : 27, live = [];
-  const add = el => { stage.appendChild(el); live.push(el); return el; };
+  const add = (el, box = cxClip(stage)) => { box.appendChild(el); live.push(el); return el; };
   const T = (x, y, k = 1) => `translate(${x}px,${y}px) scale(${k})`;
   const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
   // de onde cada um sai: o avatar na fila (ou o meio do topo, se estiver escondido no "+N")
@@ -4546,7 +4550,7 @@ function cxMatch(cur, fresh){
   const rx = Math.min(cr.width / 2 - z * .6, 70 + 22 * m);
   const ring = shown.map((_, i) => { const t = m === 1 ? .5 : i / (m - 1); return {x: cx - rx + t * 2 * rx, y: cy - 24 - Math.sin(Math.PI * t) * (m > 2 ? 16 : 0)}; });
   const gap = z * .64, clu = shown.map((_, i) => ({x: cx + (i - (m - 1) / 2) * gap, y: cy - 30}));
-  const clones = shown.map((id, i) => { const e = add(document.createElement('div')); e.className = 'cxbig'; e.style.setProperty('--z', z + 'px'); e.style.zIndex = 6 + i; e.innerHTML = avChip(id); e.style.transform = T(from[i].x, from[i].y, from[i].k); return e; });
+  const clones = shown.map((id, i) => { const e = add(document.createElement('div'), stage); e.className = 'cxbig'; e.style.setProperty('--z', z + 'px'); e.style.zIndex = 6 + i; e.innerHTML = avChip(id); e.style.transform = T(from[i].x, from[i].y, from[i].k); return e; });
   // quem participa SAI da fila (o lugar fica vazio) e volta depois: não fica uma cópia no fundo
   const nat = shown.map(id => { const a = rowAv(id); return a ? +getComputedStyle(a).opacity : 1; });
   const dimRow = on => shown.forEach(id => { const a = rowAv(id); if (a) cxSetOp(a, on ? '0' : ''); });
@@ -4580,7 +4584,7 @@ function cxMatch(cur, fresh){
     st.innerHTML = cxTitle(n);
     st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(30px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-6px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay:80 + i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
     const x = st.querySelector('.cxcap'); if (x) x.animate([{opacity:0, transform:'translateY(-6px)', letterSpacing:'.5em'}, {opacity:1, transform:'none', letterSpacing:'.16em'}], {duration:520, delay:480, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both'});
-    cxConfetti(stage, cx, cy - 30, big ? 40 : 26, big ? 170 : 130);
+    cxConfetti(cxClip(stage), cx, cy - 30, big ? 40 : 26, big ? 170 : 130);
     cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
     if (navigator.vibrate) try{ navigator.vibrate(big ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
   });
@@ -4606,7 +4610,7 @@ function cxMatch(cur, fresh){
 function cxMatchFan(cur, who, gain){
   const stage = $('#cxStage'), focus = stage && stage.querySelector('.cxfocus'); if (!focus) return;
   const n = who.length, shown = who.slice(-8), m = shown.length, comp = m >= 4, live = [];
-  const add = el => { stage.appendChild(el); live.push(el); return el; };
+  const add = el => { cxClip(stage).appendChild(el); live.push(el); return el; };
   const W = stage.clientWidth, H = stage.clientHeight, cw = comp ? 100 : 132;
   const ansOf = id => String(((G.ans || {})[id] || [])[G.pi] || '').trim() || cur.t;
   const fs = t => t.length > 18 ? 14 : t.length > 11 ? 16 : 19;
@@ -4667,7 +4671,7 @@ function cxMatchFan(cur, who, gain){
     st.querySelectorAll('.ttl i').forEach((l, i) => l.animate([{opacity:0, transform:`translateY(24px) scale(.3) rotate(${i % 2 ? 20 : -20}deg)`}, {opacity:1, transform:'translateY(-5px) scale(1.2)', offset:.6}, {opacity:1, transform:'none'}], {duration:360, delay:i * 40, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
     const x = st.querySelector('.cxcap'); if (x) x.animate([{opacity:0, transform:'translateY(-6px)', letterSpacing:'.5em'}, {opacity:1, transform:'none', letterSpacing:'.16em'}], {duration:520, delay:480, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both'});
     if (n >= 3) stage.animate([{transform:'none'}, {transform:'translate(-4px,2px)'}, {transform:'translate(4px,-2px)'}, {transform:'none'}], {duration:300});
-    cxConfetti(stage, W / 2, H * .45, n >= 3 ? 36 : 26, n >= 3 ? 150 : 120);
+    cxConfetti(cxClip(stage), W / 2, H * .45, n >= 3 ? 36 : 26, n >= 3 ? 150 : 120);
     cxSnd(() => { const b = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, n + 2); i++) tone({f:b[i], type:'triangle', dur:.5, vol:.07, delay:i * .06}); tone({f:262, type:'sine', dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); });
     if (navigator.vibrate) try{ navigator.vibrate(n >= 3 ? [40, 50, 40, 50, 120] : [30, 40, 70]); }catch(_){}
   });
@@ -4704,7 +4708,7 @@ function cxPip(av, txt){
   // "2 pts": o número grande e a unidade pequena (cabe entre dois avatares vizinhos)
   const p = document.createElement('b'), mt = /^(\d+) (pts?)$/.exec(txt); p.className = 'pip'; if (mt) p.innerHTML = `${mt[1]}<small>${mt[2]}</small>`; else p.textContent = txt; av.appendChild(p);
   if (txt === '2 pts') p.classList.add('m');
-  // nasce no meio do avatar e sobe pouco: a fila fica no alto do palco, e o que passa da borda é cortado
+  // nasce no meio do avatar e sobe pouco, para continuar junto de quem ganhou
   p.animate([{opacity:0, transform:'translate(-50%,-50%) translateY(4px) scale(.5)'}, {opacity:1, transform:'translate(-50%,-50%) translateY(-6px) scale(1.15)', offset:.25}, {opacity:1, transform:'translate(-50%,-50%) translateY(-9px) scale(1)', offset:.7}, {opacity:0, transform:'translate(-50%,-50%) translateY(-11px) scale(.95)'}], {duration:1100, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
 }
 function cxConfetti(fx, x, y, n, spread, cols){
@@ -7465,7 +7469,7 @@ function tvConReveal(){
   const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       <div class="tvcxt">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
-      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div></div>
+      <div class="cxstage" id="cxStage"><div class="cxord" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
       <div class="tvcxr"><div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div><div class="cxlist" id="cxList"></div></div></div><div class="cxfx" id="cxFx"></div></div>`;
   return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'sc-rev', sm:true, h:`
     <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px">${panel}</div>`};
