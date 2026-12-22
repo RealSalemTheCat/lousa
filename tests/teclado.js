@@ -1,6 +1,7 @@
 // Teclado de mentira: troca o visualViewport por um que encolhe como o teclado do Android (330 px) e confere
 // a escrita do Conexões (um par por vez e em cartas). Falha com ESPACO (sobra vão entre a caixa de texto e o teclado)
 // e SALA (abrir a Sala com o teclado aberto, trocar de aba e fechar deixa a tela do jogo fora do lugar).
+// LISTA (teclado fechado: o par cresce e empurra a lista dos 10 pares, ou sobra espaço e ele não cresce),
 // CORTA (conceito cortado ou por cima da caixa de texto ou dos pontinhos). CEL=360x740 troca o celular.
 // Uso: node tests/teclado.js   (quadros tests/out/kb-*.png)
 const { launch, phone, room, done } = require('./lib');
@@ -16,6 +17,10 @@ const FAKE = `(() => { const et = new EventTarget(); const v = {k: 0}; const B =
     await H.ev(`startMode('con')`); await H.waitForTimeout(500);
     await H.ev(`act({t:'cfg',k:'lay',v:'${lay}'})`); await H.ev(`act({t:'start'})`); await H.waitForTimeout(4200);
     await H.ev(`act({t:'roll',k:1})`); await H.waitForTimeout(1800); await H.ev(`act({t:'go'})`); await H.waitForTimeout(900);
+    // teclado fechado: o par usa a sobra sem empurrar a lista
+    const cl = await H.evaluate(() => { const o = document.querySelector('#cxOne'), c = document.querySelector('#cxCard'), big = c.classList.contains('hand') ? !!c.style.getPropertyValue('--hh') : +c.style.getPropertyValue('--cs') > 1;
+      return {rola: o.scrollHeight - o.clientHeight, sobra: Math.round(o.getBoundingClientRect().bottom - document.querySelector('#cxMini').getBoundingClientRect().bottom), big}; });
+    console.log(lay, 'fechado', JSON.stringify(cl)); if (cl.big ? cl.rola > 1 : cl.sobra > 60) fails.push(`LISTA ${lay}: ${JSON.stringify(cl)}`); await H.shot('kb-'+lay+TAG+'-fechado');
     const inp = await H.$('.mode input'); await inp.focus();
     await H.evaluate(() => window.__kb(330)); await H.waitForTimeout(900);
     const m = await H.evaluate(() => { const r = e => e && e.getBoundingClientRect(); const i = document.querySelector('.mode input'), M = document.querySelector('.mode');
