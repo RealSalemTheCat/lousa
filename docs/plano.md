@@ -142,6 +142,23 @@ Polimento (v153, falta conferir no aparelho): janela de altura fixa (trocar de j
 o contorno inteiro, troca de jogador com entrada pelo lado, saída animada nos quatro jeitos de fechar e ícone do cartão no
 tamanho e na cor certos. Em aberto: a fila do resumo mostra também quem entrou no meio e ainda não está no placar (0 pts).
 
+## 7. Super Senha: polimento (em andamento)
+
+Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, som e mesas de qualquer tamanho.
+
+1. **Feito, falta conferir no aparelho.** Ao encerrar a vez, sobrava a ponta das cartas acima da lista: a queda era medida pela altura da
+   carta, e em celular alto o palco é maior que isso. Agora vai até sair do palco (`SsStage.out`), também na carta anulada e no letreiro.
+   "Encerrada" não é mais cortada em celular estreito, e o resumo embaixo dela aparece no tema claro. `tests/ss-fim.js` confere.
+2. **Feito, falta conferir no aparelho (Firefox no Android).** Tela cheia na Carta na Testa: entra ao girar, onde o navegador deixa, ou no
+   primeiro toque em qualquer lugar da tela; o botão some quando já está em tela cheia. O navegador exige um toque, mesmo no app instalado,
+   e o modo de abertura `fullscreen` do app instalado tem defeito aberto no Firefox (bug 1902265), então o app não mudou de modo.
+3. **Mockup pronto, espera a escolha do dono** (`mockups/super-senha-polimento.html`): sorteio das equipes (globo ou cartas), contestação do
+   saco preto (tela inteira ou folha de baixo), cabeçalho do Fim da vez (trilha ou pontos no centro), quem dá a dica a quem, ganhar e perder tempo.
+   Contestação: hoje a votação fica dentro da linha da palavra. Num celular de 360×640 com 14 palavras ela abre 317 px abaixo do que se vê, sem aviso.
+   Contra toque acidental: os botões enchem em cerca de 1 s e só depois valem, o tempo da votação começa aí, e dá para trocar o voto até o fim.
+4. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
+   chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",

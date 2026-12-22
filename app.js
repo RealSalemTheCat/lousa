@@ -1876,7 +1876,7 @@ $('#fsBtn').addEventListener('click', () => {
 const isPhone = () => Math.min(screen.width, screen.height) < 600;
 function setOrientation(kind){
   const o = screen.orientation;
-  if (!o || !o.lock || !fsEl() || document.body.classList.contains('ssplay')) return; // a vez do Super Senha trava deitado (ssFull)
+  if (!o || !o.lock || !fsEl() || MV.ssFs || document.body.classList.contains('ssplay')) return; // a vez do Super Senha trava deitado (ssFull)
   // o giro da apresentação é sempre o nosso (CSS); travar em pé evita que o sistema gire a tela por cima dele
   if (S.g.rotate && isPhone()) o.lock('portrait').catch(() => {});
   else try{ o.unlock(); }catch(_){}
@@ -10790,7 +10790,7 @@ class SsStage {
       st.animate([{opacity:0, transform:'rotate(-10deg) scale(1.7)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'rotate(-10deg) scale(.95)', offset:.55, easing:'cubic-bezier(.3,1.6,.6,1)'}, {opacity:1, transform:'rotate(-10deg) scale(1)'}], {duration:260, fill:'forwards'});
       glow.style.setProperty('--gc', ssNo()); glow.animate([{opacity:0}, {opacity:1}], {duration:200, fill:'forwards'});
       top.animate([{transform:from, easing:'ease-in-out'}, {transform:`${from} rotate(-2.5deg)`, offset:.09, easing:'ease-in-out'}, {transform:`${from} rotate(2.5deg)`, offset:.18, easing:'ease-in-out'},
-        {transform:from, offset:.3, easing:'cubic-bezier(.45,0,.85,.35)'}, {transform:'translate(-50%,-50%) translateY(165%) translateX(6%) rotate(21deg)'}], {duration:900, fill:'forwards'}).onfinish = () => top.remove();
+        {transform:`translateY(0px) ${from} translateX(0%) rotate(0deg)`, offset:.3, easing:'cubic-bezier(.45,0,.85,.35)'}, {transform:`translateY(${this.out(top)}px) ${from} translateX(6%) rotate(21deg)`}], {duration:900, fill:'forwards'}).onfinish = () => top.remove();
       setTimeout(() => { this.flash(ssNo()); this.el.animate([{transform:'translateY(0)'}, {transform:'translateY(3px)'}, {transform:'translateY(0)'}], {duration:180, delay:560}); }, 90);
     }
     // a de trás que entra no fundo (a 4ª da janela nova)
@@ -10828,9 +10828,9 @@ class SsStage {
     } else {
       const ghost = p.cloneNode(true); ghost.style.zIndex = 3; this.pile.append(ghost); const g = ghost.querySelector('.ss-glow');
       ghost.classList.remove('lit'); g.style.setProperty('--gc', ssNo()); g.animate([{opacity:0}, {opacity:1}], {duration:160, fill:'forwards'});
-      ghost.animate([{transform:base, easing:'ease-in-out'}, {transform:`${base} rotate(-2deg)`, offset:.1}, {transform:`${base} rotate(2deg)`, offset:.2}, {transform:base, offset:.3, easing:'cubic-bezier(.45,0,.85,.35)'}, {transform:`${base} translateY(160%) rotate(-16deg)`}], {duration:820, fill:'forwards'}).onfinish = () => ghost.remove();
+      ghost.animate([{transform:base, easing:'ease-in-out'}, {transform:`${base} rotate(-2deg)`, offset:.1}, {transform:`${base} rotate(2deg)`, offset:.2}, {transform:`translateY(0px) ${base} rotate(0deg)`, offset:.3, easing:'cubic-bezier(.45,0,.85,.35)'}, {transform:`translateY(${this.out(p)}px) ${base} rotate(-16deg)`}], {duration:820, fill:'forwards'}).onfinish = () => ghost.remove();
       if (nxt) this.setPlate(p, nxt);
-      p.animate([{transform:`${base} translateY(-170%)`}, {transform:`${base} translateY(-170%)`, offset:.38, easing:'cubic-bezier(.3,1.35,.55,1)'}, {transform:base}], {duration:1050, fill:'backwards'});
+      const up = `translateY(${-this.out(p)}px) ${base}`; p.animate([{transform:up}, {transform:up, offset:.38, easing:'cubic-bezier(.3,1.35,.55,1)'}, {transform:`translateY(0px) ${base}`}], {duration:1050, fill:'backwards'});
       setTimeout(() => this.flash(ssNo()), 90);
     }
   }
@@ -10843,8 +10843,8 @@ class SsStage {
   deal(){
     this.build(false); this.over.innerHTML = '';
     if (this.look === 'plate'){ const p = this.cards[0]; if (!p) return; p.classList.remove('lit');
-      p.animate([{transform:'translate(-50%,-50%) translateY(-150%)', easing:'cubic-bezier(.3,1.3,.55,1)'}, {transform:'translate(-50%,-50%)'}], {duration:700, fill:'backwards'}); return; }
-    this.cards.forEach((c, d) => { if (d > 2) return; c.animate([{transform:`translate(-50%,-50%) translateY(130%) rotate(${8 - d * 5}deg)`, opacity:1, easing:'cubic-bezier(.3,1.3,.55,1)'}, {transform:ssT(d), opacity:1}], {duration:620, delay:(2 - d) * 110, fill:'backwards'}); });
+      p.animate([{transform:`translateY(${-this.out(p)}px) translate(-50%,-50%)`, easing:'cubic-bezier(.3,1.3,.55,1)'}, {transform:'translateY(0px) translate(-50%,-50%)'}], {duration:700, fill:'backwards'}); return; }
+    this.cards.forEach((c, d) => { if (d > 2) return; c.animate([{transform:`translateY(${this.out(c)}px) translate(-50%,-50%) rotate(${8 - d * 5}deg)`, opacity:1, easing:'cubic-bezier(.3,1.3,.55,1)'}, {transform:ssT(d), opacity:1}], {duration:620, delay:(2 - d) * 110, fill:'backwards'}); });
     if (this.loud) ssSnd('shuf', .5); }
   /* a carta só vira quando o "Vai!" já está saindo (nada de texto sobre texto); até lá o fundo segue apagado */
   reveal(){ const D = 470; setTimeout(() => { if (this.el.isConnected && this.cnt >= 4 && !this.ended) this.el.classList.remove('cnt'); }, D - 120);
@@ -10852,9 +10852,12 @@ class SsStage {
     else { const p = this.cards[0]; if (!p) return; p.animate([{transform:'translate(-50%,-50%) perspective(1000px) rotateX(0)'}, {transform:'translate(-50%,-50%) perspective(1000px) rotateX(90deg) scale(.96)'}], {duration:170, delay:D, easing:'cubic-bezier(.55,0,.9,.45)', fill:'forwards'}).onfinish = () => {
       this.setPlate(p, this.o(this.win[0])); p.classList.add('lit'); p.getAnimations().forEach(a => a.cancel());
       p.animate([{transform:'translate(-50%,-50%) perspective(1000px) rotateX(-90deg) scale(.96)', easing:'cubic-bezier(.3,1.5,.55,1)'}, {transform:'translate(-50%,-50%)'}], {duration:460}); }; } }
+  /* quanto descer para a carta sair inteira do palco, mesmo girada e com o palco alto (celular em pé):
+     a altura da carta não serve de medida, porque o palco pode ser bem maior que ela */
+  out(el){ return Math.ceil((this.pile.clientHeight / 2 + Math.hypot(el.offsetWidth, el.offsetHeight) / 2 + 40) / .95); }
   end(){ const n = this.cards.length; this.el.classList.remove('cnt');
     this.cards.forEach((c, d) => { if (!c.isConnected) return; const from = ssCurT(c), fo = getComputedStyle(c).opacity; c.getAnimations().forEach(a => a.cancel()); c.classList.remove('lit');
-      c.animate([{transform:from, opacity:fo, easing:'cubic-bezier(.45,0,.8,.4)'}, {transform:`${from} translateY(175%) rotate(${d % 2 ? -12 : 10}deg)`, opacity:fo}], {duration:620, delay:(n - d) * 60, fill:'forwards'}); }); }
+      c.animate([{transform:`translateY(0px) ${from} rotate(0deg)`, opacity:fo, easing:'cubic-bezier(.45,0,.8,.4)'}, {transform:`translateY(${this.out(c)}px) ${from} rotate(${d % 2 ? -12 : 10}deg)`, opacity:fo}], {duration:620, delay:(n - d) * 60, fill:'forwards'}).onfinish = () => { c.style.visibility = 'hidden'; }; }); }
   undo(){ this.build(true); const t = this.cards[0]; if (!t) return;
     t.animate([{transform:'translate(-50%,-50%) translateY(-140%) rotate(-8deg)', opacity:0, easing:'cubic-bezier(.3,1.4,.55,1)'}, {transform:ssT(0), opacity:1}], {duration:560}); if (this.loud) ssSnd('down'); }
   nope(msg){ const c = this.cards[0]; if (c) c.animate([{translate:'0 0'}, {translate:'-14px 0'}, {translate:'11px 0'}, {translate:'-7px 0'}, {translate:'4px 0'}, {translate:'0 0'}], {duration:420, easing:'ease-out'});
@@ -10870,11 +10873,11 @@ class SsStage {
       this.n = log.length; this.log = log; if (this.ref.scN) this.ref.scN.textContent = this.v.pts;
     } else if (log !== this.log){
       const prev = this.v; this.v = ssView(tn, log);
-      if (log.length === this.log.length + 1 && log.startsWith(this.log) && this.cnt >= 4){ const x = this.v.done[this.v.done.length - 1]; this.act(log[log.length - 1], x.i, this.v.pts - prev.pts);
+      if (log.length === this.log.length + 1 && log.startsWith(this.log) && this.cnt >= 4 && !this.ended){ const x = this.v.done[this.v.done.length - 1]; this.act(log[log.length - 1], x.i, this.v.pts - prev.pts);
         if (G.cfg.tBonus && !this.quiet){ const r = log[log.length - 1], dt = r === 'o' ? G.cfg.tOk : -(r === 's' ? G.cfg.tSkip : G.cfg.tFoul); if (dt){ const l0 = ssTEnd(tn, prev) - now; setTimeout(() => this.timeFx(dt, l0), 200); } } }
-      else if (log.length === this.log.length - 1 && this.log.startsWith(log) && this.cnt >= 4){ this.undo(); const d = this.v.pts - prev.pts; if (d) this.bump(d, this.v.pts); if (this.ref.list && this.ref.list.firstElementChild) this.ref.list.firstElementChild.remove(); this.ref.onList && this.ref.onList();
+      else if (log.length === this.log.length - 1 && this.log.startsWith(log) && this.cnt >= 4 && !this.ended){ this.undo(); const d = this.v.pts - prev.pts; if (d) this.bump(d, this.v.pts); if (this.ref.list && this.ref.list.firstElementChild) this.ref.list.firstElementChild.remove(); this.ref.onList && this.ref.onList();
         if (G.cfg.tBonus){ const r = this.log[this.log.length - 1], dt = r === 'o' ? G.cfg.tOk : -(r === 's' ? G.cfg.tSkip : G.cfg.tFoul); if (dt) this.timeFx(-dt, ssTEnd(tn, prev) - now); } }
-      else { if (this.cnt >= 4) this.build(true); if (this.ref.list){ this.ref.list.innerHTML = ''; this.v.done.forEach(x => this.listAdd(this.o(x.i), x.r, 0)); } if (this.ref.scN) this.ref.scN.textContent = this.v.pts; }
+      else { if (this.cnt >= 4 && !this.ended) this.build(true); /* marca que chegou depois do fim: só a lista e os pontos, as cartas já caíram */ if (this.ref.list){ this.ref.list.innerHTML = ''; this.v.done.forEach(x => this.listAdd(this.o(x.i), x.r, 0)); } if (this.ref.scN) this.ref.scN.textContent = this.v.pts; }
       this.log = log; this.n = log.length;
     }
     this.tick(now);
@@ -10930,7 +10933,7 @@ function ssPlayHTML(kind){
   if (kind === 'head') return `<div class="ss-headw"><div class="ss-st"></div>
     <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk">0:00</div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-zones"><span class="z-s">${ssI('skip', 2.4)}<em>Pular</em></span><span class="z-o"><em>Acertou</em>${ssI('ok', 2.6)}</span></div>
-    ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button><div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div></div>`;
+    ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div></div>`;
   if (kind === 'ctl') return `<div class="ss-ctlw"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk">0:00</div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
     <div class="ss-kp"><button class="ss-kb ss-kb-fo press" data-ssk="f">${ssI('foul', 2.4)}<b>Anular</b></button><button class="ss-kb ss-kb-ok press" data-ssk="o">${ssI('ok', 2.8)}<b>Acertou</b></button>
@@ -11058,19 +11061,28 @@ function ssTilt(e){ const land = Math.abs((screen.orientation && screen.orientat
   const a = Math.max(-80, Math.min(80, v - ssTiltBase)), S0 = G.cfg.sens;
   if (ssArmed && Math.abs(a) >= S0){ ssArmed = false; ssMark(a > 0 ? 'o' : 's'); } else if (!ssArmed && Math.abs(a) < S0 * .4) ssArmed = true; }
 /* tela cheia e celular deitado (Android). No iPhone as páginas não podem: a dica "Deite o celular" cobre o caso */
-async function ssFull(on){
+let ssFsP = null;   // um pedido por vez: dois seguidos gastam o mesmo toque e o segundo é recusado
+const ssFull = on => ssFsP || (ssFsP = ssFullGo(on).finally(() => { ssFsP = null; }));
+async function ssFullGo(on){
   try{
-    if (on){ if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({navigationUI:'hide'}); try{ await screen.orientation.lock('landscape'); }catch(_){} }
-    else if (document.fullscreenElement && MV.ssFs){ try{ screen.orientation.unlock(); }catch(_){} await document.exitFullscreen(); }
-    MV.ssFs = on;
-  }catch(_){}
+    if (on){ MV.ssFs = true;   // antes do pedido: a trava em pé da lousa (setOrientation) não pode entrar no meio
+      if (!document.fullscreenElement){ if (!document.documentElement.requestFullscreen) return; await document.documentElement.requestFullscreen({navigationUI:'hide'}); }
+      await screen.orientation.lock('landscape'); }
+    else { const mine = MV.ssFs; MV.ssFs = false; if (document.fullscreenElement && mine){ try{ screen.orientation.unlock(); }catch(_){} await document.exitFullscreen(); } }
+  }catch(_){ if (on && !document.fullscreenElement) MV.ssFs = false; }
 }
+/* entrar sozinho: o navegador só deixa logo depois de um toque (o Chrome também aceita ao girar o aparelho). Por isso
+   o app tenta ao girar e no primeiro toque em qualquer lugar da tela da testa. Quem saiu de propósito fica fora nesta vez */
+const ssFullAuto = () => { if (ssPlayEl && ssPlayEl.classList.contains('ss-k-head') && G && G.tn && !document.fullscreenElement && MV.ssFsNo !== G.tn.id) ssFull(true); };
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => { if (devLandscape()) ssFullAuto(); });
+document.addEventListener('click', e => { if (e.target.closest('#ssPlay') && !e.target.closest('button')) ssFullAuto(); });
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement || !ssPlayEl || !G || !G.tn || !MV.ssFs) return; MV.ssFs = false; MV.ssFsNo = G.tn.id; });
 document.addEventListener('click', e => {
   const t = e.target.closest('#ssPlay [data-ssk], #ssPlay [data-ss]'); if (!t || t.disabled) return;
   const k = t.dataset.ssk, a = t.dataset.ss;
   if (k === 'u') return ssUndo();
   if (k){ if (t.classList.contains('lock')){ ssMark('s'); t.animate([{translate:'0 0'}, {translate:'-8px 0'}, {translate:'6px 0'}, {translate:'-3px 0'}, {translate:'0 0'}], {duration:360}); return; } return ssMark(k); }
-  if (a === 'full') return ssFull(!document.fullscreenElement);
+  if (a === 'full'){ MV.ssFsNo = ''; return ssFull(!document.fullscreenElement); }
   if (a === 'endturn') confirmBox({title:'Encerrar a vez agora?', text:'O que já foi marcado vale; a vez vai para a conferência.', ok:'Encerrar', no:'Voltar', warn:true, onOk: () => act({t:'ssEndTurn'})});
 });
 
@@ -11379,7 +11391,7 @@ function ssPrepHTML(){
     <div class="ss-axtop"><i style="background:${ssTC(tn.k)}"></i><span>${ssTurnTitle(tn)}</span></div>${ssFlowHTML(tn, 66)}
     ${rule ? `<div class="ss-axrule"><i>${ssI(rule[1], 2.2)}</i><span><b>Rodada ${tn.rule + 1}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn)}
     ${devs.length > 1 ? `<div class="ss-for"><span>Qual celular mostra a palavra</span><div>${devs.map(id => `<button class="ss-forb press" data-ss="dev" data-id="${esc(id)}" aria-pressed="${tn.dev === id}">${avChip(id)}<b>${id === me ? 'Este' : ssNm(id)}</b></button>`).join('')}</div></div>`
-      : c.room === 'on' ? `<p class="ss-axdev">${ssI('phone', 2)}${tn.dev === me ? 'A palavra vai aparecer <b>neste celular</b>.' : `A palavra vai aparecer no celular de <b>${ssNm(tn.dev)}</b>.`}</p>` : ''}
+      : c.room === 'on' ? `<p class="ss-axdev">${ssI('phone', 2)}<span class="ss-axdevt">${tn.dev === me ? 'A palavra vai aparecer <b>neste celular</b>.' : `A palavra vai aparecer no celular de <b>${ssNm(tn.dev)}</b>.`}</span></p>` : ''}
     </div></div><div class="mf">${host ? `<button class="nbtn press" data-ss="skipturn">Pular esta vez</button>` : ''}${mine ? `<button class="nbtn pri press" data-ss="ready">Estamos prontos</button>` : `<span class="mwait">Esperando a dupla da vez</span>`}</div>`;
 }
 
