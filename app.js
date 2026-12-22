@@ -2467,14 +2467,14 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 152')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 153')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
 function syncSheet(fade){
   if (!win) return;
   document.body.dataset.gtab = win === 'room' ? gtab : '';
-  const st = sheetBody.scrollTop;
+  const st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
   $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida'}[win];
   const tabs = $('#tabs');
   tabs.hidden = win !== 'theme' && win !== 'room';
@@ -2492,13 +2492,14 @@ function syncSheet(fade){
   if (fade) sheetBody.classList.add('fade');
   else {
     sheetBody.classList.remove('fade');
-    sheetBody.scrollTop = st;
+    sheetBody.scrollTop = st; if (win === 'pv'){ const w = sheetBody.querySelector('.pv-who'); if (w) w.scrollLeft = px; }
     if (bumpSel){ try{ const el = sheetBody.querySelector(bumpSel); if (el) el.classList.add('bump'); }catch(_){} }
   }
   bumpSel = null;
 }
 /* Sala e jogos são uma janela só, com abas: openSheet('room', 'placar') abre direto na aba */
 function openSheet(w, gt){
+  pvOutStop();
   if (editing) txt.blur();
   hideToast();
   const open = win === w && document.body.classList.contains('settings');
@@ -2512,14 +2513,26 @@ function openSheet(w, gt){
 }
 /* a pessoa fechou a janela (X, fundo, arrastar, voltar do celular): o resumo aberto pela Sala volta para a mesma aba e altura.
    Quando é o app que fecha (trocar de jogo, recomeçar), use closeSheet */
-let pvBack = null;
-function sheetBack(){
-  const b = win === 'pv' ? pvBack : null; pvBack = null; closeSheet();
-  if (!b) return;
-  void $('#sheet').offsetWidth; // a folha entra de novo, em vez de aparecer pronta
-  openSheet('room', b.tab); sheetBody.scrollTop = b.st;
+let pvBack = null, pvOut = null;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pvOutStop(){ if (!pvOut) return; const L = pvOut; pvOut = null; L.forEach(a => a.cancel()); }
+function sheetBack(dragged){
+  if (pvOut) return; // já está saindo
+  if (win !== 'pv'){ closeSheet(); return; }
+  const b = pvBack; pvBack = null;
+  if (b){ // a Sala tem a mesma altura: só o conteúdo troca. Se a folha foi arrastada para fora, ela entra de novo
+    if (dragged === true){ closeSheet(); void $('#sheet').offsetWidth; }
+    openSheet('room', b.tab); sheetBody.scrollTop = b.st; return;
+  }
+  if (calm()){ closeSheet(); return; }
+  // sai pelo mesmo lado em que entrou, e o fundo clareia junto. `translate` soma com o transform da folha centrada
+  const small = innerWidth < 900, mid = document.body.dataset.panes === 'center', o = {duration: small ? 260 : 200, easing:'cubic-bezier(.4,0,.8,.4)', fill:'forwards'};
+  const to = small ? {translate:'0 105%'} : mid ? {translate:'0 18px', opacity:0} : {translate:'30px 0', opacity:0};
+  pvOut = [$('#scrim').animate([{opacity:1}, {opacity:0}], Object.assign({}, o, {easing:'ease-out'}))];
+  if (dragged !== true) pvOut.push($('#sheet').animate([{translate:'0 0', opacity:1}, to], o));
+  const L = pvOut; L[0].onfinish = () => { if (pvOut === L) closeSheet(); };
 }
-function closeSheet(){ ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+function closeSheet(){ pvOutStop(); ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
@@ -2640,10 +2653,10 @@ sheetBody.addEventListener('keydown', e => { if (e.target.id === 'nameIn' && e.k
 $('#themeBtn').addEventListener('click', () => openSheet('theme'));
 $('#gameBtn').addEventListener('click', () => openSheet('room', 'modos'));
 $('#roomBtn').addEventListener('click', () => openSheet('room', 'sala'));
-$('#scrim').addEventListener('click', sheetBack);
+$('#scrim').addEventListener('click', () => sheetBack());
 $('#settingsBtn').addEventListener('click', () => openSheet('settings'));
 $('#playerBtn').addEventListener('click', () => openSheet('player'));
-$('#doneBtn').addEventListener('click', sheetBack);
+$('#doneBtn').addEventListener('click', () => sheetBack());
 /* folha do celular: arrastar a alça ou o título para baixo fecha (um puxão rápido também) */
 (() => {
   const sh = $('#sheet'); let d = null;
@@ -2663,7 +2676,9 @@ $('#doneBtn').addEventListener('click', sheetBack);
     d = null; sh.classList.remove('drag');
     sh.style.transition = 'transform .26s cubic-bezier(.25,.9,.3,1)';
     sh.style.transform = close ? 'translateY(110%)' : '';
-    setTimeout(() => { if (close) sheetBack(); sh.style.transition = ''; sh.style.transform = ''; }, close ? 230 : 280);
+    const clear = () => { sh.style.transition = ''; sh.style.transform = ''; };
+    // resumo aberto pelo jogo: a folha já desceu com o dedo, só o fundo ainda clareia; ela fica embaixo até lá
+    setTimeout(() => { if (close) sheetBack(true); if (pvOut) pvOut[0].finished.then(clear, clear); else clear(); }, close ? 230 : 280);
   };
   sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
 })();
@@ -11635,12 +11650,27 @@ function pvHTML(){
     return `<div class="pv-r"><div class="pv-rh"><b>${esc(r.t)}</b><span>${fish ? `${t} ${t === 1 ? 'peixe' : 'peixes'}` : `${t >= 0 ? '+' : ''}${t} pts`}${aj ? ` · ajuste ${aj > 0 ? '+' : ''}${aj}` : ''}</span></div>
       ${it.map(x => `<div class="pv-i k-${fish && x.k === 'ok' ? 'ok' : x.k}"><span class="pv-q">${esc(x.q)}</span><span class="pv-a">${x.a ? esc(x.a) : '<i>em branco</i>'}${x.n && x.a ? `<small>${esc(x.n)}</small>` : ''}</span><b class="pv-p" title="${lbl[x.k] || ''}">${pts(x)}</b></div>`).join('')}</div>`; }).join('');
   const aw = pvAwards(id);
-  return `<div class="pv-who">${ids.map(x => `<button class="press ${x === id ? 'on' : ''}" data-pv="${x}" aria-label="${esc(gName(x))}">${avChip(x)}</button>`).join('')}</div>
-    <div class="pv-hd">${avChip(id)}<div><b>${esc(gName(id))}</b><span>${pos}º lugar · ${fish ? `${score(id)} ${score(id) === 1 ? 'peixe' : 'peixes'}` : `${score(id)} pts`}${G.mode === 'con' && G.stars[id] ? ` · ${ico('star')}${G.stars[id]}` : ''}</span></div></div>
+  return `<div class="pv-top"><div class="pv-who">${ids.map(x => `<button class="pv-wb press ${x === id ? 'on' : ''}" data-pv="${x}" aria-label="${esc(gName(x))}">${avChip(x)}</button>`).join('')}</div></div>
+    <div class="pv-b"><div class="pv-hd">${avChip(id)}<div class="pv-hn"><b class="pv-nm">${esc(gName(id))}</b><small class="pv-ps">${pos}º lugar · ${fish ? `${score(id)} ${score(id) === 1 ? 'peixe' : 'peixes'}` : `${score(id)} pts`}${G.mode === 'con' && G.stars[id] ? ` · ${ico('star')}${G.stars[id]}` : ''}</small></div></div>
     ${aw.length ? `<div class="pv-aw">${aw.map(a => `<div class="pv-awi" style="--c:${a.c}"><span>${svg(AW_I[a.icon], 2)}</span><div><b>${a.t}</b><small>${esc(a.d)}</small></div></div>`).join('')}</div>` : ''}
-    ${rounds || `<div class="pv-none">${fsub('As respostas aparecem aqui quando a primeira rodada terminar.')}</div>`}`;
+    ${rounds || `<div class="pv-none">${fsub(log.length ? 'Sem respostas nesta partida.' : 'As respostas aparecem aqui quando a primeira rodada terminar.')}</div>`}</div>`;
 }
-function openPv(id){ MV.pv = id; if (win === 'pv' && document.body.classList.contains('settings')){ syncSheet(true); return; } pvBack = win === 'room' ? {tab: gtab, st: sheetBody.scrollTop} : null; openSheet('pv'); }
+function openPv(id){
+  const old = MV.pv; MV.pv = id;
+  if (win === 'pv' && document.body.classList.contains('settings')){ if (old !== id) pvSwap(old); return; }
+  pvBack = win === 'room' ? {tab: gtab, st: sheetBody.scrollTop} : null; document.body.classList.toggle('pvroom', !!pvBack); openSheet('pv'); pvCenter();
+}
+// o jogador escolhido fica à vista na fila (que rola para os lados)
+function pvCenter(smooth){ const w = sheetBody.querySelector('.pv-who'), b = w && w.querySelector('.on'); if (b) w.scrollTo({left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: smooth ? 'smooth' : 'auto'}); }
+// trocar de jogador: a fila e a janela ficam paradas, só o conteúdo entra pelo lado de quem foi tocado
+function pvSwap(old){
+  const html = pvHTML(), t = document.createElement('div'); t.innerHTML = html;
+  const nb = t.querySelector('.pv-b'), ob = sheetBody.querySelector('.pv-b'); if (!nb || !ob){ syncSheet(true); return; }
+  const L = [...sheetBody.querySelectorAll('.pv-who [data-pv]')], ix = id => L.findIndex(b => b.dataset.pv === id), dir = ix(MV.pv) < ix(old) ? -1 : 1;
+  L.forEach(b => b.classList.toggle('on', b.dataset.pv === MV.pv));
+  sheetBody.classList.remove('fade'); ob.replaceWith(nb); sheetBody.scrollTop = 0; lastSheetHTML = html; pvCenter(true);
+  if (!calm()) [...nb.children].forEach((e, i) => e.animate([{opacity:0, transform:`translateX(${dir * 26}px)`}, {opacity:1, transform:'none'}], {duration:300, delay: Math.min(i, 5) * 35, easing:'cubic-bezier(.2,1.2,.4,1)', fill:'backwards'}));
+}
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-pv]'); if (!t || !G) return;
   if (e.target.closest('button') && !e.target.closest('button').hasAttribute('data-pv')) return;
