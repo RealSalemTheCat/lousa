@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 165')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 166')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
