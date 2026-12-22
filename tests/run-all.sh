@@ -14,6 +14,9 @@ GRADE=1 run smoke-rs.js
 GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
 run classes.js
+run stop-votos.js 5
+CEL=360x640 run stop-votos.js 11
+run tv-fluxo-anim.js flow
 run teclado.js
 CEL=360x740 run teclado.js
 run picker.js
