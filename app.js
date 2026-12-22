@@ -6858,7 +6858,7 @@ function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); s
    Navegadores de TV (webOS, Android TV, Google TV) costumam ter WebRTC capado ou não achar o celular na mesma rede.
    O telão só assiste, então basta um canal de ida e volta por um servidor público de mensagens.
    Tudo vai cifrado (AES-GCM) com uma chave da sala; o anfitrião manda por todos os servidores, a TV ouve de qualquer um. */
-const BROKERS = (() => { try{ const l = JSON.parse(localStorage.getItem('lousa.brokers') || 'null'); if (Array.isArray(l) && l.length) return l; }catch(_){} return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt']; })();
+const BROKERS = (() => { try{ const l = JSON.parse(localStorage.getItem('lousa.brokers') || 'null'); if (Array.isArray(l) && l.length) return l; }catch(_){} return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt']; })();
 const MQ_ROOT = 'lousa-tv1/';
 const relayOK = () => typeof WebSocket === 'function' && typeof TextEncoder === 'function' && typeof Uint8Array === 'function';
 const u8cat = list => { let n = 0; for (const x of list) n += x.length; const o = new Uint8Array(n); let i = 0; for (const x of list){ o.set(x, i); i += x.length; } return o; };
@@ -8004,7 +8004,7 @@ function relayCfg(){
    Encontro = servidores que apresentam os celulares; ponte = servidores que levam a partida quando a ligação direta
    não fecha; direta = STUN (o endereço visto da internet) e uma ligação do aparelho com ele mesmo. Nenhum endereço IP é mostrado ou copiado */
 const NT = {on:false, run:0, t:0, rel:null, br:null, ice:null, loop:null, relX:null, brX:null};
-const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
+const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt'];
 const ntHost = u => u.replace(/^wss?:\/\//, '').replace(/\/.*$/, '');
 /* um servidor de encontro só vale se aceitar uma consulta e responder, não basta abrir a conexão */
 function ntRelay(u){
