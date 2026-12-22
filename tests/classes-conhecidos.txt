@@ -91,7 +91,6 @@ DUPLA .tvx-clk { padding-bottom }
 DUPLA .tvx-pr { font-size }
 DUPLA .youb { font-size }
 DUPLA .youb { margin-left }
-PEGA #tv b → .adx-dvn
 PEGA #tv b → .cxans
 PEGA #tv b → .dfly
 PEGA #tv b → .flx-nb
