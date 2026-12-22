@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Roda a bateria inteira e diz o que falhou. Uso: tests/run-all.sh   (≈ 17 min)
+# Roda a bateria inteira e diz o que falhou. Uso: tests/run-all.sh   (≈ 30 min)
 # Precisa de Node e Playwright com Chromium (require('playwright') funcionando).
 cd "$(dirname "$0")"
 fail=0
 # GRADE=1 (só nas partidas e no Telão): falha se uma grade fica mais larga que a caixa (armadilha 12)
-run(){ local out; out=$(timeout 300 node "$@" 2>&1 | grep -v -i "websocket\|agent-proxy\|readme\|connect_rejected\|host that\|allowed")
-  local code=${PIPESTATUS[0]}
+# o código de saída que vale é o do teste, não o do grep (pipefail). LIM= segundos para os testes longos
+run(){ local out; out=$(set -o pipefail; timeout ${LIM:-300} node "$@" 2>&1 | grep -v -i "websocket\|agent-proxy\|readme\|connect_rejected\|host that\|allowed")
+  local code=$?
   if [ "$code" != 0 ] || echo "$out" | grep -qE 'errs \[[^]]|bad \[[^]]|com problema: \[[^]]|^H \[[^]]|T \[[^]]|^  GRADE '; then echo "FALHOU  $*"; echo "$out" | tail -5; fail=1; else echo "ok      $*"; fi; }
 GRADE=1 run smoke-con.js
 GRADE=1 run smoke-stop.js
@@ -13,10 +14,11 @@ GRADE=1 run smoke-fluxo.js
 GRADE=1 run smoke-rs.js
 GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
+LIM=900 run classes.js
+for m in base stop fluxo con rabisco senha; do LIM=900 run quadros.js $m; done
 run ss-fim.js
 run ss-contesta.js
 run ss-mesa.js
-run classes.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6

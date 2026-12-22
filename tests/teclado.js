@@ -3,7 +3,7 @@
 // e SALA (abrir a Sala com o teclado aberto, trocar de aba e fechar deixa a tela do jogo fora do lugar).
 // SALTO (ao abrir ou fechar o teclado, de uma vez ou em etapas, a caixa ou o par anda quase tudo num quadro só),
 // LISTA (teclado fechado: o par cresce e empurra a lista dos 10 pares, ou sobra espaço e ele não cresce),
-// CORTA (conceito cortado ou por cima da caixa de texto ou dos pontinhos). CEL=360x740 troca o celular.
+// CORTA (conceito cortado, com a palavra partida no meio ou por cima da caixa de texto ou dos pontinhos). CEL=360x740 troca o celular.
 // Uso: node tests/teclado.js   (quadros tests/out/kb-*.png)
 const { launch, phone, room, done } = require('./lib');
 const fails = [];
@@ -39,8 +39,10 @@ const FAKE = `(() => { const et = new EventTarget(); const v = {k: 0}; const B =
     console.log(lay, JSON.stringify(m)); if (m.input && m.vv - m.input > 40) fails.push(`ESPACO ${lay}: ${m.vv - m.input} px entre a caixa de texto e o teclado`);
     // os conceitos cabem inteiros entre os pontinhos e a caixa de texto (com o aviso de repetida também)
     const fits = async nm => { const c = await H.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), top = Math.max(q('#cxDots').bottom, q('#cxOne').top), bot = q('#cxIn').top, out = [];
+        // palavra partida no meio ("Aplicativ" + "o"): uma palavra só ocupando duas linhas
+        const partida = t => { const n = t.firstChild; return [...n.data.matchAll(/\S+/g)].some(m => { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); return g.getClientRects().length > 1; }); };
         document.querySelectorAll('#cxFq .cxp, #cxFq .cxpc').forEach(e => { const r = e.getBoundingClientRect(), t = e.querySelector('b');
-          if (r.top < top - 1 || r.bottom > bot + 1 || r.left < 0 || r.right > innerWidth || t.scrollWidth > t.clientWidth + 1) out.push(t.textContent + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); });
+          if (r.top < top - 1 || r.bottom > bot + 1 || r.left < 0 || r.right > innerWidth || t.scrollWidth > t.clientWidth + 1 || partida(t)) out.push(t.textContent + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); });
         const w = q('.cxwarn'); if (w.height && w.bottom > visualViewport.height) out.push('aviso atrás do teclado'); return out; });
       if (c.length) fails.push(`CORTA ${lay} ${nm}: ${c.join(' | ')}`); };
     for (let p = 0; p < 10; p++){ await H.ev(`cxGo(${p}, 1)`); await H.waitForTimeout(280); await fits('par ' + (p + 1)); }
