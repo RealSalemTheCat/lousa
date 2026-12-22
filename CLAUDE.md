@@ -189,7 +189,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
 - `tests/run-all.sh` roda a bateria inteira (~6 min) e diz o que falhou. Cada teste também roda sozinho com `node tests/<arquivo>.js`; imagens vão para `tests/out/` (fora do git).
   - `smoke-con.js`, `smoke-stop.js`, `smoke-fluxo.js`, `smoke-rs.js`, `smoke-senha.js`: cada jogo de ponta a ponta.
   - `classes.js`: conflito de CSS entre os modos (regra que pega elemento de outro, classe repetida, nome curto em dois modos, avatar torto). O que já existia está em `classes-conhecidos.txt`, que só diminui; o dono de cada classe está em `donos.js` (classe nova de um modo leva o prefixo dele).
-  - `quadros.js [modo]`: fotografa todas as telas na main e na versão atual e falha se algo mudou sem querer (lado a lado em `tests/out/quadros/dif/`). Mudou de propósito: linha em `quadros-esperado.txt`. Tela nova entra no roteiro `telas.js`, que serve aos dois.
+  - `quadros.js [modo]`: fotografa todas as telas na main e na versão atual e falha se algo mudou sem querer (lado a lado na pasta que ele diz no fim; cada execução tem a sua, então vários podem rodar juntos). O que pulsa sem parar fica congelado no teste (`telas.js`). Mudou de propósito: linha em `quadros-esperado.txt`. Tela nova entra no roteiro `telas.js`, que serve aos dois.
   - `lab.js [stop|fluxo|con|rabisco|senha]`: cada cena do laboratório termina, fica parada e aceita repetir e trocar no meio.
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
