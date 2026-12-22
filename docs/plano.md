@@ -214,7 +214,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    tempo com relógio e rastro de luz, quem dá a dica em forma de conversa. Falta escolher onde entra cada animação do sorteio das equipes.
 4. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
    chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
-## 9. Juntar, separar e mover, igual em todos os jogos (falta o dono escolher)
+## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
 Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
 
@@ -228,9 +228,10 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
    resposta; no Segue o Fluxo, juntar ou mover apagava os peixes ajustados à mão nas outras pessoas.
 3. **Feito.** Mockup com três opções: `mockups/juntar-mover.html`. O dono escolheu **pegar e soltar**, com a condição de o arraste funcionar por completo
    no celular dele (no primeiro mockup o navegador cancelava o arraste). Sem botão Organizar: são telas de ajuste e só o anfitrião mexe.
-4. (Ordem: o Segue o Fluxo por último, depois da migração das classes dele na frente de harmonia do CSS.) Pôr a opção escolhida nos quatro jogos e no Telão, com "Desfazer" e "Separar" em todos.
-   Cada jogo mantém a própria tela e o próprio visual; iguais ficam o gesto, o rodapé e as peças. No dedo, as peças usam `touch-action:none`
-   e o app decide entre rolar e arrastar; com a rolagem do navegador ele cancela o arraste no meio (`pointercancel`).
+4. **Feito.** "Pegar e soltar" nos quatro jogos, com "Separar", "Cancelar" e "Desfazer" no mesmo lugar em todos; no celular dos convidados
+   e no Telão as pessoas deslizam até o lugar novo e o Telão diz o que mudou. Como funciona: seção "Pegar e soltar" do `CLAUDE.md`.
+   Testes: `tests/pegar.js`, `tests/pegar-tv.js` e `tests/juntar.js`.
+5. Conferir no aparelho do dono (Firefox no Android): arrastar várias vezes seguidas em cada jogo, sem nada ficar preso.
 
 ## 5. Pendências antigas
 

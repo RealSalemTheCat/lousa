@@ -6591,7 +6591,8 @@ modeEl.addEventListener('pointerdown', e => {
   const touch = e.pointerType !== 'mouse', d = PG.d = {k: it.dataset.pgi, it, t: e.target, id: e.pointerId, touch, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, sc: it.closest('.cxlist,.mb'), key: c.key};
   // reserva: se o navegador não avisar o fim do gesto pelo ponteiro, o fim do toque avisa
   d.end = () => setTimeout(() => { if (PG.d === d) pgUp(true); }, 60);
-  if (touch){ d.t.addEventListener('touchmove', pgNoScroll, {passive:false}); d.t.addEventListener('touchend', d.end); d.t.addEventListener('touchcancel', d.end); d.h = setTimeout(() => { if (PG.d === d && !d.rol) pgLift(); }, 180); }
+  // os 20 ms no fim deixam passar um movimento que estava na fila (celular lento)
+  if (touch){ d.t.addEventListener('touchmove', pgNoScroll, {passive:false}); d.t.addEventListener('touchend', d.end); d.t.addEventListener('touchcancel', d.end); d.h = setTimeout(() => { d.h = setTimeout(() => { if (PG.d === d && !d.rol) pgLift(); }, 20); }, 170); }
 });
 function pgLift(){
   const d = PG.d, c = pgCtx(); if (!c || c.key !== d.key || !c.info(d.k)){ pgStop(); return; }

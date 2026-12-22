@@ -46,6 +46,7 @@ button:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
 .gr-m{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .pp{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 4px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font:700 13px var(--uif);max-width:100%;transition:box-shadow .15s}
 .pp,.gr-h,.pega .gr{touch-action:none}
+.ph,button,.pp,.gr{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 .pp-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff}
 .av-i{width:58%;height:58%;display:block}
@@ -254,6 +255,7 @@ document.addEventListener('pointermove', e => { if (!D) return; D.x = e.clientX;
     else if (far > 7){ const bd = $('.bd', D.P.el); if (D.m || bd.scrollHeight - bd.clientHeight < 8 || Math.abs(D.x - D.x0) >= Math.abs(D.y - D.y0)){ clearTimeout(D.h); erguer(); } else { clearTimeout(D.h); D.rol = 1; D.ya = D.y; D.ta = performance.now(); } } return; } segue(); });
 const embalo = (bd, v) => { let a = performance.now(); const f = n => { const dt = n - a; a = n; bd.scrollTop += v * dt; v *= Math.pow(.996, dt); if (Math.abs(v) > .03 && !D) requestAnimationFrame(f); }; requestAnimationFrame(f); };
 document.addEventListener('pointerup', () => { const d = soltaD(); if (d && d.rol){ supr = performance.now() + 60; embalo($('.bd', d.P.el), d.v || 0); } if (!d || !d.on) return; supr = performance.now() + 60; if (d.to) muda(d.P, d.pk, d.to); else if (Math.hypot(d.x - d.x0, d.y - d.y0) > 12){ d.P.pick = null; pinta(d.P); } });
+addEventListener('blur', () => { const d = soltaD(); if (d && d.on){ d.P.pick = null; pinta(d.P); } });
 document.addEventListener('pointercancel', () => { const d = soltaD(); if (d && d.on){ d.P.pick = null; pinta(d.P); } });
 document.addEventListener('contextmenu', e => { if (e.target.closest('.ph')) e.preventDefault(); });
 document.addEventListener('click', e => { const ph = e.target.closest('.ph'); if (!ph || performance.now() < supr) return; if (e.isTrusted) paraDemo(PH[ph.dataset.o]); toca(PH[ph.dataset.o], e.target); });

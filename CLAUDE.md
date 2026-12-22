@@ -100,6 +100,17 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Telão**: o palco da votação é um nó só durante a categoria (`data-k="stg"`); a troca de resposta acontece dentro dele, em `tvStopPost`. Não anime o `transform` de `.tvstp` (é ele que guarda a ampliação).
 - Atualização de pedaço (`data-r`) na Adedonha usa `morphEl`: tirar e devolver o nó à página reinicia as animações de CSS.
 
+## Pegar e soltar: juntar, separar e mover (`pg-`)
+
+Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só para o anfitrião: tocar na peça e no destino, ou arrastar. A mesa vê o resultado deslizar.
+
+- **O que muda em cada jogo está em `pgCtx()`**: `info` (nome e avatares da peça), `can` (destinos), `drop`, `sep`/`doSep`, `extra` (botões próprios), `snap`/`back` (Desfazer) e `sig`. O gesto, o rodapé (`#pgBar`), o aviso com Desfazer (`#pgMsg`) e a cópia no dedo (`.pg-gh`) são os mesmos para todos. Jogo novo: um ramo em `pgCtx` e os atributos `data-pgi` (peça: `g:` grupo, `p:` pessoa, `a:` resposta, `s:` jogador) e `data-pgt` (destino) no HTML; as classes `pg-it`, `pg-on`, `pg-dst` quem põe é `pgPaint`.
+- **Para o arraste nunca ficar preso**: a peça tem `touch-action:none` (com a rolagem do navegador ele cancela o gesto no meio) e o app decide entre rolar (dedo rápido na vertical, com embalo) e pegar (de lado, ou parado 180 ms). Nada é refeito na tela com o dedo encostado: se a peça tocada sai da página, o fim do toque se perde. `touchend` no próprio alvo, `blur` e `visibilitychange` são a reserva. Todo caminho de saída passa por `pgStop`.
+- **Toque a mais**: com a peça na mão o `#pgBar` cobre o rodapé do jogo, do mesmo tamanho, e por 0,7 s depois de soltar o botão principal não responde (`PG.hold`).
+- **Movimento**: toda mudança passa por `pgDo`, que grava `G.pgm`; nos outros aparelhos `pgPre`/`pgPost` fazem o avatar deslizar (`data-pgp`, `data-fm`, `data-dv`) e o Telão mostra a frase no subtítulo por 4,5 s. O Segue o Fluxo (`flxPost`) e o Super Senha (`ssMoveDv`) usam o próprio movimento no celular.
+- Na Adedonha, juntar divide os pontos: o número só pulsa, sem queda nem vermelho.
+- `node tests/pegar.js [jogo]` (dedo e mouse de verdade; `N`, `CEL`, `SCH`, `FOTOS=1`) falha com TOQUE, ARRASTA, ROLA, SEPARA, DESFAZ, PRESO, PASSA, FORA e AZUL; `node tests/pegar-tv.js [jogo]` confere convidado e Telão (FASE, VOA, PRESO, SUMIU, LUGAR, AVISO).
+
 ## Terminologia (mantenha igual em todos os modos)
 
 - **anfitrião** (nunca "host" na tela), **jogadores**, **a mesa** (quem está jogando), **partida** (o jogo inteiro) e **rodada**.
