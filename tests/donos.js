@@ -15,7 +15,7 @@ const DONOS = {
     tvstp tvstp-box tvsv tvsv-av tvsv-hist tvsv-hl tvsv-n tvsv-note tvsv-r tvsv-v tvsv-votes tvv tvv-av tvv-hist tvv-n tvv-stamp tvv-t tvv-votes tvv-who
     v-gold v-no v-ok v-split v-zero vbadge vbody vcap vcnt vcoin vcoin2 vdup vdust vemit vface vg vgl vgp vgrp vhalo vhit vin vmem vnear vpc vprog vpts vreel vsa vsame vspin vst vstack vstrip vsweep vtcard vtime vwho vans yn`) },
   fluxo: { nome: 'Segue o Fluxo', pref: ['flx-', 'tvf-'], antigas: l(`fish flow ghd glab gmem gp gpts groups grp sc-judge`) },
-  con: { nome: 'Conexões', pref: ['cx', 'tvcx', 'tvx-', 'tvrl', 'tvrp'], antigas: l(`fan ii mtag matched pg pip sc-cwrite sc-rev sc-roll tvr-pips k-m`) },
+  con: { nome: 'Conexões', pref: ['cx', 'tvcx', 'tvx-', 'tvrl', 'tvrp'], antigas: l(`mtag`) },
   rabisco: { nome: 'Rabisco Sem Fio', pref: ['rs', 'tvrs-'], pronto: true, antigas: [] },
 };
 const TODAS = Object.entries(DONOS);
