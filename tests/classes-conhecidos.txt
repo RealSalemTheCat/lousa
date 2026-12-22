@@ -44,7 +44,6 @@ CURTO .mine
 CURTO .mode
 CURTO .n
 CURTO .nbtn
-CURTO .new
 CURTO .no
 CURTO .off
 CURTO .ok
@@ -54,7 +53,6 @@ CURTO .ov
 CURTO .port
 CURTO .r
 CURTO .same
-CURTO .sel
 CURTO .small
 CURTO .up
 CURTO .vn
@@ -141,7 +139,6 @@ SOLTA .cxcard.cxlow .cxpc i
 SOLTA .cxcard.flat .cxpc b
 SOLTA .cxcard.flat .cxpc i
 SOLTA .cxcard.flat .cxpc small
-SOLTA .cxctl button
 SOLTA .cxdb i
 SOLTA .cxdef b
 SOLTA .cxdf b
