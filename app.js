@@ -5359,7 +5359,7 @@ function stVtCard(it, ci, res){
   // muita gente: até 6 numa linha, depois duas linhas iguais (já separadas desde o começo, para a carta não crescer no veredito); o "+5" fica embaixo de cada avatar
   const per = grp.length <= 6 ? grp.length : Math.ceil(grp.length / 2), gap = Math.max(45, Math.min(170, 700 / grp.length));
   const head = grp.length > 1
-    ? `<div class="vgrp"><span class="vstack ${pk === 'split' ? 'sp' : ''} ${pk === 'split' ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vsa ${i % per === 0 ? 'rs' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<b class="vbadge" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
+    ? `<div class="vgrp"><span class="vstack ${pk === 'split' ? 'sp' : ''} ${pk === 'split' ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vsa ${i % per === 0 ? 'adx-r1' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<b class="vbadge" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</b>` : ''}</span>` : avChip(id)).join('')}</span><span class="vsame">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
     : `<div class="vwho">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
   const line = ck ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
     : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
@@ -9402,7 +9402,7 @@ const RSD = {};
 const RS_NBC = [['vermelho','#e5484d'],['laranja','#f08a24'],['amarelo','#e7b416'],['verde','#2fa84f'],['azul','#2f7de1'],['roxo','#8b5cf6'],['rosa','#e5539b'],['turquesa','#12a594'],['marrom','#9a6b43'],['cinza','#7d8590'],['lima','#8ab81f'],['ciano','#2aa7d8']];
 const rsNbC = i => RS_NBC[((i % RS_NBC.length) + RS_NBC.length) % RS_NBC.length][1];
 const rsNbName = i => `${RS_NBC[((i % RS_NBC.length) + RS_NBC.length) % RS_NBC.length][0]}${i >= RS_NBC.length ? ' ' + (Math.floor(i / RS_NBC.length) + 1) : ''}`;
-const rsNbTag = i => `<span class="rsnb" style="--nb:${rsNbC(i)}"><i></i>Caderno ${rsNbName(i)}</span>`;
+const rsNbTag = i => `<span class="rsnb" style="--nb:${rsNbC(i)}"><i class="rsnb-i"></i>Caderno ${rsNbName(i)}</span>`;
 // cor e nome do caderno para a lombada (barra colorida à esquerda, com o nome deitado)
 const rsNbS = i => `--nb:${rsNbC(i)};--nbn:'caderno ${rsNbName(i)}'`;
 const RS_COLS = ['#1b1b1f', '#e5484d', '#2f7de1', '#2fa84f', '#f5a524'], RS_OKC = new Set([...RS_COLS, '#ffffff']);
@@ -9665,7 +9665,7 @@ function rsBanner(){
   const on = G.order.filter(gOnline), d = on.filter(id => G.done[id]).length;
   let el = document.getElementById('rsBanner'); if (!el){ el = document.createElement('div'); el.id = 'rsBanner'; board.appendChild(el); }
   const ni = rsNbOf(myId(), G.step); el.style.setProperty('--nb', rsNbC(ni));
-  const h = `<small>${G.step === 1 ? (G.shift ? 'Desenhe esta palavra' : 'Desenhe a sua palavra') : 'Desenhe este palpite'} · página ${G.step} de ${G.S}</small><b>${w ? esc(w) : 'Desenhe o que quiser'}</b><span>caderno ${rsNbName(ni)} · ${d} de ${on.length} ${d === 1 ? 'pronto' : 'prontos'}</span>`;
+  const h = `<small class="rsban-k">${G.step === 1 ? (G.shift ? 'Desenhe esta palavra' : 'Desenhe a sua palavra') : 'Desenhe este palpite'} · página ${G.step} de ${G.S}</small><b class="rsban-t">${w ? esc(w) : 'Desenhe o que quiser'}</b><span class="rsban-n">caderno ${rsNbName(ni)} · ${d} de ${on.length} ${d === 1 ? 'pronto' : 'prontos'}</span>`;
   if (el.innerHTML !== h) el.innerHTML = h;
 }
 /* um desenho recebido vira miniatura (a mesma peça das galerias da lousa) */
@@ -9720,7 +9720,7 @@ function rsHead(title, sub){
 function rsWaitHTML(){
   const dl = G.phase === 'deal', on = G.order.filter(gOnline), isOk = id => dl ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id];
   const done = on.filter(isOk), left = on.filter(id => !isOk(id));
-  return `<span class="rsw-n"><b>${done.length}</b> de ${on.length} ${done.length === 1 ? 'pronto' : 'prontos'}</span><span class="rsw-av">${left.slice(0, 6).map(id => avChip(id)).join('')}${left.length > 6 ? `<i>+${left.length - 6}</i>` : ''}</span>`;
+  return `<span class="rsw-n"><b class="rshl">${done.length}</b> de ${on.length} ${done.length === 1 ? 'pronto' : 'prontos'}</span><span class="rsw-av">${left.slice(0, 6).map(id => avChip(id)).join('')}${left.length > 6 ? `<i class="rsw-m">+${left.length - 6}</i>` : ''}</span>`;
 }
 function rsSetupHTML(){
   const host = NET.role === 'host', c = G.cfg, n = gPlayers().length, S = rsPages(Math.max(2, n), c.maxp), odd = n % 2 === 1;
@@ -9762,10 +9762,10 @@ function rsBagHTML(){
   const total = Object.values(G.bag).reduce((t, l) => t + l.length, 0), done = all.filter(id => G.bagOk[id]);
   return `${mHead('Saco preto', 'palavras de todos')}<div class="mb">
     <div class="mstate"><b>Escreva ${c.bagN} ${c.bagN === 1 ? 'palavra ou expressão' : 'palavras ou expressões'}</b><span>Coisas que dê para desenhar: um objeto, um bicho, um lugar, uma cena, um ditado. Elas vão para o saco e são sorteadas entre todos.</span></div>
-    <form class="rsbag" id="rsBagForm" autocomplete="off"><input id="rsBagIn" maxlength="40" placeholder="${mine.length < c.bagN ? 'Escreva e toque em Adicionar' : 'Saco cheio'}" ${mine.length >= c.bagN || ok ? 'disabled' : ''} enterkeyhint="done"><button type="submit" class="nbtn pri press" ${mine.length >= c.bagN || ok ? 'disabled' : ''}>Adicionar</button></form>
-    <div class="rschips" data-k="chips">${mine.map((w, i) => `<button class="rschip press" data-rs="bagdel" data-i="${i}" ${ok ? 'disabled' : ''}>${esc(w)}<span>${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.4)}</span></button>`).join('') || '<span class="rsnone">Nenhuma ainda</span>'}</div>
+    <form class="rsbag" id="rsBagForm" autocomplete="off"><input class="rsfield" id="rsBagIn" maxlength="40" placeholder="${mine.length < c.bagN ? 'Escreva e toque em Adicionar' : 'Saco cheio'}" ${mine.length >= c.bagN || ok ? 'disabled' : ''} enterkeyhint="done"><button type="submit" class="nbtn pri press" ${mine.length >= c.bagN || ok ? 'disabled' : ''}>Adicionar</button></form>
+    <div class="rschips" data-k="chips">${mine.map((w, i) => `<button class="rschip press" data-rs="bagdel" data-i="${i}" ${ok ? 'disabled' : ''}>${esc(w)}<span class="rschip-x">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.4, 'rschip-i')}</span></button>`).join('') || '<span class="rsnone">Nenhuma ainda</span>'}</div>
     <div class="f-sub">${mine.length} de ${c.bagN}${ok ? ' · pronto: esperando a mesa' : mine.length >= c.bagN ? ' · toque em Pronto' : ''}</div>
-    <div class="rsbagn"><span>${svg(RS_I.bag, 1.8)}</span><p><b>${total}</b> ${total === 1 ? 'palavra' : 'palavras'} no saco · <b>${done.length}</b> de ${all.length} ${done.length === 1 ? 'pronto' : 'prontos'}</p></div></div>
+    <div class="rsbagn"><span class="rsbagn-i">${svg(RS_I.bag, 1.8, 'rsfull')}</span><p class="rsbagn-t"><b class="rshl">${total}</b> ${total === 1 ? 'palavra' : 'palavras'} no saco · <b class="rshl">${done.length}</b> de ${all.length} ${done.length === 1 ? 'pronto' : 'prontos'}</p></div></div>
     <div class="mf">${host ? '<button class="nbtn press" data-rs="baggo">Sortear agora</button>' : ''}<button class="nbtn pri press" data-rs="bagok" ${!ok && mine.length < c.bagN ? 'disabled' : ''}>${ok ? 'Desfazer pronto' : 'Pronto'}</button></div>`;
 }
 function rsDealHTML(){
@@ -9777,14 +9777,14 @@ function rsDealHTML(){
   const prog = `<div class="rsprog" id="rsWait">${rsWaitHTML()}</div>${host ? `<button class="lnk" data-rs="dealgo" style="align-self:center;margin-top:6px">Começar sem esperar</button>` : ''}`;
   const foot = `<div class="mf"><button class="nbtn press" data-rs="swap" ${left > 0 && !d.ok ? '' : 'disabled'}>${c.swaps ? `${cards ? 'Outra carta' : 'Trocar palavra'} · ${left}` : 'Sem trocas'}</button><button class="nbtn pri press" data-rs="dealok" ${d.w || cards ? '' : 'disabled'}>${d.ok ? 'Desfazer pronto' : 'Pronto'}</button></div>`;
   if (cards){
-    const die = c.pick === 'dice' ? `<div class="rsdealc"><span class="rsdie big" data-k="d${d.roll}">${svg(RS_I.die, 1.5)}<b>${d.n}</b></span><p>Tire uma carta do jogo e procure a <b>palavra nº ${d.n}</b>.</p></div>` : `<div class="rsdealc"><p>Tire uma carta do jogo e <b>escolha uma das palavras</b>.</p></div>`;
+    const die = c.pick === 'dice' ? `<div class="rsdealc"><span class="rsdie big" data-k="d${d.roll}">${svg(RS_I.die, 1.5, 'rsdie-i')}<b class="rsdie-n">${d.n}</b></span><p class="rsdealc-t">Tire uma carta do jogo e procure a <b class="rshl">palavra nº ${d.n}</b>.</p></div>` : `<div class="rsdealc"><p class="rsdealc-t">Tire uma carta do jogo e <b class="rshl">escolha uma das palavras</b>.</p></div>`;
     return `${mHead('Sua palavra', `rodada ${G.round} de ${c.rounds}`)}<div class="mb mcenter">${die}
-      <form class="rsbag" id="rsDealForm" autocomplete="off" data-k="df${d.roll}"><input id="rsDealIn" maxlength="40" placeholder="${c.pick === 'dice' ? `Digite a palavra nº ${d.n}` : 'Digite a palavra escolhida'}" value="${esc(d.ok ? d.w : '')}" ${d.ok ? 'disabled' : ''} enterkeyhint="done"></form>
+      <form class="rsbag" id="rsDealForm" autocomplete="off" data-k="df${d.roll}"><input class="rsfield" id="rsDealIn" maxlength="40" placeholder="${c.pick === 'dice' ? `Digite a palavra nº ${d.n}` : 'Digite a palavra escolhida'}" value="${esc(d.ok ? d.w : '')}" ${d.ok ? 'disabled' : ''} enterkeyhint="done"></form>
       <div class="f-sub">${d.ok ? 'Palavra registrada. Esperando a mesa.' : 'Só você vê a carta: digite a palavra e toque em Pronto.'}</div>
       ${oddTxt}${prog}</div>${foot}`;
   }
-  const word = peek ? `<div class="rsword" data-k="w${d.roll}"><small>Sua palavra secreta</small><b>${d.w ? esc(d.w) : 'Escolha abaixo'}</b><button class="lnk" data-rs="peek">esconder</button></div>` : `<button class="rscover press" data-rs="peek"><span>${svg(RS_I.eye, 1.8)}</span><b>Toque para ver sua palavra</b><small>em sigilo: só você olha</small></button>`;
-  const opts = d.opts ? (c.pick === 'dice' && peek ? `<div class="rsdice"><span class="rsdie" data-k="d${d.roll}">${svg(RS_I.die, 1.7)}<b>${d.idx + 1}</b></span><ol class="rsopts">${d.opts.map((w, i) => `<li class="${i === d.idx ? 'on' : ''}"><i>${i + 1}</i>${esc(w)}</li>`).join('')}</ol></div>`
+  const word = peek ? `<div class="rsword" data-k="w${d.roll}"><small class="rsk">Sua palavra secreta</small><b class="rsword-t">${d.w ? esc(d.w) : 'Escolha abaixo'}</b><button class="lnk" data-rs="peek">esconder</button></div>` : `<button class="rscover press" data-rs="peek"><span class="rscover-i">${svg(RS_I.eye, 1.8, 'rsfull')}</span><b class="rscover-t">Toque para ver sua palavra</b><small class="rscover-s">em sigilo: só você olha</small></button>`;
+  const opts = d.opts ? (c.pick === 'dice' && peek ? `<div class="rsdice"><span class="rsdie" data-k="d${d.roll}">${svg(RS_I.die, 1.7, 'rsdie-i')}<b class="rsdie-n">${d.idx + 1}</b></span><ol class="rsopts">${d.opts.map((w, i) => `<li class="rsopts-l ${i === d.idx ? 'on' : ''}"><i class="rsopts-n">${i + 1}</i>${esc(w)}</li>`).join('')}</ol></div>`
     : c.pick === 'choose' && peek ? `<div class="rspick">${d.opts.map((w, i) => `<button class="rsopt press ${i === d.idx ? 'on' : ''}" data-rs="pickw" data-i="${i}" ${d.ok ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>` : '') : '';
   return `${mHead('Sua palavra', `rodada ${G.round} de ${c.rounds}`)}<div class="mb mcenter">${word}${opts}${oddTxt}${prog}</div>${foot}`;
 }
@@ -9796,8 +9796,8 @@ function rsStepHTML(){
   const prompt = s === 1 ? nb.w : (prev && prev.t) || '';
   if (done){
     const mine = nb.pg[s - 1];
-    return `${head}<div class="mb mcenter"><div class="rsdone"><span class="rsok">${svg(RS_I.check, 2.4)}</span><b>${dr ? 'Desenho entregue' : 'Palpite entregue'}</b>
-      ${dr ? rsMini(rsKey(nbi, s), 'small') : `<div class="rsguess"><b>${esc((mine && mine.t) || '')}</b></div>`}
+    return `${head}<div class="mb mcenter"><div class="rsdone"><span class="rsok">${svg(RS_I.check, 2.4, 'rsok-i')}</span><b class="rsdone-t">${dr ? 'Desenho entregue' : 'Palpite entregue'}</b>
+      ${dr ? rsMini(rsKey(nbi, s), 'small') : `<div class="rsguess"><span class="rsguess-t">${esc((mine && mine.t) || '')}</span></div>`}
       <span class="f-sub">${dr ? 'Seu desenho já seguiu para o próximo jogador.' : 'Seu palpite já seguiu para o próximo jogador.'} Aguarde a mesa terminar a página.</span></div>
       <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
       <div class="mf"><button class="nbtn press" data-rs="redo">Editar</button>${host ? '<button class="nbtn press" data-rs="skip">Seguir sem esperar</button>' : ''}</div>`;
@@ -9805,26 +9805,26 @@ function rsStepHTML(){
   if (dr) return `${head}<div class="mb mcenter"><div class="mstate"><b>Desenhe na lousa</b><span>A tela de desenho já está aberta.</span></div></div>`;
   const dk = rsKey(nbi, s - 1);
   return `${head}<div class="mb rsdraw" style="${rsNbS(nbi)}">
-    <div class="rsprompt">${rsNbTag(nbi)}<small>O que é este desenho?</small><b>${prev && prev.skip ? 'Ninguém desenhou: invente!' : 'Dê o seu palpite'}</b></div>
-    <div class="rsdw" data-k="dw">${rsMini(dk, 'wipe')}</div>
-    <form class="rsbag" id="rsGuessForm" autocomplete="off"><input id="rsGuess" maxlength="60" placeholder="Escreva o seu palpite" value="${esc(MV.rsGuessTxt && MV.rsGuessTxt.k === G.round + '.' + G.step ? MV.rsGuessTxt.v : '')}" enterkeyhint="send"></form>
+    <div class="rsprompt">${rsNbTag(nbi)}<small class="rsk">O que é este desenho?</small><b class="rsask">${prev && prev.skip ? 'Ninguém desenhou: invente!' : 'Dê o seu palpite'}</b></div>
+    <div class="rsdw" data-k="dw">${rsMini(dk, 'rsopen')}</div>
+    <form class="rsbag" id="rsGuessForm" autocomplete="off"><input class="rsfield" id="rsGuess" maxlength="60" placeholder="Escreva o seu palpite" value="${esc(MV.rsGuessTxt && MV.rsGuessTxt.k === G.round + '.' + G.step ? MV.rsGuessTxt.v : '')}" enterkeyhint="send"></form>
     <div class="rsprog" id="rsWait">${rsWaitHTML()}</div></div>
     <div class="mf"><button class="nbtn pri press" data-rs="submit">Pronto</button></div>`;
 }
 function rsCan(){ const nb = G.nb[G.ri]; return NET.role === 'host' || (G.cfg.revBy === 'owner' && !!nb && nb.o === myId()); }
 /* rótulo e conteúdo de cada cartão do caderno (desenho, palpite ou a palavra secreta) */
 function rsFaceHTML(nb, c, mini){
-  if (c === 'w') return `<div class="rscf-h">${avChip(nb.o)}<span>${esc(gName(nb.o))}</span><small>${G.cfg.wordAt === 'first' ? 'A palavra secreta é' : 'A palavra secreta era'}</small></div><div class="rscf-b word"><b>${esc(nb.w)}</b></div>`;
+  if (c === 'w') return `<div class="rscf-h">${avChip(nb.o)}<span>${esc(gName(nb.o))}</span><small class="rscf-a">${G.cfg.wordAt === 'first' ? 'A palavra secreta é' : 'A palavra secreta era'}</small></div><div class="rscf-b"><b class="rscf-w">${esc(nb.w)}</b></div>`;
   const x = nb.pg[c], dr = !!x && x.k === 'd';
-  if (!x) return `<div class="rscf-h"><span>Página ${c + 1}</span><small>em branco</small></div><div class="rscf-b"><div class="rsguess"><b><i>sem resposta</i></b></div></div>`;
-  return `<div class="rscf-h">${avChip(x.by)}<span>${esc(gName(x.by))}</span><small>${dr ? 'desenhou' : c === G.S - 1 ? 'palpite final' : 'palpitou'}</small></div>
-    <div class="rscf-b">${dr ? (x.skip ? '<div class="rsguess"><b><i>deixou em branco</i></b></div>' : rsMini(rsKey(G.ri, c + 1), mini || '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '<i>sem palpite</i>'}</b></div>`}</div>`;
+  if (!x) return `<div class="rscf-h"><span>Página ${c + 1}</span><small class="rscf-a">em branco</small></div><div class="rscf-b"><div class="rsguess"><span class="rsguess-t"><i class="rsguess-e">sem resposta</i></span></div></div>`;
+  return `<div class="rscf-h">${avChip(x.by)}<span>${esc(gName(x.by))}</span><small class="rscf-a">${dr ? 'desenhou' : c === G.S - 1 ? 'palpite final' : 'palpitou'}</small></div>
+    <div class="rscf-b">${dr ? (x.skip ? '<div class="rsguess"><span class="rsguess-t"><i class="rsguess-e">deixou em branco</i></span></div>' : rsMini(rsKey(G.ri, c + 1), mini || '')) : `<div class="rsguess"><span class="rsguess-t">${x.t ? esc(x.t) : '<i class="rsguess-e">sem palpite</i>'}</span></div>`}</div>`;
 }
 function rsPickHTML(){
   const N = G.order.length, rd = G.rdone || [], ch = rsChooser(), mine = NET.role === 'host' || ch === myId();
   return `${mHead('Quem mostra agora?', `rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`)}<div class="mb mcenter">
     <div class="rspickg" data-k="pg">${G.nb.map((nb, i) => { const done = rd.includes(i), sc = done ? rsScore(nb) : null;
-      return `<button class="rsnbk press ${done ? 'done' : ''}" style="${rsNbS(i)}" data-k="n${i}" data-rs="pick" data-i="${i}" ${mine && !done ? '' : 'disabled'}>${avChip(nb.o)}<b>${esc(gName(nb.o))}</b><small>${done ? (sc.fin ? 'voltou certa' : 'se perdeu') : 'caderno ' + rsNbName(i)}</small>${done ? `<i class="rsnbk-ok">${svg(RS_I.check, 2.4)}</i>` : ''}</button>`; }).join('')}</div>
+      return `<button class="rsnbk press ${done ? 'done' : ''}" style="${rsNbS(i)}" data-k="n${i}" data-rs="pick" data-i="${i}" ${mine && !done ? '' : 'disabled'}>${avChip(nb.o)}<b class="rsnbk-t">${esc(gName(nb.o))}</b><small class="rsnbk-s">${done ? (sc.fin ? 'voltou certa' : 'se perdeu') : 'caderno ' + rsNbName(i)}</small>${done ? `<i class="rsnbk-ok">${svg(RS_I.check, 2.4, 'rsnbk-oi')}</i>` : ''}</button>`; }).join('')}</div>
     <div class="f-sub">${mine ? 'Escolha de quem é o próximo caderno a abrir.' : `${esc(gName(ch))} escolhe o próximo caderno.`}</div></div>
     <div class="mf"><span class="mwait">${mine ? 'Toque num caderno' : 'Aguarde a escolha'}</span></div>`;
 }
@@ -9833,29 +9833,29 @@ function rsVerdictHTML(nb, can){
   const rows = nb.pg.map((x, p) => {
     if (!x) return '';
     const ok = sc.ok[p], pt = cf === 'friend'
-      ? (can ? `<button class="rsj press ${fav[x.k] === p ? 'on' : ''}" data-rs="fav" data-i="${p}">${svg(RS_I.star, 1.9)}<span>${fav[x.k] === p ? '+1' : 'favorito'}</span></button>` : fav[x.k] === p ? `<span class="rspt on">+1</span>` : '')
+      ? (can ? `<button class="rsj press ${fav[x.k] === p ? 'on' : ''}" data-rs="fav" data-i="${p}">${svg(RS_I.star, 1.9, 'rsj-i')}<span>${fav[x.k] === p ? '+1' : 'favorito'}</span></button>` : fav[x.k] === p ? `<span class="rspt on">+1</span>` : '')
       : (can ? `<button class="rsj press ${ok ? 'on' : ''}" data-rs="judge" data-i="${p}" aria-label="${ok ? 'tirar o ponto' : 'dar o ponto'}">${ok ? '+1' : '0'}</button>` : `<span class="rspt ${ok ? 'on' : ''}">${ok ? '+1' : '0'}</span>`);
-    return `<div class="rsv ${ok ? 'on' : ''}" data-k="v${p}">${avChip(x.by)}<span class="rsv-t"><b>${esc(gName(x.by))}</b> <em>${x.k === 'd' ? (x.skip ? 'deixou em branco' : 'desenhou') : x.t ? `palpitou “${esc(x.t)}”` : 'sem palpite'}</em>${sc.why[p] ? `<small>${esc(sc.why[p])}</small>` : ''}</span>${pt}</div>`; }).join('');
-  const own = cf === 'none' ? '' : `<div class="rsv own ${sc.fin ? 'on' : ''}" data-k="vo">${avChip(nb.o)}<span class="rsv-t"><b>${esc(gName(nb.o))}</b> <em>dono do caderno</em><small>${esc(sc.why.o)}</small></span>${can ? `<button class="rsj press ${sc.fin ? 'on' : ''}" data-rs="judge" data-i="o">${sc.fin ? '+1' : '0'}</button>` : `<span class="rspt ${sc.fin ? 'on' : ''}">${sc.fin ? '+1' : '0'}</span>`}</div>`;
+    return `<div class="rsv ${ok ? 'on' : ''}" data-k="v${p}">${avChip(x.by)}<span class="rsv-t"><b>${esc(gName(x.by))}</b> <em class="rsv-a">${x.k === 'd' ? (x.skip ? 'deixou em branco' : 'desenhou') : x.t ? `palpitou “${esc(x.t)}”` : 'sem palpite'}</em>${sc.why[p] ? `<small class="rsv-w">${esc(sc.why[p])}</small>` : ''}</span>${pt}</div>`; }).join('');
+  const own = cf === 'none' ? '' : `<div class="rsv own ${sc.fin ? 'on' : ''}" data-k="vo">${avChip(nb.o)}<span class="rsv-t"><b>${esc(gName(nb.o))}</b> <em class="rsv-a">dono do caderno</em><small class="rsv-w">${esc(sc.why.o)}</small></span>${can ? `<button class="rsj press ${sc.fin ? 'on' : ''}" data-rs="judge" data-i="o">${sc.fin ? '+1' : '0'}</button>` : `<span class="rspt ${sc.fin ? 'on' : ''}">${sc.fin ? '+1' : '0'}</span>`}</div>`;
   const tot = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
   return `<div class="rsverd ${sc.fin ? 'ok' : 'bad'}" data-k="verd"><div class="rsh">${sc.fin ? 'A palavra secreta voltou certa!' : 'A palavra secreta se perdeu no caminho'}</div>
-    <p><b>${esc(nb.w)}</b> virou <b>${esc(lastT || '…')}</b></p>
-    ${cf === 'none' ? '' : `<div class="rsvh"><b>${can ? 'Conferir os pontos' : 'Pontos do caderno'}</b><small>${can ? (cf === 'friend' ? 'toque na estrela dos favoritos' : 'toque no ponto para dar ou tirar') : ''}</small></div>
+    <p class="rsverd-t"><b class="rshl">${esc(nb.w)}</b> virou <b class="rshl">${esc(lastT || '…')}</b></p>
+    ${cf === 'none' ? '' : `<div class="rsvh"><b class="rsvh-t">${can ? 'Conferir os pontos' : 'Pontos do caderno'}</b><small class="rsvh-s">${can ? (cf === 'friend' ? 'toque na estrela dos favoritos' : 'toque no ponto para dar ou tirar') : ''}</small></div>
     <div class="rsvl">${rows}${own}</div>
-    <div class="rspr">${tot.map(([id, v]) => `<span>${avChip(id)}<em>${esc(gName(id))}</em><b>+${v}</b></span>`).join('') || '<em class="rsnone">Ninguém pontuou neste caderno</em>'}</div>`}</div>`;
+    <div class="rspr">${tot.map(([id, v]) => `<span class="rspr-p">${avChip(id)}<em class="rspr-n">${esc(gName(id))}</em><b class="rspr-v">+${v}</b></span>`).join('') || '<em class="rsnone rspr-n">Ninguém pontuou neste caderno</em>'}</div>`}</div>`;
 }
 function rsRevHTML(){
   if (G.ri < 0) return rsPickHTML();
   const N = G.order.length, S = G.S, T = S + 1, rp = G.rp, nb = G.nb[G.ri], own = esc(gName(nb.o)), can = rsCan(), seq = rsSeq(), rd = G.rdone || [];
   const cur = rp >= 1 && rp <= T ? seq[rp - 1] : null;
   const left = N - rd.length - 1;
-  const strip = `<div class="rsstrip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''} ${c === 'w' ? 'wd' : ''}"></i>`).join('')}</div>`;
+  const strip = `<div class="rsstrip" data-k="strip">${seq.map((c, i) => `<i class="rsstrip-i ${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''} ${c === 'w' ? 'wd' : ''}"></i>`).join('')}</div>`;
   let stage;
-  if (rp === 0) stage = `<div class="rscard back" data-k="card" data-cid="${G.ri}.0"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${own}</b><small>${rsNbTag(G.ri)} · ${S} ${S === 1 ? 'página' : 'páginas'} para descobrir</small></div>`;
+  if (rp === 0) stage = `<div class="rscard back" data-k="card" data-cid="${G.ri}.0"><span class="rsbk-i">${svg(RS_ICON, 1.6, 'rsfull')}</span><b class="rsbk-t">Caderno de ${own}</b><small class="rsbk-s">${rsNbTag(G.ri)} · ${S} ${S === 1 ? 'página' : 'páginas'} para descobrir</small></div>`;
   else if (rp <= T) stage = `<div class="rscard ${cur === 'w' ? 'wd' : nb.pg[cur] && nb.pg[cur].k === 'd' ? 'dr' : 'gs'}" data-k="card" data-cid="${G.ri}.${rp}">${rsFaceHTML(nb, cur)}</div>`;
   else stage = rsVerdictHTML(nb, can);
   const trail = rp >= 2 && rp <= T ? `<div class="rstrail" data-k="trail">${seq.slice(0, rp - 1).map((c, i) => { const x = c === 'w' ? null : nb.pg[c];
-    return `<div class="rstr ${c === 'w' ? 'wd' : ''}" data-k="t${i}">${c === 'w' ? `<span>${esc(nb.w)}</span>` : x && x.k === 'd' ? (x.skip ? '<span><i>em branco</i></span>' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : `<span>${x && x.t ? esc(x.t) : '<i>sem palpite</i>'}</span>`}</div>`; }).join('')}</div>` : '';
+    return `<div class="rstr ${c === 'w' ? 'wd' : ''}" data-k="t${i}">${c === 'w' ? `<span class="rstr-t">${esc(nb.w)}</span>` : x && x.k === 'd' ? (x.skip ? '<span class="rstr-t"><i class="rstr-e">em branco</i></span>' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : `<span class="rstr-t">${x && x.t ? esc(x.t) : '<i class="rstr-e">sem palpite</i>'}</span>`}</div>`; }).join('')}</div>` : '';
   const label = rp === 0 ? 'Virar o primeiro cartão' : rp < T ? 'Virar o próximo cartão' : rp === T ? (G.cfg.score === 'none' ? 'Concluir o caderno' : 'Conferir os pontos') : left <= 0 ? 'Ver o placar' : 'Próximo caderno';
   return `${mHead(`Caderno de ${own}`, `${rd.length + 1} de ${N} · rodada ${G.round}`)}<div class="mb rsrev" style="${rsNbS(G.ri)}">${rp <= T ? strip : ''}<div class="rsstage ${rp > T ? 'vd' : ''}" data-k="stage">${stage}</div>${trail}</div>
     <div class="mf">${can ? `${rp > 0 ? '<button class="nbtn press" data-rs="back">Voltar</button>' : ''}<button class="nbtn pri press" data-rs="next">${label}</button>` : `<span class="mwait">${rsCan() ? '' : `${G.cfg.revBy === 'owner' ? own : 'O anfitrião'} ${rp > T ? 'confere os pontos' : 'está virando os cartões'}`}</span>`}</div>`;
@@ -9865,7 +9865,7 @@ function rsRecapHTML(){
   const fh = (G.fh || []).filter(x => x.r === G.round);
   return `${mHead('Fim da rodada', `rodada ${G.round} de ${G.cfg.rounds}`)}<div class="mb mcenter">
     ${G.cfg.score === 'none' ? '' : `<div class="stab" style="width:100%;max-width:420px">${ids.map((id, i) => `<div class="srow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}" style="--d:${i * 70}ms"><span class="pos">${i + 1}</span>${avChip(id)}<span class="sn">${esc(gName(id))}</span>${(G.rgain || {})[id] ? `<i class="fgot" style="--d:${500 + i * 70}ms">+${G.rgain[id]}</i>` : ''}<b class="st">${G.totals[id] || 0}</b></div>`).join('')}</div>`}
-    <div class="rsrec">${fh.map((x, i) => `<div class="${x.ok ? 'ok' : ''}" style="--d:${i * 60}ms">${avChip(x.o)}<span><b>${esc(x.w)}</b> → ${x.f ? esc(x.f) : '<i>sem palpite</i>'}</span></div>`).join('')}</div></div>
+    <div class="rsrec">${fh.map((x, i) => `<div class="rsrec-l ${x.ok ? 'ok' : ''}" style="--d:${i * 60}ms">${avChip(x.o)}<span><b class="rshl">${esc(x.w)}</b> → ${x.f ? esc(x.f) : '<i>sem palpite</i>'}</span></div>`).join('')}</div></div>
     <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-rs="round">${last ? 'Ver o resultado' : `Rodada ${G.round + 1}`}</button>` : `<span class="mwait">${last ? 'O anfitrião mostra o resultado' : 'O anfitrião começa a próxima rodada'}</span>`}</div>`;
 }
 function rsEndHTML(){
@@ -10036,7 +10036,7 @@ function tvRabiscoScene(){
   if (ph === 'setup') return tvLounge('rabisco');
   if (ph === 'bag'){
     const all = gPlayers().map(r => r.id), total = Object.values(G.bag || {}).reduce((t, l) => t + l.length, 0), want = all.length * G.cfg.bagN;
-    return {k:'rsbag', t:'Saco preto', s:'cada um coloca as suas palavras', cls:'sc-write', h:`<div class="tvrs-bag" data-k="bag"><span class="tvrs-bagi">${svg(RS_I.bag, 1.4)}</span><b data-flash>${total}</b><small>de ${want} palavras no saco</small></div>
+    return {k:'rsbag', t:'Saco preto', s:'cada um coloca as suas palavras', cls:'sc-write', h:`<div class="tvrs-bag" data-k="bag"><span class="tvrs-bagi">${svg(RS_I.bag, 1.4, 'rsfull')}</span><span class="tvrs-bag-n" data-flash>${total}</span><small class="tvrs-bag-s">de ${want} palavras no saco</small></div>
       ${tvPriv() ? tvAnon(all.length, all.filter(id => (G.bagOk || {})[id]).length) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(all.length)}">${all.map((id, i) => { const ok = (G.bagOk || {})[id] && !tvPriv(), k = (G.bag[id] || []).length;
       return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}${tvSaySlot(id, ok ? 'pronto!' : tvPriv() ? 'pensando…' : `${k} de ${G.cfg.bagN}`)}</div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
@@ -10046,52 +10046,52 @@ function tvRabiscoScene(){
     return {k:'rs' + ph + G.round + '.' + (G.step || 0), t: isDeal ? `Rodada ${G.round}` : dr ? 'Desenhem!' : 'Adivinhem!', s: isDeal ? (G.cfg.src === 'cards' ? 'cada um tira uma carta e digita a palavra' : 'cada um olha a sua palavra em segredo') : `página ${G.step} de ${G.S}`, cls:'sc-write', h:`
       <div class="tvw-top" data-k="top" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${cnt}</b><span>de ${ids.length} ${cnt === 1 ? 'pronto' : 'prontos'}</span></div></div>
       ${isDeal ? '' : `<div class="tvrs-steps" data-k="steps" data-list>${Array.from({length: G.S}, (_, i) => { const n = i + 1, dw = n % 2 === 1;
-        return `<span class="${n < G.step ? 'past' : n === G.step ? 'cur' : ''}" data-k="s${n}" style="--i:${i}">${svg(dw ? TV_I.pen : TV_I.ask, 2)}</span>`; }).join('<i></i>')}</div>`}
+        return `<span class="tvrs-st ${n < G.step ? 'past' : n === G.step ? 'cur' : ''}" data-k="s${n}" style="--i:${i}">${svg(dw ? TV_I.pen : TV_I.ask, 2, 'tvrs-sti')}</span>`; }).join('<i class="tvrs-stl"></i>')}</div>`}
       ${tvPriv() ? tvAnon(ids.length, ids.filter(dn).length) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(ids.length)}">${ids.map((id, i) => { const ok = dn(id) && !tvPriv();
         return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}${tvSaySlot(id, ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…')}</div><b class="tvw-nm" data-k="n">${tvNm(id)}</b>${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
   if (ph === 'reveal'){
     const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];
     if (G.ri < 0){
-      return {k:'rspick' + G.round + '.' + rd.length, t:'Quem mostra agora?', s:`rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`, cls:'sc-rsrev', snd:'whoosh', h:`
+      return {k:'rspick' + G.round + '.' + rd.length, t:'Quem mostra agora?', s:`rodada ${G.round} · ${rd.length} de ${N} ${rd.length === 1 ? 'caderno aberto' : 'cadernos abertos'}`, cls:'tvrs-rev', snd:'whoosh', h:`
       <div class="tvrs-pick" data-k="pg" data-list style="--n:${N};--ps:${N <= 6 ? 1 : N <= 9 ? .86 : N <= 12 ? .74 : .64}">${G.nb.map((nb, i) => { const done = rd.includes(i);
-        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list style="${rsNbS(i)}">${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
+        return `<div class="tvrs-nb ${done ? 'done' : ''}" data-k="n${i}" data-list style="${rsNbS(i)}">${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small class="tvrs-nb-s">${done ? (rsScore(nb).fin ? 'voltou certa' : 'se perdeu') : 'caderno fechado'}</small></div>`; }).join('')}</div>`};
     }
     const nb = G.nb[G.ri], rp = G.rp, seq = rsSeq(), sc = rp > T ? rsScore(nb) : null, cf = G.cfg.score, lastT = nb.pg[S - 1] ? nb.pg[S - 1].t : '';
     const nbc = rsNbS(G.ri), lastIdx = seq.length - 1;
     // o que cada passo é: autor, ação, rótulo do passo
     const info = c => { if (c === 'w') return {by: nb.o, act: G.cfg.wordAt === 'first' ? 'a palavra secreta é' : 'a palavra secreta era', ic: RS_ICON, step: 'Palavra secreta', n: ''};
       const x = nb.pg[c] || {}, d = x.k === 'd'; return {by: x.by || nb.o, act: d ? 'desenhou' : c === S - 1 ? 'palpite final' : 'palpitou', ic: d ? TV_I.pen : TV_I.ask, step: `Página ${c + 1} de ${S}`, n: c + 1, d, x}; };
-    const body = c => { if (c === 'w') return `<div class="rsguess word"><b>${esc(nb.w)}</b></div>`;
-      const x = nb.pg[c]; if (!x) return '<div class="rsguess"><b>…</b></div>';
-      return x.k === 'd' ? (x.skip ? '<div class="rsguess"><b>…</b></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><b>${x.t ? esc(x.t) : '…'}</b></div>`; };
+    const body = c => { if (c === 'w') return `<div class="rsguess word"><span class="rsguess-t">${esc(nb.w)}</span></div>`;
+      const x = nb.pg[c]; if (!x) return '<div class="rsguess"><span class="rsguess-t">…</span></div>';
+      return x.k === 'd' ? (x.skip ? '<div class="rsguess"><span class="rsguess-t">…</span></div>' : rsMini(rsKey(G.ri, c + 1), '')) : `<div class="rsguess"><span class="rsguess-t">${x.t ? esc(x.t) : '…'}</span></div>`; };
     let main, who;
     if (rp === 0){
-      main = `<div class="tvrs-card back new" data-k="c0" style="${nbc}"><span class="rsbk-i">${svg(RS_ICON, 1.6)}</span><b>Caderno de ${tvNm(nb.o)}</b><small>${S} páginas para descobrir</small></div>`;
-      who = `${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
+      main = `<div class="tvrs-card back new" data-k="c0" style="${nbc}"><span class="rsbk-i">${svg(RS_ICON, 1.6, 'rsfull')}</span><span class="tvrs-bk-t">Caderno de ${tvNm(nb.o)}</span><small class="tvrs-bk-s">${S} páginas para descobrir</small></div>`;
+      who = `${tvAv(nb.o, 'xl')}<span class="tvrs-who-n">${tvNm(nb.o)}</span><small class="tvrs-who-a">dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
     } else if (rp <= T){
       const c = seq[rp - 1], f = info(c), dr = f.d && f.x && !f.x.skip;
       main = `<div class="tvrs-card new ${c === 'w' ? 'wd' : ''} ${dr ? 'dr' : ''}" data-k="c${rp}" style="${nbc}">${body(c)}</div>`;
-      who = `${tvAv(f.by, 'xl')}<b>${tvNm(f.by)}</b><small><i>${svg(f.ic, 2)}</i>${f.act}</small><span class="tvrs-stp">${f.step}</span>`;
+      who = `${tvAv(f.by, 'xl')}<span class="tvrs-who-n">${tvNm(f.by)}</span><small class="tvrs-who-a"><i class="tvrs-who-i">${svg(f.ic, 2, 'rsfull')}</i>${f.act}</small><span class="tvrs-stp">${f.step}</span>`;
     } else {
       // resultado (escolha A): a folha do caderno com a palavra secreta e o palpite final; um carimbo bate em cima e os pontos pulam um a um
       const lb = (nb.pg[S - 1] || {}).by, pl = Object.entries(sc.pts).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
       const wf = Math.min(tvNf(nb.w, 8), tvNf(lastT || 'sem palpite', 8)); // as duas palavras no mesmo tamanho; palavra longa diminui, nunca quebra no meio
       main = `<div class="tvrs-sheet ${sc.fin ? 'ok' : 'bad'}" data-k="res${sc.fin ? 1 : 0}" style="${nbc};--wf:${wf}" data-snd="flip">
-        <div class="tvrs-pair"><div><span class="tvrs-k">Palavra secreta</span><b class="tvrs-w">${esc(nb.w)}</b><span class="tvrs-by">${tvAv(nb.o)}${tvNm(nb.o)}</span></div>
-        <span class="tvrs-arr">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.4)}</span>
-        <div class="tvrs-fin"><span class="tvrs-k">Palpite final</span><b class="tvrs-w">${lastT ? esc(lastT) : 'sem palpite'}</b><span class="tvrs-by">${lb ? tvNm(lb) + tvAv(lb) : ''}</span></div></div>
-        ${cf === 'none' ? '' : `<div class="tvrs-foot"><span class="tvrs-k">${sc.fin ? 'Pontos' : 'Quem pontuou'}</span><div class="tvrs-pts ${pl.length > 8 ? 'many' : ''}" data-k="pts" data-list>${pl.map(([id, v], i) => `<span data-k="p${esc(id)}" style="--i:${i}">${tvAv(id)}<b>+${v}</b></span>`).join('') || '<em data-k="none">ninguém pontuou</em>'}</div></div>`}
-        <i class="tvrs-ring"></i><b class="tvrs-stamp">${sc.fin ? 'Voltou certa!' : 'Se perdeu!'}</b></div>`;
-      who = `${tvAv(nb.o, 'xl')}<b>${tvNm(nb.o)}</b><small>dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
+        <div class="tvrs-pair"><div class="tvrs-col"><span class="tvrs-k">Palavra secreta</span><span class="tvrs-w">${esc(nb.w)}</span><span class="tvrs-by">${tvAv(nb.o)}${tvNm(nb.o)}</span></div>
+        <span class="tvrs-arr">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.4, 'tvrs-arr-i')}</span>
+        <div class="tvrs-col tvrs-fin"><span class="tvrs-k">Palpite final</span><span class="tvrs-w">${lastT ? esc(lastT) : 'sem palpite'}</span><span class="tvrs-by">${lb ? tvNm(lb) + tvAv(lb) : ''}</span></div></div>
+        ${cf === 'none' ? '' : `<div class="tvrs-foot"><span class="tvrs-k">${sc.fin ? 'Pontos' : 'Quem pontuou'}</span><div class="tvrs-pts ${pl.length > 8 ? 'many' : ''}" data-k="pts" data-list>${pl.map(([id, v], i) => `<span class="tvrs-p" data-k="p${esc(id)}" style="--i:${i}">${tvAv(id)}<span class="tvrs-pv">+${v}</span></span>`).join('') || '<em class="tvrs-p0" data-k="none">ninguém pontuou</em>'}</div></div>`}
+        <i class="tvrs-ring"></i><span class="tvrs-stamp">${sc.fin ? 'Voltou certa!' : 'Se perdeu!'}</span></div>`;
+      who = `${tvAv(nb.o, 'xl')}<span class="tvrs-who-n">${tvNm(nb.o)}</span><small class="tvrs-who-a">dono do caderno</small><span class="tvrs-stp">${rsNbTag(G.ri)}</span>`;
     }
     // lista à direita: o que já passou, o mais novo em cima
     const shown = rp > T ? seq.length : Math.max(0, rp - 1);
     const rows = seq.slice(0, shown).map((c, i) => { const f = info(c), x = f.x;
       const ct = c === 'w' ? esc(nb.w) : x && x.k === 'd' ? (x.skip ? '…' : rsMini(rsKey(G.ri, c + 1), 'tiny')) : esc((x && x.t) || '…');
-      return `<div class="tvrs-r ${c === 'w' ? 'wd' : ''}" data-k="r${i}" data-list><i class="tvrs-n">${c === 'w' ? svg(RS_ICON, 2) : f.n}</i>${tvAv(f.by)}<span class="tvrs-rn">${tvNm(f.by)}<small>${f.act}</small></span><span class="tvrs-ct ${x && x.k === 'd' ? 'dw' : ''}">${ct}</span></div>`; }).reverse().join('');
-    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'sc-rsrev rsw', snd:'whoosh', post: tvRsSheetSnd, h:`
-      <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
+      return `<div class="tvrs-r ${c === 'w' ? 'wd' : ''}" data-k="r${i}" data-list><i class="tvrs-n">${c === 'w' ? svg(RS_ICON, 2, 'tvrs-ni') : f.n}</i>${tvAv(f.by)}<span class="tvrs-rn">${tvNm(f.by)}<small class="tvrs-ra">${f.act}</small></span><span class="tvrs-ct ${x && x.k === 'd' ? 'dw' : ''}">${ct}</span></div>`; }).reverse().join('');
+    return {k:'rsrev' + G.round + '.' + G.ri, t:`Caderno de ${esc(gName(nb.o))}`, s:`${rd.length + 1} de ${N} · rodada ${G.round} · ${rsNbName(G.ri)}`, cls:'tvrs-rev rsw', snd:'whoosh', post: tvRsSheetSnd, h:`
+      <div class="tvrs-strip" data-k="strip">${seq.map((c, i) => `<i class="tvrs-strip-i ${i < rp ? 'on' : ''} ${i === rp - 1 ? 'cur' : ''}"></i>`).join('')}</div>
       <div class="tvrs-lay" data-k="lay" data-box>
         <div class="tvrs-who" data-k="who${rp}" style="${nbc}">${who}</div>
         <div class="tvrs-stage" data-k="stage">${main}</div>
@@ -10111,7 +10111,7 @@ function tvRabiscoScene(){
 // som do resultado do caderno: o carimbo bate (~1,3 s depois da folha) e cada ponto estala ao pular
 function tvRsSheetSnd(root){ const sh = root.querySelector('.tvrs-sheet'); if (!sh || sh._snd) return; sh._snd = 1;
   setTimeout(() => tvSnd(sh.classList.contains('ok') ? 'chord' : 'sad'), 1300);
-  sh.querySelectorAll('.tvrs-pts > span').forEach((x, i) => setTimeout(() => tvSnd('pop'), 1800 + i * 160)); }
+  sh.querySelectorAll('.tvrs-p').forEach((x, i) => setTimeout(() => tvSnd('pop'), 1800 + i * 160)); }
 /* ---------- histórico da partida e resumo de cada jogador ---------- */
 const nameList = ids => ids.map(id => gName(id)).join(', ').replace(/, ([^,]*)$/, ' e $1');
 /* =====================================================================
