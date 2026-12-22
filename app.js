@@ -2467,7 +2467,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 165')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 166')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8218,8 +8218,9 @@ const nlog = (...a) => { const d = new Date(); NLOG.push([d.toTimeString().slice
   clearTimeout(nlogT); nlogT = setTimeout(() => { try{ sessionStorage.setItem('lousa.nlog', JSON.stringify(NLOG)); }catch(_){} }, 400); };
 /* servidores de encontro, na ordem que a biblioteca sorteia pelo APP_ID. É a mesma em todo aparelho, e precisa ser:
    dois celulares só se acham se tiverem um servidor em comum. Os RELAY_N primeiros são os usados (até a v144 eram 6); os outros, reserva medida no teste */
-const RELAYS = ['nostr.liberty.fans', 'relay.guggero.org', 'relay.nostr.net', 'relay.masize.com', 'relay.ditto.pub', 'yabu.me',
-  'no.str.cr', 'relay.nostrhub.fr', 'nostr.overmind.lol', 'nostr.data.haus', 'relay.primal.net', 'relay.mostro.network', 'soloco.nl', 'relay.fundstr.me',
+// mostro e fundstr no lugar de guggero e masize, que não responderam em nenhum teste e viraram reserva
+const RELAYS = ['nostr.liberty.fans', 'relay.mostro.network', 'relay.nostr.net', 'relay.fundstr.me', 'relay.ditto.pub', 'yabu.me',
+  'no.str.cr', 'relay.nostrhub.fr', 'nostr.overmind.lol', 'nostr.data.haus', 'relay.primal.net', 'relay.guggero.org', 'soloco.nl', 'relay.masize.com',
   'relay.dwadziesciajeden.pl', 'nostr.sathoarder.com', 'relay.minibolt.info', 'nostr-pub.wellorder.net', 'relay.nostr.com', 'nostr-01.yakihonne.com'].map(h => 'wss://' + h);
 const RELAY_N = 10;
 function relayCfg(){
@@ -8232,7 +8233,7 @@ function relayCfg(){
    Encontro = servidores que apresentam os celulares; ponte = servidores que levam a partida quando a ligação direta
    não fecha; direta = STUN (o endereço visto da internet) e uma ligação do aparelho com ele mesmo. Nenhum endereço IP é mostrado ou copiado */
 const NT = {on:false, run:0, t:0, rel:null, br:null, ice:null, loop:null, relX:null, brX:null};
-const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt'];
+const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.connectmq.com:8084/mqtt'];
 const ntHost = u => u.replace(/^wss?:\/\//, '').replace(/\/.*$/, '');
 /* um servidor de encontro só vale se aceitar uma consulta e responder, não basta abrir a conexão */
 function ntRelay(u){
@@ -8300,14 +8301,18 @@ async function ntRun(){
   NT.on = false; ntDraw(); nlog('net-test', ntVerdict().k);
 }
 const ntOk = l => (l || []).filter(x => x.ok), ntMed = (l, k) => { const v = ntOk(l).map(x => x[k || 'ms']).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 0; };
+/* DNS privado com bloqueio de anúncios (NextDNS, AdGuard) barra servidores da ponte: foi a causa no celular do dono */
+const NT_DNS = 'DNS privado, VPN ou bloqueador de anúncios pode ser a causa: desligue e teste de novo.';
 function ntVerdict(){
   if (navigator.onLine === false) return {k:'off', c:'bad', t:'Sem internet neste celular', d:'Ligue o Wi-Fi ou os dados e teste de novo.'};
   if (!NT.rel || !NT.br || !NT.ice || !NT.loop) return {k:'run', c:'', t:'Testando…', d:'Leva até 10 segundos.'};
   const R = ntOk(NT.rel).length, B = ntOk(NT.br).length, dir = NT.ice.pub && !NT.ice.vary && NT.loop.ok;
-  if (!R && !B) return {k:'none', c:'bad', t:'Esta rede bloqueia a sala', d:'Troque o Wi-Fi pelos dados do celular, ou o contrário.'};
+  if (!R && !B) return {k:'none', c:'bad', t:'Esta rede bloqueia a sala', d:'Troque o Wi-Fi pelos dados do celular, ou o contrário. ' + NT_DNS};
   if (!R) return {k:'bridge-only', c:'mid', t:'Só entra pela ponte', d:'Esta rede não alcança os servidores de encontro. Funciona, com um pouco mais de atraso.'};
-  if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.' + (ntOk(NT.brX).length ? ' Um servidor extra da ponte respondeu, mas o jogo ainda não o usa.' : '')};
+  if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.' + (ntOk(NT.brX).length ? ' Um servidor extra da ponte respondeu, mas o jogo ainda não o usa.' : '') + ' ' + NT_DNS};
   if (!dir) return {k:'hard-direct', c:'mid', t:'Ligação direta difícil', d:'Com alguns celulares ela não fecha, e a sala usa a ponte.'};
+  // um só de um tipo ainda joga, mas se ele cair não sobra outro
+  if ((B === 1 && NT.br.length > 1) || (R === 1 && NT.rel.length > 1)) return {k:'thin', c:'ok', t:'Dá para jogar, com pouca folga', d:`Só um servidor ${B === 1 ? 'da ponte' : 'de encontro'} respondeu. ${NT_DNS}`};
   return {k:'ok', c:'ok', t:'Rede boa para jogar', d:'Todos os caminhos respondem.'};
 }
 function ntRows(){

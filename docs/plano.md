@@ -33,8 +33,16 @@ Passos, em ordem:
    aponta para o caminho entre aquele celular e eles (rede, DNS, bloqueador ou navegador), e o teste antigo não separava recusa de silêncio.
    **Feito na v157**: o teste diz como cada ponte falhou e quantas vezes tentou, o registro anota a ponte que não abre (`mq-fail`) e quantas
    estão abertas na sala, o aviso conta quando só um servidor extra responde, e o registro copiado não leva mais a chave da sala nem a partida.
-   O dono aprovou o quarto servidor da ponte (`broker-cn`, somado aos três). Falta: repetir o teste no mesmo celular com outra rede e outro navegador,
-   e só trocar servidor de encontro depois do resultado de outro celular.
+   O dono aprovou o quarto servidor da ponte (`broker-cn`, somado aos três).
+   **Causa achada (dez/2026, v162, mesmo celular)**: o DNS privado do dono (NextDNS, bloqueio de anúncios) barra `broker.emqx.io` e
+   `broker.hivemq.com` ("não conectou"); desligado, os dois respondem. O `broker-cn` passa nos dois casos. `test.mosquitto.org` falhou
+   ("sem resposta") nos três testes, com e sem o DNS: não é o bloqueio; pode ser o servidor ou o Firefox. No encontro, `relay.guggero.org`
+   e `relay.masize.com` também falharam nos três; `mostro.network`, `fundstr.me`, `soloco.nl` e `minibolt.info` (reservas) responderam nos três.
+   **Feito**: com um só servidor de um tipo o resultado vira "Dá para jogar, com pouca folga", e os avisos de falha citam DNS privado, VPN e bloqueador.
+   **Feito, com o ok do dono**: `mostro.network` e `fundstr.me` entraram no lugar dos dois de encontro que falharam (agora reserva; os outros
+   oito seguem iguais, então versão antiga e nova se acham, conferido em `rede.js versoes`). O mosquitto fica; `broker.connectmq.com` é só medido
+   no teste de rede. Falta: ver se ele responde nos celulares antes de propor a troca, e o teste da amiga (perguntar se usa DNS privado, VPN ou
+   bloqueador e, se usar, testar com e sem).
 5. **Servidor TURN** (retransmissão do WebRTC): resolve de vez os pares que não fecham, sem a demora da ponte.
    Precisa de conta num serviço com plano gratuito (decisão do dono: qual serviço e onde guardar a chave).
 6. (O modo `passive` do Trystero serviria, mas o anfitrião só se anuncia a cada 60 s depois do começo: quem entra esperaria até
