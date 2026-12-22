@@ -1,19 +1,19 @@
 # Conflitos de CSS que já existiam quando a conferência nasceu (tests/classes.js). A lista só diminui: resolveu, saiu.
 # Refaça com GRAVA=1 node tests/classes.js, nunca à mão para acrescentar.
 AVATAR COMPONENTE .mav display flex (base inline-grid) em rspr-p > span.mav
-AVATAR DESCENTRADO svg #,# px num avatar de # em ok > span.tv-av
 AVATAR DESCENTRADO svg #,# px num avatar de # em rspr-p > span.mav
+AVATAR DESCENTRADO svg #,# px num avatar de # em tvst-h.ok > span.tv-av
 AVATAR DESCENTRADO txt #,# px num avatar de # em rspr-p > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em aw-av > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em cer-row > span.mav
-AVATAR PROPORÇÃO svg # num avatar de # em ctop > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em cfr-top > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em cxfan > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em cxfan.c > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em cxfan.gold > span.mav
-AVATAR PROPORÇÃO svg # num avatar de # em ok > span.tv-av
 AVATAR PROPORÇÃO svg # num avatar de # em pv-wb.press > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em rsnbk.press > span.mav
-AVATAR PROPORÇÃO svg # num avatar de # em sfx-who > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em stp-who > span.mav
+AVATAR PROPORÇÃO svg # num avatar de # em tvst-h.ok > span.tv-av
 AVATAR PROPORÇÃO txt # num avatar de # em  > span.tv-av
 AVATAR PROPORÇÃO txt # num avatar de # em flx-a > span.tv-av
 AVATAR PROPORÇÃO txt # num avatar de # em flx-chip > span.tv-av
@@ -66,45 +66,28 @@ DUPLA .hostb { font-size }
 DUPLA .hostb { margin-left }
 DUPLA .lg-rules { padding }
 DUPLA .lobby { z-index }
-DUPLA .sc-vote (layout)
-DUPLA .sc-vote { gap }
 DUPLA .tv-rxn { gap }
 DUPLA .tv-rxn { padding }
-DUPLA .tvstp { position }
 DUPLA .youb { font-size }
 DUPLA .youb { margin-left }
-PEGA #tv b → .dfly
 PEGA #tv b → .flx-nb
 PEGA #tv b → .flx-w
 PEGA #tv b → .ss-fit
 PEGA #tv b → .ss-wn
-PEGA #tv b → .tvc-p
-PEGA #tv b → .tvc-t
 PEGA #tv b → .tvf-gl
-PEGA #tv b → .tvr-n
-PEGA #tv b → .vbadge
 PEGA .mrow > span:first-child → .ss-cath
 PEGA .mrow b → .ss-num
 PEGA .nbtn svg → .ico
 PEGA .ss-li > i svg → .ico
 PEGA .ss-tvm .ss-li > i svg → .ico
 PEGA .tvk-v svg → .ico
-PEGA .tvsv-hist span → .tv-av
 SOLTA .adx-bk .mav svg
-SOLTA .cadj button
 SOLTA .cat .vt svg
-SOLTA .cban b
-SOLTA .cban span
-SOLTA .cban svg
 SOLTA .cer-av .ss-tav .mav svg
 SOLTA .cideas button
 SOLTA .cideas button:active
-SOLTA .cpts button
-SOLTA .crow.x .cw b
 SOLTA .cstat b
 SOLTA .cstat span
-SOLTA .cw b
-SOLTA .cw small
 SOLTA .cxbig .mav svg
 SOLTA .cxg .w b
 SOLTA .cxg .w small
@@ -116,14 +99,6 @@ SOLTA .cxintro p
 SOLTA .cxintro p b
 SOLTA .cxnote b
 SOLTA .cxnote p
-SOLTA .dbc.dim .dfc2 b
-SOLTA .dbi > div
-SOLTA .dbk b
-SOLTA .dfc2 b
-SOLTA .dgrid span
-SOLTA .dstage>*
-SOLTA .dstrip i
-SOLTA .dwin span
 SOLTA .flx-chip .mav svg
 SOLTA .flx-fish svg
 SOLTA .flx-pip svg
@@ -136,26 +111,10 @@ SOLTA .gp small
 SOLTA .gpick.ani .gc-art .lg-art:not(.lg-fish) i
 SOLTA .gpts.fish svg
 SOLTA .let i
-SOLTA .live .vst b
-SOLTA .live .vst.corner b
-SOLTA .live .vst:not(.corner) b
 SOLTA .lkey b
 SOLTA .lkey span
-SOLTA .mb.dland .mcats li
-SOLTA .mcats li
-SOLTA .mcats li i
 SOLTA .mode.flx-on .mb > :not(.flx-st)
 SOLTA .mode.flx-on .mf > :not(.flx-skip)
-SOLTA .rbad svg
-SOLTA .sfx-bar b
-SOLTA .sfx-fan i
-SOLTA .sfx-fan i::after
-SOLTA .sfx-fan i:nth-child(1)
-SOLTA .sfx-fan i:nth-child(2)
-SOLTA .sfx-fan i:nth-child(3)
-SOLTA .sfx-t span
-SOLTA .sfx-truth b
-SOLTA .sfx-truth span
 SOLTA .ss-addf > input
 SOLTA .ss-addf > input:focus
 SOLTA .ss-avrow .mav svg
@@ -352,54 +311,12 @@ SOLTA .ss-wm > svg
 SOLTA .ss-zones > span
 SOLTA .ss-zones em
 SOLTA .ss-zones svg
-SOLTA .stopfx.go .sfx-t span
-SOLTA .stopfx.out .sfx-truth b
-SOLTA .stopfx.out .sfx-truth span
-SOLTA .tv-wait span:not(.tv-spin)
-SOLTA .tvd-cats > div
-SOLTA .tvd-cats h3
-SOLTA .tvd-cats span
-SOLTA .tvd-cats span i
-SOLTA .tvd-reel b
-SOLTA .tvd-sw b
 SOLTA .tvf-fish svg
 SOLTA .tvl-cats span
-SOLTA .tvs-oct b
-SOLTA .tvs-who b
-SOLTA .tvstp .vwho .mav svg
-SOLTA .tvsv-hist span
-SOLTA .tvsv-hist span b
-SOLTA .tvsv-hist span i
-SOLTA .tvsv-hist span.no i
-SOLTA .tvsv-hist span.ok b
-SOLTA .tvsv-v small
-SOLTA .tvv-hist span
-SOLTA .tvv-hist span b
-SOLTA .tvv-hist span.ok b
-SOLTA .tvv-stamp b
-SOLTA .tvv-stamp span
-SOLTA .tvv-votes > div
-SOLTA .tvv-votes small
+SOLTA .tvst-pal .vtc-who .mav svg
 SOLTA .tvx-ring .tv-clock b
 SOLTA .tvx-ring .tv-clock circle
-SOLTA .v-gold .vstrip b
-SOLTA .v-gold.live .vstrip b
-SOLTA .vmem svg
-SOLTA .vprog b
-SOLTA .vst b
-SOLTA .vst.corner b
-SOLTA .vst.gold b
-SOLTA .vst.no b
-SOLTA .vst.ok b
-SOLTA .vst.small b
-SOLTA .vst.split b
-SOLTA .vst.zero b
-SOLTA .vstrip b
-SOLTA .vtcard.live .vin > *:not(.vmem):not(.vpc):not(.vpts)
-SOLTA .vtcard.settled .vst.corner b
-SOLTA .vtcard.still *
-SOLTA .vtcard.v-no .vin > :not(.vpts)
-SOLTA .vtcard.v-no.live .vin > :not(.vpts)
+SOLTA .vtc-card.still *
 SOLTA .vtime b
 SOLTA .yn button
 SOLTA .yn svg

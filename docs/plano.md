@@ -85,7 +85,7 @@ vitrine (`gc-`), migrando aos poucos e sem mudar o visual. Uma etapa por modo, c
 - `tests/classes.js`: vale para todos os modos. Os conflitos que já existiam estão em `tests/classes-conhecidos.txt`; a lista só
   diminui, e conflito novo reprova. `tests/donos.js` diz de quem é cada classe.
 
-O que o levantamento achou (618 itens na v161; 496 depois da parte 1 do Segue o Fluxo e do Rabisco; 406 depois do Conexões; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
+O que o levantamento achou (618 itens na v161; 496 depois da parte 1 do Segue o Fluxo e do Rabisco; 406 depois do Conexões; 320 depois da Adedonha; `TUDO=1 node tests/classes.js` mostra cada um com a tela onde aparece):
 
 | Tipo | Quantos | Exemplos |
 |---|---|---|
@@ -108,7 +108,9 @@ Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, dupli
 3. Conexões (`cx`, `tvcx`, `tvx-`). **Feita, falta o dono ver os quadros:** cartas, dados, escrita, placar e Telão sem tag solta. Ficam para depois:
    a tela em que o par fecha (`.cxg*`, `.cxnote`, `.cxlist`), liberada com a v164; os ajustes da
    partida (`.cxintro`, `.cxhelp-b`) e o relógio do Telão (`.tv-clock`), até o dono escolher o mockup dos menus.
-4. Adedonha (`adx-`), em duas partes: celular e Telão.
+4. Adedonha (`adx-` palco, `vtc-` carta do voto, `cfr-` conferência, `ltr-` sorteio da letra, `stp-` STOP, `tvst-` Telão). **Feita, falta o dono
+   ver os quadros.** Ficam para depois os menus de categorias e letras (`cat`, `let`, `yn`, `tvl-cats`…) e a barra do tempo do voto (`vtime`),
+   até o dono escolher o mockup dos menus. Nomes de propaganda (`ads-`, `adv-`) não servem de prefixo: bloqueadores escondem esses elementos.
 5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.
 
 A migração não muda o visual. Os defeitos que já existem (avatares fora do centro, arte da vitrine) são corrigidos à parte, com antes e

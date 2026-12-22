@@ -3719,7 +3719,7 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .tvf-fish svg{width:1.2em;height:1.2em}
 
 /* ================= ADEDONHA: palco com a lista (votação uma resposta por vez) =================
-   Toda classe começa com adx-. O cartão é o vtcard de sempre (serve também ao Telão); aqui só muda o que é dele no palco. */
+   Toda classe começa com adx-. O cartão é o vtc-card de sempre (serve também ao Telão); aqui só muda o que é dele no palco. */
 .adx-b{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .adx-st{--ok:#3ddc84;--no:#ff5d6c;position:relative;flex:none;display:flex;flex-direction:column;gap:clamp(4px,calc(8svh - 41.5px),10px);padding:clamp(5px,calc(10svh - 52px),12px) 12px 10px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(90% 80% at 50% 45%,var(--panel),var(--panel2) 75%);container-type:inline-size}
 /* fila: o tamanho e o espaço são do avq; aqui só o estado de cada um */
