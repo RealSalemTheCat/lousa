@@ -16,6 +16,8 @@ GRADE=1 run smoke-senha.js lr
 run classes.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
+CEL=360x640 IG=4 run stop-votos.js 6
+CEL=320x568 IG=10 run stop-votos.js 12
 run tv-fluxo-anim.js flow
 run teclado.js
 CEL=360x740 run teclado.js
@@ -26,6 +28,7 @@ run picker.js
 run vitrine.js
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
+run ajustes.js
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
 run con-pontos.js
