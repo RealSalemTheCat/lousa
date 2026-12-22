@@ -8029,8 +8029,9 @@ const nlog = (...a) => { const d = new Date(); NLOG.push([d.toTimeString().slice
   clearTimeout(nlogT); nlogT = setTimeout(() => { try{ sessionStorage.setItem('lousa.nlog', JSON.stringify(NLOG)); }catch(_){} }, 400); };
 /* servidores de encontro, na ordem que a biblioteca sorteia pelo APP_ID. É a mesma em todo aparelho, e precisa ser:
    dois celulares só se acham se tiverem um servidor em comum. Os RELAY_N primeiros são os usados (até a v144 eram 6); os outros, reserva medida no teste */
-const RELAYS = ['nostr.liberty.fans', 'relay.guggero.org', 'relay.nostr.net', 'relay.masize.com', 'relay.ditto.pub', 'yabu.me',
-  'no.str.cr', 'relay.nostrhub.fr', 'nostr.overmind.lol', 'nostr.data.haus', 'relay.primal.net', 'relay.mostro.network', 'soloco.nl', 'relay.fundstr.me',
+// mostro e fundstr no lugar de guggero e masize, que não responderam em nenhum teste e viraram reserva
+const RELAYS = ['nostr.liberty.fans', 'relay.mostro.network', 'relay.nostr.net', 'relay.fundstr.me', 'relay.ditto.pub', 'yabu.me',
+  'no.str.cr', 'relay.nostrhub.fr', 'nostr.overmind.lol', 'nostr.data.haus', 'relay.primal.net', 'relay.guggero.org', 'soloco.nl', 'relay.masize.com',
   'relay.dwadziesciajeden.pl', 'nostr.sathoarder.com', 'relay.minibolt.info', 'nostr-pub.wellorder.net', 'relay.nostr.com', 'nostr-01.yakihonne.com'].map(h => 'wss://' + h);
 const RELAY_N = 10;
 function relayCfg(){
@@ -8043,7 +8044,7 @@ function relayCfg(){
    Encontro = servidores que apresentam os celulares; ponte = servidores que levam a partida quando a ligação direta
    não fecha; direta = STUN (o endereço visto da internet) e uma ligação do aparelho com ele mesmo. Nenhum endereço IP é mostrado ou copiado */
 const NT = {on:false, run:0, t:0, rel:null, br:null, ice:null, loop:null, relX:null, brX:null};
-const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt'];
+const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.connectmq.com:8084/mqtt'];
 const ntHost = u => u.replace(/^wss?:\/\//, '').replace(/\/.*$/, '');
 /* um servidor de encontro só vale se aceitar uma consulta e responder, não basta abrir a conexão */
 function ntRelay(u){

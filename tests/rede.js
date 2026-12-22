@@ -1,5 +1,5 @@
 // Bateria de rede: celulares de verdade (abas) com servidores de mentira e ligação direta real entre as abas.
-// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa
+// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes
 const { servidores, launchRede, celular, ate } = require('./servidores');
 const { OUT } = require('./lib'), path = require('path');
 const only = process.argv[2], fails = [];
@@ -60,6 +60,16 @@ const C = {
     say('[direta] a Sala do anfitrião mostra o caminho de cada um', way === 'direto,pela ponte', way);
     await H.screenshot({ path: path.join(OUT, 'rede-sala.png') });
     s.close(); return [H, G1, G2];
+  },
+  // listas de encontro diferentes (versão antiga e nova): basta um servidor em comum, nos dois sentidos e sem a ponte
+  async versoes(b){
+    const s = await servidores({ relays: 3 }), [c, v, n] = s.relays, ps = []; s.brokers.forEach(r => r.cai());
+    for (const [nome, h, g] of [['anfitrião antigo, convidado novo', [v, c], [n, c]], ['anfitrião novo, convidado antigo', [n, c], [v, c]]]){
+      const H = await celular(b, { relays: h, brokers: s.brokers }, { nome: 'Ana' }), G = await celular(b, { relays: g, brokers: s.brokers }, { nome: 'Beto' }); ps.push(H, G);
+      await H.ev(`(createRoomOnline(), 1)`); await H.waitForTimeout(800); await G.ev(`(joinRoomOnline('${await H.ev('NET.code')}'), 1)`);
+      const ms = await ate(() => dentro(H, 1), 15000); say('[versoes] ' + nome, ms >= 0 && await via(G) === 'direto', ms + ' ms');
+    }
+    s.close(); return ps;
   },
   // o segundo convidado fecha com o primeiro, mas não com o anfitrião (o caso relatado): não pode esperar por quem não manda na sala
   async convidado(b){

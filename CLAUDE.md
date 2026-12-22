@@ -168,7 +168,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
 - **Quadro único da ponte (v146)**: `netBroadcast` manda uma mensagem só para todos da ponte (`{t:'*', s, x:[[destino|0, m]]}`), em ordem e numerada; número que falta vira `sync` e o anfitrião manda tudo (`hostFull`). Página de versão antiga (`pe.rb` falso) recebe do jeito antigo. Na fila só se descarta `gs` da MESMA fase (`gsSig`): fase nova em jogo entra em `gsSig`. Quem fala sem se apresentar recebe `who` e manda o `hello` de novo.
 - **Animação com atraso**: "acabou de acontecer" usa `netSlack()`, atraso para começar no meio usa `netLate(ms)` e largada marcada usa `netLead()`. Efeito novo preso à hora do anfitrião: use os três.
 - **Teste de rede (v146)**: `openNetTest` (Ajustes › Rede, e na tela de entrar quando não acha a sala), classes `nt-*`; `netLogTxt` junta o teste e o registro, sem endereço IP. `RELAYS` precisa ter a mesma ordem em todo aparelho.
-- `node tests/rede.js [teste|direta|convidado|ponte|queda|servidor|dorme|mesa]`: abas com WebRTC de verdade e servidores de mentira (`tests/servidores.js`, sem dependências). `LAT=1100` põe atraso na ponte, `LOG=1` mostra o registro.
+- `node tests/rede.js [teste|direta|convidado|ponte|queda|servidor|dorme|mesa|versoes]`: abas com WebRTC de verdade e servidores de mentira (`tests/servidores.js`, sem dependências). `LAT=1100` põe atraso na ponte, `LOG=1` mostra o registro.
 - `node tests/net-drop.js [cenário]` simula as quedas com dois celulares e um fio falso; `tests/quedas-manual.md` lista o que só aparelho real prova.
 
 ## Testes

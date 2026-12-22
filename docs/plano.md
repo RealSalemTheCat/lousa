@@ -39,8 +39,10 @@ Passos, em ordem:
    ("sem resposta") nos três testes, com e sem o DNS: não é o bloqueio; pode ser o servidor ou o Firefox. No encontro, `relay.guggero.org`
    e `relay.masize.com` também falharam nos três; `mostro.network`, `fundstr.me`, `soloco.nl` e `minibolt.info` (reservas) responderam nos três.
    **Feito**: com um só servidor de um tipo o resultado vira "Dá para jogar, com pouca folga", e os avisos de falha citam DNS privado, VPN e bloqueador.
-   Falta: decisão do dono sobre trocar os dois de encontro e medir um candidato no lugar do mosquitto (`broker.connectmq.com`), e o teste da amiga
-   (perguntar se usa DNS privado, VPN ou bloqueador e, se usar, testar com e sem).
+   **Feito, com o ok do dono**: `mostro.network` e `fundstr.me` entraram no lugar dos dois de encontro que falharam (agora reserva; os outros
+   oito seguem iguais, então versão antiga e nova se acham, conferido em `rede.js versoes`). O mosquitto fica; `broker.connectmq.com` é só medido
+   no teste de rede. Falta: ver se ele responde nos celulares antes de propor a troca, e o teste da amiga (perguntar se usa DNS privado, VPN ou
+   bloqueador e, se usar, testar com e sem).
 5. **Servidor TURN** (retransmissão do WebRTC): resolve de vez os pares que não fecham, sem a demora da ponte.
    Precisa de conta num serviço com plano gratuito (decisão do dono: qual serviço e onde guardar a chave).
 6. (O modo `passive` do Trystero serviria, mas o anfitrião só se anuncia a cada 60 s depois do começo: quem entra esperaria até
