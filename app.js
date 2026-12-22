@@ -1827,7 +1827,7 @@ let lastBoardTap = 0, lastBXY = [0,0], editT = 0, suppressClick = false, lpT = 0
 document.addEventListener('pointerdown', e => { lastPType = e.pointerType || 'mouse'; suppressClick = false; }, true);
 board.addEventListener('click', e => {
   if (presenting || suppressClick){ suppressClick = false; return; }
-  if (document.body.classList.contains('settings')){ closeSheet(); return; }
+  if (document.body.classList.contains('settings')){ sheetBack(); return; }
   if (mode !== 'text' || e.target.closest('.dpanel,.dfab')) return;
   const now = performance.now();
   if (now - lastBoardTap < 340 && Math.hypot(e.clientX - lastBXY[0], e.clientY - lastBXY[1]) < 60){
@@ -2507,7 +2507,17 @@ function openSheet(w, gt){
   if (open){ syncSheet(true); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
   win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv'); syncSheet(true); render();
-  if (w !== 'room') modeMin = modeMin || !!G; renderMode();
+  // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
+  if (w !== 'room' && w !== 'pv') modeMin = modeMin || !!G; renderMode();
+}
+/* a pessoa fechou a janela (X, fundo, arrastar, voltar do celular): o resumo aberto pela Sala volta para a mesma aba e altura.
+   Quando é o app que fecha (trocar de jogo, recomeçar), use closeSheet */
+let pvBack = null;
+function sheetBack(){
+  const b = win === 'pv' ? pvBack : null; pvBack = null; closeSheet();
+  if (!b) return;
+  void $('#sheet').offsetWidth; // a folha entra de novo, em vez de aparecer pronta
+  openSheet('room', b.tab); sheetBody.scrollTop = b.st;
 }
 function closeSheet(){ ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
@@ -2630,10 +2640,10 @@ sheetBody.addEventListener('keydown', e => { if (e.target.id === 'nameIn' && e.k
 $('#themeBtn').addEventListener('click', () => openSheet('theme'));
 $('#gameBtn').addEventListener('click', () => openSheet('room', 'modos'));
 $('#roomBtn').addEventListener('click', () => openSheet('room', 'sala'));
-$('#scrim').addEventListener('click', () => closeSheet());
+$('#scrim').addEventListener('click', sheetBack);
 $('#settingsBtn').addEventListener('click', () => openSheet('settings'));
 $('#playerBtn').addEventListener('click', () => openSheet('player'));
-$('#doneBtn').addEventListener('click', closeSheet);
+$('#doneBtn').addEventListener('click', sheetBack);
 /* folha do celular: arrastar a alça ou o título para baixo fecha (um puxão rápido também) */
 (() => {
   const sh = $('#sheet'); let d = null;
@@ -2653,7 +2663,7 @@ $('#doneBtn').addEventListener('click', closeSheet);
     d = null; sh.classList.remove('drag');
     sh.style.transition = 'transform .26s cubic-bezier(.25,.9,.3,1)';
     sh.style.transform = close ? 'translateY(110%)' : '';
-    setTimeout(() => { if (close) closeSheet(); sh.style.transition = ''; sh.style.transform = ''; }, close ? 230 : 280);
+    setTimeout(() => { if (close) sheetBack(); sh.style.transition = ''; sh.style.transform = ''; }, close ? 230 : 280);
   };
   sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
 })();
@@ -8314,7 +8324,7 @@ function armBack(){ if (backArmed) return; try{ history.pushState({lousa:1}, '')
 addEventListener('popstate', () => {
   backArmed = false;
   if (!moreMenu.hidden){ toggleMore(false); armBack(); return; }
-  if (win){ closeSheet(); armBack(); return; }
+  if (win){ sheetBack(); armBack(); return; }
   if (presenting){ exitPresent(); armBack(); return; }
   if (G && modeOpen()){ modeMin = true; renderMode(); armBack(); return; }
   if (NET.role){ toast('Você está numa sala. Para sair, use Sair da sala'); armBack(); return; }
@@ -11605,7 +11615,7 @@ function pvHTML(){
     ${aw.length ? `<div class="pv-aw">${aw.map(a => `<div class="pv-awi" style="--c:${a.c}"><span>${svg(AW_I[a.icon], 2)}</span><div><b>${a.t}</b><small>${esc(a.d)}</small></div></div>`).join('')}</div>` : ''}
     ${rounds || `<div class="pv-none">${fsub('As respostas aparecem aqui quando a primeira rodada terminar.')}</div>`}`;
 }
-function openPv(id){ MV.pv = id; if (win === 'pv' && document.body.classList.contains('settings')){ syncSheet(true); return; } openSheet('pv'); }
+function openPv(id){ MV.pv = id; if (win === 'pv' && document.body.classList.contains('settings')){ syncSheet(true); return; } pvBack = win === 'room' ? {tab: gtab, st: sheetBody.scrollTop} : null; openSheet('pv'); }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-pv]'); if (!t || !G) return;
   if (e.target.closest('button') && !e.target.closest('button').hasAttribute('data-pv')) return;
