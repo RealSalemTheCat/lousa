@@ -320,9 +320,9 @@ em todos os jogos. Teste: `tests/con-repetida.js`.
 
 Relato: TV e Chromecast fracos travam, e a prévia no celular não mostra o que está na TV. Escolha do dono: modo leve e prévia real.
 O celular desenhar e mandar vídeo ficou de fora (funcionou num teste em computador, mas só no Chrome 157 ou mais novo e com o app aberto na tela).
-1. **Feito.** Modo Desempenho (painel do Telão, desligado de fábrica) e quadros por segundo da TV no painel. Falta o dono comparar no aparelho,
+1. **Feito na v179.** Modo Desempenho (painel do Telão, desligado de fábrica) e quadros por segundo da TV no painel. Falta o dono comparar no aparelho,
    com o modo ligado e desligado.
-2. **Feito, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
+2. **Feito na v179, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
    Junto foi corrigido um defeito que já estava no site: os botões − / + da margem e do tamanho não respondiam desde a troca de nomes da Adedonha.
 
 ## 5. Pendências antigas
