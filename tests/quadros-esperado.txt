@@ -27,6 +27,7 @@ v174 tv:rabisco-pontos*      letra do avatar no tamanho certo no resultado do ca
 v175 con-duvida*             tela nova: o anfitrião decide se a conexão é repetida
 v176 cel:senha-regras-saco*   ajustes "De outras partidas" e "Guardadas até agora"
 v176 senha-saco*              saco redesenhado, com etiqueta, papéis caindo dentro e conta das guardadas
+v179 cel:base-parear*        painel do Telão com a prévia de verdade, abas e Modo Desempenho
 v178 cel:stop-voto            Juntar azul no rodapé e selo de votos nos botões
 v178 cel:stop-vale-*          Juntar azul no rodapé e selo de votos nos botões
 v178 cel:stop-nao-*           Juntar, selo de votos e anulada: o número pulsa até 0 e a carta treme

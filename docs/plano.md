@@ -316,6 +316,15 @@ cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar �
 mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
 em todos os jogos. Teste: `tests/con-repetida.js`.
 
+## 12. Telão no Chromecast: desempenho e prévia (dez/2026)
+
+Relato: TV e Chromecast fracos travam, e a prévia no celular não mostra o que está na TV. Escolha do dono: modo leve e prévia real.
+O celular desenhar e mandar vídeo ficou de fora (funcionou num teste em computador, mas só no Chrome 157 ou mais novo e com o app aberto na tela).
+1. **Feito na v179.** Modo Desempenho (painel do Telão, desligado de fábrica) e quadros por segundo da TV no painel. Falta o dono comparar no aparelho,
+   com o modo ligado e desligado.
+2. **Feito na v179, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
+   Junto foi corrigido um defeito que já estava no site: os botões − / + da margem e do tamanho não respondiam desde a troca de nomes da Adedonha.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
