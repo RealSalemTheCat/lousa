@@ -1,0 +1,982 @@
+# --- fácil ---
+pagar mico	1	a
+pagar o pato	1	a
+encher o saco	1	d
+encher linguiça	1	a
+segurar vela	1	a
+quebrar o galho	1	a
+quebrar a cara	1	d
+chutar o balde	1	a
+pisar na bola	1	d
+bater as botas	1	d
+abrir o jogo	1	a
+abrir o bico	1	a
+perder a cabeça	1	d
+perder a paciência	1	a
+perder o juízo	1	a
+cair na real	1	a
+cair a ficha	1	a
+cair do cavalo	1	a
+ficar de boca aberta	1	a
+ficar de olho	1	a
+ficar a ver navios	1	a
+ficar com água na boca	1	a
+dar bola	1	a
+dar mole	1	a
+dar zebra	1	a
+dar um jeito	1	a
+dar uma mãozinha	1	a
+dar uma força	1	a
+dar com a cara na porta	1	a
+dar o fora	1	a
+dar no pé	1	a
+dar um fora	1	a
+dar sorte	1	d
+dar azar	1	a
+dormir no ponto	1	a
+falar pelos cotovelos	1	a
+falar mal pelas costas	1	a
+fazer corpo mole	1	a
+fazer papel de bobo	1	a
+fazer vista grossa	1	a
+fazer de conta	1	d
+ir com calma	1	a
+ir embora	1	d
+viajar na maionese	1	a
+meter o nariz	1	a
+matar a saudade	1	a
+matar o tempo	1	a
+morrer de saudade	1	a
+morrer de fome	1	d
+morrer de sono	1	a
+morrer de rir da piada	1	a
+roer o osso	1	a
+tomar juízo	1	a
+tomar vergonha na cara	1	a
+tirar sarro	1	a
+tirar onda	1	a
+tirar o time de campo	1	a
+trocar as bolas	1	a
+bater boca	1	a
+bater perna	1	a
+bater um rango	1	a
+botar a boca no trombone	1	a
+botar fogo	1	a
+botar pra quebrar	1	a
+quebrar o gelo	1	a
+quebrar a cabeça	1	a
+queimar o filme	1	a
+soltar a franga	1	a
+soltar o verbo	1	a
+comer bola	1	a
+comer mosca	1	a
+comer poeira	1	a
+estar com a corda toda	1	a
+estar no mundo da lua	1	a
+levar um bolo	1	a
+levar um fora	1	a
+levar um susto	1	a
+levar na brincadeira	1	a
+lavar roupa suja	1	a
+não estar nem aí	1	a
+nadar em dinheiro	1	a
+sem pé nem cabeça	1	d
+com a mão na massa	1	a
+com a boca na botija	1	a
+com o pé direito	1	a
+com o pé atrás	1	a
+de cabo a rabo	1	d
+de cara limpa	1	a
+de mão beijada	1	a
+de olho fechado	1	a
+de ponta-cabeça	1	a
+de pernas pro ar	1	a
+de saco cheio	1	a
+em cima da hora	1	d
+em cima do muro	1	a
+na maior cara de pau	1	a
+na ponta da língua	1	a
+no fundo do poço	1	a
+o bicho vai pegar	1	a
+a casa caiu	1	a
+a vaca foi pro brejo	1	a
+acabou a festa	1	a
+agora é tarde	1	a
+agora vai	1	a
+até amanhã	1	a
+até que enfim	1	d
+bola pra frente	1	a
+cada um por si	1	a
+cada macaco no seu galho	1	a
+com certeza	1	d
+deixa comigo	1	a
+deixa pra lá	1	a
+deu ruim	1	a
+é mole	1	a
+eu te amo	1	a
+fala sério	1	a
+fica frio	1	a
+foi mal	1	a
+já era	1	a
+mais ou menos	1	d
+mãos ao alto	1	a
+meia-boca	1	a
+meu bem	1	a
+muito obrigado	1	a
+nem pensar	1	a
+nem vem	1	a
+não enche	1	a
+olha o passarinho	1	a
+pelo amor de deus	1	a
+pé na estrada	1	a
+pé na jaca	1	a
+pisar no freio	1	a
+quem mandou	1	a
+sai da frente	1	a
+sai fora	1	a
+só que não	1	a
+tá na mesa	1	a
+tá ligado	1	a
+tamo junto	1	a
+tô fora	1	a
+tudo bem	1	d
+vai dormir	1	a
+vai com deus	1	a
+valeu	1	a
+vamos embora	1	a
+volta aqui	1	a
+viva os noivos	1	a
+mal-educado	1	d
+meio mundo	1	a
+um pé no saco	1	a
+um abraço	1	a
+bons sonhos	1	a
+boa viagem	1	a
+boa sorte	1	d
+bom apetite	1	a
+bom dia	1	d
+boa noite	1	d
+feliz aniversário	1	a
+feliz natal	1	a
+feliz ano novo	1	a
+saúde e paz	1	a
+pedir água	1	a
+pedir arrego	1	a
+pegar no pé	1	a
+pegar no sono	1	a
+pegar leve	1	d
+pegar pesado	1	a
+pegar no flagra	1	a
+# --- normal ---
+puxar o saco	2	a
+raspa do tacho	2	a
+ovelha negra	2	a
+dor de cotovelo	2	a
+fazer doce	2	a
+engolir sapo	2	a
+pisar em ovos	2	a
+estar nas nuvens	2	a
+ficar uma fera	2	a
+abraçar o mundo com as pernas	2	a
+abrir mão	2	a
+abrir o coração	2	a
+abrir a mão	2	a
+acabar em pizza	2	a
+acertar na mosca	2	a
+acertar os ponteiros	2	a
+acordar com o pé esquerdo	2	a
+afogar as mágoas	2	a
+agarrar com unhas e dentes	2	a
+andar na linha	2	a
+andar nas nuvens	2	a
+apertar o cinto	2	a
+arrancar os cabelos	2	a
+armar um barraco	2	a
+arregaçar as mangas	2	a
+armar o circo	2	a
+arrumar sarna pra se coçar	2	a
+baixar a bola	2	a
+baixar a guarda	2	a
+bater na mesma tecla	2	a
+bater na madeira	2	a
+bater de frente	2	a
+bater o martelo	2	a
+bater cartão	2	a
+beber para esquecer	2	a
+botar a mão no fogo	2	a
+botar as cartas na mesa	2	a
+botar lenha na fogueira	2	a
+botar o carro na frente dos bois	2	a
+botar pilha	2	a
+botar banca	2	a
+brincar com fogo	2	a
+buscar pelo em ovo	2	a
+procurar agulha no palheiro	2	a
+cair como uma luva	2	a
+cair de boca	2	a
+cair de paraquedas	2	a
+cair das nuvens	2	a
+cair do céu	2	a
+cair na boca do povo	2	a
+cair na gandaia	2	a
+cair na lábia	2	a
+cair no conto do vigário	2	a
+cair no choro	2	a
+cantar vitória	2	a
+cantar de galo	2	a
+cavar a própria cova	2	a
+chorar o leite derramado	2	a
+chorar de barriga cheia	2	a
+chover no molhado	2	a
+chover canivete	2	a
+chupar o dedo	2	a
+colocar a mão na consciência	2	a
+comer o pão que o diabo amassou	2	a
+comer com os olhos	2	a
+comer pelas beiradas	2	a
+comprar gato por lebre	2	a
+comprar briga	2	a
+contar com o ovo da galinha	2	a
+contar vantagem	2	a
+contar nos dedos	2	a
+correr atrás do prejuízo	2	a
+cortar o barato	2	a
+cortar o mal pela raiz	2	a
+cortar caminho	2	a
+cortar relações	2	a
+cuspir no prato que comeu	2	a
+custar os olhos da cara	2	a
+custar caro	2	a
+dançar conforme a música	2	a
+dar a cara a tapa	2	a
+dar a volta por cima	2	a
+dar a última palavra	2	a
+dar asa à cobra	2	a
+dar bandeira	2	a
+dar um bolo	2	a
+dar o braço a torcer	2	a
+dar com os burros n'água	2	a
+dar conta do recado	2	a
+dar corda	2	d
+dar murro em ponta de faca	2	a
+dar nó em pingo d'água	2	a
+dar na telha	2	a
+dar nome aos bois	2	a
+dar o troco	2	a
+dar o sangue	2	a
+dar o golpe do baú	2	a
+dar pano pra manga	2	a
+dar pau	2	a
+dar pé	2	a
+dar pitaco	2	a
+dar piti	2	a
+dar tilt	2	a
+dar um gelo	2	a
+dar um perdido	2	a
+dar um tempo	2	a
+dar uma de joão sem braço	2	a
+dar uma mancada	2	a
+deixar a desejar	2	a
+deixar na mão	2	a
+deixar de molho	2	a
+deixar o barco correr	2	a
+deixar barato	2	a
+descascar o abacaxi	2	a
+descer do salto	2	a
+dizer amém	2	a
+dormir com as galinhas	2	a
+dormir como uma pedra	2	a
+empurrar com a barriga	2	d
+encher a cara	2	d
+encher a bola	2	a
+enfiar o pé na jaca	2	a
+enfiar a faca	2	a
+engolir a seco	2	a
+engolir o choro	2	a
+enrolar a língua	2	a
+entrar em parafuso	2	a
+entrar pelo cano	2	a
+entrar numa fria	2	a
+entrar na dança	2	a
+entrar mudo e sair calado	2	a
+enxugar gelo	2	a
+escorregar no quiabo	2	a
+escrever certo por linhas tortas	2	a
+esfriar a cabeça	2	a
+esquentar a cabeça	2	a
+estar frito	2	a
+estar na pior	2	a
+estar na lona	2	a
+estar por um fio	2	a
+estar no bico do corvo	2	a
+falar abobrinha	2	a
+falar grego	2	a
+falar da boca pra fora	2	a
+falar mais que a boca	2	a
+fazer boca de siri	2	a
+fazer gato e sapato	2	a
+fazer média	2	a
+fazer ouvidos de mercador	2	a
+fazer o diabo a quatro	2	a
+fazer uma vaquinha	2	a
+fazer a cabeça	2	a
+fazer a festa	2	a
+fazer cera	2	a
+fazer das tripas coração	2	a
+fazer justiça com as próprias mãos	2	a
+fazer milagre	2	a
+fechar com chave de ouro	2	a
+fechar a cara	2	a
+ficar com a cara no chão	2	a
+ficar de castigo	2	a
+ficar de molho	2	d
+ficar de cabelo em pé	2	a
+ficar na sua	2	a
+ficar no vácuo	2	a
+ficar no prejuízo	2	a
+ficar por fora	2	a
+ficar pistola	2	a
+fugir da raia	2	a
+ganhar o pão	2	a
+ganhar tempo	2	a
+gastar saliva	2	a
+gastar sola de sapato	2	a
+ir pro espaço	2	a
+ir pro brejo	2	a
+ir pro saco	2	a
+ir por água abaixo	2	a
+ir com a cara	2	a
+ir com muita sede ao pote	2	a
+ir ver se estou na esquina	2	a
+jogar a toalha	2	d
+jogar água fria	2	a
+jogar conversa fora	2	d
+jogar na cara	2	a
+jogar verde	2	a
+jogar confete	2	a
+jogar tudo pro alto	2	a
+jogar a sujeira para baixo do tapete	2	a
+lavar a alma	2	a
+lamber os beiços	2	a
+levar a culpa	2	a
+levar a melhor	2	a
+levar chumbo	2	a
+levar desaforo pra casa	2	a
+levar um puxão de orelha	2	a
+livrar a cara	2	a
+mandar bem	2	a
+mandar ver	2	a
+mandar pastar	2	a
+mandar plantar batata	2	a
+mandar pro espaço	2	a
+marcar bobeira	2	a
+marcar presença	2	a
+matar dois coelhos com uma cajadada só	2	a
+matar a charada	2	a
+matar no peito	2	a
+meter a colher	2	a
+meter a mão	2	a
+meter a mão no bolso	2	a
+meter o bedelho	2	a
+meter o pé	2	a
+meter o louco	2	a
+meter os pés pelas mãos	2	d
+mexer os pauzinhos	2	a
+mexer no vespeiro	2	a
+morder a isca	2	a
+morrer na praia	2	a
+mostrar serviço	2	a
+mudar da água para o vinho	2	a
+mudar de assunto	2	a
+nadar contra a corrente	2	a
+nascer de novo	2	a
+nascer em berço de ouro	2	a
+não abrir o bico	2	a
+não dar ponto sem nó	2	a
+não pregar o olho	2	a
+não pagar pra ver	2	a
+não ter papas na língua	2	a
+olhar torto	2	a
+pagar na mesma moeda	2	a
+pagar pra ver	2	a
+pagar língua	2	a
+passar a mão na cabeça	2	a
+passar a perna	2	a
+passar batido	2	a
+passar em branco	2	a
+passar o rodo	2	a
+passar da conta	2	a
+passar sebo nas canelas	2	a
+pegar o bonde andando	2	a
+pegar no tranco	2	a
+pegar fogo	2	d
+pegar mal	2	a
+pegar a manha	2	a
+pendurar as chuteiras	2	a
+pentear macaco	2	a
+perder o bonde	2	a
+perder o fio da meada	2	a
+perder o chão	2	a
+perder as contas	2	a
+perder a linha	2	a
+picar a mula	2	a
+pintar o sete	2	a
+pintar um clima	2	a
+pisar no calo	2	a
+pisar no tomate	2	a
+pôr a mão na massa	2	a
+pôr as barbas de molho	2	a
+pôr em pratos limpos	2	a
+pôr minhoca na cabeça	2	a
+pôr o pé na estrada	2	a
+pregar no deserto	2	a
+pregar uma peça	2	a
+puxar a brasa para a sua sardinha	2	a
+puxar o tapete	2	a
+quebrar o pau	2	a
+quebrar a banca	2	a
+rachar o bico	2	a
+rachar a conta	2	a
+rasgar dinheiro	2	a
+rasgar seda	2	a
+respirar fundo	2	d
+rodar a baiana	2	a
+rodar a bolsinha	2	a
+rir à toa	2	a
+rir por último	2	a
+sacudir a poeira	2	a
+saber de cor e salteado	2	a
+sair à francesa	2	a
+sair do armário	2	d
+sair da casinha	2	a
+sair do sério	2	a
+sair de fininho	2	a
+sair pela tangente	2	a
+sair com uma mão na frente e outra atrás	2	a
+salvar a pátria	2	a
+segurar a barra	2	a
+segurar as pontas	2	a
+segurar o rojão	2	a
+sentar a mão	2	a
+ser mão na roda	2	a
+ser um livro aberto	2	a
+ser carta fora do baralho	2	a
+sentir na pele	2	a
+soltar fumaça pelas ventas	2	a
+subir pelas paredes	2	a
+subir nas tamancas	2	a
+suar a camisa	2	a
+sujar a barra	2	a
+tapar o sol com a peneira	2	a
+tapar buraco	2	a
+ter as costas quentes	2	a
+ter o rei na barriga	2	a
+ter pavio curto	2	a
+ter um parafuso a menos	2	a
+ter sangue de barata	2	a
+ter memória de elefante	2	a
+ter olho grande	2	a
+ter minhoca na cabeça	2	a
+ter a faca e o queijo na mão	2	a
+tirar água do joelho	2	a
+tirar da cabeça	2	a
+tirar da reta	2	a
+tirar de letra	2	a
+tirar leite de pedra	2	a
+tirar o chapéu	2	a
+tirar o cavalinho da chuva	2	a
+tirar o pé da lama	2	a
+tirar o pé do acelerador	2	a
+tirar uma casquinha	2	a
+tirar uma palhinha	2	a
+tirar satisfação	2	a
+tocar o barco	2	a
+tocar o terror	2	a
+tomar chá de cadeira	2	a
+tomar as rédeas	2	a
+torcer o nariz	2	a
+torrar o dinheiro	2	a
+torrar a paciência	2	a
+trocar farpas	2	a
+trocar seis por meia dúzia	2	a
+vender o peixe	2	a
+vender a alma	2	a
+vender saúde	2	a
+ver estrelas	2	a
+ver com bons olhos	2	a
+vestir a camisa	2	a
+virar a casaca	2	d
+virar a mesa	2	a
+virar a página	2	a
+virar a noite	2	a
+virar o jogo	2	a
+voltar à estaca zero	2	a
+xingar até a última geração	2	a
+a cereja do bolo	2	a
+a gota d'água	2	a
+a olho nu	2	a
+a preço de banana	2	a
+a sete chaves	2	a
+a toque de caixa	2	a
+à beira de um ataque de nervos	2	a
+às mil maravilhas	2	a
+amigo da onça	2	a
+anjinho do pau oco	2	a
+santo do pau oco	2	a
+até debaixo d'água	2	a
+até o pescoço	2	a
+barata tonta	2	a
+bicho de sete cabeças	2	a
+briga de foice	2	a
+cabeça nas nuvens	2	a
+café pequeno	2	a
+carne de pescoço	2	a
+casa da mãe joana	2	a
+casca-grossa	2	a
+chato de galocha	2	a
+conversa mole	2	a
+conversa pra boi dormir	2	a
+conversa fiada	2	a
+da boca pra fora	2	a
+de cair o queixo	2	a
+de cara cheia	2	a
+de grão em grão	2	a
+de graça até injeção na testa	2	a
+de meia-tigela	2	a
+de rosca	2	a
+saia justa	2	a
+de tirar o chapéu	2	a
+de tirar o fôlego	2	d
+do arco da velha	2	a
+do tempo da vovó	2	a
+dois pesos e duas medidas	2	a
+doce de coco	2	a
+é tiro e queda	2	a
+e tenho dito	2	a
+elefante branco	2	a
+faca de dois gumes	2	a
+farinha do mesmo saco	2	a
+fim da picada	2	a
+fim de papo	2	a
+firme e forte	2	a
+flor que se cheire	2	a
+gato escaldado	2	a
+golpe de mestre	2	a
+golpe de sorte	2	a
+golpe do baú	2	a
+gato pingado	2	a
+jeitinho brasileiro	2	a
+língua afiada	2	a
+língua comprida	2	a
+luz no fim do túnel	2	a
+macaco velho	2	a
+mala pronta	2	a
+mão boba	2	a
+mão furada	2	a
+mão leve	2	a
+maré de azar	2	a
+maré de sorte	2	a
+mar de rosas	2	a
+na boca do povo	2	a
+na boca do lobo	2	a
+na calada da noite	2	a
+na cara do gol	2	a
+na flor da idade	2	a
+na hora h	2	a
+na lata	2	a
+na raça	2	a
+na surdina	2	a
+no olho da rua	2	a
+no olho do furacão	2	a
+no pau da goiaba	2	a
+nem a pau	2	d
+nem que a vaca tussa	2	d
+nó cego	2	a
+onde judas perdeu as botas	2	a
+osso duro de roer	2	a
+pau a pau	2	a
+pau pra toda obra	2	d
+pão pão queijo queijo	2	a
+papo cabeça	2	a
+papo furado	2	d
+papo reto	2	a
+para inglês ver	2	a
+pedra no sapato	2	a
+peixe fora d'água	2	a
+peixe grande	2	a	c
+pegou no tranco	2	a
+pra lá de bagdá	2	a
+prato cheio	2	a
+quinto dos infernos	2	a	e
+saco sem fundo	2	a
+santo forte	2	a
+sangue nos olhos	2	a
+sem eira nem beira	2	a
+sem dó nem piedade	2	a
+sem choro nem vela	2	a
+só pra constar	2	a
+tapa na cara	2	a
+tapa de luva de pelica	2	a
+tiro no pé	2	a
+tiro pela culatra	2	a
+tiro no escuro	2	a
+tudo azul	2	a
+um banho de água fria	2	a
+uma mão lava a outra	2	a
+unha e carne	2	a
+vaca de presépio	2	a
+vaquinha entre amigos	2	a
+vento a favor	2	a
+vira e mexe	2	d
+voz da experiência	2	a
+zero à esquerda	2	d
+mundo pequeno	2	a
+amizade colorida	2	a
+bafafá	2	a
+barraco na rua	2	a
+caô	2	a
+fuzuê	2	a
+muvuca	2	a
+mutreta	2	a
+gambiarra	2	a
+perrengue	2	a
+pindaíba	2	a
+sufoco	2	a
+água mole em pedra dura	2	a
+a pressa é inimiga da perfeição	2	a
+antes só do que mal acompanhado	2	a
+antes tarde do que nunca	2	a
+a união faz a força	2	a
+amigos amigos negócios à parte	2	a
+as aparências enganam	2	a
+casa de ferreiro espeto de pau	2	a
+cão que ladra não morde	2	a
+cavalo dado não se olha os dentes	2	a
+cada um com seus problemas	2	a
+deus ajuda quem cedo madruga	2	a
+de médico e louco todo mundo tem um pouco	2	a
+devagar se vai ao longe	2	a
+dinheiro não dá em árvore	2	a
+dinheiro não traz felicidade	2	a
+em boca fechada não entra mosca	2	a
+em time que está ganhando não se mexe	2	a
+filho de peixe peixinho é	2	a
+gato escaldado tem medo de água fria	2	a
+gosto não se discute	2	a
+ladrão que rouba ladrão	2	a
+mentira tem perna curta	2	a
+mais vale um pássaro na mão	2	a
+não adianta chorar o leite derramado	2	a
+nem tudo que reluz é ouro	2	a
+o amor é cego	2	a
+o barato sai caro	2	a
+o seguro morreu de velho	2	a
+onde há fumaça há fogo	2	a
+os últimos serão os primeiros	2	a
+pau que nasce torto	2	a
+para bom entendedor meia palavra basta	2	a
+pimenta nos olhos dos outros é refresco	2	a
+quem avisa amigo é	2	a
+quem cala consente	2	a
+quem canta seus males espanta	2	a
+quem não arrisca não petisca	2	a
+quem não chora não mama	2	a
+quem não tem cão caça com gato	2	a
+quem procura acha	2	a
+quem ri por último ri melhor	2	a
+quem semeia vento colhe tempestade	2	a
+quem tem boca vai a roma	2	a
+quem tem pressa come cru	2	a
+quem vê cara não vê coração	2	a
+querer é poder	2	a
+rir é o melhor remédio	2	a
+roupa suja se lava em casa	2	a
+saco vazio não para em pé	2	a
+santo de casa não faz milagre	2	a
+tal pai tal filho	2	a
+tamanho não é documento	2	a
+um dia é da caça outro do caçador	2	a
+a esperança é a última que morre	2	a
+a justiça tarda mas não falha	2	a
+a ocasião faz o ladrão	2	a
+aqui se faz aqui se paga	2	a
+longe dos olhos longe do coração	2	a
+o que os olhos não veem o coração não sente	2	a
+ninguém é de ferro	2	a
+ninguém merece	2	a
+errar é humano	2	a
+cada louco com sua mania	2	a
+caiu na rede é peixe	2	a
+a voz do povo é a voz de deus	2	a
+# --- difícil ---
+remar contra a maré	3	a
+chorar as pitangas	3	a
+ficar com a pulga atrás da orelha	3	a
+perder as estribeiras	3	a
+soltar os cachorros	3	a
+fazer tempestade em copo d'água	3	a
+estar com a cabeça quente	3	a
+acender uma vela para cada santo	3	a
+amarrar o burro	3	a
+amarrar cachorro com linguiça	3	a
+arrastar asa	3	a
+assinar embaixo	3	a
+bater com a língua nos dentes	3	a
+bater em retirada	3	a
+bater pino	3	a
+cair matando	3	a
+cair nas graças	3	a
+cantar a pedra	3	a
+carregar o piano	3	a
+catar coquinho	3	a
+chorar miséria	3	a
+chutar cachorro morto	3	a
+chutar o pau da barraca	3	a
+colocar panos quentes	3	a
+comer o fígado	3	a
+dar as caras	3	a
+dar as cartas	3	a
+dar de bandeja	3	a
+dar linha na pipa	3	a
+dar o ar da graça	3	a
+dar o tiro de misericórdia	3	a
+dar o último suspiro	3	a
+dar pérolas aos porcos	3	a
+dar um chega pra lá	3	a
+dar uma colher de chá	3	a
+dar uma banana	3	a
+dar uma canja	3	a
+dar um passo maior que a perna	3	a
+desenterrar defunto	3	a
+despir um santo para cobrir outro	3	a
+dourar a pílula	3	a
+encostar na parede	3	a
+ensinar o padre a rezar missa	3	a
+ensinar o pai-nosso ao vigário	3	a
+entornar o caldo	3	a
+entregar os pontos	3	a
+entregar de bandeja	3	a
+estar com a macaca	3	a
+estar com a corda no pescoço	3	a
+estar no sal	3	a
+estar de asa caída	3	a
+fazer cortesia com chapéu alheio	3	a
+fazer das suas	3	a
+fazer fita	3	a
+fazer jus	3	a
+fazer firula	3	a
+fazer o pé de meia	3	a
+fazer sala	3	a
+fazer chacrinha	3	a
+fazer tábula rasa	3	a
+ficar de escanteio	3	a
+ficar às moscas	3	a
+fincar pé	3	a
+forçar a barra	3	a
+ir de mala e cuia	3	a
+ir pro beleléu	3	a
+ir às vias de fato	3	a
+jogar pérolas aos porcos	3	a
+lamber as botas	3	d
+largar mão	3	d
+levantar a lebre	3	a
+levantar poeira	3	a
+levar ao pé da letra	3	a
+levar em banho-maria	3	a
+levar na flauta	3	a
+levar a ferro e fogo	3	a
+malhar em ferro frio	3	a
+meter a viola no saco	3	a
+molhar a mão	3	a
+molhar o bico	3	a
+morder e assoprar	3	a
+não caber em si	3	a
+não chegar aos pés	3	a
+não dar o braço a torcer	3	a
+não ter eira nem beira	3	a
+não valer um tostão furado	3	a
+nivelar por baixo	3	a
+passar a bola	3	a
+passar a régua	3	a
+passar o chapéu	3	a
+pegar em armas	3	a
+pegar o touro à unha	3	a
+pegar pra cristo	3	a
+pisar em falso	3	a
+podar as asas	3	a
+pôr água na fervura	3	a
+pôr lenha na fogueira	3	a
+prometer mundos e fundos	3	a
+puxar pela memória	3	a
+rasgar o verbo	3	a
+reinventar a roda	3	a
+riscar do mapa	3	a
+saber onde pisa	3	a
+sacudir o esqueleto	3	a
+sair do forno	3	a
+sair pela culatra	3	d
+ser do contra	3	a
+ser pule de dez	3	a
+soltar farpas	3	a
+suar em bicas	3	a
+sumir do mapa	3	a
+ter bala na agulha	3	a
+ter carta branca	3	a
+ter cartas na manga	3	a
+ter estômago de avestruz	3	a
+ter o olho maior que a barriga	3	a
+ter telhado de vidro	3	a
+ter coração de manteiga	3	a
+tirar a barriga da miséria	3	a
+tirar a sorte grande	3	a
+tirar as castanhas do fogo	3	a
+tirar o corpo fora	3	a
+tirar o doce da boca	3	a
+tirar uma pestana	3	a
+tomar gosto	3	a
+trazer à baila	3	a
+trocar alhos por bugalhos	3	a
+trocar os pés pelas mãos	3	a
+usar e abusar	3	a
+ver a viola em cacos	3	a
+ver passarinho verde	3	a
+ver o circo pegar fogo	3	a
+virar abóbora	3	a
+virar o disco	3	a
+voltar com o rabo entre as pernas	3	a
+a duras penas	3	a
+a passos de tartaruga	3	a
+a pão e água	3	a
+à flor da pele	3	a
+a torto e a direito	3	d
+aos trancos e barrancos	3	a
+até as pedras sabem	3	a
+balde de água fria	3	a
+batata assando	3	a
+bola da vez	3	a
+bola fora	3	a
+boca de siri	3	a
+boi de piranha	3	a
+braço direito	3	d
+cabeça a prêmio	3	a
+caiu do galho	3	a
+canto do cisne	3	a
+carta marcada	3	a
+chave de cadeia	3	a
+cobra criada	3	a
+cobra engolindo cobra	3	a
+com o coração na mão	3	a
+com unhas e dentes	3	a
+conto do vigário	3	a
+cutucar a onça com vara curta	3	a
+de alma lavada	3	a
+de pai para filho	3	a
+de vento em popa	3	a
+dose dupla	3	a
+dose para leão	3	a
+efeito dominó	3	d
+em maus lençóis	3	a
+em pé de guerra	3	a
+em petição de miséria	3	a
+entre a cruz e a espada	3	a
+entre quatro paredes	3	a
+favas contadas	3	a
+fogo amigo	3	d
+fora de mão	3	a
+fruto proibido	3	a
+fundo de quintal	3	a
+gol de letra	3	a
+gás total	3	a
+joio do trigo	3	a
+lavou tá novo	3	a
+lé com cré	3	a
+lista negra	3	d
+lobo em pele de cordeiro	3	a
+manteiga derretida	3	a
+mais por fora que umbigo de vedete	3	a
+mundos e fundos	3	a
+na bacia das almas	3	a
+na crista da onda	3	a
+na mosca	3	a
+nas entrelinhas	3	a
+nem oito nem oitenta	3	a
+nem tanto ao mar nem tanto à terra	3	a
+noves fora	3	a
+novinho em folha	3	a
+o cúmulo do absurdo	3	a
+o fino da bossa	3	a
+olho da cara	3	a
+olho do dono	3	a
+olho por olho dente por dente	3	a
+os quatro cantos do mundo	3	a
+pá de cal	3	a
+pé de meia	3	a
+pente-fino	3	a
+pernas pra que te quero	3	a
+pomo de discórdia	3	a
+ponta do iceberg	3	a
+ponta firme	3	a
+porto seguro	3	a
+quebra-galho	3	a
+quebra-pau	3	a
+sebo nas canelas	3	a
+sombra e água fresca	3	a
+sopa no mel	3	a
+sopro de esperança	3	a
+tábua de salvação	3	a
+terra de cego	3	a
+tiro de misericórdia	3	a
+trem da alegria	3	a
+troca de farpas	3	a
+uma no cravo outra na ferradura	3	a
+vacas magras	3	d
+vacas gordas	3	a
+válvula de escape	3	d
+vaso ruim não quebra	3	a
+volta por cima	3	a
+a galinha do vizinho é mais gorda	3	a
+a grama do vizinho é mais verde	3	a
+águas passadas não movem moinho	3	a
+a fome é a melhor cozinheira	3	a
+a noite é boa conselheira	3	a
+à noite todos os gatos são pardos	3	a
+apressado come cru	3	a
+cada cabeça uma sentença	3	a
+cada panela tem sua tampa	3	a
+cobra que não anda não engole sapo	3	a
+de boas intenções o inferno está cheio	3	a
+de grão em grão a galinha enche o papo	3	a
+depois da tempestade vem a bonança	3	a
+diga-me com quem andas	3	a
+em terra de cego quem tem olho é rei	3	a
+gente ruim não morre	3	a
+há males que vêm para bem	3	a
+macaco velho não bota a mão em cumbuca	3	a
+macaco que muito mexe quer chumbo	3	a
+muito riso pouco siso	3	a
+não há mal que sempre dure	3	a
+não se faz omelete sem quebrar ovos	3	a
+o diabo mora nos detalhes	3	a
+o hábito não faz o monge	3	a
+o peixe morre pela boca	3	a
+o pior cego é o que não quer ver	3	a
+o que não mata engorda	3	a
+passarinho que come pedra	3	a
+pedra que rola não cria limo	3	a
+quando um não quer dois não brigam	3	a
+quando a esmola é demais	3	a
+quem conta um conto aumenta um ponto	3	a
+quem desdenha quer comprar	3	a
+quem espera sempre alcança	3	a
+quem não deve não teme	3	a
+quem nunca comeu melado se lambuza	3	a
+quem pariu mateus que o embale	3	a
+quem planta colhe	3	a
+quem vai ao ar perde o lugar	3	a
+uma andorinha só não faz verão	3	a
+várias cabeças pensam melhor	3	a
+vão-se os anéis ficam os dedos	3	a
+a emenda saiu pior que o soneto	3	a
+uma maçã podre estraga o cesto	3	a
+tanto vai o pote à fonte	3	a
+por fora bela viola	3	a

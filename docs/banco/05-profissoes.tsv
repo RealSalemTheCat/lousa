@@ -324,3 +324,214 @@ menestrel	3	a
 trovador	3	a
 alquimista	3	a
 escriba	3	a
+# --- fácil (ampliação de dez/2026) ---
+polícia	1	d
+enfermeira	1	d
+professora	1	d
+chef	1	d
+atriz	1	d
+garçonete	1	d
+empregada doméstica	1	d
+vendedora	1	d
+dançarina	1	d
+faxineira	1	d
+diretor	1	d
+técnico	1	d
+motorista de táxi	1	d
+motorista de aplicativo	1	a
+jogador de vôlei	1	a
+vendedor de sorvete	1	a
+vendedor de pipoca	1	a
+professor de matemática	1	d
+professor de inglês	1	d
+professor de piano	1	d
+professora de português	1	a
+médico de criança	1	a
+palhaço de festa	1	a
+cantor de bar	1	a
+moço do gás	1	a
+entregador de pizza	1	a
+cobrador de ônibus	1	a
+dono de bar	1	a
+dono da padaria	1	a
+pintora	1	d
+delegada	1	d
+# --- normal (ampliação de dez/2026) ---
+agente	2	d
+inspetor	2	d
+assistente	2	d
+produtor	2	d
+terapeuta	2	d
+funcionário	2	d
+conselheiro	2	d
+supervisor	2	d
+comerciante	2	d
+executivo	2	d
+cafetão	2	d
+congressista	2	d
+senadora	2	d
+analista	2	d
+designer	2	d
+comediante	2	d
+instrutor	2	d
+fuzileiro	2	d
+superintendente	2	d
+magistrado	2	d
+pistoleiro	2	d
+mercenário	2	d
+paramédico	2	d
+construtor	2	d
+intérprete	2	d
+capataz	2	d
+negociante	2	d
+boxeador	2	d
+vocalista	2	d
+empreiteiro	2	d
+chofer	2	d
+capanga	2	d
+negociador	2	d
+aeromoça	2	d
+artista plástico	2	a
+locutora	2	a
+rapper	2	d
+cineasta	2	d
+pesquisador	2	d
+contrabandista	2	d
+missionário	2	d
+agiota	2	d
+fotógrafa	2	d
+flautista	2	d
+baixista	2	d
+tecladista	2	d
+neurologista	2	d
+balconista	2	d
+neurocirurgião	2	d
+obstetra	2	d
+aviador	2	d
+cabeleireira	2	d
+vereadora	2	d
+animadora de festa	2	a
+leiteiro	2	d
+motoqueiro	2	d
+camareiro	2	d
+copiloto	2	d
+artesão	2	d
+coreógrafo	2	d
+psicanalista	2	d
+colunista	2	d
+professora de ioga	2	a
+professor universitário	2	d
+professor particular	2	a
+agente de trânsito	2	a
+agente de saúde	2	a
+agente duplo	2	d
+assistente social	2	d
+advogado de defesa	2	d
+assassino de aluguel	2	d
+promotor de justiça	2	d
+delegado de polícia	2	d
+investigador particular	2	a
+primeiro-ministro	2	d
+presidente da república	2	d
+vice-presidente	2	d
+ministro da saúde	2	a
+funcionário público	2	d
+engenheiro mecânico	2	d
+engenheiro químico	2	a
+engenheiro de software	2	a
+engenheiro elétrico	2	a
+técnico de futebol	2	a
+técnico de enfermagem	2	a
+técnico de som	2	a
+comissária de bordo	2	d
+piloto de avião	2	a
+piloto de drone	2	a
+piloto de testes	2	a
+corretor de seguros	2	d
+representante de vendas	2	d
+empacotador	2	d
+segurança de banco	2	a
+segurança de boate	2	a
+guarda-costas	2	d
+limpador de janelas	2	d
+limpador de piscina	2	a
+limpador de chaminé	2	a
+soldado de infantaria	2	d
+líder de torcida	2	d
+narrador de futebol	2	a
+comentarista esportivo	2	a
+repórter de rua	2	a
+correspondente de guerra	2	d
+crítico de cinema	2	a
+crítico gastronômico	2	a
+diretora de escola	2	d
+inspetor de alunos	2	a
+bibliotecária	2	a
+porteiro noturno	2	a
+adestrador de cães	2	a
+passeador de cachorro	2	a
+médico-legista	2	a
+médico do trabalho	2	a
+clínico geral	2	d
+cirurgião plástico	2	a
+operador de câmera	2	d
+operador de telemarketing	2	a
+operário de fábrica	2	a
+servente de pedreiro	2	a
+chefe de cozinha	2	a
+auxiliar de cozinha	2	a
+professor de dança	2	a
+influenciadora digital	2	a
+criador de conteúdo	2	a
+editor de vídeo	2	a
+analista financeiro	2	d
+catador de lixo	2	a
+coletor de lixo	2	d
+domador de leões	2	a
+encantador de serpentes	2	d
+assessor de imprensa	2	d
+# --- difícil (ampliação de dez/2026) ---
+carrasco	3	d
+exorcista	3	d
+curandeiro	3	d
+chanceler	3	d
+tesoureiro	3	d
+patologista	3	d
+jóquei	3	d
+toureiro	3	d
+chapeleiro	3	d
+gesseiro	3	d
+azulejista	3	a
+entalhador	3	d
+tipógrafo	3	d
+encadernador	3	d
+curador de museu	3	a
+agrimensor	3	a
+filólogo	3	d
+estenógrafo	3	d
+auditor fiscal	3	a
+procurador-geral	3	d
+vice-rei	3	d
+primeira-dama	3	d
+marechal	3	d
+cabo do exército	3	a
+atirador de elite	3	a
+contramestre	3	d
+foguista	3	a
+sinaleiro	3	a
+acendedor de lampiões	3	a
+carpideira	3	d
+embalsamador	3	a
+contrarregra	3	a
+ilusionista	3	d
+trapezista	3	a
+engolidor de fogo	3	a
+dublê de ação	3	a
+caça-talentos	3	a
+olheiro de futebol	3	a
+gandula	3	d
+assistente de palco	3	a
+continuísta	3	a
+revisor de texto	3	a
+lobista	3	d
+marqueteiro político	3	a

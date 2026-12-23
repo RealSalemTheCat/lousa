@@ -109,8 +109,8 @@ tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido
 
 Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
 1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 publicada na v165:** placar, intervalo, aviso de rodada e cardume, no celular
-   e no Telão. **Parte 2:** a conferência (`grp`, `gp`, `ghd`, `glab`, `gmem`, `gpts`, `sc-judge`) e as tags soltas do palco da correnteza,
-   liberadas com a v164 (o gesto novo de juntar e mover já está na main).
+   e no Telão. **Parte 2 publicada na v171:** a conferência
+   (`flx-g`, `flx-p`, `flx-py`…) e o palco da correnteza, sem nome antigo e sem tag solta, menos o avatar da ficha (`.flx-chip .mav svg`, do app).
 2. Rabisco Sem Fio (`rs`, `tvrs-`). **Publicada na v165:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
    sem uso da primeira versão apagadas; a Adedonha não usa mais `.rs`. Defeito mantido de propósito: avatar da conferência dos pontos (`.rspr .mav`).
 3. Conexões (`cx`, `tvcx`, `tvx-`). **Publicada na v169:** cartas, dados, escrita, placar e Telão sem tag solta. Ficam para depois:
@@ -142,6 +142,18 @@ As moedas passavam até 22 px acima do palco e sumiam; os avatares voltando para
 (`.cxstage`) não recorta mais: só a camada `.cxclip` (confete, clarão, poeira, carimbo, título e leque) recorta.
 `tests/con-pontos.js` entrou no `run-all.sh` (mesas de 2 e 10, Vale, Encontro e Leque) e o `tv-con-anim.js` mede o mesmo na TV.
 Na v150, a etiqueta "MATCH!" da primeira resposta da lista "Já saíram" do Telão também deixou de ser cortada (o mesmo teste confere).
+
+## 2b. iPhone: teclado e rolagem em todos os jogos (publicado na v177, falta conferir num iPhone)
+
+Relato (dez/2026): na Adedonha, o teclado do iPhone de um amigo "travava" e não dava para rolar entre as categorias.
+No iPhone o teclado cobre a página em vez de encolhê-la. Num aparelho pequeno sobravam 68 px de lista (menos de um campo) entre o título
+e o rodapé, e um arraste que começa onde nada rola, ou numa lista já no fim, move a página inteira (falha conhecida do Safari, WebKit
+332417) enquanto o app corria atrás dela. "Próximo" também deixava o campo novo escondido.
+
+Agora, com o teclado aberto: em tela apertada, título e rodapé encolhem (com folga, como no S25 Ultra ou no iPhone 15 Pro Max, nada muda de tamanho); arrastar o título ou o rodapé rola a lista e a página não sai do lugar (`KBP`); o
+campo aberto fica à vista; caixas e folhas (número, palavras banidas, nome, entrar na sala) ficam acima do teclado (`--vvt`, `--vvb`); toque
+duplo não amplia a página. `tests/iphone.js` abre todas as telas com campo em três tamanhos de iPhone. Ninguém testou num iPhone de verdade:
+roteiro no item 9 de `tests/quedas-manual.md`.
 
 ## 3. Tela preta depois de fechar os Ajustes no meio do Conexões (feito, falta conferir no aparelho)
 
@@ -248,6 +260,20 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    (testa, Telão ou lista; uma pessoa, a equipe ou a mesa toda); tempo que entra e sai com o relógio no comando e rastro de luz, com contraste no tema claro.
 8. **Feito, falta conferir no aparelho.** Sorteio das equipes com a "Carta do jogo" (escolha do dono em `mockups/super-senha-sorteio.html`): tudo de vez = cartas na mesa;
    um por um = carta a carta, acelerando e segurando na última. O nome tem um tamanho só na mesa toda.
+9. **Feito na v172, falta conferir no aparelho.** Saco preto e lista da Rajada (relatos do dono, dez/2026):
+   - Os indicadores do saco ficavam parados nos outros celulares; agora a palavra cai no saco e a bolinha de quem escreveu acende na hora, também no Telão.
+   - Junto com o banco, as palavras da mesa se perdiam entre milhares; agora são repartidas pelas vezes da partida, com a mesma chance para todos.
+   - Na segunda partida o saco abria fechado e ficava em "Misturando as palavras…" para sempre.
+   - Rajada: opção de esconder as próximas palavras (nem quem dá a dica vê); sem ela, tocar numa palavra vai direto a ela e gasta um pulo.
+   `tests/ss-saco.js` confere tudo com anfitrião, convidado e Telão.
+10. **Feito na v176, falta conferir no aparelho.** Saco preto que guarda senhas (o dono pediu para juntar o melhor das três opções de `mockups/super-senha-saco.html`):
+    abre com senhas de outras partidas, quem quiser escreve mais, quem está sem ideia puxa uma às cegas, e com zero de cada um ninguém escreve.
+    Com o teclado aberto o saco fica à vista e a senha é vista caindo; animações do saco refeitas (papel que se dobra e cai para dentro, etiqueta que pende do laço, sacudida).
+    `tests/ss-guardadas.js` confere. A lista guardada entra na cópia dos dados do app.
+11. **Feito, falta conferir no aparelho.** Banco de palavras ampliado (pedido do dono, dez/2026): de 5.666 para 11.599, com as categorias novas
+   "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de senhas simples, compostas e expressões na partida. O modo passou a dizer “senha”, e não “palavra”, em todos os textos (pedido do dono). A fonte "Dicionário",
+   que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
+   corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
@@ -268,9 +294,33 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
    Testes: `tests/pegar.js`, `tests/pegar-tv.js` e `tests/juntar.js`.
 5. Conferir no aparelho do dono (Firefox no Android): arrastar várias vezes seguidas em cada jogo, sem nada ficar preso.
 
+## 10. Predefinições dos jogos e cópia dos dados (v174; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): salvar predefinições para os jogos e não perder tudo quando o navegador limpa os dados.
+
+1. **Feito.** Mockup `mockups/predefinicoes.html`; o dono escolheu a **barra no topo**, com acabamento igual ao do resto do app.
+2. **Feito.** Barra na preparação dos cinco jogos e lista na folha do app: salvar, usar, atualizar, renomear, apagar e desfazer.
+   Seção "Predefinições" do `CLAUDE.md`.
+3. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
+   Recuperar pode ser desfeito, e um arquivo com problema não estraga o app.
+4. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
+   de limpeza: para isso só o arquivo.
+5. Conferir no aparelho do dono (Firefox no Android): o arquivo cai nos downloads, "Recuperar" abre os arquivos, "Proteger" pergunta e aceita,
+   e se o botão "Enviar" aparece.
+6. Ideia, sem decisão: cópia automática na nuvem. Precisa de conta e de um serviço externo.
+
+## 11. Conexões: aviso de palavra repetida (v175; falta o dono conferir no celular)
+
+Relato (dez/2026): alguém usou "correr" e, em outra jogada, "corrida", e o app deu "Já usada". Causa: quando duas respostas eram juntadas,
+cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar é a mesa dizendo que são a mesma coisa; então a junção continua valendo,
+mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
+em todos os jogos. Teste: `tests/con-repetida.js`.
+
 ## 5. Pendências antigas
 
-- Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
+- Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
   "Vezes anteriores" e "Correções desta partida".
 - Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
+- **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
+  app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.

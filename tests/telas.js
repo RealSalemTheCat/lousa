@@ -82,10 +82,10 @@ async function abrir(b, { root = ROOT, scheme = 'dark', w = 412, h = 839, tv = n
     if (T && S.on) await pipe(); await Promise.all([H.evaluate(([d, s]) => window.__step(d, s), [d, longe ? 100 : 50]), T && T.evaluate(([d, s]) => window.__step(d, s), [d, longe ? 200 : 100])]); } };
   // take: entrega cada tela a quem chamou (cb) e lembra a ordem; only = 'cel' ou 'tv'
   S.take = async (nome, { only } = {}) => { avisa(nome); if (only !== 'tv') await S.cb('cel', nome, H); if (T && S.on && only !== 'cel') await S.cb('tv', nome, T); };
-  // tela que rola: um quadro por altura de tela
+  // tela que rola: um quadro por altura de tela; gasta sempre o mesmo tempo, senão uma tela mais comprida muda a hora e o sorteio de todas as seguintes
   S.long = async nome => { await S.take(nome); const sel = `(document.body.classList.contains('settings') ? sheetBody : [...modeEl.querySelectorAll('*')].find(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 8))`;
-    for (let i = 2; i < 7; i++){ if (!await H.ev(`(() => { const e = ${sel}; if (!e) return 0; const a = e.scrollTop; e.scrollTop = a + e.clientHeight - 60; return e.scrollTop > a + 4 ? 1 : 0; })()`)) break; await S.step(200); await S.take(`${nome}-${i}`, { only: 'cel' }); }
-    await H.ev(`(() => { const e = ${sel}; if (e) e.scrollTop = 0; return 1; })()`); };
+    let i = 2; for (; i < 7; i++){ if (!await H.ev(`(() => { const e = ${sel}; if (!e) return 0; const a = e.scrollTop; e.scrollTop = a + e.clientHeight - 60; return e.scrollTop > a + 4 ? 1 : 0; })()`)) break; await S.step(200); await S.take(`${nome}-${i}`, { only: 'cel' }); }
+    await H.ev(`(() => { const e = ${sel}; if (e) e.scrollTop = 0; return 1; })()`); for (; i < 7; i++) await S.step(200); };
   S.until = async (cond, max = 60000) => { for (let t = 0; t < max; t += 400){ if (await H.ev(cond)) return; await S.step(400); } throw new Error('não chegou: ' + cond); };
   S.quiet = () => H.ev(`(botThink = () => {}, SIM.bots.forEach(b => { b.t.forEach(clearTimeout); b.t = []; }), 1)`);
   await S.step(1300);
@@ -129,6 +129,7 @@ const ROTEIRO = {
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
     await ev(`(startMode('stop'), 1)`); await step(1500); await long('stop-regras');
     await ev(`(G.cfg.review = 'player', G.cfg.time = 90, G.cfg.vtime = 20, G.cfg.vote = 'rank', gPush(), 1)`); await step(600); await long('stop-regras-b');
+    await ev(`(pdStore(null, 'Sexta em família'), G.cfg.time = 120, pdStore(null, 'Só as difíceis'), hideToast(), openSheet('pd'), 1)`); await step(1500); await take('stop-predefinicoes', { only: 'cel' }); await ev(`(closeSheet(), S.g.pres = {}, S.g.pdc = {}, G.cfg.time = 90, 1)`); await step(700);
     await espera(S, 'stop-espera');
     await ev(`(G.cfg.vote = 'yn', G.cfg.time = 0, G.cfg.vtime = 0, G.cfg.order = 'alpha', G.cfg.ncat = 5, G.cfg.rep = 5, G.cfg.uniq = 10, 1)`);
     for (const st of ['reel', 'spot', 'card', 'flip']){ await ev(`(G.phase === 'setup' || (G = null, startMode('stop')), G.cfg.review = 'player', G.cfg.ncat = 5, G.cfg.draw = '${st}', act({t:'start'}), 1)`); await step(1800); await take(`stop-sorteio-${st}-1`); await step(6500); await take(`stop-sorteio-${st}-2`); }
@@ -173,6 +174,7 @@ const ROTEIRO = {
     const nova = (n, t) => ev(`(() => { hostClear(cxT); const o = gAll(); G.cfg.rev = 'tap'; G.ord = o.slice(); G.pend = false; G.groups = ${n} > 1 ? [{id:++G.gseq, t:'${t}', key:cxKey('${t}'), who:o.slice(0, ${n} - 1), bad:false, ts:++G.tick}] : []; G.ri = Math.max(0, ${n} - 1); G.cur = {id:o[G.ri], t:'${t}', key:cxKey('${t}'), st:'flip', at:Date.now(), n:++G.curN}; gPush(); return 1; })()`);
     await nova(1, 'Avião'); await step(200); await take('con-vira'); await step(900); await ev(cur('vote', `, yes:[gAll()[0]], no:[gAll()[2]]`)); await step(900); await take('con-voto');
     await ev(`(G.cfg.vote = 'contest', 1)`); await nova(1, 'Navio'); await step(1000); await ev(cur('vote', `, yes:[], no:[gAll()[2]], dl:Date.now() + 9e6`)); await step(900); await take('con-contesta'); await ev(`(G.cfg.vote = 'live', 1)`);
+    await nova(1, 'Aviões'); await step(1000); await ev(cur('ask', `, ask:{why:'used', t:'Avião', l:cxPairLbl(1), r:1}`)); await step(900); await take('con-duvida');
     for (const ok of [true, false]){ await nova(1, 'Batata frita com cheddar'); await step(1000); await ev(cur('verdict', ', ok:' + ok)); await step(400); await take(`con-${ok ? 'vale' : 'nao'}-1`); await step(900); await take(`con-${ok ? 'vale' : 'nao'}-2`); }
     for (const fx of ['enc', 'fan']) for (const n of [2, 5]){ await ev(`(G.cfg.mfx = '${fx}', 1)`); await nova(n, 'Avião'); await step(1000); await ev(cur('match', ', gi:0')); await step(700); await take(`con-${fx}${n}-1`); await step(900); await take(`con-${fx}${n}-2`); await step(1000); await take(`con-${fx}${n}-3`); }
     await ev(`(hostClear(cxT), G.cur = null, G.pend = true, G.groups.push({id:++G.gseq, t:'Trem', key:'trem', who:[gAll()[4]], bad:true, ts:++G.tick}), gPush(), 1)`); await step(1200); await take('con-lista');
@@ -206,6 +208,9 @@ const ROTEIRO = {
     await ev(`(startMode('senha'), 1)`); await S.H.waitForFunction(() => !!(window.PALAVRAS || window.__ev('typeof SSB !== "undefined" && SSB') || document.querySelector('script[src*="palavras"]'))); await S.H.waitForLoadState('networkidle'); await step(1500);
     await long('senha-regras'); await espera(S, 'senha-espera');
     await ev(`(ssLkOpen(), 1)`); await step(900); await take('senha-letra', { only: 'cel' }); await ev(`(MV.ssLk.look = 'plate', MV.ssLk.ctx = 'v', act({t:'ssCfg', k:'fit', v:'fill'}), ssLkDraw(), 1)`); await step(600); await take('senha-letra-letreiro', { only: 'cel' }); await ev(`(act({t:'ssCfg', k:'fit', v:'std'}), ssLkClose(true), 1)`); await step(500);
+    await ev(`(Object.assign(G.cfg, {src:['app', 'bag'], bagN:2, bagEnd:'h'}), gPush(), 1)`); await step(600); await ev(`(modeEl.querySelector('[data-ssn="bagN"]').scrollIntoView({block:'start'}), 1)`); await step(200); await take('senha-regras-saco', { only: 'cel' });
+    await ev(`(act({t:'ssStart'}), 1)`); await step(1500); await take('senha-saco'); await ev(`(G.pl.forEach((id, i) => gameAct(id, {t:'ssBagAdd', w: ['Rapadura', 'Pipa no poste', 'Vaga-lume', 'Rede na varanda', 'Bolo de fubá'][i]})), gPush(), 1)`); await step(2500); await take('senha-saco-meio');
+    await ev(`(act({t:'ssBagClose'}), 1)`); await step(2400); await take('senha-saco-fecha');
     const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
     await lab('ssdraw', 1800); await take('senha-equipes-1'); await step(4000); await take('senha-equipes-2');
     const v = S.H.viewportSize(), vira = async d => { await S.H.setViewportSize(d ? { width: v.height, height: v.width } : v); await step(900); };
