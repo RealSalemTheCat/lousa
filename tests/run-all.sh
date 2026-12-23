@@ -45,6 +45,7 @@ CEL=360x640 run teclado.js
 CEL=320x568 run teclado.js
 for e in jogo pavio; do ESTILO=$e run tempo.js; done
 CEL=360x640 SCH=dark ESTILO=contorno run tempo.js
+LIM=600 run iphone.js
 run picker.js
 run vitrine.js
 for j in stop fluxo con rabisco senha; do run lab.js $j; done
