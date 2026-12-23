@@ -46,6 +46,7 @@ v182 cel:rabisco-espera*       arte nova do Rabisco
 v182 tv:base-*                capas dos jogos na sala de espera e na tela do código
 v180 tv:base-contagem        contagem no ritmo da do celular (0,9 s por número)
 v180 tv:fluxo-intervalo-1    placar parte dos peixes de antes e conta junto com o celular
+v186 cel:*-regras*            barra diz quantas prontas o jogo tem; no Super Senha, regras prontas novas
 v181 base-cronometro*        relógio novo: contorno mais encorpado no celular e placas no Telão
 v181 cel:base-*rodada*       linha "Som e visual do tempo" no lugar da seção recolhida
 v181 cel:con-regras*         linha "Som e visual do tempo" na preparação
@@ -53,6 +54,7 @@ v181 cel:rabisco-regras*     linha "Som e visual do tempo" na preparação
 v181 stop-stop-*             STOP! novo (estilo Impacto)
 v181 stop-verdade            Hora da verdade nova, com as cartas saindo do centro
 v181 cel:base-parear          mesmo lugar e tamanho; só o contorno do ícone de ampliar sai suavizado diferente na foto
+v186 cel:stop-predefinicoes*  seção Suas em lista e Prontas do app em cartões coloridos
 v184 cel:*-regras*           seletores com folga em volta do texto e linhas de ajuste com respiro; opção do adversário e Zerar na linha
 v184 cel:base-folha-settings* seletores com folga em volta do texto
 v184 cel:base-sala-rodada*   seletores com folga em volta do texto

@@ -306,13 +306,14 @@ Pedido do dono (dez/2026): salvar predefinições para os jogos e não perder tu
 1. **Feito.** Mockup `mockups/predefinicoes.html`; o dono escolheu a **barra no topo**, com acabamento igual ao do resto do app.
 2. **Feito.** Barra na preparação dos cinco jogos e lista na folha do app: salvar, usar, atualizar, renomear, apagar e desfazer.
    Seção "Predefinições" do `CLAUDE.md`.
-3. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
+3. **Feito (v186).** Predefinições prontas em cada jogo (equilibradas e com foco), com as regras novas, em cartões coloridos à parte das salvas; regra pronta do Super Senha não deixa mais ajuste da anterior ligado. Falta o dono conferir no celular.
+4. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
    Recuperar pode ser desfeito, e um arquivo com problema não estraga o app.
-4. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
+5. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
    de limpeza: para isso só o arquivo.
-5. Conferir no aparelho do dono (Firefox no Android): o arquivo cai nos downloads, "Recuperar" abre os arquivos, "Proteger" pergunta e aceita,
+6. Conferir no aparelho do dono (Firefox no Android): o arquivo cai nos downloads, "Recuperar" abre os arquivos, "Proteger" pergunta e aceita,
    e se o botão "Enviar" aparece.
-6. Ideia, sem decisão: cópia automática na nuvem. Precisa de conta e de um serviço externo.
+7. Ideia, sem decisão: cópia automática na nuvem. Precisa de conta e de um serviço externo.
 
 ## 11. Conexões: aviso de palavra repetida (v175; falta o dono conferir no celular)
 

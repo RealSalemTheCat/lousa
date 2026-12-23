@@ -2559,7 +2559,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 185')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 186')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3903,10 +3903,49 @@ function saveModeRules(){
    O som e o visual do tempo são do aparelho, não da predefinição. */
 const PD_I = {mark:'<path d="M6.5 4h11v16L12 15.8 6.5 20z"/>', chv:'<path d="M6 9l6 6 6-6"/>', ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>'};
 const PD_G = {revMode:'together', rvl:'count', rvlFx:'own', timerDur:60};   // regras do Segue o Fluxo que moram fora de G.cfg
-const pdDef = m => ({stop: STOP_DEF, con: CX_DEF, rabisco: RS_DEF, senha: SS_DEF, fluxo: {tie:'none', uniq2:false, inter:true, pool:0}})[m];
+const pdDef = m => ({stop: STOP_DEF, con: CX_DEF, rabisco: RS_DEF, senha: SS_DEF, fluxo: {tie:'none', uniq2:false, inter:true, pool:0, poolK:6}})[m];
 const pdOn = () => !!(G && G.phase === 'setup' && NET.role === 'host' && !TV.on);
 const pdList = m => { const o = S.g.pres || (S.g.pres = {}); return o[m] || (o[m] = []); };
-const pdCur = () => G && pdList(G.mode).find(x => x.id === (S.g.pdc || {})[G.mode]);
+/* prontas: vêm com o app, nos jogos que não têm a grade "Regras prontas" (Super Senha). [id, nome, foco, regras em uma linha, o que muda da fábrica].
+   Todas partem das regras de fábrica, para darem sempre a mesma partida; PD_VIS é aparência e fica como o anfitrião deixou.
+   Cardume: poolK = peixes por pessoa (o total segue o tamanho da mesa) */
+const PD_VIS = {stop:['draw'], con:['roll', 'mfx']}, PD_OUT = ['K', 'W', 'X', 'Y'];
+const PD_READY = {
+  stop: [['clas', 'Clássica', 'Equilibrada', 'sem tempo, a mesa escolhe as categorias', {cats: DEF_CATS.slice(0, 6)}],
+    ['relam', 'Relâmpago', 'Rapidez', '5 categorias, 60 s', {cfg:{ncat:5, time:60, swapMax:1}, cats:['Nome', 'Animal', 'Cor', 'Objeto', 'Comida']}],
+    ['mesa', 'Na mesa', 'Debate', 'uma resposta por vez, 20 s para votar', {cfg:{ncat:6, review:'player', vtime:20, tieV:'host'}, cats: DEF_CATS.slice(0, 6)}],
+    ['fora', 'Fora da caixa', 'Criatividade', 'repetida vale 0, bônus de 3', {cfg:{ncat:6, time:90, rep:0, rule:'bonus', bonus:3}, cats: DEF_CATS.slice(0, 6)}],
+    ['pop', 'Cultura pop', 'Tema', 'filmes, música e famosos, 2 min', {cfg:{ncat:6, time:120}, cats:['Filme ou série', 'Cantor ou banda', 'Personagem', 'Famoso', 'Marca', 'Jogo']}],
+    ['kids', 'Para crianças', 'Mais fácil', '5 categorias, repetida vale igual', {cfg:{ncat:5, rep:10}, cats:['Nome', 'Animal', 'Fruta, verdura ou legume', 'Cor', 'Comida'], out:['H', 'J', 'K', 'Q', 'U', 'W', 'X', 'Y', 'Z']}]],
+  fluxo: [['clas', 'Clássico', 'Equilibrada', '6 peixes por pessoa, todos tocam em Pronto', {g:{revMode:'together', rvl:'count'}}],
+    ['corr', 'Correnteza', 'Rapidez', '20 s para pensar, rodadas seguidas', {cfg:{poolK:4, inter:false}, g:{revMode:'timer', rvl:'count', timerDur:20}}],
+    ['mare', 'Contra a maré', 'Ousadia', 'resposta única leva 2, empate paga a todos', {cfg:{poolK:8, uniq2:true, tie:'all'}, g:{revMode:'together', rvl:'count'}}],
+    ['susp', 'Suspense', 'Revelação', 'o anfitrião vira as respostas', {g:{revMode:'together', rvl:'host'}}]],
+  con: [['clas', 'Clássica', 'Equilibrada', '2 rodadas de 3 min, a mesa vota', {}],
+    ['rapid', 'Rápida', 'Rapidez', '1 rodada de 2 min, vale se ninguém barrar', {cfg:{rounds:1, time:120, vote:'contest'}}],
+    ['mesa', 'Na mesa', 'Debate', '2 rodadas de 4 min, cada um revela a sua', {cfg:{time:240, rev:'tap'}}],
+    ['calma', 'Sem pressa', 'Para aprender', '1 rodada sem tempo, pode repetir', {cfg:{rounds:1, time:0, rep:'free', lay:'one'}}],
+    ['marat', 'Maratona', 'Partida longa', '4 rodadas de 3 min, só contestação', {cfg:{rounds:4, vote:'contest'}}]],
+  rabisco: [['clas', 'Clássica', 'Com as cartas do jogo', '3 rodadas, 60 s para desenhar', {}],
+    ['app', 'Sem cartas', 'Equilibrada', 'palavras do app, 2 rodadas, 60 s', {cfg:{src:'app', pick:'choose', rounds:2, gt:30}}],
+    ['rapid', 'Rapidinha', 'Rapidez', '1 rodada, 30 s, sem trocas', {cfg:{src:'app', rounds:1, dt:30, gt:20, maxp:6, swaps:0}}],
+    ['saco', 'Saco da mesa', 'Piadas internas', '4 palavras de cada um, amistosa', {cfg:{src:'bag', bagN:4, rounds:2, swaps:1, score:'friend'}}],
+    ['atel', 'Ateliê', 'Capricho no desenho', '2 min para desenhar, sem pontos', {cfg:{src:'app', pick:'choose', rounds:1, dt:120, score:'none'}}]]};
+/* ícone e cor de cada pronta: a mesma paleta das regras prontas do Super Senha; a equilibrada é sempre a laranja */
+const PD_FACE = {
+  stop: {clas:['users', '#ffad2a'], relam:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], fora:['bulb', '#c0ca33'], pop:['tv', '#9fb3c8'], kids:['smile', '#3ddc84']},
+  fluxo: {clas:['fish', '#ffad2a'], corr:['bolt', '#5aa9ff'], mare:['swap', '#ff5d6c'], susp:['eye', '#b993ff']},
+  con: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], calma:['leaf', '#3ddc84'], marat:['trophy', '#b993ff']},
+  rabisco: {clas:['card', '#ffad2a'], app:['phone', '#4fc3f7'], rapid:['bolt', '#5aa9ff'], saco:['bag', '#b993ff'], atel:['pencil', '#ff8fb1']}};
+const pdReady = m => (PD_READY[m] || []).map(([id, n, f, d, x]) => {
+  const v = {cfg: Object.assign({}, pdDef(m), x.cfg)};
+  (PD_VIS[m] || []).forEach(k => { if (!(x.cfg && k in x.cfg) && G.cfg[k] !== undefined) v.cfg[k] = G.cfg[k]; });
+  if (m === 'stop'){ v.cats = x.cats.slice(); v.out = (x.out || PD_OUT).slice(); }
+  if (m === 'fluxo'){ v.g = {}; for (const k in PD_G) v.g[k] = k in x.g ? x.g[k] : S.g[k] == null ? PD_G[k] : S.g[k]; }
+  const [ic, col] = PD_FACE[m][id]; return {id: 'r:' + id, n, f, d, v, ic, col, ready: true};
+});
+const pdFind = (m, id) => pdList(m).find(x => x.id === id) || pdReady(m).find(x => x.id === id);
+const pdCur = () => G && pdFind(G.mode, (S.g.pdc || {})[G.mode]);
 const pdSetCur = id => { (S.g.pdc || (S.g.pdc = {}))[G.mode] = id || ''; };
 const pdCopy = o => JSON.parse(JSON.stringify(o));
 /* as regras que estão na tela */
@@ -3937,8 +3976,8 @@ function pdSum(m, v){
 }
 function pdBar(){
   if (!pdOn()) return '';
-  const p = pdCur(), d = pdDirty(p), n = pdList(G.mode).length;
-  return `<div class="pd-b ${p ? 'on' : ''}" data-k="pdb"><button class="pd-m press" data-pd="open" aria-haspopup="dialog"><span class="pd-i">${svg(PD_I.mark, 2)}</span><span class="pd-t"><span class="pd-n">${p ? esc(p.n) : 'Predefinições'}</span><span class="pd-s ${d ? 'pd-ch' : ''}">${d ? 'alterada' : p ? 'em uso' : n ? `${n} ${n === 1 ? 'salva' : 'salvas'}` : 'nenhuma salva'}</span></span><span class="pd-c">${svg(PD_I.chv, 2.2)}</span></button>${d || !p ? '<button class="nbtn press pd-sv" data-pd="save">Salvar</button>' : ''}</div>`;
+  const p = pdCur(), d = pdDirty(p), n = pdList(G.mode).length, nr = pdReady(G.mode).length;
+  return `<div class="pd-b ${p ? 'on' : ''}" data-k="pdb"${p && p.ready ? ` style="--pd-c:${p.col}"` : ''}><button class="pd-m press" data-pd="open" aria-haspopup="dialog"><span class="pd-i ${p && p.ready ? 'pd-ic' : ''}">${p && p.ready ? ssI(p.ic, 2) : svg(PD_I.mark, 2)}</span><span class="pd-t"><span class="pd-n">${p ? esc(p.n) : 'Predefinições'}</span><span class="pd-s ${d ? 'pd-ch' : ''}">${d ? 'alterada' : p ? 'em uso' : n ? `${n} ${n === 1 ? 'salva' : 'salvas'}` : nr ? `${nr} prontas` : 'nenhuma salva'}</span></span><span class="pd-c">${svg(PD_I.chv, 2.2)}</span></button>${d || !p ? '<button class="nbtn press pd-sv" data-pd="save">Salvar</button>' : ''}</div>`;
 }
 /* a lista, na folha do app */
 function pdHTML(){
@@ -3947,10 +3986,14 @@ function pdHTML(){
   (MV.pdDel || []).filter(x => x.m === m).forEach(x => L.splice(Math.min(x.i, L.length), 0, {gone: x}));   // a apagada continua no lugar, com Desfazer, até a janela fechar
   const row = ({p, gone}) => {
     if (gone) return `<div class="pd-it pd-gone" data-k="${esc(gone.p.id)}"><span class="pd-gt">“${esc(gone.p.n)}” apagada</span><button class="lnk press pd-un" data-pd="back" data-id="${esc(gone.p.id)}">Desfazer</button></div>`;
-    const on = p === cur, open = MV.pdMenu === p.id, id = `data-id="${esc(p.id)}"`;
-    return `<div class="pd-it ${on ? 'on' : ''}" data-k="${esc(p.id)}"><div class="pd-r"><button class="pd-u press" data-pd="use" ${id}><span class="pd-i">${svg(on && !dirty ? PD_I.ok : PD_I.mark, on && !dirty ? 2.6 : 2)}</span><span class="pd-t"><span class="pd-n">${esc(p.n)}</span><span class="pd-s">${pdSum(m, p.v)}</span>${on ? `<span class="pd-s ${dirty ? 'pd-ch' : 'pd-us'}">${dirty ? 'alterada; toque para voltar à salva' : 'em uso'}</span>` : ''}</span></button><button class="pd-x press" data-pd="menu" ${id} aria-expanded="${open}" aria-label="Opções de ${esc(p.n)}">${svg(PD_I.dots, 2)}</button></div>
+    const on = !!cur && p.id === cur.id, open = MV.pdMenu === p.id, id = `data-id="${esc(p.id)}"`;
+    return `<div class="pd-it ${on ? 'on' : ''}" data-k="${esc(p.id)}"><div class="pd-r"><button class="pd-u press" data-pd="use" ${id}><span class="pd-i">${svg(on && !dirty ? PD_I.ok : PD_I.mark, on && !dirty ? 2.6 : 2)}</span><span class="pd-t"><span class="pd-n">${esc(p.n)}</span><span class="pd-s">${pdSum(m, p.v)}</span>${on ? `<span class="pd-s ${dirty ? 'pd-ch' : 'pd-us'}">${dirty ? 'alterada; toque para voltar' : 'em uso'}</span>` : ''}</span></button><button class="pd-x press" data-pd="menu" ${id} aria-expanded="${open}" aria-label="Opções de ${esc(p.n)}">${svg(PD_I.dots, 2)}</button></div>
       ${open ? `<div class="pd-ac">${on && !dirty ? '' : `<button class="nbtn press pd-w" data-pd="upd" ${id}>Trocar pelas regras de agora</button>`}<button class="nbtn press" data-pd="ren" ${id}>Renomear</button><button class="nbtn press pd-del" data-pd="del" ${id}>Apagar</button></div>` : ''}</div>`; };
-  return `<div class="pd-l">${L.length ? L.map(row).join('') : `<div class="pd-no"><span class="pd-i pd-big">${svg(PD_I.mark, 1.8)}</span><span class="pd-nt">Nenhuma salva ainda</span><span class="pd-nd">Ajuste as regras do jeito da mesa e guarde com um nome. Na próxima partida, um toque traz tudo de volta.</span></div>`}</div>
+  const face = p => { const on = !!cur && p.id === cur.id;
+    return `<button class="pd-cd press ${on ? 'on' : ''}" data-pd="use" data-id="${p.id}" data-k="${p.id}" style="--pd-c:${p.col}" aria-pressed="${on}"><span class="pd-ch1"><span class="pd-i pd-ic pd-sm">${ssI(p.ic, 2.1)}</span><span class="pd-n">${p.n}</span></span><span class="pd-cf">${on ? dirty ? 'Alterada; toque para voltar' : 'Em uso' : p.f}</span><span class="pd-cr">${(p.d[0].toUpperCase() + p.d.slice(1)).replace(/(\d) (?=s\b|min\b)| (?=\d+$)/g, '$1\u00a0')}</span></button>`; };
+  const R = pdReady(m), no = `<div class="pd-no"><span class="pd-i pd-big">${svg(PD_I.mark, 1.8)}</span><span class="pd-nt">Nenhuma salva ainda</span><span class="pd-nd">Ajuste as regras do jeito da mesa e guarde com um nome. Na próxima partida, um toque traz tudo de volta.</span></div>`;
+  const suas = (R.length ? '<div class="pd-h">Suas</div>' : '') + (L.length ? L.map(row).join('') : R.length ? '<div class="pd-em">Nenhuma ainda. Ajuste as regras e salve.</div>' : no), prontas = R.length ? `<div class="pd-h">Prontas do app</div><div class="pd-g">${R.map(face).join('')}</div>` : '';
+  return `<div class="pd-l">${L.length ? suas + prontas : prontas + suas}</div>
     <div class="pd-f"><button class="nbtn pri press pd-fs" data-pd="new">Salvar as regras de agora</button></div>`;
 }
 function pdSync(){ if (win !== 'pd') return; if (!pdOn()){ closeSheet(); return; } const o = sheetBody.querySelector('.pd-l'), st = o ? o.scrollTop : 0; syncSheet(); const l = sheetBody.querySelector('.pd-l'); if (l) l.scrollTop = st; }
@@ -3976,7 +4019,7 @@ function pdApply(v){
     want.forEach(n => G.cats.push({id: uid().slice(0, 6), name: n, by:[], yes:[], no:[], st:'in', def:true}));
     G.out = (v.out || []).slice(); G.lf = {}; LETTERS.forEach(L => { if (!G.out.includes(L) && letterOut(L)) G.lf[L] = 'in'; });
   }
-  else if (m === 'fluxo'){ const c = Object.assign({}, pdDef(m), v.cfg); G.cfg = Object.assign({}, G.cfg, c, {pool: c.pool || fishSuggest(gPlayers().length), poolMan: !!c.pool, uniq2v2: c.uniq2}); Object.assign(S.g, PD_G, v.g); }
+  else if (m === 'fluxo'){ const c = Object.assign({}, pdDef(m), v.cfg); G.cfg = Object.assign({}, G.cfg, c, {poolMan: !!c.pool, uniq2v2: c.uniq2}); if (!c.pool) G.cfg.pool = fishSuggest(gPlayers().length); Object.assign(S.g, PD_G, v.g); }
   else G.cfg = Object.assign({}, pdDef(m), pdCopy(v.cfg), m === 'senha' ? {cats: ssCatsFix(v)} : {});
   pdDone();
 }
@@ -3996,8 +4039,8 @@ function pdPulse(){ if (calm()) return; const b = modeEl.querySelector('.pd-b'),
   i.animate([{transform:'scale(.4) rotate(-14deg)'}, {transform:'none'}], {duration:460, easing:'cubic-bezier(.34,1.7,.5,1)'}); }
 const pdShort = n => n.length > 16 ? n.slice(0, 15).trim() + '…' : n;
 function pdUse(id){
-  const p = pdList(G.mode).find(x => x.id === id); if (!p) return;
-  const same = p === pdCur() && !pdDirty(p), b = pdState(); closeSheet(); if (same) return;
+  const p = pdFind(G.mode, id), c0 = pdCur(); if (!p) return;
+  const same = !!c0 && c0.id === id && !pdDirty(p), b = pdState(); closeSheet(); if (same) return;
   pdFlash(() => { pdSetCur(id); pdApply(p.v); }); pdPulse(); toast(`“${pdShort(p.n)}” em uso`, 'Desfazer', () => pdUndo(b));
 }
 /* caixa do nome: para salvar as regras de agora ou renomear (id) */
@@ -4028,7 +4071,7 @@ function pdStore(d, n){
 function pdClick(t){
   if (!pdOn()) return; const a = t.dataset.pd, id = t.dataset.id, L = pdList(G.mode), p = L.find(x => x.id === id), cur = pdCur();
   if (a === 'open'){ MV.pdMenu = ''; MV.pdDel = []; openSheet('pd'); }
-  else if (a === 'save') pdName('', cur ? cur.n : '');
+  else if (a === 'save') pdName('', cur && !cur.ready ? cur.n : '');
   else if (a === 'new') pdName('');
   else if (a === 'use') pdUse(id);
   else if (a === 'menu'){ MV.pdMenu = MV.pdMenu === id ? '' : id; pdSync(); const r = t.isConnected ? t : sheetBody.querySelector(`[data-pd="menu"][data-id="${CSS.escape(id)}"]`), it = r && r.closest('.pd-it'); if (it) it.scrollIntoView({block:'nearest', behavior: calm() ? 'auto' : 'smooth'}); }
@@ -4549,8 +4592,9 @@ function fluxoStep(){
 }
 function fishToast(f){ if (!G) return; const n = (f || {})[myId()] || 0; toast(n ? `Você pegou ${n} ${n === 1 ? 'peixe' : 'peixes'}. Total: ${G.fish[myId()] || 0}` : `Seguiu o fluxo! Total: ${G.fish[myId()] || 0} peixes`); }
 /* cardume sugerido: o jogo de caixa tem 50 peixes para até 8 pessoas (~6 por pessoa); aqui escala com a mesa */
-const fishSuggest = n => Math.max(12, Math.round(Math.max(2, n) * 6));
-function fishHint(n){ const p = fishSuggest(n); return `Sugestão para ${n} ${n === 1 ? 'jogador' : 'jogadores'}: ${p} peixes (6 por pessoa, como no jogo de caixa). Dá umas ${Math.max(3, Math.round(p / Math.max(1, n / 2)))} rodadas.`; }
+const fishK = () => (G && G.cfg && G.cfg.poolK) || 6;   // peixes por pessoa (muda com a predefinição pronta)
+const fishSuggest = n => Math.max(12, Math.round(Math.max(2, n) * fishK()));
+function fishHint(n){ const p = fishSuggest(n); return `Sugestão para ${n} ${n === 1 ? 'jogador' : 'jogadores'}: ${p} peixes (${fishK()} por pessoa${fishK() === 6 ? ', como no jogo de caixa' : ''}). Dá umas ${Math.max(3, Math.round(p / Math.max(1, n / 2)))} rodadas.`; }
 function fluxoAfterReveal(list){
   if (!G || G.mode !== 'fluxo' || G.phase !== 'write' || NET.role !== 'host') return;
   G.groups = fluxoGroups(list); G.fov = {}; G.phase = 'judge';
@@ -12011,8 +12055,8 @@ function ssCfgOk(k, v){
 function ssAct(from, a, host){
   const c = G.cfg, tn = G.tn;
   if (a.t === 'ssCfg' && host && G.phase === 'setup'){
-    if (a.preset){ const p = ssPresets(c.mode).find(x => x[0] === a.preset); if (!p) return; Object.assign(c, p[5]); c.preset = a.preset; }
-    else if (a.k === 'mode'){ const m = ssCfgOk('mode', a.v); if (!m || m === c.mode) return; c.mode = m; const p = ssPresets(m)[0]; Object.assign(c, p[5]); c.preset = p[0]; }
+    if (a.preset){ const p = ssPresets(c.mode).find(x => x[0] === a.preset); if (!p) return; ssPreset(c, p); }
+    else if (a.k === 'mode'){ const m = ssCfgOk('mode', a.v); if (!m || m === c.mode) return; c.mode = m; ssPreset(c, ssPresets(m)[0]); }
     else { const v = ssCfgOk(a.k, a.v); if (v === undefined) return; c[a.k] = v; if (!SS_VIS.includes(a.k)) c.preset = 'custom';
       if (a.k === 'fit' || a.k === 'fmul'){ const r = ssFmulR(c); c.fmul = Math.max(r[0], Math.min(r[1], c.fmul)); }
       if (a.k === 'room' && v === 'off') c.who = 'self'; if (a.k === 'who' && v === 'opp') c.room = 'on'; }
@@ -12671,21 +12715,28 @@ const ssCix = ids => ids.map(id => SS_CATS.findIndex(c => c[0] === id)).filter(i
 const SS_CALL = () => SS_CATS.map((_, i) => i);
 const SS_CPOP = () => ssCix(['midia', 'musica', 'esportes', 'festas', 'folclore']);
 const SS_CKID = () => SS_CALL().filter(i => !['sentimentos', 'midia', 'expressoes', 'cotidiano'].includes(SS_CATS[i][0]));
+/* regra pronta parte sempre da fábrica: ajuste que ela não cita volta ao normal. Ficam como estão só o que é do aparelho, da sala ou da aparência */
+const SS_KEEP = ['mode', 'preset', 'where', 'look', 'room', 'dev', 'others', 'gest', 'tap1', 'sens', 'tiltTaps', 'vib', 'tmake', 'tdraw', 'norep', 'banM', 'tick', 'car', 'par', 'fit', 'fmul'];
+function ssPreset(c, p){ if (p[0] !== 'custom') for (const k in SS_DEF) if (!SS_KEEP.includes(k)) c[k] = pdCopy(SS_DEF[k]); Object.assign(c, pdCopy(p[5])); c.preset = p[0]; }
 function ssPresets(m){
   const all = SS_CALL(), pop = SS_CPOP(), tp = SS_DEF.tipo.slice();
   return m === 'lr' ? [['lclassic', 'Clássica', 'list', '#ffad2a', '8 senhas, 60 s, bônus 2', {lrN:8, lrTime:60, lrBonus:2, fmt:'teams', diff:[1, 2], cats:all, tipo:tp, src:['app', 'dic'], skipMode:'free', tBonus:false}],
     ['marathon', 'Maratona', 'clock', '#5aa9ff', '12 senhas, 90 s, bônus 3', {lrN:12, lrTime:90, lrBonus:3, fmt:'teams', diff:[1, 2, 3], cats:all, tipo:tp, src:['app', 'dic'], skipMode:'free'}],
     ['lpop', 'Cultura pop', 'tv', '#9fb3c8', 'Filmes, música, esportes e festas', {lrN:8, lrTime:60, lrBonus:2, fmt:'teams', diff:[1, 2, 3], cats:pop, tipo:tp, src:['app', 'dic'], skipMode:'free', tBonus:false}],
-    ['kids', 'Para crianças', 'smile', '#3ddc84', '5 fáceis, 60 s, nada desconta', {lrN:5, lrTime:60, lrBonus:1, diff:[1], cats:SS_CKID(), tipo:tp, src:['app', 'dic'], skipMode:'free', foulPts:0, tBonus:false}],
-    ['lbag', 'Lista da mesa', 'bag', '#b993ff', 'Listas tiradas do saco preto', {lrN:6, lrTime:60, src:['bag'], bagN:4, judge:'vote'}],
+    ['kids', 'Para crianças', 'smile', '#3ddc84', '5 fáceis, 60 s, nada desconta', {lrN:5, lrTime:60, lrBonus:1, diff:[1], cats:SS_CKID(), tipo:['s', 'c'], src:['app', 'dic'], skipMode:'free', foulPts:0, tBonus:false}],
+    ['lbag', 'Lista da mesa', 'bag', '#b993ff', 'Listas do saco, com 10 guardadas', {lrN:6, lrTime:60, src:['bag'], bagN:4, bagOld:10, judge:'vote'}],
+    ['blind', 'Às cegas', 'eye', '#ff8fb1', 'As próximas ficam escondidas', {lrN:8, lrTime:60, lrBonus:2, lrHide:true}],
+    ['lexpr', 'Boca do povo', 'chat', '#4fc3f7', '5 expressões, 75 s', {lrN:5, lrTime:75, lrBonus:2, diff:[1, 2, 3], tipo:['e']}],
     ['custom', 'Personalizado', 'pencil', '#8a867f', 'Acende quando você mexe', {}]]
   : [['classic', 'Clássico', 'users', '#ffad2a', 'Duplas, 60 s, pulos livres', {fmt:'teams', tsize:2, time:60, skipMode:'free', endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[1, 2], cats:all, tipo:tp, rounds:false, enc:false, foulPts:0}],
     ['rapid', 'Rapidinha', 'bolt', '#5aa9ff', '45 s; acerto +3 s, pulo −2 s', {fmt:'teams', tsize:2, time:45, tBonus:true, tOk:3, tSkip:2, tFoul:5, skipMode:'free', endm:'turns', turns:1, src:['app', 'dic'], diff:[1, 2], cats:all, tipo:tp, rounds:false, enc:false}],
     ['pop', 'Cultura pop', 'tv', '#9fb3c8', 'Filmes, música, esportes e festas', {fmt:'teams', tsize:2, time:60, skipMode:'free', endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[1, 2, 3], cats:pop, tipo:tp, rounds:false, enc:false, foulPts:0}],
     ['hard', 'Desafio', 'trophy', '#ff5d6c', 'Senhas difíceis, 75 s, 3 pulos', {fmt:'teams', tsize:2, time:75, skipMode:'lim', skips:3, endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[2, 3], cats:all, tipo:tp, rounds:false, enc:false, foulPts:0}],
-    ['bag', 'Saco preto', 'bag', '#b993ff', 'Só senhas da mesa, com voto', {fmt:'teams', tsize:2, time:60, src:['bag'], bagN:4, judge:'vote', rounds:false, enc:true, skipMode:'free', endm:'turns', turns:2}],
-    ['three', 'Três rodadas', 'mask', '#3ddc84', 'Fala livre, uma palavra, mímica', {fmt:'teams', tsize:2, time:60, src:['bag'], bagN:5, rounds:true, rSame:true, enc:false, skipMode:'free', endm:'turns', turns:1}],
+    ['bag', 'Saco preto', 'bag', '#b993ff', 'Senhas da mesa e 10 guardadas', {fmt:'teams', tsize:2, time:60, src:['bag'], bagN:4, bagOld:10, judge:'vote', rounds:false, enc:true, skipMode:'free', endm:'turns', turns:2}],
+    ['three', 'Três rodadas', 'mask', '#3ddc84', 'Fala livre, uma palavra, mímica', {fmt:'teams', tsize:2, time:60, src:['bag'], bagN:5, bagOld:0, rounds:true, rSame:true, enc:false, skipMode:'free', endm:'turns', turns:1}],
     ['rr', 'Todos com todos', 'swap', '#ff8fb1', 'Cada dupla joga uma vez', {fmt:'rr', rrrole:2, rrpts:'b', time:45, src:['app', 'dic'], diff:[1, 2], cats:all, tipo:tp, rounds:false, enc:false, endm:'turns', turns:1}],
+    ['expr', 'Boca do povo', 'chat', '#4fc3f7', 'Só expressões, 75 s', {time:75, diff:[1, 2, 3], tipo:['e']}],
+    ['rival', 'Juiz rival', 'eye', '#c0ca33', 'Um adversário marca, em rodízio', {who:'opp', opp:'rot', room:'on', dev:'player', foulPts:1}],
     ['custom', 'Personalizado', 'pencil', '#8a867f', 'Acende quando você mexe', {}]];
 }
 /* peças dos ajustes (no estilo do app: .mgroup/.mrow/.mdesc, seg e stepper) */
