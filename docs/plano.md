@@ -338,7 +338,7 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
 6. Sem decisão: no Segue o Fluxo com "Cada um", a TV ainda mostra as respostas por 7 s antes do resultado, então fica atrás dos celulares.
 
-## 14. Placar final e pódio com suspense (mockup na terceira versão, espera o ok do dono)
+## 14. Placar final e pódio com suspense (mockup na quarta versão, espera o ok do dono)
 
 Relato (dez/2026): o placar da última rodada já mostra o total, então o pódio não revela nada; e o pódio de hoje começa pelo 1º lugar.
 Decidido pelo dono: a última rodada mostra só os pontos dela, com o total lacrado; e, sem limite definido, o anfitrião pode avisar que a próxima é a última.
@@ -352,6 +352,11 @@ Terceira versão, depois de novos comentários dele: a tela da última rodada vi
 fichas); "Placar final" em letreiro, sem letras nas peças (elas giram em volta e mergulham para formar as torres); nome e pontos pintados no bloco do dono de cada torre, até
 duas linhas; cores mais vivas; 24 peças diferentes por jogo; ícones e textos em resolução maior. Depois da coroação: abas Destaques e Classificação, e o resumo do jogador
 (`pvHTML`) por cima do pódio, aberto pela lista ou pelo próprio pódio. A cena não para no fim.
+
+Quarta versão (o dono aprovou o conjunto e a passagem do 2D para o 3D; pediu nomes mais bonitos e a final do Impostor): o alto da torre virou uma placa escura com o nome,
+friso dourado e um bloco na cor da pessoa com os pontos, em Lilita One (já carregada pelo app); quem para aparece no alto com o mesmo desenho. Final do Impostor em clima de
+baile de máscaras: torres de cartas com máscaras e losangos; todos entram de máscara, ela cai quando o lugar da pessoa é revelado e a de quem vence cai só no pódio.
+Destaques do Impostor: Mestre do disfarce, Melhor detetive, Salvo pela palavra, Cara de culpado e Acima de qualquer suspeita. Ela entra no app junto com o jogo (frente 12).
 
 Ao fazer:
 1. Uma função só diz se a rodada é a última (Conexões e Rabisco por rodadas, Super Senha por rodadas ou meta, Segue o Fluxo quando a rodada esvazia o cardume).
