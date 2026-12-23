@@ -323,10 +323,12 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
 1. **Feito.** Proposta em `mockups/impostor.html`: três visuais (máscara, holofote, dossiê), a partida tela por tela no celular e no Telão,
    regras, pontos e regras prontas. Recomendado: máscara; a mesa decide a hora de votar, com limite de rodadas de dicas (até 3 com 3 a 5 pessoas, até 2 acima disso).
 2. **Escolhido (dez/2026):** visual "máscara de baile"; a mesa decide a hora de votar, com limite de rodadas. O nome fica "Impostor".
-   Sons: **Suspense** (o Baile saiu, era estridente). `mockups/impostor-baile.html` está na terceira rodada, depois das críticas do dono:
-   sem fita no tempo (contorno do app, na cor do jogo), sem linhas de voto (cada um vai para o lugar de quem acusou, que cresce a cada voto),
-   fundo de luzes desfocadas que reagem ao jogo, dicas sem ondas, placar com o nome fora da barra e duas colunas no Telão com mais de 8,
-   nomes de 16 letras e mesa de 20 conferidos. **Falta o ok do dono para implementar.**
+   Sons: **Suspense** (o Baile saiu, era estridente). `mockups/impostor-baile.html` está na quarta rodada, depois das críticas do dono:
+   sem fita no tempo, linhas de voto, ondas nas dicas, cortina, olhos espremidos nem caixas que crescem. No lugar: pálpebras de verdade;
+   quem dá a dica vem para a luz e a mesa espera na penumbra; "E agora?" com dois lados de cor e um marcador para cada voto que falta;
+   votos em linhas, uma ficha por voto, e depois o holofote no acusado; contorno do tempo em losangos, com uma máscara na ponta;
+   passagem no escuro com o FIM; última chance dita em voz alta e marcada pelo anfitrião (ou digitada, com a palavra igual aceita sozinha);
+   "Acertou!" e "Errou!" em cor e tamanho de impacto. Nomes de 16 letras e mesa de 20 conferidos. **Falta o ok do dono para implementar.**
 3. Implementar a versão com o Clássico completo: preparação, carta secreta, dicas, decisão, votação, revelação, última chance, placar, Telão, bots,
    laboratório e testes. A palavra e o papel de cada um não podem ir em `G`, que chega igual a todos os aparelhos: vão só para o dono da carta.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
