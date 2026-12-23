@@ -1687,6 +1687,11 @@ body.tv .toast{z-index:85}
 @keyframes tvbit{to{transform:translateY(-130vh)}}
 @keyframes tvsway{from{transform:translateX(-1.6em) rotate(0)}to{transform:translateX(1.6em) rotate(var(--rot))}}
 #tv.lite .tv-bits b:nth-child(n+9){display:none}
+/* Modo Desempenho (body.tvleve, ajuste do anfitrião): o fundo fica parado, sem confetes, e o vidro vira cor sólida.
+   As animações do jogo continuam todas. */
+body.tvleve .tv-bg > i{animation:none;will-change:auto}
+body.tvleve .tv-bits{display:none}
+body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .tv-top{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.6em;padding:.9em 2em .3em;height:7em;box-sizing:border-box;overflow:visible}
 .tv-top .tv-brand{justify-self:start}.tv-top .tv-jc{justify-self:end}
 .tv-brand{display:flex;align-items:center;gap:.55em;font:800 1.35em/1 'Bricolage Grotesque',var(--uif);min-width:12em;white-space:nowrap}
@@ -1843,7 +1848,7 @@ body.tv .toast{z-index:85}
 .tvctl-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3,var(--tx2));margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}.tvctl-h:first-of-type{border-top:0;padding-top:0;margin-top:2px}
 .tvctl-lb2{font-size:13px;font-weight:500;color:var(--tx2)}.tvctl-lb small{font-weight:500}
 .tvctl input[type=range]{flex:1;max-width:60%;accent-color:var(--accent)}
-.tvctl .seg{display:flex}.tvctl .seg button{flex:1;min-width:0}
+.tvctl .seg{display:flex}.tvctl .seg button{flex:1 1 auto;min-width:0;padding:0 6px}
 .tvctl-more{margin-top:6px}
 .tv-inv{display:flex;flex-direction:column;align-items:center;gap:1.5em;font-size:1.3em}
 .tv-inv p{color:rgba(244,241,234,.65);text-align:center;max-width:30em}
@@ -2860,13 +2865,29 @@ body.rsink #rsBanner{opacity:.14}
 .tv-pip.on{background:var(--ok);box-shadow:0 0 .8em var(--ok);transform:scale(1.15)}
 
 /* prévia da TV no painel do celular */
-.tvp{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;border:2px solid var(--line);background:radial-gradient(circle at 20% 0,color-mix(in srgb,var(--a) 30%,#0b0a10),#0b0a10 65%);overflow:hidden;color:#f4f1ea}
-.tvp-m{position:absolute;top:calc(var(--sf) * 1%);right:calc(var(--sf) * 1%);bottom:calc(var(--sf) * 1%);left:calc(var(--sf) * 1%);border:1.5px dashed #3ddc84;border-radius:4px}
-.tvp-c{position:absolute;top:50%;left:50%;width:70%;text-align:center;transform:translate(-50%,-50%) scale(var(--sz))}
-.tvp-c b{display:block;font:800 15px/1.1 var(--uif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvp-c span{display:block;margin-top:3px;font-size:10px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tvp-qr{position:absolute;top:calc(var(--sf) * 1% + 6px);right:calc(var(--sf) * 1% + 6px);width:22px;height:22px;border-radius:4px;background:rgba(255,255,255,.85)}
-.tvp-st{position:absolute;left:calc(var(--sf) * 1% + 8px);right:calc(var(--sf) * 1% + 8px);bottom:calc(var(--sf) * 1% + 6px);height:9px;border-radius:99px;background:rgba(255,255,255,.18)}
-.tvp em{position:absolute;right:6px;bottom:3px;font:700 9px var(--uif);font-style:normal;color:#3ddc84}.tvp em.slow{color:#ffc53d}.tvp em.bad,.tvp em.off{color:#ff5d6c}
+/* painel do Telão no celular: prévia, estado e abas presos no topo; só os ajustes rolam (altura fixa, para as abas não saírem do lugar) */
+.netov.tvmi{height:min(90vh,820px,calc(100% - var(--vvt,0px) - var(--vvb,0px) - 16px));overflow:hidden;gap:10px;padding-bottom:0}
+.tvmi-top{width:100%;flex:none;display:flex;flex-direction:column;gap:8px}
+.tvmi-box{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b0a10;cursor:pointer}
+.tvmi-ld{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600;color:rgba(244,241,234,.6)}
+.tvmi-in{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--tvmi-r,0deg)) scale(var(--tvmi-s,.2));opacity:0;transition:opacity .35s}
+.tvmi-box.on .tvmi-in{opacity:1}.tvmi-box.on .tvmi-ld{visibility:hidden}
+.tvmi-fr{display:block;width:100%;height:100%;border:0;pointer-events:none;background:#0b0a10}
+.tvmi-gd{position:absolute;inset:var(--tvmi-m,2%);pointer-events:none;box-shadow:inset 0 0 0 calc(1.5px / var(--tvmi-s,.2)) #3ddc84;opacity:0;transition:opacity .25s}
+.tvmi-box.aj .tvmi-gd{opacity:1}
+.tvmi-zm{position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-radius:9px;border:0;padding:0;display:grid;place-items:center;background:rgba(11,10,16,.72);color:#f4f1ea}
+.tvmi-zm > svg{width:16px;height:16px}
+.tvmi-tabs{display:flex;width:100%}.tvmi-tabs > button{flex:1;min-width:0}
+.tvmi-b{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
+.tvmi-ft{margin-top:auto;padding-top:4px}
+.tvmi-b > *{flex:none}
+/* ampliada: o próprio painel vira a tela (tirar o iframe do lugar o recarregaria) */
+.netov.tvmi-z{left:0;top:0;transform:none;width:100%;height:100%;max-height:none;border:0;border-radius:0;padding:0;background:#000;animation:none}
+.tvmi-z > .nv-head,.tvmi-z > .tvmi-b,.tvmi-z .tvctl-st,.tvmi-z .tvmi-tabs{display:none}
+.tvmi-z > .tvmi-top{height:100%}.tvmi-z .tvmi-box{height:100%;aspect-ratio:auto;border-radius:0;background:#000}
+.tvmi-z .tvmi-zm{width:44px;height:44px;right:12px;bottom:auto;top:12px}.tvmi-z .tvmi-zm > svg{width:22px;height:22px}
+/* dentro da prévia, o que só serve na própria TV não aparece */
+body.tvprev .tv-dock,body.tvprev .tv-link{visibility:hidden}
 .tvctl .mstep{display:flex;align-items:center;gap:10px}.tvctl .mstep b{min-width:48px;text-align:center}
 
 /* frase da brincadeira dentro da carta: altura fixa, a carta não muda de tamanho */
