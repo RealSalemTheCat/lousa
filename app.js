@@ -3249,7 +3249,7 @@ pill.addEventListener('click', () => { if (G && G.mode === 'fluxo' && G.phase ==
 
 /* textos parecidos: ignora acentos, maiúsculas, artigos e plural simples */
 function normT(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
-function coreT(s){ return normT(s).replace(/^(o|a|os|as|um|uma|uns|umas|de|do|da) /, '').replace(/(oes|aes)$/, 'ao').replace(/s$/, ''); }
+function coreT(s){ return normT(s).replace(/^(o|a|os|as|um|uma|uns|umas|de|do|da) /, '').replace(/\bmaes$/, 'mae').replace(/(oes|aes)$/, 'ao').replace(/s$/, ''); }
 function lev(a, b){
   if (Math.abs(a.length - b.length) > 3) return 9;
   let p = Array.from({length: b.length + 1}, (_, i) => i);
@@ -4057,6 +4057,18 @@ function cxIcon(name){ const v = CX_IC[name] || ''; const vb = Array.isArray(v) 
 const cxChip = (k, sz) => `<span class="cxp${sz ? ' cxp-' + sz : ''}" style="--c:var(--x${k})"><i class="cxp-i">${cxIcon(cxFace(k)[0])}</i><b class="cxp-b">${esc(cxWord(k))}</b><em class="cxsh">${CX_COL[k].sh}</em></span>`;
 const cxPairLbl = pi => CX_PAIRS[pi].map(cxWord).join(' + ');
 const cxKey = t => coreT(t);
+/* "já usada": só conta o que a própria pessoa escreveu e valeu (o histórico plog), nunca a palavra de quem foi juntado com ela.
+   same = escrita igual; se só o plural, o acento ou o artigo mudou, quem decide é o anfitrião (st 'ask'), antes de qualquer carimbo */
+const cxEx = t => String(t || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function cxPast(id, t){
+  const k = cxKey(t); let hit = null; if (!k) return null;
+  for (const e of (G.plog || [])) for (const x of (e.it[id] || [])){
+    if (!x.a || x.k === 'x' || cxKey(x.a) !== k) continue;
+    if (cxEx(x.a) === cxEx(t)) return {t: x.a, l: x.q, r: e.r, same: true};
+    hit = hit || {t: x.a, l: x.q, r: e.r, same: false};
+  }
+  return hit;
+}
 const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
 const cxSnd = f => { if (!S.g.mute && ac()) try{ f(); }catch(_){} };
 // duração do efeito de match (o host espera isso antes de seguir): Encontro ou Leque de cartas
@@ -4109,7 +4121,7 @@ function cxAct(from, a, host){
   const c = G;
   if (a.t === 'cfg' && host && (c.phase === 'setup' || a.k === 'time')){ c.cfg[a.k] = a.v; }
   else if (a.t === 'start' && host && c.phase === 'setup'){
-    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null; c.cst = {}; c.big = null; c.table = 0; c.plog = [];
+    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.mates = {}; c.best = null; c.cst = {}; c.big = null; c.table = 0; c.plog = [];
     c.base = [0, 1, 2, 3, 4].map(() => c.cfg.set === 'a' ? 0 : c.cfg.set === 'b' ? 1 : Math.random() * 2 | 0);
     cxNewRound();
   }
@@ -4124,6 +4136,7 @@ function cxAct(from, a, host){
   else if (a.t === 'end' && host && c.phase === 'write'){ cxCollect(); return; }
   else if (a.t === 'rev' && c.phase === 'reveal' && !c.cur && !c.pend && (host || c.ord[c.ri] === from)){ cxReveal(); return; }
   else if (a.t === 'vote' && c.phase === 'reveal' && c.cur && c.cur.st === 'vote' && from !== c.cur.id){ cxVote(from, a.v); return; }
+  else if (a.t === 'same' && host && c.phase === 'reveal' && c.cur && c.cur.st === 'ask'){ if (a.v) cxDeny(c.cur.ask.why); else { c.cur.ask = null; c.cur.nw = (c.cur.nw || 0) + 1; cxJudge(); } return; }
   else if (a.t === 'join' && host && c.phase === 'reveal' && c.cur && c.cur.st === 'vote' && c.groups[a.gi]){ cxJoin(+a.gi); return; }
   else if (a.t === 'set' && host && c.phase === 'reveal' && c.groups[a.gi]){ c.groups[a.gi].bad = !!a.bad; c.groups[a.gi].why = ''; }
   else if (a.t === 'merge' && host && c.phase === 'reveal' && !c.cur){
@@ -4193,9 +4206,21 @@ function cxReveal(){
 }
 function cxAfterFlip(){
   const c = G, cur = c.cur; if (!cur || cur.st !== 'flip') return;
-  const gi = c.groups.findIndex(g => (g.keys || [g.key]).includes(cur.key));
-  if (c.cfg.rep === 'once' && (c.used[cur.id] || []).includes(cur.key)){ Object.assign(cur, {st:'verdict', ok:false, why:'used', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); return; }
-  if (gi >= 0 && c.groups[gi].bad){ Object.assign(cur, {st:'verdict', ok:false, why:'rej', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); return; }
+  cxJudge();
+}
+const cxDeny = why => { Object.assign(G.cur, {st:'verdict', ok:false, why, at:Date.now()}); gPush(); cxTimer(2000, cxCommit); };
+/* repetida, recusada, igual a outra ou votação. Na dúvida (escrita diferente) pergunta ao anfitrião; "É outra" (nw) segue adiante */
+function cxJudge(){
+  const c = G, cur = c.cur, ask = o => { Object.assign(cur, {st:'ask', ask:o, at:Date.now()}); gPush(); };
+  const w = c.cfg.rep === 'once' && !cur.nw ? cxPast(cur.id, cur.t) : null;
+  if (w){ if (w.same) cxDeny('used'); else ask({why:'used', t:w.t, l:w.l, r:w.r}); return; }
+  // a que caiu por ser repetida do autor dela não derruba a de outra pessoa
+  const has = g => (g.keys || [g.key]).includes(cur.key), gi = c.groups.findIndex(g => !g.bad && has(g)), rej = gi < 0 && c.groups.find(g => g.bad && g.why !== 'used' && has(g));
+  if (rej){
+    const ts = rej.who.map(id => String((c.ans[id] || [])[c.pi] || rej.t));
+    if (ts.some(t => cxEx(t) === cxEx(cur.t))){ cxDeny('rej'); return; }
+    if (cur.nr !== rej.id){ cur.nr = rej.id; ask({why:'rej', t: ts.find(t => cxKey(t) === cur.key) || rej.t}); return; }
+  }
   if (gi >= 0){ Object.assign(cur, {st:'match', gi, at:Date.now()}); gPush(); cxTimer(cxMatchMs(c.groups[gi].who.length + 1), cxCommit); return; }
   Object.assign(cur, {st:'vote', yes: c.cfg.vote === 'live' ? [cur.id] : [], no:[], at:Date.now()});
   if (c.cfg.vote === 'contest'){ cur.dl = Date.now() + 5000; cxTimer(5000, () => cxDecide(true)); }
@@ -4240,7 +4265,7 @@ function cxClosePair(){
     g.who.forEach(id => { const st = cxSt(id); if (m) st.m++; else st.solo++; if (g.t.length > st.long.length) st.long = g.t; });
     if (m && (!c.big || g.who.length > c.big.who.length)) c.big = {who: g.who.slice(), t: g.t, lbl: cxPairLbl(c.pi), r: c.round};
     if (m && c.ord.length >= 3 && g.who.length === c.ord.length) c.table = (c.table || 0) + 1;
-    g.who.forEach(id => { c.rt[id] = (c.rt[id] || 0) + (m ? 2 : 1); if (m) c.rs[id] = (c.rs[id] || 0) + 1; ((c.used[id] || (c.used[id] = []))).push(...(g.keys || [g.key])); });
+    g.who.forEach(id => { c.rt[id] = (c.rt[id] || 0) + (m ? 2 : 1); if (m) c.rs[id] = (c.rs[id] || 0) + 1; });
     if (m) for (let i = 0; i < g.who.length; i++) for (let j = i + 1; j < g.who.length; j++){ const k = [g.who[i], g.who[j]].sort().join('|'); c.mates[k] = (c.mates[k] || 0) + 1; }
     if (!m && c.ord.length >= 3 && (!c.best || Math.random() < .3)) c.best = {id: g.who[0], t: g.t, pi: c.pi, r: c.round, lbl: cxPairLbl(c.pi)};
   }
@@ -4497,13 +4522,16 @@ function cxReel(k, delay, dur){
 }
 
 /* ---------- escrever ---------- */
-const cxPrev = () => (G.cfg.rep === 'once' ? (G.used || {})[myId()] || [] : []);
+// devolve [onde, escrita igual, o que tinha escrito]
 function cxDup(i, v){
-  const t = cxKey(v); if (!t || G.cfg.rep !== 'once') return '';
-  if (cxPrev().includes(t)) return 'numa rodada anterior';
-  const j = MV.cxa.findIndex((x, n) => n !== i && cxKey(x) === t); return j >= 0 ? `em ${cxPairLbl(j)}` : '';
+  const t = cxKey(v); if (!t || G.cfg.rep !== 'once') return null;
+  const w = cxPast(myId(), v), j = MV.cxa.findIndex((x, n) => n !== i && cxKey(x) === t);
+  if (w && (w.same || j < 0)) return ['numa rodada anterior', w.same, w.t];
+  return j >= 0 ? [`em ${cxPairLbl(j)}`, cxEx(MV.cxa[j]) === cxEx(v), MV.cxa[j].trim()] : null;
 }
-function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); const was = w.classList.contains('on'); w.classList.toggle('on', !!d); if (d) w.innerHTML = `<span class="cxwl">${esc(`Você já usou “${v.trim()}” ${d}. Pela regra, cada conexão vale uma vez por partida.`)}</span><span class="cxws">${esc(`Já usada ${d}`)}</span>`;
+function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); const was = w.classList.contains('on'); w.classList.toggle('on', !!d);
+  if (d) w.innerHTML = d[1] ? `<span class="cxwl">${esc(`Você já usou “${v.trim()}” ${d[0]}. Pela regra, cada conexão vale uma vez por partida.`)}</span><span class="cxws">${esc(`Já usada ${d[0]}`)}</span>`
+    : `<span class="cxwl">${esc(`Parecida com “${d[2]}”, que você usou ${d[0]}. O anfitrião decide se é a mesma.`)}</span><span class="cxws">${esc(`Parecida com “${d[2]}”`)}</span>`;
   if (was !== !!d && box.id === 'cxCard') cxFit(); }
 function cxWriteSync(){
   const filled = MV.cxa.filter(x => x.trim()).length, f = $('#cxFill'); if (f) f.textContent = `${filled}/10 conexões`;
@@ -4689,7 +4717,7 @@ function cxRvSync(){
   // celular baixo: com o par fechado o palco encolhe e sobra lista para o anfitrião corrigir
   if (!TV.on && NET.role === 'host'){ const l = $('#cxList'), on = !cur && c.pend; if (!on) stage.classList.remove('pg-cx'); else if (l.clientHeight < 190) stage.classList.add('pg-cx'); }
   const n = c.groups.length; $('#cxCnt').textContent = n ? `${n} ${n === 1 ? 'resposta' : 'respostas'}` : '';
-  const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : c.pend ? 'par fechado' : 'revelação';
+  const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : cur && cur.st === 'ask' ? 'dúvida' : c.pend ? 'par fechado' : 'revelação';
   if (cur){
     if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200 + netSlack()); }
     if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500 + netSlack(); R.st = cur.st;
@@ -4719,8 +4747,10 @@ function cxOrdPaint(){
 }
 function cxTallyPaint(){
   const t = $('#cxTally'), cur = G.cur; if (!t) return;
-  const v = cur && cur.st === 'vote' ? cur : null; t.classList.toggle('on', !!v); if (!v) return;
-  if (!t.querySelector('.cxtb')) t.innerHTML = '<div class="cxtb"><i class="cxtb-i y"></i><i class="cxtb-i n"></i></div><span class="cxtt"></span>';
+  const v = cur && cur.st === 'vote' ? cur : null, q = cur && cur.st === 'ask' ? cur.ask : null; t.classList.toggle('on', !!(v || q));
+  if (q) setHTML(t, `<span class="cxask-q${q.t.length > 16 ? ' long' : ''}">É a mesma que <span class="cxask-w">“${esc(q.t)}”</span>?</span><span class="cxask-s">${q.why === 'used' ? `${cur.id === myId() ? 'você já usou' : 'já usada'}${G.cfg.rounds > 1 ? ` na rodada ${q.r}` : ''}, em ${esc(q.l)}` : 'recusada agora, neste par'}</span>`);
+  if (!v) return;
+  if (!t.querySelector('.cxtb')) t._h = '', t.innerHTML = '<div class="cxtb"><i class="cxtb-i y"></i><i class="cxtb-i n"></i></div><span class="cxtt"></span>';
   const ids = gPlayers().map(p => p.id), N = ids.length, y = v.yes.filter(x => ids.includes(x)).length, no = v.no.filter(x => ids.includes(x)).length;
   const contest = G.cfg.vote === 'contest', need = Math.ceil(N / 2), D = contest ? need : Math.max(1, N - (ids.includes(v.id) ? 1 : 0));
   t.querySelector('.y').style.width = contest ? '0' : (y / D * 100).toFixed(1) + '%';
@@ -4737,6 +4767,7 @@ function cxFootPaint(){
     else if (c.cfg.vote === 'contest') h = `<i class="cxbar" style="animation-duration:${Math.max(0, (cur.dl || 0) - cxNow())}ms"></i><span class="mwait">Vale se a maioria<br>não contestar</span>${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Contestar${n ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button>`;
     else h = `${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Não vale${n ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button><button class="cxvb yes press ${y ? 'on' : ''}" data-cxv="1">${ico('up', 2)} Vale${y ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button>`;
   }
+  else if (cur && cur.st === 'ask') h = host ? `<button class="cxvb no press" data-cx="same">É a mesma</button><button class="cxvb yes press" data-cx="other">É outra</button>` : '<span class="mwait">O anfitrião decide<br>se é repetida</span>';
   else if (cur) h = `<span class="mwait">${cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : `${cur.id === me ? 'Sua resposta' : 'Resposta de ' + nm(cur.id)}…`}</span>`;
   else if (c.pend) h = host ? `<span class="mwait cxl">Toque ou arraste para corrigir</span><button class="nbtn pri press" data-cx="nextpair">${c.pi >= 9 ? 'Ver placar' : 'Próximo par'}</button>` : `<span class="mwait">O anfitrião confere e segue</span>`;
   else { const id = c.ord[c.ri];
@@ -5122,7 +5153,7 @@ function cxClick(e){
   if (k === 'end'){ const a = document.activeElement; if (a && a.blur) a.blur(); act({t:'end'}); return true; }
   if (k === 'join'){ pgTake('c'); return true; }
   if (k === 'adjt'){ MV.cxadj = !MV.cxadj; renderMode(); return true; }
-  const map = {start:{t:'start'}, rollall:{t:'roll'}, rr:{t:'roll', k: +d.k}, go:{t:'go'}, rev:{t:'rev'}, nextpair:{t:'next'}, nextround:{t:'nextround'}, finish:{t:'finish'}, again:{t:'again'}};
+  const map = {start:{t:'start'}, rollall:{t:'roll'}, rr:{t:'roll', k: +d.k}, go:{t:'go'}, rev:{t:'rev'}, same:{t:'same', v:1}, other:{t:'same', v:0}, nextpair:{t:'next'}, nextround:{t:'nextround'}, finish:{t:'finish'}, again:{t:'again'}};
   if (map[k]){ act(map[k]); return true; }
   return false;
 }
@@ -8194,7 +8225,7 @@ function tvConReveal(){
   const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH, S = tvStage();
   const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
   const nx = (c.ord || [])[c.ri];
-  const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
+  const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'ask' ? 'É repetida?' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       <div class="tvcxt">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
       <div class="cxstage" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc" data-pgi="c"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
@@ -8216,7 +8247,7 @@ function tvCxPost(root){
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
   try{ cxRvSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
   const ls = p.querySelector('#cxList'); if (ls) ls.classList.toggle('many', false);
-  const sx = p.querySelector('#tvcxSt'); if (sx){ const cur = G.cur, nx = (G.ord || [])[G.ri]; setTx(sx, cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : G.pend ? 'Par fechado' : nx ? 'Vez de ' + gName(nx) : ''); }
+  const sx = p.querySelector('#tvcxSt'); if (sx){ const cur = G.cur, nx = (G.ord || [])[G.ri]; setTx(sx, cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'ask' ? 'É repetida?' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : G.pend ? 'Par fechado' : nx ? 'Vez de ' + gName(nx) : ''); }
 }
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
@@ -12385,7 +12416,7 @@ function devHTML(){
 const LAB_SC = {
   stop: [['letter', 'Sortear letra'], ['adstop', 'STOP!'], ['advote', 'Votação'], ['adok', 'Vale'], ['adno', 'Não vale'], ['adsame', 'Respostas iguais'], ['adbon', 'Bônus'], ['adzero', 'Já usada'], ['adsum', 'Placar da rodada'], ['stopend', 'Fim de jogo']],
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim de jogo']],
-  con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
+  con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim de jogo']],
   senha: [['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
 };
@@ -12502,7 +12533,7 @@ async function cxLab(what, W){
   Object.assign(G.cfg, {rev:'tap', mfx: L.fx});
   const me = what === 'match' ? o[n - 1] : o[1];
   o.forEach((id, i) => { G.ans[id] = Array(10).fill((what === 'match' ? i < n : id === me) ? 'Avião' : words[i % words.length]); }); MV.cxa = G.ans[myId()];
-  Object.assign(G, {used:{}, pi: (G.pi + 1) % 10, ord: o.slice(), ri: o.indexOf(me), cur:null, pend:false, groups:[]});
+  Object.assign(G, {pi: (G.pi + 1) % 10, ord: o.slice(), ri: o.indexOf(me), cur:null, pend:false, groups:[]});
   if (what === 'end'){
     o.forEach((id, i) => { G.totals[id] = [14, 11, 9, 7, 5, 4, 3, 2][i] || 1; G.stars[id] = [3, 2, 2, 1, 0][i] || 0; Object.assign(cxSt(id), {m:[4, 3, 3, 1, 0][i] || 0, solo:[5, 6, 2, 3, 4][i] || 1, bad:[1, 0, 3, 1, 2][i] || 0, blank:[0, 2, 0, 4, 1][i] || 0, vy:[6, 8, 2, 9, 3][i] || 1, vn:[2, 1, 7, 0, 3][i] || 0, fast:[1, 0, 0, 1, 0][i] || 0, long:['Avião', 'Batata frita com cheddar', 'Elfo', 'Mar', 'Sol'][i] || 'Lua'}); });
     G.mates[[o[0], o[1]].sort().join('|')] = 3; G.big = {who:o.slice(0, 3), t:'Gandalf', lbl:'Mago + Personagem', r:1}; G.table = 1; G.best = {id:o[Math.min(2, P - 1)], t:'Vassoura voadora', lbl:'Mago + Viagem', r:1};
@@ -12514,8 +12545,11 @@ async function cxLab(what, W){
     G.groups = [grp('Avião', o.slice(0, n)), ...o.slice(n).map((id, i) => grp(words[n + i], [id], i === 1))]; gPush(); await W(200); labUp(); act({t:'next'}); return;
   }
   if (what === 'match') G.groups = [grp('Avião', o.slice(0, n - 1))];
-  G.cur = {id: me, t:'Avião', key: cxKey('Avião'), st:'flip', at: Date.now(), n: ++G.curN}; gPush(); labUp();
+  const tx = what === 'dupe' ? 'Aviões' : 'Avião';
+  if (what === 'dupe'){ G.cfg.rep = 'once'; G.ans[me][G.pi] = tx; G.plog = []; plogAdd(plogRound(1, 'Rodada 1'), me, {q: cxPairLbl((G.pi + 9) % 10), a:'Avião', k:'ok', p:1, n:''}); }
+  G.cur = {id: me, t: tx, key: cxKey(tx), st:'flip', at: Date.now(), n: ++G.curN}; gPush(); labUp();
   await W(950); hostClear(cxT);
+  if (what === 'dupe'){ cxJudge(); return; }
   if (what === 'match'){ Object.assign(G.cur, {st:'match', gi:0, at:Date.now()}); gPush(); cxTimer(cxMatchMs(n), cxCommit); }
   else if (what === 'vote'){ Object.assign(G.cur, {st:'vote', yes:[me], no:[], at:Date.now()}); gPush(); }
   else { Object.assign(G.cur, {st:'verdict', ok: what === 'ok', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); }

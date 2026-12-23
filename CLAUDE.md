@@ -29,6 +29,12 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Resumo do jogador (v153)**: altura fixa (a da Sala quando aberto por ela, `body.pvroom`); `.pv-top` é a fila presa no topo e `.pv-b` o corpo. Trocar de jogador passa por `pvSwap`, que troca só o corpo: nunca redesenhe a janela inteira (a fila perderia a rolagem). A saída é animada em `sheetBack` (`pvOut`); quem fecha pelo app cancela com `pvOutStop`.
 - **Ações destrutivas** (recomeçar, trocar de jogo, encerrar) pedem confirmação com `confirmBox({title, text, ok, no, warn, onOk})`. Nada de "toque duas vezes".
 
+## Conexões: repetida, recusada ou parecida
+
+- "Já usada" sai de `cxPast(id, texto)`, que lê o histórico (`G.plog`): só conta o que a própria pessoa escreveu e valeu. Nunca a palavra de quem foi juntado com ela.
+- **Só a mesma escrita é anulada na hora** (`cxEx`). Se muda o plural, o acento ou o artigo, `cxJudge` para em `cur.st = 'ask'` e o anfitrião escolhe "É a mesma" ou "É outra" (`{t:'same', v}`) antes de qualquer carimbo. Vale também para a resposta recusada no mesmo par. A repetida de uma pessoa não derruba a de outra.
+- Teste: `node tests/con-repetida.js`. No laboratório: "Palavra parecida".
+
 ## Rabisco Sem Fio (modo `rabisco`)
 
 - Código em `app.js` no bloco "Rabisco Sem Fio" (`rsAct`, `rsHTML`, `tvRabiscoScene`, `rsBotThink`). Fases: `setup → bag (só saco preto) → deal → step → reveal → recap → end`.
@@ -208,6 +214,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
+  - `con-repetida.js`: quando uma conexão conta como repetida; falha com JUNTA, EXATA, DUVIDA, OUTRO, AVISO, PALAVRA e CORTA.
   - `con-pontos.js`: moedas e pontos do Conexões inteiros, com 2 e 10 na fila (`FOTOS=1` grava quadros).
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
   - `teclado.js`: teclado de mentira (o `visualViewport` encolhe como no Android) na escrita do Conexões; falha com ESPACO (vão acima do teclado), SALTO (algo anda quase tudo num quadro só quando o teclado abre ou fecha; `cxKbMove` faz a passagem), LISTA (teclado fechado: o par empurra a lista ou não usa a sobra), CORTA (conceito cortado ou fora do lugar) e SALA; serve para qualquer tela com campo de texto.

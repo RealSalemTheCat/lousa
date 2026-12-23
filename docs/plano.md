@@ -262,6 +262,13 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
    Testes: `tests/pegar.js`, `tests/pegar-tv.js` e `tests/juntar.js`.
 5. Conferir no aparelho do dono (Firefox no Android): arrastar várias vezes seguidas em cada jogo, sem nada ficar preso.
 
+## 10. Conexões: aviso de palavra repetida (feito; falta o dono conferir no celular)
+
+Relato (dez/2026): alguém usou "correr" e, em outra jogada, "corrida", e o app deu "Já usada". Causa: quando duas respostas eram juntadas,
+cada pessoa ficava marcada com as palavras de todos. Agora só conta o que a própria pessoa escreveu; escrita diferente (plural, acento, artigo)
+pergunta ao anfitrião antes de anular; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
+em todos os jogos. Teste: `tests/con-repetida.js`.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
