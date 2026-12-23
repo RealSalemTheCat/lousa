@@ -4606,7 +4606,7 @@ function conHTML(){
       let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
       if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
     const lock = c.phase !== 'write', one = c.cfg.lay === 'one' || c.cfg.lay === 'hand';
-    const head = cxHead('Conexões', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
+    const head = cxHead('Junta 5', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
     const foot = `<div class="mf mfs cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
     if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
       ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
