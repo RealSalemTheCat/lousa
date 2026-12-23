@@ -255,7 +255,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
 
-## 9. Juntar, separar e mover, igual em todos os jogos (v174; falta o dono conferir no celular)
+## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
 Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
 
