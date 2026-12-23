@@ -324,6 +324,11 @@ O celular desenhar e mandar vídeo ficou de fora (funcionou num teste em computa
    com o modo ligado e desligado.
 2. **Feito na v179, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
    Junto foi corrigido um defeito que já estava no site: os botões − / + da margem e do tamanho não respondiam desde a troca de nomes da Adedonha.
+3. **Publicado na v183, falta conferir no aparelho.** Teste do dono (Chromecast de 2ª ou 3ª geração, Chromium 90, 1280×720): de 2 para 11 a 13 quadros por segundo com o
+   Junto: o som da TV obedece ao painel (antes voltava a cada som novo, mesmo desligado); "Só nos celulares" agora cala a TV inteira, não só o sorteio.
+   Modo Desempenho, só na sala de espera, e as cartas do Super Senha não apareciam. O navegador do aparelho não conhece as medidas `cqw/cqh`: sumiam as cartas, os desenhos
+   da revelação do Rabisco e o avatar do Conexões ficava gigante. O app agora converte esse CSS, e o Modo Desempenho para também tudo que fica em laço.
+   Se as trocas de tela ainda engasgarem no aparelho, o próximo passo é tirar as sombras no Modo Desempenho (cerca de 20% a menos de trabalho nas trocas, medido no Chromium 90).
 
 ## 13. Telão no mesmo tempo do celular (publicado na v180; falta o dono conferir na TV)
 
