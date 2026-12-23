@@ -33,7 +33,7 @@ const { URL, OUT } = require('./lib');
     await T.waitForTimeout(3500);
   }
   await shot('03-lista');
-  console.log(await ev(T, `JSON.stringify({ph:G.phase, si:G.si, k:FXK, box:!!document.querySelector('.tvstp')})`));
+  console.log(await ev(T, `JSON.stringify({ph:G.phase, si:G.si, k:FXK, box:!!document.querySelector('.tvst-pal')})`));
   run = false; await pump;
   console.log('ajustes de escala distintos:', [...TFS].length, [...TFS].slice(0,14).join(' | '));
   const errs = [...H.errs, ...T.errs]; console.log('erros', JSON.stringify(errs));

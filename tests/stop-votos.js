@@ -7,17 +7,17 @@ const { launch, phone, room, wait, OUT } = require('./lib');
   const n = +process.argv[2] || 5, b = await launch(), H = await phone(b, {scheme: process.env.SCH || 'dark'}), bad = []; await room(H, n - 1); await H.ev('(botThink = () => {}, 1)');
   const c = await H.context().newCDPSession(H), fr = []; c.on('Page.screencastFrame', f => { fr.push({t: f.metadata.timestamp * 1000, d: f.data}); c.send('Page.screencastFrameAck', {sessionId: f.sessionId}).catch(() => {}); });
   await c.send('Page.startScreencast', {format:'jpeg', quality:80}); const sheet = await (await b.newContext({viewport:{width:1500, height:600}})).newPage();
-  const card = () => H.ev(`(() => { const c = modeEl.querySelector('.adx-st .vtcard'); return c ? c.offsetHeight : 0; })()`);
+  const card = () => H.ev(`(() => { const c = modeEl.querySelector('.adx-st .vtc-card'); return c ? c.offsetHeight : 0; })()`);
   const strip = async (k, act, T) => {
     fr.length = 0; const t0 = Date.now(); await H.ev(`(${act}, 1)`); await wait(T[T.length - 1] + 900 - (Date.now() - t0));
     const pk = T.map(t => fr.filter(f => f.t <= t0 + t).pop() || fr[0]);
     await sheet.setContent(`<body style="margin:0;background:#333;display:grid;grid-template-columns:repeat(6,auto);width:max-content;gap:6px;padding:6px;font:700 14px sans-serif;color:#fff">${pk.map((f, i) => `<div>${T[i]}<br><img width=236 src="data:image/jpeg;base64,${f ? f.d : ''}"></div>`).join('')}</body>`);
     await sheet.locator('body').screenshot({path: `${OUT}/adx-${k}-${n}.png`});
-    const r = await H.ev(`({ov: (document.getElementById('adxOv') || {childElementCount:0}).childElementCount, larg: [...modeEl.querySelectorAll('.adx-st,.adx-st *,.adx-ls *,.adx-f *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.vdust'); }).length})`);
+    const r = await H.ev(`({ov: (document.getElementById('adxOv') || {childElementCount:0}).childElementCount, larg: [...modeEl.querySelectorAll('.adx-st,.adx-st *,.adx-ls *,.adx-f *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.vtc-dust'); }).length})`);
     // o carimbo já parado no canto não pode cobrir ninguém
-    const cob = await H.ev(`(() => { const s = modeEl.querySelector('.adx-st .vst b'); if (!s) return 0; const a = s.getBoundingClientRect(); return [...modeEl.querySelectorAll('.adx-st .vtcard .mav')].filter(e => { const r = e.getBoundingClientRect(); return Math.min(a.right, r.right) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 1; }).length; })()`);
+    const cob = await H.ev(`(() => { const s = modeEl.querySelector('.adx-st .vtc-st b'); if (!s) return 0; const a = s.getBoundingClientRect(); return [...modeEl.querySelectorAll('.adx-st .vtc-card .mav')].filter(e => { const r = e.getBoundingClientRect(); return Math.min(a.right, r.right) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 1; }).length; })()`);
     // e os pontos aparecem inteiros, acima dos botões
-    const esc = await H.ev(`(() => { const p = modeEl.querySelector('.adx-st .vtcard .vpts'), f = modeEl.querySelector('.mf,.adx-f,[data-vote]'); if (!p || !f) return -1; return Math.round(p.getBoundingClientRect().bottom - f.getBoundingClientRect().top); })()`);
+    const esc = await H.ev(`(() => { const p = modeEl.querySelector('.adx-st .vtc-card .vtc-pts'), f = modeEl.querySelector('.mf,.adx-f,[data-vote]'); if (!p || !f) return -1; return Math.round(p.getBoundingClientRect().bottom - f.getBoundingClientRect().top); })()`);
     if (esc > 0) bad.push(k + ': ESCONDE pontos ' + esc);
     if (cob) bad.push(k + ': CARIMBO cobre ' + cob);
     if (r.ov) bad.push(k + ': efeito preso'); if (r.larg) bad.push(k + ': sai da tela (' + r.larg + ')'); };

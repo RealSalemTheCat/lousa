@@ -16,7 +16,7 @@ const { URL, OUT } = require('./lib');
   const pump = (async () => { while (run){ try{ const q = await ev(H, `(()=>{const q=window.__q||[]; window.__q=[]; const tp=NET.peers.get('tvp'); if (tp){ tp.seen=Date.now(); tp.open=true; } return q})()`); if (q.length) await ev(T, `(${JSON.stringify(q)}).forEach(x=>guestMsg(JSON.parse(x))),1`); }catch(e){} await new Promise(r => setTimeout(r, 60)); } })();
   await ev(H, `startMode('stop')`); await H.waitForTimeout(800);
   await ev(H, `G.cfg.review='player'; act({t:'start'})`);
-  await T.waitForTimeout(9000); console.log('D', await ev(T, `JSON.stringify([...document.querySelectorAll('.dstage, .dstage *')].map(e=>{const b=e.getBoundingClientRect(),c=getComputedStyle(e);return [c.gridTemplateColumns,c.marginLeft,c.left,c.position,e.tagName,String(e.className).slice(0,18),Math.round(b.left),Math.round(b.width),c.transform==='none'?'':c.transform.slice(0,40),c.letterSpacing,c.paddingLeft,e.textContent.slice(0,3)]}))`));
+  await T.waitForTimeout(9000); console.log('D', await ev(T, `JSON.stringify([...document.querySelectorAll('.ltr-stage, .ltr-stage *')].map(e=>{const b=e.getBoundingClientRect(),c=getComputedStyle(e);return [c.gridTemplateColumns,c.marginLeft,c.left,c.position,e.tagName,String(e.className).slice(0,18),Math.round(b.left),Math.round(b.width),c.transform==='none'?'':c.transform.slice(0,40),c.letterSpacing,c.paddingLeft,e.textContent.slice(0,3)]}))`));
   await ev(H, `act({t:'go'})`); await T.waitForTimeout(1500);
   await ev(H, `stopNow(NET.roster[1].id)`);
   for (let i = 0; i < 8; i++){ await T.waitForTimeout(300); await T.screenshot({path: OUT + '/tvdr-stop' + i + '.png'}); }

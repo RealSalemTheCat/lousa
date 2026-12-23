@@ -16,6 +16,7 @@ GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
 LIM=900 run classes.js
 for m in base stop fluxo con rabisco senha; do LIM=900 run quadros.js $m; done
+run palavras-partidas.js
 run ss-fim.js
 run ss-contesta.js
 run ss-tempo.js
@@ -44,6 +45,8 @@ TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
+for j in stop fluxo con rabisco; do run camadas.js $j; done
+CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
 run con-pontos.js
