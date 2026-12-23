@@ -19,6 +19,7 @@ for m in base stop fluxo con rabisco senha; do LIM=900 run quadros.js $m; done
 run palavras-partidas.js
 LIM=1200 run apertado.js
 run ss-adversario.js
+run ss-sorte.js 60
 run ss-fim.js
 run ss-contesta.js
 run ss-tempo.js

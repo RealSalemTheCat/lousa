@@ -278,6 +278,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
     Agora a tela fica em pé assim que a vez acaba, mesmo com o celular de lado ou na mesa. `tests/ss-fim.js` confere (DEITADO).
 13. **Feito, falta publicar.** Quem marca = Adversário: rodízio (de fábrica) ou sorteio, com a explicação de quem é o adversário em cada formato logo abaixo da opção. Na testa, a carta fica num celular e o controle no do adversário (antes o do adversário virava a carta). Na antessala, tocar em outro celular em “Escolhido” agora muda a tela na hora.
 14. **Feito, falta publicar.** Seletores com texto quase estourando, no app inteiro, e o botão Zerar em duas linhas; `tests/apertado.js` acusa se voltar.
+15. **Feito, falta publicar.** Busca de defeitos que quebram a partida (pedido do dono), com `tests/ss-sorte.js`: três rodadas com o banco do app não acabavam (agora “Cartas da partida”, 30 de fábrica); a vez abria com a senha que ficou à mostra na anterior; saco sem reposição gerava vezes vazias; encomenda e rodadas ficavam ligadas ao trocar para a Rajada; pular a vez perdia a encomenda; “Juntar numa só” não juntava senhas iguais; quem marca caía e ninguém assumia; quem saía prendia o saco; o anfitrião recarregar no fim da vez ou no sorteio prendia a partida; senha derrubada voltava na rodada seguinte.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
