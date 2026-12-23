@@ -116,6 +116,20 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Classes**: tudo começa com `gc-` (mais `gpick`, `gcard` e a cor `g-<jogo>`), sem tag solta.
 - `node tests/vitrine.js` (6 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS, ROLA (sem jogo, acima de 600 px de altura), ALTURA, ARTE (sai da capa), CORTA, SOBRE (arte por cima de texto ou botão), AGORA (o alto não diz o que acontece, ou repete a capa), PARADA (o jogo em uso não se mexe), TOQUE, VAZA e NOME.
 
+## Relógio do tempo (`tp-`) e a janela dele (`tj-`)
+
+Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão. O Super Senha tem relógio próprio e fica de fora.
+
+- **Estilos** em `TP_SETS` (jogo, placas, contorno, pavio, discreto), extras em `TP_FX` (batida nas bordas, número grande, FIM em tela cheia). `tpCfg()` diz o que vale neste aparelho; o convidado segue as regras do anfitrião (`NET.rules.tp`). `tpLook` decide as peças de cada tela.
+- **Tela nova com tempo**: deixe os lugares `tpNum` e `tpBar` no cabeçalho (na TV, `tvClockHTML`) e ponha a tela em `tpLook`. O que está em `data-tps` é do motor: `morphEl` e `renderMode` não mexem lá dentro.
+- **Nada recebe toque**: placas, contorno e número grande têm `pointer-events:none`. Só a cobertura do FIM (`.tp-cv`) segura o toque, enquanto cobre.
+- **O FIM é a passagem**: no fim o teclado fecha e a tela de baixo muda, mas só depois de coberta. Quem redesenha passa por `TPC.hold(f)`, que guarda `f` até a cobertura fechar (`TB`). Nunca chame `renderMode1`, `tvRender1` ou `fitVVNow` direto. Na Adedonha quem cobre é o STOP!, e no "Só avisar" ninguém é interrompido.
+- **Votação da Adedonha**: só a barra e os segundos (sem bordas, número grande ou FIM), a pedido do dono.
+- **Janela "Som e visual do tempo"** (`win = 'tp'`, `tjOpen`): folha sem as abas da Sala, com os ajustes finos em outra página (`MV.tjFine`). Fecha animada por `sheetBack` e volta para onde foi aberta.
+- **STOP! da Adedonha** (`stp-`, objeto `STP`): dois estilos, Impacto (padrão) e Portas, em `S.g.tStop` (`stopSt()`; o convidado e o Telão seguem o anfitrião). Três atos no ritmo do anfitrião: `stopFxShow` (a batida é em `STP.hit`), `stopFxStage` (Hora da verdade) e `stopFxHide` (a conferência aparece por um furo, ou pelas portas). Todas as animações de um ato têm a mesma largada (`STP.act`). A palavra nasce do botão de quem apertou, ou do relógio quando o tempo acaba. O peso fica na batida: nada pulsa depois dela (decisão do dono). O teclado só reajusta a tela depois de coberta (`STP.cov`).
+- **Aviso de cada minuto, o Salto** (`Hop`, `tp-mn`): o algarismo do minuto pula do relógio, abre a palavra e volta. É uma conta só do tempo, desenhada quadro a quadro: não divida em animações separadas (elas se soltam e enganchavam). Sai e pousa exatamente em cima do algarismo (`spot(e)` dá a placa que o cobre, também no número simples), agacha com o pé parado, e a volta mede o relógio a cada quadro. Quando aparece: `fx.min` (`todo` | `dois` | vazio), em Ajustes finos. Teste: `node tests/minuto.js` (falha com PARTIDA e CHEGADA acima de 1,5 e 2,5 px).
+- `node tests/tempo.js [livre,fluxo,con,rsd,rsg,stop,voto,parar,janela]` (`ESTILO`, `SCH`, `CEL`, `FOTOS=1`) falha com TOQUE, TRACO, FOCO, SALTO, COBRE, SOBRA, VOTO, PARAR, JANELA e ERRO.
+
 ## Adedonha e Segue o Fluxo: palcos (v151, mockup `mockups/adedonha-fluxo.html`)
 
 - **Adedonha, palco com a lista** (`adx-`; `adHead`, `adQueue`, `adList`, `adPre`/`adAfter`): fila da mesa com selo do voto | carta | barra dos votos | "Já saíram" | botões. Vale para a votação uma resposta por vez. A carta continua sendo `stVtCard` e a contagem `vfxRun`, iguais no celular e no Telão; `adVerdict` põe em volta som, tremor, moeda (`adCoin`) e **perda de pontos** (`adLose`: o "−10" despenca dentro da carta e quebra, quem perdeu balança). **Respostas iguais dividem, não perdem** (`adDiv` + `adSplit`, tempos em `AD_SP`): uma barra nasce embaixo do número e se abre em partes iguais, na cor de cada pessoa, enquanto o número rola do valor cheio até o de cada um; depois cada parte sobe e vira o "+5" do seu dono. O número é o centro da cena e nunca some; nunca use queda, vermelho ou sinal de menos aí. A barra passa por trás dos textos (`z-index` dentro de `.vtc-split .vtc-in`) e, com 7 ou mais iguais, a legenda ao lado sobe junto. O número, a barra e os selos "+5" andam por CSS com atraso contado do veredito, então resistem a redesenho. O placar da rodada entra na ordem de antes e depois as linhas trocam de lugar; tirar ponto no ajuste também usa `adLose`.
@@ -245,8 +259,11 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `lab.js [stop|fluxo|con|rabisco|senha]`: cada cena do laboratório termina, fica parada e aceita repetir e trocar no meio.
   - `camadas.js [stop|fluxo|con|rabisco]`: efeito que voa ou salta (moeda, "+5", peixe, selo) passando por trás de barra, texto ou cartão, em todas as cenas do laboratório, no celular e no Telão; falha com ATRAS. Efeito novo: ponha a classe na lista `FX`.
   - `palavras-partidas.js`: palavra que quebra no meio ("Banan/a") em qualquer tela do roteiro, em 320 e 360 px; falha com PARTIDA. Para um texto num lugar estreito, use `wdEm(texto)` (largura da palavra mais comprida) numa variável `--wd` e `font-size:min(…, calc(100cqw / var(--wd)))` com o pai em `container-type:inline-size`.
+  - `tempo.js`: o relógio do tempo nas telas de verdade (toque, desenho, teclado, FIM e a janela).
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
+  - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
+  - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.
   - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
