@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escolha de jogos da Lousa</title>
-<meta name="claude:search" content="Mockup interativo da tela de escolha de jogos da Lousa. Três celulares lado a lado comparam estante de capas, vitrine deslizante e lista com destaque, com o jogo em uso em evidência, biblioteca pequena ou grande, tema claro ou escuro, e um seletor que experimenta ideias de nomes nas telas.">
+<meta name="claude:search" content="Mockup interativo da tela de escolha de jogos da Lousa: uma estante de capas coloridas e animadas, com o jogo em uso grande no alto, em celular pequeno ou grande, tema claro ou escuro, com 6 ou 12 jogos.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--app:#f2f0eb;--panel:#fff;--panel2:#f5f3ef;--panel3:#e9e6e0;--line:rgba(28,22,12,.1);--line2:rgba(28,22,12,.18);--tx:#19181c;--tx2:#57534e;--tx3:#756f67;--accent:#ffad2a;--acc-tx:#8a5000;--on:#fff;
@@ -68,8 +68,11 @@ h2{font:800 26px/1.2 var(--disp);margin-top:60px}
 .a-die{width:40px;height:40px;border-radius:11px;background:var(--c);color:rgba(0,0,0,.75)}
 .a-die svg{width:24px;height:24px}
 .art.dice{gap:4px}.art.dice i:nth-child(even){margin-top:22px}.art.dice i:nth-child(odd){margin-top:-14px}
-.a-pg{width:42px;height:50px;border-radius:8px;background:#fbfaf5;color:#1b1b1f;font:800 26px var(--disp)}
-.a-pg svg{width:27px;height:27px}
+.art .a-nb{width:132px;height:84px;box-shadow:none}
+.a-nb svg{width:132px;height:84px;overflow:visible}
+.nb1,.nb2,.nb3,.pn{transform-box:fill-box;transform-origin:50% 100%}
+.pn{transform-origin:0 100%}
+.row-c .nbs{--k:.6}.dk-c .nbs{--k:.42}
 .a-sc{width:44px;height:56px;border-radius:9px}
 .a-sc.b{background:#7d3500;color:#fff;font:800 27px var(--disp)}
 .a-sc.f{background:#fbfaf5;color:#1b1b1f;font:800 11px var(--uif);border-top:12px solid #3ddc84}
@@ -107,7 +110,7 @@ h2{font:800 26px/1.2 var(--disp);margin-top:60px}
 .shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-auto-rows:minmax(126px,1fr);flex:1 0 auto}
 .tile{border-radius:20px;text-align:left;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:7px 12px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 22px -16px var(--c2);transition:transform .2s var(--ease)}
 .tile .gv-art{--k:.84}.tile .dice{--k:.68}.tile .lets{--k:.68}
-.tile .nm{font-size:19px;display:block}
+.tile .nm{font-size:18.5px;letter-spacing:-.01em;display:block}.tile .nbs{--k:.74}
 .tile .ppl{white-space:nowrap;margin-top:4px;opacity:.92}
 
 /* B: vitrine deslizante */
@@ -168,16 +171,11 @@ h2{font:800 26px/1.2 var(--disp);margin-top:60px}
 <body>
 <div class="wrap">
   <h1>Escolha de jogos da Lousa</h1>
-  <p class="lead">Três jeitos de mostrar os jogos, já com o do impostor. Toque num jogo para trocar. Os nomes escolhidos lá embaixo aparecem nos três celulares.</p>
+  <p class="lead">A arte do jogo em uso se mexe sempre, e as outras, uma de cada vez. Toque num jogo para trocar.</p>
   <div class="ctl" id="ctl"></div>
   <div class="cols">
-    <section class="opt" data-o="a"><h2 class="opt-t" style="margin:0">A. Estante de capas</h2><p class="opt-d">O que está acontecendo fica grande no alto, com a rodada e os botões. Os outros jogos são capas, duas por linha.</p><div class="ph"></div></section>
-    <section class="opt" data-o="b"><h2 class="opt-t" style="margin:0">B. Vitrine deslizante</h2><p class="opt-d">Um cartaz por vez, para deslizar de lado. A fila de baixo pula direto para qualquer jogo.</p><div class="ph"></div></section>
-    <section class="opt" data-o="c"><h2 class="opt-t" style="margin:0">C. Lista com destaque</h2><p class="opt-d">O mesmo destaque no alto, com os outros jogos em linhas que dizem o que se faz em cada um.</p><div class="ph"></div></section>
+    <section class="opt" data-o="a"><h2 class="opt-t" style="margin:0">Estante de capas</h2><p class="opt-d">O que está acontecendo fica grande no alto, com a rodada e os botões. Os outros jogos são capas, duas por linha.</p><div class="ph"></div></section>
   </div>
-  <h2>Ideias de nomes</h2>
-  <p class="lead">Toque para experimentar nas telas acima. O primeiro de cada lista é o nome de hoje, e nada muda no app sem a sua escolha.</p>
-  <div class="nms" id="nms"></div>
 </div>
 <script>
 {
@@ -186,22 +184,27 @@ const I = (p, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 const PPL = I('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.8.7 3 2.3 3.4 4.7"/>');
 const FISH = '<svg class="a-fs" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c3.4-4.6 9.4-6 14.2 0-4.8 6-10.8 4.6-14.2 0z"/><path d="M16.7 12l4.8-3.6v7.2zM7.6 11v.01"/></svg>';
 const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 10v.01M15.5 10v.01" stroke-width="2.8"/><path d="M8.500 15c2 1.800 5 1.800 7 0"/></g></svg>';
-const MASK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 7.500c3 .8 6-.4 9.500 1 3.500-1.400 6.500-.2 9.500-1 .3 5-1.700 8-4.900 8-2.300 0-3.100-1.700-4.600-1.700s-2.300 1.700-4.600 1.700c-3.200 0-5.200-3-4.900-8z" fill="#5b1546" stroke="#ffc46b" stroke-width="1.200" stroke-linejoin="round"/><ellipse cx="8" cy="11.300" rx="2.100" ry="1.500" fill="#fff"/><ellipse cx="16" cy="11.300" rx="2.100" ry="1.500" fill="#fff"/><circle cx="8.900" cy="11.400" r="1" fill="#270a24"/><circle cx="16.900" cy="11.400" r="1" fill="#270a24"/><path d="M9.500 18.300c1.700 1 3.300 1 5 0" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round"/></svg>';
+const MASK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 7.500c3 .8 6-.4 9.500 1 3.500-1.400 6.500-.2 9.500-1 .3 5-1.700 8-4.900 8-2.300 0-3.100-1.700-4.600-1.700s-2.300 1.700-4.600 1.700c-3.200 0-5.200-3-4.900-8z" fill="#5b1546" stroke="#ffc46b" stroke-width="1.200" stroke-linejoin="round"/><ellipse cx="8" cy="11.300" rx="2.100" ry="1.500" fill="#fff"/><ellipse cx="16" cy="11.300" rx="2.100" ry="1.500" fill="#fff"/><g class="ey"><circle cx="8" cy="11.400" r="1" fill="#270a24"/><circle cx="16" cy="11.400" r="1" fill="#270a24"/></g><path d="M9.500 18.300c1.700 1 3.300 1 5 0" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round"/></svg>';
+// caderno do jogo: folha clara com a lombada na cor dele
+const NB = (c, cor, t) => `<g transform="${t}"><g class="${c}"><rect x="35" y="13" width="62" height="58" rx="7" fill="#15131f" opacity=".28" transform="translate(1.500 3)"/><rect x="35" y="13" width="62" height="58" rx="7" fill="#fbfaf5"/><path d="M42 13h5v58h-5a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7z" fill="${cor}"/><path d="M47 13v58" stroke="#000" stroke-opacity=".18" stroke-width="1.500"/></g></g>`;
 const art = k => ({
   stop: `<div class="art lets"><i class="a-let" style="--r:-9deg">A</i><i class="a-let" style="--r:4deg">D</i><i class="a-let" style="--r:9deg">Z</i><i class="a-stp" style="--r:-6deg">STOP</i></div>`,
   fluxo: `<div class="art fish">${[[-38,4],[-14,22],[-12,-16],[14,2,1],[42,-8]].map(([x,y,r]) => `<i class="${r ? 'rev' : ''}" style="--x:${x}px;--y:${y}px">${FISH}</i>`).join('')}</div>`,
   con: `<div class="art dice">${ART.con.map((s, i) => `<i class="a-die" style="--c:${['#ff6b7d','#ffc53d','#efe9dd','#3fd3c6','#d9c2ff'][i]};--r:${[-12,7,-4,10,-8][i]}deg">${s}</i>`).join('')}</div>`,
-  rabisco: `<div class="art"><i class="a-pg" style="--r:-9deg">${I('<path d="M5 17c2-8 4-8 5-3s3 3 5-4 3-2 4 0"/>', 2.2)}</i><i class="a-pg" style="--r:4deg">?</i><i class="a-pg" style="--r:11deg">${I('<circle cx="12" cy="12" r="7"/><path d="M9 10h.01M15 10h.01M9 14c1.500 2 4.500 2 6 0"/>')}</i></div>`,
+  rabisco: `<div class="art nbs"><i class="a-nb"><svg viewBox="0 0 132 84" aria-hidden="true">
+    ${NB('nb1', '#2fa84f', 'rotate(-22 66 100) translate(-9 2)')}${NB('nb2', '#e7b416', 'rotate(-9 66 100) translate(-5 1)')}${NB('nb3', '#e5484d', 'rotate(5 66 100) translate(3 0)')}
+    <g transform="rotate(5 66 100) translate(3 0)"><g fill="none" stroke="#2f7de1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="dr" pathLength="1" d="M56 58v-6h-3c1-17 26-19 28-1 1-10 12-9 11-2-1 4-7 4-11 4h-4v6m0-6H56"/></g>
+    <g class="pn"><path d="M84 66l3-9 14-17 6 5-14 17z" fill="#ffc53d" stroke="#1b1b1f" stroke-width="1.600" stroke-linejoin="round"/><path d="M84 66l3-9 6 5z" fill="#fff3d6" stroke="#1b1b1f" stroke-width="1.600" stroke-linejoin="round"/></g></g></svg></i></div>`,
   senha: `<div class="art"><i class="a-sc b" style="--r:-11deg">?</i><i class="a-sc f" style="--r:2deg">senha</i><i class="a-sc k" style="--r:12deg">${I('<path d="M7.500 8h9l2.200 11.300a1.400 1.400 0 0 1-1.400 1.700H6.700a1.400 1.400 0 0 1-1.400-1.700z"/><path d="M9.200 8 7.800 4.200c2.800 1 5.600 1 8.400 0L14.800 8"/>')}</i></div>`,
   imp: `<div class="art"><i class="a-im" style="--c:#6cc8ff">${FACE}</i><i class="a-im no" style="--c:#ffc9a3;--r:-4deg">${MASK}</i><i class="a-im" style="--c:#7ee0a8">${FACE}</i></div>`,
-  free: `<div class="art"><i class="a-br" style="--r:-5deg">${I('<path d="M4 17c2-7 4-9 6-6s2 5 4 2 3-6 6-5"/>', 2.4)}</i></div>`,
+  free: `<div class="art"><i class="a-br" style="--r:-5deg">${I('<path class="dr" pathLength="1" d="M4 17c2-7 4-9 6-6s2 5 4 2 3-6 6-5"/>', 2.4)}</i></div>`,
   x: `<div class="art"><i class="a-nw">+</i></div>`}[k[0] === 'x' ? 'x' : k]);
 // desenho de fundo de cada capa: raios, ondas, pontos ligados, rabisco, luzes, holofotes
 const BG = {
   stop: Array.from({length: 14}, (_, i) => { const a = i / 14 * 6.283; return `<path d="M150 40L${150 + 260 * Math.cos(a)} ${40 + 260 * Math.sin(a)}"/>`; }).join(''),
   fluxo: [20, 50, 80, 110, 140].map(y => `<path d="M-10 ${y}q15-14 30 0t30 0 30 0 30 0 30 0 30 0 30 0"/>`).join(''),
-  con: '<path d="M10 30L70 12 120 48 185 20M70 12L50 90 120 48 150 120 185 20M50 90L10 130 150 120"/>' + [[10,30],[70,12],[120,48],[185,20],[50,90],[150,120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" style="fill:var(--ink)"/>`).join(''),
-  rabisco: '<path d="M-5 110c30-90 50-90 45-30s40 50 60-20 40-60 35 0 40 40 70-40"/>',
+  con: [[128,30,44],[182,48,40],[96,84,30],[158,104,34],[40,14,26]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--ink);fill-opacity:.55;stroke:none"/>`).join(''),
+  rabisco: Array.from({length: 7}, (_, i) => `<path d="M-5 ${16 + i * 22}H205" stroke-width="2"/>`).join('') + '<path d="M172-5V155" stroke-width="2"/>',
   senha: Array.from({length: 28}, (_, i) => `<circle cx="${14 + i % 7 * 29}" cy="${14 + (i / 7 | 0) * 36}" r="5"/>`).join(''),
   imp: '<path d="M60-10L-10 160H70zM140-10L120 160H210z" style="fill:var(--ink);stroke:none"/>',
   free: '<path d="M-5 40H205M-5 80H205M-5 120H205"/>'};
@@ -211,7 +214,7 @@ const bg = k => `<svg class="gv-bg" viewBox="0 0 200 150" preserveAspectRatio="x
 const GAMES = [
   ['stop', 'Uma letra, várias categorias, um STOP!', '2 ou mais', 'Rodada 3 de 5', [['Adedonha', 'Todo mundo conhece, e a turma já chama assim.'], ['Deu Stop!', 'Curto, vem do grito do jogo.'], ['Na Ponta do Lápis', 'Mais charme, menos imediato.']]],
   ['fluxo', 'Pense como a maioria', '4 a 8', 'Rodada 6', [['Segue o Fluxo', 'É o nome de um jogo de mesa vendido no Brasil (Party Games, 2024), com a mesma ideia.', 1], ['Cardume', 'Aproveita os peixes que já são a cara do jogo.', 2], ['Voz do Povo', 'Diz a regra: vale o que a maioria responde.'], ['Vai com Todos', 'Leve e fácil de falar na mesa.']]],
-  ['con', 'Ache o que liga dois conceitos', '2 a 8', 'Rodada 2 de 3', [['Conexões', 'Claro, mas neutro.'], ['Junta 5', 'Sua ideia. Forte e curto; lembra os cinco dados.', 2], ['Tudo a Ver', 'É o que se diz quando a resposta encaixa.'], ['Dá Liga', 'Gíria boa, cabe em qualquer tela.']]],
+  ['con', 'Ache o que liga dois conceitos', '2 a 8', 'Rodada 2 de 3', [['Junta 5', ''], ['Tudo a Ver', 'É o que se diz quando a resposta encaixa.'], ['Dá Liga', 'Gíria boa, cabe em qualquer tela.']]],
   ['rabisco', 'Desenhe, passe, adivinhe e ria', '4 a 8', 'Página 4 de 6', [['Rabisco Sem Fio', 'Já tem graça e explica o jogo: telefone sem fio com desenho.', 2], ['Virou o Quê?', 'A pergunta que todos fazem na revelação.'], ['Rabisca e Passa', 'Diz exatamente o que se faz.']]],
   ['senha', 'Dê a dica, a mesa adivinha', '2 ou mais', 'Rodada 1 de 3', [['Super Senha', 'Já existe jogo com esse nome, ligado a um programa de TV.', 1], ['Mata a Senha', 'Tem ação e mantém a palavra “senha”, já usada no jogo todo.', 2], ['Solta a Dica', 'Fala do lado mais divertido, que é dar a dica.'], ['Na Ponta da Língua', 'Todo mundo já sentiu isso jogando.']]],
   ['imp', 'Todos sabem a palavra, menos um', '3 a 16', 'Rodada 2', [['Impostor', 'Provisório. Direto, é como todos procuram; muitos apps usam igual.'], ['Finge que Sabe', 'É o que o impostor faz. Engraçado, e não achei outro jogo com esse nome.', 2], ['Tem Impostor Aqui', 'Mantém a palavra da moda e ganha personalidade.'], ['Caiu a Máscara', 'Combina com a máscara que cai na revelação.'], ['Cara de Pau', 'Bem brasileiro, bom para o blefe.']]],
@@ -238,6 +241,28 @@ const V = {
     <div class="dock">${all().map(g => `<button class="dk" data-j="${g[0]}" aria-label="${nm(g)}" aria-pressed="false"><span class="dk-c gv ${cl(g[0])}">${art(g[0])}</span><span class="dk-n">${g[0] === S.cur ? (g[0] === 'free' ? 'agora' : 'em jogo') : ''}</span></button>`).join('')}</div>`,
   c: () => now() + `<div class="list">${rest().map(g => `<button class="row" data-g="${g[0]}"><span class="row-c gv ${cl(g[0])}">${bg(g[0])}${art(g[0])}</span><span class="row-t"><b class="nm">${nm(g)}</b><span class="row-d">${g[1]}</span>${ppl(g)}</span></button>`).join('')}</div>`};
 
+// gestos das capas: a do jogo em uso repete; as outras fazem um de cada vez
+const E1 = 'cubic-bezier(.3,1.3,.5,1)', E2 = 'cubic-bezier(.45,0,.4,1)';
+const kf = (e, f, d, delay = 0) => e && e.animate(f.map(x => ({easing: f.length < 3 ? 'linear' : E2, ...x})), {duration: d, delay});
+const HOP = [{translate: '0 0', scale: '1 1'}, {translate: '0 1px', scale: '1.07 .92', offset: .2}, {translate: '0 -9px', scale: '.97 1.05', offset: .5, easing: 'cubic-bezier(.5,0,.8,.5)'}, {translate: '0 0', scale: '1.05 .94', offset: .78}, {translate: '0 0', scale: '1 1'}];
+const ACT = {
+  stop: q => { q('.a-let').forEach((e, i) => kf(e, HOP, 620, i * 130)); kf(q('.a-stp')[0], [{scale: 1}, {scale: 1.3, rotate: '-5deg', offset: .35}, {scale: .92, rotate: '2deg', offset: .6}, {scale: 1.04, offset: .8}, {scale: 1, rotate: '0deg'}], 700, 520); },
+  fluxo: q => q('.art i').forEach((e, i) => { const s = e.classList.contains('rev') ? 1 : -1; kf(e, [{translate: '0 0'}, {translate: `${s * 5}px ${i % 2 ? 4 : -3}px`, offset: .3}, {translate: `${s * (s > 0 ? 7 : 12)}px ${s > 0 ? 7 : i % 2 ? -3 : 3}px`, offset: .6}, {translate: '0 0'}], 2300, i * 90); }),
+  con: q => q('.a-die').forEach((e, i) => kf(e, [{translate: '0 0', rotate: '0deg'}, {translate: '0 -10px', rotate: '190deg', offset: .45}, {translate: '0 0', rotate: '372deg', offset: .8}, {translate: '0 0', rotate: '360deg'}], 820, i * 110)),
+  rabisco: q => { kf(q('.dr')[0], [{strokeDasharray: '1 1', strokeDashoffset: 1}, {strokeDasharray: '1 1', strokeDashoffset: 0}], 1900);
+    const d = q('.dr')[0], n = d.getTotalLength(), pts = Array.from({length: 25}, (_, i) => d.getPointAtLength(n * i / 24));
+    kf(q('.pn')[0], [...pts.map((p, i) => ({transform: `translate(${p.x - 84}px,${p.y - 66}px)`, offset: i / 24 * .85, easing: 'linear'})), {transform: 'none', offset: 1}], 2235);
+    kf(q('.nb1')[0], [{rotate: '0deg'}, {rotate: '5deg', offset: .5}, {rotate: '0deg'}], 1200, 1500); kf(q('.nb2')[0], [{rotate: '0deg'}, {rotate: '-5deg', offset: .5}, {rotate: '0deg'}], 1200, 1580); },
+  senha: q => q('.a-sc').forEach((e, i) => kf(e, [{scale: '1 1', translate: '0 0'}, {scale: '0 1.04', translate: '0 -5px', offset: .4}, {scale: '1.06 1', translate: '0 -2px', offset: .78}, {scale: '1 1', translate: '0 0'}], 720, i * 200)),
+  imp: q => { kf(q('.ey')[0], [{transform: 'translateX(0)'}, {transform: 'translateX(-1px)', offset: .15}, {transform: 'translateX(-1px)', offset: .42}, {transform: 'translateX(1px)', offset: .57}, {transform: 'translateX(1px)', offset: .85}, {transform: 'translateX(0)'}], 2200);
+    q('.a-im:not(.no)').forEach((e, i) => kf(e, [{translate: '0 0', rotate: '0deg'}, {translate: `${i ? -2 : 2}px 0`, rotate: `${i ? -12 : 12}deg`, offset: .5}, {translate: '0 0', rotate: '0deg'}], 900, 260 + i * 900)); },
+  free: q => kf(q('.dr')[0], [{strokeDasharray: '1 1', strokeDashoffset: 1}, {strokeDasharray: '1 1', strokeDashoffset: 0}], 1300)};
+const act = c => { const k = c && (c.dataset.k || c.dataset.g || c.dataset.p || c.dataset.m), a = c && c.querySelector('.art'); if (a && ACT[k]) ACT[k](s => [...a.parentNode.querySelectorAll(s)]); };
+let turn = 0; window.__act = act;
+const beat = () => { if (document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return; turn++;
+  document.querySelectorAll('.opt').forEach(o => { if (o.querySelector('.cf,.fly')) return;
+    const r = o.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    if (turn % 2) act(o.querySelector('.now,.post.on')); else { const l = [...o.querySelectorAll('.tile,.row')]; if (l.length) act(l[(turn / 2 - 1) % l.length]); } }); };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 function draw(only){
   document.documentElement.dataset.scheme = S.scheme;
@@ -282,11 +307,10 @@ $('#ctl').addEventListener('click', e => { const b = e.target.closest('[data-c]'
   if (!all().some(g => g[0] === S.cur)) S.cur = 'fluxo';
   ctl(); draw(); });
 $('.cols').addEventListener('click', ctl);
-function names(){ $('#nms').innerHTML = GAMES.slice(0, 6).map(g => `<section class="ng ${cl(g[0])}"><div class="ng-h gv ${cl(g[0])}">${bg(g[0])}<div class="gv-art">${art(g[0])}</div><b class="nm ng-n">${nm(g)}</b></div><div class="ng-l">${g[4].map(([n, w, f], i) => `<button class="nb" data-n="${g[0]}" data-i="${i}" aria-pressed="${(S.pick[g[0]] || 0) === i}"><span class="nb-o"></span><span><span class="nb-n">${n}${f === 2 ? ' <span class="nb-p">· minha sugestão</span>' : ''}</span><span class="nb-w">${w}</span></span></button>`).join('')}</div></section>`).join(''); }
-$('#nms').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; S.pick[b.dataset.n] = +b.dataset.i; const y = scrollY; names(); draw(); scrollTo(0, y); });
-ctl(); draw(); names();
+ctl(); draw();
 document.fonts && document.fonts.ready.then(() => $$('.rail').forEach(r => go(r, S.cur, 'instant')));
-window.__S = S; window.__d = () => { ctl(); draw(); names(); };
+setTimeout(beat, 900); setInterval(beat, 1700);
+window.__S = S; window.__d = () => { ctl(); draw(); };
 }
 </script>
 </body>
