@@ -262,6 +262,15 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
    Testes: `tests/pegar.js`, `tests/pegar-tv.js` e `tests/juntar.js`.
 5. Conferir no aparelho do dono (Firefox no Android): arrastar várias vezes seguidas em cada jogo, sem nada ficar preso.
 
+## 10. Predefinições dos jogos
+
+Pedido do dono (dez/2026): salvar predefinições para os jogos. Leitura adotada: o anfitrião guarda com um nome as regras de um jogo e usa de novo.
+
+1. **Feito.** Mockup `mockups/predefinicoes.html` com duas opções: barra no topo (abre a lista) e cartões à vista.
+2. Falta o dono escolher. Depois: fazer nos cinco jogos, no aparelho do anfitrião, sem mudar as regras da última partida que o app já lembra (`saveModeRules`).
+3. Cuidados: no Segue o Fluxo parte das regras fica fora de `G.cfg` (`S.g.timerDur`, revelação); no Super Senha as categorias se guardam pelo nome (`ssCatsFix`) e
+   ajuste novo entra sozinho por estar em `G.cfg`; o som e visual do tempo é do aparelho e fica de fora.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
