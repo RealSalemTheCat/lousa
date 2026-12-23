@@ -36,11 +36,11 @@ v178 cel:stop-lista*          Juntar e Votar de novo em cada resposta
 v178 cel:stop-conferencia     botão Juntar em cada resposta
 v178 cel:stop-placar*         “Rever uma categoria” embaixo do placar
 v178 tv:stop-nao-*            anulada: o número pulsa até 0 e a carta treme
-v178 cel:base-sala-modos*     escolha de jogos nova: estante de capas
-v178 cel:base-folha-modos* escolha de jogos nova: estante de capas
-v178 cel:*-regras*            Conexões agora é Junta 5; arte nova do Rabisco no resumo do jogo
-v178 cel:con-*                Conexões agora é Junta 5
-v178 tv:con-*                 Conexões agora é Junta 5
-v178 tv:rabisco-regras*       arte nova do Rabisco
-v178 cel:rabisco-espera*       arte nova do Rabisco
-v178 tv:base-*                capas dos jogos na sala de espera e na tela do código
+v179 cel:base-sala-modos*     escolha de jogos nova: estante de capas
+v179 cel:base-folha-modos* escolha de jogos nova: estante de capas
+v179 cel:*-regras*            Conexões agora é Junta 5; arte nova do Rabisco no resumo do jogo
+v179 cel:con-*                Conexões agora é Junta 5
+v179 tv:con-*                 Conexões agora é Junta 5
+v179 tv:rabisco-regras*       arte nova do Rabisco
+v179 cel:rabisco-espera*       arte nova do Rabisco
+v179 tv:base-*                capas dos jogos na sala de espera e na tela do código
