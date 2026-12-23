@@ -176,3 +176,181 @@ cotilhão	3	a
 leilão de prendas	3	a
 prenda	3	a
 argola na garrafa	3	a
+# --- fácil (ampliação de dez/2026) ---
+festa	1	d
+baile	1	d
+velório	1	d
+enterro	1	d
+sábado à noite	1	a
+domingo de sol	1	a
+fim de semana	1	d
+primeiro dia de aula	1	a
+último dia de aula	1	a
+férias na praia	1	a
+dia do professor	1	a
+dia da mentira	1	d
+festa de aniversário	1	d
+festa na piscina	1	a
+festa de família	1	a
+foto do bolo	1	a
+primeiro pedaço do bolo	1	a
+parabéns desafinado	1	a
+saquinho de surpresa	1	a
+brinquedo pula-pula	1	a
+presente de natal	1	a
+enfeite de natal	1	a
+amigo oculto	1	a
+meia na lareira	1	a
+carta para o papai noel	1	a
+coelhinho da páscoa	1	d
+desfile de carnaval	1	a
+quadrilha de festa junina	1	a
+barraca do beijo	1	a
+churrasco na laje	1	a
+piquenique no parque	1	a
+show de fogos	1	a
+virada do ano	1	a
+roupa branca no réveillon	1	a
+# --- normal (ampliação de dez/2026) ---
+comemoração	2	d
+homenagem	2	d
+brinde	2	d
+gala	2	d
+missa	2	d
+missa de sétimo dia	2	a
+noite de núpcias	2	d
+despedida de solteira	2	d
+chá de cozinha	2	a
+festa de formatura	2	a
+baile de debutante	2	a
+baile da terceira idade	2	a
+festa de peão	2	a
+festa do divino	2	a
+festa da uva	2	a
+festa da colheita	2	a
+festa de arromba	2	a
+festa junina da escola	2	a
+pescaria de festa junina	2	a
+casamento na praia	2	a
+casamento gay	2	d
+casamento às pressas	2	a
+convite de casamento	2	a
+lista de convidados	2	a
+lembrancinha de casamento	2	a
+entrada da noiva	2	a
+dança dos noivos	2	a
+corte da gravata	2	a
+daminha de honra	2	a
+valsa de debutante	2	a
+discurso de formatura	2	a
+chapéu de formatura	2	a
+retrospectiva em fotos	2	a
+dia do amigo	2	a
+desfile de sete de setembro	2	a
+dia de reis	2	a
+dia de todos os santos	2	d
+domingo de ramos	2	d
+domingo de páscoa	2	d
+sábado de aleluia	2	d
+malhação do judas	2	a
+terça-feira gorda	2	d
+segunda de carnaval	2	a
+rei momo	2	a
+passista	2	a
+comissão de frente	2	a
+noite das bruxas	2	a
+doces ou travessuras	2	a
+doce de cosme e damião	2	a
+sete ondinhas	2	a
+lentilha no ano-novo	2	a
+simpatia de ano-novo	2	a
+promessa de ano-novo	2	a
+ressaca de ano-novo	2	a
+especial de fim de ano	2	a
+panetone de chocolate	2	a
+estrela no topo da árvore	2	a
+trenó do papai noel	2	a
+feira do livro	2	a
+noite de queijos e vinhos	2	a
+roda de violão	2	a
+luau na praia	2	a
+trote de calouro	2	a
+reencontro da turma	2	a
+jogo da seleção	2	a
+estreia no cinema	2	a
+aluguel de brinquedo	2	a
+balde de cerveja	2	a
+bexiga estourada	2	a
+# --- difícil (ampliação de dez/2026) ---
+bicentenário	3	d
+solenidade	3	d
+posse presidencial	3	a
+coroação	3	d
+beatificação	3	d
+canonização	3	d
+ação de graças	3	d
+vindima	3	d
+colheita do vinho	3	a
+oktoberfest	3	d
+festival da colheita	3	a
+festival de inverno	3	a
+festival folclórico	3	a
+congada	3	a
+cavalhada	3	a
+pastoril	3	a
+marujada	3	a
+lava-pés	3	a
+via-sacra	3	a
+encenação da paixão	3	a
+novena	3	d
+trezena	3	a
+círio	3	a
+lavagem da escadaria	3	a
+oferenda para iemanjá	3	a
+ramadã	3	a
+hanucá	3	a
+bar mitzvah	3	a
+ano-novo chinês	3	a
+dança do dragão	3	a
+festival das lanternas	3	a
+dia dos mortos mexicano	3	a
+piñata	3	a
+bodas de algodão	3	a
+noivado relâmpago	3	a
+dote	3	d
+enxoval	3	d
+cortejo	3	d
+cortejo fúnebre	3	a
+funeral viking	3	a
+velório animado	3	a
+missa de corpo presente	3	a
+minuto de silêncio	3	a
+toque de recolher	3	d
+salva de tiros	3	d
+salva de palmas	3	a
+hasteamento da bandeira	3	a
+corte da fita	3	a
+lançamento da pedra fundamental	3	a
+batismo de navio	3	a
+entrega de prêmios	3	a
+discurso de agradecimento	3	a
+leilão beneficente	3	a
+jantar beneficente	3	a
+jantar à luz de velas	3	a
+mesa posta	3	a
+traje esporte fino	3	a
+coffee break	3	a
+sunset	3	a
+after da festa	3	a
+esquenta	3	a
+festa de despedida	3	a
+amigo da onça na firma	3	a
+inimigo secreto	3	a
+amigo-ladrão	3	a
+aniversário de criança com palhaço	3	a
+bufê infantil	3	a
+mêsversário	3	a
+chá de casa nova	3	a
+dia de spa	3	a
+soirée	3	a
+serenata na janela	3	a

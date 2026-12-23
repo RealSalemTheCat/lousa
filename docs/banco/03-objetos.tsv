@@ -636,3 +636,340 @@ picador de gelo	3	a
 gazua	3	a
 mosquetão	3	a
 roca	3	a
+# --- fácil (ampliação de dez/2026) ---
+papel	1	d
+vidro	1	d
+caixa de papelão	1	a
+placa	1	d
+tela	1	d
+pacote	1	d
+embalagem	1	d
+embrulho	1	d
+arma	1	d
+bomba	1	d
+cano	1	d
+tampa	1	d
+tecido	1	d
+foto	1	d
+livro de colorir	1	a
+máquina de lavar roupa	1	d
+toalha de papel	1	d
+lata de lixo	1	d
+saco de pão	1	a
+ferro de passar roupa	1	d
+tábua de passar roupa	1	d
+tábua de cortar	1	d
+colher de chá	1	d
+colher de sopa	1	d
+palito de fósforo	1	d
+sacola de mercado	1	a
+garrafa de água	1	a
+garrafa de café	1	a
+pilha fraca	1	a
+tela do celular	1	a
+película de celular	1	a
+capinha de celular	1	a
+cabo do carregador	1	a
+tapete da sala	1	a
+espelho do banheiro	1	a
+porta-copos	1	a
+aparelho de som	1	a
+cadeira de praia	1	d
+banco de plástico	1	a
+cadeira de plástico	1	a
+mesa de jantar	1	d
+papel de bala	1	a
+papel de embrulho	1	d
+caneta sem tinta	1	a
+caderno de receitas	1	a
+cartão-postal	1	d
+urso de pelúcia	1	d
+boneca de pano	1	a
+bichinho de pelúcia	1	a
+brinquedo quebrado	1	a
+ímã de geladeira	1	a
+pote de vidro	1	a
+copo de requeijão	1	a
+copo descartável	1	a
+prato de papel	1	d
+garfo de plástico	1	a
+caneca de café	1	a
+jarra de suco	1	a
+forma de gelo	1	a
+# --- normal (ampliação de dez/2026) ---
+peça	2	d
+saco	2	d
+câmera	2	d
+fita	2	d
+mapa	2	d
+cofre	2	d
+remédio	2	d
+lâmina	2	d
+algema	2	d
+escudo	2	d
+bastão	2	d
+painel	2	d
+flecha	2	d
+pílula	2	d
+ferramenta	2	d
+sonda	2	d
+granada	2	d
+vacina	2	d
+dinamite	2	d
+revólver	2	d
+camisinha	2	d
+grade	2	d
+fardo	2	d
+armação	2	d
+antídoto	2	d
+poste	2	d
+joia	2	d
+espingarda	2	d
+medicamento	2	d
+bronze	2	d
+coleira	2	d
+aspirina	2	d
+estaca	2	d
+tocha	2	d
+bengala	2	d
+fibra	2	d
+válvula	2	d
+módulo	2	d
+detector	2	d
+gravador	2	d
+sela	2	d
+compartimento	2	d
+tijolo	2	d
+detonador	2	d
+filtro	2	d
+metralhadora	2	d
+adaga	2	d
+teia	2	d
+navalha	2	d
+lona	2	d
+sirene	2	d
+jarro	2	d
+porcelana	2	d
+relíquia	2	d
+lápide	2	d
+fantoche	2	d
+sonar	2	d
+marcador	2	d
+urna	2	d
+réplica	2	d
+varinha	2	d
+espantalho	2	d
+punhal	2	d
+cilindro	2	d
+manequim	2	d
+miniatura	2	d
+congelador	2	d
+esteira	2	d
+marionete	2	d
+refrigerador	2	d
+cartucho	2	d
+preservativo	2	d
+talher	2	d
+moldura	2	d
+redoma	2	d
+pavio	2	d
+fusível	2	d
+pomada	2	d
+mamadeira	2	d
+secador	2	d
+polígrafo	2	d
+esfregão	2	d
+gaze	2	d
+projétil	2	d
+pedestal	2	d
+projetor	2	d
+trapo	2	d
+ogiva	2	d
+letreiro	2	d
+contêiner	2	d
+rolha	2	d
+processador	2	d
+mola	2	d
+fuzil	2	d
+desfibrilador	2	d
+engrenagem	2	d
+inalador	2	d
+clorofórmio	2	d
+colírio	2	d
+lavadora	2	d
+cantil	2	d
+antibiótico	2	d
+haste	2	d
+prótese	2	d
+silenciador	2	d
+tecla	2	d
+chupeta	2	d
+periscópio	2	d
+brasão	2	d
+torniquete	2	d
+radiografia	2	d
+leque	2	d
+vasilha	2	d
+mordaça	2	d
+penico	2	d
+manivela	2	d
+muleta	2	d
+pegador	2	d
+bazuca	2	d
+incubadora	2	d
+calha	2	d
+verniz	2	d
+webcam	2	d
+hidrante	2	d
+bandagem	2	d
+disquete	2	d
+ampola	2	d
+ponteiro	2	d
+cassetete	2	d
+tripé	2	d
+rímel	2	d
+laxante	2	d
+motosserra	2	d
+termostato	2	d
+tralha	2	d
+velcro	2	d
+azulejo	2	d
+bueiro	2	d
+relógio de sol	2	d
+relógio de ponto	2	d
+relógio de bolso	2	d
+relógio digital	2	d
+máquina de escrever	2	d
+computador de mesa	2	d
+fundo falso	2	d
+disco rígido	2	d
+impressora a laser	2	d
+caixa registradora	2	d
+calculadora de bolso	2	a
+cobertor elétrico	2	a
+lençol de elástico	2	a
+luminária de mesa	2	a
+lustre de cristal	2	a
+moinho de pimenta	2	a
+ralador de queijo	2	a
+espremedor de limão	2	a
+batedor de claras	2	d
+faca de pão	2	a
+faca elétrica	2	a
+luva térmica	2	a
+bule de chá	2	d
+panela elétrica	2	a
+frigideira antiaderente	2	a
+forma de pudim	2	a
+taça de vinho	2	a
+taça de champanhe	2	a
+cabo da vassoura	2	d
+alicate de unha	2	a
+alicate de pressão	2	d
+esmalte de unha	2	a
+creme dental	2	d
+escova de dentes elétrica	2	a
+aparelho de barbear	2	a
+aparelho auditivo	2	d
+termômetro digital	2	a
+caixa de remédio	2	a
+bolsa de água quente	2	a
+bolsa de gelo	2	a
+soro fisiológico	2	d
+agulha de costura	2	d
+linha de costura	2	a
+alfinete de segurança	2	a
+papel-manteiga	2	a
+papel sulfite	2	a
+papel crepom	2	a
+papel-carbono	2	d
+plástico-bolha	2	a
+quadro de avisos	2	d
+quadro-negro	2	d
+quadro branco	2	a
+marcador de páginas	2	d
+tapete de ioga	2	a
+arame farpado	2	d
+cerca elétrica	2	a
+câmera de segurança	2	a
+parafuso solto	2	a
+furadeira elétrica	2	d
+balde de cimento	2	a
+extensão elétrica	2	d
+tomada queimada	2	a
+medalha de ouro	2	d
+medalha de bronze	2	d
+moeda falsa	2	d
+moeda antiga	2	a
+cartão de visita	2	a
+código de barras	2	d
+bloco de notas	2	d
+talão de cheque	2	a
+urna eletrônica	2	d
+botijão de gás	2	a
+cápsula do tempo	2	d
+isca de pesca	2	a
+vara de pesca	2	d
+# --- difícil (ampliação de dez/2026) ---
+urânio	3	d
+guilhotina	3	d
+sarcófago	3	d
+totem	3	d
+baioneta	3	d
+tridente	3	d
+púlpito	3	d
+tacape	3	a
+escopeta	3	d
+pistola	3	d
+sabre	3	d
+turíbulo	3	d
+alambique	3	d
+almofariz	3	d
+ábaco	3	d
+sextante	3	d
+caleidoscópio	3	d
+telégrafo	3	d
+mimeógrafo	3	d
+pergaminho	3	d
+pena de escrever	3	a
+mata-borrão	3	d
+tinteiro	3	d
+sinete	3	d
+lacre de cera	3	a
+selo postal	3	d
+brasão de armas	3	d
+bilro	3	a
+bastidor de bordado	3	a
+forja	3	d
+nível de bolha	3	a
+aldrava	3	a
+alçapão	3	d
+chave tetra	3	a
+pedra-sabão	3	d
+pólvora	3	d
+fibra de vidro	3	d
+fibra ótica	3	d
+fibra de carbono	3	a
+placa-mãe	3	d
+placa de som	3	d
+placa de vídeo	3	a
+chip de memória	3	d
+painel solar	3	a
+turbina eólica	3	a
+motor a vapor	3	d
+máquina a vapor	3	d
+colete à prova de balas	3	d
+detector de fumaça	3	a
+detector de mentiras	3	a
+lâmpada fluorescente	3	d
+lâmpada a óleo	3	d
+bomba-relógio	3	a
+bomba de vácuo	3	d
+para-raios	3	d
+cadeira elétrica	3	d
+camisa de força	3	d
+soco-inglês	3	d
+catapulta	3	d
+aríete	3	d
+besta medieval	3	a
+lança-chamas	3	d

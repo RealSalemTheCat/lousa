@@ -69,8 +69,8 @@ trevo de quatro folhas	1	a
 gato preto	1	a
 lenda	1	a
 conto de fadas	1	a
-era uma vez	1	a
-felizes para sempre	1	a
+era uma vez	1	a	e
+felizes para sempre	1	a	e
 floresta encantada	1	a
 pote de ouro	1	a
 gnomo de jardim	1	a
@@ -190,3 +190,151 @@ astrologia	3	a
 horóscopo	3	a
 signo	3	a
 exorcismo	3	a
+# --- fácil (ampliação de dez/2026) ---
+deus	1	d
+diabo	1	d
+demônio	1	d
+alma	1	d
+princesa encantada	1	a
+príncipe encantado	1	a
+castelo assombrado	1	a
+bola de fogo	1	a
+varinha de condão	1	a
+tapete mágico	1	a
+três porquinhos	1	a
+cavalo alado	1	a
+dragão que cospe fogo	1	a
+bicho debaixo da cama	1	a
+monstro do armário	1	a
+fantasma de lençol	1	a
+caldeirão da bruxa	1	a
+final do arco-íris	1	a
+história de terror	1	a
+anjo da guarda	1	d
+sereia do mar	1	a
+# --- normal (ampliação de dez/2026) ---
+feiticeira	2	d
+profeta	2	d
+messias	2	d
+titã	2	d
+deusa	2	d
+arcanjo	2	d
+encanto	2	d
+presságio	2	d
+superstição	2	d
+reencarnação	2	d
+ressurreição	2	d
+sétimo filho	2	a
+caça às bruxas	2	d
+bola de cristal da cigana	2	a
+boneco de vodu	2	a
+magia negra	2	d
+livro de feitiços	2	a
+sangue de dragão	2	a
+matador de dragões	2	a
+espada na pedra	2	a
+anel mágico	2	a
+reino encantado	2	a
+cidade perdida	2	a
+cidade submersa	2	a
+tesouro perdido	2	a
+navio amaldiçoado	2	a
+monstro marinho	2	a
+homem invisível	2	a
+velho do saco	2	a
+loira do banheiro	2	a
+saci no redemoinho	2	a
+lenda urbana	2	d
+noite de lua cheia	2	a
+dente de vampiro	2	a
+caixão de vampiro	2	a
+conde vampiro	2	a
+zumbi faminto	2	a
+apocalipse zumbi	2	a
+múmia do egito	2	a
+maldição da múmia	2	a
+livro dos mortos	2	a
+juízo final	2	a
+fim do mundo	2	d
+jardim do éden	2	d
+arca de noé	2	a
+sete pecados capitais	2	d
+dez mandamentos	2	d
+cálice sagrado	2	a
+terra do nunca	2	a
+conto da carochinha	2	a
+fogo-fátuo	2	d
+chuva de sapos	2	a
+figa de madeira	2	a
+sal grosso no canto	2	a
+banho de sal grosso	2	a
+passar embaixo da escada	2	a
+chinelo virado	2	a
+orelha quente	2	a
+vassoura atrás da porta	2	a
+leitura da mão	2	a
+leitura de cartas	2	a
+mapa astral	2	a
+signo do zodíaco	2	d
+pai de santo	2	a
+anjo caído	2	a
+cupido com flecha	2	a
+deus do trovão	2	a
+deus do mar	2	a
+deusa do amor	2	a
+deus grego	2	a
+cavalo de troia	2	a
+calcanhar de aquiles	2	a	e
+caixa de pandora	2	a	e
+fio de ariadne	2	a
+toque de midas	2	a	e
+# --- difícil (ampliação de dez/2026) ---
+hipogrifo	3	a
+górgona	3	d
+duende irlandês	3	a
+leprechaun	3	d
+orc	3	a
+súcubo	3	d
+íncubo	3	d
+poltergeist	3	a
+banshee	3	d
+matinta pereira	3	a
+tupã	3	a
+jaci	3	a
+guaraci	3	a
+lenda do guaraná	3	a
+lenda da mandioca	3	a
+salamanca do jarau	3	a
+lobisomem do sertão	3	a
+barba ruiva	3	a
+pitonisa	3	a
+sibila	3	d
+necromante	3	d
+totem sagrado	3	a
+mandala	3	d
+ouija	3	a
+telecinese	3	a
+clarividência	3	d
+levitação	3	d
+transe	3	d
+sabá das bruxas	3	a
+licantropia	3	d
+metamorfose	3	d
+imortalidade	3	d
+submundo dos mortos	3	a
+barqueiro dos mortos	3	a
+olimpo grego	3	a
+valhala	3	d
+atlântida	3	d
+eldorado	3	a
+avalon	3	a
+távola redonda	3	a
+santo graal	3	d
+velocino de ouro	3	a
+pomo da discórdia	3	a
+espada de dâmocles	3	a
+trabalho de hércules	3	a
+labirinto do minotauro	3	a
+livro do apocalipse	3	a
+quatro cavaleiros do apocalipse	3	a
+dilúvio universal	3	a

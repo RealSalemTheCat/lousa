@@ -311,3 +311,182 @@ pirâmide humana	3	a
 bandeirinha	3	a
 caça ao tesouro	3	a
 gincana	3	a
+# --- fácil (ampliação de dez/2026) ---
+jogo	1	d
+partida de futebol	1	a
+gol de cabeça	1	a
+gol de pênalti	1	a
+gol olímpico	1	a
+bola na trave	1	a
+bola murcha	1	a
+bola de tênis	1	d
+bola de boliche	1	d
+chute a gol	1	a
+juiz de futebol	1	a
+camisa dez	1	a
+final de campeonato	1	a
+vencedor	1	d
+perdedor	1	d
+aula de natação	1	a
+aula de judô	1	a
+jogo de cartas	1	d
+jogo de videogame	1	a
+corrida de rua	1	a
+par ou ímpar	1	a
+cara ou coroa	1	a
+pedra papel e tesoura	1	a
+futebol de rua	1	a
+futebol de praia	1	a
+futebol de salão	1	a
+mesa de sinuca	1	a
+mesa de pingue-pongue	1	a
+time do coração	1	a
+meio de campo	1	a
+# --- normal (ampliação de dez/2026) ---
+empate	2	d
+nocaute	2	d
+ringue de boxe	2	a
+luva de boxe	2	d
+saco de pancada	2	a
+peso-pesado	2	d
+peso-pena	2	a
+vara de salto	2	a
+salto mortal	2	a
+arremesso livre	2	a
+corrida com barreiras	2	a
+corrida maluca	2	a
+meia maratona	2	a
+volta olímpica	2	a
+tocha olímpica	2	a
+jogos olímpicos	2	d
+vila olímpica	2	a
+medalhista olímpico	2	a
+recorde mundial	2	d
+nado de peito	2	d
+nado cachorrinho	2	a
+barra fixa	2	d
+patinação artística	2	d
+hóquei sobre patins	2	a
+basquete de rua	2	a
+cesta de três pontos	2	a
+saque no vôlei	2	a
+bloqueio no vôlei	2	a
+escalada indoor	2	a
+parede de escalada	2	a
+tiro livre	2	a
+cobrança de escanteio	2	a
+segundo tempo	2	d
+tempo extra	2	a
+marca do pênalti	2	a
+banco de reservas	2	a
+técnico expulso	2	a
+chuteira de trava	2	a
+gol anulado	2	a
+gol de bicicleta	2	a
+defesa do goleiro	2	a
+frango do goleiro	2	a
+drible da vaca	2	a
+chapéu no futebol	2	a
+árbitro de vídeo	2	a
+gramado sintético	2	a
+volta de apresentação	2	a
+bandeira quadriculada	2	a
+pole position	2	d
+volta mais rápida	2	a
+baralho marcado	2	a
+roleta-russa	2	d
+jogo do bicho	2	a
+jogo de dardos	2	a
+jogo de sinuca	2	a
+jogo de azar	2	d
+tabuleiro de xadrez	2	d
+peça de xadrez	2	d
+peão do xadrez	2	a
+torre do xadrez	2	a
+cavalo do xadrez	2	a
+rei do xadrez	2	a
+rainha do xadrez	2	a
+dominó na praça	2	a
+truco na mesa	2	a
+sequência de cartas	2	a
+queda de braço	2	a
+guerra de bexiga d'água	2	a
+boliche com os amigos	2	a
+pista de boliche	2	a
+trilha na mata	2	a
+pescaria de domingo	2	a
+academia lotada	2	a
+supino reto	2	a
+esteira da academia	2	a
+treino de perna	2	a
+faixa preta	2	a
+faixa branca	2	a
+queda livre	2	d
+montanha-russa do parque	2	a
+# --- difícil (ampliação de dez/2026) ---
+pôquer	3	d
+bridge	3	d
+lacrosse	3	d
+squash	3	d
+florete	3	d
+sabre de esgrima	3	a
+pentatlo moderno	3	a
+adestramento de cavalo	3	a
+polo a cavalo	3	a
+caiaque polo	3	a
+vela olímpica	3	a
+mergulho livre	3	a
+apneia	3	a
+espeleologia	3	d
+base jump	3	a
+paraglider	3	a
+parapente	3	d
+balonismo	3	a
+orientação na mata	3	a
+enduro	3	a
+arrancada	3	d
+drift	3	d
+aikidô	3	a
+krav magá	3	a
+capoeira regional	3	a
+faixa coral	3	a
+kata	3	a
+ippon	3	a
+tatame	3	a
+dojô	3	a
+mata-leão	3	a
+chave de braço	3	d
+golpe baixo	3	a
+contagem de nocaute	3	a
+match point	3	a
+ace no tênis	3	a
+duplo toque	3	a
+bandeja no basquete	3	a
+toco no basquete	3	a
+jogada ensaiada	3	a
+elástico no futebol	3	a
+lençol no futebol	3	a
+tática do time	3	a
+retranca	3	d
+líbero	3	a
+volante	3	d
+lateral-direito	3	a
+centroavante	3	a
+ponta-esquerda	3	d
+artilheiro do campeonato	3	a
+repescagem	3	a
+mata-mata	3	a
+turno e returno	3	a
+rebaixamento	3	d
+doping	3	a
+xadrez relâmpago	3	a
+roque no xadrez	3	a
+sudoku	3	a
+cacheta	3	a
+blefe no pôquer	3	a
+royal flush	3	a
+caça-níquel	3	a
+bingo beneficente	3	a
+sela de montaria	3	a
+ferradura da sorte	3	a
+laço comprido	3	a

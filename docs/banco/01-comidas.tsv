@@ -454,3 +454,230 @@ absinto	3	a
 hidromel	3	a
 rabo de galo	3	a
 licor de jenipapo	3	a
+# --- fácil (ampliação de dez/2026) ---
+comida	1	d
+almoço	1	d
+massa	1	d
+refeição	1	d
+sobremesa	1	d
+lanche	1	d
+bolacha	1	d
+caldo	1	d
+recheio	1	d
+ceia	1	d
+caramelo	1	d
+trigo	1	d
+tempero	1	d
+café da manhã	1	d
+carne de porco	1	d
+carne de vaca	1	d
+água com gás	1	d
+suco de limão	1	d
+suco de uva	1	d
+suco de maçã	1	d
+suco de tomate	1	d
+bolo de banana	1	d
+pão de alho	1	d
+asa de frango	1	d
+clara de ovo	1	d
+gema de ovo	1	d
+goma de mascar	1	d
+água da torneira	1	d
+casquinha de sorvete	1	a
+torta de maçã	1	d
+torta de frango	1	a
+salada de frango	1	d
+manteiga de amendoim	1	d
+extrato de tomate	1	d
+pão com manteiga	1	a
+pão com ovo	1	a
+arroz com feijão	1	a
+arroz com ovo	1	a
+macarrão instantâneo	1	a
+sanduíche de mortadela	1	a
+batata recheada	1	a
+bolo de milho	1	a
+bolo gelado	1	a
+resto de ontem	1	a
+quentinha	1	a
+prato do dia	1	a
+comida de vó	1	a
+comida caseira	1	a
+comida de avião	1	a
+rodízio de pizza	1	a
+borda recheada	1	a
+molho de pimenta	1	a
+sal grosso	1	a
+saquinho de chá	1	a
+espetinho de carne	1	a
+frango de padaria	1	a
+bandeja de frios	1	a
+pizza fria	1	a
+bala de menta	1	a
+# --- normal (ampliação de dez/2026) ---
+álcool	2	d
+dieta	2	d
+soda	2	d
+filé	2	d
+baunilha	2	d
+picles	2	d
+gin	2	d
+curry	2	d
+purê	2	d
+caviar	2	d
+xarope	2	d
+ponche	2	d
+aperitivo	2	d
+conserva	2	d
+truta	2	d
+vitela	2	d
+guisado	2	d
+cacau	2	d
+glúten	2	d
+desjejum	2	d
+banha	2	d
+pepperoni	2	d
+cidra	2	d
+malte	2	d
+milkshake	2	d
+rosbife	2	d
+cevada	2	d
+migalha	2	d
+toucinho	2	d
+petisco	2	d
+melaço	2	d
+especiaria	2	d
+margarina	2	d
+compota	2	d
+páprica	2	d
+farelo	2	d
+tortilha	2	d
+merenda	2	d
+croquete	2	d
+talharim	2	d
+marinada	2	d
+laranjada	2	d
+guloseima	2	d
+frutos do mar	2	d
+fruta seca	2	d
+óleo de coco	2	d
+óleo de soja	2	d
+molho inglês	2	d
+molho de soja	2	d
+molho tártaro	2	d
+molho barbecue	2	d
+café expresso	2	d
+café solúvel	2	d
+chá verde	2	d
+chá preto	2	d
+carne vermelha	2	d
+leite de soja	2	d
+água mineral	2	d
+açúcar de confeiteiro	2	d
+folha de louro	2	d
+pão de centeio	2	d
+pão integral	2	a
+creme azedo	2	d
+ameixa seca	2	d
+canela em pau	2	a
+canela em pó	2	a
+cacau em pó	2	d
+bebida alcoólica	2	d
+caldo de galinha	2	d
+farinha de rosca	2	a
+farinha de trigo	2	a
+fermento em pó	2	a
+manteiga de garrafa	2	a
+queijo cheddar	2	d
+queijo derretido	2	a
+queijo brie	2	a
+queijo gorgonzola	2	a
+sopa de cebola	2	a
+ovo de codorna	2	a
+ovo pochê	2	a
+bife à milanesa	2	a
+bife a cavalo	2	a
+filé à parmegiana	2	a
+bife acebolado	2	a
+galinha caipira	2	a
+arroz à grega	2	a
+arroz integral	2	a
+tutu de feijão	2	a
+salada de maionese	2	a
+camarão frito	2	d
+casquinha de siri	2	a
+moqueca de peixe	2	a
+pirão de peixe	2	a
+bala de goma	2	a
+pavê de chocolate	2	a
+mousse de maracujá	2	a
+vinho rosé	2	a
+licor de jabuticaba	2	a
+cerveja sem álcool	2	a
+água tônica	2	d
+massa folhada	2	a
+pizza de quatro queijos	2	a
+carne malpassada	2	a
+batata palha	2	a
+café coado	2	a
+xícara de café	2	a
+borra de café	2	a
+# --- difícil (ampliação de dez/2026) ---
+brandy	3	d
+pesto	3	d
+ruibarbo	3	d
+pastrami	3	d
+etanol	3	d
+anis	3	d
+fudge	3	d
+sebo	3	d
+vermute	3	d
+salmoura	3	d
+fornada	3	d
+camembert	3	d
+escargot	3	d
+lagostim	3	d
+hóstia	3	d
+chutney	3	d
+roquefort	3	d
+maná	3	d
+carbonara	3	d
+baklava	3	d
+laticínio	3	d
+condimento	3	d
+mascarpone	3	d
+ragu	3	d
+amaretto	3	d
+missô	3	d
+endro	3	d
+sorgo	3	d
+marzipã	3	d
+folhado	3	d
+tempurá	3	d
+sacarina	3	d
+semolina	3	d
+morcela	3	d
+vegetarianismo	3	d
+veganismo	3	a
+cardamomo	3	d
+quesadilla	3	d
+foie gras	3	d
+trigo sarraceno	3	d
+fígado acebolado	3	a
+buchada de bode	3	a
+rabada com agrião	3	a
+galinha à cabidela	3	a
+galinha ao molho pardo	3	a
+sagu com vinho	3	a
+queijo canastra	3	a
+queijo do reino	3	a
+vinho do porto	3	d
+vinho de garrafão	3	a
+licor de cacau	3	a
+cachaça envelhecida	3	a
+ponto de bala	3	a
+massa al dente	3	a
+menu degustação	3	a
+prato executivo	3	a
+flor de sal	3	a
+azeite trufado	3	a

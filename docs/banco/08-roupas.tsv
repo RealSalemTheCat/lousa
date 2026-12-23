@@ -281,3 +281,174 @@ capelo	3	a
 batina	3	a
 coldre	3	a
 cartucheira	3	a
+# --- fácil (ampliação de dez/2026) ---
+roupa	1	d
+calça rasgada	1	a
+roupa de baixo	1	d
+roupa íntima	1	d
+roupa suja	1	d
+roupa de academia	1	a
+roupa de frio	1	a
+roupa usada	1	a
+roupa amassada	1	a
+meia furada	1	a
+meia sem par	1	a
+camisa de botão	1	a
+camiseta regata	1	a
+camiseta furada	1	a
+vestido de festa	1	a
+vestido curto	1	a
+sapato apertado	1	a
+sapato de salto	1	a
+chinelo arrebentado	1	a
+botão de camisa	1	d
+bolso furado	1	a
+zíper aberto	1	a
+óculos escuros	1	d
+óculos de grau	1	a
+boné para trás	1	a
+brinco de argola	1	a
+anel de brilhante	1	a
+corrente de ouro	1	a
+fantasia de princesa	1	a
+fantasia de super-herói	1	a
+pijama de bichinho	1	a
+# --- normal (ampliação de dez/2026) ---
+paletó	2	d
+manto	2	d
+lingerie	2	d
+seda	2	d
+linho	2	d
+veludo	2	d
+cetim	2	d
+caxemira	2	d
+camurça	2	d
+couro	2	d
+poliéster	2	d
+farda	2	d
+forro	2	d
+traje	2	d
+disfarce	2	d
+boutique	2	d
+vestuário	2	d
+calçado	2	d
+costura	2	d
+alça	2	d
+laço de fita	2	d
+gravata-borboleta torta	2	a
+camisa florida	2	a
+calça social	2	a
+calça boca de sino	2	d
+calça legging	2	a
+calção de banho	2	d
+short de lycra	2	a
+biquíni de lacinho	2	a
+saída de praia	2	a
+saia lápis	2	a
+casaco de pele	2	d
+casaco de lã	2	a
+luva de couro	2	a
+gorro de lã	2	a
+cachecol de tricô	2	a
+meia arrastão	2	a
+cinta-liga	2	a
+sutiã sem alça	2	a
+sutiã de bojo	2	a
+camisola de seda	2	a
+roupão de banho	2	a
+roupa de astronauta	2	a
+roupa social	2	a
+traje de gala	2	a
+traje de banho	2	d
+vestido tubinho	2	a
+vestido estampado	2	a
+macacão jeans	2	a
+tênis de luzinha	2	a
+sapato de bico fino	2	a
+sapatilha de balé	2	a
+bota de borracha	2	a
+bota de cano alto	2	a
+salto plataforma	2	a
+sola do sapato	2	a
+chapéu de cowboy	2	a
+chapéu de festa junina	2	a
+tiara de princesa	2	a
+prendedor de cabelo	2	a
+piranha de cabelo	2	a
+lenço de cabeça	2	a
+lenço de bolso	2	a
+colar havaiano	2	a
+colar de miçanga	2	a
+pulseira de amizade	2	a
+pulseira de festa	2	a
+piercing no nariz	2	a
+alargador de orelha	2	a
+carteira de couro	2	a
+bolsa de grife	2	a
+bolsa a tiracolo	2	a
+mala de rodinha	2	a
+estampa de oncinha	2	a
+estampa floral	2	a
+estampa xadrez	2	a
+tecido listrado	2	a
+manga comprida	2	a
+manga curta	2	a
+gola alta	2	a
+gola v	2	a
+decote nas costas	2	a
+barra da calça	2	a
+roupa de época	2	a
+uniforme escolar	2	a
+uniforme de futebol	2	a
+etiqueta coçando	2	a
+remendo na calça	2	a
+provador de loja	2	a
+guarda-roupa cheio	2	a
+máscara de carnaval	2	a
+nariz de palhaço	2	a
+# --- difícil (ampliação de dez/2026) ---
+indumentária	3	a
+alta-costura	3	d
+kilt	3	d
+hábito de freira	3	a
+fez	3	d
+véu de noiva	3	a
+gibão de couro	3	a
+tamanco holandês	3	a
+sapato oxford	3	a
+sapato bicolor	3	a
+borzeguim	3	a
+corset	3	d
+combinação	3	d
+ceroula	3	a
+cinta modeladora	3	a
+capote	3	d
+luva de renda	3	a
+leque de renda	3	a
+broche antigo	3	a
+tiara de brilhantes	3	a
+anel de sinete	3	a
+organza	3	d
+tule	3	d
+tafetá	3	d
+brocado	3	d
+brim	3	a
+sarja	3	d
+tweed	3	d
+viscose	3	d
+algodão egípcio	3	a
+cambraia	3	d
+renda renascença	3	a
+bordado inglês	3	a
+ponto-cruz	3	a
+patchwork	3	d
+plissado	3	d
+godê	3	a
+pence	3	d
+viés	3	d
+punho da camisa	3	a
+macramê	3	a
+tie-dye	3	a
+risca de giz	3	a
+príncipe de gales	3	d
+xadrez escocês	3	a

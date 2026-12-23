@@ -1,0 +1,497 @@
+# --- fácil ---
+dinheiro	1	d
+preço	1	d
+troco	1	d
+compra	1	d
+venda	1	d
+conta de luz	1	a
+conta de água	1	a
+boleto vencido	1	a
+cartão de crédito	1	d
+cartão do banco	1	a
+senha do banco	1	a
+fila do caixa	1	a
+salário	1	d
+primeiro salário	1	a
+trabalho	1	d
+primeiro emprego	1	a
+reunião	1	d
+hora do almoço	1	d
+intervalo do almoço	1	a
+folga	1	a
+feriado	1	d
+greve de ônibus	1	a
+segunda-feira de manhã	1	a
+hora do rush	1	d
+trânsito parado	1	a
+engarrafamento	1	d
+sinal vermelho	1	d
+sinal verde	1	d
+placa de pare	1	a
+acidente de carro	1	a
+batida de carro	1	a
+carona	1	d
+passagem de ônibus	1	a
+passagem de avião	1	a
+viagem	1	d
+passeio	1	d
+mala perdida	1	a
+mudança de casa	1	a
+aluguel	1	d
+casa própria	1	a
+chave reserva	1	a
+vizinho novo	1	a
+carta de amor	1	d
+bilhete	1	d
+recado	1	d
+encomenda	1	d
+presente surpresa	1	a
+notícia ruim	1	a
+notícia boa	1	a
+segredo	1	d
+mentira	1	d
+verdade	1	d
+promessa	1	d
+piada	1	d
+piada sem graça	1	a
+fofoca	1	d
+conversa	1	d
+pergunta	1	d
+resposta	1	d
+conselho	1	d
+elogio	1	d
+desculpa	1	d
+desculpa esfarrapada	1	a
+briga	1	d
+assalto	1	d
+polícia na porta	1	a
+ladrão de galinha	1	a
+crime	1	d
+multa	1	d
+lei	1	d
+eleição	1	d
+voto	1	d
+dia de eleição	1	d
+doença	1	d
+gripe	1	d
+febre	1	d
+febre alta	1	a
+tosse	1	d
+resfriado	1	d
+remédio amargo	1	a
+injeção	1	d
+consulta médica	1	a
+fila do hospital	1	a
+sala do dentista	1	a
+óculos perdidos	1	a
+incêndio	1	d
+sorte	1	d
+azar	1	d
+pesadelo	1	d
+nome	1	d
+sobrenome	1	d
+apelido	1	d
+idade	1	d
+endereço	1	d
+lista de compras	1	a
+lista de tarefas	1	a
+promoção	1	d
+liquidação	1	d
+lixo reciclável	1	a
+lixo orgânico	1	a
+coleta de lixo	1	a
+falta de luz	1	a
+falta de água	1	a
+banho quente	1	a
+banho frio	1	a
+banho de chuva	1	a
+banho de mar	1	a
+banho demorado	1	a
+café da tarde	1	a
+soneca da tarde	1	a
+noite sem dormir	1	a
+água fria	1	a
+# --- normal ---
+acordo	2	d
+contrato	2	d
+assinatura	2	d
+documento	2	d
+passaporte	2	d
+carteira de identidade	2	d
+certidão de nascimento	2	d
+certidão de casamento	2	d
+título de eleitor	2	a
+recibo	2	d
+nota fiscal	2	d
+garantia	2	d
+prazo	2	d
+multa por atraso	2	a
+cheque sem fundo	2	a
+cheque especial	2	a
+empréstimo	2	d
+dívida	2	d
+juros	2	d
+lucro	2	d
+prejuízo	2	d
+falência	2	d
+investimento	2	d
+poupança	2	d
+caderneta de poupança	2	a
+imposto de renda	2	d
+inflação	2	d
+desconto	2	d
+cupom de desconto	2	a
+liquidação de fim de ano	2	a
+compra parcelada	2	a
+prestação da casa	2	a
+vale-refeição	2	a
+vale-transporte	2	a
+décimo terceiro	2	d
+carteira de trabalho	2	a
+carteira assinada	2	a
+currículo	2	d
+entrevista de emprego	2	a
+promoção no trabalho	2	a
+demissão	2	d
+justa causa	2	a
+aposentadoria	2	d
+seguro de vida	2	a
+seguro do carro	2	a
+plano de saúde	2	a
+plano funerário	2	a
+herança	2	d
+testamento	2	d
+separação	2	d
+divórcio	2	d
+pensão alimentícia	2	a
+guarda dos filhos	2	a
+casamento arranjado	2	a
+adoção	2	d
+gravidez	2	d
+gravidez de gêmeos	2	a
+parto normal	2	a
+parto na água	2	a
+aborrecimento	2	d
+rotina	2	d
+horário de verão	2	d
+horário de almoço	2	a
+hora extra	2	d
+hora marcada	2	d
+noite em claro	2	a
+turno da noite	2	a
+dia útil	2	d
+dia de pagamento	2	a
+início do mês	2	a
+fim do mês	2	a
+fila preferencial	2	a
+senha da fila	2	a
+achados e perdidos	2	d
+serviço de quarto	2	a
+café da manhã do hotel	2	a
+viagem de avião	2	a
+viagem de carro	2	a
+viagem de última hora	2	a
+viagem em família	2	a
+voo cancelado	2	a
+voo atrasado	2	a
+assento da janela	2	a
+mala extraviada	2	a
+bagagem de mão	2	a
+cartão de embarque	2	d
+seguro-viagem	2	a
+roteiro de viagem	2	a
+mochilão	2	a
+cruzeiro	2	d
+intercâmbio	2	d
+transporte público	2	d
+bilhete único	2	a
+greve	2	d
+protesto	2	d
+passeata	2	d
+abaixo-assinado	2	d
+campanha eleitoral	2	d
+debate político	2	a
+segundo turno	2	a
+voto nulo	2	a
+voto em branco	2	a
+promessa de político	2	a
+corrupção	2	d
+suborno	2	d
+escândalo	2	d
+impeachment	2	d
+governo	2	d
+constituição	2	d
+lei seca	2	d
+julgamento	2	d
+sentença	2	d
+prisão domiciliar	2	d
+prisão perpétua	2	d
+liberdade condicional	2	d
+saída temporária	2	a
+fuga da prisão	2	a
+rebelião	2	d
+sequestro	2	d
+resgate	2	d
+roubo a banco	2	a
+furto	2	d
+golpe do bilhete premiado	2	a
+bilhete premiado	2	a
+bilhete de loteria	2	a
+loteria	2	d
+sorteio	2	d
+aposta	2	d
+rifa	2	d
+prêmio	2	d
+prêmio de consolação	2	a
+leilão	2	d
+doação	2	d
+doação de sangue	2	a
+trabalho voluntário	2	a
+vaquinha online	2	a
+epidemia	2	d
+pandemia	2	d
+quarentena	2	d
+contágio	2	d
+vacina da gripe	2	a
+gripe forte	2	a
+alergia	2	d
+alergia a camarão	2	a
+asma	2	d
+dengue	2	d
+catapora	2	d
+sarampo	2	d
+caxumba	2	d
+conjuntivite	2	d
+diabetes	2	d
+infarto	2	d
+derrame	2	d
+desmaio	2	d
+overdose	2	a
+intoxicação alimentar	2	d
+picada de abelha	2	a
+picada de cobra	2	a
+mordida de cachorro	2	a
+cirurgia	2	d
+cirurgia plástica	2	d
+transplante de coração	2	a
+exame de sangue	2	d
+exame de urina	2	d
+exame de vista	2	a
+raio-x do pulmão	2	a
+atestado médico	2	a
+receita médica	2	d
+letra de médico	2	a
+primeiros socorros	2	d
+consulta online	2	a
+tratamento de canal	2	a
+terapia de casal	2	a
+regime	2	d
+jejum	2	d
+ressaca braba	2	a
+água sanitária	2	d
+roupa no varal	2	a
+cano estourado	2	a
+vazamento	2	d
+goteira	2	a
+infiltração na parede	2	a
+parede mofada	2	a
+curto na tomada	2	a
+apagão	2	d
+obra do vizinho	2	a
+reforma da casa	2	a
+mão de tinta	2	a
+barulho de obra	2	a
+festa do vizinho	2	a
+reunião de condomínio	2	a
+taxa de condomínio	2	a
+multa do condomínio	2	a
+coleta seletiva	2	a
+energia limpa	2	a
+crime ambiental	2	a
+trote telefônico	2	a
+telefonema	2	d
+ligação perdida	2	a
+ligação a cobrar	2	a
+engano no telefone	2	a
+propaganda enganosa	2	a
+produto vencido	2	a
+prazo de validade	2	d
+liquidação total	2	a
+direito do consumidor	2	a
+reclamação	2	d
+lista de espera	2	d
+lista telefônica	2	d
+controle de natalidade	2	d
+teste de gravidez	2	d
+teste de paternidade	2	a
+briga de vizinho	2	a
+briga de trânsito	2	a
+faixa de ônibus	2	a
+rodízio de carros	2	a
+radar de velocidade	2	a
+blitz	2	a
+quebra-molas	2	a
+buraco na rua	2	a
+desvio	2	d
+contramão	2	a
+curva perigosa	2	a
+engavetamento	2	a
+vaga de idoso	2	a
+placa de proibido estacionar	2	a
+sinal de trânsito	2	d
+# --- difícil ---
+burocracia	3	d
+democracia	3	d
+ditadura	3	d
+monarquia	3	d
+anarquia	3	d
+capitalismo	3	d
+socialismo	3	d
+comunismo	3	d
+feminismo	3	d
+machismo	3	d
+racismo	3	d
+nepotismo	3	d
+voto de cabresto	3	a
+coronelismo	3	a
+boca de urna	3	a
+habeas corpus	3	d
+delação premiada	3	a
+plebiscito	3	d
+referendo	3	d
+golpe de estado	3	d
+estado de sítio	3	a
+lei marcial	3	d
+anistia	3	d
+asilo político	3	a
+embargo	3	d
+sanção	3	d
+tratado de paz	3	d
+cessar-fogo	3	d
+trégua	3	d
+armistício	3	d
+guerra civil	3	d
+censura	3	d
+pena de morte	3	d
+serviço comunitário	3	a
+tornozeleira eletrônica	3	a
+cela solitária	3	d
+legítima defesa	3	a
+falso testemunho	3	a
+álibi	3	d
+crime perfeito	3	a
+crime passional	3	a
+queima de arquivo	3	a
+lavagem de dinheiro	3	d
+caixa dois	3	d
+sonegação	3	a
+contrabando	3	d
+pirataria	3	d
+estelionato	3	a
+extorsão	3	d
+chantagem	3	d
+espionagem industrial	3	a
+segredo de estado	3	a
+patente	3	d
+direito autoral	3	d
+marca registrada	3	d
+franquia	3	d
+monopólio	3	d
+cartel	3	d
+concorrência desleal	3	a
+mercado negro	3	a
+ação na bolsa	3	a
+fundo de garantia	3	a
+previdência privada	3	a
+renda fixa	3	a
+renda extra	3	a
+fiador	3	d
+hipoteca	3	d
+escritura da casa	3	a
+procuração	3	d
+firma reconhecida	3	a
+inventário	3	d
+união estável	3	a
+separação de bens	3	a
+regime de bens	3	a
+aviso prévio	3	d
+seguro-desemprego	3	a
+licença-maternidade	3	a
+licença-paternidade	3	a
+assédio moral	3	a
+plano de carreira	3	a
+horário flexível	3	a
+banco de horas	3	a
+sindicato	3	d
+greve geral	3	a
+produto interno bruto	3	d
+taxa de juros	3	d
+câmbio	3	d
+moeda estrangeira	3	a
+lastro	3	d
+déficit	3	d
+recessão	3	d
+hiperinflação	3	a
+congelamento de preços	3	a
+reforma agrária	3	d
+êxodo rural	3	a
+saneamento básico	3	a
+desigualdade social	3	a
+inclusão social	3	a
+cota racial	3	a
+renda per capita	3	d
+censo	3	d
+taxa de natalidade	3	d
+expectativa de vida	3	d
+patrimônio histórico	3	a
+tombamento	3	a
+área de preservação	3	a
+licença ambiental	3	a
+pegada de carbono	3	a
+desenvolvimento sustentável	3	a
+anestesia geral	3	a
+sedação	3	d
+biópsia	3	d
+quimioterapia	3	d
+ressonância magnética	3	d
+tomografia	3	d
+endoscopia	3	d
+eletrocardiograma	3	d
+diagnóstico	3	d
+prognóstico	3	d
+coma induzido	3	a
+morte cerebral	3	d
+transfusão	3	d
+autópsia	3	d
+anemia	3	d
+hepatite	3	d
+tuberculose	3	d
+malária	3	d
+hanseníase	3	a
+epilepsia	3	d
+gastrite	3	d
+úlcera	3	d
+refluxo	3	d
+sinusite	3	d
+apneia do sono	3	d
+paralisia do sono	3	a
+terror noturno	3	d
+homeopatia	3	d
+acupuntura	3	d
+fitoterapia	3	d
+quiropraxia	3	d
+relações públicas	3	d
+sociedade anônima	3	a
+networking	3	a
+brainstorming	3	d
+feedback	3	a
+burnout	3	a
+coworking	3	a
+startup	3	a
+prazo estourado	3	a
+amostra grátis	3	a
+brinde de campanha	3	a
+pesquisa de opinião	3	d
+pesquisa de mercado	3	d
+público-alvo	3	a
+código de defesa	3	a

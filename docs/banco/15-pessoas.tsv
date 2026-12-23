@@ -58,7 +58,7 @@ solteiro	1	a
 casal	1	a
 recém-casado	1	a
 mãe de primeira viagem	1	a
-pai coruja	1	a
+pai coruja	1	a	e
 mendigo	1	a
 morador de rua	1	a
 torcedor fanático	1	a
@@ -72,7 +72,7 @@ mocinho	1	a
 bandido	1	a
 ladrão	1	a
 valentão	1	a
-puxa-saco	1	a
+puxa-saco	1	a	e
 fofoqueiro	1	a
 preguiçoso	1	a
 mentiroso	1	a
@@ -83,7 +83,7 @@ palhaço da turma	1	a
 tímido	1	a
 chato	1	a
 ranzinza	1	a
-mão de vaca	1	a
+mão de vaca	1	a	e
 gastador	1	a
 comilão	1	a
 dorminhoco	1	a
@@ -129,8 +129,7 @@ tutor	2	a
 herdeiro	2	a
 primogênito	2	a
 irmão do meio	2	a
-raspa do tacho	2	a
-filhinho de papai	2	a
+filhinho de papai	2	a	e
 patricinha	2	a
 mauricinho	2	a
 playboy	2	a
@@ -191,7 +190,6 @@ gestante	2	a
 grávida	2	a
 cônjuge	2	a
 irmão de criação	2	a
-ovelha negra	2	a
 nômade	2	a
 andarilho	2	a
 peregrino	2	a
@@ -245,3 +243,291 @@ hipocondríaco	3	a
 ambidestro	3	a
 sexagenário	3	a
 balzaquiana	3	a
+# --- fácil (ampliação de dez/2026) ---
+homem	1	d
+mulher	1	d
+menino	1	d
+menina	1	d
+garoto	1	d
+garota	1	d
+moço	1	d
+moça	1	d
+rapaz	1	d
+senhor	1	d
+senhora	1	d
+amiga	1	d
+colega	1	d
+vovó	1	d
+vovô	1	d
+papai	1	d
+mamãe	1	d
+dono	1	d
+dona	1	d
+sobrinha	1	d
+neta	1	d
+prima	1	d
+cunhada	1	d
+loira	1	d
+ruiva	1	d
+brasileira	1	d
+chinês	1	d
+italiano	1	d
+japonês	1	d
+francês	1	d
+alemão	1	d
+inglês	1	d
+espanhol	1	d
+mexicano	1	d
+americano	1	d
+argentino	1	d
+português	1	d
+criança pequena	1	a
+criança mimada	1	a
+bebê dormindo	1	a
+irmã mais nova	1	d
+irmão mais velho	1	a
+irmão gêmeo	1	a
+filho caçula	1	a
+filho mais velho	1	d
+mãe solteira	1	a
+pai de família	1	a
+primo distante	1	a
+tia chata	1	a
+avó coruja	1	a
+mãe coruja	1	a	e
+sogra chata	1	a
+vizinha fofoqueira	1	a
+melhor amiga	1	a
+amigo de infância	1	a
+namorada ciumenta	1	a
+ex-namorada	1	a
+ex-mulher	1	d
+gente grande	1	a
+gente boa	1	a
+família grande	1	a
+foto de família	1	a
+almoço de família	1	a
+# --- normal (ampliação de dez/2026) ---
+vítima	2	d
+prisioneiro	2	d
+refém	2	d
+suspeito	2	d
+traidor	2	d
+criminoso	2	d
+vagabundo	2	d
+safado	2	d
+trouxa	2	d
+otário	2	d
+bobo	2	d
+idiota	2	d
+palerma	2	a
+pateta	2	d
+medroso	2	d
+covarde	2	d
+heroína	2	d
+líder	2	d
+chefão	2	d
+comandante	2	d
+conhecido	2	d
+visitante	2	d
+viajante	2	d
+turista perdido	2	a
+passageiro	2	d
+pedestre	2	d
+comprador	2	d
+consumidor	2	d
+morador	2	d
+milionário	2	d
+bilionário	2	a
+magnata	2	d
+cidadão	2	d
+eleitor	2	d
+candidato	2	d
+vegetariano	2	d
+vegano	2	d
+fumante	2	d
+alcoólatra	2	d
+viciado	2	d
+chorão	2	d
+sabichão	2	d
+roqueiro	2	d
+funkeiro	2	a
+hippie	2	d
+gótico	2	d
+surfista de prancha	2	a
+motociclista	2	d
+colecionador	2	d
+admirador secreto	2	a
+fã número um	2	a
+amigo imaginário	2	a
+companheiro de viagem	2	d
+parceiro de crime	2	a
+chefe chato	2	a
+aluno novo	2	a
+aluno nota dez	2	a
+primeiro da turma	2	a
+primeiro namorado	2	a
+primeiro amor	2	a
+amor de infância	2	a
+amor de verão	2	a
+amor platônico	2	a
+alma gêmea	2	a
+cara-metade	2	d
+viúva rica	2	a
+madrasta má	2	a
+filha adotiva	2	d
+filho do meio	2	a
+mãe de santo	2	a
+mãe de gêmeos	2	a
+mãe de pet	2	a
+meia-irmã	2	d
+tio-avô	2	d
+tia-avó	2	a
+madrinha de casamento	2	a
+padrinho de batismo	2	d
+noivo atrasado	2	a
+noiva em fuga	2	a
+casal apaixonado	2	a
+casal de velhinhos	2	a
+dupla de amigos	2	a
+trisal	2	a
+solteirão	2	d
+divorciado	2	d
+mulherengo	2	d
+drag queen	2	a
+homem das cavernas	2	d
+homem de negócios	2	d
+mulher de negócios	2	d
+rato de academia	2	a
+rato de praia	2	a
+bicho do mato	2	a
+bicho-grilo	2	a
+dedo-duro	2	d
+pão-duro	2	d
+cabeça-dura	2	a
+cabeça de vento	2	a	e
+mala sem alça	2	a	e
+zé-ninguém	2	a
+maria vai com as outras	2	a	e
+metido a besta	2	a	e
+rei da cocada preta	2	a	e
+dono da bola	2	a
+fura-fila	2	a
+arroz de festa	2	a	e
+pé-rapado	2	a
+pé-quente	2	a
+boa-pinta	2	a
+cabra da peste	2	a	e
+engraçadinho	2	a
+engomadinho	2	a
+novo-rico	2	a
+sem-vergonha	2	d
+joão-ninguém	2	a
+testa de ferro	2	d	e
+manda-chuva	2	d
+manda-chuva do bairro	2	a
+bode expiatório	2	d	e
+laranja do esquema	2	a	e
+papagaio de pirata	2	a	e
+serial killer	2	d
+# --- difícil (ampliação de dez/2026) ---
+faraó	3	d
+sultão	3	d
+czar	3	d
+emir	3	d
+califa	3	d
+xogum	3	d
+samurai	3	d
+gladiador	3	d
+centurião	3	d
+viking	3	a
+cruzado	3	d
+templário	3	a
+plebeu	3	d
+vassalo	3	d
+servo	3	d
+camponês	3	d
+burguês	3	d
+nobre	3	d
+duque	3	d
+duquesa	3	d
+conde	3	d
+condessa	3	d
+visconde	3	d
+marquês	3	d
+marquesa	3	d
+barão	3	d
+baronesa	3	d
+monarca	3	d
+tirano	3	d
+ditador	3	d
+regente	3	a
+príncipe herdeiro	3	a
+cortesã	3	d
+concubina	3	d
+gueixa	3	d
+eunuco	3	d
+bastardo	3	d
+patriarca	3	d
+matriarca	3	d
+ancião	3	d
+ancestral	3	d
+descendente	3	d
+pupilo	3	d
+mártir	3	d
+apóstolo	3	d
+frade	3	d
+abade	3	d
+noviça	3	a
+ateu	3	d
+herege	3	d
+pagão	3	d
+fanático	3	d
+idealista	3	d
+pacifista	3	d
+anarquista	3	d
+revolucionário	3	d
+desertor	3	d
+foragido	3	a
+estelionatário	3	a
+larápio	3	a
+trombadinha	3	d
+pivete	3	d
+cangaceiro	3	d
+jagunço	3	a
+bandeirante	3	a
+boia-fria	3	a
+candango	3	a
+carioca da gema	3	a
+gaúcho	3	d
+esquimó	3	d
+beduíno	3	d
+bon-vivant	3	d
+dândi	3	d
+musa	3	d
+diva	3	a
+cleptomaníaco	3	d
+masoquista	3	d
+narcisista	3	a
+insone	3	d
+daltônico	3	d
+gago	3	d
+míope	3	d
+prodígio	3	d
+gênio incompreendido	3	a
+autodidata	3	d
+poliglota	3	d
+bicão	3	a
+testemunha ocular	3	d
+cobaia	3	d
+sósia	3	d
+homônimo	3	d
+xará	3	d
+conterrâneo	3	d
+alcaguete	3	a
+delator	3	d
+espião duplo	3	a
+acionista	3	d
+sócio majoritário	3	a
+tiozão do churrasco	3	a
+barriga de aluguel	3	d

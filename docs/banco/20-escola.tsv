@@ -1,0 +1,452 @@
+# --- fácil ---
+aula	1	d
+prova	1	d
+nota	1	d
+lição	1	d
+estudo	1	d
+livro didático	1	d
+livro de história	1	a
+livro de matemática	1	a
+livro de capa dura	1	d
+professor substituto	1	a
+professor bravo	1	a
+sala de informática	1	a
+hora do recreio	1	a
+dever de casa	1	d
+lição de casa	1	d
+trabalho de escola	1	a
+trabalho em grupo	1	a
+boletim	1	d
+nota baixa	1	a
+nota vermelha	1	a
+nota dez	1	a
+zero na prova	1	a
+ponto de interrogação	1	d
+ponto de exclamação	1	d
+ponto final	1	d
+vírgula	1	d
+letra	1	d
+letra feia	1	a
+letra bonita	1	a
+letra maiúscula	1	d
+letra minúscula	1	d
+letra cursiva	1	d
+palavra	1	d
+frase	1	d
+texto	1	d
+título	1	d
+página	1	d
+número	1	d
+número par	1	a
+número ímpar	1	a
+conta de cabeça	1	a
+conta de vezes	1	a
+conta de mais	1	a
+tabuada	1	d
+soma	1	d
+dobro	1	d
+metade	1	d
+metade da metade	1	a
+quadrado	1	d
+círculo	1	d
+retângulo	1	d
+estrela de cinco pontas	1	a
+linha reta	1	a
+cor	1	d
+cor clara	1	a
+cor escura	1	a
+cor favorita	1	a
+azul-claro	1	d
+azul-marinho	1	d
+verde-limão	1	a
+verde-escuro	1	a
+amarelo-ouro	1	a
+cor-de-rosa	1	d
+água fervendo	1	a
+ar	1	d
+água suja	1	a
+metal	1	d
+madeira	1	d
+plástico	1	d
+óleo	1	d
+gasolina	1	d
+sabão	1	d
+feira de ciências	1	a
+experiência de ciências	1	a
+eletricidade	1	d
+choque elétrico	1	d
+energia	1	d
+luz	1	d
+cheiro	1	d
+gosto	1	d
+temperatura	1	d
+peso	1	d
+tamanho	1	d
+altura	1	d
+velocidade	1	d
+distância	1	d
+hora certa	1	a
+minuto	1	d
+segundo	1	d
+semana	1	d
+mês	1	d
+ano	1	d
+manhã	1	d
+tarde	1	d
+madrugada	1	d
+ontem	1	d
+amanhã	1	d
+segunda-feira	1	d
+sexta-feira	1	d
+janeiro	1	d
+dezembro	1	d
+# --- normal ---
+ciência	2	d
+matemática	2	d
+física	2	d
+química	2	d
+biologia	2	d
+história	2	d
+geografia	2	d
+filosofia	2	d
+psicologia	2	d
+economia	2	d
+informática	2	d
+literatura	2	d
+gramática	2	d
+redação	2	d
+poesia	2	d
+poema	2	d
+rima	2	d
+conto	2	d
+romance	2	d
+parábola	2	d
+biografia	2	d
+autobiografia	2	d
+dicionário	2	d
+enciclopédia	2	d
+manuscrito	2	d
+resumo	2	d
+rascunho	2	d
+parágrafo	2	d
+prefácio	2	d
+índice	2	d
+sumário	2	d
+legenda de mapa	2	a
+citação	2	d
+tradução	2	d
+idioma	2	d
+sotaque	2	d
+alfabeto	2	d
+vogal	2	d
+consoante	2	d
+sílaba	2	d
+acento	2	d
+acento agudo	2	d
+til	2	d
+cedilha	2	d
+hífen	2	d
+aspas	2	d
+parênteses	2	a
+ponto e vírgula	2	d
+reticências	2	a
+sinônimo	2	d
+antônimo	2	d
+verbo	2	d
+substantivo	2	d
+adjetivo	2	d
+plural	2	d
+diminutivo	2	d
+palavrão	2	d
+trocadilho	2	d
+metáfora	2	d
+ironia do destino	2	a
+ditado	2	d
+chamada oral	2	a
+prova surpresa	2	a
+prova final	2	d
+prova oral	2	a
+prova de recuperação	2	a
+cola na prova	2	a
+prova do vestibular	2	a
+vestibular	2	d
+matrícula	2	d
+mensalidade	2	a
+bolsa de estudos	2	a
+formulário	2	d
+diploma	2	d
+mestrado	2	d
+doutorado	2	d
+ensino médio	2	d
+ensino fundamental	2	a
+educação infantil	2	d
+educação física	2	d
+educação sexual	2	a
+curso de inglês	2	a
+curso online	2	a
+curso técnico	2	a
+laboratório de química	2	a
+calculadora científica	2	a
+tabela periódica	2	d
+mapa-múndi	2	a
+globo terrestre	2	d
+esqueleto de laboratório	2	a
+átomo	2	d
+molécula	2	d
+célula	2	d
+oxigênio	2	d
+hidrogênio	2	d
+carbono	2	d
+gás carbônico	2	d
+hélio	2	d
+cloro	2	d
+ferro	2	d
+cobre	2	d
+alumínio	2	d
+chumbo	2	d
+mercúrio	2	d
+zinco	2	d
+cálcio	2	d
+proteína	2	d
+vitamina c	2	d
+vírus	2	d
+vacinação	2	d
+evolução	2	d
+força da gravidade	2	a
+pressão	2	d
+volume	2	d
+densidade	2	d
+ângulo	2	d
+ângulo reto	2	d
+perímetro	2	d
+área	2	d
+diâmetro	2	d
+cubo	2	d
+esfera	2	d
+cone	2	d
+pentágono	2	d
+hexágono	2	d
+losango	2	d
+espiral	2	d
+fração	2	d
+porcentagem	2	d
+equação	2	d
+equação de segundo grau	2	a
+raiz quadrada	2	d
+regra de três	2	a
+número primo	2	d
+número romano	2	d
+número negativo	2	a
+tabuada do sete	2	a
+gráfico	2	d
+estatística	2	d
+média	2	d
+probabilidade	2	d
+lógica	2	d
+problema de matemática	2	a
+resposta certa	2	a
+resposta errada	2	a
+cálculo	2	d
+medida	2	d
+quilômetro	2	d
+quilo	2	d
+litro	2	d
+dúzia	2	d
+tonelada	2	d
+século	2	d
+década	2	d
+milênio	2	d
+ano bissexto	2	d
+linha do tempo	2	a
+idade da pedra	2	d
+idade média	2	d
+era do gelo	2	d
+segunda guerra mundial	2	d
+guerra fria	2	d
+império romano	2	d
+egito antigo	2	a
+grécia antiga	2	a
+revolução industrial	2	d
+descobrimento do brasil	2	a
+abolição da escravatura	2	a
+proclamação da república	2	a
+golpe militar	2	a
+homem na lua	2	a
+corrida espacial	2	a
+viagem no tempo	2	a
+máquina do tempo	2	d
+viagem espacial	2	d
+raio laser	2	a
+raio-x	2	d
+onda sonora	2	a
+reflexo	2	d
+cor primária	2	d
+vermelho-sangue	2	d
+preto e branco	2	d
+tom pastel	2	a
+invenção	2	d
+descoberta	2	d
+experimento	2	d
+teoria	2	d
+pesquisa	2	d
+teste de qi	2	a
+trabalho de conclusão de curso	2	a
+excursão da escola	2	a
+reunião de pais	2	a
+conselho de classe	2	a
+armário da escola	2	a
+mochila pesada	2	a
+# --- difícil ---
+álgebra	3	d
+geometria	3	d
+trigonometria	3	d
+logaritmo	3	d
+hipotenusa	3	d
+teorema	3	d
+teorema de pitágoras	3	a
+número pi	3	a
+infinito	3	d
+polígono	3	d
+elipse	3	d
+triângulo isósceles	3	a
+triângulo equilátero	3	a
+tangente	3	d
+algarismo	3	d
+incógnita	3	a
+matriz	3	d
+vetor	3	d
+eixo	3	d
+fractal	3	d
+sequência numérica	3	a
+ovo de colombo	3	a
+anagrama	3	d
+palíndromo	3	d
+onomatopeia	3	d
+pleonasmo	3	d
+eufemismo	3	d
+paradoxo	3	d
+neologismo	3	d
+estrangeirismo	3	a
+gíria	3	d
+dialeto	3	d
+etimologia	3	d
+ortografia	3	d
+caligrafia	3	d
+crase	3	a
+trema	3	d
+hiato	3	d
+ditongo	3	d
+sujeito oculto	3	a
+verbo irregular	3	a
+soneto	3	d
+haicai	3	d
+epopeia	3	d
+crônica	3	d
+tese	3	d
+bibliografia	3	d
+nota de rodapé	3	d
+plágio	3	d
+dogma	3	d
+ética	3	d
+iluminismo	3	d
+renascimento	3	d
+barroco	3	d
+romantismo	3	d
+modernismo	3	d
+surrealismo	3	d
+cubismo	3	d
+impressionismo	3	d
+arte abstrata	3	d
+natureza-morta	3	d
+autorretrato	3	a
+afresco	3	d
+aquarela	3	d
+xilogravura	3	a
+escambo	3	a
+feudalismo	3	d
+mercantilismo	3	d
+capitania hereditária	3	a
+tratado de tordesilhas	3	a
+inconfidência mineira	3	a
+guerra de canudos	3	a
+guerra dos cem anos	3	d
+queda da bastilha	3	a
+muro de berlim	3	a
+cortina de ferro	3	a
+bomba atômica	3	d
+inquisição	3	d
+peste negra	3	d
+cruzada	3	d
+hieróglifo	3	d
+pedra de roseta	3	d
+código morse	3	d
+código genético	3	d
+dna	3	d
+mutação	3	d
+seleção natural	3	d
+elo perdido	3	a
+homem de neandertal	3	d
+fóssil vivo	3	a
+ecossistema	3	d
+simbiose	3	d
+parasita	3	d
+cultura de bactérias	3	a
+placa de petri	3	d
+ph	3	d
+sal de cozinha	3	d
+oxidação	3	d
+ferrugem	3	d
+combustão	3	d
+destilação	3	d
+próton	3	d
+nêutron	3	d
+elétron	3	d
+fóton	3	d
+quark	3	d
+fissão nuclear	3	d
+fusão nuclear	3	d
+reator nuclear	3	d
+energia nuclear	3	d
+lixo nuclear	3	d
+radiação	3	d
+radioatividade	3	a
+antimatéria	3	d
+campo magnético	3	d
+corrente elétrica	3	d
+corrente alternada	3	d
+curto-circuito	3	d
+energia cinética	3	d
+inércia	3	d
+atrito	3	d
+força centrífuga	3	d
+velocidade da luz	3	d
+velocidade do som	3	a
+barreira do som	3	d
+relatividade	3	d
+física quântica	3	a
+gato de schrödinger	3	a
+efeito borboleta	3	d
+efeito placebo	3	a
+efeito colateral	3	d
+zero absoluto	3	d
+ponto de fusão	3	d
+ponto de ebulição	3	d
+estado líquido	3	d
+nitrogênio líquido	3	d
+gás nobre	3	d
+amônia	3	d
+metano	3	d
+enxofre	3	d
+titânio	3	d
+platina	3	d
+silício	3	d
+liga metálica	3	d
+aço inoxidável	3	d
+nanotecnologia	3	d
+engenharia genética	3	d
+bebê de proveta	3	a
+ovelha clonada	3	a
+hipótese	3	d
+método científico	3	d
+caderno de campo	3	a
+prêmio nobel	3	d

@@ -1,6 +1,6 @@
 # Banco de palavras do Super Senha
 
-Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são cerca de 5.700 palavras curadas (fonte `a`); a meta era de 4 a 6 mil.
+Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são 11.637: cerca de 9.000 curadas (fonte `a`) e 2.650 tiradas da OpenWordNet-PT e revisadas (fonte `d`). Por tipo: 5.897 simples, 4.098 compostas e 1.642 expressões.
 
 ## Onde fica e como o app lê
 
@@ -8,7 +8,7 @@ Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o
 - Formato: `window.SS_BANK = {w:` seguido de uma crase, uma palavra por linha e outra crase no fim (`` `...` ``), depois `}`. Cada linha é:
 
 ```
-palavra|categoria|dificuldade|fonte
+palavra|categoria|dificuldade|fonte|tipo
 ```
 
 | Campo | Valores |
@@ -16,7 +16,8 @@ palavra|categoria|dificuldade|fonte
 | palavra | como aparece na carta: minúscula, com acento, pode ter espaço (`guarda-chuva`, `fio dental`) |
 | categoria | índice em `SS_CATS` (abaixo) |
 | dificuldade | `1` fácil, `2` normal, `3` difícil |
-| fonte | `a` = curada à mão; `d` = veio do dicionário (extração automática, depois revisada) |
+| fonte | `a` = curada à mão; `d` = existe na OpenWordNet-PT e entrou por ela (opção "Dicionário") |
+| tipo | `1` simples (`cachorro`), `2` composta (`pé de moleque`, `guarda-chuva`), `3` expressão (`lavar a louça`, `engolir sapo`, `quem cala consente`) |
 
 - Linhas com menos de 3 campos ou palavra vazia são ignoradas.
 - **Não use crase (`` ` ``) nem `${` em palavra nenhuma**: quebram o arquivo.
@@ -32,10 +33,12 @@ palavra|categoria|dificuldade|fonte
 | 3 | Objetos (casa e ferramentas, juntas desde a v134) | 13 | Natureza |
 | 4 | Lugares | 14 | Ações e brincadeiras |
 | 5 | Profissões | 15 | Pessoas e família (até a v133 era Ferramentas) |
-| 6 | Música e instrumentos | 16 | Sentimentos e expressões |
+| 6 | Música e instrumentos | 16 | Sentimentos e reações (até a v169, "Sentimentos e expressões") |
 | 7 | Esportes e jogos | 17 | Festas e ocasiões |
 | 8 | Roupas e acessórios | 18 | Cinema, TV e internet |
-| 9 | Veículos | | |
+| 9 | Veículos | 19 | Expressões e ditados |
+| | | 20 | Escola e ciência |
+| | | 21 | Dia a dia e sociedade |
 
 A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js`, sempre **no fim**: a ordem é o índice, e trocar a ordem muda a categoria das palavras que já existem. Também é preciso um ícone (o 4º campo de `SS_CATS` é o nome do ícone em `SS_I`).
 
@@ -55,31 +58,29 @@ A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js
 - **Sem duplicatas**: mesma grafia, sem diferença de maiúscula nem entre hífen e espaço. **O acento conta**: "camelo" e "camelô", "maçã" e "maca" são palavras diferentes e ficam as duas. Uma palavra pertence a uma categoria só, a que for mais óbvia.
 - **Equilíbrio**: cada categoria com pelo menos ~150 palavras, cerca de 40% fáceis, 40% normais e 20% difíceis.
 
-## Fonte `d` (dicionário): fontes escolhidas, ainda não implementado
+## Tipo (simples, composta, expressão)
 
-Ela alimenta a opção "Dicionário" (fonte `dic`). Hoje não há linhas `d`, então a opção não traz palavras. Fontes escolhidas:
+Na partida, `cfg.tipo` guarda os tipos ligados pelo nome (`['s', 'c', 'e']`, nomes em `SS_TIPO`); sem o ajuste, valem os três. O `montar.py` decide o tipo sozinho (`tipo()`): uma palavra só = simples; nome com espaço ou hífen = composta; ação com complemento, e tudo o que tem espaço em "Ações" e em "Expressões e ditados" = expressão. Quando ele erra (`frio na barriga` é expressão, embora pareça composta), a 4ª coluna do `.tsv` corrige: `s`, `c` ou `e`. `--tipos` lista tudo para conferir.
 
-| Fonte | Para quê | Licença |
+## Fontes e licenças
+
+| Fonte | Como foi usada | Licença |
 |---|---|---|
-| OpenWordNet-PT (`github.com/own-pt/openWordnet-PT`) | substantivos e verbos com a hierarquia de sentidos (animal, alimento, ferramenta…), que sugere a categoria | CC BY 4.0 (conferida no LICENSE do projeto) |
-| Lista de frequência pt-BR do FrequencyWords (`github.com/hermitdave/FrequencyWords`, legendas do OpenSubtitles) | quão comum é a palavra, para a dificuldade e para cortar as raras demais | CC BY-SA 4.0 para os dados (conferida no README); só é usada como régua, não vai para o `palavras.js` |
+| OpenWordNet-PT (`github.com/own-pt/openWordnet-PT`) | palavras e nomes compostos, escolhidos um a um; os 2.651 com fonte `d` | CC BY 4.0 (LICENSE do projeto): exige o crédito, que está no cabeçalho do `palavras.js` |
+| FrequencyWords pt-BR (`github.com/hermitdave/FrequencyWords`) | só como régua do que é comum; nada dela está no banco | CC BY-SA 4.0 para os dados (README) |
+| Escrita própria | o resto das palavras, as compostas e todas as expressões e ditados | do app |
 
-Caminho:
-
-1. Tirar do OpenWordNet-PT os lemas (singular, infinitivo) dos ramos que casam com cada categoria, de 3 a 20 letras, sem nome próprio.
-2. Descartar o que já está nas listas `a` e o que é raro demais pela frequência.
-3. Dar a dificuldade pela posição na lista de frequência (dentro da categoria: 40% mais comuns = 1, 40% seguintes = 2, resto = 3).
-4. Revisar à mão: o que ficar estranho sai. As linhas entram nos mesmos `.tsv` com fonte `d`.
-5. Anotar a atribuição no cabeçalho do `palavras.js` ("contém dados do OpenWordNet-PT, CC BY 4.0").
+Fontes de expressões que ficaram de fora: corpus PARSEME em português (CC BY-NC-SA, proíbe uso comercial), Speak Like a Brazilian (CC BY-NC-ND, proíbe uso comercial e adaptação) e NCTTI (compostos, sem licença declarada). O Wikcionário (CC BY-SA) não foi usado: obrigaria a lista inteira a ter a mesma licença.
 
 ## Script (`docs/banco/montar.py`)
 
-Uma lista por categoria: `docs/banco/NN-id.tsv` (o número é o índice em `SS_CATS`), uma linha por palavra: `palavra<TAB>dificuldade<TAB>fonte`. Linhas com `#` são comentário.
+Uma lista por categoria: `docs/banco/NN-id.tsv` (o número é o índice em `SS_CATS`), uma linha por palavra: `palavra<TAB>dificuldade<TAB>fonte`, com o tipo numa 4ª coluna só quando precisa corrigir. Linhas com `#` são comentário.
 
 ```
 python3 docs/banco/montar.py            valida, mostra as contagens e escreve palavras.js
 python3 docs/banco/montar.py --checar   só valida e mostra as contagens
 python3 docs/banco/montar.py --avisos   lista as que terminam em "s" (plural?) e as que diferem só no acento
+python3 docs/banco/montar.py --tipos    lista as compostas e as expressões
 python3 docs/banco/montar.py --amostra  10 palavras de cada dificuldade por categoria
 ```
 
@@ -87,22 +88,7 @@ Ele recusa escrever o `palavras.js` se houver erro de formato ou palavra em duas
 
 ## Como testar
 
+- `node tests/ss-banco.js` confere tipos, categorias, banidas, regra guardada e se os ditados mais compridos cabem na carta.
 - `node tests/smoke-senha.js nt` joga uma partida inteira com bots usando o banco.
 - No app: Super Senha → Ajustes → Palavras. O contador mostra quantas cartas entram com o filtro atual.
 
----
-
-## Prompt pronto para o chat do banco de palavras
-
-Copie e cole num chat novo, com o repositório `lousa` aberto:
-
-> Vamos montar o banco definitivo de palavras do modo **Super Senha** do app Lousa. Leia primeiro `CLAUDE.md` e `docs/banco-de-palavras.md`: lá estão o formato de `palavras.js`, as 16 categorias com os índices, a escala de dificuldade e os meus critérios.
->
-> O que eu quero:
-> 1. Montar a estrutura `docs/banco/` (um `.tsv` por categoria) e o `docs/banco/montar.py`, que valida, tira duplicatas, mostra as contagens e gera `palavras.js`. Comece migrando as 553 palavras atuais para os `.tsv`.
-> 2. Ampliar para **4 a 6 mil palavras** de fonte `a` (curadas), equilibradas por categoria e dificuldade, em português do Brasil, sem conjugação, sem plural, com compostas ao lado das simples, sem nomes próprios nem comerciais.
-> 3. Propor (sem implementar ainda) de onde tirar a fonte `d` (dicionário), com a licença de cada opção.
-> 4. Para cada categoria, me mostre uma amostra de 30 palavras (10 de cada dificuldade) antes de fechar, para eu aprovar o tom.
-> 5. Ao terminar: suba a versão do app nos 3 lugares e em `SS_VER`, rode `node tests/smoke-senha.js nt`, faça o commit na branch indicada e me diga as contagens finais por categoria e dificuldade.
->
-> Não mexa em nada do modo além de `palavras.js`, `SS_CATS`/`SS_CSHORT` (só se eu aprovar categoria nova) e da versão.
