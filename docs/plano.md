@@ -347,7 +347,7 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 - **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
   app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
 
-## 12. Escolha de jogos e nomes (feito no branch; falta o ok do dono para publicar)
+## 12. Escolha de jogos e nomes (publicado na v182)
 
 Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma biblioteca maior, com o jogo em uso em destaque, e nomes com mais apelo.
 
