@@ -323,12 +323,14 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
 1. **Feito.** Proposta em `mockups/impostor.html`: três visuais (máscara, holofote, dossiê), a partida tela por tela no celular e no Telão,
    regras, pontos e regras prontas. Recomendado: máscara; a mesa decide a hora de votar, com limite de rodadas de dicas (até 3 com 3 a 5 pessoas, até 2 acima disso).
 2. **Escolhido (dez/2026):** visual "máscara de baile"; a mesa decide a hora de votar, com limite de rodadas. O nome fica "Impostor".
-   Sons: **Suspense** (o Baile saiu, era estridente). `mockups/impostor-baile.html` está na quarta rodada, depois das críticas do dono:
-   sem fita no tempo, linhas de voto, ondas nas dicas, cortina, olhos espremidos nem caixas que crescem. No lugar: pálpebras de verdade;
-   quem dá a dica vem para a luz e a mesa espera na penumbra; "E agora?" com dois lados de cor e um marcador para cada voto que falta;
-   votos em linhas, uma ficha por voto, e depois o holofote no acusado; contorno do tempo em losangos, com uma máscara na ponta;
-   passagem no escuro com o FIM; última chance dita em voz alta e marcada pelo anfitrião (ou digitada, com a palavra igual aceita sozinha);
-   "Acertou!" e "Errou!" em cor e tamanho de impacto. Nomes de 16 letras e mesa de 20 conferidos. **Falta o ok do dono para implementar.**
+   Sons: **Suspense** (o Baile saiu, era estridente). `mockups/impostor-baile.html` está na quinta rodada, depois das críticas do dono (nada de cortina, caixas que crescem, linhas de voto,
+   fita cortada nas pontas nem texto com contorno preto): nas dicas as luzes se apagam e só os olhos brilham, com o holofote em quem fala;
+   "E agora?" são duas luzes no escuro, com um losango para cada voto que falta; na revelação, os suspeitos ficam no escuro e cada voto entra
+   numa roda de fichas em volta deles; o contorno do tempo é uma faixa de losangos com broche numa ponta e máscara na outra, e o relógio fica no meio;
+   última chance em voz alta (ou digitada), com a cor do resultado saindo da carta e a palavra subindo letra por letra.
+   Controles do anfitrião: trocar a palavra, passar, voltar ou pular a vez, decidir pela mesa, mais 30 s, encerrar, votar de novo, mudar o veredito e
+   corrigir pontos. Pedido de troca de palavra é secreto (só a quantidade aparece) e a troca sorteia outro impostor. **Falta o ok do dono para implementar.**
+   O placar final é o pódio em 3D comum a todos os jogos (outra frente), não um próprio.
 3. Implementar a versão com o Clássico completo: preparação, carta secreta, dicas, decisão, votação, revelação, última chance, placar, Telão, bots,
    laboratório e testes. A palavra e o papel de cada um não podem ir em `G`, que chega igual a todos os aparelhos: vão só para o dono da carta.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
