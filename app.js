@@ -299,6 +299,15 @@ const ANIMS = [['none','Nenhuma'],['pulse','Pulsar'],['flicker','Piscar'],['floa
 
 /* ================= estado ================= */
 const uid = () => Math.random().toString(36).slice(2, 9);
+// nome de jogador sem espaço sobrando nas pontas nem repetido no meio (o teclado do celular põe um espaço depois da palavra)
+const nmFix = s => String(s == null ? '' : s).replace(/[\s\u200b\u2060]+/g, ' ').trim();
+// nomes dentro de uma mensagem da sala: quem está em versão antiga do app ainda manda com espaço
+function nmMsg(m){
+  const f = o => { if (o && typeof o.name === 'string') o.name = nmFix(o.name); };
+  if (!m) return m;
+  f(m.p); f(m.d); f(m.room); if (Array.isArray(m.list)) m.list.forEach(f); if (m.g && m.g.cards) Object.values(m.g.cards).forEach(f);
+  return m;
+}
 function newProfile(name, accent){
   return {id:uid(), name, accent, icon:null, theme:'lousa', variant:0, font:null, ink:null, bg:null, glow:null, anim:null, upper:null,
     outline:false, shadow:false, texture:true, gradOn:false, grad:{stops:GRADS[0].s.slice(), dir:'h', anim:false, preset:0, speed:3},
@@ -311,12 +320,13 @@ function load(){
     if (j && Array.isArray(j.profiles) && j.profiles.length){
       j.g = Object.assign({rvlFx:'own', portraitWrite:true, rvl:'count', tRim:true, tBig:true, rotate:true, rotDir:'left', intro:true, editMsg:true, mute:false, vol:.7, autoShow:false, cover:false, showScore:false, roundClear:true, timerDur:60, autoAll:true, revMode:'together', lobby:true, undoReady:true, tPill:true, rotAuto:true, tEnd:'reveal', lockW:'all', balF:2}, j.g || {});
       j.ui = Object.assign(defUI(), j.ui || {}); j.ui.sizes = Object.assign(defUI().sizes, j.ui.sizes || {});
-      j.profiles.forEach(p => { const d = newProfile(p.name, p.accent); for (const k in d) if (!(k in p)) p[k] = d[k]; if (!THEMES[p.theme]) p.theme = 'lousa'; });
+      j.profiles.forEach(p => { p.name = nmFix(p.name); const d = newProfile(p.name, p.accent); for (const k in d) if (!(k in p)) p[k] = d[k]; if (!THEMES[p.theme]) p.theme = 'lousa'; });
+      if (Array.isArray(j.g.ssNames)) j.g.ssNames.forEach(n => { n.name = nmFix(n.name); });
       return j;
     }
   }catch(e){}
   const p = newProfile('Jogador 1', ACCENTS[0]);
-  try{ const o = JSON.parse(localStorage.getItem('lousa.v1')); const op = o && o.profiles && o.profiles[0]; if (op){ p.name = op.name || p.name; p.accent = op.accent || p.accent; } }catch(e){}
+  try{ const o = JSON.parse(localStorage.getItem('lousa.v1')); const op = o && o.profiles && o.profiles[0]; if (op){ p.name = nmFix(op.name) || p.name; p.accent = op.accent || p.accent; } }catch(e){}
   return {v:2, active:p.id, profiles:[p], g:{rotate:true, rotDir:'left', intro:true, editMsg:true, mute:false, vol:.7, autoShow:false, cover:false, showScore:false, roundClear:true, timerDur:60, autoAll:true, rotAuto:true, tEnd:'reveal', lockW:'all', balF:2}, ui:defUI()};
 }
 let S = load();
@@ -2467,7 +2477,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 169')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 170')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2630,12 +2640,12 @@ function sheetClick(e){
 sheetBody.addEventListener('click', sheetClick);
 ttPanel.addEventListener('click', e => { if (e.target.closest('#ttBody')) sheetClick(e); });
 ttDrag();
-sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); });
+sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); else if (e.target.id === 'nameIn') e.target.value = P().name; });
 sheetBody.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fold === 't') foldT = e.target.open; }, true);
 function sheetInput(e){
   const t = e.target, p = P();
   if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); const mc = sheetBody.querySelector('.me-sec'); if (mc){ mc.style.setProperty('--c', t.value); mc.style.setProperty('--oc', lum(t.value) > .78 ? '#161616' : '#fff'); } save(); applyTheme(); announceMe(); return; }
-  if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = t.value; save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = t.value || 'Jogador'; const av = $('#meAv'); if (av && !p.icon) av.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); const nn = sheetBody.querySelector('.icon-pick .none'); if (nn) nn.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); announceMe(); return; }
+  if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = nmFix(t.value); save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = p.name || 'Jogador'; const av = $('#meAv'); if (av && !p.icon) av.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); const nn = sheetBody.querySelector('.icon-pick .none'); if (nn) nn.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); announceMe(); return; }
   if (t.id === 'glowIn'){ p.glow = +t.value; t.style.setProperty('--p', t.value + '%'); $('#glowVal').textContent = t.value; save(); applyTheme(); return; }
   if (t.id === 'volIn'){ S.g.vol = +t.value/100; t.style.setProperty('--p', (t.value-5)/95*100 + '%'); $('#volVal').textContent = t.value; if (master) master.gain.value = S.g.vol; save(); return; }
   if (t.id === 'rsIn'){ p.rollSpeed = +t.value; t.style.setProperty('--p', (t.value-1)/9*100 + '%'); $('#rsVal').textContent = t.value; save(); render(); return; }
@@ -6874,6 +6884,7 @@ function hostFull(pe){
 /* alguém dado como fora voltou a falar sem se apresentar de novo */
 function peBack(pe){ pe.open = true; if (!pe.card || pe.tv){ if (pe.card) setTimeout(syncRoom, 0); return; } nlog('h-return', pe.card.id); pushRoster(); hostFull(pe); }
 function hostMsg(pe, m){
+  nmMsg(m);
   pe.seen = Date.now();
   // fala mas não se apresentou (o "oi" se perdeu enquanto o anfitrião estava com a tela apagada): pede de novo
   if (!pe.card && m.k !== 'hello' && Date.now() - (pe.whoAt || 0) > 2000){ pe.whoAt = Date.now(); pe.send({k:'who'}); }
@@ -7316,7 +7327,7 @@ function tvRelayJoin(go){
     const R = tvcRelay();
     if (TVC.r && TVC.r !== go.r) R.unsub('r/' + TVC.r + '/d');
     TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; R.sub('r/' + go.r + '/d');
-    NET.role = 'guest'; NET.mode = 'online'; NET.code = go.code || ''; NET.hostName = go.name || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
+    NET.role = 'guest'; NET.mode = 'online'; NET.code = go.code || ''; NET.hostName = nmFix(go.name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
     NET.host = {open:true, relay:true, send: tvcSend, close(){}};
     NET.hostSeen = Date.now(); TV.lost = false; TV.note = '';
     saveSess({role:'guest', code: go.code, tvr: go});
@@ -8465,7 +8476,7 @@ function createRoomOnline(restore){
   setTimeout(tvRelayHost, 0);
   if (restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
-    NET.banned = new Set(restore.banned || []); G = restore.G || null; NET.feed = [];
+    NET.banned = new Set(restore.banned || []); G = restore.G || null; nmMsg({g: G}); NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
     gaSeenLoad(restore.gas); tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
@@ -8483,7 +8494,7 @@ function guestIn(code, host, name){
   joinStop();
   NET.hostSeen = Date.now(); NET.bLost = 0;
   NET.host = host;
-  NET.role = 'guest'; NET.hostName = name || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
+  NET.role = 'guest'; NET.hostName = nmFix(name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
   hostSend({k:'hello', p: meCard()});
   const wasResume = !!NV.resume; NV.resume = null;
   nvClose(); toast(wasResume ? `De volta à sala de ${NET.hostName}` : `Conectado à sala de ${NET.hostName}`); sfx('show'); roomAwake(true); armBack();
@@ -8718,7 +8729,7 @@ async function guestJoin(code){
   await gathered(pc);
   const ans = packDesc(pc.localDescription.sdp, 'a', [d.extra[0], P().name || 'Jogador']);
   NET.host = {send: obj => dcSend(dc, obj), close: () => { try{ pc.close(); }catch(_){} }, open:false};
-  NET.hostName = d.extra[1] || 'Anfitrião';
+  NET.hostName = nmFix(d.extra[1]) || 'Anfitrião';
   dc.onopen = () => {
     NET.host.open = true; NET.role = 'guest'; NET.mode = 'offline'; NET.gallery = null; NET.live = {}; NET.feed = []; roomAwake(true);
     dcBind(dc, guestMsg, () => guestLost());
@@ -8850,6 +8861,7 @@ function guestLost(msg, keepSess){
   renderScoreTag();
 }
 function guestMsg(m){
+  nmMsg(m);
   if (TV.on && tvMsg(m)){ tvSoon(); return; }
   guestMsg0(m);
   if (TV.on) tvSoon();
@@ -9323,7 +9335,7 @@ async function nvHostRead(code){
   if (!d || d.kind !== 'a') return;
   const slot = NET.slots.get(d.extra[0]);
   if (!slot || slot.pc.signalingState !== 'have-local-offer') return;
-  $('#nvSt').textContent = `Conectando ${d.extra[1] || ''}…`;
+  $('#nvSt').textContent = `Conectando ${nmFix(d.extra[1])}…`;
   try{ await slot.pc.setRemoteDescription({type:'answer', sdp: d.sdp}); }catch(_){ $('#nvSt').textContent = 'Código inválido'; }
 }
 function openJoin(){
