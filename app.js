@@ -1579,8 +1579,9 @@ function ac(){
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
   }
   if (AC.state === 'suspended') AC.resume().catch(() => {});
-  master.gain.value = S.g.vol;
-  return AC;
+  // no Telão quem manda no volume é o painel do anfitrião; calado, nem monta o som (a TV fraca agradece)
+  const v = TV.on ? tvGain() : S.g.vol; master.gain.value = v;
+  return TV.on && !v ? null : AC;
 }
 // o som é preparado com o app parado, logo depois de abrir: criar o áudio no primeiro toque atrasava a primeira animação
 // (ele começa em pausa e só é liberado pelo toque, como os navegadores exigem)
@@ -8005,10 +8006,10 @@ function tvCtlHTML(){
   const sg = (k, opts) => `<div class="seg" data-tvc="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(c[k]) === String(v))}>${l}</button>`).join('')}</div>`;
   const row = (k, lb, sm) => `<div class="f-row"><span class="f-lb">${lb}${sm ? `<small>${sm}</small>` : ''}</span>${tg(`data-tvt="${k}"`, !!c[k])}</div>`;
   if (TVM.tab === 'som') return `
-    ${row('snd', 'Som do telão', !c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
-    <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
+    ${row('snd', 'Som do telão', !c.snd ? 'desligado' : c.fx === 'cel' ? 'calado: o som está só nos celulares' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
+    <div class="f-row tvctl-vol" ${c.snd && c.fx !== 'cel' ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
     <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
-    ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}`;
+    ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Só nos celulares'], ['all', 'Nos dois']])}`;
   if (TVM.tab === 'mos') return `
     ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
     ${row('strip', 'Jogadores no rodapé')}
@@ -8472,9 +8473,11 @@ function tvFps(done){
   const f = t => { if (end) return; if (!t0) t0 = t; else n++; if (t - t0 < 1500) requestAnimationFrame(f); else fim(Math.round(n * 1000 / (t - t0))); };
   requestAnimationFrame(f); setTimeout(fim, 4000);   // tela apagada não desenha: avisa assim mesmo
 }
+// volume do Telão: 0 com o som desligado ou com "Só nos celulares"
+function tvGain(){ const c = TV.cfg || {}; return c.snd === 0 || c.fx === 'cel' ? 0 : (c.vol != null ? c.vol : 80) / 100; }
 function tvApplyCfg(){
   const c = TV.cfg || {}; tvLeve();
-  if (master && TV.on) try{ master.gain.setTargetAtTime(c.snd === 0 ? 0 : (c.vol != null ? c.vol : 80) / 100, AC.currentTime, .05); }catch(_){}
+  if (master && TV.on) try{ master.gain.setTargetAtTime(tvGain(), AC.currentTime, .05); }catch(_){}
   TV.calUntil = c.cal ? Date.now() + 60000 : 0;
   tvResize(); tvState(); tvCal();
 }

@@ -65,6 +65,7 @@ run predefinicoes.js
 CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
 run tv-leve.js
+run tv-som.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
