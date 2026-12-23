@@ -344,6 +344,9 @@ Relato (dez/2026): o placar da última rodada já mostra o total, então o pódi
 Decidido pelo dono: a última rodada mostra só os pontos dela, com o total lacrado; e, sem limite definido, o anfitrião pode avisar que a próxima é a última.
 O primeiro mockup (`mockups/placar-final.html`) ele achou tímido e com cara de baixo orçamento (holofotes cortados, elementos soltos, vazio).
 Proposta atual em `mockups/placar-final-3d.html`: cena 3D (three.js) em que todos sobem em torres feitas das peças do jogo, até o pódio; e a chave "A próxima é a última" com aviso de tela cheia para a mesa.
+Segunda versão, depois dos comentários do dono (gostou do show): abertura com as letras nas peças do jogo; nome e pontos presos a cada torre; peças tiradas da arte do app
+(Junta 5 = dados de conceitos, Rabisco = cadernos com lombada e desenho, Super Senha = cartas); palco em degraus no lugar do chão que parecia piscina; destaques e
+classificação num painel depois da festa (na TV, em colunas); três níveis: completa, leve e sem 3D, com a mesma linha do tempo. No Telão, o Modo Desempenho usa a sem 3D.
 
 Ao fazer:
 1. Uma função só diz se a rodada é a última (Conexões e Rabisco por rodadas, Super Senha por rodadas ou meta, Segue o Fluxo quando a rodada esvazia o cardume).
