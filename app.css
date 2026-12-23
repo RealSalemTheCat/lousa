@@ -1612,7 +1612,6 @@ body.tvleve .tv-bg > i{animation:none;will-change:auto}
 body.tvleve .tv-bits{display:none}
 /* nada em laço: cada enfeite que não para obriga a TV a desenhar a tela de novo o tempo todo. As animações do jogo tocam uma vez, como sempre. */
 body.tvleve *,body.tvleve *::before,body.tvleve *::after{animation-iteration-count:1!important}
-body.tvleve .tv-clock .fg{transition:none}
 body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .tv-top{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.6em;padding:.9em 2em .3em;height:7em;box-sizing:border-box;overflow:visible}
 .tv-top .tv-brand{justify-self:start}.tv-top .tv-jc{justify-self:end}
@@ -4204,7 +4203,7 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .stp-dr{background:#7a0c1b}.stp-dr.stp-up{box-shadow:inset 0 -5px 0 #4a0510}.stp-dr.stp-lo{box-shadow:inset 0 2px 0 #93152a}
 .stp-dk{background:#25252c}.stp-dk.stp-up{box-shadow:inset 0 -7px 0 #131317}.stp-dk.stp-lo{box-shadow:inset 0 3px 0 #34343d}
 .stp-dg{background:#17140f}.stp-dg.stp-up{border-bottom:4px solid #ffad2a}.stp-dg.stp-lo{border-top:4px solid #ffad2a}
-.stp-pl{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.stp-pl{position:absolute;top:-50%;right:-50%;bottom:-50%;left:-50%;margin:auto;width:max-content;height:max-content}
 :root .stp-pl.stp-wh .tp-t{--tp-f:#fbf8f1;--tp-e:#cfc8ba;--tp-x:#1a191d}:root .stp-pl .tp-t.stp-q{--tp-f:#2f291d;--tp-e:#ffad2a;--tp-x:#ffad2a}
 .stp-cap{position:absolute;left:0;right:0;display:grid;justify-items:center}.stp-cap > .stp-who,.stp-ho{grid-area:1/1}.stp-ho{display:grid;justify-items:center;gap:calc(var(--stp-u,1) * 9px)}
 /* ---------- escrita com o teclado aberto ----------
