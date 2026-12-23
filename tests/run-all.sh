@@ -49,6 +49,10 @@ CEL=360x740 run teclado.js
 CEL=412x915 run teclado.js
 CEL=360x640 run teclado.js
 CEL=320x568 run teclado.js
+for e in jogo pavio; do ESTILO=$e run tempo.js; done
+CEL=360x640 SCH=dark ESTILO=contorno run tempo.js
+run minuto.js
+CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
 run picker.js
 run vitrine.js
@@ -58,6 +62,7 @@ TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
+run rodada.js
 run predefinicoes.js
 CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js

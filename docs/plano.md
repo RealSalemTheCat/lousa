@@ -342,6 +342,17 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
 6. Sem decisão: no Segue o Fluxo com "Cada um", a TV ainda mostra as respostas por 7 s antes do resultado, então fica atrás dos celulares.
 
+## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
+
+Mockup aprovado: `mockups/tempo-telas.html`.
+
+1. **Feito.** Janela só do tempo, sem as abas da Sala, com ajustes finos em outra página; fecha animada e volta para o jogo.
+2. **Feito.** Relógio novo em cinco estilos, com placas, contorno, onda e pavio; batida nas bordas e número grande nos 5 segundos finais; FIM em tela cheia como passagem.
+3. **Feito.** O teclado fecha e a tela muda só depois de coberta (`node tests/tempo.js`).
+4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
+5. **Feito.** Na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
+6. **Feito.** Aviso de cada minuto no lugar da pílula "Falta 1 minuto", no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
