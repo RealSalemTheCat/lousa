@@ -3849,12 +3849,18 @@ const PD_READY = {
     ['rapid', 'Rapidinha', 'Rapidez', '1 rodada, 30 s, sem trocas', {cfg:{src:'app', rounds:1, dt:30, gt:20, maxp:6, swaps:0}}],
     ['saco', 'Saco da mesa', 'Piadas internas', '4 palavras de cada um, amistosa', {cfg:{src:'bag', bagN:4, rounds:2, swaps:1, score:'friend'}}],
     ['atel', 'Ateliê', 'Capricho no desenho', '2 min para desenhar, sem pontos', {cfg:{src:'app', pick:'choose', rounds:1, dt:120, score:'none'}}]]};
+/* ícone e cor de cada pronta: a mesma paleta das regras prontas do Super Senha; a equilibrada é sempre a laranja */
+const PD_FACE = {
+  stop: {clas:['users', '#ffad2a'], relam:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], fora:['bulb', '#c0ca33'], pop:['tv', '#9fb3c8'], kids:['smile', '#3ddc84']},
+  fluxo: {clas:['fish', '#ffad2a'], corr:['bolt', '#5aa9ff'], mare:['swap', '#ff5d6c'], susp:['eye', '#b993ff']},
+  con: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], calma:['leaf', '#3ddc84'], marat:['trophy', '#b993ff']},
+  rabisco: {clas:['card', '#ffad2a'], app:['phone', '#4fc3f7'], rapid:['bolt', '#5aa9ff'], saco:['bag', '#b993ff'], atel:['pencil', '#ff8fb1']}};
 const pdReady = m => (PD_READY[m] || []).map(([id, n, f, d, x]) => {
   const v = {cfg: Object.assign({}, pdDef(m), x.cfg)};
   (PD_VIS[m] || []).forEach(k => { if (!(x.cfg && k in x.cfg) && G.cfg[k] !== undefined) v.cfg[k] = G.cfg[k]; });
   if (m === 'stop'){ v.cats = x.cats.slice(); v.out = (x.out || PD_OUT).slice(); }
   if (m === 'fluxo'){ v.g = {}; for (const k in PD_G) v.g[k] = k in x.g ? x.g[k] : S.g[k] == null ? PD_G[k] : S.g[k]; }
-  return {id: 'r:' + id, n, f, d, v, ready: true};
+  const [ic, col] = PD_FACE[m][id]; return {id: 'r:' + id, n, f, d, v, ic, col, ready: true};
 });
 const pdFind = (m, id) => pdList(m).find(x => x.id === id) || pdReady(m).find(x => x.id === id);
 const pdCur = () => G && pdFind(G.mode, (S.g.pdc || {})[G.mode]);
@@ -3889,7 +3895,7 @@ function pdSum(m, v){
 function pdBar(){
   if (!pdOn()) return '';
   const p = pdCur(), d = pdDirty(p), n = pdList(G.mode).length, nr = pdReady(G.mode).length;
-  return `<div class="pd-b ${p ? 'on' : ''}" data-k="pdb"><button class="pd-m press" data-pd="open" aria-haspopup="dialog"><span class="pd-i">${svg(PD_I.mark, 2)}</span><span class="pd-t"><span class="pd-n">${p ? esc(p.n) : 'Predefinições'}</span><span class="pd-s ${d ? 'pd-ch' : ''}">${d ? 'alterada' : p ? 'em uso' : n ? `${n} ${n === 1 ? 'salva' : 'salvas'}` : nr ? `${nr} prontas` : 'nenhuma salva'}</span></span><span class="pd-c">${svg(PD_I.chv, 2.2)}</span></button>${d || !p ? '<button class="nbtn press pd-sv" data-pd="save">Salvar</button>' : ''}</div>`;
+  return `<div class="pd-b ${p ? 'on' : ''}" data-k="pdb"${p && p.ready ? ` style="--pd-c:${p.col}"` : ''}><button class="pd-m press" data-pd="open" aria-haspopup="dialog"><span class="pd-i ${p && p.ready ? 'pd-ic' : ''}">${p && p.ready ? ssI(p.ic, 2) : svg(PD_I.mark, 2)}</span><span class="pd-t"><span class="pd-n">${p ? esc(p.n) : 'Predefinições'}</span><span class="pd-s ${d ? 'pd-ch' : ''}">${d ? 'alterada' : p ? 'em uso' : n ? `${n} ${n === 1 ? 'salva' : 'salvas'}` : nr ? `${nr} prontas` : 'nenhuma salva'}</span></span><span class="pd-c">${svg(PD_I.chv, 2.2)}</span></button>${d || !p ? '<button class="nbtn press pd-sv" data-pd="save">Salvar</button>' : ''}</div>`;
 }
 /* a lista, na folha do app */
 function pdHTML(){
@@ -3899,10 +3905,13 @@ function pdHTML(){
   const row = ({p, gone}) => {
     if (gone) return `<div class="pd-it pd-gone" data-k="${esc(gone.p.id)}"><span class="pd-gt">“${esc(gone.p.n)}” apagada</span><button class="lnk press pd-un" data-pd="back" data-id="${esc(gone.p.id)}">Desfazer</button></div>`;
     const on = !!cur && p.id === cur.id, open = MV.pdMenu === p.id, id = `data-id="${esc(p.id)}"`;
-    return `<div class="pd-it ${on ? 'on' : ''}" data-k="${esc(p.id)}"><div class="pd-r"><button class="pd-u press" data-pd="use" ${id}><span class="pd-i">${svg(on && !dirty ? PD_I.ok : PD_I.mark, on && !dirty ? 2.6 : 2)}</span><span class="pd-t"><span class="pd-n">${esc(p.n)}</span><span class="pd-s">${p.ready ? `${p.f} · ${p.d}` : pdSum(m, p.v)}</span>${on ? `<span class="pd-s ${dirty ? 'pd-ch' : 'pd-us'}">${dirty ? 'alterada; toque para voltar' : 'em uso'}</span>` : ''}</span></button>${p.ready ? '' : `<button class="pd-x press" data-pd="menu" ${id} aria-expanded="${open}" aria-label="Opções de ${esc(p.n)}">${svg(PD_I.dots, 2)}</button>`}</div>
+    return `<div class="pd-it ${on ? 'on' : ''}" data-k="${esc(p.id)}"><div class="pd-r"><button class="pd-u press" data-pd="use" ${id}><span class="pd-i">${svg(on && !dirty ? PD_I.ok : PD_I.mark, on && !dirty ? 2.6 : 2)}</span><span class="pd-t"><span class="pd-n">${esc(p.n)}</span><span class="pd-s">${pdSum(m, p.v)}</span>${on ? `<span class="pd-s ${dirty ? 'pd-ch' : 'pd-us'}">${dirty ? 'alterada; toque para voltar' : 'em uso'}</span>` : ''}</span></button><button class="pd-x press" data-pd="menu" ${id} aria-expanded="${open}" aria-label="Opções de ${esc(p.n)}">${svg(PD_I.dots, 2)}</button></div>
       ${open ? `<div class="pd-ac">${on && !dirty ? '' : `<button class="nbtn press pd-w" data-pd="upd" ${id}>Trocar pelas regras de agora</button>`}<button class="nbtn press" data-pd="ren" ${id}>Renomear</button><button class="nbtn press pd-del" data-pd="del" ${id}>Apagar</button></div>` : ''}</div>`; };
-  const R = pdReady(m).map(p => ({p}));
-  return `<div class="pd-l">${L.length && R.length ? '<div class="pd-h">Suas</div>' : ''}${L.map(row).join('')}${R.length ? `<div class="pd-h">Prontas</div>${R.map(row).join('')}` : L.length ? '' : `<div class="pd-no"><span class="pd-i pd-big">${svg(PD_I.mark, 1.8)}</span><span class="pd-nt">Nenhuma salva ainda</span><span class="pd-nd">Ajuste as regras do jeito da mesa e guarde com um nome. Na próxima partida, um toque traz tudo de volta.</span></div>`}</div>
+  const face = p => { const on = !!cur && p.id === cur.id;
+    return `<button class="pd-cd press ${on ? 'on' : ''}" data-pd="use" data-id="${p.id}" data-k="${p.id}" style="--pd-c:${p.col}" aria-pressed="${on}"><span class="pd-ch1"><span class="pd-i pd-ic pd-sm">${ssI(p.ic, 2.1)}</span><span class="pd-n">${p.n}</span></span><span class="pd-cf">${on ? dirty ? 'Alterada; toque para voltar' : 'Em uso' : p.f}</span><span class="pd-cr">${(p.d[0].toUpperCase() + p.d.slice(1)).replace(/(\d) (?=s\b|min\b)| (?=\d+$)/g, '$1\u00a0')}</span></button>`; };
+  const R = pdReady(m), no = `<div class="pd-no"><span class="pd-i pd-big">${svg(PD_I.mark, 1.8)}</span><span class="pd-nt">Nenhuma salva ainda</span><span class="pd-nd">Ajuste as regras do jeito da mesa e guarde com um nome. Na próxima partida, um toque traz tudo de volta.</span></div>`;
+  const suas = (R.length ? '<div class="pd-h">Suas</div>' : '') + (L.length ? L.map(row).join('') : R.length ? '<div class="pd-em">Nenhuma ainda. Ajuste as regras e salve.</div>' : no), prontas = R.length ? `<div class="pd-h">Prontas do app</div><div class="pd-g">${R.map(face).join('')}</div>` : '';
+  return `<div class="pd-l">${L.length ? suas + prontas : prontas + suas}</div>
     <div class="pd-f"><button class="nbtn pri press pd-fs" data-pd="new">Salvar as regras de agora</button></div>`;
 }
 function pdSync(){ if (win !== 'pd') return; if (!pdOn()){ closeSheet(); return; } const o = sheetBody.querySelector('.pd-l'), st = o ? o.scrollTop : 0; syncSheet(); const l = sheetBody.querySelector('.pd-l'); if (l) l.scrollTop = st; }

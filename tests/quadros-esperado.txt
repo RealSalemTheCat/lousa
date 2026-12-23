@@ -46,4 +46,4 @@ v181 cel:rabisco-regras*     linha "Som e visual do tempo" na preparação
 v181 stop-stop-*             STOP! novo (estilo Impacto)
 v181 stop-verdade            Hora da verdade nova, com as cartas saindo do centro
 v181 cel:base-parear          mesmo lugar e tamanho; só o contorno do ícone de ampliar sai suavizado diferente na foto
-vNNN cel:stop-predefinicoes*  lista com as seções Suas e Prontas
+vNNN cel:stop-predefinicoes*  seção Suas em lista e Prontas do app em cartões coloridos

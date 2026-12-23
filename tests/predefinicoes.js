@@ -14,7 +14,7 @@ const MUDA = {   // [mexe numa regra, lê o que foi mexido]
 (async () => {
   const b = await launch(), SCH = process.env.SCH || 'dark', H = await phone(b, { scheme: SCH }), W = ms => H.waitForTimeout(ms), ev = H.ev;
   const bar = () => ev(`(modeEl.querySelector('.pd-b') || {}).textContent || ''`), tap = s => H.click(s);
-  const corta = async onde => { const r = await H.evaluate(() => [...document.querySelectorAll('.pd-b *,.pd-l *,.pd-f *,.pd-dg *,.bk-sec *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || (e.matches('button,.pd-s') && e.scrollWidth > e.clientWidth + 1)); }).map(e => e.className || e.tagName)); ck(!r.length, `CORTA ${onde}: ${r}`); };
+  const corta = async onde => { const r = await H.evaluate(() => [...document.querySelectorAll('.pd-b *,.pd-l *,.pd-f *,.pd-dg *,.bk-sec *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || (e.matches('button,.pd-s,.pd-n,.pd-cf,.pd-cr') && e.scrollWidth > e.clientWidth + 1)); }).map(e => e.className || e.tagName)); ck(!r.length, `CORTA ${onde}: ${r}`); };
   const salva = async n => { await tap('.mode [data-pd="save"]'); await W(350); await H.fill('.pd-in', n); await corta('nome'); if (n === 'Sexta em família') await H.shot('pd-nome-' + SCH); await H.press('.pd-in', 'Enter'); await W(500); };
   await room(H, 4); await ev(`(botThink = () => {}, SIM.bots.forEach(b => { b.t.forEach(clearTimeout); b.t = []; }), 1)`);
   for (const m of Object.keys(MUDA)){
@@ -38,7 +38,7 @@ const MUDA = {   // [mexe numa regra, lê o que foi mexido]
       for (const a of R) for (const b of R){ if (a === b) continue; pdUse(a.id); pdUse(b.id); const c = pdCur(); if (!c || c.id !== b.id || pdDirty(c)) out.push(a.n + ' > ' + b.n); if (vis() !== v0) out.push('aparência em ' + b.n); }
       return JSON.stringify([R.length, new Set(R.map(x => k(x.v))).size, out]); })()`), [n, u, o] = JSON.parse(r);
     ck(n > 3 && n === u && !o.length, `PRONTA ${m}: ${r}`); await W(500);
-    await tap('.mode [data-pd="open"]'); await W(600); await corta(m + ' prontas'); await H.shot(`pd-prontas-${m}-${SCH}`); await H.click('.pd-it [data-id="r:' + ({stop:'relam', fluxo:'corr', con:'rapid', rabisco:'app'})[m] + '"]'); await W(700); await H.shot(`pd-pronta-${m}-${SCH}`);
+    await tap('.mode [data-pd="open"]'); await W(600); await corta(m + ' prontas'); await H.shot(`pd-prontas-${m}-${SCH}`); await H.click('.pd-g [data-id="r:' + ({stop:'relam', fluxo:'corr', con:'rapid', rabisco:'app'})[m] + '"]'); await W(700); await H.shot(`pd-pronta-${m}-${SCH}`);
     await ev(`(startMode('${m}'), 1)`); await W(400); ck(/em uso/.test(await bar()), `PRONTA ${m}: partida nova ${await bar()}`); }
   await ev(`(startMode('fluxo'), pdUse('r:corr'), 1)`); await W(300); const N = () => ev('gPlayers().length'), n4 = await N(), p4 = await ev('G.cfg.pool'); await ev(`(simAddBot(), simAddBot(), simAddBot(), 1)`); await W(600); ck(/em uso/.test(await bar()), 'PRONTA fluxo: entrou gente ' + await bar());
   await ev(`(act({t:'start'}), 1)`); await W(400); ck(p4 === n4 * 4 && await ev('G.cfg.pool') === await N() * 4 && await N() === n4 + 3, `PRONTA fluxo: cardume ${p4} e ${await ev('G.cfg.pool')}`);
