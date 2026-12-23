@@ -274,6 +274,11 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de senhas simples, compostas e expressões na partida. O modo passou a dizer “senha”, e não “palavra”, em todos os textos (pedido do dono). A fonte "Dicionário",
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
+12. **Feito, falta conferir no aparelho.** Carta na Testa: o placar às vezes ficava na horizontal quando a vez acabava (relato do dono).
+    Agora a tela fica em pé assim que a vez acaba, mesmo com o celular de lado ou na mesa. `tests/ss-fim.js` confere (DEITADO).
+13. **Feito (v184), falta conferir no aparelho.** Quem marca = Adversário: rodízio (de fábrica) ou sorteio, com a explicação de quem é o adversário em cada formato logo abaixo da opção. Na testa, a carta fica num celular e o controle no do adversário (antes o do adversário virava a carta). Na antessala, tocar em outro celular em “Escolhido” agora muda a tela na hora.
+14. **Feito (v184), falta conferir no aparelho.** Seletores com texto quase estourando, no app inteiro, e o botão Zerar em duas linhas; `tests/apertado.js` acusa se voltar.
+15. **Feito (v184), falta conferir no aparelho.** Busca de defeitos que quebram a partida (pedido do dono), com `tests/ss-sorte.js`: três rodadas com o banco do app não acabavam (agora “Cartas da partida”, 30 de fábrica); a vez abria com a senha que ficou à mostra na anterior; saco sem reposição gerava vezes vazias; encomenda e rodadas ficavam ligadas ao trocar para a Rajada; pular a vez perdia a encomenda; “Juntar numa só” não juntava senhas iguais; quem marca caía e ninguém assumia; quem saía prendia o saco; o anfitrião recarregar no fim da vez ou no sorteio prendia a partida; senha derrubada voltava na rodada seguinte.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
