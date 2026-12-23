@@ -248,10 +248,10 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    - Na segunda partida o saco abria fechado e ficava em "Misturando as palavras…" para sempre.
    - Rajada: opção de esconder as próximas palavras (nem quem dá a dica vê); sem ela, tocar numa palavra vai direto a ela e gasta um pulo.
    `tests/ss-saco.js` confere tudo com anfitrião, convidado e Telão.
-10. **Feito, falta publicar e conferir no aparelho.** Saco preto que guarda senhas (o dono pediu para juntar o melhor das três opções de `mockups/super-senha-saco.html`):
+10. **Feito na v176, falta conferir no aparelho.** Saco preto que guarda senhas (o dono pediu para juntar o melhor das três opções de `mockups/super-senha-saco.html`):
     abre com senhas de outras partidas, quem quiser escreve mais, quem está sem ideia puxa uma às cegas, e com zero de cada um ninguém escreve.
     Com o teclado aberto o saco fica à vista e a senha é vista caindo; animações do saco refeitas (papel que se dobra e cai para dentro, etiqueta que pende do laço, sacudida).
-    `tests/ss-guardadas.js` confere. A lista guardada precisa entrar na cópia dos dados do app (frente das predefinições).
+    `tests/ss-guardadas.js` confere. A lista guardada entra na cópia dos dados do app.
 11. **Feito, falta conferir no aparelho.** Banco de palavras ampliado (pedido do dono, dez/2026): de 5.666 para 11.599, com as categorias novas
    "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de senhas simples, compostas e expressões na partida. O modo passou a dizer “senha”, e não “palavra”, em todos os textos (pedido do dono). A fonte "Dicionário",
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
@@ -275,6 +275,28 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
    e no Telão as pessoas deslizam até o lugar novo e o Telão diz o que mudou. Como funciona: seção "Pegar e soltar" do `CLAUDE.md`.
    Testes: `tests/pegar.js`, `tests/pegar-tv.js` e `tests/juntar.js`.
 5. Conferir no aparelho do dono (Firefox no Android): arrastar várias vezes seguidas em cada jogo, sem nada ficar preso.
+
+## 10. Predefinições dos jogos e cópia dos dados (v174; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): salvar predefinições para os jogos e não perder tudo quando o navegador limpa os dados.
+
+1. **Feito.** Mockup `mockups/predefinicoes.html`; o dono escolheu a **barra no topo**, com acabamento igual ao do resto do app.
+2. **Feito.** Barra na preparação dos cinco jogos e lista na folha do app: salvar, usar, atualizar, renomear, apagar e desfazer.
+   Seção "Predefinições" do `CLAUDE.md`.
+3. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
+   Recuperar pode ser desfeito, e um arquivo com problema não estraga o app.
+4. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
+   de limpeza: para isso só o arquivo.
+5. Conferir no aparelho do dono (Firefox no Android): o arquivo cai nos downloads, "Recuperar" abre os arquivos, "Proteger" pergunta e aceita,
+   e se o botão "Enviar" aparece.
+6. Ideia, sem decisão: cópia automática na nuvem. Precisa de conta e de um serviço externo.
+
+## 11. Conexões: aviso de palavra repetida (v175; falta o dono conferir no celular)
+
+Relato (dez/2026): alguém usou "correr" e, em outra jogada, "corrida", e o app deu "Já usada". Causa: quando duas respostas eram juntadas,
+cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar é a mesa dizendo que são a mesma coisa; então a junção continua valendo,
+mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
+em todos os jogos. Teste: `tests/con-repetida.js`.
 
 ## 5. Pendências antigas
 

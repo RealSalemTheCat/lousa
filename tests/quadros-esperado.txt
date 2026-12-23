@@ -18,5 +18,12 @@ v168 tv:senha-regras*        sem a frase da lousa livre no rodapé quando o jogo
 v172 cel:senha-sslr-*        Rajada: linhas da lista um pouco mais altas, para tocar numa palavra e ir direto a ela
 v173 cel:senha-*             banco ampliado (mudam as sorteadas), linha “Tipo de senha” e “senha” no lugar de “palavra”
 v173 tv:senha-*              banco ampliado (mudam as sorteadas) e “senha” no lugar de “palavra”
+v174 cel:*-regras*           barra de predefinições abaixo do título
+v174 cel:base-folha-settings* seção "Cópia dos dados"
+v174 tv:base-galeria*        reação: a sombra do desenho não cai mais também no avatar
+v174 tv:rabisco-cartao-6*    letra do avatar no tamanho certo no resultado do caderno
+v174 tv:rabisco-conta-amistosa* letra do avatar no tamanho certo no resultado do caderno
+v174 tv:rabisco-pontos*      letra do avatar no tamanho certo no resultado do caderno
+v175 con-duvida*             tela nova: o anfitrião decide se a conexão é repetida
 v176 cel:senha-regras-saco*   ajustes "De outras partidas" e "Guardadas até agora"
 v176 senha-saco*              saco redesenhado, com etiqueta, papéis caindo dentro e conta das guardadas

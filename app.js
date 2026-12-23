@@ -314,7 +314,13 @@ function newProfile(name, accent){
     rollSpeed:5, rollSize:88, rollTight:false, trans:'auto', sound:'auto', align:'center', showName:true, ledDensity:'med', ledShape:'round', text:'', strokes:[], ref:null};
 }
 const defUI = () => ({tool:'pen', color:'ink', sizes:{pen:8, brush:18, marker:26, erase:34, del:0, spray:36, fill:0, line:8, rect:8, ellipse:8}, dp:null, dpMin:false});
+/* cópia recuperada (bkSwap): se a carga anterior não chegou ao fim, os dados de antes voltam */
+let bkBad = false;
 function load(){
+  try{ const i = localStorage.getItem('lousa.imp');
+    if (i === '1') localStorage.setItem('lousa.imp', '2');
+    else if (i === '2'){ const a = JSON.parse(localStorage.getItem('lousa.antes')); localStorage.setItem(KEY, a.s); localStorage.removeItem('lousa.imp'); localStorage.removeItem('lousa.antes'); bkBad = true; }
+  }catch(e){}
   try{
     const j = JSON.parse(localStorage.getItem(KEY));
     if (j && Array.isArray(j.profiles) && j.profiles.length){
@@ -325,13 +331,15 @@ function load(){
       return j;
     }
   }catch(e){}
-  const p = newProfile('Jogador 1', ACCENTS[0]);
+  const n = load0(), p = n.profiles[0];
   try{ const o = JSON.parse(localStorage.getItem('lousa.v1')); const op = o && o.profiles && o.profiles[0]; if (op){ p.name = nmFix(op.name) || p.name; p.accent = op.accent || p.accent; } }catch(e){}
-  return {v:2, active:p.id, profiles:[p], g:{rotate:true, rotDir:'left', intro:true, editMsg:true, mute:false, vol:.7, autoShow:false, cover:false, showScore:false, roundClear:true, timerDur:60, autoAll:true, rotAuto:true, tEnd:'reveal', lockW:'all', balF:2}, ui:defUI()};
+  return n;
 }
+function load0(){ const p = newProfile('Jogador 1', ACCENTS[0]);
+  return {v:2, active:p.id, profiles:[p], g:{rotate:true, rotDir:'left', intro:true, editMsg:true, mute:false, vol:.7, autoShow:false, cover:false, showScore:false, roundClear:true, timerDur:60, autoAll:true, rotAuto:true, tEnd:'reveal', lockW:'all', balF:2}, ui:defUI()}; }
 let S = load();
-let saveT = 0;
-function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 250); }
+let saveT = 0, saveOff = false;
+function save(){ if (saveOff) return; clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 250); }
 const P = () => S.profiles.find(p => p.id === S.active) || S.profiles[0];
 const T = () => THEMES[P().theme];
 const V = () => { const t = T(); return t.v[P().variant] || t.v[0]; };
@@ -2396,6 +2404,7 @@ function gradEditor(p){
 }
 function winHTML(){
   if (win === 'pv') return pvHTML();
+  if (win === 'pd') return pdHTML();
   const p = P();
   if (win === 'player'){
     // cartão primeiro: é assim que os outros te veem nos jogos. Nome, cor e ícone juntos, sem nada escondido lá embaixo.
@@ -2476,6 +2485,7 @@ function winHTML(){
     ${balloonsHTML()}
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
+    ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
     <div class="sec" id="verSec">${fsub('Lousa · versão 176')}</div>`;
 }
@@ -2485,7 +2495,7 @@ function syncSheet(fade){
   if (!win) return;
   document.body.dataset.gtab = win === 'room' ? gtab : '';
   const st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
-  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida'}[win];
+  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida', pd:'Predefinições'}[win];
   const tabs = $('#tabs');
   tabs.hidden = win !== 'theme' && win !== 'room';
   if (win === 'theme') tabs.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === tab)}>${l}</button>`).join('');
@@ -2517,9 +2527,9 @@ function openSheet(w, gt){
   if (gt) gtab = gt;
   if (open){ syncSheet(true); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
-  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv'); syncSheet(true); render();
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv' || w === 'pd'); syncSheet(true); render();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
-  if (w !== 'room' && w !== 'pv' && G && !modeMin) modeMin = modeBack = true;
+  if (w !== 'room' && w !== 'pv' && w !== 'pd' && G && !modeMin) modeMin = modeBack = true;
   renderMode();
 }
 /* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
@@ -2573,6 +2583,8 @@ function resetTheme(p){ Object.assign(p, ovDefaults()); if (p.tc) delete p.tc[p.
 let delArmed = 0;
 function sheetClick(e){
   const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.pd){ pdClick(t); return; }
+  if (t.dataset.bk){ bkAct(t.dataset.bk); return; }
   if ((win === 'room' || win === 'settings') && gameClick(t)) return;
   const dk = Object.keys(t.dataset)[0];
   if (dk){ const attr = 'data-' + dk.replace(/[A-Z]/g, m => '-' + m.toLowerCase()); const sg = t.closest('[data-seg]');
@@ -3259,7 +3271,7 @@ pill.addEventListener('click', () => { if (G && G.mode === 'fluxo' && G.phase ==
 
 /* textos parecidos: ignora acentos, maiúsculas, artigos e plural simples */
 function normT(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
-function coreT(s){ return normT(s).replace(/^(o|a|os|as|um|uma|uns|umas|de|do|da) /, '').replace(/(oes|aes)$/, 'ao').replace(/s$/, ''); }
+function coreT(s){ return normT(s).replace(/^(o|a|os|as|um|uma|uns|umas|de|do|da) /, '').replace(/\bmaes$/, 'mae').replace(/(oes|aes)$/, 'ao').replace(/s$/, ''); }
 function lev(a, b){
   if (Math.abs(a.length - b.length) > 3) return 9;
   let p = Array.from({length: b.length + 1}, (_, i) => i);
@@ -3331,6 +3343,7 @@ function gaSeenSnap(){ const o = {}; GAS.forEach((e, id) => { o[id] = {sid: e.si
 function gaSeenLoad(o){ GAS.clear(); for (const id in (o || {})) GAS.set(id, {sid: o[id].sid, ns: new Set(o[id].ns || [])}); }
 function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
 
+const STOP_DEF = {ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip', tieV:'ok'};
 function startMode(kind){
   if (NET.role !== 'host') return;
   // nada do jogo anterior pode continuar correndo (cronômetro, temporizadores do Conexões)
@@ -3343,7 +3356,7 @@ function startMode(kind){
     const cats = sv && sv.cats ? sv.cats.map(c => ({id: c.id, name: c.name, by:[], yes:[], no:[], st: c.st || 'auto', def: c.def})) : DEF_CATS.map((name, i) => ({id:'d' + i, name, by:[], yes:[], no:[], st:'auto', def: i < 6}));
     // o que a sessão já viu (votos e palavras de cada um) continua de uma partida para a outra
     const book = G && G.mode === 'stop' && G.book ? G.book : {v:{}, u:{}, sep:{}, g:0}; book.g++;
-    G = {mode:'stop', phase:'setup', cats, out: sv ? sv.out.slice() : ['K','W','X','Y'], lv:{}, cfg: Object.assign({ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip'}, sv && sv.cfg), used:[], round:0, totals:{}, swap:[], swapped:0, book, stats:{}};
+    G = {mode:'stop', phase:'setup', cats, out: sv ? sv.out.slice() : ['K','W','X','Y'], lv:{}, cfg: Object.assign({}, STOP_DEF, sv && sv.cfg), used:[], round:0, totals:{}, swap:[], swapped:0, book, stats:{}};
   }
   if (kind === 'con') G = {mode:'con', phase:'setup', cfg: Object.assign({}, CX_DEF, sv && sv.cfg), round:0, totals:{}, stars:{}, used:{}, mates:{}, base:[0, 0, 0, 0, 0]};
   if (kind === 'fluxo') G = {mode:'fluxo', phase:'setup', cfg: Object.assign({pool: Math.max(12, n * 6), tie:'none'}, sv && sv.cfg, {uniq2: !!(sv && sv.cfg && sv.cfg.uniq2v2)}), fish:{}, round:0, left:0};
@@ -3365,6 +3378,228 @@ function saveModeRules(){
   if (G.mode === 'rabisco') m.rabisco = {cfg: G.cfg};
   if (G.mode === 'senha') m.senha = {cfg: G.cfg, cids: SS_CATS.map(c => c[0])};   // categorias pelo nome (ssCatsFix)
   save();
+}
+
+/* ---------- predefinições: regras de um jogo guardadas com um nome (classes pd-) ----------
+   Ficam em S.g.pres[modo] = [{id, n: nome, v: regras}], no aparelho do anfitrião; S.g.pdc[modo] = a que está em uso.
+   A barra (pdBar) fica logo abaixo do título na preparação dos cinco jogos, e a lista abre na folha do app (win = 'pd').
+   Ajuste novo de um jogo entra sozinho se estiver em G.cfg e tiver valor de fábrica no *_DEF do modo.
+   O som e o visual do tempo são do aparelho, não da predefinição. */
+const PD_I = {mark:'<path d="M6.5 4h11v16L12 15.8 6.5 20z"/>', chv:'<path d="M6 9l6 6 6-6"/>', ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>'};
+const PD_G = {revMode:'together', rvl:'count', rvlFx:'own', timerDur:60};   // regras do Segue o Fluxo que moram fora de G.cfg
+const pdDef = m => ({stop: STOP_DEF, con: CX_DEF, rabisco: RS_DEF, senha: SS_DEF, fluxo: {tie:'none', uniq2:false, inter:true, pool:0}})[m];
+const pdOn = () => !!(G && G.phase === 'setup' && NET.role === 'host' && !TV.on);
+const pdList = m => { const o = S.g.pres || (S.g.pres = {}); return o[m] || (o[m] = []); };
+const pdCur = () => G && pdList(G.mode).find(x => x.id === (S.g.pdc || {})[G.mode]);
+const pdSetCur = id => { (S.g.pdc || (S.g.pdc = {}))[G.mode] = id || ''; };
+const pdCopy = o => JSON.parse(JSON.stringify(o));
+/* as regras que estão na tela */
+function pdSnap(){
+  const m = G.mode, c = G.cfg, d = pdDef(m), v = {cfg: {}};
+  for (const k in d) v.cfg[k] = c[k] === undefined ? d[k] : c[k];
+  if (m === 'stop'){ v.out = lettersOut(); v.cats = stopCats().map(x => x.name); }
+  if (m === 'fluxo'){ if (!c.poolMan) v.cfg.pool = 0; v.g = {}; for (const k in PD_G) v.g[k] = S.g[k] == null ? PD_G[k] : S.g[k]; }   // cardume 0 = o sugerido para a mesa
+  if (m === 'senha') v.cids = SS_CATS.map(x => x[0]);
+  return pdCopy(v);
+}
+/* duas predefinições são iguais? Ordem de lista não conta; no Super Senha as categorias valem pelo nome */
+function pdKey(m, v){
+  const d = pdDef(m), c = {}, L = a => a.slice().sort().join();
+  for (const k in d){ const x = v.cfg[k] === undefined ? d[k] : v.cfg[k]; c[k] = Array.isArray(x) ? L(x) : x; }
+  if (m === 'senha'){ c.cats = L(ssCatsFix(v)); delete c.room; delete c.preset; }   // com gente na sala, os celulares entram sozinhos
+  return JSON.stringify([c, v.out ? L(v.out) : 0, v.cats ? L(v.cats.map(normT)) : 0, m === 'fluxo' ? Object.keys(PD_G).map(k => (v.g || {})[k] == null ? PD_G[k] : v.g[k]) : 0]);
+}
+const pdDirty = p => !!p && pdKey(G.mode, p.v) !== pdKey(G.mode, pdSnap());
+/* resumo de uma linha */
+function pdSum(m, v){
+  const c = Object.assign({}, pdDef(m), v.cfg), P2 = (n, a, b) => `${n} ${n === 1 ? a : b}`, t = s => fmtT(s * 1000);
+  if (m === 'stop') return `${P2((v.cats || []).length, 'categoria', 'categorias')} · ${c.time ? t(c.time) + ' por rodada' : 'sem limite de tempo'}`;
+  if (m === 'fluxo'){ const g = Object.assign({}, PD_G, v.g); return `${c.pool ? P2(c.pool, 'peixe', 'peixes') : 'cardume sugerido'} · ${{timer: t(g.timerDur) + ' para pensar', each: 'cada um mostra quando quiser'}[g.revMode] || 'todos tocam em Pronto'}`; }
+  if (m === 'con') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.time ? t(c.time) : 'sem limite'} · ${c.roll === 'deck' ? 'cartas' : 'dados'}`;
+  if (m === 'rabisco') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${{bag:'saco preto', app:'banco do app'}[c.src] || 'cartas do jogo'} · ${c.dt ? t(c.dt) + ' para desenhar' : 'sem limite'}`;
+  return `${c.mode === 'lr' ? 'Rajada' : 'Carta na Testa'} · ${c.mode === 'lr' ? c.lrTime : c.time} s · ${{lim:'pulos limitados', cost:'pulo custa ponto'}[c.skipMode] || 'pulos livres'}`;
+}
+function pdBar(){
+  if (!pdOn()) return '';
+  const p = pdCur(), d = pdDirty(p), n = pdList(G.mode).length;
+  return `<div class="pd-b ${p ? 'on' : ''}" data-k="pdb"><button class="pd-m press" data-pd="open" aria-haspopup="dialog"><span class="pd-i">${svg(PD_I.mark, 2)}</span><span class="pd-t"><span class="pd-n">${p ? esc(p.n) : 'Predefinições'}</span><span class="pd-s ${d ? 'pd-ch' : ''}">${d ? 'alterada' : p ? 'em uso' : n ? `${n} ${n === 1 ? 'salva' : 'salvas'}` : 'nenhuma salva'}</span></span><span class="pd-c">${svg(PD_I.chv, 2.2)}</span></button>${d || !p ? '<button class="nbtn press pd-sv" data-pd="save">Salvar</button>' : ''}</div>`;
+}
+/* a lista, na folha do app */
+function pdHTML(){
+  if (!pdOn()) return '';
+  const m = G.mode, L = pdList(m).map(p => ({p})), cur = pdCur(), dirty = pdDirty(cur);
+  (MV.pdDel || []).filter(x => x.m === m).forEach(x => L.splice(Math.min(x.i, L.length), 0, {gone: x}));   // a apagada continua no lugar, com Desfazer, até a janela fechar
+  const row = ({p, gone}) => {
+    if (gone) return `<div class="pd-it pd-gone" data-k="${esc(gone.p.id)}"><span class="pd-gt">“${esc(gone.p.n)}” apagada</span><button class="lnk press pd-un" data-pd="back" data-id="${esc(gone.p.id)}">Desfazer</button></div>`;
+    const on = p === cur, open = MV.pdMenu === p.id, id = `data-id="${esc(p.id)}"`;
+    return `<div class="pd-it ${on ? 'on' : ''}" data-k="${esc(p.id)}"><div class="pd-r"><button class="pd-u press" data-pd="use" ${id}><span class="pd-i">${svg(on && !dirty ? PD_I.ok : PD_I.mark, on && !dirty ? 2.6 : 2)}</span><span class="pd-t"><span class="pd-n">${esc(p.n)}</span><span class="pd-s">${pdSum(m, p.v)}</span>${on ? `<span class="pd-s ${dirty ? 'pd-ch' : 'pd-us'}">${dirty ? 'alterada; toque para voltar à salva' : 'em uso'}</span>` : ''}</span></button><button class="pd-x press" data-pd="menu" ${id} aria-expanded="${open}" aria-label="Opções de ${esc(p.n)}">${svg(PD_I.dots, 2)}</button></div>
+      ${open ? `<div class="pd-ac">${on && !dirty ? '' : `<button class="nbtn press pd-w" data-pd="upd" ${id}>Trocar pelas regras de agora</button>`}<button class="nbtn press" data-pd="ren" ${id}>Renomear</button><button class="nbtn press pd-del" data-pd="del" ${id}>Apagar</button></div>` : ''}</div>`; };
+  return `<div class="pd-l">${L.length ? L.map(row).join('') : `<div class="pd-no"><span class="pd-i pd-big">${svg(PD_I.mark, 1.8)}</span><span class="pd-nt">Nenhuma salva ainda</span><span class="pd-nd">Ajuste as regras do jeito da mesa e guarde com um nome. Na próxima partida, um toque traz tudo de volta.</span></div>`}</div>
+    <div class="pd-f"><button class="nbtn pri press pd-fs" data-pd="new">Salvar as regras de agora</button></div>`;
+}
+function pdSync(){ if (win !== 'pd') return; if (!pdOn()){ closeSheet(); return; } const o = sheetBody.querySelector('.pd-l'), st = o ? o.scrollTop : 0; syncSheet(); const l = sheetBody.querySelector('.pd-l'); if (l) l.scrollTop = st; }
+/* estado inteiro da preparação, para o Desfazer */
+function pdState(){ const g = {}; for (const k in PD_G) g[k] = S.g[k]; return {gid: G.gid, s: JSON.stringify({cfg: G.cfg, cats: G.cats, out: G.out, lf: G.lf, g, cur: (S.g.pdc || {})[G.mode], list: pdList(G.mode)})}; }
+function pdUndo(b){
+  if (!pdOn() || G.gid !== b.gid) return;
+  const o = JSON.parse(b.s); pdFlash(() => { G.cfg = o.cfg; if (G.mode === 'stop'){ G.cats = o.cats; G.out = o.out; G.lf = o.lf || {}; } if (G.mode === 'fluxo') Object.assign(S.g, o.g); S.g.pres[G.mode] = o.list; pdSetCur(o.cur); pdDone(); });
+}
+/* as regras entraram: guarda como as da última partida, avisa a sala e redesenha */
+function pdDone(){
+  if (G.mode === 'fluxo'){ resetReady(); pushRoster(); updateRoomUI(); }
+  if (G.mode === 'senha' && gPlayers().length > 1) G.cfg.room = 'on';
+  saveModeRules(); save(); gPush(); pdSync();
+}
+function pdApply(v){
+  const m = G.mode;
+  if (m === 'stop'){
+    const rank = (v.cfg.vote || STOP_DEF.vote) === 'rank', want = new Map((v.cats || []).map(n => [normT(n), n]));
+    G.cfg = Object.assign({}, STOP_DEF, v.cfg);
+    // as da predefinição entram fixadas; as outras continuam na lista, de fora, com os votos que a mesa já deu
+    G.cats.forEach(c => { const k = normT(c.name); if (want.has(k)){ want.delete(k); c.st = 'in'; c.def = true; } else { c.def = false; c.st = rank || c.yes.length > c.no.length ? 'out' : 'auto'; } });
+    want.forEach(n => G.cats.push({id: uid().slice(0, 6), name: n, by:[], yes:[], no:[], st:'in', def:true}));
+    G.out = (v.out || []).slice(); G.lf = {}; LETTERS.forEach(L => { if (!G.out.includes(L) && letterOut(L)) G.lf[L] = 'in'; });
+  }
+  else if (m === 'fluxo'){ const c = Object.assign({}, pdDef(m), v.cfg); G.cfg = Object.assign({}, G.cfg, c, {pool: c.pool || fishSuggest(gPlayers().length), poolMan: !!c.pool, uniq2v2: c.uniq2}); Object.assign(S.g, PD_G, v.g); }
+  else G.cfg = Object.assign({}, pdDef(m), pdCopy(v.cfg), m === 'senha' ? {cats: ssCatsFix(v)} : {});
+  pdDone();
+}
+/* troca as regras e mostra, uma a uma, as linhas que mudaram */
+function pdFlash(fn){
+  const rows = () => [...modeEl.querySelectorAll('.mrow,.mradio,[data-catrow],[data-let]')], key = e => e.dataset.catrow || e.dataset.let || (e.firstElementChild || e).textContent;
+  const sig = e => (e.dataset.catrow || e.dataset.let || e.classList.contains('mradio') ? e.className.replace(/\bpress\b/, '') : '') + [...e.querySelectorAll('[aria-pressed="true"],[data-mnum],[data-cxn],[data-ssn],[data-rs="num"]')].map(x => x.textContent + (x.dataset.v || '')).join('|');
+  const old = new Map(rows().map(e => [key(e), sig(e)])); fn();
+  if (calm()) return;
+  requestAnimationFrame(() => { let i = 0; rows().forEach(e => { if (old.get(key(e)) === sig(e)) return;
+    const d = Math.min(i++, 10) * 45, lb = e.firstElementChild, ct = e.lastElementChild;   // o nome da regra acende e o controle dela dá um salto
+    if (lb && lb !== ct) lb.animate([{color:'var(--acc-tx)'}, {color:'var(--acc-tx)', offset:.55}, {}], {duration:1300, delay:d, fill:'backwards'});
+    (lb === ct ? e : ct || e).animate([{transform:'scale(.9)', opacity:.35}, {transform:'none', opacity:1}], {duration:420, delay:d, fill:'backwards', easing:'cubic-bezier(.34,1.5,.5,1)'}); }); });
+}
+function pdPulse(){ if (calm()) return; const b = modeEl.querySelector('.pd-b'), i = b && b.querySelector('.pd-i'); if (!b) return;
+  b.animate([{boxShadow:'0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)'}, {boxShadow:'0 0 0 10px transparent'}], {duration:620, easing:'ease-out'});
+  i.animate([{transform:'scale(.4) rotate(-14deg)'}, {transform:'none'}], {duration:460, easing:'cubic-bezier(.34,1.7,.5,1)'}); }
+const pdShort = n => n.length > 16 ? n.slice(0, 15).trim() + '…' : n;
+function pdUse(id){
+  const p = pdList(G.mode).find(x => x.id === id); if (!p) return;
+  const same = p === pdCur() && !pdDirty(p), b = pdState(); closeSheet(); if (same) return;
+  pdFlash(() => { pdSetCur(id); pdApply(p.v); }); pdPulse(); toast(`“${pdShort(p.n)}” em uso`, 'Desfazer', () => pdUndo(b));
+}
+/* caixa do nome: para salvar as regras de agora ou renomear (id) */
+function pdName(id, sug){
+  const old = $('#cfm'); if (old) old.remove(); const m = G.mode, gid = G.gid, ren = pdList(m).find(x => x.id === id);
+  let nm = ren ? ren.n : sug; if (!nm){ let i = 1; do nm = 'Minhas regras' + (i > 1 ? ' ' + i : ''); while (pdList(m).some(x => normT(x.n) === normT(nm)) && ++i); }
+  const el = document.createElement('div'); el.id = 'cfm'; el.className = 'pd-dg';
+  el.innerHTML = `<div class="cfm-s"></div><form class="cfm-c" role="dialog" aria-modal="true" aria-label="${ren ? 'Renomear' : 'Salvar predefinição'}" novalidate><b>${ren ? 'Renomear' : 'Salvar predefinição'}</b>${ren ? '' : `<p class="pd-q">${pdSum(m, pdSnap())}</p>`}
+    <input class="pd-in" maxlength="28" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Nome da predefinição" value="${esc(nm)}"><div class="pd-w2" aria-live="polite"></div>
+    <div class="cfm-b"><button type="button" class="nbtn press" data-c="no">Cancelar</button><button type="submit" class="nbtn pri press" data-c="ok">Salvar</button></div></form>`;
+  document.body.appendChild(el);
+  const card = el.querySelector('.cfm-c'), scr = el.querySelector('.cfm-s'), inp = el.querySelector('.pd-in'), okB = el.querySelector('[data-c="ok"]'), note = el.querySelector('.pd-w2');
+  const val = () => inp.value.trim().replace(/\s+/g, ' '), dup = () => pdList(m).find(x => x !== ren && normT(x.n) === normT(val()) && x.n.toLowerCase() === val().toLowerCase());
+  const chk = () => { const d = dup(); okB.disabled = !val() || !!(ren && d); okB.textContent = d && !ren ? 'Atualizar' : 'Salvar'; note.textContent = !d ? '' : ren ? 'Já existe uma com esse nome.' : 'Troca as regras guardadas com esse nome.'; };
+  chk(); scr.animate([{opacity:0}, {opacity:1}], {duration:200}); card.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
+  inp.focus({preventScroll:true}); inp.select(); inp.oninput = chk;
+  const close = () => { inp.blur(); scr.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}); card.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(10px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); };
+  el.addEventListener('click', e => { if (e.target === scr || e.target.closest('[data-c="no"]')) close(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); close(); } });
+  card.addEventListener('submit', e => { e.preventDefault(); if (okB.disabled || el._go) return; const n = val(), d = dup(); el._go = 1; close(); if (!pdOn() || G.gid !== gid) return;
+    if (ren){ ren.n = n; save(); MV.pdMenu = ''; renderMode(); pdSync(); return; }
+    pdStore(d, n); });
+}
+function pdStore(d, n){
+  const b = pdState(), v = pdSnap(); if (d){ d.v = v; if (n) d.n = n; pdSetCur(d.id); } else { const p = {id: uid(), n, v}; pdList(G.mode).unshift(p); pdSetCur(p.id); }
+  saveModeRules(); save(); closeSheet(); renderMode(); pdPulse(); toast(d ? `“${pdShort(d.n)}” atualizada` : 'Predefinição salva', 'Desfazer', () => pdUndo(b));
+}
+function pdClick(t){
+  if (!pdOn()) return; const a = t.dataset.pd, id = t.dataset.id, L = pdList(G.mode), p = L.find(x => x.id === id), cur = pdCur();
+  if (a === 'open'){ MV.pdMenu = ''; MV.pdDel = []; openSheet('pd'); }
+  else if (a === 'save') pdName('', cur ? cur.n : '');
+  else if (a === 'new') pdName('');
+  else if (a === 'use') pdUse(id);
+  else if (a === 'menu'){ MV.pdMenu = MV.pdMenu === id ? '' : id; pdSync(); const r = t.isConnected ? t : sheetBody.querySelector(`[data-pd="menu"][data-id="${CSS.escape(id)}"]`), it = r && r.closest('.pd-it'); if (it) it.scrollIntoView({block:'nearest', behavior: calm() ? 'auto' : 'smooth'}); }
+  else if (a === 'ren' && p) pdName(id);
+  else if (a === 'upd' && p) pdStore(p);
+  else if (a === 'del' && p){ (MV.pdDel || (MV.pdDel = [])).push({m: G.mode, i: L.indexOf(p), p, cur: p === cur}); L.splice(L.indexOf(p), 1); if (p === cur) pdSetCur(''); MV.pdMenu = ''; save(); renderMode(); pdSync(); }
+  else if (a === 'back'){ const i = (MV.pdDel || []).findIndex(x => x.p.id === id), x = MV.pdDel[i]; if (!x) return; MV.pdDel.splice(i, 1); L.splice(Math.min(x.i, L.length), 0, x.p); if (x.cur && !pdCur()) pdSetCur(id); save(); renderMode(); pdSync(); }
+}
+
+/* ---------- cópia dos dados num arquivo (classes bk-) ----------
+   Tudo o que o app guarda da pessoa está em S (jogadores, temas, quadro, ajustes, regras, predefinições, senhas banidas e já usadas):
+   ajuste novo que more em S entra sozinho. Ficam fora a identidade do aparelho (S.dev: dois iguais na mesma sala se confundem) e a sala aberta.
+   Recuperar troca tudo e recarrega; o que havia antes fica em 'lousa.antes' para desfazer. Se a página não chegar ao fim com os dados novos
+   ('lousa.imp' = 2 na carga seguinte), load() devolve os antigos. */
+const BK_MAX = 12e6, BK_TXT = new Set(['name', 'text', 'w', 'n', 'ssUsed', 'cats']);   // só estes podem ter < > " ' & (a tela os escapa)
+function bkFile(share){ const {dev, ...d} = S, txt = JSON.stringify({app:'lousa', tipo:'copia', v:1, em: new Date().toISOString(), dados: d}), a = new Date(), z = n => String(n).padStart(2, '0');
+  return new File([txt], `lousa-copia-${a.getFullYear()}-${z(a.getMonth() + 1)}-${z(a.getDate())}.${share || 'json'}`, {type: share === 'txt' ? 'text/plain' : 'application/json'}); }
+/* que arquivo este navegador aceita mandar para outro app (nem todo mundo aceita .json) */
+const bkShare = (() => { let r; return () => { if (r !== undefined) return r; r = ''; try{ if (navigator.canShare) for (const [x, t] of [['json', 'application/json'], ['txt', 'text/plain']]) if (navigator.canShare({files: [new File(['{}'], 'a.' + x, {type: t})]})){ r = x; break; } }catch(_){} return r; }; })();
+const bkMark = () => { S.g.bkAt = Date.now(); save(); if (win === 'settings') syncSheet(); };
+const bkDay = t => new Date(t).toLocaleDateString('pt-BR');
+/* o navegador prometeu não apagar os dados sozinho? null = não dá para saber. No Firefox o pedido abre uma pergunta, então só com toque */
+let bkSafe = null;
+const bkKeep = async ask => { try{ const s = navigator.storage; if (!s || !s.persisted) return; bkSafe = await s.persisted(); if (!bkSafe && ask && s.persist) bkSafe = await s.persist(); }catch(_){} if (win === 'settings') syncSheet(); };
+function bkAntes(){ try{ const o = JSON.parse(localStorage.getItem('lousa.antes') || 'null'); return o && o.s ? o : null; }catch(_){ return null; } }
+function bkHTML(){
+  const old = bkAntes();
+  return `<div class="sec bk-sec"><div class="sec-t">Cópia dos dados</div>${fsub('Tudo fica guardado só neste navegador: quem limpa os dados dele perde. A cópia é um arquivo com jogadores, temas, ajustes, regras, predefinições e senhas banidas.')}
+    <div class="bk-bs"><button class="nbtn pri press bk-w" data-bk="save">${svg('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', 2.2)}Salvar cópia</button>${bkShare() ? `<button class="nbtn press" data-bk="share">${svg('<path d="M12 15V4M7.5 8 12 3.5 16.5 8M6 12v8h12v-8"/>', 2)}Enviar</button>` : ''}<button class="nbtn press ${bkShare() ? '' : 'bk-w'}" data-bk="load">${svg('<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4M4 4v4.5h4.5"/>', 2)}Recuperar</button></div>
+    <div class="f-row"><span class="f-lb">Última cópia</span><span class="f-val">${S.g.bkAt ? bkDay(S.g.bkAt) : 'nenhuma'}</span></div>
+    ${bkSafe == null ? '' : `<div class="f-row"><span class="f-lb">Proteger da limpeza automática</span>${bkSafe ? '<span class="f-val">protegido</span>' : '<button class="nbtn press" data-bk="keep">Proteger</button>'}</div>${fsub(bkSafe ? 'O navegador não apaga os dados sozinho por falta de espaço. Limpar os dados à mão, ou com um app de limpeza, ainda apaga.' : 'Pede ao navegador para não apagar os dados sozinho por falta de espaço.')}`}
+    ${old ? `<div class="f-row"><span class="f-lb">Dados de antes da recuperação</span><button class="nbtn press" data-bk="undo">Voltar</button></div>` : ''}</div>`;
+}
+/* deixa passar só o que tem a forma esperada: o arquivo pode vir de qualquer lugar */
+function bkClean(v, k, n = 0){
+  if (typeof v === 'string') return BK_TXT.has(k) || !/[<>"'&`]/.test(v) ? v : undefined;
+  if (v === null || typeof v === 'boolean' || typeof v === 'number') return v;
+  if (typeof v !== 'object' || n > 12) return undefined;
+  if (Array.isArray(v)) return v.map(x => bkClean(x, k, n + 1)).filter(x => x !== undefined);
+  const o = {}; for (const q of Object.keys(v)){ if (q === '__proto__' || /[<>"'&`]/.test(q)) continue; const x = bkClean(v[q], q, n + 1); if (x !== undefined) o[q] = x; } return o;
+}
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+/* tira de o o que não é do mesmo tipo que o valor de fábrica */
+function bkLike(o, d){ for (const k in d) if (k in o && d[k] != null && (typeof o[k] !== typeof d[k] || Array.isArray(o[k]) !== Array.isArray(d[k]) || o[k] === null)) delete o[k]; return o; }
+function bkRules(m, v){
+  if (!isObj(v) || !isObj(v.cfg)) return null; bkLike(v.cfg, pdDef(m)); const strs = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+  if (m === 'senha'){ for (const k of Object.keys(v.cfg)) if (k !== 'preset' && k !== 'cats'){ const x = ssCfgOk(k, v.cfg[k]); if (x === undefined) delete v.cfg[k]; else v.cfg[k] = x; } if ('cids' in v) v.cids = strs(v.cids); }
+  if (m === 'fluxo') v.g = isObj(v.g) ? bkLike(v.g, PD_G) : {};
+  return v;
+}
+function bkRead(txt){
+  let j; try{ j = JSON.parse(txt); }catch(_){ return null; }
+  if (!isObj(j) || j.app !== 'lousa' || !isObj(j.dados)) return null;
+  const d = bkClean(j.dados); if (!Array.isArray(d.profiles) || !(d.profiles = d.profiles.filter(isObj)).length) return null;
+  const base = newProfile('', ACCENTS[0]);
+  d.profiles.forEach(p => { bkLike(p, base); if (!p.id) p.id = uid(); p.name = String(p.name || '').slice(0, 16); if (!/^#[0-9a-f]{6}$/i.test(p.accent || '')) p.accent = ACCENTS[0]; if (p.icon && !ICONS[p.icon]) p.icon = null;
+    if (p.strokes) p.strokes = p.strokes.filter(s => isObj(s) && Array.isArray(s.p)); if (p.grad && !(Array.isArray(p.grad.stops) && p.grad.stops.length > 1)) delete p.grad; if ('tc' in p && !isObj(p.tc)) delete p.tc; });
+  const g = d.g = bkLike(isObj(d.g) ? d.g : {}, Object.assign({modes:{}, pres:{}, pdc:{}, ssBan:[], ssSack:[], ssUsed:[], ssNames:[], tvc:{}, lab:{}}, PD_G, load0().g));
+  if (g.modes) for (const m of Object.keys(g.modes)){ const v = pdDef(m) && bkRules(m, g.modes[m]); if (!v || m === 'stop' && !(Array.isArray(v.out) && Array.isArray(v.cats) && v.cats.every(c => isObj(c) && typeof c.id === 'string' && typeof c.name === 'string'))) delete g.modes[m]; }
+  if (g.pres) for (const m of Object.keys(g.pres)){ if (!pdDef(m) || !Array.isArray(g.pres[m])){ delete g.pres[m]; continue; }
+    g.pres[m] = g.pres[m].filter(p => isObj(p) && typeof p.id === 'string' && typeof p.n === 'string' && bkRules(m, p.v)); if (m === 'stop') g.pres[m].forEach(p => ['out', 'cats'].forEach(k => { p.v[k] = Array.isArray(p.v[k]) ? p.v[k].filter(x => typeof x === 'string') : []; })); }
+  for (const k of ['ssBan', 'ssSack']) if (g[k]) g[k] = g[k].filter(x => isObj(x) && typeof x.w === 'string'); if (g.ssUsed) g.ssUsed = g.ssUsed.filter(x => typeof x === 'string'); if (g.ssNames) g.ssNames = g.ssNames.filter(isObj);
+  if (isObj(d.ui)) bkLike(d.ui, defUI()); else delete d.ui;
+  return {d, em: Date.parse(j.em) || 0};
+}
+/* troca os dados deste aparelho e recarrega; no meio de um erro, nada muda */
+function bkSwap(txt, keep){
+  const cur = JSON.stringify(S);
+  try{ if (keep) localStorage.setItem('lousa.antes', JSON.stringify({at: Date.now(), s: cur})); localStorage.setItem(KEY, txt); if (keep) localStorage.setItem('lousa.imp', '1'); else localStorage.removeItem('lousa.antes'); }
+  catch(_){ try{ localStorage.removeItem('lousa.antes'); localStorage.removeItem('lousa.imp'); localStorage.setItem(KEY, cur); }catch(_){} toast('Não há espaço no navegador para recuperar'); return; }
+  saveOff = true; clearTimeout(saveT); location.reload();
+}
+async function bkPick(f){
+  let r = null; try{ if (f.size <= BK_MAX) r = bkRead(await f.text()); }catch(_){}
+  if (!r){ toast('Este arquivo não é uma cópia da Lousa'); return; }
+  if (NET.role) return;
+  const g = r.d.g, P2 = (n, a, b) => `${n} ${n === 1 ? a : b}`, np = Object.values(g.pres || {}).reduce((s, l) => s + l.length, 0), nb = (g.ssBan || []).length;
+  confirmBox({title:'Recuperar esta cópia?', text:`${r.em ? `Feita em ${bkDay(r.em)}. ` : ''}Tem ${P2(r.d.profiles.length, 'jogador', 'jogadores')}, ${P2(np, 'predefinição', 'predefinições')} e ${P2(nb, 'senha banida', 'senhas banidas')}. Ela entra no lugar do que está neste aparelho. Dá para voltar atrás nos Ajustes.`, ok:'Recuperar', no:'Cancelar',
+    onOk: () => { r.d.dev = S.dev; bkSwap(JSON.stringify(r.d), true); }});
+}
+function bkAct(a){
+  if (a === 'save'){ const f = bkFile(), u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); bkMark(); toast('Cópia salva nos downloads'); }
+  else if (a === 'share') navigator.share({files: [bkFile(bkShare())]}).then(bkMark, e => { if (e && e.name !== 'AbortError') toast('Não deu para enviar. Use Salvar cópia'); });
+  else if (a === 'keep') bkKeep(true).then(() => { if (!bkSafe) toast('O navegador não aceitou. Guarde uma cópia'); });
+  else if (NET.role) toast('Saia da sala para mexer nos dados');
+  else if (a === 'load'){ const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,.txt,application/json,text/plain'; i.id = 'bkIn'; i.hidden = true; const o = $('#bkIn'); if (o) o.remove(); document.body.append(i); i.onchange = () => { const f = i.files[0]; i.remove(); if (f) bkPick(f); }; i.click(); }
+  else if (a === 'undo'){ const o = bkAntes(); if (o) confirmBox({title:'Voltar aos dados de antes?', text:`Volta tudo ao que era em ${bkDay(o.at)}, antes de recuperar a cópia. O que mudou depois se perde.`, ok:'Voltar', no:'Cancelar', warn:true, onOk: () => bkSwap(o.s, false)}); }
 }
 
 /* ---------- ações (só o anfitrião executa) ---------- */
@@ -4067,6 +4302,19 @@ function cxIcon(name){ const v = CX_IC[name] || ''; const vb = Array.isArray(v) 
 const cxChip = (k, sz) => `<span class="cxp${sz ? ' cxp-' + sz : ''}" style="--c:var(--x${k})"><i class="cxp-i">${cxIcon(cxFace(k)[0])}</i><b class="cxp-b">${esc(cxWord(k))}</b><em class="cxsh">${CX_COL[k].sh}</em></span>`;
 const cxPairLbl = pi => CX_PAIRS[pi].map(cxWord).join(' + ');
 const cxKey = t => coreT(t);
+/* "já usada": o que a própria pessoa escreveu e valeu (o histórico plog). same = escrita igual, anula na hora. Se só o plural, o acento
+   ou o artigo mudou, ou se a mesa já juntou esta palavra com a dela (x.j), quem decide é o anfitrião (st 'ask'), antes de qualquer carimbo */
+const cxEx = t => String(t || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function cxPast(id, t){
+  const k = cxKey(t); let hit = null; if (!k) return null;
+  for (const e of (G.plog || [])) for (const x of (e.it[id] || [])){
+    if (!x.a || x.k === 'x') continue;
+    if (cxKey(x.a) !== k){ if (x.j && x.j.some(w => cxKey(w) === k) && !hit) hit = {t: x.a, l: x.q, r: e.r, same: false, j: true}; continue; }
+    if (cxEx(x.a) === cxEx(t)) return {t: x.a, l: x.q, r: e.r, same: true};
+    if (!hit || hit.j) hit = {t: x.a, l: x.q, r: e.r, same: false};
+  }
+  return hit;
+}
 const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
 const cxSnd = f => { if (!S.g.mute && ac()) try{ f(); }catch(_){} };
 // duração do efeito de match (o host espera isso antes de seguir): Encontro ou Leque de cartas
@@ -4119,7 +4367,7 @@ function cxAct(from, a, host){
   const c = G;
   if (a.t === 'cfg' && host && (c.phase === 'setup' || a.k === 'time')){ c.cfg[a.k] = a.v; }
   else if (a.t === 'start' && host && c.phase === 'setup'){
-    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.used = {}; c.mates = {}; c.best = null; c.cst = {}; c.big = null; c.table = 0; c.plog = [];
+    saveModeRules(); c.round = 0; c.totals = {}; c.stars = {}; c.mates = {}; c.best = null; c.cst = {}; c.big = null; c.table = 0; c.plog = [];
     c.base = [0, 1, 2, 3, 4].map(() => c.cfg.set === 'a' ? 0 : c.cfg.set === 'b' ? 1 : Math.random() * 2 | 0);
     cxNewRound();
   }
@@ -4134,6 +4382,7 @@ function cxAct(from, a, host){
   else if (a.t === 'end' && host && c.phase === 'write'){ cxCollect(); return; }
   else if (a.t === 'rev' && c.phase === 'reveal' && !c.cur && !c.pend && (host || c.ord[c.ri] === from)){ cxReveal(); return; }
   else if (a.t === 'vote' && c.phase === 'reveal' && c.cur && c.cur.st === 'vote' && from !== c.cur.id){ cxVote(from, a.v); return; }
+  else if (a.t === 'same' && host && c.phase === 'reveal' && c.cur && c.cur.st === 'ask'){ if (a.v) cxDeny(c.cur.ask.why); else { c.cur.ask = null; c.cur.nw = (c.cur.nw || 0) + 1; cxJudge(); } return; }
   else if (a.t === 'join' && host && c.phase === 'reveal' && c.cur && c.cur.st === 'vote' && c.groups[a.gi]){ cxJoin(+a.gi); return; }
   else if (a.t === 'set' && host && c.phase === 'reveal' && c.groups[a.gi]){ c.groups[a.gi].bad = !!a.bad; c.groups[a.gi].why = ''; }
   else if (a.t === 'merge' && host && c.phase === 'reveal' && !c.cur){
@@ -4203,9 +4452,21 @@ function cxReveal(){
 }
 function cxAfterFlip(){
   const c = G, cur = c.cur; if (!cur || cur.st !== 'flip') return;
-  const gi = c.groups.findIndex(g => (g.keys || [g.key]).includes(cur.key));
-  if (c.cfg.rep === 'once' && (c.used[cur.id] || []).includes(cur.key)){ Object.assign(cur, {st:'verdict', ok:false, why:'used', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); return; }
-  if (gi >= 0 && c.groups[gi].bad){ Object.assign(cur, {st:'verdict', ok:false, why:'rej', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); return; }
+  cxJudge();
+}
+const cxDeny = why => { Object.assign(G.cur, {st:'verdict', ok:false, why, at:Date.now()}); gPush(); cxTimer(2000, cxCommit); };
+/* repetida, recusada, igual a outra ou votação. Na dúvida (escrita diferente) pergunta ao anfitrião; "É outra" (nw) segue adiante */
+function cxJudge(){
+  const c = G, cur = c.cur, ask = o => { Object.assign(cur, {st:'ask', ask:o, at:Date.now()}); gPush(); };
+  const w = c.cfg.rep === 'once' && !cur.nw ? cxPast(cur.id, cur.t) : null;
+  if (w){ if (w.same) cxDeny('used'); else ask({why:'used', t:w.t, l:w.l, r:w.r, j: !!w.j}); return; }
+  // a que caiu por ser repetida do autor dela não derruba a de outra pessoa
+  const has = g => (g.keys || [g.key]).includes(cur.key), gi = c.groups.findIndex(g => !g.bad && has(g)), rej = gi < 0 && c.groups.find(g => g.bad && g.why !== 'used' && has(g));
+  if (rej){
+    const ts = rej.who.map(id => String((c.ans[id] || [])[c.pi] || rej.t));
+    if (ts.some(t => cxEx(t) === cxEx(cur.t))){ cxDeny('rej'); return; }
+    if (cur.nr !== rej.id){ cur.nr = rej.id; ask({why:'rej', t: ts.find(t => cxKey(t) === cur.key) || rej.t}); return; }
+  }
   if (gi >= 0){ Object.assign(cur, {st:'match', gi, at:Date.now()}); gPush(); cxTimer(cxMatchMs(c.groups[gi].who.length + 1), cxCommit); return; }
   Object.assign(cur, {st:'vote', yes: c.cfg.vote === 'live' ? [cur.id] : [], no:[], at:Date.now()});
   if (c.cfg.vote === 'contest'){ cur.dl = Date.now() + 5000; cxTimer(5000, () => cxDecide(true)); }
@@ -4240,8 +4501,10 @@ function cxClosePair(){
   // histórico para o resumo de cada jogador: o que escreveu em cada par e quanto valeu
   const lg = plogRound(c.round, `Rodada ${c.round}`), lbl = cxPairLbl(c.pi);
   c.order.forEach(id => { if (!c.ord.includes(id)) plogAdd(lg, id, {q: lbl, a:'', k:'x', p:0, n:'em branco'}); });
-  for (const g of c.groups){ const m = !g.bad && g.who.length > 1;
-    g.who.forEach(id => plogAdd(lg, id, {q: lbl, a: String((c.ans[id] || [])[c.pi] || g.t).trim(), k: g.bad ? 'x' : m ? 'm' : 'ok', p: g.bad ? 0 : m ? 2 : 1,
+  for (const g of c.groups){ const m = !g.bad && g.who.length > 1, wr = id => String((c.ans[id] || [])[c.pi] || g.t).trim();
+    // j: palavras diferentes que a mesa juntou com a desta pessoa
+    const jn = id => { const o = [...new Set(g.who.map(wr).filter(t => cxKey(t) !== cxKey(wr(id))))]; return m && o.length ? {j: o} : {}; };
+    g.who.forEach(id => plogAdd(lg, id, {...jn(id), q: lbl, a: wr(id), k: g.bad ? 'x' : m ? 'm' : 'ok', p: g.bad ? 0 : m ? 2 : 1,
       n: g.bad ? (g.why === 'used' ? 'já usada' : g.why === 'rej' ? 'recusada' : 'não valeu') : m ? 'match com ' + nameList(g.who.filter(x => x !== id)) : ''})); }
   c.order.forEach(id => { if (!c.ord.includes(id)) cxSt(id).blank++; });
   for (const g of c.groups){
@@ -4250,7 +4513,7 @@ function cxClosePair(){
     g.who.forEach(id => { const st = cxSt(id); if (m) st.m++; else st.solo++; if (g.t.length > st.long.length) st.long = g.t; });
     if (m && (!c.big || g.who.length > c.big.who.length)) c.big = {who: g.who.slice(), t: g.t, lbl: cxPairLbl(c.pi), r: c.round};
     if (m && c.ord.length >= 3 && g.who.length === c.ord.length) c.table = (c.table || 0) + 1;
-    g.who.forEach(id => { c.rt[id] = (c.rt[id] || 0) + (m ? 2 : 1); if (m) c.rs[id] = (c.rs[id] || 0) + 1; ((c.used[id] || (c.used[id] = []))).push(...(g.keys || [g.key])); });
+    g.who.forEach(id => { c.rt[id] = (c.rt[id] || 0) + (m ? 2 : 1); if (m) c.rs[id] = (c.rs[id] || 0) + 1; });
     if (m) for (let i = 0; i < g.who.length; i++) for (let j = i + 1; j < g.who.length; j++){ const k = [g.who[i], g.who[j]].sort().join('|'); c.mates[k] = (c.mates[k] || 0) + 1; }
     if (!m && c.ord.length >= 3 && (!c.best || Math.random() < .3)) c.best = {id: g.who[0], t: g.t, pi: c.pi, r: c.round, lbl: cxPairLbl(c.pi)};
   }
@@ -4279,7 +4542,7 @@ function conHTML(){
   if (c.phase === 'setup'){
     const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc cxh">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
     if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span></div>`;
-    return `${cxHead('Conexões', 'preparação')}<div class="mb">
+    return `${cxHead('Conexões', 'preparação')}${pdBar()}<div class="mb">
       <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b> de conceitos. Para cada par, escreva algo que ligue os dois. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p><button class="cxhelp-b press${S.g.cxHelp ? ' on' : ''}" data-cx="help" aria-expanded="${!!S.g.cxHelp}">${S.g.cxHelp ? 'Esconder explicações' : 'Como funciona cada opção'}<i>›</i></button></div>
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
@@ -4507,13 +4770,16 @@ function cxReel(k, delay, dur){
 }
 
 /* ---------- escrever ---------- */
-const cxPrev = () => (G.cfg.rep === 'once' ? (G.used || {})[myId()] || [] : []);
+// devolve [onde, escrita igual, o que tinha escrito]
 function cxDup(i, v){
-  const t = cxKey(v); if (!t || G.cfg.rep !== 'once') return '';
-  if (cxPrev().includes(t)) return 'numa rodada anterior';
-  const j = MV.cxa.findIndex((x, n) => n !== i && cxKey(x) === t); return j >= 0 ? `em ${cxPairLbl(j)}` : '';
+  const t = cxKey(v); if (!t || G.cfg.rep !== 'once') return null;
+  const w = cxPast(myId(), v), j = MV.cxa.findIndex((x, n) => n !== i && cxKey(x) === t);
+  if (w && (w.same || j < 0)) return ['numa rodada anterior', w.same, w.t, w.j];
+  return j >= 0 ? [`em ${cxPairLbl(j)}`, cxEx(MV.cxa[j]) === cxEx(v), MV.cxa[j].trim()] : null;
 }
-function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); const was = w.classList.contains('on'); w.classList.toggle('on', !!d); if (d) w.innerHTML = `<span class="cxwl">${esc(`Você já usou “${v.trim()}” ${d}. Pela regra, cada conexão vale uma vez por partida.`)}</span><span class="cxws">${esc(`Já usada ${d}`)}</span>`;
+function cxWarn(box, i, v){ const w = box && box.querySelector('.cxwarn'); if (!w) return; const d = cxDup(i, v); const was = w.classList.contains('on'); w.classList.toggle('on', !!d);
+  if (d) w.innerHTML = d[1] ? `<span class="cxwl">${esc(`Você já usou “${v.trim()}” ${d[0]}. Pela regra, cada conexão vale uma vez por partida.`)}</span><span class="cxws">${esc(`Já usada ${d[0]}`)}</span>`
+    : `<span class="cxwl">${esc(`${d[3] ? 'A mesa juntou' : 'Parecida'} com “${d[2]}”, que você usou ${d[0]}. O anfitrião decide se é a mesma.`)}</span><span class="cxws">${esc(`${d[3] ? 'Juntada' : 'Parecida'} com “${d[2]}”`)}</span>`;
   if (was !== !!d && box.id === 'cxCard') cxFit(); }
 function cxWriteSync(){
   const filled = MV.cxa.filter(x => x.trim()).length, f = $('#cxFill'); if (f) f.textContent = `${filled}/10 conexões`;
@@ -4699,7 +4965,7 @@ function cxRvSync(){
   // celular baixo: com o par fechado o palco encolhe e sobra lista para o anfitrião corrigir
   if (!TV.on && NET.role === 'host'){ const l = $('#cxList'), on = !cur && c.pend; if (!on) stage.classList.remove('pg-cx'); else if (l.clientHeight < 190) stage.classList.add('pg-cx'); }
   const n = c.groups.length; $('#cxCnt').textContent = n ? `${n} ${n === 1 ? 'resposta' : 'respostas'}` : '';
-  const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : c.pend ? 'par fechado' : 'revelação';
+  const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : cur && cur.st === 'ask' ? 'dúvida' : c.pend ? 'par fechado' : 'revelação';
   if (cur){
     if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200 + netSlack()); }
     if (R.st !== cur.st){ const fresh = cxNow() - cur.at < 1500 + netSlack(); R.st = cur.st;
@@ -4729,8 +4995,10 @@ function cxOrdPaint(){
 }
 function cxTallyPaint(){
   const t = $('#cxTally'), cur = G.cur; if (!t) return;
-  const v = cur && cur.st === 'vote' ? cur : null; t.classList.toggle('on', !!v); if (!v) return;
-  if (!t.querySelector('.cxtb')) t.innerHTML = '<div class="cxtb"><i class="cxtb-i y"></i><i class="cxtb-i n"></i></div><span class="cxtt"></span>';
+  const v = cur && cur.st === 'vote' ? cur : null, q = cur && cur.st === 'ask' ? cur.ask : null; t.classList.toggle('on', !!(v || q));
+  if (q) setHTML(t, `<span class="cxask-q${q.t.length > 16 ? ' long' : ''}">É a mesma que <span class="cxask-w">“${esc(q.t)}”</span>?</span><span class="cxask-s">${q.why === 'used' ? `${q.j ? 'a mesa juntou as duas' : cur.id === myId() ? 'você já usou' : 'já usada'}${G.cfg.rounds > 1 ? ` na rodada ${q.r}` : ''}, em ${esc(q.l)}` : 'recusada agora, neste par'}</span>`);
+  if (!v) return;
+  if (!t.querySelector('.cxtb')) t._h = '', t.innerHTML = '<div class="cxtb"><i class="cxtb-i y"></i><i class="cxtb-i n"></i></div><span class="cxtt"></span>';
   const ids = gPlayers().map(p => p.id), N = ids.length, y = v.yes.filter(x => ids.includes(x)).length, no = v.no.filter(x => ids.includes(x)).length;
   const contest = G.cfg.vote === 'contest', need = Math.ceil(N / 2), D = contest ? need : Math.max(1, N - (ids.includes(v.id) ? 1 : 0));
   t.querySelector('.y').style.width = contest ? '0' : (y / D * 100).toFixed(1) + '%';
@@ -4747,6 +5015,7 @@ function cxFootPaint(){
     else if (c.cfg.vote === 'contest') h = `<i class="cxbar" style="animation-duration:${Math.max(0, (cur.dl || 0) - cxNow())}ms"></i><span class="mwait">Vale se a maioria<br>não contestar</span>${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Contestar${n ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button>`;
     else h = `${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Não vale${n ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button><button class="cxvb yes press ${y ? 'on' : ''}" data-cxv="1">${ico('up', 2)} Vale${y ? `<i class="cxvk">${ico('ok', 3)}</i>` : ''}</button>`;
   }
+  else if (cur && cur.st === 'ask') h = host ? `<button class="cxvb no press" data-cx="same">É a mesma</button><button class="cxvb yes press" data-cx="other">É outra</button>` : '<span class="mwait">O anfitrião decide<br>se é repetida</span>';
   else if (cur) h = `<span class="mwait">${cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : `${cur.id === me ? 'Sua resposta' : 'Resposta de ' + nm(cur.id)}…`}</span>`;
   else if (c.pend) h = host ? `<span class="mwait cxl">Toque ou arraste para corrigir</span><button class="nbtn pri press" data-cx="nextpair">${c.pi >= 9 ? 'Ver placar' : 'Próximo par'}</button>` : `<span class="mwait">O anfitrião confere e segue</span>`;
   else { const id = c.ord[c.ri];
@@ -5132,7 +5401,7 @@ function cxClick(e){
   if (k === 'end'){ const a = document.activeElement; if (a && a.blur) a.blur(); act({t:'end'}); return true; }
   if (k === 'join'){ pgTake('c'); return true; }
   if (k === 'adjt'){ MV.cxadj = !MV.cxadj; renderMode(); return true; }
-  const map = {start:{t:'start'}, rollall:{t:'roll'}, rr:{t:'roll', k: +d.k}, go:{t:'go'}, rev:{t:'rev'}, nextpair:{t:'next'}, nextround:{t:'nextround'}, finish:{t:'finish'}, again:{t:'again'}};
+  const map = {start:{t:'start'}, rollall:{t:'roll'}, rr:{t:'roll', k: +d.k}, go:{t:'go'}, rev:{t:'rev'}, same:{t:'same', v:1}, other:{t:'same', v:0}, nextpair:{t:'next'}, nextround:{t:'nextround'}, finish:{t:'finish'}, again:{t:'again'}};
   if (map[k]){ act(map[k]); return true; }
   return false;
 }
@@ -5228,8 +5497,9 @@ function renderMode(){
   // fase nova do jogo sempre abre a tela do jogo, mesmo que ela tenha sido minimizada antes
   const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false;
     // no celular o jogo cobre Tema, Ajustes e Jogador: a janela fecha junto, em vez de ficar aberta e escondida atrás dele
-    if (win && win !== 'room' && win !== 'pv' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
+    if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
+  if (win === 'pd' && !pdOn()){ closeSheet(); return; }
   updateRoomUI();
   rsTimerSync();
   rsBoardSync();
@@ -5502,7 +5772,7 @@ function stopHTML(){
       <div class="mfoot">Categorias, letras e regras ficam salvas para a próxima partida.</div>
       ${host ? '<div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-m="reset">Voltar ao padrão</button></div>' : ''}`;
     }
-    return `${mHead('Adedonha', 'preparação')}<div class="mb">${tabs}${body}</div>
+    return `${mHead('Adedonha', 'preparação')}${pdBar()}<div class="mb">${tabs}${body}</div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="start">Sortear letra</button>` : `<span class="mwait">Combinem tudo; o anfitrião começa</span>`}</div>`;
   }
   if (G.phase === 'draw'){
@@ -6235,7 +6505,7 @@ function loungeSync(){
 function fluxoHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
   if (G.phase === 'setup' && !host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('fluxo')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
-  if (G.phase === 'setup') return `${mHead('Segue o Fluxo', 'preparação')}<div class="mb">
+  if (G.phase === 'setup') return `${mHead('Segue o Fluxo', 'preparação')}${pdBar()}<div class="mb">
     ${host ? '' : `<div class="mstate"><b>Preparando a partida</b><span>O anfitrião está escolhendo as regras. Quando ele tocar em Começar, escreva na lousa a resposta que você acha que a maioria vai dar.</span></div>`}
     <div class="mrules"><p>Alguém lê a pergunta da carta. Cada um escreve na lousa a resposta que acha que <b>a maioria</b> vai dar.</p>
     <p>Quem fugiu do fluxo pega peixe do cardume. Quando o cardume acaba, vence quem tiver <b>menos peixes</b>.</p></div>
@@ -6667,6 +6937,7 @@ modeEl.addEventListener('pointerdown', () => { modePtr = true; }, true);
 modeEl.addEventListener('click', e => {
   // correnteza andando: um toque pula para o resultado (e não aperta o que está escondido embaixo)
   if (FLX.on && !FLX.on.tv && !e.target.closest('[data-m="min"]')){ flxEnd(); return; }
+  { const b = e.target.closest('[data-pd]'); if (b){ pdClick(b); return; } }
   if (G && G.mode === 'con' && cxClick(e)) return;
   if (G && G.mode === 'rabisco' && rsClick(e)) return;
   if (G && G.mode === 'senha' && ssClick(e)) return;
@@ -7827,7 +8098,7 @@ function tvReact(id, e){
   const i = document.createElement('i'); i.className = 'tv-rx';
   const dur = 3 + Math.random();
   i.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${c};--dx:${Math.round((Math.random() - .5) * 160)}px;--rot:${Math.round((Math.random() - .5) * 40)}deg;--dur:${dur.toFixed(2)}s`;
-  i.innerHTML = `<span>${e}<em class="tv-rxn">${tvAv(id)}<b>${esc(r.name || 'Jogador')}</b></em></span>`;
+  i.innerHTML = `<span class="tv-rxw">${e}<em class="tv-rxn">${tvAv(id)}<b>${esc(r.name || 'Jogador')}</b></em></span>`;
   box.appendChild(i); setTimeout(() => i.remove(), dur * 1000 + 100);
   tvSnd('pop');
 }
@@ -8205,7 +8476,7 @@ function tvConReveal(){
   const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH, S = tvStage();
   const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
   const nx = (c.ord || [])[c.ri];
-  const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
+  const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'ask' ? 'É repetida?' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
   const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       <div class="tvcxt">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
       <div class="cxstage" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc" data-pgi="c"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
@@ -8227,7 +8498,7 @@ function tvCxPost(root){
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
   try{ cxRvSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
   const ls = p.querySelector('#cxList'); if (ls) ls.classList.toggle('many', false);
-  const sx = p.querySelector('#tvcxSt'); if (sx){ const cur = G.cur, nx = (G.ord || [])[G.ri]; setTx(sx, cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : G.pend ? 'Par fechado' : nx ? 'Vez de ' + gName(nx) : ''); }
+  const sx = p.querySelector('#tvcxSt'); if (sx){ const cur = G.cur, nx = (G.ord || [])[G.ri]; setTx(sx, cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'ask' ? 'É repetida?' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : G.pend ? 'Par fechado' : nx ? 'Vez de ' + gName(nx) : ''); }
 }
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
@@ -8658,6 +8929,7 @@ let backArmed = false;
 function armBack(){ if (backArmed) return; try{ history.pushState({lousa:1}, ''); backArmed = true; }catch(_){} }
 addEventListener('popstate', () => {
   backArmed = false;
+  if ($('#cfm.pd-dg')){ $('#cfm [data-c="no"]').click(); armBack(); return; }
   if (!moreMenu.hidden){ toggleMore(false); armBack(); return; }
   if (win){ sheetBack(); armBack(); return; }
   if (presenting){ exitPresent(); armBack(); return; }
@@ -9958,7 +10230,7 @@ function rsSetupHTML(){
   const host = NET.role === 'host', c = G.cfg, n = gPlayers().length, S = rsPages(Math.max(2, n), c.maxp), odd = n % 2 === 1;
   if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('rabisco')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
   const need = n * c.rounds, cardsLike = c.src === 'cards';
-  return `${mHead('Rabisco Sem Fio', 'preparação')}<div class="mb">
+  return `${mHead('Rabisco Sem Fio', 'preparação')}${pdBar()}<div class="mb">
     <div class="mrules"><p><b>Cada um fica com o próprio celular.</b> Os cadernos viajam pelo app, ninguém passa o aparelho adiante.</p>
     <p>Cada jogador tem uma <b>palavra secreta</b> e a desenha na lousa. O caderno segue para outro jogador, que vê só o desenho e <b>dá um palpite</b>; o próximo <b>desenha esse palpite</b>, e assim por diante até o caderno voltar ao dono.</p>
     <p>No fim, os cadernos são abertos um a um, em cartões, para ver como a palavra se transformou.</p></div>
@@ -11550,7 +11822,7 @@ function ssSetupHTML(){
   if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('senha')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
   const fit = ssBankFit(c), avail = fit ? fit.length : null, used = ssUsed().length, bag = c.src.includes('bag'), bagOnly = bag && c.src.length === 1;
   const est = ssEst();
-  return `${mHead('Super Senha', 'preparação')}<div class="mb ss-setup">
+  return `${mHead('Super Senha', 'preparação')}${pdBar()}<div class="mb ss-setup">
     <div class="mgt">Jogo</div><div class="ss-gpick">${[['nt', 'Carta na Testa', 'card', 'Uma senha por vez, até o tempo acabar'], ['lr', 'Rajada', 'list', 'Uma lista fixa por vez; pular só gira dentro dela']].map(([v, n, ic, d]) => `<button class="ss-gp press" data-ss="mode" data-v="${v}" aria-pressed="${c.mode === v}"><i>${ssI(ic, 2)}</i><b>${n}</b><small>${d}</small></button>`).join('')}</div>
     <div class="mgt">Regras prontas</div><div class="ss-presets">${ssPresets(c.mode).map(([k, n, ic, col, d]) => `<button class="ss-pset press" data-ss="preset" data-v="${k}" aria-pressed="${c.preset === k}" style="--pc:${col}"><span class="ss-pi"><i>${ssI(ic, 2.1)}</i>${n}</span><small>${d}</small></button>`).join('')}</div>
     ${ssSec('Jogadores', ssPlayersBox())}
@@ -12572,7 +12844,7 @@ function devHTML(){
 const LAB_SC = {
   stop: [['letter', 'Sortear letra'], ['adstop', 'STOP!'], ['advote', 'Votação'], ['adok', 'Vale'], ['adno', 'Não vale'], ['adsame', 'Respostas iguais'], ['adbon', 'Bônus'], ['adzero', 'Já usada'], ['adsum', 'Placar da rodada'], ['stopend', 'Fim de jogo']],
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim de jogo']],
-  con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
+  con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim de jogo']],
   senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
 };
@@ -12689,7 +12961,7 @@ async function cxLab(what, W){
   Object.assign(G.cfg, {rev:'tap', mfx: L.fx});
   const me = what === 'match' ? o[n - 1] : o[1];
   o.forEach((id, i) => { G.ans[id] = Array(10).fill((what === 'match' ? i < n : id === me) ? 'Avião' : words[i % words.length]); }); MV.cxa = G.ans[myId()];
-  Object.assign(G, {used:{}, pi: (G.pi + 1) % 10, ord: o.slice(), ri: o.indexOf(me), cur:null, pend:false, groups:[]});
+  Object.assign(G, {pi: (G.pi + 1) % 10, ord: o.slice(), ri: o.indexOf(me), cur:null, pend:false, groups:[]});
   if (what === 'end'){
     o.forEach((id, i) => { G.totals[id] = [14, 11, 9, 7, 5, 4, 3, 2][i] || 1; G.stars[id] = [3, 2, 2, 1, 0][i] || 0; Object.assign(cxSt(id), {m:[4, 3, 3, 1, 0][i] || 0, solo:[5, 6, 2, 3, 4][i] || 1, bad:[1, 0, 3, 1, 2][i] || 0, blank:[0, 2, 0, 4, 1][i] || 0, vy:[6, 8, 2, 9, 3][i] || 1, vn:[2, 1, 7, 0, 3][i] || 0, fast:[1, 0, 0, 1, 0][i] || 0, long:['Avião', 'Batata frita com cheddar', 'Elfo', 'Mar', 'Sol'][i] || 'Lua'}); });
     G.mates[[o[0], o[1]].sort().join('|')] = 3; G.big = {who:o.slice(0, 3), t:'Gandalf', lbl:'Mago + Personagem', r:1}; G.table = 1; G.best = {id:o[Math.min(2, P - 1)], t:'Vassoura voadora', lbl:'Mago + Viagem', r:1};
@@ -12701,8 +12973,11 @@ async function cxLab(what, W){
     G.groups = [grp('Avião', o.slice(0, n)), ...o.slice(n).map((id, i) => grp(words[n + i], [id], i === 1))]; gPush(); await W(200); labUp(); act({t:'next'}); return;
   }
   if (what === 'match') G.groups = [grp('Avião', o.slice(0, n - 1))];
-  G.cur = {id: me, t:'Avião', key: cxKey('Avião'), st:'flip', at: Date.now(), n: ++G.curN}; gPush(); labUp();
+  const tx = what === 'dupe' ? 'Aviões' : 'Avião';
+  if (what === 'dupe'){ G.cfg.rep = 'once'; G.ans[me][G.pi] = tx; G.plog = []; plogAdd(plogRound(1, 'Rodada 1'), me, {q: cxPairLbl((G.pi + 9) % 10), a:'Avião', k:'ok', p:1, n:''}); }
+  G.cur = {id: me, t: tx, key: cxKey(tx), st:'flip', at: Date.now(), n: ++G.curN}; gPush(); labUp();
   await W(950); hostClear(cxT);
+  if (what === 'dupe'){ cxJudge(); return; }
   if (what === 'match'){ Object.assign(G.cur, {st:'match', gi:0, at:Date.now()}); gPush(); cxTimer(cxMatchMs(n), cxCommit); }
   else if (what === 'vote'){ Object.assign(G.cur, {st:'vote', yes:[me], no:[], at:Date.now()}); gPush(); }
   else { Object.assign(G.cur, {st:'verdict', ok: what === 'ok', at:Date.now()}); gPush(); cxTimer(2000, cxCommit); }
@@ -12946,6 +13221,12 @@ if (!TV.on && (P().text.trim() || P().strokes.length) && !localStorage.getItem('
 })();
 cmPoly();
 if (TV.on) tvBoot();
+// os dados de uma cópia recuperada chegaram até aqui sem erro
+if (!TV.on){
+  try{ if (localStorage.getItem('lousa.imp') === '2'){ localStorage.removeItem('lousa.imp'); setTimeout(() => toast('Cópia recuperada'), 1000); } }catch(_){}
+  if (bkBad) setTimeout(() => toast('A cópia tinha um problema; seus dados voltaram'), 1000);
+  bkKeep(!/firefox|fxios/i.test(navigator.userAgent));
+}
 // gancho só para testes automatizados no arquivo local
 if (location.protocol === 'file:') window.__ev = src => eval(src);
 // no site (https), guarda o app para abrir sem internet

@@ -29,6 +29,12 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Resumo do jogador (v153)**: altura fixa (a da Sala quando aberto por ela, `body.pvroom`); `.pv-top` é a fila presa no topo e `.pv-b` o corpo. Trocar de jogador passa por `pvSwap`, que troca só o corpo: nunca redesenhe a janela inteira (a fila perderia a rolagem). A saída é animada em `sheetBack` (`pvOut`); quem fecha pelo app cancela com `pvOutStop`.
 - **Ações destrutivas** (recomeçar, trocar de jogo, encerrar) pedem confirmação com `confirmBox({title, text, ok, no, warn, onOk})`. Nada de "toque duas vezes".
 
+## Conexões: repetida, recusada ou parecida
+
+- "Já usada" sai de `cxPast(id, texto)`, que lê o histórico (`G.plog`): conta o que a própria pessoa escreveu e valeu. A palavra que a mesa juntou com a dela (`x.j`) nunca anula sozinha: pergunta.
+- **Só a mesma escrita é anulada na hora** (`cxEx`). Se muda o plural, o acento ou o artigo, ou se a mesa já juntou as duas, `cxJudge` para em `cur.st = 'ask'` e o anfitrião escolhe "É a mesma" ou "É outra" (`{t:'same', v}`) antes de qualquer carimbo. Vale também para a resposta recusada no mesmo par. A repetida de uma pessoa não derruba a de outra.
+- Teste: `node tests/con-repetida.js`. No laboratório: "Palavra parecida".
+
 ## Rabisco Sem Fio (modo `rabisco`)
 
 - Código em `app.js` no bloco "Rabisco Sem Fio" (`rsAct`, `rsHTML`, `tvRabiscoScene`, `rsBotThink`). Fases: `setup → bag (só saco preto) → deal → step → reveal → recap → end`.
@@ -116,6 +122,16 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Efeitos moram fora do que é redesenhado**: camada `.adx-ov` no `body` (medidas de `getBoundingClientRect`, `K` = ampliação da TV). Sons sempre por `flxSnd` (na TV só com o som ligado).
 - **Telão**: o palco da votação é um nó só durante a categoria (`data-k="stg"`); a troca de resposta acontece dentro dele, em `tvStopPost`. Não anime o `transform` de `.tvst-pal` (é ele que guarda a ampliação).
 - Atualização de pedaço (`data-r`) na Adedonha usa `morphEl`: tirar e devolver o nó à página reinicia as animações de CSS.
+
+## Predefinições (`pd-`) e cópia dos dados (`bk-`)
+
+- **Predefinição** = regras de um jogo com um nome, em `S.g.pres[modo]` (`{id, n, v}`), no aparelho do anfitrião; `S.g.pdc[modo]` é a em uso. As regras da última partida continuam à parte (`S.g.modes`, `saveModeRules`).
+- `pdBar()` vem logo depois do cabeçalho na preparação de cada jogo; a lista é a folha do app (`win = 'pd'`). `pdSnap` lê as regras da tela, `pdApply` põe, `pdKey` compara ("alterada"), `pdSum` resume numa linha.
+- **Ajuste novo de um jogo**: ponha em `G.cfg` com valor de fábrica no `*_DEF` do modo (`STOP_DEF`, `CX_DEF`, `RS_DEF`, `SS_DEF`) e ele entra sozinho. Regra que mora fora de `G.cfg` precisa entrar em `pdSnap`, `pdApply` e `pdKey` (como `PD_G`, do Segue o Fluxo). Jogo novo: um ramo em `pdDef` e em `pdSum`. Som e visual do tempo são do aparelho e ficam de fora.
+- **Cópia dos dados** (Ajustes): o arquivo é o `S` inteiro, sem `S.dev` (a identidade do aparelho). Dado novo que deve sobreviver mora em `S`, nunca numa chave solta do `localStorage`. O arquivo pode vir de qualquer lugar: `bkRead` confere tipos e barra código; texto livre novo que possa ter aspas ou `&` entra em `BK_TXT` e é sempre escrito com `esc()`.
+- Recuperar grava, guarda o de antes em `lousa.antes` e recarrega. Se a página não chega ao fim (`lousa.imp`), `load()` devolve os dados antigos.
+- `navigator.storage.persist()`: no Firefox abre uma pergunta, então só com toque; nos outros é pedido ao abrir.
+- `node tests/predefinicoes.js` (`CEL`, `SCH`) falha com BARRA, SALVA, IGUAL, APLICA, DESFAZ, NOME, APAGA, VOLTAR, CORTA, COPIA, ERRADO e GUARDA.
 
 ## Pegar e soltar: juntar, separar e mover (`pg-`)
 
@@ -217,6 +233,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.
   - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
+  - `con-repetida.js`: quando uma conexão conta como repetida; falha com JUNTA, EXATA, DUVIDA, OUTRO, AVISO, PALAVRA e CORTA.
   - `con-pontos.js`: moedas e pontos do Conexões inteiros, com 2 e 10 na fila (`FOTOS=1` grava quadros).
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
   - `teclado.js`: teclado de mentira (o `visualViewport` encolhe como no Android) na escrita do Conexões; falha com ESPACO (vão acima do teclado), SALTO (algo anda quase tudo num quadro só quando o teclado abre ou fecha; `cxKbMove` faz a passagem), LISTA (teclado fechado: o par empurra a lista ou não usa a sobra), CORTA (conceito cortado ou fora do lugar) e SALA; serve para qualquer tela com campo de texto.
