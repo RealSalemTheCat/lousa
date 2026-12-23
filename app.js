@@ -1964,7 +1964,7 @@ function placePresent(){
 const rotLayer = document.createElement('div'); rotLayer.className = 'rotlayer'; rotLayer.hidden = true; document.body.appendChild(rotLayer);
 const rotHome = new Map();
 function rotOverlays(rot){
-  const els = ['#toast', '#bals', '#rx', '#rbar', '#hint'].map(q => $(q)).concat([bigEl]).filter(Boolean);
+  const els = ['#toast', '#bals', '#rx', '#rbar', '#hint'].map(q => $(q)).filter(Boolean);
   if (rot){
     els.forEach(el => { if (!rotHome.has(el)) rotHome.set(el, [el.parentNode, el.nextSibling]); rotLayer.appendChild(el); });
     rotLayer.style.cssText = `width:${innerHeight}px;height:${innerWidth}px;transform:translate(-50%,-50%) rotate(${rot})`;
@@ -2405,6 +2405,7 @@ function gradEditor(p){
 function winHTML(){
   if (win === 'pv') return pvHTML();
   if (win === 'pd') return pdHTML();
+  if (win === 'tp') return tjHTML();
   const p = P();
   if (win === 'player'){
     // cartão primeiro: é assim que os outros te veem nos jogos. Nome, cor e ícone juntos, sem nada escondido lá embaixo.
@@ -2494,8 +2495,8 @@ let lastSheetHTML = '';
 function syncSheet(fade){
   if (!win) return;
   document.body.dataset.gtab = win === 'room' ? gtab : '';
-  const st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
-  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida', pd:'Predefinições'}[win];
+  const tb = win === 'tp' && sheetBody.querySelector('.tj-b'), tst = tb ? tb.scrollTop : 0, st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
+  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida', pd:'Predefinições', tp: MV.tjFine ? 'Ajustes finos' : 'Som e visual do tempo'}[win]; $('#tjBack').hidden = !(win === 'tp' && MV.tjFine);
   const tabs = $('#tabs');
   tabs.hidden = win !== 'theme' && win !== 'room';
   if (win === 'theme') tabs.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === tab)}>${l}</button>`).join('');
@@ -2512,7 +2513,7 @@ function syncSheet(fade){
   if (fade) sheetBody.classList.add('fade');
   else {
     sheetBody.classList.remove('fade');
-    sheetBody.scrollTop = st; if (win === 'pv'){ const w = sheetBody.querySelector('.pv-who'); if (w) w.scrollLeft = px; }
+    sheetBody.scrollTop = st; if (tb){ const n = sheetBody.querySelector('.tj-b'); if (n) n.scrollTop = tst; } if (win === 'pv'){ const w = sheetBody.querySelector('.pv-who'); if (w) w.scrollLeft = px; }
     if (bumpSel){ try{ const el = sheetBody.querySelector(bumpSel); if (el) el.classList.add('bump'); }catch(_){} }
   }
   bumpSel = null;
@@ -2527,9 +2528,9 @@ function openSheet(w, gt){
   if (gt) gtab = gt;
   if (open){ syncSheet(true); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
-  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv' || w === 'pd'); syncSheet(true); render();
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv' || w === 'pd' || w === 'tp'); syncSheet(true); render();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
-  if (w !== 'room' && w !== 'pv' && w !== 'pd' && G && !modeMin) modeMin = modeBack = true;
+  if (w !== 'room' && w !== 'pv' && w !== 'pd' && w !== 'tp' && G && !modeMin) modeMin = modeBack = true;
   renderMode();
 }
 /* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
@@ -2542,19 +2543,20 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pvOutStop(){ if (!pvOut) return; const L = pvOut; pvOut = null; L.forEach(a => a.cancel()); }
 function sheetBack(dragged){
   if (pvOut) return; // já está saindo
-  if (win !== 'pv'){ closeSheet(); return; }
-  const b = pvBack; pvBack = null;
+  if (win !== 'pv' && win !== 'tp'){ closeSheet(); return; }
+  const b = pvBack, tl = win === 'tp'; pvBack = null;
   if (b){ // a Sala tem a mesma altura: só o conteúdo troca. Se a folha foi arrastada para fora, ela entra de novo
     if (dragged === true){ closeSheet(); void $('#sheet').offsetWidth; }
     openSheet('room', b.tab); sheetBody.scrollTop = b.st; return;
   }
-  if (calm()){ closeSheet(); return; }
+  const end = () => { closeSheet(); if (tl) tjGlow(); };
+  if (calm()){ end(); return; }
   // sai pelo mesmo lado em que entrou, e o fundo clareia junto. `translate` soma com o transform da folha centrada
   const small = innerWidth < 900, mid = document.body.dataset.panes === 'center', o = {duration: small ? 260 : 200, easing:'cubic-bezier(.4,0,.8,.4)', fill:'forwards'};
   const to = small ? {translate:'0 105%'} : mid ? {translate:'0 18px', opacity:0} : {translate:'30px 0', opacity:0};
   pvOut = [$('#scrim').animate([{opacity:1}, {opacity:0}], Object.assign({}, o, {easing:'ease-out'}))];
   if (dragged !== true) pvOut.push($('#sheet').animate([{translate:'0 0', opacity:1}, to], o));
-  const L = pvOut; L[0].onfinish = () => { if (pvOut === L) closeSheet(); };
+  const L = pvOut; L[0].onfinish = () => { if (pvOut === L) end(); };
 }
 function closeSheet(){ pvOutStop(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
@@ -2632,6 +2634,7 @@ function sheetClick(e){
     else if (k === 'tendsnd'){ S.g.tEndSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) endSound(v); }
     else if (k === 'tsnd'){ S.g.tSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) tickSound(v, .8, 2); }
     else if (k === 'tickfrom'){ S.g.tickFrom = +v; if (NET.role === 'host') pushRoster(); }
+    else if (k === 'tpedge' || k === 'tpbig' || k === 'tppl') tpSet(k.slice(2), v === '-' ? '' : v);
     else if (k === 'rvl'){ S.g.rvl = v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'rvlfx'){ S.g.rvlFx = v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'revmode'){ S.g.revMode = v; if (v === 'each') resetReady(); if (NET.role === 'host') pushRoster(); updateRoomUI(); }
@@ -2653,7 +2656,6 @@ sheetBody.addEventListener('click', sheetClick);
 ttPanel.addEventListener('click', e => { if (e.target.closest('#ttBody')) sheetClick(e); });
 ttDrag();
 sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); else if (e.target.id === 'nameIn') e.target.value = P().name; });
-sheetBody.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fold === 't') foldT = e.target.open; }, true);
 function sheetInput(e){
   const t = e.target, p = P();
   if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); const mc = sheetBody.querySelector('.me-sec'); if (mc){ mc.style.setProperty('--c', t.value); mc.style.setProperty('--oc', lum(t.value) > .78 ? '#161616' : '#fff'); } save(); applyTheme(); announceMe(); return; }
@@ -2751,7 +2753,7 @@ new MutationObserver(rs => {
 addEventListener('resize', () => { document.querySelectorAll('.seg,.tabs').forEach(e => { e._seg = null; }); SEGX.clear(); segQueue(); });
 
 /* ================= jogo: cronômetro, placar, capa de revelação ================= */
-const timerEl = $('#timer'), tflash = $('#tflash'), coverEl = $('#cover');
+const timerEl = $('#timer'), coverEl = $('#cover');
 /* TM.end é uma hora de relógio (Date.now) e não de performance.now: o relógio monotônico do celular para quando a tela apaga,
    então o cronômetro ficava parado durante o sono e a rodada nunca acabava */
 const TM = {end:0, dur:0, run:false, iv:0, lastSec:-1};
@@ -2763,88 +2765,414 @@ function placeTimer(pf){
   timerEl.style.fontSize = (pf.ns * .95) + 'px';
   timerEl.style.top = (pf.nameTop + (P().showName ? pf.ns * 1.55 : 0) - pf.ns * .25) + 'px';
 }
-/* visual do cronômetro (cumulativos): pílula, pavio de bomba e brilho nas bordas */
 const tRule = k => { const R = NET.role === 'guest' ? (NET.rules || {}) : S.g; return R[k]; };
-const fuseEl = document.createElement('div'); fuseEl.className = 'fuse'; fuseEl.hidden = true; fuseEl.innerHTML = '<i class="rw"><i class="rope"></i></i><i class="sk"><b class="spark"></b></i>'; addEventListener('resize', () => { fuseEl._top = null; }); document.getElementById('app').appendChild(fuseEl);
-const edgeEl = document.createElement('div'); edgeEl.className = 'edgeglow'; document.body.appendChild(edgeEl);
-const rimEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); rimEl.classList.add('trim'); rimEl.innerHTML = '<path class="bg" pathLength="100"/><path class="fg" pathLength="100" stroke-dasharray="100 100"/>'; board.appendChild(rimEl);
 const frzEl = document.createElement('div'); frzEl.className = 'tfreeze'; document.body.appendChild(frzEl);
-const bigEl = document.createElement('div'); bigEl.className = 'tbig'; document.body.appendChild(bigEl);
-let rimKey = '';
-/* contorno: um traço que percorre a borda do quadro, a partir do topo, e vai encolhendo */
-function rimPath(){
-  const W = board.clientWidth, Hh = board.clientHeight, sw = Math.max(3, Math.min(W, Hh) * .012), r0 = parseFloat(getComputedStyle(board).borderTopLeftRadius) || 0;
-  const key = W + 'x' + Hh + ':' + r0; if (key === rimKey) return; rimKey = key;
-  const i = sw/2 + 1, r = Math.max(0, r0 - i), x0 = i, y0 = i, x1 = W - i, y1 = Hh - i, cx = W/2;
-  const d = `M${cx} ${y0}H${x1-r}A${r} ${r} 0 0 1 ${x1} ${y0+r}V${y1-r}A${r} ${r} 0 0 1 ${x1-r} ${y1}H${x0+r}A${r} ${r} 0 0 1 ${x0} ${y1-r}V${y0+r}A${r} ${r} 0 0 1 ${x0+r} ${y0}Z`;
-  rimEl.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
-  rimEl.querySelectorAll('path').forEach(pa => { pa.setAttribute('d', d); pa.style.strokeWidth = sw; });
+/* ================= relógio do tempo (tp-) =================
+   Um desenho só para o tempo em todas as telas: o estilo escolhido (TP_SETS) diz as peças de cada tela (tpLook) e os ajustes
+   finos (TP_FX) ligam e desligam o resto. Quem manda no tempo continua sendo o TM; aqui só se desenha.
+   - A tela deixa um lugar vazio (#tpT número, #tpB barra, #tpV votação, .tp-tv no Telão; na lousa é o próprio #timer) com data-tps:
+     o morph não mexe dentro dele, e TPC.sync() devolve as peças depois de cada redesenho.
+   - Nenhum efeito recebe toque. Só o FIM em tela cheia segura os toques, enquanto cobre a tela.
+   - Quando o tempo acaba, a tela de baixo não muda até o FIM cobrir tudo (TPC.hold): sem isso o teclado que desce e a troca de
+     fase apareciam como um salto. Quem redesenha pergunta antes: renderMode, tvRender e fitVVNow.
+   - O Super Senha tem relógio próprio. A votação da Adedonha fica só com a barra e os segundos. */
+const TP_SETS = [['jogo', 'Cada jogo do seu jeito', 'Placas para escrever, contorno para desenhar, onda no Segue o Fluxo'], ['placas', 'Placas', 'As placas viram em todas as telas'],
+  ['contorno', 'Contorno', 'A fita dá a volta na tela em todos os jogos'], ['pavio', 'Pavio', 'Uma corda acesa queima em volta da tela'], ['discreto', 'Discreto', 'Número e traço fino, sem festa no fim']];
+const TP_FX = {jogo:{edge:'batida', big:'fundo', fim:1, pl:'misto'}, placas:{edge:'batida', big:'fundo', fim:1, pl:'sempre'}, contorno:{edge:'batida', big:'fundo', fim:1}, pavio:{edge:'batida', big:'fundo', fim:1}, discreto:{edge:'', big:'', fim:0}};
+/* estilo em uso: o do anfitrião vale para a sala. Quem ainda não escolheu herda o que tinha ligado nas opções antigas */
+function tpCfg(){
+  const guest = NET.role === 'guest', r = guest ? (NET.rules || {}) : S.g, t = guest ? r.tp || {} : {set: r.tSet, fx: (r.tFx || {})[r.tSet]};
+  const set = TP_FX[t.set] ? t.set : r.tFuse ? 'pavio' : r.tRim === false ? 'placas' : 'jogo', own = t.fx || (guest ? 0 : (r.tFx || {})[set]);
+  return {set, fx: Object.assign({}, TP_FX[set], !TP_FX[t.set] && r.tBig === false ? {big:''} : 0, own)};
 }
-// o quadro muda de tamanho (teclado, girar, janelas): o contorno é refeito no tamanho novo
-if (window.ResizeObserver) new ResizeObserver(() => { rimKey = ''; if (TM.run) rimShow(tmLeft(), false); else if (TM.paused) rimShow(TM.left, true); }).observe(board);
-function rimShow(left, paused){
-  frzEl.classList.toggle('on', !!paused);
-  const on = tRule('tRim') !== false && (TM.run || TM.paused) && TM.dur > 0;
-  rimEl.classList.toggle('on', on); if (!on) return;
-  rimPath();
-  const p = Math.max(0, Math.min(1, left / TM.dur)), sec = Math.ceil(left/1000);
-  rimEl.querySelector('.fg').style.strokeDasharray = `${(p*100).toFixed(2)} 100`;
-  rimEl.classList.toggle('warn', sec <= Math.max(10, TM.dur/1000*.25) && sec > 5);
-  rimEl.classList.toggle('hot', sec <= 5);
-  rimEl.classList.toggle('paused', !!paused);
+function tpSet(k, v){
+  const c = tpCfg();
+  if (k === 'set') S.g.tSet = v; else { S.g.tSet = c.set; (S.g.tFx || (S.g.tFx = {}))[c.set] = k ? Object.assign({}, c.fx, {[k]: v}) : undefined; }
+  save(); if (NET.role === 'host') pushRoster(); TPC.sync(1);
+}
+/* o que vai para a sala: o estilo e, para quem está numa versão antiga do app, as opções equivalentes */
+function tpRules(){ const c = tpCfg(); return {tp: c, tPill: S.g.tPill !== false, tFuse: c.set === 'pavio', tEdge: !!c.fx.edge, tRim: c.set !== 'placas', tBig: !!c.fx.big}; }
+/* peças de cada tela: num = placas ou número; rim = fita, onda, corda ou fio em volta; bar = barra */
+function tpLook(set, k, game){
+  const board = k === 'livre' || k === 'rsd' || k === 'fluxo', flow = k === 'fluxo' || (k === 'tv' && game === 'fluxo');
+  if (set === 'jogo') return {num:'placas', bar: !flow, rim: flow ? 'onda' : board ? 'fita' : ''};
+  if (set === 'placas') return {num:'placas', bar:true, rim:''};
+  if (set === 'discreto') return {num:'num', bar:true, rim: board ? 'fio' : ''};
+  return k === 'voto' ? {num:'num', bar:true, rim:''} : {num:'num', bar:false, rim: set === 'pavio' ? 'corda' : 'fita'};
+}
+const tpBar = '<i class="tp-sb" id="tpB" data-tps></i>', tpNum = '<div class="tp-sl" id="tpT" data-tps></div>';
+const TPC = (() => {
+  let calm = false;
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), EO = 'cubic-bezier(.2,.8,.3,1)', SPR = 'cubic-bezier(.34,1.56,.64,1)';
+  const el = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
+  const fm = s => fmtT(s * 1000), full = () => Math.round(Math.max(fullH(), innerHeight)), VV = window.visualViewport, seen = () => Math.round(VV ? Math.min(VV.height, innerHeight) : innerHeight);
+  const heat = (e, s) => { e.classList.toggle('tp-hot', s <= 5); e.classList.toggle('tp-warm', s <= 10 && s > 5); };
+
+  /* ---- placa: parada, é uma peça só e inteira. As metades só existem durante a virada ---- */
+  const face = ch => `<span class="tp-c ${ch === 'M' ? 'tp-wd' : ''}">${ch}</span>`;
+  class Tile {
+    constructor(ch){ this.ch = ch; this.e = el('tp-t'); this.b = el('tp-f', face(ch)); this.e.append(this.b); this.x = []; }
+    half(cls, ch){ const h = el('tp-h ' + cls), f = el('tp-f', face(ch)), s = el('tp-sd'); f.append(s); h.append(f); this.e.append(h); this.x.push(h); return [h, s]; }
+    rest(){ this.x.forEach(n => n.remove()); this.x = []; clearTimeout(this.tm); this.b.innerHTML = face(this.ch); }
+    set(ch, d = 0){
+      if (ch === this.ch) return;
+      const old = this.ch; this.ch = ch; this.rest(); if (calm || document.hidden) return;
+      const o = {fill:'both'}; this.half('tp-dn', old);
+      const [nw, ns] = this.half('tp-dn', ch), [up, us] = this.half('tp-up', old);
+      up.animate([{transform:'scaleY(1)'}, {transform:'scaleY(0)'}], {...o, duration:120, delay:d, easing:'cubic-bezier(.5,0,1,.6)'}); us.animate([{opacity:0}, {opacity:.4}], {...o, duration:120, delay:d});
+      nw.animate([{transform:'scaleY(0)'}, {transform:'scaleY(1)'}], {...o, duration:150, delay:d + 120, easing:'cubic-bezier(.3,0,.3,1)'}); ns.animate([{opacity:.35}, {opacity:0}], {...o, duration:150, delay:d + 120});
+      this.tm = setTimeout(() => this.rest(), d + 275);
+    }
+    hop(k){ if (calm) return; const dn = this.e.closest('.tp-bd');
+      this.e.animate([{transform:'none', easing:EO}, {transform:`translateY(${dn ? 8 + k * 10 : -12 - k * 14}%) scale(${1 + k * .1})`, offset:.32, easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:'scale(1.07,.9)', offset:.62, easing:EO}, {transform:'none'}], {duration:430}); }
+  }
+  /* M:SS do começo ao fim (0:05, 0:04…); acima de 9:59 entra mais uma placa; no fim as três viram FIM */
+  class Plates {
+    constructor(two){
+      this.e = el('tp-ps' + (two ? ' tp-two' : '')); this.T = [0, 1, 2].map(() => new Tile('0')); this.x = new Tile('0'); this.x.e.style.display = 'none'; this.end = false;
+      this.e.append(this.x.e, this.T[0].e, el('tp-co', '<i class="tp-dt"></i><i class="tp-dt"></i>'), this.T[1].e, this.T[2].e);
+    }
+    set(s, end){
+      const t = fm(s), n = t.length; heat(this.e, s); this.x.e.style.display = !end && n > 4 ? '' : 'none'; if (n > 4) this.x.set(t[n - 5]);
+      if (end !== this.end){ this.end = end; this.e.classList.toggle('tp-end', end);
+        if (end) ['F', 'I', 'M'].forEach((c, i) => { this.T[i].set(c, i * 70); if (!Fin.on) setTimeout(() => this.end && this.T[i].hop(1), 300 + i * 80); }); }
+      if (!end) [t[n - 4], t[n - 2], t[n - 1]].forEach((c, i) => this.T[i].set(c));
+    }
+    beat(s){ this.T[2].hop((6 - s) / 5); }
+  }
+  /* número simples: cada algarismo rola dentro da própria casa */
+  class Num {
+    constructor(){ this.e = el('tp-n'); this.v = ''; }
+    set(s, end){
+      const t = end ? 'Fim' : fm(s), o = this.v; heat(this.e, s); if (t === o) return; this.v = t;
+      if (o.length !== t.length || calm || end || o === 'Fim'){
+        this.e.innerHTML = [...t].map(c => `<span class="tp-nc ${c === ':' ? 'tp-pt' : end ? 'tp-nw' : ''}"><span class="tp-ni">${c}</span></span>`).join('');
+        if (end && !calm) this.e.animate([{transform:'scale(.6)'}, {transform:'none'}], {duration:380, easing:SPR}); return; }
+      [...t].forEach((c, i) => {
+        if (c === o[i]) return;
+        const b = this.e.children[i], a = b.lastChild; while (b.children.length > 1) b.firstChild.remove();
+        const n = document.createElement('span'); n.className = 'tp-ni'; n.textContent = c; b.append(n);
+        n.animate([{transform:'translateY(100%)'}, {transform:'none'}], {duration:240, easing:EO});
+        a.animate([{transform:'none'}, {transform:'translateY(-100%)'}], {duration:240, easing:EO, fill:'both'}).onfinish = () => a.remove();
+      });
+    }
+    beat(s){ if (!calm) this.e.animate([{transform:`scale(${1.14 + (6 - s) * .03})`}, {transform:'none'}], {duration:480, easing:EO}); }
+  }
+  /* discreto até os 10 s finais; aí o número vira placas no mesmo lugar */
+  class Duo {
+    constructor(two){ this.a = new Num(); this.b = new Plates(two); this.e = el('tp-du'); this.e.append(this.a.e, this.b.e); this.on = null; }
+    set(s, end){
+      const p = s <= 10; this.a.set(s, false); this.b.set(s, end); if (p === this.on) return;
+      const first = this.on === null; this.on = p; this.a.e.style.visibility = p ? 'hidden' : ''; this.b.e.style.visibility = p ? '' : 'hidden';
+      if (p && !first && !calm) this.b.T.forEach((t, i) => t.e.animate([{transform:'scale(.3,.1)', opacity:0}, {transform:'none', opacity:1}], {duration:380, delay:i * 55, easing:SPR, fill:'backwards'}));
+    }
+    beat(s){ this.b.beat(s); }
+  }
+  class Bar {
+    constructor(){ this.e = el('tp-b', '<div class="tp-bf"></div>'); this.p = -1; }
+    at(p, s, left, edge){
+      if (Math.abs(p - this.p) > .0004){ this.p = p; this.e.firstChild.style.transform = `translateX(${((p - 1) * 100).toFixed(2)}%)`; }
+      heat(this.e, s); const g = edge && s <= 5 ? (1 + .8 * cl((5000 - left) / 4000)).toFixed(2) : ''; if (g !== this.g){ this.g = g; this.e.style.transform = g ? `scaleY(${g})` : ''; }
+    }
+  }
+
+  /* ---- contorno: um traço só, com três materiais (fita, corda, onda). Tudo chapado, sem brilho ---- */
+  const FSH = new Path2D('M-9 0C-5 -5.6 3 -6.4 8.5 0C3 6.4 -5 5.6 -9 0Z'), TAIL = new Path2D('M-7.5 0L-14 -5.4Q-12 0 -14 5.4Z');
+  const blend = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t)), rgb = c => `rgb(${c})`;
+  const AM = [[255, 173, 42], [201, 122, 10]], OR = [[255, 132, 26], [194, 90, 4]], RD = [[238, 63, 71], [166, 28, 42]], BL = [[62, 166, 255], [24, 104, 196]];
+  const rims = new Set(), sized = window.ResizeObserver && new ResizeObserver(() => rims.forEach(r => { r.old = true; }));
+  addEventListener('resize', () => rims.forEach(r => { r.old = true; })); if (VV) VV.addEventListener('resize', () => rims.forEach(r => { r.old = true; }));
+  class Rim {
+    constructor(host, rad, fixed, z, lite){
+      Object.assign(this, {h: host, rad, fixed, z, lite, old: true, key: '', k: '', b: [], pt: [], rp: [], hue: AM.map(x => x.slice()), end: -1, fj: 9, s1: 0, idle: 0});
+      this.c = document.createElement('canvas'); this.c.className = 'tp-rim' + (fixed ? ' tp-fx' : ''); host.append(this.c); this.g = this.c.getContext('2d'); rims.add(this); if (sized && !fixed) sized.observe(host);
+    }
+    off(){ rims.delete(this); if (sized && !this.fixed) sized.unobserve(this.h); this.c.remove(); }
+    /* o caminho em pontos, a partir do meio do alto; o tamanho só é medido quando muda (medir a cada quadro travava o teclado do iPhone) */
+    fit(){
+      if (!this.old || (this.W && Fin.on && !Fin.done)) return !!this.W; this.old = false; // o teclado fechando não estica o contorno: a cobertura parte dele
+      const W = this.fixed ? innerWidth : this.h.clientWidth, H = this.fixed ? seen() : this.h.clientHeight, D = Math.min(fxLite() ? 1.5 : 3, devicePixelRatio || 1), K = W + 'x' + H + ':' + D;
+      if (K === this.key) return !!W; this.key = K; this.W = W; if (!W || !H) return !!(this.W = 0);
+      this.H = H; this.D = D; this.c.width = W * D; this.c.height = H * D; this.c.style.height = H + 'px';
+      const r = Math.max(2, this.rad), P = this.P = [], st = 2.5; let s = 0;
+      const ln = (ax, ay, bx, by, nx, ny) => { const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(L / st)); for (let j = 0; j < n; j++) P.push([ax + (bx - ax) * j / n, ay + (by - ay) * j / n, nx, ny, s + L * j / n]); s += L; };
+      const ar = (cx, cy, a0) => { const L = r * Math.PI / 2, n = Math.max(4, Math.round(L / st)); for (let j = 0; j < n; j++){ const a = a0 + Math.PI / 2 * j / n; P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, -Math.cos(a), -Math.sin(a), s + L * j / n]); } s += L; };
+      ln(W / 2, 0, W - r, 0, 0, 1); ar(W - r, r, -Math.PI / 2); ln(W, r, W, H - r, -1, 0); ar(W - r, H - r, 0); ln(W - r, H, r, H, 0, -1); ar(r, H - r, Math.PI / 2); ln(0, H - r, 0, r, 1, 0); ar(r, r, Math.PI); ln(r, 0, W / 2, 0, 0, 1);
+      P.push([W / 2, 0, 0, 1, s]); this.L = s; return true;
+    }
+    at(s){ const P = this.P; let a = 0, b = P.length - 1; s = cl(s, 0, this.L); while (b - a > 1){ const m = (a + b) >> 1; if (P[m][4] <= s) a = m; else b = m; }
+      const t = (s - P[a][4]) / Math.max(.001, P[b][4] - P[a][4]); return [0, 1, 2, 3].map(i => P[a][i] + (P[b][i] - P[a][i]) * t); }
+    /* faixa entre s0 e s1: por fora em o(s), por dentro em w(s) */
+    strip(s0, s1, o, w, col){
+      if (s1 - s0 < .5) return;
+      const g = this.g, Q = [[...this.at(s0), s0]]; for (const p of this.P) if (p[4] > s0 && p[4] < s1) Q.push(p); Q.push([...this.at(s1), s1]);
+      g.beginPath(); Q.forEach((p, i) => { const d = typeof o === 'function' ? o(p[4]) : o; g[i ? 'lineTo' : 'moveTo'](p[0] + p[2] * d, p[1] + p[3] * d); });
+      for (let i = Q.length - 1; i >= 0; i--){ const p = Q[i], d = w(p[4]); g.lineTo(p[0] + p[2] * d, p[1] + p[3] * d); } g.closePath(); g.fillStyle = col; g.fill();
+    }
+    beat(s){ this.b.push({t:0, k: s <= 5 ? 1 : s <= 10 ? .55 : .3}); if (s <= 5) this.fj = 0; }
+    spray(x, y, n, cols, up){ for (let i = 0; i < n; i++){ const a = Math.random() * 6.283, v = (30 + Math.random() * 90) * this.z; this.pt.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, r: (1.2 + Math.random() * 2.2) * this.z, t:0, d: .45 + Math.random() * .4, c: cols[i % cols.length]}); } }
+    /* batida: a cada segundo sai uma onda da ponta do contorno (ou do relógio, sem contorno) e corre pela borda até o lado oposto */
+    hit(s, clock){
+      if (calm || !this.fit()) return; let c = this.s1;
+      if (!(c > 0)){ const r = clock && clock.getBoundingClientRect(), h = this.c.getBoundingClientRect(); c = r && r.width ? (cl(r.left + r.width / 2 - h.left, this.rad, this.W - this.rad) - this.W / 2 + this.L) % this.L : 0; }
+      this.rp.push({t:0, k:(6 - s) / 5, c}); }
+    rip(s){
+      let v = 0; const z = this.z, L = this.L;
+      for (const r of this.rp){ const u = r.t / .92, q = 1 - Math.pow(1 - u, 2.2), d = Math.abs(s - r.c), n = (Math.min(d, L - d) - q * L * .5) / ((38 + 60 * q) * z);
+        if (n > -2.4 && n < 2.4) v = Math.max(v, (Math.exp(-n * n) - .003) * (9 + 9 * r.k) * z * Math.min(1, u * 9) * (1 - u * u)); }
+      return Math.max(0, v); }
+    finish(){ if (this.end < 0){ this.end = 0; this.ed = 0; } }
+    draw(k, o, dt, t){
+      const {p, left, run, edge, big} = o, sec = Math.ceil(left / 1000), thin = k === 'fio';
+      // fita parada longe do fim: dez quadros por segundo bastam
+      if ((k === 'fita' || thin) && !this.old && this.end < 0 && !this.b.length && !this.pt.length && !this.rp.length && this.k === k && (left > 10500 || !run)){ this.idle += dt; if (this.idle < .1) return; dt = this.idle; } this.idle = 0;
+      if (!this.fit()) return;
+      const g = this.g, z = this.z, L = this.L, lite = this.lite; g.setTransform(this.D, 0, 0, this.D, 0, 0); g.clearRect(0, 0, this.W, this.H);
+      this.rp.forEach(r => { r.t += dt; }); this.rp = this.rp.filter(r => r.t < .92);
+      // nos 5 s finais o contorno segue diminuindo no mesmo passo e só ganha corpo
+      const g5 = edge && (left <= 5000 || this.end >= 0) ? 1 + (calm ? .4 : .85) * cl((5000 - left) / 4000) : 1, rip = s => this.rp.length ? this.rip(s) : 0;
+      if (this.rp.length){ const wt = k === 'onda' ? s => rip(s) * (1 + .16 * Math.sin(s / (15 * z) + t * 5)) : rip; this.strip(0, L, 0, wt, k === 'corda' ? '#ff7a1f' : '#ee3f47'); this.strip(0, L, s => wt(s) * .7, wt, k === 'corda' ? '#c2410a' : '#a61c2a'); }
+      if (!k){ this.fj += dt; this.s1 = 0; return; }
+      const want = k === 'onda' ? (this.end >= .1 && big ? BL : sec <= 5 ? RD : sec <= 10 ? OR : BL) : sec <= 5 ? RD : sec <= 10 ? OR : AM;
+      this.hue = this.k !== k ? want.map(x => x.slice()) : this.hue.map((c, i) => c.map((x, j) => x + (want[i][j] - x) * Math.min(1, dt * 7))); this.k = k;
+      const c1 = rgb(this.hue[0].map(Math.round)), c2 = rgb(this.hue[1].map(Math.round));
+      this.b.forEach(b => { b.t += dt; }); this.b = this.b.filter(b => b.t < 1.1); this.fj += dt; if (this.end >= 0) this.end += dt;
+      const e = this.end; let s1 = p * L, out = 0; this.s1 = e < 0 ? s1 : 0;
+      // no fim o traço fecha a volta e some
+      if (e >= 0 && !thin){ s1 = (1 - Math.pow(1 - cl(e / .45), 3)) * L; out = cl((e - 1.5) / .5);
+        if (e > .45 && !this.ed){ this.ed = 1; const a = this.at(L); this.b.push({t:0, k:1.4, all:1}); if (!calm) this.spray(a[0], a[1] + 6, 16, k === 'corda' ? ['#ffd34d', '#ff7a1f', '#8a8279'] : [c1, c2, c1], 40); } }
+      const tw = (thin ? 3 : k === 'onda' ? 6.5 : 7) * z, base = tw * g5, fade = 1 - out;
+      this.strip(0, L, 0, () => tw * (thin ? 1 : .72) * fade, lite ? 'rgba(40,30,14,.1)' : 'rgba(255,255,255,.1)');
+      if (s1 < 1 && e < 0) return;
+      const whole = e >= 0 && s1 > L - 1, rd = d => Math.sqrt(cl(1 - Math.pow(1 - cl(d / (base * .6)), 2))), taper = s => whole ? 1 : Math.min(rd(s1 - s), rd(s));
+      const bulge = s => { if (calm) return 0; let v = 0; for (const b of this.b){ if (b.all){ v += b.k * Math.sin(cl(b.t / .5) * Math.PI) * 3.5; continue; } const d = (s - s1 + b.t * 620 * z) / (34 * z); if (d > -3 && d < 3) v += b.k * 4.4 * Math.exp(-d * d) * (1 - b.t / 1.1); } return v * z + rip(s) * .55; };
+      if (k === 'fita' || thin){ const w = s => (base + bulge(s)) * taper(s) * fade; this.strip(0, s1, 0, w, c1); if (!thin) this.strip(0, s1, s => w(s) * .68, w, c2); }
+      else if (k === 'onda') this.wave(s1, e, whole, base, fade, bulge, c1, c2, calm ? 0 : t, sec, run, dt);
+      else if (e >= 0){ const w = s => (base + bulge(s)) * taper(s) * fade; this.strip(0, s1, 0, w, '#ff7a1f'); this.strip(0, s1, s => w(s) * .6, w, '#c2410a'); }
+      else this.rope(s1, g5, fade, rd, bulge, sec, run, dt, t);
+      this.pt = this.pt.filter(q => (q.t += dt) < q.d);
+      for (const q of this.pt){ q.x += q.vx * dt; q.y += q.vy * dt; if (!q.fl) q.vy += 190 * dt; const u = q.t / q.d; g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, q.r * (1 - u * u), 0, 7); g.fill(); }
+    }
+    wave(s1, e, whole, base, fade, bulge, c1, c2, T, sec, run, dt){
+      const g = this.g, z = this.z, L = this.L, lite = this.lite, sm = x => x * x * (3 - 2 * x), near = s => whole ? 1 : sm(cl((s1 - s) / (46 * z))) * sm(cl(s / (46 * z)));
+      const wv = (s, a, l, v, f) => a * Math.sin(s / (l * z) + T * v + f), cr = d => Math.exp(-Math.pow((d - 34 * z) / (15 * z), 2)), crest = s => e >= 0 ? 0 : 4.2 * z * (cr(s1 - s) + cr(s)), jo = L / Math.round(L / (2 * Math.PI * 17 * z)) / 6.2832 / z;
+      const W1 = s => Math.max(0, base + wv(s, 1.8, jo, 2.6, 0) * z + wv(s, .8, jo / 2, -1.9, 1) * z + crest(s) + bulge(s) * .8) * near(s) * fade, W2 = s => Math.max(0, base + 3 * z + wv(s, 2.1, jo * 1.35, -1.7, 2) * z + crest(s) + bulge(s)) * near(s) * fade;
+      this.strip(0, s1, 0, W2, rgb(blend(this.hue[0], lite ? [255, 255, 255] : [10, 12, 20], .45))); this.strip(0, s1, 0, W1, c1); this.strip(0, s1, 0, s => W1(s) * .42, c2);
+      if (e >= 0) return;
+      // o peixe leva a ponta até o último segundo e salta a cada um dos cinco finais
+      const a = this.at(s1 - 2 * z), up = this.fj < .5 && !calm, d = (9 + (calm ? 0 : Math.sin(cl(this.fj / .5) * Math.PI) * 15 + Math.sin(T * 3) * .8)) * z, wg = calm ? 0 : Math.sin(T * (sec <= 5 ? 24 : 11)) * .34;
+      g.save(); g.translate(a[0] + a[2] * d, a[1] + a[3] * d); g.rotate(Math.atan2(-a[2], a[3]) + Math.PI + (up ? Math.cos(cl(this.fj / .5) * Math.PI) * .7 : 0)); g.scale(z * 1.02, z * 1.02);
+      g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = lite ? '#fbfaf6' : '#15151a'; g.save(); g.rotate(wg); g.stroke(TAIL); g.restore(); g.stroke(FSH);
+      g.fillStyle = c2; g.save(); g.rotate(wg); g.fill(TAIL); g.restore(); g.fillStyle = c1; g.fill(FSH);
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(4, -1.2, 1.9, 0, 7); g.fill(); g.fillStyle = '#16151a'; g.beginPath(); g.arc(4.5, -1.2, 1, 0, 7); g.fill(); g.restore();
+      if (run && !calm && Math.random() < dt * 5) this.pt.push({x: a[0] + a[2] * d, y: a[1] + a[3] * d, vx: (Math.random() - .5) * 14 + a[2] * 16, vy: (Math.random() - .5) * 14 + a[3] * 16, r: (1 + Math.random() * 1.6) * z, t:0, d:.8, c:c1, fl:1});
+    }
+    rope(s1, g5, fade, rd, bulge, sec, run, dt, t){
+      const g = this.g, z = this.z, w = s => (6.4 * z * g5 + bulge(s) * .6) * fade * rd(s), wide = s => w(s) + 1.4 * z;
+      this.strip(0, s1, 0, w, '#c08a48'); this.strip(0, s1, s => w(s) * .74, w, '#7d5325');
+      g.strokeStyle = '#8a5c2a'; g.lineWidth = 1.5 * z; g.beginPath();
+      for (let s = 3 * z; s < s1 - 2 * z; s += 6 * z){ const a = this.at(s - 2.2 * z), b = this.at(s + 2.2 * z), q = w(s); g.moveTo(a[0] + a[2] * q * .1, a[1] + a[3] * q * .1); g.lineTo(b[0] + b[2] * q * .9, b[1] + b[3] * q * .9); } g.stroke();
+      if (s1 > 30 * z){ this.strip(9 * z, 16 * z, 0, wide, '#7d5325'); this.strip(10.5 * z, 12 * z, 0, wide, '#e0b06c'); this.strip(13 * z, 14.5 * z, 0, wide, '#e0b06c'); }
+      this.strip(Math.max(0, s1 - 9 * z), s1, 0, w, '#3a2a1c');
+      const a = this.at(s1), x = a[0] + a[2] * 3 * z, y = a[1] + a[3] * 3 * z, f = calm ? 0 : Math.floor(t * 16), kb = 1 + (sec <= 5 ? .35 : 0) + .16 * Math.sin(f * 2.3);
+      [[13, 5.6, '#ff7a1f'], [9, 4, '#ffd34d'], [4, 3, '#fffaf0']].forEach(([R, r, c], i) => { g.fillStyle = c; g.beginPath(); for (let j = 0; j < 16; j++){ const q = (j % 2 ? r : R * (.8 + .3 * Math.abs(Math.sin(f * 1.7 + j * 2.1)))) * z * kb, an = j * Math.PI / 8 + f * .5 * (i + 1); g.lineTo(x + Math.cos(an) * q, y + Math.sin(an) * q); } g.closePath(); g.fill(); });
+      if (run && !calm && Math.random() < dt * (sec <= 5 ? 34 : 15)) this.pt.push({x, y, vx: (Math.random() - .5) * 70 + a[2] * 50, vy: (Math.random() - .5) * 60 - 30 + a[3] * 40, r: (.9 + Math.random() * 1.3) * z, t:0, d: .35 + Math.random() * .3, c: Math.random() < .5 ? '#ffd34d' : '#ff7a1f'});
+    }
+  }
+
+  /* ---- o FIM vem para a frente, cobre a tela e abre já na próxima ---- */
+  const TA = .34, TB = .92, TC = 1.62, TD = 2.25, io3 = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const Fin = {
+    on: false, t0: 0, pend: new Set(), pt: [], c: null, w: null,
+    t(){ return (performance.now() - this.t0) / 1000; },
+    start(){
+      this.stop(); this.on = true; const typing = seen() < full() * .8; this.t0 = performance.now() - (typing ? 160 : 0); this.fl = 0; this.tv = TV.on; this.z = TV.on ? Math.max(1, innerHeight / 450) : 1;
+      this.W = innerWidth; this.H = full(); this.D = Math.min(2, devicePixelRatio || 1); this.cov = setTimeout(() => this.cover(), TB * 1000 - (typing ? 160 : 0));
+      const c = this.c = document.createElement('canvas'); c.className = 'tp-cv'; c.width = this.W * this.D; c.height = this.H * this.D; c.style.height = this.H + 'px'; this.g = c.getContext('2d'); document.body.append(c);
+      const b = where && where.board && board.getBoundingClientRect(); this.R = b ? {x: b.left, y: b.top, w: b.width, h: b.height, r: rad()} : {x:0, y:0, w: this.W, h: seen(), r: rad()};
+      const pl = look.num === 'placas' || !!card; this.k = look.rim || 'placas';
+      const w = this.w = el('tp-fw ' + (this.k === 'placas' ? 'tp-red' : this.k === 'corda' ? 'tp-wht tp-fire' : 'tp-wht')); w.style.fontSize = Math.min(this.W * .335, this.H * .4) + 'px'; w.style.top = this.H / 2 + 'px'; w.style.visibility = 'hidden';
+      this.L = [...'FIM'].map(ch => { const n = pl ? new Tile(ch).e : el('tp-fl', ch); w.append(n); return n; }); document.body.append(w);
+      if (card){ card.t.set('I', 40); if (this.k !== 'placas'){ card.t.x.forEach((h, i) => { if (i !== 1) h.firstChild.classList.add('tp-old'); }); card.w.classList.add('tp-cl'); } }
+    },
+    /* o relógio (ou a placa que contava) cresce até o meio da tela e vira o FIM */
+    fly(){
+      this.fl = 1; const w = this.w; w.style.visibility = '';
+      if (card){
+        const k = from(w, card.w); card.w.remove(); card = null; if (num) num.e.style.opacity = 0; if (calm) return;
+        w.animate([{transform:k}, {transform:'none'}], {duration:520, easing:'cubic-bezier(.5,0,.2,1)', fill:'backwards'}); this.L[1].style.zIndex = 1;
+        [0, 2].forEach(i => this.L[i].animate([{transform:`translateX(${i ? -100 : 100}%)`}, {transform:`translateX(${i ? 6 : -6}%) rotate(${i ? 3 : -3}deg)`, offset:.7}, {transform:'none'}], {duration:560, delay:60, easing:'cubic-bezier(.3,0,.3,1)', fill:'backwards'})); return; }
+      const m = num && face1(), a = m && m.getBoundingClientRect(), b = w.getBoundingClientRect(); if (num) num.e.style.opacity = 0; if (calm) return;
+      const st = a && a.width ? `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})` : 'scale(.1)';
+      w.animate([{transform:st, easing:'cubic-bezier(.5,0,.2,1)'}, {transform:'scale(1.07)', offset:.74, easing:'cubic-bezier(.4,0,.6,1)'}, {transform:'none'}], {duration:640, fill:'backwards'});
+      this.L.forEach((n, i) => n.animate([{transform:'none'}, {transform:`rotate(${(i - 1) * 7}deg) translateY(${i === 1 ? -6 : 3}%)`, offset:.45}, {transform:'none', offset:.8}, {transform:'none'}], {duration:640}));
+    },
+    leave(){
+      this.fl = 2; const wt = this.k === 'onda';
+      this.L.forEach((n, i) => n.animate(wt ? [{transform:'none', easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:`translateY(${this.H * .62}px) rotate(${(i - 1) * 16}deg)`}]
+        : [{transform:'none'}, {transform:'translateY(6%) scale(.94)', offset:.25, easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:`translateY(-${this.H * .7}px) rotate(${(i - 1) * 9}deg)`}], {duration: wt ? 560 : 460, delay:i * 45, fill:'both'}));
+    },
+    /* a tela está coberta: agora a de baixo pode mudar */
+    cover(){ clearTimeout(this.cov); this.cov = 0; if (!this.on) return; this.done = true; ended = false; const L = [...this.pend]; this.pend.clear(); drop(); L.forEach(f => { try{ f(); }catch(e){ nlog('tp-err', String(e && e.message)); } }); sync(1); },
+    stop(){ if (this.cov) this.cover(); this.on = false; this.done = false; this.pt = []; if (this.c) this.c.remove(); if (this.w) this.w.remove(); this.c = this.w = null; },
+    /* retângulo de cantos redondos, com a borda ondulada (fogo) ou lisa (fita) */
+    box(x, y, w, h, r, am, ph){
+      const g = this.g; if (w <= 0 || h <= 0) return; r = Math.min(r, w / 2, h / 2);
+      const P = [], st = am ? 7 : 1e9, seg = (ax, ay, bx, by, nx, ny) => { const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / st)); for (let i = 0; i < n; i++) P.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n, nx, ny]); };
+      const arc = (cx, cy, a) => { const n = Math.max(6, Math.round(r * 1.57 / 7)); for (let i = 0; i < n; i++){ const q = a + Math.PI / 2 * i / n; P.push([cx + Math.cos(q) * r, cy + Math.sin(q) * r, -Math.cos(q), -Math.sin(q)]); } };
+      seg(x + r, y, x + w - r, y, 0, 1); arc(x + w - r, y + r, -Math.PI / 2); seg(x + w, y + r, x + w, y + h - r, -1, 0); arc(x + w - r, y + h - r, 0); seg(x + w - r, y + h, x + r, y + h, 0, -1); arc(x + r, y + h - r, Math.PI / 2); seg(x, y + h - r, x, y + r, 1, 0); arc(x + r, y + r, Math.PI);
+      P.forEach((p, i) => { const d = am * (Math.abs(Math.sin(i * .42 + ph)) * .7 + Math.abs(Math.sin(i * .23 - ph * 1.6)) * .6 - .6); g[i ? 'lineTo' : 'moveTo'](p[0] + p[2] * d, p[1] + p[3] * d); }); g.closePath();
+    },
+    draw(dt){
+      const t = this.t(), g = this.g, W = this.W, H = this.H, z = this.z; if (t > TD + .05){ this.stop(); return; }
+      if (t >= TA && !this.fl) this.fly(); if (t >= TC - .08 && this.fl === 1) this.leave();
+      g.setTransform(this.D, 0, 0, this.D, 0, 0); g.clearRect(0, 0, W, H); if (t < TA) return;
+      const q = io3((t - TA) / (TB - TA)), o = io3((t - TC) / (TD - TC)), out = t >= TC; if (out) this.c.style.pointerEvents = 'none';
+      if (this.k === 'placas'){ // duas portas, com a emenda no meio
+        const h = out ? H / 2 * (1 - o) : H / 2 * q, E = 7 * z; g.fillStyle = '#25252c'; g.fillRect(0, 0, W, h + .5); g.fillRect(0, H - h - .5, W, h + 1); g.fillStyle = '#131317'; g.fillRect(0, h - E, W, E); g.fillRect(0, H - E, W, h > 0 ? E : 0);
+        if (h < H / 2 - .5){ g.fillStyle = '#34343d'; g.fillRect(0, H - h, W, 2.5 * z); } return; }
+      if (this.k === 'onda'){ // a água sobe, cobre e desce
+        const y = out ? -30 + (H + 60) * o : H + 30 - (H + 60) * q, T = t * 5;
+        const lay = (dy, a, l, v, c) => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, y + dy + a * z * Math.sin(x / (l * z) + T * v) + a * .4 * z * Math.sin(x / (l * .47 * z) - T * v * .8)); g.lineTo(W, H); g.closePath(); g.fillStyle = c; g.fill(); };
+        lay(-15 * z, 10, 44, -.8, '#a9d6ff'); lay(-4 * z, 9, 37, 1, '#3ea6ff'); lay(20 * z, 9, 52, -.6, '#2c8de6');
+        if (Math.random() < dt * 40 && !out) this.pt.push({x: Math.random() * W, y: Math.min(H, y + 60 + Math.random() * H * .7), r: (2 + Math.random() * 6) * z, t:0}); this.pt = this.pt.filter(b => (b.t += dt) < .9 && b.y > y + 18 * z);
+        g.fillStyle = 'rgba(255,255,255,.34)'; this.pt.forEach(b => { b.y -= 150 * z * dt; g.beginPath(); g.arc(b.x, b.y, b.r * Math.min(1, b.t * 6), 0, 7); g.fill(); }); return; }
+      // fita e fogo: o contorno engorda até fechar a tela e abre do meio para fora
+      const fire = this.k === 'corda', am = fire ? 26 * z : 0, ph = Math.floor(t * 18) * .7, R = this.R, hole = (R.w < R.h ? R.h : R.w) / 2 + 40;
+      const ring = (e, col) => {
+        g.beginPath();
+        if (!out){ const x = R.x * (1 - q), y = R.y * (1 - q), r = R.x + R.w + (W - R.x - R.w) * q, b = R.y + R.h + (H - R.y - R.h) * q; this.box(x, y, r - x, b - y, R.r * (1 - q), 0, 0);
+          const m = Math.max(0, 7 * z + hole * q - e), mx = Math.min(m * R.w / Math.max(R.w, R.h) + 4, m); this.box(R.x + mx, R.y + m, R.w - mx * 2, R.h - m * 2, R.r, am * Math.sin(Math.min(1, q * 1.4) * Math.PI), ph); }
+        else { g.rect(0, 0, W, H); const w = (W + 90) * o - e * 2, h = (H + 90) * o - e * 2; this.box((W - w) / 2, (H - h) / 2, w, h, 40 * z, am, ph); }
+        g.fillStyle = col; g.fill('evenodd'); };
+      ring(0, fire ? '#ffc53d' : '#a61c2a'); ring((fire ? 12 : 9) * z, fire ? '#ff7a1f' : '#ee3f47');
+    }
+  };
+
+  /* ---- número grande: ao fundo (gigante, atrás do que está escrito) ou placa (sai do relógio e vira na frente) ---- */
+  const bigs = el('tp-bg'); document.body.append(bigs); let card = null, bigS = 0;
+  const from = (n, m) => { const a = m.getBoundingClientRect(), b = n.getBoundingClientRect(); return `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.height / b.height})`; };
+  const face1 = () => num.b && num.on ? num.b.e : num.a ? num.a.e : num.e;
+  function bigN(s){
+    if (fx.big === 'fundo'){
+      if (s === bigS) return; bigS = s; const o = bigs.lastChild, ez = 'cubic-bezier(.6,0,.15,1)', d = calm ? 150 : 520; while (bigs.children.length > 1) bigs.firstChild.remove();
+      if (o) o.animate(calm ? [{opacity:1}, {opacity:0}] : [{transform:'none'}, {transform:'translateY(-100%)'}], {duration:d, easing:ez, fill:'forwards'}).onfinish = () => o.remove();
+      if (s > 0){ const n = el('tp-bn', String(s)); bigs.style.height = seen() + 'px'; bigs.style.setProperty('--tp-s', Math.min(innerWidth * 1.58, seen() * 1.04).toFixed(0) + 'px'); bigs.append(n); n.animate(calm ? [{opacity:0}, {opacity:1}] : [{transform:'translateY(100%)'}, {transform:'none'}], {duration:d, easing:ez}); }
+      return; }
+    if (fx.big !== 'placa') return;
+    if (s > 0 && !card){
+      const t = new Tile(String(s)), w = el('tp-bp tp-hot'); w.append(t.e); w.style.top = seen() / 2 + 'px'; w.style.fontSize = Math.min(innerWidth * .46, seen() * .4) + 'px'; document.body.append(w); card = {t, w};
+      if (!calm && num) w.animate([{transform: from(w, face1()), easing:'cubic-bezier(.4,0,.2,1)'}, {transform:'scale(1.06)', offset:.75}, {transform:'none'}], {duration:460}); return; }
+    if (s > 0){ card.t.set(String(s)); if (!calm) card.w.animate([{transform:'none', easing:EO}, {transform:'scale(1.07)', offset:.35, easing:'ease-in-out'}, {transform:'none'}], {duration:360}); return; }
+    if (!card || Fin.on) return;
+    const b = card; card = null; if (calm || !num){ b.w.remove(); return; }
+    b.w.animate([{transform:'none'}, {transform: from(b.w, face1())}], {duration:420, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'}).onfinish = () => b.w.remove();
+  }
+  function bigOff(){ bigS = 0; bigs.replaceChildren(); if (card){ card.w.remove(); card = null; } }
+
+  /* ---- montagem: que tela é esta e que peças entram nela ---- */
+  let where = null, look = {}, fx = {}, key = '', num = null, bar = null, rim = null, lastS = -1, ended = false, raf = 0, lt = 0;
+  const rad = () => where && where.board ? parseFloat(getComputedStyle(board).borderTopLeftRadius) || 0 : TV.on ? 10 : parseFloat(getComputedStyle(frzEl).borderTopLeftRadius) || 18;
+  function find(){
+    if (TV.on){ const c = [...TV.el.querySelectorAll('.tp-tv')].filter(e => !e.closest('.tv-gone')).pop(); return c && (TM.run || TM.paused || ended) ? {k:'tv', slot: c, game: G ? G.mode : 'livre'} : null; }
+    if (modeOpen()){
+      const v = modeEl.querySelector('#tpV'); if (v) return {k:'voto', slot: v, bar: v};
+      const s = modeEl.querySelector('#tpT'); return s && (TM.run || TM.paused || ended) ? {k:'mode', slot: s, bar: modeEl.querySelector('#tpB')} : null; }
+    if (presenting || !(TM.run || TM.paused || ended)) return null;
+    return {k: G && G.mode === 'fluxo' && G.phase === 'write' ? 'fluxo' : rsDrawing() ? 'rsd' : 'livre', slot: timerEl, board: true, hide: tRule('tPill') === false};
+  }
+  /* o que falta: do relógio da sala ou, na votação, do prazo do cartão */
+  const clock = () => where.k === 'voto' ? {left: +where.slot.dataset.off ? where.lf || 0 : (where.lf = Math.max(0, G.cfg.vtime * 1000 - (performance.now() - MV.vt0))), dur: G.cfg.vtime * 1000, run: !+where.slot.dataset.off}
+    : {left: ended ? 0 : Math.max(0, TM.run ? tmLeft() : TM.left || 0), dur: TM.dur || 1, run: TM.run};
+  function drop(){ if (num) num.e.remove(); if (bar) bar.e.remove(); if (rim) rim.off(); num = bar = rim = null; key = ''; where = null; bigOff(); }
+  function sync(force){
+    if (Fin.on && !Fin.done) return;
+    const w = find(); if (!w){ if (where) drop(); return; }
+    const c = tpCfg(), lite = w.board ? lum(getComputedStyle(board).getPropertyValue('--bg').trim() || '#ffffff') > .3 : !TV.on && document.documentElement.dataset.scheme === 'light';
+    const k = [w.k, w.game, c.set, JSON.stringify(c.fx), lite, w.hide, G ? G.gid : ''].join('|'), same = k === key; if (w.k === 'voto' && where) w.lf = where.lf; where = w;
+    if (!same){
+      drop(); where = w; key = k; calm = matchMedia('(prefers-reduced-motion:reduce)').matches; look = tpLook(c.set, w.k, w.game); fx = w.k === 'voto' ? Object.assign({}, c.fx, {edge:'', big:'', fim:0}) : c.fx; lastS = -1;
+      const pl = c.fx.pl, small = w.board || w.k === 'voto', two = w.k === 'voto' && G.cfg.vtime < 60;
+      if (!w.hide){ num = look.num !== 'placas' ? new Num() : w.k !== 'tv' && (pl === 'fim' || (pl === 'misto' && small)) ? new Duo(two) : new Plates(two); num.e.classList.add({tv:'tp-tn', voto:'tp-vt', mode:'tp-hd'}[w.k] || 'tp-bd'); if (w.board && !lite) num.e.classList.add('tp-dk'); }
+      if (look.bar && !w.board){ bar = new Bar(); }
+      if (look.rim || fx.edge){ rim = new Rim(w.board ? board : document.body, rad(), !w.board, TV.on ? Math.max(1.25, innerHeight / 580) : 1, lite); if (TV.on) rim.c.classList.add('tp-ontv'); }
+      bigs.className = 'tp-bg' + (lite ? ' tp-lt' : '') + (TV.on ? ' tp-ontv' : '');
+      if (force && !ended && lastS < 0){ const x = clock(); lastS = Math.ceil(x.left / 1000); if (num) num.set(lastS, false); }
+    }
+    if (num && num.e.parentNode !== w.slot) w.slot.append(num.e);
+    if (bar){ const h = w.bar || w.slot; if (bar.e.parentNode !== h) h.append(bar.e); }
+    if (num) num.e.classList.toggle('tp-pau', !!TM.paused && w.k !== 'voto');
+    paint(0, performance.now() / 1000); if (!raf){ lt = performance.now(); raf = requestAnimationFrame(loop); }
+  }
+  function paint(dt, t){
+    if (where && !(Fin.on && Fin.done && !key)){
+      const c = clock(), s = Math.ceil(c.left / 1000), p = cl(c.left / c.dur);
+      if (num && (s !== lastS || ended !== num.en)){ num.en = ended; num.set(s, ended); }
+      if (s !== lastS){ if (lastS > s && c.run && s > 0){ if (s <= 5){ if (num) num.beat(s); if (rim && fx.edge === 'batida') rim.hit(s, num && num.e); if (where.k !== 'voto') bigN(s); } if (rim) rim.beat(s); } if (s > 5) bigOff(); lastS = s; }
+      if (bar) bar.at(p, s, c.left, fx.edge);
+      if (rim) rim.draw(look.rim, {p, left: c.left, run: c.run, edge: fx.edge, big: Fin.on}, dt, t);
+    }
+    if (Fin.on) Fin.draw(dt);
+  }
+  function loop(now){
+    raf = 0; const dt = Math.min(.05, Math.max(0, (now - lt) / 1000)); lt = now;
+    try{ paint(dt, now / 1000); }catch(e){ nlog('tp-err', String(e && e.message)); if (Fin.on) Fin.stop(); drop(); }
+    if (Fin.on || (where && (TM.run || ended || where.k === 'voto' || (rim && (rim.pt.length || rim.b.length))))) raf = requestAnimationFrame(loop);
+  }
+  /* o tempo acabou. cover: a tela muda agora (revela, trava, recolhe), então o FIM vem para a frente */
+  function finish(cover){
+    ended = true; sync(); if (!where) return ended = false; if (cover && fx.fim) Fin.start(); bigN(0); if (rim) rim.finish(); paint(0, performance.now() / 1000);
+    if (!raf){ lt = performance.now(); raf = requestAnimationFrame(loop); }
+    if (Fin.on) setTimeout(() => { const a = document.activeElement; if (a && a !== document.body && a.blur && Fin.on && !Fin.done) a.blur(); }, 0);
+    return Fin.on;
+  }
+  return {
+    sync, finish,
+    /* a tela não pode mudar agora? Guarda o pedido e refaz quando o FIM cobrir tudo */
+    hold: f => { if (!Fin.on || Fin.done) return false; Fin.pend.add(f); return true; },
+    on: () => Fin.on, covered: () => Fin.on && Fin.done,
+    /* o relógio parou ou recomeçou: o fim da contagem anterior não fica na tela nova */
+    clear: () => { if (Fin.on && !Fin.done) return; ended = false; sync(); },
+    get state(){ return {where: where && where.k, look, fx, ended, fin: Fin.on, big: bigs.children.length, card: !!card, rim: !!rim}; }
+  };
+})();
+/* ---- sons do tempo ---- */
+function tpTick(set, s){
+  const hot = s <= 5, v = hot ? 1 : .5;
+  if (set === 'jogo' || set === 'placas'){ noise({f:2300, f2:900, dur:.045, vol:.16 * v}); tone({f: hot ? 330 : 250, f2:150, type:'triangle', dur:.09, vol:.2 * v, delay:.02}); if (hot) noise({f:1500, f2:600, dur:.05, vol:.14, delay:.11}); }
+  else if (set === 'contorno') tone({f: 392 * Math.pow(2, hot ? (6 - s) / 6 : 0), type:'triangle', dur:.16, vol:.17 * v});
+  else if (set === 'pavio'){ noise({f:5200, f2:3000, dur:.3, vol:.05 * (hot ? 2 : 1), att:.05}); if (hot) tone({f:110, f2:58, dur:.2, vol:.26}); }
+  else if (hot) tone({f:660, dur:.07, vol:.06});
+}
+/* fim no som do estilo; big = o FIM cobriu a tela (sopro que sobe, batida ao fechar e sopro ao abrir) */
+function tpEnd(set, big, own){
+  if (big){ const w = set === 'jogo'; noise({f:200, f2: w ? 900 : 1800, ft:'lowpass', dur:.55, vol:.2, att:.3, delay:.36}); tone({f:92, f2:44, dur:.4, vol:.34, delay:.9}); noise({f:1500, f2:240, ft:'lowpass', dur:.6, vol:.13, att:.08, delay:1.62}); }
+  if (!own) return;
+  if (set === 'discreto'){ tone({f:523, dur:.5, vol:.09}); return; }
+  if (set === 'pavio') noise({f:900, f2:90, ft:'lowpass', dur:.6, vol:.3});
+  if (set === 'jogo' || set === 'placas') [0, .09, .18].forEach(d => noise({f:2300, f2:900, dur:.05, vol:.16, delay: d + .1}));
+  [[131, 1.9, .2], [196, 1.6, .1], [311, 1.1, .05], [415, .8, .03]].forEach(([f, d, v]) => tone({f, dur:d, vol:v, att:.01, delay:.3}));
 }
 /* aviso de 1 minuto: só em contagens longas (num tempo de 1 min ele cairia logo no começo) */
 function oneMinute(){
   toast('Falta 1 minuto');
   const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som';
-  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()){ try{ tickSound(R.tSnd || 'bip', .35, 60); }catch(_){} }
+  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()){ try{ tickSound(R.tSnd || 'estilo', .35, 60); }catch(_){} }
   if ((mode === 'vibra' || mode === 'ambos') && navigator.vibrate) try{ navigator.vibrate([60, 90, 60]); }catch(_){}
 }
-function bigTick(sec){
-  if (tRule('tBig') === false || sec > 5 || sec <= 0) return;
-  bigEl.textContent = sec; replay(bigEl, 'go');
-}
-function timerLooks(left, covered){
-  const pill = tRule('tPill') !== false, fuse = !!tRule('tFuse'), edge = !!tRule('tEdge');
-  if (!covered){
-    rimShow(left, false);
-    if (pill !== timerLine){ timerLine = pill; render(); }
-    timerEl.classList.toggle('ghost', !pill);
-  }
-  const fHid = fuseEl.hidden;
-  fuseEl.hidden = !fuse || !TM.run || presenting;
-  if (fuse && TM.run){
-    if (fHid || fuseEl._top == null){ fuseEl._top = Math.max(0, $('.top').getBoundingClientRect().bottom - 2); fuseEl.style.top = fuseEl._top + 'px'; }
-    const p = Math.max(0, Math.min(1, left / TM.dur));
-    fuseEl.style.setProperty('--p', (p * 100).toFixed(2) + '%');
-    fuseEl.classList.toggle('hot', left <= 5000);
-  }
-  return edge;
-}
-function edgePulse(k){ edgeEl.style.setProperty('--k', k.toFixed(2)); replay(edgeEl, 'pulse'); }
 const setTx = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 /* só troca o conteúdo quando ele mudou de fato (refazer igual recriava elementos e reiniciava animações a cada aviso da sala) */
 const setHTML = (el, h) => { if (el && el._h !== h){ el._h = h; el.innerHTML = h; } };
 function tickTimer(){
   const left = tmLeft();
-  // com a tela de um jogo na frente, o relógio do quadro (escondido atrás) não é atualizado:
-  // medir o quadro a cada 200 ms forçava a página inteira a se recalcular e travava o teclado do iPhone
-  const covered = document.body.classList.contains('inmode');
-  timerLooks(left, covered);
-  if (!covered) setTx(timerEl.querySelector('span'), fmtT(left));
+  const line = !document.body.classList.contains('inmode') && tRule('tPill') !== false;
+  if (line && !timerLine){ timerLine = true; render(); } else if (!line && timerLine && tRule('tPill') === false){ timerLine = false; render(); }
+  timerEl.classList.toggle('ghost', tRule('tPill') === false); TPC.sync();
   if (win === 'room'){ setTx(sheetBody.querySelector('#tVal, .bigtime'), fmtT(Math.max(0, left))); }
-  setTx(document.getElementById('mTime'), fmtT(Math.max(0, left)));
   if (TV.on) tvTick(left);
-  const mb = document.getElementById('mBar'); if (mb){ const s2 = Math.ceil(left/1000); mb.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, left / TM.dur)).toFixed(4)})`; mb.classList.toggle('warn', s2 <= 10 && s2 > 5); mb.classList.toggle('hot', s2 <= 5); }
   const sec = Math.ceil(left/1000);
-  if (!covered){
-    const fg = timerEl.querySelector('.tr-fg');
-    if (fg) fg.style.strokeDashoffset = (62.83 * (1 - Math.max(0, left) / TM.dur)).toFixed(2);
-    timerEl.classList.toggle('hot', left > 0 && sec <= 5);
-    timerEl.classList.toggle('warn', sec <= 10 && sec > 5);
-  }
-  if (sec !== TM.lastSec && sec > 0){ const first = TM.lastSec === -1, prev = TM.lastSec; TM.lastSec = sec;
-    if (sec === 60 && prev === 61 && TM.dur >= 90000) oneMinute(); timerTick(sec); if (!first || sec <= 5) bigTick(sec); }
+  if (sec !== TM.lastSec && sec > 0){ const prev = TM.lastSec; TM.lastSec = sec;
+    if (sec === 60 && prev === 61 && TM.dur >= 90000) oneMinute(); timerTick(sec); }
   if (left <= 0) timerDone();
 }
 /* trava do fim do tempo: 'all' (escrita e desenho) ou 'text' (só a escrita) */
@@ -2861,9 +3189,9 @@ function lockedMsg(){ hint((lockMode === 'all' ? 'Quadro travado: o tempo acabou
 function startTimer(ms, fromNet, dur){
   clearInterval(TM.iv); setTimeout(() => { if (G) renderMode(); updateRoomUI(); }, 0);
   if (lockMode) setLock(null);
-  TM.paused = false; timerEl.classList.remove('paused');
+  TM.paused = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on');
   TM.dur = dur || ms; TM.end = Date.now() + ms; TM.run = true; TM.lastSec = -1;
-  timerEl.hidden = false; timerEl.classList.remove('done', 'hot');
+  timerEl.hidden = false; TPC.clear();
   tickTimer(); TM.iv = setInterval(tickTimer, 200);
   if (!NET.role) roomAwake(true); // a tela não apaga no meio da contagem
   render();
@@ -2875,29 +3203,30 @@ function stopTimer(fromNet){
   if (!NET.role) roomAwake(false);
   // sem cronômetro na tela, nada muda no quadro: redesenhar aqui (ex.: no STOP de uma rodada sem tempo) travava a animação
   const quiet = !TM.run && !TM.paused && timerEl.hidden && !timerLine;
-  clearInterval(TM.iv); TM.run = false; TM.paused = false; timerEl.hidden = true; timerLine = false; timerEl.classList.remove('hot', 'warn', 'done', 'paused'); fuseEl.hidden = true; tpop.hidden = true; rimShow(0);
+  clearInterval(TM.iv); TM.run = false; TM.paused = false; timerEl.hidden = true; timerLine = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on'); tpop.hidden = true; TPC.clear();
   // com a tela de um modo na frente, o quadro (escondido atrás dela) é refeito depois que as animações da tela passam
   if (!quiet){ if (document.body.classList.contains('inmode')){ clearTimeout(TM.rT); TM.rT = setTimeout(render, 1400); } else render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'timerStop'});
   if (NET.role === 'host') saveHostSess();
   if (win) syncSheet();
 }
+/* o que acontece na lousa quando o tempo acaba: 'reveal' (mostra), 'lock' (trava) ou 'warn' (só avisa) */
+const timerEnds = () => NET.role && revModeNow() === 'timer' ? 'reveal' : (NET.role === 'guest' ? (NET.rules || {}).tEnd : S.g.tEnd) || 'reveal';
 function timerDone(){
   clearInterval(TM.iv); TM.run = false; if (!NET.role) roomAwake(false);
-  timerEl.querySelector('span').textContent = '0:00';
-  timerEl.classList.remove('hot', 'warn'); timerEl.classList.add('done'); rimShow(0);
-  replay(tflash, 'on');
-  if (!S.g.mute && ac()){ try{ endSound((NET.role === 'guest' ? (NET.rules || {}) : S.g).tEndSnd || 'bipes'); }catch(_){} }
+  // o FIM só cobre a tela quando ela vai mudar. Na Adedonha quem cobre é o STOP!; no "só avisar" ninguém é interrompido
+  const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || (m !== 'stop' && te !== 'warn'));
+  if (!S.g.mute && ac()){ try{ const R = NET.role === 'guest' ? (NET.rules || {}) : S.g; endSound(R.tEndSnd || 'estilo', big); }catch(_){} }
   if (navigator.vibrate) try{ navigator.vibrate([140, 80, 140]); }catch(_){}
-  fuseEl.hidden = true; if (tRule('tEdge')) edgePulse(1.4);
-  setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; render(); } }, 2600);
-  if (G && G.mode === 'stop'){ if (NET.role === 'host' && G.phase === 'play') stopNow(null); if (win) syncSheet(); return; }
-  if (G && G.mode === 'con'){ if (NET.role === 'host' && G.phase === 'write') cxCollect(); if (win) syncSheet(); return; }
-  if (G && G.mode === 'rabisco'){ rsTimeUp(); if (win) syncSheet(); return; }
-  const te = NET.role && revModeNow() === 'timer' ? 'reveal' : (S.g.tEnd || 'reveal'), lw = S.g.lockW || 'all';
-  if (!NET.role){ if (te === 'reveal' && !presenting) present(); else if (te === 'lock') setLock(lw); }
+  setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; TPC.clear(); render(); } }, 2600);
+  if (m === 'stop'){ if (NET.role === 'host' && G.phase === 'play') stopNow(null); if (win) syncSheet(); return; }
+  if (m === 'con'){ if (NET.role === 'host' && G.phase === 'write') cxCollect(); if (win) syncSheet(); return; }
+  if (m === 'rabisco'){ rsTimeUp(); if (win) syncSheet(); return; }
+  const lw = S.g.lockW || 'all';
+  if (!NET.role){ if (te === 'reveal'){ if (big) setTimeout(() => { if (!presenting && !TM.run) present(); }, 1050); else if (!presenting) present(); } else if (te === 'lock') setLock(lw); }
   else if (NET.role === 'host' && NET.phase === 'writing'){
-    if (te === 'reveal'){ setLock('all'); netBroadcast({k:'lock', w:'all'}); setTimeout(revealAll, 900); }
+    // a contagem 3, 2, 1 começa ainda coberta e aparece quando o FIM abre
+    if (te === 'reveal'){ setLock('all'); netBroadcast({k:'lock', w:'all'}); setTimeout(revealAll, big ? 1450 : 900); }
     else if (te === 'lock'){ setLock(lw); netBroadcast({k:'lock', w: lw}); }
   }
   if (win) syncSheet();
@@ -2925,7 +3254,7 @@ function cancelTimer(){
 }
 /* soma/subtrai segundos: no tempo correndo, no pausado ou na duração da próxima contagem */
 function adjTimer(sec){
-  if (TM.paused){ TM.left = Math.max(1000, TM.left + sec * 1000); TM.dur = Math.max(TM.dur, TM.left); timerEl.querySelector('span').textContent = fmtT(TM.left); if (NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur}); return; }
+  if (TM.paused){ TM.left = Math.max(1000, TM.left + sec * 1000); TM.dur = Math.max(TM.dur, TM.left); TPC.sync(1); if (NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur}); return; }
   if (TM.run){ const left = tmLeft(), nl = Math.max(1000, left + sec * 1000); TM.end = Date.now() + nl; TM.dur = Math.max(TM.dur, nl); TM.lastSec = -1; if (NET.role === 'host') netBroadcast({k:'timer', at: Date.now() + nl, ms: nl, dur: TM.dur}); tickTimer(); return; }
   S.g.timerDur = Math.max(10, Math.min(900, S.g.timerDur + sec)); save(); if (win) syncSheet();
 }
@@ -2933,7 +3262,7 @@ function pauseTimer(ms, fromNet){
   if (!TM.run && !fromNet) return;
   const was = TM.paused;
   TM.left = ms != null ? ms : tmLeft(); clearInterval(TM.iv); TM.run = false; TM.paused = true;
-  timerEl.hidden = false; timerEl.classList.add('paused'); timerEl.querySelector('span').textContent = fmtT(TM.left); rimShow(TM.left, true);
+  timerEl.hidden = false; timerEl.classList.add('paused'); frzEl.classList.add('on'); TPC.sync(1);
   if (!timerLine && tRule('tPill') !== false){ timerLine = true; render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur});
   if (!was) toast(fromNet ? 'Tempo pausado pelo anfitrião' : 'Tempo pausado');
@@ -4424,7 +4753,7 @@ function cxRoll(k){
   r.rr = k == null ? -1 : k; r.n++; r.at = Date.now();
 }
 function cxCollect(){
-  const c = G; if (c.phase !== 'write') return;
+  const c = G, big = TPC.on(); if (c.phase !== 'write') return;
   if (TM.run) stopTimer();
   c.phase = 'collect'; gPush();
   if (c.done && c.done[0]) cxSt(c.done[0]).fast++;
@@ -4435,7 +4764,7 @@ function cxCollect(){
     G.order = ids.sort(() => Math.random() - .5);
     G.phase = 'reveal'; G.pi = 0; G.tick = G.tick || 0; G.gseq = G.gseq || 0; G.curN = G.curN || 0;
     cxStartPair(); gPush();
-  }, 1700);
+  }, big ? 1150 : 1700);
 }
 function cxStartPair(){
   const c = G, n = c.order.length || 1, s = c.pi % n;
@@ -4558,6 +4887,7 @@ function conHTML(){
         ${ro('rev', 'Revelação', [['auto', 'Automática'], ['tap', 'Cada um revela']])}
         ${ro('vote', 'Votação', [['live', 'Vale / Não vale'], ['contest', 'Só contestar']])}
         ${ro('mfx', 'Efeito do match', [['enc', 'Encontro'], ['fan', 'Leque de cartas']])}
+        ${host ? '<button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>' : ''}
       </div>
       <div class="mfoot cxh">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">${c.cfg.roll === 'deck' ? 'Sortear as cartas' : 'Rolar os dados'}</button>` : `<span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span>`}</div>`;
@@ -4573,7 +4903,7 @@ function conHTML(){
       let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
       if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
     const lock = c.phase !== 'write', one = c.cfg.lay === 'one' || c.cfg.lay === 'hand';
-    const head = cxHead('Conexões', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
+    const head = cxHead('Conexões', `rodada ${c.round}${c.cfg.time || TM.run || TM.paused ? '' : ' · sem tempo'}${tpBar}`, tpNum);
     const foot = `<div class="mf mfs cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
     if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
       ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
@@ -5490,14 +5820,15 @@ function roundFlash(n){
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
-function renderMode(){
+function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; renderMode1(); if (!TV.on) TPC.sync(); }
+function renderMode1(){
   if (TV.on){ tvSoon(); return; }
   if (G && G.mode !== 'fluxo') pgPre(modeEl);
   if (MV.labOn || $('#labBar')) setTimeout(labBar, 0);
   // fase nova do jogo sempre abre a tela do jogo, mesmo que ela tenha sido minimizada antes
   const ph = G ? G.mode + G.phase + G.round : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false;
     // no celular o jogo cobre Tema, Ajustes e Jogador: a janela fecha junto, em vez de ficar aberta e escondida atrás dele
-    if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
+    if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && win !== 'tp' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.round){ const first = MV.flashed == null && G.round > 1 && false; MV.flashed = G.round; if (!presenting) roundFlash(G.round); }
   if (win === 'pd' && !pdOn()){ closeSheet(); return; }
   updateRoomUI();
@@ -5604,7 +5935,7 @@ function morphKids(a, b){
     const live = !!x._seg;
     morphAttrs(x, y, live);
     if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA'){ if (x !== document.activeElement && x.tagName === 'TEXTAREA' && x.value !== y.value) x.value = y.value; return; }
-    if (x.tagName === 'CANVAS' || x.hasAttribute('data-rsmini')) return;
+    if (x.tagName === 'CANVAS' || x.hasAttribute('data-rsmini') || x.hasAttribute('data-tps')) return;
     morphKids(x, y);
   });
   for (let i = bn.length; i < an.length; i++) an[i].remove();
@@ -5621,8 +5952,8 @@ modeEl.addEventListener('click', e => {
   const n = ids.map(id => gName(id)), last = n.pop();
   toast(`${n.length ? n.join(', ') + ' e ' + last : last} ${ids.length > 1 ? 'já terminaram' : 'já terminou'}`);
 });
-function mHead(title, sub){
-  return `<div class="mh"><div class="mt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>
+function mHead(title, sub, extra){
+  return `<div class="mh"><div class="mt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${extra || ''}
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
 /* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
@@ -5792,7 +6123,7 @@ function stopHTML(){
       if (bk && bk.k === G.round + G.letter + (NET.code || '') && bk.a && G.phase === 'play'){ let more = false;
         for (const i in bk.a) if (String(bk.a[i] || '').trim() && !String(MV.ans[i] || '').trim()){ MV.ans[i] = bk.a[i]; more = true; }
         if (more) setTimeout(() => act({t:'ans', a: MV.ans}), 0); } }
-    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
+    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round}${G.cfg.time || TM.run || TM.paused ? '' : ' · sem tempo'}${tpBar}`, tpNum)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
       <div class="mf mfs"><span class="mfill"><span id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
@@ -5849,8 +6180,8 @@ function stopHTML(){
       const away = voters.filter(id => !gOnline(id) && !(m.ok || []).includes(id) && !(m.bad || []).includes(id));
       const okI = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', noI = '<path d="M6 6l12 12M18 6 6 18"/>';
       if (MV.vtSi !== G.si + '|' + G.round){ MV.vtSi = G.si + '|' + G.round; MV.vt0 = performance.now(); }
-      const vtLeft = G.cfg.vtime ? Math.max(0, G.cfg.vtime * 1000 - (performance.now() - MV.vt0)) : 0;
-      const timer = G.cfg.vtime && !ck && !memo && !done ? `<div class="vtime"><b style="animation-duration:${G.cfg.vtime}s;animation-delay:-${((G.cfg.vtime * 1000 - vtLeft) / 1000).toFixed(2)}s"></b></div>` : '';
+      // o tempo do voto tem lugar fixo na carta: quando a votação fecha, ele só se apaga
+      const timer = G.cfg.vtime ? `<div class="tp-v" id="tpV" data-tps data-off="${ck || memo || done ? 1 : 0}"></div>` : '';
       const nOk = voters.filter(id => (m.ok || []).includes(id)).length, nNo = nv - nOk, tot = Math.max(1, voters.length), free = ck || memo;
       const vb = (cls, v, ic, tx, n) => `<button class="adx-vb ${cls} press ${myV === v ? 'on' : ''}" data-vote="${k}" data-v="${v}" ${done ? 'disabled' : ''}>${ico(ic, 2)}<span class="adx-vt">${tx}</span>${n ? `<i class="adx-vn">${n}</i>` : ''}</button>`;
       const foot = free ? `<span class="mwait">${ck ? 'Mesma resposta: não precisa votar de novo' : `Já ${memo === 'ok' ? 'valeu' : 'foi anulada'} em outra rodada: não precisa votar`}</span>`
@@ -6979,7 +7310,7 @@ modeEl.addEventListener('click', e => {
   if (d.fadj){ act({t:'fishAdj', id: d.fadj, d: +d.d}); return; }
   const rf = t.closest('[data-seg="rvlfx"]'); if (rf && d.v){ S.g.rvlFx = d.v; save(); pushRoster(); renderMode(); return; }
   const rv = t.closest('[data-seg="rvl"]'); if (rv && d.v){ S.g.rvl = d.v; save(); pushRoster(); renderMode(); return; }
-  if (d.m === 'tlook'){ foldT = true; openSheet('room', 'rodada'); return; }
+  if (d.m === 'tlook'){ tjOpen(); return; }
   const fr = t.closest('[data-seg="frev"]'); if (fr && d.v){ S.g.revMode = d.v; save(); resetReady(); pushRoster(); updateRoomUI(); renderMode(); return; }
   if (d.fov){ e.stopPropagation(); const cur = fluxoFish()[d.fov]; act({t:'fov', id: d.fov, v: (cur + 1) % 3}); return; }
   if (d.m === 'fadjt'){ MV.fadj = !MV.fadj; renderMode(); return; }
@@ -7117,7 +7448,7 @@ function netBroadcast(obj){
 const hostSend = obj => { if (NET.host && NET.host.open) NET.host.send(obj); };
 function pushRoster(){
   NET.roster = hostRoster(); saveHostSess();
-  netBroadcast({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 5, tSnd: S.g.tSnd || 'bip', tEndSnd: S.g.tEndSnd || 'bipes', undoReady: S.g.undoReady !== false, tPill: S.g.tPill !== false, tFuse: !!S.g.tFuse, tEdge: !!S.g.tEdge, tRim: S.g.tRim !== false, tBig: S.g.tBig !== false, rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', lobby: S.g.lobby !== false}});
+  netBroadcast({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 10, tSnd: S.g.tSnd || 'estilo', tEndSnd: S.g.tEndSnd || 'estilo', undoReady: S.g.undoReady !== false, ...tpRules(), rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', lobby: S.g.lobby !== false}});
   syncRoom();
   renderScoreTag();
   if (S.g.autoAll !== false) checkAutoReveal();
@@ -7929,8 +8260,8 @@ function tvMorph(a, b){
 function tvStamp(el){ el._w = el.innerHTML; const l = el.querySelectorAll('[data-k]'); for (let i = 0; i < l.length; i++) l[i]._w = l[i].innerHTML; }
 // som de quem acabou de entrar na tela
 function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
-function tvRender(){
-  if (!TV.el) return;
+function tvRender(){ if (!TV.el || TPC.hold(tvRender)) return; tvRender1(); TPC.sync(); }
+function tvRender1(){
   if (!TV.pair && !TV.seek) tvPairWait();
   // sala anterior sem responder (o celular fechou o app ou abriu outra sala): volta ao pareamento
   if (TV.lost && NET.role === 'guest' && Date.now() - (NET.hostSeen || 0) > 30000){ TV.lost = false; guestLost('A sala não responde mais. Pareie de novo com as letras', false); clearSess(); TV.note = 'A sala anterior parou de responder. Pareie de novo com as letras acima.'; }
@@ -7970,7 +8301,6 @@ function tvRender(){
   if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvst-let[data-k="d${G.spin}"] .ltr-stage`); if (getSt()){ TV.dShown = G.letter + G.spin; drawAt(getSt); } }
   tvPost(root);
   if (sc.post) sc.post(cur);
-  tvClocks();
   gapFix(TV.el);
   tvFit(cur);
   pgPost(cur);
@@ -8042,18 +8372,8 @@ function tvPost(root){
 function tvNameFit(){ document.querySelectorAll('#tvStrip .tv-pn').forEach(e => { if (e.scrollWidth <= e.clientWidth + 1) return; const k = +e.style.getPropertyValue('--nfx') || 1;
   e.style.setProperty('--nfx', Math.max(.55, k * e.clientWidth / e.scrollWidth * .97).toFixed(3)); }); }
 /* relógio grande: anda com o cronômetro da sala */
-function tvClockHTML(){ return `<div class="tv-clock" data-k="clk" data-keep><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100"/></svg><b></b></div>`; }
-function tvTick(left){
-  if (!TV.el) return;
-  const s = Math.ceil(left / 1000), p = TM.dur ? Math.max(0, Math.min(1, left / TM.dur)) : 0;
-  const hot = s <= 5 && left > 0; TV.el.classList.toggle('hot', hot);
-  if (hot && TV.hotS !== s){ TV.hotS = s; tvSnd('tick'); } else if (!hot) TV.hotS = 0;
-  TV.el.querySelectorAll('.tv-clock').forEach(c => { setTx(c.lastChild, fmtT(Math.max(0, left))); c.querySelector('.fg').style.strokeDashoffset = (100 * (1 - p)).toFixed(2); c.classList.toggle('warn', s <= 10 && s > 5); c.classList.toggle('hot', s <= 5 && left > 0); c.classList.remove('idle'); });
-}
-function tvClocks(){
-  if (TM.run) tvTick(tmLeft());
-  else { TV.el.classList.remove('hot'); TV.el.querySelectorAll('.tv-clock').forEach(c => { c.classList.add('idle'); c.classList.remove('warn', 'hot'); if (TM.paused) setTx(c.lastChild, fmtT(TM.left || 0)); }); }
-}
+function tvClockHTML(){ return '<div class="tp-tv" data-k="clk" data-keep></div>'; }
+function tvTick(left){ if (TV.el) TV.el.classList.toggle('hot', left > 0 && left <= 5000); }
 /* sons do telão (só depois de alguém tocar na TV: os navegadores exigem) */
 function tvSnd(k){
   if (!TV.snd || !k || !ac()) return;
@@ -8931,6 +9251,7 @@ addEventListener('popstate', () => {
   backArmed = false;
   if ($('#cfm.pd-dg')){ $('#cfm [data-c="no"]').click(); armBack(); return; }
   if (!moreMenu.hidden){ toggleMore(false); armBack(); return; }
+  if (win === 'tp' && MV.tjFine){ tjGo(0); armBack(); return; }
   if (win){ sheetBack(); armBack(); return; }
   if (presenting){ exitPresent(); armBack(); return; }
   if (G && modeOpen()){ modeMin = true; renderMode(); armBack(); return; }
@@ -9142,7 +9463,7 @@ function guestMsg0(m){
   if (m.k === 'roster'){
     const wasSecret = NET.secret;
     NET.roster = m.list; NET.secret = m.room.secret;
-    if (wasSecret && !NET.secret) myContentChanged(); NET.phase = m.room.phase; NET.hostName = m.room.name; if (G) setTimeout(renderMode, 0); NET.rules = {tEnd: m.room.tEnd, lockW: m.room.lockW, rev: m.room.rev, tick: m.room.tick, tickFrom: m.room.tickFrom, tSnd: m.room.tSnd, tEndSnd: m.room.tEndSnd, undoReady: m.room.undoReady, tPill: m.room.tPill, tFuse: m.room.tFuse, tEdge: m.room.tEdge, tRim: m.room.tRim, tBig: m.room.tBig, rvl: m.room.rvl, rvlFx: m.room.rvlFx, lobby: m.room.lobby};
+    if (wasSecret && !NET.secret) myContentChanged(); NET.phase = m.room.phase; NET.hostName = m.room.name; if (G) setTimeout(renderMode, 0); NET.rules = {tEnd: m.room.tEnd, lockW: m.room.lockW, rev: m.room.rev, tick: m.room.tick, tickFrom: m.room.tickFrom, tSnd: m.room.tSnd, tEndSnd: m.room.tEndSnd, undoReady: m.room.undoReady, tPill: m.room.tPill, tFuse: m.room.tFuse, tEdge: m.room.tEdge, tRim: m.room.tRim, tBig: m.room.tBig, tp: m.room.tp, rvl: m.room.rvl, rvlFx: m.room.rvlFx, lobby: m.room.lobby};
     const mine = m.list.find(r => r.id === myId()); if (mine) NET.myReady = !!mine.ready;
     syncRoom();
     renderScoreTag();
@@ -9270,8 +9591,9 @@ function clockSync(){
   burst();
   clearInterval(NET.syncIv); NET.syncIv = setInterval(() => { if (NET.role === 'guest') hostSend({k:'ping', t: Date.now()}); else clearInterval(NET.syncIv); }, 15000);
 }
-function endSound(kind){
+function endSound(kind, big){
   if (kind === 'nada') return;
+  tpEnd(tpCfg().set, big, kind === 'estilo'); if (kind === 'estilo') return;
   if (kind === 'buzina'){ [0, .02].forEach(d => tone({f:220 + d * 400, type:'sawtooth', dur:.9, vol:.07, delay:d})); tone({f:277, type:'square', dur:.9, vol:.035}); return; }
   if (kind === 'gongo'){ tone({f:110, type:'sine', dur:2.2, vol:.16}); tone({f:220.7, type:'sine', dur:1.6, vol:.06}); tone({f:331, type:'triangle', dur:1.1, vol:.03}); return; }
   if (kind === 'apito'){ [0, .3].forEach(d => tone({f:2300, f2:2100, type:'sine', dur: d ? .5 : .2, vol:.06, delay:d})); return; }
@@ -9279,6 +9601,7 @@ function endSound(kind){
   [0, .16, .32].forEach(d => tone({f:880, f2:660, type:'triangle', dur:.14, vol:.09, delay:d}));
 }
 function tickSound(kind, k, sec){
+  if (kind === 'estilo'){ tpTick(tpCfg().set, sec > 10 ? 10 : sec); return; }
   const v = .05 + k * .07;
   if (kind === 'relogio'){ tone({f: sec % 2 ? 1900 : 1500, type:'square', dur:.025, vol: v * .7}); return; }
   if (kind === 'tambor'){ tone({f: 95 + k * 40, type:'sine', dur:.18, vol: v * 2.2}); tone({f: 180, type:'triangle', dur:.05, vol: v * .6}); if (sec <= 3) tone({f: 110 + k * 40, type:'sine', dur:.16, vol: v * 2, delay:.18}); return; }
@@ -9287,12 +9610,11 @@ function tickSound(kind, k, sec){
 }
 /* aviso final do cronômetro: som e/ou vibração que aumentam nos últimos segundos */
 function timerTick(sec){
-  const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som', from = R.tickFrom || 5;
+  const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som', from = R.tickFrom || 10;
   if (sec > from || sec <= 0) return;
   const k = 1 - (sec - 1) / Math.max(1, from);
-  if (tRule('tEdge')) edgePulse(.35 + k * .9);
   if (mode === 'off') return;
-  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()){ try{ tickSound(R.tSnd || 'bip', k, sec); }catch(_){} }
+  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()){ try{ tickSound(R.tSnd || 'estilo', k, sec); }catch(_){} }
   if ((mode === 'vibra' || mode === 'ambos') && navigator.vibrate){ try{ navigator.vibrate(sec <= 3 ? [40 + k * 120, 70, 40 + k * 120] : 30 + k * 90); }catch(_){} }
 }
 
@@ -9732,7 +10054,6 @@ function gamePickHTML(host, info){
   return `<div class="gpick ${info ? 'info' : ''}" style="--n:${MODES.length}">${MODES.map(card).join('')}${free}</div>`;
 }
 /* ---------- Jogo › Rodada: tudo da rodada num lugar só, na ordem em que ela acontece ---------- */
-let foldT = false;
 const REV_LB = {together:'Pronto', timer:'Com tempo', each:'Cada um'}, RVL_LB = {count:'Contagem', now:'Direto', host:'Anfitrião vira'};
 function rodadaSummary(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', R = guest ? (NET.rules || {}) : S.g;
@@ -9748,9 +10069,9 @@ function rodadaHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host', R = NET.rules || {};
   const rm = inRoom ? revModeNow() : null, tog = inRoom && rm !== 'each';
   if (G && G.mode === 'stop') return `<div class="rsum">Adedonha · tempo da rodada ${fmtT(G.cfg.time * 1000)}</div>
-    ${fsub('Na Adedonha, a duração fica nas Regras do modo e a rodada acaba com o STOP ou quando o tempo zera. Aqui ficam os avisos e o visual do tempo.')}
+    ${fsub('Na Adedonha, a duração fica nas Regras do modo e a rodada acaba com o STOP ou quando o tempo zera. Aqui você escolhe o som e o visual do tempo.')}
     ${host ? '<div class="nv-row" style="margin:8px 0 14px"><button class="nbtn press" data-g="modeopen">Voltar ao jogo</button></div>' : ''}
-    ${guest ? '' : tLookHTML(host, true)}`;
+    ${guest ? '' : tjLink()}`;
   const te = S.g.tEnd || 'reveal', lw = S.g.lockW || 'all';
   const teDesc = {warn:'Toca o alarme e o jogo segue.', lock: lw === 'all' ? 'Ninguém mexe mais no quadro até a próxima rodada.' : 'A escrita trava; ainda dá para desenhar.', reveal: inRoom ? 'Os quadros de todos aparecem juntos.' : 'O quadro é mostrado na hora.'}[te];
   const sum = `<div class="rsum">${esc(rodadaSummary())}</div>`;
@@ -9784,21 +10105,53 @@ function rodadaHTML(){
         : `<div class="f-row"><span class="f-lb">Capa antes de revelar</span>${tg('data-gtg="cover"', S.g.cover)}</div>${fsub('O quadro aparece coberto e vira como uma carta.')}`}
       <div class="f-row" style="margin-top:6px"><span class="f-lb">Limpar quadros na nova rodada</span>${tg('data-gtg="roundClear"', S.g.roundClear)}</div>
       ${inRoom ? `<div class="f-row"><span class="f-lb">Saguão de desenho para quem terminou</span>${tg('data-gtg="lobby"', S.g.lobby !== false)}</div>` : ''}</div>
-    ${tLookHTML(host)}`;
+    ${tjLink()}`;
 }
-function tLookHTML(host, open){
-  return `<details class="fold sec" ${open || foldT ? 'open' : ''} data-fold="t"><summary><span class="sec-t">Avisos e visual do tempo</span>${svg('<path d="M6 9l6 6 6-6"/>', 2)}</summary>
-      <div class="f-stack" style="margin-top:6px"><span class="f-lb">Aviso nos últimos segundos</span>${seg('tick', [['off','Nenhum'],['som','Som'],['vibra','Vibração'],['ambos','Os dois']], S.g.tick || 'som')}</div>
-      <div class="f-stack"><span class="f-lb">Começa a avisar em</span>${seg('tickfrom', [['3','3 s'],['5','5 s'],['10','10 s'],['15','15 s']], String(S.g.tickFrom || 5))}</div>
-      <div class="f-stack"><span class="f-lb">Som do aviso</span>${seg('tsnd', [['bip','Bipe'],['relogio','Relógio'],['tambor','Tambor'],['sino','Sino']], S.g.tSnd || 'bip')}</div>
-      <div class="f-stack"><span class="f-lb">Som quando o tempo acaba</span>${seg('tendsnd', [['bipes','Bipes'],['buzina','Buzina'],['gongo','Gongo'],['apito','Apito'],['fanfarra','Fanfarra'],['nada','Nenhum']], S.g.tEndSnd || 'bipes')}</div>
-      <div class="f-row"><span class="f-lb">Contorno do quadro</span>${tg('data-gtg="tRim"', S.g.tRim !== false)}</div>
-      <div class="f-row"><span class="f-lb">Números grandes no fim</span>${tg('data-gtg="tBig"', S.g.tBig !== false)}</div>
-      <div class="f-row"><span class="f-lb">Tempo embaixo do nome</span>${tg('data-gtg="tPill"', S.g.tPill !== false)}</div>
-      <div class="f-row"><span class="f-lb">Pavio de bomba no topo</span>${tg('data-gtg="tFuse"', !!S.g.tFuse)}</div>
-      <div class="f-row"><span class="f-lb">Bordas pulsando no fim</span>${tg('data-gtg="tEdge"', !!S.g.tEdge)}</div>
-      ${fsub(host ? 'Som e visual valem para todos os celulares da sala.' : 'Valem para este celular.')}</details>`;
+/* ---------- janela "Som e visual do tempo" (tj-): só o tempo, sem as abas da Sala. Abre da preparação dos jogos ou da aba Rodada e
+   volta para o mesmo lugar. Um toque escolhe o estilo inteiro; o resto mora em "Ajustes finos" ---------- */
+const tjLink = () => `<div class="mgroup tj-lk"><button class="mlink press" data-tj="open"><span>Som e visual do tempo</span><span>${TP_SETS.find(x => x[0] === tpCfg().set)[1]} ›</span></button></div>`;
+const TJ_IC = (() => {
+  const pl = (x, c, e, n, t) => `<rect x="${x}" y="16" width="13" height="19" rx="3" fill="${e}"/><rect x="${x}" y="16" width="13" height="17.4" rx="3" fill="${c}"/><text x="${x + 6.5}" y="29.600" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13.500" fill="${t}">${n}</text>`;
+  const ic = x => `<svg class="tj-m" viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="12" fill="#26262c"/>${x}</svg>`;
+  return {
+    jogo: ic(`<path d="M26 7.500H37a7.500 7.500 0 0 1 7.500 7.500V37a7.500 7.500 0 0 1-7.500 7.500H15" fill="none" stroke="#ffad2a" stroke-width="5" stroke-linecap="round"/><path d="M8 36q3.500-4 7 0t7 0" fill="none" stroke="#3ea6ff" stroke-width="4" stroke-linecap="round"/>${pl(19.5, '#fbf8f1', '#c9c3b6', '5', '#1a191d')}`),
+    placas: ic(pl(11, '#fbf8f1', '#c9c3b6', '1', '#1a191d') + pl(27.5, '#ff9a2e', '#c2660a', '0', '#1d1206')),
+    contorno: ic('<rect x="7.500" y="7.500" width="37" height="37" rx="8.500" fill="none" stroke="#46464f" stroke-width="4"/><path d="M26 7.500H36a8.500 8.500 0 0 1 8.500 8.500V36a8.500 8.500 0 0 1-8.500 8.500H16a8.500 8.500 0 0 1-8.500-8.500V30" fill="none" stroke="#ffad2a" stroke-width="5" stroke-linecap="round"/>'),
+    pavio: ic('<path d="M26 8H36a8 8 0 0 1 8 8V36a8 8 0 0 1-8 8H18" fill="none" stroke="#c08a48" stroke-width="5"/><path d="M26 8H36a8 8 0 0 1 8 8V36a8 8 0 0 1-8 8H18" fill="none" stroke="#7d5325" stroke-width="5" stroke-dasharray="1.500 3.500"/><path d="M15 34l2 6 6-1-4 5 4 5-6-1-2 5-2-5-6 1 4-5-4-5 6 1z" fill="#ff7a1f"/><circle cx="15" cy="44" r="3.600" fill="#ffe07a"/>'),
+    discreto: ic('<text x="26" y="29" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="15" fill="#f3f1ec">0:42</text><rect x="12" y="35" width="28" height="3" rx="1.500" fill="#46464f"/><rect x="12" y="35" width="18" height="3" rx="1.500" fill="#ffad2a"/>')};
+})();
+function tjHTML(){
+  const c = tpCfg(), f = c.fx, g = x => `<div class="mgroup tj-g">${x}</div>`, st = (l, x, sub) => `<div class="tj-c"><span class="tj-cl">${l}</span>${x}${sub ? `<span class="tj-cs">${sub}</span>` : ''}</div>`;
+  const grid = (k, o, cur) => `<div class="opt-grid tj-gd" data-seg="${k}">${o.map(([v, l]) => `<button class="press" data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`;
+  const back = `Voltar para ${pvBack ? 'a Sala' : G ? (G.mode === 'stop' ? 'a ' : 'o ') + MODE_NM[G.mode] : 'a lousa'}`;
+  if (MV.tjFine){
+    const own = JSON.stringify(f) !== JSON.stringify(TP_FX[c.set]);
+    return `<div class="tj-b">
+      ${g(st('Bordas nos 5 s finais', seg('tpedge', [['batida', 'Batida'], ['corpo', 'Só engrossa'], ['-', 'Não']], f.edge || '-')) + st('Número grande nos 5 s finais', seg('tpbig', [['fundo', 'Ao fundo'], ['placa', 'Placa'], ['-', 'Não']], f.big || '-'))
+        + `<div class="tj-r"><span class="tj-cl">Fim em tela cheia</span>${tg('data-tj="fim"', !!f.fim)}</div>`)}
+      ${f.pl ? g(st('Placas', seg('tppl', [['misto', 'Misto'], ['sempre', 'Sempre'], ['fim', 'Só no fim']], f.pl), {misto:'Na lousa e na votação, só nos 10 s finais. Nas telas de escrever, sempre.', sempre:'Em todas as telas, do começo ao fim.', fim:'O número vira placas nos 10 s finais.'}[f.pl])) : ''}
+      ${g(`<div class="tj-r"><span class="tj-cl">Número do tempo na lousa</span>${tg('data-gtg="tPill"', S.g.tPill !== false)}</div>`)}
+      ${g(st('Começa a avisar em', seg('tickfrom', [['3', '3 s'], ['5', '5 s'], ['10', '10 s'], ['15', '15 s'], ['30', '30 s']], String(S.g.tickFrom || 10)))
+        + st('Som do aviso', grid('tsnd', [['estilo', 'Do estilo'], ['bip', 'Bipe'], ['relogio', 'Relógio'], ['tambor', 'Tambor'], ['sino', 'Sino']], S.g.tSnd || 'estilo'))
+        + st('Som quando o tempo acaba', grid('tendsnd', [['estilo', 'Do estilo'], ['bipes', 'Bipes'], ['buzina', 'Buzina'], ['gongo', 'Gongo'], ['apito', 'Apito'], ['fanfarra', 'Fanfarra'], ['nada', 'Nenhum']], S.g.tEndSnd || 'estilo')))}
+      ${own ? '<button class="lnk press tj-df" data-tj="reset">Voltar ao padrão do estilo</button>' : ''}</div>
+      <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="styles">Pronto</button></div>`; }
+  return `<div class="tj-b"><div class="tj-l">${TP_SETS.map(([k, n, d]) => `<button class="tj-o press" data-tj="set" data-s="${k}" ${pressed(k === c.set)}>${TJ_IC[k]}<span class="tj-ot"><span class="tj-on">${n}</span><span class="tj-od">${d}</span></span><span class="tj-ck">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3)}</span></button>`).join('')}</div>
+    ${g(st('Aviso nos últimos segundos', seg('tick', [['som', 'Som'], ['vibra', 'Vibração'], ['ambos', 'Os dois'], ['off', 'Nenhum']], S.g.tick || 'som')) + '<button class="mlink press" data-tj="fine"><span>Ajustes finos</span><span>›</span></button>')}
+    <p class="tj-p">${NET.role === 'host' ? 'Vale em todos os jogos e para todos da sala.' : 'Vale em todos os jogos.'} A duração fica nas regras de cada jogo.</p></div>
+    <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="close">${back}</button></div>`;
 }
+function tjOpen(){ MV.tjFine = 0; pvBack = win === 'room' ? {tab: gtab, st: sheetBody.scrollTop} : null; openSheet('tp'); }
+function tjGo(p){ MV.tjFine = p; syncSheet(); const b = sheetBody.querySelector('.tj-b'); b.scrollTop = 0; if (!calm()) b.animate([{transform:`translateX(${p ? 36 : -36}px)`, opacity:0}, {transform:'none', opacity:1}], {duration:260, easing:'cubic-bezier(.22,1.1,.36,1)'}); }
+/* de volta ao jogo: a linha de onde a pessoa saiu acende por um instante */
+function tjGlow(){ const r = modeEl.querySelector('[data-m=tlook]'); if (r && !calm()) r.animate([{backgroundColor:'color-mix(in srgb,var(--accent) 35%,transparent)'}, {backgroundColor:'color-mix(in srgb,var(--accent) 0%,transparent)'}], {duration:900}); }
+$('#tjBack').addEventListener('click', () => tjGo(0));
+sheetBody.addEventListener('click', e => {
+  const b = e.target.closest('[data-tj]'); if (!b) return; const a = b.dataset.tj;
+  if (a === 'open') tjOpen(); else if (a === 'close') sheetBack(); else if (a === 'fine' || a === 'styles') tjGo(a === 'fine' ? 1 : 0);
+  else if (a === 'fim'){ tpSet('fim', tpCfg().fx.fim ? 0 : 1); syncSheet(); } else if (a === 'reset'){ tpSet(''); syncSheet(); }
+  else if (a === 'set'){ tpSet('set', b.dataset.s); syncSheet(); if (/som|ambos/.test(S.g.tick || 'som') && !S.g.mute && ac()) try{ tickSound(S.g.tSnd || 'estilo', .8, 3); }catch(_){} }
+});
 function roundActs(){
   if (NET.role !== 'host') return '';
   const rm = revModeNow();
@@ -10042,6 +10395,7 @@ function rsSendAll(to){
 let rsBusy = false;
 function rsWatch(){
   if (NET.role !== 'host' || !G || G.mode !== 'rabisco' || rsBusy) return;
+  if (G.phase === 'step' && TPC.on() && !TPC.covered()){ setTimeout(rsWatch, 1200); return; }
   rsBusy = true;
   try{
     const on = (G.order || []).filter(gOnline);
@@ -10218,8 +10572,7 @@ const RS_ST = {bagN:[1, 1, 10, ''], swaps:[1, 0, 5, ''], rounds:[1, 1, 8, ''], d
 const rsStepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="-1">−</button><b>${k === 'maxp' ? (txt != null ? txt : v) : `<button class="mstn" data-rs="num" data-k="${k}" aria-label="Digitar o valor">${txt != null ? txt : v}</button>`}</b><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="1">+</button></div>`;
 const rsTime = v => v ? fmtT(v * 1000) : 'sem tempo';
 function rsHead(title, sub){
-  const bar = TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : '';
-  return mHead(title, sub + (TM.run || TM.paused ? ` · <i id="mTime">${TM.run ? fmtT(tmLeft()) : ''}</i>${bar}` : ''));
+  return mHead(title, sub + tpBar, tpNum);
 }
 function rsWaitHTML(){
   const dl = G.phase === 'deal', on = G.order.filter(gOnline), isOk = id => dl ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id];
@@ -10250,6 +10603,7 @@ function rsSetupHTML(){
     <div class="mrow"><span>Tempo para o palpite</span>${rsStepper('gt', c.gt, rsTime(c.gt))}</div>
     <div class="mrow"><span>Páginas por caderno (no máximo)</span>${rsStepper('maxp', c.maxp)}</div>
     <div class="mdesc">Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${S}</b> páginas por caderno. ${odd ? 'Número ímpar: ninguém desenha a própria palavra. Cada um passa o caderno logo de cara e desenha a palavra de outra pessoa, assim a última página é sempre um palpite.' : 'Número par: cada um começa desenhando a própria palavra e a última página é sempre um palpite.'}</div>
+    <button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>
     </div><div class="mgt">Revelação</div><div class="mgroup">
     <div class="mrow col"><span>Palavra secreta</span>${seg('rwat', [['last', 'No final'], ['first', 'No começo']], c.wordAt)}</div>
     <div class="mdesc">${c.wordAt === 'last' ? 'Cada caderno abre pelo primeiro desenho. A palavra só aparece por último, para a mesa confirmar a suspeita.' : 'A palavra aparece primeiro e os desenhos vêm em seguida.'}</div>
@@ -13169,7 +13523,7 @@ function kbWatch(){
 let vvRaf = 0, vvLast = '';
 function fitVV(){ if (vvRaf) return; vvRaf = requestAnimationFrame(() => { vvRaf = 0; fitVVNow(); }); }
 function fitVVNow(){
-  kbWatch(); fullH(); if (!vv || presenting) return;
+  kbWatch(); fullH(); if (!vv || presenting || TPC.hold(fitVV)) return;
   const h = Math.round(vv.height), t = Math.round(vv.offsetTop), mOn = typeof modeEl !== 'undefined' && !modeEl.hidden;
   const sig = h + ',' + t + ',' + mOn; if (sig === vvLast) return; vvLast = sig;
   // com um modo aberto, a altura do quadro não muda (mudar faria a lousa ser redesenhada a cada tecla); só a tela do modo acompanha
