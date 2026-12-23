@@ -4024,7 +4024,7 @@ function pdSum(m, v){
   if (m === 'fluxo'){ const g = Object.assign({}, PD_G, v.g); return `${c.pool ? P2(c.pool, 'peixe', 'peixes') : 'cardume sugerido'} · ${{timer: t(g.timerDur) + ' para pensar', each: 'cada um mostra quando quiser'}[g.revMode] || 'todos tocam em Pronto'}`; }
   if (m === 'con') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.time ? t(c.time) : 'sem limite'} · ${c.roll === 'deck' ? 'cartas' : 'dados'}`;
   if (m === 'rabisco') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${{bag:'saco preto', app:'banco do app'}[c.src] || 'cartas do jogo'} · ${c.dt ? t(c.dt) + ' para desenhar' : 'sem limite'}`;
-  if (m === 'impostor') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.imps ? P2(c.imps, 'impostor', 'impostores') : 'impostores pela mesa'} · ${c.vtime ? t(c.vtime) + ' para votar' : 'votação sem tempo'}`;
+  if (m === 'impostor') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.imps ? P2(c.imps, 'impostor', 'impostores') + ' · ' : ''}${c.vtime ? t(c.vtime) + ' para votar' : 'votação sem tempo'}`;
   return `${c.mode === 'lr' ? 'Rajada' : 'Carta na Testa'} · ${c.mode === 'lr' ? c.lrTime : c.time} s · ${{lim:'pulos limitados', cost:'pulo custa ponto'}[c.skipMode] || 'pulos livres'}`;
 }
 function pdBar(){
@@ -10627,7 +10627,7 @@ function gcArt(k){
   if (k === 'con') return w('', [0, 1, 2, 3, 4].map(i => `<i class="gc-die" style="--c:${['#ff6b7d', '#ffc53d', '#efe9dd', '#3fd3c6', '#d9c2ff'][i]};--r:${[-12, 7, -4, 10, -8][i]}deg">${cxIcon(CX_COL[i].d[0][(i * 2 + 1) % 6][0])}</i>`).join(''));
   if (k === 'rabisco') return w('', gcNbs());
   if (k === 'senha') return w('', gcSc(1, -11, '?', 2, 'girafa') + gcSc(2, 2, 'senha', 1, '?') + gcSc(3, 12, svg(SS_I.bag, 2, 'gc-sv'), 4, 'fofoca'));
-  if (k === 'impostor') return w('', [[0, '#6cc8ff', -8], [1, '#ffb27a', 4], [0, '#7ee0a8', 9]].map(([m, c, r]) => `<i class="gc-fa" style="--r:${r}deg">${imFace(m, c)}</i>`).join(''));
+  if (k === 'impostor') return w('', [[0, '#6cc8ff', -8], [1, '#ffb27a', 4], [0, '#7ee0a8', 9]].map(([m, c, r]) => `<i class="gc-fa" style="--r:${r}deg">${imFace(m, c, 'gc-fv')}</i>`).join(''));
   return w('', `<i class="gc-br" style="--r:-5deg">${svg('<path class="gc-dr" pathLength="1" d="M4 17c2-7 4-9 6-6s2 5 4 2 3-6 6-5"/>', 2.4, 'gc-bv')}</i>`);
 }
 // em que pé está a partida, numa linha
@@ -14191,7 +14191,7 @@ class ImRoom {
   mood(k){ this.m = IM_MOOD[k]; if (k === 'red') this.kick = 1.1; if (this.s.idle) this.draw(5); }
   draw(dt){
     const {g, s, k} = this, W = s.W * k, H = s.H * k, m = this.m, sin = Math.sin; this.t += dt; const e = 1 - Math.pow(.12, dt); this.al += (m.al - this.al) * e; this.v += (m.sp - this.v) * e; this.fo += (m.fo - this.fo) * e; this.kick *= Math.pow(.25, dt); this.a += (this.v + this.kick) * dt;
-    const cs = s.e.classList, lt = s.light && !cs.contains('hit') && !cs.contains('mis') && !cs.contains('drk') && !cs.contains('vic'), hot = cs.contains('hit'), cold = cs.contains('mis'); g.clearRect(0, 0, W, H); g.globalCompositeOperation = lt ? 'source-over' : 'lighter';
+    const cs = s.e.classList, lt = s.light && !cs.contains('im-chit') && !cs.contains('im-cmis') && !cs.contains('drk') && !cs.contains('im-cvic'), hot = cs.contains('im-chit'), cold = cs.contains('im-cmis'); g.clearRect(0, 0, W, H); g.globalCompositeOperation = lt ? 'source-over' : 'lighter';
     const big = Math.max(W, H), C = cold ? ['120,255,230', '90,190,220', '200,255,240'] : lt ? ['255,176,120', '240,110,170', '255,205,150'] : hot ? ['255,200,120', '255,120,110', '255,170,90'] : ['255,176,120', '255,95,170', '190,90,255'];
     [[.18, .22, .55, 1], [.82, .5, .6, 2], [.45, .95, .5, lt || hot || cold ? 0 : 1]].forEach(([x, y, r, c], i) => { const q = big * r * 2; g.globalAlpha = (lt ? .34 : .3) * this.al; g.drawImage(imSpr(C[c], 's'), W * (x + .1 * sin(this.t * .11 + i * 2)) - q / 2, H * (y + .09 * Math.cos(this.t * .09 + i * 1.7)) - q / 2, q, q); });
     if (this.fo > .02 && s.acc){ const q = s.acc[2] * k * 4.4; g.globalAlpha = Math.min(1, this.fo * .8); g.drawImage(imSpr(hot || cold ? C[0] : '255,110,150', 's'), s.acc[0] * k - q / 2, s.acc[1] * k - q / 2, q, q); }
@@ -14232,11 +14232,11 @@ class ImStage {
     this.land = !tv && W > H && H < 560; this.wide = W > H; const low = H < 600, tp = tv ? im$('.tv-top', host) : null, ft = tv ? im$('.tv-foot', host) : null;
     this.top = tv ? (tp.offsetHeight + (w > h ? 0 : tp.offsetTop)) / u + 6 : this.land ? 56 : low ? 66 : 78; this.bot = tv ? ft.offsetHeight / u + 4 : this.land ? 12 : low ? 68 : 80;
     this.A = this.land ? {x:12, y: this.top, w: W - 196, h: H - this.top - 12} : {x: tv ? 26 : 12, y: this.top, w: W - (tv ? 52 : 24), h: H - this.top - this.bot - (tv ? 0 : 8)};
-    const e = this.e = imEl('im' + (tv ? ' im-ontv' : '') + (this.land ? ' land' : '') + (this.light ? ' lt' : '') + (this.idle ? ' im-still' : ''), `${IM_CLIP}<div class="im-bg im-b0"></div><div class="im-bg im-b4"></div><div class="im-bg im-b1"></div><div class="im-bg im-b2"></div><div class="im-bg im-b3"></div><canvas class="im-cv"></canvas><div class="im-gl"></div>
+    const e = this.e = imEl('im' + (tv ? ' im-ontv' : '') + (this.land ? ' im-land' : '') + (this.light ? ' im-lt' : '') + (this.idle ? ' im-still' : ''), `${IM_CLIP}<div class="im-bg im-b0"></div><div class="im-bg im-b4"></div><div class="im-bg im-b1"></div><div class="im-bg im-b2"></div><div class="im-bg im-b3"></div><canvas class="im-cv"></canvas><div class="im-gl"></div>
       <div class="im-ha"><svg class="im-hv" viewBox="-80 -80 160 160">${Array.from({length:24}, (_, j) => `<path transform="rotate(${j * 15}) translate(0 -${j % 2 ? 66 : 68})" d="${j % 2 ? 'M0-3.4L2.2 0L0 3.4L-2.2 0Z' : 'M0-6L3.8 0L0 6L-3.8 0Z'}" fill="${j % 2 ? '#ff7dbd' : '#ffc46b'}"/>`).join('')}</svg></div>
       <div class="im-ui"></div><div class="im-cp"><div class="im-ly"></div></div><canvas class="im-dk"></canvas><div class="im-u2"></div><div class="im-fo"></div>
       ${tv ? '' : `<div class="im-hd"><div class="im-tt"><b class="im-t1"></b><small class="im-t2"></small></div><div class="im-dp"></div><button class="im-mn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`}
-      <div class="im-ck off">${tv ? '<div class="tp-tv" data-tps></div>' : `<div class="tp-sl" id="tpT" data-tps></div>`}<i class="im-dm a"></i><i class="im-dm b"></i></div>
+      <div class="im-ck off">${tv ? '<div class="tp-tv" data-tps></div>' : `<div class="tp-sl" id="tpT" data-tps></div>`}<i class="im-dm im-dma"></i><i class="im-dm im-dmb"></i></div>
       ${tv ? '' : '<div class="im-ft"></div><div class="im-hf" data-im="shut"></div><div class="im-hs"></div>'}`);
     e._n = ++IM_NO; e._u = u; e.style.cssText = `width:${W}px;height:${H}px;transform:${u === 1 ? 'none' : `scale(${u})`};--h1:${this.land ? 20 : low ? 20 : 24}px;--h2:13.5px;--b1:${tv ? 34 : this.land ? 18 : low ? 19 : 22}px;--b2:${tv ? 20 : 14}px;--b3:${tv ? 46 : 30}px;--ns:${tv ? 18 : 13}px`;
     if (!tv){ im$('.im-hd', e).style.cssText = this.land ? 'padding:9px 10px 0 16px' : `padding:${low ? 12 : 17}px 12px 0 16px`; im$('.im-ft', e).style.cssText = this.land ? 'right:0;top:0;bottom:0;width:174px;flex-direction:column;justify-content:center;padding:14px' : `left:0;right:0;bottom:0;height:${this.bot}px;padding:0 14px`; if (this.land) im$('.im-hd', e).style.right = '174px'; }
@@ -14267,7 +14267,7 @@ class ImStage {
   ids(){ return this.L || []; }
   but(...x){ return this.ids().filter(i => !x.includes(i)); }
   mk(id){
-    const r = gCard(id), h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7), ic = r.icon && ICONS[r.icon] ? `<svg class="im-i" viewBox="0 0 24 24" fill="none" stroke="#17130c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[r.icon]}</svg>` : `<b class="im-i im-il">${esc(((r.name || 'J').trim()[0] || 'J').toUpperCase())}</b>`;
+    const r = gCard(id), h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7), ic = r.icon && ICONS[r.icon] ? `<svg class="im-i" viewBox="0 0 24 24" fill="none" stroke="#17130c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[r.icon]}</svg>` : `<span class="im-i im-il">${esc(((r.name || 'J').trim()[0] || 'J').toUpperCase())}</span>`;
     const p = imEl('im-p', `<div class="im-py"><button class="im-f" data-imp="${esc(id)}" tabindex="-1" aria-label="${esc(gName(id))}"><span class="im-bo"><span class="im-a"></span>${ic}<span class="im-sh"></span><svg class="im-m im-w" viewBox="0 0 100 100"></svg><svg class="im-m im-k" viewBox="0 0 100 100">${imMask()}${imEyes()}</svg></span></button><span class="im-n"></span><span class="im-bd"></span></div>`);
     p.style.setProperty('--c', avCol(r)); p.style.setProperty('--bd', -(h * 1.37 % 5.4).toFixed(2) + 's'); this.ly.append(p);
     return this.P[id] = {e: p, y: im$('.im-py', p), f: im$('.im-f', p), o: im$('.im-bo', p), n: im$('.im-n', p), b: im$('.im-bd', p), k: im$('.im-k', p), w: im$('.im-w', p), i: im$('.im-i', p), X: this.W / 2, Y: this.H / 2, z:40};
@@ -14303,7 +14303,7 @@ class ImStage {
   foot(h){ if (this.tv) return; const f = im$('.im-ft', this.e); if (f._h === h) return; const first = !f._h; f._h = h; f.innerHTML = h; if (!first) [...f.children].forEach((c, i) => this.an(c, [{opacity:0, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], {duration:380, delay:i * 50, easing:IM_EO, fill:'backwards'})); }
   /* troca os textos soltos: os antigos saem antes de os novos entrarem */
   put(h, box = this.ui){
-    const o = [...box.children], n = [...imEl('', h).children]; o.forEach(x => { x.classList.add('go-out'); const a = this.an(x, [{opacity:1}, {opacity:0, transform:'scale(.96)'}], {duration:130, fill:'forwards'}); if (a) a.onfinish = () => x.remove(); else x.remove(); }); box.append(...n);
+    const o = [...box.children], n = [...imEl('', h).children]; n.forEach(q => q.classList.add('im-it')); o.forEach(x => { x.classList.add('go-out'); const a = this.an(x, [{opacity:1}, {opacity:0, transform:'scale(.96)'}], {duration:130, fill:'forwards'}); if (a) a.onfinish = () => x.remove(); else x.remove(); }); box.append(...n);
     n.forEach((x, i) => this.an(x, [{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:460, delay: (o.length ? 210 : 0) + Math.min(i, 6) * 50, easing:IM_EO, fill:'backwards'})); return n;
   }
   q(s, box = this.ui){ return im$$(s, box).filter(e => !e.closest('.go-out')); }
@@ -14348,7 +14348,7 @@ class ImStage {
     c.style.transitionTimingFunction = m === 2 && !o.up || this.land ? 'cubic-bezier(.3,.85,.3,1)' : ''; c.style.transform = `translate(${x}px,${y}px) scale(${z})`; c.style.opacity = op; c.style.pointerEvents = m === 1 || m === 2 ? 'auto' : 'none'; c.classList.toggle('im-low', m === 2 && !o.up);
   }
   p3(){ const A = this.A; return this.tv ? this.wide ? [A.x + A.w * .83, A.y + A.h * .4] : [A.x + A.w / 2, A.y + A.h * .68] : this.land ? [A.x + A.w * .72, A.y + A.h / 2] : [this.W / 2, A.y + A.h * .66]; }
-  text(h){ const c = im$('.im-ct', this.cd); if (c._h !== h){ c._h = h; c.innerHTML = h; const b = im$('b', c); if (b) b.style.fontSize = Math.min(31, 190 / Math.max(...b.textContent.split(' ').map(w => imWd(w) * 1.06))) + 'px'; } }
+  text(h){ const c = im$('.im-ct', this.cd); if (c._h !== h){ c._h = h; c.innerHTML = h; const b = im$('.im-c2', c); if (b) b.style.fontSize = Math.min(31, 190 / Math.max(...b.textContent.split(' ').map(w => imWd(w) * 1.06))) + 'px'; } }
   focus(on){ im$('.im-fo', this.e).classList.toggle('on', !!on); }
   hold(){
     const c = this.cd, on = () => { if (!imMine() || !(this.cm === 1 || this.cm === 2) || c.classList.contains('op')) return; if (this.cm === 2){ this.card(2, {up:1}); this.focus(1); } c.classList.add('op'); imSnd('carta'); };
@@ -14363,7 +14363,7 @@ class ImStage {
     b.animate([{transform:'none', easing:'cubic-bezier(.1,.8,.3,1)'}, {transform:`translate(${X}px,${Y}px) rotate(${a * 200}deg)`, offset:.35, easing:'cubic-bezier(.4,0,.9,.6)'}, {transform:`translate(${X * 1.15}px,${Y + d * 1.1}px) rotate(${a * 460}deg)`, opacity:.9}], {duration: 1500 + Math.random() * 700}).onfinish = () => b.remove(); } }
   /* a cor do resultado nasce de um ponto e toma a cena */
   flood(x, y, c){
-    const e = this.e, set = () => { this.night(0); e.classList.remove('hit', 'mis', 'vic'); e.classList.add(c); if (this.idle) this.room.draw(.03); }; this.shades(0); if (this.still) return set(); const R = Math.max(Math.hypot(x, y), Math.hypot(this.W - x, y), Math.hypot(x, this.H - y), Math.hypot(this.W - x, this.H - y)) * 1.35, f = imEl('im-fl ' + c);
+    const e = this.e, set = () => { this.night(0); e.classList.remove('im-chit', 'im-cmis', 'im-cvic'); e.classList.add(c); if (this.idle) this.room.draw(.03); }; this.shades(0); if (this.still) return set(); const R = Math.max(Math.hypot(x, y), Math.hypot(this.W - x, y), Math.hypot(x, this.H - y), Math.hypot(this.W - x, this.H - y)) * 1.35, f = imEl('im-fl ' + c);
     f.style.cssText = `left:${x - R}px;top:${y - R}px;width:${R * 2}px;height:${R * 2}px`; im$('.im-cv', e).before(f); f.animate([{transform:'scale(.04)', opacity:.9}, {transform:'scale(1)', opacity:1}], {duration:820, easing:'cubic-bezier(.35,.05,.2,1)', fill:'forwards'});
     const t = this.tk; setTimeout(() => { if (!f.isConnected || t !== this.tk){ f.remove(); return; } set(); f.animate([{opacity:1}, {opacity:0}], {duration:600, fill:'forwards'}).onfinish = () => f.remove(); }, 620);
   }
@@ -14376,7 +14376,7 @@ class ImStage {
   verdict(a, sub, ok){
     const A = this.A, tv = this.tv, t = this.tk; this.title('', '', 1); if (this.still) return this.title(a, sub, 1);
     const x = tv ? this.W / 2 : this.land ? A.x + A.w * .22 : this.W / 2, y = tv ? A.y + A.h * (this.wide ? .36 : .34) : this.land ? A.y + A.h * .66 : A.y + A.h * .385, w = tv ? this.wide ? A.w * .66 - 258 : A.w * .8 : this.land ? A.w * .42 : A.w, fs = Math.min(w / (a.length * .55), tv ? 104 : this.land ? 50 : this.H < 600 ? 58 : 74);
-    const e = imEl('im-ve', `<b class="im-vw">${[...a].map(c => `<i class="im-vl">${c}</i>`).join('')}</b>`); e.style.cssText = `left:${x}px;top:${y}px;font-size:${fs}px`; this.e.append(e); const b = e.firstChild, W = b.offsetWidth; let to;
+    const e = imEl('im-ve', `<span class="im-vw">${[...a].map(c => `<i class="im-vl">${c}</i>`).join('')}</span>`); e.style.cssText = `left:${x}px;top:${y}px;font-size:${fs}px`; this.e.append(e); const b = e.firstChild, W = b.offsetWidth; let to;
     if (tv){ const q = im$('#tvTitle b', this.host).getBoundingClientRect(), h1 = parseFloat(getComputedStyle(im$('#tvTitle b', this.host)).fontSize) / this.u; to = [this.W / 2, (q.top + (q.height || h1 * this.u) / 2) / this.u, h1 / fs]; }
     else { const h1 = parseFloat(this.e.style.getPropertyValue('--h1')), k = h1 / fs; to = [16 + W * k / 2, (this.land ? 9 : this.H < 600 ? 12 : 17) + h1 * .55, k]; }
     [...b.children].forEach((c, i) => c.animate(ok ? [{transform:'translateY(.9em) scale(.3)', opacity:0}, {opacity:1, offset:.25}, {transform:'none', opacity:1}] : [{transform:'translateY(-.8em) scale(1.25)', opacity:0}, {opacity:1, offset:.25}, {transform:'none', opacity:1}], {duration:820, delay: 90 + i * 48, easing:IM_SPRING, fill:'backwards'}));
@@ -14398,9 +14398,9 @@ class ImStage {
   }
   /* tudo volta ao neutro antes de uma fase nova; as pessoas ficam onde estão */
   clean(){
-    this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('hit', 'mis', 'vic'); im$$('.im-fl,.im-ve', this.e).forEach(x => x.remove()); if (this.sm) this.room4(0);
+    this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic'); im$$('.im-fl,.im-ve', this.e).forEach(x => x.remove()); if (this.sm) this.room4(0);
     Object.values(this.R).forEach(r => r.forEach(x => { x.style.opacity = 0; setTimeout(() => x.remove(), 320); })); this.R = {}; Object.values(this.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), 320); }); this.VF = {};
-    this.ids().forEach(i => { const p = this.P[i]; p.b.classList.remove('on'); p.e.classList.remove('tk', 'pk', 'wide', 'shut', 'nk'); p.k.getAnimations().forEach(a => a.cancel()); im$('.im-e', p.k).style.opacity = ''; this.face(i); p.f.tabIndex = -1; });
+    this.ids().forEach(i => { const p = this.P[i]; p.b.classList.remove('on'); p.e.classList.remove('tk', 'pk', 'wide', 'im-shut', 'nk'); p.k.getAnimations().forEach(a => a.cancel()); im$('.im-e', p.k).style.opacity = ''; this.face(i); p.f.tabIndex = -1; });
     if (!(this.dark.busy > performance.now())){ this.dark.c.classList.remove('im-front'); this.dark.to({a:0}, 260); } this.put('', this.u2); this.dep(''); this.clkOff(); if (this.cd){ this.focus(0); if (this.cm !== 1) this.cd.classList.remove('op'); }
   }
   dep(n){ if (this.tv) return; const d = im$('.im-dp', this.e), h = n ? `<small class="im-dps">Depois</small>${esc(n)}` : ''; if (d._h === h) return; d._h = h; d.innerHTML = h; }
@@ -14409,7 +14409,7 @@ class ImStage {
 /* ---------- textos e botões ---------- */
 const imSay = x => `<span class="im-fx">${x}</span>`, imHB = () => NET.role === 'host' ? `<button class="im-hb" data-im="ctl" aria-label="Controles do anfitrião">${IM_CTI}</button>` : '';
 const imGap = s => imMine() ? '<span class="im-sp0"></span>' : '';   // lugar da carta que mora no rodapé
-const imCard = r => { const c = G.cat ? `<small class="im-c1">Categoria: ${esc(G.cat)}</small>` : ''; return r.i ? `${c}<b class="im-c2">Você é o impostor</b><i class="im-c3">${r.m && r.m.length ? `Com você: ${esc(imNames(r.m))}` : c ? 'Finja que sabe a palavra.' : 'Descubra a palavra pelas dicas.'}</i>` : `${c}<b class="im-c2">${esc(r.w)}</b><i class="im-c3">Dê uma dica sem entregar.</i>`; };
+const imCard = r => { const c = G.cat ? `<small class="im-c1">Categoria: ${esc(G.cat)}</small>` : ''; return r.i ? `${c}<span class="im-c2">Você é o impostor</span><i class="im-c3">${r.m && r.m.length ? `Com você: ${esc(imNames(r.m))}` : c ? 'Finja que sabe a palavra.' : 'Descubra a palavra pelas dicas.'}</i>` : `${c}<span class="im-c2">${esc(r.w)}</span><i class="im-c3">Dê uma dica sem entregar.</i>`; };
 const imAskT = () => `${MV.imRq === G.gid + G.spin ? 'Pediu troca' : 'Pedir troca'}<small class="im-bs">${G.rq} de ${imNeed()}</small>`;
 const imIn = () => (G.pl || []).includes(myId());
 const imWho = () => G.nimp > 1 ? 'os impostores' : 'o impostor';
@@ -14425,7 +14425,7 @@ const IM_PH = {
     const g = n > 10 ? 120 : 190; for (let i = 0; i < n; i++){ await s.til(1750 + i * g, t); s.wear(L[i]); s.run(240, () => s.snd('mascara', i)); }
   },
   async card(s, t){
-    const L = s.ids(), A = s.A, sw = G.sw, pl = imIn() && !s.tv; s.cls(null, 'on-m', 1); s.cls(null, 'shut', 1); s.shK && s.shut();
+    const L = s.ids(), A = s.A, sw = G.sw, pl = imIn() && !s.tv; s.cls(null, 'on-m', 1); s.cls(null, 'im-shut', 1); s.shK && s.shut();
     if (s.tv){ s.seats(L, {st:16}); }
     else if (!pl){ s.card(0); s.grid(L, {x: A.x, y: A.y, w: A.w, h: A.h * .6}, 70, true); s.put(`<div class="im-tx" style="top:${A.y + A.h * .7}px">Rodada em andamento<small class="im-sm">Você entra na próxima</small></div>`); }
     else if (s.land){ s.put(''); s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 44, false); s.card(1, {x: A.x + A.w * .635}); }
@@ -14445,7 +14445,7 @@ const IM_PH = {
     const g = V2 ? 0 : s.tv ? 20 : 10, bh = s.tv ? V2 ? 150 : 92 : s.land ? 46 : n > 9 ? low ? 88 : 104 : low ? 60 : 76, w = V2 ? A.w : (A.w - g) / 2, h = V2 ? (A.h - bh) / 2 : A.h - bh, ps = s.tv ? 20 : s.land ? 12 : 14, bz = s.land ? 42 : low ? 46 : 54, TX = ['Mais uma volta', 'Votar agora'];
     s.B = [0, 1].map(i => V2 ? {x: A.x, y: A.y + i * (h + bh) + (i ? 0 : 6), w, h: h - 6} : {x: A.x + i * (w + g), y: A.y, w, h}); s.M = V2 ? {x: A.x, y: A.y + h, w: A.w, h: bh} : {x: A.x, y: A.y + A.h - bh + 4, w: A.w, h: bh - 4}; s.dh = s.tv ? 196 : bz + (s.land ? 26 : low ? 30 : 40);
     const pip = `<span class="im-dp2">${`<svg class="im-pip" style="width:${ps}px;height:${ps}px" viewBox="-10 -10 20 20"><path d="M0-9L6.6 0L0 9L-6.6 0Z"/></svg>`.repeat(N)}</span>`, ic = (i, k) => `<svg class="im-di" style="width:${k}px;height:${k * .8}px" viewBox="-30 -24 60 48">${IM_DI[i]}</svg>`;
-    s.put([0, 1].map(i => { const r = s.B[i], b = !s.tv && imIn(); return `<div class="im-dz im-k${i}" ${b ? `data-im="d${i}"` : ''} style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><i class="im-po"></i><div class="im-dh" style="height:${s.dh}px">${s.tv ? `${ic(i, 92)}<b class="im-dt">${TX[i]}</b>` : `<button class="im-db" data-im="d${i}" style="height:${bz}px;font-size:${s.land ? 16 : low ? 17 : 19}px">${ic(i, s.land ? 28 : 34)}<span class="im-dl">${TX[i]}</span></button>`}${pip}</div></div>`; }).join(''));
+    s.put([0, 1].map(i => { const r = s.B[i], b = !s.tv && imIn(); return `<div class="im-dz im-k${i}" ${b ? `data-im="d${i}"` : ''} style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><i class="im-po"></i><div class="im-dh" style="height:${s.dh}px">${s.tv ? `${ic(i, 92)}<span class="im-dt">${TX[i]}</span>` : `<button class="im-db" data-im="d${i}" style="height:${bz}px;font-size:${s.land ? 16 : low ? 17 : 19}px">${ic(i, s.land ? 28 : 34)}<span class="im-dl">${TX[i]}</span></button>`}${pip}</div></div>`; }).join(''));
     s.shades(.5); s.grid(L, s.M, s.tv ? 70 : 46, false, {free:1, d:760}); s.rd = s.key; s.live();
   },
   async vote(s, t){
@@ -14473,11 +14473,11 @@ const IM_PH = {
       const box = s.q('.im-su').find(b => b.dataset.v === x), c = im$('.im-nx', box); s.run(430, () => { c.textContent = q + 1; c.classList.remove('z'); const u = (q + 1) / mx; im$('.im-sg', box).style.cssText += `;opacity:${u * .95};transform:translate(-50%,-50%) scale(${.7 + u * .3})`; s.shade(x, .8 * (1 - u)); s.puff(x, 1.07, {duration:260}); s.an(c, [{transform:'scale(1.5)'}, {transform:'none'}], {duration:300, easing:IM_EO}); });
       s.look(o.x, o.y); has.slice(k + 1).forEach((j, m, r) => { const w = s.VF[j].e, g = s.pile; w.style.setProperty('--d', '.35s'); w.style.transform = `translate(${g.x + (m - (r.length - 1) / 2) * g.st}px,${g.y}px) scale(${g.z / 50})`; }); s.snd('conta', k);
     }
-    await s.til(T.vE, t); const top = rv.top; if (top.length){ rv.sus.forEach(x => { const e = s.q('.im-su').find(b => b.dataset.v === x); e.classList.add(top.includes(x) ? 'win' : 'los'); s.shade(x, top.includes(x) ? 0 : .92); }); has.forEach(i => { if (!top.includes(rv.to[i])) s.VF[i].e.style.opacity = .1; }); s.snd('no'); }
+    await s.til(T.vE, t); const top = rv.top; if (top.length){ rv.sus.forEach(x => { const e = s.q('.im-su').find(b => b.dataset.v === x); e.classList.add(top.includes(x) ? 'im-win' : 'im-los'); s.shade(x, top.includes(x) ? 0 : .92); }); has.forEach(i => { if (!top.includes(rv.to[i])) s.VF[i].e.style.opacity = .1; }); s.snd('no'); }
     if (top.length > 1) s.title(rv.again ? 'Empate!' : 'Empate de novo', rv.again ? 'A mesa vota outra vez, só entre eles' : `Ninguém foi acusado`); if (rv.again){ s.foot(imSay('Empate: vai ter outra votação') + imHB()); return; }
     await s.til(T.s, t); const cx = A.x + A.w / 2, y = A.y + A.h * (wide ? .4 : .46), z = Math.min(wide ? A.h * .48 : A.h * (L.length > 9 ? .32 : .36), wide ? A.w * .3 : A.w * .56); s.acc = [cx, y, z];
-    const spot = (id, a, b, sub) => { s.night(1); s.e.classList.remove('hit', 'mis'); s.shades(.8, id); s.halo(cx, y, z); s.room.mood('tense'); s.dark.to({a:.42, x: cx, y, r: z * .72}, 900); s.crowd(L.filter(i => i !== id), {o:.92}); s.at(id, cx, y, z, {n:false, zi:9, d:800}); s.look(cx, y); s.title(a, b); };
-    const drop = (id, from) => { s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(id, 'grin'); I.forEach(j => { if (j !== id){ s.face(j, 'grin'); s.fall(j, 'none'); } }); s.fall(id, from); s.flood(cx, y, 'hit'); s.bits(cx, y); s.room.mood('red'); };
+    const spot = (id, a, b, sub) => { s.night(1); s.e.classList.remove('im-chit', 'im-cmis'); s.shades(.8, id); s.halo(cx, y, z); s.room.mood('tense'); s.dark.to({a:.42, x: cx, y, r: z * .72}, 900); s.crowd(L.filter(i => i !== id), {o:.92}); s.at(id, cx, y, z, {n:false, zi:9, d:800}); s.look(cx, y); s.title(a, b); };
+    const drop = (id, from) => { s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(id, 'grin'); I.forEach(j => { if (j !== id){ s.face(j, 'grin'); s.fall(j, 'none'); } }); s.fall(id, from); s.flood(cx, y, 'im-chit'); s.bits(cx, y); s.room.mood('red'); };
     const clearTally = () => { s.put(''); has.forEach(i => { const v = s.VF[i]; if (!v) return; if (rv.to[i] === rv.acc){ v.e.style.setProperty('--d', '.7s'); v.e.style.transform = `translate(${cx}px,${y}px) scale(.1)`; } }); Object.values(s.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), s.still ? 0 : 320); }); s.VF = {}; };
     clearTally(); const acc = rv.acc;
     if (acc){
@@ -14485,7 +14485,7 @@ const IM_PH = {
       await s.til(T.r, t); s.snd('rufar'); s.look(-999, p.Y, acc); s.an(p.k, Array.from({length:19}, (_, i) => ({transform:`rotate(${(i % 2 ? 1 : -1) * i * .28}deg) translateY(${i % 2 ? i * .06 : 0}px)`})), {duration:1450}); s.run(520, () => s.look(9999, p.Y, acc));
       await s.til(T.e, t); s.snd('escorrega'); s.cls(acc, 'wide', 1); s.an(p.k, [{transform:'none', easing:'cubic-bezier(.4,0,.2,1)'}, {transform:'rotate(-27deg)', offset:.45, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'rotate(-19deg)', offset:.75}, {transform:'rotate(-22deg)'}], {duration:760, fill:'forwards'});
       await s.til(T.c, t); s.look(cx, y, acc); s.an(p.o, [{transform:'none'}, {transform:'scale(1.16)', offset:.3}, {transform:'scale(.96)', offset:.6}, {transform:'none'}], {duration:560, easing:'ease-out'}); s.snd(rv.hit ? 'cai' : 'inocente');
-      if (rv.hit) drop(acc, 'rotate(-22deg)'); else { s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(acc, 'sad'); s.fall(acc, 'rotate(-22deg)'); s.flood(cx, y, 'mis'); s.room.mood('teal'); }
+      if (rv.hit) drop(acc, 'rotate(-22deg)'); else { s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(acc, 'sad'); s.fall(acc, 'rotate(-22deg)'); s.flood(cx, y, 'im-cmis'); s.room.mood('teal'); }
       L.filter(i => i !== acc).forEach((i, k) => { s.cls(i, 'wide', 1); s.hop(i, -16, {duration:380, delay: k * 22}); }); s.put(''); const one = I.length < 2, lst = G.cfg.last !== 'no';
       s.run(470, () => s.veil(rv.hit ? one ? 'Era o impostor!' : 'Era impostor!' : 'Era inocente!', rv.hit ? lst ? 'Mas ainda tem a última chance' : `A palavra era ${G.word}` : one ? 'O impostor continua entre vocês' : 'Os impostores continuam entre vocês')); s.foot(imSay(rv.hit ? 'A mesa acertou' : 'A mesa errou') + imHB()); if (rv.hit) return;
     } else { s.shades(.5); s.crowd(L, {o:1}); s.cw = Math.min(A.w, s.cw); s.title(rv.sus.length ? 'Empate de novo' : 'Ninguém votou', 'Ninguém foi acusado'); s.snd('inocente'); }
@@ -14505,7 +14505,7 @@ const IM_PH = {
   async score(s, t){
     const L = s.ids(), A = s.A, W = G.why || [], gain = G.gain || {}, tv = s.tv, q = W.map(x => (s.wide ? .6 : .5) + Math.sqrt(x[2].length)), Q = q.reduce((a, b) => a + b, 0), g = tv ? 14 : 8, out = []; s.cls(null, 'on-m', 1); s.card(0); s.title('Pontos da rodada', `A palavra era ${G.word}`); let p = 0; const host = NET.role === 'host';
     W.forEach((x, i) => { const f = q[i] / Q, b = s.wide ? {x: A.x + p * (A.w + g), y: A.y, w: f * (A.w + g) - g, h: A.h} : {x: A.x, y: A.y + p * (A.h + g), w: A.w, h: f * (A.h + g) - g}; p += f; const hd = s.wide ? tv ? 128 : 92 : 0, lw = s.wide ? 0 : tv ? 170 : 104;
-      out.push(`<div class="im-bx ${s.wide ? 'ce' : ''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;${s.wide ? 'padding-top:' + (tv ? 18 : 10) + 'px' : ''}"><div class="im-bi" style="width:${s.wide ? '100%' : lw - 12 + 'px'}"><em class="im-be">${x[1] ? '+' + x[1] : '0'}</em><b class="im-bt2" style="font-size:${tv ? 22 : 14}px">${x[0]}</b></div></div>`);
+      out.push(`<div class="im-bx ${s.wide ? 'ce' : ''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;${s.wide ? 'padding-top:' + (tv ? 18 : 10) + 'px' : ''}"><div class="im-bi" style="width:${s.wide ? '100%' : lw - 12 + 'px'}"><em class="im-be">${x[1] ? '+' + x[1] : '0'}</em><span class="im-bt2" style="font-size:${tv ? 22 : 14}px">${x[0]}</span></div></div>`);
       s.grid(x[2], s.wide ? {x: b.x + 6, y: b.y + hd, w: b.w - 12, h: b.h - hd - 8} : {x: b.x + lw, y: b.y + 4, w: b.w - lw - 6, h: b.h - 8}, tv ? 88 : 60, tv || !s.land, {free:1, d:760}); }); s.put(out.join('')); s.look(s.W / 2, s.H / 2);
     s.foot(host ? imBt(G.round >= G.cfg.rounds ? 'Ver o resultado' : 'Próxima rodada', 'next', 1) + imHB() : imSay(G.round >= G.cfg.rounds ? 'O resultado vem aí' : 'O anfitrião começa a próxima'));
     for (let i = 0; i < W.length; i++){ await s.til(i * 260, t); s.snd('junta', i); } await s.til(3000, t);
@@ -14532,8 +14532,8 @@ function imTally2(s, rv){
 const IM_LV = {
   card(s){
     if (s.swp) return; const me = myId(), hid = s.tv && tvPriv(), on = imHere(), dn = on.filter(i => G.seen.includes(i)).length;
-    if (!hid || G.til) s.ids().forEach(i => { const p = s.P[i]; if (G.seen.includes(i) && p.e.classList.contains('shut')){ p.e.classList.remove('shut'); s.hop(i, -14, {duration:320}); } });
-    s.q('.im-cnt').forEach(e => { e.textContent = `${dn} de ${on.length} já viram`; }); s.q('.im-rq').forEach(e => { e.innerHTML = `Pedidos de troca: <b class="im-rqn">${G.rq} de ${imNeed()}</b>`; e.style.opacity = G.rq ? 1 : 0; });
+    if (!hid || G.til) s.ids().forEach(i => { const p = s.P[i]; if (G.seen.includes(i) && p.e.classList.contains('im-shut')){ p.e.classList.remove('im-shut'); s.hop(i, -14, {duration:320}); } });
+    s.q('.im-cnt').forEach(e => { e.textContent = `${dn} de ${on.length} já viram`; }); s.q('.im-rq').forEach(e => { e.innerHTML = `Pedidos de troca: <span class="im-rqn">${G.rq} de ${imNeed()}</span>`; e.style.opacity = G.rq ? 1 : 0; });
     if (s.tv || !imIn()){ s.foot(imSay(`${dn} de ${on.length} já viram a carta`) + imHB()); return; }
     const sn = G.seen.includes(me) || MV.imSeen === G.gid + G.spin, r = imMine(); s.q('.im-hn1').forEach(e => { e.textContent = r ? sn ? `${dn} de ${on.length} já viram` : 'Segure a carta para ver' : 'Recebendo a sua carta'; });
     s.foot((G.cfg.swap ? imBt(imAskT(), 'ask', 0, MV.imRq === G.gid + G.spin ? 'disabled' : '') : '') + (sn ? imSay(on.length - dn > 0 ? `Falta${on.length - dn > 1 ? 'm' : ''} ${on.length - dn}` : 'Todos viram') : imBt('Já vi', 'seen', 1)) + imHB());
@@ -14554,7 +14554,7 @@ const IM_LV = {
     L.forEach(i => { if (i in D && s.dc[i] !== D[i]){ s.dc[i] = D[i]; ch = true; if (hid) return; s.shade(i, 0); s.snd('pulo', D[i]); s.an(im$(tv ? '.im-di' : '.im-db', Z[D[i]]), [{transform:'none'}, {transform:'scale(1.05)', easing:IM_EO}, {transform:'none'}], {duration:380}); } });
     if (ch){ [0, 1].forEach(q => { const r = s.B[q]; if (!hid) s.grid(c[q], {x: r.x + 8, y: r.y + s.dh, w: r.w - 16, h: r.h - s.dh - 4}, tv ? 84 : 58, false, {st:0, d:520, row:1}); im$$('.im-pip', Z[q]).forEach((e, k) => e.classList.toggle('on', k < c[q].length)); im$('.im-po', Z[q]).style.opacity = .3 + .7 * Math.min(1, c[q].length / s.dN); }); if (!hid) s.grid(L.filter(x => !(x in D)), s.M, tv ? 70 : 46, false, {st:0, d:520, free:1}); }
     im$$('.im-db', s.ui).forEach((e, q) => e.classList.toggle('on', D[me] === q % 2));
-    if (G.dw != null && s.dwS == null){ const w = s.dwS = G.dw; s.snd('acende'); Z.forEach((e, q) => e.classList.add(q === w ? 'win' : 'los')); c[1 - w].forEach(i => s.shade(i, .86)); s.title(w ? 'Hora de votar' : 'Mais uma volta', G.dby ? 'O anfitrião decidiu' : `${c[w].length} de ${L.length} escolheram`); s.foot(imGap() + imSay(w ? 'Hora de votar' : 'Mais dicas antes de votar') + imHB()); }
+    if (G.dw != null && s.dwS == null){ const w = s.dwS = G.dw; s.snd('acende'); Z.forEach((e, q) => e.classList.add(q === w ? 'im-win' : 'im-los')); c[1 - w].forEach(i => s.shade(i, .86)); s.title(w ? 'Hora de votar' : 'Mais uma volta', G.dby ? 'O anfitrião decidiu' : `${c[w].length} de ${L.length} escolheram`); s.foot(imGap() + imSay(w ? 'Hora de votar' : 'Mais dicas antes de votar') + imHB()); }
     else if (G.dw == null){ const f = s.dN - Math.max(c[0].length, c[1].length); s.foot(imGap() + imSay(!imIn() ? 'A mesa está decidindo' : me in D ? `Falta${f > 1 ? 'm' : ''} ${f} para decidir` : 'Toque no lado que você prefere') + imHB()); }
   },
   vote(s){
@@ -14568,16 +14568,16 @@ const IM_LV = {
     const me = myId(), id = s.lid, tv = s.tv, V = G.rp, type = G.cfg.last === 'type', mine = (G.imps || []).includes(me), judge = G.jd === me, r = imMine(), vc = tv ? s.vc : s.cd; if (!vc) return;
     if (G.tup || G.gs || V) s.clkOff();
     if (!V){
-      if (!tv){ const see = judge && r && !r.i; s.text(see ? `<small class="im-c1">A palavra é</small><b class="im-c2">${esc(r.w)}</b>` : ''); s.run(see && !s.cd.classList.contains('op') ? 500 : 0, () => s.cd.classList.toggle('op', !!see && !G.rp)); }
-      if (G.gs && s.gsS !== G.gs){ s.gsS = G.gs; const p = s.P[id], o = `<div class="im-bl" style="left:${p.X}px;top:${p.Y + p.z * .5 + (tv ? 18 : 12)}px">${esc(G.gs)}</div>`; const e = imEl('', o).firstChild; s.ui.append(e); s.an(e, [{opacity:0, transform:'translate(-50%,16px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:460, easing:IM_EO}); s.snd('pulo', 1); }
+      if (!tv){ const see = judge && r && !r.i; s.text(see ? `<small class="im-c1">A palavra é</small><span class="im-c2">${esc(r.w)}</span>` : ''); s.run(see && !s.cd.classList.contains('op') ? 500 : 0, () => s.cd.classList.toggle('op', !!see && !G.rp)); }
+      if (G.gs && s.gsS !== G.gs){ s.gsS = G.gs; const p = s.P[id], o = `<div class="im-bl" style="left:${p.X}px;top:${p.Y + p.z * .5 + (tv ? 18 : 12)}px">${esc(G.gs)}</div>`; const e = imEl('', o).firstChild; e.classList.add('im-it'); s.ui.append(e); s.an(e, [{opacity:0, transform:'translate(-50%,16px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:460, easing:IM_EO}); s.snd('pulo', 1); }
       const wait = G.til ? 'Igual à palavra!' : judge ? '' : `${esc(gName(G.jd))} marca se acertou`; s.title('Última chance', G.gs ? judge && !G.til ? 'É a mesma palavra?' : 'Conferindo a resposta' : G.tup ? 'O tempo acabou. Qual é a palavra?' : type ? 'Digite a palavra' : 'Diga a palavra em voz alta');
       const jb = imBt('Errou', 'no') + imBt('Acertou', 'ok'); s.foot(!type ? judge ? jb + (NET.role === 'host' ? imHB() : '') : imSay(mine ? `Fale alto! ${wait}` : wait) + imHB() : G.gs ? G.til ? imSay(wait) + imHB() : judge ? jb : imSay(wait) + imHB() : mine ? imBt('Responder', 'guess', 1) + imHB() : imSay('Esperando a resposta') + imHB()); return;
     }
-    if (s.vS === V + G.vat) return; const again = !!s.vS; s.vS = V + G.vat; const ok = V === 'ok', t = ++s.tk; s.foot(imSay('')); s.tm.forEach(clearTimeout); s.tm.clear(); s.a0 = G.vat; if (again){ s.e.classList.remove('hit', 'vic'); im$$('.im-ve', s.e).forEach(x => x.remove()); if (id){ s.face(id, 'grin'); s.cls(id, 'nk', 1); } }
+    if (s.vS === V + G.vat) return; const again = !!s.vS; s.vS = V + G.vat; const ok = V === 'ok', t = ++s.tk; s.foot(imSay('')); s.tm.forEach(clearTimeout); s.tm.clear(); s.a0 = G.vat; if (again){ s.e.classList.remove('im-chit', 'im-cvic'); im$$('.im-ve', s.e).forEach(x => x.remove()); if (id){ s.face(id, 'grin'); s.cls(id, 'nk', 1); } }
     (async () => {
-      const [X, Y] = s.p3(), h = `<small class="im-c1">A palavra era</small><b class="im-c2">${esc(G.word)}</b>`; if (tv){ const c = im$('.im-ct', vc), b = imEl('', h); c.innerHTML = h; const e = im$('b', c); e.style.fontSize = Math.min(31, 190 / Math.max(...G.word.split(' ').map(w => imWd(w) * 1.06))) + 'px'; } else { s.card(3); }
+      const [X, Y] = s.p3(), h = `<small class="im-c1">A palavra era</small><span class="im-c2">${esc(G.word)}</span>`; if (tv){ const c = im$('.im-ct', vc); c.innerHTML = h; const e = im$('.im-c2', c); e.style.fontSize = Math.min(31, 190 / Math.max(...G.word.split(' ').map(w => imWd(w) * 1.06))) + 'px'; } else { s.card(3); }
       await s.til(0, t); s.night(1); s.shades(.8); s.room.mood('tense'); s.dark.to({a:.4, x: X, y: Y, r: tv ? 190 : s.land ? 120 : 130}, 520); s.look(X, Y); if (!tv && !vc.classList.contains('op')) s.text(h);
-      await s.til(again ? 300 : 760, t); s.snd('vira'); if (!tv) s.text(h); vc.classList.add('op'); await s.til(again ? 700 : 1660, t); s.snd(ok ? 'acertou' : 'errou'); if (!tv) s.put(''); s.dark.to({a:0}, 420); s.flood(X, Y, ok ? 'hit' : 'vic'); const one = (G.imps || []).length < 2; s.verdict(ok ? 'Acertou!' : 'Errou!', ok ? one ? 'O impostor escapou' : 'Os impostores escaparam' : 'A mesa venceu', ok); s.room.mood(ok ? 'red' : 'calm'); if (!ok) (G.imps || []).forEach(i => s.face(i, 'sad'));
+      await s.til(again ? 300 : 760, t); s.snd('vira'); if (!tv) s.text(h); vc.classList.add('op'); await s.til(again ? 700 : 1660, t); s.snd(ok ? 'acertou' : 'errou'); if (!tv) s.put(''); s.dark.to({a:0}, 420); s.flood(X, Y, ok ? 'im-chit' : 'im-cvic'); const one = (G.imps || []).length < 2; s.verdict(ok ? 'Acertou!' : 'Errou!', ok ? one ? 'O impostor escapou' : 'Os impostores escaparam' : 'A mesa venceu', ok); s.room.mood(ok ? 'red' : 'calm'); if (!ok) (G.imps || []).forEach(i => s.face(i, 'sad'));
       await s.til(again ? 1100 : 2080, t); const I = G.imps || [], O = s.ids().filter(i => !I.includes(i)); if (ok) O.forEach(i => s.cls(i, 'wide', 1)); (ok ? I : O).forEach((i, k) => s.hop(i, -20, {duration:460, delay: k * 45, iterations:2})); if (!ok) s.bits(s.W / 2, s.A.y + s.A.h * .3, tv ? 34 : 24);
       if (ok){ await s.til(again ? 1600 : 2600, t); I.forEach(i => { s.run(260, () => s.face(i)); s.wear(i); }); s.snd('mascara', 4); }
       s.foot(NET.role === 'host' ? imBt('Ver os pontos', 'next', 1) + imHB() : imSay('O anfitrião continua'));
@@ -14717,7 +14717,7 @@ function imAwards(){
   ]);
 }
 /* ---------- sala de espera e Telão ---------- */
-const imFace = (m, c) => `<svg class="im-lgv" viewBox="-8 0 116 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="${c}"/>${m ? imMask() + '<g fill="#fff"><ellipse cx="31" cy="34" rx="10" ry="8.6"/><ellipse cx="69" cy="34" rx="10" ry="8.6"/></g><g class="gc-fe" fill="#1b0a16"><circle cx="33" cy="34.5" r="5"/><circle cx="71" cy="34.5" r="5"/></g><path d="M38 69Q50 76 64 66" fill="none" stroke="#17130c" stroke-width="4.4" stroke-linecap="round"/>'
+const imFace = (m, c, k = 'im-lgv') => `<svg class="${k}" viewBox="-8 0 116 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="${c}"/>${m ? imMask() + '<g fill="#fff"><ellipse cx="31" cy="34" rx="10" ry="8.6"/><ellipse cx="69" cy="34" rx="10" ry="8.6"/></g><g class="gc-fe" fill="#1b0a16"><circle cx="33" cy="34.5" r="5"/><circle cx="71" cy="34.5" r="5"/></g><path d="M38 69Q50 76 64 66" fill="none" stroke="#17130c" stroke-width="4.4" stroke-linecap="round"/>'
   : '<g fill="#17130c"><circle cx="35" cy="43" r="5.4"/><circle cx="65" cy="43" r="5.4"/></g><path d="M34 62Q50 77 66 62" fill="none" stroke="#17130c" stroke-width="4.8" stroke-linecap="round"/>'}</svg>`;
 const imArt = () => `<div class="lg-art im-lg">${[[0, '#6cc8ff', -8], [1, '#ffb27a', 4], [0, '#7ee0a8', 9]].map(([m, c, r], k) => `<i class="im-lgf" style="--r:${r}deg;--d:${k * 110}ms">${imFace(m, c)}</i>`).join('')}</div>`;
 function imLounge(){

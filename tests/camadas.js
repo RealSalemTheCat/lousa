@@ -1,14 +1,14 @@
 // Camadas: um efeito que voa ou salta (moeda, "+5", aviso de tempo, peixe, selo) não pode passar POR TRÁS de barra, texto, avatar ou cartão.
 // Abre as cenas do laboratório, com um Telão na sala, e a cada quadro pergunta ao navegador quem está na frente do efeito (elementsFromPoint).
-// Uso: node tests/camadas.js [stop|fluxo|con|rabisco|all]   (N=6 mesa, CEL=360x640, CENA=adok,match, TUDO=1 mostra também os liberados)
+// Uso: node tests/camadas.js [stop|fluxo|con|rabisco|impostor|all]   (N=6 mesa, CEL=360x640, CENA=adok,match, TUDO=1 mostra também os liberados)
 // Falha com ATRAS: efeito ← o que o cobre (cena, aparelho, em quantos quadros; até 4 é só passagem).
 // O Super Senha tem teste próprio.
 const { launch, phone, wait, URL } = require('./lib');
 const WHICH = process.argv[2] || 'all', N = +process.env.N || 6;
 // efeitos soltos: só os que se movem por cima do jogo (brilho, anel, poeira e confete de fundo ficam atrás de propósito)
-const FX = '.adx-pip,.adx-coin,.adx-loss,.adx-bit,.adx-sg,.adx-fly,.vtc-coin,.vtc-cap,.vtc-st,.cxcoin,.cxpip,.cxslap,.cxstamp,.cxfan-p,.flx-pip,.flx-fish,.flx-chip,.rstamp,.rsstamp,.tvrs-stamp,.tv-rxn,.pg-gh';
+const FX = '.adx-pip,.adx-coin,.adx-loss,.adx-bit,.adx-sg,.adx-fly,.vtc-coin,.vtc-cap,.vtc-st,.cxcoin,.cxpip,.cxslap,.cxstamp,.cxfan-p,.flx-pip,.flx-fish,.flx-chip,.rstamp,.rsstamp,.tvrs-stamp,.tv-rxn,.pg-gh,.im-vf,.im-ve,.im-bl';
 // cobertura de propósito: [efeito, quem cobre, motivo]
-const OK = [['.adx-loss', '.adx-shard'], ['.adx-sg', '.adx-dvw'], ['.adx-sg', '.vtc-ans'], ['.adx-sg', '.vtc-same']];   // estilhaço do próprio número; a barra da divisão passa por trás dos textos
+const OK = [['.adx-loss', '.adx-shard'], ['.adx-sg', '.adx-dvw'], ['.adx-sg', '.vtc-ans'], ['.adx-sg', '.vtc-same'], ['.im-', '.im-dk']];   // estilhaço do próprio número; a barra da divisão passa por trás dos textos
 const MEDE = `(() => { if (window.__cm) return 1; const st = document.createElement('style'); st.textContent = '*{pointer-events:auto!important}'; document.head.appendChild(st); const R = window.__cm = {on:false, m:{}, v:{}};
   const op = e => { let o = 1; for (; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
   const nm = e => (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\\s+/).filter(c => !/^(press|on|live)$/.test(c)).slice(0, 2).join('.') : e.closest('[class]') ? '.' + String(e.closest('[class]').getAttribute('class')).split(' ')[0] + ' ' + e.tagName.toLowerCase() : e.tagName.toLowerCase());

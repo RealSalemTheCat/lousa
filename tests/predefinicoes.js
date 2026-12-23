@@ -10,6 +10,7 @@ const MUDA = {   // [mexe numa regra, lê o que foi mexido]
   con: [`(act({t:'cfg', k:'rounds', v:4}), act({t:'cfg', k:'lay', v:'one'}), 1)`, `JSON.stringify([G.cfg.rounds, G.cfg.lay])`],
   rabisco: [`(G.cfg.src = 'bag', G.cfg.dt = 90, G.cfg.score = 'none', gPush(), 1)`, `JSON.stringify([G.cfg.src, G.cfg.dt, G.cfg.score])`],
   senha: [`(act({t:'ssCfg', k:'mode', v:'lr'}), act({t:'ssCfg', k:'cats', v:[1,3]}), act({t:'ssCfg', k:'lrTime', v:95}), 1)`, `JSON.stringify([G.cfg.mode, G.cfg.cats, G.cfg.lrTime])`],
+  impostor: [`(act({t:'cfg', k:'rounds', v:9}), act({t:'cfg', k:'dec', v:'fixed'}), act({t:'cfg', k:'cats', v:['animais', 'comidas']}), 1)`, `JSON.stringify([G.cfg.rounds, G.cfg.dec, G.cfg.cats])`],
 };
 (async () => {
   const b = await launch(), SCH = process.env.SCH || 'dark', H = await phone(b, { scheme: SCH }), W = ms => H.waitForTimeout(ms), ev = H.ev;
@@ -32,13 +33,13 @@ const MUDA = {   // [mexe numa regra, lê o que foi mexido]
     await ev(`(startMode('${m}'), 1)`); await W(500); ck(await ev(le) === c && /em uso/.test(await bar()), `APLICA ${m}: partida nova ${await ev(le)} ${await bar()}`);
   }
   // prontas: aplicam, não nascem alteradas, não deixam regra da anterior nem mexem na aparência; valem na próxima partida
-  for (const m of ['stop', 'fluxo', 'con', 'rabisco']){
+  for (const m of ['stop', 'fluxo', 'con', 'rabisco', 'impostor']){
     await ev(`(startMode('${m}'), 1)`); await W(400); const r = await ev(`(() => { const m = '${m}', out = [], k = x => pdKey(m, x), R = pdReady(m); (PD_VIS[m] || []).forEach((v, i) => { G.cfg[v] = {draw:'reel', roll:'deck', mfx:'fan'}[v]; });
       const vis = () => (PD_VIS[m] || []).map(v => G.cfg[v]).join(); const v0 = vis();
       for (const a of R) for (const b of R){ if (a === b) continue; pdUse(a.id); pdUse(b.id); const c = pdCur(); if (!c || c.id !== b.id || pdDirty(c)) out.push(a.n + ' > ' + b.n); if (vis() !== v0) out.push('aparência em ' + b.n); }
       return JSON.stringify([R.length, new Set(R.map(x => k(x.v))).size, out]); })()`), [n, u, o] = JSON.parse(r);
     ck(n > 3 && n === u && !o.length, `PRONTA ${m}: ${r}`); await W(500);
-    await tap('.mode [data-pd="open"]'); await W(600); await corta(m + ' prontas'); await H.shot(`pd-prontas-${m}-${SCH}`); await H.click('.pd-g [data-id="r:' + ({stop:'relam', fluxo:'corr', con:'rapid', rabisco:'app'})[m] + '"]'); await W(700); await H.shot(`pd-pronta-${m}-${SCH}`);
+    await tap('.mode [data-pd="open"]'); await W(600); await corta(m + ' prontas'); await H.shot(`pd-prontas-${m}-${SCH}`); await H.click('.pd-g [data-id="r:' + ({stop:'relam', fluxo:'corr', con:'rapid', rabisco:'app', impostor:'escuro'})[m] + '"]'); await W(700); await H.shot(`pd-pronta-${m}-${SCH}`);
     await ev(`(startMode('${m}'), 1)`); await W(400); ck(/em uso/.test(await bar()), `PRONTA ${m}: partida nova ${await bar()}`); }
   await ev(`(startMode('fluxo'), pdUse('r:corr'), 1)`); await W(300); const N = () => ev('gPlayers().length'), n4 = await N(), p4 = await ev('G.cfg.pool'); await ev(`(simAddBot(), simAddBot(), simAddBot(), 1)`); await W(600); ck(/em uso/.test(await bar()), 'PRONTA fluxo: entrou gente ' + await bar());
   await ev(`(act({t:'start'}), 1)`); await W(400); ck(p4 === n4 * 4 && await ev('G.cfg.pool') === await N() * 4 && await N() === n4 + 3, `PRONTA fluxo: cardume ${p4} e ${await ev('G.cfg.pool')}`);

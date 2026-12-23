@@ -10,7 +10,7 @@
 const fs = require('fs'), path = require('path');
 const { devices } = require('playwright');
 const { ROOT } = require('./lib');
-const MODOS = ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha'];
+const MODOS = ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor'];
 
 const FAKE = () => {
   const real = { raf: window.requestAnimationFrame.bind(window), D: Date }, EP = 1767268800000; // 2026-01-01 12:00 UTC
@@ -220,6 +220,16 @@ const ROTEIRO = {
       if (!testa){ await vira(1); await take(`senha-${k}-deitado`, { only: 'cel' }); } await vira(0); }
     await lab('ssvez', 3500); await long('senha-vez'); await ev(`(act({t:'ssContest', i:1}), 1)`); await step(900); await take('senha-contesta');
     await lab('ssscore', 4000); await long('senha-placar'); await lab('ssend', 4500); await take('senha-fim-1'); await step(7000); await long('senha-fim-2');
+  },
+  async impostor(S){
+    const { ev, step, take, long } = S; await S.room(5); await S.quiet(); const toca = k => ev(`(modeEl.querySelector('[data-im="${k}"]').click(), 1)`);
+    await ev(`(startMode('impostor'), 1)`); await S.H.waitForFunction(() => window.__ev('typeof SSB !== "undefined" && !!SSB')); await step(1500); await long('impostor-regras'); await toca('desc'); await step(600); await long('impostor-regras-descricoes'); await espera(S, 'impostor-espera');
+    const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
+    await lab('imintro', 2500); await take('impostor-entrada'); await lab('imcard', 2500); await take('impostor-carta'); await toca('ctl'); await step(700); await take('impostor-controles', { only: 'cel' });
+    for (const [k, a, b] of [['imclue', 3500], ['imdec', 3000], ['imvote', 2500], ['imhit', 5000, 7000], ['immis', 9500, 5000], ['imtie', 6500], ['imlast', 3000], ['imok', 3500, 3000], ['imno', 3500, 3000], ['imsum', 2500, 5000]]){ await lab(k, a); await take(`impostor-${k}`); if (b){ await step(b); await take(`impostor-${k}-2`); } }
+    await toca('ctl'); await step(500); const p = await ev(`!!modeEl.querySelector('[data-im="h-pts"]')`); if (p){ await toca('h-pts'); await step(600); await take('impostor-corrigir', { only: 'cel' }); }
+    const v = S.H.viewportSize(); await S.H.setViewportSize({ width: v.height, height: v.width }); for (const k of ['imcard', 'imclue', 'imvote', 'imlast']){ await lab(k, 3000); await take(`impostor-${k}-deitado`, { only: 'cel' }); } await S.H.setViewportSize(v); await step(900);
+    await lab('imend', 10000); await long('impostor-fim'); await resumo(S, 'impostor');
   },
 };
 async function resumo(S, m){ await S.ev(`(openPv(gAll()[1]), 1)`); await S.step(900); await S.long(`${m}-resumo`); await S.ev(`(closeSheet(), 1)`); await S.step(500);
