@@ -2,18 +2,20 @@
 //  SURGE  o aviso não apareceu (ou apareceu com a opção desligada)   SALTO  o algarismo dá um tranco entre dois quadros   PARTIDA/CHEGADA  não sai do relógio ou não volta para ele
 //  SOLTA  a palavra some ou se afasta do algarismo
 //  FORA   passa da tela   SOBRA  fica algo na tela depois   APAGADO  o minuto do relógio não volta   TOQUE  recebe toque   CEDO  toca no começo da contagem
-// Uso: node tests/minuto.js [stop,con,livre,contorno,opcao,muda]   (SCH=light; CEL=360x640; FOTOS=1 grava a tira tests/out/min-<tela>-NN.jpg)
+// Uso: node tests/minuto.js [stop,con,livre,contorno,fluxo,rabisco,opcao,muda]   (SCH=light; CEL=360x640; FOTOS=1 grava a tira tests/out/min-<tela>-NN.jpg)
 const fs = require('fs'), path = require('path'), { launch, phone, room, done, wait, OUT } = require('./lib');
 const REC = `(() => { const R = window.__r = []; const f = () => { const g = document.querySelector('.tp-mg'), d = document.querySelector('.tp-md .tp-t');
   if (d){ const b = d.getBoundingClientRect(), w = document.querySelector('.tp-mw').getBoundingClientRect(), v = getComputedStyle(document.querySelector('.tp-mw')).visibility !== 'hidden'; R.push([performance.now(), b.left + b.width / 2, b.top + b.height / 2, b.height, v ? Math.min(b.left, w.left) : b.left, v ? Math.max(b.right, w.right) : b.right, v ? w.left - b.right : 0, v ? 1 : 0]); } window.__rf = requestAnimationFrame(f); }; f(); })()`;
 (async () => {
-  const b = await launch(), only = (process.argv[2] || 'stop,con,livre,contorno,opcao,muda').split(','), pages = [];
+  const b = await launch(), only = (process.argv[2] || 'stop,con,livre,contorno,fluxo,rabisco,opcao,muda').split(','), pages = [];
   const um = async k => {
     const H = await phone(b, { scheme: process.env.SCH || 'dark' }), F = t => H.errs.push(`${k}: ${t}`); pages.push(H);
     const arm = (n, ms = 700) => H.ev(`(startTimer(300000),TM.end=Date.now()+${n * 60000}+${ms},TM.lastSec=${n * 60 + 1},1)`);
     if (k === 'stop'){ await room(H, 4); await H.ev(`(startMode('stop'),1)`); await wait(500); await H.ev(`(labStop(),G.phase='play',G.cfg.time=300,SIM.bots.forEach(b=>b.dead=1),gPush(),1)`); }
     if (k === 'con' || k === 'muda'){ await room(H, 4); await H.ev(`(botThink=()=>{},startMode('con'),act({t:'start'}),1)`); await wait(4200); await H.ev(`(act({t:'roll',k:1}),1)`); await wait(1800); await H.ev(`(act({t:'go'}),1)`); await wait(1200); }
     if (k === 'contorno') await H.ev(`(S.g.tSet='contorno',1)`);
+    if (k === 'fluxo'){ await room(H, 4); await H.ev(`(startMode('fluxo'), act({t:'start'}), 1)`); await wait(1800); await H.ev(`(SIM.bots.forEach(b => b.dead = 1), 1)`); }
+    if (k === 'rabisco'){ await room(H, 4); await H.ev(`(startMode('rabisco'), act({t:'cfg', k:'src', v:'app'}), labStart('rabisco'), SIM.bots.forEach(b => b.dead = 1), act({t:'start'}), 1)`); await wait(300); await H.ev(`(act({t:'dealGo'}), 1)`); await wait(5000); }
     const wat = () => H.evaluate(() => { const t = [...document.querySelectorAll('.tp-ps .tp-t, .tp-n .tp-nc')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.tp-mn'))[0], r = t && t.getBoundingClientRect(); if (!t) return t; const nc = t.classList.contains('tp-nc'), h = nc ? parseFloat(getComputedStyle(t).fontSize) * r.height / t.offsetHeight / .74 : r.height; return { x: r.left + r.width / 2, y: r.top + r.height / 2 + (nc ? h * .03 : 0), h, o: getComputedStyle(t).opacity }; });
     if (k === 'opcao'){
       for (const [v, n, ok] of [['todo', 3, 1], ['dois', 3, 0], ['dois', 2, 1], ['dois', 1, 1], ['', 1, 0]]){ await H.ev(`(tpSet('min','${v}'),1)`); await arm(n, 500); await wait(1100); const on = await H.evaluate(() => !!document.querySelector('.tp-mn')); if (on !== !!ok) F(`SURGE min=${v || 'nunca'} faltando ${n}: ${on}`); await H.ev(`(stopTimer(),1)`); await wait(400); }

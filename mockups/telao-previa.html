@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-scheme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lousa – prévia do Telão no celular</title>
+<link rel="stylesheet" href="../app.css">
+<style>
+html,body{height:auto!important;overflow:auto!important;position:static!important}
+body{margin:0;background:#121214!important;color:var(--tx);font:500 15px/1.45 var(--uif)}
+.tp-zm svg{width:15px;height:15px}
+html[data-scheme=light] body{background:#e9e6df!important}
+.tp-pg{max-width:1320px;margin:0 auto;padding:24px 16px 60px}
+.tp-top{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px;align-items:center}
+.tp-h{margin:0;font:800 22px/1.2 'Bricolage Grotesque',var(--uif);flex:1;min-width:260px}
+.tp-cols{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.tp-col{width:384px}.tp-cap{margin:0 0 10px;font-weight:700}.tp-ph{height:760px;border-radius:30px;border:8px solid #08080a;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}
+.tp-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;font:700 18px var(--uif)}
+.tp-hx{width:36px;height:36px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--tx2)}
+.tp-bd{flex:1;min-height:0;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.tp-fix{padding:0 16px 12px;display:flex;flex-direction:column;gap:10px}
+/* a prévia: a imagem do Telão inteira, a margem e o tamanho agem nela */
+.tp-tv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b0a10;flex:none}
+.tp-im{position:absolute;inset:calc(var(--sf,2) * 1% - 2%);background:var(--img) center/100% 100%;transform:scale(var(--sz,1))}
+.tp-gd{position:absolute;inset:calc(var(--sf,2) * 1%);border:1.5px dashed #3ddc84;border-radius:4px;opacity:0;transition:opacity .25s}.tp-tv.aj .tp-gd{opacity:1}
+.tp-zm{position:absolute;right:5px;bottom:5px;width:26px;height:26px;border-radius:8px;border:0;background:rgba(11,10,16,.72);color:#f4f1ea;display:grid;place-items:center}
+.tp-st{display:flex;align-items:center;gap:10px}.tp-dt{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.18);margin-left:4px;flex:none}
+.tp-sx{flex:1;min-width:0}.tp-s1{display:block;font-weight:700}.tp-s2{display:block;font-size:12.5px;color:var(--tx2)}
+.tp-r{display:flex;align-items:center;gap:12px;min-height:46px}.tp-l{flex:1;font-weight:600}.tp-sm{display:block;font-size:12.5px;font-weight:500;color:var(--tx2)}
+.tp-sp{display:flex;align-items:center;gap:8px}.tp-nb{min-width:46px;text-align:center;font-weight:700}
+.tp-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tp-2 .tp-c{background:var(--panel2);border-radius:14px;padding:10px;text-align:center;font-size:13px;font-weight:600}.tp-2 .tp-sp{justify-content:space-between;margin-top:6px}
+.tp-seg{display:flex}.tp-seg button{flex:1}
+.tp-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tp-k{border:0;border-radius:14px;background:var(--panel2);color:var(--tx);font:600 11.5px/1.2 var(--uif);padding:12px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:76px}
+.tp-k[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 22%,var(--panel2));box-shadow:inset 0 0 0 1.5px var(--accent)}
+.tp-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:4px}.tp-ft .nbtn{width:100%;white-space:nowrap;padding:0 8px}
+.tp-full{position:fixed;inset:0;z-index:999;background:#000;display:grid;place-items:center}.tp-full[hidden]{display:none}.tp-full img{width:100%;max-height:100%;object-fit:contain}
+</style></head>
+<body style="--accent:#ffad2a;--on-accent:#141414;--acc-tx:#ffad2a">
+<div class="tp-pg">
+<div class="tp-top"><h1 class="tp-h">Prévia do Telão no celular</h1>
+<div class="seg" data-s="img"><button data-v="jogo" aria-pressed="true">Em jogo</button><button data-v="sala" aria-pressed="false">Sala de espera</button></div>
+<div class="seg" data-s="sch"><button data-v="dark" aria-pressed="true">Escuro</button><button data-v="light" aria-pressed="false">Claro</button></div></div>
+<div class="tp-cols" id="cols"></div></div>
+<div class="tp-full" id="full" hidden><img alt="Telão ampliado"></div>
+<script>
+const ic = p => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = {x:'<path d="M6 6l12 12M18 6 6 18"/>', zoom:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>', som:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/>', leve:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', olho:'<path d="M3 3l18 18M10 6a10 10 0 0 1 11 6 13 13 0 0 1-3 4M6 7a13 13 0 0 0-3 5 10 10 0 0 0 13 5"/>', guia:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>'};
+const st = {sf:2, sz:100, on:{som:1, leve:0, olho:0, guia:0, rod:1, qr:1, rx:1}, tab:'img'};
+const tv = `<div class="tp-tv"><div class="tp-im"></div><div class="tp-gd"></div><button class="tp-zm press" data-zoom aria-label="Ampliar a prévia">${ic(I.zoom)}</button></div>`;
+const stt = `<div class="tp-st"><i class="tp-dt"></i><span class="tp-sx"><span class="tp-s1">Telão ao vivo</span><span class="tp-s2">1920×1080 · 24 quadros/s</span></span><button class="nbtn press">Sincronizar</button></div>`;
+const step = k => `<div class="tp-sp"><button class="sbtn press" data-st="${k}" data-d="-1" aria-label="Diminuir">−</button><span class="tp-nb" data-n="${k}"></span><button class="sbtn press" data-st="${k}" data-d="1" aria-label="Aumentar">+</button></div>`;
+const tg = k => `<button class="tg" role="switch" data-t="${k}" aria-checked="false" aria-label="${k}"></button>`;
+const row = (l, s, r) => `<div class="tp-r"><span class="tp-l">${l}${s ? `<span class="tp-sm">${s}</span>` : ''}</span>${r}</div>`;
+const ft = `<div class="tp-ft"><button class="nbtn press">Recarregar</button><button class="nbtn danger press">Desligar telão</button></div>`;
+const hd = `<div class="tp-hd">Telão<span class="tp-hx">${ic(I.x)}</span></div>`;
+const more = `<details class="nv-how"><summary>Mais ajustes</summary></details>`;
+const abas = {img: () => row('Margem das bordas', '', step('sf')) + row('Tamanho de tudo', '', step('sz')) + row('Guia de bordas', 'desenha a moldura na TV por 1 minuto', tg('guia')) + row('Modo Desempenho', 'gráficos leves, para TV que trava', tg('leve')),
+  som: () => row('Som do telão', 'tocando na TV', tg('som')) + row('Volume', '', '<input type="range" value="80" style="accent-color:var(--accent)">'),
+  mos: () => row('Esconder andamento', 'a TV mostra só o total', tg('olho')) + row('Jogadores no rodapé', '', tg('rod')) + row('Código e QR no canto', '', tg('qr')) + row('Reações e balões', '', tg('rx'))};
+const V = [
+ ['A. Prévia no topo', () => `${hd}<div class="tp-bd">${tv}${stt}<div class="tp-2"><div class="tp-c">Margem${step('sf')}</div><div class="tp-c">Tamanho${step('sz')}</div></div>${row('Som do telão', 'tocando na TV', tg('som'))}${row('Modo Desempenho', 'gráficos leves, para TV que trava', tg('leve'))}${row('Esconder andamento', 'a TV mostra só o total', tg('olho'))}${more}${ft}</div>`],
+ ['B. Prévia presa, com abas', () => `${hd}<div class="tp-fix">${tv}${stt}<div class="seg tp-seg" data-tab><button data-v="img">Imagem</button><button data-v="som">Som</button><button data-v="mos">Mostrar</button></div></div><div class="tp-bd">${abas[st.tab]()}${ft}</div>`],
+ ['C. Controle remoto', () => `${hd}<div class="tp-bd">${tv}${stt}<div class="tp-4">${[['som', 'Som'], ['leve', 'Desempenho'], ['olho', 'Esconder andamento'], ['guia', 'Guia de bordas']].map(([k, l]) => `<button class="tp-k press" data-t="${k}">${ic(I[k])}${l}</button>`).join('')}</div><div class="tp-2"><div class="tp-c">Margem${step('sf')}</div><div class="tp-c">Tamanho${step('sz')}</div></div>${more}${ft}</div>`]];
+const cols = document.getElementById('cols'); let img = 'jogo', ajT = 0;
+function sync(){
+  document.querySelectorAll('.tp-tv').forEach(e => { e.style.setProperty('--sf', st.sf); e.style.setProperty('--sz', st.sz / 100); e.style.setProperty('--img', `url(telao-previa/${img}.jpg)`); e.classList.toggle('aj', !!st.on.guia || Date.now() < ajT); });
+  document.querySelectorAll('[data-n]').forEach(e => e.textContent = st[e.dataset.n] + '%');
+  document.querySelectorAll('[data-t]').forEach(e => { const v = !!st.on[e.dataset.t]; e.setAttribute(e.classList.contains('tg') ? 'aria-checked' : 'aria-pressed', v); if (e.classList.contains('tg')) e.setAttribute('aria-pressed', v); });
+  document.querySelectorAll('[data-tab] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.tab)); }
+function draw(){ cols.innerHTML = V.map(([n, h], i) => `<div class="tp-col"><p class="tp-cap">${n}</p><div class="tp-ph" id="op${i}">${h()}</div></div>`).join(''); sync(); }
+document.addEventListener('click', e => { const q = s => e.target.closest(s); let b;
+  if (b = q('#full')){ b.hidden = true; return; }
+  if (q('[data-zoom]')){ const f = document.getElementById('full'); f.firstElementChild.src = `telao-previa/${img}.jpg`; f.hidden = false; return; }
+  if (b = q('[data-st]')){ const k = b.dataset.st, d = +b.dataset.d; st[k] = k === 'sf' ? Math.max(0, Math.min(10, st.sf + d)) : Math.max(70, Math.min(150, st.sz + d * 5)); ajT = Date.now() + 1500; sync(); setTimeout(sync, 1550); return; }
+  if (b = q('[data-t]')){ st.on[b.dataset.t] = st.on[b.dataset.t] ? 0 : 1; sync(); return; }
+  if (b = q('[data-tab] button')){ st.tab = b.dataset.v; draw(); return; }
+  if (b = q('[data-s] button')){ const s = b.parentNode; [...s.children].forEach(x => x.setAttribute('aria-pressed', x === b)); if (s.dataset.s === 'img') img = b.dataset.v; else document.documentElement.dataset.scheme = b.dataset.v; sync(); } });
+draw();
+</script></body></html>
