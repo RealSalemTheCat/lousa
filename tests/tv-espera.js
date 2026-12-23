@@ -1,5 +1,6 @@
 // Segue o Fluxo e lousa livre: a mesa revela, e o Telão só mostra o resultado quando o anfitrião volta para o jogo, junto com o celular dele.
 // Uso: node tests/tv-espera.js   (quadros tests/out/tve-*.png)
+// PREVIA=1 deixa aberto o painel do Telão e confere a prévia do celular contra a TV (PREVIA: a prévia passou na frente ou não acompanhou).
 // Falha com: ANTES (a TV mostrou resultado, quadro ou capa antes do celular), DEMORA (a TV ficou para trás), CONTAGEM (3, 2, 1 em outro ritmo),
 // PRESA (a TV não andou), CAPA (com "Anfitrião vira", a TV mostrou os quadros antes dele), SETE (conferir sem revelar perdeu a galeria).
 const { launch, phone, wait } = require('./lib');
@@ -17,7 +18,7 @@ const { launch, phone, wait } = require('./lib');
       const w = !document.body.classList.contains('presenting') && document.querySelector('.flx-on'); m('agua', w); m('resultado', document.querySelector('.tvf-g')); m('galeria', document.querySelector('.tv-scw:not(.out) .tv-gal')); m('capa', document.querySelector('.tv-scw:not(.out) .tvw.anon'));
       m('mostra', document.body.classList.contains('presenting') && document.querySelector('.cover, #cover') !== null && !window.__ev('coverOn'));
       const cd = document.querySelector('#cd'), n = cd && !cd.hidden && cd.querySelector('span'); if (n) m('n' + n.textContent, 1); document.querySelectorAll('.tv-cd b').forEach(e => { if (+getComputedStyle(e).opacity > .5) m('n' + e.textContent, 1); }); }, 30); });
-    await olho(H); await olho(T); const a = p => p.evaluate(() => window.__a);
+    await olho(H); await olho(T); let fr = null; if (process.env.PREVIA){ await H.ev('(openTvPair(), 1)'); await wait(2500); fr = H.frames().find(f => f.url().includes('telao-previa')); await olho(fr); } const a = p => p.evaluate(() => window.__a);
     if (!livre){ await H.ev(`(startMode('fluxo'), 1)`); await wait(500); await H.ev(`(act({t:'start'}), 1)`); await wait(1500); }
     await H.ev(`(P().text = 'Pizza', render(), ${each ? 'collectAll()' : 'revealAll()'}, 1)`); await wait(1500);
     if (each){ await wait(9500); const h = await a(H), t = await a(T); if (!t.agua) no('PRESA', nome); else if (!t.galeria) no('SETE', nome); console.log(nome, 'água na TV', t.agua - h.agua, 'ms depois'); }
@@ -31,6 +32,7 @@ const { launch, phone, wait } = require('./lib');
       if (!livre){ await H.ev('(exitPresent(), 1)'); await wait(2500); t = await a(T); h = await a(H); const d = t.agua - h.agua; await T.shot(`tve-${nome}-agua`); console.log(nome, 'água na TV', d, 'ms do celular');
         if (!t.agua) no('PRESA', nome); else if (d < -60) no('ANTES', `${nome} água ${d} ms`); else if (d > 700) no('DEMORA', `${nome} ${d} ms`); }
     }
+    if (fr){ const p = fr.isDetached() ? {} : await a(fr), t = await a(T); for (const k of ['galeria', 'capa', 'resultado']) if (t[k] && (!p[k] || Math.abs(p[k] - t[k]) > 500)) no('PREVIA', `${nome} ${k} ${p[k] ? p[k] - t[k] + ' ms' : 'não apareceu'}`); console.log(nome, 'prévia menos TV:', ['galeria', 'capa', 'resultado'].filter(k => t[k]).map(k => k + ' ' + (p[k] - t[k])).join(' · ')); await H.shot(`tve-${nome}-previa`); }
     run = false; await pump; errs.push(...H.errs, ...T.errs); await H.context().close(); await T.context().close();
   };
   await caso('contagem'); await caso('carta', {fx:'card'}); await caso('direto', {rvl:'now', fx:'card'}); await caso('anfitriao', {rvl:'host'}); await caso('livre', {rvl:'host', livre:true}); await caso('cada', {each:true});

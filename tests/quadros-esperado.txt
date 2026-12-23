@@ -27,6 +27,7 @@ v174 tv:rabisco-pontos*      letra do avatar no tamanho certo no resultado do ca
 v175 con-duvida*             tela nova: o anfitrião decide se a conexão é repetida
 v176 cel:senha-regras-saco*   ajustes "De outras partidas" e "Guardadas até agora"
 v176 senha-saco*              saco redesenhado, com etiqueta, papéis caindo dentro e conta das guardadas
+v179 cel:base-parear*        painel do Telão com a prévia de verdade, abas e Modo Desempenho
 v178 cel:stop-voto            Juntar azul no rodapé e selo de votos nos botões
 v178 cel:stop-vale-*          Juntar azul no rodapé e selo de votos nos botões
 v178 cel:stop-nao-*           Juntar, selo de votos e anulada: o número pulsa até 0 e a carta treme
@@ -35,5 +36,5 @@ v178 cel:stop-lista*          Juntar e Votar de novo em cada resposta
 v178 cel:stop-conferencia     botão Juntar em cada resposta
 v178 cel:stop-placar*         “Rever uma categoria” embaixo do placar
 v178 tv:stop-nao-*            anulada: o número pulsa até 0 e a carta treme
-v179 tv:base-contagem        contagem no ritmo da do celular (0,9 s por número)
-v179 tv:fluxo-intervalo-1    placar parte dos peixes de antes e conta junto com o celular
+v180 tv:base-contagem        contagem no ritmo da do celular (0,9 s por número)
+v180 tv:fluxo-intervalo-1    placar parte dos peixes de antes e conta junto com o celular
