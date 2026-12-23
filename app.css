@@ -1893,7 +1893,7 @@ body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter
 .tvw-mini .mini,.tvg-mini .mini{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;border-radius:0}
 /* contagem e galeria */
 .tv-cd{position:relative;width:20em;height:20em}
-.tv-cd b{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:800 16em/1 'Bricolage Grotesque',var(--uif);color:var(--a);opacity:0;animation:tvcd 1s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d)}
+.tv-cd b{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:800 16em/1 'Bricolage Grotesque',var(--uif);color:var(--a);opacity:0;animation:tvcd .9s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d)}
 .tv-cd b.go{font-size:9em;color:#fff;animation:tvgo 1s var(--spring) both;animation-delay:var(--d)}
 @keyframes tvcd{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(.5)}}
 @keyframes tvgo{0%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
