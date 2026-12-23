@@ -1,3 +1,5 @@
+// prévia do Telão dentro do painel: divide o armazenamento e o "voltar" com o app, então aqui dentro nenhum dos dois é mexido
+if (location.hash === '#telao-previa' && window.parent !== window){ Storage.prototype.setItem = Storage.prototype.removeItem = () => {}; history.pushState = () => {}; }
 // "a ?? b" sem a sintaxe nova (navegadores de TV antigos)
 function nz(a, b){ return a !== null && a !== undefined ? a : b; }
 /* navegadores de TV costumam ter um motor antigo: completa o que falta */
@@ -3251,7 +3253,9 @@ function balloon(pl, kind, demo){
 /* ================= sala offline (WebRTC com troca de QR, sem servidor) ================= */
 const NET = {role:null, slots:new Map(), peers:new Map(), host:null, roster:[], secret:true, gallery:null, live:{}, phase:'writing', hostName:'', scores:{}, mySt:'idle', myReady:false};
 (S.dev || (S.dev = uid())); save();
-const TV = {on: /^#telao/i.test(location.hash), id: (() => { let v = ''; try{ v = localStorage.getItem('lousa.tvid') || ''; if (!v){ v = 'tv' + Math.random().toString(36).slice(2, 10); localStorage.setItem('lousa.tvid', v); } }catch(_){ v = 'tv' + Math.random().toString(36).slice(2, 10); } return v; })()};
+/* a prévia do painel do Telão é o próprio Telão numa moldura (iframe): só recebe do painel e não grava nada neste aparelho */
+const TV_PV = location.hash === '#telao-previa' && window.parent !== window;
+const TV = {on: /^#telao/i.test(location.hash), pv: TV_PV, id: (() => { let v = ''; try{ v = localStorage.getItem('lousa.tvid') || ''; if (!v){ v = 'tv' + Math.random().toString(36).slice(2, 10); localStorage.setItem('lousa.tvid', v); } }catch(_){ v = 'tv' + Math.random().toString(36).slice(2, 10); } return v; })()};
 const myId = () => TV.on ? TV.id : S.dev;
 const netOK = (() => { try{ return typeof RTCPeerConnection === 'function' && window.self === window.top; }catch(_){ return false; } })();
 function meCard(){ if (TV.on) return {id: myId(), name:'Telão', tv:true}; const p = P(); return {id: myId(), name: p.name || 'Jogador', icon: p.icon, accent: p.accent, theme: p.theme}; }
@@ -7171,11 +7175,13 @@ function netBroadcast(obj){
   const all = tvRelayMulti(); let q = false;
   for (const pe of NET.peers.values()) if (pe.open){ if (pe.relay && all) q = true; else pe.send(obj); }
   if (q) tvRelayQ('*', obj);
+  tvMiSend(obj);
 }
 const hostSend = obj => { if (NET.host && NET.host.open) NET.host.send(obj); };
+const rosterMsg = () => ({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 5, tSnd: S.g.tSnd || 'bip', tEndSnd: S.g.tEndSnd || 'bipes', undoReady: S.g.undoReady !== false, tPill: S.g.tPill !== false, tFuse: !!S.g.tFuse, tEdge: !!S.g.tEdge, tRim: S.g.tRim !== false, tBig: S.g.tBig !== false, rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', lobby: S.g.lobby !== false}});
 function pushRoster(){
   NET.roster = hostRoster(); saveHostSess();
-  netBroadcast({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 5, tSnd: S.g.tSnd || 'bip', tEndSnd: S.g.tEndSnd || 'bipes', undoReady: S.g.undoReady !== false, tPill: S.g.tPill !== false, tFuse: !!S.g.tFuse, tEdge: !!S.g.tEdge, tRim: S.g.tRim !== false, tBig: S.g.tBig !== false, rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', lobby: S.g.lobby !== false}});
+  netBroadcast(rosterMsg());
   syncRoom();
   renderScoreTag();
   if (S.g.autoAll !== false) checkAutoReveal();
@@ -7374,52 +7380,70 @@ function tvFull(pe){
 }
 /* assinatura da fase: o anfitrião a manda de tempos em tempos; se a TV está em outra, perdeu alguma mensagem e pede tudo de novo */
 const tvSig = () => G ? [G.gid, G.mode, G.phase, G.round, G.step, G.ci, G.si, G.ri, G.rp, G.pi, G.spin].join('|') : '-';
-function tvCfgSend(){ const c = tvCfg(); for (const pe of tvPeers()) pe.send({k:'tvcfg', c}); }
+function tvCfgSend(){ const c = tvCfg(); for (const pe of tvPeers()) pe.send({k:'tvcfg', c}); tvMiSend({k:'tvcfg', c}); }
 /* o que o anfitrião vê do telão: estado, tela e há quanto tempo ouviu o sinal dele */
 function tvInfo(){
   const ps = tvPeers(), pe = ps.slice().sort((a, b) => (b.seen || 0) - (a.seen || 0))[0], st = pe && pe.tvst || {};
   const age = pe ? Math.max(0, Math.round((Date.now() - (pe.seen || 0)) / 1000)) : 0;
   const lv = !ps.length ? 'off' : age > 25 ? 'bad' : age > 12 || st.up === false ? 'slow' : 'on';
   const txt = !ps.length ? 'Nenhum telão conectado' : (ps.length > 1 ? ps.length + ' telões conectados' : lv === 'on' ? 'Telão ao vivo' : lv === 'slow' ? 'Telão reconectando' : 'Telão sem sinal');
-  const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.eng, st.fps ? st.fps + ' quadros/s' : '', age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
+  const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.fps ? st.fps + ' quadros/s' : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
   return {lv, txt, det, n: ps.length, st};
 }
-let tvMoreOpen = false;
 const tvStep = (k, lb, v, txt) => `<div class="f-row"><span class="f-lb">${lb}</span><div class="mstep"><button class="sbtn press" data-tvs="${k}" data-d="-1" aria-label="Diminuir">−</button><b>${txt}</b><button class="sbtn press" data-tvs="${k}" data-d="1" aria-label="Aumentar">+</button></div></div>`;
-/* prévia da TV: mostra a cena de agora, a moldura da margem e o que está ligado no canto e no rodapé */
-function tvPreviewHTML(c, I){
-  const st = I.st || {}, g = TVG[st.g] || TVG.free, safe = c.safe != null ? c.safe : 2, sz = (c.size || 100) / 100;
-  return `<div class="tvp" style="--a:${g[1]};--sf:${safe};--sz:${sz}">
-    <div class="tvp-m"></div>
-    <div class="tvp-c"><b>${esc(st.t || (I.n ? 'Telão' : 'Sem telão'))}</b><span>${esc(st.s || '')}</span></div>
-    ${c.qr === 0 ? '' : '<i class="tvp-qr"></i>'}${c.strip === 0 ? '' : '<i class="tvp-st"></i>'}
-    <em class="${I.lv}">${I.lv === 'on' ? 'ao vivo' : I.lv === 'off' ? 'sem telão' : 'reconectando'}</em></div>`;
+/* ---------- painel do Telão: prévia presa no topo e ajustes em abas (tvmi-) ----------
+   A prévia é a página do Telão de verdade, no tamanho da tela da TV, reduzida por transform. Recebe do painel as mesmas
+   mensagens que a TV (tvMiSend). Só existe com o painel aberto; mover ou refazer o iframe o recarrega, então ninguém mexe nele. */
+const TVM = {ok:false, zoom:false, tab:'img', gt:0};
+const TVMI_ORG = () => location.protocol === 'file:' ? '*' : location.origin;
+const tvMiFr = () => document.getElementById('tvmiFr');
+function tvMiSend(m){ if (!TVM.ok) return; const f = tvMiFr(); if (!f || !f.contentWindow){ TVM.ok = false; return; } f.contentWindow.postMessage({tvmi: JSON.stringify(m)}, TVMI_ORG()); }
+addEventListener('message', e => { const f = tvMiFr(); if (!f || e.source !== f.contentWindow || !e.data || e.data.tvmi !== 'ok') return;
+  TVM.ok = true; tvMiSend({k:'sala', code: NET.code, name: NET.hostName}); tvMiSend(rosterMsg()); tvFull({send: tvMiSend});
+  if (TM.paused) tvMiSend({k:'tpause', ms: TM.left, dur: TM.dur}); if (G && G.mode === 'rabisco') tvMiSend({k:'rsdall', all: RSD}); tvProg();
+  tvMiFit(); setTimeout(() => { const b = $('#tvmiBox'); if (b) b.classList.add('on'); }, 350); });
+/* o tamanho é o da tela da TV que está ligada; ampliada num celular em pé, deita para ocupar a tela */
+function tvMiFit(){
+  const b = $('#tvmiBox'), k = $('#tvmiIn'); if (!b || !k) return;
+  const st = tvInfo().st, w = st.w || 1280, h = st.h || 720, W = b.clientWidth, H = b.clientHeight; if (!W || !H) return;
+  const rot = TVM.zoom && (W < H) !== (w < h), s = rot ? Math.min(W / h, H / w) : Math.min(W / w, H / h);
+  k.style.width = w + 'px'; k.style.height = h + 'px'; k.style.setProperty('--tvmi-m', tvCfg().safe + '%'); k.style.setProperty('--tvmi-s', s.toFixed(4)); k.style.setProperty('--tvmi-r', rot ? '90deg' : '0deg');
+}
+function tvMiZoom(on){ TVM.zoom = !!on; nv.classList.toggle('tvmi-z', TVM.zoom); const b = $('#tvmiZm'); if (b){ b.innerHTML = svg(TVM.zoom ? TVMI_X : TVMI_Z, 2); b.setAttribute('aria-label', TVM.zoom ? 'Fechar a prévia ampliada' : 'Ampliar a prévia'); } tvMiFit(); }
+const TVMI_X = '<path d="M6 6l12 12M18 6 6 18"/>', TVMI_Z = '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>';
+/* mexendo na margem, a moldura aparece um instante na prévia */
+function tvMiGuide(k){ const b = $('#tvmiBox'); if (!b || k !== 'safe') return; b.classList.add('aj'); clearTimeout(TVM.gt); TVM.gt = setTimeout(() => b.classList.remove('aj'), 1600); }
+addEventListener('resize', tvMiFit);
+function tvMiTopHTML(){
+  const I = tvInfo();
+  return `<div class="tvmi-top">
+    <div class="tvmi-box" id="tvmiBox" data-tvmiz><span class="tvmi-ld">Abrindo a prévia…</span>
+      <div class="tvmi-in" id="tvmiIn"><iframe class="tvmi-fr" id="tvmiFr" src="${esc(location.pathname)}?previa#telao-previa" title="Prévia do Telão" tabindex="-1" aria-hidden="true"></iframe><i class="tvmi-gd"></i></div>
+      <button class="tvmi-zm press" id="tvmiZm" aria-label="Ampliar a prévia">${svg(TVMI_Z, 2)}</button></div>
+    <div class="tvctl-st ${I.lv}"><i></i><span><b id="tvStT">${I.txt}</b><small id="tvStD">${esc(I.det) || '&nbsp;'}</small></span><button class="nbtn press" data-nv="tvsync" ${I.n ? '' : 'disabled'}>Sincronizar</button></div>
+    <div class="seg tvmi-tabs" id="tvmiTabs">${[['img', 'Imagem'], ['som', 'Som'], ['mos', 'Mostrar']].map(([v, l]) => `<button data-tvtab="${v}" ${pressed(TVM.tab === v)}>${l}</button>`).join('')}</div></div>`;
 }
 function tvCtlHTML(){
-  const c = tvCfg(), I = tvInfo(), sndOk = tvPeers().some(pe => pe.tvst && pe.tvst.snd);
+  const c = tvCfg(), sndOk = tvPeers().some(pe => pe.tvst && pe.tvst.snd);
   const sg = (k, opts) => `<div class="seg" data-tvc="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(c[k]) === String(v))}>${l}</button>`).join('')}</div>`;
   const row = (k, lb, sm) => `<div class="f-row"><span class="f-lb">${lb}${sm ? `<small>${sm}</small>` : ''}</span>${tg(`data-tvt="${k}"`, !!c[k])}</div>`;
-  return `<div class="tvctl" id="tvCtl">
-    ${tvPreviewHTML(c, I)}
-    <div class="tvctl-st ${I.lv}"><i></i><span><b id="tvStT">${I.txt}</b><small id="tvStD">${esc(I.det) || '&nbsp;'}</small></span><button class="nbtn press" data-nv="tvsync" ${I.n ? '' : 'disabled'}>Sincronizar</button></div>
+  if (TVM.tab === 'som') return `
+    ${row('snd', 'Som do telão', !c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
+    <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
+    <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
+    ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}`;
+  if (TVM.tab === 'mos') return `
+    ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
+    ${row('strip', 'Jogadores no rodapé')}
+    ${row('qr', 'Código e QR no canto')}
+    ${row('rx', 'Reações e balões')}
+    <div class="tvctl-lb">Sem jogo rolando, o telão mostra</div>
+    ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}`;
+  return `
     ${tvStep('safe', 'Margem das bordas', c.safe, c.safe + '%')}
     ${tvStep('size', 'Tamanho de tudo', c.size, c.size + '%')}
-    ${row('snd', 'Som do telão', !c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
-    ${row('leve', 'Modo Desempenho', 'gráficos leves, para TV que trava')}
-    ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
-    <details class="nv-how tvctl-more" id="tvMore" ${tvMoreOpen ? 'open' : ''}><summary>Mais ajustes</summary>
-      <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
-      <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
-      ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}
-      <div class="tvctl-lb">Sem jogo rolando, o telão mostra</div>
-      ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}
-      ${row('cal', 'Mostrar guia de bordas', 'desenha a moldura na TV por 1 minuto')}
-      ${row('strip', 'Jogadores no rodapé')}
-      ${row('qr', 'Código e QR no canto')}
-      ${row('rx', 'Reações e balões')}
-    </details>
-    <div class="nv-row"><button class="nbtn press" data-nv="tvreload">Recarregar telão</button><button class="nbtn danger press" data-nv="tvbye">Desligar telão</button></div>
-  </div>`;
+    ${row('cal', 'Mostrar guia de bordas', 'desenha a moldura na TV por 1 minuto')}
+    ${row('leve', 'Modo Desempenho', 'gráficos leves, para TV que trava')}`;
 }
 /* só o texto do estado muda a cada poucos segundos, sem refazer os botões (um toque no meio da troca se perderia) */
 function tvCtlTick(){
@@ -7427,9 +7451,10 @@ function tvCtlTick(){
   const I = tvInfo(); a.textContent = I.txt; setTx($('#tvStD'), I.det || '\u00a0');
   const st = a.closest('.tvctl-st'); if (st) st.className = 'tvctl-st ' + I.lv;
   const b = st && st.querySelector('button'); if (b) b.disabled = !I.n;
+  tvMiFit();
 }
 setInterval(tvCtlTick, 2000);
-function tvCtlRefresh(){ const e = $('#tvCtl'); if (!e || NV.mode !== 'tv') return; const v = document.activeElement && document.activeElement.id === 'tvVol'; if (!v) e.outerHTML = tvCtlHTML(); }
+function tvCtlRefresh(){ tvCtlTick(); const e = $('#tvCtl'); if (!e || NV.mode !== 'tv' || (document.activeElement && document.activeElement.id === 'tvVol')) return; const h = tvCtlHTML(); if (e._h !== h){ e._h = h; e.innerHTML = h; } }
 function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); save(); tvCfgSend(); tvCtlRefresh(); if (k === 'cal'){ clearTimeout(tvCtlSet.ct); if (v) tvCtlSet.ct = setTimeout(() => { if (tvCfg().cal) tvCtlSet('cal', 0); }, 62000); } }
 /* ---------- ponte do telão: WebSocket (MQTT) em vez de WebRTC ----------
    Navegadores de TV (webOS, Android TV, Google TV) costumam ter WebRTC capado ou não achar o celular na mesma rede.
@@ -7698,7 +7723,10 @@ function openTvPair(){
     <div class="nv-status" id="nvSt"></div>
     <div class="nv-row"><button class="nbtn pri press" data-nv="cast" ${CAST.ok ? '' : 'hidden'}>${svg(CAST_I, 2)}Transmitir</button>${os === 'pc' ? '<button class="nbtn press" data-nv="tvtab">Abrir telão numa aba</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link</button></div>
     <details class="nv-how"><summary>Como transmitir para Chromecast, AirPlay ou Smart TV</summary><ol>${how}</ol></details>`;
-  nvShell('Telão', on ? `${tvCtlHTML()}<details class="nv-how tvctl-more"><summary>Ligar outra tela</summary>${pair}</details>` : pair);
+  TVM.ok = false;
+  nvShell('Telão', on ? `${tvMiTopHTML()}<div class="tvmi-b"><div class="tvctl" id="tvCtl">${tvCtlHTML()}</div><details class="nv-how tvctl-more"><summary>Ligar outra tela</summary>${pair}</details>
+    <div class="nv-row tvmi-ft"><button class="nbtn press" data-nv="tvreload">Recarregar</button><button class="nbtn danger press" data-nv="tvbye">Desligar telão</button></div></div>` : pair);
+  nv.classList.toggle('tvmi', !!on); tvMiFit();
   if (relayOK()){ tvRelayHost(); if (TVR.R) TVR.R.kick(); }
   castLoad();
   const inp = $('#nvTv');
@@ -7762,12 +7790,12 @@ function tvPairStop(){ const P = TVR.pair; if (!P) return; TVR.pair = null; clea
 /* a TV não vê o que está sendo digitado, só o quanto cada um já preencheu (para a corrida na tela) */
 let tvProgT = 0;
 function tvProg(){
-  if (NET.role !== 'host' || !tvPeers().length || tvProgT) return;
+  if (NET.role !== 'host' || (!tvPeers().length && !TVM.ok) || tvProgT) return;
   tvProgT = setTimeout(() => {
     tvProgT = 0; if (!G || !G.ans) return;
     const n = G.mode === 'stop' ? (G.final || []).length : 10, p = {};
     for (const id in G.ans){ const a = G.ans[id] || {}; let c = 0; for (let i = 0; i < n; i++) if (String(a[i] || '').trim()) c++; p[id] = c; }
-    for (const pe of tvPeers()) pe.send({k:'tvp', p, n});
+    for (const pe of tvPeers()) pe.send({k:'tvp', p, n}); tvMiSend({k:'tvp', p, n});
   }, 450);
 }
 
@@ -7789,6 +7817,7 @@ function tvBoot(){
   document.body.appendChild(el);
   const unlock = () => { TV.snd = true; ac(); $('#tvSnd').hidden = true; tvApplyCfg(); };
   $('#tvSnd').addEventListener('click', unlock);
+  if (TV.pv){ document.body.classList.add('tvprev'); tvPvBoot(); }
   // tela cheia: só aparece onde o navegador deixa e enquanto não está em tela cheia
   const fsEl = document.documentElement, fsReq = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
   const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -7798,6 +7827,7 @@ function tvBoot(){
   addEventListener('keydown', e => { if (!TV.snd && /Enter| |Select/.test(e.key) && document.activeElement !== $('#tvCode')) unlock(); });
   el.addEventListener('input', e => { if (e.target.id !== 'tvCode') return; const c = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = c; if (c.length === 4){ TV.note = ''; tvSeek(c); e.target.value = ''; } });
   addEventListener('resize', tvResize); tvResize();
+  if (TV.pv){ setTimeout(() => { TV.ready = true; tvRender(); }, 60); setInterval(() => { if (TV.ready) tvRender(); }, 1000); return; }
   const m = (location.hash || '').match(/^#telao-([a-z0-9]+)\.([A-Za-z0-9_-]+)\.(\d{4})$/);
   try{ history.replaceState(null, '', location.pathname + location.search + '#telao'); }catch(_){}
   if (m){ TV.auto = m[3]; clearSess(); setTimeout(() => { if (!NET.role) tvRelayJoin({r: m[1], key: m[2], code: m[3]}); }, 300); }
@@ -7811,6 +7841,18 @@ function tvBoot(){
   // acordou do sono / voltou o wi-fi: reconecta a ponte já, sem esperar a fila de tentativas, e pede o estado todo
   const wake = () => { if (document.visibilityState === 'hidden') return; if (TVC.R) TVC.R.kick(); if (NET.role === 'guest'){ hostSend({k:'ping', t: Date.now()}); tvState(true); hostSend({k:'tvsync'}); } tvSoon(); };
   document.addEventListener('visibilitychange', wake); addEventListener('online', wake);
+}
+/* prévia no celular: as mensagens vêm do painel que a abriu, na mesma página e no mesmo relógio (sem ponte, sem som, sem resposta) */
+function tvPvBoot(){
+  S.g.mute = true; NET.role = 'guest'; NET.mode = 'previa'; NET.off = 0; NET.offOk = true; NET.host = {open:true, send(){}, close(){}}; NET.live = {}; NET.feed = [];
+  const org = location.protocol === 'file:' ? '*' : location.origin;
+  addEventListener('message', e => {
+    if (e.source !== window.parent || (org !== '*' && e.origin !== org) || !e.data || typeof e.data.tvmi !== 'string') return;
+    const m = JSON.parse(e.data.tvmi); NET.hostSeen = Date.now();
+    if (m.k === 'sala'){ NET.code = m.code; NET.hostName = m.name; tvSoon(); return; }
+    if (m.k !== 'bye' && m.k !== 'kick') guestMsg(m);
+  });
+  window.parent.postMessage({tvmi:'ok'}, org);
 }
 /* selo no canto da TV: está ao vivo, reconectando ou sem sinal (e qual aparelho é este) */
 function tvLinkTick(){
@@ -7836,6 +7878,7 @@ function tvResize(){
   tvSoon();
 }
 function tvPairWait(){
+  if (TV.pv) return;
   if (TV.pair || TV.seek || !relayOK()) return;
   // as letras ficam as mesmas por um tempo: se a página recarregar, o código na TV não muda
   let code = '';
@@ -8002,7 +8045,7 @@ function tvRender(){
   // sala anterior sem responder (o celular fechou o app ou abriu outra sala): volta ao pareamento
   if (TV.lost && NET.role === 'guest' && Date.now() - (NET.hostSeen || 0) > 30000){ TV.lost = false; guestLost('A sala não responde mais. Pareie de novo com as letras', false); clearSess(); TV.note = 'A sala anterior parou de responder. Pareie de novo com as letras acima.'; }
   // navegador que já libera o som (ex.: transmitido para o Chromecast): some o botão
-  if (!TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; tvApplyCfg(); }
+  if (!TV.pv && !TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; tvApplyCfg(); }
   if (NET.role === 'guest' && TV.stj === undefined) tvState();
   tvSayFresh();
   tvStripLay();
@@ -8996,6 +9039,7 @@ let backArmed = false;
 function armBack(){ if (backArmed) return; try{ history.pushState({lousa:1}, ''); backArmed = true; }catch(_){} }
 addEventListener('popstate', () => {
   backArmed = false;
+  if (TVM.zoom){ tvMiZoom(false); armBack(); return; }
   if ($('#cfm.pd-dg')){ $('#cfm [data-c="no"]').click(); armBack(); return; }
   if (!moreMenu.hidden){ toggleMore(false); armBack(); return; }
   if (win){ sheetBack(); armBack(); return; }
@@ -9632,11 +9676,12 @@ async function camStart(video, onCode){
 function camStop(){ cancelAnimationFrame(NV.raf); if (NV.stream){ NV.stream.getTracks().forEach(t => t.stop()); NV.stream = null; } }
 function nvClose(){
   const wasJoin = NV.mode === 'joinOn';
-  camStop(); NV.mode = null; nv.hidden = true; nv.innerHTML = '';
+  camStop(); NV.mode = null; nv.hidden = true; nv.innerHTML = ''; TVM.ok = TVM.zoom = false; nv.classList.remove('tvmi', 'tvmi-z');
   if (wasJoin && !NET.role){ joinStop(); joinSeq++; if (NET.room){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); } }
   if (NET.role === 'host') for (const [id, sl] of NET.slots){ try{ sl.pc.close(); }catch(_){} NET.slots.delete(id); }
 }
 function nvShell(title, body){
+  nv.classList.remove('tvmi', 'tvmi-z'); TVM.zoom = false;
   nv.innerHTML = `<div class="nv-head"><h2>${title}</h2><button class="x-btn press" data-nv="close" aria-label="Fechar">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button></div>${body}`;
   nv.hidden = false;
 }
@@ -9712,10 +9757,11 @@ async function nvGuestRead(code){
 }
 nv.addEventListener('input', e => { if (e.target.id === 'tvVol'){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {vol: +e.target.value}); save(); clearTimeout(nv._vt); nv._vt = setTimeout(tvCfgSend, 120); } });
 nv.addEventListener('change', e => { if (e.target.id === 'tvVol') tvCfgSend(); });
-nv.addEventListener('toggle', e => { if (e.target.id === 'tvMore') tvMoreOpen = e.target.open; }, true);
 nv.addEventListener('click', e => {
   const sv = e.target.closest('[data-tvc] button'); if (sv){ const k = sv.parentNode.dataset.tvc, v = sv.dataset.v; tvCtlSet(k, /^\d+$/.test(v) ? +v : v); sfx('ui'); return; }
-  const ts = e.target.closest('[data-tvs]'); if (ts){ const k = ts.dataset.tvst-stop, c = tvCfg(), d = +ts.dataset.d; tvCtlSet(k, k === 'safe' ? Math.max(0, Math.min(10, c.safe + d)) : Math.max(70, Math.min(150, c.size + d * 5))); sfx('ui'); return; }
+  if (e.target.closest('[data-tvmiz]')){ tvMiZoom(!TVM.zoom); return; }
+  const tb = e.target.closest('[data-tvtab]'); if (tb){ if (TVM.tab === tb.dataset.tvtab) return; TVM.tab = tb.dataset.tvtab; for (const x of tb.parentNode.children) x.setAttribute('aria-pressed', x === tb); tvCtlRefresh(); const bd = tb.closest('.netov').querySelector('.tvmi-b'); if (bd) bd.scrollTop = 0; sfx('ui'); return; }
+  const ts = e.target.closest('[data-tvs]'); if (ts){ const k = ts.dataset.tvs, c = tvCfg(), d = +ts.dataset.d; tvMiGuide(k); tvCtlSet(k, k === 'safe' ? Math.max(0, Math.min(10, c.safe + d)) : Math.max(70, Math.min(150, c.size + d * 5))); sfx('ui'); return; }
   const tt = e.target.closest('[data-tvt]'); if (tt){ tvCtlSet(tt.dataset.tvt, tvCfg()[tt.dataset.tvt] ? 0 : 1); sfx('ui'); return; }
   const b = e.target.closest('[data-nv]'); if (!b) return;
   const a = b.dataset.nv;
@@ -13352,5 +13398,5 @@ if (!TV.on){
 // gancho só para testes automatizados no arquivo local
 if (location.protocol === 'file:') window.__ev = src => eval(src);
 // no site (https), guarda o app para abrir sem internet
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(() => {});
+if (!TV.pv && 'serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(() => {});
 })();
