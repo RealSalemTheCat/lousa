@@ -2244,6 +2244,7 @@ function fitComp(){
 }
 async function finishExit(){
   if (NET.role === 'host' && NET.veil) unveilAll();
+  NET.eachPend = false;
   hideCover(false); setTimeout(() => { if (NET.role === 'host' && G && G.jo === 0 && !presenting){ G.jo = 1; gPush(); } else renderMode(); }, 50); if (typeof refitVV === 'function') refitVV();
   if (NET.role === 'host' && !revTogether() && !G) setTimeout(() => toast('Todos já mostraram?', 'Nova rodada', newRound), 700);
   if (comp){ comp = null; applyComp(); }
@@ -2277,7 +2278,7 @@ board.addEventListener('pointerup', e => {
     if (now - lastTap < 380 && Math.hypot(e.clientX - lastTapXY[0], e.clientY - lastTapXY[1]) < 90){ lastTap = 0; exitPresent(); return; }
     lastTap = now; lastTapXY = [e.clientX, e.clientY]; hint('Quem revela é o anfitrião'); return;
   }
-  if (coverOn){ hideCover(true); lastTap = 0; presentAt = now; return; }
+  if (coverOn){ hideCover(true); lastTap = 0; presentAt = now; if (NET.eachPend){ NET.eachPend = false; if (eachHost()) collectAll(true); } return; }
   if (now - lastTap < 380 && Math.hypot(e.clientX - lastTapXY[0], e.clientY - lastTapXY[1]) < 90){ lastTap = 0; exitPresent(); return; }
   lastTap = now; lastTapXY = [e.clientX, e.clientY];
   hint('Toque duas vezes para voltar');
@@ -2298,14 +2299,10 @@ const hostTimerGate = () => NET.role === 'host' && revModeNow() === 'timer' && N
 $('#showBtn').addEventListener('click', e => {
   // começar (ou continuar) o tempo vale para o botão inteiro, inclusive o contador
   if (hostTimerGate()){ if (TM.paused) resumeTimer(); else startTimer(S.g.timerDur * 1000); return; }
+  if (e.target.closest('.cnt') && eachHost()){ const l = eachMiss().map(r => r.name || 'Jogador'); toast(l.length ? `Faltam: ${l.join(', ')}` : 'Todos já mostraram. Só falta você'); return; }
   if (e.target.closest('.cnt') && roomWriting()){
     const miss = roomPlayers().filter(r => !r.ready && !r.spect).map(r => r.name || 'Jogador');
     toast(miss.length ? `Faltam: ${miss.join(', ')}` : 'Todos prontos!'); return;
-  }
-  if (NET.role === 'host' && !revTogether() && G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing'){
-    const busy = roomPlayers().filter(r => r.id !== myId() && ['typing','drawing','erasing'].includes(r.st)).length;
-    if (NET.confirmT && Date.now() - NET.confirmT < 4000){ NET.confirmT = 0; collectAll(); return; }
-    NET.confirmT = Date.now(); toast(busy ? `${busy} ainda ${busy === 1 ? 'está escrevendo' : 'estão escrevendo'}. Toque de novo para conferir` : 'Toque de novo para conferir as respostas'); return;
   }
   wantShow();
 });
@@ -4462,7 +4459,7 @@ function fluxoStep(){
   const rm = revModeNow();
   if (rm === 'timer' && !TM.run) return NET.role === 'host' ? `Rodada ${G.round} · toque em Começar tempo` : `Rodada ${G.round} · aguarde o tempo começar`;
   if (rm === 'timer') return `Rodada ${G.round} · escreva antes do tempo acabar`;
-  if (rm === 'each') return NET.role === 'host' ? `Rodada ${G.round} · quando todos mostrarem, Conferir` : `Rodada ${G.round} · escreva e mostre`;
+  if (rm === 'each') return NET.role === 'host' ? `Rodada ${G.round} · escreva e mostre por último` : `Rodada ${G.round} · escreva e mostre`;
   return `Rodada ${G.round} · escreva e toque em Pronto`;
 }
 function fishToast(f){ if (!G) return; const n = (f || {})[myId()] || 0; toast(n ? `Você pegou ${n} ${n === 1 ? 'peixe' : 'peixes'}. Total: ${G.fish[myId()] || 0}` : `Seguiu o fluxo! Total: ${G.fish[myId()] || 0} peixes`); }
@@ -7021,7 +7018,7 @@ function loungeInfo(mode){
       goal:`Terminar com ${B('menos peixes')}. Quem escreve a resposta da maioria segue o fluxo e não pega peixe.`,
       steps:[['card', 'Alguém lê a pergunta da carta em voz alta.'], ['pen', 'Cada um escreve na lousa a resposta que acha que a maioria vai dar.'], ['fish', 'Todos mostram. Quem fugiu do fluxo pega peixe do cardume; quando ele acaba, vence quem tiver menos.']],
       rules:[['pool', 'fish', `Cardume de ${B(cfg.pool + ' peixes')}`],
-        ['rev', 'hand', rm === 'timer' ? `${B('Tempo igual')} para todos; quando acaba, todos mostram` : rm === 'each' ? `${B('Cada um mostra')} quando quiser; o anfitrião confere` : `Cada um toca em ${B('Pronto')}; com todos prontos, todos mostram`],
+        ['rev', 'hand', rm === 'timer' ? `${B('Tempo igual')} para todos; quando acaba, todos mostram` : rm === 'each' ? `${B('Cada um mostra')} quando quiser; o anfitrião, por último` : `Cada um toca em ${B('Pronto')}; com todos prontos, todos mostram`],
         rm !== 'each' && ['rvl', 'eye', `Na hora de mostrar: ${B({count:'contagem de 3 s', now:'direto, sem contagem', host:'o anfitrião vira todos'}[rv] || 'contagem')}`],
         ['uniq2', 'star', cfg.uniq2 ? `Resposta que só você deu leva ${B('2 peixes')}` : `Fugiu do fluxo: ${B('1 peixe')}, mesmo sozinho`],
         ['tie', 'scale', `Empate na resposta mais comum: ${B(cfg.tie === 'all' ? 'todos levam peixe' : 'ninguém leva peixe')}`],
@@ -7069,7 +7066,8 @@ function fluxoHTML(){
     <div class="mrules"><p>Alguém lê a pergunta da carta. Cada um escreve na lousa a resposta que acha que <b>a maioria</b> vai dar.</p>
     <p>Quem fugiu do fluxo pega peixe do cardume. Quando o cardume acaba, vence quem tiver <b>menos peixes</b>.</p></div>
     <div class="mgt">Rodada</div><div class="mgroup">
-    <div class="mrow col"><span>Como cada rodada termina</span>${host ? seg('frev', [['together','Pronto'],['timer','Com tempo'],['each','Cada um']], revModeNow()) : `<b>${{together:'cada um toca em Pronto; quando todos estiverem prontos, contagem e todos mostram', timer:'tempo igual para todos; quando acaba, todos mostram', each:'cada um mostra quando quiser; o anfitrião confere'}[revModeNow()]}</b>`}</div>
+    <div class="mrow col"><span>Como cada rodada termina</span>${host ? seg('frev', [['together','Pronto'],['timer','Com tempo'],['each','Cada um']], revModeNow()) : `<b>${{together:'cada um toca em Pronto; quando todos estiverem prontos, contagem e todos mostram', timer:'tempo igual para todos; quando acaba, todos mostram', each:'cada um mostra quando quiser; o anfitrião mostra por último e, quando ele fecha, vem a conferência'}[revModeNow()]}</b>`}</div>
+    ${host && revModeNow() === 'each' ? '<div class="mdesc">Mostre por último: as respostas abrem no Telão junto com a sua. Quando você fechar, vem a conferência.</div>' : ''}
     ${host && revModeNow() === 'timer' ? `<div class="mrow"><span>Tempo para pensar</span>${stepper('ftime', S.g.timerDur, fmtT(S.g.timerDur * 1000))}</div>` : ''}
     ${revModeNow() !== 'each' ? `<div class="mrow col"><span>Na hora de revelar</span>${host ? seg('rvl', [['count','Contagem'],['now','Direto'],['host','Anfitrião vira']], rvlNow()) : `<b>${RVL_LB[rvlNow()]}</b>`}</div><div class="mdesc">${RVL_TX[rvlNow()]}</div>
     <div class="mrow col"><span>Efeito ao aparecer</span>${host ? seg('rvlfx', [['own','Transição de cada um'],['card','Virar carta']], rvlFxNow()) : `<b>${rvlFxNow() === 'card' ? 'virar carta' : 'transição de cada um'}</b>`}</div><div class="mdesc">${RVLFX_TX[rvlFxNow()]}</div>` : ''}
@@ -7750,7 +7748,7 @@ function hostMsg(pe, m){
       return;
     }
     pe.card = m.p;
-    if (first && NET.phase === 'writing' && (TM.run || NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
+    if (first && NET.phase === 'writing' && (TM.run || revTogether() && NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
     if (first && !pe.card0){
       pe.st = pe.st || 'idle'; pe.ready = !!pe.ready; balloon(pe.card, 'join'); sfx('show');
       if ((nz(S.g.balF, 2)) === 0 || presenting) toast(`${pe.card.name || 'Jogador'} entrou na sala`);
@@ -7767,7 +7765,8 @@ function hostMsg(pe, m){
     return;
   }
   if (!pe.card || pe.tv) return;
-  if (m.k === 'st'){ const prev = pe.st; pe.st = m.s; if (PHRASES[m.s]) balloon(pe.card, m.s); if (m.s !== prev) pushRoster(); netBroadcast({k:'act', id: pe.card.id, s: m.s}); return; }
+  if (m.k === 'st'){ const prev = pe.st; pe.st = m.s; if (!revTogether()) pe.ready = m.s === 'show' || !!pe.ready && m.s === 'idle';   // no "Cada um", pronto = já mostrou (voltar a escrever desfaz)
+    if (PHRASES[m.s]) balloon(pe.card, m.s); if (m.s !== prev) pushRoster(); netBroadcast({k:'act', id: pe.card.id, s: m.s}); return; }
   if (m.k === 'snap'){ hostSnap(pe.card.id, m.d, m.final); return; }
   if (m.k === 'ping'){ pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
   if (m.k === 'lob'){ lobAdd(m.id, m.c, m.w, m.p || [], m.n, pe.card.id); for (const o of NET.peers.values()) if (o !== pe && o.open) o.send(Object.assign({who: pe.card.id}, m)); return; }
@@ -7822,11 +7821,11 @@ function maybeGallery(force){
   syncRoom();
 }
 /* cada um vira no seu tempo, mas o Segue o Fluxo precisa das respostas: recolhe sem contagem nem apresentação */
-function collectAll(){
-  if (NET.role !== 'host') return;
+function collectAll(show){
+  if (NET.role !== 'host' || NET.phase !== 'writing') return;
   NET.phase = 'revealed'; NET.collect = {}; NET.gallery = null;
   if (TM.run || TM.paused) stopTimer();
-  netBroadcast({k:'collect'}); sendFinalSnap();
+  netBroadcast({k:'collect', show: show ? 1 : 0}); sendFinalSnap();
   hostClear(NET.collectT); NET.collectT = hostLater(() => maybeGallery(true), 6000);
   pushRoster();
 }
@@ -8428,7 +8427,7 @@ function tvMsg(m){
   if (m.k === 'tvp'){ TV.prog = m.p; return true; }
   if (m.k === 'lock' || m.k === 'spect' || m.k === 'fishmsg') return true;
   if (m.k === 'unveil'){ const d = m.at && NET.offOk ? m.at - NET.off - Date.now() : 300; setTimeout(() => { NET.veil = false; tvSoon(); }, Math.max(0, Math.min(1000, d))); return true; }
-  if (m.k === 'collect'){ NET.phase = 'revealed'; NET.veil = false; TV.galC = 1; return true; }
+  if (m.k === 'collect'){ NET.phase = 'revealed'; NET.veil = false; NET.gallery = null; TV.galC = m.show ? 0 : 1; TV.galW = m.show ? Date.now() + 2500 : 0; if (m.show) setTimeout(tvSoon, 2550); return true; }
   if (m.k === 'reveal'){ NET.phase = 'revealed'; NET.gallery = null; TV.galC = 0;
     // os quadros só aparecem quando os celulares viram: a contagem deles leva 2,7 s, e com a carta virando, mais 1,1 s (sem contagem, 0,7 s)
     const how = rvlNow(), card = rvlFxNow() === 'card', ms = how === 'count' ? (card ? 3900 : 3300) : how === 'now' && card ? 700 : 0;
@@ -8795,7 +8794,7 @@ function tvScore(id){
 function tvBadge(r){
   // "pronto" e "escrevendo" só valem na lousa (sem jogo ou na escrita do Segue o Fluxo)
   if (NET.phase === 'revealed' || tvPriv() || (G && !(G.mode === 'fluxo' && G.phase === 'write'))) return null;
-  if (r.ready) return {c:'ok', h:'pronto'};
+  if (r.ready) return {c:'ok', h: revTogether() ? 'pronto' : 'mostrou'};
   if (r.st === 'typing' || r.st === 'drawing' || r.st === 'erasing') return {c:'typ', h:`${{typing:'escrevendo', drawing:'desenhando', erasing:'apagando'}[r.st]}<i class="tv-dots"><i></i><i></i><i></i></i>`};
   return null;
 }
@@ -8871,10 +8870,10 @@ function tvAwSnd(n, el){
 function tvWriting(title, sub, top){
   const rs = gPlayers(), ready = rs.filter(r => r.ready).length;
   return {k:'write-' + (G ? G.mode + G.round : 'free'), t: title, s: sub, cls:'sc-write', h:`
-    <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
+    <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${!revTogether() ? (rs.length === 1 ? 'mostrou' : 'mostraram') : rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
     ${tvPriv() ? tvAnon(rs.length, ready) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(rs.length)}">${rs.map((r, i) => { const pv = tvPriv(), live = !pv && !NET.secret && NET.live[r.id], b = tvBadge(r), rd = r.ready && !pv;
       return `<div class="tvw ${rd ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
-        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}${tvSaySlot(r.id, rd ? 'pronto!' : b ? b.h : 'pensando…')}</div>`}
+        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}${tvSaySlot(r.id, rd ? (revTogether() ? 'pronto!' : 'mostrou!') : b ? b.h : 'pensando…')}</div>`}
         <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${rd ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
 }
 function tvGallery(title, sub){
@@ -9054,8 +9053,12 @@ function tvFluxoScene(){
   // a mesa ainda está mostrando os celulares: o resultado só anda quando o anfitrião volta para o jogo (G.jo). Os 7 s ficam para quando ninguém
   // virou o celular junto (TV.galC) e para anfitrião em versão antiga, que não manda jo
   const holdGal = ph === 'judge' && (G.jo === 0 || (G.jo == null || TV.galC) && TV.galAt && TV.galR === G.round && Date.now() - TV.galAt < 7000);
+  const each = !revTogether(), wr = () => { const on = gPlayers().filter(r => !r.spect), left = on.filter(r => !r.ready);
+    return tvWriting(`Rodada ${G.round}`, each && on.length > 1 && left.every(r => r.host) ? 'só falta o anfitrião mostrar' : 'escreva o que a maioria vai escrever', tvPool()); };
+  // "Cada um": as respostas entram de uma vez, sem a cena de "recolhendo" no meio
+  if (ph === 'write' && NET.phase === 'revealed' && !NET.gallery && Date.now() < (TV.galW || 0)) return wr();
   if ((ph === 'write' && NET.phase === 'revealed') || holdGal) return tvGallery(`Rodada ${G.round}`, 'as respostas');
-  if (ph === 'write') return tvWriting(`Rodada ${G.round}`, 'escreva o que a maioria vai escrever', tvPool());
+  if (ph === 'write') return wr();
   if (ph === 'judge'){
     const flow = fluxoFlow(), f = fluxoFish(), all = gAll();
     const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
@@ -10081,8 +10084,21 @@ function stampReady(){
   board.appendChild(st); setTimeout(() => st.remove(), 1200);
 }
 /* tocar duas vezes / Mostrar: na sala, enquanto escrevem, vira o botão Pronto */
+/* Segue o Fluxo com "Cada um": o anfitrião mostra por último. A tela dele abre as respostas no Telão; quando ele fecha, vem a conferência */
+const eachHost = () => NET.role === 'host' && !revTogether() && !!G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing';
+const eachMiss = () => roomPlayers().filter(r => r.id !== myId() && !r.ready && !r.spect);
+function eachShow(){
+  const miss = eachMiss(), nm = miss.map(r => r.name || 'Jogador').join(' e ');
+  if (miss.length && !(NET.confirmT && Date.now() - NET.confirmT < 4000)){
+    NET.confirmT = Date.now(); toast(`${miss.length > 2 || nm.length > 18 ? `${miss.length > 1 ? 'Faltam' : 'Falta'} ${miss.length} ${miss.length > 1 ? 'pessoas' : 'pessoa'}` : `${miss.length > 1 ? 'Faltam' : 'Falta'} ${nm}`}. Toque de novo para mostrar`); return;
+  }
+  NET.confirmT = 0; hideToast(); present();
+  // com a capa ligada, vale o toque que a tira
+  if (coverOn) NET.eachPend = true; else collectAll(true);
+}
 function wantShow(){
   if (presenting) return;
+  if (eachHost()){ eachShow(); return; }
   if (rsDrawing()){ rsSubmit(false); return; }
   if (hostNewRoundBtn()){ newRound(); return; }
   if (!roomWriting()){ present(); return; }
@@ -10113,7 +10129,13 @@ function updateRoomUI(){
     // barrinha de progresso de quem já está pronto; quando todos estão, o botão pulsa
     sb.style.setProperty('--rp', n ? (r / n).toFixed(3) : 0);
     sb.classList.add('rp'); sb.classList.toggle('all', n >= 2 && r === n);
-  } else { sb.classList.remove('rp', 'all'); lb.textContent = hostNewRoundBtn() ? 'Nova rodada' : (NET.role === 'host' && !revTogether() && G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing') ? 'Conferir' : 'Mostrar'; sb.classList.remove('ready'); if (cnt) cnt.remove(); }
+  } else if (eachHost()){
+    // quantos já mostraram, sem contar o anfitrião; o botão pulsa quando só falta ele
+    const n = roomPlayers().filter(r => r.id !== myId() && !r.spect).length, r = n - eachMiss().length;
+    setTx(lb, 'Mostrar'); sb.classList.remove('ready');
+    if (!cnt){ cnt = document.createElement('span'); cnt.className = 'cnt'; sb.appendChild(cnt); }
+    setTx(cnt, `${r}/${n}`); sb.style.setProperty('--rp', n ? (r / n).toFixed(3) : 0); sb.classList.add('rp'); sb.classList.toggle('all', n >= 1 && r === n);
+  } else { sb.classList.remove('rp', 'all'); lb.textContent = hostNewRoundBtn() ? 'Nova rodada' : 'Mostrar'; sb.classList.remove('ready'); if (cnt) cnt.remove(); }
   if (hostTimerGate()){ lb.textContent = TM.paused ? 'Continuar' : 'Iniciar tempo'; if (cnt) cnt.remove(); }
   fitDock();
   const rb = $('#roomBtn');
@@ -10333,7 +10355,7 @@ const ST_LB = {show:'mostrou', idle:'parado', typing:'escrevendo', drawing:'dese
 function playerRow(r, canEdit, kick, way){
   const ac = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   return `<div class="prow${r.st === 'off' ? ' off' : ''}"><span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>
-    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? '<span class="stc ready">pronto</span>' : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}${way ? `<span class="pway">${way}</span>` : ''}</span></span>
+    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? `<span class="stc ready">${revTogether() ? 'pronto' : 'mostrou'}</span>` : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}${way ? `<span class="pway">${way}</span>` : ''}</span></span>
     ${kick && !r.host && r.id !== myId() ? `<button class="kbtn press" data-kick="${r.id}" aria-label="Remover">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button>` : ''}
     <span class="score">${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="-1">−</button>` : ''}<b>${r.score || 0}</b>${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="1">+</button>` : ''}</span></div>`;
 }
@@ -10427,7 +10449,7 @@ function rodadaHTML(){
   return `${sum}
     ${inRoom ? `<div class="sec"><div class="sec-t">Como a rodada termina</div>
       ${seg('revmode', [['together','Pronto'],['timer','Com tempo'],['each','Cada um']], rm)}
-      ${fsub(rm === 'each' ? 'Sem Pronto e sem contagem: cada um vira a tela no seu tempo, quando a mesa combinar.' : rm === 'timer' ? 'O seu botão principal vira Iniciar tempo: o tempo começa para todos ao mesmo tempo e, quando acaba, os quadros aparecem juntos. Quem terminar antes toca em Pronto. Tocar no tempo do quadro pausa, ajusta ou cancela.' : 'Cada um toca em Pronto quando terminar; os quadros aparecem juntos.')}
+      ${fsub(rm === 'each' ? 'Sem Pronto e sem contagem: cada um vira a tela no seu tempo, quando a mesa combinar. No Segue o Fluxo, mostre por último: as respostas abrem no Telão junto com a sua.' : rm === 'timer' ? 'O seu botão principal vira Iniciar tempo: o tempo começa para todos ao mesmo tempo e, quando acaba, os quadros aparecem juntos. Quem terminar antes toca em Pronto. Tocar no tempo do quadro pausa, ajusta ou cancela.' : 'Cada um toca em Pronto quando terminar; os quadros aparecem juntos.')}
       ${tog ? `<div class="f-row" style="margin-top:6px"><span class="f-lb">${rm === 'timer' ? 'Revelar antes se todos ficarem prontos' : 'Revelar sozinho quando todos estiverem prontos'}</span>${tg('data-gtg="autoAll"', S.g.autoAll !== false)}</div>
       <div class="f-row"><span class="f-lb">Permitir mudar de ideia depois do Pronto</span>${tg('data-gtg="undoReady"', S.g.undoReady !== false)}</div>` : ''}
       ${roundActs()}</div>` : ''}
@@ -13813,6 +13835,7 @@ function botThink(b){
     if (Math.random() < .25) botLater(b, brnd(3500, 6000), () => botSend(b, {k:'st', s:'erasing'}));
     if (!NET.secret) botLater(b, brnd(4000, 7000), () => botSend(b, {k:'snap', d: botSnap(b)}));
     botLater(b, brnd(6000, 9000), () => botSend(b, {k:'st', s:'idle'}));
+    if (!revTogether()) botLater(b, brnd(9500, 15000), () => { if (NET.phase === 'writing') botSend(b, {k:'st', s:'show'}); });
     if (revTogether()) botLater(b, brnd(5000, 16000), () => { if (NET.phase === 'writing') botSend(b, {k:'ready', v:true}); });
     return;
   }
