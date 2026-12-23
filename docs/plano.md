@@ -318,3 +318,13 @@ em todos os jogos. Teste: `tests/con-repetida.js`.
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
 - **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
   app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
+
+## 11. Escolha de jogos e nomes (mockup pronto, falta o dono escolher)
+
+Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma biblioteca maior, com o jogo em uso em destaque, e nomes com mais apelo.
+
+1. **Feito.** Mockup `mockups/escolha-de-jogos.html`: estante de capas, vitrine deslizante e lista com destaque, já com o jogo do impostor e com
+   um seletor que experimenta os nomes nas telas. Achado: "Segue o Fluxo" é nome de jogo de mesa à venda (Party Games, 2024) e "Super Senha"
+   também já existe; os dois contrariam a regra de não usar nome comercial.
+2. Falta: escolha da tela e dos nomes. Trocar um nome mexe em `MODES`, `MODE_NM`, `TVG`, `loungeInfo` e nos textos soltos: fazer depois das
+   outras frentes, junto com a revisão de textos. A tela nova atualiza `tests/vitrine.js`.
