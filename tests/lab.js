@@ -33,7 +33,7 @@ const SIG = `JSON.stringify([G.mode, G.phase, G.round, G.si, G.ri, G.rp, G.cur &
     pump = 1; (async () => { while (pump){ try{ const q = await H.ev(`(() => { const q = window.__q; window.__q = []; const t = NET.peers.get('tvp'); if (t){ t.seen = Date.now(); t.open = true; } return q; })()`); if (q.length) await T.ev(`(${JSON.stringify(q)}).forEach(s => guestMsg(JSON.parse(s)))`); }catch(e){ if (pump) H.errs.push('fio ' + e.message.slice(0, 200)); } await wait(60); } })();
   }
   const SC = await H.ev('LAB_SC'), rules = await H.ev('JSON.stringify(S.g.modes)'), modes = Object.keys(SC).filter(m => WHICH === 'all' || WHICH === m);
-  const run = s => H.ev(`(labRun('${s}'), 1)`), idle = async () => { for (let i = 0; i < 300; i++){ if (!await H.ev('labBusy')) return true; await wait(50); } return false; };
+  const run = s => H.ev(`(labRun('${s}'), 1)`), idle = async () => { for (const t = Date.now(); Date.now() - t < 40000;){ if (!await H.ev("labBusy")) return true; await wait(50); } return false; };
   const till = async (x, ms) => { const t = Date.now(); while (Date.now() - t < ms){ if (await H.ev(`!!(${x})`)) return true; await wait(80); } return false; };
   const fora = `[...document.querySelectorAll('#labBar,#labBar *')].filter(e => { const r = e.getBoundingClientRect(), p = e.closest('.lb-panel'); return r.width && (r.left < -1 || r.right > innerWidth + 1 || (!p || e === p) && (r.top < -1 || r.bottom > innerHeight + 1)); }).length`;
   for (const m of modes){

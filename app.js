@@ -14328,7 +14328,7 @@ class ImRoom {
   mood(k){ this.m = IM_MOOD[k]; if (k === 'red') this.kick = 1.1; if (this.s.idle) this.draw(5); }
   draw(dt){
     const {g, s, k} = this, W = s.W * k, H = s.H * k, m = this.m, sin = Math.sin; this.t += dt; const e = 1 - Math.pow(.12, dt); this.al += (m.al - this.al) * e; this.v += (m.sp - this.v) * e; this.fo += (m.fo - this.fo) * e; this.kick *= Math.pow(.25, dt); this.a += (this.v + this.kick) * dt;
-    const cs = s.e.classList, lt = s.light && !cs.contains('im-chit') && !cs.contains('im-cmis') && !cs.contains('drk') && !cs.contains('im-cvic'), hot = cs.contains('im-chit'), cold = cs.contains('im-cmis'); g.clearRect(0, 0, W, H); g.globalCompositeOperation = lt ? 'source-over' : 'lighter';
+    const cs = s.e.classList, lt = s.light && !cs.contains('im-chit') && !cs.contains('im-cmis') && !cs.contains('im-drk') && !cs.contains('im-cvic'), hot = cs.contains('im-chit'), cold = cs.contains('im-cmis'); g.clearRect(0, 0, W, H); g.globalCompositeOperation = lt ? 'source-over' : 'lighter';
     const big = Math.max(W, H), C = cold ? ['120,255,230', '90,190,220', '200,255,240'] : lt ? ['255,176,120', '240,110,170', '255,205,150'] : hot ? ['255,200,120', '255,120,110', '255,170,90'] : ['255,176,120', '255,95,170', '190,90,255'];
     [[.18, .22, .55, 1], [.82, .5, .6, 2], [.45, .95, .5, lt || hot || cold ? 0 : 1]].forEach(([x, y, r, c], i) => { const q = big * r * 2; g.globalAlpha = (lt ? .34 : .3) * this.al; g.drawImage(imSpr(C[c], 's'), W * (x + .1 * sin(this.t * .11 + i * 2)) - q / 2, H * (y + .09 * Math.cos(this.t * .09 + i * 1.7)) - q / 2, q, q); });
     if (this.fo > .02 && s.acc){ const q = s.acc[2] * k * 4.4; g.globalAlpha = Math.min(1, this.fo * .8); g.drawImage(imSpr(hot || cold ? C[0] : '255,110,150', 's'), s.acc[0] * k - q / 2, s.acc[1] * k - q / 2, q, q); }
@@ -14357,7 +14357,7 @@ const IM_EO = 'cubic-bezier(.2,.8,.3,1)', IM_SPRING = window.CSS && CSS.supports
 const imEl = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; }, imPop = u => 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
 const im$ = (s, r) => r.querySelector(s), im$$ = (s, r) => [...r.querySelectorAll(s)];
 const IM_X = '<svg class="im-xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', IM_CTI = '<svg class="im-hbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
-const imBt = (t, a, p, x = '') => `<button class="im-bt ${p ? 'pri' : ''}" data-im="${a}" ${x}>${t}</button>`;
+const imBt = (t, a, p, x = '') => `<button class="im-bt ${p ? 'im-pri' : ''}" data-im="${a}" ${x}>${t}</button>`;
 let IMS = null, IM_NO = 0;   // o palco deste aparelho
 const imBox = () => IMS && !IMS.dead ? IMS.e : null;   // onde o relógio desenha o contorno (TPC)
 
@@ -14425,7 +14425,7 @@ class ImStage {
   look(x, y, one){ this.ids().forEach(i => { if (one != null && one !== i) return; const p = this.P[i], dx = x - p.X, dy = y - p.Y, l = Math.hypot(dx, dy); p.e.style.setProperty('--lx', l < 8 ? 0 : (dx / l).toFixed(2)); p.e.style.setProperty('--ly', l < 8 ? 0 : (dy / l).toFixed(2)); }); }
   shade(i, v){ if (this.P[i]) this.P[i].e.style.setProperty('--sd', v); }
   shades(v, ...ex){ this.ids().forEach(i => this.shade(i, ex.includes(i) ? 0 : v)); }
-  night(on){ this.e.classList.toggle('drk', !!on); if (!on) this.shades(0); }
+  night(on){ this.e.classList.toggle('im-drk', !!on); if (!on) this.shades(0); }
   halo(x, y, z){ const h = this.ha; h.style.opacity = z ? 1 : 0; if (z) h.style.transform = `translate(${x}px,${y}px) scale(${z / 100})`; }
   glow(x, y, d){ this.gl.style.opacity = d ? 1 : 0; if (d) this.gl.style.transform = `translate(${x}px,${y}px) scale(${d / 100})`; }
   cls(i, c, on){ (i == null ? this.ids() : [i]).forEach(x => { if (this.P[x]) this.P[x].e.classList.toggle(c, !!on); }); }

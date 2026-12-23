@@ -390,9 +390,9 @@ Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma bibliote
 2. **Feito.** Estante no app, com as artes animadas; encerrar o jogo por "Só a lousa" agora pede confirmação. `tests/vitrine.js` confere.
 3. **Feito.** Conexões virou **Junta 5**; os outros nomes ficam (decisão do dono, sabendo que "Segue o Fluxo" e "Super Senha" já são nomes de jogos à venda).
 4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
-5. Falta: capa do jogo do impostor, quando ele entrar no app.
+5. **Feito.** Capa do Impostor, junto com o jogo (v188).
 
-## 15. Jogo novo: Impostor (no app)
+## 15. Jogo novo: Impostor (publicado na v188; falta o dono conferir no celular e na TV)
 
 Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que só sabe a categoria; dicas em voz alta e votação.
 
@@ -410,5 +410,5 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
 3. **Feito.** No app, com tudo do mockup aprovado: preparação com descrições, carta secreta, dicas, "E agora?", votação, revelação, última chance
    (falada, digitada ou sem), placar, controles do anfitrião, seis predefinições, Telão, bots, laboratório e testes (`node tests/impostor.js`).
    O fim do relógio é o do app: as placas viram FIM, a fita de losangos cobre a tela e abre de volta. Guia: seção "Impostor" do `CLAUDE.md`.
-   Falta: o dono conferir no celular e na TV de verdade; quando o placar final em 3D (frente 14) entrar, ligar o Impostor nele.
+   Falta: o dono conferir no celular e na TV de verdade.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).

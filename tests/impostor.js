@@ -52,7 +52,7 @@ const CASE = {
     const H = await phone(b); await H.ev(`(simStart(${+process.env.N || 4}), 1)`); await wait(2800); await H.ev(`(startMode('impostor'), 1)`); await wait(400); await H.ev(`(Object.assign(G.cfg, {rounds:1, dec:'fixed', maxr:1}), 1)`); const seen = new Set(), t0 = Date.now(); await H.evaluate(() => document.querySelector('.mode [data-im="start"]').click());
     while (Date.now() - t0 < 100000){
       const p = await H.ev(`G.phase`); seen.add(p); if (p === 'end') break;
-      await H.evaluate(() => { const q = s => document.querySelector(s); if (document.querySelector('.go-out')) return; for (const s of ['[data-im="seen"]', '.im-bt.pri[data-im="clue"]', '[data-im="next"]']){ const e = q(s); if (e){ e.click(); return; } } const v = q('[data-im="vote"]'); if (v){ if (v.disabled) q('.im-f[tabindex="0"]').click(); else v.click(); } });
+      await H.evaluate(() => { const q = s => document.querySelector(s); if (document.querySelector('.go-out')) return; for (const s of ['[data-im="seen"]', '.im-bt.im-pri[data-im="clue"]', '[data-im="next"]']){ const e = q(s); if (e){ e.click(); return; } } const v = q('[data-im="vote"]'); if (v){ if (v.disabled) q('.im-f[tabindex="0"]').click(); else v.click(); } });
       if (await H.ev(`G.phase === 'last' && !G.rp && G.jd === myId()`)){ await wait(700); await H.evaluate(() => { const e = document.querySelector('[data-im="no"]'); if (e) e.click(); }); } await wait(350);
     }
     if (!seen.has('end') || !['intro', 'card', 'clue', 'vote', 'reveal', 'score'].every(x => seen.has(x))) no('FIM', [...seen].join() + ' parou em ' + await H.ev(`JSON.stringify([G.phase, G.ci, G.til, G.voted.length, G.rp])`));

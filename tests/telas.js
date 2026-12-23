@@ -225,7 +225,8 @@ const ROTEIRO = {
   },
   async impostor(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet(); const toca = k => ev(`(modeEl.querySelector('[data-im="${k}"]').click(), 1)`);
-    await ev(`(startMode('impostor'), 1)`); await S.H.waitForFunction(() => window.__ev('typeof SSB !== "undefined" && !!SSB')); await step(1500); await long('impostor-regras'); await toca('desc'); await step(600); await long('impostor-regras-descricoes'); await espera(S, 'impostor-espera');
+    await ev(`(startMode('impostor'), 1)`); for (let i = 0; i < 100 && !await ev('typeof SSB !== "undefined" && !!SSB'); i++) await new Promise(r => setTimeout(r, 50));   // o banco vem de um arquivo: tempo de verdade
+    await step(1500); await long('impostor-regras'); await toca('desc'); await step(600); await long('impostor-regras-descricoes'); await espera(S, 'impostor-espera');
     const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
     await lab('imintro', 2500); await take('impostor-entrada'); await lab('imcard', 2500); await take('impostor-carta'); await toca('ctl'); await step(700); await take('impostor-controles', { only: 'cel' });
     for (const [k, a, b] of [['imclue', 3500], ['imdec', 3000], ['imvote', 2500], ['imhit', 5000, 7000], ['immis', 9500, 5000], ['imtie', 6500], ['imlast', 3000], ['imok', 3500, 3000], ['imno', 3500, 3000], ['imsum', 2500, 5000]]){ await lab(k, a); await take(`impostor-${k}`); if (b){ await step(b); await take(`impostor-${k}-2`); } }

@@ -40,7 +40,7 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
     await H.ev(`(openSheet('room', 'placar'), 1)`); await wait(500); const aba = await olha(H); await shot('lacre-aba-' + m); await H.ev(`(closeSheet(), 1)`); await wait(300);
     await H.ev(`(openPv(gAll()[1]), 1)`); await wait(500); const res = await olha(H); await H.ev(`(closeSheet(), 1)`); await wait(300);
     for (const [q, x] of [['celular', await olha(H)], ['TV', await olha(T)], ['aba', aba], ['resumo', res]]) for (const t of ts) if (new RegExp(`(^|[^\\d])${t}([^\\d]|$)`).test(x)){ no('TOTAL', `${m}, ${q}: ${t}`); break; }
-    const bt = await H.$('.mode .mf .nbtn.pri, .mode .im-ft .im-bt.pri'); if (!bt || !/final/.test(await bt.textContent())) no('BOTAO', m);
+    const bt = await H.$('.mode .mf .nbtn.pri, .mode .im-ft .im-bt.im-pri'); if (!bt || !/final/.test(await bt.textContent())) no('BOTAO', m);
     if (bt){ await bt.click(); if (!await till('PF.sh && PF.sh.S')) no('ABRE', m); else if (!/lacrado/i.test(await H.textContent('.pf-tr'))) no('ABRE', m + ': a passagem não mostra o lacre'); if (!await till('PF.sh && PF.sh.S', 12000, T)) no('TELAO', m); }
   }
   if (WHICH === 'all' || WHICH === 'final') for (const m of Object.keys(FIM).filter(so)){

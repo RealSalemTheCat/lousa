@@ -62,3 +62,6 @@ v184 cel:base-sala-rodada*   seletores com folga em volta do texto
 v184 cel:base-mais           botões de Cores com um pouco mais de folga
 v184 cel:senha-placar*       mudam as sorteadas: a senha que ficou à mostra não abre mais a vez seguinte
 v187 senha-placar*            a cena do laboratório agora para no meio da partida (a última rodada virou "ssseal")
+v188 cel:base-sala-modos*    sexta capa: Impostor
+v188 cel:base-folha-modos*   sexta capa: Impostor
+v188 tv:base-*               sexta capa na tela do código: seis jogos numa linha (em pé, 3 + 3)
