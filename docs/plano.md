@@ -268,3 +268,5 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
   "Vezes anteriores" e "Correções desta partida".
 - Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
+- **Feito, falta publicar.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
+  app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.

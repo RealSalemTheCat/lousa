@@ -45,6 +45,7 @@ TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
+run nomes.js
 for j in stop fluxo con rabisco; do run camadas.js $j; done
 CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
