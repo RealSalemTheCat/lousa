@@ -239,9 +239,6 @@ SOLTA .ss-tvax .ss-axp > b
 SOLTA .ss-tvax .ss-axp > small
 SOLTA .ss-tvbag .ss-bagmsg > b
 SOLTA .ss-tvbag .ss-bagmsg > span
-SOLTA .ss-tvbn > b
-SOLTA .ss-tvbn > small
-SOLTA .ss-tvbn > span
 SOLTA .ss-tvdraw .ss-dv .mav svg
 SOLTA .ss-tvdraw h6
 SOLTA .ss-tvenc b
