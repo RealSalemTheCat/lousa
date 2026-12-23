@@ -246,3 +246,127 @@ diapasão	3	a
 cifra	3	a
 arco de violino	3	a
 carimbó	3	a
+# --- fácil (ampliação de dez/2026) ---
+música triste	1	a
+música lenta	1	a
+música de ninar	1	a
+música de elevador	1	a
+música chiclete	1	a
+música alta	1	a
+música pop	1	d
+música de carnaval	1	a
+música infantil	1	a
+música romântica	1	a
+show de rock	1	a
+show ao vivo	1	a
+aula de violão	1	a
+aula de canto	1	a
+caixinha de som	1	a
+banda de rock	1	a
+disco de vinil	1	a
+# --- normal (ampliação de dez/2026) ---
+balada	2	d
+coro	2	d
+estúdio de gravação	2	d
+música eletrônica	2	a
+música popular	2	d
+música gospel	2	a
+música ao vivo	2	a
+música instrumental	2	a
+música caipira	2	a
+música de abertura	2	a
+música de suspense	2	a
+ensaio da banda	2	a
+solo de guitarra	2	a
+solo de bateria	2	a
+violão desafinado	2	a
+baixo elétrico	2	d
+piano de brinquedo	2	a
+palheta de guitarra	2	a
+instrumento de sopro	2	d
+instrumento de cordas	2	d
+instrumento de percussão	2	d
+passagem de som	2	a
+pedestal de microfone	2	a
+microfone sem fio	2	a
+turnê mundial	2	a
+disco de ouro	2	a
+parada de sucessos	2	a
+videoclipe	2	a
+toque de celular	2	a
+concurso de canto	2	a
+coral da igreja	2	a
+marcha nupcial	2	d
+marcha fúnebre	2	d
+marchinha de carnaval	2	a
+samba de raiz	2	a
+samba-canção	2	a
+funk carioca	2	a
+rap nacional	2	a
+sertanejo universitário	2	a
+moda de viola	2	a
+batalha de rima	2	a
+hino nacional	2	d
+hino de futebol	2	a
+hino da bandeira	2	a
+dança de salão	2	d
+dança do ventre	2	d
+dança de rua	2	a
+dança da chuva	2	d
+camarote do show	2	a
+abertura do show	2	a
+segunda voz	2	a
+voz aguda	2	a
+voz grossa	2	a
+refrão chiclete	2	a
+rock pauleira	2	a
+tambor africano	2	a
+batida de funk	2	a
+# --- difícil (ampliação de dez/2026) ---
+recital	3	d
+maestro de coral	3	a
+ópera-rock	3	d
+música de câmara	3	d
+música barroca	3	a
+canto gregoriano	3	d
+canto lírico	3	a
+quarteto de cordas	3	d
+orquestra sinfônica	3	a
+regência	3	d
+clave de fá	3	a
+pauta musical	3	a
+colcheia	3	d
+semínima	3	d
+contratempo	3	a
+síncope	3	d
+arpejo	3	d
+acorde maior	3	a
+escala menor	3	d
+escala maior	3	d
+dó maior	3	d
+ouvido absoluto	3	d
+afinação	3	d
+contralto	3	d
+contrabaixo acústico	3	a
+trombone de vara	3	a
+berrante	3	d
+balalaica	3	d
+bandoneon	3	a
+órgão de tubos	3	a
+surdo de marcação	3	a
+repique	3	a
+lundu	3	a
+embolada	3	a
+fandango	3	d
+tropicália	3	a
+rumba	3	a
+mambo	3	d
+tango argentino	3	a
+fado	3	d
+mazurca	3	d
+polca	3	d
+minueto	3	d
+valsa vienense	3	a
+foxtrote	3	a
+ragtime	3	d
+reggaeton	3	a
