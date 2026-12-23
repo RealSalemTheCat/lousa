@@ -2242,7 +2242,7 @@ function fitComp(){
 }
 async function finishExit(){
   if (NET.role === 'host' && NET.veil) unveilAll();
-  hideCover(false); setTimeout(renderMode, 50); if (typeof refitVV === 'function') refitVV();
+  hideCover(false); setTimeout(() => { if (NET.role === 'host' && G && G.jo === 0 && !presenting){ G.jo = 1; gPush(); } else renderMode(); }, 50); if (typeof refitVV === 'function') refitVV();
   if (NET.role === 'host' && !revTogether() && !G) setTimeout(() => toast('Todos já mostraram?', 'Nova rodada', newRound), 700);
   if (comp){ comp = null; applyComp(); }
   presentSeq++;
@@ -3722,7 +3722,7 @@ function gameAct(from, a){
       // reabre a última conferência: devolve os peixes ao cardume e volta para os grupos
       const h = G.hist.pop();
       for (const id in h.f) G.fish[id] = Math.max(0, (G.fish[id] || 0) - h.f[id]);
-      G.left += h.sum; G.round = h.round; G.groups = h.groups; G.ans = h.ans; G.fov = h.fov || {}; G.phase = 'judge';
+      G.left += h.sum; G.round = h.round; G.groups = h.groups; G.ans = h.ans; G.fov = h.fov || {}; G.phase = 'judge'; G.jo = 1;
       if (TM.run) stopTimer();
     }
     else if (a.t === 'fishAdj' && host){ G.fish[a.id] = Math.max(0, (G.fish[a.id] || 0) + a.d); G.left = Math.max(0, G.left - a.d); }
@@ -4038,7 +4038,9 @@ const fishSuggest = n => Math.max(12, Math.round(Math.max(2, n) * 6));
 function fishHint(n){ const p = fishSuggest(n); return `Sugestão para ${n} ${n === 1 ? 'jogador' : 'jogadores'}: ${p} peixes (6 por pessoa, como no jogo de caixa). Dá umas ${Math.max(3, Math.round(p / Math.max(1, n / 2)))} rodadas.`; }
 function fluxoAfterReveal(list){
   if (!G || G.mode !== 'fluxo' || G.phase !== 'write' || NET.role !== 'host') return;
-  G.groups = fluxoGroups(list); G.fov = {}; G.phase = 'judge'; gPush();
+  G.groups = fluxoGroups(list); G.fov = {}; G.phase = 'judge';
+  // jo = o anfitrião já está vendo a conferência. Com 0 a mesa ainda está com os celulares virados e o Telão espera nas respostas
+  G.jo = presenting ? 0 : 1; gPush();
 }
 
 /* ---------- Segue o Fluxo: a correnteza (mesmo palco no celular e no Telão) ----------
@@ -4199,6 +4201,9 @@ function flxRun(root, tv){
     if (tv && p.card && !p.card._in){ p.card._in = 1; const c = p.card; A(c, [{opacity:0, transform:'scale(.7)'}, {opacity:1, transform:'scale(1.06)', offset:.6}, {opacity:1, transform:'none'}], {duration:420, delay:dl + 440, easing:'ease-out'}); at(dl + 900, () => { c._in = 0; }); } });
   if (tv) box.querySelectorAll('.tvf-g.miss').forEach(c => A(c, [{opacity:0}, {opacity:.75}], {duration:400, delay:t1 + 1700}));
   let tf;   // quando os peixes começam a pular
+  // o "+1" de cada cartão só aparece quando o peixe cai nele; "sem peixe", quando a conta termina
+  const fishes = () => { if (!tv) return; const m = new Map(), tE = tf + tail; pays.forEach((p, i) => { if (p.card && !m.has(p.card)) m.set(p.card, tf + i * fs + (p.v - 1) * 130 + fly); });
+    box.querySelectorAll('.tvf-g').forEach(c => { const e = c.querySelector('.tvf-fish'); if (e) A(e, [{opacity:0, transform:'scale(.3)', easing:'cubic-bezier(.2,.8,.4,1)'}, {opacity:1, transform:'scale(1.3)', offset:.6, easing:'ease-in-out'}, {opacity:1, transform:'none'}], {duration:420, delay: m.get(c) || Math.max(tf, tE - 420)}); }); };
   A(hid[0], [{opacity:0}, {opacity:0}], {duration:1});
   if (has){
     const inn = P.filter(p => p.in), ds = Math.min(28, 260 / inn.length), t2 = t1 + 660 + inn.length * ds;
@@ -4224,14 +4229,14 @@ function flxRun(root, tv){
     at(t2 + 180, flxS.dry); show(hid[0], t2 + 700); show(hid[2], t2 + 760); tf = t2 + 1500;
   }
   // os peixes: um por vez, cada vez mais juntos quando a mesa é grande
-  const pays = outs.filter(p => p.v > 0), fs = Math.min(230, 1500 / Math.max(1, pays.length)), fly = tv ? 680 : 600;
+  const pays = outs.filter(p => p.v > 0), fs = Math.min(230, 1500 / Math.max(1, pays.length)), fly = tv ? 680 : 600, tail = pays.length ? (pays.length - 1) * fs + fly + 1150 : has ? 350 : 700; fishes();
   pays.forEach((p, i) => { for (let v = 0; v < p.v; v++) at(tf + i * fs + v * 130, () => {
     const from = ctr(q('.flx-pooli')), to = tv ? p.b : {x: p.b.x, y: p.b.y}; flxS.leap(); left = Math.max(0, left - 1); poolT.innerHTML = `<span class="flx-nb">${left}</span> no cardume`; hid[4].animate([{transform:'none'}, {transform:'scale(1.07)', offset:.4}, {transform:'none'}], {duration:220});
     flxLeap(fx, from, to, Z, fly, () => { if (FLX.on !== R || v < p.v - 1) return; flxS.hit(i, p.v); flxSplash(fx, to.x, to.y, Z); flxPip(fx, to.x, to.y - (tv ? base : 6), p.v, tv ? base * 1.35 : 14);
       const me = !tv && p.id === myId(), el = tv ? p.card : p.el.querySelector('.flx-ct').parentNode; if (!el) return;
       if (tv) el.animate(FLX_HIT, {duration:520}); else { const T0 = TT(p, p.b); el.classList.add('hit'); R.an.push(el.animate(FLX_HIT.map(k => Object.assign({}, k, {transform: T0 + (k.transform === 'none' ? '' : ' ' + k.transform)})), {duration:520})); }
       if (me && navigator.vibrate) try{ navigator.vibrate([45, 40, 80]); }catch(_){} }); }); });
-  at(tf + (pays.length ? (pays.length - 1) * fs + fly + 1150 : has ? 350 : 700), () => flxEnd());
+  at(tf + tail, () => flxEnd());
 }
 /* conferência já aberta: juntar, separar ou mudar um peixe mostra de onde veio e para onde foi */
 function flxPre(){
@@ -4260,14 +4265,14 @@ function flxPost(){
     w.animate([{transform:'none'}, {transform:'scale(1.1)', offset:.4}, {transform:'none'}], {duration:420, easing:'ease-out'}); st.querySelector('.flx-n').animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:320}); flxSnd(() => [0, 1, 2].forEach(j => tone({f:420 + j * 90, f2:950 + j * 160, dur:.06, vol:.05, delay:j * .05}))); }, 420);
 }
 /* intervalo: os peixes saem do cardume, chegam em cada linha e a ordem muda à vista de todos */
+const flxBreakT = (n, pay) => { const t0 = 420 + Math.min(n, 10) * 50, fs = Math.min(190, 1300 / Math.max(1, pay)); return {t0, fs, tEnd: t0 + (pay ? (pay - 1) * fs + 620 : 0)}; };
 function flxBreak(root){
   const key = 'b' + flxKey(); if (FLX.seen.has(key)) return; FLX.seen.add(key); if (flxCalm()) return;
   const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {}, box = root.querySelector('.flx-rows'); if (!box) return;
   const rows = [...box.children], ids = rows.map(r => r.dataset.pv), was = id => (G.fish[id] || 0) - (lf[id] || 0), sum = ids.reduce((a, id) => a + (lf[id] || 0), 0);
   const old = ids.slice().sort((a, b) => was(a) - was(b) || ids.indexOf(a) - ids.indexOf(b)), tops = rows.map(r => r.offsetTop), dy = ids.map((id, i) => tops[old.indexOf(id)] - tops[i]);
   const fx = document.createElement('div'); fx.className = 'flx-ov'; const mr = root.querySelector('.mb').getBoundingClientRect(); fx.style.cssText = `inset:auto;left:${mr.left}px;top:${mr.top}px;width:${mr.width}px;height:${mr.height}px`; document.body.appendChild(fx); setTimeout(() => fx.remove(), 7000);
-  const bar = root.querySelector('.flx-bf'), num = root.querySelector('.flx-left'), pct = v => Math.max(0, v / G.cfg.pool * 100) + '%', pay = ids.filter(id => lf[id]), fs = Math.min(190, 1300 / Math.max(1, pay.length));
-  const t0 = 420 + Math.min(rows.length, 10) * 50, tEnd = t0 + (pay.length ? (pay.length - 1) * fs + 620 : 0), dur = tEnd + 900;
+  const bar = root.querySelector('.flx-bf'), num = root.querySelector('.flx-left'), pct = v => Math.max(0, v / G.cfg.pool * 100) + '%', pay = ids.filter(id => lf[id]), {t0, fs, tEnd} = flxBreakT(rows.length, pay.length), dur = tEnd + 900;
   rows.forEach((r, i) => { const u = i % 2 ? 1 : -1, T = dy[i], z = dy[i] < 0 ? 3 : 1;
     r.animate([{opacity:0, transform:`translateY(${T + 18}px) scale(.95)`, zIndex:z, easing:'cubic-bezier(.2,1.3,.4,1)'}, {opacity:1, transform:`translateY(${T}px)`, zIndex:z, offset:380 / dur}, {opacity:1, transform:`translateY(${T}px)`, zIndex:z, offset:(tEnd + 260) / dur, easing:'cubic-bezier(.45,0,.3,1)'}, {opacity:1, transform:'none', zIndex:z}], {duration:dur, delay:old.indexOf(ids[i]) * 40, fill:'backwards'});
     const n = r.querySelector('.flx-num'), g = r.querySelector('.fgot'); if (n && lf[ids[i]]) n.textContent = was(ids[i]); if (g) g.style.setProperty('--d', (t0 + pay.indexOf(ids[i]) * fs + 620) + 'ms'); });
@@ -7205,7 +7210,7 @@ function hostAccept(slot){
 }
 /* estado inteiro para um jogador: entrou, voltou de uma queda ou percebeu que perdeu uma mensagem */
 function hostFull(pe){
-  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
   if (TM.run) pe.send({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
   pe.send({k:'gs', g:G});
   if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
@@ -7248,7 +7253,7 @@ function hostMsg(pe, m){
     nvOnlineCount();
     // o endereço da ponte vai junto: se a ligação direta cair, a pessoa continua por ela sem recarregar
     if (!pe.relay && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
-    if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+    if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
     if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
     if (G && G.mode === 'senha' && (G.pl || []).indexOf(pe.card.id) < 0){ ssLateIn(pe.card.id); if (G.pl.includes(pe.card.id)) gPush(); }
     if (G) pe.send({k:'gs', g:G});
@@ -7366,7 +7371,7 @@ const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, fre
 /* tudo o que a TV precisa para mostrar a tela certa agora (entrada, volta da conexão ou pedido de sincronização) */
 function tvFull(pe){
   pe.send({k:'tvcfg', c: tvCfg()});
-  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
   for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
   if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
   if (G) pe.send({k:'gs', g:G});
@@ -7869,11 +7874,15 @@ function tvMsg(m){
   if (m.k === 'react'){ tvReact(m.id, m.e); return true; }
   if (m.k === 'act'){ tvSay(m.id, m.s); return true; }
   if (m.k === 'tvp'){ TV.prog = m.p; return true; }
-  if (m.k === 'lock' || m.k === 'spect' || m.k === 'fishmsg' || m.k === 'unveil') return true;
-  if (m.k === 'collect'){ NET.phase = 'revealed'; return true; }
-  if (m.k === 'reveal'){ NET.phase = 'revealed'; NET.gallery = null; TV.cd = rvlNow() === 'count' ? Date.now() : 0; setTimeout(tvSoon, 3350); return true; }
-  if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; TV.cd = 0; return true; }
-  if (m.k === 'gallery'){ NET.gallery = m.list; TV.galN = (TV.galN || 0) + 1; TV.galAt = Date.now(); TV.galR = G && G.round; setTimeout(tvSoon, 7100); return true; }
+  if (m.k === 'lock' || m.k === 'spect' || m.k === 'fishmsg') return true;
+  if (m.k === 'unveil'){ const d = m.at && NET.offOk ? m.at - NET.off - Date.now() : 300; setTimeout(() => { NET.veil = false; tvSoon(); }, Math.max(0, Math.min(1000, d))); return true; }
+  if (m.k === 'collect'){ NET.phase = 'revealed'; NET.veil = false; TV.galC = 1; return true; }
+  if (m.k === 'reveal'){ NET.phase = 'revealed'; NET.gallery = null; TV.galC = 0;
+    // os quadros só aparecem quando os celulares viram: a contagem deles leva 2,7 s, e com a carta virando, mais 1,1 s (sem contagem, 0,7 s)
+    const how = rvlNow(), card = rvlFxNow() === 'card', ms = how === 'count' ? (card ? 3900 : 3300) : how === 'now' && card ? 700 : 0;
+    NET.veil = how === 'host'; TV.cd = how === 'count' ? Date.now() : 0; TV.galFrom = Date.now() + ms; setTimeout(tvSoon, ms + 50); return true; }
+  if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; NET.veil = false; TV.cd = TV.galFrom = TV.galC = 0; return true; }
+  if (m.k === 'gallery'){ NET.gallery = m.list; if (m.v != null) NET.veil = !!m.v; TV.galN = (TV.galN || 0) + 1; TV.galAt = Date.now(); TV.galR = G && G.round; setTimeout(tvSoon, 7100); return true; }
   if (m.k === 'gs' && m.g && (!G || G.mode !== m.g.mode || G.round !== m.g.round)) TV.prog = null;
   return false;
 }
@@ -8126,7 +8135,7 @@ function tvSnd(k){
     else if (k === 'match'){ arp([523, 659, 784, 1047, 1319], {dur:.4, vol:.07, type:'triangle', step:.05}); noise({f:4000, f2:9000, ft:'highpass', dur:.5, vol:.04, delay:.2}); }
     else if (k === 'bye') tone({f:660, f2:330, dur:.22, vol:.05, type:'triangle'});
     else if (k === 'flip') noise({f:2200, f2:700, dur:.18, vol:.06, q:.7});
-    else if (k === 'cd'){ [0, 1, 2].forEach(i => tone({f:660, dur:.12, vol:.08, type:'square', lp:1800, delay:i})); tone({f:1320, dur:.4, vol:.09, type:'square', lp:2400, delay:3}); }
+    else if (k === 'cd'){ [0, 1, 2].forEach(i => tone({f:660, dur:.12, vol:.08, type:'square', lp:1800, delay:i * .9})); tone({f:1320, dur:.4, vol:.09, type:'square', lp:2400, delay:2.7}); }
     else if (k === 'roll'){ for (let i = 0; i < 10; i++) noise({f:1800 + Math.random() * 1500, dur:.04, vol:.07, q:2, delay: i * .07 + Math.random() * .03}); tone({f:392, f2:523, dur:.2, vol:.05, type:'triangle', delay:.75}); }
     else if (k === 'chord') arp([392, 494, 587, 784], {dur:.5, vol:.06, type:'sine', step:.08});
     else if (k === 'sad') arp([392, 330, 262], {dur:.4, vol:.06, type:'triangle', step:.14});
@@ -8271,6 +8280,30 @@ function tvRank(rows, o){
   return `<div class="tv-rank" data-k="rank" data-list>${rows.map((x, i) => `<div class="tvk ${i === 0 ? 'lead' : ''}" data-k="${esc(x.id)}" style="--i:${i};--c:${tvAcc(x.id)};--w:${Math.max(.04, Math.abs(x.t) / max).toFixed(3)}">
     <span class="tvk-pos">${x.pos || i + 1}</span>${tvAv(x.id)}<span class="tvk-nm">${tvNm(x.id)}</span><span class="tvk-bar"><i></i></span><span>${x.add ? `<i class="tvk-add">${x.add}</i>` : ''}</span><b class="tvk-v" data-flash>${x.v}</b></div>`).join('')}</div>`;
 }
+/* placar da rodada na TV: parte da ordem e dos pontos de antes e anda no mesmo tempo do celular, em vez de entrar com o resultado pronto.
+   o = {k, was:{id: pontos antes}, now:{id: pontos agora}, at: {id: ms em que os pontos chegam}, cnt: duração da conta, up: menor na frente, T: ms da troca (0 = a ordem não muda)} */
+function tvRankRun(root, o){
+  if (TV.rkK === o.k) return; TV.rkK = o.k; if (flxCalm()) return;
+  const L = [...root.querySelectorAll('.tv-rank > .tvk')], ids = L.map(e => e.dataset.k), n = L.length; if (!n) return;
+  const w = id => o.was[id] || 0, ord = ids.map((_, i) => i).sort((a, b) => (o.up ? 1 : -1) * (w(ids[a]) - w(ids[b])) || a - b), T = o.T && ids.some(w) ? o.T : 0, tops = L.map(e => e.offsetTop);
+  const max = Math.max(1, ...ids.map(id => Math.abs(o.now[id] || 0))), N = T + 640, t0 = performance.now();
+  const rows = L.map((e, i) => { const at = T ? ord.indexOf(i) : i, dy = tops[at] - tops[i], z = dy > 0 ? 3 : 1, q = s => e.querySelector(s), id = ids[i];
+    if (T) e.animate([{opacity:0, transform:`translateY(${dy + 22}px) scale(.96)`, zIndex:z, easing:'cubic-bezier(.2,1.3,.4,1)'}, {opacity:1, transform:`translateY(${dy}px)`, zIndex:z, offset:380 / N}, {opacity:1, transform:`translateY(${dy}px)`, zIndex:z, offset:T / N, easing:'cubic-bezier(.45,0,.3,1)'}, {opacity:1, transform:'none', zIndex:z}], {duration:N, delay:Math.min(at, 10) * 45, fill:'backwards'});
+    const a = o.at[id] || 0, b = a + (o.cnt || 0), D = b + 500, o1 = Math.min(a, 380) / D, s = v => `scaleX(${Math.max(.04, Math.abs(v) / max).toFixed(3)})`, bar = q('.tvk-bar > i'), add = q('.tvk-add');
+    if (bar) bar.animate([{transform:'scaleX(0)', easing:'cubic-bezier(.2,1,.3,1)'}, {transform:s(w(id)), offset:o1}, {transform:s(w(id)), offset:a / D, easing:'ease-out'}, {transform:s(o.now[id] || 0)}], {duration:D, fill:'backwards'});
+    if (add && !o.cnt) add.style.animationDelay = a + 'ms';
+    return {e, id, a, h: e._w, n: q('.tvk-n'), pos: q('.tvk-pos'), p1: q('.tvk-pos').textContent, p0: ids.filter(x => o.up ? w(x) < w(id) : w(x) > w(id)).length + 1}; });
+  const lead = i => L.forEach((e, j) => e.classList.toggle('lead', j === i));
+  if (T){ rows.forEach(r => setTx(r.pos, String(r.p0))); lead(ord[0]); }
+  // se a linha foi refeita no meio (ajuste do anfitrião), ela já está com o valor certo
+  let sw = !T; const step = () => { if (TV.rkK !== o.k || !L[0].isConnected) return; const t = performance.now() - t0, ok = rows.filter(r => r.e._w === r.h); let more = !sw;
+    ok.forEach(r => { if (!r.n) return; const q = o.cnt ? Math.max(0, Math.min(1, (t - r.a) / o.cnt)) : +(t >= r.a), f = w(r.id); if (q < 1) more = true; setTx(r.n, String(Math.round(f + ((o.now[r.id] || 0) - f) * (1 - (1 - q) ** 3)))); });
+    if (!sw && t >= T){ sw = true; ok.forEach(r => setTx(r.pos, r.p1)); lead(0); }
+    if (more) requestAnimationFrame(step); };
+  step();
+}
+// os mesmos tempos da contagem do celular (afterMode, [data-count]): começa em 250 ms, 90 ms entre uma linha e outra, 900 ms cada
+const tvRankAt = rows => Object.fromEntries(rows.map((x, i) => [x.id, 250 + i * 90]));
 function tvPool(){
   const p = Math.max(0, Math.min(1, G.left / Math.max(1, G.cfg.pool)));
   return `<div class="tvf-pool" data-k="pool"><span class="tvf-sea">${[0, 1, 2, 3, 4].map(i => `<i class="tvf-sw ${i === 3 ? 'rev' : ''}" style="--i:${i}">${svg(FISH, 1.7, 'tvf-ic')}</i>`).join('')}</span><div class="tvf-bar"><span class="tvf-bf" style="transform:scaleX(${p.toFixed(3)})"></span></div><span class="tvf-left" data-flash>${G.left}</span><span class="tvf-of">de ${G.cfg.pool} peixes no cardume</span></div>`;
@@ -8304,10 +8337,11 @@ function tvWriting(title, sub, top){
         <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${rd ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
 }
 function tvGallery(title, sub){
-  const cd = TV.cd && Date.now() - TV.cd < 3300;
-  if (cd) return {k:'cd' + TV.cd, t: title, s:'todo mundo mostra junto', cls:'sc-cd', snd:'cd', h:`<div class="tv-cd" data-k="cd">${[3, 2, 1].map((n, i) => `<b style="--d:${i}s">${n}</b>`).join('')}<b class="go" style="--d:3s">Já!</b></div>`};
+  const soon = Date.now() < (TV.galFrom || 0), cd = TV.cd && soon;
+  if (cd) return {k:'cd' + TV.cd, t: title, s:'todo mundo mostra junto', cls:'sc-cd', snd:'cd', h:`<div class="tv-cd" data-k="cd">${[3, 2, 1].map((n, i) => `<b style="--d:${(i * .9).toFixed(1)}s">${n}</b>`).join('')}<b class="go" style="--d:2.7s">Já!</b></div>`};
   const list = NET.gallery;
-  if (!list) return {k:'collect', t: title, s:'recolhendo os quadros…', h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Recolhendo os quadros</b></div>`};
+  if (NET.veil){ const n = gPlayers().filter(r => !r.spect).length; return {k:'veil', t: title, s:'o anfitrião vai revelar', h: tvAnon(n, list ? n : 0)}; }
+  if (!list || soon) return {k:'collect', t: title, s:'recolhendo os quadros…', h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Recolhendo os quadros</b></div>`};
   // quantas colunas: a que deixa os quadros maiores sem passar do palco (as linhas nunca se sobrepõem)
   const S = tvStage(), fs = parseFloat(getComputedStyle(TV.el).fontSize) || 16, gp = 1.4 * fs, n = Math.max(1, list.length); let G2 = {c: 1, h: 0};
   for (let c = 1; c <= n; c++){ const r = Math.ceil(n / c), h = Math.min((S.h - (r - 1) * gp) / r, (S.w - (c - 1) * gp) / c * 4 / 3); if (h > G2.h) G2 = {c, h}; }
@@ -8394,7 +8428,8 @@ function tvStopScene(){
   if (ph === 'summary'){
     const {tot} = stopScores(), adj = G.radj || {};
     const rows = [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])].map(id => { const r = (tot[id] || 0) + (adj[id] || 0); return {id, t: (G.totals[id] || 0) + r, r}; }).sort((a, b) => b.t - a.t);
-    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s:`Adedonha · letra ${G.letter}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${x.t}`, add: x.r ? `+${x.r}` : ''})))};
+    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s:`Adedonha · letra ${G.letter}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>`, add: x.r ? `+${x.r}` : ''}))),
+      post: cur => tvRankRun(cur, {k:`s${G.gid}|${G.round}`, was: G.totals, now: Object.fromEntries(rows.map(x => [x.id, x.t])), at: tvRankAt(rows), cnt:900, T: 1350 + Math.min(rows.length, 10) * 60})};
   }
   if (ph === 'end'){
     const ids2 = [...new Set([...gAll(), ...Object.keys(G.totals)])], rows = ids2.map(id => ({id, t: G.totals[id] || 0})).sort((a, b) => b.t - a.t);
@@ -8459,11 +8494,23 @@ function flxTvFit(cur){
   const b = cur.querySelector('.flx-tv'), g = b && b.querySelector('.tvf-groups'); if (!g || b._ft === FLX.h + innerWidth) return; b._ft = FLX.h + innerWidth;
   let z = 1.5; for (; z > .45; z -= .06){ b.style.setProperty('--fz', z.toFixed(2)); if (g.scrollHeight <= g.clientHeight + 1 && g.scrollWidth <= g.clientWidth + 1) break; }
 }
+/* intervalo na TV: mesmos tempos do flxBreak. O cardume desce e cada linha muda quando o peixe chegaria nela no celular */
+function tvBreakRun(cur, rows, lf){
+  const k = `b${G.gid}|${G.round}`; if (TV.rkK === k) return;
+  const pay = rows.filter(x => lf[x.id]), {t0, fs, tEnd} = flxBreakT(rows.length, pay.length), at = Object.fromEntries(pay.map((x, i) => [x.id, t0 + i * fs + 600]));
+  tvRankRun(cur, {k, was: Object.fromEntries(rows.map(x => [x.id, x.t - (lf[x.id] || 0)])), now: Object.fromEntries(rows.map(x => [x.id, x.t])), at, cnt:0, up:true, T: tEnd + 260});
+  const num = cur.querySelector('.tvf-left'), bar = cur.querySelector('.tvf-bf'), sum = pay.reduce((a, x) => a + lf[x.id], 0); if (!num || !bar || !sum || flxCalm()) return;
+  const end = G.left, s = v => `scaleX(${Math.max(0, Math.min(1, v / Math.max(1, G.cfg.pool))).toFixed(3)})`; let left = end + sum; setTx(num, String(left));
+  bar.animate([{transform:s(left)}, {transform:s(left), offset:t0 / (tEnd + 200)}, {transform:s(end)}], {duration:tEnd + 200});
+  pay.forEach((x, i) => setTimeout(() => { if (TV.rkK !== k || !num.isConnected || G.left !== end) return; left -= lf[x.id]; setTx(num, String(left)); }, t0 + i * fs));
+}
 function tvFluxoScene(){
   const ph = G.phase;
   if (ph !== 'judge' && FLX.on && FLX.on.tv) flxEnd(true);
   if (ph === 'setup') return tvLounge('fluxo');
-  const holdGal = ph === 'judge' && TV.galAt && TV.galR === G.round && Date.now() - TV.galAt < 7000;
+  // a mesa ainda está mostrando os celulares: o resultado só anda quando o anfitrião volta para o jogo (G.jo). Os 7 s ficam para quando ninguém
+  // virou o celular junto (TV.galC) e para anfitrião em versão antiga, que não manda jo
+  const holdGal = ph === 'judge' && (G.jo === 0 || (G.jo == null || TV.galC) && TV.galAt && TV.galR === G.round && Date.now() - TV.galAt < 7000);
   if ((ph === 'write' && NET.phase === 'revealed') || holdGal) return tvGallery(`Rodada ${G.round}`, 'as respostas');
   if (ph === 'write') return tvWriting(`Rodada ${G.round}`, 'escreva o que a maioria vai escrever', tvPool());
   if (ph === 'judge'){
@@ -8481,7 +8528,7 @@ function tvFluxoScene(){
   if (ph === 'break'){
     const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {};
     const rows = gAll().map(id => ({id, t: G.fish[id] || 0})).sort((a, b) => a.t - b.t);
-    return {k:'break' + G.round, t:'Intervalo', s:`próxima: rodada ${G.round}`, cls:'sc-rank', snd:'rank', h:`${tvPool()}${tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${svg(FISH, 1.8)}${x.t}`, add: lf[x.id] ? `+${lf[x.id]}` : ''})))}`};
+    return {k:'break' + G.round, t:'Intervalo', s:`próxima: rodada ${G.round}`, cls:'sc-rank', snd:'rank', h:`${tvPool()}${tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${svg(FISH, 1.8)}<span class="tvk-n">${x.t}</span>`, add: lf[x.id] ? `+${lf[x.id]}` : ''})))}`, post: cur => tvBreakRun(cur, rows, lf)};
   }
   if (ph === 'end'){
     const rows = gAll().map(id => ({id, f: G.fish[id] || 0})).sort((a, b) => a.f - b.f);
@@ -8518,7 +8565,8 @@ function tvConScene(){
   if (ph === 'reveal') return tvConReveal();
   if (ph === 'score'){
     const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0, r: (c.rt || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
-    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:`Conexões · ${c.cfg.rounds - c.round > 0 ? `faltam ${c.cfg.rounds - c.round}` : 'última rodada'}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${x.t}${x.s ? ` <small>${ico('star')}${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''})))};
+    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:`Conexões · ${c.cfg.rounds - c.round > 0 ? `faltam ${c.cfg.rounds - c.round}` : 'última rodada'}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>${x.s ? ` <small>${ico('star')}${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''}))),
+      post: cur => tvRankRun(cur, {k:`c${c.gid}|${c.round}`, was: Object.fromEntries(rows.map(x => [x.id, x.t - x.r])), now: Object.fromEntries(rows.map(x => [x.id, x.t])), at: tvRankAt(rows), cnt:900, T:0})};
   }
   if (ph === 'end'){
     const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
@@ -8805,7 +8853,7 @@ function createRoomOnline(restore){
   setTimeout(tvRelayHost, 0);
   if (restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
-    NET.banned = new Set(restore.banned || []); G = restore.G || null; nmMsg({g: G}); NET.feed = [];
+    NET.banned = new Set(restore.banned || []); G = restore.G || null; if (G && G.jo === 0) G.jo = 1; nmMsg({g: G}); NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
     gaSeenLoad(restore.gas); tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
@@ -9291,8 +9339,9 @@ function countdownThenShow(){
   NET.veil = how === 'host'; NET.veilAll = false;
   if (how !== 'count'){
     // sem contagem: entra direto; no modo do anfitrião, fica coberto até ele tocar
-    forceCover = how === 'host' || rvlFxNow() === 'card'; present(); setTimeout(sendFinalSnap, 300);
-    if (how === 'now' && forceCover) setTimeout(() => { if (presenting && coverOn) hideCover(true); }, 700);
+    const card = how === 'now' && rvlFxNow() === 'card';   // present() já zera forceCover: sem guardar antes, a carta não virava sozinha
+    forceCover = how === 'host' || card; present(); setTimeout(sendFinalSnap, 300);
+    if (card) setTimeout(() => { if (presenting && coverOn) hideCover(true); }, 700);
     return;
   }
   const cd = $('#cd');
