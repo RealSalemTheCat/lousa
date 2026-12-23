@@ -325,12 +325,12 @@ em todos os jogos. Teste: `tests/con-repetida.js`.
 - **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
   app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
 
-## 12. Escolha de jogos e nomes (mockup pronto, falta o dono escolher)
+## 12. Escolha de jogos e nomes (feito no branch; falta o ok do dono para publicar)
 
 Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma biblioteca maior, com o jogo em uso em destaque, e nomes com mais apelo.
 
-1. **Feito.** Mockup `mockups/escolha-de-jogos.html`: estante de capas, vitrine deslizante e lista com destaque, já com o jogo do impostor e com
-   um seletor que experimenta os nomes nas telas. Achado: "Segue o Fluxo" é nome de jogo de mesa à venda (Party Games, 2024) e "Super Senha"
-   também já existe; os dois contrariam a regra de não usar nome comercial.
-2. Falta: escolha da tela e dos nomes. Trocar um nome mexe em `MODES`, `MODE_NM`, `TVG`, `loungeInfo` e nos textos soltos: fazer depois das
-   outras frentes, junto com a revisão de textos. A tela nova atualiza `tests/vitrine.js`.
+1. **Feito.** Mockup `mockups/escolha-de-jogos.html`; o dono escolheu a **estante de capas**, com cadernos do jogo na capa do Rabisco e outro fundo no Junta 5.
+2. **Feito.** Estante no app, com as artes animadas; encerrar o jogo por "Só a lousa" agora pede confirmação. `tests/vitrine.js` confere.
+3. **Feito.** Conexões virou **Junta 5**; os outros nomes ficam (decisão do dono, sabendo que "Segue o Fluxo" e "Super Senha" já são nomes de jogos à venda).
+4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
+5. Falta: capa do jogo do impostor, quando ele entrar no app.

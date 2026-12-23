@@ -1,21 +1,23 @@
-// Janela da Sala e vitrine de jogos (v139, "lista firme"). Falha com:
+// Janela da Sala e escolha de jogos ("estante de capas"). Falha com:
 //  ABAS      as abas mudam de lugar quando se troca de aba (a janela mudou de altura)
 //  ROLA      a vitrine precisa rolar (anfitrião sem jogo)
-//  ALTURA    os cartões dos jogos têm alturas diferentes
-//  ARTE      a arte sai do cartão
+//  ALTURA    as capas têm alturas diferentes
+//  ARTE      a arte sai da capa
 //  CORTA     texto do cartão cortado ou saindo do cartão
-//  SELO      o marcador "em jogo"/"agora" cobre texto ou arte
-//  VAZA      regra de fora da vitrine (sem citar gpick, gcard, gc-*, a cor do jogo ou a arte lg-*) pega elemento da vitrine
+//  SOBRE     arte por cima de texto ou de botão
+//  AGORA     o alto não mostra o que está acontecendo, ou a capa dele se repete embaixo
+//  PARADA    a arte do jogo em uso não se mexe
+//  VAZA      regra de fora da vitrine (sem citar gpick, gcard, gc-* ou a cor do jogo) pega elemento da vitrine
 //  TOQUE     tocar no cartão não abre o jogo
 //  NOME      classe da vitrine definida em mais de um bloco com valores diferentes
 // Uso: node tests/vitrine.js   (TELAS=360x740,412x915 para escolher; quadros em tests/out/vit-*.png)
 const fs = require('fs'), path = require('path');
 const { ROOT, launch, phone, room, done } = require('./lib');
-const TELAS = (process.env.TELAS || '360x740,360x800,375x667,390x844,412x915').split(',').map(s => s.split('x').map(Number));
+const TELAS = (process.env.TELAS || '320x568,360x640,360x740,375x667,390x844,412x915').split(',').map(s => s.split('x').map(Number));
 const CSS = fs.readFileSync(path.join(ROOT, 'app.css'), 'utf8');
 // o que é da vitrine; regra base do app que pode pegar tudo (reset, botão, toque) fica na lista BASE;
 // "body.x *" (ex.: modo leve desliga animações) também é base
-const OWN = /\.(gpick|gcard|gc-[\w-]+|g-(stop|fluxo|con|rabisco|senha)|lg-[\w-]+|cxi)\b/;
+const OWN = /\.(gpick|gcard|gc-[\w-]+|g-(stop|fluxo|con|rabisco|senha|free)|cxi)\b/;
 const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', 'button:disabled', 'b', 'i', 'em', 'small']);
 
 (async () => {
@@ -37,34 +39,37 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
         }
         const tv = Object.values(tops);
         if (Math.max(...tv) - Math.min(...tv) > 1) fail('ABAS', `${tag} ${fase} ${JSON.stringify(tops)}`);
-        await H.ev(`openSheet('room','modos')`); await H.waitForTimeout(1300);
+        await H.ev(`openSheet('room','modos')`); await H.waitForTimeout(1200);
         await H.shot(`vit-${tag}-${fase}`);
         const m = await H.evaluate(() => window.__ev(`(() => {
           const R = e => e.getBoundingClientRect(), out = {cards: [], scroll: sheetBody.scrollHeight - sheetBody.clientHeight};
-          for (const c of sheetBody.querySelectorAll('.gcard, .gc-free')){
-            const rc = R(c), o = {k: c.className.match(/g-(\\w+)|gc-free/)[0], h: Math.round(rc.height), art: 0, cut: [], now: 0};
+          for (const c of sheetBody.querySelectorAll('.gcard, .gc-top')){
+            const rc = R(c), o = {k: (c.matches('.gc-top') ? 'alto ' : '') + c.className.match(/ g-(\\w+)/)[1], h: Math.round(rc.height), art: 0, cut: [], now: 0};
             const art = c.querySelector('.gc-art');
             if (art) for (const e of art.querySelectorAll('*')){ const r = R(e); if (!r.width) continue;
               const d = Math.max(rc.left - r.left, r.right - rc.right, rc.top - r.top, r.bottom - rc.bottom); if (d > o.art) o.art = Math.round(d); }
-            for (const e of c.querySelectorAll('.gc-n, .gc-t, .gc-pt, .gc-fn, .gc-fd')){ const r = R(e);
+            for (const e of c.querySelectorAll('.gc-n, .gc-t, .gc-pt, .gc-s, .gc-b, .gc-st')){ const r = R(e);
               if (e.scrollWidth > e.clientWidth + 1 || r.right > rc.right - 2 || r.bottom > rc.bottom - 2 || r.top < rc.top + 2) o.cut.push(e.className); }
-            // marcador do jogo atual: não pode cobrir texto nem arte
-            const ov = (a, z) => Math.max(0, Math.min(a.right, z.right) - Math.max(a.left, z.left)) * Math.max(0, Math.min(a.bottom, z.bottom) - Math.max(a.top, z.top));
-            for (const nw of c.querySelectorAll('.gc-now, .gc-on')){ const a = R(nw);
-              for (const z of c.querySelectorAll('.gc-n, .gc-t, .gc-fn, .gc-fd, .gc-art *')) if (!nw.contains(z)) o.now += Math.round(ov(a, R(z))); }
-            out.cards.push(o); }
+            // peças da arte (não as caixas dela) sobre texto ou botão
+            const ov = (a, z) => Math.max(0, Math.min(a.right, z.right) - Math.max(a.left, z.left) - 2) * Math.max(0, Math.min(a.bottom, z.bottom) - Math.max(a.top, z.top) - 3);
+            const range = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+            for (const p of c.querySelectorAll('.gc-let, .gc-stp, .gc-die, .gc-sc, .gc-br, .gc-fish, .gc-nb')) for (const z of c.querySelectorAll('.gc-n, .gc-t, .gc-s, .gc-b')) o.now += Math.round(ov(R(p), range(z)));
+            o.faixa = c.matches('.gc-odd > :last-child'); out.cards.push(o); }
           return out; })()`));
-        const gh = m.cards.filter(c => c.k !== 'gc-free').map(c => c.h);
-        console.log(tag, fase, 'abas', tv[0], 'rola', m.scroll, 'alturas', gh.join('/'), m.cards.find(c => c.k === 'gc-free') ? 'lousa ' + m.cards.find(c => c.k === 'gc-free').h : '');
-        if (fase === 'sala' && m.scroll > 2) fail('ROLA', `${tag} sobra ${m.scroll}px`);
-        // tocar num cartão abre o jogo (o clique procura gcard / gc-free)
+        const gh = m.cards.filter(c => !c.k.startsWith('alto') && !c.faixa).map(c => c.h);
+        console.log(tag, fase, 'abas', tv[0], 'rola', m.scroll, 'alturas', gh.join('/'));
+        const top = m.cards.filter(c => c.k.startsWith('alto')).map(c => c.k.slice(5)), want = fase === 'fora' ? '' : fase === 'jogo' ? 'con' : 'free';
+        if (top.join() !== want || (want && m.cards.some(c => c.k === want))) fail('AGORA', `${tag} ${fase} no alto: ${top.join()}`);
+        if (fase === 'jogo' && !await H.evaluate(async () => { for (let i = 0; i < 40; i++){ if (document.querySelector('.gc-top .gc-a').getAnimations({subtree: true}).length) return true; await new Promise(r => setTimeout(r, 100)); } return false; })) fail('PARADA', tag);
+        if (fase === 'sala' && h > 600 && m.scroll > 2) fail('ROLA', `${tag} sobra ${m.scroll}px`);
+        // tocar num cartão abre o jogo 
         if (fase === 'sala'){ await H.click('.gcard.g-stop'); await H.waitForTimeout(400);
           if (await H.ev(`G ? G.mode : ''`) !== 'stop') fail('TOQUE', `${tag} tocar na Adedonha não abriu o jogo`); }
         if (Math.max(...gh) - Math.min(...gh) > 1) fail('ALTURA', `${tag} ${fase} ${gh.join('/')}`);
         for (const c of m.cards){
           if (c.art > 1) fail('ARTE', `${tag} ${fase} ${c.k} sai ${c.art}px`);
           if (c.cut.length) fail('CORTA', `${tag} ${fase} ${c.k} ${c.cut.join(',')}`);
-          if (c.now) fail('SELO', `${tag} ${fase} ${c.k}`);
+          if (c.now) fail('SOBRE', `${tag} ${fase} ${c.k} ${c.now}`);
         }
       }
       // regras que pegam a vitrine sem citar a vitrine

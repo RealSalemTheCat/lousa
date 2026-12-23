@@ -97,9 +97,6 @@ SOLTA .cxintro p b
 SOLTA .cxnote b
 SOLTA .cxnote p
 SOLTA .flx-chip .mav svg
-SOLTA .gc-fi > svg
-SOLTA .gc-p > svg
-SOLTA .gpick.ani .gc-art .lg-art:not(.lg-fish) i
 SOLTA .let i
 SOLTA .lkey b
 SOLTA .lkey span
