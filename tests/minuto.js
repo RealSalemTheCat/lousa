@@ -2,7 +2,7 @@
 //  SURGE  o aviso não apareceu (ou apareceu com a opção desligada)   SALTO  o algarismo dá um tranco entre dois quadros   PARTIDA/CHEGADA  não sai do relógio ou não volta para ele
 //  SOLTA  a palavra some ou se afasta do algarismo
 //  FORA   passa da tela   SOBRA  fica algo na tela depois   APAGADO  o minuto do relógio não volta   TOQUE  recebe toque   CEDO  toca no começo da contagem
-// Uso: node tests/minuto.js [stop,con,livre,contorno,fluxo,rabisco,opcao,muda]   (SCH=light; CEL=360x640; FOTOS=1 grava a tira tests/out/min-<tela>-NN.jpg)
+// Uso: node tests/minuto.js [stop,con,livre,contorno,fluxo,rabisco,opcao,muda]   (SCH=light; CEL=360x640; LENTO=6 = celular lento; FOTOS=1 grava a tira tests/out/min-<tela>-NN.jpg)
 const fs = require('fs'), path = require('path'), { launch, phone, room, done, wait, OUT } = require('./lib');
 // o lugar é medido com a hora do quadro em que foi desenhado (este laço roda antes do desenho do quadro, então vê o anterior).
 // Com performance.now() a hora variava com a carga do computador e o teste acusava trancos que não existiam
@@ -11,7 +11,7 @@ const REC = `(() => { const R = window.__r = []; let pt = performance.now(); con
 (async () => {
   const b = await launch(), only = (process.argv[2] || 'stop,con,livre,contorno,fluxo,rabisco,opcao,muda').split(','), pages = [];
   const um = async k => {
-    const H = await phone(b, { scheme: process.env.SCH || 'dark' }), F = t => H.errs.push(`${k}: ${t}`); pages.push(H);
+    const H = await phone(b, { scheme: process.env.SCH || 'dark' }), F = t => H.errs.push(`${k}: ${t}`); pages.push(H); if (process.env.LENTO) await (await H.context().newCDPSession(H)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.LENTO }); // celular lento: LENTO=6
     const arm = (n, ms = 700) => H.ev(`(startTimer(300000),TM.end=Date.now()+${n * 60000}+${ms},TM.lastSec=${n * 60 + 1},1)`);
     if (k === 'stop'){ await room(H, 4); await H.ev(`(startMode('stop'),1)`); await wait(500); await H.ev(`(labStop(),G.phase='play',G.cfg.time=300,SIM.bots.forEach(b=>b.dead=1),gPush(),1)`); }
     if (k === 'con' || k === 'muda'){ await room(H, 4); await H.ev(`(botThink=()=>{},startMode('con'),act({t:'start'}),1)`); await wait(4200); await H.ev(`(act({t:'roll',k:1}),1)`); await wait(1800); await H.ev(`(act({t:'go'}),1)`); await wait(1200); }
@@ -38,11 +38,14 @@ const REC = `(() => { const R = window.__r = []; let pt = performance.now(); con
       const pe = Math.max(...r.filter(x => x[0] - p[0] < 190).map(x => x[2] + x[3] / 2)) - c0.y - c0.h / 2; if (pe > 1.5) F(`PARTIDA ${n}: desce ${pe.toFixed(1)} px abaixo do relógio antes de saltar`); // o pé fica na linha do relógio
       if (q[0] - r[r.length - 2][0] < 26 && (near(q, c1) > 2.5 || Math.abs(q[3] - c1.h) > 3)) F(`CHEGADA ${n}: ${near(q, c1).toFixed(1)} px, altura ${q[3].toFixed(1)} de ${c1.h.toFixed(1)}`); if (+c1.o < 1) F(`APAGADO ${n}`);
       // tranco: aceleração por quadro muito acima do que o próprio gesto tem (velocidade em px por ms)
+      const w0 = r.find(x => x[7]), t0 = w0 ? w0[0] - 650 : r[0][0]; // começo do pulo: a palavra abre aos 650 ms
       let mx = 0, at = 0; // o impulso da saída (até 200 ms) é um arranque de verdade: lá o limite é maior
-      for (let i = 2; i < r.length; i++){ const d1 = r[i][0] - r[i - 1][0], d0 = r[i - 1][0] - r[i - 2][0]; if (d1 > 60 || d0 > 60 || d1 < 8 || d0 < 8) continue; const v = j => (r[i][j] - r[i - 1][j]) / d1 - (r[i - 1][j] - r[i - 2][j]) / d0, a = Math.max(Math.hypot(v(1), v(2)), Math.abs(v(3))) * (r[i][0] - r[0][0] < 200 ? .6 : 1); if (a > mx){ mx = a; at = r[i][0] - r[0][0]; } }
+      for (let i = 2; i < r.length; i++){ const d1 = r[i][0] - r[i - 1][0], d0 = r[i - 1][0] - r[i - 2][0]; if (d1 > 60 || d0 > 60 || d1 < 8 || d0 < 8) continue; const v = j => (r[i][j] - r[i - 1][j]) / d1 - (r[i - 1][j] - r[i - 2][j]) / d0, a = Math.max(Math.hypot(v(1), v(2)), Math.abs(v(3))) * (r[i][0] - t0 < 200 ? .6 : 1); if (a > mx){ mx = a; at = r[i][0] - r[0][0]; } }
       const over = Math.max(...r.map(x => Math.max(-x[4], x[5] - R.w, x[2] + x[3] / 2 - R.h))); if (over > 0) F(`FORA ${n}: ${over.toFixed(0)} px`); if (mx > 1) F(`SALTO ${n}: ${mx.toFixed(2)} px/ms em ${at.toFixed(0)} ms`);
-      const mid = r.filter(x => x[0] - r[0][0] > 700 && x[0] - r[0][0] < (n > 1 ? 1700 : 2100)); if (mid.some(x => !x[7] || x[6] > x[3] * .16)) F(`SOLTA ${n}: a palavra sumiu ou se soltou do algarismo`);
-      console.log(k, n, `quadros ${r.length}, maior variação ${mx.toFixed(2)} em ${at.toFixed(0)} ms, folga ${(-over).toFixed(0)} px`);
+      // a palavra fica aberta sem piscar e presa ao algarismo. Conta a partir do quadro em que ela aparece, não do começo: com o aparelho lento o primeiro quadro pode atrasar
+      const a = r.findIndex(x => x[7]), z = r.length - 1 - [...r].reverse().findIndex(x => x[7]), op = a < 0 ? [] : r.slice(a, z + 1), dur = op.length ? op[op.length - 1][0] - op[0][0] : 0, gap = Math.max(...op.map(x => x[6] / x[3]), -1);
+      if (op.some(x => !x[7])) F(`SOLTA ${n}: a palavra piscou`); if (gap > .16) F(`SOLTA ${n}: a palavra se afastou do algarismo (${gap.toFixed(2)})`); if (dur < (n > 1 ? 1000 : 1400)) F(`SOLTA ${n}: a palavra ficou só ${dur.toFixed(0)} ms`);
+      console.log(k, n, `quadros ${r.length}, maior variação ${mx.toFixed(2)} em ${at.toFixed(0)} ms, folga ${(-over).toFixed(0)} px, palavra ${dur.toFixed(0)} ms, vão ${gap.toFixed(2)}`);
     }
   };
   for (let i = 0; i < only.length; i += 2) await Promise.all(only.slice(i, i + 2).map(um)); // dois por vez: com mais, os quadros se perdem
