@@ -1,6 +1,6 @@
 // Adedonha: nova partida começa limpa, Juntar na votação e votar de novo (celular do anfitrião, com bots parados).
 // Uso: node tests/stop-revoto.js [jogadores]   (quadros em tests/out/rv-*.png; SCH=light, CEL=320x568)
-// Falha com LETRA (letra da partida anterior volta), HERDOU (resposta antiga no campo), GIRO (sorteio sem animação),
+// Falha com HERDOU (resposta antiga no campo), GIRO (sorteio sem animação),
 // JUNTAR (botão fora do lugar, sem destino ou que não junta), DESFAZ, REABRE (a votação não abre, não volta ao resumo ou não vale),
 // DEVOLVE (sair sem decidir perde o resultado), RESUMO (categoria aberta pelo placar) e LARGO (algo mais largo que a tela).
 const { launch, phone, room, wait, OUT } = require('./lib');
@@ -13,13 +13,18 @@ const { launch, phone, room, wait, OUT } = require('./lib');
   for (let p = 0; p < 4; p++){
     await H.ev(`startMode('stop')`); await wait(250); await H.ev(`(Object.assign(G.cfg, {review:'player', order:'alpha', time:0, vtime:0, rep:5, uniq:10, ncat:3}), act({t:'start'}), 1)`); await wait(500);
     if (p) ok(await H.ev(`!modeEl.querySelector('.ltr-stage') || !!modeEl.querySelector('.ltr-q,.ltr-stage .ltr-big') && MV.letterShown.startsWith(G.gid)`), 'GIRO');
-    const L = await H.ev('G.letter'); ok(!saiu.includes(L), 'LETRA ' + L); saiu.push(L); await wait(4800); await H.ev(`(act({t:'go'}), 1)`); await wait(500);
+    const L = await H.ev('G.letter'); saiu.push(L); await wait(4800); await H.ev(`(act({t:'go'}), 1)`); await wait(500);
     ok(await H.ev(`[...modeEl.querySelectorAll('input')].every(i => !i.value) && !Object.values(MV.ans).some(Boolean)`), 'HERDOU');
     await H.ev(`(MV.ans[0] = G.letter + 'x', 1)`);
   }
   // mesma letra e mesma rodada em outra partida: era aqui que a resposta antiga voltava
-  const l0 = await H.ev('G.letter'); await H.ev(`startMode('stop')`); await wait(200); await H.ev(`(Object.assign(G.cfg, {review:'player', order:'alpha', time:0, vtime:0, rep:5, uniq:10, ncat:3}), act({t:'start'}), 1)`); await wait(5200); await H.ev(`(G.letter = '${l0}', act({t:'go'}), 1)`); await wait(500);
-  ok(await H.ev(`[...modeEl.querySelectorAll('input')].every(i => !i.value) && !Object.values(MV.ans).some(Boolean)`), 'HERDOU mesma letra');
+  const l0 = await H.ev('G.letter');
+  for (let p = 0; p < 2; p++){
+    await H.ev(`startMode('stop')`); await wait(300); await H.ev(`(Object.assign(G.cfg, {review:'player', order:'alpha', time:0, vtime:0, rep:5, uniq:10, ncat:3}), G.out = LETTERS.filter(l => l !== '${l0}'), act({t:'start'}), 1)`); await wait(900); await foto('mesma-letra-' + p);
+    ok(await H.ev(`G.letter === '${l0}'`), 'teste: letra não forçada'); ok(await H.ev(`(e => !!e && e.childElementCount > 0 || !!modeEl.querySelector('.ltr-stage') && modeEl.querySelector('.ltr-stage').textContent.trim() !== '${l0}')(modeEl.querySelector('.ltr-stage .ltr-flip,.ltr-stage .ltr-reel'))`), 'GIRO mesma letra ' + p);
+    await wait(4800); await H.ev(`(act({t:'go'}), 1)`); await wait(500);
+    ok(await H.ev(`[...modeEl.querySelectorAll('input')].every(i => !i.value) && !Object.values(MV.ans).some(Boolean)`), 'HERDOU mesma letra ' + p); await H.ev(`(MV.ans[0] = '${l0}velha', act({t:'ans', a: MV.ans}), 1)`);
+  }
   // 2. votação com um erro de grafia
   await H.ev(`(G.letter = 'B', gAll().forEach((id, i) => { G.ans[id] = {0: ['Bolívia', 'Bolacha', 'Bollaxa', 'Banana'][i] || 'Bia' + i, 1:'Bola' + i, 2:'Bia' + i}; }), MV.ans = G.ans[myId()], stopNow(gAll()[1]), 1)`); await wait(5400);
   const quem = t => H.ev(`gAll().find(id => G.ans[id][0] === '${t}')`), si = t => H.ev(`G.seq.findIndex(x => !x.recap && x.ci === 0 && G.ans[x.id][0] === '${t}')`);

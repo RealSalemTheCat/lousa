@@ -3394,7 +3394,7 @@ function gameAct(from, a){
       const i = G.swap.indexOf(from); if (i >= 0) G.swap.splice(i, 1); else G.swap.push(from);
       if (G.swap.length >= half(n)) drawLetter(true);
     }
-    else if (a.t === 'go' && host && G.phase === 'draw'){ G.phase = 'play'; G.ans = {}; G.radj = {}; G.seq = null; G.vdone = {}; G.reK = {}; G.reo = null; G.rv = 0; G.used.push(G.letter); seenAdd('stopL', [G.letter]); G.round++; G.stopBy = null; G.full = []; G.firstFull = null; G.force = {}; G.corr = null; G.vtOver = -1; if (G.cfg.time) startTimer(G.cfg.time * 1000); else stopTimer(); }
+    else if (a.t === 'go' && host && G.phase === 'draw'){ G.phase = 'play'; G.ans = {}; G.radj = {}; G.seq = null; G.vdone = {}; G.reK = {}; G.reo = null; G.rv = 0; G.used.push(G.letter); G.round++; G.stopBy = null; G.full = []; G.firstFull = null; G.force = {}; G.corr = null; G.vtOver = -1; if (G.cfg.time) startTimer(G.cfg.time * 1000); else stopTimer(); }
     else if (a.t === 'ans' && G.ans && (G.phase === 'play' || G.phase === 'stopping' || G.phase === 'collect')){
       G.ans[from] = a.a;
       // quem já preencheu tudo aparece para a mesa (só avisa quando muda)
@@ -3517,18 +3517,11 @@ function letterOut(L){
   return (G.lv[L] || []).length > gPlayers().length / 2;
 }
 function lettersOut(){ return LETTERS.filter(letterOut); }
-/* o que já saiu neste aparelho (letras da Adedonha, palavras do Rabisco) não volta na partida seguinte. Vale por 12 h, para a
-   mesma turma no mesmo dia; quando tudo já saiu, a conta recomeça. No laboratório nada é lembrado */
-function seenList(k){ const m = (S.g.seen || (S.g.seen = {})), o = m[k]; return o && Date.now() - o.at < 12 * 3600e3 ? o : (m[k] = {at: Date.now(), l: []}); }
-function seenFresh(k, pool, n = 1){ const o = seenList(k), f = pool.filter(x => !o.l.includes(x)); if (f.length >= n) return f; if (pool.length) o.l = o.l.filter(x => !pool.includes(x)); return pool; }
-function seenAdd(k, list){ if (!G || G.gid === MV.labG) return; const o = seenList(k); o.at = Date.now(); o.l = [...new Set([...o.l, ...list])]; save(); }
 function drawLetter(isSwap){
   if (isSwap && G.letter) G.used = G.used.concat(G.letter);
   const out = lettersOut();
   let pool = LETTERS.filter(L => !out.includes(L) && !G.used.includes(L) && L !== G.letter);
   if (!pool.length){ G.used = []; pool = LETTERS.filter(L => !out.includes(L) && L !== G.letter); }
-  // nova partida não repete as letras das anteriores enquanto houver letra que ainda não saiu
-  pool = seenFresh('stopL', pool);
   G.letter = pick(pool.length ? pool : LETTERS); G.swap = []; G.spin = (G.spin || 0) + 1; G.dseed = Math.floor(Math.random() * 2147483647);
   // todos (celulares e telão) começam o sorteio no mesmo instante, no relógio do anfitrião: dá tempo de a mensagem chegar
   G.dAt = Date.now() + (NET.role === 'host' && NET.mode === 'online' ? netLead() : 250);
@@ -9703,7 +9696,7 @@ const rsMine = () => G && G.order && G.order.includes(myId());
 function rsDeck(n){
   let pool = RS_WORDS.filter(w => !(G.usedW || []).includes(w));
   if (pool.length < n){ G.usedW = []; pool = RS_WORDS.slice(); }
-  const out = rsShuf(seenFresh('rsW', pool, n)).slice(0, n); G.usedW = (G.usedW || []).concat(out); seenAdd('rsW', out); return out;
+  const out = rsShuf(pool).slice(0, n); G.usedW = (G.usedW || []).concat(out); return out;
 }
 /* saco preto: as palavras de todos, sem repetir; ninguém recebe a sua (se der) nem uma que já foi descartada */
 function rsBagBuild(){
