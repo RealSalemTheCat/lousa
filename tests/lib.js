@@ -6,7 +6,8 @@ const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function launch(){ return chromium.launch(); }
+// NAV=/caminho/do/chrome roda o teste num navegador antigo (o do Chromecast de 2ª e 3ª geração é o Chromium 90)
+async function launch(){ return chromium.launch(process.env.NAV ? { executablePath: process.env.NAV, args: ['--no-sandbox', '--headless', '--allow-file-access-from-files'] } : {}); }
 // abre uma página "celular" (Pixel 7, escala 1) já carregada; scheme: 'dark' | 'light'
 async function phone(b, { scheme = 'dark', hash = '', ctx: extra = {} } = {}){
   // CEL=360x740 troca o tamanho do celular em qualquer teste
