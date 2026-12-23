@@ -2562,7 +2562,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 183')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 184')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
