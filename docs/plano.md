@@ -319,7 +319,7 @@ em todos os jogos. Teste: `tests/con-repetida.js`.
 - **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
   app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
 
-## 11. Escolha de jogos e nomes (mockup pronto, falta o dono escolher)
+## 12. Escolha de jogos e nomes (mockup pronto, falta o dono escolher)
 
 Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma biblioteca maior, com o jogo em uso em destaque, e nomes com mais apelo.
 
