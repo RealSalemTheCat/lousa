@@ -29,6 +29,12 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 - **Resumo do jogador (v153)**: altura fixa (a da Sala quando aberto por ela, `body.pvroom`); `.pv-top` é a fila presa no topo e `.pv-b` o corpo. Trocar de jogador passa por `pvSwap`, que troca só o corpo: nunca redesenhe a janela inteira (a fila perderia a rolagem). A saída é animada em `sheetBack` (`pvOut`); quem fecha pelo app cancela com `pvOutStop`.
 - **Ações destrutivas** (recomeçar, trocar de jogo, encerrar) pedem confirmação com `confirmBox({title, text, ok, no, warn, onOk})`. Nada de "toque duas vezes".
 
+## Conexões: repetida, recusada ou parecida
+
+- "Já usada" sai de `cxPast(id, texto)`, que lê o histórico (`G.plog`): conta o que a própria pessoa escreveu e valeu. A palavra que a mesa juntou com a dela (`x.j`) nunca anula sozinha: pergunta.
+- **Só a mesma escrita é anulada na hora** (`cxEx`). Se muda o plural, o acento ou o artigo, ou se a mesa já juntou as duas, `cxJudge` para em `cur.st = 'ask'` e o anfitrião escolhe "É a mesma" ou "É outra" (`{t:'same', v}`) antes de qualquer carimbo. Vale também para a resposta recusada no mesmo par. A repetida de uma pessoa não derruba a de outra.
+- Teste: `node tests/con-repetida.js`. No laboratório: "Palavra parecida".
+
 ## Rabisco Sem Fio (modo `rabisco`)
 
 - Código em `app.js` no bloco "Rabisco Sem Fio" (`rsAct`, `rsHTML`, `tvRabiscoScene`, `rsBotThink`). Fases: `setup → bag (só saco preto) → deal → step → reveal → recap → end`.
@@ -53,6 +59,8 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **A vez é um registro**: `G.tn.log` é uma string (`o` acertou, `s` pulou, `f` anulada) com versão `lv`; quem marca manda o registro inteiro (`ssLog`, que está em `OQ_LAST`: só o último vale). `ssView(tn, log)` deriva tudo (fila, pontos, pulos restantes, prazo com bônus). Desfazer = tirar a última letra. Nunca guarde estado derivado em `G`.
 - **Lista da Rajada**: tocar numa palavra (`data-ssgo`) é um pulo com destino: no registro é uma letra só, de `A` (1ª) a `O` (15ª); leia sempre por `ssR` (vira `s`) e `ssJ` (o destino). Gasta pulo como o botão. `cfg.lrHide` esconde de todos, inclusive no Telão, o que ainda vem (e aí não dá para tocar).
 - **Saco preto** (`ss-bag*`): sozinho, ele é o baralho. Junto com o banco, as palavras da mesa ficam em `SSD.bag` e `ssBagMix` põe em cada vez a parte dela (palavras que restam ÷ vezes que restam, `ssTurnsLeft`), com a mesma chance para todos, inclusive quem escreveu (decisão do dono); o que nem apareceu volta por `ssGiveBack`. Nunca misture no baralho grande: 24 palavras entre 5.000 quase nunca saíam. `ssBagIn` anima o que chegou dos outros. `ssBagTimer` é o único relógio. Teste: `node tests/ss-saco.js`.
+- **Senhas guardadas** (`ssSack`, `S.g.ssSack` no aparelho do anfitrião; no laboratório a lista é de mentira): quando o saco fecha, `ssSackAdd` guarda o que a mesa escreveu; no fim o cartão `ss-gd` deixa não guardar, e a derrubada na contestação sai da lista. `cfg.bagOld` = quantas entram ao abrir (`SSD.old`; em `G` vai só a quantidade, `G.old`); `cfg.bagN = 0` = ninguém escreve e o saco fecha sozinho. "Puxar uma de outra partida" põe em `G.bag` um número (`#1`), nunca a senha: quem sabe qual é só o `SSD.pull`. Teste: `node tests/ss-guardadas.js`.
+- **Papel que cai no saco** (`ssSlip`): segue o saco quadro a quadro e termina dentro de uma janela do tamanho da boca (`ss-slipw`), para sumir atrás da beirada. O número (`ss-bagc`) só sobe quando o papel cai (`w._fly`, `ssBagNum`). Com o teclado aberto (`.ss-kbo`, `ssKbMove`) some tudo menos o saco, a conta e o campo.
 - **Partida nova**: tudo que é da partida e mora em `G` precisa ser zerado em `ssBegin` (o `bagShut` que sobrava prendia a segunda partida).
 - **`data-sig` sem `data-r`**: `renderMode` entende que a tela inteira está animando e não atualiza nada nela. Só use os dois juntos (o saco preto ficava parado por isso).
 - **Relógio**: `tn.c0` = começo da contagem 3-2-1, `tn.t0` = começo da vez, tudo em `hostNow()`; o fim é `ssTEnd(tn, view)` (com os segundos ganhos e perdidos). Quem volta recalcula.
@@ -115,6 +123,16 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Telão**: o palco da votação é um nó só durante a categoria (`data-k="stg"`); a troca de resposta acontece dentro dele, em `tvStopPost`. Não anime o `transform` de `.tvst-pal` (é ele que guarda a ampliação).
 - Atualização de pedaço (`data-r`) na Adedonha usa `morphEl`: tirar e devolver o nó à página reinicia as animações de CSS.
 
+## Predefinições (`pd-`) e cópia dos dados (`bk-`)
+
+- **Predefinição** = regras de um jogo com um nome, em `S.g.pres[modo]` (`{id, n, v}`), no aparelho do anfitrião; `S.g.pdc[modo]` é a em uso. As regras da última partida continuam à parte (`S.g.modes`, `saveModeRules`).
+- `pdBar()` vem logo depois do cabeçalho na preparação de cada jogo; a lista é a folha do app (`win = 'pd'`). `pdSnap` lê as regras da tela, `pdApply` põe, `pdKey` compara ("alterada"), `pdSum` resume numa linha.
+- **Ajuste novo de um jogo**: ponha em `G.cfg` com valor de fábrica no `*_DEF` do modo (`STOP_DEF`, `CX_DEF`, `RS_DEF`, `SS_DEF`) e ele entra sozinho. Regra que mora fora de `G.cfg` precisa entrar em `pdSnap`, `pdApply` e `pdKey` (como `PD_G`, do Segue o Fluxo). Jogo novo: um ramo em `pdDef` e em `pdSum`. Som e visual do tempo são do aparelho e ficam de fora.
+- **Cópia dos dados** (Ajustes): o arquivo é o `S` inteiro, sem `S.dev` (a identidade do aparelho). Dado novo que deve sobreviver mora em `S`, nunca numa chave solta do `localStorage`. O arquivo pode vir de qualquer lugar: `bkRead` confere tipos e barra código; texto livre novo que possa ter aspas ou `&` entra em `BK_TXT` e é sempre escrito com `esc()`.
+- Recuperar grava, guarda o de antes em `lousa.antes` e recarrega. Se a página não chega ao fim (`lousa.imp`), `load()` devolve os dados antigos.
+- `navigator.storage.persist()`: no Firefox abre uma pergunta, então só com toque; nos outros é pedido ao abrir.
+- `node tests/predefinicoes.js` (`CEL`, `SCH`) falha com BARRA, SALVA, IGUAL, APLICA, DESFAZ, NOME, APAGA, VOLTAR, CORTA, COPIA, ERRADO e GUARDA.
+
 ## Pegar e soltar: juntar, separar e mover (`pg-`)
 
 Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só para o anfitrião: tocar na peça e no destino, ou arrastar. A mesa vê o resultado deslizar.
@@ -155,7 +173,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 
 - No iPhone o teclado cobre a página (`innerHeight` não muda, só o `visualViewport`); no Android a página encolhe. Janela nova presa à tela com campo de texto: use `--vvt` e `--vvb` (o que está escondido em cima e embaixo; 0 fora do iPhone) no lugar de `top:0`/`bottom:0`, e desconte os dois da altura máxima.
 - Arraste que começa onde nada rola move a página inteira, mesmo com `overflow:hidden`. Quem segura é o `touchmove` do bloco `KBP`, só com o teclado aberto; arrastar título ou rodapé de um jogo rola o `.mb` dele.
-- `.mode.kb-on` = teclado aberto em qualquer jogo; `.mode.kb-min` = título e rodapé encolhidos (todos menos o Conexões, que usa `.kbo`). Tela nova com campo: confira com `node tests/iphone.js`.
+- `.mode.kb-on` = teclado aberto em qualquer jogo; `.mode.kb-min` = título e rodapé encolhidos, só quando a altura visível fica abaixo de `KB_LOW` (405 px): em tela folgada nada muda de tamanho, a pedido do dono. O Conexões usa `.kbo`. Tela nova com campo: confira com `node tests/iphone.js`.
 
 ## Telão (v104)
 
@@ -221,6 +239,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.
   - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
+  - `con-repetida.js`: quando uma conexão conta como repetida; falha com JUNTA, EXATA, DUVIDA, OUTRO, AVISO, PALAVRA e CORTA.
   - `con-pontos.js`: moedas e pontos do Conexões inteiros, com 2 e 10 na fila (`FOTOS=1` grava quadros).
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
   - `teclado.js`: teclado de mentira (o `visualViewport` encolhe como no Android) na escrita do Conexões; falha com ESPACO (vão acima do teclado), SALTO (algo anda quase tudo num quadro só quando o teclado abre ou fecha; `cxKbMove` faz a passagem), LISTA (teclado fechado: o par empurra a lista ou não usa a sobra), CORTA (conceito cortado ou fora do lugar) e SALA; serve para qualquer tela com campo de texto.

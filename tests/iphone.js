@@ -5,10 +5,11 @@
 //  PAGINA  um arraste que o iPhone usaria para mover a página inteira (título, rodapé, lista curta, lista já na ponta)
 //  ROLA    arrastar a lista, o título ou o rodapé não rola a lista
 //  PUXA    a lista volta sozinha para o campo enquanto a pessoa rola
+//  FOLGA   título e rodapé encolhem com espaço sobrando
 //  VOLTA   depois de fechar o teclado, ou com a página ampliada, a tela do jogo não ocupa o lugar dela
-// O que só o aparelho prova está em tests/quedas-manual.md. Uso: node tests/iphone.js   (quadros tests/out/ip-*.png; SCH=light; TELA=0, 1 ou 2 roda um tamanho só)
+// O que só o aparelho prova está em tests/quedas-manual.md. Uso: node tests/iphone.js   (quadros tests/out/ip-*.png; SCH=light; TELA=0 a 3 roda um tamanho só)
 const { launch, phone, room, done, wait } = require('./lib');
-const TELAS = [[375, 553, 260], [390, 664, 290], [390, 797, 336]]; // iPhone SE e 13 no Safari; 13 na tela de início
+const TELAS = [[375, 553, 260], [390, 664, 290], [390, 797, 336], [430, 750, 306]]; // iPhone SE e 13 no Safari; 13 na tela de início; 15 Pro Max no Safari (medidas aproximadas)
 const fake = (W, HH) => `(() => { const et = new EventTarget(), v = window.__v = {k: 0, o: 0, z: 1};
   Object.defineProperty(window, 'visualViewport', {value: Object.defineProperties(et, {height:{get(){ return (${HH} - v.k) / v.z; }}, width:{get(){ return ${W} / v.z; }}, offsetTop:{get(){ return v.o; }}, offsetLeft:{get(){ return 0; }}, scale:{get(){ return v.z; }}})});
   window.__kb = (k, o, z) => { v.k = k || 0; v.o = o || 0; v.z = z || 1; et.dispatchEvent(new Event('resize')); et.dispatchEvent(new Event('scroll')); };
@@ -55,7 +56,9 @@ const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/6
     await ev(`(G.cfg.time = 0, act({t:'start'}))`, 5500); await ev(`act({t:'go'})`, 900);
     const ult = await H.ev('G.final.length') - 1;
     await campo('stop-escrita', '[data-ans="2"]'); await zonas('stop-escrita');
-    const ct = await H.evaluate(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('#mFill')); const r = g.getBoundingClientRect(), n = document.querySelector('.mode .mf > button').getBoundingClientRect(); return Math.round(r.right - n.left); }); if (ct > 0) F('APERTO', `stop: a contagem entra ${ct} px no botão`);
+    const ct = await H.evaluate(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('#mFill')); const r = g.getBoundingClientRect(), n = document.querySelector('.mode .mf > button').getBoundingClientRect(); return r.bottom <= n.top ? 0 : Math.round(r.right - n.left); }); if (ct > 0) F('APERTO', `stop: a contagem entra ${ct} px no botão`);
+    // título e rodapé só encolhem quando falta espaço
+    const min = await H.evaluate(() => document.querySelector('.mode').classList.contains('kb-min')); if (min !== HH - KB < 405) F('FOLGA', `stop: ${min ? 'encolheu com espaço sobrando' : 'não encolheu'}`);
     const mb = await box('.mode .mb'), an = await box('.ans'); if (mb.h < an.h * 2 - 4) F('APERTO', `stop: ${Math.round(mb.h)} px para campos de ${Math.round(an.h)}`);
     await H.evaluate(() => { document.querySelector('.mode .mb').scrollTop = 0; }); await drag(W / 2, mb.b - 12, -90); let s = await box('.mode .mb'); if (s.sc < 40) F('ROLA', 'stop: arrastar a partir de um campo andou ' + Math.round(s.sc));
     for (let i = 0; i <= ult; i++) await campo('stop-campo', `[data-ans="${i}"]`);
