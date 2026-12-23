@@ -26,8 +26,8 @@ const SIG = {con:`G.groups.map(g => g.id + ':' + g.who.join()).join('|')`, stop:
     // destino fora da vista: o dedo espera na borda até a lista trazer
     const espera = async () => { for (let i = 0; i < 60; i++){ const [x, y] = await alvo(D, 1), q = await H.evaluate(s => { const r = document.querySelector(s).closest('.cxlist,.mb').getBoundingClientRect(); return [r.top + 4, r.bottom - 4]; }, P), Y = Math.max(q[0], Math.min(q[1], y)); if (mouse) await H.mouse.move(x, Y); else await ev('touchMove', [[x, Y]]); await wait(50); const y2 = (await alvo(D, 1))[1]; if (Math.abs(y2 - Y) < 9) return; } };
     // peça e destino: a segunda peça vai para o primeiro destino
-    const P = {con:'#cxList .cxg:nth-child(2)', stop:'.crow[data-pgi]:nth-child(2)', fluxo:'.groups .grp:nth-child(2)', senha:'.ss-tbox:nth-child(1) .ss-dv'}[m];
-    const D = {con:'#cxList .cxg:nth-child(1)', stop:'.crow[data-pgi]:nth-child(1)', fluxo:'.groups .grp:nth-child(1)', senha:'.ss-tbox:nth-child(2)'}[m], alvo = async (s, fica) => { const p = await box(s + (m === 'stop' ? ' .cw' : m === 'fluxo' ? ' .glab' : ''), fica); return p; };
+    const P = {con:'#cxList .cxg:nth-child(2)', stop:'.cfr-it[data-pgi]:nth-child(2)', fluxo:'.groups .grp:nth-child(2)', senha:'.ss-tbox:nth-child(1) .ss-dv'}[m];
+    const D = {con:'#cxList .cxg:nth-child(1)', stop:'.cfr-it[data-pgi]:nth-child(1)', fluxo:'.groups .grp:nth-child(1)', senha:'.ss-tbox:nth-child(2)'}[m], alvo = async (s, fica) => { const p = await box(s + (m === 'stop' ? ' .cfr-w' : m === 'fluxo' ? ' .glab' : ''), fica); return p; };
     const foto = n => process.env.FOTOS && H.shot(`pg-${m}${mouse ? '-pc' : ''}-${n}`);
     const desfaz = async (s0, k) => { const u = await H.$('#pgMsg:not([hidden]) [data-pgx="undo"]'); if (!u){ no('DESFAZ', k + ' sem botão'); return; } const r = await u.boundingBox(); await wait(100); await toca([r.x + r.width / 2, r.y + r.height / 2]); if (await sig() !== s0) no('DESFAZ', k); await wait(500); };
     await abre(); const s0 = await sig(), ph = () => H.ev(`G.phase + (G.si || 0) + (G.pi || 0) + G.round`), p0 = await ph();
@@ -59,7 +59,7 @@ const SIG = {con:`G.groups.map(g => g.id + ':' + g.who.join()).join('|')`, stop:
     }
     // separar uma pessoa de um grupo
     if (m !== 'senha'){ await toca(await alvo(P)); await toca(await alvo(D)); await wait(700); const s1 = await sig(); if (s1 === s0) no('SEPARA', 'não juntou');
-      if (m === 'con'){ await toca(await alvo('#cxList .cxg:nth-child(1)')); await wait(200); await foto('4'); await toca(await box('#cxList .pg-p:nth-child(2)')); } else if (m === 'stop') await toca(await alvo('.crow[data-pgi]:nth-child(2)')); else await toca(await box('.groups .grp:nth-child(1) .gp:last-child .mav'));
+      if (m === 'con'){ await toca(await alvo('#cxList .cxg:nth-child(1)')); await wait(200); await foto('4'); await toca(await box('#cxList .pg-p:nth-child(2)')); } else if (m === 'stop') await toca(await alvo('.cfr-it[data-pgi]:nth-child(2)')); else await toca(await box('.groups .grp:nth-child(1) .gp:last-child .mav'));
       await wait(150); await foto('5'); const q = await H.$('#pgBar:not([hidden]) [data-pgx="sep"]'); if (!q) no('SEPARA', 'sem botão'); else { const r = await q.boundingBox(); await toca([r.x + r.width / 2, r.y + r.height / 2]); if (await sig() === s1) no('SEPARA'); await foto('6'); await livre('separar'); await desfaz(s1, 'separar'); } }
     errs.push(...H.errs); console.log(tag, 'feito'); await H.context().close();
   };

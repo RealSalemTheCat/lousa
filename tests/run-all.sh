@@ -16,7 +16,11 @@ GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
 LIM=900 run classes.js
 for m in base stop fluxo con rabisco senha; do LIM=900 run quadros.js $m; done
+run palavras-partidas.js
 run ss-fim.js
+run ss-contesta.js
+run ss-tempo.js
+run ss-mesa.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6
@@ -41,6 +45,8 @@ TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
+for j in stop fluxo con rabisco; do run camadas.js $j; done
+CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
 run con-pontos.js
@@ -51,5 +57,6 @@ run tv-sizes.js
 TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
 run tv-sync.js
 run tv-baloes.js
+run tv-frase.js
 for c in teste direta convidado ponte queda servidor dorme mesa versoes; do run rede.js $c; done
 exit $fail

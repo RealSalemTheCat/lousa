@@ -49,7 +49,7 @@ const PILHA = `(sel => { const out = []; document.querySelectorAll(sel).forEach(
   };
   const cel = async (j, n, w, h) => {
     const H = await phone(b, {scheme: w === 360 ? 'light' : 'dark', ctx: {viewport: {width: w, height: h}}}); await start(H, j, n); await votar(H, j);
-    const r = [...await H.evaluate(`${MEDE}(false, ${n < 3 ? 1 : j === 'con' ? n - 2 : Math.ceil(n / 2) - 1})`), ...await H.evaluate(`${PILHA}('.vstack.sp')`)], e = r.filter(x => x[0] !== '~');
+    const r = [...await H.evaluate(`${MEDE}(false, ${n < 3 ? 1 : j === 'con' ? n - 2 : Math.ceil(n / 2) - 1})`), ...await H.evaluate(`${PILHA}('.vtc-av.sp')`)], e = r.filter(x => x[0] !== '~');
     console.log(`${j} celular ${w} mesa ${n}`, r.join(' ')); if (e.length) bad.push(`${j} ${w} n${n}: ${e.join(', ')}`); if (H.errs.length) bad.push('erro ' + H.errs[0]);
     await H.screenshot({path: `${OUT}/fila-${j}-${w}-${n}.png`, clip: {x: 0, y: 0, width: w, height: Math.min(h, 640)}}); await H.context().close();
   };
@@ -61,7 +61,7 @@ const PILHA = `(sel => { const out = []; document.querySelectorAll(sel).forEach(
     let run = true; (async () => { while (run){ try { const q = await H.ev(`(() => { const q = window.__q || []; window.__q = []; const p = NET.peers.get('tvp'); if (p){ p.seen = Date.now(); p.open = true; } return q; })()`); if (q.length) await te(`(${JSON.stringify(q)}).forEach(x => guestMsg(JSON.parse(x))), 1`); } catch (e){} await wait(60); } })();
     await votar(H, j); await wait(1200);
     // na TV a fila da mesa só existe no Conexões; na Adedonha quem votou fica ao lado
-    const r = [...(j === 'con' ? await T.evaluate(`${MEDE}(true, -1)`) : []), ...await T.evaluate(`${PILHA}('.tvsv-av,.vstack.sp')`)], e = r.filter(x => x[0] !== '~');
+    const r = [...(j === 'con' ? await T.evaluate(`${MEDE}(true, -1)`) : []), ...await T.evaluate(`${PILHA}('.tvst-av,.vtc-av.sp')`)], e = r.filter(x => x[0] !== '~');
     console.log(`${j} tv mesa ${n}`, r.join(' ')); if (e.length) bad.push(`${j} tv n${n}: ${e.join(', ')}`); if (H.errs.length || T.errs.length) bad.push('erro ' + [...H.errs, ...T.errs][0]);
     await T.screenshot({path: `${OUT}/fila-${j}-tv-${n}.png`}); run = false; await wait(150); await H.context().close(); await T.context().close();
   };

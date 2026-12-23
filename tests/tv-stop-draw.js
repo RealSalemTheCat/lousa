@@ -16,7 +16,7 @@ const { URL, OUT } = require('./lib');
   const pump = (async () => { while (run){ try{ const q = await ev(H, `(()=>{const q=window.__q||[]; window.__q=[]; const tp=NET.peers.get('tvp'); if (tp){ tp.seen=Date.now(); tp.open=true; } return q})()`); if (q.length) await ev(T, `(${JSON.stringify(q)}).forEach(x=>guestMsg(JSON.parse(x))),1`); }catch(e){} await new Promise(r => setTimeout(r, 60)); } })();
   await ev(H, `startMode('stop')`); await H.waitForTimeout(800);
   await ev(H, `G.cfg.review='player'; act({t:'start'})`);
-  await T.waitForTimeout(2500); console.log(await ev(T, `JSON.stringify([...document.querySelectorAll('.tvd-fx,.tvd-cats,.tvd-sw,.tvd')].map(e=>[e.className,Math.round(e.getBoundingClientRect().top),Math.round(e.getBoundingClientRect().height),e.offsetHeight,getComputedStyle(e).marginBottom]).concat([[getComputedStyle(document.querySelector('.tvd-fx')).transform, getComputedStyle(document.querySelector('#tv')).getPropertyValue('--z')]]))`));
+  await T.waitForTimeout(2500); console.log(await ev(T, `JSON.stringify([...document.querySelectorAll('.tvst-letfx,.tvst-cats,.tvst-sw,.tvst-let')].map(e=>[e.className,Math.round(e.getBoundingClientRect().top),Math.round(e.getBoundingClientRect().height),e.offsetHeight,getComputedStyle(e).marginBottom]).concat([[getComputedStyle(document.querySelector('.tvst-letfx')).transform, getComputedStyle(document.querySelector('#tv')).getPropertyValue('--z')]]))`));
   for (let i = 0; i < 16; i++){ await T.waitForTimeout(450); await T.screenshot({path: OUT + '/tvdr-' + String(i).padStart(2, '0') + '.png'}); }
   await ev(H, `act({t:'go'})`); await T.waitForTimeout(1500);
   await ev(H, `stopNow(NET.roster[1].id)`);
