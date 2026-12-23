@@ -248,8 +248,10 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    - Na segunda partida o saco abria fechado e ficava em "Misturando as palavras…" para sempre.
    - Rajada: opção de esconder as próximas palavras (nem quem dá a dica vê); sem ela, tocar numa palavra vai direto a ela e gasta um pulo.
    `tests/ss-saco.js` confere tudo com anfitrião, convidado e Telão.
-10. **Esperando escolha do dono.** Guardar as palavras do saco preto de uma partida para outra: três jeitos em `mockups/super-senha-saco.html`.
-    O lugar onde ficarem guardadas entra também na cópia dos dados do app (frente das predefinições).
+10. **Feito, falta publicar e conferir no aparelho.** Saco preto que guarda senhas (o dono pediu para juntar o melhor das três opções de `mockups/super-senha-saco.html`):
+    abre com senhas de outras partidas, quem quiser escreve mais, quem está sem ideia puxa uma às cegas, e com zero de cada um ninguém escreve.
+    Com o teclado aberto o saco fica à vista e a senha é vista caindo; animações do saco refeitas (papel que se dobra e cai para dentro, etiqueta que pende do laço, sacudida).
+    `tests/ss-guardadas.js` confere. A lista guardada precisa entrar na cópia dos dados do app (frente das predefinições).
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 

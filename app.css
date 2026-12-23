@@ -3081,7 +3081,7 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-bago{flex:0 0 100%;text-align:center;font:600 13px/1.4 var(--uif);color:var(--tx2)}
 .ss-bagme{display:none;flex:0 0 100%;align-items:center;gap:8px;margin-top:6px;font:600 13px var(--uif);color:var(--tx2)}
 .ss-bagt{font:700 14px var(--uif);color:var(--tx2);font-variant-numeric:tabular-nums}
-.ss-slip{position:fixed;left:0;top:0;z-index:120;display:grid;place-items:center;box-sizing:border-box;padding:7px 12px;border-radius:6px;overflow:hidden;background:#fffdf6;color:#1b1a1e;font:700 14px var(--uif);white-space:nowrap;box-shadow:0 6px 14px -6px rgba(0,0,0,.4);pointer-events:none;will-change:transform}
+.ss-slip{position:fixed;left:0;top:0;z-index:120;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:7px 12px;border-radius:6px;overflow:hidden;background:#fffdf6;color:#1b1a1e;font:700 14px var(--uif);white-space:nowrap;box-shadow:0 6px 14px -6px rgba(0,0,0,.4);pointer-events:none;will-change:transform}
 .ss-slip::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 49%,rgba(27,26,30,.22) 50%,rgba(27,26,30,.07) 51%);opacity:var(--ss-fold,0)}
 .ss-slip.old{background:#dccbff}
 .ss-slipw{position:fixed;left:0;top:0;z-index:120;overflow:hidden;pointer-events:none}
@@ -3090,17 +3090,17 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-mwo{font-style:normal;color:var(--tx2)}
 .ss-bagok{flex:none;font:600 13px var(--uif);font-style:normal;color:var(--tx3)}
 /* teclado aberto: o saco fica à vista, logo acima do campo, do maior tamanho que couber */
-.mode.kbo:has(.ss-bagm) > .mh,.mode.kbo:has(.ss-bagm) > .mf,.kbo .ss-bagm > .mstate,.kbo .ss-bagm > .ss-prog,.kbo .ss-bagm > .ss-for,.kbo .ss-bagm > .ss-mine{display:none}
-.kbo .ss-bagm{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-.kbo .ss-bagm > .ss-bagbox{flex:1;min-height:0;container-type:size;flex-direction:row;justify-content:center;gap:20px;padding:6px 0}
-.kbo .ss-bagm .ss-bagw{width:min(170px,88cqh);height:min(193px,100cqh)}
-.kbo .ss-bagm .ss-bagn{flex:0 1 160px;justify-content:start}
-.kbo .ss-bagm .ss-bago{text-align:start}
-.kbo .ss-bagm .ss-bagme{display:flex}
-.kbo .ss-bagm .ss-addf,.kbo .ss-bagm .ss-berr,.kbo .ss-bagm .ss-pull{flex:none}
-.kbo .ss-bagm .ss-pull{align-self:flex-start}
-.kbo .ss-bagm .ss-addf{padding:6px 0 10px}
-.kbo .ss-bagm .ss-berr{margin:-6px 0 2px}
+.ss-kbo .ss-bagm > .mstate,.ss-kbo .ss-bagm > .ss-prog,.ss-kbo .ss-bagm > .ss-for,.ss-kbo .ss-bagm > .ss-mine{display:none}
+.ss-kbo > .ss-bagm{position:absolute;inset:0;z-index:6;background:var(--app-bg);display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.ss-kbo .ss-bagm > .ss-bagbox{flex:1;min-height:0;container-type:size;flex-direction:row;justify-content:center;gap:20px;padding:6px 0}
+.ss-kbo .ss-bagm .ss-bagw{width:min(170px,88cqh);height:min(193px,100cqh)}
+.ss-kbo .ss-bagm .ss-bagn{flex:0 1 160px;justify-content:start}
+.ss-kbo .ss-bagm .ss-bago{text-align:start}
+.ss-kbo .ss-bagm .ss-bagme{display:flex}
+.ss-kbo .ss-bagm .ss-addf,.ss-kbo .ss-bagm .ss-berr,.ss-kbo .ss-bagm .ss-pull{flex:none}
+.ss-kbo .ss-bagm .ss-pull{align-self:flex-start}
+.ss-kbo .ss-bagm .ss-addf{padding:6px 0 10px}
+.ss-kbo .ss-bagm .ss-berr{margin:-6px 0 2px}
 /* fim da partida: o saco guarda as palavras */
 .ss-gd{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 14px;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}
 .ss-gdb{width:58px;height:66px}

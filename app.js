@@ -10619,7 +10619,7 @@ function ssBegin(){
   if (c.src.some(s => s !== 'bag') && !SSB){ toast('Carregando as palavras… toque de novo'); ssBank().then(() => renderMode()); return false; }
   if (c.src.some(s => s !== 'bag') && !(ssBankFit(c) || []).length && !c.src.includes('bag')){ toast('Nenhuma palavra com essa escolha: marque mais categorias ou dificuldades'); return false; }
   const bag = c.src.includes('bag'), old = bag ? ssSackPick(c.bagOld) : [];
-  if (bag && !c.bagN && !old.length){ toast(c.bagOld ? 'Ainda não há palavras guardadas: deixe cada um escrever pelo menos uma' : 'O saco ficaria vazio: escolha quantas palavras entram'); return false; }
+  if (bag && !c.bagN && !old.length){ toast(c.bagOld ? 'Ainda não há senhas guardadas: deixe cada um escrever pelo menos uma' : 'O saco ficaria vazio: escolha quantas senhas entram'); return false; }
   saveModeRules();
   G.hist = []; G.adj = {}; G.round = 0; G.rd = 0; G.bag = {}; G.bagOk = {}; G.enc = {}; G.encDone = []; G.tn = null; G.vz = null; G.teams = []; G.v0 = 0; G.stats = {}; G.ban = {};
   // nada da partida anterior continua (o saco fechado prendia a segunda partida em "Misturando as palavras…")
@@ -11566,7 +11566,7 @@ function ssSetupHTML(){
       + `<div class="mrow col"><span class="ss-cath">Categorias<span><button class="lnk press" data-ss="catall">Todas</button><button class="lnk press" data-ss="catnone">Nenhuma</button></span></span><div class="ss-chips">${SS_CATS.map(([id, n, col], i) => `<button class="ss-chip press" data-ss="chip" data-k="cats" data-v="${i}" aria-pressed="${c.cats.includes(i)}" style="--cc:${col}"><i></i>${n}</button>`).join('')}</div></div>`
       + ssDesc('Palavras do saco preto não têm categoria nem dificuldade: entram sempre.') + ssRow('Disponíveis com essa escolha', `<b class="ss-num">${bagOnly ? 'só o saco' : avail == null ? '…' : avail.toLocaleString('pt-BR')}</b>`))}
     ${bag ? ssSec('Saco preto', ssRow('Palavras de cada um', ssStep('bagN')) + ssRow('De outras partidas', ssStep('bagOld'), 0, 'o saco já abre com elas')
-      + ssRow('Guardadas até agora', `<span class="ss-bnr"><b class="ss-num">${ssSack().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="sack">Ver</button></span>`) + ssDesc((c.bagN ? 'O que a mesa escreve fica guardado neste aparelho.' : 'Ninguém escreve: o saco recebe as guardadas e a partida começa.') + (bagOnly ? '' : ' As palavras saem espalhadas pela partida, no meio das outras fontes.')) + (!c.bagN ? '' : ssRow('O saco fecha', ssSeg('bagEnd', [['all', 'Todos prontos'], ['t', 'Por tempo'], ['h', 'Anfitrião']], c.bagEnd), 1)
+      + ssRow('Guardadas até agora', `<span class="ss-bnr"><b class="ss-num">${ssSack().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="sack">Ver</button></span>`) + ssDesc((c.bagN ? 'O que a mesa escreve fica guardado neste aparelho.' : 'Ninguém escreve: o saco recebe as guardadas e a partida começa.') + (bagOnly ? '' : ' As senhas saem espalhadas pela partida, no meio das outras fontes.')) + (!c.bagN ? '' : ssRow('O saco fecha', ssSeg('bagEnd', [['all', 'Todos prontos'], ['t', 'Por tempo'], ['h', 'Anfitrião']], c.bagEnd), 1)
       + ssDesc({all:'Fecha sozinho quando todos escreveram as suas.', t:'Fecha quando o tempo acabar, com o que tiver entrado.', h:'Fecha quando o anfitrião tocar em Fechar o saco.'}[c.bagEnd]) + (c.bagEnd === 't' ? ssRow('Tempo para escrever', ssStep('bagT')) : ''))
       + ssRow('Palavras iguais', ssSeg('bagDup', [['join', 'Juntar numa só'], ['keep', 'Deixar repetir']], c.bagDup), 1) + ssDesc(c.bagDup === 'join' ? 'Duas pessoas mandaram a mesma: vira uma carta só, e as duas contam como escritas.' : 'Cada uma vira uma carta; a palavra pode sair duas vezes.')
       + (bagOnly ? ssRow('Se o saco esvaziar', ssSeg('bagEmpty', [['fill', 'Completa com o banco'], ['end', 'Acaba a rodada']], c.bagEmpty), 1) : '')
@@ -11605,23 +11605,23 @@ const ssBagSVG = () => `<svg class="ss-bagsvg" viewBox="0 0 160 180" aria-hidden
   <g class="ss-tuft" style="transform-origin:80px 60px;opacity:0"><path d="M70 62Q67 44 56 33Q80 40 104 33Q93 44 90 62z" fill="#232329"/><path d="M62 36q18 6 36 0" stroke="#34343c" stroke-width="2" fill="none"/></g>
   <path class="ss-rope" d="M66 58q14 7 28 0" stroke="#ffad2a" stroke-width="6" fill="none" stroke-linecap="round" pathLength="10" stroke-dasharray="10" stroke-dashoffset="10"/>
   <g class="ss-knot" style="transform-origin:95px 58px;transform:scale(0)"><path d="M95 58q15-12 15 2t-15-2M95 58q-3 13 6 18M95 58q8 10 2 20" stroke="#ffad2a" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="95" cy="58" r="4" fill="#ffad2a"/></g></g></svg>`;
-const ssBagW = cls => `<div class="ss-bagw ${cls || ''}" data-k="bag${G.gid}" ${cls ? 'data-keep' : ''}>${ssBagSVG()}<div class="ss-bagtg"><b class="ss-bagth">Fechado</b><span class="ss-bagmt">${ssPl2(ssBagTot(), 'palavra', 'palavras')}</span></div></div>`;
+const ssBagW = cls => `<div class="ss-bagw ${cls || ''}" data-k="bag${G.gid}" ${cls ? 'data-keep' : ''}>${ssBagSVG()}<div class="ss-bagtg"><b class="ss-bagth">Fechado</b><span class="ss-bagmt">${ssPl2(ssBagTot(), 'senha', 'senhas')}</span></div></div>`;
 const ssBagTot = () => Object.values(G.bag || {}).reduce((s, l) => s + l.length, 0) + (G.old || 0);
 function ssBagFor(){ const me = myId(), host = NET.role === 'host'; if (G.pl.includes(me) && !(host && MV.ssFor && MV.ssFor !== me)) return me; if (host){ const nd = G.pl.filter(id => !ssHasDev(id)); return nd.includes(MV.ssFor) ? MV.ssFor : nd[0] || null; } return null; }
 function ssBagHTML(){
   const c = G.cfg, host = NET.role === 'host', who = ssBagFor(), mine = who ? G.bag[who] || [] : [], shut = !!G.bagShut, tot = ssBagTot(), nodev = G.pl.filter(id => !ssHasDev(id));
   const left = Math.max(0, c.bagN - mine.length), tEnd = G.bagTEnd && c.bagN && !shut ? `<span class="ss-bagt" data-ssclock="${G.bagTEnd}"></span>` : '';
   const dots = (k, l) => `<span class="ss-dots">${Array.from({length: c.bagN}, (_, i) => `<i class="${i < k ? 'on' : ''} ${(l[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span>`, ok = who && (G.bagOk || {})[who], old = G.old || 0;
-  const tt = shut ? 'O saco está fechado' : c.bagN ? `Escreva ${ssPl2(c.bagN, 'palavra', 'palavras')} ou expressões` : 'Só palavras de outras partidas';
+  const tt = shut ? 'O saco está fechado' : c.bagN ? `Escreva ${ssPl2(c.bagN, 'palavra', 'palavras')} ou expressões` : 'Só senhas de outras partidas';
   const tx = shut ? 'As palavras vão aparecer misturadas nas cartas, com o selo do saco.' : c.bagN ? 'Ninguém sabe ainda a própria equipe. Coisas que a mesa consiga adivinhar: um bicho, um objeto, uma pessoa famosa, um ditado.' : 'Desta vez ninguém escreve: o saco recebe as guardadas e a partida começa.';
   return `${mHead('Saco preto', 'palavras de todos')}<div class="mb ss-bagm">
     <div class="ss-bagbox" data-k="bagbox">${ssBagW()}<div class="ss-bagn" data-k="bn"><b class="ss-bagc">${tot}</b><small class="ss-bagnl">no saco</small>${old ? `<span class="ss-bago">${ssPl2(old, 'veio', 'vieram')} de outras partidas</span>` : ''}${who && c.bagN ? `<span class="ss-bagme">Suas ${dots(mine.length, mine)}</span>` : ''}</div>${tEnd}</div>
     <div class="mstate"><b>${tt}</b><span>${tx}</span></div>
     ${host && nodev.length ? `<div class="ss-for"><span>Escrevendo por</span><div>${(G.pl.includes(myId()) ? [myId()] : []).concat(nodev).map(id => `<button class="ss-forb press" data-ss="for" data-id="${esc(id)}" aria-pressed="${id === who}">${avChip(id)}<b>${ssNm(id)}</b><em>${(G.bag[id] || []).length}/${c.bagN}</em></button>`).join('')}</div></div>` : ''}
-    ${who && !shut && c.bagN ? `<form class="ss-addf" data-ssf="bag"><input id="ssBagIn" maxlength="30" placeholder="${left ? 'Sua palavra' : 'Já pôs as suas'}" autocomplete="off" enterkeyhint="send" ${left ? '' : 'disabled'}><button class="nbtn pri press" type="submit" ${left ? '' : 'disabled'}>${ssI('plus', 2.4)}Pôr no saco</button></form><div class="ss-berr" id="ssBagErr"></div>${left && G.sk ? '<button class="lnk ss-pull press" data-ss="bagpull">Sem ideia? Puxar uma de outra partida</button>' : ''}
+    ${who && !shut && c.bagN ? `<form class="ss-addf" data-ssf="bag"><input id="ssBagIn" maxlength="30" placeholder="${left ? 'Sua senha' : 'Já pôs as suas'}" autocomplete="off" enterkeyhint="send" ${left ? '' : 'disabled'}><button class="nbtn pri press" type="submit" ${left ? '' : 'disabled'}>${ssI('plus', 2.4)}Pôr no saco</button></form><div class="ss-berr" id="ssBagErr"></div>${left && G.sk ? '<button class="lnk ss-pull press" data-ss="bagpull">Sem ideia? Puxar uma de outra partida</button>' : ''}
       <div class="ss-mine">${mine.map((w, i) => `<span class="ss-mw">${w[0] === '#' ? '<em class="ss-mwo">De outra partida</em>' : who === myId() || !host ? esc(w) : '•••'}<button class="press" data-ss="bagdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : ''}
     ${c.bagN ? `<div class="ss-prog">${G.pl.map(id => { const l = G.bag[id] || [], k = l.length, o = (G.bagOk || {})[id]; return `<div class="${k >= c.bagN || o ? 'done' : ''}" data-ssbg="${esc(id)}">${avChip(id)}<span>${ssNm(id)}</span>${o && k < c.bagN ? '<em class="ss-bagok">já chega</em>' : ''}${dots(k, l)}</div>`; }).join('')}</div>` : ''}
-    </div><div class="mf">${host ? (shut ? '<span class="mwait">Misturando as palavras…</span>' : `<button class="nbtn press" data-m="end">Sair do modo</button>${c.bagN ? '<button class="nbtn pri press" data-ss="bagclose">Fechar o saco</button>' : '<span class="mwait">Juntando as palavras…</span>'}`) : `<span class="mwait">${shut ? 'Misturando as palavras…' : !c.bagN ? 'Juntando as palavras…' : ok ? 'Esperando a mesa' : left ? `Faltam ${left}` : 'Suas palavras estão no saco'}</span>${!shut && left && who && c.bagEnd === 'all' && (old || mine.length) ? `<button class="nbtn press" data-ss="bagok">${ok ? 'Escrever mais' : 'Já chega'}</button>` : ''}`}</div>`;
+    </div><div class="mf">${host ? (shut ? '<span class="mwait">Misturando as palavras…</span>' : `<button class="nbtn press" data-m="end">Sair do modo</button>${c.bagN ? '<button class="nbtn pri press" data-ss="bagclose">Fechar o saco</button>' : '<span class="mwait">Juntando as senhas…</span>'}`) : `<span class="mwait">${shut ? 'Misturando as palavras…' : !c.bagN ? 'Juntando as senhas…' : ok ? 'Esperando a mesa' : left ? `Faltam ${left}` : 'Suas palavras estão no saco'}</span>${!shut && left && who && c.bagEnd === 'all' && (old || mine.length) ? `<button class="nbtn press" data-ss="bagok">${ok ? 'Escrever mais' : 'Já chega'}</button>` : ''}`}</div>`;
 }
 /* fechar: a boca franze, a corda dá a volta, o laço estoura, o saco pula, a etiqueta cai e balança; depois ele sacode para misturar.
    Tudo contado de G.bagShut: quem chega no meio entra no ponto certo */
@@ -11687,7 +11687,7 @@ function ssBagNum(root, w){
    ao abrir, as de outras partidas chovem no saco */
 function ssBagIn(root){
   const tv = TV.on, w = root.querySelector('.ss-bagw'), now = {}; if (!w) return; G.pl.forEach(id => now[id] = (G.bag[id] || []).length);
-  const mt = w.querySelector('.ss-bagmt'), t = ssPl2(ssBagTot(), 'palavra', 'palavras'); if (mt && mt.textContent !== t) mt.textContent = t;   // no Telão o saco não é refeito (data-keep)
+  const mt = w.querySelector('.ss-bagmt'), t = ssPl2(ssBagTot(), 'senha', 'senhas'); if (mt && mt.textContent !== t) mt.textContent = t;   // no Telão o saco não é refeito (data-keep)
   const was = w._n; w._n = now;
   if (!was){ const n = G.old || 0; if (n && !G.bagShut && hostNow() - G.bagT0 < 1600 + netSlack()){ const k = Math.min(n, 14), b = w.getBoundingClientRect(), K = b.width / 150, y0 = Math.max(tv ? 40 : -20, b.top - 260 * K);
       for (let i = 0; i < k; i++) ssSlip(root, {x: b.left + b.width / 2 + (i % 2 && !tv ? 1 : -1) * (40 + (i * 53) % 90) * K, y: y0}, '', {tv, old:1, k: Math.floor((i + 1) * n / k) - Math.floor(i * n / k), wait: 420 + i * Math.min(120, 1500 / k)}); }
@@ -11704,7 +11704,7 @@ function ssBagIn(root){
 /* o teclado abre ou fecha na tela do saco: some o que não importa e o saco, a conta e o campo deslizam até o lugar novo (o saco fica sempre à vista) */
 function ssKbMove(muda){
   const L = [...modeEl.querySelectorAll('.ss-bagm .ss-bagw, .ss-bagm .ss-bagn, .ss-bagm .ss-addf')], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, was = modeEl.classList.contains('kbo'), a = L.map(el => el.getBoundingClientRect());
-  L.forEach(el => { if (el._kb) el._kb.cancel(); }); muda(); const m = modeEl.querySelector('.ss-bagm'), kbo = modeEl.classList.contains('kbo'); if (m && kbo) m.scrollTop = 0; if (calm) return;
+  L.forEach(el => { if (el._kb) el._kb.cancel(); }); muda(); const m = modeEl.querySelector('.ss-bagm'), kbo = modeEl.classList.contains('kbo'); modeEl.classList.toggle('ss-kbo', kbo); if (m && kbo) m.scrollTop = 0; if (calm) return;
   L.forEach((el, i) => { const r = el.getBoundingClientRect(), p = a[i], bag = el.classList.contains('ss-bagw'), dx = bag ? p.left + p.width / 2 - r.left - r.width / 2 : p.left - r.left, dy = bag ? p.top + p.height / 2 - r.top - r.height / 2 : p.top - r.top, k = bag && r.width ? p.width / r.width : 1;
     if (Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(k - 1) > .01) el._kb = el.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`}, {transform:'none'}], {duration:360, easing:'cubic-bezier(.3,.9,.3,1)'}); });
   if (was !== kbo && !kbo) modeEl.querySelectorAll('.ss-bagm > .mstate, .ss-bagm > .ss-prog, .ss-bagm > .ss-for').forEach(el => el.animate([{opacity:0}, {opacity:0, offset:.3}, {opacity:1}], {duration:420}));
@@ -11712,7 +11712,7 @@ function ssKbMove(muda){
 /* fim da partida: as palavras novas voltam para o saco e ficam para a próxima */
 function ssKeepHTML(){
   const k = G.sack, host = NET.role === 'host'; if (!k || !k.t && !k.off) return '';
-  return `<div class="ss-gd ${k.off ? 'off' : ''}" data-r="gd"><div class="ss-bagw ss-gdb" data-k="gdb">${ssBagSVG()}</div><div class="ss-gdt"><b class="ss-gdh">${k.off ? 'As novas não foram guardadas' : `${ssPl2(k.t, 'palavra guardada', 'palavras guardadas')}`}</b><span class="ss-gds">${k.off ? 'O saco continua com as de antes.' : k.n ? `${ssPl2(k.n, 'nova', 'novas')} desta partida, para as próximas.` : 'Prontas para a próxima partida.'}</span></div>${host && (k.n || k.off) ? `<button class="lnk ss-gdx press" data-ss="keep">${k.off ? 'Guardar' : 'Não guardar'}</button>` : ''}</div>`;
+  return `<div class="ss-gd ${k.off ? 'off' : ''}" data-r="gd"><div class="ss-bagw ss-gdb" data-k="gdb">${ssBagSVG()}</div><div class="ss-gdt"><b class="ss-gdh">${k.off ? 'As novas não foram guardadas' : `${ssPl2(k.t, 'senha guardada', 'senhas guardadas')}`}</b><span class="ss-gds">${k.off ? 'O saco continua com as de antes.' : k.n ? `${ssPl2(k.n, 'nova', 'novas')} desta partida, para as próximas.` : 'Prontas para a próxima partida.'}</span></div>${host && (k.n || k.off) ? `<button class="lnk ss-gdx press" data-ss="keep">${k.off ? 'Guardar' : 'Não guardar'}</button>` : ''}</div>`;
 }
 function ssKeepRun(root){ const el = root.querySelector('.ss-gd'); if (!el || !G.sack || !G.sack.n || MV.ssKp === G.gid || el._io || typeof IntersectionObserver === 'undefined') return;
   el._io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting) || MV.ssKp === G.gid) return; MV.ssKp = G.gid; el._io.disconnect(); const b = ssMid(el.querySelector('.ss-gdb')); for (let i = 0; i < Math.min(5, G.sack.n); i++) ssSlip(el, {x: b.x + (i % 2 ? 1 : -1) * (24 + i * 9), y: b.y - 120}, '', {wait: 260 + i * 170}); }, {threshold:.7}); el._io.observe(el); }
@@ -11721,17 +11721,17 @@ function ssSackClose(){ const el = $('#ssSk'); if (!el || el._bye) return; el._b
   el.querySelector('.ss-lkwin').animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(12px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); if (G && G.mode === 'senha'){ MV.lastHtml = ''; renderMode(); } }
 function ssSackOpen(){
   const old = $('#ssSk'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'ssSk'; el.className = 'ss-lk';
-  el.innerHTML = `<div class="ss-lkbg"></div><div class="ss-lkwin ss-bnwin" role="dialog" aria-modal="true" aria-label="Palavras guardadas"><div class="ss-lkhd"><b class="ss-lkt">Palavras guardadas</b><button class="ss-lkx press" data-sk="close" aria-label="Fechar">${ssI('x', 2.4)}</button></div>
+  el.innerHTML = `<div class="ss-lkbg"></div><div class="ss-lkwin ss-bnwin" role="dialog" aria-modal="true" aria-label="Senhas guardadas"><div class="ss-lkhd"><b class="ss-lkt">Senhas guardadas</b><button class="ss-lkx press" data-sk="close" aria-label="Fechar">${ssI('x', 2.4)}</button></div>
     <div class="ss-skh"><p class="ss-skn" aria-live="polite"></p><button class="lnk press ss-skb" data-sk="show">Mostrar</button></div><div class="ss-lkbd ss-bnbd"><div class="ss-skl veil"></div></div>
     <div class="ss-lkft"><button class="lnk press" data-sk="all">Esvaziar</button><button class="nbtn pri press" data-sk="close">Pronto</button></div></div>`;
   document.body.append(el); const L = el.querySelector('.ss-skl'), note = el.querySelector('.ss-skn'), ago = at => { const d = Math.floor((Date.now() - at) / 864e5); return !at ? 'ainda não saiu' : d < 1 ? 'saiu hoje' : d < 2 ? 'saiu ontem' : d < 30 ? `saiu há ${d} dias` : `saiu há ${ssPl2(Math.floor(d / 30), 'mês', 'meses')}`; };
-  const head = () => { const n = ssSack().length; note.textContent = n ? `${ssPl2(n, 'palavra', 'palavras')} neste aparelho` : 'Nenhuma ainda. O que a mesa puser no saco preto fica guardado aqui.'; el.querySelector('[data-sk="show"]').hidden = el.querySelector('[data-sk="all"]').hidden = !n; };
+  const head = () => { const n = ssSack().length; note.textContent = n ? `${ssPl2(n, 'senha', 'senhas')} neste aparelho` : 'Nenhuma ainda. O que a mesa puser no saco preto fica guardado aqui.'; el.querySelector('[data-sk="show"]').hidden = el.querySelector('[data-sk="all"]').hidden = !n; };
   const draw = () => { head(); L.innerHTML = ssSack().slice().reverse().map(x => `<div class="ss-bnrow" data-w="${esc(normT(x.w))}"><span class="ss-wcol"><b class="ss-w ss-skw">${esc(x.w)}</b><small class="ss-bns">${ago(x.at)}</small></span><button class="nbtn press ss-bng" data-sk="del" aria-label="Tirar da lista">Tirar</button></div>`).join(''); };
   draw();
   el.addEventListener('click', e => { const t = e.target, b = t.closest('[data-sk]'), a = b && b.dataset.sk; if (t.classList.contains('ss-lkbg') || a === 'close'){ ssSackClose(); return; }
     if (a === 'show'){ const v = L.classList.toggle('veil'); b.textContent = v ? 'Mostrar' : 'Esconder'; }
     if (a === 'del'){ const r = b.closest('.ss-bnrow'); if (r._go) return; r._go = 1; b.disabled = true; ssSackSet(ssSack().filter(x => normT(x.w) !== r.dataset.w)); save(); ssSnd('pop'); head(); const h = r.offsetHeight + 'px'; r.animate([{height:h, minHeight:'0px', opacity:1, transform:'none'}, {height:h, minHeight:'0px', opacity:0, transform:'translateX(40%)', offset:.5}, {height:'0px', minHeight:'0px', paddingTop:0, paddingBottom:0, opacity:0, transform:'translateX(40%)'}], {duration:380, fill:'forwards', easing:'ease-in-out'}).onfinish = () => r.remove(); }
-    if (a === 'all') confirmBox({title:'Esvaziar o saco?', text:`${ssPl2(ssSack().length, 'palavra guardada some', 'palavras guardadas somem')} deste aparelho.`, ok:'Esvaziar', no:'Voltar', warn:true, onOk: () => { ssSackSet([]); save(); draw(); }}); });
+    if (a === 'all') confirmBox({title:'Esvaziar o saco?', text:`${ssPl2(ssSack().length, 'senha guardada some', 'senhas guardadas somem')} deste aparelho.`, ok:'Esvaziar', no:'Voltar', warn:true, onOk: () => { ssSackSet([]); save(); draw(); }}); });
   el._key = e => { if (e.key === 'Escape' && !$('#cfm')) ssSackClose(); }; addEventListener('keydown', el._key);
   el.querySelector('.ss-lkbg').animate([{opacity:0}, {opacity:1}], {duration:200}); el.querySelector('.ss-lkwin').animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
 }
@@ -12157,7 +12157,7 @@ function ssAfter(){
   if (G.phase === 'prep') ssCnRun(modeEl);
   if (G.phase === 'teams'){ const b = modeEl.querySelector('.ss-draw'); if (b) ssDrawFit(b); ssDrawAnim(modeEl); if (b && G.draw.st !== 'run' && !(PG.d && PG.d.on)){ G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), false)); ssDrawNote(b); } }   // o anfitrião mudou alguém: anda aqui também
   if (G.phase !== 'setup') ssLkClose(true);
-  if (G.phase === 'bag'){ if (G.bagShut) ssBagCloseFx(modeEl, hostNow() - G.bagShut); ssBagIn(modeEl); }
+  if (G.phase === 'bag'){ modeEl.classList.toggle('ss-kbo', modeEl.classList.contains('kbo')); if (G.bagShut) ssBagCloseFx(modeEl, hostNow() - G.bagShut); ssBagIn(modeEl); }
   if (G.phase === 'setup' && NET.role === 'host' && !SSB) ssBank().then(() => { if (G && G.mode === 'senha' && G.phase === 'setup') { MV.lastHtml = ''; renderMode(); } });
   if (G.phase === 'vez') ssTlRun(modeEl);
   if (G.phase !== 'vez' && G.phase !== 'score') MV.ssBan = false; else ssBanFx(modeEl);
@@ -12248,7 +12248,7 @@ function ssLounge(){
       ['star', 'Cada acerto vale 1 ponto. Dica que quebra regra é anulada.']],
     rules:[['fmt', 'list', fmt], ['end', 'stop', end], ['time', 'clock', `${B(tm + ' s')} por vez${c.tBonus ? ` · acerto ${B('+' + c.tOk + ' s')}` : ''}`],
       lr ? ['lr', 'card', `Lista de ${B(c.lrN + ' palavras')} por vez`] : ['look', 'card', `Carta: ${B(c.look === 'pile' ? 'pilha de cartas' : 'letreiro')}${c.where === 'tv' ? ', no telão' : ', na testa'}`],
-      ['skip', 'rep', sk], bag && ['bag', 'bag', `Saco preto: ${c.bagN ? `${B(ssPl2(c.bagN, 'palavra', 'palavras'))} de cada um` : 'palavras de outras partidas'}${c.judge !== 'no' ? ', dá para contestar' : ''}`],
+      ['skip', 'rep', sk], bag && ['bag', 'bag', `Saco preto: ${c.bagN ? `${B(ssPl2(c.bagN, 'palavra', 'palavras'))} de cada um` : 'senhas de outras partidas'}${c.judge !== 'no' ? ', dá para contestar' : ''}`],
       c.enc && !lr && c.fmt === 'teams' && ['enc', 'gift', `${B('Encomendas')}: a equipe em último manda palavras para a que lidera`],
       c.rounds && !lr && ['rounds', 'eye', `${B('Três rodadas')}: fala livre, uma palavra, mímica`]].filter(Boolean)};
 }
@@ -12305,7 +12305,7 @@ function tvSenhaScene(){
   ssShape();
   if (ph === 'setup') return tvLounge('senha');
   if (ph === 'bag'){ const tot = ssBagTot(), n = G.pl.length, done = G.pl.filter(id => (G.bagOk || {})[id] || (G.bag[id] || []).length >= c.bagN).length;
-    return {k:'ssbag' + G.gid, t:'Saco preto', s: c.bagN ? `${ssPl2(c.bagN, 'palavra', 'palavras')} de cada um` : 'palavras de outras partidas', cls:'sc-ss', h:`
+    return {k:'ssbag' + G.gid, t:'Saco preto', s: c.bagN ? `${ssPl2(c.bagN, 'palavra', 'palavras')} de cada um` : 'senhas de outras partidas', cls:'sc-ss', h:`
       <div class="ss-tvbagr" data-k="br">${ssBagW('ss-tvbag')}
         <div class="ss-tvbn" data-k="bn"><b class="ss-bagc">${tot}</b><span>no saco</span>${G.old ? `<small>${ssPl2(G.old, 'veio', 'vieram')} de outras partidas</small>` : ''}${G.bagTEnd && c.bagN && !G.bagShut ? '<small>fecha quando o tempo acabar</small>' : ''}</div></div>
       ${!c.bagN ? '' : tvPriv() ? tvAnon(n, done) : `<div class="ss-tvprog" data-k="pg" data-list>${G.pl.map(id => { const k = (G.bag[id] || []).length; return `<div class="${k >= c.bagN ? 'done' : ''}" data-k="${esc(id)}" data-ssbg="${esc(id)}">${tvAv(id)}<b>${tvNm(id)}</b><span class="ss-dots">${Array.from({length: c.bagN}, (_, i) => `<i class="${i < k ? 'on' : ''} ${((G.bag[id] || [])[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`}`};
