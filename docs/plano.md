@@ -242,7 +242,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    (testa, Telão ou lista; uma pessoa, a equipe ou a mesa toda); tempo que entra e sai com o relógio no comando e rastro de luz, com contraste no tema claro.
 8. **Feito, falta conferir no aparelho.** Sorteio das equipes com a "Carta do jogo" (escolha do dono em `mockups/super-senha-sorteio.html`): tudo de vez = cartas na mesa;
    um por um = carta a carta, acelerando e segurando na última. O nome tem um tamanho só na mesa toda.
-9. **Feito, falta publicar e conferir no aparelho.** Saco preto e lista da Rajada (relatos do dono, dez/2026):
+9. **Feito na v172, falta conferir no aparelho.** Saco preto e lista da Rajada (relatos do dono, dez/2026):
    - Os indicadores do saco ficavam parados nos outros celulares; agora a palavra cai no saco e a bolinha de quem escreveu acende na hora, também no Telão.
    - Junto com o banco, as palavras da mesa se perdiam entre milhares; agora são repartidas pelas vezes da partida, com a mesma chance para todos.
    - Na segunda partida o saco abria fechado e ficava em "Misturando as palavras…" para sempre.
