@@ -109,8 +109,8 @@ tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido
 
 Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
 1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 publicada na v165:** placar, intervalo, aviso de rodada e cardume, no celular
-   e no Telão. **Parte 2:** a conferência (`grp`, `gp`, `ghd`, `glab`, `gmem`, `gpts`, `sc-judge`) e as tags soltas do palco da correnteza,
-   liberadas com a v164 (o gesto novo de juntar e mover já está na main).
+   e no Telão. **Parte 2 publicada na v171:** a conferência
+   (`flx-g`, `flx-p`, `flx-py`…) e o palco da correnteza, sem nome antigo e sem tag solta, menos o avatar da ficha (`.flx-chip .mav svg`, do app).
 2. Rabisco Sem Fio (`rs`, `tvrs-`). **Publicada na v165:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
    sem uso da primeira versão apagadas; a Adedonha não usa mais `.rs`. Defeito mantido de propósito: avatar da conferência dos pontos (`.rspr .mav`).
 3. Conexões (`cx`, `tvcx`, `tvx-`). **Publicada na v169:** cartas, dados, escrita, placar e Telão sem tag solta. Ficam para depois:
@@ -242,7 +242,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    (testa, Telão ou lista; uma pessoa, a equipe ou a mesa toda); tempo que entra e sai com o relógio no comando e rastro de luz, com contraste no tema claro.
 8. **Feito, falta conferir no aparelho.** Sorteio das equipes com a "Carta do jogo" (escolha do dono em `mockups/super-senha-sorteio.html`): tudo de vez = cartas na mesa;
    um por um = carta a carta, acelerando e segurando na última. O nome tem um tamanho só na mesa toda.
-9. **Feito, falta publicar e conferir no aparelho.** Saco preto e lista da Rajada (relatos do dono, dez/2026):
+9. **Feito na v172, falta conferir no aparelho.** Saco preto e lista da Rajada (relatos do dono, dez/2026):
    - Os indicadores do saco ficavam parados nos outros celulares; agora a palavra cai no saco e a bolinha de quem escreveu acende na hora, também no Telão.
    - Junto com o banco, as palavras da mesa se perdiam entre milhares; agora são repartidas pelas vezes da partida, com a mesma chance para todos.
    - Na segunda partida o saco abria fechado e ficava em "Misturando as palavras…" para sempre.
@@ -278,3 +278,5 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
   "Vezes anteriores" e "Correções desta partida".
 - Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
+- **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
+  app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
