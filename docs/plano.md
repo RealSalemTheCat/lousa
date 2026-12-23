@@ -201,7 +201,13 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    abre, e cada parte sobe até o dono. Feito na v161; falta conferir no aparelho.
    Fila de avatares (pedido do dono): anéis e selos quase se encostavam com 8 na mesa. Feito: componente `avq` no Conexões e na
    Adedonha, celular e Telão, de 2 a 16 jogadores, com teste (`tests/filas.js`). Publicado na v159; falta conferir no aparelho.
-5. Mesmo exercício depois para o Rabisco.
+5. **Publicado na v178 (pedidos do dono de 23/12).** Falta conferir no aparelho.
+   - Nova partida sempre sorteia de novo, com a animação: se caía a mesma letra, a tela aparecia já sorteada e com as respostas antigas. A letra pode repetir (escolha do dono).
+   - Vale / Não vale com o número de votos no canto e contorno vazado, na Adedonha, no Conexões e na contestação do Super Senha.
+   - Juntar sempre à mão para o anfitrião, na votação e no resumo da categoria.
+   - Votar de novo no resumo; o placar da rodada abre o resumo de qualquer categoria. O Conexões ganhou o mesmo na conferência do par.
+   - Anulada e "já usada": o número incha e murcha a cada passo até o 0 e a carta inteira treme, sem "−10"; Juntar azul, ao lado dos botões de voto, e a sugestão de parecidas só para o anfitrião, na linha de "Já saíram".
+6. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)
 
