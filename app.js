@@ -10387,7 +10387,7 @@ const SS_CATS = [['animais', 'Animais', '#3ddc84', 'paw'], ['comidas', 'Comidas 
   ['expressoes', 'Expressões e ditados', '#f0793a', 'chat'], ['escola', 'Escola e ciência', '#5fc9e8', 'book'], ['cotidiano', 'Dia a dia e sociedade', '#b8c25a', 'news']];
 const SS_CSHORT = ['Animais', 'Comidas', 'Frutas', 'Objetos', 'Lugares', 'Profissões', 'Música', 'Esportes', 'Roupas', 'Veículos', 'Corpo', 'Plantas', 'Folclore', 'Natureza', 'Ações', 'Pessoas', 'Sentimentos', 'Festas', 'Cinema e TV', 'Expressões', 'Escola', 'Dia a dia'];
 /* tipo de cada palavra do banco (5º campo do palavras.js: 1, 2 e 3): id, nome, exemplo. Guardado em cfg.tipo pelo id */
-const SS_TIPO = [['s', 'Simples', 'cachorro'], ['c', 'Compostas', 'pé de moleque'], ['e', 'Expressões', 'engolir sapo']];
+const SS_TIPO = [['s', 'Simples', 'beija-flor'], ['c', 'Compostas', 'pé de moleque'], ['e', 'Expressões', 'engolir sapo']];
 /* equipes: nome e cor */
 const SS_TN = [['Laranja', '#ffad2a'], ['Azul', '#5aa9ff'], ['Verde', '#3ddc84'], ['Rosa', '#ff8fb1'], ['Roxa', '#b993ff'], ['Turquesa', '#3fd3c6'], ['Amarela', '#ffd24a'], ['Vermelha', '#ff5d6c']];
 const SS_DIF = ['Fácil', 'Normal', 'Difícil'];

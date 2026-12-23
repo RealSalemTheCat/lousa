@@ -1,6 +1,6 @@
 # Banco de palavras do Super Senha
 
-Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são 11.637: cerca de 9.000 curadas (fonte `a`) e 2.650 tiradas da OpenWordNet-PT e revisadas (fonte `d`). Por tipo: 5.897 simples, 4.098 compostas e 1.642 expressões.
+Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são 11.599: cerca de 9.000 curadas (fonte `a`) e 2.650 tiradas da OpenWordNet-PT e revisadas (fonte `d`). Por tipo: 6.396 simples, 3.584 compostas e 1.619 expressões.
 
 ## Onde fica e como o app lê
 
@@ -60,13 +60,13 @@ A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js
 
 ## Tipo (simples, composta, expressão)
 
-Na partida, `cfg.tipo` guarda os tipos ligados pelo nome (`['s', 'c', 'e']`, nomes em `SS_TIPO`); sem o ajuste, valem os três. O `montar.py` decide o tipo sozinho (`tipo()`): uma palavra só = simples; nome com espaço ou hífen = composta; ação com complemento, e tudo o que tem espaço em "Ações" e em "Expressões e ditados" = expressão. Quando ele erra (`frio na barriga` é expressão, embora pareça composta), a 4ª coluna do `.tsv` corrige: `s`, `c` ou `e`. `--tipos` lista tudo para conferir.
+Na partida, `cfg.tipo` guarda os tipos ligados pelo nome (`['s', 'c', 'e']`, nomes em `SS_TIPO`); sem o ajuste, valem os três. O `montar.py` decide o tipo sozinho (`tipo()`): uma palavra só, com ou sem hífen = simples (`beija-flor`); nome com espaço = composta (`peixe grande`); ação com complemento, e tudo o que tem espaço em "Ações" e em "Expressões e ditados" = expressão. Quando ele erra (`frio na barriga` é expressão, embora pareça composta), a 4ª coluna do `.tsv` corrige: `s`, `c` ou `e`. `--tipos` lista tudo para conferir.
 
 ## Fontes e licenças
 
 | Fonte | Como foi usada | Licença |
 |---|---|---|
-| OpenWordNet-PT (`github.com/own-pt/openWordnet-PT`) | palavras e nomes compostos, escolhidos um a um; os 2.651 com fonte `d` | CC BY 4.0 (LICENSE do projeto): exige o crédito, que está no cabeçalho do `palavras.js` |
+| OpenWordNet-PT (`github.com/own-pt/openWordnet-PT`) | palavras e nomes compostos, escolhidos um a um; os 2.648 com fonte `d` | CC BY 4.0 (LICENSE do projeto): exige o crédito, que está no cabeçalho do `palavras.js` |
 | FrequencyWords pt-BR (`github.com/hermitdave/FrequencyWords`) | só como régua do que é comum; nada dela está no banco | CC BY-SA 4.0 para os dados (README) |
 | Escrita própria | o resto das palavras, as compostas e todas as expressões e ditados | do app |
 

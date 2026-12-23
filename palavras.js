@@ -9,7 +9,7 @@
    - fonte: a = banco curado do app, d = dicionário (tirada da OpenWordNet-PT e revisada)
    - tipo: 1 palavra simples, 2 palavra composta, 3 expressão
    Contém dados da OpenWordNet-PT (github.com/own-pt/openWordnet-PT), licença CC BY 4.0, com seleção e classificação próprias.
-   Total: 11637 palavras. Veja docs/banco-de-palavras.md */
+   Total: 11599 palavras. Veja docs/banco-de-palavras.md */
 window.SS_BANK = {w:`cachorro|0|1|a|1
 gato|0|1|a|1
 elefante|0|1|a|1
@@ -74,8 +74,8 @@ arara|0|1|a|1
 águia|0|1|a|1
 gavião|0|1|a|1
 urubu|0|1|a|1
-beija-flor|0|1|a|2
-pica-pau|0|1|a|2
+beija-flor|0|1|a|1
+pica-pau|0|1|a|1
 andorinha|0|1|a|1
 canário|0|1|a|1
 periquito|0|1|a|1
@@ -86,11 +86,11 @@ dinossauro|0|1|a|1
 crocodilo|0|1|a|1
 tartaruga marinha|0|1|a|2
 peixinho dourado|0|1|a|2
-estrela-do-mar|0|1|a|2
+estrela-do-mar|0|1|a|1
 camarão|0|1|a|1
 siri|0|1|a|1
 ostra|0|1|a|1
-urso-polar|0|1|a|2
+urso-polar|0|1|a|1
 panda|0|1|a|1
 coala|0|1|a|1
 leopardo|0|1|a|1
@@ -104,7 +104,7 @@ cordeiro|0|1|a|1
 leitão|0|1|a|1
 gatinho|0|1|a|1
 cachorrinho|0|1|a|1
-porquinho-da-índia|0|1|a|2
+porquinho-da-índia|0|1|a|1
 pônei|0|1|a|1
 besouro|0|1|a|1
 vespa|0|1|a|1
@@ -114,8 +114,8 @@ piolho|0|1|a|1
 centopeia|0|1|a|1
 pássaro|0|1|a|1
 tatu|0|1|a|1
-macaco-prego|0|1|a|2
-onça-pintada|0|1|a|2
+macaco-prego|0|1|a|1
+onça-pintada|0|1|a|1
 pernilongo|0|1|a|1
 libélula|0|1|a|1
 pardal|0|1|a|1
@@ -125,14 +125,14 @@ sardinha|0|1|a|1
 atum|0|1|a|1
 salmão|0|1|a|1
 bacalhau|0|1|a|1
-peixe-palhaço|0|1|a|2
-porco-espinho|0|1|a|2
+peixe-palhaço|0|1|a|1
+porco-espinho|0|1|a|1
 búfalo|0|1|a|1
 boi|0|1|a|1
 touro|0|1|a|1
 égua|0|1|a|1
 mula|0|1|a|1
-arara-azul|0|1|a|2
+arara-azul|0|1|a|1
 cegonha|0|1|a|1
 gaivota|0|1|a|1
 pelicano|0|1|a|1
@@ -154,16 +154,16 @@ tarântula|0|1|a|1
 mariposa|0|1|a|1
 cigarra|0|1|a|1
 marimbondo|0|1|a|1
-abelha-rainha|0|1|a|2
+abelha-rainha|0|1|a|1
 caramujo|0|1|a|1
 iguana|0|1|a|1
-peixe-boi|0|1|a|2
+peixe-boi|0|1|a|1
 mamute|0|1|a|1
 tiranossauro|0|1|a|1
 lebre|0|1|a|1
-baleia-azul|0|1|a|2
-tubarão-branco|0|1|a|2
-urso-pardo|0|1|a|2
+baleia-azul|0|1|a|1
+tubarão-branco|0|1|a|1
+urso-pardo|0|1|a|1
 jacaré|0|1|a|1
 papagaio|0|1|a|1
 pinguim|0|1|a|1
@@ -174,11 +174,11 @@ polvo|0|1|a|1
 tubarão|0|1|a|1
 joaninha|0|1|a|1
 formiga|0|1|a|1
-bicho-preguiça|0|1|a|2
+bicho-preguiça|0|1|a|1
 capivara|0|1|a|1
-tatu-bola|0|1|a|2
-água-viva|0|1|a|2
-cavalo-marinho|0|1|a|2
+tatu-bola|0|1|a|1
+água-viva|0|1|a|1
+cavalo-marinho|0|1|a|1
 filhote|0|1|d|1
 pata|0|1|d|1
 bico|0|1|d|1
@@ -195,7 +195,7 @@ coelhinho|0|1|d|1
 bichano|0|1|d|1
 animal de estimação|0|1|d|2
 cão de guarda|0|1|d|2
-cão-guia|0|1|d|2
+cão-guia|0|1|d|1
 filhote de cachorro|0|1|d|2
 gato persa|0|1|d|2
 gato siamês|0|1|d|2
@@ -203,11 +203,11 @@ pastor alemão|0|1|d|2
 casinha de cachorro|0|1|d|2
 ração de gato|0|1|d|2
 ração de cachorro|0|1|d|2
-urso-branco|0|1|d|2
-baleia-branca|0|1|d|2
+urso-branco|0|1|d|1
+baleia-branca|0|1|d|1
 cavalo de corrida|0|1|d|2
 casca de ovo|0|1|a|2
-leão-marinho|0|1|d|2
+leão-marinho|0|1|d|1
 gato de rua|0|1|a|2
 cachorro de rua|0|1|a|2
 cachorro molhado|0|1|a|2
@@ -219,15 +219,15 @@ colmeia de abelha|0|1|a|2
 carrapato|0|2|a|1
 minhocuçu|0|2|a|1
 codorna|0|2|a|1
-coruja-buraqueira|0|2|a|2
-tico-tico|0|2|a|2
+coruja-buraqueira|0|2|a|1
+tico-tico|0|2|a|1
 sabiá|0|2|a|1
-bem-te-vi|0|2|a|2
-cobra-coral|0|2|a|2
+bem-te-vi|0|2|a|1
+cobra-coral|0|2|a|1
 cavala|0|2|a|1
 enguia|0|2|a|1
 raia|0|2|a|1
-tubarão-baleia|0|2|a|2
+tubarão-baleia|0|2|a|1
 orca|0|2|a|1
 morsa|0|2|a|1
 lontra|0|2|a|1
@@ -237,10 +237,10 @@ gambá|0|2|a|1
 toupeira|0|2|a|1
 doninha|0|2|a|1
 javali|0|2|a|1
-cachorro-do-mato|0|2|a|2
-lobo-guará|0|2|a|2
+cachorro-do-mato|0|2|a|1
+lobo-guará|0|2|a|1
 garça|0|2|a|1
-pinguim-imperador|0|2|a|2
+pinguim-imperador|0|2|a|1
 tamanduá|0|2|a|1
 camaleão|0|2|a|1
 morcego|0|2|a|1
@@ -254,9 +254,9 @@ jiboia|0|2|a|1
 sucuri|0|2|a|1
 cascavel|0|2|a|1
 jararaca|0|2|a|1
-louva-a-deus|0|2|a|2
-bicho-da-seda|0|2|a|2
-bicho-de-pé|0|2|a|2
+louva-a-deus|0|2|a|1
+bicho-da-seda|0|2|a|1
+bicho-de-pé|0|2|a|1
 saúva|0|2|a|1
 zangão|0|2|a|1
 mexilhão|0|2|a|1
@@ -264,12 +264,12 @@ marisco|0|2|a|1
 sanguessuga|0|2|a|1
 salamandra|0|2|a|1
 cágado|0|2|a|1
-tartaruga-de-couro|0|2|a|2
+tartaruga-de-couro|0|2|a|1
 boto|0|2|a|1
-tubarão-martelo|0|2|a|2
+tubarão-martelo|0|2|a|1
 moreia|0|2|a|1
 baiacu|0|2|a|1
-peixe-espada|0|2|a|2
+peixe-espada|0|2|a|1
 pirarucu|0|2|a|1
 tambaqui|0|2|a|1
 tilápia|0|2|a|1
@@ -284,8 +284,8 @@ pescada|0|2|a|1
 merluza|0|2|a|1
 arraia|0|2|a|1
 anêmona|0|2|a|1
-ouriço-do-mar|0|2|a|2
-pepino-do-mar|0|2|a|2
+ouriço-do-mar|0|2|a|1
+pepino-do-mar|0|2|a|1
 krill|0|2|a|1
 plâncton|0|2|a|1
 velociraptor|0|2|a|1
@@ -297,26 +297,26 @@ lêmure|0|2|a|1
 sagui|0|2|a|1
 bugio|0|2|a|1
 muriqui|0|2|a|1
-macaco-aranha|0|2|a|2
-tamanduá-bandeira|0|2|a|2
-tamanduá-mirim|0|2|a|2
-tatu-galinha|0|2|a|2
+macaco-aranha|0|2|a|1
+tamanduá-bandeira|0|2|a|1
+tamanduá-mirim|0|2|a|1
+tatu-galinha|0|2|a|1
 preá|0|2|a|1
 paca|0|2|a|1
 cutia|0|2|a|1
 mocó|0|2|a|1
-ouriço-cacheiro|0|2|a|2
+ouriço-cacheiro|0|2|a|1
 furão|0|2|a|1
 chinchila|0|2|a|1
-coelho-de-angorá|0|2|a|2
+coelho-de-angorá|0|2|a|1
 texugo|0|2|a|1
 guaxinim|0|2|a|1
-mão-pelada|0|2|a|2
+mão-pelada|0|2|a|1
 irara|0|2|a|1
 ariranha|0|2|a|1
 puma|0|2|a|1
 lince|0|2|a|1
-pantera-negra|0|2|a|2
+pantera-negra|0|2|a|1
 chita|0|2|a|1
 gnu|0|2|a|1
 antílope|0|2|a|1
@@ -326,18 +326,18 @@ bisão|0|2|a|1
 iaque|0|2|a|1
 alpaca|0|2|a|1
 dromedário|0|2|a|1
-porco-do-mato|0|2|a|2
+porco-do-mato|0|2|a|1
 queixada|0|2|a|1
 cateto|0|2|a|1
-morcego-vampiro|0|2|a|2
+morcego-vampiro|0|2|a|1
 gralha|0|2|a|1
 maritaca|0|2|a|1
 jandaia|0|2|a|1
-papa-capim|0|2|a|2
+papa-capim|0|2|a|1
 curió|0|2|a|1
 coleirinho|0|2|a|1
-joão-de-barro|0|2|a|2
-quero-quero|0|2|a|2
+joão-de-barro|0|2|a|1
+quero-quero|0|2|a|1
 carcará|0|2|a|1
 harpia|0|2|a|1
 condor|0|2|a|1
@@ -349,27 +349,27 @@ colhereiro|0|2|a|1
 guará|0|2|a|1
 tuiuiú|0|2|a|1
 jaburu|0|2|a|1
-tucano-toco|0|2|a|2
+tucano-toco|0|2|a|1
 araçari|0|2|a|1
 jacu|0|2|a|1
 mutum|0|2|a|1
 inhambu|0|2|a|1
 perdiz|0|2|a|1
 faisão|0|2|a|1
-pombo-correio|0|2|a|2
-papagaio-cinzento|0|2|a|2
+pombo-correio|0|2|a|1
+papagaio-cinzento|0|2|a|1
 cacatua|0|2|a|1
 calopsita|0|2|a|1
-galo-de-briga|0|2|a|2
+galo-de-briga|0|2|a|1
 marreco|0|2|a|1
 gerbil|0|2|a|1
-cobra-cega|0|2|a|2
+cobra-cega|0|2|a|1
 axolote|0|2|a|1
-galinha-d'angola|0|2|a|2
+galinha-d'angola|0|2|a|1
 quati|0|2|a|1
 lhama|0|2|a|1
 suricato|0|2|a|1
-mico-leão-dourado|0|2|a|2
+mico-leão-dourado|0|2|a|1
 garra|0|2|d|1
 réptil|0|2|d|1
 serpente|0|2|d|1
@@ -419,42 +419,42 @@ bezerra|0|2|d|1
 novilha|0|2|d|1
 garanhão|0|2|d|1
 felino|0|2|d|1
-peixe-dourado|0|2|d|2
-panda-gigante|0|2|d|2
+peixe-dourado|0|2|d|1
+panda-gigante|0|2|d|1
 ave de rapina|0|2|d|2
-tubarão-tigre|0|2|d|2
-urso-negro|0|2|d|2
-baleia-jubarte|0|2|d|2
-baleia-franca|0|2|d|2
-baleia-assassina|0|2|d|2
+tubarão-tigre|0|2|d|1
+urso-negro|0|2|d|1
+baleia-jubarte|0|2|d|1
+baleia-franca|0|2|d|1
+baleia-assassina|0|2|d|1
 pavão real|0|2|d|2
-cobra-real|0|2|d|2
-tartaruga-gigante|0|2|d|2
+cobra-real|0|2|d|1
+tartaruga-gigante|0|2|d|1
 burro de carga|0|2|d|2
 animal de carga|0|2|d|2
 cão de caça|0|2|d|2
-elefante-africano|0|2|d|2
-lula-gigante|0|2|d|2
-rinoceronte-branco|0|2|d|2
+elefante-africano|0|2|d|1
+lula-gigante|0|2|d|1
+rinoceronte-branco|0|2|d|1
 mosca doméstica|0|2|d|2
-abelha-operária|0|2|d|2
+abelha-operária|0|2|d|1
 golden retriever|0|2|d|2
 husky siberiano|0|2|d|2
 gato angorá|0|2|d|2
-viúva-negra|0|2|d|2
-peixe-elétrico|0|2|d|2
-aranha-caranguejeira|0|2|a|2
-lobo-marinho|0|2|d|2
-leopardo-das-neves|0|2|d|2
-pinguim-rei|0|2|d|2
-borboleta-monarca|0|2|d|2
+viúva-negra|0|2|d|1
+peixe-elétrico|0|2|d|1
+aranha-caranguejeira|0|2|a|1
+lobo-marinho|0|2|d|1
+leopardo-das-neves|0|2|d|1
+pinguim-rei|0|2|d|1
+borboleta-monarca|0|2|d|1
 cocker spaniel|0|2|a|2
 shih tzu|0|2|d|2
 vaca leiteira|0|2|a|2
 touro bravo|0|2|a|2
 canto da cigarra|0|2|a|2
 cachorro policial|0|2|a|2
-formiga-cortadeira|0|2|a|2
+formiga-cortadeira|0|2|a|1
 ornitorrinco|0|3|a|1
 tamanduaí|0|3|a|1
 pangolim|0|3|a|1
@@ -462,69 +462,69 @@ ocapi|0|3|a|1
 binturongue|0|3|a|1
 quokka|0|3|a|1
 vombate|0|3|a|1
-diabo-da-tasmânia|0|3|a|2
+diabo-da-tasmânia|0|3|a|1
 equidna|0|3|a|1
-dragão-de-komodo|0|3|a|2
+dragão-de-komodo|0|3|a|1
 tuatara|0|3|a|1
-cobra-de-duas-cabeças|0|3|a|2
-peixe-lua|0|3|a|2
-peixe-leão|0|3|a|2
-peixe-pedra|0|3|a|2
-peixe-bruxa|0|3|a|2
+cobra-de-duas-cabeças|0|3|a|1
+peixe-lua|0|3|a|1
+peixe-leão|0|3|a|1
+peixe-pedra|0|3|a|1
+peixe-bruxa|0|3|a|1
 lampreia|0|3|a|1
 celacanto|0|3|a|1
-peixe-pescador|0|3|a|2
+peixe-pescador|0|3|a|1
 narval|0|3|a|1
 beluga|0|3|a|1
 cachalote|0|3|a|1
 dugongo|0|3|a|1
-peixe-voador|0|3|a|2
+peixe-voador|0|3|a|1
 náutilo|0|3|a|1
 siba|0|3|a|1
 tardígrado|0|3|a|1
-caravela-portuguesa|0|3|a|2
-esponja-do-mar|0|3|a|2
-barata-d'água|0|3|a|2
-bicho-pau|0|3|a|2
-bicho-folha|0|3|a|2
+caravela-portuguesa|0|3|a|1
+esponja-do-mar|0|3|a|1
+barata-d'água|0|3|a|1
+bicho-pau|0|3|a|1
+bicho-folha|0|3|a|1
 escaravelho|0|3|a|1
-rola-bosta|0|3|a|2
-formiga-leão|0|3|a|2
+rola-bosta|0|3|a|1
+formiga-leão|0|3|a|1
 tatuzinho|0|3|a|1
 lacraia|0|3|a|1
 opilião|0|3|a|1
-carrapato-estrela|0|3|a|2
-mosca-varejeira|0|3|a|2
+carrapato-estrela|0|3|a|1
+mosca-varejeira|0|3|a|1
 mutuca|0|3|a|1
 borrachudo|0|3|a|1
 maruim|0|3|a|1
-mosquito-palha|0|3|a|2
-tatu-canastra|0|3|a|2
-cachorro-vinagre|0|3|a|2
-gato-maracajá|0|3|a|2
-gato-do-mato|0|3|a|2
+mosquito-palha|0|3|a|1
+tatu-canastra|0|3|a|1
+cachorro-vinagre|0|3|a|1
+gato-maracajá|0|3|a|1
+gato-do-mato|0|3|a|1
 jupará|0|3|a|1
-ouriço-terrestre|0|3|a|2
+ouriço-terrestre|0|3|a|1
 musaranho|0|3|a|1
-rato-toupeira-pelado|0|3|a|2
+rato-toupeira-pelado|0|3|a|1
 ararajuba|0|3|a|1
-arara-vermelha|0|3|a|2
+arara-vermelha|0|3|a|1
 uirapuru|0|3|a|1
-pavãozinho-do-pará|0|3|a|2
-galo-da-serra|0|3|a|2
-ave-do-paraíso|0|3|a|2
+pavãozinho-do-pará|0|3|a|1
+galo-da-serra|0|3|a|1
+ave-do-paraíso|0|3|a|1
 casuar|0|3|a|1
 emu|0|3|a|1
 marabu|0|3|a|1
 hoatzin|0|3|a|1
 cauré|0|3|a|1
-tiê-sangue|0|3|a|2
+tiê-sangue|0|3|a|1
 sanhaço|0|3|a|1
 saíra|0|3|a|1
 gaturamo|0|3|a|1
 bacurau|0|3|a|1
 urutau|0|3|a|1
-mãe-da-lua|0|3|a|2
+mãe-da-lua|0|3|a|1
 arenque|0|3|d|1
 cuco|0|3|d|1
 fuinha|0|3|d|1
@@ -554,28 +554,28 @@ guelra|0|3|d|1
 moela|0|3|d|1
 mastim|0|3|d|1
 fitoplâncton|0|3|d|1
-cobra-de-vidro|0|3|d|2
-tubarão-peregrino|0|3|d|2
+cobra-de-vidro|0|3|d|1
+tubarão-peregrino|0|3|d|1
 falcão peregrino|0|3|d|2
-águia-real|0|3|d|2
-águia-pesqueira|0|3|d|2
-baleia-cinzenta|0|3|d|2
-hiena-malhada|0|3|d|2
-tartaruga-de-pente|0|3|d|2
-enguia-elétrica|0|3|d|2
-raposa-vermelha|0|3|d|2
+águia-real|0|3|d|1
+águia-pesqueira|0|3|d|1
+baleia-cinzenta|0|3|d|1
+hiena-malhada|0|3|d|1
+tartaruga-de-pente|0|3|d|1
+enguia-elétrica|0|3|d|1
+raposa-vermelha|0|3|d|1
 raposa voadora|0|3|d|2
-preguiça-gigante|0|3|d|2
-condor-dos-andes|0|3|d|2
-bernardo-eremita|0|3|d|2
-lontra-marinha|0|3|d|2
-lebre-ártica|0|3|d|2
-periquito-australiano|0|3|d|2
+preguiça-gigante|0|3|d|1
+condor-dos-andes|0|3|d|1
+bernardo-eremita|0|3|d|1
+lontra-marinha|0|3|d|1
+lebre-ártica|0|3|d|1
+periquito-australiano|0|3|d|1
 ave migratória|0|3|a|2
 dogue alemão|0|3|d|2
 galgo afegão|0|3|d|2
-são-bernardo|0|3|d|2
-papagaio-do-mar|0|3|d|2
+são-bernardo|0|3|d|1
+papagaio-do-mar|0|3|d|1
 serpente marinha|0|3|a|2
 ecolocalização|0|3|a|1
 pizza|1|1|a|1
@@ -612,7 +612,7 @@ purê de batata|1|1|a|2
 salada|1|1|a|1
 sopa|1|1|a|1
 sanduíche|1|1|a|1
-misto-quente|1|1|a|2
+misto-quente|1|1|a|1
 torrada|1|1|a|1
 pão francês|1|1|a|2
 pão de forma|1|1|a|2
@@ -623,7 +623,7 @@ bala|1|1|a|1
 pirulito|1|1|a|1
 chiclete|1|1|a|1
 jujuba|1|1|a|1
-algodão-doce|1|1|a|2
+algodão-doce|1|1|a|1
 maçã do amor|1|1|a|2
 cupcake|1|1|a|1
 rosquinha|1|1|a|1
@@ -739,8 +739,8 @@ lasanha|1|1|a|1
 panqueca|1|1|a|1
 pudim|1|1|a|1
 churrasco|1|1|a|1
-cachorro-quente|1|1|a|2
-milk-shake|1|1|a|2
+cachorro-quente|1|1|a|1
+milk-shake|1|1|a|1
 cerveja|1|1|a|1
 chope|1|1|a|1
 vinho|1|1|a|1
@@ -778,7 +778,6 @@ clara de ovo|1|1|d|2
 gema de ovo|1|1|d|2
 goma de mascar|1|1|d|2
 água da torneira|1|1|d|2
-casquinha de sorvete|1|1|a|2
 torta de maçã|1|1|d|2
 torta de frango|1|1|a|2
 salada de frango|1|1|d|2
@@ -849,7 +848,7 @@ arroz carreteiro|1|2|a|2
 galinhada|1|2|a|1
 frango com quiabo|1|2|a|2
 carne de sol|1|2|a|2
-carne-seca|1|2|a|2
+carne-seca|1|2|a|1
 charque|1|2|a|1
 paçoca de carne|1|2|a|2
 virado à paulista|1|2|a|2
@@ -879,7 +878,7 @@ fondue|1|2|a|1
 quiche|1|2|a|1
 suflê|1|2|a|1
 bolo de rolo|1|2|a|2
-bolo-de-noiva|1|2|a|2
+bolo-de-noiva|1|2|a|1
 bolo prestígio|1|2|a|2
 torta holandesa|1|2|a|2
 pavlova|1|2|a|1
@@ -917,7 +916,7 @@ fraldinha|1|2|a|1
 alcatra|1|2|a|1
 maminha|1|2|a|1
 contrafilé|1|2|a|1
-filé-mignon|1|2|a|2
+filé-mignon|1|2|a|1
 linguiça toscana|1|2|a|2
 torresmo|1|2|a|1
 pururuca|1|2|a|1
@@ -926,9 +925,9 @@ molho branco|1|2|a|2
 molho pesto|1|2|a|2
 molho shoyu|1|2|a|2
 vinagrete|1|2|a|1
-pimenta-do-reino|1|2|a|2
+pimenta-do-reino|1|2|a|1
 cravo|1|2|a|1
-noz-moscada|1|2|a|2
+noz-moscada|1|2|a|1
 colorau|1|2|a|1
 açafrão|1|2|a|1
 cominho|1|2|a|1
@@ -945,7 +944,7 @@ marmelada|1|2|a|1
 bananada|1|2|a|1
 cajuzinho|1|2|a|1
 olho de sogra|1|2|a|2
-bem-casado|1|2|a|2
+bem-casado|1|2|a|1
 brigadeiro de colher|1|2|a|2
 quentão|1|2|a|1
 arroz de leite|1|2|a|2
@@ -969,7 +968,7 @@ focaccia|1|2|a|1
 brioche|1|2|a|1
 profiterole|1|2|a|1
 macaron|1|2|a|1
-mil-folhas|1|2|a|2
+mil-folhas|1|2|a|1
 sashimi|1|2|a|1
 guioza|1|2|a|1
 harumaki|1|2|a|1
@@ -1028,7 +1027,6 @@ banha|1|2|d|1
 pepperoni|1|2|d|1
 cidra|1|2|d|1
 malte|1|2|d|1
-milkshake|1|2|d|1
 rosbife|1|2|d|1
 cevada|1|2|d|1
 migalha|1|2|d|1
@@ -1111,7 +1109,7 @@ batata palha|1|2|a|2
 café coado|1|2|a|2
 xícara de café|1|2|a|2
 borra de café|1|2|a|2
-mané-pelado|1|3|a|2
+mané-pelado|1|3|a|1
 vatapá|1|3|a|1
 tacacá|1|3|a|1
 maniçoba|1|3|a|1
@@ -1177,11 +1175,11 @@ tahine|1|3|a|1
 polvilho azedo|1|3|a|2
 rapadura de leite|1|3|a|2
 alfenim|1|3|a|1
-puxa-puxa|1|3|a|2
+puxa-puxa|1|3|a|1
 doce de buriti|1|3|a|2
 bala de coco|1|3|a|2
-quebra-queixo|1|3|a|2
-maria-mole|1|3|a|2
+quebra-queixo|1|3|a|1
+maria-mole|1|3|a|1
 sorvete de tapioca|1|3|a|2
 vaca atolada|1|3|a|2
 arrumadinho|1|3|a|1
@@ -1189,7 +1187,7 @@ escaldado|1|3|a|1
 cabidela|1|3|a|1
 galinha de cabidela|1|3|a|2
 sarrabulho|1|3|a|1
-feijão-verde|1|3|a|2
+feijão-verde|1|3|a|1
 paçoca de pilão|1|3|a|2
 matambre|1|3|a|1
 mojito|1|3|a|1
@@ -1240,9 +1238,7 @@ trigo sarraceno|1|3|d|2
 fígado acebolado|1|3|a|2
 buchada de bode|1|3|a|2
 rabada com agrião|1|3|a|2
-galinha à cabidela|1|3|a|2
 galinha ao molho pardo|1|3|a|2
-sagu com vinho|1|3|a|2
 queijo canastra|1|3|a|2
 queijo do reino|1|3|a|2
 vinho do porto|1|3|d|2
@@ -1277,11 +1273,11 @@ framboesa|2|1|a|1
 amora|2|1|a|1
 tangerina|2|1|a|1
 mexerica|2|1|a|1
-limão-siciliano|2|1|a|2
-banana-prata|2|1|a|2
-banana-nanica|2|1|a|2
+limão-siciliano|2|1|a|1
+banana-prata|2|1|a|1
+banana-nanica|2|1|a|1
 maçã verde|2|1|a|2
-uva-passa|2|1|a|2
+uva-passa|2|1|a|1
 uva verde|2|1|a|2
 coco verde|2|1|a|2
 coco seco|2|1|a|2
@@ -1289,32 +1285,32 @@ ervilha|2|1|a|1
 vagem|2|1|a|1
 couve|2|1|a|1
 repolho|2|1|a|1
-couve-flor|2|1|a|2
+couve-flor|2|1|a|1
 espinafre|2|1|a|1
 salsinha|2|1|a|1
 cebolinha|2|1|a|1
 alho|2|1|a|1
 gengibre|2|1|a|1
-batata-doce|2|1|a|2
+batata-doce|2|1|a|1
 aipim|2|1|a|1
 macaxeira|2|1|a|1
 abobrinha|2|1|a|1
 pimenta|2|1|a|1
 pimenta vermelha|2|1|a|2
-tomate-cereja|2|1|a|2
+tomate-cereja|2|1|a|1
 azeitona|2|1|a|1
-milho-verde|2|1|a|2
+milho-verde|2|1|a|1
 espiga de milho|2|1|a|2
 amendoim|2|1|a|1
 castanha|2|1|a|1
-castanha-do-pará|2|1|a|2
+castanha-do-pará|2|1|a|1
 castanha de caju|2|1|a|2
 noz|2|1|a|1
 figo|2|1|a|1
 salada de frutas|2|1|a|2
 maçã vermelha|2|1|a|2
 moranga|2|1|a|1
-mamão-papaia|2|1|a|2
+mamão-papaia|2|1|a|1
 tamarindo|2|1|a|1
 romã|2|1|a|1
 pitaia|2|1|a|1
@@ -1328,13 +1324,13 @@ fatia de melancia|2|1|a|2
 verdura|2|1|a|1
 legume|2|1|a|1
 fruta|2|1|a|1
-laranja-lima|2|1|a|2
+laranja-lima|2|1|a|1
 cesta de frutas|2|1|a|2
 caroço de abacate|2|1|a|2
 uva roxa|2|1|a|2
-limão-galego|2|1|a|2
+limão-galego|2|1|a|1
 tomate verde|2|1|a|2
-laranja-baía|2|1|a|2
+laranja-baía|2|1|a|1
 caroço de manga|2|1|a|2
 semente de melancia|2|1|a|2
 cabeça de alho|2|1|a|2
@@ -1354,28 +1350,28 @@ rabanete|2|2|a|1
 nabo|2|2|a|1
 coentro|2|2|a|1
 inhame|2|2|a|1
-cogumelo-de-paris|2|2|a|2
-grão-de-bico|2|2|a|2
+cogumelo-de-paris|2|2|a|1
+grão-de-bico|2|2|a|1
 lentilha|2|2|a|1
 avelã|2|2|a|1
 amêndoa|2|2|a|1
 pistache|2|2|a|1
 tâmara|2|2|a|1
 lichia|2|2|a|1
-laranja-pera|2|2|a|2
-limão-taiti|2|2|a|2
+laranja-pera|2|2|a|1
+limão-taiti|2|2|a|1
 mandioquinha|2|2|a|1
-batata-baroa|2|2|a|2
+batata-baroa|2|2|a|1
 soja|2|2|a|1
 broto de feijão|2|2|a|2
 palmito|2|2|a|1
 aspargo|2|2|a|1
-alho-poró|2|2|a|2
+alho-poró|2|2|a|1
 aipo|2|2|a|1
 salsão|2|2|a|1
 endívia|2|2|a|1
 acelga|2|2|a|1
-mostarda-folha|2|2|a|2
+mostarda-folha|2|2|a|1
 manga|2|2|a|1
 mamão|2|2|a|1
 abacate|2|2|a|1
@@ -1398,40 +1394,40 @@ umbu|2|2|a|1
 cajá|2|2|a|1
 seriguela|2|2|a|1
 acerola|2|2|a|1
-cajá-manga|2|2|a|2
+cajá-manga|2|2|a|1
 jaca|2|2|a|1
-fruta-do-conde|2|2|a|2
+fruta-do-conde|2|2|a|1
 pinha|2|2|a|1
 atemoia|2|2|a|1
-amora-preta|2|2|a|2
+amora-preta|2|2|a|1
 nectarina|2|2|a|1
 damasco|2|2|a|1
 caqui|2|2|a|1
 pomelo|2|2|a|1
 toranja|2|2|a|1
-lima-da-pérsia|2|2|a|2
-maracujá-doce|2|2|a|2
-melão-cantalupo|2|2|a|2
-banana-da-terra|2|2|a|2
-banana-maçã|2|2|a|2
-pimenta-de-cheiro|2|2|a|2
-pimenta-dedo-de-moça|2|2|a|2
-pimenta-malagueta|2|2|a|2
-pimenta-biquinho|2|2|a|2
+lima-da-pérsia|2|2|a|1
+maracujá-doce|2|2|a|1
+melão-cantalupo|2|2|a|1
+banana-da-terra|2|2|a|1
+banana-maçã|2|2|a|1
+pimenta-de-cheiro|2|2|a|1
+pimenta-dedo-de-moça|2|2|a|1
+pimenta-malagueta|2|2|a|1
+pimenta-biquinho|2|2|a|1
 pimentão amarelo|2|2|a|2
-batata-yacon|2|2|a|2
+batata-yacon|2|2|a|1
 gergelim|2|2|a|1
 chia|2|2|a|1
 quinoa|2|2|a|1
-castanha-portuguesa|2|2|a|2
-noz-pecã|2|2|a|2
-abóbora-japonesa|2|2|a|2
+castanha-portuguesa|2|2|a|1
+noz-pecã|2|2|a|1
+abóbora-japonesa|2|2|a|1
 cabotiá|2|2|a|1
-couve-de-bruxelas|2|2|a|2
-couve-manteiga|2|2|a|2
-alface-americana|2|2|a|2
-alface-crespa|2|2|a|2
-repolho-roxo|2|2|a|2
+couve-de-bruxelas|2|2|a|1
+couve-manteiga|2|2|a|1
+alface-americana|2|2|a|1
+alface-crespa|2|2|a|1
+repolho-roxo|2|2|a|1
 carambola|2|2|a|1
 pitanga|2|2|a|1
 graviola|2|2|a|1
@@ -1441,21 +1437,21 @@ jiló|2|2|a|1
 tomate seco|2|2|a|2
 pimentão vermelho|2|2|a|2
 pimentão verde|2|2|a|2
-abóbora-moranga|2|2|a|2
-batata-inglesa|2|2|a|2
+abóbora-moranga|2|2|a|1
+batata-inglesa|2|2|a|1
 cebola roxa|2|2|a|2
 ervilha torta|2|2|a|2
-feijão-branco|2|2|a|2
-feijão-fradinho|2|2|d|2
-feijão-carioca|2|2|a|2
-feijão-preto|2|2|a|2
+feijão-branco|2|2|a|1
+feijão-fradinho|2|2|d|1
+feijão-carioca|2|2|a|1
+feijão-preto|2|2|a|1
 grão|2|2|d|1
 polpa|2|2|d|1
 caroço|2|2|d|1
-banana-ouro|2|2|a|2
-manga-espada|2|2|a|2
-manga-rosa|2|2|a|2
-limão-cravo|2|2|a|2
+banana-ouro|2|2|a|1
+manga-espada|2|2|a|1
+manga-rosa|2|2|a|1
+limão-cravo|2|2|a|1
 coco ralado|2|2|a|2
 fruta da estação|2|2|a|2
 fruta madura|2|2|a|2
@@ -1477,7 +1473,7 @@ nêspera|2|3|a|1
 kinkan|2|3|a|1
 maxixe|2|3|a|1
 taioba|2|3|a|1
-ora-pro-nóbis|2|3|a|2
+ora-pro-nóbis|2|3|a|1
 almeirão|2|3|a|1
 chicória|2|3|a|1
 alcaparra|2|3|a|1
@@ -1490,15 +1486,15 @@ bucha|2|3|a|1
 cabaça|2|3|a|1
 alcachofra|2|3|a|1
 pitomba|2|3|a|1
-camu-camu|2|3|a|2
-umbu-cajá|2|3|a|2
+camu-camu|2|3|a|1
+umbu-cajá|2|3|a|1
 rambutã|2|3|a|1
 mangostim|2|3|a|1
-fruta-pão|2|3|a|2
-raiz-forte|2|3|a|2
+fruta-pão|2|3|a|1
+raiz-forte|2|3|a|1
 pastinaca|2|3|a|1
 funcho|2|3|a|1
-erva-doce|2|3|a|2
+erva-doce|2|3|a|1
 araruta|2|3|a|1
 broto de bambu|2|3|a|2
 taro|2|3|a|1
@@ -1509,17 +1505,17 @@ oxicoco|2|3|d|1
 alfarroba|2|3|d|1
 radiche|2|3|a|1
 escarola|2|3|d|1
-couve-rábano|2|3|a|2
-couve-chinesa|2|3|a|2
+couve-rábano|2|3|a|1
+couve-chinesa|2|3|a|1
 broto de alfafa|2|3|a|2
-feijão-guandu|2|3|a|2
-feijão-de-corda|2|3|a|2
-mandioquinha-salsa|2|3|a|2
+feijão-guandu|2|3|a|1
+feijão-de-corda|2|3|a|1
+mandioquinha-salsa|2|3|a|1
 vinagreira|2|3|d|1
 nirá|2|3|a|1
 bertalha|2|3|a|1
 uva niágara|2|3|a|2
-figo-da-índia|2|3|d|2
+figo-da-índia|2|3|d|1
 cambuci|2|3|a|1
 uvaia|2|3|a|1
 grumixama|2|3|a|1
@@ -1581,13 +1577,13 @@ gaveta|3|1|a|1
 estante|3|1|a|1
 prateleira|3|1|a|1
 cômoda|3|1|a|1
-criado-mudo|3|1|a|2
+criado-mudo|3|1|a|1
 poltrona|3|1|a|1
 banquinho|3|1|a|1
 rede|3|1|a|1
 relógio de parede|3|1|a|2
 quadro|3|1|a|1
-porta-retrato|3|1|a|2
+porta-retrato|3|1|a|1
 vaso|3|1|a|1
 vaso de flor|3|1|a|2
 vela|3|1|a|1
@@ -1625,9 +1621,9 @@ tábua de passar|3|1|a|2
 aspirador de pó|3|1|a|2
 pá de lixo|3|1|a|2
 ventilador de teto|3|1|a|2
-ar-condicionado|3|1|a|2
+ar-condicionado|3|1|a|1
 aquecedor|3|1|a|1
-guarda-sol|3|1|a|2
+guarda-sol|3|1|a|1
 cofrinho|3|1|a|1
 caixa de brinquedo|3|1|a|2
 brinquedo|3|1|a|1
@@ -1668,7 +1664,7 @@ abridor de lata|3|1|a|2
 abridor de garrafa|3|1|a|2
 fruteira|3|1|a|1
 mesa de centro|3|1|a|2
-sofá-cama|3|1|a|2
+sofá-cama|3|1|a|1
 cadeira de balanço|3|1|a|2
 antena|3|1|a|1
 controle do portão|3|1|a|2
@@ -1684,7 +1680,7 @@ baú|3|1|a|1
 cama de casal|3|1|a|2
 saco de dormir|3|1|a|2
 luminária|3|1|a|1
-pisca-pisca|3|1|a|2
+pisca-pisca|3|1|a|1
 árvore de natal|3|1|a|2
 enfeite|3|1|a|1
 presépio|3|1|a|1
@@ -1703,7 +1699,7 @@ esmalte|3|1|a|1
 ventilador|3|1|a|1
 controle remoto|3|1|a|2
 escova de dente|3|1|a|2
-guarda-roupa|3|1|a|2
+guarda-roupa|3|1|a|1
 tapete|3|1|a|1
 cortina|3|1|a|1
 panela|3|1|a|1
@@ -1740,7 +1736,7 @@ porca|3|1|a|1
 arruela|3|1|a|1
 fita métrica|3|1|a|2
 caneta|3|1|a|1
-marca-texto|3|1|a|2
+marca-texto|3|1|a|1
 canetinha|3|1|a|1
 giz|3|1|a|1
 giz de cera|3|1|a|2
@@ -1790,7 +1786,7 @@ telescópio|3|1|a|1
 microscópio|3|1|a|1
 tubo de ensaio|3|1|a|2
 megafone|3|1|a|1
-walkie-talkie|3|1|a|2
+walkie-talkie|3|1|a|1
 pá de pedreiro|3|1|a|2
 colher de pedreiro|3|1|a|2
 cortador de grama|3|1|a|2
@@ -1853,8 +1849,7 @@ película de celular|3|1|a|2
 capinha de celular|3|1|a|2
 cabo do carregador|3|1|a|2
 tapete da sala|3|1|a|2
-espelho do banheiro|3|1|a|2
-porta-copos|3|1|a|2
+porta-copos|3|1|a|1
 aparelho de som|3|1|a|2
 cadeira de praia|3|1|d|2
 banco de plástico|3|1|a|2
@@ -1864,7 +1859,7 @@ papel de bala|3|1|a|2
 papel de embrulho|3|1|d|2
 caneta sem tinta|3|1|a|2
 caderno de receitas|3|1|a|2
-cartão-postal|3|1|d|2
+cartão-postal|3|1|d|1
 urso de pelúcia|3|1|d|2
 boneca de pano|3|1|a|2
 bichinho de pelúcia|3|1|a|2
@@ -1882,7 +1877,7 @@ lustre|3|2|a|1
 castiçal|3|2|a|1
 extensão|3|2|a|1
 secadora|3|2|a|1
-lava-louça|3|2|a|2
+lava-louça|3|2|a|1
 espanador|3|2|a|1
 capacho|3|2|a|1
 jogo americano|3|2|a|2
@@ -1891,13 +1886,13 @@ saleiro|3|2|a|1
 assadeira|3|2|a|1
 espátula|3|2|a|1
 escumadeira|3|2|a|1
-porta-guardanapo|3|2|a|2
+porta-guardanapo|3|2|a|1
 mosquiteiro|3|2|a|1
 cortina blecaute|3|2|a|2
 persiana|3|2|a|1
 televisão de tubo|3|2|a|2
 liquidificador|3|2|a|1
-micro-ondas|3|2|a|2
+micro-ondas|3|2|a|1
 chaveiro|3|2|a|1
 frigobar|3|2|a|1
 coifa|3|2|a|1
@@ -1907,7 +1902,7 @@ filtro de barro|3|2|a|2
 filtro de água|3|2|a|2
 garrafão de água|3|2|a|2
 galão|3|2|a|1
-porta-temperos|3|2|a|2
+porta-temperos|3|2|a|1
 moedor de pimenta|3|2|a|2
 pilão|3|2|a|1
 socador de alho|3|2|a|2
@@ -1941,7 +1936,7 @@ boleira|3|2|a|1
 compoteira|3|2|a|1
 licoreira|3|2|a|1
 cálice|3|2|a|1
-porta-chaves|3|2|a|2
+porta-chaves|3|2|a|1
 cabideiro|3|2|a|1
 sapateira|3|2|a|1
 penteadeira|3|2|a|1
@@ -1969,7 +1964,7 @@ incenso|3|2|a|1
 vela aromática|3|2|a|2
 luz noturna|3|2|a|2
 guirlanda|3|2|a|1
-porta-joias|3|2|a|2
+porta-joias|3|2|a|1
 caixa de costura|3|2|a|2
 cesto de vime|3|2|a|2
 varal de chão|3|2|a|2
@@ -1977,7 +1972,7 @@ tanque|3|2|a|1
 balde de gelo|3|2|a|2
 cooler|3|2|a|1
 filme plástico|3|2|a|2
-papel-alumínio|3|2|a|2
+papel-alumínio|3|2|a|1
 olho mágico|3|2|a|2
 trinco|3|2|a|1
 ferrolho|3|2|a|1
@@ -1985,11 +1980,11 @@ dobradiça|3|2|a|1
 rodapé|3|2|a|1
 soleira|3|2|a|1
 toldo|3|2|a|1
-caixa-d'água|3|2|a|2
+caixa-d'água|3|2|a|1
 disjuntor|3|2|a|1
 hidrômetro|3|2|a|1
 saboneteira|3|2|a|1
-porta-escova|3|2|a|2
+porta-escova|3|2|a|1
 toalheiro|3|2|a|1
 desentupidor|3|2|a|1
 bucha de banho|3|2|a|2
@@ -2022,7 +2017,7 @@ palha de aço|3|2|a|2
 sabão em barra|3|2|a|2
 lixeira de pedal|3|2|a|2
 abajur|3|2|a|1
-saca-rolhas|3|2|a|2
+saca-rolhas|3|2|a|1
 ralador|3|2|a|1
 peneira|3|2|a|1
 interfone|3|2|a|1
@@ -2060,7 +2055,7 @@ ferro de solda|3|2|a|2
 chave de teste|3|2|a|2
 fita isolante|3|2|a|2
 abraçadeira|3|2|a|1
-enforca-gato|3|2|a|2
+enforca-gato|3|2|a|1
 bucha de parede|3|2|a|2
 ventosa|3|2|a|1
 carrinho de carga|3|2|a|2
@@ -2086,7 +2081,7 @@ máquina de costura|3|2|a|2
 alfineteira|3|2|a|1
 almofada de carimbo|3|2|a|2
 perfurador de papel|3|2|a|2
-tira-grampo|3|2|a|2
+tira-grampo|3|2|a|1
 fichário|3|2|a|1
 caneta esferográfica|3|2|a|2
 caneta tinteiro|3|2|a|2
@@ -2296,13 +2291,13 @@ soro fisiológico|3|2|d|2
 agulha de costura|3|2|d|2
 linha de costura|3|2|a|2
 alfinete de segurança|3|2|a|2
-papel-manteiga|3|2|a|2
+papel-manteiga|3|2|a|1
 papel sulfite|3|2|a|2
 papel crepom|3|2|a|2
-papel-carbono|3|2|d|2
-plástico-bolha|3|2|a|2
+papel-carbono|3|2|d|1
+plástico-bolha|3|2|a|1
 quadro de avisos|3|2|d|2
-quadro-negro|3|2|d|2
+quadro-negro|3|2|d|1
 quadro branco|3|2|a|2
 marcador de páginas|3|2|d|2
 tapete de ioga|3|2|a|2
@@ -2331,24 +2326,24 @@ descanso de panela|3|3|a|2
 almotolia|3|3|a|1
 galheteiro|3|3|a|1
 paliteiro|3|3|a|1
-porta-ovos|3|3|a|2
-quebra-nozes|3|3|a|2
+porta-ovos|3|3|a|1
+quebra-nozes|3|3|a|1
 descaroçador|3|3|a|1
 mandolina|3|3|a|1
 cafeteira italiana|3|3|a|2
 prensa francesa|3|3|a|2
 samovar|3|3|a|1
 cuscuzeiro|3|3|a|1
-banho-maria|3|3|a|2
+banho-maria|3|3|a|1
 ramequim|3|3|a|1
 terrina|3|3|a|1
 sousplat|3|3|a|1
-porta-pão|3|3|a|2
+porta-pão|3|3|a|1
 cesta de pão|3|3|a|2
-porta-bolo|3|3|a|2
+porta-bolo|3|3|a|1
 abafador|3|3|a|1
 peneira de farinha|3|3|a|2
-conta-gotas|3|3|a|2
+conta-gotas|3|3|a|1
 timer de cozinha|3|3|a|2
 termômetro de cozinha|3|3|a|2
 sifão|3|3|a|1
@@ -2368,12 +2363,12 @@ boia de caixa|3|3|a|2
 aquecedor a gás|3|3|a|2
 atiçador|3|3|a|1
 fole|3|3|a|1
-porta-lenha|3|3|a|2
+porta-lenha|3|3|a|1
 cinzeiro|3|3|a|1
 castiçal de mesa|3|3|a|2
 lamparina|3|3|a|1
 cúpula de abajur|3|3|a|2
-quebra-luz|3|3|a|2
+quebra-luz|3|3|a|1
 dossel|3|3|a|1
 mancebo|3|3|a|1
 cabideiro de pé|3|3|a|2
@@ -2387,7 +2382,7 @@ cera de chão|3|3|a|2
 enceradeira|3|3|a|1
 vassoura de piaçava|3|3|a|2
 rodinho de pia|3|3|a|2
-porta-detergente|3|3|a|2
+porta-detergente|3|3|a|1
 triturador|3|3|a|1
 chopeira|3|3|a|1
 goiva|3|3|a|1
@@ -2419,7 +2414,7 @@ punção|3|3|a|1
 tarraxa|3|3|a|1
 gabarito|3|3|a|1
 chave de grifo|3|3|a|2
-saca-polia|3|3|a|2
+saca-polia|3|3|a|1
 cavalete|3|3|a|1
 bancada|3|3|a|1
 raspador|3|3|a|1
@@ -2458,7 +2453,7 @@ telégrafo|3|3|d|1
 mimeógrafo|3|3|d|1
 pergaminho|3|3|d|1
 pena de escrever|3|3|a|2
-mata-borrão|3|3|d|2
+mata-borrão|3|3|d|1
 tinteiro|3|3|d|1
 sinete|3|3|d|1
 lacre de cera|3|3|a|2
@@ -2471,12 +2466,12 @@ nível de bolha|3|3|a|2
 aldrava|3|3|a|1
 alçapão|3|3|d|1
 chave tetra|3|3|a|2
-pedra-sabão|3|3|d|2
+pedra-sabão|3|3|d|1
 pólvora|3|3|d|1
 fibra de vidro|3|3|d|2
 fibra ótica|3|3|d|2
 fibra de carbono|3|3|a|2
-placa-mãe|3|3|d|2
+placa-mãe|3|3|d|1
 placa de som|3|3|d|2
 placa de vídeo|3|3|a|2
 chip de memória|3|3|d|2
@@ -2489,16 +2484,16 @@ detector de fumaça|3|3|a|2
 detector de mentiras|3|3|a|2
 lâmpada fluorescente|3|3|d|2
 lâmpada a óleo|3|3|d|2
-bomba-relógio|3|3|a|2
+bomba-relógio|3|3|a|1
 bomba de vácuo|3|3|d|2
-para-raios|3|3|d|2
+para-raios|3|3|d|1
 cadeira elétrica|3|3|d|2
 camisa de força|3|3|d|2
-soco-inglês|3|3|d|2
+soco-inglês|3|3|d|1
 catapulta|3|3|d|1
 aríete|3|3|d|1
 besta medieval|3|3|a|2
-lança-chamas|3|3|d|2
+lança-chamas|3|3|d|1
 praia|4|1|a|1
 escola|4|1|a|1
 hospital|4|1|a|1
@@ -2562,8 +2557,8 @@ chiqueiro|4|1|a|1
 horta|4|1|a|1
 parque de diversões|4|1|a|2
 parque aquático|4|1|a|2
-montanha-russa|4|1|a|2
-roda-gigante|4|1|a|2
+montanha-russa|4|1|a|1
+roda-gigante|4|1|a|1
 carrossel|4|1|a|1
 trem fantasma|4|1|a|2
 casa mal-assombrada|4|1|a|2
@@ -2608,14 +2603,14 @@ muro|4|1|a|1
 portão|4|1|a|1
 cerca|4|1|a|1
 barraca de praia|4|1|a|2
-beira-mar|4|1|a|2
+beira-mar|4|1|a|1
 piscina de bolinhas|4|1|a|2
 doceria|4|1|a|1
 hamburgueria|4|1|a|1
 praça de alimentação|4|1|a|2
 shopping center|4|1|a|2
 oficina mecânica|4|1|a|2
-lava-jato|4|1|a|2
+lava-jato|4|1|a|1
 fábrica|4|1|a|1
 escritório|4|1|a|1
 apartamento|4|1|a|1
@@ -2713,7 +2708,7 @@ curral|4|2|a|1
 pomar|4|2|a|1
 refeitório|4|2|a|1
 berçário|4|2|a|1
-pronto-socorro|4|2|a|2
+pronto-socorro|4|2|a|1
 posto de saúde|4|2|a|2
 prefeitura|4|2|a|1
 pousada|4|2|a|1
@@ -2752,7 +2747,7 @@ alfaiataria|4|2|a|1
 borracharia|4|2|a|1
 autoescola|4|2|a|1
 concessionária|4|2|a|1
-ferro-velho|4|2|a|2
+ferro-velho|4|2|a|1
 depósito|4|2|a|1
 armazém|4|2|a|1
 galpão|4|2|a|1
@@ -2812,7 +2807,7 @@ balneário|4|2|a|1
 marina|4|2|a|1
 píer|4|2|a|1
 embaixada|4|2|a|1
-quartel-general|4|2|a|2
+quartel-general|4|2|a|1
 base militar|4|2|a|2
 forte|4|2|a|1
 fortaleza|4|2|a|1
@@ -3017,7 +3012,7 @@ caramanchão|4|3|a|1
 edícula|4|3|a|1
 mezanino|4|3|a|1
 chapelaria|4|3|a|1
-guarda-volumes|4|3|a|2
+guarda-volumes|4|3|a|1
 almoxarifado|4|3|a|1
 varanda gourmet|4|3|a|2
 solário|4|3|a|1
@@ -3060,7 +3055,7 @@ fosso do castelo|4|3|a|2
 torre de babel|4|3|d|2
 senzala|4|3|a|1
 engenho de açúcar|4|3|a|2
-casa-grande|4|3|a|2
+casa-grande|4|3|a|1
 parlamento|4|3|d|1
 palanque|4|3|d|1
 tribunal de justiça|4|3|d|2
@@ -3222,7 +3217,7 @@ mecânico|5|1|a|1
 piloto|5|1|a|1
 enfermeiro|5|1|a|1
 garçom|5|1|a|1
-salva-vidas|5|1|a|2
+salva-vidas|5|1|a|1
 governador|5|1|a|1
 jornalista|5|1|a|1
 advogado|5|1|a|1
@@ -3357,7 +3352,7 @@ borracheiro|5|2|a|1
 cobrador|5|2|a|1
 apicultor|5|2|a|1
 boiadeiro|5|2|a|1
-guarda-florestal|5|2|a|2
+guarda-florestal|5|2|a|1
 policial rodoviário|5|2|a|2
 guarda municipal|5|2|a|2
 diplomata|5|2|a|1
@@ -3449,9 +3444,9 @@ assassino de aluguel|5|2|d|2
 promotor de justiça|5|2|d|2
 delegado de polícia|5|2|d|2
 investigador particular|5|2|a|2
-primeiro-ministro|5|2|d|2
+primeiro-ministro|5|2|d|1
 presidente da república|5|2|d|2
-vice-presidente|5|2|d|2
+vice-presidente|5|2|d|1
 ministro da saúde|5|2|a|2
 funcionário público|5|2|d|2
 engenheiro mecânico|5|2|d|2
@@ -3470,7 +3465,7 @@ representante de vendas|5|2|d|2
 empacotador|5|2|d|1
 segurança de banco|5|2|a|2
 segurança de boate|5|2|a|2
-guarda-costas|5|2|d|2
+guarda-costas|5|2|d|1
 limpador de janelas|5|2|d|2
 limpador de piscina|5|2|a|2
 limpador de chaminé|5|2|a|2
@@ -3488,7 +3483,7 @@ bibliotecária|5|2|a|1
 porteiro noturno|5|2|a|2
 adestrador de cães|5|2|a|2
 passeador de cachorro|5|2|a|2
-médico-legista|5|2|a|2
+médico-legista|5|2|a|1
 médico do trabalho|5|2|a|2
 clínico geral|5|2|d|2
 cirurgião plástico|5|2|a|2
@@ -3607,9 +3602,9 @@ agrimensor|5|3|a|1
 filólogo|5|3|d|1
 estenógrafo|5|3|d|1
 auditor fiscal|5|3|a|2
-procurador-geral|5|3|d|2
-vice-rei|5|3|d|2
-primeira-dama|5|3|d|2
+procurador-geral|5|3|d|1
+vice-rei|5|3|d|1
+primeira-dama|5|3|d|1
 marechal|5|3|d|1
 cabo do exército|5|3|a|2
 atirador de elite|5|3|a|2
@@ -3624,7 +3619,7 @@ ilusionista|5|3|d|1
 trapezista|5|3|a|1
 engolidor de fogo|5|3|a|2
 dublê de ação|5|3|a|2
-caça-talentos|5|3|a|2
+caça-talentos|5|3|a|1
 olheiro de futebol|5|3|a|2
 gandula|5|3|d|1
 assistente de palco|5|3|a|2
@@ -3659,7 +3654,7 @@ dupla sertaneja|6|1|a|2
 festival|6|1|a|1
 plateia|6|1|a|1
 aplauso|6|1|a|1
-alto-falante|6|1|a|2
+alto-falante|6|1|a|1
 rádio de pilha|6|1|a|2
 disco|6|1|a|1
 caixinha de música|6|1|a|2
@@ -3677,12 +3672,12 @@ guitarra elétrica|6|1|a|2
 piano de cauda|6|1|a|2
 teclado eletrônico|6|1|a|2
 bateria eletrônica|6|1|a|2
-reco-reco|6|1|a|2
+reco-reco|6|1|a|1
 prato de bateria|6|1|a|2
 corda de violão|6|1|a|2
 valsa|6|1|a|1
 balé|6|1|a|1
-hip-hop|6|1|a|2
+hip-hop|6|1|a|1
 quadrilha|6|1|a|1
 musical|6|1|a|1
 letra de música|6|1|a|2
@@ -3695,7 +3690,7 @@ silêncio|6|1|a|1
 eco|6|1|a|1
 flauta doce|6|1|a|2
 pianinho|6|1|a|1
-toca-discos|6|1|a|2
+toca-discos|6|1|a|1
 tamborim|6|1|a|1
 escola de samba|6|1|a|2
 carro alegórico|6|1|a|2
@@ -3776,13 +3771,13 @@ brega|6|2|a|1
 arrocha|6|2|a|1
 piseiro|6|2|a|1
 forró pé de serra|6|2|a|2
-samba-enredo|6|2|a|2
+samba-enredo|6|2|a|1
 samba de roda|6|2|a|2
-partido-alto|6|2|a|2
+partido-alto|6|2|a|1
 roda de samba|6|2|a|2
 bateria de escola de samba|6|2|a|2
-mestre-sala|6|2|a|2
-porta-bandeira|6|2|a|2
+mestre-sala|6|2|a|1
+porta-bandeira|6|2|a|1
 rainha de bateria|6|2|a|2
 ala das baianas|6|2|a|2
 enredo|6|2|a|1
@@ -3813,7 +3808,7 @@ mesa de som|6|2|a|2
 amplificador|6|2|a|1
 pedal de guitarra|6|2|a|2
 caixa acústica|6|2|a|2
-toca-fitas|6|2|a|2
+toca-fitas|6|2|a|1
 fita cassete|6|2|a|2
 vitrola|6|2|a|1
 gramofone|6|2|a|1
@@ -3835,7 +3830,7 @@ castanhola|6|2|a|1
 marimba|6|2|a|1
 clave de sol|6|2|a|2
 acorde|6|2|a|1
-dó-ré-mi|6|2|a|2
+dó-ré-mi|6|2|a|1
 zabumba|6|2|a|1
 lira|6|2|a|1
 gongo|6|2|a|1
@@ -3882,7 +3877,7 @@ marcha nupcial|6|2|d|2
 marcha fúnebre|6|2|d|2
 marchinha de carnaval|6|2|a|2
 samba de raiz|6|2|a|2
-samba-canção|6|2|a|2
+samba-canção|6|2|a|1
 funk carioca|6|2|a|2
 rap nacional|6|2|a|2
 sertanejo universitário|6|2|a|2
@@ -3953,7 +3948,7 @@ arco de violino|6|3|a|2
 carimbó|6|3|a|1
 recital|6|3|d|1
 maestro de coral|6|3|a|2
-ópera-rock|6|3|d|2
+ópera-rock|6|3|d|1
 música de câmara|6|3|d|2
 música barroca|6|3|a|2
 canto gregoriano|6|3|d|2
@@ -4013,7 +4008,7 @@ pipa|7|1|a|1
 futsal|7|1|a|1
 handebol|7|1|a|1
 tênis de mesa|7|1|a|2
-pingue-pongue|7|1|a|2
+pingue-pongue|7|1|a|1
 ginástica|7|1|a|1
 ginástica olímpica|7|1|a|2
 mergulho|7|1|a|1
@@ -4059,30 +4054,30 @@ jogo da memória|7|1|a|2
 jogo de damas|7|1|a|2
 cubo mágico|7|1|a|2
 palavras cruzadas|7|1|a|2
-caça-palavras|7|1|a|2
+caça-palavras|7|1|a|1
 bingo|7|1|a|1
 adivinhação|7|1|a|1
 mímica|7|1|a|1
 telefone sem fio|7|1|a|2
-passa-anel|7|1|a|2
-ciranda-cirandinha|7|1|a|2
+passa-anel|7|1|a|1
+ciranda-cirandinha|7|1|a|1
 estátua|7|1|a|1
-morto-vivo|7|1|a|2
+morto-vivo|7|1|a|1
 batata quente|7|1|a|2
 dança das cadeiras|7|1|a|2
 coelhinho sai da toca|7|1|a|2
 polícia e ladrão|7|1|a|2
-pique-bandeira|7|1|a|2
+pique-bandeira|7|1|a|1
 mamãe da rua|7|1|a|2
 elefante colorido|7|1|a|2
-cabra-cega|7|1|a|2
+cabra-cega|7|1|a|1
 corrida de saco|7|1|a|2
 ovo na colher|7|1|a|2
 gangorra|7|1|a|1
 escorregador|7|1|a|1
 balanço|7|1|a|1
-trepa-trepa|7|1|a|2
-gira-gira|7|1|a|2
+trepa-trepa|7|1|a|1
+gira-gira|7|1|a|1
 cama elástica|7|1|a|2
 castelo de areia|7|1|a|2
 guerra de travesseiro|7|1|a|2
@@ -4097,10 +4092,10 @@ salto em altura|7|1|a|2
 nado de costas|7|1|a|2
 sinuca|7|1|a|1
 dardos|7|1|a|1
-xeque-mate|7|1|a|2
+xeque-mate|7|1|a|1
 tabuleiro|7|1|a|1
 jogo de tabuleiro|7|1|a|2
-pega-varetas|7|1|a|2
+pega-varetas|7|1|a|1
 bola de meia|7|1|a|2
 carrinho de controle remoto|7|1|a|2
 kart|7|1|a|1
@@ -4117,10 +4112,10 @@ boxe|7|1|a|1
 judô|7|1|a|1
 patins|7|1|a|1
 dominó|7|1|a|1
-quebra-cabeça|7|1|a|2
-esconde-esconde|7|1|a|2
+quebra-cabeça|7|1|a|1
+esconde-esconde|7|1|a|1
 amarelinha|7|1|a|1
-pega-pega|7|1|a|2
+pega-pega|7|1|a|1
 capoeira|7|1|a|1
 arco e flecha|7|1|a|2
 trampolim|7|1|a|1
@@ -4174,7 +4169,7 @@ cabeçada|7|2|a|1
 pódio|7|2|a|1
 salto em distância|7|2|a|2
 corrida de revezamento|7|2|a|2
-jiu-jítsu|7|2|a|2
+jiu-jítsu|7|2|a|1
 ludo|7|2|a|1
 autorama|7|2|a|1
 tirolesa|7|2|a|1
@@ -4188,13 +4183,13 @@ taekwondo|7|2|a|1
 pilates|7|2|a|1
 rapel|7|2|a|1
 paraquedismo|7|2|a|1
-asa-delta|7|2|a|2
+asa-delta|7|2|a|1
 snowboard|7|2|a|1
 impedimento|7|2|a|1
 gol de placa|7|2|a|2
 charada|7|2|a|1
 lenço atrás|7|2|a|2
-corre-cutia|7|2|a|2
+corre-cutia|7|2|a|1
 pau de sebo|7|2|a|2
 carrinho de rolimã|7|2|a|2
 minigolfe|7|2|a|1
@@ -4240,7 +4235,7 @@ snooker|7|2|a|1
 bispo|7|2|a|1
 gamão|7|2|a|1
 resta um|7|2|a|2
-cinco-marias|7|2|a|2
+cinco-marias|7|2|a|1
 ferrorama|7|2|a|1
 aeromodelismo|7|2|a|1
 skate de dedo|7|2|a|2
@@ -4292,8 +4287,8 @@ nocaute|7|2|d|1
 ringue de boxe|7|2|a|2
 luva de boxe|7|2|d|2
 saco de pancada|7|2|a|2
-peso-pesado|7|2|d|2
-peso-pena|7|2|a|2
+peso-pesado|7|2|d|1
+peso-pena|7|2|a|1
 vara de salto|7|2|a|2
 salto mortal|7|2|a|2
 arremesso livre|7|2|a|2
@@ -4306,7 +4301,6 @@ jogos olímpicos|7|2|d|2
 vila olímpica|7|2|a|2
 medalhista olímpico|7|2|a|2
 recorde mundial|7|2|d|2
-nado de peito|7|2|d|2
 nado cachorrinho|7|2|a|2
 barra fixa|7|2|d|2
 patinação artística|7|2|d|2
@@ -4338,7 +4332,7 @@ bandeira quadriculada|7|2|a|2
 pole position|7|2|d|2
 volta mais rápida|7|2|a|2
 baralho marcado|7|2|a|2
-roleta-russa|7|2|d|2
+roleta-russa|7|2|d|1
 jogo do bicho|7|2|a|2
 jogo de dardos|7|2|a|2
 jogo de sinuca|7|2|a|2
@@ -4384,9 +4378,9 @@ vôlei sentado|7|3|a|2
 goalball|7|3|a|1
 pedalada|7|3|a|1
 trivela|7|3|a|1
-tie-break|7|3|a|2
+tie-break|7|3|a|1
 maculelê|7|3|a|1
-huka-huka|7|3|a|2
+huka-huka|7|3|a|1
 tiro ao alvo|7|3|a|2
 tiro ao prato|7|3|a|2
 arco composto|7|3|a|2
@@ -4448,7 +4442,7 @@ kata|7|3|a|1
 ippon|7|3|a|1
 tatame|7|3|a|1
 dojô|7|3|a|1
-mata-leão|7|3|a|2
+mata-leão|7|3|a|1
 chave de braço|7|3|d|2
 golpe baixo|7|3|a|2
 contagem de nocaute|7|3|a|2
@@ -4464,12 +4458,12 @@ tática do time|7|3|a|2
 retranca|7|3|d|1
 líbero|7|3|a|1
 volante|7|3|d|1
-lateral-direito|7|3|a|2
+lateral-direito|7|3|a|1
 centroavante|7|3|a|1
-ponta-esquerda|7|3|d|2
+ponta-esquerda|7|3|d|1
 artilheiro do campeonato|7|3|a|2
 repescagem|7|3|a|1
-mata-mata|7|3|a|2
+mata-mata|7|3|a|1
 turno e returno|7|3|a|2
 rebaixamento|7|3|d|1
 doping|7|3|a|1
@@ -4479,7 +4473,7 @@ sudoku|7|3|a|1
 cacheta|7|3|a|1
 blefe no pôquer|7|3|a|2
 royal flush|7|3|a|2
-caça-níquel|7|3|a|2
+caça-níquel|7|3|a|1
 bingo beneficente|7|3|a|2
 sela de montaria|7|3|a|2
 ferradura da sorte|7|3|a|2
@@ -4514,7 +4508,7 @@ bota|8|1|a|1
 tênis de corrida|8|1|a|2
 sapatilha|8|1|a|1
 pantufa|8|1|a|1
-meia-calça|8|1|a|2
+meia-calça|8|1|a|1
 calcinha|8|1|a|1
 sutiã|8|1|a|1
 maiô|8|1|a|1
@@ -4569,7 +4563,7 @@ terno|8|1|a|1
 vestido de noiva|8|1|a|2
 véu|8|1|a|1
 buquê|8|1|a|1
-gravata-borboleta|8|1|a|2
+gravata-borboleta|8|1|a|1
 cartola|8|1|a|1
 faixa de cabelo|8|1|a|2
 joelheira|8|1|a|1
@@ -4585,7 +4579,7 @@ minissaia|8|1|a|1
 quimono|8|1|a|1
 poncho|8|1|a|1
 chapéu de sol|8|1|a|2
-tapa-olho|8|1|a|2
+tapa-olho|8|1|a|1
 lente de contato|8|1|a|2
 aparelho nos dentes|8|1|a|2
 colar de pérolas|8|1|a|2
@@ -4601,7 +4595,7 @@ anel|8|1|a|1
 brinco|8|1|a|1
 sandália|8|1|a|1
 capacete|8|1|a|1
-guarda-chuva|8|1|a|2
+guarda-chuva|8|1|a|1
 avental|8|1|a|1
 pulseira|8|1|a|1
 tiara|8|1|a|1
@@ -4651,7 +4645,7 @@ tamanco|8|2|a|1
 jaleco|8|2|a|1
 meião|8|2|a|1
 smoking|8|2|a|1
-chapéu-coco|8|2|a|2
+chapéu-coco|8|2|a|1
 boina|8|2|a|1
 bandana|8|2|a|1
 munhequeira|8|2|a|1
@@ -4659,7 +4653,7 @@ cachecol|8|2|a|1
 blazer|8|2|a|1
 cardigã|8|2|a|1
 parca|8|2|a|1
-corta-vento|8|2|a|2
+corta-vento|8|2|a|1
 jaqueta bomber|8|2|a|2
 camisa social|8|2|a|2
 bata|8|2|a|1
@@ -4703,7 +4697,7 @@ palmilha|8|2|a|1
 salto agulha|8|2|a|2
 bolsa tiracolo|8|2|a|2
 bolsa de mão|8|2|a|2
-porta-moedas|8|2|a|2
+porta-moedas|8|2|a|1
 necessaire|8|2|a|1
 chapéu panamá|8|2|a|2
 chapéu de pescador|8|2|a|2
@@ -4781,7 +4775,7 @@ luva de couro|8|2|a|2
 gorro de lã|8|2|a|2
 cachecol de tricô|8|2|a|2
 meia arrastão|8|2|a|2
-cinta-liga|8|2|a|2
+cinta-liga|8|2|a|1
 sutiã sem alça|8|2|a|2
 sutiã de bojo|8|2|a|2
 camisola de seda|8|2|a|2
@@ -4815,7 +4809,6 @@ piercing no nariz|8|2|a|2
 alargador de orelha|8|2|a|2
 carteira de couro|8|2|a|2
 bolsa de grife|8|2|a|2
-bolsa a tiracolo|8|2|a|2
 mala de rodinha|8|2|a|2
 estampa de oncinha|8|2|a|2
 estampa floral|8|2|a|2
@@ -4888,7 +4881,7 @@ batina|8|3|a|1
 coldre|8|3|a|1
 cartucheira|8|3|a|1
 indumentária|8|3|a|1
-alta-costura|8|3|d|2
+alta-costura|8|3|d|1
 kilt|8|3|d|1
 hábito de freira|8|3|a|2
 fez|8|3|d|1
@@ -4920,7 +4913,7 @@ algodão egípcio|8|3|a|2
 cambraia|8|3|d|1
 renda renascença|8|3|a|2
 bordado inglês|8|3|a|2
-ponto-cruz|8|3|a|2
+ponto-cruz|8|3|a|1
 patchwork|8|3|d|1
 plissado|8|3|d|1
 godê|8|3|a|1
@@ -4928,7 +4921,7 @@ pence|8|3|d|1
 viés|8|3|d|1
 punho da camisa|8|3|a|2
 macramê|8|3|a|1
-tie-dye|8|3|a|2
+tie-dye|8|3|a|1
 risca de giz|8|3|a|2
 príncipe de gales|8|3|d|2
 xadrez escocês|8|3|a|2
@@ -4949,7 +4942,7 @@ van|9|1|a|1
 ônibus escolar|9|1|a|2
 ônibus de dois andares|9|1|a|2
 caminhão de lixo|9|1|a|2
-caminhão-pipa|9|1|a|2
+caminhão-pipa|9|1|a|1
 caminhão de mudança|9|1|a|2
 guindaste|9|1|a|1
 scooter|9|1|a|1
@@ -4979,7 +4972,7 @@ disco voador|9|1|a|2
 nave espacial|9|1|a|2
 ônibus espacial|9|1|a|2
 carro voador|9|1|a|2
-trem-bala|9|1|a|2
+trem-bala|9|1|a|1
 trem de carga|9|1|a|2
 vagão|9|1|a|1
 bondinho|9|1|a|1
@@ -5030,7 +5023,7 @@ buzina|9|1|d|1
 banco de trás|9|1|a|2
 banco da frente|9|1|a|2
 retrovisor|9|1|d|1
-para-brisa|9|1|a|2
+para-brisa|9|1|a|1
 porta do carro|9|1|a|2
 placa do carro|9|1|a|2
 farol do carro|9|1|a|2
@@ -5038,7 +5031,7 @@ chave do carro|9|1|a|2
 multa de trânsito|9|1|a|2
 carteira de motorista|9|1|d|2
 viatura|9|2|a|1
-micro-ônibus|9|2|a|2
+micro-ônibus|9|2|a|1
 betoneira|9|2|a|1
 empilhadeira|9|2|a|1
 retroescavadeira|9|2|a|1
@@ -5051,7 +5044,7 @@ transatlântico|9|2|a|1
 balsa|9|2|a|1
 rebocador|9|2|a|1
 locomotiva|9|2|a|1
-maria-fumaça|9|2|a|2
+maria-fumaça|9|2|a|1
 monotrilho|9|2|a|1
 limusine|9|2|a|1
 reboque|9|2|a|1
@@ -5072,14 +5065,14 @@ calhambeque|9|2|a|1
 ônibus leito|9|2|a|2
 ônibus de turismo|9|2|a|2
 carreta|9|2|a|1
-caminhão-cegonha|9|2|a|2
-caminhão-tanque|9|2|a|2
+caminhão-cegonha|9|2|a|1
+caminhão-tanque|9|2|a|1
 caminhão frigorífico|9|2|a|2
 caminhão baú|9|2|a|2
 trator de esteira|9|2|a|2
 blindado|9|2|a|1
-carro-forte|9|2|a|2
-porta-aviões|9|2|a|2
+carro-forte|9|2|a|1
+porta-aviões|9|2|a|1
 cargueiro|9|2|a|1
 navio quebra-gelo|9|2|a|2
 barco de pesca|9|2|a|2
@@ -5111,7 +5104,7 @@ hoverboard|9|2|a|1
 cadeira de rodas|9|2|a|2
 trenó de cachorro|9|2|a|2
 motoneve|9|2|a|1
-tuk-tuk|9|2|a|2
+tuk-tuk|9|2|a|1
 caravela|9|2|a|1
 lotação|9|2|a|1
 teleférico|9|2|a|1
@@ -5131,7 +5124,7 @@ espaçonave|9|2|d|1
 caravana|9|2|d|1
 comboio|9|2|d|1
 viatura policial|9|2|d|2
-carro-bomba|9|2|d|2
+carro-bomba|9|2|d|1
 carro de som|9|2|a|2
 carro blindado|9|2|a|2
 carro automático|9|2|a|2
@@ -5143,14 +5136,14 @@ carro de golfe|9|2|a|2
 carro de aplicativo|9|2|a|2
 caminhão basculante|9|2|a|2
 caminhão betoneira|9|2|a|2
-caminhão-guincho|9|2|a|2
+caminhão-guincho|9|2|a|1
 ônibus de viagem|9|2|a|2
 ônibus elétrico|9|2|a|2
 trem de pouso|9|2|d|2
 trem de passageiros|9|2|d|2
 trem a vapor|9|2|a|2
 metrô lotado|9|2|a|2
-vagão-restaurante|9|2|a|2
+vagão-restaurante|9|2|a|1
 vagão de carga|9|2|a|2
 navio cargueiro|9|2|d|2
 navio de guerra|9|2|d|2
@@ -5189,7 +5182,7 @@ vidro elétrico|9|2|a|2
 vidro fumê|9|2|a|2
 teto solar|9|2|d|2
 piloto automático|9|2|d|2
-caixa-preta|9|2|d|2
+caixa-preta|9|2|d|1
 asa do avião|9|2|a|2
 turbina do avião|9|2|a|2
 cabine do piloto|9|2|a|2
@@ -5231,7 +5224,7 @@ carroção|9|3|a|1
 pau de arara|9|3|a|2
 pedalinho de cisne|9|3|a|2
 girocóptero|9|3|a|1
-teco-teco|9|3|a|2
+teco-teco|9|3|a|1
 bombardeiro|9|3|d|1
 contratorpedeiro|9|3|d|1
 igara|9|3|a|1
@@ -5254,13 +5247,13 @@ segway|9|3|a|1
 cupê|9|3|d|1
 perua|9|3|a|1
 furgão|9|3|a|1
-motor-home|9|3|d|2
+motor-home|9|3|d|1
 buggy de praia|9|3|a|2
 fusquinha|9|3|a|1
 satélite artificial|9|3|d|2
 carburador|9|3|d|1
 chassi|9|3|d|1
-para-lama|9|3|a|2
+para-lama|9|3|a|1
 calota|9|3|d|1
 correia dentada|9|3|a|2
 vela de ignição|9|3|d|2
@@ -5560,7 +5553,7 @@ batata da perna|10|2|a|2
 cordão umbilical|10|2|d|2
 leite materno|10|2|d|2
 vaso sanguíneo|10|2|d|2
-célula-tronco|10|2|d|2
+célula-tronco|10|2|d|1
 intestino grosso|10|2|d|2
 intestino delgado|10|2|d|2
 pedra no rim|10|2|d|2
@@ -5636,7 +5629,7 @@ palato|10|3|d|1
 pleura|10|3|d|1
 veia jugular|10|3|d|2
 veia cava|10|3|a|2
-marca-passo|10|3|d|2
+marca-passo|10|3|d|1
 córtex|10|3|d|1
 medula óssea|10|3|d|2
 medula espinhal|10|3|d|2
@@ -5700,7 +5693,7 @@ moita|11|1|a|1
 lírio|11|1|a|1
 violeta|11|1|a|1
 lavanda|11|1|a|1
-dente-de-leão|11|1|a|2
+dente-de-leão|11|1|a|1
 flor de lótus|11|1|a|2
 botão de rosa|11|1|a|2
 flor de laranjeira|11|1|a|2
@@ -5720,12 +5713,12 @@ plantação|11|1|a|1
 erva daninha|11|1|a|2
 babosa|11|1|a|1
 planta carnívora|11|1|a|2
-pau-brasil|11|1|a|2
+pau-brasil|11|1|a|1
 flor do campo|11|1|a|2
 casca de árvore|11|1|a|2
 pólen|11|1|a|1
 fruto|11|1|a|1
-cana-de-açúcar|11|1|a|2
+cana-de-açúcar|11|1|a|1
 margarida|11|1|a|1
 samambaia|11|1|a|1
 bambu|11|1|a|1
@@ -5752,14 +5745,14 @@ pinheirinho|11|1|a|1
 flor de maracujá|11|1|a|2
 milharal|11|1|a|1
 suculenta|11|1|a|1
-vitória-régia|11|1|a|2
+vitória-régia|11|1|a|1
 bonsai|11|1|a|1
 mandacaru|11|1|a|1
 trepadeira|11|1|a|1
 jasmim|11|1|a|1
 hibisco|11|1|a|1
-espada-de-são-jorge|11|1|a|2
-comigo-ninguém-pode|11|1|a|2
+espada-de-são-jorge|11|1|a|1
+comigo-ninguém-pode|11|1|a|1
 cerejeira|11|1|a|1
 carvalho|11|1|a|1
 figueira|11|1|a|1
@@ -5768,14 +5761,14 @@ parreira|11|1|a|1
 videira|11|1|a|1
 oliveira|11|1|a|1
 hortênsia|11|1|a|1
-erva-cidreira|11|1|a|2
+erva-cidreira|11|1|a|1
 camomila|11|1|a|1
-erva-mate|11|1|a|2
+erva-mate|11|1|a|1
 guaraná|11|1|a|1
 manjericão|11|1|a|1
 alecrim|11|1|a|1
 musgo|11|1|a|1
-ipê-amarelo|11|1|a|2
+ipê-amarelo|11|1|a|1
 vaso de planta|11|1|a|2
 buquê de flores|11|1|a|2
 galho seco|11|1|a|2
@@ -5802,14 +5795,14 @@ planta venenosa|11|1|d|2
 regador de planta|11|1|a|2
 hera|11|2|a|1
 papoula|11|2|a|1
-copo-de-leite|11|2|a|2
+copo-de-leite|11|2|a|1
 palmeira imperial|11|2|a|2
 resina|11|2|a|1
 araucária|11|2|a|1
 seringueira|11|2|a|1
 canavial|11|2|a|1
 cafezal|11|2|a|1
-amor-perfeito|11|2|a|2
+amor-perfeito|11|2|a|1
 boldo|11|2|a|1
 arruda|11|2|a|1
 cerca viva|11|2|a|2
@@ -5821,12 +5814,12 @@ crisântemo|11|2|a|1
 salgueiro|11|2|a|1
 baobá|11|2|a|1
 castanheira|11|2|a|1
-sempre-viva|11|2|a|2
+sempre-viva|11|2|a|1
 flor de cerejeira|11|2|a|2
 bolota|11|2|a|1
-pinheiro-do-paraná|11|2|a|2
-ipê-roxo|11|2|a|2
-ipê-branco|11|2|a|2
+pinheiro-do-paraná|11|2|a|1
+ipê-roxo|11|2|a|1
+ipê-branco|11|2|a|1
 quaresmeira|11|2|a|1
 manacá|11|2|a|1
 flamboyant|11|2|a|1
@@ -5852,20 +5845,20 @@ magnólia|11|2|a|1
 camélia|11|2|a|1
 gardênia|11|2|a|1
 dália|11|2|a|1
-boca-de-leão|11|2|a|2
-onze-horas|11|2|a|2
-maria-sem-vergonha|11|2|a|2
-brinco-de-princesa|11|2|a|2
+boca-de-leão|11|2|a|1
+onze-horas|11|2|a|1
+maria-sem-vergonha|11|2|a|1
+brinco-de-princesa|11|2|a|1
 buganvília|11|2|a|1
 antúrio|11|2|a|1
-lírio-da-paz|11|2|a|2
-costela-de-adão|11|2|a|2
+lírio-da-paz|11|2|a|1
+costela-de-adão|11|2|a|1
 avenca|11|2|a|1
-rosa-do-deserto|11|2|a|2
-cacto-bola|11|2|a|2
-xique-xique|11|2|a|2
-capim-santo|11|2|a|2
-capim-limão|11|2|a|2
+rosa-do-deserto|11|2|a|1
+cacto-bola|11|2|a|1
+xique-xique|11|2|a|1
+capim-santo|11|2|a|1
+capim-limão|11|2|a|1
 alfazema|11|2|a|1
 tomilho|11|2|a|1
 sálvia|11|2|a|1
@@ -5874,7 +5867,7 @@ papiro|11|2|a|1
 junco|11|2|a|1
 aguapé|11|2|a|1
 líquen|11|2|a|1
-orelha-de-pau|11|2|a|2
+orelha-de-pau|11|2|a|1
 árvore frutífera|11|2|a|2
 folhagem|11|2|a|1
 sequoia|11|2|a|1
@@ -5904,11 +5897,11 @@ pessegueiro|11|2|d|1
 ameixeira|11|2|d|1
 pereira|11|2|d|1
 jaqueira|11|2|d|1
-coroa-de-cristo|11|2|d|2
-dama-da-noite|11|2|a|2
-pata-de-elefante|11|2|a|2
-chuva-de-ouro|11|2|a|2
-flor-de-lis|11|2|d|2
+coroa-de-cristo|11|2|d|1
+dama-da-noite|11|2|a|1
+pata-de-elefante|11|2|a|1
+chuva-de-ouro|11|2|a|1
+flor-de-lis|11|2|d|1
 campo de girassol|11|2|a|2
 campo de lavanda|11|2|a|2
 canteiro de flores|11|2|a|2
@@ -5933,7 +5926,7 @@ poda de árvore|11|2|a|2
 árvore caída|11|2|a|2
 jardim vertical|11|2|a|2
 samambaia chorona|11|2|a|2
-bambu-da-sorte|11|2|a|2
+bambu-da-sorte|11|2|a|1
 floresta fechada|11|2|a|2
 sibipiruna|11|3|a|1
 embaúba|11|3|a|1
@@ -5943,35 +5936,35 @@ sucupira|11|3|a|1
 imbuia|11|3|a|1
 alamanda|11|3|a|1
 ixora|11|3|a|1
-renda-portuguesa|11|3|a|2
-chifre-de-veado|11|3|a|2
-coroa-de-frade|11|3|a|2
+renda-portuguesa|11|3|a|1
+chifre-de-veado|11|3|a|1
+coroa-de-frade|11|3|a|1
 guiné|11|3|a|1
 manjerona|11|3|a|1
 estragão|11|3|a|1
 poejo|11|3|a|1
 taboa|11|3|a|1
-pau-ferro|11|3|a|2
+pau-ferro|11|3|a|1
 samaúma|11|3|a|1
 pequizeiro|11|3|a|1
-pata-de-vaca|11|3|a|2
+pata-de-vaca|11|3|a|1
 dormideira|11|3|a|1
-flor-de-maio|11|3|a|2
+flor-de-maio|11|3|a|1
 estrelítzia|11|3|a|1
 helicônia|11|3|a|1
-bastão-do-imperador|11|3|a|2
+bastão-do-imperador|11|3|a|1
 agapanto|11|3|a|1
 amarílis|11|3|a|1
-sálvia-vermelha|11|3|a|2
+sálvia-vermelha|11|3|a|1
 calêndula|11|3|a|1
-bem-me-quer|11|3|a|2
+bem-me-quer|11|3|a|1
 edelvais|11|3|a|1
 cardo|11|3|a|1
 espirradeira|11|3|a|1
-chapéu-de-napoleão|11|3|a|2
+chapéu-de-napoleão|11|3|a|1
 beladona|11|3|a|1
 cicuta|11|3|a|1
-barba-de-velho|11|3|a|2
+barba-de-velho|11|3|a|1
 acônito|11|3|d|1
 alfafa|11|3|d|1
 artemísia|11|3|d|1
@@ -5995,7 +5988,7 @@ gramínea|11|3|d|1
 imbaúba|11|3|a|1
 joio|11|3|d|1
 liana|11|3|d|1
-lírio-do-vale|11|3|d|2
+lírio-do-vale|11|3|d|1
 lúpulo|11|3|d|1
 malva|11|3|d|1
 mimosa|11|3|d|1
@@ -6006,11 +5999,11 @@ murta|11|3|d|1
 nenúfar|11|3|d|1
 oiticica|11|3|a|1
 olmo|11|3|d|1
-pau-marfim|11|3|a|2
+pau-marfim|11|3|a|1
 peiote|11|3|d|1
 peônia|11|3|d|1
 pistilo|11|3|d|1
-primula|11|3|a|1
+prímula|11|3|a|1
 sândalo|11|3|d|1
 sapucaia|11|3|a|1
 sumaúma|11|3|a|1
@@ -6024,12 +6017,12 @@ visgo|11|3|a|1
 xaxim|11|3|a|1
 zimbro|11|3|d|1
 zínia|11|3|a|1
-açafrão-da-terra|11|3|d|2
-salgueiro-chorão|11|3|d|2
-unha-de-gato|11|3|a|2
-lágrima-de-cristo|11|3|a|2
-bico-de-papagaio|11|3|a|2
-cabelo-de-anjo|11|3|a|2
+açafrão-da-terra|11|3|d|1
+salgueiro-chorão|11|3|d|1
+unha-de-gato|11|3|a|1
+lágrima-de-cristo|11|3|a|1
+bico-de-papagaio|11|3|a|1
+cabelo-de-anjo|11|3|a|1
 enxertia|11|3|d|1
 estufa de orquídeas|11|3|a|2
 herbário|11|3|d|1
@@ -6071,7 +6064,7 @@ abóbora de halloween|12|1|a|2
 caveira|12|1|a|1
 monstro|12|1|a|1
 monstro do lago|12|1|a|2
-bicho-papão|12|1|a|2
+bicho-papão|12|1|a|1
 homem do saco|12|1|a|2
 fada do dente|12|1|a|2
 coelho da páscoa|12|1|a|2
@@ -6083,7 +6076,7 @@ troll|12|1|a|1
 anão|12|1|a|1
 ovo de dragão|12|1|a|2
 alienígena|12|1|a|1
-pé-grande|12|1|a|2
+pé-grande|12|1|a|1
 abominável homem das neves|12|1|a|2
 casa assombrada|12|1|a|2
 assombração|12|1|a|1
@@ -6099,7 +6092,7 @@ festa junina|12|1|a|2
 fogueira de são joão|12|1|a|2
 balão junino|12|1|a|2
 bumba meu boi|12|1|a|2
-boi-bumbá|12|1|a|2
+boi-bumbá|12|1|a|1
 cachimbo do saci|12|1|a|2
 cientista maluco|12|1|a|2
 trevo de quatro folhas|12|1|a|2
@@ -6115,7 +6108,7 @@ pó mágico|12|1|a|2
 galinha dos ovos de ouro|12|1|a|2
 pé de feijão gigante|12|1|a|2
 casa de doces|12|1|a|2
-chupa-cabra|12|1|a|2
+chupa-cabra|12|1|a|1
 lobisomem|12|1|a|1
 gigante|12|1|a|1
 duende|12|1|a|1
@@ -6141,7 +6134,6 @@ dragão que cospe fogo|12|1|a|2
 bicho debaixo da cama|12|1|a|2
 monstro do armário|12|1|a|2
 fantasma de lençol|12|1|a|2
-caldeirão da bruxa|12|1|a|2
 final do arco-íris|12|1|a|2
 história de terror|12|1|a|2
 anjo da guarda|12|1|d|2
@@ -6156,10 +6148,10 @@ cobra grande|12|2|a|2
 boiuna|12|2|a|1
 mapinguari|12|2|a|1
 matinta perera|12|2|a|2
-corpo-seco|12|2|a|2
+corpo-seco|12|2|a|1
 pisadeira|12|2|a|1
-papa-figo|12|2|a|2
-cabra-cabriola|12|2|a|2
+papa-figo|12|2|a|1
+cabra-cabriola|12|2|a|1
 comadre fulozinha|12|2|a|2
 mão de cabelo|12|2|a|2
 porca dos sete leitões|12|2|a|2
@@ -6195,7 +6187,7 @@ pé de coelho|12|2|a|2
 espelho quebrado|12|2|a|2
 sexta-feira treze|12|2|a|2
 simpatia|12|2|a|1
-mau-olhado|12|2|a|2
+mau-olhado|12|2|a|1
 benzedeira|12|2|a|1
 reza|12|2|a|1
 patuá|12|2|a|1
@@ -6207,7 +6199,7 @@ repente|12|2|a|1
 causo|12|2|a|1
 folclore|12|2|a|1
 parlenda|12|2|a|1
-trava-língua|12|2|a|2
+trava-língua|12|2|a|1
 quadrinha|12|2|a|1
 boitatá|12|2|a|1
 cuca|12|2|a|1
@@ -6263,7 +6255,7 @@ dez mandamentos|12|2|d|2
 cálice sagrado|12|2|a|2
 terra do nunca|12|2|a|2
 conto da carochinha|12|2|a|2
-fogo-fátuo|12|2|d|2
+fogo-fátuo|12|2|d|1
 chuva de sapos|12|2|a|2
 figa de madeira|12|2|a|2
 sal grosso no canto|12|2|a|2
@@ -6300,7 +6292,7 @@ alamoa|12|3|a|1
 capelobo|12|3|a|1
 quibungo|12|3|a|1
 cavalo de três pés|12|3|a|2
-mãe-d'água|12|3|a|2
+mãe-d'água|12|3|a|1
 bala de prata|12|3|a|2
 estaca de madeira|12|3|a|2
 réstia de alho|12|3|a|2
@@ -6363,7 +6355,6 @@ avalon|12|3|a|1
 távola redonda|12|3|a|2
 santo graal|12|3|d|2
 velocino de ouro|12|3|a|2
-pomo da discórdia|12|3|a|2
 espada de dâmocles|12|3|a|2
 trabalho de hércules|12|3|a|2
 labirinto do minotauro|12|3|a|2
@@ -6386,7 +6377,7 @@ terra|13|1|a|1
 planeta|13|1|a|1
 lua cheia|13|1|a|2
 lua minguante|13|1|a|2
-meia-lua|13|1|a|2
+meia-lua|13|1|a|1
 pôr do sol|13|1|a|2
 nascer do sol|13|1|a|2
 dia|13|1|a|1
@@ -6470,7 +6461,7 @@ prata|13|1|a|1
 cristal|13|1|a|1
 fóssil|13|1|a|1
 meteoro|13|1|a|1
-arco-íris|13|1|a|2
+arco-íris|13|1|a|1
 vulcão|13|1|a|1
 cachoeira|13|1|a|1
 trovão|13|1|a|1
@@ -6565,7 +6556,7 @@ onda de calor|13|2|a|2
 frente fria|13|2|a|2
 geada|13|2|a|1
 nevasca|13|2|a|1
-tromba-d'água|13|2|a|2
+tromba-d'água|13|2|a|1
 ciclone|13|2|a|1
 tufão|13|2|a|1
 vendaval|13|2|a|1
@@ -6573,7 +6564,7 @@ ressaca do mar|13|2|a|2
 tsunami|13|2|a|1
 correnteza|13|2|a|1
 fonte termal|13|2|a|2
-olho-d'água|13|2|a|2
+olho-d'água|13|2|a|1
 cascata|13|2|a|1
 corredeira|13|2|a|1
 gruta|13|2|a|1
@@ -6661,7 +6652,7 @@ luz das estrelas|13|2|a|2
 tempestade de areia|13|2|d|2
 tempestade de neve|13|2|d|2
 tempestade tropical|13|2|a|2
-queda-d'água|13|2|d|2
+queda-d'água|13|2|d|1
 tremor de terra|13|2|d|2
 deslizamento de terra|13|2|d|2
 erupção vulcânica|13|2|d|2
@@ -6673,7 +6664,7 @@ poluição do ar|13|2|d|2
 lixo no mar|13|2|a|2
 reserva ambiental|13|2|a|2
 duna de areia|13|2|d|2
-alto-mar|13|2|d|2
+alto-mar|13|2|d|1
 mar aberto|13|2|a|2
 mar morto|13|2|d|2
 mar agitado|13|2|a|2
@@ -6748,7 +6739,7 @@ topázio|13|3|a|1
 turmalina|13|3|a|1
 ardósia|13|3|a|1
 calcário|13|3|a|1
-sal-gema|13|3|a|2
+sal-gema|13|3|a|1
 geodo|13|3|a|1
 placa tectônica|13|3|a|2
 aurora boreal|13|3|a|2
@@ -6758,14 +6749,14 @@ monólito|13|3|a|1
 corrente marítima|13|3|a|2
 fossa abissal|13|3|a|2
 sol da meia-noite|13|3|a|2
-cúmulo-nimbo|13|3|a|2
+cúmulo-nimbo|13|3|a|1
 cinturão de asteroides|13|3|a|2
 exoplaneta|13|3|a|1
 mancha solar|13|3|a|2
 obsidiana|13|3|a|1
-pedra-pomes|13|3|a|2
+pedra-pomes|13|3|a|1
 ágata|13|3|a|1
-lápis-lazúli|13|3|a|2
+lápis-lazúli|13|3|a|1
 basalto|13|3|d|1
 bioma|13|3|d|1
 bruma|13|3|d|1
@@ -6812,8 +6803,8 @@ iceberg à deriva|13|3|a|2
 rocha vulcânica|13|3|d|2
 madeira petrificada|13|3|a|2
 pedra d'água|13|3|a|2
-cabeça-d'água|13|3|a|2
-pé-d'água|13|3|a|2
+cabeça-d'água|13|3|a|1
+pé-d'água|13|3|a|1
 redemoinho de poeira|13|3|a|2
 sereno|13|3|d|1
 mormaço|13|3|a|1
@@ -7662,7 +7653,6 @@ morder a bochecha|14|2|a|3
 queimar a língua|14|2|a|3
 queimar o arroz|14|2|a|3
 temperar salada|14|2|a|3
-cortar bolo|14|2|a|3
 virar panqueca|14|2|a|3
 abrir champanhe|14|2|a|3
 servir café|14|2|a|3
@@ -7945,11 +7935,11 @@ convidado|15|1|a|1
 aniversariante|15|1|a|1
 padrasto|15|1|a|1
 madrasta|15|1|a|1
-ex-namorado|15|1|a|2
-ex-marido|15|1|a|2
+ex-namorado|15|1|a|1
+ex-marido|15|1|a|1
 solteiro|15|1|a|1
 casal|15|1|a|1
-recém-casado|15|1|a|2
+recém-casado|15|1|a|1
 mãe de primeira viagem|15|1|a|2
 pai coruja|15|1|a|3
 mendigo|15|1|a|1
@@ -7965,7 +7955,7 @@ mocinho|15|1|a|1
 bandido|15|1|a|1
 ladrão|15|1|a|1
 valentão|15|1|a|1
-puxa-saco|15|1|a|3
+puxa-saco|15|1|a|1
 fofoqueiro|15|1|a|1
 preguiçoso|15|1|a|1
 mentiroso|15|1|a|1
@@ -8053,8 +8043,8 @@ vizinha fofoqueira|15|1|a|2
 melhor amiga|15|1|a|2
 amigo de infância|15|1|a|2
 namorada ciumenta|15|1|a|2
-ex-namorada|15|1|a|2
-ex-mulher|15|1|d|2
+ex-namorada|15|1|a|1
+ex-mulher|15|1|d|1
 gente grande|15|1|a|2
 gente boa|15|1|a|2
 família grande|15|1|a|2
@@ -8068,7 +8058,7 @@ bisavô|15|2|a|1
 bisavó|15|2|a|1
 bisneto|15|2|a|1
 trineto|15|2|a|1
-meio-irmão|15|2|a|2
+meio-irmão|15|2|a|1
 primo de segundo grau|15|2|a|2
 compadre|15|2|a|1
 comadre|15|2|a|1
@@ -8119,7 +8109,7 @@ cliente|15|2|a|1
 freguês|15|2|a|1
 multidão|15|2|a|1
 torcida organizada|15|2|a|2
-fã-clube|15|2|a|2
+fã-clube|15|2|a|1
 seguidor|15|2|a|1
 retirante|15|2|a|1
 migrante|15|2|a|1
@@ -8134,12 +8124,12 @@ caiçara|15|2|a|1
 ribeirinho|15|2|a|1
 quilombola|15|2|a|1
 indígena|15|2|a|1
-sem-terra|15|2|a|2
+sem-terra|15|2|a|1
 terceira idade|15|2|a|2
 adolescente rebelde|15|2|a|2
 criança birrenta|15|2|a|2
 bebê chorão|15|2|a|2
-recém-nascido|15|2|a|2
+recém-nascido|15|2|a|1
 prematuro|15|2|a|1
 gestante|15|2|a|1
 grávida|15|2|a|1
@@ -8228,7 +8218,7 @@ amor de infância|15|2|a|2
 amor de verão|15|2|a|2
 amor platônico|15|2|a|2
 alma gêmea|15|2|a|2
-cara-metade|15|2|d|2
+cara-metade|15|2|d|1
 viúva rica|15|2|a|2
 madrasta má|15|2|a|2
 filha adotiva|15|2|d|2
@@ -8236,9 +8226,9 @@ filho do meio|15|2|a|2
 mãe de santo|15|2|a|2
 mãe de gêmeos|15|2|a|2
 mãe de pet|15|2|a|2
-meia-irmã|15|2|d|2
-tio-avô|15|2|d|2
-tia-avó|15|2|a|2
+meia-irmã|15|2|d|1
+tio-avô|15|2|d|1
+tia-avó|15|2|a|1
 madrinha de casamento|15|2|a|2
 padrinho de batismo|15|2|d|2
 noivo atrasado|15|2|a|2
@@ -8257,30 +8247,30 @@ mulher de negócios|15|2|d|2
 rato de academia|15|2|a|2
 rato de praia|15|2|a|2
 bicho do mato|15|2|a|2
-bicho-grilo|15|2|a|2
-dedo-duro|15|2|d|2
-pão-duro|15|2|d|2
-cabeça-dura|15|2|a|2
+bicho-grilo|15|2|a|1
+dedo-duro|15|2|d|1
+pão-duro|15|2|d|1
+cabeça-dura|15|2|a|1
 cabeça de vento|15|2|a|3
 mala sem alça|15|2|a|3
-zé-ninguém|15|2|a|2
+zé-ninguém|15|2|a|1
 maria vai com as outras|15|2|a|3
 metido a besta|15|2|a|3
 rei da cocada preta|15|2|a|3
 dono da bola|15|2|a|2
-fura-fila|15|2|a|2
+fura-fila|15|2|a|1
 arroz de festa|15|2|a|3
-pé-rapado|15|2|a|2
-pé-quente|15|2|a|2
-boa-pinta|15|2|a|2
+pé-rapado|15|2|a|1
+pé-quente|15|2|a|1
+boa-pinta|15|2|a|1
 cabra da peste|15|2|a|3
 engraçadinho|15|2|a|1
 engomadinho|15|2|a|1
-novo-rico|15|2|a|2
-sem-vergonha|15|2|d|2
-joão-ninguém|15|2|a|2
+novo-rico|15|2|a|1
+sem-vergonha|15|2|d|1
+joão-ninguém|15|2|a|1
 testa de ferro|15|2|d|3
-manda-chuva|15|2|d|2
+manda-chuva|15|2|d|1
 manda-chuva do bairro|15|2|a|2
 bode expiatório|15|2|d|3
 laranja do esquema|15|2|a|3
@@ -8292,7 +8282,7 @@ temporão|15|3|a|1
 mentor|15|3|a|1
 discípulo|15|3|a|1
 tetraneto|15|3|a|1
-primo-irmão|15|3|a|2
+primo-irmão|15|3|a|1
 filho pródigo|15|3|a|2
 enjeitado|15|3|a|1
 madrinha de bateria|15|3|a|2
@@ -8314,7 +8304,7 @@ veterano de guerra|15|3|a|2
 charlatão|15|3|a|1
 bajulador|15|3|a|1
 fanfarrão|15|3|a|1
-sabe-tudo|15|3|a|2
+sabe-tudo|15|3|a|1
 hipocondríaco|15|3|a|1
 ambidestro|15|3|a|1
 sexagenário|15|3|a|1
@@ -8384,13 +8374,13 @@ pivete|15|3|d|1
 cangaceiro|15|3|d|1
 jagunço|15|3|a|1
 bandeirante|15|3|a|1
-boia-fria|15|3|a|2
+boia-fria|15|3|a|1
 candango|15|3|a|1
 carioca da gema|15|3|a|2
 gaúcho|15|3|d|1
 esquimó|15|3|d|1
 beduíno|15|3|d|1
-bon-vivant|15|3|d|2
+bon-vivant|15|3|d|1
 dândi|15|3|d|1
 musa|15|3|d|1
 diva|15|3|a|1
@@ -8859,12 +8849,12 @@ complexo de superioridade|16|3|d|2
 mania de perseguição|16|3|a|2
 síndrome do impostor|16|3|a|2
 síndrome do ninho vazio|16|3|a|2
-amor-próprio|16|3|a|2
-livre-arbítrio|16|3|a|2
+amor-próprio|16|3|a|1
+livre-arbítrio|16|3|a|1
 agorafobia|16|3|d|1
 cleptomania|16|3|d|1
 mitomania|16|3|a|1
-déjà-vu|16|3|a|2
+déjà-vu|16|3|a|1
 esnobismo|16|3|a|1
 estoicismo|16|3|d|1
 hedonismo|16|3|d|1
@@ -8906,7 +8896,7 @@ natal|17|1|a|1
 ceia de natal|17|1|a|2
 amigo secreto|17|1|a|2
 papai noel de shopping|17|1|a|2
-ano-novo|17|1|a|2
+ano-novo|17|1|a|1
 réveillon|17|1|a|1
 fogos de artifício|17|1|a|2
 contagem regressiva|17|1|a|2
@@ -8928,7 +8918,7 @@ festa da firma|17|1|a|2
 confraternização|17|1|a|1
 happy hour|17|1|a|2
 festa infantil|17|1|a|2
-pula-pula|17|1|a|2
+pula-pula|17|1|a|1
 animador de festa|17|1|a|2
 pescaria|17|1|a|1
 quermesse|17|1|a|1
@@ -9010,7 +9000,7 @@ malhação de judas|17|2|a|2
 queima de fogos|17|2|a|2
 micareta|17|2|a|1
 camarote|17|2|a|1
-pré-carnaval|17|2|a|2
+pré-carnaval|17|2|a|1
 quarta-feira de cinzas|17|2|a|2
 ressaca de carnaval|17|2|a|2
 feriado prolongado|17|2|a|2
@@ -9065,7 +9055,6 @@ chá de cozinha|17|2|a|2
 festa de formatura|17|2|a|2
 baile de debutante|17|2|a|2
 baile da terceira idade|17|2|a|2
-festa de peão|17|2|a|2
 festa do divino|17|2|a|2
 festa da uva|17|2|a|2
 festa da colheita|17|2|a|2
@@ -9093,7 +9082,6 @@ dia de todos os santos|17|2|d|2
 domingo de ramos|17|2|d|2
 domingo de páscoa|17|2|d|2
 sábado de aleluia|17|2|d|2
-malhação do judas|17|2|a|2
 terça-feira gorda|17|2|d|2
 segunda de carnaval|17|2|a|2
 rei momo|17|2|a|2
@@ -9122,7 +9110,7 @@ estreia no cinema|17|2|a|2
 aluguel de brinquedo|17|2|a|2
 balde de cerveja|17|2|a|2
 bexiga estourada|17|2|a|2
-bota-fora|17|3|a|2
+bota-fora|17|3|a|1
 vernissage|17|3|a|1
 sarau|17|3|a|1
 vaquejada|17|3|a|1
@@ -9150,7 +9138,7 @@ sarau literário|17|3|a|2
 convescote|17|3|a|1
 regabofe|17|3|a|1
 comilança|17|3|a|1
-boca-livre|17|3|a|2
+boca-livre|17|3|a|1
 baile da saudade|17|3|a|2
 tertúlia|17|3|a|1
 cotilhão|17|3|a|1
@@ -9174,8 +9162,8 @@ congada|17|3|a|1
 cavalhada|17|3|a|1
 pastoril|17|3|a|1
 marujada|17|3|a|1
-lava-pés|17|3|a|2
-via-sacra|17|3|a|2
+lava-pés|17|3|a|1
+via-sacra|17|3|a|1
 encenação da paixão|17|3|a|2
 novena|17|3|d|1
 trezena|17|3|a|1
@@ -9221,7 +9209,7 @@ esquenta|17|3|a|1
 festa de despedida|17|3|a|2
 amigo da onça na firma|17|3|a|2
 inimigo secreto|17|3|a|2
-amigo-ladrão|17|3|a|2
+amigo-ladrão|17|3|a|1
 aniversário de criança com palhaço|17|3|a|2
 bufê infantil|17|3|a|2
 mêsversário|17|3|a|1
@@ -9272,9 +9260,9 @@ spoiler|18|1|a|1
 canal|18|1|a|1
 tela plana|18|1|a|2
 internet|18|1|a|1
-wi-fi|18|1|a|2
+wi-fi|18|1|a|1
 senha|18|1|a|1
-e-mail|18|1|a|2
+e-mail|18|1|a|1
 site|18|1|a|1
 aplicativo|18|1|a|1
 rede social|18|1|a|2
@@ -9337,7 +9325,6 @@ comercial de margarina|18|1|a|2
 controle remoto sumido|18|1|a|2
 tv ligada|18|1|a|2
 tela grande|18|1|a|2
-pipoca do cinema|18|1|a|2
 vídeo engraçado|18|1|a|2
 vídeo de gatinho|18|1|a|2
 vídeo de receita|18|1|a|2
@@ -9371,14 +9358,14 @@ história em quadrinhos|18|2|a|2
 gibi|18|2|a|1
 tirinha|18|2|a|1
 charge|18|2|a|1
-super-herói|18|2|a|2
-super-vilão|18|2|a|2
-anti-herói|18|2|a|2
+super-herói|18|2|a|1
+super-vilão|18|2|a|1
+anti-herói|18|2|a|1
 protagonista|18|2|a|1
 figurante|18|2|a|1
 cena pós-créditos|18|2|a|2
 créditos finais|18|2|a|2
-plano-sequência|18|2|a|2
+plano-sequência|18|2|a|1
 câmera lenta|18|2|a|2
 câmera escondida|18|2|a|2
 erro de gravação|18|2|a|2
@@ -9390,7 +9377,7 @@ estatueta|18|2|a|1
 festival de cinema|18|2|a|2
 crítica de cinema|18|2|a|2
 estreia|18|2|a|1
-pré-estreia|18|2|a|2
+pré-estreia|18|2|a|1
 bilheteria|18|2|a|1
 sucesso de bilheteria|18|2|a|2
 cinema drive-in|18|2|a|2
@@ -9433,7 +9420,7 @@ cabo de rede|18|2|a|2
 provedor|18|2|a|1
 navegador|18|2|a|1
 aba|18|2|a|1
-pop-up|18|2|a|2
+pop-up|18|2|a|1
 qr code|18|2|a|2
 código de verificação|18|2|a|2
 carrinho de compras|18|2|a|2
@@ -9450,7 +9437,6 @@ cadastro|18|2|a|1
 termos de uso|18|2|a|2
 vídeo|18|2|d|1
 blog|18|2|d|1
-email|18|2|d|1
 tag|18|2|d|1
 notícia|18|2|d|1
 noticiário|18|2|d|1
@@ -9484,7 +9470,6 @@ série de vampiro|18|2|a|2
 série cancelada|18|2|a|2
 última temporada|18|2|a|2
 novela das seis|18|2|a|2
-vilão da novela|18|2|a|2
 triângulo amoroso|18|2|a|2
 cena de perseguição|18|2|a|2
 erro de continuidade|18|2|a|2
@@ -9513,7 +9498,6 @@ fora do ar|18|2|a|2
 canal pago|18|2|a|2
 tv de tubo|18|2|a|2
 antena com bombril|18|2|a|2
-controle do videogame|18|2|a|2
 videogame antigo|18|2|a|2
 personagem de videogame|18|2|a|2
 última fase|18|2|a|2
@@ -9610,23 +9594,22 @@ lag|18|3|a|1
 servidor|18|3|a|1
 criptografia|18|3|a|1
 firewall|18|3|a|1
-código-fonte|18|3|a|2
+código-fonte|18|3|a|1
 programação|18|3|a|1
 bug|18|3|a|1
 sinopse|18|3|d|1
 antagonista|18|3|d|1
-longa-metragem|18|3|d|2
-curta-metragem|18|3|d|2
-média-metragem|18|3|a|2
+longa-metragem|18|3|d|1
+curta-metragem|18|3|d|1
+média-metragem|18|3|a|1
 stop motion|18|3|a|2
 animação em massinha|18|3|a|2
 primeiro plano|18|3|d|2
 plano aberto|18|3|a|2
-voz off|18|3|a|2
 voz em off|18|3|a|2
 narrador em off|18|3|a|2
 gancho da novela|18|3|a|2
-spin-off|18|3|a|2
+spin-off|18|3|a|1
 remake|18|3|d|1
 reboot|18|3|a|1
 trilogia|18|3|d|1
@@ -9663,7 +9646,7 @@ coletiva de imprensa|18|3|d|2
 capa de revista|18|3|a|2
 coluna social|18|3|a|2
 anúncio classificado|18|3|a|2
-palavra-chave|18|3|d|2
+palavra-chave|18|3|d|1
 motor de busca|18|3|d|2
 aprendizado de máquina|18|3|a|2
 banco de dados|18|3|d|2
@@ -9688,7 +9671,7 @@ barra de rolagem|18|3|a|2
 emoticon|18|3|d|1
 trending topic|18|3|a|2
 bolha da internet|18|3|a|2
-caça-clique|18|3|a|2
+caça-clique|18|3|a|1
 nômade digital|18|3|a|2
 home office|18|3|a|2
 videoconferência|18|3|a|1
@@ -9791,7 +9774,6 @@ com a mão na massa|19|1|a|3
 com a boca na botija|19|1|a|3
 com o pé direito|19|1|a|3
 com o pé atrás|19|1|a|3
-de mala e cuia|19|1|a|3
 de cabo a rabo|19|1|d|3
 de cara limpa|19|1|a|3
 de mão beijada|19|1|a|3
@@ -9804,7 +9786,6 @@ em cima do muro|19|1|a|3
 na maior cara de pau|19|1|a|3
 na ponta da língua|19|1|a|3
 no fundo do poço|19|1|a|3
-no mundo da lua|19|1|a|3
 o bicho vai pegar|19|1|a|3
 a casa caiu|19|1|a|3
 a vaca foi pro brejo|19|1|a|3
@@ -9828,7 +9809,7 @@ foi mal|19|1|a|3
 já era|19|1|a|3
 mais ou menos|19|1|d|3
 mãos ao alto|19|1|a|3
-meia-boca|19|1|a|2
+meia-boca|19|1|a|1
 meu bem|19|1|a|3
 muito obrigado|19|1|a|3
 nem pensar|19|1|a|3
@@ -9854,7 +9835,7 @@ valeu|19|1|a|1
 vamos embora|19|1|a|3
 volta aqui|19|1|a|3
 viva os noivos|19|1|a|3
-mal-educado|19|1|d|2
+mal-educado|19|1|d|1
 meio mundo|19|1|a|3
 um pé no saco|19|1|a|3
 um abraço|19|1|a|3
@@ -9937,7 +9918,6 @@ chorar de barriga cheia|19|2|a|3
 chover no molhado|19|2|a|3
 chover canivete|19|2|a|3
 chupar o dedo|19|2|a|3
-ficar chupando o dedo|19|2|a|3
 colocar a mão na consciência|19|2|a|3
 comer o pão que o diabo amassou|19|2|a|3
 comer com os olhos|19|2|a|3
@@ -10012,7 +9992,6 @@ escorregar no quiabo|19|2|a|3
 escrever certo por linhas tortas|19|2|a|3
 esfriar a cabeça|19|2|a|3
 esquentar a cabeça|19|2|a|3
-estar com a faca e o queijo na mão|19|2|a|3
 estar frito|19|2|a|3
 estar na pior|19|2|a|3
 estar na lona|19|2|a|3
@@ -10031,18 +10010,14 @@ fazer uma vaquinha|19|2|a|3
 fazer a cabeça|19|2|a|3
 fazer a festa|19|2|a|3
 fazer cera|19|2|a|3
-fazer cara de paisagem|19|2|a|3
 fazer das tripas coração|19|2|a|3
 fazer justiça com as próprias mãos|19|2|a|3
 fazer milagre|19|2|a|3
-fazer olho gordo|19|2|a|3
 fechar com chave de ouro|19|2|a|3
 fechar a cara|19|2|a|3
 ficar com a cara no chão|19|2|a|3
-ficar com cara de tacho|19|2|a|3
 ficar de castigo|19|2|a|3
 ficar de molho|19|2|d|3
-ficar de queixo caído|19|2|a|3
 ficar de cabelo em pé|19|2|a|3
 ficar na sua|19|2|a|3
 ficar no vácuo|19|2|a|3
@@ -10117,7 +10092,6 @@ passar a mão na cabeça|19|2|a|3
 passar a perna|19|2|a|3
 passar batido|19|2|a|3
 passar em branco|19|2|a|3
-passar o pano|19|2|a|3
 passar o rodo|19|2|a|3
 passar da conta|19|2|a|3
 passar sebo nas canelas|19|2|a|3
@@ -10246,7 +10220,7 @@ cabeça nas nuvens|19|2|a|3
 café pequeno|19|2|a|3
 carne de pescoço|19|2|a|3
 casa da mãe joana|19|2|a|3
-casca-grossa|19|2|a|2
+casca-grossa|19|2|a|1
 chato de galocha|19|2|a|3
 conversa mole|19|2|a|3
 conversa pra boi dormir|19|2|a|3
@@ -10258,7 +10232,6 @@ de grão em grão|19|2|a|3
 de graça até injeção na testa|19|2|a|3
 de meia-tigela|19|2|a|3
 de rosca|19|2|a|3
-de saia justa|19|2|a|3
 saia justa|19|2|a|3
 de tirar o chapéu|19|2|a|3
 de tirar o fôlego|19|2|d|3
@@ -10295,13 +10268,10 @@ mar de rosas|19|2|a|3
 na boca do povo|19|2|a|3
 na boca do lobo|19|2|a|3
 na calada da noite|19|2|a|3
-na corda bamba|19|2|a|3
 na cara do gol|19|2|a|3
 na flor da idade|19|2|a|3
 na hora h|19|2|a|3
 na lata|19|2|a|3
-na marca do pênalti|19|2|a|3
-na palma da mão|19|2|a|3
 na raça|19|2|a|3
 na surdina|19|2|a|3
 no olho da rua|19|2|a|3
@@ -10321,14 +10291,13 @@ papo reto|19|2|a|3
 para inglês ver|19|2|a|3
 pedra no sapato|19|2|a|3
 peixe fora d'água|19|2|a|3
-peixe grande|19|2|a|3
+peixe grande|19|2|a|2
 pegou no tranco|19|2|a|3
 pra lá de bagdá|19|2|a|3
 prato cheio|19|2|a|3
 quinto dos infernos|19|2|a|3
 saco sem fundo|19|2|a|3
 santo forte|19|2|a|3
-sangue de barata|19|2|a|3
 sangue nos olhos|19|2|a|3
 sem eira nem beira|19|2|a|3
 sem dó nem piedade|19|2|a|3
@@ -10452,7 +10421,6 @@ chutar cachorro morto|19|3|a|3
 chutar o pau da barraca|19|3|a|3
 colocar panos quentes|19|3|a|3
 comer o fígado|19|3|a|3
-comer o mingau pelas beiradas|19|3|a|3
 dar as caras|19|3|a|3
 dar as cartas|19|3|a|3
 dar de bandeja|19|3|a|3
@@ -10564,12 +10532,10 @@ virar abóbora|19|3|a|3
 virar o disco|19|3|a|3
 voltar com o rabo entre as pernas|19|3|a|3
 a duras penas|19|3|a|3
-a ferro e fogo|19|3|a|3
 a passos de tartaruga|19|3|a|3
 a pão e água|19|3|a|3
 à flor da pele|19|3|a|3
 a torto e a direito|19|3|d|3
-a trancos e barrancos|19|3|a|3
 aos trancos e barrancos|19|3|a|3
 até as pedras sabem|19|3|a|3
 balde de água fria|19|3|a|3
@@ -10608,7 +10574,6 @@ fruto proibido|19|3|a|3
 fundo de quintal|19|3|a|3
 gol de letra|19|3|a|3
 gás total|19|3|a|3
-história da carochinha|19|3|a|3
 joio do trigo|19|3|a|3
 lavou tá novo|19|3|a|3
 lé com cré|19|3|a|3
@@ -10633,17 +10598,15 @@ olho por olho dente por dente|19|3|a|3
 os quatro cantos do mundo|19|3|a|3
 pá de cal|19|3|a|3
 pé de meia|19|3|a|3
-pé de guerra|19|3|a|3
-pente-fino|19|3|a|2
+pente-fino|19|3|a|1
 pernas pra que te quero|19|3|a|3
 pomo de discórdia|19|3|a|3
 ponta do iceberg|19|3|a|3
 ponta firme|19|3|a|3
 porto seguro|19|3|a|3
-quebra-galho|19|3|a|2
-quebra-pau|19|3|a|2
+quebra-galho|19|3|a|1
+quebra-pau|19|3|a|1
 sebo nas canelas|19|3|a|3
-segundas intenções|19|3|a|3
 sombra e água fresca|19|3|a|3
 sopa no mel|19|3|a|3
 sopro de esperança|19|3|a|3
@@ -10751,7 +10714,6 @@ tabuada|20|1|d|1
 soma|20|1|d|1
 dobro|20|1|d|1
 metade|20|1|d|1
-metade da metade|20|1|a|2
 quadrado|20|1|d|1
 círculo|20|1|d|1
 retângulo|20|1|d|1
@@ -10761,12 +10723,12 @@ cor|20|1|d|1
 cor clara|20|1|a|2
 cor escura|20|1|a|2
 cor favorita|20|1|a|2
-azul-claro|20|1|d|2
-azul-marinho|20|1|d|2
-verde-limão|20|1|a|2
-verde-escuro|20|1|a|2
-amarelo-ouro|20|1|a|2
-cor-de-rosa|20|1|d|2
+azul-claro|20|1|d|1
+azul-marinho|20|1|d|1
+verde-limão|20|1|a|1
+verde-escuro|20|1|a|1
+amarelo-ouro|20|1|a|1
+cor-de-rosa|20|1|d|1
 água fervendo|20|1|a|2
 ar|20|1|d|1
 água suja|20|1|a|2
@@ -10801,8 +10763,8 @@ tarde|20|1|d|1
 madrugada|20|1|d|1
 ontem|20|1|d|1
 amanhã|20|1|d|1
-segunda-feira|20|1|d|2
-sexta-feira|20|1|d|2
+segunda-feira|20|1|d|1
+sexta-feira|20|1|d|1
 janeiro|20|1|d|1
 dezembro|20|1|d|1
 ciência|20|2|d|1
@@ -10892,7 +10854,7 @@ curso técnico|20|2|a|2
 laboratório de química|20|2|a|2
 calculadora científica|20|2|a|2
 tabela periódica|20|2|d|2
-mapa-múndi|20|2|a|2
+mapa-múndi|20|2|a|1
 globo terrestre|20|2|d|2
 esqueleto de laboratório|20|2|a|2
 átomo|20|2|d|1
@@ -10981,11 +10943,11 @@ viagem no tempo|20|2|a|2
 máquina do tempo|20|2|d|2
 viagem espacial|20|2|d|2
 raio laser|20|2|a|2
-raio-x|20|2|d|2
+raio-x|20|2|d|1
 onda sonora|20|2|a|2
 reflexo|20|2|d|1
 cor primária|20|2|d|2
-vermelho-sangue|20|2|d|2
+vermelho-sangue|20|2|d|1
 preto e branco|20|2|d|2
 tom pastel|20|2|a|2
 invenção|20|2|d|1
@@ -11060,7 +11022,7 @@ surrealismo|20|3|d|1
 cubismo|20|3|d|1
 impressionismo|20|3|d|1
 arte abstrata|20|3|d|2
-natureza-morta|20|3|d|2
+natureza-morta|20|3|d|1
 autorretrato|20|3|a|1
 afresco|20|3|d|1
 aquarela|20|3|d|1
@@ -11117,7 +11079,7 @@ antimatéria|20|3|d|1
 campo magnético|20|3|d|2
 corrente elétrica|20|3|d|2
 corrente alternada|20|3|d|2
-curto-circuito|20|3|d|2
+curto-circuito|20|3|d|1
 energia cinética|20|3|d|2
 inércia|20|3|d|1
 atrito|20|3|d|1
@@ -11297,8 +11259,8 @@ cupom de desconto|21|2|a|2
 liquidação de fim de ano|21|2|a|2
 compra parcelada|21|2|a|2
 prestação da casa|21|2|a|2
-vale-refeição|21|2|a|2
-vale-transporte|21|2|a|2
+vale-refeição|21|2|a|1
+vale-transporte|21|2|a|1
 décimo terceiro|21|2|d|2
 carteira de trabalho|21|2|a|2
 carteira assinada|21|2|a|2
@@ -11351,7 +11313,7 @@ assento da janela|21|2|a|2
 mala extraviada|21|2|a|2
 bagagem de mão|21|2|a|2
 cartão de embarque|21|2|d|2
-seguro-viagem|21|2|a|2
+seguro-viagem|21|2|a|1
 roteiro de viagem|21|2|a|2
 mochilão|21|2|a|1
 cruzeiro|21|2|d|1
@@ -11361,7 +11323,7 @@ bilhete único|21|2|a|2
 greve|21|2|d|1
 protesto|21|2|d|1
 passeata|21|2|d|1
-abaixo-assinado|21|2|d|2
+abaixo-assinado|21|2|d|1
 campanha eleitoral|21|2|d|2
 debate político|21|2|a|2
 segundo turno|21|2|a|2
@@ -11483,7 +11445,7 @@ faixa de ônibus|21|2|a|2
 rodízio de carros|21|2|a|2
 radar de velocidade|21|2|a|2
 blitz|21|2|a|1
-quebra-molas|21|2|a|2
+quebra-molas|21|2|a|1
 buraco na rua|21|2|a|2
 desvio|21|2|d|1
 contramão|21|2|a|1
@@ -11519,7 +11481,7 @@ asilo político|21|3|a|2
 embargo|21|3|d|1
 sanção|21|3|d|1
 tratado de paz|21|3|d|2
-cessar-fogo|21|3|d|2
+cessar-fogo|21|3|d|1
 trégua|21|3|d|1
 armistício|21|3|d|1
 guerra civil|21|3|d|2
@@ -11567,9 +11529,9 @@ união estável|21|3|a|2
 separação de bens|21|3|a|2
 regime de bens|21|3|a|2
 aviso prévio|21|3|d|2
-seguro-desemprego|21|3|a|2
-licença-maternidade|21|3|a|2
-licença-paternidade|21|3|a|2
+seguro-desemprego|21|3|a|1
+licença-maternidade|21|3|a|1
+licença-paternidade|21|3|a|1
 assédio moral|21|3|a|2
 plano de carreira|21|3|a|2
 horário flexível|21|3|a|2
@@ -11645,5 +11607,5 @@ amostra grátis|21|3|a|2
 brinde de campanha|21|3|a|2
 pesquisa de opinião|21|3|d|2
 pesquisa de mercado|21|3|d|2
-público-alvo|21|3|a|2
+público-alvo|21|3|a|1
 código de defesa|21|3|a|2`};

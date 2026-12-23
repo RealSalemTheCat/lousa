@@ -8,7 +8,7 @@ const W = (H, ms) => H.waitForTimeout(ms);
     const H = await phone(b, {scheme: sch}); pages.push(H); await room(H, 4);
     await H.ev(`startMode('senha')`); await H.ev(`ssBank().then(() => { MV.lastHtml = ''; renderMode(); })`); await W(H, 700);
     // cada palavra tem um tipo, e os três juntos dão o banco inteiro
-    const n = await H.ev(`(() => { const c = Object.assign({}, G.cfg, {diff:[1,2,3], cats: SS_CATS.map((_, i) => i)}), f = t => ssBankFit(Object.assign({}, c, {tipo: t})); const o = {all: f(['s','c','e']).length, s: f(['s']).length, c: f(['c']).length, e: f(['e']).length, sp: f(['s']).filter(x => /[ -]/.test(x.w)).length, old: ssBankFit(Object.assign({}, c, {tipo: undefined})).length, bank: SSB.length, semcat: SSB.filter(x => !SS_CATS[x.c]).length, vazias: SS_CATS.filter((_, i) => !SSB.some(x => x.c === i)).length}; return o; })()`);
+    const n = await H.ev(`(() => { const c = Object.assign({}, G.cfg, {diff:[1,2,3], cats: SS_CATS.map((_, i) => i)}), f = t => ssBankFit(Object.assign({}, c, {tipo: t})); const o = {all: f(['s','c','e']).length, s: f(['s']).length, c: f(['c']).length, e: f(['e']).length, sp: f(['s']).filter(x => / /.test(x.w)).length, old: ssBankFit(Object.assign({}, c, {tipo: undefined})).length, bank: SSB.length, semcat: SSB.filter(x => !SS_CATS[x.c]).length, vazias: SS_CATS.filter((_, i) => !SSB.some(x => x.c === i)).length}; return o; })()`);
     console.log(sch, JSON.stringify(n));
     if (n.s + n.c + n.e !== n.all || n.sp || !n.s || !n.c || !n.e || n.old !== n.all || n.all !== n.bank) bad.push('TIPO');
     if (n.semcat || n.vazias) bad.push('CATEGORIA');

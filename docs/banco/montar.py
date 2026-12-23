@@ -33,7 +33,8 @@ META = (.40, .40, .20)  # fáceis, normais, difíceis
 P = "(?:[dn]')?[a-zà-öø-ÿ]+"  # palavra; aceita "d'" e "n'" no começo (pau-d'água, burros n'água)
 LETRAS = re.compile(f"^{P}(?:[ -]{P})*$")
 
-# Tipos: simples = uma palavra só; composta = nome de duas ou mais palavras, com ou sem hífen ("pé de moleque");
+# Tipos: simples = uma palavra só, com ou sem hífen ("cachorro", "beija-flor"); composta = nome de duas ou mais palavras
+# separadas por espaço ("pé de moleque", "peixe grande");
 # expressão = ação com complemento, frase feita ou ditado ("lavar a louça", "engolir sapo", "quem cala consente").
 TIPOS = {'s': 1, 'c': 2, 'e': 3}
 VERBO = re.compile(r'^[a-zà-öø-ÿ]*(?:ar|er|ir|ôr)(?:-se)?$')
@@ -45,9 +46,7 @@ NOMES_AR = {'ar', 'bar', 'lar', 'mar', 'par', 'colar', 'luar', 'olhar', 'jantar'
             'cocker', 'timer', 'designer', 'laser', 'rover', 'calcanhar', 'pôr', 'nascer', 'after', 'easter', 'golden', 'hacker'}
 
 def tipo(p, cid):
-    pal = re.split(r'[ -]', p)
-    if len(pal) == 1: return 's'
-    if ' ' not in p: return 'c'
+    if ' ' not in p: return 's'
     if cid in ('expressoes', 'acoes'): return 'e'
     prim = p.split(' ')[0]
     return 'e' if VERBO.match(prim) and prim not in NOMES_AR and len(prim) > 2 else 'c'
