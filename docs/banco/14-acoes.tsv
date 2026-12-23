@@ -377,7 +377,6 @@ malabarismo	2	a
 estourar bombinha	2	a
 depilar	2	a
 rezar o terço	2	a
-puxar o saco	2	a
 tirar a roupa	2	a
 abrir o vinho	2	a
 tomar um porre	2	a
@@ -429,7 +428,6 @@ dançar break	3	a
 fazer rapel	3	a
 saltar de paraquedas	3	a
 mergulhar de snorkel	3	a
-remar contra a maré	3	a
 dar braçada	3	a
 fazer pirueta	3	a
 enrolar a linha da pipa	3	a
@@ -449,3 +447,631 @@ declamar poesia	3	a
 discursar	3	a
 recitar	3	a
 fazer chamada	3	a
+# --- fácil (ampliação de dez/2026) ---
+abrir	1	d
+fechar	1	d
+limpar	1	d
+arrumar	1	d
+quebrar	1	d
+trocar	1	d
+ensinar	1	d
+explodir	1	d
+crescer	1	d
+apagar a luz	1	a
+acender a luz	1	a
+queimar	1	d
+nascer	1	d
+encher	1	d
+apertar	1	d
+molhar	1	d
+secar	1	d
+esquentar	1	d
+esfriar	1	d
+congelar	1	d
+cortar	1	d
+tirar	1	d
+colocar	1	d
+puxar	1	d
+empurrar	1	d
+segurar	1	d
+lavar	1	d
+carregar	1	d
+torcer	1	d
+misturar	1	d
+pendurar	1	d
+arrastar	1	d
+sujar	1	d
+furar	1	d
+picar	1	d
+embrulhar	1	d
+arranhar	1	d
+cutucar	1	d
+grudar	1	d
+sair	1	d
+chegar	1	d
+passar	1	d
+parar	1	d
+subir	1	d
+descer	1	d
+virar	1	d
+visitar	1	d
+mexer	1	d
+devolver	1	d
+atravessar	1	d
+sumir	1	d
+pisar	1	d
+navegar	1	d
+tremer	1	d
+esquiar	1	d
+marchar	1	d
+inclinar	1	d
+ajudar	1	d
+trabalhar	1	d
+brincar	1	d
+casar	1	d
+namorar	1	d
+votar	1	d
+perguntar	1	d
+responder	1	d
+chamar	1	d
+mandar	1	d
+agradecer	1	d
+convidar	1	d
+reclamar	1	d
+rezar	1	d
+telefonar	1	d
+xingar	1	d
+comprar	1	d
+vender	1	d
+pagar	1	d
+ganhar	1	d
+perder	1	d
+dar	1	d
+roubar	1	d
+emprestar	1	d
+guardar	1	d
+encontrar	1	d
+jogar	1	d
+lutar	1	d
+brigar	1	d
+apostar	1	d
+atacar	1	d
+vencer	1	d
+tomar café	1	a
+jantar fora	1	a
+almoçar na casa da vó	1	a
+chupar bala	1	a
+mascar chiclete	1	a
+soprar	1	d
+acender vela	1	a
+ver televisão	1	a
+ver filme	1	a
+ver série	1	a
+esconder	1	d
+assistir	1	d
+escutar	1	d
+usar o celular	1	a
+machucar	1	d
+relaxar	1	d
+vomitar	1	d
+sangrar	1	d
+cuspir	1	d
+arrotar	1	d
+engordar	1	d
+emagrecer	1	d
+fazer xixi	1	d
+fazer cocô	1	a
+puxar a descarga	1	a
+dar descarga	1	a
+cair no sono	1	d
+tirar uma soneca	1	d
+dormir até tarde	1	a
+acordar cedo	1	a
+acordar atrasado	1	a
+desligar o despertador	1	a
+perder a hora	1	a
+chegar atrasado	1	a
+esperar o ônibus	1	a
+perder o ônibus	1	a
+correr atrás do ônibus	1	a
+comprar pão	1	a
+pedir comida	1	a
+comer pipoca	1	a
+comer com a mão	1	a
+lamber os dedos	1	a
+beber no gargalo	1	a
+derrubar o copo	1	a
+quebrar um prato	1	a
+cortar o dedo	1	a
+bater o dedinho	1	a
+pisar em lego	1	a
+pisar no cocô	1	a
+pisar na poça	1	a
+procurar a chave	1	a
+perder a chave	1	a
+esquecer a senha	1	a
+trocar a senha	1	a
+trocar de roupa	1	a
+tirar o sapato	1	a
+coçar o nariz	1	a
+tirar meleca	1	a
+limpar o nariz	1	a
+limpar a casa	1	a
+limpar o banheiro	1	a
+lavar o cabelo	1	a
+cortar as unhas	1	a
+dormir de meia	1	a
+dormir no sofá	1	a
+dormir na aula	1	a
+roubar a coberta	1	a
+fazer a cama	1	a
+dar um abraço	1	d
+dar um beijo	1	d
+dar a mão	1	a
+dar bom dia	1	a
+dar risada	1	a
+dar um susto	1	a
+dar um grito	1	a
+contar um segredo	1	a
+contar mentira	1	a
+pedir dinheiro	1	a
+pedir ajuda	1	a
+pedir silêncio	1	a
+pedir em casamento	1	a
+falar no telefone	1	a
+falar de boca cheia	1	a
+falar dormindo	1	a
+falar sozinho	1	a
+falar alto	1	d
+guardar a louça	1	a
+levar o lixo	1	a
+abrir a geladeira	1	a
+assaltar a geladeira	1	a
+# --- normal (ampliação de dez/2026) ---
+estragar	2	d
+transformar	2	d
+retirar	2	d
+atrasar	2	d
+calar	2	d
+apressar	2	d
+organizar	2	d
+diminuir	2	d
+aumentar	2	d
+ativar	2	d
+esmagar	2	d
+combinar	2	d
+acelerar	2	d
+afogar	2	d
+estourar	2	d
+detonar	2	d
+enrolar	2	d
+derreter	2	d
+envelhecer	2	d
+apodrecer	2	d
+escurecer	2	d
+clarear	2	d
+assar	2	d
+ferver	2	d
+recarregar	2	d
+editar	2	d
+rachar	2	d
+polir	2	d
+destruir	2	d
+trancar	2	d
+descansar	2	d
+dividir	2	d
+acertar	2	d
+espalhar	2	d
+armar	2	d
+instalar	2	d
+encostar	2	d
+derramar	2	d
+erguer	2	d
+vasculhar	2	d
+escovar	2	d
+socar	2	d
+raspar	2	d
+perfurar	2	d
+escavar	2	d
+catar	2	d
+espancar	2	d
+acariciar	2	d
+roer	2	d
+lixar	2	d
+amputar	2	d
+desamarrar	2	d
+desenrolar	2	d
+içar	2	d
+rebocar	2	d
+espetar	2	d
+despejar	2	d
+decolar	2	d
+pousar	2	d
+embarcar	2	d
+desembarcar	2	d
+afundar	2	d
+flutuar	2	d
+velejar	2	d
+cavalgar	2	d
+deslizar	2	d
+sacudir	2	d
+vagar	2	d
+demitir	2	d
+invadir	2	d
+trapacear	2	d
+festejar	2	d
+desobedecer	2	d
+obedecer	2	d
+castigar	2	d
+educar	2	d
+processar	2	d
+agradar	2	d
+confessar	2	d
+ameaçar	2	d
+implorar	2	d
+insultar	2	d
+criticar	2	d
+elogiar	2	d
+protestar	2	d
+flertar	2	d
+aplaudir	2	d
+posar	2	d
+zombar	2	d
+debater	2	d
+fofocar	2	d
+bisbilhotar	2	d
+parabenizar	2	d
+desabafar	2	d
+traduzir	2	d
+anotar	2	d
+entrevistar	2	d
+fotografar	2	d
+investigar	2	d
+economizar	2	d
+alugar	2	d
+doar	2	d
+herdar	2	d
+colecionar	2	d
+negociar	2	d
+pagar mico no palco	2	a
+engravidar	2	d
+parir	2	d
+amamentar	2	d
+malhar	2	d
+pentear	2	d
+peidar	2	d
+bronzear	2	d
+barbear	2	d
+massagear	2	d
+ressuscitar	2	d
+babar	2	d
+sugar	2	d
+devorar	2	d
+fumar	2	d
+hospedar	2	d
+copiar	2	d
+imprimir	2	d
+inventar	2	d
+improvisar	2	d
+tatuar	2	d
+rimar	2	d
+ensaiar	2	d
+enfeitar	2	d
+encenar	2	d
+competir	2	d
+derrotar	2	d
+disparar	2	d
+bombardear	2	d
+combater	2	d
+ultrapassar	2	d
+acenar com a cabeça	2	d
+abrir um pote	2	a
+abrir pacote com o dente	2	a
+matar barata	2	a
+matar mosquito	2	a
+correr de barata	2	a
+fugir de abelha	2	a
+dar ré	2	a
+fazer baliza	2	a
+trocar o pneu	2	a
+encher o pneu	2	a
+abastecer o carro	2	a
+empurrar o carro	2	a
+bater o carro	2	a
+levar multa	2	a
+tirar carteira	2	a
+passar na catraca	2	a
+passar no caixa	2	a
+passar o cartão	2	a
+fazer um pix	2	a
+sacar dinheiro	2	a
+contar moedas	2	a
+dividir a conta	2	a
+pedir desconto	2	a
+experimentar roupa	2	a
+devolver o presente	2	a
+trocar de canal	2	a
+maratonar série	2	a
+dormir no cinema	2	a
+chorar no filme	2	a
+furar o sinal	2	a
+atravessar na faixa	2	a
+andar na chuva	2	a
+abrir o guarda-chuva	2	a
+andar na ponta dos pés	2	d
+andar de ré	2	a
+andar de patinete	2	a
+andar de montanha-russa	2	a
+andar de trenó	2	d
+andar de camelo	2	a
+andar de elevador	2	a
+subir correndo	2	a
+descer rolando	2	a
+pular a janela	2	a
+pular o muro	2	a
+pular a catraca	2	a
+pular amarelinha	2	a
+pular de paraquedas	2	d
+pular na piscina	2	a
+nadar cachorrinho	2	d
+nadar de costas	2	d
+prender a respiração	2	a
+engolir água	2	a
+tomar caldo no mar	2	a
+passar mal	2	a
+passar vergonha	2	a
+passar trote	2	a
+passar bilhete	2	a
+passar fome	2	d
+matar aula	2	a
+matar a sede	2	d
+fazer dieta	2	d
+furar a dieta	2	a
+fazer academia	2	a
+fazer ioga	2	a
+fazer piquenique	2	d
+fazer trilha	2	d
+fazer turismo	2	d
+fazer faxina	2	a
+fazer mudança	2	a
+fazer hora extra	2	a
+fazer prova	2	a
+fazer dever de casa	2	a
+fazer bagunça	2	a
+fazer barulho	2	d
+fazer silêncio	2	a
+fazer sombra com as mãos	2	a
+fazer sinal de silêncio	2	a
+fazer pedido para estrela	2	a
+fazer beicinho	2	a
+fazer massagem	2	a
+fazer sobrancelha	2	a
+fazer as unhas	2	a
+fazer chapinha	2	a
+fazer tatuagem	2	a
+fazer teste de gravidez	2	a
+fazer ultrassom	2	a
+dar à luz	2	d
+dar de mamar	2	a
+dar o dedo	2	a
+dar uma cantada	2	a
+dar um tapa	2	d
+dar de ombros	2	d
+dar gorjeta	2	a
+dar esmola	2	a
+dar autógrafo	2	a
+pedir autógrafo	2	a
+pedir demissão	2	a
+pedir perdão de joelhos	2	a
+pedir a saideira	2	a
+tirar leite da vaca	2	a
+tirar a sobrancelha	2	a
+tirar o esmalte	2	a
+tirar sangue	2	a
+tirar nota baixa	2	a
+tirar nota dez	2	a
+tirar férias	2	d
+tirar ponto	2	a
+tirar a camisa	2	a
+tirar raio-x	2	a
+soltar a voz	2	a
+soltar um pum	2	a
+segurar o riso	2	a
+segurar o choro	2	a
+segurar vela para o casal	2	a
+limpar os óculos	2	a
+limpar o para-brisa	2	a
+limpar a gaveta	2	a
+limpar peixe	2	a
+bater o ponto	2	a
+bater a porta	2	a
+bater claras em neve	2	a
+bater um pênalti	2	a
+bater tapete	2	a
+bater papo	2	d
+bater uma foto	2	a
+montar móvel	2	a
+pintar o cabelo	2	a
+raspar a cabeça	2	a
+raspar o pote	2	a
+raspar o prato	2	a
+lamber a tampa do iogurte	2	a
+rabiscar a parede	2	a
+colar figurinha	2	a
+apontar o dedo	2	a
+puxar o cabelo	2	a
+puxar a orelha	2	a
+puxar conversa	2	a
+morder a língua	2	a
+morder a bochecha	2	a
+queimar a língua	2	a
+queimar o arroz	2	a
+temperar salada	2	a
+virar panqueca	2	a
+abrir champanhe	2	a
+servir café	2	a
+acender churrasqueira	2	a
+acender o fogão	2	a
+acender cigarro	2	d
+varrer a calçada	2	a
+lavar o quintal	2	a
+podar a árvore	2	a
+cortar a grama	2	a
+colher fruta	2	a
+tocar flauta	2	a
+tocar a boiada	2	a
+dançar coladinho	2	a
+dançar na chuva	2	a
+dançar sozinho	2	a
+cantar no chuveiro	2	a
+cantar no karaokê	2	a
+desafinar	2	d
+conversar com planta	2	a
+conversar com o cachorro	2	a
+brincar de médico	2	a
+brincar de pega-pega	2	a
+brincar de esconde-esconde	2	a
+brincar na areia	2	a
+jogar dominó	2	a
+jogar xadrez	2	a
+jogar sinuca	2	a
+jogar truco	2	a
+jogar dados	2	d
+jogar pedra na água	2	a
+jogar moeda na fonte	2	a
+jogar beijo	2	a
+assinar contrato	2	a
+assinar o cheque	2	a
+bloquear o ex	2	a
+apagar mensagem	2	a
+mandar áudio longo	2	a
+mandar foto errada	2	a
+curtir foto antiga	2	a
+visualizar e não responder	2	a
+entrar no grupo da família	2	a
+sair do grupo	2	a
+cair a ligação	2	a
+cair da cadeira	2	a
+cair da cama	2	a
+cair da escada	2	a
+cair de bicicleta	2	a
+cair na piscina	2	a
+# --- difícil (ampliação de dez/2026) ---
+arar	3	d
+semear	3	d
+enxertar	3	d
+moldar	3	d
+cerzir	3	d
+chulear	3	a
+alinhavar	3	d
+engomar	3	d
+envernizar	3	d
+calafetar	3	d
+rebocar parede	3	a
+chapiscar	3	a
+polvilhar	3	d
+untar	3	d
+flambar	3	d
+gratinar	3	d
+empanar	3	d
+escaldar	3	d
+branquear	3	d
+desossar	3	d
+destrinchar	3	a
+decantar	3	d
+fermentar	3	d
+destilar	3	d
+embalsamar	3	d
+exumar	3	d
+exorcizar	3	d
+absolver	3	d
+excomungar	3	d
+canonizar	3	d
+coroar	3	d
+abdicar	3	d
+subornar	3	d
+chantagear	3	d
+falsificar	3	d
+contrabandear	3	d
+hackear	3	d
+criptografar	3	d
+clonar	3	d
+dissecar	3	d
+sedar	3	d
+anestesiar	3	d
+suturar	3	d
+cauterizar	3	d
+transplantar	3	d
+procriar	3	d
+espairecer	3	d
+revezar	3	d
+patrulhar	3	d
+manobrar	3	d
+atracar	3	d
+zarpar	3	a
+orbitar	3	d
+aterrissar	3	d
+garimpar	3	a
+minerar	3	d
+perseguir borboletas	3	a
+psicografar	3	a
+meditar	3	d
+malhar o judas	3	a
+laçar cavalo	3	a
+amansar cavalo bravo	3	a
+ordenhar	3	d
+tosquiar	3	d
+depenar galinha	3	a
+limpar chaminé	3	a
+calçar luva cirúrgica	3	a
+desarmar bomba	3	a
+arrombar cofre	3	a
+bater carteira	3	a
+passar nota falsa	3	a
+fazer reféns	3	a
+fazer greve	3	d
+fazer greve de fome	3	a
+fazer panelaço	3	a
+fazer boca de urna	3	a
+fazer transfusão	3	a
+fazer lipoaspiração	3	a
+fazer escova progressiva	3	a
+fazer reza brava	3	a
+fazer contorcionismo	3	a
+fazer ventriloquismo	3	a
+fazer nó de marinheiro	3	a
+fazer sinal de fumaça	3	a
+dar xeque-mate	3	d
+dar um golpe de estado	3	a
+dar calote	3	d
+dar o bote	3	a
+dar um duplo carpado	3	a
+andar na prancha	3	a
+andar sobre brasas	3	a
+andar na lua	3	a
+remar em pé	3	a
+plantar mudas	3	a
+soltar balão	3	a
+pagar promessa	3	a
+pagar pedágio	3	a
+pagar penitência	3	a
+tomar posse	3	a
+tomar passe	3	a
+velar o morto	3	a
+rogar praga	3	a
+ler a sorte	3	a
+ler partitura	3	a
+ler braile	3	a
+falar em línguas	3	d
+falar de trás para frente	3	a
+dublar	3	d
+legendar	3	d
+narrar um jogo	3	a
+apitar um jogo	3	a
+reger um coral	3	a
+posar nu	3	a
+pousar de barriga	3	d
+navegar pelas estrelas	3	a
+contar carneirinhos	3	a
+cruzar o oceano	3	a
+dar a volta ao mundo	3	a

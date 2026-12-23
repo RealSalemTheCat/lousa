@@ -3070,7 +3070,7 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-bagn{display:flex;align-items:baseline;gap:6px;font:800 26px var(--uif);font-variant-numeric:tabular-nums}
 .ss-bagn small{font:600 13px var(--uif);color:var(--tx3)}
 .ss-bagt{font:700 14px var(--uif);color:var(--tx2);font-variant-numeric:tabular-nums}
-.ss-slip{position:absolute;z-index:5;padding:7px 12px;border-radius:8px;background:#fffdf6;color:#1b1a1e;font:700 14px var(--uif);white-space:nowrap;box-shadow:0 6px 14px -6px rgba(0,0,0,.4);pointer-events:none}
+.ss-slip{position:fixed;z-index:120;padding:7px 12px;border-radius:8px;background:#fffdf6;color:#1b1a1e;font:700 14px var(--uif);white-space:nowrap;box-shadow:0 6px 14px -6px rgba(0,0,0,.4);pointer-events:none}
 .ss-berr{min-height:18px;margin:-6px 0 6px;font:600 13px var(--uif);color:var(--danger);opacity:0}
 .ss-berr.info{color:var(--acc-tx)}
 .ss-mine{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -3559,7 +3559,8 @@ body.ssplay{overflow:hidden}
 .ss-lrl{flex:none}
 .ss-lrl h6,.ss-wl h6{margin:0 0 6px;display:flex;justify-content:space-between;gap:12px;align-self:stretch;font:700 11px var(--uif);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)}
 .ss-lrg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.ss-lri{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;height:clamp(23px,calc(23vh / var(--ss-lr,4) - 5px),32px);padding:0 9px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font:700 13px var(--uif);transition:background-color .3s,border-color .3s}
+.ss-lri{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;height:clamp(23px,calc(23vh / var(--ss-lr,4) - 5px),38px);padding:0 9px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font:700 13px var(--uif);transition:background-color .3s,border-color .3s}
+button.ss-lri{text-align:left;cursor:pointer;touch-action:manipulation}
 .ss-lri .n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--uif);background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx3)}
 .ss-lri .n svg{width:13px;height:13px}
 .ss-lri .w{min-width:0;line-height:1;overflow-wrap:break-word}

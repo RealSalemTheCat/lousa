@@ -415,3 +415,194 @@ arsenal	3	a
 posto de fronteira	3	a
 fosso	3	a
 calabouço	3	a
+# --- fácil (ampliação de dez/2026) ---
+salão	1	d
+mundo	1	d
+país	1	d
+lar	1	d
+sala de estar	1	d
+quarto do bebê	1	d
+quarto de hotel	1	a
+banheiro químico	1	a
+parque de diversão	1	d
+praia lotada	1	a
+praia deserta	1	a
+parada de ônibus	1	d
+beira da estrada	1	a
+beira da piscina	1	a
+casa do vizinho	1	a
+rua sem saída	1	d
+campo de futebol	1	a
+supermercado cheio	1	a
+fim da fila	1	a
+topo da montanha	1	a
+garagem do prédio	1	a
+elevador do prédio	1	a
+portão da escola	1	a
+# --- normal (ampliação de dez/2026) ---
+pista	2	d
+passagem	2	d
+túmulo	2	d
+plataforma	2	d
+oficina	2	d
+santuário	2	d
+refúgio	2	d
+labirinto	2	d
+terraço	2	d
+bordel	2	d
+esconderijo	2	d
+dormitório	2	d
+taverna	2	d
+tumba	2	d
+moradia	2	d
+monumento	2	d
+fronteira	2	d
+província	2	d
+condado	2	d
+paraíso	2	d
+purgatório	2	d
+império	2	d
+república	2	d
+abrigo de animais	2	a
+matadouro	2	d
+presídio	2	d
+monastério	2	d
+conservatório	2	d
+alameda	2	d
+avenida	2	d
+atalho	2	d
+canteiro	2	d
+canil	2	d
+discoteca	2	d
+pub	2	d
+arquibancada	2	d
+tribuna	2	d
+saguão	2	d
+parapeito	2	d
+sacada	2	d
+ringue	2	d
+playground	2	d
+internato	2	d
+cidade fantasma	2	d
+cidade do interior	2	a
+cidade grande	2	a
+bairro nobre	2	a
+zona sul	2	d
+zona industrial	2	d
+área de lazer	2	a
+área vip	2	a
+praça de pedágio	2	a
+campo minado	2	a
+campo de batalha	2	d
+campo de golfe	2	d
+quadra de tênis	2	d
+pista de esqui	2	d
+pista de corrida	2	d
+saída de emergência	2	a
+sala de cirurgia	2	d
+sala de reunião	2	a
+sala de musculação	2	a
+sala de jogos	2	d
+sala de máquinas	2	a
+sala dos professores	2	a
+sala secreta	2	a
+casa noturna	2	d
+casa lotérica	2	a
+casa de câmbio	2	d
+casa de fazenda	2	d
+casa geminada	2	d
+delegacia de polícia	2	d
+jardim de infância	2	d
+jardim de inverno	2	a
+jardim zoológico	2	d
+centro comercial	2	d
+centro histórico	2	a
+centro de convenções	2	d
+posto de bombeiros	2	d
+fábrica de chocolate	2	a
+loja de departamentos	2	d
+loja de conveniência	2	a
+loja de material de construção	2	a
+loja de animais	2	d
+banca de flores	2	a
+barraca de pastel	2	a
+galeria de arte	2	d
+museu de cera	2	a
+parque temático	2	a
+ponte de corda	2	d
+ponte suspensa	2	d
+beco sem saída	2	d
+agência de viagens	2	d
+estação rodoviária	2	d
+terra natal	2	d
+terreno baldio	2	a
+corredor da morte	2	d
+corredor de hospital	2	a
+poço dos desejos	2	a
+poço de petróleo	2	d
+mina de ouro	2	d
+mina de carvão	2	d
+conjunto habitacional	2	a
+condomínio fechado	2	a
+colônia de férias	2	a
+clube de campo	2	d
+república de estudantes	2	a
+quartinho da bagunça	2	a
+porão escuro	2	a
+pátio da escola	2	a
+sala do diretor	2	a
+cabine telefônica	2	d
+cabine de votação	2	a
+passarela de pedestre	2	a
+túnel do metrô	2	a
+ilha particular	2	a
+# --- difícil (ampliação de dez/2026) ---
+abadia	3	d
+cidadela	3	d
+panteão	3	d
+coliseu	3	a
+fosso do castelo	3	a
+torre de babel	3	d
+senzala	3	a
+engenho de açúcar	3	a
+casa-grande	3	a
+parlamento	3	d
+palanque	3	d
+tribunal de justiça	3	d
+paraíso fiscal	3	d
+terra prometida	3	a
+terra de ninguém	3	d
+limbo	3	d
+submundo	3	d
+antro	3	d
+gueto	3	d
+meridiano	3	d
+hemisfério sul	3	d
+círculo polar	3	d
+base espacial	3	a
+observatório astronômico	3	a
+heliponto	3	a
+dique	3	d
+comporta	3	a
+silo	3	d
+moinho de vento	3	d
+usina hidrelétrica	3	d
+siderúrgica	3	a
+curtume	3	d
+destilaria	3	d
+cervejaria	3	d
+vinícola	3	a
+sebo de livros	3	a
+antiquário	3	d
+brechó	3	a
+casa de penhores	3	d
+coreto da praça	3	a
+chafariz	3	d
+obelisco	3	d
+arco do triunfo	3	d
+tenda de circo	3	a
+estufa de plantas	3	a
+abrigo nuclear	3	a
+linha do equador	3	a
+linha de chegada	3	a
+linha de frente	3	d

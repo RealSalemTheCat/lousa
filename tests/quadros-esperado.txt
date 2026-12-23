@@ -15,3 +15,6 @@ v168 tv:fluxo-regras*        sem a frase da lousa livre no rodapé quando o jogo
 v168 tv:con-regras*          sem a frase da lousa livre no rodapé quando o jogo abre
 v168 tv:rabisco-regras*      sem a frase da lousa livre no rodapé quando o jogo abre
 v168 tv:senha-regras*        sem a frase da lousa livre no rodapé quando o jogo abre
+v172 cel:senha-sslr-*        Rajada: linhas da lista um pouco mais altas, para tocar numa palavra e ir direto a ela
+v173 cel:senha-*             banco ampliado (mudam as sorteadas), linha “Tipo de senha” e “senha” no lugar de “palavra”
+v173 tv:senha-*              banco ampliado (mudam as sorteadas) e “senha” no lugar de “palavra”

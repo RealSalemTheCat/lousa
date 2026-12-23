@@ -2,13 +2,15 @@
 """Monta o palavras.js do Super Senha a partir de docs/banco/*.tsv.
 
 Cada .tsv é uma categoria (o número no nome do arquivo é o índice em SS_CATS):
-    palavra<TAB>dificuldade<TAB>fonte
+    palavra<TAB>dificuldade<TAB>fonte[<TAB>tipo]
+O tipo (s simples, c composta, e expressão) quase sempre sai sozinho (veja tipo()); a 4ª coluna só corrige exceção.
 Linhas em branco e linhas que começam com # são ignoradas.
 
 Uso (na raiz do repositório ou em qualquer lugar):
     python3 docs/banco/montar.py            valida, mostra as contagens e escreve palavras.js
     python3 docs/banco/montar.py --checar   só valida e mostra as contagens
     python3 docs/banco/montar.py --avisos   lista palavras terminadas em "s" para conferir plural
+    python3 docs/banco/montar.py --tipos    lista as compostas e as expressões, para conferir o tipo
     python3 docs/banco/montar.py --amostra  sorteia 10 palavras de cada dificuldade por categoria
 """
 import os, re, sys, random, unicodedata
@@ -20,15 +22,34 @@ SAIDA = os.path.join(RAIZ, 'palavras.js')
 # Mesma ordem de SS_CATS em app.js (a ordem é o índice).
 CATS = ['animais', 'comidas', 'frutas', 'objetos', 'lugares', 'profissoes', 'musica', 'esportes',
         'roupas', 'veiculos', 'corpo', 'plantas', 'folclore', 'natureza', 'acoes', 'pessoas',
-        'sentimentos', 'festas', 'midia']
+        'sentimentos', 'festas', 'midia', 'expressoes', 'escola', 'cotidiano']
 NOMES = ['Animais', 'Comidas e bebidas', 'Frutas e legumes', 'Objetos', 'Lugares', 'Profissões',
          'Música e instrumentos', 'Esportes e jogos', 'Roupas e acessórios', 'Veículos', 'Corpo', 'Plantas',
          'Folclore e mitos', 'Natureza', 'Ações e brincadeiras', 'Pessoas e família',
-         'Sentimentos e expressões', 'Festas e ocasiões', 'Cinema, TV e internet']
+         'Sentimentos e reações', 'Festas e ocasiões', 'Cinema, TV e internet', 'Expressões e ditados',
+         'Escola e ciência', 'Dia a dia e sociedade']
 MINIMO = 150          # palavras por categoria
 META = (.40, .40, .20)  # fáceis, normais, difíceis
-P = "(?:d')?[a-zà-öø-ÿ]+"  # palavra; aceita "d'" no começo (pau-d'água, poça d'água)
+P = "(?:[dn]')?[a-zà-öø-ÿ]+"  # palavra; aceita "d'" e "n'" no começo (pau-d'água, burros n'água)
 LETRAS = re.compile(f"^{P}(?:[ -]{P})*$")
+
+# Tipos: simples = uma palavra só, com ou sem hífen ("cachorro", "beija-flor"); composta = nome de duas ou mais palavras
+# separadas por espaço ("pé de moleque", "peixe grande");
+# expressão = ação com complemento, frase feita ou ditado ("lavar a louça", "engolir sapo", "quem cala consente").
+TIPOS = {'s': 1, 'c': 2, 'e': 3}
+VERBO = re.compile(r'^[a-zà-öø-ÿ]*(?:ar|er|ir|ôr)(?:-se)?$')
+# começam como verbo, mas são nomes
+NOMES_AR = {'ar', 'bar', 'lar', 'mar', 'par', 'colar', 'luar', 'olhar', 'jantar', 'açúcar', 'celular', 'lugar', 'altar', 'radar',
+            'andar', 'militar', 'caviar', 'colher', 'mulher', 'talher', 'poder', 'dever', 'ser', 'vir', 'elixir', 'por', 'pôster',
+            'amor', 'exemplar', 'pilar', 'pomar', 'patamar', 'particular', 'auxiliar', 'escolar', 'popular', 'solar', 'titular',
+            'chofer', 'líder', 'pôquer', 'hambúrguer', 'zíper', 'suéter', 'trailer', 'repórter', 'tíquete', 'néctar', 'dólar', 'éter',
+            'cocker', 'timer', 'designer', 'laser', 'rover', 'calcanhar', 'pôr', 'nascer', 'after', 'easter', 'golden', 'hacker'}
+
+def tipo(p, cid):
+    if ' ' not in p: return 's'
+    if cid in ('expressoes', 'acoes'): return 'e'
+    prim = p.split(' ')[0]
+    return 'e' if VERBO.match(prim) and prim not in NOMES_AR and len(prim) > 2 else 'c'
 
 def chave(p):
     """Duplicata = mesma grafia, sem diferença de maiúscula nem entre hífen e espaço.
@@ -41,7 +62,7 @@ def sem_acento(p):
     return ''.join(c for c in s if unicodedata.category(c) != 'Mn')
 
 def ler():
-    erros, avisos, dados = [], [], []   # dados: (palavra, cat, dif, fonte, arquivo, linha)
+    erros, avisos, dados = [], [], []   # dados: (palavra, cat, dif, fonte, arquivo, linha, tipo)
     for i, cid in enumerate(CATS):
         nome = f'{i:02d}-{cid}.tsv'
         cam = os.path.join(AQUI, nome)
@@ -55,8 +76,8 @@ def ler():
                     continue
                 p = l.split('\t')
                 onde = f'{nome}:{n}'
-                if len(p) != 3:
-                    erros.append(f'{onde}: esperava 3 campos separados por TAB, achei {len(p)}: {l!r}'); continue
+                if len(p) not in (3, 4):
+                    erros.append(f'{onde}: esperava 3 ou 4 campos separados por TAB, achei {len(p)}: {l!r}'); continue
                 w, d, s = p[0], p[1].strip(), p[2].strip()
                 if w != w.strip() or '  ' in w:
                     erros.append(f'{onde}: espaço sobrando em {w!r}'); continue
@@ -70,7 +91,10 @@ def ler():
                     erros.append(f'{onde}: dificuldade deve ser 1, 2 ou 3: {d!r}'); continue
                 if s not in ('a', 'd'):
                     erros.append(f'{onde}: fonte deve ser a ou d: {s!r}'); continue
-                dados.append((w, i, int(d), s, nome, n))
+                t = p[3].strip() if len(p) == 4 else tipo(w, cid)
+                if t not in TIPOS:
+                    erros.append(f'{onde}: tipo deve ser s, c ou e: {t!r}'); continue
+                dados.append((w, i, int(d), s, nome, n, t))
     return erros, avisos, dados
 
 def deduplicar(dados):
@@ -108,21 +132,26 @@ def contagens(finais):
     T = sum(tot)
     pr = '  '.join(f'{x / T * 100:3.0f}%' for x in tot) if T else '-'
     print(f'{"":>2}  {"Total":<{larg}}  {tot[0]:>6} {tot[1]:>6} {tot[2]:>7}  {T:>5}   {pr}')
+    tp = {t: sum(1 for x in finais if x[6] == t) for t in TIPOS}
+    print(f'    simples: {tp["s"]}   compostas: {tp["c"]}   expressões: {tp["e"]}')
     print(f'    fonte a (curada): {fontes["a"]}   fonte d (dicionário): {fontes["d"]}')
 
 CABEC = '''/* Banco de palavras do Super Senha. NÃO EDITE À MÃO: gerado por docs/banco/montar.py a partir de docs/banco/*.tsv.
-   Formato: uma palavra por linha, "palavra|categoria|dificuldade|fonte"
+   Formato: uma palavra por linha, "palavra|categoria|dificuldade|fonte|tipo"
    - categoria: índice em SS_CATS (app.js): 0 Animais, 1 Comidas e bebidas, 2 Frutas e legumes, 3 Objetos,
      4 Lugares, 5 Profissões, 6 Música e instrumentos, 7 Esportes e jogos, 8 Roupas e acessórios, 9 Veículos,
      10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Pessoas e família,
-     16 Sentimentos e expressões, 17 Festas e ocasiões, 18 Cinema, TV e internet
+     16 Sentimentos e reações, 17 Festas e ocasiões, 18 Cinema, TV e internet, 19 Expressões e ditados,
+     20 Escola e ciência, 21 Dia a dia e sociedade
    - dificuldade: 1 fácil, 2 normal, 3 difícil
-   - fonte: a = banco curado do app, d = dicionário (extração automática revisada)
+   - fonte: a = banco curado do app, d = dicionário (tirada da OpenWordNet-PT e revisada)
+   - tipo: 1 palavra simples, 2 palavra composta, 3 expressão
+   Contém dados da OpenWordNet-PT (github.com/own-pt/openWordnet-PT), licença CC BY 4.0, com seleção e classificação próprias.
    Total: {n} palavras. Veja docs/banco-de-palavras.md */
 '''
 
 def escrever(finais):
-    corpo = '\n'.join(f'{w}|{c}|{d}|{s}' for w, c, d, s, *_ in sorted(finais, key=lambda x: (x[1], x[2])))
+    corpo = '\n'.join(f'{w}|{c}|{d}|{s}|{TIPOS[t]}' for w, c, d, s, _, _, t in sorted(finais, key=lambda x: (x[1], x[2])))
     with open(SAIDA, 'w', encoding='utf-8', newline='\n') as f:
         f.write(CABEC.format(n=len(finais)))
         f.write('window.SS_BANK = {w:`' + corpo + '`};\n')
@@ -151,10 +180,13 @@ def main():
             for d in (1, 2, 3):
                 ws = [w for w, c, dd, *_ in finais if c == i and dd == d]
                 print(f'  {d}: ' + ', '.join(rnd.sample(ws, min(10, len(ws)))))
+    if '--tipos' in args:
+        for t, n in (('c', 'compostas'), ('e', 'expressões')):
+            print(f'\n{n}: ' + ', '.join(w for w, *_, tt in finais if tt == t))
     if erros or cruz:
         print(f'\n{len(erros)} erro(s), {len(cruz)} palavra(s) em duas categorias: palavras.js NÃO foi escrito.')
         sys.exit(1)
-    if not args & {'--checar', '--avisos', '--amostra'}:
+    if not args & {'--checar', '--avisos', '--amostra', '--tipos'}:
         escrever(finais)
 
 if __name__ == '__main__':

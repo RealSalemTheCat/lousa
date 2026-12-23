@@ -254,6 +254,18 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    (testa, Telão ou lista; uma pessoa, a equipe ou a mesa toda); tempo que entra e sai com o relógio no comando e rastro de luz, com contraste no tema claro.
 8. **Feito, falta conferir no aparelho.** Sorteio das equipes com a "Carta do jogo" (escolha do dono em `mockups/super-senha-sorteio.html`): tudo de vez = cartas na mesa;
    um por um = carta a carta, acelerando e segurando na última. O nome tem um tamanho só na mesa toda.
+9. **Feito na v172, falta conferir no aparelho.** Saco preto e lista da Rajada (relatos do dono, dez/2026):
+   - Os indicadores do saco ficavam parados nos outros celulares; agora a palavra cai no saco e a bolinha de quem escreveu acende na hora, também no Telão.
+   - Junto com o banco, as palavras da mesa se perdiam entre milhares; agora são repartidas pelas vezes da partida, com a mesma chance para todos.
+   - Na segunda partida o saco abria fechado e ficava em "Misturando as palavras…" para sempre.
+   - Rajada: opção de esconder as próximas palavras (nem quem dá a dica vê); sem ela, tocar numa palavra vai direto a ela e gasta um pulo.
+   `tests/ss-saco.js` confere tudo com anfitrião, convidado e Telão.
+10. **Esperando escolha do dono.** Guardar as palavras do saco preto de uma partida para outra: três jeitos em `mockups/super-senha-saco.html`.
+    O lugar onde ficarem guardadas entra também na cópia dos dados do app (frente das predefinições).
+11. **Feito, falta conferir no aparelho.** Banco de palavras ampliado (pedido do dono, dez/2026): de 5.666 para 11.599, com as categorias novas
+   "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de senhas simples, compostas e expressões na partida. O modo passou a dizer “senha”, e não “palavra”, em todos os textos (pedido do dono). A fonte "Dicionário",
+   que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
+   corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
@@ -276,7 +288,7 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
 
 ## 5. Pendências antigas
 
-- Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
+- Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
   "Vezes anteriores" e "Correções desta partida".
 - Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
