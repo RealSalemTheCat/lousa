@@ -262,3 +262,195 @@ obsidiana	3	a
 pedra-pomes	3	a
 ágata	3	a
 lápis-lazúli	3	a
+# --- fácil (ampliação de dez/2026) ---
+chão	1	d
+monte	1	d
+litoral	1	d
+poça	1	d
+poça de lama	1	a
+céu azul	1	a
+nuvem preta	1	a
+chuva forte	1	a
+chuva fina	1	a
+chuva de verão	1	a
+chuva de granizo	1	d
+pingo de chuva	1	a
+vento forte	1	a
+vento frio	1	a
+onda gigante	1	a
+onda do mar	1	a
+areia da praia	1	a
+areia quente	1	a
+água do mar	1	d
+água salgada	1	d
+água doce	1	d
+água parada	1	a
+beira do rio	1	a
+pedra no caminho	1	a
+pedrinha	1	d
+buraco no chão	1	a
+bola de neve	1	d
+dia de sol	1	a
+dia nublado	1	a
+dia frio	1	a
+manhã de sol	1	a
+noite escura	1	a
+noite fria	1	a
+folha caindo	1	a
+terra molhada	1	a
+cheiro de chuva	1	a
+# --- normal (ampliação de dez/2026) ---
+clima	2	d
+névoa	2	d
+nevada	2	d
+luar	2	d
+dilúvio	2	d
+tormenta	2	d
+abismo	2	d
+cova	2	d
+espuma	2	d
+meteorito	2	d
+precipício	2	d
+barranco	2	d
+rochedo	2	d
+laguna	2	d
+continente	2	d
+oceano pacífico	2	d
+astro	2	d
+cosmo	2	d
+crosta	2	d
+partícula	2	d
+degelo	2	d
+entardecer	2	d
+poeira	2	d
+lodo	2	d
+vapor	2	d
+umidade	2	d
+gás natural	2	d
+vento solar	2	d
+energia solar	2	d
+energia eólica	2	d
+luz da lua	2	d
+luz das estrelas	2	a
+tempestade de areia	2	d
+tempestade de neve	2	d
+tempestade tropical	2	a
+queda-d'água	2	d
+tremor de terra	2	d
+deslizamento de terra	2	d
+erupção vulcânica	2	d
+vulcão adormecido	2	a
+vulcão em erupção	2	a
+lava quente	2	a
+efeito estufa	2	d
+poluição do ar	2	d
+lixo no mar	2	a
+reserva ambiental	2	a
+duna de areia	2	d
+alto-mar	2	d
+mar aberto	2	a
+mar morto	2	d
+mar agitado	2	a
+braço de mar	2	a
+praia de rio	2	a
+foz do rio	2	a
+nascente do rio	2	a
+leito do rio	2	a
+rio seco	2	a
+água cristalina	2	a
+água gelada	2	a
+águas termais	2	d
+bolha de sabão	2	d
+caverna escura	2	a
+pedra lascada	2	a
+cadeia de montanhas	2	d
+pico da montanha	2	a
+pé da serra	2	a
+serra gaúcha	2	a
+vale encantado	2	a
+campo aberto	2	a
+campo florido	2	a
+campo de trigo	2	d
+terra seca	2	a
+terra vermelha	2	a
+terra firme	2	d
+chão rachado	2	a
+sertão seco	2	a
+mata atlântica	2	a
+floresta amazônica	2	a
+floresta tropical	2	a
+vida selvagem	2	d
+vida marinha	2	a
+cadeia alimentar	2	d
+estação seca	2	d
+primeiro dia de verão	2	a
+geada na grama	2	a
+neblina na estrada	2	a
+orvalho da manhã	2	a
+arco-íris duplo	2	a
+trovão distante	2	a
+relâmpago no céu	2	a
+planeta terra	2	a
+planeta vermelho	2	a
+sistema solar	2	d
+via láctea	2	d
+ar puro	2	a
+ar fresco	2	a
+ar livre	2	d
+brisa do mar	2	a
+eco na montanha	2	a
+# --- difícil (ampliação de dez/2026) ---
+basalto	3	d
+bioma	3	d
+bruma	3	d
+cerração	3	a
+charco	3	d
+clareira	3	d
+escarpa	3	d
+estratosfera	3	d
+estuário	3	d
+fissura	3	d
+grota	3	a
+hulha	3	d
+ilhota	3	d
+istmo	3	d
+jazida	3	d
+marola	3	a
+minério	3	d
+permafrost	3	d
+platô	3	d
+pradaria	3	d
+ravina	3	d
+rebentação	3	a
+serrado	3	a
+sismo	3	d
+subsolo	3	d
+turfa	3	d
+vórtice	3	d
+voçoroca	3	d
+zênite	3	d
+cometa halley	3	a
+cruzeiro do sul	3	a
+anã branca	3	d
+estrela de nêutrons	3	d
+matéria escura	3	d
+poeira cósmica	3	a
+aurora polar	3	d
+solstício de inverno	3	d
+fuso horário	3	d
+inverno nuclear	3	d
+corrente de ar	3	d
+massa de ar	3	d
+fossa oceânica	3	a
+iceberg à deriva	3	a
+rocha vulcânica	3	d
+madeira petrificada	3	a
+pedra d'água	3	a
+cabeça-d'água	3	a
+pé-d'água	3	a
+redemoinho de poeira	3	a
+sereno	3	d
+mormaço	3	a
+estiagem	3	a
+minuano	3	a
+veranico	3	d
