@@ -5343,7 +5343,7 @@ modeEl.addEventListener('click', e => {
   toast(`${n.length ? n.join(', ') + ' e ' + last : last} ${ids.length > 1 ? 'já terminaram' : 'já terminou'}`);
 });
 function mHead(title, sub){
-  return `<div class="mh"><div class="mt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>
+  return `<div class="mh"><div class="mt"><b class="mt-t">${title}</b>${sub ? `<span class="mt-s">${sub}</span>` : ''}</div>
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
 /* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
@@ -5515,7 +5515,7 @@ function stopHTML(){
         if (more) setTimeout(() => act({t:'ans', a: MV.ans}), 0); } }
     return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
-      <div class="mf mfs"><span class="mfill"><span id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
+      <div class="mf mfs"><span class="mfill"><span class="mfill-n" id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
   }
   if (G.phase === 'review'){
@@ -12722,7 +12722,8 @@ function fitVVNow(){
   // as telas dos modos acompanham a parte visível (acima do teclado): no iPhone a página não fica "presa" lá embaixo
   const fit = () => { if (mOn){ modeEl.style.top = (t + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, h - 58) + 'px'; }
     // teclado aberto: telas que se ajustam (Conexões, um por vez) escondem o que não cabe
-    if (typeof modeEl !== 'undefined') modeEl.classList.toggle('kbo', !!(mOn && h < full * .8)); };
+    if (typeof modeEl !== 'undefined') modeEl.classList.toggle('kbo', !!(mOn && h < full * .8));
+    if (typeof modeEl !== 'undefined'){ const k = modeEl.classList.contains('kbo'); modeEl.classList.toggle('kb-on', k); modeEl.classList.toggle('kb-min', k && !!G && G.mode !== 'con'); } };
   if (mOn && G && G.mode === 'con') cxKbMove(fit); else fit();
   // o espaço mudou com um campo aberto: ele continua à vista (o Conexões cuida do dele)
   const a = document.activeElement;

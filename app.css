@@ -4060,18 +4060,18 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .cxstage.pg-cx{height:118px;transition:height .36s cubic-bezier(.3,.9,.3,1)}
 /* ---------- escrita com o teclado aberto ----------
    Título e rodapé encolhem para a lista de campos ficar com o espaço (num iPhone pequeno sobrava menos de um campo à vista).
-   O Conexões tem o ajuste próprio dele (.cxone) */
-.mode.kbo .mf{padding-bottom:10px}
-.mode.kbo:not(.cxm) .mh{padding-top:2px;padding-bottom:4px}
-.mode.kbo:not(.cxm) .mt{flex-direction:row;align-items:center;gap:12px}
-.mode.kbo:not(.cxm) .mt > b{flex:none;max-width:60%;font-size:20px}
-.mode.kbo:not(.cxm) .mt > span{flex:1;min-width:0;margin-top:0}
-.mode.kbo:not(.cxm) .mf.mfs{flex-wrap:nowrap;padding-top:6px;padding-bottom:6px}
-.mode.kbo:not(.cxm) .mf.mfs .mfill{flex:1 1 0;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
-.mode.kbo .stp-btn{height:44px}
-.mode.kbo .ans{gap:3px;margin-bottom:8px}
-.mode.kbo .ans .txt-in{height:44px}
-.mode.kbo:not(.cxm) .mf.mfs .nbtn{flex:0 1 auto}
-.mode.kbo:not(.cxm) .mf.mfs .mfill > span:first-child{flex:none;font-size:12px;line-height:1.25;white-space:normal}
-.mode.kbo:not(.cxm) .mf.mfs .mfull:empty{display:none}
-.mode.kbo .mhint{position:static} /* preso embaixo, o aviso cobria o campo */
+   kb-on: qualquer jogo; kb-min: todos menos o Conexões, que tem o ajuste próprio dele (kbo) */
+.mode.kb-on .mf{padding-bottom:10px}
+.mode.kb-min .mh{padding-top:2px;padding-bottom:4px}
+.mode.kb-min .mt{flex-direction:row;align-items:center;gap:12px}
+.mode.kb-min .mt-t{flex:none;max-width:60%;font-size:20px}
+.mode.kb-min .mt-s{flex:1;min-width:0;margin-top:0}
+.mode.kb-min .mf.mfs{flex-wrap:nowrap;padding-top:6px;padding-bottom:6px}
+.mode.kb-min .mf.mfs .mfill{flex:1 1 0;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.mode.kb-on .stp-btn{height:44px}
+.mode.kb-on .ans{gap:3px;margin-bottom:8px}
+.mode.kb-on .ans .txt-in{height:44px}
+.mode.kb-min .mf.mfs .nbtn{flex:0 1 auto}
+.mode.kb-min .mf.mfs .mfill-n{flex:none;font-size:12px;line-height:1.25;white-space:normal}
+.mode.kb-min .mf.mfs .mfull:empty{display:none}
+.mode.kb-on .mhint{position:static} /* preso embaixo, o aviso cobria o campo */

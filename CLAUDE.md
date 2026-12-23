@@ -149,7 +149,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 
 - No iPhone o teclado cobre a página (`innerHeight` não muda, só o `visualViewport`); no Android a página encolhe. Janela nova presa à tela com campo de texto: use `--vvt` e `--vvb` (o que está escondido em cima e embaixo; 0 fora do iPhone) no lugar de `top:0`/`bottom:0`, e desconte os dois da altura máxima.
 - Arraste que começa onde nada rola move a página inteira, mesmo com `overflow:hidden`. Quem segura é o `touchmove` do bloco `KBP`, só com o teclado aberto; arrastar título ou rodapé de um jogo rola o `.mb` dele.
-- `.mode.kbo` = teclado aberto: título e rodapé encolhem. Tela nova com campo: confira com `node tests/iphone.js`.
+- `.mode.kb-on` = teclado aberto em qualquer jogo; `.mode.kb-min` = título e rodapé encolhidos (todos menos o Conexões, que usa `.kbo`). Tela nova com campo: confira com `node tests/iphone.js`.
 
 ## Telão (v104)
 
