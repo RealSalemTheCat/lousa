@@ -299,6 +299,15 @@ const ANIMS = [['none','Nenhuma'],['pulse','Pulsar'],['flicker','Piscar'],['floa
 
 /* ================= estado ================= */
 const uid = () => Math.random().toString(36).slice(2, 9);
+// nome de jogador sem espaço sobrando nas pontas nem repetido no meio (o teclado do celular põe um espaço depois da palavra)
+const nmFix = s => String(s == null ? '' : s).replace(/[\s\u200b\u2060]+/g, ' ').trim();
+// nomes dentro de uma mensagem da sala: quem está em versão antiga do app ainda manda com espaço
+function nmMsg(m){
+  const f = o => { if (o && typeof o.name === 'string') o.name = nmFix(o.name); };
+  if (!m) return m;
+  f(m.p); f(m.d); f(m.room); if (Array.isArray(m.list)) m.list.forEach(f); if (m.g && m.g.cards) Object.values(m.g.cards).forEach(f);
+  return m;
+}
 function newProfile(name, accent){
   return {id:uid(), name, accent, icon:null, theme:'lousa', variant:0, font:null, ink:null, bg:null, glow:null, anim:null, upper:null,
     outline:false, shadow:false, texture:true, gradOn:false, grad:{stops:GRADS[0].s.slice(), dir:'h', anim:false, preset:0, speed:3},
@@ -311,12 +320,13 @@ function load(){
     if (j && Array.isArray(j.profiles) && j.profiles.length){
       j.g = Object.assign({rvlFx:'own', portraitWrite:true, rvl:'count', tRim:true, tBig:true, rotate:true, rotDir:'left', intro:true, editMsg:true, mute:false, vol:.7, autoShow:false, cover:false, showScore:false, roundClear:true, timerDur:60, autoAll:true, revMode:'together', lobby:true, undoReady:true, tPill:true, rotAuto:true, tEnd:'reveal', lockW:'all', balF:2}, j.g || {});
       j.ui = Object.assign(defUI(), j.ui || {}); j.ui.sizes = Object.assign(defUI().sizes, j.ui.sizes || {});
-      j.profiles.forEach(p => { const d = newProfile(p.name, p.accent); for (const k in d) if (!(k in p)) p[k] = d[k]; if (!THEMES[p.theme]) p.theme = 'lousa'; });
+      j.profiles.forEach(p => { p.name = nmFix(p.name); const d = newProfile(p.name, p.accent); for (const k in d) if (!(k in p)) p[k] = d[k]; if (!THEMES[p.theme]) p.theme = 'lousa'; });
+      if (Array.isArray(j.g.ssNames)) j.g.ssNames.forEach(n => { n.name = nmFix(n.name); });
       return j;
     }
   }catch(e){}
   const p = newProfile('Jogador 1', ACCENTS[0]);
-  try{ const o = JSON.parse(localStorage.getItem('lousa.v1')); const op = o && o.profiles && o.profiles[0]; if (op){ p.name = op.name || p.name; p.accent = op.accent || p.accent; } }catch(e){}
+  try{ const o = JSON.parse(localStorage.getItem('lousa.v1')); const op = o && o.profiles && o.profiles[0]; if (op){ p.name = nmFix(op.name) || p.name; p.accent = op.accent || p.accent; } }catch(e){}
   return {v:2, active:p.id, profiles:[p], g:{rotate:true, rotDir:'left', intro:true, editMsg:true, mute:false, vol:.7, autoShow:false, cover:false, showScore:false, roundClear:true, timerDur:60, autoAll:true, rotAuto:true, tEnd:'reveal', lockW:'all', balF:2}, ui:defUI()};
 }
 let S = load();
@@ -2467,7 +2477,7 @@ function winHTML(){
     <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 169')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 171')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2630,12 +2640,12 @@ function sheetClick(e){
 sheetBody.addEventListener('click', sheetClick);
 ttPanel.addEventListener('click', e => { if (e.target.closest('#ttBody')) sheetClick(e); });
 ttDrag();
-sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); });
+sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); else if (e.target.id === 'nameIn') e.target.value = P().name; });
 sheetBody.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fold === 't') foldT = e.target.open; }, true);
 function sheetInput(e){
   const t = e.target, p = P();
   if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); const mc = sheetBody.querySelector('.me-sec'); if (mc){ mc.style.setProperty('--c', t.value); mc.style.setProperty('--oc', lum(t.value) > .78 ? '#161616' : '#fff'); } save(); applyTheme(); announceMe(); return; }
-  if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = t.value; save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = t.value || 'Jogador'; const av = $('#meAv'); if (av && !p.icon) av.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); const nn = sheetBody.querySelector('.icon-pick .none'); if (nn) nn.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); announceMe(); return; }
+  if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = nmFix(t.value); save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = p.name || 'Jogador'; const av = $('#meAv'); if (av && !p.icon) av.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); const nn = sheetBody.querySelector('.icon-pick .none'); if (nn) nn.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); announceMe(); return; }
   if (t.id === 'glowIn'){ p.glow = +t.value; t.style.setProperty('--p', t.value + '%'); $('#glowVal').textContent = t.value; save(); applyTheme(); return; }
   if (t.id === 'volIn'){ S.g.vol = +t.value/100; t.style.setProperty('--p', (t.value-5)/95*100 + '%'); $('#volVal').textContent = t.value; if (master) master.gain.value = S.g.vol; save(); return; }
   if (t.id === 'rsIn'){ p.rollSpeed = +t.value; t.style.setProperty('--p', (t.value-1)/9*100 + '%'); $('#rsVal').textContent = t.value; save(); render(); return; }
@@ -3787,7 +3797,7 @@ function flxChars(s){ try{ if (window.Intl && Intl.Segmenter) return [...new Int
 /* a palavra do fluxo, letra a letra; o tamanho sai da palavra mais longa (nunca quebra no meio) e do texto todo */
 function flxWord(t, cls){
   const ws = String(t || '').trim().split(/\s+/).map(flxChars), long = Math.max(4, ...ws.map(w => w.length)), all = ws.reduce((a, w) => a + w.length + 1, 0);
-  return `<b class="flx-w ${cls || ''}" style="--flx-l:${long};--flx-s:${all > 60 ? .5 : all > 34 ? .62 : all > 20 ? .8 : 1}" aria-label="${esc(t)}">${ws.map(w => `<span class="flx-wd">${w.map(c => `<i class="flx-l">${esc(c)}</i>`).join('')}</span>`).join(' ')}</b>`;
+  return `<span class="flx-w ${cls || ''}" style="--flx-l:${long};--flx-s:${all > 60 ? .5 : all > 34 ? .62 : all > 20 ? .8 : 1}" aria-label="${esc(t)}">${ws.map(w => `<span class="flx-wd">${w.map(c => `<i class="flx-l">${esc(c)}</i>`).join('')}</span>`).join(' ')}</span>`;
 }
 const FLX_WAVE = '<svg class="flx-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path class="flx-wv1" d="M0 34 Q50 14 100 34 T200 34 T300 34 T400 34 T500 34 T600 34 T700 34 T800 34 V60 H0z"/><path class="flx-wv2" d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 T500 42 T600 42 T700 42 T800 42 V60 H0z"/></svg>';
 function flxStage(av){
@@ -3795,9 +3805,9 @@ function flxStage(av){
   const why = !G.groups.length ? 'Ninguém respondeu nesta rodada.' : G.groups.every(g => g.ids.length < 2) ? 'Cada um escreveu uma coisa diferente.' : 'Deu empate entre as respostas mais comuns.';
   return `<div class="flx-st ${fg ? 'ok' : 'none'}"><div class="flx-clip">${FLX_WAVE}</div>
     <div class="flx-hero"><small class="flx-k">${fg ? 'O fluxo foi' : `Rodada ${G.round}`}</small>${fg ? flxWord(fg.label) : flxWord('Sem fluxo!', 'no')}
-      <span class="flx-n">${fg ? (fg.ids.length === all.length ? '<b class="flx-nb">Mesa afinada!</b> Todo mundo pensou igual' : `<b class="flx-nb">${fg.ids.length}</b> de ${all.length} seguiram o fluxo`) : `${why} ${G.cfg.tie === 'all' ? 'Todos levam 1 peixe.' : 'Ninguém leva peixe.'}`}</span>
+      <span class="flx-n">${fg ? (fg.ids.length === all.length ? '<span class="flx-nb">Mesa afinada!</span> Todo mundo pensou igual' : `<span class="flx-nb">${fg.ids.length}</span> de ${all.length} seguiram o fluxo`) : `${why} ${G.cfg.tie === 'all' ? 'Todos levam 1 peixe.' : 'Ninguém leva peixe.'}`}</span>
       <div class="flx-av ${fg && fg.ids.length > 8 ? 'many' : ''}">${fg ? fg.ids.map(id => `<span class="flx-a" data-fa="${esc(id)}">${av(id)}</span>`).join('') : ''}</div></div>
-    <div class="flx-pool">${svg(FISH, 1.8)}<span class="flx-pt">${out ? `<b class="flx-nb">${out}</b> ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume` : 'Nenhum peixe sai do cardume'}</span></div></div>`;
+    <div class="flx-pool">${svg(FISH, 1.8, 'flx-pooli')}<span class="flx-pt">${out ? `<span class="flx-nb">${out}</span> ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume` : 'Nenhum peixe sai do cardume'}</span></div></div>`;
 }
 /* sons: no Telão só depois que alguém liberou o som da TV */
 const flxSnd = f => { if (TV.on ? TV.snd : !S.g.mute){ if (ac()) try{ f(); }catch(_){} } };
@@ -3836,7 +3846,7 @@ function flxSplash(box, x, y, z){
 }
 /* "+1 peixe" que sobe de quem pegou */
 function flxPip(box, x, y, v, z){
-  const p = document.createElement('b'); p.className = 'flx-pip'; p.innerHTML = `+${v}${svg(FISH, 2.2)}`; p.style.cssText = `left:${x}px;top:${y}px;font-size:${z}px`; box.appendChild(p);
+  const p = document.createElement('b'); p.className = 'flx-pip'; p.innerHTML = `+${v}${svg(FISH, 2.2, 'flx-pipi')}`; p.style.cssText = `left:${x}px;top:${y}px;font-size:${z}px`; box.appendChild(p);
   const T = (dy, k) => `translate(-50%,-50%) translateY(${dy * z}px) scale(${k})`;
   p.animate([{opacity:0, transform:T(0, .3), easing:'cubic-bezier(.2,1.5,.4,1)'}, {opacity:1, transform:T(-1.5, 1.2), offset:.2, easing:'ease-out'}, {opacity:1, transform:T(-1.6, 1), offset:.34}, {opacity:1, transform:T(-1.7, 1), offset:.78, easing:'ease-in'}, {opacity:0, transform:T(-2.3, .9)}], {duration:1350, fill:'both'}).onfinish = () => p.remove();
 }
@@ -3844,7 +3854,7 @@ function flxPip(box, x, y, v, z){
 const FLX_HIT = [{transform:'none', easing:'ease-out'}, {transform:'translateY(5px) rotate(-5deg) scale(.94)', offset:.16}, {transform:'translateX(-5px) rotate(4deg)', offset:.34}, {transform:'translateX(4px) rotate(-3deg)', offset:.54}, {transform:'translateX(-2px)', offset:.76, easing:'ease-out'}, {transform:'none'}];
 /* peixe que salta de um ponto a outro, com o corpo acompanhando o arco */
 function flxLeap(box, a, b, z, ms, cb){
-  const f = document.createElement('i'); f.className = 'flx-fish'; f.innerHTML = svg(FISH, 2); f.style.cssText = `width:${z}px;height:${z}px;margin:${-z / 2}px`; box.appendChild(f);
+  const f = document.createElement('i'); f.className = 'flx-fish'; f.innerHTML = svg(FISH, 2, 'flx-fi'); f.style.cssText = `width:${z}px;height:${z}px;margin:${-z / 2}px`; box.appendChild(f);
   const dir = b.x < a.x ? 1 : -1, top = Math.min(a.y, b.y) - Math.max(z * 1.6, Math.abs(b.x - a.x) * .16), n = 8, fr = [];
   const cx = (a.x + b.x) / 2, cy = 2 * top - (a.y + b.y) / 2, q = t => ({x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * cx + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * cy + t * t * b.y});
   for (let i = 0; i <= n; i++){ const t = i / n, p = q(t), e = q(Math.min(1, t + .04)), s = q(Math.max(0, t - .04)), g = Math.atan2(e.y - s.y, e.x - s.x) * 180 / Math.PI + 180;
@@ -3861,7 +3871,7 @@ function flxEnd(quiet){
   if (!R.tv && !quiet){
     // o palco encolhe até o tamanho final e as respostas pousam embaixo dele
     const h1 = R.st.offsetHeight; if (h0 > h1 + 2) R.st.animate([{height:h0 + 'px'}, {height:h1 + 'px'}], {duration:460, easing:'cubic-bezier(.3,.9,.3,1)'});
-    let k = 0; [...R.st.parentNode.children].forEach(e => { if (e === R.st) return; const L = e.classList.contains('groups') ? [...e.children] : [e];
+    let k = 0; [...R.st.parentNode.children].forEach(e => { if (e === R.st) return; const L = e.classList.contains('flx-gs') ? [...e.children] : [e];
       L.forEach(x => { x.animate([{opacity:0, transform:'translateY(-34px) scale(.92)', easing:'cubic-bezier(.2,.8,.4,1)'}, {opacity:1, transform:'translateY(4px) scale(1.012)', offset:.68, easing:'ease-out'}, {opacity:1, transform:'none'}], {duration:460, delay:Math.min(k++, 9) * 55, fill:'backwards'}); }); });
     const mf = R.root.querySelector('.mf'); if (mf) mf.animate([{opacity:0}, {opacity:1}], {duration:260});
   }
@@ -3919,7 +3929,7 @@ function flxRun(root, tv){
   const t0 = tv ? 260 : 60, step = Math.min(70, 640 / Math.max(1, n)), t1 = t0 + (n ? 860 + n * step : 100);
   const hid = [q('.flx-k'), word, q('.flx-n'), q('.flx-av'), q('.flx-pool')];
   // o contador do cardume já está lá desde o começo, com o total de antes
-  R.num = poolT; R.num0 = poolT.innerHTML; let left = G.left; poolT.innerHTML = `<b class="flx-nb">${left}</b> no cardume`;
+  R.num = poolT; R.num0 = poolT.innerHTML; let left = G.left; poolT.innerHTML = `<span class="flx-nb">${left}</span> no cardume`;
   P.forEach((p, i) => { const me = !tv && p.id === myId(), d = t0 + i * step, r = i % 2 ? 9 : -9;
     if (me) A(p.el, [{opacity:0, transform:TT(p, {x:W / 2, y:H * .42, k:p.a.k}, 2.6), easing:'ease-out'}, {opacity:1, transform:TT(p, {x:W / 2, y:H * .42, k:p.a.k}, 2.35), offset:.2, easing:'cubic-bezier(.5,0,.2,1)'}, {opacity:1, transform:TT(p, p.a, .96, 0, 0, 6), offset:.82, easing:'ease-out'}, {opacity:1, transform:TT(p, p.a)}], {duration:760, delay:d});
     else A(p.el, [{opacity:0, transform:TT(p, {x:p.a.x, y:sb.y - sb.h / 2 - 30, k:p.a.k}, 1, r), easing:'cubic-bezier(.5,.1,.8,.6)'}, {opacity:1, transform:TT(p, p.a, 1, 0, 0, 9), offset:.58, easing:'cubic-bezier(.3,.6,.4,1)'}, {opacity:1, transform:TT(p, p.a, 1.03, 0, 0, -3), offset:.8, easing:'ease-in-out'}, {opacity:1, transform:TT(p, p.a)}], {duration:640, delay:d});
@@ -3960,7 +3970,7 @@ function flxRun(root, tv){
   // os peixes: um por vez, cada vez mais juntos quando a mesa é grande
   const pays = outs.filter(p => p.v > 0), fs = Math.min(230, 1500 / Math.max(1, pays.length)), fly = tv ? 680 : 600;
   pays.forEach((p, i) => { for (let v = 0; v < p.v; v++) at(tf + i * fs + v * 130, () => {
-    const from = ctr(q('.flx-pool svg')), to = tv ? p.b : {x: p.b.x, y: p.b.y}; flxS.leap(); left = Math.max(0, left - 1); poolT.innerHTML = `<b class="flx-nb">${left}</b> no cardume`; hid[4].animate([{transform:'none'}, {transform:'scale(1.07)', offset:.4}, {transform:'none'}], {duration:220});
+    const from = ctr(q('.flx-pooli')), to = tv ? p.b : {x: p.b.x, y: p.b.y}; flxS.leap(); left = Math.max(0, left - 1); poolT.innerHTML = `<span class="flx-nb">${left}</span> no cardume`; hid[4].animate([{transform:'none'}, {transform:'scale(1.07)', offset:.4}, {transform:'none'}], {duration:220});
     flxLeap(fx, from, to, Z, fly, () => { if (FLX.on !== R || v < p.v - 1) return; flxS.hit(i, p.v); flxSplash(fx, to.x, to.y, Z); flxPip(fx, to.x, to.y - (tv ? base : 6), p.v, tv ? base * 1.35 : 14);
       const me = !tv && p.id === myId(), el = tv ? p.card : p.el.querySelector('.flx-ct').parentNode; if (!el) return;
       if (tv) el.animate(FLX_HIT, {duration:520}); else { const T0 = TT(p, p.b); el.classList.add('hit'); R.an.push(el.animate(FLX_HIT.map(k => Object.assign({}, k, {transform: T0 + (k.transform === 'none' ? '' : ' ' + k.transform)})), {duration:520})); }
@@ -3970,17 +3980,17 @@ function flxRun(root, tv){
 /* conferência já aberta: juntar, separar ou mudar um peixe mostra de onde veio e para onde foi */
 function flxPre(){
   FLX.snap = null; if (!G || G.mode !== 'fluxo' || G.phase !== 'judge' || flxCalm() || modeEl.hidden || !modeEl.querySelector('.flx-st')) return;
-  const m = new Map(); modeEl.querySelectorAll('.grp').forEach(g => { const l = g.querySelector('.glab'); g.querySelectorAll('[data-gp] > .mav').forEach(a => { const r = a.getBoundingClientRect(); m.set(a.parentNode.dataset.gp, {r, g: l ? l.textContent : ''}); }); });
+  const m = new Map(); modeEl.querySelectorAll('.flx-g').forEach(g => { const l = g.querySelector('.flx-gl'); g.querySelectorAll('[data-gp] > .mav').forEach(a => { const r = a.getBoundingClientRect(); m.set(a.parentNode.dataset.gp, {r, g: l ? l.textContent : ''}); }); });
   const w = modeEl.querySelector('.flx-w'); FLX.snap = {m, f: FLX.f || {}, w: w ? w.getAttribute('aria-label') : '', n: FLX.nf || 0, key: FLX.fk};
 }
 function flxPost(){
   const s = FLX.snap, f = fluxoFish(), fl = fluxoFlow(), nf = fl >= 0 ? G.groups[fl].ids.length : 0, k = flxKey(); FLX.snap = null;
   FLX.f = f; FLX.nf = nf; FLX.fk = k;
   if (!s || s.key !== k || FLX.on) return;
-  const st = modeEl.querySelector('.flx-st'), pool = st && st.querySelector('.flx-pool svg'); if (!pool) return;
+  const st = modeEl.querySelector('.flx-st'), pool = st && st.querySelector('.flx-pooli'); if (!pool) return;
   let ov = $('#flxOv'); if (!ov){ ov = document.createElement('div'); ov.id = 'flxOv'; ov.className = 'flx-ov'; document.body.appendChild(ov); }
   const C = r => ({x: r.left + r.width / 2, y: r.top + r.height / 2}), pc = C(pool.getBoundingClientRect()); let up = 0, i = 0;
-  modeEl.querySelectorAll('.grp').forEach(g => { const l = g.querySelector('.glab'), lb = l ? l.textContent : '';
+  modeEl.querySelectorAll('.flx-g').forEach(g => { const l = g.querySelector('.flx-gl'), lb = l ? l.textContent : '';
     g.querySelectorAll('[data-gp] > .mav').forEach(a => { const id = a.parentNode.dataset.gp, o = s.m.get(id); if (!o) return; const b = C(a.getBoundingClientRect()), c = C(o.r), d = (f[id] || 0) - (s.f[id] || 0);
       if (o.g !== lb && Math.hypot(b.x - c.x, b.y - c.y) > 6){
         const gh = a.cloneNode(true); gh.classList.add('flx-gh'); ov.appendChild(gh); a.style.visibility = 'hidden';
@@ -6250,18 +6260,18 @@ function fluxoHTML(){
     const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
     // o que cada grupo leva (o anfitrião ainda pode mudar uma pessoa tocando no peixe dela)
     const gOut = (g, gi) => flow < 0 ? (G.cfg.tie === 'all' ? 1 : 0) : gi === flow ? 0 : (G.cfg.uniq2 && g.ids.length === 1 ? 2 : 1);
-    const pill = v => v ? `<span class="gpts fish">+${v} ${svg(FISH, 1.8)}</span>` : `<span class="gpts ${flow >= 0 ? 'ok' : 'zero'}">${flow >= 0 ? 'no fluxo' : 'sem peixe'}</span>`;
+    const pill = v => v ? `<span class="flx-py fish">+${v} ${svg(FISH, 1.8, 'flx-pyi')}</span>` : `<span class="flx-py ${flow >= 0 ? 'ok' : 'zero'}">${flow >= 0 ? 'no fluxo' : 'sem peixe'}</span>`;
     const chip = (id, dv) => { const v = f[id] || 0, ov = v !== dv;
-      return `${avChip(id)}<span>${esc(gName(id))}${gOnline(id) ? '' : ' <small>saiu</small>'}</span>${host ? `<b class="fs ${v ? '' : 'z'} ${ov ? 'ov' : ''}" data-fov="${id}">${v ? svg(FISH, 1.8) + (v > 1 ? '×' + v : '') : '0'}</b>` : ov ? `<b class="fs ov">${v ? svg(FISH, 1.8) + (v > 1 ? '×' + v : '') : '0'}</b>` : ''}`; };
+      return `${avChip(id)}<span>${esc(gName(id))}${gOnline(id) ? '' : ' <small class="flx-po">saiu</small>'}</span>${host ? `<b class="flx-pf ${v ? '' : 'z'} ${ov ? 'ov' : ''}" data-fov="${id}">${v ? svg(FISH, 1.8, 'flx-pi') + (v > 1 ? '×' + v : '') : '0'}</b>` : ov ? `<b class="flx-pf ov">${v ? svg(FISH, 1.8, 'flx-pi') + (v > 1 ? '×' + v : '') : '0'}</b>` : ''}`; };
     const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id));
     return `${mHead('Conferência', `rodada ${G.round} · ${G.left} no cardume`)}<div class="mb">
       ${flxStage(id => avChip(id))}
       <div class="sec-t" style="margin-top:18px">Respostas <small>${G.groups.length}</small></div>
-      <div class="groups">${order.map(gi => { const g = G.groups[gi], dv = gOut(g, gi);
-        return `<div class="grp ${gi === flow ? 'flow' : ''}" ${host ? `data-pgi="g:${gi}" data-pgt="${gi}"` : ''}>
-          <div class="ghd"><div class="glab">${esc(g.label)}</div>${pill(dv)}</div>
-          <div class="gmem">${g.ids.map(id => `<button class="gp press" data-gp="${id}" ${host && g.ids.length > 1 ? `data-pgi="p:${esc(id)}"` : ''}>${chip(id, dv)}</button>`).join('')}</div></div>`; }).join('')}
-        ${miss.length ? `<div class="grp miss"><div class="ghd"><div class="glab">Sem resposta</div></div><div class="gmem">${miss.map(id => `<span class="gp">${chip(id, 0)}</span>`).join('')}</div></div>` : ''}</div>
+      <div class="flx-gs">${order.map(gi => { const g = G.groups[gi], dv = gOut(g, gi);
+        return `<div class="flx-g ${gi === flow ? 'win' : ''}" ${host ? `data-pgi="g:${gi}" data-pgt="${gi}"` : ''}>
+          <div class="flx-gt"><div class="flx-gl">${esc(g.label)}</div>${pill(dv)}</div>
+          <div class="flx-gm">${g.ids.map(id => `<button class="flx-p press" data-gp="${id}" ${host && g.ids.length > 1 ? `data-pgi="p:${esc(id)}"` : ''}>${chip(id, dv)}</button>`).join('')}</div></div>`; }).join('')}
+        ${miss.length ? `<div class="flx-g miss"><div class="flx-gt"><div class="flx-gl">Sem resposta</div></div><div class="flx-gm">${miss.map(id => `<span class="flx-p">${chip(id, 0)}</span>`).join('')}</div></div>` : ''}</div>
       <div class="f-sub">${host ? 'Respostas iguais (sem contar acento, maiúscula e plural) já vêm juntas. Para juntar ou separar, toque numa resposta ou num nome e depois no destino, ou arraste. Toque no peixe para ajustar.' : 'Discordou de algum grupo? Peça revisão e combinem em voz alta: o anfitrião ajusta.'}</div>
       <div class="sec-t" style="margin-top:18px">Placar depois desta rodada ${host ? `<button class="lnk" data-m="fadjt">${MV.fadj ? 'pronto' : 'ajustar'}</button>` : ''}</div>
       ${fishTable(f, host && MV.fadj)}</div>
@@ -6874,6 +6884,7 @@ function hostFull(pe){
 /* alguém dado como fora voltou a falar sem se apresentar de novo */
 function peBack(pe){ pe.open = true; if (!pe.card || pe.tv){ if (pe.card) setTimeout(syncRoom, 0); return; } nlog('h-return', pe.card.id); pushRoster(); hostFull(pe); }
 function hostMsg(pe, m){
+  nmMsg(m);
   pe.seen = Date.now();
   // fala mas não se apresentou (o "oi" se perdeu enquanto o anfitrião estava com a tela apagada): pede de novo
   if (!pe.card && m.k !== 'hello' && Date.now() - (pe.whoAt || 0) > 2000){ pe.whoAt = Date.now(); pe.send({k:'who'}); }
@@ -7316,7 +7327,7 @@ function tvRelayJoin(go){
     const R = tvcRelay();
     if (TVC.r && TVC.r !== go.r) R.unsub('r/' + TVC.r + '/d');
     TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; R.sub('r/' + go.r + '/d');
-    NET.role = 'guest'; NET.mode = 'online'; NET.code = go.code || ''; NET.hostName = go.name || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
+    NET.role = 'guest'; NET.mode = 'online'; NET.code = go.code || ''; NET.hostName = nmFix(go.name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
     NET.host = {open:true, relay:true, send: tvcSend, close(){}};
     NET.hostSeen = Date.now(); TV.lost = false; TV.note = '';
     saveSess({role:'guest', code: go.code, tvr: go});
@@ -8131,12 +8142,12 @@ function tvFluxoScene(){
     const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
     const inG = new Set(G.groups.flatMap(g => g.ids)), miss = all.filter(id => !inG.has(id));
     const R = FLX.on, run = R && R.tv && R.sig === flxSig(); if (R && R.tv && !run) flxEnd(true);
-    const card = (cls, lb, ids, pay) => `<div class="tvf-g ${cls}"><b class="tvf-gl">${esc(lb)}</b><span class="tvf-gav">${ids.map(id => `<span class="tvf-gm" data-fm="${esc(id)}">${tvAv(id)}</span>`).join('')}</span><i class="tvf-fish">${pay}</i></div>`;
-    const cards = order.filter(gi => gi !== flow).map(gi => { const g = G.groups[gi], v = g.ids.reduce((t, id) => t + (f[id] || 0), 0); return card('', g.label, g.ids, v ? `+${v % g.ids.length ? v : v / g.ids.length}${svg(FISH, 1.8)}` : 'sem peixe'); });
+    const card = (cls, lb, ids, pay) => `<div class="tvf-g ${cls}"><span class="tvf-gl">${esc(lb)}</span><span class="tvf-gav">${ids.map(id => `<span class="tvf-gm" data-fm="${esc(id)}">${tvAv(id)}</span>`).join('')}</span><i class="tvf-fish">${pay}</i></div>`;
+    const cards = order.filter(gi => gi !== flow).map(gi => { const g = G.groups[gi], v = g.ids.reduce((t, id) => t + (f[id] || 0), 0); return card('', g.label, g.ids, v ? `+${v % g.ids.length ? v : v / g.ids.length}${svg(FISH, 1.8, 'tvf-fi')}` : 'sem peixe'); });
     if (miss.length) cards.push(card('miss', 'Sem resposta', miss, 'sem peixe'));
     // no meio da correnteza a cena fica como está (as fichas estão voando sobre ela)
     if (!run) FLX.h = `<div class="flx-tv" data-k="flx" data-box>${flxStage(id => tvAv(id))}<div class="tvf-groups">${cards.join('')}</div></div>`;
-    return {k:'judge' + G.round, t:`Rodada ${G.round}`, s:'conferência', cls:'sc-judge', h: FLX.h, post: cur => { flxTvFit(cur); flxRun(TV.el, true); }};
+    return {k:'judge' + G.round, t:`Rodada ${G.round}`, s:'conferência', cls:'tvf-sc', h: FLX.h, post: cur => { flxTvFit(cur); flxRun(TV.el, true); }};
   }
   if (ph === 'break'){
     const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {};
@@ -8465,7 +8476,7 @@ function createRoomOnline(restore){
   setTimeout(tvRelayHost, 0);
   if (restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
-    NET.banned = new Set(restore.banned || []); G = restore.G || null; NET.feed = [];
+    NET.banned = new Set(restore.banned || []); G = restore.G || null; nmMsg({g: G}); NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
     gaSeenLoad(restore.gas); tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
@@ -8483,7 +8494,7 @@ function guestIn(code, host, name){
   joinStop();
   NET.hostSeen = Date.now(); NET.bLost = 0;
   NET.host = host;
-  NET.role = 'guest'; NET.hostName = name || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
+  NET.role = 'guest'; NET.hostName = nmFix(name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
   hostSend({k:'hello', p: meCard()});
   const wasResume = !!NV.resume; NV.resume = null;
   nvClose(); toast(wasResume ? `De volta à sala de ${NET.hostName}` : `Conectado à sala de ${NET.hostName}`); sfx('show'); roomAwake(true); armBack();
@@ -8718,7 +8729,7 @@ async function guestJoin(code){
   await gathered(pc);
   const ans = packDesc(pc.localDescription.sdp, 'a', [d.extra[0], P().name || 'Jogador']);
   NET.host = {send: obj => dcSend(dc, obj), close: () => { try{ pc.close(); }catch(_){} }, open:false};
-  NET.hostName = d.extra[1] || 'Anfitrião';
+  NET.hostName = nmFix(d.extra[1]) || 'Anfitrião';
   dc.onopen = () => {
     NET.host.open = true; NET.role = 'guest'; NET.mode = 'offline'; NET.gallery = null; NET.live = {}; NET.feed = []; roomAwake(true);
     dcBind(dc, guestMsg, () => guestLost());
@@ -8850,6 +8861,7 @@ function guestLost(msg, keepSess){
   renderScoreTag();
 }
 function guestMsg(m){
+  nmMsg(m);
   if (TV.on && tvMsg(m)){ tvSoon(); return; }
   guestMsg0(m);
   if (TV.on) tvSoon();
@@ -9323,7 +9335,7 @@ async function nvHostRead(code){
   if (!d || d.kind !== 'a') return;
   const slot = NET.slots.get(d.extra[0]);
   if (!slot || slot.pc.signalingState !== 'have-local-offer') return;
-  $('#nvSt').textContent = `Conectando ${d.extra[1] || ''}…`;
+  $('#nvSt').textContent = `Conectando ${nmFix(d.extra[1])}…`;
   try{ await slot.pc.setRemoteDescription({type:'answer', sdp: d.sdp}); }catch(_){ $('#nvSt').textContent = 'Código inválido'; }
 }
 function openJoin(){
