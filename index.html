@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bangers&family=Baloo+2:wght@800&family=Bungee&family=Dancing+Script:wght@700&family=Monoton&family=Pixelify+Sans:wght@700&family=Special+Elite&family=Mountains+of+Christmas:wght@700&family=Lilita+One&family=Coiny&family=Gloock&family=Overpass:wght@800&family=Shrikhand&family=Sniglet:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@700&family=DM+Serif+Display&family=Fredoka:wght@600&family=Pacifico&family=Permanent+Marker&family=Rubik+Mono+One&family=Schibsted+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=180" id="appcss">
+<link rel="stylesheet" href="app.css?v=181" id="appcss">
 <script>/* esquema de cores antes da primeira pintura (sem piscar): Ajustes › Aparência */
 (function(){var g={};try{g=(JSON.parse(localStorage.getItem('lousa.v2'))||{}).g||{}}catch(e){}
 var m=g.scheme||'auto',d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -83,9 +83,8 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
         </div>
       </div>
       <canvas id="fxCv"></canvas>
-      <div class="tflash" id="tflash"></div>
       <div class="cover" id="cover" hidden><div class="ci"></div><div class="q">?</div><div class="cn"></div><div class="ch">Toque para revelar</div></div>
-      <button class="timer" id="timer" hidden aria-label="Cronômetro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11M6.5 21h11M8 3v2.6a4 4 0 0 0 1.7 3.3L12 10.5l2.3-1.6A4 4 0 0 0 16 5.6V3M8 21v-2.6a4 4 0 0 1 1.7-3.3L12 13.5l2.3 1.6a4 4 0 0 1 1.7 3.3V21"/></svg><span>0:00</span></button>
+      <button class="timer" id="timer" hidden aria-label="Cronômetro"></button>
       <div class="name-tag" id="nameTag"><span class="ni" id="nameIcon"></span><span id="nameText"></span><span id="nameScore" hidden></span></div>
       <div class="dpanel" id="dpanel" hidden>
         <div class="dp-row">
@@ -121,7 +120,7 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
 
   <div class="scrim" id="scrim"></div>
   <section class="sheet" id="sheet">
-    <div class="sheet-head"><h2 id="sheetTitle"></h2><button class="x-btn press" id="doneBtn" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-head"><button class="x-btn press" id="tjBack" hidden aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="sheetTitle"></h2><button class="x-btn press" id="doneBtn" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="tabs" id="tabs" hidden></div>
     <div class="sheet-body" id="sheetBody"></div>
     <div class="ttp-scrim" id="ttScrim" hidden></div>
@@ -141,6 +140,6 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/trystero.js"></script>
 <script src="vendor/jsqr.js"></script>
-<script src="app.js?v=180"></script>
+<script src="app.js?v=181"></script>
 </body>
 </html>
