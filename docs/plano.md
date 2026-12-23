@@ -350,7 +350,7 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
    O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
 
-## 14. Placar final e pódio com suspense (no app; falta o dono conferir no celular e na TV)
+## 14. Placar final e pódio com suspense (publicado na v187; falta o dono conferir no celular e na TV)
 
 Relato (dez/2026): o placar da última rodada já mostrava o total, então o pódio não revelava nada. O dono aprovou o mockup `mockups/placar-final-3d.html`.
 

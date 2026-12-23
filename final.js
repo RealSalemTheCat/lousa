@@ -2131,9 +2131,10 @@ window.LousaFinal = (() => {
         c.style.right = (26 + px) / zf + 'px';
       } else {
         const ph = Math.round(h * (h < 600 ? 0.56 : 0.53));
+        const xt = `<div class="pf-x">${o.tv ? '' : D.extra}</div>`;   // sem destaques, vai para baixo da classificação
         this.pnl = el(
           'pf-pn',
-          `<div class="pf-t">${hx ? `<div class="pf-tb" role="tablist"><button class="pf-tbb" data-pft="0" aria-pressed="true">Destaques</button><button class="pf-tbb" data-pft="1" aria-pressed="false">Classificação</button></div>` : '<b class="pf-ht">Classificação</b>'}${mn}</div><div class="pf-b">${hx}<div class="pf-x">${o.tv ? '' : D.extra}</div></div><div class="pf-b" hidden>${o.tv ? '' : '<p class="pf-d">Toque em alguém para ver a partida, rodada a rodada.</p>'}<div class="pf-rws ${o.tv && n > 6 ? 'two' : ''}">${rw}</div>${note}</div>${ft}`,
+          `<div class="pf-t">${hx ? `<div class="pf-tb" role="tablist"><button class="pf-tbb" data-pft="0" aria-pressed="true">Destaques</button><button class="pf-tbb" data-pft="1" aria-pressed="false">Classificação</button></div>` : '<b class="pf-ht">Classificação</b>'}${mn}</div><div class="pf-b">${hx}${hx ? xt : ''}</div><div class="pf-b" hidden>${o.tv ? '' : '<p class="pf-d">Toque em alguém para ver a partida, rodada a rodada.</p>'}<div class="pf-rws ${o.tv && n > 6 ? 'two' : ''}">${rw}</div>${note}${hx ? '' : xt}</div>${ft}`,
           `height:${ph}px;padding-bottom:${py}px`,
         );
         this.pb = $$('.pf-b', this.pnl);

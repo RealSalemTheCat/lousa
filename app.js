@@ -2559,7 +2559,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 186')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 187')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
