@@ -143,7 +143,7 @@ As moedas passavam até 22 px acima do palco e sumiam; os avatares voltando para
 `tests/con-pontos.js` entrou no `run-all.sh` (mesas de 2 e 10, Vale, Encontro e Leque) e o `tv-con-anim.js` mede o mesmo na TV.
 Na v150, a etiqueta "MATCH!" da primeira resposta da lista "Já saíram" do Telão também deixou de ser cortada (o mesmo teste confere).
 
-## 2b. iPhone: teclado e rolagem em todos os jogos (feito, falta conferir num iPhone)
+## 2b. iPhone: teclado e rolagem em todos os jogos (publicado na v177, falta conferir num iPhone)
 
 Relato (dez/2026): na Adedonha, o teclado do iPhone de um amigo "travava" e não dava para rolar entre as categorias.
 No iPhone o teclado cobre a página em vez de encolhê-la. Num aparelho pequeno sobravam 68 px de lista (menos de um campo) entre o título
