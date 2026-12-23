@@ -24,3 +24,4 @@ v174 tv:base-galeria*        reação: a sombra do desenho não cai mais também
 v174 tv:rabisco-cartao-6*    letra do avatar no tamanho certo no resultado do caderno
 v174 tv:rabisco-conta-amistosa* letra do avatar no tamanho certo no resultado do caderno
 v174 tv:rabisco-pontos*      letra do avatar no tamanho certo no resultado do caderno
+v175 con-duvida*             tela nova: o anfitrião decide se a conexão é repetida

@@ -255,7 +255,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
 
-## 9. Juntar, separar e mover, igual em todos os jogos (v174; falta o dono conferir no celular)
+## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
 Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
 
@@ -288,6 +288,13 @@ Pedido do dono (dez/2026): salvar predefinições para os jogos e não perder tu
 5. Conferir no aparelho do dono (Firefox no Android): o arquivo cai nos downloads, "Recuperar" abre os arquivos, "Proteger" pergunta e aceita,
    e se o botão "Enviar" aparece.
 6. Ideia, sem decisão: cópia automática na nuvem. Precisa de conta e de um serviço externo.
+
+## 11. Conexões: aviso de palavra repetida (v175; falta o dono conferir no celular)
+
+Relato (dez/2026): alguém usou "correr" e, em outra jogada, "corrida", e o app deu "Já usada". Causa: quando duas respostas eram juntadas,
+cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar é a mesa dizendo que são a mesma coisa; então a junção continua valendo,
+mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
+em todos os jogos. Teste: `tests/con-repetida.js`.
 
 ## 5. Pendências antigas
 
