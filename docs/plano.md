@@ -218,7 +218,7 @@ fechavam todos os votos. O temporizador da cena anterior também podia avançar 
 5. **Feito.** Super Senha: cenas "Quem dá a dica", "Ganhar tempo", "Perder tempo" e "Encerrar a vez".
 6. Falta o Ítalo conferir no celular.
 
-## 8. Super Senha: polimento (em andamento)
+## 8. Super Senha: polimento (publicado na v167; falta conferir no aparelho)
 
 Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, som e mesas de qualquer tamanho.
 
@@ -228,10 +228,21 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
 2. **Feito, falta conferir no aparelho (Firefox no Android).** Tela cheia na Carta na Testa: entra ao girar, onde o navegador deixa, ou no
    primeiro toque em qualquer lugar da tela; o botão some quando já está em tela cheia. O navegador exige um toque, mesmo no app instalado,
    e o modo de abertura `fullscreen` do app instalado tem defeito aberto no Firefox (bug 1902265), então o app não mudou de modo.
-3. **Escolhas feitas, em implementação** (`mockups/super-senha-polimento.html`): contestação do saco preto em tela inteira, Fim da vez com a trilha,
-   tempo com relógio e rastro de luz, quem dá a dica em forma de conversa. Falta escolher onde entra cada animação do sorteio das equipes.
-4. Avaliação do jogo, a combinar com o dono: placar sem animação (pontos entrando, equipes trocando de lugar); corrigir uma vez antiga;
-   chegada da encomenda para quem recebe; caixa "Na mesa" vazia depois do sorteio.
+3. **Feito, falta conferir no aparelho.** Contestação em tela inteira, no celular e no Telão (escolha do dono): diz quem contestou, a palavra,
+   o prazo em volta da carta e quem já votou, sem mostrar o voto até o fim. Antes a votação ficava na linha da palavra e podia abrir fora da vista.
+   Contra toque acidental, os botões só valem depois de encher (1,5 s contado em cada celular), o toque precisa começar com eles ligados,
+   o prazo de 10 s começa aí e dá para trocar o voto até o fim. `tests/ss-contesta.js` confere.
+4. **Feito, falta conferir no aparelho.** Fim da vez com a trilha da vez (escolha do dono), no celular e no Telão: uma casa por palavra e os pontos subindo.
+5. **Feito, falta conferir no aparelho.** Celular pequeno sem botão nem nome cortado; placar que entra na ordem de antes, soma e troca as linhas de lugar;
+   corrigir uma palavra de uma vez antiga, no placar; momento próprio para a chegada da encomenda; "Na mesa" continua como lugar neutro, mais baixa quando vazia;
+   quem entra na sala com as equipes abertas vai para "Na mesa"; arraste interrompido não deixa cópia na tela. `tests/ss-mesa.js` confere.
+6. **Feito, falta conferir no aparelho.** Palavras banidas (`mockups/super-senha-banir.html`): marcar na lista, no Fim da vez e no placar; mais da metade
+   da mesa bane, o anfitrião bane na hora; a lista fica no aparelho do anfitrião, com janela para buscar e devolver.
+7. **Feito, falta conferir no aparelho** (escolhas do dono em `mockups/super-senha-polimento.html`): quem dá a dica em forma de conversa, que muda com a regra
+   (testa, Telão ou lista; uma pessoa, a equipe ou a mesa toda); tempo que entra e sai com o relógio no comando e rastro de luz, com contraste no tema claro.
+8. **Feito, falta conferir no aparelho.** Sorteio das equipes com a "Carta do jogo" (escolha do dono em `mockups/super-senha-sorteio.html`): tudo de vez = cartas na mesa;
+   um por um = carta a carta, acelerando e segurando na última. O nome tem um tamanho só na mesa toda.
+
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
 Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
@@ -253,8 +264,6 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
 
 ## 5. Pendências antigas
 
-- Telão: a frase da lousa livre ("Beto está tramando algo") fica até 5 s na faixa do rodapé depois que um jogo começa, até na
-  Adedonha, onde ninguém deveria ver que alguém escreve. Falta apagar a faixa ao trocar de jogo ou de fase (`tvSay`, `TV.feed`).
 - Super Senha: formato "todas as duplas juntas", fonte "Dicionário", e no placar "Com equipes / Sem equipes",
   "Vezes anteriores" e "Correções desta partida".
 - Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).
