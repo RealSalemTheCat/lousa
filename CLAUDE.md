@@ -31,8 +31,8 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 
 ## Conexões: repetida, recusada ou parecida
 
-- "Já usada" sai de `cxPast(id, texto)`, que lê o histórico (`G.plog`): só conta o que a própria pessoa escreveu e valeu. Nunca a palavra de quem foi juntado com ela.
-- **Só a mesma escrita é anulada na hora** (`cxEx`). Se muda o plural, o acento ou o artigo, `cxJudge` para em `cur.st = 'ask'` e o anfitrião escolhe "É a mesma" ou "É outra" (`{t:'same', v}`) antes de qualquer carimbo. Vale também para a resposta recusada no mesmo par. A repetida de uma pessoa não derruba a de outra.
+- "Já usada" sai de `cxPast(id, texto)`, que lê o histórico (`G.plog`): conta o que a própria pessoa escreveu e valeu. A palavra que a mesa juntou com a dela (`x.j`) nunca anula sozinha: pergunta.
+- **Só a mesma escrita é anulada na hora** (`cxEx`). Se muda o plural, o acento ou o artigo, ou se a mesa já juntou as duas, `cxJudge` para em `cur.st = 'ask'` e o anfitrião escolhe "É a mesma" ou "É outra" (`{t:'same', v}`) antes de qualquer carimbo. Vale também para a resposta recusada no mesmo par. A repetida de uma pessoa não derruba a de outra.
 - Teste: `node tests/con-repetida.js`. No laboratório: "Palavra parecida".
 
 ## Rabisco Sem Fio (modo `rabisco`)

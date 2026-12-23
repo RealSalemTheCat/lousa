@@ -265,8 +265,8 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
 ## 10. Conexões: aviso de palavra repetida (feito; falta o dono conferir no celular)
 
 Relato (dez/2026): alguém usou "correr" e, em outra jogada, "corrida", e o app deu "Já usada". Causa: quando duas respostas eram juntadas,
-cada pessoa ficava marcada com as palavras de todos. Agora só conta o que a própria pessoa escreveu; escrita diferente (plural, acento, artigo)
-pergunta ao anfitrião antes de anular; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
+cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar é a mesa dizendo que são a mesma coisa; então a junção continua valendo,
+mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
 em todos os jogos. Teste: `tests/con-repetida.js`.
 
 ## 5. Pendências antigas
