@@ -316,17 +316,20 @@ cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar �
 mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
 em todos os jogos. Teste: `tests/con-repetida.js`.
 
-## 12. Placar final e pódio com suspense (mockup pronto, espera a escolha do dono)
+## 12. Placar final e pódio com suspense (segundo mockup pronto, espera o ok do dono)
 
 Relato (dez/2026): o placar da última rodada já mostra o total, então o pódio não revela nada; e o pódio de hoje começa pelo 1º lugar.
-Mockup em `mockups/placar-final.html`: (1) última rodada só com os pontos da rodada ou com envelopes; (2) revelação por subida ao pódio ou corrida da partida.
+Decidido pelo dono: a última rodada mostra só os pontos dela, com o total lacrado; e, sem limite definido, o anfitrião pode avisar que a próxima é a última.
+O primeiro mockup (`mockups/placar-final.html`) ele achou tímido e com cara de baixo orçamento (holofotes cortados, elementos soltos, vazio).
+Proposta atual em `mockups/placar-final-3d.html`: cena 3D (three.js) em que todos sobem em torres feitas das peças do jogo, até o pódio; e a chave "A próxima é a última" com aviso de tela cheia para a mesa.
 
 Ao fazer:
 1. Uma função só diz se a rodada é a última (Conexões e Rabisco por rodadas, Super Senha por rodadas ou meta, Segue o Fluxo quando a rodada esvazia o cardume).
 2. Com o placar lacrado, o total some também da etiqueta do nome, da aba Placar, do resumo do jogador e da faixa do Telão. No Telão cada jogo desenha
    o seu placar à parte (`tvStopScene`, `tvFluxoScene`, `tvConScene`, `tvRabiscoScene`, `tvSenhaScene`). O Super Senha hoje diz quem chegou à meta.
-3. Adedonha não tem limite: propor ajuste por rodadas ou por pontos (de fábrica, sem limite) e "Última letra".
+3. Adedonha não tem limite: propor ajuste por rodadas ou por pontos (de fábrica, sem limite) e a chave "A próxima é a última" no placar da rodada.
 4. A cerimônia (`cerHTML`, `cerRun`, `tvPodium`) segue `G.v0` pelo relógio do anfitrião, igual no celular e no Telão.
+5. O three.js vai em `vendor/`, carregado só perto do fim da partida, com versão simples para aparelho sem WebGL ou com o modo leve ligado. Medir a fluidez em celular real e na TV.
 
 ## 5. Pendências antigas
 
