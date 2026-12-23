@@ -65,3 +65,4 @@ v187 senha-placar*            a cena do laboratório agora para no meio da parti
 v188 cel:base-sala-modos*    sexta capa: Impostor
 v188 cel:base-folha-modos*   sexta capa: Impostor
 v188 tv:base-*               sexta capa na tela do código: seis jogos numa linha (em pé, 3 + 3)
+v188 impostor-*              jogo novo
