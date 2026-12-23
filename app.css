@@ -1510,11 +1510,10 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .flx-row.off{opacity:.6}
 .flx-pos{width:16px;color:var(--tx3);font-weight:800}
 .flx-nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.flx-out,.gp small{font-weight:700;font-size:11px;color:var(--tx3)}
+.flx-out,.flx-po{font-weight:700;font-size:11px;color:var(--tx3)}
 .flx-add{font-style:normal;font-weight:800;font-size:13px;color:var(--b)}
 .flx-hand{display:flex;align-items:center;gap:4px;min-width:46px;justify-content:center;font:800 18px var(--uif)}
 .flx-ic{width:18px;height:18px;color:var(--b)}
-.grp.miss{border-style:dashed}
 .mstate{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 10%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);margin-bottom:14px}
 .mstate b{font-size:16px}.mstate span{color:var(--tx2);font-size:14px;line-height:1.45}
 .lnk{color:var(--acc-tx);font-weight:700;text-decoration:underline;padding:0}
@@ -1525,15 +1524,16 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .srow .sn{flex:1;font-weight:700}.srow .sr{color:var(--g);font-weight:800;font-size:14px}
 .srow .st{display:flex;align-items:center;gap:4px;font:800 20px var(--uif);min-width:40px;justify-content:flex-end}.srow .st svg{width:18px;height:18px;color:var(--acc-tx)}
 
-.groups{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-.grp{position:relative;padding:12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
-.grp.flow{border-color:#57e389;background:color-mix(in srgb,#57e389 8%,var(--panel2));box-shadow:0 0 0 3px rgba(87,227,137,.12)}
-.grp .fl{position:absolute;right:12px;top:12px;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--g)}
-.grp .glab{font:800 22px/1.15 'Bricolage Grotesque',var(--uif);padding-right:56px;overflow-wrap:anywhere}
-.gmem{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.gp{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 5px;border-radius:99px;background:var(--panel3);font-weight:700;font-size:13.5px;color:var(--tx)}
-.gp small.ok{color:var(--g);font-size:11px;font-weight:800}
-.gp .fs{display:flex;align-items:center;gap:2px;color:var(--b);font-size:12.5px}.gp .fs svg{width:17px;height:17px}.gp .fs.z{color:var(--tx3)}
+.flx-gs{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.flx-g{position:relative;padding:12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.flx-g.win{border-color:#57e389;background:color-mix(in srgb,#57e389 8%,var(--panel2));box-shadow:0 0 0 3px rgba(87,227,137,.12)}
+.flx-g.miss{border-style:dashed}
+.flx-gt{display:flex;align-items:flex-start;gap:10px}
+.flx-gl{flex:1;min-width:0;font:800 22px/1.15 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
+.flx-gm{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.flx-p{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 5px;border-radius:99px;background:var(--panel3);font-weight:700;font-size:13.5px;color:var(--tx)}
+.flx-pf{display:flex;align-items:center;gap:2px;color:var(--b);font-size:12.5px}.flx-pf.z{color:var(--tx3)}.flx-pf.ov{box-shadow:0 0 0 1.5px currentColor;border-radius:99px;padding:0 4px}
+.flx-pi{width:17px;height:17px}
 .modes{display:flex;flex-direction:column;gap:8px}
 .mpill{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;background:var(--glass-hi);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);color:var(--tx);font-size:13px;font-weight:700;box-shadow:var(--sh2);white-space:nowrap;max-width:92vw;animation:rbarin .4s cubic-bezier(.3,1.5,.5,1)}
 .mpill svg{width:18px;height:18px;color:var(--b)}.mpill b{color:var(--acc-tx)}
@@ -1607,12 +1607,10 @@ body.inmode .timer svg{animation:none}body.inmode .trim .fg{transition:none}
 @keyframes wflow{to{transform:translateX(-50%)}}
 .sec-t small{margin-left:6px;color:var(--tx3);font-weight:700}
 .sec-t .lnk{float:right;text-transform:none;letter-spacing:0;font-size:13px}
-.ghd{display:flex;align-items:flex-start;gap:10px}.ghd .glab{flex:1;min-width:0;padding-right:0}
-.gpts{flex:none;display:flex;align-items:center;gap:3px;margin-top:2px;padding:4px 10px;border-radius:99px;font:800 13px var(--uif);white-space:nowrap}
-.gpts.ok{background:color-mix(in srgb,#57e389 18%,transparent);color:var(--g)}
-.gpts.fish{background:color-mix(in srgb,#3fb6ff 16%,transparent);color:var(--b)}.gpts.fish svg{width:16px;height:16px}
-.gpts.zero{background:var(--panel3);color:var(--tx3);font-weight:700}
-.gp .fs.ov{box-shadow:0 0 0 1.5px currentColor;border-radius:99px;padding:0 4px}
+.flx-py{flex:none;display:flex;align-items:center;gap:3px;margin-top:2px;padding:4px 10px;border-radius:99px;font:800 13px var(--uif);white-space:nowrap}
+.flx-py.ok{background:color-mix(in srgb,#57e389 18%,transparent);color:var(--g)}
+.flx-py.fish{background:color-mix(in srgb,#3fb6ff 16%,transparent);color:var(--b)}.flx-pyi{width:16px;height:16px}
+.flx-py.zero{background:var(--panel3);color:var(--tx3);font-weight:700}
 .fgot{font-style:normal;font:800 13px var(--uif);color:var(--b);margin-right:2px;animation:fgot .5s cubic-bezier(.2,1.8,.4,1) var(--d,0ms) backwards}
 @keyframes fgot{from{opacity:0;transform:translateY(8px) scale(.5)}}
 .flx-bar.brk{flex:none;width:100%;max-width:300px;margin-top:0}
@@ -2013,7 +2011,7 @@ body.tv .toast{z-index:85}
 .tvf-ic{width:100%;height:100%}
 @keyframes tvf-swim{50%{transform:translate(.3em,-.25em)}}
 @keyframes tvf-swimr{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translate(.3em,.25em)}}
-.sc-judge{gap:1.6em}
+.tvf-sc{gap:1.6em}
 /* Conexões */
 .tvx-die{display:inline-flex;align-items:center;gap:.45em;padding:.3em .8em .3em .3em;border-radius:.7em;background:var(--c);color:#141416;font:800 1em/1.1 var(--uif);white-space:nowrap;box-shadow:inset 0 -.15em 0 rgba(0,0,0,.18)}
 .tvx-die-i{width:1.6em;height:1.6em;border-radius:.45em;padding:.1em;display:grid;place-items:center}
@@ -3821,7 +3819,7 @@ body.ssplay{overflow:hidden}
 .flx-a{display:block;height:26px}
 .flx-av.many{gap:3px}
 .flx-pool{position:relative;display:flex;align-items:center;gap:7px;margin-top:auto;font:600 13px/1.3 var(--uif);color:var(--tx2)}
-.flx-pool > svg{flex:none;width:20px;height:20px;color:var(--b)}
+.flx-pooli{flex:none;width:20px;height:20px;color:var(--b)}
 .flx-pt{font-variant-numeric:tabular-nums}
 /* camada da animação */
 .flx-fx{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -3838,9 +3836,9 @@ body.ssplay{overflow:hidden}
 .flx-b.lt{border-color:color-mix(in srgb,#3fd3c6 70%,#fff)}
 .flx-ring{position:absolute;border-radius:50%;border:2.5px solid #6cc8ff}
 .flx-fish{position:absolute;left:0;top:0;color:var(--b);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.flx-fish svg{display:block;width:100%;height:100%}
+.flx-fi{display:block;width:100%;height:100%}
 .flx-pip{position:absolute;display:flex;align-items:center;gap:.15em;padding:.2em .5em;border-radius:.6em;font-family:var(--uif);font-weight:800;line-height:1.1;white-space:nowrap;background:#8fd6ff;color:#06273d;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.flx-pip svg{width:1.2em;height:1.2em}
+.flx-pipi{width:1.2em;height:1.2em}
 /* enquanto a correnteza anda, o resto da conferência espera */
 .mode.flx-on .mb{overflow:hidden}
 .mode.flx-on .mb > :not(.flx-st),.mode.flx-on .mf > :not(.flx-skip){visibility:hidden}
@@ -3856,7 +3854,7 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .flx-tv .flx-st{flex:0 1 auto;width:min(48em,100%);min-height:min(25em,58%);gap:.6em;padding:1.5em 2.4em 1.1em;border-radius:1.8em;background:linear-gradient(165deg,#15141c,color-mix(in srgb,var(--sea) 30%,#15141c));border-color:color-mix(in srgb,var(--sea) 50%,transparent)}
 .flx-tv .flx-hero{gap:.5em;margin:auto 0}
 .flx-tv .flx-pool{margin-top:0;gap:.45em;font-size:1.25em}
-.flx-tv .flx-pool > svg{width:1.6em;height:1.6em}
+.flx-tv .flx-pooli{width:1.6em;height:1.6em}
 .flx-tv .flx-k{font-size:1.3em;color:rgba(244,241,234,.75)}
 .flx-tv .flx-w{font-size:calc(min(5.2em,96cqw / (var(--flx-l) * .62)) * var(--flx-s))}
 .flx-tv .flx-n{max-width:none;font-size:1.4em}
@@ -3877,7 +3875,7 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .tvf-gm{display:block;margin-left:.12em}
 .tvf-gm .tv-av{width:1.9em;height:1.9em}
 .tvf-fish{flex:none;font-style:normal;font-weight:800;display:inline-flex;align-items:center;gap:.2em;color:var(--a2)}
-.tvf-fish svg{width:1.2em;height:1.2em}
+.tvf-fi{width:1.2em;height:1.2em}
 
 /* ================= ADEDONHA: palco com a lista (votação uma resposta por vez) =================
    Toda classe começa com adx-. O cartão é o vtc-card de sempre (serve também ao Telão); aqui só muda o que é dele no palco. */
