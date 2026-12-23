@@ -274,6 +274,8 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de senhas simples, compostas e expressões na partida. O modo passou a dizer “senha”, e não “palavra”, em todos os textos (pedido do dono). A fonte "Dicionário",
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
+12. **Feito, falta publicar e conferir no aparelho.** Carta na Testa: o placar às vezes ficava na horizontal quando a vez acabava (relato do dono).
+    Agora a tela fica em pé assim que a vez acaba, mesmo com o celular de lado ou na mesa. `tests/ss-fim.js` confere (DEITADO).
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 

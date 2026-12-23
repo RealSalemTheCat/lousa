@@ -11687,7 +11687,7 @@ function ssPlaySync(){
       ssStg.loud = kind === 'head' || kind === 'ctl'; ssStg.cue = kind === 'watch' && NET.role === 'host'; }
     if (kind === 'head') ssGestOn(el); else ssGestOff();
     el.animate([{opacity:0}, {opacity:1}], {duration:260});
-    if (kind === 'head') ssFull(true);
+    if (kind === 'head') ssFull(true); else if (MV.ssFs) ssFull(false);   // a vez seguinte pode ser de outro aparelho
   }
   ssPlayTick();
   if (!ssRaf) ssRaf = requestAnimationFrame(ssLoop);
@@ -11791,22 +11791,39 @@ function ssTilt(e){ const land = Math.abs((screen.orientation && screen.orientat
   const a = Math.max(-80, Math.min(80, v - ssTiltBase)), S0 = G.cfg.sens;
   if (ssArmed && Math.abs(a) >= S0){ ssArmed = false; ssMark(a > 0 ? 'o' : 's'); } else if (!ssArmed && Math.abs(a) < S0 * .4) ssArmed = true; }
 /* tela cheia e celular deitado (Android). No iPhone as páginas não podem: a dica "Deite o celular" cobre o caso */
-let ssFsP = null;   // um pedido por vez: dois seguidos gastam o mesmo toque e o segundo é recusado
-const ssFull = on => ssFsP || (ssFsP = ssFullGo(on).finally(() => { ssFsP = null; }));
+let ssFsP = null, ssFsWant = false, ssFsMine = false, ssUpOff = null;   // um pedido por vez: dois seguidos gastam o mesmo toque e o segundo é recusado
+/* o último pedido sempre vale: se a vez acaba com a entrada ainda em andamento, a saída vem logo atrás (antes ela se perdia e o placar ficava deitado) */
+function ssFull(on){ ssFsWant = !!on; if (ssFsP) return ssFsP;
+  return ssFsP = (async () => { let w; do { w = ssFsWant; await ssFullGo(w); } while (w !== ssFsWant); })().finally(() => { ssFsP = null; }); }
+const ssFsLock = k => Promise.race([screen.orientation.lock(k), new Promise((_, no) => setTimeout(no, 1200))]);   // em alguns aparelhos a trava nunca responde
 async function ssFullGo(on){
+  if (ssUpOff) ssUpOff();
   try{
     if (on){ MV.ssFs = true;   // antes do pedido: a trava em pé da lousa (setOrientation) não pode entrar no meio
-      if (!document.fullscreenElement){ if (!document.documentElement.requestFullscreen) return; await document.documentElement.requestFullscreen({navigationUI:'hide'}); }
-      await screen.orientation.lock('landscape'); }
-    else { const mine = MV.ssFs; MV.ssFs = false; if (document.fullscreenElement && mine){ try{ screen.orientation.unlock(); }catch(_){} await document.exitFullscreen(); } }
+      if (!document.fullscreenElement){ if (!document.documentElement.requestFullscreen) return; await document.documentElement.requestFullscreen({navigationUI:'hide'}); ssFsMine = true; }
+      if (ssFsWant) await ssFsLock('landscape'); }
+    else { const was = MV.ssFs; MV.ssFs = false; if (!document.fullscreenElement || !was) return;
+      // só soltar a trava não basta: com o celular ainda de lado, ou deitado na mesa, o sensor mantém a tela na horizontal. Primeiro a tela fica em pé
+      try{ await ssFsLock('portrait'); }catch(_){}
+      if (!ssFsWant) ssUpWait(); }
   }catch(_){ if (on && !document.fullscreenElement) MV.ssFs = false; }
+}
+/* a trava em pé só existe em tela cheia: o app sai dela quando o celular também está em pé na mão (0,7 s seguidos). Sem sensor, sai logo */
+function ssUpWait(){
+  let t0 = 0, seen = false; const off = () => { removeEventListener('deviceorientation', on); clearTimeout(tm); ssUpOff = null; };
+  const out = () => { off(); if (!ssFsMine){ setOrientation('portrait'); return; }   // a tela cheia já era da pessoa: fica
+    ssFsMine = false; try{ screen.orientation.unlock(); }catch(_){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  const on = e => { if (e.beta == null || e.gamma == null) return; seen = true; const b = e.beta * Math.PI / 180, up = Math.sin(b), side = Math.abs(Math.cos(b) * Math.sin(e.gamma * Math.PI / 180));
+    if (up < .5 || side > up * .5){ t0 = 0; return; } if (!t0) t0 = Date.now(); else if (Date.now() - t0 >= 700) out(); };
+  const tm = setTimeout(() => { if (!seen) out(); }, 2000);
+  ssUpOff = off; addEventListener('deviceorientation', on);
 }
 /* entrar sozinho: o navegador só deixa logo depois de um toque (o Chrome também aceita ao girar o aparelho). Por isso
    o app tenta ao girar e no primeiro toque em qualquer lugar da tela da testa. Quem saiu de propósito fica fora nesta vez */
 const ssFullAuto = () => { if (ssPlayEl && ssPlayEl.classList.contains('ss-k-head') && G && G.tn && !document.fullscreenElement && MV.ssFsNo !== G.tn.id) ssFull(true); };
 if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => { if (devLandscape()) ssFullAuto(); });
 document.addEventListener('click', e => { if (e.target.closest('#ssPlay') && !e.target.closest('button')) ssFullAuto(); });
-document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement || !ssPlayEl || !G || !G.tn || !MV.ssFs) return; MV.ssFs = false; MV.ssFsNo = G.tn.id; });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement){ ssFsMine = false; if (ssUpOff) ssUpOff(); } if (document.fullscreenElement || !ssPlayEl || !G || !G.tn || !MV.ssFs) return; MV.ssFs = false; MV.ssFsNo = G.tn.id; });
 document.addEventListener('click', e => {
   const t = e.target.closest('#ssPlay [data-ssk], #ssPlay [data-ss], #ssPlay [data-ssgo]'); if (!t || t.disabled) return;
   if (t.dataset.ssgo){ ssMark(String.fromCharCode(65 + +t.dataset.ssgo)); return; }
