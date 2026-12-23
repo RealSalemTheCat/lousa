@@ -169,6 +169,12 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 13. **Efeitos em sequência com `fill:'both'`** (v151): a segunda animação do mesmo elemento já vale antes de começar e apaga a primeira. A de entrada usa `backwards`; as seguintes, `forwards`.
 14. **Variável registrada**: `--fa` é um ângulo (`@property`); usar o mesmo nome para tamanho invalida a regra. Variável nova leva o prefixo do componente.
 
+## Teclado do iPhone
+
+- No iPhone o teclado cobre a página (`innerHeight` não muda, só o `visualViewport`); no Android a página encolhe. Janela nova presa à tela com campo de texto: use `--vvt` e `--vvb` (o que está escondido em cima e embaixo; 0 fora do iPhone) no lugar de `top:0`/`bottom:0`, e desconte os dois da altura máxima.
+- Arraste que começa onde nada rola move a página inteira, mesmo com `overflow:hidden`. Quem segura é o `touchmove` do bloco `KBP`, só com o teclado aberto; arrastar título ou rodapé de um jogo rola o `.mb` dele.
+- `.mode.kb-on` = teclado aberto em qualquer jogo; `.mode.kb-min` = título e rodapé encolhidos, só quando a altura visível fica abaixo de `KB_LOW` (405 px): em tela folgada nada muda de tamanho, a pedido do dono. O Conexões usa `.kbo`. Tela nova com campo: confira com `node tests/iphone.js`.
+
 ## Telão (v104)
 
 - **Cena nunca contém filho absoluto**: o `tvFit` mede só os filhos no fluxo e centraliza o bloco. Selo no canto, balão e rodapé ficam **fora** de `.tv-sc` (ex.: `#tvLink`, `.tv-dock`). Um `position:absolute` dentro da cena já deslocou tudo 150 px para a esquerda.
@@ -237,6 +243,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `con-pontos.js`: moedas e pontos do Conexões inteiros, com 2 e 10 na fila (`FOTOS=1` grava quadros).
   - `transitions.js`, `layers.js`: transições da lousa e texto duplicado nos temas.
   - `teclado.js`: teclado de mentira (o `visualViewport` encolhe como no Android) na escrita do Conexões; falha com ESPACO (vão acima do teclado), SALTO (algo anda quase tudo num quadro só quando o teclado abre ou fecha; `cxKbMove` faz a passagem), LISTA (teclado fechado: o par empurra a lista ou não usa a sobra), CORTA (conceito cortado ou fora do lugar) e SALA; serve para qualquer tela com campo de texto.
+  - `iphone.js`: teclado do iPhone de mentira em toda tela com campo de texto; falha com APERTO, ESCONDE, PAGINA, ROLA, PUXA e VOLTA. Tela nova com campo entra nele.
   - `tv.js all`: Telão com todos os jogos.
   - `tv-sizes.js [all|tela]`: Telão em formatos de tela (sem argumento: TV 1080p, o notebook do print e tablet em pé; `all`: 10 formatos, ~20 min) com 11 jogadores; falha se algo sai da tela ou fica fora do centro. `N=14 node tests/tv-sizes.js all` testa mesa maior.
   - `tv-sync.js`: TV perde mensagem e se corrige; `tv-baloes.js`: balões de atividade e modo esconder andamento.

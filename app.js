@@ -2487,7 +2487,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 176')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 177')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4838,7 +4838,7 @@ function cxFitWatch(){
   cxRO.observe($('#cxOne')); cxFit();
 }
 function cxFit(){
-  const card = $('#cxCard'), one = $('#cxOne'); if (!card || !one) return;
+  const card = $('#cxCard'), one = $('#cxOne'); if (!card || !one || !G || G.mode !== 'con') return;
   const kbo = modeEl.classList.contains('kbo'), hand = card.classList.contains('hand');
   // aperto (teclado aberto em celular baixo): 1 = margens e campo menores, aviso numa linha; 2 = sai também a fileira de pontinhos
   let A = 0, R = 0;
@@ -5414,7 +5414,8 @@ function fieldInView(i, box){
 }
 function focusField(nx, box){ fieldInView(nx, box); try{ nx.focus({preventScroll:true}); }catch(_){ nx.focus(); } }
 // toque direto num campo ou setas do teclado do iPhone: confere de novo quando o teclado terminou de subir
-function fieldSettle(i, box){ setTimeout(() => { if (document.activeElement === i) fieldInView(i, box); }, 380); }
+// (se a pessoa já está rolando a lista, a rolagem dela vale mais)
+function fieldSettle(i, box){ const t = performance.now(); setTimeout(() => { if (document.activeElement === i && KBP.at < t) fieldInView(i, box); }, 380); }
 // trocar de par no "um por vez" (setas, bolinhas, grade) não tira o foco do campo: o teclado continua aberto
 modeEl.addEventListener('mousedown', e => { if (G && G.mode === 'con' && e.target.closest('.cxnb,#cxDots button,#cxMini button') && document.activeElement && document.activeElement.id === 'cxIn') e.preventDefault(); });
 modeEl.addEventListener('input', e => {
@@ -5622,7 +5623,7 @@ modeEl.addEventListener('click', e => {
   toast(`${n.length ? n.join(', ') + ' e ' + last : last} ${ids.length > 1 ? 'já terminaram' : 'já terminou'}`);
 });
 function mHead(title, sub){
-  return `<div class="mh"><div class="mt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>
+  return `<div class="mh"><div class="mt"><b class="mt-t">${title}</b>${sub ? `<span class="mt-s">${sub}</span>` : ''}</div>
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
 /* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
@@ -5794,7 +5795,7 @@ function stopHTML(){
         if (more) setTimeout(() => act({t:'ans', a: MV.ans}), 0); } }
     return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
-      <div class="mf mfs"><span class="mfill"><span id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
+      <div class="mf mfs"><span class="mfill"><span class="mfill-n" id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
   }
   if (G.phase === 'review'){
@@ -13169,8 +13170,13 @@ function kbWatch(){
 let vvRaf = 0, vvLast = '';
 function fitVV(){ if (vvRaf) return; vvRaf = requestAnimationFrame(() => { vvRaf = 0; fitVVNow(); }); }
 function fitVVNow(){
-  kbWatch(); fullH(); if (!vv || presenting) return;
-  const h = Math.round(vv.height), t = Math.round(vv.offsetTop), mOn = typeof modeEl !== 'undefined' && !modeEl.hidden;
+  kbWatch(); const full = fullH(); if (!vv || presenting) return;
+  // página ampliada (o iPhone amplia mesmo com o zoom desligado) não é teclado: a conta desfaz a ampliação
+  const z = vv.scale || 1, zoom = z > 1.02;
+  let h = Math.round(vv.height * z), t = zoom ? 0 : Math.round(vv.offsetTop);
+  // no iPhone (iOS 26), depois de fechar o teclado a altura visível pode ficar uns 24 px menor: sem campo aberto, vale a tela
+  if (IOS && !kbField() && innerHeight - t - h > 0 && innerHeight - t - h < 60) h = innerHeight - t;
+  kbSpace(h, t); const mOn = typeof modeEl !== 'undefined' && !modeEl.hidden;
   const sig = h + ',' + t + ',' + mOn; if (sig === vvLast) return; vvLast = sig;
   // com um modo aberto, a altura do quadro não muda (mudar faria a lousa ser redesenhada a cada tecla); só a tela do modo acompanha
   if (!mOn || !app.style.height) app.style.height = h + 'px';
@@ -13178,9 +13184,57 @@ function fitVVNow(){
   // as telas dos modos acompanham a parte visível (acima do teclado): no iPhone a página não fica "presa" lá embaixo
   const fit = () => { if (mOn){ modeEl.style.top = (t + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, h - 58) + 'px'; }
     // teclado aberto: telas que se ajustam (Conexões, um por vez) escondem o que não cabe
-    if (typeof modeEl !== 'undefined') modeEl.classList.toggle('kbo', !!(mOn && h < fullH() * .8)); };
-  if (mOn && G && G.mode === 'con') cxKbMove(fit); else if (mOn && G && G.mode === 'senha' && G.phase === 'bag') ssKbMove(fit); else fit();
+    if (typeof modeEl !== 'undefined'){
+      const k = !!(mOn && h < full * .8); modeEl.classList.toggle('kbo', k); modeEl.classList.toggle('kb-on', k);
+      // falta espaço: na escrita da Adedonha sobrariam menos de 2,5 campos à vista entre o título e o rodapé de tamanho normal
+      modeEl.classList.toggle('kb-min', k && h < KB_LOW && !!G && G.mode !== 'con'); } };
+  const own = G && (G.mode === 'con' || G.mode === 'senha' && G.phase === 'bag');   // telas com ajuste próprio
+  if (mOn && G && G.mode === 'con') cxKbMove(fit); else if (mOn && own) ssKbMove(fit); else fit();
+  // o espaço mudou com um campo aberto: ele continua à vista
+  const a = document.activeElement;
+  if (mOn && a && a.matches('input,textarea') && modeEl.contains(a) && !own && performance.now() - KBP.at > 600) fieldInView(a, '.ans');
 }
+/* teclado por cima da página (iPhone): a página continua do tamanho da tela e só a parte visível diminui. As janelas presas
+   à tela usam --vvt e --vvb (o que está escondido em cima e embaixo). No Android a página encolhe e os dois ficam em 0 */
+const KB_LOW = 405;   // altura visível, em px, abaixo da qual o título e o rodapé encolhem
+const kbField = () => { const a = document.activeElement; return !!a && (a.isContentEditable || a.matches('textarea,input:not([type=range]):not([type=color])')); };
+let kbCover = 0;
+function kbSpace(h, t){
+  const b = Math.max(0, Math.round(innerHeight - t - h)), on = kbField() && t + b > 100; kbCover = on ? t + b : 0;
+  const st = document.documentElement.style, set = (k, v) => { if (st.getPropertyValue(k) !== v) v ? st.setProperty(k, v) : st.removeProperty(k); };
+  set('--vvt', on ? t + 'px' : ''); set('--vvb', on ? b + 'px' : '');
+}
+/* rolagem com o teclado aberto no iPhone: um arraste que começa onde nada rola (título, rodapé, lista curta) ou numa lista
+   já no fim move a PÁGINA inteira, mesmo com overflow:hidden, e a lista parece travada. Aqui a página não sai do lugar,
+   e arrastar o título ou o rodapé de um jogo rola a lista dele */
+const KBP = {at: 0, d: null};
+const kbRola = (e, dy) => { for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement){
+  if (p.scrollHeight - p.clientHeight < 2 || !/auto|scroll/.test(getComputedStyle(p).overflowY)) continue;
+  if (dy > 0 ? p.scrollTop > 0 : p.scrollTop < p.scrollHeight - p.clientHeight - 1) return p; } return null; };
+document.addEventListener('touchstart', e => {
+  KBP.d = null; if (e.touches.length !== 1 || !kbCover) return;
+  const t = e.target; if (!t.closest || t.closest('.txt,input[type=range],canvas,.pg-it')) return;
+  KBP.d = {x: e.touches[0].clientX, y: e.touches[0].clientY, t, m: '', v: 0, n: performance.now()};
+}, {passive:true, capture:true});
+document.addEventListener('touchmove', e => {
+  const d = KBP.d; if (!d) return; if (e.touches.length !== 1 || PG.d){ KBP.d = null; return; }
+  const x = e.touches[0].clientX, y = e.touches[0].clientY, dy = y - d.y, now = performance.now();
+  if (!d.m){
+    if (Math.abs(x - d.x) > Math.abs(dy)){ KBP.d = null; return; } if (!dy) return;
+    KBP.at = now;
+    if (kbRola(d.t, dy)){ d.m = 'nav'; return; }
+    // dentro de uma lista que já está na ponta não há o que rolar; fora dela, quem rola é a lista do jogo
+    const mb = modeEl.contains(d.t) && !d.t.closest('.mb') && modeEl.querySelector('.mb'); d.m = mb ? 'app' : 'para'; d.sc = mb;
+  }
+  if (d.m === 'nav'){ KBP.at = now; return; }
+  if (e.cancelable) e.preventDefault();
+  if (d.m === 'app'){ KBP.at = now; d.sc.scrollTop -= dy; d.v = .7 * d.v - .3 * dy / Math.max(1, now - d.n); d.n = now; d.y = y; }
+}, {passive:false, capture:true});
+document.addEventListener('touchend', () => {
+  const d = KBP.d; KBP.d = null; if (!d || d.m !== 'app' || performance.now() - d.n > 80) return;
+  let a = performance.now(), v = d.v; const f = n => { const dt = Math.min(40, n - a); a = n; d.sc.scrollTop += v * dt; v *= Math.pow(.996, dt); if (Math.abs(v) > .03 && !KBP.d) requestAnimationFrame(f); }; requestAnimationFrame(f);
+}, {passive:true, capture:true});
+document.addEventListener('touchcancel', () => { KBP.d = null; }, {passive:true, capture:true});
 // o teclado pode fechar enquanto a apresentação ou um modo está na frente: reajusta a altura quando voltar
 const refitVV = () => { [60, 350, 800].forEach(ms => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body){ const se = document.scrollingElement; if (se && se.scrollTop) se.scrollTop = 0; } fitVV(); }, ms)); };
 document.addEventListener('focusout', refitVV);
