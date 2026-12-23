@@ -53,7 +53,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
             // peças da arte (não as caixas dela) sobre texto ou botão
             const ov = (a, z) => Math.max(0, Math.min(a.right, z.right) - Math.max(a.left, z.left) - 2) * Math.max(0, Math.min(a.bottom, z.bottom) - Math.max(a.top, z.top) - 3);
             const range = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
-            for (const p of c.querySelectorAll('.gc-let, .gc-stp, .gc-die, .gc-sc, .gc-br, .gc-fish, .gc-nb')) for (const z of c.querySelectorAll('.gc-n, .gc-t, .gc-s, .gc-b')) o.now += Math.round(ov(R(p), range(z)));
+            for (const p of c.querySelectorAll('.gc-let, .gc-stp, .gc-die, .gc-sf, .gc-br, .gc-fish, .gc-nb')) for (const z of c.querySelectorAll('.gc-n, .gc-t, .gc-s, .gc-b')) o.now += Math.round(ov(R(p), range(z)));
             o.faixa = c.matches('.gc-odd > :last-child'); out.cards.push(o); }
           return out; })()`));
         const gh = m.cards.filter(c => !c.k.startsWith('alto') && !c.faixa).map(c => c.h);

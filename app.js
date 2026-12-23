@@ -9784,20 +9784,23 @@ const GC_BG = {
   senha: Array.from({length: 28}, (_, i) => `<circle cx="${14 + i % 7 * 29}" cy="${14 + Math.floor(i / 7) * 36}" r="5"/>`).join(''),
   free: '<path d="M-5 40H205M-5 80H205M-5 120H205"/>'};
 const gcBg = k => `<svg class="gc-bg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${GC_BG[k] || GC_BG.free}</svg>`;
-/* Rabisco: os cadernos do jogo, folha clara com a lombada na cor de cada um; o da frente está sendo desenhado */
+/* Rabisco: os cadernos do jogo, folha clara com a lombada na cor de cada um. Atrás, um palpite; na frente, o desenho.
+   A folha .gc-pg é o palpite escrito que vira e dá lugar ao desenho (só aparece durante o gesto) */
 function gcNbs(){
-  const nb = (n, cor, t) => `<g transform="${t}"><g class="gc-nb gc-nb${n}"><rect class="gc-nbz" x="36.5" y="16" width="62" height="58" rx="7"/><rect x="35" y="13" width="62" height="58" rx="7" fill="#fbfaf5"/><path d="M42 13h5v58h-5a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7z" fill="${cor}"/></g></g>`;
-  return `<i class="gc-nbs"><svg class="gc-nbv" viewBox="0 0 132 84" aria-hidden="true">${nb(1, rsNbC(3), 'rotate(-22 66 100) translate(-9 2)')}${nb(2, rsNbC(2), 'rotate(-9 66 100) translate(-5 1)')}${nb(3, rsNbC(0), 'rotate(5 66 100) translate(3 0)')}
-    <g transform="rotate(5 66 100) translate(3 0)"><path class="gc-dr gc-ink" pathLength="1" d="M56 58v-6h-3c1-17 26-19 28-1 1-10 12-9 11-2-1 4-7 4-11 4h-4v6m0-6H56"/>
-    <g class="gc-pn"><path d="M91 66l3-9 14-17 6 5-14 17z" fill="#ffc53d"/><path d="M91 66l3-9 6 5z" fill="#fff3d6"/></g></g></svg></i>`;
+  const nb = (n, cor, t, h = '') => `<g transform="${t}"><g class="gc-nb gc-nb${n}"><rect class="gc-nbz" x="36.5" y="16" width="62" height="58" rx="7"/><rect class="gc-nbp" x="35" y="13" width="62" height="58" rx="7"/>${h}<path d="M42 13h5v58h-5a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7z" fill="${cor}"/></g></g>`;
+  return `<i class="gc-nbs"><svg class="gc-nbv" viewBox="-8 0 148 84" aria-hidden="true">${nb(1, rsNbC(3), 'rotate(-3 66 100) translate(-3 -7)')}${nb(2, rsNbC(2), 'rotate(-13 66 100) translate(-23 3)', '<text class="gc-qm" x="64" y="54">?</text>')}${nb(3, rsNbC(0), 'rotate(6 66 100) translate(16 1)',
+    '<path class="gc-dr gc-ink" pathLength="1" d="M56 58v-6h-3c1-17 26-19 28-1 1-10 12-9 11-2-1 4-7 4-11 4h-4v6m0-6H56"/><g class="gc-pg"><path class="gc-nbp" d="M46 13h44a7 7 0 0 1 7 7v44a7 7 0 0 1-7 7H46z"/><path class="gc-ln" d="M53 53H91"/><text class="gc-gs" x="72" y="48">jabuti?</text><rect class="gc-gz" x="49" y="34" width="46" height="18"/></g>')}
+    <g transform="rotate(6 66 100) translate(16 1)"><g class="gc-pn"><path d="M91 66l3-9 14-17 6 5-14 17z" fill="#ffc53d"/><path d="M91 66l3-9 6 5z" fill="#fff3d6"/></g></g></svg></i>`;
 }
+/* Super Senha: três cartas de duas faces; .gc-sb é a face de trás, que aparece quando a carta vira */
+const gcSc = (n, r, f, bk, t) => `<i class="gc-sc" style="--r:${r}deg"><i class="gc-sf gc-sf${n}">${f}</i><i class="gc-sf gc-sb gc-sf${bk}">${t}</i></i>`;
 function gcArt(k){
   const w = (c, h) => `<span class="gc-a gc-a-${k} ${c || ''}">${h}</span>`;
   if (k === 'stop') return w('', ['A', 'D', 'Z'].map((L, i) => `<i class="gc-let" style="--r:${[-9, 4, 9][i]}deg">${L}</i>`).join('') + '<i class="gc-stp" style="--r:-6deg">STOP</i>');
   if (k === 'fluxo') return w('', [[-38, 4], [-14, 22], [-12, -16], [14, 2, 1], [42, -8]].map(([x, y, q]) => `<i class="gc-fish ${q ? 'gc-rev' : ''}" style="--x:${x}px;--y:${y}px">${svg(FISH, 1.7, 'gc-fv')}</i>`).join(''));
   if (k === 'con') return w('', [0, 1, 2, 3, 4].map(i => `<i class="gc-die" style="--c:${['#ff6b7d', '#ffc53d', '#efe9dd', '#3fd3c6', '#d9c2ff'][i]};--r:${[-12, 7, -4, 10, -8][i]}deg">${cxIcon(CX_COL[i].d[0][(i * 2 + 1) % 6][0])}</i>`).join(''));
   if (k === 'rabisco') return w('', gcNbs());
-  if (k === 'senha') return w('', `<i class="gc-sc gc-sc1" style="--r:-11deg">?</i><i class="gc-sc gc-sc2" style="--r:2deg">senha</i><i class="gc-sc gc-sc3" style="--r:12deg">${svg(SS_I.bag, 2, 'gc-sv')}</i>`);
+  if (k === 'senha') return w('', gcSc(1, -11, '?', 2, 'girafa') + gcSc(2, 2, 'senha', 1, '?') + gcSc(3, 12, svg(SS_I.bag, 2, 'gc-sv'), 4, 'fofoca'));
   return w('', `<i class="gc-br" style="--r:-5deg">${svg('<path class="gc-dr" pathLength="1" d="M4 17c2-7 4-9 6-6s2 5 4 2 3-6 6-5"/>', 2.4, 'gc-bv')}</i>`);
 }
 // em que pé está a partida, numa linha
@@ -9834,11 +9837,27 @@ const GC_ACT = {
   stop: q => { q('.gc-let').forEach((e, i) => gcKf(e, GC_HOP, 620, i * 130)); gcKf(q('.gc-stp')[0], [{scale: 1, rotate: '0deg'}, {scale: 1.25, rotate: '-5deg', offset: .35}, {scale: .92, rotate: '2deg', offset: .6}, {scale: 1.04, rotate: '0deg', offset: .8}, {scale: 1, rotate: '0deg'}], 700, 520); },
   fluxo: q => q('.gc-fish').forEach((e, i) => { const v = e.classList.contains('gc-rev'), s = v ? 1 : -1; gcKf(e, [{translate: '0 0'}, {translate: `${s * 5}px ${i % 2 ? 4 : -3}px`, offset: .3}, {translate: `${v ? 7 : -12}px ${v ? 7 : i % 2 ? -3 : 3}px`, offset: .6}, {translate: '0 0'}], 2300, i * 90); }),
   con: q => q('.gc-die').forEach((e, i) => gcKf(e, [{translate: '0 0', rotate: '0deg'}, {translate: '0 -10px', rotate: '190deg', offset: .45}, {translate: '0 0', rotate: '372deg', offset: .8}, {translate: '0 0', rotate: '360deg'}], 820, i * 110)),
-  rabisco: q => { const d = q('.gc-dr')[0]; if (!d) return; const n = d.getTotalLength(), pts = Array.from({length: 25}, (_, i) => d.getPointAtLength(n * i / 24));
-    gcKf(d, GC_DRAW, 1900);
-    gcKf(q('.gc-pn')[0], [...pts.map((p, i) => ({transform: `translate(${(p.x - 91).toFixed(1)}px,${(p.y - 66).toFixed(1)}px)`, offset: i / 24 * .85, easing: 'linear'})), {transform: 'none', offset: 1}], 2235);
-    [1, 2].forEach(k => gcKf(q('.gc-nb' + k)[0], [{rotate: '0deg'}, {rotate: '-4deg', offset: .5}, {rotate: '0deg'}], 1100, 1500 + k * 80)); },
-  senha: q => q('.gc-sc').forEach((e, i) => gcKf(e, [{scale: '1 1', translate: '0 0'}, {scale: '0 1.04', translate: '0 -5px', offset: .4}, {scale: '1.06 1', translate: '0 -2px', offset: .78}, {scale: '1 1', translate: '0 0'}], 720, i * 200)),
+  // a folha do palpite cobre o desenho, o lápis escreve, a folha vira e o lápis desenha o que leu
+  rabisco: q => { const d = q('.gc-dr')[0]; if (!d) return; const T = 3400, n = d.getTotalLength(), at = ms => ms / T, L = {easing: 'linear'};
+    const mv = (x, y, ms) => ({transform: `translate(${(x - 91).toFixed(1)}px,${(y - 66).toFixed(1)}px)`, offset: at(ms), ...L});
+    gcKf(q('.gc-pg')[0], [{opacity: 1, scale: '.02 1', offset: 0}, {opacity: 1, scale: '1 1', offset: at(300)}, {opacity: 1, scale: '1 1', offset: at(1500), easing: 'cubic-bezier(.5,0,.8,.5)'}, {opacity: 1, scale: '.02 1', offset: at(1800)}, {opacity: 0, scale: '.02 1', offset: 1}], T);
+    // o palpite aparece debaixo de um pedaço de papel que encolhe (recortar o texto fazia a capa piscar)
+    gcKf(q('.gc-gz')[0], [[1, 0], [1, 420], [.01, 1020], [.01, T]].map(([x, ms]) => ({scale: `${x} 1`, offset: at(ms), ...L})), T);
+    // o desenho antigo some debaixo da folha e é refeito depois que ela vira
+    gcKf(d, [[1, 0], [1, 299], [0, 300], [0, 1900], [1, 3150], [1, T]].map(([v, ms]) => ({strokeDasharray: '1 2', strokeDashoffset: 1 - v, offset: at(ms), ...L})), T);
+    const wr = Array.from({length: 9}, (_, i) => mv(53 + i * 4.7, i % 2 ? 41 : 49, 420 + i * 75));
+    const dr = Array.from({length: 25}, (_, i) => { const p = d.getPointAtLength(n * i / 24); return mv(p.x, p.y, 1900 + i * 52); });
+    gcKf(q('.gc-pn')[0], [{transform: 'none', offset: 0}, ...wr, mv(97, 62, 1300), mv(97, 62, 1500), ...dr, {transform: 'none', offset: 1}], T);
+    gcKf(q('.gc-nb2')[0], [{rotate: '0deg'}, {rotate: '-5deg', offset: .5}, {rotate: '0deg'}], 900, 1400); },
+  // vira em duas metades e troca a face quando a carta está de lado; depois de um respiro, volta
+  senha: q => { const D = 2900, F = 460, P = 'perspective(260px)';
+    q('.gc-sc').forEach((e, i) => { const t = 40 + i * 190, back = 1750 + i * 190, [a, b] = e.children, o = ms => ms / D;
+      const turn = (s, m) => [[0, 0], [s, 0], [s + F / 2, 90 * m], [s + F / 2 + 1, -90 * m], [s + F, 0]];
+      const k = [...turn(t, 1), ...turn(back, -1).slice(1), [D, 0]];
+      const rot = k.map(([ms, g], j) => ({transform: `${P} rotateY(${g}deg)`, offset: o(ms), easing: j % 4 === 1 ? 'cubic-bezier(.5,0,.9,.6)' : j % 4 === 3 ? 'cubic-bezier(.2,.8,.3,1.25)' : 'linear'}));
+      const see = v => [[0, v], [t + F / 2, v], [t + F / 2 + 1, 1 - v], [back + F / 2, 1 - v], [back + F / 2 + 1, v], [D, v]].map(([ms, x]) => ({opacity: x, offset: o(ms), easing: 'linear'}));
+      [a, b].forEach((f, j) => { gcKf(f, rot, D); gcKf(f, see(j ? 0 : 1), D); });
+      gcKf(e, [[0, 0], [t, 0], [t + F / 2, -9], [t + F, 0], [back, 0], [back + F / 2, -9], [back + F, 0], [D, 0]].map(([ms, y]) => ({translate: `0 ${y}px`, offset: o(ms)})), D); }); },
   free: q => gcKf(q('.gc-dr')[0], GC_DRAW, 1300)};
 function gcAct(c){ const k = c && (c.dataset.gck || c.dataset.mode), a = c && c.querySelector('.gc-a'); if (a && GC_ACT[k]) GC_ACT[k](s => [...a.querySelectorAll(s)]); }
 let gcT = 0, gcN = 0;
@@ -9846,8 +9865,9 @@ function gcBeat(){
   const gp = sheetBody.querySelector('.gpick'); clearTimeout(gcT);
   if (!gp || !document.body.classList.contains('settings') || calm()) return;   // folha fechada: para sozinho e recomeça ao abrir
   if (!document.hidden){ const l = gp.querySelectorAll('.gcard[data-mode]'); gcN++;
-    if (gcN % 2) gcAct(gp.querySelector('.gc-top')); else if (l.length) gcAct(l[(gcN / 2 - 1) % l.length]); }
-  gcT = setTimeout(gcBeat, 1700);
+    // um gesto do alto, dois das capas: em uns 13 s todas já se mexeram
+    if (gcN % 3 === 1) gcAct(gp.querySelector('.gc-top')); else if (l.length) gcAct(l[(gcN - 2 - Math.floor((gcN - 1) / 3)) % l.length]); }
+  gcT = setTimeout(gcBeat, 1600);
 }
 /* ---------- Jogo › Rodada: tudo da rodada num lugar só, na ordem em que ela acontece ---------- */
 let foldT = false;

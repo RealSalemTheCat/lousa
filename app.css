@@ -2467,7 +2467,8 @@ body.settings[data-win=room][data-gtab=modos] .sheet-body{display:flex;flex-dire
 /* arte: um bloco centrado na caixa dela, ampliado por --gck */
 .gc-art{position:relative;display:block;min-height:0;pointer-events:none}
 .gc-a{position:absolute;left:50%;top:50%;width:max-content;height:58px;display:flex;align-items:center;justify-content:center;gap:7px;transform:translate(-50%,-50%) scale(var(--gck,1))}
-.gc-let,.gc-stp,.gc-die,.gc-sc,.gc-br{display:grid;place-items:center;flex:none;font-style:normal;transform:rotate(var(--r));box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.gc-let,.gc-stp,.gc-die,.gc-br{display:grid;place-items:center;flex:none;font-style:normal;transform:rotate(var(--r));box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.gc-sc{display:block;flex:none;transform:rotate(var(--r))}
 .gc-let{width:42px;height:48px;border-radius:10px;background:#fffaf0;color:#2a1015;font:800 27px 'Bricolage Grotesque',var(--uif)}
 .gc-stp{height:34px;padding:0 9px;border-radius:9px;background:#16070b;color:#fff;font:800 15px 'Bricolage Grotesque',var(--uif);letter-spacing:.05em;border:2px solid #fff}
 .gc-a-fluxo{width:128px}
@@ -2477,16 +2478,26 @@ body.settings[data-win=room][data-gtab=modos] .sheet-body{display:flex;flex-dire
 .gc-a-con{gap:4px}
 .gc-die{width:40px;height:40px;border-radius:11px;background:var(--c);color:rgba(0,0,0,.75);margin-top:-14px;padding:8px}
 .gc-die:nth-child(even){margin-top:22px}
-.gc-nbs{display:block;width:132px;height:84px;flex:none}
-.gc-nbv{display:block;width:132px;height:84px;overflow:visible}
+/* camada própria: sem ela, desenhar o traço repinta a capa inteira, que podia piscar */
+.gc-nbs{display:block;will-change:transform;width:148px;height:84px;flex:none}
+.gc-nbv{display:block;width:148px;height:84px;overflow:visible}
 .gc-nb{transform-box:fill-box;transform-origin:50% 100%}
 .gc-nbz{fill:#15131f;opacity:.28}
+.gc-nbp{fill:#fbfaf5}
+.gc-qm{font:800 30px 'Bricolage Grotesque',var(--uif);text-anchor:middle;fill:#5558ee}
+.gc-pg{opacity:0;transform-origin:46px 42px}
+.gc-gs{font:800 12.5px 'Bricolage Grotesque',var(--uif);text-anchor:middle;fill:#1b1b1f}
+.gc-gz{fill:#fbfaf5;transform-origin:95px 42px}
+.gc-ln{fill:none;stroke:#c9c6bb;stroke-width:1.5;stroke-linecap:round}
 .gc-ink{fill:none;stroke:#2f7de1;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .gc-pn{transform-box:fill-box;transform-origin:0 100%;stroke:#1b1b1f;stroke-width:1.6;stroke-linejoin:round}
-.gc-sc{width:44px;height:56px;border-radius:9px}
-.gc-sc1{background:#7d3500;color:#fff;font:800 27px 'Bricolage Grotesque',var(--uif)}
-.gc-sc2{background:#fbfaf5;color:#1b1b1f;font:800 11px var(--uif);border-top:12px solid #3ddc84}
-.gc-sc3{background:#17151c;color:#c9b8ff}
+.gc-sc{position:relative;width:44px;height:56px}
+.gc-sf{position:absolute;inset:0;display:grid;place-items:center;border-radius:9px;font-style:normal;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.gc-sb{opacity:0}
+.gc-sf1{background:#7d3500;color:#fff;font:800 27px 'Bricolage Grotesque',var(--uif)}
+.gc-sf2{background:#fbfaf5;color:#1b1b1f;font:800 11px var(--uif);border-top:12px solid #3ddc84}
+.gc-sf3,.gc-sf4{background:#17151c;color:#c9b8ff}
+.gc-sf4{font:800 11px var(--uif)}
 .gc-sv{width:26px;height:26px}
 .gc-br{width:64px;height:48px;border-radius:9px;background:#1c1e22;color:#fff;border:3px solid #f3e6c8}
 .gc-bv{width:34px;height:34px}
@@ -2509,13 +2520,14 @@ body.settings[data-win=room][data-gtab=modos] .sheet-body{display:flex;flex-dire
 .gc-row .gc-a-stop,.gc-row .gc-a-con{flex-wrap:wrap;width:150px;height:auto;gap:8px}
 .gc-row .gc-die{margin-top:0}
 .gc-row > .gc-art > .gc-a-stop,.gc-row > .gc-art > .gc-a-con{--gck:.78}
+.gc-row > .gc-art > .gc-a-rabisco{--gck:.8}
 /* capas: as linhas dividem a altura que sobra; sobrando uma, ela ocupa a linha inteira, deitada */
 .gc-sh{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--l),minmax(var(--gcm,104px),1fr));gap:10px;max-height:calc(var(--l) * 190px)}
 .gc-odd{grid-template-rows:repeat(var(--l),minmax(var(--gcm,104px),1fr)) 80px;max-height:calc(var(--l) * 190px + 90px)}
 .gcard{display:grid;grid-template-rows:minmax(0,1fr) auto;padding:7px 12px 10px;border-radius:20px;text-align:left;container-type:size;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 22px -16px var(--gc2);transition:transform .2s var(--ease)}
 .gcard:disabled{opacity:1;filter:saturate(.55) brightness(.8)}
 .gcard .gc-n{font-size:clamp(13px,10.9cqw,20px);letter-spacing:-.01em;white-space:nowrap}
-.gcard .gc-a{--gck:.84}.gcard .gc-a-stop,.gcard .gc-a-con{--gck:.68}.gcard .gc-a-rabisco{--gck:.74}
+.gcard .gc-a{--gck:.84}.gcard .gc-a-stop,.gcard .gc-a-con{--gck:.68}.gcard .gc-a-rabisco{--gck:.82}
 .gc-t{display:block;margin-top:3px;font:600 13px/1.25 var(--uif)}
 .gc-p{display:flex;align-items:center;gap:5px;margin-top:4px;font:700 12.5px/1.15 var(--uif);white-space:nowrap}
 .gc-pi{width:14px;height:14px;flex:none}
@@ -2524,13 +2536,13 @@ body.settings[data-win=room][data-gtab=modos] .sheet-body{display:flex;flex-dire
 .gc-odd > .gcard:last-child .gc-tx{order:-1}
 .gc-odd > .gcard:last-child .gc-art{height:100%}
 .gc-odd > .gcard:last-child .gc-n{font-size:22px}
-@container (min-height:150px) and (min-width:165px){ .gcard .gc-a{--gck:.98} .gcard .gc-a-stop,.gcard .gc-a-con{--gck:.74} .gcard .gc-a-rabisco{--gck:.92} }
+@container (min-height:150px) and (min-width:165px){ .gcard .gc-a{--gck:.98} .gcard .gc-a-stop,.gcard .gc-a-con{--gck:.74} .gcard .gc-a-rabisco{--gck:.96} }
 @container (max-height:122px){ .gcard .gc-a{--gck:.7} .gcard .gc-a-stop,.gcard .gc-a-con{--gck:.6} .gcard .gc-a-rabisco{--gck:.62} }
 @container (max-height:106px){ .gcard .gc-a{--gck:.6} .gcard .gc-a-stop,.gcard .gc-a-con{--gck:.54} .gcard .gc-a-rabisco{--gck:.52} }
 /* fora da sala: a capa também explica o jogo */
 .gc-info > .gc-sh{--gcm:172px}
 .gc-info > .gc-odd{grid-template-rows:repeat(var(--l),minmax(var(--gcm),1fr)) 98px}
-.gc-info .gcard .gc-a{--gck:.84}.gc-info .gcard .gc-a-stop,.gc-info .gcard .gc-a-con{--gck:.68}.gc-info .gcard .gc-a-rabisco{--gck:.7}
+.gc-info .gcard .gc-a{--gck:.84}.gc-info .gcard .gc-a-stop,.gc-info .gcard .gc-a-con{--gck:.68}.gc-info .gcard .gc-a-rabisco{--gck:.76}
 .gc-info > .gc-odd > .gcard:last-child .gc-a{--gck:.9}
 @container (max-width:142px){ .gcard .gc-a-stop.gc-a,.gcard .gc-a-con.gc-a{--gck:.54} .gcard .gc-a-rabisco.gc-a{--gck:.5} .gcard .gc-pt{font-size:11.5px} }
 @media (max-width:340px){ .gc-top .gc-n{font-size:23px} .gc-top{--gca:108px} .gc-info > .gc-odd > .gcard:last-child{grid-template-columns:minmax(0,1fr) 34%} .gc-info > .gc-odd > .gcard:last-child .gc-a{--gck:.6} .gc-top .gc-s{font-size:13px} }
