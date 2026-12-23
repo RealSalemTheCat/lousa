@@ -310,6 +310,17 @@ cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar �
 mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
 em todos os jogos. Teste: `tests/con-repetida.js`.
 
+## 12. Jogo novo: impostor (proposta feita; espera o dono escolher o visual e as regras)
+
+Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que só sabe a categoria; dicas em voz alta e votação.
+
+1. **Feito.** Proposta em `mockups/impostor.html`: três visuais (máscara, holofote, dossiê), a partida tela por tela no celular e no Telão,
+   regras, pontos e regras prontas. Recomendado: máscara; a mesa decide a hora de votar, com limite de rodadas de dicas (até 3 com 3 a 5 pessoas, até 2 acima disso).
+2. Escolha do dono: visual, quem decide a hora de votar e nome (os nomes saem junto com a nova tela de escolha de jogos; "Impostor" é provisório).
+3. Implementar a versão com o Clássico completo: preparação, carta secreta, dicas, decisão, votação, revelação, última chance, placar, Telão, bots,
+   laboratório e testes. A palavra e o papel de cada um não podem ir em `G`, que chega igual a todos os aparelhos: vão só para o dono da carta.
+4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
