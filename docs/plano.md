@@ -109,8 +109,8 @@ tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido
 
 Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
 1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 publicada na v165:** placar, intervalo, aviso de rodada e cardume, no celular
-   e no Telão. **Parte 2:** a conferência (`grp`, `gp`, `ghd`, `glab`, `gmem`, `gpts`, `sc-judge`) e as tags soltas do palco da correnteza,
-   liberadas com a v164 (o gesto novo de juntar e mover já está na main).
+   e no Telão. **Parte 2 publicada na v171:** a conferência
+   (`flx-g`, `flx-p`, `flx-py`…) e o palco da correnteza, sem nome antigo e sem tag solta, menos o avatar da ficha (`.flx-chip .mav svg`, do app).
 2. Rabisco Sem Fio (`rs`, `tvrs-`). **Publicada na v165:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
    sem uso da primeira versão apagadas; a Adedonha não usa mais `.rs`. Defeito mantido de propósito: avatar da conferência dos pontos (`.rspr .mav`).
 3. Conexões (`cx`, `tvcx`, `tvx-`). **Publicada na v169:** cartas, dados, escrita, placar e Telão sem tag solta. Ficam para depois:
@@ -280,3 +280,5 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
   "Vezes anteriores" e "Correções desta partida".
 - Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
+- **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
+  app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
