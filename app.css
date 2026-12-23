@@ -2376,7 +2376,7 @@ body.settings[data-win=room][data-gtab=modos] .sheet-body{display:flex;flex-dire
 .gc-a-fluxo{width:128px}
 .gc-fish{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;color:#dff4ff;transform:translate(var(--x),var(--y))}
 .gc-rev{color:#ffc46b;transform:translate(var(--x),var(--y)) scaleX(-1)}
-.gc-fv{width:100%;height:100%;fill:color-mix(in srgb,currentColor 25%,transparent)}
+.gc-fv{width:100%;height:100%;fill:currentColor;fill-opacity:.25}
 .gc-a-con{gap:4px}
 .gc-die{width:40px;height:40px;border-radius:11px;background:var(--c);color:rgba(0,0,0,.75);margin-top:-14px;padding:8px}
 .gc-die:nth-child(even){margin-top:22px}
