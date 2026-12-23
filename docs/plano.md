@@ -323,7 +323,7 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
 1. **Feito.** Proposta em `mockups/impostor.html`: três visuais (máscara, holofote, dossiê), a partida tela por tela no celular e no Telão,
    regras, pontos e regras prontas. Recomendado: máscara; a mesa decide a hora de votar, com limite de rodadas de dicas (até 3 com 3 a 5 pessoas, até 2 acima disso).
 2. **Escolhido (dez/2026):** visual "máscara de baile"; a mesa decide a hora de votar, com limite de rodadas. O nome fica "Impostor".
-   Sons: **Suspense** (o Baile saiu, era estridente). `mockups/impostor-baile.html` está na quinta rodada, depois das críticas do dono (nada de cortina, caixas que crescem, linhas de voto,
+   Sons: **Suspense** (o Baile saiu, era estridente). `mockups/impostor-baile.html` está na sexta rodada (lugares fixos para a mesa dos lados e o meio livre para anel, relógio e pedidos de troca; botões com relevo em “A mesa decide”; nenhuma sobreposição nas telas paradas, medido de 4 a 20 pessoas), depois das críticas do dono (nada de cortina, caixas que crescem, linhas de voto,
    fita cortada nas pontas nem texto com contorno preto): nas dicas as luzes se apagam e só os olhos brilham, com o holofote em quem fala;
    "E agora?" são duas luzes no escuro, com um losango para cada voto que falta; na revelação, os suspeitos ficam no escuro e cada voto entra
    numa roda de fichas em volta deles; o contorno do tempo é uma faixa de losangos com broche numa ponta e máscara na outra, e o relógio fica no meio;
