@@ -58,6 +58,7 @@ TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
+run rodada.js
 run predefinicoes.js
 CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js

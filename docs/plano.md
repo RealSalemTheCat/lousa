@@ -324,7 +324,8 @@ Mockup aprovado: `mockups/tempo-telas.html`.
 2. **Feito.** Relógio novo em cinco estilos, com placas, contorno, onda e pavio; batida nas bordas e número grande nos 5 segundos finais; FIM em tela cheia como passagem.
 3. **Feito.** O teclado fecha e a tela muda só depois de coberta (`node tests/tempo.js`).
 4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
-5. À parte, sem decisão: na aba Rodada, "Iniciar" durante o Conexões troca o tempo do jogo e encerra a escrita.
+5. Feito (vai na versão seguinte ao tempo e ao STOP!): na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
+6. Aviso de cada minuto no lugar da pílula "Falta 1 minuto": três versões em `mockups/tempo-minuto.html`, esperando a escolha do dono.
 
 ## 5. Pendências antigas
 

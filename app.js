@@ -10198,13 +10198,20 @@ function rodadaSummary(){
   if (inRoom && rm !== 'each') parts.push(RVL_LB[rvlNow()]);
   return parts.join(' · ');
 }
+const RD_OWN = {stop:['Na Adedonha', 'a rodada acaba com o STOP ou quando o tempo zera.'], con:['No Conexões', 'a escrita fecha quando o tempo zera ou quando todos terminam.'],
+  rabisco:['No Rabisco Sem Fio', 'cada página tem o próprio tempo.'], senha:['No Super Senha', 'cada vez tem o próprio tempo.']};
 function rodadaHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host', R = NET.rules || {};
   const rm = inRoom ? revModeNow() : null, tog = inRoom && rm !== 'each';
-  if (G && G.mode === 'stop') return `<div class="rsum">Adedonha · tempo da rodada ${fmtT(G.cfg.time * 1000)}</div>
-    ${fsub('Na Adedonha, a duração fica nas Regras do modo e a rodada acaba com o STOP ou quando o tempo zera. Aqui você escolhe o som e o visual do tempo.')}
+  // nos jogos com tempo próprio esta aba não mexe nas regras da lousa: "Iniciar" trocaria o tempo do jogo e fecharia a escrita antes da hora
+  if (G && RD_OWN[G.mode]){ const [t, tx] = RD_OWN[G.mode], sec = G.mode === 'stop' ? G.cfg.time : 0, on = G.mode === 'con' && !guest && (TM.run || TM.paused);
+    return `<div class="rsum">${MODE_NM[G.mode]}${sec ? ` · tempo da rodada ${fmtT(sec * 1000)}` : ''}</div>
+    ${fsub(`${t}, a duração fica nas Regras do modo e ${tx}${guest || G.mode === 'senha' ? '' : ' Aqui você escolhe o som e o visual do tempo.'}`)}
+    ${on ? `<div class="sec"><div class="sec-t">Tempo desta rodada</div>
+      <div class="tstep"><button class="sbtn press" data-g="tminus" aria-label="Menos">−</button><span class="tv" id="tVal">${fmtT(tmLeft())}</span><button class="sbtn press" data-g="tplus" aria-label="Mais">+</button></div>
+      <div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-g="stopT">Parar</button></div>${fsub('Ajusta para todos da sala. Parar deixa esta rodada sem tempo.')}</div>` : ''}
     ${host ? '<div class="nv-row" style="margin:8px 0 14px"><button class="nbtn press" data-g="modeopen">Voltar ao jogo</button></div>' : ''}
-    ${guest ? '' : tjLink()}`;
+    ${guest ? '' : tjLink()}`; }
   const te = S.g.tEnd || 'reveal', lw = S.g.lockW || 'all';
   const teDesc = {warn:'Toca o alarme e o jogo segue.', lock: lw === 'all' ? 'Ninguém mexe mais no quadro até a próxima rodada.' : 'A escrita trava; ainda dá para desenhar.', reveal: inRoom ? 'Os quadros de todos aparecem juntos.' : 'O quadro é mostrado na hora.'}[te];
   const sum = `<div class="rsum">${esc(rodadaSummary())}</div>`;
@@ -13286,7 +13293,7 @@ function gameClick(t){
   if (d.gal){ const g = galList().find(x => x.id === d.gal); if (g) openViewer(g); return true; }
   const a = d.g; if (!a) return false;
   if (a === 'tminus' || a === 'tplus') stepTimer(a === 'tplus' ? 1 : -1);
-  else if (a === 'startT') startTimer(S.g.timerDur * 1000);
+  else if (a === 'startT'){ if (!G || !RD_OWN[G.mode]) startTimer(S.g.timerDur * 1000); }
   else if (a === 'stopT') stopTimer();
   else if ((a === 'zero' || a === 'zeroNet') && zeroArm < Date.now()){ zeroArm = Date.now() + 3500; syncSheet(); setTimeout(() => { if (zeroArm && zeroArm <= Date.now() + 50){ zeroArm = 0; syncSheet(); } }, 3600); }
   else if (a === 'zero'){ zeroArm = 0; S.profiles.forEach(q => q.score = 0); save(); syncSheet(); renderScoreTag(); }
