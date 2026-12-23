@@ -127,6 +127,15 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
 - **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
 
+## Textos das opções e o botão de descrições (`od-`, v189)
+
+- **Toda opção de jogo tem descrição**, e ela começa **escondida**: `optB()` é o botão “Mostrar descrições”, logo abaixo do resumo de como se joga. Uma escolha só para os seis jogos, guardada em `S.g.desc` (escolha do dono).
+- `optD(texto)` = descrição, some com o botão; `optN(texto)` = número que depende da mesa ou aviso, sempre à vista; `optF()` = rodapé. No Super Senha a descrição é o 4º argumento de `ssRow`. Ela vem **depois** da linha, nunca dentro (o nome da linha vira título do `numBox` e chave do `pdFlash`).
+- **Descrição**: uma ou duas frases curtas, com ponto, sobre a escolha marcada (muda junto com ela), sem repetir o nome. **Nome**: até quatro palavras, sem “(opcional)”.
+- **Um jeito só de escrever**: “sem limite” (nunca “sem tempo”, “∞”, “ilimitado”); tempo por `tmTx(s)` (45 s, 1:00); pontos por `ptTx(n)` (1 pt, 10 pts); “Fim da partida”, “Ver resultado”, “Próxima rodada”; “preparação” (nunca “configuração”); “Aguardando o anfitrião / a mesa”; “Telão” com maiúscula; aspas “ ”; botão “Adicionar”. Não citar jogo de caixa, tabuleiro ou “regra oficial”.
+- Confirmação: “Voltar” nas que encerram ou mudam a partida, “Cancelar” nas de dados e listas.
+- Teste: `node tests/descricoes.js` passa por todas as escolhas dos seis jogos e falha com ESCONDIDO, BOTAO, JUNTO, FALTA (opção sem descrição), TERMO (texto fora do padrão) e LARGO.
+
 ## Seletores (`.seg`): texto sempre com folga
 
 - As colunas têm no mínimo a largura do texto com 10 px de cada lado (`minmax(max-content,1fr)`): iguais quando cabem, maiores para o texto maior quando não cabem. Sem espaço, `segFit` (dentro de `segScan`) diminui a letra (`.sg-s`) e, por fim, põe as opções em linhas iguais (`.sg-c`).
@@ -310,6 +319,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
   - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
+  - `descricoes.js`: botão de descrições e textos das opções nos seis jogos.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.
   - `final.js`: a final das partidas e o total lacrado (seção própria).

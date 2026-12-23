@@ -88,8 +88,6 @@ SOLTA .cxbig .mav svg
 SOLTA .cxg .w b
 SOLTA .cxg .w small
 SOLTA .cxg.no .w b
-SOLTA .cxhelp-b i
-SOLTA .cxhelp-b.on i
 SOLTA .cxintro > i
 SOLTA .cxintro p
 SOLTA .cxintro p b

@@ -129,7 +129,7 @@ const ROTEIRO = {
   },
   async stop(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
-    await ev(`(startMode('stop'), 1)`); await step(1500); await long('stop-regras');
+    await ev(`(startMode('stop'), 1)`); await step(1500); await long('stop-regras'); await desc(S, 'stop');
     await ev(`(G.cfg.review = 'player', G.cfg.time = 90, G.cfg.vtime = 20, G.cfg.vote = 'rank', gPush(), 1)`); await step(600); await long('stop-regras-b');
     await ev(`(pdStore(null, 'Sexta em família'), G.cfg.time = 120, pdStore(null, 'Só as difíceis'), hideToast(), openSheet('pd'), 1)`); await step(1500); await take('stop-predefinicoes', { only: 'cel' }); await ev(`(closeSheet(), S.g.pres = {}, S.g.pdc = {}, G.cfg.time = 90, 1)`); await step(700);
     await espera(S, 'stop-espera');
@@ -151,7 +151,7 @@ const ROTEIRO = {
   },
   async fluxo(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
-    await ev(`(startMode('fluxo'), 1)`); await step(1500); await long('fluxo-regras'); await espera(S, 'fluxo-espera');
+    await ev(`(startMode('fluxo'), 1)`); await step(1500); await long('fluxo-regras'); await desc(S, 'fluxo'); await espera(S, 'fluxo-espera');
     await ev(`(act({t:'start'}), 1)`); await step(700); await take('fluxo-rodada'); await step(2500); await take('fluxo-escrita');
     const list = ws => `gAll().map((id, i) => ({id, text: ${JSON.stringify(ws)}[i % ${ws.length}]}))`;
     for (const [n, ws] of [['achou', ['Pizza', 'Lasanha', 'Pizza', 'Pizza']], ['sem', ['Pizza', 'Sopa', 'Lasanha', 'Bolo', 'Açaí', 'Suco']]]){
@@ -165,7 +165,7 @@ const ROTEIRO = {
   },
   async con(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
-    await ev(`(startMode('con'), 1)`); await step(1500); await long('con-regras'); await espera(S, 'con-espera');
+    await ev(`(startMode('con'), 1)`); await step(1500); await long('con-regras'); await desc(S, 'con'); await espera(S, 'con-espera');
     for (const roll of ['deck', 'dice']){ await ev(`(G.phase === 'setup' || startMode('con'), act({t:'cfg', k:'roll', v:'${roll}'}), act({t:'cfg', k:'rev', v:'tap'}), G.cfg.time = 0, act({t:'start'}), 1)`); await step(450); await take(`con-sorteio-${roll}-1`); await step(5000); await take(`con-sorteio-${roll}-2`); }
     await ev(`(act({t:'go'}), 1)`); await step(1500); await take('con-escrita-lista');
     for (const l of ['one', 'hand']){ await ev(`(G.cfg.lay = '${l}', MV.key = '', gPush(), 1)`); await step(900); await take(`con-escrita-${l}`);
@@ -186,7 +186,7 @@ const ROTEIRO = {
   },
   async rabisco(S){
     const { ev, step, take, long } = S; await S.room(3); await S.quiet();
-    await ev(`(startMode('rabisco'), 1)`); await step(1500); await long('rabisco-regras'); await espera(S, 'rabisco-espera');
+    await ev(`(startMode('rabisco'), 1)`); await step(1500); await long('rabisco-regras'); await desc(S, 'rabisco'); await espera(S, 'rabisco-espera');
     await ev(`(act({t:'cfg', k:'src', v:'bag'}), gPush(), 1)`); await step(400); await long('rabisco-regras-saco');
     await ev(`(act({t:'start'}), 1)`); await step(1200); await take('rabisco-saco');
     for (const src of ['app', 'cards']){ await ev(`(startMode('rabisco'), G.cfg.src = '${src}', G.cfg.rounds = 1, G.cfg.dt = 0, G.cfg.gt = 0, act({t:'start'}), 1)`); await step(900); await take(`rabisco-palavra-${src}-1`); if (src === 'app') await S.H.click('[data-rs="peek"]'); await step(2200); await take(`rabisco-palavra-${src}-2`); }
@@ -208,7 +208,7 @@ const ROTEIRO = {
   async senha(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
     await ev(`(startMode('senha'), 1)`); await S.H.waitForFunction(() => !!(window.PALAVRAS || window.__ev('typeof SSB !== "undefined" && SSB') || document.querySelector('script[src*="palavras"]'))); await S.H.waitForLoadState('networkidle'); await step(1500);
-    await long('senha-regras'); await espera(S, 'senha-espera');
+    await long('senha-regras'); await desc(S, 'senha'); await espera(S, 'senha-espera');
     await ev(`(ssLkOpen(), 1)`); await step(900); await take('senha-letra', { only: 'cel' }); await ev(`(MV.ssLk.look = 'plate', MV.ssLk.ctx = 'v', act({t:'ssCfg', k:'fit', v:'fill'}), ssLkDraw(), 1)`); await step(600); await take('senha-letra-letreiro', { only: 'cel' }); await ev(`(act({t:'ssCfg', k:'fit', v:'std'}), ssLkClose(true), 1)`); await step(500);
     await ev(`(Object.assign(G.cfg, {src:['app', 'bag'], bagN:2, bagEnd:'h'}), gPush(), 1)`); await step(600); await ev(`(modeEl.querySelector('[data-ssn="bagN"]').scrollIntoView({block:'start'}), 1)`); await step(200); await take('senha-regras-saco', { only: 'cel' });
     await ev(`(act({t:'ssStart'}), 1)`); await step(1500); await take('senha-saco'); await ev(`(G.pl.forEach((id, i) => gameAct(id, {t:'ssBagAdd', w: ['Rapadura', 'Pipa no poste', 'Vaga-lume', 'Rede na varanda', 'Bolo de fubá'][i]})), gPush(), 1)`); await step(2500); await take('senha-saco-meio');
@@ -226,7 +226,7 @@ const ROTEIRO = {
   async impostor(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet(); const toca = k => ev(`(modeEl.querySelector('[data-im="${k}"]').click(), 1)`);
     await ev(`(startMode('impostor'), 1)`); for (let i = 0; i < 100 && !await ev('typeof SSB !== "undefined" && !!SSB'); i++) await new Promise(r => setTimeout(r, 50));   // o banco vem de um arquivo: tempo de verdade
-    await step(1500); await long('impostor-regras'); await toca('desc'); await step(600); await long('impostor-regras-descricoes'); await espera(S, 'impostor-espera');
+    await step(1500); await long('impostor-regras'); await desc(S, 'impostor'); await espera(S, 'impostor-espera');
     const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
     await lab('imintro', 2500); await take('impostor-entrada'); await lab('imcard', 2500); await take('impostor-carta'); await toca('ctl'); await step(700); await take('impostor-controles', { only: 'cel' });
     for (const [k, a, b] of [['imclue', 3500], ['imdec', 3000], ['imvote', 2500], ['imhit', 5000, 7000], ['immis', 9500, 5000], ['imtie', 6500], ['imlast', 3000], ['imok', 3500, 3000], ['imno', 3500, 3000], ['imsum', 2500, 5000]]){ await lab(k, a); await take(`impostor-${k}`); if (b){ await step(b); await take(`impostor-${k}-2`); } }
@@ -235,6 +235,9 @@ const ROTEIRO = {
     await lab('imend', 10000); await long('impostor-fim'); await resumo(S, 'impostor');
   },
 };
+/* as descrições das opções (od-), abertas e fechadas de novo */
+async function desc(S, m){ const t = () => S.ev(`((modeEl.querySelector('[data-od],[data-cx="help"],[data-im="desc"]') || document.createElement('i')).click(), 1)`), ab = k => m === 'stop' ? S.ev(`(MV.tab = '${k}', renderMode(), 1)`) : 0, era = m === 'stop' ? await S.ev('MV.tab') : '';
+  await ab('rules'); await t(); await S.step(600); await S.long(`${m}-regras-descricoes`); await t(); await ab(era); await S.step(600); }
 async function resumo(S, m){ await S.ev(`(openPv(gAll()[1]), 1)`); await S.step(900); await S.long(`${m}-resumo`); await S.ev(`(closeSheet(), 1)`); await S.step(500);
   await S.ev(`(openSheet('room', 'placar'), 1)`); await S.step(900); await S.take(`${m}-sala-placar`, { only: 'cel' }); await S.ev(`(closeSheet(), 1)`); await S.step(500); }
 

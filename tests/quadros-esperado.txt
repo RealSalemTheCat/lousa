@@ -66,3 +66,10 @@ v188 cel:base-sala-modos*    sexta capa: Impostor
 v188 cel:base-folha-modos*   sexta capa: Impostor
 v188 tv:base-*               sexta capa na tela do código: seis jogos numa linha (em pé, 3 + 3)
 v188 impostor-*              jogo novo
+v189 cel:*-regras*             botão de descrições, nomes e textos das opções; grupos na mesma ordem
+v189 *-espera*                 textos das regras na sala de espera
+v189 cel:base-folha-*          textos da aba Rodada e “Telão” com maiúscula
+v189 cel:base-sala-*           textos da aba Rodada
+v189 cel:base-parear*          “Telão” com maiúscula
+v189 tv:*-regras*              textos das regras na sala de espera do Telão
+v189 *-fim*                    “Fim da partida” e “1 pt”
