@@ -12,7 +12,6 @@ AVATAR PROPORÇÃO svg # num avatar de # em cxfan.c > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em cxfan.gold > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em pv-wb.press > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em rsnbk.press > span.mav
-AVATAR PROPORÇÃO svg # num avatar de # em stp-who > span.mav
 AVATAR PROPORÇÃO svg # num avatar de # em tvst-h.ok > span.tv-av
 AVATAR PROPORÇÃO txt # num avatar de # em  > span.tv-av
 AVATAR PROPORÇÃO txt # num avatar de # em flx-a > span.tv-av
@@ -97,9 +96,6 @@ SOLTA .cxintro p b
 SOLTA .cxnote b
 SOLTA .cxnote p
 SOLTA .flx-chip .mav svg
-SOLTA .gc-fi > svg
-SOLTA .gc-p > svg
-SOLTA .gpick.ani .gc-art .lg-art:not(.lg-fish) i
 SOLTA .let i
 SOLTA .lkey b
 SOLTA .lkey span
@@ -300,9 +296,6 @@ SOLTA .ss-zones em
 SOLTA .ss-zones svg
 SOLTA .tvl-cats span
 SOLTA .tvst-pal .vtc-who .mav svg
-SOLTA .tvx-ring .tv-clock b
-SOLTA .tvx-ring .tv-clock circle
 SOLTA .vtc-card.still *
-SOLTA .vtime b
 SOLTA .yn button
 SOLTA .yn svg

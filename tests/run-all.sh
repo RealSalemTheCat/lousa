@@ -17,6 +17,9 @@ GRADE=1 run smoke-senha.js lr
 LIM=900 run classes.js
 for m in base stop fluxo con rabisco senha; do LIM=900 run quadros.js $m; done
 run palavras-partidas.js
+LIM=1200 run apertado.js
+run ss-adversario.js
+run ss-sorte.js 60
 run ss-fim.js
 run ss-contesta.js
 run ss-tempo.js
@@ -47,6 +50,10 @@ CEL=360x740 run teclado.js
 CEL=412x915 run teclado.js
 CEL=360x640 run teclado.js
 CEL=320x568 run teclado.js
+for e in jogo pavio; do ESTILO=$e run tempo.js; done
+CEL=360x640 SCH=dark ESTILO=contorno run tempo.js
+run minuto.js
+CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
 run picker.js
 run vitrine.js
@@ -56,9 +63,15 @@ TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
+run rodada.js
 run predefinicoes.js
 CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
+run tv-leve.js
+run tv-som.js
+run tv-antigo.js
+run tv-previa.js
+CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
 for j in stop fluxo con rabisco; do run camadas.js $j; done
 CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
@@ -71,6 +84,9 @@ GRADE=1 run tv.js all
 run tv-sizes.js
 TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
 run tv-sync.js
+run tv-espera.js
+PREVIA=1 run tv-espera.js
+CENA=adsum,stopend,flbreak,flend,sum,end,rssum,rsend run tv-antes.js all
 run tv-baloes.js
 run tv-frase.js
 for c in teste direta convidado ponte queda servidor dorme mesa versoes; do run rede.js $c; done

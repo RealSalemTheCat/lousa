@@ -3,7 +3,8 @@ const OUT = require('./lib').OUT + '/tv-';
 (async () => {
   const browser = await chromium.launch();
   const H = await (await browser.newContext({viewport:{width:420,height:860}})).newPage();
-  const T = await (await browser.newContext({viewport:{width:+process.env.W||1920,height:+process.env.HT||1080}})).newPage();
+  const bT = process.env.NAV ? await require('./lib').launch() : browser;   // NAV= só a TV num navegador antigo
+  const T = await (await bT.newContext({viewport:{width:+process.env.W||1920,height:+process.env.HT||1080}})).newPage();
   if (process.env.GRADE) for (const p of [H, T]) await p.addInitScript(require('./lib').GRADE_JS);
   for (const p of [H, T]){ p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); }
   await H.goto(require('./lib').URL + ''); await T.goto(require('./lib').URL + '#telao');
@@ -101,5 +102,5 @@ const OUT = require('./lib').OUT + '/tv-';
   console.log('AVATARES', JSON.stringify(Object.entries(avp).map(([k, v]) => k + ' ← ' + [...v].join(','))));
   console.log('H', H.errs, 'T', T.errs);
   await require('./lib').gradeOut([H, T]);
-  await browser.close();
+  if (bT !== browser) await bT.close(); await browser.close();
 })();

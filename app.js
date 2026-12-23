@@ -1,8 +1,42 @@
+// prévia do Telão dentro do painel: divide o armazenamento e o "voltar" com o app, então aqui dentro nenhum dos dois é mexido
+if (location.hash === '#telao-previa' && window.parent !== window){ Storage.prototype.setItem = Storage.prototype.removeItem = () => {}; history.pushState = () => {}; }
 // "a ?? b" sem a sintaxe nova (navegadores de TV antigos)
 function nz(a, b){ return a !== null && a !== undefined ? a : b; }
 /* navegadores de TV costumam ter um motor antigo: completa o que falta */
 if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+if (!Promise.withResolvers) Promise.withResolvers = function(){ let resolve, reject; const promise = new this((a, b) => { resolve = a; reject = b; }); return {promise, resolve, reject}; };   // a ligação direta (trystero) usa; só do Chrome 119 em diante
 if (!String.prototype.replaceAll) String.prototype.replaceAll = function(a, b){ return typeof a === 'string' ? this.split(a).join(typeof b === 'function' ? b(a) : b) : this.replace(a, b); };
+/* o que mais falta num motor antigo (o Chromecast de 2ª e 3ª geração tem o 90): medidas pela caixa (cqw/cqh, 105), altura de tela
+   svh/dvh (108) e mask e background-clip sem prefixo (120). O texto do CSS é convertido junto com o color-mix, em cmPoly.
+   Cada caixa com container-type guarda em --cqw e --cqh quanto vale 1% dela, em px; os filhos herdam, como no original. */
+const cssNo = (p, v) => !!(window.CSS && CSS.supports && !CSS.supports(p, v));
+const CQ = {on: cssNo('width', '1cqw'), vh: cssNo('height', '1svh'), mk: cssNo('mask-image', 'none'), bc: cssNo('background-clip', 'text'), size: [], inl: [], seen: new WeakMap(), ro: null};
+const cqU = (n, u) => CQ.on ? `calc(${n} * var(--${u},1${u[2] === 'w' ? 'vw' : 'vh'}))` : n + u;
+function cqCSS(t){
+  if (CQ.on){
+    t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{};]+)\{([^{}]*container-type:\s*(size|inline-size)[^{}]*)\}/g, (m, sel, _, k) => { CQ[k === 'size' ? 'size' : 'inl'].push(sel.trim()); return m; });
+    t = t.replace(/container-type:\s*(size|inline-size)/g, (_, k) => k === 'size' ? 'contain:size layout style' : 'contain:layout style').replace(/(-?\d*\.?\d+)(cq[wh])\b/g, (_, n, u) => cqU(n, u));
+  }
+  if (CQ.vh) t = t.replace(/(\d)[sdl]v([hw])\b/g, '$1v$2');
+  // contorno por trás da letra (paint-order em texto, 123): no motor antigo ele cobre o miolo, então vira sombra em oito direções
+  if (CQ.mk) t = t.replace(/\{[^{}]*paint-order:[^{}]*\}/g, r => { const m = r.match(/-webkit-text-stroke:\s*([\d.]+)(px|em)\s+([^;}]+);?/); if (!m) return r; const w = m[1] / 2, d = w * .7, u = m[2];
+    const l = [[w, 0], [-w, 0], [0, w], [0, -w], [d, d], [-d, d], [d, -d], [-d, -d]].map(([x, y]) => `${+x.toFixed(3)}${u} ${+y.toFixed(3)}${u} 0 ${m[3]}`).join(','), n = r.replace(m[0], '');
+    return /text-shadow:/.test(n) ? n.replace(/text-shadow:/, 'text-shadow:' + l + ',') : n.replace(/\}$/, ';text-shadow:' + l + '}'); });
+  if (CQ.mk) t = t.replace(/([;{\s])mask(-image|-position|-size|-repeat)?:/g, '$1-webkit-mask$2:');
+  if (CQ.bc) t = t.replace(/([;{\s])background-clip:\s*text/g, '$1-webkit-background-clip:text');
+  return t;
+}
+function cqSet(el){
+  const c = CQ.seen.get(el); if (!c) return; const cs = getComputedStyle(el), px = (v, a, b) => ((v - parseFloat(a) - parseFloat(b)) / 100).toFixed(4) + 'px';
+  const put = (k, v) => { if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v); };
+  if (el.clientWidth) put('--cqw', px(el.clientWidth, cs.paddingLeft, cs.paddingRight));
+  if (c === 2 && el.clientHeight) put('--cqh', px(el.clientHeight, cs.paddingTop, cs.paddingBottom));
+}
+function cqScan(root){
+  if (!CQ.on || !root.querySelectorAll) return;
+  [[CQ.size, 2], [CQ.inl, 1]].forEach(([l, k]) => { if (!l.length) return; const q = l.join(','), f = el => { if (!CQ.seen.has(el)){ CQ.seen.set(el, k); cqSet(el); if (CQ.ro) CQ.ro.observe(el); } };
+    if (root.matches && root.matches(q)) f(root); root.querySelectorAll(q).forEach(f); });
+}
 /* color-mix só existe do Chrome 111 em diante (TVs LG de 2022/2023 têm 87 a 108): troca por rgba com a cor em trio r,g,b */
 // navegadores antigos de TV (webOS 5/6) não aplicam gap em flexbox: aproximamos com margens
 let GAPF = (() => { try { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden'; d.appendChild(document.createElement('div')); d.appendChild(document.createElement('div')); document.documentElement.appendChild(d); const ok = d.scrollHeight === 1; d.remove(); return !ok; } catch (e){ return false; } })();
@@ -30,28 +64,57 @@ function gapFix(root){
     }
   }
 }
-const CMIX = {on: !(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')), vars: new Set()};
-function cmRGB(h){ h = String(h || '').trim(); if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; if (!/^#[0-9a-f]{6}/i.test(h)) return null; return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)).join(','); }
+const CMIX = {on: !(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')), vars: new Set(), two: new Set()};
+// cor escrita (#abc, #aabbcc, rgb(), rgba(), white, black) em [r, g, b, transparência]; null se for outra coisa
+function cmC(h){
+  h = String(h || '').trim(); if (h === 'white') h = '#fff'; if (h === 'black') h = '#000';
+  if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+  if (/^#[0-9a-f]{6}$/i.test(h)) return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)).concat(1);
+  const m = h.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)$/); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+}
+function cmRGB(h){ const c = cmC(h); return c && c.slice(0, 3).join(','); }
+// o que acompanha uma cor guardada em variável: o trio (--c-rgb) e, se ela entra numa mistura de duas cores, cada canal (--c-r, -g, -b, -o)
+const CMK = ['r', 'g', 'b', 'o'];
+function cmVals(k, v){
+  const c = cmC(v), al = !c && (v.match(/^var\((--[\w-]+)\)$/) || [])[1]; if (!c && !al) return [];
+  const l = [[k + '-rgb', c ? c.slice(0, 3).join(',') : `var(${al}-rgb)`]];
+  if (CMIX.two.has(k)) CMK.forEach((x, i) => l.push([`${k}-${x}`, c ? String(c[i]) : `var(${al}-${x})`]));
+  return l;
+}
 function cmPoly(){
-  if (!CMIX.on) return;
+  if (!CMIX.on && !CQ.on && !CQ.vh && !CQ.mk && !CQ.bc) return;
+  // cada canal de uma cor da mistura: número, var(--c-r) ou var(--c-r,var(--d-r)) / var(--c-r,255)
+  const chan = x => { const c = cmC(x); if (c) return c.map(String);
+    const m = x.match(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/); if (!m) return null; const f = m[2] ? chan(m[2]) : null;
+    CMIX.vars.add(m[1]); CMIX.two.add(m[1]); return CMK.map((k, i) => `var(${m[1]}-${k},${f ? f[i] : i < 3 ? 255 : 0})`); };
+  const trio = x => { const c = cmRGB(x); if (c) return c; const m = x.match(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/); if (!m) return null;
+    CMIX.vars.add(m[1]); return `var(${m[1]}-rgb,${m[2] && trio(m[2]) || '255,255,255'})`; };
   const one = (A, P, B) => {
-    const a = A.trim(), b = B.trim(), p = parseFloat(P) / 100;
-    const va = a.match(/^var\((--[\w-]+)\)$/), ha = cmRGB(a), hb = b === 'transparent' ? 'transparent' : cmRGB(b);
-    if (ha && hb === 'transparent') return `rgba(${ha},${p})`;
-    if (ha && hb){ const x = ha.split(',').map(Number), y = hb.split(',').map(Number); return `rgb(${x.map((v, i) => Math.round(v * p + y[i] * (1 - p))).join(',')})`; }
-    if (va){ CMIX.vars.add(va[1]); return `rgba(var(${va[1]}-rgb,255,255,255),${p})`; }
-    if (ha) return `rgba(${ha},${p})`;
-    return b;
+    const a = A.trim(), b = B.trim(), p = parseFloat(P) / 100, q = +(1 - p).toFixed(4);
+    if (b === 'transparent'){ const t = trio(a); return t ? `rgba(${t},${p})` : b; }
+    const x = chan(a), y = chan(b); if (!x || !y) return b;
+    if (cmC(a) && cmC(b) && +x[3] === 1 && +y[3] === 1) return `rgb(${[0, 1, 2].map(i => Math.round(x[i] * p + y[i] * q)).join(',')})`;
+    // como no color-mix de verdade: cada cor pesa pela parte dela e pela transparência
+    const wa = `${p} * ${x[3]}`, wb = `${q} * ${y[3]}`, o = `(${wa} + ${wb} + .0001)`;
+    return `rgba(${[0, 1, 2].map(i => `calc((${x[i]} * ${wa} + ${y[i]} * ${wb}) / ${o})`).join(',')},calc${o})`;
   };
-  const fix = v => v.replace(/color-mix\(in srgb,\s*((?:var\([^)]*\)|#[0-9a-fA-F]+|[a-z]+))\s+([\d.]+)%\s*,\s*((?:var\([^)]*\)|#[0-9a-fA-F]+|[a-z]+))\s*\)/g, (_, A, P, B) => one(A, P, B));
+  const TK = '((?:var\\((?:[^()]|\\([^()]*\\))*\\)|#[0-9a-fA-F]+|[a-z]+))', MX = new RegExp('color-mix\\(in srgb,\\s*' + TK + '\\s+([\\d.]+)%\\s*,\\s*' + TK + '\\s*\\)', 'g');
+  const mix = v => CMIX.on ? v.replace(MX, (_, A, P, B) => one(A, P, B)) : v, fix = v => cqCSS(mix(v));
+  // folha inteira: cada cor guardada numa variável (--c:#ff8a3d ou --c:var(--a)) ganha o trio ao lado, no mesmo lugar em que é definida
+  const sheet = t => {
+    t = fix(t); if (!CMIX.on) return t;
+    const al = t.match(/--[\w-]+\s*:\s*var\(--[\w-]+\)(?=\s*[;}])/g) || [], up = S => { for (let n = -1; n !== S.size;){ n = S.size; al.forEach(x => { const m = x.match(/^(--[\w-]+)\s*:\s*var\((--[\w-]+)\)$/); if (S.has(m[1])) S.add(m[2]); }); } };
+    up(CMIX.vars); up(CMIX.two);   // cor que aponta para outra cor
+    return t.replace(/([;{]\s*)(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}|rgba?\([^()]*\)|var\(--[\w-]+\))(?=\s*[;}])/g, (m, p, k, v) => CMIX.vars.has(k) ? m + cmVals(k, v).map(([n, x]) => `;${n}:${x}`).join('') : m);
+  };
   // reescreve o texto das folhas de estilo (as regras com cores fixas nem chegam ao CSSOM num navegador antigo)
-  document.querySelectorAll('style').forEach(st => { if (st.textContent.indexOf('color-mix') >= 0) st.textContent = fix(st.textContent); });
+  document.querySelectorAll('style').forEach(st => { const t = sheet(st.textContent); if (t !== st.textContent) st.textContent = t; });
   // o CSS principal vem de app.css: busca o texto, corrige e troca o <link> por um <style> equivalente
   const lk = document.getElementById('appcss');
   if (lk) try{
     const x = new XMLHttpRequest(); x.open('GET', lk.href, false); x.send();
     if (x.status === 200 || (x.status === 0 && x.responseText)){
-      const st = document.createElement('style'); st.textContent = fix(x.responseText);
+      const st = document.createElement('style'); st.textContent = sheet(x.responseText);
       lk.parentNode.insertBefore(st, lk); lk.parentNode.removeChild(lk);
     }
   }catch(_){}
@@ -59,18 +122,27 @@ function cmPoly(){
   // cores por elemento (style="--c:#ff5470"): ganham a versão em trio ao lado, que as misturas usam
   const fixEl = el => { let v = el.getAttribute && el.getAttribute('style'); if (!v) return; let n = v;
     if (n.indexOf('color-mix') >= 0) n = fix(n);
-    if (n.indexOf('--') >= 0) n.replace(/(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b/g, (m, k, h) => { if (!/-rgb$/.test(k) && n.indexOf(k + '-rgb:') < 0){ const t = cmRGB(h); if (t) n += `;${k}-rgb:${t}`; } return m; });
+    if (n.indexOf('--') >= 0) v.replace(/(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6}\b|rgba?\([^()]*\)|var\(--[\w-]+\))/g, (m, k, x) => {
+      if (CMIX.vars.has(k)) cmVals(k, x).forEach(([a, y]) => { const p = n.match(new RegExp('(^|[;\\s])' + a + '\\s*:\\s*([^;]*)')); if (!p) n += `;${a}:${y}`; else if (p[2].replace(/\s/g, '') !== y.replace(/\s/g, '')) n = n.replace(p[0], `${p[1]}${a}:${y}`); }); return m; });
     if (n !== v) el.setAttribute('style', n); };
-  document.querySelectorAll('[style*="--"]').forEach(fixEl);
-  new MutationObserver(ms => { for (const m of ms){ if (m.type === 'attributes') fixEl(m.target); else for (const n of m.addedNodes) if (n.nodeType === 1){ fixEl(n); n.querySelectorAll && n.querySelectorAll('[style*="--"],[style*="color-mix"]').forEach(fixEl); } } }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['style']});
-  cmVars(); setInterval(cmVars, 1500);
+  const tw = el => { if (CMIX.on) fixEl(el); if (CQ.on && CQ.seen.has(el) && !el.style.getPropertyValue('--cqw')) cqSet(el); };   // quem refaz o style de uma caixa apaga as medidas dela
+  if (CQ.on && window.ResizeObserver) CQ.ro = new ResizeObserver(l => l.forEach(e => cqSet(e.target)));
+  cqScan(document);
+  if (CMIX.on) document.querySelectorAll('[style*="--"]').forEach(fixEl);
+  if (CMIX.on || CQ.on) new MutationObserver(ms => { for (const m of ms){
+    if (m.type === 'attributes'){ if (m.attributeName === 'class') cqScan1(m.target); else tw(m.target); continue; }
+    for (const n of m.addedNodes) if (n.nodeType === 1 && n.isConnected){ cqScan(n); if (CMIX.on){ fixEl(n); n.querySelectorAll('[style*="--"],[style*="color-mix"]').forEach(fixEl); } }
+  } }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter: CQ.on ? ['style', 'class'] : ['style']});
+  if (CMIX.on){ cmVars(); setInterval(cmVars, 1500); }
 }
+// caixa que só passa a ser container quando ganha uma classe
+function cqScan1(el){ if (CQ.on && !CQ.seen.has(el)) for (const [l, k] of [[CQ.size, 2], [CQ.inl, 1]]) if (l.length && el.matches(l.join(','))){ CQ.seen.set(el, k); cqSet(el); if (CQ.ro) CQ.ro.observe(el); return; } }
 /* cada variável de cor usada nas misturas ganha a versão em trio (--a-rgb), lida de onde ela é definida */
 function cmVars(){
   if (!CMIX.on) return;
   for (const el of [document.documentElement, document.body, document.getElementById('tv'), document.getElementById('board')]){
     if (!el) continue; const cs = getComputedStyle(el);
-    for (const v of CMIX.vars){ const t = cmRGB(cs.getPropertyValue(v)); if (t && el.style.getPropertyValue(v + '-rgb') !== t) el.style.setProperty(v + '-rgb', t); }
+    for (const v of CMIX.vars) for (const [a, y] of cmVals(v, cs.getPropertyValue(v).trim())) if (el.style.getPropertyValue(a) !== y) el.style.setProperty(a, y);
   }
 }
 (() => {
@@ -1507,8 +1579,9 @@ function ac(){
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
   }
   if (AC.state === 'suspended') AC.resume().catch(() => {});
-  master.gain.value = S.g.vol;
-  return AC;
+  // no Telão quem manda no volume é o painel do anfitrião; calado, nem monta o som (a TV fraca agradece)
+  const v = TV.on ? tvGain() : S.g.vol; master.gain.value = v;
+  return TV.on && !v ? null : AC;
 }
 // o som é preparado com o app parado, logo depois de abrir: criar o áudio no primeiro toque atrasava a primeira animação
 // (ele começa em pausa e só é liberado pelo toque, como os navegadores exigem)
@@ -1965,7 +2038,7 @@ function placePresent(){
 const rotLayer = document.createElement('div'); rotLayer.className = 'rotlayer'; rotLayer.hidden = true; document.body.appendChild(rotLayer);
 const rotHome = new Map();
 function rotOverlays(rot){
-  const els = ['#toast', '#bals', '#rx', '#rbar', '#hint'].map(q => $(q)).concat([bigEl]).filter(Boolean);
+  const els = ['#toast', '#bals', '#rx', '#rbar', '#hint'].map(q => $(q)).filter(Boolean);
   if (rot){
     els.forEach(el => { if (!rotHome.has(el)) rotHome.set(el, [el.parentNode, el.nextSibling]); rotLayer.appendChild(el); });
     rotLayer.style.cssText = `width:${innerHeight}px;height:${innerWidth}px;transform:translate(-50%,-50%) rotate(${rot})`;
@@ -2242,7 +2315,8 @@ function fitComp(){
 }
 async function finishExit(){
   if (NET.role === 'host' && NET.veil) unveilAll();
-  hideCover(false); setTimeout(renderMode, 50); if (typeof refitVV === 'function') refitVV();
+  NET.eachPend = false;
+  hideCover(false); setTimeout(() => { if (NET.role === 'host' && G && G.jo === 0 && !presenting){ G.jo = 1; gPush(); } else renderMode(); }, 50); if (typeof refitVV === 'function') refitVV();
   if (NET.role === 'host' && !revTogether() && !G) setTimeout(() => toast('Todos já mostraram?', 'Nova rodada', newRound), 700);
   if (comp){ comp = null; applyComp(); }
   presentSeq++;
@@ -2275,7 +2349,7 @@ board.addEventListener('pointerup', e => {
     if (now - lastTap < 380 && Math.hypot(e.clientX - lastTapXY[0], e.clientY - lastTapXY[1]) < 90){ lastTap = 0; exitPresent(); return; }
     lastTap = now; lastTapXY = [e.clientX, e.clientY]; hint('Quem revela é o anfitrião'); return;
   }
-  if (coverOn){ hideCover(true); lastTap = 0; presentAt = now; return; }
+  if (coverOn){ hideCover(true); lastTap = 0; presentAt = now; if (NET.eachPend){ NET.eachPend = false; if (eachHost()) collectAll(true); } return; }
   if (now - lastTap < 380 && Math.hypot(e.clientX - lastTapXY[0], e.clientY - lastTapXY[1]) < 90){ lastTap = 0; exitPresent(); return; }
   lastTap = now; lastTapXY = [e.clientX, e.clientY];
   hint('Toque duas vezes para voltar');
@@ -2296,14 +2370,10 @@ const hostTimerGate = () => NET.role === 'host' && revModeNow() === 'timer' && N
 $('#showBtn').addEventListener('click', e => {
   // começar (ou continuar) o tempo vale para o botão inteiro, inclusive o contador
   if (hostTimerGate()){ if (TM.paused) resumeTimer(); else startTimer(S.g.timerDur * 1000); return; }
+  if (e.target.closest('.cnt') && eachHost()){ const l = eachMiss().map(r => r.name || 'Jogador'); toast(l.length ? `Faltam: ${l.join(', ')}` : 'Todos já mostraram. Só falta você'); return; }
   if (e.target.closest('.cnt') && roomWriting()){
     const miss = roomPlayers().filter(r => !r.ready && !r.spect).map(r => r.name || 'Jogador');
     toast(miss.length ? `Faltam: ${miss.join(', ')}` : 'Todos prontos!'); return;
-  }
-  if (NET.role === 'host' && !revTogether() && G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing'){
-    const busy = roomPlayers().filter(r => r.id !== myId() && ['typing','drawing','erasing'].includes(r.st)).length;
-    if (NET.confirmT && Date.now() - NET.confirmT < 4000){ NET.confirmT = 0; collectAll(); return; }
-    NET.confirmT = Date.now(); toast(busy ? `${busy} ainda ${busy === 1 ? 'está escrevendo' : 'estão escrevendo'}. Toque de novo para conferir` : 'Toque de novo para conferir as respostas'); return;
   }
   wantShow();
 });
@@ -2406,6 +2476,7 @@ function gradEditor(p){
 function winHTML(){
   if (win === 'pv') return pvHTML();
   if (win === 'pd') return pdHTML();
+  if (win === 'tp') return tjHTML();
   const p = P();
   if (win === 'player'){
     // cartão primeiro: é assim que os outros te veem nos jogos. Nome, cor e ícone juntos, sem nada escondido lá embaixo.
@@ -2488,15 +2559,15 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 178')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 185')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
 function syncSheet(fade){
   if (!win) return;
   document.body.dataset.gtab = win === 'room' ? gtab : '';
-  const st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
-  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida', pd:'Predefinições'}[win];
+  const tb = win === 'tp' && sheetBody.querySelector('.tj-b'), tst = tb ? tb.scrollTop : 0, st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
+  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida', pd:'Predefinições', tp: MV.tjFine ? 'Ajustes finos' : 'Som e visual do tempo'}[win]; $('#tjBack').hidden = !(win === 'tp' && MV.tjFine);
   const tabs = $('#tabs');
   tabs.hidden = win !== 'theme' && win !== 'room';
   if (win === 'theme') tabs.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === tab)}>${l}</button>`).join('');
@@ -2506,14 +2577,14 @@ function syncSheet(fade){
   // nada mudou: deixa a tela como está (redesenhar reinicia as animações e parece que a folha "atualizou")
   if (!fade && html === lastSheetHTML && sheetBody.firstChild){ renderTT(); bumpSel = null; return; }
   lastSheetHTML = html; sheetBody.innerHTML = html;
-  if (fade){ const gp = sheetBody.querySelector('.gpick'); if (gp) gp.classList.add('ani'); }
+  if (fade){ const gp = sheetBody.querySelector('.gpick'); if (gp){ gp.classList.add('ani'); clearTimeout(gcT); gcN = 0; gcT = setTimeout(gcBeat, 1300); } }
   afterGameRender();
   renderTT();
   // conteúdo novo: com a classe já presente, os elementos novos animam sozinhos (sem forçar layout)
   if (fade) sheetBody.classList.add('fade');
   else {
     sheetBody.classList.remove('fade');
-    sheetBody.scrollTop = st; if (win === 'pv'){ const w = sheetBody.querySelector('.pv-who'); if (w) w.scrollLeft = px; }
+    sheetBody.scrollTop = st; if (tb){ const n = sheetBody.querySelector('.tj-b'); if (n) n.scrollTop = tst; } if (win === 'pv'){ const w = sheetBody.querySelector('.pv-who'); if (w) w.scrollLeft = px; }
     if (bumpSel){ try{ const el = sheetBody.querySelector(bumpSel); if (el) el.classList.add('bump'); }catch(_){} }
   }
   bumpSel = null;
@@ -2528,9 +2599,9 @@ function openSheet(w, gt){
   if (gt) gtab = gt;
   if (open){ syncSheet(true); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
-  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv' || w === 'pd'); syncSheet(true); render();
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv' || w === 'pd' || w === 'tp'); syncSheet(true); render();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
-  if (w !== 'room' && w !== 'pv' && w !== 'pd' && G && !modeMin) modeMin = modeBack = true;
+  if (w !== 'room' && w !== 'pv' && w !== 'pd' && w !== 'tp' && G && !modeMin) modeMin = modeBack = true;
   renderMode();
 }
 /* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
@@ -2543,19 +2614,20 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pvOutStop(){ if (!pvOut) return; const L = pvOut; pvOut = null; L.forEach(a => a.cancel()); }
 function sheetBack(dragged){
   if (pvOut) return; // já está saindo
-  if (win !== 'pv'){ closeSheet(); return; }
-  const b = pvBack; pvBack = null;
+  if (win !== 'pv' && win !== 'tp'){ closeSheet(); return; }
+  const b = pvBack, tl = win === 'tp'; pvBack = null;
   if (b){ // a Sala tem a mesma altura: só o conteúdo troca. Se a folha foi arrastada para fora, ela entra de novo
     if (dragged === true){ closeSheet(); void $('#sheet').offsetWidth; }
     openSheet('room', b.tab); sheetBody.scrollTop = b.st; return;
   }
-  if (calm()){ closeSheet(); return; }
+  const end = () => { closeSheet(); if (tl) tjGlow(); };
+  if (calm()){ end(); return; }
   // sai pelo mesmo lado em que entrou, e o fundo clareia junto. `translate` soma com o transform da folha centrada
   const small = innerWidth < 900, mid = document.body.dataset.panes === 'center', o = {duration: small ? 260 : 200, easing:'cubic-bezier(.4,0,.8,.4)', fill:'forwards'};
   const to = small ? {translate:'0 105%'} : mid ? {translate:'0 18px', opacity:0} : {translate:'30px 0', opacity:0};
   pvOut = [$('#scrim').animate([{opacity:1}, {opacity:0}], Object.assign({}, o, {easing:'ease-out'}))];
   if (dragged !== true) pvOut.push($('#sheet').animate([{translate:'0 0', opacity:1}, to], o));
-  const L = pvOut; L[0].onfinish = () => { if (pvOut === L) closeSheet(); };
+  const L = pvOut; L[0].onfinish = () => { if (pvOut === L) end(); };
 }
 function closeSheet(){ pvOutStop(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
@@ -2633,6 +2705,9 @@ function sheetClick(e){
     else if (k === 'tendsnd'){ S.g.tEndSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) endSound(v); }
     else if (k === 'tsnd'){ S.g.tSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) tickSound(v, .8, 2); }
     else if (k === 'tickfrom'){ S.g.tickFrom = +v; if (NET.role === 'host') pushRoster(); }
+    else if (k === 'tstop'){ S.g.tStop = v; if (NET.role === 'host') pushRoster(); stopFxDemo(); }
+    else if (k === 'tpmin'){ tpSet('min', v === '-' ? '' : v); if (v === '-') TPC.minuteOff(); else { const n = v === 'dois' ? 1 : 2; TPC.minuteDemo(n, t); minuteSnd(n); } }
+    else if (k === 'tpedge' || k === 'tpbig' || k === 'tppl') tpSet(k.slice(2), v === '-' ? '' : v);
     else if (k === 'rvl'){ S.g.rvl = v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'rvlfx'){ S.g.rvlFx = v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'revmode'){ S.g.revMode = v; if (v === 'each') resetReady(); if (NET.role === 'host') pushRoster(); updateRoomUI(); }
@@ -2654,7 +2729,6 @@ sheetBody.addEventListener('click', sheetClick);
 ttPanel.addEventListener('click', e => { if (e.target.closest('#ttBody')) sheetClick(e); });
 ttDrag();
 sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); else if (e.target.id === 'nameIn') e.target.value = P().name; });
-sheetBody.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fold === 't') foldT = e.target.open; }, true);
 function sheetInput(e){
   const t = e.target, p = P();
   if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); const mc = sheetBody.querySelector('.me-sec'); if (mc){ mc.style.setProperty('--c', t.value); mc.style.setProperty('--oc', lum(t.value) > .78 ? '#161616' : '#fff'); } save(); applyTheme(); announceMe(); return; }
@@ -2722,9 +2796,20 @@ $('#doneBtn').addEventListener('click', () => sheetBack());
    (lembra onde estava cada seletor e parte de lá) */
 const SEGX = new Map();
 let segRaf = 0;
+/* texto com folga: as colunas crescem com o texto (CSS); se ainda assim não cabem, a letra diminui (.sg-s) e, por fim, as opções vão para linhas iguais (.sg-c, --sgn por linha) */
+function segFit(el){
+  const w = el.clientWidth; if (!w) return;
+  const k = w + '|' + el.textContent; if (el._fit === k && el.classList.contains('sg-s') === !!el._fs && el.classList.contains('sg-c') === !!el._fc) return;
+  const over = () => el.scrollWidth > el.clientWidth + 1;
+  el.classList.remove('sg-s', 'sg-c'); let s = false, c = false;
+  if (over()){ s = true; el.classList.add('sg-s'); if (over()){ s = false; c = true; el.classList.remove('sg-s'); el.classList.add('sg-c'); const n = el.children.length;
+    for (let q = n - 1; q > 0; q--) if (n % q === 0){ el.style.setProperty('--sgn', q); if (!over()) break; } } }
+  el._fit = k; el._fs = s; el._fc = c;
+}
 function segScan(){
   segRaf = 0;
   if (presenting || TV.on) return;
+  document.querySelectorAll('.seg').forEach(segFit);
   document.querySelectorAll('.seg,.tabs').forEach(el => {
     const bs = el.querySelectorAll(':scope > button');
     let on = null; bs.forEach(b => { if (b.getAttribute('aria-pressed') === 'true') on = b; });
@@ -2750,9 +2835,10 @@ new MutationObserver(rs => {
   for (const r of rs){ const t = r.target; if ((t.closest && t.closest('.seg,.tabs' + (r.type === 'attributes' ? ',.sheet,#sheetBody' : ''))) || (r.type === 'attributes' ? segHit(t) : [...r.addedNodes].some(segHit))){ cancelAnimationFrame(segRaf); segScan(); return; } }
 }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['aria-pressed','hidden']});
 addEventListener('resize', () => { document.querySelectorAll('.seg,.tabs').forEach(e => { e._seg = null; }); SEGX.clear(); segQueue(); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { document.querySelectorAll('.seg').forEach(e => { e._fit = ''; e._seg = null; }); segQueue(); });   // a letra de verdade chegou: mede de novo
 
 /* ================= jogo: cronômetro, placar, capa de revelação ================= */
-const timerEl = $('#timer'), tflash = $('#tflash'), coverEl = $('#cover');
+const timerEl = $('#timer'), coverEl = $('#cover');
 /* TM.end é uma hora de relógio (Date.now) e não de performance.now: o relógio monotônico do celular para quando a tela apaga,
    então o cronômetro ficava parado durante o sono e a rodada nunca acabava */
 const TM = {end:0, dur:0, run:false, iv:0, lastSec:-1};
@@ -2764,88 +2850,511 @@ function placeTimer(pf){
   timerEl.style.fontSize = (pf.ns * .95) + 'px';
   timerEl.style.top = (pf.nameTop + (P().showName ? pf.ns * 1.55 : 0) - pf.ns * .25) + 'px';
 }
-/* visual do cronômetro (cumulativos): pílula, pavio de bomba e brilho nas bordas */
 const tRule = k => { const R = NET.role === 'guest' ? (NET.rules || {}) : S.g; return R[k]; };
-const fuseEl = document.createElement('div'); fuseEl.className = 'fuse'; fuseEl.hidden = true; fuseEl.innerHTML = '<i class="rw"><i class="rope"></i></i><i class="sk"><b class="spark"></b></i>'; addEventListener('resize', () => { fuseEl._top = null; }); document.getElementById('app').appendChild(fuseEl);
-const edgeEl = document.createElement('div'); edgeEl.className = 'edgeglow'; document.body.appendChild(edgeEl);
-const rimEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); rimEl.classList.add('trim'); rimEl.innerHTML = '<path class="bg" pathLength="100"/><path class="fg" pathLength="100" stroke-dasharray="100 100"/>'; board.appendChild(rimEl);
 const frzEl = document.createElement('div'); frzEl.className = 'tfreeze'; document.body.appendChild(frzEl);
-const bigEl = document.createElement('div'); bigEl.className = 'tbig'; document.body.appendChild(bigEl);
-let rimKey = '';
-/* contorno: um traço que percorre a borda do quadro, a partir do topo, e vai encolhendo */
-function rimPath(){
-  const W = board.clientWidth, Hh = board.clientHeight, sw = Math.max(3, Math.min(W, Hh) * .012), r0 = parseFloat(getComputedStyle(board).borderTopLeftRadius) || 0;
-  const key = W + 'x' + Hh + ':' + r0; if (key === rimKey) return; rimKey = key;
-  const i = sw/2 + 1, r = Math.max(0, r0 - i), x0 = i, y0 = i, x1 = W - i, y1 = Hh - i, cx = W/2;
-  const d = `M${cx} ${y0}H${x1-r}A${r} ${r} 0 0 1 ${x1} ${y0+r}V${y1-r}A${r} ${r} 0 0 1 ${x1-r} ${y1}H${x0+r}A${r} ${r} 0 0 1 ${x0} ${y1-r}V${y0+r}A${r} ${r} 0 0 1 ${x0+r} ${y0}Z`;
-  rimEl.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
-  rimEl.querySelectorAll('path').forEach(pa => { pa.setAttribute('d', d); pa.style.strokeWidth = sw; });
+/* ================= relógio do tempo (tp-) =================
+   Um desenho só para o tempo em todas as telas: o estilo escolhido (TP_SETS) diz as peças de cada tela (tpLook) e os ajustes
+   finos (TP_FX) ligam e desligam o resto. Quem manda no tempo continua sendo o TM; aqui só se desenha.
+   - A tela deixa um lugar vazio (#tpT número, #tpB barra, #tpV votação, .tp-tv no Telão; na lousa é o próprio #timer) com data-tps:
+     o morph não mexe dentro dele, e TPC.sync() devolve as peças depois de cada redesenho.
+   - Nenhum efeito recebe toque. Só o FIM em tela cheia segura os toques, enquanto cobre a tela.
+   - Quando o tempo acaba, a tela de baixo não muda até o FIM cobrir tudo (TPC.hold): sem isso o teclado que desce e a troca de
+     fase apareciam como um salto. Quem redesenha pergunta antes: renderMode, tvRender e fitVVNow.
+   - O Super Senha tem relógio próprio. A votação da Adedonha fica só com a barra e os segundos. */
+const TP_SETS = [['jogo', 'Cada jogo do seu jeito', 'Placas para escrever, contorno para desenhar, onda no Segue o Fluxo'], ['placas', 'Placas', 'As placas viram em todas as telas'],
+  ['contorno', 'Contorno', 'A fita dá a volta na tela em todos os jogos'], ['pavio', 'Pavio', 'Uma corda acesa queima em volta da tela'], ['discreto', 'Discreto', 'Número e traço fino, sem festa no fim']];
+const TP_FX = {jogo:{edge:'batida', big:'fundo', fim:1, min:'todo', pl:'misto'}, placas:{edge:'batida', big:'fundo', fim:1, min:'todo', pl:'sempre'}, contorno:{edge:'batida', big:'fundo', fim:1, min:'todo'}, pavio:{edge:'batida', big:'fundo', fim:1, min:'todo'}, discreto:{edge:'', big:'', fim:0, min:'todo'}};
+/* estilo em uso: o do anfitrião vale para a sala. Quem ainda não escolheu herda o que tinha ligado nas opções antigas */
+function tpCfg(){
+  const guest = NET.role === 'guest', r = guest ? (NET.rules || {}) : S.g, t = guest ? r.tp || {} : {set: r.tSet, fx: (r.tFx || {})[r.tSet]};
+  const set = TP_FX[t.set] ? t.set : r.tFuse ? 'pavio' : r.tRim === false ? 'placas' : 'jogo', own = t.fx || (guest ? 0 : (r.tFx || {})[set]);
+  return {set, fx: Object.assign({}, TP_FX[set], !TP_FX[t.set] && r.tBig === false ? {big:''} : 0, own)};
 }
-// o quadro muda de tamanho (teclado, girar, janelas): o contorno é refeito no tamanho novo
-if (window.ResizeObserver) new ResizeObserver(() => { rimKey = ''; if (TM.run) rimShow(tmLeft(), false); else if (TM.paused) rimShow(TM.left, true); }).observe(board);
-function rimShow(left, paused){
-  frzEl.classList.toggle('on', !!paused);
-  const on = tRule('tRim') !== false && (TM.run || TM.paused) && TM.dur > 0;
-  rimEl.classList.toggle('on', on); if (!on) return;
-  rimPath();
-  const p = Math.max(0, Math.min(1, left / TM.dur)), sec = Math.ceil(left/1000);
-  rimEl.querySelector('.fg').style.strokeDasharray = `${(p*100).toFixed(2)} 100`;
-  rimEl.classList.toggle('warn', sec <= Math.max(10, TM.dur/1000*.25) && sec > 5);
-  rimEl.classList.toggle('hot', sec <= 5);
-  rimEl.classList.toggle('paused', !!paused);
+function tpSet(k, v){
+  const c = tpCfg();
+  if (k === 'set') S.g.tSet = v; else { S.g.tSet = c.set; (S.g.tFx || (S.g.tFx = {}))[c.set] = k ? Object.assign({}, c.fx, {[k]: v}) : undefined; }
+  save(); if (NET.role === 'host') pushRoster(); TPC.sync(1);
 }
-/* aviso de 1 minuto: só em contagens longas (num tempo de 1 min ele cairia logo no começo) */
-function oneMinute(){
-  toast('Falta 1 minuto');
-  const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som';
-  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()){ try{ tickSound(R.tSnd || 'bip', .35, 60); }catch(_){} }
-  if ((mode === 'vibra' || mode === 'ambos') && navigator.vibrate) try{ navigator.vibrate([60, 90, 60]); }catch(_){}
+/* o que vai para a sala: o estilo e, para quem está numa versão antiga do app, as opções equivalentes */
+function tpRules(){ const c = tpCfg(); return {tp: Object.assign({stop: stopSt()}, c), tPill: S.g.tPill !== false, tFuse: c.set === 'pavio', tEdge: !!c.fx.edge, tRim: c.set !== 'placas', tBig: !!c.fx.big}; }
+/* peças de cada tela: num = placas ou número; rim = fita, onda, corda ou fio em volta; bar = barra */
+function tpLook(set, k, game){
+  const board = k === 'livre' || k === 'rsd' || k === 'fluxo', flow = k === 'fluxo' || (k === 'tv' && game === 'fluxo');
+  if (set === 'jogo') return {num:'placas', bar: !flow, rim: flow ? 'onda' : board ? 'fita' : ''};
+  if (set === 'placas') return {num:'placas', bar:true, rim:''};
+  if (set === 'discreto') return {num:'num', bar:true, rim: board ? 'fio' : ''};
+  return k === 'voto' ? {num:'num', bar:true, rim:''} : {num:'num', bar:false, rim: set === 'pavio' ? 'corda' : 'fita'};
 }
-function bigTick(sec){
-  if (tRule('tBig') === false || sec > 5 || sec <= 0) return;
-  bigEl.textContent = sec; replay(bigEl, 'go');
-}
-function timerLooks(left, covered){
-  const pill = tRule('tPill') !== false, fuse = !!tRule('tFuse'), edge = !!tRule('tEdge');
-  if (!covered){
-    rimShow(left, false);
-    if (pill !== timerLine){ timerLine = pill; render(); }
-    timerEl.classList.toggle('ghost', !pill);
+const tpBar = '<i class="tp-sb" id="tpB" data-tps></i>', tpNum = '<div class="tp-sl" id="tpT" data-tps></div>';
+const TPC = (() => {
+  let calm = false;
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), EO = 'cubic-bezier(.2,.8,.3,1)', SPR = 'cubic-bezier(.34,1.56,.64,1)';
+  const el = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
+  const fm = s => fmtT(s * 1000), full = () => Math.round(Math.max(fullH(), innerHeight)), VV = window.visualViewport, seen = () => Math.round(VV ? Math.min(VV.height, innerHeight) : innerHeight);
+  const heat = (e, s) => { e.classList.toggle('tp-hot', s <= 5); e.classList.toggle('tp-warm', s <= 10 && s > 5); };
+
+  /* ---- placa: parada, é uma peça só e inteira. As metades só existem durante a virada ---- */
+  const face = ch => `<span class="tp-c ${ch === 'M' ? 'tp-wd' : ''}">${ch}</span>`;
+  class Tile {
+    constructor(ch){ this.ch = ch; this.e = el('tp-t'); this.b = el('tp-f', face(ch)); this.e.append(this.b); this.x = []; }
+    half(cls, ch){ const h = el('tp-h ' + cls), f = el('tp-f', face(ch)), s = el('tp-sd'); f.append(s); h.append(f); this.e.append(h); this.x.push(h); return [h, s]; }
+    rest(){ this.x.forEach(n => n.remove()); this.x = []; clearTimeout(this.tm); this.b.innerHTML = face(this.ch); }
+    set(ch, d = 0){
+      if (ch === this.ch) return;
+      const old = this.ch; this.ch = ch; this.rest(); if (calm || document.hidden) return;
+      const o = {fill:'both'}; this.half('tp-dn', old);
+      const [nw, ns] = this.half('tp-dn', ch), [up, us] = this.half('tp-up', old);
+      up.animate([{transform:'scaleY(1)'}, {transform:'scaleY(0)'}], {...o, duration:120, delay:d, easing:'cubic-bezier(.5,0,1,.6)'}); us.animate([{opacity:0}, {opacity:.4}], {...o, duration:120, delay:d});
+      nw.animate([{transform:'scaleY(0)'}, {transform:'scaleY(1)'}], {...o, duration:150, delay:d + 120, easing:'cubic-bezier(.3,0,.3,1)'}); ns.animate([{opacity:.35}, {opacity:0}], {...o, duration:150, delay:d + 120});
+      this.tm = setTimeout(() => this.rest(), d + 275);
+    }
+    hop(k){ if (calm) return; const dn = this.e.closest('.tp-bd');
+      this.e.animate([{transform:'none', easing:EO}, {transform:`translateY(${dn ? 8 + k * 10 : -12 - k * 14}%) scale(${1 + k * .1})`, offset:.32, easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:'scale(1.07,.9)', offset:.62, easing:EO}, {transform:'none'}], {duration:430}); }
   }
-  const fHid = fuseEl.hidden;
-  fuseEl.hidden = !fuse || !TM.run || presenting;
-  if (fuse && TM.run){
-    if (fHid || fuseEl._top == null){ fuseEl._top = Math.max(0, $('.top').getBoundingClientRect().bottom - 2); fuseEl.style.top = fuseEl._top + 'px'; }
-    const p = Math.max(0, Math.min(1, left / TM.dur));
-    fuseEl.style.setProperty('--p', (p * 100).toFixed(2) + '%');
-    fuseEl.classList.toggle('hot', left <= 5000);
+  /* M:SS do começo ao fim (0:05, 0:04…); acima de 9:59 entra mais uma placa; no fim as três viram FIM */
+  class Plates {
+    constructor(two){
+      this.e = el('tp-ps' + (two ? ' tp-two' : '')); this.T = [0, 1, 2].map(() => new Tile('0')); this.x = new Tile('0'); this.x.e.style.display = 'none'; this.end = false;
+      this.e.append(this.x.e, this.T[0].e, el('tp-co', '<i class="tp-dt"></i><i class="tp-dt"></i>'), this.T[1].e, this.T[2].e);
+    }
+    set(s, end){
+      const t = fm(s), n = t.length; heat(this.e, s); this.x.e.style.display = !end && n > 4 ? '' : 'none'; if (n > 4) this.x.set(t[n - 5]);
+      if (end !== this.end){ this.end = end; this.e.classList.toggle('tp-end', end);
+        if (end) ['F', 'I', 'M'].forEach((c, i) => { this.T[i].set(c, i * 70); if (!Fin.on) setTimeout(() => this.end && this.T[i].hop(1), 300 + i * 80); }); }
+      if (!end) [t[n - 4], t[n - 2], t[n - 1]].forEach((c, i) => this.T[i].set(c));
+    }
+    beat(s){ this.T[2].hop((6 - s) / 5); }
   }
-  return edge;
+  /* número simples: cada algarismo rola dentro da própria casa */
+  class Num {
+    constructor(){ this.e = el('tp-n'); this.v = ''; }
+    set(s, end){
+      const t = end ? 'Fim' : fm(s), o = this.v; heat(this.e, s); if (t === o) return; this.v = t;
+      if (o.length !== t.length || calm || end || o === 'Fim'){
+        this.e.innerHTML = [...t].map(c => `<span class="tp-nc ${c === ':' ? 'tp-pt' : end ? 'tp-nw' : ''}"><span class="tp-ni">${c}</span></span>`).join('');
+        if (end && !calm) this.e.animate([{transform:'scale(.6)'}, {transform:'none'}], {duration:380, easing:SPR}); return; }
+      [...t].forEach((c, i) => {
+        if (c === o[i]) return;
+        const b = this.e.children[i], a = b.lastChild; while (b.children.length > 1) b.firstChild.remove();
+        const n = document.createElement('span'); n.className = 'tp-ni'; n.textContent = c; b.append(n);
+        n.animate([{transform:'translateY(100%)'}, {transform:'none'}], {duration:240, easing:EO});
+        a.animate([{transform:'none'}, {transform:'translateY(-100%)'}], {duration:240, easing:EO, fill:'both'}).onfinish = () => a.remove();
+      });
+    }
+    beat(s){ if (!calm) this.e.animate([{transform:`scale(${1.14 + (6 - s) * .03})`}, {transform:'none'}], {duration:480, easing:EO}); }
+  }
+  /* discreto até os 10 s finais; aí o número vira placas no mesmo lugar */
+  class Duo {
+    constructor(two){ this.a = new Num(); this.b = new Plates(two); this.e = el('tp-du'); this.e.append(this.a.e, this.b.e); this.on = null; }
+    set(s, end){
+      const p = s <= 10; this.a.set(s, false); this.b.set(s, end); if (p === this.on) return;
+      const first = this.on === null; this.on = p; this.a.e.style.visibility = p ? 'hidden' : ''; this.b.e.style.visibility = p ? '' : 'hidden';
+      if (p && !first && !calm) this.b.T.forEach((t, i) => t.e.animate([{transform:'scale(.3,.1)', opacity:0}, {transform:'none', opacity:1}], {duration:380, delay:i * 55, easing:SPR, fill:'backwards'}));
+    }
+    beat(s){ this.b.beat(s); }
+  }
+  class Bar {
+    constructor(){ this.e = el('tp-b', '<div class="tp-bf"></div>'); this.p = -1; }
+    at(p, s, left, edge){
+      if (Math.abs(p - this.p) > .0004){ this.p = p; this.e.firstChild.style.transform = `translateX(${((p - 1) * 100).toFixed(2)}%)`; }
+      heat(this.e, s); const g = edge && s <= 5 ? (1 + .8 * cl((5000 - left) / 4000)).toFixed(2) : ''; if (g !== this.g){ this.g = g; this.e.style.transform = g ? `scaleY(${g})` : ''; }
+    }
+  }
+
+  /* ---- contorno: um traço só, com três materiais (fita, corda, onda). Tudo chapado, sem brilho ---- */
+  const FSH = new Path2D('M-9 0C-5 -5.6 3 -6.4 8.5 0C3 6.4 -5 5.6 -9 0Z'), TAIL = new Path2D('M-7.5 0L-14 -5.4Q-12 0 -14 5.4Z');
+  const blend = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t)), rgb = c => `rgb(${c})`;
+  const AM = [[255, 173, 42], [201, 122, 10]], OR = [[255, 132, 26], [194, 90, 4]], RD = [[238, 63, 71], [166, 28, 42]], BL = [[62, 166, 255], [24, 104, 196]];
+  const rims = new Set(), sized = window.ResizeObserver && new ResizeObserver(() => rims.forEach(r => { r.old = true; }));
+  addEventListener('resize', () => rims.forEach(r => { r.old = true; })); if (VV) VV.addEventListener('resize', () => rims.forEach(r => { r.old = true; }));
+  class Rim {
+    constructor(host, rad, fixed, z, lite){
+      Object.assign(this, {h: host, rad, fixed, z, lite, old: true, key: '', k: '', b: [], pt: [], rp: [], hue: AM.map(x => x.slice()), end: -1, fj: 9, s1: 0, idle: 0});
+      this.c = document.createElement('canvas'); this.c.className = 'tp-rim' + (fixed ? ' tp-fx' : ''); host.append(this.c); this.g = this.c.getContext('2d'); rims.add(this); if (sized && !fixed) sized.observe(host);
+    }
+    off(){ rims.delete(this); if (sized && !this.fixed) sized.unobserve(this.h); this.c.remove(); }
+    /* o caminho em pontos, a partir do meio do alto; o tamanho só é medido quando muda (medir a cada quadro travava o teclado do iPhone) */
+    fit(){
+      if (!this.old || (this.W && Fin.on && !Fin.done)) return !!this.W; this.old = false; // o teclado fechando não estica o contorno: a cobertura parte dele
+      const W = this.fixed ? innerWidth : this.h.clientWidth, H = this.fixed ? seen() : this.h.clientHeight, D = Math.min(fxLite() ? 1.5 : 3, devicePixelRatio || 1), K = W + 'x' + H + ':' + D;
+      if (K === this.key) return !!W; this.key = K; this.W = W; if (!W || !H) return !!(this.W = 0);
+      this.H = H; this.D = D; this.c.width = W * D; this.c.height = H * D; this.c.style.height = H + 'px';
+      const r = Math.max(2, this.rad), P = this.P = [], st = 2.5; let s = 0;
+      const ln = (ax, ay, bx, by, nx, ny) => { const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(L / st)); for (let j = 0; j < n; j++) P.push([ax + (bx - ax) * j / n, ay + (by - ay) * j / n, nx, ny, s + L * j / n]); s += L; };
+      const ar = (cx, cy, a0) => { const L = r * Math.PI / 2, n = Math.max(4, Math.round(L / st)); for (let j = 0; j < n; j++){ const a = a0 + Math.PI / 2 * j / n; P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, -Math.cos(a), -Math.sin(a), s + L * j / n]); } s += L; };
+      ln(W / 2, 0, W - r, 0, 0, 1); ar(W - r, r, -Math.PI / 2); ln(W, r, W, H - r, -1, 0); ar(W - r, H - r, 0); ln(W - r, H, r, H, 0, -1); ar(r, H - r, Math.PI / 2); ln(0, H - r, 0, r, 1, 0); ar(r, r, Math.PI); ln(r, 0, W / 2, 0, 0, 1);
+      P.push([W / 2, 0, 0, 1, s]); this.L = s; return true;
+    }
+    at(s){ const P = this.P; let a = 0, b = P.length - 1; s = cl(s, 0, this.L); while (b - a > 1){ const m = (a + b) >> 1; if (P[m][4] <= s) a = m; else b = m; }
+      const t = (s - P[a][4]) / Math.max(.001, P[b][4] - P[a][4]); return [0, 1, 2, 3].map(i => P[a][i] + (P[b][i] - P[a][i]) * t); }
+    /* faixa entre s0 e s1: por fora em o(s), por dentro em w(s) */
+    strip(s0, s1, o, w, col){
+      if (s1 - s0 < .5) return;
+      const g = this.g, Q = [[...this.at(s0), s0]]; for (const p of this.P) if (p[4] > s0 && p[4] < s1) Q.push(p); Q.push([...this.at(s1), s1]);
+      g.beginPath(); Q.forEach((p, i) => { const d = typeof o === 'function' ? o(p[4]) : o; g[i ? 'lineTo' : 'moveTo'](p[0] + p[2] * d, p[1] + p[3] * d); });
+      for (let i = Q.length - 1; i >= 0; i--){ const p = Q[i], d = w(p[4]); g.lineTo(p[0] + p[2] * d, p[1] + p[3] * d); } g.closePath(); g.fillStyle = col; g.fill();
+    }
+    beat(s){ this.b.push({t:0, k: s <= 5 ? 1 : s <= 10 ? .55 : .3}); if (s <= 5) this.fj = 0; }
+    spray(x, y, n, cols, up){ for (let i = 0; i < n; i++){ const a = Math.random() * 6.283, v = (30 + Math.random() * 90) * this.z; this.pt.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, r: (1.2 + Math.random() * 2.2) * this.z, t:0, d: .45 + Math.random() * .4, c: cols[i % cols.length]}); } }
+    /* batida: a cada segundo sai uma onda da ponta do contorno (ou do relógio, sem contorno) e corre pela borda até o lado oposto */
+    hit(s, clock){
+      if (calm || !this.fit()) return; let c = this.s1;
+      if (!(c > 0)){ const r = clock && clock.getBoundingClientRect(), h = this.c.getBoundingClientRect(); c = r && r.width ? (cl(r.left + r.width / 2 - h.left, this.rad, this.W - this.rad) - this.W / 2 + this.L) % this.L : 0; }
+      this.rp.push({t:0, k:(6 - s) / 5, c}); }
+    rip(s){
+      let v = 0; const z = this.z, L = this.L;
+      for (const r of this.rp){ const u = r.t / .92, q = 1 - Math.pow(1 - u, 2.2), d = Math.abs(s - r.c), n = (Math.min(d, L - d) - q * L * .5) / ((38 + 60 * q) * z);
+        if (n > -2.4 && n < 2.4) v = Math.max(v, (Math.exp(-n * n) - .003) * (9 + 9 * r.k) * z * Math.min(1, u * 9) * (1 - u * u)); }
+      return Math.max(0, v); }
+    finish(){ if (this.end < 0){ this.end = 0; this.ed = 0; } }
+    draw(k, o, dt, t){
+      const {p, left, run, edge, big} = o, sec = Math.ceil(left / 1000), thin = k === 'fio';
+      // fita parada longe do fim: dez quadros por segundo bastam
+      if ((k === 'fita' || thin) && !this.old && this.end < 0 && !this.b.length && !this.pt.length && !this.rp.length && this.k === k && (left > 10500 || !run)){ this.idle += dt; if (this.idle < .1) return; dt = this.idle; } this.idle = 0;
+      if (!this.fit()) return;
+      const g = this.g, z = this.z, L = this.L, lite = this.lite; g.setTransform(this.D, 0, 0, this.D, 0, 0); g.clearRect(0, 0, this.W, this.H);
+      this.rp.forEach(r => { r.t += dt; }); this.rp = this.rp.filter(r => r.t < .92);
+      // nos 5 s finais o contorno segue diminuindo no mesmo passo e só ganha corpo
+      const g5 = edge && (left <= 5000 || this.end >= 0) ? 1 + (calm ? .4 : .85) * cl((5000 - left) / 4000) : 1, rip = s => this.rp.length ? this.rip(s) : 0;
+      if (this.rp.length){ const wt = k === 'onda' ? s => rip(s) * (1 + .16 * Math.sin(s / (15 * z) + t * 5)) : rip; this.strip(0, L, 0, wt, k === 'corda' ? '#ff7a1f' : '#ee3f47'); this.strip(0, L, s => wt(s) * .7, wt, k === 'corda' ? '#c2410a' : '#a61c2a'); }
+      if (!k){ this.fj += dt; this.s1 = 0; return; }
+      const want = k === 'onda' ? (this.end >= .1 && big ? BL : sec <= 5 ? RD : sec <= 10 ? OR : BL) : sec <= 5 ? RD : sec <= 10 ? OR : AM;
+      this.hue = this.k !== k ? want.map(x => x.slice()) : this.hue.map((c, i) => c.map((x, j) => x + (want[i][j] - x) * Math.min(1, dt * 7))); this.k = k;
+      const c1 = rgb(this.hue[0].map(Math.round)), c2 = rgb(this.hue[1].map(Math.round));
+      this.b.forEach(b => { b.t += dt; }); this.b = this.b.filter(b => b.t < 1.1); this.fj += dt; if (this.end >= 0) this.end += dt;
+      const e = this.end; let s1 = p * L, out = 0; this.s1 = e < 0 ? s1 : 0;
+      // no fim o traço fecha a volta e some
+      if (e >= 0 && !thin){ s1 = (1 - Math.pow(1 - cl(e / .45), 3)) * L; out = cl((e - 1.5) / .5);
+        if (e > .45 && !this.ed){ this.ed = 1; const a = this.at(L); this.b.push({t:0, k:1.4, all:1}); if (!calm) this.spray(a[0], a[1] + 6, 16, k === 'corda' ? ['#ffd34d', '#ff7a1f', '#8a8279'] : [c1, c2, c1], 40); } }
+      const tw = (thin ? 3 : k === 'onda' ? 6.5 : 7) * z, base = tw * g5, fade = 1 - out;
+      this.strip(0, L, 0, () => tw * (thin ? 1 : .72) * fade, lite ? 'rgba(40,30,14,.1)' : 'rgba(255,255,255,.1)');
+      if (s1 < 1 && e < 0) return;
+      const whole = e >= 0 && s1 > L - 1, rd = d => Math.sqrt(cl(1 - Math.pow(1 - cl(d / (base * .6)), 2))), taper = s => whole ? 1 : Math.min(rd(s1 - s), rd(s));
+      const bulge = s => { if (calm) return 0; let v = 0; for (const b of this.b){ if (b.all){ v += b.k * Math.sin(cl(b.t / .5) * Math.PI) * 3.5; continue; } const d = (s - s1 + b.t * 620 * z) / (34 * z); if (d > -3 && d < 3) v += b.k * 4.4 * Math.exp(-d * d) * (1 - b.t / 1.1); } return v * z + rip(s) * .55; };
+      if (k === 'fita' || thin){ const w = s => (base + bulge(s)) * taper(s) * fade; this.strip(0, s1, 0, w, c1); if (!thin) this.strip(0, s1, s => w(s) * .68, w, c2); }
+      else if (k === 'onda') this.wave(s1, e, whole, base, fade, bulge, c1, c2, calm ? 0 : t, sec, run, dt);
+      else if (e >= 0){ const w = s => (base + bulge(s)) * taper(s) * fade; this.strip(0, s1, 0, w, '#ff7a1f'); this.strip(0, s1, s => w(s) * .6, w, '#c2410a'); }
+      else this.rope(s1, g5, fade, rd, bulge, sec, run, dt, t);
+      this.pt = this.pt.filter(q => (q.t += dt) < q.d);
+      for (const q of this.pt){ q.x += q.vx * dt; q.y += q.vy * dt; if (!q.fl) q.vy += 190 * dt; const u = q.t / q.d; g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, q.r * (1 - u * u), 0, 7); g.fill(); }
+    }
+    wave(s1, e, whole, base, fade, bulge, c1, c2, T, sec, run, dt){
+      const g = this.g, z = this.z, L = this.L, lite = this.lite, sm = x => x * x * (3 - 2 * x), near = s => whole ? 1 : sm(cl((s1 - s) / (46 * z))) * sm(cl(s / (46 * z)));
+      const wv = (s, a, l, v, f) => a * Math.sin(s / (l * z) + T * v + f), cr = d => Math.exp(-Math.pow((d - 34 * z) / (15 * z), 2)), crest = s => e >= 0 ? 0 : 4.2 * z * (cr(s1 - s) + cr(s)), jo = L / Math.round(L / (2 * Math.PI * 17 * z)) / 6.2832 / z;
+      const W1 = s => Math.max(0, base + wv(s, 1.8, jo, 2.6, 0) * z + wv(s, .8, jo / 2, -1.9, 1) * z + crest(s) + bulge(s) * .8) * near(s) * fade, W2 = s => Math.max(0, base + 3 * z + wv(s, 2.1, jo * 1.35, -1.7, 2) * z + crest(s) + bulge(s)) * near(s) * fade;
+      this.strip(0, s1, 0, W2, rgb(blend(this.hue[0], lite ? [255, 255, 255] : [10, 12, 20], .45))); this.strip(0, s1, 0, W1, c1); this.strip(0, s1, 0, s => W1(s) * .42, c2);
+      if (e >= 0) return;
+      // o peixe leva a ponta até o último segundo e salta a cada um dos cinco finais
+      const a = this.at(s1 - 2 * z), up = this.fj < .5 && !calm, d = (9 + (calm ? 0 : Math.sin(cl(this.fj / .5) * Math.PI) * 15 + Math.sin(T * 3) * .8)) * z, wg = calm ? 0 : Math.sin(T * (sec <= 5 ? 24 : 11)) * .34;
+      g.save(); g.translate(a[0] + a[2] * d, a[1] + a[3] * d); g.rotate(Math.atan2(-a[2], a[3]) + Math.PI + (up ? Math.cos(cl(this.fj / .5) * Math.PI) * .7 : 0)); g.scale(z * 1.02, z * 1.02);
+      g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = lite ? '#fbfaf6' : '#15151a'; g.save(); g.rotate(wg); g.stroke(TAIL); g.restore(); g.stroke(FSH);
+      g.fillStyle = c2; g.save(); g.rotate(wg); g.fill(TAIL); g.restore(); g.fillStyle = c1; g.fill(FSH);
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(4, -1.2, 1.9, 0, 7); g.fill(); g.fillStyle = '#16151a'; g.beginPath(); g.arc(4.5, -1.2, 1, 0, 7); g.fill(); g.restore();
+      if (run && !calm && Math.random() < dt * 5) this.pt.push({x: a[0] + a[2] * d, y: a[1] + a[3] * d, vx: (Math.random() - .5) * 14 + a[2] * 16, vy: (Math.random() - .5) * 14 + a[3] * 16, r: (1 + Math.random() * 1.6) * z, t:0, d:.8, c:c1, fl:1});
+    }
+    rope(s1, g5, fade, rd, bulge, sec, run, dt, t){
+      const g = this.g, z = this.z, w = s => (6.4 * z * g5 + bulge(s) * .6) * fade * rd(s), wide = s => w(s) + 1.4 * z;
+      this.strip(0, s1, 0, w, '#c08a48'); this.strip(0, s1, s => w(s) * .74, w, '#7d5325');
+      g.strokeStyle = '#8a5c2a'; g.lineWidth = 1.5 * z; g.beginPath();
+      for (let s = 3 * z; s < s1 - 2 * z; s += 6 * z){ const a = this.at(s - 2.2 * z), b = this.at(s + 2.2 * z), q = w(s); g.moveTo(a[0] + a[2] * q * .1, a[1] + a[3] * q * .1); g.lineTo(b[0] + b[2] * q * .9, b[1] + b[3] * q * .9); } g.stroke();
+      if (s1 > 30 * z){ this.strip(9 * z, 16 * z, 0, wide, '#7d5325'); this.strip(10.5 * z, 12 * z, 0, wide, '#e0b06c'); this.strip(13 * z, 14.5 * z, 0, wide, '#e0b06c'); }
+      this.strip(Math.max(0, s1 - 9 * z), s1, 0, w, '#3a2a1c');
+      const a = this.at(s1), x = a[0] + a[2] * 3 * z, y = a[1] + a[3] * 3 * z, f = calm ? 0 : Math.floor(t * 16), kb = 1 + (sec <= 5 ? .35 : 0) + .16 * Math.sin(f * 2.3);
+      [[13, 5.6, '#ff7a1f'], [9, 4, '#ffd34d'], [4, 3, '#fffaf0']].forEach(([R, r, c], i) => { g.fillStyle = c; g.beginPath(); for (let j = 0; j < 16; j++){ const q = (j % 2 ? r : R * (.8 + .3 * Math.abs(Math.sin(f * 1.7 + j * 2.1)))) * z * kb, an = j * Math.PI / 8 + f * .5 * (i + 1); g.lineTo(x + Math.cos(an) * q, y + Math.sin(an) * q); } g.closePath(); g.fill(); });
+      if (run && !calm && Math.random() < dt * (sec <= 5 ? 34 : 15)) this.pt.push({x, y, vx: (Math.random() - .5) * 70 + a[2] * 50, vy: (Math.random() - .5) * 60 - 30 + a[3] * 40, r: (.9 + Math.random() * 1.3) * z, t:0, d: .35 + Math.random() * .3, c: Math.random() < .5 ? '#ffd34d' : '#ff7a1f'});
+    }
+  }
+
+  /* ---- o FIM vem para a frente, cobre a tela e abre já na próxima ---- */
+  const TA = .34, TB = .92, TC = 1.62, TD = 2.25, io3 = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const Fin = {
+    on: false, t0: 0, pend: new Set(), pt: [], c: null, w: null,
+    t(){ return (performance.now() - this.t0) / 1000; },
+    start(){
+      this.stop(); this.on = true; const typing = seen() < full() * .8; this.t0 = performance.now() - (typing ? 160 : 0); this.fl = 0; this.tv = TV.on; this.z = TV.on ? Math.max(1, innerHeight / 450) : 1;
+      this.W = innerWidth; this.H = full(); this.D = Math.min(2, devicePixelRatio || 1); this.cov = setTimeout(() => this.cover(), TB * 1000 - (typing ? 160 : 0));
+      const c = this.c = document.createElement('canvas'); c.className = 'tp-cv'; c.width = this.W * this.D; c.height = this.H * this.D; c.style.height = this.H + 'px'; this.g = c.getContext('2d'); document.body.append(c);
+      const b = where && where.board && board.getBoundingClientRect(); this.R = b ? {x: b.left, y: b.top, w: b.width, h: b.height, r: rad()} : {x:0, y:0, w: this.W, h: seen(), r: rad()};
+      const pl = look.num === 'placas' || !!card; this.k = look.rim || 'placas';
+      const w = this.w = el('tp-fw ' + (this.k === 'placas' ? 'tp-red' : this.k === 'corda' ? 'tp-wht tp-fire' : 'tp-wht')); w.style.fontSize = Math.min(this.W * .335, this.H * .4) + 'px'; w.style.top = this.H / 2 + 'px'; w.style.visibility = 'hidden';
+      this.L = [...'FIM'].map(ch => { const n = pl ? new Tile(ch).e : el('tp-fl', ch); w.append(n); return n; }); document.body.append(w);
+      if (card){ card.t.set('I', 40); if (this.k !== 'placas'){ card.t.x.forEach((h, i) => { if (i !== 1) h.firstChild.classList.add('tp-old'); }); card.w.classList.add('tp-cl'); } }
+    },
+    /* o relógio (ou a placa que contava) cresce até o meio da tela e vira o FIM */
+    fly(){
+      this.fl = 1; const w = this.w; w.style.visibility = '';
+      if (card){
+        const k = from(w, card.w); card.w.remove(); card = null; if (num) num.e.style.opacity = 0; if (calm) return;
+        w.animate([{transform:k}, {transform:'none'}], {duration:520, easing:'cubic-bezier(.5,0,.2,1)', fill:'backwards'}); this.L[1].style.zIndex = 1;
+        [0, 2].forEach(i => this.L[i].animate([{transform:`translateX(${i ? -100 : 100}%)`}, {transform:`translateX(${i ? 6 : -6}%) rotate(${i ? 3 : -3}deg)`, offset:.7}, {transform:'none'}], {duration:560, delay:60, easing:'cubic-bezier(.3,0,.3,1)', fill:'backwards'})); return; }
+      const m = num && face1(), a = m && m.getBoundingClientRect(), b = w.getBoundingClientRect(); if (num) num.e.style.opacity = 0; if (calm) return;
+      const st = a && a.width ? `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})` : 'scale(.1)';
+      w.animate([{transform:st, easing:'cubic-bezier(.5,0,.2,1)'}, {transform:'scale(1.07)', offset:.74, easing:'cubic-bezier(.4,0,.6,1)'}, {transform:'none'}], {duration:640, fill:'backwards'});
+      this.L.forEach((n, i) => n.animate([{transform:'none'}, {transform:`rotate(${(i - 1) * 7}deg) translateY(${i === 1 ? -6 : 3}%)`, offset:.45}, {transform:'none', offset:.8}, {transform:'none'}], {duration:640}));
+    },
+    leave(){
+      this.fl = 2; const wt = this.k === 'onda';
+      this.L.forEach((n, i) => n.animate(wt ? [{transform:'none', easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:`translateY(${this.H * .62}px) rotate(${(i - 1) * 16}deg)`}]
+        : [{transform:'none'}, {transform:'translateY(6%) scale(.94)', offset:.25, easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:`translateY(-${this.H * .7}px) rotate(${(i - 1) * 9}deg)`}], {duration: wt ? 560 : 460, delay:i * 45, fill:'both'}));
+    },
+    /* a tela está coberta: agora a de baixo pode mudar */
+    cover(){ clearTimeout(this.cov); this.cov = 0; if (!this.on) return; this.done = true; ended = false; const L = [...this.pend]; this.pend.clear(); drop(); L.forEach(f => { try{ f(); }catch(e){ nlog('tp-err', String(e && e.message)); } }); sync(1); },
+    stop(){ if (this.cov) this.cover(); this.on = false; this.done = false; this.pt = []; if (this.c) this.c.remove(); if (this.w) this.w.remove(); this.c = this.w = null; },
+    /* retângulo de cantos redondos, com a borda ondulada (fogo) ou lisa (fita) */
+    box(x, y, w, h, r, am, ph){
+      const g = this.g; if (w <= 0 || h <= 0) return; r = Math.min(r, w / 2, h / 2);
+      const P = [], st = am ? 7 : 1e9, seg = (ax, ay, bx, by, nx, ny) => { const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / st)); for (let i = 0; i < n; i++) P.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n, nx, ny]); };
+      const arc = (cx, cy, a) => { const n = Math.max(6, Math.round(r * 1.57 / 7)); for (let i = 0; i < n; i++){ const q = a + Math.PI / 2 * i / n; P.push([cx + Math.cos(q) * r, cy + Math.sin(q) * r, -Math.cos(q), -Math.sin(q)]); } };
+      seg(x + r, y, x + w - r, y, 0, 1); arc(x + w - r, y + r, -Math.PI / 2); seg(x + w, y + r, x + w, y + h - r, -1, 0); arc(x + w - r, y + h - r, 0); seg(x + w - r, y + h, x + r, y + h, 0, -1); arc(x + r, y + h - r, Math.PI / 2); seg(x, y + h - r, x, y + r, 1, 0); arc(x + r, y + r, Math.PI);
+      P.forEach((p, i) => { const d = am * (Math.abs(Math.sin(i * .42 + ph)) * .7 + Math.abs(Math.sin(i * .23 - ph * 1.6)) * .6 - .6); g[i ? 'lineTo' : 'moveTo'](p[0] + p[2] * d, p[1] + p[3] * d); }); g.closePath();
+    },
+    draw(dt){
+      const t = this.t(), g = this.g, W = this.W, H = this.H, z = this.z; if (t > TD + .05){ this.stop(); return; }
+      if (t >= TA && !this.fl) this.fly(); if (t >= TC - .08 && this.fl === 1) this.leave();
+      g.setTransform(this.D, 0, 0, this.D, 0, 0); g.clearRect(0, 0, W, H); if (t < TA) return;
+      const q = io3((t - TA) / (TB - TA)), o = io3((t - TC) / (TD - TC)), out = t >= TC; if (out) this.c.style.pointerEvents = 'none';
+      if (this.k === 'placas'){ // duas portas, com a emenda no meio
+        const h = out ? H / 2 * (1 - o) : H / 2 * q, E = 7 * z; g.fillStyle = '#25252c'; g.fillRect(0, 0, W, h + .5); g.fillRect(0, H - h - .5, W, h + 1); g.fillStyle = '#131317'; g.fillRect(0, h - E, W, E); g.fillRect(0, H - E, W, h > 0 ? E : 0);
+        if (h < H / 2 - .5){ g.fillStyle = '#34343d'; g.fillRect(0, H - h, W, 2.5 * z); } return; }
+      if (this.k === 'onda'){ // a água sobe, cobre e desce
+        const y = out ? -30 + (H + 60) * o : H + 30 - (H + 60) * q, T = t * 5;
+        const lay = (dy, a, l, v, c) => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, y + dy + a * z * Math.sin(x / (l * z) + T * v) + a * .4 * z * Math.sin(x / (l * .47 * z) - T * v * .8)); g.lineTo(W, H); g.closePath(); g.fillStyle = c; g.fill(); };
+        lay(-15 * z, 10, 44, -.8, '#a9d6ff'); lay(-4 * z, 9, 37, 1, '#3ea6ff'); lay(20 * z, 9, 52, -.6, '#2c8de6');
+        if (Math.random() < dt * 40 && !out) this.pt.push({x: Math.random() * W, y: Math.min(H, y + 60 + Math.random() * H * .7), r: (2 + Math.random() * 6) * z, t:0}); this.pt = this.pt.filter(b => (b.t += dt) < .9 && b.y > y + 18 * z);
+        g.fillStyle = 'rgba(255,255,255,.34)'; this.pt.forEach(b => { b.y -= 150 * z * dt; g.beginPath(); g.arc(b.x, b.y, b.r * Math.min(1, b.t * 6), 0, 7); g.fill(); }); return; }
+      // fita e fogo: o contorno engorda até fechar a tela e abre do meio para fora
+      const fire = this.k === 'corda', am = fire ? 26 * z : 0, ph = Math.floor(t * 18) * .7, R = this.R, hole = (R.w < R.h ? R.h : R.w) / 2 + 40;
+      const ring = (e, col) => {
+        g.beginPath();
+        if (!out){ const x = R.x * (1 - q), y = R.y * (1 - q), r = R.x + R.w + (W - R.x - R.w) * q, b = R.y + R.h + (H - R.y - R.h) * q; this.box(x, y, r - x, b - y, R.r * (1 - q), 0, 0);
+          const m = Math.max(0, 7 * z + hole * q - e), mx = Math.min(m * R.w / Math.max(R.w, R.h) + 4, m); this.box(R.x + mx, R.y + m, R.w - mx * 2, R.h - m * 2, R.r, am * Math.sin(Math.min(1, q * 1.4) * Math.PI), ph); }
+        else { g.rect(0, 0, W, H); const w = (W + 90) * o - e * 2, h = (H + 90) * o - e * 2; this.box((W - w) / 2, (H - h) / 2, w, h, 40 * z, am, ph); }
+        g.fillStyle = col; g.fill('evenodd'); };
+      ring(0, fire ? '#ffc53d' : '#a61c2a'); ring((fire ? 12 : 9) * z, fire ? '#ff7a1f' : '#ee3f47');
+    }
+  };
+
+  /* ---- número grande: ao fundo (gigante, atrás do que está escrito) ou placa (sai do relógio e vira na frente) ---- */
+  const bigs = el('tp-bg'); document.body.append(bigs); let card = null, bigS = 0;
+  const from = (n, m) => { const a = m.getBoundingClientRect(), b = n.getBoundingClientRect(); return `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.height / b.height})`; };
+  const face1 = () => num.b && num.on ? num.b.e : num.a ? num.a.e : num.e;
+  function bigN(s){
+    if (fx.big === 'fundo'){
+      if (s === bigS) return; bigS = s; const o = bigs.lastChild, ez = 'cubic-bezier(.6,0,.15,1)', d = calm ? 150 : 520; while (bigs.children.length > 1) bigs.firstChild.remove();
+      if (o) o.animate(calm ? [{opacity:1}, {opacity:0}] : [{transform:'none'}, {transform:'translateY(-100%)'}], {duration:d, easing:ez, fill:'forwards'}).onfinish = () => o.remove();
+      if (s > 0){ const n = el('tp-bn', String(s)); bigs.style.height = seen() + 'px'; bigs.style.setProperty('--tp-s', Math.min(innerWidth * 1.58, seen() * 1.04).toFixed(0) + 'px'); bigs.append(n); n.animate(calm ? [{opacity:0}, {opacity:1}] : [{transform:'translateY(100%)'}, {transform:'none'}], {duration:d, easing:ez}); }
+      return; }
+    if (fx.big !== 'placa') return;
+    if (s > 0 && !card){
+      const t = new Tile(String(s)), w = el('tp-bp tp-hot'); w.append(t.e); w.style.top = seen() / 2 + 'px'; w.style.fontSize = Math.min(innerWidth * .46, seen() * .4) + 'px'; document.body.append(w); card = {t, w};
+      if (!calm && num) w.animate([{transform: from(w, face1()), easing:'cubic-bezier(.4,0,.2,1)'}, {transform:'scale(1.06)', offset:.75}, {transform:'none'}], {duration:460}); return; }
+    if (s > 0){ card.t.set(String(s)); if (!calm) card.w.animate([{transform:'none', easing:EO}, {transform:'scale(1.07)', offset:.35, easing:'ease-in-out'}, {transform:'none'}], {duration:360}); return; }
+    if (!card || Fin.on) return;
+    const b = card; card = null; if (calm || !num){ b.w.remove(); return; }
+    b.w.animate([{transform:'none'}, {transform: from(b.w, face1())}], {duration:420, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'}).onfinish = () => b.w.remove();
+  }
+  function bigOff(){ bigS = 0; bigs.replaceChildren(); if (card){ card.w.remove(); card = null; } }
+
+  /* ---- aviso de cada minuto ("Salto"): o algarismo do minuto pula do relógio, cresce, abre a palavra e volta para o lugar.
+     Tudo sai de uma conta só do tempo, desenhada quadro a quadro: sem emenda entre pulo, pouso, mola e volta, e com algarismo e
+     palavra sempre no mesmo quadro (em animações separadas eles se soltavam e a palavra piscava).
+     src: at() = lugar do algarismo agora ou null, els = o que fica apagado enquanto ele está fora, col = cores, em/x/y = tamanho e centro ---- */
+  const Hop = {
+    l: null, raf: 0, tm: 0,
+    off(now){
+      cancelAnimationFrame(this.raf); clearTimeout(this.tm); const l = this.l, s = this.s; this.l = this.s = null; if (s) s.els.forEach(e => e.style.opacity = '');
+      if (l) if (now || calm) l.remove(); else l.animate([{opacity:1}, {opacity:0}], {duration:140, fill:'forwards'}).onfinish = () => l.remove();
+    },
+    go(n, src){
+      this.off(true); const c0 = src.at(); if (!c0) return false;
+      const last = n === 1, l = this.l = el('tp-mn' + (src.cls || '')), g = el('tp-mg'), d = el('tp-md'), t = new Tile(String(n)); this.s = src;
+      const w = el('tp-mw' + (last ? ' tp-ml' : ''), `<span class="tp-mt">${last ? 'minuto' : 'minutos'}</span>`), put = c => { t.e.style.cssText = `--tp-f:${c[0]};--tp-e:${c[1]};--tp-x:${c[2]}`; }, RED = ['#ee3f47', '#a51c2a', '#fff'];
+      put(last ? RED : src.col); d.append(t.e); g.append(w, d); l.style.height = src.H + 'px'; l.append(g); document.body.append(l);
+      // o maior tamanho em que algarismo e palavra cabem com folga, já contando o balanço da mola
+      g.style.fontSize = '100px'; const em = Math.min(src.em, src.W * .88 / (w.offsetWidth / 100 + .77)); g.style.fontSize = em + 'px';
+      const dw = em * .7, gap = em * .07, ww = w.offsetWidth, sh = -(gap + ww) / 2, OUT = last ? 2150 : 1750;
+      if (calm){ w.style.left = dw / 2 + gap + 'px'; g.style.transform = `translate(${src.x + sh}px,${src.y}px)`; l.animate([{opacity:0}, {opacity:1}], {duration:200}); this.tm = setTimeout(() => this.off(), OUT); return true; }
+      // com placa, a cópia assume o lugar já no primeiro quadro; no número simples, só depois de ficar inteira em cima dele
+      const ghost = o => src.els.forEach(e => e.style.opacity = o); ghost(src.fade ? '' : 0);
+      const ring = el('tp-mr' + (last ? ' tp-ml' : '')); ring.style.cssText = `left:${src.x - em * .6}px;top:${src.y - em * .6}px;width:${em * 1.2}px;height:${em * 1.2}px;border-width:${Math.max(2, em * .035)}px;opacity:0`; l.prepend(ring);
+      const io = p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), sin = Math.sin, exp = Math.exp, PI = Math.PI, up = src.H * .06, k0 = c0.h / em, A = 120, B = 520, O = 640, S = 190, E = 590, F = src.fade ? 90 : 20, rise = Math.min(src.H * .12, (c0.y - c0.h / 2) * 1.3); // rise: quanto sobe antes de descer para o meio da tela, sem passar da borda de cima
+      let c = null, flip = false; const t0 = performance.now();
+      const draw = now => {
+        if (this.l !== l) return; const ms = Math.max(0, now - t0), z = ms - OUT; let x, y, a = 0, sx = 1, sy = 1, p;
+        // quanto a palavra está aberta: 0 = atrás do algarismo, 1 = aberta (com mola na ida)
+        const q0 = ms - O, op = z >= 0 ? 1 - io(Math.min(1, z / 230)) : q0 <= 0 ? 0 : 1 - exp(-q0 / 95) * (Math.cos(q0 / 120) + .55 * sin(q0 / 120));
+        // agacha com o pé no lugar: nada desce da linha do relógio
+        if (ms < A){ p = sin(ms / A * PI / 2); x = c0.x; y = c0.y + c0.h * .09 * p; sx = k0 * (1 + .1 * p); sy = k0 * (1 - .18 * p); }
+        else if (ms < B){ p = (ms - A) / (B - A); const e = io(p), k = k0 + (1 - k0) * e, r = Math.max(0, 1 - p * 5), v = sin(p * PI) * .07;
+          x = c0.x + (src.x - c0.x) * e; y = c0.y + c0.h * .09 * r + (src.y - c0.y) * e - rise * 4 * p * (1 - p) * (1.2 - .6 * p); a = -7 * p; sx = k * (1 + .1 * r - v); sy = k * (1 - .18 * r + v); }
+        else if (z < 0){ const q = (ms - B) / 1000, m = exp(-7.5 * q) * sin(q * 17); x = src.x; y = src.y + em * .11 * m; a = -7 * exp(-7 * q) * Math.cos(q * 12); sx = 1 + .17 * m; sy = 1 - .24 * m; }
+        else {
+          // volta: mede o relógio a cada quadro, porque a tela pode andar no caminho (teclado, rolagem)
+          if (!(c = src.at())){ this.off(); return; }
+          if (z >= E + F){ this.off(true); if (src.land) src.land(); return; }
+          if (z < S){ x = src.x; y = src.y + em * .05 * sin(z / S * PI); }
+          else { p = Math.min(1, (z - S) / (E - S)); const e = io(p), k = 1 + (c.h / em - 1) * e, v = sin(p * PI) * .07; x = src.x + (c.x - src.x) * e; y = src.y + (c.y - src.y) * e - up * 3.2 * p * (1 - p); a = 5 * sin(p * PI); sx = k * (1 - v); sy = k * (1 + v); }
+          // no caminho a placa vira para o minuto de agora, já na cor do relógio
+          if (!flip && z > S + 60 && src.next !== false){ flip = true; const o = t.e.style.cssText; t.set(String(n - 1)); if (last){ put(src.col); [t.x[0], t.x[2]].forEach(h => { if (h) h.style.cssText = o; }); } }
+        }
+        g.style.transform = `translate(${(x + sh * op).toFixed(2)}px,${y.toFixed(2)}px) rotate(${a.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+        w.style.visibility = op > .01 ? '' : 'hidden'; w.style.left = (dw / 2 + gap - (gap + dw) * (1 - op)).toFixed(2) + 'px'; w.style.width = (dw + (ww - dw) * Math.min(1, op)).toFixed(2) + 'px';
+        if (src.fade) d.style.opacity = ms < 90 ? ms / 90 : z > E ? Math.max(0, 1 - (z - E) / F) : 1;
+        ghost(src.fade && (ms < 90 || z >= E) ? '' : ms < A ? 0 : .2);
+        let b = 0; if (last) for (const h of [1180, 1560]) if (ms > h && ms < h + 340){ const q = (ms - h) / 340; b = -10 * sin(q * PI * 4.5) * (1 - q); } d.style.transform = b ? `rotate(${b.toFixed(2)}deg)` : '';
+        const r = (ms - B - 40) / 520; if (r > 0 && r < 1){ const e = 1 - Math.pow(1 - r, 3); ring.style.opacity = (r < .1 ? r * 8.5 : .85 * (1 - (r - .1) / .9)).toFixed(3); ring.style.transform = `scale(${(.55 + 1.15 * e).toFixed(3)})`; } else ring.style.opacity = 0;
+        this.raf = requestAnimationFrame(draw);
+      };
+      draw(t0); return true;
+    }
+  };
+  // o relógio amassa e volta com o pé parado
+  const FT = '50% 100%', spring = (e, k) => { if (e && !calm) e.animate([{transform:'none', transformOrigin:FT}, {transform:'scale(1.05,.9)', offset:.28, transformOrigin:FT}, {transform:`translateY(${-.05 * k}em) scale(.98,1.05)`, offset:.6, transformOrigin:FT}, {transform:'none', transformOrigin:FT}], {duration:340, easing:'ease-out'}); };
+  /* o algarismo do minuto que está à vista no relógio desta tela */
+  function minEl(){
+    if (!num || !num.e.isConnected) return null; const vis = e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden';
+    if (num.T && vis(num.T[0].e)) return num.T[0].e; const a = num.a || num, c = a.e.querySelector('.tp-nc'); return vis(c) ? c : null;
+  }
+  /* centro e altura da placa que cobre este algarismo. No número simples a casa é mais alta que a placa: quem manda é a letra
+     (.74 da placa, e o centro dela .03 acima do centro da placa) */
+  function spot(e){
+    const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; if (!e.classList.contains('tp-nc')) return {x, y, h: b.height};
+    const h = parseFloat(getComputedStyle(e).fontSize) * b.height / e.offsetHeight / .74; return {x, y: y + h * .03, h};
+  }
+  function minute(n){
+    if (!where || where.k === 'voto' || Fin.on || n > 9 || win) return false;
+    const tv = where.k === 'tv', d0 = minEl();
+    if (look.num === 'num' && !look.rim){ if (!d0) return false; spring(num.e, 2.2); return true; } // discreto: só o relógio pula
+    const plate = d0 && d0.classList.contains('tp-t'), H = seen(), W = tv ? innerWidth : where.board ? board.clientWidth : innerWidth, bx = where.board ? board.getBoundingClientRect() : null;
+    const at = () => { const e = minEl(); if (e) return spot(e); return where && where.hide ? {x: bx.left + bx.width / 2, y: bx.top + 26, h: 16} : null; };
+    const c = at(); if (!c) return false;
+    const em = tv ? innerHeight / 6 : Math.min(104, W * .27, H * .17), y = tv ? innerHeight * .42 : Math.min(H - em, c.y + Math.max(em * 1.05, (H - c.y) * .3));
+    const q = num && num.e.querySelector('.tp-t'), v = q && getComputedStyle(q), g = x => v.getPropertyValue(x).trim(), light = !tv && (where.board ? bigs.classList.contains('tp-lt') : document.documentElement.dataset.scheme === 'light');
+    return Hop.go(n, {at, els: d0 ? [d0] : [], fade: !plate, col: v ? [g('--tp-f'), g('--tp-e'), g('--tp-x')] : light ? ['#2b2b32', '#121216', '#fbf8f1'] : ['#fbf8f1', '#c9c3b6', '#1a191d'], em, x: bx ? bx.left + bx.width / 2 : innerWidth / 2, y, H, W, cls: tv ? ' tp-ontv' : '', land: () => num && spring(num.e, 1)});
+  }
+  /* amostra na janela do tempo: sai do botão tocado e volta para ele */
+  function minuteDemo(n, b){
+    calm = matchMedia('(prefers-reduced-motion:reduce)').matches; const H = seen(), em = Math.min(104, innerWidth * .27, H * .17), light = document.documentElement.dataset.scheme === 'light';
+    Hop.go(n, {at: () => { if (!b.isConnected) return null; const q = b.getBoundingClientRect(); return {x: q.left + q.width / 2, y: q.top + q.height / 2, h: 20}; }, els: [], fade: true, next: false, col: light ? ['#2b2b32', '#121216', '#fbf8f1'] : ['#fbf8f1', '#c9c3b6', '#1a191d'], em, x: innerWidth / 2, y: H * .36, H, W: innerWidth, cls: ' tp-ontop'});
+  }
+
+  /* ---- montagem: que tela é esta e que peças entram nela ---- */
+  let where = null, look = {}, fx = {}, key = '', num = null, bar = null, rim = null, lastS = -1, ended = false, raf = 0, lt = 0;
+  const rad = () => where && where.board ? parseFloat(getComputedStyle(board).borderTopLeftRadius) || 0 : TV.on ? 10 : parseFloat(getComputedStyle(frzEl).borderTopLeftRadius) || 18;
+  function find(){
+    if (TV.on){ const c = [...TV.el.querySelectorAll('.tp-tv')].filter(e => !e.closest('.tv-gone')).pop(); return c && (TM.run || TM.paused || ended) ? {k:'tv', slot: c, game: G ? G.mode : 'livre'} : null; }
+    if (modeOpen()){
+      const v = modeEl.querySelector('#tpV'); if (v) return {k:'voto', slot: v, bar: v};
+      const s = modeEl.querySelector('#tpT'); return s && (TM.run || TM.paused || ended) ? {k:'mode', slot: s, bar: modeEl.querySelector('#tpB')} : null; }
+    if (presenting || !(TM.run || TM.paused || ended)) return null;
+    return {k: G && G.mode === 'fluxo' && G.phase === 'write' ? 'fluxo' : rsDrawing() ? 'rsd' : 'livre', slot: timerEl, board: true, hide: tRule('tPill') === false};
+  }
+  /* o que falta: do relógio da sala ou, na votação, do prazo do cartão */
+  const clock = () => where.k === 'voto' ? {left: +where.slot.dataset.off ? where.lf || 0 : (where.lf = Math.max(0, G.cfg.vtime * 1000 - (performance.now() - MV.vt0))), dur: G.cfg.vtime * 1000, run: !+where.slot.dataset.off}
+    : {left: ended ? 0 : Math.max(0, TM.run ? tmLeft() : TM.left || 0), dur: TM.dur || 1, run: TM.run};
+  function drop(){ if (num) num.e.remove(); if (bar) bar.e.remove(); if (rim) rim.off(); num = bar = rim = null; key = ''; where = null; bigOff(); if (Hop.l && !Hop.l.classList.contains('tp-ontop')) Hop.off(); }
+  function sync(force){
+    if (Fin.on && !Fin.done) return;
+    const w = find(); if (!w){ if (where) drop(); return; }
+    const c = tpCfg(), lite = w.board ? lum(getComputedStyle(board).getPropertyValue('--bg').trim() || '#ffffff') > .3 : !TV.on && document.documentElement.dataset.scheme === 'light';
+    const k = [w.k, w.game, c.set, JSON.stringify(c.fx), lite, w.hide, TV.on && TV.leve, G ? G.gid : ''].join('|'), same = k === key; if (w.k === 'voto' && where) w.lf = where.lf; where = w;
+    if (!same){
+      drop(); where = w; key = k; calm = matchMedia('(prefers-reduced-motion:reduce)').matches; look = tpLook(c.set, w.k, w.game); fx = w.k === 'voto' ? Object.assign({}, c.fx, {edge:'', big:'', fim:0}) : c.fx; lastS = -1;
+      const pl = c.fx.pl, small = w.board || w.k === 'voto', two = w.k === 'voto' && G.cfg.vtime < 60;
+      if (!w.hide){ num = look.num !== 'placas' ? new Num() : w.k !== 'tv' && (pl === 'fim' || (pl === 'misto' && small)) ? new Duo(two) : new Plates(two); num.e.classList.add({tv:'tp-tn', voto:'tp-vt', mode:'tp-hd'}[w.k] || 'tp-bd'); if (w.board && !lite) num.e.classList.add('tp-dk'); }
+      // Modo Desempenho na TV: o contorno redesenha a tela inteira a cada quadro (é o que mais pesa), então a barra conta o tempo no lugar dele
+      const lv = TV.on && TV.leve; if ((look.bar || (lv && look.rim)) && !w.board){ bar = new Bar(); }
+      if (!lv && (look.rim || fx.edge)){ rim = new Rim(w.board ? board : document.body, rad(), !w.board, TV.on ? Math.max(1.25, innerHeight / 580) : 1, lite); if (TV.on) rim.c.classList.add('tp-ontv'); }
+      bigs.className = 'tp-bg' + (lite ? ' tp-lt' : '') + (TV.on ? ' tp-ontv' : '');
+      if (force && !ended && lastS < 0){ const x = clock(); lastS = Math.ceil(x.left / 1000); if (num) num.set(lastS, false); }
+    }
+    if (num && num.e.parentNode !== w.slot) w.slot.append(num.e);
+    if (bar){ const h = w.bar || w.slot; if (bar.e.parentNode !== h) h.append(bar.e); }
+    if (num) num.e.classList.toggle('tp-pau', !!TM.paused && w.k !== 'voto');
+    paint(0, performance.now() / 1000); if (!raf){ lt = performance.now(); raf = requestAnimationFrame(loop); }
+  }
+  function paint(dt, t){
+    if (where && !(Fin.on && Fin.done && !key)){
+      const c = clock(), s = Math.ceil(c.left / 1000), p = cl(c.left / c.dur);
+      if (num && (s !== lastS || ended !== num.en)){ num.en = ended; num.set(s, ended); }
+      if (s !== lastS){ if (lastS > s && c.run && s > 0){ if (s <= 5){ if (num) num.beat(s); if (rim && fx.edge === 'batida') rim.hit(s, num && num.e); if (where.k !== 'voto') bigN(s); } if (rim) rim.beat(s); } if (s > 5) bigOff(); lastS = s; }
+      if (bar) bar.at(p, s, c.left, fx.edge);
+      if (rim) rim.draw(look.rim, {p, left: c.left, run: c.run, edge: fx.edge, big: Fin.on}, dt, t);
+    }
+    if (Fin.on) Fin.draw(dt);
+  }
+  function loop(now){
+    raf = 0; const dt = Math.min(.05, Math.max(0, (now - lt) / 1000)); lt = now;
+    try{ paint(dt, now / 1000); }catch(e){ nlog('tp-err', String(e && e.message)); if (Fin.on) Fin.stop(); drop(); }
+    if (Fin.on || (where && (TM.run || ended || where.k === 'voto' || (rim && (rim.pt.length || rim.b.length))))){
+      if (TV.on && TV.leve && !Fin.on) setTimeout(() => { raf = requestAnimationFrame(loop); }, 200), raf = -1; else raf = requestAnimationFrame(loop); }
+  }
+  /* o tempo acabou. cover: a tela muda agora (revela, trava, recolhe), então o FIM vem para a frente */
+  function finish(cover){
+    ended = true; sync(); if (!where) return ended = false; if (cover && fx.fim) Fin.start(); bigN(0); if (rim) rim.finish(); paint(0, performance.now() / 1000);
+    if (!raf){ lt = performance.now(); raf = requestAnimationFrame(loop); }
+    if (Fin.on) setTimeout(() => { const a = document.activeElement; if (a && a !== document.body && a.blur && Fin.on && !Fin.done) a.blur(); }, 0);
+    return Fin.on;
+  }
+  return {
+    sync, finish, Tile, minute, minuteDemo, minuteOff: () => Hop.off(true),
+    /* a tela não pode mudar agora? Guarda o pedido e refaz quando o FIM cobrir tudo */
+    hold: f => { if (!Fin.on || Fin.done) return false; Fin.pend.add(f); return true; },
+    on: () => Fin.on, covered: () => Fin.on && Fin.done,
+    /* o relógio parou ou recomeçou: o fim da contagem anterior não fica na tela nova */
+    clear: () => { if (Fin.on && !Fin.done) return; ended = false; sync(); },
+    get state(){ return {where: where && where.k, look, fx, ended, fin: Fin.on, big: bigs.children.length, card: !!card, rim: !!rim}; }
+  };
+})();
+/* ---- sons do tempo ---- */
+function tpTick(set, s){
+  const hot = s <= 5, v = hot ? 1 : .5;
+  if (set === 'jogo' || set === 'placas'){ noise({f:2300, f2:900, dur:.045, vol:.16 * v}); tone({f: hot ? 330 : 250, f2:150, type:'triangle', dur:.09, vol:.2 * v, delay:.02}); if (hot) noise({f:1500, f2:600, dur:.05, vol:.14, delay:.11}); }
+  else if (set === 'contorno') tone({f: 392 * Math.pow(2, hot ? (6 - s) / 6 : 0), type:'triangle', dur:.16, vol:.17 * v});
+  else if (set === 'pavio'){ noise({f:5200, f2:3000, dur:.3, vol:.05 * (hot ? 2 : 1), att:.05}); if (hot) tone({f:110, f2:58, dur:.2, vol:.26}); }
+  else if (hot) tone({f:660, dur:.07, vol:.06});
 }
-function edgePulse(k){ edgeEl.style.setProperty('--k', k.toFixed(2)); replay(edgeEl, 'pulse'); }
+/* fim no som do estilo; big = o FIM cobriu a tela (sopro que sobe, batida ao fechar e sopro ao abrir) */
+function tpEnd(set, big, own){
+  if (big){ const w = set === 'jogo'; noise({f:200, f2: w ? 900 : 1800, ft:'lowpass', dur:.55, vol:.2, att:.3, delay:.36}); tone({f:92, f2:44, dur:.4, vol:.34, delay:.9}); noise({f:1500, f2:240, ft:'lowpass', dur:.6, vol:.13, att:.08, delay:1.62}); }
+  if (!own) return;
+  if (set === 'discreto'){ tone({f:523, dur:.5, vol:.09}); return; }
+  if (set === 'pavio') noise({f:900, f2:90, ft:'lowpass', dur:.6, vol:.3});
+  if (set === 'jogo' || set === 'placas') [0, .09, .18].forEach(d => noise({f:2300, f2:900, dur:.05, vol:.16, delay: d + .1}));
+  [[131, 1.9, .2], [196, 1.6, .1], [311, 1.1, .05], [415, .8, .03]].forEach(([f, d, v]) => tone({f, dur:d, vol:v, att:.01, delay:.3}));
+}
+/* aviso de cada minuto que passa: a cada um, só nos 2 últimos ou nunca (Ajustes finos). Não toca logo no começo da contagem */
+function minuteMark(sec){
+  const n = sec / 60, m = tpCfg().fx.min; if (!m || (m === 'dois' && n > 2) || TM.dur < sec * 1000 + 29000) return;
+  if (!TPC.minute(n) && !TV.on) toast(n === 1 ? 'Falta 1 minuto' : `Faltam ${n} minutos`);
+  minuteSnd(n);
+}
+function minuteSnd(n){
+  const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som', snd = R.tSnd || 'estilo', last = n === 1;
+  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()) try{
+    if (snd !== 'estilo') tickSound(snd, .35, 60);
+    else if (tpCfg().set === 'discreto') tone({f: last ? 660 : 523, dur:.12, vol:.07});
+    else {
+      const o = last ? 2.15 : 1.75; noise({f:500, f2:1700, dur:.36, vol:.09, att:.15, delay:.1}); tone({f: last ? 150 : 180, f2:70, type:'triangle', dur:.18, vol:.26, delay:.5}); noise({f:900, f2:2400, dur:.2, vol:.05, delay:.64});
+      (last ? [587, 440, 587, 440] : [523, 784]).forEach((f, i) => tone({f, type:'triangle', dur:.36, vol:.1, delay: .7 + i * (last ? .2 : .12)}));
+      noise({f:1700, f2:500, dur:.32, vol:.07, att:.1, delay: o + .2}); noise({f:2300, f2:900, dur:.045, vol:.13, delay: o + .57});
+    }
+  }catch(_){}
+  if ((mode === 'vibra' || mode === 'ambos') && navigator.vibrate) try{ navigator.vibrate(last ? [60, 90, 60, 90, 60] : [60, 90, 60]); }catch(_){}
+}
 const setTx = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 /* só troca o conteúdo quando ele mudou de fato (refazer igual recriava elementos e reiniciava animações a cada aviso da sala) */
 const setHTML = (el, h) => { if (el && el._h !== h){ el._h = h; el.innerHTML = h; } };
 function tickTimer(){
   const left = tmLeft();
-  // com a tela de um jogo na frente, o relógio do quadro (escondido atrás) não é atualizado:
-  // medir o quadro a cada 200 ms forçava a página inteira a se recalcular e travava o teclado do iPhone
-  const covered = document.body.classList.contains('inmode');
-  timerLooks(left, covered);
-  if (!covered) setTx(timerEl.querySelector('span'), fmtT(left));
+  const line = !document.body.classList.contains('inmode') && tRule('tPill') !== false;
+  if (line && !timerLine){ timerLine = true; render(); } else if (!line && timerLine && tRule('tPill') === false){ timerLine = false; render(); }
+  timerEl.classList.toggle('ghost', tRule('tPill') === false); TPC.sync();
   if (win === 'room'){ setTx(sheetBody.querySelector('#tVal, .bigtime'), fmtT(Math.max(0, left))); }
-  setTx(document.getElementById('mTime'), fmtT(Math.max(0, left)));
   if (TV.on) tvTick(left);
-  const mb = document.getElementById('mBar'); if (mb){ const s2 = Math.ceil(left/1000); mb.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, left / TM.dur)).toFixed(4)})`; mb.classList.toggle('warn', s2 <= 10 && s2 > 5); mb.classList.toggle('hot', s2 <= 5); }
   const sec = Math.ceil(left/1000);
-  if (!covered){
-    const fg = timerEl.querySelector('.tr-fg');
-    if (fg) fg.style.strokeDashoffset = (62.83 * (1 - Math.max(0, left) / TM.dur)).toFixed(2);
-    timerEl.classList.toggle('hot', left > 0 && sec <= 5);
-    timerEl.classList.toggle('warn', sec <= 10 && sec > 5);
-  }
-  if (sec !== TM.lastSec && sec > 0){ const first = TM.lastSec === -1, prev = TM.lastSec; TM.lastSec = sec;
-    if (sec === 60 && prev === 61 && TM.dur >= 90000) oneMinute(); timerTick(sec); if (!first || sec <= 5) bigTick(sec); }
+  if (sec !== TM.lastSec && sec > 0){ const prev = TM.lastSec; TM.lastSec = sec;
+    if (sec % 60 === 0 && prev === sec + 1) minuteMark(sec); timerTick(sec); }
   if (left <= 0) timerDone();
 }
 /* trava do fim do tempo: 'all' (escrita e desenho) ou 'text' (só a escrita) */
@@ -2862,9 +3371,9 @@ function lockedMsg(){ hint((lockMode === 'all' ? 'Quadro travado: o tempo acabou
 function startTimer(ms, fromNet, dur){
   clearInterval(TM.iv); setTimeout(() => { if (G) renderMode(); updateRoomUI(); }, 0);
   if (lockMode) setLock(null);
-  TM.paused = false; timerEl.classList.remove('paused');
+  TM.paused = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on');
   TM.dur = dur || ms; TM.end = Date.now() + ms; TM.run = true; TM.lastSec = -1;
-  timerEl.hidden = false; timerEl.classList.remove('done', 'hot');
+  timerEl.hidden = false; TPC.clear();
   tickTimer(); TM.iv = setInterval(tickTimer, 200);
   if (!NET.role) roomAwake(true); // a tela não apaga no meio da contagem
   render();
@@ -2876,29 +3385,33 @@ function stopTimer(fromNet){
   if (!NET.role) roomAwake(false);
   // sem cronômetro na tela, nada muda no quadro: redesenhar aqui (ex.: no STOP de uma rodada sem tempo) travava a animação
   const quiet = !TM.run && !TM.paused && timerEl.hidden && !timerLine;
-  clearInterval(TM.iv); TM.run = false; TM.paused = false; timerEl.hidden = true; timerLine = false; timerEl.classList.remove('hot', 'warn', 'done', 'paused'); fuseEl.hidden = true; tpop.hidden = true; rimShow(0);
+  // o "TEMPO!" da Adedonha sai de onde o relógio estava
+  if (G && G.mode === 'stop'){ const q = document.querySelector(TV.on ? '.tp-tv' : '#tpT'), r = q && q.getBoundingClientRect(); if (r && r.width) TM.clk = {r, at: performance.now()}; }
+  clearInterval(TM.iv); TM.run = false; TM.paused = false; timerEl.hidden = true; timerLine = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on'); tpop.hidden = true; TPC.clear();
   // com a tela de um modo na frente, o quadro (escondido atrás dela) é refeito depois que as animações da tela passam
   if (!quiet){ if (document.body.classList.contains('inmode')){ clearTimeout(TM.rT); TM.rT = setTimeout(render, 1400); } else render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'timerStop'});
   if (NET.role === 'host') saveHostSess();
   if (win) syncSheet();
 }
+/* o que acontece na lousa quando o tempo acaba: 'reveal' (mostra), 'lock' (trava) ou 'warn' (só avisa) */
+const timerEnds = () => NET.role && revModeNow() === 'timer' ? 'reveal' : (NET.role === 'guest' ? (NET.rules || {}).tEnd : S.g.tEnd) || 'reveal';
 function timerDone(){
   clearInterval(TM.iv); TM.run = false; if (!NET.role) roomAwake(false);
-  timerEl.querySelector('span').textContent = '0:00';
-  timerEl.classList.remove('hot', 'warn'); timerEl.classList.add('done'); rimShow(0);
-  replay(tflash, 'on');
-  if (!S.g.mute && ac()){ try{ endSound((NET.role === 'guest' ? (NET.rules || {}) : S.g).tEndSnd || 'bipes'); }catch(_){} }
+  // o FIM só cobre a tela quando ela vai mudar. Na Adedonha quem cobre é o STOP!; no "só avisar" ninguém é interrompido
+  if (TV.on && !G) TV.revAt = timerEnds() === 'reveal' ? Date.now() + 2400 : 0;
+  const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || (m !== 'stop' && te !== 'warn'));
+  if (!S.g.mute && ac()){ try{ const R = NET.role === 'guest' ? (NET.rules || {}) : S.g; endSound(R.tEndSnd || 'estilo', big); }catch(_){} }
   if (navigator.vibrate) try{ navigator.vibrate([140, 80, 140]); }catch(_){}
-  fuseEl.hidden = true; if (tRule('tEdge')) edgePulse(1.4);
-  setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; render(); } }, 2600);
-  if (G && G.mode === 'stop'){ if (NET.role === 'host' && G.phase === 'play') stopNow(null); if (win) syncSheet(); return; }
-  if (G && G.mode === 'con'){ if (NET.role === 'host' && G.phase === 'write') cxCollect(); if (win) syncSheet(); return; }
-  if (G && G.mode === 'rabisco'){ rsTimeUp(); if (win) syncSheet(); return; }
-  const te = NET.role && revModeNow() === 'timer' ? 'reveal' : (S.g.tEnd || 'reveal'), lw = S.g.lockW || 'all';
-  if (!NET.role){ if (te === 'reveal' && !presenting) present(); else if (te === 'lock') setLock(lw); }
+  setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; TPC.clear(); render(); } }, 2600);
+  if (m === 'stop'){ if (NET.role === 'host' && G.phase === 'play') stopNow(null); if (win) syncSheet(); return; }
+  if (m === 'con'){ if (NET.role === 'host' && G.phase === 'write') cxCollect(); if (win) syncSheet(); return; }
+  if (m === 'rabisco'){ rsTimeUp(); if (win) syncSheet(); return; }
+  const lw = S.g.lockW || 'all';
+  if (!NET.role){ if (te === 'reveal'){ if (big) setTimeout(() => { if (!presenting && !TM.run) present(); }, 1050); else if (!presenting) present(); } else if (te === 'lock') setLock(lw); }
   else if (NET.role === 'host' && NET.phase === 'writing'){
-    if (te === 'reveal'){ setLock('all'); netBroadcast({k:'lock', w:'all'}); setTimeout(revealAll, 900); }
+    // a contagem 3, 2, 1 começa ainda coberta e aparece quando o FIM abre
+    if (te === 'reveal'){ setLock('all'); netBroadcast({k:'lock', w:'all'}); setTimeout(revealAll, big ? 1450 : 900); }
     else if (te === 'lock'){ setLock(lw); netBroadcast({k:'lock', w: lw}); }
   }
   if (win) syncSheet();
@@ -2926,7 +3439,7 @@ function cancelTimer(){
 }
 /* soma/subtrai segundos: no tempo correndo, no pausado ou na duração da próxima contagem */
 function adjTimer(sec){
-  if (TM.paused){ TM.left = Math.max(1000, TM.left + sec * 1000); TM.dur = Math.max(TM.dur, TM.left); timerEl.querySelector('span').textContent = fmtT(TM.left); if (NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur}); return; }
+  if (TM.paused){ TM.left = Math.max(1000, TM.left + sec * 1000); TM.dur = Math.max(TM.dur, TM.left); TPC.sync(1); if (NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur}); return; }
   if (TM.run){ const left = tmLeft(), nl = Math.max(1000, left + sec * 1000); TM.end = Date.now() + nl; TM.dur = Math.max(TM.dur, nl); TM.lastSec = -1; if (NET.role === 'host') netBroadcast({k:'timer', at: Date.now() + nl, ms: nl, dur: TM.dur}); tickTimer(); return; }
   S.g.timerDur = Math.max(10, Math.min(900, S.g.timerDur + sec)); save(); if (win) syncSheet();
 }
@@ -2934,7 +3447,7 @@ function pauseTimer(ms, fromNet){
   if (!TM.run && !fromNet) return;
   const was = TM.paused;
   TM.left = ms != null ? ms : tmLeft(); clearInterval(TM.iv); TM.run = false; TM.paused = true;
-  timerEl.hidden = false; timerEl.classList.add('paused'); timerEl.querySelector('span').textContent = fmtT(TM.left); rimShow(TM.left, true);
+  timerEl.hidden = false; timerEl.classList.add('paused'); frzEl.classList.add('on'); TPC.sync(1);
   if (!timerLine && tRule('tPill') !== false){ timerLine = true; render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur});
   if (!was) toast(fromNet ? 'Tempo pausado pelo anfitrião' : 'Tempo pausado');
@@ -3251,7 +3764,9 @@ function balloon(pl, kind, demo){
 /* ================= sala offline (WebRTC com troca de QR, sem servidor) ================= */
 const NET = {role:null, slots:new Map(), peers:new Map(), host:null, roster:[], secret:true, gallery:null, live:{}, phase:'writing', hostName:'', scores:{}, mySt:'idle', myReady:false};
 (S.dev || (S.dev = uid())); save();
-const TV = {on: /^#telao/i.test(location.hash), id: (() => { let v = ''; try{ v = localStorage.getItem('lousa.tvid') || ''; if (!v){ v = 'tv' + Math.random().toString(36).slice(2, 10); localStorage.setItem('lousa.tvid', v); } }catch(_){ v = 'tv' + Math.random().toString(36).slice(2, 10); } return v; })()};
+/* a prévia do painel do Telão é o próprio Telão numa moldura (iframe): só recebe do painel e não grava nada neste aparelho */
+const TV_PV = location.hash === '#telao-previa' && window.parent !== window;
+const TV = {on: /^#telao/i.test(location.hash), pv: TV_PV, id: (() => { let v = ''; try{ v = localStorage.getItem('lousa.tvid') || ''; if (!v){ v = 'tv' + Math.random().toString(36).slice(2, 10); localStorage.setItem('lousa.tvid', v); } }catch(_){ v = 'tv' + Math.random().toString(36).slice(2, 10); } return v; })()};
 const myId = () => TV.on ? TV.id : S.dev;
 const netOK = (() => { try{ return typeof RTCPeerConnection === 'function' && window.self === window.top; }catch(_){ return false; } })();
 function meCard(){ if (TV.on) return {id: myId(), name:'Telão', tv:true}; const p = P(); return {id: myId(), name: p.name || 'Jogador', icon: p.icon, accent: p.accent, theme: p.theme}; }
@@ -3571,7 +4086,7 @@ function bkRead(txt){
   const base = newProfile('', ACCENTS[0]);
   d.profiles.forEach(p => { bkLike(p, base); if (!p.id) p.id = uid(); p.name = String(p.name || '').slice(0, 16); if (!/^#[0-9a-f]{6}$/i.test(p.accent || '')) p.accent = ACCENTS[0]; if (p.icon && !ICONS[p.icon]) p.icon = null;
     if (p.strokes) p.strokes = p.strokes.filter(s => isObj(s) && Array.isArray(s.p)); if (p.grad && !(Array.isArray(p.grad.stops) && p.grad.stops.length > 1)) delete p.grad; if ('tc' in p && !isObj(p.tc)) delete p.tc; });
-  const g = d.g = bkLike(isObj(d.g) ? d.g : {}, Object.assign({modes:{}, pres:{}, pdc:{}, ssBan:[], ssSack:[], ssUsed:[], ssNames:[], tvc:{}, lab:{}}, PD_G, load0().g));
+  const g = d.g = bkLike(isObj(d.g) ? d.g : {}, Object.assign({modes:{}, pres:{}, pdc:{}, ssBan:[], ssSack:[], ssUsed:[], ssNames:[], tvc:{}, lab:{}, tSet:'', tStop:'', tFx:{}}, PD_G, load0().g));
   if (g.modes) for (const m of Object.keys(g.modes)){ const v = pdDef(m) && bkRules(m, g.modes[m]); if (!v || m === 'stop' && !(Array.isArray(v.out) && Array.isArray(v.cats) && v.cats.every(c => isObj(c) && typeof c.id === 'string' && typeof c.name === 'string'))) delete g.modes[m]; }
   if (g.pres) for (const m of Object.keys(g.pres)){ if (!pdDef(m) || !Array.isArray(g.pres[m])){ delete g.pres[m]; continue; }
     g.pres[m] = g.pres[m].filter(p => isObj(p) && typeof p.id === 'string' && typeof p.n === 'string' && bkRules(m, p.v)); if (m === 'stop') g.pres[m].forEach(p => ['out', 'cats'].forEach(k => { p.v[k] = Array.isArray(p.v[k]) ? p.v[k].filter(x => typeof x === 'string') : []; })); }
@@ -3722,7 +4237,7 @@ function gameAct(from, a){
       // reabre a última conferência: devolve os peixes ao cardume e volta para os grupos
       const h = G.hist.pop();
       for (const id in h.f) G.fish[id] = Math.max(0, (G.fish[id] || 0) - h.f[id]);
-      G.left += h.sum; G.round = h.round; G.groups = h.groups; G.ans = h.ans; G.fov = h.fov || {}; G.phase = 'judge';
+      G.left += h.sum; G.round = h.round; G.groups = h.groups; G.ans = h.ans; G.fov = h.fov || {}; G.phase = 'judge'; G.jo = 1;
       if (TM.run) stopTimer();
     }
     else if (a.t === 'fishAdj' && host){ G.fish[a.id] = Math.max(0, (G.fish[a.id] || 0) + a.d); G.left = Math.max(0, G.left - a.d); }
@@ -4029,7 +4544,7 @@ function fluxoStep(){
   const rm = revModeNow();
   if (rm === 'timer' && !TM.run) return NET.role === 'host' ? `Rodada ${G.round} · toque em Começar tempo` : `Rodada ${G.round} · aguarde o tempo começar`;
   if (rm === 'timer') return `Rodada ${G.round} · escreva antes do tempo acabar`;
-  if (rm === 'each') return NET.role === 'host' ? `Rodada ${G.round} · quando todos mostrarem, Conferir` : `Rodada ${G.round} · escreva e mostre`;
+  if (rm === 'each') return NET.role === 'host' ? `Rodada ${G.round} · escreva e mostre por último` : `Rodada ${G.round} · escreva e mostre`;
   return `Rodada ${G.round} · escreva e toque em Pronto`;
 }
 function fishToast(f){ if (!G) return; const n = (f || {})[myId()] || 0; toast(n ? `Você pegou ${n} ${n === 1 ? 'peixe' : 'peixes'}. Total: ${G.fish[myId()] || 0}` : `Seguiu o fluxo! Total: ${G.fish[myId()] || 0} peixes`); }
@@ -4038,7 +4553,9 @@ const fishSuggest = n => Math.max(12, Math.round(Math.max(2, n) * 6));
 function fishHint(n){ const p = fishSuggest(n); return `Sugestão para ${n} ${n === 1 ? 'jogador' : 'jogadores'}: ${p} peixes (6 por pessoa, como no jogo de caixa). Dá umas ${Math.max(3, Math.round(p / Math.max(1, n / 2)))} rodadas.`; }
 function fluxoAfterReveal(list){
   if (!G || G.mode !== 'fluxo' || G.phase !== 'write' || NET.role !== 'host') return;
-  G.groups = fluxoGroups(list); G.fov = {}; G.phase = 'judge'; gPush();
+  G.groups = fluxoGroups(list); G.fov = {}; G.phase = 'judge';
+  // jo = o anfitrião já está vendo a conferência. Com 0 a mesa ainda está com os celulares virados e o Telão espera nas respostas
+  G.jo = presenting ? 0 : 1; gPush();
 }
 
 /* ---------- Segue o Fluxo: a correnteza (mesmo palco no celular e no Telão) ----------
@@ -4199,6 +4716,9 @@ function flxRun(root, tv){
     if (tv && p.card && !p.card._in){ p.card._in = 1; const c = p.card; A(c, [{opacity:0, transform:'scale(.7)'}, {opacity:1, transform:'scale(1.06)', offset:.6}, {opacity:1, transform:'none'}], {duration:420, delay:dl + 440, easing:'ease-out'}); at(dl + 900, () => { c._in = 0; }); } });
   if (tv) box.querySelectorAll('.tvf-g.miss').forEach(c => A(c, [{opacity:0}, {opacity:.75}], {duration:400, delay:t1 + 1700}));
   let tf;   // quando os peixes começam a pular
+  // o "+1" de cada cartão só aparece quando o peixe cai nele; "sem peixe", quando a conta termina
+  const fishes = () => { if (!tv) return; const m = new Map(), tE = tf + tail; pays.forEach((p, i) => { if (p.card && !m.has(p.card)) m.set(p.card, tf + i * fs + (p.v - 1) * 130 + fly); });
+    box.querySelectorAll('.tvf-g').forEach(c => { const e = c.querySelector('.tvf-fish'); if (e) A(e, [{opacity:0, transform:'scale(.3)', easing:'cubic-bezier(.2,.8,.4,1)'}, {opacity:1, transform:'scale(1.3)', offset:.6, easing:'ease-in-out'}, {opacity:1, transform:'none'}], {duration:420, delay: m.get(c) || Math.max(tf, tE - 420)}); }); };
   A(hid[0], [{opacity:0}, {opacity:0}], {duration:1});
   if (has){
     const inn = P.filter(p => p.in), ds = Math.min(28, 260 / inn.length), t2 = t1 + 660 + inn.length * ds;
@@ -4224,14 +4744,14 @@ function flxRun(root, tv){
     at(t2 + 180, flxS.dry); show(hid[0], t2 + 700); show(hid[2], t2 + 760); tf = t2 + 1500;
   }
   // os peixes: um por vez, cada vez mais juntos quando a mesa é grande
-  const pays = outs.filter(p => p.v > 0), fs = Math.min(230, 1500 / Math.max(1, pays.length)), fly = tv ? 680 : 600;
+  const pays = outs.filter(p => p.v > 0), fs = Math.min(230, 1500 / Math.max(1, pays.length)), fly = tv ? 680 : 600, tail = pays.length ? (pays.length - 1) * fs + fly + 1150 : has ? 350 : 700; fishes();
   pays.forEach((p, i) => { for (let v = 0; v < p.v; v++) at(tf + i * fs + v * 130, () => {
     const from = ctr(q('.flx-pooli')), to = tv ? p.b : {x: p.b.x, y: p.b.y}; flxS.leap(); left = Math.max(0, left - 1); poolT.innerHTML = `<span class="flx-nb">${left}</span> no cardume`; hid[4].animate([{transform:'none'}, {transform:'scale(1.07)', offset:.4}, {transform:'none'}], {duration:220});
     flxLeap(fx, from, to, Z, fly, () => { if (FLX.on !== R || v < p.v - 1) return; flxS.hit(i, p.v); flxSplash(fx, to.x, to.y, Z); flxPip(fx, to.x, to.y - (tv ? base : 6), p.v, tv ? base * 1.35 : 14);
       const me = !tv && p.id === myId(), el = tv ? p.card : p.el.querySelector('.flx-ct').parentNode; if (!el) return;
       if (tv) el.animate(FLX_HIT, {duration:520}); else { const T0 = TT(p, p.b); el.classList.add('hit'); R.an.push(el.animate(FLX_HIT.map(k => Object.assign({}, k, {transform: T0 + (k.transform === 'none' ? '' : ' ' + k.transform)})), {duration:520})); }
       if (me && navigator.vibrate) try{ navigator.vibrate([45, 40, 80]); }catch(_){} }); }); });
-  at(tf + (pays.length ? (pays.length - 1) * fs + fly + 1150 : has ? 350 : 700), () => flxEnd());
+  at(tf + tail, () => flxEnd());
 }
 /* conferência já aberta: juntar, separar ou mudar um peixe mostra de onde veio e para onde foi */
 function flxPre(){
@@ -4260,14 +4780,14 @@ function flxPost(){
     w.animate([{transform:'none'}, {transform:'scale(1.1)', offset:.4}, {transform:'none'}], {duration:420, easing:'ease-out'}); st.querySelector('.flx-n').animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:320}); flxSnd(() => [0, 1, 2].forEach(j => tone({f:420 + j * 90, f2:950 + j * 160, dur:.06, vol:.05, delay:j * .05}))); }, 420);
 }
 /* intervalo: os peixes saem do cardume, chegam em cada linha e a ordem muda à vista de todos */
+const flxBreakT = (n, pay) => { const t0 = 420 + Math.min(n, 10) * 50, fs = Math.min(190, 1300 / Math.max(1, pay)); return {t0, fs, tEnd: t0 + (pay ? (pay - 1) * fs + 620 : 0)}; };
 function flxBreak(root){
   const key = 'b' + flxKey(); if (FLX.seen.has(key)) return; FLX.seen.add(key); if (flxCalm()) return;
   const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {}, box = root.querySelector('.flx-rows'); if (!box) return;
   const rows = [...box.children], ids = rows.map(r => r.dataset.pv), was = id => (G.fish[id] || 0) - (lf[id] || 0), sum = ids.reduce((a, id) => a + (lf[id] || 0), 0);
   const old = ids.slice().sort((a, b) => was(a) - was(b) || ids.indexOf(a) - ids.indexOf(b)), tops = rows.map(r => r.offsetTop), dy = ids.map((id, i) => tops[old.indexOf(id)] - tops[i]);
   const fx = document.createElement('div'); fx.className = 'flx-ov'; const mr = root.querySelector('.mb').getBoundingClientRect(); fx.style.cssText = `inset:auto;left:${mr.left}px;top:${mr.top}px;width:${mr.width}px;height:${mr.height}px`; document.body.appendChild(fx); setTimeout(() => fx.remove(), 7000);
-  const bar = root.querySelector('.flx-bf'), num = root.querySelector('.flx-left'), pct = v => Math.max(0, v / G.cfg.pool * 100) + '%', pay = ids.filter(id => lf[id]), fs = Math.min(190, 1300 / Math.max(1, pay.length));
-  const t0 = 420 + Math.min(rows.length, 10) * 50, tEnd = t0 + (pay.length ? (pay.length - 1) * fs + 620 : 0), dur = tEnd + 900;
+  const bar = root.querySelector('.flx-bf'), num = root.querySelector('.flx-left'), pct = v => Math.max(0, v / G.cfg.pool * 100) + '%', pay = ids.filter(id => lf[id]), {t0, fs, tEnd} = flxBreakT(rows.length, pay.length), dur = tEnd + 900;
   rows.forEach((r, i) => { const u = i % 2 ? 1 : -1, T = dy[i], z = dy[i] < 0 ? 3 : 1;
     r.animate([{opacity:0, transform:`translateY(${T + 18}px) scale(.95)`, zIndex:z, easing:'cubic-bezier(.2,1.3,.4,1)'}, {opacity:1, transform:`translateY(${T}px)`, zIndex:z, offset:380 / dur}, {opacity:1, transform:`translateY(${T}px)`, zIndex:z, offset:(tEnd + 260) / dur, easing:'cubic-bezier(.45,0,.3,1)'}, {opacity:1, transform:'none', zIndex:z}], {duration:dur, delay:old.indexOf(ids[i]) * 40, fill:'backwards'});
     const n = r.querySelector('.flx-num'), g = r.querySelector('.fgot'); if (n && lf[ids[i]]) n.textContent = was(ids[i]); if (g) g.style.setProperty('--d', (t0 + pay.indexOf(ids[i]) * fs + 620) + 'ms'); });
@@ -4448,7 +4968,7 @@ function cxRoll(k){
   r.rr = k == null ? -1 : k; r.n++; r.at = Date.now();
 }
 function cxCollect(){
-  const c = G; if (c.phase !== 'write') return;
+  const c = G, big = TPC.on(); if (c.phase !== 'write') return;
   if (TM.run) stopTimer();
   c.phase = 'collect'; gPush();
   if (c.done && c.done[0]) cxSt(c.done[0]).fast++;
@@ -4459,7 +4979,7 @@ function cxCollect(){
     G.order = ids.sort(() => Math.random() - .5);
     G.phase = 'reveal'; G.pi = 0; G.tick = G.tick || 0; G.gseq = G.gseq || 0; G.curN = G.curN || 0;
     cxStartPair(); gPush();
-  }, 1700);
+  }, big ? 1150 : 1700);
 }
 function cxStartPair(){
   const c = G, n = c.order.length || 1, s = c.pi % n;
@@ -4566,7 +5086,7 @@ function conHTML(){
   if (c.phase === 'setup'){
     const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div><div class="mdesc cxh">${CX_TX[k][f[k]]}</div>` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
     if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span></div>`;
-    return `${cxHead('Conexões', 'preparação')}${pdBar()}<div class="mb">
+    return `${cxHead('Junta 5', 'preparação')}${pdBar()}<div class="mb">
       <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco dados de cores formam <b>10 pares</b> de conceitos. Para cada par, escreva algo que ligue os dois. Resposta aprovada vale <b>1</b>; igual à de alguém (<b>match</b>) vale <b>2 para cada</b>.</p><button class="cxhelp-b press${S.g.cxHelp ? ' on' : ''}" data-cx="help" aria-expanded="${!!S.g.cxHelp}">${S.g.cxHelp ? 'Esconder explicações' : 'Como funciona cada opção'}<i>›</i></button></div>
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${host ? cxStep('rounds', f.rounds) : `<b>${f.rounds}</b>`}</div>
@@ -4582,6 +5102,7 @@ function conHTML(){
         ${ro('rev', 'Revelação', [['auto', 'Automática'], ['tap', 'Cada um revela']])}
         ${ro('vote', 'Votação', [['live', 'Vale / Não vale'], ['contest', 'Só contestar']])}
         ${ro('mfx', 'Efeito do match', [['enc', 'Encontro'], ['fan', 'Leque de cartas']])}
+        ${host ? '<button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>' : ''}
       </div>
       <div class="mfoot cxh">As regras ficam salvas para a próxima partida. O olho no topo troca as cores para daltonismo (só no seu celular).</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">${c.cfg.roll === 'deck' ? 'Sortear as cartas' : 'Rolar os dados'}</button>` : `<span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span>`}</div>`;
@@ -4597,7 +5118,7 @@ function conHTML(){
       let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
       if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
     const lock = c.phase !== 'write', one = c.cfg.lay === 'one' || c.cfg.lay === 'hand';
-    const head = cxHead('Conexões', `rodada ${c.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : c.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`);
+    const head = cxHead('Junta 5', `rodada ${c.round}${c.cfg.time || TM.run || TM.paused ? '' : ' · <i>sem tempo</i>'}${tpBar}`, tpNum);
     const foot = `<div class="mf mfs cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
     if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
       ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
@@ -4624,7 +5145,7 @@ function conHTML(){
     const extra = `${mate && mate[1] > 1 ? `<div class="cxsoul"><span class="avs">${mate[0].split('|').map(id => avChip(id)).join('')}</span><div><b class="cxsoul-b">Almas gêmeas: ${mate[0].split('|').map(id => esc(gName(id))).join(' e ')}</b><small class="cxsoul-s">Deram match juntos em ${mate[1]} pares.</small></div></div>` : ''}
       ${c.best ? `<div class="cxbest">Única da rodada ${c.best.r}: <b class="cxhl">“${esc(c.best.t)}”</b> (${esc(gName(c.best.id))}) para ${esc(c.best.lbl)}.</div>` : ''}
       <div class="cxbest">Desempate: quem tiver mais matches ${ico('star')} ganha.</div>`;
-    if (end) return `${cxHead('Fim de jogo', `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ` · ${x.s} ${x.s === 1 ? 'match' : 'matches'}` : ''}`})))}${awardsHTML(conAwards())}<div class="cxbest" style="margin-top:14px">Desempate: quem tiver mais matches ${ico('star')} ganha.</div></div>
+    if (end) return `${cxHead('Fim de jogo', `Junta 5 · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`)}<div class="mb">${cerHTML(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts${x.s ? ` · ${x.s} ${x.s === 1 ? 'match' : 'matches'}` : ''}`})))}${awardsHTML(conAwards())}<div class="cxbest" style="margin-top:14px">Desempate: quem tiver mais matches ${ico('star')} ganha.</div></div>
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="again">Nova partida</button>` : `<span class="mwait">Boa partida!</span>`}</div>`;
     const last = c.round >= c.cfg.rounds;
     const adj = host && MV.cxadj;
@@ -5517,22 +6038,23 @@ function roundFlash(n){
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
-function renderMode(){
+function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; renderMode1(); if (!TV.on) TPC.sync(); }
+function renderMode1(){
   if (TV.on){ tvSoon(); return; }
   if (G && G.mode !== 'fluxo') pgPre(modeEl);
   if (MV.labOn || $('#labBar')) setTimeout(labBar, 0);
   // fase nova do jogo sempre abre a tela do jogo, mesmo que ela tenha sido minimizada antes
   const ph = G ? G.mode + G.phase + G.round + (G.gid || '') : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false;
     // no celular o jogo cobre Tema, Ajustes e Jogador: a janela fecha junto, em vez de ficar aberta e escondida atrás dele
-    if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
+    if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && win !== 'tp' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.gid + G.round){ MV.flashed = G.gid + G.round; if (!presenting) roundFlash(G.round); }
   if (win === 'pd' && !pdOn()){ closeSheet(); return; }
   updateRoomUI();
   rsTimerSync();
   rsBoardSync();
   ssPlaySync(); ssCvSync();
-  if (NET.role === 'host' && G && G.mode === 'senha'){ ssLoadDeck(); if (G.phase === 'play' && !ssWT) ssWatch(); if (G.phase === 'bag') ssBagTimer(); if (G.phase === 'vez' && !MV.ssVoteT) ssVoteArm(); }
-  if (!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) stopFxHide();
+  if (NET.role === 'host' && G && G.mode === 'senha'){ ssLoadDeck(); if (G.phase === 'play' && !ssWT) ssWatch(); if (G.phase === 'bag') ssBagTimer(); if (G.phase === 'teams') ssDrawArm(); if (G.phase === 'vez' && !MV.ssVoteT) ssVoteArm(); }
+  if ((!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) && stopFxRound !== 'demo') stopFxHide();
   if (!G || G.mode !== 'stop' || G.phase !== 'draw') drawFxStop();
   // alguém saiu no meio da votação: se os que ficaram já votaram, segue
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
@@ -5617,7 +6139,7 @@ function morph(dst, html){ const t = document.createElement('div'); t.innerHTML 
 const mkey = n => n.nodeType === 1 ? (n.id || n.getAttribute('data-k') || n.getAttribute('data-r') || n.getAttribute('data-sig') || '') : '';
 function morphAttrs(x, y, live){
   for (const at of [...x.attributes]) if (!y.hasAttribute(at.name) && !(live && at.name === 'style')) x.removeAttribute(at.name);
-  for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + ' ind' : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
+  for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + (x._seg ? ' ind' : '') + (x._fs ? ' sg-s' : x._fc ? ' sg-c' : '') : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
 }
 const morphEl = (x, y) => { morphAttrs(x, y); morphKids(x, y); };
 function morphKids(a, b){
@@ -5627,11 +6149,11 @@ function morphKids(a, b){
     if (!x){ a.appendChild(y); return; }
     if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || mkey(x) !== mkey(y)){ a.replaceChild(y, x); return; }
     if (x.nodeType !== 1){ if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
-    // seletores com indicador deslizante: a classe .ind e as medidas (style) são do app, não do HTML; preserva
-    const live = !!x._seg;
+    // seletores com indicador deslizante: a classe .ind, as da folga (segFit) e as medidas (style) são do app, não do HTML; preserva
+    const live = !!(x._seg || x._fit); if (live) segQueue();
     morphAttrs(x, y, live);
     if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA'){ if (x !== document.activeElement && x.tagName === 'TEXTAREA' && x.value !== y.value) x.value = y.value; return; }
-    if (x.tagName === 'CANVAS' || x.hasAttribute('data-rsmini')) return;
+    if (x.tagName === 'CANVAS' || x.hasAttribute('data-rsmini') || x.hasAttribute('data-tps')) return;
     morphKids(x, y);
   });
   for (let i = bn.length; i < an.length; i++) an[i].remove();
@@ -5648,8 +6170,8 @@ modeEl.addEventListener('click', e => {
   const n = ids.map(id => gName(id)), last = n.pop();
   toast(`${n.length ? n.join(', ') + ' e ' + last : last} ${ids.length > 1 ? 'já terminaram' : 'já terminou'}`);
 });
-function mHead(title, sub){
-  return `<div class="mh"><div class="mt"><b class="mt-t">${title}</b>${sub ? `<span class="mt-s">${sub}</span>` : ''}</div>
+function mHead(title, sub, extra){
+  return `<div class="mh"><div class="mt"><b class="mt-t">${title}</b>${sub ? `<span class="mt-s">${sub}</span>` : ''}</div>${extra || ''}
     <button class="icon-btn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`;
 }
 /* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
@@ -5820,7 +6342,7 @@ function stopHTML(){
       if (bk && bk.k === stAnsK() && bk.a && G.phase === 'play'){ let more = false;
         for (const i in bk.a) if (String(bk.a[i] || '').trim() && !String(MV.ans[i] || '').trim()){ MV.ans[i] = bk.a[i]; more = true; }
         if (more) setTimeout(() => act({t:'ans', a: MV.ans}), 0); } }
-    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round} · <i id="mTime">${TM.run ? fmtT(tmLeft()) : G.cfg.time ? '' : 'sem tempo'}</i>${TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : ''}`)}<div class="mb">
+    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round}${G.cfg.time || TM.run || TM.paused ? '' : ' · <i>sem tempo</i>'}${tpBar}`, tpNum)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
       <div class="mf mfs"><span class="mfill"><span class="mfill-n" id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
@@ -5880,8 +6402,8 @@ function stopHTML(){
       const away = voters.filter(id => !gOnline(id) && !(m.ok || []).includes(id) && !(m.bad || []).includes(id));
       const okI = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', noI = '<path d="M6 6l12 12M18 6 6 18"/>';
       const vtk = (G.gid || '') + G.si + '|' + G.round + '|' + ((G.reK || {})[k] || 0); if (MV.vtSi !== vtk){ MV.vtSi = vtk; MV.vt0 = performance.now(); }
-      const vtLeft = G.cfg.vtime ? Math.max(0, G.cfg.vtime * 1000 - (performance.now() - MV.vt0)) : 0;
-      const timer = G.cfg.vtime && !ck && !memo && !done ? `<div class="vtime"><b style="animation-duration:${G.cfg.vtime}s;animation-delay:-${((G.cfg.vtime * 1000 - vtLeft) / 1000).toFixed(2)}s"></b></div>` : '';
+      // o tempo do voto tem lugar fixo na carta: quando a votação fecha, ele só se apaga
+      const timer = G.cfg.vtime ? `<div class="tp-v" id="tpV" data-tps data-off="${ck || memo || done ? 1 : 0}"></div>` : '';
       const nOk = voters.filter(id => (m.ok || []).includes(id)).length, nNo = nv - nOk, tot = Math.max(1, voters.length), free = ck || memo;
       const vb = (cls, v, ic, tx, n) => `<button class="adx-vb ${cls} press ${myV === v ? 'on' : ''}" data-vote="${k}" data-v="${v}" ${done ? 'disabled' : ''}>${ico(ic, 2)}<span class="adx-vt">${tx}</span>${vtChip(n, myV === v)}</button>`,
         jn = host && !ck ? vtJoin(`data-pgtake="a:${ci}:${esc(it.id)}" ${reoOut(ci).length ? '' : 'disabled'}`, 'adx-jn') : '';
@@ -6103,21 +6625,106 @@ function stopPlayStatus(){
     if (G.phase === 'collect'){ modeEl.querySelectorAll('[data-ans]').forEach(i => i.disabled = true); act({t:'ans', a: MV.ans}); stopFxStage(); }
   }
 }
-/* STOP!: aparece na hora para quem apertou e, logo em seguida, para todos, com quem parou; depois anuncia a correção */
+/* STOP! e fim do tempo da Adedonha. Dois estilos (S.g.tStop, na janela "Som e visual do tempo"): 'impacto' (o botão vira a
+   tela, a palavra sai dele, bate e racha a parede) e 'portas' (duas portas se fecham e a palavra vem em placas).
+   Três atos, no ritmo do anfitrião: stopFxShow (parou), stopFxStage (Hora da verdade) e stopFxHide (abre na conferência).
+   Só transform, opacity e recorte: quem anima é a placa de vídeo, sem depender do trabalho da rodada nova por baixo. */
+const TP_STOPS = [['impacto', 'Impacto', 'O botão vira a tela, a palavra bate e racha tudo.'], ['portas', 'Portas', 'As portas se fecham e a palavra cai em placas.']];
+const stopSt = () => { const v = NET.role === 'guest' ? ((NET.rules || {}).tp || {}).stop : S.g.tStop; return v === 'portas' ? v : 'impacto'; };
 const stopFx = document.createElement('div'); stopFx.className = 'stp-fx'; stopFx.hidden = true; document.body.appendChild(stopFx);
-let stopFxRound = '', stopFxT = 0, stopFxOnT = 0;
-/* STOP: os campos param de aceitar digitação e o teclado começa a descer na hora (as letras do STOP esperam ele sair) */
+let stopFxRound = '';
+const STP = {
+  tm: [], box: null, st: '', t0: 0, cov: 0, act: 0, raf: 0,
+  at(ms, f){ this.tm.push(setTimeout(() => { try{ f(); }catch(e){ nlog('stp-err', String(e && e.message)); } }, ms)); },
+  add(c, h){ const e = document.createElement('div'); e.className = c; if (h != null) e.innerHTML = h; this.box.append(e); return e; },
+  /* mesma largada para tudo de um ato: a batida, as letras e o tranco não se separam */
+  an(e, k, ms, d = 0, o = {}){ const a = e.animate(k, {duration: calm() ? 1 : ms, delay: d, fill:'both', easing:'linear', ...o}); if (this.act !== null) a.startTime = this.act; return a; },
+  now: () => document.timeline.currentTime,
+  stop(){ this.tm.forEach(clearTimeout); this.tm = []; cancelAnimationFrame(this.raf); this.cov = 0; if (this.src) this.src.style.visibility = ''; this.src = this.box = this.D2 = null; stopFx.replaceChildren(); stopFx.style.clipPath = ''; document.body.classList.remove('stpon'); },
+  circ(x, y, col, ms, d, ez){ const r = Math.hypot(Math.max(x, this.W - x), Math.max(y, this.H - y)) + 40, c = this.add('stp-c'); c.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;background:${col}`; this.an(c, [{transform:'scale(0)'}, {transform:'none'}], ms, d, {easing: ez}); return c; },
+  vig(x, y){ const s = Math.hypot(this.W, this.H) * 2.1, c = this.add('stp-vg'); c.style.cssText = `left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px`; return c; },
+  /* tranco seco: poucos quadros, sem giro, sem mola */
+  thud(d, k){ if (calm()) return; const z = (TV.on ? this.u * 1.05 : 1) * k, f = (x, y, o) => ({transform:`translate(${x * z}px,${y * z}px)`, offset:o}); this.an(this.box, [{transform:'none', easing:'steps(1,end)'}, f(-7, 24, .001), f(8, -17, .1), f(-10, 12, .2), f(7, -9, .31), f(-5, 6, .43), f(3, -4, .57), f(-2, 2, .73), {transform:'none'}], 430, d, {fill:'none'}); },
+  /* a parede racha onde a palavra bate: fendas que correm do meio para fora e ficam na tela */
+  crack(cy, d){ const {W, H} = this, z = TV.on ? this.u * 1.15 : 1, D = TV.on ? 1 : Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), g = c.getContext('2d'), M = Math.hypot(W, H) * .62; c.className = 'stp-cr'; c.width = W * D; c.height = H * D; g.scale(D, D); this.box.append(c);
+    let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, X = W / 2;
+    const vein = (x, y, a, len, w, kid) => { const P = [[x, y]]; let q = 0, b = a; while (q < len){ const st = (16 + rnd() * 34) * z; b = a + (rnd() - .5) * 1.15; x += Math.cos(b) * st; y += Math.sin(b) * st; q += st; P.push([x, y]); if (kid && q > len * .12 && rnd() < .3) vein(x, y, a + (rnd() < .5 ? -1 : 1) * (.5 + rnd() * .5), len * (.12 + rnd() * .2), w * .5, 0); }
+      const n = P.length - 1, sd = (o, t) => P.map((p, i) => { const e = P[Math.min(n, i + 1)], f = P[Math.max(0, i - 1)], L = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1, k = w * (1 - i / n) * (.55 + ((i * 7) % 5) * .13) * o; return [p[0] - (e[1] - f[1]) / L * k + t, p[1] + (e[0] - f[0]) / L * k + t]; });
+      const fill = (t, col) => { g.fillStyle = col; g.beginPath(); sd(1, t).concat(sd(-1, t).reverse()).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.fill(); }; fill(1.6 * z, '#b3283a'); fill(0, '#160206'); };
+    for (let i = 0; i < 11; i++){ const a = i / 11 * 6.283 + (rnd() - .5) * .38 + .2; vein(X + Math.cos(a) * W * .1, cy + Math.sin(a) * W * .05, a, M * (.62 + rnd() * .5), (4.6 + rnd() * 4.4) * z, 1); }
+    const o = `at ${X}px ${cy}px`; this.an(c, [{clipPath:`circle(0px ${o})`, opacity:0}, {clipPath:`circle(${M * .3}px ${o})`, opacity:1, offset:.02, easing:'cubic-bezier(.1,.8,.3,1)'}, {clipPath:`circle(${M * 1.3}px ${o})`, opacity:1}], 300, d); return c; },
+  /* anéis e lascas atrás das placas */
+  boom(cy, cols, d){ if (calm()) return; const {W, H} = this, z = TV.on ? this.u : 1, M = Math.hypot(W, H) / 2; let r = 7; const rn = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    [[1.05, 0, 34], [.72, 70, 18]].forEach(([k, dl, bw]) => { const s = M * 2 * k, c = this.add('stp-rg'); c.style.cssText = `left:${W / 2 - s / 2}px;top:${cy - s / 2}px;width:${s}px;height:${s}px;border-width:${bw * z}px;border-color:${cols[0]}`; this.an(c, [{transform:'scale(.12)', opacity:0}, {opacity:1, offset:.02}, {opacity:1, offset:.45}, {transform:'none', opacity:0}], 560, d + dl, {easing:'cubic-bezier(.1,.7,.3,1)'}); });
+    for (let i = 0; i < 22; i++){ const a = i / 22 * 6.283 + rn() * .3, q = M * (.55 + rn() * .6), s = (9 + rn() * 22) * z, c = this.add('stp-sh'); c.style.cssText = `left:${W / 2 - s / 2}px;top:${cy - s / 2}px;width:${s}px;height:${s}px;background:${cols[i % cols.length]};clip-path:polygon(${rn() * 30}% 0,100% ${20 + rn() * 40}%,${20 + rn() * 50}% 100%)`; const x = Math.cos(a) * q, y = Math.sin(a) * q; this.an(c, [{transform:`translate(${x * .12}px,${y * .12}px) scale(.4)`, opacity:0}, {opacity:1, offset:.02}, {transform:`translate(${x * .86}px,${y * .86}px) rotate(${rn() * 260 - 130}deg)`, opacity:1, offset:.6}, {transform:`translate(${x}px,${y + 40 * z}px) rotate(${rn() * 400 - 200}deg) scale(0)`, opacity:1}], 620 + rn() * 260, d, {easing:'cubic-bezier(.12,.75,.35,1)'}); }
+    this.thud(d, 1.15); },
+  truth(){ const byP = G && (G.cfg.review || 'cat') === 'player' && G.final; return byP ? `Categoria 1 de ${G.final.length} · ${esc(G.final[0])}` : 'Vamos conferir as respostas'; },
+  impacto: {
+    show(by, src){ const {W, H} = this, T = by ? 'STOP!' : 'TEMPO!', q = src && src.getBoundingClientRect(), x = q ? q.left + q.width / 2 : W / 2, y = q ? q.top + q.height / 2 : H * .45, cy = this.cy = H * .45, HIT = this.hit = q ? 430 : 330, IN = 'cubic-bezier(.55,.05,.45,1)', cm = calm(), EO = 'cubic-bezier(.2,.8,.3,1)';
+      const s0 = q ? q.height / 2 / (Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 40) : 0;
+      [['#e23a4b', 0], ['#7c0f1e', 55], ['#3a050d', 130]].forEach(([c, d]) => { const e = this.circ(x, y, c, HIT - 80, d, IN); if (!d && s0) this.an(e, [{transform:`scale(${s0})`}, {transform:'none'}], HIT - 80, 0, {easing:IN}); });
+      this.an(this.add('stp-rd'), [{opacity:0}, {opacity:1}], 30, HIT - 10); if (!cm){ const slot = this.add('stp-cr'); this.at(90, () => { if (slot.parentNode) slot.replaceWith(this.crack(cy, HIT)); }); }
+      const v = this.v = this.vig(W / 2, cy); this.an(v, [{opacity:0, transform:'scale(2.6)'}, {opacity:1, offset:.6}, {opacity:1, transform:'scale(.8)'}], 200, HIT - 185, {easing:'cubic-bezier(.6,0,.9,.6)'}); this.an(v, [{transform:'scale(.8)'}, {transform:'none'}], 620, HIT + 40, {fill:'forwards', easing:'cubic-bezier(.2,.7,.3,1)'});
+      if (!cm) this.an(this.add('stp-fl'), [{opacity:0}, {opacity:1, offset:.01, easing:'cubic-bezier(.15,.75,.3,1)'}, {opacity:0}], 460, HIT);
+      const s = this.s = this.add('stp-st', `<div class="stp-w">${T}</div><div class="stp-who"></div>`), w = s.firstChild; w.style.fontSize = '100px'; w.style.fontSize = Math.min(100 * W * (TV.on ? .7 : .89) / w.offsetWidth, H * .5) + 'px';
+      const b = w.getBoundingClientRect(), wx = b.left + b.width / 2, wy = b.top + b.height / 2;
+      if (q && !cm){ const k = q.width * (by ? .62 : 1) / b.width, from = o => `translate(${(x - wx) * o}px,${(y - wy) * o}px)`; if (!by) src.style.visibility = 'hidden';
+        this.an(w, [{transform:`${from(1)} scale(${k})`, easing:'ease-out'}, {transform:`${from(1)} scale(${k * .84})`, offset:.13, easing:'cubic-bezier(.45,0,.3,1)'}, {transform:`${from(-.05)} scale(1.42)`, offset:.72, easing:'cubic-bezier(.75,0,1,.7)'}, {transform:'scale(.93)'}], HIT); }
+      else this.an(w, [{transform:'scale(3.6)', opacity:0}, {transform:'scale(3)', opacity:1, offset:.3, easing:'cubic-bezier(.75,0,1,.7)'}, {transform:'scale(.93)', opacity:1}], 210, HIT - 210);
+      this.an(w, [{transform:'scale(.93)', easing:'steps(1,end)'}, {transform:'scale(.93)', offset:.16, easing:'cubic-bezier(.2,.7,.3,1)'}, {transform:'none'}], 380, HIT, {fill:'forwards'}); this.thud(HIT, 1.2);
+      // a palavra deixa um eco no ar, como o som
+      if (!cm) [0, 80].forEach((d, i) => { const e = this.add('stp-ec', T); s.before(e); e.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;font-size:${w.style.fontSize}`; this.an(e, [{transform:'none', opacity:0}, {opacity:.75 - i * .3, offset:.02}, {transform:`scale(${1.75 + i * .3})`, opacity:0}], 560, HIT + d, {easing:'cubic-bezier(.1,.7,.3,1)'}); });
+      this.an(s.lastChild, [{opacity:0, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], 320, HIT + 270, {easing:EO}); this.cap = s.lastChild; },
+    /* tudo é puxado para um ponto só, e dele nascem o dourado, o escuro e as cartas */
+    stage(){ const {W, cy, s, v} = this, PT = 300, OE = 'cubic-bezier(.5,0,.2,1)', EO = 'cubic-bezier(.2,.8,.3,1)', cm = calm();
+      this.an(s, [{transform:'none', easing:'cubic-bezier(.4,0,.6,1)'}, {transform:'scale(1.05)', offset:.32, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(0)'}], PT + 40, 0, {fill:'forwards'}); if (!cm) this.an(v, [{transform:'none'}, {transform:'scale(.3)'}], PT - 40, 80, {fill:'forwards', easing:'cubic-bezier(.6,0,.8,.5)'});
+      this.circ(W / 2, cy, '#ffad2a', 560, PT - 20, OE); this.circ(W / 2, cy, '#17120a', 580, PT + 40, OE); this.an(this.add('stp-gl'), [{opacity:0}, {opacity:1}], 400, PT + 420);
+      const t = this.add('stp-st', `<div class="stp-fan"><i class="stp-k">?</i><i class="stp-k">?</i><i class="stp-k">?</i></div><b class="stp-tt">Hora da verdade</b><span class="stp-ts">${this.truth()}</span>`);
+      [...t.firstChild.children].forEach((k, i) => this.an(k, [{transform:'translateY(38%) scale(0)', easing:'cubic-bezier(.2,.8,.3,1)'}, {transform:`translateX(${(i - 1) * 68}%) translateY(${i === 1 ? -15 : 0}%) rotate(${(i - 1) * 17}deg) scale(1.04)`, offset:.66, easing:'cubic-bezier(.4,0,.5,1)'}, {transform:`translateX(${(i - 1) * 62}%) translateY(${i === 1 ? -9 : 4}%) rotate(${(i - 1) * 13}deg)`}], 640, PT + 90 + i * 55));
+      [1, 2].forEach(i => this.an(t.children[i], [{transform:'translateY(22px)', opacity:0}, {transform:'none', opacity:1}], 420, PT + 330 + i * 80, {easing:EO})); },
+    /* a conferência já está pronta por baixo: um furo redondo se abre do mesmo ponto, com o anel dourado na frente */
+    hide(){ const {W, H, cy} = this, D = 620, R = Math.hypot(W / 2, H - cy) + 12, t0 = performance.now(), ez = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      if (calm() || !(window.CSS && CSS.supports('clip-path', 'path("M0 0H1V1Z")'))){ stopFx.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'both'}).onfinish = e => { stopFxOff(); e.target.cancel(); }; return; }
+      this.circ(W / 2, cy, '#ffad2a', 600, 0, 'cubic-bezier(.65,0,.35,1)');
+      const f = () => { const r = R * ez(Math.max(0, Math.min(1, (performance.now() - t0 - 60) / D))); if (r >= R - .5){ stopFxOff(); return; }
+        if (r > .5) stopFx.style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0ZM${W / 2 - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z")`; this.raf = requestAnimationFrame(f); }; f(); }
+  },
+  portas: {
+    door(cls, k, ms, d, ez){ return [0, 1].map(i => { const e = STP.add('stp-d ' + cls + (i ? ' stp-lo' : ' stp-up')); STP.an(e, k(i ? 1 : -1), ms, d, {easing:ez}); return e; }); },
+    show(by, src){ const {W, H} = this, cm = calm(), EO = 'cubic-bezier(.2,.8,.3,1)', cs = by ? 'STOP' : 'FIM', em = Math.min(W * (by ? .27 : .335), H * .34); this.hit = 300;
+      this.D1 = this.portas.door(by ? 'stp-dr' : 'stp-dk', y => [{transform:`translateY(${y * 101}%)`, easing:'cubic-bezier(.6,0,.95,.6)'}, {transform:'none', offset:.5, easing:'ease-out'}, {transform:`translateY(${y * 3}%)`, offset:.7, easing:'ease-in'}, {transform:'none'}], 360, 0, 'linear');
+      this.boom(H / 2, by ? ['#7d0f1f', '#c41d33', '#d9cfc0'] : ['#33333c', '#a81f2d', '#8d8a92'], 300); if (!cm) this.an(this.add('stp-fl' + (by ? '' : ' stp-fk')), [{opacity:0}, {opacity:1, offset:.01, easing:'cubic-bezier(.2,.7,.3,1)'}, {opacity:0}], 480, 300);
+      this.v = this.vig(W / 2, H / 2); this.an(this.v, [{transform:'scale(3)', opacity:0}, {transform:'scale(1)', opacity:1}], 240, 80, {easing:'cubic-bezier(.5,0,.9,.6)'});
+      const s = this.s = this.add('stp-pl tp-ps ' + (by ? 'stp-wh' : 'tp-hot')), T = this.T = [...cs].map(c => { const t = new TPC.Tile(c); s.append(t.e); return t; }); s.style.fontSize = em + 'px';
+      const cap = this.add('stp-cap', `<div class="stp-who"></div><div class="stp-ho"><b class="stp-tt">Hora da verdade</b><span class="stp-ts">${this.truth()}</span></div>`); cap.style.top = `calc(50% + ${em * .72}px)`; this.cap = cap.firstChild; this.ho = cap.lastChild; this.byT = !by; this.ho.style.opacity = 0;
+      if (src && !cm){ const a = src.getBoundingClientRect(), b = s.getBoundingClientRect(), k = by ? a.height / b.height * .7 : a.width / b.width; src.style.visibility = 'hidden'; this.an(s, [{transform:`translate(${a.left + a.width / 2 - W / 2}px,${a.top + a.height / 2 - H / 2}px) scale(${k})`, easing:'cubic-bezier(.3,0,.5,1)'}, {transform:'scale(1.75) rotate(-4deg)', offset:.36, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(.96)', offset:.55}, {transform:'scale(.96)', offset:.67, easing:EO}, {transform:'scale(1.015)', offset:.86, easing:'ease-in-out'}, {transform:'none'}], 545); }
+      else this.an(s, [{transform:'scale(4)', opacity:0, easing:'cubic-bezier(.6,0,.9,.5)'}, {opacity:1, offset:.05, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(.96)', offset:.34}, {transform:'scale(.96)', offset:.5, easing:EO}, {transform:'scale(1.015)', offset:.78, easing:'ease-in-out'}, {transform:'none'}], 430, 154);
+      if (!cm) T.forEach((t, i) => this.an(t.e, [{transform:'none', easing:EO}, {transform:`translateY(${i % 2 ? -13 : -7}%) rotate(${[-5, 3, -3, 5][i]}deg)`, offset:.35, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:'none', offset:.75}, {transform:'translateY(-2%)', offset:.86}, {transform:'none'}], 440, 350 + i * 14, {fill:'none'}));
+      this.an(this.cap, [{transform:'translateY(16px)', opacity:0}, {transform:'none', opacity:1}], 300, 660, {easing:EO}); },
+    /* as portas acendem na emenda e as placas viram "?" */
+    stage(){ const EO = 'cubic-bezier(.2,.8,.3,1)';
+      this.D2 = this.portas.door('stp-dg', () => [{transform:'scaleY(0)', borderColor:'#ffad2a'}, {borderColor:'#ffad2a', offset:.6}, {transform:'none', borderColor:'#2b2519'}], 480, 60, 'cubic-bezier(.6,0,.2,1)'); this.D2.forEach(d => this.v.before(d)); this.an(this.v, [{opacity:1}, {opacity:0}], 420, 100, {fill:'forwards'});
+      this.an(this.cap, [{transform:'none', opacity:1}, {transform:'translateY(-16px)', opacity:0}], 220, 20, {easing:'ease-in', fill:'forwards'});
+      this.T.forEach((t, i) => this.at(120 + i * 90, () => { const old = this.byT ? '--tp-f:#ee3f47;--tp-e:#a51c2a;--tp-x:#fff' : '--tp-f:#fbf8f1;--tp-e:#cfc8ba;--tp-x:#1a191d'; t.set('?'); t.x.forEach((h, j) => { if (j !== 1) h.firstChild.style.cssText = old; }); t.e.classList.add('stp-q'); t.hop(.5); }));
+      this.ho.style.opacity = ''; [...this.ho.children].forEach((e, i) => this.an(e, [{transform:'translateY(20px)', opacity:0}, {transform:'none', opacity:1}], 360, 460 + i * 90, {easing:EO})); },
+    hide(){ const {H, T, D1, D2} = this; if (calm()){ this.impacto.hide.call(this); return; } [...this.box.children].forEach(n => { if (!D2.includes(n) && n !== this.s && n !== this.cap.parentNode) n.remove(); });
+      D2.forEach((d, i) => this.an(d, [{transform:'none', borderColor:'#2b2519'}, {borderColor:'#ffad2a', offset:.12}, {transform:`translateY(${i ? 101 : -101}%)`, borderColor:'#ffad2a'}], 620, 0, {easing:'cubic-bezier(.6,0,.25,1)', fill:'forwards'}));
+      T.forEach((t, i) => this.an(t.e, [{transform:'none'}, {transform:'translateY(5%) scale(.95)', offset:.25, easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:`translateY(${-H * .75}px) rotate(${(i - (T.length - 1) / 2) * 7}deg)`}], 480, i * 35)); this.an(this.cap.parentNode, [{transform:'none'}, {transform:`translateY(${H * .5}px)`}], 460, 40, {easing:'cubic-bezier(.6,0,.8,.5)'}); this.at(630, stopFxOff); }
+  },
+  /* sobe com a palavra e corta na pancada: grave longo, duas notas que brigam entre si e o estalo da rachadura */
+  snd(){ if (navigator.vibrate) this.at(this.hit, () => { try{ navigator.vibrate(this.st === 'impacto' ? 260 : [130, 40, 220]); }catch(_){} }); if (S.g.mute || !ac()) return;
+    const h = this.hit / 1000, k = .45; noise({f:140, f2:1700, ft:'lowpass', dur:h - .04, vol:.26 * k, att:h - .06}); noise({f:1500, f2:70, ft:'lowpass', dur:.8, vol:.8 * k, delay:h}); tone({f:130, f2:25, dur:1.5, vol:.85 * k, delay:h}); [[82, .2], [87, .17], [164, .07]].forEach(([f, v]) => tone({f, f2:f * .94, type:'sawtooth', dur:1.1, vol:v * k, delay:h})); noise({f:3400, f2:900, dur:.06, vol:.24 * k, delay:h});
+    if (this.st === 'impacto') [.03, .07, .13, .2].forEach((d, i) => noise({f:2600 - i * 420, f2:700, dur:.035, vol:(.16 - i * .03) * k, delay:h + d})); }
+};
+/* STOP: os campos param de aceitar digitação e o teclado começa a descer na hora; a tela de baixo só se ajusta depois de coberta */
 function kbOff(){
   modeEl.querySelectorAll('[data-ans]').forEach(i => i.readOnly = true);
   const a = document.activeElement; if (a && modeEl.contains(a) && a.blur) a.blur();
 }
 function pressStop(){
   const b = $('#stopBtn'); if (!G || G.phase !== 'play' || !b || b.disabled) return;
-  b.disabled = true;
-  kbOff();
-  // o STOP aparece já; o trabalho pesado da rodada espera dois quadros para não travar a animação
-  // o trabalho da rodada só roda quando as letras já estão em movimento (elas seguem sozinhas, sem depender do resto da página)
-  stopFxShow(myId()); setTimeout(() => act({t:'stop'}), 140);
+  // o STOP aparece já; o trabalho da rodada só roda quando a palavra já está em movimento (ela segue sozinha, sem depender do resto da página)
+  stopFxShow(myId()); b.disabled = true; kbOff(); setTimeout(() => act({t:'stop'}), 140);
 }
 modeEl.addEventListener('pointerdown', e => { if (e.target.closest('#stopBtn')){ e.preventDefault(); pressStop(); } });
 /* aquecimento: na primeira vez que a Adedonha abre, roda as animações grandes invisíveis uma vez
@@ -6128,42 +6735,24 @@ function warmFx(){
   const w = document.createElement('div');
   w.setAttribute('aria-hidden', 'true');
   w.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;opacity:.002;pointer-events:none;z-index:-1;overflow:hidden;contain:strict';
-  w.innerHTML = `<div class="stp-fx on go" style="position:absolute;--bd:400px"><div class="stp-burst"></div><div class="stp-bg"></div><div class="stp-stage"><div class="stp-glow"></div><div class="stp-ring"></div><b class="stp-t" data-t="STOP!TEMPO">${'STOP!TEMPO'.split('').map((c, i) => `<span class="stp-l" style="--i:${i % 5}">${c}</span>`).join('')}</b></div><div class="stp-truth" style="opacity:1"><div class="stp-fan"><i class="stp-c"></i><i class="stp-c"></i><i class="stp-c"></i></div><b class="stp-tt">Hora da verdade</b></div></div>
+  w.innerHTML = `<div class="stp-rd"></div><div class="stp-st"><div class="stp-w" style="font-size:120px">STOP!</div><div class="stp-w" style="font-size:90px">TEMPO!</div><div class="stp-fan"><i class="stp-k">?</i></div><b class="stp-tt">Hora da verdade</b></div>
     <div class="vtc-card vtc-ok live" style="position:absolute;left:0;top:0;width:340px">${['Vale!', 'Anulada', 'Já usada', 'Criativa!', 'Vale para todos'].map((t, i) => `<div class="vtc-st ${['ok','no','zero','gold','ok small'][i]}"><span class="vtc-sb">${t}</span></div>`).join('')}<i class="vtc-dust ok"></i><div class="vtc-ans">Bota</div></div>`;
-  document.body.appendChild(w);
+  document.body.appendChild(w); [...w.querySelectorAll('.stp-w,.stp-k')].forEach(e => e.animate([{transform:'scale(.4)'}, {transform:'scale(1.4)'}], {duration:500}));
   setTimeout(() => w.remove(), 1600);
 }
-function stopFxShow(by){
-  const key = G ? G.round + G.letter : '';
+function stopFxShow(by, demo){
+  const key = demo ? 'demo' : G ? G.gid + '|' + G.round + G.letter : '';
   if (!stopFx.hidden && stopFxRound === key){ if (by && !stopFx.dataset.by) stopFxName(by); return; }
-  stopFxRound = key; clearTimeout(stopFxT); clearTimeout(stopFxOnT);
-  const title = by ? 'STOP!' : 'TEMPO!';
-  stopFx.innerHTML = `<div class="stp-burst"></div><div class="stp-bg"></div><div class="stp-stage"><div class="stp-glow"></div><div class="stp-ring"></div><div class="stp-ring r2"></div><b class="stp-t" data-t="${title}">${title.split('').map((c, i) => `<span class="stp-l" style="--i:${i}">${c}</span>`).join('')}</b><div class="stp-who"></div><div class="stp-next"><span>Larga a caneta!</span></div></div>`;
-  // a tela vermelha tem o tamanho da tela inteira (sem teclado) desde o início e não muda durante a animação
-  const fh = Math.round(Math.max(fullH(), innerHeight, (vv && vv.height) || 0)), fw = innerWidth;
-  const kb = !!(vv && vv.height < fh * .85);
-  // o círculo vermelho nasce do botão STOP de quem apertou; para os outros, do meio da tela
-  const btn = by && by === myId() && $('#stopBtn'), r = btn && btn.getBoundingClientRect();
-  const ox = r && r.width ? r.left + r.width / 2 : fw / 2, oy = r && r.width ? r.top + r.height / 2 : fh * .45;
-  const bd = Math.ceil(2 * Math.hypot(Math.max(ox, fw - ox), Math.max(oy, fh - oy)) + 8);
-  stopFx.style.cssText = `top:auto;right:auto;bottom:auto;left:auto;left:0;top:0;width:100%;height:${fh}px;--ox:${Math.round(ox)}px;--oy:${Math.round(oy)}px;--bd:${bd}px`;
-  stopFx.hidden = false; stopFx.classList.remove('on', 'out', 'stp-verd', 'go');
-  stopFxName(by);
-  const t0 = performance.now();
-  // as letras entram quando o círculo já cobriu a tela e o teclado saiu (no máximo meio segundo)
-  const go = () => {
-    if (stopFx.hidden || stopFxRound !== key) return;
-    const el = performance.now() - t0;
-    if ((el < 300 || (kb && vv.height < fh * .9)) && el < 480){ requestAnimationFrame(go); return; }
-    stopFx.classList.add('go');
-    if (!S.g.mute && ac()) try{ tone({f:180, type:'sawtooth', dur:.28, vol:.11}); tone({f:90, type:'square', dur:.35, vol:.07}); setTimeout(() => tone({f:740, type:'triangle', dur:.18, vol:.09}), 120); }catch(_){}
-    if (navigator.vibrate) try{ navigator.vibrate([120, 60, 160]); }catch(_){}
-  };
-  requestAnimationFrame(() => { if (stopFxRound !== key || stopFx.hidden) return; stopFx.classList.add('on');
-    if (!S.g.mute && ac()) try{ noise({f:900, f2:180, ft:'lowpass', dur:.32, vol:.05}); }catch(_){}
-    // coberta a tela, a página de baixo para de ser desenhada (o teclado descendo não obriga a redesenhar tudo)
-    stopFxOnT = setTimeout(() => { if (!stopFx.hidden && stopFxRound === key && !stopFx.classList.contains('out')) document.body.classList.add('sfxon'); }, 1100);
-    requestAnimationFrame(go); });
+  STP.stop(); stopFxRound = key; stopFx.getAnimations().forEach(a => a.cancel());
+  // a tela tem o tamanho inteiro (sem teclado) desde o início e não muda durante a animação
+  const W = STP.W = innerWidth, H = STP.H = Math.round(Math.max(fullH(), innerHeight, (vv && vv.height) || 0)); STP.u = TV.on ? Math.min(W / 640, H / 360) : W >= 900 ? 1.7 : 1;
+  stopFx.style.cssText = `width:${W}px;height:${H}px;--stp-u:${STP.u}`; stopFx.hidden = false; stopFx.classList.remove('stp-verd');
+  STP.st = stopSt(); STP.box = document.createElement('div'); STP.box.className = 'stp-in'; stopFx.append(STP.box); STP.t0 = performance.now(); STP.act = STP.now();
+  // a palavra nasce do botão de quem apertou, ou do relógio quando o tempo acaba; para os outros, vem de frente
+  const src = by ? by === myId() && !TV.on && !demo && $('#stopBtn') : TM.clk && performance.now() - TM.clk.at < 1500 && {style: {}, getBoundingClientRect: () => TM.clk.r}, r = src && src.getBoundingClientRect(); STP.src = r && r.width ? src : null;
+  STP[STP.st].show.call(STP, by, STP.src); stopFxName(by); STP.snd(); STP.cov = STP.t0 + STP.hit + 30;
+  // coberta a tela, a página de baixo para de ser desenhada (o teclado descendo não obriga a redesenhar tudo)
+  if (!demo) STP.at(STP.hit + 120, () => document.body.classList.add('stpon'));
 }
 /* altura da tela inteira (sem teclado): guardada sempre que nenhum campo de texto está aberto */
 let fullHv = 0, fullHw = 0;
@@ -6174,25 +6763,27 @@ function fullH(){
   return Math.max(fullHv, typing ? 0 : innerHeight);
 }
 function stopFxName(by){
-  const w = stopFx.querySelector('.stp-who'); if (!w) return;
-  stopFx.dataset.by = by || '';
-  w.innerHTML = !by ? '<span>O tempo acabou</span>' : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : by === myId() ? '<span>Você parou a rodada!</span>' : `${avChip(by)}<span><b>${esc(gName(by))}</b> parou a rodada</span>`;
+  const w = STP.cap; stopFx.dataset.by = by || ''; if (!w || !STP.box) return;
+  w.innerHTML = !by ? '<span class="stp-wt">O tempo acabou</span>' : by === 'host' ? '<span class="stp-wt">O anfitrião encerrou a rodada</span>' : by === myId() && !TV.on ? '<span class="stp-wt">Você parou a rodada</span>' : `${avChip(by)}<span class="stp-wt"><b class="stp-wn">${esc(gName(by))}</b> parou a rodada</span>`;
 }
-/* depois do STOP, a tela escurece e as cartas são distribuídas: começa a correção */
+/* depois do STOP, a tela escurece e saem as cartas: começa a correção */
 function stopFxStage(){
-  if (stopFx.hidden || stopFx.classList.contains('stp-verd')) return;
-  document.body.classList.remove('sfxon');
-  const byP = G && (G.cfg.review || 'cat') === 'player';
-  const t = document.createElement('div'); t.className = 'stp-truth';
-  t.innerHTML = `<div class="stp-spot"></div><div class="stp-fan"><i class="stp-c"></i><i class="stp-c"></i><i class="stp-c"></i></div><b class="stp-tt">Hora da verdade</b><span class="stp-ts">${byP && G.final ? `categoria 1 de ${G.final.length} · ${esc(G.final[0])}` : 'vamos conferir as respostas'}</span>`;
-  stopFx.appendChild(t); void t.offsetWidth; stopFx.classList.add('stp-verd');
-  if (!S.g.mute && ac()) try{ [330, 440, 554].forEach((f, i) => setTimeout(() => tone({f, type:'triangle', dur:.22, vol:.06}), 380 + i * 110)); }catch(_){}
-}
+  if (stopFx.hidden || stopFx.classList.contains('stp-verd') || !STP.box) return; stopFx.classList.add('stp-verd');
+  // quem chegou agora vê a batida inteira antes
+  STP.at(Math.max(0, STP.t0 + STP.hit + 500 - performance.now()), () => { STP.act = STP.now(); document.body.classList.remove('stpon'); STP[STP.st].stage.call(STP);
+    if (S.g.mute || !ac()) return; noise({f:300, f2:1600, ft:'lowpass', dur:.32, vol:.09, att:.28}); if (STP.st === 'portas') [0, 1, 2, 3].forEach(i => noise({f:2100, f2:800, dur:.05, vol:.08, delay:.12 + i * .09})); [330, 440, 554].forEach((f, i) => tone({f, type:'triangle', dur:.3, vol:.06, delay:.5 + i * .11})); });
+  }
+function stopFxOff(){ STP.stop(); stopFx.hidden = true; stopFx.classList.remove('stp-verd', 'stp-out'); stopFx.dataset.by = ''; stopFxRound = ''; }
 function stopFxHide(){
-  if (stopFx.hidden) return;
-  stopFx.classList.add('out'); clearTimeout(stopFxT); document.body.classList.remove('sfxon');
-  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out', 'stp-verd', 'go'); stopFx.dataset.by = ''; }, 520);
+  if (stopFx.hidden || stopFx.classList.contains('stp-out')) return;
+  document.body.classList.remove('stpon'); STP.tm.forEach(clearTimeout); STP.tm = []; STP.cov = 0; stopFx.classList.add('stp-out');
+  STP.act = STP.now(); const open = stopFx.classList.contains('stp-verd') && (STP.st !== 'portas' || STP.D2);
+  if (!open){ stopFx.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'both'}).onfinish = stopFxOff; return; }
+  if (!S.g.mute && ac()) try{ noise({f:1500, f2:240, ft:'lowpass', dur:.6, vol:.09, att:.08}); }catch(_){}
+  STP[STP.st].hide.call(STP);
 }
+/* mostra o estilo escolhido por cima da janela de ajuste */
+function stopFxDemo(){ if (!stopFx.hidden) return; stopFxShow(myId(), 1); STP.at(1700, stopFxStage); setTimeout(() => { if (stopFxRound === 'demo') stopFxHide(); }, 3500); }
 /* ================= sorteio da letra: três estilos, à escolha do anfitrião =================
    Todos os celulares montam a mesma animação a partir da semente do sorteio (G.dseed): mesmas letras passando,
    mesma "enganadinha" no fim. Às vezes ela só passa da letra e volta (ou para antes e escorrega); às vezes a animação
@@ -6474,7 +7065,7 @@ const LG_I = {
 function loungeArt(mode){
   if (mode === 'senha') return ssArt();
   if (mode === 'con') return `<div class="lg-art lg-dice">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k});--r:${[-12, 7, -4, 10, -8][k]}deg;--d:${k * 90}ms">${cxIcon(CX_COL[k].d[0][(k * 2 + 1) % 6][0])}</i>`).join('')}</div>`;
-  if (mode === 'rabisco') return `<div class="lg-art lg-rs"><i style="--r:-9deg;--d:0ms">${svg('<path d="M5 17c2-8 4-8 5-3s3 3 5-4 3-2 4 0"/>', 2.2)}</i><i style="--r:4deg;--d:110ms"><b>?</b></i><i style="--r:11deg;--d:220ms">${svg('<circle cx="12" cy="12" r="7"/><path d="M9 10h.01M15 10h.01M9 14c1.5 2 4.5 2 6 0"/>', 2)}</i></div>`;
+  if (mode === 'rabisco') return `<div class="lg-art lg-nbs">${gcNbs()}</div>`;
   if (mode === 'fluxo') return `<div class="lg-art lg-fish">${[[0, 0], [1, 18], [2, -14], [3, 10], [4, -2]].map(([k, y]) => `<i class="${k === 3 ? 'rev' : ''}" style="--y:${y}px;--d:${k * 110}ms;--x:${k * 16 - 32}px">${svg(FISH, 1.7)}</i>`).join('')}</div>`;
   return `<div class="lg-art lg-lets">${['A', 'D', 'Z'].map((L, k) => `<i style="--r:${[-9, 4, 11][k]}deg;--d:${k * 110}ms">${L}</i>`).join('')}<i class="stp" style="--d:360ms">STOP</i></div>`;
 }
@@ -6495,7 +7086,7 @@ function loungeInfo(mode){
   }
   if (mode === 'con'){
     const t = cfg.time ? fmtT(cfg.time * 1000) : null;
-    return {name:'Conexões', tag:'Ligue dois conceitos e combine com a mesa',
+    return {name:'Junta 5', tag:'Ligue dois conceitos e combine com a mesa',
       goal:`Fazer mais pontos achando o que liga cada par de conceitos. Pensar ${B('igual a alguém')} vale mais.`,
       steps:[['dice', cfg.roll === 'deck' ? 'O anfitrião sorteia 5 cartas de cores. Cada dupla de cores forma um par de conceitos: 10 pares por rodada.' : 'O anfitrião rola 5 dados de cores. Cada dupla de cores forma um par de conceitos: 10 pares por rodada.'], ['pen', 'Escreva uma conexão para cada par, algo que tenha a ver com os dois conceitos.'], ['vote', 'Na revelação, a mesa decide se vale. Resposta igual à de alguém é match: 2 pontos para cada.']],
       rules:[['rounds', 'dice', `${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))} · ${cfg.rounds * 10} conexões por pessoa`],
@@ -6512,7 +7103,7 @@ function loungeInfo(mode){
       goal:`Terminar com ${B('menos peixes')}. Quem escreve a resposta da maioria segue o fluxo e não pega peixe.`,
       steps:[['card', 'Alguém lê a pergunta da carta em voz alta.'], ['pen', 'Cada um escreve na lousa a resposta que acha que a maioria vai dar.'], ['fish', 'Todos mostram. Quem fugiu do fluxo pega peixe do cardume; quando ele acaba, vence quem tiver menos.']],
       rules:[['pool', 'fish', `Cardume de ${B(cfg.pool + ' peixes')}`],
-        ['rev', 'hand', rm === 'timer' ? `${B('Tempo igual')} para todos; quando acaba, todos mostram` : rm === 'each' ? `${B('Cada um mostra')} quando quiser; o anfitrião confere` : `Cada um toca em ${B('Pronto')}; com todos prontos, todos mostram`],
+        ['rev', 'hand', rm === 'timer' ? `${B('Tempo igual')} para todos; quando acaba, todos mostram` : rm === 'each' ? `${B('Cada um mostra')} quando quiser; o anfitrião, por último` : `Cada um toca em ${B('Pronto')}; com todos prontos, todos mostram`],
         rm !== 'each' && ['rvl', 'eye', `Na hora de mostrar: ${B({count:'contagem de 3 s', now:'direto, sem contagem', host:'o anfitrião vira todos'}[rv] || 'contagem')}`],
         ['uniq2', 'star', cfg.uniq2 ? `Resposta que só você deu leva ${B('2 peixes')}` : `Fugiu do fluxo: ${B('1 peixe')}, mesmo sozinho`],
         ['tie', 'scale', `Empate na resposta mais comum: ${B(cfg.tie === 'all' ? 'todos levam peixe' : 'ninguém leva peixe')}`],
@@ -6560,7 +7151,8 @@ function fluxoHTML(){
     <div class="mrules"><p>Alguém lê a pergunta da carta. Cada um escreve na lousa a resposta que acha que <b>a maioria</b> vai dar.</p>
     <p>Quem fugiu do fluxo pega peixe do cardume. Quando o cardume acaba, vence quem tiver <b>menos peixes</b>.</p></div>
     <div class="mgt">Rodada</div><div class="mgroup">
-    <div class="mrow col"><span>Como cada rodada termina</span>${host ? seg('frev', [['together','Pronto'],['timer','Com tempo'],['each','Cada um']], revModeNow()) : `<b>${{together:'cada um toca em Pronto; quando todos estiverem prontos, contagem e todos mostram', timer:'tempo igual para todos; quando acaba, todos mostram', each:'cada um mostra quando quiser; o anfitrião confere'}[revModeNow()]}</b>`}</div>
+    <div class="mrow col"><span>Como cada rodada termina</span>${host ? seg('frev', [['together','Pronto'],['timer','Com tempo'],['each','Cada um']], revModeNow()) : `<b>${{together:'cada um toca em Pronto; quando todos estiverem prontos, contagem e todos mostram', timer:'tempo igual para todos; quando acaba, todos mostram', each:'cada um mostra quando quiser; o anfitrião mostra por último e, quando ele fecha, vem a conferência'}[revModeNow()]}</b>`}</div>
+    ${host && revModeNow() === 'each' ? '<div class="mdesc">Mostre por último: as respostas abrem no Telão junto com a sua. Quando você fechar, vem a conferência.</div>' : ''}
     ${host && revModeNow() === 'timer' ? `<div class="mrow"><span>Tempo para pensar</span>${stepper('ftime', S.g.timerDur, fmtT(S.g.timerDur * 1000))}</div>` : ''}
     ${revModeNow() !== 'each' ? `<div class="mrow col"><span>Na hora de revelar</span>${host ? seg('rvl', [['count','Contagem'],['now','Direto'],['host','Anfitrião vira']], rvlNow()) : `<b>${RVL_LB[rvlNow()]}</b>`}</div><div class="mdesc">${RVL_TX[rvlNow()]}</div>
     <div class="mrow col"><span>Efeito ao aparecer</span>${host ? seg('rvlfx', [['own','Transição de cada um'],['card','Virar carta']], rvlFxNow()) : `<b>${rvlFxNow() === 'card' ? 'virar carta' : 'transição de cada um'}</b>`}</div><div class="mdesc">${RVLFX_TX[rvlFxNow()]}</div>` : ''}
@@ -7037,7 +7629,7 @@ modeEl.addEventListener('click', e => {
   if (d.fadj){ act({t:'fishAdj', id: d.fadj, d: +d.d}); return; }
   const rf = t.closest('[data-seg="rvlfx"]'); if (rf && d.v){ S.g.rvlFx = d.v; save(); pushRoster(); renderMode(); return; }
   const rv = t.closest('[data-seg="rvl"]'); if (rv && d.v){ S.g.rvl = d.v; save(); pushRoster(); renderMode(); return; }
-  if (d.m === 'tlook'){ foldT = true; openSheet('room', 'rodada'); return; }
+  if (d.m === 'tlook'){ tjOpen(); return; }
   const fr = t.closest('[data-seg="frev"]'); if (fr && d.v){ S.g.revMode = d.v; save(); resetReady(); pushRoster(); updateRoomUI(); renderMode(); return; }
   if (d.fov){ e.stopPropagation(); const cur = fluxoFish()[d.fov]; act({t:'fov', id: d.fov, v: (cur + 1) % 3}); return; }
   if (d.m === 'fadjt'){ MV.fadj = !MV.fadj; renderMode(); return; }
@@ -7171,11 +7763,13 @@ function netBroadcast(obj){
   const all = tvRelayMulti(); let q = false;
   for (const pe of NET.peers.values()) if (pe.open){ if (pe.relay && all) q = true; else pe.send(obj); }
   if (q) tvRelayQ('*', obj);
+  tvMiSend(obj);
 }
 const hostSend = obj => { if (NET.host && NET.host.open) NET.host.send(obj); };
+const rosterMsg = () => ({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 10, tSnd: S.g.tSnd || 'estilo', tEndSnd: S.g.tEndSnd || 'estilo', undoReady: S.g.undoReady !== false, ...tpRules(), rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', lobby: S.g.lobby !== false}});
 function pushRoster(){
   NET.roster = hostRoster(); saveHostSess();
-  netBroadcast({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 5, tSnd: S.g.tSnd || 'bip', tEndSnd: S.g.tEndSnd || 'bipes', undoReady: S.g.undoReady !== false, tPill: S.g.tPill !== false, tFuse: !!S.g.tFuse, tEdge: !!S.g.tEdge, tRim: S.g.tRim !== false, tBig: S.g.tBig !== false, rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', lobby: S.g.lobby !== false}});
+  netBroadcast(rosterMsg()); ssLost();
   syncRoom();
   renderScoreTag();
   if (S.g.autoAll !== false) checkAutoReveal();
@@ -7205,7 +7799,7 @@ function hostAccept(slot){
 }
 /* estado inteiro para um jogador: entrou, voltou de uma queda ou percebeu que perdeu uma mensagem */
 function hostFull(pe){
-  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
   if (TM.run) pe.send({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
   pe.send({k:'gs', g:G});
   if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
@@ -7239,7 +7833,7 @@ function hostMsg(pe, m){
       return;
     }
     pe.card = m.p;
-    if (first && NET.phase === 'writing' && (TM.run || NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
+    if (first && NET.phase === 'writing' && (TM.run || revTogether() && NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
     if (first && !pe.card0){
       pe.st = pe.st || 'idle'; pe.ready = !!pe.ready; balloon(pe.card, 'join'); sfx('show');
       if ((nz(S.g.balF, 2)) === 0 || presenting) toast(`${pe.card.name || 'Jogador'} entrou na sala`);
@@ -7248,7 +7842,7 @@ function hostMsg(pe, m){
     nvOnlineCount();
     // o endereço da ponte vai junto: se a ligação direta cair, a pessoa continua por ela sem recarregar
     if (!pe.relay && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
-    if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+    if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
     if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
     if (G && G.mode === 'senha' && (G.pl || []).indexOf(pe.card.id) < 0){ ssLateIn(pe.card.id); if (G.pl.includes(pe.card.id)) gPush(); }
     if (G) pe.send({k:'gs', g:G});
@@ -7256,7 +7850,8 @@ function hostMsg(pe, m){
     return;
   }
   if (!pe.card || pe.tv) return;
-  if (m.k === 'st'){ const prev = pe.st; pe.st = m.s; if (PHRASES[m.s]) balloon(pe.card, m.s); if (m.s !== prev) pushRoster(); netBroadcast({k:'act', id: pe.card.id, s: m.s}); return; }
+  if (m.k === 'st'){ const prev = pe.st; pe.st = m.s; if (!revTogether()) pe.ready = m.s === 'show' || !!pe.ready && m.s === 'idle';   // no "Cada um", pronto = já mostrou (voltar a escrever desfaz)
+    if (PHRASES[m.s]) balloon(pe.card, m.s); if (m.s !== prev) pushRoster(); netBroadcast({k:'act', id: pe.card.id, s: m.s}); return; }
   if (m.k === 'snap'){ hostSnap(pe.card.id, m.d, m.final); return; }
   if (m.k === 'ping'){ pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
   if (m.k === 'lob'){ lobAdd(m.id, m.c, m.w, m.p || [], m.n, pe.card.id); for (const o of NET.peers.values()) if (o !== pe && o.open) o.send(Object.assign({who: pe.card.id}, m)); return; }
@@ -7311,11 +7906,11 @@ function maybeGallery(force){
   syncRoom();
 }
 /* cada um vira no seu tempo, mas o Segue o Fluxo precisa das respostas: recolhe sem contagem nem apresentação */
-function collectAll(){
-  if (NET.role !== 'host') return;
+function collectAll(show){
+  if (NET.role !== 'host' || NET.phase !== 'writing') return;
   NET.phase = 'revealed'; NET.collect = {}; NET.gallery = null;
   if (TM.run || TM.paused) stopTimer();
-  netBroadcast({k:'collect'}); sendFinalSnap();
+  netBroadcast({k:'collect', show: show ? 1 : 0}); sendFinalSnap();
   hostClear(NET.collectT); NET.collectT = hostLater(() => maybeGallery(true), 6000);
   pushRoster();
 }
@@ -7358,15 +7953,15 @@ function setScore(id, delta){
 /* ================= Telão: uma TV (ou notebook, tablet) acompanha a sala como plateia ================= */
 // a TV entra na sala como um convidado que não joga: recebe tudo, não manda nada além do "oi" e do ping.
 // Pareamento: a TV mostra 4 letras; no celular de quem criou a sala, Sala › Telão › digita as letras.
-const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Conexões', '#b993ff', '#ffc53d'], rabisco:['Rabisco Sem Fio', '#6a6cff', '#9fd0ff'], senha:['Super Senha', '#ffad2a', '#b993ff'], free:['Lousa', '#ffad2a', '#ff5470']};
+const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Junta 5', '#b993ff', '#ffc53d'], rabisco:['Rabisco Sem Fio', '#6a6cff', '#9fd0ff'], senha:['Super Senha', '#ffad2a', '#b993ff'], free:['Lousa', '#ffad2a', '#ff5470']};
 const tvLink = () => `${location.origin}${location.pathname}#telao${TVR.id ? `-${TVR.id}.${TVR.key}.${NET.code}` : ''}`;
 const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 /* ajustes do telão, feitos no celular do anfitrião e aplicados na TV na hora */
-const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby', priv:0, qr:1, strip:1, rx:1, cal:0}, S.g.tvc || {});
+const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby', priv:0, qr:1, strip:1, rx:1, cal:0, leve:0}, S.g.tvc || {});
 /* tudo o que a TV precisa para mostrar a tela certa agora (entrada, volta da conexão ou pedido de sincronização) */
 function tvFull(pe){
   pe.send({k:'tvcfg', c: tvCfg()});
-  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery});
+  if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
   for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
   if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
   if (G) pe.send({k:'gs', g:G});
@@ -7374,51 +7969,70 @@ function tvFull(pe){
 }
 /* assinatura da fase: o anfitrião a manda de tempos em tempos; se a TV está em outra, perdeu alguma mensagem e pede tudo de novo */
 const tvSig = () => G ? [G.gid, G.mode, G.phase, G.round, G.step, G.ci, G.si, G.ri, G.rp, G.pi, G.spin].join('|') : '-';
-function tvCfgSend(){ const c = tvCfg(); for (const pe of tvPeers()) pe.send({k:'tvcfg', c}); }
+function tvCfgSend(){ const c = tvCfg(); for (const pe of tvPeers()) pe.send({k:'tvcfg', c}); tvMiSend({k:'tvcfg', c}); }
 /* o que o anfitrião vê do telão: estado, tela e há quanto tempo ouviu o sinal dele */
 function tvInfo(){
   const ps = tvPeers(), pe = ps.slice().sort((a, b) => (b.seen || 0) - (a.seen || 0))[0], st = pe && pe.tvst || {};
   const age = pe ? Math.max(0, Math.round((Date.now() - (pe.seen || 0)) / 1000)) : 0;
   const lv = !ps.length ? 'off' : age > 25 ? 'bad' : age > 12 || st.up === false ? 'slow' : 'on';
   const txt = !ps.length ? 'Nenhum telão conectado' : (ps.length > 1 ? ps.length + ' telões conectados' : lv === 'on' ? 'Telão ao vivo' : lv === 'slow' ? 'Telão reconectando' : 'Telão sem sinal');
-  const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
+  const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.fps ? st.fps + ' quadros/s' : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
   return {lv, txt, det, n: ps.length, st};
 }
-let tvMoreOpen = false;
 const tvStep = (k, lb, v, txt) => `<div class="f-row"><span class="f-lb">${lb}</span><div class="mstep"><button class="sbtn press" data-tvs="${k}" data-d="-1" aria-label="Diminuir">−</button><b>${txt}</b><button class="sbtn press" data-tvs="${k}" data-d="1" aria-label="Aumentar">+</button></div></div>`;
-/* prévia da TV: mostra a cena de agora, a moldura da margem e o que está ligado no canto e no rodapé */
-function tvPreviewHTML(c, I){
-  const st = I.st || {}, g = TVG[st.g] || TVG.free, safe = c.safe != null ? c.safe : 2, sz = (c.size || 100) / 100;
-  return `<div class="tvp" style="--a:${g[1]};--sf:${safe};--sz:${sz}">
-    <div class="tvp-m"></div>
-    <div class="tvp-c"><b>${esc(st.t || (I.n ? 'Telão' : 'Sem telão'))}</b><span>${esc(st.s || '')}</span></div>
-    ${c.qr === 0 ? '' : '<i class="tvp-qr"></i>'}${c.strip === 0 ? '' : '<i class="tvp-st"></i>'}
-    <em class="${I.lv}">${I.lv === 'on' ? 'ao vivo' : I.lv === 'off' ? 'sem telão' : 'reconectando'}</em></div>`;
+/* ---------- painel do Telão: prévia presa no topo e ajustes em abas (tvmi-) ----------
+   A prévia é a página do Telão de verdade, no tamanho da tela da TV, reduzida por transform. Recebe do painel as mesmas
+   mensagens que a TV (tvMiSend). Só existe com o painel aberto; mover ou refazer o iframe o recarrega, então ninguém mexe nele. */
+const TVM = {ok:false, zoom:false, tab:'img', gt:0};
+const TVMI_ORG = () => location.protocol === 'file:' ? '*' : location.origin;
+const tvMiFr = () => document.getElementById('tvmiFr');
+function tvMiSend(m){ if (!TVM.ok) return; const f = tvMiFr(); if (!f || !f.contentWindow){ TVM.ok = false; return; } f.contentWindow.postMessage({tvmi: JSON.stringify(m)}, TVMI_ORG()); }
+addEventListener('message', e => { const f = tvMiFr(); if (!f || e.source !== f.contentWindow || !e.data || e.data.tvmi !== 'ok') return;
+  TVM.ok = true; tvMiSend({k:'sala', code: NET.code, name: NET.hostName}); tvMiSend(rosterMsg()); tvFull({send: tvMiSend});
+  if (TM.paused) tvMiSend({k:'tpause', ms: TM.left, dur: TM.dur}); if (G && G.mode === 'rabisco') tvMiSend({k:'rsdall', all: RSD}); tvProg();
+  tvMiFit(); setTimeout(() => { const b = $('#tvmiBox'); if (b) b.classList.add('on'); }, 350); });
+/* o tamanho é o da tela da TV que está ligada; ampliada num celular em pé, deita para ocupar a tela */
+function tvMiFit(){
+  const b = $('#tvmiBox'), k = $('#tvmiIn'); if (!b || !k) return;
+  const st = tvInfo().st, w = st.w || 1280, h = st.h || 720, W = b.clientWidth, H = b.clientHeight; if (!W || !H) return;
+  const rot = TVM.zoom && (W < H) !== (w < h), s = rot ? Math.min(W / h, H / w) : Math.min(W / w, H / h);
+  k.style.width = w + 'px'; k.style.height = h + 'px'; k.style.setProperty('--tvmi-m', tvCfg().safe + '%'); k.style.setProperty('--tvmi-s', s.toFixed(4)); k.style.setProperty('--tvmi-r', rot ? '90deg' : '0deg');
+}
+function tvMiZoom(on){ TVM.zoom = !!on; nv.classList.toggle('tvmi-z', TVM.zoom); const b = $('#tvmiZm'); if (b){ b.innerHTML = svg(TVM.zoom ? TVMI_X : TVMI_Z, 2); b.setAttribute('aria-label', TVM.zoom ? 'Fechar a prévia ampliada' : 'Ampliar a prévia'); } tvMiFit(); }
+const TVMI_X = '<path d="M6 6l12 12M18 6 6 18"/>', TVMI_Z = '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>';
+/* mexendo na margem, a moldura aparece um instante na prévia */
+function tvMiGuide(k){ const b = $('#tvmiBox'); if (!b || k !== 'safe') return; b.classList.add('aj'); clearTimeout(TVM.gt); TVM.gt = setTimeout(() => b.classList.remove('aj'), 1600); }
+addEventListener('resize', tvMiFit);
+function tvMiTopHTML(){
+  const I = tvInfo();
+  return `<div class="tvmi-top">
+    <div class="tvmi-box" id="tvmiBox" data-tvmiz><span class="tvmi-ld">Abrindo a prévia…</span>
+      <div class="tvmi-in" id="tvmiIn"><iframe class="tvmi-fr" id="tvmiFr" src="${esc(location.pathname)}?previa#telao-previa" title="Prévia do Telão" tabindex="-1" aria-hidden="true"></iframe><i class="tvmi-gd"></i></div>
+      <button class="tvmi-zm press" id="tvmiZm" aria-label="Ampliar a prévia">${svg(TVMI_Z, 2)}</button></div>
+    <div class="tvctl-st ${I.lv}"><i></i><span><b id="tvStT">${I.txt}</b><small id="tvStD">${esc(I.det) || '&nbsp;'}</small></span><button class="nbtn press" data-nv="tvsync" ${I.n ? '' : 'disabled'}>Sincronizar</button></div>
+    <div class="seg tvmi-tabs" id="tvmiTabs">${[['img', 'Imagem'], ['som', 'Som'], ['mos', 'Mostrar']].map(([v, l]) => `<button data-tvtab="${v}" ${pressed(TVM.tab === v)}>${l}</button>`).join('')}</div></div>`;
 }
 function tvCtlHTML(){
-  const c = tvCfg(), I = tvInfo(), sndOk = tvPeers().some(pe => pe.tvst && pe.tvst.snd);
+  const c = tvCfg(), sndOk = tvPeers().some(pe => pe.tvst && pe.tvst.snd);
   const sg = (k, opts) => `<div class="seg" data-tvc="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(c[k]) === String(v))}>${l}</button>`).join('')}</div>`;
   const row = (k, lb, sm) => `<div class="f-row"><span class="f-lb">${lb}${sm ? `<small>${sm}</small>` : ''}</span>${tg(`data-tvt="${k}"`, !!c[k])}</div>`;
-  return `<div class="tvctl" id="tvCtl">
-    ${tvPreviewHTML(c, I)}
-    <div class="tvctl-st ${I.lv}"><i></i><span><b id="tvStT">${I.txt}</b><small id="tvStD">${esc(I.det) || '&nbsp;'}</small></span><button class="nbtn press" data-nv="tvsync" ${I.n ? '' : 'disabled'}>Sincronizar</button></div>
+  if (TVM.tab === 'som') return `
+    ${row('snd', 'Som do telão', !c.snd ? 'desligado' : c.fx === 'cel' ? 'calado: o som está só nos celulares' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
+    <div class="f-row tvctl-vol" ${c.snd && c.fx !== 'cel' ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
+    <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
+    ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Só nos celulares'], ['all', 'Nos dois']])}`;
+  if (TVM.tab === 'mos') return `
+    ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
+    ${row('strip', 'Jogadores no rodapé')}
+    ${row('qr', 'Código e QR no canto')}
+    ${row('rx', 'Reações e balões')}
+    <div class="tvctl-lb">Sem jogo rolando, o telão mostra</div>
+    ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}`;
+  return `
     ${tvStep('safe', 'Margem das bordas', c.safe, c.safe + '%')}
     ${tvStep('size', 'Tamanho de tudo', c.size, c.size + '%')}
-    ${row('snd', 'Som do telão', !c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
-    ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
-    <details class="nv-how tvctl-more" id="tvMore" ${tvMoreOpen ? 'open' : ''}><summary>Mais ajustes</summary>
-      <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
-      <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
-      ${sg('fx', [['tv', 'Só no telão'], ['cel', 'Nos celulares'], ['all', 'Nos dois']])}
-      <div class="tvctl-lb">Sem jogo rolando, o telão mostra</div>
-      ${sg('free', [['lobby', 'Sala de espera'], ['live', 'Quadros ao vivo']])}
-      ${row('cal', 'Mostrar guia de bordas', 'desenha a moldura na TV por 1 minuto')}
-      ${row('strip', 'Jogadores no rodapé')}
-      ${row('qr', 'Código e QR no canto')}
-      ${row('rx', 'Reações e balões')}
-    </details>
-    <div class="nv-row"><button class="nbtn press" data-nv="tvreload">Recarregar telão</button><button class="nbtn danger press" data-nv="tvbye">Desligar telão</button></div>
-  </div>`;
+    ${row('cal', 'Mostrar guia de bordas', 'desenha a moldura na TV por 1 minuto')}
+    ${row('leve', 'Modo Desempenho', 'gráficos leves, para TV que trava')}`;
 }
 /* só o texto do estado muda a cada poucos segundos, sem refazer os botões (um toque no meio da troca se perderia) */
 function tvCtlTick(){
@@ -7426,9 +8040,10 @@ function tvCtlTick(){
   const I = tvInfo(); a.textContent = I.txt; setTx($('#tvStD'), I.det || '\u00a0');
   const st = a.closest('.tvctl-st'); if (st) st.className = 'tvctl-st ' + I.lv;
   const b = st && st.querySelector('button'); if (b) b.disabled = !I.n;
+  tvMiFit();
 }
 setInterval(tvCtlTick, 2000);
-function tvCtlRefresh(){ const e = $('#tvCtl'); if (!e || NV.mode !== 'tv') return; const v = document.activeElement && document.activeElement.id === 'tvVol'; if (!v) e.outerHTML = tvCtlHTML(); }
+function tvCtlRefresh(){ tvCtlTick(); const e = $('#tvCtl'); if (!e || NV.mode !== 'tv' || (document.activeElement && document.activeElement.id === 'tvVol')) return; const h = tvCtlHTML(); if (e._h !== h){ e._h = h; e.innerHTML = h; } }
 function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); save(); tvCfgSend(); tvCtlRefresh(); if (k === 'cal'){ clearTimeout(tvCtlSet.ct); if (v) tvCtlSet.ct = setTimeout(() => { if (tvCfg().cal) tvCtlSet('cal', 0); }, 62000); } }
 /* ---------- ponte do telão: WebSocket (MQTT) em vez de WebRTC ----------
    Navegadores de TV (webOS, Android TV, Google TV) costumam ter WebRTC capado ou não achar o celular na mesma rede.
@@ -7697,7 +8312,10 @@ function openTvPair(){
     <div class="nv-status" id="nvSt"></div>
     <div class="nv-row"><button class="nbtn pri press" data-nv="cast" ${CAST.ok ? '' : 'hidden'}>${svg(CAST_I, 2)}Transmitir</button>${os === 'pc' ? '<button class="nbtn press" data-nv="tvtab">Abrir telão numa aba</button>' : ''}<button class="nbtn press" data-nv="tvlink">Copiar link</button></div>
     <details class="nv-how"><summary>Como transmitir para Chromecast, AirPlay ou Smart TV</summary><ol>${how}</ol></details>`;
-  nvShell('Telão', on ? `${tvCtlHTML()}<details class="nv-how tvctl-more"><summary>Ligar outra tela</summary>${pair}</details>` : pair);
+  TVM.ok = false;
+  nvShell('Telão', on ? `${tvMiTopHTML()}<div class="tvmi-b"><div class="tvctl" id="tvCtl">${tvCtlHTML()}</div><details class="nv-how tvctl-more"><summary>Ligar outra tela</summary>${pair}</details>
+    <div class="nv-row tvmi-ft"><button class="nbtn press" data-nv="tvreload">Recarregar</button><button class="nbtn danger press" data-nv="tvbye">Desligar telão</button></div></div>` : pair);
+  nv.classList.toggle('tvmi', !!on); tvMiFit();
   if (relayOK()){ tvRelayHost(); if (TVR.R) TVR.R.kick(); }
   castLoad();
   const inp = $('#nvTv');
@@ -7761,12 +8379,12 @@ function tvPairStop(){ const P = TVR.pair; if (!P) return; TVR.pair = null; clea
 /* a TV não vê o que está sendo digitado, só o quanto cada um já preencheu (para a corrida na tela) */
 let tvProgT = 0;
 function tvProg(){
-  if (NET.role !== 'host' || !tvPeers().length || tvProgT) return;
+  if (NET.role !== 'host' || (!tvPeers().length && !TVM.ok) || tvProgT) return;
   tvProgT = setTimeout(() => {
     tvProgT = 0; if (!G || !G.ans) return;
     const n = G.mode === 'stop' ? (G.final || []).length : 10, p = {};
     for (const id in G.ans){ const a = G.ans[id] || {}; let c = 0; for (let i = 0; i < n; i++) if (String(a[i] || '').trim()) c++; p[id] = c; }
-    for (const pe of tvPeers()) pe.send({k:'tvp', p, n});
+    for (const pe of tvPeers()) pe.send({k:'tvp', p, n}); tvMiSend({k:'tvp', p, n});
   }, 450);
 }
 
@@ -7774,7 +8392,7 @@ function tvProg(){
 function tvBoot(){
   TV.t0 = Date.now();
   try{ TV.cfg = JSON.parse(localStorage.getItem('lousa.tvcfg') || 'null') || {}; }catch(_){ TV.cfg = {}; }
-  document.body.classList.add('tv', 'inmode');
+  document.body.classList.add('tv', 'inmode'); tvLeve();
   const el = TV.el = document.createElement('div'); el.id = 'tv';
   // aparelho de TV fraco (pouca memória): fundo mais leve
   if ((navigator.deviceMemory || 4) <= 2) el.classList.add('lite');
@@ -7788,6 +8406,7 @@ function tvBoot(){
   document.body.appendChild(el);
   const unlock = () => { TV.snd = true; ac(); $('#tvSnd').hidden = true; tvApplyCfg(); };
   $('#tvSnd').addEventListener('click', unlock);
+  if (TV.pv){ document.body.classList.add('tvprev'); tvPvBoot(); }
   // tela cheia: só aparece onde o navegador deixa e enquanto não está em tela cheia
   const fsEl = document.documentElement, fsReq = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
   const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -7797,6 +8416,7 @@ function tvBoot(){
   addEventListener('keydown', e => { if (!TV.snd && /Enter| |Select/.test(e.key) && document.activeElement !== $('#tvCode')) unlock(); });
   el.addEventListener('input', e => { if (e.target.id !== 'tvCode') return; const c = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = c; if (c.length === 4){ TV.note = ''; tvSeek(c); e.target.value = ''; } });
   addEventListener('resize', tvResize); tvResize();
+  if (TV.pv){ setTimeout(() => { TV.ready = true; tvRender(); }, 60); setInterval(() => { if (TV.ready) tvRender(); }, 1000); return; }
   const m = (location.hash || '').match(/^#telao-([a-z0-9]+)\.([A-Za-z0-9_-]+)\.(\d{4})$/);
   try{ history.replaceState(null, '', location.pathname + location.search + '#telao'); }catch(_){}
   if (m){ TV.auto = m[3]; clearSess(); setTimeout(() => { if (!NET.role) tvRelayJoin({r: m[1], key: m[2], code: m[3]}); }, 300); }
@@ -7806,10 +8426,22 @@ function tvBoot(){
   setTimeout(() => { TV.ready = true; tvRender(); }, 900);
   setInterval(() => { if (TV.ready) tvRender(); }, 1000);
   // a TV avisa o anfitrião a cada 12 s que está viva (e com que tela e conexão): é o que alimenta o painel do celular
-  setInterval(() => { if (NET.role === 'guest') tvState(true); }, 12000);
+  setInterval(() => { if (NET.role === 'guest') tvFps(() => tvState(true)); }, 12000);
   // acordou do sono / voltou o wi-fi: reconecta a ponte já, sem esperar a fila de tentativas, e pede o estado todo
   const wake = () => { if (document.visibilityState === 'hidden') return; if (TVC.R) TVC.R.kick(); if (NET.role === 'guest'){ hostSend({k:'ping', t: Date.now()}); tvState(true); hostSend({k:'tvsync'}); } tvSoon(); };
   document.addEventListener('visibilitychange', wake); addEventListener('online', wake);
+}
+/* prévia no celular: as mensagens vêm do painel que a abriu, na mesma página e no mesmo relógio (sem ponte, sem som, sem resposta) */
+function tvPvBoot(){
+  S.g.mute = true; NET.role = 'guest'; NET.mode = 'previa'; NET.off = 0; NET.offOk = true; NET.host = {open:true, send(){}, close(){}}; NET.live = {}; NET.feed = [];
+  const org = location.protocol === 'file:' ? '*' : location.origin;
+  addEventListener('message', e => {
+    if (e.source !== window.parent || (org !== '*' && e.origin !== org) || !e.data || typeof e.data.tvmi !== 'string') return;
+    const m = JSON.parse(e.data.tvmi); NET.hostSeen = Date.now();
+    if (m.k === 'sala'){ NET.code = m.code; NET.hostName = m.name; tvSoon(); return; }
+    if (m.k !== 'bye' && m.k !== 'kick') guestMsg(m);
+  });
+  window.parent.postMessage({tvmi:'ok'}, org);
 }
 /* selo no canto da TV: está ao vivo, reconectando ou sem sinal (e qual aparelho é este) */
 function tvLinkTick(){
@@ -7835,6 +8467,7 @@ function tvResize(){
   tvSoon();
 }
 function tvPairWait(){
+  if (TV.pv) return;
   if (TV.pair || TV.seek || !relayOK()) return;
   // as letras ficam as mesmas por um tempo: se a página recarregar, o código na TV não muda
   let code = '';
@@ -7843,9 +8476,19 @@ function tvPairWait(){
   const P = TV.pair = {code};
   relayKey(code).then(k => { if (TV.pair !== P) return; P.k = k; tvcRelay().sub('p/' + code); tvSoon(); });
 }
+/* Modo Desempenho (ajuste do anfitrião, desligado de fábrica): só põe a classe; o que ela alivia está em app.css */
+function tvLeve(){ TV.leve = !!(TV.cfg && TV.cfg.leve); document.body.classList.toggle('tvleve', TV.leve); }
+/* quadros por segundo desta TV, medidos por 1,5 s antes de cada aviso ao anfitrião (medir o tempo todo já seria um peso) */
+function tvFps(done){
+  let n = 0, t0 = 0, end = false; const fim = v => { if (end) return; end = true; if (v) TV.fps = v; done(); };
+  const f = t => { if (end) return; if (!t0) t0 = t; else n++; if (t - t0 < 1500) requestAnimationFrame(f); else fim(Math.round(n * 1000 / (t - t0))); };
+  requestAnimationFrame(f); setTimeout(fim, 4000);   // tela apagada não desenha: avisa assim mesmo
+}
+// volume do Telão: 0 com o som desligado ou com "Só nos celulares"
+function tvGain(){ const c = TV.cfg || {}; return c.snd === 0 || c.fx === 'cel' ? 0 : (c.vol != null ? c.vol : 80) / 100; }
 function tvApplyCfg(){
-  const c = TV.cfg || {};
-  if (master && TV.on) try{ master.gain.setTargetAtTime(c.snd === 0 ? 0 : (c.vol != null ? c.vol : 80) / 100, AC.currentTime, .05); }catch(_){}
+  const c = TV.cfg || {}; tvLeve();
+  if (master && TV.on) try{ master.gain.setTargetAtTime(tvGain(), AC.currentTime, .05); }catch(_){}
   TV.calUntil = c.cal ? Date.now() + 60000 : 0;
   tvResize(); tvState(); tvCal();
 }
@@ -7859,7 +8502,7 @@ function tvCal(){
   setTx(e.querySelector('span'), `${innerWidth}×${innerHeight}`);
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
-function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
+function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), fps: TV.fps || 0, t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
@@ -7869,11 +8512,15 @@ function tvMsg(m){
   if (m.k === 'react'){ tvReact(m.id, m.e); return true; }
   if (m.k === 'act'){ tvSay(m.id, m.s); return true; }
   if (m.k === 'tvp'){ TV.prog = m.p; return true; }
-  if (m.k === 'lock' || m.k === 'spect' || m.k === 'fishmsg' || m.k === 'unveil') return true;
-  if (m.k === 'collect'){ NET.phase = 'revealed'; return true; }
-  if (m.k === 'reveal'){ NET.phase = 'revealed'; NET.gallery = null; TV.cd = rvlNow() === 'count' ? Date.now() : 0; setTimeout(tvSoon, 3350); return true; }
-  if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; TV.cd = 0; return true; }
-  if (m.k === 'gallery'){ NET.gallery = m.list; TV.galN = (TV.galN || 0) + 1; TV.galAt = Date.now(); TV.galR = G && G.round; setTimeout(tvSoon, 7100); return true; }
+  if (m.k === 'lock' || m.k === 'spect' || m.k === 'fishmsg') return true;
+  if (m.k === 'unveil'){ const d = m.at && NET.offOk ? m.at - NET.off - Date.now() : 300; setTimeout(() => { NET.veil = false; tvSoon(); }, Math.max(0, Math.min(1000, d))); return true; }
+  if (m.k === 'collect'){ NET.phase = 'revealed'; NET.veil = false; NET.gallery = null; TV.galC = m.show ? 0 : 1; TV.galW = m.show ? Date.now() + 2500 : 0; if (m.show) setTimeout(tvSoon, 2550); return true; }
+  if (m.k === 'reveal'){ NET.phase = 'revealed'; NET.gallery = null; TV.galC = 0;
+    // os quadros só aparecem quando os celulares viram: a contagem deles leva 2,7 s, e com a carta virando, mais 1,1 s (sem contagem, 0,7 s)
+    const how = rvlNow(), card = rvlFxNow() === 'card', ms = how === 'count' ? (card ? 3900 : 3300) : how === 'now' && card ? 700 : 0;
+    NET.veil = how === 'host'; TV.cd = how === 'count' ? Date.now() : 0; TV.galFrom = Date.now() + ms; setTimeout(tvSoon, ms + 50); return true; }
+  if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; NET.veil = false; TV.cd = TV.galFrom = TV.galC = 0; return true; }
+  if (m.k === 'gallery'){ NET.gallery = m.list; if (m.v != null) NET.veil = !!m.v; TV.galN = (TV.galN || 0) + 1; TV.galAt = Date.now(); TV.galR = G && G.round; setTimeout(tvSoon, 7100); return true; }
   if (m.k === 'gs' && m.g && (!G || G.mode !== m.g.mode || G.round !== m.g.round)) TV.prog = null;
   return false;
 }
@@ -7987,13 +8634,13 @@ function tvMorph(a, b){
 function tvStamp(el){ el._w = el.innerHTML; const l = el.querySelectorAll('[data-k]'); for (let i = 0; i < l.length; i++) l[i]._w = l[i].innerHTML; }
 // som de quem acabou de entrar na tela
 function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
-function tvRender(){
-  if (!TV.el) return;
+function tvRender(){ if (!TV.el || TPC.hold(tvRender)) return; tvRender1(); TPC.sync(); }
+function tvRender1(){
   if (!TV.pair && !TV.seek) tvPairWait();
   // sala anterior sem responder (o celular fechou o app ou abriu outra sala): volta ao pareamento
   if (TV.lost && NET.role === 'guest' && Date.now() - (NET.hostSeen || 0) > 30000){ TV.lost = false; guestLost('A sala não responde mais. Pareie de novo com as letras', false); clearSess(); TV.note = 'A sala anterior parou de responder. Pareie de novo com as letras acima.'; }
   // navegador que já libera o som (ex.: transmitido para o Chromecast): some o botão
-  if (!TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; tvApplyCfg(); }
+  if (!TV.pv && !TV.snd && AC && AC.state === 'running'){ TV.snd = true; $('#tvSnd').hidden = true; tvApplyCfg(); }
   if (NET.role === 'guest' && TV.stj === undefined) tvState();
   tvSayFresh();
   tvStripLay();
@@ -8028,7 +8675,6 @@ function tvRender(){
   if (G && G.mode === 'stop' && G.phase === 'draw' && TV.dShown !== G.gid + G.letter + G.spin){ const getSt = () => TV.el.querySelector(`.tvst-let[data-k="d${G.spin}"] .ltr-stage`); if (getSt()){ TV.dShown = G.gid + G.letter + G.spin; drawAt(getSt); } }
   tvPost(root);
   if (sc.post) sc.post(cur);
-  tvClocks();
   gapFix(TV.el);
   tvFit(cur);
   pgPost(cur);
@@ -8048,6 +8694,12 @@ function tvStage(strip = tvStripOn()){
   return {w: Math.max(100, el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) - f * 4.8), h: Math.max(100, h - f * 1.6)};
 }
 /* encaixe: se a cena não cabe na área livre (TV pequena, muita gente, texto grande), ela encolhe por inteiro e fica centralizada */
+// até o Chrome 127, a caixa de um elemento com zoom vinha dividida pelo próprio zoom: aqui ela volta a ser a desenhada
+let zOld = null;
+function zRect(k){
+  if (zOld === null){ const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;width:10px;height:10px;zoom:2'; document.body.appendChild(d); zOld = d.getBoundingClientRect().width < 15; d.remove(); }
+  const q = k.getBoundingClientRect(), z = zOld ? parseFloat(getComputedStyle(k).zoom) || 1 : 1; return {left: q.left * z, top: q.top * z, width: q.width * z, height: q.height * z};
+}
 function tvFit(sc){
   if (!sc || !sc.isConnected) return;
   const cs = getComputedStyle(sc), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
@@ -8063,7 +8715,7 @@ function tvFit(sc){
     // data-box: a altura vem do CSS (do palco), não do conteúdo; o que gira ou vira lá dentro (carta virando) não conta
     const fixed = k.hasAttribute('data-box') || k.classList.contains('tvcx-box') || k.classList.contains('tvst-box') || k.classList.contains('tvst-let') || k.classList.contains('ss-tvbox') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvst-box');
     // filho com zoom (pódio): só a caixa desenhada conta (o scrollHeight inclui raios e colunas animadas, e a cena encolhia aos poucos)
-    if (sK > 0 && (k.style.zoom || getComputedStyle(k).zoom) !== '1'){ const q = k.getBoundingClientRect(); if (!q.width && !q.height) continue; const qt = (q.top - sR.top) / sK, ql = (q.left - sR.left) / sK;
+    if (sK > 0 && (k.style.zoom || getComputedStyle(k).zoom) !== '1'){ const q = zRect(k); if (!q.width && !q.height) continue; const qt = (q.top - sR.top) / sK, ql = (q.left - sR.left) / sK;
       t = Math.min(t, qt); b = Math.max(b, qt + q.height / sK); l = Math.min(l, ql); r = Math.max(r, ql + q.width / sK); continue; }
     let h = fixed ? k.offsetHeight : Math.max(k.offsetHeight, k.scrollHeight), w = fixed ? k.offsetWidth : Math.max(k.offsetWidth, k.scrollWidth), up = 0;
     if (!h && !w) continue;
@@ -8100,18 +8752,8 @@ function tvPost(root){
 function tvNameFit(){ document.querySelectorAll('#tvStrip .tv-pn').forEach(e => { if (e.scrollWidth <= e.clientWidth + 1) return; const k = +e.style.getPropertyValue('--nfx') || 1;
   e.style.setProperty('--nfx', Math.max(.55, k * e.clientWidth / e.scrollWidth * .97).toFixed(3)); }); }
 /* relógio grande: anda com o cronômetro da sala */
-function tvClockHTML(){ return `<div class="tv-clock" data-k="clk" data-keep><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100"/></svg><b></b></div>`; }
-function tvTick(left){
-  if (!TV.el) return;
-  const s = Math.ceil(left / 1000), p = TM.dur ? Math.max(0, Math.min(1, left / TM.dur)) : 0;
-  const hot = s <= 5 && left > 0; TV.el.classList.toggle('hot', hot);
-  if (hot && TV.hotS !== s){ TV.hotS = s; tvSnd('tick'); } else if (!hot) TV.hotS = 0;
-  TV.el.querySelectorAll('.tv-clock').forEach(c => { setTx(c.lastChild, fmtT(Math.max(0, left))); c.querySelector('.fg').style.strokeDashoffset = (100 * (1 - p)).toFixed(2); c.classList.toggle('warn', s <= 10 && s > 5); c.classList.toggle('hot', s <= 5 && left > 0); c.classList.remove('idle'); });
-}
-function tvClocks(){
-  if (TM.run) tvTick(tmLeft());
-  else { TV.el.classList.remove('hot'); TV.el.querySelectorAll('.tv-clock').forEach(c => { c.classList.add('idle'); c.classList.remove('warn', 'hot'); if (TM.paused) setTx(c.lastChild, fmtT(TM.left || 0)); }); }
-}
+function tvClockHTML(){ return '<div class="tp-tv" data-k="clk" data-keep></div>'; }
+function tvTick(left){ if (TV.el) TV.el.classList.toggle('hot', left > 0 && left <= 5000); }
 /* sons do telão (só depois de alguém tocar na TV: os navegadores exigem) */
 function tvSnd(k){
   if (!TV.snd || !k || !ac()) return;
@@ -8126,7 +8768,7 @@ function tvSnd(k){
     else if (k === 'match'){ arp([523, 659, 784, 1047, 1319], {dur:.4, vol:.07, type:'triangle', step:.05}); noise({f:4000, f2:9000, ft:'highpass', dur:.5, vol:.04, delay:.2}); }
     else if (k === 'bye') tone({f:660, f2:330, dur:.22, vol:.05, type:'triangle'});
     else if (k === 'flip') noise({f:2200, f2:700, dur:.18, vol:.06, q:.7});
-    else if (k === 'cd'){ [0, 1, 2].forEach(i => tone({f:660, dur:.12, vol:.08, type:'square', lp:1800, delay:i})); tone({f:1320, dur:.4, vol:.09, type:'square', lp:2400, delay:3}); }
+    else if (k === 'cd'){ [0, 1, 2].forEach(i => tone({f:660, dur:.12, vol:.08, type:'square', lp:1800, delay:i * .9})); tone({f:1320, dur:.4, vol:.09, type:'square', lp:2400, delay:2.7}); }
     else if (k === 'roll'){ for (let i = 0; i < 10; i++) noise({f:1800 + Math.random() * 1500, dur:.04, vol:.07, q:2, delay: i * .07 + Math.random() * .03}); tone({f:392, f2:523, dur:.2, vol:.05, type:'triangle', delay:.75}); }
     else if (k === 'chord') arp([392, 494, 587, 784], {dur:.5, vol:.06, type:'sine', step:.08});
     else if (k === 'sad') arp([392, 330, 262], {dur:.4, vol:.06, type:'triangle', step:.14});
@@ -8245,7 +8887,7 @@ function tvScore(id){
 function tvBadge(r){
   // "pronto" e "escrevendo" só valem na lousa (sem jogo ou na escrita do Segue o Fluxo)
   if (NET.phase === 'revealed' || tvPriv() || (G && !(G.mode === 'fluxo' && G.phase === 'write'))) return null;
-  if (r.ready) return {c:'ok', h:'pronto'};
+  if (r.ready) return {c:'ok', h: revTogether() ? 'pronto' : 'mostrou'};
   if (r.st === 'typing' || r.st === 'drawing' || r.st === 'erasing') return {c:'typ', h:`${{typing:'escrevendo', drawing:'desenhando', erasing:'apagando'}[r.st]}<i class="tv-dots"><i></i><i></i><i></i></i>`};
   return null;
 }
@@ -8271,6 +8913,30 @@ function tvRank(rows, o){
   return `<div class="tv-rank" data-k="rank" data-list>${rows.map((x, i) => `<div class="tvk ${i === 0 ? 'lead' : ''}" data-k="${esc(x.id)}" style="--i:${i};--c:${tvAcc(x.id)};--w:${Math.max(.04, Math.abs(x.t) / max).toFixed(3)}">
     <span class="tvk-pos">${x.pos || i + 1}</span>${tvAv(x.id)}<span class="tvk-nm">${tvNm(x.id)}</span><span class="tvk-bar"><i></i></span><span>${x.add ? `<i class="tvk-add">${x.add}</i>` : ''}</span><b class="tvk-v" data-flash>${x.v}</b></div>`).join('')}</div>`;
 }
+/* placar da rodada na TV: parte da ordem e dos pontos de antes e anda no mesmo tempo do celular, em vez de entrar com o resultado pronto.
+   o = {k, was:{id: pontos antes}, now:{id: pontos agora}, at: {id: ms em que os pontos chegam}, cnt: duração da conta, up: menor na frente, T: ms da troca (0 = a ordem não muda)} */
+function tvRankRun(root, o){
+  if (TV.rkK === o.k) return; TV.rkK = o.k; if (flxCalm()) return;
+  const L = [...root.querySelectorAll('.tv-rank > .tvk')], ids = L.map(e => e.dataset.k), n = L.length; if (!n) return;
+  const w = id => o.was[id] || 0, ord = ids.map((_, i) => i).sort((a, b) => (o.up ? 1 : -1) * (w(ids[a]) - w(ids[b])) || a - b), T = o.T && ids.some(w) ? o.T : 0, tops = L.map(e => e.offsetTop);
+  const max = Math.max(1, ...ids.map(id => Math.abs(o.now[id] || 0))), N = T + 640, t0 = performance.now();
+  const rows = L.map((e, i) => { const at = T ? ord.indexOf(i) : i, dy = tops[at] - tops[i], z = dy > 0 ? 3 : 1, q = s => e.querySelector(s), id = ids[i];
+    if (T) e.animate([{opacity:0, transform:`translateY(${dy + 22}px) scale(.96)`, zIndex:z, easing:'cubic-bezier(.2,1.3,.4,1)'}, {opacity:1, transform:`translateY(${dy}px)`, zIndex:z, offset:380 / N}, {opacity:1, transform:`translateY(${dy}px)`, zIndex:z, offset:T / N, easing:'cubic-bezier(.45,0,.3,1)'}, {opacity:1, transform:'none', zIndex:z}], {duration:N, delay:Math.min(at, 10) * 45, fill:'backwards'});
+    const a = o.at[id] || 0, b = a + (o.cnt || 0), D = b + 500, o1 = Math.min(a, 380) / D, s = v => `scaleX(${Math.max(.04, Math.abs(v) / max).toFixed(3)})`, bar = q('.tvk-bar > i'), add = q('.tvk-add');
+    if (bar) bar.animate([{transform:'scaleX(0)', easing:'cubic-bezier(.2,1,.3,1)'}, {transform:s(w(id)), offset:o1}, {transform:s(w(id)), offset:a / D, easing:'ease-out'}, {transform:s(o.now[id] || 0)}], {duration:D, fill:'backwards'});
+    if (add && !o.cnt) add.style.animationDelay = a + 'ms';
+    return {e, id, a, h: e._w, n: q('.tvk-n'), pos: q('.tvk-pos'), p1: q('.tvk-pos').textContent, p0: ids.filter(x => o.up ? w(x) < w(id) : w(x) > w(id)).length + 1}; });
+  const lead = i => L.forEach((e, j) => e.classList.toggle('lead', j === i));
+  if (T){ rows.forEach(r => setTx(r.pos, String(r.p0))); lead(ord[0]); }
+  // se a linha foi refeita no meio (ajuste do anfitrião), ela já está com o valor certo
+  let sw = !T; const step = () => { if (TV.rkK !== o.k || !L[0].isConnected) return; const t = performance.now() - t0, ok = rows.filter(r => r.e._w === r.h); let more = !sw;
+    ok.forEach(r => { if (!r.n) return; const q = o.cnt ? Math.max(0, Math.min(1, (t - r.a) / o.cnt)) : +(t >= r.a), f = w(r.id); if (q < 1) more = true; setTx(r.n, String(Math.round(f + ((o.now[r.id] || 0) - f) * (1 - (1 - q) ** 3)))); });
+    if (!sw && t >= T){ sw = true; ok.forEach(r => setTx(r.pos, r.p1)); lead(0); }
+    if (more) requestAnimationFrame(step); };
+  step();
+}
+// os mesmos tempos da contagem do celular (afterMode, [data-count]): começa em 250 ms, 90 ms entre uma linha e outra, 900 ms cada
+const tvRankAt = rows => Object.fromEntries(rows.map((x, i) => [x.id, 250 + i * 90]));
 function tvPool(){
   const p = Math.max(0, Math.min(1, G.left / Math.max(1, G.cfg.pool)));
   return `<div class="tvf-pool" data-k="pool"><span class="tvf-sea">${[0, 1, 2, 3, 4].map(i => `<i class="tvf-sw ${i === 3 ? 'rev' : ''}" style="--i:${i}">${svg(FISH, 1.7, 'tvf-ic')}</i>`).join('')}</span><div class="tvf-bar"><span class="tvf-bf" style="transform:scaleX(${p.toFixed(3)})"></span></div><span class="tvf-left" data-flash>${G.left}</span><span class="tvf-of">de ${G.cfg.pool} peixes no cardume</span></div>`;
@@ -8297,17 +8963,18 @@ function tvAwSnd(n, el){
 function tvWriting(title, sub, top){
   const rs = gPlayers(), ready = rs.filter(r => r.ready).length;
   return {k:'write-' + (G ? G.mode + G.round : 'free'), t: title, s: sub, cls:'sc-write', h:`
-    <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
+    <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${!revTogether() ? (rs.length === 1 ? 'mostrou' : 'mostraram') : rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
     ${tvPriv() ? tvAnon(rs.length, ready) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(rs.length)}">${rs.map((r, i) => { const pv = tvPriv(), live = !pv && !NET.secret && NET.live[r.id], b = tvBadge(r), rd = r.ready && !pv;
       return `<div class="tvw ${rd ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
-        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}${tvSaySlot(r.id, rd ? 'pronto!' : b ? b.h : 'pensando…')}</div>`}
+        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}${tvSaySlot(r.id, rd ? (revTogether() ? 'pronto!' : 'mostrou!') : b ? b.h : 'pensando…')}</div>`}
         <b class="tvw-nm" data-k="n">${esc(r.name || 'Jogador')}</b>${rd ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
 }
 function tvGallery(title, sub){
-  const cd = TV.cd && Date.now() - TV.cd < 3300;
-  if (cd) return {k:'cd' + TV.cd, t: title, s:'todo mundo mostra junto', cls:'sc-cd', snd:'cd', h:`<div class="tv-cd" data-k="cd">${[3, 2, 1].map((n, i) => `<b style="--d:${i}s">${n}</b>`).join('')}<b class="go" style="--d:3s">Já!</b></div>`};
+  const soon = Date.now() < (TV.galFrom || 0), cd = TV.cd && soon;
+  if (cd) return {k:'cd' + TV.cd, t: title, s:'todo mundo mostra junto', cls:'sc-cd', snd:'cd', h:`<div class="tv-cd" data-k="cd">${[3, 2, 1].map((n, i) => `<b style="--d:${(i * .9).toFixed(1)}s">${n}</b>`).join('')}<b class="go" style="--d:2.7s">Já!</b></div>`};
   const list = NET.gallery;
-  if (!list) return {k:'collect', t: title, s:'recolhendo os quadros…', h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Recolhendo os quadros</b></div>`};
+  if (NET.veil){ const n = gPlayers().filter(r => !r.spect).length; return {k:'veil', t: title, s:'o anfitrião vai revelar', h: tvAnon(n, list ? n : 0)}; }
+  if (!list || soon) return {k:'collect', t: title, s:'recolhendo os quadros…', h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Recolhendo os quadros</b></div>`};
   // quantas colunas: a que deixa os quadros maiores sem passar do palco (as linhas nunca se sobrepõem)
   const S = tvStage(), fs = parseFloat(getComputedStyle(TV.el).fontSize) || 16, gp = 1.4 * fs, n = Math.max(1, list.length); let G2 = {c: 1, h: 0};
   for (let c = 1; c <= n; c++){ const r = Math.ceil(n / c), h = Math.min((S.h - (r - 1) * gp) / r, (S.w - (c - 1) * gp) / c * 4 / 3); if (h > G2.h) G2 = {c, h}; }
@@ -8328,8 +8995,8 @@ function tvPairScene(){
   if (joining) return {k:'joining', t:'Telão', s:'conectando', strip:false, h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Entrando na sala ${esc(joining)}…</b><span>${esc(TV.note || '')}</span></div>`};
   const ok = relayOK(), up = TVC.R && TVC.R.ok();
   return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
-    <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco', 'senha'].map(m => `<div class="tvpair-g"><div class="tvpair-ar"><div class="tv-art">${loungeArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
-    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Conexões, Rabisco Sem Fio e Super Senha na tela grande</span></div>
+    <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco', 'senha'].map(m => `<div class="tvpair-g"><div class="tvpair-ar gc-cv g-${m}">${gcBg(m)}<div class="tv-art gc-tva">${gcArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
+    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Junta 5, Rabisco Sem Fio e Super Senha na tela grande</span></div>
     ${ok ? `<div class="tvpair-code" data-k="code${P ? P.code : ''}">${P ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
     <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
@@ -8342,15 +9009,17 @@ function tvFreeScene(){
   if (NET.phase === 'revealed') return tvGallery('Revelação');
   const rs = gPlayers(), c = TV.cfg || {};
   // sem jogo: sala de espera (quem já entrou e o que dá para jogar); os quadros ao vivo só se o anfitrião pedir ou der o valendo
-  if (rs.length < 2 || (c.free !== 'live' && !TM.run && !TM.paused)) return tvLobby(rs);
-  return tvWriting(TM.run ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
+  // o tempo acabou e a revelação já vem: a cena dos quadros fica até lá (sem passar pela sala de espera no meio)
+  const soon = Date.now() < (TV.revAt || 0);
+  if (rs.length < 2 || (c.free !== 'live' && !TM.run && !TM.paused && !soon)) return tvLobby(rs);
+  return tvWriting(TM.run || soon ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
 }
 // nome que não cabe inteiro numa linha: a letra diminui (nunca quebra no meio da palavra)
 const tvNf = (nm, max) => { const w = Math.max(...String(nm || 'Jogador').split(/\s+/).map(x => x.length)); return w > max ? +(max / w).toFixed(3) : 1; };
 // tamanho dos avatares da sala de espera pela quantidade de gente (em pé cabe menos por linha)
 const tvLbS = n => innerHeight > innerWidth * 1.05 ? (n <= 3 ? 1 : n <= 6 ? .82 : n <= 9 ? .7 : n <= 15 ? .6 : .5) : (n <= 4 ? 1.3 : n <= 8 ? 1.1 : n <= 12 ? .9 : n <= 18 ? .76 : .62);
 function tvLobby(rs){
-  const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Conexões'], ['rabisco', 'Rabisco Sem Fio'], ['senha', 'Super Senha']];
+  const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Junta 5'], ['rabisco', 'Rabisco Sem Fio'], ['senha', 'Super Senha']];
   return {k:'lobby', t: rs.length < 2 ? 'Chama a turma!' : 'Sala de espera', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, strip:false, cls:'sc-lobby', h:`
     <div class="tvlb-row" data-k="row" data-list data-box>
       <section class="tvlb-join" data-k="join" data-list>${NET.code ? `<div class="tvlb-inv" data-k="inv" data-list><small data-k="h">Entre pelo celular</small>
@@ -8360,7 +9029,7 @@ function tvLobby(rs){
       <section class="tvlb-who" data-k="who" data-list><h3 data-k="h"><b>${rs.length}</b> ${rs.length === 1 ? 'na sala' : 'na sala'}</h3>
         <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length};--s:${tvLbS(rs.length)}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" style="--i:${i % 8};--nf:${tvNf(r.name, 10)};--c:${tvAcc(r.id)}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
     </div>
-    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<span style="--i:${i};--g:${TVG[m][1]}"><i class="tv-art">${loungeArt(m)}</i><b>${n}</b></span>`).join('')}</div></div>`};
+    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<div class="gc-cv gc-tvc g-${m}" style="--i:${i}">${gcBg(m)}<i class="tv-art gc-tva">${gcArt(m)}</i><span class="gc-tvn">${n}</span></div>`).join('')}</div></div>`};
 }
 function tvStopScene(){
   const ph = G.phase, ids = tvIds();
@@ -8394,7 +9063,8 @@ function tvStopScene(){
   if (ph === 'summary'){
     const {tot} = stopScores(), adj = G.radj || {};
     const rows = [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])].map(id => { const r = (tot[id] || 0) + (adj[id] || 0); return {id, t: (G.totals[id] || 0) + r, r}; }).sort((a, b) => b.t - a.t);
-    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s:`Adedonha · letra ${G.letter}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${x.t}`, add: x.r ? `+${x.r}` : ''})))};
+    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s:`Adedonha · letra ${G.letter}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>`, add: x.r ? `+${x.r}` : ''}))),
+      post: cur => tvRankRun(cur, {k:`s${G.gid}|${G.round}`, was: G.totals, now: Object.fromEntries(rows.map(x => [x.id, x.t])), at: tvRankAt(rows), cnt:900, T: 1350 + Math.min(rows.length, 10) * 60})};
   }
   if (ph === 'end'){
     const ids2 = [...new Set([...gAll(), ...Object.keys(G.totals)])], rows = ids2.map(id => ({id, t: G.totals[id] || 0})).sort((a, b) => b.t - a.t);
@@ -8459,13 +9129,29 @@ function flxTvFit(cur){
   const b = cur.querySelector('.flx-tv'), g = b && b.querySelector('.tvf-groups'); if (!g || b._ft === FLX.h + innerWidth) return; b._ft = FLX.h + innerWidth;
   let z = 1.5; for (; z > .45; z -= .06){ b.style.setProperty('--fz', z.toFixed(2)); if (g.scrollHeight <= g.clientHeight + 1 && g.scrollWidth <= g.clientWidth + 1) break; }
 }
+/* intervalo na TV: mesmos tempos do flxBreak. O cardume desce e cada linha muda quando o peixe chegaria nela no celular */
+function tvBreakRun(cur, rows, lf){
+  const k = `b${G.gid}|${G.round}`; if (TV.rkK === k) return;
+  const pay = rows.filter(x => lf[x.id]), {t0, fs, tEnd} = flxBreakT(rows.length, pay.length), at = Object.fromEntries(pay.map((x, i) => [x.id, t0 + i * fs + 600]));
+  tvRankRun(cur, {k, was: Object.fromEntries(rows.map(x => [x.id, x.t - (lf[x.id] || 0)])), now: Object.fromEntries(rows.map(x => [x.id, x.t])), at, cnt:0, up:true, T: tEnd + 260});
+  const num = cur.querySelector('.tvf-left'), bar = cur.querySelector('.tvf-bf'), sum = pay.reduce((a, x) => a + lf[x.id], 0); if (!num || !bar || !sum || flxCalm()) return;
+  const end = G.left, s = v => `scaleX(${Math.max(0, Math.min(1, v / Math.max(1, G.cfg.pool))).toFixed(3)})`; let left = end + sum; setTx(num, String(left));
+  bar.animate([{transform:s(left)}, {transform:s(left), offset:t0 / (tEnd + 200)}, {transform:s(end)}], {duration:tEnd + 200});
+  pay.forEach((x, i) => setTimeout(() => { if (TV.rkK !== k || !num.isConnected || G.left !== end) return; left -= lf[x.id]; setTx(num, String(left)); }, t0 + i * fs));
+}
 function tvFluxoScene(){
   const ph = G.phase;
   if (ph !== 'judge' && FLX.on && FLX.on.tv) flxEnd(true);
   if (ph === 'setup') return tvLounge('fluxo');
-  const holdGal = ph === 'judge' && TV.galAt && TV.galR === G.round && Date.now() - TV.galAt < 7000;
+  // a mesa ainda está mostrando os celulares: o resultado só anda quando o anfitrião volta para o jogo (G.jo). Os 7 s ficam para quando ninguém
+  // virou o celular junto (TV.galC) e para anfitrião em versão antiga, que não manda jo
+  const holdGal = ph === 'judge' && (G.jo === 0 || (G.jo == null || TV.galC) && TV.galAt && TV.galR === G.round && Date.now() - TV.galAt < 7000);
+  const each = !revTogether(), wr = () => { const on = gPlayers().filter(r => !r.spect), left = on.filter(r => !r.ready);
+    return tvWriting(`Rodada ${G.round}`, each && on.length > 1 && left.every(r => r.host) ? 'só falta o anfitrião mostrar' : 'escreva o que a maioria vai escrever', tvPool()); };
+  // "Cada um": as respostas entram de uma vez, sem a cena de "recolhendo" no meio
+  if (ph === 'write' && NET.phase === 'revealed' && !NET.gallery && Date.now() < (TV.galW || 0)) return wr();
   if ((ph === 'write' && NET.phase === 'revealed') || holdGal) return tvGallery(`Rodada ${G.round}`, 'as respostas');
-  if (ph === 'write') return tvWriting(`Rodada ${G.round}`, 'escreva o que a maioria vai escrever', tvPool());
+  if (ph === 'write') return wr();
   if (ph === 'judge'){
     const flow = fluxoFlow(), f = fluxoFish(), all = gAll();
     const order = G.groups.map((g, i) => i).sort((a, b) => (b === flow) - (a === flow) || G.groups[b].ids.length - G.groups[a].ids.length);
@@ -8481,7 +9167,7 @@ function tvFluxoScene(){
   if (ph === 'break'){
     const last = (G.hist || [])[(G.hist || []).length - 1], lf = (last && last.f) || {};
     const rows = gAll().map(id => ({id, t: G.fish[id] || 0})).sort((a, b) => a.t - b.t);
-    return {k:'break' + G.round, t:'Intervalo', s:`próxima: rodada ${G.round}`, cls:'sc-rank', snd:'rank', h:`${tvPool()}${tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${svg(FISH, 1.8)}${x.t}`, add: lf[x.id] ? `+${lf[x.id]}` : ''})))}`};
+    return {k:'break' + G.round, t:'Intervalo', s:`próxima: rodada ${G.round}`, cls:'sc-rank', snd:'rank', h:`${tvPool()}${tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${svg(FISH, 1.8)}<span class="tvk-n">${x.t}</span>`, add: lf[x.id] ? `+${lf[x.id]}` : ''})))}`, post: cur => tvBreakRun(cur, rows, lf)};
   }
   if (ph === 'end'){
     const rows = gAll().map(id => ({id, f: G.fish[id] || 0})).sort((a, b) => a.f - b.f);
@@ -8518,13 +9204,14 @@ function tvConScene(){
   if (ph === 'reveal') return tvConReveal();
   if (ph === 'score'){
     const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0, r: (c.rt || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
-    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:`Conexões · ${c.cfg.rounds - c.round > 0 ? `faltam ${c.cfg.rounds - c.round}` : 'última rodada'}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `${x.t}${x.s ? ` <small>${ico('star')}${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''})))};
+    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:`Junta 5 · ${c.cfg.rounds - c.round > 0 ? `faltam ${c.cfg.rounds - c.round}` : 'última rodada'}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>${x.s ? ` <small>${ico('star')}${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''}))),
+      post: cur => tvRankRun(cur, {k:`c${c.gid}|${c.round}`, was: Object.fromEntries(rows.map(x => [x.id, x.t - x.r])), now: Object.fromEntries(rows.map(x => [x.id, x.t])), at: tvRankAt(rows), cnt:900, T:0})};
   }
   if (ph === 'end'){
     const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map(id => ({id, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
-    return tvPodium(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts`})), `Conexões · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`, conAwards());
+    return tvPodium(rows.map(x => ({id: x.id, s: x.t * 100 + x.s, v: `${x.t} pts`})), `Junta 5 · ${c.round} ${c.round === 1 ? 'rodada' : 'rodadas'}`, conAwards());
   }
-  return {k:'w', t:'Conexões', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
+  return {k:'w', t:'Junta 5', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
 /* revelação: o palco é o MESMO do celular (cxRvSync dirige carta, carimbos, match, voto e lista), só ampliado; a TV põe o par grande ao lado */
 const TV_CXW = 1180, TV_CXH = 560, TV_CXPW = 560, TV_CXPH = 1040;
@@ -8805,7 +9492,7 @@ function createRoomOnline(restore){
   setTimeout(tvRelayHost, 0);
   if (restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
-    NET.banned = new Set(restore.banned || []); G = restore.G || null; nmMsg({g: G}); NET.feed = [];
+    NET.banned = new Set(restore.banned || []); G = restore.G || null; if (G && G.jo === 0) G.jo = 1; nmMsg({g: G}); NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
     gaSeenLoad(restore.gas); tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
@@ -8987,8 +9674,10 @@ let backArmed = false;
 function armBack(){ if (backArmed) return; try{ history.pushState({lousa:1}, ''); backArmed = true; }catch(_){} }
 addEventListener('popstate', () => {
   backArmed = false;
+  if (TVM.zoom){ tvMiZoom(false); armBack(); return; }
   if ($('#cfm.pd-dg')){ $('#cfm [data-c="no"]').click(); armBack(); return; }
   if (!moreMenu.hidden){ toggleMore(false); armBack(); return; }
+  if (win === 'tp' && MV.tjFine){ tjGo(0); armBack(); return; }
   if (win){ sheetBack(); armBack(); return; }
   if (presenting){ exitPresent(); armBack(); return; }
   if (G && modeOpen()){ modeMin = true; renderMode(); armBack(); return; }
@@ -9200,7 +9889,7 @@ function guestMsg0(m){
   if (m.k === 'roster'){
     const wasSecret = NET.secret;
     NET.roster = m.list; NET.secret = m.room.secret;
-    if (wasSecret && !NET.secret) myContentChanged(); NET.phase = m.room.phase; NET.hostName = m.room.name; if (G) setTimeout(renderMode, 0); NET.rules = {tEnd: m.room.tEnd, lockW: m.room.lockW, rev: m.room.rev, tick: m.room.tick, tickFrom: m.room.tickFrom, tSnd: m.room.tSnd, tEndSnd: m.room.tEndSnd, undoReady: m.room.undoReady, tPill: m.room.tPill, tFuse: m.room.tFuse, tEdge: m.room.tEdge, tRim: m.room.tRim, tBig: m.room.tBig, rvl: m.room.rvl, rvlFx: m.room.rvlFx, lobby: m.room.lobby};
+    if (wasSecret && !NET.secret) myContentChanged(); NET.phase = m.room.phase; NET.hostName = m.room.name; if (G) setTimeout(renderMode, 0); NET.rules = {tEnd: m.room.tEnd, lockW: m.room.lockW, rev: m.room.rev, tick: m.room.tick, tickFrom: m.room.tickFrom, tSnd: m.room.tSnd, tEndSnd: m.room.tEndSnd, undoReady: m.room.undoReady, tPill: m.room.tPill, tFuse: m.room.tFuse, tEdge: m.room.tEdge, tRim: m.room.tRim, tBig: m.room.tBig, tp: m.room.tp, rvl: m.room.rvl, rvlFx: m.room.rvlFx, lobby: m.room.lobby};
     const mine = m.list.find(r => r.id === myId()); if (mine) NET.myReady = !!mine.ready;
     syncRoom();
     renderScoreTag();
@@ -9291,8 +9980,9 @@ function countdownThenShow(){
   NET.veil = how === 'host'; NET.veilAll = false;
   if (how !== 'count'){
     // sem contagem: entra direto; no modo do anfitrião, fica coberto até ele tocar
-    forceCover = how === 'host' || rvlFxNow() === 'card'; present(); setTimeout(sendFinalSnap, 300);
-    if (how === 'now' && forceCover) setTimeout(() => { if (presenting && coverOn) hideCover(true); }, 700);
+    const card = how === 'now' && rvlFxNow() === 'card';   // present() já zera forceCover: sem guardar antes, a carta não virava sozinha
+    forceCover = how === 'host' || card; present(); setTimeout(sendFinalSnap, 300);
+    if (card) setTimeout(() => { if (presenting && coverOn) hideCover(true); }, 700);
     return;
   }
   const cd = $('#cd');
@@ -9328,8 +10018,9 @@ function clockSync(){
   burst();
   clearInterval(NET.syncIv); NET.syncIv = setInterval(() => { if (NET.role === 'guest') hostSend({k:'ping', t: Date.now()}); else clearInterval(NET.syncIv); }, 15000);
 }
-function endSound(kind){
+function endSound(kind, big){
   if (kind === 'nada') return;
+  tpEnd(tpCfg().set, big, kind === 'estilo'); if (kind === 'estilo') return;
   if (kind === 'buzina'){ [0, .02].forEach(d => tone({f:220 + d * 400, type:'sawtooth', dur:.9, vol:.07, delay:d})); tone({f:277, type:'square', dur:.9, vol:.035}); return; }
   if (kind === 'gongo'){ tone({f:110, type:'sine', dur:2.2, vol:.16}); tone({f:220.7, type:'sine', dur:1.6, vol:.06}); tone({f:331, type:'triangle', dur:1.1, vol:.03}); return; }
   if (kind === 'apito'){ [0, .3].forEach(d => tone({f:2300, f2:2100, type:'sine', dur: d ? .5 : .2, vol:.06, delay:d})); return; }
@@ -9337,6 +10028,7 @@ function endSound(kind){
   [0, .16, .32].forEach(d => tone({f:880, f2:660, type:'triangle', dur:.14, vol:.09, delay:d}));
 }
 function tickSound(kind, k, sec){
+  if (kind === 'estilo'){ tpTick(tpCfg().set, sec > 10 ? 10 : sec); return; }
   const v = .05 + k * .07;
   if (kind === 'relogio'){ tone({f: sec % 2 ? 1900 : 1500, type:'square', dur:.025, vol: v * .7}); return; }
   if (kind === 'tambor'){ tone({f: 95 + k * 40, type:'sine', dur:.18, vol: v * 2.2}); tone({f: 180, type:'triangle', dur:.05, vol: v * .6}); if (sec <= 3) tone({f: 110 + k * 40, type:'sine', dur:.16, vol: v * 2, delay:.18}); return; }
@@ -9345,12 +10037,11 @@ function tickSound(kind, k, sec){
 }
 /* aviso final do cronômetro: som e/ou vibração que aumentam nos últimos segundos */
 function timerTick(sec){
-  const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som', from = R.tickFrom || 5;
+  const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som', from = R.tickFrom || 10;
   if (sec > from || sec <= 0) return;
   const k = 1 - (sec - 1) / Math.max(1, from);
-  if (tRule('tEdge')) edgePulse(.35 + k * .9);
   if (mode === 'off') return;
-  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()){ try{ tickSound(R.tSnd || 'bip', k, sec); }catch(_){} }
+  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()){ try{ tickSound(R.tSnd || 'estilo', k, sec); }catch(_){} }
   if ((mode === 'vibra' || mode === 'ambos') && navigator.vibrate){ try{ navigator.vibrate(sec <= 3 ? [40 + k * 120, 70, 40 + k * 120] : 30 + k * 90); }catch(_){} }
 }
 
@@ -9486,8 +10177,21 @@ function stampReady(){
   board.appendChild(st); setTimeout(() => st.remove(), 1200);
 }
 /* tocar duas vezes / Mostrar: na sala, enquanto escrevem, vira o botão Pronto */
+/* Segue o Fluxo com "Cada um": o anfitrião mostra por último. A tela dele abre as respostas no Telão; quando ele fecha, vem a conferência */
+const eachHost = () => NET.role === 'host' && !revTogether() && !!G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing';
+const eachMiss = () => roomPlayers().filter(r => r.id !== myId() && !r.ready && !r.spect);
+function eachShow(){
+  const miss = eachMiss(), nm = miss.map(r => r.name || 'Jogador').join(' e ');
+  if (miss.length && !(NET.confirmT && Date.now() - NET.confirmT < 4000)){
+    NET.confirmT = Date.now(); toast(`${miss.length > 2 || nm.length > 18 ? `${miss.length > 1 ? 'Faltam' : 'Falta'} ${miss.length} ${miss.length > 1 ? 'pessoas' : 'pessoa'}` : `${miss.length > 1 ? 'Faltam' : 'Falta'} ${nm}`}. Toque de novo para mostrar`); return;
+  }
+  NET.confirmT = 0; hideToast(); present();
+  // com a capa ligada, vale o toque que a tira
+  if (coverOn) NET.eachPend = true; else collectAll(true);
+}
 function wantShow(){
   if (presenting) return;
+  if (eachHost()){ eachShow(); return; }
   if (rsDrawing()){ rsSubmit(false); return; }
   if (hostNewRoundBtn()){ newRound(); return; }
   if (!roomWriting()){ present(); return; }
@@ -9518,7 +10222,13 @@ function updateRoomUI(){
     // barrinha de progresso de quem já está pronto; quando todos estão, o botão pulsa
     sb.style.setProperty('--rp', n ? (r / n).toFixed(3) : 0);
     sb.classList.add('rp'); sb.classList.toggle('all', n >= 2 && r === n);
-  } else { sb.classList.remove('rp', 'all'); lb.textContent = hostNewRoundBtn() ? 'Nova rodada' : (NET.role === 'host' && !revTogether() && G && G.mode === 'fluxo' && G.phase === 'write' && NET.phase === 'writing') ? 'Conferir' : 'Mostrar'; sb.classList.remove('ready'); if (cnt) cnt.remove(); }
+  } else if (eachHost()){
+    // quantos já mostraram, sem contar o anfitrião; o botão pulsa quando só falta ele
+    const n = roomPlayers().filter(r => r.id !== myId() && !r.spect).length, r = n - eachMiss().length;
+    setTx(lb, 'Mostrar'); sb.classList.remove('ready');
+    if (!cnt){ cnt = document.createElement('span'); cnt.className = 'cnt'; sb.appendChild(cnt); }
+    setTx(cnt, `${r}/${n}`); sb.style.setProperty('--rp', n ? (r / n).toFixed(3) : 0); sb.classList.add('rp'); sb.classList.toggle('all', n >= 1 && r === n);
+  } else { sb.classList.remove('rp', 'all'); lb.textContent = hostNewRoundBtn() ? 'Nova rodada' : 'Mostrar'; sb.classList.remove('ready'); if (cnt) cnt.remove(); }
   if (hostTimerGate()){ lb.textContent = TM.paused ? 'Continuar' : 'Iniciar tempo'; if (cnt) cnt.remove(); }
   fitDock();
   const rb = $('#roomBtn');
@@ -9623,11 +10333,12 @@ async function camStart(video, onCode){
 function camStop(){ cancelAnimationFrame(NV.raf); if (NV.stream){ NV.stream.getTracks().forEach(t => t.stop()); NV.stream = null; } }
 function nvClose(){
   const wasJoin = NV.mode === 'joinOn';
-  camStop(); NV.mode = null; nv.hidden = true; nv.innerHTML = '';
+  camStop(); NV.mode = null; nv.hidden = true; nv.innerHTML = ''; TVM.ok = TVM.zoom = false; nv.classList.remove('tvmi', 'tvmi-z');
   if (wasJoin && !NET.role){ joinStop(); joinSeq++; if (NET.room){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); } }
   if (NET.role === 'host') for (const [id, sl] of NET.slots){ try{ sl.pc.close(); }catch(_){} NET.slots.delete(id); }
 }
 function nvShell(title, body){
+  nv.classList.remove('tvmi', 'tvmi-z'); TVM.zoom = false;
   nv.innerHTML = `<div class="nv-head"><h2>${title}</h2><button class="x-btn press" data-nv="close" aria-label="Fechar">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button></div>${body}`;
   nv.hidden = false;
 }
@@ -9703,10 +10414,11 @@ async function nvGuestRead(code){
 }
 nv.addEventListener('input', e => { if (e.target.id === 'tvVol'){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {vol: +e.target.value}); save(); clearTimeout(nv._vt); nv._vt = setTimeout(tvCfgSend, 120); } });
 nv.addEventListener('change', e => { if (e.target.id === 'tvVol') tvCfgSend(); });
-nv.addEventListener('toggle', e => { if (e.target.id === 'tvMore') tvMoreOpen = e.target.open; }, true);
 nv.addEventListener('click', e => {
   const sv = e.target.closest('[data-tvc] button'); if (sv){ const k = sv.parentNode.dataset.tvc, v = sv.dataset.v; tvCtlSet(k, /^\d+$/.test(v) ? +v : v); sfx('ui'); return; }
-  const ts = e.target.closest('[data-tvs]'); if (ts){ const k = ts.dataset.tvst-stop, c = tvCfg(), d = +ts.dataset.d; tvCtlSet(k, k === 'safe' ? Math.max(0, Math.min(10, c.safe + d)) : Math.max(70, Math.min(150, c.size + d * 5))); sfx('ui'); return; }
+  if (e.target.closest('[data-tvmiz]')){ tvMiZoom(!TVM.zoom); return; }
+  const tb = e.target.closest('[data-tvtab]'); if (tb){ if (TVM.tab === tb.dataset.tvtab) return; TVM.tab = tb.dataset.tvtab; for (const x of tb.parentNode.children) x.setAttribute('aria-pressed', x === tb); tvCtlRefresh(); const bd = tb.closest('.netov').querySelector('.tvmi-b'); if (bd) bd.scrollTop = 0; sfx('ui'); return; }
+  const ts = e.target.closest('[data-tvs]'); if (ts){ const k = ts.dataset.tvs, c = tvCfg(), d = +ts.dataset.d; tvMiGuide(k); tvCtlSet(k, k === 'safe' ? Math.max(0, Math.min(10, c.safe + d)) : Math.max(70, Math.min(150, c.size + d * 5))); sfx('ui'); return; }
   const tt = e.target.closest('[data-tvt]'); if (tt){ tvCtlSet(tt.dataset.tvt, tvCfg()[tt.dataset.tvt] ? 0 : 1); sfx('ui'); return; }
   const b = e.target.closest('[data-nv]'); if (!b) return;
   const a = b.dataset.nv;
@@ -9736,7 +10448,7 @@ const ST_LB = {show:'mostrou', idle:'parado', typing:'escrevendo', drawing:'dese
 function playerRow(r, canEdit, kick, way){
   const ac = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   return `<div class="prow${r.st === 'off' ? ' off' : ''}"><span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>
-    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? '<span class="stc ready">pronto</span>' : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}${way ? `<span class="pway">${way}</span>` : ''}</span></span>
+    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? `<span class="stc ready">${revTogether() ? 'pronto' : 'mostrou'}</span>` : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}${way ? `<span class="pway">${way}</span>` : ''}</span></span>
     ${kick && !r.host && r.id !== myId() ? `<button class="kbtn press" data-kick="${r.id}" aria-label="Remover">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button>` : ''}
     <span class="score">${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="-1">−</button>` : ''}<b>${r.score || 0}</b>${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="1">+</button>` : ''}</span></div>`;
 }
@@ -9763,34 +10475,113 @@ const CON_I = '<circle cx="8.6" cy="12" r="6.1"/><circle cx="15.4" cy="12" r="6.
 const RS_ICON = '<rect x="3" y="4" width="9" height="11" rx="1.6"/><rect x="12" y="9" width="9" height="11" rx="1.6"/><path d="M5.5 11c1-3 2-3 3-1s1.6 1.6 2-.5"/><path d="M14.5 14.5h4M14.5 17h2.5"/>';
 const SS_ICON = '<rect x="6" y="3" width="12" height="18" rx="2.5" transform="rotate(-8 12 12)"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6"/><path d="M12 16.6v.1"/>';
 const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>', '2 ou mais'],
-  ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH, '4 a 8 · roda com mais'],
-  ['con','Conexões','Cinco dados de cores, dez pares de conceitos. Ache o que liga os dois; resposta igual à de alguém é match.',CON_I, '2 a 8 · ideal 4 a 6'],
-  ['rabisco','Rabisco Sem Fio','Desenhe a palavra, passe adiante, adivinhe o desenho do colega. Veja no que a palavra virou.',RS_ICON, '4 a 8 · roda com mais'],
+  ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH, '4 a 8 ou mais'],
+  ['con','Junta 5','Cinco dados de cores, dez pares de conceitos. Ache o que liga os dois; resposta igual à de alguém é match.',CON_I, '2 a 8 · ideal 4 a 6'],
+  ['rabisco','Rabisco Sem Fio','Desenhe a palavra, passe adiante, adivinhe o desenho do colega. Veja no que a palavra virou.',RS_ICON, '4 a 8 ou mais'],
   ['senha','Super Senha','Dê a dica sem dizer a senha: Carta na Testa ou Rajada, em equipes ou todos com todos.', SS_ICON, '2 ou mais · ideal 4 a 10']];
 
 // quantos jogadores: só uma indicação para o anfitrião (nada é bloqueado)
 const PPL_I = '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.8.7 3 2.3 3.4 4.7"/>';
-const pplHTML = t => t ? `<span class="gc-p">${svg(PPL_I, 2)}<span class="gc-pt">${t}</span></span>` : '';
+const pplHTML = t => t ? `<span class="gc-p">${svg(PPL_I, 2, 'gc-pi')}<span class="gc-pt">${t}</span></span>` : '';
 const GTAG = {stop:'Uma letra, várias categorias, um STOP!', fluxo:'Pense como a maioria', con:'Ache o que liga dois conceitos', rabisco:'Desenhe, passe, adivinhe e ria', senha:'Dê a dica, a mesa adivinha'};
-/* vitrine dos jogos (v139, "lista firme"): cinco cartões iguais que dividem a altura da janela e a lousa numa faixa baixa.
-   Toda classe da vitrine começa com gc- (gcard, gpick); nada de componente genérico: o antigo .mcard pintava a arte dos jogos */
-const GC_PEN = '<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/>';
-const GC_PLAY = '<path d="M8 5.5v13l10.5-6.5z"/>';  // o jogo atual troca a linha de jogadores por "em jogo" (texto, não selo: nada cobre a arte)
+/* escolha de jogos: "estante de capas" (mockups/escolha-de-jogos.html). No alto, grande, o que está acontecendo na sala; embaixo, as
+   capas do resto, duas por linha. Cada jogo tem capa própria (cor, desenho de fundo e arte), igual nos dois temas e no Telão.
+   Toda classe começa com gc- (mais gcard, gpick e a cor g-<jogo>). Jogo novo: a cor em app.css, uma arte em gcArt, um fundo em GC_BG
+   e um gesto em GC_ACT. */
+const GC_BG = {
+  stop: Array.from({length: 14}, (_, i) => { const t = i / 14 * Math.PI * 2; return `<path d="M150 40L${Math.round(150 + 260 * Math.cos(t))} ${Math.round(40 + 260 * Math.sin(t))}"/>`; }).join(''),
+  fluxo: [20, 50, 80, 110, 140].map(y => `<path d="M-10 ${y}q15-14 30 0t30 0 30 0 30 0 30 0 30 0 30 0"/>`).join(''),
+  con: [[128, 30, 44], [182, 48, 40], [96, 84, 30], [158, 104, 34], [40, 14, 26]].map(([x, y, q]) => `<circle class="gc-dot" cx="${x}" cy="${y}" r="${q}"/>`).join(''),
+  rabisco: Array.from({length: 7}, (_, i) => `<path d="M-5 ${16 + i * 22}H205"/>`).join('') + '<path d="M172-5V155"/>',
+  senha: Array.from({length: 28}, (_, i) => `<circle cx="${14 + i % 7 * 29}" cy="${14 + Math.floor(i / 7) * 36}" r="5"/>`).join(''),
+  free: '<path d="M-5 40H205M-5 80H205M-5 120H205"/>'};
+const gcBg = k => `<svg class="gc-bg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${GC_BG[k] || GC_BG.free}</svg>`;
+/* Rabisco: os cadernos do jogo, folha clara com a lombada na cor de cada um. Atrás, um palpite; na frente, o desenho.
+   A folha .gc-pg é o palpite escrito que vira e dá lugar ao desenho (só aparece durante o gesto) */
+function gcNbs(){
+  const nb = (n, cor, t, h = '') => `<g transform="${t}"><g class="gc-nb gc-nb${n}"><rect class="gc-nbz" x="36.5" y="16" width="62" height="58" rx="7"/><rect class="gc-nbp" x="35" y="13" width="62" height="58" rx="7"/>${h}<path d="M42 13h5v58h-5a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7z" fill="${cor}"/></g></g>`;
+  return `<i class="gc-nbs"><svg class="gc-nbv" viewBox="-8 0 148 84" aria-hidden="true">${nb(1, rsNbC(3), 'rotate(-3 66 100) translate(-3 -7)')}${nb(2, rsNbC(2), 'rotate(-13 66 100) translate(-23 3)', '<text class="gc-qm" x="64" y="54">?</text>')}${nb(3, rsNbC(0), 'rotate(6 66 100) translate(16 1)',
+    '<path class="gc-dr gc-ink" pathLength="1" d="M56 58v-6h-3c1-17 26-19 28-1 1-10 12-9 11-2-1 4-7 4-11 4h-4v6m0-6H56"/><g class="gc-pg"><path class="gc-nbp" d="M46 13h44a7 7 0 0 1 7 7v44a7 7 0 0 1-7 7H46z"/><path class="gc-ln" d="M53 53H91"/><text class="gc-gs" x="72" y="48">jabuti?</text><rect class="gc-gz" x="49" y="34" width="46" height="18"/></g>')}
+    <g transform="rotate(6 66 100) translate(16 1)"><g class="gc-pn"><path d="M91 66l3-9 14-17 6 5-14 17z" fill="#ffc53d"/><path d="M91 66l3-9 6 5z" fill="#fff3d6"/></g></g></svg></i>`;
+}
+/* Super Senha: três cartas de duas faces; .gc-sb é a face de trás, que aparece quando a carta vira */
+const gcSc = (n, r, f, bk, t) => `<i class="gc-sc" style="--r:${r}deg"><i class="gc-sf gc-sf${n}">${f}</i><i class="gc-sf gc-sb gc-sf${bk}">${t}</i></i>`;
+function gcArt(k){
+  const w = (c, h) => `<span class="gc-a gc-a-${k} ${c || ''}">${h}</span>`;
+  if (k === 'stop') return w('', ['A', 'D', 'Z'].map((L, i) => `<i class="gc-let" style="--r:${[-9, 4, 9][i]}deg">${L}</i>`).join('') + '<i class="gc-stp" style="--r:-6deg">STOP</i>');
+  if (k === 'fluxo') return w('', [[-38, 4], [-14, 22], [-12, -16], [14, 2, 1], [42, -8]].map(([x, y, q]) => `<i class="gc-fish ${q ? 'gc-rev' : ''}" style="--x:${x}px;--y:${y}px">${svg(FISH, 1.7, 'gc-fv')}</i>`).join(''));
+  if (k === 'con') return w('', [0, 1, 2, 3, 4].map(i => `<i class="gc-die" style="--c:${['#ff6b7d', '#ffc53d', '#efe9dd', '#3fd3c6', '#d9c2ff'][i]};--r:${[-12, 7, -4, 10, -8][i]}deg">${cxIcon(CX_COL[i].d[0][(i * 2 + 1) % 6][0])}</i>`).join(''));
+  if (k === 'rabisco') return w('', gcNbs());
+  if (k === 'senha') return w('', gcSc(1, -11, '?', 2, 'girafa') + gcSc(2, 2, 'senha', 1, '?') + gcSc(3, 12, svg(SS_I.bag, 2, 'gc-sv'), 4, 'fofoca'));
+  return w('', `<i class="gc-br" style="--r:-5deg">${svg('<path class="gc-dr" pathLength="1" d="M4 17c2-7 4-9 6-6s2 5 4 2 3-6 6-5"/>', 2.4, 'gc-bv')}</i>`);
+}
+// em que pé está a partida, numa linha
+function gcWhere(){
+  if (G.phase === 'setup') return 'Preparando a partida';
+  if (G.phase === 'end') return 'Fim de jogo';
+  const n = Math.max(1, (G.round || 0) + (G.mode === 'stop' && G.phase === 'draw' ? 1 : 0)), t = G.mode === 'con' || G.mode === 'rabisco' ? G.cfg.rounds : 0;
+  return `Rodada ${n}${t > 1 && t >= n ? ` de ${t}` : ''}`;
+}
 function gamePickHTML(host, info){
-  const cur = G ? G.mode : 'free';
-  const card = ([k, l, dsc, ic, pp], i) => { const on = !info && cur === k, dis = info ? '' : host || on ? '' : 'disabled', tag = info ? 'div' : 'button';
-    return `<${tag} class="gcard g-${k} ${info ? '' : 'press'} ${on ? 'on' : ''}" ${info ? '' : `data-mode="${k}"`} ${dis} style="--i:${i}">
-      <span class="gc-tx"><b class="gc-n">${l}</b><span class="gc-t">${GTAG[k]}</span>${on ? `<span class="gc-p gc-on">${svg(GC_PLAY, 2)}<span class="gc-pt">em jogo</span></span>` : pplHTML(pp)}</span>
-      <span class="gc-art" aria-hidden="true">${loungeArt(k)}</span></${tag}>`; };
-  // a lousa livre: uma faixa baixa no fim da lista (é o que o app faz quando não há jogo)
-  const freeOn = cur === 'free';
-  const free = info ? '' : `<button class="gc-free press ${freeOn ? 'on' : ''}" data-mode="free" ${host || freeOn ? '' : 'disabled'} style="--i:${MODES.length}">
-      <span class="gc-fi">${svg(GC_PEN, 2)}</span><span class="gc-ft"><b class="gc-fn">Só a lousa</b><span class="gc-fd">Escreva ou desenhe; todos revelam juntos</span></span>${freeOn ? '<span class="gc-now">agora</span>' : ''}</button>`;
+  const cur = G ? G.mode : 'free', FREE = ['free', 'Só a lousa', '', '', 'qualquer número'], all = [...MODES, FREE];
+  const art = k => `<span class="gc-art" aria-hidden="true">${gcArt(k)}</span>`;
+  // na capa vai só a faixa de jogadores; a dica ("ideal 4 a 6") aparece fora da sala, onde a capa explica o jogo
+  const card = ([k, l, , , pp], i) => { const tag = info ? 'div' : 'button';
+    return `<${tag} class="gcard gc-cv g-${k} ${k === 'free' ? 'gc-free' : ''} ${info ? '' : 'press'}" ${info ? '' : `data-mode="${k}" ${host ? '' : 'disabled'}`} style="--i:${i + 1}">${gcBg(k)}${art(k)}
+      <span class="gc-tx"><b class="gc-n">${k === 'stop' ? MODE_NM.stop : l}</b>${info ? `<span class="gc-t">${GTAG[k]}</span>` : ''}${pplHTML(info ? pp : pp.split(' · ')[0])}</span></${tag}>`; };
+  // sobrando uma capa, ela vira uma faixa baixa na última linha
+  const shelf = l => `<div class="gc-sh ${l.length % 2 ? 'gc-odd' : ''}" style="--l:${Math.floor(l.length / 2)}">${l.map(card).join('')}</div>`;
+  if (info) return `<div class="gpick gc-info">${shelf(MODES)}</div>`;
+  const rest = all.filter(m => m[0] !== cur), n = gPlayers().length, free = cur === 'free', nm = free ? 'Só a lousa' : MODE_NM[cur];
   // sem "ani" aqui: a entrada só toca quando a folha abre (syncSheet com fade), não a cada atualização da sala
-  return `<div class="gpick ${info ? 'info' : ''}" style="--n:${MODES.length}">${MODES.map(card).join('')}${free}</div>`;
+  return `<div class="gpick"><section class="gc-top gc-cv g-${cur}" data-gck="${cur}" style="--i:0">${gcBg(cur)}
+      <div class="gc-st"><i class="gc-led"></i>${free ? 'Agora' : 'Em jogo'}</div>
+      <div class="gc-row"><div class="gc-tx"><b class="gc-n">${nm}</b><span class="gc-s">${free ? 'Escreva ou desenhe; todos revelam juntos' : gcWhere()}</span>${free ? '' : `<span class="gc-s">${n} ${n === 1 ? 'jogador' : 'jogadores'}</span>`}</div>${art(cur)}</div>
+      ${free ? '' : `<div class="gc-bt">${host ? '<button class="gc-b press" data-g="restart">Recomeçar</button>' : ''}<button class="gc-b gc-pri press" data-g="modeopen">Voltar ao jogo</button></div>`}</section>
+    <div class="gc-h">${!host ? 'Outros jogos · quem escolhe é o anfitrião' : free ? 'Escolha um jogo' : 'Trocar de jogo'}</div>
+    ${shelf(rest)}</div>`;
+}
+/* gestos das capas: a do jogo em uso repete o dela; as outras fazem um gesto curto, uma de cada vez, para a tela não ficar agitada */
+const gcKf = (e, f, d, delay = 0) => e && e.animate(f.map(x => ({easing: f.length < 3 ? 'linear' : 'cubic-bezier(.45,0,.4,1)', ...x})), {duration: d, delay});
+const GC_HOP = [{translate: '0 0', scale: '1 1'}, {translate: '0 1px', scale: '1.07 .92', offset: .2}, {translate: '0 -9px', scale: '.97 1.05', offset: .5, easing: 'cubic-bezier(.5,0,.8,.5)'}, {translate: '0 0', scale: '1.05 .94', offset: .78}, {translate: '0 0', scale: '1 1'}];
+const GC_DRAW = [{strokeDasharray: '1 1', strokeDashoffset: 1}, {strokeDasharray: '1 1', strokeDashoffset: 0}];
+const GC_ACT = {
+  stop: q => { q('.gc-let').forEach((e, i) => gcKf(e, GC_HOP, 620, i * 130)); gcKf(q('.gc-stp')[0], [{scale: 1, rotate: '0deg'}, {scale: 1.25, rotate: '-5deg', offset: .35}, {scale: .92, rotate: '2deg', offset: .6}, {scale: 1.04, rotate: '0deg', offset: .8}, {scale: 1, rotate: '0deg'}], 700, 520); },
+  fluxo: q => q('.gc-fish').forEach((e, i) => { const v = e.classList.contains('gc-rev'), s = v ? 1 : -1; gcKf(e, [{translate: '0 0'}, {translate: `${s * 5}px ${i % 2 ? 4 : -3}px`, offset: .3}, {translate: `${v ? 7 : -12}px ${v ? 7 : i % 2 ? -3 : 3}px`, offset: .6}, {translate: '0 0'}], 2300, i * 90); }),
+  con: q => q('.gc-die').forEach((e, i) => gcKf(e, [{translate: '0 0', rotate: '0deg'}, {translate: '0 -10px', rotate: '190deg', offset: .45}, {translate: '0 0', rotate: '372deg', offset: .8}, {translate: '0 0', rotate: '360deg'}], 820, i * 110)),
+  // a folha do palpite cobre o desenho, o lápis escreve, a folha vira e o lápis desenha o que leu
+  rabisco: q => { const d = q('.gc-dr')[0]; if (!d) return; const T = 3400, n = d.getTotalLength(), at = ms => ms / T, L = {easing: 'linear'};
+    const mv = (x, y, ms) => ({transform: `translate(${(x - 91).toFixed(1)}px,${(y - 66).toFixed(1)}px)`, offset: at(ms), ...L});
+    gcKf(q('.gc-pg')[0], [{opacity: 1, scale: '.02 1', offset: 0}, {opacity: 1, scale: '1 1', offset: at(300)}, {opacity: 1, scale: '1 1', offset: at(1500), easing: 'cubic-bezier(.5,0,.8,.5)'}, {opacity: 1, scale: '.02 1', offset: at(1800)}, {opacity: 0, scale: '.02 1', offset: 1}], T);
+    // o palpite aparece debaixo de um pedaço de papel que encolhe (mais leve que recortar o texto)
+    gcKf(q('.gc-gz')[0], [[1, 0], [1, 420], [.01, 1020], [.01, T]].map(([x, ms]) => ({scale: `${x} 1`, offset: at(ms), ...L})), T);
+    // o desenho antigo some debaixo da folha e é refeito depois que ela vira
+    gcKf(d, [[1, 0], [1, 299], [0, 300], [0, 1900], [1, 3150], [1, T]].map(([v, ms]) => ({strokeDasharray: '1 2', strokeDashoffset: 1 - v, offset: at(ms), ...L})), T);
+    const wr = Array.from({length: 9}, (_, i) => mv(53 + i * 4.7, i % 2 ? 41 : 49, 420 + i * 75));
+    const dr = Array.from({length: 25}, (_, i) => { const p = d.getPointAtLength(n * i / 24); return mv(p.x, p.y, 1900 + i * 52); });
+    gcKf(q('.gc-pn')[0], [{transform: 'none', offset: 0}, ...wr, mv(97, 62, 1300), mv(97, 62, 1500), ...dr, {transform: 'none', offset: 1}], T);
+    gcKf(q('.gc-nb2')[0], [{rotate: '0deg'}, {rotate: '-5deg', offset: .5}, {rotate: '0deg'}], 900, 1400); },
+  // vira em duas metades e troca a face quando a carta está de lado; depois de um respiro, volta
+  senha: q => { const D = 2900, F = 460, P = 'perspective(260px)';
+    q('.gc-sc').forEach((e, i) => { const t = 40 + i * 190, back = 1750 + i * 190, [a, b] = e.children, o = ms => ms / D;
+      const turn = (s, m) => [[0, 0], [s, 0], [s + F / 2, 90 * m], [s + F / 2 + 1, -90 * m], [s + F, 0]];
+      const k = [...turn(t, 1), ...turn(back, -1).slice(1), [D, 0]];
+      const rot = k.map(([ms, g], j) => ({transform: `${P} rotateY(${g}deg)`, offset: o(ms), easing: j % 4 === 1 ? 'cubic-bezier(.5,0,.9,.6)' : j % 4 === 3 ? 'cubic-bezier(.2,.8,.3,1.25)' : 'linear'}));
+      const see = v => [[0, v], [t + F / 2, v], [t + F / 2 + 1, 1 - v], [back + F / 2, 1 - v], [back + F / 2 + 1, v], [D, v]].map(([ms, x]) => ({opacity: x, offset: o(ms), easing: 'linear'}));
+      [a, b].forEach((f, j) => { gcKf(f, rot, D); gcKf(f, see(j ? 0 : 1), D); });
+      gcKf(e, [[0, 0], [t, 0], [t + F / 2, -9], [t + F, 0], [back, 0], [back + F / 2, -9], [back + F, 0], [D, 0]].map(([ms, y]) => ({translate: `0 ${y}px`, offset: o(ms)})), D); }); },
+  free: q => gcKf(q('.gc-dr')[0], GC_DRAW, 1300)};
+function gcAct(c){ const k = c && (c.dataset.gck || c.dataset.mode), a = c && c.querySelector('.gc-a'); if (a && GC_ACT[k]) GC_ACT[k](s => [...a.querySelectorAll(s)]); }
+let gcT = 0, gcN = 0;
+function gcBeat(){
+  const gp = sheetBody.querySelector('.gpick'); clearTimeout(gcT);
+  if (!gp || !document.body.classList.contains('settings') || calm()) return;   // folha fechada: para sozinho e recomeça ao abrir
+  if (!document.hidden){ const l = gp.querySelectorAll('.gcard[data-mode]'); gcN++;
+    // um gesto do alto, dois das capas: em uns 13 s todas já se mexeram
+    if (gcN % 3 === 1) gcAct(gp.querySelector('.gc-top')); else if (l.length) gcAct(l[(gcN - 2 - Math.floor((gcN - 1) / 3)) % l.length]); }
+  gcT = setTimeout(gcBeat, 1600);
 }
 /* ---------- Jogo › Rodada: tudo da rodada num lugar só, na ordem em que ela acontece ---------- */
-let foldT = false;
 const REV_LB = {together:'Pronto', timer:'Com tempo', each:'Cada um'}, RVL_LB = {count:'Contagem', now:'Direto', host:'Anfitrião vira'};
 function rodadaSummary(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', R = guest ? (NET.rules || {}) : S.g;
@@ -9802,13 +10593,20 @@ function rodadaSummary(){
   if (inRoom && rm !== 'each') parts.push(RVL_LB[rvlNow()]);
   return parts.join(' · ');
 }
+const RD_OWN = {stop:['Na Adedonha', 'a rodada acaba com o STOP ou quando o tempo zera.'], con:['No Junta 5', 'a escrita fecha quando o tempo zera ou quando todos terminam.'],
+  rabisco:['No Rabisco Sem Fio', 'cada página tem o próprio tempo.'], senha:['No Super Senha', 'cada vez tem o próprio tempo.']};
 function rodadaHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host', R = NET.rules || {};
   const rm = inRoom ? revModeNow() : null, tog = inRoom && rm !== 'each';
-  if (G && G.mode === 'stop') return `<div class="rsum">Adedonha · tempo da rodada ${fmtT(G.cfg.time * 1000)}</div>
-    ${fsub('Na Adedonha, a duração fica nas Regras do modo e a rodada acaba com o STOP ou quando o tempo zera. Aqui ficam os avisos e o visual do tempo.')}
+  // nos jogos com tempo próprio esta aba não mexe nas regras da lousa: "Iniciar" trocaria o tempo do jogo e fecharia a escrita antes da hora
+  if (G && RD_OWN[G.mode]){ const [t, tx] = RD_OWN[G.mode], sec = G.mode === 'stop' ? G.cfg.time : 0, on = G.mode === 'con' && !guest && (TM.run || TM.paused);
+    return `<div class="rsum">${MODE_NM[G.mode]}${sec ? ` · tempo da rodada ${fmtT(sec * 1000)}` : ''}</div>
+    ${fsub(`${t}, a duração fica nas Regras do modo e ${tx}${guest || G.mode === 'senha' ? '' : ' Aqui você escolhe o som e o visual do tempo.'}`)}
+    ${on ? `<div class="sec"><div class="sec-t">Tempo desta rodada</div>
+      <div class="tstep"><button class="sbtn press" data-g="tminus" aria-label="Menos">−</button><span class="tv" id="tVal">${fmtT(tmLeft())}</span><button class="sbtn press" data-g="tplus" aria-label="Mais">+</button></div>
+      <div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-g="stopT">Parar</button></div>${fsub('Ajusta para todos da sala. Parar deixa esta rodada sem tempo.')}</div>` : ''}
     ${host ? '<div class="nv-row" style="margin:8px 0 14px"><button class="nbtn press" data-g="modeopen">Voltar ao jogo</button></div>' : ''}
-    ${guest ? '' : tLookHTML(host, true)}`;
+    ${guest ? '' : tjLink()}`; }
   const te = S.g.tEnd || 'reveal', lw = S.g.lockW || 'all';
   const teDesc = {warn:'Toca o alarme e o jogo segue.', lock: lw === 'all' ? 'Ninguém mexe mais no quadro até a próxima rodada.' : 'A escrita trava; ainda dá para desenhar.', reveal: inRoom ? 'Os quadros de todos aparecem juntos.' : 'O quadro é mostrado na hora.'}[te];
   const sum = `<div class="rsum">${esc(rodadaSummary())}</div>`;
@@ -9824,7 +10622,7 @@ function rodadaHTML(){
   return `${sum}
     ${inRoom ? `<div class="sec"><div class="sec-t">Como a rodada termina</div>
       ${seg('revmode', [['together','Pronto'],['timer','Com tempo'],['each','Cada um']], rm)}
-      ${fsub(rm === 'each' ? 'Sem Pronto e sem contagem: cada um vira a tela no seu tempo, quando a mesa combinar.' : rm === 'timer' ? 'O seu botão principal vira Iniciar tempo: o tempo começa para todos ao mesmo tempo e, quando acaba, os quadros aparecem juntos. Quem terminar antes toca em Pronto. Tocar no tempo do quadro pausa, ajusta ou cancela.' : 'Cada um toca em Pronto quando terminar; os quadros aparecem juntos.')}
+      ${fsub(rm === 'each' ? 'Sem Pronto e sem contagem: cada um vira a tela no seu tempo, quando a mesa combinar. No Segue o Fluxo, mostre por último: as respostas abrem no Telão junto com a sua.' : rm === 'timer' ? 'O seu botão principal vira Iniciar tempo: o tempo começa para todos ao mesmo tempo e, quando acaba, os quadros aparecem juntos. Quem terminar antes toca em Pronto. Tocar no tempo do quadro pausa, ajusta ou cancela.' : 'Cada um toca em Pronto quando terminar; os quadros aparecem juntos.')}
       ${tog ? `<div class="f-row" style="margin-top:6px"><span class="f-lb">${rm === 'timer' ? 'Revelar antes se todos ficarem prontos' : 'Revelar sozinho quando todos estiverem prontos'}</span>${tg('data-gtg="autoAll"', S.g.autoAll !== false)}</div>
       <div class="f-row"><span class="f-lb">Permitir mudar de ideia depois do Pronto</span>${tg('data-gtg="undoReady"', S.g.undoReady !== false)}</div>` : ''}
       ${roundActs()}</div>` : ''}
@@ -9842,21 +10640,55 @@ function rodadaHTML(){
         : `<div class="f-row"><span class="f-lb">Capa antes de revelar</span>${tg('data-gtg="cover"', S.g.cover)}</div>${fsub('O quadro aparece coberto e vira como uma carta.')}`}
       <div class="f-row" style="margin-top:6px"><span class="f-lb">Limpar quadros na nova rodada</span>${tg('data-gtg="roundClear"', S.g.roundClear)}</div>
       ${inRoom ? `<div class="f-row"><span class="f-lb">Saguão de desenho para quem terminou</span>${tg('data-gtg="lobby"', S.g.lobby !== false)}</div>` : ''}</div>
-    ${tLookHTML(host)}`;
+    ${tjLink()}`;
 }
-function tLookHTML(host, open){
-  return `<details class="fold sec" ${open || foldT ? 'open' : ''} data-fold="t"><summary><span class="sec-t">Avisos e visual do tempo</span>${svg('<path d="M6 9l6 6 6-6"/>', 2)}</summary>
-      <div class="f-stack" style="margin-top:6px"><span class="f-lb">Aviso nos últimos segundos</span>${seg('tick', [['off','Nenhum'],['som','Som'],['vibra','Vibração'],['ambos','Os dois']], S.g.tick || 'som')}</div>
-      <div class="f-stack"><span class="f-lb">Começa a avisar em</span>${seg('tickfrom', [['3','3 s'],['5','5 s'],['10','10 s'],['15','15 s']], String(S.g.tickFrom || 5))}</div>
-      <div class="f-stack"><span class="f-lb">Som do aviso</span>${seg('tsnd', [['bip','Bipe'],['relogio','Relógio'],['tambor','Tambor'],['sino','Sino']], S.g.tSnd || 'bip')}</div>
-      <div class="f-stack"><span class="f-lb">Som quando o tempo acaba</span>${seg('tendsnd', [['bipes','Bipes'],['buzina','Buzina'],['gongo','Gongo'],['apito','Apito'],['fanfarra','Fanfarra'],['nada','Nenhum']], S.g.tEndSnd || 'bipes')}</div>
-      <div class="f-row"><span class="f-lb">Contorno do quadro</span>${tg('data-gtg="tRim"', S.g.tRim !== false)}</div>
-      <div class="f-row"><span class="f-lb">Números grandes no fim</span>${tg('data-gtg="tBig"', S.g.tBig !== false)}</div>
-      <div class="f-row"><span class="f-lb">Tempo embaixo do nome</span>${tg('data-gtg="tPill"', S.g.tPill !== false)}</div>
-      <div class="f-row"><span class="f-lb">Pavio de bomba no topo</span>${tg('data-gtg="tFuse"', !!S.g.tFuse)}</div>
-      <div class="f-row"><span class="f-lb">Bordas pulsando no fim</span>${tg('data-gtg="tEdge"', !!S.g.tEdge)}</div>
-      ${fsub(host ? 'Som e visual valem para todos os celulares da sala.' : 'Valem para este celular.')}</details>`;
+/* ---------- janela "Som e visual do tempo" (tj-): só o tempo, sem as abas da Sala. Abre da preparação dos jogos ou da aba Rodada e
+   volta para o mesmo lugar. Um toque escolhe o estilo inteiro; o resto mora em "Ajustes finos" ---------- */
+const tjLink = () => `<div class="mgroup tj-lk"><button class="mlink press" data-tj="open"><span>Som e visual do tempo</span><span>${TP_SETS.find(x => x[0] === tpCfg().set)[1]} ›</span></button></div>`;
+const TJ_IC = (() => {
+  const pl = (x, c, e, n, t) => `<rect x="${x}" y="16" width="13" height="19" rx="3" fill="${e}"/><rect x="${x}" y="16" width="13" height="17.4" rx="3" fill="${c}"/><text x="${x + 6.5}" y="29.600" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13.500" fill="${t}">${n}</text>`;
+  const ic = x => `<svg class="tj-m" viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="12" fill="#26262c"/>${x}</svg>`;
+  return {
+    jogo: ic(`<path d="M26 7.500H37a7.500 7.500 0 0 1 7.500 7.500V37a7.500 7.500 0 0 1-7.500 7.500H15" fill="none" stroke="#ffad2a" stroke-width="5" stroke-linecap="round"/><path d="M8 36q3.500-4 7 0t7 0" fill="none" stroke="#3ea6ff" stroke-width="4" stroke-linecap="round"/>${pl(19.5, '#fbf8f1', '#c9c3b6', '5', '#1a191d')}`),
+    placas: ic(pl(11, '#fbf8f1', '#c9c3b6', '1', '#1a191d') + pl(27.5, '#ff9a2e', '#c2660a', '0', '#1d1206')),
+    contorno: ic('<rect x="7.500" y="7.500" width="37" height="37" rx="8.500" fill="none" stroke="#46464f" stroke-width="4"/><path d="M26 7.500H36a8.500 8.500 0 0 1 8.500 8.500V36a8.500 8.500 0 0 1-8.500 8.500H16a8.500 8.500 0 0 1-8.500-8.500V30" fill="none" stroke="#ffad2a" stroke-width="5" stroke-linecap="round"/>'),
+    pavio: ic('<path d="M26 8H36a8 8 0 0 1 8 8V36a8 8 0 0 1-8 8H18" fill="none" stroke="#c08a48" stroke-width="5"/><path d="M26 8H36a8 8 0 0 1 8 8V36a8 8 0 0 1-8 8H18" fill="none" stroke="#7d5325" stroke-width="5" stroke-dasharray="1.500 3.500"/><path d="M15 34l2 6 6-1-4 5 4 5-6-1-2 5-2-5-6 1 4-5-4-5 6 1z" fill="#ff7a1f"/><circle cx="15" cy="44" r="3.600" fill="#ffe07a"/>'),
+    discreto: ic('<text x="26" y="29" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="15" fill="#f3f1ec">0:42</text><rect x="12" y="35" width="28" height="3" rx="1.500" fill="#46464f"/><rect x="12" y="35" width="18" height="3" rx="1.500" fill="#ffad2a"/>')};
+})();
+function tjHTML(){
+  const c = tpCfg(), f = c.fx, g = x => `<div class="mgroup tj-g">${x}</div>`, st = (l, x, sub) => `<div class="tj-c"><span class="tj-cl">${l}</span>${x}${sub ? `<span class="tj-cs">${sub}</span>` : ''}</div>`;
+  const grid = (k, o, cur) => `<div class="opt-grid tj-gd" data-seg="${k}">${o.map(([v, l]) => `<button class="press" data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`;
+  const back = `Voltar para ${pvBack ? 'a Sala' : G ? (G.mode === 'stop' ? 'a ' : 'o ') + MODE_NM[G.mode] : 'a lousa'}`;
+  if (MV.tjFine){
+    const own = JSON.stringify(f) !== JSON.stringify(TP_FX[c.set]);
+    return `<div class="tj-b">
+      ${g(st('Bordas nos 5 s finais', seg('tpedge', [['batida', 'Batida'], ['corpo', 'Só engrossa'], ['-', 'Não']], f.edge || '-')) + st('Número grande nos 5 s finais', seg('tpbig', [['fundo', 'Ao fundo'], ['placa', 'Placa'], ['-', 'Não']], f.big || '-'))
+        + `<div class="tj-r"><span class="tj-cl">Fim em tela cheia</span>${tg('data-tj="fim"', !!f.fim)}</div>`)}
+      ${g(st('Aviso de cada minuto', seg('tpmin', [['todo', 'A cada minuto'], ['dois', 'Só os 2 últimos'], ['-', 'Nunca']], f.min || '-')))}
+      ${f.pl ? g(st('Placas', seg('tppl', [['misto', 'Misto'], ['sempre', 'Sempre'], ['fim', 'Só no fim']], f.pl), {misto:'Na lousa e na votação, só nos 10 s finais. Nas telas de escrever, sempre.', sempre:'Em todas as telas, do começo ao fim.', fim:'O número vira placas nos 10 s finais.'}[f.pl])) : ''}
+      ${g(`<div class="tj-r"><span class="tj-cl">Número do tempo na lousa</span>${tg('data-gtg="tPill"', S.g.tPill !== false)}</div>`)}
+      ${g(st('Começa a avisar em', seg('tickfrom', [['3', '3 s'], ['5', '5 s'], ['10', '10 s'], ['15', '15 s'], ['30', '30 s']], String(S.g.tickFrom || 10)))
+        + st('Som do aviso', grid('tsnd', [['estilo', 'Do estilo'], ['bip', 'Bipe'], ['relogio', 'Relógio'], ['tambor', 'Tambor'], ['sino', 'Sino']], S.g.tSnd || 'estilo'))
+        + st('Som quando o tempo acaba', grid('tendsnd', [['estilo', 'Do estilo'], ['bipes', 'Bipes'], ['buzina', 'Buzina'], ['gongo', 'Gongo'], ['apito', 'Apito'], ['fanfarra', 'Fanfarra'], ['nada', 'Nenhum']], S.g.tEndSnd || 'estilo')))}
+      ${own ? '<button class="lnk press tj-df" data-tj="reset">Voltar ao padrão do estilo</button>' : ''}</div>
+      <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="styles">Pronto</button></div>`; }
+  return `<div class="tj-b"><div class="tj-l">${TP_SETS.map(([k, n, d]) => `<button class="tj-o press" data-tj="set" data-s="${k}" ${pressed(k === c.set)}>${TJ_IC[k]}<span class="tj-ot"><span class="tj-on">${n}</span><span class="tj-od">${d}</span></span><span class="tj-ck">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3)}</span></button>`).join('')}</div>
+    ${!G || G.mode === 'stop' ? g(st('STOP! da Adedonha', seg('tstop', TP_STOPS, stopSt()), TP_STOPS.find(x => x[0] === stopSt())[2])) : ''}
+    ${g(st('Aviso nos últimos segundos', seg('tick', [['som', 'Som'], ['vibra', 'Vibração'], ['ambos', 'Os dois'], ['off', 'Nenhum']], S.g.tick || 'som')) + '<button class="mlink press" data-tj="fine"><span>Ajustes finos</span><span>›</span></button>')}
+    <p class="tj-p">${NET.role === 'host' ? 'Vale em todos os jogos e para todos da sala.' : 'Vale em todos os jogos.'} A duração fica nas regras de cada jogo.</p></div>
+    <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="close">${back}</button></div>`;
 }
+function tjOpen(){ MV.tjFine = 0; pvBack = win === 'room' ? {tab: gtab, st: sheetBody.scrollTop} : null; openSheet('tp'); }
+function tjGo(p){ MV.tjFine = p; syncSheet(); const b = sheetBody.querySelector('.tj-b'); b.scrollTop = 0; if (!calm()) b.animate([{transform:`translateX(${p ? 36 : -36}px)`, opacity:0}, {transform:'none', opacity:1}], {duration:260, easing:'cubic-bezier(.22,1.1,.36,1)'}); }
+/* de volta ao jogo: a linha de onde a pessoa saiu acende por um instante */
+function tjGlow(){ const r = modeEl.querySelector('[data-m=tlook]'); if (r && !calm()) r.animate([{backgroundColor:'color-mix(in srgb,var(--accent) 35%,transparent)'}, {backgroundColor:'color-mix(in srgb,var(--accent) 0%,transparent)'}], {duration:900}); }
+$('#tjBack').addEventListener('click', () => tjGo(0));
+sheetBody.addEventListener('click', e => {
+  const b = e.target.closest('[data-tj]'); if (!b) return; const a = b.dataset.tj;
+  if (a === 'open') tjOpen(); else if (a === 'close') sheetBack(); else if (a === 'fine' || a === 'styles') tjGo(a === 'fine' ? 1 : 0);
+  else if (a === 'fim'){ tpSet('fim', tpCfg().fx.fim ? 0 : 1); syncSheet(); } else if (a === 'reset'){ tpSet(''); syncSheet(); }
+  else if (a === 'set'){ tpSet('set', b.dataset.s); syncSheet(); if (/som|ambos/.test(S.g.tick || 'som') && !S.g.mute && ac()) try{ tickSound(S.g.tSnd || 'estilo', .8, 3); }catch(_){} }
+});
 function roundActs(){
   if (NET.role !== 'host') return '';
   const rm = revModeNow();
@@ -9871,9 +10703,7 @@ function gameHTML(){
     if (!inRoom) return `<div class="sec"><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria a sala escolhe o jogo, ou fica só na lousa.</div>
       <div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="gotab" data-tab2="sala">Criar ou entrar numa sala</button></div></div>
       <div class="sec gc-sec gc-out"><div class="sec-t">Jogos</div>${gamePickHTML(false, true)}</div>`;
-    return `<div class="sec gc-sec">${gamePickHTML(host, false)}
-      ${guest ? fsub('Quem escolhe o modo é o anfitrião.') : ''}
-      ${G ? `<div class="nv-row" style="margin-top:12px">${host ? `<button class="nbtn press" data-g="restart">Recomeçar partida</button>` : ''}<button class="nbtn pri press" data-g="modeopen">Voltar ao jogo</button></div>${host && G.phase !== 'setup' ? fsub('Recomeçar volta para a configuração deste jogo, com o placar zerado.') : ''}` : ''}</div>`;
+    return `<div class="sec gc-sec">${gamePickHTML(host, false)}</div>`;
   }
   if (gtab === 'rodada') return rodadaHTML();
   // placar
@@ -9884,7 +10714,7 @@ function gameHTML(){
   const playing = G && !['setup', 'end'].includes(G.phase);
   const zeroBtn = (k) => playing ? fsub('Termine o jogo para zerar o placar.') : `<div class="nv-row" style="margin-top:12px"><button class="nbtn press ${zeroArm > Date.now() ? 'warn' : ''}" data-g="${k}">${zeroArm > Date.now() ? 'Toque de novo para zerar' : 'Zerar placar'}</button></div>${zeroArm > Date.now() ? fsub('Todos os pontos voltam para 0.') : ''}`;
   const conTab = G && G.mode === 'con' && G.phase !== 'setup' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().sort((a, b) => tot(b) - tot(a) || (G.stars[b] || 0) - (G.stars[a] || 0));
-    return `<div class="sec"><div class="sec-t">Conexões · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts${G.stars[id] ? ` ${ico('star')}${G.stars[id]}` : ''}</b></div>`).join('')}</div>${fsub(`Pontos somados ao fim de cada rodada. Desempate: mais matches ${ico('star')}.`)}</div>`; })() : '';
+    return `<div class="sec"><div class="sec-t">Junta 5 · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${tot(id)} pts${G.stars[id] ? ` ${ico('star')}${G.stars[id]}` : ''}</b></div>`).join('')}</div>${fsub(`Pontos somados ao fim de cada rodada. Desempate: mais matches ${ico('star')}.`)}</div>`; })() : '';
   const stopTab = G && G.mode === 'stop' && G.phase !== 'setup' ? (() => {
     // no resultado da rodada, os pontos dela já entram (como na tela de resultado)
     const live = {}; if (G.phase === 'summary'){ const r = stopScores(), adj = G.radj || {}; gAll().forEach(id => live[id] = (r.tot[id] || 0) + (adj[id] || 0)); }
@@ -10102,6 +10932,7 @@ function rsSendAll(to){
 let rsBusy = false;
 function rsWatch(){
   if (NET.role !== 'host' || !G || G.mode !== 'rabisco' || rsBusy) return;
+  if (G.phase === 'step' && TPC.on() && !TPC.covered()){ setTimeout(rsWatch, 1200); return; }
   rsBusy = true;
   try{
     const on = (G.order || []).filter(gOnline);
@@ -10278,8 +11109,7 @@ const RS_ST = {bagN:[1, 1, 10, ''], swaps:[1, 0, 5, ''], rounds:[1, 1, 8, ''], d
 const rsStepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="-1">−</button><b>${k === 'maxp' ? (txt != null ? txt : v) : `<button class="mstn" data-rs="num" data-k="${k}" aria-label="Digitar o valor">${txt != null ? txt : v}</button>`}</b><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="1">+</button></div>`;
 const rsTime = v => v ? fmtT(v * 1000) : 'sem tempo';
 function rsHead(title, sub){
-  const bar = TM.run || TM.paused ? `<i class="mbar" id="mBar"><b style="transform:scaleX(${(Math.max(0, (TM.run ? tmLeft() : TM.left)) / (TM.dur || 1)).toFixed(4)})"></b></i>` : '';
-  return mHead(title, sub + (TM.run || TM.paused ? ` · <i id="mTime">${TM.run ? fmtT(tmLeft()) : ''}</i>${bar}` : ''));
+  return mHead(title, sub + tpBar, tpNum);
 }
 function rsWaitHTML(){
   const dl = G.phase === 'deal', on = G.order.filter(gOnline), isOk = id => dl ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id];
@@ -10310,6 +11140,7 @@ function rsSetupHTML(){
     <div class="mrow"><span>Tempo para o palpite</span>${rsStepper('gt', c.gt, rsTime(c.gt))}</div>
     <div class="mrow"><span>Páginas por caderno (no máximo)</span>${rsStepper('maxp', c.maxp)}</div>
     <div class="mdesc">Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${S}</b> páginas por caderno. ${odd ? 'Número ímpar: ninguém desenha a própria palavra. Cada um passa o caderno logo de cara e desenha a palavra de outra pessoa, assim a última página é sempre um palpite.' : 'Número par: cada um começa desenhando a própria palavra e a última página é sempre um palpite.'}</div>
+    <button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>
     </div><div class="mgt">Revelação</div><div class="mgroup">
     <div class="mrow col"><span>Palavra secreta</span>${seg('rwat', [['last', 'No final'], ['first', 'No começo']], c.wordAt)}</div>
     <div class="mdesc">${c.wordAt === 'last' ? 'Cada caderno abre pelo primeiro desenho. A palavra só aparece por último, para a mesa confirmar a suspeita.' : 'A palavra aparece primeiro e os desenhos vêm em seguida.'}</div>
@@ -10689,10 +11520,10 @@ const nameList = ids => ids.map(id => gName(id)).join(', ').replace(/, ([^,]*)$/
    - as marcas da vez (acertou/pulou/anulou) são um texto curto em G.tn.log ('o','s','f'; A a O = foi direto para aquela palavra da lista),
      mandado inteiro por quem marca (ssLog, só a versão mais nova vale) e reproduzido por todos (ssView).
    ===================================================================== */
-const SS_DEF = {mode:'nt', preset:'classic', where:'head', look:'pile', room:'off', dev:'host', who:'self', others:'all',
+const SS_DEF = {mode:'nt', preset:'classic', where:'head', look:'pile', room:'off', dev:'host', who:'self', opp:'rot', others:'all',
   fmt:'teams', tsize:2, tmake:'s', tdraw:'one', tguess:'r', rrrole:2, rrpts:'b', sgive:'all', giverPts:true,
   endm:'turns', turns:2, goal:20, time:60, tBonus:false, tOk:3, tSkip:2, tFoul:5, skipMode:'free', skips:3, skipPts:1, skipTo:'deck', foulPts:0,
-  gest:'halves', tap1:'skip', sens:35, tiltTaps:true, vib:true, rounds:false, rSame:true,
+  gest:'halves', tap1:'skip', sens:35, tiltTaps:true, vib:true, rounds:false, rSame:true, rCards:30,
   src:['app', 'dic'], diff:[1, 2], cats:[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], tipo:['s', 'c', 'e'],
   bagN:3, bagOld:10, bagEnd:'all', bagT:90, bagDup:'join', bagEmpty:'fill', judge:'vote', bagPen:1,
   enc:false, encWho:'last', encN:2, encWhere:'first', encSkip:'no', encPts:2, encLost:1,
@@ -10798,6 +11629,10 @@ function ssSackKeep(on){ const F = SSD.fresh || [], k = new Set(F.map(x => normT
 function ssShuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const ssCard = (w, o) => Object.assign({id: 'c' + (SSD.n++).toString(36), w}, o);
 /* monta o baralho da partida: banco (com os filtros) + saco preto, embaralhados; o que já saiu neste aparelho fica de fora */
+const ssSame = () => !!(G.cfg.rounds && G.cfg.rSame);
+const ssRdN = () => ssSame() ? (G.rd || 0) + 1 : G.round;   // número da rodada na tela: com as mesmas cartas são três, e cada uma pode ter várias passadas
+/* o saco acabou e a mesa escolheu não completar com o banco: a partida termina aqui, sem vezes vazias */
+const ssDry = () => { const c = G.cfg; return !ssSame() && c.src.length === 1 && c.src[0] === 'bag' && c.bagEmpty === 'end' && !SSD.deck.length; };
 function ssBuildDeck(bankOnly){
   const c = G.cfg, used = c.norep ? new Set(ssUsed()) : new Set();
   let bank = c.src.some(s => s !== 'bag') || bankOnly ? (ssBankFit(bankOnly ? Object.assign({}, c, {src: ['app', 'dic']}) : c) || []) : [];
@@ -10805,7 +11640,10 @@ function ssBuildDeck(bankOnly){
   if (bank.length && pool.length < 30){ pool = bank.slice(); if (c.norep) MV.ssReset = true; }
   const deck = ssSpread(pool).map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
   // saco preto sozinho: ele é o baralho. Junto com o banco, as palavras dele não entram aqui (sumiriam entre milhares): ssBagMix as espalha pelas vezes
-  return !bankOnly && c.src.includes('bag') && !deck.length ? ssShuffle(ssBagCards()) : deck;
+  if (!bankOnly && c.src.includes('bag') && !deck.length) return ssShuffle(ssBagCards());
+  // três rodadas com as mesmas cartas: o banco inteiro não acabaria nunca. O baralho da partida é o saco mais o que falta para rCards
+  if (ssSame() && !bankOnly){ const B = c.src.includes('bag') ? ssBagCards() : []; return ssShuffle(B.concat(deck.slice(0, Math.max(0, c.rCards - B.length)))); }
+  return deck;
 }
 /* ---------- saco preto junto com o banco: as palavras da mesa saem todas, repartidas pelas vezes que faltam ---------- */
 const ssSeen = h => h.cards.filter(e => e.r !== 'm').length;
@@ -10838,7 +11676,8 @@ function ssSpread(cards){
 function ssBagCards(){
   const c = G.cfg, out = [], seen = {};
   Object.keys(G.bag || {}).forEach(id => (G.bag[id] || []).forEach(t => {
-    const w = SSD.pull[t] || t, k = normT(w);   // "puxada" viaja como um número: nem quem puxou sabe qual é if (c.bagDup === 'join' && seen[k]){ if (!seen[k].by.includes(id)) seen[k].by.push(id); return; }
+    const w = SSD.pull[t] || t, k = normT(w);   // "puxada" viaja como um número: nem quem puxou sabe qual é
+    if (c.bagDup === 'join' && seen[k]){ if (!seen[k].by.includes(id)) seen[k].by.push(id); return; }
     const card = ssCard(w, {c: -1, d: 0, s: 'bag', by: w === t ? [id] : []}); if (w !== t) card.old = 1; seen[k] = card; out.push(card); }));
   SSD.old.forEach(w => { if (!seen[normT(w)]) out.push(ssCard(w, {c: -1, d: 0, s: 'bag', by: [], old: 1})); });
   return out;
@@ -10942,10 +11781,42 @@ function ssPassesMax(){ const c = G.cfg; if (c.endm === 'goal') return 40;
 const ssRuleIdx = () => { const c = G.cfg; if (!c.rounds) return -1; if (c.rSame) return G.rd || 0; const per = Math.max(1, Math.round(ssPassesMax() / 3)); return Math.min(2, Math.floor((G.round - 1) / per)); };
 
 /* ---------- quem marca (o celular da vez) ---------- */
+/* adversário que marca: com a carta na testa são dois celulares. dev = o que marca; cd = o que mostra a carta (só existe quando são dois) */
+const ssHead = () => G.cfg.mode === 'nt' && G.cfg.where === 'head';
+const ssCd = tn => tn.cd || tn.dev;
 function ssPickDev(sp){
-  const c = G.cfg, me = myId(), head = c.mode === 'nt' && c.where === 'head';
-  if (c.room !== 'on') return me;
-  if (c.who === 'opp'){ const opp = ssPl().filter(id => ssHasDev(id) && !sp.g.includes(id) && !sp.d.includes(id) && (c.fmt !== 'teams' || ssKeyOf(id) !== sp.k)); return opp.length ? pick(opp) : me; }
+  const c = G.cfg, me = myId();
+  if (c.room !== 'on') return {dev: me};
+  if (c.who !== 'opp') return {dev: ssOwnDev(sp)};
+  const cd = ssHead() ? ssOwnDev(sp) : '', L = ssOpps(sp).filter(id => id !== cd);
+  return L.length ? {dev: ssOppPick(L), cd} : {dev: me};
+}
+const ssOpps = sp => ssPl().filter(id => ssHasDev(id) && !sp.g.includes(id) && !sp.d.includes(id) && (G.cfg.fmt !== 'teams' || ssKeyOf(id) !== sp.k));
+/* rodízio: quem marcou menos vezes nesta partida; no empate, sorteio sem repetir o último. G.mk conta só as vezes que começaram (ssGo) */
+function ssOppPick(L){
+  if (G.cfg.opp === 'rand') return pick(L);
+  const n = id => (G.mk || {})[id] || 0, m = Math.min(...L.map(n)), T = L.filter(id => n(id) === m), N = T.filter(id => id !== G.mkL);
+  return pick(N.length ? N : T);
+}
+function ssMkAdd(tn){
+  if (G.cfg.who !== 'opp' || !ssOpps(tn).includes(tn.dev)) return;
+  const mk = G.mk || (G.mk = {}), ids = ssPl().filter(ssHasDev);
+  // quem entrou no meio da partida começa com a menor conta da mesa, para não marcar várias seguidas
+  const low = Math.min(...ids.map(id => id in mk ? mk[id] : Infinity)); ids.forEach(id => { if (!(id in mk)) mk[id] = isFinite(low) ? low : 0; });
+  mk[tn.dev]++; G.mkL = tn.dev;
+}
+/* alguém caiu: o celular que marca ou mostra a carta não pode ficar com quem saiu, e o saco não espera por ele. Na antessala escolhe outro; no meio da vez, o anfitrião assume e continua de onde estava */
+function ssLost(){
+  if (NET.role !== 'host' || !G || G.mode !== 'senha' || !G.cfg || G.cfg.room !== 'on') return;
+  if (G.phase === 'bag' && !G.bagShut){ ssBagAll(); if (G.bagShut) gPush(); return; }
+  const tn = G.tn, me = myId(), fora = id => id && id !== me && !ssHasDev(id); if (!tn || !(fora(tn.dev) || fora(tn.cd))) return;
+  if (G.phase === 'prep'){ tn.cd = ''; Object.assign(tn, ssPickDev(tn)); gPush(); return; }
+  if (G.phase !== 'play') return;
+  const q = fora(tn.dev) ? tn.dev : tn.cd; if (fora(tn.cd)) tn.cd = tn.dev === me ? '' : me; if (fora(tn.dev)) tn.dev = me; if (tn.cd === tn.dev) tn.cd = '';
+  toast(`${gName(q)} saiu: este celular ${tn.dev === me ? 'agora marca' : 'mostra a carta'}`); gPush();
+}
+function ssOwnDev(sp){
+  const c = G.cfg, me = myId(), head = ssHead();
   if (c.dev === 'player'){ const id = head ? sp.g[0] : sp.d.find(ssHasDev); return id && ssHasDev(id) ? id : me; }
   return me;
 }
@@ -10961,6 +11832,7 @@ function ssStartPlayers(){
 }
 function ssBegin(){
   const c = G.cfg;
+  if (c.mode === 'lr'){ c.rounds = false; c.enc = false; }   // só existem na Carta na Testa; ficavam ligadas ao trocar de jogo, e a Rajada não acabava ou pedia encomenda que ninguém recebia
   G.cards = G.cards || {};
   G.pl = ssStartPlayers();
   if (G.pl.length < 2){ toast('Precisa de pelo menos 2 jogadores: chame alguém para a sala ou ponha nomes na lista'); return false; }
@@ -10970,7 +11842,7 @@ function ssBegin(){
   const bag = c.src.includes('bag'), old = bag ? ssSackPick(c.bagOld) : [];
   if (bag && !c.bagN && !old.length){ toast(c.bagOld ? 'Ainda não há senhas guardadas: deixe cada um escrever pelo menos uma' : 'O saco ficaria vazio: escolha quantas senhas entram'); return false; }
   saveModeRules();
-  G.hist = []; G.adj = {}; G.round = 0; G.rd = 0; G.bag = {}; G.bagOk = {}; G.enc = {}; G.encDone = []; G.tn = null; G.vz = null; G.teams = []; G.v0 = 0; G.stats = {}; G.ban = {};
+  G.hist = []; G.adj = {}; G.round = 0; G.rd = 0; G.bag = {}; G.bagOk = {}; G.enc = {}; G.encDone = []; G.tn = null; G.vz = null; G.teams = []; G.v0 = 0; G.stats = {}; G.ban = {}; G.mk = {}; G.mkL = ''; ssPl().forEach(id => { if (ssHasDev(id)) G.mk[id] = 0; });
   // nada da partida anterior continua (o saco fechado prendia a segunda partida em "Misturando as palavras…")
   G.bagShut = 0; G.bagTEnd = 0; G.draw = null; G.sched = []; G.si = 0; G.encW = null; G.encSent = null; G.deckOut = false; G.scoreEnd = false; G.fast = null; G.duo = null; G.cruel = null; MV.ssBagMe = null;
   SSD.gid = G.gid; SSD.deck = []; SSD.bag = []; SSD.mix = false; SSD.n = 0; SSD.old = old; SSD.pull = {}; SSD.fresh = []; MV.ssReset = false; G.old = old.length; G.sk = bag ? ssSack().length - old.length : 0; G.sack = null;
@@ -10979,7 +11851,7 @@ function ssBegin(){
 }
 function ssAfterBag(){
   const c = G.cfg; if (c.src.includes('bag')) ssSackAdd();
-  SSD.deck = ssBuildDeck(); SSD.mix = c.src.includes('bag') && SSD.deck.some(x => x.s !== 'bag'); SSD.bag = SSD.mix ? ssShuffle(ssBagCards()) : []; ssSaveDeck();
+  SSD.deck = ssBuildDeck(); SSD.mix = !ssSame() && c.src.includes('bag') && SSD.deck.some(x => x.s !== 'bag'); SSD.bag = SSD.mix ? ssShuffle(ssBagCards()) : []; ssSaveDeck();
   if (!SSD.deck.length){ toast('O saco ficou vazio e o banco está desligado: não há senhas'); G.phase = 'setup'; return false; }
   if (c.fmt === 'teams'){ ssTeamsInit(); G.phase = 'teams'; return true; }
   ssNextPass(); return true;
@@ -10995,9 +11867,11 @@ function ssDrawRun(mode){
   L.forEach(id => { const cnt = G.teams.map((t, i) => [t.m.length + seq.filter(s => s[1] === i).length, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); seq.push([id, cnt[0][1]]); });
   G.draw = {n: G.draw.n + 1, seq, st: 'run', mode, t0: hostNow(), base: G.teams.map(t => t.m.slice())};
   seq.forEach(([id, t]) => G.teams[t].m.push(id));
-  const ms = ssDrawPlan(G.draw).end;
-  hostClear(MV.ssDrawT); MV.ssDrawT = hostLater(() => { if (G && G.mode === 'senha' && G.phase === 'teams' && G.draw.st === 'run'){ G.draw.st = 'done'; gPush(); } }, ms);
+  hostClear(MV.ssDrawT); MV.ssDrawT = 0; ssDrawArm();
 }
+/* fim do sorteio. renderMode chama de novo, para ele não ficar preso se o anfitrião recarregar a página no meio */
+function ssDrawArm(){ if (!G.draw || G.draw.st !== 'run' || MV.ssDrawT) return;
+  MV.ssDrawT = hostLater(() => { MV.ssDrawT = 0; if (G && G.mode === 'senha' && G.phase === 'teams' && G.draw.st === 'run'){ G.draw.st = 'done'; gPush(); } }, Math.max(0, G.draw.t0 + ssDrawPlan(G.draw).end - hostNow())); }
 function ssNextPass(){
   const c = G.cfg;
   G.round++; G.sched = ssPassList(G.round); G.si = 0;
@@ -11008,6 +11882,7 @@ function ssPrep(){
   const c = G.cfg, sp = G.sched[G.si], lr = c.mode === 'lr';
   // as cartas da vez: na Rajada é a lista; na Carta na Testa, uma reserva grande (o que sobrar volta ao baralho)
   const q = ssBagMix(ssDraw(lr ? c.lrN : 60), lr), enc = G.enc[sp.k];
+  if (!lr && q.length > 1 && q[0].w === SSD.seen) q.push(q.shift());   // saco pequeno: ela pode voltar logo, mas nunca abre a vez
   if (enc && enc.w.length && !lr){
     const es = enc.w.map(w => ssCard(w, {c: -1, d: 0, s: 'enc', by: enc.from}));
     if (c.encWhere === 'mix'){ q.unshift(es[0]); let at = 1; es.slice(1).forEach(e => { at += 2 + Math.round(Math.random()); q.splice(Math.min(at, q.length), 0, e); }); }
@@ -11015,11 +11890,11 @@ function ssPrep(){
     delete G.enc[sp.k];
   }
   ssSaveDeck();
-  G.tn = {id: uid().slice(0, 6), k: sp.k, g: sp.g, d: sp.d, dev: ssPickDev(sp), st:'prep', q, log:'', lv:0, lr, dur: (lr ? c.lrTime : c.time) * 1000, t0: 0, c0: 0, rule: ssRuleIdx()};
+  G.tn = {id: uid().slice(0, 6), k: sp.k, g: sp.g, d: sp.d, ...ssPickDev(sp), st:'prep', q, log:'', lv:0, lr, dur: (lr ? c.lrTime : c.time) * 1000, t0: 0, c0: 0, rule: ssRuleIdx()};
   G.phase = 'prep'; G.vz = null;
 }
 /* "Estamos prontos": as cartas chegam, contagem 3-2-1 e vale. Tudo pela hora do anfitrião */
-function ssGo(){ const tn = G.tn; if (!tn || tn.st !== 'prep') return; tn.st = 'go'; tn.c0 = hostNow() + 250; tn.t0 = tn.c0 + 3850; G.phase = 'play'; ssWatch(); }
+function ssGo(){ const tn = G.tn; if (!tn || tn.st !== 'prep') return; ssMkAdd(tn); tn.st = 'go'; tn.c0 = hostNow() + 250; tn.t0 = tn.c0 + 3850; G.phase = 'play'; ssWatch(); }
 let ssWT = 0;
 function ssWatch(){
   hostClear(ssWT); ssWT = 0;
@@ -11029,6 +11904,8 @@ function ssWatch(){
     // lista completa (Rajada) ou baralho no fim: a vez acaba sem esperar o relógio
     if ((tn.lr && v.out) || (!tn.lr && v.out && tn.t0 && now > tn.t0)){ ssStop(v.full ? 'full' : 'out'); return; }
     if (tn.t0 && now >= ssTEnd(tn, v)){ ssStop('time'); return; } }
+  // o anfitrião recarregou a página nos 2 s entre o fim da vez e a conferência: o temporizador do ssStop se perdeu
+  else if (tn.st === 'end' && hostNow() - (tn.te || 0) > 2700){ ssClose(); gPush(); return; }
   ssWT = hostLater(ssWatch, 250);
 }
 function ssStop(why){ const tn = G.tn; if (!tn || tn.st !== 'go') return; tn.st = 'end'; tn.why = why; tn.te = hostNow(); gPush();
@@ -11043,8 +11920,10 @@ function ssClose(){
   if (tn.lr) tn.q.forEach((x, i) => { if (!reached.has(i)) cards.push({w: x.w, c: x.c, d: x.d, s: x.s, by: x.by, old: x.old, r:'m', i}); });
   // pulada na Rajada e nunca resolvida: conta como pulada
   // baralho: as que nem apareceram voltam para cima; puladas que voltam ao baralho vão para o fundo; encomenda não volta
-  const back = [], bottom = [];
-  if (!tn.lr){ v.Q.forEach(i => { const x = tn.q[i]; if (x.s === 'enc'){ if (!reached.has(i)) cards.push({w: x.w, c: x.c, d: x.d, s: x.s, by: x.by, r:'m', i}); return; } (reached.has(i) ? bottom : back).push(x); }); }
+  // a que estava à mostra quando a vez acabou também vai para o fundo: a mesa já leu, e ela abria a vez seguinte
+  const back = [], bottom = [], seen = tn.t0 && hostNow() >= tn.t0 ? v.Q[0] : -1;
+  if (!tn.lr){ v.Q.forEach(i => { const x = tn.q[i]; if (x.s === 'enc'){ if (!reached.has(i)) cards.push({w: x.w, c: x.c, d: x.d, s: x.s, by: x.by, r:'m', i}); return; } (reached.has(i) || i === seen ? bottom : back).push(x); }); }
+  SSD.seen = seen >= 0 && tn.q[seen] ? tn.q[seen].w : '';
   ssGiveBack(back, true); ssGiveBack(bottom); ssSaveDeck();
   if (c.norep){ const u = ssUsed(); cards.forEach(e => { if (e.s !== 'bag' && e.s !== 'enc' && e.r !== 'm'){ const k = normT(e.w); if (!u.includes(k)) u.push(k); } }); if (u.length > 20000) u.splice(0, u.length - 20000); save(); }
   const h = {k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards, bonus: v.full ? c.lrBonus : 0, why: tn.why, dev: tn.dev, at: tn.c0, dur: tn.dur, ts: ssTimes(tn)};
@@ -11067,17 +11946,19 @@ function ssStats(h, tn){ const st = G.stats || (G.stats = {}); const g = h.g[0],
   h.cards.forEach(e => { if (e.s === 'bag' && e.r === 's'){ const b = G.cruel || (G.cruel = {}); b[e.w] = (b[e.w] || 0) + 1; } });
 }
 /* depois do fim da vez: próxima vez, placar da rodada ou fim */
+function ssToScore(){ G.phase = 'score'; G.vz = null; G.tn = null; G.scoreEnd = ssShouldEnd(); G.dry = ssDry();
+  const c = G.cfg; G.nr = !c.rounds ? -1 : c.rSame ? Math.min(2, (G.rd || 0) + (SSD.deck.length ? 0 : 1)) : (() => { G.round++; const n = ssRuleIdx(); G.round--; return n; })(); }
 function ssAfterVez(){
-  const c = G.cfg;
+  if (ssDry() || (ssSame() && !SSD.deck.length)){ G.deckOut = false; ssToScore(); return; }
   if (G.deckOut){ G.deckOut = false; G.si = G.sched.length; }
   G.si++;
   if (G.si < G.sched.length){ ssPrep(); return; }
-  G.phase = 'score'; G.vz = null;
-  G.scoreEnd = ssShouldEnd();
+  ssToScore();
 }
 function ssShouldEnd(){
   const c = G.cfg, T = ssTotals(), top = Math.max(0, ...Object.values(T));
   if (c.rounds && c.rSame){ if (!SSD.deck.length && (G.rd || 0) >= 2) return true; }
+  if (ssDry()) return true;
   const byTurns = G.round >= ssPassesMax(), byGoal = top >= c.goal;
   if (c.endm === 'turns') return byTurns; if (c.endm === 'goal') return byGoal || G.round >= 40; return byTurns || byGoal;
 }
@@ -11085,7 +11966,7 @@ function ssShouldEnd(){
 function ssAfterScore(){
   const c = G.cfg;
   if (G.scoreEnd){ ssFinish(); return; }
-  if (c.rounds && c.rSame && !SSD.deck.length){ G.rd = (G.rd || 0) + 1; SSD.deck = ssShuffle(G.hist.flatMap(h => h.cards).filter(e => e.s !== 'enc' && (e.r === 'o' || e.r === 'f' || e.r === 's') && !(ssCanBan(e) && ssBanSet().has(normT(e.w)))).filter((e, i, a) => a.findIndex(x => normT(x.w) === normT(e.w)) === i).map(e => ssCard(e.w, {c: e.c, d: e.d, s: e.s, by: e.by, old: e.old}))); ssSaveDeck(); }
+  if (c.rounds && c.rSame && !SSD.deck.length){ G.rd = (G.rd || 0) + 1; SSD.deck = ssShuffle(G.hist.flatMap(h => h.cards).filter(e => e.s !== 'enc' && (e.r === 'o' || e.r === 'f' || e.r === 's') && !e.x && !(ssCanBan(e) && ssBanSet().has(normT(e.w)))).filter((e, i, a) => a.findIndex(x => normT(x.w) === normT(e.w)) === i).map(e => ssCard(e.w, {c: e.c, d: e.d, s: e.s, by: e.by, old: e.old}))); ssSaveDeck(); if (!SSD.deck.length){ ssFinish(); return; } }
   if (c.enc && c.fmt === 'teams' && !c.rounds){ const e = ssEncPair(); if (e){ G.encW = {from: e.from, to: e.to, w: [], who: null}; G.phase = 'enc'; return; } }
   ssNextPass();
 }
@@ -11109,12 +11990,12 @@ function ssFinish(){ G.phase = 'end'; G.v0 = hostNow(); ssSyncTotals();
 /* ---------- ações (só o anfitrião executa) ---------- */
 /* limites dos números dos ajustes (folgados; a lista da Rajada e a encomenda param onde a tela ainda mostra tudo) */
 const SS_R = {tsize:[2, 4], rrrole:[1, 2], turns:[1, 20], goal:[1, 200], time:[10, 600], tOk:[1, 30], tSkip:[0, 30], tFoul:[0, 30], skips:[1, 30], skipPts:[1, 10], foulPts:[0, 10], sens:[10, 80],
-  bagN:[0, 20], bagOld:[0, 40], bagT:[15, 600], bagPen:[0, 10], encN:[1, 3], encPts:[1, 10], encLost:[0, 10], lrN:[3, 15], lrTime:[15, 600], lrBonus:[0, 20], car:[140, 260], par:[160, 280], fmul:[50, 150]};
+  bagN:[0, 20], bagOld:[0, 40], bagT:[15, 600], bagPen:[0, 10], encN:[1, 3], encPts:[1, 10], encLost:[0, 10], rCards:[10, 120], lrN:[3, 15], lrTime:[15, 600], lrBonus:[0, 20], car:[140, 260], par:[160, 280], fmul:[50, 150]};
 /* ajuste fino da letra: no padrão de 70 a 150%; enchendo a carta só diminui (50 a 100%) */
 const ssFmulR = c => c.fit === 'fill' ? [50, 100] : [70, 150];
 const SS_VIS = ['car', 'par', 'fit', 'fmul'];   // aparência: não muda a regra pronta escolhida
 function ssCfgOk(k, v){
-  const E = {mode:['nt', 'lr'], where:['head', 'tv'], look:['pile', 'plate'], room:['off', 'on'], dev:['host', 'player', 'pick'], who:['self', 'opp'], others:['all', 'need'], fmt:['teams', 'rr', 'solo'],
+  const E = {mode:['nt', 'lr'], where:['head', 'tv'], look:['pile', 'plate'], room:['off', 'on'], dev:['host', 'player', 'pick'], who:['self', 'opp'], opp:['rot', 'rand'], others:['all', 'need'], fmt:['teams', 'rr', 'solo'],
     tmake:['s', 'm'], tdraw:['one', 'all'], tguess:['r', 's'], rrpts:['b', 'g'], sgive:['all', 'nx', 'rd'], endm:['turns', 'goal', 'both'], skipMode:['free', 'lim', 'cost'], skipTo:['deck', 'out'],
     gest:['halves', 'taps', 'tilt'], tap1:['skip', 'ok'], fit:['std', 'fill'], bagEnd:['all', 't', 'h'], bagDup:['join', 'keep'], bagEmpty:['fill', 'end'], judge:['vote', 'host', 'no'], encWho:['last', 'once'], encWhere:['first', 'mix'], encSkip:['no', 'yes']};
   const R = SS_R;
@@ -11152,18 +12033,18 @@ function ssAct(from, a, host){
   else if (a.t === 'ssBagDel' && G.phase === 'bag' && !G.bagShut){ const id = host && a.for ? a.for : from, L = G.bag[id] || []; if (a.i >= 0 && a.i < L.length){ const [t] = L.splice(a.i, 1); if (SSD.pull[t]){ delete SSD.pull[t]; G.sk++; ssSaveDeck(); } } delete G.bagOk[id]; }
   else if (a.t === 'ssKeep' && host && G.phase === 'end' && G.sack){ ssSackKeep(!!a.v); }
   else if (a.t === 'ssBagClose' && host && G.phase === 'bag'){ ssBagClose(); }
-  else if (a.t === 'ssBagGo' && host && G.phase === 'bag' && G.bagShut){ hostClear(MV.ssBagT); if (!ssAfterBag()) return; }
+  else if (a.t === 'ssBagGo' && host && G.phase === 'bag' && G.bagShut){ hostClear(MV.ssBagT); ssAfterBag(); }
   else if (a.t === 'ssDraw' && host && G.phase === 'teams'){ if (G.draw.st === 'run') return; if (a.redo){ G.teams.forEach(t => t.m = []); } ssDrawRun(a.mode === 'all' ? 'all' : 'one'); }
-  else if (a.t === 'ssDrawSkip' && host && G.phase === 'teams'){ hostClear(MV.ssDrawT); if (G.draw.st !== 'done' && G.draw.st !== 'hand'){ if (G.draw.st !== 'run'){ G.teams.forEach(t => t.m = []); ssDrawRun('all'); } hostClear(MV.ssDrawT); G.draw.st = 'done'; G.draw.t0 = 0; } }
+  else if (a.t === 'ssDrawSkip' && host && G.phase === 'teams'){ hostClear(MV.ssDrawT); MV.ssDrawT = 0; if (G.draw.st !== 'done' && G.draw.st !== 'hand'){ if (G.draw.st !== 'run'){ G.teams.forEach(t => t.m = []); ssDrawRun('all'); } hostClear(MV.ssDrawT); MV.ssDrawT = 0; G.draw.st = 'done'; G.draw.t0 = 0; } }
   else if (a.t === 'ssTeam' && host && G.phase === 'teams'){ if (G.draw.st === 'run') return; const t = +a.to; G.teams.forEach(x => x.m = x.m.filter(id => id !== a.id)); if (t >= 0 && G.teams[t]) G.teams[t].m.push(a.id); if (G.draw.st === 'idle') G.draw.st = 'hand'; G.draw.t0 = 0; }
   else if (a.t === 'ssTeamsOk' && host && G.phase === 'teams'){
     if (G.pl.some(id => ssTeamOf(id) < 0)){ toast('Ainda tem gente sem equipe'); return; }
     if (G.teams.filter(t => t.m.length).length < 2){ toast('Precisa de pelo menos 2 equipes com gente'); return; }
     G.teams = G.teams.filter(t => t.m.length); ssNextPass();
   }
-  else if (a.t === 'ssDev' && host && G.phase === 'prep' && tn){ if (a.id === myId() || ssHasDev(a.id)) tn.dev = a.id; }
-  else if (a.t === 'ssReady' && G.phase === 'prep' && tn && tn.st === 'prep'){ if (!host && from !== tn.dev && !tn.g.includes(from) && !tn.d.includes(from)) return; ssGo(); }
-  else if (a.t === 'ssSkipTurn' && host && G.phase === 'prep'){ G.si = G.si; G.hist.push({k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards: [], bonus: 0, why:'skip', at: hostNow(), dur: 0, ts: []}); ssGiveBack(tn.q.filter(x => x.s !== 'enc'), true); G.tn = null; ssAfterVez(); }
+  else if (a.t === 'ssDev' && host && G.phase === 'prep' && tn){ if (a.id !== myId() && !ssHasDev(a.id)) return; if (!tn.cd) tn.dev = a.id; else if (a.id !== tn.dev) tn.cd = a.id; }
+  else if (a.t === 'ssReady' && G.phase === 'prep' && tn && tn.st === 'prep'){ if (!host && from !== tn.dev && from !== tn.cd && !tn.g.includes(from) && !tn.d.includes(from)) return; ssGo(); }
+  else if (a.t === 'ssSkipTurn' && host && G.phase === 'prep'){ G.si = G.si; G.hist.push({k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards: [], bonus: 0, why:'skip', at: hostNow(), dur: 0, ts: []}); { const E = tn.q.filter(x => x.s === 'enc'); if (E.length) G.enc[tn.k] = {from: E[0].by, w: E.map(x => x.w)}; } ssGiveBack(tn.q.filter(x => x.s !== 'enc'), true); G.tn = null; ssAfterVez(); }
   else if (a.t === 'ssLog' && tn && tn.id === a.id && (tn.st === 'go' || tn.st === 'end') && from === tn.dev){
     const v = +a.v || 0; if (v <= (tn.lv || 0)) return;
     if (tn.st === 'end' && hostNow() - tn.te > 2400) return;
@@ -11224,7 +12105,9 @@ function ssBagTimer(){
   const at = G.bagShut ? G.bagShut + 4600 : G.bagTEnd; if (!at) return;
   MV.ssBagT = hostLater(() => { if (!G || G.mode !== 'senha' || G.phase !== 'bag' || MV.ssBagK !== k) return; if (G.bagShut) ssAfterBag(); else ssBagClose(); gPush(); }, Math.max(0, at - hostNow())); }
 /* todos escreveram as suas (ou disseram que já chega): fecha sozinho */
-function ssBagAll(){ const c = G.cfg; if (c.bagEnd === 'all' && ssBagTot() && G.pl.every(x => G.bagOk[x] || (G.bag[x] || []).length >= c.bagN)) ssBagClose(); }
+function ssBagAll(){ const c = G.cfg; if (c.bagEnd === 'all' && ssBagTot() && G.pl.every(x => G.bagOk[x] || (G.bag[x] || []).length >= c.bagN || ssGone(x))) ssBagClose(); }
+/* estava na sala com o próprio celular e saiu (os nomes sem celular jogam pelo do anfitrião e nunca "saem") */
+const ssGone = id => G.cfg.room === 'on' && id !== myId() && !ssHasDev(id) && !ssNames().some(n => n.id === id);
 function ssBagClose(){ if (G.bagShut) return; G.bagShut = hostNow(); ssBagTimer(); }
 const SS_CVO = 1700, SS_CVR = 3400;   // a tela da contestação abre e só depois aceita voto; o resultado fica à vista antes de fechar
 function ssVerdict(forceDown){
@@ -11305,7 +12188,7 @@ function ssFitWd(b, cfg){
   for (let i = 0; i < 16; i++){ const m = (lo + hi) / 2; b.style.fontSize = m + 'px'; if (b.scrollWidth <= aw + 1.5 && b.offsetHeight <= ah + .5) lo = m; else hi = m; }
   lo *= .995;   // o tamanho vai em cqh, de uma altura arredondada: sem esta sobra a última linha podia virar outra
   const px = c.fit === 'fill' ? lo * c.fmul / 100 : Math.min(lo, base * c.fmul / 100);
-  b.style.fontSize = (px / H * 100).toFixed(3) + 'cqh'; b._fk = key;
+  b.style.fontSize = cqU((px / H * 100).toFixed(3), 'cqh'); b._fk = key;
 }
 const ssFitIn = (root, cfg) => root && root.querySelectorAll('.ss-wd > b').forEach(b => ssFitWd(b, cfg));
 if (document.fonts){ const re = () => document.querySelectorAll('.ss-wd > b').forEach(b => { b._fk = ''; ssFitWd(b); });
@@ -11381,7 +12264,8 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     ssTimeFx(this, host, dt, dt > 0 ? ssRel(this.pile, host) : null, seen, Math.min(max, l1), (ms, f) => { if (my !== this.tfn) return; const o0 = this.toff, t0 = performance.now(), n = Math.max(1, Math.round(Math.abs(o0) / 1000)); let k = 0; this.tdir = o0 < 0 ? 1 : -1;
       const go = () => { if (my !== this.tfn || !this.el.isConnected) return; const x = Math.min(1, (performance.now() - t0) / ms); this.toff = o0 * (1 - x); while (k < Math.floor(n * x + .001)){ k++; if (f) f(k, n); } if (x < 1) requestAnimationFrame(go); else { this.toff = 0; setTimeout(() => { if (my === this.tfn) this.tdir = 0; }, 60); } }; go(); }); }
   /* toff = o tempo (ms) que entrou ou saiu e o olho ainda não viu mudar: o relógio só anda quando a luz chega */
-  setTime(real){ const left = Math.max(0, Math.min(this.tn ? this.tn.dur : 6e4, real + (this.toff || 0))); if (this.ended) this.toff = 0; const dur = this.tn ? this.tn.dur : 60000, k = 1 - Math.max(0, Math.min(1, left / dur)), c = ssTCol(k), bar = this.ref.bar, clk = this.ref.clk;
+  setTime(real){ let left = Math.max(0, Math.min(this.tn ? this.tn.dur : 6e4, real + (this.toff || 0))); if (TV.leve && !this.toff) left = Math.ceil(left / 500) * 500;   // Modo Desempenho: a barra anda de meio em meio segundo, não a cada quadro
+    if (this.ended) this.toff = 0; const dur = this.tn ? this.tn.dur : 60000, k = 1 - Math.max(0, Math.min(1, left / dur)), c = ssTCol(k), bar = this.ref.bar, clk = this.ref.clk;
     if (bar){ bar.style.transform = `scaleX(${Math.max(0, Math.min(1, left / dur))})`; bar.style.backgroundColor = c; }
     if (clk){ if (!('hold' in clk.dataset)) clk.style.color = c; const t = ssFmtT(left); if (this.clkT !== t || !clk.firstChild){ ssClkSet(clk, t, this.clkT || '', this.tdir || 0); this.clkT = t; } } }
   mk(o, up){ const c = document.createElement('div'); c.className = 'ss-card' + (up ? ' up' : '') + (o.s === 'enc' ? ' enc' : '') + (o.s === 'bag' ? ' sbag' : ''); c._o = o;
@@ -11587,7 +12471,8 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
 let ssPlayEl = null, ssStg = null, ssRaf = 0;
 function ssKind(){
   const tn = G.tn, me = myId(), c = G.cfg;
-  if (tn.dev === me) return c.mode === 'nt' && c.where === 'head' ? 'head' : 'ctl';
+  if (ssCd(tn) === me && ssHead()) return 'head';
+  if (tn.dev === me) return 'ctl';
   if (tn.g.includes(me)) return 'guess';
   if (c.others === 'need' && NET.role !== 'host') return 'wait';
   return 'watch';
@@ -11632,7 +12517,7 @@ function ssPlaySync(){
       ssStg.loud = kind === 'head' || kind === 'ctl'; ssStg.cue = kind === 'watch' && NET.role === 'host'; }
     if (kind === 'head') ssGestOn(el); else ssGestOff();
     el.animate([{opacity:0}, {opacity:1}], {duration:260});
-    if (kind === 'head') ssFull(true);
+    if (kind === 'head') ssFull(true); else if (MV.ssFs) ssFull(false);   // a vez seguinte pode ser de outro aparelho
   }
   ssPlayTick();
   if (!ssRaf) ssRaf = requestAnimationFrame(ssLoop);
@@ -11662,7 +12547,7 @@ function ssPlayTick(){
   }
   if (el.classList.contains('ss-k-head')){
     const z = el.querySelector('.z-s em'); if (z){ const left = ssSkipsLeft(v), t = left <= 0 ? 'Sem pulos' : left !== Infinity ? `Pular · ${left}` : 'Pular'; if (z.textContent !== t) z.textContent = t; }
-    el.querySelector('.ss-zones').classList.toggle('off', G.cfg.gest !== 'halves'); el.querySelector('.ss-pile') && el.querySelector('.ss-pile').classList.toggle('tall', G.cfg.gest !== 'halves');
+    const zn = G.cfg.gest === 'halves' && tn.dev === myId(); el.querySelector('.ss-zones').classList.toggle('off', !zn); el.querySelector('.ss-pile') && el.querySelector('.ss-pile').classList.toggle('tall', !zn);
   }
 }
 /* Rajada: a lista da vez (no controle e no telão) */
@@ -11700,13 +12585,13 @@ let ssPd = null, ssTapT = 0, ssRingEl = null, ssTiltOn = false, ssArmed = true, 
 function ssGestOn(el){
   const st = el.querySelector('.ss-st');
   st.addEventListener('pointerdown', e => {
-    if (!G || !G.tn || G.tn.st !== 'go' || hostNow() < G.tn.t0 || e.target.closest('button')) return;
+    if (!G || !G.tn || G.tn.st !== 'go' || G.tn.dev !== myId() || hostNow() < G.tn.t0 || e.target.closest('button')) return;
     const r = st.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     ssPd = {x, y, side: x > r.width / 2 ? 'o' : 's', done: false};
     if (G.cfg.gest === 'halves'){ const h = st.querySelector(x > r.width / 2 ? '.ss-half.r' : '.ss-half.l'); h.getAnimations().forEach(a => a.cancel()); h.animate([{opacity:0}, {opacity:1}], {duration:120, fill:'forwards'}); ssPd.h = h; }
     ssHoldStart(st, x, y);
   });
-  if (G.cfg.gest === 'tilt') ssTiltStart();
+  if (G.cfg.gest === 'tilt' && G.tn.dev === myId()) ssTiltStart();
 }
 function ssGestOff(){ ssPd = null; if (ssTiltOn){ ssTiltOn = false; removeEventListener('deviceorientation', ssTilt); } }
 function ssHoldStart(st, x, y){ const r = st.getBoundingClientRect(), R0 = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) + 30;
@@ -11736,22 +12621,39 @@ function ssTilt(e){ const land = Math.abs((screen.orientation && screen.orientat
   const a = Math.max(-80, Math.min(80, v - ssTiltBase)), S0 = G.cfg.sens;
   if (ssArmed && Math.abs(a) >= S0){ ssArmed = false; ssMark(a > 0 ? 'o' : 's'); } else if (!ssArmed && Math.abs(a) < S0 * .4) ssArmed = true; }
 /* tela cheia e celular deitado (Android). No iPhone as páginas não podem: a dica "Deite o celular" cobre o caso */
-let ssFsP = null;   // um pedido por vez: dois seguidos gastam o mesmo toque e o segundo é recusado
-const ssFull = on => ssFsP || (ssFsP = ssFullGo(on).finally(() => { ssFsP = null; }));
+let ssFsP = null, ssFsWant = false, ssFsMine = false, ssUpOff = null;   // um pedido por vez: dois seguidos gastam o mesmo toque e o segundo é recusado
+/* o último pedido sempre vale: se a vez acaba com a entrada ainda em andamento, a saída vem logo atrás (antes ela se perdia e o placar ficava deitado) */
+function ssFull(on){ ssFsWant = !!on; if (ssFsP) return ssFsP;
+  return ssFsP = (async () => { let w; do { w = ssFsWant; await ssFullGo(w); } while (w !== ssFsWant); })().finally(() => { ssFsP = null; }); }
+const ssFsLock = k => Promise.race([screen.orientation.lock(k), new Promise((_, no) => setTimeout(no, 1200))]);   // em alguns aparelhos a trava nunca responde
 async function ssFullGo(on){
+  if (ssUpOff) ssUpOff();
   try{
     if (on){ MV.ssFs = true;   // antes do pedido: a trava em pé da lousa (setOrientation) não pode entrar no meio
-      if (!document.fullscreenElement){ if (!document.documentElement.requestFullscreen) return; await document.documentElement.requestFullscreen({navigationUI:'hide'}); }
-      await screen.orientation.lock('landscape'); }
-    else { const mine = MV.ssFs; MV.ssFs = false; if (document.fullscreenElement && mine){ try{ screen.orientation.unlock(); }catch(_){} await document.exitFullscreen(); } }
+      if (!document.fullscreenElement){ if (!document.documentElement.requestFullscreen) return; await document.documentElement.requestFullscreen({navigationUI:'hide'}); ssFsMine = true; }
+      if (ssFsWant) await ssFsLock('landscape'); }
+    else { const was = MV.ssFs; MV.ssFs = false; if (!document.fullscreenElement || !was) return;
+      // só soltar a trava não basta: com o celular ainda de lado, ou deitado na mesa, o sensor mantém a tela na horizontal. Primeiro a tela fica em pé
+      try{ await ssFsLock('portrait'); }catch(_){}
+      if (!ssFsWant) ssUpWait(); }
   }catch(_){ if (on && !document.fullscreenElement) MV.ssFs = false; }
+}
+/* a trava em pé só existe em tela cheia: o app sai dela quando o celular também está em pé na mão (0,7 s seguidos). Sem sensor, sai logo */
+function ssUpWait(){
+  let t0 = 0, seen = false; const off = () => { removeEventListener('deviceorientation', on); clearTimeout(tm); ssUpOff = null; };
+  const out = () => { off(); if (!ssFsMine){ setOrientation('portrait'); return; }   // a tela cheia já era da pessoa: fica
+    ssFsMine = false; try{ screen.orientation.unlock(); }catch(_){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  const on = e => { if (e.beta == null || e.gamma == null) return; seen = true; const b = e.beta * Math.PI / 180, up = Math.sin(b), side = Math.abs(Math.cos(b) * Math.sin(e.gamma * Math.PI / 180));
+    if (up < .5 || side > up * .5){ t0 = 0; return; } if (!t0) t0 = Date.now(); else if (Date.now() - t0 >= 700) out(); };
+  const tm = setTimeout(() => { if (!seen) out(); }, 2000);
+  ssUpOff = off; addEventListener('deviceorientation', on);
 }
 /* entrar sozinho: o navegador só deixa logo depois de um toque (o Chrome também aceita ao girar o aparelho). Por isso
    o app tenta ao girar e no primeiro toque em qualquer lugar da tela da testa. Quem saiu de propósito fica fora nesta vez */
 const ssFullAuto = () => { if (ssPlayEl && ssPlayEl.classList.contains('ss-k-head') && G && G.tn && !document.fullscreenElement && MV.ssFsNo !== G.tn.id) ssFull(true); };
 if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => { if (devLandscape()) ssFullAuto(); });
 document.addEventListener('click', e => { if (e.target.closest('#ssPlay') && !e.target.closest('button')) ssFullAuto(); });
-document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement || !ssPlayEl || !G || !G.tn || !MV.ssFs) return; MV.ssFs = false; MV.ssFsNo = G.tn.id; });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement){ ssFsMine = false; if (ssUpOff) ssUpOff(); } if (document.fullscreenElement || !ssPlayEl || !G || !G.tn || !MV.ssFs) return; MV.ssFs = false; MV.ssFsNo = G.tn.id; });
 document.addEventListener('click', e => {
   const t = e.target.closest('#ssPlay [data-ssk], #ssPlay [data-ss], #ssPlay [data-ssgo]'); if (!t || t.disabled) return;
   if (t.dataset.ssgo){ ssMark(String.fromCharCode(65 + +t.dataset.ssgo)); return; }
@@ -11792,22 +12694,30 @@ const ssRow = (label, ctl, col, sub) => `<div class="mrow ${col ? 'col' : ''}" d
 const ssDesc = t => `<div class="mdesc">${t}</div>`;
 const ssAr = v => (v / 100).toFixed(2).replace('.', ',') + ' : 1';
 const SS_LAB = {bagN: v => v || 'nenhuma', bagOld: v => v || 'nenhuma', car: ssAr, par: ssAr, fmul: v => v + '%', foulPts: v => v ? v + ' pt' : 'só anula', bagPen: v => v ? v + ' pt' : 'nada', encLost: v => v ? v + ' pt' : 'nada', tSkip: v => v ? v + ' s' : 'nada', tFoul: v => v ? v + ' s' : 'nada', lrBonus: v => v ? v + ' pt' : 'nada', skipPts: v => v + ' pt', encPts: v => v + ' pt'};
-const SS_STEP = {car:5, par:5, fmul:5, turns:1, goal:1, time:5, tOk:1, tSkip:1, tFoul:1, skips:1, skipPts:1, foulPts:1, sens:2, bagN:1, bagOld:1, bagT:10, bagPen:1, encN:1, encPts:1, encLost:1, lrN:1, lrTime:5, lrBonus:1};
+const SS_STEP = {car:5, par:5, fmul:5, turns:1, goal:1, time:5, tOk:1, tSkip:1, tFoul:1, skips:1, skipPts:1, foulPts:1, sens:2, bagN:1, bagOld:1, bagT:10, bagPen:1, encN:1, encPts:1, encLost:1, rCards:5, lrN:1, lrTime:5, lrBonus:1};
 const SS_UNIT = {time:' s', tOk:' s', lrTime:' s', bagT:' s', sens:'°'};
 const ssStep = (k, fix) => { const v = G.cfg[k], txt = SS_LAB[k] ? SS_LAB[k](v) : v + (SS_UNIT[k] || ''); return `<div class="mstep"><button class="sbtn press" data-ssc="${k}" data-d="-1" aria-label="Menos">−</button><b>${fix ? txt : `<button class="ss-stn" data-ssn="${k}" aria-label="Digitar o valor">${txt}</button>`}</b><button class="sbtn press" data-ssc="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
 const ssTg = k => tg(`data-sst="${k}"`, G.cfg[k]);
 const ssSec = (t, html) => `<div class="mgt">${t}</div><div class="mgroup">${html}</div>`;
+/* adversário que marca: quem é, conforme o formato, e como é escolhido */
+function ssOppBox(){
+  const c = G.cfg;
+  if (c.fmt === 'solo' && c.sgive === 'all') return ssDesc('Com todos dando a dica, não sobra adversário: quem marca é o celular do anfitrião. Para ter um, troque “Quem dá a dica”.');
+  return ssDesc(`${{teams:'Alguém de outra equipe', rr:'Alguém de fora da dupla', solo:'Alguém que não adivinha nem dá a dica'}[c.fmt]} vê a senha e marca no próprio celular. Não ganha pontos por isso.`)
+    + ssRow('Qual adversário', ssSeg('opp', [['rot', 'Rodízio'], ['rand', 'Sorteio']], c.opp), 1)
+    + ssDesc(c.opp === 'rand' ? 'Um sorteio novo a cada vez: a mesma pessoa pode sair de novo.' : 'A cada vez marca quem marcou menos até ali, para todos marcarem quase o mesmo tanto.');
+}
 function ssRolesBox(){
   const c = G.cfg, lr = c.mode === 'lr', room = c.room === 'on', tvw = lr || c.where === 'tv', R = [];
   const r = (col, ic, b, t) => R.push(`<div class="ss-role" style="--rc:${col}"><i>${ssI(ic, 2)}</i><div><b>${b}</b><span>${t}</span></div></div>`);
   r('#5aa9ff', 'tv', 'Telão (se tiver)', lr ? 'Mostra a senha da vez e a lista. No fim, o que foi acertado, pulado e o que não deu tempo.' : tvw ? 'Mostra a senha em tamanho grande e o que já saiu.' : 'Mostra a mesma carta da testa e o que já saiu, para a mesa acompanhar.');
   if (tvw) r('#ffad2a', 'user', 'Quem adivinha', room ? 'Senta de costas para a TV. O celular dele só mostra o tempo e os acertos; a senha nunca aparece.' : 'Senta de costas para a TV e não segura nada.');
-  else r('#ffad2a', 'user', 'Quem adivinha', 'Segura o celular da vez na testa e marca com gestos.');
-  const ctl = c.who === 'opp' ? 'Um adversário sorteado a cada vez' : tvw ? 'Quem dá a dica' : null;
+  else r('#ffad2a', 'user', 'Quem adivinha', c.who === 'opp' ? 'Segura o celular da vez na testa. Quem marca é o adversário.' : 'Segura o celular da vez na testa e marca com gestos.');
+  const ctl = c.who === 'opp' ? 'Um adversário a cada vez' : tvw ? 'Quem dá a dica' : null;
   if (ctl) r('#3ddc84', 'hand', ctl, `Usa o ${room && c.who === 'opp' ? 'próprio celular' : 'celular da vez'} como controle: vê a senha${lr ? ' e a lista' : ''} e toca em Acertou, Pular ou Anular. Pode desfazer o último toque.`);
   if (!room) r('#b993ff', 'phone', 'Só este celular', tvw ? 'Passa de mão em mão: a cada vez fica com quem dá a dica.' : 'Passa de mão em mão: a cada vez vai para a testa de quem adivinha.');
   else { const dv = {host:'o do anfitrião', player: tvw ? 'o de quem dá a dica' : 'o de quem adivinha', pick:'o que o anfitrião escolher antes de cada vez'}[c.dev];
-    if (c.who !== 'opp') r('#b993ff', 'phone', 'Celular da vez', `É ${dv}. Quem joga sem celular usa o do anfitrião.`);
+    if (c.who !== 'opp' || !tvw) r('#b993ff', 'phone', 'Celular da vez', `É ${dv}. Quem joga sem celular usa o do anfitrião.`);
     r('#8a867f', 'users', 'Celulares do resto da mesa', c.others === 'all' ? 'Acompanham a senha, o tempo e o placar ao vivo. Escrevem o saco preto, votam e mandam encomendas.' : 'Ficam numa tela de espera. Só acendem para o saco preto, as votações e as encomendas.');
     r('#ff8fb1', 'host', 'Anfitrião', 'Em qualquer celular dele: encerrar a vez, corrigir pontos e pular a vez.'); }
   return `<div class="ss-roleh">O que cada um faz</div><div class="ss-rolel">${R.join('')}</div>`;
@@ -11890,8 +12800,8 @@ function ssSetupHTML(){
       + ssRow('Carta', ssSeg('look', [['pile', 'Pilha de cartas'], ['plate', 'Letreiro']], c.look), 1) + ssDesc(c.look === 'pile' ? 'Cartas de papel com a categoria na faixa. Acertou: voa para o placar. Pular: volta para o fundo. Anular: leva o carimbo e despenca.' : 'Placa de letreiro com lâmpadas na borda. Acertou: gira para cima. Pular: gira de lado. Anular: a placa cai e outra desce.'))
       + ssRow(lr ? 'Carta' : 'Carta e letreiro', '<button class="nbtn press" data-ss="lk">Ajustar</button>', 0, ssLkSum(c))
       + ssRow('Celulares', ssSeg('room', [['off', 'Só este'], ['on', 'Sala com celulares']], c.room), 1)
-      + (c.room === 'on' ? ssRow('Celular da vez', ssSeg('dev', [['host', 'Anfitrião'], ['player', 'De quem joga'], ['pick', 'Escolhido']], c.dev), 1, 'o que mostra a senha e marca')
-        + ssRow('Quem marca', ssSeg('who', [['self', c.where === 'tv' || lr ? 'Quem dá a dica' : 'Quem adivinha'], ['opp', 'Adversário']], c.who), 1)
+      + (c.room === 'on' ? ssRow('Quem marca', ssSeg('who', [['self', c.where === 'tv' || lr ? 'Quem dá a dica' : 'Quem adivinha'], ['opp', 'Adversário']], c.who), 1) + (c.who === 'opp' ? ssOppBox() : '')
+        + (c.who === 'opp' && !ssHead() ? '' : ssRow('Celular da vez', ssSeg('dev', [['host', 'Anfitrião'], ['player', 'De quem joga'], ['pick', 'Escolhido']], c.dev), 1, c.who === 'opp' ? 'o que mostra a carta' : 'o que mostra a senha e marca'))
         + ssRow('Celulares da mesa', ssSeg('others', [['all', 'Acompanham tudo'], ['need', 'Só o preciso']], c.others), 1) : '')
       + ssRolesBox())}
     ${ssSec('Formato', ssRow('Como a mesa joga', ssSeg('fmt', [['teams', 'Equipes'], ['rr', 'Todos com todos'], ['solo', 'Cada um por si']], c.fmt), 1)
@@ -11913,7 +12823,7 @@ function ssSetupHTML(){
       + (c.gest === 'tilt' ? ssRow('Sensibilidade', ssStep('sens'), 0, 'quanto inclinar para marcar') + ssRow('Toques valem junto', ssTg('tiltTaps')) : '') + ssRow('Vibrar', ssTg('vib'))) : ''}
     ${lr ? '' : ssSec('Rodadas', ssRow('Regras diferentes por rodada', ssTg('rounds'), 0, 'fala livre, uma palavra, mímica')
       + (c.rounds ? `<div class="ss-rolel">${SS_RULE.map(([n, ic, t], i) => `<div class="ss-role" style="--rc:#3ddc84"><i>${ssI(ic, 2)}</i><div><b>Rodada ${i + 1}: ${n}</b><span>${t}</span></div></div>`).join('')}</div>`
-        + ssRow('Mesmas cartas nas três', ssTg('rSame'), 0, 'quem lembra das dicas leva vantagem') + (c.rSame ? ssDesc('A rodada acaba quando as cartas da partida acabam; aí todas voltam para a próxima rodada.') : '') : ''))}
+        + ssRow('Mesmas cartas nas três', ssTg('rSame'), 0, 'quem lembra das dicas leva vantagem') + (c.rSame ? (c.src.some(x => x !== 'bag') ? ssRow('Cartas da partida', ssStep('rCards'), 0, bag ? 'as do saco e o resto do banco' : 'sorteadas do banco') : '') + ssDesc('A rodada acaba quando as cartas da partida acabam; aí todas voltam para a próxima rodada.') : '') : ''))}
     ${ssSec('Senhas', `<div class="mrow col"><span>Dificuldade</span><div class="ss-chips">${[[1, 'Fáceis', '#3ddc84'], [2, 'Normais', '#ffad2a'], [3, 'Difíceis', '#ff5d6c']].map(([v, n, col]) => `<button class="ss-chip press" data-ss="chip" data-k="diff" data-v="${v}" aria-pressed="${c.diff.includes(v)}" style="--cc:${col}"><i></i>${n}</button>`).join('')}</div></div>`
       + `<div class="mrow col"><span>Tipo de senha</span><div class="ss-chips">${SS_TIPO.map(([v, n]) => `<button class="ss-chip press" data-ss="chip" data-k="tipo" data-v="${v}" aria-pressed="${(c.tipo || SS_DEF.tipo).includes(v)}"><i></i>${n}</button>`).join('')}</div></div>`
       + ssDesc(SS_TIPO.map(([, n, ex]) => `${n}: “${ex}”`).join('. ') + '.')
@@ -11924,7 +12834,7 @@ function ssSetupHTML(){
       + ssRow('Guardadas até agora', `<span class="ss-bnr"><b class="ss-num">${ssSack().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="sack">Ver</button></span>`) + ssDesc((c.bagN ? 'O que a mesa escreve fica guardado neste aparelho.' : 'Ninguém escreve: o saco recebe as guardadas e a partida começa.') + (bagOnly ? '' : ' As senhas saem espalhadas pela partida, no meio das outras fontes.')) + (!c.bagN ? '' : ssRow('O saco fecha', ssSeg('bagEnd', [['all', 'Todos prontos'], ['t', 'Por tempo'], ['h', 'Anfitrião']], c.bagEnd), 1)
       + ssDesc({all:'Fecha sozinho quando todos escreveram as suas.', t:'Fecha quando o tempo acabar, com o que tiver entrado.', h:'Fecha quando o anfitrião tocar em Fechar o saco.'}[c.bagEnd]) + (c.bagEnd === 't' ? ssRow('Tempo para escrever', ssStep('bagT')) : ''))
       + ssRow('Senhas iguais', ssSeg('bagDup', [['join', 'Juntar numa só'], ['keep', 'Deixar repetir']], c.bagDup), 1) + ssDesc(c.bagDup === 'join' ? 'Duas pessoas mandaram a mesma: vira uma carta só, e as duas contam como escritas.' : 'Cada uma vira uma carta; a senha pode sair duas vezes.')
-      + (bagOnly ? ssRow('Se o saco esvaziar', ssSeg('bagEmpty', [['fill', 'Completa com o banco'], ['end', 'Acaba a rodada']], c.bagEmpty), 1) : '')
+      + (bagOnly ? ssRow('Se o saco esvaziar', ssSeg('bagEmpty', [['fill', 'Completa com o banco'], ['end', 'Acaba a partida']], c.bagEmpty), 1) : '')
       + ssRow('Contestar senha injusta', ssSeg('judge', [['vote', 'Mesa vota'], ['host', 'Anfitrião'], ['no', 'Não']], c.judge), 1)
       + ssDesc({vote:'No fim da vez, qualquer um pode contestar uma senha do saco que não foi acertada. A mesa vota em 10 s; quem escreveu não vota.', host:'No fim da vez, o anfitrião decide se a senha contestada vale.', no:'Toda senha do saco vale.'}[c.judge])
       + (c.judge !== 'no' ? ssRow('Quem escreveu a derrubada perde', ssStep('bagPen')) : '')) : ''}
@@ -11933,7 +12843,7 @@ function ssSetupHTML(){
         + ssRow('Onde entram', ssSeg('encWhere', [['first', 'No começo'], ['mix', 'Misturadas']], c.encWhere), 1) + ssDesc(c.encWhere === 'first' ? 'Todas abrem a vez de quem recebe.' : 'A primeira abre a vez; as outras entram a cada 2 ou 3 cartas.')
         + ssRow('Pular encomenda', ssSeg('encSkip', [['no', 'Não pode'], ['yes', 'Pode']], c.encSkip), 1) + ssDesc(c.encSkip === 'no' ? 'Quem recebe tem que acertar ou anular; o tempo continua correndo.' : 'Pulada conta como perdida e não volta.')
         + ssRow('Encomenda acertada vale', ssStep('encPts')) + ssRow('Perdida dá a quem mandou', ssStep('encLost'), 0, 'pulada, anulada ou sem tempo') : ''))}
-    ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep')) + (c.norep ? ssRow('Já saíram neste aparelho', `<b class="ss-num">${used.toLocaleString('pt-BR')}</b>`) + `<div class="mrow ss-btns"><button class="nbtn press" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></div>` : ''))}
+    ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep')) + (c.norep ? ssRow('Já saíram neste aparelho', `<span class="ss-bnr"><b class="ss-num">${used.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></span>`) : ''))}
     ${ssSec('Senhas banidas', ssRow('A mesa também pode banir', ssTg('banM'), 0, 'O anfitrião sempre pode') + ssRow('Banidas até agora', `<span class="ss-bnr"><b class="ss-num">${ssBans().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="bans">Gerenciar</button></span>`))}
     ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick')))}
     <div class="ss-est"><span>${est[0]}</span><b>${est[1]}</b></div>
@@ -12223,12 +13133,13 @@ function ssEncInfo(tn){ const n = tn.q.filter(x => x.s === 'enc').length; if (!n
   return `<div class="ss-axenc"><span class="ss-axgift">${ssI('gift', 2.2)}</span><span><b>Encomenda da ${esc(ssKName(from))}</b><small>${ssPl2(n, 'senha', 'senhas')}, ${where} · acertou: +${c.encPts}${c.encSkip === 'yes' ? '' : ' · não dá para pular'}</small></span></div>`; }
 function ssPrepHTML(){
   const tn = G.tn, c = G.cfg, host = NET.role === 'host', me = myId(), mine = tn.dev === me || tn.g.includes(me) || tn.d.includes(me) || host, rule = tn.rule >= 0 ? SS_RULE[tn.rule] : null;
-  const devs = c.room === 'on' && c.dev === 'pick' && host ? [me].concat(ssPl().filter(id => ssHasDev(id) && id !== me)) : [];
-  return `${mHead(ssTurnTitle(tn), `rodada ${G.round}${tn.lr ? ` · lista de ${tn.q.length}` : ''}`)}<div class="mb ss-prepm"><div class="ss-ax">
+  const opp = c.who === 'opp' && c.room === 'on' && ssOpps(tn).includes(tn.dev), cd = ssCd(tn), devs = c.room === 'on' && c.dev === 'pick' && host && (!opp || tn.cd) ? [me].concat(ssPl().filter(id => ssHasDev(id) && id !== me)).filter(id => id !== (tn.cd && tn.dev)) : [];
+  return `${mHead(ssTurnTitle(tn), `rodada ${ssRdN()}${tn.lr ? ` · lista de ${tn.q.length}` : ''}`)}<div class="mb ss-prepm"><div class="ss-ax">
     ${ssCnHTML(tn)}
     ${rule ? `<div class="ss-axrule"><i>${ssI(rule[1], 2.2)}</i><span><b>Rodada ${tn.rule + 1}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn)}
-    ${devs.length > 1 ? `<div class="ss-for"><span>Qual celular mostra a senha</span><div>${devs.map(id => `<button class="ss-forb press" data-ss="dev" data-id="${esc(id)}" aria-pressed="${tn.dev === id}">${avChip(id)}<b>${id === me ? 'Este' : ssNm(id)}</b></button>`).join('')}</div></div>`
-      : c.room === 'on' ? `<p class="ss-axdev">${ssI('phone', 2)}<span class="ss-axdevt">${tn.dev === me ? 'A senha vai aparecer <b>neste celular</b>.' : `A senha vai aparecer no celular de <b>${ssNm(tn.dev)}</b>.`}</span></p>` : ''}
+    <div class="ss-axdv" data-r="dv">${devs.length > 1 ? `<div class="ss-for"><span>Qual celular mostra a senha</span><div>${devs.map(id => `<button class="ss-forb press" data-ss="dev" data-id="${esc(id)}" aria-pressed="${cd === id}">${avChip(id)}<b>${id === me ? 'Este' : ssNm(id)}</b></button>`).join('')}</div></div>`
+      : c.room === 'on' && (!opp || tn.cd) ? `<p class="ss-axdev">${ssI('phone', 2)}<span class="ss-axdevt">${cd === me ? 'A senha vai aparecer <b>neste celular</b>.' : `A senha vai aparecer no celular de <b>${ssNm(cd)}</b>.`}</span></p>` : ''}
+    ${opp ? `<p class="ss-axdev">${ssI('hand', 2)}<span class="ss-axdevt">${tn.dev === me ? 'Desta vez <b>você marca</b>, neste celular.' : `Quem marca é o adversário: <b>${ssNm(tn.dev)}</b>.`}</span></p>` : ''}</div>
     </div></div><div class="mf">${host ? `<button class="nbtn press" data-ss="skipturn">Pular esta vez</button>` : ''}${mine ? `<button class="nbtn pri press" data-ss="ready">Estamos prontos</button>` : `<span class="mwait">Esperando a dupla da vez</span>`}</div>`;
 }
 
@@ -12433,14 +13344,14 @@ function ssPastHTML(){
 }
 function ssScoreHTML(){
   const host = NET.role === 'host', c = G.cfg, end = G.scoreEnd, R = ssRank(), rule = ssRuleIdx();
-  const goalTxt = c.endm === 'turns' ? `rodada ${G.round} de ${ssPassesMax()}` : `meta: ${c.goal} pontos`;
+  const goalTxt = ssSame() ? `rodada ${ssRdN()} de 3` : c.endm === 'turns' ? `rodada ${G.round} de ${ssPassesMax()}` : `meta: ${c.goal} pontos`;
   return `${mHead('Placar', goalTxt)}<div class="mb ss-scm">
-    ${end ? `<div class="mstate"><b>${R[0] && R[0].p >= c.goal && c.endm !== 'turns' ? `${esc(ssKName(R[0].k))} chegou à meta!` : 'Última rodada concluída'}</b><span>Hora de ver quem ganhou.</span></div>` : ''}
+    ${end ? `<div class="mstate"><b>${R[0] && R[0].p >= c.goal && c.endm !== 'turns' ? `${esc(ssKName(R[0].k))} chegou à meta!` : G.dry ? 'O saco esvaziou' : 'Última rodada concluída'}</b><span>Hora de ver quem ganhou.</span></div>` : ''}
     ${ssBoardHTML(host)}
     ${host ? ssDesc('Toque numa vez, abaixo, para corrigir uma senha. Os botões − e + mudam só o total.') : ''}
     ${ssPastHTML()}
-    ${c.rounds && !end ? `<div class="ss-axrule"><i>${ssI(SS_RULE[Math.min(2, c.rSame && !SSD.deck.length && NET.role === 'host' ? (G.rd || 0) + 1 : rule)][1], 2.2)}</i><span><b>Rodada com regra: ${SS_RULE[Math.min(2, rule)][0]}</b><small>${SS_RULE[Math.min(2, rule)][2]}</small></span></div>` : ''}
-    </div><div class="mf">${host ? `<button class="nbtn press" data-ss="endnow">Encerrar partida</button><button class="nbtn pri press" data-ss="scorego">${end ? 'Ver o resultado' : 'Próxima rodada'}</button>` : `<span class="mwait">${end ? 'O resultado vem aí' : 'O anfitrião segue'}</span>`}</div>`;
+    ${c.rounds && !end && SS_RULE[G.nr] ? `<div class="ss-axrule"><i>${ssI(SS_RULE[G.nr][1], 2.2)}</i><span><b>${G.nr === rule ? 'Continua' : 'Agora muda'}: ${SS_RULE[G.nr][0]}</b><small>${SS_RULE[G.nr][2]}</small></span></div>` : ''}
+    </div><div class="mf">${host ? `<button class="nbtn press" data-ss="endnow">Encerrar partida</button><button class="nbtn pri press" data-ss="scorego">${end ? 'Ver o resultado' : ssSame() && G.nr === (G.rd || 0) ? 'Continuar' : 'Próxima rodada'}</button>` : `<span class="mwait">${end ? 'O resultado vem aí' : 'O anfitrião segue'}</span>`}</div>`;
 }
 
 /* ---------- a encomenda chega: o presente sai de quem mandou e cai em quem vai jogar ---------- */
@@ -12551,7 +13462,7 @@ function ssClick(e){
   if (a === 'drawskip'){ act({t:'ssDrawSkip'}); return true; }
   if (a === 'teamsok'){ act({t:'ssTeamsOk'}); return true; }
   if (a === 'dev'){ act({t:'ssDev', id: d.id}); return true; }
-  if (a === 'ready'){ if (G.tn && G.tn.dev === myId() && c.mode === 'nt' && c.where === 'head'){ ssFull(true); if (c.gest === 'tilt') ssTiltStart(); } act({t:'ssReady'}); return true; }
+  if (a === 'ready'){ if (G.tn && ssCd(G.tn) === myId() && ssHead()){ ssFull(true); if (c.gest === 'tilt' && G.tn.dev === myId()) ssTiltStart(); } act({t:'ssReady'}); return true; }
   if (a === 'skipturn'){ confirmBox({title:'Pular esta vez?', text:'A vez passa sem pontos e as cartas voltam ao baralho.', ok:'Pular a vez', no:'Voltar', onOk: () => act({t:'ssSkipTurn'})}); return true; }
   if (a === 'fix'){ act({t:'ssFix', i: +d.i, r: d.r, h: +d.h}); return true; }
   if (a === 'banmode'){ MV.ssBan = !MV.ssBan; MV.lastHtml = ''; renderMode(); if (MV.ssBan) modeEl.querySelectorAll('.ss-bnb').forEach((b, i) => b.animate([{transform:'scale(0)'}, {transform:'scale(1.15)', offset:.6}, {transform:'none'}], {duration:300, delay: i * 30, fill:'backwards'})); return true; }
@@ -12667,18 +13578,18 @@ function tvSenhaScene(){
   }
   if (ph === 'teams') return {k:'ssteams' + G.gid, t:'Equipes', s: G.draw.st === 'run' ? 'sorteando…' : G.draw.st === 'hand' ? 'o anfitrião monta à mão' : G.draw.st === 'done' ? 'prontas' : 'o sorteio vem aí', strip:false, cls:'sc-ss', h:`<div class="ss-tvdraw" data-k="dr" data-keep></div>`};
   if (ph === 'prep' && tn){ const rule = tn.rule >= 0 ? SS_RULE[tn.rule] : null;
-    return {k:'ssprep' + tn.id, t: ssTurnTitle(tn), s:`rodada ${G.round} · ${sub}`, strip:false, cls:'sc-ss', snd:'whoosh', h:`<div class="ss-tvcn" data-k="cn">${ssCnHTML(tn)}</div>
+    return {k:'ssprep' + tn.id, t: ssTurnTitle(tn), s:`rodada ${ssRdN()} · ${sub}`, strip:false, cls:'sc-ss', snd:'whoosh', h:`<div class="ss-tvcn" data-k="cn">${ssCnHTML(tn)}</div>
       ${rule ? `<div class="ss-axrule ss-tvrule" data-k="rl"><i>${ssI(rule[1], 2.2)}</i><span><b>Rodada ${tn.rule + 1}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn) ? `<div class="ss-tvenc" data-k="enc">${ssEncInfo(tn)}</div>` : ''}
       <p class="ss-tvhint" data-k="hint">Quando estiverem prontos, toquem em <b>Estamos prontos</b> no celular</p>`};
   }
-  if (ph === 'play' && tn) return {k:'ssplay' + tn.id, t: ssTurnTitle(tn), s:`rodada ${G.round} · ${sub}`, strip:false, cls:'sc-ss', h: ssTvBoxHTML(tn)};
+  if (ph === 'play' && tn) return {k:'ssplay' + tn.id, t: ssTurnTitle(tn), s:`rodada ${ssRdN()} · ${sub}`, strip:false, cls:'sc-ss', h: ssTvBoxHTML(tn)};
   if (ph === 'vez' && G.vz){ const h = G.hist[G.vz.h], vt = G.vz.vote;
     if (vt) return {k:'sscv' + ssCvKey(), t:'Contestação', s: vt.host ? 'o anfitrião decide' : 'a mesa vota no celular', strip:false, cls:'sc-ss', h:`<div class="ss-cvtv" data-k="cv" data-keep data-box></div>`};
     const rows = h.cards.map((e, i) => `<div class="ss-tvw ${e.r} ${e.x ? 'x' : ''}" data-k="w${i}" style="--i:${i}"><i>${e.r === 'm' ? ssI('clock', 2.4) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 2.6)}</i><b>${esc(e.w)}</b>${e.s === 'bag' ? `<small>${ssI('bag', 2.2)}saco</small>` : e.s === 'enc' ? `<small>${ssI('gift', 2.2)}encomenda</small>` : ''}${e.judged ? `<em class="${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</em>` : ssCanBan(e) && G.ban && (G.ban[normT(e.w)] || {}).q ? '<em class="no">banida</em>' : ''}</div>`).join('');
     return {k:'ssvez' + G.vz.h, t:'Fim da vez', s: ssTurnTitle({k: h.k}), cls:'sc-ss', h:`${ssTlHTML(h)}
       <div class="ss-tvws" data-k="ws" data-list>${rows || '<p class="ss-tvhint">Nenhuma carta marcada</p>'}</div>`};
   }
-  if (ph === 'score') return {k:'ssscore' + G.round, t: G.scoreEnd ? 'Placar final' : `Placar da rodada ${G.round}`, s:'Super Senha', strip:false, cls:'sc-ss', snd:'rank', h:`<div class="ss-tvsc" data-k="b">${ssBoardHTML(false)}</div>`};
+  if (ph === 'score') return {k:'ssscore' + G.round, t: G.scoreEnd ? 'Placar final' : `Placar da rodada ${ssRdN()}`, s:'Super Senha', strip:false, cls:'sc-ss', snd:'rank', h:`<div class="ss-tvsc" data-k="b">${ssBoardHTML(false)}</div>`};
   if (ph === 'enc' && G.encW){ const e = G.encW;
     return {k:'ssenc' + G.round, t:'Encomenda', s:`da ${esc(ssKName(e.from))} para a ${esc(ssKName(e.to))}`, cls:'sc-ss', h:`<div class="ss-tvencw" data-k="e"><span class="ss-encg">${ssI('gift', 2)}</span><b>A ${esc(ssKName(e.from))} prepara senhas difíceis para a ${esc(ssKName(e.to))}</b>
       <div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div></div>`};
@@ -12690,7 +13601,7 @@ function tvSenhaScene(){
 /* ---------- placar na folha da sala ---------- */
 function ssTabHTML(){
   if (!G || G.mode !== 'senha' || G.phase === 'setup' || G.phase === 'bag') return '';
-  return `<div class="sec"><div class="sec-t">Super Senha · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${G.round}`}</div>${ssBoardHTML(false)}</div>`;
+  return `<div class="sec"><div class="sec-t">Super Senha · ${G.phase === 'end' ? 'fim de jogo' : `rodada ${ssRdN()}`}</div>${ssBoardHTML(false)}</div>`;
 }
 
 /* ---------- jogadores de mentira ---------- */
@@ -12701,7 +13612,7 @@ function ssBotThink(b, g){
   const ga = a => botSend(b, {k:'ga', a});
   if (g.phase === 'bag' && !g.bagShut && g.pl.includes(me)){ const have = (g.bag[me] || []).length; if (b.ssBag === g.gid) return; b.ssBag = g.gid;
     ssShuffle(SS_BOTW.slice()).slice(0, g.cfg.bagN - have).forEach((w, i) => botLater(b, brnd(700, 2200) + i * 900, () => ga({t:'ssBagAdd', w}))); return; }
-  if (g.phase === 'prep' && tn && (tn.g.includes(me) || tn.d.includes(me)) && tn.dev === me) botLater(b, brnd(1400, 2600), () => { if (G && G.tn && G.tn.id === tn.id && G.tn.st === 'prep') ga({t:'ssReady'}); });
+  if (g.phase === 'prep' && tn && (tn.g.includes(me) || tn.d.includes(me)) && ssCd(tn) === me) botLater(b, brnd(1400, 2600), () => { if (G && G.tn && G.tn.id === tn.id && G.tn.st === 'prep') ga({t:'ssReady'}); });
   if (g.phase === 'play' && tn && tn.dev === me && tn.st === 'go' && b.ssTn !== tn.id){ b.ssTn = tn.id; let log = '', v = 0;
     const step = () => { if (!G || !G.tn || G.tn.id !== tn.id || G.tn.st !== 'go'){ return; } const r = Math.random(), m = r < .62 ? 'o' : r < .9 ? 's' : 'f';
       const vw = ssView(G.tn, log); if (!vw.out && (m !== 's' || ssSkipsLeft(vw) > 0) && !(m === 's' && G.tn.q[vw.Q[0]] && G.tn.q[vw.Q[0]].s === 'enc')){ log += m; ga({t:'ssLog', id: tn.id, log, v: ++v}); }
@@ -12733,7 +13644,7 @@ async function ssLab(what, W){
   if (what === 'ssend'){
     for (let i = 0; i < 3 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = 'oosoofo'.slice(0, 3 + i * 2); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); }
     ssFinish(); gPush(); labUp(); return; }
-  const tn = G.tn; if (!tn) return; tn.dev = myId();
+  const tn = G.tn; if (!tn) return; tn.dev = myId(); tn.cd = '';
   if (what === 'ssgive'){   // antessala com a pessoa dando a dica
     const me = myId(), t = G.teams[ssTeamOf(me)], o = t.m.find(id => id !== me), sp = G.sched[G.si]; tn.k = sp.k = ssKeyOf(me); tn.g = sp.g = [o]; tn.d = sp.d = [me]; gPush(); labUp(); return; }
   if (what === 'ssplus' || what === 'ssless' || what === 'ssforce'){   // no meio da vez, com 20 s já gastos; as marcas são as do próprio controle
@@ -12831,14 +13742,17 @@ function numBox(o){
     if (inp.value === '' || !isFinite(n)){ inp.focus(); return; }
     close(); o.onOk(Math.max(o.min, Math.min(o.max, n))); });
 }
-const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Conexões', rabisco:'Rabisco Sem Fio', senha:'Super Senha'};
+const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Junta 5', rabisco:'Rabisco Sem Fio', senha:'Super Senha'};
 function gameClick(t){
   const d = t.dataset;
   if (d.sc){ setScore(d.sc, +d.d); return true; }
   if (d.fadj){ act({t:'fishAdj', id: d.fadj, d: +d.d}); return true; }
   if (d.mode && (t.classList.contains('gcard') || t.classList.contains('gc-free'))){
     if (NET.role !== 'host') return true;
-    if (d.mode === 'free'){ if (G) endMode(); closeSheet(); return true; }
+    if (d.mode === 'free'){
+      if (G && G.phase !== 'setup' && G.phase !== 'end') confirmBox({title:'Encerrar o jogo?', text:`A partida de ${MODE_NM[G.mode]} acaba aqui e todos voltam para a lousa.`, ok:'Encerrar', no:'Voltar', warn:true, onOk: () => { endMode(); closeSheet(); }});
+      else { if (G) endMode(); closeSheet(); }
+      return true; }
     if (G && G.mode === d.mode){ modeMin = false; closeSheet(); return true; }
     // com uma partida em andamento, trocar de jogo pede um segundo toque
     if (G && G.phase !== 'setup'){ const k = d.mode;
@@ -12856,7 +13770,7 @@ function gameClick(t){
   if (d.gal){ const g = galList().find(x => x.id === d.gal); if (g) openViewer(g); return true; }
   const a = d.g; if (!a) return false;
   if (a === 'tminus' || a === 'tplus') stepTimer(a === 'tplus' ? 1 : -1);
-  else if (a === 'startT') startTimer(S.g.timerDur * 1000);
+  else if (a === 'startT'){ if (!G || !RD_OWN[G.mode]) startTimer(S.g.timerDur * 1000); }
   else if (a === 'stopT') stopTimer();
   else if ((a === 'zero' || a === 'zeroNet') && zeroArm < Date.now()){ zeroArm = Date.now() + 3500; syncSheet(); setTimeout(() => { if (zeroArm && zeroArm <= Date.now() + 50){ zeroArm = 0; syncSheet(); } }, 3600); }
   else if (a === 'zero'){ zeroArm = 0; S.profiles.forEach(q => q.score = 0); save(); syncSheet(); renderScoreTag(); }
@@ -13175,6 +14089,7 @@ function botThink(b){
     if (Math.random() < .25) botLater(b, brnd(3500, 6000), () => botSend(b, {k:'st', s:'erasing'}));
     if (!NET.secret) botLater(b, brnd(4000, 7000), () => botSend(b, {k:'snap', d: botSnap(b)}));
     botLater(b, brnd(6000, 9000), () => botSend(b, {k:'st', s:'idle'}));
+    if (!revTogether()) botLater(b, brnd(9500, 15000), () => { if (NET.phase === 'writing') botSend(b, {k:'st', s:'show'}); });
     if (revTogether()) botLater(b, brnd(5000, 16000), () => { if (NET.phase === 'writing') botSend(b, {k:'ready', v:true}); });
     return;
   }
@@ -13229,7 +14144,8 @@ function kbWatch(){
 let vvRaf = 0, vvLast = '';
 function fitVV(){ if (vvRaf) return; vvRaf = requestAnimationFrame(() => { vvRaf = 0; fitVVNow(); }); }
 function fitVVNow(){
-  kbWatch(); const full = fullH(); if (!vv || presenting) return;
+  kbWatch(); const full = fullH(); if (!vv || presenting || TPC.hold(fitVV)) return;
+  const sc = STP.cov - performance.now(); if (sc > 0){ clearTimeout(STP.fit); STP.fit = setTimeout(fitVV, sc); return; } // o STOP! está cobrindo a tela
   // página ampliada (o iPhone amplia mesmo com o zoom desligado) não é teclado: a conta desfaz a ampliação
   const z = vv.scale || 1, zoom = z > 1.02;
   let h = Math.round(vv.height * z), t = zoom ? 0 : Math.round(vv.offsetTop);
@@ -13343,5 +14259,5 @@ if (!TV.on){
 // gancho só para testes automatizados no arquivo local
 if (location.protocol === 'file:') window.__ev = src => eval(src);
 // no site (https), guarda o app para abrir sem internet
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(() => {});
+if (!TV.pv && 'serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(() => {});
 })();

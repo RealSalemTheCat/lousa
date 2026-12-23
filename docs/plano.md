@@ -274,6 +274,11 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de senhas simples, compostas e expressões na partida. O modo passou a dizer “senha”, e não “palavra”, em todos os textos (pedido do dono). A fonte "Dicionário",
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
+12. **Feito, falta conferir no aparelho.** Carta na Testa: o placar às vezes ficava na horizontal quando a vez acabava (relato do dono).
+    Agora a tela fica em pé assim que a vez acaba, mesmo com o celular de lado ou na mesa. `tests/ss-fim.js` confere (DEITADO).
+13. **Feito (v184), falta conferir no aparelho.** Quem marca = Adversário: rodízio (de fábrica) ou sorteio, com a explicação de quem é o adversário em cada formato logo abaixo da opção. Na testa, a carta fica num celular e o controle no do adversário (antes o do adversário virava a carta). Na antessala, tocar em outro celular em “Escolhido” agora muda a tela na hora.
+14. **Feito (v184), falta conferir no aparelho.** Seletores com texto quase estourando, no app inteiro, e o botão Zerar em duas linhas; `tests/apertado.js` acusa se voltar.
+15. **Feito (v184), falta conferir no aparelho.** Busca de defeitos que quebram a partida (pedido do dono), com `tests/ss-sorte.js`: três rodadas com o banco do app não acabavam (agora “Cartas da partida”, 30 de fábrica); a vez abria com a senha que ficou à mostra na anterior; saco sem reposição gerava vezes vazias; encomenda e rodadas ficavam ligadas ao trocar para a Rajada; pular a vez perdia a encomenda; “Juntar numa só” não juntava senhas iguais; quem marca caía e ninguém assumia; quem saía prendia o saco; o anfitrião recarregar no fim da vez ou no sorteio prendia a partida; senha derrubada voltava na rodada seguinte.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
@@ -316,7 +321,65 @@ cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar �
 mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
 em todos os jogos. Teste: `tests/con-repetida.js`.
 
-## 12. Jogo novo: impostor (visual, votação e sons escolhidos; espera o ok do mockup revisado)
+## 12. Telão no Chromecast: desempenho e prévia (dez/2026)
+
+Relato: TV e Chromecast fracos travam, e a prévia no celular não mostra o que está na TV. Escolha do dono: modo leve e prévia real.
+O celular desenhar e mandar vídeo ficou de fora (funcionou num teste em computador, mas só no Chrome 157 ou mais novo e com o app aberto na tela).
+1. **Feito na v179.** Modo Desempenho (painel do Telão, desligado de fábrica) e quadros por segundo da TV no painel. Falta o dono comparar no aparelho,
+   com o modo ligado e desligado.
+2. **Feito na v179, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
+   Junto foi corrigido um defeito que já estava no site: os botões − / + da margem e do tamanho não respondiam desde a troca de nomes da Adedonha.
+3. **Publicado na v183, falta conferir no aparelho.** Teste do dono (Chromecast de 2ª ou 3ª geração, Chromium 90, 1280×720): de 2 para 11 a 13 quadros por segundo com o
+   Junto: o som da TV obedece ao painel (antes voltava a cada som novo, mesmo desligado); "Só nos celulares" agora cala a TV inteira, não só o sorteio.
+   Modo Desempenho, só na sala de espera, e as cartas do Super Senha não apareciam. O navegador do aparelho não conhece as medidas `cqw/cqh`: sumiam as cartas, os desenhos
+   da revelação do Rabisco e o avatar do Conexões ficava gigante. O app agora converte esse CSS, e o Modo Desempenho para também tudo que fica em laço.
+   Se as trocas de tela ainda engasgarem no aparelho, o próximo passo é tirar as sombras no Modo Desempenho (cerca de 20% a menos de trabalho nas trocas, medido no Chromium 90).
+
+## 13. Telão no mesmo tempo do celular (publicado na v180; falta o dono conferir na TV)
+
+Relato (dez/2026): no Segue o Fluxo a TV mostrava o resultado enquanto a mesa ainda olhava ou discutia as respostas nos celulares.
+Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só seguem quando cada um sai da apresentação.
+
+1. **Feito.** A TV fica nas respostas até o anfitrião voltar para o jogo, e a correnteza começa junto com a do celular dele.
+2. **Feito.** Com "Anfitrião vira", a TV mostrava as respostas antes de ele revelar (também na lousa sem jogo). Agora mostra cartas viradas.
+3. **Feito.** Placar de rodada da Adedonha, do Segue o Fluxo e do Conexões entrava na TV já com pontos e ordem finais. Agora conta e troca de lugar
+   no mesmo tempo do celular. O "+1" dos cartões do Fluxo só aparece quando o peixe cai.
+4. **Feito.** "Direto" com "Virar carta": a carta não virava sozinha nos celulares; agora vira.
+5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
+6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
+   O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
+
+## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
+
+Mockup aprovado: `mockups/tempo-telas.html`.
+
+1. **Feito.** Janela só do tempo, sem as abas da Sala, com ajustes finos em outra página; fecha animada e volta para o jogo.
+2. **Feito.** Relógio novo em cinco estilos, com placas, contorno, onda e pavio; batida nas bordas e número grande nos 5 segundos finais; FIM em tela cheia como passagem.
+3. **Feito.** O teclado fecha e a tela muda só depois de coberta (`node tests/tempo.js`).
+4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
+5. **Feito.** Na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
+6. **Feito.** Aviso de cada minuto no lugar da pílula "Falta 1 minuto", no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
+
+## 5. Pendências antigas
+
+- Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
+  "Vezes anteriores" e "Correções desta partida".
+- Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).
+- Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
+- **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
+  app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
+
+## 12. Escolha de jogos e nomes (publicado na v182)
+
+Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma biblioteca maior, com o jogo em uso em destaque, e nomes com mais apelo.
+
+1. **Feito.** Mockup `mockups/escolha-de-jogos.html`; o dono escolheu a **estante de capas**, com cadernos do jogo na capa do Rabisco e outro fundo no Junta 5.
+2. **Feito.** Estante no app, com as artes animadas; encerrar o jogo por "Só a lousa" agora pede confirmação. `tests/vitrine.js` confere.
+3. **Feito.** Conexões virou **Junta 5**; os outros nomes ficam (decisão do dono, sabendo que "Segue o Fluxo" e "Super Senha" já são nomes de jogos à venda).
+4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
+5. Falta: capa do jogo do impostor, quando ele entrar no app.
+
+## 15. Jogo novo: Impostor (aprovado pelo dono; implementação em andamento)
 
 Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que só sabe a categoria; dicas em voz alta e votação.
 
@@ -334,12 +397,3 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
 3. Implementar a versão com o Clássico completo: preparação, carta secreta, dicas, decisão, votação, revelação, última chance, placar, Telão, bots,
    laboratório e testes. A palavra e o papel de cada um não podem ir em `G`, que chega igual a todos os aparelhos: vão só para o dono da carta.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
-
-## 5. Pendências antigas
-
-- Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
-  "Vezes anteriores" e "Correções desta partida".
-- Telão: sincronia do sorteio e do STOP da Adedonha pelo relógio do anfitrião (como o Conexões, v116).
-- Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
-- **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
-  app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
