@@ -49,3 +49,4 @@ v181 cel:*-regras*           seletores com folga em volta do texto e linhas de a
 v181 cel:base-folha-settings* seletores com folga em volta do texto
 v181 cel:base-sala-rodada*   seletores com folga em volta do texto
 v181 cel:base-mais           botões de Cores com um pouco mais de folga
+v181 cel:senha-placar*       mudam as sorteadas: a senha que ficou à mostra não abre mais a vez seguinte
