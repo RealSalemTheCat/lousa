@@ -338,7 +338,7 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
 6. Sem decisão: no Segue o Fluxo com "Cada um", a TV ainda mostra as respostas por 7 s antes do resultado, então fica atrás dos celulares.
 
-## 14. Placar final e pódio com suspense (segundo mockup pronto, espera o ok do dono)
+## 14. Placar final e pódio com suspense (mockup na terceira versão, espera o ok do dono)
 
 Relato (dez/2026): o placar da última rodada já mostra o total, então o pódio não revela nada; e o pódio de hoje começa pelo 1º lugar.
 Decidido pelo dono: a última rodada mostra só os pontos dela, com o total lacrado; e, sem limite definido, o anfitrião pode avisar que a próxima é a última.
@@ -348,6 +348,11 @@ Segunda versão, depois dos comentários do dono (gostou do show): abertura com 
 (Junta 5 = dados de conceitos, Rabisco = cadernos com lombada e desenho, Super Senha = cartas); palco em degraus no lugar do chão que parecia piscina; destaques e
 classificação num painel depois da festa (na TV, em colunas); três níveis: completa, leve e sem 3D, com a mesma linha do tempo. No Telão, o Modo Desempenho usa a sem 3D.
 
+Terceira versão, depois de novos comentários dele: a tela da última rodada vira o show (o cadeado abre, a luz dele abre o cenário e os ícones saem da lista para virar as
+fichas); "Placar final" em letreiro, sem letras nas peças (elas giram em volta e mergulham para formar as torres); nome e pontos pintados no bloco do dono de cada torre, até
+duas linhas; cores mais vivas; 24 peças diferentes por jogo; ícones e textos em resolução maior. Depois da coroação: abas Destaques e Classificação, e o resumo do jogador
+(`pvHTML`) por cima do pódio, aberto pela lista ou pelo próprio pódio. A cena não para no fim.
+
 Ao fazer:
 1. Uma função só diz se a rodada é a última (Conexões e Rabisco por rodadas, Super Senha por rodadas ou meta, Segue o Fluxo quando a rodada esvazia o cardume).
 2. Com o placar lacrado, o total some também da etiqueta do nome, da aba Placar, do resumo do jogador e da faixa do Telão. No Telão cada jogo desenha
@@ -355,6 +360,9 @@ Ao fazer:
 3. Adedonha não tem limite: propor ajuste por rodadas ou por pontos (de fábrica, sem limite) e a chave "A próxima é a última" no placar da rodada.
 4. A cerimônia (`cerHTML`, `cerRun`, `tvPodium`) segue `G.v0` pelo relógio do anfitrião, igual no celular e no Telão.
 5. O three.js vai em `vendor/`, carregado só perto do fim da partida, com versão simples para aparelho sem WebGL ou com o modo leve ligado. Medir a fluidez em celular real e na TV.
+6. Nada do fim de hoje se perde: todos os destaques de cada jogo (`awardsHTML`, até 4 ou 6), o resumo do jogador, a regra do desempate do Conexões, "Corrigir" do Segue o Fluxo,
+   o cartão de guardar senhas do Super Senha (`ssKeepHTML`) e o Rabisco sem pontos, que vai direto aos destaques, sem torres.
+7. Partida encerrada antes da hora: a mesma passagem, sem o cadeado, porque o total já estava à vista.
 
 ## 5. Pendências antigas
 
