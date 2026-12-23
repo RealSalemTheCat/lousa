@@ -2,7 +2,7 @@
 // Uso: node tests/stop-revoto.js [jogadores]   (quadros em tests/out/rv-*.png; SCH=light, CEL=320x568)
 // Falha com HERDOU (resposta antiga no campo), GIRO (sorteio sem animação),
 // JUNTAR (botão fora do lugar, sem destino ou que não junta), DESFAZ, REABRE (a votação não abre, não volta ao resumo ou não vale),
-// DEVOLVE (sair sem decidir perde o resultado), RESUMO (categoria aberta pelo placar) e LARGO (algo mais largo que a tela).
+// SUGERE (atalho das parecidas na tela errada ou dentro da carta), DEVOLVE (sair sem decidir perde o resultado), RESUMO (categoria aberta pelo placar) e LARGO (algo mais largo que a tela).
 const { launch, phone, room, wait, OUT } = require('./lib');
 (async () => {
   const n = +process.argv[2] || 5, b = await launch(), H = await phone(b, {scheme: process.env.SCH || 'dark'}), bad = []; await room(H, n - 1); await H.ev('(botThink = () => {}, 1)');
@@ -34,6 +34,8 @@ const { launch, phone, room, wait, OUT } = require('./lib');
   if ((await si('Bolacha')) > (await si('Bollaxa'))){ await votar(1); await wait(3400); }
   await wait(1500); await H.ev(`(() => { const it = G.seq[G.si], k = it.id + '|' + it.ci; gAll().filter(id => id !== it.id).slice(0, 3).forEach((id, i) => gameAct(id, {t:'vote', k, v: i ? 1 : -1})); return 1; })()`); await wait(900); await foto('votos');
   ok(await H.ev(`(b => { const s = getComputedStyle(b), c = b.querySelector('.vchip'); return s.boxShadow.includes('5px') && !!c && /1/.test(c.textContent); })(modeEl.querySelector('.adx-vb.on'))`), 'CONTORNO ' + await H.ev(`(b => b ? getComputedStyle(b).boxShadow : 'sem voto')(modeEl.querySelector('.adx-vb.on'))`));
+  const nr = r => H.ev(`(() => { const o = NET.role; const it = G.seq[G.si], t = G.ans[it.id][0]; G.ans[it.id][0] = t === 'Bolacha' ? 'Bollaxo' : 'Bolacho'; NET.role = '${r}'; const h = stopHTML(); NET.role = o; G.ans[it.id][0] = t; return (h.match(/adx-nr/g) || []).length; })()`);
+  ok(await nr('host') === 1 && await nr('guest') === 0 && await H.ev(`!modeEl.querySelector('.adx-cd [data-link]')`), 'SUGERE (só o anfitrião, na linha da resposta parecida)');
   await H.tap('.adx-jn'); await wait(500); await foto('juntar'); ok(await H.ev(`modeEl.querySelectorAll('.adx-it.pg-dst').length`), 'JUNTAR sem destino');
   const a = await quem('Bolacha'), c = await quem('Bollaxa'), v0 = await H.ev('G.si');
   await H.tap(`.adx-it.pg-dst[data-ai="${await H.ev(`(G.seq[G.si].id === '${a}' ? '${c}' : '${a}')`)}"]`); await wait(700); await foto('juntou'); ok(await H.ev(`voteGroup(0, '${a}').includes('${c}')`), 'JUNTAR não juntou');

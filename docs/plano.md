@@ -194,7 +194,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    - Vale / Não vale com o número de votos no canto e contorno vazado, na Adedonha, no Conexões e na contestação do Super Senha.
    - Juntar sempre à mão para o anfitrião, na votação e no resumo da categoria.
    - Votar de novo no resumo; o placar da rodada abre o resumo de qualquer categoria. O Conexões ganhou o mesmo na conferência do par.
-   - Anulada e "já usada": a contagem vai a 0 e o 0 bate na carta, sem "−10" (o dono preferiu a contagem de hoje, com mais peso).
+   - Anulada e "já usada": o número incha e murcha a cada passo até o 0 e a carta inteira treme, sem "−10"; Juntar azul, ao lado dos botões de voto, e a sugestão de parecidas só para o anfitrião, na linha de "Já saíram".
 6. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)

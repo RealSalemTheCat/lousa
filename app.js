@@ -85,6 +85,7 @@ const ICO = {
   ok:'<path d="M5 12.5l4.5 4.5L19 7"/>', no:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', chev:'<path d="M6 9l6 6 6-6"/>',
   down:'<path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/>',
   up:'<g transform="matrix(1 0 0 -1 0 24)"><path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/></g>',
+  join:'<circle cx="8.8" cy="12" r="5.8"/><circle cx="15.2" cy="12" r="5.8"/>',
   star:'<path fill="currentColor" stroke="none" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'};
 const ico = (k, w = 2.4) => svg(ICO[k], w).replace('<svg ', '<svg class="ico" aria-hidden="true" ');
@@ -3619,7 +3620,7 @@ function voteMaybeAdvance(){
   const r = rowOf(it.id + '|' + it.ci), slow = r && r.st === 'ok' && (r.zero || r.bon || (voteGroup(it.ci, it.id).length > 1 && G.cfg.rep < G.cfg.uniq));
   const si = G.si; if (voteAdvSi === si && voteAdvT) return; hostClear(voteAdvT); voteAdvSi = si;
   const adv = () => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ if (PG.pick){ voteAdvT = hostLater(adv, 700); return; } if (G.reo){ reoEnd(); gPush(); return; } G.si = siNext(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }; // com uma resposta na mão para juntar, a votação espera
-  voteAdvT = hostLater(adv, ck ? 2200 : slow ? (r.bon ? 5400 : r.zero ? 4000 : 4700) : memo ? 2800 : 2500);
+  voteAdvT = hostLater(adv, ck ? 2200 : slow ? (r.bon ? 5400 : r.zero ? 4000 : 4700) : memo ? 2800 : r && r.st !== 'ok' ? 3000 : 2500);
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
@@ -4755,7 +4756,7 @@ function cxFootPaint(){
   let h = '';
   const nm = id => id === me ? 'você' : esc(gName(id));
   if (cur && cur.st === 'vote'){
-    const mine = cur.id === me, y = cur.yes.includes(me), n = cur.no.includes(me), jn = host && c.groups.some(g => !g.bad) ? `<button class="nbtn press cxjn" data-cx="join">Juntar</button>` : '';
+    const mine = cur.id === me, y = cur.yes.includes(me), n = cur.no.includes(me), jn = host && c.groups.some(g => !g.bad) ? vtJoin('data-cx="join"', 'cxjn') : '';
     if (mine) h = `<span class="mwait cxdef">Sua resposta está em votação.<br><b class="cxhl">Defenda!</b></span>${jn}`;
     else if (c.cfg.vote === 'contest') h = `<i class="cxbar" style="animation-duration:${Math.max(0, (cur.dl || 0) - cxNow())}ms"></i><span class="mwait">Vale se a maioria<br>não contestar</span>${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Contestar</button>`;
     else h = `${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Não vale</button><button class="cxvb yes press ${y ? 'on' : ''}" data-cxv="1">${ico('up', 2)} Vale</button>`;
@@ -5426,14 +5427,13 @@ function stVtCard(it, ci, res){
     : `<div class="vtc-pts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vtc-cnt ${kind === 'zero' ? 'down' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vtc-pc vtc-p">${pk === 'split' ? 'para dividir' : 'para cada um'}</div>` : ''}`;
   const coin = kind === 'gold' ? `<i class="vtc-emit"></i><span class="vtc-coin"><span class="vtc-spin"><span class="vtc-face">${r.bon}</span></span></span>` : '';
   const sparks = kind === 'gold' ? '<i class="vtc-sweep"></i>' : '';
-  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + (done ? 0 : (r.near || []).length) + '|' + grp.length + '|' + (r.t || ''))}" data-pts="${ptsTo}" class="vtc-card ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 2 ? 'vtc-tall' : ''} ${pk === 'split' && grp.length > 6 ? 'v2' : ''} ${kind ? 'vtc-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
+  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + grp.length + '|' + (r.t || ''))}" data-pts="${ptsTo}" class="vtc-card ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 2 ? 'vtc-tall' : ''} ${pk === 'split' && grp.length > 6 ? 'v2' : ''} ${kind ? 'vtc-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
           <div class="vtc-in">${head}
             <div class="vtc-ans vtc-p" style="--vl:${Math.max(1, r.t.length)}">${esc(r.t)}</div>
             <div class="vtc-dup vtc-p">${line}</div>
             ${kind === 'gold' && r.before ? `<div class="vtc-mem g vtc-p">${svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', 2.2, 'vtc-mi')}Resposta nova · antes ${it.id === myId() ? 'você deu' : 'deu'} “${esc(r.before)}”</div>` : ''}
             ${kind === 'zero' && r.prev ? `<div class="vtc-mem vtc-p">${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', 2.2, 'vtc-mi')}${it.id === myId() ? 'Você usou' : esc(gName(it.id)) + ' usou'} ${prevLabel(r.prev)}</div>` : ''}
             ${pk === 'split' && grp.length > 6 ? `<div class="adx-dl vtc-p">${pts}</div>` : pts}
-            ${!done && (r.near || []).length ? `<div class="vtc-near vtc-p">${r.near.map(o => `<button class="lk near press" data-link="${pairKey(ci, it.id, o)}" data-eq="1">Juntar com “${esc((rows.find(x => x.id === o) || {}).t || '')}” (${esc(gName(o))})</button>`).join('')}</div>` : ''}
           </div>
           ${coin}${kind ? `<i class="vtc-dust ${kind}"></i><div class="vtc-st ${kind} ${corner ? 'vtc-corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''}"><span class="vtc-sb">${stampT}</span></div>` : ''}
         </div>`;
@@ -5603,7 +5603,7 @@ function stopHTML(){
       const timer = G.cfg.vtime && !ck && !memo && !done ? `<div class="vtime"><b style="animation-duration:${G.cfg.vtime}s;animation-delay:-${((G.cfg.vtime * 1000 - vtLeft) / 1000).toFixed(2)}s"></b></div>` : '';
       const nOk = voters.filter(id => (m.ok || []).includes(id)).length, nNo = nv - nOk, tot = Math.max(1, voters.length), free = ck || memo;
       const vb = (cls, v, ic, tx, n) => `<button class="adx-vb ${cls} press ${myV === v ? 'on' : ''}" data-vote="${k}" data-v="${v}" ${done ? 'disabled' : ''}>${ico(ic, 2)}<span class="adx-vt">${tx}</span>${vtChip(n, myV === v)}</button>`,
-        jn = host && !ck ? `<button class="nbtn press adx-jn" data-pgtake="a:${ci}:${esc(it.id)}" ${reoOut(ci).length ? '' : 'disabled'}>Juntar</button>` : '';
+        jn = host && !ck ? vtJoin(`data-pgtake="a:${ci}:${esc(it.id)}" ${reoOut(ci).length ? '' : 'disabled'}`, 'adx-jn') : '';
       const foot = jn + (free ? `<span class="mwait">${ck ? 'Mesma resposta: não precisa votar de novo' : `Já ${memo === 'ok' ? 'valeu' : 'foi anulada'} em outra rodada: não precisa votar`}</span>`
         : mine ? `<span class="mwait">${grp.length > 1 ? 'Você escreveu igual: a mesa está votando' : 'É a sua resposta: a mesa está votando'}</span>`
         : `<div class="adx-vbs ${done ? 'shut' : ''}">${vb('no', -1, 'down', 'Não vale', (m.bad || []).length)}${vb('yes', 1, 'up', 'Vale', (m.ok || []).length)}</div>`);
@@ -5612,7 +5612,7 @@ function stopHTML(){
           <div class="adx-cd">${card}</div>
           <div class="adx-tl ${free ? 'off' : ''}" data-r="vb">${timer}<span class="adx-bar"><i class="adx-by" style="width:${(nOk / tot * 100).toFixed(1)}%"></i><i class="adx-bn" style="width:${(nNo / tot * 100).toFixed(1)}%"></i></span>
             <span class="adx-tx">${nv === voters.length ? 'Todos votaram' : `${nv} de ${voters.length} votaram`}${away.length ? ` <em class="adx-aw">esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · a seta segue sem' : ''}</em>` : ''}</span></div></div>
-        ${adList(ci, rows)}</div>
+        ${adList(ci, rows, done ? [] : r.near || [], it.id)}</div>
         <div class="mf adx-f" data-r="mf">${foot}</div>`;
     }
     const rows = res[G.ci] || [], ci = G.ci, cat = G.final[ci], ban = corrBan(ci); corrSeen();
@@ -5653,16 +5653,19 @@ function adQueue(ci, grp, m){
     return `<span class="adx-o avq-i ${c ? 'cur' : past ? 'done' : i < 0 ? 'blank' : ''} ${y ? 'y' : no ? 'n' : ''} ${gOnline(id) ? '' : 'away'}" data-ao="${esc(id)}">${avChip(id)}${y || no ? `<i class="adx-bg avq-b">${ico(y ? 'ok' : 'no', 3.4)}</i>` : ''}</span>`; }).join('')}</div>`;
 }
 /* "Já saíram": as respostas decididas desta categoria, a mais nova em cima */
-function adList(ci, rows){
+// near: respostas parecidas com a que está em votação; só o anfitrião vê o atalho de juntar, na linha da resposta parecida
+function adList(ci, rows, near, cur){
   const L = reoOut(ci).filter(x => !voteCanon(ci, x.id)).reverse(), host = NET.role === 'host';
   const tot = G.seq.filter(x => x.ci === ci && !x.recap && !voteCanon(ci, x.id)).length;
   return `<div class="adx-lh" data-r="lh"><span class="adx-lt">Já saíram</span><span class="adx-ln">${L.length} de ${tot}</span></div>
     <div class="adx-ls" data-r="ls">${L.length ? L.map(x => { const r = rows.find(o => o.id === x.id) || {t:'', pts:0, st:'x'}, g = r.st === 'ok' ? voteGroup(ci, x.id) : [x.id, ...voteGroup(ci, x.id).filter(o => o !== x.id)], lost = r.st !== 'ok' || !r.pts;
-      return `<div class="adx-it ${r.st !== 'ok' ? 'no' : ''}" data-ai="${esc(x.id)}" ${host ? `data-pgt="${ci}:${esc(x.id)}"` : ''}>${adAv(g)}<span class="adx-ix"><small class="adx-iw">${g.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}</small><b class="adx-ia">${esc(r.t)}</b></span><b class="adx-ip ${lost ? 'z' : ''}">${r.st !== 'ok' ? 'não vale' : r.zero && !r.pts ? 'já usada' : g.length > 1 ? `${r.pts} cada` : r.pts}</b></div>`; }).join('') : '<div class="adx-no">As respostas decididas ficam aqui.</div>'}</div>`;
+      return `<div class="adx-it ${r.st !== 'ok' ? 'no' : ''}" data-ai="${esc(x.id)}" ${host ? `data-pgt="${ci}:${esc(x.id)}"` : ''}>${adAv(g)}<span class="adx-ix"><small class="adx-iw">${g.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}</small><b class="adx-ia">${esc(r.t)}</b></span>${host && g.some(id => near.includes(id)) ? `<button class="adx-nr press" data-link="${pairKey(ci, cur, g.find(id => near.includes(id)))}" data-eq="1" aria-label="Juntar com “${esc(r.t)}”">${ico('join', 2.4)}Juntar</button>` : ''}<b class="adx-ip ${lost ? 'z' : ''}">${r.st !== 'ok' ? 'não vale' : r.zero && !r.pts ? 'já usada' : g.length > 1 ? `${r.pts} cada` : r.pts}</b></div>`; }).join('') : '<div class="adx-no">As respostas decididas ficam aqui.</div>'}</div>`;
 }
 /* selo de voto no canto do botão, igual em todos os jogos: quantos votaram assim e, se o voto é seu, o visto. O contorno
    vazado do botão (.on) diz o mesmo de longe. A cor vem do botão (--v) */
 const vtChip = (n, mine) => n || mine ? `<i class="vchip ${mine ? 'me' : ''}">${mine ? ico('ok', 3.4) : ''}${n ? `<b class="vchip-n">${n}</b>` : ''}</i>` : '';
+/* Juntar na votação: mesmo relevo dos botões de voto, em azul e mais estreito (Adedonha e Conexões) */
+const vtJoin = (at, cls) => `<button class="vjn press ${cls}" ${at}>${ico('join', 2.2)}<span class="vjn-t">Juntar</span></button>`;
 function adHead(title, sub){
   const host = NET.role === 'host', i = d => svg(`<path d="${d}"/>`, 2.2);
   return `<div class="mh"><div class="mt"><b>${title}</b><span>${sub}</span></div>${host ? `<button class="icon-btn press" data-m="prevs" aria-label="Anterior" ${G.si ? '' : 'disabled'}>${i('M15 5l-7 7 7 7')}</button><button class="icon-btn press" data-m="nexts" aria-label="Próximo">${i('M9 5l7 7-7 7')}</button>` : ''}
@@ -5705,16 +5708,14 @@ function adLose(num, n, K, who){
     d.animate([{opacity:1, transform:adT(x, y), easing:'cubic-bezier(.2,.7,.5,1)'}, {opacity:1, transform:adT(x + dx * .6, y - up, 1, 90), offset:.45, easing:'cubic-bezier(.5,0,.9,.6)'}, {opacity:0, transform:adT(x + dx, y + 14 * K, .5, 200)}], {duration:460 + Math.random() * 200, fill:'both'}).onfinish = () => d.remove(); } }, 560);
   (who || []).forEach(a => a && a.animate([{transform:'none'}, {transform:'translateY(3px) rotate(-9deg) scale(.9)', offset:.2}, {transform:'translateX(-3px) rotate(6deg) scale(.94)', offset:.42}, {transform:'translateX(3px) rotate(-4deg)', offset:.64}, {transform:'none'}], {duration:520, delay:480}));
 }
-/* a contagem chegou ao 0: ele cresce, bate na carta e a carta afunda. É peso, não perda: nada cai e não há sinal de menos */
+/* a contagem chegou ao 0: ele incha pela última vez e, quando volta ao tamanho, a carta inteira treme. Nada cai e não há sinal de menos */
 function adZero(num, card, K, who){
-  if (!num || !num.isConnected) return; const p = adC(num), T = 170; setTimeout(adS.zero, T - 40);
-  num.animate([{opacity:1, transform:'none', easing:'cubic-bezier(.2,.8,.4,1)'}, {opacity:1, transform:'translateY(-9px) scale(1.95)', offset:.2, easing:'cubic-bezier(.7,0,1,.6)'}, {opacity:1, transform:'translateY(3px) scale(1.12,.86)', offset:.36, easing:'cubic-bezier(.2,.9,.4,1)'}, {opacity:1, transform:'scale(1.3)', offset:.56, easing:'ease-in-out'}, {opacity:1, transform:'scale(1.22)', offset:.8, easing:'ease-in-out'}, {opacity:.75, transform:'none'}], {duration:900});
-  card.animate([{transform:'none'}, {transform:'translateY(7px) scale(.968)', offset:.24, easing:'cubic-bezier(.2,1.5,.4,1)'}, {transform:'translateY(-2px) scale(1.004)', offset:.62}, {transform:'none'}], {duration:460, delay:T, easing:'ease-out'});
-  setTimeout(() => { if (!num.isConnected) return; const y = p.y + 12 * K, w = adAdd('adx-hit'); w.style.width = 120 * K + 'px'; w.style.height = 30 * K + 'px'; w.style.borderWidth = 3 * K + 'px';
-    w.animate([{opacity:.9, transform:adT(p.x, y, .3)}, {opacity:0, transform:adT(p.x, y, 1.9)}], {duration:520, easing:'cubic-bezier(.1,.7,.3,1)', fill:'both'}).onfinish = () => w.remove();
-    for (let i = 0; i < 12; i++){ const d = adAdd('adx-dst'), s = (5 + Math.random() * 6) * K, l = i % 2 ? 1 : -1, dx = l * (66 + Math.random() * 56) * K; d.style.width = d.style.height = s + 'px';
-      d.animate([{opacity:.8, transform:adT(p.x + l * 46 * K, y, .6)}, {opacity:0, transform:adT(p.x + dx, y - (3 + Math.random() * 15) * K, 1.3)}], {duration:480 + Math.random() * 260, easing:'cubic-bezier(.1,.7,.4,1)', fill:'both'}).onfinish = () => d.remove(); } }, T + 10);
-  (who || []).forEach(a => a && a.animate([{transform:'none'}, {transform:'translateY(4px) scale(1.06,.82)', offset:.25, easing:'cubic-bezier(.2,1.4,.4,1)'}, {transform:'translateY(-2px) scale(.98,1.04)', offset:.6}, {transform:'none'}], {duration:480, delay:T}));
+  if (!num || !num.isConnected) return; const T = 230; setTimeout(adS.zero, T - 30);
+  num.animate([{opacity:1, transform:`scale(${AD_BIG})`, easing:'cubic-bezier(.2,.8,.4,1)'}, {opacity:1, transform:'scale(2.1)', offset:.2, easing:'cubic-bezier(.7,0,1,.6)'}, {opacity:1, transform:'scale(.86)', offset:.34, easing:'cubic-bezier(.2,.9,.4,1)'}, {opacity:1, transform:'scale(1.14)', offset:.52, easing:'ease-in-out'}, {opacity:.75, transform:'none'}], {duration:900});
+  // o tremor começa forte e vai morrendo; a primeira batida é a maior
+  const S = [-9, 8, -7, 6, -4.5, 3, -1.5], q = S.map((x, i) => ({transform:`translate(${x}px,${(i % 2 ? -1 : 1) * Math.abs(x) * .28}px) rotate(${(x * .17).toFixed(2)}deg)`, offset:(i + 1) / (S.length + 1), easing:'ease-in-out'}));
+  card.animate([{transform:'none', easing:'ease-out'}, ...q, {transform:'none'}], {duration:560, delay:T});
+  (who || []).forEach((a, i) => a && a.animate([{transform:'none'}, {transform:'rotate(-9deg)', offset:.2}, {transform:'rotate(8deg)', offset:.45}, {transform:'rotate(-4deg)', offset:.7}, {transform:'none'}], {duration:520, delay:T + 40, easing:'ease-in-out'}));
 }
 /* veredito: som e gesto no tempo do carimbo, moeda ou queda no tempo da contagem (vfxRun usa os mesmos tempos) */
 function adVerdict(card, tv){
@@ -5744,7 +5745,7 @@ function adSplit(card, box, K, tv, el, at, who){
 }
 // a contagem que desce leva no máximo ~1,1 s, mesmo com resposta valendo 50
 const adStep = n => Math.min(110, 1100 / Math.max(1, n));
-const AD_Z = {t: 860, ms: 560}; // anulada: começo e duração da contagem até 0
+const AD_Z = {t: 860, ms: 800}, AD_BIG = 1.6; // anulada: começo e duração da contagem até 0; tamanho do número quando chega lá
 function adBits(c, K, cols){
   for (let i = 0; i < 18; i++){ const b = adAdd('adx-bit'), a = Math.random() * 6.28, d = (50 + Math.random() * 90) * K; b.style.cssText = `width:${7 * K}px;height:${9 * K}px;background:${cols[i % cols.length]}`;
     b.animate([{opacity:1, transform:adT(c.x, c.y, .4)}, {opacity:1, transform:adT(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d * .7 - 26 * K, 1, 300), offset:.6}, {opacity:0, transform:adT(c.x + Math.cos(a) * d * 1.1, c.y + Math.sin(a) * d * .7 + 46 * K, .8, 620)}], {duration:950 + Math.random() * 400, easing:'cubic-bezier(.15,.7,.4,1)', fill:'both'}).onfinish = () => b.remove(); }
@@ -5781,7 +5782,7 @@ function adAfter(){
     if (next){ let d = stopFx.hidden ? 0 : 340; const f = s && s.fly;
       if (f && f.ci === it.ci && f.si < G.si){ adFly(f); d = 200; }
       if (!card.classList.contains('live') && !card.classList.contains('still')) adFlipIn(card, d); else card.animate([{opacity:0, transform:'translateX(60%) rotate(4deg)'}, {opacity:1, transform:'none'}], {duration:340, delay:d, easing:'cubic-bezier(.2,1.1,.3,1)', fill:'backwards'}); }
-    // o veredito tira os botões "Juntar com…": a carta guarda a altura que tinha, para nada pular embaixo dela
+    // a carta guarda a altura que tinha antes do veredito, para nada pular embaixo dela
     if (next) ADX.h = 0; if (ADX.h > card.offsetHeight + 1) card.style.minHeight = ADX.h + 'px'; else ADX.h = card.offsetHeight;
     ADX.id = it.id; ADX.si = G.si; ADX.ci = it.ci; adVerdict(card, false); return;
   }
@@ -6479,16 +6480,16 @@ function vfxRun(root){
   if (!n) return;
   // anulada: desce depressa enquanto o carimbo sai e chega ao 0 com a carta livre; as outras esperam o carimbo ir para o canto
   const step = no ? AD_Z.ms / n : adStep(n), t0 = performance.now() - el + (no ? AD_Z.t : 1350);
-  const HOP = no ? [{transform: 'none'}, {transform: 'translateX(-3px)', offset: .3}, {transform: 'translateX(3px)', offset: .7}, {transform: 'none'}] : [{transform: 'none'}, {transform: 'translateY(-7px) scale(1.12)', offset: .45}, {transform: 'none'}];
-  let shown = -1;
+  // a cada número que passa ele incha e murcha tremendo, e cada vez maior: quem vê sente os pontos indo embora (adZero continua do último tamanho)
+  const size = k => 1 + (AD_BIG - 1) * k / n; let shown = -1, pulse = null;
   const tick = now => {
     if (!c.isConnected) return;
     const k = now < t0 ? 0 : Math.min(n, Math.floor((now - t0) / step) + 1);
     if (k !== shown){ shown = k; c.textContent = from - k;
       if (k){ box.classList.add('run');
-        box.animate(HOP, {duration: no ? 90 : 110, easing: 'ease-out'});
+        if (!flxCalm()){ const z = k % 2 ? 1 : -1, b = size(k); pulse = box.animate([{transform: pulse ? `scale(${size(k - 1)})` : 'none'}, {transform: `translateX(${z * 3}px) rotate(${z * 3.5}deg) scale(${(b * 1.24).toFixed(3)})`, offset: .4}, {transform: `translateX(${-z * 2}px) rotate(${-z * 2}deg) scale(${(b * .94).toFixed(3)})`, offset: .75}, {transform: `scale(${b})`}], {duration: Math.min(150, step), easing: 'ease-out', fill: 'forwards'}); }
         if (!S.g.mute && !reg.snd.has('z' + k) && (reg.snd.add('z' + k), true) && ac() && now - t0 < step * (k + 1)) try{ no ? tone({f: 330 - k * 14, type:'sine', dur:.05, vol:.035}) : tone({f: 520 - k * 30, type:'triangle', dur:.06, vol:.04}); }catch(_){} } }
-    if (k >= n && now >= t0){ box.classList.add('end'); return; }
+    if (k >= n && now >= t0){ const p = pulse; setTimeout(() => { box.classList.add('end'); if (p) p.cancel(); }, step + 150); return; }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
