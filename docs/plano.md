@@ -346,7 +346,7 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
    no mesmo tempo do celular. O "+1" dos cartões do Fluxo só aparece quando o peixe cai.
 4. **Feito.** "Direto" com "Virar carta": a carta não virava sozinha nos celulares; agora vira.
 5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
-6. **Feito, falta publicar.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
+6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
    O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
 
 ## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
