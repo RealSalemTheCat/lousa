@@ -6,7 +6,7 @@
 //  ROLA    arrastar a lista, o título ou o rodapé não rola a lista
 //  PUXA    a lista volta sozinha para o campo enquanto a pessoa rola
 //  VOLTA   depois de fechar o teclado, ou com a página ampliada, a tela do jogo não ocupa o lugar dela
-// O que só o aparelho prova está em tests/quedas-manual.md. Uso: node tests/iphone.js   (quadros tests/out/ip-*.png; SCH=light)
+// O que só o aparelho prova está em tests/quedas-manual.md. Uso: node tests/iphone.js   (quadros tests/out/ip-*.png; SCH=light; TELA=0, 1 ou 2 roda um tamanho só)
 const { launch, phone, room, done, wait } = require('./lib');
 const TELAS = [[375, 553, 260], [390, 664, 290], [390, 797, 336]]; // iPhone SE e 13 no Safari; 13 na tela de início
 const fake = (W, HH) => `(() => { const et = new EventTarget(), v = window.__v = {k: 0, o: 0, z: 1};
@@ -17,7 +17,7 @@ const fake = (W, HH) => `(() => { const et = new EventTarget(), v = window.__v =
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
 (async () => {
   const b = await launch(), fails = [], pages = [];
-  for (const [W, HH, KB] of TELAS){
+  for (const [W, HH, KB] of TELAS.filter((_, i) => !process.env.TELA || +process.env.TELA === i)){
     const tg = `${W}x${HH}`, F = (k, t) => { fails.push(`${k} ${tg} ${t}`); };
     const H = await phone(b, { scheme: process.env.SCH || 'dark', ctx: { viewport: { width: W, height: HH }, userAgent: UA } }); pages.push(H);
     await H.addInitScript(fake(W, HH)); await H.reload(); await H.waitForTimeout(1200);
