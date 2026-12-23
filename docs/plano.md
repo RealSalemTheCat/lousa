@@ -201,7 +201,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    abre, e cada parte sobe até o dono. Feito na v161; falta conferir no aparelho.
    Fila de avatares (pedido do dono): anéis e selos quase se encostavam com 8 na mesa. Feito: componente `avq` no Conexões e na
    Adedonha, celular e Telão, de 2 a 16 jogadores, com teste (`tests/filas.js`). Publicado na v159; falta conferir no aparelho.
-5. **Feito, à espera de publicação (pedidos do dono de 23/12).** Falta conferir no aparelho.
+5. **Publicado na v178 (pedidos do dono de 23/12).** Falta conferir no aparelho.
    - Nova partida sempre sorteia de novo, com a animação: se caía a mesma letra, a tela aparecia já sorteada e com as respostas antigas. A letra pode repetir (escolha do dono).
    - Vale / Não vale com o número de votos no canto e contorno vazado, na Adedonha, no Conexões e na contestação do Super Senha.
    - Juntar sempre à mão para o anfitrião, na votação e no resumo da categoria.
