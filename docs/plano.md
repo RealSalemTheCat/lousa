@@ -250,9 +250,8 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    `tests/ss-saco.js` confere tudo com anfitrião, convidado e Telão.
 10. **Esperando escolha do dono.** Guardar as palavras do saco preto de uma partida para outra: três jeitos em `mockups/super-senha-saco.html`.
     O lugar onde ficarem guardadas entra também na cópia dos dados do app (frente das predefinições).
-
-9. **Feito, falta publicar e o dono conferir.** Banco de palavras ampliado (pedido do dono, dez/2026): de 5.666 para 11.599, com as categorias novas
-   "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de simples, compostas e expressões na partida. A fonte "Dicionário",
+11. **Feito, falta conferir no aparelho.** Banco de palavras ampliado (pedido do dono, dez/2026): de 5.666 para 11.599, com as categorias novas
+   "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de senhas simples, compostas e expressões na partida. O modo passou a dizer “senha”, e não “palavra”, em todos os textos (pedido do dono). A fonte "Dicionário",
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
 
