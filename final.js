@@ -2238,7 +2238,7 @@ window.LousaFinal = (() => {
           this.hrk = id;
           const H = this.hr;
           H.style.boxShadow = `0 0 0 .13em #ffc83d,0 .36em 0 .1em ${mx(c, '#12041c', 0.6)},0 1em 1.7em rgba(0,0,0,.4)`;
-          H.innerHTML = `<em class="pf-hrp" style="background:linear-gradient(${mx(c, '#ffffff', 0.12)},${mx(c, '#12041c', 0.16)});-webkit-text-stroke-color:${mx(c, '#14061e', 0.74)}">${r.rk}º</em><div class="pf-hrn" style="background:linear-gradient(${mx(c, '#160a20', 0.66)},${mx(c, '#0c0414', 0.82)})">${av(r)}<span class="pf-hrt"><b class="pf-hr1">${esc(some(g.ix.map(i => R[i].nm)))}</b><small class="pf-hr2">${esc(D.lbl(r.f))}</small></span></div>`;
+          H.innerHTML = `<em class="pf-hrp" style="background:linear-gradient(${mx(c, '#ffffff', 0.12)},${mx(c, '#12041c', 0.16)});--pfsk:${mx(c, '#14061e', 0.74)}">${r.rk}º</em><div class="pf-hrn" style="background:linear-gradient(${mx(c, '#160a20', 0.66)},${mx(c, '#0c0414', 0.82)})">${av(r)}<span class="pf-hrt"><b class="pf-hr1">${esc(some(g.ix.map(i => R[i].nm)))}</b><small class="pf-hr2">${esc(D.lbl(r.f))}</small></span></div>`;
         }
         const q = t - (t >= T.Ts ? T.Ts : g.t),
           e = sg(q, 0, 0.28, E.b);

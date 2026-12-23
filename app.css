@@ -4327,7 +4327,7 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-hni > .pf-sv{width:62%;height:62%}
 /* quem acabou de parar: um contorno só (o corte dos cantos é do pai) */
 .pf-hr{left:50%;top:0;display:flex;align-items:stretch;width:max-content;max-width:var(--pfm);border-radius:.7em;overflow:hidden;font:400 var(--pff)/1.05 'Lilita One',var(--pfd);color:#fff;pointer-events:none}
-.pf-hrp{flex:none;display:grid;place-items:center;padding:0 .42em .06em;font-size:1.9em;font-style:normal;-webkit-text-stroke-width:.16em;paint-order:stroke fill}
+.pf-hrp{flex:none;display:grid;place-items:center;padding:0 .42em .06em;font-size:1.9em;font-style:normal;text-shadow:0.08em 0em 0 var(--pfsk),0.069em 0.04em 0 var(--pfsk),0.04em 0.069em 0 var(--pfsk),0em 0.08em 0 var(--pfsk),-0.04em 0.069em 0 var(--pfsk),-0.069em 0.04em 0 var(--pfsk),-0.08em 0em 0 var(--pfsk),-0.069em -0.04em 0 var(--pfsk),-0.04em -0.069em 0 var(--pfsk),-0em -0.08em 0 var(--pfsk),0.04em -0.069em 0 var(--pfsk),0.069em -0.04em 0 var(--pfsk)}   /* contorno por sombra: o Chromium 90 pinta o traço por cima da letra */
 .pf-hrn{display:flex;align-items:center;gap:.55em;min-width:0;padding:.45em 1em .5em .6em}
 .pf-hrn > .pf-av{--pfz:2em}
 .pf-hrt{display:block;min-width:0}

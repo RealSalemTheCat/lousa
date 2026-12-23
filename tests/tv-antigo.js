@@ -36,7 +36,7 @@ const CENAS = [['sslr', '.ss-card'], ['ssnt', '.ss-card'], ['ssplate', '.ss-plat
   const laco = async nome => { const l = await T.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).map(a => a.animationName || 'waapi')); if (l.length) bad.push(`LACO ${nome} ${[...new Set(l)]}`); };
   await H.ev(`(tvCtlSet('leve', 1), 1)`); await T.waitForTimeout(2500); await laco('sala');
   await H.ev(`startMode('stop')`); await T.waitForTimeout(2500); await laco('regras');
-  await H.ev(`act({t:'start'})`); await T.waitForTimeout(3000); await H.ev(`(G.phase='end', G.v0=Date.now(), gPush(), 1)`); await T.waitForTimeout(5500); await laco('fim');
+  await H.ev(`act({t:'start'})`); await T.waitForTimeout(3000); await H.ev(`(gAll().forEach((id, i) => { G.totals[id] = 60 - i * 7; }), G.phase='end', G.v0=Date.now(), gPush(), 1)`); await T.waitForTimeout(5500); await laco('fim'); if (!await T.$('.pf:not([hidden])')) bad.push('FINAL não abriu na TV');
   await T.screenshot({ path: `${OUT}/antigo-final.png` });   // a final no Modo Desempenho; daqui em diante, o fim simples (a reserva)
   for (const p of [H, T]) await p.ev('(PF.fail = 1)'); await H.ev(`(G.v0 = Date.now(), gPush(), 1)`); await T.waitForTimeout(5500); await laco('fim simples');
   const c = await T.evaluate(() => { const e = document.querySelector('.tv-end'); if (!e) return null; const l = [...e.querySelectorAll('.cer-st')].map(x => { const r = document.createRange(); r.selectNode(x); const q = r.getBoundingClientRect(); return [q.left, q.right]; })[0]; return [getComputedStyle(e.closest('.tv-sc')).transform, l]; });
