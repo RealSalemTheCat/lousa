@@ -4294,8 +4294,8 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-in{position:absolute;left:0;top:0;transform-origin:0 0;--pfd:'Bricolage Grotesque',var(--uif);font:500 16px/1.4 var(--uif)}
 .pf-in.pf-tv{--panel:#1c1c20;--panel2:#25252a;--line:rgba(255,255,255,.1);--tx:#fff;--tx2:#d2cec6;--tx3:#b1ada4;--g:#57e389;--acc-tx:#ffc53d}
 .pf-fn{position:absolute;inset:0;overflow:hidden;color:#fff;background:linear-gradient(var(--pfs0),var(--pfs1) 62%,var(--pfs0))}
-.pf-fn > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pf-fn > div{position:absolute}
+.pf-cn{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pf-ab{position:absolute}
 .pf-rays{left:50%;top:46%;width:var(--pfrz);height:var(--pfrz);margin:calc(var(--pfrz)/-2);opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--pfs2) 0 9deg,transparent 9deg 20deg)}
 .pf-vg{inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.2),transparent 20%,transparent 80%,rgba(0,0,0,.28))}
 /* letreiro: título, pergunta e nome de quem venceu */
@@ -4309,7 +4309,7 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-hq{left:12px;right:12px;text-align:center;font-size:var(--pff);line-height:1.05;text-wrap:balance}
 .pf-hn{left:0;right:0;display:flex;align-items:center;justify-content:center;gap:.5em;font-size:var(--pff);line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.4)}
 .pf-hni{display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:.55em;background:#fff;color:var(--pfg);box-shadow:0 .14em 0 rgba(0,0,0,.28)}
-.pf-hni > svg{width:62%;height:62%}
+.pf-hni > .pf-sv{width:62%;height:62%}
 /* quem acabou de parar: um contorno só (o corte dos cantos é do pai) */
 .pf-hr{left:50%;top:0;display:flex;align-items:stretch;width:max-content;max-width:var(--pfm);border-radius:.7em;overflow:hidden;font:400 var(--pff)/1.05 'Lilita One',var(--pfd);color:#fff;pointer-events:none}
 .pf-hrp{flex:none;display:grid;place-items:center;padding:0 .42em .06em;font-size:1.9em;font-style:normal;-webkit-text-stroke-width:.16em;paint-order:stroke fill}
@@ -4328,7 +4328,7 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-skb{height:46px;padding:0 20px;border-radius:23px;background:rgba(14,6,24,.72);color:#fff;font:700 15px var(--uif)}
 /* figura de quem joga */
 .pf-av{--pfz:32px;flex:none;position:relative;display:inline-grid;place-items:center;width:var(--pfz);height:var(--pfz);border-radius:50%;background:var(--pfc);color:var(--pfo);box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)}
-.pf-av > svg{width:58%;height:58%}
+.pf-av > .pf-sv{width:58%;height:58%}
 .pf-avl{font:800 calc(var(--pfz)*.46)/1 var(--uif)}
 .pf-avt{grid-template-columns:auto auto;place-content:center;gap:1px}
 .pf-av.pf-avm{width:calc(var(--pfz)*.4);height:calc(var(--pfz)*.4);--pfz:inherit;box-shadow:0 0 0 1px #fff}
@@ -4348,12 +4348,11 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-f{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .pf-f > .nbtn{flex:1;padding:0 8px;height:48px}
 .pf-f > .nbtn.pri{flex:1.5}
-.pf-f > .mwait{flex:1;text-align:center}
 .pf-x{flex:none}
 .pf-x:empty{display:none}
 .pf-hx{flex:none;display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:18px;color:var(--tx)}
 .pf-hxi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#17130c}
-.pf-hxi > svg{width:24px;height:24px}
+.pf-hxi > .pf-sv{width:24px;height:24px}
 .pf-hxt{flex:1;min-width:0}
 .pf-hx1{display:block;font:700 13px/1.2 var(--uif);color:var(--tx2)}
 .pf-hx2{display:block;font:800 18px/1.12 var(--pfd);text-wrap:balance}
@@ -4371,8 +4370,8 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-rwn{flex:1;min-width:0;font-weight:700}
 .pf-rwv{flex:none;display:inline-flex;align-items:center;gap:8px;font:800 18px/1 var(--pfd)}
 .pf-rwx{display:inline-flex;align-items:center;gap:2px;font:700 13px/1 var(--uif);color:var(--acc-tx)}
-.pf-rwx > svg{width:13px;height:13px}
-.pf-rw > svg{flex:none;width:18px;height:18px;color:var(--tx3)}
+.pf-rwx > .ico{width:13px;height:13px}
+.pf-rw > .pf-sv{flex:none;width:18px;height:18px;color:var(--tx3)}
 /* deitado (Telão e computador): classificação de um lado, destaques do outro */
 .pf-cl{display:flex;flex-direction:column;color:var(--tx)}
 .pf-h{display:flex;align-items:center;gap:8px}
@@ -4396,7 +4395,7 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-trn{flex:1;min-width:0;font:700 15.5px/1.15 var(--uif)}
 .pf-trp{font:800 21px/1 var(--pfd);color:var(--g)}
 .pf-trl{--pfgl:0;flex:none;display:grid;place-items:center;width:34px;height:34px;color:var(--acc-tx);filter:drop-shadow(0 0 calc(var(--pfgl)*12px) #ffd24a)}
-.pf-trl > svg{width:28px;height:28px;overflow:visible}
+.pf-trl > .pf-sv{width:28px;height:28px;overflow:visible}
 .pf-trh{transform-origin:16px 11px}
 .pf-trx{flex:1;min-width:0}
 .pf-fly{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
@@ -4408,7 +4407,7 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-wide .pf-trt2{font-size:18px}
 .pf-wide .pf-trk{margin:26px 0 30px;padding:18px 26px}
 .pf-wide .pf-trl{width:56px;height:56px}
-.pf-wide .pf-trl > svg{width:48px;height:48px}
+.pf-wide .pf-trl > .pf-sv{width:48px;height:48px}
 .pf-wide .pf-trk1{font-size:28px}
 .pf-wide .pf-trk2{font-size:18px}
 .pf-trg{width:100%;display:grid;grid-template-columns:repeat(var(--pfcols),minmax(0,285px));justify-content:center;gap:12px}
@@ -4420,13 +4419,13 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-trk{flex:none;display:flex;align-items:center;gap:12px;box-sizing:border-box;margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:var(--panel2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc-tx) 45%,transparent);text-align:left}
 .pf-trk1{display:block;font:800 15.5px/1.2 var(--uif)}
 .pf-trk2{display:block;margin-top:2px;font:500 13.5px/1.35 var(--uif);color:var(--tx2)}
-.pf-trk > .pf-trl > svg{color:inherit}
+.pf-trk > .pf-trl > .pf-sv{color:inherit}
 .mcenter > .pf-trk{width:100%;max-width:420px}
 /* a tela lacrada no Telão */
 .pf-tvs{display:grid;justify-items:center;gap:1.8em;width:100%}
 .pf-tvs > .pf-trk,.pf-trktv{gap:1em;margin:0;padding:1em 1.5em;border-radius:1.1em;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .1em rgba(255,197,61,.5)}
 .pf-tvs .pf-trl,.pf-trktv > .pf-trl{width:3em;height:3em;color:#ffc53d}
-.pf-tvs .pf-trl > svg,.pf-trktv > .pf-trl > svg{width:2.6em;height:2.6em}
+.pf-tvs .pf-trl > .pf-sv,.pf-trktv > .pf-trl > .pf-sv{width:2.6em;height:2.6em}
 .pf-tvs .pf-trk1,.pf-trktv .pf-trk1{font-size:1.6em}
 .pf-tvs .pf-trk2,.pf-trktv .pf-trk2{font-size:1.1em;color:rgba(244,241,234,.72)}
 .pf-tvg{display:grid;grid-template-columns:repeat(var(--pfcols),minmax(0,19em));justify-content:center;gap:.8em;width:100%}
@@ -4438,12 +4437,11 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 @media (orientation:portrait){.pf-tvg{grid-template-columns:repeat(2,minmax(0,19em))}}
 /* a tela de antes, parada, até a final abrir */
 body.pfon .pf-cp{visibility:visible;z-index:62}
-.pf-cp,.pf-cp *{animation:none!important;transition:none!important}
 /* aviso da última rodada, antes do sorteio da letra */
 .pf-lr{position:fixed;top:0;right:0;bottom:0;left:0;z-index:75;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28em;font-size:min(14vw,9vh,96px);color:#fff;text-align:center;background:radial-gradient(circle at 50% 42%,#d81e4e,#5a0628 78%)}
 #tv > .pf-lr{position:absolute;z-index:7}
 .pf-lri{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:.52em;background:#ffc53d;color:#5a0628;box-shadow:0 .09em 0 #a86a00,0 .3em .6em rgba(0,0,0,.3)}
-.pf-lri > svg{width:62%;height:62%;overflow:visible}
+.pf-lri > .pf-sv{width:62%;height:62%;overflow:visible}
 .pf-lrt{font:800 1em/1.02 'Bricolage Grotesque',var(--uif);letter-spacing:-.02em;text-shadow:0 .05em 0 rgba(0,0,0,.28)}
 .pf-lrd{max-width:24em;padding:0 1em;font:600 max(15px,.3em)/1.3 var(--uif)}
 #tv .pf-hr1{font-weight:400}

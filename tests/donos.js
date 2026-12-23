@@ -7,6 +7,7 @@ const l = s => s.trim().split(/\s+/);
 const DONOS = {
   senha: { nome: 'Super Senha', pref: ['ss-'], pronto: true, antigas: [] },
   vitrine: { nome: 'Vitrine', pref: ['gc-'], antigas: [] },
+  final: { nome: 'Final das partidas', pref: ['pf-'], antigas: [] },   // .pf-tr* (placar lacrado) também entra nos placares dos jogos
   stop: { nome: 'Adedonha', pref: ['adx-', 'vtc-', 'cfr-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`
     cact cat cats cideas cmore cname cstat ctag c-in c-fila c-me c-out s-in s-fila s-out s-vet entra fixada vetada let lets lkey madd mtabs need tvl-cats yn`) },
   fluxo: { nome: 'Segue o Fluxo', pref: ['flx-', 'tvf-'], antigas: [] },

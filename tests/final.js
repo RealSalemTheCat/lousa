@@ -5,7 +5,7 @@
 // CORTA (nome, botão ou linha fora da tela), RESUMO, MINIMIZA, CORRIGE (ponto corrigido depois do fim não entra), SOBRA e ERRO.
 const { launch, phone, wait, URL } = require('./lib');
 const WHICH = process.argv[2] || 'all', N = +process.env.N || 6, SCH = process.env.SCH || 'dark', FOTOS = !!process.env.FOTOS, NIV = process.env.NIVEL;
-const FIM = {stop:'stopend', fluxo:'flend', con:'end', rabisco:'rsend', senha:'ssend'}, SOMA = {stop:'adsum', con:'sum', rabisco:'rssum', senha:'ssscore'};
+const FIM = {stop:'stopend', fluxo:'flend', con:'end', rabisco:'rsend', senha:'ssend'}, SOMA = {stop:'adsum', con:'sum', rabisco:'rssum', senha:'ssseal'};
 const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k => !process.env.JOGO || process.env.JOGO.split(',').includes(k);
 (async () => {
   const b = await launch(), H = await phone(b, {scheme: SCH}), bad = [], no = (k, m) => { bad.push(k + ' ' + m); console.log('  ' + k, m); };

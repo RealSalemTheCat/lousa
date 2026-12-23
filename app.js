@@ -7431,7 +7431,7 @@ function pfWant(){
 function pfData(){
   const m = G.mode, rows = pfRows(), fl = m === 'fluxo', lbl = v => `${v} ${fl ? v === 1 ? 'peixe' : 'peixes' : v === 1 ? 'pt' : 'pts'}`, a = rows[0], b = rows[1];
   const aw = m === 'con' ? conAwards() : fl ? fluxoAwards() : m === 'rabisco' ? rsAwards() : m === 'senha' ? ssAwards() : stopAwards(), T = m === 'senha' && G.cfg.fmt === 'teams';
-  return {g: m, n: rows.length, nm: MODE_NM[m], ic: m === 'rabisco' ? svg(RS_ICON, 1.8) : svg((MODES.find(x => x[0] === m) || MODES[0])[3], 2), inv: fl ? 1 : 0, c1: PF_C[m][0], c2: PF_C[m][1], rows, lbl, team: T,
+  return {g: m, n: rows.length, nm: MODE_NM[m], ic: m === 'rabisco' ? svg(RS_ICON, 1.8, 'pf-sv') : svg((MODES.find(x => x[0] === m) || MODES[0])[3], 2, 'pf-sv'), inv: fl ? 1 : 0, c1: PF_C[m][0], c2: PF_C[m][1], rows, lbl, team: T,
     why: b.f === a.f && a.st > b.st ? `desempatou com ${a.st} ${a.st === 1 ? 'match' : 'matches'}` : `venceu com ${lbl(a.f)}`,
     last: gLastRd() ? {seal: 1, t:'Última rodada', k:'Placar lacrado', d:'Só os pontos desta rodada. O total sai agora.'} : fl ? {t:'O cardume acabou!', k:'Placar final', d:'Vence quem pegou menos peixes.'} : {t:'Fim da partida', k:'Placar final', d:'Hora de ver quem ganhou.'},
     aw: aw.map(w => ({c: w.c, t: w.t, ic: AW_I[w.icon], d: w.d, who: w.who.map(id => ({nm: gName(id), ...pfWho(id)})), ix: [...new Set(w.who.map(id => rows.findIndex(r => r.ids.includes(id))))].filter(i => i >= 0)})),
@@ -7450,7 +7450,7 @@ function pfStop(){
 function pfKeep(){
   if (TV.on || PF.cp || modeEl.hidden || !modeEl.firstElementChild || !G || PF.k === pfKey() || !pfWant()) return;
   const c = PF.cp = modeEl.cloneNode(true), a = modeEl.querySelector('.mb'), b = c.querySelector('.mb'); c.classList.add('pf-cp'); c.inert = true; c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  modeEl.after(c); if (a && b) b.scrollTop = a.scrollTop;
+  modeEl.after(c); if (a && b) b.scrollTop = a.scrollTop; c.getAnimations({subtree:true}).forEach(x => x.cancel());   // a cópia já nasce parada
 }
 function pfFail(k){ PF.fail = k; pfStop(); if (MV.cerAt) delete MV.cerAt[G && G.v0]; MV.lastHtml = ''; if (TV.on){ const w = $('#tvMain .tv-scw'); if (w) w.dataset.k = ''; tvRender(); } else renderMode(); }
 function pfPlace(){ if (!PF.el || TV.on) return; const r = modeEl.getBoundingClientRect(); if (r.width) Object.assign(PF.el.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'}); }
@@ -7496,7 +7496,7 @@ function gLastRd(){
 }
 const GSEAL = {stop:/^summary$/, con:/^score$/, rabisco:/^(reveal|recap)$/, senha:/^(prep|play|vez|score)$/};
 const gSealed = () => gLastRd() && GSEAL[G.mode].test(G.phase);
-const sealHTML = tx => `<div class="pf-trk"><span class="pf-trl">${svg(PF_LOCK, 2.3)}</span><span class="pf-trx"><b class="pf-trk1">Placar lacrado</b><small class="pf-trk2">${tx || 'Só os pontos desta rodada. O total sai na final.'}</small></span></div>`;
+const sealHTML = tx => `<div class="pf-trk"><span class="pf-trl">${svg(PF_LOCK, 2.3, 'pf-sv')}</span><span class="pf-trx"><b class="pf-trk1">Placar lacrado</b><small class="pf-trk2">${tx || 'Só os pontos desta rodada. O total sai na final.'}</small></span></div>`;
 const sgn = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
 /* a mesma tela na TV: os pontos da rodada na ordem da mesa, sem lugar nem total */
 const tvSealed = L => ({k:'seal' + G.gid + G.round, t:'Última rodada', s: MODE_NM[G.mode], cls:'sc-rank', snd:'rank', h:`<div class="pf-tvs" data-k="seal" data-list style="--pfcols:${L.length > 9 ? 4 : L.length > 4 ? 3 : 2}">${sealHTML()}<div class="pf-tvg" data-k="g" data-list>${L.map((x, i) => `<div class="pf-tvr" data-k="${esc(x.id)}" style="--i:${i}">${x.av || tvAv(x.id)}<b class="pf-tvn">${x.nm || tvNm(x.id)}</b><b class="pf-tvp" data-flash>${sgn(x.r)}</b></div>`).join('')}</div></div>`});
@@ -7507,7 +7507,7 @@ function pfLastFx(){
   const lr = G.lrAt; setTimeout(() => {
     if (!G || G.lrAt !== lr || G.phase !== 'draw') return; hideToast();
     const el = document.createElement('div'), cm = calm(), T = PF_LR - Math.max(0, d) - 60; el.className = 'pf-lr'; el.setAttribute('role', 'status');
-    el.innerHTML = `<span class="pf-lri">${svg(PF_LOCK, 2.2)}</span><b class="pf-lrt">Última rodada!</b><span class="pf-lrd">O total fica lacrado até a final</span>`; (TV.on ? TV.el : document.body).append(el);
+    el.innerHTML = `<span class="pf-lri">${svg(PF_LOCK, 2.2, 'pf-sv')}</span><b class="pf-lrt">Última rodada!</b><span class="pf-lrd">O total fica lacrado até a final</span>`; (TV.on ? TV.el : document.body).append(el);
     const q = s => el.querySelector(s), A = (e, fr, o) => cm || e.animate(fr, {fill:'backwards', ...o}), sp = 'cubic-bezier(.3,1.5,.5,1)';
     el.animate([{opacity:0}, {opacity:1}], {duration:200});
     A(q('.pf-lri'), [{transform:'scale(.2)', opacity:0}, {transform:'none', opacity:1}], {duration:420, easing:sp});
@@ -13772,9 +13772,10 @@ async function ssLab(what, W){
   act({t:'ssStart'}); await W(300);
   if (what === 'ssbag'){ await W(2900); for (const id of G.pl) for (let i = 0; i < 2; i++){ gameAct(id, {t:'ssBagAdd', w: SS_BOTW[(G.pl.indexOf(id) * 2 + i) % (SS_BOTW.length - 12)]}); await W(Math.min(260, 3000 / G.pl.length)); } await W(1200); act({t:'ssBagClose'}); for (let i = 0; i < 40 && G.phase === 'bag'; i++) await W(200); return; }
   if (G.phase === 'teams'){ if (what === 'ssdraw') labUp(); act({t:'ssDraw', mode:'all'}); if (what === 'ssdraw') return; act({t:'ssDrawSkip'}); await W(200); act({t:'ssTeamsOk'}); await W(300); }
-  if (what === 'ssvez' || what === 'ssvote' || what === 'ssscore'){   // fim da vez (com carta do saco preto) e placar da rodada
-    for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; if (tn.q[1]) Object.assign(tn.q[1], {s:'bag', by: [ssPl().find(x => x !== myId()) || myId()]}); tn.log = 'osofo'.slice(0, 3 + (i % 3)); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); if (what !== 'ssscore') break; ssAfterVez(); }
-    if (what === 'ssscore' && G.phase === 'score'){ ssNextPass(); for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = ['f', 'oo', 'oso', 'ooooo'][i % 4]; tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); } }   // a 2ª rodada muda a ordem do placar
+  const pl = what === 'ssscore' || what === 'ssseal'; if (what === 'ssscore') G.cfg.turns++;   // 'ssscore' para no meio da partida; 'ssseal', na última rodada
+  if (what === 'ssvez' || what === 'ssvote' || pl){  // fim da vez (com carta do saco preto) e placar da rodada
+    for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; if (tn.q[1]) Object.assign(tn.q[1], {s:'bag', by: [ssPl().find(x => x !== myId()) || myId()]}); tn.log = 'osofo'.slice(0, 3 + (i % 3)); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); if (!pl) break; ssAfterVez(); }
+    if (pl && G.phase === 'score'){ ssNextPass(); for (let i = 0; i < 8 && G.phase === 'prep'; i++){ const tn = G.tn; tn.log = ['f', 'oo', 'oso', 'ooooo'][i % 4]; tn.st = 'go'; tn.t0 = hostNow(); ssClose(); ssAfterVez(); } }   // a 2ª rodada muda a ordem do placar
     gPush(); labUp(); if (what === 'ssvote'){ await W(900); const who = ssPl().find(x => x !== myId() && !(G.hist[0].cards[1].by || []).includes(x)); if (G && G.vz) gameAct(who || myId(), {t:'ssContest', i:1}); } return; }
   if (what === 'ssenc'){ const k = ssKeys(); G.enc[k[0]] = {from: k[1], w: ['paralelepípedo', 'otorrinolaringologista']}; if (G.phase === 'prep'){ G.si = 0; ssPrep(); } G.encSent = {from: k[1], to: k[0], n: 2, at: hostNow()}; labUp(); gPush(); return; }
   if (what === 'ssend'){
@@ -13956,7 +13957,7 @@ const LAB_SC = {
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim de jogo']],
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim de jogo']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim de jogo']],
-  senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssend', 'Fim de jogo']],
+  senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim de jogo']],
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',

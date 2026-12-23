@@ -12,7 +12,7 @@ window.LousaFinal = (() => {
   const $ = (s, r) => r.querySelector(s),
     $$ = (s, r) => [...r.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const sv = (p, w = 2.3) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const sv = (p, w = 2.3) => `<svg class="pf-sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   // navegador antigo de TV (Chromium 90) não tem roundRect
   if (!CanvasRenderingContext2D.prototype.roundRect)
     CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -367,7 +367,7 @@ window.LousaFinal = (() => {
         },
       ]),
     },
-    imp: {
+    impostor: {
       h: 0.8,
       r: 0.1,
       mask: 1,
@@ -539,7 +539,7 @@ window.LousaFinal = (() => {
     f(c.getContext('2d'));
     return c;
   };
-  const H0 = { stop: 214, con: 230, rabisco: 235, senha: 157, fluxo: 86, imp: 205 },
+  const H0 = { stop: 214, con: 230, rabisco: 235, senha: 157, fluxo: 86, impostor: 205 },
     faceC = (g, i, z = 256) =>
       cv0(z, Math.round(z * W[g].h), x => {
         x.scale(z / 256, x.canvas.height / H0[g]);
@@ -797,7 +797,7 @@ window.LousaFinal = (() => {
       box.append(r);
       this.el = (c, h = '', s = '') => {
         const e = document.createElement('div');
-        e.className = c;
+        e.className = 'pf-ab ' + c;
         e.innerHTML = h;
         e.style.cssText = s;
         r.append(e);
@@ -1335,6 +1335,7 @@ window.LousaFinal = (() => {
         rd = rng(5);
       R.setPixelRatio(this.res(q));
       R.setSize(Wd, H, false);
+      R.domElement.className = 'pf-cn';
       this.root.prepend(R.domElement);
       if (full && !this.env) {
         const s = new TR.Scene(),
@@ -1850,6 +1851,7 @@ window.LousaFinal = (() => {
       const c = (this.c2 = document.createElement('canvas')),
         w = this.w;
       const k = (this.dpr = this.res(0));
+      c.className = 'pf-cn';
       c.width = this.W * k;
       c.height = this.H * k;
       this.root.insertBefore(c, this.rays.nextSibling);
@@ -1986,7 +1988,7 @@ window.LousaFinal = (() => {
       const { D, tv, W: w, H: h, k, box } = this,
         L = D.rows.map((r, i) => [r, i]).sort((a, b) => a[0].o - b[0].o),
         Z = D.last;
-      const lk = `<span class="pf-trl">${Z.seal ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path class="pf-trh" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/></svg>' : sv('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>')}</span>`;
+      const lk = `<span class="pf-trl">${Z.seal ? '<svg class="pf-sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path class="pf-trh" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/></svg>' : sv('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>')}</span>`;
       const ro = L.map(([r, i]) => `<div class="pf-trr" data-i="${i}">${av(r)}<b class="pf-trn">${esc(r.nm)}</b><span class="pf-trp">${r.a == null ? '' : esc(r.a)}</span></div>`).join('');
       const tx = `<span class="pf-trx"><b class="pf-trk1">${Z.k}</b><small class="pf-trk2">${Z.d}</small></span>`,
         hd = `<div class="pf-trt"><b class="pf-trt1">${Z.t}</b><small class="pf-trt2">${esc(D.nm)}</small></div>`;
