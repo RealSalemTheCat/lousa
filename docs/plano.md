@@ -244,7 +244,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    um por um = carta a carta, acelerando e segurando na última. O nome tem um tamanho só na mesa toda.
 9. **Feito, falta publicar e conferir no aparelho.** Saco preto e lista da Rajada (relatos do dono, dez/2026):
    - Os indicadores do saco ficavam parados nos outros celulares; agora a palavra cai no saco e a bolinha de quem escreveu acende na hora, também no Telão.
-   - Junto com o banco, as palavras da mesa se perdiam entre milhares; agora são repartidas pelas vezes da partida, evitando cair para quem escreveu.
+   - Junto com o banco, as palavras da mesa se perdiam entre milhares; agora são repartidas pelas vezes da partida, com a mesma chance para todos.
    - Na segunda partida o saco abria fechado e ficava em "Misturando as palavras…" para sempre.
    - Rajada: opção de esconder as próximas palavras (nem quem dá a dica vê); sem ela, tocar numa palavra vai direto a ela e gasta um pulo.
    `tests/ss-saco.js` confere tudo com anfitrião, convidado e Telão.

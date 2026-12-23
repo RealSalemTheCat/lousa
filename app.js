@@ -10453,13 +10453,12 @@ function ssTurnsLeft(){
   const H = G.hist.filter(h => h.cards.length), pace = H.length ? Math.max(1, H.reduce((s, h) => s + ssHPts(h), 0) / H.length) : c.mode === 'lr' ? c.lrN * .6 : c.time / 10;
   const need = c.endm === 'turns' ? 2 : Math.ceil(Math.max(1, c.goal - Math.max(0, ...Object.values(ssTotals()))) / pace);
   return Math.max(1, Math.min(turns, Math.floor(((need - 1) * n + rest) * .7))); }
-/* põe na vez a parte dela: n = quantas cartas a vez deve mostrar. Quem adivinha não recebe a própria palavra enquanto der para deixar para outra pessoa */
-function ssBagMix(q, g, lr){
+/* põe na vez a parte dela: n = quantas cartas a vez deve mostrar. O sorteio é igual para todos: quem escreveu também pode receber a própria palavra (decisão do dono: palavra difícil pode ser tiro pela culatra) */
+function ssBagMix(q, lr){
   const L = SSD.bag; if (!SSD.mix || !L.length || !q.length) return q;
   const H = G.hist.filter(h => !h.lr && h.cards.length), n = lr ? q.length : Math.min(q.length, Math.max(3, Math.round(H.length ? H.reduce((s, h) => s + ssSeen(h), 0) / H.length * .8 : G.cfg.time / 10))), left = ssTurnsLeft(), x = L.length / left;
-  const k = Math.min(n, left === 1 ? L.length : Math.floor(x) + (Math.random() < x % 1 ? 1 : 0)), own = e => (e.by || []).some(id => g.includes(id)), last = left <= G.sched.length;
-  const take = L.filter(e => !own(e)).concat(last ? L.filter(own) : []).slice(0, k); if (!take.length) return q;
-  SSD.bag = L.filter(e => !take.includes(e));
+  const k = Math.min(n, left === 1 ? L.length : Math.floor(x) + (Math.random() < x % 1 ? 1 : 0)), take = L.slice(0, k); if (!take.length) return q;
+  SSD.bag = L.slice(take.length);
   const at = new Set(ssShuffle(Array.from({length: n}, (_, i) => i)).slice(0, take.length)), out = []; let b = 0;
   const rest = q.slice(); while (out.length < q.length) out.push(at.has(out.length) ? take[b++] : rest.shift());
   SSD.deck = rest.concat(SSD.deck); return out; }
@@ -10643,7 +10642,7 @@ function ssNextPass(){
 function ssPrep(){
   const c = G.cfg, sp = G.sched[G.si], lr = c.mode === 'lr';
   // as cartas da vez: na Rajada é a lista; na Carta na Testa, uma reserva grande (o que sobrar volta ao baralho)
-  const q = ssBagMix(ssDraw(lr ? c.lrN : 60), sp.g, lr), enc = G.enc[sp.k];
+  const q = ssBagMix(ssDraw(lr ? c.lrN : 60), lr), enc = G.enc[sp.k];
   if (enc && enc.w.length && !lr){
     const es = enc.w.map(w => ssCard(w, {c: -1, d: 0, s: 'enc', by: enc.from}));
     if (c.encWhere === 'mix'){ q.unshift(es[0]); let at = 1; es.slice(1).forEach(e => { at += 2 + Math.round(Math.random()); q.splice(Math.min(at, q.length), 0, e); }); }

@@ -1,6 +1,6 @@
 // Super Senha: saco preto e lista da Rajada, com anfitrião, um convidado de verdade e o Telão.
 // Falha com PAROU (a palavra entrou e a tela de alguém não mudou), PAPEL (o papel de quem escreveu não voa), FECHA (o saco não fecha nas telas),
-// SAIU (palavra da mesa que não sai na partida), PROPRIA (sai demais para quem escreveu), IR (tocar na palavra não vai para ela), PRESO (a segunda partida abre com o
+// SAIU (palavra da mesa que não sai na partida), PROPRIA (o sorteio favorece ou evita quem escreveu), IR (tocar na palavra não vai para ela), PRESO (a segunda partida abre com o
 // saco fechado, ou ele não segue), LIMITE (não gasta
 // pulo, ou passa do limite), DESFAZ, VAZOU (palavra que ainda vem aparece com a lista escondida) e CORTA.
 // Uso: node tests/ss-saco.js   (quadros tests/out/sssc-*.png; CEL=360x640)
@@ -53,9 +53,9 @@ const { launch, phone, room, wait } = require('./lib');
       await H.ev(`(act({t:'ssBagClose'}), hostClear(MV.ssBagT), MV.ssBagT = 0, MV.ssBagK = '', renderMode(), 1)`); await ate(async () => await H.ev('G.phase') === 'teams', 12000); const f = await H.ev('G.phase'); if (f !== 'teams') no('PRESO', `${scheme} ${m} parou em ${f}`); }
     // partidas inteiras de mentira: as palavras da mesa têm que sair
     if (scheme === 'dark') for (const o of [`{mode:'lr', lrN:8, turns:1, endm:'turns'}`, `{mode:'lr', lrN:8, goal:20, endm:'goal'}`, `{mode:'nt', time:60, turns:2, endm:'turns'}`]){
-      const r = await H.ev(`(() => { let want = 0, got = 0, own = 0; for (let z = 0; z < 60; z++){ Object.assign(G.cfg, {room:'on', fmt:'teams', tsize:2, rounds:false, enc:false, norep:false, skipMode:'free', lrHide:false, src:['app', 'bag'], diff:[1, 2, 3], bagN:3}, ${o}); G.gid = 'z' + z; G.phase = 'setup'; ssBegin(); G.pl.forEach((id, i) => G.bag[id] = ['aa', 'bb', 'cc'].map(x => x + i)); ssAfterBag(); ssDrawRun('all'); hostClear(MV.ssDrawT); ssNextPass();
+      const n = await H.ev('G.pl.length'), r = await H.ev(`(() => { let want = 0, got = 0, own = 0; for (let z = 0; z < 60; z++){ Object.assign(G.cfg, {room:'on', fmt:'teams', tsize:2, rounds:false, enc:false, norep:false, skipMode:'free', lrHide:false, src:['app', 'bag'], diff:[1, 2, 3], bagN:3}, ${o}); G.gid = 'z' + z; G.phase = 'setup'; ssBegin(); G.pl.forEach((id, i) => G.bag[id] = ['aa', 'bb', 'cc'].map(x => x + i)); ssAfterBag(); ssDrawRun('all'); hostClear(MV.ssDrawT); ssNextPass();
         const s = new Set(); for (let t = 0; t < 200; t++){ const tn = G.tn, g = tn.g[0]; tn.log = tn.lr ? 'ooosof' : 'o'.repeat(6 + z % 5); tn.st = 'go'; tn.t0 = hostNow(); ssClose(); G.hist[G.hist.length - 1].cards.forEach(e => { if (e.s === 'bag' && (tn.lr || e.r !== 'm')){ s.add(e.w); if (e.by.includes(g)) own++; } }); ssAfterVez(); if (G.phase === 'score'){ if (G.scoreEnd) break; ssNextPass(); } } want += G.pl.length * 3; got += s.size; } return [got / want, own / got]; })()`);
-      console.log(o, 'saíram', (r[0] * 100).toFixed(1) + '%', 'para o próprio autor', (r[1] * 100).toFixed(1) + '%'); if (r[0] < .97) no('SAIU', o + ' ' + r[0]); if (r[1] > .06) no('PROPRIA', o + ' ' + r[1]); }
+      console.log(o, 'saíram', (r[0] * 100).toFixed(1) + '%', 'para o próprio autor', (r[1] * 100).toFixed(1) + '%, o esperado é', (100 / n).toFixed(1) + '%'); if (r[0] < .97) no('SAIU', o + ' ' + r[0]); if (Math.abs(r[1] * n - 1) > .4) no('PROPRIA', o + ' ' + r[1]); }
     for (const p of [H, C, T]) p.errs.forEach(e => bad.push('ERRO ' + e));
   } catch(e){ bad.push(scheme + ' QUEBROU ' + e.stack.slice(0, 400)); } }));
   bad.forEach(x => console.log(x)); console.log(bad.length ? 'FALHOU' : 'ok'); await b.close(); process.exit(bad.length ? 1 : 0);
