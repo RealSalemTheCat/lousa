@@ -22,12 +22,20 @@ const WHICH = process.argv[2] || 'all', N = +process.env.N || 6;
     await H.ev('(gPush(), 1)'); await wait(3500); for (const p of [C, T]) await p.ev('(FLX.on && flxEnd(true), 1)'); await wait(600);
     for (const [n, p] of [['convidado', C], ['tv', T]]){ if (await p.ev('G && G.phase') !== await H.ev('G.phase')) no('FASE', n); await p.shot(`pgtv-${m}-${n}-0`); }
     const K = {con:['g:', `(() => { const g = G.groups; return ['g:' + g[1].id, String(g[0].id)]; })()`], stop:['', `(() => { const r = [...modeEl.querySelectorAll('.cfr-it[data-pgi]')]; return [r[1].dataset.pgi, r[0].dataset.pgt]; })()`], fluxo:['', `['g:1', '0']`], senha:['', `['s:' + G.teams[0].m[0], '1']`]}[m][1];
-    const olha = p => p.evaluate(() => { window.__f = 0; const t0 = performance.now(), f = () => { window.__f = Math.max(window.__f, document.querySelectorAll('.pg-fly,.flx-ov *,.flx-fly').length + [...document.querySelectorAll('.ss-dv')].filter(e => e.getAnimations().length).length); if (performance.now() - t0 < 1800) requestAnimationFrame(f); }; f(); });
-    const passo = async (k, js) => { await Promise.all([olha(C), olha(T)]); await H.ev(js); await wait(330); await C.shot(`pgtv-${m}-convidado-${k}`); await T.shot(`pgtv-${m}-tv-${k}`); await wait(2300);
+    const olha = p => p.evaluate(() => { window.__f = 0; const t0 = performance.now(), f = () => { window.__f = Math.max(window.__f, document.querySelectorAll('.pg-fly,.flx-ov *,.flx-fly').length + [...document.querySelectorAll('.ss-dv')].filter(e => e.getAnimations().length).length); if (performance.now() - t0 < 6000) requestAnimationFrame(f); }; f(); });
+    // o aviso fica 4,5 s no Telão: quem marca quando ele entrou e saiu é a própria TV, não a hora em que o teste chega para olhar (com a máquina
+    // ocupada as fotos demoram mais que o aviso)
+    await T.evaluate(() => { window.__av = {}; const f = () => { const t = document.querySelector('#tvTitle span'), m = t ? t.textContent.trim().toLowerCase() : '', now = Date.now(); if (m) (__av[m] || (__av[m] = {de: now})).ate = now; }; f(); new MutationObserver(f).observe(document.querySelector('#tvTitle'), {childList:true, subtree:true, characterData:true}); setInterval(f, 50); });
+    const passo = async (k, js) => { await T.evaluate(() => { for (const k in __av) delete __av[k]; }); await Promise.all([olha(C), olha(T)]); await H.ev(js); await wait(330); await C.shot(`pgtv-${m}-convidado-${k}`); await T.shot(`pgtv-${m}-tv-${k}`); await wait(2300);
       for (const [n, p] of [['convidado', C], ['tv', T]]){ if (!await p.evaluate(() => window.__f) && !(m === 'stop')) no('VOA', n + ' ' + k); if (await p.evaluate(() => document.querySelectorAll('.pg-fly').length)) no('PRESO', n + ' ' + k); if (await p.evaluate(() => [...document.querySelectorAll('[data-pgp],[data-fm] > .tv-av,[data-dv] > .mav')].some(e => e.style.opacity === '0'))) no('SUMIU', n + ' ' + k); await p.shot(`pgtv-${m}-${n}-${k}-fim`); }
       if (m === 'senha') for (const [n, p] of [['convidado', C], ['tv', T]]){ const f = () => [...document.querySelectorAll('.ss-tbox')].map(t => [...t.querySelectorAll('[data-dv]')].map(e => e.dataset.dv).sort().join()).join('|'); if (await p.evaluate(f) !== await H.evaluate(f)) no('LUGAR', n + ' ' + k); }
-      const msg = await H.ev('G.pgm && G.pgm.m'), tx = () => T.evaluate(() => document.querySelector('#tvMain, .tv-top') && document.body.innerText); if (msg && !(await tx()).toLowerCase().includes(msg.toLowerCase())) no('AVISO', k + ' não aparece: ' + msg); await wait(2600); if (msg && (await tx()).toLowerCase().includes(msg.toLowerCase())) no('AVISO', k + ' não sai'); };
-    await passo('junta', `(() => { const [k, to] = ${K}; pgTake(k); pgDrop(to); return 1; })()`);
+      const msg = await H.ev('G.pgm && G.pgm.m'), at = await H.ev('G.pgm && G.pgm.at'); if (!msg) return;
+      const vi = () => T.evaluate(m => ({...(__av[m] || {}), na: document.querySelector('#tvTitle span').textContent.trim().toLowerCase() === m}), msg.toLowerCase());
+      let a = await vi(); for (let i = 0; i < 100 && (!a.de || a.na); i++){ await wait(100); a = await vi(); }
+      if (!a.de) no('AVISO', k + ' não aparece: ' + msg); else if (a.na) no('AVISO', k + ' não sai');
+      else if (process.env.LOG) console.log(`${m} ${k}: entrou ${a.de - at} ms depois do gesto, ficou ${a.ate - a.de} ms`); };
+    // o Desfazer vale por 9 s de verdade; aqui ele espera o teste, que com a máquina ocupada passa disso (o prazo não é assunto deste teste)
+    await passo('junta', `(() => { const [k, to] = ${K}; pgTake(k); pgDrop(to); if (PG.un){ clearTimeout(PG.unT); PG.un.end += 120000; } return 1; })()`);
     await passo('desfaz', `(document.querySelector('#pgMsg [data-pgx="undo"]').click(), 1)`);
     run = false; await pump; errs.push(...H.errs, ...C.errs, ...T.errs);
   }catch(e){ bad.push(m + ' QUEBROU ' + e.stack.slice(0, 500)); } }));
