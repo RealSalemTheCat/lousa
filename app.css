@@ -998,7 +998,11 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .cxvb:active{transform:translateY(2px) scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.16),0 3px 8px -6px var(--v)}
 /* escolhido: anel por fora e um visto; o outro recua (ainda dá para trocar o voto) */
 .cxvb.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--v),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 8px 22px -6px var(--v)}
-.cxvb .cxvk{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--v);font:900 12px/1 var(--uif);box-shadow:0 0 0 2px var(--v)}
+/* selo de voto (vtChip), igual na Adedonha, no Conexões e na contestação do Super Senha */
+.vchip{position:absolute;z-index:1;top:-9px;right:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--panel);color:color-mix(in srgb,var(--v) 70%,var(--tx));font:800 13px/1 var(--uif);font-style:normal;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--v);animation:vchip .34s var(--spring)}
+.vchip > .ico{width:12px;height:12px;margin:0}
+.vchip-n{font:inherit}
+@keyframes vchip{from{transform:scale(.3);opacity:0}}
 .mf:has(.cxvb.on) .cxvb:not(.on){opacity:.5;filter:saturate(.5)}
 .cxvfx{position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:15px;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--v);pointer-events:none}
 .cxvp{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--v);pointer-events:none}
@@ -1264,9 +1268,9 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .vtc-ok .vtc-pts{color:var(--g)}.vtc-gold .vtc-pts{color:var(--y)}
 .vtc-pts.pz,.vtc-zero .vtc-pts{font-size:34px;color:var(--tx);transform-origin:50% 60%;font-variant-numeric:tabular-nums}
 
-.vtc-zero .vtc-pts.run,.vtc-zero.still .vtc-pts{color:var(--r)}
-.vtc-no .vtc-pts.run,.vtc-no.still .vtc-pts{color:var(--r)}
-.vtc-no .vtc-pts{transition:opacity .4s,transform .4s}.vtc-no .vtc-pts.end,.vtc-no.still .vtc-pts{opacity:.55;transform:scale(.9)}
+.vtc-no .vtc-pts{font-size:28px;transition:color .3s}
+.vtc-no .vtc-pts.run,.vtc-zero .vtc-pts.run,.vtc-no.still .vtc-pts,.vtc-zero.still .vtc-pts{color:var(--r)}
+.vtc-no .vtc-pts.end,.vtc-zero .vtc-pts.end,.vtc-no.still .vtc-pts,.vtc-zero.still .vtc-pts{opacity:.75}
 .vtc-pts.pb,.vtc-gold .vtc-pts,.vtc-split .vtc-pts{font-size:30px;color:var(--tx);position:relative}
 .vtc-gold .vtc-pts.run,.vtc-gold.still .vtc-pts{color:var(--y);text-shadow:0 0 18px rgba(255,207,63,.55)}
 .vtc-split .vtc-pts.run,.vtc-split.still .vtc-pts{color:var(--g)}
@@ -1281,9 +1285,6 @@ body.sfxon #app,body.sfxon .mode{visibility:hidden}
 .vtc-av.spread .vtc-sa:first-child{margin-left:0}
 .vtc-sa .mav{margin-left:0!important}
 
-.vtc-zero.still .vtc-pts,.vtc-zero .vtc-pts.end{transform:scale(.82)}
-.vtc-zero .vtc-pts.end{animation:vshrink .55s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes vshrink{0%{transform:scale(1.35)}60%{transform:scale(.72)}100%{transform:scale(.82)}}
 .vtc-gold .vtc-pts.end{animation:vgrow .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes vgrow{0%{transform:scale(.8)}55%{transform:scale(1.75)}100%{transform:scale(1.32)}}
 
@@ -2774,7 +2775,7 @@ body.rsink #rsBanner{opacity:.14}
 
 /* ícone no meio do texto (no lugar de símbolos e emoji): do tamanho da letra */
 .ico{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:none}
-.cxvb .ico{width:1.1em;height:1.1em;margin-right:2px}.cxvb .cxvk .ico{width:12px;height:12px;margin:0}
+.cxvb .ico{width:1.1em;height:1.1em;margin-right:2px}
 .tvw-ok .ico,.tvr-n .ico{width:1em;height:1em;vertical-align:-.1em}
 
 /* Telão em tela vertical (tablet em pé, TV girada): o que era lado a lado empilha */
@@ -3235,6 +3236,7 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .sel > .ss-cvb .ss-cvbt:not([aria-pressed=true]){opacity:.4}
 .sel > .ss-cvb .ss-cvbt[aria-pressed=true]{box-shadow:0 0 0 3px var(--ss-cb),0 0 0 6px var(--ss-cc)}
 .res > .ss-cvb .ss-cvbs{visibility:hidden}
+.ss-cvbt > .vchip{--v:var(--ss-cc);top:8px;right:8px}
 .ss-cvbl{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 18px var(--uif)}
 .ss-cvbl > .ss-ic{width:27px;height:27px}
 .ss-cvfx{position:absolute;inset:0;pointer-events:none}
@@ -3987,14 +3989,23 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-vb{--v:#3ddc84;position:relative;flex:1;height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--v) 72%,#fff),var(--v) 62%);color:#10130f;font:800 16.5px var(--uif);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 8px 18px -10px var(--v);transition:opacity .3s,filter .3s,box-shadow .2s}
 .adx-vb.no{--v:#ff5d6c;color:#1c0a0c}
 .adx-vb .ico{width:20px;height:20px}
-.adx-vb.on{box-shadow:0 0 0 3px var(--app-bg),0 0 0 5px var(--v),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16)}
+.adx-vb.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--v),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16)}
 .adx-vbs:has(.on) .adx-vb:not(.on){opacity:.5;filter:saturate(.5)}
 .adx-vbs.shut .adx-vb{opacity:.4}.adx-vbs.shut .adx-vb.on{opacity:.8}
-.adx-vn{position:absolute;right:11px;top:7px;font:800 13px/1 var(--uif);font-style:normal;opacity:.75;font-variant-numeric:tabular-nums}
+.adx-f > .adx-jn{flex:none;max-width:none;height:54px;padding:0 14px}
+.adx-vt{white-space:nowrap}
+@media (max-width:350px){.adx-f > .adx-jn{padding:0 11px}.adx-f > .adx-vbs{gap:8px}.adx-vb{gap:5px;font-size:15px}}
+.adx-hit{border:3px solid #ff6b6b;border-radius:50%}
+.adx-dst{border-radius:50%;background:color-mix(in srgb,var(--tx3) 80%,var(--panel2))}
+.adx-rv{margin-top:14px}
+.adx-rvh{display:grid;gap:2px;padding:12px 0 0}
+.adx-rvt{font:700 15px var(--uif);color:var(--tx)}
+.adx-rvd{font:500 12.5px var(--uif);color:var(--tx3)}
+.adx-rvs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 14px}
 .adx-f{min-height:77px}
 /* camada dos efeitos: fica no body, sempre por cima, e nunca recebe toque */
 .adx-ov{position:fixed;inset:0;z-index:93;pointer-events:none;overflow:hidden}
-.adx-pip,.adx-loss,.adx-coin,.adx-shard,.adx-bit,.adx-wave,.adx-sp{position:absolute;left:0;top:0}
+.adx-pip,.adx-loss,.adx-coin,.adx-shard,.adx-bit,.adx-wave,.adx-sp,.adx-hit,.adx-dst{position:absolute;left:0;top:0}
 .adx-pip{padding:.2em .45em;border-radius:.6em;background:#3ddc84;color:#0c2a19;font-family:var(--uif);font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .adx-loss{font-family:var(--uif);font-weight:800;line-height:1;color:#ff5d6c;white-space:nowrap;-webkit-text-stroke:.12em var(--panel);paint-order:stroke fill}
 .adx-coin{border-radius:50%;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 .22em #f2b42c,0 4px 10px -4px rgba(0,0,0,.6)}

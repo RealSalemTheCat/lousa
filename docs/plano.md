@@ -189,7 +189,13 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    abre, e cada parte sobe até o dono. Feito na v161; falta conferir no aparelho.
    Fila de avatares (pedido do dono): anéis e selos quase se encostavam com 8 na mesa. Feito: componente `avq` no Conexões e na
    Adedonha, celular e Telão, de 2 a 16 jogadores, com teste (`tests/filas.js`). Publicado na v159; falta conferir no aparelho.
-5. Mesmo exercício depois para o Rabisco.
+5. **Feito, à espera de publicação (pedidos do dono de 23/12).** Falta conferir no aparelho.
+   - Partida nova não repete letra das anteriores (12 h) nem traz respostas antigas; o Rabisco faz o mesmo com as palavras do app.
+   - Vale / Não vale com o número de votos no canto e contorno vazado, na Adedonha, no Conexões e na contestação do Super Senha.
+   - Juntar sempre à mão para o anfitrião, na votação e no resumo da categoria.
+   - Votar de novo no resumo; o placar da rodada abre o resumo de qualquer categoria. O Conexões ganhou o mesmo na conferência do par.
+   - Anulada e "já usada": a contagem vai a 0 e o 0 bate na carta, sem "−10" (o dono preferiu a contagem de hoje, com mais peso).
+6. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)
 
