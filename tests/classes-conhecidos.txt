@@ -70,11 +70,8 @@ DUPLA .tv-rxn { gap }
 DUPLA .tv-rxn { padding }
 DUPLA .youb { font-size }
 DUPLA .youb { margin-left }
-PEGA #tv b → .flx-nb
-PEGA #tv b → .flx-w
 PEGA #tv b → .ss-fit
 PEGA #tv b → .ss-wn
-PEGA #tv b → .tvf-gl
 PEGA .mrow > span:first-child → .ss-cath
 PEGA .mrow b → .ss-num
 PEGA .nbtn svg → .ico
@@ -100,16 +97,9 @@ SOLTA .cxintro p b
 SOLTA .cxnote b
 SOLTA .cxnote p
 SOLTA .flx-chip .mav svg
-SOLTA .flx-fish svg
-SOLTA .flx-pip svg
-SOLTA .flx-pool > svg
-SOLTA .flx-tv .flx-pool > svg
 SOLTA .gc-fi > svg
 SOLTA .gc-p > svg
-SOLTA .gp .fs svg
-SOLTA .gp small
 SOLTA .gpick.ani .gc-art .lg-art:not(.lg-fish) i
-SOLTA .gpts.fish svg
 SOLTA .let i
 SOLTA .lkey b
 SOLTA .lkey span
@@ -249,9 +239,6 @@ SOLTA .ss-tvax .ss-axp > b
 SOLTA .ss-tvax .ss-axp > small
 SOLTA .ss-tvbag .ss-bagmsg > b
 SOLTA .ss-tvbag .ss-bagmsg > span
-SOLTA .ss-tvbn > b
-SOLTA .ss-tvbn > small
-SOLTA .ss-tvbn > span
 SOLTA .ss-tvdraw .ss-dv .mav svg
 SOLTA .ss-tvdraw h6
 SOLTA .ss-tvenc b
@@ -311,7 +298,6 @@ SOLTA .ss-wm > svg
 SOLTA .ss-zones > span
 SOLTA .ss-zones em
 SOLTA .ss-zones svg
-SOLTA .tvf-fish svg
 SOLTA .tvl-cats span
 SOLTA .tvst-pal .vtc-who .mav svg
 SOLTA .tvx-ring .tv-clock b
