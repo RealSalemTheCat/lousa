@@ -9945,7 +9945,7 @@ const GC_ACT = {
   rabisco: q => { const d = q('.gc-dr')[0]; if (!d) return; const T = 3400, n = d.getTotalLength(), at = ms => ms / T, L = {easing: 'linear'};
     const mv = (x, y, ms) => ({transform: `translate(${(x - 91).toFixed(1)}px,${(y - 66).toFixed(1)}px)`, offset: at(ms), ...L});
     gcKf(q('.gc-pg')[0], [{opacity: 1, scale: '.02 1', offset: 0}, {opacity: 1, scale: '1 1', offset: at(300)}, {opacity: 1, scale: '1 1', offset: at(1500), easing: 'cubic-bezier(.5,0,.8,.5)'}, {opacity: 1, scale: '.02 1', offset: at(1800)}, {opacity: 0, scale: '.02 1', offset: 1}], T);
-    // o palpite aparece debaixo de um pedaço de papel que encolhe (recortar o texto fazia a capa piscar)
+    // o palpite aparece debaixo de um pedaço de papel que encolhe (mais leve que recortar o texto)
     gcKf(q('.gc-gz')[0], [[1, 0], [1, 420], [.01, 1020], [.01, T]].map(([x, ms]) => ({scale: `${x} 1`, offset: at(ms), ...L})), T);
     // o desenho antigo some debaixo da folha e é refeito depois que ela vira
     gcKf(d, [[1, 0], [1, 299], [0, 300], [0, 1900], [1, 3150], [1, T]].map(([v, ms]) => ({strokeDasharray: '1 2', strokeDashoffset: 1 - v, offset: at(ms), ...L})), T);
