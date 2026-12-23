@@ -1,6 +1,6 @@
 # Lousa — guia para sessões de desenvolvimento
 
-Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Conexões, Rabisco Sem Fio e Super Senha, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
+Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Junta 5 (no código e neste guia, Conexões), Rabisco Sem Fio e Super Senha, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
 
 **O que falta fazer** está em `docs/plano.md`, por frente e em ordem. Comece por lá; ao terminar um item, atualize o plano no mesmo commit.
 
@@ -109,10 +109,12 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 ## Janelas e vitrine de jogos (v139, escolha A "lista firme", `mockups/lousa-jogos.html`)
 
 - **Janela com abas tem altura fixa**: a Sala tem a mesma altura em todas as abas (celular: quase a tela toda; tela grande no centro: `min(86vh,820px)`), então as abas nunca saem de baixo do dedo. O conteúdo rola por dentro. Janela nova com abas: altura fixa desde o começo; nunca deixe a altura seguir o conteúdo.
-- **Vitrine** (`gamePickHTML`): cinco cartões iguais dividem a altura (`grid-template-rows:repeat(var(--n),minmax(84px,1fr)) 62px`, `--n` = `MODES.length`) e "Só a lousa" é uma faixa baixa no fim. O jogo atual troca a linha de jogadores por "em jogo" (texto; nada de selo por cima da arte). `MODES[i][4]` é a linha curta de jogadores ("2 a 8 · ideal 4 a 6").
-- **Tamanho pelo componente, não pela tela**: o cartão é `container-type:size` e escolhe letra e arte por `@container` (altura e largura dele). Nada de degraus `@media (max-height:...)` para acertar um componente: eles se acumulam (a vitrine tinha três) e um sempre esquece um caso.
-- **Classes da vitrine**: tudo começa com `gc-` (mais `gpick`, `gcard`, e a cor `g-<jogo>`); a arte é a do lounge (`lg-*`). Nada de componente genérico com tag solta (`.mcard svg`, `.mcard b`): cada texto tem classe própria (`gc-n`, `gc-t`, `gc-pt`, `gc-fn`, `gc-fd`).
-- `node tests/vitrine.js` (5 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS (as abas mudam de lugar ao trocar de aba), ROLA, ALTURA (cartões diferentes), ARTE (arte sai do cartão), CORTA (texto cortado), SELO (marcador cobre texto ou arte), TOQUE (tocar no cartão não abre o jogo), VAZA (regra de fora que pega a vitrine sem citá-la, ou `.mcard` de volta) e NOME (classe da vitrine em dois blocos). Jogo novo entra em `MODES` e o teste já confere o cartão dele.
+- **Escolha de jogos, "estante de capas"** (`gamePickHTML`, escolha do dono, `mockups/escolha-de-jogos.html`): no alto, grande, o que está acontecendo (`gc-top`: o jogo em uso com a rodada, "Recomeçar" e "Voltar ao jogo", ou "Só a lousa"); embaixo, uma capa por jogo, duas por linha (`gcard`), sem repetir o que está no alto. Sobrando uma, ela vira uma faixa baixa (`gc-odd`). Fora da sala as capas trazem a frase do jogo (`GTAG`).
+- **Capa de jogo**: cor própria igual nos dois temas (`.g-<jogo>` com `--gc1`, `--gc2` e `--gci`), desenho de fundo (`GC_BG`), arte (`gcArt`) e gesto (`GC_ACT`). Serve também à sala de espera e à tela do código no Telão, onde fica parada (peso no Chromecast). Jogo novo ganha os quatro.
+- **Gestos das capas** (`gcBeat`): a do jogo em uso repete; as outras se mexem uma de cada vez. Para sozinho com a folha fechada e com movimento reduzido. Rabisco: o palpite é escrito, a folha vira e nasce o desenho; Super Senha: cartas de duas faces que viram (escolhas do dono). Arte em SVG animada fica numa camada própria (`will-change`), senão a capa inteira é repintada a cada quadro. Foto de tela tirada no meio da animação pode sair com pedaços faltando: espere ~50 ms antes de cada quadro.
+- **Tamanho pelo componente, não pela tela**: a capa é `container-type:size` e escolhe letra e arte por `@container`. Nada de degraus `@media (max-height:...)` para acertar um componente.
+- **Classes**: tudo começa com `gc-` (mais `gpick`, `gcard` e a cor `g-<jogo>`), sem tag solta.
+- `node tests/vitrine.js` (6 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS, ROLA (sem jogo, acima de 600 px de altura), ALTURA, ARTE (sai da capa), CORTA, SOBRE (arte por cima de texto ou botão), AGORA (o alto não diz o que acontece, ou repete a capa), PARADA (o jogo em uso não se mexe), TOQUE, VAZA e NOME.
 
 ## Relógio do tempo (`tp-`) e a janela dele (`tj-`)
 
@@ -168,6 +170,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - **anfitrião** (nunca "host" na tela), **jogadores**, **a mesa** (quem está jogando), **partida** (o jogo inteiro) e **rodada**.
 - Botões do fim de jogo: **Sair do modo** e **Nova partida**. Voto: **Vale / Não vale**.
 - Super Senha: o que se adivinha é a **senha** (senhas simples, compostas e expressões), nunca “palavra”, em qualquer texto de tela do modo (celular, Telão, regras, saco preto, banidas). “Palavra” fica só no sentido estrito: a rodada “Uma palavra só” e “nenhuma palavra quebra no meio”. Nos outros jogos, “palavra” continua.
+- O jogo dos cinco dados se chama **Junta 5** em toda tela (escolha do dono, dez/2026); no código, nos testes e neste guia segue como Conexões (`con`, `cx`).
 - Conexões: as faces dos dados/cartas são **conceitos** (não "palavras", não "categorias"); o que o jogador escreve é a **conexão**. "Categoria" é termo da Adedonha.
 
 ## Armadilhas que já custaram retrabalho (não repita)
