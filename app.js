@@ -8064,7 +8064,7 @@ function tvReact(id, e){
   const i = document.createElement('i'); i.className = 'tv-rx';
   const dur = 3 + Math.random();
   i.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${c};--dx:${Math.round((Math.random() - .5) * 160)}px;--rot:${Math.round((Math.random() - .5) * 40)}deg;--dur:${dur.toFixed(2)}s`;
-  i.innerHTML = `<span>${e}<em class="tv-rxn">${tvAv(id)}<b>${esc(r.name || 'Jogador')}</b></em></span>`;
+  i.innerHTML = `<span class="tv-rxw">${e}<em class="tv-rxn">${tvAv(id)}<b>${esc(r.name || 'Jogador')}</b></em></span>`;
   box.appendChild(i); setTimeout(() => i.remove(), dur * 1000 + 100);
   tvSnd('pop');
 }
