@@ -231,3 +231,247 @@ firewall	3	a
 código-fonte	3	a
 programação	3	a
 bug	3	a
+# --- fácil (ampliação de dez/2026) ---
+filme de amor	1	a
+filme triste	1	a
+filme dublado	1	a
+filme legendado	1	a
+final triste	1	a
+beijo no fim	1	a
+mocinha da novela	1	a
+vilã da novela	1	a
+capítulo final	1	a
+jornal da noite	1	a
+comercial de margarina	1	a
+controle remoto sumido	1	a
+tv ligada	1	a
+tela grande	1	a
+vídeo engraçado	1	a
+vídeo de gatinho	1	a
+vídeo de receita	1	a
+vídeo curto	1	a
+foto de comida	1	a
+foto antiga	1	a
+foto borrada	1	a
+selfie no espelho	1	a
+mensagem de voz	1	a
+mensagem apagada	1	a
+mensagem de bom dia	1	a
+grupo da escola	1	a
+senha do wi-fi	1	a
+senha errada	1	a
+internet lenta	1	a
+joguinho viciante	1	a
+corretor automático	1	a
+figurinha de celular	1	a
+# --- normal (ampliação de dez/2026) ---
+vídeo	2	d
+blog	2	d
+tag	2	d
+notícia	2	d
+noticiário	2	d
+reportagem	2	d
+quadrinhos	2	d
+comédia	2	d
+tragédia	2	d
+drama	2	d
+ficção	2	d
+elenco	2	d
+cenário	2	d
+continuação	2	d
+sessão da meia-noite	2	a
+sessão pipoca	2	a
+cinema mudo	2	a
+cinema nacional	2	a
+filme de faroeste	2	a
+filme de guerra	2	a
+filme de suspense	2	a
+filme de época	2	a
+filme de natal	2	a
+filme de bichinho	2	a
+filme proibido	2	a
+filme sem fim	2	a
+comédia romântica	2	a
+ficção científica	2	d
+documentário de natureza	2	a
+documentário de crime	2	a
+série médica	2	a
+série de vampiro	2	a
+série cancelada	2	a
+última temporada	2	a
+novela das seis	2	a
+triângulo amoroso	2	a
+cena de perseguição	2	a
+erro de continuidade	2	a
+ator principal	2	d
+atriz principal	2	a
+ator coadjuvante	2	a
+dublê de corpo	2	a
+ponta no filme	2	a
+papel principal	2	a
+tela verde	2	a
+pegadinha na rua	2	a
+programa de fofoca	2	a
+programa de entrevista	2	a
+programa infantil	2	a
+programa humorístico	2	a
+programa de rádio	2	a
+prova do líder	2	a
+paredão	2	a
+voto de eliminação	2	a
+confessionário	2	d
+quarto do líder	2	a
+horário político	2	a
+última hora	2	a
+ao vivo	2	d
+fora do ar	2	a
+canal pago	2	a
+tv de tubo	2	a
+antena com bombril	2	a
+videogame antigo	2	a
+personagem de videogame	2	a
+última fase	2	a
+chefe final	2	a
+fim de jogo	2	a
+jogo online	2	a
+jogo de tiro	2	a
+jogo de luta	2	a
+jogo de corrida	2	a
+perfil falso	2	a
+perfil privado	2	a
+seguidor comprado	2	a
+stories	2	a
+indireta na internet	2	a
+comentário maldoso	2	a
+discussão na internet	2	a
+notícia falsa	2	a
+corrente de internet	2	a
+vídeo proibido	2	a
+vídeo de dancinha	2	a
+dancinha viral	2	a
+desafio da internet	2	a
+tutorial de maquiagem	2	a
+tutorial na internet	2	a
+live de madrugada	2	a
+canal de vídeos	2	a
+propaganda pulável	2	a
+anúncio chato	2	a
+compra pela internet	2	a
+carrinho abandonado	2	a
+promoção relâmpago	2	a
+golpe do pix	2	a
+golpe na internet	2	a
+senha forte	2	a
+nome de usuário	2	a
+aplicativo de namoro	2	a
+aplicativo de comida	2	a
+aplicativo de banco	2	a
+aplicativo de transporte	2	a
+encontro às cegas	2	a
+encontro marcado na internet	2	a
+mensagem não lida	2	a
+dois tracinhos azuis	2	a
+digitando	2	a
+foto do prato	2	a
+foto sem filtro	2	a
+filtro de cachorrinho	2	a
+modo noturno	2	a
+tela quebrada	2	a
+memória cheia	2	a
+celular sem bateria	2	a
+celular antigo	2	a
+celular na privada	2	a
+botão de ligar	2	a
+tela sensível ao toque	2	d
+# --- difícil (ampliação de dez/2026) ---
+sinopse	3	d
+antagonista	3	d
+longa-metragem	3	d
+curta-metragem	3	d
+média-metragem	3	a
+stop motion	3	a
+animação em massinha	3	a
+primeiro plano	3	d
+plano aberto	3	a
+voz em off	3	a
+narrador em off	3	a
+gancho da novela	3	a
+spin-off	3	a
+remake	3	d
+reboot	3	a
+trilogia	3	d
+prólogo	3	d
+epílogo	3	d
+quarta parede	3	a
+easter egg escondido	3	a
+fan fiction	3	a
+fanfic	3	a
+adaptação de livro	3	a
+filme cult	3	a
+filme noir	3	a
+filme b	3	a
+cinema de rua	3	a
+cine drive-in	3	a
+projeção	3	d
+rolo de filme	3	a
+fita de vídeo	3	d
+videolocadora	3	a
+videocassete	3	d
+rebobinar a fita	3	a
+telenovela	3	d
+radionovela	3	a
+fotonovela	3	a
+teledramaturgia	3	a
+stand-up comedy	3	a
+talk show	3	d
+direito de resposta	3	a
+furo de reportagem	3	a
+imprensa marrom	3	d
+imprensa sensacionalista	3	a
+paparazzo	3	d
+coletiva de imprensa	3	d
+capa de revista	3	a
+coluna social	3	a
+anúncio classificado	3	a
+palavra-chave	3	d
+motor de busca	3	d
+aprendizado de máquina	3	a
+banco de dados	3	d
+computação em nuvem	3	a
+sistema operacional	3	d
+linguagem de programação	3	d
+software livre	3	a
+código aberto	3	a
+código qr	3	a
+assinatura digital	3	a
+autenticação em dois fatores	3	a
+verificação em duas etapas	3	a
+vazamento de dados	3	a
+ataque hacker	3	a
+dark web	3	a
+janela anônima	3	a
+histórico de navegação	3	a
+cópia de segurança	3	d
+atalho de teclado	3	a
+papel de parede do celular	3	a
+barra de rolagem	3	a
+emoticon	3	d
+trending topic	3	a
+bolha da internet	3	a
+caça-clique	3	a
+nômade digital	3	a
+home office	3	a
+videoconferência	3	a
+microfone mudo	3	a
+moeda virtual	3	a
+carteira digital	3	a
+realidade aumentada	3	a
+mundo aberto	3	a
+primeira pessoa	3	d
+jogo de plataforma	3	a
+jogo de sobrevivência	3	a
+jogo independente	3	a
+personagem não jogável	3	a
+atualização do sistema	3	a
+código de trapaça	3	a
+campeonato de videogame	3	a

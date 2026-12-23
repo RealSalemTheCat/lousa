@@ -195,3 +195,153 @@ cabriolé	3	a
 coche	3	a
 carroção	3	a
 pau de arara	3	a
+# --- fácil (ampliação de dez/2026) ---
+carro velho	1	a
+carro novo	1	a
+carro usado	1	d
+carro quebrado	1	a
+carro sem gasolina	1	a
+ônibus lotado	1	a
+caminhão de bombeiro	1	a
+caminhão do gás	1	a
+moto barulhenta	1	a
+bicicleta sem freio	1	a
+barco de papel	1	a
+trem lotado	1	a
+pneu furado	1	d
+pneu careca	1	a
+motor	1	d
+buzina	1	d
+banco de trás	1	a
+banco da frente	1	a
+retrovisor	1	d
+para-brisa	1	a
+porta do carro	1	a
+placa do carro	1	a
+farol do carro	1	a
+chave do carro	1	a
+multa de trânsito	1	a
+carteira de motorista	1	d
+# --- normal (ampliação de dez/2026) ---
+veículo	2	d
+nave	2	d
+automóvel	2	d
+conversível	2	d
+motocicleta	2	d
+aeronave	2	d
+embarcação	2	d
+espaçonave	2	d
+caravana	2	d
+comboio	2	d
+viatura policial	2	d
+carro-bomba	2	d
+carro de som	2	a
+carro blindado	2	a
+carro automático	2	a
+carro importado	2	a
+carro alugado	2	a
+carro de fuga	2	a
+carro fúnebre	2	d
+carro de golfe	2	a
+carro de aplicativo	2	a
+caminhão basculante	2	a
+caminhão betoneira	2	a
+caminhão-guincho	2	a
+ônibus de viagem	2	a
+ônibus elétrico	2	a
+trem de pouso	2	d
+trem de passageiros	2	d
+trem a vapor	2	a
+metrô lotado	2	a
+vagão-restaurante	2	a
+vagão de carga	2	a
+navio cargueiro	2	d
+navio de guerra	2	d
+navio petroleiro	2	a
+navio fantasma	2	a
+submarino nuclear	2	d
+submarino amarelo	2	a
+barco a motor	2	a
+barco salva-vidas	2	a
+jangada de vela	2	a
+canoa furada	2	a
+avião comercial	2	d
+avião presidencial	2	a
+jato particular	2	a
+bicicleta dobrável	2	a
+bicicleta de carga	2	a
+moto elétrica	2	a
+triciclo infantil	2	a
+airbag	2	d
+bagageiro	2	a
+capô	2	d
+porta-malas cheio	2	a
+câmbio automático	2	d
+câmbio manual	2	a
+pedal do acelerador	2	d
+freio de mão	2	a
+freio a disco	2	d
+marcha à ré	2	a
+ponto morto	2	a
+embreagem	2	d
+radiador	2	d
+escapamento furado	2	a
+bateria arriada	2	a
+tanque cheio	2	a
+vidro elétrico	2	a
+vidro fumê	2	a
+teto solar	2	d
+piloto automático	2	d
+caixa-preta	2	d
+asa do avião	2	a
+turbina do avião	2	a
+cabine do piloto	2	a
+hélice de helicóptero	2	a
+vaga de estacionamento	2	a
+seta ligada	2	a
+limpador de para-brisa	2	a
+# --- difícil (ampliação de dez/2026) ---
+pedalinho de cisne	3	a
+girocóptero	3	a
+teco-teco	3	a
+bombardeiro	3	d
+contratorpedeiro	3	d
+igara	3	a
+junco chinês	3	a
+draga	3	a
+hovercraft	3	d
+lancha voadora	3	a
+locomotiva a vapor	3	d
+bonde elétrico	3	a
+bonde puxado a burro	3	a
+trólebus	3	d
+veículo leve sobre trilhos	3	a
+biga	3	d
+quadriga	3	a
+carroça de feno	3	a
+jipe militar	3	a
+velocípede	3	a
+monociclo elétrico	3	a
+segway	3	a
+cupê	3	d
+perua	3	a
+furgão	3	a
+motor-home	3	d
+buggy de praia	3	a
+fusquinha	3	a
+satélite artificial	3	d
+carburador	3	d
+chassi	3	d
+para-lama	3	a
+calota	3	d
+correia dentada	3	a
+vela de ignição	3	d
+leme	3	d
+quilha	3	d
+proa	3	d
+popa	3	d
+bombordo	3	d
+estibordo	3	d
+convés	3	d
+mastro	3	d
+tombadilho	3	a

@@ -20,7 +20,11 @@ run palavras-partidas.js
 run ss-fim.js
 run ss-contesta.js
 run ss-tempo.js
+run ss-saco.js
+CEL=360x640 run ss-saco.js
 run ss-mesa.js
+run ss-banco.js
+CEL=320x568 run ss-banco.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6
