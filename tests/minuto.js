@@ -4,8 +4,10 @@
 //  FORA   passa da tela   SOBRA  fica algo na tela depois   APAGADO  o minuto do relógio não volta   TOQUE  recebe toque   CEDO  toca no começo da contagem
 // Uso: node tests/minuto.js [stop,con,livre,contorno,fluxo,rabisco,opcao,muda]   (SCH=light; CEL=360x640; FOTOS=1 grava a tira tests/out/min-<tela>-NN.jpg)
 const fs = require('fs'), path = require('path'), { launch, phone, room, done, wait, OUT } = require('./lib');
-const REC = `(() => { const R = window.__r = []; const f = () => { const g = document.querySelector('.tp-mg'), d = document.querySelector('.tp-md .tp-t');
-  if (d){ const b = d.getBoundingClientRect(), w = document.querySelector('.tp-mw').getBoundingClientRect(), v = getComputedStyle(document.querySelector('.tp-mw')).visibility !== 'hidden'; R.push([performance.now(), b.left + b.width / 2, b.top + b.height / 2, b.height, v ? Math.min(b.left, w.left) : b.left, v ? Math.max(b.right, w.right) : b.right, v ? w.left - b.right : 0, v ? 1 : 0]); } window.__rf = requestAnimationFrame(f); }; f(); })()`;
+// o lugar é medido com a hora do quadro em que foi desenhado (este laço roda antes do desenho do quadro, então vê o anterior).
+// Com performance.now() a hora variava com a carga do computador e o teste acusava trancos que não existiam
+const REC = `(() => { const R = window.__r = []; let pt = performance.now(); const f = now => { const ts = pt; pt = now; const g = document.querySelector('.tp-mg'), d = document.querySelector('.tp-md .tp-t');
+  if (d){ const b = d.getBoundingClientRect(), w = document.querySelector('.tp-mw').getBoundingClientRect(), v = getComputedStyle(document.querySelector('.tp-mw')).visibility !== 'hidden'; R.push([ts, b.left + b.width / 2, b.top + b.height / 2, b.height, v ? Math.min(b.left, w.left) : b.left, v ? Math.max(b.right, w.right) : b.right, v ? w.left - b.right : 0, v ? 1 : 0]); } window.__rf = requestAnimationFrame(f); }; window.__rf = requestAnimationFrame(f); })()`;
 (async () => {
   const b = await launch(), only = (process.argv[2] || 'stop,con,livre,contorno,fluxo,rabisco,opcao,muda').split(','), pages = [];
   const um = async k => {
@@ -36,7 +38,7 @@ const REC = `(() => { const R = window.__r = []; const f = () => { const g = doc
       const pe = Math.max(...r.filter(x => x[0] - p[0] < 190).map(x => x[2] + x[3] / 2)) - c0.y - c0.h / 2; if (pe > 1.5) F(`PARTIDA ${n}: desce ${pe.toFixed(1)} px abaixo do relógio antes de saltar`); // o pé fica na linha do relógio
       if (q[0] - r[r.length - 2][0] < 26 && (near(q, c1) > 2.5 || Math.abs(q[3] - c1.h) > 3)) F(`CHEGADA ${n}: ${near(q, c1).toFixed(1)} px, altura ${q[3].toFixed(1)} de ${c1.h.toFixed(1)}`); if (+c1.o < 1) F(`APAGADO ${n}`);
       // tranco: aceleração por quadro muito acima do que o próprio gesto tem (velocidade em px por ms)
-      let mx = 0, at = 0; for (let i = 2; i < r.length; i++){ const d1 = r[i][0] - r[i - 1][0], d0 = r[i - 1][0] - r[i - 2][0]; if (d1 > 26 || d0 > 26 || d1 < 8 || d0 < 8) continue; const v = j => (r[i][j] - r[i - 1][j]) / d1 - (r[i - 1][j] - r[i - 2][j]) / d0, a = Math.max(Math.hypot(v(1), v(2)), Math.abs(v(3))); if (a > mx){ mx = a; at = r[i][0] - r[0][0]; } }
+      let mx = 0, at = 0; for (let i = 2; i < r.length; i++){ const d1 = r[i][0] - r[i - 1][0], d0 = r[i - 1][0] - r[i - 2][0]; if (d1 > 60 || d0 > 60 || d1 < 8 || d0 < 8) continue; const v = j => (r[i][j] - r[i - 1][j]) / d1 - (r[i - 1][j] - r[i - 2][j]) / d0, a = Math.max(Math.hypot(v(1), v(2)), Math.abs(v(3))); if (a > mx){ mx = a; at = r[i][0] - r[0][0]; } }
       const over = Math.max(...r.map(x => Math.max(-x[4], x[5] - R.w, x[2] + x[3] / 2 - R.h))); if (over > 0) F(`FORA ${n}: ${over.toFixed(0)} px`); if (mx > 1.6) F(`SALTO ${n}: ${mx.toFixed(2)} px/ms em ${at.toFixed(0)} ms`);
       const mid = r.filter(x => x[0] - r[0][0] > 700 && x[0] - r[0][0] < (n > 1 ? 1700 : 2100)); if (mid.some(x => !x[7] || x[6] > x[3] * .16)) F(`SOLTA ${n}: a palavra sumiu ou se soltou do algarismo`);
       console.log(k, n, `quadros ${r.length}, maior variação ${mx.toFixed(2)} em ${at.toFixed(0)} ms, folga ${(-over).toFixed(0)} px`);
