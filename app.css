@@ -1700,7 +1700,7 @@ body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter
 .tv-big-qr span b{color:#f4f1ea}
 /* pareamento */
 .sc-pair{gap:1.6em}
-.tvpair-art{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.5em;width:min(100%,92em)}
+.tvpair-art{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.5em;width:min(100%,104em)}
 .tvpair-g{display:flex;flex-direction:column;align-items:center;gap:.5em;min-width:0}
 .tvpair-ar{height:calc(var(--z) * 130px);display:grid;place-items:center;width:100%;border-radius:1.3em}
 .tvpair-g > b{font:700 1.15em/1.1 var(--uif);color:rgba(244,241,234,.7);text-align:center}
@@ -1750,9 +1750,9 @@ body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter
 .tvlb-fx{position:absolute;pointer-events:none;overflow:visible;z-index:2}
 .tvlb-p b{font-size:calc(1.15em * var(--nf,1));max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.1}
 .tvlb-p small{font-size:.8em;color:var(--a);font-weight:700;margin-top:-.3em}
-.tvlb-games{display:flex;flex-direction:column;align-items:center;gap:.9em;width:100%;max-width:80em}
+.tvlb-games{display:flex;flex-direction:column;align-items:center;gap:.9em;width:100%;max-width:92em}
 .tvlb-games p{margin:0;color:rgba(244,241,234,.6);font-size:1.15em}
-.tvlb-games > div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1em;width:100%}
+.tvlb-games > div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.1em;width:100%}
 .gc-tvc{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.5em;padding:.9em .8em 1em;border-radius:1.3em;animation:tvslide .5s both;animation-delay:calc(.3s + var(--i) * 90ms)}
 .tvlb-games .gc-tva{height:104px;font-style:normal;zoom:calc(var(--z) * .9)}
 .gc-tvn{font:800 1.5em/1.1 'Bricolage Grotesque',var(--uif);text-align:center}
@@ -2406,7 +2406,7 @@ body.settings[data-win=room][data-gtab=modos] .sheet-body{display:flex;flex-dire
 .gc-sf4{font:800 11px var(--uif)}
 .gc-sv{width:26px;height:26px}
 .gc-fa{display:block;flex:none;width:54px;height:47px;transform:rotate(var(--r))}.gc-fa:nth-child(2){width:72px;height:62px;margin:-8px -7px 0}
-.gc-fv{width:100%;height:100%;overflow:visible}
+.gc-mk{width:100%;height:100%;overflow:visible}
 .gc-br{width:64px;height:48px;border-radius:9px;background:#1c1e22;color:#fff;border:3px solid #f3e6c8}
 .gc-bv{width:34px;height:34px}
 /* o que está acontecendo */
@@ -2752,9 +2752,9 @@ body.rsink #rsBanner{opacity:.14}
 /* Telão em tela vertical (tablet em pé, TV girada): o que era lado a lado empilha */
 @media (orientation:portrait){
   .tv-top{grid-template-columns:minmax(0,1fr) auto;gap:.6em 1em;height:11.4em}.tv-brand{min-width:0}.tv-title{order:3;grid-column:1 / 3;max-width:none}.tv-title b{font-size:2.1em}.tv-jc{min-width:0}
-  .sc-pair .tvpair-art{display:flex;flex-wrap:wrap;justify-content:center;row-gap:1em}.sc-pair .tvpair-g{flex:0 0 calc((100% - 3em) / 3)} /* 5 jogos: 3 + 2, centrados */.tvpair-h b{font-size:3em}
+  .sc-pair .tvpair-art{display:flex;flex-wrap:wrap;justify-content:center;row-gap:1em}.sc-pair .tvpair-g{flex:0 0 calc((100% - 3em) / 3)} /* 6 jogos: 3 + 3 */.tvpair-h b{font-size:3em}
   .tvlb-row{flex-direction:column;gap:1.2em}.tvlb-join{justify-content:center}.tvlb-inv{display:grid;grid-template-columns:auto auto;column-gap:1.4em;row-gap:.6em;width:auto;text-align:left}.tvlb-inv > .tvlb-qr{grid-row:1 / 4;grid-column:1}.tvlb-inv > small,.tvlb-inv > .tvlb-code,.tvlb-inv > span{grid-column:2}.tvlb-qr canvas{width:9em;height:9em}.tvlb-who{width:100%;align-items:center;flex:1 1 0;min-height:0}.tvlb-ppl{justify-content:center}
-  .tvlb-games > div{display:flex;flex-wrap:wrap;justify-content:center;gap:.7em}.tvlb-games .gc-tvc{flex:0 0 calc((100% - 1.4em) / 3);padding:.6em .4em .7em}.gc-tvn{font-size:1.1em}.tvlb-games .gc-tva{height:90px;zoom:calc(var(--z) * .8)} /* 5 jogos: 3 + 2, centrados */
+  .tvlb-games > div{display:flex;flex-wrap:wrap;justify-content:center;gap:.7em}.tvlb-games .gc-tvc{flex:0 0 calc((100% - 1.4em) / 3);padding:.6em .4em .7em}.gc-tvn{font-size:1.1em}.tvlb-games .gc-tva{height:90px;zoom:calc(var(--z) * .8)} /* 6 jogos: 3 + 3 */
   .sc-lg{flex-direction:column;align-items:center;gap:1.2em}.sc-lg > section{width:100%;align-items:center}
   .tvl-name{font-size:3em}.tvl-goal{font-size:1.15em}.tvl-hero .tv-art{margin-bottom:.2em}
   .tvl-side .tv-big-qr{flex-direction:row;text-align:left}

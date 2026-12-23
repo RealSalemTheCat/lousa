@@ -10627,7 +10627,7 @@ function gcArt(k){
   if (k === 'con') return w('', [0, 1, 2, 3, 4].map(i => `<i class="gc-die" style="--c:${['#ff6b7d', '#ffc53d', '#efe9dd', '#3fd3c6', '#d9c2ff'][i]};--r:${[-12, 7, -4, 10, -8][i]}deg">${cxIcon(CX_COL[i].d[0][(i * 2 + 1) % 6][0])}</i>`).join(''));
   if (k === 'rabisco') return w('', gcNbs());
   if (k === 'senha') return w('', gcSc(1, -11, '?', 2, 'girafa') + gcSc(2, 2, 'senha', 1, '?') + gcSc(3, 12, svg(SS_I.bag, 2, 'gc-sv'), 4, 'fofoca'));
-  if (k === 'impostor') return w('', [[0, '#6cc8ff', -8], [1, '#ffb27a', 4], [0, '#7ee0a8', 9]].map(([m, c, r]) => `<i class="gc-fa" style="--r:${r}deg">${imFace(m, c, 'gc-fv')}</i>`).join(''));
+  if (k === 'impostor') return w('', [[0, '#6cc8ff', -8], [1, '#ffb27a', 4], [0, '#7ee0a8', 9]].map(([m, c, r]) => `<i class="gc-fa" style="--r:${r}deg">${imFace(m, c, 'gc-mk')}</i>`).join(''));
   return w('', `<i class="gc-br" style="--r:-5deg">${svg('<path class="gc-dr" pathLength="1" d="M4 17c2-7 4-9 6-6s2 5 4 2 3-6 6-5"/>', 2.4, 'gc-bv')}</i>`);
 }
 // em que pé está a partida, numa linha
