@@ -1996,7 +1996,7 @@ window.LousaFinal = (() => {
       e.className = 'pf-tr';
       e.innerHTML = tv
         ? `${hd}<div class="pf-trk">${lk}${tx}</div><div class="pf-trg" style="--pfcols:${D.n > 8 ? 4 : Math.min(4, Math.ceil(D.n / 2))}">${ro}</div>`
-        : `${hd}<div class="pf-trb ${o.tv && D.n > 7 ? 'pf-trb2' : ''}"><div class="pf-trk">${lk}${tx}</div>${ro}</div>`;
+        : `${hd}<div class="pf-trb ${this.o.tv && D.n > 7 ? 'pf-trb2' : ''}"><div class="pf-trk">${lk}${tx}</div>${ro}</div>`;
       box.insertBefore(e, this.root);
       const f = (this.fly = document.createElement('div'));
       f.className = 'pf-fly';

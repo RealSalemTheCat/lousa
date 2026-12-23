@@ -4397,7 +4397,7 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-cl .pf-rw{min-height:var(--pfrh);padding-block:0;padding-right:14px;font-size:18px}
 .pf-tv .pf-rw{pointer-events:none}
 .pf-tv .pf-b{gap:5px;padding-bottom:8px}
-.pf-tv .pf-b > .pf-hx{padding-block:7px}
+.pf-tv .pf-b > .pf-hx{padding-block:5px}
 .pf-cl .pf-rwv{font-size:21px}
 .pf-cl .pf-rw > .pf-av{--pfz:calc(var(--pfrh) - 8px)}
 .pf-cl .pf-d{padding:7px 10px;border-radius:12px;background:rgba(14,6,24,.55);color:#fff}

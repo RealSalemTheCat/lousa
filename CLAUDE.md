@@ -12,6 +12,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 | `app.css` | todo o estilo (tokens de tema, componentes, cada jogo, telão) |
 | `app.js` | todo o app num IIFE só (~8.500 linhas): lousa, rede, jogos, telão, laboratório |
 | `sw.js` | service worker; `VERSION = 'lousa-vN'` |
+| `final.js` | a final em 3D das partidas (cena, torres, pódio, painel); carregado no meio da partida, com `vendor/three.min.js` |
 | `palavras.js` | banco de palavras do Super Senha (`docs/banco-de-palavras.md`) |
 | `vendor/` | bibliotecas de terceiros (não editar) |
 | `mockups/` | páginas soltas de proposta visual para o dono validar |
@@ -97,7 +98,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Categorias do banco**: a escolha (`cfg.cats`) é por número, mas as regras salvas guardam também os nomes (`cids`); `ssCatsFix` refaz a escolha pelo nome quando `SS_CATS` muda: categoria nova entra ligada, categorias juntadas seguem `SS_CALIAS` (casa e ferramentas → objetos). Ao juntar ou renomear categoria, acrescente o par em `SS_CALIAS`. O "não repetir" guarda até 20.000 palavras (`ssUsed`).
 - **Tamanho**: as cartas usam container query (`container-type:size` no palco + `cqw/cqh`), então o mesmo HTML serve para celular em pé, deitado e TV. Elementos de tamanho fixo: nada muda de tamanho ao passar o dedo.
 - **Ainda não feito**: o formato "todas as duplas juntas" do revezamento; no placar, o que o mockup 6 tem e o app não: "Com equipes / Sem equipes", "Vezes anteriores" (abrir uma vez antiga e corrigir palavra por palavra) e "Correções desta partida".
-- **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
+- **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar no meio da partida), `ssseal` (última rodada, total lacrado), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
 - Testes: `node tests/smoke-senha.js [nt|plate|lr|tv]` (partida inteira com bots; quadros `tests/out/ss-*`, a vez fotografada com o celular deitado), `node tests/classes.js`, `node tests/tv.js ss` (quadros `tv-5*`/`tv-6*`).
 
 ## Design: regras já decididas
@@ -209,6 +210,16 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - Arraste que começa onde nada rola move a página inteira, mesmo com `overflow:hidden`. Quem segura é o `touchmove` do bloco `KBP`, só com o teclado aberto; arrastar título ou rodapé de um jogo rola o `.mb` dele.
 - `.mode.kb-on` = teclado aberto em qualquer jogo; `.mode.kb-min` = título e rodapé encolhidos, só quando a altura visível fica abaixo de `KB_LOW` (405 px): em tela folgada nada muda de tamanho, a pedido do dono. O Conexões usa `.kbo`. Tela nova com campo: confira com `node tests/iphone.js`.
 
+## A final das partidas (`final.js`, classes `pf-`; mockup `mockups/placar-final-3d.html`)
+
+- **Duas partes**: `final.js` (`LousaFinal.Show`) só desenha; o bloco "a final" do `app.js` conversa com o jogo: `pfWant` (quando abre), `pfData`/`pfRows` (dados), `pfSync` (abre, atualiza e fecha, chamado por `renderMode` e `tvRender`). A linha do tempo parte de `G.v0`, igual no celular e no Telão.
+- **O fim simples continua por baixo** (`cerHTML`, `cerRun`, `tvPodium`): é a reserva quando a final não carrega (`pfFail`) e a fonte dos botões (`pfBtns` copia os do `.mf` e repassa o toque). Nunca o remova. Teste que precisa dele: `PF.fail = 1`.
+- **Níveis** (`PF.q`): 2 completa, 1 leve, 0 sem 3D (também com movimento reduzido, prévia e Modo Desempenho). A cena mede os quadros e desce sozinha.
+- **Total lacrado**: `gLastRd()` diz se a rodada é a última e `gSealed()` se o total está escondido agora (fases em `GSEAL`). Tela nova que mostra total precisa perguntar a `gSealed()` e usar `sealHTML()` (na TV, `tvSealed`). Na Adedonha a última é marcada pelo anfitrião (`G.nl` = a próxima, `G.last` = esta).
+- **Jogo novo**: `PF_C` (cores), `pfRows` (pontos e pontos da última rodada), `pfData` (destaques), `gLastRd`, `GSEAL`, o cenário em `W` e `H0` no `final.js`, e `FIM`/`SOMA` no teste.
+- **Tamanho**: o palco (`.pf-in`) tem medida própria e é ampliado por `transform`; tudo lá dentro é em px do palco. Ícone leva a classe `pf-sv`, sem tag solta. Nada de `color-mix`, `cqw` ou `@container` escrito por JS: o Chromecast não entende.
+- `node tests/final.js [lacre|final|toques]` (`N`, `JOGO`, `SCH`, `CEL`, `TV`, `NIVEL`, `NAV`, `FOTOS=1`) falha com AVISO, TOTAL, BOTAO, ABRE, RESERVA, TELAO, PULO, CORTA, RESUMO, MINIMIZA, CORRIGE, SOBRA e ERRO. No laboratório: "Fim de jogo" de cada jogo e "Última rodada" no Super Senha.
+
 ## Telão (v104)
 
 - **Cena nunca contém filho absoluto**: o `tvFit` mede só os filhos no fluxo e centraliza o bloco. Selo no canto, balão e rodapé ficam **fora** de `.tv-sc` (ex.: `#tvLink`, `.tv-dock`). Um `position:absolute` dentro da cena já deslocou tudo 150 px para a esquerda.
@@ -284,6 +295,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.
+  - `final.js`: a final das partidas e o total lacrado (seção própria).
   - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
   - `con-repetida.js`: quando uma conexão conta como repetida; falha com JUNTA, EXATA, DUVIDA, OUTRO, AVISO, PALAVRA e CORTA.

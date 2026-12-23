@@ -350,38 +350,19 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
    O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
 
-## 14. Placar final e pódio com suspense (mockup na quarta versão, espera o ok do dono)
+## 14. Placar final e pódio com suspense (no app; falta o dono conferir no celular e na TV)
 
-Relato (dez/2026): o placar da última rodada já mostra o total, então o pódio não revela nada; e o pódio de hoje começa pelo 1º lugar.
-Decidido pelo dono: a última rodada mostra só os pontos dela, com o total lacrado; e, sem limite definido, o anfitrião pode avisar que a próxima é a última.
-O primeiro mockup (`mockups/placar-final.html`) ele achou tímido e com cara de baixo orçamento (holofotes cortados, elementos soltos, vazio).
-Proposta atual em `mockups/placar-final-3d.html`: cena 3D (three.js) em que todos sobem em torres feitas das peças do jogo, até o pódio; e a chave "A próxima é a última" com aviso de tela cheia para a mesa.
-Segunda versão, depois dos comentários do dono (gostou do show): abertura com as letras nas peças do jogo; nome e pontos presos a cada torre; peças tiradas da arte do app
-(Junta 5 = dados de conceitos, Rabisco = cadernos com lombada e desenho, Super Senha = cartas); palco em degraus no lugar do chão que parecia piscina; destaques e
-classificação num painel depois da festa (na TV, em colunas); três níveis: completa, leve e sem 3D, com a mesma linha do tempo. No Telão, o Modo Desempenho usa a sem 3D.
+Relato (dez/2026): o placar da última rodada já mostrava o total, então o pódio não revelava nada. O dono aprovou o mockup `mockups/placar-final-3d.html`.
 
-Terceira versão, depois de novos comentários dele: a tela da última rodada vira o show (o cadeado abre, a luz dele abre o cenário e os ícones saem da lista para virar as
-fichas); "Placar final" em letreiro, sem letras nas peças (elas giram em volta e mergulham para formar as torres); nome e pontos pintados no bloco do dono de cada torre, até
-duas linhas; cores mais vivas; 24 peças diferentes por jogo; ícones e textos em resolução maior. Depois da coroação: abas Destaques e Classificação, e o resumo do jogador
-(`pvHTML`) por cima do pódio, aberto pela lista ou pelo próprio pódio. A cena não para no fim.
+1. **Feito.** Na última rodada aparecem só os pontos dela, com o total lacrado em todo lugar: placar, etiqueta do nome, aba Placar, resumo do jogador, faixa e cenas do Telão. Correção continua valendo.
+2. **Feito.** Adedonha sem limite: chave "A próxima é a última" no placar da rodada, com aviso de tela cheia para a mesa.
+3. **Feito.** Final em 3D (`final.js`) nos cinco jogos, no celular e no Telão, com três níveis: completa, leve e sem 3D. O nível cai sozinho em aparelho lento; o Modo Desempenho do Telão usa a sem 3D.
+4. **Feito.** Destaques, classificação, resumo do jogador, "Corrigir", guardar senhas e os botões do fim continuam na tela nova. Sem o arquivo ou sem suporte, vale o fim simples de antes.
+5. **Feito.** Cenário do Impostor pronto no `final.js`. Falta ligar os pontos e os destaques dele, junto com o jogo (frente do Impostor).
+6. Falta conferir em aparelho real: fluidez no celular do dono e no Chromecast (aqui só simulados, inclusive com o Chromium 90).
+7. Sem resposta do dono: limite por rodadas ou por pontos na Adedonha (hoje sem limite).
 
-Quarta versão (o dono aprovou o conjunto e a passagem do 2D para o 3D; pediu nomes mais bonitos e a final do Impostor): o alto da torre virou uma placa escura com o nome,
-friso dourado e um bloco na cor da pessoa com os pontos, em Lilita One (já carregada pelo app); quem para aparece no alto com o mesmo desenho. Final do Impostor em clima de
-baile de máscaras: torres de cartas com máscaras e losangos; todos entram de máscara, ela cai quando o lugar da pessoa é revelado e a de quem vence cai só no pódio.
-Destaques do Impostor: Mestre do disfarce, Melhor detetive, Salvo pela palavra, Cara de culpado e Acima de qualquer suspeita. Ela entra no app junto com o jogo (frente 12).
-
-Ao fazer:
-1. Uma função só diz se a rodada é a última (Conexões e Rabisco por rodadas, Super Senha por rodadas ou meta, Segue o Fluxo quando a rodada esvazia o cardume).
-2. Com o placar lacrado, o total some também da etiqueta do nome, da aba Placar, do resumo do jogador e da faixa do Telão. No Telão cada jogo desenha
-   o seu placar à parte (`tvStopScene`, `tvFluxoScene`, `tvConScene`, `tvRabiscoScene`, `tvSenhaScene`). O Super Senha hoje diz quem chegou à meta.
-3. Adedonha não tem limite: propor ajuste por rodadas ou por pontos (de fábrica, sem limite) e a chave "A próxima é a última" no placar da rodada.
-4. A cerimônia (`cerHTML`, `cerRun`, `tvPodium`) segue `G.v0` pelo relógio do anfitrião, igual no celular e no Telão.
-5. O three.js vai em `vendor/`, carregado só perto do fim da partida, com versão simples para aparelho sem WebGL ou com o modo leve ligado. Medir a fluidez em celular real e na TV.
-6. Nada do fim de hoje se perde: todos os destaques de cada jogo (`awardsHTML`, até 4 ou 6), o resumo do jogador, a regra do desempate do Conexões, "Corrigir" do Segue o Fluxo,
-   o cartão de guardar senhas do Super Senha (`ssKeepHTML`) e o Rabisco sem pontos, que vai direto aos destaques, sem torres.
-7. Partida encerrada antes da hora: a mesma passagem, sem o cadeado, porque o total já estava à vista.
-
-## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
+## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
 Mockup aprovado: `mockups/tempo-telas.html`.
 
