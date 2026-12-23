@@ -36,3 +36,5 @@ v178 cel:stop-lista*          Juntar e Votar de novo em cada resposta
 v178 cel:stop-conferencia     botão Juntar em cada resposta
 v178 cel:stop-placar*         “Rever uma categoria” embaixo do placar
 v178 tv:stop-nao-*            anulada: o número pulsa até 0 e a carta treme
+v180 tv:base-contagem        contagem no ritmo da do celular (0,9 s por número)
+v180 tv:fluxo-intervalo-1    placar parte dos peixes de antes e conta junto com o celular

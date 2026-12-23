@@ -325,6 +325,19 @@ O celular desenhar e mandar vídeo ficou de fora (funcionou num teste em computa
 2. **Feito na v179, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
    Junto foi corrigido um defeito que já estava no site: os botões − / + da margem e do tamanho não respondiam desde a troca de nomes da Adedonha.
 
+## 13. Telão no mesmo tempo do celular (publicado na v180; falta o dono conferir na TV)
+
+Relato (dez/2026): no Segue o Fluxo a TV mostrava o resultado enquanto a mesa ainda olhava ou discutia as respostas nos celulares.
+Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só seguem quando cada um sai da apresentação.
+
+1. **Feito.** A TV fica nas respostas até o anfitrião voltar para o jogo, e a correnteza começa junto com a do celular dele.
+2. **Feito.** Com "Anfitrião vira", a TV mostrava as respostas antes de ele revelar (também na lousa sem jogo). Agora mostra cartas viradas.
+3. **Feito.** Placar de rodada da Adedonha, do Segue o Fluxo e do Conexões entrava na TV já com pontos e ordem finais. Agora conta e troca de lugar
+   no mesmo tempo do celular. O "+1" dos cartões do Fluxo só aparece quando o peixe cai.
+4. **Feito.** "Direto" com "Virar carta": a carta não virava sozinha nos celulares; agora vira.
+5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
+6. Sem decisão: no Segue o Fluxo com "Cada um", a TV ainda mostra as respostas por 7 s antes do resultado, então fica atrás dos celulares.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
