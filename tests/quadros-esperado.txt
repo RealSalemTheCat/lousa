@@ -27,3 +27,4 @@ v174 tv:rabisco-pontos*      letra do avatar no tamanho certo no resultado do ca
 v175 con-duvida*             tela nova: o anfitrião decide se a conexão é repetida
 v176 cel:senha-regras-saco*   ajustes "De outras partidas" e "Guardadas até agora"
 v176 senha-saco*              saco redesenhado, com etiqueta, papéis caindo dentro e conta das guardadas
+v178 cel:base-parear*        painel do Telão com a chave Modo Desempenho

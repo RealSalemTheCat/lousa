@@ -55,6 +55,7 @@ run ajustes.js
 run predefinicoes.js
 CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
+run tv-leve.js
 for j in stop fluxo con rabisco; do run camadas.js $j; done
 CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8

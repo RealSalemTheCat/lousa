@@ -7305,7 +7305,7 @@ const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#
 const tvLink = () => `${location.origin}${location.pathname}#telao${TVR.id ? `-${TVR.id}.${TVR.key}.${NET.code}` : ''}`;
 const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 /* ajustes do telão, feitos no celular do anfitrião e aplicados na TV na hora */
-const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby', priv:0, qr:1, strip:1, rx:1, cal:0}, S.g.tvc || {});
+const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby', priv:0, qr:1, strip:1, rx:1, cal:0, leve:0}, S.g.tvc || {});
 /* tudo o que a TV precisa para mostrar a tela certa agora (entrada, volta da conexão ou pedido de sincronização) */
 function tvFull(pe){
   pe.send({k:'tvcfg', c: tvCfg()});
@@ -7324,7 +7324,7 @@ function tvInfo(){
   const age = pe ? Math.max(0, Math.round((Date.now() - (pe.seen || 0)) / 1000)) : 0;
   const lv = !ps.length ? 'off' : age > 25 ? 'bad' : age > 12 || st.up === false ? 'slow' : 'on';
   const txt = !ps.length ? 'Nenhum telão conectado' : (ps.length > 1 ? ps.length + ' telões conectados' : lv === 'on' ? 'Telão ao vivo' : lv === 'slow' ? 'Telão reconectando' : 'Telão sem sinal');
-  const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
+  const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.eng, st.fps ? st.fps + ' quadros/s' : '', age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
   return {lv, txt, det, n: ps.length, st};
 }
 let tvMoreOpen = false;
@@ -7348,6 +7348,7 @@ function tvCtlHTML(){
     ${tvStep('safe', 'Margem das bordas', c.safe, c.safe + '%')}
     ${tvStep('size', 'Tamanho de tudo', c.size, c.size + '%')}
     ${row('snd', 'Som do telão', !c.snd ? 'desligado' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
+    ${row('leve', 'Modo Desempenho', 'gráficos leves, para TV que trava')}
     ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
     <details class="nv-how tvctl-more" id="tvMore" ${tvMoreOpen ? 'open' : ''}><summary>Mais ajustes</summary>
       <div class="f-row tvctl-vol" ${c.snd ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
@@ -7717,7 +7718,7 @@ function tvProg(){
 function tvBoot(){
   TV.t0 = Date.now();
   try{ TV.cfg = JSON.parse(localStorage.getItem('lousa.tvcfg') || 'null') || {}; }catch(_){ TV.cfg = {}; }
-  document.body.classList.add('tv', 'inmode');
+  document.body.classList.add('tv', 'inmode'); tvLeve();
   const el = TV.el = document.createElement('div'); el.id = 'tv';
   // aparelho de TV fraco (pouca memória): fundo mais leve
   if ((navigator.deviceMemory || 4) <= 2) el.classList.add('lite');
@@ -7749,7 +7750,7 @@ function tvBoot(){
   setTimeout(() => { TV.ready = true; tvRender(); }, 900);
   setInterval(() => { if (TV.ready) tvRender(); }, 1000);
   // a TV avisa o anfitrião a cada 12 s que está viva (e com que tela e conexão): é o que alimenta o painel do celular
-  setInterval(() => { if (NET.role === 'guest') tvState(true); }, 12000);
+  setInterval(() => { if (NET.role === 'guest') tvFps(() => tvState(true)); }, 12000);
   // acordou do sono / voltou o wi-fi: reconecta a ponte já, sem esperar a fila de tentativas, e pede o estado todo
   const wake = () => { if (document.visibilityState === 'hidden') return; if (TVC.R) TVC.R.kick(); if (NET.role === 'guest'){ hostSend({k:'ping', t: Date.now()}); tvState(true); hostSend({k:'tvsync'}); } tvSoon(); };
   document.addEventListener('visibilitychange', wake); addEventListener('online', wake);
@@ -7786,8 +7787,16 @@ function tvPairWait(){
   const P = TV.pair = {code};
   relayKey(code).then(k => { if (TV.pair !== P) return; P.k = k; tvcRelay().sub('p/' + code); tvSoon(); });
 }
+/* Modo Desempenho (ajuste do anfitrião, desligado de fábrica): só põe a classe; o que ela alivia está em app.css */
+function tvLeve(){ document.body.classList.toggle('tvleve', !!(TV.cfg && TV.cfg.leve)); }
+/* quadros por segundo desta TV, medidos por 1,5 s antes de cada aviso ao anfitrião (medir o tempo todo já seria um peso) */
+function tvFps(done){
+  let n = 0, t0 = 0, end = false; const fim = v => { if (end) return; end = true; if (v) TV.fps = v; done(); };
+  const f = t => { if (end) return; if (!t0) t0 = t; else n++; if (t - t0 < 1500) requestAnimationFrame(f); else fim(Math.round(n * 1000 / (t - t0))); };
+  requestAnimationFrame(f); setTimeout(fim, 4000);   // tela apagada não desenha: avisa assim mesmo
+}
 function tvApplyCfg(){
-  const c = TV.cfg || {};
+  const c = TV.cfg || {}; tvLeve();
   if (master && TV.on) try{ master.gain.setTargetAtTime(c.snd === 0 ? 0 : (c.vol != null ? c.vol : 80) / 100, AC.currentTime, .05); }catch(_){}
   TV.calUntil = c.cal ? Date.now() + 60000 : 0;
   tvResize(); tvState(); tvCal();
@@ -7802,7 +7811,7 @@ function tvCal(){
   setTx(e.querySelector('span'), `${innerWidth}×${innerHeight}`);
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
-function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
+function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), fps: TV.fps || 0, t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
