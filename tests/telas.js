@@ -82,10 +82,10 @@ async function abrir(b, { root = ROOT, scheme = 'dark', w = 412, h = 839, tv = n
     if (T && S.on) await pipe(); await Promise.all([H.evaluate(([d, s]) => window.__step(d, s), [d, longe ? 100 : 50]), T && T.evaluate(([d, s]) => window.__step(d, s), [d, longe ? 200 : 100])]); } };
   // take: entrega cada tela a quem chamou (cb) e lembra a ordem; only = 'cel' ou 'tv'
   S.take = async (nome, { only } = {}) => { avisa(nome); if (only !== 'tv') await S.cb('cel', nome, H); if (T && S.on && only !== 'cel') await S.cb('tv', nome, T); };
-  // tela que rola: um quadro por altura de tela
+  // tela que rola: um quadro por altura de tela; gasta sempre o mesmo tempo, senão uma tela mais comprida muda a hora e o sorteio de todas as seguintes
   S.long = async nome => { await S.take(nome); const sel = `(document.body.classList.contains('settings') ? sheetBody : [...modeEl.querySelectorAll('*')].find(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 8))`;
-    for (let i = 2; i < 7; i++){ if (!await H.ev(`(() => { const e = ${sel}; if (!e) return 0; const a = e.scrollTop; e.scrollTop = a + e.clientHeight - 60; return e.scrollTop > a + 4 ? 1 : 0; })()`)) break; await S.step(200); await S.take(`${nome}-${i}`, { only: 'cel' }); }
-    await H.ev(`(() => { const e = ${sel}; if (e) e.scrollTop = 0; return 1; })()`); };
+    let i = 2; for (; i < 7; i++){ if (!await H.ev(`(() => { const e = ${sel}; if (!e) return 0; const a = e.scrollTop; e.scrollTop = a + e.clientHeight - 60; return e.scrollTop > a + 4 ? 1 : 0; })()`)) break; await S.step(200); await S.take(`${nome}-${i}`, { only: 'cel' }); }
+    await H.ev(`(() => { const e = ${sel}; if (e) e.scrollTop = 0; return 1; })()`); for (; i < 7; i++) await S.step(200); };
   S.until = async (cond, max = 60000) => { for (let t = 0; t < max; t += 400){ if (await H.ev(cond)) return; await S.step(400); } throw new Error('não chegou: ' + cond); };
   S.quiet = () => H.ev(`(botThink = () => {}, SIM.bots.forEach(b => { b.t.forEach(clearTimeout); b.t = []; }), 1)`);
   await S.step(1300);
@@ -129,6 +129,7 @@ const ROTEIRO = {
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
     await ev(`(startMode('stop'), 1)`); await step(1500); await long('stop-regras');
     await ev(`(G.cfg.review = 'player', G.cfg.time = 90, G.cfg.vtime = 20, G.cfg.vote = 'rank', gPush(), 1)`); await step(600); await long('stop-regras-b');
+    await ev(`(pdStore(null, 'Sexta em família'), G.cfg.time = 120, pdStore(null, 'Só as difíceis'), hideToast(), openSheet('pd'), 1)`); await step(1500); await take('stop-predefinicoes', { only: 'cel' }); await ev(`(closeSheet(), S.g.pres = {}, S.g.pdc = {}, G.cfg.time = 90, 1)`); await step(700);
     await espera(S, 'stop-espera');
     await ev(`(G.cfg.vote = 'yn', G.cfg.time = 0, G.cfg.vtime = 0, G.cfg.order = 'alpha', G.cfg.ncat = 5, G.cfg.rep = 5, G.cfg.uniq = 10, 1)`);
     for (const st of ['reel', 'spot', 'card', 'flip']){ await ev(`(G.phase === 'setup' || (G = null, startMode('stop')), G.cfg.review = 'player', G.cfg.ncat = 5, G.cfg.draw = '${st}', act({t:'start'}), 1)`); await step(1800); await take(`stop-sorteio-${st}-1`); await step(6500); await take(`stop-sorteio-${st}-2`); }

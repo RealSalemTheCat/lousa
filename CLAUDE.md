@@ -121,6 +121,16 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Telão**: o palco da votação é um nó só durante a categoria (`data-k="stg"`); a troca de resposta acontece dentro dele, em `tvStopPost`. Não anime o `transform` de `.tvst-pal` (é ele que guarda a ampliação).
 - Atualização de pedaço (`data-r`) na Adedonha usa `morphEl`: tirar e devolver o nó à página reinicia as animações de CSS.
 
+## Predefinições (`pd-`) e cópia dos dados (`bk-`)
+
+- **Predefinição** = regras de um jogo com um nome, em `S.g.pres[modo]` (`{id, n, v}`), no aparelho do anfitrião; `S.g.pdc[modo]` é a em uso. As regras da última partida continuam à parte (`S.g.modes`, `saveModeRules`).
+- `pdBar()` vem logo depois do cabeçalho na preparação de cada jogo; a lista é a folha do app (`win = 'pd'`). `pdSnap` lê as regras da tela, `pdApply` põe, `pdKey` compara ("alterada"), `pdSum` resume numa linha.
+- **Ajuste novo de um jogo**: ponha em `G.cfg` com valor de fábrica no `*_DEF` do modo (`STOP_DEF`, `CX_DEF`, `RS_DEF`, `SS_DEF`) e ele entra sozinho. Regra que mora fora de `G.cfg` precisa entrar em `pdSnap`, `pdApply` e `pdKey` (como `PD_G`, do Segue o Fluxo). Jogo novo: um ramo em `pdDef` e em `pdSum`. Som e visual do tempo são do aparelho e ficam de fora.
+- **Cópia dos dados** (Ajustes): o arquivo é o `S` inteiro, sem `S.dev` (a identidade do aparelho). Dado novo que deve sobreviver mora em `S`, nunca numa chave solta do `localStorage`. O arquivo pode vir de qualquer lugar: `bkRead` confere tipos e barra código; texto livre novo que possa ter aspas ou `&` entra em `BK_TXT` e é sempre escrito com `esc()`.
+- Recuperar grava, guarda o de antes em `lousa.antes` e recarrega. Se a página não chega ao fim (`lousa.imp`), `load()` devolve os dados antigos.
+- `navigator.storage.persist()`: no Firefox abre uma pergunta, então só com toque; nos outros é pedido ao abrir.
+- `node tests/predefinicoes.js` (`CEL`, `SCH`) falha com BARRA, SALVA, IGUAL, APLICA, DESFAZ, NOME, APAGA, VOLTAR, CORTA, COPIA, ERRADO e GUARDA.
+
 ## Pegar e soltar: juntar, separar e mover (`pg-`)
 
 Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só para o anfitrião: tocar na peça e no destino, ou arrastar. A mesa vê o resultado deslizar.

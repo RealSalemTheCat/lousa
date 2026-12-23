@@ -255,7 +255,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
 
-## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
+## 9. Juntar, separar e mover, igual em todos os jogos (v174; falta o dono conferir no celular)
 
 Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes precisa ser intuitivo e fácil em todos os jogos.
 
@@ -274,7 +274,22 @@ Pedido (dez/2026): juntar respostas, separar e mover pessoas entre equipes preci
    Testes: `tests/pegar.js`, `tests/pegar-tv.js` e `tests/juntar.js`.
 5. Conferir no aparelho do dono (Firefox no Android): arrastar várias vezes seguidas em cada jogo, sem nada ficar preso.
 
-## 10. Conexões: aviso de palavra repetida (feito; falta o dono conferir no celular)
+## 10. Predefinições dos jogos e cópia dos dados (v174; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): salvar predefinições para os jogos e não perder tudo quando o navegador limpa os dados.
+
+1. **Feito.** Mockup `mockups/predefinicoes.html`; o dono escolheu a **barra no topo**, com acabamento igual ao do resto do app.
+2. **Feito.** Barra na preparação dos cinco jogos e lista na folha do app: salvar, usar, atualizar, renomear, apagar e desfazer.
+   Seção "Predefinições" do `CLAUDE.md`.
+3. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
+   Recuperar pode ser desfeito, e um arquivo com problema não estraga o app.
+4. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
+   de limpeza: para isso só o arquivo.
+5. Conferir no aparelho do dono (Firefox no Android): o arquivo cai nos downloads, "Recuperar" abre os arquivos, "Proteger" pergunta e aceita,
+   e se o botão "Enviar" aparece.
+6. Ideia, sem decisão: cópia automática na nuvem. Precisa de conta e de um serviço externo.
+
+## 11. Conexões: aviso de palavra repetida (v175; falta o dono conferir no celular)
 
 Relato (dez/2026): alguém usou "correr" e, em outra jogada, "corrida", e o app deu "Já usada". Causa: quando duas respostas eram juntadas,
 cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar é a mesa dizendo que são a mesma coisa; então a junção continua valendo,
