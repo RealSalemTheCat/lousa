@@ -17,5 +17,9 @@ Use 1 anfitrião + 2 convidados, de preferência 1 iPhone e 1 Android, e a vers�
 6. **Convidado troca de Wi-Fi para 4G** no meio de uma rodada.
 7. **Rabisco Sem Fio**: convidado com a tela apagada durante um desenho de 60 s; ao voltar, a página já fechou ou o tempo bate com o dos outros.
 8. **Telão**: anfitrião apaga e acende a tela; o telão deve reconectar sem trocar de código.
+9. **Teclado do iPhone** (só o aparelho prova: `tests/iphone.js` imita o tamanho da tela, não a rolagem do sistema).
+   Na escrita da Adedonha, com o teclado aberto: rolar a lista pelos campos, pelo título e pelo rodapé; chegar ao fim e continuar
+   puxando; ir de campo em campo com "próximo". Esperado: a página nunca anda inteira, e o campo aberto fica sempre à vista.
+   Repetir nas sugestões de categoria, na lista do Conexões e no saco preto. Anote o iPhone, o iOS e se é Safari ou tela de início.
 
 Anote: quanto tempo levou para voltar, e se algum voto ou resposta sumiu.

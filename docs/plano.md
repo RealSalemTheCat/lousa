@@ -143,6 +143,18 @@ As moedas passavam até 22 px acima do palco e sumiam; os avatares voltando para
 `tests/con-pontos.js` entrou no `run-all.sh` (mesas de 2 e 10, Vale, Encontro e Leque) e o `tv-con-anim.js` mede o mesmo na TV.
 Na v150, a etiqueta "MATCH!" da primeira resposta da lista "Já saíram" do Telão também deixou de ser cortada (o mesmo teste confere).
 
+## 2b. iPhone: teclado e rolagem em todos os jogos (feito, falta conferir num iPhone)
+
+Relato (dez/2026): na Adedonha, o teclado do iPhone de um amigo "travava" e não dava para rolar entre as categorias.
+No iPhone o teclado cobre a página em vez de encolhê-la. Num aparelho pequeno sobravam 68 px de lista (menos de um campo) entre o título
+e o rodapé, e um arraste que começa onde nada rola, ou numa lista já no fim, move a página inteira (falha conhecida do Safari, WebKit
+332417) enquanto o app corria atrás dela. "Próximo" também deixava o campo novo escondido.
+
+Agora, com o teclado aberto: título e rodapé encolhem; arrastar o título ou o rodapé rola a lista e a página não sai do lugar (`KBP`); o
+campo aberto fica à vista; caixas e folhas (número, palavras banidas, nome, entrar na sala) ficam acima do teclado (`--vvt`, `--vvb`); toque
+duplo não amplia a página. `tests/iphone.js` abre todas as telas com campo em três tamanhos de iPhone. Ninguém testou num iPhone de verdade:
+roteiro no item 9 de `tests/quedas-manual.md`.
+
 ## 3. Tela preta depois de fechar os Ajustes no meio do Conexões (feito, falta conferir no aparelho)
 
 Relatos (dez/2026): abrir a Sala, ou os Ajustes para ver a versão, no meio do Conexões e, ao fechar, a tela toda ficou escura e
