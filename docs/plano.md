@@ -325,7 +325,7 @@ Mockup aprovado: `mockups/tempo-telas.html`.
 3. **Feito.** O teclado fecha e a tela muda só depois de coberta (`node tests/tempo.js`).
 4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
 5. Feito (vai na versão seguinte ao tempo e ao STOP!): na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
-6. Aviso de cada minuto no lugar da pílula "Falta 1 minuto": três versões em `mockups/tempo-minuto.html`, esperando a escolha do dono.
+6. Aviso de cada minuto no lugar da pílula "Falta 1 minuto": feito no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
 
 ## 5. Pendências antigas
 

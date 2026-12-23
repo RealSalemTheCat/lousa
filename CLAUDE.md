@@ -125,6 +125,7 @@ Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telã
 - **Votação da Adedonha**: só a barra e os segundos (sem bordas, número grande ou FIM), a pedido do dono.
 - **Janela "Som e visual do tempo"** (`win = 'tp'`, `tjOpen`): folha sem as abas da Sala, com os ajustes finos em outra página (`MV.tjFine`). Fecha animada por `sheetBack` e volta para onde foi aberta.
 - **STOP! da Adedonha** (`stp-`, objeto `STP`): dois estilos, Impacto (padrão) e Portas, em `S.g.tStop` (`stopSt()`; o convidado e o Telão seguem o anfitrião). Três atos no ritmo do anfitrião: `stopFxShow` (a batida é em `STP.hit`), `stopFxStage` (Hora da verdade) e `stopFxHide` (a conferência aparece por um furo, ou pelas portas). Todas as animações de um ato têm a mesma largada (`STP.act`). A palavra nasce do botão de quem apertou, ou do relógio quando o tempo acaba. O peso fica na batida: nada pulsa depois dela (decisão do dono). O teclado só reajusta a tela depois de coberta (`STP.cov`).
+- **Aviso de cada minuto, o Salto** (`Hop`, `tp-mn`): o algarismo do minuto pula do relógio, abre a palavra e volta. É uma conta só do tempo, desenhada quadro a quadro: não divida em animações separadas (elas se soltam e enganchavam). Sai e pousa exatamente em cima do algarismo (`spot(e)` dá a placa que o cobre, também no número simples), agacha com o pé parado, e a volta mede o relógio a cada quadro. Quando aparece: `fx.min` (`todo` | `dois` | vazio), em Ajustes finos. Teste: `node tests/minuto.js` (falha com PARTIDA e CHEGADA acima de 1,5 e 2,5 px).
 - `node tests/tempo.js [livre,fluxo,con,rsd,rsg,stop,voto,parar,janela]` (`ESTILO`, `SCH`, `CEL`, `FOTOS=1`) falha com TOQUE, TRACO, FOCO, SALTO, COBRE, SOBRA, VOTO, PARAR, JANELA e ERRO.
 
 ## Adedonha e Segue o Fluxo: palcos (v151, mockup `mockups/adedonha-fluxo.html`)
@@ -254,6 +255,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `tempo.js`: o relógio do tempo nas telas de verdade (toque, desenho, teclado, FIM e a janela).
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
+  - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
   - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.

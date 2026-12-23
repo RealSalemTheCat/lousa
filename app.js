@@ -2636,6 +2636,7 @@ function sheetClick(e){
     else if (k === 'tsnd'){ S.g.tSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) tickSound(v, .8, 2); }
     else if (k === 'tickfrom'){ S.g.tickFrom = +v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'tstop'){ S.g.tStop = v; if (NET.role === 'host') pushRoster(); stopFxDemo(); }
+    else if (k === 'tpmin'){ tpSet('min', v === '-' ? '' : v); if (v === '-') TPC.minuteOff(); else { const n = v === 'dois' ? 1 : 2; TPC.minuteDemo(n, t); minuteSnd(n); } }
     else if (k === 'tpedge' || k === 'tpbig' || k === 'tppl') tpSet(k.slice(2), v === '-' ? '' : v);
     else if (k === 'rvl'){ S.g.rvl = v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'rvlfx'){ S.g.rvlFx = v; if (NET.role === 'host') pushRoster(); }
@@ -2780,7 +2781,7 @@ const frzEl = document.createElement('div'); frzEl.className = 'tfreeze'; docume
    - O Super Senha tem relógio próprio. A votação da Adedonha fica só com a barra e os segundos. */
 const TP_SETS = [['jogo', 'Cada jogo do seu jeito', 'Placas para escrever, contorno para desenhar, onda no Segue o Fluxo'], ['placas', 'Placas', 'As placas viram em todas as telas'],
   ['contorno', 'Contorno', 'A fita dá a volta na tela em todos os jogos'], ['pavio', 'Pavio', 'Uma corda acesa queima em volta da tela'], ['discreto', 'Discreto', 'Número e traço fino, sem festa no fim']];
-const TP_FX = {jogo:{edge:'batida', big:'fundo', fim:1, pl:'misto'}, placas:{edge:'batida', big:'fundo', fim:1, pl:'sempre'}, contorno:{edge:'batida', big:'fundo', fim:1}, pavio:{edge:'batida', big:'fundo', fim:1}, discreto:{edge:'', big:'', fim:0}};
+const TP_FX = {jogo:{edge:'batida', big:'fundo', fim:1, min:'todo', pl:'misto'}, placas:{edge:'batida', big:'fundo', fim:1, min:'todo', pl:'sempre'}, contorno:{edge:'batida', big:'fundo', fim:1, min:'todo'}, pavio:{edge:'batida', big:'fundo', fim:1, min:'todo'}, discreto:{edge:'', big:'', fim:0, min:'todo'}};
 /* estilo em uso: o do anfitrião vale para a sala. Quem ainda não escolheu herda o que tinha ligado nas opções antigas */
 function tpCfg(){
   const guest = NET.role === 'guest', r = guest ? (NET.rules || {}) : S.g, t = guest ? r.tp || {} : {set: r.tSet, fx: (r.tFx || {})[r.tSet]};
@@ -3072,6 +3073,89 @@ const TPC = (() => {
   }
   function bigOff(){ bigS = 0; bigs.replaceChildren(); if (card){ card.w.remove(); card = null; } }
 
+  /* ---- aviso de cada minuto ("Salto"): o algarismo do minuto pula do relógio, cresce, abre a palavra e volta para o lugar.
+     Tudo sai de uma conta só do tempo, desenhada quadro a quadro: sem emenda entre pulo, pouso, mola e volta, e com algarismo e
+     palavra sempre no mesmo quadro (em animações separadas eles se soltavam e a palavra piscava).
+     src: at() = lugar do algarismo agora ou null, els = o que fica apagado enquanto ele está fora, col = cores, em/x/y = tamanho e centro ---- */
+  const Hop = {
+    l: null, raf: 0, tm: 0,
+    off(now){
+      cancelAnimationFrame(this.raf); clearTimeout(this.tm); const l = this.l, s = this.s; this.l = this.s = null; if (s) s.els.forEach(e => e.style.opacity = '');
+      if (l) if (now || calm) l.remove(); else l.animate([{opacity:1}, {opacity:0}], {duration:140, fill:'forwards'}).onfinish = () => l.remove();
+    },
+    go(n, src){
+      this.off(true); const c0 = src.at(); if (!c0) return false;
+      const last = n === 1, l = this.l = el('tp-mn' + (src.cls || '')), g = el('tp-mg'), d = el('tp-md'), t = new Tile(String(n)); this.s = src;
+      const w = el('tp-mw' + (last ? ' tp-ml' : ''), `<span class="tp-mt">${last ? 'minuto' : 'minutos'}</span>`), put = c => { t.e.style.cssText = `--tp-f:${c[0]};--tp-e:${c[1]};--tp-x:${c[2]}`; }, RED = ['#ee3f47', '#a51c2a', '#fff'];
+      put(last ? RED : src.col); d.append(t.e); g.append(w, d); l.style.height = src.H + 'px'; l.append(g); document.body.append(l);
+      // o maior tamanho em que algarismo e palavra cabem com folga, já contando o balanço da mola
+      g.style.fontSize = '100px'; const em = Math.min(src.em, src.W * .88 / (w.offsetWidth / 100 + .77)); g.style.fontSize = em + 'px';
+      const dw = em * .7, gap = em * .07, ww = w.offsetWidth, sh = -(gap + ww) / 2, OUT = last ? 2150 : 1750;
+      if (calm){ w.style.left = dw / 2 + gap + 'px'; g.style.transform = `translate(${src.x + sh}px,${src.y}px)`; l.animate([{opacity:0}, {opacity:1}], {duration:200}); this.tm = setTimeout(() => this.off(), OUT); return true; }
+      // com placa, a cópia assume o lugar já no primeiro quadro; no número simples, só depois de ficar inteira em cima dele
+      const ghost = o => src.els.forEach(e => e.style.opacity = o); ghost(src.fade ? '' : 0);
+      const ring = el('tp-mr' + (last ? ' tp-ml' : '')); ring.style.cssText = `left:${src.x - em * .6}px;top:${src.y - em * .6}px;width:${em * 1.2}px;height:${em * 1.2}px;border-width:${Math.max(2, em * .035)}px;opacity:0`; l.prepend(ring);
+      const io = p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), sin = Math.sin, exp = Math.exp, PI = Math.PI, up = src.H * .06, k0 = c0.h / em, A = 120, B = 520, O = 640, S = 190, E = 590, F = src.fade ? 90 : 20, rise = Math.min(src.H * .12, (c0.y - c0.h / 2) * 1.3); // rise: quanto sobe antes de descer para o meio da tela, sem passar da borda de cima
+      let c = null, flip = false; const t0 = performance.now();
+      const draw = now => {
+        if (this.l !== l) return; const ms = Math.max(0, now - t0), z = ms - OUT; let x, y, a = 0, sx = 1, sy = 1, p;
+        // quanto a palavra está aberta: 0 = atrás do algarismo, 1 = aberta (com mola na ida)
+        const q0 = ms - O, op = z >= 0 ? 1 - io(Math.min(1, z / 230)) : q0 <= 0 ? 0 : 1 - exp(-q0 / 95) * (Math.cos(q0 / 120) + .55 * sin(q0 / 120));
+        // agacha com o pé no lugar: nada desce da linha do relógio
+        if (ms < A){ p = sin(ms / A * PI / 2); x = c0.x; y = c0.y + c0.h * .09 * p; sx = k0 * (1 + .1 * p); sy = k0 * (1 - .18 * p); }
+        else if (ms < B){ p = (ms - A) / (B - A); const e = io(p), k = k0 + (1 - k0) * e, r = Math.max(0, 1 - p * 5), v = sin(p * PI) * .07;
+          x = c0.x + (src.x - c0.x) * e; y = c0.y + c0.h * .09 * r + (src.y - c0.y) * e - rise * 4 * p * (1 - p) * (1.2 - .6 * p); a = -7 * p; sx = k * (1 + .1 * r - v); sy = k * (1 - .18 * r + v); }
+        else if (z < 0){ const q = (ms - B) / 1000, m = exp(-7.5 * q) * sin(q * 17); x = src.x; y = src.y + em * .11 * m; a = -7 * exp(-7 * q) * Math.cos(q * 12); sx = 1 + .17 * m; sy = 1 - .24 * m; }
+        else {
+          // volta: mede o relógio a cada quadro, porque a tela pode andar no caminho (teclado, rolagem)
+          if (!(c = src.at())){ this.off(); return; }
+          if (z >= E + F){ this.off(true); if (src.land) src.land(); return; }
+          if (z < S){ x = src.x; y = src.y + em * .05 * sin(z / S * PI); }
+          else { p = Math.min(1, (z - S) / (E - S)); const e = io(p), k = 1 + (c.h / em - 1) * e, v = sin(p * PI) * .07; x = src.x + (c.x - src.x) * e; y = src.y + (c.y - src.y) * e - up * 3.2 * p * (1 - p); a = 5 * sin(p * PI); sx = k * (1 - v); sy = k * (1 + v); }
+          // no caminho a placa vira para o minuto de agora, já na cor do relógio
+          if (!flip && z > S + 60 && src.next !== false){ flip = true; const o = t.e.style.cssText; t.set(String(n - 1)); if (last){ put(src.col); [t.x[0], t.x[2]].forEach(h => { if (h) h.style.cssText = o; }); } }
+        }
+        g.style.transform = `translate(${(x + sh * op).toFixed(2)}px,${y.toFixed(2)}px) rotate(${a.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+        w.style.visibility = op > .01 ? '' : 'hidden'; w.style.left = (dw / 2 + gap - (gap + dw) * (1 - op)).toFixed(2) + 'px'; w.style.width = (dw + (ww - dw) * Math.min(1, op)).toFixed(2) + 'px';
+        if (src.fade) d.style.opacity = ms < 90 ? ms / 90 : z > E ? Math.max(0, 1 - (z - E) / F) : 1;
+        ghost(src.fade && (ms < 90 || z >= E) ? '' : ms < A ? 0 : .2);
+        let b = 0; if (last) for (const h of [1180, 1560]) if (ms > h && ms < h + 340){ const q = (ms - h) / 340; b = -10 * sin(q * PI * 4.5) * (1 - q); } d.style.transform = b ? `rotate(${b.toFixed(2)}deg)` : '';
+        const r = (ms - B - 40) / 520; if (r > 0 && r < 1){ const e = 1 - Math.pow(1 - r, 3); ring.style.opacity = (r < .1 ? r * 8.5 : .85 * (1 - (r - .1) / .9)).toFixed(3); ring.style.transform = `scale(${(.55 + 1.15 * e).toFixed(3)})`; } else ring.style.opacity = 0;
+        this.raf = requestAnimationFrame(draw);
+      };
+      draw(t0); return true;
+    }
+  };
+  // o relógio amassa e volta com o pé parado
+  const FT = '50% 100%', spring = (e, k) => { if (e && !calm) e.animate([{transform:'none', transformOrigin:FT}, {transform:'scale(1.05,.9)', offset:.28, transformOrigin:FT}, {transform:`translateY(${-.05 * k}em) scale(.98,1.05)`, offset:.6, transformOrigin:FT}, {transform:'none', transformOrigin:FT}], {duration:340, easing:'ease-out'}); };
+  /* o algarismo do minuto que está à vista no relógio desta tela */
+  function minEl(){
+    if (!num || !num.e.isConnected) return null; const vis = e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden';
+    if (num.T && vis(num.T[0].e)) return num.T[0].e; const a = num.a || num, c = a.e.querySelector('.tp-nc'); return vis(c) ? c : null;
+  }
+  /* centro e altura da placa que cobre este algarismo. No número simples a casa é mais alta que a placa: quem manda é a letra
+     (.74 da placa, e o centro dela .03 acima do centro da placa) */
+  function spot(e){
+    const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; if (!e.classList.contains('tp-nc')) return {x, y, h: b.height};
+    const h = parseFloat(getComputedStyle(e).fontSize) * b.height / e.offsetHeight / .74; return {x, y: y + h * .03, h};
+  }
+  function minute(n){
+    if (!where || where.k === 'voto' || Fin.on || n > 9 || win) return false;
+    const tv = where.k === 'tv', d0 = minEl();
+    if (look.num === 'num' && !look.rim){ if (!d0) return false; spring(num.e, 2.2); return true; } // discreto: só o relógio pula
+    const plate = d0 && d0.classList.contains('tp-t'), H = seen(), W = tv ? innerWidth : where.board ? board.clientWidth : innerWidth, bx = where.board ? board.getBoundingClientRect() : null;
+    const at = () => { const e = minEl(); if (e) return spot(e); return where && where.hide ? {x: bx.left + bx.width / 2, y: bx.top + 26, h: 16} : null; };
+    const c = at(); if (!c) return false;
+    const em = tv ? innerHeight / 6 : Math.min(104, W * .27, H * .17), y = tv ? innerHeight * .42 : Math.min(H - em, c.y + Math.max(em * 1.05, (H - c.y) * .3));
+    const q = num && num.e.querySelector('.tp-t'), v = q && getComputedStyle(q), g = x => v.getPropertyValue(x).trim(), light = !tv && (where.board ? bigs.classList.contains('tp-lt') : document.documentElement.dataset.scheme === 'light');
+    return Hop.go(n, {at, els: d0 ? [d0] : [], fade: !plate, col: v ? [g('--tp-f'), g('--tp-e'), g('--tp-x')] : light ? ['#2b2b32', '#121216', '#fbf8f1'] : ['#fbf8f1', '#c9c3b6', '#1a191d'], em, x: bx ? bx.left + bx.width / 2 : innerWidth / 2, y, H, W, cls: tv ? ' tp-ontv' : '', land: () => num && spring(num.e, 1)});
+  }
+  /* amostra na janela do tempo: sai do botão tocado e volta para ele */
+  function minuteDemo(n, b){
+    calm = matchMedia('(prefers-reduced-motion:reduce)').matches; const H = seen(), em = Math.min(104, innerWidth * .27, H * .17), light = document.documentElement.dataset.scheme === 'light';
+    Hop.go(n, {at: () => { if (!b.isConnected) return null; const q = b.getBoundingClientRect(); return {x: q.left + q.width / 2, y: q.top + q.height / 2, h: 20}; }, els: [], fade: true, next: false, col: light ? ['#2b2b32', '#121216', '#fbf8f1'] : ['#fbf8f1', '#c9c3b6', '#1a191d'], em, x: innerWidth / 2, y: H * .36, H, W: innerWidth, cls: ' tp-ontop'});
+  }
+
   /* ---- montagem: que tela é esta e que peças entram nela ---- */
   let where = null, look = {}, fx = {}, key = '', num = null, bar = null, rim = null, lastS = -1, ended = false, raf = 0, lt = 0;
   const rad = () => where && where.board ? parseFloat(getComputedStyle(board).borderTopLeftRadius) || 0 : TV.on ? 10 : parseFloat(getComputedStyle(frzEl).borderTopLeftRadius) || 18;
@@ -3086,7 +3170,7 @@ const TPC = (() => {
   /* o que falta: do relógio da sala ou, na votação, do prazo do cartão */
   const clock = () => where.k === 'voto' ? {left: +where.slot.dataset.off ? where.lf || 0 : (where.lf = Math.max(0, G.cfg.vtime * 1000 - (performance.now() - MV.vt0))), dur: G.cfg.vtime * 1000, run: !+where.slot.dataset.off}
     : {left: ended ? 0 : Math.max(0, TM.run ? tmLeft() : TM.left || 0), dur: TM.dur || 1, run: TM.run};
-  function drop(){ if (num) num.e.remove(); if (bar) bar.e.remove(); if (rim) rim.off(); num = bar = rim = null; key = ''; where = null; bigOff(); }
+  function drop(){ if (num) num.e.remove(); if (bar) bar.e.remove(); if (rim) rim.off(); num = bar = rim = null; key = ''; where = null; bigOff(); if (Hop.l && !Hop.l.classList.contains('tp-ontop')) Hop.off(); }
   function sync(force){
     if (Fin.on && !Fin.done) return;
     const w = find(); if (!w){ if (where) drop(); return; }
@@ -3129,7 +3213,7 @@ const TPC = (() => {
     return Fin.on;
   }
   return {
-    sync, finish, Tile,
+    sync, finish, Tile, minute, minuteDemo, minuteOff: () => Hop.off(true),
     /* a tela não pode mudar agora? Guarda o pedido e refaz quando o FIM cobrir tudo */
     hold: f => { if (!Fin.on || Fin.done) return false; Fin.pend.add(f); return true; },
     on: () => Fin.on, covered: () => Fin.on && Fin.done,
@@ -3155,12 +3239,24 @@ function tpEnd(set, big, own){
   if (set === 'jogo' || set === 'placas') [0, .09, .18].forEach(d => noise({f:2300, f2:900, dur:.05, vol:.16, delay: d + .1}));
   [[131, 1.9, .2], [196, 1.6, .1], [311, 1.1, .05], [415, .8, .03]].forEach(([f, d, v]) => tone({f, dur:d, vol:v, att:.01, delay:.3}));
 }
-/* aviso de 1 minuto: só em contagens longas (num tempo de 1 min ele cairia logo no começo) */
-function oneMinute(){
-  toast('Falta 1 minuto');
-  const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som';
-  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()){ try{ tickSound(R.tSnd || 'estilo', .35, 60); }catch(_){} }
-  if ((mode === 'vibra' || mode === 'ambos') && navigator.vibrate) try{ navigator.vibrate([60, 90, 60]); }catch(_){}
+/* aviso de cada minuto que passa: a cada um, só nos 2 últimos ou nunca (Ajustes finos). Não toca logo no começo da contagem */
+function minuteMark(sec){
+  const n = sec / 60, m = tpCfg().fx.min; if (!m || (m === 'dois' && n > 2) || TM.dur < sec * 1000 + 29000) return;
+  if (!TPC.minute(n) && !TV.on) toast(n === 1 ? 'Falta 1 minuto' : `Faltam ${n} minutos`);
+  minuteSnd(n);
+}
+function minuteSnd(n){
+  const R = NET.role === 'guest' ? (NET.rules || {}) : S.g, mode = R.tick || 'som', snd = R.tSnd || 'estilo', last = n === 1;
+  if ((mode === 'som' || mode === 'ambos') && !S.g.mute && ac()) try{
+    if (snd !== 'estilo') tickSound(snd, .35, 60);
+    else if (tpCfg().set === 'discreto') tone({f: last ? 660 : 523, dur:.12, vol:.07});
+    else {
+      const o = last ? 2.15 : 1.75; noise({f:500, f2:1700, dur:.36, vol:.09, att:.15, delay:.1}); tone({f: last ? 150 : 180, f2:70, type:'triangle', dur:.18, vol:.26, delay:.5}); noise({f:900, f2:2400, dur:.2, vol:.05, delay:.64});
+      (last ? [587, 440, 587, 440] : [523, 784]).forEach((f, i) => tone({f, type:'triangle', dur:.36, vol:.1, delay: .7 + i * (last ? .2 : .12)}));
+      noise({f:1700, f2:500, dur:.32, vol:.07, att:.1, delay: o + .2}); noise({f:2300, f2:900, dur:.045, vol:.13, delay: o + .57});
+    }
+  }catch(_){}
+  if ((mode === 'vibra' || mode === 'ambos') && navigator.vibrate) try{ navigator.vibrate(last ? [60, 90, 60, 90, 60] : [60, 90, 60]); }catch(_){}
 }
 const setTx = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 /* só troca o conteúdo quando ele mudou de fato (refazer igual recriava elementos e reiniciava animações a cada aviso da sala) */
@@ -3174,7 +3270,7 @@ function tickTimer(){
   if (TV.on) tvTick(left);
   const sec = Math.ceil(left/1000);
   if (sec !== TM.lastSec && sec > 0){ const prev = TM.lastSec; TM.lastSec = sec;
-    if (sec === 60 && prev === 61 && TM.dur >= 90000) oneMinute(); timerTick(sec); }
+    if (sec % 60 === 0 && prev === sec + 1) minuteMark(sec); timerTick(sec); }
   if (left <= 0) timerDone();
 }
 /* trava do fim do tempo: 'all' (escrita e desenho) ou 'text' (só a escrita) */
@@ -10269,6 +10365,7 @@ function tjHTML(){
     return `<div class="tj-b">
       ${g(st('Bordas nos 5 s finais', seg('tpedge', [['batida', 'Batida'], ['corpo', 'Só engrossa'], ['-', 'Não']], f.edge || '-')) + st('Número grande nos 5 s finais', seg('tpbig', [['fundo', 'Ao fundo'], ['placa', 'Placa'], ['-', 'Não']], f.big || '-'))
         + `<div class="tj-r"><span class="tj-cl">Fim em tela cheia</span>${tg('data-tj="fim"', !!f.fim)}</div>`)}
+      ${g(st('Aviso de cada minuto', seg('tpmin', [['todo', 'A cada minuto'], ['dois', 'Só os 2 últimos'], ['-', 'Nunca']], f.min || '-')))}
       ${f.pl ? g(st('Placas', seg('tppl', [['misto', 'Misto'], ['sempre', 'Sempre'], ['fim', 'Só no fim']], f.pl), {misto:'Na lousa e na votação, só nos 10 s finais. Nas telas de escrever, sempre.', sempre:'Em todas as telas, do começo ao fim.', fim:'O número vira placas nos 10 s finais.'}[f.pl])) : ''}
       ${g(`<div class="tj-r"><span class="tj-cl">Número do tempo na lousa</span>${tg('data-gtg="tPill"', S.g.tPill !== false)}</div>`)}
       ${g(st('Começa a avisar em', seg('tickfrom', [['3', '3 s'], ['5', '5 s'], ['10', '10 s'], ['15', '15 s'], ['30', '30 s']], String(S.g.tickFrom || 10)))

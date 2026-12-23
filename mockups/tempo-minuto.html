@@ -29,6 +29,7 @@
 .tp-co{width:.13em;display:grid;gap:.2em;justify-items:center}.tp-dt{width:.12em;height:.12em;border-radius:50%;background:#8d8a92}
 .mn-g{position:absolute;left:0;top:0;height:1em;width:0}
 .mn-d{position:absolute;left:-.35em;top:-.5em;width:.7em;height:1em;transform-origin:50% 92%}.mn-sh{filter:drop-shadow(0 .06em .08em rgba(0,0,0,.35))}
+.mn-g0{position:absolute;left:0;top:0;width:0;height:0}.mn-g0 > .mn-w{top:-.5em;overflow:hidden}
 .mn-wm{position:absolute;top:-.5em;height:1.1em;overflow:hidden}
 .mn-w{position:absolute;left:0;top:0;height:1em;border-radius:.16em;white-space:nowrap;display:flex;align-items:center;background:var(--f);box-shadow:inset 0 -.07em 0 var(--e);color:var(--x);--f:#ffad2a;--e:#c97c05;--x:#1d1206}
 .mn-wt{font:800 .5em/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;padding:0 .42em .1em .42em}
@@ -57,30 +58,30 @@ class Clock{constructor(s,layer){this.s=s;this.L=layer;const p=s.p;this.k=p.h;th
 /* salto em arco: devolve quadros de A até B, com altura h, giro e escala */
 function arc(a,b,h,s0,s1,r0,r1,n=14){const F=[];for(let i=0;i<=n;i++){const t=i/n,e=t<.5?2*t*t:1-2*(1-t)*(1-t),x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e-h*4*t*(1-t),s=s0+(s1-s0)*e;F.push({transform:`translate(${x}px,${y}px) rotate(${r0+(r1-r0)*t}deg) scale(${s})`,offset:t})}return F}
 const an=(e,f,d,t=0,ease='linear',fill='both')=>e.animate(f,{duration:d,delay:t,easing:ease,fill});
-function bump(ck,t,k=1){an(ck.e,[{transform:'none'},{transform:`translateY(${.1*k}em) scale(1.06,.9)`,offset:.3},{transform:'translateY(-.05em) scale(.98,1.04)',offset:.62},{transform:'none'}],340,t,'ease-out','none')}
+function bump(ck,t,k=1){const o={transformOrigin:'50% 100%'};an(ck.e,[{transform:'none',...o},{transform:'scale(1.05,.9)',offset:.28,...o},{transform:'translateY(-.05em) scale(.98,1.05)',offset:.6,...o},{transform:'none',...o}],340,t,'ease-out','none')}
 const BZ=(a,b,c,d)=>{const f=(p,q,t)=>3*p*t*(1-t)*(1-t)+3*q*t*t*(1-t)+t*t*t;return y=>{let l=0,h=1;for(let i=0;i<22;i++){const m=(l+h)/2;f(b,d,m)<y?l=m:h=m}return f(a,c,l)}};
 const INV=BZ(.45,.05,.25,1),OUTV=BZ(.45,.05,.55,1);
 const MN={
- /* o algarismo do minuto sai do relógio, cresce, abre a palavra e volta */
- salto(L,ck,n,at){const s=ck.s,u=s.u,last=n===1,em=s.em*(last?1.08:1),c=ck.c,b={x:s.cx,y:s.cy},g=E('mn-g mn-sh'),d=E('mn-d'),t=new Tile(String(n)),wm=E('mn-wm'),w=E('mn-w'+(last?' rd':''),`<span class="mn-wt">${last?'minuto':'minutos'}</span>`);
-  g.style.fontSize=em+'px';if(last)t.e.style.cssText='--f:#ee3f47;--e:#a51c2a;--x:#fff';else if(s.dk)g.classList.add('dk');const gi=E('mn-g');d.append(t.e);wm.append(w);gi.append(wm,d);g.append(gi);L.append(g);
-  const ww=w.offsetWidth,gap=em*.07,half=(em*.7+gap+ww)/2,k0=ck.k/em;wm.style.width=ww+'px';wm.style.left=em*.35+gap+'px';
-  const sh=-(half-em*.35);
-  ck.T[0].e.style.opacity=.22;
-  // antecipação, voo, pouso
-  an(g,[{transform:`translate(${c.x}px,${c.y}px) scale(${k0})`},{transform:`translate(${c.x}px,${c.y+ck.k*.14}px) scale(${k0*1.08},${k0*.8})`}],130,0,'ease-out');
-  an(g,arc({x:c.x,y:c.y+ck.k*.1},b,46*u,k0,1.1,0,-6),400,130,'linear','forwards');
-  an(g,[{transform:`translate(${b.x}px,${b.y}px) rotate(-6deg) scale(1.1)`},{transform:`translate(${b.x}px,${b.y+em*.06}px) rotate(0deg) scale(1.13,.84)`,offset:.2},{transform:`translate(${b.x}px,${b.y-em*.05}px) scale(.95,1.07)`,offset:.48},{transform:`translate(${b.x}px,${b.y}px) scale(1.02,.98)`,offset:.75},{transform:`translate(${b.x}px,${b.y}px) scale(1)`}],420,530,'ease-in-out','forwards');
-  const r=E('mn-rg'+(last?' rd':''));r.style.cssText=`left:${b.x-em*.6}px;top:${b.y-em*.6}px;width:${em*1.2}px;height:${em*1.2}px;border-width:${4*u}px`;L.insertBefore(r,g);an(r,[{transform:'scale(.5)',opacity:0},{transform:'scale(.7)',opacity:.9,offset:.1},{transform:'scale(1.75)',opacity:0}],520,590,OUT);
-  // a palavra sai de trás do algarismo e os dois se centram
-  an(w,[{transform:'translateX(-104%)'},{transform:'none'}],420,700,CB(.3,1.25,.5,1));
-  const mv=(f,d,t,e)=>gi.animate(f,{duration:d,delay:t,easing:e,fill:'forwards'});
-  mv([{transform:'none'},{transform:`translateX(${sh}px)`}],420,700,CB(.3,1.15,.5,1));
-  if(last)[1180,1560].forEach(x=>an(d,[0,-9,8,-6,4,0].map(a=>({transform:`rotate(${a}deg)`})),330,x,'ease-in-out','none'));
-  const o=last?2150:1750;
-  an(w,[{transform:'none'},{transform:'translateX(-104%)'}],240,o,CB(.6,0,.8,.4),'forwards');mv([{transform:`translateX(${sh}px)`},{transform:'none'}],240,o,CB(.5,0,.6,1));
-  const f2=arc(b,c,40*u,1,k0,0,0);an(g,f2,400,o+220,'linear','forwards');
-  at(o+260,()=>t.set(String(n-1)));at(o+620,()=>{ck.T[0].e.style.opacity='';g.remove();bump(ck,0)});return o+1000},
+ /* o algarismo do minuto sai do relógio, cresce, abre a palavra e volta (a mesma conta do app, quadro a quadro) */
+ salto(L,ck,n,at){const s=ck.s,last=n===1,T0=ck.T[0].e,g=E('mn-g0'+(s.dk&&!last?' dk':'')),d=E('mn-d'),t=new Tile(String(n)),w=E('mn-w'+(last?' rd':''),`<span class="mn-wt">${last?'minuto':'minutos'}</span>`);
+  if(last)t.e.style.cssText='--f:#ee3f47;--e:#a51c2a;--x:#fff';d.append(t.e);g.append(w,d);L.append(g);
+  g.style.fontSize='100px';const em=Math.min(s.em*(last?1.08:1),s.W*.88/(w.offsetWidth/100+.77));g.style.fontSize=em+'px';
+  const c={...ck.c,h:ck.k},b={x:s.cx,y:s.cy},dw=em*.7,gap=em*.07,ww=w.offsetWidth,sh=-(gap+ww)/2,O2=last?2150:1750,k0=c.h/em,up=s.H*.06,rise=Math.min(s.H*.12,(c.y-c.h/2)*1.3),A=120,B=520,O=640,S=190,Z=590;
+  const r=E('mn-rg'+(last?' rd':''));r.style.cssText=`left:${b.x-em*.6}px;top:${b.y-em*.6}px;width:${em*1.2}px;height:${em*1.2}px;border-width:${Math.max(2,em*.035)}px;opacity:0;box-sizing:border-box`;L.insertBefore(r,g);
+  const io=p=>p<.5?2*p*p:1-2*(1-p)*(1-p),sin=Math.sin,PI=Math.PI,t0=performance.now();let flip=false;
+  const draw=now=>{if(!g.isConnected)return;const ms=Math.max(0,now-t0),z=ms-O2,q0=ms-O;let x,y,a=0,sx=1,sy=1,p;
+   const op=z>=0?1-io(Math.min(1,z/230)):q0<=0?0:1-Math.exp(-q0/95)*(Math.cos(q0/120)+.55*sin(q0/120));
+   if(ms<A){p=sin(ms/A*PI/2);x=c.x;y=c.y+c.h*.09*p;sx=k0*(1+.1*p);sy=k0*(1-.18*p)}
+   else if(ms<B){p=(ms-A)/(B-A);const e=io(p),k=k0+(1-k0)*e,q=Math.max(0,1-p*5),v=sin(p*PI)*.07;x=c.x+(b.x-c.x)*e;y=c.y+c.h*.09*q+(b.y-c.y)*e-rise*4*p*(1-p)*(1.2-.6*p);a=-7*p;sx=k*(1+.1*q-v);sy=k*(1-.18*q+v)}
+   else if(z<0){const q=(ms-B)/1000,m=Math.exp(-7.5*q)*sin(q*17);x=b.x;y=b.y+em*.11*m;a=-7*Math.exp(-7*q)*Math.cos(q*12);sx=1+.17*m;sy=1-.24*m}
+   else{if(z>=Z+20){g.remove();r.remove();T0.style.opacity='';bump(ck,0);return}
+    if(z<S){x=b.x;y=b.y+em*.05*sin(z/S*PI)}else{p=Math.min(1,(z-S)/(Z-S));const e=io(p),k=1+(k0-1)*e,v=sin(p*PI)*.07;x=b.x+(c.x-b.x)*e;y=b.y+(c.y-b.y)*e-up*3.2*p*(1-p);a=5*sin(p*PI);sx=k*(1-v);sy=k*(1+v)}
+    if(!flip&&z>S+60){flip=true;const o=t.e.style.cssText;t.set(String(n-1));if(last){t.e.style.cssText='';[t.x[0],t.x[2]].forEach(h=>{if(h)h.style.cssText=o})}}}
+   g.style.transform=`translate(${(x+sh*op).toFixed(2)}px,${y.toFixed(2)}px) rotate(${a.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;T0.style.opacity=ms<A?0:.2;
+   w.style.visibility=op>.01?'':'hidden';w.style.left=(dw/2+gap-(gap+dw)*(1-op)).toFixed(2)+'px';w.style.width=(dw+(ww-dw)*Math.min(1,op)).toFixed(2)+'px';
+   let j=0;if(last)for(const h of[1180,1560])if(ms>h&&ms<h+340){const q=(ms-h)/340;j=-10*sin(q*PI*4.5)*(1-q)}d.style.transform=j?`rotate(${j.toFixed(2)}deg)`:'';
+   const R=(ms-B-40)/520;if(R>0&&R<1){const e=1-Math.pow(1-R,3);r.style.opacity=R<.1?R*8.5:.85*(1-(R-.1)/.9);r.style.transform=`scale(${.55+1.15*e})`}else r.style.opacity=0;
+   requestAnimationFrame(draw)};draw(t0);return O2+1000},
  /* uma fita atravessa a tela e leva as letras */
  faixa(L,ck,n,at){const s=ck.s,u=s.u,last=n===1,W=s.W,y=s.cy,h=s.em*.62,tx=last?'último minuto':`${n} minutos`,v=document.createElementNS(N,'svg');v.setAttribute('class','mn-sv mn-sh');
   const P=(o,a)=>{const x0=-W*.12-h,x1=W*1.12+h,m=W/2;return `M${x0},${y+o+a*1.6} C${W*.12},${y+o-a*1.7} ${m-W*.16},${y+o-a*.7} ${m},${y+o} S${W*.88},${y+o+a*1.7} ${x1},${y+o-a*1.6}`};
