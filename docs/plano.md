@@ -316,7 +316,29 @@ cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar �
 mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
 em todos os jogos. Teste: `tests/con-repetida.js`.
 
-## 12. Placar final e pódio com suspense (segundo mockup pronto, espera o ok do dono)
+## 12. Telão no Chromecast: desempenho e prévia (dez/2026)
+
+Relato: TV e Chromecast fracos travam, e a prévia no celular não mostra o que está na TV. Escolha do dono: modo leve e prévia real.
+O celular desenhar e mandar vídeo ficou de fora (funcionou num teste em computador, mas só no Chrome 157 ou mais novo e com o app aberto na tela).
+1. **Feito na v179.** Modo Desempenho (painel do Telão, desligado de fábrica) e quadros por segundo da TV no painel. Falta o dono comparar no aparelho,
+   com o modo ligado e desligado.
+2. **Feito na v179, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
+   Junto foi corrigido um defeito que já estava no site: os botões − / + da margem e do tamanho não respondiam desde a troca de nomes da Adedonha.
+
+## 13. Telão no mesmo tempo do celular (publicado na v180; falta o dono conferir na TV)
+
+Relato (dez/2026): no Segue o Fluxo a TV mostrava o resultado enquanto a mesa ainda olhava ou discutia as respostas nos celulares.
+Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só seguem quando cada um sai da apresentação.
+
+1. **Feito.** A TV fica nas respostas até o anfitrião voltar para o jogo, e a correnteza começa junto com a do celular dele.
+2. **Feito.** Com "Anfitrião vira", a TV mostrava as respostas antes de ele revelar (também na lousa sem jogo). Agora mostra cartas viradas.
+3. **Feito.** Placar de rodada da Adedonha, do Segue o Fluxo e do Conexões entrava na TV já com pontos e ordem finais. Agora conta e troca de lugar
+   no mesmo tempo do celular. O "+1" dos cartões do Fluxo só aparece quando o peixe cai.
+4. **Feito.** "Direto" com "Virar carta": a carta não virava sozinha nos celulares; agora vira.
+5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
+6. Sem decisão: no Segue o Fluxo com "Cada um", a TV ainda mostra as respostas por 7 s antes do resultado, então fica atrás dos celulares.
+
+## 14. Placar final e pódio com suspense (segundo mockup pronto, espera o ok do dono)
 
 Relato (dez/2026): o placar da última rodada já mostra o total, então o pódio não revela nada; e o pódio de hoje começa pelo 1º lugar.
 Decidido pelo dono: a última rodada mostra só os pontos dela, com o total lacrado; e, sem limite definido, o anfitrião pode avisar que a próxima é a última.
