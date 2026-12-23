@@ -274,6 +274,11 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    "Expressões e ditados", "Escola e ciência" e "Dia a dia e sociedade", e a escolha de senhas simples, compostas e expressões na partida. O modo passou a dizer “senha”, e não “palavra”, em todos os textos (pedido do dono). A fonte "Dicionário",
    que estava vazia, tem 2.648 palavras da OpenWordNet-PT (CC BY 4.0). No caminho, nome de duas ou mais palavras que saía pequeno demais na carta foi
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
+12. **Feito, falta conferir no aparelho.** Carta na Testa: o placar às vezes ficava na horizontal quando a vez acabava (relato do dono).
+    Agora a tela fica em pé assim que a vez acaba, mesmo com o celular de lado ou na mesa. `tests/ss-fim.js` confere (DEITADO).
+13. **Feito (v184), falta conferir no aparelho.** Quem marca = Adversário: rodízio (de fábrica) ou sorteio, com a explicação de quem é o adversário em cada formato logo abaixo da opção. Na testa, a carta fica num celular e o controle no do adversário (antes o do adversário virava a carta). Na antessala, tocar em outro celular em “Escolhido” agora muda a tela na hora.
+14. **Feito (v184), falta conferir no aparelho.** Seletores com texto quase estourando, no app inteiro, e o botão Zerar em duas linhas; `tests/apertado.js` acusa se voltar.
+15. **Feito (v184), falta conferir no aparelho.** Busca de defeitos que quebram a partida (pedido do dono), com `tests/ss-sorte.js`: três rodadas com o banco do app não acabavam (agora “Cartas da partida”, 30 de fábrica); a vez abria com a senha que ficou à mostra na anterior; saco sem reposição gerava vezes vazias; encomenda e rodadas ficavam ligadas ao trocar para a Rajada; pular a vez perdia a encomenda; “Juntar numa só” não juntava senhas iguais; quem marca caía e ninguém assumia; quem saía prendia o saco; o anfitrião recarregar no fim da vez ou no sorteio prendia a partida; senha derrubada voltava na rodada seguinte.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
@@ -301,7 +306,7 @@ Pedido do dono (dez/2026): salvar predefinições para os jogos e não perder tu
 1. **Feito.** Mockup `mockups/predefinicoes.html`; o dono escolheu a **barra no topo**, com acabamento igual ao do resto do app.
 2. **Feito.** Barra na preparação dos cinco jogos e lista na folha do app: salvar, usar, atualizar, renomear, apagar e desfazer.
    Seção "Predefinições" do `CLAUDE.md`.
-3. **No branch, sem versão (lista aprovada pelo dono; falta o ok para publicar).** Predefinições prontas em cada jogo (equilibradas e com foco), com as regras novas; regra pronta do Super Senha não deixa mais ajuste da anterior ligado. "Juiz rival" depende da opção Rodízio (frente do Super Senha).
+3. **Feito (v186).** Predefinições prontas em cada jogo (equilibradas e com foco), com as regras novas, em cartões coloridos à parte das salvas; regra pronta do Super Senha não deixa mais ajuste da anterior ligado. Falta o dono conferir no celular.
 4. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
    Recuperar pode ser desfeito, e um arquivo com problema não estraga o app.
 5. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
@@ -325,6 +330,11 @@ O celular desenhar e mandar vídeo ficou de fora (funcionou num teste em computa
    com o modo ligado e desligado.
 2. **Feito na v179, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
    Junto foi corrigido um defeito que já estava no site: os botões − / + da margem e do tamanho não respondiam desde a troca de nomes da Adedonha.
+3. **Publicado na v183, falta conferir no aparelho.** Teste do dono (Chromecast de 2ª ou 3ª geração, Chromium 90, 1280×720): de 2 para 11 a 13 quadros por segundo com o
+   Junto: o som da TV obedece ao painel (antes voltava a cada som novo, mesmo desligado); "Só nos celulares" agora cala a TV inteira, não só o sorteio.
+   Modo Desempenho, só na sala de espera, e as cartas do Super Senha não apareciam. O navegador do aparelho não conhece as medidas `cqw/cqh`: sumiam as cartas, os desenhos
+   da revelação do Rabisco e o avatar do Conexões ficava gigante. O app agora converte esse CSS, e o Modo Desempenho para também tudo que fica em laço.
+   Se as trocas de tela ainda engasgarem no aparelho, o próximo passo é tirar as sombras no Modo Desempenho (cerca de 20% a menos de trabalho nas trocas, medido no Chromium 90).
 
 ## 13. Telão no mesmo tempo do celular (publicado na v180; falta o dono conferir na TV)
 
@@ -337,7 +347,8 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
    no mesmo tempo do celular. O "+1" dos cartões do Fluxo só aparece quando o peixe cai.
 4. **Feito.** "Direto" com "Virar carta": a carta não virava sozinha nos celulares; agora vira.
 5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
-6. Sem decisão: no Segue o Fluxo com "Cada um", a TV ainda mostra as respostas por 7 s antes do resultado, então fica atrás dos celulares.
+6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
+   O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
 
 ## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
@@ -358,3 +369,13 @@ Mockup aprovado: `mockups/tempo-telas.html`.
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
 - **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
   app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
+
+## 12. Escolha de jogos e nomes (publicado na v182)
+
+Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma biblioteca maior, com o jogo em uso em destaque, e nomes com mais apelo.
+
+1. **Feito.** Mockup `mockups/escolha-de-jogos.html`; o dono escolheu a **estante de capas**, com cadernos do jogo na capa do Rabisco e outro fundo no Junta 5.
+2. **Feito.** Estante no app, com as artes animadas; encerrar o jogo por "Só a lousa" agora pede confirmação. `tests/vitrine.js` confere.
+3. **Feito.** Conexões virou **Junta 5**; os outros nomes ficam (decisão do dono, sabendo que "Segue o Fluxo" e "Super Senha" já são nomes de jogos à venda).
+4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
+5. Falta: capa do jogo do impostor, quando ele entrar no app.
