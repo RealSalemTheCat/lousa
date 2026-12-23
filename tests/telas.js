@@ -206,6 +206,9 @@ const ROTEIRO = {
     await ev(`(startMode('senha'), 1)`); await S.H.waitForFunction(() => !!(window.PALAVRAS || window.__ev('typeof SSB !== "undefined" && SSB') || document.querySelector('script[src*="palavras"]'))); await S.H.waitForLoadState('networkidle'); await step(1500);
     await long('senha-regras'); await espera(S, 'senha-espera');
     await ev(`(ssLkOpen(), 1)`); await step(900); await take('senha-letra', { only: 'cel' }); await ev(`(MV.ssLk.look = 'plate', MV.ssLk.ctx = 'v', act({t:'ssCfg', k:'fit', v:'fill'}), ssLkDraw(), 1)`); await step(600); await take('senha-letra-letreiro', { only: 'cel' }); await ev(`(act({t:'ssCfg', k:'fit', v:'std'}), ssLkClose(true), 1)`); await step(500);
+    await ev(`(Object.assign(G.cfg, {src:['app', 'bag'], bagN:2, bagEnd:'h'}), gPush(), 1)`); await step(600); await ev(`(modeEl.querySelector('[data-ssn="bagN"]').scrollIntoView({block:'start'}), 1)`); await step(200); await take('senha-regras-saco', { only: 'cel' });
+    await ev(`(act({t:'ssStart'}), 1)`); await step(1500); await take('senha-saco'); await ev(`(G.pl.forEach((id, i) => gameAct(id, {t:'ssBagAdd', w: ['Rapadura', 'Pipa no poste', 'Vaga-lume', 'Rede na varanda', 'Bolo de fubá'][i]})), gPush(), 1)`); await step(2500); await take('senha-saco-meio');
+    await ev(`(act({t:'ssBagClose'}), 1)`); await step(2400); await take('senha-saco-fecha');
     const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
     await lab('ssdraw', 1800); await take('senha-equipes-1'); await step(4000); await take('senha-equipes-2');
     const v = S.H.viewportSize(), vira = async d => { await S.H.setViewportSize(d ? { width: v.height, height: v.width } : v); await step(900); };
