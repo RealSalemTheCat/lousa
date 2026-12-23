@@ -276,6 +276,8 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
    corrigido (`ssFitWd`). Fontes e licenças: `docs/banco-de-palavras.md`. Teste: `tests/ss-banco.js`.
 12. **Feito, falta publicar e conferir no aparelho.** Carta na Testa: o placar às vezes ficava na horizontal quando a vez acabava (relato do dono).
     Agora a tela fica em pé assim que a vez acaba, mesmo com o celular de lado ou na mesa. `tests/ss-fim.js` confere (DEITADO).
+13. **Feito, falta publicar.** Quem marca = Adversário: rodízio (de fábrica) ou sorteio, com a explicação de quem é o adversário em cada formato logo abaixo da opção. Na testa, a carta fica num celular e o controle no do adversário (antes o do adversário virava a carta). Na antessala, tocar em outro celular em “Escolhido” agora muda a tela na hora.
+14. **Feito, falta publicar.** Seletores com texto quase estourando, no app inteiro, e o botão Zerar em duas linhas; `tests/apertado.js` acusa se voltar.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 

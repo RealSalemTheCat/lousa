@@ -54,6 +54,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 
 Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si. Dois jogos: **Carta na Testa** (`cfg.mode = 'nt'`, uma carta por vez até o tempo acabar; na testa ou no Telão; visual **pilha de cartas** ou **letreiro**) e **Rajada** (`'lr'`, uma lista fixa por vez; pular só gira dentro dela).
 
+- **Quem marca** (`cfg.who`): quem joga ou um **adversário** (`ssOpps`: de outra equipe, de fora da dupla, ou quem não adivinha nem dá a dica). `cfg.opp` = `rot` (rodízio, de fábrica: marca quem marcou menos, contado em `G.mk` quando a vez começa) ou `rand` (sorteio a cada vez). Na testa são dois celulares: `tn.dev` marca (controle) e `tn.cd` mostra a carta, sem gestos; `ssCd(tn)` dá o da carta em qualquer caso. Se ninguém pode ser adversário, o anfitrião marca. Teste: `node tests/ss-adversario.js`.
 - **Fases**: `setup → bag (saco preto, se ligado) → teams (sorteio das equipes) → prep (antessala da vez) → play → vez (conferência, contestação) → score (placar da rodada) → enc (encomenda) → end`. Roteador `ssAct`; telas `ssHTML` (uma função `ss*HTML` por fase); Telão `tvSenhaScene`; bots `ssBotThink`; laboratório `ssLab` (`ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez`, `ssvote`, `ssscore`, `ssend`).
 - **Palavras fora de `G`**: o baralho do anfitrião é `SSD` (salvo em `lousa.ssd`); `G.tn.q` só tem as cartas da vez. O banco fica em `palavras.js` (carregado só quando o modo abre, `ssBank()`); veja `docs/banco-de-palavras.md`.
 - **A vez é um registro**: `G.tn.log` é uma string (`o` acertou, `s` pulou, `f` anulada) com versão `lv`; quem marca manda o registro inteiro (`ssLog`, que está em `OQ_LAST`: só o último vale). `ssView(tn, log)` deriva tudo (fila, pontos, pulos restantes, prazo com bônus). Desfazer = tirar a última letra. Nunca guarde estado derivado em `G`.
@@ -105,6 +106,13 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Movimento orgânico, com vida e impacto, sem poluir**: entradas com mola, trocas com morph (o elemento que estava na tela vira o próximo; nada some "do nada"), nada que pisque ou reinicie sozinho.
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
 - **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
+
+## Seletores (`.seg`): texto sempre com folga
+
+- As colunas têm no mínimo a largura do texto com 10 px de cada lado (`minmax(max-content,1fr)`): iguais quando cabem, maiores para o texto maior quando não cabem. Sem espaço, `segFit` (dentro de `segScan`) diminui a letra (`.sg-s`) e, por fim, põe as opções em linhas iguais (`.sg-c`).
+- Nunca volte a `1fr` puro, `min-width:0` nem `text-overflow` nos botões do seletor: foi o que deixou o texto encostar na borda. Texto comprido não precisa de regra própria.
+- `sg-s`, `sg-c` e `ind` são postas pelo app; `morphAttrs` as preserva quando a tela é refeita.
+- Botão `.nbtn` com ícone precisa de `display:inline-flex` do componente que o usa; sem isso o ícone fica em cima do texto.
 
 ## Janelas e vitrine de jogos (v139, escolha A "lista firme", `mockups/lousa-jogos.html`)
 
@@ -242,6 +250,8 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `lab.js [stop|fluxo|con|rabisco|senha]`: cada cena do laboratório termina, fica parada e aceita repetir e trocar no meio.
   - `camadas.js [stop|fluxo|con|rabisco]`: efeito que voa ou salta (moeda, "+5", peixe, selo) passando por trás de barra, texto ou cartão, em todas as cenas do laboratório, no celular e no Telão; falha com ATRAS. Efeito novo: ponha a classe na lista `FX`.
   - `palavras-partidas.js`: palavra que quebra no meio ("Banan/a") em qualquer tela do roteiro, em 320 e 360 px; falha com PARTIDA. Para um texto num lugar estreito, use `wdEm(texto)` (largura da palavra mais comprida) numa variável `--wd` e `font-size:min(…, calc(100cqw / var(--wd)))` com o pai em `container-type:inline-size`.
+  - `apertado.js [base|stop|fluxo|con|rabisco|senha]`: texto apertado em seletor, aba, botão ou linha de ajuste, em 320, 360 e 412 px. Toca em cada opção e liga cada chave sozinho, então ajuste novo já entra; falha com FOLGA, LINHAS, ICONE, CAIXA e LINHA.
+  - `ss-adversario.js`: adversário que marca no Super Senha (quem é, rodízio, os dois celulares da Carta na Testa).
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.

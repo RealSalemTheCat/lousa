@@ -113,7 +113,7 @@ body.presenting .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 .mscheme{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:10px 6px 4px;border-top:1px solid var(--line)}
 .mscheme .ms-lb{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);padding-left:6px}
 .mscheme .seg{display:grid;width:100%}
-.mscheme .seg button{height:34px;padding:0 6px;font-size:13px;gap:5px}
+.mscheme .seg button{height:34px;padding:0 9px;font-size:13px;gap:5px}
 .mscheme .seg button svg{width:15px;height:15px}
 
 /* ---------- botões base ---------- */
@@ -515,8 +515,11 @@ body.presenting .hint{bottom:max(8px,env(safe-area-inset-bottom));font-size:12px
 /* ---------- dock: cápsula flutuante ---------- */
 .dock{flex:none;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:10px auto calc(12px + env(safe-area-inset-bottom));padding:5px;border-radius:999px}
 .dock .spacer{display:none}
-.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:color-mix(in srgb,var(--tx) 6%,transparent);border-radius:999px;padding:3px;gap:2px;position:relative}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);background:color-mix(in srgb,var(--tx) 6%,transparent);border-radius:999px;padding:3px;gap:2px;position:relative}
 .seg button{height:36px;padding:0 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:background-color .2s,color .2s,box-shadow .2s}
+/* sem espaço para todas: letra menor (sg-s) e, se não bastar, linhas iguais (sg-c). Quem decide é segFit, no app.js */
+.seg.sg-s > button{font-size:12.5px}
+.seg.sg-c{grid-auto-flow:row;grid-template-columns:repeat(var(--sgn,1),minmax(max-content,1fr));border-radius:21px}
 .seg button svg{width:18px;height:18px;flex:none}
 .seg button[aria-pressed=true]{background:var(--panel);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 8px -2px rgba(0,0,0,.18)}
 html[data-scheme=dark] .seg button[aria-pressed=true]{background:rgba(255,255,255,.13)}
@@ -670,7 +673,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .tg[aria-checked=true]{background:var(--accent)}
 .tg[aria-checked=true]::after{transform:translateX(20px)}
 .sheet .seg{display:grid;width:100%}
-.sheet .seg button{height:36px;padding:0 6px;font-size:13.5px}
+.sheet .seg button{height:36px;padding:0 10px;font-size:13.5px}
 .opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .opt-grid button{min-height:40px;height:auto;padding:6px 4px;line-height:1.2;border-radius:11px;border:1px solid var(--line);background:var(--panel2);font-size:13.5px;font-weight:600;color:var(--tx2)}
 .opt-grid button[aria-pressed=true]{border-color:var(--accent);color:var(--tx);box-shadow:0 0 0 1px var(--accent)}
@@ -1103,9 +1106,9 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .mdesc{font-size:12.5px;line-height:1.45;color:var(--tx2);margin:-2px 0 13px}
 .mgroup .mlink{background:none;border-radius:0;margin:0;padding:15px 0;display:flex;justify-content:space-between}
 .mb .seg{display:grid;width:100%}
-.mb .seg button{padding:0 8px}
+.mb .seg button{padding:0 10px}
 .mfoot{font-size:12.5px;line-height:1.45;color:var(--tx3);margin:14px 4px 0}
-.mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
 .mrow.col{flex-direction:column;align-items:stretch;padding:10px 0;gap:8px}
 .mrow b{font-weight:800}
 .mstep{display:flex;align-items:center;gap:10px}.mstep b{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
@@ -1848,7 +1851,7 @@ body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter
 .tvctl-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3,var(--tx2));margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}.tvctl-h:first-of-type{border-top:0;padding-top:0;margin-top:2px}
 .tvctl-lb2{font-size:13px;font-weight:500;color:var(--tx2)}.tvctl-lb small{font-weight:500}
 .tvctl input[type=range]{flex:1;max-width:60%;accent-color:var(--accent)}
-.tvctl .seg{display:flex}.tvctl .seg button{flex:1 1 auto;min-width:0;padding:0 6px}
+.tvctl .seg{display:grid}
 .tvctl-more{margin-top:6px}
 .tv-inv{display:flex;flex-direction:column;align-items:center;gap:1.5em;font-size:1.3em}
 .tv-inv p{color:rgba(244,241,234,.65);text-align:center;max-width:30em}
@@ -2152,7 +2155,6 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
   transform:translate(-50%,-50%) rotate(-12deg);animation:stamp 1.15s cubic-bezier(.2,1.4,.4,1) forwards;mix-blend-mode:normal;background:color-mix(in srgb,var(--bg) 70%,transparent)}
 @keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(2.6);opacity:0}22%{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) rotate(-12deg) scale(.96);opacity:0}}
 /* cronômetro ajustável */
-.f-stack .seg[data-seg=tendsnd]{flex-wrap:wrap}.f-stack .seg[data-seg=tendsnd] button{flex:1 0 30%}
 .tstep{display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 12px}
 .tstep .sbtn{width:46px;height:46px;border-radius:14px;font-size:24px}
 .tstep .tv{min-width:4.2ch;text-align:center;font:700 34px/1 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums}
@@ -2303,6 +2305,7 @@ body.haspill .empty{display:none}
 /* ===== polimento geral: um só jeito de alinhar botões, linhas e rótulos ===== */
 .nv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;width:100%;max-width:480px;margin-left:auto;margin-right:auto}
 .nv-row .nbtn{width:100%;min-width:0;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+@media (max-width:340px){.nv-row .nbtn{padding:0 9px;font-size:12.5px}}
 .nbtn svg{width:17px;height:17px;flex:none}
 .nbtn.quiet{background:transparent;color:var(--tx2)}
 .nbtn.quiet:hover{color:var(--tx)}
@@ -2335,7 +2338,7 @@ body.haspill .empty{display:none}
 .opt-grid button small{display:block;font-size:10.5px;font-weight:600;opacity:.7;margin-top:1px}
 .cat.need .cn::after{display:block;margin:3px 0 0;font-size:10px}
 .mrow > span:first-child{min-width:0}
-.sheet .seg button,.mb .seg button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px}
+.sheet .seg button,.mb .seg button{white-space:nowrap}
 
 .rsum{margin-bottom:12px}
 /* cartão do jogador: prévia de como os outros te veem */
@@ -3232,6 +3235,8 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-axenc{border:1.5px dashed color-mix(in srgb,#ff8a2a 60%,transparent);background:color-mix(in srgb,#ff8a2a 9%,transparent)}
 .ss-axgift,.ss-encg{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(160deg,#ff9b3d,#d9480f);box-shadow:0 6px 14px -6px #e8590c}
 .ss-axgift svg,.ss-encg svg{width:20px;height:20px}
+.ss-axdv{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
+.ss-axdv:empty{display:none}
 .ss-axdev{display:flex;align-items:center;gap:8px;margin:0;font:500 13.5px var(--uif);color:var(--tx2)}
 .ss-axdevt{min-width:0}
 .ss-axdev svg{width:18px;height:18px;flex:none;color:var(--acc-tx)}
@@ -3383,7 +3388,7 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-bnv > .mav + .mav{margin-left:-5px}
 .ss-bnv > .mav{--mav-i:58%}
 .ss-bnr{display:flex;align-items:center;gap:12px}
-.ss-bng{flex:none;min-height:40px;height:40px;padding:0 14px;font-size:13.5px}
+.ss-bng{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:40px;height:40px;padding:0 14px;font-size:13.5px}
 .ss-bnwin > .ss-lkft > .nbtn{margin-left:auto}
 .ss-bnwin{height:min(620px,calc(100dvh - 24px - var(--vvt,0px) - var(--vvb,0px)))}
 .ss-bnsr{flex:none;padding:12px 14px 0}
