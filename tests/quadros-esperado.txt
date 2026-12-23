@@ -27,3 +27,7 @@ v174 tv:rabisco-pontos*      letra do avatar no tamanho certo no resultado do ca
 v175 con-duvida*             tela nova: o anfitrião decide se a conexão é repetida
 v176 cel:senha-regras-saco*   ajustes "De outras partidas" e "Guardadas até agora"
 v176 senha-saco*              saco redesenhado, com etiqueta, papéis caindo dentro e conta das guardadas
+v177 base-cronometro*        relógio novo: contorno mais encorpado no celular e placas no Telão
+v177 cel:base-*rodada*       linha "Som e visual do tempo" no lugar da seção recolhida
+v177 cel:con-regras*         linha "Som e visual do tempo" na preparação
+v177 cel:rabisco-regras*     linha "Som e visual do tempo" na preparação

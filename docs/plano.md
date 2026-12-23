@@ -298,6 +298,16 @@ cada pessoa ficava marcada com as palavras de todos. O dono lembrou que juntar �
 mas quem decide é o anfitrião: palavra já juntada ou escrita diferente (plural, acento, artigo) pergunta antes de anular; só a mesma escrita cai na hora; e a repetida de uma pessoa não derruba mais a mesma palavra de outra. "Mães" deixou de ser igual a "mão"
 em todos os jogos. Teste: `tests/con-repetida.js`.
 
+## 12. Som e visual do tempo (feito no branch; falta publicar)
+
+Mockup aprovado: `mockups/tempo-telas.html`.
+
+1. **Feito.** Janela só do tempo, sem as abas da Sala, com ajustes finos em outra página; fecha animada e volta para o jogo.
+2. **Feito.** Relógio novo em cinco estilos, com placas, contorno, onda e pavio; batida nas bordas e número grande nos 5 segundos finais; FIM em tela cheia como passagem.
+3. **Feito.** O teclado fecha e a tela muda só depois de coberta (`node tests/tempo.js`).
+4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
+5. À parte, sem decisão: na aba Rodada, "Iniciar" durante o Conexões troca o tempo do jogo e encerra a escrita.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",

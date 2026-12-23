@@ -2634,6 +2634,7 @@ function sheetClick(e){
     else if (k === 'tendsnd'){ S.g.tEndSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) endSound(v); }
     else if (k === 'tsnd'){ S.g.tSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) tickSound(v, .8, 2); }
     else if (k === 'tickfrom'){ S.g.tickFrom = +v; if (NET.role === 'host') pushRoster(); }
+    else if (k === 'tstop'){ S.g.tStop = v; if (NET.role === 'host') pushRoster(); stopFxDemo(); }
     else if (k === 'tpedge' || k === 'tpbig' || k === 'tppl') tpSet(k.slice(2), v === '-' ? '' : v);
     else if (k === 'rvl'){ S.g.rvl = v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'rvlfx'){ S.g.rvlFx = v; if (NET.role === 'host') pushRoster(); }
@@ -2791,7 +2792,7 @@ function tpSet(k, v){
   save(); if (NET.role === 'host') pushRoster(); TPC.sync(1);
 }
 /* o que vai para a sala: o estilo e, para quem está numa versão antiga do app, as opções equivalentes */
-function tpRules(){ const c = tpCfg(); return {tp: c, tPill: S.g.tPill !== false, tFuse: c.set === 'pavio', tEdge: !!c.fx.edge, tRim: c.set !== 'placas', tBig: !!c.fx.big}; }
+function tpRules(){ const c = tpCfg(); return {tp: Object.assign({stop: stopSt()}, c), tPill: S.g.tPill !== false, tFuse: c.set === 'pavio', tEdge: !!c.fx.edge, tRim: c.set !== 'placas', tBig: !!c.fx.big}; }
 /* peças de cada tela: num = placas ou número; rim = fita, onda, corda ou fio em volta; bar = barra */
 function tpLook(set, k, game){
   const board = k === 'livre' || k === 'rsd' || k === 'fluxo', flow = k === 'fluxo' || (k === 'tv' && game === 'fluxo');
@@ -3127,7 +3128,7 @@ const TPC = (() => {
     return Fin.on;
   }
   return {
-    sync, finish,
+    sync, finish, Tile,
     /* a tela não pode mudar agora? Guarda o pedido e refaz quando o FIM cobrir tudo */
     hold: f => { if (!Fin.on || Fin.done) return false; Fin.pend.add(f); return true; },
     on: () => Fin.on, covered: () => Fin.on && Fin.done,
@@ -3203,6 +3204,8 @@ function stopTimer(fromNet){
   if (!NET.role) roomAwake(false);
   // sem cronômetro na tela, nada muda no quadro: redesenhar aqui (ex.: no STOP de uma rodada sem tempo) travava a animação
   const quiet = !TM.run && !TM.paused && timerEl.hidden && !timerLine;
+  // o "TEMPO!" da Adedonha sai de onde o relógio estava
+  if (G && G.mode === 'stop'){ const q = document.querySelector(TV.on ? '.tp-tv' : '#tpT'), r = q && q.getBoundingClientRect(); if (r && r.width) TM.clk = {r, at: performance.now()}; }
   clearInterval(TM.iv); TM.run = false; TM.paused = false; timerEl.hidden = true; timerLine = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on'); tpop.hidden = true; TPC.clear();
   // com a tela de um modo na frente, o quadro (escondido atrás dela) é refeito depois que as animações da tela passam
   if (!quiet){ if (document.body.classList.contains('inmode')){ clearTimeout(TM.rT); TM.rT = setTimeout(render, 1400); } else render(); }
@@ -3215,6 +3218,7 @@ const timerEnds = () => NET.role && revModeNow() === 'timer' ? 'reveal' : (NET.r
 function timerDone(){
   clearInterval(TM.iv); TM.run = false; if (!NET.role) roomAwake(false);
   // o FIM só cobre a tela quando ela vai mudar. Na Adedonha quem cobre é o STOP!; no "só avisar" ninguém é interrompido
+  if (TV.on && !G) TV.revAt = timerEnds() === 'reveal' ? Date.now() + 2400 : 0;
   const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || (m !== 'stop' && te !== 'warn'));
   if (!S.g.mute && ac()){ try{ const R = NET.role === 'guest' ? (NET.rules || {}) : S.g; endSound(R.tEndSnd || 'estilo', big); }catch(_){} }
   if (navigator.vibrate) try{ navigator.vibrate([140, 80, 140]); }catch(_){}
@@ -3899,7 +3903,7 @@ function bkRead(txt){
   const base = newProfile('', ACCENTS[0]);
   d.profiles.forEach(p => { bkLike(p, base); if (!p.id) p.id = uid(); p.name = String(p.name || '').slice(0, 16); if (!/^#[0-9a-f]{6}$/i.test(p.accent || '')) p.accent = ACCENTS[0]; if (p.icon && !ICONS[p.icon]) p.icon = null;
     if (p.strokes) p.strokes = p.strokes.filter(s => isObj(s) && Array.isArray(s.p)); if (p.grad && !(Array.isArray(p.grad.stops) && p.grad.stops.length > 1)) delete p.grad; if ('tc' in p && !isObj(p.tc)) delete p.tc; });
-  const g = d.g = bkLike(isObj(d.g) ? d.g : {}, Object.assign({modes:{}, pres:{}, pdc:{}, ssBan:[], ssSack:[], ssUsed:[], ssNames:[], tvc:{}, lab:{}}, PD_G, load0().g));
+  const g = d.g = bkLike(isObj(d.g) ? d.g : {}, Object.assign({modes:{}, pres:{}, pdc:{}, ssBan:[], ssSack:[], ssUsed:[], ssNames:[], tvc:{}, lab:{}, tSet:'', tStop:'', tFx:{}}, PD_G, load0().g));
   if (g.modes) for (const m of Object.keys(g.modes)){ const v = pdDef(m) && bkRules(m, g.modes[m]); if (!v || m === 'stop' && !(Array.isArray(v.out) && Array.isArray(v.cats) && v.cats.every(c => isObj(c) && typeof c.id === 'string' && typeof c.name === 'string'))) delete g.modes[m]; }
   if (g.pres) for (const m of Object.keys(g.pres)){ if (!pdDef(m) || !Array.isArray(g.pres[m])){ delete g.pres[m]; continue; }
     g.pres[m] = g.pres[m].filter(p => isObj(p) && typeof p.id === 'string' && typeof p.n === 'string' && bkRules(m, p.v)); if (m === 'stop') g.pres[m].forEach(p => ['out', 'cats'].forEach(k => { p.v[k] = Array.isArray(p.v[k]) ? p.v[k].filter(x => typeof x === 'string') : []; })); }
@@ -4903,7 +4907,7 @@ function conHTML(){
       let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
       if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
     const lock = c.phase !== 'write', one = c.cfg.lay === 'one' || c.cfg.lay === 'hand';
-    const head = cxHead('Conexões', `rodada ${c.round}${c.cfg.time || TM.run || TM.paused ? '' : ' · sem tempo'}${tpBar}`, tpNum);
+    const head = cxHead('Conexões', `rodada ${c.round}${c.cfg.time || TM.run || TM.paused ? '' : ' · <i>sem tempo</i>'}${tpBar}`, tpNum);
     const foot = `<div class="mf mfs cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
     if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
       ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
@@ -5836,7 +5840,7 @@ function renderMode1(){
   rsBoardSync();
   ssPlaySync(); ssCvSync();
   if (NET.role === 'host' && G && G.mode === 'senha'){ ssLoadDeck(); if (G.phase === 'play' && !ssWT) ssWatch(); if (G.phase === 'bag') ssBagTimer(); if (G.phase === 'vez' && !MV.ssVoteT) ssVoteArm(); }
-  if (!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) stopFxHide();
+  if ((!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) && stopFxRound !== 'demo') stopFxHide();
   if (!G || G.mode !== 'stop' || G.phase !== 'draw') drawFxStop();
   // alguém saiu no meio da votação: se os que ficaram já votaram, segue
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
@@ -6123,7 +6127,7 @@ function stopHTML(){
       if (bk && bk.k === G.round + G.letter + (NET.code || '') && bk.a && G.phase === 'play'){ let more = false;
         for (const i in bk.a) if (String(bk.a[i] || '').trim() && !String(MV.ans[i] || '').trim()){ MV.ans[i] = bk.a[i]; more = true; }
         if (more) setTimeout(() => act({t:'ans', a: MV.ans}), 0); } }
-    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round}${G.cfg.time || TM.run || TM.paused ? '' : ' · sem tempo'}${tpBar}`, tpNum)}<div class="mb">
+    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `rodada ${G.round}${G.cfg.time || TM.run || TM.paused ? '' : ' · <i>sem tempo</i>'}${tpBar}`, tpNum)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
       <div class="mf mfs"><span class="mfill"><span id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
@@ -6384,21 +6388,106 @@ function stopPlayStatus(){
     if (G.phase === 'collect'){ modeEl.querySelectorAll('[data-ans]').forEach(i => i.disabled = true); act({t:'ans', a: MV.ans}); stopFxStage(); }
   }
 }
-/* STOP!: aparece na hora para quem apertou e, logo em seguida, para todos, com quem parou; depois anuncia a correção */
+/* STOP! e fim do tempo da Adedonha. Dois estilos (S.g.tStop, na janela "Som e visual do tempo"): 'impacto' (o botão vira a
+   tela, a palavra sai dele, bate e racha a parede) e 'portas' (duas portas se fecham e a palavra vem em placas).
+   Três atos, no ritmo do anfitrião: stopFxShow (parou), stopFxStage (Hora da verdade) e stopFxHide (abre na conferência).
+   Só transform, opacity e recorte: quem anima é a placa de vídeo, sem depender do trabalho da rodada nova por baixo. */
+const TP_STOPS = [['impacto', 'Impacto', 'O botão vira a tela, a palavra bate e racha tudo.'], ['portas', 'Portas', 'As portas se fecham e a palavra cai em placas.']];
+const stopSt = () => { const v = NET.role === 'guest' ? ((NET.rules || {}).tp || {}).stop : S.g.tStop; return v === 'portas' ? v : 'impacto'; };
 const stopFx = document.createElement('div'); stopFx.className = 'stp-fx'; stopFx.hidden = true; document.body.appendChild(stopFx);
-let stopFxRound = '', stopFxT = 0, stopFxOnT = 0;
-/* STOP: os campos param de aceitar digitação e o teclado começa a descer na hora (as letras do STOP esperam ele sair) */
+let stopFxRound = '';
+const STP = {
+  tm: [], box: null, st: '', t0: 0, cov: 0, act: 0, raf: 0,
+  at(ms, f){ this.tm.push(setTimeout(() => { try{ f(); }catch(e){ nlog('stp-err', String(e && e.message)); } }, ms)); },
+  add(c, h){ const e = document.createElement('div'); e.className = c; if (h != null) e.innerHTML = h; this.box.append(e); return e; },
+  /* mesma largada para tudo de um ato: a batida, as letras e o tranco não se separam */
+  an(e, k, ms, d = 0, o = {}){ const a = e.animate(k, {duration: calm() ? 1 : ms, delay: d, fill:'both', easing:'linear', ...o}); if (this.act !== null) a.startTime = this.act; return a; },
+  now: () => document.timeline.currentTime,
+  stop(){ this.tm.forEach(clearTimeout); this.tm = []; cancelAnimationFrame(this.raf); this.cov = 0; if (this.src) this.src.style.visibility = ''; this.src = this.box = this.D2 = null; stopFx.replaceChildren(); stopFx.style.clipPath = ''; document.body.classList.remove('stpon'); },
+  circ(x, y, col, ms, d, ez){ const r = Math.hypot(Math.max(x, this.W - x), Math.max(y, this.H - y)) + 40, c = this.add('stp-c'); c.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;background:${col}`; this.an(c, [{transform:'scale(0)'}, {transform:'none'}], ms, d, {easing: ez}); return c; },
+  vig(x, y){ const s = Math.hypot(this.W, this.H) * 2.1, c = this.add('stp-vg'); c.style.cssText = `left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px`; return c; },
+  /* tranco seco: poucos quadros, sem giro, sem mola */
+  thud(d, k){ if (calm()) return; const z = (TV.on ? this.u * 1.05 : 1) * k, f = (x, y, o) => ({transform:`translate(${x * z}px,${y * z}px)`, offset:o}); this.an(this.box, [{transform:'none', easing:'steps(1,end)'}, f(-7, 24, .001), f(8, -17, .1), f(-10, 12, .2), f(7, -9, .31), f(-5, 6, .43), f(3, -4, .57), f(-2, 2, .73), {transform:'none'}], 430, d, {fill:'none'}); },
+  /* a parede racha onde a palavra bate: fendas que correm do meio para fora e ficam na tela */
+  crack(cy, d){ const {W, H} = this, z = TV.on ? this.u * 1.15 : 1, D = TV.on ? 1 : Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), g = c.getContext('2d'), M = Math.hypot(W, H) * .62; c.className = 'stp-cr'; c.width = W * D; c.height = H * D; g.scale(D, D); this.box.append(c);
+    let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, X = W / 2;
+    const vein = (x, y, a, len, w, kid) => { const P = [[x, y]]; let q = 0, b = a; while (q < len){ const st = (16 + rnd() * 34) * z; b = a + (rnd() - .5) * 1.15; x += Math.cos(b) * st; y += Math.sin(b) * st; q += st; P.push([x, y]); if (kid && q > len * .12 && rnd() < .3) vein(x, y, a + (rnd() < .5 ? -1 : 1) * (.5 + rnd() * .5), len * (.12 + rnd() * .2), w * .5, 0); }
+      const n = P.length - 1, sd = (o, t) => P.map((p, i) => { const e = P[Math.min(n, i + 1)], f = P[Math.max(0, i - 1)], L = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1, k = w * (1 - i / n) * (.55 + ((i * 7) % 5) * .13) * o; return [p[0] - (e[1] - f[1]) / L * k + t, p[1] + (e[0] - f[0]) / L * k + t]; });
+      const fill = (t, col) => { g.fillStyle = col; g.beginPath(); sd(1, t).concat(sd(-1, t).reverse()).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.fill(); }; fill(1.6 * z, '#b3283a'); fill(0, '#160206'); };
+    for (let i = 0; i < 11; i++){ const a = i / 11 * 6.283 + (rnd() - .5) * .38 + .2; vein(X + Math.cos(a) * W * .1, cy + Math.sin(a) * W * .05, a, M * (.62 + rnd() * .5), (4.6 + rnd() * 4.4) * z, 1); }
+    const o = `at ${X}px ${cy}px`; this.an(c, [{clipPath:`circle(0px ${o})`, opacity:0}, {clipPath:`circle(${M * .3}px ${o})`, opacity:1, offset:.02, easing:'cubic-bezier(.1,.8,.3,1)'}, {clipPath:`circle(${M * 1.3}px ${o})`, opacity:1}], 300, d); return c; },
+  /* anéis e lascas atrás das placas */
+  boom(cy, cols, d){ if (calm()) return; const {W, H} = this, z = TV.on ? this.u : 1, M = Math.hypot(W, H) / 2; let r = 7; const rn = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    [[1.05, 0, 34], [.72, 70, 18]].forEach(([k, dl, bw]) => { const s = M * 2 * k, c = this.add('stp-rg'); c.style.cssText = `left:${W / 2 - s / 2}px;top:${cy - s / 2}px;width:${s}px;height:${s}px;border-width:${bw * z}px;border-color:${cols[0]}`; this.an(c, [{transform:'scale(.12)', opacity:0}, {opacity:1, offset:.02}, {opacity:1, offset:.45}, {transform:'none', opacity:0}], 560, d + dl, {easing:'cubic-bezier(.1,.7,.3,1)'}); });
+    for (let i = 0; i < 22; i++){ const a = i / 22 * 6.283 + rn() * .3, q = M * (.55 + rn() * .6), s = (9 + rn() * 22) * z, c = this.add('stp-sh'); c.style.cssText = `left:${W / 2 - s / 2}px;top:${cy - s / 2}px;width:${s}px;height:${s}px;background:${cols[i % cols.length]};clip-path:polygon(${rn() * 30}% 0,100% ${20 + rn() * 40}%,${20 + rn() * 50}% 100%)`; const x = Math.cos(a) * q, y = Math.sin(a) * q; this.an(c, [{transform:`translate(${x * .12}px,${y * .12}px) scale(.4)`, opacity:0}, {opacity:1, offset:.02}, {transform:`translate(${x * .86}px,${y * .86}px) rotate(${rn() * 260 - 130}deg)`, opacity:1, offset:.6}, {transform:`translate(${x}px,${y + 40 * z}px) rotate(${rn() * 400 - 200}deg) scale(0)`, opacity:1}], 620 + rn() * 260, d, {easing:'cubic-bezier(.12,.75,.35,1)'}); }
+    this.thud(d, 1.15); },
+  truth(){ const byP = G && (G.cfg.review || 'cat') === 'player' && G.final; return byP ? `Categoria 1 de ${G.final.length} · ${esc(G.final[0])}` : 'Vamos conferir as respostas'; },
+  impacto: {
+    show(by, src){ const {W, H} = this, T = by ? 'STOP!' : 'TEMPO!', q = src && src.getBoundingClientRect(), x = q ? q.left + q.width / 2 : W / 2, y = q ? q.top + q.height / 2 : H * .45, cy = this.cy = H * .45, HIT = this.hit = q ? 430 : 330, IN = 'cubic-bezier(.55,.05,.45,1)', cm = calm(), EO = 'cubic-bezier(.2,.8,.3,1)';
+      const s0 = q ? q.height / 2 / (Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 40) : 0;
+      [['#e23a4b', 0], ['#7c0f1e', 55], ['#3a050d', 130]].forEach(([c, d]) => { const e = this.circ(x, y, c, HIT - 80, d, IN); if (!d && s0) this.an(e, [{transform:`scale(${s0})`}, {transform:'none'}], HIT - 80, 0, {easing:IN}); });
+      this.an(this.add('stp-rd'), [{opacity:0}, {opacity:1}], 30, HIT - 10); if (!cm){ const slot = this.add('stp-cr'); this.at(90, () => { if (slot.parentNode) slot.replaceWith(this.crack(cy, HIT)); }); }
+      const v = this.v = this.vig(W / 2, cy); this.an(v, [{opacity:0, transform:'scale(2.6)'}, {opacity:1, offset:.6}, {opacity:1, transform:'scale(.8)'}], 200, HIT - 185, {easing:'cubic-bezier(.6,0,.9,.6)'}); this.an(v, [{transform:'scale(.8)'}, {transform:'none'}], 620, HIT + 40, {fill:'forwards', easing:'cubic-bezier(.2,.7,.3,1)'});
+      if (!cm) this.an(this.add('stp-fl'), [{opacity:0}, {opacity:1, offset:.01, easing:'cubic-bezier(.15,.75,.3,1)'}, {opacity:0}], 460, HIT);
+      const s = this.s = this.add('stp-st', `<div class="stp-w">${T}</div><div class="stp-who"></div>`), w = s.firstChild; w.style.fontSize = '100px'; w.style.fontSize = Math.min(100 * W * (TV.on ? .7 : .89) / w.offsetWidth, H * .5) + 'px';
+      const b = w.getBoundingClientRect(), wx = b.left + b.width / 2, wy = b.top + b.height / 2;
+      if (q && !cm){ const k = q.width * (by ? .62 : 1) / b.width, from = o => `translate(${(x - wx) * o}px,${(y - wy) * o}px)`; if (!by) src.style.visibility = 'hidden';
+        this.an(w, [{transform:`${from(1)} scale(${k})`, easing:'ease-out'}, {transform:`${from(1)} scale(${k * .84})`, offset:.13, easing:'cubic-bezier(.45,0,.3,1)'}, {transform:`${from(-.05)} scale(1.42)`, offset:.72, easing:'cubic-bezier(.75,0,1,.7)'}, {transform:'scale(.93)'}], HIT); }
+      else this.an(w, [{transform:'scale(3.6)', opacity:0}, {transform:'scale(3)', opacity:1, offset:.3, easing:'cubic-bezier(.75,0,1,.7)'}, {transform:'scale(.93)', opacity:1}], 210, HIT - 210);
+      this.an(w, [{transform:'scale(.93)', easing:'steps(1,end)'}, {transform:'scale(.93)', offset:.16, easing:'cubic-bezier(.2,.7,.3,1)'}, {transform:'none'}], 380, HIT, {fill:'forwards'}); this.thud(HIT, 1.2);
+      // a palavra deixa um eco no ar, como o som
+      if (!cm) [0, 80].forEach((d, i) => { const e = this.add('stp-ec', T); s.before(e); e.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;font-size:${w.style.fontSize}`; this.an(e, [{transform:'none', opacity:0}, {opacity:.75 - i * .3, offset:.02}, {transform:`scale(${1.75 + i * .3})`, opacity:0}], 560, HIT + d, {easing:'cubic-bezier(.1,.7,.3,1)'}); });
+      this.an(s.lastChild, [{opacity:0, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], 320, HIT + 270, {easing:EO}); this.cap = s.lastChild; },
+    /* tudo é puxado para um ponto só, e dele nascem o dourado, o escuro e as cartas */
+    stage(){ const {W, cy, s, v} = this, PT = 300, OE = 'cubic-bezier(.5,0,.2,1)', EO = 'cubic-bezier(.2,.8,.3,1)', cm = calm();
+      this.an(s, [{transform:'none', easing:'cubic-bezier(.4,0,.6,1)'}, {transform:'scale(1.05)', offset:.32, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(0)'}], PT + 40, 0, {fill:'forwards'}); if (!cm) this.an(v, [{transform:'none'}, {transform:'scale(.3)'}], PT - 40, 80, {fill:'forwards', easing:'cubic-bezier(.6,0,.8,.5)'});
+      this.circ(W / 2, cy, '#ffad2a', 560, PT - 20, OE); this.circ(W / 2, cy, '#17120a', 580, PT + 40, OE); this.an(this.add('stp-gl'), [{opacity:0}, {opacity:1}], 400, PT + 420);
+      const t = this.add('stp-st', `<div class="stp-fan"><i class="stp-k">?</i><i class="stp-k">?</i><i class="stp-k">?</i></div><b class="stp-tt">Hora da verdade</b><span class="stp-ts">${this.truth()}</span>`);
+      [...t.firstChild.children].forEach((k, i) => this.an(k, [{transform:'translateY(38%) scale(0)', easing:'cubic-bezier(.2,.8,.3,1)'}, {transform:`translateX(${(i - 1) * 68}%) translateY(${i === 1 ? -15 : 0}%) rotate(${(i - 1) * 17}deg) scale(1.04)`, offset:.66, easing:'cubic-bezier(.4,0,.5,1)'}, {transform:`translateX(${(i - 1) * 62}%) translateY(${i === 1 ? -9 : 4}%) rotate(${(i - 1) * 13}deg)`}], 640, PT + 90 + i * 55));
+      [1, 2].forEach(i => this.an(t.children[i], [{transform:'translateY(22px)', opacity:0}, {transform:'none', opacity:1}], 420, PT + 330 + i * 80, {easing:EO})); },
+    /* a conferência já está pronta por baixo: um furo redondo se abre do mesmo ponto, com o anel dourado na frente */
+    hide(){ const {W, H, cy} = this, D = 620, R = Math.hypot(W / 2, H - cy) + 12, t0 = performance.now(), ez = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      if (calm() || !(window.CSS && CSS.supports('clip-path', 'path("M0 0H1V1Z")'))){ stopFx.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'both'}).onfinish = e => { stopFxOff(); e.target.cancel(); }; return; }
+      this.circ(W / 2, cy, '#ffad2a', 600, 0, 'cubic-bezier(.65,0,.35,1)');
+      const f = () => { const r = R * ez(Math.max(0, Math.min(1, (performance.now() - t0 - 60) / D))); if (r >= R - .5){ stopFxOff(); return; }
+        if (r > .5) stopFx.style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0ZM${W / 2 - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z")`; this.raf = requestAnimationFrame(f); }; f(); }
+  },
+  portas: {
+    door(cls, k, ms, d, ez){ return [0, 1].map(i => { const e = STP.add('stp-d ' + cls + (i ? ' stp-lo' : ' stp-up')); STP.an(e, k(i ? 1 : -1), ms, d, {easing:ez}); return e; }); },
+    show(by, src){ const {W, H} = this, cm = calm(), EO = 'cubic-bezier(.2,.8,.3,1)', cs = by ? 'STOP' : 'FIM', em = Math.min(W * (by ? .27 : .335), H * .34); this.hit = 300;
+      this.D1 = this.portas.door(by ? 'stp-dr' : 'stp-dk', y => [{transform:`translateY(${y * 101}%)`, easing:'cubic-bezier(.6,0,.95,.6)'}, {transform:'none', offset:.5, easing:'ease-out'}, {transform:`translateY(${y * 3}%)`, offset:.7, easing:'ease-in'}, {transform:'none'}], 360, 0, 'linear');
+      this.boom(H / 2, by ? ['#7d0f1f', '#c41d33', '#d9cfc0'] : ['#33333c', '#a81f2d', '#8d8a92'], 300); if (!cm) this.an(this.add('stp-fl' + (by ? '' : ' stp-fk')), [{opacity:0}, {opacity:1, offset:.01, easing:'cubic-bezier(.2,.7,.3,1)'}, {opacity:0}], 480, 300);
+      this.v = this.vig(W / 2, H / 2); this.an(this.v, [{transform:'scale(3)', opacity:0}, {transform:'scale(1)', opacity:1}], 240, 80, {easing:'cubic-bezier(.5,0,.9,.6)'});
+      const s = this.s = this.add('stp-pl tp-ps ' + (by ? 'stp-wh' : 'tp-hot')), T = this.T = [...cs].map(c => { const t = new TPC.Tile(c); s.append(t.e); return t; }); s.style.fontSize = em + 'px';
+      const cap = this.add('stp-cap', `<div class="stp-who"></div><div class="stp-ho"><b class="stp-tt">Hora da verdade</b><span class="stp-ts">${this.truth()}</span></div>`); cap.style.top = `calc(50% + ${em * .72}px)`; this.cap = cap.firstChild; this.ho = cap.lastChild; this.byT = !by; this.ho.style.opacity = 0;
+      if (src && !cm){ const a = src.getBoundingClientRect(), b = s.getBoundingClientRect(), k = by ? a.height / b.height * .7 : a.width / b.width; src.style.visibility = 'hidden'; this.an(s, [{transform:`translate(${a.left + a.width / 2 - W / 2}px,${a.top + a.height / 2 - H / 2}px) scale(${k})`, easing:'cubic-bezier(.3,0,.5,1)'}, {transform:'scale(1.75) rotate(-4deg)', offset:.36, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(.96)', offset:.55}, {transform:'scale(.96)', offset:.67, easing:EO}, {transform:'scale(1.015)', offset:.86, easing:'ease-in-out'}, {transform:'none'}], 545); }
+      else this.an(s, [{transform:'scale(4)', opacity:0, easing:'cubic-bezier(.6,0,.9,.5)'}, {opacity:1, offset:.05, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(.96)', offset:.34}, {transform:'scale(.96)', offset:.5, easing:EO}, {transform:'scale(1.015)', offset:.78, easing:'ease-in-out'}, {transform:'none'}], 430, 154);
+      if (!cm) T.forEach((t, i) => this.an(t.e, [{transform:'none', easing:EO}, {transform:`translateY(${i % 2 ? -13 : -7}%) rotate(${[-5, 3, -3, 5][i]}deg)`, offset:.35, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:'none', offset:.75}, {transform:'translateY(-2%)', offset:.86}, {transform:'none'}], 440, 350 + i * 14, {fill:'none'}));
+      this.an(this.cap, [{transform:'translateY(16px)', opacity:0}, {transform:'none', opacity:1}], 300, 660, {easing:EO}); },
+    /* as portas acendem na emenda e as placas viram "?" */
+    stage(){ const EO = 'cubic-bezier(.2,.8,.3,1)';
+      this.D2 = this.portas.door('stp-dg', () => [{transform:'scaleY(0)', borderColor:'#ffad2a'}, {borderColor:'#ffad2a', offset:.6}, {transform:'none', borderColor:'#2b2519'}], 480, 60, 'cubic-bezier(.6,0,.2,1)'); this.D2.forEach(d => this.v.before(d)); this.an(this.v, [{opacity:1}, {opacity:0}], 420, 100, {fill:'forwards'});
+      this.an(this.cap, [{transform:'none', opacity:1}, {transform:'translateY(-16px)', opacity:0}], 220, 20, {easing:'ease-in', fill:'forwards'});
+      this.T.forEach((t, i) => this.at(120 + i * 90, () => { const old = this.byT ? '--f:#ee3f47;--e:#a51c2a;--x:#fff' : '--f:#fbf8f1;--e:#cfc8ba;--x:#1a191d'; t.set('?'); t.x.forEach((h, j) => { if (j !== 1) h.firstChild.style.cssText = old; }); t.e.classList.add('stp-q'); t.hop(.5); }));
+      this.ho.style.opacity = ''; [...this.ho.children].forEach((e, i) => this.an(e, [{transform:'translateY(20px)', opacity:0}, {transform:'none', opacity:1}], 360, 460 + i * 90, {easing:EO})); },
+    hide(){ const {H, T, D1, D2} = this; if (calm()){ this.impacto.hide.call(this); return; } [...this.box.children].forEach(n => { if (!D2.includes(n) && n !== this.s && n !== this.cap.parentNode) n.remove(); });
+      D2.forEach((d, i) => this.an(d, [{transform:'none', borderColor:'#2b2519'}, {borderColor:'#ffad2a', offset:.12}, {transform:`translateY(${i ? 101 : -101}%)`, borderColor:'#ffad2a'}], 620, 0, {easing:'cubic-bezier(.6,0,.25,1)', fill:'forwards'}));
+      T.forEach((t, i) => this.an(t.e, [{transform:'none'}, {transform:'translateY(5%) scale(.95)', offset:.25, easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:`translateY(${-H * .75}px) rotate(${(i - (T.length - 1) / 2) * 7}deg)`}], 480, i * 35)); this.an(this.cap.parentNode, [{transform:'none'}, {transform:`translateY(${H * .5}px)`}], 460, 40, {easing:'cubic-bezier(.6,0,.8,.5)'}); this.at(630, stopFxOff); }
+  },
+  /* sobe com a palavra e corta na pancada: grave longo, duas notas que brigam entre si e o estalo da rachadura */
+  snd(){ if (navigator.vibrate) this.at(this.hit, () => { try{ navigator.vibrate(this.st === 'impacto' ? 260 : [130, 40, 220]); }catch(_){} }); if (S.g.mute || !ac()) return;
+    const h = this.hit / 1000, k = .45; noise({f:140, f2:1700, ft:'lowpass', dur:h - .04, vol:.26 * k, att:h - .06}); noise({f:1500, f2:70, ft:'lowpass', dur:.8, vol:.8 * k, delay:h}); tone({f:130, f2:25, dur:1.5, vol:.85 * k, delay:h}); [[82, .2], [87, .17], [164, .07]].forEach(([f, v]) => tone({f, f2:f * .94, type:'sawtooth', dur:1.1, vol:v * k, delay:h})); noise({f:3400, f2:900, dur:.06, vol:.24 * k, delay:h});
+    if (this.st === 'impacto') [.03, .07, .13, .2].forEach((d, i) => noise({f:2600 - i * 420, f2:700, dur:.035, vol:(.16 - i * .03) * k, delay:h + d})); }
+};
+/* STOP: os campos param de aceitar digitação e o teclado começa a descer na hora; a tela de baixo só se ajusta depois de coberta */
 function kbOff(){
   modeEl.querySelectorAll('[data-ans]').forEach(i => i.readOnly = true);
   const a = document.activeElement; if (a && modeEl.contains(a) && a.blur) a.blur();
 }
 function pressStop(){
   const b = $('#stopBtn'); if (!G || G.phase !== 'play' || !b || b.disabled) return;
-  b.disabled = true;
-  kbOff();
-  // o STOP aparece já; o trabalho pesado da rodada espera dois quadros para não travar a animação
-  // o trabalho da rodada só roda quando as letras já estão em movimento (elas seguem sozinhas, sem depender do resto da página)
-  stopFxShow(myId()); setTimeout(() => act({t:'stop'}), 140);
+  // o STOP aparece já; o trabalho da rodada só roda quando a palavra já está em movimento (ela segue sozinha, sem depender do resto da página)
+  stopFxShow(myId()); b.disabled = true; kbOff(); setTimeout(() => act({t:'stop'}), 140);
 }
 modeEl.addEventListener('pointerdown', e => { if (e.target.closest('#stopBtn')){ e.preventDefault(); pressStop(); } });
 /* aquecimento: na primeira vez que a Adedonha abre, roda as animações grandes invisíveis uma vez
@@ -6409,42 +6498,24 @@ function warmFx(){
   const w = document.createElement('div');
   w.setAttribute('aria-hidden', 'true');
   w.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;opacity:.002;pointer-events:none;z-index:-1;overflow:hidden;contain:strict';
-  w.innerHTML = `<div class="stp-fx on go" style="position:absolute;--bd:400px"><div class="stp-burst"></div><div class="stp-bg"></div><div class="stp-stage"><div class="stp-glow"></div><div class="stp-ring"></div><b class="stp-t" data-t="STOP!TEMPO">${'STOP!TEMPO'.split('').map((c, i) => `<span class="stp-l" style="--i:${i % 5}">${c}</span>`).join('')}</b></div><div class="stp-truth" style="opacity:1"><div class="stp-fan"><i class="stp-c"></i><i class="stp-c"></i><i class="stp-c"></i></div><b class="stp-tt">Hora da verdade</b></div></div>
+  w.innerHTML = `<div class="stp-rd"></div><div class="stp-st"><div class="stp-w" style="font-size:120px">STOP!</div><div class="stp-w" style="font-size:90px">TEMPO!</div><div class="stp-fan"><i class="stp-k">?</i></div><b class="stp-tt">Hora da verdade</b></div>
     <div class="vtc-card vtc-ok live" style="position:absolute;left:0;top:0;width:340px">${['Vale!', 'Anulada', 'Já usada', 'Criativa!', 'Vale para todos'].map((t, i) => `<div class="vtc-st ${['ok','no','zero','gold','ok small'][i]}"><span class="vtc-sb">${t}</span></div>`).join('')}<i class="vtc-dust ok"></i><div class="vtc-ans">Bota</div></div>`;
-  document.body.appendChild(w);
+  document.body.appendChild(w); [...w.querySelectorAll('.stp-w,.stp-k')].forEach(e => e.animate([{transform:'scale(.4)'}, {transform:'scale(1.4)'}], {duration:500}));
   setTimeout(() => w.remove(), 1600);
 }
-function stopFxShow(by){
-  const key = G ? G.round + G.letter : '';
+function stopFxShow(by, demo){
+  const key = demo ? 'demo' : G ? G.gid + '|' + G.round + G.letter : '';
   if (!stopFx.hidden && stopFxRound === key){ if (by && !stopFx.dataset.by) stopFxName(by); return; }
-  stopFxRound = key; clearTimeout(stopFxT); clearTimeout(stopFxOnT);
-  const title = by ? 'STOP!' : 'TEMPO!';
-  stopFx.innerHTML = `<div class="stp-burst"></div><div class="stp-bg"></div><div class="stp-stage"><div class="stp-glow"></div><div class="stp-ring"></div><div class="stp-ring r2"></div><b class="stp-t" data-t="${title}">${title.split('').map((c, i) => `<span class="stp-l" style="--i:${i}">${c}</span>`).join('')}</b><div class="stp-who"></div><div class="stp-next"><span>Larga a caneta!</span></div></div>`;
-  // a tela vermelha tem o tamanho da tela inteira (sem teclado) desde o início e não muda durante a animação
-  const fh = Math.round(Math.max(fullH(), innerHeight, (vv && vv.height) || 0)), fw = innerWidth;
-  const kb = !!(vv && vv.height < fh * .85);
-  // o círculo vermelho nasce do botão STOP de quem apertou; para os outros, do meio da tela
-  const btn = by && by === myId() && $('#stopBtn'), r = btn && btn.getBoundingClientRect();
-  const ox = r && r.width ? r.left + r.width / 2 : fw / 2, oy = r && r.width ? r.top + r.height / 2 : fh * .45;
-  const bd = Math.ceil(2 * Math.hypot(Math.max(ox, fw - ox), Math.max(oy, fh - oy)) + 8);
-  stopFx.style.cssText = `top:auto;right:auto;bottom:auto;left:auto;left:0;top:0;width:100%;height:${fh}px;--ox:${Math.round(ox)}px;--oy:${Math.round(oy)}px;--bd:${bd}px`;
-  stopFx.hidden = false; stopFx.classList.remove('on', 'out', 'stp-verd', 'go');
-  stopFxName(by);
-  const t0 = performance.now();
-  // as letras entram quando o círculo já cobriu a tela e o teclado saiu (no máximo meio segundo)
-  const go = () => {
-    if (stopFx.hidden || stopFxRound !== key) return;
-    const el = performance.now() - t0;
-    if ((el < 300 || (kb && vv.height < fh * .9)) && el < 480){ requestAnimationFrame(go); return; }
-    stopFx.classList.add('go');
-    if (!S.g.mute && ac()) try{ tone({f:180, type:'sawtooth', dur:.28, vol:.11}); tone({f:90, type:'square', dur:.35, vol:.07}); setTimeout(() => tone({f:740, type:'triangle', dur:.18, vol:.09}), 120); }catch(_){}
-    if (navigator.vibrate) try{ navigator.vibrate([120, 60, 160]); }catch(_){}
-  };
-  requestAnimationFrame(() => { if (stopFxRound !== key || stopFx.hidden) return; stopFx.classList.add('on');
-    if (!S.g.mute && ac()) try{ noise({f:900, f2:180, ft:'lowpass', dur:.32, vol:.05}); }catch(_){}
-    // coberta a tela, a página de baixo para de ser desenhada (o teclado descendo não obriga a redesenhar tudo)
-    stopFxOnT = setTimeout(() => { if (!stopFx.hidden && stopFxRound === key && !stopFx.classList.contains('out')) document.body.classList.add('sfxon'); }, 1100);
-    requestAnimationFrame(go); });
+  STP.stop(); stopFxRound = key; stopFx.getAnimations().forEach(a => a.cancel());
+  // a tela tem o tamanho inteiro (sem teclado) desde o início e não muda durante a animação
+  const W = STP.W = innerWidth, H = STP.H = Math.round(Math.max(fullH(), innerHeight, (vv && vv.height) || 0)); STP.u = TV.on ? Math.min(W / 640, H / 360) : W >= 900 ? 1.7 : 1;
+  stopFx.style.cssText = `width:${W}px;height:${H}px;--stp-u:${STP.u}`; stopFx.hidden = false; stopFx.classList.remove('stp-verd');
+  STP.st = stopSt(); STP.box = document.createElement('div'); STP.box.className = 'stp-in'; stopFx.append(STP.box); STP.t0 = performance.now(); STP.act = STP.now();
+  // a palavra nasce do botão de quem apertou, ou do relógio quando o tempo acaba; para os outros, vem de frente
+  const src = by ? by === myId() && !TV.on && !demo && $('#stopBtn') : TM.clk && performance.now() - TM.clk.at < 1500 && {style: {}, getBoundingClientRect: () => TM.clk.r}, r = src && src.getBoundingClientRect(); STP.src = r && r.width ? src : null;
+  STP[STP.st].show.call(STP, by, STP.src); stopFxName(by); STP.snd(); STP.cov = STP.t0 + STP.hit + 30;
+  // coberta a tela, a página de baixo para de ser desenhada (o teclado descendo não obriga a redesenhar tudo)
+  if (!demo) STP.at(STP.hit + 120, () => document.body.classList.add('stpon'));
 }
 /* altura da tela inteira (sem teclado): guardada sempre que nenhum campo de texto está aberto */
 let fullHv = 0, fullHw = 0;
@@ -6455,25 +6526,27 @@ function fullH(){
   return Math.max(fullHv, typing ? 0 : innerHeight);
 }
 function stopFxName(by){
-  const w = stopFx.querySelector('.stp-who'); if (!w) return;
-  stopFx.dataset.by = by || '';
-  w.innerHTML = !by ? '<span>O tempo acabou</span>' : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : by === myId() ? '<span>Você parou a rodada!</span>' : `${avChip(by)}<span><b>${esc(gName(by))}</b> parou a rodada</span>`;
+  const w = STP.cap; stopFx.dataset.by = by || ''; if (!w || !STP.box) return;
+  w.innerHTML = !by ? '<span class="stp-wt">O tempo acabou</span>' : by === 'host' ? '<span class="stp-wt">O anfitrião encerrou a rodada</span>' : by === myId() && !TV.on ? '<span class="stp-wt">Você parou a rodada</span>' : `${avChip(by)}<span class="stp-wt"><b class="stp-wn">${esc(gName(by))}</b> parou a rodada</span>`;
 }
-/* depois do STOP, a tela escurece e as cartas são distribuídas: começa a correção */
+/* depois do STOP, a tela escurece e saem as cartas: começa a correção */
 function stopFxStage(){
-  if (stopFx.hidden || stopFx.classList.contains('stp-verd')) return;
-  document.body.classList.remove('sfxon');
-  const byP = G && (G.cfg.review || 'cat') === 'player';
-  const t = document.createElement('div'); t.className = 'stp-truth';
-  t.innerHTML = `<div class="stp-spot"></div><div class="stp-fan"><i class="stp-c"></i><i class="stp-c"></i><i class="stp-c"></i></div><b class="stp-tt">Hora da verdade</b><span class="stp-ts">${byP && G.final ? `categoria 1 de ${G.final.length} · ${esc(G.final[0])}` : 'vamos conferir as respostas'}</span>`;
-  stopFx.appendChild(t); void t.offsetWidth; stopFx.classList.add('stp-verd');
-  if (!S.g.mute && ac()) try{ [330, 440, 554].forEach((f, i) => setTimeout(() => tone({f, type:'triangle', dur:.22, vol:.06}), 380 + i * 110)); }catch(_){}
-}
+  if (stopFx.hidden || stopFx.classList.contains('stp-verd') || !STP.box) return; stopFx.classList.add('stp-verd');
+  // quem chegou agora vê a batida inteira antes
+  STP.at(Math.max(0, STP.t0 + STP.hit + 500 - performance.now()), () => { STP.act = STP.now(); document.body.classList.remove('stpon'); STP[STP.st].stage.call(STP);
+    if (S.g.mute || !ac()) return; noise({f:300, f2:1600, ft:'lowpass', dur:.32, vol:.09, att:.28}); if (STP.st === 'portas') [0, 1, 2, 3].forEach(i => noise({f:2100, f2:800, dur:.05, vol:.08, delay:.12 + i * .09})); [330, 440, 554].forEach((f, i) => tone({f, type:'triangle', dur:.3, vol:.06, delay:.5 + i * .11})); });
+  }
+function stopFxOff(){ STP.stop(); stopFx.hidden = true; stopFx.classList.remove('stp-verd', 'stp-out'); stopFx.dataset.by = ''; stopFxRound = ''; }
 function stopFxHide(){
-  if (stopFx.hidden) return;
-  stopFx.classList.add('out'); clearTimeout(stopFxT); document.body.classList.remove('sfxon');
-  stopFxT = setTimeout(() => { stopFx.hidden = true; stopFx.classList.remove('on', 'out', 'stp-verd', 'go'); stopFx.dataset.by = ''; }, 520);
+  if (stopFx.hidden || stopFx.classList.contains('stp-out')) return;
+  document.body.classList.remove('stpon'); STP.tm.forEach(clearTimeout); STP.tm = []; STP.cov = 0; stopFx.classList.add('stp-out');
+  STP.act = STP.now(); const open = stopFx.classList.contains('stp-verd') && (STP.st !== 'portas' || STP.D2);
+  if (!open){ stopFx.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'both'}).onfinish = stopFxOff; return; }
+  if (!S.g.mute && ac()) try{ noise({f:1500, f2:240, ft:'lowpass', dur:.6, vol:.09, att:.08}); }catch(_){}
+  STP[STP.st].hide.call(STP);
 }
+/* mostra o estilo escolhido por cima da janela de ajuste */
+function stopFxDemo(){ if (!stopFx.hidden) return; stopFxShow(myId(), 1); STP.at(1700, stopFxStage); setTimeout(() => { if (stopFxRound === 'demo') stopFxHide(); }, 3500); }
 /* ================= sorteio da letra: três estilos, à escolha do anfitrião =================
    Todos os celulares montam a mesma animação a partir da semente do sorteio (G.dseed): mesmas letras passando,
    mesma "enganadinha" no fim. Às vezes ela só passa da letra e volta (ou para antes e escorrega); às vezes a animação
@@ -8604,8 +8677,10 @@ function tvFreeScene(){
   if (NET.phase === 'revealed') return tvGallery('Revelação');
   const rs = gPlayers(), c = TV.cfg || {};
   // sem jogo: sala de espera (quem já entrou e o que dá para jogar); os quadros ao vivo só se o anfitrião pedir ou der o valendo
-  if (rs.length < 2 || (c.free !== 'live' && !TM.run && !TM.paused)) return tvLobby(rs);
-  return tvWriting(TM.run ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
+  // o tempo acabou e a revelação já vem: a cena dos quadros fica até lá (sem passar pela sala de espera no meio)
+  const soon = Date.now() < (TV.revAt || 0);
+  if (rs.length < 2 || (c.free !== 'live' && !TM.run && !TM.paused && !soon)) return tvLobby(rs);
+  return tvWriting(TM.run || soon ? 'Valendo!' : 'Na lousa', NET.secret ? 'cada um escreve no seu celular · segredo até a revelação' : 'quadros ao vivo');
 }
 // nome que não cabe inteiro numa linha: a letra diminui (nunca quebra no meio da palavra)
 const tvNf = (nm, max) => { const w = Math.max(...String(nm || 'Jogador').split(/\s+/).map(x => x.length)); return w > max ? +(max / w).toFixed(3) : 1; };
@@ -10137,6 +10212,7 @@ function tjHTML(){
       ${own ? '<button class="lnk press tj-df" data-tj="reset">Voltar ao padrão do estilo</button>' : ''}</div>
       <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="styles">Pronto</button></div>`; }
   return `<div class="tj-b"><div class="tj-l">${TP_SETS.map(([k, n, d]) => `<button class="tj-o press" data-tj="set" data-s="${k}" ${pressed(k === c.set)}>${TJ_IC[k]}<span class="tj-ot"><span class="tj-on">${n}</span><span class="tj-od">${d}</span></span><span class="tj-ck">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3)}</span></button>`).join('')}</div>
+    ${!G || G.mode === 'stop' ? g(st('STOP! da Adedonha', seg('tstop', TP_STOPS, stopSt()), TP_STOPS.find(x => x[0] === stopSt())[2])) : ''}
     ${g(st('Aviso nos últimos segundos', seg('tick', [['som', 'Som'], ['vibra', 'Vibração'], ['ambos', 'Os dois'], ['off', 'Nenhum']], S.g.tick || 'som')) + '<button class="mlink press" data-tj="fine"><span>Ajustes finos</span><span>›</span></button>')}
     <p class="tj-p">${NET.role === 'host' ? 'Vale em todos os jogos e para todos da sala.' : 'Vale em todos os jogos.'} A duração fica nas regras de cada jogo.</p></div>
     <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="close">${back}</button></div>`;
@@ -13524,6 +13600,7 @@ let vvRaf = 0, vvLast = '';
 function fitVV(){ if (vvRaf) return; vvRaf = requestAnimationFrame(() => { vvRaf = 0; fitVVNow(); }); }
 function fitVVNow(){
   kbWatch(); fullH(); if (!vv || presenting || TPC.hold(fitVV)) return;
+  const sc = STP.cov - performance.now(); if (sc > 0){ clearTimeout(STP.fit); STP.fit = setTimeout(fitVV, sc); return; } // o STOP! está cobrindo a tela
   const h = Math.round(vv.height), t = Math.round(vv.offsetTop), mOn = typeof modeEl !== 'undefined' && !modeEl.hidden;
   const sig = h + ',' + t + ',' + mOn; if (sig === vvLast) return; vvLast = sig;
   // com um modo aberto, a altura do quadro não muda (mudar faria a lousa ser redesenhada a cada tecla); só a tela do modo acompanha

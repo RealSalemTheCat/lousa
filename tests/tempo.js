@@ -1,13 +1,13 @@
 // O relógio do tempo (TPC) nas telas de verdade, com teclado de mentira que fecha como no Android.
 // Falha com TOQUE (efeito do tempo na frente do dedo nos segundos finais), TRACO (o desenho feito nos segundos finais se perde),
 // FOCO (o teclado fecha antes da hora), SALTO (a tela de baixo muda antes de o FIM cobrir), COBRE (o FIM não cobre a tela),
-// SOBRA (algo do tempo fica na tela depois), VOTO (votação com efeito de tela), JANELA (a janela não volta para o lugar) e ERRO.
-// Uso: node tests/tempo.js [livre,fluxo,con,rsd,rsg,stop,voto,janela]   ESTILO=pavio SCH=dark CEL=360x640 FOTOS=1 (tiras tests/out/tp-*)
+// SOBRA (algo do tempo fica na tela depois), VOTO (votação com efeito de tela), PARAR (o STOP! não cobre, a tela de baixo salta antes da batida ou sobra algo), JANELA (a janela não volta para o lugar) e ERRO.
+// Uso: node tests/tempo.js [livre,fluxo,con,rsd,rsg,stop,voto,parar,janela]   ESTILO=pavio SCH=dark CEL=360x640 FOTOS=1 (tiras tests/out/tp-*)
 const { launch, phone, room, done } = require('./lib');
 const FAKE = `(() => { const et = new EventTarget(), v = {k: 0}; Object.defineProperty(window, 'visualViewport', {value: Object.defineProperties(et, {height:{get(){ return innerHeight - v.k; }}, width:{get(){ return innerWidth; }}, offsetTop:{get(){ return 0; }}, offsetLeft:{get(){ return 0; }}, scale:{get(){ return 1; }}})});
   window.__kb = h => { v.k = h || 0; et.dispatchEvent(new Event('resize')); }; document.addEventListener('focusout', () => setTimeout(() => window.__kb(0), 60)); })()`;
 const ST = process.env.ESTILO || 'jogo', SCH = process.env.SCH || 'light', FOTOS = !!process.env.FOTOS, fails = [];
-const TELAS = (process.argv[2] || 'livre,fluxo,con,rsd,rsg,stop,voto,janela').split(',');
+const TELAS = (process.argv[2] || 'livre,fluxo,con,rsd,rsg,stop,voto,parar,janela').split(',');
 (async () => {
   const b = await launch();
   await Promise.all(TELAS.map(async (k, i) => {
@@ -16,6 +16,19 @@ const TELAS = (process.argv[2] || 'livre,fluxo,con,rsd,rsg,stop,voto,janela').sp
     const bad = (t, x) => fails.push(`${t} ${k} ${ST}: ${x}`), w = ms => H.waitForTimeout(ms), shot = n => FOTOS ? H.shot(`tp-${ST}-${SCH}-${k}-${n}`) : 0;
     await H.ev(`(S.g.tSet = '${ST}', S.g.scheme = '${SCH}', applyTheme(), S.g.tEnd = 'lock', 1)`);
     if (k !== 'livre') await room(H, 3);
+    if (k === 'parar'){
+      for (const st of ['impacto', 'portas']){
+        await H.ev(`(S.g.tStop = '${st}', startMode('stop'), 1)`); await w(500);
+        await H.ev(`(labStop(), G.cfg.time = 60, G.phase = 'play', startTimer(30000), SIM.bots.forEach(b => b.dead = 1), gPush(), 1)`); await w(900);
+        await (await H.$('.mode input')).focus(); await H.evaluate(() => window.__kb(296)); await w(700);
+        const L = await H.evaluate(() => new Promise(res => { const m = document.querySelector('.mode'), b = document.querySelector('#stopBtn'), out = [], t0 = performance.now(); b.disabled = false; b.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true}));
+          const f = () => { const r = m.getBoundingClientRect(), s = window.__ev('[stopFx.hidden, STP.hit, G.phase]'); out.push({t: Math.round(performance.now() - t0), h: Math.round(r.height), off: s[0], hit: s[1], ph: s[2]}); if (performance.now() - t0 < 6200) requestAnimationFrame(f); else res(out); }; f(); }));
+        const pre = L.find(x => x.t < x.hit && x.h !== L[0].h); if (pre) bad('PARAR', st + ': a tela mudou antes da batida ' + JSON.stringify([L[0], pre])); if (L.find(x => x.off && x.ph !== 'review')) bad('PARAR', st + ': a tela ficou descoberta antes da conferência');
+        const z = await H.ev(`JSON.stringify([stopFx.hidden, stopFx.childElementCount, stopFx.style.clipPath, document.body.classList.contains('stpon'), G.phase, NLOG.filter(x => /stp-err|tp-err/.test(x)).length])`); if (z !== '[true,0,"",false,"review",0]') bad('PARAR', st + ': sobrou ' + z);
+      }
+      await H.ev(`startMode('stop')`); await w(400); await H.ev(`(tjOpen(), 1)`); await w(500); await H.evaluate(() => document.querySelector('[data-seg=tstop] [data-v=impacto]').click()); await w(900);
+      if (await H.ev(`stopFx.hidden || S.g.tStop !== 'impacto'`)) bad('PARAR', 'a escolha não mostrou o STOP!'); await w(4200); if (await H.ev(`!stopFx.hidden || win !== 'tp'`)) bad('PARAR', 'a amostra não voltou para a janela');
+      fails.push(...H.errs.map(e => 'ERRO ' + e)); return; }
     if (k === 'janela'){
       for (const m of ['stop', 'fluxo', 'con', 'rabisco']){
         await H.ev(`startMode('${m}')`); await w(500); if (m === 'stop'){ await H.ev(`(MV.tab = 'rules', renderMode(), 1)`); await w(200); }
