@@ -73,3 +73,14 @@ v189 cel:base-sala-*           textos da aba Rodada
 v189 cel:base-parear*          “Telão” com maiúscula
 v189 tv:*-regras*              textos das regras na sala de espera do Telão
 v189 *-fim*                    “Fim da partida” e “1 pt”
+v189 cel:stop-escrita*         “sem limite” no lugar de “sem tempo”
+v189 cel:*-predefinicoes*      “1 min” e “sem limite de tempo” nas prontas
+v189 *-resumo*                 “Fim da partida” no título de trás
+v189 cel:fluxo-intervalo*      botão “Próxima rodada” e a frase que o cita
+v189 cel:con-escrita*          “sem limite” no lugar de “sem tempo”
+v189 cel:con-recolhe           idem
+v189 *:con-sorteio*            “sem limite de tempo”
+v189 cel:con-placar            botão “Próxima rodada”
+v189 cel:rabisco-placar        botão “Ver resultado”
+v189 cel:*-sala-placar         “1 pt” e “fim da partida”
+v189 cel:senha-saco*           botão “Adicionar”, como nas outras listas
