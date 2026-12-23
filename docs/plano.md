@@ -350,7 +350,19 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
    O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
 
-## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
+## 14. Placar final e pódio com suspense (publicado na v187; falta o dono conferir no celular e na TV)
+
+Relato (dez/2026): o placar da última rodada já mostrava o total, então o pódio não revelava nada. O dono aprovou o mockup `mockups/placar-final-3d.html`.
+
+1. **Feito.** Na última rodada aparecem só os pontos dela, com o total lacrado em todo lugar: placar, etiqueta do nome, aba Placar, resumo do jogador, faixa e cenas do Telão. Correção continua valendo.
+2. **Feito.** Adedonha sem limite: chave "A próxima é a última" no placar da rodada, com aviso de tela cheia para a mesa.
+3. **Feito.** Final em 3D (`final.js`) nos cinco jogos, no celular e no Telão, com três níveis: completa, leve e sem 3D. O nível cai sozinho em aparelho lento; o Modo Desempenho do Telão usa a sem 3D.
+4. **Feito.** Destaques, classificação, resumo do jogador, "Corrigir", guardar senhas e os botões do fim continuam na tela nova. Sem o arquivo ou sem suporte, vale o fim simples de antes.
+5. **Feito.** Impostor ligado na final na v188: última rodada lacrada, pódio, destaques e botões.
+6. Falta conferir em aparelho real: fluidez no celular do dono e no Chromecast (aqui só simulados, inclusive com o Chromium 90).
+7. Sem resposta do dono: limite por rodadas ou por pontos na Adedonha (hoje sem limite).
+
+## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
 Mockup aprovado: `mockups/tempo-telas.html`.
 

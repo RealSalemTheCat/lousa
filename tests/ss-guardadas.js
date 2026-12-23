@@ -44,8 +44,10 @@ const PAL = ['Chinelo virado', 'Pastel de feira', 'Tio do pavê', 'Fila de banco
     await H.ev(`(act({t:'ssDraw', mode:'all'}), act({t:'ssDrawSkip'}), act({t:'ssTeamsOk'}), 1)`); if (!await H.ev(`SSD.bag.concat(G.tn.q).filter(x => x.s === 'bag' && x.old).length === 9`)) no('GUARDA', scheme + ' cartas de outra partida');
     await H.ev(`(G.hist.push({k:G.tn.k, g:G.tn.g, d:G.tn.d, round:1, rule:-1, cards:[{w:'Rapadura', s:'bag', by:[myId()], r:'f', x:1, i:0}], bonus:0, dur:1, ts:[]}), act({t:'ssEndNow'}), 1)`); await wait(500);
     if (await H.ev(`ssSack().some(x => x.w === 'Rapadura')`)) no('GUARDA', scheme + ' derrubada ficou');
-    await H.evaluate(() => document.querySelector('.ss-gd').scrollIntoView({block:'end'})); await wait(700); await shot('8-fim-a'); await wait(1500); await shot('8-fim');
-    const t0 = await H.ev('ssSack().length'); await H.click('.ss-gdx'); await wait(300); if (await H.ev('ssSack().length') !== PAL.length || !/não foram/.test(await H.evaluate(() => document.querySelector('.ss-gd').textContent))) no('FIM', scheme + ' não guardar ' + await H.ev('ssSack().length + " " + JSON.stringify(G.sack)')); await H.click('.ss-gdx'); await wait(300); if (await H.ev('ssSack().length') !== t0) no('FIM', scheme + ' guardar de novo');
+    // o cartão que vale é o da final (o do fim simples fica por baixo)
+    for (let k = 0; k < 60 && !await H.ev('!!(PF.sh && PF.sh.S)'); k++) await wait(200); await H.ev('(PF.sh.skip(), 1)'); for (let k = 0; k < 120 && !await H.ev('PF.sh.t > PF.sh.T.Tp + 2.5'); k++) await wait(200);
+    await H.evaluate(() => document.querySelector('.pf .ss-gd').scrollIntoView({block:'end'})); await wait(700); await shot('8-fim-a'); await wait(1500); await shot('8-fim');
+    const t0 = await H.ev('ssSack().length'); await H.click('.pf .ss-gdx'); await wait(300); if (await H.ev('ssSack().length') !== PAL.length || !/não foram/.test(await H.evaluate(() => document.querySelector('.pf .ss-gd').textContent))) no('FIM', scheme + ' não guardar ' + await H.ev('ssSack().length + " " + JSON.stringify(G.sack)')); await H.click('.pf .ss-gdx'); await wait(300); if (await H.ev('ssSack().length') !== t0) no('FIM', scheme + ' guardar de novo');
     // ninguém escreve: enche, fecha e segue
     await H.ev(`(act({t:'again'}), 1)`); await wait(400); await open('{bagN:0, bagOld:6}'); await wait(1900); await shot('9-sozinho'); if (await H.$('#ssBagIn')) no('SOZINHO', scheme + ' mostra o campo'); if (!await ate(async () => await H.ev('G.phase') === 'teams', 14000)) no('SOZINHO', scheme + ' parou');
     // janela

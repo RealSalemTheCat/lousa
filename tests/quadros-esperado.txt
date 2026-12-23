@@ -54,9 +54,11 @@ v181 cel:rabisco-regras*     linha "Som e visual do tempo" na preparação
 v181 stop-stop-*             STOP! novo (estilo Impacto)
 v181 stop-verdade            Hora da verdade nova, com as cartas saindo do centro
 v181 cel:base-parear          mesmo lugar e tamanho; só o contorno do ícone de ampliar sai suavizado diferente na foto
+v187 cel:stop-placar*        chave "A próxima é a última" no placar da rodada
 v186 cel:stop-predefinicoes*  seção Suas em lista e Prontas do app em cartões coloridos
 v184 cel:*-regras*           seletores com folga em volta do texto e linhas de ajuste com respiro; opção do adversário e Zerar na linha
 v184 cel:base-folha-settings* seletores com folga em volta do texto
 v184 cel:base-sala-rodada*   seletores com folga em volta do texto
 v184 cel:base-mais           botões de Cores com um pouco mais de folga
 v184 cel:senha-placar*       mudam as sorteadas: a senha que ficou à mostra não abre mais a vez seguinte
+v187 senha-placar*            a cena do laboratório agora para no meio da partida (a última rodada virou "ssseal")

@@ -28,6 +28,7 @@ const SK_G = -2300, SK_T = 4100, UP = 200, DOWN = 700;
   console.log('TV     : relógio do anfitrião estimado', t.off, '(certo:', -SK_T + ')', 'rtt', t.rtt);
   console.log('erro celular', Math.abs(g.off + SK_G), 'ms · erro TV', Math.abs(t.off + SK_T), 'ms');
   // pódio: começa no mesmo instante nos dois?
+  for (const p of [H, Gp, T]) await ev(p, 'PF.fail = 1');   // a conta é do fim simples; a final em 3D parte da mesma hora (G.v0)
   await ev(H, `startMode('stop')`); await H.waitForTimeout(600);
   await ev(H, `gAll().forEach((id,i)=>{ G.totals[id]=[58,47,31,22][i]||2; }); G.round=3; G.phase='end'; G.v0=Date.now(); gPush()`);
   await H.waitForTimeout(1800);

@@ -63,6 +63,9 @@ run vitrine.js
 for j in stop fluxo con rabisco senha impostor; do run lab.js $j; done
 N=16 CEL=360x640 run lab.js stop
 TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
+LIM=600 run final.js
+CEL=320x568 SCH=light NIVEL=0 run final.js
+N=16 CEL=360x640 TV=800x1280 run final.js final
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
