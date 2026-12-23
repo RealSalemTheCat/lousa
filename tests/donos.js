@@ -8,7 +8,7 @@ const DONOS = {
   senha: { nome: 'Super Senha', pref: ['ss-'], pronto: true, antigas: [] },
   vitrine: { nome: 'Vitrine', pref: ['gc-'], antigas: [] },
   stop: { nome: 'Adedonha', pref: ['adx-', 'vtc-', 'cfr-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`
-    cact cat cats cideas cmore cname cstat ctag c-in c-fila c-me c-out s-in s-fila s-out s-vet entra fixada vetada let lets lkey madd mtabs need tvl-cats vtime yn`) },
+    cact cat cats cideas cmore cname cstat ctag c-in c-fila c-me c-out s-in s-fila s-out s-vet entra fixada vetada let lets lkey madd mtabs need tvl-cats yn`) },
   fluxo: { nome: 'Segue o Fluxo', pref: ['flx-', 'tvf-'], antigas: [] },
   con: { nome: 'Conexões', pref: ['cx', 'tvcx', 'tvx-', 'tvrl', 'tvrp'], antigas: l(`mtag`) },
   rabisco: { nome: 'Rabisco Sem Fio', pref: ['rs', 'tvrs-'], pronto: true, antigas: [] },

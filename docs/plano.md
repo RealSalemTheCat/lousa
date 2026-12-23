@@ -324,6 +324,11 @@ O celular desenhar e mandar vídeo ficou de fora (funcionou num teste em computa
    com o modo ligado e desligado.
 2. **Feito na v179, falta conferir no aparelho.** Prévia real no painel do celular (escolha do dono: prévia presa, com abas; `mockups/telao-previa.html`).
    Junto foi corrigido um defeito que já estava no site: os botões − / + da margem e do tamanho não respondiam desde a troca de nomes da Adedonha.
+3. **Publicado na v183, falta conferir no aparelho.** Teste do dono (Chromecast de 2ª ou 3ª geração, Chromium 90, 1280×720): de 2 para 11 a 13 quadros por segundo com o
+   Junto: o som da TV obedece ao painel (antes voltava a cada som novo, mesmo desligado); "Só nos celulares" agora cala a TV inteira, não só o sorteio.
+   Modo Desempenho, só na sala de espera, e as cartas do Super Senha não apareciam. O navegador do aparelho não conhece as medidas `cqw/cqh`: sumiam as cartas, os desenhos
+   da revelação do Rabisco e o avatar do Conexões ficava gigante. O app agora converte esse CSS, e o Modo Desempenho para também tudo que fica em laço.
+   Se as trocas de tela ainda engasgarem no aparelho, o próximo passo é tirar as sombras no Modo Desempenho (cerca de 20% a menos de trabalho nas trocas, medido no Chromium 90).
 
 ## 13. Telão no mesmo tempo do celular (publicado na v180; falta o dono conferir na TV)
 
@@ -369,6 +374,17 @@ Ao fazer:
    o cartão de guardar senhas do Super Senha (`ssKeepHTML`) e o Rabisco sem pontos, que vai direto aos destaques, sem torres.
 7. Partida encerrada antes da hora: a mesma passagem, sem o cadeado, porque o total já estava à vista.
 
+## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
+
+Mockup aprovado: `mockups/tempo-telas.html`.
+
+1. **Feito.** Janela só do tempo, sem as abas da Sala, com ajustes finos em outra página; fecha animada e volta para o jogo.
+2. **Feito.** Relógio novo em cinco estilos, com placas, contorno, onda e pavio; batida nas bordas e número grande nos 5 segundos finais; FIM em tela cheia como passagem.
+3. **Feito.** O teclado fecha e a tela muda só depois de coberta (`node tests/tempo.js`).
+4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
+5. **Feito.** Na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
+6. **Feito.** Aviso de cada minuto no lugar da pílula "Falta 1 minuto", no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
+
 ## 5. Pendências antigas
 
 - Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
@@ -377,3 +393,13 @@ Ao fazer:
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
 - **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
   app (nomes já salvos) e ao chegar pela sala, mesmo de quem está em versão antiga. Teste: `tests/nomes.js`.
+
+## 12. Escolha de jogos e nomes (publicado na v182)
+
+Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma biblioteca maior, com o jogo em uso em destaque, e nomes com mais apelo.
+
+1. **Feito.** Mockup `mockups/escolha-de-jogos.html`; o dono escolheu a **estante de capas**, com cadernos do jogo na capa do Rabisco e outro fundo no Junta 5.
+2. **Feito.** Estante no app, com as artes animadas; encerrar o jogo por "Só a lousa" agora pede confirmação. `tests/vitrine.js` confere.
+3. **Feito.** Conexões virou **Junta 5**; os outros nomes ficam (decisão do dono, sabendo que "Segue o Fluxo" e "Super Senha" já são nomes de jogos à venda).
+4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
+5. Falta: capa do jogo do impostor, quando ele entrar no app.

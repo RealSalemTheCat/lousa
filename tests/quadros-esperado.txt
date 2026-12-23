@@ -36,5 +36,20 @@ v178 cel:stop-lista*          Juntar e Votar de novo em cada resposta
 v178 cel:stop-conferencia     botão Juntar em cada resposta
 v178 cel:stop-placar*         “Rever uma categoria” embaixo do placar
 v178 tv:stop-nao-*            anulada: o número pulsa até 0 e a carta treme
+v182 cel:base-sala-modos*     escolha de jogos nova: estante de capas
+v182 cel:base-folha-modos* escolha de jogos nova: estante de capas
+v182 cel:*-regras*            Conexões agora é Junta 5; arte nova do Rabisco no resumo do jogo
+v182 cel:con-*                Conexões agora é Junta 5
+v182 tv:con-*                 Conexões agora é Junta 5
+v182 tv:rabisco-regras*       arte nova do Rabisco
+v182 cel:rabisco-espera*       arte nova do Rabisco
+v182 tv:base-*                capas dos jogos na sala de espera e na tela do código
 v180 tv:base-contagem        contagem no ritmo da do celular (0,9 s por número)
 v180 tv:fluxo-intervalo-1    placar parte dos peixes de antes e conta junto com o celular
+v181 base-cronometro*        relógio novo: contorno mais encorpado no celular e placas no Telão
+v181 cel:base-*rodada*       linha "Som e visual do tempo" no lugar da seção recolhida
+v181 cel:con-regras*         linha "Som e visual do tempo" na preparação
+v181 cel:rabisco-regras*     linha "Som e visual do tempo" na preparação
+v181 stop-stop-*             STOP! novo (estilo Impacto)
+v181 stop-verdade            Hora da verdade nova, com as cartas saindo do centro
+v181 cel:base-parear          mesmo lugar e tamanho; só o contorno do ícone de ampliar sai suavizado diferente na foto
