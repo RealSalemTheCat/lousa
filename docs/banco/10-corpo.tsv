@@ -215,3 +215,198 @@ cutícula	3	a
 lúnula	3	a
 filtro labial	3	a
 lóbulo	3	a
+# --- fácil (ampliação de dez/2026) ---
+corpo	1	d
+mama	1	d
+dedo do pé	1	d
+dedão do pé	1	d
+unha roída	1	a
+ponta do nariz	1	a
+ponta do dedo	1	d
+cabelo comprido	1	a
+cabelo molhado	1	a
+cabelo bagunçado	1	a
+corte de cabelo	1	d
+barba grande	1	a
+barba malfeita	1	a
+dente cariado	1	a
+dente do siso	1	d
+canto da boca	1	a
+barriga cheia	1	a
+barriga de grávida	1	a
+costas largas	1	a
+perna quebrada	1	a
+braço quebrado	1	a
+pé frio	1	a
+mão suada	1	a
+olho azul	1	a
+olho de peixe	1	a
+nariz entupido	1	a
+nariz escorrendo	1	a
+boca seca	1	a
+bafo de manhã	1	a
+mancha de nascença	1	a
+galo na testa	1	a
+casca de ferida	1	a
+calo no pé	1	a
+# --- normal (ampliação de dez/2026) ---
+cadáver	2	d
+soro	2	d
+pus	2	d
+gene	2	d
+adrenalina	2	d
+útero	2	d
+plasma	2	d
+tórax	2	d
+tripa	2	d
+insulina	2	d
+virilha	2	d
+mamilo	2	d
+próstata	2	d
+coágulo	2	d
+pélvis	2	d
+placenta	2	d
+hormônio	2	d
+testículo	2	d
+goela	2	d
+torso	2	d
+muco	2	d
+antebraço	2	d
+ovário	2	d
+abdome	2	d
+cromossomo	2	d
+sovaco	2	d
+celulite	2	d
+nádega	2	d
+penteado	2	d
+lábio inferior	2	a
+sobrancelha feita	2	a
+lóbulo da orelha	2	a
+olheira profunda	2	a
+bolsa embaixo do olho	2	a
+remela	2	d
+ruga na testa	2	a
+barriga tanquinho	2	a
+barriga de chope	2	a
+pneuzinho na cintura	2	a
+estria	2	d
+tatuagem	2	d
+espinha no rosto	2	a
+cravo no nariz	2	a
+bolha no pé	2	a
+calcanhar rachado	2	a
+tornozelo torcido	2	a
+osso quebrado	2	a
+dor nas costas	2	a
+dor de garganta	2	a
+dor de ouvido	2	d
+dor muscular	2	a
+cãibra na perna	2	a
+soluço que não passa	2	a
+arroto	2	d
+espirro	2	d
+batimento cardíaco	2	a
+pressão alta	2	a
+pressão baixa	2	a
+tipo sanguíneo	2	a
+globo ocular	2	d
+dente canino	2	d
+dente da frente	2	a
+gengiva inchada	2	a
+canal no dente	2	a
+língua presa	2	a
+língua de fora	2	a
+corda vocal	2	a
+coluna vertebral	2	d
+hérnia de disco	2	a
+caixa torácica	2	d
+corpo humano	2	d
+parte do corpo	2	d
+músculo do braço	2	a
+batata da perna	2	a
+cordão umbilical	2	d
+leite materno	2	d
+vaso sanguíneo	2	d
+célula-tronco	2	d
+intestino grosso	2	d
+intestino delgado	2	d
+pedra no rim	2	d
+pele oleosa	2	a
+pele seca	2	a
+pele queimada de sol	2	a
+marca de biquíni	2	a
+cabelo crespo	2	a
+cabelo oleoso	2	a
+cabelo ruivo	2	a
+cabelo tingido	2	a
+franja torta	2	a
+risca do cabelo	2	a
+redemoinho no cabelo	2	a
+calvície	2	d
+bigode de leite	2	a
+pelo encravado	2	a
+pelo no peito	2	a
+unha quebrada	2	a
+mão direita	2	a
+mão esquerda	2	a
+linha da vida	2	d
+punho fechado	2	a
+dedo anelar	2	a
+dedo torto	2	a
+planta do pé	2	d
+pé chato	2	a
+pé torto	2	a
+# --- difícil (ampliação de dez/2026) ---
+derme	3	d
+colágeno	3	d
+patela	3	d
+ulna	3	d
+escápula	3	d
+sacro	3	d
+palato	3	d
+pleura	3	d
+veia jugular	3	d
+veia cava	3	a
+marca-passo	3	d
+córtex	3	d
+medula óssea	3	d
+medula espinhal	3	d
+sistema nervoso	3	d
+nervo ciático	3	d
+sinapse	3	a
+pupila dilatada	3	a
+nervo óptico	3	d
+canal lacrimal	3	a
+tímpano perfurado	3	a
+labirintite	3	d
+caracol do ouvido	3	a
+septo nasal	3	d
+suco gástrico	3	d
+bile	3	d
+glóbulo branco	3	d
+hemoglobina	3	d
+anticorpo	3	d
+tendão de aquiles	3	d
+deltoide	3	a
+quadríceps	3	a
+abdominal definido	3	a
+genoma	3	d
+sistema digestivo	3	d
+sistema respiratório	3	d
+sistema imunológico	3	d
+corrente sanguínea	3	d
+vesícula biliar	3	d
+líquido amniótico	3	d
+tato	3	d
+olfato	3	d
+paladar	3	d
+moleira do bebê	3	a
+umbigo saltado	3	a
+covinha no queixo	3	a
+vitiligo	3	d
+daltonismo	3	d
+miopia	3	d
+astigmatismo	3	d
+estrabismo	3	d
+catarata	3	d
+rigidez muscular	3	a

@@ -18,7 +18,7 @@ cansaço	1	a
 sono	1	a
 fome	1	a
 sede	1	a
-frio na barriga	1	a
+frio na barriga	1	a	e
 dor de barriga	1	a
 dor de cabeça	1	a
 dor de dente	1	a
@@ -43,14 +43,14 @@ mau humor	1	a
 bom humor	1	a
 cara feia	1	a
 cara de sono	1	a
-cara de pau	1	a
+cara de pau	1	a	e
 cara de nojo	1	a
 cara de bravo	1	a
 cara de choro	1	a
 cara de anjo	1	a
 cara de paisagem	1	a
 olhar apaixonado	1	a
-sorriso amarelo	1	a
+sorriso amarelo	1	a	e
 gargalhada	1	a
 choro	1	a
 beicinho	1	a
@@ -62,31 +62,30 @@ crise de choro	1	a
 pânico	1	a
 pavor	1	a
 desespero	1	a
-coração partido	1	a
+coração partido	1	a	e
 amor à primeira vista	1	a
 mico	1	a
 gafe	1	a
 tontura	1	a
 enjoo	1	a
 ressaca	1	a
-fome de leão	1	a
+fome de leão	1	a	e
 preguiça de segunda-feira	1	a
 risada	1	a
 careta de limão	1	a
 cara de culpado	1	a
 cara de inocente	1	a
 olhos brilhando	1	a
-queixo caído	1	a
+queixo caído	1	a	e
 mão na testa	1	a
 dedo na boca	1	a
 cruzar os braços	1	a
 bater o pé	1	a
 revirar os olhos	1	a
-sorriso de orelha a orelha	1	a
+sorriso de orelha a orelha	1	a	e
 # --- normal ---
-dor de cotovelo	2	a
 vergonha alheia	2	a
-nervos à flor da pele	2	a
+nervos à flor da pele	2	a	e
 melancolia	2	a
 nostalgia	2	a
 angústia	2	a
@@ -120,10 +119,10 @@ assombro	2	a
 perplexidade	2	a
 encabulado	2	a
 constrangimento	2	a
-frio na espinha	2	a
-nó na garganta	2	a
-borboletas no estômago	2	a
-aperto no peito	2	a
+frio na espinha	2	a	e
+nó na garganta	2	a	e
+borboletas no estômago	2	a	e
+aperto no peito	2	a	e
 coração acelerado	2	a
 suor frio	2	a
 mãos tremendo	2	a
@@ -132,20 +131,19 @@ branco na prova	2	a
 crise de riso	2	a
 riso nervoso	2	a
 choro de alegria	2	a
-lágrimas de crocodilo	2	a
+lágrimas de crocodilo	2	a	e
 fazer cena	2	a
 fazer drama	2	a
 fazer charme	2	a
 fazer manha	2	a
-fazer doce	2	a
 fazer pirraça	2	a
 ficar emburrado	2	a
 ficar sem graça	2	a
 ficar vermelho	2	a
 ficar roxo de raiva	2	a
 ficar boquiaberto	2	a
-olho gordo	2	a
-olho comprido	2	a
+olho gordo	2	a	e
+olho comprido	2	a	e
 rabugento	2	a
 encantado	2	a
 deslumbrado	2	a
@@ -165,11 +163,7 @@ humildade	2	a
 luto	2	a
 fobia	2	a
 claustrofobia	2	a
-engolir sapo	2	a
-pisar em ovos	2	a
-estar nas nuvens	2	a
 dar um branco	2	a
-ficar uma fera	2	a
 morrer de rir	2	a
 morrer de vergonha	2	a
 morrer de medo	2	a
@@ -209,15 +203,264 @@ acrofobia	3	a
 crise existencial	3	a
 saudosismo	3	a
 banzo	3	a
-chorar as pitangas	3	a
-ficar com a pulga atrás da orelha	3	a
 ter um troço	3	a
-perder as estribeiras	3	a
-soltar os cachorros	3	a
-fazer tempestade em copo d'água	3	a
-estar com a cabeça quente	3	a
 ter um treco	3	a
 ficar de cara	3	a
 ficar de bode	3	a
 chorar rios	3	a
 sorrir de canto	3	a
+# --- fácil (ampliação de dez/2026) ---
+calma	1	d
+coragem	1	d
+beleza	1	d
+desejo	1	d
+dor	1	d
+prazer	1	d
+carinho de mãe	1	a
+saudade de casa	1	a
+medo do escuro	1	a
+medo de altura	1	a
+medo de barata	1	a
+medo de palhaço	1	a
+medo de dentista	1	a
+cara de fome	1	a
+cara amarrada	1	a
+cara de bobo	1	a
+cara de susto	1	a
+cara de brava	1	a
+sorriso falso	1	a
+sorriso banguela	1	a
+sorriso sem graça	1	a
+choro de bebê	1	a
+choro falso	1	a
+bocejo de sono	1	a
+abraço apertado	1	a
+beijo na testa	1	a
+beijo na bochecha	1	a
+beijo de novela	1	a
+ataque de raiva	1	a
+crise de ciúme	1	a
+briga de casal	1	a
+briga de irmão	1	a
+dia ruim	1	a
+dia de preguiça	1	a
+vontade de comer doce	1	a
+vontade de ir ao banheiro	1	a
+vontade de chorar	1	a
+vergonha de falar em público	1	a
+# --- normal (ampliação de dez/2026) ---
+bondade	2	d
+maldade	2	d
+honestidade	2	d
+sinceridade	2	d
+lealdade	2	d
+traição	2	d
+inocência	2	d
+loucura	2	d
+covardia	2	d
+ousadia	2	d
+egoísmo	2	d
+ganância	2	d
+generosidade	2	d
+hipocrisia	2	d
+elegância	2	d
+charme	2	d
+carisma	2	d
+vingança	2	d
+fúria	2	d
+ira	2	d
+terror	2	d
+horror	2	d
+desgosto	2	d
+desprezo	2	d
+piedade	2	d
+afeto	2	d
+solidão	2	d
+solidariedade	2	d
+suspense	2	d
+tensão	2	d
+trauma	2	d
+vício	2	d
+obsessão	2	d
+tentação	2	d
+humilhação	2	d
+histeria	2	d
+amargura	2	d
+tormento	2	d
+impulso	2	d
+preconceito	2	d
+respeito	2	d
+perdão	2	d
+liberdade	2	d
+sossego	2	d
+tranquilidade	2	d
+serenidade	2	d
+satisfação	2	d
+otimismo	2	d
+pessimismo	2	d
+entusiasmo	2	d
+inspiração	2	d
+intuição	2	d
+insônia	2	d
+enxaqueca	2	d
+paranoia	2	d
+delírio	2	d
+bobeira	2	d
+moleza	2	d
+exaustão	2	d
+amor eterno	2	a
+amor proibido	2	a
+amor não correspondido	2	a
+amor de mãe	2	a
+ódio mortal	2	a
+paz de espírito	2	a
+paz interior	2	a
+peso na consciência	2	a	e
+consciência limpa	2	a
+bom gosto	2	a
+mau gosto	2	a
+sexto sentido	2	d
+segunda intenção	2	a
+falta de ar	2	a
+falta de educação	2	a
+falta de paciência	2	a
+falta de sorte	2	a
+falta de vergonha	2	a
+excesso de confiança	2	a
+jogo de cintura	2	a	e
+presença de espírito	2	a
+voz trêmula	2	a
+voz de choro	2	a
+mão gelada	2	a
+olhar perdido	2	a
+olhar de peixe morto	2	a	e
+olhar fulminante	2	a
+cara de poucos amigos	2	a	e
+cara de quem comeu e não gostou	2	a	e
+cara de velório	2	a	e
+cara de tacho	2	a	e
+cara lavada	2	a
+crise de identidade	2	a
+crise de meia-idade	2	a
+crise de ansiedade	2	a
+ataque de nervos	2	d
+ataque de pânico	2	d
+coração mole	2	a	e
+coração de pedra	2	a	e
+sangue frio	2	a
+sangue quente	2	a
+sede de vingança	2	a
+fogo de palha	2	a	e
+fome de viver	2	a
+dor de corno	2	a	e
+dor na consciência	2	a
+inveja branca	2	a
+orgulho ferido	2	a
+medo de avião	2	a
+medo de injeção	2	a
+medo de palco	2	d
+preguiça de levantar	2	a
+sono leve	2	a
+sono pesado	2	a
+sonho bom	2	a
+sonho repetido	2	a
+sensação de queda	2	a
+silêncio constrangedor	2	a
+clima pesado	2	a
+química entre duas pessoas	2	a
+friozinho na barriga	2	a	e
+# --- difícil (ampliação de dez/2026) ---
+altivez	3	d
+anseio	3	d
+ardor	3	d
+astúcia	3	d
+audácia	3	d
+avareza	3	d
+avidez	3	d
+bravura	3	d
+camaradagem	3	d
+cólera	3	d
+contentamento	3	d
+cortesia	3	d
+crueldade	3	d
+cumplicidade	3	d
+desamparo	3	d
+descaso	3	a
+desilusão	3	d
+desonra	3	d
+desvario	3	d
+deslumbramento	3	a
+devoção	3	d
+dignidade	3	d
+discórdia	3	d
+discrição	3	d
+embriaguez	3	d
+empatia	3	d
+excentricidade	3	d
+fastio	3	d
+fervor	3	d
+franqueza	3	d
+gana	3	d
+glória	3	d
+gula	3	d
+hesitação	3	d
+honra	3	d
+hostilidade	3	d
+ímpeto	3	d
+impertinência	3	d
+incerteza	3	d
+indiferença	3	d
+ingenuidade	3	d
+inquietação	3	d
+insolência	3	d
+intolerância	3	d
+introspecção	3	d
+lascívia	3	d
+luxúria	3	d
+malícia	3	d
+mansidão	3	a
+misericórdia	3	d
+narcisismo	3	d
+ócio	3	d
+ostentação	3	d
+petulância	3	d
+picardia	3	d
+prepotência	3	a
+prudência	3	d
+pudor	3	d
+quietude	3	d
+rebeldia	3	d
+repúdio	3	d
+sagacidade	3	d
+sensatez	3	d
+sobriedade	3	d
+temor	3	d
+tenacidade	3	d
+tirania	3	d
+volúpia	3	d
+zelo	3	d
+complexo de inferioridade	3	d
+complexo de superioridade	3	d
+mania de perseguição	3	a
+síndrome do impostor	3	a
+síndrome do ninho vazio	3	a
+amor-próprio	3	a
+livre-arbítrio	3	a
+agorafobia	3	d
+cleptomania	3	d
+mitomania	3	a
+déjà-vu	3	a
+esnobismo	3	a
+estoicismo	3	d
+hedonismo	3	d
+masoquismo	3	d
+sadismo	3	d
+altruísmo	3	d
+misantropia	3	d
+cisma	3	d
+muxoxo	3	a
+amuo	3	a
+xodó	3	a
+dengo	3	a
+chamego	3	a
+aconchego	3	a
