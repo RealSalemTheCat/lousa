@@ -45,7 +45,7 @@ const MUDA = {   // [mexe numa regra, lê o que foi mexido]
   ck(await ev(`(() => { const c = G.cats.find(x => x.name === 'Coisa da praia'); return !!c && !stopCats().includes(c); })()`), 'APLICA stop: sugestão da mesa');
 
   // cópia dos dados: salva num celular, recupera em outro
-  await ev(`(S.g.ssBan = [{w:"copo d'água", c:'Objetos', q:'h', at:1}], S.g.ssUsed = ["pé-d'água"], P().name = 'Zé', P().text = 'a < b', endMode(), simStop && simStop(), 1)`).catch(() => {}); await W(400);
+  await ev(`(S.g.ssBan = [{w:"copo d'água", c:'Objetos', q:'h', at:1}], S.g.ssSack = [{w:"pão d'alho", at:1, n:2, in:3}], S.g.ssUsed = ["pé-d'água"], P().name = 'Zé', P().text = 'a < b', endMode(), simStop && simStop(), 1)`).catch(() => {}); await W(400);
   const X = await phone(b, { scheme: SCH, ctx: { acceptDownloads: true } }), xv = X.ev;
   const txt = await ev(`bkFile().text()`), j = JSON.parse(txt); ck(!('dev' in j.dados), 'COPIA leva a identidade do aparelho');
   await xv(`(openSheet('settings'), 1)`); await X.waitForTimeout(500); await X.locator('.bk-sec').scrollIntoViewIfNeeded(); await X.waitForTimeout(300); await X.shot('bk-ajustes-' + SCH);
@@ -62,7 +62,7 @@ const MUDA = {   // [mexe numa regra, lê o que foi mexido]
   await xv(`(openSheet('settings'), 1)`); await X.waitForTimeout(500); await X.click('[data-bk="undo"]'); await X.waitForTimeout(300); await Promise.all([X.waitForNavigation(), X.click('#cfm [data-c="ok"]')]); await X.waitForTimeout(1400);
   ck(await xv(`P().name !== 'Zé' && !bkAntes()`), 'DESFAZ a recuperação');
   // arquivo mal-intencionado ou de outro formato: entra só o que tem a forma certa, e tudo abre
-  const mau = JSON.parse(txt), M = '"><img src=x onerror="window.__xss=1">'; mau.dados.profiles.forEach(p => { p.id = M; p.accent = M; p.name = M; p.icon = M; p.strokes = [1, { p: 3 }]; p.grad = 5; }); Object.assign(mau.dados.g, { vol: 'a', timerDur: M, modes: { con: { cfg: { rounds: M } }, stop: { cfg: {}, out: 3 }, senha: { cfg: { cats: 'x', time: 'z' } } }, ssBan: [1, { w: M, c: M }], ssUsed: 4 }); mau.dados.g.pres = { con: [{ id: M, n: M, v: { cfg: { rounds: 'q' } } }, 3], xx: [1] }; mau.dados.ui = 7;
+  const mau = JSON.parse(txt), M = '"><img src=x onerror="window.__xss=1">'; mau.dados.profiles.forEach(p => { p.id = M; p.accent = M; p.name = M; p.icon = M; p.strokes = [1, { p: 3 }]; p.grad = 5; }); Object.assign(mau.dados.g, { vol: 'a', timerDur: M, modes: { con: { cfg: { rounds: M } }, stop: { cfg: {}, out: 3 }, senha: { cfg: { cats: 'x', time: 'z' } } }, ssBan: [1, { w: M, c: M }], ssSack: [2, { w: 5 }], ssUsed: 4 }); mau.dados.g.pres = { con: [{ id: M, n: M, v: { cfg: { rounds: 'q' } } }, 3], xx: [1] }; mau.dados.ui = 7;
   await xv(`(openSheet('settings'), 1)`); await X.waitForTimeout(500); ck(await poe(JSON.stringify(mau)), 'ERRADO: não abriu para limpar'); await Promise.all([X.waitForNavigation(), X.click('#cfm [data-c="ok"]')]); await X.waitForTimeout(1500);
   for (const w of ['player', 'theme', 'settings']){ await xv(`(openSheet('${w}'), 1)`); await X.waitForTimeout(300); await xv(`(closeSheet(), 1)`); }
   await room(X, 2); for (const m of Object.keys(MUDA)){ await xv(`(startMode('${m}'), 1)`); await X.waitForTimeout(400); await xv(`(openSheet('pd'), 1)`); await X.waitForTimeout(300); await xv(`(closeSheet(), 1)`); }
