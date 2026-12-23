@@ -1691,6 +1691,9 @@ body.tv .toast{z-index:85}
    As animações do jogo continuam todas. */
 body.tvleve .tv-bg > i{animation:none;will-change:auto}
 body.tvleve .tv-bits{display:none}
+/* nada em laço: cada enfeite que não para obriga a TV a desenhar a tela de novo o tempo todo. As animações do jogo tocam uma vez, como sempre. */
+body.tvleve *,body.tvleve *::before,body.tvleve *::after{animation-iteration-count:1!important}
+body.tvleve .tv-clock .fg{transition:none}
 body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .tv-top{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.6em;padding:.9em 2em .3em;height:7em;box-sizing:border-box;overflow:visible}
 .tv-top .tv-brand{justify-self:start}.tv-top .tv-jc{justify-self:end}

@@ -4,7 +4,39 @@ if (location.hash === '#telao-previa' && window.parent !== window){ Storage.prot
 function nz(a, b){ return a !== null && a !== undefined ? a : b; }
 /* navegadores de TV costumam ter um motor antigo: completa o que falta */
 if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+if (!Promise.withResolvers) Promise.withResolvers = function(){ let resolve, reject; const promise = new this((a, b) => { resolve = a; reject = b; }); return {promise, resolve, reject}; };   // a ligação direta (trystero) usa; só do Chrome 119 em diante
 if (!String.prototype.replaceAll) String.prototype.replaceAll = function(a, b){ return typeof a === 'string' ? this.split(a).join(typeof b === 'function' ? b(a) : b) : this.replace(a, b); };
+/* o que mais falta num motor antigo (o Chromecast de 2ª e 3ª geração tem o 90): medidas pela caixa (cqw/cqh, 105), altura de tela
+   svh/dvh (108) e mask e background-clip sem prefixo (120). O texto do CSS é convertido junto com o color-mix, em cmPoly.
+   Cada caixa com container-type guarda em --cqw e --cqh quanto vale 1% dela, em px; os filhos herdam, como no original. */
+const cssNo = (p, v) => !!(window.CSS && CSS.supports && !CSS.supports(p, v));
+const CQ = {on: cssNo('width', '1cqw'), vh: cssNo('height', '1svh'), mk: cssNo('mask-image', 'none'), bc: cssNo('background-clip', 'text'), size: [], inl: [], seen: new WeakMap(), ro: null};
+const cqU = (n, u) => CQ.on ? `calc(${n} * var(--${u},1${u[2] === 'w' ? 'vw' : 'vh'}))` : n + u;
+function cqCSS(t){
+  if (CQ.on){
+    t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{};]+)\{([^{}]*container-type:\s*(size|inline-size)[^{}]*)\}/g, (m, sel, _, k) => { CQ[k === 'size' ? 'size' : 'inl'].push(sel.trim()); return m; });
+    t = t.replace(/container-type:\s*(size|inline-size)/g, (_, k) => k === 'size' ? 'contain:size layout style' : 'contain:layout style').replace(/(-?\d*\.?\d+)(cq[wh])\b/g, (_, n, u) => cqU(n, u));
+  }
+  if (CQ.vh) t = t.replace(/(\d)[sdl]v([hw])\b/g, '$1v$2');
+  // contorno por trás da letra (paint-order em texto, 123): no motor antigo ele cobre o miolo, então vira sombra em oito direções
+  if (CQ.mk) t = t.replace(/\{[^{}]*paint-order:[^{}]*\}/g, r => { const m = r.match(/-webkit-text-stroke:\s*([\d.]+)(px|em)\s+([^;}]+);?/); if (!m) return r; const w = m[1] / 2, d = w * .7, u = m[2];
+    const l = [[w, 0], [-w, 0], [0, w], [0, -w], [d, d], [-d, d], [d, -d], [-d, -d]].map(([x, y]) => `${+x.toFixed(3)}${u} ${+y.toFixed(3)}${u} 0 ${m[3]}`).join(','), n = r.replace(m[0], '');
+    return /text-shadow:/.test(n) ? n.replace(/text-shadow:/, 'text-shadow:' + l + ',') : n.replace(/\}$/, ';text-shadow:' + l + '}'); });
+  if (CQ.mk) t = t.replace(/([;{\s])mask(-image|-position|-size|-repeat)?:/g, '$1-webkit-mask$2:');
+  if (CQ.bc) t = t.replace(/([;{\s])background-clip:\s*text/g, '$1-webkit-background-clip:text');
+  return t;
+}
+function cqSet(el){
+  const c = CQ.seen.get(el); if (!c) return; const cs = getComputedStyle(el), px = (v, a, b) => ((v - parseFloat(a) - parseFloat(b)) / 100).toFixed(4) + 'px';
+  const put = (k, v) => { if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v); };
+  if (el.clientWidth) put('--cqw', px(el.clientWidth, cs.paddingLeft, cs.paddingRight));
+  if (c === 2 && el.clientHeight) put('--cqh', px(el.clientHeight, cs.paddingTop, cs.paddingBottom));
+}
+function cqScan(root){
+  if (!CQ.on || !root.querySelectorAll) return;
+  [[CQ.size, 2], [CQ.inl, 1]].forEach(([l, k]) => { if (!l.length) return; const q = l.join(','), f = el => { if (!CQ.seen.has(el)){ CQ.seen.set(el, k); cqSet(el); if (CQ.ro) CQ.ro.observe(el); } };
+    if (root.matches && root.matches(q)) f(root); root.querySelectorAll(q).forEach(f); });
+}
 /* color-mix só existe do Chrome 111 em diante (TVs LG de 2022/2023 têm 87 a 108): troca por rgba com a cor em trio r,g,b */
 // navegadores antigos de TV (webOS 5/6) não aplicam gap em flexbox: aproximamos com margens
 let GAPF = (() => { try { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden'; d.appendChild(document.createElement('div')); d.appendChild(document.createElement('div')); document.documentElement.appendChild(d); const ok = d.scrollHeight === 1; d.remove(); return !ok; } catch (e){ return false; } })();
@@ -32,28 +64,57 @@ function gapFix(root){
     }
   }
 }
-const CMIX = {on: !(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')), vars: new Set()};
-function cmRGB(h){ h = String(h || '').trim(); if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; if (!/^#[0-9a-f]{6}/i.test(h)) return null; return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)).join(','); }
+const CMIX = {on: !(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')), vars: new Set(), two: new Set()};
+// cor escrita (#abc, #aabbcc, rgb(), rgba(), white, black) em [r, g, b, transparência]; null se for outra coisa
+function cmC(h){
+  h = String(h || '').trim(); if (h === 'white') h = '#fff'; if (h === 'black') h = '#000';
+  if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+  if (/^#[0-9a-f]{6}$/i.test(h)) return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)).concat(1);
+  const m = h.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)$/); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+}
+function cmRGB(h){ const c = cmC(h); return c && c.slice(0, 3).join(','); }
+// o que acompanha uma cor guardada em variável: o trio (--c-rgb) e, se ela entra numa mistura de duas cores, cada canal (--c-r, -g, -b, -o)
+const CMK = ['r', 'g', 'b', 'o'];
+function cmVals(k, v){
+  const c = cmC(v), al = !c && (v.match(/^var\((--[\w-]+)\)$/) || [])[1]; if (!c && !al) return [];
+  const l = [[k + '-rgb', c ? c.slice(0, 3).join(',') : `var(${al}-rgb)`]];
+  if (CMIX.two.has(k)) CMK.forEach((x, i) => l.push([`${k}-${x}`, c ? String(c[i]) : `var(${al}-${x})`]));
+  return l;
+}
 function cmPoly(){
-  if (!CMIX.on) return;
+  if (!CMIX.on && !CQ.on && !CQ.vh && !CQ.mk && !CQ.bc) return;
+  // cada canal de uma cor da mistura: número, var(--c-r) ou var(--c-r,var(--d-r)) / var(--c-r,255)
+  const chan = x => { const c = cmC(x); if (c) return c.map(String);
+    const m = x.match(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/); if (!m) return null; const f = m[2] ? chan(m[2]) : null;
+    CMIX.vars.add(m[1]); CMIX.two.add(m[1]); return CMK.map((k, i) => `var(${m[1]}-${k},${f ? f[i] : i < 3 ? 255 : 0})`); };
+  const trio = x => { const c = cmRGB(x); if (c) return c; const m = x.match(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/); if (!m) return null;
+    CMIX.vars.add(m[1]); return `var(${m[1]}-rgb,${m[2] && trio(m[2]) || '255,255,255'})`; };
   const one = (A, P, B) => {
-    const a = A.trim(), b = B.trim(), p = parseFloat(P) / 100;
-    const va = a.match(/^var\((--[\w-]+)\)$/), ha = cmRGB(a), hb = b === 'transparent' ? 'transparent' : cmRGB(b);
-    if (ha && hb === 'transparent') return `rgba(${ha},${p})`;
-    if (ha && hb){ const x = ha.split(',').map(Number), y = hb.split(',').map(Number); return `rgb(${x.map((v, i) => Math.round(v * p + y[i] * (1 - p))).join(',')})`; }
-    if (va){ CMIX.vars.add(va[1]); return `rgba(var(${va[1]}-rgb,255,255,255),${p})`; }
-    if (ha) return `rgba(${ha},${p})`;
-    return b;
+    const a = A.trim(), b = B.trim(), p = parseFloat(P) / 100, q = +(1 - p).toFixed(4);
+    if (b === 'transparent'){ const t = trio(a); return t ? `rgba(${t},${p})` : b; }
+    const x = chan(a), y = chan(b); if (!x || !y) return b;
+    if (cmC(a) && cmC(b) && +x[3] === 1 && +y[3] === 1) return `rgb(${[0, 1, 2].map(i => Math.round(x[i] * p + y[i] * q)).join(',')})`;
+    // como no color-mix de verdade: cada cor pesa pela parte dela e pela transparência
+    const wa = `${p} * ${x[3]}`, wb = `${q} * ${y[3]}`, o = `(${wa} + ${wb} + .0001)`;
+    return `rgba(${[0, 1, 2].map(i => `calc((${x[i]} * ${wa} + ${y[i]} * ${wb}) / ${o})`).join(',')},calc${o})`;
   };
-  const fix = v => v.replace(/color-mix\(in srgb,\s*((?:var\([^)]*\)|#[0-9a-fA-F]+|[a-z]+))\s+([\d.]+)%\s*,\s*((?:var\([^)]*\)|#[0-9a-fA-F]+|[a-z]+))\s*\)/g, (_, A, P, B) => one(A, P, B));
+  const TK = '((?:var\\((?:[^()]|\\([^()]*\\))*\\)|#[0-9a-fA-F]+|[a-z]+))', MX = new RegExp('color-mix\\(in srgb,\\s*' + TK + '\\s+([\\d.]+)%\\s*,\\s*' + TK + '\\s*\\)', 'g');
+  const mix = v => CMIX.on ? v.replace(MX, (_, A, P, B) => one(A, P, B)) : v, fix = v => cqCSS(mix(v));
+  // folha inteira: cada cor guardada numa variável (--c:#ff8a3d ou --c:var(--a)) ganha o trio ao lado, no mesmo lugar em que é definida
+  const sheet = t => {
+    t = fix(t); if (!CMIX.on) return t;
+    const al = t.match(/--[\w-]+\s*:\s*var\(--[\w-]+\)(?=\s*[;}])/g) || [], up = S => { for (let n = -1; n !== S.size;){ n = S.size; al.forEach(x => { const m = x.match(/^(--[\w-]+)\s*:\s*var\((--[\w-]+)\)$/); if (S.has(m[1])) S.add(m[2]); }); } };
+    up(CMIX.vars); up(CMIX.two);   // cor que aponta para outra cor
+    return t.replace(/([;{]\s*)(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}|rgba?\([^()]*\)|var\(--[\w-]+\))(?=\s*[;}])/g, (m, p, k, v) => CMIX.vars.has(k) ? m + cmVals(k, v).map(([n, x]) => `;${n}:${x}`).join('') : m);
+  };
   // reescreve o texto das folhas de estilo (as regras com cores fixas nem chegam ao CSSOM num navegador antigo)
-  document.querySelectorAll('style').forEach(st => { if (st.textContent.indexOf('color-mix') >= 0) st.textContent = fix(st.textContent); });
+  document.querySelectorAll('style').forEach(st => { const t = sheet(st.textContent); if (t !== st.textContent) st.textContent = t; });
   // o CSS principal vem de app.css: busca o texto, corrige e troca o <link> por um <style> equivalente
   const lk = document.getElementById('appcss');
   if (lk) try{
     const x = new XMLHttpRequest(); x.open('GET', lk.href, false); x.send();
     if (x.status === 200 || (x.status === 0 && x.responseText)){
-      const st = document.createElement('style'); st.textContent = fix(x.responseText);
+      const st = document.createElement('style'); st.textContent = sheet(x.responseText);
       lk.parentNode.insertBefore(st, lk); lk.parentNode.removeChild(lk);
     }
   }catch(_){}
@@ -61,18 +122,27 @@ function cmPoly(){
   // cores por elemento (style="--c:#ff5470"): ganham a versão em trio ao lado, que as misturas usam
   const fixEl = el => { let v = el.getAttribute && el.getAttribute('style'); if (!v) return; let n = v;
     if (n.indexOf('color-mix') >= 0) n = fix(n);
-    if (n.indexOf('--') >= 0) n.replace(/(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b/g, (m, k, h) => { if (!/-rgb$/.test(k) && n.indexOf(k + '-rgb:') < 0){ const t = cmRGB(h); if (t) n += `;${k}-rgb:${t}`; } return m; });
+    if (n.indexOf('--') >= 0) v.replace(/(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6}\b|rgba?\([^()]*\)|var\(--[\w-]+\))/g, (m, k, x) => {
+      if (CMIX.vars.has(k)) cmVals(k, x).forEach(([a, y]) => { const p = n.match(new RegExp('(^|[;\\s])' + a + '\\s*:\\s*([^;]*)')); if (!p) n += `;${a}:${y}`; else if (p[2].replace(/\s/g, '') !== y.replace(/\s/g, '')) n = n.replace(p[0], `${p[1]}${a}:${y}`); }); return m; });
     if (n !== v) el.setAttribute('style', n); };
-  document.querySelectorAll('[style*="--"]').forEach(fixEl);
-  new MutationObserver(ms => { for (const m of ms){ if (m.type === 'attributes') fixEl(m.target); else for (const n of m.addedNodes) if (n.nodeType === 1){ fixEl(n); n.querySelectorAll && n.querySelectorAll('[style*="--"],[style*="color-mix"]').forEach(fixEl); } } }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['style']});
-  cmVars(); setInterval(cmVars, 1500);
+  const tw = el => { if (CMIX.on) fixEl(el); if (CQ.on && CQ.seen.has(el) && !el.style.getPropertyValue('--cqw')) cqSet(el); };   // quem refaz o style de uma caixa apaga as medidas dela
+  if (CQ.on && window.ResizeObserver) CQ.ro = new ResizeObserver(l => l.forEach(e => cqSet(e.target)));
+  cqScan(document);
+  if (CMIX.on) document.querySelectorAll('[style*="--"]').forEach(fixEl);
+  if (CMIX.on || CQ.on) new MutationObserver(ms => { for (const m of ms){
+    if (m.type === 'attributes'){ if (m.attributeName === 'class') cqScan1(m.target); else tw(m.target); continue; }
+    for (const n of m.addedNodes) if (n.nodeType === 1 && n.isConnected){ cqScan(n); if (CMIX.on){ fixEl(n); n.querySelectorAll('[style*="--"],[style*="color-mix"]').forEach(fixEl); } }
+  } }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter: CQ.on ? ['style', 'class'] : ['style']});
+  if (CMIX.on){ cmVars(); setInterval(cmVars, 1500); }
 }
+// caixa que só passa a ser container quando ganha uma classe
+function cqScan1(el){ if (CQ.on && !CQ.seen.has(el)) for (const [l, k] of [[CQ.size, 2], [CQ.inl, 1]]) if (l.length && el.matches(l.join(','))){ CQ.seen.set(el, k); cqSet(el); if (CQ.ro) CQ.ro.observe(el); return; } }
 /* cada variável de cor usada nas misturas ganha a versão em trio (--a-rgb), lida de onde ela é definida */
 function cmVars(){
   if (!CMIX.on) return;
   for (const el of [document.documentElement, document.body, document.getElementById('tv'), document.getElementById('board')]){
     if (!el) continue; const cs = getComputedStyle(el);
-    for (const v of CMIX.vars){ const t = cmRGB(cs.getPropertyValue(v)); if (t && el.style.getPropertyValue(v + '-rgb') !== t) el.style.setProperty(v + '-rgb', t); }
+    for (const v of CMIX.vars) for (const [a, y] of cmVals(v, cs.getPropertyValue(v).trim())) if (el.style.getPropertyValue(a) !== y) el.style.setProperty(a, y);
   }
 }
 (() => {
@@ -7893,7 +7963,7 @@ function tvPairWait(){
   relayKey(code).then(k => { if (TV.pair !== P) return; P.k = k; tvcRelay().sub('p/' + code); tvSoon(); });
 }
 /* Modo Desempenho (ajuste do anfitrião, desligado de fábrica): só põe a classe; o que ela alivia está em app.css */
-function tvLeve(){ document.body.classList.toggle('tvleve', !!(TV.cfg && TV.cfg.leve)); }
+function tvLeve(){ TV.leve = !!(TV.cfg && TV.cfg.leve); document.body.classList.toggle('tvleve', TV.leve); }
 /* quadros por segundo desta TV, medidos por 1,5 s antes de cada aviso ao anfitrião (medir o tempo todo já seria um peso) */
 function tvFps(done){
   let n = 0, t0 = 0, end = false; const fim = v => { if (end) return; end = true; if (v) TV.fps = v; done(); };
@@ -8109,6 +8179,12 @@ function tvStage(strip = tvStripOn()){
   return {w: Math.max(100, el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) - f * 4.8), h: Math.max(100, h - f * 1.6)};
 }
 /* encaixe: se a cena não cabe na área livre (TV pequena, muita gente, texto grande), ela encolhe por inteiro e fica centralizada */
+// até o Chrome 127, a caixa de um elemento com zoom vinha dividida pelo próprio zoom: aqui ela volta a ser a desenhada
+let zOld = null;
+function zRect(k){
+  if (zOld === null){ const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;width:10px;height:10px;zoom:2'; document.body.appendChild(d); zOld = d.getBoundingClientRect().width < 15; d.remove(); }
+  const q = k.getBoundingClientRect(), z = zOld ? parseFloat(getComputedStyle(k).zoom) || 1 : 1; return {left: q.left * z, top: q.top * z, width: q.width * z, height: q.height * z};
+}
 function tvFit(sc){
   if (!sc || !sc.isConnected) return;
   const cs = getComputedStyle(sc), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
@@ -8124,7 +8200,7 @@ function tvFit(sc){
     // data-box: a altura vem do CSS (do palco), não do conteúdo; o que gira ou vira lá dentro (carta virando) não conta
     const fixed = k.hasAttribute('data-box') || k.classList.contains('tvcx-box') || k.classList.contains('tvst-box') || k.classList.contains('tvst-let') || k.classList.contains('ss-tvbox') || !!k.querySelector(':scope > .tvcx-box, :scope > .tvst-box');
     // filho com zoom (pódio): só a caixa desenhada conta (o scrollHeight inclui raios e colunas animadas, e a cena encolhia aos poucos)
-    if (sK > 0 && (k.style.zoom || getComputedStyle(k).zoom) !== '1'){ const q = k.getBoundingClientRect(); if (!q.width && !q.height) continue; const qt = (q.top - sR.top) / sK, ql = (q.left - sR.left) / sK;
+    if (sK > 0 && (k.style.zoom || getComputedStyle(k).zoom) !== '1'){ const q = zRect(k); if (!q.width && !q.height) continue; const qt = (q.top - sR.top) / sK, ql = (q.left - sR.left) / sK;
       t = Math.min(t, qt); b = Math.max(b, qt + q.height / sK); l = Math.min(l, ql); r = Math.max(r, ql + q.width / sK); continue; }
     let h = fixed ? k.offsetHeight : Math.max(k.offsetHeight, k.scrollHeight), w = fixed ? k.offsetWidth : Math.max(k.offsetWidth, k.scrollWidth), up = 0;
     if (!h && !w) continue;
@@ -11409,7 +11485,7 @@ function ssFitWd(b, cfg){
   for (let i = 0; i < 16; i++){ const m = (lo + hi) / 2; b.style.fontSize = m + 'px'; if (b.scrollWidth <= aw + 1.5 && b.offsetHeight <= ah + .5) lo = m; else hi = m; }
   lo *= .995;   // o tamanho vai em cqh, de uma altura arredondada: sem esta sobra a última linha podia virar outra
   const px = c.fit === 'fill' ? lo * c.fmul / 100 : Math.min(lo, base * c.fmul / 100);
-  b.style.fontSize = (px / H * 100).toFixed(3) + 'cqh'; b._fk = key;
+  b.style.fontSize = cqU((px / H * 100).toFixed(3), 'cqh'); b._fk = key;
 }
 const ssFitIn = (root, cfg) => root && root.querySelectorAll('.ss-wd > b').forEach(b => ssFitWd(b, cfg));
 if (document.fonts){ const re = () => document.querySelectorAll('.ss-wd > b').forEach(b => { b._fk = ''; ssFitWd(b); });
@@ -11485,7 +11561,8 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     ssTimeFx(this, host, dt, dt > 0 ? ssRel(this.pile, host) : null, seen, Math.min(max, l1), (ms, f) => { if (my !== this.tfn) return; const o0 = this.toff, t0 = performance.now(), n = Math.max(1, Math.round(Math.abs(o0) / 1000)); let k = 0; this.tdir = o0 < 0 ? 1 : -1;
       const go = () => { if (my !== this.tfn || !this.el.isConnected) return; const x = Math.min(1, (performance.now() - t0) / ms); this.toff = o0 * (1 - x); while (k < Math.floor(n * x + .001)){ k++; if (f) f(k, n); } if (x < 1) requestAnimationFrame(go); else { this.toff = 0; setTimeout(() => { if (my === this.tfn) this.tdir = 0; }, 60); } }; go(); }); }
   /* toff = o tempo (ms) que entrou ou saiu e o olho ainda não viu mudar: o relógio só anda quando a luz chega */
-  setTime(real){ const left = Math.max(0, Math.min(this.tn ? this.tn.dur : 6e4, real + (this.toff || 0))); if (this.ended) this.toff = 0; const dur = this.tn ? this.tn.dur : 60000, k = 1 - Math.max(0, Math.min(1, left / dur)), c = ssTCol(k), bar = this.ref.bar, clk = this.ref.clk;
+  setTime(real){ let left = Math.max(0, Math.min(this.tn ? this.tn.dur : 6e4, real + (this.toff || 0))); if (TV.leve && !this.toff) left = Math.ceil(left / 500) * 500;   // Modo Desempenho: a barra anda de meio em meio segundo, não a cada quadro
+    if (this.ended) this.toff = 0; const dur = this.tn ? this.tn.dur : 60000, k = 1 - Math.max(0, Math.min(1, left / dur)), c = ssTCol(k), bar = this.ref.bar, clk = this.ref.clk;
     if (bar){ bar.style.transform = `scaleX(${Math.max(0, Math.min(1, left / dur))})`; bar.style.backgroundColor = c; }
     if (clk){ if (!('hold' in clk.dataset)) clk.style.color = c; const t = ssFmtT(left); if (this.clkT !== t || !clk.firstChild){ ssClkSet(clk, t, this.clkT || '', this.tdir || 0); this.clkT = t; } } }
   mk(o, up){ const c = document.createElement('div'); c.className = 'ss-card' + (up ? ' up' : '') + (o.s === 'enc' ? ' enc' : '') + (o.s === 'bag' ? ' sbag' : ''); c._o = o;
