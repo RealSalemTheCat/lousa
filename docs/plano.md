@@ -301,6 +301,7 @@ Pedido do dono (dez/2026): salvar predefinições para os jogos e não perder tu
 1. **Feito.** Mockup `mockups/predefinicoes.html`; o dono escolheu a **barra no topo**, com acabamento igual ao do resto do app.
 2. **Feito.** Barra na preparação dos cinco jogos e lista na folha do app: salvar, usar, atualizar, renomear, apagar e desfazer.
    Seção "Predefinições" do `CLAUDE.md`.
+2. **No branch, sem versão: espera o dono aprovar a lista.** Predefinições prontas em cada jogo (equilibradas e com foco), com as regras novas; regra pronta do Super Senha não deixa mais ajuste da anterior ligado. "Juiz rival" depende da opção Rodízio (frente do Super Senha).
 3. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
    Recuperar pode ser desfeito, e um arquivo com problema não estraga o app.
 4. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
@@ -337,6 +338,17 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 4. **Feito.** "Direto" com "Virar carta": a carta não virava sozinha nos celulares; agora vira.
 5. Conferidos sem diferença: pódio dos cinco jogos, votação da Adedonha, revelação do Conexões, Rabisco e Super Senha.
 6. Sem decisão: no Segue o Fluxo com "Cada um", a TV ainda mostra as respostas por 7 s antes do resultado, então fica atrás dos celulares.
+
+## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
+
+Mockup aprovado: `mockups/tempo-telas.html`.
+
+1. **Feito.** Janela só do tempo, sem as abas da Sala, com ajustes finos em outra página; fecha animada e volta para o jogo.
+2. **Feito.** Relógio novo em cinco estilos, com placas, contorno, onda e pavio; batida nas bordas e número grande nos 5 segundos finais; FIM em tela cheia como passagem.
+3. **Feito.** O teclado fecha e a tela muda só depois de coberta (`node tests/tempo.js`).
+4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
+5. **Feito.** Na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
+6. **Feito.** Aviso de cada minuto no lugar da pílula "Falta 1 minuto", no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
 
 ## 5. Pendências antigas
 

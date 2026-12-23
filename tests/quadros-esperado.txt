@@ -39,3 +39,11 @@ v178 tv:stop-nao-*            anulada: o número pulsa até 0 e a carta treme
 v180 tv:base-contagem        contagem no ritmo da do celular (0,9 s por número)
 v180 tv:fluxo-intervalo-1    placar parte dos peixes de antes e conta junto com o celular
 vNNN cel:*-regras*            barra diz quantas prontas o jogo tem; no Super Senha, regras prontas novas
+v181 base-cronometro*        relógio novo: contorno mais encorpado no celular e placas no Telão
+v181 cel:base-*rodada*       linha "Som e visual do tempo" no lugar da seção recolhida
+v181 cel:con-regras*         linha "Som e visual do tempo" na preparação
+v181 cel:rabisco-regras*     linha "Som e visual do tempo" na preparação
+v181 stop-stop-*             STOP! novo (estilo Impacto)
+v181 stop-verdade            Hora da verdade nova, com as cartas saindo do centro
+v181 cel:base-parear          mesmo lugar e tamanho; só o contorno do ícone de ampliar sai suavizado diferente na foto
+vNNN cel:stop-predefinicoes*  lista com as seções Suas e Prontas
