@@ -109,7 +109,7 @@ tests/vitrine.js`), e o `tv.js` acusa `MOVIDOS` em `senha/teams` (nó reinserido
 
 Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, duplicadas juntadas, `pronto: true` em `donos.js`):
 1. Segue o Fluxo (`flx-`, `tvf-`). **Parte 1 publicada na v165:** placar, intervalo, aviso de rodada e cardume, no celular
-   e no Telão. **Parte 2 publicada:** a conferência
+   e no Telão. **Parte 2 publicada na v171:** a conferência
    (`flx-g`, `flx-p`, `flx-py`…) e o palco da correnteza, sem nome antigo e sem tag solta, menos o avatar da ficha (`.flx-chip .mav svg`, do app).
 2. Rabisco Sem Fio (`rs`, `tvrs-`). **Publicada na v165:** nenhuma tag solta, nenhuma classe duplicada, `pronto: true`; sobras
    sem uso da primeira versão apagadas; a Adedonha não usa mais `.rs`. Defeito mantido de propósito: avatar da conferência dos pontos (`.rspr .mav`).
