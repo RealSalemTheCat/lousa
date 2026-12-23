@@ -53,3 +53,4 @@ v181 cel:rabisco-regras*     linha "Som e visual do tempo" na preparação
 v181 stop-stop-*             STOP! novo (estilo Impacto)
 v181 stop-verdade            Hora da verdade nova, com as cartas saindo do centro
 v181 cel:base-parear          mesmo lugar e tamanho; só o contorno do ícone de ampliar sai suavizado diferente na foto
+v183 cel:stop-placar*        chave "A próxima é a última" no placar da rodada

@@ -7386,7 +7386,7 @@ function afterMode(){
    Aqui fica o que conversa com o jogo: quando abre, os dados de cada jogo e os toques. A cena mora no final.js, carregado sob
    demanda. Se ele não carregar, vale o fim simples (cerHTML e cerRun), que continua montado por baixo e é também a fonte dos botões. */
 const PF = {el:null, sh:null, k:'', sig:'', fail:'', q:2, js:null, tj:null, cp:null, mf:'', gd:'', lr:0};
-const PF_VER = 183;
+const PF_VER = ((document.querySelector('script[src*="app.js?v="]') || {}).src || '').split('?v=')[1] || '0';   // o mesmo número do index.html
 const PF_C = {stop:['#ff3d63', '#ffad2a'], fluxo:['#1fa2ff', '#3fe0cf'], con:['#9a6bff', '#ffc53d'], rabisco:['#5f62ff', '#9fd0ff'], senha:['#ff9d1a', '#b993ff']};
 const PF_LOCK = '<path class="pf-trh" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/>';
 const pfWait = ms => new Promise(r => setTimeout(r, ms));
@@ -7415,7 +7415,7 @@ function pfRows(){
 }
 /* a final abre com duas pessoas ou mais e com pontos; mesa grande com todo mundo igual fica no fim simples */
 function pfWant(){
-  if (!G || G.phase !== 'end' || !(G.v0 > 1e12) || PF.fail === pfKey() || G.mode === 'rabisco' && G.cfg.score === 'none' || !PF_C[G.mode]) return false;
+  if (!G || G.phase !== 'end' || !(G.v0 > 1e12) || PF.fail === 1 || PF.fail === pfKey() || G.mode === 'rabisco' && G.cfg.score === 'none' || !PF_C[G.mode]) return false;
   const L = pfRows(); return L.length > 1 && (L.length < 4 || L.some(r => r.s !== L[0].s));
 }
 function pfData(){
@@ -7440,13 +7440,13 @@ function pfStop(){
 function pfKeep(){
   if (TV.on || PF.cp || modeEl.hidden || !modeEl.firstElementChild || !G || PF.k === pfKey() || !pfWant()) return;
   const c = PF.cp = modeEl.cloneNode(true), a = modeEl.querySelector('.mb'), b = c.querySelector('.mb'); c.classList.add('pf-cp'); c.inert = true; c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  document.body.append(c); if (a && b) b.scrollTop = a.scrollTop;
+  modeEl.after(c); if (a && b) b.scrollTop = a.scrollTop;
 }
 function pfFail(k){ PF.fail = k; pfStop(); if (MV.cerAt) delete MV.cerAt[G && G.v0]; MV.lastHtml = ''; if (TV.on){ const w = $('#tvMain .tv-scw'); if (w) w.dataset.k = ''; tvRender(); } else renderMode(); }
 function pfPlace(){ if (!PF.el || TV.on) return; const r = modeEl.getBoundingClientRect(); if (r.width) Object.assign(PF.el.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'}); }
 function pfOpen(k){
   pfStop0(); PF.k = k; const el = PF.el = document.createElement('div'); el.className = 'pf'; el.hidden = true;
-  if (TV.on) TV.el.insertBefore(el, $('#tvFx')); else document.body.append(el);
+  if (TV.on) TV.el.insertBefore(el, $('#tvFx')); else modeEl.after(el);
   document.body.classList.add('pfon'); const t0 = performance.now() - netLate(Math.max(0, hostNow() - G.v0)), D = pfData(); PF.sig = pfSig(D);
   Promise.race([pfLoad().then(() => LousaFinal.prep(D)), pfWait(5000).then(() => { throw 0; })]).then(() => {
     if (PF.k !== k || PF.el !== el) return; el.hidden = false; pfPlace();
@@ -9071,9 +9071,10 @@ function tvLounge(mode, extra){
 /* fim de jogo na TV: classificação | pódio grande (sem moldura de celular) | destaques, que entram um a um depois do pódio */
 const TV_AW0 = 6.2, TV_AWS = 1.1;
 function tvPodium(rows, sub, aw){
+  if (pfWant()) return {k:'end' + G.v0, t:'Fim de jogo', s: sub, strip:false, cls:'sc-end', h:''};   // a final cobre a tela (pfOpen)
   const cer = cerHTML(rows), el = performance.now() - (MV.cerAt[G.v0] || 0), n = aw ? aw.length : 0;
   return {k:'end' + G.v0, t:'Fim de jogo', s: sub, strip:false, cls:'sc-end', h:`<div class="tv-end ${rows.length > 3 ? 'hl' : ''} ${n ? 'ha' : ''} ${rows.length > 11 ? 'many' : ''}" data-k="end" data-keep>${cer}${n ? `<div class="tv-aw ${el > (TV_AW0 + n * TV_AWS + 1) * 1000 ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${awardsHTML(aw, TV_AW0, TV_AWS)}</div>` : ''}</div>`,
-    post: root => { if (pfWant()) return; cerRun(root); tvAwSnd(n, el); }};
+    post: root => { cerRun(root); tvAwSnd(n, el); }};
 }
 function tvAwSnd(n, el){
   if (TV.awFor === G.v0) return; TV.awFor = G.v0;

@@ -90,6 +90,8 @@ async function abrir(b, { root = ROOT, scheme = 'dark', w = 412, h = 839, tv = n
   S.quiet = () => H.ev(`(botThink = () => {}, SIM.bots.forEach(b => { b.t.forEach(clearTimeout); b.t = []; }), 1)`);
   await S.step(1300);
   await H.ev(`(S.g.scheme = '${scheme}', S.g.fx = 'full', S.g.mute = true, save(), applyTheme(), 1)`); await S.step(300);
+  // a final em 3D não dá o mesmo quadro duas vezes: aqui vale o fim simples (a final é do final.js)
+  for (const p of [H, T]) if (p) await p.ev(`(typeof PF === 'object' && (PF.fail = 1), 1)`);
   S.room = async n => { await H.ev(`(simStart(${n}), 1)`); await S.step(700 + n * 380); await H.ev(`(hideToast(), 1)`); await S.step(4000);
     if (T){ await H.ev(`(NET.peers.set('tvp', {open:true, st:'idle', card:null, close(){}, send(o){ (window.__q ||= []).push(JSON.stringify(o)); }}), hostMsg(NET.peers.get('tvp'), {k:'hello', p:{id:'tvX', name:'Telão', tv:true}}), 1)`);
       await T.ev(`(TV.pair && (() => { const P = TV.pair; TV.pair = null; if (TVC.R) TVC.R.unsub('p/' + P.code); })(), NET.role = 'guest', NET.host = {open:true, send(){}}, NET.code = '4821', NET.rules = {rev:'together', rvl:'count'}, 1)`); S.on = true; await S.step(2500); } };

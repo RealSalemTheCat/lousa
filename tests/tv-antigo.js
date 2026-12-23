@@ -37,6 +37,8 @@ const CENAS = [['sslr', '.ss-card'], ['ssnt', '.ss-card'], ['ssplate', '.ss-plat
   await H.ev(`(tvCtlSet('leve', 1), 1)`); await T.waitForTimeout(2500); await laco('sala');
   await H.ev(`startMode('stop')`); await T.waitForTimeout(2500); await laco('regras');
   await H.ev(`act({t:'start'})`); await T.waitForTimeout(3000); await H.ev(`(G.phase='end', G.v0=Date.now(), gPush(), 1)`); await T.waitForTimeout(5500); await laco('fim');
+  await T.screenshot({ path: `${OUT}/antigo-final.png` });   // a final no Modo Desempenho; daqui em diante, o fim simples (a reserva)
+  for (const p of [H, T]) await p.ev('(PF.fail = 1)'); await H.ev(`(G.v0 = Date.now(), gPush(), 1)`); await T.waitForTimeout(5500); await laco('fim simples');
   const c = await T.evaluate(() => { const e = document.querySelector('.tv-end'); if (!e) return null; const l = [...e.querySelectorAll('.cer-st')].map(x => { const r = document.createRange(); r.selectNode(x); const q = r.getBoundingClientRect(); return [q.left, q.right]; })[0]; return [getComputedStyle(e.closest('.tv-sc')).transform, l]; });
   console.log('fim', JSON.stringify(c)); if (!c) bad.push('PODIO sem cena'); else if (c[0] !== 'none' && +c[0].match(/[\d.]+/)[0] < .95) bad.push('PODIO ' + c[0]);
   await T.screenshot({ path: `${OUT}/antigo-fim.png` }); run = false; await pump; if (H.errs.length || T.errs.length) bad.push('ERRO ' + [...H.errs, ...T.errs][0]);

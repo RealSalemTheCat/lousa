@@ -4293,7 +4293,8 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-rays{left:50%;top:46%;width:var(--pfrz);height:var(--pfrz);margin:calc(var(--pfrz)/-2);opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--pfs2) 0 9deg,transparent 9deg 20deg)}
 .pf-vg{inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.2),transparent 20%,transparent 80%,rgba(0,0,0,.28))}
 /* letreiro: título, pergunta e nome de quem venceu */
-.pf-big,.pf-ti,.pf-hq,.pf-sub,.pf-hn{color:#fff;font-family:var(--pfd);font-weight:800;text-shadow:0 .025em 0 #ffe3a0,0 .05em 0 #f7b21c,0 .075em 0 #b06c00,0 .11em .02em rgba(30,8,0,.5),0 .18em .3em rgba(20,6,30,.45);pointer-events:none}
+.pf-big,.pf-ti,.pf-hq,.pf-sub,.pf-hn{color:#fff;font-family:var(--pfd);font-weight:800;pointer-events:none}
+.pf-big,.pf-ti,.pf-hq{text-shadow:0 .025em 0 #ffe3a0,0 .05em 0 #f7b21c,0 .075em 0 #b06c00,0 .11em .02em rgba(30,8,0,.5),0 .18em .3em rgba(20,6,30,.45)}
 .pf-big{left:0;right:0;text-align:center;font-size:var(--pff);line-height:.92;letter-spacing:-.02em;white-space:nowrap;transform-origin:50% 0}
 .pf-bl{display:inline-block}
 .pf-ti{left:0;right:0;text-align:center;font-size:var(--pff);line-height:.84;letter-spacing:-.03em}
@@ -4441,4 +4442,7 @@ body.pfon .pf-cp{visibility:visible;z-index:62}
 .pf-lrd{max-width:24em;padding:0 1em;font:600 max(15px,.3em)/1.3 var(--uif)}
 #tv .pf-hr1{font-weight:400}
 #tv > .pf .mav{font-size:inherit}
-body.pfon .tv-snd:not([hidden]){visibility:visible}
+body.pfon #tvSnd:not([hidden]){visibility:visible}
+.ss-seal > .ss-trow,.ss-tvsc .ss-seal > .ss-trow{grid-template-columns:minmax(0,1fr) auto}
+.ss-seal > .ss-trow > .ss-sub2,.ss-seal > .ss-trow > .ss-bar{grid-column:1 / -1}
+.ss-seal .ss-ptd{display:none}

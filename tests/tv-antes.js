@@ -22,6 +22,7 @@ const OLHO = () => {
   const H = await phone(b), C = await phone(b), T = await phone(b, {hash:'#telao', scheme:'', ctx:{viewport:{width:1280, height:720}, isMobile:false, hasTouch:false}});
   await H.ev(`(S.g.dev = true, S.g.lab = {fx:'enc', p:${N}, n:2, ds:'card'}, save(), 1)`);
   for (const p of [C, T]) await p.evaluate(OLHO);
+  for (const p of [H, C, T]) await p.ev('PF.fail = 1');   // mede o pódio do fim simples; a final em 3D parte da mesma hora nos dois (final.js, TELAO)
   const L = JSON.parse(await H.ev('JSON.stringify(LAB_SC)')), cenas = Object.keys(L).filter(m => WHICH === 'all' || m === WHICH).flatMap(m => L[m].map(x => [m, x[0]])).filter(x => !process.env.CENA || process.env.CENA.split(',').includes(x[1]));
   let run = false; const pump = (async () => { for (;;){ if (run === null) return; if (run){ const q = await H.ev(`(() => { const q = window.__q || {c:[], t:[]}; window.__q = {c:[], t:[]}; ['c', 't'].forEach(k => { const p = NET.peers.get('p' + k); if (p){ p.seen = Date.now(); p.open = true; } }); return q; })()`); await Promise.all([['c', C], ['t', T]].map(([k, p]) => q[k].length ? p.ev(`(${JSON.stringify(q[k])}.forEach(x => guestMsg(JSON.parse(x))), 1)`) : 0)); } await wait(20); } })();
   const liga = p => p.ev(`(TV.pair && (() => { const P = TV.pair; TV.pair = null; if (TVC.R) TVC.R.unsub('p/' + P.code); })(), NET.role = 'guest', NET.host = {open:true, send(){}}, NET.code = '4821', NET.rules = {rev:'together', rvl:'count'}, 1)`);
