@@ -75,12 +75,14 @@ window.LousaFinal = (() => {
       tone(1760, d, 0.13, 'sine', 330, 0, 1);
       noise(d, 0.2, 3600, 500, 0, 1);
     },
-    // as peças cruzam a tela: um sopro que enche e esvazia, com elas batendo umas nas outras
-    wipe: () => {
-      noise(WD + 0.1, 0.5, 500, 4200, 0, 1);
-      noise(WD + 0.25, 0.42, 4200, 420, WD * 0.95);
-      for (let i = 0; i < 11; i++) tone(300 + ((i * 7) % 5) * 70, 0.07, 0.09, 'triangle', 160, 0.08 + i * 0.062);
-      tone(196, 0.5, 0.2, 'triangle', 98, WD * 0.9);
+    // a revelação: um sopro que enche em a segundos, a batida no auge e o que sobra se desfaz em b; com peças, elas batem umas nas outras
+    wipe: (a, b, pc) => {
+      noise(a + 0.06, 0.55, 700, 6500, 0, 1);
+      noise(b + 0.25, 0.5, 6500, 420, a);
+      tone(150, 0.55, 0.5, 'sine', 40, a);
+      tone(330, 0.4, 0.28, 'triangle', 90, a);
+      tone(784, 0.5, 0.1, 'sawtooth', 392, a);
+      if (pc) for (let i = 0; i < 9; i++) tone(300 + ((i * 7) % 5) * 70, 0.06, 0.09, 'triangle', 160, a + 0.03 + i * 0.034);
     },
     win: () => {
       S.boom(1.2);
@@ -685,17 +687,11 @@ window.LousaFinal = (() => {
       x.fillRect(0, 0, 128, 128);
     });
   const GOLD = ['#ffb80f', '#d5deea', '#e07f3a'];
-  // a passagem do auge: quanto dura para cada lado da troca, o véu atrás das peças (posição, opacidade), e a curva do giro
-  const WD = 0.44,
-    VL = [
-      [0, 0],
-      [0.09, 0.45],
-      [0.16, 1],
-      [0.84, 1],
-      [0.91, 0.45],
-      [1, 0],
-    ],
-    GP = 1.8;
+  // a passagem do auge, em segundos antes e depois da troca: estouro = as peças explodem do meio das torres para fora; chicote = a câmera
+  // vira tão depressa que tudo risca; pecas = as peças cruzam de lado
+  const WD = { estouro: [0.2, 0.4], chicote: [0.15, 0.24], pecas: [0.2, 0.26] },
+    NB = 78, // riscos do chicote: 40 largos, que cobrem, e os outros curtos e claros, que correm por cima
+    GP = 2.7;
   /* medir e quebrar nomes: nunca no meio da palavra */
   const mcx = document.createElement('canvas').getContext('2d'),
     mw = (t, f, w = 800) => {
@@ -893,9 +889,9 @@ window.LousaFinal = (() => {
       {
         const N = q > 1 ? (this.tv ? 84 : 48) : q ? (this.tv ? 44 : 30) : this.tv ? 40 : 28,
           a = this.W / this.H,
-          h = this.rv === 'giro',
+          h = this.rv === 'pecas',
           X = h ? 1.6 : 1.12,
-          Y = h ? 1.12 : 1.6,
+          Y = 1.12,
           cl0 = Math.max(2, Math.round(Math.sqrt((N * X * a) / Y))),
           rw = Math.ceil(N / cl0),
           z = Math.sqrt((4 * X * a * Y) / (cl0 * rw)),
@@ -907,9 +903,15 @@ window.LousaFinal = (() => {
             d = 3.6 + r() * 3.6,
             u = ((c + 0.5 + (l % 2 ? 0.25 : -0.25)) / cl0) * 2 - 1,
             y = ((l + 0.5) / rw) * 2 - 1,
-            e = Math.max(0, Math.abs(h ? u : y) - 0.6);
-          return { x: X * u + ((r() - 0.5) * z * 0.5) / a + (h ? Math.sign(u) * e * r() * 1.2 : 0), y: Y * y + (r() - 0.5) * z * 0.5 + (h ? 0 : Math.sign(y) * e * r() * 1.2), d, k: 1.12 - ((d - 3.6) / 3.6) * 0.12, s: z * (1.25 + r() * 0.35) * (1 - e * 0.5), v: Math.floor(r() * V), a: (r() - 0.5) * 1.5 + 0.5, b: (r() - 0.5) * 1.6, c: (r() - 0.5) * 1.4, e: (r() - 0.5) * 3, f: (r() - 0.5) * 4 };
+            e = h ? Math.max(0, Math.abs(u) - 0.6) : 0;
+          return { x: X * u + ((r() - 0.5) * z * 0.5) / a + (h ? Math.sign(u) * e * r() * 1.2 : 0), y: Y * y + (r() - 0.5) * z * 0.5 , d, k: 1.12 - ((d - 3.6) / 3.6) * 0.12, s: z * (1.25 + r() * 0.35) * (1 - e * 0.5), v: Math.floor(r() * V), a: (r() - 0.5) * 1.5 + 0.5, b: (r() - 0.5) * 1.6, c: (r() - 0.5) * 1.4, e: (r() - 0.5) * 3, f: (r() - 0.5) * 4 };
         }).sort((a, b) => b.d - a.d);
+        const cc = [w.sky[0], w.sky[0], w.sky[1], w.sky[1], mx(w.sky[1], w.sky[2], 0.4), this.wc];
+        this.wbs = Array.from({ length: NB }, (_, i) =>
+          i < 40
+            ? { x: 0, y: ((i + 0.5) / 40) * 2 - 1, h: 0.05 * (1.4 + r() * 1.4), k: 3.5 + r() * 1.6, l: 5, c: cc[Math.floor(r() * 6)] }
+            : { x: (r() - 0.5) * 3.4, y: r() * 2 - 1, h: 0.008 + r() * r() * 0.05, k: 7 + r() * 5, l: 0.9 + r() * 1.6, c: ['#ffffff', w.sky[2], mx(w.sky[2], '#ffffff', 0.5)][i % 3] },
+        );
       }
       this.lbs = D.rows.map(r => new Label(r.nm, r.c, r.rk === 1 ? 560 : q > 1 ? 380 : 260, !q));
       if (!q) this.rays = this.el('pf-rays');
@@ -991,15 +993,14 @@ window.LousaFinal = (() => {
       });
       const Tb = Ts + (tie ? 1.35 : 0.6),
         // a corrida (Tb a Tx) só ganha força: no auge (Tx) vem a revelação, sem pausa antes, e a coroação (Tc).
-        // No auge as peças do jogo atravessam a lente e limpam a tela (wipe): a troca de cena acontece escondida atrás delas, em Tx, e
-        // quem venceu já está ali, no alto, começando a cair. corte = a câmera persegue até o fim e as peças descem; giro = a câmera roda
-        // em volta das duas, cada vez mais depressa, as peças cruzam de lado e a volta termina em torno de quem venceu
-        rv = (this.rv = (this.q && this.o.rv) || 'corte'),
+        // A câmera roda em volta das duas e tudo acelera até o último instante. No auge (Tx) uma passagem curta cobre a tela (wipe): a cena
+        // troca escondida atrás dela, e quem venceu já está ali, no alto, despencando
+        rv = (this.rv = WD[this.o.rv] ? this.o.rv : 'estouro'),
         Tx = Tb + 4.6,
         Tc = Tx;
       // da coroação até quem venceu tocar o pódio, e até a câmera abrir e os outros subirem
-      this.LD = 1.3;
-      this.OP = this.LD + 1.05;
+      this.LD = 0.85;
+      this.OP = this.LD + 0.95;
       // quando os pontos, parados desde a largada, mudam
       const Tv = Tc + this.LD;
       this.gs = gs;
@@ -1042,8 +1043,8 @@ window.LousaFinal = (() => {
       const wi = R.map((_, i) => i).filter(i => R[i].rk === 1),
         md = l => (Math.min(...l) + Math.max(...l)) / 2;
       this.wx = [md(wi.map(i => this.duel[i][0])), md(wi.filter(i => i < 3).map(i => this.pod[i].x))];
-      // o giro: uma volta e meia até as duas ficarem lado a lado de novo, sem ninguém na frente, e a velocidade com que chega à troca
-      this.gz = (this.fk === ord[0] ? 1 : -1) * 9.4248;
+      // o giro: duas voltas, até as duas ficarem lado a lado de novo, sem ninguém na frente, e a velocidade com que chega à troca
+      this.gz = (this.fk === ord[0] ? 1 : -1) * 12.566;
       this.gw = (this.gz * GP) / (Tx - Tb - 0.5);
       this.cw = tie ? (wi.length > 2 ? 9.5 : 6.8) : 4.8;
       const nr = n - 3;
@@ -1086,9 +1087,8 @@ window.LousaFinal = (() => {
         ...this.run.flatMap((q, i, a) => (i && i * 0.005 < Tx - Tb - 0.2 && Math.floor(q[1] / Math.PI) > Math.floor(a[i - 1][1] / Math.PI) ? [[Tb + i * 0.005, () => S.zip(i * 0.004)]] : [])),
         // o coração dispara junto
         ...[1, 1.75, 2.4, 2.95, 3.4, 3.8, 4.15].map(q => [Tb + q, S.beat]),
-        // as peças cruzam a tela e o vento da subida se desfaz; depois, só a queda
-        [Tx - WD, S.wipe],
-        [Tx + 0.34, () => S.fall(this.LD - 0.34)],
+        [Tx - WD[rv][0], () => S.wipe(...WD[rv], rv !== 'chicote')],
+        [Tx + 0.2, () => S.fall(this.LD - 0.2)],
         [Tc + this.LD, S.win],
         [Tc + this.LD + 0.63, S.ding],
       );
@@ -1109,30 +1109,34 @@ window.LousaFinal = (() => {
             },
           ]),
         );
-        gs.forEach(g => e.push([g.t < Ts ? g.t + 0.12 : Tc + 0.5, () => noise(0.35, 0.2, 3000, 300)]));
+        gs.forEach(g => e.push([g.t < Ts ? g.t + 0.12 : Tc + 0.34, () => noise(0.35, 0.2, 3000, 300)]));
       }
     }
-    // a passagem que limpa a tela, de -1 (as peças ainda fora) a 1 (já saíram); em 0, no auge, elas cobrem tudo
+    // a passagem que limpa a tela, de -1 (começa) a 1 (acabou); em 0, no auge, ela cobre tudo
     wipe(t) {
-      const v = (t - this.T.Tx) / WD;
+      const q = t - this.T.Tx,
+        v = q / WD[this.rv][+(q >= 0)];
       return v > -1 && v < 1 ? { v } : null;
     }
-    // uma peça da passagem: lugar na tela (-1 a 1 nos dois eixos) e giro. As de perto correm mais que as de longe
+    // uma peça da passagem: lugar na tela (-1 a 1 nos dois eixos), giro e tamanho
     wpc(q, { v }) {
-      const m = v * 2.6 * q.k,
-        h = this.rv === 'giro';
-      return [q.x + (h ? -Math.sign(this.gz) * m : 0.12 * Math.sin(q.a) * v), q.y - (h ? 0.12 * Math.sin(q.a) * v : m), q.a + v * q.e, q.b + v * q.f, q.c + v * q.e * 0.6];
+      if (this.rv === 'estouro') {
+        // nasce miúda no meio das torres, cresce até bater na lente e sai para fora, abrindo a tela a partir do centro
+        const g = v < 0 ? Math.exp(2.4 * v) : 1,
+          o = Math.max(0, v) * 3.1 * q.k,
+          a = Math.atan2(q.y, q.x + 0.001);
+        return [q.x * g + Math.cos(a) * o, q.y * g + Math.sin(a) * o, q.a + v * q.e, q.b + v * q.f, q.c + v * q.e * 0.6, v < 0 ? g : 1 + 0.5 * v];
+      }
+      return [q.x - Math.sign(this.gz) * v * 2.6 * q.k, q.y - 0.12 * Math.sin(q.a) * v, q.a + v * q.e, q.b + v * q.f, q.c + v * q.e * 0.6, 1];
     }
-    // o véu atrás delas: centro, largura e altura (em meias alturas da tela) e giro
-    wpv({ v }) {
-      const a = this.W / this.H,
-        m = v * 2.6;
-      return this.rv === 'giro' ? [-Math.sign(this.gz) * m, 0, 2.6, 3.2 * a, Math.PI / 2] : [0, -m, 2.6 * a, 3.2, 0];
+    // um risco do chicote: onde está o meio dele, em meias larguras da tela (as pontas são finas)
+    wbx(b, { v }) {
+      return b.x - Math.sign(this.gz) * v * b.k * 1.05;
     }
-    // velocidade da corrida (0 a 1): arranca e ganha força até o auge
+    // velocidade da corrida (0 a 1): arranca e ganha força até o último instante, cada vez mais (curva que se acalma no fim tira a tensão)
     vel(t) {
       const { Tb, Tx } = this.T;
-      return sg(t, Tb, 0.9, E.ss) * lp(0.45, 1, sg(t, Tb + 0.5, Tx - Tb - 0.5, E.s)) * (1 - sg(t, Tx, 0.5, E.s));
+      return sg(t, Tb, 0.9, E.ss) * lp(0.4, 1, sg(t, Tb + 0.3, Tx - Tb - 0.3) ** 2.4) * (1 - sg(t, Tx, 0.5, E.s));
     }
     at(t, j) {
       const v = cl((t - this.T.Tb) / 0.005, 0, this.run.length - 1.001),
@@ -1149,7 +1153,7 @@ window.LousaFinal = (() => {
     }
     // o giro no ar de quem venceu: de frente no alto, para a mesa ver quem é, e girando na queda
     spin(t) {
-      return 12.566 * sg(t, this.T.Tc + this.LD * 0.35, this.LD * 0.65 + 0.12, E.s);
+      return 6.2832 * sg(t, this.T.Tc + this.LD * 0.35, this.LD * 0.65 + 0.12, E.s);
     }
     F(t) {
       const { gs, T } = this;
@@ -1222,7 +1226,8 @@ window.LousaFinal = (() => {
         hit(0.42, 0.05);
         hit(0.74, 0.12);
         this.gs.slice(0, T.nd).forEach(g => hit(g.t, 0.05));
-        hit(T.Tc + this.LD, 0.28);
+        hit(T.Tx, 0.16);
+        hit(T.Tc + this.LD, 0.3);
       }
       R.forEach((r, i) => {
         const g = this.gr[i],
@@ -1272,7 +1277,7 @@ window.LousaFinal = (() => {
             const q = u - this.LD;
             const y = sg(u, 0, this.LD);
             // aparece no ponto mais alto, quase parado, e cai cada vez mais depressa
-            o.ty = 7 * (1 - ((y - 0.22) / 0.78) ** 2);
+            o.ty = 6 * (1 - ((y - 0.12) / 0.88) ** 2);
             o.ry = this.spin(t);
             if (q > 0) o.sy = 1 - 0.28 * Math.exp(-q * 8) * Math.cos(q * 22);
             if (q > 1.2) o.ty += Math.max(0, Math.sin(u * 4.2 + i)) * 0.1;
@@ -1335,6 +1340,7 @@ window.LousaFinal = (() => {
           // (sem 3D as peças são figuras de frente: a câmera desce menos, senão a ficha tampa o nome)
           // a perseguição: as torres disparam e a câmera fica para trás, no pé delas, olhando para cima. Ela corre atrás, cada vez mais perto,
           // e tomba para o lado de quem está na frente, cada vez mais
+          let tr = this.vel(t) ** 2 * (this.q ? 1 : 0.4);
           const v = t - T.Tb,
             k = this.vel(t),
             g = sg(v, 0, 1.15, E.ss),
@@ -1345,7 +1351,6 @@ window.LousaFinal = (() => {
             by = tp + f.dy,
             a = lp(by + Math.sin(f.el) * f.d, tp - lp(8.2, 3.7, cp) * (this.q ? 1 : 0.12), g),
             fl = F - 1.4,
-            tr = k * k * (this.q ? 1 : 0.4),
             mix = (o, w) => Object.keys(o).forEach(j => (c[j] = lp(c[j], o[j], w)));
           Object.assign(c, {
             lx: f.x + sw * 0.3 * g,
@@ -1356,16 +1361,17 @@ window.LousaFinal = (() => {
             fov: lp(42, tv ? 64 : 74, g) + 14 * k * k * g,
             roll: g * lp(0.2, 0.4, cp) * Math.sin(this.ph(t) - 0.35),
           });
-          if (this.rv === 'giro') {
-            // roda em volta das duas, só acelerando, e chega à troca com elas lado a lado
+          if (this.q) {
+            // roda em volta das duas, cada vez mais depressa, chega mais perto e abre a lente: nada se acalma antes da troca
             const x = sg(t, T.Tb + 0.5, T.Tx - T.Tb - 0.5),
               az = this.gz * x ** GP,
-              d = lp(tv ? 9 : 8, tv ? 6.4 : 5.8, x),
+              d = lp(tv ? 9 : 8, Math.max(...T.fin.map(i => Math.abs(this.duel[i][0]))) + (tv ? 3.4 : 3.75), x * x),
               w = sg(v, 0.5, 1.6, E.ss);
             s.az = az;
             s.aw = w;
-            mix({ lx: f.x, ly: tp + 0.3, x: f.x + Math.sin(az) * d, y: tp + 0.3 - 2.4 * (1 - sg(x, 0.3, 0.7, E.s)), z: f.z + Math.cos(az) * d, fov: lp(62, 48, sg(x, 0.5, 0.5, E.s)), roll: -Math.sign(this.gz) * 0.24 * x * x }, w);
+            mix({ lx: f.x, ly: tp + 0.3, x: f.x + Math.sin(az) * d, y: tp + 0.3 - lp(2.4, 1.5, x * x), z: f.z + Math.cos(az) * d, fov: lp(58, tv ? 74 : 80, x ** 3), roll: -Math.sign(this.gz) * 0.42 * x ** 3 }, w);
           }
+          tr *= 1 + 1.2 * k ** 6;
           c.x += tr * 0.035 * (Math.sin(t * 27) + Math.sin(t * 39 + 2));
           c.y += tr * 0.035 * (Math.sin(t * 31 + 1) + Math.sin(t * 43));
           c.roll += tr * 0.008 * Math.sin(t * 23);
@@ -1376,16 +1382,25 @@ window.LousaFinal = (() => {
           h = this.pod[0].h,
           nr = n - 3,
           D0 = (tv ? 12.6 : (n === 2 ? 12 : 13.6) * (this.H < 600 ? 1.08 : 1)) * lp(1, 1.32, pn),
-          ds = lp(this.cw * lp(0.84, 1, sg(u, 0, this.LD, E.s)), D0, q),
+          // a lente começa colada em quem venceu e recua de uma vez
+          ds = lp(this.cw * (1 - 0.42 * Math.exp(-u * 8)), D0, q),
           // no giro a volta continua do outro lado da troca, na mesma velocidade, e se acalma de frente para quem venceu
-          gd = 1.75,
-          az = this.rv === 'giro' ? ((-this.gw * gd) / 3) * (1 - sg(u, 0, gd)) ** 3 : 0,
+          gd = 1.1,
+          az = this.q ? ((-this.gw * gd) / 3) * (1 - sg(u, 0, gd)) ** 3 : 0,
           th = az + Math.sin(u * 0.5) * 0.07 * q,
           ee = lp(-0.12, 0.13, q),
           ly = L[0].ty * (1 - q) * +(u < this.LD) + lp(h + 0.12 + 0.5, tv ? 2.75 : lp(this.H < 600 ? 2.7 : 2.55, 2.35, pn), q),
           lx = this.wx[1] * (1 - q);
         s.az = az;
-        c = { lx, ly, lz: 0, x: lx + Math.sin(th) * ds, y: ly + Math.sin(ee) * ds + 0.2 * q, z: Math.cos(th) * ds, fov: 42, off: pn * this.H * 0.19, roll: this.rv === 'giro' ? -Math.sign(this.gz) * 0.24 * (1 - sg(u, 0, this.LD, E.s)) : 0 };
+        c = { lx, ly, lz: 0, x: lx + Math.sin(th) * ds, y: ly + Math.sin(ee) * ds + 0.2 * q, z: Math.cos(th) * ds, fov: 42, off: pn * this.H * 0.19, roll: this.q ? -Math.sign(this.gz) * 0.42 * (1 - sg(u, 0, this.LD, E.o)) : 0 };
+        // no chicote quem venceu chega de lado e a câmera freia em cima
+        if (this.rv === 'chicote') {
+          const o = Math.sign(this.gz) * 0.45 * Math.exp(-u * 9) * Math.cos(u * 11);
+          c.x += Math.cos(az) * o;
+          c.lx += Math.cos(az) * o;
+          c.z -= Math.sin(az) * o;
+          c.lz -= Math.sin(az) * o;
+        }
       }
       c.x += Math.sin(t * 71) * s.shake;
       c.y += Math.sin(t * 83 + 1) * s.shake;
@@ -1427,7 +1442,7 @@ window.LousaFinal = (() => {
       // baile: cada ficha entra de máscara; ela cai quando o lugar da pessoa é revelado
       s.mk = w.mask
         ? L.map((o, i) => {
-            const tf = o.lead ? T.Tc + (R[i].rk === 1 ? 0.5 : this.OP + 0.9) : this.gr[i].t + 0.12,
+            const tf = o.lead ? T.Tc + (R[i].rk === 1 ? 0.34 : this.OP + 0.9) : this.gr[i].t + 0.12,
               q = t - tf,
               a = sg(t, 0.12 + (i % 8) * 0.05, 0.4, E.b);
             o.msk = a > 0.4 && q <= 0;
@@ -1469,7 +1484,7 @@ window.LousaFinal = (() => {
         c = 0,
         S = o.ps;
       // vista de lado, a peça que nasce embaixo da placa cresce ali, sem atravessá-la
-      if (rn && sl < 0 && this.rv === 'giro') {
+      if (rn && sl < 0 && this.q) {
         S *= sl + 1;
         Y = o.h - BH - (sl + 1) * 0.5 * w.h;
       }
@@ -1509,7 +1524,7 @@ window.LousaFinal = (() => {
       const up = this.up(t),
         g = (((p.y * 26 - s.F * 0.25 - up * 0.8) % 26) + 26) % 26,
         e = up ? Math.min(1, g / 3, (26 - g) / 4) : 1;
-      const w = this.rv === 'giro' ? sg(t, this.T.Tb, 1, E.s) : 0,
+      const w = this.q ? sg(t, this.T.Tb, 1, E.s) : 0,
         q = 9.5 + p.y * 4;
       return [lp(p.x + s.c.lx, Math.sin(p.a * 7) * q, w), s.F + up - 11 + g, lp(p.z + s.c.lz - 2, Math.cos(p.a * 7) * q, w), a, b, p.s * 0.75 * e];
     }
@@ -1880,15 +1895,33 @@ window.LousaFinal = (() => {
           g.setAttribute('aCell', new TR.InstancedBufferAttribute(new Float32Array(W.flatMap(q => [q.v % AX, Math.ceil(w.pc.length / AX) - 1 - Math.floor(q.v / AX)])), 2));
           this.wly = [I(g, this.lay[0][0].material, W)];
         }
-        // atrás das peças, um véu da cor do céu, de beirada macia: nenhuma fresta mostra a troca
-        const v = cv0(4, 256, x => {
-          const g = x.createLinearGradient(0, 0, 0, 256);
-          VL.forEach(([a, b]) => g.addColorStop(a, `rgba(255,255,255,${b})`));
-          x.fillStyle = g;
-          x.fillRect(0, 0, 4, 256);
-        });
-        this.wvl = new TR.Mesh(new TR.PlaneGeometry(1, 1), new TR.MeshBasicMaterial({ map: tex(v), color: this.wc, transparent: true, depthWrite: false }));
+        // atrás das peças, um véu: nenhuma fresta mostra a troca. No estouro ele é a luz da explosão, que abre a partir do centro
+        this.wvl = new TR.Mesh(
+          new TR.PlaneGeometry(2, 2),
+          new TR.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            uniforms: { c: { value: new TR.Color(this.wc) }, h: { value: new TR.Color(w.sky[2]) }, e: { value: new TR.Color(w.sky[1]) }, v: { value: 0 }, k: { value: { estouro: 0, chicote: 1, pecas: 2 }[this.rv] }, d: { value: -Math.sign(this.gz) }, a: { value: this.W / this.H } },
+            vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=vec4(p,.999,1.);}',
+            fragmentShader:
+              'varying vec2 p;uniform vec3 c,h,e;uniform float v,k,d,a;void main(){float o;vec3 z=c;if(k<.5){float r=length(p*vec2(a,1.))/length(vec2(a,1.));o=v<0.?1.-smoothstep(0.,.35,r-(v+1.)*(v+1.)*1.36+.35):smoothstep(v*1.4-.3,v*1.4,r);z=mix(mix(vec3(1.,.95,.8),h,smoothstep(0.,.45,r)),e,smoothstep(.35,1.,r));}else if(k<1.5)o=1.-smoothstep(.1,.6,abs(v));else o=1.-smoothstep(1.08,1.5,abs(p.x-d*v*2.6));gl_FragColor=vec4(z,o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+          }),
+        );
+        this.wvl.frustumCulled = false;
+        this.wvl.renderOrder = -1;
         z.add(this.wvl);
+        if (this.rv === 'chicote') {
+          const x = cv0(128, 1, x => {
+            const g = x.createLinearGradient(0, 0, 128, 0);
+            [0, 0.2, 0.8, 1].forEach((a, i) => g.addColorStop(a, `rgba(255,255,255,${i % 3 ? 1 : 0})`));
+            x.fillStyle = g;
+            x.fillRect(0, 0, 128, 1);
+          });
+          this.wbm = new TR.InstancedMesh(new TR.PlaneGeometry(1, 1), new TR.MeshBasicMaterial({ map: tex(x), transparent: true, depthWrite: false, depthTest: false }), NB);
+          this.wbm.frustumCulled = false;
+          this.wbs.forEach((b, i) => this.wbm.setColorAt(i, new TR.Color(b.c)));
+          z.add(this.wbm);
+        } else this.wbm = null;
       }
       this.M = new TR.Matrix4();
       this.Q = new TR.Quaternion();
@@ -2090,17 +2123,21 @@ window.LousaFinal = (() => {
       if (s.wp) {
         const h = Math.tan((21 * Math.PI) / 180),
           a = this.W / this.H;
+        if (this.wbm) {
+          this.wbs.forEach((b, i) => this.wbm.setMatrixAt(i, mk(this.wbx(b, s.wp) * h * a * 5, b.y * h * 5, -5, 0, 0, 0, [b.l * h * a * 5, b.h * h * 5, 1])));
+          this.wbm.instanceMatrix.needsUpdate = true;
+        }
         this.wly.forEach(l => {
-          l.userData.l.forEach((q, i) => {
-            const [x, y, rx, ry, rz] = this.wpc(q, s.wp);
-            l.setMatrixAt(i, mk(x * h * a * q.d, y * h * q.d, -q.d, rx, ry, rz, q.s * h * q.d));
-          });
-          l.instanceMatrix.needsUpdate = true;
+          l.visible = !this.wbm;
+          if (!this.wbm) {
+            l.userData.l.forEach((q, i) => {
+              const [x, y, rx, ry, rz, k] = this.wpc(q, s.wp);
+              l.setMatrixAt(i, mk(x * h * a * q.d, y * h * q.d, -q.d, rx, ry, rz, q.s * h * q.d * k));
+            });
+            l.instanceMatrix.needsUpdate = true;
+          }
         });
-        const [vx, vy, vw, vh, vr] = this.wpv(s.wp);
-        this.wvl.position.set(vx * h * a * 9, vy * h * 9, -9);
-        this.wvl.rotation.z = vr;
-        this.wvl.scale.set(vw * h * 9, vh * h * 9, 1);
+        this.wvl.material.uniforms.v.value = s.wp.v;
         this.R.autoClear = false;
         this.R.clearDepth();
         this.R.render(this.wsc, this.wcm);
@@ -2251,22 +2288,41 @@ window.LousaFinal = (() => {
       if (s.wp) {
         const W = this.W / 2,
           H = this.H / 2,
-          v = this.wpv(s.wp),
-          y = H - (v[1] + v[3] / 2) * H,
-          g = x.createLinearGradient(0, y, 0, y + v[3] * H);
-        VL.forEach(([a, b]) => g.addColorStop(a, this.wc.replace('rgb', 'rgba').replace(')', `,${b})`)));
-        x.fillStyle = g;
-        x.fillRect(0, y, this.W, v[3] * H);
-        for (const q of this.wps) {
-          const [a, b, , , c] = this.wpc(q, s.wp),
-            m = this.s2[q.v],
-            d = q.s * H;
-          x.save();
-          x.translate(W + a * W, H - b * H);
-          x.rotate(c);
-          x.drawImage(m, -d / 2, (-d / 2) * (m.height / m.width), d, (d * m.height) / m.width);
-          x.restore();
+          { v } = s.wp,
+          cor = (c, a) => c.replace('rgb', 'rgba').replace(')', `,${a})`),
+          D = Math.hypot(W, H),
+          dr = -Math.sign(this.gz);
+        let g;
+        if (this.rv === 'estouro') {
+          const R = v < 0 ? (v + 1) ** 2 * 1.36 : 0;
+          g = x.createRadialGradient(W, H, v < 0 ? Math.max(0, R - 0.35) * D : Math.max(0, v * 1.4 - 0.3) * D, W, H, Math.max(0.01, v < 0 ? R : Math.max(0.3, v * 1.4)) * D);
+          g.addColorStop(0, v < 0 ? cor(this.wc, 1) : cor(this.wc, sg(-v * 1.4, -0.3, 0.3)));
+          g.addColorStop(1, cor(this.wc, +(v >= 0)));
+        } else if (this.rv === 'chicote') g = cor(this.wc, 1 - sg(Math.abs(v), 0.1, 0.5));
+        else {
+          const X = W + dr * v * 2.6 * W;
+          g = x.createLinearGradient(X - 1.5 * W, 0, X + 1.5 * W, 0);
+          [0, 0.14, 0.86, 1].forEach((a, i) => g.addColorStop(a, cor(this.wc, i % 3 ? 1 : 0)));
         }
+        x.fillStyle = g;
+        x.fillRect(0, 0, this.W, this.H);
+        if (this.rv === 'chicote')
+          this.wbs.forEach(b => {
+            const X = W + this.wbx(b, s.wp) * W;
+            x.fillStyle = b.c;
+            x.fillRect(X - b.l * 0.4 * W, H - (b.y + b.h / 2) * H, b.l * 0.8 * W, b.h * H);
+          });
+        else
+          for (const q of this.wps) {
+            const [a, b, , , c, k] = this.wpc(q, s.wp),
+              m = this.s2[q.v],
+              d = q.s * H * k;
+            x.save();
+            x.translate(W + a * W, H - b * H);
+            x.rotate(c);
+            x.drawImage(m, -d / 2, (-d / 2) * (m.height / m.width), d, (d * m.height) / m.width);
+            x.restore();
+          }
       }
     }
     /* ---------- da tela da última rodada para o show ---------- */
