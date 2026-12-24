@@ -24,8 +24,9 @@ const left = (p) => p.ev(`TM.run ? Math.round(tmLeft()/1000) : -999`);
       say(`[host-sleep ${s}s] antes: restante host/convidado`, `${await left(H)} / ${await left(Gp)}`);
       P.cut(); await sleep(H, s * 1000); await H.waitForTimeout(150);
       say(`[host-sleep ${s}s] logo ao voltar: fase / restante`, `${await H.ev('G.phase')} / ${await left(H)}`);
-      P.up(); await H.waitForTimeout(1500);
-      say(`[host-sleep ${s}s] 1,5 s depois: fase`, await H.ev('G.phase'));
+      P.up(); await H.waitForTimeout(4000);
+      const f = await H.ev('G.phase'), ok = s < 29 ? f === 'play' : f !== 'play';   // ouvido o convidado, o prazo vencido roda
+      say(`[host-sleep ${s}s] 4 s depois: fase`, f + (ok ? '' : ' FALHOU')); if (!ok) process.exitCode = 1;
       await b.contexts().at(-1).close(); await H.context().close();
     }
   }
