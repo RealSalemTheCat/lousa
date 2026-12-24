@@ -14671,7 +14671,7 @@ function gameClick(t){
    - G.at é a hora (do anfitrião) em que a fase começou e G.til a hora em que ela acaba sozinha. As telas são contas de G.at
      (ImStage), então celular e Telão andam juntos e quem chega no meio vai direto para o ponto certo.
    - Um palco só (class ImStage) desenha tudo, no celular e no Telão: as pessoas são os mesmos elementos do começo ao fim. */
-const IM_DEF = {rounds:5, imps:0, maxr:0, dec:'table', cl:'say', ctime:0, vtime:60, last:'voice', ltime:20, cat:true, know:false, swap:true, src:['app'], diff:[1, 2], tipo:['s', 'c'], cats:[], wd:[45, 55, 0], wt:[80, 20, 0], cw:{}, norep:true, bagN:2, bagOld:0};
+const IM_DEF = {rounds:5, imps:0, maxr:0, dec:'table', cl:'say', clo:false, ctime:0, vtime:60, last:'voice', ltime:20, cat:true, know:false, swap:true, src:['app'], diff:[1, 2], tipo:['s', 'c'], cats:[], wd:[45, 55, 0], wt:[80, 20, 0], cw:{}, norep:true, bagN:2, bagOld:0};
 const IM_ST = {rounds:[1, 1, 20, 'rodadas'], imps:[1, 0, 5, ''], maxr:[1, 0, 6, ''], ctime:[5, 0, 120, 's'], vtime:[15, 0, 300, 's'], ltime:[5, 10, 90, 's'], bagN:[1, 1, 10, ''], bagOld:[1, 0, 50, '']};   // [passo, mínimo, máximo, unidade]
 const IM_SEG = {imcl:['cl', ['say', 'note', 'write']], imdec:['dec', ['table', 'fixed']], imlast:['last', ['voice', 'type', 'no']]};
 const IM_LIVE = /^(intro|card|clue|write|read|decide|vote|reveal|last|score)$/;
@@ -14881,7 +14881,7 @@ function imAct(from, a, host){
   if (p === 'end'){ if (host && t === 'again'){ Object.assign(G, {phase:'setup', bag:null, bagOk:null, bagShut:0, round:0, totals:{}, gain:null, rv:null, imps:null, word:'', spin:0, plog:[], stats:{}, gid: uid().slice(0, 6)}); IMD = IMR = null; gPush(); } return; }
   if (t === 'seen'){ if (p === 'card' && inn && a.d === G.spin && !G.seen.includes(from)){ G.seen.push(from); gPush(); imCheck(); } return; }
   if (t === 'rq'){ if (p !== 'card' || !c.swap || !inn || a.d !== G.spin || IMD.rq.includes(from)) return; IMD.rq.push(from); G.rq = IMD.rq.length; imKeep(); if (G.rq >= imNeed()) imDeal(1); else gPush(); return; }
-  if (t === 'clue'){ if (p === 'clue' && a.i === G.ci && a.s === G.step && !G.til && !G.sh && (host || G.order[G.ci] === from)){ const x = c.cl === 'note' && imClueTx(a.x); if (x) imShow(x); else imClue(1); } return; }
+  if (t === 'clue'){ if (p === 'clue' && a.i === G.ci && a.s === G.step && !G.til && !G.sh && (host || G.order[G.ci] === from)){ const x = c.cl === 'note' && imClueTx(a.x); if (x) imShow(x); else if (host || c.cl !== 'note' || c.clo) imClue(1); } return; }
   if (t === 'cl'){ const x = imClueTx(a.x); if (p === 'write' && inn && a.s === G.step && !G.til && x){ (IMD.cl || (IMD.cl = {}))[from] = x; imKeep(); if (!G.voted.includes(from)) G.voted.push(from); gPush(); imCheck(); } return; }
   if (t === 'dec'){ if (p !== 'decide' || G.dw != null || !inn || a.s !== G.step || (a.v !== 0 && a.v !== 1)) return; G.dec[from] = a.v; imCheck(); gPush(); return; }
   if (t === 'vote'){ if (p !== 'vote' || !inn || a.d !== G.spin || a.r !== G.ri || G.voted.includes(from) || a.v === from || !G.pl.includes(a.v) || G.tie.length && !G.tie.includes(a.v)) return; IMD.votes[from] = a.v; G.voted.push(from); imKeep(); gPush(); imCheck(); return; }
@@ -14905,7 +14905,7 @@ const nmMsgTxt = x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().sli
 function imCfgOk(k, v){
   if (IM_ST[k]) return isFinite(v) ? Math.max(IM_ST[k][1], Math.min(IM_ST[k][2], Math.round(+v))) : undefined;
   if (k === 'dec' || k === 'last' || k === 'cl') return IM_SEG['im' + k][1].includes(v) ? v : undefined;
-  if (k === 'cat' || k === 'know' || k === 'swap' || k === 'norep') return !!v;
+  if (k === 'cat' || k === 'know' || k === 'swap' || k === 'norep' || k === 'clo') return !!v;
   if (k === 'src'){ const L = Array.isArray(v) ? ['app', 'dic', 'bag'].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
   if (k === 'tipo'){ const L = Array.isArray(v) ? MIX.t.k.filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
   if (k === 'wd' || k === 'wt') return mixOk(v) ? v.slice() : undefined;
@@ -15033,15 +15033,16 @@ const IM_EO = 'cubic-bezier(.2,.8,.3,1)', IM_SPRING = window.CSS && CSS.supports
 const imEl = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; }, imPop = u => 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
 const im$ = (s, r) => r.querySelector(s), im$$ = (s, r) => [...r.querySelectorAll(s)];
 const IM_X = '<svg class="im-xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', IM_CTI = '<svg class="im-hbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
-const IM_TL = 'Dicas da rodada', IM_TLI = '<svg class="im-tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4v16"/><circle cx="6" cy="7" r="2.4" fill="currentColor"/><circle cx="6" cy="17" r="2.4" fill="currentColor"/><path d="M12 7h8M12 17h6"/></svg>';
+const IM_TL = 'Dicas da rodada', IM_UP = '<svg class="im-lbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
 const imWr = () => !!G && G.cfg.cl !== 'say', imCl2 = id => (G.cl || []).filter(c => c[1] === id);
 /* linha do tempo das dicas: por volta (na ordem em que saíram) ou por pessoa */
+const imAv = (id, d) => { const p = IMS && IMS.P[id], i = p && im$('.im-i', p.e); return `<i class="im-tla" style="width:${d}px;height:${d}px;background:${avCol(gCard(id))}"><span class="im-tlk" style="transform:scale(${d / 36})">${i ? i.outerHTML.replace('im-i', 'im-tli') : ''}</span></i>`; };
 function imTlHTML(){
-  const L = (G.cl || []).filter(c => !(IMS && IMS.fly1 === c[0] + c[1])), av = id => `<i class="im-tla" style="background:${avCol(gCard(id))}">${im$('.im-i', (IMS.P[id] || {e: document.createElement('i')}).e) ? im$('.im-i', IMS.P[id].e).outerHTML.replace('im-i', 'im-tli') : ''}</i>`, ST = [...new Set(L.map(c => c[0]))].sort((a, b) => b - a);
-  if (MV.imTlV === 'who') return G.order.filter(id => L.some(c => c[1] === id)).map(id => `<div class="im-tlp">${av(id)}<div class="im-tlc"><small class="im-tln">${esc(gName(id))}</small>${L.filter(c => c[1] === id).map(c => `<span class="im-tlw"><em class="im-tlv">${c[0]}ª</em>${esc(c[2])}</span>`).join('')}</div></div>`).join('');
-  return ST.map(s => `<div class="im-tls"><b class="im-tlt">Volta ${s}</b>${L.filter(c => c[0] === s).map(c => `<div class="im-tlr">${av(c[1])}<div class="im-tlc"><small class="im-tln">${esc(gName(c[1]))}</small><span class="im-tlw">${esc(c[2])}</span></div></div>`).join('')}</div>`).join('');
+  const L = (G.cl || []).filter(c => !(IMS && IMS.fly1 === c[0] + c[1])).reverse(), ST = [...new Set(L.map(c => c[0]))];
+  if (MV.imTlV === 'who') return G.order.filter(id => L.some(c => c[1] === id)).map(id => `<div class="im-tlp">${imAv(id, 36)}<div class="im-tlc"><small class="im-tln">${esc(gName(id))}</small>${L.filter(c => c[1] === id).map((c, i) => `<span class="im-tlw${i ? ' im-tlo' : ''}">${esc(c[2])}</span>`).join('')}</div></div>`).join('');
+  return ST.map(s => `<div class="im-tls"><b class="im-tlt">Volta ${s}</b>${L.filter(c => c[0] === s).map(c => `<div class="im-tlr">${imAv(c[1], 36)}<div class="im-tlc"><small class="im-tln">${esc(gName(c[1]))}</small><span class="im-tlw">${esc(c[2])}</span></div></div>`).join('')}</div>`).join('');
 }
-function imTl(){ const s = IMS; s.tlK = ''; s.sheet(IM_TL, `${seg('imtl', [['lap', 'Por volta'], ['who', 'Por pessoa']], MV.imTlV || (MV.imTlV = 'lap'))}<div class="im-tlb"></div>`); s.tlSync(); }
+function imTl(){ const s = IMS; s.tlK = ''; if (G.phase === 'vote' || G.phase === 'decide') MV.imTlV = 'who'; s.sheet(IM_TL, `${seg('imtl', [['lap', 'Mais novas'], ['who', 'Por pessoa']], MV.imTlV || (MV.imTlV = 'lap'))}<div class="im-tlb"></div>`); s.tlSync(); }
 const imBt = (t, a, p, x = '') => `<button class="nbtn press im-bt ${p ? 'pri im-pri' : ''}" data-im="${a}" ${x}>${t}</button>`;
 /* o veredito usa a receita do Vale / Não vale dos outros jogos */
 const imVb = (t, a, i) => imBt(`<span class="im-vbt">${ico(i, 2)}${t}</span>`, a);
@@ -15059,12 +15060,12 @@ class ImStage {
     const e = this.e = imEl('im' + (tv ? ' im-ontv' : '') + (this.land ? ' im-land' : '') + (this.light ? ' im-lt' : '') + (this.idle ? ' im-still' : ''), `${IM_CLIP}<div class="im-bg im-b0"></div><div class="im-bg im-b4"></div><div class="im-bg im-b1"></div><div class="im-bg im-b2"></div><div class="im-bg im-b3"></div><canvas class="im-cv"></canvas><div class="im-gl"></div>
       <div class="im-ha"><svg class="im-hv" viewBox="-80 -80 160 160">${Array.from({length:24}, (_, j) => `<path transform="rotate(${j * 15}) translate(0 -${j % 2 ? 66 : 68})" d="${j % 2 ? 'M0-3.4L2.2 0L0 3.4L-2.2 0Z' : 'M0-6L3.8 0L0 6L-3.8 0Z'}" fill="${j % 2 ? '#ff7dbd' : '#ffc46b'}"/>`).join('')}</svg></div>
       <div class="im-ui"></div><div class="im-cp"><div class="im-ly"></div></div><canvas class="im-dk"></canvas><div class="im-u2"></div><div class="im-fo"></div>
-      ${tv ? '' : `<div class="im-hd"><div class="im-tt"><b class="im-t1"></b><small class="im-t2"></small></div><div class="im-dp"></div><button class="im-tb press" data-im="tl" aria-label="Ver as dicas">${IM_TLI}<span class="im-tbn"></span></button><button class="im-mn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`}
+      ${tv ? '' : `<div class="im-hd"><div class="im-tt"><b class="im-t1"></b><small class="im-t2"></small></div><div class="im-dp"></div><button class="im-mn press" data-m="min" aria-label="Minimizar">${svg('<path d="M6 9l6 6 6-6"/>', 2)}</button></div>`}
       <div class="im-ck off">${tv ? '<div class="tp-tv" data-tps></div>' : `<div class="tp-sl" id="tpT" data-tps></div>`}<i class="im-dm im-dma"></i><i class="im-dm im-dmb"></i></div>
-      ${tv ? '' : '<div class="im-ft"></div><div class="im-hf" data-im="shut"></div><div class="im-hs"></div>'}`);
-    e._n = ++IM_NO; e._u = u; e.style.cssText = `width:${W}px;height:${H}px;transform:${u === 1 ? 'none' : `scale(${u})`};--h1:${this.land ? 20 : low ? 20 : 24}px;--h2:13.5px;--b1:${tv ? 34 : this.land ? 18 : low ? 19 : 22}px;--b2:${tv ? 20 : 14}px;--b3:${tv ? 46 : 30}px;--ns:${tv ? 18 : 13}px`;
+      ${tv ? '' : '<div class="im-ft"></div><button class="im-lb press" data-im="tl"><span class="im-lbg"></span><span class="im-lbc"></span><span class="im-lbn"></span></button><div class="im-hf" data-im="shut"></div><div class="im-hs"></div>'}`);
+    e._n = ++IM_NO; e._u = u; e.style.cssText = `width:${W}px;height:${H}px;transform:${u === 1 ? 'none' : `scale(${u})`};--h1:${this.land ? 20 : low ? 20 : 24}px;--h2:13.5px;--b1:${tv ? 34 : this.land ? 18 : low ? 19 : 22}px;--b2:${tv ? 20 : 14}px;--b3:${tv ? 46 : 30}px;--ns:${tv ? 18 : 13}px;--im-bt:${this.bot}px`;
     if (!tv){ im$('.im-hd', e).style.cssText = this.land ? 'padding:9px 10px 0 16px' : `padding:${low ? 12 : 17}px 12px 0 16px`; im$('.im-ft', e).style.cssText = this.land ? 'right:0;top:0;bottom:0;width:174px;flex-direction:column;justify-content:center;padding:14px' : `left:0;right:0;bottom:0;height:${this.bot}px;padding:0 14px`; if (this.land) im$('.im-hd', e).style.right = '174px'; }
-    this.ui = im$('.im-ui', e); this.ly = im$('.im-ly', e); this.cp = im$('.im-cp', e); this.gl = im$('.im-gl', e); this.ha = im$('.im-ha', e); this.u2 = im$('.im-u2', e); this.ck = im$('.im-ck', e); this.room = new ImRoom(this, im$('.im-cv', e)); this.dark = new ImDark(this, im$('.im-dk', e));
+    this.A0 = this.A; this.ui = im$('.im-ui', e); this.ly = im$('.im-ly', e); this.cp = im$('.im-cp', e); this.gl = im$('.im-gl', e); this.ha = im$('.im-ha', e); this.u2 = im$('.im-u2', e); this.ck = im$('.im-ck', e); this.room = new ImRoom(this, im$('.im-cv', e)); this.dark = new ImDark(this, im$('.im-dk', e));
     if (!tv){ this.cd = this.mkCard(); e.append(this.cd); this.card(0); this.hold(); this.drag(); }
     if (tv) host.insertBefore(e, tp); else host.replaceChildren(e);
     this.f = n => this.frame(n); this.raf = 0; if (this.idle) this.room.draw(.03); this.wake();
@@ -15158,43 +15159,63 @@ class ImStage {
   }
   /* lugares fixos: metade de cada lado, ou em cima e embaixo na tela em pé. O meio (fr) é só de quem está na luz */
   seats(ids, o = {}){
-    if (this.tv && imWr() && /^(clue|write|vote)$/.test(G.phase)){ this.board(1, o); return; }
     const A = this.A, T = this.tv, n = ids.length, h = Math.ceil(n / 2), a = ids.slice(0, h), b = ids.slice(h);
-    if (this.wide){ const w = A.w * (T ? .32 : .27), q = {...o, k: h, all: ids}; this.grid(a, {x: A.x, y: A.y, w, h: A.h}, T ? 84 : 46, T, q); this.grid(b, {x: A.x + A.w - w, y: A.y, w, h: A.h}, T ? 84 : 46, T, q); this.fr = {x: A.x + w, y: A.y, w: A.w - w * 2, h: A.h}; }
+    if (this.wide){ const w = A.w * (this.hb ? .24 : T ? .32 : .27), q = {...o, k: h, all: ids}; this.grid(a, {x: A.x, y: A.y, w, h: A.h}, T ? 84 : 46, T, q); this.grid(b, {x: A.x + A.w - w, y: A.y, w, h: A.h}, T ? 84 : 46, T, q); this.fr = {x: A.x + w, y: A.y, w: A.w - w * 2, h: A.h}; }
     else { const bh = Math.min(A.h * .23, T ? 240 : h > 5 ? 122 : h > 4 ? 70 : 74), z = T ? 84 : 54; this.grid(a, {x: A.x, y: A.y, w: A.w, h: bh}, z, T, o); this.grid(b, {x: A.x, y: A.y + A.h - bh, w: A.w, h: bh}, z, T, o); this.fr = {x: A.x, y: A.y + bh, w: A.w, h: A.h - bh * 2}; }
     const f = this.fr; this.C = [f.x + f.w / 2, f.y + f.h / 2];
   }
-  /* quadro das dicas: cada pessoa ganha uma linha com tudo o que já escreveu, a mais nova em destaque. No Telão ele divide a cena
-     com quem está na vez (lado direito, ou embaixo com a tela em pé); full = a cena inteira, para ler todas juntas */
+  /* com dicas escritas, a cena divide a tela com o histórico: no Telão ele fica ao lado (embaixo, com a tela em pé); no celular é a aba no rodapé */
+  lay(){
+    const p = G.phase, A = this.A0, W = this.wide, n = (G.cl || []).length, on = imWr() && (n || p === 'clue') && /^(clue|write|decide|vote)$/.test(p); this.A = A; this.hb = null; this.bar = !this.tv && !this.land && on;
+    if (this.bar) this.A = {...A, h: A.h - 58}; else if (this.tv && on){ const k = /^(clue|write)$/.test(p) ? .62 : W ? .47 : .5, g = 16; this.A = W ? {...A, w: A.w * k - g} : {...A, h: A.h * k - g}; this.hb = W ? {x: A.x + A.w * k + g, y: A.y + (p === 'decide' || p === 'vote' ? 26 : 10), w: A.w * (1 - k) - g, h: A.h - (p === 'decide' || p === 'vote' ? 30 : 14)} : {x: A.x + 10, y: A.y + A.h * k + g, w: A.w - 20, h: A.h * (1 - k) - g - 4}; }
+    if (!this.tv) im$('.im-lb', this.e).classList.toggle('on', !!this.bar); this.fly1 = ''; this.tlSync(); this.hist(); if (p !== 'read') this.board(0);
+  }
+  /* enquanto a mesa dá as dicas: a mais nova grande no alto, e as anteriores descem, encolhem e se apagam aos poucos */
+  feed(){
+    let q = this.fd; const b = /^(clue|write)$/.test(G.phase) ? this.hb : null; if (!b){ if (q) q.classList.remove('on'); return; } if (!q){ q = this.fd = imEl('im-fd'); this.u2.before(q); q._m = {}; }
+    q.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; q.classList.add('on'); const M = q._m, L = [...(G.cl || [])].reverse().filter(c => this.fly1 !== c[0] + c[1]), used = {}, fs = 34, tw = b.w - 62; let y = 0, st = 0, i = 0;
+    const put = (k, h, mk, z, o) => { let e = M[k]; const fit = y + h <= b.h, tr = `translateY(${y}px) scale(${z})`; used[k] = 1; if (!e){ if (!fit){ y += h; return; } e = M[k] = mk(); e.style.transform = `translateY(${y}px) scale(${z * .86})`; e.style.opacity = 0; q.append(e); e.offsetWidth; if (i < 2 && L.length > 1){ e.style.transitionDelay = '.3s'; setTimeout(() => { e.style.transitionDelay = ''; }, 1000); } } e.style.transform = tr; e.style.opacity = fit ? o : 0; y += h; };
+    if (!L.length) put('0', 60, () => imEl('im-fi im-f0', 'As dicas ficam aqui'), 1, 1);
+    for (const c of L){ const z = [1, .8, .7][i] || .62, o = Math.max(.5, 1 - i * .13); if (st !== c[0]){ if (st) y += 6; st = c[0]; put('v' + st, 30, () => imEl('im-fi im-fv', `Volta ${c[0]}`), 1, i ? .7 : 1); }
+      put(c[0] + '|' + c[1] + '|' + c[2], 76 * z, () => imEl('im-fi', `${imAv(c[1], 46)}<div class="im-fc"><span class="im-fn">${esc(gName(c[1]))}</span><span class="im-ft2" style="font-size:${Math.min(fs, tw / imWd(c[2]))}px">${esc(c[2])}</span></div>`), z, o); i++; }
+    Object.keys(M).forEach(k => { if (!used[k]){ const e = M[k]; delete M[k]; e.style.opacity = 0; setTimeout(() => e.remove(), 500); } });
+  }
+  /* nas pausas (decisão e votação): as dicas de cada pessoa juntas, uma por linha. Não cabendo, a lista passeia devagar para baixo e volta */
+  hist(){
+    let q = this.hs; const b = /^(decide|vote)$/.test(G.phase) ? this.hb : null; this.hsk = (this.hsk || 0) + 1; if (!b){ if (q) q.classList.remove('on'); return; } if (!q){ q = this.hs = imEl('im-hi'); this.u2.before(q); }
+    const P = this.ids().map(id => [id, imCl2(id).reverse()]), g = 22, hh = p => 22 + (p[1].length ? 34 + 25 * (p[1].length - 1) : 24) + g; let best = null;
+    for (let c = 1; c <= (b.w > 420 && P.length > 3 ? 2 : 1); c++){ const n = Math.ceil(P.length / c), C = Array.from({length:c}, (_, k) => P.slice(k * n, k * n + n)), h = Math.max(...C.map(x => x.reduce((q, p) => q + hh(p), -g))); best = {C, h, c}; if (h * .84 <= b.h) break; }
+    const k = b.h / best.h < .84 ? 1 : Math.min(1.25, b.h / best.h), cw = (b.w - 24 * (best.c - 1)) / best.c / k, tw = cw - 50, over = best.h * k - b.h - 1, H = best.C.map(C => `<div class="im-hc" style="width:${cw}px">${C.map(([id, L]) => `<div class="im-hp">${imAv(id, 38)}<div class="im-fc"><span class="im-hin">${esc(gName(id))}</span>${L.length ? L.map((c, i) => `<span class="${i ? 'im-ho' : 'im-hw'}" style="font-size:${Math.min(i ? 19 : 27, tw / imWd(c[2]))}px">${esc(c[2])}</span>`).join('') : '<span class="im-ho">Sem dica escrita</span>'}</div></div>`).join('')}</div>`).join('');
+    q.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; q.innerHTML = `<div class="im-hir" style="transform:scale(${k});top:${over > 0 ? 0 : (b.h - best.h * k) / 2}px">${H}</div>`; q.classList.toggle('pan', over > 0); q.classList.add('on');
+    if (over > 0){ const e = q.firstChild, t = this.hsk, D = over + 14, ms = Math.max(2500, D / 26 * 1000); let y = 0; const leg = () => { if (this.dead || t !== this.hsk) return; const to = y ? 0 : -D; if (this.calm){ e.style.transform = `translateY(${to}px)`; y = to; setTimeout(leg, 6000); return; } const a = e.animate([{transform:`translateY(${y}px)`}, {transform:`translateY(${to}px)`}], {duration:ms, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards'}); a.onfinish = () => { y = to; setTimeout(leg, 3000); }; }; setTimeout(leg, 4000); }
+  }
+  /* leitura: só as dicas desta volta, uma linha por pessoa, abrindo uma atrás da outra */
   board(on, o = {}){
     let q = this.cb; if (!on){ if (q) q.classList.remove('on'); return; } if (!q){ q = this.cb = imEl('im-cb'); this.u2.before(q); }
-    const ids = this.ids(), T = this.tv, A = this.A, n = ids.length, W = this.wide, full = o.full, solo = o.solo, b = solo ? W ? {x: A.x + A.w * .5 + 10, y: A.y + 14, w: A.w * .5 - 10, h: A.h - 14} : {x: A.x, y: A.y + A.h * .5 + 10, w: A.w, h: A.h * .5 - 10} : full ? {x: A.x, y: A.y + (T ? 14 : 0), w: A.w, h: A.h - (T ? 14 : 0)} : W ? {x: A.x + A.w * .4, y: A.y + 14, w: A.w * .6, h: A.h - 14} : {x: A.x, y: A.y + A.h * .44, w: A.w, h: A.h * .56};
-    if (!full && !solo){ const f = this.fr = W ? {x: A.x, y: A.y, w: A.w * .4 - 16, h: A.h} : {x: A.x, y: A.y, w: A.w, h: A.h * .44 - 10}; this.C = [f.x + f.w / 2, f.y + f.h / 2]; }
-    let c = 1; const min = T ? full ? 54 : 40 : 52; while (c < 3 && b.h / Math.ceil(n / c) < min && b.w / (c + 1) > (solo ? 190 : T ? 230 : 160)) c++; if (T && full && W && n > 4 && c < 2) c = 2;
-    const R = Math.ceil(n / c), g = T ? 22 : 10, cw = (b.w - g * (c - 1)) / c, rh = Math.min(b.h / R, T ? full ? 122 : 96 : 78), y0 = b.y + (b.h - rh * R) / 2, z = Math.min(rh * .84 - 2, T ? full ? 82 : 66 : 50), tx = solo ? 22 : z + (T ? 14 : 10), bs = Math.min(rh * .42, T ? full ? 40 : 32 : 22), ns = Math.min(rh * .27, T ? full ? 20 : 18 : 13), tw = cw - tx - 4;
-    this.cr = {}; const H = ids.map((id, k) => { const x = b.x + (k / R | 0) * (cw + g), y = y0 + k % R * rh; this.cr[id] = [x + tx, y + rh / 2 + ns * .55, bs, tw]; if (!solo) this.at(id, x + z / 2, y + rh / 2, z, {n:false, d:600, w: (o.st || 0) * k, ...o});
-      return `${solo ? `<i class="im-cri" style="left:${x}px;top:${y + rh * .14}px;height:${rh * .72}px;background:${avCol(gCard(id))}"></i>` : ''}<div class="im-cr" data-id="${esc(id)}" style="left:${x + tx}px;top:${y}px;width:${tw}px;height:${rh}px"><span class="im-crn" style="font-size:${Math.min(ns, tw / imWd(gName(id)))}px">${esc(gName(id))}</span><span class="im-crt"></span></div>`; }).join('');
-    if (q._h !== H){ if (q._h && q.classList.contains('on')){ const o = q.cloneNode(true); o.classList.add('im-cbo'); q.before(o); setTimeout(() => o.remove(), 240); } q._h = H; q.innerHTML = H; }   // o quadro velho se apaga, os rostos andam e só então os textos novos acendem
-    q.classList.add('on'); this.fill(full);
+    const ids = this.ids(), T = this.tv, A = this.A, n = ids.length, b = {x: A.x, y: A.y + (T ? 14 : 0), w: A.w, h: A.h - (T ? 14 : 0)}; let c = 1; while (c < 3 && b.h / Math.ceil(n / c) < (T ? 62 : 52) && b.w / (c + 1) > (T ? 230 : 160)) c++; if (T && this.wide && n > 4 && c < 2) c = 2;
+    const R = Math.ceil(n / c), g = T ? 22 : 10, cw = (b.w - g * (c - 1)) / c, rh = Math.min(b.h / R, T ? 122 : 78), y0 = b.y + (b.h - rh * R) / 2, z = Math.min(rh * .84 - 2, T ? 82 : 50), tx = z + (T ? 16 : 10), bs = Math.min(rh * .42, T ? 40 : 24), ns = Math.min(rh * .27, T ? 20 : 13), tw = cw - tx - 4;
+    this.cr = {}; const H = ids.map((id, k) => { const x = b.x + (k / R | 0) * (cw + g), y = y0 + k % R * rh; this.cr[id] = [bs, tw]; this.at(id, x + z / 2, y + rh / 2, z, {n:false, d:600, w: (o.st || 0) * k});
+      return `<div class="im-cr" data-id="${esc(id)}" style="left:${x + tx}px;top:${y}px;width:${tw}px;height:${rh}px"><span class="im-crn" style="font-size:${Math.min(ns, tw / imWd(gName(id)))}px">${esc(gName(id))}</span><span class="im-crt"></span></div>`; }).join('');
+    if (q._h !== H){ q._h = H; q.innerHTML = H; } q.classList.add('on'); this.fill();   // os rostos andam primeiro e só então os textos acendem
   }
-  /* escreve as dicas nas linhas. A que ainda está à vista embaixo da pessoa entra só quando chega voando */
-  fill(full){
-    if (!this.cb || !this.cb.classList.contains('on')) return; const hide = this.fly1, T = this.tv; im$$('.im-cr', this.cb).forEach(e => { const id = e.dataset.id, [, , bs, w] = this.cr[id], L = imCl2(id).filter(c => !hide || hide !== c[0] + id), t = im$('.im-crt', e);
-      if (full && !this.lit.has(id)) L.pop(); let k = L.length, cut = 0; const lw = a => a.reduce((q, c, i) => q + imWd(c[2]) * (i === a.length - 1 ? 1 : .78) + (i ? .7 : 0), 0) + (cut && T ? 1.6 : 0); while (k > 1 && lw(L.slice(-k)) * bs * (full && T ? .5 : T ? .6 : .72) > w){ k--; cut = L.length - k; } const V = L.slice(-k), fs = V.length ? Math.max(9, Math.min(bs, w / lw(V))) : bs;
-      const h = V.length ? (cut && T ? `<i class="im-crm">+${cut}</i>` : '') + V.map((c, i) => i === V.length - 1 ? `<i class="im-crb">${esc(c[2])}</i>` : `<i class="im-cro">${esc(c[2])}</i>`).join('') : '<i class="im-cr0"></i>'; if (t._h === h) return; const was = t._h != null && V.length; t._h = h; t.style.fontSize = fs + 'px'; t.innerHTML = h;
+  fill(){
+    if (!this.cb || !this.cb.classList.contains('on')) return; im$$('.im-cr', this.cb).forEach(e => { const id = e.dataset.id, [bs, w] = this.cr[id], c = this.lit.has(id) && imCl2(id).find(c => c[0] === G.step), t = im$('.im-crt', e), h = c ? `<i class="im-crb">${esc(c[2])}</i>` : '<i class="im-cr0"></i>'; if (t._h === h) return; const was = t._h != null; t._h = h; t.style.fontSize = (c ? Math.min(bs, w / imWd(c[2])) : bs) + 'px'; t.innerHTML = h;
       if (was) this.an(im$('.im-crb', t), [{transform:'scale(1.14)', color:'#ffd34d'}, {transform:'scale(.98)', color:'#ffd34d', offset:.45}, {transform:'none'}], {duration:520, easing:IM_EO}); });
   }
-  /* a dica se recolhe num ponto de luz, que corre até onde ela fica guardada: a linha da pessoa no Telão, o botão das dicas no celular.
+  /* a dica se recolhe num ponto de luz, que corre até onde ela fica guardada: o alto do histórico no Telão, a aba das dicas no celular.
      Em ponto, ela não passa escrita por cima das dicas dos outros */
   keep(id, x, y, fs, tx, done){
-    let X, Y; if (this.tv && this.cr && this.cr[id]){ const [a, b] = this.cr[id]; X = a + 12; Y = b; } else { const b = im$('.im-tb', this.e); if (!b || !b.offsetWidth){ done(); return; } const r = b.getBoundingClientRect(), q = this.e.getBoundingClientRect(); X = (r.left + r.width / 2 - q.left) / this.u; Y = (r.top + r.height / 2 - q.top) / this.u; }
+    let X, Y; if (this.tv){ if (!this.hb){ done(); return; } X = this.hb.x + 23; Y = this.hb.y + 64; } else { if (!this.bar){ done(); return; } X = this.A.x + 34; Y = this.H - this.bot - 22; }
     if (this.still){ done(); return; } const e = imEl('im-kp', esc(tx)), d = imEl('im-kd'); e.style.cssText = `font-size:${fs}px;left:${x}px;top:${y}px`; d.style.cssText = `left:${x}px;top:${y}px`; this.e.append(e, d); const dx = X - x, dy = Y - y, sx = Math.sign(dx || 1) * Math.min(90, Math.abs(dx) * .4);
     const at = v => { const u = 1 - v, a = 3 * u * v * v, b = v * v * v, c = 3 * u * u * v; return [c * sx + a * dx + b * dx, c * 10 + a * dy * .55 + b * dy]; }, F = Array.from({length:29}, (_, i) => { const t = i / 28, m = Math.max(0, (t - .16) / .84), v = m * m * (3 - 2 * m), [px, py] = at(v), z = Math.min(1, t / .2); return {transform:`translate(-50%,-50%) translate(${px}px,${py}px) scale(${z * (1 - .35 * v)})`}; });
     e.animate([{transform:'translate(-50%,-50%)', opacity:1}, {transform:'translate(-50%,-50%) scale(1.06)', opacity:1, offset:.25, easing:'ease-in'}, {transform:'translate(-50%,-50%) scale(.06,.3)', opacity:0}], {duration:240, fill:'both'}).onfinish = () => e.remove(); d.animate(F, {duration:760, delay:90, fill:'both'}).onfinish = () => { d.remove(); done(); };
   }
-  /* o botão das dicas mora no título do celular, da primeira dica até a votação */
+  /* a aba das dicas (celular): a última dica à vista ou, na votação, tudo o que a pessoa escolhida disse. O toque abre todas */
   tlSync(){
-    if (this.tv) return; const b = im$('.im-tb', this.e), n = (G.cl || []).length - (this.fly1 ? 1 : 0), on = imWr() && n > 0 && /^(clue|write|read|decide|vote)$/.test(G.phase); b.classList.toggle('on', on); const c = im$('.im-tbn', b), v = String(n); if (on && c.textContent !== v){ const f = c.textContent !== ''; c.textContent = v; if (f) this.an(b, [{transform:'none'}, {transform:'scale(1.16)', easing:IM_EO}, {transform:'none'}], {duration:360}); }
+    this.feed(); if (this.tv) return; const b = im$('.im-lb', this.e), L = (G.cl || []).filter(c => this.fly1 !== c[0] + c[1]), n = L.length; if (this.bar){
+      const id = G.phase === 'vote' && this.pick || (n ? L[n - 1][1] : ''), D = !id ? [] : G.phase === 'vote' && this.pick ? imCl2(id).reverse() : [L[n - 1]], w = this.W - 182; let k = D.length; const wd = a => imWd(a.map(c => c[2]).join(', ')); while (k > 1 && wd(D.slice(0, k)) * 14 > w - (k < D.length ? 30 : 0)) k--; const V = D.slice(0, k), fs = V.length ? Math.max(10, Math.min(18, (w - (k < D.length ? 30 : 0)) / wd(V))) : 15;
+      const h = id ? `${imAv(id, 34)}<span class="im-lbt"><span class="im-lbw">${esc(gName(id))}</span><span class="im-lbx" style="font-size:${fs}px">${V.map((c, i) => `<span class="${i ? 'im-lbo' : ''}">${i ? ', ' : ''}${esc(c[2])}</span>`).join('') || 'Sem dica escrita'}${k < D.length ? `<span class="im-lbo"> +${D.length - k}</span>` : ''}</span></span>` : '<span class="im-lbt im-lbe">As dicas ficam aqui</span>', c = im$('.im-lbc', b);
+      if (c._h !== h){ const was = c._h; c._h = h; c.innerHTML = h; if (was) this.an(c, [{opacity:0, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], {duration:380, easing:IM_EO}); } im$('.im-lbn', b).innerHTML = n ? `${n > 1 ? `Ver as ${n}` : 'Abrir'}${IM_UP}` : ''; b.disabled = !n; b.setAttribute('aria-label', 'Ver todas as dicas'); }
     if (this.shK === IM_TL){ const k = n + '|' + MV.imTlV; if (this.tlK !== k){ this.tlK = k; im$('.im-tlb', this.e).innerHTML = imTlHTML(); } }
   }
   /* plateia: o meio fica livre para quem foi acusado */
@@ -15290,7 +15311,7 @@ class ImStage {
     this.ids().forEach(i => { const p = this.P[i]; p.b.classList.remove('on'); p.e.classList.remove('tk', 'pk', 'wide', 'im-shut', 'im-wk', 'nk'); p.k.getAnimations().forEach(a => a.cancel()); im$('.im-e', p.k).style.opacity = ''; this.face(i); p.f.tabIndex = -1; });
     if (!(this.dark.busy > performance.now())){ this.dark.c.classList.remove('im-front'); this.dark.to({a:0}, 260); } this.put('', this.u2); this.dep(''); this.clkOff(); if (this.cd){ this.focus(0); if (this.cm !== 1) this.cd.classList.remove('op'); }
   }
-  dep(n){ if (this.tv) return; const d = im$('.im-dp', this.e), w = imWr() && n ? Math.min(14, (this.A.w < 380 ? 88 : 116) / imWd(n)) : 0, h = n ? `<small class="im-dps">Depois</small>${w ? `<span class="im-dpn" style="font-size:${w}px">${esc(n)}</span>` : esc(n)}` : ''; if (d._h === h) return; d._h = h; d.innerHTML = h; }
+  dep(n){ if (this.tv) return; const d = im$('.im-dp', this.e), w = imWr() && n ? Math.min(14, 116 / imWd(n)) : 0, h = n ? `<small class="im-dps">Depois</small>${w ? `<span class="im-dpn" style="font-size:${w}px">${esc(n)}</span>` : esc(n)}` : ''; if (d._h === h) return; d._h = h; d.innerHTML = h; }
 }
 
 /* ---------- textos e botões ---------- */
@@ -15335,21 +15356,24 @@ const IM_PH = {
   },
   /* todas aparecem juntas: cada pessoa vai para a sua linha e as dicas viram uma atrás da outra */
   async read(s, t){
-    const L = s.ids(), N = L.filter(i => (G.cl || []).some(c => c[0] === G.step && c[1] === i)); s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.put(''); s.fly1 = ''; s.lit = new Set(); s.title('As dicas da mesa', imClueSub(s)); s.board(1, {full:1, st:14}); s.snd('junta', 1); s.foot(imGap() + imSay('Abrindo as dicas') + imHB()); await s.til(800, t); const g = Math.min(260, 2200 / Math.max(1, N.length));
-    for (let k = 0; k < N.length; k++){ await s.til(800 + k * g, t); s.lit.add(N[k]); s.fill(1); s.snd('pulo', k); s.puff(N[k], 1.14, {duration:340}); } L.forEach(i => s.lit.add(i)); await s.til(1100 + N.length * g, t); s.rd = s.key; s.live();
+    const L = s.ids(), N = L.filter(i => (G.cl || []).some(c => c[0] === G.step && c[1] === i)); s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.put(''); s.fly1 = ''; s.lit = new Set(); s.title('As dicas da mesa', imClueSub(s)); s.board(1, {st:14}); s.snd('junta', 1); s.foot(imGap() + imSay('Abrindo as dicas') + imHB()); await s.til(800, t); const g = Math.min(260, 2200 / Math.max(1, N.length));
+    for (let k = 0; k < N.length; k++){ await s.til(800 + k * g, t); s.lit.add(N[k]); s.fill(); s.snd('pulo', k); s.puff(N[k], 1.14, {duration:340}); } L.forEach(i => s.lit.add(i)); await s.til(1100 + N.length * g, t); s.rd = s.key; s.live();
   },
   async decide(s, t){
-    const W2 = s.tv && imWr(), N = imNeed(), L = s.ids(), A = W2 ? s.wide ? {...s.A, w: s.A.w * .5 - 20} : {...s.A, h: s.A.h * .5 - 10} : s.A, V2 = !W2 && !s.wide, n = L.length, low = s.H < 600; s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.dc = {}; s.dN = N; s.dwS = null; s.snd('apaga'); s.night(1); s.room.mood('talk'); s.title('E agora?', `Fim da volta ${G.step} de ${imMr()}`);
-    const g = V2 ? 0 : s.tv ? 20 : 10, bh = s.tv ? W2 ? n > 8 ? 190 : 130 : V2 ? 150 : 92 : s.land ? 46 : n > 9 ? low ? 88 : 104 : low ? 60 : 76, w = V2 ? A.w : (A.w - g) / 2, h = V2 ? (A.h - bh) / 2 : A.h - bh, ps = W2 ? Math.min(20, (w - 40) / N - 14) : s.tv ? 20 : s.land ? 12 : 14, bz = s.land ? 42 : low ? 46 : 54, TX = ['Mais uma volta', 'Votar agora'];
+    const W2 = !!s.hb, N = imNeed(), L = s.ids(), A = s.A, V2 = !W2 && !s.wide, n = L.length, low = s.H < 600; s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.dc = {}; s.dN = N; s.dwS = null; s.snd('apaga'); s.night(1); s.room.mood('talk'); s.title('E agora?', `Fim da volta ${G.step} de ${imMr()}`);
+    const g = V2 ? 0 : s.tv ? 20 : 10, bh = s.tv ? W2 ? n > 8 ? 190 : 130 : V2 ? 150 : 92 : s.land ? 46 : n > 9 ? low ? 88 : 104 : low ? 60 : 76, w = V2 ? A.w : (A.w - g) / 2, h = V2 ? (A.h - bh) / 2 : A.h - bh, ps = W2 ? Math.min(20, (w - 4) / N - 9) : s.tv ? 20 : s.land ? 12 : 14, bz = s.land ? 42 : low ? 46 : 54, TX = ['Mais uma volta', 'Votar agora'];
     s.B = [0, 1].map(i => V2 ? {x: A.x, y: A.y + i * (h + bh) + (i ? 0 : 6), w, h: h - 6} : {x: A.x + i * (w + g), y: A.y, w, h}); s.M = V2 ? {x: A.x, y: A.y + h, w: A.w, h: bh} : {x: A.x, y: A.y + A.h - bh + 4, w: A.w, h: bh - 4}; s.dh = s.tv ? 196 : bz + (s.land ? 26 : low ? 30 : 40);
     const pip = `<span class="im-dp2">${`<svg class="im-pip" style="width:${ps}px;height:${ps}px" viewBox="-10 -10 20 20"><path d="M0-9L6.6 0L0 9L-6.6 0Z"/></svg>`.repeat(N)}</span>`, ic = (i, k) => `<svg class="im-di" style="width:${k}px;height:${k * .8}px" viewBox="-30 -24 60 48">${IM_DI[i]}</svg>`;
     s.put([0, 1].map(i => { const r = s.B[i], b = !s.tv && imIn(); return `<div class="im-dz im-k${i}" ${b ? `data-im="d${i}"` : ''} style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><i class="im-po"></i><div class="im-dh" style="height:${s.dh}px">${s.tv ? `${ic(i, 92)}<span class="im-dt" ${W2 ? `style="font-size:${Math.min(34, (w - 12) / imWd(TX[i]))}px"` : ''}>${TX[i]}</span>` : `<button class="im-db" data-im="d${i}" style="height:${bz}px;font-size:${s.land ? 16 : low ? 17 : 19}px">${ic(i, s.land ? 28 : 34)}<span class="im-dl">${TX[i]}</span></button>`}${pip}</div></div>`; }).join(''));
-    if (W2){ s.fly1 = ''; s.board(1, {solo:1}); } s.shades(.5); s.grid(L, s.M, s.tv ? 70 : 46, false, {free:1, d:760}); s.rd = s.key; s.live();
+    s.shades(.5); s.grid(L, s.M, s.tv ? 70 : 46, false, {free:1, d:760}); s.rd = s.key; s.live();
   },
   async vote(s, t){
     const L = s.ids(), m = myId(), inn = imIn() && !s.tv, C = (G.tie.length ? L.filter(i => G.tie.includes(i)) : L).filter(i => s.tv || i !== m), A = s.A, low = s.H < 600, T = G.cfg.vtime > 0; s.cls(null, 'on-m', 1); s.room.mood('vote'); s.card(imIn() ? 2 : 0); s.pick = null;
     s.title(G.ri ? 'Empate!' : `Quem ${G.nimp > 1 ? 'são os impostores' : 'é o impostor'}?`, G.ri ? 'Votem de novo, só entre os empatados' : s.tv ? 'Conversem e votem no celular' : inn ? G.nimp > 1 ? 'Vote em um deles. O voto é secreto' : 'Seu voto é secreto' : 'A mesa está votando');
-    if (s.tv){
+    if (s.tv && s.hb){
+      const cz = T ? s.wide ? 92 : 80 : 0, top = A.y + (T ? cz * 1.5 : 10); if (T) s.clk(A.x + A.w / 2, A.y + cz * .72, cz); s.put(`<div class="im-tx" style="left:${A.x}px;right:auto;width:${A.w}px;top:${top}px;font-size:24px"><span class="im-cn2"></span></div>`);
+      s.grid(L, {x: A.x, y: top + 46, w: A.w, h: A.h - (top - A.y) - 46}, 84, true, {d:700}); s.C = [A.x + A.w / 2, A.y + cz]; if (G.tie.length) L.forEach(i => s.shade(i, G.tie.includes(i) ? 0 : .7));
+    } else if (s.tv){
       s.seats(L); if (G.tie.length) L.forEach(i => s.shade(i, G.tie.includes(i) ? 0 : .7)); if (T) s.clk(s.C[0], s.C[1] - 36, 112);
       s.put(`<div class="im-tx" style="left:${s.fr.x + 8}px;right:auto;width:${s.fr.w - 16}px;top:${s.C[1] + (T ? 36 : -40)}px;font-size:26px">${IM_ORN}<span class="im-cn2"></span></div>`);
     } else {
@@ -15421,7 +15445,7 @@ const imClueSub = s => `Volta ${G.step} de ${imMr()}${G.cat ? ' · ' + G.cat : '
 const IM_WH = 3500, imAgain = () => G.step > 1 && !G.ci;
 async function imWheel(s, t){
   const L = s.ids(), n = L.length, A = s.A, tv = s.tv, mx = imMr(); s.fresh = 0; await s.til(0, t); if (hostNow() - s.a0 > IM_WH - 900){ s.seats(L); return; }
-  const from = L.map(i => { const p = s.P[i]; return [p.X, p.Y, p.z]; }); s.seats(L); s.board(0); const cx = A.x + A.w / 2, cy = A.y + A.h / 2, k = L.map((i, j) => [Math.atan2(s.P[i].Y - cy, s.P[i].X - cx), j]).sort((a, b) => a[0] - b[0]), a0 = k.reduce((q, [a], j) => q + a - 6.2832 * j / n, 0) / n;
+  const from = L.map(i => { const p = s.P[i]; return [p.X, p.Y, p.z]; }); s.seats(L); const cx = A.x + A.w / 2, cy = A.y + A.h / 2, k = L.map((i, j) => [Math.atan2(s.P[i].Y - cy, s.P[i].X - cx), j]).sort((a, b) => a[0] - b[0]), a0 = k.reduce((q, [a], j) => q + a - 6.2832 * j / n, 0) / n;
   let z = tv ? 104 : s.land ? 56 : 66, rx, ry; for (;; z -= 1){ ry = A.h / 2 - z * .56 - (tv ? 12 : 0); rx = A.w / 2 - z * .64; if (s.wide) rx = Math.min(rx, ry * (n > 9 ? 1.9 : 1.55)); else ry = Math.min(ry, rx * 1.3); if (z < 22 || 2 * Math.min(rx, ry) * Math.sin(3.1416 / n) >= z * 1.3) break; }
   const X = a => cx + rx * Math.cos(a), Y = a => cy + ry * Math.sin(a), S = {}; k.forEach(([, j], m) => { S[L[j]] = a0 + 6.2832 * m / n; });
   L.forEach((i, j) => { s.P[i].X = from[j][0]; s.P[i].Y = from[j][1]; s.at(i, X(S[i]), Y(S[i]), z, {n:false, d:640, w: j * Math.min(18, 160 / n)}); }); s.look(cx, cy); s.snd('junta', 1); await s.til(320, t);
@@ -15456,7 +15480,7 @@ const IM_LV = {
     s.q('.im-my').forEach(e => { if (s.wk !== my && !s.tv){ s.wk = my; const w = s.fr.w - 60; e.innerHTML = my ? `<span class="im-myb" style="font-size:${Math.min(24, w / imWd(my))}px">${esc(my)}</span>` : ''; s.an(e.firstChild, [{opacity:0, transform:'translateY(14px) scale(.8)'}, {opacity:1, transform:'none'}], {duration:420, easing:IM_SPRING}); } });
     s.foot(imGap() + (!imIn() ? imSay('A mesa está escrevendo') : G.til ? imSay('Todos escreveram') : sent ? imBt('Mudar a dica', 'note', 0) : imBt('Escrever a dica', 'note', 1)) + imHB());
   },
-  read(s){ s.fill(1); s.foot(imGap() + (NET.role === 'host' ? imBt('Continuar', 'next', 1) : imSay('Leiam e comentem. O anfitrião continua')) + imHB()); },
+  read(s){ s.fill(); s.foot(imGap() + (NET.role === 'host' ? imBt('Continuar', 'next', 1) : imSay('Leiam e comentem. O anfitrião continua')) + imHB()); },
   card(s){
     if (s.swp) return; const me = myId(), hid = s.tv && tvPriv(), on = imHere(), dn = on.filter(i => G.seen.includes(i)).length;
     if (!hid || G.til) s.ids().forEach(i => { const p = s.P[i]; if (G.seen.includes(i) && p.e.classList.contains('im-shut')){ s.rouse(p.e); s.hop(i, -14, {duration:320}); } });
@@ -15466,15 +15490,15 @@ const IM_LV = {
     s.foot((G.cfg.swap ? imBt(imAskT(), 'ask', 0, MV.imRq === G.gid + G.spin ? 'disabled' : '') : '') + (sn ? imSay(on.length - dn > 0 ? `Falta${on.length - dn > 1 ? 'm' : ''} ${on.length - dn}` : 'Todos viram') : imBt('Já vi', 'seen', 1)) + imHB());
   },
   clue(s){
-    const L = G.order, i = G.ci, note = G.cfg.cl === 'note'; if (i === s.ci){ if (note && G.sh && G.sh.i === i && s.shw !== G.sh.at) imSpoke(s); return; } s.fly1 = ''; s.shw = 0; const old = s.ci; s.ci = i;
+    const L = G.order, i = G.ci, note = G.cfg.cl === 'note'; if (i === s.ci){ if (note && G.sh && G.sh.i === i && s.shw !== G.sh.at) imSpoke(s); return; } s.fly1 = ''; s.tlSync(); s.shw = 0; const old = s.ci; s.ci = i;
     if (old >= 0 && old < L.length){ s.cls(L[old], 'tk', 0); if (i > old) s.badge(L[old], IM_CHK); } L.forEach((x, k) => { if (k < i && old < 0) s.badge(x, IM_CHK); if (k >= i) s.badge(x, ''); });
     if (i >= L.length){ s.cls(null, 'tk', 0); s.night(0); s.halo(0, 0, 0); s.glow(0, 0, 0); s.dark.to({a:0}, 500); s.put('', s.u2); s.dep(''); s.seats(L, {d:640}); s.look(s.C[0], s.C[1]); s.foot(imGap() + imSay('Todos deram a dica') + imHB()); return; }
     const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at + (i ? 0 : G.step > 1 ? IM_WH : 700); s.late = Math.max(0, hostNow() - s.a0); s.night(1); s.seats(L, {d:600}); const f = s.fr, T = G.cfg.ctime > 0, cz = tv ? 62 : s.land ? 28 : f.h < 380 ? 32 : 40, nm = (tv ? 66 : s.land ? 42 : 54) + (T ? cz * (tv ? 1.05 : .8) : note ? tv ? 44 : s.land ? 14 : 24 : 0), gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
-    s.at(id, s.C[0], y, z, {n:false, zi:8, d:600}); s.shades(tv && note ? .3 : .74, id); s.glow(s.C[0], y, z * 2.5); s.sy = y + z * .75 + 8 + fs * 1.15 + (tv ? 34 : s.land ? 18 : 26); s.halo(0, 0, 0); s.dark.to({a:.62, x: s.C[0], y, r: z * .16}, 190, u => u); s.run(400, () => { if (s.ci !== i) return; s.halo(s.C[0], y, z); s.dark.to({a:.36, x: s.C[0], y: y + 4, r: z * 1.02}, 480, imPop); });
+    s.at(id, s.C[0], y, z, {n:false, zi:8, d:600}); s.shades(.74, id); s.glow(s.C[0], y, z * 2.5); s.sy = y + z * .75 + 8 + fs * 1.15 + (tv ? 34 : s.land ? 18 : 26); s.halo(0, 0, 0); s.dark.to({a:.62, x: s.C[0], y, r: z * .16}, 190, u => u); s.run(400, () => { if (s.ci !== i) return; s.halo(s.C[0], y, z); s.dark.to({a:.36, x: s.C[0], y: y + 4, r: z * 1.02}, 480, imPop); });
     s.cls(id, 'tk', 1); s.an(s.P[id].o, [{transform:'none'}, {transform:'translateY(7%) rotate(9deg)', easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'none'}], {duration:620, delay:520, easing:'cubic-bezier(.3,0,.3,1)'}); s.look(s.C[0], y); s.look(s.P[id].X, s.P[id].Y, id);
     s.put(`<div class="im-tx im-sp" style="left:${note ? f.x : s.A.x}px;right:auto;width:${note ? f.w : s.A.w}px;top:${y + z * .75 + 8}px;font-size:${fs}px">${esc(gName(id))}${T ? '' : IM_ORN}</div>`, s.u2); if (T){ s.clkOff(); s.run(Math.max(0, G.at + imClueA() - 60 - hostNow()), () => { if (s.ci === i && !G.til) s.clk(s.C[0], y + z * .75 + 8 + fs * 1.15 + (tv ? 36 : s.land ? 9 : 16) + cz / 2, cz, Math.max(0, Math.min(tv ? 150 : 120, f.w / 2 - cz * 1.3 - 32))); }); } s.dep(nx ? gName(nx) : ''); s.title('Dicas', imClueSub(s) + (tv ? nx ? ` · Depois: ${gName(nx)}` : ' · Última dica da volta' : '')); s.snd('vez', i);
     if (me && navigator.vibrate && !s.still) try{ navigator.vibrate(60); }catch(_){}
-    s.foot(imGap() + (me ? note ? imBt('Só falei', 'clue', 0) + imBt('Escrever', 'note', 1) : imBt('Já dei a dica', 'clue', 1) : NET.role === 'host' ? imBt('Passar a vez', 'clue', 0) : imSay(`É a vez de ${esc(gName(id))}`)) + imHB());
+    s.foot(imGap() + (me ? note ? (G.cfg.clo ? imBt('Só falei', 'clue', 0) : '') + imBt(G.cfg.clo ? 'Escrever' : 'Escrever a dica', 'note', 1) : imBt('Já dei a dica', 'clue', 1) : NET.role === 'host' ? imBt('Passar a vez', 'clue', 0) : imSay(`É a vez de ${esc(gName(id))}`)) + imHB());
   },
   decide(s){
     const D = G.dec, me = myId(), tv = s.tv, hid = tv && tvPriv(), Z = s.q('.im-dz'), L = s.ids(); if (Z.length < 2) return; const c = [L.filter(i => D[i] === 0), L.filter(i => D[i] === 1)]; let ch = false;
@@ -15516,19 +15540,19 @@ const IM_LV = {
 function imSpoke(s){
   const i = G.ci, id = G.order[i], c = (G.cl || []).filter(c => c[0] === G.step && c[1] === id)[0]; s.shw = G.sh.at; if (!c) return; s.fly1 = c[0] + id; s.late = Math.max(0, hostNow() - G.sh.at); s.clkOff(); const tx = c[2], fs = Math.min(s.tv ? 36 : s.land ? 20 : 27, (s.fr.w - 40) / imWd(tx)), Y = s.sy; im$$('.im-or', s.u2).forEach(e => { e.style.opacity = 0; });
   const e = imEl('im-sk', esc(tx)); e.classList.add('im-it'); e.style.cssText = `left:${s.C[0]}px;top:${Y}px;font-size:${fs}px`; s.u2.append(e); s.an(e, [{opacity:0, transform:'translate(-50%,-50%) translateY(-26px) scale(.5)'}, {opacity:1, transform:'translate(-50%,-50%)'}], {duration:520, easing:IM_SPRING}); s.snd('pulo', 1); s.hop(id, -10, {duration:360}); s.foot(imGap() + imSay('Dica anotada') + imHB());
-  const at = s.shw, end = () => { if (s.dead || s.shw !== at) return; s.fly1 = ''; s.fill(); s.tlSync(); }; if (s.old){ end(); return; } s.run(1500, () => { if (s.shw !== at) return; e.remove(); s.keep(id, s.C[0], Y, fs, tx, end); });
+  const at = s.shw, end = () => { if (s.dead || s.shw !== at) return; s.fly1 = ''; s.tlSync(); }; if (s.old){ end(); return; } s.run(1350, () => { if (s.shw !== at) return; e.remove(); s.keep(id, s.C[0], Y, fs, tx, end); });
 }
 /* o palco segue G: fase nova começa o roteiro dela; na mesma fase, só o que mudou */
 ImStage.prototype.sync = function(){
   const k = [G.gid, G.phase, G.round, G.spin, G.step, G.phase === 'vote' || G.phase === 'reveal' ? G.ri : /^(card|clue|write|decide)$/.test(G.phase) ? G.order.length : ''].join('|'); this.cast(G.order || []);
   if (k !== this.key){
-    const first = !this.key, ph = G.phase, t = ++this.tk; this.key = k; this.rd = ''; this.a0 = G.at; this.swp = 0; this.voting = false; this.late = Math.max(0, hostNow() - G.at); if (this.shK && this.shK !== IM_TL) this.shut(); this.clean(); this.board(0); if (first && ph !== 'intro'){ this.grid(this.ids(), this.A, 80, true, {d:1, st:0}); this.e.offsetWidth; }
+    const first = !this.key, ph = G.phase, t = ++this.tk; this.key = k; this.rd = ''; this.a0 = G.at; this.swp = 0; this.voting = false; this.late = Math.max(0, hostNow() - G.at); if (this.shK && this.shK !== IM_TL) this.shut(); this.clean(); this.lay(); if (first && ph !== 'intro'){ this.grid(this.ids(), this.A, 80, true, {d:1, st:0}); this.e.offsetWidth; }
     IM_PH[ph](this, t).catch(e => { if (e) console.error(e); });
   } else { if (this.rd === k) this.late = 0; this.live(); }
 };
 /* a hora do anfitrião acabou de ser medida (quem volta recebe o jogo antes dela): o roteiro recomeça no ponto certo */
 function imClock(){ if (IMS && !IMS.dead && imStaged()){ IMS.key = ''; renderMode(); } }
-ImStage.prototype.live = function(){ this.tlSync(); const bx = $('#cfm[data-imk]'); if (bx && bx.dataset.imk !== imBoxK()){ bx.remove(); imResize(); }   // a vez passou com a caixa aberta
+ImStage.prototype.live = function(){ if (G.phase === 'clue' && G.sh && this.shw !== G.sh.at) this.fly1 = G.step + G.order[G.sh.i]; this.tlSync(); const bx = $('#cfm[data-imk]'); if (bx && bx.dataset.imk !== imBoxK()){ bx.remove(); imResize(); }   // a vez passou com a caixa aberta
   const r = imMine(); if (this.cd && r && G.phase !== 'last') this.text(imCard(r)); if (this.rd !== this.key) return; const f = IM_LV[G.phase]; if (f) f(this); };
 
 /* ---------- onde o palco mora ---------- */
@@ -15617,7 +15641,8 @@ function imSetupHTML(){
     <div class="mrow"><span>Impostores</span>${imStepper('imps')}</div>${optN(k !== c.imps ? `Nesta mesa: <b>${imPl2(k, 'impostor', 'impostores')}</b>.` : '')}${optD(c.imps ? 'Eles nunca chegam à metade da mesa.' : 'Um até 8 pessoas, dois até 12 e três a partir de 13.')}
     ${k > 1 || c.imps > 1 ? imTog('know', 'Impostores se conhecem', c.know ? 'A carta de cada um mostra quem são os outros.' : 'Nenhum deles sabe quem são os outros.') : ''}
     </div><div class="mgt">Dicas</div><div class="mgroup">
-    <div class="mrow col"><span>Como dar a dica</span>${seg('imcl', [['say', 'Falada'], ['note', 'Falada e escrita'], ['write', 'Escrita']], c.cl)}</div>${optD({say: 'Um por vez, em voz alta.', note: 'Um por vez: a pessoa fala e escreve. As dicas ficam guardadas no Telão e no botão de dicas de cada celular.', write: 'Todos escrevem ao mesmo tempo, em segredo, e as dicas aparecem juntas. Elas ficam guardadas no Telão e em cada celular.'}[c.cl])}
+    <div class="mrow col"><span>Como dar a dica</span>${seg('imcl', [['say', 'Falada'], ['note', 'Falada e escrita'], ['write', 'Escrita']], c.cl)}</div>${optD({say: 'Um por vez, em voz alta.', note: 'Um por vez: a pessoa fala e escreve. As dicas ficam no histórico, no Telão e em cada celular.', write: 'Todos escrevem ao mesmo tempo, em segredo, e as dicas aparecem juntas. Elas ficam no histórico, no Telão e em cada celular.'}[c.cl])}
+    ${c.cl === 'note' ? imTog('clo', 'Pode só falar', c.clo ? 'Na sua vez, cada um escolhe entre escrever a dica ou só falar.' : 'Todos escrevem a dica, além de falar.') : ''}
     <div class="mrow col"><span>Quando votar</span>${seg('imdec', [['table', 'A mesa decide'], ['fixed', 'Voltas fixas']], c.dec)}</div>${optD(c.dec === 'table' ? 'Ao fim de cada volta de dicas, a mesa escolhe: mais uma volta ou votar.' : 'A votação só começa quando todas as voltas terminam.')}
     <div class="mrow"><span>${c.dec === 'table' ? 'Voltas no máximo' : 'Voltas de dicas'}</span>${imStepper('maxr')}</div>${optN(c.maxr ? '' : `Nesta mesa: <b>${imPl2(mr, 'volta', 'voltas')}</b>.`)}${optD('Em uma volta, cada pessoa dá uma dica.' + (c.maxr ? '' : ' São três voltas até 5 pessoas e duas a partir de 6.'))}
     <div class="mrow"><span>Tempo para a dica</span>${imStepper('ctime')}</div>${optD(c.cl === 'write' ? c.ctime ? 'Quando o tempo acaba, aparecem as dicas de quem já escreveu.' : 'As dicas aparecem quando todos terminam de escrever.' : c.ctime ? 'Quando o tempo acaba, a vez passa sozinha. O anfitrião também pode passar antes.' : 'A vez passa quando a pessoa dá a dica ou o anfitrião passa a vez.')}
