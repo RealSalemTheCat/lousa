@@ -413,7 +413,7 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    Falta: o dono conferir no celular e na TV de verdade.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
-## 16. Textos e descrições das opções (v190; falta o dono conferir no celular)
+## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
 
 Pedido do dono (dez/2026): textos com polimento e paralelismo, e o botão que mostra o que cada opção faz em todos os jogos.
 
