@@ -24,7 +24,7 @@ const { launch, phone, room, wait, OUT } = require('./lib');
   ok(await H.ev(`rowOf(G.porder[0] + '|0').pts === 5 && rowOf(G.porder[1] + '|0').pts === 5`), 'PONTOS'); await wait(1500); ok(await H.ev('G.si') === 2, 'CENA não seguiu');
   // a terceira entra num grupo que já dividia
   await wait(1200); await junta(2, 0); await wait(3300); ok(await H.ev(`document.querySelectorAll('.adx-cd .vtc-sa').length === 3 && !!document.querySelector('.vtc-split.live')`), 'CENA terceira'); await foto('voto-tres'); await wait(1200);
-  await H.tap('#pgMsg [data-pgx="undo"]'); await wait(600); ok(await H.ev(`G.si === 2 && !G.jn && voteGroup(0, G.porder[2]).length === 1 && !document.querySelector('.vtc-split')`), 'DESFAZ votação');
+  await H.tap('#pgMsg [data-pgx="undo"]'); await wait(600); ok(await H.ev(`G.si === 2 && !G.jn && voteGroup(0, G.porder[2]).length === 1 && !document.querySelector('.vtc-split')`), 'DESFAZ votação'); await wait(1200); ok(await H.ev('G.si') === 2, 'DESFAZ pulou a resposta');
   // com uma anulada, ou quando igual vale o mesmo, não há o que dividir
   await mesa({}, `G.vdone[G.porder[0] + '|0'] = 1; G.marks[G.porder[0] + '|0'] = {bad: G.porder.slice(1), ok:[], ov:null}; G.si = 1`); await wait(900); await junta(1, 0); await wait(700); ok(await H.ev(`!document.querySelector('.adx-sb') && !!document.querySelector('.vtc-no')`), 'CENA com anulada');
   // 2. no resumo e na conferência por categoria: a carta vem por cima

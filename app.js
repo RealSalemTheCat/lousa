@@ -7836,6 +7836,7 @@ function pgCtx(){
       // os votos que saíram por causa da junção voltam; os que chegaram depois ficam
       snap: () => JSON.stringify([G.links || {}, G.marks || {}, G.si]), back: s => { const [l, m, si] = JSON.parse(s), w = G.seq && !G.reo && G.seq[si]; G.links = l; G.jn = null;
         // juntada durante a votação: se a fila já andou, volta para a resposta que ainda não foi votada
+        if (si === G.si){ hostClear(voteAdvT); voteAdvT = 0; voteAdvSi = -1; }   // a passagem marcada pela junção não vale mais
         if (w && !w.recap && si !== G.si && !(G.vdone || {})[w.id + '|' + w.ci] && !voteCanon(w.ci, w.id) && !voteMemo(w.ci, w.id)){ hostClear(voteAdvT); voteAdvT = 0; voteAdvSi = -1; G.si = si; }
         for (const k in m){ const x = G.marks[k] || (G.marks[k] = {bad:[], ok:[], ov:null}), has = id => x.bad.includes(id) || (x.ok || []).includes(id); (m[k].bad || []).forEach(id => has(id) || x.bad.push(id)); (m[k].ok || []).forEach(id => has(id) || (x.ok || (x.ok = [])).push(id)); }
         corrNote(G.seq ? G.seq[G.si].ci : G.ci, 'A última mudança foi desfeita.', []); },

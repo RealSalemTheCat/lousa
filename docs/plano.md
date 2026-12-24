@@ -215,6 +215,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    - Votar de novo no resumo; o placar da rodada abre o resumo de qualquer categoria. O Conexões ganhou o mesmo na conferência do par.
    - Anulada e "já usada": o número incha e murcha a cada passo até o 0 e a carta inteira treme, sem "−10"; Juntar azul, ao lado dos botões de voto, e a sugestão de parecidas só para o anfitrião, na linha de "Já saíram".
    - Publicado na v194 (24/12): a pulsação do voto passava por cima do número. Agora nasce dentro do botão, embaixo do selo, na Adedonha e no Conexões (`tests/selo-voto.js`).
+   - Feito em 24/12, à espera do ok do dono para publicar: ao juntar duas respostas, os rostos se encontram na carta, bate o carimbo "Juntou!" e os pontos se dividem à vista, na votação, no resumo e na lista da categoria, no celular e no Telão (`tests/stop-juntar.js`). Desfazer uma junção também não pula mais a resposta seguinte.
 6. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)
