@@ -361,6 +361,8 @@ Relato (dez/2026): o placar da última rodada já mostrava o total, então o pó
 5. **Feito.** Impostor ligado na final na v188: última rodada lacrada, pódio, destaques e botões.
 6. Falta conferir em aparelho real: fluidez no celular do dono e no Chromecast (aqui só simulados, inclusive com o Chromium 90).
 7. **Feito, publicado na v189.** Falta o dono conferir no celular. Limite opcional na Adedonha (regras, "Fim da partida"): sem limite (de fábrica), por rodadas, por pontos ou o que vier antes. O limite liga sozinho a última rodada; a chave do placar continua valendo por cima. Teste: `node tests/stop-limite.js`.
+8. **Corrigido no branch, espera o ok do dono.** Faixa preta embaixo dos botões na coroação: uma sobra de junção no `app.css` (v188) tirava a final do lugar nos seis jogos. O teste `final.js` ganhou o caso CAIXA, e a bateria procura sobras de junção.
+9. **Espera a escolha do dono.** Passagem da coroação em 3D para uma tela 2D com destaques e jogadores, alguns segundos depois da revelação. Mockup: `mockups/depois-da-coroacao.html` (medalhas no pódio, cena vira capa ou como hoje).
 
 ## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
