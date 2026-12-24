@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Telão: escrita da Adedonha</title>
-<meta name="claude:search" content="Comparação da tela de escrita da Adedonha no Telão do app Lousa, antes e depois do redesenho. As duas versões rodam ao mesmo tempo com a mesma partida de mentira, com 5 ou 14 jogadores, em fundo escuro.">
+<title>Telão: antes e depois</title>
+<meta name="claude:search" content="Comparação das telas do Telão do app Lousa, antes e depois do redesenho. As duas versões rodam ao mesmo tempo com a mesma partida de mentira, com 5 ou 14 jogadores, em fundo escuro.">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -16,7 +16,8 @@ legend{float:left;padding:0 8px 0 0;color:#aaa5b5}
 button{font:inherit;font-weight:700;color:#cfcad8;background:none;border:0;border-bottom:3px solid transparent;min-height:44px;padding:0 12px;cursor:pointer}
 button[aria-pressed=true]{color:#fff;border-color:#ff5470}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#tela{position:relative;width:min(100%,calc((100vh - 130px) * 16 / 9));aspect-ratio:16/9;margin:0 auto;overflow:hidden;background:#0b0a10}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;padding:0 16px 10px}nav button{font-size:15px;padding:0 10px}
+#tela{position:relative;width:min(100%,calc((100vh - 190px) * 16 / 9));aspect-ratio:16/9;margin:0 auto;overflow:hidden;background:#0b0a10}
 #tela:fullscreen{width:100vw;height:100vh;aspect-ratio:auto}
 iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transform-origin:0 0;visibility:hidden;pointer-events:none}
 iframe.ve{visibility:visible}
@@ -25,32 +26,36 @@ p{margin:0;padding:10px 20px 16px;color:#aaa5b5;font-size:15px;text-align:center
 </head>
 <body>
 <header>
-  <h1>Escrita da Adedonha no Telão</h1>
+  <h1>Telão: antes e depois</h1>
   <fieldset id="ver"><legend>Versão</legend><button id="hoje" aria-pressed="false">Hoje</button><button id="novo" aria-pressed="true">Nova</button></fieldset>
   <fieldset id="mesa"><legend>Jogadores</legend><button id="n5" aria-pressed="true">5</button><button id="n14" aria-pressed="false">14</button></fieldset>
   <fieldset><button id="de-novo">Recomeçar</button><button id="cheia">Tela cheia</button></fieldset>
 </header>
+<nav id="cenas" aria-label="Tela"></nav>
 <div id="tela"></div>
 <p>É o Telão de verdade, com uma partida de mentira. As duas versões rodam juntas: troque no meio para comparar o mesmo instante.</p>
 <script>
 {
   const $ = id => document.getElementById(id), tela = $('tela');
-  let ver = 'novo', n = 5, vez = 0, timers = [];
+  CENAS = [['espera', 'Sala de espera'], ['regras', 'Preparação'], ['sorteio', 'Sorteio da letra'], ['escrita', 'Escrita da Adedonha'], ['correcao', 'Correção'], ['placar', 'Placar'], ['fluxo', 'Segue o Fluxo'], ['galeria', 'Respostas'], ['junta', 'Pares do Junta 5'], ['juntaescrita', 'Escrita do Junta 5'], ['rabisco', 'Rabisco']];
+  let ver = 'novo', cena = 'escrita', n = 5, vez = 0, timers = [];
   const cabe = () => { const w = tela.clientWidth, h = tela.clientHeight, k = Math.min(w / 1600, h / 900); tela.querySelectorAll('iframe').forEach(f => { f.style.transform = `translate(${(w - 1600 * k) / 2}px,${(h - 900 * k) / 2}px) scale(${k})`; }); };
-  const marca = () => { for (const v of ['hoje', 'novo']){ $(v).setAttribute('aria-pressed', v === ver); const f = tela.querySelector('.f-' + v); if (f) f.classList.toggle('ve', v === ver); } for (const x of [5, 14]) $('n' + x).setAttribute('aria-pressed', x === n); };
+  const marca = () => { for (const v of ['hoje', 'novo']){ $(v).setAttribute('aria-pressed', v === ver); const f = tela.querySelector('.f-' + v); if (f) f.classList.toggle('ve', v === ver); } for (const x of [5, 14]) $('n' + x).setAttribute('aria-pressed', x === n); for (const [k] of CENAS) $('c-' + k).setAttribute('aria-pressed', k === cena); };
+  const dados = {}, pega = n => dados[n] || (dados[n] = fetch(`jogo-${n}.json`).then(r => r.json()));
   async function roda(){
     const eu = ++vez; timers.forEach(clearTimeout); timers = []; tela.textContent = '';
-    const jogo = await (await fetch(`jogo-${n}.json`)).json(); if (eu !== vez) return;
+    marca(); const tudo = await pega(n), jogo = tudo.cenas[cena]; if (eu !== vez) return;
     const pronto = ['hoje', 'novo'].map(v => new Promise(ok => { const f = document.createElement('iframe'); f.className = 'f-' + v; f.title = 'Telão, versão ' + v; f.tabIndex = -1; f.src = `${v}/tv.html#telao-previa`;
       const ouve = e => { if (e.source === f.contentWindow && e.data && e.data.tvmi === 'ok'){ removeEventListener('message', ouve); ok(f); } }; addEventListener('message', ouve); tela.append(f); }));
     cabe(); marca(); const fs = await Promise.all(pronto); if (eu !== vez) return;
     const t0 = Date.now() + 300, manda = m => fs.forEach(f => f.contentWindow && f.contentWindow.postMessage({tvmi: JSON.stringify(m)}, '*'));
-    manda({k: 'off', v: jogo.t0 - t0}); manda(jogo.sala);
+    manda({k: 'off', v: jogo.t0 - t0}); manda(tudo.sala);
     jogo.m.forEach(([t, m]) => timers.push(setTimeout(manda, t0 + t - Date.now(), m)));
-    timers.push(setTimeout(roda, 300 + 41500));
+    timers.push(setTimeout(roda, 300 + jogo.dur + 1500));
   }
   for (const v of ['hoje', 'novo']) $(v).onclick = () => { ver = v; marca(); };
-  for (const x of [5, 14]) $('n' + x).onclick = () => { n = x; marca(); roda(); };
+  for (const x of [5, 14]) $('n' + x).onclick = () => { n = x; roda(); };
+  for (const [k, nome] of CENAS){ const b = document.createElement('button'); b.id = 'c-' + k; b.textContent = nome; b.onclick = () => { cena = k; roda(); }; $('cenas').append(b); }
   $('de-novo').onclick = roda;
   $('cheia').onclick = () => { const r = tela.requestFullscreen && tela.requestFullscreen(); if (r) r.catch(() => {}); };
   new ResizeObserver(cabe).observe(tela); roda();

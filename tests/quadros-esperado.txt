@@ -94,3 +94,4 @@ v196 *senha-ss*                relógio da vez em placas
 v196 cel:senha-deite           idem
 v195 tv:senha-ss*-*         "Já saíram" esfuma só no fim da caixa: a última senha que saiu fica nítida
 v195 tv:stop-regras*         categorias da preparação com lugar fixo, todas à vista, e o QR deitado
+v199 tv:*                    repaginação do Telão: todas as cenas e a faixa de jogadores (trocar pelo número da versão ao publicar)

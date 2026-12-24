@@ -10,5 +10,5 @@ for nm,src in (('hoje',sys.argv[1]),('novo',R)):
     k="const org = location.protocol === 'file:' ? '*' : location.origin;"; assert k in j; j=j.replace(k,"const org = '*';")
     open(d+'/tv.html','w').write(h); open(d+'/app.js','w').write(j); shutil.copy(src+'/app.css',d); shutil.copy(src+'/vendor/qrcode.js',d)
 for n in (5,14):
-    o=json.load(open(f'{O}/jogo-{n}.json')); s=json.dumps(o,ensure_ascii=False).replace('Jogador 1"','Maria Eduarda"'); open(f'{S}/jogo-{n}.json','w').write(s)
+    open(f'{S}/jogo-{n}.json','w').write(open(f'{O}/jogo-{n}.json').read().replace('Jogador 1','Maria Eduarda'))
 shutil.copy(A+'/index.html',S)
