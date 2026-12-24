@@ -12,12 +12,12 @@ palhaço	1	a
 pescador	1	a
 padeiro	1	a
 pedreiro	1	a
-encanador	1	a
+encanador	2	a
 eletricista	1	a
 faxineiro	1	a
 babá	1	a
 vendedor	1	a
-caixa de supermercado	1	a
+caixa de supermercado	2	a
 feirante	1	a
 sorveteiro	1	a
 pipoqueiro	1	a
@@ -25,26 +25,26 @@ pizzaiolo	1	a
 confeiteiro	1	a
 açougueiro	1	a
 fazendeiro	1	a
-agricultor	1	a
+agricultor	2	a
 caminhoneiro	1	a
 taxista	1	a
 motoboy	1	a
 entregador	1	a
 lixeiro	1	a
-gari	1	a
+gari	2	a
 porteiro	1	a
 segurança	1	a
-guarda de trânsito	1	a
+guarda de trânsito	2	a
 soldado	1	a
 marinheiro	1	a
-capitão	1	a
-comissário de bordo	1	a
+capitão	2	a
+comissário de bordo	2	a
 cientista	1	a
-inventor	1	a
+inventor	2	a
 engenheiro	1	a
 escritor	1	a
 poeta	1	a
-desenhista	1	a
+desenhista	2	a
 artista	1	a
 ator	1	a
 dançarino	1	a
@@ -75,43 +75,43 @@ costureira	1	a
 sapateiro	1	a
 padre	1	a
 freira	1	a
-pastor	1	a
-chef de cozinha	1	a
-doméstica	1	a
+pastor	2	a
+chef de cozinha	2	a
+doméstica	2	a
 florista	1	a
 modelo	1	a
 barbeiro	1	a
 professor de educação física	1	a
 mergulhador	1	a
-explorador	1	a
+explorador	2	a
 detetive	1	a
 espião	1	a
 vaqueiro	1	a
-peão	1	a
+peão	2	a
 pediatra	1	a
-cirurgião	1	a
+cirurgião	2	a
 farmacêutico	1	a
 arquiteto	1	a
-escultor	1	a
-acrobata	1	a
-equilibrista	1	a
-domador	1	a
-árbitro	1	a
+escultor	2	a
+acrobata	2	a
+equilibrista	2	a
+domador	2	a
+árbitro	2	a
 recepcionista	1	a
 programador	1	a
-marceneiro	1	a
-adestrador	1	a
+marceneiro	2	a
+adestrador	2	a
 zelador	1	a
 manicure	1	a
 delegado	1	a
-xerife	1	a
-agente secreto	1	a
+xerife	2	a
+agente secreto	2	a
 dublê	1	a
-mímico	1	a
-influenciador	1	a
+mímico	2	a
+influenciador	2	a
 piloto de corrida	1	a
 motorista de ônibus	1	a
-lenhador	1	a
+lenhador	2	a
 astronauta	1	a
 veterinário	1	a
 carteiro	1	a
@@ -124,21 +124,21 @@ salva-vidas	1	a
 governador	1	a
 jornalista	1	a
 advogado	1	a
-promotor	1	a
-contador	1	a
+promotor	2	a
+contador	2	a
 gerente	1	a
-empresário	1	a
-psiquiatra	1	a
-sargento	1	a
-general	1	a
-coronel	1	a
-tenente	1	a
-ministro	1	a
-senador	1	a
+empresário	2	a
+psiquiatra	2	a
+sargento	2	a
+general	2	a
+coronel	2	a
+tenente	2	a
+ministro	2	a
+senador	2	a
 # --- normal ---
 vigia	2	a
 psicólogo	2	a
-ilustrador	2	a
+ilustrador	3	a
 cartunista	2	a
 cinegrafista	2	a
 deputado	2	a
@@ -150,7 +150,7 @@ alfaiate	2	a
 relojoeiro	2	a
 ferreiro	2	a
 carpinteiro	2	a
-serralheiro	2	a
+serralheiro	3	a
 vidraceiro	2	a
 monge	2	a
 frentista	2	a
@@ -161,16 +161,16 @@ passadeira	2	a
 cuidador de idosos	2	a
 tratador de animais	2	a
 bibliotecário	2	a
-livreiro	2	a
+livreiro	3	a
 estilista	2	a
 maquiador	2	a
 tatuador	2	a
 massagista	2	a
 personal trainer	2	a
 investigador	2	a
-carcereiro	2	a
-fotógrafo	2	a
-cabeleireiro	2	a
+carcereiro	3	a
+fotógrafo	1	a
+cabeleireiro	1	a
 perito criminal	2	a
 banqueiro	2	a
 bancário	2	a
@@ -178,7 +178,7 @@ corretor de imóveis	2	a
 designer gráfico	2	a
 roteirista	2	a
 diretor de cinema	2	a
-produtor musical	2	a
+produtor musical	3	a
 compositor	2	a
 cantor de ópera	2	a
 locutor	2	a
@@ -201,47 +201,47 @@ químico	2	a
 físico	2	a
 matemático	2	a
 astrônomo	2	a
-geólogo	2	a
-oceanógrafo	2	a
-paleontólogo	2	a
+geólogo	3	a
+oceanógrafo	3	a
+paleontólogo	3	a
 historiador	2	a
-geógrafo	2	a
+geógrafo	3	a
 filósofo	2	a
 reitor	2	a
-intérprete de libras	2	a
+intérprete de libras	3	a
 guia turístico	2	a
 agente de viagens	2	a
 camareira	2	a
 mensageiro	2	a
 carregador de malas	2	a
-controlador de voo	2	a
+controlador de voo	3	a
 engenheiro civil	2	a
 mestre de obras	2	a
-paisagista	2	a
+paisagista	3	a
 decorador	2	a
-metalúrgico	2	a
-soldador	2	a
+metalúrgico	3	a
+soldador	3	a
 borracheiro	2	a
 cobrador	2	a
-apicultor	2	a
-boiadeiro	2	a
+apicultor	3	a
+boiadeiro	3	a
 guarda-florestal	2	a
 policial rodoviário	2	a
 guarda municipal	2	a
-diplomata	2	a
+diplomata	3	a
 embaixador	2	a
 coveiro	2	a
-agente funerário	2	a
-legista	2	a
-ceramista	2	a
+agente funerário	3	a
+legista	3	a
+ceramista	3	a
 joalheiro	2	a
 vendedor ambulante	2	a
 arqueólogo	2	a
 tradutor	2	a
-maquinista	2	a
-dublador	2	a
+maquinista	3	a
+dublador	3	a
 camelô	2	a
-procurador	2	a
+procurador	3	a
 almirante	2	a
 # --- difícil ---
 defensor público	3	a
@@ -331,12 +331,12 @@ professora	1	d
 chef	1	d
 atriz	1	d
 garçonete	1	d
-empregada doméstica	1	d
+empregada doméstica	2	d
 vendedora	1	d
 dançarina	1	d
 faxineira	1	d
 diretor	1	d
-técnico	1	d
+técnico	2	d
 motorista de táxi	1	d
 motorista de aplicativo	1	a
 jogador de vôlei	1	a
@@ -347,15 +347,15 @@ professor de inglês	1	d
 professor de piano	1	d
 professora de português	1	a
 médico de criança	1	a
-palhaço de festa	1	a
+palhaço de festa	2	a
 cantor de bar	1	a
 moço do gás	1	a
 entregador de pizza	1	a
-cobrador de ônibus	1	a
+cobrador de ônibus	2	a
 dono de bar	1	a
 dono da padaria	1	a
 pintora	1	d
-delegada	1	d
+delegada	2	d
 # --- normal (ampliação de dez/2026) ---
 agente	2	d
 inspetor	2	d
@@ -363,34 +363,34 @@ assistente	2	d
 produtor	2	d
 terapeuta	2	d
 funcionário	2	d
-conselheiro	2	d
+conselheiro	3	d
 supervisor	2	d
 comerciante	2	d
 executivo	2	d
-cafetão	2	d
-congressista	2	d
+cafetão	3	d
+congressista	3	d
 senadora	2	d
 analista	2	d
 designer	2	d
 comediante	2	d
 instrutor	2	d
 fuzileiro	2	d
-superintendente	2	d
-magistrado	2	d
-pistoleiro	2	d
+superintendente	3	d
+magistrado	3	d
+pistoleiro	3	d
 mercenário	2	d
 paramédico	2	d
 construtor	2	d
 intérprete	2	d
-capataz	2	d
-negociante	2	d
+capataz	3	d
+negociante	3	d
 boxeador	2	d
 vocalista	2	d
-empreiteiro	2	d
+empreiteiro	3	d
 chofer	2	d
-capanga	2	d
+capanga	3	d
 negociador	2	d
-aeromoça	2	d
+aeromoça	1	d
 artista plástico	2	a
 locutora	2	a
 rapper	2	d
@@ -400,15 +400,15 @@ contrabandista	2	d
 missionário	2	d
 agiota	2	d
 fotógrafa	2	d
-flautista	2	d
+flautista	3	d
 baixista	2	d
-tecladista	2	d
+tecladista	3	d
 neurologista	2	d
 balconista	2	d
-neurocirurgião	2	d
-obstetra	2	d
-aviador	2	d
-cabeleireira	2	d
+neurocirurgião	3	d
+obstetra	3	d
+aviador	3	d
+cabeleireira	1	d
 vereadora	2	d
 animadora de festa	2	a
 leiteiro	2	d
@@ -416,39 +416,39 @@ motoqueiro	2	d
 camareiro	2	d
 copiloto	2	d
 artesão	2	d
-coreógrafo	2	d
+coreógrafo	3	d
 psicanalista	2	d
-colunista	2	d
+colunista	3	d
 professora de ioga	2	a
 professor universitário	2	d
 professor particular	2	a
 agente de trânsito	2	a
 agente de saúde	2	a
 agente duplo	2	d
-assistente social	2	d
+assistente social	3	d
 advogado de defesa	2	d
 assassino de aluguel	2	d
-promotor de justiça	2	d
+promotor de justiça	3	d
 delegado de polícia	2	d
-investigador particular	2	a
+investigador particular	3	a
 primeiro-ministro	2	d
 presidente da república	2	d
 vice-presidente	2	d
-ministro da saúde	2	a
+ministro da saúde	3	a
 funcionário público	2	d
 engenheiro mecânico	2	d
-engenheiro químico	2	a
-engenheiro de software	2	a
-engenheiro elétrico	2	a
-técnico de futebol	2	a
-técnico de enfermagem	2	a
+engenheiro químico	3	a
+engenheiro de software	3	a
+engenheiro elétrico	3	a
+técnico de futebol	1	a
+técnico de enfermagem	3	a
 técnico de som	2	a
 comissária de bordo	2	d
 piloto de avião	2	a
 piloto de drone	2	a
-piloto de testes	2	a
-corretor de seguros	2	d
-representante de vendas	2	d
+piloto de testes	3	a
+corretor de seguros	3	d
+representante de vendas	3	d
 empacotador	2	d
 segurança de banco	2	a
 segurança de boate	2	a
@@ -456,40 +456,40 @@ guarda-costas	2	d
 limpador de janelas	2	d
 limpador de piscina	2	a
 limpador de chaminé	2	a
-soldado de infantaria	2	d
+soldado de infantaria	3	d
 líder de torcida	2	d
 narrador de futebol	2	a
-comentarista esportivo	2	a
+comentarista esportivo	3	a
 repórter de rua	2	a
-correspondente de guerra	2	d
+correspondente de guerra	3	d
 crítico de cinema	2	a
-crítico gastronômico	2	a
+crítico gastronômico	3	a
 diretora de escola	2	d
-inspetor de alunos	2	a
+inspetor de alunos	3	a
 bibliotecária	2	a
 porteiro noturno	2	a
 adestrador de cães	2	a
 passeador de cachorro	2	a
 médico-legista	2	a
-médico do trabalho	2	a
-clínico geral	2	d
+médico do trabalho	3	a
+clínico geral	3	d
 cirurgião plástico	2	a
-operador de câmera	2	d
-operador de telemarketing	2	a
+operador de câmera	3	d
+operador de telemarketing	3	a
 operário de fábrica	2	a
-servente de pedreiro	2	a
+servente de pedreiro	3	a
 chefe de cozinha	2	a
 auxiliar de cozinha	2	a
 professor de dança	2	a
 influenciadora digital	2	a
 criador de conteúdo	2	a
-editor de vídeo	2	a
-analista financeiro	2	d
+editor de vídeo	3	a
+analista financeiro	3	d
 catador de lixo	2	a
 coletor de lixo	2	d
 domador de leões	2	a
 encantador de serpentes	2	d
-assessor de imprensa	2	d
+assessor de imprensa	3	d
 # --- difícil (ampliação de dez/2026) ---
 carrasco	3	d
 exorcista	3	d

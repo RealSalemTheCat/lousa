@@ -34,7 +34,7 @@ salada	1	a
 sopa	1	a
 sanduíche	1	a
 misto-quente	1	a
-torrada	1	a
+torrada	2	a
 pão francês	1	a
 pão de forma	1	a
 pão doce	1	a
@@ -93,16 +93,16 @@ azeite	1	a
 farinha	1	a
 cereal	1	a
 panetone	1	a
-chocotone	1	a
+chocotone	2	a
 paçoca	1	a
 pé de moleque	1	a
 cocada	1	a
 beijinho	1	a
 bombom	1	a
-trufa	1	a
+trufa	2	a
 barra de chocolate	1	a
 sanduíche natural	1	a
-lámen	1	a
+lámen	2	a
 sushi	1	a
 pastel de feira	1	a
 água de coco	1	a
@@ -114,13 +114,13 @@ bacon	1	a
 espetinho	1	a
 ovo mexido	1	a
 bolo de fubá	1	a
-pavê	1	a
+pavê	2	a
 torta de limão	1	a
 sorvete de morango	1	a
 chocolate branco	1	a
-granulado	1	a
+granulado	2	a
 marshmallow	1	a
-pão de mel	1	a
+pão de mel	2	a
 pipoca doce	1	a
 churros	1	a
 waffle	1	a
@@ -133,10 +133,10 @@ bolinho de arroz	1	a
 pastel de queijo	1	a
 taco	1	a
 panqueca americana	1	a
-rabanada	1	a
-bolo formigueiro	1	a
+rabanada	2	a
+bolo formigueiro	2	a
 sorvete de flocos	1	a
-banana split	1	a
+banana split	2	a
 açaí na tigela	1	a
 chá gelado	1	a
 café com leite	1	a
@@ -147,12 +147,12 @@ peru de natal	1	a
 molho de tomate	1	a
 goiabada	1	a
 croissant	1	a
-bisnaguinha	1	a
+bisnaguinha	2	a
 rosca	1	a
 sorvete de massa	1	a
 raspadinha	1	a
 geladinho	1	a
-sacolé	1	a
+sacolé	2	a
 brigadeiro	1	a
 coxinha	1	a
 pastel	1	a
@@ -163,16 +163,16 @@ churrasco	1	a
 cachorro-quente	1	a
 milk-shake	1	a
 cerveja	1	a
-chope	1	a
+chope	2	a
 vinho	1	a
-cachaça	1	a
+cachaça	2	a
 caipirinha	1	a
-champanhe	1	a
-vodca	1	a
+champanhe	2	a
+vodca	2	a
 uísque	1	a
-drinque	1	a
+drinque	2	a
 # --- normal ---
-mel de engenho	2	a
+mel de engenho	3	a
 esfirra	2	a
 quibe	2	a
 vinagre	2	a
@@ -180,8 +180,8 @@ fubá	2	a
 aveia	2	a
 granola	2	a
 nhoque	2	a
-ravióli	2	a
-temaki	2	a
+ravióli	3	a
+temaki	3	a
 yakisoba	2	a
 caldo de cana	2	a
 salame	2	a
@@ -192,7 +192,7 @@ pirão	2	a
 cuscuz de milho	2	a
 bolo de pote	2	a
 mousse	2	a
-sagu	2	a
+sagu	3	a
 merengue	2	a
 suspiro	2	a
 confeito	2	a
@@ -202,10 +202,10 @@ petit gâteau	2	a
 cheesecake	2	a
 rocambole	2	a
 cocada preta	2	a
-feijoada	2	a
+feijoada	1	a
 tapioca	2	a
-açaí	2	a
-pão de queijo	2	a
+açaí	1	a
+pão de queijo	1	a
 omelete	2	a
 feijão tropeiro	2	a
 arroz carreteiro	2	a
@@ -213,48 +213,48 @@ galinhada	2	a
 frango com quiabo	2	a
 carne de sol	2	a
 carne-seca	2	a
-charque	2	a
-paçoca de carne	2	a
-virado à paulista	2	a
+charque	3	a
+paçoca de carne	3	a
+virado à paulista	3	a
 bife à parmegiana	2	a
 filé à milanesa	2	a
 frango à passarinho	2	a
 picadinho	2	a
-rabada	2	a
+rabada	3	a
 dobradinha	2	a
 buchada	2	a
-sarapatel	2	a
+sarapatel	3	a
 mocotó	2	a
 caldo verde	2	a
 canja	2	a
 creme de milho	2	a
-bolinho de bacalhau	2	a
+bolinho de bacalhau	1	a
 quibe cru	2	a
-tabule	2	a
-homus	2	a
-falafel	2	a
+tabule	3	a
+homus	3	a
+falafel	3	a
 kebab	2	a
 burrito	2	a
 guacamole	2	a
 risoto	2	a
-paella	2	a
-fondue	2	a
-quiche	2	a
+paella	3	a
+fondue	3	a
+quiche	3	a
 suflê	2	a
 bolo de rolo	2	a
 bolo-de-noiva	2	a
 bolo prestígio	2	a
 torta holandesa	2	a
-pavlova	2	a
-tiramisu	2	a
-cannoli	2	a
+pavlova	3	a
+tiramisu	3	a
+cannoli	3	a
 sundae	2	a
 vitamina de abacate	2	a
 mate	2	a
 chimarrão	2	a
-tereré	2	a
+tereré	3	a
 garapa	2	a
-guaraná natural	2	a
+guaraná natural	3	a
 suco verde	2	a
 chá de camomila	2	a
 cappuccino	2	a
@@ -266,15 +266,15 @@ queijo coalho	2	a
 queijo minas	2	a
 queijo prato	2	a
 muçarela	2	a
-parmesão	2	a
-provolone	2	a
+parmesão	3	a
+provolone	3	a
 ricota	2	a
 gorgonzola	2	a
 cream cheese	2	a
 peito de peru	2	a
-lombo	2	a
+lombo	3	a
 pernil	2	a
-tender	2	a
+tender	3	a
 leitão à pururuca	2	a
 fraldinha	2	a
 alcatra	2	a
@@ -283,7 +283,7 @@ contrafilé	2	a
 filé-mignon	2	a
 linguiça toscana	2	a
 torresmo	2	a
-pururuca	2	a
+pururuca	3	a
 farofa de ovo	2	a
 molho branco	2	a
 molho pesto	2	a
@@ -292,15 +292,15 @@ vinagrete	2	a
 pimenta-do-reino	2	a
 cravo	2	a
 noz-moscada	2	a
-colorau	2	a
+colorau	3	a
 açafrão	2	a
 cominho	2	a
 orégano	2	a
-louro	2	a
+louro	3	a
 fermento	2	a
 polvilho	2	a
-goma de tapioca	2	a
-amido de milho	2	a
+goma de tapioca	3	a
+amido de milho	3	a
 melado	2	a
 açúcar mascavo	2	a
 doce de abóbora	2	a
@@ -313,35 +313,35 @@ brigadeiro de colher	2	a
 quentão	2	a
 arroz de leite	2	a
 curau	2	a
-munguzá	2	a
+munguzá	3	a
 pão de batata	2	a
 pão sírio	2	a
 pão italiano	2	a
 baguete	2	a
-broa de milho	2	a
+broa de milho	3	a
 biscoito de maizena	2	a
-sequilho	2	a
+sequilho	3	a
 bolacha maria	2	a
 wafer	2	a
-frapê	2	a
+frapê	3	a
 angu	2	a
 carpaccio	2	a
-ceviche	2	a
-bruschetta	2	a
+ceviche	3	a
+bruschetta	3	a
 focaccia	2	a
-brioche	2	a
-profiterole	2	a
-macaron	2	a
+brioche	3	a
+profiterole	3	a
+macaron	3	a
 mil-folhas	2	a
 sashimi	2	a
-guioza	2	a
-harumaki	2	a
+guioza	3	a
+harumaki	3	a
 rolinho primavera	2	a
 frango xadrez	2	a
 tofu	2	a
-charuto de repolho	2	a
-kafta	2	a
-shawarma	2	a
+charuto de repolho	3	a
+kafta	3	a
+shawarma	3	a
 carne de panela	2	a
 acarajé	2	a
 moqueca	2	a
@@ -355,11 +355,11 @@ escondidinho	2	a
 espumante	2	a
 tequila	2	a
 rum	2	a
-gim	2	a
+gim	3	a
 licor	2	a
-conhaque	2	a
+conhaque	3	a
 saquê	2	a
-sangria	2	a
+sangria	3	a
 batida de coco	2	a
 vinho quente	2	a
 cerveja artesanal	2	a
@@ -462,9 +462,9 @@ refeição	1	d
 sobremesa	1	d
 lanche	1	d
 bolacha	1	d
-caldo	1	d
+caldo	2	d
 recheio	1	d
-ceia	1	d
+ceia	2	d
 caramelo	1	d
 trigo	1	d
 tempero	1	d
@@ -479,15 +479,15 @@ suco de tomate	1	d
 bolo de banana	1	d
 pão de alho	1	d
 asa de frango	1	d
-clara de ovo	1	d
+clara de ovo	2	d
 gema de ovo	1	d
-goma de mascar	1	d
+goma de mascar	2	d
 água da torneira	1	d
 torta de maçã	1	d
 torta de frango	1	a
 salada de frango	1	d
 manteiga de amendoim	1	d
-extrato de tomate	1	d
+extrato de tomate	2	d
 pão com manteiga	1	a
 pão com ovo	1	a
 arroz com feijão	1	a
@@ -496,32 +496,32 @@ macarrão instantâneo	1	a
 sanduíche de mortadela	1	a
 batata recheada	1	a
 bolo de milho	1	a
-bolo gelado	1	a
+bolo gelado	2	a
 resto de ontem	1	a
 quentinha	1	a
-prato do dia	1	a
+prato do dia	2	a
 comida de vó	1	a
 comida caseira	1	a
 comida de avião	1	a
 rodízio de pizza	1	a
-borda recheada	1	a
+borda recheada	2	a
 molho de pimenta	1	a
 sal grosso	1	a
 saquinho de chá	1	a
 espetinho de carne	1	a
 frango de padaria	1	a
-bandeja de frios	1	a
+bandeja de frios	2	a
 pizza fria	1	a
-bala de menta	1	a
+bala de menta	2	a
 # --- normal (ampliação de dez/2026) ---
 álcool	2	d
 dieta	2	d
-soda	2	d
+soda	1	d
 filé	2	d
 baunilha	2	d
 picles	2	d
 gin	2	d
-curry	2	d
+curry	3	d
 purê	2	d
 caviar	2	d
 xarope	2	d
@@ -529,31 +529,31 @@ ponche	2	d
 aperitivo	2	d
 conserva	2	d
 truta	2	d
-vitela	2	d
+vitela	3	d
 guisado	2	d
 cacau	2	d
 glúten	2	d
-desjejum	2	d
+desjejum	3	d
 banha	2	d
 pepperoni	2	d
-cidra	2	d
+cidra	3	d
 malte	2	d
-rosbife	2	d
-cevada	2	d
+rosbife	3	d
+cevada	3	d
 migalha	2	d
 toucinho	2	d
 petisco	2	d
-melaço	2	d
+melaço	3	d
 especiaria	2	d
 margarina	2	d
 compota	2	d
-páprica	2	d
+páprica	3	d
 farelo	2	d
 tortilha	2	d
 merenda	2	d
 croquete	2	d
-talharim	2	d
-marinada	2	d
+talharim	3	d
+marinada	3	d
 laranjada	2	d
 guloseima	2	d
 frutos do mar	2	d
@@ -588,7 +588,7 @@ fermento em pó	2	a
 manteiga de garrafa	2	a
 queijo cheddar	2	d
 queijo derretido	2	a
-queijo brie	2	a
+queijo brie	3	a
 queijo gorgonzola	2	a
 sopa de cebola	2	a
 ovo de codorna	2	a
@@ -605,12 +605,12 @@ salada de maionese	2	a
 camarão frito	2	d
 casquinha de siri	2	a
 moqueca de peixe	2	a
-pirão de peixe	2	a
+pirão de peixe	3	a
 bala de goma	2	a
 pavê de chocolate	2	a
 mousse de maracujá	2	a
-vinho rosé	2	a
-licor de jabuticaba	2	a
+vinho rosé	3	a
+licor de jabuticaba	3	a
 cerveja sem álcool	2	a
 água tônica	2	d
 massa folhada	2	a
@@ -619,7 +619,7 @@ carne malpassada	2	a
 batata palha	2	a
 café coado	2	a
 xícara de café	2	a
-borra de café	2	a
+borra de café	3	a
 # --- difícil (ampliação de dez/2026) ---
 brandy	3	d
 pesto	3	d

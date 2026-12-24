@@ -74,7 +74,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Saída de cena**: carta que sai do palco usa `this.out(el)` (distância em px até sumir), nunca `translateY(160%)`: a porcentagem é da carta, e o palco em pé é bem maior. Teste: `node tests/ss-fim.js` (PONTA, VOLTA, TELA).
 - **Trilha da vez** (Fim da vez, `ss-tl*`): `ssTlHTML(h)` serve ao celular e ao Telão (tamanhos em `--ss-tu`); `ssTlRun(raiz)` anima uma vez por vez jogada e, se a tela é refeita no meio, continua de onde estava.
 - **Contestação** (`ss-cv*`): `G.vz.vote` = `{i, who, voters, y, n, t0, open, end, host, res}`; a votação fica em `vote` até `res` (o resultado) ter sido visto, e `ssVoteArm` é o único temporizador (também religa quando o anfitrião recarrega). Tela `#ssCv` no `body`, um nó só do começo ao fim: `ssCvHTML` monta, `ssCvOpen` anima, `ssCvUpd` muda só o que mudou. O mesmo nó vai para a cena do Telão (`.ss-cvtv`), sem botões. **Tela que surge do nada não pode ganhar toque sem querer**: os botões só valem 1,5 s depois de aparecer NESTE aparelho, e o toque precisa começar com eles já ligados. Ninguém vê o voto dos outros até o fim. Teste: `node tests/ss-contesta.js`.
-- **Tempo que entra e sai** (`timeFx` do palco, `ssTimeFx`): o prazo muda na hora, mas o relógio mostra `toff` (o que o olho ainda não viu) e só anda quando o rastro de luz chega. Nunca escreva no relógio por fora de `setTime`. `ease(ms, f)` anda os segundos e `ssClkSet` rola os algarismos. Cor do relógio: `ssTCol` (mais escura no tema claro). O aviso, o rastro e o "+1" moram em `.ss-tfx`, que toda tela da vez tem e fica por cima da linha do tempo (o `.ss-fx` do palco fica por baixo). Teste: `node tests/ss-tempo.js`.
+- **Tempo que entra e sai** (`timeFx` do palco, `ssTimeFx`): o prazo muda na hora, mas o relógio mostra `toff` (o que o olho ainda não viu) e só anda quando o rastro de luz chega. Nunca escreva no relógio: `setTime` guarda o tempo à vista e o `TPC` desenha. `ease(ms, f)` anda os segundos. Cor da barra: `ssTCol` (mais escura no tema claro). O aviso, o rastro e o "+1" moram em `.ss-tfx`, que toda tela da vez tem e fica por cima da linha do tempo (o `.ss-fx` do palco fica por baixo). Teste: `node tests/ss-tempo.js`.
 - **Quem dá a dica** (`ss-cn*`): `ssCnHTML(tn)` serve ao celular e ao Telão (tamanhos em `--ss-cu`) e muda com a regra: `k-head`, `k-tv` ou `k-lr`; de 1 a 15 pessoas embaixo. `ssCnRun` faz a entrada e as falas.
 - **Placar** (`ssBoardHTML`, `ssBdRun`): o HTML já é o final; a animação parte da ordem e dos pontos de antes da rodada (`ssRoundBase`). As vezes jogadas ficam embaixo (`ssPastHTML`): tocar numa abre as palavras e o anfitrião corrige (`ssFix` com `h`).
 - **Palavras banidas** (`ss-bn*`): `S.g.ssBan` no aparelho do anfitrião; `ssBankFit` já tira as banidas do sorteio. `G.ban[palavra]` = `{v, q, at}` são as marcas da partida. O toque do anfitrião bane na hora (e desfaz); a mesa vota se `cfg.banM`, com `ssBanNeed()` votos. Palavra do saco preto e de encomenda não entra (`ssCanBan`). Janela `ssBanOpen`.
@@ -102,11 +102,21 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar no meio da partida), `ssseal` (última rodada, total lacrado), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
 - Testes: `node tests/smoke-senha.js [nt|plate|lr|tv]` (partida inteira com bots; quadros `tests/out/ss-*`, a vez fotografada com o celular deitado), `node tests/classes.js`, `node tests/tv.js ss` (quadros `tv-5*`/`tv-6*`).
 
+## De onde vêm as senhas e as palavras (`mix-`, Super Senha e Impostor)
+
+- **Uma peça só para os dois jogos**: `mixHTML()` desenha fontes, dificuldade, tipo, categorias e exemplos; `mixCtx()` diz o que muda em cada um. O Impostor fala “palavra”: texto comum aos dois passa por `ssQ(t)`.
+- **Ajustes em `G.cfg`**: `wd` (fácil, normal, difícil) e `wt` (simples, compostas, expressões) somam 100 cada; `diff` e `tipo` dizem o que está ligado; `cw` é o peso da categoria (`{nome: 3}` sai mais, `{nome: 1}` sai menos, sem nada é o comum). Leia sempre por `mixW`: regra antiga, sem os pesos, cai no padrão (`mixPad`).
+- **“Padrão” e “Igualar” só repartem entre o que está ligado**: nunca ligam nem desligam (pedido do dono). A última opção não desliga.
+- **Sorteio**: `mixBox` cruza dificuldade e tipo e acerta as partes; `mixDeck` monta o baralho (qualquer trecho dele segue a proporção) e `mixOne` tira uma palavra (Impostor e exemplos). As novas vêm sempre na frente; faltando, voltam as mais antigas.
+- **Saco preto** vem primeiro: a proporção reparte só o que o banco completa.
+- **Nada de pílula com preenchimento semitransparente** (rejeitada pelo dono): ligado é peça com relevo e cor cheia, desligado é só contorno, e contagem é texto simples.
+- Teste: `node tests/proporcao.js [faixas|sorteio|saco]` (`SCH`, `CEL`, `FOTOS=1`).
+
 ## Impostor (modo `impostor`, classes `im-`)
 
 Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decide quando votar, voto secreto e última chance. Visual escolhido pelo dono: máscara de baile (`mockups/impostor-baile.html`).
 
-- **Fases**: `setup → intro → card → clue → decide (→ clue…) → vote → reveal (→ vote, no empate) → last → score → … → end`. Roteador `imAct`; bots `imBotThink`; laboratório `imLab`.
+- **Fases**: `setup → (bag, se ligado) → intro → card → clue → decide (→ clue…) → vote → reveal (→ vote, no empate) → last → score → … → end`. Roteador `imAct`; bots `imBotThink`; laboratório `imLab`.
 - **A palavra e os papéis nunca vão em `G`**: moram em `IMD` (só no anfitrião, salvo em `lousa.imd`); cada celular recebe só o seu papel (`{k:'imr'}` → `IMR`, sempre por `imMine()`), e o Telão não recebe nenhum. Votos também ficam em `IMD` até a apuração. `G.imps` e `G.word` só existem depois que a mesa pode saber. Na última chance quem marca é `G.jd` (o anfitrião, ou outra pessoa se ele for impostor).
 - **Um palco só** (`class ImStage`, `IMS`) desenha tudo, no celular e no Telão, da entrada ao placar: as pessoas são os mesmos elementos do começo ao fim e nada é refeito por `renderMode` (`imStaged()`). `IM_PH[fase]` é o roteiro da fase; `IM_LV[fase]` é o que muda dentro dela. Mudou o tamanho da tela, o palco é refeito no ponto em que está.
 - **Tempo**: tudo parte de `G.at` (hora do anfitrião) por `await s.til(ms, t)`; `G.til` é quando a fase acaba sozinha, e o único temporizador é `imArm`. `imTimes(rv)` tem os tempos da revelação para os três (anfitrião, celular e TV). Quem chega no meio vai direto para o ponto certo (`s.late`).
@@ -117,7 +127,8 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Rejeitados pelo dono** (não repetir): fita com laço no tempo, linhas de quem votou em quem, feixes de holofote cortados, cortina, ondas em quem dá a dica, nome dentro da barra do placar, telas feitas de caixas, aviso por cima de nomes no Telão, área de toque sem pista.
 - **Navegador antigo na TV**: no bloco `im-` não use `color-mix`, `@container` nem `translate/scale/rotate` soltos.
 - **Última rodada**: `imSeal` troca o placar pelas barras só com os pontos da rodada, na ordem da mesa. Correção mexe em `G.totals`, `G.gain` e no resumo juntos; número de pontos na tela passa por `imPtV`.
-- Predefinições em `PD_READY.impostor`; as palavras saem do banco do Super Senha (`imPool`), sem expressões nem banidas, e não repetem (`S.g.imUsed`).
+- Predefinições em `PD_READY.impostor`; as palavras saem do banco do Super Senha (`imPool`), sem as banidas, com as mesmas escolhas dele (seção `mix-`), e não repetem (`S.g.imUsed`, com `cfg.norep`). Expressões vêm desligadas de fábrica.
+- **Saco preto** (fase `bag`, entre `setup` e `intro`): a tela é a do Super Senha (`ss-bag*`, `ssTvBag`), mas o que foi escrito mora em `SSD.w`, no anfitrião. Em `G.bag` vai só a conta e cada celular recebe só as suas (`{k:'imb'}` → `IMB`, por `imBagMine()`). Quem escreveu a palavra nunca é o impostor quando ela sai (`imWord`).
 - Teste: `node tests/impostor.js [segredo|queda|entra|sai|roda|pontos|partida|lugar]`.
 
 ## Design: regras já decididas
@@ -130,6 +141,18 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
 - **Mockup de tela que já existe parte do app de verdade**: o app rodando com uma partida de mentira e o desenho novo por cima, com os componentes já aprovados (relógio de placas, cartas, animações). Mockup escrito à parte é para o que ainda não existe, e nunca com versões mais pobres do que já foi aprovado. Uma versão bem acabada vale mais que várias (pedido do dono, dez/2026).
 - **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
+
+## Movimento e proporção: vale para todo pedido (escolha do dono)
+
+Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar tela, efeito ou aviso novo, responda a cada linha com quadros na mão:
+
+- **Entrada, troca e saída**: nada aparece, muda ou some de repente. O que estava na tela vira o que vem depois; quem abre também fecha animado.
+- **Sem emenda**: sai e pousa exatamente em cima da origem (meça a cada quadro), não pisca, não reinicia, não engancha com o teclado abrindo ou o celular girando.
+- **Peso certo**: o impacto fica na batida; depois dela, nada pulsa. Movimento reduzido e Modo Desempenho têm versão calma.
+- **Proporção**: o tamanho sai do espaço que existe (medido no componente), nunca de um número solto. Compare com os vizinhos da mesma tela.
+- **Respiro**: ícone, texto, barra e borda não se encostam nem se cobrem. No mínimo 8 px no celular entre peças diferentes, e nada por cima de texto que a pessoa precisa ler.
+- **Casos ruins**: nome longo, mesa cheia, celular pequeno e deitado, os dois temas, Telão em pé e deitado.
+- **Momentos especiais usam os do app**: minuto que passa (Salto), segundos finais (batida) e fim (FIM). Não invente outro aviso para a mesma coisa.
 
 ## Textos das opções e o botão de descrições (`od-`, v190)
 
@@ -159,7 +182,12 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 
 ## Relógio do tempo (`tp-`) e a janela dele (`tj-`)
 
-Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão. O Super Senha tem relógio próprio e fica de fora.
+Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão.
+
+- **Nenhum tempo fora dele**: fase com prazo mostra o relógio do app no celular **e** no Telão, nunca texto, barra ou animação própria (o Super Senha, a contestação do Junta 5, o saco preto e o voto da Adedonha na TV tinham ficado para trás). Prazo que não é do `TM`: `tpDl(fim, duração, decidido)` para votação, ou `tpDlAt(fim, duração)` em `#tpT` ou em `tvClockHTML(...)`; o fim é a hora do anfitrião e vai em `G`. Fase nova com prazo entra em `FASES` de `node tests/relogios.js`, que falha com AUSENTE, ANTIGO, DIFERE, SOBRE e FORA.
+- **Super Senha**: o palco conta o tempo (`setTime`, `toff`) e a barra é dele; o número, o contorno, a batida, o Salto e o FIM são do `TPC` (`ssTpAt`, `ssTpNow`, disparados em `paint`, uma vez só por vez: `ssM`). Não escreva em `.ss-clk`.
+  - **Salto** (`src.clk`): abre em cima do próprio relógio, que some enquanto isso, porque o meio da tela é da senha.
+  - **FIM em tela cheia** (`Fin.keep(sum, wait)`): leva o resumo da vez (`ssFimSum`, classes `tp-sm*`) e só abre quando a tela Fim da vez já está embaixo; se o celular gira no meio, a cobertura se refaz (`Fin.fit`). Com o FIM desligado nos Ajustes finos, quem diz é a própria carta ou o próprio letreiro (`fimIn`, `ss-fm*`), e a mesma peça vira o painel de Fim da vez (`ssFgGo`, `ss-fg*`: uma conta só do tempo, medindo o painel a cada quadro; com o celular deitado a cor enche a tela e o giro acontece por baixo). “Completa!”, “Acabaram!” e “Encerrada” não são fim de tempo e continuam no palco.
 
 - **Estilos** em `TP_SETS` (jogo, placas, contorno, pavio, discreto), extras em `TP_FX` (batida nas bordas, número grande, FIM em tela cheia). `tpCfg()` diz o que vale neste aparelho; o convidado segue as regras do anfitrião (`NET.rules.tp`). `tpLook` decide as peças de cada tela.
 - **Tela nova com tempo**: deixe os lugares `tpNum` e `tpBar` no cabeçalho (na TV, `tvClockHTML`) e ponha a tela em `tpLook`. O que está em `data-tps` é do motor: `morphEl` e `renderMode` não mexem lá dentro.
@@ -231,6 +259,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 11. **Mesmo efeito nos dois lados**: quando dois resultados são parecidos (Vale / Não vale), eles fazem o mesmo gesto com personalidade diferente.
 
 13. **Efeitos em sequência com `fill:'both'`** (v151): a segunda animação do mesmo elemento já vale antes de começar e apaga a primeira. A de entrada usa `backwards`; as seguintes, `forwards`.
+15. **Sobra de junção no CSS** (v188): uma linha `=======` esquecida derruba a regra seguinte sem erro no console; a final perdeu a posição nos seis jogos. Depois de juntar, `git grep -nE '^(<<<<<<<|=======|>>>>>>>)'` (a bateria confere).
 14. **Variável registrada**: `--fa` é um ângulo (`@property`); usar o mesmo nome para tamanho invalida a regra. Variável nova leva o prefixo do componente.
 
 ## Teclado do iPhone
@@ -244,10 +273,18 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - **Duas partes**: `final.js` (`LousaFinal.Show`) só desenha; o bloco "a final" do `app.js` conversa com o jogo: `pfWant` (quando abre), `pfData`/`pfRows` (dados), `pfSync` (abre, atualiza e fecha, chamado por `renderMode` e `tvRender`). A linha do tempo parte de `G.v0`, igual no celular e no Telão.
 - **O fim simples continua por baixo** (`cerHTML`, `cerRun`, `tvPodium`): é a reserva quando a final não carrega (`pfFail`) e a fonte dos botões (`pfBtns` copia os do `.mf` e repassa o toque). Nunca o remova. Teste que precisa dele: `PF.fail = 1`.
 - **Níveis** (`PF.q`): 2 completa, 1 leve, 0 sem 3D (também com movimento reduzido, prévia e Modo Desempenho). A cena mede os quadros e desce sozinha.
+- **Disputa pelo topo** (`T.Ts` a `T.Tc`), escolha do dono: as torres do 1º e do 2º (e de quem empatou em 2º) disparam com os pontos parados no mesmo número, e a câmera persegue de baixo, inclinada e trêmula. **A tensão só cresce até o auge** (`Tb` a `Tx`): nada de freada, silêncio ou ameaça de queda antes da revelação; o alívio vem de uma vez, no jogo de câmera. Os pontos mudam em `T.Tv`. Nada antes de `T.Tx` pode apontar o vencedor: nem cor apagada, nem câmera, nem a ordem dos nomes (`T.fin` começa pelo vencedor; na tela use `this.dl`).
+- **O giro** (escolha do dono): a câmera roda em volta das torres da disputa (`this.gz`, duas voltas, curva `GP`), e a volta termina, na mesma velocidade (`this.gw`), em torno de quem venceu. **Nada pode se acalmar perto do auge**: `vel(t)`, o giro, a inclinação, a abertura da lente, a aproximação e a tremida têm a maior aceleração no último instante. Curva que amacia no fim (`E.s` até `T.Tx`), lente que fecha ou câmera que nivela tiram a tensão: foi a queixa dele. A câmera passa a pelo menos 3 unidades da torre mais de fora, senão ela risca a tela.
+- **A revelação: uma passagem curta limpa a tela** (`wipe`, `wpc`, tempos em `WD`): a cena troca escondida em `T.Tx` (= `T.Tc`). Nada de corte seco nem passagem comprida (o dono rejeitou os dois). É uma cena à parte, com câmera e luz próprias (`this.wsc`), desenhada por cima: assim ela é a mesma dos dois lados da troca. O teste falha com TROCA. Quem venceu já está no alto quando a tela limpa, com a lente colada que recua de uma vez, e toca o pódio em `this.LD`.
+- **A passagem é o estouro** (escolha do dono, entre três): as peças do jogo explodem do meio das torres, batem na lente e abrem a tela do centro para fora. Rejeitadas ou preteridas: ultrapassagem, corte seco, peças cruzando de lado, câmera em chicote.
+- **Celular em pé: 3D e 2D nunca na mesma tela** (pedido do dono; `this.sep`). O pódio em 3D fica sozinho e, em `T.Tp`, sobe o botão "Ver destaques" (`.pf-go`). Ele abre a tela de destaques (`page()`, classes `pf-dq*`), que cobre tudo: pódio em 2D, destaques, classificação, correção e botões do fim. As medalhas saem de onde estão na cena e pousam no pódio de lá. Com ela aberta (`this.pg`) a cena fica parada, sem gastar bateria; `podium()` volta, pelo troféu ou pelo voltar do celular. Correção com a tela aberta: cada um desliza para o lugar novo (`dqMove`). No Telão e em tela larga, pódio e destaques continuam juntos (`.pf-cl`, e `.pf-pn` na TV em pé). O teste falha com DESTAQUES.
+- **Corrida sem engasgo**: torres, câmera, inclinação, riscos, peças do fundo e sons leem as mesmas contas, `up(t)` (altura), `vel(t)` (velocidade) e `ph(t)` (quem está na frente). Não some movimento com ritmo próprio, tranco, clarão ou balanço de lente no meio. O que segue a câmera usa `E.s` ou `E.ss`, e nada entra já em movimento. Bloco correndo depressa demais parece piscar: até 13 por segundo; quem dá a velocidade são os riscos e as peças soltas (os anéis de luz o dono rejeitou). O pódio é desenhado uma vez escondido ao montar, para o aparelho não travar na revelação.
+- **A primeira imagem da coroação é só de quem venceu**: a câmera acompanha a queda (`this.LD`) e só então abre (`this.OP`), quando o 2º, o 3º e o resto sobem. O teste falha com PRIMEIRO e TRANCO.
+- **Sons da final**: só pela lista `this.ev`, tocada por `sound(t)`, que marca cada som 0,3 s antes; assim um engasgo não o engole. Som grave leva junto uma voz acima de 150 Hz, porque caixa de TV e de celular não toca o resto. O chiado guardado (`noiseBuf`) tem 1 s: todo som feito com ele precisa de `loop = true`, senão o que é mais longo acaba antes do pico (a subida da torre ficou muda por isso).
 - **Total lacrado**: `gLastRd()` diz se a rodada é a última e `gSealed()` se o total está escondido agora (fases em `GSEAL`). Tela nova que mostra total precisa perguntar a `gSealed()` e usar `sealHTML()` (na TV, `tvSealed`). Na Adedonha a última é marcada pelo anfitrião (`G.nl` = a próxima, `G.last` = esta) ou pelo limite opcional (`cfg.endm`: `free` de fábrica, `rounds`, `goal`, `both`). `stNext()` diz se a próxima é a última e por quê; `G.nl` nulo segue o limite, 0 ou 1 é a escolha do anfitrião só para a próxima. O texto da rodada sai de `stRd(n)`.
 - **Jogo novo**: `PF_C` (cores), `pfRows` (pontos e pontos da última rodada), `pfData` (destaques), `gLastRd`, `GSEAL`, o cenário em `W` e `H0` no `final.js`, e `FIM`/`SOMA` no teste.
 - **Tamanho**: o palco (`.pf-in`) tem medida própria e é ampliado por `transform`; tudo lá dentro é em px do palco. Ícone leva a classe `pf-sv`, sem tag solta. Nada de `color-mix`, `cqw` ou `@container` escrito por JS: o Chromecast não entende.
-- `node tests/final.js [lacre|final|toques]` (`N`, `JOGO`, `SCH`, `CEL`, `TV`, `NIVEL`, `NAV`, `FOTOS=1`) falha com AVISO, TOTAL, BOTAO, ABRE, RESERVA, TELAO, PULO, CORTA, RESUMO, MINIMIZA, CORRIGE, SOBRA e ERRO. No laboratório: "Fim da partida" de cada jogo e "Última rodada" no Super Senha.
+- `node tests/final.js [lacre|final|toques|som]` (`N`, `JOGO`, `SCH`, `CEL`, `TV`, `NIVEL`, `NAV`, `FOTOS=1`) falha com AVISO, TOTAL, BOTAO, ABRE, RESERVA, TELAO, CAIXA, PULO, CORTA, RESUMO, MINIMIZA, CORRIGE, SOBRA, ENTREGA, COBRE, MUDO, CRESCE, PERDE, DOBRA, SALTO, TROCA, PRIMEIRO, TRANCO, DESTAQUES e ERRO. No laboratório: "Fim da partida" de cada jogo e "Última rodada" no Super Senha.
 
 ## Telão (v104)
 
@@ -300,6 +337,8 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
 - **Partida nova na mesma sala** (`again`) passa por `gNew()`, que troca o `G.gid`; sem isso ela herda animação já vista, palpite e ação atrasada da anterior.
 - **Cardume do Segue o Fluxo**: `G.left` é sempre `fluxoLeft()` (total menos o que está nas mãos); nunca some nem subtraia direto.
 - **Ações do convidado** passam por `act()` → fila `OQ` (`oqPush`): numeradas, guardadas em `lousa.outq`, reenviadas a cada 3 s até o anfitrião responder `gak`. O anfitrião não repete número já executado (`gaSeen`) e descarta ação de outra partida (`G.gid`) ou rodada. Ação nova precisa ser idempotente ou aceitar essa dedução; `ans` é "só a última vale" (`OQ_LAST`).
+- **A volta do anfitrião** (`HW`, `hostHeld`, `hostFree`): depois de um salto no relógio, ou da página recarregada, o anfitrião espera ouvir cada um antes de dar alguém como fora (`peOut`, nunca `pe.open = false` direto) e antes de rodar prazo vencido. `hostLater` já respeita a espera; `setInterval` que move a partida começa com `if (hostHeld()) return`. Quem estava na sala vai na sessão (`pl`) e volta como entrada provisória até o `hello`.
+- **Uma janela por sala** (`winTake`, `winCheck`): app instalado e Chrome dividem o `localStorage`. A janela mais nova assume; a outra solta sem `bye` e oferece "Usar aqui". Teste dos dois: `node tests/volta.js [gelo|recarrega|sumiu|janelas] [jogo]`.
 - **Aviso**: `netStateTick` mostra a faixa `#netStrip` (informação, não botão) só enquanto está sem sinal.
 - **Ponte de reserva (v144)**: alguns aparelhos não fecham a ligação direta (WebRTC) com o anfitrião, mesmo na mesma rede: acham só outro convidado, que não responde ao `seek`. Sem resposta do anfitrião em 2,5 s (5 s até a v144), `guestBridge` pergunta pela sala no canal `c/<código>` da ponte do telão (MQTT, `tvcRelay`); o anfitrião responde `tvgo` (ele liga a ponte ao criar a sala) e `guestBridgeIn` entra por ela (`NET.host.relay`). `guestIn` é a entrada comum (direta ou ponte). Queda na ponte: religa e se apresenta de novo (`NET.bLost`), só recarrega depois de 20 s. Teste: `node tests/ponte.js` (precisa de `node tests/mq-broker.js 18830`; lá a ligação direta nunca fecha).
 - **Direta e ponte se revezam (v146)**: a ponte é procurada com 2,5 s sem resposta (ou 1,2 s se só outro convidado respondeu, `not-host`). Quem entra pela ponte mantém a sala direta aberta e passa para ela quando fechar (`guestToDirect`); quem está direto recebe o endereço da ponte (`br`) e vai para ela se a direta cair (`guestToBridge`), sem recarregar. Direta que cai várias vezes espera cada vez mais para voltar (`NET.dirBad`). Com os servidores da ponte respondendo, o convidado espera o anfitrião até 5 min em vez de recarregar. O anfitrião dá 3,5 s antes de anunciar "saiu".
@@ -324,10 +363,12 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `sorte.js [stop|con|fluxo|rabisco|impostor|all] [partidas]`: o mesmo do `ss-sorte.js` para os outros jogos, num relógio de mentira, mais o anfitrião recarregando nas fases curtas; falha com PRESA, SUMIU, PONTOS, PALAVRA, SOBRA e ERRO. Ajuste novo entra na tabela `E`; fase nova, em `P1`.
   - `ss-sorte.js [partidas]`: partidas inteiras do Super Senha com regras sorteadas (acha combinação que trava, vez vazia, senha repetida) e quedas; ajuste novo entra na tabela `E` dele.
   - `impostor.js`: segredo dos papéis (VAZOU, PAPEL), quedas (VOLTA), quem entra e sai, pontos, partida inteira e posição de tudo na tela com 3 a 16 pessoas (FORA, COBRE).
+  - `ss-tempo-fim.js`: Salto dos minutos e fim do tempo na vez do Super Senha (SALTO, DUAS, COBRE, RESUMO, GIRO, PECA, PASSA, SOBRA).
   - `ss-adversario.js`: adversário que marca no Super Senha (quem é, rodízio, os dois celulares da Carta na Testa).
   - `tempo.js`: o relógio do tempo nas telas de verdade (toque, desenho, teclado, FIM e a janela).
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
+  - `relogios.js`: todo prazo de todos os jogos aparece no relógio do app, no celular e no Telão.
   - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
   - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
   - `descricoes.js`: botão de descrições e textos das opções nos seis jogos.
