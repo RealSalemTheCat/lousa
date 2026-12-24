@@ -4367,7 +4367,7 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-n{position:absolute;left:0;top:0;text-align:center;transform:translate(-50%,var(--ny,30px));font:700 var(--ns,13px)/1.1 var(--uif);white-space:nowrap;transition:transform var(--d,.62s) var(--im-spr) var(--w,0s),opacity .25s}.im.im-drk .im-n{color:rgba(255,255,255,.6)}
 .im-e{transform-box:fill-box;transform-origin:center;transition:transform .3s var(--im-spr)}
 .im-ld{transform:translateY(-17px);transition:transform .42s cubic-bezier(.45,0,.4,1);animation:im-bk 5.4s infinite var(--bd,-2s)}.im-w .im-ld{transform:translateY(-22px)}
-.im-lc{fill:var(--c,#a3286f)}
+.im-lc{fill:var(--c,#a3286f)}.im-lo{fill:#12040f;fill-opacity:calc(.24 + var(--sd,0)*.7)}
 /* só entram com a pálpebra já embaixo */
 .im-lf,.im-lx{opacity:0;transition:opacity .06s;animation:im-bk2 5.4s infinite var(--bd,-2s)}
 @keyframes im-bk{0%,92.9%,100%{transform:translateY(-17px)}92.9%{animation-timing-function:cubic-bezier(.5,0,.9,.6)}94.7%{transform:none}95.7%{transform:none;animation-timing-function:cubic-bezier(.2,.8,.3,1)}}

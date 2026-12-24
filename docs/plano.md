@@ -418,7 +418,7 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
 4. **Feito.** Partida real (dez/2026, v192): quem saía e voltava ficava sem carta até a próxima rodada, e a vez parava em quem já tinha saído. Quem volta entra na rodada na hora.
 5. **Feito.** Nova volta de dicas (v192): a mesa faz uma roda que dá uma volta e o número vira no meio, no celular e no Telão.
 6. **Feito, falta publicar.** Tempo para a dica (opção, sem limite de fábrica), botões do rodapé iguais aos do app e, na última chance, o motivo de outra pessoa marcar quando o anfitrião é impostor.
-7. Troca de carta "Do baralho" (escolha do dono, 2026-12-24): **feita no branch**, no celular e no Telão, sem publicar. **Espera a escolha dele**: olho fechado sem fresta (quatro jeitos, `mockups/impostor-olhos-carta.html`).
+7. **Feito (v200), falta conferir no aparelho.** Troca de carta "Do baralho", no celular e no Telão, e olho fechado sem fresta e sem cílios, com piscada mais macia (escolhas do dono, `mockups/impostor-olhos-carta.html`).
 8. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
 ## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
