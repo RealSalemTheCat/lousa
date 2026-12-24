@@ -14576,7 +14576,7 @@ class ImStage {
   mkCard(){ const c = imEl('im-cd', `<div class="im-cx"><div class="im-ck2"></div><div class="im-ct"></div></div><div class="im-ms"><svg class="im-msv" viewBox="-12 8 124 52">${imMask(1)}${imEyes()}</svg></div>`); c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'Segure para ver a sua carta'); return c; }
   card(m, o = {}){
     const c = this.cd; if (!c) return; const {W, H, A} = this; this.cm = m; let x, y, z, op = 1; const big = () => { z = Math.min((A.h - (this.land ? 14 : 120)) / 280, (A.w - 70) / 220, 1.12); x = o.x || A.x + A.w / 2; y = A.y + (this.land ? A.h / 2 : (A.h - 96) / 2); };
-    if (m === 1) big(); else if (m === 2){ z = this.land ? .24 : .19; x = this.land ? W - 87 : 42; y = this.land ? 56 : H - this.bot / 2; } else if (m === 3){ [x, y] = this.p3(); z = this.land ? .7 : imCl(H / 1000, .5, .86); } else { x = W / 2; y = H + 200; z = .7; op = 0; } if (o.up) big();
+    if (m === 1) big(); else if (m === 2){ z = this.land ? .24 : .19; x = this.land ? W - 87 : 42; y = this.land ? 56 : H - this.bot / 2; } else if (m === 3){ [x, y] = this.p3(); z = this.land ? .7 : imCl(H / 1000, .5, .86); } else { x = W / 2; y = H + 200; z = .7; op = 0; } if (o.up) big(); this.cg = [x, y, z];
     c.style.transitionTimingFunction = m === 2 && !o.up || this.land ? 'cubic-bezier(.3,.85,.3,1)' : ''; c.style.transform = `translate(${x}px,${y}px) scale(${z})`; c.style.opacity = op; c.style.pointerEvents = m === 1 || m === 2 ? 'auto' : 'none'; c.classList.toggle('im-low', m === 2 && !o.up);
   }
   p3(){ const A = this.A; return this.tv ? this.wide ? [A.x + A.w * .83, A.y + A.h * .4] : [A.x + A.w / 2, A.y + A.h * .68] : this.land ? [A.x + A.w * .72, A.y + A.h / 2] : [this.W / 2, A.y + A.h * .66]; }
@@ -14590,6 +14590,30 @@ class ImStage {
   }
   sheet(t, h){ const o = im$('.im-hs', this.e); o.innerHTML = `<div class="im-ht"><b class="im-hb1">${t}</b><button class="im-hx" data-im="shut" aria-label="Fechar">${IM_X}</button></div>${h}`; o.classList.add('on'); im$('.im-hf', this.e).classList.add('on'); this.shK = t; }
   shut(){ if (this.tv) return; this.shK = ''; im$('.im-hs', this.e).classList.remove('on'); im$('.im-hf', this.e).classList.remove('on'); }
+  /* ---- palavra nova: a carta velha é jogada para fora e a nova já estava embaixo dela. Nenhuma carta muda de ordem com as duas à vista ---- */
+  swap(x, y, z, o){
+    if (this.still) return; const T = this.tv, X = (x + 170 * z) / z, P = this.ids(), t0 = this.tk, sm = v => { v = imCl(v, 0, 1); return v * v * (3 - 2 * v); };
+    const mk = (zi, bare) => { const c = this.mkCard(); c.classList.add('im-xc'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); if (bare) im$('.im-ms', c).style.display = 'none'; c.style.zIndex = zi; c.style.transform = `translate(${x}px,${y}px) scale(${z})`; this.e.append(c); return c; };
+    const tr = (a, b, g, k) => `translate(${x + a * z}px,${y + b * z}px) rotate(${g}deg) scale(${k * z})`, end = (a, f) => { if (a) a.onfinish = f; };
+    const go = (c, ms, f, fill = 'both') => this.an(c, Array.from({length:49}, (_, i) => ({transform: tr(...f(i / 48))})), {duration: ms, fill});
+    if (T && !o){ // no Telão a carta ainda não está na tela: ela chega antes de ser trocada
+      o = mk(25); this.an(o, [{transform: tr(0, 46, 0, .7), opacity:0, easing:IM_EO}, {opacity:1, offset:.4}, {transform: tr(0, 0, 0, 1), opacity:1}], {duration:330, delay:120, fill:'backwards'}); this.run(460, () => this.swap(x, y, z, o)); return; }
+    const old = o || mk(25), deck = mk(23, 1), nw = T ? mk(24) : this.cd; nw.classList.add('im-shut'); old.style.setProperty('--lx', -1); old.style.setProperty('--ly', -.5); old.classList.add('wide'); this.e.classList.add('im-swf');
+    end(go(old, 900, t => { const w = t < .56 ? Math.sin(Math.PI * t / .56) ** 2 : 0, g = Math.max(0, (t - .2) / .8) ** 2.1; return [24 * w - X * g, 12 * w - 150 * g, 5 * w - 40 * g, 1 + .03 * w]; }), () => { old.remove(); if (t0 === this.tk) this.e.classList.remove('im-swf'); });
+    go(deck, 520, t => { const v = sm(t); return [16 * v, 20 * v, 3.4 * v, 1 - .08 * v]; });
+    go(nw, 1360, t => { const d = sm(t / .34) * (1 - sm((t - .3) / .4)), v = Math.max(0, (t - .3) / .7), l = 1.9 * (1 - v) * Math.exp(-2 * v) * Math.sin(2 * Math.PI * v) * sm(v * 5); return [8 * d - 7 * l, 10 * d - 20 * l, 1.7 * d - 2.6 * l, 1 - .04 * d + .07 * l]; }, T ? 'both' : 'none');
+    this.run(180, () => this.snd('vira')); this.run(560, () => this.bits(x, y, T ? 20 : 14)); P.forEach((i, k) => this.run(420 + k * Math.min(45, 500 / P.length), () => this.hop(i, -14, {duration:420})));
+    this.run(700, () => end(go(deck, 440, t => { const v = 1 - sm(t); return [16 * v, 20 * v, 3.4 * v, .92]; }), () => deck.remove()));
+    this.run(1080, () => { nw.classList.remove('im-shut'); nw.classList.add('wide'); }); this.run(1560, () => nw.classList.remove('wide'));
+    if (!T) return;
+    // no Telão, o baralho entrega uma carta a cada pessoa e sai de cena
+    const g1 = Math.min(70, 700 / P.length);
+    P.forEach((i, k) => this.run(1620 + k * g1, () => { const p = this.P[i], c = mk(23, 1), q = p.X < x ? -1 : 1, k1 = p.z * .42 / 280 / z, a = (p.X - x) / z, b = (p.Y - y) / z;
+      end(this.an(c, [{transform: tr(0, 0, 0, .9), opacity:1, easing:'cubic-bezier(.3,0,.6,1)'}, {transform: tr(a * .14, b * .14 - 24, q * 10, .72), opacity:1, offset:.24, easing:'cubic-bezier(.45,.05,.3,1)'}, {transform: tr(a, b, q * 200, k1), opacity:1, offset:.86, easing:'ease-in'}, {transform: tr(a, b, q * 206, k1 * .2), opacity:0}], {duration:680, fill:'both'}), () => c.remove());
+      this.run(560, () => { this.puff(i, 1.12, {duration:360, easing:'ease-in-out'}); this.snd('mascara', k); }); }));
+    this.run(1880 + P.length * g1, () => end(this.an(nw, [{transform: tr(0, 0, 0, 1), opacity:1, easing:'ease-in-out'}, {transform: tr(0, -14, 0, 1.05), opacity:1, offset:.35, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform: tr(0, 26, 0, .6), opacity:0}], {duration:420, fill:'both'}), () => nw.remove()));
+  }
+  swapMs(){ return this.tv ? 2260 + Math.min(70 * this.ids().length, 700) : 1700; }
   /* ---- efeitos ---- */
   bits(x, y, n = 34){ if (this.still || (this.tv && TV.leve)) return; const d = Math.min(this.W, this.H) * .5; for (let i = 0; i < n; i++){ const b = imEl('im-bit'), s = (this.tv ? 11 : 7) * (.7 + Math.random() * .7), a = Math.random() * 6.283, r = d * (.5 + Math.random() * .7), X = Math.cos(a) * r, Y = Math.sin(a) * r; b.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s * 1.5}px;background:${['#ffc46b', '#fff', '#ff4fa8', '#ffc9a3', '#b01c6c'][i % 5]}`; this.e.append(b);
     b.animate([{transform:'none', easing:'cubic-bezier(.1,.8,.3,1)'}, {transform:`translate(${X}px,${Y}px) rotate(${a * 200}deg)`, offset:.35, easing:'cubic-bezier(.4,0,.9,.6)'}, {transform:`translate(${X * 1.15}px,${Y + d * 1.1}px) rotate(${a * 460}deg)`, opacity:.9}], {duration: 1500 + Math.random() * 700}).onfinish = () => b.remove(); } }
@@ -14630,7 +14654,7 @@ class ImStage {
   }
   /* tudo volta ao neutro antes de uma fase nova; as pessoas ficam onde estão */
   clean(){
-    this.sl = 0; this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic', 'im-wh'); im$$('.im-fl,.im-ve', this.e).forEach(x => x.remove()); if (this.sm) this.room4(0);
+    this.sl = 0; this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic', 'im-wh'); this.e.classList.remove('im-swf'); im$$('.im-fl,.im-ve,.im-xc', this.e).forEach(x => x.remove()); if (this.cd) this.cd.classList.remove('im-shut', 'wide'); if (this.sm) this.room4(0);
     Object.values(this.R).forEach(r => r.forEach(x => { x.style.opacity = 0; setTimeout(() => x.remove(), 320); })); this.R = {}; Object.values(this.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), 320); }); this.VF = {};
     this.ids().forEach(i => { const p = this.P[i]; p.b.classList.remove('on'); p.e.classList.remove('tk', 'pk', 'wide', 'im-shut', 'nk'); p.k.getAnimations().forEach(a => a.cancel()); im$('.im-e', p.k).style.opacity = ''; this.face(i); p.f.tabIndex = -1; });
     if (!(this.dark.busy > performance.now())){ this.dark.c.classList.remove('im-front'); this.dark.to({a:0}, 260); } this.put('', this.u2); this.dep(''); this.clkOff(); if (this.cd){ this.focus(0); if (this.cm !== 1) this.cd.classList.remove('op'); }
@@ -14657,14 +14681,15 @@ const IM_PH = {
     const g = n > 10 ? 120 : 190; for (let i = 0; i < n; i++){ await s.til(1750 + i * g, t); s.wear(L[i]); s.run(240, () => s.snd('mascara', i)); }
   },
   async card(s, t){
-    const L = s.ids(), A = s.A, sw = G.sw, pl = imIn() && !s.tv; s.cls(null, 'on-m', 1); s.cls(null, 'im-shut', 1); s.shK && s.shut();
+    const L = s.ids(), A = s.A, sw = G.sw, pl = imIn() && !s.tv, far = pl && s.cm !== 1, hint = () => s.put(`<div class="im-tx im-hn1" style="top:${A.y + A.h - 94}px">Segure a carta para ver</div>`); s.cls(null, 'on-m', 1); s.cls(null, 'im-shut', 1); s.shK && s.shut();
     if (s.tv){ s.seats(L, {st:16}); }
     else if (!pl){ s.card(0); s.grid(L, {x: A.x, y: A.y, w: A.w, h: A.h * .6}, 70, true); s.put(`<div class="im-tx" style="top:${A.y + A.h * .7}px">Rodada em andamento<small class="im-sm">Você entra na próxima</small></div>`); }
     else if (s.land){ s.put(''); s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 44, false); s.card(1, {x: A.x + A.w * .635}); }
-    else { s.put(`<div class="im-tx im-hn1" style="top:${A.y + A.h - 94}px">Segure a carta para ver</div>`); s.card(1); s.grid(L, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 44, false); }
-    if (sw){ s.title(sw === 2 ? 'O impostor saiu' : 'Palavra nova', 'Os papéis foram sorteados de novo'); s.room.mood('red'); if (s.tv) s.put(`<div class="im-tx" style="top:${s.C[1] - 30}px;font-size:44px">Palavra nova</div>`); if (pl){ s.foot(imSay('Sorteando de novo')); s.swp = 1; }
-      await s.til(420, t); s.snd('vira'); if (s.cd && pl){ const B = s.cd.style.transform; s.an(s.cd, [{transform: B + ' scale(1,1)', easing:'ease-in'}, {transform: B + ' scale(0,1.06)', offset:.17, easing:'ease-out'}, {transform: B + ' scale(1,1)', offset:.34, easing:'ease-in'}, {transform: B + ' scale(0,1.06)', offset:.52, easing:'ease-out'}, {transform: B + ' scale(1,1)', offset:.72}, {transform: B + ' scale(1.06,1.06)', offset:.86}, {transform: B + ' scale(1,1)'}], {duration:1150}); }
-      L.forEach((i, k) => s.an(s.P[i].o, [{transform:'none'}, {transform:'rotate(-8deg)'}, {transform:'none'}], {duration:340, delay: 200 + k * Math.min(70, 800 / L.length)})); await s.til(1900, t); s.room.mood('calm'); s.swp = 0; }
+    else { if (!sw) hint(); else s.put(''); s.card(1); s.grid(L, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 44, false); }
+    if (sw){ s.title(sw === 2 ? 'O impostor saiu' : 'Palavra nova', 'Os papéis foram sorteados de novo'); s.room.mood('red'); s.swp = 1; if (s.tv) s.put(''); if (pl) s.foot(imSay('Sorteando de novo'));
+      // no Telão a carta fica no vão entre as pessoas; no celular, vinda do rodapé, espera chegar ao centro
+      const w = far ? 660 : 420, f = s.fr; await s.til(s.tv ? 0 : w, t); if (s.tv) s.swap(f.x + f.w / 2, f.y + f.h / 2, Math.min((f.h - 30) / 330, (f.w - 24) / 270, .9)); else if (pl) s.swap(...s.cg);
+      await s.til(w + (pl || s.tv ? s.swapMs() : 900), t); s.room.mood('calm'); s.swp = 0; if (pl && !s.land) hint(); }
     s.title(pl || s.tv ? s.tv ? 'Cartas secretas' : 'Sua carta' : 'Impostor', s.tv ? 'Cada um olha no próprio celular' : pl ? 'Não deixe ninguém ver' : 'Você entra na próxima rodada');
     if (s.tv) s.put(`<div class="im-tx im-mid" style="left:${s.fr.x + 8}px;right:auto;width:${s.fr.w - 16}px;top:${s.C[1] - 62}px">Vejam a carta<small class="im-sm im-cnt"></small>${IM_ORN}<small class="im-sm im-rq"></small></div>`);
     s.rd = s.key; s.live();
@@ -15016,7 +15041,7 @@ async function imLab(what, W){
   if (what === 'imintro'){ Object.assign(G, {round:1}); IMD = null; labUp(); imGo('intro', {spin:0, nimp:k, cat:'', voted:[], seen:[], til:0}); await W(2600 + n * (n > 10 ? 120 : 190)); return; }
   role();
   if (what === 'imcard'){ labUp(); imGo('card'); return; }
-  if (what === 'imswap'){ imGo('card'); await W(500); labUp(); await W(700); role(); G.sw = 1; imGo('card'); await W(2600); return; }
+  if (what === 'imswap'){ imGo('card'); await W(500); labUp(); await W(700); role(); G.sw = 1; imGo('card'); await W(4000); return; }
   if (what === 'imclue'){ labUp(); imGo('clue', {step:1, ci:0}); return; }
   if (what === 'imturn'){ G.cfg.ctime = 7; labUp(); imGo('clue', {step:1, ci:0}); await W(imClueA() + 7000 + 750 + 3000); pauseTimer(); return; }
   if (what === 'imagain'){ G.step = 1; G.cfg.maxr = Math.max(3, G.cfg.maxr); G.mr = 3; G.dec = Object.fromEntries(O.map(i => [i, 0])); G.dw = 0; labUp(); imGo('decide'); await W(2600); imGo('clue', {step:2, ci:0, dec:{}, dw:null}); await W(IM_WH + 900); return; }

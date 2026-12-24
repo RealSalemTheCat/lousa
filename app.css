@@ -4405,6 +4405,8 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-ms{position:absolute;left:22px;right:22px;top:50%;margin-top:-37px;transition:transform .55s var(--im-spr);transform-origin:80% 40%}.im-msv{width:100%;overflow:visible}
 .im-cd.op .im-ct{opacity:1;transform:none}.im-cd.op .im-ck2{opacity:0}.im-cd.op .im-ms{transform:translateY(-122px) rotate(-10deg) scale(.7)}
 .im-vc{width:0;height:0}.im-vc > .im-cd{transition:none}
+/* cartas de passagem da palavra nova: quem as move é o palco. Na TV e no celular deitado, passam por trás das pessoas */
+.im-cd.im-xc{transition:none;pointer-events:none}.im-ontv.im-swf .im-cp,.im-land.im-swf .im-cp{z-index:26}
 /* a mesa decide: duas luzes no escuro */
 .im-dz{display:block;color:#fff;pointer-events:auto;text-align:center;font-family:var(--uif);transition:opacity .5s}.im.im-ontv .im-dz{pointer-events:none}
 .im-po{position:absolute;top:-14%;right:-10%;bottom:-14%;left:-10%;pointer-events:none;opacity:.3;transition:opacity .6s,transform .8s var(--im-eo)}
