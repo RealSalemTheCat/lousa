@@ -422,7 +422,7 @@ Pedido do dono (dez/2026): textos com polimento e paralelismo, e o botão que mo
 3. **Feito.** Textos que informavam errado: tempo do Junta 5, memória de votos e respostas da Adedonha entre partidas, limite de categorias,
    encomendas com regras por rodada e “Todos com todos” (cada dupla joga duas vezes).
 
-## 17. Busca de defeitos nos jogos (falta o ok do dono para a main)
+## 17. Busca de defeitos nos jogos (publicada na v191; falta o dono conferir no celular)
 
 Pedido do dono (dez/2026): repetir nos outros jogos a busca feita no Super Senha. `tests/sorte.js` joga partidas inteiras com regras sorteadas e gente
 que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases curtas.
