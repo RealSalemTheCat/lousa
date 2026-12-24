@@ -1606,7 +1606,7 @@ function tone(o){
 }
 function noise(o){
   const a = AC, t = a.currentTime + (o.delay || 0), dur = o.dur || .05;
-  const src = a.createBufferSource(); src.buffer = noiseBuf;
+  const src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;   // o chiado guardado tem 1 s: sem repetir, som mais longo acabava mudo
   const f = a.createBiquadFilter(); f.type = o.ft || 'bandpass'; f.Q.value = o.q || 1;
   f.frequency.setValueAtTime(o.f || 3000, t);
   if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur);

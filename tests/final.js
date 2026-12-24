@@ -1,8 +1,11 @@
 // A final das partidas (final.js) e o placar lacrado da última rodada, no celular do anfitrião e no Telão.
-// Uso: node tests/final.js [lacre|final|toques|all]   (N=6 mesa, JOGO=stop, SCH=light, CEL=360x640, TV=1280x720, NIVEL=0..2, FOTOS=1 grava fin-*.png)
+// Uso: node tests/final.js [lacre|final|toques|som|all]   (N=6 mesa, JOGO=stop, SCH=light, CEL=360x640, TV=1280x720, NIVEL=0..2, FOTOS=1 grava fin-*.png)
 // Falha com: AVISO (a mesa não foi avisada da última rodada), TOTAL (o total aparece com o placar lacrado), BOTAO (sem "Ir para a final"),
 // ABRE (a final não abre), CAIXA (sobra espaço vazio ou a final sai do lugar), RESERVA (sem o arquivo, o fim simples não aparece), TELAO (a TV não abre junto), PULO (não chega ao pódio),
 // CORTA (nome, botão ou linha fora da tela), RESUMO, MINIMIZA, CORRIGE (ponto corrigido depois do fim não entra), SOBRA e ERRO.
+// Na disputa pelo topo: ENTREGA (algo mostra quem venceu antes da coroação) e COBRE (uma torre passa por cima da pergunta).
+// Nos sons: MUDO (um som da linha do tempo não se ouve numa caixa de som sem graves), CRESCE (o vento da subida não cresce até o fim),
+// PERDE (um engasgo da cena engole sons), DOBRA (a cena refeita no meio repete sons) e SALTO (pular solta os sons todos de uma vez).
 const { launch, phone, wait, URL } = require('./lib');
 const WHICH = process.argv[2] || 'all', N = +process.env.N || 6, SCH = process.env.SCH || 'dark', FOTOS = !!process.env.FOTOS, NIV = process.env.NIVEL;
 const FIM = {stop:'stopend', fluxo:'flend', con:'end', rabisco:'rsend', senha:'ssend', impostor:'imend'}, SOMA = {stop:'adsum', con:'sum', rabisco:'rssum', senha:'ssseal', impostor:'imseal'};
@@ -57,6 +60,29 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
         const r = e.getBoundingClientRect(); if (r.width && (r.left < R.left - 1 || r.right > R.right + 1)) o.push(e.className + ' ' + e.textContent.slice(0, 20)); if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') o.push('dentro de ' + e.className + ' ' + e.textContent.slice(0, 20)); }); return o; });
       let f = await mede(); if (f.length){ await p.waitForTimeout(900); f = await mede(); }   // o cartão pode estar entrando de lado
       if (f.length) no('CORTA', `${m} ${q}${k}: ${[...new Set(f)].slice(0, 4).join(' · ')}`); }
+    // a disputa: ninguém é apontado como vencedor antes da coroação, e as torres não encostam na pergunta
+    for (const [onde, p] of [['celular', H], ['TV', T]]){
+      const r = await p.ev(`(() => { const s = PF.sh, T = s.T, e = [], c = []; if (T.tie) return {e, c, tie: 1}; s.draw(T.Td + 1); const nm = s.dl.map(i => s.D.rows[i].nm.replace(/ /g, '\u00a0')), tq = s.hq.textContent; if (nm.length === 2 && !(tq.indexOf(nm[0]) === 0) || s.dl.some((i, k) => k && s.duel[i][0] < s.duel[s.dl[k - 1]][0])) e.push('ordem dos nomes');
+        for (let t = T.Ts + .05; t < T.Tc - .05; t += .08){ s.draw(t); const D = s.S.P.filter(o => T.fin.includes(o.i)); if (D.some(o => o.dim || !o.lead)) e.push('torre apagada'); if (new Set(D.map(o => s.lbs[o.i].v)).size > 1) e.push('números diferentes'); if (+s.hr.style.opacity > .05) e.push('cartão de lugar');
+          const q = +s.hq.style.opacity > .3 && s.hq.getBoundingClientRect(), R = s.root.getBoundingClientRect(); if (q) D.forEach(o => { const y = s.S.pr(o.x, o.h + o.ty + 1.05 * o.s, o.z)[1] * s.k + R.top; if (y < q.bottom - 2) c.push(t.toFixed(1) + ' ' + Math.round(q.bottom - y)); }); }
+        return {e: [...new Set(e)], c}; })()`);
+      if (r.e.length) no('ENTREGA', `${m} ${onde}: ${r.e.join(', ')}`); if (r.c.length) no('COBRE', `${m} ${onde}: ${r.c.slice(0, 5).join(' · ')}`);
+      await p.ev('(PF.sh.draw(PF.sh.T.Tb + 1.2), 1)'); await shot(`${m}-${p === T ? 'tv-' : ''}subida`, p); }
+  }
+  if (WHICH === 'all' || WHICH === 'som') for (const m of Object.keys(FIM).filter(so)){
+    console.log('som', m); await cena(FIM[m]); if (!await till('PF.sh && PF.sh.S', 12000)){ no('ABRE', 'som ' + m); continue; }
+    // cada som é gerado de verdade, fora do tempo, e medido sem os graves que a caixa de som da TV não toca
+    const r = await H.ev(`(async () => { const s = PF.sh, T = s.T, o = {mudo: [], n: s.ev.length}, A = AC, M = master; s.pause();
+      const roda = async (t0, passos, seg) => { const c = new OfflineAudioContext(1, 22050 * seg, 22050), f = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f.type = f2.type = 'highpass'; f.frequency.value = f2.frequency.value = 150; AC = c; master = c.createGain(); master.connect(f).connect(f2).connect(c.destination); try{ passos(); }finally{ AC = A; master = M; } return (await c.startRendering()).getChannelData(0); };
+      const pico = (d, a = 0, b = 1) => { let m = 0; for (let i = Math.floor(d.length * a); i < d.length * b; i++) m = Math.max(m, Math.abs(d[i])); return m; }, todos = s.ev;
+      for (const [k, e] of todos.entries()){ s.ev = [e]; s.sn = e[0] - 1; const d = await roda(0, () => s.sound(e[0]), 3); if (pico(d) < .012) o.mudo.push(k + ' em ' + e[0].toFixed(2) + ' s: ' + pico(d).toFixed(4)); }
+      const L = T.Tc - T.Tb; s.ev = todos.filter(e => e[0] === T.Tb); s.sn = T.Tb - 1; const d = await roda(0, () => s.sound(T.Tb), L); o.sobe = [[.3, .5], [.5, .7], [.75, .95]].map(x => +pico(d, ...x).toFixed(3));
+      // conta os toques: com engasgos de meio segundo, com a cena refeita e ao pular
+      const conta = f => { const c = todos.map(() => 0); s.ev = todos.map((e, i) => [e[0], () => c[i]++]); s.sn = -9; f(); return c; };
+      o.perde = conta(() => { for (let t = -3; t < T.Tp + 9; t += .55) s.sound(t); }).filter(x => x !== 1).length;
+      const t0 = s.t0; o.dobra = conta(() => { for (let t = -3; t < T.Tp + 9; t += .1){ s.sound(t); s.t0 = performance.now() - t * 1000; s.play(); s.pause(); } }).filter(x => x > 1).length;
+      o.salto = conta(() => { s.sound(4); s.t = 4; s.t0 = performance.now() - 4000; s.skip(); s.sound(T.Tc - .2); }).slice().reduce((a, b) => a + b, 0); s.ev = todos; s.t0 = t0; return o; })()`);
+    console.log('  ' + JSON.stringify(r)); if (r.mudo.length) no('MUDO', m + ': ' + r.mudo.join(' · ')); if (!(r.sobe[0] > .02 && r.sobe[1] > r.sobe[0] && r.sobe[2] > r.sobe[1])) no('CRESCE', m + ': ' + r.sobe); if (r.perde) no('PERDE', `${m}: ${r.perde}`); if (r.dobra) no('DOBRA', `${m}: ${r.dobra}`); if (r.salto > 6) no('SALTO', `${m}: ${r.salto}`);
   }
   if (WHICH === 'all' || WHICH === 'toques'){
     console.log('toques'); await cena('end'); if (!await till('PF.sh && PF.sh.S', 12000)) no('ABRE', 'toques');

@@ -363,6 +363,8 @@ Relato (dez/2026): o placar da última rodada já mostrava o total, então o pó
 7. **Feito, publicado na v189.** Falta o dono conferir no celular. Limite opcional na Adedonha (regras, "Fim da partida"): sem limite (de fábrica), por rodadas, por pontos ou o que vier antes. O limite liga sozinho a última rodada; a chave do placar continua valendo por cima. Teste: `node tests/stop-limite.js`.
 8. **Corrigido no branch, espera o ok do dono.** Faixa preta embaixo dos botões na coroação: uma sobra de junção no `app.css` (v188) tirava a final do lugar nos seis jogos. O teste `final.js` ganhou o caso CAIXA, e a bateria procura sobras de junção.
 9. **Espera a escolha do dono.** Passagem da coroação em 3D para uma tela 2D com destaques e jogadores, alguns segundos depois da revelação. Mockup: `mockups/depois-da-coroacao.html` (medalhas no pódio, cena vira capa ou como hoje).
+10. **Feito no branch, espera o ok do dono.** Sons da final que não tocavam (jogo com o Telão num notebook ligado à TV): o chiado longo acabava antes do pico, um engasgo da cena engolia sons e os graves não saíam em caixa pequena. Falta ouvir na TV de verdade. Teste: `node tests/final.js som`.
+11. **Feito no branch, espera o ok do dono.** As torres do 1º e do 2º lugar sobem juntas, com "?" nos pontos, e o vencedor só aparece na coroação. A pergunta com os nomes não começa mais pelo vencedor.
 
 ## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
