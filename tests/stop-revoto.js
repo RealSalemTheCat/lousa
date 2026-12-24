@@ -39,7 +39,7 @@ const { launch, phone, room, wait, OUT } = require('./lib');
   await H.tap('.adx-jn'); await wait(500); await foto('juntar'); ok(await H.ev(`modeEl.querySelectorAll('.adx-it.pg-dst').length`), 'JUNTAR sem destino');
   const a = await quem('Bolacha'), c = await quem('Bollaxa'), v0 = await H.ev('G.si');
   await H.tap(`.adx-it.pg-dst[data-ai="${await H.ev(`(G.seq[G.si].id === '${a}' ? '${c}' : '${a}')`)}"]`); await wait(700); await foto('juntou'); ok(await H.ev(`voteGroup(0, '${a}').includes('${c}')`), 'JUNTAR não juntou');
-  await wait(2600); ok(await H.ev(`G.si !== ${v0}`), 'JUNTAR não seguiu'); ok(await H.ev(`modeEl.querySelector('.mb').scrollTop < 8`), 'ROLADA na resposta seguinte');
+  await wait(5200); ok(await H.ev(`G.si !== ${v0}`), 'JUNTAR não seguiu'); ok(await H.ev(`modeEl.querySelector('.mb').scrollTop < 8`), 'ROLADA na resposta seguinte');
   if (await H.ev(`!document.getElementById('pgMsg').hidden`)){ await H.tap('#pgMsg [data-pgx="undo"]'); await wait(700); ok(await H.ev(`G.si === ${v0} && !voteGroup(0, '${a}').includes('${c}')`), 'DESFAZ não voltou para a resposta'); } else bad.push('DESFAZ sumiu');
   for (let i = 0; i < 14 && !(await H.ev('!!G.seq[G.si].recap')); i++){ await votar(1); await wait(3500); }
   // 3. votar de novo pelo resumo

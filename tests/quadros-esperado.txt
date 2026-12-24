@@ -94,6 +94,7 @@ v196 *senha-ss*                relógio da vez em placas
 v196 cel:senha-deite           idem
 v195 tv:senha-ss*-*         "Já saíram" esfuma só no fim da caixa: a última senha que saiu fica nítida
 v195 tv:stop-regras*         categorias da preparação com lugar fixo, todas à vista, e o QR deitado
+v201 tv:*                    repaginação do Telão: todas as cenas e a faixa de jogadores
 v200 *impostor-*               olhos novos em todas as máscaras, botões do rodapé iguais aos do app e linha “Tempo para a dica”
 v203 *:senha-ss*             cartas novas: pilha de três pontas tortas, pulo que dá a volta e encaixa no fundo, saco preto com névoa, encomenda embrulhada, acerto com visto e voo
 v203 cel:senha-letra           a carta da prévia segue o tamanho novo da pilha

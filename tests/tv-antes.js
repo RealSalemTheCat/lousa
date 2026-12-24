@@ -13,7 +13,7 @@ const OLHO = () => {
       const r = n.parentElement.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue; if (vis(n.parentElement)) __t[s] = now; } };
   setInterval(tick, 60);
   // placar: em que momento cada linha chega ao número final e a ordem fica a final; o texto não diz de quem é o número
-  window.__p = {}; setInterval(() => { const y = [], now = Date.now(); document.querySelectorAll('.stab .srow[data-pv], .tv-scw:not(.out) .tvk[data-k]').forEach(e => { const id = e.dataset.pv || e.dataset.k, n = e.querySelector('.st, .tvk-n'), r = e.getBoundingClientRect(), v = n ? n.textContent.trim() : ''; if (!r.height || +getComputedStyle(e).opacity < .35) return; y.push([r.top, id]); if (!__p[id] || __p[id][0] !== v) __p[id] = [v, now]; });
+  window.__p = {}; setInterval(() => { const y = [], now = Date.now(); document.querySelectorAll('.stab .srow[data-pv], .tv-scw:not(.out) .tvk[data-k]').forEach(e => { const id = e.dataset.pv || e.dataset.k, n = e.querySelector('.st, .tvk-n'), r = e.getBoundingClientRect(), v = n ? n.textContent.trim() : ''; if (!r.height || +getComputedStyle(e).opacity < .35) return; y.push([r.top + (e.matches('.tvk') && r.left > innerWidth * .45 ? 1e5 : 0), id]); if (!__p[id] || __p[id][0] !== v) __p[id] = [v, now]; });
     const o = y.sort((a, b) => a[0] - b[0]).map(x => x[1]).join(); if (y.length && (!__p.ordem || __p.ordem[0] !== o)) __p.ordem = [o, now];
     // pódio: quando os pontos de cada coluna começam a aparecer
     document.querySelectorAll('.cer-pt[data-cer]').forEach(e => { const k = 'pódio ' + (+e.dataset.cer + 1); if (e.textContent && !__p[k]) __p[k] = [1, now]; }); }, 40); };

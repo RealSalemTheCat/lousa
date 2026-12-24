@@ -215,6 +215,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    - Votar de novo no resumo; o placar da rodada abre o resumo de qualquer categoria. O Conexões ganhou o mesmo na conferência do par.
    - Anulada e "já usada": o número incha e murcha a cada passo até o 0 e a carta inteira treme, sem "−10"; Juntar azul, ao lado dos botões de voto, e a sugestão de parecidas só para o anfitrião, na linha de "Já saíram".
    - Publicado na v194 (24/12): a pulsação do voto passava por cima do número. Agora nasce dentro do botão, embaixo do selo, na Adedonha e no Conexões (`tests/selo-voto.js`).
+   - Publicado na v202 (24/12), falta conferir no aparelho: ao juntar duas respostas, os rostos se encontram na carta, bate o carimbo "Juntou!" e os pontos se dividem à vista, na votação, no resumo e na lista da categoria, no celular e no Telão (`tests/stop-juntar.js`). Desfazer uma junção também não pula mais a resposta seguinte.
 6. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)
@@ -471,5 +472,7 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 2. **Publicado na v195.** "Já saíram" do Super Senha esfuma no fim da caixa, não na última senha.
 3. **Publicado na v195.** Categorias da Adedonha na preparação: toda escolhida entra na hora, e a lista tem lugar fixo (a cena não pula com os votos).
 4. Testes: `node tests/tv-impostor-som.js` e `node tests/tv-listas.js`.
-5. **Em andamento.** Repaginação: o dono recusou o mockup desenhado do zero (três direções). Caminho novo: uma versão só, feita sobre o Telão real, que aperfeiçoa a linguagem de hoje;
-   uma tela por vez, a começar pela escrita da Adedonha. Depois do ok: as outras cenas, de 2 a 16 jogadores, Chromium 90 e Modo Desempenho; nivelar os sons gerais do Telão (uns 15 dB mais baixos que os dos jogos).
+5. **Publicado na v201; falta o dono conferir na TV.** Repaginação sobre o Telão real, a partir da escrita da Adedonha, que ele aprovou: sala de espera, preparação dos seis jogos, sorteio da letra, escrita,
+   correção em lista, placares, Segue o Fluxo e Rabisco (cartas, galeria e cadernos), Junta 5, saco preto do Super Senha e faixa de jogadores. Tudo se ajusta de 2 a 16 pessoas (regras na seção "Telão" do CLAUDE.md).
+   Antes e depois com o app rodando: `mockups/telao-real/`.
+6. **A fazer.** Nivelar os sons gerais do Telão (uns 15 dB mais baixos que os dos jogos).

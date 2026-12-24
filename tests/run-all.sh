@@ -46,6 +46,7 @@ CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6
 CEL=320x568 IG=10 run stop-votos.js 12
 run stop-revoto.js 5
+run stop-juntar.js 5
 run stop-limite.js
 CEL=320x568 SCH=light run stop-revoto.js 11
 run con-revoto.js 5
@@ -106,6 +107,8 @@ run layers.js
 GRADE=1 run tv.js all
 run tv-sizes.js
 TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
+run tv-cheia.js
+N=14 CENA=adsum,flbreak,sum,rssum run tv-antes.js all
 run tv-sync.js
 run tv-espera.js
 PREVIA=1 run tv-espera.js
