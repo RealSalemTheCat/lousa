@@ -22,6 +22,7 @@ run palavras-partidas.js
 LIM=1200 run apertado.js
 run ss-adversario.js
 run ss-sorte.js 60
+for m in stop con fluxo rabisco impostor; do LIM=600 run sorte.js $m 12; done
 run ss-fim.js
 run ss-contesta.js
 run ss-tempo.js
@@ -29,6 +30,7 @@ run ss-saco.js
 CEL=360x640 run ss-saco.js
 run ss-guardadas.js
 CEL=360x640 run ss-guardadas.js
+run ss-repetida.js
 run ss-mesa.js
 run ss-banco.js
 CEL=320x568 run ss-banco.js
@@ -43,6 +45,7 @@ run stop-revoto.js 5
 run stop-limite.js
 CEL=320x568 SCH=light run stop-revoto.js 11
 run con-revoto.js 5
+run selo-voto.js 6
 CEL=320x568 SCH=light run con-revoto.js 10
 run juntar.js
 run pegar.js

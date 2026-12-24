@@ -2559,7 +2559,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 190')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 194')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3857,6 +3857,8 @@ function nearT(x, y){
   return L >= 4 && lev(a, b) <= (L >= 8 ? 2 : 1);
 }
 const half = n => Math.max(1, Math.ceil(n / 2));
+/* partida nova na mesma sala: código novo, para nada guardado pela anterior (animação já vista, palpite, ação atrasada) valer nela */
+function gNew(){ const lab = G.gid === MV.labG; G.gid = uid().slice(0, 6); if (lab) MV.labG = G.gid; }
 function gPlayers(){ return NET.roster.filter(r => r.st !== 'off'); }
 function gCard(id){ return NET.roster.find(x => x.id === id) || (G && G.cards && G.cards[id]) || {id, name:'Jogador'}; }
 function gName(id){ return gCard(id).name || 'Jogador'; }
@@ -4338,20 +4340,22 @@ function gameAct(from, a){
       // reabre a última conferência: devolve os peixes ao cardume e volta para os grupos
       const h = G.hist.pop();
       for (const id in h.f) G.fish[id] = Math.max(0, (G.fish[id] || 0) - h.f[id]);
-      G.left += h.sum; G.round = h.round; G.groups = h.groups; G.ans = h.ans; G.fov = h.fov || {}; G.phase = 'judge'; G.jo = 1;
+      fluxoLeft(); G.round = h.round; G.groups = h.groups; G.ans = h.ans; G.fov = h.fov || {}; G.phase = 'judge'; G.jo = 1;
       if (TM.run) stopTimer();
     }
-    else if (a.t === 'fishAdj' && host){ G.fish[a.id] = Math.max(0, (G.fish[a.id] || 0) + a.d); G.left = Math.max(0, G.left - a.d); }
+    else if (a.t === 'fishAdj' && host){ G.fish[a.id] = Math.max(0, (G.fish[a.id] || 0) + a.d); fluxoLeft(); }
     else if (a.t === 'dispute' && G.phase === 'judge'){ balloon(gCard(from), 'dispute'); netBroadcast({k:'act', id: from, s:'dispute'}); return; }
     else if (a.t === 'confirm' && host && G.phase === 'judge'){
       const f = fluxoFish(); let sum = 0;
       for (const id in f){ G.fish[id] = (G.fish[id] || 0) + f[id]; sum += f[id]; }
       ((G.hist || (G.hist = []))).push({round: G.round, groups: JSON.parse(JSON.stringify(G.groups)), ans: G.ans, fov: G.fov, f, sum});
-      G.left = Math.max(0, G.left - sum);
+      fluxoLeft();
       if (G.left <= 0){ G.phase = 'end'; G.v0 = Date.now(); } else { G.round++; netBroadcast({k:'fishmsg', f}); fishToast(f); if (G.cfg.inter !== false){ G.phase = 'break'; if (TM.run) stopTimer(); } else { G.phase = 'write'; newRound(); } }
     }
-    else if (a.t === 'next' && host && G.phase === 'break'){ G.phase = 'write'; newRound(); }
-    else if (a.t === 'again' && host){ G.phase = 'setup'; G.fish = {}; G.round = 0; }
+    else if (a.t === 'next' && host && G.phase === 'break'){
+      // o placar corrigido no intervalo pode ter esvaziado o cardume
+      if (G.left <= 0){ G.round--; G.phase = 'end'; G.v0 = Date.now(); } else { G.phase = 'write'; newRound(); } }
+    else if (a.t === 'again' && host){ G.phase = 'setup'; G.fish = {}; G.hist = []; G.round = 0; gNew(); }
     else return;
     gPush();
   }
@@ -4485,11 +4489,19 @@ function voteMaybeAdvance(){
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
-  G.phase = 'stopping'; G.stopBy = by || null; stopTimer(); gPush(); const gid = G.gid;
+  G.phase = 'stopping'; G.stopBy = by || null; stopTimer(); gPush(); stopArm();
+}
+/* STOP! → recolhe → correção. Vale também quando o anfitrião recarrega a página no meio (renderMode chama): os prazos se perdiam e a
+   rodada ficava presa no STOP! */
+let stopArmK = '';
+function stopArm(){
+  if (NET.role !== 'host' || !G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) return;
+  const gid = G.gid, k = gid + '|' + G.round; if (stopArmK === k) return; stopArmK = k;
+  const rec = () => setTimeout(() => { if (!G || G.phase !== 'collect' || G.gid !== gid) return; if (MV.ans && MV.ansKey === stAnsK()) G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
+  if (G.phase === 'collect'){ rec(); return; }
   setTimeout(() => {
     if (!G || G.phase !== 'stopping' || G.gid !== gid) return;
-    G.phase = 'collect'; gPush();
-    setTimeout(() => { if (!G || G.phase !== 'collect' || G.gid !== gid) return; G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
+    G.phase = 'collect'; gPush(); rec();
   }, 2000);
 }
 /* pontos da rodada: em branco ou letra errada 0; anulada pela maioria 0; repetida e única conforme a regra */
@@ -4555,7 +4567,8 @@ function stopScores(){
       r.zero = !!r.prev;
       r.bon = r.st === 'ok' && G.cfg.rule === 'bonus' && hadLetter(r.id, ci) && !prevUse(r.id, ci, r.t) ? (G.cfg.bonus || 3) : 0;
       if (r.bon){ const e = (((((G.book || {}).u || {})[r.id]) || {})[catK(ci)] || []).filter(e => e.k[0] === L).pop(); r.before = e ? (e.t || e.k) : ''; }
-      r.auto = r.st !== 'ok' || r.zero ? 0 : r.base + r.bon; r.pts = r.ov != null ? r.ov : r.auto; tot[r.id] += r.pts; });
+      r.auto = r.st !== 'ok' || r.zero ? 0 : r.base + r.bon; r.pts = r.ov != null && r.st === 'ok' ? r.ov : r.auto;   // ajustada e depois anulada: vale 0
+      tot[r.id] += r.pts; });
     res.push(rows);
   });
   return {res, tot};
@@ -4636,6 +4649,8 @@ function fluxoFlow(){
   const top = gs.filter(g => g.ids.length === max);
   return max >= 2 && top.length === 1 ? gs.indexOf(top[0]) : -1;
 }
+/* o cardume é sempre o que falta entregar: conta de novo a cada mudança, então corrigir não cria nem some com peixe */
+function fluxoLeft(){ G.left = Math.max(0, G.cfg.pool - Object.values(G.fish).reduce((t, n) => t + n, 0)); }
 function fluxoFish(){
   const flow = fluxoFlow(), f = {};
   G.groups.forEach((g, gi) => g.ids.forEach(id => {
@@ -5059,13 +5074,13 @@ function cxAct(from, a, host){
       if (B){ B.who.push(id); const ks = B.keys || (B.keys = [B.key]); if (!ks.includes(key)) ks.push(key); B.ts = ++c.tick; B.mj = c.tick; }
       else c.groups.push({id: ++c.gseq, t, key, who:[id], bad: !!g.bad, why: g.why || '', ts: ++c.tick}); });
   }
-  else if (a.t === 'next' && host && c.phase === 'reveal' && c.pend){ cxClosePair(); }
+  else if (a.t === 'next' && host && c.phase === 'reveal' && c.pend && !c.cur){ cxClosePair(); }
   else if (a.t === 'nextround' && host && c.phase === 'score'){ cxNewRound(); }
   else if (a.t === 'finish' && host && c.phase === 'score'){ c.phase = 'end'; c.v0 = Date.now(); }
   // o anfitrião corrige o placar no intervalo (vale para o total e para a rodada)
   else if (a.t === 'adj' && host && c.phase === 'score' && a.id){ const d = a.d > 0 ? 1 : -1; c.totals[a.id] = (c.totals[a.id] || 0) + d; (c.rt || (c.rt = {}))[a.id] = (c.rt[a.id] || 0) + d;
     const lr = (c.plog || [])[(c.plog || []).length - 1]; if (lr && lr.r === c.round && lr.tot){ lr.tot[a.id] = (lr.tot[a.id] || 0) + d; (lr.adj || (lr.adj = {}))[a.id] = (lr.adj[a.id] || 0) + d; } }
-  else if (a.t === 'again' && host && c.phase === 'end'){ c.phase = 'setup'; c.round = 0; }
+  else if (a.t === 'again' && host && c.phase === 'end'){ c.phase = 'setup'; c.round = 0; c.totals = {}; c.plog = []; gNew(); }
   else return;
   gPush();
 }
@@ -5086,16 +5101,18 @@ function cxRoll(k){
 function cxCollect(){
   const c = G, big = TPC.on(); if (c.phase !== 'write') return;
   if (TM.run) stopTimer();
-  c.phase = 'collect'; gPush();
+  c.phase = 'collect'; c.ct = Date.now(); gPush();
   if (c.done && c.done[0]) cxSt(c.done[0]).fast++;
-  setTimeout(() => {
-    if (!G || G.mode !== 'con' || G.phase !== 'collect') return;
-    if (MV.cxa) G.ans[myId()] = cxClean(MV.cxa);
-    const ids = gAll().filter(id => (G.ans[id] || []).some(x => String(x || '').trim()));
-    G.order = ids.sort(() => Math.random() - .5);
-    G.phase = 'reveal'; G.pi = 0; G.tick = G.tick || 0; G.gseq = G.gseq || 0; G.curN = G.curN || 0;
-    cxStartPair(); gPush();
-  }, big ? 1150 : 1700);
+  setTimeout(cxCollected, big ? 1150 : 1700);
+}
+// também chamada por cxWatch: se o anfitrião recarrega a página no meio da coleta, o temporizador acima se perde
+function cxCollected(){
+  if (!G || G.mode !== 'con' || G.phase !== 'collect') return;
+  if (MV.cxa) G.ans[myId()] = cxClean(MV.cxa);
+  const ids = gAll().filter(id => (G.ans[id] || []).some(x => String(x || '').trim()));
+  G.order = ids.sort(() => Math.random() - .5);
+  G.phase = 'reveal'; G.pi = 0; G.tick = G.tick || 0; G.gseq = G.gseq || 0; G.curN = G.curN || 0;
+  cxStartPair(); gPush();
 }
 function cxStartPair(){
   const c = G, n = c.order.length || 1, s = c.pi % n;
@@ -5695,13 +5712,7 @@ let FXK = 1;
 function rc(el){ const r = el.getBoundingClientRect(), k = FXK; return k === 1 ? r : {left: r.left / k, top: r.top / k, width: r.width / k, height: r.height / k, right: r.right / k, bottom: r.bottom / k}; }
 const cxRoot = () => (TV.on && document.querySelector('.tvcxp')) || modeEl;
 function cxVoteFx(b){
-  b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
-  const r = document.createElement('i'); r.className = 'cxvfx'; b.appendChild(r);
-  r.animate([{opacity:.9, transform:'translate(-50%,-50%) scale(1)'}, {opacity:0, transform:'translate(-50%,-50%) scale(1.18,1.6)'}], {duration:520, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => r.remove();
-  for (let i = 0; i < 10; i++){ const p = document.createElement('i'); p.className = 'cxvp'; b.appendChild(p);
-    const a = Math.PI * 2 * i / 10 + Math.random() * .3, dx = Math.cos(a) * (b.offsetWidth * .5 + 12 + Math.random() * 14), dy = Math.sin(a) * (b.offsetHeight * .5 + 10 + Math.random() * 12);
-    p.animate([{opacity:1, transform:'translate(0,0) scale(1)'}, {opacity:0, transform:`translate(${dx}px,${dy}px) scale(.3)`}], {duration:520 + Math.random() * 200, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => p.remove(); }
-  cxSnd(() => tone({f: b.classList.contains('no') ? 330 : 660, type:'triangle', dur:.1, vol:.05}));
+  vtPulse(b); cxSnd(() => tone({f: b.classList.contains('no') ? 330 : 660, type:'triangle', dur:.1, vol:.05}));
 }
 function cxListSync(hold){
   const c = G, host = NET.role === 'host', box = $('#cxList'), R = MV.cxr; if (!box) return;
@@ -6103,7 +6114,9 @@ function cxWatch(){
   cxWatchIv = setInterval(() => {
     if (!G || G.mode !== 'con' || NET.role !== 'host'){ clearInterval(cxWatchIv); cxWatchIv = 0; return; }
     const c = G, cur = c.cur, el = cur ? Date.now() - cur.at : 0;
-    if (c.phase === 'collect' && Date.now() - (c.ct || 0) > 5000){ c.ct = Date.now(); }
+    if (c.phase === 'collect' && Date.now() - (c.ct || 0) > 5000){ cxCollected(); return; }
+    // só faltava quem saiu: espera a volta pelo mesmo tempo da votação da Adedonha e fecha a escrita
+    if (c.phase === 'write' && c.done.length && gPlayers().every(p => c.done.includes(p.id))){ if (!MV.cxGo) MV.cxGo = Date.now(); else if (Date.now() - MV.cxGo > VOTE_GRACE){ MV.cxGo = 0; cxCollect(); return; } } else MV.cxGo = 0;
     if (c.phase !== 'reveal') return;
     if (cur && cur.st === 'flip' && el > 2600) cxAfterFlip();
     else if (cur && cur.st === 'verdict' && el > 4200) cxCommit();
@@ -6176,6 +6189,7 @@ function renderMode1(){
   rsTimerSync();
   rsBoardSync();
   ssPlaySync(); ssCvSync();
+  ssNoteGuest();
   if (NET.role === 'host' && G && G.mode === 'senha'){ ssLoadDeck(); if (G.phase === 'play' && !ssWT) ssWatch(); if (G.phase === 'bag') ssBagTimer(); if (G.phase === 'teams') ssDrawArm(); if (G.phase === 'vez' && !MV.ssVoteT) ssVoteArm(); }
   if ((!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) && stopFxRound !== 'demo') stopFxHide();
   if (!G || G.mode !== 'stop' || G.phase !== 'draw') drawFxStop();
@@ -6183,6 +6197,7 @@ function renderMode1(){
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
   voteArm();
   if (NET.role === 'host' && G && G.mode === 'rabisco') rsWatch();
+  stopArm();
   imArm(); if (!imStaged()) imOff();
   if (NET.role === 'host' && G && G.mode === 'con'){ cxWatch(); if (G.cur && G.cur.st === 'vote') cxVoteCheck(); }
   if (!G || G.mode !== 'con'){ modeEl.classList.remove('cxm', 'cb'); cxClearLater(); }
@@ -6269,8 +6284,9 @@ function morphAttrs(x, y, live){
   for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + (x._seg ? ' ind' : '') + (x._fs ? ' sg-s' : x._fc ? ' sg-c' : '') : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
 }
 const morphEl = (x, y) => { morphAttrs(x, y); morphKids(x, y); };
+// _fx: efeito passageiro que mora dentro do nó (onda do voto); não está no HTML e some sozinho
 function morphKids(a, b){
-  const an = [...a.childNodes], bn = [...b.childNodes];
+  const an = [...a.childNodes].filter(x => !x._fx), bn = [...b.childNodes];
   bn.forEach((y, i) => {
     const x = an[i];
     if (!x){ a.appendChild(y); return; }
@@ -6605,6 +6621,16 @@ function adList(ci, rows, near, cur){
 /* selo de voto no canto do botão, igual em todos os jogos: quantos votaram assim e, se o voto é seu, o visto. O contorno
    vazado do botão (.on) diz o mesmo de longe. A cor vem do botão (--v) */
 const vtChip = (n, mine) => n || mine ? `<i class="vchip ${mine ? 'me' : ''}">${mine ? ico('ok', 3.4) : ''}${n ? `<b class="vchip-n">${n}</b>` : ''}</i>` : '';
+/* voto dado: o botão salta e solta uma onda e faíscas da cor dele (Adedonha e Conexões). Tudo nasce DENTRO do botão, para o
+   selo de votos (z-index 1) ficar sempre por cima; na camada solta do body a onda cobria o número. `_fx`: morphKids não mexe */
+function vtPulse(b){
+  b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'}); if (flxCalm()) return;
+  const w = b.offsetWidth, h = b.offsetHeight, rnd = n => Math.random() * n;
+  const go = (cls, frames, duration) => { const e = document.createElement('i'); e.className = cls; e._fx = 1; b.appendChild(e); const a = e.animate(frames, {duration, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'}); a.onfinish = a.oncancel = () => e.remove(); };
+  go('vtfx-w', [{opacity:.9, transform:'none'}, {opacity:0, transform:'scale(1.16,1.5)'}], 520);
+  for (let i = 0; i < 10; i++){ const t = Math.PI * i / 5 + rnd(.3), at = (x, y, k) => `translate(${(Math.cos(t) * x).toFixed(1)}px,${(Math.sin(t) * y).toFixed(1)}px) scale(${k})`;
+    go('vtfx-p', [{opacity:1, transform:at(w * .3, h * .3, 1)}, {opacity:0, transform:at(w * .5 + 12 + rnd(14), h * .5 + 10 + rnd(12), .3)}], 520 + rnd(200)); }
+}
 /* Juntar na votação: mesmo relevo dos botões de voto, em azul e mais estreito (Adedonha e Conexões) */
 const vtJoin = (at, cls) => `<button class="vjn press ${cls}" ${at}>${ico('join', 2.2)}<span class="vjn-t">Juntar</span></button>`;
 function adHead(title, sub){
@@ -6744,13 +6770,7 @@ function adFly(f){
   c.animate([{transform:'none', opacity:1}, {transform:`translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${by + b.height / 2 - a.top - a.height / 2}px) scale(${(b.width / a.width).toFixed(3)},${(b.height / a.height).toFixed(3)})`, opacity:.25}], {duration:400, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
   setTimeout(() => { c.remove(); const x = modeEl.querySelector(`[data-ai="${CSS.escape(f.id)}"]`); if (!x) return; x.style.opacity = ''; adS.list(); x.animate([{transform:'scale(1.04)'}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)'}); }, 390);
 }
-/* voto dado: o botão salta e solta uma onda e faíscas da cor dele */
-function adPress(b, ok){
-  adS.vote(ok); b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'}); if (flxCalm()) return;
-  const c = adC(b), w = adAdd('adx-wave' + (ok ? '' : ' no')); w.style.width = c.w + 'px'; w.style.height = c.h + 'px';
-  w.animate([{opacity:.9, transform:adT(c.x, c.y)}, {opacity:0, transform:adT(c.x, c.y) + ' scale(1.16,1.5)'}], {duration:520, easing:'ease-out', fill:'both'}).onfinish = () => w.remove();
-  for (let i = 0; i < 10; i++){ const p = adAdd('adx-sp' + (ok ? '' : ' no')), t = Math.PI * i / 5 + Math.random() * .3; p.animate([{opacity:1, transform:adT(c.x + Math.cos(t) * c.w * .3, c.y + Math.sin(t) * c.h * .3)}, {opacity:0, transform:adT(c.x + Math.cos(t) * (c.w * .5 + 18), c.y + Math.sin(t) * (c.h * .5 + 16), .3)}], {duration:560, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'}).onfinish = () => p.remove(); }
-}
+function adPress(b, ok){ adS.vote(ok); vtPulse(b); }
 function stopPlayStatus(){
   const filled = G.final.filter((_, i) => String(MV.ans[i] || '').trim()).length, all = filled === G.final.length;
   setTx($('#mFill'), `${filled}/${G.final.length} preenchidas`);
@@ -8068,8 +8088,11 @@ function hostAccept(slot){
   NET.peers.set(slot.id, pe);
   if (NV.mode === 'invite') nvInviteNext(true);
 }
+/* caiu bem na hora de revelar e voltou enquanto as respostas são recolhidas: pede a dele de novo */
+function peCollect(pe){ if (NET.collect && pe.card && !pe.tv && !pe.spect && !NET.collect[pe.card.id]) pe.send({k:'collect'}); }
 /* estado inteiro para um jogador: entrou, voltou de uma queda ou percebeu que perdeu uma mensagem */
 function hostFull(pe){
+  peCollect(pe);
   if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
   if (TM.run) pe.send({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
   if (imOn()) imTell(pe.card.id);
@@ -8105,7 +8128,8 @@ function hostMsg(pe, m){
       return;
     }
     pe.card = m.p;
-    if (first && NET.phase === 'writing' && (TM.run || revTogether() && NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
+    if (imOn()) ;   // o Impostor cuida de quem chega no meio (imJoin); o aviso abaixo é da lousa
+    else if (first && NET.phase === 'writing' && (TM.run || revTogether() && NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
     if (first && !pe.card0){
       pe.st = pe.st || 'idle'; pe.ready = !!pe.ready; balloon(pe.card, 'join'); sfx('show');
       if ((nz(S.g.balF, 2)) === 0 || presenting) toast(`${pe.card.name || 'Jogador'} entrou na sala`);
@@ -8115,6 +8139,7 @@ function hostMsg(pe, m){
     // o endereço da ponte vai junto: se a ligação direta cair, a pessoa continua por ela sem recarregar
     if (!pe.relay && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
     if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
+    if (!first) peCollect(pe);
     if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
     if (G && G.mode === 'senha' && (G.pl || []).indexOf(pe.card.id) < 0){ ssLateIn(pe.card.id); if (G.pl.includes(pe.card.id)) gPush(); }
     if (imOn()) imTell(pe.card.id);
@@ -9770,7 +9795,9 @@ function createRoomOnline(restore){
   setTimeout(tvRelayHost, 0);
   if (restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
-    NET.banned = new Set(restore.banned || []); G = restore.G || null; if (G && G.jo === 0) G.jo = 1; nmMsg({g: G}); NET.feed = [];
+    NET.banned = new Set(restore.banned || []); G = restore.G || null; if (G && G.jo === 0) G.jo = 1;
+    // recarregou enquanto recolhia as respostas do Fluxo: elas se perderam, mas continuam na lousa de cada um. A rodada volta para a escrita
+    if (G && G.mode === 'fluxo' && G.phase === 'write') NET.phase = 'writing'; nmMsg({g: G}); NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
     gaSeenLoad(restore.gas); tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
@@ -10289,7 +10316,7 @@ let forceUncover = false, forceCover = false;
 // mede a diferença de relógio com várias idas e voltas e fica com a mais rápida (a mais precisa)
 function clockSample(m){
   const now = Date.now(), rtt = now - m.t; if (rtt < 0 || rtt > 5000) return;
-  if (!NET.offOk || rtt <= NET.rtt * 1.3 || now - NET.offAt > 60000){ NET.off = m.h + rtt / 2 - now; NET.rtt = rtt; NET.offOk = true; NET.offAt = now; }
+  if (!NET.offOk || rtt <= NET.rtt * 1.3 || now - NET.offAt > 60000){ const was = NET.off || 0; NET.off = m.h + rtt / 2 - now; NET.rtt = rtt; NET.offOk = true; NET.offAt = now; if (Math.abs(NET.off - was) > 400) imClock(); }
 }
 function clockSync(){
   if (NET.role !== 'guest') return;
@@ -11108,16 +11135,17 @@ function rsBagBuild(){
   for (const id of Object.keys(G.bag || {})) for (const w of G.bag[id]){ const k = coreT(w); if (!k || seen.has(k)) continue; seen.add(k); pool.push({w, by: id}); }
   G.pool = rsShuf(pool); G.burn = [];
 }
-function rsBagDraw(id){
+function rsBagDraw(id, no){   // no = a palavra que a pessoa acabou de trocar
   let i = !G.pool.length ? -1 : G.cfg.own ? G.pool.findIndex(x => x.by !== id) : 0;
   if (i < 0 && G.pool.length) i = 0;
-  if (i < 0 && G.burn.length){ G.pool = rsShuf(G.burn.map(w => ({w, by:''}))); G.burn = []; return rsBagDraw(id); }
+  const old = i < 0 ? G.burn.filter(w => w !== no) : [];
+  if (old.length){ G.pool = rsShuf(old.map(w => ({w, by:''}))); G.burn = G.burn.filter(w => w === no); return rsBagDraw(id, no); }
   if (i < 0) return rsDeck(1)[0];
   return G.pool.splice(i, 1)[0].w;
 }
 function rsDealFor(id, d){
   const src = G.cfg.src;
-  if (src === 'bag'){ if (d.w) G.burn.push(d.w); d.w = rsBagDraw(id); d.opts = null; d.idx = -1; }
+  if (src === 'bag'){ const no = d.w; if (no) G.burn.push(no); d.w = rsBagDraw(id, no); d.opts = null; d.idx = -1; }
   else if (src === 'cards'){   // cartas do jogo: o app só rola o dado, a pessoa digita a palavra da carta
     let n = 0; if (G.cfg.pick === 'dice') do { n = 1 + Math.floor(Math.random() * 6); } while (n === d.n && d.roll);
     d.n = n; d.w = ''; d.opts = null; d.idx = -1; d.ok = false;
@@ -11293,9 +11321,9 @@ function rsAct(from, a, host){
     else return;
   }
   else if (a.t === 'rsRound' && host && G.phase === 'recap'){
-    if (G.round >= c.rounds){ G.phase = 'end'; G.v0 = Date.now(); } else if (!rsStartRound()) return;
+    if (G.round >= c.rounds){ G.phase = 'end'; G.v0 = Date.now(); } else if (!rsStartRound()){ toast('Faltam jogadores: o Rabisco Sem Fio precisa de pelo menos 2'); return; }
   }
-  else if (a.t === 'again' && host && (G.phase === 'end' || G.phase === 'recap')){ G.phase = 'setup'; G.round = 0; G.totals = {}; G.base = {}; G.nb = []; G.order = []; G.plog = []; G.fh = []; Object.keys(RSD).forEach(k => delete RSD[k]); if (TM.run || TM.paused) stopTimer(); }
+  else if (a.t === 'again' && host && (G.phase === 'end' || G.phase === 'recap')){ G.phase = 'setup'; G.round = 0; G.totals = {}; G.base = {}; G.nb = []; G.order = []; G.plog = []; G.fh = []; gNew(); Object.keys(RSD).forEach(k => delete RSD[k]); if (TM.run || TM.paused) stopTimer(); }
   else return;
   gPush();
   rsWatch();
@@ -11307,14 +11335,23 @@ function rsDrawing(){ return !!(G && G.mode === 'rabisco' && G.phase === 'step' 
 function rsPack(){
   const o = snapOf(P()); o.text = ''; delete o.name; delete o.icon; delete o.accent;
   o.strokes = (o.strokes || []).map(st => Object.assign({}, st, st.p ? {p: st.p.map(q => q.map(n => +(+n).toFixed(1)))} : {}));
+  return rsSlim(o);
+}
+/* desenho muito cheio passava do limite de envio e era recusado sem aviso (a página ficava em branco): perde pontos do meio dos
+   traços, que não fazem falta no olho, até caber; só em último caso saem os traços menores */
+const RS_MAXK = 260000, RS_MAXS = 4000;
+function rsSlim(o){
+  const big = () => o.strokes.length > RS_MAXS || JSON.stringify(o).length > RS_MAXK - 5000;
+  for (let i = 0; i < 6 && big(); i++) o.strokes.forEach(st => { if (st.p && st.p.length > 4) st.p = st.p.filter((_, j, a) => j % 2 === 0 || j === a.length - 1); });
+  while (big()){ const lim = o.strokes.map(st => (st.p || []).length).sort((a, b) => a - b)[Math.ceil(o.strokes.length * .1)]; let k = Math.ceil(o.strokes.length * .1); o.strokes = o.strokes.filter(st => !((st.p || []).length <= lim && k-- > 0)); }
   return o;
 }
 function rsClean(d){
-  if (!d || !Array.isArray(d.strokes) || d.strokes.length > 600) return null;
-  const strokes = d.strokes.filter(st => st && typeof st.t === 'string' && Array.isArray(st.p)).slice(0, 600);
+  if (!d || !Array.isArray(d.strokes) || d.strokes.length > RS_MAXS) return null;
+  const strokes = d.strokes.filter(st => st && typeof st.t === 'string' && Array.isArray(st.p));
   const o = Object.assign({}, d, {strokes, text: ''});
   if (o.ref && !(o.ref.w > 0 && o.ref.h > 0)) o.ref = null;
-  try{ if (JSON.stringify(o).length > 260000) return null; }catch(_){ return null; }
+  try{ if (JSON.stringify(o).length > RS_MAXK) return null; }catch(_){ return null; }
   return o;
 }
 /* a lousa vira a folha de desenho: limpa na primeira vez do passo, guarda o que o jogador tinha e devolve depois */
@@ -11901,6 +11938,20 @@ const SSD = {gid:'', deck:[], bag:[], n:0, old:[], pull:{}, fresh:[]};   // bag 
 function ssSaveDeck(){ try{ localStorage.setItem('lousa.ssd', JSON.stringify(SSD)); }catch(_){} }
 function ssLoadDeck(){ if (!G || SSD.gid === G.gid) return; try{ const o = JSON.parse(localStorage.getItem('lousa.ssd') || 'null'); if (o && o.gid === G.gid){ SSD.deck = o.deck || []; SSD.bag = o.bag || []; SSD.mix = !!o.mix; SSD.old = o.old || []; SSD.pull = o.pull || {}; SSD.fresh = o.fresh || []; SSD.n = o.n || 0; SSD.gid = o.gid; } }catch(_){} }
 const ssUsed = () => (S.g.ssUsed || (S.g.ssUsed = []));
+/* histórico do "não repetir": só o que foi marcado (acertada, pulada ou anulada) e veio do banco; a que ficou à mostra ou só apareceu na lista não conta
+   (escolha do dono). Fica em ordem, com a mais recente no fim: quando faltam novas, voltam as mais antigas */
+const ssMarked = cards => cards.filter(e => e.s !== 'bag' && e.s !== 'enc' && e.r !== 'm').map(e => e.w);
+function ssNote(words){
+  const add = [...new Set(words.map(normT))].filter(Boolean); if (!add.length || !G.cfg.norep || labIn()) return;
+  const k = new Set(add), u = ssUsed().filter(w => !k.has(w)).concat(add); S.g.ssUsed = u.slice(-20000); save();
+}
+/* o convidado também anota o que saiu: na próxima vez o anfitrião pode ser ele */
+function ssNoteGuest(){
+  if (NET.role !== 'guest' || !G || G.mode !== 'senha' || !G.hist || !G.hist.length) return;
+  const k = G.gid + ':' + G.hist.length; if (MV.ssNg === k) return;
+  const from = MV.ssNg && MV.ssNg.startsWith(G.gid + ':') ? +MV.ssNg.slice(G.gid.length + 1) : 0; MV.ssNg = k;
+  ssNote(G.hist.slice(from).flatMap(h => ssMarked(h.cards)));
+}
 /* palavras guardadas: o que a mesa já pôs no saco fica no aparelho do anfitrião e volta em outras partidas.
    {w, at: última vez que saiu (0 = ainda não), n: quantas vezes, in: quando entrou}. G só leva quantas são; a palavra fica em SSD */
 const SS_GK = 600, ssSack = () => labIn() ? MV.labSack || (MV.labSack = []) : (S.g.ssSack || (S.g.ssSack = [])), ssSackSet = L => { if (labIn()) MV.labSack = L; else S.g.ssSack = L; };   // no laboratório a lista é de mentira
@@ -11922,11 +11973,13 @@ const ssRdN = () => ssSame() ? (G.rd || 0) + 1 : G.round;   // número da rodada
 /* o saco acabou e a mesa escolheu não completar com o banco: a partida termina aqui, sem vezes vazias */
 const ssDry = () => { const c = G.cfg; return !ssSame() && c.src.length === 1 && c.src[0] === 'bag' && c.bagEmpty === 'end' && !SSD.deck.length; };
 function ssBuildDeck(bankOnly){
-  const c = G.cfg, used = c.norep ? new Set(ssUsed()) : new Set();
+  const c = G.cfg, used = new Map(c.norep ? ssUsed().map((w, i) => [w, i]) : []);
   let bank = c.src.some(s => s !== 'bag') || bankOnly ? (ssBankFit(bankOnly ? Object.assign({}, c, {src: ['app', 'dic']}) : c) || []) : [];
-  let pool = bank.filter(x => !used.has(normT(x.w)));
-  if (bank.length && pool.length < 30){ pool = bank.slice(); if (c.norep) MV.ssReset = true; }
-  const deck = ssSpread(pool).map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
+  let pool = ssSpread(bank.filter(x => !used.has(normT(x.w))));
+  // poucas novas: elas saem primeiro, e atrás vêm as que saíram há mais tempo, em grupos de 60 embaralhados
+  if (pool.length < 600){ const old = bank.map(x => [used.get(normT(x.w)), x]).filter(p => p[0] != null).sort((a, b) => a[0] - b[0]).map(p => p[1]).slice(0, 600 - pool.length);
+    for (let i = 0; i < old.length; i += 60) pool = pool.concat(ssSpread(old.slice(i, i + 60))); }
+  const deck = pool.map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
   // saco preto sozinho: ele é o baralho. Junto com o banco, as palavras dele não entram aqui (sumiriam entre milhares): ssBagMix as espalha pelas vezes
   if (!bankOnly && c.src.includes('bag') && !deck.length) return ssShuffle(ssBagCards());
   // três rodadas com as mesmas cartas: o banco inteiro não acabaria nunca. O baralho da partida é o saco mais o que falta para rCards
@@ -12133,7 +12186,7 @@ function ssBegin(){
   G.hist = []; G.adj = {}; G.round = 0; G.rd = 0; G.bag = {}; G.bagOk = {}; G.enc = {}; G.encDone = []; G.tn = null; G.vz = null; G.teams = []; G.v0 = 0; G.stats = {}; G.ban = {}; G.mk = {}; G.mkL = ''; ssPl().forEach(id => { if (ssHasDev(id)) G.mk[id] = 0; });
   // nada da partida anterior continua (o saco fechado prendia a segunda partida em "Misturando as palavras…")
   G.bagShut = 0; G.bagTEnd = 0; G.draw = null; G.sched = []; G.si = 0; G.encW = null; G.encSent = null; G.deckOut = false; G.scoreEnd = false; G.fast = null; G.duo = null; G.cruel = null; MV.ssBagMe = null;
-  SSD.gid = G.gid; SSD.deck = []; SSD.bag = []; SSD.mix = false; SSD.n = 0; SSD.old = old; SSD.pull = {}; SSD.fresh = []; MV.ssReset = false; G.old = old.length; G.sk = bag ? ssSack().length - old.length : 0; G.sack = null;
+  SSD.gid = G.gid; SSD.deck = []; SSD.bag = []; SSD.mix = false; SSD.n = 0; SSD.old = old; SSD.pull = {}; SSD.fresh = []; G.old = old.length; G.sk = bag ? ssSack().length - old.length : 0; G.sack = null;
   if (bag){ G.phase = 'bag'; G.bagT0 = hostNow(); if (!c.bagN) G.bagTEnd = hostNow() + 3400; else if (c.bagEnd === 't') G.bagTEnd = hostNow() + c.bagT * 1000; ssSaveDeck(); ssBagTimer(); return true; }
   return ssAfterBag();
 }
@@ -12213,7 +12266,7 @@ function ssClose(){
   if (!tn.lr){ v.Q.forEach(i => { const x = tn.q[i]; if (x.s === 'enc'){ if (!reached.has(i)) cards.push({w: x.w, c: x.c, d: x.d, s: x.s, by: x.by, r:'m', i}); return; } (reached.has(i) || i === seen ? bottom : back).push(x); }); }
   SSD.seen = seen >= 0 && tn.q[seen] ? tn.q[seen].w : '';
   ssGiveBack(back, true); ssGiveBack(bottom); ssSaveDeck();
-  if (c.norep){ const u = ssUsed(); cards.forEach(e => { if (e.s !== 'bag' && e.s !== 'enc' && e.r !== 'm'){ const k = normT(e.w); if (!u.includes(k)) u.push(k); } }); if (u.length > 20000) u.splice(0, u.length - 20000); save(); }
+  ssNote(ssMarked(cards));
   const h = {k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards, bonus: v.full ? c.lrBonus : 0, why: tn.why, dev: tn.dev, at: tn.c0, dur: tn.dur, ts: ssTimes(tn)};
   G.hist.push(h); ssStats(h, tn); ssSackSeen(cards);
   G.tn = null; G.phase = 'vez'; G.vz = {h: G.hist.length - 1, vote: null};
@@ -13140,7 +13193,7 @@ function ssSetupHTML(){
         + ssRow('Onde entram', ssSeg('encWhere', [['first', 'No começo'], ['mix', 'Misturadas']], c.encWhere), 1, c.encWhere === 'first' ? 'Todas abrem a vez de quem recebe.' : 'A primeira abre a vez; as outras entram a cada 2 ou 3 cartas.')
         + ssRow('Pular encomenda', ssSeg('encSkip', [['no', 'Não pode'], ['yes', 'Pode']], c.encSkip), 1, c.encSkip === 'no' ? 'Quem recebe tem que acertar ou anular; o tempo continua correndo.' : 'Pulada conta como perdida e não volta.')
         + ssRow('Encomenda acertada vale', ssStep('encPts'), 0, 'Pontos por senha para a equipe que recebeu.') + ssRow('Perdida dá a quem mandou', ssStep('encLost'), 0, 'Pontos por senha pulada, anulada ou sem tempo.') : ''))}
-    ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'O app dá preferência a senhas novas neste celular.') + (c.norep ? ssRow('Já saíram neste aparelho', `<span class="ss-bnr"><b class="ss-num">${used.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></span>`) : ''))}
+    ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'Senha acertada, pulada ou anulada sai do sorteio neste celular. Quando faltam novas, voltam as mais antigas.') + (c.norep ? ssRow('Já saíram neste aparelho', `<span class="ss-bnr"><b class="ss-num">${used.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></span>`) : ''))}
     ${ssSec('Senhas banidas', ssRow('A mesa também pode banir', ssTg('banM'), 0, 'Mais da metade da mesa bane uma senha. O anfitrião sempre pode.') + ssRow('Banidas até agora', `<span class="ss-bnr"><b class="ss-num">${ssBans().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="bans">Gerenciar</button></span>`))}
     ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick'), 0, 'Som nos últimos 10 segundos.'))}
     ${optF()}
@@ -14113,11 +14166,12 @@ const IM_LIVE = /^(intro|card|clue|decide|vote|reveal|last|score)$/;
 const imOn = () => !!(G && G.mode === 'impostor'), imStaged = () => imOn() && IM_LIVE.test(G.phase);
 const imK = n => G.cfg.imps ? Math.min(G.cfg.imps, Math.max(1, Math.floor((n - 1) / 2))) : n <= 8 ? 1 : n <= 12 ? 2 : 3;
 const imMaxR = n => G.cfg.maxr || (n <= 5 ? 3 : 2);
+const imMr = () => G.mr || imMaxR(G.pl.length);   // vale o da mesa que recebeu as cartas: quem entra no meio não muda o limite
 const imNeed = () => { const n = imHere().length; return (n >> 1) + 1; };
 const imHere = () => (G.pl || []).filter(gOnline);
 const imNames = l => { const n = l.map(gName), z = n.pop(); return n.length ? n.join(', ') + ' e ' + z : z || ''; };
 const imCats = () => SS_CATS.map((c, i) => [c[0], c[1], i]).filter(c => c[0] !== 'expressoes');   // expressão entrega demais: fica fora do banco do jogo
-let IMD = null, IMR = null; const IMH = {k:'', t:0, tup:0, gone:0};
+let IMD = null, IMR = null; const IMH = {k:'', t:0, tup:0, gone:0, jd:0};
 function imKeep(){ if (NET.role === 'host' && IMD) try{ localStorage.setItem('lousa.imd', JSON.stringify(IMD)); }catch(_){} }
 function imLoad(){ if (IMD && G && IMD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.imd') || 'null'); if (d && G && d.gid === G.gid) IMD = d; }catch(_){} }
 /* o papel de cada um: w = palavra (vazia para o impostor), i = é impostor, m = os outros impostores (se a regra deixa saber) */
@@ -14149,9 +14203,10 @@ function imWord(){
 function imGo(ph, o){ Object.assign(G, {phase: ph, at: Date.now(), til: 0}, o); gPush(); }
 /* sw: 1 = troca pedida, 2 = o impostor saiu da sala */
 function imDeal(sw){
+  imSit(imLate());
   const on = imHere(), n = on.length, x = imWord(), imps = ssShuffle(on).slice(0, imK(n)); if (TM.run || TM.paused) stopTimer();
   IMD = {gid: G.gid, d: (G.spin || 0) + 1, w: x.w, c: (SS_CATS[x.c] || ['', ''])[1], imps, rq:[], votes:{}};
-  Object.assign(G, {spin: IMD.d, cat: G.cfg.cat ? IMD.c : '', nimp: imps.length, seen:[], rq:0, sw: sw || 0, step:0, ci:0, ri:0, rp:'', dec:{}, dw:null, dby:0, voted:[], tie:[], rv:null, imps:null, word:'', gs:'', tup:0, vat:0, jd:'', gain:null, why:null});
+  Object.assign(G, {spin: IMD.d, mr: imMaxR(G.pl.length), cat: G.cfg.cat ? IMD.c : '', nimp: imps.length, seen:[], rq:0, sw: sw || 0, step:0, ci:0, ri:0, rp:'', dec:{}, dw:null, dby:0, voted:[], tie:[], rv:null, imps:null, word:'', gs:'', tup:0, vat:0, jd:'', gain:null, why:null});
   imKeep(); imTell(); imGo('card');
 }
 function imRound(){
@@ -14207,6 +14262,7 @@ function imArm(){
   if (NET.role !== 'host' || !imOn()){ hostClear(IMH.t); IMH.t = 0; IMH.k = ''; return; }
   const k = [G.gid, G.phase, G.round, G.spin, G.step, G.ci, G.ri, G.til].join('|'); if (k === IMH.k) return; IMH.k = k; hostClear(IMH.t); IMH.t = 0;
   if (G.til) IMH.t = hostLater(() => { IMH.t = 0; IMH.k = ''; imNext(); }, Math.max(40, G.til - Date.now()));
+  imCheck();   // fase ou vez nova pode começar com alguém já fora da sala, ou com alguém de volta esperando para entrar
 }
 function imNext(){
   if (NET.role !== 'host' || !imOn()) return; const p = G.phase; imLoad(); if (!IMD && p !== 'intro' && p !== 'score' && p !== 'end'){ imDeal(1); return; }
@@ -14218,7 +14274,7 @@ function imNext(){
   else if (p === 'reveal'){ const rv = G.rv; if (rv.again) imVote(1, rv.top); else if (rv.hit && G.cfg.last !== 'no') imLast(); else imScore(); }
   else if (p === 'last' && !G.rp) imMark(imSame(G.gs, IMD.w));
 }
-function imAfterClues(){ if (G.step >= imMaxR(G.pl.length)) imVote(0); else if (G.cfg.dec === 'fixed') imGo('clue', {step: G.step + 1, ci:0}); else imGo('decide', {dec:{}, dw:null, dby:0}); }
+function imAfterClues(){ if (G.step >= imMr()) imVote(0); else if (G.cfg.dec === 'fixed') imGo('clue', {step: G.step + 1, ci:0}); else imGo('decide', {dec:{}, dw:null, dby:0}); }
 function imVote(ri, tie){ IMD.votes = {}; imKeep(); if (G.cfg.vtime) startTimer(G.cfg.vtime * 1000); imGo('vote', {ri, tie: tie || [], voted:[], rv:null, tup:0}); }
 function imLast(){ if (G.cfg.ltime) startTimer(G.cfg.ltime * 1000); imGo('last', {rp:'', gs:'', tup:0, vat:0, jd: imJudge()}); }
 /* o tempo acabou (em todos os aparelhos; só o anfitrião muda a fase, com o FIM já cobrindo a tela) */
@@ -14227,11 +14283,19 @@ function imTimeUp(){
   hostLater(() => { if (!imOn() || k !== G.phase + G.spin + G.ri) return;
     if (G.phase === 'vote') imTally(cov ? 1000 : 200); else if (!G.rp){ if (G.cfg.last === 'type' && !G.gs) imMark(false, cov ? 1300 : 400); else { G.tup = 1; gPush(); } } }, cov ? 650 : 900);
 }
-/* falta alguém? Chamado a cada ação e quando alguém entra ou sai */
+/* quem chega ou volta com a rodada andando entra nela na hora, como inocente e no fim da fila. Da votação em diante, espera a próxima */
+const imLate = () => gPlayers().map(r => r.id).filter(id => !G.pl.includes(id));
+function imSit(ids){ G.pl = [...G.pl, ...ids]; G.order = [...G.order, ...ids]; ids.forEach(id => { if (!(id in G.totals)) G.totals[id] = 0; }); }
+function imJoin(){
+  if (!IMD || IMD.gid !== G.gid || IMD.d !== G.spin || G.til || !(G.phase === 'card' || G.phase === 'clue' || G.phase === 'decide' && G.dw == null)) return;
+  const L = imLate(); if (!L.length) return; imSit(L); L.forEach(imTell); gPush();
+}
+/* falta alguém? Chamado a cada ação, a cada fase ou vez nova e quando alguém entra ou sai */
 function imCheck(){
-  if (NET.role !== 'host' || !imStaged()) return; imLoad(); const on = imHere(), now = Date.now(); let ch = false; const til = ms => { if (!G.til){ G.til = now + ms; ch = true; } };
+  if (NET.role !== 'host' || !imStaged()) return; imLoad(); imJoin(); const on = imHere(), now = Date.now(); let ch = false; const til = ms => { if (!G.til){ G.til = now + ms; ch = true; } };
   if (G.phase === 'card' && on.length && on.every(id => G.seen.includes(id))) til(1000);
   if (G.phase === 'clue' && !gOnline(G.order[G.ci])){ const k = G.spin + '|' + G.step + '|' + G.ci; if (IMH.off !== k){ IMH.off = k; hostLater(() => { if (imOn() && G.phase === 'clue' && k === G.spin + '|' + G.step + '|' + G.ci && !gOnline(G.order[G.ci])) imClue(1); IMH.off = ''; }, 4000); } }
+  if (G.phase === 'last' && !G.rp && IMD && !gOnline(G.jd) && !IMH.jd) IMH.jd = hostLater(() => { IMH.jd = 0; if (imOn() && IMD && G.phase === 'last' && !G.rp && !gOnline(G.jd)){ const n = imJudge(); if (!IMD.imps.includes(n)){ G.jd = n; gPush(); } } }, 4000);
   if (G.phase === 'decide' && G.dw == null){ const c = [0, 0]; on.forEach(id => { if (id in G.dec) c[G.dec[id]]++; }); const w = c[1] >= imNeed() ? 1 : c[0] >= imNeed() ? 0 : on.length && c[0] + c[1] >= on.length ? +(c[1] >= c[0]) : null; if (w != null){ G.dw = w; til(2300); } }
   if (G.phase === 'vote' && on.length && on.every(id => G.voted.includes(id)) && !G.til){ if (TM.run || TM.paused) stopTimer(); til(900); }
   if (/^(card|clue|decide|vote)$/.test(G.phase) && IMD && !IMD.imps.some(gOnline)){ if (!IMH.gone){ const k = G.spin; IMH.gone = hostLater(() => { IMH.gone = 0; if (imOn() && G.spin === k && IMD && !IMD.imps.some(gOnline) && imHere().length > 2) imDeal(2); }, 25000); } }
@@ -14459,6 +14523,7 @@ class ImStage {
     p.n.style.opacity = o.n === false ? 0 : 1; p.n.style.setProperty('--ny', z / 2 + (this.tv ? 6 : 5) + 'px'); s.setProperty('--bx', z * .38 + 'px'); s.setProperty('--by', -z * .4 + 'px'); s.setProperty('--bs', Math.min(1, z / 40 + .15));
   }
   look(x, y, one){ this.ids().forEach(i => { if (one != null && one !== i) return; const p = this.P[i], dx = x - p.X, dy = y - p.Y, l = Math.hypot(dx, dy); p.e.style.setProperty('--lx', l < 8 ? 0 : (dx / l).toFixed(2)); p.e.style.setProperty('--ly', l < 8 ? 0 : (dy / l).toFixed(2)); }); }
+  gaze(i){ const e = this.P[i].e.style; e.setProperty('--lx', 0); e.setProperty('--ly', 0); }   // olha para a frente
   shade(i, v){ if (this.P[i]) this.P[i].e.style.setProperty('--sd', v); }
   shades(v, ...ex){ this.ids().forEach(i => this.shade(i, ex.includes(i) ? 0 : v)); }
   night(on){ this.e.classList.toggle('im-drk', !!on); if (!on) this.shades(0); }
@@ -14571,7 +14636,7 @@ class ImStage {
   }
   /* tudo volta ao neutro antes de uma fase nova; as pessoas ficam onde estão */
   clean(){
-    this.sl = 0; this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic'); im$$('.im-fl,.im-ve', this.e).forEach(x => x.remove()); if (this.sm) this.room4(0);
+    this.sl = 0; this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic', 'im-wh'); im$$('.im-fl,.im-ve', this.e).forEach(x => x.remove()); if (this.sm) this.room4(0);
     Object.values(this.R).forEach(r => r.forEach(x => { x.style.opacity = 0; setTimeout(() => x.remove(), 320); })); this.R = {}; Object.values(this.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), 320); }); this.VF = {};
     this.ids().forEach(i => { const p = this.P[i]; p.b.classList.remove('on'); p.e.classList.remove('tk', 'pk', 'wide', 'im-shut', 'nk'); p.k.getAnimations().forEach(a => a.cancel()); im$('.im-e', p.k).style.opacity = ''; this.face(i); p.f.tabIndex = -1; });
     if (!(this.dark.busy > performance.now())){ this.dark.c.classList.remove('im-front'); this.dark.to({a:0}, 260); } this.put('', this.u2); this.dep(''); this.clkOff(); if (this.cd){ this.focus(0); if (this.cm !== 1) this.cd.classList.remove('op'); }
@@ -14611,10 +14676,10 @@ const IM_PH = {
     s.rd = s.key; s.live();
   },
   async clue(s, t){
-    s.cls(null, 'on-m', 1); s.room.mood('talk'); s.card(imMine() || imIn() ? 2 : 0); s.ci = -1; s.seats(s.ids(), {st:14}); s.put(''); s.foot(imGap() + imSay('As dicas vão começar') + imHB()); s.title('Dicas', imClueSub(s)); s.a0 = s.a0; if (!G.ci) await s.til(700, t); s.night(1); if (!G.ci) s.snd('apaga'); s.rd = s.key; s.live();
+    s.cls(null, 'on-m', 1); s.room.mood('talk'); s.card(imMine() || imIn() ? 2 : 0); s.ci = -1; s.put(''); s.foot(imGap() + imSay(imAgain() ? 'As dicas vão recomeçar' : 'As dicas vão começar') + imHB()); if (!imAgain()) s.seats(s.ids(), {st:14}); s.title('Dicas', imClueSub(s)); if (imAgain()) await imWheel(s, t); else if (!G.ci) await s.til(700, t); s.night(1); if (!G.ci) s.snd('apaga'); s.rd = s.key; s.live();
   },
   async decide(s, t){
-    const N = imNeed(), L = s.ids(), A = s.A, V2 = !s.wide, n = L.length, low = s.H < 600; s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.dc = {}; s.dN = N; s.dwS = null; s.snd('apaga'); s.night(1); s.room.mood('talk'); s.title('E agora?', `Fim da volta ${G.step} de ${imMaxR(n)}`);
+    const N = imNeed(), L = s.ids(), A = s.A, V2 = !s.wide, n = L.length, low = s.H < 600; s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.dc = {}; s.dN = N; s.dwS = null; s.snd('apaga'); s.night(1); s.room.mood('talk'); s.title('E agora?', `Fim da volta ${G.step} de ${imMr()}`);
     const g = V2 ? 0 : s.tv ? 20 : 10, bh = s.tv ? V2 ? 150 : 92 : s.land ? 46 : n > 9 ? low ? 88 : 104 : low ? 60 : 76, w = V2 ? A.w : (A.w - g) / 2, h = V2 ? (A.h - bh) / 2 : A.h - bh, ps = s.tv ? 20 : s.land ? 12 : 14, bz = s.land ? 42 : low ? 46 : 54, TX = ['Mais uma volta', 'Votar agora'];
     s.B = [0, 1].map(i => V2 ? {x: A.x, y: A.y + i * (h + bh) + (i ? 0 : 6), w, h: h - 6} : {x: A.x + i * (w + g), y: A.y, w, h}); s.M = V2 ? {x: A.x, y: A.y + h, w: A.w, h: bh} : {x: A.x, y: A.y + A.h - bh + 4, w: A.w, h: bh - 4}; s.dh = s.tv ? 196 : bz + (s.land ? 26 : low ? 30 : 40);
     const pip = `<span class="im-dp2">${`<svg class="im-pip" style="width:${ps}px;height:${ps}px" viewBox="-10 -10 20 20"><path d="M0-9L6.6 0L0 9L-6.6 0Z"/></svg>`.repeat(N)}</span>`, ic = (i, k) => `<svg class="im-di" style="width:${k}px;height:${k * .8}px" viewBox="-30 -24 60 48">${IM_DI[i]}</svg>`;
@@ -14690,7 +14755,25 @@ const IM_PH = {
 /* última rodada: o total fica lacrado, e as barras mostram só os pontos dela, na ordem da mesa */
 const imPtV = i => (gSealed() ? G.gain : G.totals)[i] || 0, imSealMx = () => Math.max(1, ...Object.values(G.gain));
 function imSeal(s){ s.title('Última rodada', 'Pontos só desta rodada'); const A = s.A, h = s.tv ? 78 : s.land ? 46 : 66, y = s.tv ? 16 : 0; s.sl = y + h + (s.tv ? 14 : 10); s.put(`<div class="im-sl" style="left:${A.x}px;top:${A.y + y}px;width:${A.w}px;height:${h}px">${sealHTML('O total sai na final.')}</div>`); }
-const imClueSub = s => `Volta ${G.step} de ${imMaxR(G.pl.length)}${G.cat ? ' · ' + G.cat : ''}`;
+const imClueSub = s => `Volta ${G.step} de ${imMr()}${G.cat ? ' · ' + G.cat : ''}`;
+/* nova volta de dicas: a mesa faz uma roda e a roda dá uma volta inteira, enquanto o número vira no meio. Depois cada um vai
+   para o lugar e a luz apaga. Cada pessoa entra na roda pelo ponto mais perto do lugar dela, para ninguém cruzar a tela */
+const IM_WH = 3500, imAgain = () => G.step > 1 && !G.ci;
+async function imWheel(s, t){
+  const L = s.ids(), n = L.length, A = s.A, tv = s.tv, mx = imMr(); s.fresh = 0; await s.til(0, t); if (hostNow() - s.a0 > IM_WH - 900){ s.seats(L); return; }
+  const from = L.map(i => { const p = s.P[i]; return [p.X, p.Y, p.z]; }); s.seats(L); const cx = A.x + A.w / 2, cy = A.y + A.h / 2, k = L.map((i, j) => [Math.atan2(s.P[i].Y - cy, s.P[i].X - cx), j]).sort((a, b) => a[0] - b[0]), a0 = k.reduce((q, [a], j) => q + a - 6.2832 * j / n, 0) / n;
+  let z = tv ? 104 : s.land ? 56 : 66, rx, ry; for (;; z -= 1){ ry = A.h / 2 - z * .56 - (tv ? 12 : 0); rx = A.w / 2 - z * .64; if (s.wide) rx = Math.min(rx, ry * (n > 9 ? 1.9 : 1.55)); else ry = Math.min(ry, rx * 1.3); if (z < 22 || 2 * Math.min(rx, ry) * Math.sin(3.1416 / n) >= z * 1.3) break; }
+  const X = a => cx + rx * Math.cos(a), Y = a => cy + ry * Math.sin(a), S = {}; k.forEach(([, j], m) => { S[L[j]] = a0 + 6.2832 * m / n; });
+  L.forEach((i, j) => { s.P[i].X = from[j][0]; s.P[i].Y = from[j][1]; s.at(i, X(S[i]), Y(S[i]), z, {n:false, d:640, w: j * Math.min(18, 160 / n)}); }); s.look(cx, cy); s.snd('junta', 1); await s.til(320, t);
+  const w = (rx - z) * 2 - 6, fs = Math.min(tv ? 84 : 60, w / 3.9, (ry - z * .7) * .8), e = s.put(`<div class="im-tx im-nv" style="left:${cx - w / 2}px;right:auto;width:${w}px;top:${cy - fs * 1.02}px;font-size:${fs}px"><span class="im-nvt">Volta <span class="im-nvd"><i class="im-nva">${G.step - 1}</i><i class="im-nvb">${G.step}</i></span></span><small class="im-sm im-nvs" style="font-size:${Math.min(tv ? 24 : 15, w / 11)}px">${G.step >= mx ? 'Última volta de dicas' : 'Nova volta de dicas'}</small></div>`)[0];
+  if (s.still) e.classList.add('im-on');
+  await s.til(900, t); s.snd('puxa');
+  // um laço só move todos: com uma animação por pessoa, às vezes uma largava depois e encostava no vizinho
+  const E = u => u - Math.sin(6.2832 * u) / 6.2832 * .9, end = () => { L.forEach(i => { const p = s.P[i]; if (p){ p.e.style.transform = `translateX(${X(S[i])}px)`; p.y.style.transform = `translateY(${Y(S[i])}px)`; } }); s.e.offsetWidth; s.e.classList.remove('im-wh'); };
+  L.forEach(i => s.gaze(i)); if (!s.still){ s.e.classList.add('im-wh'); const go = () => { if (t !== s.tk || s.dead || !s.e.classList.contains('im-wh')) return; const u = (hostNow() - s.a0 - 900) / 1700; if (u >= 1) return end(); const a = E(Math.max(0, u)) * 6.2832; L.forEach(i => { const p = s.P[i]; if (p){ p.e.style.transform = `translateX(${X(S[i] + a)}px)`; p.y.style.transform = `translateY(${Y(S[i] + a)}px)`; } }); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+  await s.til(1600, t); e.classList.add('im-on'); s.snd('vez', 0); if (!s.still) s.an(im$('.im-nvt', e), [{transform:'none'}, {transform:'scale(1.12)', easing:IM_EO}, {transform:'none'}], {duration:520, delay:180});
+  await s.til(2800, t); if (s.e.classList.contains('im-wh')) end(); s.put(''); s.seats(L, {d:640}); s.look(...s.C); await s.til(IM_WH - 200, t);
+}
 /* apuração: cada suspeito no escuro, com uma roda de fichas em volta. A roda tem o mesmo tamanho para todos */
 function imTally2(s, rv){
   const L = s.ids(), has = L.filter(i => rv.to[i]), sus = rv.sus, cnt = x => has.filter(y => rv.to[y] === x).length, k = sus.length, mx = Math.max(1, ...sus.map(cnt)), T = s.tv, A = s.A; s.card(0); s.title('Quem votou em quem', k ? 'Cada ficha é um voto' : 'Ninguém votou'); if (!k){ s.put(''); s.crowd(L, {o:1}); return; }
@@ -14719,7 +14802,7 @@ const IM_LV = {
     const L = G.order, i = G.ci; if (i === s.ci) return; const old = s.ci; s.ci = i;
     if (old >= 0 && old < L.length){ s.cls(L[old], 'tk', 0); if (i > old) s.badge(L[old], IM_CHK); } L.forEach((x, k) => { if (k < i && old < 0) s.badge(x, IM_CHK); if (k >= i) s.badge(x, ''); });
     if (i >= L.length){ s.cls(null, 'tk', 0); s.night(0); s.halo(0, 0, 0); s.glow(0, 0, 0); s.dark.to({a:0}, 500); s.put('', s.u2); s.dep(''); s.seats(L, {d:640}); s.look(s.C[0], s.C[1]); s.foot(imGap() + imSay('Todos deram a dica') + imHB()); return; }
-    const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at; s.late = Math.max(0, hostNow() - G.at); s.night(1); s.seats(L, {d:600}); const f = s.fr, nm = tv ? 66 : s.land ? 42 : 54, gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
+    const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at + (i ? 0 : G.step > 1 ? IM_WH : 700); s.late = Math.max(0, hostNow() - s.a0); s.night(1); s.seats(L, {d:600}); const f = s.fr, nm = tv ? 66 : s.land ? 42 : 54, gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
     s.at(id, s.C[0], y, z, {n:false, zi:8, d:600}); s.shades(.74, id); s.glow(s.C[0], y, z * 2.5); s.halo(0, 0, 0); s.dark.to({a:.62, x: s.C[0], y, r: z * .16}, 190, u => u); s.run(400, () => { if (s.ci !== i) return; s.halo(s.C[0], y, z); s.dark.to({a:.36, x: s.C[0], y: y + 4, r: z * 1.02}, 480, imPop); });
     s.cls(id, 'tk', 1); s.an(s.P[id].o, [{transform:'none'}, {transform:'translateY(7%) rotate(9deg)', easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'none'}], {duration:620, delay:520, easing:'cubic-bezier(.3,0,.3,1)'}); s.look(s.C[0], y); s.look(s.P[id].X, s.P[id].Y, id);
     s.put(`<div class="im-tx im-sp" style="left:${s.A.x}px;right:auto;width:${s.A.w}px;top:${y + z * .75 + 8}px;font-size:${fs}px">${esc(gName(id))}${IM_ORN}</div>`, s.u2); s.dep(nx ? gName(nx) : ''); s.title('Dicas', imClueSub(s) + (tv ? nx ? ` · Depois: ${gName(nx)}` : ' · Última dica da volta' : '')); s.snd('vez', i);
@@ -14764,12 +14847,14 @@ const IM_LV = {
 };
 /* o palco segue G: fase nova começa o roteiro dela; na mesma fase, só o que mudou */
 ImStage.prototype.sync = function(){
-  const k = [G.gid, G.phase, G.round, G.spin, G.step, G.phase === 'vote' || G.phase === 'reveal' ? G.ri : ''].join('|'); this.cast(G.order || []);
+  const k = [G.gid, G.phase, G.round, G.spin, G.step, G.phase === 'vote' || G.phase === 'reveal' ? G.ri : /^(card|clue|decide)$/.test(G.phase) ? G.order.length : ''].join('|'); this.cast(G.order || []);
   if (k !== this.key){
     const first = !this.key, ph = G.phase, t = ++this.tk; this.key = k; this.rd = ''; this.a0 = G.at; this.swp = 0; this.voting = false; this.late = Math.max(0, hostNow() - G.at); if (this.shK) this.shut(); this.clean(); if (first && ph !== 'intro'){ this.grid(this.ids(), this.A, 80, true, {d:1, st:0}); this.e.offsetWidth; }
     IM_PH[ph](this, t).catch(e => { if (e) console.error(e); });
-  } else this.live();
+  } else { if (this.rd === k) this.late = 0; this.live(); }
 };
+/* a hora do anfitrião acabou de ser medida (quem volta recebe o jogo antes dela): o roteiro recomeça no ponto certo */
+function imClock(){ if (IMS && !IMS.dead && imStaged()){ IMS.key = ''; renderMode(); } }
 ImStage.prototype.live = function(){ const r = imMine(); if (this.cd && r && G.phase !== 'last') this.text(imCard(r)); if (this.rd !== this.key) return; const f = IM_LV[G.phase]; if (f) f(this); };
 
 /* ---------- onde o palco mora ---------- */
@@ -14918,7 +15003,7 @@ function imBotThink(b, g){
   const me = b.card.id, key = [g.gid, g.phase, g.round, g.spin, g.step, g.ci, g.ri, g.rp, g.gs ? 1 : 0, g.phase === 'vote' || g.phase === 'decide' ? labIn() + '' + ((g.voted || []).includes(myId()) || (g.dec || {})[myId()]) : ''].join('|'); if (key === b.key) return; b.key = key;
   if (!(g.pl || []).includes(me)) return; const ga = a => botSend(b, {k:'ga', a}), same = f => () => { if (imOn() && G.gid === g.gid && G.phase === g.phase && G.spin === g.spin) f(); };
   if (g.phase === 'card' && !g.seen.includes(me)) botLater(b, brnd(1600, 5200), same(() => ga({t:'seen', d: G.spin})));
-  if (g.phase === 'clue' && g.order[g.ci] === me && !g.til){ const i = g.ci, s = g.step; botLater(b, brnd(2400, 4200), same(() => ga({t:'clue', i, s}))); }
+  if (g.phase === 'clue' && g.order[g.ci] === me && !g.til){ const i = g.ci, s = g.step; botLater(b, brnd(2400, 4200) + (i || s < 2 ? 0 : IM_WH), same(() => ga({t:'clue', i, s}))); }
   if (g.phase === 'decide' && g.dw == null && !(me in g.dec)){ const s = g.step, L = labIn() ? g.dec[myId()] : Math.random() < .35 + .25 * s ? 1 : 0; if (L == null) return; botLater(b, brnd(700, 3400), same(() => ga({t:'dec', v: L, s}))); }
   if (g.phase === 'vote' && !g.voted.includes(me)){ if (labIn() && !g.voted.includes(myId()) && (g.pl || []).includes(myId())) return; const r = g.ri, d = g.spin, C = (g.tie.length ? g.tie : g.pl).filter(x => x !== me && gOnline(x)), I = IMD ? C.filter(x => IMD.imps.includes(x)) : []; if (!C.length) return;
     const lead = labIn() && IMD && IMD.votes[myId()], v = lead && lead !== me ? lead : I.length && Math.random() < .55 ? pick(I) : pick(C); botLater(b, brnd(labIn() ? 600 : 2600, labIn() ? 2600 : 7000), same(() => ga({t:'vote', v, d, r}))); }
@@ -14937,6 +15022,7 @@ async function imLab(what, W){
   if (what === 'imcard'){ labUp(); imGo('card'); return; }
   if (what === 'imswap'){ imGo('card'); await W(500); labUp(); await W(700); role(); G.sw = 1; imGo('card'); await W(2600); return; }
   if (what === 'imclue'){ labUp(); imGo('clue', {step:1, ci:0}); return; }
+  if (what === 'imagain'){ G.step = 1; G.cfg.maxr = Math.max(3, G.cfg.maxr); G.mr = 3; G.dec = Object.fromEntries(O.map(i => [i, 0])); G.dw = 0; labUp(); imGo('decide'); await W(2600); imGo('clue', {step:2, ci:0, dec:{}, dw:null}); await W(IM_WH + 900); return; }
   if (what === 'imdec'){ G.step = 1; labUp(); imGo('decide', {dec:{}, dw:null, dby:0}); return; }
   if (what === 'imvote'){ G.step = 2; labUp(); imVote(0); return; }
   if (what === 'imtime'){ G.step = 2; G.cfg.vtime = 15; imVote(0); await W(500); O.slice(1).forEach((i, j) => { if (j < n - 2){ IMD.votes[i] = i === I[0] ? me : I[0]; G.voted.push(i); } }); gPush(); labUp(); await W(17500); hold(); await W(imTimes(G.rv).end + 600); return; }
@@ -14979,7 +15065,7 @@ const LAB_SC = {
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
   senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
-  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imdec', 'A mesa decide'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']]
+  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']]
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',
