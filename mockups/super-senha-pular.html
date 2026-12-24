@@ -24,6 +24,7 @@ body{background:var(--app);color:var(--tx);font:500 16px/1.45 var(--uif);padding
 .pl-seg button[aria-pressed=true]{background:var(--panel);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.16)}
 .pl-all{border:0;border-radius:14px;background:linear-gradient(#ffbd4f,#ffa51c);color:#2a1a00;font:800 15px/1 var(--uif);padding:15px 18px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--sk);outline-offset:2px}
+.pl-ok{background:#3ddc84;color:#06240f}
 .pl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:26px 22px;margin-top:22px}
 .pl-g[data-s=pe]{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .pl-o h2{font:800 20px/1.2 var(--tt)}
@@ -32,12 +33,14 @@ button:focus-visible{outline:3px solid var(--sk);outline-offset:2px}
 .pl-f{position:relative;width:100%;border:0;padding:0;display:block;border-radius:20px;overflow:hidden;background:#15151a;cursor:pointer;text-align:left}
 .pl-in{position:absolute;left:0;top:0;transform-origin:0 0;color:#f3f1ec;font-family:var(--uif)}
 .pl-t{position:absolute;z-index:3;font-weight:800;font-variant-numeric:tabular-nums}
-.pl-prog{position:absolute;z-index:3;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.pl-prog i{display:block;height:100%;width:62%;background:#ffad2a}
+.pl-prog{will-change:transform;position:absolute;z-index:3;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.pl-prog i{display:block;height:100%;width:62%;background:#ffad2a}
 .pl-st{position:absolute;z-index:2;container-type:size}
+.pl-k,.pl-t{will-change:transform}
+.pl-up{z-index:5!important}
 .pl-k{position:absolute;z-index:4;display:grid;place-items:center;border-radius:18px;font-weight:800;font-size:18px}
 .pl-l{position:absolute;z-index:4;right:34px;top:130px;width:270px;display:grid;gap:12px;font:700 24px/1.2 var(--uif);color:#b9b4ab}
 .pl-l b{color:#f3f1ec;font-size:20px}
-.pl-c{position:absolute;left:50%;top:50%;width:min(92cqw,calc(94cqh * 1.75));height:min(calc(92cqw / 1.75),94cqh);will-change:transform;transform:translate(-50%,-50%)}
+.pl-c{position:absolute;left:50%;top:calc(50% + var(--dy,0cqh));--ch:min(calc(92cqw / 1.75),var(--mh,94cqh));width:calc(var(--ch) * 1.75);height:var(--ch);will-change:transform;transform:translate(-50%,-50%)}
 .pl-ci{position:absolute;inset:0;will-change:transform}
 .pl-a,.pl-b{position:absolute;inset:0;border-radius:22px;overflow:hidden;container-type:size}
 .pl-a{background:radial-gradient(120% 90% at 30% 20%,#fffdf8,#f4efe3);color:#1b1a1e;display:grid;grid-template-rows:18% 1fr 14%;box-shadow:0 14px 26px -16px rgba(0,0,0,.6),0 2px 6px -2px rgba(0,0,0,.3)}
@@ -47,75 +50,72 @@ button:focus-visible{outline:3px solid var(--sk);outline-offset:2px}
 .pl-b{background:linear-gradient(135deg,#ffc35c,#ffad2a 55%,#c26a00);display:grid;place-items:center;box-shadow:0 14px 26px -16px rgba(0,0,0,.6)}
 .pl-b::before{content:"";position:absolute;inset:4cqh;border-radius:12px;border:2px solid rgba(255,255,255,.45);background:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 5px,transparent 5px 13px)}
 .pl-b svg{position:relative;width:30cqh;height:30cqh;border-radius:50%;background:rgba(255,255,255,.94);padding:6cqh;color:#a85a00}
+.pl-nv{--mh:89cqh;--dy:4.6cqh}
 .pl-dk{position:absolute;inset:0;border-radius:22px;background:#000;opacity:0;pointer-events:none}
 .pl-ft{color:var(--tx2);font-size:15px;margin-top:26px;max-width:70ch}
 </style>
 </head>
 <body>
 <header class="pl-w pl-h"><h1>Pular carta, no modo pilha</h1>
-<p>Quatro jeitos de a carta pulada ir para o fundo, ao lado de como é hoje. Toque numa cena para pular uma carta nela.</p></header>
+<p>A pilha agora mostra nas pontas as cores das categorias que estão vindo. A carta pulada encolhe atrás dela e some sem trocar de cor. Toque numa cena para pular uma carta.</p></header>
 <div class="pl-bar"><div class="pl-w pl-bi">
   <div class="pl-seg" id="scn" role="group" aria-label="Tela"><button data-v="testa">Na testa</button><button data-v="pe">Em pé</button><button data-v="tv">Telão</button></div>
   <div class="pl-seg" id="spd" role="group" aria-label="Velocidade"><button data-v="1">Normal</button><button data-v=".25">Lenta</button></div>
-  <button class="pl-all" id="all">Pular em todas</button></div></div>
+  <button class="pl-all" id="all">Pular em todas</button><button class="pl-all pl-ok" id="ok">Acertar em todas</button></div></div>
 <main class="pl-w"><div class="pl-g" id="g"></div>
-<p class="pl-ft">Nas opções A, B e C nenhuma carta gira: a próxima já está virada para cima e aparece quando a da frente sai. Ela continua escondida até lá. No começo da vez e nos acertos nada muda.</p></main>
+<p class="pl-ft">Nas opções A, B e C as cartas ficam viradas para cima, então a próxima não gira nem no pulo nem no acerto. A senha dela continua coberta: só a cor da categoria aparece. No giro fluido e em como é hoje, as pontas são o verso laranja.</p></main>
 <script>
 'use strict';
-const W = [['caixinha de música','Objetos','#f0b14a'],['tamanduá','Animais','#6fcf97'],['pé de mesa','Objetos','#f0b14a'],['festa junina','Festas','#ff8fb1'],['guarda-chuva','Objetos','#f0b14a'],['pão de queijo','Comidas','#ff9b6a'],['jacaré','Animais','#6fcf97'],['violão','Música','#a99bff']];
+const W = [['caixinha de música','Objetos','#f0b14a'],['tamanduá','Animais','#6fcf97'],['violão','Música','#a99bff'],['festa junina','Festas','#ff8fb1'],['cachoeira','Natureza','#63c7e8'],['pão de queijo','Comidas','#ff9b6a'],['jacaré','Animais','#6fcf97'],['pé de mesa','Objetos','#f0b14a'],['goleiro','Esportes','#8fb8ff']];
 const OPT = [
-  ['a','A. Tira e põe atrás','A carta desliza para o lado e volta por trás da pilha, num gesto só.','Minha sugestão'],
-  ['b','B. Por cima','A carta sobe, passa por cima da pilha e desce atrás dela. Cobre o relógio por um instante, mais no Telão e na testa.'],
-  ['c','C. A pilha abre caminho','A carta vai para um lado e a pilha para o outro; elas trocam de ordem e se juntam. No Telão, a pilha encosta na lista “Já saíram” por um instante.'],
-  ['d','D. Giro fluido','Ainda gira, mas num movimento contínuo, em curva, sem paradas. É a mais demorada das quatro para mostrar a próxima.'],
+  ['a','A. Tira e põe atrás','A carta desliza para o lado e volta por trás da pilha, encolhendo até sumir.','Sua escolha'],
+  ['b','B. Por cima','A carta sobe, passa por cima da pilha e desce atrás dela. Cobre o relógio por um instante.'],
+  ['c','C. A pilha abre caminho','A carta vai para um lado, a pilha abre um pouco para o outro, e elas se juntam em outra ordem.'],
+  ['d','D. Giro fluido','Ainda gira, num movimento contínuo, e a próxima vira quando a pulada sai da frente.'],
   ['h','Como é hoje','Sai virando de costas, dá a volta e assenta no fundo.']];
-const SC = {testa:{w:839,h:412,p:[14,52,811,350]}, pe:{w:412,h:640,p:[14,96,384,380]}, tv:{w:1280,h:720,p:[40,130,880,560]}};
-/* posição na pilha: igual ao app */
-const DY = d => -d * 2.8, DS = d => 1 - d * .045, DR = d => [0,-1.3,1.5,0][d] || 0, DB = d => d * .07;
-const tr = p => `translate(-50%,-50%) translate(${p.x.toFixed(2)}%,${p.y.toFixed(2)}%) perspective(1400px) rotateX(${(p.rx||0).toFixed(2)}deg) rotate(${p.r.toFixed(2)}deg) scale(${p.s.toFixed(4)})`;
-const at = d => ({x:0, y:DY(d), r:DR(d), s:DS(d)});
-const lp = (a,b,t) => a + (b-a)*t, cl = t => Math.max(0,Math.min(1,t)), sm = t => { t = cl(t); return t*t*t*(t*(6*t-15)+10); }, bell = t => Math.sin(Math.PI*cl(t))**2;
-/* pousa com uma folga mínima, como papel */
-const land = t => { t = cl(t); return 1 - Math.exp(-6.2*t)*Math.cos(5.2*t)*(1-t); };
-const N = 40, S = f => Array.from({length:N+1}, (_,i) => f(i/N));
-/* cada opção: dur, meio (troca de ordem), top(t) = a pulada, rest(t,d) = quem está atrás indo de d+1 para d, turn = [começo, duração] do giro da próxima */
+const SC = {testa:{w:839,h:412,p:[14,46,811,358]}, pe:{w:412,h:640,p:[14,96,384,380]}, tv:{w:1280,h:720,p:[40,126,880,566]}};
+const N = 60, S = f => Array.from({length:N+1}, (_,i) => f(i/N)), lp = (a,b,t) => a + (b-a)*t, cl = t => Math.max(0,Math.min(1,t));
+const sm = t => { t = cl(t); return t*t*t*(t*(6*t-15)+10); }, bell = t => Math.sin(Math.PI*cl(t))**2, wave = t => Math.sin(2*Math.PI*cl(t));
+const land = t => { t = cl(t); return 1 - Math.exp(-6.2*t)*Math.cos(5.2*t)*(1-t); };  // pousa com uma folga mínima, como papel
+/* lugares na pilha. Nova: cada carta de trás mostra uma ponta (rise, em % da altura) e a última já fica inteira escondida, pequena */
+const RISE = [0,3.9,7,9.4], ROT = [0,-.45,.5,-.3], NEW = d => { if (d > 3) return {x:0, y:-3, r:0, s:.8, k:.22}; const s = 1 - d*.04; return {x:0, y:-RISE[d] - 50*(1-s), r:ROT[d], s, k:d*.06}; };
+const OLD = d => { d = Math.min(d,2); return {x:0, y:-d*2.8, r:[0,-1.3,1.5][d], s:1-d*.045, k:d*.07}; };
+const mix = (a,b,t) => ({x:lp(a.x,b.x,t), y:lp(a.y,b.y,t), r:lp(a.r,b.r,t), s:lp(a.s,b.s,t), k:lp(a.k,b.k,t)}), add = (p,q) => ({...p, x:p.x+(q.x||0), y:p.y+(q.y||0), r:p.r+(q.r||0), s:p.s+(q.s||0)});
+const tr = p => `translate(-50%,-50%) translate(${p.x.toFixed(3)}%,${p.y.toFixed(3)}%) rotate(${p.r.toFixed(3)}deg) scale(${p.s.toFixed(4)})`;
+const O0 = {x:0,y:0,r:0,s:1,k:0}, HID = NEW(9), wide = () => scn === 'tv' ? [94,7] : scn === 'pe' ? [82,16] : [66,32];
+/* mid = quando a pulada passa para trás; top(t) = a pulada; rest(t,d) = quem vai do lugar d+1 para o d */
+const go = (t,d,a) => mix(NEW(d+1), NEW(d), land((t-(a||.2)-d*.045)/.72));
 const MOV = {
-  a:{dur:640, mid:.5, top:t => { const b = bell(t), e = sm((t-.4)/.6); return {x:-103*b, y:lp(0,DY(2),e) + 5*Math.sin(2*Math.PI*t)*b, r:-5*bell(t*1.05-.02) + lp(0,DR(2),e), s:lp(1,DS(2),sm((t-.25)/.6)) + .025*bell(t*1.6)}; },
-     rest:(t,d) => { const e = land((t-.2-d*.05)/.75); return {x:-1.6*bell((t-.1)/.8), y:lp(DY(d+1),DY(d),e), r:lp(DR(d+1),DR(d),e), s:lp(DS(d+1),DS(d),e)}; }},
-  b:{dur:700, mid:.5, top:t => { const b = bell(t), e = sm((t-.4)/.6); return {x:7*Math.sin(2*Math.PI*t)*b, y:-106*b + lp(0,DY(2),e), r:3.5*Math.sin(2*Math.PI*t) * (1-t) + lp(0,DR(2),e), rx:16*Math.sin(2*Math.PI*t)*b, s:lp(1,DS(2),sm((t-.2)/.6)) + .03*bell(t*1.6)}; },
-     rest:(t,d) => { const e = land((t-.2-d*.05)/.75); return {x:0, y:lp(DY(d+1),DY(d),e) + 1.8*bell((t-.62)/.36), r:lp(DR(d+1),DR(d),e), s:lp(DS(d+1),DS(d),e)}; }},
-  c:{dur:680, mid:.5, top:t => { const b = bell(t), e = sm((t-.4)/.6); return {x:-53*b, y:lp(0,DY(2),e) + 3*b, r:-6*b + lp(0,DR(2),e), s:lp(1,DS(2),sm((t-.25)/.55)) + .02*bell(t*1.6)}; },
-     rest:(t,d) => { const e = land((t-.24-d*.04)/.72), b = bell(t - .015*d); return {x:51*b, y:lp(DY(d+1),DY(d),e) + 1.5*b, r:lp(DR(d+1),DR(d),e) + 4*b, s:lp(DS(d+1),DS(d),e)}; }},
-  d:{dur:860, mid:.46, top:t => { const b = bell(t**.94), e = sm((t-.35)/.65); return {x:-106*b, y:lp(0,DY(2),e) - 9*Math.sin(Math.PI*t)*b, r:-7*b + lp(0,DR(2),e), s:lp(1,DS(2),sm((t-.2)/.65))}; },
-     ry:t => -180*sm((t-.02)/.62), rest:(t,d) => { const e = land((t-.2-d*.05)/.75); return {x:0, y:lp(DY(d+1),DY(d),e), r:lp(DR(d+1),DR(d),e), s:lp(DS(d+1),DS(d),e)}; }, turn:[.2,.56]},
-  h:{dur:900, mid:.5, top:t0 => { const t = t0 < .5 ? 4*t0**3 : 1 - (-2*t0+2)**3/2, u = 1-t, P = [[0,0,0,1],[-150,-4,-15,.99],[-128,-26,-7,.93],[0,-5.6,1.5,.91]], z = i => u*u*u*P[0][i]+3*u*u*t*P[1][i]+3*u*t*t*P[2][i]+t*t*t*P[3][i]; return {x:z(0), y:z(1), r:z(2), s:z(3)}; },
-     ry:t0 => { const t = t0 < .5 ? 4*t0**3 : 1 - (-2*t0+2)**3/2; return -180*cl((t-.1)/.3); }, rest:(t,d) => { const e = land((t-.13-d*.06)/.6); return {x:0, y:lp(DY(d+1),DY(d),e), r:lp(DR(d+1),DR(d),e), s:lp(DS(d+1),DS(d),e)}; }, turn:[.51,.59], hard:1}};
+  a:{dur:660, mid:.5, top:t => add(mix(O0,HID,sm((t-.42)/.5)), {x:-105*bell(t), y:4*wave(t)*bell(t), r:-5*bell(t), s:.025*bell(t*1.7)}), rest:(t,d) => add(go(t,d), {x:1.4*bell((t-.05)/.8)})},
+  b:{dur:720, mid:.5, top:t => add(mix(O0,HID,sm((t-.44)/.5)), {x:6*wave(t)*bell(t), y:-112*bell(t), r:3*wave(t)*bell(t)*1.4, s:-.06*bell(t)}), rest:(t,d) => add(go(t,d), {y:1.6*bell((t-.6)/.38)})},
+  c:{dur:700, mid:.5, top:t => add(mix(O0,HID,sm((t-.44)/.5)), {x:-wide()[0]*bell(t), y:2*bell(t), r:-5*bell(t), s:-.05*bell(t)}), rest:(t,d) => add(go(t,d,.22), {x:wide()[1]*bell(t), r:2.2*bell(t), s:-.03*bell(t)})},
+  d:{dur:860, mid:.47, turn:[.2,.5], ry:t => -180*sm((t-.02)/.6), top:t => add(mix(O0,HID,sm((t-.42)/.5)), {x:-108*bell(t**.94), y:-8*Math.sin(Math.PI*t)*bell(t), r:-6*bell(t)}), rest:(t,d) => go(t,d)},
+  h:{dur:900, mid:.5, old:1, turn:[.51,.59], ry:t => -180*cl((cub(t)-.1)/.3), top:t0 => { const t = cub(t0), u = 1-t, P = [[0,0,0,1],[-150,-4,-15,.99],[-128,-26,-7,.93],[0,-5.6,1.5,.91]], z = i => u*u*u*P[0][i]+3*u*u*t*P[1][i]+3*u*t*t*P[2][i]+t*t*t*P[3][i]; return {x:z(0), y:z(1), r:z(2), s:z(3), k:.14*t}; }, rest:(t,d) => mix(OLD(d+1), OLD(d), land((t-.13-d*.06)/.6))}};
+function cub(t){ return t < .5 ? 4*t**3 : 1 - (-2*t+2)**3/2; }
+/* acerto: sobe um nada e voa para o placar */
+const HIT = t => add(O0, {y:-5*bell(t*2.2) - 78*sm((t-.2)/.8), x:(scn === 'tv' ? 62 : 46)*sm((t-.2)/.8), r:8*sm((t-.2)/.8), s:.05*bell(t*2.2) - .93*sm((t-.16)/.84)});
 const Q = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.200-1.500 2.300"/><path d="M12 18.300v.01"/></svg>';
 let scn = 'testa', spd = 1; const ST = [];
+/* Sem cintilar: cada carta já nasce com o lugar final escrito nela e a animação só conta como ela chega lá.
+   No fim nada é trocado, cancelado nem mostrado de repente; a pulada só é tirada da página quando está toda coberta. */
 class Pile {
-  constructor(el, k){ this.el = el; this.k = k; this.n = 0; this.cards = []; this.busy = 0; for (let d = 0; d < 4; d++) this.cards.push(this.mk(d === 0)); this.rest(); }
-  mk(up){ const w = W[this.n++ % W.length], c = document.createElement('div'); c.className = 'pl-c'; c.innerHTML = `<div class="pl-ci"><div class="pl-a" style="--cc:${w[2]}"><div class="pl-n">${w[1]}</div><div class="pl-p" style="--fs:${w[0].length > 12 ? 19 : 25}cqh">${w[0]}</div><div class="pl-q">Fácil</div></div><div class="pl-b">${Q}</div></div><div class="pl-dk"></div>`; this.el.prepend(c); this.up(c, up); return c; }
-  up(c, v){ c._up = v; c.querySelector('.pl-a').style.visibility = v ? '' : 'hidden'; c.querySelector('.pl-b').style.visibility = v ? 'hidden' : ''; }
-  rest(){ this.cards.forEach((c, d) => { c.getAnimations({subtree:true}).forEach(a => a.cancel()); c.style.transform = tr(at(Math.min(d,2))); c.style.zIndex = 50 - d; c.style.visibility = d > 2 ? 'hidden' : ''; c.querySelector('.pl-dk').style.opacity = DB(Math.min(d,2)); }); }
-  /* giro de verdade nas duas faces: a da frente vale até 90 graus */
-  turn(c, f, o, front){ const ci = c.querySelector('.pl-ci'), A = c.querySelector('.pl-a'), B = c.querySelector('.pl-b'), v = S(f); A.style.visibility = B.style.visibility = '';
-    const q = v.map(x => { const a = Math.abs(x); return a < 90 ? x : x + (x < 0 ? 180 : -180); });
-    const an = [ci.animate(v.map((x,i) => ({transform:`perspective(1100px) rotateY(${q[i].toFixed(2)}deg)`})), o)];
-    const cut = Math.max(1, v.findIndex(x => Math.abs(x) >= 90)); /* sem passar pela diferença de 180 graus */
-    an[0].cancel(); const K = []; v.forEach((x,i) => { if (i === cut) K.push({offset:i/N - .0001, transform:`perspective(1100px) rotateY(${x < 0 ? -90 : 90}deg)`}, {offset:i/N - .00005, transform:`perspective(1100px) rotateY(${x < 0 ? 90 : -90}deg)`}); K.push({offset:i/N, transform:`perspective(1100px) rotateY(${q[i].toFixed(2)}deg)`}); });
-    ci.animate(K, o); const s = cut/N; (front ? [[A,1,0],[B,0,1]] : [[B,1,0],[A,0,1]]).forEach(([e,x,y]) => e.animate([{offset:0,opacity:x},{offset:s-.0001,opacity:x},{offset:s,opacity:y},{offset:1,opacity:y}], o)); }
-  skip(){ if (this.busy) return; this.busy = 1; const m = MOV[this.k], o = {duration:m.dur/spd, fill:'both', easing:'linear'}, top = this.cards.shift(), dk = (c,f) => c.querySelector('.pl-dk').animate(S(t => ({opacity:f(t)})), o);
-    this.cards.push(this.mk(false)); this.cards.forEach((c,d) => { c.style.visibility = d > 2 ? 'hidden' : ''; });
-    if (!m.turn) this.up(this.cards[0], true);
-    /* a que entra no fundo só aparece quando a pulada pousa: ela é a pulada */
-    this.cards[2].style.visibility = 'hidden';
-    top.style.zIndex = 60; top.animate(S(t => ({transform:tr(m.top(t))})), o); dk(top, t => DB(2)*sm((t-.35)/.5));
-    if (m.ry) this.turn(top, m.ry, o, true);
-    this.cards.slice(0,2).forEach((c,d) => { c.animate(S(t => ({transform:tr(m.rest(t,d))})), o); dk(c, t => lp(DB(d+1),DB(d),sm((t-.2)/.6))); });
-    if (m.turn){ const tt = m.turn, to = {duration:tt[1]*m.dur/spd, delay:tt[0]*m.dur/spd, fill:'both', easing:'linear'}; this.turn(this.cards[0], t => m.hard ? 180*(t < .28 ? .5*(t/.28)**2 : 1 - .5*(1-(t-.28)/.72)**3) : 180*sm(t), to, false); }
-    setTimeout(() => { top.style.zIndex = 40; }, m.dur*m.mid/spd);
-    const end = (m.turn ? Math.max(1, m.turn[0]+m.turn[1]) : 1)*m.dur/spd + 20;
-    setTimeout(() => { this.up(this.cards[0], true); this.cards[0].querySelectorAll('.pl-ci,.pl-a,.pl-b').forEach(e => e.getAnimations().forEach(a => a.cancel())); top.remove(); this.rest(); this.busy = 0; }, end); }
+  constructor(el, k){ this.el = el; this.k = k; this.m = MOV[k]; this.L = this.m.old ? OLD : NEW; this.n = 0; this.cards = []; this.out = []; if (!this.m.old) el.classList.add('pl-nv'); if (k === 'b') el.classList.add('pl-up'); for (let d = 0; d < 5; d++){ const c = this.mk(); this.cards.push(c); this.set(c, d); } }
+  mk(){ const w = W[this.n++ % W.length], c = document.createElement('div'); c.className = 'pl-c'; c.innerHTML = `<div class="pl-ci"><div class="pl-b">${Q}</div><div class="pl-a" style="--cc:${w[2]}"><div class="pl-n">${w[1]}</div><div class="pl-p" style="--fs:${w[0].length > 12 ? 19 : 25}cqh">${w[0]}</div><div class="pl-q">Fácil</div></div></div><div class="pl-dk"></div>`; this.el.prepend(c); return c; }
+  set(c, d){ const p = this.L(d), up = !this.m.turn || d === 0; c.style.transform = tr(p); c.style.zIndex = 50 - d; c.style.opacity = this.m.old && d > 2 ? 0 : 1; c.children[1].style.opacity = p.k; c.querySelector('.pl-a').style.opacity = up ? 1 : 0; c.querySelector('.pl-b').style.opacity = up ? 0 : 1; }
+  run(c, f, o){ const v = S(f); c.animate(v.map(p => ({transform:tr(p)})), o); c.children[1].animate(v.map(p => ({opacity:p.k})), o); }
+  turn(c, f, o, front){ const v = S(f), cut = v.findIndex(x => Math.abs(x) >= 90), R = a => ({transform:`perspective(1100px) rotateY(${a.toFixed(2)}deg)`}), K = [];
+    v.forEach((x,i) => { const q = Math.abs(x) < 90 ? x : x < 0 ? x + 180 : x - 180; if (i === cut) K.push({offset:(i-.02)/N, ...R(x < 0 ? -90 : 90)}, {offset:(i-.01)/N, ...R(x < 0 ? 90 : -90)}); K.push({offset:i/N, ...R(q)}); });
+    c.firstElementChild.animate(K, o); const s = (cut-.015)/N, A = c.querySelector('.pl-a'), B = c.querySelector('.pl-b');
+    for (const [e,x,y] of front ? [[A,1,0],[B,0,1]] : [[A,0,1],[B,1,0]]) e.animate([{offset:0,opacity:x},{offset:s,opacity:x},{offset:s,opacity:y},{offset:1,opacity:y}], o); }
+  /* toque rápido: a anterior termina na hora e a nova começa */
+  fin(){ this.out.forEach(c => c.remove()); this.out = []; this.el.getAnimations({subtree:true}).forEach(a => a.finish()); }
+  skip(hit){ this.fin(); const m = this.m, D = m.dur/spd, o = {duration:D, fill:'backwards', easing:'linear'}, end = {...o, fill:'both'}, top = this.cards.shift(); this.out.push(top); this.cards.push(this.mk());
+    this.cards.forEach((c,d) => { this.set(c, d); this.run(c, t => m.rest(t,d), o); });
+    if (m.old) this.cards[2].animate([{opacity:0},{opacity:0}], o);
+    if (hit){ top.style.zIndex = 60; this.run(top, HIT, {...end, duration:560/spd}); top.animate([{opacity:1},{opacity:1,offset:.75},{opacity:0}], {...end, duration:560/spd}); }
+    else { this.run(top, m.top, end); top.animate([{zIndex:60},{offset:m.mid,zIndex:60},{offset:m.mid,zIndex:20},{zIndex:20}], end); if (m.ry) this.turn(top, m.ry, end, true); }
+    if (m.turn){ const w = hit ? [.1,.5] : m.turn; this.turn(this.cards[0], t => m.old ? 180*(t < .28 ? .5*(t/.28)**2 : 1 - .5*(1-(t-.28)/.72)**3) : 180*sm(t), {...o, duration:w[1]*D, delay:w[0]*D}, false); }
+    top.getAnimations()[0].onfinish = () => { top.remove(); this.out = this.out.filter(c => c !== top); }; }
 }
 function build(){ const g = document.getElementById('g'), c = SC[scn], [x,y,w,h] = c.p; g.dataset.s = scn; g.innerHTML = ''; ST.length = 0;
   for (const [k,n,d,tag] of OPT){ const s = document.createElement('section'); s.className = 'pl-o';
@@ -128,7 +128,7 @@ function build(){ const g = document.getElementById('g'), c = SC[scn], [x,y,w,h]
 const fit = () => document.querySelectorAll('.pl-f').forEach(f => { f.firstElementChild.style.transform = `scale(${f.clientWidth / SC[scn].w})`; });
 const seg = (id, v, f) => { const b = [...document.querySelectorAll(`#${id} button`)], p = v => b.forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)); p(v); b.forEach(x => x.onclick = () => { p(x.dataset.v); f(x.dataset.v); }); };
 seg('scn', scn, v => { scn = v; build(); }); seg('spd', '1', v => { spd = +v; });
-document.getElementById('all').onclick = () => ST.forEach(p => p.skip()); addEventListener('resize', fit); build();
+document.getElementById('all').onclick = () => ST.forEach(p => p.skip()); document.getElementById('ok').onclick = () => ST.forEach(p => p.skip(true)); addEventListener('resize', fit); build();
 </script>
 </body>
 </html>
