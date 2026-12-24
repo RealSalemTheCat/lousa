@@ -127,7 +127,7 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Funciona nos dois temas** (claro e escuro) e no modo daltonismo; use os tokens (`--panel`, `--panel2`, `--tx`, `--tx2`, `--tx3`, `--line`, `--accent`, `--acc-tx`…), nunca cores soltas para texto e fundo.
 - **Movimento orgânico, com vida e impacto, sem poluir**: entradas com mola, trocas com morph (o elemento que estava na tela vira o próximo; nada some "do nada"), nada que pisque ou reinicie sozinho.
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
-- **Mockup parte do app de verdade**: tela que já existe é redesenhada sobre o código dela (o app rodando com uma partida de mentira e o CSS novo por cima), com os componentes já aprovados (relógio de placas, cartas, animações). Nunca desenhar do zero uma versão mais pobre, nem várias direções de uma vez: uma versão, uma tela, e só depois do ok as outras (pedido do dono, dez/2026).
+- **Mockup de tela que já existe parte do app de verdade**: o app rodando com uma partida de mentira e o desenho novo por cima, com os componentes já aprovados (relógio de placas, cartas, animações). Mockup escrito à parte é para o que ainda não existe, e nunca com versões mais pobres do que já foi aprovado. Uma versão bem acabada vale mais que várias (pedido do dono, dez/2026).
 - **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
 
 ## Textos das opções e o botão de descrições (`od-`, v190)

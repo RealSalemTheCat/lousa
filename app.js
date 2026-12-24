@@ -8957,7 +8957,7 @@ function tvRender1(){
   const gk = G ? G.mode : 'free', g = TVG[gk] || TVG.free, root = TV.el;
   if (root.dataset.g !== gk){ root.dataset.g = gk; root.style.setProperty('--a', g[1]); root.style.setProperty('--a2', g[2]); }
   const tc = TV.cfg || {};
-  root.classList.toggle('stripsm', !!sc.sm);
+  root.classList.toggle('stripsm', !!sc.sm); root.classList.toggle('calm', !!sc.calm);
   root.classList.toggle('nostrip', !tvStripOn(sc));
   { const S = tvStage(tvStripOn(sc)), v = S.h.toFixed(0) + 'px'; if (TV.sth !== v){ TV.sth = v; root.style.setProperty('--sth', v); root.style.setProperty('--stw', S.w.toFixed(0) + 'px'); } }
   tvLinkTick(); tvCal();
@@ -9207,13 +9207,15 @@ function tvJoinBig(title){
   return `<div class="tv-big-qr" data-k="qr" data-list><canvas data-k="cv" data-qr="${esc(roomLink(NET.code))}" data-keep></canvas><div data-k="tx"><small>${title || 'Entre pelo celular'}</small><b>${NET.code}</b><span>Câmera no QR, ou <b>Sala › Entrar na sala</b> e digite o código</span></div></div>`;
 }
 const tvProgOf = id => { const P = TV.prog || {}; return P[id] != null ? P[id] : G && G.ans && G.ans[id] ? Object.values(G.ans[id]).filter(x => String(x || '').trim()).length : 0; };
+const tvPtsOf = id => gSealed() ? '' : ptTx((G.totals || {})[id] || 0);
 function tvRace(n, done){
   const ids = tvIds(), P = TV.prog || {};
   if (tvPriv()){ const d = ids.filter(done).length, t = Math.max(1, ids.length);
     return `<div class="tv-race tvr-priv" data-k="race" data-list><div class="tvr-all" data-k="all"><div class="tv-pips">${ids.map((_, i) => `<i class="tv-pip ${i < d ? 'on' : ''}"></i>`).join('')}</div><b data-flash>${d} de ${ids.length}</b><small>${d === 1 ? 'terminou' : 'terminaram'}</small></div></div>`; }
-  const cnt = tvProgOf;
-  return `<div class="tv-race" data-k="race" data-list>${ids.map((id, i) => { const v = Math.min(n, cnt(id)), d = done(id);
-    return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)};--n:${n}"><span class="tvr-nm">${tvNm(id)}</span><span class="tvr-tr"><span class="tvr-run" style="transform:translateX(calc(${((d ? 1 : v / n) - 1).toFixed(3)} * (100% - 3.2em) - ${d ? 0 : .9}em))">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}/${n}`}</b></div>`; }).join('')}</div>`;
+  // pista: o trilho é a rodada (uma parada por categoria) e a pessoa anda por cima dele; o total fica embaixo do nome, então a faixa de baixo não repete ninguém
+  const cnt = tvProgOf, up = innerHeight > innerWidth * 1.05, co = ids.length > (up ? 9 : 6) ? 2 : 1, stops = Array.from({length: n - 1}, (_, i) => `<i class="tvr-st" style="left:${((i + 1) / n * 100).toFixed(2)}%"></i>`).join('');
+  return `<div class="tv-race c${co} ${ids.length < 4 ? 'few' : ''}" data-k="race" data-list data-box style="--co:${co};--rw:${Math.ceil(ids.length / co)}">${ids.map((id, i) => { const d = done(id), v = d ? n : Math.min(n, cnt(id));
+    return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-w"><b class="tvr-nm" style="--nf:${tvNf(gName(id), co > 1 ? 9 : 12)}">${tvNm(id)}</b>${tvStripOn() && G.round > 1 ? `<span class="tvr-pt">${tvPtsOf(id)}</span>` : ''}</span><span class="tvr-tr"><span class="tvr-rail"><span class="tvr-fill" style="transform:translateX(${(v / n * 100 - 100).toFixed(2)}%)"></span>${stops}</span><i class="tvr-end"></i><span class="tvr-run" style="transform:translateX(${(v / n * 100).toFixed(2)}%)">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}<small class="tvr-of">/${n}</small>`}</b></div>`; }).join('')}</div>`;
 }
 function tvRank(rows, o){
   const max = Math.max(1, ...rows.map(x => Math.abs(x.t)));
@@ -9358,16 +9360,17 @@ function tvStopScene(){
       <div class="tvst-sw" data-k="sw">${G.swap.length ? `${G.swap.map(id => tvAv(id)).join('')}<span><span class="tvst-sn">${G.swap.length} de ${need}</span> pediram troca de letra</span>` : G.swapped ? `<span>Letra trocada ${G.swapped} ${G.swapped === 1 ? 'vez' : 'vezes'}</span>` : '<span>Quando o anfitrião der o valendo, o tempo começa</span>'}</div>`};
   }
   if (ph === 'play'){
-    const full = G.full || [];
-    return {k:'play' + G.round, t:`Letra ${G.letter}`, s:`${stRd(G.round)} · ${G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP'}`, cls:'tvst-scplay',
+    const full = G.full || [], clk = TM.run || TM.paused, nc = G.final.length;
+    return {k:'play' + G.round, t: stRd(G.round).replace(/^./, x => x.toUpperCase()), s: G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP', strip: tvPriv(), calm: true, cls:`tvst-scplay ${clk ? '' : 'noclk'} ${tvIds().length > 12 ? 'many' : ''}`,
       badge: id => full.includes(id) ? {c:'ok', h:'completou!'} : null, h:`
-      <div class="tvst-wl" data-k="l" data-list><div class="tvst-wlet" data-k="let">${G.letter}</div>${TM.run || TM.paused ? tvClockHTML() : ''}</div>
-      ${tvCatsHTML(G.final.length > 8 ? 3 : Math.min(2, G.final.length), 'tvst-wcats')}
+      <div class="tvst-wlet" data-k="let" data-box>${G.letter}</div>
+      ${tvCatsHTML(nc > 10 || (!clk && nc > 8) ? 3 : nc > 3 ? 2 : 1, 'tvst-wcats')}
+      ${clk ? tvClockHTML() : ''}
       ${tvRace(G.final.length, id => full.includes(id))}`};
   }
   if (ph === 'stopping' || ph === 'collect'){
     const by = G.stopBy, who = by && by !== 'host' ? `${tvAv(by, 'lg')}<span><span class="tvst-wn">${tvNm(by)}</span> gritou STOP!</span>` : by === 'host' ? '<span>O anfitrião encerrou a rodada</span>' : '<span>Acabou o tempo!</span>';
-    return {k:'stop' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round}`, cls:'tvst-scstop', h:`<div class="tvst-stop" data-k="s"><div class="tvst-oct" data-snd="stop"><span class="tvst-ot">STOP!</span></div><div class="tvst-who">${who}</div></div>
+    return {k:'stop' + G.round, t:`Letra ${G.letter}`, s:`rodada ${G.round}`, strip: tvPriv(), cls:'tvst-scstop', h:`<div class="tvst-stop" data-k="s"><div class="tvst-oct" data-snd="stop"><span class="tvst-ot">STOP!</span></div><div class="tvst-who">${who}</div></div>
       <div class="tvst-sub" data-k="sub">${ph === 'collect' ? '<span class="tv-spin"></span> recolhendo as respostas…' : 'larguem os lápis!'}</div>`};
   }
   if (ph === 'review') return tvStopReview();
@@ -9385,7 +9388,7 @@ function tvStopScene(){
   return {k:'w', t:'Adedonha', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
 // painel das categorias da rodada: o mesmo no sorteio da letra e na escrita (cc = colunas; r1 = primeira linha, sem traço em cima)
-const tvCatsHTML = (cc, cls) => `<div class="tvst-cats ${cls || ''}" data-k="cats" style="--cc:${cc}"><h3 class="tvst-ch">Categorias da rodada</h3><div class="tvst-cg">${G.final.map((c, i) => `<span class="tvst-c ${i < cc ? 'r1' : ''} ${i < Math.min(2, cc) ? 'r1p' : ''}" style="--i:${i}"><i class="tvst-cn">${i + 1}</i>${esc(c)}</span>`).join('')}</div></div>`;
+const tvCatsHTML = (cc, cls) => `<div class="tvst-cats ${cls || ''}" data-k="cats" ${cls ? 'data-box ' : ''}style="--cc:${cc}"><h3 class="tvst-ch">Categorias da rodada</h3><div class="tvst-cg">${G.final.map((c, i) => `<span class="tvst-c ${i < cc ? 'r1' : ''} ${i < Math.min(2, cc) ? 'r1p' : ''}" style="--i:${i}"><i class="tvst-cn">${i + 1}</i>${esc(c)}</span>`).join('')}</div></div>`;
 const tvChip = r => !r.t ? ['b', 'em branco'] : normT(r.t)[0] !== (G.letter || '').toLowerCase() ? ['b', 'letra errada'] : r.st !== 'ok' ? ['x', r.why === 'anulada' ? 'anulada' : r.why || 'anulada'] : r.zero ? ['x', 'já usada'] : r.bon ? ['g', `criativa +${r.bon}`] : r.dup.length ? ['r', 'repetida'] : ['u', 'única'];
 function tvStopList(ci, title){
   const rows = stopScores().res[ci] || [];
