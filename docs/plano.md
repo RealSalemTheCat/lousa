@@ -283,6 +283,10 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
 16. **Feito (v193), falta conferir no aparelho.** Senhas que voltavam de um dia para o outro com "Evitar as que já saíram" ligada (relato do dono, 24/12/2026):
     os celulares dos convidados também anotam, para valer quando o anfitrião muda, e com poucas novas voltam primeiro as mais antigas (antes voltava tudo).
     Continua contando só a acertada, pulada ou anulada (escolha do dono). `tests/ss-repetida.js` confere.
+17. **Feito (v197), falta conferir no aparelho.** Dificuldade e frequência das senhas (relato dos colegas do dono, 24/12/2026; desenho aprovado em `mockups/senhas-proporcao.html`):
+    dificuldade revista senha a senha (1.235 de normal para difícil, 759 de fácil para normal); faixas de arrastar com a porcentagem de cada dificuldade e de cada tipo,
+    com “Igualar” e “Padrão”; categorias que saem mais ou menos; exemplos sorteados na hora. Expressões caem para 5% de fábrica. Vale também para o Impostor,
+    que ganhou dicionário, tipos, repetição, banidas e saco preto. As pílulas semitransparentes saíram das duas telas de preparação. `tests/proporcao.js` confere.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
@@ -376,6 +380,7 @@ Mockup aprovado: `mockups/tempo-telas.html`.
 4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
 5. **Feito.** Na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
 6. **Feito.** Aviso de cada minuto no lugar da pílula "Falta 1 minuto", no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
+7. **Feito, falta publicar.** Relógios que tinham ficado para trás: voto da Adedonha no Telão, contestação do Junta 5 e saco preto do Super Senha por tempo (não mostravam relógio) e a vez do Super Senha (o dono escolheu as placas; o fim tem os dois jeitos de `mockups/super-senha-fim.html`: tela cheia, de fábrica, ou a carta e o letreiro virando o painel de Fim da vez, com “FIM em tela cheia” desligado). Teste: `node tests/relogios.js`.
 
 ## 5. Pendências antigas
 
@@ -417,9 +422,10 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    Falta: o dono conferir no celular e na TV de verdade.
 4. **Feito.** Partida real (dez/2026, v192): quem saía e voltava ficava sem carta até a próxima rodada, e a vez parava em quem já tinha saído. Quem volta entra na rodada na hora.
 5. **Feito.** Nova volta de dicas (v192): a mesa faz uma roda que dá uma volta e o número vira no meio, no celular e no Telão.
-6. **Feito, falta publicar.** Tempo para a dica (opção, sem limite de fábrica), botões do rodapé iguais aos do app e, na última chance, o motivo de outra pessoa marcar quando o anfitrião é impostor.
-7. **Feito (v200), falta conferir no aparelho.** Troca de carta "Do baralho", no celular e no Telão, e olho fechado sem fresta e sem cílios, com piscada mais macia (escolhas do dono, `mockups/impostor-olhos-carta.html`).
-8. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+6. **Feito (v197), falta conferir no aparelho.** As mesmas escolhas de palavra do Super Senha, com saco preto (seção 8, item 17).
+7. **Feito (v200), falta conferir no aparelho.** Tempo para a dica (opção, sem limite de fábrica), botões do rodapé iguais aos do app e, na última chance, o motivo de outra pessoa marcar quando o anfitrião é impostor.
+8. **Feito (v200), falta conferir no aparelho.** Troca de carta "Do baralho", no celular e no Telão, e olho fechado sem fresta e sem cílios, com piscada mais macia (escolhas do dono, `mockups/impostor-olhos-carta.html`).
+9. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
 ## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
 

@@ -53,7 +53,7 @@ const TELAS = (process.argv[2] || 'livre,fluxo,con,rsd,rsg,stop,voto,parar,janel
     if (k === 'rsg') await H.ev(`(G.order.slice().forEach(id => { if (rsNbOf(id, 1) >= 0) rsAct(id, {t:'rsDraw', d: rsScribble()}, false); }), 1)`);
     await w(1200); await shot('a');
     if (k === 'voto'){
-      await H.ev(`(MV.vt0 = performance.now() - 8500, 1)`); await w(700); await shot('b');
+      await H.ev(`(G.vtE.end = Date.now() + 3500, renderMode(), 1)`); await w(700); await shot('b');
       const v = await H.ev(`JSON.stringify([TPC.state.where, document.querySelectorAll('.tp-rim').length, TPC.state.big])`); if (v !== '["voto",0,0]') bad('VOTO', v);
       await w(3500); await shot('c'); if (await H.evaluate(() => document.querySelectorAll('.tp-cv,.tp-rim,.tp-bp').length)) bad('VOTO', 'fim em tela cheia'); fails.push(...H.errs.map(e => 'ERRO ' + e)); return; }
     const inp = k === 'livre' || k === 'fluxo' || k === 'rsd' ? null : await H.$('.mode input'), typing = k !== 'rsd';

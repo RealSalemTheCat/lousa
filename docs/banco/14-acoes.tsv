@@ -37,7 +37,7 @@ guardar os brinquedos	1	a
 vestir	1	a
 calçar o sapato	1	a
 amarrar o cadarço	1	a
-abotoar	1	a
+abotoar	2	a
 fechar o zíper	1	a
 abrir a porta	1	a
 fechar a porta	1	a
@@ -54,11 +54,11 @@ falar	1	a
 conversar	1	a
 ouvir	1	a
 olhar	1	a
-espiar	1	a
+espiar	2	a
 apontar	1	a
 acenar	1	a
 dar tchau	1	a
-cumprimentar	1	a
+cumprimentar	2	a
 apertar a mão	1	a
 bater palmas	1	a
 estalar a língua	1	a
@@ -67,14 +67,14 @@ fazer carinho	1	a
 mandar beijo	1	a
 piscar o olho	1	a
 sorrir	1	a
-gargalhar	1	a
+gargalhar	2	a
 chorar de rir	1	a
 ficar bravo	1	a
 ficar com medo	1	a
 se assustar	1	a
 tremer de frio	1	a
 suar	1	a
-cochilar	1	a
+cochilar	2	a
 coçar a cabeça	1	a
 coçar as costas	1	a
 pensar	1	a
@@ -85,14 +85,14 @@ colorir	1	a
 pintar	1	a
 recortar	1	a
 dobrar	1	a
-amassar	1	a
-rasgar	1	a
+amassar	2	a
+rasgar	2	a
 jogar fora	1	a
 pegar	1	a
 soltar	1	a
 chutar	1	a
 agarrar	1	a
-defender	1	a
+defender	2	a
 correr de costas	1	a
 pular num pé só	1	a
 saltar	1	a
@@ -104,7 +104,7 @@ descer a escada	1	a
 subir na árvore	1	a
 balançar	1	a
 escorregar	1	a
-boiar	1	a
+boiar	2	a
 surfar	1	a
 andar de bicicleta	1	a
 andar de skate	1	a
@@ -116,10 +116,10 @@ voar	1	a
 remar	1	a
 plantar	1	a
 regar as plantas	1	a
-cavar	1	a
-construir	1	a
-martelar	1	a
-serrar	1	a
+cavar	2	a
+construir	2	a
+martelar	2	a
+serrar	2	a
 pintar a parede	1	a
 lavar o carro	1	a
 passear com o cachorro	1	a
@@ -130,7 +130,7 @@ fritar ovo	1	a
 fazer bolo	1	a
 mexer a panela	1	a
 provar a comida	1	a
-assoprar	1	a
+assoprar	2	a
 soprar as velas	1	a
 cantar parabéns	1	a
 abrir presente	1	a
@@ -173,20 +173,20 @@ levantar a mão	1	a
 apagar a lousa	1	a
 tirar cara ou coroa	1	a
 espirrar	1	a
-bocejar	1	a
-assobiar	1	a
+bocejar	2	a
+assobiar	2	a
 abraçar	1	a
 cozinhar	1	a
 pescar	1	a
 desenhar	1	a
 tropeçar	1	a
-piscar	1	a
+piscar	2	a
 roncar	1	a
 mergulhar	1	a
 escalar	1	a
-soluçar	1	a
+soluçar	2	a
 costurar	1	a
-equilibrar	1	a
+equilibrar	2	a
 fazer careta	1	a
 dar cambalhota	1	a
 estalar os dedos	1	a
@@ -194,54 +194,54 @@ fazer xixi na cama	1	a
 colar na prova	1	a
 fazer um brinde	1	a
 procurar	1	a
-esquecer	1	a
-adivinhar	1	a
+esquecer	2	a
+adivinhar	2	a
 mentir	1	a
-fingir	1	a
+fingir	2	a
 fugir	1	a
-consertar	1	a
-derrubar	1	a
-assinar	1	a
+consertar	2	a
+derrubar	2	a
+assinar	2	a
 # --- normal ---
 assoar o nariz	2	a
 sussurrar	2	a
 fazer cafuné	2	a
 fazer bico	2	a
-emburrar	2	a
+emburrar	3	a
 espreguiçar	2	a
-sonambular	2	a
-roer as unhas	2	a
+sonambular	3	a
+roer as unhas	1	a
 arremessar	2	a
-rebater	2	a
+rebater	3	a
 quicar a bola	2	a
 driblar	2	a
-saltitar	2	a
+saltitar	3	a
 engatinhar	2	a
 rastejar	2	a
-rodopiar	2	a
-frear	2	a
-estacionar	2	a
+rodopiar	3	a
+frear	3	a
+estacionar	1	a
 pilotar avião	2	a
 ordenhar a vaca	2	a
 embrulhar presente	2	a
 embaralhar	2	a
 fazer pose	2	a
 desfilar	2	a
-ninar	2	a
+ninar	3	a
 embalar o bebê	2	a
 montar barraca	2	a
 assar marshmallow	2	a
 catar conchas	2	a
-alongar	2	a
+alongar	3	a
 aquecer	2	a
 fazer flexão	2	a
 fazer abdominal	2	a
-polichinelo	2	a
+polichinelo	3	a
 agachar	2	a
 dar estrelinha	2	a
 plantar bananeira	2	a
 fazer ponte	2	a
-dar mortal	2	a
+dar mortal	3	a
 fazer espacate	2	a
 rebolar	2	a
 sambar	2	a
@@ -252,19 +252,19 @@ tocar violão	2	a
 tocar bateria	2	a
 tocar piano	2	a
 assobiar música	2	a
-beatbox	2	a
+beatbox	3	a
 latir	2	a
 miar	2	a
 mugir	2	a
 relinchar	2	a
 rugir	2	a
 uivar	2	a
-coaxar	2	a
+coaxar	3	a
 cacarejar	2	a
-piar	2	a
-zumbir	2	a
+piar	3	a
+zumbir	3	a
 rosnar	2	a
-ciscar	2	a
+ciscar	3	a
 andar como pinguim	2	a
 pular como sapo	2	a
 se esconder	2	a
@@ -284,27 +284,27 @@ tirar coelho da cartola	2	a
 fazer mímica	2	a
 desmaiar	2	a
 fingir de morto	2	a
-escorregar na casca de banana	2	a
+escorregar na casca de banana	1	a
 bater a cabeça	2	a
 torcer o pé	2	a
 mancar	2	a
-enfaixar	2	a
+enfaixar	3	a
 fazer curativo	2	a
-tomar remédio	2	a
-tomar vacina	2	a
+tomar remédio	1	a
+tomar vacina	1	a
 medir a febre	2	a
 ir ao médico	2	a
 escovar o cachorro	2	a
-dar banho no cachorro	2	a
+dar banho no cachorro	1	a
 botar ovo	2	a
 construir ninho	2	a
-hibernar	2	a
-afiar	2	a
+hibernar	3	a
+afiar	3	a
 apontar o lápis	2	a
 apagar	2	a
 sublinhar	2	a
 carimbar	2	a
-digitar	2	a
+digitar	1	a
 mandar mensagem	2	a
 gravar áudio	2	a
 fazer chamada de vídeo	2	a
@@ -313,9 +313,9 @@ tirar print	2	a
 postar foto	2	a
 maquiar	2	a
 passar batom	2	a
-pintar as unhas	2	a
+pintar as unhas	1	a
 fazer a barba	2	a
-cortar o cabelo	2	a
+cortar o cabelo	1	a
 fazer trança	2	a
 alisar o cabelo	2	a
 secar o cabelo	2	a
@@ -323,17 +323,17 @@ passar roupa	2	a
 estender a roupa	2	a
 dobrar roupa	2	a
 pregar botão	2	a
-lavar roupa	2	a
+lavar roupa	1	a
 torcer a roupa	2	a
 tirar o pó	2	a
-aspirar	2	a
+aspirar	3	a
 esfregar	2	a
 secar a louça	2	a
 pôr a mesa	2	a
 tirar a mesa	2	a
 servir	2	a
 brindar	2	a
-fazer churrasco	2	a
+fazer churrasco	1	a
 virar a carne	2	a
 amassar pão	2	a
 rechear	2	a
@@ -346,7 +346,7 @@ espremer	2	a
 passar café	2	a
 bater vitamina	2	a
 fazer pipoca	2	a
-estourar pipoca	2	a
+estourar pipoca	1	a
 abrir lata	2	a
 abrir garrafa	2	a
 trocar lâmpada	2	a
@@ -357,14 +357,14 @@ pedir desculpa	2	a
 fazer as pazes	2	a
 fazer fila	2	a
 furar fila	2	a
-pegar ônibus	2	a
+pegar ônibus	1	a
 dar sinal	2	a
 pedir carona	2	a
-pegar táxi	2	a
+pegar táxi	1	a
 chamar o garçom	2	a
-pagar a conta	2	a
-pedir pizza	2	a
-fazer compras	2	a
+pagar a conta	1	a
+pedir pizza	1	a
+fazer compras	1	a
 empurrar carrinho	2	a
 pesar fruta	2	a
 dar troco	2	a
@@ -372,10 +372,10 @@ contar dinheiro	2	a
 guardar no cofrinho	2	a
 cochichar	2	a
 gaguejar	2	a
-tricotar	2	a
+tricotar	3	a
 malabarismo	2	a
 estourar bombinha	2	a
-depilar	2	a
+depilar	3	a
 rezar o terço	2	a
 tirar a roupa	2	a
 abrir o vinho	2	a
@@ -454,7 +454,7 @@ limpar	1	d
 arrumar	1	d
 quebrar	1	d
 trocar	1	d
-ensinar	1	d
+ensinar	2	d
 explodir	1	d
 crescer	1	d
 apagar a luz	1	a
@@ -466,7 +466,7 @@ apertar	1	d
 molhar	1	d
 secar	1	d
 esquentar	1	d
-esfriar	1	d
+esfriar	2	d
 congelar	1	d
 cortar	1	d
 tirar	1	d
@@ -477,16 +477,16 @@ segurar	1	d
 lavar	1	d
 carregar	1	d
 torcer	1	d
-misturar	1	d
-pendurar	1	d
-arrastar	1	d
+misturar	2	d
+pendurar	2	d
+arrastar	2	d
 sujar	1	d
 furar	1	d
 picar	1	d
-embrulhar	1	d
+embrulhar	2	d
 arranhar	1	d
-cutucar	1	d
-grudar	1	d
+cutucar	2	d
+grudar	2	d
 sair	1	d
 chegar	1	d
 passar	1	d
@@ -494,17 +494,17 @@ parar	1	d
 subir	1	d
 descer	1	d
 virar	1	d
-visitar	1	d
+visitar	2	d
 mexer	1	d
-devolver	1	d
-atravessar	1	d
+devolver	2	d
+atravessar	2	d
 sumir	1	d
 pisar	1	d
-navegar	1	d
-tremer	1	d
-esquiar	1	d
-marchar	1	d
-inclinar	1	d
+navegar	2	d
+tremer	2	d
+esquiar	2	d
+marchar	2	d
+inclinar	2	d
 ajudar	1	d
 trabalhar	1	d
 brincar	1	d
@@ -515,8 +515,8 @@ perguntar	1	d
 responder	1	d
 chamar	1	d
 mandar	1	d
-agradecer	1	d
-convidar	1	d
+agradecer	2	d
+convidar	2	d
 reclamar	1	d
 rezar	1	d
 telefonar	1	d
@@ -528,15 +528,15 @@ ganhar	1	d
 perder	1	d
 dar	1	d
 roubar	1	d
-emprestar	1	d
-guardar	1	d
+emprestar	2	d
+guardar	2	d
 encontrar	1	d
 jogar	1	d
 lutar	1	d
 brigar	1	d
-apostar	1	d
+apostar	2	d
 atacar	1	d
-vencer	1	d
+vencer	2	d
 tomar café	1	a
 jantar fora	1	a
 almoçar na casa da vó	1	a
@@ -551,13 +551,13 @@ esconder	1	d
 assistir	1	d
 escutar	1	d
 usar o celular	1	a
-machucar	1	d
+machucar	2	d
 relaxar	1	d
 vomitar	1	d
-sangrar	1	d
+sangrar	2	d
 cuspir	1	d
 arrotar	1	d
-engordar	1	d
+engordar	2	d
 emagrecer	1	d
 fazer xixi	1	d
 fazer cocô	1	a
@@ -643,7 +643,7 @@ combinar	2	d
 acelerar	2	d
 afogar	2	d
 estourar	2	d
-detonar	2	d
+detonar	3	d
 enrolar	2	d
 derreter	2	d
 envelhecer	2	d
@@ -655,34 +655,34 @@ ferver	2	d
 recarregar	2	d
 editar	2	d
 rachar	2	d
-polir	2	d
+polir	3	d
 destruir	2	d
 trancar	2	d
 descansar	2	d
-dividir	2	d
-acertar	2	d
+dividir	1	d
+acertar	1	d
 espalhar	2	d
 armar	2	d
 instalar	2	d
 encostar	2	d
 derramar	2	d
 erguer	2	d
-vasculhar	2	d
-escovar	2	d
+vasculhar	3	d
+escovar	1	d
 socar	2	d
 raspar	2	d
-perfurar	2	d
-escavar	2	d
-catar	2	d
+perfurar	3	d
+escavar	3	d
+catar	1	d
 espancar	2	d
 acariciar	2	d
-roer	2	d
+roer	3	d
 lixar	2	d
-amputar	2	d
+amputar	3	d
 desamarrar	2	d
 desenrolar	2	d
-içar	2	d
-rebocar	2	d
+içar	3	d
+rebocar	3	d
 espetar	2	d
 despejar	2	d
 decolar	2	d
@@ -695,10 +695,10 @@ velejar	2	d
 cavalgar	2	d
 deslizar	2	d
 sacudir	2	d
-vagar	2	d
+vagar	3	d
 demitir	2	d
 invadir	2	d
-trapacear	2	d
+trapacear	3	d
 festejar	2	d
 desobedecer	2	d
 obedecer	2	d
@@ -708,7 +708,7 @@ processar	2	d
 agradar	2	d
 confessar	2	d
 ameaçar	2	d
-implorar	2	d
+implorar	3	d
 insultar	2	d
 criticar	2	d
 elogiar	2	d
@@ -720,12 +720,12 @@ zombar	2	d
 debater	2	d
 fofocar	2	d
 bisbilhotar	2	d
-parabenizar	2	d
+parabenizar	3	d
 desabafar	2	d
 traduzir	2	d
 anotar	2	d
 entrevistar	2	d
-fotografar	2	d
+fotografar	1	d
 investigar	2	d
 economizar	2	d
 alugar	2	d
@@ -735,29 +735,29 @@ colecionar	2	d
 negociar	2	d
 pagar mico no palco	2	a
 engravidar	2	d
-parir	2	d
+parir	3	d
 amamentar	2	d
 malhar	2	d
-pentear	2	d
-peidar	2	d
+pentear	1	d
+peidar	1	d
 bronzear	2	d
 barbear	2	d
 massagear	2	d
-ressuscitar	2	d
-babar	2	d
-sugar	2	d
+ressuscitar	3	d
+babar	1	d
+sugar	3	d
 devorar	2	d
 fumar	2	d
 hospedar	2	d
-copiar	2	d
+copiar	1	d
 imprimir	2	d
 inventar	2	d
 improvisar	2	d
 tatuar	2	d
-rimar	2	d
+rimar	3	d
 ensaiar	2	d
 enfeitar	2	d
-encenar	2	d
+encenar	3	d
 competir	2	d
 derrotar	2	d
 disparar	2	d
@@ -767,7 +767,7 @@ ultrapassar	2	d
 acenar com a cabeça	2	d
 abrir um pote	2	a
 abrir pacote com o dente	2	a
-matar barata	2	a
+matar barata	1	a
 matar mosquito	2	a
 correr de barata	2	a
 fugir de abelha	2	a
@@ -796,7 +796,7 @@ dormir no cinema	2	a
 chorar no filme	2	a
 furar o sinal	2	a
 atravessar na faixa	2	a
-andar na chuva	2	a
+andar na chuva	1	a
 abrir o guarda-chuva	2	a
 andar na ponta dos pés	2	d
 andar de ré	2	a
@@ -812,24 +812,24 @@ pular o muro	2	a
 pular a catraca	2	a
 pular amarelinha	2	a
 pular de paraquedas	2	d
-pular na piscina	2	a
+pular na piscina	1	a
 nadar cachorrinho	2	d
 nadar de costas	2	d
 prender a respiração	2	a
 engolir água	2	a
 tomar caldo no mar	2	a
 passar mal	2	a
-passar vergonha	2	a
+passar vergonha	1	a
 passar trote	2	a
 passar bilhete	2	a
 passar fome	2	d
 matar aula	2	a
 matar a sede	2	d
-fazer dieta	2	d
+fazer dieta	1	d
 furar a dieta	2	a
-fazer academia	2	a
+fazer academia	1	a
 fazer ioga	2	a
-fazer piquenique	2	d
+fazer piquenique	1	d
 fazer trilha	2	d
 fazer turismo	2	d
 fazer faxina	2	a
@@ -839,7 +839,7 @@ fazer prova	2	a
 fazer dever de casa	2	a
 fazer bagunça	2	a
 fazer barulho	2	d
-fazer silêncio	2	a
+fazer silêncio	1	a
 fazer sombra com as mãos	2	a
 fazer sinal de silêncio	2	a
 fazer pedido para estrela	2	a
@@ -870,7 +870,7 @@ tirar o esmalte	2	a
 tirar sangue	2	a
 tirar nota baixa	2	a
 tirar nota dez	2	a
-tirar férias	2	d
+tirar férias	1	d
 tirar ponto	2	a
 tirar a camisa	2	a
 tirar raio-x	2	a
@@ -919,18 +919,18 @@ podar a árvore	2	a
 cortar a grama	2	a
 colher fruta	2	a
 tocar flauta	2	a
-tocar a boiada	2	a
+tocar a boiada	3	a
 dançar coladinho	2	a
 dançar na chuva	2	a
 dançar sozinho	2	a
-cantar no chuveiro	2	a
+cantar no chuveiro	1	a
 cantar no karaokê	2	a
-desafinar	2	d
+desafinar	3	d
 conversar com planta	2	a
 conversar com o cachorro	2	a
 brincar de médico	2	a
 brincar de pega-pega	2	a
-brincar de esconde-esconde	2	a
+brincar de esconde-esconde	1	a
 brincar na areia	2	a
 jogar dominó	2	a
 jogar xadrez	2	a
@@ -949,11 +949,11 @@ mandar foto errada	2	a
 curtir foto antiga	2	a
 visualizar e não responder	2	a
 entrar no grupo da família	2	a
-sair do grupo	2	a
+sair do grupo	1	a
 cair a ligação	2	a
 cair da cadeira	2	a
-cair da cama	2	a
-cair da escada	2	a
+cair da cama	1	a
+cair da escada	1	a
 cair de bicicleta	2	a
 cair na piscina	2	a
 # --- difícil (ampliação de dez/2026) ---
