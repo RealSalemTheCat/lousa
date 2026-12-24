@@ -1455,7 +1455,7 @@ window.LousaFinal = (() => {
             if (win && t > T.Tx) {
               const b = sg(t, T.Tj, T.Tc - T.Tj, E.s),
                 wx = this.wx;
-              h -= 0.3 * sg(t, T.Tj - 0.24, 0.24, E.s) * (1 - sg(t, T.Tj, 0.15));
+              h -= 0.3 * sg(t, T.Tj - 0.24, 0.24, E.s) * (1 - sg(t, T.Tj, 0.4, E.s));
               o.up = 7 * (1 - (1 - sg(t, T.Tj, T.Tc - T.Tj)) ** 2);
               o.ry = this.spin(t);
               o.s = lp(1, 1.16, b);
