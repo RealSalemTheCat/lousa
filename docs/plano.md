@@ -417,6 +417,8 @@ Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma bibliote
 4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
 5. **Feito.** Capa do Impostor, junto com o jogo (v188).
 
+**Vitrine de jogos no Telão (feita, v206):** a TV abre numa estante com todos os jogos em capas grandes e a capa escolhida cresce até virar o cartaz em tela cheia, com objetivo, como funciona, se combina com a quantidade de pessoas e a duração estimada; os jogos vizinhos ficam nas pontas. O anfitrião comanda pelo celular. Falta o dono conferir na TV.
+
 ## 15. Jogo novo: Impostor (publicado na v188, corrigido na v192; falta o dono conferir no celular e na TV)
 
 Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que só sabe a categoria; dicas em voz alta e votação.
@@ -441,7 +443,8 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
 6. **Feito (v197), falta conferir no aparelho.** As mesmas escolhas de palavra do Super Senha, com saco preto (seção 8, item 17).
 7. **Feito (v200), falta conferir no aparelho.** Tempo para a dica (opção, sem limite de fábrica), botões do rodapé iguais aos do app e, na última chance, o motivo de outra pessoa marcar quando o anfitrião é impostor.
 8. **Feito (v200), falta conferir no aparelho.** Troca de carta "Do baralho", no celular e no Telão, e olho fechado sem fresta e sem cílios, com piscada mais macia (escolhas do dono, `mockups/impostor-olhos-carta.html`).
-9. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+9. **Publicado na v207.** Dica escrita (junto com a falada, um por vez, ou todos escrevendo ao mesmo tempo) e histórico das dicas: em área própria no Telão (a nova grande, as antigas ficando para trás; na decisão e na votação, um quadro só, com cada rosto ao lado das próprias dicas) e numa aba no rodapé do celular. Escrever é obrigatório ou não, conforme o ajuste “Pode só falar”. De fábrica continua só falada.
+10. Depois: dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
 ## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
 
