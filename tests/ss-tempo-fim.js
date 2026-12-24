@@ -1,7 +1,7 @@
 // Super Senha: o aviso dos minutos (Salto) e o fim do tempo na vez, com cartas e com letreiro, na testa, no controle e na Rajada.
 // Falha com: SALTO (não apareceu, saiu da tela ou cobriu a carta, um rosto ou os pontos), DUAS (o mesmo minuto avisou duas vezes),
 // COBRE (o FIM não cobriu, ou a cobertura abriu antes de a tela Fim da vez estar embaixo), RESUMO (números errados, fora da tela ou encostados no FIM),
-// GIRO (celular girado com a tela coberta deixa o FIM torto), PECA (com o FIM desligado, a carta ou o letreiro não diz FIM ou o texto não cabe) e SOBRA.
+// GIRO (celular girado com a tela coberta deixa o FIM torto), PECA (com o FIM desligado, a carta ou o letreiro não diz FIM ou o texto não cabe), PASSA (a peça não vira o painel de Fim da vez, ou algo fica escondido) e SOBRA.
 // Uso: node tests/ss-tempo-fim.js   (quadros tests/out/sstf-*.png)
 const { launch, phone, room } = require('./lib');
 const TELAS = [[412, 839, 'dark'], [360, 600, 'light']], bad = [];
@@ -43,7 +43,10 @@ const cruza = (a, b, f = 0) => a[0] < b[2] + f && b[0] < a[2] + f && a[1] < b[3]
     await H.evaluate(c => { window.__ev(`ssLab('${c}', ms => new Promise(r => setTimeout(r, ms)))`); }, cena); await H.waitForTimeout(6400); if (ex) await H.ev(`(${ex}, gPush(), 1)`); await H.waitForTimeout(200);
     await vez(60000, 500, 'osoofo'); await H.waitForTimeout(2300); const q = await H.evaluate(() => [...document.querySelectorAll('.ss-fmw,.ss-fms')].map(e => { const p = e.parentElement.getBoundingClientRect(), a = e.getBoundingClientRect(); return [e.textContent, a.left - p.left, p.right - a.right, a.top - p.top, p.bottom - a.bottom].map(x => typeof x === 'number' ? Math.round(x) : x); }));
     if (q.length !== 2 || q[0][0] !== 'FIM' || q.some(x => x.slice(1).some(n => n < 6)) || (await R(H, '.tp-cv')).length) bad.push(`PECA ${id} ${JSON.stringify(q)}`);
-    await H.shot(`sstf-${k}-${h0}-peca`); errs.push(...H.errs); await H.context().close(); } }));
+    await H.shot(`sstf-${k}-${h0}-peca`);
+    await H.waitForFunction(() => window.__ev(`G.phase`) === 'vez', null, {timeout: 5000}); await H.waitForTimeout(150); if (!(await R(H, '.ss-fg')).length) bad.push(`PASSA ${id} a peça não seguiu para o painel`);
+    await H.waitForTimeout(2400); const z = await H.evaluate(() => { const t = document.querySelector('.mode .ss-tl') || document.querySelector('.ss-tl'); return t && [...t.parentElement.children].map(e => { const c = getComputedStyle(e); return c.visibility === 'visible' && +c.opacity === 1 ? 1 : 0; }); });
+    if (!z || z.includes(0) || (await R(H, '.ss-fg')).length) bad.push(`PASSA ${id} no fim ${JSON.stringify(z)}`); errs.push(...H.errs); await H.context().close(); } }));
   bad.forEach(x => console.log(x)); console.log(bad.length ? 'FALHOU' : 'ok', 'errs', JSON.stringify(errs));
   await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
 })();

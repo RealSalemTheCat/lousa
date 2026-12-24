@@ -3411,6 +3411,8 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 body.ssplay{overflow:hidden}
 .ss-play{position:fixed;inset:0;z-index:70;background:var(--app);color:var(--tx);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;transition:opacity .3s}
 .ss-play.out{opacity:0;pointer-events:none}
+/* a peça do FIM segue sozinha: o que estava em volta apaga antes de a tela nova aparecer */
+.ss-play.out.ss-outq{transition:opacity .18s linear .09s}.ss-outq > .ss-headw,.ss-outq > .ss-ctlw,.ss-outq > .ss-ww{opacity:0;transition:opacity .1s}
 .ss-play .mav svg{width:58%;height:58%}
 /* palco: o mesmo para testa, controle, quem assiste e telão */
 .ss-stage{position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(90% 120% at 50% 40%,color-mix(in srgb,var(--panel) 70%,var(--ss-stage)),var(--ss-stage));touch-action:none;contain:layout}
@@ -3431,11 +3433,20 @@ body.ssplay{overflow:hidden}
 .ss-s-ctl .ss-big.go{font-size:88px}.ss-s-tv .ss-big{font-size:120px}.ss-s-watch .ss-big{font-size:70px}.ss-s-watch .ss-big.go{font-size:80px}
 .ss-endx{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 12px}
 .ss-s-ctl .ss-endx > .ss-big{font-size:min(92px,20cqw)}.ss-s-watch .ss-endx > .ss-big{font-size:min(70px,20cqw)}   /* a palavra inteira cabe em celular estreito */
+/* a peça do FIM a caminho do painel de Fim da vez */
+.ss-fg{position:fixed;z-index:180;overflow:hidden;pointer-events:none;box-shadow:0 18px 36px -18px rgba(0,0,0,.55)}
+.ss-fgp,.ss-fgr{position:absolute;inset:0;border-radius:inherit}.ss-fgp{background:var(--panel2)}
+.ss-fgr{background:radial-gradient(120% 90% at 30% 18%,#f4525b,#c42336 62%,#a61c2a)}.ss-fgpin > .ss-fgr{background:linear-gradient(180deg,#4a121b,#22090e)}
+.ss-fgc{position:absolute;left:50%;top:50%}.ss-fgc > .ss-face.ss-fmf,.ss-fgc > .ss-pin.ss-fmp{position:relative;inset:auto;background:none;box-shadow:none}
+.ss-fgc > .ss-pin > .ss-lamps{animation:ss-fgl .2s both}@keyframes ss-fgl{to{opacity:0}}
+.ss-fgs{position:absolute;left:0;top:0;display:flex;gap:0 1em;white-space:nowrap;font:600 14px/1.3 var(--uif);color:#fff;transition:color .22s}
+.ss-fgs .ss-tlgn{color:inherit}
 /* o fim na própria carta e no próprio letreiro (quando o FIM em tela cheia está desligado) */
 .ss-face.ss-fmf{grid-template-rows:auto auto;align-content:center;justify-items:center;row-gap:7cqh;background:radial-gradient(120% 90% at 30% 18%,#f4525b,#c42336 62%,#a61c2a);box-shadow:0 18px 36px -18px rgba(90,0,12,.7),inset 0 0 0 2px rgba(255,255,255,.22)}
 .ss-pin.ss-fmp{grid-template-rows:auto auto;align-content:center;justify-items:center;row-gap:6cqh;background:linear-gradient(180deg,#4a121b,#22090e);box-shadow:0 18px 36px -18px rgba(0,0,0,.7),inset 0 0 0 2px #7d2732}
 .ss-fmw{position:relative;z-index:1;font:800 46cqh/.9 var(--ss-disp);letter-spacing:.01em;color:#fff}.ss-fmp > .ss-fmw{color:#ffe9c4;text-shadow:0 0 18px rgba(255,150,90,.55)}
-.ss-fms{position:relative;z-index:1;font:700 min(9.5cqh,5.2cqw)/1.2 var(--uif);color:#fff;text-align:center;white-space:nowrap}.ss-fmp > .ss-fms{color:#ffd9b8}
+.ss-fmi{white-space:nowrap}.ss-fmn{font-weight:800}
+.ss-fms{position:relative;z-index:1;display:flex;justify-content:center;gap:0 1em;font:600 min(9.5cqh,5.2cqw)/1.2 var(--uif);color:#fff;text-align:center;white-space:nowrap}.ss-fmp > .ss-fms{color:#ffd9b8}
 .ss-plate.lit.ss-fml .ss-lamps .ss-la{animation-duration:.5s}.ss-plate.lit.ss-fml .ss-lamps .ss-lb{animation-duration:.5s}
 .ss-endx .ss-endsum{color:var(--tx);text-shadow:0 0 10px var(--ss-stage);font:700 15px var(--uif);margin:0}
 .ss-s-tv .ss-endx .ss-endsum{font-size:24px}

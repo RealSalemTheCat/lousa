@@ -40,13 +40,13 @@ h2{margin:0;font:800 21px/1.2 'Bricolage Grotesque',sans-serif}ul{margin:0;paddi
 <p class="no" id="no" aria-live="polite"></p>
 <div class="ab">
 <section><h2>A: FIM em tela cheia</h2><p>Como nos outros jogos. As placas saem do relógio, cobrem a tela com o resumo da vez e abrem já em Fim da vez.</p><ul><li>É igual com cartas e com letreiro.</li><li>O celular gira de volta com a tela coberta, sem aparecer a troca.</li></ul></section>
-<section><h2>B: FIM na carta ou no letreiro</h2><p>As cartas caem e chega uma vermelha com o FIM e o resumo. No letreiro, a placa vira e acende o FIM.</p><ul><li>É mais discreto e fica no clima do jogo.</li><li>A passagem para Fim da vez é simples, sem cobertura.</li></ul></section>
+<section><h2>B: FIM na carta ou no letreiro</h2><p>As cartas caem e chega uma vermelha com o FIM e o resumo. No letreiro, a placa vira e acende o FIM.</p><ul><li>É mais discreto e fica no clima do jogo.</li><li>A peça do FIM se estica e vira o painel de Fim da vez; o resumo anda até o lugar dele.</li><li>Na testa, a cor enche a tela enquanto o celular gira.</li></ul></section>
 </div>
 <p class="fn">As duas podem ficar no app: a opção “FIM em tela cheia”, que já existe em Ajustes finos, escolheria entre A (ligada) e B (desligada).</p>
 </div>
 <script>{
-const $=i=>document.getElementById(i),v=$('vd'),dv=$('dv'),G={cartasA:4.33,cartasB:4.33,letreiroA:4.33,letreiroB:4.33},S={t:'testa',l:'cartas',m:'A'};let slow=false;
-const N={2:'O 2 salta do relógio, abre “minutos” no lugar dele e volta. A senha nunca fica coberta.',1:'O último minuto vem em vermelho e balança duas vezes, como um despertador.',A:'Nos segundos finais as bordas batem. No zero, as placas viram FIM e cobrem a tela.',B:'Nos segundos finais as bordas batem. No zero, o FIM aparece no lugar da senha.'};
+const $=i=>document.getElementById(i),v=$('vd'),dv=$('dv'),G={cartasA:4.33,cartasB:4.33,letreiroA:4.33,letreiroB:4.33},S={t:'testa',l:'cartas',m:'B'};let slow=false;
+const N={2:'O 2 salta do relógio, abre “minutos” no lugar dele e volta. A senha nunca fica coberta.',1:'O último minuto vem em vermelho e balança duas vezes, como um despertador.',A:'Nos segundos finais as bordas batem. No zero, as placas viram FIM e cobrem a tela.',B:'Nos segundos finais as bordas batem. No zero, o FIM aparece no lugar da senha e a mesma peça vira o painel de Fim da vez.'};
 const turn=()=>{const g=G[S.l+S.m],up=S.t==='testa'&&g&&v.currentTime>=g;dv.classList.toggle('up',!!up)};
 const fit=()=>{const s=dv.parentElement.clientHeight-36;dv.style.setProperty('--up',Math.min(1,s/dv.offsetWidth).toFixed(3))};
 const show=()=>{document.querySelectorAll('[data-g]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.g]===b.dataset.v)));

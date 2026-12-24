@@ -12781,19 +12781,19 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     else { if (this.loud || this.cue) ssSnd('done'); }
     const ok = v.done.filter(x => x.r === 'o').length, sk = v.done.filter(x => x.r === 's').length, fo = v.done.filter(x => x.r === 'f').length;
     const sum = tn.lr ? `${ok} de ${tn.q.length} · ${ssPl2(v.pts, 'ponto', 'pontos')}` : `${ssPl2(ok, 'acerto', 'acertos')} · ${ssPl2(sk, 'pulo', 'pulos')} · ${ssPl2(fo, 'anulada', 'anuladas')}`;
-    if (own){ this.fimIn(sum, plate); return; }
+    if (own){ this.fimIn(plate); return; }
     setTimeout(() => { if (!this.el.isConnected) return; this.el.classList.add('cnt');
       this.over.innerHTML = `<div class="ss-endx"><div class="ss-big n">${full ? 'Completa!' : tn.why === 'host' ? 'Encerrada' : tn.why === 'out' ? 'Acabaram!' : 'Tempo!'}</div><div class="ss-endsum">${sum}${full ? ` · +${G.cfg.lrBonus} de bônus` : ''}</div></div>`;
       this.over.firstElementChild.animate([{transform:'translateY(18px) scale(.7)', opacity:0, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'none', opacity:1}], {duration:520}); }, full ? 300 : big ? 1000 : 640);
   }
   /* sem o FIM em tela cheia, quem diz que acabou é a própria carta, ou o próprio letreiro */
-  fimIn(sum, plate){
-    const h = `<div class="ss-fmw">FIM</div><div class="ss-fms">${sum}</div>`;
+  fimIn(plate){
+    const h = `<div class="ss-fmw">FIM</div><div class="ss-fms">${ssFimSum().map(x => `<span class="ss-fmi"><span class="ss-fmn">${x[1]}</span> ${x[2]}</span>`).join('')}</div>`;
     if (plate){ const p = this.cards[0]; if (!p) return; const B = 'translate(-50%,-50%) perspective(1000px)', pin = p.querySelector('.ss-pin'); p.getAnimations().forEach(a => a.cancel());
       p.animate([{transform:`${B} rotateX(0deg)`}, {transform:`${B} rotateX(90deg) scale(.96)`}], {duration:190, easing:'cubic-bezier(.55,0,.9,.45)', fill:'forwards'}).onfinish = () => {
-        const keep = pin.querySelector('.ss-lamps'); [...pin.children].forEach(x => { if (x !== keep) x.remove(); }); pin.classList.remove('enc', 'sbag', 'blank'); pin.classList.add('ss-fmp'); p.classList.add('lit', 'ss-fml'); pin.insertAdjacentHTML('beforeend', h); p.getAnimations().forEach(a => a.cancel());
+        const keep = pin.querySelector('.ss-lamps'); [...pin.children].forEach(x => { if (x !== keep) x.remove(); }); pin.classList.remove('enc', 'sbag', 'blank'); pin.classList.add('ss-fmp'); p.classList.add('lit', 'ss-fml'); pin.insertAdjacentHTML('beforeend', h); ssFgKeep(p, true); p.getAnimations().forEach(a => a.cancel());
         p.animate([{transform:`${B} rotateX(-90deg) scale(.96)`, easing:'cubic-bezier(.3,1.5,.55,1)'}, {transform:`${B} rotateX(0deg)`}], {duration:520}); }; return; }
-    const c = document.createElement('div'); c.className = 'ss-card up ss-fmc'; c.innerHTML = `<div class="ss-cin"><div class="ss-face ss-fmf">${h}</div></div>`; c.style.cssText = `transform:${ssT(0)};z-index:70`; this.pile.append(c); this.fimC = c;
+    const c = document.createElement('div'); c.className = 'ss-card up ss-fmc'; c.innerHTML = `<div class="ss-cin"><div class="ss-face ss-fmf">${h}</div></div>`; c.style.cssText = `transform:${ssT(0)};z-index:70`; this.pile.append(c); ssFgKeep(c, false);
     c.animate([{transform:`translateY(${-this.out(c)}px) translate(-50%,-50%) rotate(-9deg)`, easing:'cubic-bezier(.3,1.25,.5,1)'}, {transform:'translateY(0px) translate(-50%,-50%) rotate(0deg)'}], {duration:640, delay:500, fill:'backwards'});
   }
   kill(){ try{ this.ro.disconnect(); }catch(_){} }
@@ -12855,7 +12855,7 @@ function ssFimSum(){
 }
 /* abre, troca ou fecha a camada da vez conforme o estado */
 function ssPlaySync(){
-  if (!ssPlayOn()){ if (ssPlayEl){ const el = ssPlayEl; ssPlayEl = null; if (ssStg) ssStg.kill(); ssStg = null; ssGestOff(); el.classList.add('out'); setTimeout(() => el.remove(), 320); document.body.classList.remove('ssplay'); ssFull(false); checkTurn(); } return; }
+  if (!ssPlayOn()){ if (ssPlayEl){ const el = ssPlayEl; ssPlayEl = null; if (ssStg) ssStg.kill(); ssStg = null; ssGestOff(); if (ssFgS) el.classList.add('ss-outq'); el.classList.add('out'); setTimeout(() => el.remove(), 320); document.body.classList.remove('ssplay'); ssFull(false); checkTurn(); } return; }
   const tn = G.tn, kind = ssKind(), key = tn.id + kind;
   if (!ssPlayEl || ssPlayEl.dataset.k !== key){
     if (ssPlayEl){ ssPlayEl.remove(); if (ssStg) ssStg.kill(); ssStg = null; }
@@ -13558,6 +13558,49 @@ function ssVezHTML(){
     ${MV.ssBan && h.cards.length ? ssBanNote() : canFix && h.cards.length ? ssDesc('Errou o toque? Toque no certo para corrigir: os pontos se ajustam.') : ''}
     </div><div class="mf">${host || me === h.dev ? `${host ? '<button class="nbtn press" data-ss="endnow">Encerrar partida</button>' : ''}<button class="nbtn pri press" data-ss="next" ${vt ? 'disabled' : ''}>${G.si + 1 < G.sched.length ? 'Próxima vez' : 'Ver o placar'}</button>` : `<span class="mwait">${vt ? 'Votação aberta' : 'Conferindo a vez'}</span>`}</div>`;
 }
+/* a carta (ou o letreiro) do FIM vira o painel de Fim da vez: a mesma peça sai do lugar dela, estica e pousa no painel, a frase do
+   resumo anda até a linha dela e o vermelho vira a cor do painel. Tudo sai de uma conta só do tempo, medindo o painel a cada quadro.
+   Celular deitado (na testa): a cor enche a tela, o aparelho gira por baixo dela e só então ela encolhe até o painel. */
+let ssFgS = null;
+const ssFgR = el => { const a = el.getBoundingClientRect(); return [a.left, a.top, a.width, a.height]; };
+function ssFgKeep(el, plate){ const m = ssFgS = {el, plate, lr: !!G.tn.lr, r: null}; setTimeout(() => { if (el.isConnected) m.r = ssFgR(el); }, 1200); }
+function ssFgGo(tl){
+  const m = ssFgS; ssFgS = null; if (!m || !m.el || matchMedia('(prefers-reduced-motion:reduce)').matches) return false;
+  const r0 = m.r || (m.el.isConnected ? ssFgR(m.el) : null); if (!r0 || !r0[2]) return false;
+  const face = m.el.querySelector('.ss-face,.ss-pin'), w0 = face.offsetWidth, h0 = face.offsetHeight; if (!w0) return false;
+  const B = document.createElement('div'); B.className = 'ss-fg' + (m.plate ? ' ss-fgpin' : ''); B.innerHTML = '<div class="ss-fgp"></div><div class="ss-fgr"></div><div class="ss-fgc"></div><div class="ss-fgs"></div>';
+  const [P, Rd, C, Sm] = B.children, cp = face.cloneNode(true), src = face.querySelector('.ss-fms'), sf = parseFloat(getComputedStyle(src).fontSize), k0 = r0[2] / w0; cp.style.width = w0 + 'px'; cp.style.height = h0 + 'px'; C.append(cp);
+  const lg = tl.querySelector('.ss-tlg'); Sm.innerHTML = lg ? lg.innerHTML : ''; Sm.style.color = getComputedStyle(src).color; if (lg && !m.lr) cp.querySelector('.ss-fms').style.visibility = 'hidden'; document.body.append(B); m.el.style.visibility = 'hidden';
+  // onde a frase estava: no pé da peça, com o mesmo tamanho
+  const sy0 = (src.offsetTop + src.offsetHeight / 2) / h0, land = !TV.on && innerWidth > innerHeight, T1 = land ? 300 : 0, D = 640, rad0 = parseFloat(getComputedStyle(face).borderTopLeftRadius) * k0 || 20;
+  const io = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, cl = x => Math.max(0, Math.min(1, x)), mx = (a, b, q) => a + (b - a) * q;
+  let kc = k0, t0 = performance.now(), t1 = land ? 0 : t0, rz = 0, kw = innerWidth; const kids = [...tl.parentElement.children].filter(e => e !== tl);
+  const st = {done: false}; const hide = on => { tl.style.visibility = on ? 'hidden' : ''; if (lg) lg.style.opacity = on ? 0 : ''; };
+  hide(true); const D0 = D * .9 - 90; MV.ssTlT = t0 + (land ? 1500 : 0) + D0;   // a trilha começa quando o painel chega
+  kids.forEach(e => { e.style.opacity = 0; });
+  const rise = () => kids.forEach((e, i) => { e.style.opacity = ''; e.animate([{transform:'translateY(34px)', opacity:0}, {transform:'none', opacity:1}], {duration:460, delay:120 + i * 70, easing:'cubic-bezier(.2,.9,.3,1)', fill:'backwards'}); });
+  const end = () => { if (st.done) return; st.done = true; hide(false); kids.forEach(e => { e.style.opacity = ''; }); B.remove(); };
+  const draw = now => {
+    if (st.done) return; if (!tl.isConnected || !G || G.phase !== 'vez'){ end(); return; }
+    const W = innerWidth, H = innerHeight; if (W !== kw){ kw = W; rz = now; }
+    let a = r0, rad = rad0, q = 0;
+    if (land && !t1){ q = io(cl((now - t0) / T1)); a = [mx(r0[0], 0, q), mx(r0[1], 0, q), mx(r0[2], W, q), mx(r0[3], H, q)]; if (rz) a = [0, 0, W, H]; rad = rad0 * (1 - q);
+      if (now - t0 > T1 && (rz ? now - rz > 200 : now - t0 > 900)){ t1 = now; MV.ssTlT = now + D0; tl._tl = 0; ssTlRun(tl.parentElement); } }
+    const from = land ? [0, 0, W, H] : r0, p = t1 ? cl((now - t1) / D) : 0, e = io(p), to = ssFgR(tl); let bx = a, br = rad;
+    if (t1){ if (!st.up){ st.up = 1; setTimeout(rise, D * .45); } const v = Math.sin(p * Math.PI) * .02 * H; bx = [mx(from[0], to[0], e), mx(from[1], to[1], e) + (land ? 0 : v), mx(from[2], to[2], e), mx(from[3], to[3], e)]; br = mx(land ? 0 : rad0, parseFloat(getComputedStyle(tl).borderTopLeftRadius) * (to[2] / tl.offsetWidth || 1), e); }
+    B.style.cssText = `left:${bx[0].toFixed(1)}px;top:${bx[1].toFixed(1)}px;width:${bx[2].toFixed(1)}px;height:${bx[3].toFixed(1)}px;border-radius:${br.toFixed(1)}px`;
+    // o FIM encolhe e some no começo do caminho; o vermelho vira painel no meio
+    const g = cl(p / .42); kc += (Math.min(k0, W * .86 / w0) - kc) * .25; const k = (land ? kc : k0) * (1 - .35 * io(g)); C.style.opacity = 1 - g * g; let cy = bx[3] / 2;
+    Rd.style.opacity = 1 - cl((p - .3) / .55);
+    if (lg){ const lr = ssFgR(lg), f1 = parseFloat(getComputedStyle(lg).fontSize) * (to[2] / tl.offsetWidth || 1), l1 = lr[0] - to[0], y1 = lr[1] + lr[3] / 2 - to[1], ks = land ? kc : k0;
+      Sm.style.fontSize = mx(sf * ks, f1, e).toFixed(2) + 'px'; Sm.style.opacity = m.lr ? cl((p - .5) / .35) : 1; if (p > .45) Sm.style.color = getComputedStyle(lg).color;
+      const sy = mx(bx[3] / 2 + (sy0 - .5) * h0 * ks, y1, e); cy = sy - (sy0 - .5) * h0 * k;   // o FIM anda junto com a frase, sempre em cima dela
+      Sm.style.transform = `translate(${mx((bx[2] - Sm.offsetWidth) / 2, l1, e).toFixed(1)}px,${sy.toFixed(1)}px) translateY(-50%)`; }
+    C.style.top = cy.toFixed(1) + 'px'; C.style.transform = `translate(-50%,-50%) scale(${k.toFixed(4)})`;
+    if (p >= .9){ end(); tl.querySelectorAll('.ss-tln,.ss-tlb').forEach(x => x.animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,.9,.3,1)'})); return; } requestAnimationFrame(draw);
+  };
+  draw(t0); return true;
+}
 /* trilha da vez (v159): uma casa por palavra, na ordem em que saíram; o mesmo HTML no celular e no Telão */
 function ssTlHTML(h){
   const p = ssHPts(h), n = h.cards.length, N = r => h.cards.filter(e => e.r === r).length, d = h.d, many = d.length > 2;
@@ -13572,7 +13615,7 @@ function ssTlHTML(h){
 function ssTlRun(root){
   const el = root.querySelector('.ss-tl'); if (!el || !G.vz) return; const h = G.hist[G.vz.h], key = G.gid + ':' + G.vz.h, big = el.querySelector('.ss-tlb'), fin = +big.dataset.p, fmt = p => (p > 0 ? '+' : '') + p;
   const pump = k => big.animate([{transform:'scale(1)'}, {transform:`scale(${k})`, offset:.35, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'scale(1)'}], {duration:420});
-  if (MV.ssTlK !== key){ MV.ssTlK = key; MV.ssTlT = performance.now(); MV.ssTlP = null; }
+  if (MV.ssTlK !== key){ MV.ssTlK = key; MV.ssTlT = performance.now(); MV.ssTlP = null; if (ssFgGo(el)) MV.ssTlG = key; }
   const cells = [...el.querySelectorAll('.ss-tlc')], st = Math.min(150, 1700 / Math.max(1, cells.length)), D = 820, end = D + cells.length * st + 240, now = performance.now() - MV.ssTlT;
   if (el._tl === MV.ssTlT || now > end){ el.classList.add('fin'); if (MV.ssTlP != null && MV.ssTlP !== fin && now > end) pump(1.25); MV.ssTlP = fin; return; }
   el._tl = MV.ssTlT;
@@ -13581,7 +13624,7 @@ function ssTlRun(root){
   A(q('.ss-tld'), [{transform:'translateX(-70px) rotate(-60deg)', opacity:0}, {transform:'none', opacity:1}], {duration:520, delay:120, easing:'cubic-bezier(.3,1.4,.5,1)'});
   A(q('.ss-tlgv'), [{transform:'translateX(90px) rotate(60deg)', opacity:0}, {transform:'none', opacity:1}], {duration:520, delay:200, easing:'cubic-bezier(.3,1.4,.5,1)'});
   A(q('.ss-tlbu'), [{transform:'scale(0) rotate(-30deg)'}, {transform:'scale(1.25)', offset:.6}, {transform:'none'}], {duration:420, delay:620});
-  A(q('.ss-tlg'), [{opacity:0}, {opacity:1}], {duration:300, delay:D + cells.length * st});
+  if (MV.ssTlG !== key) A(q('.ss-tlg'), [{opacity:0}, {opacity:1}], {duration:300, delay:D + cells.length * st});
   let sum = 0, k = 0; big.textContent = '0';
   cells.forEach((c, i) => { const e = h.cards[i], v = ssPts(e), t = D + i * st;
     A(c, v > 0 ? [{transform:'translateY(-26px) scale(.3)', opacity:0}, {transform:'translateY(3px) scale(1.12)', opacity:1, offset:.6}, {transform:'none'}] : [{transform:'translateY(14px) scale(.5)', opacity:0}, {transform:'none', opacity:1}], {duration:360, delay:t, easing:'ease-out'});
