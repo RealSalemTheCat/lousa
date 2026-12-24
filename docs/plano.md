@@ -437,3 +437,13 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 3. **Feito.** Conta errada: peixes que apareciam no cardume ao corrigir (Segue o Fluxo); resposta com pontos ajustados e depois anulada continuava valendo (Adedonha).
 4. **Feito.** Menores: a segunda partida seguida herdava coisas da primeira (Segue o Fluxo sem a correnteza, Rabisco com o palpite antigo); troca de palavra do saco que devolvia
    a mesma; escrita do Junta 5 que não fechava quando só faltava quem saiu (agora fecha após 45 s); aviso quando faltam jogadores para a próxima rodada do Rabisco.
+
+## 18. Telão: defeitos e repaginação (dez/2026)
+
+1. **Feito, falta publicar e o dono conferir na TV.** Sons do Impostor: com o ~1 s de atraso da ponte, a TV achava que tinha chegado tarde e calava parte deles.
+   Também: a saída de som fica acordada (HDMI dorme no silêncio e come o começo do som; só a TV de verdade prova) e o "Mudo" guardado no navegador da TV não vale no Telão.
+2. **Feito, falta publicar.** "Já saíram" do Super Senha esfuma no fim da caixa, não na última senha.
+3. **Feito, falta publicar.** Categorias da Adedonha na preparação: toda escolhida entra na hora, e a lista tem lugar fixo (a cena não pula com os votos).
+4. Testes: `node tests/tv-impostor-som.js` e `node tests/tv-listas.js`.
+5. **Em andamento.** Repaginação: o dono recusou o mockup desenhado do zero (três direções). Caminho novo: uma versão só, feita sobre o Telão real, que aperfeiçoa a linguagem de hoje;
+   uma tela por vez, a começar pela escrita da Adedonha. Depois do ok: as outras cenas, de 2 a 16 jogadores, Chromium 90 e Modo Desempenho; nivelar os sons gerais do Telão (uns 15 dB mais baixos que os dos jogos).

@@ -9346,7 +9346,7 @@ function tvStopScene(){
     const cats = stopCats();
     // o lugar da lista não depende de quantas entraram: votar nunca muda o tamanho da cena, só o das linhas
     const co = cats.length > 16 ? 3 : 2, cr = Math.max(4, Math.ceil(Math.max(G.cfg.ncat || 0, cats.length) / co));
-    return tvLounge('stop', `<div class="tvl-cats" data-k="cats" data-list data-ord data-box style="--co:${co};--cr:${cr}">${cats.map((c, i) => `<b class="tvl-cat" data-k="${esc(c.id)}" style="--i:${i};--nf:${tvNf(c.name.replace(/\s/g, '-'), co > 2 ? 11 : 15)}">${esc(c.name)}</b>`).join('')}</div>`, true);
+    return tvLounge('stop', `<div class="tvl-cats${cr > 4 ? ' tvl-cats1' : ''}" data-k="cats" data-list data-ord data-box style="--co:${co};--cr:${cr}">${cats.map((c, i) => `<b class="tvl-cat" data-k="${esc(c.id)}" style="--i:${i};--nf:${cr > 4 ? tvNf(c.name.replace(/\s/g, '-'), co > 2 ? 13 : 20) : tvNf(c.name, 15)}">${esc(c.name)}</b>`).join('')}</div>`, true);
   }
   if (ph === 'draw'){
     // a mesma animação dos celulares (mesmo estilo, mesmas enganadinhas, mesmo tempo), começando no mesmo instante
