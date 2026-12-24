@@ -15710,7 +15710,7 @@ function imSetupHTML(){
     ${c.norep ? `<div class="mrow"><span>Já saíram neste aparelho</span><span class="im-qt"><span class="im-qn">${(S.g.imUsed || []).length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="reset">Zerar</button></span></div>` : ''}
     </div><div class="mgt">Palavras banidas</div><div class="mgroup"><div class="mrow"><span>Banidas até agora</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho, nem no Super Senha. No placar da rodada, o anfitrião pode banir a palavra pelos controles.')}
     </div><div class="mgt">Pontos</div><div class="mgroup"><div class="mdesc im-ptd">Impostor que escapa: <b>3</b>. Pego, mas acerta a palavra: <b>2</b>.<br>Quem votou no impostor: <b>2</b>, ou <b>1</b> se ele escapar ou acertar. Se a mesa vence, todos os inocentes ganham ao menos <b>1</b>.</div></div>${optF()}</div>
-    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
+    <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 function imSetClick(a, t){
   const c = G.cfg, k = t.dataset.k, v = t.dataset.v, set = (k, v) => act({t:'cfg', k, v});
@@ -16312,7 +16312,7 @@ function cjOff(){
 /* ---- da explicação para a partida: o anfitrião começa e uma passagem do próprio jogo cobre a tela; quando ela abre, a partida já está embaixo.
    O anfitrião marca a hora em G.cjo (cjLeave) e empurra o começo da partida (G.at) para a hora em que a cobertura abre. CJ_M[jogo].out desenha a passagem. */
 const CJ_C = 540, CJ_O = 660, CJ_E = 1300;   // fechou, começa a abrir, acabou (ms)
-function cjLeave(){ G.cj = null; const now = Date.now(), at = now + 60; if (!CJ_M[G.mode] || !CJ_M[G.mode].out) return; G.cjo = {at}; if (G.at > now - 400) G.at = at + CJ_O; }
+function cjLeave(){ G.cj = null; const now = Date.now(), at = now + 60; if (!CJ_M[G.mode] || !CJ_M[G.mode].out) return; G.cjo = {at}; if (G.at > now - 400){ const d = at + CJ_O - G.at; G.at += d; if (G.til > now) G.til += d; } }
 /* a passagem que ainda falta mostrar neste aparelho; quem chega muito depois vai direto para a partida */
 const cjOut = () => { const o = G && G.phase !== 'setup' && G.cjo; return o && CJ_M[G.mode] && CJ_M[G.mode].out && CJ.done !== o.at && hostNow() - o.at < 1500 + netSlack() ? o : null; };
 /* quem fechou a explicação está na preparação: uma cópia dela segura a tela até a cobertura fechar */
@@ -16379,6 +16379,9 @@ document.addEventListener('click', e => {
 const cjStage = Base => class extends Base {
   constructor(h){ super(h, false); this.idle = this.calm || (TV.on && !!TV.leve); this.e.classList.toggle('im-still', this.idle); this.ck.innerHTML = ''; this.fg = imEl('cj-fg', CJ_HAND); h.parentNode.append(this.fg); }
   sync(){} live(){}
+  /* a partida de mentira que as peças do jogo leem (a mesa da explicação e o que o passo puser em fk); nada disto vai para G */
+  get g(){ const L = this.L || []; return {...G, order:L, pl:L, ...this.fk}; }
+  dm(f){ const g = G; G = this.g; try{ return f(); } finally { G = g; } }
   /* só na explicação: os controles do anfitrião não aparecem */
   foot(h){ super.foot(h.replace(/<button class="im-hb".*?<\/button>/, '')); }
   play(S0, q){
@@ -16401,13 +16404,22 @@ const cjStage = Base => class extends Base {
   away(){ this.fg.style.transition = 'opacity .25s'; this.fg.classList.remove('on'); if (this.rg){ this.rg.remove(); this.rg = null; } }
 };
 
+/* escrever no saco preto: serve a todo jogo com saco. w = o que é escrito, sub e say = os textos em volta */
+async function cjBag(s, t, w, sub, say){
+  s.title('Saco preto', sub); s.foot(imSay(say)); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); });
+  const A = s.A, [f] = s.put(`<div class="cj-eb" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y + 6}px"><div class="cj-ef"><span class="cj-ew"><span class="cj-ec"></span></span><span class="nbtn pri cj-ea">Adicionar</span></div><div class="cj-es">${ssBagW('cj-eg')}</div></div>`), c = im$('.cj-ec', f), b = im$('.cj-ea', f);
+  if (s.old) return; c.textContent = ''; await s.til(700, t); for (let i = 1; i <= w.length; i++){ c.textContent = w.slice(0, i); await s.til(700 + i * 52, t); }
+  s.go(b); await s.til(2950, t); s.tap(b); s.snd('fita'); await s.til(3120, t); const o = s.spot(c), g = s.spot(im$('.ss-bagsvg', f)), p = imEl('cj-ep', esc(w)); p.style.cssText = `left:${o.x}px;top:${o.y}px`; c.textContent = ''; s.e.append(p);
+  const a = s.an(p, [{transform:'translate(-50%,-50%)', easing:'cubic-bezier(.3,0,.4,1)'}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .62 - o.y}px) rotate(-6deg) scale(.7)`, offset:.6, easing:'ease-in'}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .34 - o.y}px) rotate(3deg) scale(.3)`, opacity:1, offset:.95}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .3 - o.y}px) scale(.2)`, opacity:0}], {duration:900, fill:'forwards'}); if (a) a.onfinish = () => p.remove(); else p.remove();
+  await s.til(3960, t); s.snd('junta', 1); s.an(im$('.ss-bagsvg', f), [{transform:'none'}, {transform:'scale(1.08,.93)'}, {transform:'scale(.98,1.03)'}, {transform:'none'}], {duration:420}); s.away();
+}
+
 /* ---------- É a Sua Cara ---------- */
 const CA_CJQ = [{t:'Quem canta mais alto no chuveiro?', h:'Voz do banheiro'}, {t:'Quem demora mais para sair de casa?', h:'Já estou chegando'}].map(q => ({...q, k:'dia', c:['', 'Dia a dia', '#ffb629', 'coffee']}));
 class CaCj extends cjStage(CaStage) {
   /* a partida de mentira que o palco lê: as regras são as da mesa, e nada disto vai para G */
   get g(){ const L = this.L || [], to = {}; L.forEach((i, j) => { to[i] = j === 1 ? L[0] : j === 4 ? L[2] : L[1]; }); const hand = caHand(), sus = L.filter(x => Object.values(to).includes(x)), n = Object.values(to).filter(x => x === L[1]).length;
     const V = G.cfg.show ? to : Object.fromEntries(Object.values(to).map((x, j) => ['a' + j, x])); return {...G, phase:'reveal', q: this.cq || CA_CJQ[0], round:1, spin:1, order:L, pl:L, voted:[], ri:0, rv: hand ? {to:{}, sus:[], win:[L[1]], top:[L[1]], hit:[], n:0, m:0} : {to: V, sus, cand:sus, ord: Object.keys(V), key:-1, win:[L[1]], top:[L[1]], hit: G.cfg.show ? L.filter(i => to[i] === L[1]) : [], n, m: L.length}}; }
-  dm(f){ const g = G; G = this.g; try{ return f(); } finally { G = g; } }
   ask(m){ this.dm(() => super.ask(m)); } pose(m, still){ this.dm(() => super.pose(m, still)); }
   field(){ const c = {...G.cfg, vtime:0}; return this.dm(() => { G.cfg = c; return super.field(); }); }
 }
@@ -16416,14 +16428,7 @@ const caCjV = (s, st) => { if (!s.qc) s.ask('vote'); else s.pose('vote'); s.put(
 const caCjF = (n, m, ok, no) => (G.cfg.swap ? imBt(`Pedir troca<small class="im-bs">${n} de ${m}</small>`, 'ask', 0) : '') + imBt('Confirmar', 'vote', 1, ok ? '' : 'disabled');
 const caCjB = (s, a) => im$(`.im-ft [data-im="${a}"]`, s.e);
 const CA_CJ = {
-  async bag(s, t){
-    s.gone(); s.title('Saco preto', 'Perguntas de todos'); s.foot(imSay('Ninguém sabe quem escreveu')); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); });
-    const w = 'Quem ri na hora mais séria?', A = s.A, [f] = s.put(`<div class="ca-cjb" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y + 6}px"><div class="ca-cjf"><span class="ca-cjw"><span class="ca-cjc"></span></span><span class="nbtn pri ca-cja">Adicionar</span></div><div class="ca-cjs">${ssBagW('ca-cjg')}</div></div>`), c = im$('.ca-cjc', f), b = im$('.ca-cja', f);
-    if (s.old) return; c.textContent = ''; await s.til(700, t); for (let i = 1; i <= w.length; i++){ c.textContent = w.slice(0, i); await s.til(700 + i * 52, t); }
-    s.go(b); await s.til(2950, t); s.tap(b); s.snd('fita'); await s.til(3120, t); const o = s.spot(c), g = s.spot(im$('.ss-bagsvg', f)), p = imEl('ca-cjp', esc(w)); p.style.cssText = `left:${o.x}px;top:${o.y}px`; c.textContent = ''; s.e.append(p);
-    const a = s.an(p, [{transform:'translate(-50%,-50%)', easing:'cubic-bezier(.3,0,.4,1)'}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .62 - o.y}px) rotate(-6deg) scale(.7)`, offset:.6, easing:'ease-in'}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .34 - o.y}px) rotate(3deg) scale(.3)`, opacity:1, offset:.95}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .3 - o.y}px) scale(.2)`, opacity:0}], {duration:900, fill:'forwards'}); if (a) a.onfinish = () => p.remove(); else p.remove();
-    await s.til(3960, t); s.snd('junta', 1); s.an(im$('.ss-bagsvg', f), [{transform:'none'}, {transform:'scale(1.08,.93)'}, {transform:'scale(.98,1.03)'}, {transform:'none'}], {duration:420}); s.away();
-  },
+  bag(s, t){ s.gone(); return cjBag(s, t, 'Quem ri na hora mais séria?', 'Perguntas de todos', 'Ninguém sabe quem escreveu'); },
   async ask(s, t){
     s.cq = CA_CJQ[0]; s.gone(); s.put(''); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Dia a dia'); s.foot(imSay('Quem é a cara disso?')); const A = s.A; s.grid(s.ids(), {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); await s.til(350, t); s.ask('mid'); s.look(s.W / 2, A.y + A.h * .4); await s.til(1500, t);
     s.ids().forEach((i, k) => s.run(k * 90, () => s.hop(i, -10, {duration:360})));
@@ -16443,7 +16448,7 @@ const CA_CJ = {
     const L = s.ids(), n = L.length, m = (n >> 1) + 1, w = L[1]; s.cq = CA_CJQ[+(G.cfg.swap && !caHand())]; s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Toque em quem é a cara disso'); caCjV(s, 0); s.foot(caCjF(0, m, 0));
     await s.til(850, t); s.go(w); await s.til(1650, t); s.tap(w); await s.til(1770, t); s.cls(w, 'pk', 1); s.shades(.42, w); s.puff(w, 1.14, {duration:460}); s.look(s.P[w].X, s.P[w].Y); s.snd('fita'); const c = caCjB(s, 'vote'); if (c) c.disabled = false;
     await s.til(2500, t); if (c) s.go(c); await s.til(3300, t); if (c) s.tap(c); s.snd('no'); await s.til(3650, t); s.away(); s.cls(w, 'pk', 0); s.shades(0); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'A mesa está votando');
-    s.foot('<span class="im-fx ca-cjn"></span>'); const f = k => { const e = im$('.ca-cjn', s.e); if (e) e.textContent = k >= n ? 'Todos votaram' : `${k} de ${n} votaram`; }; f(1); s.badge(L[0], IM_CHK); for (let k = 1; k < n; k++){ await s.til(3900 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f(k + 1); }
+    s.foot('<span class="im-fx cj-en"></span>'); const f = k => { const e = im$('.cj-en', s.e); if (e) e.textContent = k >= n ? 'Todos votaram' : `${k} de ${n} votaram`; }; f(1); s.badge(L[0], IM_CHK); for (let k = 1; k < n; k++){ await s.til(3900 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f(k + 1); }
   },
   async hand(s, t){
     const w = s.ids()[1]; s.cq = CA_CJQ[0]; s.title('Pense em alguém', `Pergunta 1 de ${G.cfg.rounds}`); caCjV(s, 0); s.foot(imSay('Prepare o dedo')); await s.til(900, t); s.title('Preparar…', `Pergunta 1 de ${G.cfg.rounds}`); s.e.classList.add('ca-cnt');
@@ -16456,6 +16461,84 @@ const CA_CJ = {
     await s.til(1100, t); s.snd('puxa'); s.rank(sort(b0), b1, 6); await s.til(2200, t); s.snd('troca'); const o = sort(b1); s.rank(o, b1, 6); await s.til(3000, t); s.bits(s.P[o[0]].X, s.P[o[0]].Y, 30); s.puff(o[0], 1.2, {duration:520}); s.snd('no');
   }
 };
+/* ---------- Impostor ----------
+   O primeiro da lista é quem segura o celular da explicação, e o terceiro é o impostor. Aqui a mesa pode saber de tudo: a palavra e os papéis são inventados. */
+const IM_CJW = 'Guarda-chuva', IM_CJD = ['Chuva', 'Cabo', 'É útil', 'Abre', 'Molhado', 'Preto'];
+class ImCj extends cjStage(ImStage) {
+  constructor(h){ super(h); this.fk = {cat: G.cfg.cat ? 'Objetos' : '', nimp:1}; }
+  /* a carta de verdade: r = {w} inocente, {i:1} impostor */
+  show(r){ this.text(this.dm(() => imCard(r))); }
+  open(on){ this.cd.classList.toggle('op', on); this.snd(on ? 'carta' : 'esconde'); }
+  /* balão de quem fala (ou o que a pessoa escreveu), embaixo do rosto */
+  say(i, x, k = 1){ const p = this.P[i], e = imEl('im-bl', esc(x)); e.classList.add('im-it'); e.style.cssText = `left:${p.X}px;top:${p.Y + p.z * .5 + 30}px`; if (k) this.put(''); this.ui.append(e); this.an(e, [{opacity:0, transform:'translate(-50%,16px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:420, easing:IM_EO}); }
+  /* a vez de alguém: no meio, na luz, e o resto da mesa no escuro */
+  turn(i, k){
+    const f = this.fr, z = Math.min(124, f.h * .42), x = this.C[0], y = f.y + f.h * .32; this.put(''); this.seats(this.ids(), {d:600}); this.at(i, x, y, z, {n:false, zi:8, d:600}); this.shades(.74, i); this.night(1); this.halo(0, 0, 0); this.dark.to({a:.62, x, y, r: z * .16}, 190, u => u); this.run(380, () => { this.halo(x, y, z); this.dark.to({a:.36, x, y: y + 4, r: z * 1.02}, 480, imPop); });
+    this.cls(null, 'tk', 0); this.cls(i, 'tk', 1); this.look(x, y); this.gaze(i); this.title('Dicas', gName(i)); this.snd('vez', k);
+  }
+  calmDown(){ this.night(0); this.halo(0, 0, 0); this.glow(0, 0, 0); this.dark.to({a:0}, 300); this.cls(null, 'tk', 0); }
+}
+const imCjB = (s, a) => im$(`.im-ft [data-im="${a}"]`, s.e), imCjK = '<span class="im-sp0"></span>';   // o lugar da carta no rodapé
+/* mesa mascarada, com a carta no rodapé ou fora de cena */
+const imCj0 = (s, card) => { s.calmDown(); s.cls(null, 'on-m', 1); s.cls(null, 'pk', 0); s.ids().forEach(i => s.badge(i, '')); s.cd.classList.remove('op'); s.show({w: IM_CJW}); s.card(card); s.put(''); s.room.mood('calm'); };
+const IM_CJ = {
+  bag(s, t){ s.calmDown(); s.card(0); return cjBag(s, t, IM_CJW, 'Palavras de todos', 'Ninguém sabe quem escreveu'); },
+  async card(s, t){
+    const L = s.ids(), A = s.A, know = G.cfg.know && imK(Math.max(3, gPlayers().length)) > 1, hint = x => s.put(`<div class="im-tx im-hn1" style="top:${A.y + A.h - 94}px">${x}</div>`); imCj0(s, 1); hint('Segure a carta para ver'); s.title('Sua carta', 'Não deixe ninguém ver'); s.grid(L, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 44, false); s.foot((G.cfg.swap ? imBt(`Pedir troca<small class="im-bs">0 de ${(L.length >> 1) + 1}</small>`, 'ask', 0) : '') + imBt('Já vi', 'seen', 1));
+    await s.til(900, t); s.go(s.cd); await s.til(1650, t); s.tap(s.cd); await s.til(1800, t); s.open(true); hint('Esta é a carta de um inocente'); await s.til(3800, t); s.open(false); s.away(); await s.til(4300, t); s.show({i:1, m: know ? [L[3]] : []}); s.room.mood('red'); hint('E esta é a do impostor'); await s.til(4500, t); s.open(true); await s.til(5200, t);
+  },
+  async clue(s, t){
+    const L = s.ids(), cl = G.cfg.cl; imCj0(s, 2); s.room.mood('talk'); s.seats(L, {st:0}); s.title('Dicas', 'Uma por vez'); s.foot(imCjK + imSay('As dicas vão começar')); await s.til(500, t);
+    s.turn(L[0], 0); s.foot(imCjK + (cl === 'note' ? (G.cfg.clo ? imBt('Só falei', 'clue', 0) : '') + imBt(G.cfg.clo ? 'Escrever' : 'Escrever a dica', 'note', 1) : imBt('Já dei a dica', 'clue', 1))); const b = imCjB(s, cl === 'note' ? 'note' : 'clue');
+    if (cl !== 'note'){ await s.til(1300, t); s.say(L[0], IM_CJD[0]); s.snd('pulo', 0); } await s.til(1700, t); s.go(b); await s.til(2450, t); s.tap(b); s.snd('no'); if (cl === 'note'){ await s.til(2700, t); s.say(L[0], IM_CJD[0]); } await s.til(3300, t); s.away();
+    for (let k = 1; k < 3; k++){ const T0 = 3400 + (k - 1) * 2000; await s.til(T0, t); s.badge(L[k - 1], IM_CHK); s.turn(L[k], k); s.foot(imCjK + imSay(k === 2 ? 'Dica vaga. Suspeito!' : `É a vez de ${esc(gName(L[k]))}`)); await s.til(T0 + 900, t); s.say(L[k], IM_CJD[k]); s.snd('pulo', k); }
+  },
+  async write(s, t){
+    const L = s.ids(), n = L.length; imCj0(s, 2); s.room.mood('talk'); s.seats(L, {st:0}); s.title('Dicas', 'Todos ao mesmo tempo'); const f = s.fr; s.put(`<div class="im-tx im-mid" style="left:${f.x + 8}px;right:auto;width:${f.w - 16}px;top:${s.C[1] - 46}px"><span class="im-wt">Escrevam a dica</span><small class="im-sm im-cnt"></small><span class="im-my"></span></div>`); s.look(...s.C);
+    const f1 = k => s.q('.im-cnt').forEach(e => { e.textContent = `${k} de ${n} já escreveram`; }); f1(0); s.foot(imCjK + imBt('Escrever a dica', 'note', 1)); const b = imCjB(s, 'note'); await s.til(900, t); s.go(b); await s.til(1650, t); s.tap(b); await s.til(1900, t); s.q('.im-my').forEach(e => { e.innerHTML = `<span class="im-myb" style="font-size:22px">${IM_CJD[0]}</span>`; s.an(e.firstChild, [{opacity:0, transform:'translateY(14px) scale(.8)'}, {opacity:1, transform:'none'}], {duration:420, easing:IM_SPRING}); }); s.foot(imCjK + imBt('Mudar a dica', 'note', 0));
+    for (let k = 0; k < n; k++){ await s.til(2050 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f1(k + 1); if (k === 1) s.away(); }
+    await s.til(2900 + n * 260, t); s.away(); L.forEach(i => s.badge(i, '')); s.fk = {...s.fk, step:1, cl: L.map((i, j) => [1, i, IM_CJD[j]])}; s.put(''); s.lit = new Set(); s.title('As dicas da mesa', 'Aparecem juntas'); s.foot(imCjK + imSay('Leiam e comentem')); s.dm(() => s.board(1, {st:14})); s.snd('junta', 1);
+    for (let k = 0; k < n; k++){ await s.til(3700 + n * 260 + k * 220, t); s.lit.add(L[k]); s.dm(() => s.fill()); s.snd('pulo', k); s.puff(L[k], 1.14, {duration:340}); }
+  },
+  async decide(s, t){
+    const L = s.ids(), n = L.length, N = (n >> 1) + 1, V = [1, 0, 1, 1, 1, 0]; if (s.cb) s.board(0); imCj0(s, 2); s.fk = {...s.fk, step:1, cl:[], dec:{}, dw:null, dby:0, ph:0}; s.dm(() => { IM_PH.decide(s, t).catch(() => {}); }); s.dN = N; s.rd = ''; const ft = x => s.foot(imCjK + imSay(x)); ft('Toque no lado que você prefere');
+    const b = im$$('.im-db', s.ui)[1]; await s.til(1000, t); s.go(b); await s.til(1750, t); s.tap(b); const put = k => { s.fk = {...s.fk, dec: {...s.fk.dec, [L[k]]: V[k]}}; s.dm(() => IM_LV.decide(s)); ft('A mesa está decidindo'); }; await s.til(1900, t); put(0); s.away();
+    let c = 1, k = 1, T0 = 2300; for (; k < n && c < N; k++, T0 += 420){ await s.til(T0, t); put(k); if (V[k]) c++; } await s.til(T0 + 350, t); s.fk = {...s.fk, dw:1}; s.dm(() => IM_LV.decide(s)); ft('Hora de votar');
+  },
+  async vote(s, t){
+    const L = s.ids(), n = L.length, me = L[0], C = L.slice(1), w = L[2], A = s.A, bh = 66; if (s.cb) s.board(0); imCj0(s, 2); s.room.mood('vote'); s.title(`Quem ${imK(Math.max(3, gPlayers().length)) > 1 ? 'são os impostores' : 'é o impostor'}?`, 'Seu voto é secreto'); s.grid(C, {x: A.x + 6, y: A.y + 6, w: A.w - 12, h: A.h - bh - 16}, 92, true, {d:700}); s.at(me, A.x + 40, A.y + A.h - bh / 2, 54, {n:false});
+    const vm = x => s.put(`<div class="im-tx im-vm" style="left:${A.x + 80}px;right:14px;top:${A.y + A.h - bh / 2 - 18}px;height:36px;text-align:left"><span class="im-vmt">${x}</span></div>`); vm('Toque em quem você suspeita'); s.foot(imCjK + imBt('Confirmar', 'vote', 1, 'disabled')); const b = imCjB(s, 'vote');
+    await s.til(1000, t); s.go(w); await s.til(1750, t); s.tap(w); await s.til(1870, t); s.cls(w, 'pk', 1); s.shades(.42, w); s.puff(w, 1.12, {duration:460}); s.look(s.P[w].X, s.P[w].Y); s.snd('fita'); vm(`Você suspeita de ${esc(gName(w))}`); b.disabled = false;
+    await s.til(2600, t); s.go(b); await s.til(3350, t); s.tap(b); s.snd('no'); await s.til(3700, t); s.away(); s.cls(w, 'pk', 0); s.shades(0); vm('A mesa está votando'); const f = k => s.foot(imCjK + imSay(k >= n ? 'Todos votaram' : `Voto confirmado · ${k} de ${n}`)); f(1); s.badge(me, IM_CHK); for (let k = 1; k < n; k++){ await s.til(3950 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f(k + 1); }
+  },
+  async drop(s, t){
+    const L = s.ids(), id = L[2], A = s.A, x = A.x + A.w / 2, y = A.y + A.h * .4, z = A.h * .33, O = L.filter(i => i !== id), last = G.cfg.last, p = s.P[id], m = (L.length >> 1) + 1; s.e.classList.remove('im-chit', 'im-cvic'); imCj0(s, 0); L.forEach(i => { s.face(i); s.cls(i, 'nk', 0); s.cls(i, 'wide', 0); }); s.acc = [x, y, z];
+    s.night(1); s.shades(.8, id); s.halo(x, y, z); s.room.mood('tense'); s.dark.to({a:.42, x, y, r: z * .72}, 700); s.crowd(O, {o:.92}); s.at(id, x, y, z, {n:false, zi:9, d:800}); s.look(x, y); s.title(gName(id), `${m} votos`); s.foot(imSay('Quem está atrás da máscara?')); s.snd('vez', 0);
+    await s.til(1000, t); s.snd('rufar'); s.an(p.k, Array.from({length:19}, (_, i) => ({transform:`rotate(${(i % 2 ? 1 : -1) * i * .28}deg)`})), {duration:1100}); await s.til(2100, t); s.snd('escorrega'); s.an(p.k, [{transform:'none', easing:'cubic-bezier(.4,0,.2,1)'}, {transform:'rotate(-27deg)', offset:.45, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'rotate(-22deg)'}], {duration:600, fill:'forwards'});
+    await s.til(2700, t); s.snd('cai'); s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(id, 'grin'); s.fall(id, 'rotate(-22deg)'); s.flood(x, y, 'im-chit'); s.bits(x, y); s.room.mood('red'); O.forEach((i, k) => { s.cls(i, 'wide', 1); s.hop(i, -16, {duration:380, delay: k * 22}); }); s.foot(imSay('A mesa acertou')); s.run(470, () => s.veil('Era o impostor!', last === 'no' ? `A palavra era ${IM_CJW}` : 'Mas ainda tem a última chance'));
+    if (last === 'no'){ await s.til(4300, t); return; } await s.til(5000, t); s.title('Última chance', last === 'voice' ? 'O impostor diz a palavra em voz alta' : 'O impostor digita a palavra'); s.say(id, IM_CJW + '?'); s.snd('pulo', 1); s.foot(imVb('Errou', 'no', 'no') + imVb('Acertou', 'ok', 'ok')); const b = imCjB(s, 'ok');
+    if (last === 'type') s.foot(imSay('O app confere a resposta')); else { await s.til(5700, t); s.go(b); await s.til(6450, t); s.tap(b); } await s.til(6700, t); s.snd('acertou'); s.hop(id, -20, {duration:460, iterations:2}); s.foot(imSay('Acertou: 2 pontos para o impostor')); await s.til(7000, t); s.away();
+  },
+  async score(s, t){
+    const L = s.ids(), b0 = {}, b1 = {}, sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)); L.forEach((i, j) => { b0[i] = [4, 5, 3, 2, 1, 2][j]; b1[i] = b0[i] + [2, 0, 3, 1, 1, 1][j]; }); s.e.classList.remove('im-chit', 'im-cvic'); imCj0(s, 0); L.forEach(i => { s.face(i); s.cls(i, 'nk', 0); s.cls(i, 'wide', 0); }); s.title('Placar', `Rodada 1 de ${G.cfg.rounds}`); s.foot(imSay('Vence quem somar mais')); s.rank(sort(b0), b0, 6, 1); s.snd('junta', 1);
+    await s.til(1100, t); s.snd('puxa'); s.rank(sort(b0), b1, 6); await s.til(2200, t); s.snd('troca'); const o = sort(b1); s.rank(o, b1, 6); await s.til(3000, t); s.bits(s.P[o[0]].X, s.P[o[0]].Y, 26); s.puff(o[0], 1.2, {duration:520}); s.snd('no');
+  }
+};
+/* a passagem do Impostor: a máscara do baile vem até cobrir a tela, e a partida é vista por dentro de um dos olhos, que se abre */
+const IM_CJP = typeof Path2D === 'undefined' ? null : new Path2D(IM_MK), IM_CJE = (x, w, h) => { x.beginPath(); x.moveTo(-w, h * .1); x.bezierCurveTo(-w * .55, -h * 1.15, w * .5, -h * 1.2, w, -h * .12); x.bezierCurveTo(w * .55, h * 1.1, -w * .5, h * 1.15, -w, h * .1); x.closePath(); };
+function imCjOut(x, W, H, t){
+  const D = Math.hypot(W, H), m = Math.min(W, H), p = Math.min(1, t / CJ_C), q = imCl((t - CJ_O) / (CJ_E - CJ_O), 0, 1), k = m / 100 * .16 * Math.pow(90, Math.pow(p, 1.12)), full = imCl((p - .7) / .28, 0, 1), g = x.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, D * .62); g.addColorStop(0, '#a01a66'); g.addColorStop(1, '#3d0a2e');
+  if (p < 1){
+    x.save(); x.translate(W / 2, H / 2 + (1 - p) * H * .1); x.rotate((1 - p) * -.32); x.scale(k, k); x.translate(-50, -34); x.globalAlpha = Math.min(1, p * 9); x.fillStyle = '#8c1459'; x.fill(IM_CJP); x.lineWidth = 2.6; x.strokeStyle = '#ffc46b'; x.stroke(IM_CJP);
+    [[31, -1], [69, 1]].forEach(([c, d]) => { x.save(); x.translate(c, 34); x.scale(d, 1); IM_CJE(x, 13.5, 8.6); x.fillStyle = '#2a0720'; x.fill(); x.lineWidth = 1.8; x.stroke(); x.restore(); }); x.restore();
+  }
+  if (full > 0){ x.globalAlpha = full; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+    /* losangos dourados bem apagados, como a fita do jogo */
+    const u = D / 13; x.save(); x.translate(W / 2, H / 2); x.rotate(-.12 + t * .00012); x.fillStyle = '#ffc46b'; for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++){ const a = u * .13 * full; x.globalAlpha = .28 * full; x.beginPath(); const X = (i + (j & 1) / 2) * u, Y = j * u * .9; x.moveTo(X, Y - a * 1.6); x.lineTo(X + a, Y); x.lineTo(X, Y + a * 1.6); x.lineTo(X - a, Y); x.closePath(); x.fill(); } x.restore(); }
+  if (t > CJ_C + 20){
+    const o = Math.min(1, (t - CJ_C) / 150), e = q * q * (.35 + .65 * q), w = m * .26 + e * D * 2.4, h = (m * .012 + m * .15 * o * o * .35) + Math.pow(q, 1.3) * m * .16 + e * D * 2.1; x.save(); x.translate(W / 2, H / 2); x.rotate(-.1 * (1 - q)); IM_CJE(x, w, h); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1; x.fill(); x.globalCompositeOperation = 'source-over'; if (t < CJ_O + 130){ x.fillStyle = `rgba(13,2,14,${1 - Math.max(0, (t - CJ_O - 40) / 90)})`; x.fill(); } x.lineWidth = Math.max(4, D * .008) * (1 + e * 3); x.strokeStyle = '#ffc46b'; x.stroke(); x.restore();
+  }
+}
 const CJ_M = {
   /* a câmera fecha o diafragma, bate a foto e abre já na primeira pergunta (ou no saco preto) */
   cara: {out: {start: () => imSnd('foco'), shut: () => { imSnd('abre'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} },
@@ -16469,6 +16552,18 @@ const CJ_M = {
         hand ? S1('hand', 'No “já”, aponte!', 'Todos apontam juntos. O anfitrião marca quem teve mais dedos.') : S1('vote', 'Vote em segredo', `Toque na pessoa e depois em Confirmar. ${vt ? `Você tem ${tmTx(c.vtime)}.` : 'Sem limite de tempo.'}`),
         S1('photo', 'O mais votado sai na foto', {maj:'Ganha 1 pt quem votou com a maioria.', cards:'Ganha 1 pt quem saiu na foto.', flee:'Ganha 1 pt quem escapou da foto.'}[sc]),
         S1('score', 'Vence quem somar mais', `${c.rounds === 1 ? 'É uma pergunta só' : `São ${c.rounds} perguntas`}.${c.board && c.board < c.rounds ? ` O placar aparece ${c.board === 1 ? 'depois de cada uma' : `a cada ${c.board}`}.` : ' O placar só aparece no fim.'}`)].filter(Boolean);
+    }},
+  impostor: {out: {start: () => imSnd('mascara'), shut: () => { imSnd('acende'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: imCjOut},
+    stage: ImCj, cast: () => cjCast(gPlayers().map(r => r.id), 5), start: () => { const n = gPlayers().length; return `<button class="nbtn pri press" data-cj="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : G.cfg.src.includes('bag') ? 'Abrir o saco' : 'Começar'}</button>`; },
+    steps(){
+      const c = G.cfg, n = Math.max(3, gPlayers().length), k = imK(n), mr = imMaxR(n), S1 = (k, t, d) => ({t, d, run: IM_CJ[k]}), tm = c.ctime ? ` Você tem ${tmTx(c.ctime)}.` : '', um = k > 1 ? 'os impostores' : 'o impostor';
+      return [c.src.includes('bag') && c.bagN && S1('bag', 'Escreva palavras', `Cada um põe ${imPl2(c.bagN, 'palavra', 'palavras')} no saco. A sua nunca cai com você de impostor.`),
+        S1('card', 'Segure para ver a carta', `Todos recebem a mesma palavra, menos ${um}.${c.swap ? ' Difícil? Peça troca.' : ''}`),
+        c.cl === 'write' ? S1('write', 'Escreva uma dica', `Clara para quem sabe a palavra, vaga para ${um}.${tm}`) : S1('clue', c.cl === 'note' ? 'Fale e escreva uma dica' : 'Dê uma dica em voz alta', `Clara para quem sabe a palavra, vaga para ${um}.${tm}`),
+        c.dec === 'table' && mr > 1 && S1('decide', 'Mais dicas ou votar?', `A maioria decide depois de cada volta. São no máximo ${mr} voltas.`),
+        S1('vote', 'Vote em quem finge', `${c.dec === 'table' || mr < 2 ? '' : `Depois de ${mr} voltas de dicas. `}Conversem, toque na pessoa e confirme. ${c.vtime ? `Você tem ${tmTx(c.vtime)}.` : 'Sem limite de tempo.'}`),
+        S1('drop', 'A máscara cai', c.last === 'no' ? 'Se a mesa acertar, o impostor perde. Se errar, ele escapa.' : `O impostor pego ainda tem uma chance: ${c.last === 'voice' ? 'dizer' : 'digitar'} a palavra.`),
+        S1('score', 'Vence quem somar mais', `Escapar vale 3 pts e achar o impostor, 2. ${c.rounds === 1 ? 'É uma rodada só' : `São ${c.rounds} rodadas`}.`)].filter(Boolean);
     }}
 };
 
