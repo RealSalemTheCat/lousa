@@ -82,6 +82,10 @@ CEL=320x568 SCH=light NIVEL=0 run final.js
 N=16 CEL=360x640 TV=800x1280 run final.js final
 run como-joga.js normal,saco,cego
 CEL=320x568 SCH=light TV=800x1280 run como-joga.js um,aponta,saco
+JOGO=impostor run como-joga.js normal,nota,fixa
+JOGO=impostor CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,escrita
+JOGO=senha run como-joga.js normal,tv,rajada
+JOGO=senha CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,solo,tv,inclina
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js

@@ -8,6 +8,8 @@ const JOGOS = {
     fim: {bag:4600, ask:2300, swap:4700, pass:3500, vote:5700, hand:8300, photo:7600, score:3700}},
   impostor: {mapa:'IM_CJ', def:'IM_DEF', calmo:'escrita', so:'fixa', casos: {normal: '{}', saco: `{src:['app','bag']}`, nota: `{cl:'note', clo:true, ctime:30, imps:2, know:true, last:'type'}`, escrita: `{cl:'write', swap:false, last:'no'}`, fixa: `{dec:'fixed', maxr:2, vtime:0, cat:false, rounds:1}`}, abre: 'intro',
     fim: {bag:4600, card:5300, clue:6600, write:6700, decide:4700, vote:5700, drop:7200, score:3700}},
+  senha: {mapa:'SS_CJ', def:'SS_DEF', calmo:'solo', so:'tv', casos: {normal: `{room:'on'}`, saco: `{room:'on', src:['app','bag'], rounds:true, gest:'taps', skipMode:'lim'}`, tv: `{room:'on', where:'tv', tsize:3, enc:true, look:'plate', foulPts:1}`, rajada: `{room:'on', mode:'lr', fmt:'rr'}`, solo: `{room:'on', fmt:'solo', who:'opp', gest:'tilt', endm:'goal'}`, inclina: `{room:'on', gest:'tilt', skipMode:'cost', endm:'both'}`}, abre: /^(teams|prep)$/,
+    fim: {bag:4600, team:3600, roles:2600, play:8000, skip:8600, rounds:3200, enc:4400, score:4400}},
 };
 const JG = process.env.JOGO || 'cara', J = JOGOS[JG], CASOS = J.casos, FIM = J.fim;
 (async () => {
@@ -34,13 +36,13 @@ const JG = process.env.JOGO || 'cara', J = JOGOS[JG], CASOS = J.casos, FIM = J.f
     // da explicação para a partida: quadro a quadro, a tela de antes só pode sair com a cobertura por cima.
     const calmo = c === J.calmo, so = c === J.so; if (calmo) for (const P of [H, T]) await P.emulateMedia({reducedMotion:'reduce'}); let y0 = 0; if (so){ await H.ev('(MV.cjNo = G.cj.s, renderMode(), 1)'); await wait(500); y0 = await H.evaluate(() => document.querySelector('.mode .mh').getBoundingClientRect().top); }
     for (const P of [H, T]) await P.evaluate(() => { const L = window.__go = [], q = s => document.querySelector(s), t0 = performance.now(), f = () => { const g = q('.cj-gh .mh'); L.push({t: performance.now() - t0, ou: !!q('.cj-ou'), an: !!q('.cj') || !!q('.cj-gh'), on: document.body.classList.contains('cjon'), y: g ? g.getBoundingClientRect().top : null}); if (performance.now() - t0 < 2600) requestAnimationFrame(f); }; f(); });
-    if (so) await H.ev(`(act({t:'start'}), 1)`); else await H.click('.cj [data-cj="start"]'); await wait(1900); const f = await H.ev('G.phase');
+    if (so) await H.ev(`(act({t: CJ_M[G.mode].act || 'start'}), 1)`); else await H.click('.cj [data-cj="start"]'); await wait(1900); const f = await H.ev('G.phase');
     for (const [P, nm] of [[H, 'celular'], [T, 'Telão']]){
       const L = await P.evaluate(() => window.__go), ou = L.filter(x => x.ou), i = ou.findIndex(x => !x.an); if (calmo){ if (ou.length) no('PASSAGEM', `${c} ${nm}: movimento reduzido com passagem`); continue; } if (!ou.length || i < 0){ no('PASSAGEM', `${c} ${nm}: não apareceu`); continue; }
       const d = ou[i].t - ou[0].t, tot = ou[ou.length - 1].t - ou[0].t; if (d < 300 || tot > 2000) no('PASSAGEM', `${c} ${nm}: troca em ${d | 0} ms, fim em ${tot | 0} ms`); if (ou.slice(0, i).some(x => !x.on)) no('PASSAGEM', `${c} ${nm}: a partida apareceu antes`); if (L[L.length - 1].ou || L[L.length - 1].on) no('PASSAGEM', `${c} ${nm}: sobrou`);
       const ys = L.filter(x => x.y != null).map(x => x.y); if (so && P === H && (!ys.length || ys.some(y => Math.abs(y - y0) > 1.5))) no('PASSAGEM', `${c}: a preparação saiu do lugar (${y0 | 0}, ${ys.slice(0, 2)})`);
     }
-    if (calmo) for (const P of [H, T]) await P.emulateMedia({reducedMotion:'no-preference'}); if (f !== (c === 'saco' ? 'bag' : J.abre) || await H.ev('!!G.cj') || await H.$('.cj') || await T.$('.cj')) no('COMECA', c + ' ' + f); await H.ev('(endMode(), 1)'); await wait(400);
+    if (calmo) for (const P of [H, T]) await P.emulateMedia({reducedMotion:'no-preference'}); if (!(c === 'saco' ? /^bag$/ : new RegExp(J.abre)).test(f) || await H.ev('!!G.cj') || await H.$('.cj') || await T.$('.cj')) no('COMECA', c + ' ' + f); await H.ev('(endMode(), 1)'); await wait(400);
   }
   [...H.errs, ...T.errs, ...er].forEach(x => no('ERRO', x)); await end(); await b.close(); console.log(bad.length ? 'FALHOU\n' + bad.join('\n') : 'ok'); process.exit(bad.length ? 1 : 0);
 })();

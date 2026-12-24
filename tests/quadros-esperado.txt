@@ -103,3 +103,5 @@ v205 cel:base-sala-modos*    sétima capa na estante: É a Sua Cara
 v205 tv:base-*               sétima capa na tela do código e na sala de espera
 v205 tv:impostor-im*          TV em pé: as duas fileiras da plateia seguem a mesma regra de nomes (1 px)
 v205 cel:cara-regras*        botão "Mostrar como joga" no rodapé da preparação
+v205 cel:impostor-regras*    botão "Mostrar como joga" no rodapé da preparação
+v205 cel:senha-regras*       botão "Mostrar como joga" no rodapé da preparação
