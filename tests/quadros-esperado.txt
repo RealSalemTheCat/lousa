@@ -84,3 +84,6 @@ v190 cel:con-placar            botão “Próxima rodada”
 v190 cel:rabisco-placar        botão “Ver resultado”
 v190 cel:*-sala-placar         “1 pt” e “fim da partida”
 v190 cel:senha-saco*           botão “Adicionar”, como nas outras listas
+v193 cel:impostor-regras*      linha “Tempo para a dica”
+v193 cel:impostor-carta        botões do rodapé iguais aos do app
+v193 cel:impostor-im*          idem
