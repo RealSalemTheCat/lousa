@@ -36,7 +36,7 @@ salão de beleza	1	a
 posto de gasolina	1	a
 estacionamento	1	a
 ponte	1	a
-túnel	1	a
+túnel	2	a
 estrada	1	a
 rodovia	1	a
 calçada	1	a
@@ -56,7 +56,7 @@ cabana	1	a
 barraca	1	a
 acampamento	1	a
 sítio	1	a
-chácara	1	a
+chácara	2	a
 galinheiro	1	a
 chiqueiro	1	a
 horta	1	a
@@ -75,18 +75,18 @@ quadra	1	a
 ginásio	1	a
 pátio	1	a
 cantina	1	a
-diretoria	1	a
+diretoria	2	a
 laboratório	1	a
 creche	1	a
-hospital veterinário	1	a
+hospital veterinário	2	a
 correio	1	a
-corpo de bombeiros	1	a
-cadeia	1	a
+corpo de bombeiros	2	a
+cadeia	2	a
 prisão	1	a
 hotel	1	a
-camping	1	a
-clube	1	a
-academia de dança	1	a
+camping	2	a
+clube	2	a
+academia de dança	2	a
 teatro	1	a
 salão de festas	1	a
 buffet infantil	1	a
@@ -95,27 +95,27 @@ bairro	1	a
 favela	1	a
 centro da cidade	1	a
 oca	1	a
-iglu	1	a
+iglu	2	a
 pirâmide	1	a
-polo norte	1	a
-polo sul	1	a
-espaço sideral	1	a
+polo norte	2	a
+polo sul	2	a
+espaço sideral	2	a
 banheiro público	1	a
 caixa eletrônico	1	a
 telhado	1	a
-chaminé	1	a
+chaminé	2	a
 muro	1	a
 portão	1	a
 cerca	1	a
 barraca de praia	1	a
-beira-mar	1	a
+beira-mar	2	a
 piscina de bolinhas	1	a
 doceria	1	a
 hamburgueria	1	a
-praça de alimentação	1	a
+praça de alimentação	2	a
 shopping center	1	a
-oficina mecânica	1	a
-lava-jato	1	a
+oficina mecânica	2	a
+lava-jato	2	a
 fábrica	1	a
 escritório	1	a
 apartamento	1	a
@@ -125,11 +125,11 @@ faculdade	1	a
 pista de skate	1	a
 fliperama	1	a
 ilha deserta	1	a
-estação espacial	1	a
-ponte levadiça	1	a
-masmorra	1	a
-torre de vigia	1	a
-corredor	1	a
+estação espacial	2	a
+ponte levadiça	2	a
+masmorra	2	a
+torre de vigia	2	a
+corredor	2	a
 loja	1	a
 sala de jantar	1	a
 fundo do mar	1	a
@@ -143,7 +143,7 @@ palco	1	a
 pista de dança	1	a
 praça de esportes	1	a
 ponto de táxi	1	a
-estação de esqui	1	a
+estação de esqui	2	a
 fábrica de brinquedos	1	a
 casa de praia	1	a
 casa de campo	1	a
@@ -159,20 +159,20 @@ restaurante	1	a
 quintal	1	a
 farol	1	a
 cemitério	1	a
-porão	1	a
+porão	2	a
 quartel	1	a
 tribunal	1	a
 vila	1	a
-interior	1	a
+interior	2	a
 academia	1	a
 delegacia	1	a
 bar	1	a
-galeria	1	a
-clínica	1	a
-recepção	1	a
-cobertura	1	a
-pensão	1	a
-boate	1	a
+galeria	2	a
+clínica	2	a
+recepção	2	a
+cobertura	2	a
+pensão	2	a
+boate	2	a
 trilha	1	a
 beco	1	a
 lavanderia	1	a
@@ -185,7 +185,7 @@ peixaria	2	a
 floricultura	2	a
 barbearia	2	a
 cais	2	a
-celeiro	2	a
+celeiro	3	a
 estábulo	2	a
 curral	2	a
 pomar	2	a
@@ -193,7 +193,7 @@ refeitório	2	a
 berçário	2	a
 pronto-socorro	2	a
 posto de saúde	2	a
-prefeitura	2	a
+prefeitura	1	a
 pousada	2	a
 resort	2	a
 spa	2	a
@@ -212,7 +212,7 @@ hipermercado	2	a
 atacadão	2	a
 mercearia	2	a
 quitanda	2	a
-empório	2	a
+empório	3	a
 adega	2	a
 confeitaria	2	a
 cafeteria	2	a
@@ -224,9 +224,9 @@ restaurante por quilo	2	a
 camelódromo	2	a
 ótica	2	a
 joalheria	2	a
-relojoaria	2	a
+relojoaria	3	a
 sapataria	2	a
-alfaiataria	2	a
+alfaiataria	3	a
 borracharia	2	a
 autoescola	2	a
 concessionária	2	a
@@ -235,12 +235,12 @@ depósito	2	a
 armazém	2	a
 galpão	2	a
 usina	2	a
-hidrelétrica	2	a
+hidrelétrica	3	a
 refinaria	2	a
 mina	2	a
 pedreira	2	a
-olaria	2	a
-serraria	2	a
+olaria	3	a
+serraria	3	a
 marcenaria	2	a
 carpintaria	2	a
 gráfica	2	a
@@ -250,48 +250,48 @@ agência de turismo	2	a
 imobiliária	2	a
 banco de sangue	2	a
 maternidade	2	a
-centro cirúrgico	2	a
+centro cirúrgico	3	a
 enfermaria	2	a
-sala de espera	2	a
+sala de espera	1	a
 portaria	2	a
 guarita	2	a
 condomínio	2	a
 quitinete	2	a
 albergue	2	a
-cortiço	2	a
+cortiço	3	a
 casarão	2	a
 sobrado	2	a
 bangalô	2	a
 chalé	2	a
-palafita	2	a
+palafita	3	a
 ruína	2	a
-sítio arqueológico	2	a
+sítio arqueológico	3	a
 catedral	2	a
 convento	2	a
 sinagoga	2	a
 mesquita	2	a
 terreiro	2	a
-centro espírita	2	a
+centro espírita	3	a
 auditório	2	a
-anfiteatro	2	a
+anfiteatro	3	a
 arena	2	a
 autódromo	2	a
-kartódromo	2	a
+kartódromo	3	a
 pista de patinação	2	a
 casa de shows	2	a
-gafieira	2	a
+gafieira	3	a
 parque nacional	2	a
-reserva florestal	2	a
+reserva florestal	3	a
 jardim botânico	2	a
-horto	2	a
+horto	3	a
 viveiro	2	a
 mirante	2	a
-balneário	2	a
+balneário	3	a
 marina	2	a
-píer	2	a
+píer	3	a
 embaixada	2	a
 quartel-general	2	a
-base militar	2	a
+base militar	3	a
 forte	2	a
 fortaleza	2	a
 muralha	2	a
@@ -301,19 +301,19 @@ rotatória	2	a
 pedágio	2	a
 acostamento	2	a
 encruzilhada	2	a
-viela	2	a
+viela	3	a
 ladeira	2	a
 escadaria	2	a
 terminal de ônibus	2	a
 torre de controle	2	a
 pista de pouso	2	a
 sala de embarque	2	a
-esteira de bagagem	2	a
+esteira de bagagem	3	a
 despensa	2	a
 lavabo	2	a
 área de serviço	2	a
 estufa	2	a
-haras	2	a
+haras	3	a
 granja	2	a
 frigorífico	2	a
 fórum	2	a
@@ -333,7 +333,7 @@ açude	2	a
 aterro sanitário	2	a
 lixão	2	a
 usina nuclear	2	a
-plataforma de petróleo	2	a
+plataforma de petróleo	3	a
 bunker	2	a
 cartório	2	a
 observatório	2	a
@@ -344,9 +344,9 @@ consultório	2	a
 canteiro de obras	2	a
 mosteiro	2	a
 alfândega	2	a
-consulado	2	a
+consulado	3	a
 senado	2	a
-hangar	2	a
+hangar	3	a
 necrotério	2	a
 manicômio	2	a
 hospício	2	a
@@ -423,12 +423,12 @@ lar	1	d
 sala de estar	1	d
 quarto do bebê	1	d
 quarto de hotel	1	a
-banheiro químico	1	a
+banheiro químico	2	a
 parque de diversão	1	d
 praia lotada	1	a
 praia deserta	1	a
 parada de ônibus	1	d
-beira da estrada	1	a
+beira da estrada	2	a
 beira da piscina	1	a
 casa do vizinho	1	a
 rua sem saída	1	d
@@ -444,21 +444,21 @@ pista	2	d
 passagem	2	d
 túmulo	2	d
 plataforma	2	d
-oficina	2	d
+oficina	1	d
 santuário	2	d
 refúgio	2	d
 labirinto	2	d
 terraço	2	d
-bordel	2	d
+bordel	3	d
 esconderijo	2	d
 dormitório	2	d
-taverna	2	d
+taverna	3	d
 tumba	2	d
 moradia	2	d
 monumento	2	d
 fronteira	2	d
-província	2	d
-condado	2	d
+província	3	d
+condado	3	d
 paraíso	2	d
 purgatório	2	d
 império	2	d
@@ -467,9 +467,9 @@ abrigo de animais	2	a
 matadouro	2	d
 presídio	2	d
 monastério	2	d
-conservatório	2	d
+conservatório	3	d
 alameda	2	d
-avenida	2	d
+avenida	1	d
 atalho	2	d
 canteiro	2	d
 canil	2	d
@@ -478,7 +478,7 @@ pub	2	d
 arquibancada	2	d
 tribuna	2	d
 saguão	2	d
-parapeito	2	d
+parapeito	3	d
 sacada	2	d
 ringue	2	d
 playground	2	d
@@ -488,10 +488,10 @@ cidade do interior	2	a
 cidade grande	2	a
 bairro nobre	2	a
 zona sul	2	d
-zona industrial	2	d
+zona industrial	3	d
 área de lazer	2	a
 área vip	2	a
-praça de pedágio	2	a
+praça de pedágio	3	a
 campo minado	2	a
 campo de batalha	2	d
 campo de golfe	2	d
@@ -503,21 +503,21 @@ sala de cirurgia	2	d
 sala de reunião	2	a
 sala de musculação	2	a
 sala de jogos	2	d
-sala de máquinas	2	a
-sala dos professores	2	a
+sala de máquinas	3	a
+sala dos professores	1	a
 sala secreta	2	a
 casa noturna	2	d
 casa lotérica	2	a
-casa de câmbio	2	d
+casa de câmbio	3	d
 casa de fazenda	2	d
-casa geminada	2	d
+casa geminada	3	d
 delegacia de polícia	2	d
 jardim de infância	2	d
-jardim de inverno	2	a
+jardim de inverno	3	a
 jardim zoológico	2	d
 centro comercial	2	d
 centro histórico	2	a
-centro de convenções	2	d
+centro de convenções	3	d
 posto de bombeiros	2	d
 fábrica de chocolate	2	a
 loja de departamentos	2	d
@@ -526,34 +526,34 @@ loja de material de construção	2	a
 loja de animais	2	d
 banca de flores	2	a
 barraca de pastel	2	a
-galeria de arte	2	d
+galeria de arte	3	d
 museu de cera	2	a
 parque temático	2	a
-ponte de corda	2	d
-ponte suspensa	2	d
+ponte de corda	3	d
+ponte suspensa	3	d
 beco sem saída	2	d
 agência de viagens	2	d
 estação rodoviária	2	d
-terra natal	2	d
+terra natal	3	d
 terreno baldio	2	a
-corredor da morte	2	d
+corredor da morte	3	d
 corredor de hospital	2	a
 poço dos desejos	2	a
-poço de petróleo	2	d
+poço de petróleo	3	d
 mina de ouro	2	d
-mina de carvão	2	d
-conjunto habitacional	2	a
+mina de carvão	3	d
+conjunto habitacional	3	a
 condomínio fechado	2	a
-colônia de férias	2	a
+colônia de férias	3	a
 clube de campo	2	d
-república de estudantes	2	a
+república de estudantes	3	a
 quartinho da bagunça	2	a
 porão escuro	2	a
 pátio da escola	2	a
 sala do diretor	2	a
 cabine telefônica	2	d
-cabine de votação	2	a
-passarela de pedestre	2	a
+cabine de votação	3	a
+passarela de pedestre	3	a
 túnel do metrô	2	a
 ilha particular	2	a
 # --- difícil (ampliação de dez/2026) ---

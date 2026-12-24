@@ -51,6 +51,13 @@ Passos, em ordem:
 7. **Feito na v146 (`tests/rede.js`).** **Bateria de rede automática**: um teste que roda os cenários (direta, ponte com atraso, servidor caindo,
    anfitrião indo para o fundo, convidado recarregando, 10 jogadores) e entra no `run-all.sh`.
 
+8. **Feito (v198), falta conferir no celular.** **O anfitrião minimiza o app e volta** (relato do dono, dez/2026, numa partida de Impostor). Ao voltar,
+   o app não ouvia ninguém havia muito tempo e dava todos como fora por alguns segundos: no Impostor a votação fechava só com o voto do anfitrião, no Super Senha
+   trocava quem marca, no Rabisco pulava o passo. Agora espera ouvir cada um (até 10 s; 15 s se o Android fechou o app) antes de tirar alguém da lista ou
+   correr um prazo vencido. A lista de jogadores vai na sessão guardada. Aberto no app instalado e no Chrome ao mesmo tempo, a sala tinha dois anfitriões: fica
+   com a janela mais nova, e a outra oferece "Usar aqui". O papel de marcar a última chance não se perdia por isso: só passa a outra pessoa quando o
+   anfitrião é o impostor. Teste: `node tests/volta.js [gelo|recarrega|sumiu|janelas] [jogo]`.
+
 ## 1. Rede: convidado pela ponte (v144) com atraso e animação cortada
 
 Relato (dez/2026): sala criada por uma amiga cujo celular não fecha ligação direta com a maioria (mesmo Wi-Fi,
@@ -207,6 +214,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    - Juntar sempre à mão para o anfitrião, na votação e no resumo da categoria.
    - Votar de novo no resumo; o placar da rodada abre o resumo de qualquer categoria. O Conexões ganhou o mesmo na conferência do par.
    - Anulada e "já usada": o número incha e murcha a cada passo até o 0 e a carta inteira treme, sem "−10"; Juntar azul, ao lado dos botões de voto, e a sugestão de parecidas só para o anfitrião, na linha de "Já saíram".
+   - Publicado na v194 (24/12): a pulsação do voto passava por cima do número. Agora nasce dentro do botão, embaixo do selo, na Adedonha e no Conexões (`tests/selo-voto.js`).
 6. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)
@@ -282,6 +290,10 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
 16. **Feito (v193), falta conferir no aparelho.** Senhas que voltavam de um dia para o outro com "Evitar as que já saíram" ligada (relato do dono, 24/12/2026):
     os celulares dos convidados também anotam, para valer quando o anfitrião muda, e com poucas novas voltam primeiro as mais antigas (antes voltava tudo).
     Continua contando só a acertada, pulada ou anulada (escolha do dono). `tests/ss-repetida.js` confere.
+17. **Feito (v197), falta conferir no aparelho.** Dificuldade e frequência das senhas (relato dos colegas do dono, 24/12/2026; desenho aprovado em `mockups/senhas-proporcao.html`):
+    dificuldade revista senha a senha (1.235 de normal para difícil, 759 de fácil para normal); faixas de arrastar com a porcentagem de cada dificuldade e de cada tipo,
+    com “Igualar” e “Padrão”; categorias que saem mais ou menos; exemplos sorteados na hora. Expressões caem para 5% de fábrica. Vale também para o Impostor,
+    que ganhou dicionário, tipos, repetição, banidas e saco preto. As pílulas semitransparentes saíram das duas telas de preparação. `tests/proporcao.js` confere.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
@@ -353,7 +365,7 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
    O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
 
-## 14. Placar final e pódio com suspense (publicado na v187; falta o dono conferir no celular e na TV)
+## 14. Placar final e pódio com suspense (refeito na v199; falta o dono conferir no celular e na TV)
 
 Relato (dez/2026): o placar da última rodada já mostrava o total, então o pódio não revelava nada. O dono aprovou o mockup `mockups/placar-final-3d.html`.
 
@@ -364,6 +376,10 @@ Relato (dez/2026): o placar da última rodada já mostrava o total, então o pó
 5. **Feito.** Impostor ligado na final na v188: última rodada lacrada, pódio, destaques e botões.
 6. Falta conferir em aparelho real: fluidez no celular do dono e no Chromecast (aqui só simulados, inclusive com o Chromium 90).
 7. **Feito, publicado na v189.** Falta o dono conferir no celular. Limite opcional na Adedonha (regras, "Fim da partida"): sem limite (de fábrica), por rodadas, por pontos ou o que vier antes. O limite liga sozinho a última rodada; a chave do placar continua valendo por cima. Teste: `node tests/stop-limite.js`.
+8. **Feito na v199.** Faixa preta embaixo dos botões na coroação: uma sobra de junção no `app.css` (v188) tirava a final do lugar nos seis jogos. O teste `final.js` ganhou o caso CAIXA, e a bateria procura sobras de junção.
+9. **Feito na v199, falta conferir no aparelho.** No celular, depois do pódio em 3D, o botão "Ver destaques" abre uma tela inteira em 2D com pódio, destaques e a lista de jogadores (pedido do dono; sem mistura de 2D com 3D). No Telão, pódio 3D e destaques continuam juntos. Mockup: `mockups/depois-da-coroacao.html`.
+10. **Feito na v199, falta ouvir na TV de verdade.** Sons da final que não tocavam (jogo com o Telão num notebook ligado à TV): o chiado longo acabava antes do pico, um engasgo da cena engolia sons e os graves não saíam em caixa pequena. Teste: `node tests/final.js som`.
+11. **Feito na v199, falta conferir no aparelho.** Disputa pelo topo em giro, com os pontos parados, acelerando até o auge, e a revelação pelo "estouro" (escolhas do dono em `mockups/depois-da-coroacao.html`, entre ultrapassagem, corte e giro, e depois entre três passagens). A coroação começa só por quem venceu e depois abre.
 
 ## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
@@ -375,6 +391,7 @@ Mockup aprovado: `mockups/tempo-telas.html`.
 4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
 5. **Feito.** Na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
 6. **Feito.** Aviso de cada minuto no lugar da pílula "Falta 1 minuto", no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
+7. **Feito, publicado na v196.** Falta o dono conferir no celular. Relógios que tinham ficado para trás: voto da Adedonha no Telão, contestação do Junta 5 e saco preto do Super Senha por tempo (não mostravam relógio) e a vez do Super Senha (o dono escolheu as placas; o fim tem os dois jeitos de `mockups/super-senha-fim.html`: tela cheia, de fábrica, ou a carta e o letreiro virando o painel de Fim da vez, com “FIM em tela cheia” desligado). Teste: `node tests/relogios.js`.
 
 ## 5. Pendências antigas
 
@@ -416,7 +433,10 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    Falta: o dono conferir no celular e na TV de verdade.
 4. **Feito.** Partida real (dez/2026, v192): quem saía e voltava ficava sem carta até a próxima rodada, e a vez parava em quem já tinha saído. Quem volta entra na rodada na hora.
 5. **Feito.** Nova volta de dicas (v192): a mesa faz uma roda que dá uma volta e o número vira no meio, no celular e no Telão.
-6. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+6. **Feito (v197), falta conferir no aparelho.** As mesmas escolhas de palavra do Super Senha, com saco preto (seção 8, item 17).
+7. **Feito (v200), falta conferir no aparelho.** Tempo para a dica (opção, sem limite de fábrica), botões do rodapé iguais aos do app e, na última chance, o motivo de outra pessoa marcar quando o anfitrião é impostor.
+8. **Feito (v200), falta conferir no aparelho.** Troca de carta "Do baralho", no celular e no Telão, e olho fechado sem fresta e sem cílios, com piscada mais macia (escolhas do dono, `mockups/impostor-olhos-carta.html`).
+9. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
 ## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
 
@@ -440,3 +460,13 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 3. **Feito.** Conta errada: peixes que apareciam no cardume ao corrigir (Segue o Fluxo); resposta com pontos ajustados e depois anulada continuava valendo (Adedonha).
 4. **Feito.** Menores: a segunda partida seguida herdava coisas da primeira (Segue o Fluxo sem a correnteza, Rabisco com o palpite antigo); troca de palavra do saco que devolvia
    a mesma; escrita do Junta 5 que não fechava quando só faltava quem saiu (agora fecha após 45 s); aviso quando faltam jogadores para a próxima rodada do Rabisco.
+
+## 18. Telão: defeitos e repaginação (dez/2026)
+
+1. **Publicado na v195; falta o dono conferir na TV.** Sons do Impostor: com o ~1 s de atraso da ponte, a TV achava que tinha chegado tarde e calava parte deles.
+   Também: a saída de som fica acordada (HDMI dorme no silêncio e come o começo do som; só a TV de verdade prova) e o "Mudo" guardado no navegador da TV não vale no Telão.
+2. **Publicado na v195.** "Já saíram" do Super Senha esfuma no fim da caixa, não na última senha.
+3. **Publicado na v195.** Categorias da Adedonha na preparação: toda escolhida entra na hora, e a lista tem lugar fixo (a cena não pula com os votos).
+4. Testes: `node tests/tv-impostor-som.js` e `node tests/tv-listas.js`.
+5. **Em andamento.** Repaginação: o dono recusou o mockup desenhado do zero (três direções). Caminho novo: uma versão só, feita sobre o Telão real, que aperfeiçoa a linguagem de hoje;
+   uma tela por vez, a começar pela escrita da Adedonha. Depois do ok: as outras cenas, de 2 a 16 jogadores, Chromium 90 e Modo Desempenho; nivelar os sons gerais do Telão (uns 15 dB mais baixos que os dos jogos).

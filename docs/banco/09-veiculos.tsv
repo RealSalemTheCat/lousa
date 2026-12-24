@@ -10,7 +10,7 @@ navio	1	a
 helicóptero	1	a
 carro de polícia	1	a
 carro de corrida	1	a
-jipe	1	a
+jipe	2	a
 caminhonete	1	a
 van	1	a
 ônibus escolar	1	a
@@ -18,51 +18,51 @@ van	1	a
 caminhão de lixo	1	a
 caminhão-pipa	1	a
 caminhão de mudança	1	a
-guindaste	1	a
-scooter	1	a
+guindaste	2	a
+scooter	2	a
 bicicleta de rodinha	1	a
-triciclo	1	a
+triciclo	2	a
 carrinho de bebê	1	a
 carrinho de supermercado	1	a
 skate elétrico	1	a
 patinete elétrico	1	a
-carro de boi	1	a
-carruagem	1	a
-barco a remo	1	a
-barco a vela	1	a
-veleiro	1	a
+carro de boi	2	a
+carruagem	2	a
+barco a remo	2	a
+barco a vela	2	a
+veleiro	2	a
 bote	1	a
-bote inflável	1	a
-prancha	1	a
+bote inflável	2	a
+prancha	2	a
 boia	1	a
 navio pirata	1	a
-navio de cruzeiro	1	a
+navio de cruzeiro	2	a
 avião de papel	1	a
 jatinho	1	a
 avião a jato	1	a
-avião de caça	1	a
+avião de caça	2	a
 paraquedas	1	a
-disco voador	1	a
+disco voador	2	a
 nave espacial	1	a
-ônibus espacial	1	a
+ônibus espacial	2	a
 carro voador	1	a
 trem-bala	1	a
-trem de carga	1	a
-vagão	1	a
+trem de carga	2	a
+vagão	2	a
 bondinho	1	a
 carro elétrico	1	a
-carro conversível	1	a
-guincho	1	a
-bugue	1	a
+carro conversível	2	a
+guincho	2	a
+bugue	2	a
 moto de trilha	1	a
-helicóptero de resgate	1	a
+helicóptero de resgate	2	a
 avião de carga	1	a
 balão de ar quente	1	a
-foguete espacial	1	a
-carrinho de golfe	1	a
+foguete espacial	2	a
+carrinho de golfe	2	a
 carrinho de pipoca	1	a
 carrinho de sorvete	1	a
-tanque de guerra	1	a
+tanque de guerra	2	a
 metrô	1	a
 ambulância	1	a
 foguete	1	a
@@ -74,19 +74,19 @@ táxi	1	a
 canoa	1	a
 balão	1	a
 carro de bombeiro	1	a
-trenó	1	a
-escavadeira	1	a
-jet ski	1	a
-satélite	1	a
+trenó	2	a
+escavadeira	2	a
+jet ski	2	a
+satélite	2	a
 # --- normal ---
 viatura	2	a
-micro-ônibus	2	a
+micro-ônibus	1	a
 betoneira	2	a
 empilhadeira	2	a
 retroescavadeira	2	a
 rolo compressor	2	a
-colheitadeira	2	a
-motoneta	2	a
+colheitadeira	3	a
+motoneta	3	a
 charrete	2	a
 iate	2	a
 transatlântico	2	a
@@ -94,67 +94,67 @@ balsa	2	a
 rebocador	2	a
 locomotiva	2	a
 maria-fumaça	2	a
-monotrilho	2	a
+monotrilho	3	a
 limusine	2	a
 reboque	2	a
 quadriciclo	2	a
 mototáxi	2	a
-hidroavião	2	a
-zepelim	2	a
-módulo lunar	2	a
+hidroavião	3	a
+zepelim	3	a
+módulo lunar	3	a
 jangada	2	a
 lancha	2	a
 picape	2	a
 carro popular	2	a
 carro esportivo	2	a
 carro rebaixado	2	a
-carro antigo	2	a
-calhambeque	2	a
-ônibus articulado	2	a
-ônibus leito	2	a
+carro antigo	1	a
+calhambeque	3	a
+ônibus articulado	3	a
+ônibus leito	3	a
 ônibus de turismo	2	a
 carreta	2	a
 caminhão-cegonha	2	a
 caminhão-tanque	2	a
-caminhão frigorífico	2	a
-caminhão baú	2	a
-trator de esteira	2	a
+caminhão frigorífico	3	a
+caminhão baú	3	a
+trator de esteira	3	a
 blindado	2	a
 carro-forte	2	a
 porta-aviões	2	a
 cargueiro	2	a
-navio quebra-gelo	2	a
+navio quebra-gelo	3	a
 barco de pesca	2	a
-traineira	2	a
+traineira	3	a
 saveiro	2	a
 escuna	2	a
-catamarã	2	a
-trimarã	2	a
+catamarã	3	a
+trimarã	3	a
 gôndola	2	a
-vaporeto	2	a
-barcaça	2	a
-moto aquática	2	a
-aerobarco	2	a
+vaporeto	3	a
+barcaça	3	a
+moto aquática	3	a
+aerobarco	3	a
 pedalinho	2	a
 canoa havaiana	2	a
 ultraleve	2	a
-monomotor	2	a
-bimotor	2	a
-avião supersônico	2	a
+monomotor	3	a
+bimotor	3	a
+avião supersônico	3	a
 drone	2	a
-balão meteorológico	2	a
-sonda espacial	2	a
+balão meteorológico	3	a
+sonda espacial	3	a
 cápsula espacial	2	a
-jipe lunar	2	a
-bicicleta tandem	2	a
+jipe lunar	3	a
+bicicleta tandem	3	a
 bicicleta ergométrica	2	a
 bicicleta elétrica	2	a
-hoverboard	2	a
+hoverboard	3	a
 cadeira de rodas	2	a
 trenó de cachorro	2	a
-motoneve	2	a
+motoneve	3	a
 tuk-tuk	2	a
-caravela	2	a
+caravela	3	a
 lotação	2	a
 teleférico	2	a
 dirigível	2	a
@@ -214,27 +214,27 @@ motor	1	d
 buzina	1	d
 banco de trás	1	a
 banco da frente	1	a
-retrovisor	1	d
+retrovisor	2	d
 para-brisa	1	a
 porta do carro	1	a
 placa do carro	1	a
-farol do carro	1	a
+farol do carro	2	a
 chave do carro	1	a
 multa de trânsito	1	a
-carteira de motorista	1	d
+carteira de motorista	2	d
 # --- normal (ampliação de dez/2026) ---
 veículo	2	d
 nave	2	d
 automóvel	2	d
 conversível	2	d
 motocicleta	2	d
-aeronave	2	d
+aeronave	3	d
 embarcação	2	d
 espaçonave	2	d
 caravana	2	d
 comboio	2	d
 viatura policial	2	d
-carro-bomba	2	d
+carro-bomba	3	d
 carro de som	2	a
 carro blindado	2	a
 carro automático	2	a
@@ -244,59 +244,59 @@ carro de fuga	2	a
 carro fúnebre	2	d
 carro de golfe	2	a
 carro de aplicativo	2	a
-caminhão basculante	2	a
-caminhão betoneira	2	a
+caminhão basculante	3	a
+caminhão betoneira	3	a
 caminhão-guincho	2	a
 ônibus de viagem	2	a
 ônibus elétrico	2	a
-trem de pouso	2	d
+trem de pouso	3	d
 trem de passageiros	2	d
 trem a vapor	2	a
 metrô lotado	2	a
 vagão-restaurante	2	a
 vagão de carga	2	a
-navio cargueiro	2	d
+navio cargueiro	3	d
 navio de guerra	2	d
-navio petroleiro	2	a
+navio petroleiro	3	a
 navio fantasma	2	a
-submarino nuclear	2	d
+submarino nuclear	3	d
 submarino amarelo	2	a
 barco a motor	2	a
 barco salva-vidas	2	a
-jangada de vela	2	a
+jangada de vela	3	a
 canoa furada	2	a
 avião comercial	2	d
 avião presidencial	2	a
 jato particular	2	a
 bicicleta dobrável	2	a
-bicicleta de carga	2	a
+bicicleta de carga	3	a
 moto elétrica	2	a
 triciclo infantil	2	a
 airbag	2	d
-bagageiro	2	a
+bagageiro	3	a
 capô	2	d
 porta-malas cheio	2	a
 câmbio automático	2	d
 câmbio manual	2	a
 pedal do acelerador	2	d
 freio de mão	2	a
-freio a disco	2	d
+freio a disco	3	d
 marcha à ré	2	a
 ponto morto	2	a
-embreagem	2	d
+embreagem	3	d
 radiador	2	d
 escapamento furado	2	a
-bateria arriada	2	a
+bateria arriada	3	a
 tanque cheio	2	a
 vidro elétrico	2	a
-vidro fumê	2	a
+vidro fumê	3	a
 teto solar	2	d
 piloto automático	2	d
-caixa-preta	2	d
+caixa-preta	3	d
 asa do avião	2	a
-turbina do avião	2	a
+turbina do avião	3	a
 cabine do piloto	2	a
-hélice de helicóptero	2	a
+hélice de helicóptero	3	a
 vaga de estacionamento	2	a
 seta ligada	2	a
 limpador de para-brisa	2	a

@@ -14,8 +14,8 @@ céu	1	a
 terra	1	a
 planeta	1	a
 lua cheia	1	a
-lua minguante	1	a
-meia-lua	1	a
+lua minguante	2	a
+meia-lua	2	a
 pôr do sol	1	a
 nascer do sol	1	a
 dia	1	a
@@ -25,80 +25,80 @@ luz do sol	1	a
 raio de sol	1	a
 calor	1	a
 frio	1	a
-garoa	1	a
-chuvisco	1	a
-temporal	1	a
-enchente	1	a
+garoa	2	a
+chuvisco	2	a
+temporal	2	a
+enchente	2	a
 poça d'água	1	a
 lama	1	a
-barro	1	a
+barro	2	a
 areia	1	a
 pedra	1	a
 rocha	1	a
-pedregulho	1	a
+pedregulho	2	a
 morro	1	a
-colina	1	a
+colina	2	a
 vale	1	a
-planície	1	a
-campo	1	a
-pasto	1	a
+planície	2	a
+campo	2	a
+pasto	2	a
 gramado	1	a
-bosque	1	a
-selva	1	a
+bosque	2	a
+selva	2	a
 mata	1	a
 oceano	1	a
 onda	1	a
-maré	1	a
-concha	1	a
-recife	1	a
+maré	2	a
+concha	2	a
+recife	2	a
 lagoa	1	a
-riacho	1	a
-córrego	1	a
+riacho	2	a
+córrego	2	a
 fonte	1	a
-poço	1	a
+poço	2	a
 gota de chuva	1	a
-orvalho	1	a
+orvalho	2	a
 gelo	1	a
-iceberg	1	a
+iceberg	2	a
 floco de neve	1	a
 boneco de neve	1	a
 tornado	1	a
-redemoinho	1	a
-ventania	1	a
-brisa	1	a
+redemoinho	2	a
+ventania	2	a
+brisa	2	a
 raio	1	a
-trovoada	1	a
+trovoada	2	a
 nuvem de chuva	1	a
-nevoeiro	1	a
+nevoeiro	2	a
 fumaça	1	a
-faísca	1	a
-brasa	1	a
+faísca	2	a
+brasa	2	a
 chama	1	a
 lava	1	a
 cinza	1	a
 estrela cadente	1	a
-galáxia	1	a
-universo	1	a
-espaço	1	a
-lua nova	1	a
+galáxia	2	a
+universo	2	a
+espaço	2	a
+lua nova	2	a
 primavera	1	a
 verão	1	a
 outono	1	a
 inverno	1	a
-estação do ano	1	a
+estação do ano	2	a
 toca	1	a
 ninho	1	a
-colmeia	1	a
-formigueiro	1	a
+colmeia	2	a
+formigueiro	2	a
 teia de aranha	1	a
-casulo	1	a
-pedra preciosa	1	a
+casulo	2	a
+pedra preciosa	2	a
 diamante	1	a
 ouro	1	a
 prata	1	a
-cristal	1	a
-fóssil	1	a
-meteoro	1	a
+cristal	2	a
+fóssil	2	a
+meteoro	2	a
 arco-íris	1	a
 vulcão	1	a
 cachoeira	1	a
@@ -112,32 +112,32 @@ tempestade	1	a
 lago	1	a
 caverna	1	a
 furacão	1	a
-cometa	1	a
-neblina	1	a
-areia movediça	1	a
+cometa	2	a
+neblina	2	a
+areia movediça	2	a
 fogueira	1	a
 pedra de gelo	1	a
 céu estrelado	1	a
-seca	1	a
-gravidade	1	a
-petróleo	1	a
+seca	2	a
+gravidade	2	a
+petróleo	2	a
 # --- normal ---
 constelação	2	a
 buraco negro	2	a
-estalactite	2	a
+estalactite	3	a
 asteroide	2	a
 cratera	2	a
 baía	2	a
-enseada	2	a
+enseada	3	a
 golfo	2	a
-delta	2	a
+delta	3	a
 foz	2	a
 nascente	2	a
 afluente	2	a
 cânion	2	a
-desfiladeiro	2	a
+desfiladeiro	3	a
 penhasco	2	a
-cordilheira	2	a
+cordilheira	3	a
 planalto	2	a
 duna	2	a
 oásis	2	a
@@ -145,7 +145,7 @@ savana	2	a
 cerrado	2	a
 caatinga	2	a
 pantanal	2	a
-pampa	2	a
+pampa	3	a
 mangue	2	a
 brejo	2	a
 pântano	2	a
@@ -163,32 +163,32 @@ tromba-d'água	2	a
 ciclone	2	a
 tufão	2	a
 vendaval	2	a
-ressaca do mar	2	a
+ressaca do mar	3	a
 tsunami	2	a
 correnteza	2	a
-fonte termal	2	a
-olho-d'água	2	a
+fonte termal	3	a
+olho-d'água	3	a
 cascata	2	a
-corredeira	2	a
+corredeira	3	a
 gruta	2	a
-cupinzeiro	2	a
+cupinzeiro	3	a
 lua crescente	2	a
 lua de sangue	2	a
-superlua	2	a
+superlua	3	a
 eclipse solar	2	a
 eclipse lunar	2	a
-fase da lua	2	a
+fase da lua	3	a
 maré alta	2	a
 maré baixa	2	a
 atmosfera	2	a
-camada de ozônio	2	a
+camada de ozônio	3	a
 aquecimento global	2	a
 poluição	2	a
 reciclagem	2	a
 chuva ácida	2	a
 mineral	2	a
-quartzo	2	a
-ametista	2	a
+quartzo	3	a
+ametista	3	a
 esmeralda	2	a
 rubi	2	a
 safira	2	a
@@ -196,28 +196,28 @@ granito	2	a
 mármore	2	a
 argila	2	a
 carvão	2	a
-pepita	2	a
-cristal de rocha	2	a
-magma	2	a
-fenda	2	a
+pepita	3	a
+cristal de rocha	3	a
+magma	3	a
+fenda	3	a
 eclipse	2	a
 maremoto	2	a
 geleira	2	a
 granizo	2	a
 manguezal	2	a
 pico	2	a
-cume	2	a
+cume	3	a
 encosta	2	a
 recife de coral	2	a
-banco de areia	2	a
-salina	2	a
-calota polar	2	a
+banco de areia	3	a
+salina	3	a
+calota polar	3	a
 miragem	2	a
 chuva de meteoros	2	a
-opala	2	a
-âmbar	2	a
-jade	2	a
-pirita	2	a
+opala	3	a
+âmbar	3	a
+jade	3	a
+pirita	3	a
 chapada	2	a
 órbita	2	a
 # --- difícil ---
@@ -265,7 +265,7 @@ lápis-lazúli	3	a
 # --- fácil (ampliação de dez/2026) ---
 chão	1	d
 monte	1	d
-litoral	1	d
+litoral	2	d
 poça	1	d
 poça de lama	1	a
 céu azul	1	a
@@ -273,7 +273,7 @@ nuvem preta	1	a
 chuva forte	1	a
 chuva fina	1	a
 chuva de verão	1	a
-chuva de granizo	1	d
+chuva de granizo	2	d
 pingo de chuva	1	a
 vento forte	1	a
 vento frio	1	a
@@ -285,13 +285,13 @@ areia quente	1	a
 água salgada	1	d
 água doce	1	d
 água parada	1	a
-beira do rio	1	a
-pedra no caminho	1	a
+beira do rio	2	a
+pedra no caminho	2	a
 pedrinha	1	d
 buraco no chão	1	a
 bola de neve	1	d
 dia de sol	1	a
-dia nublado	1	a
+dia nublado	2	a
 dia frio	1	a
 manhã de sol	1	a
 noite escura	1	a
@@ -304,70 +304,70 @@ clima	2	d
 névoa	2	d
 nevada	2	d
 luar	2	d
-dilúvio	2	d
+dilúvio	3	d
 tormenta	2	d
 abismo	2	d
 cova	2	d
-espuma	2	d
+espuma	1	d
 meteorito	2	d
 precipício	2	d
-barranco	2	d
-rochedo	2	d
+barranco	3	d
+rochedo	3	d
 laguna	2	d
 continente	2	d
 oceano pacífico	2	d
 astro	2	d
-cosmo	2	d
+cosmo	3	d
 crosta	2	d
-partícula	2	d
+partícula	3	d
 degelo	2	d
 entardecer	2	d
 poeira	2	d
 lodo	2	d
 vapor	2	d
 umidade	2	d
-gás natural	2	d
-vento solar	2	d
+gás natural	3	d
+vento solar	3	d
 energia solar	2	d
-energia eólica	2	d
+energia eólica	3	d
 luz da lua	2	d
 luz das estrelas	2	a
 tempestade de areia	2	d
 tempestade de neve	2	d
-tempestade tropical	2	a
+tempestade tropical	3	a
 queda-d'água	2	d
 tremor de terra	2	d
 deslizamento de terra	2	d
 erupção vulcânica	2	d
 vulcão adormecido	2	a
-vulcão em erupção	2	a
+vulcão em erupção	1	a
 lava quente	2	a
 efeito estufa	2	d
 poluição do ar	2	d
 lixo no mar	2	a
-reserva ambiental	2	a
-duna de areia	2	d
+reserva ambiental	3	a
+duna de areia	3	d
 alto-mar	2	d
 mar aberto	2	a
 mar morto	2	d
 mar agitado	2	a
-braço de mar	2	a
+braço de mar	3	a
 praia de rio	2	a
-foz do rio	2	a
-nascente do rio	2	a
-leito do rio	2	a
+foz do rio	3	a
+nascente do rio	3	a
+leito do rio	3	a
 rio seco	2	a
 água cristalina	2	a
 água gelada	2	a
-águas termais	2	d
-bolha de sabão	2	d
+águas termais	3	d
+bolha de sabão	1	d
 caverna escura	2	a
-pedra lascada	2	a
-cadeia de montanhas	2	d
+pedra lascada	3	a
+cadeia de montanhas	3	d
 pico da montanha	2	a
 pé da serra	2	a
-serra gaúcha	2	a
-vale encantado	2	a
+serra gaúcha	3	a
+vale encantado	3	a
 campo aberto	2	a
 campo florido	2	a
 campo de trigo	2	d
@@ -380,13 +380,13 @@ mata atlântica	2	a
 floresta amazônica	2	a
 floresta tropical	2	a
 vida selvagem	2	d
-vida marinha	2	a
-cadeia alimentar	2	d
-estação seca	2	d
+vida marinha	3	a
+cadeia alimentar	3	d
+estação seca	3	d
 primeiro dia de verão	2	a
-geada na grama	2	a
+geada na grama	3	a
 neblina na estrada	2	a
-orvalho da manhã	2	a
+orvalho da manhã	3	a
 arco-íris duplo	2	a
 trovão distante	2	a
 relâmpago no céu	2	a

@@ -10,35 +10,35 @@ filme de ação	1	a
 filme de romance	1	a
 filme de super-herói	1	a
 filme de ficção científica	1	a
-documentário	1	a
+documentário	2	a
 reality show	1	a
 programa de auditório	1	a
 jornal da tv	1	a
 previsão do tempo	1	a
-comercial	1	a
-propaganda	1	a
-intervalo	1	a
-capítulo	1	a
-temporada	1	a
+comercial	2	a
+propaganda	2	a
+intervalo	2	a
+capítulo	2	a
+temporada	2	a
 episódio	1	a
 final feliz	1	a
 vilão de novela	1	a
-mocinha	1	a
+mocinha	2	a
 galã de novela	1	a
 cena de beijo	1	a
 cena de luta	1	a
 perseguição de carro	1	a
-explosão	1	a
+explosão	2	a
 efeito especial	1	a
-dublagem	1	a
-legenda	1	a
-trailer	1	a
+dublagem	2	a
+legenda	2	a
+trailer	2	a
 pipoca de cinema	1	a
 ingresso	1	a
 fila do cinema	1	a
 sessão da tarde	1	a
 maratona de série	1	a
-spoiler	1	a
+spoiler	2	a
 canal	1	a
 tela plana	1	a
 internet	1	a
@@ -48,30 +48,30 @@ e-mail	1	a
 site	1	a
 aplicativo	1	a
 rede social	1	a
-perfil	1	a
+perfil	2	a
 foto de perfil	1	a
 curtida	1	a
-comentário	1	a
+comentário	2	a
 meme	1	a
 vídeo viral	1	a
-figurinha	1	a
+figurinha	2	a
 emoji	1	a
 áudio de três minutos	1	a
 mensagem	1	a
 grupo da família	1	a
 chamada de vídeo	1	a
-live	1	a
+live	2	a
 transmissão ao vivo	1	a
 selfie de grupo	1	a
 filtro de foto	1	a
-notificação	1	a
+notificação	2	a
 carregador portátil	1	a
 bateria fraca	1	a
 sem sinal	1	a
 tela rachada	1	a
-print	1	a
+print	2	a
 download	1	a
-atualização	1	a
+atualização	2	a
 senha esquecida	1	a
 vírus de computador	1	a
 hacker	1	a
@@ -80,21 +80,21 @@ inteligência artificial	1	a
 jogo de celular	1	a
 videogame portátil	1	a
 playlist	1	a
-pegadinha	1	a
+pegadinha	2	a
 modo avião	1	a
 modo silencioso	1	a
 papel de parede	1	a
 pen drive	1	a
-anúncio	1	a
-link	1	a
-boleto	1	a
+anúncio	2	a
+link	2	a
+boleto	2	a
 compra online	1	a
 frete grátis	1	a
-tutorial	1	a
+tutorial	2	a
 vida extra	1	a
 game over	1	a
 # --- normal ---
-zapear	2	a
+zapear	3	a
 televisão de cachorro	2	a
 hashtag	2	a
 streaming	2	a
@@ -108,68 +108,68 @@ mangá	2	a
 história em quadrinhos	2	a
 gibi	2	a
 tirinha	2	a
-charge	2	a
-super-herói	2	a
+charge	3	a
+super-herói	1	a
 super-vilão	2	a
 anti-herói	2	a
 protagonista	2	a
 figurante	2	a
 cena pós-créditos	2	a
 créditos finais	2	a
-plano-sequência	2	a
+plano-sequência	3	a
 câmera lenta	2	a
 câmera escondida	2	a
 erro de gravação	2	a
-bastidor	2	a
+bastidor	3	a
 making of	2	a
-claquete	2	a
+claquete	3	a
 roteiro	2	a
-estatueta	2	a
-festival de cinema	2	a
-crítica de cinema	2	a
+estatueta	3	a
+festival de cinema	3	a
+crítica de cinema	3	a
 estreia	2	a
-pré-estreia	2	a
+pré-estreia	3	a
 bilheteria	2	a
-sucesso de bilheteria	2	a
-cinema drive-in	2	a
+sucesso de bilheteria	3	a
+cinema drive-in	3	a
 filme mudo	2	a
 filme em preto e branco	2	a
 faroeste	2	a
 filme de zumbi	2	a
-filme de catástrofe	2	a
+filme de catástrofe	3	a
 final surpresa	2	a
 reviravolta	2	a
 flashback	2	a
 narrador	2	a
 trilha sonora	2	a
 abertura de novela	2	a
-vinheta	2	a
-plantão de notícias	2	a
+vinheta	3	a
+plantão de notícias	3	a
 âncora	2	a
 programa de culinária	2	a
-programa de calouros	2	a
+programa de calouros	3	a
 programa de namoro	2	a
-quiz show	2	a
+quiz show	3	a
 telejornal	2	a
-entrevista	2	a
+entrevista	1	a
 debate	2	a
 horário eleitoral	2	a
-horário nobre	2	a
+horário nobre	3	a
 tv aberta	2	a
 tv a cabo	2	a
 antena parabólica	2	a
-chuvisco na tela	2	a
+chuvisco na tela	3	a
 tela azul	2	a
-internet caiu	2	a
+internet caiu	1	a
 tela de bloqueio	2	a
-nuvem de arquivos	2	a
-backup	2	a
+nuvem de arquivos	3	a
+backup	3	a
 cartão de memória	2	a
 roteador	2	a
 modem	2	a
-cabo de rede	2	a
-provedor	2	a
-navegador	2	a
+cabo de rede	3	a
+provedor	3	a
+navegador	3	a
 aba	2	a
 pop-up	2	a
 qr code	2	a
@@ -185,7 +185,7 @@ bot	2	a
 avatar	2	a
 login	2	a
 cadastro	2	a
-termos de uso	2	a
+termos de uso	3	a
 # --- difícil ---
 sitcom	3	a
 cliffhanger	3	a
@@ -265,10 +265,10 @@ joguinho viciante	1	a
 corretor automático	1	a
 figurinha de celular	1	a
 # --- normal (ampliação de dez/2026) ---
-vídeo	2	d
+vídeo	1	d
 blog	2	d
 tag	2	d
-notícia	2	d
+notícia	1	d
 noticiário	2	d
 reportagem	2	d
 quadrinhos	2	d
@@ -278,15 +278,15 @@ drama	2	d
 ficção	2	d
 elenco	2	d
 cenário	2	d
-continuação	2	d
-sessão da meia-noite	2	a
+continuação	3	d
+sessão da meia-noite	3	a
 sessão pipoca	2	a
 cinema mudo	2	a
 cinema nacional	2	a
 filme de faroeste	2	a
 filme de guerra	2	a
 filme de suspense	2	a
-filme de época	2	a
+filme de época	3	a
 filme de natal	2	a
 filme de bichinho	2	a
 filme proibido	2	a
@@ -302,26 +302,26 @@ série cancelada	2	a
 novela das seis	2	a
 triângulo amoroso	2	a
 cena de perseguição	2	a
-erro de continuidade	2	a
+erro de continuidade	3	a
 ator principal	2	d
 atriz principal	2	a
-ator coadjuvante	2	a
-dublê de corpo	2	a
-ponta no filme	2	a
+ator coadjuvante	3	a
+dublê de corpo	3	a
+ponta no filme	3	a
 papel principal	2	a
 tela verde	2	a
 pegadinha na rua	2	a
 programa de fofoca	2	a
 programa de entrevista	2	a
 programa infantil	2	a
-programa humorístico	2	a
+programa humorístico	3	a
 programa de rádio	2	a
 prova do líder	2	a
 paredão	2	a
-voto de eliminação	2	a
-confessionário	2	d
+voto de eliminação	3	a
+confessionário	3	d
 quarto do líder	2	a
-horário político	2	a
+horário político	3	a
 última hora	2	a
 ao vivo	2	d
 fora do ar	2	a
@@ -333,19 +333,19 @@ personagem de videogame	2	a
 última fase	2	a
 chefe final	2	a
 fim de jogo	2	a
-jogo online	2	a
+jogo online	1	a
 jogo de tiro	2	a
 jogo de luta	2	a
 jogo de corrida	2	a
 perfil falso	2	a
 perfil privado	2	a
-seguidor comprado	2	a
+seguidor comprado	3	a
 stories	2	a
-indireta na internet	2	a
+indireta na internet	3	a
 comentário maldoso	2	a
 discussão na internet	2	a
 notícia falsa	2	a
-corrente de internet	2	a
+corrente de internet	3	a
 vídeo proibido	2	a
 vídeo de dancinha	2	a
 dancinha viral	2	a
@@ -354,10 +354,10 @@ tutorial de maquiagem	2	a
 tutorial na internet	2	a
 live de madrugada	2	a
 canal de vídeos	2	a
-propaganda pulável	2	a
+propaganda pulável	3	a
 anúncio chato	2	a
 compra pela internet	2	a
-carrinho abandonado	2	a
+carrinho abandonado	3	a
 promoção relâmpago	2	a
 golpe do pix	2	a
 golpe na internet	2	a
@@ -370,7 +370,7 @@ aplicativo de transporte	2	a
 encontro às cegas	2	a
 encontro marcado na internet	2	a
 mensagem não lida	2	a
-dois tracinhos azuis	2	a
+dois tracinhos azuis	3	a
 digitando	2	a
 foto do prato	2	a
 foto sem filtro	2	a

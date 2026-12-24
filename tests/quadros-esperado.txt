@@ -84,3 +84,14 @@ v190 cel:con-placar            botão “Próxima rodada”
 v190 cel:rabisco-placar        botão “Ver resultado”
 v190 cel:*-sala-placar         “1 pt” e “fim da partida”
 v190 cel:senha-saco*           botão “Adicionar”, como nas outras listas
+v197 cel:senha-*               faixas de proporção, peças com relevo no lugar das pílulas, e outras senhas sorteadas
+v197 tv:senha-*                outras senhas sorteadas (dificuldade revista e proporção nova)
+v197 cel:impostor-regras*      faixas de proporção, dicionário, tipos, saco preto, repetição e banidas
+v197 cel:impostor-categorias*  tela nova
+v197 impostor-saco*            tela nova: saco preto no Impostor
+v196 *con-contesta             prazo para contestar no relógio do app
+v196 *senha-ss*                relógio da vez em placas
+v196 cel:senha-deite           idem
+v195 tv:senha-ss*-*         "Já saíram" esfuma só no fim da caixa: a última senha que saiu fica nítida
+v195 tv:stop-regras*         categorias da preparação com lugar fixo, todas à vista, e o QR deitado
+v200 *impostor-*               olhos novos em todas as máscaras, botões do rodapé iguais aos do app e linha “Tempo para a dica”

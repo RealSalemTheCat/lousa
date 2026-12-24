@@ -8,6 +8,8 @@ fail=0
 run(){ local out; out=$(set -o pipefail; timeout ${LIM:-300} node "$@" 2>&1 | grep -v -i "websocket\|agent-proxy\|readme\|connect_rejected\|host that\|allowed")
   local code=$?
   if [ "$code" != 0 ] || echo "$out" | grep -qE 'errs \[[^]]|bad \[[^]]|com problema: \[[^]]|^H \[[^]]|T \[[^]]|^  GRADE '; then echo "FALHOU  $*"; echo "$out" | tail -5; fail=1; else echo "ok      $*"; fi; }
+# sobra de junção (=======) no CSS derruba a regra seguinte sem dar erro nenhum: foi o que quebrou a final na v188
+if grep -nE '^(<{7}|={7}|>{7})' ../*.css ../*.js ../*.html; then echo 'FALHOU  sobra de junção'; fail=1; fi
 GRADE=1 run smoke-con.js
 GRADE=1 run smoke-stop.js
 GRADE=1 run smoke-fluxo.js
@@ -22,6 +24,7 @@ run ss-adversario.js
 run ss-sorte.js 60
 for m in stop con fluxo rabisco impostor; do LIM=600 run sorte.js $m 12; done
 run ss-fim.js
+run ss-tempo-fim.js
 run ss-contesta.js
 run ss-tempo.js
 run ss-saco.js
@@ -31,6 +34,8 @@ CEL=360x640 run ss-guardadas.js
 run ss-repetida.js
 run ss-mesa.js
 run ss-banco.js
+run proporcao.js
+SCH=light CEL=412x839 run proporcao.js faixas
 CEL=320x568 run ss-banco.js
 run impostor.js
 run impostor.js lugar
@@ -43,6 +48,7 @@ run stop-revoto.js 5
 run stop-limite.js
 CEL=320x568 SCH=light run stop-revoto.js 11
 run con-revoto.js 5
+run selo-voto.js 6
 CEL=320x568 SCH=light run con-revoto.js 10
 run juntar.js
 run pegar.js
@@ -58,6 +64,8 @@ CEL=360x640 run teclado.js
 CEL=320x568 run teclado.js
 for e in jogo pavio; do ESTILO=$e run tempo.js; done
 CEL=360x640 SCH=dark ESTILO=contorno run tempo.js
+run relogios.js
+CEL=360x560 SCH=light ESTILO=contorno TV=800x1280 run relogios.js
 run minuto.js
 CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
@@ -80,6 +88,9 @@ CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
 run tv-leve.js
 run tv-som.js
+LIM=600 run tv-impostor-som.js
+run tv-listas.js
+W=1920 HT=1080 run tv-listas.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
@@ -101,4 +112,5 @@ CENA=adsum,stopend,flbreak,flend,sum,end,rssum,rsend run tv-antes.js all
 run tv-baloes.js
 run tv-frase.js
 for c in teste direta convidado ponte queda servidor dorme mesa versoes; do run rede.js $c; done
+for c in gelo recarrega sumiu janelas; do LIM=900 run volta.js $c; done
 exit $fail

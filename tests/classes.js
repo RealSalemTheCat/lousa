@@ -22,7 +22,7 @@ const CSS = fs.readFileSync(path.join(ROOT, 'app.css'), 'utf8');
 /* regras de fora que podem valer dentro de um modo pronto (base do app, de propósito) */
 const OK = [/^(\*|html|body|button|input|textarea|select|svg|b|i|em|small|span|div|a|img|canvas|h\d|p|ul|li|label|::?[\w-]+|\*::?[\w-]+|:root)(,|$)/,
   /^\.press\b/, /^\.pg-/, /^\.od-/, /^\.nbtn\b/, /^\.seg\b/, /^\.mav\b/, /^\.avc\b/, /^\.mgroup\b/, /^\.mrow\b/, /^\.mdesc\b/, /^\.mhead\b/i, /^body\.(dark|light|cb)/, /^\[data-theme/,
-  /^\.mode\b/, /^\.mbody\b/, /^\.mfoot\b/, /^\.mtitle\b/, /^\.msub\b/, /^\.mtop\b/, /^\.sec\b/, /^\.tv\b/, /^body\.tv\b/, /^#tv\b/, /^\.tv-/, /^\.cer\b/, /^\.cer-/, /^\.c\d(\.p\d)? \.cer-/, /^html\[data-scheme="?dark"?\] \.seg\b/, /^\.ico\b/,
+  /^\.mix-/, /^\.mode\b/, /^\.mbody\b/, /^\.mfoot\b/, /^\.mtitle\b/, /^\.msub\b/, /^\.mtop\b/, /^\.sec\b/, /^\.tv\b/, /^body\.tv\b/, /^#tv\b/, /^\.tv-/, /^\.cer\b/, /^\.cer-/, /^\.c\d(\.p\d)? \.cer-/, /^html\[data-scheme="?dark"?\] \.seg\b/, /^\.ico\b/,
   /* componentes do app usados de propósito: seletor, interruptor, passo, corpo da folha, link, botão pequeno */
   /^\.mb\b/, /^\.tg\b/, /^\.mgt\b/, /^\.mstep\b/, /^\.lnk\b/, /^\.sbtn\b/, /^\.aw/, /^\.pod/, /^\.mstate\b/, /^\.mlink\b/, /^\.mrules\b/, /^\.mstn\b/, /^\.lg-art\b/, /\.tp-/, /^\.pf-tr/,
   /* desde que o Telão entrou na conferência: palco e cena da TV, sala de espera, celular do jogador */
@@ -81,7 +81,7 @@ const semNum = s => s.replace(/-?\d+([.,]\d+)?/g, '#');
   const fila = modos.flatMap(m => [[m, { w: 412, h: 839, scheme: 'dark', tv: { w: 1845, h: 955 } }], [m, { w: 360, h: 740, scheme: 'light' }]]);
   const um = async () => { for (let j; (j = fila.shift());){ const [m, o] = j, S = await abrir(b, o);
     S.cb = async (onde, nome, p) => { telas++; const tela = `${onde}:${nome}`, r = await p.evaluate(VER, [SOLTAS, TODAS, PRONTOS]);
-      if (m !== 'base') for (const c of r.vistas){ const d = dono(c); if (d && d !== m && d !== 'vitrine') add('FORA', '.' + c, `é de ${d}, aparece em ${m}`, tela); }
+      if (m !== 'base') for (const c of r.vistas){ const d = dono(c); if (d && d !== m && d !== 'vitrine' && !(DONOS[m] && DONOS[m].usa && DONOS[m].usa.test(c))) add('FORA', '.' + c, `é de ${d}, aparece em ${m}`, tela); }
       for (const [s, cs] of r.pega){ const ult = partes(s).pop(), a = donoDe(s), alvo = cs.find(c => COMPO.includes(c)) || cs.find(c => dono(c) && dono(c) !== a); if (alvo && /^[a-z]/.test(ult)) add('PEGA', `${s} → .${alvo}`, `regra de ${a}, elemento de ${dono(alvo) || 'app'}`, tela); }
       for (const [q, s] of r.entra) if (!OK.some(re => re.test(s))) add('ENTRA', `${s} em ${q}`, '', tela);
       for (const [q, s] of r.sai) add('SAI', `${s} de ${q}`, '', tela);
