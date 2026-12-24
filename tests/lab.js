@@ -10,6 +10,7 @@ const WHICH = process.argv[2] || 'all', N = +process.env.N || 6;
 // estado final de cada cena
 const END = {
   letter:`G.phase==='draw'`, adstop:`G.phase==='review'`, advote:`G.si===0 && !Object.keys(G.vdone).length`, adok:`G.si===1 && Object.keys(G.vdone).length===1`, adno:`G.si===1 && rowOf(G.seq[0].id+'|0').st==='x'`,
+  adjoin:`G.si>1 && rowOf(G.seq[0].id+'|0').dup.length>=1`, adjrec:`!!G.seq[G.si].recap && rowOf(G.seq[0].id+'|0').dup.length>=1 && !document.querySelector('.adx-jl')`,
   adsame:`G.si>=1 && rowOf(G.seq[0].id+'|0').dup.length===Math.min(LAB().n,G.porder.length)-1`, adbon:`G.si===1 && rowOf(G.seq[0].id+'|0').bon>0`, adzero:`G.si===1 && rowOf(G.seq[0].id+'|0').zero`, adsum:`G.phase==='summary'`, stopend:`G.phase==='end'`,
   flflow:`G.phase==='judge' && !FLX.on && fluxoFlow()>=0`, flall:`G.phase==='judge' && !FLX.on && G.groups.length===1`, flnone:`G.phase==='judge' && !FLX.on && fluxoFlow()<0`, flbreak:`G.phase==='break'`, flend:`G.phase==='end'`,
   roll:`G.phase==='roll'`, deck:`G.phase==='roll' && G.cfg.roll==='deck'`, write:`G.phase==='write'`, vote:`G.cur && G.cur.st==='vote' && G.cur.yes.length===1`, ok:`!G.cur && !G.groups[0].bad`, bad:`!G.cur && G.groups[0].bad`, dupe:`G.cur && G.cur.st==='ask'`, match:`!G.cur && G.groups[0].who.length===Math.min(LAB().n,gPlayers().length)`, sum:`G.phase==='score'`, end:`G.phase==='end'`,

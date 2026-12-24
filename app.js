@@ -4286,7 +4286,7 @@ function gameAct(from, a){
       const i = G.swap.indexOf(from); if (i >= 0) G.swap.splice(i, 1); else G.swap.push(from);
       if (G.swap.length >= half(n)) drawLetter(true);
     }
-    else if (a.t === 'go' && host && G.phase === 'draw'){ G.phase = 'play'; G.ans = {}; G.radj = {}; G.seq = null; G.vdone = {}; G.reK = {}; G.reo = null; G.rv = 0; G.used.push(G.letter); G.round++; G.stopBy = null; G.full = []; G.firstFull = null; G.force = {}; G.corr = null; G.vtOver = -1; if (G.cfg.time) startTimer(G.cfg.time * 1000); else stopTimer(); }
+    else if (a.t === 'go' && host && G.phase === 'draw'){ G.phase = 'play'; G.ans = {}; G.radj = {}; G.seq = null; G.vdone = {}; G.reK = {}; G.reo = null; G.rv = 0; G.jn = null; G.used.push(G.letter); G.round++; G.stopBy = null; G.full = []; G.firstFull = null; G.force = {}; G.corr = null; G.vtOver = -1; if (G.cfg.time) startTimer(G.cfg.time * 1000); else stopTimer(); }
     else if (a.t === 'ans' && G.ans && (G.phase === 'play' || G.phase === 'stopping' || G.phase === 'collect')){
       G.ans[from] = a.a;
       // quem já preencheu tudo aparece para a mesa (só avisa quando muda)
@@ -4303,6 +4303,9 @@ function gameAct(from, a){
         // o anfitrião junta (ou separa) a resposta de todo o grupo igual, não só de uma pessoa
         let [ci0, x0, y0] = a.k.split('|'); if (a.x && a.x === y0){ y0 = x0; x0 = a.x; } // a.x: de quem é a resposta que mudou
         const gy = voteGroup(+ci0, y0).filter(z => z !== x0), gx = a.eq ? voteGroup(+ci0, x0).filter(z => !gy.includes(z)) : [x0];
+        // a cena da divisão (adJn): quem entrou, com quem ficou e quantos já dividiam
+        const it0 = G.seq && G.seq[G.si]; G.jn = a.eq && gx.length ? {r: G.round, ci: +ci0, id: x0, gx, gy, si: it0 && !it0.recap ? G.si : -1, at: Date.now()} : null;
+        if (G.jn && G.jn.si >= 0){ hostClear(voteAdvT); voteAdvT = 0; voteAdvSi = -1; }
         gx.forEach(p => gy.forEach(q => { if (p !== q){ const pk = pairKey(+ci0, p, q); (((G.links[pk] || (G.links[pk] = {eq:[], neq:[], host:null})))).host = a.eq; } }));
         const [ci, x, y] = a.k.split('|'), tx = String((G.ans[x] || {})[ci] || ''), ty = String((G.ans[y] || {})[ci] || ''), eq = nz(linkState(a.k), sameT(tx, ty));
         corrNote(+ci, `“${tx}” (${gName(x)}) e “${ty}” (${gName(y)}) ${eq ? 'agora contam como a mesma resposta' : 'agora contam como respostas diferentes'}.`, [x + '|' + ci, y + '|' + ci]); }
@@ -4522,7 +4525,7 @@ function voteMaybeAdvance(){
   const r = rowOf(it.id + '|' + it.ci), slow = r && r.st === 'ok' && (r.zero || r.bon || (voteGroup(it.ci, it.id).length > 1 && G.cfg.rep < G.cfg.uniq));
   const si = G.si; if (voteAdvSi === si && voteAdvT) return; hostClear(voteAdvT); voteAdvSi = si;
   const adv = () => { voteAdvT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ if (PG.pick){ voteAdvT = hostLater(adv, 700); return; } if (G.reo){ reoEnd(); gPush(); return; } G.si = siNext(G.si); if (G.si >= G.seq.length) G.phase = 'summary'; gPush(); } }; // com uma resposta na mão para juntar, a votação espera
-  voteAdvT = hostLater(adv, ck ? 2200 : slow ? (r.bon ? 5400 : r.zero ? 4000 : 4700) : memo ? 2800 : r && r.st !== 'ok' ? 3000 : 2500);
+  voteAdvT = hostLater(adv, ck ? adJn(it.ci, it.id) && r && r.st === 'ok' ? 5200 : 2200 : slow ? (r.bon ? 5400 : r.zero ? 4000 : 4700) : memo ? 2800 : r && r.st !== 'ok' ? 3000 : 2500);
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
@@ -6398,6 +6401,9 @@ function mHead(title, sub, extra){
 /* cartão de votação da Adedonha (o mesmo no celular e no Telão): devolve o HTML e o que o resto da tela precisa */
 /* respostas iguais: tempos da divisão, em ms desde o veredito. A barra nasce embaixo do número (bar), se abre em partes
    iguais enquanto ele rola do valor cheio até o de cada um (cut, roll), e cada parte sobe até o seu dono (fly, land) */
+const AD_JN = 560;   // juntar: quanto dura a chegada dos rostos antes do carimbo
+/* a resposta que está no palco acabou de ser juntada, à mão, com uma que já saiu */
+function adJn(ci, id){ const j = G.jn, it = G.seq && G.seq[G.si]; return j && it && !it.recap && j.r === G.round && j.si === G.si && j.ci === ci && it.id === id && (j.gx.includes(id) || j.gy.includes(id)) && voteCanon(ci, id) ? j : null; }
 const AD_SP = {bar:1400, cut:1840, roll:480, fly:2620, land:520};
 /* o número que rola e a barra com uma parte por pessoa, na cor dela. É tudo CSS com atraso contado do veredito (resiste a
    redesenho); só o voo de cada parte é medido na hora, por adSplit */
@@ -6408,25 +6414,25 @@ function adDiv(grp, from, to, per, gap){
   return `<span class="adx-dvw" style="--dl:${String(from).length - String(to).length}"><span class="adx-rl"><span class="adx-rf" style="--k:${d}">${roll.map(v => `<span class="adx-rn">${v}</span>`).join('')}</span></span>pts</span><span class="adx-sb" style="--n:${n}">${grp.map((id, i) => { const c = col(i);
     return `<i class="adx-sg ${c === 0 ? 'a' : c === n - 1 ? 'z' : ''}" data-i="${i}" style="--c:${avCol(gCard(id))};--o:${c - (n - 1) / 2};--at:${Math.round(AD_SP.fly + i * gap)}ms"></i>`; }).join('')}</span>`;
 }
-function stVtCard(it, ci, res){
+function stVtCard(it, ci, res, jl){   // jl: a junção mostrada por cima do resumo (adJoinShow)
   const host = NET.role === 'host', N = G.final.length;
   const rows = res[ci] || [], r = rows.find(x => x.id === it.id) || {t:'', dup:[], near:[], st:'ok', bad:[], ok:[]};
   const ck = voteCanon(ci, it.id), k = ck || (it.id + '|' + ci), m = (G.marks || {})[k] || {ok:[], bad:[]};
   const memo = !ck && voteMemo(ci, it.id), excl = voteExcl(ci, it.id);
-  const grp = ck ? [it.id] : voteGroup(ci, it.id);
-  const done = !!(ck || memo || G.vtOver === G.si || (G.vdone || {})[k]), verdict = r.st === 'ok' ? 'ok' : 'no';
+  const jn = jl || adJn(ci, it.id), grp = ck && !jn ? [it.id] : voteGroup(ci, it.id);
+  const done = !!(ck || jn || memo || G.vtOver === G.si || (G.vdone || {})[k]), verdict = r.st === 'ok' ? 'ok' : 'no';
   // quem chegou (ou voltou) com o cartão já decidido vê o resultado assentado: selo no canto, palavra legível
   const rk = (G.gid || '') + G.round + '|' + k; (MV.undone || (MV.undone = {})); if (!done) MV.undone[rk] = 1;
   // há quanto tempo o anfitrião decidiu (relógio dele): quem volta no meio da animação a vê do ponto certo
-  const vt = (G.vdone || {})[k], hostNow = Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0), since = vt > 1 ? Math.max(0, hostNow - vt) : -1;
-  const settled = done && !ck && !memo && !MV.undone[rk] && (since < 0 || since > 4400);
-  const inCat = G.seq.filter(x => x.ci === ci && !x.recap && !voteCanon(x.ci, x.id)), pos = Math.max(1, inCat.indexOf(it) + 1);
+  const vt = jn ? jn.at : (G.vdone || {})[k], hostNow = Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0), since = vt > 1 ? Math.max(0, hostNow - vt) : -1;
+  const settled = done && !ck && !jn && !memo && !MV.undone[rk] && (since < 0 || since > 4400);
+  const inCat = (G.seq || []).filter(x => x.ci === ci && !x.recap && !voteCanon(x.ci, x.id)), pos = Math.max(1, inCat.indexOf(it) + 1);
   const sub = `letra ${G.letter} · ${G.reo ? 'votando de novo' : ck ? 'resposta igual' : `resposta ${pos}/${inCat.length}`} · categoria ${ci + 1}/${N}`;
   // carimbo e animação de pontos, conforme o resultado
   const kind = !done ? '' : verdict === 'no' ? 'no' : r.zero ? 'zero' : r.bon ? 'gold' : grp.length > 1 && G.cfg.rep < G.cfg.uniq ? 'split' : 'ok';
-  const stampT = {no:'Anulada', zero:'Já usada', gold:'Criativa!', split:'Vale!', ok: grp.length > 1 ? 'Vale para todos' : 'Vale!'}[kind];
-  const corner = kind === 'zero' || kind === 'gold' || kind === 'split' || settled, vk = `${G.gid || ''}|${G.round}|${(G.reK || {})[k] || 0}|${k}|${kind}`;
-  (MV.vAt || (MV.vAt = {})); if (kind && !MV.vAt[vk]) MV.vAt[vk] = performance.now() - (since > 0 ? Math.min(netLate(since), 9000) : 0);
+  const stampT = {no:'Anulada', zero:'Já usada', gold:'Criativa!', split: jn ? 'Juntou!' : 'Vale!', ok: grp.length > 1 ? 'Vale para todos' : 'Vale!'}[kind];
+  const corner = kind === 'zero' || kind === 'gold' || kind === 'split' || settled, vk = `${G.gid || ''}|${G.round}|${(G.reK || {})[k] || 0}|${k}${jn ? '+' + jn.at : ''}|${kind}`;
+  (MV.vAt || (MV.vAt = {})); if (kind && !MV.vAt[vk]) MV.vAt[vk] = performance.now() - (since > 0 ? Math.min(netLate(since), 9000) : 0) + (jn && kind === 'split' && !flxCalm() ? AD_JN : 0);
   const el = kind ? performance.now() - MV.vAt[vk] : 0, still = settled || el > (kind === 'gold' ? 5600 : 4400);
   const allSame = grp.length > 1 && grp.length === (G.porder || []).length;
   // valor "de face": o que aparece antes do veredito é o mesmo número de onde a animação do veredito parte
@@ -6437,9 +6443,9 @@ function stVtCard(it, ci, res){
   // muita gente: até 6 numa linha, depois duas linhas iguais (já separadas desde o começo, para a carta não crescer no veredito); o "+5" fica embaixo de cada avatar
   const per = grp.length <= 6 ? grp.length : Math.ceil(grp.length / 2), gap = Math.max(45, Math.min(170, 700 / grp.length));
   const head = grp.length > 1
-    ? `<div class="vtc-grp vtc-p"><span class="vtc-av ${pk === 'split' ? 'sp' : ''} ${pk === 'split' ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vtc-sa ${i % per === 0 ? 'adx-r1' : ''}" data-i="${i}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<span class="vtc-bg" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</span>` : ''}</span>` : avChip(id)).join('')}</span><span class="vtc-same">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
+    ? `<div class="vtc-grp vtc-p"><span class="vtc-av ${pk === 'split' ? 'sp' : ''} ${pk === 'split' ? 'spread' : ''}" style="--per:${per}">${grp.map((id, i) => pk === 'split' ? `<span class="vtc-sa ${i % per === 0 ? 'adx-r1' : ''}" data-i="${i}" data-who="${esc(id)}" data-at="${Math.round(AD_SP.fly + i * gap)}">${avChip(id)}${kind === 'split' ? `<span class="vtc-bg" style="--bd:${Math.round(AD_SP.fly + i * gap + AD_SP.land)}ms">+${ptsTo}</span>` : ''}</span>` : avChip(id)).join('')}</span><span class="vtc-same">${allSame ? 'Todo mundo escreveu igual' : `${grp.length} respostas iguais`}</span></div>`
     : `<div class="vtc-who vtc-p">${avChip(it.id)}<span>${esc(gName(it.id))}</span></div>`;
-  const line = ck ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
+  const line = ck && !jn ? `igual a ${esc(gName(ck.split('|')[0]))} · já ${verdict === 'ok' ? 'validada' : 'anulada'}`
     : grp.length > 1 ? `${grp.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}` : r.dup.length ? `igual a ${r.dup.map(id => esc(gName(id))).join(', ')}` : 'única';
   // bônus: a moeda (com o valor do bônus) sai do carimbo, cai no número e ele rola até o total
   const reel = Array.from({length: Math.max(1, ptsTo - ptsFrom + 1)}, (_, i) => `<span class="vtc-sn">${ptsFrom + i}</span>`).join('');
@@ -6451,7 +6457,7 @@ function stVtCard(it, ci, res){
     : `<div class="vtc-pts ${kind === 'zero' ? 'zp' : ''} ${pk === 'zero' ? 'pz' : pk !== 'ok' ? 'pb' : ''}"><span class="vtc-cnt ${kind === 'zero' ? 'down' : kind === 'no' && ptsFrom ? 'down no' : ''}" data-from="${ptsFrom}" data-to="${ptsTo}" data-el="${Math.round(el)}" data-gap="${gap}">${!kind ? face : still ? ptsTo : ptsFrom}</span>pts</div>${grp.length > 1 && kind !== 'no' ? `<div class="vtc-pc vtc-p">${pk === 'split' ? 'para dividir' : 'para cada um'}</div>` : ''}`;
   const coin = kind === 'gold' ? `<i class="vtc-emit"></i><span class="vtc-coin"><span class="vtc-spin"><span class="vtc-face">${r.bon}</span></span></span>` : '';
   const sparks = kind === 'gold' ? '<i class="vtc-sweep"></i>' : '';
-  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + grp.length + '|' + (r.t || ''))}" data-pts="${ptsTo}" class="vtc-card ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 2 ? 'vtc-tall' : ''} ${pk === 'split' && grp.length > 6 ? 'v2' : ''} ${kind ? 'vtc-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:-${Math.round(el)}ms">${sparks}
+  const card = `<div data-vk="${esc(vk)}" data-sig="${esc(vk + '|' + done + '|' + grp.length + '|' + (r.t || ''))}" data-pts="${ptsTo}" class="vtc-card ${settled ? 'settled' : ''} ${!stopFx.hidden ? 'late' : ''} ${grp.length > 2 ? 'vtc-tall' : ''} ${pk === 'split' && grp.length > 6 ? 'v2' : ''} ${kind ? 'vtc-' + kind : ''} ${kind && !still ? 'live' : ''} ${kind && still ? 'still' : ''}" style="--el:${Math.round(-el)}ms">${sparks}
           <div class="vtc-in">${head}
             <div class="vtc-ans vtc-p" style="--vl:${Math.max(1, r.t.length)}">${esc(r.t)}</div>
             <div class="vtc-dup vtc-p">${line}</div>
@@ -6459,9 +6465,9 @@ function stVtCard(it, ci, res){
             ${kind === 'zero' && r.prev ? `<div class="vtc-mem vtc-p">${svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', 2.2, 'vtc-mi')}${it.id === myId() ? 'Você usou' : esc(gName(it.id)) + ' usou'} ${prevLabel(r.prev)}</div>` : ''}
             ${pk === 'split' && grp.length > 6 ? `<div class="adx-dl vtc-p">${pts}</div>` : pts}
           </div>
-          ${coin}${kind ? `<i class="vtc-dust ${kind}"></i><div class="vtc-st ${kind} ${corner ? 'vtc-corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''}"><span class="vtc-sb">${stampT}</span></div>` : ''}
+          ${coin}${kind ? `<i class="vtc-dust ${kind}"></i><div class="vtc-st ${kind} ${corner ? 'vtc-corner' : ''} ${grp.length > 1 && kind === 'ok' ? 'small' : ''} ${jn ? 'adx-js' : ''}"><span class="vtc-sb">${stampT}</span></div>` : ''}
         </div>`;
-  return {rows, r, ck, k, m, memo, excl, grp, done, sub, verdict, kind, vk, card};
+  return {rows, r, ck, k, m, memo, excl, grp, done, sub, verdict, kind, vk, card, jn};
 }
 // a rodada escrita, com o código da partida: nova partida volta à rodada 1 e não pode herdar respostas da anterior
 const stAnsK = () => [NET.code || '', G.gid || '', G.round, G.letter].join('|');
@@ -6645,7 +6651,7 @@ function stopHTML(){
           <div class="adx-cd">${card}</div>
           <div class="adx-tl ${free ? 'off' : ''}" data-r="vb">${timer}<span class="adx-bar"><i class="adx-by" style="width:${(nOk / tot * 100).toFixed(1)}%"></i><i class="adx-bn" style="width:${(nNo / tot * 100).toFixed(1)}%"></i></span>
             <span class="adx-tx">${nv === voters.length ? 'Todos votaram' : `${nv} de ${voters.length} votaram`}${away.length ? ` <em class="adx-aw">esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · a seta segue sem' : ''}</em>` : ''}</span></div></div>
-        ${adList(ci, rows, done ? [] : r.near || [], it.id)}</div>
+        ${adList(ci, rows, done ? [] : r.near || [], it.id, V.jn)}</div>
         <div class="mf adx-f" data-r="mf">${foot}</div>`;
     }
     const rows = res[G.ci] || [], ci = G.ci, cat = G.final[ci], ban = corrBan(ci); corrSeen();
@@ -6688,12 +6694,12 @@ function adQueue(ci, grp, m){
 }
 /* "Já saíram": as respostas decididas desta categoria, a mais nova em cima */
 // near: respostas parecidas com a que está em votação; só o anfitrião vê o atalho de juntar, na linha da resposta parecida
-function adList(ci, rows, near, cur){
+function adList(ci, rows, near, cur, jn){
   const L = reoOut(ci).filter(x => !voteCanon(ci, x.id)).reverse(), host = NET.role === 'host';
   const tot = G.seq.filter(x => x.ci === ci && !x.recap && !voteCanon(ci, x.id)).length;
   return `<div class="adx-lh" data-r="lh"><span class="adx-lt">Já saíram</span><span class="adx-ln">${L.length} de ${tot}</span></div>
     <div class="adx-ls" data-r="ls">${L.length ? L.map(x => { const r = rows.find(o => o.id === x.id) || {t:'', pts:0, st:'x'}, g = r.st === 'ok' ? voteGroup(ci, x.id) : [x.id, ...voteGroup(ci, x.id).filter(o => o !== x.id)], lost = r.st !== 'ok' || !r.pts;
-      return `<div class="adx-it ${r.st !== 'ok' ? 'no' : ''}" data-ai="${esc(x.id)}" ${host ? `data-pgt="${ci}:${esc(x.id)}"` : ''}>${adAv(g)}<span class="adx-ix"><small class="adx-iw">${g.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}</small><b class="adx-ia">${esc(r.t)}</b></span>${host && g.some(id => near.includes(id)) ? `<button class="adx-nr press" data-link="${pairKey(ci, cur, g.find(id => near.includes(id)))}" data-eq="1" aria-label="Juntar com “${esc(r.t)}”">${ico('join', 2.4)}Juntar</button>` : ''}<b class="adx-ip ${lost ? 'z' : ''}">${r.st !== 'ok' ? 'não vale' : r.zero && !r.pts ? 'já usada' : g.length > 1 ? `${r.pts} cada` : r.pts}</b></div>`; }).join('') : '<div class="adx-no">As respostas decididas ficam aqui.</div>'}</div>`;
+      return `<div class="adx-it ${r.st !== 'ok' ? 'no' : ''}" data-ai="${esc(x.id)}" ${host ? `data-pgt="${ci}:${esc(x.id)}"` : ''}>${adAv(g)}<span class="adx-ix"><small class="adx-iw">${g.map(id => id === myId() ? 'você' : esc(gName(id))).join(', ')}</small><b class="adx-ia">${esc(r.t)}</b></span>${host && g.some(id => near.includes(id)) ? `<button class="adx-nr press" data-link="${pairKey(ci, cur, g.find(id => near.includes(id)))}" data-eq="1" aria-label="Juntar com “${esc(r.t)}”">${ico('join', 2.4)}Juntar</button>` : ''}<b class="adx-ip ${lost ? 'z' : ''}">${jn && !lost && jn.gy.length === 1 && jn.gy.includes(x.id) && r.pts < G.cfg.uniq ? `<span class="adx-jf">${G.cfg.uniq}</span><span class="adx-jt">${r.pts} cada</span>` : r.st !== 'ok' ? 'não vale' : r.zero && !r.pts ? 'já usada' : g.length > 1 ? `${r.pts} cada` : r.pts}</b></div>`; }).join('') : '<div class="adx-no">As respostas decididas ficam aqui.</div>'}</div>`;
 }
 /* selo de voto no canto do botão, igual em todos os jogos: quantos votaram assim e, se o voto é seu, o visto. O contorno
    vazado do botão (.on) diz o mesmo de longe. A cor vem do botão (--v) */
@@ -6780,12 +6786,55 @@ function adVerdict(card, tv){
    parte até o selo do seu dono. Nada cai nem fica vermelho: isso é só de quem perde (adLose) */
 function adSplit(card, box, K, tv, el, at, who){
   if (!card.querySelector('.adx-sb')) return;
+  if (el < 0) adJoinIn(card, K, tv);
   at(AD_SP.bar, () => adS.coin(0)); at(AD_SP.cut, adS.open);
   card.querySelectorAll('.vtc-sa').forEach((v, i) => at(+v.dataset.at, () => {
     const e = card.querySelector(`.adx-sg[data-i="${i}"]`), av = v.querySelector('.mav'), bd = v.querySelector('.vtc-bg'); if (!e || !av || !bd) return;
     const a = adC(e), b = adC(bd), x = new DOMMatrix(getComputedStyle(e).transform).e, dx = (b.x - a.x) / K, dy = (b.y - a.y) / K, k = Math.min(1, 22 / e.offsetWidth), T = (x, y, s) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scaleX(${s})`;
     e.animate([{opacity:1, transform:T(x, 0, 1)}, {opacity:1, transform:T(x + dx, dy, k), offset:.9}, {opacity:0, transform:T(x + dx, dy, k)}], {duration:AD_SP.land, easing:'cubic-bezier(.5,0,.2,1)', fill:'both'}).onfinish = () => { adS.coin(i % 7);
       [av, tv ? null : who()[i]].forEach(q => q && q.isConnected && q.animate([{transform:'scale(1)'}, {transform:'scale(1.14)', offset:.4}, {transform:'scale(1)'}], {duration:420, easing:'ease-out'})); }; }));
+}
+/* juntou: os rostos saem das linhas onde estavam e se encontram na carta (até o fim de AD_JN) */
+const adRowAv = (id, tv) => { const c = CSS.escape(id), L = tv ? [`.tvst-h[data-k="${c}"] .tv-av`, `.tvst-rc[data-k="${c}"] .tv-av`] : [`.adx-it[data-ai="${c}"] .mav`, `.cfr-it[data-ac="${c}|${G.jn.ci}"] .mav`]; return (tv ? $('#tvMain') : modeEl).querySelector(L.join()); };
+function adJoinIn(card, K, tv){
+  const it = G.seq && G.seq[G.si], cur = it && !it.recap ? it.id : '', j = G.jn; if (!j) return; adS.deal();
+  card.querySelectorAll('.vtc-sa').forEach((v, i) => { const id = v.dataset.who, av = v.querySelector('.mav'); if (id === cur || !av) return;
+    // quem já dividia sai da mesma linha: a do primeiro do grupo
+    const from = adRowAv(id, tv) || j.gy.map(o => adRowAv(o, tv)).find(Boolean); if (!from) return;
+    const b = adC(av), a = adC(from), g = adAdd('adx-jv', avChip(id)), m = g.firstElementChild, z = b.w / 40, T = AD_JN - 60, sv = m.querySelector('svg'); m.classList.add('adx-jm'); if (sv) sv.style.cssText = 'width:58%;height:58%';
+    av.animate([{opacity:0}, {opacity:0}], {duration:T});
+    g.animate([{transform:adT(a.x, a.y, a.w / 40), easing:'cubic-bezier(.4,0,.5,1)'}, {transform:adT(a.x + (b.x - a.x) * .55, Math.min(a.y, b.y) + (Math.max(a.y, b.y) - Math.min(a.y, b.y)) * .3, z * 1.25), offset:.55, easing:'cubic-bezier(.3,.1,.3,1)'}, {transform:adT(b.x, b.y, z)}], {duration:T, fill:'both'}).onfinish = () => { g.remove(); if (av.isConnected){ adS.coin(i % 7); av.animate([{transform:'scale(1.22)'}, {transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.6,.4,1)'}); } }; });
+}
+/* juntou no resumo ou na lista da categoria, onde não há carta: ela aparece por cima, reparte os pontos e some. Um toque pula.
+   A camada cobre só a lista (o rodapé e o Desfazer continuam à mão) e se fecha sozinha se a tela mudar */
+const ADJ = {seen:'', el:null, iv:0};
+function adJoinEnd(fast){
+  const o = ADJ.el; if (!o) return; ADJ.el = null; clearInterval(ADJ.iv); o.style.pointerEvents = 'none'; if (o._w){ const w = o._w; w.reverse(); w.onfinish = () => w.cancel(); }
+  if (!flxCalm() && !fast) o.querySelectorAll('.vtc-sa').forEach(v => { const to = adRowAv0(v.dataset.who, o._tv), bd = v.querySelector('.vtc-bg'); if (!to || !bd) return; const a = adC(bd), b = adC(to), r = to.getBoundingClientRect(), z = o.getBoundingClientRect(); if (r.top < z.top - 4 || r.bottom > z.bottom + 4) return;
+    bd.style.visibility = 'hidden'; const p = adAdd('adx-pip', bd.textContent); p.style.fontSize = 13 * o._K + 'px'; p.animate([{transform:adT(a.x, a.y), easing:'cubic-bezier(.45,0,.4,1)'}, {transform:adT(b.x, b.y - 4), offset:.8}, {opacity:0, transform:adT(b.x, b.y - 10, .8)}], {duration:620, fill:'both'}).onfinish = () => p.remove(); });
+  if (!fast) o.lastElementChild.animate([{transform:'none'}, {transform:'scale(.9)'}], {duration:240, easing:'ease-in', fill:'forwards'});
+  o.animate([{opacity:1}, {opacity:0}], {duration: fast ? 160 : 240, easing:'ease-in', fill:'forwards'}).onfinish = () => o.remove();
+}
+const adRowAv0 = (id, tv) => G && G.jn ? adRowAv(id, tv) : null;
+// devolve quanto falta (ms) para a cena acabar, ou 0 se não há cena
+function adJoinShow(root, tv){
+  const j = G.jn, it = G.seq && G.seq[G.si], key = j ? `${G.gid}|${j.r}|${j.at}|${tv}` : '', age = j ? hostNow() - j.at : 0;
+  if (ADJ.el && ADJ.el._k !== key) adJoinEnd(true); if (!j || ADJ.seen === key || G.phase !== 'review' || G.round !== j.r || it && !it.recap || (it ? it.ci : G.ci) !== j.ci) return 0; ADJ.seen = key;
+  if (flxCalm() || age > 2500) return 0;
+  const V = stVtCard({ci: j.ci, id: j.id}, j.ci, stopScores().res, j), area = tv ? $('#tvMain') : root.querySelector('.mb'); if (V.kind !== 'split' || V.r.ov != null || !area) return 0;
+  const a = area.getBoundingClientRect(), o = document.createElement('div'), mine = () => { const x = G && G.mode === 'stop' && G.phase === 'review' && (G.seq ? G.seq[G.si] : {ci: G.ci, recap: 1}); return !!x && !!x.recap && x.ci === j.ci && (tv || modeOpen() && !win); }; if (!mine()) return 0;
+  o.className = 'adx-jl' + (tv ? ' adx-jtv' : ''); o._k = key; o._tv = tv; o.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;padding-bottom:${!tv && NET.role === 'host' ? 60 : 0}px`;   // embaixo fica o Desfazer do anfitrião
+  const k = tv ? Math.max(.3, Math.min(a.height * .8 / TV_STH, a.width * .7 / TV_STW)) : 1; o._K = k;
+  o.innerHTML = `${tv ? '' : '<i class="adx-jd"></i>'}${tv ? `<div class="adx-jb" style="--tvk:${k.toFixed(3)};width:${TV_STW * k}px;height:${TV_STH * k}px"><div class="tvst-pal">${V.card}</div></div>` : `<div class="adx-jb adx-jp"><div class="adx-st"><div class="adx-cd">${V.card}</div></div></div>`}`;
+  document.body.appendChild(o); ADJ.el = o; const card = o.querySelector('.vtc-card');
+  // mede tudo parado e só depois entra: os rostos pousam no lugar certo
+  vfxRun(o); adVerdict(card, tv);
+  if (tv){ const w = root.closest('.tv-scw') || root; o._w = w.animate([{opacity:1}, {opacity:.1}], {duration:260, fill:'forwards'}); } else o.firstElementChild.animate([{opacity:0}, {opacity:1}], {duration:260});
+  o.lastElementChild.animate([{opacity:0, transform:'translateY(26px) scale(.86)'}, {opacity:1, transform:'none'}], {duration:380, easing:'cubic-bezier(.2,1.3,.4,1)'});
+  o.addEventListener('click', () => adJoinEnd(true));
+  const T = AD_JN + AD_SP.fly + AD_SP.land + (V.grp.length - 1) * Math.max(45, Math.min(170, 700 / V.grp.length)) + 750, t0 = performance.now();
+  clearInterval(ADJ.iv); ADJ.iv = setInterval(() => { if (!mine()) adJoinEnd(true); else if (performance.now() - t0 > T) adJoinEnd(); }, 90);
+  return T;
 }
 // a contagem que desce leva no máximo ~1,1 s, mesmo com resposta valendo 50
 const adStep = n => Math.min(110, 1100 / Math.max(1, n));
@@ -6814,13 +6863,14 @@ function adAfter(){
   const s = ADX.snap, was = ADX.at; ADX.snap = null; ADX.at = G.phase + '|' + G.round + '|' + (G.seq ? 's' : G.ci) + '|' + ((G.seq && G.seq[G.si] || {}).ci);
   if (G.phase !== 'review' && G.phase !== 'summary'){ ADX.card = ''; return; }
   if (flxCalm()) return;
-  const same = s && s.key === ADX.at && was === ADX.at, it = G.phase === 'review' && G.seq && G.seq[G.si], card = modeEl.querySelector('.adx-st .vtc-card');
+  const jT = adJoinShow(modeEl, false), same = s && s.key === ADX.at && was === ADX.at, it = G.phase === 'review' && G.seq && G.seq[G.si], card = modeEl.querySelector('.adx-st .vtc-card');
   // linhas que mudaram de lugar deslizam; pontos que mudaram na conferência ou no placar caem ou saltam
   const slide = (e, dy) => e.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:400, easing:'cubic-bezier(.3,.9,.3,1)'});
   if (same) modeEl.querySelectorAll('[data-ai],[data-ac],.stab .srow[data-pv]').forEach(e => { const o = s.rows.get(e.dataset.ai || e.dataset.ac || e.dataset.pv); if (!o) return; const dy = o.y - e.getBoundingClientRect().top; const mv = Math.abs(dy) > 2 && Math.abs(dy) < 900; if (mv) slide(e, dy);
     const d = +e.dataset.ap - +o.p; if (!d || e.dataset.ap == null || o.p == null) return;
+    if (jT){ const q = e.querySelector('.cfr-p'); if (q) q.animate([{opacity:0}, {opacity:0}], {duration: jT + 300}); }   // o número novo só aparece quando a divisão termina
     setTimeout(() => { if (!e.isConnected) return; const n = e.querySelector('.cfr-p,.st'), av = e.querySelector('.mav'); // ficou igual a outra: divide os pontos, não perde
-      if (d < 0 && e.querySelector('.cfr-r')) n.animate([{transform:'none'}, {transform:'scale(1.3)', offset:.4}, {transform:'none'}], {duration:380, easing:'ease-out'}); else if (d < 0) adLose(n, -d, .8, [av]); else { adPip(adC(n), `+${d}`, 1); adS.coin(0); n.animate([{transform:'none'}, {transform:'scale(1.35)', offset:.4}, {transform:'none'}], {duration:380, easing:'ease-out'}); } }, mv ? 380 : 0); });
+      if (d < 0 && e.querySelector('.cfr-r')) n.animate([{transform:'none'}, {transform:'scale(1.3)', offset:.4}, {transform:'none'}], {duration:380, easing:'ease-out'}); else if (d < 0) adLose(n, -d, .8, [av]); else { adPip(adC(n), `+${d}`, 1); adS.coin(0); n.animate([{transform:'none'}, {transform:'scale(1.35)', offset:.4}, {transform:'none'}], {duration:380, easing:'ease-out'}); } }, jT ? jT + 420 : mv ? 380 : 0); });
   if (it && !it.recap && card){
     const key = `${G.gid}|${G.round}|${G.si}|${(G.reK || {})[it.id + '|' + it.ci] || 0}`, next = ADX.card !== key; ADX.card = key;
     if (next){ let d = stopFx.hidden ? 0 : 340; const f = s && s.fly;
@@ -7784,7 +7834,7 @@ function pgCtx(){
     const at = k => { const [, ci, id] = k.split(':'); return {ci: +ci, id, t: String((G.ans[id] || {})[ci] || '').trim(), g: voteGroup(+ci, id)}; };
     return {key:`stop${G.gid}|${G.round}|${G.seq ? G.si : G.ci}`, sig: () => JSON.stringify([G.round, G.links || {}, Object.keys(G.vdone || {}).length]),
       // os votos que saíram por causa da junção voltam; os que chegaram depois ficam
-      snap: () => JSON.stringify([G.links || {}, G.marks || {}, G.si]), back: s => { const [l, m, si] = JSON.parse(s), w = G.seq && !G.reo && G.seq[si]; G.links = l;
+      snap: () => JSON.stringify([G.links || {}, G.marks || {}, G.si]), back: s => { const [l, m, si] = JSON.parse(s), w = G.seq && !G.reo && G.seq[si]; G.links = l; G.jn = null;
         // juntada durante a votação: se a fila já andou, volta para a resposta que ainda não foi votada
         if (w && !w.recap && si !== G.si && !(G.vdone || {})[w.id + '|' + w.ci] && !voteCanon(w.ci, w.id) && !voteMemo(w.ci, w.id)){ hostClear(voteAdvT); voteAdvT = 0; voteAdvSi = -1; G.si = si; }
         for (const k in m){ const x = G.marks[k] || (G.marks[k] = {bad:[], ok:[], ov:null}), has = id => x.bad.includes(id) || (x.ok || []).includes(id); (m[k].bad || []).forEach(id => has(id) || x.bad.push(id)); (m[k].ok || []).forEach(id => has(id) || (x.ok || (x.ok = [])).push(id)); }
@@ -7842,6 +7892,10 @@ function pgBar(c){
 function pgMsg(c){
   const u = PG.un, old = document.getElementById('pgMsg'), f = pgFoot(), ok = u && c && f && !PG.pick && c.sig() === u.sig && performance.now() < u.end;
   if (!ok){ if (u && (!c || c.sig() !== u.sig || performance.now() >= u.end)) PG.un = null; if (old) old.hidden = true; return; }
+  // celular baixo: o aviso ficaria em cima dos pontos sendo divididos; ele espera a cena acabar, sem perder tempo de Desfazer
+  const it = G.mode === 'stop' && G.phase === 'review' && G.seq && G.seq[G.si], cd = it && adJn(it.ci, it.id) && modeEl.querySelector('.adx-cd .vtc-split.live');
+  if (cd && !u.hold && cd.getBoundingClientRect().bottom > f.getBoundingClientRect().top - 66){ u.hold = performance.now() + 4100; u.end += 4100; clearTimeout(PG.unT); PG.unT = setTimeout(pgPaint, u.end - performance.now() + 50); setTimeout(pgPaint, 4120); }
+  if (cd && u.hold > performance.now()){ if (old) old.hidden = true; return; }
   const b = pgEl('pgMsg', 'pg-msg'), r = f.getBoundingClientRect(), was = b.hidden || b._u !== u;
   b.style.left = r.left + 'px'; b.style.width = r.width + 'px'; b.style.bottom = Math.max(0, innerHeight - r.top) + 'px';
   if (b._u !== u){ b._u = u; b.innerHTML = `<div class="pg-mb"><span class="pg-mt">${esc(u.msg)}</span><button class="nbtn press pg-bt" data-pgx="undo">Desfazer</button><i class="pg-tb"></i></div>`; b.querySelector('.pg-tb').animate([{transform:'scaleX(1)'}, {transform:'scaleX(0)'}], {duration: u.end - performance.now(), fill:'forwards'}); }
@@ -9475,7 +9529,7 @@ function tvStopList(ci, title){
   const rows = stopScores().res[ci] || [];
   return {k:'rv' + G.round + '-' + ci + (title ? 'r' : ''), t: esc(G.final[ci]), s:`${title || 'correção'} · categoria ${ci + 1} de ${G.final.length} · letra ${G.letter}`, cls:'tvst-scrv', h:`
     <div class="tvst-rcs" data-k="g" data-list style="--n:${rows.length}">${rows.map((r, i) => { const [k, l] = tvChip(r);
-      return `<div class="tvst-rc ${k}" data-k="${esc(r.id)}" style="--i:${i};--c:${tvAcc(r.id)}"><div class="tvst-rcw">${tvAv(r.id)}<span>${tvNm(r.id)}</span></div><span class="tvst-rct">${r.t ? esc(r.t) : '—'}</span><div class="tvst-rcf"><i class="tvst-rck">${l}</i><span class="tvst-rcp" data-flash>${r.pts}</span></div></div>`; }).join('')}</div>`};
+      return `<div class="tvst-rc ${k}" data-k="${esc(r.id)}" style="--i:${i};--c:${tvAcc(r.id)}"><div class="tvst-rcw">${tvAv(r.id)}<span>${tvNm(r.id)}</span></div><span class="tvst-rct">${r.t ? esc(r.t) : '—'}</span><div class="tvst-rcf"><i class="tvst-rck">${l}</i><span class="tvst-rcp" data-flash>${r.pts}</span></div></div>`; }).join('')}</div>`, post: cur => adJoinShow(cur, true)};
 }
 const TV_STW = 560, TV_STH = 470;
 function tvStopReview(){
@@ -15484,7 +15538,7 @@ function devHTML(){
    Durante a montagem os bots não jogam (labBusy); depois, nas votações, eles esperam e seguem o voto da pessoa (labLead).
    Cena nova: entra em LAB_SC, no ramo dela em labRun e pronto: aparece nos Ajustes, no painel e no teste (tests/lab.js). */
 const LAB_SC = {
-  stop: [['letter', 'Sortear letra'], ['adstop', 'STOP!'], ['advote', 'Votação'], ['adok', 'Vale'], ['adno', 'Não vale'], ['adsame', 'Respostas iguais'], ['adbon', 'Bônus'], ['adzero', 'Já usada'], ['adsum', 'Placar da rodada'], ['stopend', 'Fim da partida']],
+  stop: [['letter', 'Sortear letra'], ['adstop', 'STOP!'], ['advote', 'Votação'], ['adok', 'Vale'], ['adno', 'Não vale'], ['adsame', 'Respostas iguais'], ['adjoin', 'Juntar na votação'], ['adjrec', 'Juntar no resumo'], ['adbon', 'Bônus'], ['adzero', 'Já usada'], ['adsum', 'Placar da rodada'], ['stopend', 'Fim da partida']],
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim da partida']],
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
@@ -15583,6 +15637,9 @@ async function adLab(what, W){
   if (what === 'adsame') P.slice(0, n).forEach(id => { G.ans[id][0] = 'Banana'; });
   if (what === 'adbon' || what === 'adzero'){ const w = what === 'adbon' ? 'Bolinho' : 'Banana'; G.round = 2; G.cfg.rule = what === 'adbon' ? 'bonus' : 'zero'; G.book.u[nome] = {[catK(0)]: [{k: normT(w), t: w, r:1, g:1}]}; }
   G.phase = 'review'; G.seq = voteSeq();
+  if (what === 'adjoin' || what === 'adjrec'){   // o anfitrião junta a segunda resposta com a primeira, já votada
+    const [a, b] = G.seq, re = what === 'adjrec'; G.ans[b.id][0] = 'Banana prata'; G.vdone[a.id + '|0'] = 1; G.si = re ? G.seq.findIndex(x => x.recap) : 1; gPush(); labUp(); await W(1500);
+    act({t:'link', k: pairKey(0, a.id, b.id), eq:true, x: b.id}); await W(re ? 5200 : 5600); return; }
   if (what === 'adsum'){   // placar: quem estava embaixo sobe; há resposta igual, em branco e anulada
     G.round = 2; P.forEach((id, i) => { G.totals[id] = [12, 18, 25, 30][i % 4]; if (i % 4 === 3){ G.ans[id][0] = ''; G.ans[id][1] = LAB_W[1][2]; } });
     G.seq = voteSeq(); G.marks[P[P.length > 2 ? 2 : 1] + '|2'] = {bad:[nome], ok:[], ov:null}; G.si = G.seq.length - 1; gPush(); await W(300); labUp(); act({t:'si', d:1}); return; }
