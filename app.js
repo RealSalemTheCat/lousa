@@ -8104,7 +8104,8 @@ function hostMsg(pe, m){
       return;
     }
     pe.card = m.p;
-    if (first && NET.phase === 'writing' && (TM.run || revTogether() && NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
+    if (imOn()) ;   // o Impostor cuida de quem chega no meio (imJoin); o aviso abaixo é da lousa
+    else if (first && NET.phase === 'writing' && (TM.run || revTogether() && NET.roster.some(r => r.ready)) || first && NET.phase === 'revealed'){ pe.spect = true; pe.send({k:'spect'}); }
     if (first && !pe.card0){
       pe.st = pe.st || 'idle'; pe.ready = !!pe.ready; balloon(pe.card, 'join'); sfx('show');
       if ((nz(S.g.balF, 2)) === 0 || presenting) toast(`${pe.card.name || 'Jogador'} entrou na sala`);
@@ -10288,7 +10289,7 @@ let forceUncover = false, forceCover = false;
 // mede a diferença de relógio com várias idas e voltas e fica com a mais rápida (a mais precisa)
 function clockSample(m){
   const now = Date.now(), rtt = now - m.t; if (rtt < 0 || rtt > 5000) return;
-  if (!NET.offOk || rtt <= NET.rtt * 1.3 || now - NET.offAt > 60000){ NET.off = m.h + rtt / 2 - now; NET.rtt = rtt; NET.offOk = true; NET.offAt = now; }
+  if (!NET.offOk || rtt <= NET.rtt * 1.3 || now - NET.offAt > 60000){ const was = NET.off || 0; NET.off = m.h + rtt / 2 - now; NET.rtt = rtt; NET.offOk = true; NET.offAt = now; if (Math.abs(NET.off - was) > 400) imClock(); }
 }
 function clockSync(){
   if (NET.role !== 'guest') return;
@@ -14112,11 +14113,12 @@ const IM_LIVE = /^(intro|card|clue|decide|vote|reveal|last|score)$/;
 const imOn = () => !!(G && G.mode === 'impostor'), imStaged = () => imOn() && IM_LIVE.test(G.phase);
 const imK = n => G.cfg.imps ? Math.min(G.cfg.imps, Math.max(1, Math.floor((n - 1) / 2))) : n <= 8 ? 1 : n <= 12 ? 2 : 3;
 const imMaxR = n => G.cfg.maxr || (n <= 5 ? 3 : 2);
+const imMr = () => G.mr || imMaxR(G.pl.length);   // vale o da mesa que recebeu as cartas: quem entra no meio não muda o limite
 const imNeed = () => { const n = imHere().length; return (n >> 1) + 1; };
 const imHere = () => (G.pl || []).filter(gOnline);
 const imNames = l => { const n = l.map(gName), z = n.pop(); return n.length ? n.join(', ') + ' e ' + z : z || ''; };
 const imCats = () => SS_CATS.map((c, i) => [c[0], c[1], i]).filter(c => c[0] !== 'expressoes');   // expressão entrega demais: fica fora do banco do jogo
-let IMD = null, IMR = null; const IMH = {k:'', t:0, tup:0, gone:0};
+let IMD = null, IMR = null; const IMH = {k:'', t:0, tup:0, gone:0, jd:0};
 function imKeep(){ if (NET.role === 'host' && IMD) try{ localStorage.setItem('lousa.imd', JSON.stringify(IMD)); }catch(_){} }
 function imLoad(){ if (IMD && G && IMD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.imd') || 'null'); if (d && G && d.gid === G.gid) IMD = d; }catch(_){} }
 /* o papel de cada um: w = palavra (vazia para o impostor), i = é impostor, m = os outros impostores (se a regra deixa saber) */
@@ -14148,9 +14150,10 @@ function imWord(){
 function imGo(ph, o){ Object.assign(G, {phase: ph, at: Date.now(), til: 0}, o); gPush(); }
 /* sw: 1 = troca pedida, 2 = o impostor saiu da sala */
 function imDeal(sw){
+  imSit(imLate());
   const on = imHere(), n = on.length, x = imWord(), imps = ssShuffle(on).slice(0, imK(n)); if (TM.run || TM.paused) stopTimer();
   IMD = {gid: G.gid, d: (G.spin || 0) + 1, w: x.w, c: (SS_CATS[x.c] || ['', ''])[1], imps, rq:[], votes:{}};
-  Object.assign(G, {spin: IMD.d, cat: G.cfg.cat ? IMD.c : '', nimp: imps.length, seen:[], rq:0, sw: sw || 0, step:0, ci:0, ri:0, rp:'', dec:{}, dw:null, dby:0, voted:[], tie:[], rv:null, imps:null, word:'', gs:'', tup:0, vat:0, jd:'', gain:null, why:null});
+  Object.assign(G, {spin: IMD.d, mr: imMaxR(G.pl.length), cat: G.cfg.cat ? IMD.c : '', nimp: imps.length, seen:[], rq:0, sw: sw || 0, step:0, ci:0, ri:0, rp:'', dec:{}, dw:null, dby:0, voted:[], tie:[], rv:null, imps:null, word:'', gs:'', tup:0, vat:0, jd:'', gain:null, why:null});
   imKeep(); imTell(); imGo('card');
 }
 function imRound(){
@@ -14206,6 +14209,7 @@ function imArm(){
   if (NET.role !== 'host' || !imOn()){ hostClear(IMH.t); IMH.t = 0; IMH.k = ''; return; }
   const k = [G.gid, G.phase, G.round, G.spin, G.step, G.ci, G.ri, G.til].join('|'); if (k === IMH.k) return; IMH.k = k; hostClear(IMH.t); IMH.t = 0;
   if (G.til) IMH.t = hostLater(() => { IMH.t = 0; IMH.k = ''; imNext(); }, Math.max(40, G.til - Date.now()));
+  imCheck();   // fase ou vez nova pode começar com alguém já fora da sala, ou com alguém de volta esperando para entrar
 }
 function imNext(){
   if (NET.role !== 'host' || !imOn()) return; const p = G.phase; imLoad(); if (!IMD && p !== 'intro' && p !== 'score' && p !== 'end'){ imDeal(1); return; }
@@ -14217,7 +14221,7 @@ function imNext(){
   else if (p === 'reveal'){ const rv = G.rv; if (rv.again) imVote(1, rv.top); else if (rv.hit && G.cfg.last !== 'no') imLast(); else imScore(); }
   else if (p === 'last' && !G.rp) imMark(imSame(G.gs, IMD.w));
 }
-function imAfterClues(){ if (G.step >= imMaxR(G.pl.length)) imVote(0); else if (G.cfg.dec === 'fixed') imGo('clue', {step: G.step + 1, ci:0}); else imGo('decide', {dec:{}, dw:null, dby:0}); }
+function imAfterClues(){ if (G.step >= imMr()) imVote(0); else if (G.cfg.dec === 'fixed') imGo('clue', {step: G.step + 1, ci:0}); else imGo('decide', {dec:{}, dw:null, dby:0}); }
 function imVote(ri, tie){ IMD.votes = {}; imKeep(); if (G.cfg.vtime) startTimer(G.cfg.vtime * 1000); imGo('vote', {ri, tie: tie || [], voted:[], rv:null, tup:0}); }
 function imLast(){ if (G.cfg.ltime) startTimer(G.cfg.ltime * 1000); imGo('last', {rp:'', gs:'', tup:0, vat:0, jd: imJudge()}); }
 /* o tempo acabou (em todos os aparelhos; só o anfitrião muda a fase, com o FIM já cobrindo a tela) */
@@ -14226,11 +14230,19 @@ function imTimeUp(){
   hostLater(() => { if (!imOn() || k !== G.phase + G.spin + G.ri) return;
     if (G.phase === 'vote') imTally(cov ? 1000 : 200); else if (!G.rp){ if (G.cfg.last === 'type' && !G.gs) imMark(false, cov ? 1300 : 400); else { G.tup = 1; gPush(); } } }, cov ? 650 : 900);
 }
-/* falta alguém? Chamado a cada ação e quando alguém entra ou sai */
+/* quem chega ou volta com a rodada andando entra nela na hora, como inocente e no fim da fila. Da votação em diante, espera a próxima */
+const imLate = () => gPlayers().map(r => r.id).filter(id => !G.pl.includes(id));
+function imSit(ids){ G.pl = [...G.pl, ...ids]; G.order = [...G.order, ...ids]; ids.forEach(id => { if (!(id in G.totals)) G.totals[id] = 0; }); }
+function imJoin(){
+  if (!IMD || IMD.gid !== G.gid || IMD.d !== G.spin || G.til || !(G.phase === 'card' || G.phase === 'clue' || G.phase === 'decide' && G.dw == null)) return;
+  const L = imLate(); if (!L.length) return; imSit(L); L.forEach(imTell); gPush();
+}
+/* falta alguém? Chamado a cada ação, a cada fase ou vez nova e quando alguém entra ou sai */
 function imCheck(){
-  if (NET.role !== 'host' || !imStaged()) return; imLoad(); const on = imHere(), now = Date.now(); let ch = false; const til = ms => { if (!G.til){ G.til = now + ms; ch = true; } };
+  if (NET.role !== 'host' || !imStaged()) return; imLoad(); imJoin(); const on = imHere(), now = Date.now(); let ch = false; const til = ms => { if (!G.til){ G.til = now + ms; ch = true; } };
   if (G.phase === 'card' && on.length && on.every(id => G.seen.includes(id))) til(1000);
   if (G.phase === 'clue' && !gOnline(G.order[G.ci])){ const k = G.spin + '|' + G.step + '|' + G.ci; if (IMH.off !== k){ IMH.off = k; hostLater(() => { if (imOn() && G.phase === 'clue' && k === G.spin + '|' + G.step + '|' + G.ci && !gOnline(G.order[G.ci])) imClue(1); IMH.off = ''; }, 4000); } }
+  if (G.phase === 'last' && !G.rp && IMD && !gOnline(G.jd) && !IMH.jd) IMH.jd = hostLater(() => { IMH.jd = 0; if (imOn() && IMD && G.phase === 'last' && !G.rp && !gOnline(G.jd)){ const n = imJudge(); if (!IMD.imps.includes(n)){ G.jd = n; gPush(); } } }, 4000);
   if (G.phase === 'decide' && G.dw == null){ const c = [0, 0]; on.forEach(id => { if (id in G.dec) c[G.dec[id]]++; }); const w = c[1] >= imNeed() ? 1 : c[0] >= imNeed() ? 0 : on.length && c[0] + c[1] >= on.length ? +(c[1] >= c[0]) : null; if (w != null){ G.dw = w; til(2300); } }
   if (G.phase === 'vote' && on.length && on.every(id => G.voted.includes(id)) && !G.til){ if (TM.run || TM.paused) stopTimer(); til(900); }
   if (/^(card|clue|decide|vote)$/.test(G.phase) && IMD && !IMD.imps.some(gOnline)){ if (!IMH.gone){ const k = G.spin; IMH.gone = hostLater(() => { IMH.gone = 0; if (imOn() && G.spin === k && IMD && !IMD.imps.some(gOnline) && imHere().length > 2) imDeal(2); }, 25000); } }
@@ -14613,7 +14625,7 @@ const IM_PH = {
     s.cls(null, 'on-m', 1); s.room.mood('talk'); s.card(imMine() || imIn() ? 2 : 0); s.ci = -1; s.seats(s.ids(), {st:14}); s.put(''); s.foot(imGap() + imSay('As dicas vão começar') + imHB()); s.title('Dicas', imClueSub(s)); s.a0 = s.a0; if (!G.ci) await s.til(700, t); s.night(1); if (!G.ci) s.snd('apaga'); s.rd = s.key; s.live();
   },
   async decide(s, t){
-    const N = imNeed(), L = s.ids(), A = s.A, V2 = !s.wide, n = L.length, low = s.H < 600; s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.dc = {}; s.dN = N; s.dwS = null; s.snd('apaga'); s.night(1); s.room.mood('talk'); s.title('E agora?', `Fim da volta ${G.step} de ${imMaxR(n)}`);
+    const N = imNeed(), L = s.ids(), A = s.A, V2 = !s.wide, n = L.length, low = s.H < 600; s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.dc = {}; s.dN = N; s.dwS = null; s.snd('apaga'); s.night(1); s.room.mood('talk'); s.title('E agora?', `Fim da volta ${G.step} de ${imMr()}`);
     const g = V2 ? 0 : s.tv ? 20 : 10, bh = s.tv ? V2 ? 150 : 92 : s.land ? 46 : n > 9 ? low ? 88 : 104 : low ? 60 : 76, w = V2 ? A.w : (A.w - g) / 2, h = V2 ? (A.h - bh) / 2 : A.h - bh, ps = s.tv ? 20 : s.land ? 12 : 14, bz = s.land ? 42 : low ? 46 : 54, TX = ['Mais uma volta', 'Votar agora'];
     s.B = [0, 1].map(i => V2 ? {x: A.x, y: A.y + i * (h + bh) + (i ? 0 : 6), w, h: h - 6} : {x: A.x + i * (w + g), y: A.y, w, h}); s.M = V2 ? {x: A.x, y: A.y + h, w: A.w, h: bh} : {x: A.x, y: A.y + A.h - bh + 4, w: A.w, h: bh - 4}; s.dh = s.tv ? 196 : bz + (s.land ? 26 : low ? 30 : 40);
     const pip = `<span class="im-dp2">${`<svg class="im-pip" style="width:${ps}px;height:${ps}px" viewBox="-10 -10 20 20"><path d="M0-9L6.6 0L0 9L-6.6 0Z"/></svg>`.repeat(N)}</span>`, ic = (i, k) => `<svg class="im-di" style="width:${k}px;height:${k * .8}px" viewBox="-30 -24 60 48">${IM_DI[i]}</svg>`;
@@ -14689,7 +14701,7 @@ const IM_PH = {
 /* última rodada: o total fica lacrado, e as barras mostram só os pontos dela, na ordem da mesa */
 const imPtV = i => (gSealed() ? G.gain : G.totals)[i] || 0, imSealMx = () => Math.max(1, ...Object.values(G.gain));
 function imSeal(s){ s.title('Última rodada', 'Pontos só desta rodada'); const A = s.A, h = s.tv ? 78 : s.land ? 46 : 66, y = s.tv ? 16 : 0; s.sl = y + h + (s.tv ? 14 : 10); s.put(`<div class="im-sl" style="left:${A.x}px;top:${A.y + y}px;width:${A.w}px;height:${h}px">${sealHTML('O total sai na final.')}</div>`); }
-const imClueSub = s => `Volta ${G.step} de ${imMaxR(G.pl.length)}${G.cat ? ' · ' + G.cat : ''}`;
+const imClueSub = s => `Volta ${G.step} de ${imMr()}${G.cat ? ' · ' + G.cat : ''}`;
 /* apuração: cada suspeito no escuro, com uma roda de fichas em volta. A roda tem o mesmo tamanho para todos */
 function imTally2(s, rv){
   const L = s.ids(), has = L.filter(i => rv.to[i]), sus = rv.sus, cnt = x => has.filter(y => rv.to[y] === x).length, k = sus.length, mx = Math.max(1, ...sus.map(cnt)), T = s.tv, A = s.A; s.card(0); s.title('Quem votou em quem', k ? 'Cada ficha é um voto' : 'Ninguém votou'); if (!k){ s.put(''); s.crowd(L, {o:1}); return; }
@@ -14763,12 +14775,14 @@ const IM_LV = {
 };
 /* o palco segue G: fase nova começa o roteiro dela; na mesma fase, só o que mudou */
 ImStage.prototype.sync = function(){
-  const k = [G.gid, G.phase, G.round, G.spin, G.step, G.phase === 'vote' || G.phase === 'reveal' ? G.ri : ''].join('|'); this.cast(G.order || []);
+  const k = [G.gid, G.phase, G.round, G.spin, G.step, G.phase === 'vote' || G.phase === 'reveal' ? G.ri : /^(card|clue|decide)$/.test(G.phase) ? G.order.length : ''].join('|'); this.cast(G.order || []);
   if (k !== this.key){
     const first = !this.key, ph = G.phase, t = ++this.tk; this.key = k; this.rd = ''; this.a0 = G.at; this.swp = 0; this.voting = false; this.late = Math.max(0, hostNow() - G.at); if (this.shK) this.shut(); this.clean(); if (first && ph !== 'intro'){ this.grid(this.ids(), this.A, 80, true, {d:1, st:0}); this.e.offsetWidth; }
     IM_PH[ph](this, t).catch(e => { if (e) console.error(e); });
-  } else this.live();
+  } else { if (this.rd === k) this.late = 0; this.live(); }
 };
+/* a hora do anfitrião acabou de ser medida (quem volta recebe o jogo antes dela): o roteiro recomeça no ponto certo */
+function imClock(){ if (IMS && !IMS.dead && imStaged()){ IMS.key = ''; renderMode(); } }
 ImStage.prototype.live = function(){ const r = imMine(); if (this.cd && r && G.phase !== 'last') this.text(imCard(r)); if (this.rd !== this.key) return; const f = IM_LV[G.phase]; if (f) f(this); };
 
 /* ---------- onde o palco mora ---------- */

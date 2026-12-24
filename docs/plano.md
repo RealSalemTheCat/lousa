@@ -411,7 +411,9 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    (falada, digitada ou sem), placar, controles do anfitrião, seis predefinições, Telão, bots, laboratório e testes (`node tests/impostor.js`).
    O fim do relógio é o do app: as placas viram FIM, a fita de losangos cobre a tela e abre de volta. Guia: seção "Impostor" do `CLAUDE.md`.
    Falta: o dono conferir no celular e na TV de verdade.
-4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+4. **Feito.** Partida real (dez/2026): quem saía e voltava ficava sem carta até a próxima rodada, e a vez parava em quem já tinha saído. Quem volta entra na rodada na hora.
+5. **Fazer.** Passagem suave e aviso de nova volta de dicas (hoje começa de repente), no celular e no Telão.
+6. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
 ## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
 
