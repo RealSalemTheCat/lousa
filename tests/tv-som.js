@@ -1,6 +1,7 @@
 // Som do Telão: o painel do anfitrião manda. Mede o som que sai de verdade na TV, com as chaves tocadas no celular.
 // Falha com CALADA (a TV não toca quando deveria), DESLIGADO (toca com "Som do telão" desligado), CELULARES (toca com "Só nos celulares"),
 // VOLUME (o volume do painel não vale depois de um som), CELULAR (o celular ficou mudo junto) e CORTA (texto cortado no painel).
+// NIVEL: som geral do Telão fraco ou forte demais perto dos outros jogos (sem sair da TV: desenhado num áudio à parte e medido em dB).
 // Uso: node tests/tv-som.js   (CEL=320x568)
 const { URL, launch, phone } = require('./lib');
 (async () => {
@@ -31,6 +32,14 @@ const { URL, launch, phone } = require('./lib');
   await chave('[data-tvc="fx"] [data-v="all"]'); L.dois = await ouve(T); if (L.dois < .02) bad.push('CALADA nos dois');
   await H.evaluate(() => { const e = document.querySelector('#tvVol'); e.value = 20; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }); await T.waitForTimeout(900);
   await ouve(T); L.vol = await tv('+master.gain.value.toFixed(2)'); if (L.vol !== .2) bad.push('VOLUME ' + L.vol);
-  run = false; await pump; console.log(JSON.stringify(L)); console.log('com problema:', JSON.stringify(bad), 'errs', JSON.stringify(T.errs.concat(H.errs || [])));
+  // força de cada som, no volume cheio, sem o grave que caixa de TV não toca; a mesma conta para todos
+  const N = JSON.parse(await tv(`(async () => { const A0 = AC, m0 = master, out = {}, med = async f => { const O = new OfflineAudioContext(1, 44100 * 4, 44100), hp = O.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 150;
+      AC = O; master = O.createGain(); master.connect(hp).connect(O.destination); TV.sndAt = {}; try{ f(); }catch(_){} master.gain.value = 1; let d; try{ d = (await O.startRendering()).getChannelData(0); }finally{ AC = A0; master = m0; }
+      let mx = 0; for (let i = 0; i + 4410 < d.length; i += 1100){ let s = 0; for (let j = i; j < i + 4410; j++) s += d[j] * d[j]; mx = Math.max(mx, s / 4410); } return Math.round(10 * Math.log10(mx + 1e-9)); };
+    for (const k of ['whoosh', 'pop', 'ok', 'no', 'match', 'bye', 'chord', 'sad', 'rank', 'cd']) out[k] = await med(() => tvSnd(k));
+    for (const k of ['ok', 'no', 'coin', 'lose', 'zero']) out['voto ' + k] = await med(() => adS[k](1)); for (const k of ['join', 'hit', 'dry']) out['fluxo ' + k] = await med(() => flxS[k](1, 5));
+    return JSON.stringify(out); })()`));
+  for (const k in N) if (N[k] < -36 || N[k] > -15) bad.push(`NIVEL ${k} ${N[k]} dB`);
+  run = false; await pump; console.log(JSON.stringify(L), JSON.stringify(N)); console.log('com problema:', JSON.stringify(bad), 'errs', JSON.stringify(T.errs.concat(H.errs || [])));
   await b.close(); if (bad.length || T.errs.length) process.exit(1);
 })();

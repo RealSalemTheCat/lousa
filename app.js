@@ -1590,6 +1590,11 @@ idle(() => { if (!S.g.mute && !AC) ac(); }, 700);
 ['pointerdown', 'touchend', 'click'].forEach(t => document.addEventListener(t, () => { if (!S.g.mute && (!AC || AC.state !== 'running')) ac(); }, {capture:true, passive:true}));
 /* fontes dos títulos e animações já carregadas antes da primeira animação */
 try{ ["800 40px 'Bricolage Grotesque'", "700 16px 'Schibsted Grotesk'", "800 16px 'Schibsted Grotesk'"].forEach(f => document.fonts && document.fonts.load(f)); }catch(_){}
+/* no Telão, os sons curtos (troca de tela, voto, moeda, peixe) saíam uns 5 a 15 dB mais baixos que os do Impostor e do Super Senha.
+   Dentro de tvLoud a força de cada nota sobe, e quanto mais fraca, mais sobe: o fraco aparece e o forte não estoura. No celular nada muda */
+let sndUp = 0;
+const sndVol = v => sndUp ? Math.min(.5, sndUp * Math.pow(v, .6)) : v;
+function tvLoud(f, k = .9){ if (!TV.on || sndUp) return f(); sndUp = k; try{ return f(); }finally{ sndUp = 0; } }
 function tone(o){
   const a = AC, t = a.currentTime + (o.delay || 0), dur = o.dur || .08;
   const osc = a.createOscillator(), g = a.createGain();
@@ -1597,7 +1602,7 @@ function tone(o){
   osc.frequency.setValueAtTime(o.f, t);
   if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
   g.gain.setValueAtTime(.0001, t);
-  g.gain.exponentialRampToValueAtTime(o.vol || .1, t + (o.att || .004));
+  g.gain.exponentialRampToValueAtTime(sndVol(o.vol || .1), t + (o.att || .004));
   g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   let node = osc;
   if (o.lp){ const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; osc.connect(f); node = f; }
@@ -1612,7 +1617,7 @@ function noise(o){
   if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
   const g = a.createGain();
   g.gain.setValueAtTime(.0001, t);
-  g.gain.exponentialRampToValueAtTime(o.vol || .1, t + (o.att || .003));
+  g.gain.exponentialRampToValueAtTime(sndVol(o.vol || .1), t + (o.att || .003));
   g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   src.connect(f).connect(g).connect(master);
   src.start(t, Math.random() * .8); src.stop(t + dur + .03);
@@ -1698,7 +1703,7 @@ function sfx(ev){
   if (S.g.mute) return;
   const pk = PACKS[soundPack()]; if (!pk || !pk[ev]) return;
   if (!ac()) return;
-  try{ pk[ev](); }catch(_){}
+  try{ tvLoud(pk[ev].bind(pk)); }catch(_){}
 }
 const MUTE_I = {on:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>', off:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'};
 function updateMuteBtn(){ const b = $('#muteBtn'); b.innerHTML = svg(S.g.mute ? MUTE_I.off : MUTE_I.on, 1.8) + `<span>Som</span><small>${S.g.mute ? 'desligado' : 'ligado'}</small>`; b.classList.toggle('on', !S.g.mute && false); b.setAttribute('aria-label', S.g.mute ? 'Ativar som' : 'Silenciar'); }
@@ -4529,10 +4534,11 @@ function voteMaybeAdvance(){
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
-  G.phase = 'stopping'; G.stopBy = by || null; stopTimer(); gPush(); stopArm();
+  G.phase = 'stopping'; G.stopBy = by || null; G.stAt = Date.now(); stopTimer(); gPush(); stopArm();
 }
 /* STOP! → recolhe → correção. Vale também quando o anfitrião recarrega a página no meio (renderMode chama): os prazos se perdiam e a
    rodada ficava presa no STOP! */
+const STP_T = 2000;   // do STOP! até a Hora da verdade
 let stopArmK = '';
 function stopArm(){
   if (NET.role !== 'host' || !G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) return;
@@ -4542,7 +4548,7 @@ function stopArm(){
   hostLater(() => {
     if (!G || G.phase !== 'stopping' || G.gid !== gid) return;
     G.phase = 'collect'; gPush(); rec();
-  }, 2000);
+  }, STP_T);
 }
 /* pontos da rodada: em branco ou letra errada 0; anulada pela maioria 0; repetida e única conforme a regra */
 /* "igual a…": a mesa pode juntar (ou separar) respostas que a comparação automática errou.
@@ -4754,7 +4760,7 @@ function flxStage(av){
     <div class="flx-pool">${svg(FISH, 1.8, 'flx-pooli')}<span class="flx-pt">${out ? `<span class="flx-nb">${out}</span> ${out === 1 ? 'peixe sai' : 'peixes saem'} do cardume` : 'Nenhum peixe sai do cardume'}</span></div></div>`;
 }
 /* sons: no Telão só depois que alguém liberou o som da TV */
-const flxSnd = f => { if (TV.on ? TV.snd : !S.g.mute){ if (ac()) try{ f(); }catch(_){} } };
+const flxSnd = f => { if (TV.on ? TV.snd : !S.g.mute){ if (ac()) try{ tvLoud(f); }catch(_){} } };
 const flxS = {
   drop: k => flxSnd(() => tone({f: 250 + (k % 5) * 38, f2: 640 + (k % 5) * 70, dur:.075, vol:.055})),
   pull: () => flxSnd(() => { noise({f:260, f2:1700, ft:'lowpass', dur:.62, vol:.075, att:.4}); tone({f:170, f2:400, dur:.6, vol:.045, att:.35}); }),
@@ -5028,7 +5034,7 @@ function cxPast(id, t){
   return hit;
 }
 const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
-const cxSnd = f => { if (!S.g.mute && ac()) try{ f(); }catch(_){} };
+const cxSnd = f => { if (!S.g.mute && ac()) try{ tvLoud(f); }catch(_){} };
 // duração do efeito de match (o host espera isso antes de seguir): Encontro ou Leque de cartas
 const cxMatchMs = n => G && G.cfg && G.cfg.mfx === 'fan' ? 2820 + 210 * Math.min(n, 8) : 3100 + (n >= 3 ? 500 : 0) + 60 * Math.max(0, Math.min(n, 10) - 6);
 /* nome do match conforme cresce (sem poluir: só o título muda, e um selinho discreto "match ×N").
@@ -6906,7 +6912,7 @@ function stopPlayStatus(){
   const b = $('#stopBtn'); if (b) b.disabled = !all || G.phase !== 'play';
   if (G.phase === 'stopping' || G.phase === 'collect'){
     kbOff();
-    stopFxShow(G.stopBy);
+    stopFxShow(G.stopBy); stopFxDue();
     if (G.phase === 'collect'){ modeEl.querySelectorAll('[data-ans]').forEach(i => i.disabled = true); act({t:'ans', a: MV.ans}); stopFxStage(); }
   }
 }
@@ -7058,7 +7064,13 @@ function stopFxStage(){
   STP.at(Math.max(0, STP.t0 + STP.hit + 500 - performance.now()), () => { STP.act = STP.now(); document.body.classList.remove('stpon'); STP[STP.st].stage.call(STP);
     if (S.g.mute || !ac()) return; noise({f:300, f2:1600, ft:'lowpass', dur:.32, vol:.09, att:.28}); if (STP.st === 'portas') [0, 1, 2, 3].forEach(i => noise({f:2100, f2:800, dur:.05, vol:.08, delay:.12 + i * .09})); [330, 440, 554].forEach((f, i) => tone({f, type:'triangle', dur:.3, vol:.06, delay:.5 + i * .11})); });
   }
-function stopFxOff(){ STP.stop(); stopFx.hidden = true; stopFx.classList.remove('stp-verd', 'stp-out'); stopFx.dataset.by = ''; stopFxRound = ''; }
+/* a Hora da verdade tem hora marcada (G.stAt, no relógio do anfitrião): a TV, que recebe tudo com atraso, vira junto com os celulares
+   em vez de esperar o aviso. Sem o relógio medido, vale o aviso */
+function stopFxDue(){
+  const k = stopFxRound; if (!G || !G.stAt || G.phase !== 'stopping' || STP.due === k || (NET.role === 'guest' && !NET.offOk)) return; STP.due = k;
+  const left = G.stAt + STP_T - hostNow(); if (left > -4000) STP.at(Math.max(0, Math.min(left, STP_T)), stopFxStage);
+}
+function stopFxOff(){ STP.stop(); STP.due = ''; stopFx.hidden = true; stopFx.classList.remove('stp-verd', 'stp-out'); stopFx.dataset.by = ''; stopFxRound = ''; }
 function stopFxHide(){
   if (stopFx.hidden || stopFx.classList.contains('stp-out')) return;
   document.body.classList.remove('stpon'); STP.tm.forEach(clearTimeout); STP.tm = []; STP.cov = 0; stopFx.classList.add('stp-out');
@@ -9214,10 +9226,11 @@ function tvNameFit(){ document.querySelectorAll('#tvStrip .tv-pn').forEach(e => 
 function tvClockHTML(at){ return `<div class="tp-tv" data-k="clk" data-keep ${at || ''}></div>`; }
 function tvTick(left){ if (TV.el) TV.el.classList.toggle('hot', left > 0 && left <= 5000); }
 /* sons do telão (só depois de alguém tocar na TV: os navegadores exigem) */
+const TV_GN = {whoosh:1.5, flip:1.5, pop:1.15, match:.75, cd:.7, reel:.7, stop:.8};   // acerto fino por som; o resto usa a força comum (.9)
 function tvSnd(k){
   if (!TV.snd || !k || !ac()) return;
   const now = performance.now(); (TV.sndAt || (TV.sndAt = {})); if (now - (TV.sndAt[k] || 0) < 250) return; TV.sndAt[k] = now;
-  try{
+  try{ tvLoud(() => {
     if (k === 'whoosh') noise({f:1600, f2:260, ft:'lowpass', dur:.6, vol:.07, att:.1});
     else if (k === 'pop') tone({f:520, f2:880, dur:.12, vol:.05, type:'triangle'});
     else if (k === 'reel'){ for (let i = 0; i < 18; i++) tone({f:900 + (i % 3) * 120, dur:.03, vol:.035, type:'square', lp:2400, delay: Math.pow(i / 18, 1.9) * 1.7}); arp([523, 659, 784, 1047], {dur:.35, vol:.07, type:'triangle', delay:1.85, step:.07}); }
@@ -9233,7 +9246,7 @@ function tvSnd(k){
     else if (k === 'sad') arp([392, 330, 262], {dur:.4, vol:.06, type:'triangle', step:.14});
     else if (k === 'rank') arp([440, 554, 659], {dur:.25, vol:.05, type:'triangle', step:.09});
     else if (k === 'tick') tone({f:1040, dur:.07, vol:.06, type:'square', lp:2200});
-  }catch(_){}
+  }, TV_GN[k]); }catch(_){}
 }
 /* reações e balões: saem do avatar de quem mandou */
 function tvAnchor(id){
@@ -9610,7 +9623,7 @@ function tvStopReview(){
 function tvStopPost(root){
   // STOP: o mesmo efeito de tela cheia do celular (círculo vermelho, letras, "Hora da verdade")
   if (G && G.mode === 'stop' && (G.phase === 'stopping' || G.phase === 'collect')){
-    try{ stopFxShow(G.stopBy); if (G.phase === 'collect') stopFxStage(); }catch(e){ nlog('tv-sfx', String(e && e.message)); }
+    try{ stopFxShow(G.stopBy); stopFxDue(); if (G.phase === 'collect') stopFxStage(); }catch(e){ nlog('tv-sfx', String(e && e.message)); }
   } else if (!stopFx.hidden) stopFxHide();
   const p = root.querySelector('.tvst-pal');
   if (!p || !G || G.mode !== 'stop' || G.phase !== 'review'){ if (!root.querySelector('.tvcxp')) FXK = 1; return; }

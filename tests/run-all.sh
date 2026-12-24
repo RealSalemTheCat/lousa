@@ -90,6 +90,7 @@ CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
 run tv-leve.js
 run tv-som.js
+run tv-stop-hora.js
 LIM=600 run tv-impostor-som.js
 run tv-listas.js
 W=1920 HT=1080 run tv-listas.js
