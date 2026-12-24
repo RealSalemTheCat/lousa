@@ -15687,7 +15687,7 @@ async function imLab(what, W){
    - Os votos nunca vão em G antes da apuração: moram em CAD, no anfitrião (salvo em lousa.cad). Em G.voted só quem já votou.
    - Os campos seguem a assinatura do Telão (tvSig, gsSig): round = pergunta, spin = sorteio (muda na troca), ri = votação de novo.
    - Nome sem celular (id nm-…) vota no aparelho do anfitrião, um de cada vez, com a tela “Passe o celular”. */
-const CA_DEF = {rounds:10, room:'on', vt:'cel', vtime:30, self:true, show:true, score:'maj', board:3, lv:[1, 2], cats:[], src:['app'], bagN:2, bagOld:0, norep:true, swap:true, pim:1};
+const CA_DEF = {rounds:10, room:'on', vt:'cel', vtime:30, self:true, show:true, score:'maj', board:3, lv:[1, 2], cats:[], src:['app'], bagN:2, bagOld:0, norep:true, swap:true, pim:1, p18:false};
 const CA_ST = {rounds:[1, 1, 50, 'perguntas'], vtime:[5, 0, 180, 's'], board:[1, 0, 10, ''], bagN:[1, 1, 10, ''], bagOld:[1, 0, 50, ''], pim:[1, 0, 9, '']};   // [passo, mínimo, máximo, unidade]
 const CA_SEG = {caroom:['room', ['on', 'off']], cavt:['vt', ['cel', 'hand']], casc:['score', ['maj', 'cards', 'flee']]};
 const CA_LV3 = [[1, 'Leve', '#3ddc84', 'smile', 'para qualquer mesa'], [2, 'Zoeira', '#ffad2a', 'wink', 'provoca, com carinho'], [3, 'Picante', '#ff5d6c', 'flame', 'ex, beijo e ciúme'], [4, 'Mais de 18', '#c86bff', 'moon', 'só entre adultos']];
@@ -15732,30 +15732,35 @@ function caDraw(f){
   if (G.gid !== MV.labG){ const u = normT(x.t); S.g.caUsed = (S.g.caUsed || []).filter(w => w !== u).concat(u).slice(-3000); save(); } return {t: x.t, h: x.h, k: x.k, ...(f ? {pm: f} : {})};
 }
 /* ---------- pimenta: quem pede primeiro leva a pergunta seguinte ----------
-   G.pmu = quantas cada um já usou; G.pm = {by, free, E, sel}: o pedido em aberto e, na fase 'pim', os envelopes (só o tema: a pergunta
-   é sorteada depois da escolha, para ser surpresa até para quem escolheu). A apimentada sobe um degrau: só leves viram zoeira, o resto
-   vira picante, e as de mais de 18 só entram se o anfitrião ligou esse nível. */
-const caHotLv = () => { const L = G.cfg.lv; return L.includes(4) ? [3, 4] : L.some(x => x > 1) ? [3] : [2]; };
-const caHot = k => { const o = CAD && CAD.gid === G.gid && CAD.out || [], P = c => caPool({...c, lv: caHotLv()}).filter(x => (!k || x.k === k) && !o.includes(normT(x.t))), L = P(G.cfg); return L.length ? L : P({...G.cfg, cats:[]}); };
+   G.pmu = quantas cada um já usou; G.pm = {by, free, E, sel}: o pedido em aberto e, na fase 'pim', as cartas (só o tema: a pergunta
+   é sorteada depois da escolha, para ser surpresa até para quem escolheu). Cada carta diz quanto arde: as dos temas são
+   picantes (ou de zoeira, se a mesa só ligou as leves). A de mais de 18 é uma carta à parte, de qualquer tema, e só aparece se o anfitrião ligou. */
+const caX18 = () => !!G.cfg.p18 || G.cfg.lv.includes(4);
+const caHotLv = k => k === 'x18' ? [4] : G.cfg.lv.some(x => x > 1) ? [3] : [2];
+const caHot = k => { const o = CAD && CAD.gid === G.gid && CAD.out || [], P = c => caPool({...c, lv: caHotLv(k)}).filter(x => (!k || k === 'x18' || x.k === k) && !o.includes(normT(x.t))), L = P(G.cfg); return L.length ? L : P({...G.cfg, cats:[]}); };
 const caPimLeft = id => Math.max(0, (G.cfg.pim || 0) - ((G.pmu || {})[id] || 0));
 const caPimOk = () => caOn() && /^(vote|reveal|score)$/.test(G.phase) && G.cfg.pim > 0 && !G.pm && G.round < G.cfg.rounds;
 function caPimAsk(id, free){ if (free && G.pl && !G.pl.includes(id)) id = pick(G.pl.filter(caNd)) || id; if (!caPimOk() || !G.pl.includes(id) || !free && !caPimLeft(id)) return; if (!free) (G.pmu || (G.pmu = {}))[id] = (G.pmu[id] || 0) + 1; G.pm = {by: id, free: free ? 1 : 0, at: Date.now()}; gPush(); }
-/* quem toca no envelope: a própria pessoa ou, se ela joga sem celular, o aparelho do anfitrião */
+/* quem toca na carta: a própria pessoa ou, se ela joga sem celular, o aparelho do anfitrião */
 const caPimMe = by => by === myId() || NET.role === 'host' && caNd(by);
 /* desistir ou vetar o pedido: a pimenta volta para quem pediu */
 function caPimOff(){ const m = G.pm; if (!m) return; if (!m.free && G.pmu && G.pmu[m.by]) G.pmu[m.by]--; G.pm = null; }
-/* abre a cena dos envelopes; sem ter o que oferecer, segue a pergunta comum */
+/* abre a cena das cartas; sem ter o que oferecer, segue a pergunta comum */
 function caPimGo(){
   caLoad(); const m = G.pm, U = new Set(G.cfg.norep ? S.g.caUsed || [] : []); let L = m && G.pl.includes(m.by) && caAq(m.by) ? caHot() : [];
-  const N = L.filter(x => !U.has(normT(x.t))), K = l => [...new Set(l.map(x => x.k))]; if (K(N).length >= 3) L = N;
-  const E = ssShuffle(K(L)).slice(0, 3).map(k => { const o = caCat(k); return [k, o[1], o[2], o[3]]; }); if (!E.length){ caPimOff(); return false; }
+  const nw = x => !U.has(normT(x.t)), n = {}, X = L.length && caX18() ? caHot('x18') : [], was = CAD && CAD.gid === G.gid && CAD.pe || []; L.forEach(x => { n[x.k] = (n[x.k] || 0) + (nw(x) ? 1 : .01); });
+  /* três temas diferentes, sorteados: na frente os que ainda têm pergunta nova e não apareceram na pimenta passada */
+  const w = k => (n[k] >= 1 ? 2 : 0) + (was.includes(k) ? 0 : 1), K = ssShuffle(Object.keys(n)).sort((a, b) => w(b) - w(a)).slice(0, X.length ? 2 : 3), h = caHotLv()[0] - 1; if (X.length) K.splice(Math.floor(Math.random() * (K.length + 1)), 0, 'x18');
+  const E = K.map(k => { if (k === 'x18') return [k, 'Só para maiores', '#d23bff', 'moon', 3]; const o = caCat(k); return [k, o[1], o[2], o[3], h]; }); if (!E.length){ caPimOff(); return false; } if (CAD){ CAD.pe = K; caKeep(); }
   if (TM.run || TM.paused) stopTimer(); caGo('pim', {pm: {...m, E, sel:-1}, rv:null, voted:[], gain:null, ct:0}); return true;
 }
 function caPimPick(i){ const m = G.pm; if (G.phase !== 'pim' || !m || m.sel >= 0 || !m.E[i]) return; m.sel = i; m.t1 = Date.now(); G.til = m.t1 + CA_ENV; gPush(); }
-function caPimDeal(){ const m = G.pm; caDeal(0, m && m.sel >= 0 ? {by: m.by, k: m.E[m.sel][0]} : null); }
+function caPimDeal(){ const m = G.pm; caDeal(0, m && m.sel >= 0 ? {by: m.by, k: m.E[m.sel][0], h: m.E[m.sel][4]} : null); }
 
 /* ---------- andamento (só no anfitrião) ---------- */
-const CA_ENV = 1250;   // do toque no envelope até a carta sair dele
+/* tempos da pimenta, em ms. Pedido: bate no meio, pisca, volta, acaba. Escolha: cai, ferve, estoura, se parte, vira carta, dá para tocar */
+const CA_PM = {hit:760, wink:1330, back:1950, ask:2560, fall:800, boil:1130, boom:1750, split:2230, card:2560, live:3150};
+const CA_ENV = 1700;   // do toque na carta até ela virar a pergunta
 const caGo = (ph, o) => { Object.assign(G, {phase: ph, at: Date.now(), til: 0}, o); gPush(); };
 function caPl(){ const N = ssNames().filter(n => n.on); G.cards = G.cards || {}; N.forEach(n => { G.cards[n.id] = {id: n.id, name: n.name, icon: n.icon, accent: n.accent}; }); return [...(G.cfg.room === 'on' ? gPlayers().map(r => r.id) : []), ...N.map(n => n.id)]; }
 function caStart(){
@@ -15860,7 +15865,7 @@ function caNxt(){ if (caHere().length + caLate().length < 3){ toast('Faltam joga
 function caCfgOk(k, v){
   if (CA_ST[k]) return isFinite(v) ? Math.max(CA_ST[k][1], Math.min(CA_ST[k][2], Math.round(+v))) : undefined;
   if (k === 'room' || k === 'vt' || k === 'score') return CA_SEG[{room:'caroom', vt:'cavt', score:'casc'}[k]][1].includes(v) ? v : undefined;
-  if (k === 'self' || k === 'show' || k === 'norep' || k === 'swap') return !!v;
+  if (k === 'self' || k === 'show' || k === 'norep' || k === 'swap' || k === 'p18') return !!v;
   if (k === 'lv'){ const L = Array.isArray(v) ? [1, 2, 3, 4].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
   if (k === 'src'){ const L = Array.isArray(v) ? ['app', 'bag'].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
   if (k === 'cats'){ if (!Array.isArray(v)) return undefined; const K = caCats().map(x => x[0]); if (!K.length) return v.filter(x => typeof x === 'string'); const L = K.filter(x => v.includes(x)); return L.length === K.length ? [] : L; }
@@ -15877,30 +15882,106 @@ const CA_SN = {...imSnMk([60, 62, 64, 67, 69, 72, 74, 76, 79, 81]),
     for (let i = 0; i < 9; i++) imNoise(3100 + i * 90, .014, .13, {dl: .22 + i * .031, q:2}); imTone(118, .29, .05, {t:'sawtooth', lp:1300, f2:150, dl:.21}); imTone(2300, 1, .014, {f2:7600, dl:.3, att:.3});
     [60, 64, 67, 72, 76].forEach((m, i) => imPl(m + 12, .2 + i * .055, 1)); imLo(60, .46, .9); [72, 76, 79].forEach(m => imPl(m + 12, .52, .75));
   },
-  /* pimenta: o fogo pega e estala; envelopes caem como cartas; o papel abre */
-  fogo: () => { imNoise(420, .5, .26, {f2:1900, q:.6}); imTone(150, .34, .2, {t:'sawtooth', lp:900, f2:420}); for (let i = 0; i < 9; i++) imNoise(2600 + i * 230, .02, .16, {dl: .12 + i * .055 + (i % 3) * .014, q:3}); [64, 67, 71, 76].forEach((m, i) => imPl(m, .1 + i * .06, .9)); },
-  env: (i = 0) => { imNoise(1500 + i * 260, .09, .2, {f2:700, q:.8}); imPl([67, 71, 74][i % 3], .03, .8); },
-  abre: () => { imNoise(2400, .22, .2, {f2:5200, q:.7}); imNoise(900, .05, .2, {ft:'lowpass', dl:.2}); [71, 74, 79, 83].forEach((m, i) => imPl(m, .14 + i * .07, .9)); },
+  /* pimenta: o fogo pega, ela salta, bate, ferve e estoura; as cartas pousam; a escolhida suga o fogo das outras */
+  fogo: () => { imNoise(420, .5, .26, {f2:1900, q:.6}); imTone(150, .34, .16, {t:'sawtooth', lp:900, f2:420}); for (let i = 0; i < 9; i++) imNoise(2600 + i * 230, .02, .16, {dl: .12 + i * .055 + (i % 3) * .014, q:3}); },
+  salto: () => { imTone(190, .42, .2, {t:'triangle', f2:760}); imNoise(600, .4, .14, {f2:2600, q:.8}); },
+  baque: () => { imNoise(300, .09, .5, {ft:'lowpass'}); imTone(130, .26, .34, {t:'triangle', f2:48}); imNoise(1400, .3, .18, {f2:500, q:.6}); [59, 62, 65, 71].forEach((m, i) => imPl(m, .02 + i * .045, 1.1)); },
+  pisca: () => { imPl(83, 0, .8); imPl(88, .07, .8); },
+  ferve: () => { imTone(110, .72, .13, {t:'sawtooth', lp:1100, f2:470, vib:26}); imNoise(700, .72, .12, {f2:4200, q:1.4}); for (let i = 0; i < 8; i++) imTone(230 + i * 48, .05, .07, {t:'triangle', dl: .04 + i * .08 - i * i * .003, f2: 420 + i * 60}); },
+  bum: () => { imNoise(240, .2, .62, {ft:'lowpass'}); imTone(150, .42, .4, {t:'triangle', f2:38}); imNoise(1800, .55, .3, {f2:380, q:.5}); for (let i = 0; i < 10; i++) imNoise(2800 + i * 210, .02, .13, {dl: .16 + i * .06, q:3}); },
+  env: (i = 0) => { imNoise(900 + i * 260, .07, .24, {f2:420, q:.8}); imPl([64, 67, 71][i % 3], .02, 1); imPl([76, 79, 83][i % 3], .05, .7); },
+  suga: () => { imNoise(500, .5, .22, {f2:3400, q:1.1}); imTone(170, .5, .15, {t:'sawtooth', lp:1400, f2:680}); },
+  abre: () => { imNoise(300, .1, .42, {ft:'lowpass'}); imTone(140, .3, .28, {t:'triangle', f2:55}); imNoise(2400, .4, .18, {f2:700, q:.6}); [59, 65, 71, 77, 83].forEach((m, i) => imPl(m, .04 + i * .06, 1)); },
   ponto: (i = 0) => { imTone(imNt(76 + [0, 3, 5, 7, 10, 12][i % 6]), .16, .1, {t:'triangle'}); },
   ops: () => { [67, 64, 60].forEach((m, i) => imPl(m + 12, i * .16, .9)); imLo(60, .34, .6); },
   num: (i = 0) => { imNoise(2000, .03, .13); imPl([72, 74, 76][i % 3], 0, 1.2); imTone(imNt(48 + i * 2), .2, .16, {t:'triangle'}); }};
 
 /* ---------- palco ---------- */
 const CA_LENS = '<svg class="ca-ln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
-const CA_CHI = (k = '') => `<svg class="ca-chi ${k}" viewBox="0 0 100 100" aria-hidden="true"><path d="M57 27C72 25 84 36 83 53C81 77 56 92 17 90C14 90 13 86 16 85C37 80 45 68 44 50C43 37 47 29 57 27Z" fill="#ff4a34"/><path d="M67 37C74 42 76 49 74 57" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/><path d="M45 34C49 25 60 21 72 27C68 33 60 31 56 37C53 32 49 32 45 34Z" fill="#2f9e4f"/><path d="M60 26C60 18 64 12 71 9" fill="none" stroke="#2f9e4f" stroke-width="7" stroke-linecap="round"/></svg>`;
-const caEv = (e, i) => `<button class="ca-ev" data-im="ev" data-v="${i}" style="--ca-c:${e[2]}" aria-label="Envelope: ${esc(e[1])}" tabindex="-1"><i class="ca-evl"></i><svg class="ca-evs" viewBox="0 0 120 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26L60 74L120 26V120Q120 130 110 130H10Q0 130 0 120Z" fill="var(--ca-c)"/><path d="M4 128L60 74L116 128" fill="none" stroke="#17130c" stroke-opacity=".16" stroke-width="2.5"/></svg><i class="ca-evf"></i><span class="ca-evk">${mixSv(mixIc(e[3]), 'ca-qi')}</span><span class="ca-evn"></span></button>`;
+/* ---------- a pimenta: um desenho feito por contas, em cem unidades ----------
+   O corpo é uma espinha com largura, então ele dobra, treme, vira uma bola de fogo e vira carta sem trocar de figura: sempre os mesmos
+   PM_N pontos, na mesma ordem (do alto, no sentido do relógio). O mesmo desenho parado, em SVG, é o do botão, da folha e do selo. */
+const PM_N = 88, PM_C = {red:'#ff3d2e', dk:'#cf1f24', gr:'#37b45a', gd:'#1f7d42', ink:'#3a0a10', hot:'#ff7a1f', yel:'#ffd24a', crd:'#2b0f0c'};
+const pmK = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a))), pmL = (a, b, k) => a + (b - a) * k, pmIO = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, pmO = k => 1 - Math.pow(1 - k, 3), pmI = k => k * k * k, pmBk = k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
+const pmHx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), pmCo = (a, b, k) => { const x = pmHx(a), y = pmHx(b); return `rgb(${x.map((v, i) => Math.round(pmL(v, y[i], k))).join(',')})`; };
+/* b = quanto o rabo dobra (0 = em descanso, para a esquerda; 1 = para a direita) */
+function pmSp(b, s){ const P = [[2, -30], [8, 4], [2 + b * 6, 36], [-34 + b * 62, 45 + b * 3]], u = 1 - s, q = i => u * u * u * P[0][i] + 3 * u * u * s * P[1][i] + 3 * u * s * s * P[2][i] + s * s * s * P[3][i], d = i => 3 * u * u * (P[1][i] - P[0][i]) + 6 * u * s * (P[2][i] - P[1][i]) + 3 * s * s * (P[3][i] - P[2][i]), l = Math.hypot(d(0), d(1)) || 1; return [q(0), q(1), -d(1) / l, d(0) / l, 32 * Math.pow(u, .58) * (.66 + .34 * Math.sin(Math.min(1, s / .24) * 1.57))]; }
+function pmBody(b = 0){
+  const n = PM_N / 2, c = 5, R = [], L = [], a = pmSp(b, 0); for (let i = 0; i < c; i++){ const t = i / c * 1.57; R.push([a[0] + Math.sin(t) * a[4], a[1] - Math.cos(t) * 9]); L.push([a[0] - Math.sin(t) * a[4], a[1] - Math.cos(t) * 9]); }
+  for (let i = 0; i < n - c; i++){ const p = pmSp(b, i / (n - c - 1) * .985); R.push([p[0] - p[2] * p[4], p[1] - p[3] * p[4]]); L.push([p[0] + p[2] * p[4], p[1] + p[3] * p[4]]); } return [...R, ...L.reverse()];
+}
+const pmBall = r => Array.from({length: PM_N}, (_, i) => { const a = i / (PM_N - 1) * 6.283; return [Math.sin(a) * r, -Math.cos(a) * r]; });
+function pmCard(w, h, r){ const A = w / 2 - r, B = h / 2 - r, q = r * Math.PI / 2, S = [[A, t => [t, -h / 2]], [q, t => [A + Math.sin(t / r) * r, -B - Math.cos(t / r) * r]], [2 * B, t => [w / 2, -B + t]], [q, t => [A + Math.cos(t / r) * r, B + Math.sin(t / r) * r]], [2 * A, t => [A - t, h / 2]], [q, t => [-A - Math.sin(t / r) * r, B + Math.cos(t / r) * r]], [2 * B, t => [-w / 2, B - t]], [q, t => [-A - Math.cos(t / r) * r, -B - Math.sin(t / r) * r]], [A, t => [-A + t, -h / 2]]], T = S.reduce((a, x) => a + x[0], 0);
+  return Array.from({length: PM_N}, (_, i) => { let d = i / (PM_N - 1) * T; for (const [l, f] of S){ if (d <= l + .001) return f(d); d -= l; } return [0, -h / 2]; }); }
+const pmMx = (A, B, k) => A.map((p, i) => [pmL(p[0], B[i][0], k), pmL(p[1], B[i][1], k)]);
+/* o contorno como caminho: serve à tela (Path2D) e ao SVG */
+const pmD = P => { const n = P.length, m = (a, b) => `${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)}`; let d = 'M' + m(P[n - 1], P[0]); for (let i = 0; i < n; i++) d += `Q${P[i][0].toFixed(2)} ${P[i][1].toFixed(2)} ${m(P[i], P[(i + 1) % n])}`; return d + 'Z'; };
+/* as peças da pimenta: [caminho, cor, traço, opacidade]. o = {b: rabo, m: boca aberta, w: piscada, s: cabo, e: olhos [x, y], f: rosto à vista} */
+function pmParts(o = {}){
+  const {b = 0, m = .55, w = 0, s = 0, e = [0, 0], f = 1, x = 1} = o, B = pmBody(b), n = PM_N, sh = [], hl = [], Y = -17, el = (cx, cy, rx, ry) => `M${cx - rx} ${cy}A${rx} ${ry} 0 1 1 ${cx + rx} ${cy}A${rx} ${ry} 0 1 1 ${cx - rx} ${cy}Z`;
+  for (let i = 0; i <= 40; i++){ const p = pmSp(b, i / 40 * .98), k = Math.sin(Math.min(1, i / 7) * 1.57); sh.push([p[0] - p[2] * p[4], p[1] - p[3] * p[4]]); hl.push([p[0] - p[2] * p[4] * (1 - .42 * k), p[1] - p[3] * p[4] * (1 - .42 * k)]); }
+  const G = []; for (let i = 5; i <= 21; i++){ const p = pmSp(b, i / 40); G.push([p[0] + p[2] * p[4] * .76, p[1] + p[3] * p[4] * .76]); }
+  const ln = P => 'M' + P.map(p => p.map(v => v.toFixed(2)).join(' ')).join('L'), cx = 3 + s * 2, L = [[pmD(B), PM_C.red], [ln(sh.concat(hl.reverse())) + 'Z', PM_C.dk, 0, .75], [ln(G), '#fff', 4.6, .62]];
+  if (f > .02){ const mo = 3 + m * 13, ey = Y, my = Y + 14.5, W = 15.5;
+    L.push([el(-8.4, ey, 8.2, 9.4), '#fff', 0, f], [el(12, ey, 8.2, 9.4 * (1 - w * .92)), w > .7 ? PM_C.ink : '#fff', 0, f], [el(-6.6 + e[0] * 3, ey + 1.5 + e[1] * 3, 4.1, 5), PM_C.ink, 0, f], [el(-5.2 + e[0] * 3, ey - .6 + e[1] * 3, 1.4, 1.6), '#fff', 0, f]); if (w < .4) L.push([el(11.2 + e[0] * 3, ey + 1.5 + e[1] * 3, 4.1, 5), PM_C.ink, 0, f], [el(12.6 + e[0] * 3, ey - .6 + e[1] * 3, 1.4, 1.6), '#fff', 0, f]);
+    /* pálpebras caídas para dentro: a cara de quem está aprontando */
+    L.push([`M-18 ${ey - 11}L0 ${ey - 11}L0.6 ${ey - 1.6}L-17.6 ${ey - 7.6}Z`, PM_C.red, 0, f], [`M21.6 ${ey - 11}L3.6 ${ey - 11}L3 ${ey - 1.6}L21.2 ${ey - 7.6}Z`, PM_C.red, 0, f], [`M-17.6 ${ey - 8.4}L.4 ${ey - 2.4}M21.2 ${ey - 8.4}L3.2 ${ey - 2.4}`, PM_C.ink, 3.2, f]);
+    L.push([`M${2 - W} ${my}Q2 ${my + 5} ${2 + W} ${my - 1.5}Q${2 + W * .82} ${my + mo * 1.15} ${1} ${my + mo * 1.2}Q${2 - W * .8} ${my + mo} ${2 - W} ${my}Z`, PM_C.ink, 0, f], [`M${2 - W + 1.6} ${my + .8}Q2 ${my + 5} ${2 + W - 1.6} ${my - .3}L${2 + W * .84} ${my + 3.6}Q2 ${my + 8.6} ${2 - W * .84} ${my + 4.2}Z`, '#fff', 0, f]); if (m > .35) L.push([`M${-4.6} ${my + mo * 1.02}Q2 ${my + mo * .5} 8.6 ${my + mo * .98}Q2 ${my + mo * 1.3} -4.6 ${my + mo * 1.02}Z`, '#ff8a7a', 0, f * pmK(.35, .5, m)]); }
+  if (x > .02) L.push([`M${cx} -42Q${cx + 2 + s * 8} -53 ${cx + 13 + s * 12} -55`, PM_C.gd, 8.6, x], [`M${cx - .6} -42Q${cx + 1 + s * 8} -53.6 ${cx + 12.4 + s * 12} -55.8`, PM_C.gr, 5.4, x], ['M-25 -29Q-24 -41 2 -42.5Q28 -41 28 -28Q22 -31 18 -25Q13 -32 8 -26Q3 -33 -3 -26Q-8 -32 -13 -25Q-18 -31 -25 -29Z', PM_C.gr, 0, x], ['M-25 -29Q-18 -31 -13 -25Q-8 -32 -3 -26Q3 -33 8 -26Q13 -32 18 -25Q22 -31 28 -28Q23 -34 18 -29.5Q13 -36 8 -30.5Q3 -37 -3 -30.5Q-8 -36 -13 -29.5Q-18 -34 -25 -29Z', PM_C.gd, 0, x]);
+  return L;
+}
+const CA_CHI = (k = '', o) => `<svg class="ca-chi ${k}" viewBox="-60 -62 120 120" aria-hidden="true">${pmParts(o).map(([d, c, w, a]) => `<path d="${d}" ${w ? `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"` : `fill="${c}"`}${a != null && a < 1 ? ` opacity="${a}"` : ''}/>`).join('')}</svg>`;
+/* o selo de quanto a carta arde: pimenta pequena, sem rosto */
+const CA_CHS = `<svg class="ca-chs" viewBox="-46 -60 92 112" aria-hidden="true">${pmParts({f:0}).map(([d, c, w, a]) => `<path d="${d}" ${w ? `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"` : `fill="${c}"`}${a != null && a < 1 ? ` opacity="${a}"` : ''}/>`).join('')}</svg>`;
+/* labaredas em três cores chapadas, com pontas que balançam: x e y = o meio da base */
+const PM_F = ['#ff4a24', '#ff9a26', '#ffe07a'], PM_F18 = ['#7d1fd0', '#dc3cff', '#ffc4ff'];
+function pmFire(g, x, y, w, h, t, a = 1, n = 6, F = PM_F){
+  g.save(); g.globalAlpha *= a; [[F[0], 1, 1, 0], [F[1], .78, .74, 1.7], [F[2], .52, .46, 3.1]].forEach(([c, kw, kh, sd]) => { const W = w * kw, H = h * kh; g.fillStyle = c; g.beginPath(); g.moveTo(x - W / 2, y); let px = x - W / 2, py = y;
+    for (let i = 0; i < n; i++){ const u = (i + .5) / n * 2 - 1, env = Math.pow(1 - u * u * .86, .8), tx = x + u * W * .47 + Math.sin(t * .006 + i * 1.9 + sd) * W * .045, ty = y - H * env * (.72 + .28 * Math.sin(t * .011 + i * 2.3 + sd)), q = i === n - 1 ? 1 : (i + 1) / n * 2 - 1, vx = x + q * W / 2, vy = i === n - 1 ? y : y - H * .34 * Math.pow(Math.max(0, 1 - q * q * .9), .8);
+      g.bezierCurveTo(px - W * .03, pmL(py, ty, .55), tx - W * .07, pmL(py, ty, .7), tx, ty); g.bezierCurveTo(tx + W * .02, pmL(ty, vy, .45), vx + W * .035, pmL(ty, vy, .6), vx, vy); px = vx; py = vy; }
+    g.quadraticCurveTo(x + W * .46, y + w * .12, x, y + w * .13); g.quadraticCurveTo(x - W * .46, y + w * .12, x - W / 2, y); g.fill(); }); g.restore();
+}
+/* a camada do fogo: um desenho só por cima do palco, que só trabalha enquanto há cena. Cada cena é uma conta do tempo (ms) */
+class PmFx {
+  constructor(s){ this.s = s; this.k = s.tv ? Math.min(1.25, s.u) : Math.min(2, (window.devicePixelRatio || 1)); const c = this.c = document.createElement('canvas'); c.className = 'ca-fx'; c.width = Math.round(s.W * this.k); c.height = Math.round(s.H * this.k); s.e.append(c); this.g = c.getContext('2d'); this.a = []; this.p = []; this.n = 0; }
+  /* clk = de onde vem o tempo da cena; sem ele, conta a partir de agora */
+  play(dur, f, clk, end){ const t0 = performance.now(), a = {dur, f, ms: clk || (() => performance.now() - t0), end}; this.a.push(a); this.c.style.display = 'block'; if (!this.r) this.r = requestAnimationFrame(n => this.go(n)); return a; }
+  stop(){ this.a = []; this.p = []; this.s.pmGo = null; }
+  z(v){ this.c.style.zIndex = v; }
+  go(n){
+    this.r = 0; if (this.s.dead) return; const g = this.g, dt = Math.min(48, n - (this.n || n - 16)); this.n = n; g.setTransform(this.k, 0, 0, this.k, 0, 0); g.clearRect(0, 0, this.s.W, this.s.H);
+    this.a = this.a.filter(a => { const t = a.ms(); if (t >= a.dur){ if (a.end) a.end(); return false; } if (t >= 0){ g.save(); a.f(g, t, n); g.restore(); } return true; });
+    this.p = this.p.filter(p => { p.t += dt; const k = p.t / p.d; if (k >= 1) return false; p.vy += p.g * dt; p.vx *= Math.pow(.998, dt); p.x += p.vx * dt + Math.sin(p.t * .008 + p.r) * .4; p.y += p.vy * dt; const z = p.z * (k < .15 ? k / .15 : 1 - Math.pow((k - .15) / .85, 2)); g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx) + 1.57); g.fillStyle = k < .3 ? PM_C.yel : k < .6 ? p.c : PM_C.red; g.beginPath(); g.moveTo(0, -z * 1.5); g.quadraticCurveTo(z * .9, 0, 0, z * .8); g.quadraticCurveTo(-z * .9, 0, 0, -z * 1.5); g.fill(); g.restore(); return true; });
+    if (this.a.length || this.p.length) this.r = requestAnimationFrame(m => this.go(m)); else { g.clearRect(0, 0, this.s.W, this.s.H); this.c.style.display = 'none'; this.n = 0; }
+  }
+  /* brasas: v = força do estouro; up = quanto elas sobem depois */
+  emb(x, y, n, v = .5, sp = 6){ if (this.s.still) return; if (this.s.tv && TV.leve) n = Math.ceil(n / 3); for (let i = 0; i < n; i++){ const a = Math.random() * 6.283, q = v * (.35 + Math.random() * .8); this.p.push({x: x + Math.cos(a) * sp, y: y + Math.sin(a) * sp, vx: Math.cos(a) * q, vy: Math.sin(a) * q - v * .25, g: -.00022 - Math.random() * .0003, z: (this.s.tv ? 7 : 4.6) * (.6 + Math.random() * .9), d: 620 + Math.random() * 760, t: 0, r: Math.random() * 6, c: Math.random() < .5 ? PM_C.hot : '#ffb23a'}); } if (!this.r){ this.c.style.display = 'block'; this.r = requestAnimationFrame(m => this.go(m)); } }
+  /* a pimenta em (x, y), com z de altura; o = pose (pmParts) mais giro, achatada e quentura */
+  chi(g, x, y, z, o = {}){ g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.scale(z / 112 * (o.sx || 1), z / 112 * (o.sy || 1)); g.lineCap = 'round'; const A = g.globalAlpha;
+    pmParts(o).forEach(([d, c, w, a]) => { g.globalAlpha = A * (a == null ? 1 : a); const P = new Path2D(d), q = o.hot && (c === PM_C.red || c === PM_C.dk) ? pmCo(c, c === PM_C.red ? PM_C.hot : PM_C.red, o.hot) : c; if (w){ g.strokeStyle = q; g.lineWidth = w; g.stroke(P); } else { g.fillStyle = q; g.fill(P); } }); g.restore(); }
+  shape(g, x, y, P, c, k = 1){ g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = c; g.fill(new Path2D(pmD(P))); g.restore(); }
+  /* o fio que ainda liga duas bolas de fogo enquanto se separam */
+  neck(g, a, b, r, c){ const d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = 1 - d / (r * 3.3); if (k <= 0 || d < 2) return; g.save(); g.translate(a[0], a[1]); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); const h = r * .86, m = h * (k * 1.5 - .45); g.fillStyle = c; g.beginPath(); g.moveTo(r * .3, -h); g.quadraticCurveTo(d / 2, -m, d - r * .3, -h); g.lineTo(d - r * .3, h); g.quadraticCurveTo(d / 2, m, r * .3, h); g.closePath(); if (m > -h * .4) g.fill(); g.restore(); }
+}
+/* a mola da batida: 0 → assenta, para achatar e esticar */
+const pmSq = (t, a = .3) => t < 0 ? 0 : a * Math.exp(-t / 150) * Math.cos(t / 62);
+/* carta apimentada: escura, em brasa, com o tema na cor e quanto ela arde. A de mais de 18 é outra carta */
+const CA_LK = 'M0 40V22C5 24 8 17 7 8C14 13 17 20 19 24C23 20 24 13 22 3C32 10 35 18 36 25C41 22 43 16 41 9C50 14 53 20 54 26C59 21 61 12 58 0C70 8 74 18 74 26C78 23 80 18 79 12C86 16 89 21 90 25C94 22 97 17 97 11L100 14V40Z';
+const caHc = (e, i) => `<button class="ca-hc ${e[0] === 'x18' ? 'x18' : ''}" data-im="ev" data-v="${i}" style="--ca-c:${e[2]}" aria-label="${esc(e[1])}" tabindex="-1"><span class="ca-hf"><span class="ca-ht">${e[0] === 'x18' ? '<span class="ca-h18">18+</span>' : mixSv(mixIc(e[3]), 'ca-hi')}<svg class="ca-hl" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${CA_LK}"/></svg></span><span class="ca-hn"></span><span class="ca-hp">${CA_CHS.repeat(e[4] || 2)}</span></span></button>`;
 /* a maior letra em que o texto cabe na caixa, sem quebrar palavra */
 function caFit(t, w, h, max, min = 11){
   const W = t.split(' '), sp = imWd('a a') - imWd('aa'); for (let f = max; f > min; f -= .5){ let n = 1, x = 0, ok = true; for (const q of W){ const z = imWd(q) * f * 1.05; if (z > w){ ok = false; break; } if (x && x + sp * f + z > w){ n++; x = z; } else x += (x ? sp * f : 0) + z; } if (ok && n * f * 1.14 <= h) return f; } return min;
 }
+const caHk = () => G.q && G.q.pm ? ' ca-hot' + (G.q.pm.k === 'x18' ? ' x18' : '') : '';
 class CaStage extends ImStage {
   constructor(h, tv){ super(h, tv); this.e.classList.add('ca'); this.A0 = {...this.A}; this.bc = ['#1fc77e', '#fff', '#e3f05a', '#ffb629', '#4fb8ff']; this.vback = CA_LENS;
     if (!tv){ const b = this.pb = document.createElement('button'); b.className = 'ca-pb press'; b.dataset.im = 'pim'; b.innerHTML = CA_CHI() + '<span class="ca-pq"></span>'; b.hidden = true; im$('.im-mn', this.e).before(b); } }
+  get pfx(){ return this.fx || (this.fx = new PmFx(this)); }
   mkCard(){ return imEl('ca-none'); }
   card(){} hold(){}
   pal(lt, hot){ return hot ? ['255,240,150', '160,255,140', '255,255,255'] : lt ? ['120,214,110', '60,200,150', '240,214,90'] : ['80,240,150', '190,250,90', '60,200,200']; }
   mk(id){ const p = super.mk(id); p.k.innerHTML = '<g class="im-e"></g>'; return p; }
-  clean(){ super.clean(); if (this.bc0) this.bc = this.bc0; this.A = {...this.A0}; this.pick = null; this.pk = new Set(); this.laid = ''; this.e.classList.remove('ca-cnt'); im$$('.ca-fl', this.e).forEach(x => x.remove()); }
+  clean(){ super.clean(); if (this.bc0) this.bc = this.bc0; this.A = {...this.A0}; this.pick = null; this.pk = new Set(); this.laid = ''; if (this.fx && G.phase !== 'vote') this.fx.stop(); im$$('.ca-vl,.ca-pmt', this.e).forEach(x => x.remove()); this.e.classList.remove('ca-cnt'); im$$('.ca-fl', this.e).forEach(x => x.remove()); }
   later(ms, f){ const t = this.tk, id = setTimeout(() => { this.tm.delete(id); if (t === this.tk && !this.dead) f(); }, Math.max(0, ms)); this.tm.add(id); }
   /* ---- a carta da pergunta: um elemento só, da entrada à foto. mid = sozinha em cena; vote e top = no alto ---- */
   box(m){
@@ -15911,7 +15992,7 @@ class CaStage extends ImStage {
     if (land) return m === 'mid' ? {x: A.x + A.w * .635, y: A.y + A.h * .47, w: Math.min(A.w * .66, 380), h: A.h * .86, f: 30} : m === 'vote' ? {x: A.x + A.w * .17, y: A.y + A.h * .36, w: A.w * .34, h: A.h * .7, f: 21, s:1} : {x: A.x + A.w / 2, y: A.y + 19, w: A.w, h: 38, f: 17, s:1};
     return m === 'mid' ? {x: W / 2, y: A.y + (A.h - 78) * .5, w: Math.min(A.w - 36, 340), h: Math.min((A.h - 96) * .9, 390), f: 38} : {x: W / 2, y: A.y + (low ? 40 : 50), w: A.w, h: low ? 76 : 96, f: low ? 20 : 24, s:1};
   }
-  qtx(b){ const q = G.q, c = caQc(); return `<span class="ca-qk ${b.s ? 'ca-qks' : ''}">${mixSv(mixIc(c[3]), 'ca-qi')}${b.s ? '' : `<span class="ca-qn">${esc(c[1])}</span>`}</span><span class="ca-qt" style="font-size:${caFit(q.t, b.w - (b.s ? 74 : 44), b.h - (b.s ? 14 : 96), b.f)}px">${esc(q.t)}</span>`; }
+  qtx(b){ const q = G.q, c = caQc(); return `<span class="ca-qk ${b.s ? 'ca-qks' : ''}">${mixSv(mixIc(c[3]), 'ca-qi')}${b.s ? '' : `<span class="ca-qn">${esc(c[1])}${q.pm && q.pm.k === 'x18' ? ' · 18+' : ''}</span>${q.pm ? `<svg class="ca-ql" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${CA_LK}"/></svg>` : ''}`}</span><span class="ca-qt" style="font-size:${caFit(q.t, b.w - (b.s ? 74 : 44), b.h - (b.s ? 14 : 96), b.f)}px">${esc(q.t)}</span>`; }
   pose(m, still){
     const n = this.qc, b = this.box(m); if (!n) return; const old = im$('.ca-qf', n), g = n._b, s = n.style, k = `${m}|${Math.round(b.w)}|${Math.round(b.h)}|${Math.round(b.y)}`; if (n._k === k) return; n._k = k; n._b = b;
     Object.assign(s, {left: b.x - b.w / 2 + 'px', top: b.y - b.h / 2 + 'px', width: b.w + 'px', height: b.h + 'px', zIndex: m === 'mid' ? 8 : 4}); n.classList.toggle('ca-qs', !!b.s);
@@ -15932,34 +16013,58 @@ class CaStage extends ImStage {
     b.setAttribute('aria-label', m ? `Pimenta de ${gName(m.by)} na próxima` : `Apimentar a próxima: ${n}`); if (this.shK === 'Pimenta') this.pimSh();
   }
   pimSh(){
-    const m = G.pm, me = myId(), n = caPimLeft(me), mine = m && m.by === me, h = `<div class="ca-psh">${CA_CHI('ca-psi')}<p class="ca-pst">${mine ? 'A próxima pergunta é sua. Você vai escolher um dos envelopes na frente da mesa.' : m ? `${esc(gName(m.by))} pediu primeiro. Depois da próxima pergunta, dá para pedir de novo.` : n ? 'A próxima pergunta sai mais quente. Você escolhe um de três envelopes, e a pergunta lá dentro é surpresa.' : 'As suas pimentas acabaram nesta partida.'}</p><small class="ca-psn">${n ? `Você ainda tem ${imPl2(n, 'pimenta', 'pimentas')}` : 'Você não tem mais pimentas'}</small></div>${mine ? '<button class="nbtn press ca-psb" data-im="pimx">Desistir</button>' : !m && n ? '<button class="nbtn pri press ca-psb" data-im="pimgo">Apimentar a próxima</button>' : ''}`;
+    const m = G.pm, me = myId(), n = caPimLeft(me), mine = m && m.by === me, h = `<div class="ca-psh">${CA_CHI('ca-psi')}<p class="ca-pst">${mine ? 'A próxima pergunta é sua. Você vai escolher uma das cartas na frente da mesa.' : m ? `${esc(gName(m.by))} pediu primeiro. Depois da próxima pergunta, dá para pedir de novo.` : n ? 'A próxima pergunta sai mais quente. Você escolhe uma de três cartas pelo tema, e a pergunta é surpresa.' : 'As suas pimentas acabaram nesta partida.'}</p><small class="ca-psn">${n ? `Você ainda tem ${imPl2(n, 'pimenta', 'pimentas')}` : 'Você não tem mais pimentas'}</small></div>${mine ? '<button class="nbtn press ca-psb" data-im="pimx">Desistir</button>' : !m && n ? '<button class="nbtn pri press ca-psb" data-im="pimgo">Apimentar a próxima</button>' : ''}`;
     if (this.shK === 'Pimenta' && this._psh === h) return; this._psh = h; this.sheet('Pimenta', h);
   }
-  /* alguém pediu: a pimenta salta da pessoa e voa para o alto, em todos os aparelhos */
+  /* o selo da vez: a pimenta fica grudada em quem pediu até a pergunta dela. Mora dentro da pessoa, então anda junto */
+  pimTag(id, pop){ im$$('.ca-pg', this.e).forEach(x => { if (x._i !== id) x.remove(); }); const p = this.P[id]; if (!p || im$('.ca-pg', p.y)) return; const t = imEl('ca-pg', CA_CHI('', {f:0})); t._i = id; p.y.append(t); if (pop) this.an(t.firstChild, [{transform:'scale(1.35,.7)', easing:'ease-out'}, {transform:'scale(.9,1.12)', offset:.45, easing:'ease-in-out'}, {transform:'none'}], {duration:360}); }
+  /* onde fica o selo de uma pessoa, na conta do palco: [x, y, altura] */
+  tagAt(p){ return [p.X - p.z * .4, p.Y - p.z * .4, Math.max(20, Math.min(p.z * .5, 46))]; }
+  /* alguém pediu: a cabeça da pessoa pega fogo, a pimenta salta dela para o meio da tela, encara a mesa e volta para o ombro de quem pediu.
+     Igual em todos os aparelhos. No meio da contagem ela espera a foto; nada disso segura toque */
   pimIn(){
-    const m = G.pm, k = m ? m.by + m.at : ''; if (this.pmK === k) return; const first = this.pmK === undefined; this.pmK = k; if (!k || first || m.sel != null || this.still || hostNow() - m.at > 2600 + netSlack()) return; const p = this.P[m.by]; if (!p) return;
-    const tv = this.tv, z = tv ? 92 : 60, to = this.pb && !this.pb.hidden ? [this.W - (this.land ? 174 : 0) - 84, this.land ? 28 : 36] : [this.W / 2, this.top * .5], e = imEl('ca-fly', CA_CHI()); e.style.cssText = `width:${z}px;height:${z}px`; this.e.append(e); const T = (x, y, s, g) => `translate(${x - z / 2}px,${y - z / 2}px) scale(${s}) rotate(${g}deg)`;
-    this.warm(); this.hop(m.by, -16, {duration:460}); this.snd('fogo'); this.bits(p.X, p.Y, tv ? 20 : 14); setTimeout(() => { this.bc = this.bc0; }, 0);
-    e.animate([{transform: T(p.X, p.Y, .3, -30), opacity:0, easing:IM_EO}, {transform: T(p.X, p.Y - p.z * .5 - z * .45, 1.15, 8), opacity:1, offset:.24, easing:'ease-in-out'}, {transform: T(p.X, p.Y - p.z * .5 - z * .4, 1, -4), opacity:1, offset:.52, easing:'cubic-bezier(.5,0,.3,1)'}, {transform: T(to[0], to[1], tv ? .5 : .42, 0), opacity:1, offset:.93}, {transform: T(to[0], to[1], .3, 0), opacity:0}], {duration:1500, fill:'forwards'}).onfinish = () => { e.remove(); if (this.pb) this.an(this.pb, [{transform:'none'}, {transform:'scale(1.22)'}, {transform:'none'}], {duration:300}); };
+    const m = G.pm, k = m ? m.by + m.at : ''; if (!m || m.sel != null){ this.pmK = k; if (G.phase !== 'pim') this.pimTag(''); return; }
+    if (this.pmK === k){ if (!this.pmGo) this.pimTag(m.by); return; } const first = this.pmK === undefined; if (G.phase === 'reveal' && this.rd !== this.key && !first) return; this.pmK = k; const p = this.P[m.by]; if (!p) return;
+    if (first || this.still || G.phase === 'vote' && this.rd !== this.key){ this.pimTag(m.by, 1); return; }
+    const {W, H, tv, land, A0: A} = this, Z = tv ? Math.min(300, A.h * .6) : land ? A.h * .66 : Math.min(W * .62, H * .33), C = [land ? A.x + A.w / 2 : W / 2, tv || land ? A.y + A.h * .46 : H * .45], fx = this.pfx, T = CA_PM, me = m.by === myId() && !tv, L = this.wide ? 1 : .8, t0 = performance.now(), clk = () => performance.now() - t0, tk = this.pmGo = {}, on = f => () => { if (this.pmGo === tk && !this.dead) f(); }, at = (ms, f) => setTimeout(on(f), ms);
+    this.pimTag(''); fx.z(24); const vl = imEl('ca-vl'), tx = imEl('ca-pmt', `<small class="ca-pms">${me ? 'A próxima é sua' : esc(gName(m.by)) + ' pediu'}</small><span class="ca-pmb">${[...'PIMENTA!'].map(c => `<i class="ca-pml">${c}</i>`).join('')}</span>`); vl.style.cssText = `--x:${C[0]}px;--y:${C[1]}px`; const ts = Math.min(tv ? 62 : 46, W * .12); tx.style.cssText = `left:${C[0]}px;top:${C[1] + Z * .57}px;font-size:${ts}px`; this.e.append(vl, tx);
+    vl.animate([{opacity:0}, {opacity:0, offset:.12, easing:'ease-out'}, {opacity:1, offset:.32}, {opacity:1, offset:.74, easing:'ease-in-out'}, {opacity:0}], {duration: T.ask, fill:'both'}).onfinish = () => vl.remove();
+    const s0 = im$('.ca-pms', tx); s0.animate([{opacity:0, transform:'translateY(12px)', easing:IM_EO}, {opacity:1, transform:'none'}], {duration:300, delay: T.hit + 120, fill:'both'});
+    im$$('.ca-pml', tx).forEach((e, i) => { e.animate([{transform:'translateY(.7em) scale(.4,1.5) rotate(-14deg)', opacity:0, easing:'cubic-bezier(.2,.8,.3,1)'}, {transform:'translateY(-.16em) scale(1.08,.94)', opacity:1, offset:.55, easing:'ease-in-out'}, {transform:'none', opacity:1}], {duration:420, delay: T.hit + 40 + i * 34, fill:'both'}); });
+    setTimeout(() => { const a = tx.animate([{transform:'translate(-50%,0)', opacity:1, easing:'cubic-bezier(.5,-.3,.9,.6)'}, {transform:'translate(-50%,-34px) scale(.5)', opacity:0}], {duration:260, fill:'forwards'}); a.onfinish = () => tx.remove(); }, T.back - 60);
+    this.hop(m.by, -12, {duration:420, delay:60}); this.snd('fogo'); at(230, () => this.snd('salto')); at(T.hit, () => { this.snd('baque'); if (!tv && navigator.vibrate) try{ navigator.vibrate([22, 40, 60]); }catch(_){} fx.emb(C[0], C[1] + Z * .2, 34, L, Z * .3); this.ids().forEach((i, j) => this.hop(i, -10, {duration:340, delay: j * 12})); }); at(T.wink, () => this.snd('pisca')); at(T.back + 40, () => this.snd('salto'));
+    let em = 0; fx.play(T.ask, (g, t) => {
+      const q = this.P[m.by] || p, z0 = q.z * .55, a = [q.X, q.Y - q.z * .5], j = this.tagAt(q), k1 = pmK(200, T.hit, t), out = pmK(T.back + 90, T.ask - 60, t), sq = pmSq(t - T.hit), wk = pmK(T.wink - 120, T.wink, t) * (1 - pmK(T.wink + 190, T.wink + 330, t)), pre = pmK(T.back - 110, T.back + 90, t) * (1 - out);
+      if (t < T.hit) pmFire(g, q.X, q.Y - q.z * .3, q.z * .8, q.z * 1.15 * pmO(pmK(0, 230, t)) * (1 - pmK(T.hit - 260, T.hit, t)), t, 1, 5);
+      const f = pmO(pmK(T.hit - 40, T.hit + 200, t)) * (1 - pmI(pmK(T.back - 160, T.back + 160, t))); if (f > .01) pmFire(g, C[0], C[1] + Z * .42, Z * (1.12 + sq * .5), Z * 1.22 * f * (1 + sq * .8), t, 1, 7);
+      if (t > 200){ let x, y, z, ro = 0, b, o = {}; if (t < T.hit){ const e = k1 * k1 * (3 - 2 * k1); x = pmL(a[0], C[0], e); y = pmL(a[1], C[1], e) - Math.sin(k1 * 3.14) * H * .12; z = pmL(z0 * .4, Z, pmIO(k1)); ro = (1 - pmO(k1)) * -6.283; b = Math.sin(k1 * 3.14) * .9; o = {m:.9, sy: 1 + Math.sin(k1 * 3.14) * .16, sx: 1 - Math.sin(k1 * 3.14) * .1}; }
+        else if (!out){ const u = t - T.hit; x = C[0]; y = C[1] + sq * Z * .18; z = Z; b = Math.sin(u / 150) * .5 * Math.exp(-u / 520) - pre * .4; o = {m: .5 + .5 * Math.exp(-u / 300) + wk * .1 - pre * .2, w: wk, s: Math.sin(u / 95) * .9 * Math.exp(-u / 420), sx: 1 + sq + pre * .14, sy: 1 - sq - pre * .16, e: [wk ? 0 : pmL(q.X < C[0] ? -.7 : .7, 0, pmK(180, 420, u)), wk ? 0 : pmL(q.Y < C[1] ? -.6 : .6, 0, pmK(180, 420, u))]}; ro = Math.sin(u / 170) * .09 * Math.exp(-u / 520); y += pre * Z * .05; }
+        else { const e = pmIO(out); x = pmL(C[0], j[0], e); y = pmL(C[1], j[1], e) - Math.sin(out * 3.14) * H * .1; z = pmL(Z, j[2], pmO(out) * .5 + e * .5); ro = pmO(out) * 6.283; b = -Math.sin(out * 3.14) * .9; o = {m:.7, f: 1 - pmK(.7, 1, out), sy: 1 + Math.sin(out * 3.14) * .14, sx: 1 - Math.sin(out * 3.14) * .1}; if (t - em > 34){ em = t; fx.emb(x, y, 1, .08, z * .2); } }
+        fx.chi(g, x, y, z, {...o, b, rot: ro}); }
+    }, clk, on(() => { this.pmGo = null; if (G.pm && G.pm.by === m.by && G.phase !== 'pim'){ this.pimTag(m.by, 1); const q = this.P[m.by], j = q && this.tagAt(q); if (j){ fx.emb(j[0], j[1], 9, .22, 4); this.hop(m.by, 5, {duration:260}); } } }));
   }
   warm(){ this.bc0 = this.bc0 || this.bc; this.bc = ['#ff4a34', '#ffb629', '#ff8a3d', '#fff0c4', '#e8322a']; }
-  /* onde a mesa e os envelopes ficam: b = a faixa livre, [x, y, w, h] de cada um */
+  /* onde as cartas ficam: [x, y, w, h] de cada uma, no maior tamanho que cabe na faixa livre */
   evs(n){
-    const {A0: A, tv, land, wide} = this, b = tv ? wide ? {x: A.x + A.w * .25, y: A.y + 8, w: A.w * .73, h: A.h - 118} : {x: A.x, y: A.y + 230, w: A.w, h: A.h - 370} : land ? {x: A.x + A.w * .3, y: A.y, w: A.w * .7, h: A.h} : {x: A.x, y: A.y + Math.min(150, A.h * .3), w: A.w, h: A.h - 84 - Math.min(150, A.h * .3)};
-    const g = tv ? 26 : 12, w = Math.min((b.w - g * (n - 1)) / n, b.h * (tv && wide ? .8 : land ? .62 : .8) / 1.12, tv ? 230 : 150), h = w * 1.12, cx = b.x + b.w / 2, y = b.y + b.h * (tv || land ? .5 : .46); return Array.from({length:n}, (_, i) => [cx + (i - (n - 1) / 2) * (w + g), y, w, h]);
+    const {A0: A, tv, land, wide} = this, top = tv ? wide ? 0 : 230 : land ? 0 : Math.min(150, A.h * .27), b = tv ? wide ? {x: A.x + A.w * .25, y: A.y + 4, w: A.w * .75, h: A.h - 118} : {x: A.x, y: A.y + top, w: A.w, h: A.h - top - 140} : land ? {x: A.x + A.w * .3, y: A.y, w: A.w * .7, h: A.h} : {x: A.x, y: A.y + top, w: A.w, h: A.h - 84 - top};
+    const g = tv ? 28 : 12, mx = tv ? 250 : 178, R = pmL(1.36, 1.56, pmK(1.5, 1.9, b.h / Math.min((b.w - g * (n - 1)) / n, mx))), cx = b.x + b.w / 2, y = b.y + b.h / 2, w1 = Math.min((b.w - g * (n - 1)) / n, b.h * .94 / R, mx), w2 = n === 3 ? Math.min((b.w - g) / 2, (b.h - g * 2.4) / 2 / R, mx) : 0;
+    /* em fila; com altura sobrando, uma em cima e duas embaixo, porque assim cada carta fica maior */
+    if (w2 > w1 * 1.1){ const h = w2 * R, d = (h + g) / 2, e = (w2 + g) / 2; return [[cx, y - d, w2, h], [cx - e, y + d, w2, h], [cx + e, y + d, w2, h]]; }
+    return Array.from({length:n}, (_, i) => [cx + (i - (n - 1) / 2) * (w1 + g), y, w1, w1 * R]);
   }
-  /* o envelope escolhido fica no palco até a carta sair dele, já na fase seguinte */
-  envGo(){ const L = this.ev; this.ev = null; if (L) L.forEach(e => { if (e._gone) return; const v = e._mv || [0, 0]; e.style.zIndex = 1; const a = this.an(e, [{opacity:1}, {transform:`translate(${v[0]}px,${this.H}px) rotate(8deg)`, opacity:1}], {duration:520, delay:260, easing:'cubic-bezier(.5,0,.9,.5)', fill:'forwards'}); if (a) a.onfinish = () => e.remove(); else e.remove(); }); }
-  /* a carta nasce de dentro do envelope aberto e cresce até o lugar dela */
+  evOff(){ const L = this.ev; this.ev = null; if (L) L.forEach(e => e.remove()); }
+  /* a carta escolhida vira a pergunta: gira em duas metades, no ar, e cresce até o lugar dela */
   askEv(){
-    const c = this.ev && this.ev.find(e => !e._gone); if (!c || this.still) { this.envGo(); return this.ask('mid'); }
-    const q = this.box('mid'), o = c._at; this.gone(); const n = this.qc = imEl('ca-q'); n.style.setProperty('--ca-c', caQc()[2]); this.e.append(n); this.pose('mid'); const k = o[2] * .84 / q.w; c.style.zIndex = 7;
-    n.animate([{transform:`translate(${o[0] - q.x}px,${o[1] - o[3] * .3 - q.y}px) scale(${k})`, opacity:1, easing:'cubic-bezier(.3,0,.3,1)'}, {transform:`translate(${(o[0] - q.x) * .5}px,${(o[1] - o[3] * (this.wide ? .3 : .8) - q.y) * .7}px) scale(${k + (1 - k) * .35}) rotate(-3deg)`, offset:.4, easing:'cubic-bezier(.2,.7,.3,1)'}, {transform:'scale(1.035) rotate(.6deg)', offset:.78, easing:'ease-in-out'}, {transform:'none'}], {duration:900});
-    this.envGo(); this.warm(); this.run(330, () => { this.bits(q.x, q.y, this.tv ? 34 : 24); this.bc = this.bc0; }); this.snd('vira');
+    const c = this.ev && this.ev.find(e => !e._gone); if (!c || this.still){ if (this.fx) this.fx.stop(); this.evOff(); return this.ask('mid'); } this.ev.forEach(e => { if (e !== c) e.remove(); }); this.ev = null;
+    const q = this.box('mid'), o = c._at, S = o[2] / c.offsetWidth, m = [(o[0] + q.x) / 2, (o[1] + q.y) / 2], d = c._mv || [0, 0], x0 = o[0] - d[0], y0 = o[1] - d[1], K = Math.min(q.w * .8 / c.offsetWidth, q.h * .92 / c.offsetHeight); this.gone(); const n = this.qc = imEl('ca-q' + caHk()); n.style.setProperty('--ca-c', caQc()[2]); this.e.append(n); this.pose('mid'); n._q = G.spin; c.style.zIndex = 9;
+    const A = 250, B = 620, fx = this.pfx, F = G.q.pm && G.q.pm.k === 'x18' ? PM_F18 : PM_F; fx.stop(); fx.z(7); c.animate([{transform:`translate(${d[0]}px,${d[1]}px) scale(${S})`, easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:`translate(${m[0] - x0}px,${m[1] - y0 - 16}px) rotate(-4deg) scale(${K * .03},${K * 1.04})`}], {duration:A, fill:'forwards'}).onfinish = () => c.remove();
+    n.animate([{transform:`translate(${m[0] - q.x}px,${m[1] - q.y - 16}px) rotate(-4deg) scale(.03,.96)`, easing:'cubic-bezier(.1,.6,.3,1)'}, {transform:`translate(${(m[0] - q.x) * .3}px,-12px) rotate(1.6deg) scale(1.07)`, offset:.42, easing:'ease-in-out'}, {transform:'translate(0,3px) scale(.985,.99)', offset:.72, easing:'ease-in-out'}, {transform:'none'}], {duration:B, delay:A, fill:'backwards'}); n.style.visibility = 'hidden'; this.later(A - 16, () => { n.style.visibility = ''; });
+    this.later(A, () => { this.snd('abre'); fx.emb(q.x, q.y, 42, this.wide ? 1 : .85, Math.min(q.w, q.h) * .3); });
+    fx.play(1250, (g, t) => { const u = pmIO(pmK(0, A + 60, t)), h = (1 + pmSq(t - A, .4)) * (1 - pmIO(pmK(720, 1250, t))); pmFire(g, pmL(o[0], q.x, u), pmL(o[1] + o[3] * .5, q.y + q.h * .46, u), pmL(o[2] * 1.55, q.w * 1.2, u), pmL(o[3] * 1.62, q.h * 1.3, u) * h, t + 900, 1, 7, F); });
   }
   /* carta nova: sobe de costas, vira em duas metades e mostra a pergunta */
   ask(m){
-    this.gone(); const c = caQc(), n = this.qc = imEl('ca-q'); n.style.setProperty('--ca-c', c[2]); n._q = G.spin; this.e.append(n); this.pose(m); if (this.still || m !== 'mid') return;
+    this.gone(); const c = caQc(), n = this.qc = imEl('ca-q' + caHk()); n.style.setProperty('--ca-c', c[2]); n._q = G.spin; this.e.append(n); this.pose(m); if (this.still || m !== 'mid') return;
     const v = imEl('ca-qv', CA_LENS), H = this.H; n.append(v);
     n.animate([{transform:`translateY(${H * .8}px) rotate(9deg)`, easing:'cubic-bezier(.15,.8,.3,1)'}, {transform:'translateY(-9px) rotate(-1.5deg)', offset:.42, easing:'ease-in-out'}, {transform:'none', offset:.56, easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:'perspective(900px) translateY(-14px) rotateY(90deg)', offset:.76, easing:'cubic-bezier(.1,.6,.3,1)'}, {transform:'none'}], {duration:1060});
     v.animate([{opacity:1}, {opacity:1, offset:.755}, {opacity:0, offset:.765}, {opacity:0}], {duration:1060}).onfinish = () => v.remove(); this.run(170, () => this.snd('carta')); this.run(720, () => this.snd('vira'));
@@ -16020,16 +16125,29 @@ async function caCount(s, rv, T, t, has){
 }
 
 const CA_PH = {
-  /* a pimenta cai, estoura e dela saem os envelopes; quem pediu escolhe na frente de todos */
+  /* a pimenta sai de quem pediu, cai no meio, ferve, vira uma bola de fogo, se parte em três e cada parte vira uma carta. Uma conta só do tempo da fase */
   async pim(s, t){
-    const m = G.pm, L = s.ids(), A = s.A0, tv = s.tv, by = m.by, O = L.filter(i => i !== by), me = caPimMe(by) && !tv; s.gone(); s.put(''); s.room.mood('red'); s.title('Pimenta!', `${gName(by)} apimentou a pergunta ${G.round}`); s.foot(imSay('Lá vem') + imHB());
-    if (tv){ const h = 112; s.at(by, ...(s.wide ? [A.x + A.w * .125, A.y + (A.h - h) * .47, 132] : [s.W / 2, A.y + 104, 150]), {zi:3, nw: s.wide ? A.w * .24 : A.w}); s.grid(O, {x: A.x, y: A.y + A.h - h, w: A.w, h}, 70, true); } else if (s.land) s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 46, false); else { const h = Math.min(150, A.h * .3); s.at(by, s.W / 2, A.y + h * .42, Math.min(92, h * .62), {zi:3, nw: A.w}); s.grid(O, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); }
-    const P = s.evs(m.E.length), cx = P.reduce((a, p) => a + p[0], 0) / P.length, y = P[0][1], z = P[0][3] * 1.05, fs = Math.min(...m.E.map(e => caFit(e[1], P[0][2] * .8, P[0][3] * .25, tv ? 30 : 17, 9)));
-    s.ev = m.E.map((x, i) => { const e = imEl('', caEv(x, i)).firstChild, p = P[i]; e._at = p; e.style.cssText += `;left:${p[0] - p[2] / 2}px;top:${p[1] - p[3] / 2}px;width:${p[2]}px;height:${p[3]}px;opacity:0`; const n = im$('.ca-evn', e); n.textContent = x[1]; n.style.fontSize = fs + 'px'; s.e.append(e); return e; });
-    await s.til(120, t); s.shades(.5, by); s.look(cx, y); const c = imEl('ca-fly', CA_CHI()); c.style.cssText = `width:${z}px;height:${z}px;left:${cx - z / 2}px;top:${y - z / 2}px`;
-    if (!s.still){ s.e.append(c); s.snd('fogo'); s.warm(); const a = c.animate([{transform:`translateY(${-y - z}px) rotate(-50deg)`, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:'none', offset:.4, easing:'ease-out'}, {transform:'translateY(8px) scale(1.16,.84)', offset:.5, easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'translateY(-14px) scale(.94,1.08) rotate(5deg)', offset:.7, easing:'ease-in-out'}, {transform:'scale(1.3)', opacity:1, offset:.88, easing:'ease-in'}, {transform:'scale(.2)', opacity:0}], {duration:980, fill:'forwards'}); a.onfinish = () => c.remove(); s.run(400, () => { s.hop(by, -18, {duration:460}); s.ids().forEach((i, k) => { if (i !== by) s.hop(i, -9, {duration:360, delay: k * 14}); }); }); s.run(860, () => { s.bits(cx, y, tv ? 44 : 30); s.bc = s.bc0; }); }
-    await s.til(1000, t); s.ev.forEach((e, i) => { const p = P[i]; e.style.opacity = 1; s.an(e, [{transform:`translate(${cx - p[0]}px,0) scale(.15) rotate(${(i - 1) * 30}deg)`, opacity:0, easing:'cubic-bezier(.2,.7,.3,1)'}, {opacity:1, offset:.2}, {transform:`translateY(-10px) scale(1.06) rotate(${(i - 1) * 5}deg)`, offset:.62, easing:'ease-in-out'}, {transform:'none'}], {duration:620, delay: i * 90, fill:'backwards'}); s.run(i * 90, () => s.snd('env', i)); });
-    await s.til(1750, t); s.rd = s.key; s.live();
+    const m = G.pm, L = s.ids(), A = s.A0, tv = s.tv, by = m.by, O = L.filter(i => i !== by), T = CA_PM; s.gone(); s.evOff(); s.put(''); s.pmGo = null; s.room.mood('red'); s.title('Pimenta!', `${gName(by)} apimentou a pergunta ${G.round}`); s.foot(imSay('Lá vem') + imHB());
+    if (tv){ const h = 112; s.at(by, ...(s.wide ? [A.x + A.w * .125, A.y + (A.h - h) * .47, 132] : [s.W / 2, A.y + 104, 150]), {zi:3, nw: s.wide ? A.w * .24 : A.w}); s.grid(O, {x: A.x, y: A.y + A.h - h, w: A.w, h}, 70, true); } else if (s.land) s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 46, false); else { const h = Math.min(150, A.h * .27); s.at(by, s.W / 2, A.y + h * .42, Math.min(92, h * .62), {zi:3, nw: A.w}); s.grid(O, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); }
+    const P = s.evs(m.E.length), n = P.length, cx = P.reduce((a, p) => a + p[0], 0) / n, cy = P.reduce((a, p) => a + p[1], 0) / n, [, , w, h] = P[0], Z = Math.min(h * 1.24, tv ? 300 : 230, s.W * .62), fs = Math.min(...m.E.map(e => caFit(e[1], w * .84, h * .21, tv ? 31 : 19, 9)));
+    s.ev = m.E.map((x, i) => { const e = imEl('', caHc(x, i)).firstChild, p = P[i]; e._at = p; e.style.cssText += `;left:${p[0] - w / 2}px;top:${p[1] - h / 2}px;width:${w}px;height:${h}px;opacity:0;--ca-w:${w}px`; const q = im$('.ca-hn', e); q.textContent = x[1]; q.style.fontSize = fs + 'px'; s.e.append(e); return e; });
+    await s.til(80, t); s.shades(.5, by); s.look(cx, cy); s.pimTag('');
+    if (!s.still){
+      const fx = s.pfx, R = Math.min(w * .44, Z * .4), card = pmCard(w, h, w * .1), ball = pmBall(R), clk = () => hostNow() - s.a0; let em = 0; fx.z(5); s.run(200, () => s.snd('salto')); s.run(T.fall - 80, () => { s.snd('baque'); fx.emb(cx, cy + Z * .3, 24, s.wide ? .9 : .7, Z * .3); s.ids().forEach((i, k) => s.hop(i, i === by ? -16 : -9, {duration:360, delay: k * 12})); }); s.run(T.boil - 80, () => s.snd('ferve')); s.run(T.boom - 80, () => { s.snd('bum'); fx.emb(cx, cy, 46, s.wide ? 1.15 : .95, R * .6); if (!tv && navigator.vibrate) try{ navigator.vibrate([30, 30, 70]); }catch(_){} s.ids().forEach((i, k) => s.hop(i, -14, {duration:420, delay: k * 9})); });
+      fx.play(T.card + 40, (g, t) => {
+        const q = s.P[by], a = q ? s.tagAt(q) : [cx, 0, 30];
+        if (t < T.boom){ const k = pmK(240, T.fall, t), sq = pmSq(t - T.fall), bo = pmK(T.boil, T.boom, t), f = pmO(pmK(T.fall - 30, T.fall + 220, t)) * (.8 + bo * .5), sh = bo * bo * Z * .035; if (f > 0) pmFire(g, cx, cy + Z * .42, Z * (1.05 + bo * .25 + sq * .5), Z * 1.12 * f * (1 + sq * .7), t * (1 + bo * .5), 1, 7);
+          if (k < 1){ const e = k * k * (3 - 2 * k), up = Math.sin(k * 3.14); fx.chi(g, pmL(a[0], cx, e), pmL(a[1], cy, e) - up * h * .3, pmL(a[2], Z, pmIO(k)), {rot: (1 - pmO(k)) * 6.283, b: up * .9, m:.9, f: pmK(.1, .4, k), sy: 1 + up * .16, sx: 1 - up * .1}); if (t > 240 && t - em > 40){ em = t; fx.emb(pmL(a[0], cx, e), pmL(a[1], cy, e), 1, .06, 8); } }
+          else { const u = t - T.fall, pu = bo * (1 + .06 * Math.sin(t * .05)); fx.chi(g, cx + Math.sin(t * .09) * sh, cy + sq * Z * .16 + Math.cos(t * .11) * sh, Z, {b: Math.sin(u / 140) * .5 * Math.exp(-u / 420) + Math.sin(t * .045) * bo * .22, m: .55 + .45 * Math.max(bo, Math.exp(-u / 240)), s: Math.sin(u / 90) * .8 * Math.exp(-u / 380) + Math.sin(t * .07) * bo * .5, sx: 1 + sq + pu * .17, sy: 1 - sq + pu * .06, hot: bo * bo, e: [0, bo * -.5]}); } return; }
+        const k0 = pmO(pmK(T.boom, T.boom + 200, t)), sp = pmK(T.boom + 130, T.split, t), e = pmIO(sp), pu = pmSq(t - T.boom - 60, .34), kc = pmIO(pmK(T.split - 160, T.card, t)), pt = P.map(p => [pmL(cx, p[0], pmBk(sp)), pmL(cy, p[1], e) - Math.sin(sp * 3.14) * h * .1]), r = pmL(R * 1.5, R, e), col = pmCo(PM_C.hot, PM_C.crd, pmK(.15, 1, kc));
+        const fl = (1 - kc) * (.6 + .4 * k0); if (fl > .02) pt.forEach((c, i) => pmFire(g, c[0], c[1] + r * .5, r * 2.5, r * 3.2 * fl, t + i * 170, 1, 5));
+        const S0 = k0 < 1 ? pmMx(pmBody(0).map(p => [p[0] * Z / 112, p[1] * Z / 112]), pmBall(r), k0) : pmBall(r), S = kc ? pmMx(ball, card, pmBk(kc)) : S0, lay = (c, q) => { if (sp > 0 && sp < 1) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) fx.neck(g, pt[i], pt[j], r * q, c); pt.forEach(p => fx.shape(g, p[0], p[1], S, c, q * (kc ? 1 : 1 + pu * (1 - e)))); };
+        lay(col, 1); if (kc < 1){ g.globalAlpha = 1 - kc; lay('#ffa22c', .8); lay(PM_C.yel, .58); g.globalAlpha = 1; }
+      }, clk);
+      s.run(T.boom + 40, () => {}); m.E.forEach((_, i) => s.run(T.split + 60 + i * 70, () => s.snd('env', i)));
+    }
+    await s.til(T.card, t); s.ev.forEach((e, i) => { e.style.opacity = 1; s.an(e, [{transform:'none'}, {transform:'scale(1.045,.955)', offset:.3}, {transform:'scale(.985,1.015)', offset:.65}, {transform:'none'}], {duration:380, delay: i * 40, easing:'ease-in-out'}); s.an(im$('.ca-hf', e), [{opacity:0}, {opacity:1}], {duration:200, delay: i * 50, fill:'backwards'}); s.an(im$('.ca-ht', e), [{transform:'translateY(70%)', easing:IM_EO}, {transform:'none'}], {duration:380, delay: i * 50, fill:'backwards'}); const ic = e.querySelector('.ca-hi,.ca-h18'); s.an(ic, [{transform:'scale(.2) rotate(-50deg)'}, {transform:'none'}], {duration:520, delay: 90 + i * 60, easing:IM_SPRING, fill:'backwards'}); im$$('.ca-chs', e).forEach((x, j) => s.an(x, [{transform:'scale(0) rotate(60deg)'}, {transform:'none'}], {duration:460, delay: 230 + i * 60 + j * 80, easing:IM_SPRING, fill:'backwards'})); });
+    await s.til(T.live, t); s.rd = s.key; s.live();
   },
   async vote(s, t){
     const L = s.ids(), A = s.A0, tv = s.tv; s.room.mood('calm'); s.put(''); s.title(`Pergunta ${G.round} de ${G.cfg.rounds}`, G.sw ? 'Pergunta vetada: aí vem outra' : G.q.pm ? `Pimenta de ${gName(G.q.pm.by)}` : caQc()[1]);
@@ -16072,12 +16190,17 @@ const CA_PH = {
 const CA_LV = {
   pim(s){
     const m = G.pm, me = caPimMe(m.by) && !s.tv, nd = me && caNd(m.by), n = gName(m.by), k = m.sel, L = s.ev || []; L.forEach(e => { e.classList.toggle('on', me && k < 0); e.tabIndex = me && k < 0 ? 0 : -1; });
-    if (k < 0){ s.title(me && !nd ? 'Escolha um envelope' : 'Pimenta!', me && !nd ? 'A pergunta é surpresa' : `${n} escolhe um envelope`); s.foot((me ? imSay('Toque em um envelope') : imSay(`${esc(n)} está escolhendo`)) + imHB()); return; }
-    s.title('Pimenta!', `${n} escolheu ${m.E[k][1]}`); s.foot(imSay('Abrindo o envelope') + imHB()); const c = L[k]; if (!c || c._op) return; c._op = 1; s.snd('conta', 2);
-    const old = Math.max(0, hostNow() - m.t1) > 900 + netSlack(), o = c._at, q = L[Math.floor(L.length / 2)]._at, big = s.tv && s.wide, x = big ? s.A0.x + s.A0.w / 2 : L.length % 2 ? q[0] : (L[0]._at[0] + L[L.length - 1]._at[0]) / 2, z = big ? 1 : s.tv ? 1.2 : 1.16;
-    L.forEach((e, i) => { if (e === c) return; e._gone = 1; const d = i < k ? -1 : 1, a = old ? null : s.an(e, [{transform:'none', easing:'cubic-bezier(.4,-.4,.8,.5)'}, {transform:`translate(${d * 40}px,${s.H - e._at[1] + e._at[3]}px) rotate(${d * 24}deg)`}], {duration:560, delay: 60, fill:'forwards'}); if (a) a.onfinish = () => e.remove(); else e.remove(); });
-    c.style.zIndex = 7; c.classList.add('open'); const mv = [x - o[0], big ? 0 : o[3] * .16]; c.style.transform = `translate(${mv[0]}px,${mv[1]}px) scale(${z})`; if (!old) s.an(c, [{transform:'none', easing:'ease-out'}, {transform:'scale(.93)', offset:.16, easing:'cubic-bezier(.4,0,.2,1)'}, {transform:`translate(${mv[0]}px,${mv[1] - 6}px) scale(${z * 1.03})`, offset:.72, easing:'ease-in-out'}, {transform: c.style.transform}], {duration:620});
-    c._mv = mv; c._at = [x, o[1] + mv[1], o[2] * z, o[3] * z]; if (old || s.still) c.classList.add('now'); s.run(480, () => s.snd('abre'));
+    if (k < 0){ s.title(me && !nd ? 'Escolha uma carta' : 'Pimenta!', me && !nd ? 'A pergunta é surpresa' : `${n} escolhe uma carta`); s.foot((me ? imSay('Toque em uma carta') : imSay(`${esc(n)} está escolhendo`)) + imHB()); return; }
+    /* a escolhida afunda, as outras duas voltam a ser fogo e são sugadas por ela; cheia de brasa, ela sobe para o meio */
+    s.title(m.E[k][1] + '!', `A carta de ${n}`); s.foot(imSay('Virando a carta') + imHB()); const c = L[k]; if (!c || c._op) return; c._op = 1; L.forEach(e => { if (e !== c) e._gone = 1; });
+    const o = c._at, w = o[2], h = o[3], b = s.box('mid'), x = s.wide && !s.land || s.tv ? s.A0.x + s.A0.w / 2 : L.reduce((a, e) => a + e._at[0], 0) / L.length, side = s.wide || s.land, q0 = s.P[m.by], up = side || !q0 ? s.A0.y + (s.tv ? 26 : 0) : q0.Y + q0.z / 2 + (s.tv ? 46 : 30), dn = s.A0.y + s.A0.h - (side ? s.tv ? 118 : 0 : s.tv ? 126 : 82), z = Math.min(1.24, (dn - up) / h), y = Math.max(up + h * z / 2, Math.min(dn - h * z / 2, side ? o[1] : pmL(o[1], b.y, .5))), mv = [x - o[0], y - o[1]], old = s.still || hostNow() - m.t1 > 900 + netSlack(), end = `translate(${mv[0]}px,${mv[1]}px) scale(${z})`; c._mv = mv; c._at = [x, y, w * z, h * z]; c.style.zIndex = 8;
+    if (old){ L.forEach(e => { if (e !== c) e.remove(); }); c.style.transform = end; return; }
+    const fx = s.pfx, R = w * .4, card = pmCard(w, h, w * .1), ball = pmBall(R), out = L.filter(e => e !== c).map((e, i) => ({e, p: e._at, d: i * 110})), H1 = 600, F = m.E[k][0] === 'x18' ? PM_F18 : PM_F; fx.z(7); s.snd('conta', 2); s.later(130, () => s.snd('suga'));
+    out.forEach(({e, d}) => { s.an(im$('.ca-hf', e), [{opacity:1}, {opacity:0}], {duration:150, delay:d, fill:'both'}); s.later(150 + d, () => { e.style.opacity = 0; }); });
+    fx.play(6000, (g, t) => { const gl = pmO(pmK(H1 - 60, H1 + 260, t)), mk = pmIO(pmK(820, 1300, t)), Zz = pmL(1, z, mk); if (gl > 0) pmFire(g, o[0] + mv[0] * mk, o[1] + mv[1] * mk + h * Zz * .5, w * Zz * 1.55, h * Zz * 1.62 * gl * (1 + pmSq(t - H1, .3)), t, 1, 7, F);
+      out.forEach(({p, d}) => { const u = t - d, a = pmIO(pmK(120, 340, u)), f = pmK(300, H1, u); if (u < 150 || f >= 1) return; const e = f * f * (2.2 - 1.2 * f), X = pmL(p[0], o[0], e), Y = pmL(p[1], o[1], e) - Math.sin(f * 3.14) * h * .32, q = 1 - .62 * f * f; pmFire(g, X, Y + R * .5 * q, R * 2.5 * q, R * 3.1 * q * a, t + d * 3, 1, 5); fx.shape(g, X, Y, pmMx(card, ball, a), pmCo(PM_C.crd, PM_C.hot, a), q); if (a > .1){ g.globalAlpha = a; fx.shape(g, X, Y, ball, '#ffa22c', .8 * q); fx.shape(g, X, Y, ball, PM_C.yel, .58 * q); g.globalAlpha = 1; } }); });
+    s.an(c, [{transform:'none', easing:'ease-out'}, {transform:'scale(.93)', offset:.07, easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'none', offset:.2}, {transform:'none', offset:.34, easing:'ease-out'}, {transform:'scale(1.09)', offset:.39, easing:'ease-in-out'}, {transform:'scale(1.02)', offset:.45, easing:'ease-out'}, {transform:'scale(1.1)', offset:.49, easing:'ease-in-out'}, {transform:'scale(1.03)', offset:.56, easing:'cubic-bezier(.5,0,.2,1)'}, {transform:`translate(${mv[0]}px,${mv[1] - 8}px) scale(${z * 1.02})`, offset:.88, easing:'ease-in-out'}, {transform: end}], {duration:1480}); c.style.transform = end;
+    [0, 110].forEach((d, i) => { if (out[i]) s.later(H1 + d - 20, () => { fx.emb(o[0], o[1], 14, .55, w * .4); c.classList.add('ca-lit'); s.snd('env', i + 1); }); });
   },
   vote(s){
     const L = s.ids(), on = caHere(), dn = on.filter(i => G.voted.includes(i)).length, tv = s.tv, hand = caHand(), host = NET.role === 'host', T = caVT() > 0, who = caWho(), pass = caPass(who), hid = tv && tvPriv(), cnt = `${dn} de ${on.length} votaram`;
@@ -16110,9 +16233,9 @@ function caPick(id){
   if (s.pick) s.cls(s.pick, 'pk', 0); s.pick = id; s.cls(id, 'pk', 1); s.shades(.42, id); if (!G.cfg.self) s.shade(w, .72); s.puff(id, 1.14, {duration:460}); s.look(s.P[id].X, s.P[id].Y); imSnd('fita'); s.live();
 }
 function caSend(){ const s = IMS, w = caWho(); if (!s || !s.pick || !w) return; const v = s.pick; MV.caV = [G.gid, G.spin, G.ri, w].join('|'); s.voting = false; imSnd('no'); act({t:'vote', v, d: G.spin, r: G.ri, for: w}); if (IMS === s) s.live(); }
-const caPimCt = () => G.pm ? [['Vetar a pimenta', `A de ${esc(gName(G.pm.by))} volta para quem pediu`, 'pimx']] : caPimOk() ? [['Apimentar a próxima', 'Você escolhe o envelope, sem gastar as suas', 'pimf']] : [];
+const caPimCt = () => G.pm ? [['Vetar a pimenta', `A de ${esc(gName(G.pm.by))} volta para quem pediu`, 'pimx']] : caPimOk() ? [['Apimentar a próxima', 'Você escolhe a carta, sem gastar as suas', 'pimf']] : [];
 const caCT = () => ({
-  pim: G.pm && G.pm.sel < 0 ? [['Escolher por sorteio', 'Um dos envelopes abre sozinho', 'pimr'], ['Vetar a pimenta', 'Sai uma pergunta comum, e a pimenta volta para quem pediu', 'pimv']] : [],
+  pim: G.pm && G.pm.sel < 0 ? [['Escolher por sorteio', 'Uma das cartas vira sozinha', 'pimr'], ['Vetar a pimenta', 'Sai uma pergunta comum, e a pimenta volta para quem pediu', 'pimv']] : [],
   vote: [['Vetar a pergunta', G.q.pm ? 'Sai outra apimentada no lugar' : 'Sai outra no lugar, sem contar esta', 'swap'], ...caPimCt(), ...(caVT() ? [['Mais 30 segundos', 'A mesa ainda está pensando', 'plus']] : []), ...(caHand() ? [] : [['Encerrar a votação', 'Quem não votou fica sem voto', 'close', 1]]), ['Banir a pergunta', 'Ela não sai mais neste aparelho, e outra entra no lugar', 'ban', 1]],
   reveal: [...caPimCt(), ['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts'], ['Votar de novo', 'Apaga os votos desta pergunta', 'govote', 1], ...(ssBanSet().has(normT(G.q.t)) ? [] : [['Banir a pergunta', 'Ela não sai mais neste aparelho', 'ban', 1]])],
   score: [...caPimCt(), ['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts']]
@@ -16153,7 +16276,7 @@ function caSetupHTML(){
     ${imTog('self', 'Votar em si', c.self ? 'Quem se reconhece pode assumir.' : 'Cada um escolhe outra pessoa.')}
     ${imTog('swap', 'A mesa pode vetar', c.swap ? 'Se a maioria pedir, a pergunta cai e sai outra no lugar.' : 'Só o anfitrião veta a pergunta.')}`}
     <button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button></div>
-    <div class="mgt">Pimenta</div><div class="mgroup"><div class="mrow"><span>Pimentas de cada um</span>${caStep('pim')}</div>${optD(c.pim ? `No meio da partida, quem pedir primeiro escolhe um envelope, e a próxima pergunta sai ${c.lv.includes(4) ? 'picante ou para maiores de 18' : c.lv.some(x => x > 1) ? 'picante' : 'na zoeira'}. O anfitrião pode vetar.` : 'Ninguém apimenta a partida.')}</div>
+    <div class="mgt">Pimenta</div><div class="mgroup"><div class="mrow"><span>Pimentas de cada um</span>${caStep('pim')}</div>${optD(c.pim ? `No meio da partida, quem pedir primeiro escolhe uma de três cartas, com temas sorteados, e a próxima pergunta sai ${c.lv.some(x => x > 1) ? 'picante' : 'na zoeira'}. O anfitrião pode vetar.` : 'Ninguém apimenta a partida.')}${c.pim ? c.lv.includes(4) ? optN('Com o nível Mais de 18 ligado, uma das três cartas é sempre 18+.') : imTog('p18', 'Carta 18+', c.p18 ? 'Uma das três cartas da pimenta é só para adultos. Fora dela, nada de mais de 18.' : 'Ligue para uma das três cartas da pimenta ser só para adultos.') : ''}</div>
     <div class="mgt">Pontos</div><div class="mgroup"><div class="mrow col"><span>Quem pontua</span>${seg('casc', [...(hand ? [] : [['maj', 'Quem acerta']]), ['cards', 'Quem sai na foto'], ['flee', 'Quem escapa']], caSc())}</div>${optD({maj:'Ganha 1 pt quem votou com a maioria: vence quem conhece melhor a turma.', cards:'Ganha 1 pt quem foi o mais votado: vence a figura da turma.', flee:'Ganha 1 pt quem ficou fora da foto: vence quem for menos marcado.'}[caSc()])}${optD('No empate, todos os mais votados contam. Se ninguém tiver dois votos, a pergunta não vale ponto.')}</div>
     <div class="mgt">De onde vêm as perguntas</div><div class="mix-g3 ca-g2">${mixOp(app, 'data-im="src" data-v="app"', '#ffad2a', mixIc('list'), 'Banco do app', CAB ? `${CAB.length} perguntas` : '…')}${mixOp(bag, 'data-im="src" data-v="bag"', '#b993ff', mixIc('bag'), 'Saco preto', 'escritas pela mesa')}</div>
     ${optD(bag ? app ? 'As da mesa saem todas, espalhadas entre as do app.' : 'Saem só as que a mesa escrever. Se acabarem, o banco completa.' : 'Ligue o saco preto para a turma escrever as próprias perguntas.')}
@@ -16227,7 +16350,7 @@ async function caLab(what, W){
   Object.assign(G, {round:3, spin:3, pl: O.slice(), order: O.slice(), totals: Object.fromEntries(O.map((i, j) => [i, [2, 1, 2, 0, 1, 3, 1, 2][j % 8]])), base:{}, stats:{}, tt:{}, uni:null, pm:null, pmu:{}, plog:[{r:1, t:'Pergunta 1', it:{}, tot:{}}]}); MV.caV = MV.imRq = '';
   const Q = {t:'Quem demora mais para sair de casa?', h:'Já estou chegando', k:'dia', c: caCat('dia').slice(0, 4)}, set = o => { CAD = {gid: G.gid, d: G.spin = (G.spin || 0) + 1, votes:{}, rq:[], out:[]}; Object.assign(G, {q: Q, rq:0, sw:0, ri:0, voted:[], rv:null, ct:0, gain:null}, o); };
   set(); const go = async f => { O.forEach((i, j) => { const v = f(i, j); if (v) CAD.votes[i] = v; }); G.at = Date.now() - 9e5; labUp(); caTally(300); await W(300 + caTimes(G.rv).end + 300); };
-  if (what === 'capim' || what === 'capimeu'){ const by = what === 'capim' ? O[1] : me; G.phase = 'vote'; G.at = Date.now() - 9e5; O.forEach(i => { CAD.votes[i] = O[1]; }); G.voted = O.slice(1); gPush(); labUp(); await W(700); caPimAsk(by, 0); await W(2100); G.round++; caPimGo(); if (by === me) await W(2200); else { await W(3600); caPimPick(1); await W(CA_ENV + CA_IN + 1300); } return; }
+  if (what === 'capim' || what === 'capimeu'){ const by = what === 'capim' ? O[1] : me; G.phase = 'vote'; G.at = Date.now() - 9e5; O.forEach(i => { CAD.votes[i] = O[1]; }); G.voted = O.slice(1); gPush(); labUp(); G.cfg.p18 = true; await W(700); caPimAsk(by, 0); await W(CA_PM.ask + 500); G.round++; caPimGo(); if (by === me) await W(CA_PM.live + 200); else { await W(CA_PM.live + 1500); caPimPick(1); await W(CA_ENV + CA_IN + 1300); } return; }
   if (what === 'caask'){ labUp(); caGo('vote'); await W(CA_IN + 900); return; }
   if (what === 'capass'){ const N = ['Vovó Lurdes', 'Tio Zé'].map((name, i) => ({id:'nm-lab' + i, name, icon: ['flower', 'coffee'][i], accent: ACCENTS[(i * 3 + 2) % ACCENTS.length]})); N.forEach(x => { G.cards[x.id] = x; G.totals[x.id] = 0; G.pl.push(x.id); G.order.push(x.id); }); G.voted = ids.slice(); labUp(); caGo('vote', {voted: ids.slice()}); await W(CA_IN + 1200); return; }
   if (what === 'cahand'){ labUp(); caGo('vote'); await W(CA_IN + 700); act({t:'count'}); await W(4200); return; }

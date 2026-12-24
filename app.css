@@ -4872,29 +4872,53 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .gc-phc{position:absolute;left:4px;right:4px;top:4px;bottom:12px;border-radius:3px;overflow:hidden;background:#0c7a52}
 .gc-phf{position:absolute;left:50%;top:56%;width:86%;transform:translate(-50%,-50%)}
 .gc-fx{position:absolute;left:50%;top:50%;width:120px;height:76px;margin:-38px 0 0 -60px;z-index:2;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#fff,rgba(255,255,255,.75) 40%,rgba(255,255,255,0))}
-/* pimenta: botão do alto, voo, envelopes */
+/* pimenta: botão do alto, selo, pedido, cartas */
 .ca-chi{display:block;width:100%;height:100%;overflow:visible}
-.ca-pb{position:relative;flex:none;width:42px;height:42px;padding:7px;border:0;border-radius:14px;background:#fffaf0;box-shadow:0 2px 0 rgba(0,0,0,.2),0 8px 16px -8px rgba(0,0,0,.5);cursor:pointer;pointer-events:auto;transition:opacity .3s,filter .3s}
+.ca-chs{display:block;overflow:visible}
+.ca-fx{position:absolute;left:0;top:0;width:100%;height:100%;z-index:24;display:none;pointer-events:none}
+.ca-pb{position:relative;flex:none;width:44px;height:44px;padding:5px;border:0;border-radius:14px;background:#fffaf0;box-shadow:0 2px 0 rgba(0,0,0,.2),0 8px 16px -8px rgba(0,0,0,.5);cursor:pointer;pointer-events:auto;transition:opacity .3s,filter .3s}
 .ca-pb[hidden]{display:none}
-.ca-pb.dim{opacity:.5;filter:grayscale(.8)}
+.ca-pb.dim{opacity:.62;filter:grayscale(.75)}
 .ca-pb.mine{background:#ffd04a}
-.ca-pq{position:absolute;right:-5px;bottom:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#c22a1c;color:#fff;font:800 12px/20px var(--uif);text-align:center}
-.ca-fly{position:absolute;left:0;top:0;z-index:25;pointer-events:none}
-.ca-ev{position:absolute;z-index:6;padding:0;border:0;background:none;color:#17130c;pointer-events:none;-webkit-tap-highlight-color:transparent}
-.ca-ev.on{pointer-events:auto;cursor:pointer}
-.ca-ev:focus-visible{outline:3px solid #fff;outline-offset:6px;border-radius:14px}
-.ca-evs{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 14px rgba(0,0,0,.35))}
-.ca-evl{position:absolute;left:8%;right:8%;top:20%;height:62%;border-radius:10px;background:#fffaf0;transition:transform .42s cubic-bezier(.2,.8,.3,1) .46s}
-.ca-evf{position:absolute;left:0;right:0;top:20%;height:46%;transform-origin:50% 0;background:var(--ca-c);-webkit-clip-path:polygon(0 0,100% 0,54% 94%,50% 100%,46% 94%);clip-path:polygon(0 0,100% 0,54% 94%,50% 100%,46% 94%);box-shadow:inset 0 0 0 200px rgba(255,255,255,.24);transition:transform .34s cubic-bezier(.5,0,.4,1) .24s}
-.ca-evk{position:absolute;left:50%;top:51%;width:34%;height:30.4%;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:#fffaf0;box-shadow:0 3px 6px -2px rgba(0,0,0,.45);transition:transform .22s ease-in,opacity .22s}
-.ca-evk > .ca-qi{width:58%;height:58%}
-.ca-evn{position:absolute;left:8%;right:8%;bottom:4%;height:26%;display:grid;place-items:center;text-align:center;font-family:var(--im-tt);font-weight:800;line-height:1.08}
-.ca-ev.open .ca-evk{transform:translate(-50%,-50%) scale(.2);opacity:0}
-.ca-ev.open .ca-evf{transform:scaleY(-.8)}
-.ca-ev.open .ca-evl{transform:translateY(-34%)}
-.ca-ev.now .ca-evk,.ca-ev.now .ca-evf,.ca-ev.now .ca-evl{transition:none}
+.ca-pq{position:absolute;right:-5px;bottom:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#3a0a10;color:#fff;font:800 12px/20px var(--uif);text-align:center}
+.ca-pg{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;z-index:4;pointer-events:none;transform:translate(calc(var(--bx,20px)*-1.05),var(--by,-20px)) scale(var(--bs,1))}
+/* a cena escurece em volta de onde a pimenta cai */
+.ca-vl{position:absolute;left:0;top:0;right:0;bottom:0;z-index:23;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),rgba(50,7,4,.86),rgba(16,3,6,.9) 70%)}
+.ca-pmt{position:absolute;z-index:25;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:.12em;white-space:nowrap;pointer-events:none;color:#fff3df;font-family:var(--im-tt)}
+.ca-pms{font-size:.46em;font-weight:800;line-height:1.15}
+.ca-pmb{display:flex;font-size:1em;font-weight:900;line-height:1.05;letter-spacing:.01em;color:#ffd24a;text-shadow:0 .055em 0 #cf1f24,0 .11em 0 #5b0c12}
+.ca-pml{display:block;font-style:normal;transform-origin:50% 100%}
+/* carta apimentada: escura, em brasa, tema na cor; --ca-w = a largura dela */
+.ca-hc{position:absolute;z-index:6;padding:0;border:0;border-radius:calc(var(--ca-w)*.1);background:#2b0f0c;color:#fff3df;pointer-events:none;box-shadow:0 14px 26px -10px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
+.ca-hc.on{pointer-events:auto;cursor:pointer}
+.ca-hc:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.ca-hf{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;overflow:hidden}
+.ca-hf::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(var(--ca-w)*.02) #ff7a2f,inset 0 calc(var(--ca-w)*-.14) calc(var(--ca-w)*.2) calc(var(--ca-w)*-.1) rgba(255,106,36,.75);transition:box-shadow .2s}
+.ca-hc.ca-lit .ca-hf::after{box-shadow:inset 0 0 0 calc(var(--ca-w)*.03) #ffd24a,inset 0 0 calc(var(--ca-w)*.26) rgba(255,122,36,.8)}
+.ca-ht{position:absolute;left:0;right:0;top:0;height:57%;display:grid;place-items:center;padding-bottom:9%;box-sizing:border-box;background:var(--ca-c);color:#200b09}
+.ca-hi{width:calc(var(--ca-w)*.36);height:calc(var(--ca-w)*.36);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ca-hl{position:absolute;left:-1px;right:-1px;bottom:-1px;width:calc(100% + 2px);height:34%;fill:#2b0f0c}
+.ca-hn{position:absolute;left:7%;right:7%;top:57.5%;height:22%;display:grid;place-items:center;text-align:center;font-family:var(--im-tt);font-weight:800;line-height:1.06}
+.ca-hp{position:absolute;left:0;right:0;bottom:6.5%;display:flex;justify-content:center;gap:calc(var(--ca-w)*.035)}
+.ca-hp > .ca-chs{width:calc(var(--ca-w)*.135);height:calc(var(--ca-w)*.165)}
+.ca-h18{font:900 calc(var(--ca-w)*.33)/1 var(--im-tt);letter-spacing:-.02em;color:#fff;text-shadow:0 0 calc(var(--ca-w)*.03) #ff7bf0,0 0 calc(var(--ca-w)*.12) #e12bff}
+.ca-hc.x18,.ca-hc.x18 .ca-hl{background-color:#14061c;fill:#14061c}.ca-hc.x18 .ca-hl{background:none}
+.ca-hc.x18 .ca-ht{background:radial-gradient(90% 90% at 50% 20%,#7a16a8,#3a0a5c 80%)}
+.ca-hc.x18 .ca-hf::after{box-shadow:inset 0 0 0 calc(var(--ca-w)*.02) #e65bff,inset 0 calc(var(--ca-w)*-.14) calc(var(--ca-w)*.2) calc(var(--ca-w)*-.1) rgba(214,59,255,.8)}
+.ca-hc.x18.ca-lit .ca-hf::after{box-shadow:inset 0 0 0 calc(var(--ca-w)*.03) #ffb0ff,inset 0 0 calc(var(--ca-w)*.26) rgba(214,59,255,.85)}
+/* a pergunta apimentada continua sendo a mesma carta escura */
+.ca-q.ca-hot{background:#2b0f0c;color:#fff3df}
+.ca-q.ca-hot::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 3px #ff7a2f,inset 0 -34px 44px -30px rgba(255,106,36,.8)}
+.ca-q.ca-hot.ca-qs::after{box-shadow:inset 0 0 0 2.5px #ff7a2f,inset 0 -16px 22px -16px rgba(255,106,36,.8)}
+.ca-q.ca-hot .ca-qk{height:58px;padding-bottom:12px;box-sizing:border-box}
+.ca-q.ca-hot .ca-qks{height:36px;padding-bottom:0}
+.ca-ql{position:absolute;left:-1px;right:-1px;bottom:-1px;width:calc(100% + 2px);height:18px;fill:#2b0f0c}
+.ca-q.ca-hot.x18{background:#14061c}.ca-q.ca-hot.x18 .ca-ql{fill:#14061c}
+.ca-q.ca-hot.x18 .ca-qk{background:linear-gradient(#8a1fbd,#5a1187);color:#fff}
+.ca-q.ca-hot.x18::after{box-shadow:inset 0 0 0 3px #e65bff,inset 0 -34px 44px -30px rgba(214,59,255,.85)}
+.ca-q.ca-hot.x18.ca-qs::after{box-shadow:inset 0 0 0 2.5px #e65bff,inset 0 -16px 22px -16px rgba(214,59,255,.85)}
 .ca-psh{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 8px 16px;text-align:center}
-.ca-psh > .ca-psi{width:76px;height:76px}
+.ca-psh > .ca-psi{width:128px;height:128px}
 .ca-pst{margin:0;max-width:330px;font:700 16px/1.4 var(--uif);text-wrap:balance}
 .ca-psn{font:700 14px/1.3 var(--uif);opacity:.72}
 .ca-psb{width:100%;min-height:50px}
