@@ -28,11 +28,11 @@ h3{font:800 20px/1.2 var(--tt)}
 .go{min-height:48px;padding:0 20px;border-radius:14px;color:#141414;font:800 16px var(--uif);background:linear-gradient(135deg,#ffc56a,#ffad2a 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.14)}
 .go:active{transform:scale(.97)}
 /* olhos */
-.eg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.eg{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:20px}
 @media (max-width:980px){.eg{grid-template-columns:1fr 1fr}}@media (max-width:560px){.eg{grid-template-columns:1fr}}
 .ec{border-radius:24px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
 .es{color:var(--fg);background:radial-gradient(120% 80% at 50% 0,var(--st1),var(--st2) 82%);padding:26px 14px 20px;display:flex;flex-direction:column;align-items:center;gap:24px}
-.eb{width:150px;height:150px;cursor:pointer}.er{display:flex;gap:14px}.es1{width:42px;height:42px}
+.eb{width:150px;height:150px;cursor:pointer}.er{display:flex;gap:16px}.es1{width:34px;height:34px}
 .et{padding:16px 18px 20px}.et p{color:var(--tx2);font-size:15px;line-height:1.4;margin-top:4px}
 .fc{position:relative;display:block}.fc-a{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:var(--c);box-shadow:inset 0 -.06em 0 rgba(0,0,0,.13),0 6px 14px -6px var(--sh)}
 .fc-m{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.fc-i{position:absolute;left:0;right:0;top:55%;text-align:center;font:800 .3em/1 var(--tt);color:#17130c}
@@ -61,7 +61,7 @@ h3{font:800 20px/1.2 var(--tt)}
 </defs></svg>
 <div class="wrap">
   <h1>Olhos e troca de carta</h1>
-  <p class="lead">Três jeitos de fechar os olhos e três jeitos de trocar a carta, ao lado do que está no app hoje. Uma escolha não depende da outra.</p>
+  <p class="lead">Quatro jeitos de fechar os olhos e três jeitos de trocar a carta, ao lado do que está no app hoje. Uma escolha não depende da outra.</p>
   <div class="ctl"><div class="seg" id="sch"><button data-v="dark" aria-pressed="true">Escuro</button><button data-v="light" aria-pressed="false">Claro</button></div></div>
 
   <h2>1. Olhos fechados e piscada</h2>
@@ -90,7 +90,8 @@ const EYES = {
     lid: () => two(x => `<path class="l" d="M${x - 13} 0H${x + 13}V36.6Q${x} 43.1 ${x - 13} 36.6Z"/><path class="k" d="M${x - 13} 36.6Q${x} 43.1 ${x + 13} 36.6" fill="none" stroke="#1b0a16" stroke-width="2.4"/>`), out: () => ''},
   a: {n: 'A. Cílios dourados', t: 'A máscara fecha por inteiro, como uma boneca de porcelana, com o traço e os cílios no dourado dela.', col: () => '#96205f'},
   b: {n: 'B. Olho sorrindo', t: 'O olho achata e vira um arco claro. É o mais alegre e o que melhor se lê em rosto pequeno.', col: () => '#3a0726'},
-  c: {n: 'C. Pálpebra da pessoa', t: 'A pálpebra tem a cor do rosto e fecha até embaixo, com cílios escuros. É o mais parecido com hoje.', col: c => c || '#e2679f'}
+  c: {n: 'C. Pálpebra da pessoa', t: 'A pálpebra tem a cor do rosto e fecha até embaixo, com cílios escuros.', col: c => c || '#e2679f'},
+  d: {n: 'D. Atual, corrigido', t: 'O mesmo olho de hoje, sem cílios: a pálpebra agora fecha até a borda e a piscada ficou mais macia.', col: c => c || '#a3286f'}
 };
 /* curva do traço: começa reta no alto e, ao fechar, acompanha a borda de baixo do buraco */
 const lidEdge = (x, y, s) => `M${x - 11} ${y}Q${x} ${y + s} ${x + 11} ${y}`;
@@ -100,7 +101,7 @@ function eyes(k, c){
   if (k === 'now') return `<g class="ey" data-k="now"><g clip-path="url(#eh)"><path d="M18 22H82V46H18Z" fill="#fff"/>${pu}<g class="ld" fill="${E.col(c)}">${E.lid()}</g></g></g>`;
   if (k === 'b') return `<g class="ey" data-k="b"><g clip-path="url(#eh)"><path d="M18 22H82V46H18Z" fill="${E.col()}"/></g><g class="wh"><g clip-path="url(#eh)"><path d="M18 22H82V46H18Z" fill="#fff"/>${pu}</g></g><g class="ar" fill="none" stroke="#fff4e3" stroke-width="3.6" stroke-linecap="round">${two(x => `<path class="arp" data-x="${x}"/>`)}</g></g>`;
   const f = E.col(c), g = k === 'a' ? '#ffc46b' : '#1b0a16';
-  return `<g class="ey" data-k="${k}"><g clip-path="url(#eh)"><path d="M18 22H82V46H18Z" fill="#fff"/>${pu}${two(x => `<path class="lp" data-x="${x}" fill="${f}"/>${k === 'c' ? `<path class="lp" data-x="${x}" fill="rgba(0,0,0,.17)"/>` : ''}`)}</g><g fill="none" stroke="${g}" stroke-width="${k === 'a' ? 2.3 : 2.7}" stroke-linecap="round">${two(x => `<path class="ln" data-x="${x}"/><g class="ls" data-x="${x}">${lash(x, 0, g, k === 'a' ? 1.9 : 2.3)}</g>`)}</g></g>`;
+  return `<g class="ey" data-k="${k}"><g clip-path="url(#eh)"><path d="M18 22H82V46H18Z" fill="#fff"/>${pu}${two(x => `<path class="lp" data-x="${x}" fill="${f}"/>${k !== 'a' ? `<path class="lp" data-x="${x}" fill="rgba(0,0,0,${k === 'd' ? .22 : .17})"/>` : ''}`)}</g><g fill="none" stroke="${g}" stroke-width="${k === 'a' ? 2.3 : k === 'd' ? 2.4 : 2.7}" stroke-linecap="round">${two(x => `<path class="ln" data-x="${x}"/>${k === 'd' ? '' : `<g class="ls" data-x="${x}">${lash(x, 0, g, k === 'a' ? 1.9 : 2.3)}</g>`}`)}</g></g>`;
 }
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
 /* meia largura do buraco na altura y: o traço da pálpebra vai de borda a borda, nunca além */
@@ -131,7 +132,7 @@ const look = (g, x, y, ms = 260) => { const p = $('.pu', g); p.style.transition 
 const PEO = [['J', '#ffad2a'], ['A', '#ff5b7a'], ['B', '#7c6cff'], ['C', '#4ade80'], ['D', '#9aa3b2'], ['L', '#ff7ac0'], ['M', '#3ec6ff'], ['R', '#f4d35e']];
 const face = (k, [l, c]) => `<span class="fc-a" style="--c:${c}"></span><span class="fc-i">${l}</span><svg class="fc-m" viewBox="0 0 100 100">${mask()}${eyes(k, c)}</svg>`;
 let eye = 'a';
-Object.keys(EYES).forEach(k => { const c = el('ec', `<div class="es"><button class="fc eb" style="font-size:150px" aria-label="Acordar ou dormir">${face(k, PEO[k === 'now' ? 0 : k === 'a' ? 2 : k === 'b' ? 1 : 3])}</button><div class="er">${PEO.slice(0, 4).map(p => `<span class="fc es1" style="font-size:42px">${face(k, p)}</span>`).join('')}</div></div><div class="et"><h3>${EYES[k].n}</h3><p>${EYES[k].t}</p></div>`); c.dataset.e = k; $('#eg').append(c);
+Object.keys(EYES).forEach(k => { const c = el('ec', `<div class="es"><button class="fc eb" style="font-size:150px" aria-label="Acordar ou dormir">${face(k, PEO[k === 'now' ? 0 : k === 'a' ? 2 : k === 'b' ? 1 : k === 'c' ? 3 : 0])}</button><div class="er">${PEO.slice(0, 4).map(p => `<span class="fc es1" style="font-size:34px">${face(k, p)}</span>`).join('')}</div></div><div class="et"><h3>${EYES[k].n}</h3><p>${EYES[k].t}</p></div>`); c.dataset.e = k; $('#eg').append(c);
   $$('.ey', c).forEach((g, i) => { pose(g, 0); if (i){ g._z = 1; pose(g, 1); } });
   $('.eb', c).onclick = () => { const L = $$('.ey', c), z = !L[0]._z; sleep(L[0], z); L.slice(1).forEach((g, i) => sleep(g, !z, 90 + i * 70)); if (k !== 'now' && eye !== k){ eye = k; build(); } }; });
 $('#bk').onclick = () => $$('#eg .ey').forEach(g => blink(g));
