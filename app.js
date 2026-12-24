@@ -11901,25 +11901,19 @@ const SSD = {gid:'', deck:[], bag:[], n:0, old:[], pull:{}, fresh:[]};   // bag 
 function ssSaveDeck(){ try{ localStorage.setItem('lousa.ssd', JSON.stringify(SSD)); }catch(_){} }
 function ssLoadDeck(){ if (!G || SSD.gid === G.gid) return; try{ const o = JSON.parse(localStorage.getItem('lousa.ssd') || 'null'); if (o && o.gid === G.gid){ SSD.deck = o.deck || []; SSD.bag = o.bag || []; SSD.mix = !!o.mix; SSD.old = o.old || []; SSD.pull = o.pull || {}; SSD.fresh = o.fresh || []; SSD.n = o.n || 0; SSD.gid = o.gid; } }catch(_){} }
 const ssUsed = () => (S.g.ssUsed || (S.g.ssUsed = []));
-/* histórico do "não repetir": entra toda senha que apareceu na tela (acertada, pulada, anulada, à mostra no fim, a lista inteira da Rajada),
-   mesmo com a opção desligada. Fica em ordem, com a mais recente no fim: quando faltam novas, voltam as mais antigas */
+/* histórico do "não repetir": só o que foi marcado (acertada, pulada ou anulada) e veio do banco; a que ficou à mostra ou só apareceu na lista não conta
+   (escolha do dono). Fica em ordem, com a mais recente no fim: quando faltam novas, voltam as mais antigas */
+const ssMarked = cards => cards.filter(e => e.s !== 'bag' && e.s !== 'enc' && e.r !== 'm').map(e => e.w);
 function ssNote(words){
-  const add = [...new Set(words.map(normT))].filter(Boolean); if (!add.length || labIn()) return;
+  const add = [...new Set(words.map(normT))].filter(Boolean); if (!add.length || !G.cfg.norep || labIn()) return;
   const k = new Set(add), u = ssUsed().filter(w => !k.has(w)).concat(add); S.g.ssUsed = u.slice(-20000); save();
-}
-/* anota no meio da vez, para valer mesmo se o app for fechado antes do fim dela. Cada carta uma vez só */
-function ssNoteNow(tn, v){
-  if (!tn.t0 || hostNow() < tn.t0) return;
-  if (!MV.ssNt || MV.ssNt.id !== tn.id) MV.ssNt = {id: tn.id, s: new Set()};
-  const all = tn.lr && !G.cfg.lrHide ? tn.q.map((_, i) => i) : v.done.map(x => x.i).concat(v.Q.slice(0, 1)), nu = all.filter(i => tn.q[i] && !MV.ssNt.s.has(i));
-  if (nu.length){ nu.forEach(i => MV.ssNt.s.add(i)); ssNote(nu.map(i => tn.q[i].w)); }
 }
 /* o convidado também anota o que saiu: na próxima vez o anfitrião pode ser ele */
 function ssNoteGuest(){
   if (NET.role !== 'guest' || !G || G.mode !== 'senha' || !G.hist || !G.hist.length) return;
   const k = G.gid + ':' + G.hist.length; if (MV.ssNg === k) return;
   const from = MV.ssNg && MV.ssNg.startsWith(G.gid + ':') ? +MV.ssNg.slice(G.gid.length + 1) : 0; MV.ssNg = k;
-  ssNote(G.hist.slice(from).flatMap(h => h.cards.map(e => e.w).concat(h.sn || [])));
+  ssNote(G.hist.slice(from).flatMap(h => ssMarked(h.cards)));
 }
 /* palavras guardadas: o que a mesa já pôs no saco fica no aparelho do anfitrião e volta em outras partidas.
    {w, at: última vez que saiu (0 = ainda não), n: quantas vezes, in: quando entrou}. G só leva quantas são; a palavra fica em SSD */
@@ -12210,7 +12204,7 @@ function ssWatch(){
   hostClear(ssWT); ssWT = 0;
   if (NET.role !== 'host' || !G || G.mode !== 'senha' || G.phase !== 'play' || !G.tn) return;
   const tn = G.tn;
-  if (tn.st === 'go'){ const v = ssView(tn, tn.log), now = hostNow(); ssNoteNow(tn, v);
+  if (tn.st === 'go'){ const v = ssView(tn, tn.log), now = hostNow();
     // lista completa (Rajada) ou baralho no fim: a vez acaba sem esperar o relógio
     if ((tn.lr && v.out) || (!tn.lr && v.out && tn.t0 && now > tn.t0)){ ssStop(v.full ? 'full' : 'out'); return; }
     if (tn.t0 && now >= ssTEnd(tn, v)){ ssStop('time'); return; } }
@@ -12235,8 +12229,8 @@ function ssClose(){
   if (!tn.lr){ v.Q.forEach(i => { const x = tn.q[i]; if (x.s === 'enc'){ if (!reached.has(i)) cards.push({w: x.w, c: x.c, d: x.d, s: x.s, by: x.by, r:'m', i}); return; } (reached.has(i) || i === seen ? bottom : back).push(x); }); }
   SSD.seen = seen >= 0 && tn.q[seen] ? tn.q[seen].w : '';
   ssGiveBack(back, true); ssGiveBack(bottom); ssSaveDeck();
-  ssNote(cards.filter(e => tn.lr || e.r !== 'm').map(e => e.w).concat(SSD.seen || []));
-  const h = {k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards, bonus: v.full ? c.lrBonus : 0, why: tn.why, dev: tn.dev, at: tn.c0, dur: tn.dur, ts: ssTimes(tn)}; if (SSD.seen) h.sn = SSD.seen;   // sn = a que estava à mostra
+  ssNote(ssMarked(cards));
+  const h = {k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards, bonus: v.full ? c.lrBonus : 0, why: tn.why, dev: tn.dev, at: tn.c0, dur: tn.dur, ts: ssTimes(tn)};
   G.hist.push(h); ssStats(h, tn); ssSackSeen(cards);
   G.tn = null; G.phase = 'vez'; G.vz = {h: G.hist.length - 1, vote: null};
   ssSyncTotals();
@@ -13162,7 +13156,7 @@ function ssSetupHTML(){
         + ssRow('Onde entram', ssSeg('encWhere', [['first', 'No começo'], ['mix', 'Misturadas']], c.encWhere), 1, c.encWhere === 'first' ? 'Todas abrem a vez de quem recebe.' : 'A primeira abre a vez; as outras entram a cada 2 ou 3 cartas.')
         + ssRow('Pular encomenda', ssSeg('encSkip', [['no', 'Não pode'], ['yes', 'Pode']], c.encSkip), 1, c.encSkip === 'no' ? 'Quem recebe tem que acertar ou anular; o tempo continua correndo.' : 'Pulada conta como perdida e não volta.')
         + ssRow('Encomenda acertada vale', ssStep('encPts'), 0, 'Pontos por senha para a equipe que recebeu.') + ssRow('Perdida dá a quem mandou', ssStep('encLost'), 0, 'Pontos por senha pulada, anulada ou sem tempo.') : ''))}
-    ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'Toda senha que aparece na tela, acertada ou não, sai do sorteio neste celular. Quando faltam novas, voltam as mais antigas.') + (c.norep ? ssRow('Já saíram neste aparelho', `<span class="ss-bnr"><b class="ss-num">${used.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></span>`) : ''))}
+    ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'Senha acertada, pulada ou anulada sai do sorteio neste celular. Quando faltam novas, voltam as mais antigas.') + (c.norep ? ssRow('Já saíram neste aparelho', `<span class="ss-bnr"><b class="ss-num">${used.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></span>`) : ''))}
     ${ssSec('Senhas banidas', ssRow('A mesa também pode banir', ssTg('banM'), 0, 'Mais da metade da mesa bane uma senha. O anfitrião sempre pode.') + ssRow('Banidas até agora', `<span class="ss-bnr"><b class="ss-num">${ssBans().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="bans">Gerenciar</button></span>`))}
     ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick'), 0, 'Som nos últimos 10 segundos.'))}
     ${optF()}
