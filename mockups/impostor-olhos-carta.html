@@ -61,7 +61,7 @@ h3{font:800 20px/1.2 var(--tt)}
 </defs></svg>
 <div class="wrap">
   <h1>Olhos e troca de carta</h1>
-  <p class="lead">Quatro jeitos de fechar os olhos e três jeitos de trocar a carta, ao lado do que está no app hoje. Uma escolha não depende da outra.</p>
+  <p class="lead">Quatro jeitos de fechar os olhos e a troca de carta que você escolheu, já corrigida, ao lado do que está no app hoje.</p>
   <div class="ctl"><div class="seg" id="sch"><button data-v="dark" aria-pressed="true">Escuro</button><button data-v="light" aria-pressed="false">Claro</button></div></div>
 
   <h2>1. Olhos fechados e piscada</h2>
@@ -169,45 +169,18 @@ const SW = {
     else an(c.w, [{transform: B(1), easing: 'ease-in'}, {transform: B(.001, 1.06), offset: .17, easing: 'ease-out'}, {transform: B(1), offset: .34, easing: 'ease-in'}, {transform: B(.001, 1.06), offset: .52, easing: 'ease-out'}, {transform: B(1), offset: .72}, {transform: B(1.06), offset: .86}, {transform: B(1)}], {duration: 1150});
     s.P.forEach((p, i) => an(p.f, [{transform: `scale(${p.z})`}, {transform: `rotate(-8deg) scale(${p.z})`}, {transform: `scale(${p.z})`}], {duration: 340, delay: 200 + i * 70})); await wait(1500); if (s.tmp){ s.tmp.remove(); s.tmp = 0; c.w.style.opacity = 1; } }],
 
-  a: ['A. Do baralho', 'Como o pulo do Super Senha: a carta recua, é jogada para fora da tela girando, e a próxima já vem subindo do baralho e assenta no lugar. A máscara arregala os olhos no susto. É a mais rápida.', async (s, on) => {
-    const o = s.c, k2 = card(s, {zi: 8}), k3 = card(s, {bare: 1, zi: 7}), L = -1;
-    // o baralho aparece atrás
-    an(k3.w, [{transform: at(s), opacity: 0}, {transform: at(s, 16, 20, 3.4, .92), opacity: 1}], {duration: 360, easing: EO}); an(k2.w, [{transform: at(s)}, {transform: at(s, 8, 10, 1.7, .96)}], {duration: 360, easing: EO});
-    // recuo e lançamento, na mesma curva: sem parada entre um e outro
-    const X = (s.W * .5 + 190 * s.z) / s.z; await wait(120); sleep(o.g, 0); look(o.g, -3.4, -1.5);
-    an(o.w, [{transform: at(s), easing: 'cubic-bezier(.35,0,.35,1)'}, {transform: at(s, 26, 14, 5, 1.03), offset: .3, easing: 'cubic-bezier(.55,.02,.75,.5)'}, {transform: at(s, X * -.46, -52, -17, 1), offset: .66, easing: 'cubic-bezier(.3,.6,.7,1)'}, {transform: at(s, -X * 1.18, -150, -44, .96)}], {duration: 780}).onfinish = () => o.w.remove();
-    await wait(400); if (!on()) return; k2.w.style.zIndex = 10; s.c = k2;
-    an(k2.w, [{transform: at(s, 8, 10, 1.7, .96), easing: EO}, {transform: at(s, -7, -16, -2.6, 1.07), offset: .46, easing: 'cubic-bezier(.5,0,.5,1)'}, {transform: at(s, 2, 4, .8, .985), offset: .76, easing: 'ease-out'}, {transform: at(s)}], {duration: 720}); ripple(s, 200);
-    an(k3.w, [{transform: at(s, 16, 20, 3.4, .92), opacity: 1}, {transform: at(s), opacity: 0}], {duration: 420, delay: 260, easing: IO}).onfinish = () => k3.w.remove();
-    await wait(330); if (!on()) return; bits(s, s.tv ? 20 : 14, s.x, s.y, 1.25); await wait(230); await blinkOpen(k2.g); await wait(160); }],
-
-  b: ['B. Truque da máscara', 'A máscara se solta e sobe, a carta velha sai por baixo dela enquanto a nova entra pelo outro lado, com os olhos acompanhando. Aí a máscara cai e veste a carta nova. É a que mais tem a cara do jogo.', async (s, on) => {
-    const o = s.c, m = o.m, k = card(s, {bare: 1, zi: 9}), X = (s.W * .5 + 150 * s.z) / s.z, up = s.tv ? -176 : -136; k.w.style.opacity = 0;
-    // a máscara ganha camada própria: não anda com a carta
-    const f = el('cw'); f.style.zIndex = 14; f.append(m); f.style.transform = at(s); s.e.append(f); sleep(o.g, 0);
-    an(f, [{transform: at(s), easing: 'cubic-bezier(.4,0,.6,1)'}, {transform: at(s, 0, 9, 0, .97), offset: .2, easing: EO}, {transform: at(s, 0, up - 12, -5, 1.1), offset: .8, easing: 'ease-in-out'}, {transform: at(s, 0, up, 0, 1.08)}], {duration: 620});
-    await wait(330); if (!on()) return; look(o.g, -3.8, 3, 300);
-    an(o.w, [{transform: at(s), easing: 'cubic-bezier(.4,0,.8,.4)'}, {transform: at(s, 16, 4, 2, 1), offset: .22, easing: 'cubic-bezier(.55,0,.9,.5)'}, {transform: at(s, -X, 34, -16, .96)}], {duration: 560}).onfinish = () => o.w.remove();
-    an(k.w, [{transform: at(s, X, 34, 16, .96), opacity: 1, easing: 'cubic-bezier(.15,.75,.35,1)'}, {transform: at(s, -12, 0, -2.4, 1), offset: .74, easing: 'ease-in-out'}, {transform: at(s), opacity: 1}], {duration: 700, delay: 250});
-    await wait(270); if (!on()) return; look(o.g, 3.8, 2, 200); await wait(330); look(o.g, 0, 3.4, 260); await wait(110); if (!on()) return;
-    // a queda: pesa, bate e a carta sente
-    an(f, [{transform: at(s, 0, up, 0, 1.08), easing: EO}, {transform: at(s, 0, up - 16, 3, 1.12), offset: .3, easing: 'cubic-bezier(.6,0,.95,.5)'}, {transform: at(s, 0, 6, 0, .98), offset: .68, easing: EO}, {transform: at(s, 0, -5, 0, 1.02), offset: .84, easing: 'ease-in-out'}, {transform: at(s)}], {duration: 640});
-    await wait(435); if (!on()) return; sleep(o.g, 1); look(o.g, 0, 0); bits(s, s.tv ? 22 : 16, s.x, s.y); ripple(s, 40);
-    an(k.w, [{transform: at(s), easing: EO}, {transform: at(s, 0, 10, 0, .95), offset: .25, easing: 'ease-in-out'}, {transform: at(s, 0, -3, 0, 1.015), offset: .62, easing: 'ease-in-out'}, {transform: at(s)}], {duration: 440});
-    await wait(460); if (!on()) return; k.w.append(m); k.m = m; k.g = o.g; k.w.style.zIndex = 10; f.remove(); s.c = k; await wait(120); }],
-
-  c: ['C. Leque', 'A carta se abre num leque, o leque corre de um lado ao outro, uma carta salta do meio e as outras se fecham atrás dela. É a que mais parece um sorteio.', async (s, on) => {
-    const N = 7, o = s.c, F = [], m = (N - 1) / 2, sp = s.tv ? .98 : .56, kk = s.tv ? .6 : .52, pos = (i, t = 0) => { const u = (i - m) / m, a = u * 34 + t; return [Math.sin(a * Math.PI / 180) * 250 * sp, (1 - Math.cos(a * Math.PI / 180)) * 250 * sp + 34, a * .9, kk]; };
-    for (let i = 0; i < N; i++) F.push(i === m ? o : card(s, {bare: 1, zi: 3 + i})); o.w.style.zIndex = 3 + m; sleep(o.g, 0); an(o.m, [{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'scale(.7)'}], {duration: 220});
-    F.forEach((c, i) => an(c.w, [{transform: at(s), easing: 'cubic-bezier(.4,0,.6,1)'}, {transform: at(s, 0, 22, 0, kk + .06), offset: .3, easing: EO}, {transform: at(s, ...pos(i, i < m ? -4 : 4)), offset: .8, easing: 'ease-in-out'}, {transform: at(s, ...pos(i))}], {duration: 620, delay: Math.abs(i - m) * 14}));
-    await wait(660); if (!on()) return;
-    // a onda corre pelo leque e volta; a escolhida é a última que ela levanta
-    const pk = 4, seq = [0, 1, 2, 3, 4, 5, 6, 5, 4], G = 62; seq.slice(0, -1).forEach((i, j) => { const [x, y, r, k] = pos(i), q = r * Math.PI / 180; an(F[i].w, [{transform: at(s, x, y, r, k), easing: EO}, {transform: at(s, x + Math.sin(q) * 34, y - Math.cos(q) * 34, r, k * 1.05), offset: .42, easing: 'ease-in-out'}, {transform: at(s, x, y, r, k)}], {duration: 270, delay: j * G}); });
-    await wait(seq.length * G - 40); if (!on()) return; const [x, y, r, k] = pos(pk), w = card(s, {zi: 12}), g = w.g; w.w.style.transform = at(s, x, y, r, k); F[pk].w.style.opacity = 0; look(g, 0, 2);
-    an(w.m, [{opacity: 0, transform: 'scale(.6)'}, {opacity: 1, transform: 'none'}], {duration: 300, delay: 330, easing: BK}); sleep(g, 0, 0);
-    an(w.w, [{transform: at(s, x, y, r, k), easing: EO}, {transform: at(s, x * .8, y - 112, r * .4, .86), offset: .36, easing: 'cubic-bezier(.5,0,.6,1)'}, {transform: at(s, 0, 8, 0, 1.03), offset: .76, easing: 'ease-out'}, {transform: at(s)}], {duration: 880});
-    F.forEach((c, i) => { const p = pos(i); an(c.w, [{transform: at(s, ...p), opacity: i === pk ? 0 : 1, easing: 'cubic-bezier(.5,0,.4,1)'}, {transform: at(s, 0, 18, 0, .84), opacity: i === pk ? 0 : 1, offset: .86}, {transform: at(s, 0, 8, 0, .9), opacity: 0}], {duration: 470, delay: 240 + Math.abs(i - m) * 12}).onfinish = () => c.w.remove(); }); s.c = w;
-    await wait(690); if (!on()) return; bits(s, s.tv ? 22 : 16, s.x, s.y, 1.2); ripple(s, 0); await wait(260); sleep(g, 1); look(g, 0, 0); await wait(200); }]
+  a: ['Do baralho', 'A carta recua, é jogada para fora girando e passa sempre por cima. A próxima já estava embaixo dela: aparece conforme a primeira sai, dá um salto curto e assenta. A máscara espia e volta a dormir.', async (s, on) => {
+    // a ordem das cartas nunca muda com elas à vista: a que sai fica por cima até ir embora
+    const o = s.c, k2 = card(s, {zi: 8}), k3 = card(s, {bare: 1, zi: 7}), X = (s.W * .5 + 210 * s.z) / s.z; o.w.style.zIndex = 12; if (s.tv) s.P.forEach(p => p.d.style.zIndex = 13); // na TV passa por trás dos rostos e dos nomes
+    const sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, bump = (t, e) => t < e ? Math.sin(Math.PI * t / e) ** 2 : 0;
+    const run = (c, ms, delay, f) => an(c.w, Array.from({length: 49}, (_, i) => ({transform: at(s, ...f(i / 48))})), {duration: ms, delay, easing: 'linear'});
+    await wait(80); if (!on()) return; sleep(o.g, 0); look(o.g, -3.4, -1.5);
+    run(o, 900, 0, t => { const w = bump(t, .56), g = Math.max(0, (t - .2) / .8) ** 2.1; return [24 * w - X * g, 12 * w - 150 * g, 5 * w - 40 * g, 1 + .03 * w]; }).onfinish = () => { o.w.remove(); s.P.forEach(p => p.d.style.zIndex = ''); };
+    run(k3, 460, 60, t => { const u = sm(t); return [16 * u, 20 * u, 3.4 * u, 1 - .08 * u]; });
+    run(k2, 1300, 60, t => { const a = sm(t / .34), b = sm((t - .3) / .4), d = a * (1 - b), v = Math.max(0, (t - .3) / .7), l = 1.9 * (1 - v) * Math.exp(-2 * v) * Math.sin(2 * Math.PI * v) * sm(v * 5); return [8 * d - 7 * l, 10 * d - 20 * l, 1.7 * d - 2.6 * l, 1 - .04 * d + .07 * l]; });
+    s.c = k2; ripple(s, 480); await wait(560); if (!on()) return; bits(s, s.tv ? 20 : 14, s.x, s.y, 1.25);
+    await wait(130); if (!on()) return; run(k3, 420, 0, t => { const u = 1 - sm(t); return [16 * u, 20 * u, 3.4 * u, .92]; }).onfinish = () => k3.w.remove();
+    await wait(330); if (!on()) return; k2.w.style.zIndex = 10; await blinkOpen(k2.g); await wait(160); }]
 };
 /* espia com os olhos e volta a dormir */
 async function blinkOpen(g){ if (still) return; g._z = 0; look(g, 0, 2); await lidTo(g, .35, 170 / RATE); await wait(170); g._z = 1; await lidTo(g, 1, 260 / RATE); look(g, 0, 0); }
