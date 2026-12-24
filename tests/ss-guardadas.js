@@ -46,6 +46,7 @@ const PAL = ['Chinelo virado', 'Pastel de feira', 'Tio do pavê', 'Fila de banco
     if (await H.ev(`ssSack().some(x => x.w === 'Rapadura')`)) no('GUARDA', scheme + ' derrubada ficou');
     // o cartão que vale é o da final (o do fim simples fica por baixo)
     for (let k = 0; k < 60 && !await H.ev('!!(PF.sh && PF.sh.S)'); k++) await wait(200); await H.ev('(PF.sh.skip(), 1)'); for (let k = 0; k < 120 && !await H.ev('PF.sh.t > PF.sh.T.Tp + 2.5'); k++) await wait(200);
+    await H.click('.pf .pf-gob'); if (!await ate(() => H.evaluate(() => !!document.querySelector('.pf .ss-gd')))) no('FIM', scheme + ' o cartão não aparece na tela de destaques'); await wait(900);
     await H.evaluate(() => document.querySelector('.pf .ss-gd').scrollIntoView({block:'end'})); await wait(700); await shot('8-fim-a'); await wait(1500); await shot('8-fim');
     const t0 = await H.ev('ssSack().length'); await H.click('.pf .ss-gdx'); await wait(300); if (await H.ev('ssSack().length') !== PAL.length || !/não foram/.test(await H.evaluate(() => document.querySelector('.pf .ss-gd').textContent))) no('FIM', scheme + ' não guardar ' + await H.ev('ssSack().length + " " + JSON.stringify(G.sack)')); await H.click('.pf .ss-gdx'); await wait(300); if (await H.ev('ssSack().length') !== t0) no('FIM', scheme + ' guardar de novo');
     // ninguém escreve: enche, fecha e segue

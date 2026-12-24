@@ -8,6 +8,8 @@ fail=0
 run(){ local out; out=$(set -o pipefail; timeout ${LIM:-300} node "$@" 2>&1 | grep -v -i "websocket\|agent-proxy\|readme\|connect_rejected\|host that\|allowed")
   local code=$?
   if [ "$code" != 0 ] || echo "$out" | grep -qE 'errs \[[^]]|bad \[[^]]|com problema: \[[^]]|^H \[[^]]|T \[[^]]|^  GRADE '; then echo "FALHOU  $*"; echo "$out" | tail -5; fail=1; else echo "ok      $*"; fi; }
+# sobra de junção (=======) no CSS derruba a regra seguinte sem dar erro nenhum: foi o que quebrou a final na v188
+if grep -nE '^(<{7}|={7}|>{7})' ../*.css ../*.js ../*.html; then echo 'FALHOU  sobra de junção'; fail=1; fi
 GRADE=1 run smoke-con.js
 GRADE=1 run smoke-stop.js
 GRADE=1 run smoke-fluxo.js
@@ -86,6 +88,9 @@ CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
 run tv-leve.js
 run tv-som.js
+LIM=600 run tv-impostor-som.js
+run tv-listas.js
+W=1920 HT=1080 run tv-listas.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
@@ -107,4 +112,5 @@ CENA=adsum,stopend,flbreak,flend,sum,end,rssum,rsend run tv-antes.js all
 run tv-baloes.js
 run tv-frase.js
 for c in teste direta convidado ponte queda servidor dorme mesa versoes; do run rede.js $c; done
+for c in gelo recarrega sumiu janelas; do LIM=900 run volta.js $c; done
 exit $fail
