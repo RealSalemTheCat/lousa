@@ -3939,7 +3939,7 @@ const GAS = new Map();
 function gaSeen(id, sid, n){ let e = GAS.get(id); if (!e || e.sid !== sid){ e = {sid, ns: new Set()}; GAS.set(id, e); } if (e.ns.has(n)) return true; e.ns.add(n); if (e.ns.size > 200){ e.ns.delete(e.ns.values().next().value); } return false; }
 function gaSeenSnap(){ const o = {}; GAS.forEach((e, id) => { o[id] = {sid: e.sid, ns: [...e.ns].slice(-60)}; }); return o; }
 function gaSeenLoad(o){ GAS.clear(); for (const id in (o || {})) GAS.set(id, {sid: o[id].sid, ns: new Set(o[id].ns || [])}); }
-function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } voteArm(); G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
+function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } if (G.cj && G.phase !== 'setup') cjLeave(); voteArm(); G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
 
 const STOP_DEF = {ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip', tieV:'ok', endm:'free', rounds:5, goal:300};
 function startMode(kind){
@@ -4270,7 +4270,7 @@ function bkAct(a){
 function gameAct(from, a){
   if (!G || NET.role !== 'host' || !a) return;
   const host = from === myId(), n = gPlayers().length;
-  if (a.t === 'cj'){ if (host) cjAct(a); return; } if (host && a.t === 'start') G.cj = null;
+  if (a.t === 'cj'){ if (host) cjAct(a); return; } 
   if (G.mode === 'con'){ cxAct(from, a, host); return; }
   if (G.mode === 'rabisco'){ rsAct(from, a, host); return; }
   if (G.mode === 'impostor'){ imAct(from, a, host); return; }
@@ -6275,7 +6275,7 @@ function roundFlash(n){
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
-function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); renderMode1(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
+function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); cjGhost(); renderMode1(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
 function renderMode1(){
   if (TV.on){ tvSoon(); return; }
   if (G && G.mode !== 'fluxo') pgPre(modeEl);
@@ -15844,6 +15844,8 @@ const CA_SN = {...imSnMk([60, 62, 64, 67, 69, 72, 74, 76, 79, 81]),
     for (let i = 0; i < 9; i++) imNoise(3100 + i * 90, .014, .13, {dl: .22 + i * .031, q:2}); imTone(118, .29, .05, {t:'sawtooth', lp:1300, f2:150, dl:.21}); imTone(2300, 1, .014, {f2:7600, dl:.3, att:.3});
     [60, 64, 67, 72, 76].forEach((m, i) => imPl(m + 12, .2 + i * .055, 1)); imLo(60, .46, .9); [72, 76, 79].forEach(m => imPl(m + 12, .52, .75));
   },
+  /* só o obturador, sem a festa: a passagem da explicação para a partida */
+  abre: () => { imNoise(2300, .024, .5, {q:.7}); imNoise(480, .05, .36, {ft:'lowpass'}); imTone(210, .08, .3, {t:'triangle', f2:72}); imNoise(1750, .032, .42, {dl:.12, q:.7}); imTone(165, .09, .24, {t:'triangle', f2:62, dl:.12}); for (let i = 0; i < 7; i++) imNoise(3100 + i * 90, .014, .1, {dl: .2 + i * .031, q:2}); imPl(79, .26, .7); },
   ponto: (i = 0) => { imTone(imNt(76 + [0, 3, 5, 7, 10, 12][i % 6]), .16, .1, {t:'triangle'}); },
   ops: () => { [67, 64, 60].forEach((m, i) => imPl(m + 12, i * .16, .9)); imLo(60, .34, .6); },
   num: (i = 0) => { imNoise(2000, .03, .13); imPl([72, 74, 76][i % 3], 0, 1.2); imTone(imNt(48 + i * 2), .2, .16, {t:'triangle'}); }};
@@ -16127,6 +16129,7 @@ async function caLab(what, W){
   Object.assign(G, {round:3, spin:3, pl: O.slice(), order: O.slice(), totals: Object.fromEntries(O.map((i, j) => [i, [2, 1, 2, 0, 1, 3, 1, 2][j % 8]])), base:{}, stats:{}, tt:{}, uni:null, plog:[{r:1, t:'Pergunta 1', it:{}, tot:{}}]}); MV.caV = MV.imRq = '';
   const Q = {t:'Quem demora mais para sair de casa?', h:'Já estou chegando', k:'dia', c: caCat('dia').slice(0, 4)}, set = o => { CAD = {gid: G.gid, d: G.spin = (G.spin || 0) + 1, votes:{}, rq:[], out:[]}; Object.assign(G, {q: Q, rq:0, sw:0, ri:0, voted:[], rv:null, ct:0, gain:null}, o); };
   if (what === 'cahow'){ Object.assign(G, {round:0, spin:0, pl:[], order:[], totals:{}, plog:[]}); MV.cjNo = 0; labUp(); act({t:'cj', i:0}); await W(2600); return; }
+  if (what === 'cago'){ Object.assign(G, {round:0, spin:0, pl:[], order:[], totals:{}, plog:[]}); MV.cjNo = 0; labUp(); act({t:'cj', i: cjList().length - 1}); await W(3400); act({t:'start'}); await W(CJ_E + 1200); return; }
   set(); const go = async f => { O.forEach((i, j) => { const v = f(i, j); if (v) CAD.votes[i] = v; }); G.at = Date.now() - 9e5; labUp(); caTally(300); await W(300 + caTimes(G.rv).end + 300); };
   if (what === 'caask'){ labUp(); caGo('vote'); await W(CA_IN + 900); return; }
   if (what === 'capass'){ const N = ['Vovó Lurdes', 'Tio Zé'].map((name, i) => ({id:'nm-lab' + i, name, icon: ['flower', 'coffee'][i], accent: ACCENTS[(i * 3 + 2) % ACCENTS.length]})); N.forEach(x => { G.cards[x.id] = x; G.totals[x.id] = 0; G.pl.push(x.id); G.order.push(x.id); }); G.voted = ids.slice(); labUp(); caGo('vote', {voted: ids.slice()}); await W(CA_IN + 1200); return; }
@@ -16163,8 +16166,44 @@ function cjCast(ids, min){
   [['Bia', 'star', '#ff8fb1'], ['Léo', 'ball', '#6cc8ff'], ['Duda', 'moon', '#b993ff'], ['Rui', 'sun', '#ffb27a']].forEach(([name, icon, accent], i) => { if (p.length < min){ const id = 'cj-' + i; p.push(id); c[id] = {id, name, icon, accent}; } }); return [p, c];
 }
 function cjOff(){
-  const el = CJ.el; if (!el) return; if (CJ.st) CJ.st.off(); if (CJ.ro) CJ.ro.disconnect(); Object.assign(CJ, {k:'', el:null, st:null, ro:null}); document.body.classList.remove('cjon'); el.inert = true;
+  if (CJ.go) CJ.go.stop(); const el = CJ.el; if (!el) return; if (CJ.st) CJ.st.off(); if (CJ.ro) CJ.ro.disconnect(); Object.assign(CJ, {k:'', el:null, st:null, ro:null}); document.body.classList.remove('cjon'); el.inert = true;
   if (calm()){ el.remove(); return; } el.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(18px)'}], {duration:220, easing:'ease-in', fill:'forwards'}).onfinish = () => el.remove();
+}
+/* ---- da explicação para a partida: o anfitrião começa e uma passagem do próprio jogo cobre a tela; quando ela abre, a partida já está embaixo.
+   O anfitrião marca a hora em G.cjo (cjLeave) e empurra o começo da partida (G.at) para a hora em que a cobertura abre. CJ_M[jogo].out desenha a passagem. */
+const CJ_C = 540, CJ_O = 660, CJ_E = 1300;   // fechou, começa a abrir, acabou (ms)
+function cjLeave(){ G.cj = null; const now = Date.now(), at = now + 60; if (!CJ_M[G.mode] || !CJ_M[G.mode].out) return; G.cjo = {at}; if (G.at > now - 400) G.at = at + CJ_O; }
+/* a passagem que ainda falta mostrar neste aparelho; quem chega muito depois vai direto para a partida */
+const cjOut = () => { const o = G && G.phase !== 'setup' && G.cjo; return o && CJ_M[G.mode] && CJ_M[G.mode].out && CJ.done !== o.at && hostNow() - o.at < 1500 + netSlack() ? o : null; };
+/* quem fechou a explicação está na preparação: uma cópia dela segura a tela até a cobertura fechar */
+function cjGhost(){
+  if (TV.on || CJ.el || CJ.go || modeEl.hidden || !modeEl.firstElementChild || !cjOut() || calm()) return; const r = modeEl.getBoundingClientRect(), n = modeEl.cloneNode(true), a = im$$('.mb', modeEl), g = CJ.gh = imEl('cj-gh'); n.inert = true; n.style.cssText = '';
+  g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; g.append(n); modeEl.after(g); im$$('.mb', n).forEach((e, i) => { e.scrollTop = a[i].scrollTop; });
+}
+function cjGo(o){
+  CJ.done = o.at; const el = CJ.el, gh = CJ.gh, out = CJ_M[G.mode].out; CJ.gh = null; if (calm() || !el && !gh || !TV.on && !modeOpen()){ if (gh) gh.remove(); if (el) cjOff(); return; }
+  if (CJ.st) CJ.st.tk++; if (CJ.ro) CJ.ro.disconnect(); if (el) el.inert = true; document.body.classList.add('cjon');
+  const W = TV.on ? TV.el.clientWidth : innerWidth, H = TV.on ? TV.el.clientHeight : innerHeight, d = TV.on ? 1 : Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), x = c.getContext('2d'); c.className = 'cj-ou' + (TV.on ? ' cj-ot' : ''); c.width = W * d; c.height = H * d; x.scale(d, d); (TV.on ? TV.el : document.body).append(c);
+  /* a tela pequena vem para a frente enquanto a cobertura fecha */
+  if (el){
+    im$$('.cj-hr,.cj-tp,.cj-ft', el).forEach(e => e.animate([{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'})); const f = im$('.cj-ph', el), r = f.getBoundingClientRect(), b = el.getBoundingClientRect(), k = r.width / f.offsetWidth, K = Math.max(k * 1.35, b.width / CJ_W, b.height / CJ.h);
+    f.animate([{transform:`scale(${k})`}, {transform:`translate(${b.left + b.width / 2 - r.left - r.width / 2}px,${b.top + b.height / 2 - r.top - r.height / 2}px) scale(${K})`}], {duration:CJ_C, easing:'cubic-bezier(.5,.05,.7,.6)', fill:'forwards'});
+  }
+  const t0 = performance.now() - Math.min(200, Math.max(0, hostNow() - o.at)); let raf = 0, shut = false, dead = false;
+  const swap = () => { if (shut) return; shut = true; if (gh) gh.remove(); if (CJ.el === el && el){ CJ.st.off(); el.remove(); Object.assign(CJ, {k:'', el:null, st:null, ro:null}); } document.body.classList.remove('cjon'); out.shut(); };
+  const stop = () => { if (dead) return; dead = true; cancelAnimationFrame(raf); clearTimeout(tm); swap(); c.remove(); CJ.go = null; }, tm = setTimeout(stop, CJ_E + 500);
+  const step = () => { if (dead) return; const t = performance.now() - t0; if (t >= CJ_E){ stop(); return; } x.clearRect(0, 0, W, H); out.draw(x, W, H, t); if (t >= CJ_C + 30) swap(); if (t > CJ_O + 260) c.style.pointerEvents = 'none'; raf = requestAnimationFrame(step); };
+  CJ.go = {stop}; out.start(); step();
+}
+const cjMix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+/* o diafragma de uma câmera: oito lâminas que fecham girando. k = 0 aberto, 1 fechado; col = [claro, escuro, fio] */
+function cjIris(x, W, H, k, col){
+  const N = 8, cx = W / 2, cy = H / 2, q = Math.PI * 2 / N, D = Math.hypot(W, H), r = D * .56 * (1 - k) / Math.cos(q / 2), a0 = k * 1.15 - .4, F = D * 3, V = i => { const a = a0 + i * q; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }, U = i => { const a = a0 + (i - .5) * q + Math.PI / 2; return [Math.cos(a), Math.sin(a)]; };
+  for (let i = 0; i < N; i++){
+    const p = V(i), n = V(i + 1), u = U(i), v = U(i + 1), m = a0 + (i + .5) * q, li = .5 - .5 * Math.sin(m + .7), ex = (p[0] + n[0]) / 2, ey = (p[1] + n[1]) / 2, g = x.createLinearGradient(ex, ey, ex + Math.cos(m) * D * .5, ey + Math.sin(m) * D * .5); g.addColorStop(0, cjMix(col[1], col[0], .35 + li * .65)); g.addColorStop(1, col[1]);
+    x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[0] + u[0] * F, p[1] + u[1] * F); x.lineTo(n[0] + v[0] * F, n[1] + v[1] * F); x.lineTo(n[0], n[1]); x.closePath(); x.fillStyle = g; x.fill(); x.lineWidth = 1; x.strokeStyle = g; x.stroke();
+  }
+  x.lineWidth = Math.max(1.5, D / 700); x.strokeStyle = col[2]; x.lineCap = 'round'; for (let i = 0; i < N; i++){ const p = V(i), n = V(i + 1), v = U(i + 1); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(n[0] + v[0] * F, n[1] + v[1] * F); x.stroke(); }
 }
 /* o celular de mentira cresce até onde couber */
 function cjFit(){
@@ -16172,7 +16211,7 @@ function cjFit(){
   const b = im$('.cj-sp', el), f = im$('.cj-ph', el), k = Math.min(b.clientWidth / (CJ_W + 20), b.clientHeight / (CJ.h + 20)); if (!(k > 0)) return; const v = `scale(${k.toFixed(4)})`; if (f.style.transform !== v) f.style.transform = v;
 }
 function cjSync(){
-  if (!cjWant()){ cjOff(); return; } const q = G.cj, k = [G.gid, G.mode, q.s, TV.on ? '' : document.documentElement.dataset.scheme + CJ_H()].join('|'), L = cjList(), i = Math.min(q.i, L.length - 1), host = NET.role === 'host' && !TV.on;
+  if (!cjWant()){ const o = cjOut(); if (o) cjGo(o); else if (!CJ.go || !G) cjOff(); return; } if (CJ.go) cjOff(); const q = G.cj, k = [G.gid, G.mode, q.s, TV.on ? '' : document.documentElement.dataset.scheme + CJ_H()].join('|'), L = cjList(), i = Math.min(q.i, L.length - 1), host = NET.role === 'host' && !TV.on;
   if (CJ.k !== k){
     const swap = !!CJ.el && CJ.k.split('|')[2] === String(q.s); if (swap){ CJ.el.remove(); CJ.st.off(); CJ.ro && CJ.ro.disconnect(); } else cjOff();
     const el = CJ.el = imEl(`cj g-${G.mode}` + (TV.on ? ' cj-tv' : ''), `<div class="cj-hr"><b class="cj-nm">Como joga<span class="cj-gm">${MODE_NM[G.mode]}</span></b>${TV.on ? '' : `<button class="cj-x press" data-cj="x" aria-label="Fechar a explicação">${ico('no')}</button>`}</div>
@@ -16278,7 +16317,10 @@ const CA_CJ = {
   }
 };
 const CJ_M = {
-  cara: {stage: CaCj, cast: () => { const P = caPl(), nd = P.find(caNd); return cjCast(nd && P.indexOf(nd) > 5 ? [...P.slice(0, 2), nd, ...P.slice(2)] : P, 4); }, start: () => { const n = caPl().length; return `<button class="nbtn pri press" data-cj="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : G.cfg.src.includes('bag') ? 'Abrir o saco' : 'Começar'}</button>`; },
+  /* a câmera fecha o diafragma, bate a foto e abre já na primeira pergunta (ou no saco preto) */
+  cara: {out: {start: () => imSnd('foco'), shut: () => { imSnd('abre'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} },
+      draw: (x, W, H, t) => { const p = imCl((t - CJ_O) / (CJ_E - CJ_O), 0, 1), k = t < CJ_O ? Math.pow(Math.min(1, t / CJ_C), 1.55) : p < .5 ? 1 - 2 * p * p : 2 * (1 - p) * (1 - p), f = t < CJ_C ? 0 : Math.max(0, 1 - (t - CJ_C) / 460); cjIris(x, W, H, k, ['#2f6b55', '#0a1f1a', 'rgba(190,255,225,.5)']); if (f > 0){ x.fillStyle = `rgba(255,255,255,${(.92 * f * f).toFixed(3)})`; x.fillRect(0, 0, W, H); } }},
+    stage: CaCj, cast: () => { const P = caPl(), nd = P.find(caNd); return cjCast(nd && P.indexOf(nd) > 5 ? [...P.slice(0, 2), nd, ...P.slice(2)] : P, 4); }, start: () => { const n = caPl().length; return `<button class="nbtn pri press" data-cj="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : G.cfg.src.includes('bag') ? 'Abrir o saco' : 'Começar'}</button>`; },
     steps(){
       const c = G.cfg, hand = caHand(), nd = c.room === 'off' || !!G.cj && G.cj.p.some(caNd), S1 = (k, t, d) => ({t, d, run: CA_CJ[k]}), sc = caSc(), vt = c.vtime && !nd;
       const ps = !hand && nd && S1('pass', 'Um celular para vários', c.room === 'off' ? 'O celular passa de mão em mão. Só quem está na vez olha a tela.' : 'Quem está sem celular vota no do anfitrião, um de cada vez.');
@@ -16317,7 +16359,7 @@ const LAB_SC = {
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
   senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
   impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imturn', 'Tempo da dica'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']],
-  cara: [['cahow', 'Como joga'], ['caask', 'Pergunta e votação'], ['capass', 'Passe o celular'], ['cahand', 'Apontando'], ['catime', 'Fim do tempo'], ['caone', 'Sai na foto'], ['catie', 'Empate'], ['cablind', 'Votos sem rosto'], ['canone', 'Sem maioria'], ['cascore', 'Placar'], ['caend', 'Fim da partida']]
+  cara: [['cahow', 'Como joga'], ['cago', 'Da explicação à partida'], ['caask', 'Pergunta e votação'], ['capass', 'Passe o celular'], ['cahand', 'Apontando'], ['catime', 'Fim do tempo'], ['caone', 'Sai na foto'], ['catie', 'Empate'], ['cablind', 'Votos sem rosto'], ['canone', 'Sem maioria'], ['cascore', 'Placar'], ['caend', 'Fim da partida']]
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',

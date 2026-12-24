@@ -489,6 +489,6 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 ## 20. Como joga: explicação animada antes da partida
 
 Ideia do dono (dez/2026): quem é novo patina na primeira rodada. Opcional, na preparação, para todos os aparelhos ao mesmo tempo.
-1. **Feito, falta o ok do dono.** Base (`cj-`) e exemplo com o É a Sua Cara, que segue as regras escolhidas.
-2. Depois do ok: Impostor e Super Senha (os que têm mais papéis e botões).
+1. **Feito, com o ok do dono (sai na v208).** Base (`cj-`) e o É a Sua Cara, que segue as regras escolhidas, com a passagem do diafragma para a partida.
+2. **Em andamento, para a festa de 26/12:** Impostor (com a dica escrita) e Super Senha, cada um com a sua passagem. O passo da pimenta no É a Sua Cara entra junto, se ela já estiver publicada.
 3. Depois da festa de 26/12: Adedonha, Segue o Fluxo, Junta 5 e Rabisco Sem Fio.

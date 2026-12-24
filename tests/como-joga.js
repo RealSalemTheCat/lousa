@@ -1,6 +1,6 @@
 // Como joga: a explicação animada antes da partida, no celular do anfitrião, no Telão e com cada combinação de regras.
 // Uso: node tests/como-joga.js [casos,separados]   (CEL, SCH, TV=1280x720, N=5 pessoas, FOTOS=1 grava tests/out/cj-<caso>-<passo>.png)
-// Falha com: ABRE, PASSO (dedo fora do botão ou passo que não termina), TELAO (TV em outro passo), CORTA (texto não cabe), FORA (celular de mentira fora do lugar), SUJA (mudou a partida), FECHA, COMECA e ERRO.
+// Falha com: PASSAGEM (a partida aparece antes de a tela estar coberta, a passagem falta, sobra ou deixa a preparação sair do lugar), ABRE, PASSO (dedo fora do botão ou passo que não termina), TELAO (TV em outro passo), CORTA (texto não cabe), FORA (celular de mentira fora do lugar), SUJA (mudou a partida), FECHA, COMECA e ERRO.
 const { launch, hostTv, wait, OUT } = require('./lib'), path = require('path');
 const CASOS = {normal: '{}', saco: `{src:['app','bag']}`, um: `{room:'off'}`, aponta: `{vt:'hand'}`, cego: `{show:false, swap:false, self:false, vtime:0, board:0, score:'flee'}`};
 const FIM = {bag:4600, ask:2300, swap:4700, pass:3500, vote:5700, hand:8300, photo:7600, score:3700};
@@ -25,7 +25,16 @@ const FIM = {bag:4600, ask:2300, swap:4700, pass:3500, vote:5700, hand:8300, pho
     }
     if (await H.ev(`JSON.stringify([G.cfg, G.totals, G.cards, G.phase])`) !== antes) no('SUJA', c);
     if (c === 'normal'){ await H.click('.cj [data-cj="prev"]'); await wait(900); if (await H.ev('G.cj.i') !== L.length - 2) no('PASSO', 'voltar'); await H.click('.cj [data-cj="x"]'); await wait(700); if (await H.$('.cj') || await T.$('.cj') || await H.ev('!!G.cj || !!CJ.st')) no('FECHA', c); await H.click('.mode [data-cj="go"]'); await wait(500); for (let i = 1; i < L.length; i++){ await H.click('.cj [data-cj="next"]'); await wait(420); } }
-    await H.click('.cj [data-cj="start"]'); await wait(1300); const f = await H.ev('G.phase'); if (f !== (c === 'saco' ? 'bag' : 'vote') || await H.ev('!!G.cj') || await H.$('.cj') || await T.$('.cj')) no('COMECA', c + ' ' + f); await H.ev('(endMode(), 1)'); await wait(400);
+    // da explicação para a partida: quadro a quadro, a tela de antes só pode sair com a cobertura por cima. No "cego" este celular fechou a explicação; no "um" o movimento é reduzido
+    const calmo = c === 'um', so = c === 'cego'; if (calmo) for (const P of [H, T]) await P.emulateMedia({reducedMotion:'reduce'}); let y0 = 0; if (so){ await H.ev('(MV.cjNo = G.cj.s, renderMode(), 1)'); await wait(500); y0 = await H.evaluate(() => document.querySelector('.mode .mh').getBoundingClientRect().top); }
+    for (const P of [H, T]) await P.evaluate(() => { const L = window.__go = [], q = s => document.querySelector(s), t0 = performance.now(), f = () => { const g = q('.cj-gh .mh'); L.push({t: performance.now() - t0, ou: !!q('.cj-ou'), an: !!q('.cj') || !!q('.cj-gh'), on: document.body.classList.contains('cjon'), y: g ? g.getBoundingClientRect().top : null}); if (performance.now() - t0 < 2600) requestAnimationFrame(f); }; f(); });
+    if (so) await H.ev(`(act({t:'start'}), 1)`); else await H.click('.cj [data-cj="start"]'); await wait(1900); const f = await H.ev('G.phase');
+    for (const [P, nm] of [[H, 'celular'], [T, 'Telão']]){
+      const L = await P.evaluate(() => window.__go), ou = L.filter(x => x.ou), i = ou.findIndex(x => !x.an); if (calmo){ if (ou.length) no('PASSAGEM', `${c} ${nm}: movimento reduzido com passagem`); continue; } if (!ou.length || i < 0){ no('PASSAGEM', `${c} ${nm}: não apareceu`); continue; }
+      const d = ou[i].t - ou[0].t, tot = ou[ou.length - 1].t - ou[0].t; if (d < 300 || tot > 2000) no('PASSAGEM', `${c} ${nm}: troca em ${d | 0} ms, fim em ${tot | 0} ms`); if (ou.slice(0, i).some(x => !x.on)) no('PASSAGEM', `${c} ${nm}: a partida apareceu antes`); if (L[L.length - 1].ou || L[L.length - 1].on) no('PASSAGEM', `${c} ${nm}: sobrou`);
+      const ys = L.filter(x => x.y != null).map(x => x.y); if (so && P === H && (!ys.length || ys.some(y => Math.abs(y - y0) > 1.5))) no('PASSAGEM', `${c}: a preparação saiu do lugar (${y0 | 0}, ${ys.slice(0, 2)})`);
+    }
+    if (calmo) for (const P of [H, T]) await P.emulateMedia({reducedMotion:'no-preference'}); if (f !== (c === 'saco' ? 'bag' : 'vote') || await H.ev('!!G.cj') || await H.$('.cj') || await T.$('.cj')) no('COMECA', c + ' ' + f); await H.ev('(endMode(), 1)'); await wait(400);
   }
   [...H.errs, ...T.errs, ...er].forEach(x => no('ERRO', x)); await end(); await b.close(); console.log(bad.length ? 'FALHOU\n' + bad.join('\n') : 'ok'); process.exit(bad.length ? 1 : 0);
 })();

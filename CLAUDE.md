@@ -165,8 +165,9 @@ Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma ex
 - **Estado**: `G.cj` = `{i, at, s, p, c}` (passo, hora do passo, hora da abertura, quem aparece, cartões de quem não está na sala). A fase continua `setup` e nada da partida muda. Ação: `{t:'cj', i}` (`-1` fecha). `cjSync` abre, troca e fecha, chamado por `renderMode` e `tvRender`.
 - **A tela pequena é o palco de verdade** (`cjStage(CaStage)`), com 320 × 548 px (470 em tela baixa), ampliado por `transform` (`cjFit`). Nunca desenhe a tela à parte: mudou o jogo, a explicação muda junto. A foto roda o próprio `CA_PH.reveal`, que lê a partida por `s.g`; na explicação `s.g` é uma partida de mentira (nunca escreva nela em `G`).
 - **Passo novo**: `run(s, t)` com os tempos em `s.til`; `s.go(peça)` leva o dedo e o contorno, `s.tap(peça)` toca, `s.away()` recolhe. Todo passo monta a cena inteira, porque o anfitrião pode voltar, e termina parado.
-- **Jogo novo**: uma entrada em `CJ_M` (`stage`, `cast`, `start`, `steps`) e `cjBtn()` no rodapé da preparação. Os passos seguem as regras escolhidas: o que está desligado não aparece. Título até cinco palavras e texto em duas linhas a 320 px.
-- Teste: `node tests/como-joga.js [normal,saco,um,aponta,cego]` (`CEL`, `SCH`, `TV`, `N`, `FOTOS=1`). Laboratório: "Como joga".
+- **Da explicação para a partida** (`cjGo`, pedido do dono): quando o anfitrião começa, um desenho do tema do jogo cobre a tela (`CJ_C`), a troca acontece escondida e ele abre com a partida já embaixo (`CJ_O` a `CJ_E`). `cjLeave` marca `G.cjo` e empurra `G.at` para a hora em que a cobertura abre. No É a Sua Cara é o diafragma da câmera (`cjIris`). Quem tinha fechado a explicação vê a mesma passagem por cima de uma cópia da preparação (`cjGhost`). Com movimento reduzido, só esmaece.
+- **Jogo novo**: uma entrada em `CJ_M` (`out` = a passagem: `start`, `shut` e `draw(x, W, H, t)`; `stage`, `cast`, `start`, `steps`) e `cjBtn()` no rodapé da preparação. Os passos seguem as regras escolhidas: o que está desligado não aparece. Título até cinco palavras e texto em duas linhas a 320 px.
+- Teste: `node tests/como-joga.js [normal,saco,um,aponta,cego]` (`CEL`, `SCH`, `TV`, `N`, `FOTOS=1`). Laboratório: "Como joga" e "Da explicação à partida".
 
 ## Design: regras já decididas
 

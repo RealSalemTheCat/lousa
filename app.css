@@ -4882,6 +4882,11 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .cj{position:fixed;z-index:61;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--app-bg);color:var(--tx);--gut:16px;user-select:none;-webkit-user-select:none}
 #tv > .cj{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;background:radial-gradient(75% 95% at 76% 50%,var(--gc2),#0d1110 100%);color:#f4f1ea;--tx2:#d2cec6;--line2:rgba(255,255,255,.2)}
 body.cjon .mode{visibility:hidden}
+/* a passagem para a partida: o desenho que cobre a tela (.cj-ou) e a cópia da preparação de quem fechou a explicação (.cj-gh) */
+.cj-ou{position:fixed;left:0;top:0;width:100%;height:100%;z-index:95;touch-action:none}
+.cj-ot{position:absolute;z-index:8;pointer-events:none}
+.cj-gh{position:fixed;z-index:60;overflow:hidden;pointer-events:none}
+body.cjon .cj-gh > .mode{visibility:visible;position:absolute;left:0;top:0;width:100%;height:100%;margin:0;animation:none}
 body.cjon #tv > .tv-main,body.cjon #tv > .tv-top,body.cjon #tv > .tv-bg,body.cjon #tv > .tv-strip,body.cjon #tv > .tv-foot{visibility:hidden}
 .cj-hr{flex:none;display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 0 16px}
 .cj-nm{flex:1;min-width:0;font:700 15px/1.2 var(--uif)}
