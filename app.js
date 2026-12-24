@@ -3855,6 +3855,8 @@ function nearT(x, y){
   return L >= 4 && lev(a, b) <= (L >= 8 ? 2 : 1);
 }
 const half = n => Math.max(1, Math.ceil(n / 2));
+/* partida nova na mesma sala: código novo, para nada guardado pela anterior (animação já vista, palpite, ação atrasada) valer nela */
+function gNew(){ const lab = G.gid === MV.labG; G.gid = uid().slice(0, 6); if (lab) MV.labG = G.gid; }
 function gPlayers(){ return NET.roster.filter(r => r.st !== 'off'); }
 function gCard(id){ return NET.roster.find(x => x.id === id) || (G && G.cards && G.cards[id]) || {id, name:'Jogador'}; }
 function gName(id){ return gCard(id).name || 'Jogador'; }
@@ -4336,20 +4338,22 @@ function gameAct(from, a){
       // reabre a última conferência: devolve os peixes ao cardume e volta para os grupos
       const h = G.hist.pop();
       for (const id in h.f) G.fish[id] = Math.max(0, (G.fish[id] || 0) - h.f[id]);
-      G.left += h.sum; G.round = h.round; G.groups = h.groups; G.ans = h.ans; G.fov = h.fov || {}; G.phase = 'judge'; G.jo = 1;
+      fluxoLeft(); G.round = h.round; G.groups = h.groups; G.ans = h.ans; G.fov = h.fov || {}; G.phase = 'judge'; G.jo = 1;
       if (TM.run) stopTimer();
     }
-    else if (a.t === 'fishAdj' && host){ G.fish[a.id] = Math.max(0, (G.fish[a.id] || 0) + a.d); G.left = Math.max(0, G.left - a.d); }
+    else if (a.t === 'fishAdj' && host){ G.fish[a.id] = Math.max(0, (G.fish[a.id] || 0) + a.d); fluxoLeft(); }
     else if (a.t === 'dispute' && G.phase === 'judge'){ balloon(gCard(from), 'dispute'); netBroadcast({k:'act', id: from, s:'dispute'}); return; }
     else if (a.t === 'confirm' && host && G.phase === 'judge'){
       const f = fluxoFish(); let sum = 0;
       for (const id in f){ G.fish[id] = (G.fish[id] || 0) + f[id]; sum += f[id]; }
       ((G.hist || (G.hist = []))).push({round: G.round, groups: JSON.parse(JSON.stringify(G.groups)), ans: G.ans, fov: G.fov, f, sum});
-      G.left = Math.max(0, G.left - sum);
+      fluxoLeft();
       if (G.left <= 0){ G.phase = 'end'; G.v0 = Date.now(); } else { G.round++; netBroadcast({k:'fishmsg', f}); fishToast(f); if (G.cfg.inter !== false){ G.phase = 'break'; if (TM.run) stopTimer(); } else { G.phase = 'write'; newRound(); } }
     }
-    else if (a.t === 'next' && host && G.phase === 'break'){ G.phase = 'write'; newRound(); }
-    else if (a.t === 'again' && host){ G.phase = 'setup'; G.fish = {}; G.round = 0; }
+    else if (a.t === 'next' && host && G.phase === 'break'){
+      // o placar corrigido no intervalo pode ter esvaziado o cardume
+      if (G.left <= 0){ G.round--; G.phase = 'end'; G.v0 = Date.now(); } else { G.phase = 'write'; newRound(); } }
+    else if (a.t === 'again' && host){ G.phase = 'setup'; G.fish = {}; G.hist = []; G.round = 0; gNew(); }
     else return;
     gPush();
   }
@@ -4483,11 +4487,19 @@ function voteMaybeAdvance(){
 }
 function stopNow(by){
   if (!G || G.phase !== 'play') return;
-  G.phase = 'stopping'; G.stopBy = by || null; stopTimer(); gPush(); const gid = G.gid;
+  G.phase = 'stopping'; G.stopBy = by || null; stopTimer(); gPush(); stopArm();
+}
+/* STOP! → recolhe → correção. Vale também quando o anfitrião recarrega a página no meio (renderMode chama): os prazos se perdiam e a
+   rodada ficava presa no STOP! */
+let stopArmK = '';
+function stopArm(){
+  if (NET.role !== 'host' || !G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) return;
+  const gid = G.gid, k = gid + '|' + G.round; if (stopArmK === k) return; stopArmK = k;
+  const rec = () => setTimeout(() => { if (!G || G.phase !== 'collect' || G.gid !== gid) return; if (MV.ans && MV.ansKey === stAnsK()) G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
+  if (G.phase === 'collect'){ rec(); return; }
   setTimeout(() => {
     if (!G || G.phase !== 'stopping' || G.gid !== gid) return;
-    G.phase = 'collect'; gPush();
-    setTimeout(() => { if (!G || G.phase !== 'collect' || G.gid !== gid) return; G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
+    G.phase = 'collect'; gPush(); rec();
   }, 2000);
 }
 /* pontos da rodada: em branco ou letra errada 0; anulada pela maioria 0; repetida e única conforme a regra */
@@ -4553,7 +4565,8 @@ function stopScores(){
       r.zero = !!r.prev;
       r.bon = r.st === 'ok' && G.cfg.rule === 'bonus' && hadLetter(r.id, ci) && !prevUse(r.id, ci, r.t) ? (G.cfg.bonus || 3) : 0;
       if (r.bon){ const e = (((((G.book || {}).u || {})[r.id]) || {})[catK(ci)] || []).filter(e => e.k[0] === L).pop(); r.before = e ? (e.t || e.k) : ''; }
-      r.auto = r.st !== 'ok' || r.zero ? 0 : r.base + r.bon; r.pts = r.ov != null ? r.ov : r.auto; tot[r.id] += r.pts; });
+      r.auto = r.st !== 'ok' || r.zero ? 0 : r.base + r.bon; r.pts = r.ov != null && r.st === 'ok' ? r.ov : r.auto;   // ajustada e depois anulada: vale 0
+      tot[r.id] += r.pts; });
     res.push(rows);
   });
   return {res, tot};
@@ -4620,6 +4633,8 @@ function fluxoFlow(){
   const top = gs.filter(g => g.ids.length === max);
   return max >= 2 && top.length === 1 ? gs.indexOf(top[0]) : -1;
 }
+/* o cardume é sempre o que falta entregar: conta de novo a cada mudança, então corrigir não cria nem some com peixe */
+function fluxoLeft(){ G.left = Math.max(0, G.cfg.pool - Object.values(G.fish).reduce((t, n) => t + n, 0)); }
 function fluxoFish(){
   const flow = fluxoFlow(), f = {};
   G.groups.forEach((g, gi) => g.ids.forEach(id => {
@@ -5043,13 +5058,13 @@ function cxAct(from, a, host){
       if (B){ B.who.push(id); const ks = B.keys || (B.keys = [B.key]); if (!ks.includes(key)) ks.push(key); B.ts = ++c.tick; B.mj = c.tick; }
       else c.groups.push({id: ++c.gseq, t, key, who:[id], bad: !!g.bad, why: g.why || '', ts: ++c.tick}); });
   }
-  else if (a.t === 'next' && host && c.phase === 'reveal' && c.pend){ cxClosePair(); }
+  else if (a.t === 'next' && host && c.phase === 'reveal' && c.pend && !c.cur){ cxClosePair(); }
   else if (a.t === 'nextround' && host && c.phase === 'score'){ cxNewRound(); }
   else if (a.t === 'finish' && host && c.phase === 'score'){ c.phase = 'end'; c.v0 = Date.now(); }
   // o anfitrião corrige o placar no intervalo (vale para o total e para a rodada)
   else if (a.t === 'adj' && host && c.phase === 'score' && a.id){ const d = a.d > 0 ? 1 : -1; c.totals[a.id] = (c.totals[a.id] || 0) + d; (c.rt || (c.rt = {}))[a.id] = (c.rt[a.id] || 0) + d;
     const lr = (c.plog || [])[(c.plog || []).length - 1]; if (lr && lr.r === c.round && lr.tot){ lr.tot[a.id] = (lr.tot[a.id] || 0) + d; (lr.adj || (lr.adj = {}))[a.id] = (lr.adj[a.id] || 0) + d; } }
-  else if (a.t === 'again' && host && c.phase === 'end'){ c.phase = 'setup'; c.round = 0; }
+  else if (a.t === 'again' && host && c.phase === 'end'){ c.phase = 'setup'; c.round = 0; c.totals = {}; c.plog = []; gNew(); }
   else return;
   gPush();
 }
@@ -5070,16 +5085,18 @@ function cxRoll(k){
 function cxCollect(){
   const c = G, big = TPC.on(); if (c.phase !== 'write') return;
   if (TM.run) stopTimer();
-  c.phase = 'collect'; gPush();
+  c.phase = 'collect'; c.ct = Date.now(); gPush();
   if (c.done && c.done[0]) cxSt(c.done[0]).fast++;
-  setTimeout(() => {
-    if (!G || G.mode !== 'con' || G.phase !== 'collect') return;
-    if (MV.cxa) G.ans[myId()] = cxClean(MV.cxa);
-    const ids = gAll().filter(id => (G.ans[id] || []).some(x => String(x || '').trim()));
-    G.order = ids.sort(() => Math.random() - .5);
-    G.phase = 'reveal'; G.pi = 0; G.tick = G.tick || 0; G.gseq = G.gseq || 0; G.curN = G.curN || 0;
-    cxStartPair(); gPush();
-  }, big ? 1150 : 1700);
+  setTimeout(cxCollected, big ? 1150 : 1700);
+}
+// também chamada por cxWatch: se o anfitrião recarrega a página no meio da coleta, o temporizador acima se perde
+function cxCollected(){
+  if (!G || G.mode !== 'con' || G.phase !== 'collect') return;
+  if (MV.cxa) G.ans[myId()] = cxClean(MV.cxa);
+  const ids = gAll().filter(id => (G.ans[id] || []).some(x => String(x || '').trim()));
+  G.order = ids.sort(() => Math.random() - .5);
+  G.phase = 'reveal'; G.pi = 0; G.tick = G.tick || 0; G.gseq = G.gseq || 0; G.curN = G.curN || 0;
+  cxStartPair(); gPush();
 }
 function cxStartPair(){
   const c = G, n = c.order.length || 1, s = c.pi % n;
@@ -6087,7 +6104,9 @@ function cxWatch(){
   cxWatchIv = setInterval(() => {
     if (!G || G.mode !== 'con' || NET.role !== 'host'){ clearInterval(cxWatchIv); cxWatchIv = 0; return; }
     const c = G, cur = c.cur, el = cur ? Date.now() - cur.at : 0;
-    if (c.phase === 'collect' && Date.now() - (c.ct || 0) > 5000){ c.ct = Date.now(); }
+    if (c.phase === 'collect' && Date.now() - (c.ct || 0) > 5000){ cxCollected(); return; }
+    // só faltava quem saiu: espera a volta pelo mesmo tempo da votação da Adedonha e fecha a escrita
+    if (c.phase === 'write' && c.done.length && gPlayers().every(p => c.done.includes(p.id))){ if (!MV.cxGo) MV.cxGo = Date.now(); else if (Date.now() - MV.cxGo > VOTE_GRACE){ MV.cxGo = 0; cxCollect(); return; } } else MV.cxGo = 0;
     if (c.phase !== 'reveal') return;
     if (cur && cur.st === 'flip' && el > 2600) cxAfterFlip();
     else if (cur && cur.st === 'verdict' && el > 4200) cxCommit();
@@ -6160,6 +6179,7 @@ function renderMode1(){
   if (NET.role === 'host' && G && G.mode === 'stop' && G.phase === 'review' && G.seq){ voteMaybeAdvance(); voteWatch(); }
   voteArm();
   if (NET.role === 'host' && G && G.mode === 'rabisco') rsWatch();
+  stopArm();
   imArm(); if (!imStaged()) imOff();
   if (NET.role === 'host' && G && G.mode === 'con'){ cxWatch(); if (G.cur && G.cur.st === 'vote') cxVoteCheck(); }
   if (!G || G.mode !== 'con'){ modeEl.classList.remove('cxm', 'cb', 'cxhelp'); cxClearLater(); }
@@ -8033,8 +8053,11 @@ function hostAccept(slot){
   NET.peers.set(slot.id, pe);
   if (NV.mode === 'invite') nvInviteNext(true);
 }
+/* caiu bem na hora de revelar e voltou enquanto as respostas são recolhidas: pede a dele de novo */
+function peCollect(pe){ if (NET.collect && pe.card && !pe.tv && !pe.spect && !NET.collect[pe.card.id]) pe.send({k:'collect'}); }
 /* estado inteiro para um jogador: entrou, voltou de uma queda ou percebeu que perdeu uma mensagem */
 function hostFull(pe){
+  peCollect(pe);
   if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
   if (TM.run) pe.send({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
   if (imOn()) imTell(pe.card.id);
@@ -8080,6 +8103,7 @@ function hostMsg(pe, m){
     // o endereço da ponte vai junto: se a ligação direta cair, a pessoa continua por ela sem recarregar
     if (!pe.relay && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
     if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
+    if (!first) peCollect(pe);
     if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
     if (G && G.mode === 'senha' && (G.pl || []).indexOf(pe.card.id) < 0){ ssLateIn(pe.card.id); if (G.pl.includes(pe.card.id)) gPush(); }
     if (imOn()) imTell(pe.card.id);
@@ -9735,7 +9759,9 @@ function createRoomOnline(restore){
   setTimeout(tvRelayHost, 0);
   if (restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
-    NET.banned = new Set(restore.banned || []); G = restore.G || null; if (G && G.jo === 0) G.jo = 1; nmMsg({g: G}); NET.feed = [];
+    NET.banned = new Set(restore.banned || []); G = restore.G || null; if (G && G.jo === 0) G.jo = 1;
+    // recarregou enquanto recolhia as respostas do Fluxo: elas se perderam, mas continuam na lousa de cada um. A rodada volta para a escrita
+    if (G && G.mode === 'fluxo' && G.phase === 'write') NET.phase = 'writing'; nmMsg({g: G}); NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
     gaSeenLoad(restore.gas); tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
@@ -11074,16 +11100,17 @@ function rsBagBuild(){
   for (const id of Object.keys(G.bag || {})) for (const w of G.bag[id]){ const k = coreT(w); if (!k || seen.has(k)) continue; seen.add(k); pool.push({w, by: id}); }
   G.pool = rsShuf(pool); G.burn = [];
 }
-function rsBagDraw(id){
+function rsBagDraw(id, no){   // no = a palavra que a pessoa acabou de trocar
   let i = !G.pool.length ? -1 : G.cfg.own ? G.pool.findIndex(x => x.by !== id) : 0;
   if (i < 0 && G.pool.length) i = 0;
-  if (i < 0 && G.burn.length){ G.pool = rsShuf(G.burn.map(w => ({w, by:''}))); G.burn = []; return rsBagDraw(id); }
+  const old = i < 0 ? G.burn.filter(w => w !== no) : [];
+  if (old.length){ G.pool = rsShuf(old.map(w => ({w, by:''}))); G.burn = G.burn.filter(w => w === no); return rsBagDraw(id, no); }
   if (i < 0) return rsDeck(1)[0];
   return G.pool.splice(i, 1)[0].w;
 }
 function rsDealFor(id, d){
   const src = G.cfg.src;
-  if (src === 'bag'){ if (d.w) G.burn.push(d.w); d.w = rsBagDraw(id); d.opts = null; d.idx = -1; }
+  if (src === 'bag'){ const no = d.w; if (no) G.burn.push(no); d.w = rsBagDraw(id, no); d.opts = null; d.idx = -1; }
   else if (src === 'cards'){   // cartas do jogo de tabuleiro: o app só rola o dado, a pessoa digita a palavra da carta
     let n = 0; if (G.cfg.pick === 'dice') do { n = 1 + Math.floor(Math.random() * 6); } while (n === d.n && d.roll);
     d.n = n; d.w = ''; d.opts = null; d.idx = -1; d.ok = false;
@@ -11259,9 +11286,9 @@ function rsAct(from, a, host){
     else return;
   }
   else if (a.t === 'rsRound' && host && G.phase === 'recap'){
-    if (G.round >= c.rounds){ G.phase = 'end'; G.v0 = Date.now(); } else if (!rsStartRound()) return;
+    if (G.round >= c.rounds){ G.phase = 'end'; G.v0 = Date.now(); } else if (!rsStartRound()){ toast('Faltam jogadores: o Rabisco Sem Fio precisa de pelo menos 2'); return; }
   }
-  else if (a.t === 'again' && host && (G.phase === 'end' || G.phase === 'recap')){ G.phase = 'setup'; G.round = 0; G.totals = {}; G.base = {}; G.nb = []; G.order = []; G.plog = []; G.fh = []; Object.keys(RSD).forEach(k => delete RSD[k]); if (TM.run || TM.paused) stopTimer(); }
+  else if (a.t === 'again' && host && (G.phase === 'end' || G.phase === 'recap')){ G.phase = 'setup'; G.round = 0; G.totals = {}; G.base = {}; G.nb = []; G.order = []; G.plog = []; G.fh = []; gNew(); Object.keys(RSD).forEach(k => delete RSD[k]); if (TM.run || TM.paused) stopTimer(); }
   else return;
   gPush();
   rsWatch();
@@ -11273,14 +11300,23 @@ function rsDrawing(){ return !!(G && G.mode === 'rabisco' && G.phase === 'step' 
 function rsPack(){
   const o = snapOf(P()); o.text = ''; delete o.name; delete o.icon; delete o.accent;
   o.strokes = (o.strokes || []).map(st => Object.assign({}, st, st.p ? {p: st.p.map(q => q.map(n => +(+n).toFixed(1)))} : {}));
+  return rsSlim(o);
+}
+/* desenho muito cheio passava do limite de envio e era recusado sem aviso (a página ficava em branco): perde pontos do meio dos
+   traços, que não fazem falta no olho, até caber; só em último caso saem os traços menores */
+const RS_MAXK = 260000, RS_MAXS = 4000;
+function rsSlim(o){
+  const big = () => o.strokes.length > RS_MAXS || JSON.stringify(o).length > RS_MAXK - 5000;
+  for (let i = 0; i < 6 && big(); i++) o.strokes.forEach(st => { if (st.p && st.p.length > 4) st.p = st.p.filter((_, j, a) => j % 2 === 0 || j === a.length - 1); });
+  while (big()){ const lim = o.strokes.map(st => (st.p || []).length).sort((a, b) => a - b)[Math.ceil(o.strokes.length * .1)]; let k = Math.ceil(o.strokes.length * .1); o.strokes = o.strokes.filter(st => !((st.p || []).length <= lim && k-- > 0)); }
   return o;
 }
 function rsClean(d){
-  if (!d || !Array.isArray(d.strokes) || d.strokes.length > 600) return null;
-  const strokes = d.strokes.filter(st => st && typeof st.t === 'string' && Array.isArray(st.p)).slice(0, 600);
+  if (!d || !Array.isArray(d.strokes) || d.strokes.length > RS_MAXS) return null;
+  const strokes = d.strokes.filter(st => st && typeof st.t === 'string' && Array.isArray(st.p));
   const o = Object.assign({}, d, {strokes, text: ''});
   if (o.ref && !(o.ref.w > 0 && o.ref.h > 0)) o.ref = null;
-  try{ if (JSON.stringify(o).length > 260000) return null; }catch(_){ return null; }
+  try{ if (JSON.stringify(o).length > RS_MAXK) return null; }catch(_){ return null; }
   return o;
 }
 /* a lousa vira a folha de desenho: limpa na primeira vez do passo, guarda o que o jogador tinha e devolve depois */
@@ -14196,6 +14232,8 @@ function imCheck(){
   if (NET.role !== 'host' || !imStaged()) return; imLoad(); const on = imHere(), now = Date.now(); let ch = false; const til = ms => { if (!G.til){ G.til = now + ms; ch = true; } };
   if (G.phase === 'card' && on.length && on.every(id => G.seen.includes(id))) til(1000);
   if (G.phase === 'clue' && !gOnline(G.order[G.ci])){ const k = G.spin + '|' + G.step + '|' + G.ci; if (IMH.off !== k){ IMH.off = k; hostLater(() => { if (imOn() && G.phase === 'clue' && k === G.spin + '|' + G.step + '|' + G.ci && !gOnline(G.order[G.ci])) imClue(1); IMH.off = ''; }, 4000); } }
+  // quem marcaria a última chance saiu: outra pessoa assume (antes ninguém conseguia marcar e a rodada não andava)
+  if (G.phase === 'last' && !G.rp && !gOnline(G.jd) && !IMH.jd) IMH.jd = hostLater(() => { IMH.jd = 0; if (imOn() && IMD && G.phase === 'last' && !G.rp && !gOnline(G.jd)){ const n = imJudge(); if (!IMD.imps.includes(n)){ G.jd = n; gPush(); } } }, 4000);
   if (G.phase === 'decide' && G.dw == null){ const c = [0, 0]; on.forEach(id => { if (id in G.dec) c[G.dec[id]]++; }); const w = c[1] >= imNeed() ? 1 : c[0] >= imNeed() ? 0 : on.length && c[0] + c[1] >= on.length ? +(c[1] >= c[0]) : null; if (w != null){ G.dw = w; til(2300); } }
   if (G.phase === 'vote' && on.length && on.every(id => G.voted.includes(id)) && !G.til){ if (TM.run || TM.paused) stopTimer(); til(900); }
   if (/^(card|clue|decide|vote)$/.test(G.phase) && IMD && !IMD.imps.some(gOnline)){ if (!IMH.gone){ const k = G.spin; IMH.gone = hostLater(() => { IMH.gone = 0; if (imOn() && G.spin === k && IMD && !IMD.imps.some(gOnline) && imHere().length > 2) imDeal(2); }, 25000); } }
