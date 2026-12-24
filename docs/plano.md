@@ -401,7 +401,7 @@ Mockup aprovado: `mockups/tempo-telas.html`.
 
 - Super Senha: formato "todas as duplas juntas" e, no placar "Com equipes / Sem equipes",
   "Vezes anteriores" e "Correções desta partida".
-- **Pronto no branch do Telão, espera o ok do dono.** Sincronia da Adedonha na TV: o sorteio da letra já seguia o relógio do anfitrião; agora a Hora da verdade também (`node tests/tv-stop-hora.js`).
+- **Feito na v204.** Sincronia da Adedonha na TV: o sorteio da letra já seguia o relógio do anfitrião; agora a Hora da verdade também (`node tests/tv-stop-hora.js`).
   A batida do STOP! continua chegando com o atraso da rede: ninguém sabe antes quando alguém vai apertar.
 - Chromecast: confirmar no aparelho que o botão Transmitir acha a TV.
 - **Feito na v170.** Espaço sobrando no nome do jogador deixava a vírgula solta nos textos ("Ana , Bia"). O nome é limpo ao digitar, ao abrir o
@@ -476,5 +476,5 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 5. **Publicado na v201; falta o dono conferir na TV.** Repaginação sobre o Telão real, a partir da escrita da Adedonha, que ele aprovou: sala de espera, preparação dos seis jogos, sorteio da letra, escrita,
    correção em lista, placares, Segue o Fluxo e Rabisco (cartas, galeria e cadernos), Junta 5, saco preto do Super Senha e faixa de jogadores. Tudo se ajusta de 2 a 16 pessoas (regras na seção "Telão" do CLAUDE.md).
    Antes e depois com o app rodando: `mockups/telao-real/`.
-6. **Pronto no branch, espera o ok do dono.** Sons gerais do Telão no nível dos sons dos jogos (`tvLoud`; medida em `node tests/tv-som.js`). Falta ouvir na TV de verdade.
+6. **Publicado na v204.** Sons gerais do Telão no nível dos sons dos jogos (`tvLoud`; medida em `node tests/tv-som.js`). Falta ouvir na TV de verdade.
 7. O redesenho geral do Telão deixou de ser prioridade depois da v201 (dono, dez/2026).
