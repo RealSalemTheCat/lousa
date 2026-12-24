@@ -12,6 +12,7 @@ const DONOS = {
   impostor: { nome: 'Impostor', pref: ['im-'], pronto: true, antigas: ['im'], usa: SACO },
   // É a Sua Cara: o palco é o do Impostor, o saco e a lista de nomes são do Super Senha
   cara: { nome: 'É a Sua Cara', pref: ['ca-'], pronto: true, antigas: ['ca'], usa: /^(im$|im-|ss-(bag|tvbag|tvbn|tvnl|tvprog|tvpg|tvpn|addf|berr|dots|knot|mine|mouth|mw|prog|rope|tuft|slip|sac|old|kbo|inroom|pchip|nm|sub))/ },
+  prendas: { nome: 'Prendas', pref: ['pr-'], pronto: true, antigas: [], usa: /^(im$|im-|ca$|mix-)/ },   // cena do palco do Impostor e do É a Sua Cara, mais os ajustes
   final: { nome: 'Final das partidas', pref: ['pf-'], antigas: [] },   // .pf-tr* (placar lacrado) também entra nos placares dos jogos
   stop: { nome: 'Adedonha', pref: ['adx-', 'vtc-', 'cfr-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`
     cact cat cats cideas cmore cname cstat ctag c-in c-fila c-me c-out s-in s-fila s-out s-vet entra fixada vetada let lets lkey madd mtabs need tvl-cats yn`) },

@@ -1,7 +1,7 @@
 // É a Sua Cara: fotografa as cenas do laboratório em momentos fixos, no celular e (TELAO=WxH) no Telão, para olhar.
 // Uso: node tests/cara-quadros.js [cenas,separadas] (N=6, CEL, SCH, TELAO=1280x720) -> tests/out/caq-<cena>.png
 const { launch, phone, hostTv, wait, OUT } = require('./lib'); const path = require('path');
-const T = {caask:[500, 1300, 2600, 3600, 5200], capass:[2500, 4500], cahand:[4500, 5100, 5900, 8500], catime:[9000, 14500, 17500, 20000, 24000], caone:[1500, 3000, 4600, 5800, 6700, 7300, 9000], catie:[5200, 6600, 9000], cablind:[3000, 5200, 9000], canone:[3000, 5500, 8500], cascore:[900, 2000, 4000], caend:[6000, 14000, 22000]};
+const T = {capr:[700, 1300, 2300, 2700, 3000, 3300, 4600, 5700, 7600], caprdose:[900, 1900, 2300, 2900, 3900, 5800, 6100, 6400, 7800], caprme:[600, 1000, 2600], caprrand:[1700, 2600, 4000, 5600, 7500, 9500], caprduo:[2600, 4600, 5500, 7600], caask:[500, 1300, 2600, 3600, 5200], capass:[2500, 4500], cahand:[4500, 5100, 5900, 8500], catime:[9000, 14500, 17500, 20000, 24000], caone:[1500, 3000, 4600, 5800, 6700, 7300, 9000], catie:[5200, 6600, 9000], cablind:[3000, 5200, 9000], canone:[3000, 5500, 8500], cascore:[900, 2000, 4000], caend:[6000, 14000, 22000]};
 (async () => {
   const b = await launch(), N = +process.env.N || 6, K = (process.argv[2] || Object.keys(T).join()).split(','), bad = [], s = await (await b.newContext()).newPage();
   for (const c of K){
@@ -11,7 +11,7 @@ const T = {caask:[500, 1300, 2600, 3600, 5200], capass:[2500, 4500], cahand:[450
     for (const t of T[c]){ await wait(Math.max(0, t - (Date.now() - t0))); im.push((await (V || H).screenshot({type:'jpeg', quality:80})).toString('base64')); }
     const z = await H.evaluate(() => [innerWidth, innerHeight]); const v = V && V.viewportSize(), w = V ? 640 : 300, n = Math.min(im.length, V ? 3 : 7);
     await s.setViewportSize({width: n * (w + 6), height: Math.ceil(im.length / n) * Math.round(w * (V ? v.height / v.width : z[1] / z[0]) + 6)}); await s.setContent(`<body style="margin:0;background:#888;display:flex;flex-wrap:wrap;gap:6px">${im.map(i => `<img style="width:${w}px;display:block" src="data:image/jpeg;base64,${i}">`).join('')}`); await wait(200);
-    await s.screenshot({path: path.join(OUT, `caq-${c}.png`)}); const er = [...H.errs, ...(V ? V.errs : [])]; if (er.length) bad.push(c + ': ' + er.join(' | ')); if (R.end) await R.end(); await H.context().close(); if (V) await V.context().close();
+    await s.screenshot({path: path.join(OUT, `caq${process.env.TAG || ''}-${c}.png`)}); const er = [...H.errs, ...(V ? V.errs : [])]; if (er.length) bad.push(c + ': ' + er.join(' | ')); if (R.end) await R.end(); await H.context().close(); if (V) await V.context().close();
   }
   await b.close(); console.log(bad.length ? 'FALHOU\n' + bad.join('\n') : 'ok'); process.exit(bad.length ? 1 : 0);
 })();
