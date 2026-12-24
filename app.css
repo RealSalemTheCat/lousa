@@ -4384,6 +4384,12 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-cn2{display:block}
 .im-vm{display:flex;align-items:center;font-size:17px;line-height:1.1}.im-vmt{flex:1;min-width:0}
 .im-hit{display:block;transform-origin:50% 50%}
+.im-wh .im-p,.im-wh .im-py{transition:none;will-change:transform}
+.im-nvt{display:block;white-space:nowrap}.im-nvs{margin-top:.3em}
+.im-nvd{display:inline-block;position:relative;width:.64em;height:1.15em;vertical-align:top;perspective:4em}
+.im-nva,.im-nvb{position:absolute;left:0;right:0;top:0;font-style:normal;color:#ffd08a;transition:transform .5s var(--im-spr),opacity .24s}
+.im-lt .im-nva,.im-lt .im-nvb{color:#b01c6c}
+.im-nvb{opacity:0;transform:translateY(.7em) rotateX(-80deg)}.im-on .im-nva{opacity:0;transform:translateY(-.7em) rotateX(80deg)}.im-on .im-nvb{opacity:1;transform:none}
 .im-fl{position:absolute;border-radius:50%;will-change:transform}
 .im-fl.im-chit{background:radial-gradient(closest-side,#ff5a5f,#a1122f 66%,#8a0f2a 88%,rgba(138,15,42,0))}.im-fl.im-cmis{background:radial-gradient(closest-side,#2fa99d,#0f4650 66%,#0d3c45 88%,rgba(13,60,69,0))}.im-fl.im-cvic{background:radial-gradient(closest-side,#a27bff,#4b2699 66%,#3f1f84 88%,rgba(63,31,132,0))}
 .im-bit{position:absolute;z-index:30;border-radius:2px;pointer-events:none}
