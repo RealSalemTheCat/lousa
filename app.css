@@ -3416,8 +3416,8 @@ body.ssplay{overflow:hidden}
 .ss-play.out.ss-outq{transition:opacity .18s linear .09s}.ss-outq > .ss-headw,.ss-outq > .ss-ctlw,.ss-outq > .ss-ww{opacity:0;transition:opacity .1s}
 .ss-play .mav svg{width:58%;height:58%}
 /* palco: o mesmo para testa, controle, quem assiste e telão */
-/* recorta em cima e embaixo; para a esquerda a carta pulada vai até a borda da tela, sem corte no meio dela */
-.ss-stage{position:relative;clip-path:inset(0 -14px 0 -400px);border-radius:24px;background:radial-gradient(90% 120% at 50% 40%,color-mix(in srgb,var(--panel) 70%,var(--ss-stage)),var(--ss-stage));touch-action:none;contain:layout}
+/* recorta em cima e embaixo; para os lados a carta pulada e a névoa vão até a borda da tela, sem corte no meio */
+.ss-stage{position:relative;clip-path:inset(0 -400px);border-radius:24px;background:radial-gradient(90% 120% at 50% 40%,color-mix(in srgb,var(--panel) 70%,var(--ss-stage)),var(--ss-stage));touch-action:none;contain:layout}
 .ss-flash{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(70% 90% at 50% 50%,var(--fc,transparent),transparent 75%);z-index:1}
 .ss-half{position:absolute;top:0;bottom:0;width:50%;opacity:0;pointer-events:none;z-index:1}
 .ss-half.l{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--ss-sk) 24%,transparent),transparent)}
