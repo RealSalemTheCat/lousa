@@ -2564,7 +2564,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 205')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 207')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -15224,7 +15224,7 @@ class ImStage {
       /* a volta ao lado do nome só quando diz algo: com as antigas à vista, ou com dicas de voltas diferentes */
       full = (m || new Set(P.filter(p => p[1].length).map(p => p[1][0][0])).size > 1) && P.every(p => imWd(gName(p[0])) * 17 * k + 66 * k < tw);
     this.hp = {}; q.style.cssText = `--k:${k}`; q.innerHTML = P.map(([id, L], i) => { const C = i % c, r = i / c | 0, x = b.x + C * cw, y = y0 + r * rh, more = L.length - 1 - m, mo = more > 0 ? `<span class="im-lp im-lpm">+${more}</span>` : ''; this.hp[id] = [x + z * .62, y + rh / 2, z];
-      return `<div class="im-hp" data-id="${esc(id)}" style="left:${x + tx}px;top:${y}px;width:${tw}px;height:${rh}px"><span class="im-hih">${imNm(id, 'im-hin', `;font-size:${Math.min(17 * k, tw / imWd(gName(id)))}px`)}${L.length && full ? imLp(L[0]) : ''}${m ? '' : mo}</span>${L.length ? L.slice(0, m + 1).map((d, j) => `<span class="${j ? 'im-ho' : 'im-hw'}" style="font-size:${j ? Math.min(Math.max(fo, 13 * k), (tw - px - (j === m && more > 0 ? px : 0)) / imWd(d[2])) : Math.min(fs, tw / imWd(d[2]))}px">${j ? imLp(d, 1) : ''}${esc(d[2])}${j && j === m ? mo : ''}</span>`).join('') : '<span class="im-ho">Sem dica escrita</span>'}</div>`; }).join('') + Array.from({length: R - 1}, (_, r) => `<i class="im-hl" style="left:${b.x}px;top:${y0 + (r + 1) * rh}px;width:${b.w}px"></i>`).join('');
+      return `<div class="im-hp" data-id="${esc(id)}" style="left:${x + tx}px;top:${y}px;width:${tw}px;height:${rh}px"><span class="im-hih">${imNm(id, 'im-hin', `;font-size:${Math.min(17 * k, tw / imWd(gName(id)))}px`)}${L.length && full ? imLp(L[0]) : ''}${m ? '' : mo}</span>${L.length ? L.slice(0, m + 1).map((d, j) => `<span class="${j ? 'im-ho' : 'im-hw'}" style="font-size:${j ? Math.min(Math.max(fo, 13 * k), (tw - px - (j === m && more > 0 ? px : 0)) / imWd(d[2])) : Math.min(fs, tw / imWd(d[2]))}px">${j ? imLp(d, 1) : ''}${esc(d[2])}${j && j === m ? mo : ''}</span>`).join('') : '<span class="im-ho">Sem dica escrita</span>'}</div>`; }).join('') + Array.from({length: R - 1}, (_, r) => `<i class="im-hsep" style="left:${b.x}px;top:${y0 + (r + 1) * rh}px;width:${b.w}px"></i>`).join('');
     q.classList.add('on');
   }
   sit(){ for (const id in this.hp) this.at(id, ...this.hp[id], {n:false, d:700}); }
