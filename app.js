@@ -412,7 +412,7 @@ function load0(){ const p = newProfile('Jogador 1', ACCENTS[0]);
   return {v:2, active:p.id, profiles:[p], g:{rotate:true, rotDir:'left', intro:true, editMsg:true, mute:false, vol:.7, autoShow:false, cover:false, showScore:false, roundClear:true, timerDur:60, autoAll:true, rotAuto:true, tEnd:'reveal', lockW:'all', balF:2}, ui:defUI()}; }
 let S = load();
 let saveT = 0, saveOff = false;
-function save(){ if (saveOff) return; clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 250); }
+function save(){ if (saveOff) return; clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(TV.m0 ? Object.assign({}, S, {g: Object.assign({}, S.g, {mute: true})}) : S)); }catch(e){} }, 250); }
 const P = () => S.profiles.find(p => p.id === S.active) || S.profiles[0];
 const T = () => THEMES[P().theme];
 const V = () => { const t = T(); return t.v[P().variant] || t.v[0]; };
@@ -1580,7 +1580,7 @@ function ac(){
   }
   if (AC.state === 'suspended') AC.resume().catch(() => {});
   // no Telão quem manda no volume é o painel do anfitrião; calado, nem monta o som (a TV fraca agradece)
-  const v = TV.on ? tvGain() : S.g.vol; master.gain.value = v;
+  const v = TV.on ? tvGain() : S.g.vol; master.gain.value = v; if (TV.on) tvAwake();
   return TV.on && !v ? null : AC;
 }
 // o som é preparado com o app parado, logo depois de abrir: criar o áudio no primeiro toque atrasava a primeira animação
@@ -2559,7 +2559,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 194')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 196')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8727,6 +8727,8 @@ function tvProg(){
 
 /* ---------- lado da TV ---------- */
 function tvBoot(){
+  // quem cala a TV é o painel do anfitrião: o "Mudo" que alguém deixou neste navegador (notebook ligado à TV) não vale aqui, e volta intacto fora do Telão
+  TV.m0 = !!S.g.mute; S.g.mute = false;
   TV.t0 = Date.now();
   try{ TV.cfg = JSON.parse(localStorage.getItem('lousa.tvcfg') || 'null') || {}; }catch(_){ TV.cfg = {}; }
   document.body.classList.add('tv', 'inmode'); tvLeve();
@@ -8823,9 +8825,16 @@ function tvFps(done){
 }
 // volume do Telão: 0 com o som desligado ou com "Só nos celulares"
 function tvGain(){ const c = TV.cfg || {}; return c.snd === 0 || c.fx === 'cel' ? 0 : (c.vol != null ? c.vol : 80) / 100; }
+/* TV por cabo (HDMI) ou em caixa Bluetooth: no silêncio a saída de som dorme (e o próprio Chrome a solta depois de um tempo calado) e, ao acordar, come o
+   começo do som seguinte: os curtos sumiam inteiros. Um chiado grave, baixo demais para ouvir, mantém a saída acordada enquanto o som está ligado */
+function tvAwake(){
+  const on = TV.snd && !TV.pv && tvGain() > 0; if (!!TV.awk === on || !AC) return;
+  if (!on){ try{ TV.awk.stop(); TV.awk.disconnect(); }catch(_){} TV.awk = null; return; }
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 200; g.gain.value = .004; s.connect(f).connect(g).connect(AC.destination); s.start(); TV.awk = s;
+}
 function tvApplyCfg(){
   const c = TV.cfg || {}; tvLeve();
-  if (master && TV.on) try{ master.gain.setTargetAtTime(tvGain(), AC.currentTime, .05); }catch(_){}
+  if (master && TV.on) try{ master.gain.setTargetAtTime(tvGain(), AC.currentTime, .05); tvAwake(); }catch(_){}
   TV.calUntil = c.cal ? Date.now() + 60000 : 0;
   tvResize(); tvState(); tvCal();
 }
@@ -8884,7 +8893,7 @@ function tvPatch(el, html){
     if (c){ have.delete(w.dataset.k); tvSync(c, w); }
     else { c = w; tvStamp(c); c.classList.add('tv-new'); tvFresh(c); if (c.classList.contains('tvlb-p') && flip){ c._kc = new Set(['lbq', 'lbw']); c.classList.add('lbq', 'lbw'); lbNew.push(c); } }
     // pula os que estão saindo (tv-gone): mover um nó que já está certo reinicia as animações dele
-    if (ord){ c.style.order = oi++; if (!c.parentNode) el.appendChild(c); prev = c; continue; }
+    if (ord){ c.style.order = oi++; if (c.parentNode !== el) el.appendChild(c); prev = c; continue; }   // peça nova tem como pai o molde, não a tela
     let ref = prev ? prev.nextElementSibling : el.firstElementChild;
     while (ref && ref !== c && ref.classList.contains('tv-gone')) ref = ref.nextElementSibling;
     if (c !== ref) el.insertBefore(c, ref);
@@ -9279,13 +9288,13 @@ function tvPool(){
   const p = Math.max(0, Math.min(1, G.left / Math.max(1, G.cfg.pool)));
   return `<div class="tvf-pool" data-k="pool"><span class="tvf-sea">${[0, 1, 2, 3, 4].map(i => `<i class="tvf-sw ${i === 3 ? 'rev' : ''}" style="--i:${i}">${svg(FISH, 1.7, 'tvf-ic')}</i>`).join('')}</span><div class="tvf-bar"><span class="tvf-bf" style="transform:scaleX(${p.toFixed(3)})"></span></div><span class="tvf-left" data-flash>${G.left}</span><span class="tvf-of">de ${G.cfg.pool} peixes no cardume</span></div>`;
 }
-function tvLounge(mode, extra){
+function tvLounge(mode, extra, many){
   const L = loungeInfo(mode);
   return {k:'lg-' + mode, t: L.name, s:'preparando a partida', qr:true, cls:'sc-lg', h:`
     <section class="tvl-hero" data-k="hero"><div class="tv-art">${loungeArt(mode)}</div><b class="tvl-name">${L.name}</b><span class="tvl-tag">${L.tag}</span><p class="tvl-goal">${L.goal}</p></section>
     <section class="tvl-mid" data-k="mid" data-list><h3 data-k="h1">Como se joga</h3><ol class="tvl-steps" data-k="steps">${L.steps.map(([ic, t], i) => `<li style="--i:${i}"><span>${i + 1}</span><p>${t}</p></li>`).join('')}</ol>
       <h3 data-k="h2">Regras desta partida</h3><ul class="tvl-rules" data-k="rules" data-list>${L.rules.map(([k, ic, t], i) => `<li data-k="${k}" data-flash style="--i:${i}"><span>${svg(LG_I[ic], 1.9)}</span><p>${t}</p></li>`).join('')}</ul></section>
-    <section class="tvl-side" data-k="side" data-list>${tvJoinBig('Ainda dá tempo de entrar')}${extra || ''}</section>`};
+    <section class="tvl-side${many ? ' tvl-many' : ''}" data-k="side" data-list>${tvJoinBig('Ainda dá tempo de entrar')}${extra || ''}</section>`};
 }
 /* fim de jogo na TV: classificação | pódio grande (sem moldura de celular) | destaques, que entram um a um depois do pódio */
 const TV_AW0 = 6.2, TV_AWS = 1.1;
@@ -9375,7 +9384,9 @@ function tvStopScene(){
   const ph = G.phase, ids = tvIds();
   if (ph === 'setup'){
     const cats = stopCats();
-    return tvLounge('stop', `<div class="tvl-cats" data-k="cats" data-list data-ord style="--cr:${Math.ceil(Math.max(G.cfg.ncat || 8, cats.length) / 2)}">${cats.map((c, i) => `<span data-k="${esc(c.id)}" style="--i:${i}">${esc(c.name)}</span>`).join('')}</div>`);
+    // o lugar da lista não depende de quantas entraram: votar nunca muda o tamanho da cena, só o das linhas
+    const co = cats.length > 16 ? 3 : 2, cr = Math.max(4, Math.ceil(Math.max(G.cfg.ncat || 0, cats.length) / co));
+    return tvLounge('stop', `<div class="tvl-cats${cr > 4 ? ' tvl-cats1' : ''}" data-k="cats" data-list data-ord data-box style="--co:${co};--cr:${cr}">${cats.map((c, i) => `<b class="tvl-cat" data-k="${esc(c.id)}" style="--i:${i};--nf:${cr > 4 ? tvNf(c.name.replace(/\s/g, '-'), co > 2 ? 13 : 20) : tvNf(c.name, 15)}">${esc(c.name)}</b>`).join('')}</div>`, true);
   }
   if (ph === 'draw'){
     // a mesma animação dos celulares (mesmo estilo, mesmas enganadinhas, mesmo tempo), começando no mesmo instante
@@ -13734,7 +13745,7 @@ function ssCvUpd(el){
   el.querySelectorAll('.ss-cvp').forEach(x => x.classList.toggle('did', did.has(x.dataset.id)));
   if (!vt.res){ const wrote = !el._tv && (e.s === 'bag' ? (e.by || []).includes(me) : ssKMem(e.by).includes(me)), n = `${did.size} de ${vt.voters.length} ${vt.voters.length === 1 ? 'votou' : 'votaram'}`;
     say('.ss-cvs', bs.length && !el._arm ? (el._early ? 'Espere um instante: os botões estão abrindo' : 'Os botões abrem já') : vt.host ? (bs.length ? 'Você decide' : 'O anfitrião decide') : wrote ? `Você escreveu, então não vota. ${n}` : bs.length && mine >= 0 ? `${n}. Dá para trocar até o fim` : n); return; }
-  if (el._res) return; el._res = 1; const down = vt.res.down, late = hostNow() - vt.res.at > 1600, k = down ? 'var(--ss-no)' : 'var(--ss-ok)', ps = [...el.querySelectorAll('.ss-cvp')].filter(x => did.has(x.dataset.id)), gap = Math.min(70, 600 / Math.max(1, ps.length)), loud = el._tv || NET.role === 'host';
+  if (el._res) return; el._res = 1; const down = vt.res.down, late = hostNow() - vt.res.at > 1600 + netSlack(), k = down ? 'var(--ss-no)' : 'var(--ss-ok)', ps = [...el.querySelectorAll('.ss-cvp')].filter(x => did.has(x.dataset.id)), gap = Math.min(70, 600 / Math.max(1, ps.length)), loud = el._tv || NET.role === 'host';
   if (el._ring) el._ring.pause(); el.classList.add('res');
   const T = (ms, f) => late ? f() : setTimeout(() => el.isConnected && f(), ms);
   ps.forEach((x, i) => T(i * gap, () => { const no = vt.n.includes(x.dataset.id), m = x.querySelector('.ss-cvm'); m.classList.add(no ? 'no' : 'ok'); m.innerHTML = no ? svg(SS_NO, 4) : ssI('ok', 4); if (loud && !late) ssSnd('step', .5, i); }));
@@ -14486,7 +14497,7 @@ const IM_SN = (c => ({
   vira: () => { imCloth(1000, 4600, .2, .12); imNoise(2000, .04, .1, {dl:.2}); imPl(c[0], .22); imPl(c[3], .3); },
   errou: () => { [0, 2, 4, 5, 7].forEach((k, i) => imPl(c[k], i * .075)); imLo(c[0], .38, 1); [0, 4, 7].forEach(k => imPl(c[0] + k + 12, .42, .7)); },
   acertou: () => { imLo(c[0] + 1, 0, 1.2); imLo(c[0] + 7, .02, .7); [0, 1, 4, 6, 7, 6, 7, 12].forEach((k, i) => imPl(c[0] + k, .06 + i * .085, .95)); },
-  junta: (i = 0) => { imCloth(900, 2000, .2, .05); imLo(c[i * 2], 0, .8); imPl(c[i * 2 + 2], .08, .8); },
+  junta: (i = 0) => { const n = i % 4; imCloth(900, 2000, .2, .05); imLo(c[n * 2], 0, .8); imPl(c[n * 2 + 2], .08, .8); },
   puxa: () => { imCloth(700, 3800, .75, .09); for (let i = 0; i < 9; i++) imPl(c[i], i * .075, .45 + i * .04); },
   troca: () => { imCloth(1200, 2600, .25, .06); imPl(c[3], 0, .8); imPl(c[6], .1, .9); }
 }))(IM_SC);
@@ -14597,13 +14608,15 @@ class ImStage {
     if (!this.idle || this.dark.o || this.dark.dirty) this.wake();
   }
   /* ---- tempo do roteiro ---- */
-  get still(){ return this.calm || this.late > 700 || document.hidden; }
+  /* quem chega no meio da fase vai direto para o ponto certo, sem efeito nem som. A folga cobre a ponte: a TV recebe tudo com ~1 s de atraso, e isso ainda é "agora" */
+  get old(){ return this.late > 1200 + netSlack(); }
+  get still(){ return this.calm || this.old || document.hidden; }
   wait(ms, t){ return new Promise((r, j) => { if (t !== this.tk) return j(0); if (ms <= 0) return r(); const id = setTimeout(() => { this.tm.delete(id); t === this.tk && !this.dead ? r() : j(0); }, ms); this.tm.add(id); }); }
   /* espera até T ms depois do começo da fase, na hora do anfitrião */
   async til(T, t){ const d = this.a0 + T - hostNow(); this.late = Math.max(0, -d); if (d > 0) await this.wait(d, t); if (t !== this.tk || this.dead) throw 0; }
-  run(ms, f){ const t = this.tk, go = () => { if (t === this.tk && !this.dead) f(); }; if (this.still || ms <= 0){ go(); return; } const id = setTimeout(() => { this.tm.delete(id); go(); }, ms); this.tm.add(id); }
+  run(ms, f){ const t = this.tk, go = () => { if (t === this.tk && !this.dead) f(); }; if (this.rd !== this.key) ms -= this.late; if (this.still || ms <= 0){ go(); return; } const id = setTimeout(() => { this.tm.delete(id); go(); }, ms); this.tm.add(id); }
   an(el, fr, o){ return el && !this.still ? el.animate(fr, o) : null; }
-  snd(k, i){ if (this.late < 700) imSnd(k, i); }
+  snd(k, i){ if (!this.old) imSnd(k, i); }
   /* pulo e giro de uma pessoa: numa camada própria, por baixo da escala (px da tela viram px da peça) */
   hop(id, dy, o){ const p = this.P[id]; if (p) this.an(p.o, [{transform:'none', easing:IM_EO}, {transform:`translateY(${dy * 100 / Math.max(20, p.z)}px)`, easing:'ease-in'}, {transform:'none'}], o); }
   puff(id, k, o){ const p = this.P[id]; if (p) this.an(p.o, [{transform:'none'}, {transform:`scale(${k})`}, {transform:'none'}], o); }
