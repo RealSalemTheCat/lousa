@@ -38,6 +38,7 @@ CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6
 CEL=320x568 IG=10 run stop-votos.js 12
 run stop-revoto.js 5
+run stop-limite.js
 CEL=320x568 SCH=light run stop-revoto.js 11
 run con-revoto.js 5
 CEL=320x568 SCH=light run con-revoto.js 10

@@ -2559,7 +2559,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 188')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 189')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3904,7 +3904,7 @@ function gaSeenSnap(){ const o = {}; GAS.forEach((e, id) => { o[id] = {sid: e.si
 function gaSeenLoad(o){ GAS.clear(); for (const id in (o || {})) GAS.set(id, {sid: o[id].sid, ns: new Set(o[id].ns || [])}); }
 function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
 
-const STOP_DEF = {ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip', tieV:'ok'};
+const STOP_DEF = {ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip', tieV:'ok', endm:'free', rounds:5, goal:300};
 function startMode(kind){
   if (NET.role !== 'host') return;
   // nada do jogo anterior pode continuar correndo (cronômetro, temporizadores do Conexões)
@@ -4022,7 +4022,7 @@ const pdDirty = p => !!p && pdKey(G.mode, p.v) !== pdKey(G.mode, pdSnap());
 /* resumo de uma linha */
 function pdSum(m, v){
   const c = Object.assign({}, pdDef(m), v.cfg), P2 = (n, a, b) => `${n} ${n === 1 ? a : b}`, t = s => fmtT(s * 1000);
-  if (m === 'stop') return `${P2((v.cats || []).length, 'categoria', 'categorias')} · ${c.time ? t(c.time) + ' por rodada' : 'sem limite de tempo'}`;
+  if (m === 'stop') return `${P2((v.cats || []).length, 'categoria', 'categorias')} · ${c.time ? t(c.time) + ' por rodada' : 'sem limite de tempo'}${stLim(c) ? ' · ' + stLim(c) : ''}`;
   if (m === 'fluxo'){ const g = Object.assign({}, PD_G, v.g); return `${c.pool ? P2(c.pool, 'peixe', 'peixes') : 'cardume sugerido'} · ${{timer: t(g.timerDur) + ' para pensar', each: 'cada um mostra quando quiser'}[g.revMode] || 'todos tocam em Pronto'}`; }
   if (m === 'con') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.time ? t(c.time) : 'sem limite'} · ${c.roll === 'deck' ? 'cartas' : 'dados'}`;
   if (m === 'rabisco') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${{bag:'saco preto', app:'banco do app'}[c.src] || 'cartas do jogo'} · ${c.dt ? t(c.dt) + ' para desenhar' : 'sem limite'}`;
@@ -4248,7 +4248,7 @@ function gameAct(from, a){
     }
     else if (a.t === 'letterAuto' && host && G.phase === 'setup'){ (G.lf || (G.lf = {})); G.out.forEach(x => { (G.lf[x] || (G.lf[x] = 'out')); }); G.out = []; delete G.lf[a.L]; }
     else if (a.t === 'cfg' && host){ G.cfg[a.k] = a.v; }
-    else if (a.t === 'start' && host && G.phase === 'setup'){ saveModeRules(); G.final = stopCats().map(c => c.name); if (!G.final.length) return; drawLetter(); G.phase = 'draw'; }
+    else if (a.t === 'start' && host && G.phase === 'setup'){ saveModeRules(); G.final = stopCats().map(c => c.name); if (!G.final.length) return; G.last = stMax() === 1 ? 1 : 0; drawLetter(); G.phase = 'draw'; }
     else if (a.t === 'draw' && host && G.phase === 'draw'){ drawLetter(); }
     else if (a.t === 'swap' && G.phase === 'draw'){
       if (G.cfg.swapMax && G.swapped >= G.cfg.swapMax) return;
@@ -4304,9 +4304,9 @@ function gameAct(from, a){
       if (r) corrNote(+a.k.split('|')[1], a.v === 'ok' ? `“${r.t}” (${gName(r.id)}) foi devolvida: agora vale ${r.pts}.` : `“${r.t}” (${gName(r.id)}) voltou a ser anulada.`, [a.k]); }
     else if (a.t === 'ci' && host && G.phase === 'review'){ G.ci = Math.max(0, Math.min(G.final.length, G.ci + a.d)); if (G.ci >= G.final.length) G.phase = 'summary'; }
     else if (a.t === 'back' && host && G.phase === 'summary'){ G.phase = 'review'; G.rv = 0; G.ci = G.final.length - 1; G.pi = (G.porder || []).length - 1; if (G.seq) G.si = G.seq.length - 1; }
-    else if (a.t === 'nextLast' && host && G.phase === 'summary' && !G.last){ G.nl = a.v ? 1 : 0; }
+    else if (a.t === 'nextLast' && host && G.phase === 'summary' && !G.last){ G.nl = a.v ? 1 : 0; }   // vale por cima do limite, só para a próxima
     else if ((a.t === 'next' || a.t === 'finish') && host && G.phase === 'summary'){
-      const r = stopScores(), adj = G.radj || {};
+      const r = stopScores(), adj = G.radj || {}, nl = stNext().on;
       for (const id in adj) if (!(id in r.tot)) r.tot[id] = 0;
       // estatísticas e memória da sessão: um erro aqui não pode impedir de seguir para a próxima letra
       try{ stopCommit(r, adj); }catch(err){ nlog('commit-err', String(err)); }
@@ -4316,7 +4316,7 @@ function gameAct(from, a){
         lg.tot = {}; for (const id in r.tot) lg.tot[id] = r.tot[id] + (adj[id] || 0); lg.adj = Object.assign({}, adj); }catch(err){ nlog('plog-err', String(err)); }
       for (const id in r.tot){ const v = r.tot[id] + (adj[id] || 0); G.totals[id] = (G.totals[id] || 0) + v; NET.scores[id] = (NET.scores[id] || 0) + v; }
       G.radj = {};
-      if (a.t === 'finish'){ G.phase = 'end'; G.v0 = Date.now(); } else { if (G.nl) G.last = 1; G.nl = 0; G.phase = 'draw'; G.swap = []; drawLetter(); if (G.last){ G.lrAt = G.dAt; G.dAt += PF_LR; } }
+      if (a.t === 'finish'){ G.phase = 'end'; G.v0 = Date.now(); } else { if (nl) G.last = 1; G.nl = null; G.phase = 'draw'; G.swap = []; drawLetter(); if (G.last){ G.lrAt = G.dAt; G.dAt += PF_LR; } }
       pushRoster();
     }
     else return;
@@ -4570,6 +4570,20 @@ function stopScores(){
     res.push(rows);
   });
   return {res, tot};
+}
+/* fim da partida: sem limite, por rodadas (cfg.rounds), por pontos (cfg.goal) ou o que vier antes (cfg.endm).
+   O limite só liga a última rodada; quem encerra continua sendo o anfitrião. */
+const ST_END = {free:'Sem limite', rounds:'Por rodadas', goal:'Por pontos', both:'O que vier antes'};
+const stMax = () => /^(rounds|both)$/.test(G.cfg.endm) ? G.cfg.rounds : 0, stGoal = () => /^(goal|both)$/.test(G.cfg.endm) ? G.cfg.goal : 0;
+const stLim = c => { const e = c.endm, r = `${c.rounds} ${c.rounds === 1 ? 'rodada' : 'rodadas'}`, g = `${c.goal} pts`; return e === 'rounds' ? r : e === 'goal' ? `meta de ${g}` : e === 'both' ? `${r} ou ${g}` : ''; };
+const stRd = n => G.last && G.round + (G.phase === 'draw' ? 1 : 0) > 1 ? 'última rodada' : `rodada ${n}${n <= stMax() ? ` de ${stMax()}` : ''}`;
+/* no placar da rodada: a próxima é a última? why = o limite que a disparou (o que o anfitrião toca na chave vale mais) */
+function stNext(){
+  if (G.phase !== 'summary' || G.last) return {on:false, why:''};
+  const {tot} = stopScores(), adj = G.radj || {}, gl = stGoal(), mx = stMax();
+  const hit = gl ? [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])].filter(id => (G.totals[id] || 0) + (tot[id] || 0) + (adj[id] || 0) >= gl) : [];
+  const why = hit.length ? `${hit.length > 2 ? `${hit.length} jogadores chegaram` : `${hit.map(x => esc(gName(x))).join(' e ')} ${hit.length > 1 ? 'chegaram' : 'chegou'}`} à meta de ${gl} pontos.` : mx && G.round + 1 >= mx ? `A partida é de ${mx} rodadas.` : '';
+  return {on: G.nl == null ? !!why : !!G.nl, why};
 }
 const catK = ci => normT(G.final[ci]);
 function rowOf(k){ const [id, ci] = String(k).split('|'); const r = stopScores().res[+ci]; return r && r.find(x => x.id === id); }
@@ -6147,7 +6161,7 @@ function catIdeas(){
   return [...new Set(out)];
 }
 // ajustes dos jogos: [passo, mínimo, máximo, unidade]; o número é um botão que abre numBox para digitar
-const MCFG = {ncat:[1, 0, 15, ''], swapMax:[1, 0, 9, ''], time:[5, 20, 600, 's'], uniq:[1, 1, 50, 'pts'], rep:[1, 0, 50, 'pts'], pool:[1, 4, 200, ''], bonus:[1, 1, 99, 'pts'], vtime:[1, 10, 90, 's']};
+const MCFG = {ncat:[1, 0, 15, ''], swapMax:[1, 0, 9, ''], time:[5, 20, 600, 's'], uniq:[1, 1, 50, 'pts'], rep:[1, 0, 50, 'pts'], pool:[1, 4, 200, ''], bonus:[1, 1, 99, 'pts'], vtime:[1, 10, 90, 's'], rounds:[1, 1, 30, ''], goal:[10, 20, 2000, 'pts']};
 const stepper = (k, v, txt) => { const t = txt != null ? txt : v;
   return `<div class="mstep"><button class="sbtn press" data-mcfg="${k}" data-d="-1">−</button><b>${MCFG[k] ? `<button class="mstn" data-mnum="${k}" aria-label="Digitar o valor">${t}</button>` : t}</b><button class="sbtn press" data-mcfg="${k}" data-d="1">+</button></div>`; };
 function roundFlash(n){
@@ -6421,6 +6435,12 @@ function stopHTML(){
         <div class="mdesc">${G.cfg.time ? 'Quando o tempo acaba, a rodada para para todos.' : 'A rodada só termina quando alguém preencher tudo e gritar STOP (ou o anfitrião encerrar).'}</div>
         ${host ? `<button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>` : ''}
       </div>
+      <div class="mgt">Fim da partida</div><div class="mgroup">
+        <div class="mrow col"><span>Termina</span>${host ? seg('mendm', Object.entries(ST_END), G.cfg.endm || 'free') : `<b>${ST_END[G.cfg.endm || 'free'].toLowerCase()}</b>`}</div>
+        ${stMax() ? `<div class="mrow"><span>Rodadas</span>${host ? stepper('rounds', G.cfg.rounds) : `<b>${G.cfg.rounds}</b>`}</div>` : ''}
+        ${stGoal() ? `<div class="mrow"><span>Meta de pontos</span>${host ? stepper('goal', G.cfg.goal, G.cfg.goal + ' pts') : `<b>${G.cfg.goal} pts</b>`}</div>` : ''}
+        <div class="mdesc">${{free:'O anfitrião decide quando acabar.', rounds:'A mesa é avisada antes da última rodada.', goal:'Quem chega à meta dispara a última rodada. Ganha quem tiver mais pontos no fim.', both:'O primeiro limite alcançado dispara a última rodada. Ganha quem tiver mais pontos no fim.'}[G.cfg.endm || 'free']}</div>
+      </div>
       <div class="mgt">Pontos</div><div class="mgroup">
         <div class="mrow"><span>Resposta única</span>${host ? stepper('uniq', G.cfg.uniq, G.cfg.uniq + ' pts') : `<b>${G.cfg.uniq} pts</b>`}</div>
         <div class="mrow"><span>Resposta repetida</span>${host ? stepper('rep', G.cfg.rep, G.cfg.rep + ' pts') : `<b>${G.cfg.rep} pts</b>`}</div>
@@ -6450,7 +6470,7 @@ function stopHTML(){
   }
   if (G.phase === 'draw'){
     const sw = G.swap.length, need = half(n), mine = G.swap.includes(myId());
-    return `${mHead('Adedonha', `rodada ${G.round + 1}`)}<div class="mb mcenter">
+    return `${mHead('Adedonha', stRd(G.round + 1))}<div class="mb mcenter">
       <div class="ltr-lab">A letra é</div><div class="ltr-stage" data-sig="draw|${G.letter}|${G.spin}"><div class="ltr-big">${G.letter}</div></div>
       <ol class="ltr-cats ltr-late">${G.final.map((c, k) => `<li class="ltr-cat" style="--k:${k}"><i class="ltr-cn">${k + 1}</i>${esc(c)}</li>`).join('')}</ol>
       <div class="ltr-late ltr-sw" data-r="dsw">${G.cfg.swapMax && G.swapped >= G.cfg.swapMax ? `<div class="f-sub">Sem trocas restantes nesta partida.</div>` : `<button class="nbtn press ${mine ? 'on' : ''}" data-m="swap">${mine ? 'Pediu troca' : 'Letra difícil? Pedir troca'} · ${sw}/${need}</button>`}
@@ -6465,7 +6485,7 @@ function stopHTML(){
       if (bk && bk.k === stAnsK() && bk.a && G.phase === 'play'){ let more = false;
         for (const i in bk.a) if (String(bk.a[i] || '').trim() && !String(MV.ans[i] || '').trim()){ MV.ans[i] = bk.a[i]; more = true; }
         if (more) setTimeout(() => act({t:'ans', a: MV.ans}), 0); } }
-    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `${G.last ? 'última rodada' : `rodada ${G.round}`}${G.cfg.time || TM.run || TM.paused ? '' : ' · <i>sem tempo</i>'}${tpBar}`, tpNum)}<div class="mb">
+    return `${mHead(`Letra <span class="hl">${G.letter}</span>`, `${stRd(G.round)}${G.cfg.time || TM.run || TM.paused ? '' : ' · <i>sem tempo</i>'}${tpBar}`, tpNum)}<div class="mb">
       ${G.final.map((c, i) => `<label class="ans"><span>${esc(c)}</span><input class="txt-in" data-ans="${i}" maxlength="40" value="${esc(MV.ans[i] || '')}" placeholder="${G.letter}…" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" ${lock ? 'disabled' : ''}></label>`).join('')}</div>
       <div class="mf mfs"><span class="mfill"><span class="mfill-n" id="mFill"></span><span class="mfull" id="mFull"></span></span>${host && !G.cfg.time && G.phase === 'play' ? '<button class="nbtn press" data-m="hstop">Encerrar</button>' : ''}<button class="stp-btn press" data-m="stop" id="stopBtn" disabled>STOP!</button></div>
 `;
@@ -6552,16 +6572,16 @@ function stopHTML(){
     const ids = [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])];
     const rows = ids.map(id => { const r = (tot[id] || 0) + (adj[id] || 0); return {id, r, a: adj[id] || 0, t: (G.totals[id] || 0) + r, p: G.totals[id] || 0}; }).sort((a, b) => b.t - a.t);
     const before = rows.slice().sort((a, b) => b.p - a.p).map(x => x.id), maxT = Math.max(1, ...rows.map(x => x.t));
-    const end = G.phase === 'end', step = 5, seal = gSealed(); if (seal) rows.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-    return `${mHead(end ? 'Fim de jogo' : seal ? 'Última rodada' : `Resultado da rodada ${G.round}`, end ? `Adedonha · ${G.round} ${G.round === 1 ? 'rodada' : 'rodadas'}` : `Adedonha · letra ${G.letter}`)}<div class="mb">
+    const end = G.phase === 'end', step = 5, seal = gSealed(), nx = stNext(), lim = !end && !G.last && stLim(G.cfg) && (G.cfg.endm === 'rounds' ? 'até ' : '') + stLim(G.cfg); if (seal) rows.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    return `${mHead(end ? 'Fim de jogo' : seal ? 'Última rodada' : `Resultado da rodada ${G.round}`, end ? `Adedonha · ${G.round} ${G.round === 1 ? 'rodada' : 'rodadas'}` : `${lim ? '' : 'Adedonha · '}letra ${G.letter}${lim ? ' · ' + lim : ''}`)}<div class="mb">
       ${end ? cerHTML(rows.map(x => ({id: x.id, s: x.t, v: `${x.t} pts`}))) + awardsHTML(stopAwards()) : ''}
-      ${seal ? sealHTML(host ? 'Confira só os pontos desta rodada. O total sai na final.' : '') : !end ? `<div class="rhint" style="margin:2px auto 10px">${host ? 'Confira o placar: ajuste pontos com − e +, revise a correção ou siga para a próxima letra.' : 'O anfitrião está conferindo o placar. A próxima letra sai em seguida.'}</div>` : ''}
+      ${seal ? sealHTML(host ? 'Confira só os pontos desta rodada. O total sai na final.' : '') : !end ? `<div class="rhint" style="margin:2px auto 10px">${host && nx.on && nx.why ? `${nx.why} A próxima rodada é a última. Confira o placar antes de seguir.` : host ? 'Confira o placar: ajuste pontos com − e +, revise a correção ou siga para a próxima letra.' : nx.on ? `${nx.why} A próxima rodada é a última.`.trim() : 'O anfitrião está conferindo o placar. A próxima letra sai em seguida.'}</div>` : ''}
       ${end ? '' : `<div class="stab">${rows.map((x, i) => { const mv = G.round > 1 && !end && !seal ? before.indexOf(x.id) - i : 0;
         return `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 && !seal ? 'lead' : ''}" data-pv="${x.id}" data-ap="${seal ? x.r : x.t}" style="--w:${seal ? 0 : (x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms">${seal ? '' : `<span class="pos">${i + 1}</span>`}${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end || seal && !x.a ? '' : `<small class="sr">${seal ? 'com' : `+${x.r} nesta rodada`}${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}${seal ? `<b class="st">${sgn(x.r)}</b>` : `<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>`}${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>`}
       ${host && !end ? `<div class="mgroup adx-rv"><div class="adx-rvh"><b class="adx-rvt">Rever uma categoria</b><span class="adx-rvd">Corrija respostas ou abra uma votação de novo.</span></div><div class="adx-rvs">${G.final.map((c, i) => `<button class="cfx press" data-rvc="${i}">${esc(c)}</button>`).join('')}</div></div>` : ''}
-      ${host && !end && !G.last ? `<div class="mgroup" style="margin-top:14px"><div class="mrow"><span>A próxima é a última</span>${tg('data-m="nextlast"', G.nl)}</div><div class="mdesc">${G.nl ? 'A mesa será avisada antes do sorteio, e o total fica lacrado até a final.' : 'Ligue para avisar a mesa e guardar o total para a final.'}</div></div>` : ''}
+      ${host && !end && !G.last ? `<div class="mgroup" style="margin-top:14px"><div class="mrow"><span>A próxima é a última</span>${tg('data-m="nextlast"', nx.on)}</div><div class="mdesc">${nx.why ? nx.why + ' ' : ''}${nx.on ? 'A mesa será avisada antes do sorteio, e o total fica lacrado até a final.' : 'Ligue para avisar a mesa e guardar o total para a final.'}</div></div>` : ''}
       ${host && !end ? `<div class="mgroup" style="margin-top:14px"><div class="mrow col"><span>Tempo da próxima rodada</span>${seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0')}</div>${G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}</div>` : ''}</div>
-      <div class="mf">${host ? (end ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="restart">Nova partida</button>` : `<button class="nbtn press" data-m="back">Revisar</button>${G.last ? '<button class="nbtn press" data-m="next">Mais uma</button><button class="nbtn pri press" data-m="finish">Ir para a final</button>' : `<button class="nbtn press" data-m="finish">Encerrar</button><button class="nbtn pri press" data-m="next">${G.nl ? 'Última letra' : 'Próxima letra'}</button>`}`) : `<span class="mwait">${end ? 'Boa partida!' : 'Aguardando o anfitrião'}</span>`}</div>`;
+      <div class="mf">${host ? (end ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="restart">Nova partida</button>` : `<button class="nbtn press" data-m="back">Revisar</button>${G.last ? '<button class="nbtn press" data-m="next">Mais uma</button><button class="nbtn pri press" data-m="finish">Ir para a final</button>' : `<button class="nbtn press" data-m="finish">Encerrar</button><button class="nbtn pri press" data-m="next">${nx.on ? 'Última letra' : 'Próxima letra'}</button>`}`) : `<span class="mwait">${end ? 'Boa partida!' : 'Aguardando o anfitrião'}</span>`}</div>`;
   }
   return '';
 }
@@ -7243,6 +7263,7 @@ function loungeInfo(mode){
     rules:[['cats', 'list', `${B(nc + (nc === 1 ? ' categoria' : ' categorias'))} entrando até agora${cfg.ncat ? ` (máximo ${cfg.ncat})` : ''}`],
       ['lets', 'letter', `${B((26 - out) + ' letras')} no sorteio`],
       ['time', 'clock', cfg.time ? `${B(fmtT(cfg.time * 1000))} por rodada` : `Rodada ${B('sem tempo')}: termina no STOP`],
+      stLim(cfg) && ['end', 'dice', cfg.endm === 'goal' ? `Até alguém chegar a ${B(cfg.goal + ' pts')}` : cfg.endm === 'both' ? `Até ${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))} ou ${B(cfg.goal + ' pts')}` : `Partida de ${B(cfg.rounds + (cfg.rounds === 1 ? ' rodada' : ' rodadas'))}`],
       ['pts', 'star', `Resposta única ${B(cfg.uniq + ' pts')} · repetida ${B(cfg.rep + ' pts')}`],
       rule !== 'normal' && ['rule', 'rep', rule === 'zero' ? `Repetiu resposta de outra rodada: ${B('zera')}` : `Bônus de criatividade: ${B('+' + (cfg.bonus || 3))}`],
       ['rev', 'vote', pm ? `Correção ${B('uma resposta por vez')}, com votação` : `Correção em ${B('lista por categoria')}`],
@@ -7508,7 +7529,7 @@ function afterMode(){
   modeEl.querySelectorAll('[data-count]').forEach((el, i) => {
     const to = +el.dataset.count, from = +el.dataset.from, t0 = performance.now() + 250 + i * 90;
     if (to === from || modeEl.classList.contains('same')){ el.textContent = to; return; }
-    const step = now => { const p = Math.min(1, Math.max(0, (now - t0) / 900)), e = 1 - (1 - p) ** 3; el.textContent = Math.round(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); else if (to > from) el.classList.add('pop'); };
+    const step = now => { const p = Math.min(1, Math.max(0, (now - t0) / 900)), e = 1 - (1 - p) ** 3; el.textContent = Math.round(from + (+el.dataset.count - from) * e); if (p < 1) requestAnimationFrame(step); else if (to > from) el.classList.add('pop'); };
     requestAnimationFrame(step);
   });
   if (G.mode === 'stop' && G.phase === 'draw'){
@@ -7861,6 +7882,7 @@ modeEl.addEventListener('click', e => {
   const stv = t.closest('[data-seg="mtiev"]'); if (stv && d.v){ act({t:'cfg', k:'tieV', v: d.v}); return; }
   const sr = t.closest('[data-seg="mreview"]'); if (sr && d.v){ act({t:'cfg', k:'review', v: d.v}); return; }
   const stm = t.closest('[data-seg="mtimed"]'); if (stm && d.v){ if (d.v === '0' && G.cfg.time) act({t:'cfg', k:'tlast', v: G.cfg.time}); act({t:'cfg', k:'time', v: d.v === '1' ? (G.cfg.tlast || 90) : 0}); return; }
+  const sen = t.closest('[data-seg="mendm"]'); if (sen && d.v){ act({t:'cfg', k:'endm', v: d.v}); return; }
   const sdr = t.closest('[data-seg="mdraw"]'); if (sdr && d.v){ act({t:'cfg', k:'draw', v: d.v}); return; }
   const so = t.closest('[data-seg="morder"]'); if (so && d.v){ act({t:'cfg', k:'order', v: d.v}); return; }
   const svt = t.closest('[data-seg="mvt"]'); if (svt && d.v){ if (d.v === '0' && G.cfg.vtime) act({t:'cfg', k:'vtlast', v: G.cfg.vtime}); act({t:'cfg', k:'vtime', v: d.v === '1' ? (G.cfg.vtlast || 30) : 0}); return; }
@@ -7905,7 +7927,7 @@ modeEl.addEventListener('click', e => {
   else if (m === 'back') act({t:'back'});
   else if (m === 'next') act({t:'next'});
   else if (m === 'finish') act({t:'finish'});
-  else if (m === 'nextlast') act({t:'nextLast', v: !G.nl});
+  else if (m === 'nextlast') act({t:'nextLast', v: !stNext().on});
   else if (m === 'restart') startMode('stop');
   else if (m === 'confirm') act({t:'confirm'});
   else if (m === 'dispute'){ act({t:'dispute'}); toast('Pedido de revisão enviado'); }
@@ -9305,7 +9327,7 @@ function tvStopScene(){
   if (ph === 'draw'){
     // a mesma animação dos celulares (mesmo estilo, mesmas enganadinhas, mesmo tempo), começando no mesmo instante
     const need = half(ids.length);
-    return {k:'draw' + G.round + '-' + G.spin, t:`Rodada ${G.round + 1}`, s:'sorteando a letra', cls:'tvst-scdraw', h:`
+    return {k:'draw' + G.round + '-' + G.spin, t: (x => x[0].toUpperCase() + x.slice(1))(stRd(G.round + 1)), s:'sorteando a letra', cls:'tvst-scdraw', h:`
       <div class="tvst-row" data-k="row" data-list data-box>
       <div class="tvst-let" data-k="d${G.spin}" data-keep><div class="tvst-letfx"><div class="ltr-lab">Sorteando a letra…</div><div class="ltr-stage"><div class="ltr-big ltr-q">?</div></div></div></div>
       ${tvCatsHTML(Math.max(1, Math.min(4, G.final.length)))}</div>
@@ -9313,7 +9335,7 @@ function tvStopScene(){
   }
   if (ph === 'play'){
     const full = G.full || [];
-    return {k:'play' + G.round, t:`Letra ${G.letter}`, s:`${G.last ? 'última rodada' : `rodada ${G.round}`} · ${G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP'}`, cls:'tvst-scplay',
+    return {k:'play' + G.round, t:`Letra ${G.letter}`, s:`${stRd(G.round)} · ${G.cfg.time ? 'contra o relógio' : 'até alguém gritar STOP'}`, cls:'tvst-scplay',
       badge: id => full.includes(id) ? {c:'ok', h:'completou!'} : null, h:`
       <div class="tvst-wl" data-k="l" data-list><div class="tvst-wlet" data-k="let">${G.letter}</div>${TM.run || TM.paused ? tvClockHTML() : ''}</div>
       ${tvCatsHTML(G.final.length > 8 ? 3 : Math.min(2, G.final.length), 'tvst-wcats')}
@@ -9326,10 +9348,10 @@ function tvStopScene(){
   }
   if (ph === 'review') return tvStopReview();
   if (ph === 'summary'){
-    const {tot} = stopScores(), adj = G.radj || {};
+    const {tot} = stopScores(), adj = G.radj || {}, nx = stNext();
     const rows = [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])].map(id => { const r = (tot[id] || 0) + (adj[id] || 0); return {id, t: (G.totals[id] || 0) + r, r}; }).sort((a, b) => b.t - a.t);
     if (gSealed()) return tvSealed(rows.sort((a, b) => Object.keys(G.totals).indexOf(a.id) - Object.keys(G.totals).indexOf(b.id)));
-    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s:`Adedonha · letra ${G.letter}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>`, add: x.r ? `+${x.r}` : ''}))),
+    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s: nx.on ? nx.why ? nx.why + ' A próxima rodada é a última.' : 'a próxima rodada é a última' : `Adedonha · letra ${G.letter}${stLim(G.cfg) && !G.last ? ' · ' + stLim(G.cfg) : ''}`, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>`, add: x.r ? `+${x.r}` : ''}))),
       post: cur => tvRankRun(cur, {k:`s${G.gid}|${G.round}`, was: G.totals, now: Object.fromEntries(rows.map(x => [x.id, x.t])), at: tvRankAt(rows), cnt:900, T: 1350 + Math.min(rows.length, 10) * 60})};
   }
   if (ph === 'end'){
