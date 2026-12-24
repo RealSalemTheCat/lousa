@@ -16,7 +16,7 @@ const FASES = {
       [`(() => { hostClear(cxT); const o = gAll(); Object.assign(G, {ord: o.slice(), pend: false, groups: [], ri: 1}); G.cur = {id: o[1], t:'Batata frita com cheddar', key:'x', st:'vote', yes: [], no: [], dl: Date.now() + 5000, at: Date.now(), n: ++G.curN}; gPush(); return 1; })()`, 1400]], `G.cur.dl - Date.now()`]],
   rabisco: [['desenho', [[modo('rabisco', `{src:'app', pick:'dice', dt:60, gt:30}`), 400], [`(act({t:'start'}), 1)`, 900], [`(gAll().forEach(id => rsAct(id, {t:'dealOk', w:'Tartaruga'}, id === myId())), gPush(), 1)`, 2500]], TM],
     ['palpite', [[`(gAll().forEach(id => { if (!G.done[id]) rsAct(id, {t:'rsDraw', d: rsScribble()}, false); }), gPush(), 1)`, 2500]], TM]],
-  impostor: [['voto', [[`(startMode('impostor'), 1)`, 1500, 1], [lab('imvote'), 3500]], TM], ['ultima', [[lab('imlast'), 3500]], TM]],
+  impostor: [['voto', [[`(startMode('impostor'), 1)`, 1500, 1], [lab('imvote'), 3500]], TM], ['ultima', [[lab('imlast'), 3500]], TM], ['escrita', [[lab('imwrite'), 1500], [`(G.cfg.ctime = 60, imLap(3), 1)`, 2500]], TM]],
   senha: [['saco', [[`(startMode('senha'), 1)`, 1500, 1], [`(Object.assign(G.cfg, {src:['app', 'bag'], bagN:2, bagEnd:'t', bagT:90}), gPush(), act({t:'ssStart'}), 1)`, 2500]], `G.bagTEnd - Date.now()`],
     ...['ssnt', 'sstv', 'sslr'].map(k => [k, [[lab(k), 7500]], `ssTEnd(G.tn, ssView(G.tn, G.tn.log)) - Date.now()`]),
     ['adivinha', [[lab('ssnt'), 1500], [`(Object.assign(G.tn, {dev: gAll()[2], cd: gAll()[3], g: [myId()], st:'go', c0: Date.now() - 5000, t0: Date.now() - 1150}), G.phase = 'play', gPush(), 1)`, 1500]], `ssTEnd(G.tn, ssView(G.tn, G.tn.log)) - Date.now()`]],

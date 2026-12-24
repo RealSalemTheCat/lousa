@@ -1,7 +1,7 @@
 // Impostor: segredo dos papéis, quedas, quem entra e sai, pontos, partida inteira e posição de tudo na tela.
-// Uso: node tests/impostor.js [segredo|queda|entra|sai|roda|tempo|pontos|partida|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
+// Uso: node tests/impostor.js [segredo|queda|entra|sai|roda|tempo|dica|pontos|partida|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
 // Falha com: VAZOU (a palavra ou o impostor chegou a quem não podia), PAPEL, VOLTA (recarregou e não recebeu a carta), ENTRA (voltou e ficou fora da rodada), PASSA (a vez não andou), TEMPO (o relógio da dica não zera, corta a vez de outro ou sobra na fase seguinte),
-// SORTEIA (o impostor saiu e nada mudou), RODA (na nova volta, um rosto encosta em outro, no texto ou na borda), PONTOS, FIM, FORA (alguém saiu do palco), COBRE (rosto ou nome por cima de outro), ERRO.
+// DICA (dica escrita que vaza, some, não mostra ou prende a vez), SORTEIA (o impostor saiu e nada mudou), RODA (na nova volta, um rosto encosta em outro, no texto ou na borda), PONTOS, FIM, FORA (alguém saiu do palco), COBRE (rosto ou nome por cima de outro), ERRO.
 const { pair, launch, phone, wait, OUT } = require('./netlib');
 const WHICH = process.argv[2] || 'all', bad = [], no = (k, x = '') => { bad.push(`${k} ${x}`); console.log('  falhou:', k, x); };
 const till = async (P, x, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms){ if (await P.ev(`!!(${x})`)) return true; await wait(80); } return false; };
@@ -74,6 +74,18 @@ const CASE = {
     await wait(3300); await H.ev(`(act({t:'clue', i:1, s:1}), 1)`); await wait(1800); const r = await H.ev(`JSON.stringify([G.ci, TM.run, tmLeft()])`).then(JSON.parse); if (r[0] !== 2 || !r[1] || r[2] < 3000) no('TEMPO', 'passou antes e o tempo antigo continuou ' + r);
     await H.ev(`(act({t:'clue', i:2, s:1}), 1)`); if (!await till(H, `G.phase === 'decide'`, 4000) || await H.ev(`TM.run`)) no('TEMPO', 'sobrou relógio na decisão'); await wait(5500); if (await H.ev(`G.phase !== 'decide'`)) no('TEMPO', 'mexeu na decisão');
     console.log('tempo ok até aqui'); return [H, Gp];
+  },
+  /* dica escrita: por vez (com a pausa para a mesa ler, o anfitrião recarregando no meio) e todos juntos (ninguém vê antes da hora) */
+  async dica(b){
+    const P = await pair(b, {bots: 1}), {H, Gp} = P; await H.ev(`(botThink = () => {}, 1)`); await start(H); await H.ev(`(G.cfg.cl = 'note', act({t:'goclue'}), 1)`); await till(Gp, `G.phase === 'clue'`); const vez = `(gameAct(G.order[G.ci], {t:'clue', i: G.ci, s: G.step, x:'  Dica   um '}), 1)`;
+    await wait(700); await H.ev(vez); if (!await till(Gp, `G.sh && G.cl.length === 1 && G.cl[0][2] === 'Dica um'`, 2500)) no('DICA', 'não chegou ao convidado'); if (await H.ev(`G.ci`)) no('DICA', 'a vez passou antes de a mesa ler'); if (!await till(H, `G.ci === 1 && !G.sh`, 4000)) no('DICA', 'a vez não passou');
+    if (!await till(Gp, `(document.querySelector('.im-tb.on .im-tbn') || {}).textContent === '1'`, 3000)) no('DICA', 'o botão das dicas não contou'); await Gp.evaluate(() => document.querySelector('.im-tb').click()); await wait(600); if (!await Gp.evaluate(() => [...document.querySelectorAll('.im-hs.on .im-tlw')].some(e => e.textContent === 'Dica um'))) no('DICA', 'a lista não mostra a dica');
+    await H.ev(vez); await wait(300); await H.ev(`(act({t:'prev'}), 1)`); await wait(2700); if (await H.ev(`G.ci !== 0 || G.cl.length !== 1`)) no('DICA', 'voltar uma vez não tirou a dica certa ' + await H.ev(`JSON.stringify([G.ci, G.cl])`)); await H.ev(`(act({t:'clue', i:0, s:1}), 1)`); await wait(300); if (await H.ev(`G.ci !== 1`)) no('DICA', 'só falou e a vez não passou');
+    await H.ev(`(act({t:'swap'}), G.cfg.cl = 'write', act({t:'goclue'}), 1)`); if (await H.ev(`G.cl.length`)) no('DICA', 'a palavra trocou e as dicas ficaram'); if (!await till(Gp, `G.phase === 'write'`, 4000)) no('DICA', 'não abriu a escrita');
+    await H.ev(`(act({t:'cl', s:1, x:'Segredo'}), 1)`); await Gp.ev(`(act({t:'cl', s:1, x:'Outra'}), 1)`); await wait(900); if (await Gp.ev(`JSON.stringify(G).includes('Segredo')`)) no('VAZOU', 'dica antes da hora'); if (await H.ev(`G.voted.length`) !== 2) no('DICA', 'entrega não contou');
+    await H.ev(`(gameAct(G.order.find(i => !G.voted.includes(i)), {t:'cl', s:1, x:'Mais uma'}), 1)`); if (!await till(Gp, `G.phase === 'read' && G.cl.length === 3`, 4000)) no('DICA', 'as dicas não abriram juntas'); await H.ev(`(act({t:'next'}), 1)`); if (!await till(Gp, `G.phase === 'decide'`, 2000)) no('DICA', 'não seguiu para a decisão');
+    await H.ev(`(G.cfg.ctime = 5, act({t:'force', v:0}), 1)`); if (!await till(Gp, `G.phase === 'write' && G.step === 2 && TM.run`, 6000)) no('DICA', 'sem relógio na segunda volta'); await H.ev(`(act({t:'cl', s:2, x:'No prazo'}), 1)`); if (!await till(Gp, `G.phase === 'read' && G.cl.length === 4`, 9000)) no('DICA', 'o tempo acabou e as dicas não abriram');
+    console.log('dica ok até aqui'); return [H, Gp];
   },
   async pontos(b){
     const H = await phone(b); await H.ev(`(simStart(4), 1)`); await wait(2600); await start(H);
