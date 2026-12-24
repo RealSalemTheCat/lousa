@@ -21,6 +21,7 @@ LIM=1200 run apertado.js
 run ss-adversario.js
 run ss-sorte.js 60
 run ss-fim.js
+run ss-tempo-fim.js
 run ss-contesta.js
 run ss-tempo.js
 run ss-saco.js
@@ -56,6 +57,8 @@ CEL=360x640 run teclado.js
 CEL=320x568 run teclado.js
 for e in jogo pavio; do ESTILO=$e run tempo.js; done
 CEL=360x640 SCH=dark ESTILO=contorno run tempo.js
+run relogios.js
+CEL=360x560 SCH=light ESTILO=contorno TV=800x1280 run relogios.js
 run minuto.js
 CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js

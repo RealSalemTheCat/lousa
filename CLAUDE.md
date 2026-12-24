@@ -74,7 +74,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Saída de cena**: carta que sai do palco usa `this.out(el)` (distância em px até sumir), nunca `translateY(160%)`: a porcentagem é da carta, e o palco em pé é bem maior. Teste: `node tests/ss-fim.js` (PONTA, VOLTA, TELA).
 - **Trilha da vez** (Fim da vez, `ss-tl*`): `ssTlHTML(h)` serve ao celular e ao Telão (tamanhos em `--ss-tu`); `ssTlRun(raiz)` anima uma vez por vez jogada e, se a tela é refeita no meio, continua de onde estava.
 - **Contestação** (`ss-cv*`): `G.vz.vote` = `{i, who, voters, y, n, t0, open, end, host, res}`; a votação fica em `vote` até `res` (o resultado) ter sido visto, e `ssVoteArm` é o único temporizador (também religa quando o anfitrião recarrega). Tela `#ssCv` no `body`, um nó só do começo ao fim: `ssCvHTML` monta, `ssCvOpen` anima, `ssCvUpd` muda só o que mudou. O mesmo nó vai para a cena do Telão (`.ss-cvtv`), sem botões. **Tela que surge do nada não pode ganhar toque sem querer**: os botões só valem 1,5 s depois de aparecer NESTE aparelho, e o toque precisa começar com eles já ligados. Ninguém vê o voto dos outros até o fim. Teste: `node tests/ss-contesta.js`.
-- **Tempo que entra e sai** (`timeFx` do palco, `ssTimeFx`): o prazo muda na hora, mas o relógio mostra `toff` (o que o olho ainda não viu) e só anda quando o rastro de luz chega. Nunca escreva no relógio por fora de `setTime`. `ease(ms, f)` anda os segundos e `ssClkSet` rola os algarismos. Cor do relógio: `ssTCol` (mais escura no tema claro). O aviso, o rastro e o "+1" moram em `.ss-tfx`, que toda tela da vez tem e fica por cima da linha do tempo (o `.ss-fx` do palco fica por baixo). Teste: `node tests/ss-tempo.js`.
+- **Tempo que entra e sai** (`timeFx` do palco, `ssTimeFx`): o prazo muda na hora, mas o relógio mostra `toff` (o que o olho ainda não viu) e só anda quando o rastro de luz chega. Nunca escreva no relógio: `setTime` guarda o tempo à vista e o `TPC` desenha. `ease(ms, f)` anda os segundos. Cor da barra: `ssTCol` (mais escura no tema claro). O aviso, o rastro e o "+1" moram em `.ss-tfx`, que toda tela da vez tem e fica por cima da linha do tempo (o `.ss-fx` do palco fica por baixo). Teste: `node tests/ss-tempo.js`.
 - **Quem dá a dica** (`ss-cn*`): `ssCnHTML(tn)` serve ao celular e ao Telão (tamanhos em `--ss-cu`) e muda com a regra: `k-head`, `k-tv` ou `k-lr`; de 1 a 15 pessoas embaixo. `ssCnRun` faz a entrada e as falas.
 - **Placar** (`ssBoardHTML`, `ssBdRun`): o HTML já é o final; a animação parte da ordem e dos pontos de antes da rodada (`ssRoundBase`). As vezes jogadas ficam embaixo (`ssPastHTML`): tocar numa abre as palavras e o anfitrião corrige (`ssFix` com `h`).
 - **Palavras banidas** (`ss-bn*`): `S.g.ssBan` no aparelho do anfitrião; `ssBankFit` já tira as banidas do sorteio. `G.ban[palavra]` = `{v, q, at}` são as marcas da partida. O toque do anfitrião bane na hora (e desfaz); a mesa vota se `cfg.banM`, com `ssBanNeed()` votos. Palavra do saco preto e de encomenda não entra (`ssCanBan`). Janela `ssBanOpen`.
@@ -127,6 +127,18 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
 - **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
 
+## Movimento e proporção: vale para todo pedido (escolha do dono)
+
+Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar tela, efeito ou aviso novo, responda a cada linha com quadros na mão:
+
+- **Entrada, troca e saída**: nada aparece, muda ou some de repente. O que estava na tela vira o que vem depois; quem abre também fecha animado.
+- **Sem emenda**: sai e pousa exatamente em cima da origem (meça a cada quadro), não pisca, não reinicia, não engancha com o teclado abrindo ou o celular girando.
+- **Peso certo**: o impacto fica na batida; depois dela, nada pulsa. Movimento reduzido e Modo Desempenho têm versão calma.
+- **Proporção**: o tamanho sai do espaço que existe (medido no componente), nunca de um número solto. Compare com os vizinhos da mesma tela.
+- **Respiro**: ícone, texto, barra e borda não se encostam nem se cobrem. No mínimo 8 px no celular entre peças diferentes, e nada por cima de texto que a pessoa precisa ler.
+- **Casos ruins**: nome longo, mesa cheia, celular pequeno e deitado, os dois temas, Telão em pé e deitado.
+- **Momentos especiais usam os do app**: minuto que passa (Salto), segundos finais (batida) e fim (FIM). Não invente outro aviso para a mesma coisa.
+
 ## Textos das opções e o botão de descrições (`od-`, v190)
 
 - **Toda opção de jogo tem descrição**, e ela começa **escondida**: `optB()` é o botão “Mostrar descrições”, logo abaixo do resumo de como se joga. Uma escolha só para os seis jogos, guardada em `S.g.desc` (escolha do dono).
@@ -155,7 +167,12 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 
 ## Relógio do tempo (`tp-`) e a janela dele (`tj-`)
 
-Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão. O Super Senha tem relógio próprio e fica de fora.
+Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão.
+
+- **Nenhum tempo fora dele**: fase com prazo mostra o relógio do app no celular **e** no Telão, nunca texto, barra ou animação própria (o Super Senha, a contestação do Junta 5, o saco preto e o voto da Adedonha na TV tinham ficado para trás). Prazo que não é do `TM`: `tpDl(fim, duração, decidido)` para votação, ou `tpDlAt(fim, duração)` em `#tpT` ou em `tvClockHTML(...)`; o fim é a hora do anfitrião e vai em `G`. Fase nova com prazo entra em `FASES` de `node tests/relogios.js`, que falha com AUSENTE, ANTIGO, DIFERE, SOBRE e FORA.
+- **Super Senha**: o palco conta o tempo (`setTime`, `toff`) e a barra é dele; o número, o contorno, a batida, o Salto e o FIM são do `TPC` (`ssTpAt`, `ssTpNow`, disparados em `paint`, uma vez só por vez: `ssM`). Não escreva em `.ss-clk`.
+  - **Salto** (`src.clk`): abre em cima do próprio relógio, que some enquanto isso, porque o meio da tela é da senha.
+  - **FIM em tela cheia** (`Fin.keep(sum, wait)`): leva o resumo da vez (`ssFimSum`, classes `tp-sm*`) e só abre quando a tela Fim da vez já está embaixo; se o celular gira no meio, a cobertura se refaz (`Fin.fit`). Com o FIM desligado nos Ajustes finos, quem diz é a própria carta ou o próprio letreiro (`fimIn`, `ss-fm*`). “Completa!”, “Acabaram!” e “Encerrada” não são fim de tempo e continuam no palco.
 
 - **Estilos** em `TP_SETS` (jogo, placas, contorno, pavio, discreto), extras em `TP_FX` (batida nas bordas, número grande, FIM em tela cheia). `tpCfg()` diz o que vale neste aparelho; o convidado segue as regras do anfitrião (`NET.rules.tp`). `tpLook` decide as peças de cada tela.
 - **Tela nova com tempo**: deixe os lugares `tpNum` e `tpBar` no cabeçalho (na TV, `tvClockHTML`) e ponha a tela em `tpLook`. O que está em `data-tps` é do motor: `morphEl` e `renderMode` não mexem lá dentro.
@@ -313,10 +330,12 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `apertado.js [base|stop|fluxo|con|rabisco|senha|impostor]`: texto apertado em seletor, aba, botão ou linha de ajuste, em 320, 360 e 412 px. Toca em cada opção e liga cada chave sozinho, então ajuste novo já entra; falha com FOLGA, LINHAS, ICONE, CAIXA e LINHA.
   - `ss-sorte.js [partidas]`: partidas inteiras do Super Senha com regras sorteadas (acha combinação que trava, vez vazia, senha repetida) e quedas; ajuste novo entra na tabela `E` dele.
   - `impostor.js`: segredo dos papéis (VAZOU, PAPEL), quedas (VOLTA), quem entra e sai, pontos, partida inteira e posição de tudo na tela com 3 a 16 pessoas (FORA, COBRE).
+  - `ss-tempo-fim.js`: Salto dos minutos e fim do tempo na vez do Super Senha (SALTO, DUAS, COBRE, RESUMO, GIRO, PECA, SOBRA).
   - `ss-adversario.js`: adversário que marca no Super Senha (quem é, rodízio, os dois celulares da Carta na Testa).
   - `tempo.js`: o relógio do tempo nas telas de verdade (toque, desenho, teclado, FIM e a janela).
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
+  - `relogios.js`: todo prazo de todos os jogos aparece no relógio do app, no celular e no Telão.
   - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
   - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
   - `descricoes.js`: botão de descrições e textos das opções nos seis jogos.

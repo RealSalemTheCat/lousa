@@ -84,3 +84,6 @@ v190 cel:con-placar            botão “Próxima rodada”
 v190 cel:rabisco-placar        botão “Ver resultado”
 v190 cel:*-sala-placar         “1 pt” e “fim da partida”
 v190 cel:senha-saco*           botão “Adicionar”, como nas outras listas
+v191 *con-contesta             prazo para contestar no relógio do app
+v191 *senha-ss*                relógio da vez em placas
+v191 cel:senha-deite           idem
