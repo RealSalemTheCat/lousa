@@ -998,10 +998,11 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .vjn > .ico{width:20px;height:20px;margin:0}
 .vjn-t{font:800 12.5px/1.1 var(--uif)}
 .vjn:disabled{opacity:.35;filter:saturate(.4)}
+/* pulsação do voto (vtPulse): dentro do botão e embaixo do selo. O botão não escolhido sobe, para a onda do vizinho não cobrir o selo dele */
+.vtfx-w{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--v);pointer-events:none}
+.vtfx-p{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--v);pointer-events:none}
 @keyframes vchip{from{transform:scale(.3);opacity:0}}
-.mf:has(.cxvb.on) .cxvb:not(.on){opacity:.5;filter:saturate(.5)}
-.cxvfx{position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:15px;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--v);pointer-events:none}
-.cxvp{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--v);pointer-events:none}
+.mf:has(.cxvb.on) .cxvb:not(.on){z-index:1;opacity:.5;filter:saturate(.5)}
 .cxm .mf{position:relative}
 .cxjn{height:50px;border-radius:15px}
 .cxm .mf .mwait.cxl{text-align:left}
@@ -4041,7 +4042,7 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-vb.no{--v:#ff5d6c;color:#1c0a0c}
 .adx-vb .ico{width:20px;height:20px}
 .adx-vb.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--v),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16)}
-.adx-vbs:has(.on) .adx-vb:not(.on){opacity:.5;filter:saturate(.5)}
+.adx-vbs:has(.on) .adx-vb:not(.on){z-index:1;opacity:.5;filter:saturate(.5)}
 .adx-vbs.shut .adx-vb{opacity:.4}.adx-vbs.shut .adx-vb.on{opacity:.8}
 .adx-nr{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px 0 9px;border-radius:99px;background:color-mix(in srgb,var(--join) 20%,transparent);color:color-mix(in srgb,var(--join) 62%,var(--tx));font:700 12.5px var(--uif)}
 .adx-nr > .ico{width:15px;height:15px}
@@ -4055,14 +4056,12 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-f{min-height:77px}
 /* camada dos efeitos: fica no body, sempre por cima, e nunca recebe toque */
 .adx-ov{position:fixed;inset:0;z-index:93;pointer-events:none;overflow:hidden}
-.adx-pip,.adx-loss,.adx-coin,.adx-shard,.adx-bit,.adx-wave,.adx-sp{position:absolute;left:0;top:0}
+.adx-pip,.adx-loss,.adx-coin,.adx-shard,.adx-bit{position:absolute;left:0;top:0}
 .adx-pip{padding:.2em .45em;border-radius:.6em;background:#3ddc84;color:#0c2a19;font-family:var(--uif);font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .adx-loss{font-family:var(--uif);font-weight:800;line-height:1;color:#ff5d6c;white-space:nowrap;-webkit-text-stroke:.12em var(--panel);paint-order:stroke fill}
 .adx-coin{border-radius:50%;background:linear-gradient(180deg,#ffe486,#ffc53d);box-shadow:inset 0 0 0 .22em #f2b42c,0 4px 10px -4px rgba(0,0,0,.6)}
 .adx-shard{border-radius:2px;background:#ff7a86}
 .adx-bit{border-radius:2px}
-.adx-wave{border-radius:16px;border:3px solid #3ddc84}.adx-wave.no{border-color:#ff5d6c}
-.adx-sp{width:7px;height:7px;border-radius:50%;background:#3ddc84}.adx-sp.no{background:#ff5d6c}
 .adx-fly{position:absolute;display:grid;place-items:center;border-radius:18px;border:1.5px solid #57e389;background:var(--panel2);color:var(--tx);font:800 34px/1.1 'Bricolage Grotesque',var(--uif)}
 .adx-fly.no{border-color:#ff6b6b;color:var(--tx3)}
 /* Telão: o verso da carta no tamanho do cartão ampliado */
@@ -4413,6 +4412,12 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-cn2{display:block}
 .im-vm{display:flex;align-items:center;font-size:17px;line-height:1.1}.im-vmt{flex:1;min-width:0}
 .im-hit{display:block;transform-origin:50% 50%}
+.im-wh .im-p,.im-wh .im-py{transition:none;will-change:transform}
+.im-nvt{display:block;white-space:nowrap}.im-nvs{margin-top:.3em}
+.im-nvd{display:inline-block;position:relative;width:.64em;height:1.15em;vertical-align:top;perspective:4em}
+.im-nva,.im-nvb{position:absolute;left:0;right:0;top:0;font-style:normal;color:#ffd08a;transition:transform .5s var(--im-spr),opacity .24s}
+.im-lt .im-nva,.im-lt .im-nvb{color:#b01c6c}
+.im-nvb{opacity:0;transform:translateY(.7em) rotateX(-80deg)}.im-on .im-nva{opacity:0;transform:translateY(-.7em) rotateX(80deg)}.im-on .im-nvb{opacity:1;transform:none}
 .im-fl{position:absolute;border-radius:50%;will-change:transform}
 .im-fl.im-chit{background:radial-gradient(closest-side,#ff5a5f,#a1122f 66%,#8a0f2a 88%,rgba(138,15,42,0))}.im-fl.im-cmis{background:radial-gradient(closest-side,#2fa99d,#0f4650 66%,#0d3c45 88%,rgba(13,60,69,0))}.im-fl.im-cvic{background:radial-gradient(closest-side,#a27bff,#4b2699 66%,#3f1f84 88%,rgba(63,31,132,0))}
 .im-bit{position:absolute;z-index:30;border-radius:2px;pointer-events:none}
