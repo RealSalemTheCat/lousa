@@ -1,7 +1,7 @@
 // Predefinições dos cinco jogos e cópia dos dados (Ajustes). Falha com:
 //  BARRA (falta na preparação, aparece para convidado ou sai da tela), SALVA, IGUAL (acabou de salvar ou aplicar e já aparece alterada),
 //  APLICA (regra não voltou), DESFAZ, NOME (repetido), APAGA, VOLTAR (gesto do celular), CORTA, COPIA (arquivo não volta igual), ERRADO (arquivo
-//  ruim entrou), GUARDA (dado que quebra a página não devolveu o de antes).   Uso: node tests/predefinicoes.js   (CEL=320x568; quadros tests/out/pd-*)
+//  ruim entrou), PRONTA (não aplica, deixa regra da anterior, mexe na aparência ou já nasce alterada), GUARDA (dado que quebra a página não devolveu o de antes).   Uso: node tests/predefinicoes.js   (CEL=320x568; quadros tests/out/pd-*)
 const fs = require('fs'), { launch, phone, room, done } = require('./lib');
 const F = [], ck = (c, m) => { if (!c) F.push(m); };
 const MUDA = {   // [mexe numa regra, lê o que foi mexido]
@@ -10,11 +10,12 @@ const MUDA = {   // [mexe numa regra, lê o que foi mexido]
   con: [`(act({t:'cfg', k:'rounds', v:4}), act({t:'cfg', k:'lay', v:'one'}), 1)`, `JSON.stringify([G.cfg.rounds, G.cfg.lay])`],
   rabisco: [`(G.cfg.src = 'bag', G.cfg.dt = 90, G.cfg.score = 'none', gPush(), 1)`, `JSON.stringify([G.cfg.src, G.cfg.dt, G.cfg.score])`],
   senha: [`(act({t:'ssCfg', k:'mode', v:'lr'}), act({t:'ssCfg', k:'cats', v:[1,3]}), act({t:'ssCfg', k:'lrTime', v:95}), 1)`, `JSON.stringify([G.cfg.mode, G.cfg.cats, G.cfg.lrTime])`],
+  impostor: [`(act({t:'cfg', k:'rounds', v:9}), act({t:'cfg', k:'dec', v:'fixed'}), act({t:'cfg', k:'cats', v:['animais', 'comidas']}), 1)`, `JSON.stringify([G.cfg.rounds, G.cfg.dec, G.cfg.cats])`],
 };
 (async () => {
   const b = await launch(), SCH = process.env.SCH || 'dark', H = await phone(b, { scheme: SCH }), W = ms => H.waitForTimeout(ms), ev = H.ev;
   const bar = () => ev(`(modeEl.querySelector('.pd-b') || {}).textContent || ''`), tap = s => H.click(s);
-  const corta = async onde => { const r = await H.evaluate(() => [...document.querySelectorAll('.pd-b *,.pd-l *,.pd-f *,.pd-dg *,.bk-sec *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || (e.matches('button,.pd-s') && e.scrollWidth > e.clientWidth + 1)); }).map(e => e.className || e.tagName)); ck(!r.length, `CORTA ${onde}: ${r}`); };
+  const corta = async onde => { const r = await H.evaluate(() => [...document.querySelectorAll('.pd-b *,.pd-l *,.pd-f *,.pd-dg *,.bk-sec *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || (e.matches('button,.pd-s,.pd-n,.pd-cf,.pd-cr') && e.scrollWidth > e.clientWidth + 1)); }).map(e => e.className || e.tagName)); ck(!r.length, `CORTA ${onde}: ${r}`); };
   const salva = async n => { await tap('.mode [data-pd="save"]'); await W(350); await H.fill('.pd-in', n); await corta('nome'); if (n === 'Sexta em família') await H.shot('pd-nome-' + SCH); await H.press('.pd-in', 'Enter'); await W(500); };
   await room(H, 4); await ev(`(botThink = () => {}, SIM.bots.forEach(b => { b.t.forEach(clearTimeout); b.t = []; }), 1)`);
   for (const m of Object.keys(MUDA)){
@@ -31,6 +32,19 @@ const MUDA = {   // [mexe numa regra, lê o que foi mexido]
     // as regras aplicadas são as da próxima partida, e a predefinição continua a mesma
     await ev(`(startMode('${m}'), 1)`); await W(500); ck(await ev(le) === c && /em uso/.test(await bar()), `APLICA ${m}: partida nova ${await ev(le)} ${await bar()}`);
   }
+  // prontas: aplicam, não nascem alteradas, não deixam regra da anterior nem mexem na aparência; valem na próxima partida
+  for (const m of ['stop', 'fluxo', 'con', 'rabisco', 'impostor']){
+    await ev(`(startMode('${m}'), 1)`); await W(400); const r = await ev(`(() => { const m = '${m}', out = [], k = x => pdKey(m, x), R = pdReady(m); (PD_VIS[m] || []).forEach((v, i) => { G.cfg[v] = {draw:'reel', roll:'deck', mfx:'fan'}[v]; });
+      const vis = () => (PD_VIS[m] || []).map(v => G.cfg[v]).join(); const v0 = vis();
+      for (const a of R) for (const b of R){ if (a === b) continue; pdUse(a.id); pdUse(b.id); const c = pdCur(); if (!c || c.id !== b.id || pdDirty(c)) out.push(a.n + ' > ' + b.n); if (vis() !== v0) out.push('aparência em ' + b.n); }
+      return JSON.stringify([R.length, new Set(R.map(x => k(x.v))).size, out]); })()`), [n, u, o] = JSON.parse(r);
+    ck(n > 3 && n === u && !o.length, `PRONTA ${m}: ${r}`); await W(500);
+    await tap('.mode [data-pd="open"]'); await W(600); await corta(m + ' prontas'); await H.shot(`pd-prontas-${m}-${SCH}`); await H.click('.pd-g [data-id="r:' + ({stop:'relam', fluxo:'corr', con:'rapid', rabisco:'app', impostor:'escuro'})[m] + '"]'); await W(700); await H.shot(`pd-pronta-${m}-${SCH}`);
+    await ev(`(startMode('${m}'), 1)`); await W(400); ck(/em uso/.test(await bar()), `PRONTA ${m}: partida nova ${await bar()}`); }
+  await ev(`(startMode('fluxo'), pdUse('r:corr'), 1)`); await W(300); const N = () => ev('gPlayers().length'), n4 = await N(), p4 = await ev('G.cfg.pool'); await ev(`(simAddBot(), simAddBot(), simAddBot(), 1)`); await W(600); ck(/em uso/.test(await bar()), 'PRONTA fluxo: entrou gente ' + await bar());
+  await ev(`(act({t:'start'}), 1)`); await W(400); ck(p4 === n4 * 4 && await ev('G.cfg.pool') === await N() * 4 && await N() === n4 + 3, `PRONTA fluxo: cardume ${p4} e ${await ev('G.cfg.pool')}`);
+  await ev(`(startMode('senha'), 1)`); await W(900); const sr = await ev(`(() => { const out = []; for (const md of ['nt', 'lr']){ act({t:'ssCfg', k:'mode', v:md}); const P = ssPresets(md).filter(p => p[0] !== 'custom'), ref = {}, K = () => JSON.stringify(Object.keys(SS_DEF).filter(k => !SS_KEEP.includes(k)).map(k => G.cfg[k])); if (P.length % 2 === 0) out.push('grade ímpar ' + md);
+      for (const p of P){ act({t:'ssCfg', preset:p[0]}); ref[p[0]] = K(); } for (const a of P) for (const b of P){ act({t:'ssCfg', k:'lrHide', v:true}); act({t:'ssCfg', k:'bagOld', v:33}); act({t:'ssCfg', preset:a[0]}); act({t:'ssCfg', preset:b[0]}); if (K() !== ref[b[0]] || G.cfg.preset !== b[0]) out.push(a[1] + ' > ' + b[1]); } P.forEach(p => { if (!ssI(p[2]).includes('<path') && !ssI(p[2]).includes('<circle')) out.push('ícone ' + p[1]); if (!(p[5].src || []).includes('bag') && !ssBankFit(Object.assign({}, SS_DEF, p[5])).length) out.push('sem senha ' + p[1]); }); } return out.join(); })()`); ck(!sr, 'PRONTA senha: ' + sr); await W(500); await H.shot('pd-prontas-senha-lr-' + SCH); await ev(`(act({t:'ssCfg', k:'mode', v:'nt'}), 1)`); await W(400); await H.shot('pd-prontas-senha-' + SCH);
   // lista: opções, renomear, apagar e desfazer, voltar do celular; doze salvas com nome comprido
   await ev(`(pdList('senha').push(...Array.from({length:10}, (_, i) => ({id:'x' + i, n:'Predefinição comprida ' + (i + 1), v: pdSnap()}))), gPush(), 1)`);
   await tap('.mode [data-pd="open"]'); await W(500); await H.click('.pd-it >> nth=3 >> [data-pd="menu"]'); await W(500); await corta('opções'); await H.shot(`pd-opcoes-${SCH}`);

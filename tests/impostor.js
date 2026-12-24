@@ -1,0 +1,84 @@
+// Impostor: segredo dos papéis, quedas, quem entra e sai, pontos, partida inteira e posição de tudo na tela.
+// Uso: node tests/impostor.js [segredo|queda|entra|sai|pontos|partida|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
+// Falha com: VAZOU (a palavra ou o impostor chegou a quem não podia), PAPEL, VOLTA (recarregou e não recebeu a carta), ENTRA, PASSA (a vez não andou),
+// SORTEIA (o impostor saiu e nada mudou), PONTOS, FIM, FORA (alguém saiu do palco), COBRE (rosto ou nome por cima de outro), ERRO.
+const { pair, launch, phone, wait, OUT } = require('./netlib');
+const WHICH = process.argv[2] || 'all', bad = [], no = (k, x = '') => { bad.push(`${k} ${x}`); console.log('  falhou:', k, x); };
+const till = async (P, x, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms){ if (await P.ev(`!!(${x})`)) return true; await wait(80); } return false; };
+const start = async H => { await H.ev(`(startMode('impostor'), 1)`); await wait(300); await H.ev(`(act({t:'start'}), 1)`); if (!await till(H, `G.phase === 'card'`)) no('FIM', 'não chegou às cartas'); };
+const CASE = {
+  async segredo(b){
+    const P = await pair(b, {bots: 3}), {H, Gp} = P, logs = []; await Gp.ev(`(window.__in = [], window.__gm = 1, 1)`);
+    await H.ev(`(window.__out = [], (() => { const pe = NET.peers.get('gw'), s = pe.send; Object.defineProperty(pe, 'send', {configurable:true, get: () => o => { window.__out.push(JSON.stringify(o)); return s(o); }, set(){}}); })(), NET.peers.set('tvp', {open:true, st:'idle', card:{id:'tvX', name:'Telão'}, tv:true, close(){}, send(o){ (window.__tv = window.__tv || []).push(JSON.stringify(o)); }}), 1)`);
+    await start(H);
+    for (let r = 0; r < 4; r++){
+      await wait(500); const D = await H.ev(`JSON.stringify({w: IMD.w, i: IMD.imps, me: NET.peers.get('gw').card.id})`).then(JSON.parse), R = await Gp.ev(`JSON.stringify(imMine())`).then(JSON.parse), im = D.i.includes(D.me);
+      if (!R || !!R.i !== im || (im ? R.w : R.w !== D.w)) no('PAPEL', JSON.stringify({D, R})); if (R && im && R.m.length) no('VAZOU', 'impostores que não deviam se conhecer');
+      const q = await H.ev(`(() => { const o = window.__out.splice(0), t = (window.__tv || []).splice(0); return JSON.stringify([o, t]); })()`).then(JSON.parse), W = JSON.stringify(D.w).slice(1, -1);
+      const v = q[1].filter(m => m.includes('"imr"') || m.includes(W) || /"imps":\[/.test(m)), g = q[0].filter(m => m.includes('"imr"') ? im && m.includes(W) : m.includes(W) || /"imps":\["/.test(m)); if (v.length || g.length) no('VAZOU', (v[0] || g[0]).slice(0, 160));
+      logs.push(im ? 'impostor' : 'inocente'); await H.ev(`(imDeal(1), 1)`);
+    }
+    // votando: ninguém recebe quem votou em quem antes da apuração
+    await H.ev(`(window.__out.splice(0), act({t:'goclue'}), act({t:'govote'}), 1)`); await wait(300); await H.ev(`(act({t:'vote', v: G.pl.find(x => x !== myId()), d: G.spin, r: G.ri}), 1)`); await wait(300);
+    if (await Gp.ev(`G.phase !== 'vote' || !!G.rv || !!G.imps || 'votes' in G`)) no('VAZOU', 'votos na votação'); console.log('segredo ok até aqui', logs.join(', ')); return [H, Gp];
+  },
+  async queda(b){
+    const P = await pair(b, {bots: 3}), {H, Gp} = P; await start(H); await till(Gp, `!!imMine()`);
+    await Gp.reload(); await wait(1200); await P.wire(); if (!await till(Gp, `G && G.phase === 'card' && imMine() && IMS`, 9000)) no('VOLTA', 'convidado recarregou nas cartas');
+    // o anfitrião recarrega: o sorteio volta do aparelho dele
+    const w = await H.ev(`(() => { const w = IMD.w; IMD = null; IMR = null; imTell(); return IMD && IMD.w === w && !!imMine(); })()`); if (!w) no('VOLTA', 'anfitrião sem o sorteio');
+    await H.ev(`(act({t:'goclue'}), act({t:'govote'}), 1)`); await wait(900); P.cut(); await H.ev(`(act({t:'vote', v: G.pl.find(x => x !== myId()), d: G.spin, r: G.ri}), 1)`); await wait(200);
+    await Gp.evaluate(() => { document.querySelector('.im-f[tabindex="0"]').click(); document.querySelector('[data-im="vote"]').click(); }); await wait(1000); P.up(); if (!await till(H, `G.voted.includes(NET.peers.get('gw').card.id) || G.phase === 'reveal'`, 9000)) no('VOLTA', 'voto dado sem sinal se perdeu');
+    console.log('queda ok até aqui'); return [H, Gp];
+  },
+  async entra(b){
+    const P = await pair(b, {bots: 3}), {H, Gp} = P; P.cut(); await H.ev(`(botThink = () => {}, NET.peers.get('gw').open = false, NET.peers.delete('gw'), pushRoster(), 1)`); await start(H); P.up(); await wait(400); await P.wire(); await till(Gp, `G && G.phase === 'card'`); await wait(900);
+    const T = await Gp.evaluate(() => [document.querySelector('.im-t1') && document.querySelector('.im-t1').textContent, document.body.innerText.includes('Você entra na próxima'), !!document.querySelector('.im-ft [data-im="seen"]')]); if (!T[1] || T[2] || await Gp.ev(`!!imMine()`)) no('ENTRA', T.join());
+    await H.ev(`(act({t:'goclue'}), act({t:'govote'}), act({t:'close'}), 1)`); await till(H, `G.phase !== 'reveal'`, 30000); await H.ev(`(G.phase === 'last' && imMark(false), 1)`); await wait(300); await H.ev(`(G.phase === 'last' && act({t:'next'}), 1)`); await wait(300); await H.ev(`(act({t:'next'}), 1)`);
+    if (!await till(H, `G.round === 2 && G.pl.includes(NET.peers.get('gw').card.id)`, 5000) || !await till(Gp, `!!imMine()`, 5000)) no('ENTRA', 'não entrou na rodada seguinte'); console.log('entra ok até aqui'); return [H, Gp];
+  },
+  async sai(b){
+    const P = await pair(b, {bots: 4}), {H, Gp} = P; await H.ev(`(botThink = () => {}, 1)`); const off = `(() => { const p = NET.peers.get('gw'); p.open = false; pushRoster(); return 1; })()`; await start(H); const id = await H.ev(`NET.peers.get('gw').card.id`);
+    await H.ev(`(IMD.imps = [G.pl.find(x => x !== '${id}' && x !== myId())], G.order = ['${id}', ...G.order.filter(x => x !== '${id}')], act({t:'goclue'}), 1)`); await wait(200); P.cut(); await wait(100); await H.ev(off); if (!await till(H, `G.phase !== 'clue' || G.ci > 0`, 8000)) no('PASSA'); const s = await H.ev(`(IMD.imps = ['${id}'], G.spin)`); await H.ev(`(imCheck(), 1)`);
+    if (!await till(H, `G.spin > ${s}`, 30000) || await H.ev(`G.sw !== 2 || IMD.imps.includes('${id}')`)) no('SORTEIA'); console.log('sai ok até aqui'); return [H, Gp];
+  },
+  async pontos(b){
+    const H = await phone(b); await H.ev(`(simStart(4), 1)`); await wait(2600); await start(H);
+    const go = async (f, last, want) => { await H.ev(`(TM.run && stopTimer(), G.totals = {}, G.pl.forEach(x => { G.totals[x] = 0; }), Object.assign(G.cfg, {last:'${last}'}), IMD.imps = [G.order[0]], IMD.votes = {}, G.ri = 1, 1)`); const r = await H.ev(`(() => { const o = G.order; (${f})(IMD.votes, o); imTally(0); G.rp = '${last === 'ok' ? 'ok' : 'no'}'; imScore(); return G.order.map(x => G.totals[x]).join(); })()`); if (r !== want) no('PONTOS', `${last} ${r} em vez de ${want}`); await H.ev(`(imDeal(0), 1)`); await wait(150); };
+    await go(`(v, o) => { v[o[1]] = v[o[2]] = v[o[3]] = o[0]; v[o[4]] = o[1]; }`, 'voice', '0,2,2,2,1'); await go(`(v, o) => { v[o[1]] = v[o[2]] = v[o[3]] = o[0]; }`, 'ok', '2,1,1,1,0'); await go(`(v, o) => { v[o[1]] = o[0]; v[o[2]] = v[o[3]] = o[4]; }`, 'voice', '3,1,0,0,0'); await go(`(v, o) => {}`, 'voice', '3,0,0,0,0'); console.log('pontos ok até aqui'); return [H];
+  },
+  /* partida inteira só com toques e bots, até o pódio e a partida nova */
+  async partida(b){
+    const H = await phone(b); await H.ev(`(simStart(${+process.env.N || 4}), 1)`); await wait(2800); await H.ev(`(startMode('impostor'), 1)`); await wait(400); await H.ev(`(Object.assign(G.cfg, {rounds:1, dec:'fixed', maxr:1}), 1)`); const seen = new Set(), t0 = Date.now(); await H.evaluate(() => document.querySelector('.mode [data-im="start"]').click());
+    while (Date.now() - t0 < 100000){
+      const p = await H.ev(`G.phase`); seen.add(p); if (p === 'end') break;
+      await H.evaluate(() => { const q = s => document.querySelector(s); if (document.querySelector('.go-out')) return; for (const s of ['[data-im="seen"]', '.im-bt.im-pri[data-im="clue"]', '[data-im="next"]']){ const e = q(s); if (e){ e.click(); return; } } const v = q('[data-im="vote"]'); if (v){ if (v.disabled) q('.im-f[tabindex="0"]').click(); else v.click(); } });
+      if (await H.ev(`G.phase === 'last' && !G.rp && G.jd === myId()`)){ await wait(700); await H.evaluate(() => { const e = document.querySelector('[data-im="no"]'); if (e) e.click(); }); } await wait(350);
+    }
+    if (!seen.has('end') || !['intro', 'card', 'clue', 'vote', 'reveal', 'score'].every(x => seen.has(x))) no('FIM', [...seen].join() + ' parou em ' + await H.ev(`JSON.stringify([G.phase, G.ci, G.til, G.voted.length, G.rp])`));
+    await wait(1200); if (await H.evaluate(() => !!document.querySelector('.im'))) no('FIM', 'o palco ficou por cima do fim'); await H.evaluate(() => document.querySelector('[data-im="again"]').click()); await wait(500); if (await H.ev(`G.phase !== 'setup' || G.plog.length || !!IMD`)) no('FIM', 'partida nova não começou limpa'); console.log('partida ok até aqui', Math.round((Date.now() - t0) / 1000) + ' s'); return [H];
+  },
+  /* todas as cenas paradas: ninguém sai do palco, nenhum rosto ou nome por cima de outro */
+  async lugar(b){
+    const pages = [], jobs = []; for (const cel of (process.env.CELS || '320x568,412x839,844x390').split(',')) for (const n of (process.env.MESAS || '3,8,16').split(',')) jobs.push([cel, +n]);
+    const run = async () => { while (jobs.length){ const [cel, n] = jobs.shift(), [w, h] = cel.split('x').map(Number), H = await phone(b, {scheme: process.env.SCH || 'dark', ctx: {viewport:{width:w, height:h}}}); pages.push(H);
+      await H.ev(`(BOT_NAMES.splice(0, 6, 'Maria Fernanda S', 'Wellington Jún.', 'Constantinopla1', 'Ana', 'Guilherme Augus', 'Bartolomeu Neto'), S.g.dev = true, S.g.lab = {fx:'enc', p:${n}, n:3, ds:'card'}, save(), 1)`);
+      for (const s of ['imcard', 'imclue', 'imdec', 'imvote', 'imtie', 'imlast', 'imsum']){
+        await H.ev(`(labRun('${s}'), 1)`); await till(H, `!document.getElementById('labCv') && !labBusy`, 25000); await wait(1500); const r = await H.evaluate(MEDE); r.forEach(x => no(x[0], `${cel} ${n} ${s}: ${x[1]}`)); if (process.env.FOTOS || r.length) await H.screenshot({path: `${OUT}/imp-${cel}-${n}-${s}.png`}); }
+      console.log('lugar', cel, n); } }; await Promise.all([run(), run(), run()]); return pages;
+  }
+};
+const MEDE = `(() => {
+  const S = document.querySelector('.im'); if (!S) return [['FORA', 'sem palco']]; const B = S.getBoundingClientRect(), out = [], P = [];
+  const op = e => { let o = 1; for (let p = e; p && p !== S; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; };
+  const roll = !!S.querySelector('.im-cp').style.clipPath;
+  S.querySelectorAll('.im-p').forEach(p => { if (op(p) < .05) return; const f = p.querySelector('.im-f'), r = f.getBoundingClientRect(), n = p.querySelector('.im-n'), id = f.getAttribute('aria-label'); P.push([id, 'rosto', r]); if (op(n) > .05 && n.textContent){ const g = document.createRange(); g.selectNodeContents(n); P.push([id, 'nome', g.getBoundingClientRect()]); } });
+  const T = [...S.querySelectorAll('.im-ck2,.x')]; S.querySelectorAll('.im-db,.im-t1,.im-tx,.im-bl,.im-snn').forEach(e => { if (op(e) > .3 && e.textContent.trim() && !e.closest('.go-out')){ const g = document.createRange(); g.selectNodeContents(e); P.push([e.textContent.trim().slice(0, 14), 'texto', g.getBoundingClientRect()]); } });
+  for (const [a, k, r] of P) if (r.left < B.left - 1 || r.right > B.right + 1 || !roll && (r.top < B.top - 1 || r.bottom > B.bottom + 1)) out.push(['FORA', k + ' ' + a]);
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++){ const [a, k, r] = P[i], [b, q, s] = P[j]; if (a === b) continue; const x = Math.min(r.right, s.right) - Math.max(r.left, s.left), y = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top); const f = k === 'rosto' && q === 'rosto' ? .12 * Math.min(r.width, s.width) : 2.5; if (x > f && y > f + 1.5 && !(roll && (r.top < B.top + 60 || s.top < B.top + 60))) out.push(['COBRE', k + ' ' + a + ' x ' + q + ' ' + b + ' (' + Math.round(x) + ',' + Math.round(y) + ')']); }
+  return out.slice(0, 6);
+})()`;
+(async () => {
+  const b = await launch(), L = WHICH === 'all' ? Object.keys(CASE).filter(k => k !== 'lugar') : WHICH.split(','); const E = await Promise.all(L.map(k => CASE[k](b).catch(e => { no('ERRO', k + ' ' + e.message.slice(0, 300)); return []; })));
+  E.flat().forEach(p => [...new Set(p.errs)].forEach(e => no('ERRO', e))); await b.close(); console.log(bad.length ? 'FALHOU: ' + bad.length : 'impostor ok'); process.exit(bad.length ? 1 : 0);
+})();

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-scheme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo do impostor</title>
+<meta name="claude:search" content="Mockup interativo de um jogo de festa do tipo impostor, com palavra secreta, dicas e votação. Compara três visuais (máscara, holofote e dossiê), deixa percorrer uma partida no celular e no Telão e explica as regras, os pontos e as regras prontas.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--app:#f2f0eb;--panel:#fff;--panel2:#f5f3ef;--panel3:#e9e6e0;--line:rgba(28,22,12,.1);--line2:rgba(28,22,12,.18);--tx:#19181c;--tx2:#57534e;--tx3:#756f67;
+  --ok:#148a49;--no:#d63445;--acc-tx:#9a5a00;--accent:#ffad2a;--glass:rgba(255,255,255,.8);
+  --uif:'Schibsted Grotesk',system-ui,'Segoe UI',Roboto,sans-serif;--tt:'Bricolage Grotesque',var(--uif);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root[data-scheme=dark]{color-scheme:dark;--app:#111114;--panel:#1c1c20;--panel2:#25252a;--panel3:#323238;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--tx:#f3f1ec;--tx2:#b9b4ab;--tx3:#918d85;
+  --ok:#57e389;--no:#ff7a7a;--acc-tx:#ffad2a;--glass:rgba(34,34,39,.8)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-padding-top:76px}
+body{background:var(--app);color:var(--tx);font:500 16px/1.5 var(--uif);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
+svg{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 16px 80px}
+h1{font:800 clamp(30px,6vw,44px)/1.05 var(--tt)}
+h2{font:800 clamp(24px,4.5vw,32px)/1.1 var(--tt);margin-top:60px}
+h3{font:800 19px/1.2 var(--uif)}
+.lead{color:var(--tx2);max-width:68ch;margin-top:10px}
+.ctl{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin-top:18px;background:var(--app);border-bottom:1px solid var(--line)}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--panel3)}
+.seg button{min-height:40px;padding:0 12px;border-radius:9px;font:700 14px var(--uif);color:var(--tx2)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,328px),1fr));gap:36px 26px;margin-top:20px;justify-items:center}
+.opt{width:100%;max-width:372px;display:flex;flex-direction:column;gap:10px}
+.opt p{color:var(--tx2);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.again{min-height:46px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);font:700 15px var(--uif)}
+.again:active{transform:scale(.97)}
+/* cores de cada visual */
+[data-st=m]{--g1:#ff4fa8;--g2:#ffc9a3;--gt:#ff7dbf;--stage:radial-gradient(110% 80% at 50% 0,#5b1546,#270a24 75%)}
+[data-st=h]{--g1:#ffe45c;--g2:#fff6c9;--gt:#ffe45c;--stage:#0a0a0c}
+[data-st=d]{--g1:#e2503f;--g2:#ecd3a0;--gt:#f1a08f;--stage:radial-gradient(120% 90% at 50% 20%,#a8794a,#74492a)}
+:root:not([data-scheme=dark]) [data-st=m]{--gt:#b81670}:root:not([data-scheme=dark]) [data-st=h]{--gt:#7d6700}:root:not([data-scheme=dark]) [data-st=d]{--gt:#b22f20}
+/* celular */
+.ph{position:relative;width:100%;height:660px;border-radius:30px;background:var(--app);border:1px solid var(--line2);box-shadow:0 22px 50px -26px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.hd{flex:none;padding:16px 16px 10px}
+.hd b{display:block;font:800 22px/1.15 var(--uif)}
+.hd small{display:block;font:700 13px/1.3 var(--uif);color:var(--tx3);margin-top:2px}
+.bd{position:relative;flex:1;min-height:0;padding:0 14px 12px;display:flex;flex-direction:column;gap:12px}
+.ft{flex:none;height:74px;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:1px solid var(--line);background:var(--glass)}
+.ft .w{flex:1;text-align:center;color:var(--tx2);font:600 14px/1.3 var(--uif)}
+.nb{flex:1;height:46px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font:700 15px var(--uif)}
+.nb.pri{color:#141414;border:0;background:linear-gradient(135deg,#ffc56a,var(--accent) 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.14)}
+.nb:active{transform:scale(.97)}
+.nb:disabled{opacity:.45}
+/* rosto de cada pessoa: um por visual */
+.fc{--z:40px;--ex:0;--ey:0;position:relative;flex:none;width:var(--z);height:var(--z);display:block}
+.fc-a{position:absolute;inset:0;border-radius:50%;background:var(--c);color:#17130c;display:grid;place-items:center}
+.fc-i{width:58%;height:58%}
+.fc-m{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fc-p{transform:translate(calc(var(--ex)*4.5px),calc(var(--ey)*3.5px));transition:transform .35s cubic-bezier(.3,.9,.3,1)}
+.fc-e{transform-box:fill-box;transform-origin:center;animation:blk 5.2s infinite var(--bd,0s)}
+@keyframes blk{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+[data-st=m] .fc-i{width:38%;height:38%;margin-top:40%}
+[data-st=h] .fc-a{filter:brightness(.34) saturate(.6);box-shadow:inset 0 calc(var(--z)*.04) 0 rgba(255,255,255,.5);transition:filter .3s,box-shadow .3s}
+[data-st=h] .lit .fc-a{filter:none;box-shadow:0 0 calc(var(--z)*.5) rgba(255,236,150,.55)}
+[data-st=d] .fc{transform:rotate(var(--rt,0deg))}
+[data-st=d] .fc-a{border-radius:calc(var(--z)*.06);border:calc(var(--z)*.07) solid #fbf7ec;border-bottom-width:calc(var(--z)*.18);box-shadow:0 calc(var(--z)*.05) calc(var(--z)*.14) rgba(40,20,0,.4)}
+.fc-n{position:absolute;left:50%;top:-4%;width:16%;height:16%;margin-left:-8%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d90,#c22a1b 60%);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+/* palco */
+.sg{position:relative;flex:1;min-height:0;border-radius:22px;background:var(--stage);overflow:hidden;color:#fff;container-type:size}
+.sg.no{border-radius:0;background:none}
+/* carta secreta */
+.sc{position:absolute;inset:12% 10% 20%;border-radius:22px;cursor:pointer;touch-action:none;color:#fff;display:block;width:80%}
+.sc-hint{position:absolute;left:0;right:0;bottom:6.5%;text-align:center;font:700 14px/1.3 var(--uif);color:rgba(255,255,255,.85)}
+.sc-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}
+.sc-c{font:700 15px/1.2 var(--uif);opacity:.8}
+.sc-w{font:800 34px/1.05 var(--tt)}
+.sc-s{font:600 14px/1.35 var(--uif);opacity:.8;max-width:24ch}
+[data-st=m] .sc{background:linear-gradient(170deg,#fff3e6,#ffd9c2);color:#3b0d2c;box-shadow:0 20px 40px -18px #000}
+[data-st=m] .sc-t{opacity:0;transform:translateY(16px);transition:opacity .16s,transform .3s var(--spring)}
+[data-st=m] .on .sc-t{opacity:1;transform:none}
+.sc-k{position:absolute;left:6%;right:6%;top:50%;margin-top:-23%;transition:transform .42s var(--spring);transform-origin:80% 20%}
+[data-st=m] .on .sc-k{transform:translateY(-128%) rotate(-9deg) scale(.58)}
+[data-st=h] .sc{background:#141418;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);overflow:hidden;--mx:50%;--my:50%}
+.sc-l{position:absolute;inset:0;background:radial-gradient(circle at var(--mx) var(--my),#fff8d2 0,#ffe98a 34%,#d9bd45 60%,#6b5c1f 82%,#141418 100%);clip-path:circle(0 at var(--mx) var(--my));color:#1b1705;transition:clip-path .28s cubic-bezier(.2,.9,.3,1)}
+[data-st=h] .on .sc-l{clip-path:circle(46% at var(--mx) var(--my))}
+.sc-f{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.28)}.sc-f svg{width:84px;height:84px}
+[data-st=h] .on .sc-f{opacity:0}
+.sc-e{position:absolute;inset:24% 0 0;border-radius:10px;background:#d9b375;box-shadow:0 18px 34px -14px rgba(0,0,0,.6)}
+.sc-e::after{content:'';position:absolute;inset:0;border-radius:10px;background:linear-gradient(100deg,#e8c98f 50%,#e0be80 50%);clip-path:polygon(0 0,50% 50%,100% 0,100% 100%,0 100%);z-index:3}
+.sc-v{position:absolute;left:0;right:0;top:0;height:66%;background:#cfa767;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .26s ease-in-out;z-index:4}
+[data-st=d] .on .sc-v{transform:scaleY(-.7);z-index:0}
+.sc-r{position:absolute;left:5%;right:5%;top:6%;height:76%;background:#fbf7ec;color:#2a1c10;border-radius:6px;z-index:2;transition:transform .38s var(--spring) .08s;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.sc-r .sc-t{justify-content:flex-start;padding-top:20px;gap:8px}.sc-r .sc-w{font-size:29px}
+[data-st=d] .on .sc-r{transform:translateY(-62%)}
+.sc-x{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#c2321f;color:#ffe9d6;display:grid;place-items:center;font:800 24px var(--tt);transition:opacity .15s;z-index:5;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+[data-st=d] .on .sc-x{opacity:0}
+/* roda da mesa */
+.rg{position:absolute;inset:0;container-type:size}
+.rg-s{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .3s}
+.rg-s .fc{--z:calc(var(--k)*1cqmin);transform-origin:50% 100%;transition:transform .4s var(--spring)}
+.rg-n{font:700 clamp(11px,3.6cqmin,28px)/1.1 var(--uif);color:#fff;white-space:nowrap;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.rg-s.done{opacity:.72}.rg-s.cur{opacity:1}
+[data-st=m] .cur .fc{transform:scale(1.2)}[data-st=h] .cur .fc{transform:scale(1.14)}[data-st=d] .cur .fc{transform:rotate(0) scale(1.2)}
+.rg-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:50%;text-align:center;display:flex;flex-direction:column;gap:1.6cqmin;align-items:center}
+.rg-c small{font:700 clamp(13px,4.4cqmin,34px)/1.25 var(--uif);color:rgba(255,255,255,.8)}
+.rg-c b{font:800 clamp(24px,10cqmin,84px)/1 var(--tt)}
+.rg-bm{position:absolute;left:50%;top:50%;width:70cqmax;height:46cqmin;transform-origin:0 50%;margin-top:-23cqmin;background:linear-gradient(90deg,transparent 12%,rgba(255,240,160,.3) 40%,rgba(255,240,160,.12));clip-path:polygon(0 48%,100% 0,100% 100%,0 52%);transition:transform .5s cubic-bezier(.3,.9,.3,1)}
+.rg-st{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* no Telão tudo acompanha a tela */
+.tv .rg-n{font-size:4.6cqmin}.tv .rg-c small{font-size:5cqmin}.tv .rg-c b{font-size:12cqmin}
+.tv .rv-t{font-size:12cqmin}.tv .rv-s,.tv .rv-q{font-size:5cqmin}.tv .rv-st{font-size:16cqmin}
+/* decisão, voto, chance, placar */
+.cat{display:flex;justify-content:space-between;gap:10px;font:700 14px var(--uif);color:var(--tx2)}
+.big{flex:1;border-radius:20px;border:1px solid var(--line2);background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 20px/1.1 var(--uif);padding:12px;transition:transform .2s var(--spring),border-color .2s}
+.big small{font:600 14px/1.3 var(--uif);color:var(--tx2)}
+.big.on{border:2px solid var(--g1);background:color-mix(in srgb,var(--g1) 14%,var(--panel2))}
+.fcs{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-height:30px}
+.fcs .fc{--z:30px}
+.vg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px}
+.vg button{border-radius:18px;border:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font:700 14px/1.1 var(--uif);position:relative;transition:transform .2s var(--spring)}
+.vg .fc{--z:var(--vz)}
+.vg button.on{border:2px solid var(--g1);background:color-mix(in srgb,var(--g1) 16%,var(--panel2));transform:scale(1.03)}
+.vg button:disabled{opacity:.42}
+.tl{display:flex;flex-direction:column;gap:6px}
+.tl-r{display:flex;align-items:center;gap:11px;padding:7px 12px;border-radius:15px;background:var(--panel2);border:1px solid var(--line)}
+.tl-r .fc{--z:34px}
+.tl-x{flex:1;font:800 16px/1.15 var(--uif)}.tl-x small{display:block;font:600 13px/1.25 var(--uif);color:var(--tx2)}
+.tl-p{font:800 17px var(--uif);color:var(--ok);white-space:nowrap}.tl-p.z{color:var(--tx3)}
+.inp{width:100%;height:56px;border-radius:16px;border:2px solid var(--g1);background:var(--panel);color:var(--tx);font:800 20px var(--uif);text-align:center}
+.tb{height:8px;border-radius:4px;background:var(--panel3);overflow:hidden}.tb i{display:block;height:100%;background:var(--g1);transform-origin:0 50%}
+/* preparação */
+.pre{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pre button{text-align:left;padding:9px 11px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font:800 15px/1.15 var(--uif)}
+.pre small{display:block;font:600 13px/1.25 var(--uif);color:var(--tx2);margin-top:3px}
+.pre button.on{border:2px solid var(--accent);padding:8px 10px}
+.scr{overflow-y:auto;scrollbar-width:none}
+.grp{flex:none;border-radius:18px;background:var(--panel2);border:1px solid var(--line);padding:2px 14px}
+.ln{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font:700 15px/1.2 var(--uif)}
+.ln+.ln{border-top:1px solid var(--line)}
+.ln small{display:block;font:600 13px/1.3 var(--uif);color:var(--tx2);margin-top:2px}
+.ln em{flex:none;font:800 15px var(--uif);color:var(--acc-tx);text-align:right;max-width:45%}
+/* revelação */
+.rv{position:absolute;inset:0;container-type:size}
+.rv-b{position:absolute;left:50%;top:42%;--z:44cqmin;margin:calc(var(--z)/-2) 0 0 calc(var(--z)/-2);width:var(--z);height:var(--z)}
+.rv-b .fc{--z:inherit}
+.rv-t{position:absolute;left:0;right:0;top:calc(42% + 28cqmin);text-align:center;font:800 clamp(28px,11cqmin,110px)/1 var(--tt);opacity:0}
+.rv-s{position:absolute;left:0;right:0;top:calc(42% + 42cqmin);text-align:center;font:700 clamp(14px,4.6cqmin,40px)/1.25 var(--uif);opacity:0;color:rgba(255,255,255,.88);padding:0 6%}
+.rv-q{position:absolute;left:0;right:0;top:4.5%;text-align:center;font:700 clamp(14px,4.8cqmin,40px)/1.25 var(--uif)}
+.rv-y{position:absolute;inset:0;border-radius:inherit;opacity:0}
+.rv-bit{position:absolute;left:50%;top:42%;width:2.4cqmin;height:3.4cqmin;border-radius:.5cqmin}
+.rv-l{position:absolute;left:4%;right:4%;top:42%;display:flex;justify-content:center;flex-wrap:wrap;gap:3cqmin;transform:translateY(-50%)}
+.rv-l .fc{--z:calc(var(--k)*1cqmin)}
+.rv-bm{position:absolute;left:50%;top:-6%;width:30cqmin;height:56%;margin-left:-15cqmin;background:linear-gradient(180deg,rgba(255,244,180,.75),rgba(255,240,160,.12));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0}
+.rv-st{position:absolute;left:50%;top:64%;padding:.1em .4em;border:.12em solid currentColor;border-radius:.2em;font:800 clamp(30px,14cqmin,130px)/1.05 var(--tt);white-space:nowrap;opacity:0;background:rgba(251,247,236,.9)}
+.rv-v{position:absolute;transform:translate(-50%,-50%)}.rv-v .fc{--z:14cqmin}
+/* telão */
+.tv{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;border:6px solid #050506;background:var(--stage);color:#fff;overflow:hidden;box-shadow:0 22px 50px -26px rgba(0,0,0,.7);container-type:size}
+.tv-h{position:absolute;left:0;right:0;top:0;height:14cqh;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 2.4cqw;font:700 2.2cqw/1.1 var(--uif);z-index:3}
+.tv-h b{font:800 3cqw/1 var(--tt)}.tv-h span:last-child{text-align:right}
+.tv-c{position:absolute;inset:14cqh 2cqw 3cqh}
+.tv-m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;text-align:center;font:700 2.7cqw/1.3 var(--uif)}
+.tv-m b{font:800 6cqw/1 var(--tt);display:block}.tv-m .dn{font-size:11cqw}
+.tv-g{display:grid;grid-template-columns:repeat(var(--tc),auto);justify-content:center;gap:2.4cqh 2.6cqw}
+.tv-g .fc{--z:calc(var(--tz)*1cqh)}
+.tv-i{display:flex;flex-direction:column;align-items:center;gap:1cqh;font:700 1.9cqw/1.1 var(--uif)}
+.tv-i.off{opacity:.4}
+/* partida */
+.steps{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.steps button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line2);font:700 14px var(--uif)}
+.steps button[aria-pressed=true]{background:var(--tx);color:var(--app)}
+.play{display:grid;grid-template-columns:minmax(0,372px) minmax(0,1fr);gap:28px;margin-top:14px;align-items:start}
+.side{display:flex;flex-direction:column;gap:16px}
+.cap{font-size:16px;color:var(--tx2);max-width:64ch}.cap b{display:block;color:var(--tx);font:800 19px/1.25 var(--uif);margin-bottom:4px}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}.play .ph{max-width:372px;margin:0 auto}}
+/* regras */
+.rul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 40px;margin-top:20px}
+.rul p,.rul li{color:var(--tx2);font-size:16px}.rul h3{margin-bottom:6px}.rul ul{padding-left:20px}.rul li+li{margin-top:4px}
+.rul strong{color:var(--tx)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:700;color:var(--tx3);font-size:14px}
+th,td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+.pd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 28px;margin-top:18px}
+.pd b{font:800 17px/1.2 var(--uif)}.pd p{color:var(--tx2);font-size:15px;margin-top:3px}
+@media(prefers-reduced-motion:reduce){.fc-e{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Jogo do impostor</h1>
+<p class="lead">Todos recebem a mesma palavra, menos o impostor, que só sabe a categoria. Cada um dá uma dica em voz alta e a mesa tenta descobrir quem está fingindo. Escolha o visual, percorra uma partida e confira as regras.</p>
+<div class="ctl" id="ctl">
+  <div class="seg" data-k="scheme"><button data-v="dark">Escuro</button><button data-v="light">Claro</button></div>
+  <div class="seg" data-k="n" aria-label="Pessoas na mesa"><button data-v="5">5 na mesa</button><button data-v="8">8</button><button data-v="14">14</button></div>
+  <div class="seg" data-k="role"><button data-v="t">Sou da mesa</button><button data-v="i">Sou o impostor</button></div>
+</div>
+<h2>Três visuais</h2>
+<p class="lead">Segure a carta para ver a palavra. Depois toque em "Revelar", que é o momento mais forte do jogo.</p>
+<div class="row" id="opts"></div>
+<h2>Uma partida, tela por tela</h2>
+<p class="lead">O mesmo jogo no visual que você escolher, no celular e no Telão. Nomes e votos são de exemplo.</p>
+<div class="seg" data-k="st" style="margin-top:16px;width:fit-content"><button data-v="m">Máscara</button><button data-v="h">Holofote</button><button data-v="d">Dossiê</button></div>
+<div class="steps" id="steps"></div>
+<div class="play"><div class="ph" id="fp"></div><div class="side"><div class="tv" id="tv"></div><p class="cap" id="cap"></p></div></div>
+
+<h2>Regras propostas</h2>
+<div class="rul">
+<div><h3>Quantas rodadas de dicas</h3><p>Uma só costuma ser pouco: quem fala cedo é vago por cautela, e o impostor também. A segunda obriga cada um a sustentar o que disse. O app sugere pelo tamanho da mesa, e o anfitrião muda.</p>
+<table><tr><th>Mesa</th><th>Rodadas de dicas</th><th>Impostores</th></tr><tr><td>3 a 5</td><td>até 3</td><td>1</td></tr><tr><td>6 a 8</td><td>até 2</td><td>1</td></tr><tr><td>9 a 12</td><td>até 2</td><td>2</td></tr><tr><td>13 ou mais</td><td>até 2</td><td>3</td></tr></table></div>
+<div><h3>Quem decide a hora de votar</h3><p><strong>A mesa decide, com limite.</strong> Depois de cada rodada de dicas todos escolhem no celular: "Mais uma rodada" ou "Votar agora". Mais da metade antecipa a votação. No limite de rodadas, ela vem sozinha. Assim ninguém acusa antes de todos falarem, e a partida não se arrasta.</p><p style="margin-top:8px">Quem preferir pode ligar <strong>Votação direta</strong>: número fixo de rodadas e voto logo depois.</p></div>
+<div><h3>Dicas</h3><ul><li>Em voz alta, uma por vez, numa ordem sorteada.</li><li>Uma palavra ou frase curta, sem dizer a palavra secreta nem repetir a dica de outro.</li><li>O impostor pode ser o primeiro, mas com menos chance: começar sem ouvir nada é a pior posição, e proibir de vez entregaria que o primeiro é inocente.</li></ul></div>
+<div><h3>Votação e empate</h3><ul><li>Secreta, no celular, todos ao mesmo tempo. Ninguém vota em si.</li><li>Com 2 ou 3 impostores, cada um marca 2 ou 3 suspeitos.</li><li>Empate: um segundo voto só entre os empatados. Se empatar de novo, o impostor escapa.</li></ul></div>
+<div><h3>Última chance</h3><p>O impostor pego tem 20 segundos para dizer a palavra secreta. Isso segura as dicas da mesa: se forem óbvias demais, ele acerta. Se a resposta for parecida, o anfitrião decide se vale.</p></div>
+<div><h3>Pontos</h3><table><tr><th>O que aconteceu</th><th>Quem ganha</th></tr><tr><td>Votou no impostor</td><td>+1 para quem votou certo, sempre</td></tr><tr><td>Pego e errou a palavra</td><td>+1 para todos os inocentes</td></tr><tr><td>Pego, mas acertou a palavra</td><td>+2 para o impostor</td></tr><tr><td>Escapou</td><td>+3 para o impostor</td></tr></table></div>
+</div>
+
+<h2>Regras prontas</h2>
+<div class="pd">
+<div><b>Clássico</b><p>O impostor sabe a categoria, a mesa decide a hora de votar e há última chance.</p></div>
+<div><b>Rapidinha</b><p>Uma rodada de dicas, votação direta e sem última chance.</p></div>
+<div><b>No escuro</b><p>O impostor não recebe nem a categoria. Uma rodada de dicas a mais.</p></div>
+<div><b>Palavra vizinha</b><p>O impostor recebe outra palavra, parecida, e não sabe que é ele. Precisa de uma lista nova de pares, feita à mão.</p></div>
+<div><b>Dica escrita</b><p>Todos digitam a dica e elas aparecem juntas. Boa para mesa barulhenta ou gente à distância.</p></div>
+<div><b>Dica desenhada</b><p>Cada um desenha a dica na lousa em 20 segundos e todos revelam juntos.</p></div>
+<div><b>Eliminação</b><p>Quem é votado sai, e a mesa segue até pegar o impostor ou sobrarem só dois.</p></div>
+<div><b>Personalizado</b><p>Tudo ajustável, com predefinições salvas como nos outros jogos.</p></div>
+</div>
+
+<h2>Outros ajustes</h2>
+<div class="rul">
+<div><ul><li><strong>O que o impostor sabe:</strong> nada, a categoria, a categoria e a primeira letra, ou uma palavra vizinha.</li><li><strong>Rodada surpresa</strong> (desligada): às vezes não há impostor nenhum, e a votação ganha a opção "Ninguém".</li><li><strong>Impostores se conhecem:</strong> com 2 ou mais, eles sabem ou não quem é o parceiro.</li><li><strong>Tempo:</strong> por dica (livre ou 15 s), conversa antes do voto (60 s) e última chance (20 s).</li></ul></div>
+<div><ul><li><strong>Palavras:</strong> do banco do Super Senha, só as fáceis e normais, sem expressões. São cerca de 7.600, com categorias à escolha e as banidas de fora.</li><li><strong>Palavras da mesa:</strong> dá para usar o saco preto. Quem escreveu a palavra sorteada não pode ser o impostor.</li><li><strong>Privacidade:</strong> a carta de todos tem a mesma cor e o mesmo formato, para o vizinho não perceber quem é o impostor. O Telão nunca mostra a palavra antes do fim.</li></ul></div>
+</div>
+</div>
+<script>
+{
+const IC={star:'<path fill="currentColor" stroke="none" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>',
+crown:'<path d="M3.5 8.5 7.5 12 12 5.5 16.5 12l4-3.5-1.8 10H5.3z"/><path d="M5.5 21h13"/>',
+bolt:'<path d="M13.5 2.5 4.5 14h7l-1 7.5 9-11.5h-7z"/>',
+heart:'<path d="M12 20.5s-7.5-4.6-9.2-9.4A4.9 4.9 0 0 1 12 7.4a4.9 4.9 0 0 1 9.2 3.7c-1.7 4.8-9.2 9.4-9.2 9.4z"/>',
+flame:'<path d="M12 21.5c3.9 0 6.8-2.8 6.8-6.7 0-3.2-2.2-5.6-3.7-7.6-.4 1.8-1.4 2.9-2.8 3.1.9-3-.9-5.9-3-7.8.1 3.9-4.1 6.2-4.1 11.9 0 4.1 2.9 7.1 6.8 7.1z"/>',
+moon:'<path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/>',
+rocket:'<path d="M12 2.5c3.2 2.2 5 5.8 5 10l-1.8 3.5H8.8L7 12.5c0-4.2 1.8-7.8 5-10z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M8.8 16 6 19.5l3.2-.4M15.2 16l2.8 3.5-3.2-.4M12 18.5v3"/>',
+cat:'<path d="M4.5 20.5V5l4.3 3.8h6.4L19.5 5v15.5z"/><path d="M9.2 13.5v.8M14.8 13.5v.8M10.8 17h2.4"/>',
+paw:'<circle cx="6.8" cy="10.2" r="1.8"/><circle cx="10.2" cy="6.4" r="1.8"/><circle cx="13.8" cy="6.4" r="1.8"/><circle cx="17.2" cy="10.2" r="1.8"/><path d="M12 11.5c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.5-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/>',
+music:'<path d="M9 18V5.5l11-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+gem:'<path d="M6.5 3.5h11l4 5.5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 20.5 16.5 9 15 3.5"/>',
+leaf:'<path d="M5 19.5C5 10.5 10.8 4 20 4c0 9.2-6.5 15.5-15 15.5z"/><path d="M5 19.5l8.5-8.5"/>',
+anchor:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 12H3a9 9 0 0 0 18 0h-2M8.5 10.5h7"/>',
+planet:'<circle cx="12" cy="12" r="5.5"/><path d="M6.6 10.4C3.2 11.6 1.8 13 2.3 14.2c.8 1.9 7 .9 12.6-1.8s9.2-6.2 8.4-8c-.5-1.1-2.6-1.2-5.6-.3"/>',
+fish:'<path d="M3 12c3.5-5 9.5-6.2 14 0-4.5 6.2-10.5 5-14 0z"/><path d="M17 12l4-3.5v7zM8 11v.01"/>'};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NM=['Ana','Bruno','Carla','Davi','Elisa','Fábio','Gabi','Hugo','Iara','João','Karen','Léo','Marina','Nando'],
+ CO=['#ff8fb1','#5aa9ff','#ffd24a','#3ddc84','#b993ff','#ff7a45','#3fd3c6','#e58cff','#9ccc65','#4fc3f7','#ffb38a','#ff5d6c','#d4b24c','#8c8cff'],
+ IK=Object.keys(IC),P=NM.map((n,i)=>({n,c:CO[i],i:IC[IK[i]],k:i}));
+const S={scheme:'dark',n:'8',role:'t',st:'m',step:0};
+const WORD='guarda-chuva',CAT='Objetos',IMP=1,TRY='capa de chuva';
+const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const svg=p=>`<svg class="fc-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const MK='M6 31C6 17 27 14 50 23C73 14 94 17 94 31C94 52 77 58 64 51C58 47.5 54 45 50 45C46 45 42 47.5 36 51C23 58 6 52 6 31Z';
+const maskG=(big)=>`<g class="mk"><path d="M8 27L-6 ${big?14:18}L-3 32L-10 40L9 37ZM92 27L106 ${big?14:18}L103 32L110 40L91 37Z" fill="#b01c6c"/><path d="${MK}" fill="#7c1150" stroke="#ffc46b" stroke-width="2.6"/><path d="M12 29C14 21 30 19 48 26" fill="none" stroke="#ff7dc0" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></g>`;
+const eyesG=(b='')=>`<g class="fc-e"><ellipse cx="31" cy="35" rx="10" ry="8.6" fill="#fff"/><ellipse cx="69" cy="35" rx="10" ry="8.6" fill="#fff"/><g class="fc-p"><circle cx="31" cy="35.5" r="5" fill="#1b0a16"/><circle cx="69" cy="35.5" r="5" fill="#1b0a16"/></g></g>${b}`;
+const face=(p,st,o='')=>`<span class="fc" style="--c:${p.c};--bd:${-(p.k*1.37%5.2).toFixed(2)}s;--rt:${[-5,3,-2,6,-4,2][p.k%6]}deg"><span class="fc-a">${svg(p.i)}</span>${st==='m'?`<svg class="fc-m" viewBox="0 0 100 100">${maskG()}${eyesG()}</svg>`:st==='d'?'<span class="fc-n"></span>':''}${o}</span>`;
+const bare=p=>`<span class="fc" style="--c:${p.c}"><span class="fc-a"></span>${GRIN}</span>`;
+const N=()=>+S.n,mesa=()=>P.slice(0,N());
+const tok=new WeakMap(),start=e=>{const t={};tok.set(e,t);return ()=>tok.get(e)===t&&e.isConnected};
+const wait=ms=>new Promise(r=>setTimeout(r,quiet?Math.min(ms,60):ms));
+const an=(e,f,d,o={})=>e.animate(f,{duration:quiet?1:d,fill:'forwards',...o,delay:quiet?0:(o.delay||0)});
+const hd=(t,s)=>`<div class="hd"><b>${t}</b><small>${s}</small></div>`,ft=h=>`<div class="ft">${h}</div>`,nb=(t,a,p,x='')=>`<button class="nb${p?' pri':''}" data-a="${a}" ${x}>${t}</button>`;
+
+/* carta secreta */
+const TORCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v4l-2.5 4v9a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-9L7 7z"/><path d="M7 7h10M12 13.5v2"/></svg>';
+function txt(){return S.role==='i'?`<span class="sc-t"><span class="sc-c">Categoria: ${CAT}</span><span class="sc-w">Você é o impostor</span><span class="sc-s">Finja que sabe a palavra.</span></span>`:`<span class="sc-t"><span class="sc-c">Categoria: ${CAT}</span><span class="sc-w">${WORD}</span><span class="sc-s">Dê uma dica sem entregar.</span></span>`}
+function secret(st){
+ const b=st==='m'?txt()+`<span class="sc-k"><svg viewBox="-12 8 124 52">${maskG(1)}${eyesG()}</svg></span>`:
+  st==='h'?`<span class="sc-f">${TORCH}</span><span class="sc-l">${txt()}</span>`:
+  `<span class="sc-e"><span class="sc-r">${txt()}</span><span class="sc-v"></span><span class="sc-x">?</span></span>`;
+ return `<button class="sc" aria-label="Segure para ver a sua carta">${b}</button><div class="sc-hint">Segure para ver. Solte para esconder.</div>`}
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('.sc');if(!s)return;mv(s,e);s.classList.add('on');s.dataset.seen=1;
+ const m=x=>mv(s,x),u=()=>{s.classList.remove('on');removeEventListener('pointermove',m);removeEventListener('pointerup',u);removeEventListener('pointercancel',u)};
+ addEventListener('pointermove',m);addEventListener('pointerup',u);addEventListener('pointercancel',u)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.sc'))e.preventDefault()});
+for(const [ev,on] of [['keydown',1],['keyup',0]])document.addEventListener(ev,e=>{const s=e.target.closest&&e.target.closest('.sc');if(s&&(e.key===' '||e.key==='Enter')){e.preventDefault();s.classList.toggle('on',!!on)}});
+function mv(s,e){const r=s.getBoundingClientRect();s.style.setProperty('--mx',(e.clientX-r.left)/r.width*100+'%');s.style.setProperty('--my',(e.clientY-r.top)/r.height*100-8+'%')}
+
+// lugares com a mesma distância ao longo da elipse (ângulos iguais amontoam nas pontas)
+function around(n,rx,ry,ar){const q=[[0,0]];let L=0,px=0,py=-ry;for(let i=1;i<=720;i++){const a=i/720*2*Math.PI,x=rx*ar*Math.sin(a),y=-ry*Math.cos(a);L+=Math.hypot(x-px,y-py);q.push([L,a]);px=x;py=y}
+ return Array.from({length:n},(_,i)=>{const a=q.find(e=>e[0]>=L*i/n)[1];return[50+rx*Math.sin(a),50-ry*Math.cos(a)]})}
+/* roda da mesa: mesma marcação no celular e no Telão */
+function ring(st,tv){const m=mesa(),n=m.length,k=tv?(n>10?14:n>6?17:21):(n>10?14.5:n>6?18:21),rx=tv?43:n>10?41:36,ry=tv?37:n>10?43:39;
+ const pos=around(n,rx,ry,tv?2.1:.68);
+ return `<div class="rg" data-n="${n}">${st==='h'?'<div class="rg-bm"></div>':''}${st==='d'?`<svg class="rg-st"></svg>`:''}${m.map((p,i)=>`<div class="rg-s" data-x="${pos[i][0]}" data-y="${pos[i][1]}" style="left:${pos[i][0]}%;top:${pos[i][1]}%;--k:${k}">${face(p,st)}${n<=10||tv?`<span class="rg-n">${p.n}</span>`:''}</div>`).join('')}<div class="rg-c"><small></small><b></b><small></small></div></div>`}
+function ringTo(root,i,rd,max){const g=$('.rg',root);if(!g)return;const s=$$('.rg-s',g),W=g.clientWidth,H=g.clientHeight,c=s[i];
+ s.forEach((e,j)=>{e.classList.toggle('cur',j===i);e.classList.toggle('lit',j===i);e.classList.toggle('done',j<i);
+  const dx=(c.dataset.x-e.dataset.x)*W,dy=(c.dataset.y-e.dataset.y)*H,l=Math.hypot(dx,dy)||1,f=$('.fc',e);f.style.setProperty('--ex',j===i?0:dx/l);f.style.setProperty('--ey',j===i?0:dy/l)});
+ const b=$('.rg-bm',g);if(b){let a=Math.atan2((c.dataset.y-50)*H,(c.dataset.x-50)*W)*180/Math.PI;if(g._a!=null)while(a<g._a-1)a+=360;g._a=a;b.style.transform=`rotate(${a}deg)`}
+ const t=$('.rg-st',g);if(t&&i>0){const o=s[i-1],l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('d',`M${o.dataset.x*W/100} ${o.dataset.y*H/100}L${c.dataset.x*W/100} ${c.dataset.y*H/100}`);l.setAttribute('stroke','#d8321f');l.setAttribute('stroke-width','2.5');l.setAttribute('pathLength','1');l.setAttribute('stroke-dasharray','1');t.append(l);an(l,[{strokeDashoffset:1},{strokeDashoffset:0}],380,{easing:'ease-out'})}
+ const x=$('.rg-c',g).children;x[0].textContent=`Rodada ${rd} de ${max}`;x[1].textContent=mesa()[i].n;x[2].textContent='dá a dica'}
+
+/* revelação */
+const GRIN=`<svg class="fc-m" viewBox="0 0 100 100"><path d="M18 25L42 33M82 25L58 33" stroke="#1b0a16" stroke-width="5" stroke-linecap="round"/><g class="fc-e"><ellipse cx="32" cy="42" rx="9" ry="7.5" fill="#fff"/><ellipse cx="68" cy="42" rx="9" ry="7.5" fill="#fff"/><circle cx="35" cy="43" r="4.6" fill="#1b0a16"/><circle cx="65" cy="43" r="4.6" fill="#1b0a16"/></g><path d="M24 60C36 68 64 68 76 60C74 80 62 87 50 87C38 87 26 80 24 60Z" fill="#1b0a16"/><path d="M28 64C40 70 60 70 72 64L70 70C58 75 42 75 30 70Z" fill="#fff"/></svg>`;
+const SAD=`<svg class="fc-m" viewBox="0 0 100 100"><path d="M20 32L38 25M80 32L62 25" stroke="#1b0a16" stroke-width="4.5" stroke-linecap="round"/><g class="fc-e"><ellipse cx="32" cy="43" rx="10" ry="10" fill="#fff"/><ellipse cx="68" cy="43" rx="10" ry="10" fill="#fff"/><circle cx="32" cy="46" r="5" fill="#1b0a16"/><circle cx="68" cy="46" r="5" fill="#1b0a16"/></g><ellipse cx="50" cy="73" rx="8" ry="9.5" fill="#1b0a16"/></svg>`;
+function reveal(sg,st,hit){
+ const ok=start(sg),m=mesa(),p=m[hit?IMP:3],n=m.length,votes=Math.ceil(n*.55);
+ const ttl=hit?'Era o impostor!':'Era inocente!',sub=hit?'Mas ainda tem a última chance.':'O impostor escapou desta.';
+ const end=`<div class="rv-t">${ttl}</div><div class="rv-s">${sub}</div>`,q=`<div class="rv-q">${p.n} recebeu ${votes} votos</div>`;
+ const y=`<div class="rv-y" style="background:${hit?'radial-gradient(circle at 50% 42%,#ff3d57,#6d0720 70%)':'radial-gradient(circle at 50% 42%,#2f8f86,#0b2f35 70%)'}"></div>`;
+ const show=()=>{an($('.rv-t',sg),[{opacity:0,transform:'translateY(40%) scale(.7)'},{opacity:1,transform:'none'}],480,{easing:'cubic-bezier(.34,1.56,.64,1)'});an($('.rv-s',sg),[{opacity:0},{opacity:1}],400,{delay:420,fill:'both'})};
+ const flash=()=>an($('.rv-y',sg),[{opacity:0},{opacity:1}],260);
+ const boom=()=>{if(quiet)return;const r=$('.rv',sg),z=Math.min(sg.clientWidth,sg.clientHeight);for(let i=0;i<26;i++){const b=document.createElement('i');b.className='rv-bit';b.style.background=['#ffc46b','#fff','var(--g1)','var(--g2)'][i%4];r.append(b);const a=i/26*6.283+Math.random()*.2,d=z*(.34+Math.random()*.3);an(b,[{transform:'none',opacity:1,easing:'cubic-bezier(.1,.8,.3,1)'},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${200+i*30}deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${Math.cos(a)*d*1.15}px,${Math.sin(a)*d+z*.45}px) rotate(${500+i*30}deg)`,opacity:0}],1500).onfinish=()=>b.remove()}};
+ if(st==='m'){
+  sg.innerHTML=`<div class="rv">${y}${q}<div class="rv-b">${face(p,'m')}</div>${end}</div>`;
+  const f=$('.fc',sg),ic=$('.fc-i',f),mk=$('.fc-m',f);
+  (async()=>{
+   an($('.rv-b',sg),[{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],520,{easing:'cubic-bezier(.34,1.56,.64,1)'});
+   await wait(800);for(const x of [-1,1,-1,0]){if(!ok())return;f.style.setProperty('--ex',x);await wait(x?300:260)}
+   if(!ok())return;mk.style.transformOrigin='92% 30%';
+   an(mk,[{transform:'none'},{transform:'rotate(-5deg)',offset:.2},{transform:'rotate(2deg)',offset:.4},{transform:'rotate(-24deg)',offset:.72,easing:'cubic-bezier(.3,1.6,.6,1)'},{transform:'rotate(-20deg)'}],1000);
+   await wait(1250);if(!ok())return;
+   f.insertAdjacentHTML('beforeend',hit?GRIN:SAD);const nw=f.lastElementChild;f.insertBefore(nw,mk);ic.style.opacity=0;$('.fc-e',mk).style.opacity=0;
+   const D=sg.clientHeight;an(mk,[{transform:'rotate(-20deg)',easing:'cubic-bezier(.5,0,.9,.5)'},{transform:`translate(-14%,${D}px) rotate(-150deg)`}],620);
+   await wait(140);if(!ok())return;flash();boom();an(f,[{transform:'none'},{transform:'scale(1.16)',offset:.35},{transform:'none'}],520);await wait(180);if(ok())show()})()
+ }else if(st==='h'){
+  const k=n>10?15:n>6?17:19;
+  sg.innerHTML=`<div class="rv">${y}${q}<div class="rv-l">${m.map(x=>`<span style="--k:${k}">${face(x,'h')}</span>`).join('')}</div><div class="rv-bm"></div><div class="rv-b" style="opacity:0"><span class="lit">${face(p,'h')}</span></div>${end}</div>`;
+  const L=$$('.rv-l>span',sg),bm=$('.rv-bm',sg),box=$('.rv',sg);
+  (async()=>{const seq=[];for(let i=0;i<Math.max(9,n);i++)seq.push(i*3%n);seq.push(p.k);let pa='none';
+   for(let i=0;i<seq.length;i++){if(!ok())return;const e=L[seq[i]],W=box.clientWidth,r=e.offsetLeft+$('.rv-l',sg).offsetLeft+e.offsetWidth/2,yy=e.offsetTop+$('.rv-l',sg).offsetTop-$('.rv-l',sg).offsetHeight/2+e.offsetHeight,top=-.06*box.clientHeight,dx=r-W/2,dy=yy-top,to=`rotate(${-Math.atan2(dx,dy)*180/Math.PI}deg) scaleY(${Math.hypot(dx,dy)/bm.offsetHeight*1.05})`;
+    const d=130+Math.pow(i/seq.length,3)*430;an(bm,[{transform:pa},{transform:to}],d*.8,{easing:'ease-in-out'});pa=to;await wait(d*.7);if(!ok())return;L.forEach(x=>x.classList.toggle('lit',x===e));await wait(d*.3)}
+   await wait(650);if(!ok())return;an(bm,[{opacity:1},{opacity:0}],120);L.forEach(x=>x.classList.remove('lit'));an($('.rv-l',sg),[{opacity:1},{opacity:0}],260);
+   await wait(620);if(!ok())return;$('.rv-b .fc-a',sg).insertAdjacentHTML('beforeend',hit?GRIN:SAD);$('.rv-b .fc-i',sg).style.opacity=0;
+   an($('.rv-b',sg),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.1)',offset:.5},{opacity:1,transform:'none'}],420);flash();show()})()
+ }else{
+  const W=sg.clientWidth,H=sg.clientHeight,vs=m.filter(x=>x!==p).slice(0,votes),pos=vs.map((v,i)=>{const a=Math.PI*(1.08+.84*(vs.length>1?i/(vs.length-1):.5));return[50+42*Math.cos(a),(W>H?56:50)+(W>H?33:30)*Math.sin(a)]}),z=Math.min(W,H);
+  sg.innerHTML=`<div class="rv">${q}<svg class="rg-st">${pos.map(c=>`<path d="M${c[0]*W/100} ${c[1]*H/100}L${W/2} ${H*.6-z*.2}" stroke="#d8321f" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`).join('')}</svg>${vs.map((v,i)=>`<div class="rv-v" style="left:${pos[i][0]}%;top:${pos[i][1]}%">${face(v,'d')}</div>`).join('')}<div class="rv-b" style="top:60%;--z:36cqmin">${face(p,'d')}</div><div class="rv-st" style="color:${hit?'#c2210f':'#17705f'}">${hit?'IMPOSTOR':'INOCENTE'}</div><div class="rv-s" style="top:auto;bottom:6%">${sub}</div></div>`;
+  (async()=>{const b=$('.rv-b',sg);an(b,[{transform:'translateY(-60%) rotate(-14deg)',opacity:0},{transform:'none',opacity:1}],420,{easing:'cubic-bezier(.34,1.56,.64,1)'});await wait(600);
+   for(const l of $$('path[stroke-width="3"]',sg)){if(!ok())return;an(l,[{strokeDashoffset:1},{strokeDashoffset:0}],220,{easing:'ease-out'});await wait(170)}
+   await wait(900);if(!ok())return;const s=$('.rv-st',sg);an(s,[{opacity:0,transform:'translate(-50%,-50%) rotate(-4deg) scale(3)',easing:'cubic-bezier(.6,0,.9,.4)'},{opacity:1,transform:'translate(-50%,-50%) rotate(-11deg) scale(.94)',offset:.6},{opacity:1,transform:'translate(-50%,-50%) rotate(-11deg)'}],340);
+   await wait(210);if(!ok())return;an($('.rv',sg),[0,-7,6,-4,2,0].map(x=>({transform:`translate(${x}px,${-x/2}px)`})),320);boom();an($('.rv-s',sg),[{opacity:0},{opacity:1}],400,{delay:350,fill:'both'})})()}
+}
+
+/* os três visuais */
+const OPT=[['m','A. A máscara cai','Todos jogam de máscara, igual para todos, e os olhos seguem quem está falando. No fim a máscara escorrega e cai. É o mais festivo e o que mais combina com os avatares do app. Minha recomendação.'],
+ ['h','B. Holofote','Sala escura e uma lanterna: a carta só aparece embaixo do dedo, o que também protege do vizinho. Na revelação a luz corre pela mesa até parar em alguém. Mais tenso, menos colorido.'],
+ ['d','C. Dossiê','Quadro de investigação, com fotos, barbante ligando os votos e um carimbo no fim. O mais narrativo, mas o carimbo lembra o do Conexões e do Rabisco.']];
+function opts(){$('#opts').innerHTML=OPT.map(([k,t,d])=>`<div class="opt" data-st="${k}"><h3>${t}</h3><p>${d}</p><div class="ph" style="height:560px">${hd('Sua carta','Rodada 1 de 5')}<div class="bd" style="padding-bottom:14px"><div class="sg">${secret(k)}</div></div></div><div class="two"><button class="again" data-o="card">Ver a carta</button><button class="again" data-o="hit">Revelar: impostor</button></div><button class="again" data-o="miss">Revelar: inocente</button></div>`).join('')}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.closest('.opt'),sg=$('.sg',o),st=o.dataset.st;
+ if(b.dataset.o==='card'){start(sg);sg.innerHTML=secret(st);$('.hd',o).innerHTML='<b>Sua carta</b><small>Rodada 1 de 5</small>';const s=$('.sc',sg);setTimeout(()=>s.classList.add('on'),350);setTimeout(()=>s.classList.remove('on'),2600)}
+ else{$('.hd',o).innerHTML='<b>Revelação</b><small>Rodada 1 de 5</small>';reveal(sg,st,b.dataset.o==='hit')}});
+
+/* partida */
+const maxR=()=>N()<=5?3:2,imps=()=>N()<=8?1:N()<=12?2:3;
+const STEPS=['Preparação','Carta secreta','Dicas','A mesa decide','Votação','Revelação','Última chance','Placar'];
+const CAPS=[
+ 'O anfitrião escolhe uma regra pronta ou ajusta. Cada opção tem uma linha dizendo o que faz, e o número de impostores e de rodadas acompanha o tamanho da mesa.',
+ 'Cada um vê a própria carta no próprio celular, só enquanto segura. A partida espera todos verem. O Telão mostra quem já viu, sem a palavra.',
+ 'As dicas são em voz alta. O app mostra de quem é a vez, e quem falou toca em "Já dei a dica". Os olhos de todos acompanham quem fala.',
+ 'Depois de cada rodada de dicas a mesa escolhe. Mais da metade antecipa a votação, e no limite de rodadas ela vem sozinha.',
+ 'Voto secreto e simultâneo, no celular. O Telão só mostra quem já votou.',
+ 'Celular e Telão revelam juntos, na mesma hora. Com mais de um impostor, os acusados caem um por vez. Toque em "Rever" para repetir.',
+ 'O impostor pego tenta acertar a palavra. Troque "Sou da mesa" por "Sou o impostor" no topo para ver os dois lados.',
+ 'Cada linha diz por que a pessoa pontuou. No fim da partida vem o pódio, igual ao dos outros jogos.'];
+let sel=null,dec=null,tm=[];
+const later=(f,ms)=>tm.push(setTimeout(f,ms));
+const me=()=>S.role==='i'?IMP:0;
+const tc=()=>N()<=6?N():Math.ceil(N()/2);
+const tvBase=(st,t,h,r='')=>`<div class="tv-h"><span>${S.step?'Rodada 1 de 5':''}</span><b>${t}</b><span>${r}</span></div><div class="tv-c">${h}</div>`;
+const tvG=(st,on)=>`<div class="tv-g" style="--tz:${N()>10?17:N()>6?21:26};--tc:${tc()}">${mesa().map((p,i)=>`<div class="tv-i lit${on(i)?'':' off'}">${face(p,st)}<span>${p.n}</span></div>`).join('')}</div>`;
+function flow(){
+ tm.forEach(clearTimeout);tm=[];const k=S.step,st=S.st,ph=$('#fp'),tv=$('#tv'),m=mesa(),n=m.length;ph.dataset.st=tv.dataset.st=st;start(ph);start(tv);
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===k}">${s}</button>`).join('');
+ $('#cap').innerHTML=`<b>${STEPS[k]}</b>${CAPS[k]}`;
+ const nx=nb('Continuar','next',1);
+ if(k===0){
+  ph.innerHTML=hd('Impostor',`${n} na mesa`)+`<div class="bd scr"><div class="pre">${[['Clássico','A mesa decide a hora de votar'],['Rapidinha','Uma rodada e votação direta'],['No escuro','Impostor sem a categoria'],['Palavra vizinha','O impostor não sabe que é'],['Dica escrita','Todas aparecem juntas'],['Dica desenhada','Na lousa, em 20 segundos'],['Eliminação','Um sai a cada votação'],['Personalizado','Do seu jeito']].map((x,i)=>`<button class="${i?'':'on'}" data-pre>${x[0]}<small>${x[1]}</small></button>`).join('')}</div>
+   <div class="grp"><div class="ln"><span>Impostores<small>Sugestão para ${n} pessoas</small></span><em>${imps()}</em></div><div class="ln"><span>Rodadas de dicas<small>Depois delas, a votação vem sozinha</small></span><em>até ${maxR()}</em></div><div class="ln"><span>O impostor sabe<small>Quanto menos, mais difícil para ele</small></span><em>A categoria</em></div><div class="ln"><span>Última chance<small>Pego, ele tenta dizer a palavra</small></span><em>20 s</em></div></div></div>`+ft(nb('Começar','next',1));
+  tv.innerHTML=tvBase(st,'Impostor',`<div class="tv-m">${tvG(st,()=>1)}<span>O anfitrião está escolhendo as regras</span></div>`)
+ }else if(k===1){
+  ph.innerHTML=hd('Sua carta','Não deixe ninguém ver')+`<div class="bd"><div class="sg">${secret(st)}</div></div>`+ft(nb('Já vi','next',1));
+  tv.innerHTML=tvBase(st,'Vejam a carta',`<div class="tv-m">${tvG(st,i=>i%3!==2)}<span>${m.filter((_,i)=>i%3!==2).length} de ${n} já viram</span></div>`,CAT)
+ }else if(k===2){
+  ph.innerHTML=hd('Dicas',`Categoria: ${CAT}`)+`<div class="bd"><div class="sg">${ring(st)}</div></div>`+ft(nb('Ver a carta','card')+nb('Já dei a dica','clue',1));
+  tv.innerHTML=tvBase(st,'Dicas',ring(st,1),CAT);S.i=0;ringTo(ph,0,1,maxR());ringTo(tv,0,1,maxR());
+  const go=()=>{if(S.step!==2)return;if(S.i<n-1){clue();later(go,1500)}};if(!quiet)later(go,1700)
+ }else if(k===3){
+  ph.innerHTML=hd('E agora?',`Fim da rodada 1 de ${maxR()}`)+`<div class="bd"><button class="big" data-d="0">Mais uma rodada<small>Quero ouvir de novo</small><span class="fcs"></span></button><button class="big" data-d="1">Votar agora<small>Já desconfio de alguém</small><span class="fcs"></span></button></div>`+ft('<span class="w">Mais da metade decide</span>');
+  tv.innerHTML=tvBase(st,'E agora?',`<div class="tv-m" style="flex-direction:row;gap:6cqw"><div><b class="d0 dn">0</b>Mais uma rodada</div><div><b class="d1 dn">0</b>Votar agora</div></div>`,CAT);
+  const c=[0,0];m.slice(1).forEach((p,i)=>later(()=>{const d=i%3===1?0:1;c[d]++;$$('.fcs',ph)[d].insertAdjacentHTML('beforeend',face(p,st));an($$('.fcs',ph)[d].lastElementChild,[{scale:0},{scale:1}],350,{easing:'cubic-bezier(.34,1.56,.64,1)'});$('.d'+d,tv).textContent=c[d];if(c[1]>n/2&&!ph._dn){ph._dn=1;$$('.big',ph)[1].classList.add('on');$('.ft',ph).innerHTML=nb('Ir para a votação','next',1)}},400+i*320));ph._dn=0
+ }else if(k===4){
+  const cols=n>8?3:2,vz=n>10?46:n>6?54:64;
+  ph.innerHTML=hd('Quem é o impostor?',imps()>1?`Marque ${imps()} pessoas`:'Seu voto é secreto')+`<div class="bd"><div class="vg" style="--cols:${cols};--vz:${vz}px">${m.map((p,i)=>`<button class="lit" data-v="${i}" ${i===me()?'disabled':''}>${face(p,st)}<span>${i===me()?'Você':p.n}</span></button>`).join('')}</div></div>`+ft(nb('Confirmar','next',1,'disabled'));
+  tv.innerHTML=tvBase(st,'Quem é o impostor?',`<div class="tv-m">${tvG(st,i=>i%2===0)}<span>${Math.ceil(n/2)} de ${n} já votaram</span></div>`,CAT)
+ }else if(k===5){
+  ph.innerHTML=hd('Revelação','Votação encerrada')+`<div class="bd"><div class="sg"></div></div>`+ft(nb('Rever','again')+nx);tv.innerHTML='<div class="tv-c" style="inset:0"><div class="sg no" style="position:absolute;inset:0"></div></div>';
+  reveal($('.sg',ph),st,true);reveal($('.sg',tv),st,true)
+ }else if(k===6){
+  ph.innerHTML=hd('Última chance',S.role==='i'?'Diga a palavra e salve seus pontos':`${P[IMP].n} tenta adivinhar`)+`<div class="bd" style="justify-content:center;gap:20px"><div class="fcs lit" style="--big:1"><span id="lc">${st==='m'?bare(P[IMP]):face(P[IMP],st)}</span></div>${S.role==='i'?`<input class="inp" id="gs" aria-label="Qual é a palavra?" placeholder="Qual é a palavra?" autocomplete="off">`:`<p style="text-align:center;font:800 24px/1.2 var(--tt)">A palavra era ${WORD}</p><p style="text-align:center;color:var(--tx2)">Não conte para ${P[IMP].n}.</p>`}<div class="tb"><i></i></div></div>`+ft(S.role==='i'?nb('Responder','next',1):`<span class="w">Categoria: ${CAT}</span>`+nx);
+  $('#lc .fc').style.setProperty('--z','120px');an($('.tb i',ph),[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],20000);
+  tv.innerHTML=tvBase(st,'Última chance',`<div class="tv-m lit"><span class="lc2">${st==='m'?bare(P[IMP]):face(P[IMP],st)}</span><b>${P[IMP].n}, qual era a palavra?</b><span>20 segundos</span></div>`,CAT);$('.lc2 .fc',tv).style.setProperty('--z','32cqh')
+ }else{
+  const r=m.map((p,i)=>{if(i===IMP)return[p,0,`Era o impostor. Disse "${TRY}"`];const v=i%3!==2;return[p,v?2:1,v?'Votou certo e a mesa venceu':'A mesa venceu']}).sort((a,b)=>b[1]-a[1]);
+  ph.innerHTML=hd('Placar',`A palavra era ${WORD}`)+`<div class="bd scr"><div class="tl">${r.map(x=>`<div class="tl-r lit">${face(x[0],st)}<span class="tl-x">${x[0].n}<small>${x[2]}</small></span><span class="tl-p${x[1]?'':' z'}">${x[1]?'+'+x[1]:'0'}</span></div>`).join('')}</div></div>`+ft(nb('Próxima rodada','restart',1));
+  tv.innerHTML=tvBase(st,`A palavra era ${WORD}`,`<div class="tv-m"><div class="tv-g" style="--tz:${n>10?16:n>6?19:25};--tc:${tc()}">${r.map(x=>`<div class="tv-i lit">${face(x[0],st)}<span>${x[0].n}</span><span>${x[1]?'+'+x[1]:'0'}</span></div>`).join('')}</div></div>`)
+ }}
+function clue(){const n=N();if(S.i>=n-1){S.step=3;flow();return}S.i++;for(const r of [$('#fp'),$('#tv')])ringTo(r,S.i,1,maxR())}
+$('#fp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a==='next'){S.step++;flow()}else if(a==='restart'){S.step=1;flow()}else if(a==='clue'){tm.forEach(clearTimeout);clue()}else if(a==='card'){S.step=1;flow()}
+ else if(a==='again'){reveal($('.sg',$('#fp')),S.st,true);reveal($('.sg',$('#tv')),S.st,true)}
+ else if('pre' in b.dataset)$$('[data-pre]').forEach(x=>x.classList.toggle('on',x===b));
+ else if(b.dataset.d){$$('.big').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(b.dataset.v){const L=$$('.vg .on'),q=imps();if(b.classList.contains('on'))b.classList.remove('on');else{if(L.length>=q)L[0].classList.remove('on');b.classList.add('on')}$('.ft button').disabled=0;$('#fp .ft button').disabled=$$('.vg .on').length<q}});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){S.step=+b.dataset.s;flow();$(`[data-s="${S.step}"]`).focus({preventScroll:true})}});
+function sync(){document.documentElement.dataset.scheme=S.scheme;$$('.seg').forEach(s=>$$('button',s).forEach(b=>b.setAttribute('aria-pressed',String(S[s.dataset.k])===b.dataset.v)))}
+document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.parentNode.dataset.k;S[k]=b.dataset.v;sync();if(k==='n'||k==='role')opts();if(k!=='scheme')flow()});
+sync();opts();flow();
+}
+</script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 // Palavra partida: percorre as telas de telas.js e acusa palavra que quebra no meio ("Banan/a") em vez de diminuir ou ir para a linha de baixo.
-// Uso: node tests/palavras-partidas.js [base stop fluxo con rabisco senha]   (CEL=360x740, padrão 320x640 e 360x740; TELAO=1 confere o Telão)
+// Uso: node tests/palavras-partidas.js [base stop fluxo con rabisco senha impostor]   (CEL=360x740, padrão 320x640 e 360x740; TELAO=1 confere o Telão)
 // Falha com PARTIDA: palavra, classe do texto e as telas. Só vale palavra com até MAX letras (padrão 14): uma sem espaços pode não caber em lugar nenhum.
 const { launch } = require('./lib');
 const { ROTEIRO, abrir } = require('./telas');
-const MAX = +process.env.MAX || 14, MODOS = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha'];
+const MAX = +process.env.MAX || 14, MODOS = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor'];
 const TAM = (process.env.CEL ? [process.env.CEL] : ['320x640', '360x740']).map(x => x.split('x').map(Number));
 const MEDE = `(() => { const R = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let t; (t = w.nextNode());){ const p = t.parentElement; if (!p || !t.data.trim() || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || p.isContentEditable || p.closest('#board,canvas,.mini')) continue;

@@ -66,6 +66,7 @@ async function sala(H, nome, how, shot){
 }
 (async () => {
   const b = await launch(), H = await phone(b); if (process.env.PANES) await H.ev(`(S.g.panes = '${process.env.PANES}', save(), applyTheme(), 1)`); const all = Object.keys(CLOSE);
+  await H.ev('PF.fail = 1');   // aqui valem as telas do fim simples; o resumo aberto pela final em 3D é do final.js
   await room(H, 10);   // mesa de 11: as listas rolam
   // Conexões: os quatro jeitos de fechar no placar; nos outros jogos, um de cada
   await H.ev(`labRun('end')`); await W(H, 800); await H.ev(`(G.phase = 'score', gPush(), 1)`); await W(H, 1500);

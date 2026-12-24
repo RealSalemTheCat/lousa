@@ -306,13 +306,14 @@ Pedido do dono (dez/2026): salvar predefinições para os jogos e não perder tu
 1. **Feito.** Mockup `mockups/predefinicoes.html`; o dono escolheu a **barra no topo**, com acabamento igual ao do resto do app.
 2. **Feito.** Barra na preparação dos cinco jogos e lista na folha do app: salvar, usar, atualizar, renomear, apagar e desfazer.
    Seção "Predefinições" do `CLAUDE.md`.
-3. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
+3. **Feito (v186).** Predefinições prontas em cada jogo (equilibradas e com foco), com as regras novas, em cartões coloridos à parte das salvas; regra pronta do Super Senha não deixa mais ajuste da anterior ligado. Falta o dono conferir no celular.
+4. **Feito.** Ajustes › Cópia dos dados: salvar, enviar (onde o navegador deixa) e recuperar um arquivo com tudo o que o app guarda.
    Recuperar pode ser desfeito, e um arquivo com problema não estraga o app.
-4. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
+5. **Feito.** Pedido ao navegador para não apagar os dados sozinho por falta de espaço. Não segura a limpeza feita pela pessoa ou por um app
    de limpeza: para isso só o arquivo.
-5. Conferir no aparelho do dono (Firefox no Android): o arquivo cai nos downloads, "Recuperar" abre os arquivos, "Proteger" pergunta e aceita,
+6. Conferir no aparelho do dono (Firefox no Android): o arquivo cai nos downloads, "Recuperar" abre os arquivos, "Proteger" pergunta e aceita,
    e se o botão "Enviar" aparece.
-6. Ideia, sem decisão: cópia automática na nuvem. Precisa de conta e de um serviço externo.
+7. Ideia, sem decisão: cópia automática na nuvem. Precisa de conta e de um serviço externo.
 
 ## 11. Conexões: aviso de palavra repetida (v175; falta o dono conferir no celular)
 
@@ -349,7 +350,19 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
    O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
 
-## 14. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
+## 14. Placar final e pódio com suspense (publicado na v187; falta o dono conferir no celular e na TV)
+
+Relato (dez/2026): o placar da última rodada já mostrava o total, então o pódio não revelava nada. O dono aprovou o mockup `mockups/placar-final-3d.html`.
+
+1. **Feito.** Na última rodada aparecem só os pontos dela, com o total lacrado em todo lugar: placar, etiqueta do nome, aba Placar, resumo do jogador, faixa e cenas do Telão. Correção continua valendo.
+2. **Feito.** Adedonha sem limite: chave "A próxima é a última" no placar da rodada, com aviso de tela cheia para a mesa.
+3. **Feito.** Final em 3D (`final.js`) nos cinco jogos, no celular e no Telão, com três níveis: completa, leve e sem 3D. O nível cai sozinho em aparelho lento; o Modo Desempenho do Telão usa a sem 3D.
+4. **Feito.** Destaques, classificação, resumo do jogador, "Corrigir", guardar senhas e os botões do fim continuam na tela nova. Sem o arquivo ou sem suporte, vale o fim simples de antes.
+5. **Feito.** Impostor ligado na final na v188: última rodada lacrada, pódio, destaques e botões.
+6. Falta conferir em aparelho real: fluidez no celular do dono e no Chromecast (aqui só simulados, inclusive com o Chromium 90).
+7. **Feito, publicado na v189.** Falta o dono conferir no celular. Limite opcional na Adedonha (regras, "Fim da partida"): sem limite (de fábrica), por rodadas, por pontos ou o que vier antes. O limite liga sozinho a última rodada; a chave do placar continua valendo por cima. Teste: `node tests/stop-limite.js`.
+
+## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
 Mockup aprovado: `mockups/tempo-telas.html`.
 
@@ -377,4 +390,34 @@ Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma bibliote
 2. **Feito.** Estante no app, com as artes animadas; encerrar o jogo por "Só a lousa" agora pede confirmação. `tests/vitrine.js` confere.
 3. **Feito.** Conexões virou **Junta 5**; os outros nomes ficam (decisão do dono, sabendo que "Segue o Fluxo" e "Super Senha" já são nomes de jogos à venda).
 4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
-5. Falta: capa do jogo do impostor, quando ele entrar no app.
+5. **Feito.** Capa do Impostor, junto com o jogo (v188).
+
+## 15. Jogo novo: Impostor (publicado na v188; falta o dono conferir no celular e na TV)
+
+Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que só sabe a categoria; dicas em voz alta e votação.
+
+1. **Feito.** Proposta em `mockups/impostor.html`: três visuais (máscara, holofote, dossiê), a partida tela por tela no celular e no Telão,
+   regras, pontos e regras prontas. Recomendado: máscara; a mesa decide a hora de votar, com limite de rodadas de dicas (até 3 com 3 a 5 pessoas, até 2 acima disso).
+2. **Escolhido (dez/2026):** visual "máscara de baile"; a mesa decide a hora de votar, com limite de rodadas. O nome fica "Impostor".
+   Sons: **Suspense** (o Baile saiu, era estridente). `mockups/impostor-baile.html` está na sexta rodada (lugares fixos para a mesa dos lados e o meio livre para anel, relógio e pedidos de troca; botões com relevo em “A mesa decide”; nenhuma sobreposição nas telas paradas, medido de 4 a 20 pessoas), depois das críticas do dono (nada de cortina, caixas que crescem, linhas de voto,
+   fita cortada nas pontas nem texto com contorno preto): nas dicas as luzes se apagam e só os olhos brilham, com o holofote em quem fala;
+   "E agora?" são duas luzes no escuro, com um losango para cada voto que falta; na revelação, os suspeitos ficam no escuro e cada voto entra
+   numa roda de fichas em volta deles; o contorno do tempo é uma faixa de losangos com broche numa ponta e máscara na outra, e o relógio fica no meio;
+   última chance em voz alta (ou digitada), com a cor do resultado saindo da carta e a palavra subindo letra por letra.
+   Controles do anfitrião: trocar a palavra, passar, voltar ou pular a vez, decidir pela mesa, mais 30 s, encerrar, votar de novo, mudar o veredito e
+   corrigir pontos. Pedido de troca de palavra é secreto (só a quantidade aparece) e a troca sorteia outro impostor. **Aprovado em 23/12/2026.**
+   O placar final é o pódio em 3D comum a todos os jogos (outra frente), não um próprio.
+3. **Feito.** No app, com tudo do mockup aprovado: preparação com descrições, carta secreta, dicas, "E agora?", votação, revelação, última chance
+   (falada, digitada ou sem), placar, controles do anfitrião, seis predefinições, Telão, bots, laboratório e testes (`node tests/impostor.js`).
+   O fim do relógio é o do app: as placas viram FIM, a fita de losangos cobre a tela e abre de volta. Guia: seção "Impostor" do `CLAUDE.md`.
+   Falta: o dono conferir no celular e na TV de verdade.
+4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+
+## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): textos com polimento e paralelismo, e o botão que mostra o que cada opção faz em todos os jogos.
+
+1. **Feito.** Lista de propostas revista com ele; descrições começam escondidas e uma escolha só vale para todos os jogos.
+2. **Feito.** Botão e descrições em todas as opções dos seis jogos, nomes e termos iguais em todos. `tests/descricoes.js` confere.
+3. **Feito.** Textos que informavam errado: tempo do Junta 5, memória de votos e respostas da Adedonha entre partidas, limite de categorias,
+   encomendas com regras por rodada e “Todos com todos” (cada dupla joga duas vezes).

@@ -1,6 +1,6 @@
 # Lousa — guia para sessões de desenvolvimento
 
-Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Junta 5 (no código e neste guia, Conexões), Rabisco Sem Fio e Super Senha, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
+Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Junta 5 (no código e neste guia, Conexões), Rabisco Sem Fio, Super Senha e Impostor, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
 
 **O que falta fazer** está em `docs/plano.md`, por frente e em ordem. Comece por lá; ao terminar um item, atualize o plano no mesmo commit.
 
@@ -12,6 +12,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 | `app.css` | todo o estilo (tokens de tema, componentes, cada jogo, telão) |
 | `app.js` | todo o app num IIFE só (~8.500 linhas): lousa, rede, jogos, telão, laboratório |
 | `sw.js` | service worker; `VERSION = 'lousa-vN'` |
+| `final.js` | a final em 3D das partidas (cena, torres, pódio, painel); carregado no meio da partida, com `vendor/three.min.js` |
 | `palavras.js` | banco de palavras do Super Senha (`docs/banco-de-palavras.md`) |
 | `vendor/` | bibliotecas de terceiros (não editar) |
 | `mockups/` | páginas soltas de proposta visual para o dono validar |
@@ -91,14 +92,30 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Ajustes da partida (v135)**: `ssStep(k)` anda de `SS_STEP[k]` (passos de 1, tempo de 5 s) e o número é um botão (`.ss-stn`, `data-ssn`) que abre `numBox` para digitar; o limite de cada ajuste fica em `SS_R` (o mesmo que `ssCfgOk` usa). `numBox({title, v, min, max, unit, onOk})` é genérico (reusa o cartão do `confirmBox`). Os outros jogos fazem o mesmo com a classe `.mstn`: `stepper` (Adedonha e Segue o Fluxo, tabela `MCFG`), `cxStep` (`CX_ST`, `data-cxn`) e `rsStepper` (`RS_ST`, `data-rs="num"`; páginas por caderno fica só no − / +, porque precisa ser par). Ajuste numérico novo: entra na tabela do modo e ganha o número digitável.
 - **Forma das cartas (v136, escolha do dono)**: carta sempre 1,75 : 1 e letreiro 2 : 1, o maior tamanho que cabe na `.ss-pile` (que é `container-type:size`), centrado; nada de largura/altura por contexto. Celular deitado: controle e quem assiste em duas colunas (carta à esquerda; botões ou "Já saíram" à direita). Mockup da decisão: `mockups/super-senha-proporcao.html` (lá a carta está em 1,6; o dono pediu 1,75).
 - **Carta e letreiro (v137, mockup `mockups/super-senha-letra.html`)**: janela própria nos ajustes (linha "Carta e letreiro" → Ajustar; só o anfitrião). Ajustes em `G.cfg`: `car`/`par` = forma em centésimos (1,40–2,60 e 1,60–2,80, de 0,05 em 0,05; o CSS lê `--ss-car`/`--ss-par`, postos no `:root` por `ssShape()`), `fit` = `std` (o tamanho de sempre, por `ssK`, com teto no que cabe) ou `fill` (o maior que cabe nas margens: 7% da altura na carta, 3% no letreiro) e `fmul` = ajuste fino (70–150% no padrão, 50–100% enchendo; `ssFmulR`). Esses ajustes (`SS_VIS`) não trocam a regra pronta para "personalizado". **`ssFitWd(b)`** mede a palavra (busca binária em px, nunca quebra no meio) e grava em `cqh` da face/placa; o palco chama sozinho (MutationObserver na `.ss-pile` + ResizeObserver), então carta ou placa nova não precisa de chamada. A prévia da janela desenha uma tela de tamanho real (839×412, 412×600, 1280×720) reduzida por `transform` (`ssLkScale`), para margens e lâmpadas ficarem iguais às do jogo. Classes da janela: `ss-lk*`.
-- **Regras prontas (v140)**: cada uma (`ssPresets`) diz as categorias (`cats`) e as dificuldades (`diff`), para dar sempre a mesma partida: `SS_CALL()` todas, `SS_CPOP()` cultura pop (Cinema e TV, Música, Esportes, Festas, Folclore), `SS_CKID()` sem Sentimentos e Cinema e TV. Carta na Testa: Clássico, Rapidinha, Cultura pop, Desafio (normais e difíceis, 75 s, 3 pulos), Saco preto, Três rodadas, Todos com todos; Rajada: Clássica, Maratona, Cultura pop, Para crianças, Lista da mesa. A grade é de 2 colunas: mantenha número par (com Personalizado).
+- **Regras prontas (v140)**: cada uma (`ssPresets`) diz as categorias (`cats`) e as dificuldades (`diff`), para dar sempre a mesma partida: `SS_CALL()` todas, `SS_CPOP()` cultura pop (Cinema e TV, Música, Esportes, Festas, Folclore), `SS_CKID()` sem Sentimentos e Cinema e TV. Carta na Testa: Clássico, Rapidinha, Cultura pop, Desafio (normais e difíceis, 75 s, 3 pulos), Saco preto, Três rodadas, Todos com todos, Boca do povo (só expressões), Juiz rival (adversário marca, em rodízio); Rajada: Clássica, Maratona, Cultura pop, Para crianças, Lista da mesa, Às cegas, Boca do povo. A grade é de 2 colunas: mantenha número par (com Personalizado).
 - **Sorteio equilibrado (v140)**: `ssSpread` embaralha espalhando as categorias (cada uma em proporção à raiz do tamanho; nunca amontoa); as cartas do saco preto entram em lugares sorteados. Categoria nova grande não engole as pequenas.
 - **Tipo de senha** (`cfg.tipo`, `SS_TIPO`): simples (uma palavra só, com ou sem hífen), compostas (nome com espaço) e expressões (ações com complemento, frases feitas e ditados), ligadas uma a uma na seção "Senhas"; quem filtra é `ssBankFit`. O tipo vem no 5º campo do `palavras.js`, decidido por `docs/banco/montar.py`. Ditado comprido (mais de 24 letras) ocupa três linhas na carta (`ssK`). Regra pronta usa sempre as categorias dela (`ssCatsFix`). Teste: `node tests/ss-banco.js`.
 - **Categorias do banco**: a escolha (`cfg.cats`) é por número, mas as regras salvas guardam também os nomes (`cids`); `ssCatsFix` refaz a escolha pelo nome quando `SS_CATS` muda: categoria nova entra ligada, categorias juntadas seguem `SS_CALIAS` (casa e ferramentas → objetos). Ao juntar ou renomear categoria, acrescente o par em `SS_CALIAS`. O "não repetir" guarda até 20.000 palavras (`ssUsed`).
 - **Tamanho**: as cartas usam container query (`container-type:size` no palco + `cqw/cqh`), então o mesmo HTML serve para celular em pé, deitado e TV. Elementos de tamanho fixo: nada muda de tamanho ao passar o dedo.
 - **Ainda não feito**: o formato "todas as duplas juntas" do revezamento; no placar, o que o mockup 6 tem e o app não: "Com equipes / Sem equipes", "Vezes anteriores" (abrir uma vez antiga e corrigir palavra por palavra) e "Correções desta partida".
-- **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
+- **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar no meio da partida), `ssseal` (última rodada, total lacrado), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
 - Testes: `node tests/smoke-senha.js [nt|plate|lr|tv]` (partida inteira com bots; quadros `tests/out/ss-*`, a vez fotografada com o celular deitado), `node tests/classes.js`, `node tests/tv.js ss` (quadros `tv-5*`/`tv-6*`).
+
+## Impostor (modo `impostor`, classes `im-`)
+
+Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decide quando votar, voto secreto e última chance. Visual escolhido pelo dono: máscara de baile (`mockups/impostor-baile.html`).
+
+- **Fases**: `setup → intro → card → clue → decide (→ clue…) → vote → reveal (→ vote, no empate) → last → score → … → end`. Roteador `imAct`; bots `imBotThink`; laboratório `imLab`.
+- **A palavra e os papéis nunca vão em `G`**: moram em `IMD` (só no anfitrião, salvo em `lousa.imd`); cada celular recebe só o seu papel (`{k:'imr'}` → `IMR`, sempre por `imMine()`), e o Telão não recebe nenhum. Votos também ficam em `IMD` até a apuração. `G.imps` e `G.word` só existem depois que a mesa pode saber. Na última chance quem marca é `G.jd` (o anfitrião, ou outra pessoa se ele for impostor).
+- **Um palco só** (`class ImStage`, `IMS`) desenha tudo, no celular e no Telão, da entrada ao placar: as pessoas são os mesmos elementos do começo ao fim e nada é refeito por `renderMode` (`imStaged()`). `IM_PH[fase]` é o roteiro da fase; `IM_LV[fase]` é o que muda dentro dela. Mudou o tamanho da tela, o palco é refeito no ponto em que está.
+- **Tempo**: tudo parte de `G.at` (hora do anfitrião) por `await s.til(ms, t)`; `G.til` é quando a fase acaba sozinha, e o único temporizador é `imArm`. `imTimes(rv)` tem os tempos da revelação para os três (anfitrião, celular e TV). Quem chega no meio vai direto para o ponto certo (`s.late`).
+- **Lugares**: `grid` acha o maior rosto com o nome inteiro embaixo; `seats`, `crowd` e `rank` usam ele. Nada fica por cima de rosto ou nome: confira com `node tests/impostor.js lugar`.
+- **Relógio** (`rim:'baile'` em `TPC`): a fita de losangos, o broche e a máscara que corre na ponta moram na camada do palco (`imBox()`). O movimento é o do relógio do app: as placas viram FIM, a fita engorda até cobrir a tela e abre de volta. Sem número grande ao fundo nem batida nas bordas, que passariam por cima dos rostos.
+- **Rejeitados pelo dono** (não repetir): fita com laço no tempo, linhas de quem votou em quem, feixes de holofote cortados, cortina, ondas em quem dá a dica, nome dentro da barra do placar, telas feitas de caixas, aviso por cima de nomes no Telão, área de toque sem pista.
+- **Navegador antigo na TV**: no bloco `im-` não use `color-mix`, `@container` nem `translate/scale/rotate` soltos.
+- **Última rodada**: `imSeal` troca o placar pelas barras só com os pontos da rodada, na ordem da mesa. Correção mexe em `G.totals`, `G.gain` e no resumo juntos; número de pontos na tela passa por `imPtV`.
+- Predefinições em `PD_READY.impostor`; as palavras saem do banco do Super Senha (`imPool`), sem expressões nem banidas, e não repetem (`S.g.imUsed`).
+- Teste: `node tests/impostor.js [segredo|queda|entra|sai|pontos|partida|lugar]`.
 
 ## Design: regras já decididas
 
@@ -109,6 +126,15 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Movimento orgânico, com vida e impacto, sem poluir**: entradas com mola, trocas com morph (o elemento que estava na tela vira o próximo; nada some "do nada"), nada que pisque ou reinicie sozinho.
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
 - **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
+
+## Textos das opções e o botão de descrições (`od-`, v190)
+
+- **Toda opção de jogo tem descrição**, e ela começa **escondida**: `optB()` é o botão “Mostrar descrições”, logo abaixo do resumo de como se joga. Uma escolha só para os seis jogos, guardada em `S.g.desc` (escolha do dono).
+- `optD(texto)` = descrição, some com o botão; `optN(texto)` = número que depende da mesa ou aviso, sempre à vista; `optF()` = rodapé. No Super Senha a descrição é o 4º argumento de `ssRow`. Ela vem **depois** da linha, nunca dentro (o nome da linha vira título do `numBox` e chave do `pdFlash`).
+- **Descrição**: uma ou duas frases curtas, com ponto, sobre a escolha marcada (muda junto com ela), sem repetir o nome. **Nome**: até quatro palavras, sem “(opcional)”.
+- **Um jeito só de escrever**: “sem limite” (nunca “sem tempo”, “∞”, “ilimitado”); tempo por `tmTx(s)` (45 s, 1:00); pontos por `ptTx(n)` (1 pt, 10 pts); “Fim da partida”, “Ver resultado”, “Próxima rodada”; “preparação” (nunca “configuração”); “Aguardando o anfitrião / a mesa”; “Telão” com maiúscula; aspas “ ”; botão “Adicionar”. Não citar jogo de caixa, tabuleiro ou “regra oficial”.
+- Confirmação: “Voltar” nas que encerram ou mudam a partida, “Cancelar” nas de dados e listas.
+- Teste: `node tests/descricoes.js` passa por todas as escolhas dos seis jogos e falha com ESCONDIDO, BOTAO, JUNTO, FALTA (opção sem descrição), TERMO (texto fora do padrão) e LARGO.
 
 ## Seletores (`.seg`): texto sempre com folga
 
@@ -159,6 +185,7 @@ Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telã
 
 - **Predefinição** = regras de um jogo com um nome, em `S.g.pres[modo]` (`{id, n, v}`), no aparelho do anfitrião; `S.g.pdc[modo]` é a em uso. As regras da última partida continuam à parte (`S.g.modes`, `saveModeRules`).
 - `pdBar()` vem logo depois do cabeçalho na preparação de cada jogo; a lista é a folha do app (`win = 'pd'`). `pdSnap` lê as regras da tela, `pdApply` põe, `pdKey` compara ("alterada"), `pdSum` resume numa linha.
+- **Prontas** (`PD_READY`, `pdReady`, id `r:…`): vêm com o app nos jogos da barra e ficam na seção "Prontas do app", em cartões com ícone e cor próprios (`PD_FACE`, classes `pd-cd`; pedido do dono), à parte das "Suas", que são lista. Pronta em uso empresta ícone e cor à barra. Partem sempre da fábrica (`pdDef`) e dizem só o que muda; aparência (`PD_VIS`) fica como o anfitrião deixou. Salvar por cima de uma pronta alterada cria uma nova. No Segue o Fluxo, `cfg.poolK` = peixes por pessoa (o total segue a mesa). No Super Senha as prontas são a grade "Regras prontas" (`ssPresets`), aplicada por `ssPreset`: tudo que ela não cita volta à fábrica, menos `SS_KEEP` (aparelho, sala e aparência). Ajuste novo do Super Senha que seja de aparência entra em `SS_KEEP`.
 - **Ajuste novo de um jogo**: ponha em `G.cfg` com valor de fábrica no `*_DEF` do modo (`STOP_DEF`, `CX_DEF`, `RS_DEF`, `SS_DEF`) e ele entra sozinho. Regra que mora fora de `G.cfg` precisa entrar em `pdSnap`, `pdApply` e `pdKey` (como `PD_G`, do Segue o Fluxo). Jogo novo: um ramo em `pdDef` e em `pdSum`. Som e visual do tempo são do aparelho e ficam de fora.
 - **Cópia dos dados** (Ajustes): o arquivo é o `S` inteiro, sem `S.dev` (a identidade do aparelho). Dado novo que deve sobreviver mora em `S`, nunca numa chave solta do `localStorage`. O arquivo pode vir de qualquer lugar: `bkRead` confere tipos e barra código; texto livre novo que possa ter aspas ou `&` entra em `BK_TXT` e é sempre escrito com `esc()`.
 - Recuperar grava, guarda o de antes em `lousa.antes` e recarrega. Se a página não chega ao fim (`lousa.imp`), `load()` devolve os dados antigos.
@@ -208,6 +235,16 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - Arraste que começa onde nada rola move a página inteira, mesmo com `overflow:hidden`. Quem segura é o `touchmove` do bloco `KBP`, só com o teclado aberto; arrastar título ou rodapé de um jogo rola o `.mb` dele.
 - `.mode.kb-on` = teclado aberto em qualquer jogo; `.mode.kb-min` = título e rodapé encolhidos, só quando a altura visível fica abaixo de `KB_LOW` (405 px): em tela folgada nada muda de tamanho, a pedido do dono. O Conexões usa `.kbo`. Tela nova com campo: confira com `node tests/iphone.js`.
 
+## A final das partidas (`final.js`, classes `pf-`; mockup `mockups/placar-final-3d.html`)
+
+- **Duas partes**: `final.js` (`LousaFinal.Show`) só desenha; o bloco "a final" do `app.js` conversa com o jogo: `pfWant` (quando abre), `pfData`/`pfRows` (dados), `pfSync` (abre, atualiza e fecha, chamado por `renderMode` e `tvRender`). A linha do tempo parte de `G.v0`, igual no celular e no Telão.
+- **O fim simples continua por baixo** (`cerHTML`, `cerRun`, `tvPodium`): é a reserva quando a final não carrega (`pfFail`) e a fonte dos botões (`pfBtns` copia os do `.mf` e repassa o toque). Nunca o remova. Teste que precisa dele: `PF.fail = 1`.
+- **Níveis** (`PF.q`): 2 completa, 1 leve, 0 sem 3D (também com movimento reduzido, prévia e Modo Desempenho). A cena mede os quadros e desce sozinha.
+- **Total lacrado**: `gLastRd()` diz se a rodada é a última e `gSealed()` se o total está escondido agora (fases em `GSEAL`). Tela nova que mostra total precisa perguntar a `gSealed()` e usar `sealHTML()` (na TV, `tvSealed`). Na Adedonha a última é marcada pelo anfitrião (`G.nl` = a próxima, `G.last` = esta) ou pelo limite opcional (`cfg.endm`: `free` de fábrica, `rounds`, `goal`, `both`). `stNext()` diz se a próxima é a última e por quê; `G.nl` nulo segue o limite, 0 ou 1 é a escolha do anfitrião só para a próxima. O texto da rodada sai de `stRd(n)`.
+- **Jogo novo**: `PF_C` (cores), `pfRows` (pontos e pontos da última rodada), `pfData` (destaques), `gLastRd`, `GSEAL`, o cenário em `W` e `H0` no `final.js`, e `FIM`/`SOMA` no teste.
+- **Tamanho**: o palco (`.pf-in`) tem medida própria e é ampliado por `transform`; tudo lá dentro é em px do palco. Ícone leva a classe `pf-sv`, sem tag solta. Nada de `color-mix`, `cqw` ou `@container` escrito por JS: o Chromecast não entende.
+- `node tests/final.js [lacre|final|toques]` (`N`, `JOGO`, `SCH`, `CEL`, `TV`, `NIVEL`, `NAV`, `FOTOS=1`) falha com AVISO, TOTAL, BOTAO, ABRE, RESERVA, TELAO, PULO, CORTA, RESUMO, MINIMIZA, CORRIGE, SOBRA e ERRO. No laboratório: "Fim da partida" de cada jogo e "Última rodada" no Super Senha.
+
 ## Telão (v104)
 
 - **Cena nunca contém filho absoluto**: o `tvFit` mede só os filhos no fluxo e centraliza o bloco. Selo no canto, balão e rodapé ficam **fora** de `.tv-sc` (ex.: `#tvLink`, `.tv-dock`). Um `position:absolute` dentro da cena já deslocou tudo 150 px para a esquerda.
@@ -231,7 +268,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - **v130**: as categorias da rodada usam o MESMO painel no sorteio e na escrita da Adedonha (`tvCatsHTML(colunas, classe)`; `r1`/`r1p` marcam a primeira linha, sem traço em cima, deitado/em pé). Nome na faixa de jogadores que não cabe na largura diminui a letra na hora (`tvNameFit`, `--nfx`), nunca corta. Cabeçalho em pé com 11,4em (o subtítulo encostava no palco).
 - **Resultado do caderno no Rabisco (v131, escolha A "carimbo", `mockups/rabisco-resultado.html`)**: `.tvrs-sheet` = folha de papel com a lombada do caderno, palavra secreta | seta | palpite final (as duas no mesmo tamanho, `--wf`, palavra longa diminui e nunca quebra no meio), pontos embaixo; o carimbo (`.tvrs-stamp`, "Voltou certa!" / "Se perdeu!") bate a ~0,9 s, a folha afunda e solta anel, os pontos pulam a cada 0,16 s; sons em `tvRsSheetSnd`. A folha se mede pelo palco (`100cqh`), e o teste `tv-zonas` (JOGOS=rs) confere que ela não passa da faixa nem corta palavra (`RSRES=1` grava quadros da animação). Texto sempre "palavra secreta".
 - **Sala de espera sem pulos (v132)**: as faíscas e o deslize (FLIP) dos cartões de quem chega transbordavam a `.tvlb-row`, o `scrollWidth` crescia e o `tvFit` recentralizava a cena inteira (pulo de até 170 px em 4K com 11, intermitente). A linha é `data-box` (medida só pela caixa). `JDBG=1 node tests/tv-zonas.js` imprime cada salto com as medidas e o `transform` da cena.
-- **Tela do código (pareamento, v135)**: `.tvpair-art` mostra os 5 jogos numa linha (em pé, 3 + 2 centrados). Jogo novo: confira essa tela e a sala de espera (`.tvlb-games`).
+- **Tela do código (pareamento, v135)**: `.tvpair-art` mostra os 6 jogos numa linha (em pé, 3 + 3). Jogo novo: confira essa tela e a sala de espera (`.tvlb-games`).
 - **Chromecast (v141)**: app de receptor `3E7D6C14` no console do Google Cast, URL `https://realsalemthecat.github.io/lousa#telao`. O anfitrião carrega o SDK de envio ao abrir o pareamento (`castLoad`); o botão "Transmitir" (com o ícone de transmitir) só aparece se o SDK estiver disponível e manda `tvLink()` no canal `urn:x-cast:lousa` (`castStart`). No Chromecast (`CrKey` no navegador) `castRecv` carrega o SDK do receptor (sem ele o aparelho fecha o app) e entra na sala pelo link, como o `#telao-sala.chave.código`. Só funciona com o site publicado (https), não no `file://` dos testes.
 - **O Telão nunca conta antes do celular**: a TV não tem prazo próprio para mostrar resultado. No Segue o Fluxo, `G.jo` = 0 enquanto o anfitrião ainda está com o celular virado para a mesa (apresentação) e vira 1 em `finishExit`; até lá a TV fica nas respostas. Com "Anfitrião vira", a TV mostra cartas viradas (`NET.veil`) até o `unveil`. A contagem 3, 2, 1 da TV anda no ritmo da do celular (0,9 s) e a galeria só entra quando os celulares viram (`TV.galFrom`).
 - **"Cada um" no Segue o Fluxo**: o anfitrião mostra por último (`eachShow`). O toque dele em Mostrar recolhe as respostas (`collectAll(true)`) e abre a galeria na TV; quando ele fecha, `G.jo` = 1 e vem a conferência. Quem já mostrou usa a mesma marca do Pronto (`pe.ready`; voltar a escrever desfaz), e o botão do anfitrião conta sem ele. Faltando alguém, o primeiro toque avisa e o segundo mostra. "Conferir respostas", na aba Rodada, recolhe sem ninguém mostrar (`TV.galC`, 7 s de galeria).
@@ -240,9 +277,9 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 
 ## Laboratório (para ver animações sem jogar; refeito na v158)
 
-Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas dos cinco jogos. `labRun('<cena>')` monta uma sala de mentira e mostra a cena; um botão pequeno (`#labBar`, `.lb-pill`, dá para arrastar) repete ou abre o painel com as outras cenas, a mesa (2 a 16) e as opções.
+Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas dos seis jogos. `labRun('<cena>')` monta uma sala de mentira e mostra a cena; um botão pequeno (`#labBar`, `.lb-pill`, dá para arrastar) repete ou abre o painel com as outras cenas, a mesa (2 a 16) e as opções.
 
-- **Cena nova**: uma linha em `LAB_SC`, o ramo dela na função do jogo (`adLab`, `flxLab`, `cxLab`, `rsLab`, `ssLab`) e o estado final em `END` de `tests/lab.js`. Modo novo ganha sua lista e sua função.
+- **Cena nova**: uma linha em `LAB_SC`, o ramo dela na função do jogo (`adLab`, `flxLab`, `cxLab`, `rsLab`, `ssLab`, `imLab`) e o estado final em `END` de `tests/lab.js`. Modo novo ganha sua lista e sua função.
 - **A cena tem que terminar e ficar parada no resultado.** É montada atrás da cortina (`labDown`/`labUp`: suba a cortina logo antes do que se quer ver) e os bots não jogam enquanto `labBusy`. Sem isso o laboratório e os bots votavam pela mesma pessoa, e voto igual repetido desmarca: a votação não fechava.
 - Depois da cena, nas votações, os bots esperam a pessoa e repetem o voto dela (`labLead`).
 - Comece com `labStart(modo)`: regras de fábrica, e `saveModeRules` não grava nada dessa partida. Espere sempre com o `W` recebido: tocar em outra cena interrompe a atual por ele.
@@ -273,17 +310,20 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `lab.js [stop|fluxo|con|rabisco|senha]`: cada cena do laboratório termina, fica parada e aceita repetir e trocar no meio.
   - `camadas.js [stop|fluxo|con|rabisco]`: efeito que voa ou salta (moeda, "+5", peixe, selo) passando por trás de barra, texto ou cartão, em todas as cenas do laboratório, no celular e no Telão; falha com ATRAS. Efeito novo: ponha a classe na lista `FX`.
   - `palavras-partidas.js`: palavra que quebra no meio ("Banan/a") em qualquer tela do roteiro, em 320 e 360 px; falha com PARTIDA. Para um texto num lugar estreito, use `wdEm(texto)` (largura da palavra mais comprida) numa variável `--wd` e `font-size:min(…, calc(100cqw / var(--wd)))` com o pai em `container-type:inline-size`.
-  - `apertado.js [base|stop|fluxo|con|rabisco|senha]`: texto apertado em seletor, aba, botão ou linha de ajuste, em 320, 360 e 412 px. Toca em cada opção e liga cada chave sozinho, então ajuste novo já entra; falha com FOLGA, LINHAS, ICONE, CAIXA e LINHA.
+  - `apertado.js [base|stop|fluxo|con|rabisco|senha|impostor]`: texto apertado em seletor, aba, botão ou linha de ajuste, em 320, 360 e 412 px. Toca em cada opção e liga cada chave sozinho, então ajuste novo já entra; falha com FOLGA, LINHAS, ICONE, CAIXA e LINHA.
   - `ss-sorte.js [partidas]`: partidas inteiras do Super Senha com regras sorteadas (acha combinação que trava, vez vazia, senha repetida) e quedas; ajuste novo entra na tabela `E` dele.
+  - `impostor.js`: segredo dos papéis (VAZOU, PAPEL), quedas (VOLTA), quem entra e sai, pontos, partida inteira e posição de tudo na tela com 3 a 16 pessoas (FORA, COBRE).
   - `ss-adversario.js`: adversário que marca no Super Senha (quem é, rodízio, os dois celulares da Carta na Testa).
   - `tempo.js`: o relógio do tempo nas telas de verdade (toque, desenho, teclado, FIM e a janela).
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
   - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
+  - `descricoes.js`: botão de descrições e textos das opções nos seis jogos.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.
-  - `resumo.js`: resumo do jogador aberto e fechado nos cinco jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
+  - `final.js`: a final das partidas e o total lacrado (seção própria).
+  - `resumo.js`: resumo do jogador aberto e fechado nos jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
   - `con-repetida.js`: quando uma conexão conta como repetida; falha com JUNTA, EXATA, DUVIDA, OUTRO, AVISO, PALAVRA e CORTA.
   - `con-pontos.js`: moedas e pontos do Conexões inteiros, com 2 e 10 na fila (`FOTOS=1` grava quadros).
@@ -294,6 +334,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `tv-sizes.js [all|tela]`: Telão em formatos de tela (sem argumento: TV 1080p, o notebook do print e tablet em pé; `all`: 10 formatos, ~20 min) com 11 jogadores; falha se algo sai da tela ou fica fora do centro. `N=14 node tests/tv-sizes.js all` testa mesa maior.
   - `tv-sync.js`: TV perde mensagem e se corrige; `tv-baloes.js`: balões de atividade e modo esconder andamento.
   - `stop-votos.js [jogadores]`: votação da Adedonha no celular (tiras `adx-*`); falha com efeito preso, algo fora da tela ou carta que muda de altura.
+  - `stop-limite.js`: limite da Adedonha por rodadas e por pontos, no celular e no Telão (`N`, `CEL`, `SCH`, `TV`, `FOTOS=1`).
   - `stop-revoto.js [jogadores]`: partida nova limpa, Juntar na votação, votar de novo e rever categoria; `con-revoto.js [jogadores]`: selo de voto e votar de novo no Conexões.
   - `filas.js [con|stop] [celular|tv]`: fila da mesa de 2 a 16 com todos votando; falha com ENCOSTA, SAI, CARTA, SUMIU, VOTOS, PEQUENO e PILHA (`MESAS=8,16`).
   - `tv-fluxo-anim.js [flow|none]`: a correnteza no Telão (`N`, `W`, `HT`; quadros `tvfl-*`).

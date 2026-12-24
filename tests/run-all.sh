@@ -15,7 +15,7 @@ GRADE=1 run smoke-rs.js
 GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
 LIM=900 run classes.js
-for m in base stop fluxo con rabisco senha; do LIM=900 run quadros.js $m; done
+for m in base stop fluxo con rabisco senha impostor; do LIM=900 run quadros.js $m; done
 run palavras-partidas.js
 LIM=1200 run apertado.js
 run ss-adversario.js
@@ -30,11 +30,15 @@ CEL=360x640 run ss-guardadas.js
 run ss-mesa.js
 run ss-banco.js
 CEL=320x568 run ss-banco.js
+run impostor.js
+run impostor.js lugar
+SCH=light CELS=360x640,820x1180 MESAS=6,14 run impostor.js lugar
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6
 CEL=320x568 IG=10 run stop-votos.js 12
 run stop-revoto.js 5
+run stop-limite.js
 CEL=320x568 SCH=light run stop-revoto.js 11
 run con-revoto.js 5
 CEL=320x568 SCH=light run con-revoto.js 10
@@ -57,13 +61,18 @@ CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
 run picker.js
 run vitrine.js
-for j in stop fluxo con rabisco senha; do run lab.js $j; done
+for j in stop fluxo con rabisco senha impostor; do run lab.js $j; done
 N=16 CEL=360x640 run lab.js stop
 TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
+LIM=600 run final.js
+CEL=320x568 SCH=light NIVEL=0 run final.js
+N=16 CEL=360x640 TV=800x1280 run final.js final
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
 run rodada.js
+run descricoes.js
+CEL=320x568 SCH=light run descricoes.js
 run predefinicoes.js
 CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
@@ -72,7 +81,7 @@ run tv-som.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
-for j in stop fluxo con rabisco; do run camadas.js $j; done
+for j in stop fluxo con rabisco impostor; do run camadas.js $j; done
 CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
