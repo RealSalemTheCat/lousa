@@ -2481,6 +2481,7 @@ function gradEditor(p){
 function winHTML(){
   if (win === 'pv') return pvHTML();
   if (win === 'pd') return pdHTML();
+  if (win === 'gv') return gvHTML();
   if (win === 'tp') return tjHTML();
   const p = P();
   if (win === 'player'){
@@ -2572,7 +2573,7 @@ function syncSheet(fade){
   if (!win) return;
   document.body.dataset.gtab = win === 'room' ? gtab : '';
   const tb = win === 'tp' && sheetBody.querySelector('.tj-b'), tst = tb ? tb.scrollTop : 0, st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
-  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida', pd:'Predefinições', tp: MV.tjFine ? 'Ajustes finos' : 'Som e visual do tempo'}[win]; $('#tjBack').hidden = !(win === 'tp' && MV.tjFine);
+  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida', pd:'Predefinições', gv:'Vitrine no Telão', tp: MV.tjFine ? 'Ajustes finos' : 'Som e visual do tempo'}[win]; $('#tjBack').hidden = !(win === 'tp' && MV.tjFine);
   const tabs = $('#tabs');
   tabs.hidden = win !== 'theme' && win !== 'room';
   if (win === 'theme') tabs.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === tab)}>${l}</button>`).join('');
@@ -2604,9 +2605,10 @@ function openSheet(w, gt){
   if (gt) gtab = gt;
   if (open){ syncSheet(true); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
-  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv' || w === 'pd' || w === 'tp'); syncSheet(true); render();
+  if (w !== 'gv') gvOff();
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv' || w === 'pd' || w === 'tp' || w === 'gv'); syncSheet(true); render();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
-  if (w !== 'room' && w !== 'pv' && w !== 'pd' && w !== 'tp' && G && !modeMin) modeMin = modeBack = true;
+  if (w !== 'room' && w !== 'pv' && w !== 'pd' && w !== 'tp' && w !== 'gv' && G && !modeMin) modeMin = modeBack = true;
   renderMode();
 }
 /* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
@@ -2619,6 +2621,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pvOutStop(){ if (!pvOut) return; const L = pvOut; pvOut = null; L.forEach(a => a.cancel()); }
 function sheetBack(dragged){
   if (pvOut) return; // já está saindo
+  if (win === 'gv' && dragged !== true){ openSheet('room', 'modos'); return; }
   if (win !== 'pv' && win !== 'tp'){ closeSheet(); return; }
   const b = pvBack, tl = win === 'tp'; pvBack = null;
   if (b){ // a Sala tem a mesma altura: só o conteúdo troca. Se a folha foi arrastada para fora, ela entra de novo
@@ -2634,7 +2637,7 @@ function sheetBack(dragged){
   if (dragged !== true) pvOut.push($('#sheet').animate([{translate:'0 0', opacity:1}, to], o));
   const L = pvOut; L[0].onfinish = () => { if (pvOut === L) end(); };
 }
-function closeSheet(){ pvOutStop(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+function closeSheet(){ pvOutStop(); gvOff(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
@@ -2663,7 +2666,7 @@ function sheetClick(e){
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.pd){ pdClick(t); return; }
   if (t.dataset.bk){ bkAct(t.dataset.bk); return; }
-  if ((win === 'room' || win === 'settings') && gameClick(t)) return;
+  if ((win === 'room' || win === 'settings' || win === 'gv') && gameClick(t)) return;
   const dk = Object.keys(t.dataset)[0];
   if (dk){ const attr = 'data-' + dk.replace(/[A-Z]/g, m => '-' + m.toLowerCase()); const sg = t.closest('[data-seg]');
     bumpSel = (sg ? `[data-seg="${sg.dataset.seg}"] ` : '') + `[${attr}="${CSS.escape(t.dataset[dk])}"]`; }
@@ -6282,7 +6285,7 @@ function renderMode1(){
   // fase nova do jogo sempre abre a tela do jogo, mesmo que ela tenha sido minimizada antes
   const ph = G ? G.mode + G.phase + G.round + (G.gid || '') : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false;
     // no celular o jogo cobre Tema, Ajustes e Jogador: a janela fecha junto, em vez de ficar aberta e escondida atrás dele
-    if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && win !== 'tp' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
+    if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && win !== 'tp' && win !== 'gv' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.gid + G.round){ MV.flashed = G.gid + G.round; if (!presenting) roundFlash(G.round); }
   if (win === 'pd' && !pdOn()){ closeSheet(); return; }
   updateRoomUI();
@@ -8425,7 +8428,7 @@ const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby', priv:0, qr:1, strip:1, rx:1, cal:0, leve:0}, S.g.tvc || {});
 /* tudo o que a TV precisa para mostrar a tela certa agora (entrada, volta da conexão ou pedido de sincronização) */
 function tvFull(pe){
-  pe.send({k:'tvcfg', c: tvCfg()});
+  pe.send({k:'tvcfg', c: tvCfg()}); pe.send({k:'gv', v: GV});
   if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
   for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
   if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
@@ -8980,6 +8983,7 @@ function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
+  if (m.k === 'gv'){ TV.gv = m.v && (!m.v.k || GV_I[m.v.k]) ? m.v : null; return true; }
   if (m.k === 'tvreload'){ setTimeout(() => location.reload(), 150); return true; }
   if (m.k === 'tvhb'){ if (m.sig !== tvSig() && Date.now() - (TV.syncAt || 0) > 6000){ TV.syncAt = Date.now(); nlog('tv-resync', m.sig + ' != ' + tvSig()); hostSend({k:'tvsync'}); } return true; }
   if (m.k === 'tvbye'){ setTimeout(() => { guestLost('', false); clearSess(); TV.note = 'O anfitrião desligou este Telão.'; tvSoon(); }, 50); return true; }
@@ -9132,7 +9136,7 @@ function tvRender1(){
   setHTML($('#tvBrand'), `<span class="tv-logo"><i></i><i></i><i></i></span><b>Lousa</b>${NET.role ? `<span>${G ? g[0] : 'Telão'}</span>` : ''}${NET.role && TV.pair && TVC.R && TVC.R.ok() ? `<em class="tv-pc" title="Letras deste Telão">${TV.pair.code}</em>` : ''}`);
   const tk = (sc.t || '') + '|' + (sc.s || ''), tt = $('#tvTitle');
   if (TV.ttk !== tk){ TV.ttk = tk; const pl = h => { const d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').slice(0, 60); }; TV.ttl = pl(sc.t); TV.sub = pl(sc.s); tvState(); }
-  if (tt._k !== tk){ const first = tt._k === undefined; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b><span>${sc.s || ''}</span>`; if (!first) tt.animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
+  if (tt._k !== tk){ const first = tt._k === undefined; const sub = sc.k === 'gv' && tt.firstChild && tt.firstChild.textContent === sc.t; tt._k = tk; tt.innerHTML = `<b>${sc.t || ''}</b><span>${sc.s || ''}</span>`; if (!first) (sub ? tt.lastChild : tt).animate([{opacity:0, transform:'translateY(-.6em)'}, {opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.3,1.4,.5,1)'}); }
   const jc = $('#tvJoin'), link = NET.code ? roomLink(NET.code) : '';
   jc.hidden = !NET.code || !!sc.qr || !NET.role || tc.qr === 0;
   if (!jc.hidden) setHTML(jc, `<canvas data-qr="${esc(link)}"></canvas><div><small>Entre na sala</small><b>${NET.code}</b></div>`);
@@ -9488,6 +9492,7 @@ function tvGallery(title, sub){
 /* ---------- cenas ---------- */
 function tvScene(){
   if (!NET.role) return tvPairScene();
+  if (TV.gv && (!G || G.phase === 'setup')) return gvScene();
   if (G && G.mode === 'stop') return tvStopScene();
   if (G && G.mode === 'fluxo') return tvFluxoScene();
   if (G && G.mode === 'con') return tvConScene();
@@ -11111,7 +11116,7 @@ function gamePickHTML(host, info){
       <div class="gc-st"><i class="gc-led"></i>${free ? 'Agora' : 'Em jogo'}</div>
       <div class="gc-row"><div class="gc-tx"><b class="gc-n">${nm}</b><span class="gc-s">${free ? 'Escreva ou desenhe; todos revelam juntos' : gcWhere()}</span>${free ? '' : `<span class="gc-s">${n} ${n === 1 ? 'jogador' : 'jogadores'}</span>`}</div>${art(cur)}</div>
       ${free ? '' : `<div class="gc-bt">${host ? '<button class="gc-b press" data-g="restart">Recomeçar</button>' : ''}<button class="gc-b gc-pri press" data-g="modeopen">Voltar ao jogo</button></div>`}</section>
-    <div class="gc-h">${!host ? 'Outros jogos · quem escolhe é o anfitrião' : free ? 'Escolha um jogo' : 'Trocar de jogo'}</div>
+    <div class="gc-h">${gvOn() ? '<button class="gv-op press" data-gv="open">Vitrine no Telão</button>' : ''}${!host ? 'Outros jogos · quem escolhe é o anfitrião' : free ? 'Escolha um jogo' : 'Trocar de jogo'}</div>
     ${shelf(rest)}</div>`;
 }
 /* gestos das capas: a do jogo em uso repete o dela; as outras fazem um gesto curto, uma de cada vez, para a tela não ficar agitada */
@@ -11151,6 +11156,150 @@ const GC_ACT = {
     [p[0], p[2]].forEach((e, i) => gcKf(e, [{translate: '0 0'}, {translate: `${i ? 5 : -5}px -3px`, offset: .4}, {translate: '0 0'}], 620, 520)); },
   free: q => gcKf(q('.gc-dr')[0], GC_DRAW, 1300)};
 function gcAct(c){ const k = c && (c.dataset.gck || c.dataset.mode), a = c && c.querySelector('.gc-a'); if (a && GC_ACT[k]) GC_ACT[k](s => [...a.querySelectorAll(s)]); }
+/* ---------- vitrine de jogos no Telão (gv-) ----------
+   O anfitrião diz quantas pessoas vão jogar e passa os jogos no celular (win = 'gv'); o Telão abre com a estante (todos os jogos em capas
+   grandes, do que mais combina para o que menos combina) e a capa escolhida cresce até virar o cartaz, que ocupa a tela: objetivo, como funciona, se
+   combina com aquela quantidade e a duração média. Nas pontas ficam o jogo de antes e o de depois.
+   Só com um Telão ligado e sem partida rolando. O que vale agora é GV ({k: jogo, ou null na estante, n: pessoas, d: lado}), do anfitrião; a TV recebe por {k:'gv'}.
+   Jogo novo: um item em GV_I. fit(n) = [nível, motivo] (3 ideal, 2 funciona bem, 1 com ressalva, 0 não dá); min(n) = minutos com as regras de fábrica. */
+let GV = null;
+const GV_LV = ['Não combina', 'Com ressalva', 'Funciona bem', 'Ideal'], GV_R = [1, 30];
+const GV_I = {
+  stop: {goal:'Somar mais pontos preenchendo as categorias com a letra sorteada.', steps:['O app sorteia uma letra.', 'Cada um preenche as categorias com palavras que começam com ela.', 'Alguém grita STOP, e a mesa vota as respostas.'],
+    fit: n => n < 2 ? [0, 'Precisa de 2 pessoas ou mais'] : n < 3 ? [2, 'Em dupla, quase não há resposta repetida'] : n < 11 ? [3, 'Rende disputa sem alongar a votação'] : n < 16 ? [2, 'A votação das respostas fica mais longa'] : [1, 'Votação longa: use poucas categorias'],
+    min: n => 5 * (1.8 + 8 * (.3 + .035 * n)), per:'5 rodadas', need:['Um celular por pessoa', 'Papel também serve']},
+  fluxo: {goal:'Escrever a mesma resposta que a maioria e terminar com menos peixes.', steps:['Alguém lê uma pergunta em voz alta.', 'Cada um escreve o que acha que a maioria vai responder.', 'Quem fugiu da maioria pega peixe. Vence quem tiver menos.'],
+    fit: n => n < 3 ? [0, 'Precisa de gente para haver maioria'] : n < 4 ? [1, 'Com 3, a maioria é quase sorte'] : n < 6 ? [2, 'Já dá para disputar a maioria'] : [3, 'Quanto mais gente, melhor a disputa'],
+    min: n => 12 * (1 + .05 * n), per:'até acabar o cardume', need:['Um celular por pessoa', 'E perguntas para ler']},
+  con: {goal:'Achar o que liga dois conceitos, de preferência igual a alguém da mesa.', steps:['Cinco dados de cores formam dez pares de conceitos.', 'Para cada par, escreva algo que combine com os dois.', 'A mesa diz se vale. Resposta igual à de alguém ganha mais.'],
+    fit: n => n < 2 ? [0, 'Precisa de 2 pessoas ou mais'] : n < 4 ? [2, 'Com pouca gente, é mais difícil combinar'] : n < 7 ? [3, 'Muitas respostas iguais e bom ritmo'] : n < 9 ? [2, 'Mais respostas para mostrar em cada par'] : [1, 'Revelação longa: jogue uma rodada só'],
+    min: n => 2 * (3.5 + .75 * n), per:'2 rodadas', need:['Um celular por pessoa', '']},
+  rabisco: {goal:'Rir vendo no que a palavra virou. Desenhar bem e adivinhar valem pontos.', steps:['Cada um desenha a sua palavra secreta.', 'O desenho passa adiante: um adivinha, o próximo desenha o palpite.', 'No fim, os cadernos são abertos um a um.'],
+    fit: n => n < 3 ? [0, 'Melhor com 4 pessoas ou mais'] : n < 4 ? [1, 'O caderno dá poucas voltas'] : n < 9 ? [3, 'O caderno passa por quase todo mundo'] : n < 13 ? [2, 'Mais cadernos para abrir no fim'] : [1, 'São muitos cadernos: jogue uma rodada só'],
+    min: n => { const p = Math.max(2, Math.min(8, n - n % 2)); return 3 * (p * .9 + n * (p * .09 + .25)); }, per:'3 rodadas', need:['Um celular por pessoa', '']},
+  senha: {goal:'Fazer a sua equipe adivinhar o máximo de senhas antes de o tempo acabar.', steps:['Um da equipe vê a senha, ou põe o celular na testa.', 'Os outros dão dicas sem dizer a senha.', 'Cada acerto vale ponto. A vez passa para a outra equipe.'],
+    fit: n => n < 2 ? [0, 'Precisa de 2 pessoas ou mais'] : n < 4 ? [2, 'Joguem todos com todos, sem equipes'] : n < 11 ? [3, 'Equipes equilibradas e vez rápida'] : n < 17 ? [2, 'Façam trios ou equipes de 4'] : [1, 'A vez demora: equipes de 4 e vez curta'],
+    min: n => 3.4 * n, per:'2 vezes de cada um', need:['Um celular só já basta', '']},
+  impostor: {goal:'Descobrir quem não sabe a palavra. O impostor tenta passar despercebido.', steps:['Todos recebem a mesma palavra, menos o impostor.', 'Um por vez, cada um dá uma dica sem entregar a palavra.', 'A mesa conversa e vota em quem parece estar fingindo.'],
+    fit: n => n < 3 ? [0, 'Precisa de 3 pessoas ou mais'] : n < 5 ? [2, 'Funciona, mas é fácil desconfiar'] : n < 9 ? [3, 'Um impostor e muita desconfiança'] : n < 13 ? [3, 'Dois impostores escondidos na mesa'] : n < 17 ? [2, 'Três impostores e uma volta de dicas longa'] : [0, 'Vai até 16 pessoas'],
+    min: n => 5 * (2 + .2 * n), per:'5 rodadas', need:['Um celular por pessoa', '']},
+  cara: {goal:'Votar em quem da mesa é a cara da pergunta, e votar igual à maioria.', steps:['Aparece uma pergunta sobre a turma.', 'Cada um vota em segredo em alguém da mesa.', 'O mais votado sai na foto. Quem votou nele ganha ponto.'],
+    fit: n => n < 3 ? [0, 'Precisa de 3 pessoas ou mais'] : n < 5 ? [2, 'Funciona, mas os votos se repetem'] : n < 17 ? [3, 'Quanto mais a turma se conhece, melhor'] : [0, 'Vai até 16 pessoas'],
+    min: n => 10 * (1 + .04 * n), per:'10 perguntas', need:['Um celular só já basta', '']}};
+const gvMin = (k, n) => { const m = GV_I[k].min(n); return Math.max(5, Math.round(m / 5) * 5); }, gvMinT = m => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`;
+const gvPl = n => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
+// do que mais combina para o que menos combina; empate fica na ordem de sempre
+const gvOrd = n => MODES.map(m => m[0]).filter(k => GV_I[k]).sort((a, b) => GV_I[b].fit(n)[0] - GV_I[a].fit(n)[0]);
+const gvOn = () => NET.role === 'host' && tvPeers().length > 0 && (!G || G.phase === 'setup');
+function gvSend(){ const m = {k:'gv', v: GV}; tvPeers().forEach(pe => pe.send(m)); tvMiSend(m); }
+function gvOff(){ if (GV){ GV = null; gvSend(); } }
+function gvSet(o){ GV = Object.assign({}, GV, o); if (GV.k) GV.l = GV.k; gvSend(); const l = sheetBody.querySelector('.gv-l'), st = l ? l.scrollTop : 0; syncSheet(); const e = sheetBody.querySelector('.gv-l'); if (e) e.scrollTop = st; }
+function gvOpen(){ if (!gvOn()) return; const n = Math.max(GV_R[0], Math.min(GV_R[1], gPlayers().length)); GV = {n, k: null}; openSheet('gv'); gvSend(); }
+const gvAr = (d, l, p) => `<button class="nbtn press gv-ar" data-gv="go1" data-d="${d}" aria-label="${l}">${svg(p, 2.4, 'gv-ai')}</button>`;
+/* no celular: a quantidade e o que a TV mostra (a estante ou um cartaz) no alto, os jogos na ordem da TV e, embaixo, as setas e o botão de começar */
+function gvHTML(){
+  if (!GV) return '';
+  const {n, k} = GV;
+  return `<div class="gv-q"><span class="gv-ql">Quantas pessoas vão jogar?</span><div class="mstep"><button class="sbtn press" data-gv="n" data-d="-1" aria-label="Diminuir" ${n <= GV_R[0] ? 'disabled' : ''}>−</button><b><button class="mstn" data-gv="num" aria-label="Digitar a quantidade">${n}</button></b><button class="sbtn press" data-gv="n" data-d="1" aria-label="Aumentar" ${n >= GV_R[1] ? 'disabled' : ''}>+</button></div></div>
+    <div class="gv-w1"><div class="seg">${[['all', 'Todos os jogos'], ['one', 'Um jogo']].map(([a, l]) => `<button data-gv="${a}" ${pressed((a === 'one') === !!k)}>${l}</button>`).join('')}</div></div>
+    <div class="gv-l">${gvOrd(n).map(m => { const [lv, why] = GV_I[m].fit(n), on = m === k;
+      return `<button class="gv-it press" data-gv="k" data-k="${m}" ${pressed(on)}><span class="gv-cv gc-cv g-${m}">${gcBg(m)}<span class="gc-art gv-ca" aria-hidden="true">${gcArt(m)}</span></span><span class="gv-t"><span class="gv-n">${MODE_NM[m]}</span><span class="gv-v gv-v${lv}">${GV_LV[lv]}</span><span class="gv-w">${on ? 'No Telão agora' : why}</span></span></button>`; }).join('')}</div>
+    <div class="gv-f">${gvAr(-1, 'Jogo anterior', '<path d="M15 5l-7 7 7 7"/>')}${k ? `<button class="nbtn pri press gv-go" data-gv="go">Jogar ${MODE_NM[k]}</button>` : '<span class="gv-tip">Toque num jogo para abrir o cartaz dele no Telão</span>'}${gvAr(1, 'Próximo jogo', '<path d="M9 5l7 7-7 7"/>')}</div>`;
+}
+function gvClick(t){
+  const a = t.dataset.gv;
+  if (a === 'open'){ gvOpen(); return; }
+  if (!GV) return;
+  if (a === 'n') gvSet({n: Math.max(GV_R[0], Math.min(GV_R[1], GV.n + +t.dataset.d))});
+  else if (a === 'num') numBox({title:'Quantas pessoas vão jogar?', v: GV.n, min: GV_R[0], max: GV_R[1], onOk: n => { if (GV) gvSet({n}); }});
+  else if (a === 'all') gvSet({k: null, d: 0});
+  else if (a === 'one'){ if (!GV.k) gvSet({k: GV.l || gvOrd(GV.n)[0], d: 0}); }
+  else if (a === 'k') gvSet({k: t.dataset.k, d: 0});
+  else if (a === 'go1'){ const o = gvOrd(GV.n), d = +t.dataset.d; gvSet({k: GV.k ? o[(o.indexOf(GV.k) + d + o.length) % o.length] : o[d > 0 ? 0 : o.length - 1], d: GV.k ? d : 0}); const l = sheetBody.querySelector('.gv-l'), e = l && l.querySelector('[aria-pressed="true"]'); if (e) l.scrollTo({top: e.offsetTop - l.offsetTop - (l.clientHeight - e.offsetHeight) / 2, behavior: calm() ? 'auto' : 'smooth'}); }
+  else if (a === 'go'){ const k = GV.k; gvOff(); closeSheet(); if (G && G.mode === k) return; startMode(k); }
+}
+/* ---- na TV: a cena é um nó só (data-keep), com a estante e o palco do cartaz. A capa cresce e vira o cartaz; de um cartaz para outro, anda como carrossel ---- */
+const gvStill = () => calm() || TV.leve || TV.pv;
+function gvScene(){
+  const v = TV.gv, o = gvOrd(v.n);
+  return {k:'gv', t:'Qual vai ser?', s: v.k ? `${o.indexOf(v.k) + 1} de ${o.length} · para ${gvPl(v.n)}` : `${o.length} jogos, para ${gvPl(v.n)}`, strip:false, cls:'gv-sc', h:'<div class="gv" data-k="gv" data-keep data-box><div class="gv-shelf"></div><div class="gv-stage"></div></div>', post: gvPost};
+}
+function gvPoster(k, n){
+  const I = GV_I[k], fact = (c, ic) => `<div class="gv-fc ${c}">${svg(ic, 1.9, 'gv-fi')}<span class="gv-ft"><b class="gv-fa"></b><span class="gv-fb"></span></span></div>`, el = document.createElement('div');
+  el.className = `gv-p gc-cv g-${k}`; el._k = k;
+  el.innerHTML = `${gcBg(k)}<div class="gv-id"><div class="gv-art">${gcArt(k)}</div><b class="gv-nm">${MODE_NM[k]}</b><span class="gv-tg">${GTAG[k]}</span></div>
+    <div class="gv-tx"><span class="gv-h">Objetivo</span><p class="gv-g">${I.goal}</p><span class="gv-h">Como funciona</span><ol class="gv-st">${I.steps.map((s, i) => `<li class="gv-s"><span class="gv-sn">${i + 1}</span><span class="gv-sx">${s}</span></li>`).join('')}</ol></div>
+    <div class="gv-fs">${fact('gv-f1', PPL_I)}${fact('gv-f2', SS_I.clock)}${fact('gv-f3', SS_I.phone)}</div>`;
+  gvFacts(el, n); return el;
+}
+// só os números mudam quando a quantidade muda; o que mudou dá um salto curto
+function gvFacts(el, n, hop){
+  const I = GV_I[el._k], [lv, why] = I.fit(n), put = (q, a, b) => { const e = el.querySelector(q), x = e.querySelector('.gv-fa'), y = e.querySelector('.gv-fb'), ch = x.textContent !== a || y.textContent !== b; if (!ch) return; x.textContent = a; y.textContent = b;
+    if (hop && !gvStill()) e.querySelector('.gv-ft').animate([{transform:'translateY(.5em)', opacity:.2}, {transform:'none', opacity:1}], {duration:360, easing:'cubic-bezier(.2,1.4,.4,1)'}); };
+  put('.gv-f1', [`Não combina com ${n}`, `Dá para ${n}, com ressalva`, `Funciona bem para ${n}`, `Ideal para ${n}`][lv], why); put('.gv-f2', `Cerca de ${gvMinT(gvMin(el._k, n))}`, I.per); put('.gv-f3', I.need[0], I.need[1]);
+}
+// a estante: quantas colunas deixam as capas maiores (capa de 16 x 9 em, mais nome e veredito)
+function gvCols(N, w, h){
+  let best = null;
+  for (let c = 1; c <= N; c++){ const r = Math.ceil(N / c), e = Math.min(w / (c * 17.4 - 1.3), h / (r * 14.6 - 1.4)); if (!best || e > best.e * 1.02) best = {c, e}; }
+  return best;
+}
+function gvPost(root){
+  const box = root.querySelector('.gv'), v = TV.gv; if (!box || !v) return;
+  const S = tvStage(false), port = tvPort(), f = tvEm(), st = box.querySelector('.gv-stage'), shelf = box.querySelector('.gv-shelf'), ord = gvOrd(v.n), N = ord.length, still = gvStill();
+  const g = gvCols(N, S.w, S.h), de = Math.min(g.e, f * 2.4), sp = port ? S.h * .065 : Math.max(44, S.w * .056), gap = f * 1.1;
+  const pw = port ? S.w : Math.min(S.w - 2 * (sp + gap), S.h * 2.1), ph = port ? S.h - sp - gap : S.h, pe = port ? Math.min(pw / 44, ph / 66) : Math.min(pw / 72, ph / 36.5);
+  const css = `width:${S.w.toFixed(0)}px;--gv-pw:${pw.toFixed(0)}px;--gv-ph:${ph.toFixed(0)}px;--gv-e:${pe.toFixed(2)}px;--gv-d:${de.toFixed(2)}px;--gv-c:${g.c};--gv-sp:${sp.toFixed(0)}px;--gv-gp:${gap.toFixed(0)}px;--gv-as:${(pe * .18).toFixed(3)};--gv-ds:${(de * .098).toFixed(3)}`;
+  if (box._css !== css){ box._css = css; box.style.cssText = css; box.classList.toggle('gv-port', port); }
+  const ease = 'cubic-bezier(.2,1.05,.3,1)', tile = k => [...shelf.children].find(x => x._k === k);
+  // estante: cada jogo é o mesmo nó; muda o lugar (order) e desliza até ele
+  const old = new Map([...shelf.children].map(e => [e._k, [e.offsetLeft, e.offsetTop]])), first = !old.size, was = !box._k, on = !v.k;
+  ord.forEach((k, i) => { let e = tile(k); const [lv] = GV_I[k].fit(v.n);
+    if (!e){ e = document.createElement('div'); e._k = k; e.className = 'gv-d'; e.innerHTML = `<div class="gv-dc gc-cv g-${k}">${gcBg(k)}<div class="gv-da">${gcArt(k)}</div></div><b class="gv-dn">${MODE_NM[k]}</b><span class="gv-dl"><b class="gv-dv"></b><span class="gv-dm"></span></span>`; shelf.appendChild(e); }
+    e.style.order = i; const t = e.querySelector('.gv-dv'); t.className = `gv-dv gv-v${lv}`; setTx(t, GV_LV[lv]); setTx(e.querySelector('.gv-dm'), lv ? gvMinT(gvMin(k, v.n)) : ''); });
+  if (first && on && !still) [...shelf.children].forEach(e => e.animate([{opacity:0, transform:'translateY(2em) scale(.94)'}, {opacity:1, transform:'none'}], {duration:520, delay:120 + 70 * +e.style.order, easing:'cubic-bezier(.2,1.2,.4,1)', fill:'backwards'}));
+  else if (!first && on && was && !still) [...shelf.children].forEach(e => { const o = old.get(e._k); if (!o) return; const x = o[0] - e.offsetLeft, y = o[1] - e.offsetTop; if (x || y) e.animate([{transform:`translate(${x}px,${y}px)`}, {transform:'none'}], {duration:560, easing:'cubic-bezier(.3,1.15,.4,1)'}); });
+  // o caminho entre a capa e o cartaz: mesma cor e mesmo centro, então uma vira a outra
+  const from = k => { const t = tile(k), c = t.firstChild, w = c.offsetWidth, x = t.offsetLeft + w / 2 - S.w / 2, y = t.offsetTop + c.offsetHeight / 2 - ph / 2; return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(w / pw).toFixed(4)})`; };
+  const cur = [...st.querySelectorAll('.gv-p')].find(e => !e._out);
+  if (on !== was || first){
+    shelf.classList.toggle('gv-off', !on);
+    if (!still && !first) [...shelf.children].forEach(e => { const me = e._k === (v.k || box._k);
+      e.animate(on ? [{opacity:0, transform: me ? 'none' : 'scale(.9)'}, {opacity:1, transform:'none'}] : [{opacity:1, transform:'none', visibility:'visible'}, {opacity:0, transform: me ? 'none' : 'scale(.9)', visibility:'visible'}], {duration: me ? 200 : 320, delay: on ? me ? 330 : 140 : 0, easing:'ease-out', fill:'backwards'}); });
+  }
+  gvSides(st, v, ord, on, still, port);
+  const last = box._k; box._k = v.k;
+  if (on){
+    if (cur){ cur._out = true; if (still) cur.remove(); else { cur.animate([{transform:'none', opacity:1}, {opacity:1, offset:.55}, {transform: from(last), opacity:0}], {duration:520, easing:'cubic-bezier(.45,0,.2,1)', fill:'forwards'}).onfinish = () => cur.remove(); tvSnd('whoosh'); } }
+    gvBeat(ord.map(k => [k, tile(k).querySelector('.gv-da')]), 2600); return;
+  }
+  if (cur && cur._k === v.k){ if (cur._n !== v.n){ cur._n = v.n; gvFacts(cur, v.n, true); } return; }
+  const el = gvPoster(v.k, v.n), d = v.d || (cur && ord.indexOf(cur._k) > ord.indexOf(v.k) ? -1 : 1), far = pw / 2 + gap + sp / 2; el._n = v.n; st.appendChild(el);
+  gvBeat([[v.k, el.querySelector('.gv-art')]], 6500);
+  if (cur){ cur._out = true; if (still) cur.remove(); else cur.animate([{transform:'none', opacity:1}, {transform:`translateX(${-d * far}px) scale(.55)`, opacity:0}], {duration:460, easing:'cubic-bezier(.45,0,.5,1)', fill:'forwards'}).onfinish = () => cur.remove(); }
+  if (still) return;
+  if (cur || first) el.animate([{transform: cur ? `translateX(${d * far}px) scale(.6)` : 'translateY(8%) scale(.95)', opacity:0}, {opacity:1, offset:.4}, {transform:'none', opacity:1}], {duration:640, delay: cur ? 60 : 0, easing: ease, fill:'backwards'});
+  else el.animate([{transform: from(v.k), opacity:0}, {opacity:1, offset:.22}, {transform:'none', opacity:1}], {duration:680, easing: ease, fill:'backwards'});
+  const pop = (q, y, t, step = 0) => el.querySelectorAll(q).forEach((e, i) => e.animate([{transform:`translateY(${y}em)`, opacity:0}, {transform:'none', opacity:1}], {duration:460, delay: t + i * step, easing:'cubic-bezier(.2,1.25,.4,1)', fill:'backwards'}));
+  if (cur) pop('.gv-art', .8, 200); pop('.gv-nm,.gv-tg', .8, 280, 70); pop('.gv-tx > .gv-h,.gv-g', .7, 340, 60); pop('.gv-s', .7, 480, 90); pop('.gv-fc', .8, 760, 90);
+  if (!first) tvSnd('whoosh');
+}
+// as pontas do carrossel: o jogo de antes e o de depois, com o nome na lombada (em pé, duas faixas embaixo)
+function gvSides(st, v, ord, on, still, port){
+  const i = ord.indexOf(v.k), N = ord.length, want = on ? {} : {'-1': ord[(i - 1 + N) % N], 1: ord[(i + 1) % N]};
+  [-1, 1].forEach(s => { const c = [...st.querySelectorAll('.gv-sd')].find(e => e._s === s && !e._out), k = want[s]; if (c && c._k === k) return;
+    const mv = port ? `translateY(3em)` : `translateX(${s * 4}em)`;
+    if (c){ c._out = true; if (still) c.remove(); else c.animate([{opacity:1, transform:'none'}, {opacity:0, transform: mv}], {duration:240, easing:'ease-in', fill:'forwards'}).onfinish = () => c.remove(); }
+    if (!k) return;
+    const e = document.createElement('div'); e._k = k; e._s = s; e.className = `gv-sd gv-s${s < 0 ? 'l' : 'r'} gc-cv g-${k}`; e.innerHTML = `${gcBg(k)}<b class="gv-sm">${MODE_NM[k]}</b>`; st.appendChild(e);
+    if (!still) e.animate([{opacity:0, transform: mv}, {opacity:1, transform:'none'}], {duration:480, delay:300, easing:'cubic-bezier(.2,1.1,.3,1)', fill:'backwards'}); });
+}
+// gestos das capas: na estante, uma de cada vez; no cartaz, a dele
+function gvBeat(l, ms){
+  const key = l.map(x => x[0]).join(); if (TV.gvK === key && TV.gvE === l[0][1]) return; TV.gvK = key; TV.gvE = l[0][1]; clearInterval(TV.gvT); clearTimeout(TV.gvT0); if (gvStill()) return; let i = 0;
+  const act = () => { const [k, a] = l[i++ % l.length]; if (!a.isConnected){ clearInterval(TV.gvT); return; } if (!document.hidden && CSS.supports('translate', '1px')) GC_ACT[k](s => [...a.querySelectorAll(s)]); };
+  TV.gvT0 = setTimeout(act, 1200); TV.gvT = setInterval(act, ms);
+}
 let gcT = 0, gcN = 0;
 function gcBeat(){
   const gp = sheetBody.querySelector('.gpick'); clearTimeout(gcT);
@@ -14637,6 +14786,7 @@ function numBox(o){
 const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Junta 5', rabisco:'Rabisco Sem Fio', senha:'Super Senha', impostor:'Impostor', cara:'É a Sua Cara'};
 function gameClick(t){
   const d = t.dataset;
+  if (d.gv){ gvClick(t); return true; }
   if (d.sc){ setScore(d.sc, +d.d); return true; }
   if (d.fadj){ act({t:'fishAdj', id: d.fadj, d: +d.d}); return true; }
   if (d.mode && (t.classList.contains('gcard') || t.classList.contains('gc-free'))){
