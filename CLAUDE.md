@@ -190,6 +190,13 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 - **Classes**: tudo começa com `gc-` (mais `gpick`, `gcard` e a cor `g-<jogo>`), sem tag solta.
 - `node tests/vitrine.js` (6 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS, ROLA (sem jogo, acima de 600 px de altura), ALTURA, ARTE (sai da capa), CORTA, SOBRE (arte por cima de texto ou botão), AGORA (o alto não diz o que acontece, ou repete a capa), PARADA (o jogo em uso não se mexe), TOQUE, VAZA e NOME.
 
+## Vitrine de jogos no Telão (`gv-`)
+
+- O anfitrião diz quantas pessoas vão jogar e passa os jogos no celular (`win = 'gv'`, "Vitrine no Telão" em Sala › Jogos; só com um Telão ligado e sem partida rolando). A TV mostra um cartaz por vez (`gvScene`, `gvPost`) e a fila dos jogos, do que mais combina para o que menos combina.
+- O estado é `GV` (`{k, n, d}`), do anfitrião, enviado por `{k:'gv'}` só às TVs; fechar a janela o apaga (`gvOff`).
+- **Jogo novo**: um item em `GV_I` (objetivo, três passos, `fit(n)`, `min(n)`, o que precisa). Sem ele o jogo não aparece na vitrine. A duração é estimativa, feita dos tempos de fábrica; mudou a fábrica, reveja `min`.
+- O cartaz é um nó só (`data-keep`) e a letra sai da caixa (`--gv-e`). Teste: `node tests/tv-vitrine.js` (`TELAS`, `SCH`, `FOTOS=1`), que falha com CORTA, SOBRE, ORDEM, SETA, SOBRA e JOGO.
+
 ## Relógio do tempo (`tp-`) e a janela dele (`tj-`)
 
 Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão.

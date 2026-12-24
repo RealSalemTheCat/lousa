@@ -8,7 +8,7 @@ const l = s => s.trim().split(/\s+/);
 const SACO = /^ss-(bag|tvbag|tvbn|tvnl|tvprog|tvpg|tvpn|addf|berr|dots|knot|mine|mouth|mw|prog|rope|tuft|slip|sac|old|kbo)/;
 const DONOS = {
   senha: { nome: 'Super Senha', pref: ['ss-'], pronto: true, antigas: [] },
-  vitrine: { nome: 'Vitrine', pref: ['gc-'], antigas: [] },
+  vitrine: { nome: 'Vitrine', pref: ['gc-', 'gv-', 'gv'], antigas: [] },
   impostor: { nome: 'Impostor', pref: ['im-'], pronto: true, antigas: ['im'], usa: SACO },
   final: { nome: 'Final das partidas', pref: ['pf-'], antigas: [] },   // .pf-tr* (placar lacrado) também entra nos placares dos jogos
   stop: { nome: 'Adedonha', pref: ['adx-', 'vtc-', 'cfr-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`

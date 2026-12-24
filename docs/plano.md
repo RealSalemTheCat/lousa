@@ -417,6 +417,8 @@ Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma bibliote
 4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
 5. **Feito.** Capa do Impostor, junto com o jogo (v188).
 
+**Vitrine de jogos no Telão (dez/2026, feita no branch, espera o ok do dono):** cartaz grande por jogo na TV, com objetivo, como funciona, se combina com a quantidade de pessoas e a duração estimada; o anfitrião navega pelo celular. Falta: o ok, a bateria completa, o número da versão e o item do jogo "É a Sua Cara" em `GV_I`.
+
 ## 15. Jogo novo: Impostor (publicado na v188, corrigido na v192; falta o dono conferir no celular e na TV)
 
 Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que só sabe a categoria; dicas em voz alta e votação.
