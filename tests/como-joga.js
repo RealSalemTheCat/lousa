@@ -15,7 +15,7 @@ const JG = process.env.JOGO || 'cara', J = JOGOS[JG], CASOS = J.casos, FIM = J.f
 (async () => {
   const b = await launch(), bad = [], no = (k, x) => { bad.push(`${k} ${x}`); console.log('  falhou:', k, x); }, [w, h] = (process.env.TV || '1280x720').split('x').map(Number), {H, T, end} = await hostTv(b, {n: (+process.env.N || 5) - 1, w, h}), er = [];
   for (const P of [H, T]) P.on('console', m => { if (m.type() === 'error' && !/WebSocket|ERR_|net::/.test(m.text())) er.push(m.text()); });
-  await H.ev(`(S.g.scheme = '${process.env.SCH || 'dark'}', S.g.mute = true, save(), applyTheme(), botThink = () => {}, 1)`); await wait((+process.env.N || 5) * 220);
+  await H.ev(`(S.g.scheme = '${process.env.SCH || 'dark'}', S.g.mute = true, save(), applyTheme(), botThink = () => {}, 1)`); await wait((+process.env.N || 5) * 450);
   for (const [c, cfg] of Object.entries(CASOS)){
     if (process.argv[2] && !process.argv[2].split(',').includes(c)) continue; await H.ev(`(startMode('${JG}'), Object.assign(G.cfg, ${J.def}, ${cfg}), ${c === 'um' ? `(S.g.ssNames = ['Vovó Lurdes','Tio Zé','Maria Fernanda','Bartolomeu'].map((name, i) => ({id:'nm-t' + i, name, icon:'star', accent: ACCENTS[i], on:true})))` : '(S.g.ssNames = [])'}, gPush(), 1)`); await wait(500);
     const antes = await H.ev(`JSON.stringify([G.cfg, G.totals, G.cards, G.phase])`), bt = await H.$('.mode [data-cj="go"]'); if (!bt){ no('ABRE', c + ' sem botão'); continue; } await bt.click(); await wait(700);

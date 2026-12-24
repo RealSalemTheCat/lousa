@@ -4998,7 +4998,7 @@ body.cjon #tv > .tv-main,body.cjon #tv > .tv-top,body.cjon #tv > .tv-bg,body.cjo
 .cj-zl{left:4%}.cj-zr{right:4%}
 .cj-sb{padding:9px 14px;border-radius:15px;background:#fffaf0;color:#2a1500;font:800 15px/1.15 var(--uif);white-space:nowrap;box-shadow:0 8px 16px -10px rgba(0,0,0,.6);transform:translate(-50%,-100%)}
 .cj-sb::after{content:'';position:absolute;left:calc(50% + var(--sx,0px));bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fffaf0}
-.cj-sbg{background:#ffad2a;transform:translate(0,-50%)}
+.cj-sbg{white-space:normal;background:#ffad2a;transform:translate(0,-50%)}
 .cj-sbg::after{left:-7px;top:50%;bottom:auto;margin:-8px 0 0;border:8px solid transparent;border-left:0;border-right-color:#ffad2a}
 .cj-tb{box-sizing:border-box;border-radius:16px;border:1px solid var(--line);border-left:5px solid var(--tc);background:var(--panel2)}
 .cj-tn{display:block;padding:7px 12px 0;font:800 13px/1.2 var(--uif);color:var(--tx)}
