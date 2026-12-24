@@ -376,7 +376,7 @@ Mockup aprovado: `mockups/tempo-telas.html`.
 4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
 5. **Feito.** Na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
 6. **Feito.** Aviso de cada minuto no lugar da pílula "Falta 1 minuto", no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
-7. **Feito, falta publicar.** Relógios que tinham ficado para trás: voto da Adedonha no Telão, contestação do Junta 5 e saco preto do Super Senha por tempo (não mostravam relógio) e a vez do Super Senha (o dono escolheu as placas; Salto dos minutos e fim do tempo esperam o ok dele no mockup `mockups/super-senha-fim.html`). Teste: `node tests/relogios.js`.
+7. **Feito, falta publicar.** Relógios que tinham ficado para trás: voto da Adedonha no Telão, contestação do Junta 5 e saco preto do Super Senha por tempo (não mostravam relógio) e a vez do Super Senha (o dono escolheu as placas; o fim tem os dois jeitos de `mockups/super-senha-fim.html`: tela cheia, de fábrica, ou a carta e o letreiro virando o painel de Fim da vez, com “FIM em tela cheia” desligado). Teste: `node tests/relogios.js`.
 
 ## 5. Pendências antigas
 
