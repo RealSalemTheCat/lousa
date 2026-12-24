@@ -79,7 +79,7 @@ v190 *-resumo*                 “Fim da partida” no título de trás
 v190 cel:fluxo-intervalo*      botão “Próxima rodada” e a frase que o cita
 v190 cel:con-escrita*          “sem limite” no lugar de “sem tempo”
 v190 cel:con-recolhe           idem
-v190 *:con-sorteio*            “sem limite de tempo”
+v190 *con-sorteio*             “sem limite de tempo”
 v190 cel:con-placar            botão “Próxima rodada”
 v190 cel:rabisco-placar        botão “Ver resultado”
 v190 cel:*-sala-placar         “1 pt” e “fim da partida”
