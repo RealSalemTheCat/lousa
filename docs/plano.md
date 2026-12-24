@@ -413,13 +413,23 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    Falta: o dono conferir no celular e na TV de verdade.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
-## 16. Busca de defeitos nos jogos (falta o ok do dono para a main)
+## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): textos com polimento e paralelismo, e o botão que mostra o que cada opção faz em todos os jogos.
+
+1. **Feito.** Lista de propostas revista com ele; descrições começam escondidas e uma escolha só vale para todos os jogos.
+2. **Feito.** Botão e descrições em todas as opções dos seis jogos, nomes e termos iguais em todos. `tests/descricoes.js` confere.
+3. **Feito.** Textos que informavam errado: tempo do Junta 5, memória de votos e respostas da Adedonha entre partidas, limite de categorias,
+   encomendas com regras por rodada e “Todos com todos” (cada dupla joga duas vezes).
+
+## 17. Busca de defeitos nos jogos (falta o ok do dono para a main)
 
 Pedido do dono (dez/2026): repetir nos outros jogos a busca feita no Super Senha. `tests/sorte.js` joga partidas inteiras com regras sorteadas e gente
 que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases curtas.
 
 1. **Feito.** Prendiam a partida: o anfitrião recarregar a página logo depois do STOP! (Adedonha), enquanto as respostas eram juntadas (Junta 5) ou recolhidas
-   (Segue o Fluxo); no Impostor, quem marcaria a última chance sair da sala.
+   (Segue o Fluxo); no Impostor, quem marcaria a última chance sair da sala,
+   ou a vez de dar a dica cair em quem já tinha saído.
 2. **Feito.** Perdiam algo: desenho muito cheio no Rabisco era recusado sem aviso e a página ficava em branco; resposta do Segue o Fluxo de quem caía bem na hora de revelar;
    resposta em nova votação no Junta 5, com um toque atrasado em "Próximo par".
 3. **Feito.** Conta errada: peixes que apareciam no cardume ao corrigir (Segue o Fluxo); resposta com pontos ajustados e depois anulada continuava valendo (Adedonha).
