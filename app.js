@@ -6176,6 +6176,7 @@ function renderMode1(){
   rsTimerSync();
   rsBoardSync();
   ssPlaySync(); ssCvSync();
+  ssNoteGuest();
   if (NET.role === 'host' && G && G.mode === 'senha'){ ssLoadDeck(); if (G.phase === 'play' && !ssWT) ssWatch(); if (G.phase === 'bag') ssBagTimer(); if (G.phase === 'teams') ssDrawArm(); if (G.phase === 'vez' && !MV.ssVoteT) ssVoteArm(); }
   if ((!G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) && stopFxRound !== 'demo') stopFxHide();
   if (!G || G.mode !== 'stop' || G.phase !== 'draw') drawFxStop();
@@ -11900,6 +11901,26 @@ const SSD = {gid:'', deck:[], bag:[], n:0, old:[], pull:{}, fresh:[]};   // bag 
 function ssSaveDeck(){ try{ localStorage.setItem('lousa.ssd', JSON.stringify(SSD)); }catch(_){} }
 function ssLoadDeck(){ if (!G || SSD.gid === G.gid) return; try{ const o = JSON.parse(localStorage.getItem('lousa.ssd') || 'null'); if (o && o.gid === G.gid){ SSD.deck = o.deck || []; SSD.bag = o.bag || []; SSD.mix = !!o.mix; SSD.old = o.old || []; SSD.pull = o.pull || {}; SSD.fresh = o.fresh || []; SSD.n = o.n || 0; SSD.gid = o.gid; } }catch(_){} }
 const ssUsed = () => (S.g.ssUsed || (S.g.ssUsed = []));
+/* histórico do "não repetir": entra toda senha que apareceu na tela (acertada, pulada, anulada, à mostra no fim, a lista inteira da Rajada),
+   mesmo com a opção desligada. Fica em ordem, com a mais recente no fim: quando faltam novas, voltam as mais antigas */
+function ssNote(words){
+  const add = [...new Set(words.map(normT))].filter(Boolean); if (!add.length || labIn()) return;
+  const k = new Set(add), u = ssUsed().filter(w => !k.has(w)).concat(add); S.g.ssUsed = u.slice(-20000); save();
+}
+/* anota no meio da vez, para valer mesmo se o app for fechado antes do fim dela. Cada carta uma vez só */
+function ssNoteNow(tn, v){
+  if (!tn.t0 || hostNow() < tn.t0) return;
+  if (!MV.ssNt || MV.ssNt.id !== tn.id) MV.ssNt = {id: tn.id, s: new Set()};
+  const all = tn.lr && !G.cfg.lrHide ? tn.q.map((_, i) => i) : v.done.map(x => x.i).concat(v.Q.slice(0, 1)), nu = all.filter(i => tn.q[i] && !MV.ssNt.s.has(i));
+  if (nu.length){ nu.forEach(i => MV.ssNt.s.add(i)); ssNote(nu.map(i => tn.q[i].w)); }
+}
+/* o convidado também anota o que saiu: na próxima vez o anfitrião pode ser ele */
+function ssNoteGuest(){
+  if (NET.role !== 'guest' || !G || G.mode !== 'senha' || !G.hist || !G.hist.length) return;
+  const k = G.gid + ':' + G.hist.length; if (MV.ssNg === k) return;
+  const from = MV.ssNg && MV.ssNg.startsWith(G.gid + ':') ? +MV.ssNg.slice(G.gid.length + 1) : 0; MV.ssNg = k;
+  ssNote(G.hist.slice(from).flatMap(h => h.cards.map(e => e.w).concat(h.sn || [])));
+}
 /* palavras guardadas: o que a mesa já pôs no saco fica no aparelho do anfitrião e volta em outras partidas.
    {w, at: última vez que saiu (0 = ainda não), n: quantas vezes, in: quando entrou}. G só leva quantas são; a palavra fica em SSD */
 const SS_GK = 600, ssSack = () => labIn() ? MV.labSack || (MV.labSack = []) : (S.g.ssSack || (S.g.ssSack = [])), ssSackSet = L => { if (labIn()) MV.labSack = L; else S.g.ssSack = L; };   // no laboratório a lista é de mentira
@@ -11921,11 +11942,13 @@ const ssRdN = () => ssSame() ? (G.rd || 0) + 1 : G.round;   // número da rodada
 /* o saco acabou e a mesa escolheu não completar com o banco: a partida termina aqui, sem vezes vazias */
 const ssDry = () => { const c = G.cfg; return !ssSame() && c.src.length === 1 && c.src[0] === 'bag' && c.bagEmpty === 'end' && !SSD.deck.length; };
 function ssBuildDeck(bankOnly){
-  const c = G.cfg, used = c.norep ? new Set(ssUsed()) : new Set();
+  const c = G.cfg, used = new Map(c.norep ? ssUsed().map((w, i) => [w, i]) : []);
   let bank = c.src.some(s => s !== 'bag') || bankOnly ? (ssBankFit(bankOnly ? Object.assign({}, c, {src: ['app', 'dic']}) : c) || []) : [];
-  let pool = bank.filter(x => !used.has(normT(x.w)));
-  if (bank.length && pool.length < 30){ pool = bank.slice(); if (c.norep) MV.ssReset = true; }
-  const deck = ssSpread(pool).map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
+  let pool = ssSpread(bank.filter(x => !used.has(normT(x.w))));
+  // poucas novas: elas saem primeiro, e atrás vêm as que saíram há mais tempo, em grupos de 60 embaralhados
+  if (pool.length < 600){ const old = bank.map(x => [used.get(normT(x.w)), x]).filter(p => p[0] != null).sort((a, b) => a[0] - b[0]).map(p => p[1]).slice(0, 600 - pool.length);
+    for (let i = 0; i < old.length; i += 60) pool = pool.concat(ssSpread(old.slice(i, i + 60))); }
+  const deck = pool.map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
   // saco preto sozinho: ele é o baralho. Junto com o banco, as palavras dele não entram aqui (sumiriam entre milhares): ssBagMix as espalha pelas vezes
   if (!bankOnly && c.src.includes('bag') && !deck.length) return ssShuffle(ssBagCards());
   // três rodadas com as mesmas cartas: o banco inteiro não acabaria nunca. O baralho da partida é o saco mais o que falta para rCards
@@ -12132,7 +12155,7 @@ function ssBegin(){
   G.hist = []; G.adj = {}; G.round = 0; G.rd = 0; G.bag = {}; G.bagOk = {}; G.enc = {}; G.encDone = []; G.tn = null; G.vz = null; G.teams = []; G.v0 = 0; G.stats = {}; G.ban = {}; G.mk = {}; G.mkL = ''; ssPl().forEach(id => { if (ssHasDev(id)) G.mk[id] = 0; });
   // nada da partida anterior continua (o saco fechado prendia a segunda partida em "Misturando as palavras…")
   G.bagShut = 0; G.bagTEnd = 0; G.draw = null; G.sched = []; G.si = 0; G.encW = null; G.encSent = null; G.deckOut = false; G.scoreEnd = false; G.fast = null; G.duo = null; G.cruel = null; MV.ssBagMe = null;
-  SSD.gid = G.gid; SSD.deck = []; SSD.bag = []; SSD.mix = false; SSD.n = 0; SSD.old = old; SSD.pull = {}; SSD.fresh = []; MV.ssReset = false; G.old = old.length; G.sk = bag ? ssSack().length - old.length : 0; G.sack = null;
+  SSD.gid = G.gid; SSD.deck = []; SSD.bag = []; SSD.mix = false; SSD.n = 0; SSD.old = old; SSD.pull = {}; SSD.fresh = []; G.old = old.length; G.sk = bag ? ssSack().length - old.length : 0; G.sack = null;
   if (bag){ G.phase = 'bag'; G.bagT0 = hostNow(); if (!c.bagN) G.bagTEnd = hostNow() + 3400; else if (c.bagEnd === 't') G.bagTEnd = hostNow() + c.bagT * 1000; ssSaveDeck(); ssBagTimer(); return true; }
   return ssAfterBag();
 }
@@ -12187,7 +12210,7 @@ function ssWatch(){
   hostClear(ssWT); ssWT = 0;
   if (NET.role !== 'host' || !G || G.mode !== 'senha' || G.phase !== 'play' || !G.tn) return;
   const tn = G.tn;
-  if (tn.st === 'go'){ const v = ssView(tn, tn.log), now = hostNow();
+  if (tn.st === 'go'){ const v = ssView(tn, tn.log), now = hostNow(); ssNoteNow(tn, v);
     // lista completa (Rajada) ou baralho no fim: a vez acaba sem esperar o relógio
     if ((tn.lr && v.out) || (!tn.lr && v.out && tn.t0 && now > tn.t0)){ ssStop(v.full ? 'full' : 'out'); return; }
     if (tn.t0 && now >= ssTEnd(tn, v)){ ssStop('time'); return; } }
@@ -12212,8 +12235,8 @@ function ssClose(){
   if (!tn.lr){ v.Q.forEach(i => { const x = tn.q[i]; if (x.s === 'enc'){ if (!reached.has(i)) cards.push({w: x.w, c: x.c, d: x.d, s: x.s, by: x.by, r:'m', i}); return; } (reached.has(i) || i === seen ? bottom : back).push(x); }); }
   SSD.seen = seen >= 0 && tn.q[seen] ? tn.q[seen].w : '';
   ssGiveBack(back, true); ssGiveBack(bottom); ssSaveDeck();
-  if (c.norep){ const u = ssUsed(); cards.forEach(e => { if (e.s !== 'bag' && e.s !== 'enc' && e.r !== 'm'){ const k = normT(e.w); if (!u.includes(k)) u.push(k); } }); if (u.length > 20000) u.splice(0, u.length - 20000); save(); }
-  const h = {k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards, bonus: v.full ? c.lrBonus : 0, why: tn.why, dev: tn.dev, at: tn.c0, dur: tn.dur, ts: ssTimes(tn)};
+  ssNote(cards.filter(e => tn.lr || e.r !== 'm').map(e => e.w).concat(SSD.seen || []));
+  const h = {k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards, bonus: v.full ? c.lrBonus : 0, why: tn.why, dev: tn.dev, at: tn.c0, dur: tn.dur, ts: ssTimes(tn)}; if (SSD.seen) h.sn = SSD.seen;   // sn = a que estava à mostra
   G.hist.push(h); ssStats(h, tn); ssSackSeen(cards);
   G.tn = null; G.phase = 'vez'; G.vz = {h: G.hist.length - 1, vote: null};
   ssSyncTotals();
@@ -13139,7 +13162,7 @@ function ssSetupHTML(){
         + ssRow('Onde entram', ssSeg('encWhere', [['first', 'No começo'], ['mix', 'Misturadas']], c.encWhere), 1, c.encWhere === 'first' ? 'Todas abrem a vez de quem recebe.' : 'A primeira abre a vez; as outras entram a cada 2 ou 3 cartas.')
         + ssRow('Pular encomenda', ssSeg('encSkip', [['no', 'Não pode'], ['yes', 'Pode']], c.encSkip), 1, c.encSkip === 'no' ? 'Quem recebe tem que acertar ou anular; o tempo continua correndo.' : 'Pulada conta como perdida e não volta.')
         + ssRow('Encomenda acertada vale', ssStep('encPts'), 0, 'Pontos por senha para a equipe que recebeu.') + ssRow('Perdida dá a quem mandou', ssStep('encLost'), 0, 'Pontos por senha pulada, anulada ou sem tempo.') : ''))}
-    ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'O app dá preferência a senhas novas neste celular.') + (c.norep ? ssRow('Já saíram neste aparelho', `<span class="ss-bnr"><b class="ss-num">${used.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></span>`) : ''))}
+    ${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'Toda senha que aparece na tela, acertada ou não, sai do sorteio neste celular. Quando faltam novas, voltam as mais antigas.') + (c.norep ? ssRow('Já saíram neste aparelho', `<span class="ss-bnr"><b class="ss-num">${used.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></span>`) : ''))}
     ${ssSec('Senhas banidas', ssRow('A mesa também pode banir', ssTg('banM'), 0, 'Mais da metade da mesa bane uma senha. O anfitrião sempre pode.') + ssRow('Banidas até agora', `<span class="ss-bnr"><b class="ss-num">${ssBans().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="bans">Gerenciar</button></span>`))}
     ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick'), 0, 'Som nos últimos 10 segundos.'))}
     ${optF()}
