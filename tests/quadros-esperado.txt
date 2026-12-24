@@ -89,3 +89,6 @@ v197 tv:senha-*                outras senhas sorteadas (dificuldade revista e pr
 v197 cel:impostor-regras*      faixas de proporção, dicionário, tipos, saco preto, repetição e banidas
 v197 cel:impostor-categorias*  tela nova
 v197 impostor-saco*            tela nova: saco preto no Impostor
+v191 *con-contesta             prazo para contestar no relógio do app
+v191 *senha-ss*                relógio da vez em placas
+v191 cel:senha-deite           idem

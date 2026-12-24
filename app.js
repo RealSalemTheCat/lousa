@@ -2857,12 +2857,15 @@ const frzEl = document.createElement('div'); frzEl.className = 'tfreeze'; docume
 /* ================= relógio do tempo (tp-) =================
    Um desenho só para o tempo em todas as telas: o estilo escolhido (TP_SETS) diz as peças de cada tela (tpLook) e os ajustes
    finos (TP_FX) ligam e desligam o resto. Quem manda no tempo continua sendo o TM; aqui só se desenha.
-   - A tela deixa um lugar vazio (#tpT número, #tpB barra, #tpV votação, .tp-tv no Telão; na lousa é o próprio #timer) com data-tps:
+   - A tela deixa um lugar vazio (#tpT número, #tpB barra, .tp-v votação, .tp-tv no Telão; na lousa é o próprio #timer) com data-tps:
      o morph não mexe dentro dele, e TPC.sync() devolve as peças depois de cada redesenho.
    - Nenhum efeito recebe toque. Só o FIM em tela cheia segura os toques, enquanto cobre a tela.
    - Quando o tempo acaba, a tela de baixo não muda até o FIM cobrir tudo (TPC.hold): sem isso o teclado que desce e a troca de
      fase apareciam como um salto. Quem redesenha pergunta antes: renderMode, tvRender e fitVVNow.
-   - O Super Senha tem relógio próprio. A votação da Adedonha fica só com a barra e os segundos. */
+   - Prazo que não é do TM (uma votação, o saco preto): o lugar leva data-tpe (quando acaba, na hora do anfitrião) e data-tpd
+     (duração), por tpDl. Votação fica só com a barra e os segundos.
+   - Na vez do Super Senha quem conta é o palco dele (ssTpAt): o tempo ganho e perdido chega ao relógio junto com o rastro de luz,
+     e a barra e o fim da vez são de lá. Aqui ficam o número, o contorno e a batida. */
 const TP_SETS = [['jogo', 'Cada jogo do seu jeito', 'Placas para escrever, contorno para desenhar, onda no Segue o Fluxo'], ['placas', 'Placas', 'As placas viram em todas as telas'],
   ['contorno', 'Contorno', 'A fita dá a volta na tela em todos os jogos'], ['pavio', 'Pavio', 'Uma corda acesa queima em volta da tela'], ['discreto', 'Discreto', 'Número e traço fino, sem festa no fim']];
 const TP_FX = {jogo:{edge:'batida', big:'fundo', fim:1, min:'todo', pl:'misto'}, placas:{edge:'batida', big:'fundo', fim:1, min:'todo', pl:'sempre'}, contorno:{edge:'batida', big:'fundo', fim:1, min:'todo'}, pavio:{edge:'batida', big:'fundo', fim:1, min:'todo'}, discreto:{edge:'', big:'', fim:0, min:'todo'}};
@@ -2889,6 +2892,9 @@ function tpLook(set, k, game){
   return k === 'voto' ? {num:'num', bar:true, rim:''} : {num:'num', bar:false, rim: set === 'pavio' ? 'corda' : 'fita'};
 }
 const tpBar = '<i class="tp-sb" id="tpB" data-tps></i>', tpNum = '<div class="tp-sl" id="tpT" data-tps></div>';
+/* lugar de um prazo de votação, no celular e no Telão: barra e segundos. off = já decidiu (fica apagado e parado, sem mexer no layout) */
+const tpDlAt = (end, dur) => `data-tpe="${Math.round(end)}" data-tpd="${dur}"`;
+const tpDl = (end, dur, off, cls) => `<div class="tp-v ${cls || ''}" data-k="tpv" data-tps data-keep ${tpDlAt(end, dur)} data-off="${off ? 1 : 0}"></div>`;
 const TPC = (() => {
   let calm = false;
   const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), EO = 'cubic-bezier(.2,.8,.3,1)', SPR = 'cubic-bezier(.34,1.56,.64,1)';
@@ -3110,13 +3116,24 @@ const TPC = (() => {
     t(){ return (performance.now() - this.t0) / 1000; },
     start(){
       this.stop(); this.on = true; const typing = seen() < full() * .8; this.t0 = performance.now() - (typing ? 160 : 0); this.fl = 0; this.tv = TV.on; this.z = TV.on ? Math.max(1, innerHeight / 450) : 1;
-      this.W = innerWidth; this.H = full(); this.D = Math.min(2, devicePixelRatio || 1); this.cov = setTimeout(() => this.cover(), TB * 1000 - (typing ? 160 : 0));
+      this.tc = TC; this.sum = this.wait = this.s = null; this.sq = 0; this.W = innerWidth; this.H = full(); this.D = Math.min(2, devicePixelRatio || 1); this.cov = setTimeout(() => this.cover(), TB * 1000 - (typing ? 160 : 0));
       const c = this.c = document.createElement('canvas'); c.className = 'tp-cv'; c.width = this.W * this.D; c.height = this.H * this.D; c.style.height = this.H + 'px'; this.g = c.getContext('2d'); document.body.append(c);
-      const h = where && (where.board ? board : where.box), b = h && h.getBoundingClientRect(); this.R = b ? {x: b.left, y: b.top, w: b.width, h: b.height, r: rad()} : {x:0, y:0, w: this.W, h: seen(), r: rad()};
+      const h = where && (where.board ? board : where.box || where.host), b = h && h.getBoundingClientRect(); this.R = b ? {x: b.left, y: b.top, w: b.width, h: b.height, r: rad()} : {x:0, y:0, w: this.W, h: seen(), r: rad()};
       const pl = look.num === 'placas' || !!card; this.k = look.rim || 'placas';
       const w = this.w = el('tp-fw ' + (this.k === 'placas' ? 'tp-red' : this.k === 'corda' ? 'tp-wht tp-fire' : 'tp-wht')); w.style.fontSize = Math.min(this.W * .335, this.H * .4) + 'px'; w.style.top = this.H / 2 + 'px'; w.style.visibility = 'hidden';
       this.L = [...'FIM'].map(ch => { const n = pl ? new Tile(ch).e : el('tp-fl', ch); w.append(n); return n; }); document.body.append(w);
       if (card){ card.t.set('I', 40); if (this.k !== 'placas'){ card.t.x.forEach((h, i) => { if (i !== 1) h.firstChild.classList.add('tp-old'); }); card.w.classList.add('tp-cl'); } }
+    },
+    /* vez do Super Senha: a cobertura leva o resumo da vez e só abre quando a tela seguinte já está embaixo dela.
+       sum() = [[ícone, número, nome], …], de novo a cada quadro (a última marca pode chegar atrasada); wait() = ainda não pode abrir */
+    keep(sum, wait){ this.sum = sum; this.wait = wait; this.tc = 1e9; const s = this.s = el('tp-sm' + (this.tv ? ' tp-ontv' : '')); document.body.append(s); this.fit(); },
+    /* o celular pode girar com a tela coberta */
+    fit(){ this.W = innerWidth; this.H = innerHeight; const c = this.c; c.width = this.W * this.D; c.height = this.H * this.D; c.style.height = this.H + 'px'; const f = Math.min(this.W * .335, this.H * .36), y = this.H / 2 - f * .22;
+      this.w.style.fontSize = f + 'px'; this.w.style.top = y + 'px'; this.s.style.top = y + f * .5 + Math.max(16, f * .2) + 'px'; this.s.style.fontSize = Math.max(17, Math.min(f * .2, this.W * .05)) + 'px'; this.rz = this.t(); },
+    count(t){
+      const L = this.sum(), k = L.map(x => x[1] + x[2]).join('|'); if (k !== this.sk){ this.sk = k; this.s.innerHTML = L.map(x => `<span class="tp-smi"><span class="tp-smr"><span class="tp-smc ${x[3] || ''}">${x[0]}</span><b class="tp-smn">${x[1]}</b></span><span class="tp-smt">${x[2]}</span></span>`).join(''); }
+      if (!this.sq && t >= TB - .02){ this.sq = 1; if (!calm) [...this.s.children].forEach((n, i) => n.animate([{transform:'translateY(60%) scale(.7)', opacity:0}, {transform:'none', opacity:1}], {duration:420, delay:i * 90, easing:SPR, fill:'backwards'})); this.s.style.visibility = 'visible'; }
+      if (this.tc > 1e8 && t >= TB + 1.1){ if (t < 7 && this.wait()) this.rl = 0; else { if (!this.rl) this.rl = t; if (t - Math.max(this.rl, this.rz) > .3) this.tc = t + .08; } }
     },
     /* o relógio (ou a placa que contava) cresce até o meio da tela e vira o FIM */
     fly(){
@@ -3131,13 +3148,13 @@ const TPC = (() => {
       this.L.forEach((n, i) => n.animate([{transform:'none'}, {transform:`rotate(${(i - 1) * 7}deg) translateY(${i === 1 ? -6 : 3}%)`, offset:.45}, {transform:'none', offset:.8}, {transform:'none'}], {duration:640}));
     },
     leave(){
-      this.fl = 2; const wt = this.k === 'onda';
+      this.fl = 2; const wt = this.k === 'onda'; if (this.s) [...this.s.children].forEach((n, i) => n.animate([{transform:'none', opacity:1}, {transform:'translateY(30%) scale(.9)', opacity:0}], {duration:200, delay:i * 30, easing:'cubic-bezier(.5,0,.9,.5)', fill:'both'}));
       this.L.forEach((n, i) => n.animate(wt ? [{transform:'none', easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:`translateY(${this.H * .62}px) rotate(${(i - 1) * 16}deg)`}]
         : [{transform:'none'}, {transform:'translateY(6%) scale(.94)', offset:.25, easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:`translateY(-${this.H * .7}px) rotate(${(i - 1) * 9}deg)`}], {duration: wt ? 560 : 460, delay:i * 45, fill:'both'}));
     },
     /* a tela está coberta: agora a de baixo pode mudar */
     cover(){ clearTimeout(this.cov); this.cov = 0; if (!this.on) return; this.done = true; ended = false; const L = [...this.pend]; this.pend.clear(); drop(); L.forEach(f => { try{ f(); }catch(e){ nlog('tp-err', String(e && e.message)); } }); sync(1); },
-    stop(){ if (this.cov) this.cover(); this.on = false; this.done = false; this.pt = []; if (this.c) this.c.remove(); if (this.w) this.w.remove(); this.c = this.w = null; },
+    stop(){ if (this.cov) this.cover(); this.on = false; this.done = false; this.pt = []; if (this.c) this.c.remove(); if (this.w) this.w.remove(); if (this.s) this.s.remove(); this.c = this.w = this.s = this.sum = null; this.rl = 0; this.sk = ''; },
     /* retângulo de cantos redondos, com a borda ondulada (fogo) ou lisa (fita) */
     box(x, y, w, h, r, am, ph){
       const g = this.g; if (w <= 0 || h <= 0) return; r = Math.min(r, w / 2, h / 2);
@@ -3147,7 +3164,7 @@ const TPC = (() => {
       P.forEach((p, i) => { const d = am * (Math.abs(Math.sin(i * .42 + ph)) * .7 + Math.abs(Math.sin(i * .23 - ph * 1.6)) * .6 - .6); g[i ? 'lineTo' : 'moveTo'](p[0] + p[2] * d, p[1] + p[3] * d); }); g.closePath();
     },
     draw(dt){
-      const t = this.t(), g = this.g, W = this.W, H = this.H, z = this.z; if (t > TD + .05){ this.stop(); return; }
+      const t = this.t(); if (this.sum) this.count(t); const g = this.g, W = this.W, H = this.H, z = this.z, TC = this.tc, TD = TC + .63; if (t > TD + .05){ this.stop(); return; }
       if (t >= TA && !this.fl) this.fly(); if (t >= TC - .08 && this.fl === 1) this.leave();
       g.setTransform(this.D, 0, 0, this.D, 0, 0); g.clearRect(0, 0, W, H); if (t < TA) return;
       const q = io3((t - TA) / (TB - TA)), o = io3((t - TC) / (TD - TC)), out = t >= TC; if (out) this.c.style.pointerEvents = 'none';
@@ -3206,7 +3223,7 @@ const TPC = (() => {
   const Hop = {
     l: null, raf: 0, tm: 0,
     off(now){
-      cancelAnimationFrame(this.raf); clearTimeout(this.tm); const l = this.l, s = this.s; this.l = this.s = null; if (s) s.els.forEach(e => e.style.opacity = '');
+      cancelAnimationFrame(this.raf); clearTimeout(this.tm); const l = this.l, s = this.s; this.l = this.s = null; if (s){ s.els.forEach(e => e.style.opacity = ''); if (s.clk) s.clk.style.opacity = ''; }
       if (l) if (now || calm) l.remove(); else l.animate([{opacity:1}, {opacity:0}], {duration:140, fill:'forwards'}).onfinish = () => l.remove();
     },
     go(n, src){
@@ -3216,12 +3233,12 @@ const TPC = (() => {
       put(last ? RED : src.col); d.append(t.e); g.append(w, d); l.style.height = src.H + 'px'; l.append(g); document.body.append(l);
       // o maior tamanho em que algarismo e palavra cabem com folga, já contando o balanço da mola
       g.style.fontSize = '100px'; const em = Math.min(src.em, src.W * .88 / (w.offsetWidth / 100 + .77)); g.style.fontSize = em + 'px';
-      const dw = em * .7, gap = em * .07, ww = w.offsetWidth, sh = -(gap + ww) / 2, OUT = last ? 2150 : 1750;
+      const dw = em * .7, gap = Math.max(5, em * .07), ww = w.offsetWidth, sh = -(gap + ww) / 2, OUT = last ? 2150 : 1750;
       if (calm){ w.style.left = dw / 2 + gap + 'px'; g.style.transform = `translate(${src.x + sh}px,${src.y}px)`; l.animate([{opacity:0}, {opacity:1}], {duration:200}); this.tm = setTimeout(() => this.off(), OUT); return true; }
       // com placa, a cópia assume o lugar já no primeiro quadro; no número simples, só depois de ficar inteira em cima dele
       const ghost = o => src.els.forEach(e => e.style.opacity = o); ghost(src.fade ? '' : 0);
       const ring = el('tp-mr' + (last ? ' tp-ml' : '')); ring.style.cssText = `left:${src.x - em * .6}px;top:${src.y - em * .6}px;width:${em * 1.2}px;height:${em * 1.2}px;border-width:${Math.max(2, em * .035)}px;opacity:0`; l.prepend(ring);
-      const io = p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), sin = Math.sin, exp = Math.exp, PI = Math.PI, up = src.H * .06, k0 = c0.h / em, A = 120, B = 520, O = 640, S = 190, E = 590, F = src.fade ? 90 : 20, rise = Math.min(src.H * .12, (c0.y - c0.h / 2) * 1.3); // rise: quanto sobe antes de descer para o meio da tela, sem passar da borda de cima
+      const io = p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), sin = Math.sin, exp = Math.exp, PI = Math.PI, up = src.clk ? em * .16 : src.H * .06, k0 = c0.h / em, A = 120, B = 520, O = 640, S = 190, E = 590, F = src.fade ? 90 : 20, rise = src.clk ? Math.min(em * .4, (c0.y - c0.h / 2) * .8) : Math.min(src.H * .12, (c0.y - c0.h / 2) * 1.3); // rise: quanto sobe antes de descer para o meio da tela, sem passar da borda de cima
       let c = null, flip = false; const t0 = performance.now();
       const draw = now => {
         if (this.l !== l) return; const ms = Math.max(0, now - t0), z = ms - OUT; let x, y, a = 0, sx = 1, sy = 1, p;
@@ -3244,7 +3261,7 @@ const TPC = (() => {
         g.style.transform = `translate(${(x + sh * op).toFixed(2)}px,${y.toFixed(2)}px) rotate(${a.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
         w.style.visibility = op > .01 ? '' : 'hidden'; w.style.left = (dw / 2 + gap - (gap + dw) * (1 - op)).toFixed(2) + 'px'; w.style.width = (dw + (ww - dw) * Math.min(1, op)).toFixed(2) + 'px';
         if (src.fade) d.style.opacity = ms < 90 ? ms / 90 : z > E ? Math.max(0, 1 - (z - E) / F) : 1;
-        ghost(src.fade && (ms < 90 || z >= E) ? '' : ms < A ? 0 : .2);
+        ghost(src.fade && (ms < 90 || z >= E) ? '' : ms < A || src.clk ? 0 : .2); if (src.clk) src.clk.style.opacity = z > S ? cl((z - S) / (E - S - 120)) : 1 - cl((ms - A) / 200);
         let b = 0; if (last) for (const h of [1180, 1560]) if (ms > h && ms < h + 340){ const q = (ms - h) / 340; b = -10 * sin(q * PI * 4.5) * (1 - q); } d.style.transform = b ? `rotate(${b.toFixed(2)}deg)` : '';
         const r = (ms - B - 40) / 520; if (r > 0 && r < 1){ const e = 1 - Math.pow(1 - r, 3); ring.style.opacity = (r < .1 ? r * 8.5 : .85 * (1 - (r - .1) / .9)).toFixed(3); ring.style.transform = `scale(${(.55 + 1.15 * e).toFixed(3)})`; } else ring.style.opacity = 0;
         this.raf = requestAnimationFrame(draw);
@@ -3267,14 +3284,15 @@ const TPC = (() => {
   }
   function minute(n){
     if (!where || where.k === 'voto' || Fin.on || n > 9 || win) return false;
-    const tv = where.k === 'tv', d0 = minEl();
+    const ss = where.k === 'ss', tv = where.k === 'tv' || (ss && TV.on), d0 = minEl();
     if (look.num === 'num' && !look.rim){ if (!d0) return false; spring(num.e, 2.2); return true; } // discreto: só o relógio pula
     const plate = d0 && d0.classList.contains('tp-t'), H = seen(), W = tv ? innerWidth : where.board ? board.clientWidth : innerWidth, bx = where.board ? board.getBoundingClientRect() : null;
     const at = () => { const e = minEl(); if (e) return spot(e); return where && where.hide ? {x: bx.left + bx.width / 2, y: bx.top + 26, h: 16} : null; };
     const c = at(); if (!c) return false;
-    const em = tv ? innerHeight / 6 : Math.min(104, W * .27, H * .17), y = tv ? innerHeight * .42 : Math.min(H - em, c.y + Math.max(em * 1.05, (H - c.y) * .3));
+    // na vez do Super Senha o meio da tela é da senha: o Salto abre em cima do próprio relógio, que some enquanto isso, e nada cobre a carta
+    const nb = ss && num.e.getBoundingClientRect(), em = ss ? Math.min(c.h * (tv ? 1.45 : 1.18), W * .2) : tv ? innerHeight / 6 : Math.min(104, W * .27, H * .17), y = ss ? Math.max(c.y, em * .5 + 5) : tv ? innerHeight * .42 : Math.min(H - em, c.y + Math.max(em * 1.05, (H - c.y) * .3));
     const q = num && num.e.querySelector('.tp-t'), v = q && getComputedStyle(q), g = x => v.getPropertyValue(x).trim(), light = !tv && (where.board ? bigs.classList.contains('tp-lt') : document.documentElement.dataset.scheme === 'light');
-    return Hop.go(n, {at, els: d0 ? [d0] : [], fade: !plate, col: v ? [g('--tp-f'), g('--tp-e'), g('--tp-x')] : light ? ['#2b2b32', '#121216', '#fbf8f1'] : ['#fbf8f1', '#c9c3b6', '#1a191d'], em, x: bx ? bx.left + bx.width / 2 : innerWidth / 2, y, H, W, cls: tv ? ' tp-ontv' : '', land: () => num && spring(num.e, 1)});
+    return Hop.go(n, {at, els: d0 ? [d0] : [], fade: !plate, col: v ? [g('--tp-f'), g('--tp-e'), g('--tp-x')] : light ? ['#2b2b32', '#121216', '#fbf8f1'] : ['#fbf8f1', '#c9c3b6', '#1a191d'], em, x: ss ? cl(nb.left + nb.width / 2, em * 1.6 + 10, W - em * 1.6 - 10) : bx ? bx.left + bx.width / 2 : innerWidth / 2, clk: ss ? num.e : null, y, H, W, cls: tv ? ' tp-ontv' : ss ? ' tp-onss' : '', land: () => num && spring(num.e, 1)});
   }
   /* amostra na janela do tempo: sai do botão tocado e volta para ele */
   function minuteDemo(n, b){
@@ -3286,29 +3304,32 @@ const TPC = (() => {
   let where = null, look = {}, fx = {}, key = '', num = null, bar = null, rim = null, lastS = -1, ended = false, raf = 0, lt = 0;
   const rad = () => where && where.board ? parseFloat(getComputedStyle(board).borderTopLeftRadius) || 0 : TV.on ? 10 : parseFloat(getComputedStyle(frzEl).borderTopLeftRadius) || 18;
   function find(){
-    if (TV.on){ const c = [...TV.el.querySelectorAll('.tp-tv')].filter(e => !e.closest('.tv-gone')).pop(); return c && (TM.run || TM.paused || ended) ? {k:'tv', slot: c, game: G ? G.mode : 'livre', box: imBox()} : null; }
+    const ss = ssTpAt(); if (ss) return ss;
+    const on = e => !!(TM.run || TM.paused || ended || e.dataset.tpe), vote = r => [...r.querySelectorAll('.tp-v')].filter(e => !e.closest('.tv-gone')).pop();
+    if (TV.on){ const v = vote(TV.el); if (v) return {k:'voto', slot: v, bar: v};
+      const c = [...TV.el.querySelectorAll('.tp-tv')].filter(e => !e.closest('.tv-gone')).pop(); return c && on(c) ? {k:'tv', slot: c, game: G ? G.mode : 'livre', box: imBox()} : null; }
     if (modeOpen()){
-      const v = modeEl.querySelector('#tpV'); if (v) return {k:'voto', slot: v, bar: v};
-      const s = modeEl.querySelector('#tpT'); return s && (TM.run || TM.paused || ended) ? {k:'mode', slot: s, bar: modeEl.querySelector('#tpB'), game: imBox() ? 'impostor' : '', box: imBox()} : null; }
+      const v = vote(modeEl); if (v) return {k:'voto', slot: v, bar: v};
+      const s = modeEl.querySelector('#tpT'); return s && on(s) ? {k:'mode', slot: s, bar: modeEl.querySelector('#tpB'), game: imBox() ? 'impostor' : '', box: imBox()} : null; }
     if (presenting || !(TM.run || TM.paused || ended)) return null;
     return {k: G && G.mode === 'fluxo' && G.phase === 'write' ? 'fluxo' : rsDrawing() ? 'rsd' : 'livre', slot: timerEl, board: true, hide: tRule('tPill') === false};
   }
-  /* o que falta: do relógio da sala ou, na votação, do prazo do cartão */
-  const clock = () => where.k === 'voto' ? {left: +where.slot.dataset.off ? where.lf || 0 : (where.lf = Math.max(0, G.cfg.vtime * 1000 - (performance.now() - MV.vt0))), dur: G.cfg.vtime * 1000, run: !+where.slot.dataset.off}
-    : {left: ended ? 0 : Math.max(0, TM.run ? tmLeft() : TM.left || 0), dur: TM.dur || 1, run: TM.run};
+  /* o que falta: do prazo escrito no lugar (tpDl) ou do relógio da sala */
+  const clock = () => { if (where.k === 'ss') return ssTpNow(); const s = where.slot, d = s.dataset; if (d.tpe){ if (!+d.off || s._lf == null || s._le !== d.tpe){ s._le = d.tpe; s._lf = cl(+d.tpe - hostNow(), 0, +d.tpd); } return {left: s._lf, dur: +d.tpd, run: !+d.off && s._lf > 0}; }
+    return {left: ended ? 0 : Math.max(0, TM.run ? tmLeft() : TM.left || 0), dur: TM.dur || 1, run: TM.run}; };
   function drop(){ if (num) num.e.remove(); if (bar) bar.e.remove(); if (rim) rim.off(); num = bar = rim = null; key = ''; where = null; bigOff(); if (Hop.l && !Hop.l.classList.contains('tp-ontop')) Hop.off(); }
   function sync(force){
     if (Fin.on && !Fin.done) return;
     const w = find(); if (!w){ if (where) drop(); return; }
     const c = tpCfg(), lite = w.board ? lum(getComputedStyle(board).getPropertyValue('--bg').trim() || '#ffffff') > .3 : !TV.on && document.documentElement.dataset.scheme === 'light';
-    const k = [w.k, w.game, c.set, JSON.stringify(c.fx), lite, w.hide, TV.on && TV.leve, G ? G.gid : '', w.box ? w.box._n : ''].join('|'), same = k === key; if (w.k === 'voto' && where) w.lf = where.lf; where = w;
+    const k = [w.k, w.game, c.set, JSON.stringify(c.fx), lite, w.hide, w.slot.dataset.tpd, TV.on && TV.leve, G ? G.gid : '', w.box ? w.box._n : '', w.id].join('|'), same = k === key && (w.k !== 'ss' || (num && num.e.isConnected)); where = w;
     if (!same){
-      drop(); where = w; key = k; calm = matchMedia('(prefers-reduced-motion:reduce)').matches; look = tpLook(c.set, w.k, w.game); fx = w.k === 'voto' ? Object.assign({}, c.fx, {edge:'', big:'', fim:0}) : c.fx; lastS = -1;
-      const pl = c.fx.pl, small = w.board || w.k === 'voto', two = w.k === 'voto' && G.cfg.vtime < 60;
-      if (!w.hide){ num = look.num !== 'placas' ? new Num() : w.k !== 'tv' && (pl === 'fim' || (pl === 'misto' && small)) ? new Duo(two) : new Plates(two); num.e.classList.add({tv:'tp-tn', voto:'tp-vt', mode:'tp-hd'}[w.k] || 'tp-bd'); if (w.board && !lite) num.e.classList.add('tp-dk'); }
+      drop(); where = w; key = k; calm = matchMedia('(prefers-reduced-motion:reduce)').matches; look = tpLook(c.set, w.k, w.game); fx = w.k === 'voto' ? Object.assign({}, c.fx, {edge:'', big:'', fim:0}) : w.k === 'ss' ? Object.assign({}, c.fx, {big:''}) : c.fx; lastS = -1;
+      const pl = c.fx.pl, small = !TV.on && (w.board || w.k === 'voto'), two = w.k === 'voto' && +w.slot.dataset.tpd < 60000;
+      if (!w.hide){ num = look.num !== 'placas' ? new Num() : w.k !== 'tv' && (pl === 'fim' || (pl === 'misto' && small)) ? new Duo(two) : new Plates(two); num.e.classList.add({tv:'tp-tn', voto:'tp-vt', mode:'tp-hd', ss: TV.on ? 'tp-dk' : 'tp-ss'}[w.k] || 'tp-bd'); if (w.board && !lite) num.e.classList.add('tp-dk'); }
       // Modo Desempenho na TV: o contorno redesenha a tela inteira a cada quadro (é o que mais pesa), então a barra conta o tempo no lugar dele
-      const lv = TV.on && TV.leve; if ((look.bar || (lv && look.rim)) && !w.board){ bar = new Bar(); }
-      if (!lv && (look.rim || fx.edge)){ const q = w.box ? w.box._u : 1; rim = w.box ? new Rim(w.box, TV.on ? 12 / q : 26, false, TV.on ? 1.2 : w.box.offsetHeight < 600 ? .66 : .8, lite, q) : new Rim(w.board ? board : document.body, rad(), !w.board, TV.on ? Math.max(1.25, innerHeight / 580) : 1, lite); if (TV.on && !w.box) rim.c.classList.add('tp-ontv'); }
+      const lv = TV.on && TV.leve; if ((look.bar || (lv && look.rim)) && !w.board && w.k !== 'ss'){ bar = new Bar(); }
+      if (!lv && (look.rim || fx.edge)){ const q = w.box ? w.box._u : 1; rim = w.box ? new Rim(w.box, TV.on ? 12 / q : 26, false, TV.on ? 1.2 : w.box.offsetHeight < 600 ? .66 : .8, lite, q) : new Rim(w.board ? board : w.host || document.body, rad(), !w.board, TV.on ? Math.max(1.25, innerHeight / 580) : 1, lite); if (TV.on && !w.box) rim.c.classList.add('tp-ontv'); }
       bigs.className = 'tp-bg' + (lite ? ' tp-lt' : '') + (TV.on ? ' tp-ontv' : '');
       if (force && !ended && lastS < 0){ const x = clock(); lastS = Math.ceil(x.left / 1000); if (num) num.set(lastS, false); }
     }
@@ -3319,9 +3340,15 @@ const TPC = (() => {
   }
   function paint(dt, t){
     if (where && !(Fin.on && Fin.done && !key)){
-      const c = clock(), s = Math.ceil(c.left / 1000), p = cl(c.left / c.dur);
-      if (num && (s !== lastS || ended !== num.en)){ num.en = ended; num.set(s, ended); }
-      if (s !== lastS){ if (lastS > s && c.run && s > 0){ if (s <= 5){ if (num) num.beat(s); if (rim && fx.edge === 'batida' && look.rim !== 'baile') rim.hit(s, num && num.e); if (where.k !== 'voto' && look.rim !== 'baile') bigN(s); } if (rim) rim.beat(s); } if (s > 5) bigOff(); lastS = s; }
+      const c = clock(), s = Math.ceil(c.left / 1000), p = cl(c.left / c.dur), fim = ended || !!c.fim;
+      if (num && (s !== lastS || fim !== num.en || !!c.one !== num.one)){ num.en = fim; num.one = !!c.one; num.set(s, fim); num.e.classList.toggle('tp-one', num.one); if (num.one) heat(num.e, 60); }
+      // na vez do Super Senha quem conta é o palco: o Salto dos minutos e o FIM saem daqui, uma vez só por vez jogada
+      if (where.k === 'ss' && !Fin.on){
+        if (ssM.id !== where.id) ssM = {id: where.id, n: 99, f: 0};
+        if (c.run && lastS === s + 1 && s && s % 60 === 0 && s / 60 < ssM.n){ ssM.n = s / 60; minuteMark(s, c.dur); }
+        if (fim && !ssM.f){ ssM.f = 1; if (fx.fim && c.wait){ finish(true); if (Fin.on) Fin.keep(c.sum, c.wait); lastS = s; return; } }
+      }
+      if (s !== lastS){ if (lastS > s && c.run && s > 0){ if (s <= 5){ if (num) num.beat(s); if (rim && fx.edge === 'batida' && look.rim !== 'baile') rim.hit(s, num && num.e); if (where.k !== 'voto' && where.k !== 'ss' && look.rim !== 'baile') bigN(s); } if (rim) rim.beat(s); } if (s > 5) bigOff(); lastS = s; }
       if (bar) bar.at(p, s, c.left, fx.edge);
       if (rim) rim.draw(look.rim, {p, left: c.left, run: c.run, edge: fx.edge, big: Fin.on}, dt, t);
     }
@@ -3330,10 +3357,12 @@ const TPC = (() => {
   function loop(now){
     raf = 0; const dt = Math.min(.05, Math.max(0, (now - lt) / 1000)); lt = now;
     try{ paint(dt, now / 1000); }catch(e){ nlog('tp-err', String(e && e.message)); if (Fin.on) Fin.stop(); drop(); }
-    if (Fin.on || (where && (TM.run || ended || where.k === 'voto' || (rim && (rim.pt.length || rim.b.length))))){
+    if (Fin.on || (where && (TM.run || ended || clock().run || where.k === 'ss' || (rim && (rim.pt.length || rim.b.length))))){
       if (TV.on && TV.leve && !Fin.on) setTimeout(() => { raf = requestAnimationFrame(loop); }, 200), raf = -1; else raf = requestAnimationFrame(loop); }
   }
+  let ssM = {id:'', n:99, f:0};
   /* o tempo acabou. cover: a tela muda agora (revela, trava, recolhe), então o FIM vem para a frente */
+  addEventListener('resize', () => { if (Fin.on && Fin.sum) Fin.fit(); });
   function finish(cover){
     ended = true; sync(); if (!where) return ended = false; if (cover && fx.fim) Fin.start(); bigN(0); if (rim) rim.finish(); paint(0, performance.now() / 1000);
     if (!raf){ lt = performance.now(); raf = requestAnimationFrame(loop); }
@@ -3359,8 +3388,8 @@ function tpTick(set, s){
   else if (hot) tone({f:660, dur:.07, vol:.06});
 }
 /* fim no som do estilo; big = o FIM cobriu a tela (sopro que sobe, batida ao fechar e sopro ao abrir) */
-function tpEnd(set, big, own){
-  if (big){ const w = set === 'jogo'; noise({f:200, f2: w ? 900 : 1800, ft:'lowpass', dur:.55, vol:.2, att:.3, delay:.36}); tone({f:92, f2:44, dur:.4, vol:.34, delay:.9}); noise({f:1500, f2:240, ft:'lowpass', dur:.6, vol:.13, att:.08, delay:1.62}); }
+function tpEnd(set, big, own, open){
+  if (big){ const w = set === 'jogo'; noise({f:200, f2: w ? 900 : 1800, ft:'lowpass', dur:.55, vol:.2, att:.3, delay:.36}); tone({f:92, f2:44, dur:.4, vol:.34, delay:.9}); noise({f:1500, f2:240, ft:'lowpass', dur:.6, vol:.13, att:.08, delay: open || 1.62}); }
   if (!own) return;
   if (set === 'discreto'){ tone({f:523, dur:.5, vol:.09}); return; }
   if (set === 'pavio') noise({f:900, f2:90, ft:'lowpass', dur:.6, vol:.3});
@@ -3368,8 +3397,8 @@ function tpEnd(set, big, own){
   [[131, 1.9, .2], [196, 1.6, .1], [311, 1.1, .05], [415, .8, .03]].forEach(([f, d, v]) => tone({f, dur:d, vol:v, att:.01, delay:.3}));
 }
 /* aviso de cada minuto que passa: a cada um, só nos 2 últimos ou nunca (Ajustes finos). Não toca logo no começo da contagem */
-function minuteMark(sec){
-  const n = sec / 60, m = tpCfg().fx.min; if (!m || (m === 'dois' && n > 2) || TM.dur < sec * 1000 + 29000) return;
+function minuteMark(sec, dur){
+  const n = sec / 60, m = tpCfg().fx.min; if (!m || (m === 'dois' && n > 2) || (dur || TM.dur) < sec * 1000 + 29000) return;
   if (!TPC.minute(n) && !TV.on) toast(n === 1 ? 'Falta 1 minuto' : `Faltam ${n} minutos`);
   minuteSnd(n);
 }
@@ -3904,7 +3933,7 @@ const GAS = new Map();
 function gaSeen(id, sid, n){ let e = GAS.get(id); if (!e || e.sid !== sid){ e = {sid, ns: new Set()}; GAS.set(id, e); } if (e.ns.has(n)) return true; e.ns.add(n); if (e.ns.size > 200){ e.ns.delete(e.ns.values().next().value); } return false; }
 function gaSeenSnap(){ const o = {}; GAS.forEach((e, id) => { o[id] = {sid: e.sid, ns: [...e.ns].slice(-60)}; }); return o; }
 function gaSeenLoad(o){ GAS.clear(); for (const id in (o || {})) GAS.set(id, {sid: o[id].sid, ns: new Set(o[id].ns || [])}); }
-function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
+function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } voteArm(); G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
 
 const STOP_DEF = {ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip', tieV:'ok', endm:'free', rounds:5, goal:300};
 function startMode(kind){
@@ -4467,7 +4496,15 @@ function voteArm(){
   if (!ok || !it || it.recap || !G.cfg.vtime || voteCanon(it.ci, it.id) || voteMemo(it.ci, it.id)){ if (!ok || vtSi !== (G && G.si)){ hostClear(vtT); vtT = 0; vtSi = ok ? G.si : -1; } return; }
   if (vtSi === G.si && (vtT || G.vtOver === G.si)) return;
   hostClear(vtT); vtSi = G.si; const si = G.si;
-  vtT = hostLater(() => { vtT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.vtOver = si; gPush(); voteMaybeAdvance(); } }, G.cfg.vtime * 1000);
+  // o prazo vai em G (na hora do anfitrião): celulares e Telão mostram o mesmo, e recarregar a página não o recomeça
+  const k = vtKey(it), ms = G.cfg.vtime * 1000, old = G.vtE && G.vtE.k === k ? G.vtE.end - Date.now() : 0; if (old <= 0) G.vtE = {k, end: Date.now() + ms};
+  vtT = hostLater(() => { vtT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.vtOver = si; gPush(); voteMaybeAdvance(); } }, old > 0 ? old : ms);
+}
+const vtKey = it => [G.gid || '', G.si, G.round, (G.reK || {})[it.id + '|' + it.ci] || 0].join('|');
+/* o lugar do tempo do voto, no celular e no Telão (anfitrião de versão antiga não manda o prazo: conta daqui) */
+function vtSlot(it, off, cls){
+  const k = vtKey(it), ms = G.cfg.vtime * 1000; if (!ms) return ''; if (MV.vtSi !== k){ MV.vtSi = k; MV.vt0 = hostNow(); }
+  return tpDl(G.vtE && G.vtE.k === k ? G.vtE.end : MV.vt0 + ms, ms, off, cls);
 }
 let voteIv = 0;
 function voteWatch(){
@@ -5146,7 +5183,7 @@ function cxJudge(){
   }
   if (gi >= 0){ Object.assign(cur, {st:'match', gi, at:Date.now()}); gPush(); cxTimer(cxMatchMs(c.groups[gi].who.length + 1), cxCommit); return; }
   Object.assign(cur, {st:'vote', yes: c.cfg.vote === 'live' ? [cur.id] : [], no:[], at:Date.now()});
-  if (c.cfg.vote === 'contest'){ cur.dl = Date.now() + 5000; cxTimer(5000, () => cxDecide(true)); }
+  if (c.cfg.vote === 'contest'){ cur.dl = Date.now() + CX_DL; cxTimer(CX_DL, () => cxDecide(true)); }
   if (!cxVoteCheck()) gPush();
 }
 function cxVote(from, v){
@@ -5266,7 +5303,7 @@ function conHTML(){
     const [a, b] = CX_PAIRS[c.pi];
     return `${cxHead(`Par ${c.pi + 1} de 10`, `rodada ${c.round} · <i id="cxStg">revelação</i>`)}<div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       ${c.cfg.lay === 'hand' ? cxPairCards(a, b) : `<div class="cxpb">${cxChip(a, 'md')}<span class="cxplus">+</span>${cxChip(b, 'md')}</div>`}
-      <div class="cxstage" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc" data-pgi="c"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
+      <div class="cxstage ${c.cfg.vote === 'contest' ? 'cxstc' : ''}" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc" data-pgi="c"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
       <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
       <div class="cxlist" id="cxList"></div></div>
       <div class="mf" id="cxFoot"></div><div class="cxfx" id="cxFx"></div>`;
@@ -5672,12 +5709,16 @@ function cxOrdPaint(){
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
   old.forEach(el => el.remove());
 }
+const CX_DL = 5000;   // prazo para contestar
 function cxTallyPaint(){
   const t = $('#cxTally'), cur = G.cur; if (!t) return;
+  // prazo para contestar, no celular e no Telão; decidida a votação, para e some junto com a contagem
+  const dl = cur && cur.st === 'vote' && cur.dl, tm = t.querySelector('.tp-v'); if (tm && !dl) tm.dataset.off = 1;
   const v = cur && cur.st === 'vote' ? cur : null, q = cur && cur.st === 'ask' ? cur.ask : null; t.classList.toggle('on', !!(v || q));
   if (q) setHTML(t, `<span class="cxask-q${q.t.length > 16 ? ' long' : ''}">É a mesma que <span class="cxask-w">“${esc(q.t)}”</span>?</span><span class="cxask-s">${q.why === 'used' ? `${q.j ? 'a mesa juntou as duas' : cur.id === myId() ? 'você já usou' : 'já usada'}${G.cfg.rounds > 1 ? ` na rodada ${q.r}` : ''}, em ${esc(q.l)}` : 'recusada agora, neste par'}</span>`);
   if (!v) return;
   if (!t.querySelector('.cxtb')) t._h = '', t.innerHTML = '<div class="cxtb"><i class="cxtb-i y"></i><i class="cxtb-i n"></i></div><span class="cxtt"></span>';
+  if (!!dl !== !!(tm && tm.isConnected) || (dl && tm.dataset.tpe !== String(dl))){ if (tm) tm.remove(); if (dl) t.insertAdjacentHTML('afterbegin', tpDl(dl, CX_DL, 0, 'tp-vc')); TPC.sync(); }
   const ids = gPlayers().map(p => p.id), N = ids.length, y = v.yes.filter(x => ids.includes(x)).length, no = v.no.filter(x => ids.includes(x)).length;
   const contest = G.cfg.vote === 'contest', need = Math.ceil(N / 2), D = contest ? need : Math.max(1, N - (ids.includes(v.id) ? 1 : 0));
   t.querySelector('.y').style.width = contest ? '0' : (y / D * 100).toFixed(1) + '%';
@@ -5691,7 +5732,7 @@ function cxFootPaint(){
   if (cur && cur.st === 'vote'){
     const mine = cur.id === me, y = cur.yes.includes(me), n = cur.no.includes(me), jn = host && c.groups.some(g => !g.bad) ? vtJoin('data-cx="join"', 'cxjn') : '';
     if (mine) h = `<span class="mwait cxdef">Sua resposta está em votação.<br><b class="cxhl">Defenda!</b></span>${jn}`;
-    else if (c.cfg.vote === 'contest') h = `<i class="cxbar" style="animation-duration:${Math.max(0, (cur.dl || 0) - cxNow())}ms"></i><span class="mwait">Vale se a maioria<br>não contestar</span>${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Contestar</button>`;
+    else if (c.cfg.vote === 'contest') h = `<span class="mwait">Vale se a maioria<br>não contestar</span>${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Contestar</button>`;
     else h = `${jn}<button class="cxvb no press ${n ? 'on' : ''}" data-cxv="-1">${ico('down', 2)} Não vale</button><button class="cxvb yes press ${y ? 'on' : ''}" data-cxv="1">${ico('up', 2)} Vale</button>`;
   }
   else if (cur && cur.st === 'ask') h = host ? `<button class="cxvb no press" data-cx="same">É a mesma</button><button class="cxvb yes press" data-cx="other">É outra</button>` : '<span class="mwait">O anfitrião decide<br>se é repetida</span>';
@@ -6555,9 +6596,8 @@ function stopHTML(){
       const voters = voteVoters(excl), nv = voters.filter(id => (m.ok || []).includes(id) || (m.bad || []).includes(id)).length;
       const away = voters.filter(id => !gOnline(id) && !(m.ok || []).includes(id) && !(m.bad || []).includes(id));
       const okI = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', noI = '<path d="M6 6l12 12M18 6 6 18"/>';
-      const vtk = (G.gid || '') + G.si + '|' + G.round + '|' + ((G.reK || {})[k] || 0); if (MV.vtSi !== vtk){ MV.vtSi = vtk; MV.vt0 = performance.now(); }
       // o tempo do voto tem lugar fixo na carta: quando a votação fecha, ele só se apaga
-      const timer = G.cfg.vtime ? `<div class="tp-v" id="tpV" data-tps data-off="${ck || memo || done ? 1 : 0}"></div>` : '';
+      const timer = vtSlot(it, ck || memo || done);
       const nOk = voters.filter(id => (m.ok || []).includes(id)).length, nNo = nv - nOk, tot = Math.max(1, voters.length), free = ck || memo;
       const vb = (cls, v, ic, tx, n) => `<button class="adx-vb ${cls} press ${myV === v ? 'on' : ''}" data-vote="${k}" data-v="${v}" ${done ? 'disabled' : ''}>${ico(ic, 2)}<span class="adx-vt">${tx}</span>${vtChip(n, myV === v)}</button>`,
         jn = host && !ck ? vtJoin(`data-pgtake="a:${ci}:${esc(it.id)}" ${reoOut(ci).length ? '' : 'disabled'}`, 'adx-jn') : '';
@@ -9055,7 +9095,7 @@ function tvPost(root){
 function tvNameFit(){ document.querySelectorAll('#tvStrip .tv-pn').forEach(e => { if (e.scrollWidth <= e.clientWidth + 1) return; const k = +e.style.getPropertyValue('--nfx') || 1;
   e.style.setProperty('--nfx', Math.max(.55, k * e.clientWidth / e.scrollWidth * .97).toFixed(3)); }); }
 /* relógio grande: anda com o cronômetro da sala */
-function tvClockHTML(){ return '<div class="tp-tv" data-k="clk" data-keep></div>'; }
+function tvClockHTML(at){ return `<div class="tp-tv" data-k="clk" data-keep ${at || ''}></div>`; }
 function tvTick(left){ if (TV.el) TV.el.classList.toggle('hot', left > 0 && left <= 5000); }
 /* sons do telão (só depois de alguém tocar na TV: os navegadores exigem) */
 function tvSnd(k){
@@ -9405,7 +9445,7 @@ function tvStopReview(){
   return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'tvst-scvote', sm:true, h:`
     <div class="tvst-sv ${port ? 'port' : ''}" data-k="sv">
       <div class="tvst-box" data-k="stg" data-keep style="--tvk:${k};width:${(TV_STW * k).toFixed(0)}px;height:${(TV_STH * k).toFixed(0)}px"><div class="tvst-pal"></div></div>
-      <div class="tvst-r" data-k="r">
+      <div class="tvst-r" data-k="r">${vtSlot(it, ck || memo || done, 'tp-vl')}
         ${ck || memo ? info : `<div class="tvst-votes" data-k="vt">${vrow(m.ok || [], 'ok', 'Vale')}${vrow(m.bad || [], 'no', 'Não vale')}</div>`}
         <div class="tvst-hl" data-k="hl"><span>Já votadas</span><span>${before.length}</span></div>
         <div class="tvst-hist" data-k="h" data-list>${hist}</div>
@@ -12607,12 +12647,6 @@ function ssRing(el, col, host){ host = host || el.offsetParent || el.parentEleme
 /* na TV o palco é ampliado por transform: medidas da tela divididas pela escala */
 function ssK0(el){ const b = el.closest && el.closest('[data-ssk]'); if (!b) return 1; const w = b.offsetWidth; return w ? b.getBoundingClientRect().width / w : +b.dataset.ssk || 1; }   // escala real (a do palco vezes a do tvFit)
 function ssRel(el, base){ const a = el.getBoundingClientRect(), s = base.getBoundingClientRect(), k = ssK0(base); return {x:(a.left - s.left + a.width / 2) / k, y:(a.top - s.top + a.height / 2) / k, w:a.width / k, h:a.height / k, l:(a.left - s.left) / k, t:(a.top - s.top) / k}; }
-/* relógio: num segundo comum só troca o texto; quando tempo entra ou sai, os algarismos rolam (dir 1 = sobe, -1 = desce) */
-function ssClkSet(clk, t, old, dir){
-  if (!dir || !old || old.length !== t.length){ clk.textContent = t; return; }
-  clk.innerHTML = [...t].map((c, i) => `<span class="ss-dg"><i class="ss-dgn">${c}</i>${c === old[i] ? '' : `<i class="ss-dgo">${old[i]}</i>`}</span>`).join('');
-  clk.querySelectorAll('.ss-dgo').forEach(p => { const n = p.previousElementSibling, z = {duration:130, easing:'cubic-bezier(.3,.9,.4,1)', fill:'both'}; n.animate([{transform:`translateY(${dir * 100}%)`}, {transform:'none'}], z); p.animate([{transform:'none'}, {transform:`translateY(${dir * -100}%)`}], z).onfinish = () => p.remove(); });
-}
 /* tempo que entra e sai. Entrou: um rastro de luz vai da carta até a ponta da barra, a barra cresce acesa e o relógio conta segundo por segundo.
    Saiu: o relógio leva o tranco, o pedaço da barra fica vermelho e some, os algarismos descem. ease(ms, f) é do palco: anda o relógio */
 function ssTimeFx(stg, host, dt, from, l0, l1, ease){
@@ -12671,7 +12705,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
   setTime(real){ let left = Math.max(0, Math.min(this.tn ? this.tn.dur : 6e4, real + (this.toff || 0))); if (TV.leve && !this.toff) left = Math.ceil(left / 500) * 500;   // Modo Desempenho: a barra anda de meio em meio segundo, não a cada quadro
     if (this.ended) this.toff = 0; const dur = this.tn ? this.tn.dur : 60000, k = 1 - Math.max(0, Math.min(1, left / dur)), c = ssTCol(k), bar = this.ref.bar, clk = this.ref.clk;
     if (bar){ bar.style.transform = `scaleX(${Math.max(0, Math.min(1, left / dur))})`; bar.style.backgroundColor = c; }
-    if (clk){ if (!('hold' in clk.dataset)) clk.style.color = c; const t = ssFmtT(left); if (this.clkT !== t || !clk.firstChild){ ssClkSet(clk, t, this.clkT || '', this.tdir || 0); this.clkT = t; } } }
+    if (clk){ this.left = left; if (!clk.firstChild) TPC.sync(); } }
   mk(o, up){ const c = document.createElement('div'); c.className = 'ss-card' + (up ? ' up' : '') + (o.s === 'enc' ? ' enc' : '') + (o.s === 'bag' ? ' sbag' : ''); c._o = o;
     c.innerHTML = `<div class="ss-cin"><div class="ss-face">${ssFace(o)}</div><div class="ss-back"><i>${ssI('q', 2.4)}</i></div></div>`; return c; }
   place(el, d, ms, delay){ const to = ssT(d), op = d >= 3 ? 0 : 1, fl = d ? `brightness(${(1 - d * .07).toFixed(2)})` : 'none'; el.style.zIndex = 50 - d;
@@ -12854,19 +12888,30 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     const end = ssTEnd(tn, v), left = this.cnt < 4 ? tn.dur : Math.max(0, end - now);
     this.setTime(tn.st === 'end' ? Math.max(0, end - (tn.te || now)) : left);
     const s = Math.ceil(left / 1000);
-    if (this.cnt >= 4 && s !== this.lastS && !this.ended){ this.lastS = s; if (s <= 10 && s > 0 && this.ref.clk){ if (G.cfg.tick && (this.loud || this.cue)) ssSnd(s <= 3 ? 'tock' : 'tick'); this.ref.clk.animate([{scale:'1.22', easing:'cubic-bezier(.34,1.5,.64,1)'}, {scale:'1'}], {duration:400}); } }
+    if (this.cnt >= 4 && s !== this.lastS && !this.ended){ this.lastS = s; if (s <= 10 && s > 0 && this.ref.clk){ if (G.cfg.tick && (this.loud || this.cue)) ssSnd(s <= 3 ? 'tock' : 'tick'); } }
     const over = tn.st === 'end' || (this.cnt >= 4 && (left <= 0 || (tn.lr && v.out)));
     if (over && !this.ended){ this.ended = true; this.finish(); }
   }
   finish(){
-    const tn = this.tn, v = this.v, full = v.full;
-    if (!full){ this.end(); if (this.loud || this.cue) ssSnd('end'); if (this.kind === 'head' || this.kind === 'ctl') ssBuzz([120, 60, 220]); }
+    const tn = this.tn, v = this.v, full = v.full, time = !full && !v.out && (!tn.why || tn.why === 'time'), fx = tpCfg(), big = time && !!fx.fx.fim, own = time && !big, plate = this.look === 'plate' && own;
+    if (!full){ if (!plate) this.end(); if (this.loud || this.cue){ ssSnd('end'); if (big) tpEnd(fx.set, true, false, 2.6); } if (this.kind === 'head' || this.kind === 'ctl') ssBuzz([120, 60, 220]); }
     else { if (this.loud || this.cue) ssSnd('done'); }
     const ok = v.done.filter(x => x.r === 'o').length, sk = v.done.filter(x => x.r === 's').length, fo = v.done.filter(x => x.r === 'f').length;
     const sum = tn.lr ? `${ok} de ${tn.q.length} · ${ssPl2(v.pts, 'ponto', 'pontos')}` : `${ssPl2(ok, 'acerto', 'acertos')} · ${ssPl2(sk, 'pulo', 'pulos')} · ${ssPl2(fo, 'anulada', 'anuladas')}`;
+    if (own){ this.fimIn(plate); return; }
     setTimeout(() => { if (!this.el.isConnected) return; this.el.classList.add('cnt');
       this.over.innerHTML = `<div class="ss-endx"><div class="ss-big n">${full ? 'Completa!' : tn.why === 'host' ? 'Encerrada' : tn.why === 'out' ? 'Acabaram!' : 'Tempo!'}</div><div class="ss-endsum">${sum}${full ? ` · +${G.cfg.lrBonus} de bônus` : ''}</div></div>`;
-      this.over.firstElementChild.animate([{transform:'translateY(18px) scale(.7)', opacity:0, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'none', opacity:1}], {duration:520}); }, full ? 300 : 640);
+      this.over.firstElementChild.animate([{transform:'translateY(18px) scale(.7)', opacity:0, easing:'cubic-bezier(.34,1.6,.64,1)'}, {transform:'none', opacity:1}], {duration:520}); }, full ? 300 : big ? 1000 : 640);
+  }
+  /* sem o FIM em tela cheia, quem diz que acabou é a própria carta, ou o próprio letreiro */
+  fimIn(plate){
+    const h = `<div class="ss-fmw">FIM</div><div class="ss-fms">${ssFimSum().map(x => `<span class="ss-fmi"><span class="ss-fmn">${x[1]}</span> ${x[2]}</span>`).join('')}</div>`;
+    if (plate){ const p = this.cards[0]; if (!p) return; const B = 'translate(-50%,-50%) perspective(1000px)', pin = p.querySelector('.ss-pin'); p.getAnimations().forEach(a => a.cancel());
+      p.animate([{transform:`${B} rotateX(0deg)`}, {transform:`${B} rotateX(90deg) scale(.96)`}], {duration:190, easing:'cubic-bezier(.55,0,.9,.45)', fill:'forwards'}).onfinish = () => {
+        const keep = pin.querySelector('.ss-lamps'); [...pin.children].forEach(x => { if (x !== keep) x.remove(); }); pin.classList.remove('enc', 'sbag', 'blank'); pin.classList.add('ss-fmp'); p.classList.add('lit', 'ss-fml'); pin.insertAdjacentHTML('beforeend', h); ssFgKeep(p, true); p.getAnimations().forEach(a => a.cancel());
+        p.animate([{transform:`${B} rotateX(-90deg) scale(.96)`, easing:'cubic-bezier(.3,1.5,.55,1)'}, {transform:`${B} rotateX(0deg)`}], {duration:520}); }; return; }
+    const c = document.createElement('div'); c.className = 'ss-card up ss-fmc'; c.innerHTML = `<div class="ss-cin"><div class="ss-face ss-fmf">${h}</div></div>`; c.style.cssText = `transform:${ssT(0)};z-index:70`; this.pile.append(c); ssFgKeep(c, false);
+    c.animate([{transform:`translateY(${-this.out(c)}px) translate(-50%,-50%) rotate(-9deg)`, easing:'cubic-bezier(.3,1.25,.5,1)'}, {transform:'translateY(0px) translate(-50%,-50%) rotate(0deg)'}], {duration:640, delay:500, fill:'backwards'});
   }
   kill(){ try{ this.ro.disconnect(); }catch(_){} }
 }
@@ -12892,23 +12937,42 @@ function ssPlayHTML(kind){
   const ruleTag = rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : '';
   const endBtn = host && tn.dev !== myId() ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : '';
   if (kind === 'head') return `<div class="ss-headw"><div class="ss-st"></div>
-    <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk">0:00</div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
+    <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-zones"><span class="z-s">${ssI('skip', 2.4)}<em>Pular</em></span><span class="z-o"><em>Acertou</em>${ssI('ok', 2.6)}</span></div>
     ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div><div class="ss-tfx"></div></div>`;
-  if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk">0:00</div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
+  if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
     <div class="ss-kp"><button class="ss-kb ss-kb-fo press" data-ssk="f">${ssI('foul', 2.4)}<b>Anular</b></button><button class="ss-kb ss-kb-ok press" data-ssk="o">${ssI('ok', 2.8)}<b>Acertou</b></button>
       <button class="ss-kb ss-kb-sk press" data-ssk="s">${ssI('skip', 2.4)}<b>Pular</b><small class="ss-kbs"></small></button>
       <button class="ss-kb ss-kb-un press" data-ssk="u">${ssI('undo', 2.4)}<b>Desfazer</b><small class="ss-kbs">nada ainda</small></button></div>${host ? `<button class="ss-endt in press" data-ss="endturn">Encerrar a vez</button>` : ''}<div class="ss-tfx"></div></div>`;
-  if (kind === 'guess') return `<div class="ss-gw"><div class="ss-gtop">${ssRolesHTML(tn)}</div>${ruleTag}<div class="ss-gclk ss-clk">0:00</div><div class="ss-tbar"><i></i></div>
+  if (kind === 'guess') return `<div class="ss-gw"><div class="ss-gtop">${ssRolesHTML(tn)}</div>${ruleTag}<div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i></i></div>
     <div class="ss-gsc"><b>0</b><span>acertos</span></div><div class="ss-ghits"></div><p class="ss-gnote">${c.where === 'tv' || tn.lr ? 'A senha aparece na TV e no celular de quem dá a dica. Não vire para trás!' : 'A senha está no celular da testa. Não espie!'}</p>${endBtn}</div>`;
-  if (kind === 'wait') return `<div class="ss-gw"><div class="ss-gtop"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ssRolesHTML(tn)}</div><div class="ss-gclk ss-clk">0:00</div><div class="ss-tbar"><i></i></div><p class="ss-gnote">Acompanhe pela TV ou pela mesa.</p>${endBtn}</div>`;
-  return `<div class="ss-ww"><div class="ss-wh"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ruleTag}</div><div class="ss-whr">${ssRolesHTML(tn, 'sm')}<div class="ss-clk">0:00</div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div><div class="ss-tbar"><i></i></div>
+  if (kind === 'wait') return `<div class="ss-gw"><div class="ss-gtop"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ssRolesHTML(tn)}</div><div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i></i></div><p class="ss-gnote">Acompanhe pela TV ou pela mesa.</p>${endBtn}</div>`;
+  return `<div class="ss-ww"><div class="ss-wh"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ruleTag}</div><div class="ss-whr">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div><div class="ss-tbar"><i></i></div>
     <div class="ss-st"></div><div class="ss-wl"><h6>Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div></div>${endBtn}<div class="ss-tfx"></div></div>`;
+}
+/* o relógio da vez para o TPC: onde ele fica, e o tempo que está à vista (o do palco, que já desconta o que ainda vai chegar) */
+function ssTpAt(){
+  const r = TV.on ? ssTv.st && ssTv.box : ssPlayEl, tn = G && G.mode === 'senha' && G.tn; if (!r || !r.isConnected || !tn || r.closest('.tv-gone')) return null;
+  return {k:'ss', slot: r.querySelector('.ss-clk'), game:'senha', id: tn.id + (TV.on ? '' : r.dataset.k), host: TV.on ? null : r};
+}
+function ssTpNow(){
+  const tn = G && G.tn, st = TV.on ? ssTv.st : ssStg, l = st ? st.left : ssPlayEl ? ssPlayEl._left : 0, end = !tn || tn.st === 'end', one = !st && !!(ssPlayEl && ssPlayEl._one), dur = tn ? tn.dur : 6e4;
+  // o palco percebe o fim na hora, antes de o anfitrião avisar
+  const v = st ? st.v : null, fim = !!tn && (end ? tn.why === 'time' : !one && hostNow() >= tn.t0 && l === 0 && !(v && v.out)), id = tn && tn.id, old = tn && tn.te && hostNow() - tn.te > 1500;
+  return {left: fim ? 0 : l == null ? dur : l, dur, one, run: !end && !fim && !!tn && hostNow() >= tn.t0, fim, sum: ssFimSum, wait: old ? null : () => !!(G && G.mode === 'senha' && G.phase === 'play' && G.tn && G.tn.id === id)};
+}
+/* o que a vez rendeu, para a tela do FIM: [ícone, número, nome, classe] */
+let ssFimL = [];
+function ssFimSum(){
+  const tn = G && G.mode === 'senha' && G.phase === 'play' && G.tn; if (!tn) return ssFimL;
+  const v = ssView(tn, ssLogNow()), n = r => v.done.filter(x => x.r === r).length, ok = n('o'), sk = n('s'), fo = n('f');
+  return ssFimL = tn.lr ? [[ssI('ok', 2.8), `${ok} de ${tn.q.length}`, 'senhas', 'tp-smo'], [ssI('star', 2), v.pts, v.pts === 1 ? 'ponto' : 'pontos', '']]
+    : [[ssI('ok', 2.8), ok, ok === 1 ? 'acerto' : 'acertos', 'tp-smo'], [ssI('skip', 2.4), sk, sk === 1 ? 'pulo' : 'pulos', ''], [ssI('foul', 2.4), fo, fo === 1 ? 'anulada' : 'anuladas', 'tp-smx']];
 }
 /* abre, troca ou fecha a camada da vez conforme o estado */
 function ssPlaySync(){
-  if (!ssPlayOn()){ if (ssPlayEl){ const el = ssPlayEl; ssPlayEl = null; if (ssStg) ssStg.kill(); ssStg = null; ssGestOff(); el.classList.add('out'); setTimeout(() => el.remove(), 320); document.body.classList.remove('ssplay'); ssFull(false); checkTurn(); } return; }
+  if (!ssPlayOn()){ if (ssPlayEl){ const el = ssPlayEl; ssPlayEl = null; if (ssStg) ssStg.kill(); ssStg = null; ssGestOff(); if (ssFgS) el.classList.add('ss-outq'); el.classList.add('out'); setTimeout(() => el.remove(), 320); document.body.classList.remove('ssplay'); ssFull(false); checkTurn(); } return; }
   const tn = G.tn, kind = ssKind(), key = tn.id + kind;
   if (!ssPlayEl || ssPlayEl.dataset.k !== key){
     if (ssPlayEl){ ssPlayEl.remove(); if (ssStg) ssStg.kill(); ssStg = null; }
@@ -12933,9 +12997,9 @@ function ssPlayTick(){
   if (ssStg) ssStg.sync(tn, log, now);
   const v = ssStg ? ssStg.v : ssView(tn, log);
   if (!ssStg){ // quem adivinha ou espera: só o relógio e os acertos
-    const end = ssTEnd(tn, v), left = now < tn.t0 ? tn.dur : tn.st === 'end' ? Math.max(0, end - tn.te) : Math.max(0, end - now), k = 1 - Math.max(0, Math.min(1, left / tn.dur)), col = ssTCol(k);
+    const end = ssTEnd(tn, v), left = now < tn.t0 ? tn.dur : tn.st === 'end' ? Math.max(0, end - tn.te) : Math.max(0, end - now), k = 1 - Math.max(0, Math.min(1, left / tn.dur)), col = ssTCol(k), cnt = now >= tn.c0 + 1150 && now < tn.t0 && tn.st === 'go';
     const clk = el.querySelector('.ss-clk'), bar = el.querySelector('.ss-tbar i');
-    if (clk){ const t = now < tn.c0 + 1150 ? ssFmtT(tn.dur) : now < tn.t0 ? String(Math.max(1, 3 - Math.floor((now - tn.c0 - 1150) / 900))) : ssFmtT(left); if (clk.textContent !== t) clk.textContent = t; clk.style.color = now < tn.t0 ? '' : col; }
+    if (clk){ el._left = cnt ? 1000 * Math.max(1, 3 - Math.floor((now - tn.c0 - 1150) / 900)) : left; el._one = cnt; if (!clk.firstChild) TPC.sync(); }
     if (bar){ bar.style.transform = `scaleX(${1 - k})`; bar.style.backgroundColor = col; }
     const g = el.querySelector('.ss-gsc b'); if (g && g.textContent !== String(v.ok)){ g.textContent = v.ok; g.animate([{scale:'1.4', easing:'cubic-bezier(.34,1.7,.64,1)'}, {scale:'1'}], {duration:420}); const h = el.querySelector('.ss-ghits'); if (h) h.innerHTML = Array.from({length: Math.min(30, v.ok)}, () => `<i>${ssI('ok', 3)}</i>`).join(''); }
   }
@@ -13382,12 +13446,12 @@ const ssBagTot = () => Object.values(G.bag || {}).reduce((s, l) => s + l.length,
 function ssBagFor(){ const me = myId(), host = NET.role === 'host'; if (imOn()) return G.pl.includes(me) ? me : null; if (G.pl.includes(me) && !(host && MV.ssFor && MV.ssFor !== me)) return me; if (host){ const nd = G.pl.filter(id => !ssHasDev(id)); return nd.includes(MV.ssFor) ? MV.ssFor : nd[0] || null; } return null; }
 function ssBagHTML(){
   const c = G.cfg, im = imOn(), host = NET.role === 'host', who = ssBagFor(), mine = im && who ? imBagMine() : who ? G.bag[who] || [] : [], shut = !!G.bagShut, tot = ssBagTot(), nodev = im ? [] : G.pl.filter(id => !ssHasDev(id));
-  const left = Math.max(0, c.bagN - mine.length), tEnd = G.bagTEnd && c.bagN && !shut ? `<span class="ss-bagt" data-ssclock="${G.bagTEnd}"></span>` : '';
+  const left = Math.max(0, c.bagN - mine.length), tEnd = G.bagTEnd && c.bagN && !shut ? `<div class="ss-bagt"><div class="tp-sl" id="tpT" data-tps ${tpDlAt(G.bagTEnd, c.bagT * 1000)}></div>${tpBar}</div>` : '';
   const dots = (k, l) => `<span class="ss-dots">${Array.from({length: c.bagN}, (_, i) => `<i class="${i < k ? 'on' : ''} ${(l[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span>`, ok = who && (G.bagOk || {})[who], old = G.old || 0;
   const N = (n, a, b) => ssQ(ssPl2(n, a, b)), tt = shut ? 'O saco está fechado' : c.bagN ? `Escreva ${N(c.bagN, 'senha', 'senhas')}` : 'Só senhas de outras partidas';
   const tx = im ? shut ? 'As palavras saem ao longo da partida. Quem escreveu uma nunca é o impostor quando ela sai.' : 'Coisas que todo mundo na mesa conheça: um bicho, um objeto, uma comida, um lugar.' : shut ? 'As senhas vão aparecer misturadas nas cartas, com o selo do saco.' : c.bagN ? 'Ninguém sabe ainda a própria equipe. Coisas que a mesa consiga adivinhar: um bicho, um objeto, uma pessoa famosa, um ditado.' : 'Desta vez ninguém escreve: o saco recebe as guardadas e a partida começa.';
   return `${mHead('Saco preto', ssQ('senhas de todos'))}<div class="mb ss-bagm">
-    <div class="ss-bagbox" data-k="bagbox">${ssBagW()}<div class="ss-bagn" data-k="bn"><span class="ss-bagc">${tot}</span><small class="ss-bagnl">no saco</small>${old ? `<span class="ss-bago">${ssPl2(old, 'veio', 'vieram')} de outras partidas</span>` : ''}${who && c.bagN ? `<span class="ss-bagme">Suas ${dots(mine.length, mine)}</span>` : ''}</div>${tEnd}</div>
+    <div class="ss-bagbox" data-k="bagbox">${ssBagW()}<div class="ss-bagn" data-k="bn"><span class="ss-bagc">${tot}</span><small class="ss-bagnl">no saco</small>${old ? `<span class="ss-bago">${ssPl2(old, 'veio', 'vieram')} de outras partidas</span>` : ''}${who && c.bagN ? `<span class="ss-bagme">Suas ${dots(mine.length, mine)}</span>` : ''}${tEnd}</div></div>
     <div class="mstate"><b>${tt}</b><span>${tx}</span></div>
     ${host && nodev.length ? `<div class="ss-for"><span>Escrevendo por</span><div>${(G.pl.includes(myId()) ? [myId()] : []).concat(nodev).map(id => `<button class="ss-forb press" data-ss="for" data-id="${esc(id)}" aria-pressed="${id === who}">${avChip(id)}<b>${ssNm(id)}</b><em>${(G.bag[id] || []).length}/${c.bagN}</em></button>`).join('')}</div></div>` : ''}
     ${who && !shut && c.bagN ? `<form class="ss-addf" data-ssf="bag"><input id="ssBagIn" maxlength="30" placeholder="${left ? ssQ('Sua senha') : 'Já pôs as suas'}" autocomplete="off" enterkeyhint="send" ${left ? '' : 'disabled'}><button class="nbtn pri press" type="submit" ${left ? '' : 'disabled'}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssBagErr"></div>${left && G.sk ? '<button class="lnk ss-pull press" data-ss="bagpull">Sem ideia? Puxar uma de outra partida</button>' : ''}
@@ -13704,6 +13768,49 @@ function ssVezHTML(){
     ${MV.ssBan && h.cards.length ? ssBanNote() : canFix && h.cards.length ? ssDesc('Errou o toque? Toque no certo para corrigir: os pontos se ajustam.') : ''}
     </div><div class="mf">${host || me === h.dev ? `${host ? '<button class="nbtn press" data-ss="endnow">Encerrar partida</button>' : ''}<button class="nbtn pri press" data-ss="next" ${vt ? 'disabled' : ''}>${G.si + 1 < G.sched.length ? 'Próxima vez' : 'Ver o placar'}</button>` : `<span class="mwait">${vt ? 'Votação aberta' : 'Conferindo a vez'}</span>`}</div>`;
 }
+/* a carta (ou o letreiro) do FIM vira o painel de Fim da vez: a mesma peça sai do lugar dela, estica e pousa no painel, a frase do
+   resumo anda até a linha dela e o vermelho vira a cor do painel. Tudo sai de uma conta só do tempo, medindo o painel a cada quadro.
+   Celular deitado (na testa): a cor enche a tela, o aparelho gira por baixo dela e só então ela encolhe até o painel. */
+let ssFgS = null;
+const ssFgR = el => { const a = el.getBoundingClientRect(); return [a.left, a.top, a.width, a.height]; };
+function ssFgKeep(el, plate){ const m = ssFgS = {el, plate, lr: !!G.tn.lr, r: null}; setTimeout(() => { if (el.isConnected) m.r = ssFgR(el); }, 1200); }
+function ssFgGo(tl){
+  const m = ssFgS; ssFgS = null; if (!m || !m.el || matchMedia('(prefers-reduced-motion:reduce)').matches) return false;
+  const r0 = m.r || (m.el.isConnected ? ssFgR(m.el) : null); if (!r0 || !r0[2]) return false;
+  const face = m.el.querySelector('.ss-face,.ss-pin'), w0 = face.offsetWidth, h0 = face.offsetHeight; if (!w0) return false;
+  const B = document.createElement('div'); B.className = 'ss-fg' + (m.plate ? ' ss-fgpin' : ''); B.innerHTML = '<div class="ss-fgp"></div><div class="ss-fgr"></div><div class="ss-fgc"></div><div class="ss-fgs"></div>';
+  const [P, Rd, C, Sm] = B.children, cp = face.cloneNode(true), src = face.querySelector('.ss-fms'), sf = parseFloat(getComputedStyle(src).fontSize), k0 = r0[2] / w0; cp.style.width = w0 + 'px'; cp.style.height = h0 + 'px'; C.append(cp);
+  const lg = tl.querySelector('.ss-tlg'); Sm.innerHTML = lg ? lg.innerHTML : ''; Sm.style.color = getComputedStyle(src).color; if (lg && !m.lr) cp.querySelector('.ss-fms').style.visibility = 'hidden'; document.body.append(B); m.el.style.visibility = 'hidden';
+  // onde a frase estava: no pé da peça, com o mesmo tamanho
+  const sy0 = (src.offsetTop + src.offsetHeight / 2) / h0, land = !TV.on && innerWidth > innerHeight, T1 = land ? 300 : 0, D = 640, rad0 = parseFloat(getComputedStyle(face).borderTopLeftRadius) * k0 || 20;
+  const io = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, cl = x => Math.max(0, Math.min(1, x)), mx = (a, b, q) => a + (b - a) * q;
+  let kc = k0, t0 = performance.now(), t1 = land ? 0 : t0, rz = 0, kw = innerWidth; const kids = [...tl.parentElement.children].filter(e => e !== tl);
+  const st = {done: false}; const hide = on => { tl.style.visibility = on ? 'hidden' : ''; if (lg) lg.style.opacity = on ? 0 : ''; };
+  hide(true); const D0 = D * .9 - 90; MV.ssTlT = t0 + (land ? 1500 : 0) + D0;   // a trilha começa quando o painel chega
+  kids.forEach(e => { e.style.opacity = 0; });
+  const rise = () => kids.forEach((e, i) => { e.style.opacity = ''; e.animate([{transform:'translateY(34px)', opacity:0}, {transform:'none', opacity:1}], {duration:460, delay:120 + i * 70, easing:'cubic-bezier(.2,.9,.3,1)', fill:'backwards'}); });
+  const end = () => { if (st.done) return; st.done = true; hide(false); kids.forEach(e => { e.style.opacity = ''; }); B.remove(); };
+  const draw = now => {
+    if (st.done) return; if (!tl.isConnected || !G || G.phase !== 'vez'){ end(); return; }
+    const W = innerWidth, H = innerHeight; if (W !== kw){ kw = W; rz = now; }
+    let a = r0, rad = rad0, q = 0;
+    if (land && !t1){ q = io(cl((now - t0) / T1)); a = [mx(r0[0], 0, q), mx(r0[1], 0, q), mx(r0[2], W, q), mx(r0[3], H, q)]; if (rz) a = [0, 0, W, H]; rad = rad0 * (1 - q);
+      if (now - t0 > T1 && (rz ? now - rz > 200 : now - t0 > 900)){ t1 = now; MV.ssTlT = now + D0; tl._tl = 0; ssTlRun(tl.parentElement); } }
+    const from = land ? [0, 0, W, H] : r0, p = t1 ? cl((now - t1) / D) : 0, e = io(p), to = ssFgR(tl); let bx = a, br = rad;
+    if (t1){ if (!st.up){ st.up = 1; setTimeout(rise, D * .45); } const v = Math.sin(p * Math.PI) * .02 * H; bx = [mx(from[0], to[0], e), mx(from[1], to[1], e) + (land ? 0 : v), mx(from[2], to[2], e), mx(from[3], to[3], e)]; br = mx(land ? 0 : rad0, parseFloat(getComputedStyle(tl).borderTopLeftRadius) * (to[2] / tl.offsetWidth || 1), e); }
+    B.style.cssText = `left:${bx[0].toFixed(1)}px;top:${bx[1].toFixed(1)}px;width:${bx[2].toFixed(1)}px;height:${bx[3].toFixed(1)}px;border-radius:${br.toFixed(1)}px`;
+    // o FIM encolhe e some no começo do caminho; o vermelho vira painel no meio
+    const g = cl(p / .42); kc += (Math.min(k0, W * .86 / w0) - kc) * .25; const k = (land ? kc : k0) * (1 - .35 * io(g)); C.style.opacity = 1 - g * g; let cy = bx[3] / 2;
+    Rd.style.opacity = 1 - cl((p - .3) / .55);
+    if (lg){ const lr = ssFgR(lg), f1 = parseFloat(getComputedStyle(lg).fontSize) * (to[2] / tl.offsetWidth || 1), l1 = lr[0] - to[0], y1 = lr[1] + lr[3] / 2 - to[1], ks = land ? kc : k0;
+      Sm.style.fontSize = mx(sf * ks, f1, e).toFixed(2) + 'px'; Sm.style.opacity = m.lr ? cl((p - .5) / .35) : 1; if (p > .45) Sm.style.color = getComputedStyle(lg).color;
+      const sy = mx(bx[3] / 2 + (sy0 - .5) * h0 * ks, y1, e); cy = sy - (sy0 - .5) * h0 * k;   // o FIM anda junto com a frase, sempre em cima dela
+      Sm.style.transform = `translate(${mx((bx[2] - Sm.offsetWidth) / 2, l1, e).toFixed(1)}px,${sy.toFixed(1)}px) translateY(-50%)`; }
+    C.style.top = cy.toFixed(1) + 'px'; C.style.transform = `translate(-50%,-50%) scale(${k.toFixed(4)})`;
+    if (p >= .9){ end(); tl.querySelectorAll('.ss-tln,.ss-tlb').forEach(x => x.animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,.9,.3,1)'})); return; } requestAnimationFrame(draw);
+  };
+  draw(t0); return true;
+}
 /* trilha da vez (v159): uma casa por palavra, na ordem em que saíram; o mesmo HTML no celular e no Telão */
 function ssTlHTML(h){
   const p = ssHPts(h), n = h.cards.length, N = r => h.cards.filter(e => e.r === r).length, d = h.d, many = d.length > 2;
@@ -13718,7 +13825,7 @@ function ssTlHTML(h){
 function ssTlRun(root){
   const el = root.querySelector('.ss-tl'); if (!el || !G.vz) return; const h = G.hist[G.vz.h], key = G.gid + ':' + G.vz.h, big = el.querySelector('.ss-tlb'), fin = +big.dataset.p, fmt = p => (p > 0 ? '+' : '') + p;
   const pump = k => big.animate([{transform:'scale(1)'}, {transform:`scale(${k})`, offset:.35, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'scale(1)'}], {duration:420});
-  if (MV.ssTlK !== key){ MV.ssTlK = key; MV.ssTlT = performance.now(); MV.ssTlP = null; }
+  if (MV.ssTlK !== key){ MV.ssTlK = key; MV.ssTlT = performance.now(); MV.ssTlP = null; if (ssFgGo(el)) MV.ssTlG = key; }
   const cells = [...el.querySelectorAll('.ss-tlc')], st = Math.min(150, 1700 / Math.max(1, cells.length)), D = 820, end = D + cells.length * st + 240, now = performance.now() - MV.ssTlT;
   if (el._tl === MV.ssTlT || now > end){ el.classList.add('fin'); if (MV.ssTlP != null && MV.ssTlP !== fin && now > end) pump(1.25); MV.ssTlP = fin; return; }
   el._tl = MV.ssTlT;
@@ -13727,7 +13834,7 @@ function ssTlRun(root){
   A(q('.ss-tld'), [{transform:'translateX(-70px) rotate(-60deg)', opacity:0}, {transform:'none', opacity:1}], {duration:520, delay:120, easing:'cubic-bezier(.3,1.4,.5,1)'});
   A(q('.ss-tlgv'), [{transform:'translateX(90px) rotate(60deg)', opacity:0}, {transform:'none', opacity:1}], {duration:520, delay:200, easing:'cubic-bezier(.3,1.4,.5,1)'});
   A(q('.ss-tlbu'), [{transform:'scale(0) rotate(-30deg)'}, {transform:'scale(1.25)', offset:.6}, {transform:'none'}], {duration:420, delay:620});
-  A(q('.ss-tlg'), [{opacity:0}, {opacity:1}], {duration:300, delay:D + cells.length * st});
+  if (MV.ssTlG !== key) A(q('.ss-tlg'), [{opacity:0}, {opacity:1}], {duration:300, delay:D + cells.length * st});
   let sum = 0, k = 0; big.textContent = '0';
   cells.forEach((c, i) => { const e = h.cards[i], v = ssPts(e), t = D + i * st;
     A(c, v > 0 ? [{transform:'translateY(-26px) scale(.3)', opacity:0}, {transform:'translateY(3px) scale(1.12)', opacity:1, offset:.6}, {transform:'none'}] : [{transform:'translateY(14px) scale(.5)', opacity:0}, {transform:'none', opacity:1}], {duration:360, delay:t, easing:'ease-out'});
@@ -14033,7 +14140,7 @@ function ssTvBoxHTML(tn){
 function ssTvFill(box, tn){
   const rule = tn.rule >= 0 ? SS_RULE[tn.rule] : null;
   // como no mockup: papéis à esquerda, relógio no centro, pontos à direita; a barra do tempo fica em cima da carta
-  box.innerHTML = `<div class="ss-tvh">${ssRolesHTML(tn)}<div class="ss-clk">0:00</div><div class="ss-tvr">${rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : ''}<div class="ss-sc"><span class="ss-scl">Pontos</span><b>0</b></div></div></div>
+  box.innerHTML = `<div class="ss-tvh">${ssRolesHTML(tn)}<div class="ss-clk"></div><div class="ss-tvr">${rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : ''}<div class="ss-sc"><span class="ss-scl">Pontos</span><b>0</b></div></div></div>
     <div class="ss-tvm"><div class="ss-tbar"><i></i></div><div class="ss-st"></div><div class="ss-wl">${tn.lr ? '<div class="ss-lrl"></div>' : '<h6>Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div>'}</div></div><div class="ss-tfx"></div>`;
   const st = box.querySelector('.ss-st');
   const S0 = new SsStage(st, 'tv', {clk: box.querySelector('.ss-clk'), bar: box.querySelector('.ss-tbar i'), sc: box.querySelector('.ss-sc'), scN: box.querySelector('.ss-sc b'), list: box.querySelector('.ss-lst'), tfx: box.querySelector('.ss-tfx'),
@@ -14074,7 +14181,8 @@ function ssTvBag(){
   const c = G.cfg, tot = ssBagTot(), n = G.pl.length, done = G.pl.filter(id => (G.bagOk || {})[id] || (G.bag[id] || []).length >= c.bagN).length;
     return {k:'ssbag' + G.gid, t:'Saco preto', s: c.bagN ? `${ssQ(ssPl2(c.bagN, 'senha', 'senhas'))} de cada um` : 'senhas de outras partidas', cls:'sc-ss', h:`
       <div class="ss-tvbagr" data-k="br">${ssBagW('ss-tvbag')}
-        <div class="ss-tvbn" data-k="bn"><span class="ss-bagc">${tot}</span><span class="ss-tvnl">no saco</span>${G.old ? `<small class="ss-tvns">${ssPl2(G.old, 'veio', 'vieram')} de outras partidas</small>` : ''}${G.bagTEnd && c.bagN && !G.bagShut ? '<small class="ss-tvns">fecha quando o tempo acabar</small>' : ''}</div></div>
+        <div class="ss-tvbn" data-k="bn"><span class="ss-bagc">${tot}</span><span class="ss-tvnl">no saco</span>${G.old ? `<small class="ss-tvns">${ssPl2(G.old, 'veio', 'vieram')} de outras partidas</small>` : ''}</div>
+        ${G.bagTEnd && c.bagN && !G.bagShut ? tvClockHTML(tpDlAt(G.bagTEnd, c.bagT * 1000)) : ''}</div>
       ${!c.bagN ? '' : tvPriv() ? tvAnon(n, done) : `<div class="ss-tvprog" data-k="pg" data-list>${G.pl.map(id => { const k = (G.bag[id] || []).length; return `<div class="${k >= c.bagN ? 'done' : ''}" data-k="${esc(id)}" data-ssbg="${esc(id)}">${tvAv(id)}<b>${tvNm(id)}</b><span class="ss-dots">${Array.from({length: c.bagN}, (_, i) => `<i class="${i < k ? 'on' : ''} ${((G.bag[id] || [])[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`}`};
 }
 function tvSenhaScene(){

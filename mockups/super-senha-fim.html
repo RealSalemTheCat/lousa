@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Super Senha: minutos e fim do tempo</title>
+<meta name="claude:search" content="Mockup em vídeo de um jogo de adivinhar palavras: como o relógio de placas avisa 2 e 1 minuto e como a vez termina, com duas opções de fim, em cartas ou letreiro, no celular na testa, no controle e na TV. Fundo escuro, com seletores e câmera lenta.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#141217;color:#f6f1e7;font:500 16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+.wr{max-width:1100px;margin:0 auto;padding:26px 16px 48px;display:grid;gap:18px}
+h1{margin:0;font:800 clamp(27px,5vw,40px)/1.08 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+p{margin:0;max-width:64ch;color:#cdc6bb}
+.ct{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sg{display:grid;gap:6px}.sg-m{grid-column:1/-1}
+.sl{font-weight:600;font-size:14px;color:#a49c93}
+.sb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:16px;background:#26222b}
+button{font:700 15px/1.2 'Schibsted Grotesk',system-ui,sans-serif;color:inherit;border:0;background:none;min-height:46px;padding:6px 10px;border-radius:12px;cursor:pointer;transition:background-color .2s,color .2s,transform .12s}
+button:active{transform:scale(.97)}button:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+button[aria-pressed=true]{background:#ffad2a;color:#1d1204}
+.st{position:relative;display:grid;place-items:center;border-radius:24px;background:#5b1220;padding:22px 14px;height:min(620px,122vw)}
+.dv{position:relative;background:#000;overflow:hidden;box-shadow:0 0 0 7px #0b0a0d,0 0 0 8.5px #3a3440,0 22px 40px -14px rgba(0,0,0,.6);transition:transform .55s cubic-bezier(.45,0,.2,1)}
+.dv video{display:block;width:100%;height:100%}
+.testa{width:min(92%,900px);aspect-ratio:839/412;border-radius:24px}.testa.up{transform:rotate(-90deg) scale(var(--up,1))}
+.ctl{height:100%;aspect-ratio:412/839;border-radius:28px}
+.tv{width:min(96%,960px);aspect-ratio:16/9;border-radius:8px}
+.pl{display:flex;flex-wrap:wrap;gap:8px}.pl button{background:#26222b;padding:6px 18px}.pl button[aria-pressed=true]{background:#ffad2a}
+.no{font-size:17px;color:#f6f1e7}
+.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ab section{border-radius:20px;padding:18px;background:#211d26;display:grid;gap:8px;align-content:start}
+h2{margin:0;font:800 21px/1.2 'Bricolage Grotesque',sans-serif}ul{margin:0;padding-left:20px;color:#cdc6bb}li + li{margin-top:4px}
+@media(max-width:640px){.st{order:1;height:min(560px,104vw)!important}.ct{order:2}.pl{order:3}.no{order:4}.ab{order:5}.fn{order:6}.ct,.ab{grid-template-columns:minmax(0,1fr)}.sm{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.testa{width:100%}.st{padding:18px 14px}}
+@media(prefers-reduced-motion:reduce){.dv{transition:none}}
+</style></head><body><div class="wr">
+<h1>Super Senha: minutos e fim do tempo</h1>
+<p>Vídeos gravados no próprio app. Troque a tela, o visual e o momento.</p>
+<div class="ct">
+<div class="sg"><span class="sl" id="l1">Tela</span><div class="sb" role="group" aria-labelledby="l1" data-g="t"><button data-v="testa">Na testa</button><button data-v="ctl">Controle</button><button data-v="tv">Telão</button></div></div>
+<div class="sg"><span class="sl" id="l2">Visual</span><div class="sb" role="group" aria-labelledby="l2" data-g="l"><button data-v="cartas">Cartas</button><button data-v="letreiro">Letreiro</button></div></div>
+<div class="sg sg-m"><span class="sl" id="l3">Momento</span><div class="sb sm" role="group" aria-labelledby="l3" data-g="m"><button data-v="2">2 minutos</button><button data-v="1">1 minuto</button><button data-v="A">Fim A: tela cheia</button><button data-v="B" id="bB">Fim B: na carta</button></div></div>
+</div>
+<div class="st"><div class="dv" id="dv"><video id="vd" muted playsinline autoplay preload="auto"></video></div></div>
+<div class="pl"><button id="re">Ver de novo</button><button id="sl" aria-pressed="false">Câmera lenta</button></div>
+<p class="no" id="no" aria-live="polite"></p>
+<div class="ab">
+<section><h2>A: FIM em tela cheia</h2><p>Como nos outros jogos. As placas saem do relógio, cobrem a tela com o resumo da vez e abrem já em Fim da vez.</p><ul><li>É igual com cartas e com letreiro.</li><li>O celular gira de volta com a tela coberta, sem aparecer a troca.</li></ul></section>
+<section><h2>B: FIM na carta ou no letreiro</h2><p>As cartas caem e chega uma vermelha com o FIM e o resumo. No letreiro, a placa vira e acende o FIM.</p><ul><li>É mais discreto e fica no clima do jogo.</li><li>A peça do FIM se estica e vira o painel de Fim da vez; o resumo anda até o lugar dele.</li><li>Na testa, a cor enche a tela enquanto o celular gira.</li></ul></section>
+</div>
+<p class="fn">As duas podem ficar no app: a opção “FIM em tela cheia”, que já existe em Ajustes finos, escolheria entre A (ligada) e B (desligada).</p>
+</div>
+<script>{
+const $=i=>document.getElementById(i),v=$('vd'),dv=$('dv'),G={cartasA:4.33,cartasB:4.33,letreiroA:4.33,letreiroB:4.33},S={t:'testa',l:'cartas',m:'B'};let slow=false;
+const N={2:'O 2 salta do relógio, abre “minutos” no lugar dele e volta. A senha nunca fica coberta.',1:'O último minuto vem em vermelho e balança duas vezes, como um despertador.',A:'Nos segundos finais as bordas batem. No zero, as placas viram FIM e cobrem a tela.',B:'Nos segundos finais as bordas batem. No zero, o FIM aparece no lugar da senha e a mesma peça vira o painel de Fim da vez.'};
+const turn=()=>{const g=G[S.l+S.m],up=S.t==='testa'&&g&&v.currentTime>=g;dv.classList.toggle('up',!!up)};
+const fit=()=>{const s=dv.parentElement.clientHeight-36;dv.style.setProperty('--up',Math.min(1,s/dv.offsetWidth).toFixed(3))};
+const show=()=>{document.querySelectorAll('[data-g]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.g]===b.dataset.v)));
+$('bB').textContent=S.l==='cartas'?'Fim B: na carta':'Fim B: no letreiro';$('no').textContent=N[S.m];dv.style.transition='none';dv.className='dv '+S.t;dv.offsetWidth;dv.style.transition='';fit();
+const f='super-senha-fim/'+S.t+'-'+S.l+'-'+S.m;v.innerHTML='<source src="'+f+'.webm" type="video/webm"><source src="'+f+'.mp4" type="video/mp4">';v.load();v.defaultPlaybackRate=v.playbackRate=slow?.3:1;v.play().catch(()=>{})};
+document.querySelectorAll('[data-g] button').forEach(b=>b.addEventListener('click',()=>{S[b.parentElement.dataset.g]=b.dataset.v;show()}));
+$('re').addEventListener('click',()=>{v.currentTime=0;v.play().catch(()=>{})});
+$('sl').addEventListener('click',()=>{slow=!slow;$('sl').setAttribute('aria-pressed',slow);v.defaultPlaybackRate=v.playbackRate=slow?.3:1;v.currentTime=0;v.play().catch(()=>{})});
+const lp=()=>{turn();requestAnimationFrame(lp)};lp();addEventListener('resize',fit);show();
+}</script></body></html>
