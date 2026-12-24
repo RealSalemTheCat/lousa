@@ -17,12 +17,12 @@ GRADE=1 run smoke-rs.js
 GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
 LIM=900 run classes.js
-for m in base stop fluxo con rabisco senha impostor; do LIM=900 run quadros.js $m; done
+for m in base stop fluxo con rabisco senha impostor cara; do LIM=900 run quadros.js $m; done
 run palavras-partidas.js
 LIM=1200 run apertado.js
 run ss-adversario.js
 run ss-sorte.js 60
-for m in stop con fluxo rabisco impostor; do LIM=600 run sorte.js $m 12; done
+for m in stop con fluxo rabisco impostor cara; do LIM=600 run sorte.js $m 12; done
 run ss-fim.js
 run ss-cartas.js
 run ss-tempo-fim.js
@@ -41,6 +41,7 @@ CEL=320x568 run ss-banco.js
 run impostor.js
 run impostor.js lugar
 SCH=light CELS=360x640,820x1180 MESAS=6,14 run impostor.js lugar
+run cara.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6
@@ -73,8 +74,8 @@ CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
 run picker.js
 run vitrine.js
+for j in stop fluxo con rabisco senha impostor cara; do run lab.js $j; done
 run tv-vitrine.js
-for j in stop fluxo con rabisco senha impostor; do run lab.js $j; done
 N=16 CEL=360x640 run lab.js stop
 TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 LIM=600 run final.js
@@ -98,7 +99,7 @@ W=1920 HT=1080 run tv-listas.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
-for j in stop fluxo con rabisco impostor; do run camadas.js $j; done
+for j in stop fluxo con rabisco impostor cara; do run camadas.js $j; done
 CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8

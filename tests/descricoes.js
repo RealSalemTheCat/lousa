@@ -5,7 +5,7 @@
 //  TERMO      texto fora do padrão do app (CLAUDE.md, "Textos das opções")   LARGO  algo passa da largura da tela
 // Uso: node tests/descricoes.js   (CEL=320x568 SCH=light; quadros tests/out/desc-*.png)
 const { launch, phone, room, done, wait } = require('./lib');
-const JOGOS = ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor'];
+const JOGOS = ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara'];
 /* linhas cuja descrição vem depois da linha seguinte, que faz parte da mesma opção */
 const PAR = ['Resposta única', 'Tempo da rodada', 'Tempo para votar'];
 const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra oficial|configuração|telão|—|\bPôr\b|\(opcional\)|sessão|\b1 pts\b|\b(?:[2-9]|\d\d+) pt\b/;

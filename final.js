@@ -401,6 +401,49 @@ window.LousaFinal = (() => {
         },
       ]),
     },
+    // É a Sua Cara: fotos instantâneas, cada uma com uma careta
+    cara: {
+      h: 1.16,
+      r: 0.05,
+      sky: ['#04211f', '#0b6b52', '#7fe08a'],
+      sd: [0.035, 0.5],
+      pc: cyc(24, i => {
+        const c = ['#1fc77e', '#ffb629', '#ff5d8f', '#4fb8ff', '#e3f05a', '#b993ff'][i % 6],
+          f = ['#ffd9a8', '#ffb27a', '#8fd6ff', '#f3c6ff', '#ffe27a'][i % 5];
+        return [
+          '#fffaf0',
+          x => {
+            RR(x, 0, 0, 256, 300, 0, '#fffaf0');
+            RR(x, 17, 17, 222, 216, 10, c);
+            x.save();
+            x.beginPath();
+            x.rect(17, 17, 222, 216);
+            x.clip();
+            x.fillStyle = f;
+            x.beginPath();
+            x.arc(128, 142, 82, 0, 7);
+            x.fill();
+            x.strokeStyle = x.fillStyle = '#17130c';
+            x.lineWidth = 11;
+            x.lineCap = 'round';
+            for (const s of [-1, 1]) {
+              x.beginPath();
+              if (i % 3 === 1) x.arc(128 + s * 33, 132, 13, Math.PI, 0);
+              else x.arc(128 + s * 33, 125, 10, 0, 7);
+              if (i % 3 === 1) x.stroke();
+              else x.fill();
+            }
+            x.beginPath();
+            if (i % 3 === 2) x.arc(128, 176, 17, 0, 7);
+            else x.arc(128, 152, 37, 0.25, Math.PI - 0.25);
+            if (i % 3) x.fill();
+            else x.stroke();
+            x.restore();
+            RR(x, 62, 256, 132, 12, 6, '#cfd8cc');
+          }
+        ];
+      })
+    },
     impostor: {
       h: 0.8,
       r: 0.1,
@@ -573,7 +616,7 @@ window.LousaFinal = (() => {
     f(c.getContext('2d'));
     return c;
   };
-  const H0 = { stop: 214, con: 230, rabisco: 235, senha: 157, fluxo: 86, impostor: 205 },
+  const H0 = { stop: 214, con: 230, rabisco: 235, senha: 157, fluxo: 86, impostor: 205, cara: 300 },
     faceC = (g, i, z = 256) =>
       cv0(z, Math.round(z * W[g].h), x => {
         x.scale(z / 256, x.canvas.height / H0[g]);
