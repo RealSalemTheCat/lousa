@@ -74,4 +74,20 @@ async function done(b, pages, extra){
   console.log(extra ? extra + ' ' : '', 'errs', JSON.stringify(errs));
   return b.close().then(() => process.exit(errs.length ? 1 : 0));
 }
-module.exports = { GRADE_JS, PTS_JS, gradeOut, ROOT, URL, OUT, wait, launch, phone, room, done, devices };
+// celular anfitrião + Telão ligados por um fio de mentira. lat = atraso do fio em ms (a ponte de verdade passa de 1 s às vezes)
+async function hostTv(b, { n = 4, w = 1366, h = 650, lat = 0, som = false } = {}){
+  const H = await phone(b), T = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(), st = { run: true, lat };
+  T.errs = []; T.on('pageerror', e => T.errs.push(e.message)); if (process.env.GRADE) await T.addInitScript(GRADE_JS);
+  await T.goto(URL + '#telao'); await T.waitForTimeout(1200); T.ev = x => T.evaluate(x => window.__ev(x), x);
+  T.shot = name => T.screenshot({ path: path.join(OUT, name + '.png') });
+  await H.ev(`simStart(${n})`); await H.waitForTimeout(1500);
+  await H.ev(`(NET.code='4821', window.__q=[], NET.peers.set('tvp', {open:true, st:'idle', card:null, close(){}, send(o){ window.__q.push(JSON.stringify(o)); }}), hostMsg(NET.peers.get('tvp'), {k:'hello', p:{id:'tvX', name:'Telão', tv:true}}), 1)`);
+  await T.ev(`(TV.pair=null, NET.role='guest', NET.host={open:true, send(){}}, NET.code='4821', NET.rules={rev:'together', rvl:'count'}, 1)`);
+  const pump = (async () => { while (st.run){ try{
+    const q = await H.ev(`(()=>{const q=window.__q; window.__q=[]; const t=NET.peers.get('tvp'); if (t){ t.seen=Date.now(); t.open=true; } return q})()`);
+    if (q.length) await T.ev(`(L => setTimeout(() => L.forEach(x => guestMsg(JSON.parse(x))), ${st.lat}) && 1)(${JSON.stringify(q)})`);
+  }catch(e){ if (st.run) T.errs.push(e.message); } await wait(50); } })();
+  await wait(500); if (som){ await T.mouse.click(w / 2, h / 2); await T.ev('(TV.snd = true, ac(), tvApplyCfg(), 1)'); await wait(300); }
+  return { H, T, st, end: async () => { st.run = false; await pump; } };
+}
+module.exports = { GRADE_JS, PTS_JS, gradeOut, ROOT, URL, OUT, wait, launch, phone, hostTv, room, done, devices };
