@@ -1,6 +1,6 @@
 // Camadas: um efeito que voa ou salta (moeda, "+5", aviso de tempo, peixe, selo) não pode passar POR TRÁS de barra, texto, avatar ou cartão.
 // Abre as cenas do laboratório, com um Telão na sala, e a cada quadro pergunta ao navegador quem está na frente do efeito (elementsFromPoint).
-// Uso: node tests/camadas.js [stop|fluxo|con|rabisco|impostor|all]   (N=6 mesa, CEL=360x640, CENA=adok,match, TUDO=1 mostra também os liberados)
+// Uso: node tests/camadas.js [stop|fluxo|con|rabisco|impostor|cara|all]   (N=6 mesa, CEL=360x640, CENA=adok,match, TUDO=1 mostra também os liberados)
 // Falha com ATRAS: efeito ← o que o cobre (cena, aparelho, em quantos quadros; até 4 é só passagem).
 // O Super Senha tem teste próprio.
 const { launch, phone, wait, URL } = require('./lib');

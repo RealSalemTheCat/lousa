@@ -4,7 +4,7 @@
 //  MUDOU    a tela ficou diferente (antes | depois | diferença na pasta que o teste diz no fim)
 //  SUMIU    a tela existia na referência e não aparece mais
 //  ERRO     o roteiro não chegou ao fim ou a página deu erro na versão atual
-// Uso: node tests/quadros.js [base stop fluxo con rabisco senha impostor]   (sem nada: todos)
+// Uso: node tests/quadros.js [base stop fluxo con rabisco senha impostor cara]   (sem nada: todos)
 //   REF=v150   commit de referência (padrão: onde este branch saiu da main)
 //   SO=360d    só uma combinação (360d 360l 412d 412l; as de 412 levam o Telão)    PAR=3 quantas ao mesmo tempo
 // Cada execução tem pasta própria (tests/out/quadros/run-<processo>), então vários podem rodar ao mesmo tempo; só a referência é comum.

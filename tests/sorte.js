@@ -1,10 +1,10 @@
 // Adedonha, Junta 5, Segue o Fluxo, Rabisco e Impostor: partidas inteiras com regras sorteadas, gente que cai, volta e chega no meio, num relógio de mentira
 // (minutos de jogo em segundos), para achar o que trava ou estraga a partida. O Super Senha tem o teste dele: ss-sorte.js.
-// Uso: node tests/sorte.js [stop|con|fluxo|rabisco|impostor|all] [partidas]   (padrão 25 de cada; SEMENTE=7 repete uma; ANTES=1 mostra as regras de cada falha)
+// Uso: node tests/sorte.js [stop|con|fluxo|rabisco|impostor|cara|all] [partidas]   (padrão 25 de cada; SEMENTE=7 repete uma; ANTES=1 mostra as regras de cada falha)
 // Falha com PRESA (ninguém consegue mover a partida), SUMIU (resposta, página ou peixe que se perdeu), PONTOS (conta quebrada), PALAVRA (a própria, repetida ou a que acabou de ser trocada),
 // SOBRA (algo da partida anterior na nova) e ERRO.
 const { launch, phone } = require('./lib');
-const QUAL = !process.argv[2] || process.argv[2] === 'all' ? ['stop', 'con', 'fluxo', 'rabisco', 'impostor'] : [process.argv[2]], N = +process.argv[3] || 25, S0 = +process.env.SEMENTE || 1;
+const QUAL = !process.argv[2] || process.argv[2] === 'all' ? ['stop', 'con', 'fluxo', 'rabisco', 'impostor', 'cara'] : [process.argv[2]], N = +process.argv[3] || 25, S0 = +process.env.SEMENTE || 1;
 const JOGO = () => {
   const J = window.__j = {}; let s = 0; const R = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const um = a => a[Math.floor(R() * a.length)], F = m => { if (J.F.length < 6 && !J.F.includes(m)) J.F.push(m); }, soma = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
@@ -15,19 +15,20 @@ const JOGO = () => {
     con: {rounds:[1, 2], time:[0, 30], set:['rand', 'a', 'b'], rep:['once', 'free'], lay:['list', 'one', 'hand'], rev:['auto', 'tap'], vote:['live', 'contest'], mfx:['enc', 'fan'], roll:['dice', 'deck']},
     fluxo: {pool:[4, 9, 14], tie:['none', 'all'], uniq2:[true, false], inter:[true, false]},
     rabisco: {src:['cards', 'bag', 'app'], pick:['dice', 'choose'], rounds:[1, 2, 3], dt:[0, 20], gt:[0, 15], score:['comp', 'friend', 'none'], bagN:[1, 2, 4], swaps:[0, 1, 3], own:[true, false], revBy:['owner', 'host'], maxp:[2, 4, 8], wordAt:['last', 'first']},
-    impostor: {rounds:[1, 2, 3], imps:[0, 1, 2, 5], maxr:[0, 1, 3], dec:['table', 'fixed'], cl:['say', 'note', 'write'], clo:[true, false], ctime:[0, 0, 5, 20], vtime:[0, 30], last:['voice', 'type', 'no'], ltime:[10, 20], cat:[true, false], know:[true, false], swap:[true, false], src:[['app'], ['app', 'dic'], ['bag'], ['app', 'bag']], tipo:[['s'], ['s', 'c'], ['s', 'c', 'e']], diff:[[1, 2], [3], [1, 2, 3]], bagN:[1, 2, 3], bagOld:[0, 2], norep:[true, false]}};
+    impostor: {rounds:[1, 2, 3], imps:[0, 1, 2, 5], maxr:[0, 1, 3], dec:['table', 'fixed'], cl:['say', 'note', 'write'], clo:[true, false], ctime:[0, 0, 5, 20], vtime:[0, 30], last:['voice', 'type', 'no'], ltime:[10, 20], cat:[true, false], know:[true, false], swap:[true, false], src:[['app'], ['app', 'dic'], ['bag'], ['app', 'bag']], tipo:[['s'], ['s', 'c'], ['s', 'c', 'e']], diff:[[1, 2], [3], [1, 2, 3]], bagN:[1, 2, 3], bagOld:[0, 2], norep:[true, false]},
+    cara: {rounds:[1, 2, 5], vt:['cel', 'cel', 'hand'], vtime:[0, 5, 30], self:[true, false], show:[true, false], score:['maj', 'cards', 'flee'], board:[0, 1, 2], lv:[[1], [2, 3], [1, 2, 3]], cats:[['dia'], []], src:[['app'], ['bag'], ['app', 'bag']], bagN:[1, 2], bagOld:[0, 2], norep:[true, false], swap:[true, false]}};
   J.start = async (m, sem) => { s = sem * 7919; J.F = []; J.m = m; J.fez = []; J.parado = 0; J.sig = ''; J.x = {}; J.n = 0;
     bots().forEach(p => { if (!p.open) J.volta(p); }); while (gPlayers().length > 5){ const p = bots().pop(), k = [...NET.peers].find(e => e[1] === p)[0]; p.open = false; NET.peers.delete(k); SIM.bots = SIM.bots.filter(b => b.pe !== p); pushRoster(); }
     // metade das vezes a partida nova nasce do fim da anterior, na mesma sala
     if (G && G.mode === m && G.phase === 'end' && R() < .5){ J.fez.push('nova-partida'); J.x.gid = G.gid; if (m === 'stop') startMode(m); else act({t:'again'}); } else { S.g.modes = {}; if (G) endMode(); startMode(m); }
-    if (m === 'impostor') await ssBank(); if (G.phase !== 'setup') F('PRESA a partida nova não voltou à preparação');
+    if (m === 'impostor') await ssBank(); if (m === 'cara') await caBank(); if (G.phase !== 'setup') F('PRESA a partida nova não voltou à preparação');
     for (const k in E[m]) if (R() < .6){ const v = um(E[m][k]); J.fez.push(k + '=' + v); act({t:'cfg', k, v}); }
     if (m === 'fluxo'){ S.g.revMode = um(['together', 'timer', 'each']); S.g.rvl = um(['count', 'now', 'host']); S.g.timerDur = 20; J.fez.push(S.g.revMode + '/' + S.g.rvl); }
     if (m === 'stop'){ on().forEach(id => G.cats.forEach(c => { if (R() < .5) ga(id, {t:'catVote', id: c.id, v: um([1, 1, -1])}); })); if (R() < .3) LETTERS.slice(3).forEach(L => act({t:'letter', L})); if (!stopCats().length) act({t:'catSt', id: G.cats[0].id, v:'in'}); }
-    act({t:'start'}); return 1; };
+    act({t:'start'}); if (m === 'cara') await 0; return 1; };
   J.volta = p => { p.open = true; hostMsg(p, {k:'hello', p: p.card}); };
   // quem sai, quem volta, quem chega
-  const gente = () => { if (R() > .05) return; const p = um(bots()), r = R(); if (r < .5){ if (p && p.open && gPlayers().length > (J.m === 'impostor' ? 4 : 2)){ J.fez.push('sai@' + G.phase); p.open = false; pushRoster(); } } else if (r < .9){ const q = bots().find(x => !x.open); if (q){ J.fez.push('volta@' + G.phase); J.volta(q); } } else if (bots().length < 6 && J.m !== 'fluxo'){ J.fez.push('chega@' + G.phase); simAddBot(); } };
+  const gente = () => { if (R() > .05) return; const p = um(bots()), r = R(); if (r < .5){ if (p && p.open && gPlayers().length > (J.m === 'impostor' ? 4 : J.m === 'cara' ? 3 : 2)){ J.fez.push('sai@' + G.phase); p.open = false; pushRoster(); } } else if (r < .9){ const q = bots().find(x => !x.open); if (q){ J.fez.push('volta@' + G.phase); J.volta(q); } } else if (bots().length < 6 && J.m !== 'fluxo'){ J.fez.push('chega@' + G.phase); simAddBot(); } };
   const P1 = {
     stop(){ const g = G, x = J.x, L = g.letter;
       if (g.phase === 'draw'){ x.v = 0; if (R() < .15){ on().forEach(id => { if (G.phase === 'draw' && R() < .6) ga(id, {t:'swap'}); }); return; } if (letterOut(L) && lettersOut().length < LETTERS.length) F('PALAVRA letra que estava fora'); act({t:'go'}); return; }
@@ -90,7 +91,16 @@ const JOGO = () => {
       if (p === 'vote'){ vivos.forEach(id => { if (G.phase === 'vote' && R() < .4 && !g.voted.includes(id)){ const C = (g.tie.length ? g.tie : g.pl).filter(y => y !== id); if (C.length) ga(id, {t:'vote', v: um(C), d: g.spin, r: g.ri}); } }); return; }
       if (p === 'reveal'){ if (R() < .01){ J.fez.push('revota'); act({t:'govote'}); } return; }
       if (p === 'last'){ if (g.rp){ if (R() < .2) act({t:'mark', v: g.rp !== 'ok'}); else act({t:'next'}); return; } if (g.cfg.last === 'type'){ const id = g.imps.find(gOnline); if (id && !g.gs){ if (R() < .3) ga(id, {t:'guess', x: R() < .4 ? IMD.w : 'chuveiro'}); return; } } if (gOnline(g.jd) && R() < .5 && !g.til) ga(g.jd, {t:'mark', v: R() < .5}); return; }
-      if (p === 'score'){ if (x.sc !== g.round){ x.sc = g.round; x.tot = x.tot || {}; for (const id in g.gain) x.tot[id] = (x.tot[id] || 0) + g.gain[id]; for (const id of g.order){ if (g.gain[id] == null) F('PONTOS alguém sem linha no placar'); if ((x.tot[id] || 0) !== g.totals[id]) F('PONTOS ' + g.totals[id] + ' em vez de ' + x.tot[id]); } return; } act({t:'next'}); } }
+      if (p === 'score'){ if (x.sc !== g.round){ x.sc = g.round; x.tot = x.tot || {}; for (const id in g.gain) x.tot[id] = (x.tot[id] || 0) + g.gain[id]; for (const id of g.order){ if (g.gain[id] == null) F('PONTOS alguém sem linha no placar'); if ((x.tot[id] || 0) !== g.totals[id]) F('PONTOS ' + g.totals[id] + ' em vez de ' + x.tot[id]); } return; } act({t:'next'}); } },
+    cara(){ const g = G, x = J.x, p = g.phase, vivos = g.pl.filter(gOnline);
+      if (p === 'setup') return; if (p === 'bag'){ if (JSON.stringify(g.bag).match(/saco/)) F('PALAVRA do saco foi parar na partida'); if (g.bagShut) return; vivos.forEach(id => { if (R() < .4) ga(id, (g.bag[id] || []).length < g.cfg.bagN ? {t:'ssBagAdd', w:'Quem levou o saco ' + id.slice(0, 3) + ' ' + J.n} : {t:'ssBagOk'}); }); if (R() < .03) act({t:'ssBagClose'}); return; }
+      if (p === 'vote'){ if ('votes' in g || g.rv) F('VAZOU voto antes da hora'); if (x.sp !== g.spin){ x.sp = g.spin; const q = normT(g.q.t); x.qs = x.qs || []; if (x.qs.includes(q)) F('PALAVRA pergunta repetida na partida'); x.qs.push(q); }
+        if (R() < .02){ ga(um(on()), {t:'rq', d: g.spin}); return; } if (R() < .01){ act({t:'swap'}); return; }
+        if (g.cfg.vt === 'hand'){ if (!g.ct) act({t:'count'}); else if (hostNow() - g.ct > 3400) act({t:'mark', v: [um(g.order), um(g.order)]}); return; }
+        vivos.forEach(id => { if (G.phase === 'vote' && R() < .3 && !g.voted.includes(id)) ga(id, {t:'vote', v: um(g.order), d: g.spin, r: g.ri}); }); return; }
+      const conf = () => { const t = {}; g.plog.forEach(e => { for (const id in e.tot) t[id] = (t[id] || 0) + e.tot[id]; }); for (const id in g.totals) if ((t[id] || 0) !== g.totals[id]) F('PONTOS ' + g.totals[id] + ' em vez de ' + (t[id] || 0)); if (g.plog.length !== g.round) F('PONTOS resumo com ' + g.plog.length + ' de ' + g.round); };
+      if (p === 'reveal'){ conf(); const V = g.rv, c = {}; Object.values(V.to).forEach(v => { c[v] = (c[v] || 0) + 1; }); const mx = Math.max(0, ...Object.values(c)); if (g.cfg.vt !== 'hand' && V.win.some(w => c[w] !== mx || mx < 2)) F('PONTOS foto de quem não teve a maioria'); if (!g.cfg.show && (V.hit.length || Object.keys(V.to).some(k => g.pl.includes(k)))) F('VAZOU voto sem rosto'); if (R() < .1){ J.fez.push('revota'); act({t:'govote'}); return; } if (R() < .1){ act({t:'adj', id: um(g.order), v: 1}); return; } if (R() < .3) act({t:'next'}); return; }
+      if (p === 'score'){ conf(); act({t:'next'}); } }
   };
   // fecha o par conferindo o que cada um devia ganhar (toque em Próximo)
   J.next = () => { const g = G, quer = {}, tem = Object.assign({}, g.rt), pi = g.pi, ok = !g.cur; if (ok) g.groups.forEach(q => { if (!q.bad) q.who.forEach(id => { quer[id] = (quer[id] || 0) + (q.who.length > 1 ? 2 : 1); }); }); act({t:'next'});

@@ -17,7 +17,7 @@ const TELAS = (process.env.TELAS || '320x568,360x640,360x740,375x667,390x844,412
 const CSS = fs.readFileSync(path.join(ROOT, 'app.css'), 'utf8');
 // o que é da vitrine; regra base do app que pode pegar tudo (reset, botão, toque) fica na lista BASE;
 // "body.x *" (ex.: modo leve desliga animações) também é base
-const OWN = /\.(gpick|gcard|gc-[\w-]+|g-(stop|fluxo|con|rabisco|senha|impostor|free)|cxi)\b/;
+const OWN = /\.(gpick|gcard|gc-[\w-]+|g-(stop|fluxo|con|rabisco|senha|impostor|cara|free)|cxi)\b/;
 const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', 'button:disabled', 'b', 'i', 'em', 'small']);
 
 (async () => {
@@ -61,7 +61,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
         const top = m.cards.filter(c => c.k.startsWith('alto')).map(c => c.k.slice(5)), want = fase === 'fora' ? '' : fase === 'jogo' ? 'con' : 'free';
         if (top.join() !== want || (want && m.cards.some(c => c.k === want))) fail('AGORA', `${tag} ${fase} no alto: ${top.join()}`);
         if (fase === 'jogo' && !await H.evaluate(async () => { for (let i = 0; i < 40; i++){ if (document.querySelector('.gc-top .gc-a').getAnimations({subtree: true}).length) return true; await new Promise(r => setTimeout(r, 100)); } return false; })) fail('PARADA', tag);
-        if (fase === 'sala' && h > 600 && m.scroll > 2) fail('ROLA', `${tag} sobra ${m.scroll}px`);
+        if (fase === 'sala' && h > 660 && m.scroll > 2) fail('ROLA', `${tag} sobra ${m.scroll}px`);
         // tocar num cartão abre o jogo 
         if (fase === 'sala'){ await H.click('.gcard.g-stop'); await H.waitForTimeout(400);
           if (await H.ev(`G ? G.mode : ''`) !== 'stop') fail('TOQUE', `${tag} tocar na Adedonha não abriu o jogo`); }

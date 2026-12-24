@@ -17,7 +17,8 @@ const J = {
   // Super Senha: quem marca é um convidado; perder a marca era o pior caso
   senha: [`(ssBank().then(() => { Object.assign(G.cfg, {room:'on', mode:'nt', time:600, src:['app']}); act({t:'ssStart'}); }), 1)`, `G.phase === 'teams' || G.phase === 'prep'`,
     `(G.phase === 'teams' && (act({t:'ssDraw', mode:'all'}), act({t:'ssDrawSkip'}), act({t:'ssTeamsOk'})), act({t:'ssDev', id: gPlayers().find(p => p.id !== myId()).id}), 1)`],
-  impostor: [`(act({t:'cfg', k:'vtime', v:0}), act({t:'start'}), 1)`, `G.phase === 'card'`, `1`]
+  impostor: [`(act({t:'cfg', k:'vtime', v:0}), act({t:'start'}), 1)`, `G.phase === 'card'`, `1`],
+  cara: [`(act({t:'cfg', k:'vtime', v:0}), act({t:'start'}), 1)`, `G.phase === 'vote'`, `(act({t:'vote', v: G.order.find(x => x !== myId()), d: G.spin, r: G.ri}), 1)`]
 };
 // a espera: um prazo do anfitrião vencido durante a ausência só pode rodar com a mesa ouvida
 const VIGIA = `(window.__min = 99, window.__cedo = 0, window.__rodou = 0, gPush = (o => () => { window.__min = Math.min(window.__min, gPlayers().length); o(); })(gPush), pushRoster = (o => () => { o(); window.__min = Math.min(window.__min, gPlayers().length); })(pushRoster), 1)`;

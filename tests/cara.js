@@ -1,0 +1,73 @@
+// É a Sua Cara: banco de perguntas, segredo dos votos, quedas, quem chega no meio, um celular só, saco preto e posição de tudo na tela.
+// Uso: node tests/cara.js [banco|ordem|segredo|entra|passa|saco|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
+// Falha com: BANCO (pergunta fora do padrão ou repetida), VAZOU (voto antes da hora ou de quem é), VOLTA (voto dado sem sinal se perdeu, anfitrião recarregou), ENTRA (quem chegou não vota),
+// PASSA (a vez de quem está sem celular), SACO, ORDEM (a contagem com suspense perde voto, erra a ficha que decide ou ameaça quem não devia), FORA (algo saiu do palco), COBRE (rosto ou nome por cima de outro, da pergunta ou do relógio), FIM e ERRO.
+const { pair, launch, phone, wait, OUT } = require('./netlib'), fs = require('fs'), path = require('path');
+const WHICH = process.argv[2] || 'all', bad = [], no = (k, x = '') => { bad.push(`${k} ${x}`); console.log('  falhou:', k, x); };
+const till = async (P, x, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms){ if (await P.ev(`!!(${x})`)) return true; await wait(80); } return false; };
+const start = async (H, cfg = '{}') => { await H.ev(`(botThink = () => {}, startMode('cara'), caBank(), Object.assign(G.cfg, ${cfg}), 1)`); await till(H, '!!CAB'); await H.ev(`(act({t:'start'}), 1)`); if (!await till(H, `G.phase === 'vote' || G.phase === 'bag'`)) no('FIM', 'não começou'); };
+const CASE = {
+  async banco(){
+    const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, '..', 'perguntas.js'), 'utf8'))(w); const seen = new Set(), n = {1:0, 2:0, 3:0}, norm = t => t.normalize('NFD').replace(/[^a-zA-Z ]/g, '').toLowerCase();
+    for (const [id, nome, cor, , txt] of w.CA_BANK){ const L = txt.split('\n').filter(Boolean); if (L.length < 20) no('BANCO', nome + ' com ' + L.length); if (!/^#[0-9a-f]{6}$/.test(cor)) no('BANCO', 'cor de ' + id);
+      for (const l of L){ const [t, h, v, x] = l.split('|'); if (x !== undefined || !n.hasOwnProperty(v)) no('BANCO', 'linha: ' + l); n[v]++; if (!/^Quem .+\?$/.test(t) || t.length > 74 || t.split(' ').some(p => p.length > 16)) no('BANCO', 'pergunta: ' + t + ' ' + t.length); if (!h || h.length > 26) no('BANCO', 'título: ' + h); for (const k of [norm(t), 'h ' + norm(h)]){ if (seen.has(k)) no('BANCO', 'repetida: ' + l); seen.add(k); } } }
+    console.log('banco', JSON.stringify(n)); return [];
+  },
+  // 8.000 mesas sorteadas: a ordem das fichas é teatro, mas os votos são os mesmos e a ficha marcada é a última que muda quem está na frente
+  async ordem(b){
+    const H = await phone(b); await H.ev(`(simStart(3), startMode('cara'), 1)`); await wait(1500); const r = JSON.parse(await H.ev(`(() => { const o0 = G.order, bad = [], sc = {}; let mx = 0; for (let it = 0; it < 8000; it++){
+      const n = 3 + it % 14, O = Array.from({length:n}, (_, i) => 'p' + i), f = Math.random() * .8, one = {}, c = {}; G.order = O; O.forEach(i => { if (Math.random() < .93) one[i] = Math.random() < f ? 'p1' : pick(O); }); Object.values(one).forEach(x => { c[x] = (c[x] || 0) + 1; });
+      const m = Math.max(0, ...Object.values(c)), sus = O.filter(x => c[x]), win = m > 1 ? sus.filter(x => c[x] === m) : []; if (!sus.length) continue; CAH.sc = ''; const o = caOrder(one, sus, win), T = caTimes({to: one, ...o, win}), s = CAH.sc; mx = Math.max(mx, T.vE); if (s) sc[s] = (sc[s] || 0) + 1;
+      if (o.ord.slice().sort().join() !== Object.keys(one).sort().join() || sus.some(x => !o.cand.includes(x))) bad.push('perde voto'); if (T.k.length !== o.ord.length || T.k.some((x, i) => i && x <= T.k[i - 1]) || T.vE < T.k[T.k.length - 1] + 480) bad.push('tempo');
+      if (o.key < 0) continue; const g = {}; let at = -1, pv = ''; o.ord.forEach((i, k) => { g[one[i]] = (g[one[i]] || 0) + 1; const q = Math.max(...Object.values(g)), l = Object.keys(g).filter(x => g[x] === q).join(); if (l !== pv) at = k; pv = l; }); if (s !== 'susto' && at !== o.key || !c[o.riv] || o.riv === one[o.ord[o.key]]) bad.push(s + ' ficha errada'); }
+      G.order = o0; return JSON.stringify({bad, sc, mx}); })()`)); [...new Set(r.bad)].forEach(x => no('ORDEM', x)); if (Object.keys(r.sc).length < 3) no('ORDEM', 'faltou roteiro'); if (r.mx > 9500) no('ORDEM', 'contagem comprida: ' + r.mx); console.log('ordem', JSON.stringify(r.sc), 'até', r.mx, 'ms'); return [H];
+  },
+  async segredo(b){
+    const P = await pair(b, {bots: 3}), {H, Gp} = P; await H.ev(`(window.__out = [], (() => { const pe = NET.peers.get('gw'), s = pe.send; Object.defineProperty(pe, 'send', {configurable:true, get: () => o => { window.__out.push(JSON.stringify(o)); return s(o); }, set(){}}); })(), 1)`);
+    await start(H, '{vtime:0, show:false}'); await wait(400); const me = await Gp.ev('myId()');
+    await H.ev(`(window.__out.splice(0), G.pl.filter(i => i !== '${me}').forEach((id, i, L) => gameAct(id, {t:'vote', v: L[1], d: G.spin, r: G.ri}, id === myId())), 1)`); await wait(400);
+    const o = await H.ev(`JSON.stringify(window.__out)`); if (/"votes"|"to":/.test(o) || await Gp.ev(`G.voted.length !== 4 || !!G.rv`)) no('VAZOU', 'votos na votação');
+    // voto dado sem sinal chega depois
+    if (!await till(Gp, `IMS && IMS.voting`, 9000)) no('VOLTA', 'convidado sem votação'); P.cut(); await wait(200); await Gp.evaluate(() => { document.querySelectorAll('.im-f[tabindex="0"]')[1].click(); document.querySelector('[data-im="vote"]').click(); }); await wait(700); P.up();
+    if (!await till(H, `G.phase === 'reveal'`, 9000)) no('VOLTA', 'voto dado sem sinal se perdeu'); await wait(400); const rv = await Gp.ev(`JSON.stringify({r: G.rv, p: G.pl, l: G.plog, c: CAD})`), R = JSON.parse(rv); if (R.c || R.r.hit.length || Object.keys(R.r.to).some(k => R.p.includes(k)) || Object.values(R.l[0].it).some(q => q.some(x => x.a && x.a !== 'Voto sem rosto'))) no('VAZOU', 'voto sem rosto diz quem votou');
+    // o anfitrião recarrega no meio da votação
+    await H.ev(`(CAD.votes = {}, caBack(), 1)`); await wait(300); await H.ev(`(act({t:'vote', v: G.order[0], d: G.spin, r: G.ri}), 1)`); const ok = await H.ev(`(() => { CAD = null; caLoad(); return !!CAD && CAD.votes[myId()] === G.order[0]; })()`); if (!ok) no('VOLTA', 'anfitrião perdeu os votos'); return [H, Gp];
+  },
+  async entra(b){
+    const H = await phone(b); await H.ev(`(simStart(3), S.g.mute = true, 1)`); await wait(2200); await start(H, '{vtime:0}'); await wait(3600); const n = await H.ev('G.pl.length'); await H.ev(`(simAddBot(), 1)`); if (!await till(H, `G.pl.length === ${n + 1} && G.order.length === ${n + 1}`, 5000)) no('ENTRA', 'fora da votação');
+    await wait(900); if (await H.ev(`Object.keys(IMS.P).length`) !== n + 1) no('ENTRA', 'sem rosto na tela'); await H.ev(`(G.pl.slice(0, -1).forEach(id => gameAct(id, {t:'vote', v: G.pl[0], d: G.spin, r: G.ri}, id === myId())), 1)`); await wait(300); if (await H.ev('G.til')) no('ENTRA', 'fechou sem quem chegou');
+    await H.ev(`((p => { p.open = false; })([...NET.peers.values()].find(p => p.card && p.card.id === G.pl[G.pl.length - 1])), pushRoster(), 1)`); if (!await till(H, `G.phase === 'reveal'`, 6000)) no('ENTRA', 'quem saiu segurou a mesa'); return [H];
+  },
+  // um celular só: três nomes, sem ninguém na sala, tudo pelos botões
+  async passa(b){
+    const H = await phone(b); await H.ev(`(createRoom(), S.g.ssNames = ['Vovó Lurdes', 'Tio Zé', 'Maximiliano José'].map((name, i) => ({id:'nm-' + i, name, icon:'heart', accent: ACCENTS[i], on: true})), 1)`); await wait(900); await H.ev(`(nvClose(), 1)`); await wait(300); await start(H, `{room:'off', rounds:2, board:0}`);
+    if (await H.ev(`G.pl.length !== 3 || TM.run`)) no('PASSA', 'quem joga'); const toca = async k => { if (!await till(H, `document.querySelector('[data-im="${k}"]:not([disabled])')`, 14000)) return no('PASSA', 'sem botão ' + k); await wait(60); await H.click(`[data-im="${k}"]`); };
+    for (let r = 0; r < 2; r++){ for (let i = 0; i < 3; i++){ await toca('sou'); if (!await till(H, `IMS.voting`, 4000)) no('PASSA', 'votação de ' + i); await wait(800); if (await H.ev(`!!document.querySelector('.im-p.pk')`)) no('VAZOU', 'escolha de quem votou antes'); await H.click('[data-imp="nm-1"]', {timeout: 4000}); await wait(120); await H.click('[data-im="vote"]'); await wait(150); if (i < 2 && await H.ev(`!!document.querySelector('.im-p.pk')`)) no('VAZOU', 'escolha à vista ao passar'); }
+      if (!await till(H, `G.phase === 'reveal'`, 5000)) no('FIM', 'sem revelação'); await toca('next'); await wait(400); }
+    if (!await till(H, `G.phase === 'end' && G.totals['nm-0'] === 2`, 5000)) no('FIM', 'final'); return [H];
+  },
+  async saco(b){
+    const P = await pair(b, {bots: 2}), {H, Gp} = P; await start(H, `{src:['bag'], bagN:1, rounds:4, vtime:0}`); await wait(700); if (await H.ev(`G.phase`) !== 'bag') no('SACO', 'não abriu');
+    await Gp.ev(`(act({t:'ssBagAdd', w:'quem  esconde chocolate no armário'}), 1)`); await H.ev(`(gPlayers().forEach((p, i) => { if (p.id !== NET.peers.get('gw').card.id) gameAct(p.id, {t:'ssBagAdd', w:'Quem fez a coisa número ' + 'abcdef'[i] + 'ta'}, p.id === myId()); }), 1)`); await wait(500);
+    if (await Gp.ev(`JSON.stringify(G).includes('chocolate')`)) no('VAZOU', 'pergunta do saco na partida'); await H.ev(`(act({t:'ssBagClose'}), 1)`); if (!await till(H, `G.phase === 'vote'`, 9000)) no('SACO', 'não fechou'); const Q = [];
+    for (let i = 0; i < 4; i++){ Q.push(await H.ev('G.q.t')); if (i < 3) await H.ev(`(act({t:'swap'}), 1)`); } if (!Q.includes('Quem esconde chocolate no armário?') || new Set(Q).size < 4) no('SACO', Q.join(' / ')); if (await H.ev(`(S.g.caSack || []).length`) !== 4 || await H.ev(`(S.g.ssSack || []).length`)) no('SACO', 'guardadas'); return [H, Gp];
+  },
+  async lugar(b){
+    const cels = (process.env.CELS || '320x568,360x640,412x839,844x390,820x1180').split(','), mesas = (process.env.MESAS || '3,8,16').split(','), out = [];
+    await Promise.all(cels.map(async c => { const [width, height] = c.split('x').map(Number), H = await phone(b, {scheme: process.env.SCH || 'dark', ctx: {viewport: {width, height}}}); out.push(H); await H.ev(`(S.g.dev = true, hostRoster = (o => () => o().map((r, i) => i % 3 === 1 ? {...r, name:'Maximiliano José'} : r))(hostRoster), 1)`);
+      for (const n of mesas) for (const k of ['caask', 'capass', 'cahand', 'caone', 'catie', 'canone', 'cascore']){
+        await H.ev(`(S.g.lab = {fx:'enc', p:${n}, n:3, ds:'card'}, labRun('${k}').catch(() => {}), 1)`); await wait(600); if (!await till(H, `IMS && IMS.rd === IMS.key && !labBusy`, 26000)) no('FIM', `${k} ${n} ${c}`); await wait(900);
+        const r = await H.evaluate(G_ => { const V = e => { let o = 1; for (let p = e; p && p.nodeType === 1; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o > .2; }, R = e => { const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, e}; }, st = R(document.querySelector('.im')), o = [], nm = e => e.className + ' ' + (e.textContent || e.dataset.imp || '').slice(0, 14);
+          const rola = G_ === 'cascore', T = e => { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, e}; }, f = [...document.querySelectorAll('.im-f')].filter(V).map(R).filter(r => r.w > 2), n = [...document.querySelectorAll('.im-n')].filter(e => V(e) && e.textContent).map(T), q = [...document.querySelectorAll('.ca-q')].map(R), x = [...document.querySelectorAll('.ca-qt,.ca-pc,.ca-pn,.im-tx')].filter(V).map(T), ft = [...document.querySelectorAll('.im-ft')].map(R), ph = [...document.querySelectorAll('.ca-ph')].map(R), ck = [...document.querySelectorAll('.im .tp-num')].filter(V).map(R);
+          for (const r of [...f, ...n, ...q, ...x, ...ph]) if (r.l < st.l - 1 || r.r > st.r + 1 || !rola && (r.t < st.t - 1 || r.b > st.b + 1)) o.push('FORA ' + nm(r.e)); const hit = (a, b, m = 1.5) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > m && Math.min(a.b, b.b) - Math.max(a.t, b.t) > m;
+          const par = (A, B, k) => { for (const a of A) for (const b of B) if (a.e !== b.e && hit(a, b)) o.push(`COBRE ${k}: ${nm(a.e)} / ${nm(b.e)}`); }; par(f, f, 'rostos'); par(n, n, 'nomes'); par(f, n, 'rosto e nome'); par([...f, ...n, ...ph], q, 'pergunta'); par([...f, ...n], ck, 'relógio'); if (!rola) par([...f, ...n, ...ph], ft, 'rodapé'); par(n, ph, 'foto'); par(ck, q, 'relógio e pergunta');
+          for (const e of document.querySelectorAll('.ca-qf,.ca-pc')) if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) o.push('COBRE texto maior que a caixa ' + nm(e)); return [...new Set(o)].slice(0, 4); }, k);
+        r.forEach(x => no(x, `[${k} ${n} ${c}]`)); if (process.env.FOTOS || r.length) await H.screenshot({path: path.join(OUT, `ca-${k}-${n}-${c}${process.env.SCH ? '-' + process.env.SCH : ''}.png`)});
+      } })); return out;
+  }
+};
+(async () => {
+  const b = await launch(), K = WHICH === 'all' ? Object.keys(CASE) : [WHICH];
+  await Promise.all(K.map(async k => { try{ (await CASE[k](b)).forEach(p => p.errs && p.errs.forEach(e => no('ERRO', k + ': ' + e))); console.log(k, 'terminou'); }catch(e){ no('ERRO', k + ': ' + e.message.slice(0, 300)); } }));
+  await b.close(); console.log(bad.length ? `\n${bad.length} FALHA(S)` : '\nok'); process.exit(bad.length ? 1 : 0);
+})();

@@ -2,11 +2,11 @@
 // Confere todo seletor (.seg), aba (.tabs) e botão (.nbtn) em duas passadas:
 //  1. as telas de telas.js; 2. os ajustes de cada jogo e as janelas, tocando em cada opção de cada seletor e ligando cada chave (o que só aparece com ela ligada também conta).
 // Opção nova entra sozinha: nada aqui cita jogo ou ajuste pelo nome.
-// Uso: node tests/apertado.js [base stop fluxo con rabisco senha impostor]   (CEL=360x740; sem ele, 320, 360 e 412 de largura; TELAS=0 pula a passada 1)
+// Uso: node tests/apertado.js [base stop fluxo con rabisco senha impostor cara]   (CEL=360x740; sem ele, 320, 360 e 412 de largura; TELAS=0 pula a passada 1)
 // Falha com FOLGA (menos de MIN px de cada lado; padrão 8), LINHAS, ICONE, CAIXA (seletor maior que o lugar dele) e LINHA (linha de ajuste com o texto encostado na borda).
 const { launch, phone, wait } = require('./lib');
 const { ROTEIRO, abrir } = require('./telas');
-const MIN = +process.env.MIN || 8, MODOS = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor'];
+const MIN = +process.env.MIN || 8, MODOS = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara'];
 const TAM = (process.env.CEL ? [process.env.CEL] : ['320x640', '360x740', '412x839']).map(x => x.split('x').map(Number));
 const MEDE = `(() => { const R = [];
   for (const b of document.querySelectorAll('.seg > button, .tabs > button, .nbtn')){
@@ -47,7 +47,7 @@ const VARRE = `(async () => { const raiz = () => document.querySelector('#sheet.
     else { const H = await phone(b, { ctx: { viewport: { width: w, height: h } } }); await H.evaluate(([m]) => { window.__mede = m; }, [MEDE]); await H.ev(`(simStart(5), S.g.mute = true, 1)`); await wait(900); let tot = 0;
       const varre = async (onde, nome) => { await H.evaluate(o => { window.__onde = o; }, onde); const r = await H.evaluate(VARRE); r.achou.forEach(([x, q]) => nota(x, w, nome + ' ' + q)); tot += r.segs; console.log('ajustes', nome, w, r.segs, 'opções'); };
       if (m === 'base') for (const [f, t] of [['player'], ['settings'], ['theme'], ['room', 'sala'], ['room', 'rodada']]){ await H.ev(`(openSheet('${f}'${t ? `, '${t}'` : ''}), 1)`); await wait(500); await varre('#sheetBody', f + (t ? '-' + t : '')); await H.ev(`(closeSheet(), 1)`); await wait(400); }
-      else { const M = { stop: 'stop', fluxo: 'fluxo', con: 'con', rabisco: 'rabisco', senha: 'senha', impostor: 'impostor' }[m]; await H.ev(`(startMode('${M}'), 1)`); await wait(1800);
+      else { const M = { stop: 'stop', fluxo: 'fluxo', con: 'con', rabisco: 'rabisco', senha: 'senha', impostor: 'impostor', cara: 'cara' }[m]; await H.ev(`(startMode('${M}'), 1)`); await wait(1800);
         // jogos diferentes dentro do mesmo modo (cartões grandes, sem seletor): um de cada
         const J = await H.evaluate(() => [...document.querySelectorAll('.mode [data-ss="mode"]')].map(b => b.dataset.v));
         for (const v of J.length ? J : ['']){ if (v){ await H.evaluate(v => document.querySelector('.mode [data-ss="mode"][data-v="' + v + '"]').click(), v); await wait(300); }

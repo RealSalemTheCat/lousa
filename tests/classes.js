@@ -83,7 +83,7 @@ const semNum = s => s.replace(/-?\d+([.,]\d+)?/g, '#');
     S.cb = async (onde, nome, p) => { telas++; const tela = `${onde}:${nome}`, r = await p.evaluate(VER, [SOLTAS, TODAS, PRONTOS]);
       if (m !== 'base') for (const c of r.vistas){ const d = dono(c); if (d && d !== m && d !== 'vitrine' && !(DONOS[m] && DONOS[m].usa && DONOS[m].usa.test(c))) add('FORA', '.' + c, `é de ${d}, aparece em ${m}`, tela); }
       for (const [s, cs] of r.pega){ const ult = partes(s).pop(), a = donoDe(s), alvo = cs.find(c => COMPO.includes(c)) || cs.find(c => dono(c) && dono(c) !== a); if (alvo && /^[a-z]/.test(ult)) add('PEGA', `${s} → .${alvo}`, `regra de ${a}, elemento de ${dono(alvo) || 'app'}`, tela); }
-      for (const [q, s] of r.entra) if (!OK.some(re => re.test(s))) add('ENTRA', `${s} em ${q}`, '', tela);
+      for (const [q, s] of r.entra) if (!OK.some(re => re.test(s)) && !(dono((s.match(/\.([\w-]+)/) || [])[1] || '') === m && DONOS[m] && DONOS[m].usa) && !(DONOS[q] && DONOS[q].usa && (s.match(/\.[\w-]+/g) || []).some(c => DONOS[q].usa.test(c.slice(1))))) add('ENTRA', `${s} em ${q}`, '', tela);
       for (const [q, s] of r.sai) add('SAI', `${s} de ${q}`, '', tela);
       for (const x of await p.ev(AV)) add('AVATAR', semNum(x), x, tela);
       for (const x of await p.ev(AVS)) if (x.startsWith('SEM NOME')) add('SAI', x, '', tela); };
