@@ -417,7 +417,7 @@ Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma bibliote
 4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
 5. **Feito.** Capa do Impostor, junto com o jogo (v188).
 
-**Vitrine de jogos no Telão (dez/2026, feita no branch, espera o ok do dono):** a TV abre numa estante com todos os jogos em capas grandes e a capa escolhida cresce até virar o cartaz em tela cheia, com objetivo, como funciona, se combina com a quantidade de pessoas e a duração estimada; os jogos vizinhos ficam nas pontas. O anfitrião comanda pelo celular. Já inclui o É a Sua Cara, por isso o branch está em cima do dele e só pode sair depois. Falta: o ok, a bateria completa, o navegador antigo da TV e o número da versão.
+**Vitrine de jogos no Telão (feita, v206):** a TV abre numa estante com todos os jogos em capas grandes e a capa escolhida cresce até virar o cartaz em tela cheia, com objetivo, como funciona, se combina com a quantidade de pessoas e a duração estimada; os jogos vizinhos ficam nas pontas. O anfitrião comanda pelo celular. Falta o dono conferir na TV.
 
 ## 15. Jogo novo: Impostor (publicado na v188, corrigido na v192; falta o dono conferir no celular e na TV)
 
