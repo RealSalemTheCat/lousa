@@ -73,6 +73,8 @@ run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
 run rodada.js
+run descricoes.js
+CEL=320x568 SCH=light run descricoes.js
 run predefinicoes.js
 CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js

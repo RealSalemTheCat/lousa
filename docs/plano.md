@@ -412,3 +412,12 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    O fim do relógio é o do app: as placas viram FIM, a fita de losangos cobre a tela e abre de volta. Guia: seção "Impostor" do `CLAUDE.md`.
    Falta: o dono conferir no celular e na TV de verdade.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+
+## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): textos com polimento e paralelismo, e o botão que mostra o que cada opção faz em todos os jogos.
+
+1. **Feito.** Lista de propostas revista com ele; descrições começam escondidas e uma escolha só vale para todos os jogos.
+2. **Feito.** Botão e descrições em todas as opções dos seis jogos, nomes e termos iguais em todos. `tests/descricoes.js` confere.
+3. **Feito.** Textos que informavam errado: tempo do Junta 5, memória de votos e respostas da Adedonha entre partidas, limite de categorias,
+   encomendas com regras por rodada e “Todos com todos” (cada dupla joga duas vezes).
