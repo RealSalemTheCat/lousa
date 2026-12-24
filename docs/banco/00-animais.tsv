@@ -61,12 +61,12 @@ flamingo	1	a
 tucano	1	a
 arara	1	a
 águia	1	a
-gavião	1	a
+gavião	2	a
 urubu	1	a
 beija-flor	1	a
 pica-pau	1	a
 andorinha	1	a
-canário	1	a
+canário	2	a
 periquito	1	a
 lagarta	1	a
 lagartixa	1	a
@@ -77,8 +77,8 @@ tartaruga marinha	1	a
 peixinho dourado	1	a
 estrela-do-mar	1	a
 camarão	1	a
-siri	1	a
-ostra	1	a
+siri	2	a
+ostra	2	a
 urso-polar	1	a
 panda	1	a
 coala	1	a
@@ -86,28 +86,28 @@ leopardo	1	a
 guepardo	1	a
 hiena	1	a
 veado	1	a
-alce	1	a
+alce	2	a
 bezerro	1	a
-potro	1	a
-cordeiro	1	a
-leitão	1	a
+potro	2	a
+cordeiro	2	a
+leitão	2	a
 gatinho	1	a
 cachorrinho	1	a
 porquinho-da-índia	1	a
 pônei	1	a
 besouro	1	a
 vespa	1	a
-cupim	1	a
+cupim	2	a
 pulga	1	a
 piolho	1	a
-centopeia	1	a
+centopeia	2	a
 pássaro	1	a
 tatu	1	a
 macaco-prego	1	a
 onça-pintada	1	a
-pernilongo	1	a
-libélula	1	a
-pardal	1	a
+pernilongo	2	a
+libélula	2	a
+pardal	2	a
 jabuti	1	a
 piranha	1	a
 sardinha	1	a
@@ -119,32 +119,32 @@ porco-espinho	1	a
 búfalo	1	a
 boi	1	a
 touro	1	a
-égua	1	a
-mula	1	a
+égua	2	a
+mula	2	a
 arara-azul	1	a
 cegonha	1	a
 gaivota	1	a
-pelicano	1	a
-carneiro	1	a
+pelicano	2	a
+carneiro	2	a
 leoa	1	a
 lula	1	a
 chimpanzé	1	a
 rena	1	a
-cervo	1	a
+cervo	2	a
 corvo	1	a
 falcão	1	a
-ratazana	1	a
-camundongo	1	a
+ratazana	2	a
+camundongo	2	a
 porquinho	1	a
 perereca	1	a
 girino	1	a
 escorpião	1	a
-tarântula	1	a
-mariposa	1	a
+tarântula	2	a
+mariposa	2	a
 cigarra	1	a
 marimbondo	1	a
 abelha-rainha	1	a
-caramujo	1	a
+caramujo	2	a
 iguana	1	a
 peixe-boi	1	a
 mamute	1	a
@@ -170,14 +170,14 @@ tatu-bola	1	a
 cavalo-marinho	1	a
 # --- normal ---
 carrapato	2	a
-minhocuçu	2	a
+minhocuçu	3	a
 codorna	2	a
-coruja-buraqueira	2	a
-tico-tico	2	a
+coruja-buraqueira	3	a
+tico-tico	3	a
 sabiá	2	a
 bem-te-vi	2	a
 cobra-coral	2	a
-cavala	2	a
+cavala	3	a
 enguia	2	a
 raia	2	a
 tubarão-baleia	2	a
@@ -186,24 +186,24 @@ morsa	2	a
 lontra	2	a
 castor	2	a
 ouriço	2	a
-gambá	2	a
-toupeira	2	a
-doninha	2	a
-javali	2	a
-cachorro-do-mato	2	a
+gambá	1	a
+toupeira	3	a
+doninha	3	a
+javali	1	a
+cachorro-do-mato	3	a
 lobo-guará	2	a
 garça	2	a
 pinguim-imperador	2	a
 tamanduá	2	a
-camaleão	2	a
-morcego	2	a
-lagosta	2	a
-caranguejo	2	a
+camaleão	1	a
+morcego	1	a
+lagosta	1	a
+caranguejo	1	a
 anta	2	a
-ema	2	a
-seriema	2	a
+ema	3	a
+seriema	3	a
 jaguatirica	2	a
-jiboia	2	a
+jiboia	1	a
 sucuri	2	a
 cascavel	2	a
 jararaca	2	a
@@ -216,108 +216,108 @@ mexilhão	2	a
 marisco	2	a
 sanguessuga	2	a
 salamandra	2	a
-cágado	2	a
-tartaruga-de-couro	2	a
+cágado	3	a
+tartaruga-de-couro	3	a
 boto	2	a
 tubarão-martelo	2	a
 moreia	2	a
 baiacu	2	a
 peixe-espada	2	a
 pirarucu	2	a
-tambaqui	2	a
+tambaqui	3	a
 tilápia	2	a
 dourado	2	a
 lambari	2	a
 bagre	2	a
-traíra	2	a
-robalo	2	a
-garoupa	2	a
-linguado	2	a
+traíra	3	a
+robalo	3	a
+garoupa	3	a
+linguado	3	a
 pescada	2	a
-merluza	2	a
+merluza	3	a
 arraia	2	a
-anêmona	2	a
+anêmona	3	a
 ouriço-do-mar	2	a
-pepino-do-mar	2	a
-krill	2	a
-plâncton	2	a
+pepino-do-mar	3	a
+krill	3	a
+plâncton	3	a
 velociraptor	2	a
-pterodáctilo	2	a
-orangotango	2	a
+pterodáctilo	3	a
+orangotango	1	a
 babuíno	2	a
-mandril	2	a
-lêmure	2	a
-sagui	2	a
-bugio	2	a
-muriqui	2	a
-macaco-aranha	2	a
+mandril	3	a
+lêmure	3	a
+sagui	3	a
+bugio	3	a
+muriqui	3	a
+macaco-aranha	3	a
 tamanduá-bandeira	2	a
-tamanduá-mirim	2	a
-tatu-galinha	2	a
-preá	2	a
-paca	2	a
-cutia	2	a
-mocó	2	a
-ouriço-cacheiro	2	a
+tamanduá-mirim	3	a
+tatu-galinha	3	a
+preá	3	a
+paca	3	a
+cutia	3	a
+mocó	3	a
+ouriço-cacheiro	3	a
 furão	2	a
 chinchila	2	a
-coelho-de-angorá	2	a
+coelho-de-angorá	3	a
 texugo	2	a
 guaxinim	2	a
-mão-pelada	2	a
-irara	2	a
+mão-pelada	3	a
+irara	3	a
 ariranha	2	a
-puma	2	a
-lince	2	a
+puma	3	a
+lince	3	a
 pantera-negra	2	a
 chita	2	a
-gnu	2	a
-antílope	2	a
-gazela	2	a
-impala	2	a
-bisão	2	a
-iaque	2	a
+gnu	3	a
+antílope	3	a
+gazela	3	a
+impala	3	a
+bisão	3	a
+iaque	3	a
 alpaca	2	a
 dromedário	2	a
-porco-do-mato	2	a
-queixada	2	a
-cateto	2	a
+porco-do-mato	3	a
+queixada	3	a
+cateto	3	a
 morcego-vampiro	2	a
-gralha	2	a
-maritaca	2	a
-jandaia	2	a
-papa-capim	2	a
-curió	2	a
-coleirinho	2	a
+gralha	3	a
+maritaca	3	a
+jandaia	3	a
+papa-capim	3	a
+curió	3	a
+coleirinho	3	a
 joão-de-barro	2	a
 quero-quero	2	a
-carcará	2	a
-harpia	2	a
-condor	2	a
+carcará	3	a
+harpia	3	a
+condor	3	a
 abutre	2	a
 albatroz	2	a
 mergulhão	2	a
-socó	2	a
-colhereiro	2	a
+socó	3	a
+colhereiro	3	a
 guará	2	a
-tuiuiú	2	a
-jaburu	2	a
+tuiuiú	3	a
+jaburu	3	a
 tucano-toco	2	a
-araçari	2	a
-jacu	2	a
-mutum	2	a
-inhambu	2	a
-perdiz	2	a
-faisão	2	a
+araçari	3	a
+jacu	3	a
+mutum	3	a
+inhambu	3	a
+perdiz	3	a
+faisão	3	a
 pombo-correio	2	a
-papagaio-cinzento	2	a
+papagaio-cinzento	3	a
 cacatua	2	a
 calopsita	2	a
 galo-de-briga	2	a
-marreco	2	a
-gerbil	2	a
-cobra-cega	2	a
-axolote	2	a
+marreco	3	a
+gerbil	3	a
+cobra-cega	3	a
+axolote	3	a
 galinha-d'angola	2	a
 quati	2	a
 lhama	2	a
@@ -400,11 +400,11 @@ pata	1	d
 bico	1	d
 focinho	1	d
 chifre	1	d
-cadela	1	d
+cadela	2	d
 ave	1	d
 inseto	1	d
-mamífero	1	d
-verme	1	d
+mamífero	2	d
+verme	2	d
 gatinha	1	d
 patinho	1	d
 coelhinho	1	d
@@ -413,16 +413,16 @@ animal de estimação	1	d
 cão de guarda	1	d
 cão-guia	1	d
 filhote de cachorro	1	d
-gato persa	1	d
+gato persa	2	d
 gato siamês	1	d
-pastor alemão	1	d
+pastor alemão	2	d
 casinha de cachorro	1	d
 ração de gato	1	d
 ração de cachorro	1	d
 urso-branco	1	d
 baleia-branca	1	d
 cavalo de corrida	1	d
-casca de ovo	1	a
+casca de ovo	2	a
 leão-marinho	1	d
 gato de rua	1	a
 cachorro de rua	1	a
@@ -430,94 +430,94 @@ cachorro molhado	1	a
 cachorro salsicha	1	a
 galinha com pintinhos	1	a
 ninho de passarinho	1	a
-toca do coelho	1	a
+toca do coelho	2	a
 colmeia de abelha	1	a
 # --- normal (ampliação de dez/2026) ---
-garra	2	d
+garra	1	d
 réptil	2	d
-serpente	2	d
+serpente	1	d
 pantera	2	d
-rouxinol	2	d
+rouxinol	3	d
 jaguar	2	d
 coiote	2	d
 víbora	2	d
 larva	2	d
-chacal	2	d
-primata	2	d
-marmota	2	d
+chacal	3	d
+primata	3	d
+marmota	3	d
 roedor	2	d
 molusco	2	d
 crustáceo	2	d
 barracuda	2	d
-barbatana	2	d
+barbatana	3	d
 carnívoro	2	d
-tromba	2	d
+tromba	3	d
 anfíbio	2	d
 carpa	2	d
-cabrito	2	d
+cabrito	1	d
 juba	2	d
 anaconda	2	d
-plumagem	2	d
+plumagem	3	d
 carapaça	2	d
-crina	2	d
-ameba	2	d
+crina	3	d
+ameba	3	d
 micróbio	2	d
 bactéria	2	d
 corcel	2	d
-anchova	2	d
-pelagem	2	d
+anchova	3	d
+pelagem	3	d
 lombriga	2	d
 jegue	2	d
 jamanta	2	d
-pterossauro	2	d
-mastodonte	2	d
-dálmata	2	d
+pterossauro	3	d
+mastodonte	3	d
+dálmata	1	d
 buldogue	2	d
-chihuahua	2	d
-galgo	2	d
-dodô	2	d
+chihuahua	1	d
+galgo	3	d
+dodô	3	d
 escama	2	d
 tentáculo	2	d
 bezerra	2	d
-novilha	2	d
+novilha	3	d
 garanhão	2	d
 felino	2	d
 peixe-dourado	2	d
 panda-gigante	2	d
 ave de rapina	2	d
-tubarão-tigre	2	d
+tubarão-tigre	3	d
 urso-negro	2	d
-baleia-jubarte	2	d
-baleia-franca	2	d
+baleia-jubarte	3	d
+baleia-franca	3	d
 baleia-assassina	2	d
 pavão real	2	d
 cobra-real	2	d
-tartaruga-gigante	2	d
-burro de carga	2	d
-animal de carga	2	d
+tartaruga-gigante	3	d
+burro de carga	3	d
+animal de carga	3	d
 cão de caça	2	d
 elefante-africano	2	d
 lula-gigante	2	d
-rinoceronte-branco	2	d
+rinoceronte-branco	3	d
 mosca doméstica	2	d
-abelha-operária	2	d
+abelha-operária	3	d
 golden retriever	2	d
 husky siberiano	2	d
 gato angorá	2	d
 viúva-negra	2	d
 peixe-elétrico	2	d
-aranha-caranguejeira	2	a
-lobo-marinho	2	d
-leopardo-das-neves	2	d
+aranha-caranguejeira	3	a
+lobo-marinho	3	d
+leopardo-das-neves	3	d
 pinguim-rei	2	d
-borboleta-monarca	2	d
-cocker spaniel	2	a
+borboleta-monarca	3	d
+cocker spaniel	3	a
 shih tzu	2	d
 vaca leiteira	2	a
-touro bravo	2	a
-canto da cigarra	2	a
+touro bravo	3	a
+canto da cigarra	3	a
 cachorro policial	2	a
-formiga-cortadeira	2	a
+formiga-cortadeira	3	a
 # --- difícil (ampliação de dez/2026) ---
 arenque	3	d
 cuco	3	d

@@ -29,7 +29,7 @@ NOMES = ['Animais', 'Comidas e bebidas', 'Frutas e legumes', 'Objetos', 'Lugares
          'Sentimentos e reações', 'Festas e ocasiões', 'Cinema, TV e internet', 'Expressões e ditados',
          'Escola e ciência', 'Dia a dia e sociedade']
 MINIMO = 150          # palavras por categoria
-META = (.40, .40, .20)  # fáceis, normais, difíceis
+PISO = .12           # cada dificuldade tem pelo menos essa parte da categoria (a proporção da partida é escolhida no jogo)
 P = "(?:[dn]')?[a-zà-öø-ÿ]+"  # palavra; aceita "d'" e "n'" no começo (pau-d'água, burros n'água)
 LETRAS = re.compile(f"^{P}(?:[ -]{P})*$")
 
@@ -127,7 +127,7 @@ def contagens(finais):
         pr = '  '.join(f'{x / t * 100:3.0f}%' for x in tab[i]) if t else '-'
         alerta = []
         if t < MINIMO: alerta.append(f'abaixo de {MINIMO}')
-        if t and any(abs(tab[i][j] / t - META[j]) > .07 for j in range(3)): alerta.append('fora de 40/40/20')
+        if t and min(tab[i]) / t < PISO: alerta.append(f'dificuldade com menos de {PISO:.0%}')
         print(f'{i:>2}  {n:<{larg}}  {f:>6} {m:>6} {d:>7}  {t:>5}   {pr}' + (f'   <- {", ".join(alerta)}' if alerta else ''))
     T = sum(tot)
     pr = '  '.join(f'{x / T * 100:3.0f}%' for x in tot) if T else '-'

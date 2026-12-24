@@ -16,9 +16,9 @@ padrinho	1	a
 madrinha	1	a
 afilhado	1	a
 sogra	1	a
-sogro	1	a
-genro	1	a
-nora	1	a
+sogro	2	a
+genro	2	a
+nora	2	a
 cunhado	1	a
 marido	1	a
 esposa	1	a
@@ -28,80 +28,80 @@ noivo	1	a
 noiva	1	a
 bebê	1	a
 criança	1	a
-adolescente	1	a
+adolescente	2	a
 adulto	1	a
 idoso	1	a
 gêmeo	1	a
 caçula	1	a
 filho único	1	a
 família	1	a
-parente	1	a
+parente	2	a
 vizinho	1	a
 amigo	1	a
 melhor amigo	1	a
 colega de trabalho	1	a
 colega de sala	1	a
 chefe	1	a
-patrão	1	a
-visita	1	a
-hóspede	1	a
+patrão	2	a
+visita	2	a
+hóspede	2	a
 turista	1	a
-estrangeiro	1	a
-desconhecido	1	a
+estrangeiro	2	a
+desconhecido	2	a
 convidado	1	a
 aniversariante	1	a
 padrasto	1	a
-madrasta	1	a
+madrasta	2	a
 ex-namorado	1	a
 ex-marido	1	a
-solteiro	1	a
+solteiro	2	a
 casal	1	a
 recém-casado	1	a
 mãe de primeira viagem	1	a
 pai coruja	1	a	e
-mendigo	1	a
+mendigo	2	a
 morador de rua	1	a
 torcedor fanático	1	a
 fã	1	a
 ídolo	1	a
 celebridade	1	a
 famoso	1	a
-herói	1	a
+herói	2	a
 vilão	1	a
-mocinho	1	a
+mocinho	2	a
 bandido	1	a
 ladrão	1	a
-valentão	1	a
-puxa-saco	1	a
+valentão	2	a
+puxa-saco	2	a
 fofoqueiro	1	a
 preguiçoso	1	a
 mentiroso	1	a
 bagunceiro	1	a
-nerd	1	a
-gênio	1	a
+nerd	2	a
+gênio	2	a
 palhaço da turma	1	a
-tímido	1	a
+tímido	2	a
 chato	1	a
-ranzinza	1	a
+ranzinza	2	a
 mão de vaca	1	a	e
-gastador	1	a
+gastador	2	a
 comilão	1	a
 dorminhoco	1	a
 atrasado	1	a
-apressado	1	a
+apressado	2	a
 desastrado	1	a
-distraído	1	a
+distraído	2	a
 esquecido	1	a
-vaidoso	1	a
-metido	1	a
-exibido	1	a
+vaidoso	2	a
+metido	2	a
+exibido	2	a
 bonzinho	1	a
 mimado	1	a
 pirralho	1	a
 moleque	1	a
-malandro	1	a
-folgado	1	a
-canhoto	1	a
+malandro	2	a
+folgado	2	a
+canhoto	2	a
 pai de pet	1	a
 dona de casa	1	a
 # --- normal ---
@@ -112,29 +112,29 @@ tataravô	2	a
 bisavô	2	a
 bisavó	2	a
 bisneto	2	a
-trineto	2	a
+trineto	3	a
 meio-irmão	2	a
-primo de segundo grau	2	a
+primo de segundo grau	3	a
 compadre	2	a
 comadre	2	a
 afilhada	2	a
 padrinho de casamento	2	a
 dama de honra	2	a
-pajem	2	a
+pajem	3	a
 daminha	2	a
 filho adotivo	2	a
 pai adotivo	2	a
 guardião	2	a
-tutor	2	a
+tutor	3	a
 herdeiro	2	a
-primogênito	2	a
+primogênito	3	a
 irmão do meio	2	a
 filhinho de papai	2	a	e
 patricinha	2	a
 mauricinho	2	a
 playboy	2	a
-boêmio	2	a
-baladeiro	2	a
+boêmio	3	a
+baladeiro	3	a
 caseiro	2	a
 festeiro	2	a
 galã	2	a
@@ -144,10 +144,10 @@ crush	2	a
 ficante	2	a
 amante	2	a
 rival	2	a
-inimigo	2	a
+inimigo	1	a
 aliado	2	a
 cúmplice	2	a
-confidente	2	a
+confidente	3	a
 aprendiz	2	a
 novato	2	a
 veterano	2	a
@@ -160,24 +160,24 @@ síndico	2	a
 inquilino	2	a
 proprietário	2	a
 sócio	2	a
-cliente	2	a
+cliente	1	a
 freguês	2	a
 multidão	2	a
 torcida organizada	2	a
 fã-clube	2	a
 seguidor	2	a
-retirante	2	a
+retirante	3	a
 migrante	2	a
 imigrante	2	a
 refugiado	2	a
-exilado	2	a
+exilado	3	a
 forasteiro	2	a
 caipira	2	a
-matuto	2	a
-roceiro	2	a
-caiçara	2	a
-ribeirinho	2	a
-quilombola	2	a
+matuto	3	a
+roceiro	3	a
+caiçara	3	a
+ribeirinho	3	a
+quilombola	3	a
 indígena	2	a
 sem-terra	2	a
 terceira idade	2	a
@@ -185,13 +185,13 @@ adolescente rebelde	2	a
 criança birrenta	2	a
 bebê chorão	2	a
 recém-nascido	2	a
-prematuro	2	a
+prematuro	3	a
 gestante	2	a
 grávida	2	a
-cônjuge	2	a
-irmão de criação	2	a
+cônjuge	3	a
+irmão de criação	3	a
 nômade	2	a
-andarilho	2	a
+andarilho	3	a
 peregrino	2	a
 devoto	2	a
 coroinha	2	a
@@ -256,13 +256,13 @@ rapaz	1	d
 senhor	1	d
 senhora	1	d
 amiga	1	d
-colega	1	d
+colega	2	d
 vovó	1	d
 vovô	1	d
 papai	1	d
 mamãe	1	d
-dono	1	d
-dona	1	d
+dono	2	d
+dona	2	d
 sobrinha	1	d
 neta	1	d
 prima	1	d
@@ -279,7 +279,7 @@ inglês	1	d
 espanhol	1	d
 mexicano	1	d
 americano	1	d
-argentino	1	d
+argentino	2	d
 português	1	d
 criança pequena	1	a
 criança mimada	1	a
@@ -318,28 +318,28 @@ vagabundo	2	d
 safado	2	d
 trouxa	2	d
 otário	2	d
-bobo	2	d
-idiota	2	d
+bobo	1	d
+idiota	1	d
 palerma	2	a
 pateta	2	d
 medroso	2	d
-covarde	2	d
+covarde	1	d
 heroína	2	d
-líder	2	d
+líder	1	d
 chefão	2	d
 comandante	2	d
 conhecido	2	d
 visitante	2	d
 viajante	2	d
 turista perdido	2	a
-passageiro	2	d
+passageiro	1	d
 pedestre	2	d
 comprador	2	d
 consumidor	2	d
 morador	2	d
 milionário	2	d
 bilionário	2	a
-magnata	2	d
+magnata	3	d
 cidadão	2	d
 eleitor	2	d
 candidato	2	d
@@ -361,7 +361,7 @@ admirador secreto	2	a
 fã número um	2	a
 amigo imaginário	2	a
 companheiro de viagem	2	d
-parceiro de crime	2	a
+parceiro de crime	3	a
 chefe chato	2	a
 aluno novo	2	a
 aluno nota dez	2	a
@@ -372,7 +372,7 @@ amor de infância	2	a
 amor de verão	2	a
 amor platônico	2	a
 alma gêmea	2	a
-cara-metade	2	d
+cara-metade	3	d
 viúva rica	2	a
 madrasta má	2	a
 filha adotiva	2	d
@@ -390,7 +390,7 @@ noiva em fuga	2	a
 casal apaixonado	2	a
 casal de velhinhos	2	a
 dupla de amigos	2	a
-trisal	2	a
+trisal	3	a
 solteirão	2	d
 divorciado	2	d
 mulherengo	2	d
@@ -401,33 +401,33 @@ mulher de negócios	2	d
 rato de academia	2	a
 rato de praia	2	a
 bicho do mato	2	a
-bicho-grilo	2	a
+bicho-grilo	3	a
 dedo-duro	2	d
 pão-duro	2	d
 cabeça-dura	2	a
 cabeça de vento	2	a	e
 mala sem alça	2	a	e
-zé-ninguém	2	a
+zé-ninguém	3	a
 maria vai com as outras	2	a	e
 metido a besta	2	a	e
-rei da cocada preta	2	a	e
+rei da cocada preta	3	a	e
 dono da bola	2	a
 fura-fila	2	a
 arroz de festa	2	a	e
-pé-rapado	2	a
+pé-rapado	3	a
 pé-quente	2	a
-boa-pinta	2	a
+boa-pinta	3	a
 cabra da peste	2	a	e
 engraçadinho	2	a
-engomadinho	2	a
-novo-rico	2	a
+engomadinho	3	a
+novo-rico	3	a
 sem-vergonha	2	d
 joão-ninguém	2	a
-testa de ferro	2	d	e
+testa de ferro	3	d	e
 manda-chuva	2	d
-manda-chuva do bairro	2	a
+manda-chuva do bairro	3	a
 bode expiatório	2	d	e
-laranja do esquema	2	a	e
+laranja do esquema	3	a	e
 papagaio de pirata	2	a	e
 serial killer	2	d
 # --- difícil (ampliação de dez/2026) ---
