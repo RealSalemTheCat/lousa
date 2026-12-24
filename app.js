@@ -2559,7 +2559,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 193')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 194')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -5712,13 +5712,7 @@ let FXK = 1;
 function rc(el){ const r = el.getBoundingClientRect(), k = FXK; return k === 1 ? r : {left: r.left / k, top: r.top / k, width: r.width / k, height: r.height / k, right: r.right / k, bottom: r.bottom / k}; }
 const cxRoot = () => (TV.on && document.querySelector('.tvcxp')) || modeEl;
 function cxVoteFx(b){
-  b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'});
-  const r = document.createElement('i'); r.className = 'cxvfx'; b.appendChild(r);
-  r.animate([{opacity:.9, transform:'translate(-50%,-50%) scale(1)'}, {opacity:0, transform:'translate(-50%,-50%) scale(1.18,1.6)'}], {duration:520, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => r.remove();
-  for (let i = 0; i < 10; i++){ const p = document.createElement('i'); p.className = 'cxvp'; b.appendChild(p);
-    const a = Math.PI * 2 * i / 10 + Math.random() * .3, dx = Math.cos(a) * (b.offsetWidth * .5 + 12 + Math.random() * 14), dy = Math.sin(a) * (b.offsetHeight * .5 + 10 + Math.random() * 12);
-    p.animate([{opacity:1, transform:'translate(0,0) scale(1)'}, {opacity:0, transform:`translate(${dx}px,${dy}px) scale(.3)`}], {duration:520 + Math.random() * 200, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => p.remove(); }
-  cxSnd(() => tone({f: b.classList.contains('no') ? 330 : 660, type:'triangle', dur:.1, vol:.05}));
+  vtPulse(b); cxSnd(() => tone({f: b.classList.contains('no') ? 330 : 660, type:'triangle', dur:.1, vol:.05}));
 }
 function cxListSync(hold){
   const c = G, host = NET.role === 'host', box = $('#cxList'), R = MV.cxr; if (!box) return;
@@ -6290,8 +6284,9 @@ function morphAttrs(x, y, live){
   for (const at of [...y.attributes]){ const v = live && at.name === 'class' ? at.value + (x._seg ? ' ind' : '') + (x._fs ? ' sg-s' : x._fc ? ' sg-c' : '') : at.value; if (x.getAttribute(at.name) !== v) x.setAttribute(at.name, v); }
 }
 const morphEl = (x, y) => { morphAttrs(x, y); morphKids(x, y); };
+// _fx: efeito passageiro que mora dentro do nó (onda do voto); não está no HTML e some sozinho
 function morphKids(a, b){
-  const an = [...a.childNodes], bn = [...b.childNodes];
+  const an = [...a.childNodes].filter(x => !x._fx), bn = [...b.childNodes];
   bn.forEach((y, i) => {
     const x = an[i];
     if (!x){ a.appendChild(y); return; }
@@ -6626,6 +6621,16 @@ function adList(ci, rows, near, cur){
 /* selo de voto no canto do botão, igual em todos os jogos: quantos votaram assim e, se o voto é seu, o visto. O contorno
    vazado do botão (.on) diz o mesmo de longe. A cor vem do botão (--v) */
 const vtChip = (n, mine) => n || mine ? `<i class="vchip ${mine ? 'me' : ''}">${mine ? ico('ok', 3.4) : ''}${n ? `<b class="vchip-n">${n}</b>` : ''}</i>` : '';
+/* voto dado: o botão salta e solta uma onda e faíscas da cor dele (Adedonha e Conexões). Tudo nasce DENTRO do botão, para o
+   selo de votos (z-index 1) ficar sempre por cima; na camada solta do body a onda cobria o número. `_fx`: morphKids não mexe */
+function vtPulse(b){
+  b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'}); if (flxCalm()) return;
+  const w = b.offsetWidth, h = b.offsetHeight, rnd = n => Math.random() * n;
+  const go = (cls, frames, duration) => { const e = document.createElement('i'); e.className = cls; e._fx = 1; b.appendChild(e); const a = e.animate(frames, {duration, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'}); a.onfinish = a.oncancel = () => e.remove(); };
+  go('vtfx-w', [{opacity:.9, transform:'none'}, {opacity:0, transform:'scale(1.16,1.5)'}], 520);
+  for (let i = 0; i < 10; i++){ const t = Math.PI * i / 5 + rnd(.3), at = (x, y, k) => `translate(${(Math.cos(t) * x).toFixed(1)}px,${(Math.sin(t) * y).toFixed(1)}px) scale(${k})`;
+    go('vtfx-p', [{opacity:1, transform:at(w * .3, h * .3, 1)}, {opacity:0, transform:at(w * .5 + 12 + rnd(14), h * .5 + 10 + rnd(12), .3)}], 520 + rnd(200)); }
+}
 /* Juntar na votação: mesmo relevo dos botões de voto, em azul e mais estreito (Adedonha e Conexões) */
 const vtJoin = (at, cls) => `<button class="vjn press ${cls}" ${at}>${ico('join', 2.2)}<span class="vjn-t">Juntar</span></button>`;
 function adHead(title, sub){
@@ -6765,13 +6770,7 @@ function adFly(f){
   c.animate([{transform:'none', opacity:1}, {transform:`translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${by + b.height / 2 - a.top - a.height / 2}px) scale(${(b.width / a.width).toFixed(3)},${(b.height / a.height).toFixed(3)})`, opacity:.25}], {duration:400, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
   setTimeout(() => { c.remove(); const x = modeEl.querySelector(`[data-ai="${CSS.escape(f.id)}"]`); if (!x) return; x.style.opacity = ''; adS.list(); x.animate([{transform:'scale(1.04)'}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.5,.4,1)'}); }, 390);
 }
-/* voto dado: o botão salta e solta uma onda e faíscas da cor dele */
-function adPress(b, ok){
-  adS.vote(ok); b.animate([{transform:'scale(.94)'}, {transform:'scale(1.06)', offset:.45}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.5,.4,1)'}); if (flxCalm()) return;
-  const c = adC(b), w = adAdd('adx-wave' + (ok ? '' : ' no')); w.style.width = c.w + 'px'; w.style.height = c.h + 'px';
-  w.animate([{opacity:.9, transform:adT(c.x, c.y)}, {opacity:0, transform:adT(c.x, c.y) + ' scale(1.16,1.5)'}], {duration:520, easing:'ease-out', fill:'both'}).onfinish = () => w.remove();
-  for (let i = 0; i < 10; i++){ const p = adAdd('adx-sp' + (ok ? '' : ' no')), t = Math.PI * i / 5 + Math.random() * .3; p.animate([{opacity:1, transform:adT(c.x + Math.cos(t) * c.w * .3, c.y + Math.sin(t) * c.h * .3)}, {opacity:0, transform:adT(c.x + Math.cos(t) * (c.w * .5 + 18), c.y + Math.sin(t) * (c.h * .5 + 16), .3)}], {duration:560, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'}).onfinish = () => p.remove(); }
-}
+function adPress(b, ok){ adS.vote(ok); vtPulse(b); }
 function stopPlayStatus(){
   const filled = G.final.filter((_, i) => String(MV.ans[i] || '').trim()).length, all = filled === G.final.length;
   setTx($('#mFill'), `${filled}/${G.final.length} preenchidas`);
