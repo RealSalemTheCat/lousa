@@ -63,11 +63,11 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
     // a disputa: ninguém é apontado como vencedor antes da coroação, e as torres não encostam na pergunta
     for (const [onde, p] of [['celular', H], ['TV', T]]){
       const r = await p.ev(`(() => { const s = PF.sh, T = s.T, e = [], c = []; if (T.tie) return {e, c, tie: 1}; s.draw(T.Td + 1); const nm = s.dl.map(i => s.D.rows[i].nm.replace(/ /g, '\u00a0')), tq = s.hq.textContent; if (nm.length === 2 && !(tq.indexOf(nm[0]) === 0) || s.dl.some((i, k) => k && s.duel[i][0] < s.duel[s.dl[k - 1]][0])) e.push('ordem dos nomes');
-        for (let t = T.Ts + .05; t < T.Tc - .05; t += .08){ s.draw(t); const D = s.S.P.filter(o => T.fin.includes(o.i)); if (D.some(o => o.dim || !o.lead)) e.push('torre apagada'); if (new Set(D.map(o => s.lbs[o.i].v)).size > 1) e.push('números diferentes'); if (+s.hr.style.opacity > .05) e.push('cartão de lugar');
+        for (let t = T.Ts + .05; t < T.Tx - .02; t += .08){ s.draw(t); const D = s.S.P.filter(o => T.fin.includes(o.i)); if (D.some(o => o.dim || !o.lead)) e.push('torre apagada'); if (new Set(D.map(o => s.lbs[o.i].v)).size > 1) e.push('números diferentes'); if (+s.hr.style.opacity > .05) e.push('cartão de lugar');
           const q = +s.hq.style.opacity > .3 && s.hq.getBoundingClientRect(), R = s.root.getBoundingClientRect(); if (q) D.forEach(o => { const y = s.S.pr(o.x, o.h + o.ty + 1.05 * o.s, o.z)[1] * s.k + R.top; if (y < q.bottom - 2) c.push(t.toFixed(1) + ' ' + Math.round(q.bottom - y)); }); }
         return {e: [...new Set(e)], c}; })()`);
       if (r.e.length) no('ENTREGA', `${m} ${onde}: ${r.e.join(', ')}`); if (r.c.length) no('COBRE', `${m} ${onde}: ${r.c.slice(0, 5).join(' · ')}`);
-      await p.ev('(PF.sh.draw(PF.sh.T.Tb + 1.2), 1)'); await shot(`${m}-${p === T ? 'tv-' : ''}subida`, p); }
+      await p.ev('(PF.sh.draw(PF.sh.T.Tb + 1.6), 1)'); await shot(`${m}-${p === T ? 'tv-' : ''}subida`, p); }
   }
   if (WHICH === 'all' || WHICH === 'som') for (const m of Object.keys(FIM).filter(so)){
     console.log('som', m); await cena(FIM[m]); if (!await till('PF.sh && PF.sh.S', 12000)){ no('ABRE', 'som ' + m); continue; }
@@ -76,7 +76,7 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
       const roda = async (t0, passos, seg) => { const c = new OfflineAudioContext(1, 22050 * seg, 22050), f = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f.type = f2.type = 'highpass'; f.frequency.value = f2.frequency.value = 150; AC = c; master = c.createGain(); master.connect(f).connect(f2).connect(c.destination); try{ passos(); }finally{ AC = A; master = M; } return (await c.startRendering()).getChannelData(0); };
       const pico = (d, a = 0, b = 1) => { let m = 0; for (let i = Math.floor(d.length * a); i < d.length * b; i++) m = Math.max(m, Math.abs(d[i])); return m; }, todos = s.ev;
       for (const [k, e] of todos.entries()){ s.ev = [e]; s.sn = e[0] - 1; const d = await roda(0, () => s.sound(e[0]), 3); if (pico(d) < .012) o.mudo.push(k + ' em ' + e[0].toFixed(2) + ' s: ' + pico(d).toFixed(4)); }
-      const L = T.Tc - T.Tb; s.ev = todos.filter(e => e[0] === T.Tb); s.sn = T.Tb - 1; const d = await roda(0, () => s.sound(T.Tb), L); o.sobe = [[.3, .5], [.5, .7], [.75, .95]].map(x => +pico(d, ...x).toFixed(3));
+      const L = T.Tl - T.Tb; s.ev = todos.filter(e => e[0] === T.Tb); s.sn = T.Tb - 1; const d = await roda(0, () => s.sound(T.Tb), L); o.sobe = [[.3, .5], [.5, .7], [.75, .95]].map(x => +pico(d, ...x).toFixed(3));
       // conta os toques: com engasgos de meio segundo, com a cena refeita e ao pular
       const conta = f => { const c = todos.map(() => 0); s.ev = todos.map((e, i) => [e[0], () => c[i]++]); s.sn = -9; f(); return c; };
       o.perde = conta(() => { for (let t = -3; t < T.Tp + 9; t += .55) s.sound(t); }).filter(x => x !== 1).length;

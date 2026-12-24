@@ -65,6 +65,25 @@ window.LousaFinal = (() => {
       for (let i = 0; i < m; i++) tone([147, 175, 220][i], d, 0.15, 'sawtooth', [784, 932, 1175][i], 0, 1);
       for (let i = 0, a = 0.25; a < d - 0.1; i++, a += Math.max(0.07, 0.24 - i * 0.014)) tone(330 * 2 ** (i / 12), 0.09, 0.17, 'triangle', 0, a);
     },
+    // um arco de luz passa raspando pela câmera
+    zip: k => {
+      noise(0.34, 0.22, 900 + k * 500, 260);
+      tone(620 + k * 160, 0.26, 0.05, 'triangle', 180);
+    },
+    creak: () => {
+      for (let i = 0; i < 5; i++) tone(210 - i * 9, 0.07, 0.1, 'sawtooth', 150, i * 0.085);
+      noise(0.45, 0.1, 700, 300);
+    },
+    crash: () => {
+      S.slam();
+      tone(880, 0.75, 0.14, 'sawtooth', 95, 0.06);
+      noise(0.8, 0.3, 2600, 160, 0.05);
+      tone(1175, 0.5, 0.1, 'triangle', 0, 0.3);
+    },
+    leap: () => {
+      noise(0.5, 0.4, 500, 6000, 0, 1);
+      tone(294, 0.45, 0.14, 'sawtooth', 1175, 0, 1);
+    },
     win: () => {
       S.boom(1.2);
       [
@@ -934,9 +953,13 @@ window.LousaFinal = (() => {
       });
       // a disputa pelo topo sobe junta até o clarão: quem venceu só aparece na coroação
       const Tb = Ts + (tie ? 1.35 : 0.9),
-        Tc = Tb + 2.6;
+        // a perseguição (Tb a Tl), o silêncio lá no alto (Tl a Tx), a queda de quem perdeu (Tx) e o salto de quem venceu (Tj a Tc)
+        Tl = Tb + 3.2,
+        Tx = Tl + 1.9,
+        Tj = Tx + 0.85,
+        Tc = Tj + 0.42;
       this.gs = gs;
-      this.T = { T0, Td, Ts, Tb, Tc, tie, fin, nd, hd: h, END: Tc + 8, Tp: Tc + 4.3, T1: 1.95 };
+      this.T = { T0, Td, Ts, Tb, Tl, Tx, Tj, Tc, tie, fin, nd, hd: h, END: Tc + 8, Tp: Tc + 4.3, T1: 1.95 };
       this.gr = R.map((_, i) => gs.find(g => g.ix.includes(i)));
       // fileiras em degraus: ninguém tampa ninguém
       const cols = tv ? (n <= 8 ? n : 8) : n <= 3 ? n : n <= 8 ? Math.ceil(n / 2) : 4,
@@ -953,6 +976,8 @@ window.LousaFinal = (() => {
         });
       const ord = fin.slice().sort((a, b) => this.pos[a][0] - this.pos[b][0]);
       this.dl = ord;
+      // no silêncio uma das torres ameaça cair: qual delas é sorteio, igual em todo aparelho, e não diz quem venceu
+      this.fk = ord[Math.floor(rng(R.reduce((a, x) => (a * 31 + x.nm.length * 7 + Math.abs(x.f) * 13 + x.nm.charCodeAt(0)) % 99991, 7))() * ord.length)];
       this.duel = {};
       ord.forEach((i, k) => (this.duel[i] = [(k - (ord.length - 1) / 2) * (tv ? 3 : 1.9), 0]));
       const px = tv ? 1.64 : 1.52,
@@ -1001,7 +1026,20 @@ window.LousaFinal = (() => {
           },
         ]),
       );
-      e.push([Ts, () => S.boom(0.6)], [Ts + 0.35, S.beat], [Tb, () => S.climb(Tc - Tb, Math.min(3, fin.length))], [Tc - 0.05, S.slam], [Tc + 0.42, S.win], [Tc + 1.05, S.ding]);
+      e.push(
+        [Ts, () => S.boom(0.6)],
+        [Ts + 0.35, S.beat],
+        [Tb, () => S.climb(Tl - Tb, Math.min(3, fin.length))],
+        ...[0.75, 1.35, 1.95, 2.5].map(q => [Tb + q, () => S.zip(q)]),
+        [Tl, () => S.boom(1.1)],
+        [Tl + 0.45, S.beat],
+        [Tl + 0.95, S.creak],
+        [Tl + 1.4, S.beat],
+        [Tx, () => (tie ? S.slam() : S.crash())],
+        [Tj, S.leap],
+        [Tc + 0.42, S.win],
+        [Tc + 1.05, S.ding],
+      );
       if (this.q) for (let i = 0; i < 4; i++) e.push([Tc + 1.5 + i * 0.8, S.pop]);
       this.hx = D.aw;
       this.hx.forEach((a, i) => {
@@ -1022,10 +1060,14 @@ window.LousaFinal = (() => {
         gs.forEach(g => e.push([g.t < Ts ? g.t + 0.12 : Tc + 0.75, () => noise(0.35, 0.2, 3000, 300)]));
       }
     }
-    // a altura da disparada final, igual para a câmera e para as torres
+    // quanto as torres da disputa já subiram na perseguição e a que velocidade (0 a 1), igual para elas e para a câmera
     up(t) {
-      const x = sg(t, this.T.Tb, this.T.Tc - this.T.Tb);
-      return 26 * (x * x * 0.55 + x * x * x * 0.45);
+      const v = Math.max(0, t - this.T.Tb);
+      return v < 0.45 ? 17.8 * v * v : v < 2.85 ? 3.6 + 16 * (v - 0.45) : v < 3.2 ? 42 + 16 * (v - 2.85) - 22.14 * (v - 2.85) ** 2 : 44.89 + 0.5 * (v - 3.2);
+    }
+    vel(t) {
+      const { Tb, Tl, Tj } = this.T;
+      return t < Tb ? 0 : t < Tl ? Math.min(sg(t, Tb, 0.45), 1 - sg(t, Tl - 0.35, 0.35)) : sg(t, Tj, 0.2) * (1 - sg(t, Tj + 0.52, 0.3));
     }
     F(t) {
       const { gs, T } = this;
@@ -1103,7 +1145,9 @@ window.LousaFinal = (() => {
         this.gs.slice(0, T.nd).forEach(g => hit(g.t, 0.05));
         hit(T.Ts, 0.16);
         hit(T.Tc + 0.42, 0.28);
-        if (t > T.Tb && !fin) s.shake += 0.09 * sg(t, T.Tb, T.Tc - T.Tb);
+        if (!fin) s.shake += 0.075 * this.vel(t);
+        hit(T.Tl, 0.14);
+        hit(T.Tx, 0.24);
       }
       R.forEach((r, i) => {
         const g = this.gr[i],
@@ -1124,7 +1168,20 @@ window.LousaFinal = (() => {
             h -= 0.35 * sg(t, T.Tb - 0.45, 0.4, E.o) * (1 - sg(t, T.Tb, 0.1));
             h += this.up(t);
             // uma passa a outra várias vezes, e a ordem não diz nada sobre quem venceu
-            if (v > 0) h += 0.42 * sg(v, 0.15, 0.5) * Math.sin(v * 4.6 + (k * 6.283) / this.dl.length);
+            if (v > 0) h += (0.18 + 0.75 * this.vel(t)) * sg(v, 0.15, 0.5) * (1 - sg(t, T.Tx - 0.3, 0.3)) * Math.sin(v * 3.7 + (k * 6.283) / this.dl.length);
+            o.rn = this.up(t);
+            if (i === this.fk) {
+              const a = sg(t, T.Tl + 0.9, 0.35, E.o) * (1 - sg(t, T.Tl + 1.35, 0.3, E.b));
+              h -= 0.95 * a;
+              o.lean = 0.09 * a * Math.sin(t * 34);
+            }
+            if (!win && t > T.Tx) {
+              const c = t - T.Tx - 0.06 * this.dl.indexOf(i);
+              h -= 30 * Math.max(0, c) ** 2;
+              o.lean = (this.dl.indexOf(i) ? 0.5 : -0.5) * sg(c, 0, 0.8);
+              o.dim = sg(c, 0, 0.2);
+            }
+            if (win && t > T.Tx) h += -0.3 * sg(t, T.Tj - 0.18, 0.16, E.o) + 24 * sg(t, T.Tj, 0.42, x => x * x);
           }
           o.x = p[0];
           o.z = p[1];
@@ -1141,6 +1198,7 @@ window.LousaFinal = (() => {
               0.12 * sg(t, 2.6, 0.08) * (1 - sg(t, 2.68, 0.25, E.o));
           if (q > 0 && q < 1.4 && !o.lead) o.rz = 0.3 * Math.sin(q * 13) * Math.exp(-q * 3);
           if (o.lead && t > T.Ts + 0.3 && t < T.Tb) o.rz = Math.sin(t * 50 + i) * 0.05;
+          if (o.lead && t >= T.Tb) o.rz = (o.lean || 0) + Math.sin(t * 47 + i * 2) * 0.035 * this.vel(t);
         } else if (i < 3) {
           const p = this.pod[i];
           o.x = p.x;
@@ -1153,7 +1211,7 @@ window.LousaFinal = (() => {
             const d = 0.42,
               f = sg(u, 0, d, E.i),
               q = u - d;
-            o.ty = 5 * (1 - f);
+            o.ty = 11 * (1 - f);
             o.ry = (1 - sg(u, 0, 1.1, E.o)) * 12;
             if (q > 0) o.sy = 1 - 0.28 * Math.exp(-q * 8) * Math.cos(q * 22);
             if (q > 1.2) o.ty += Math.max(0, Math.sin(u * 4.2 + i)) * 0.1;
@@ -1204,21 +1262,29 @@ window.LousaFinal = (() => {
         f = { x: lp(f.x, 0, op), z: lp(f.z, 0, op), el: lp(f.el, 0.16, op), d: lp(f.d, od * lp(1.25, 1, sg(t, 0, 1.5, E.o)), op), dy: lp(f.dy, tv ? 1.5 : 1.75, op) };
         let y = (t < T.T0 ? 2.2 : F) + f.dy,
           fov = 42;
+        c = { lx: f.x, ly: y, lz: f.z, x: f.x + Math.sin(th) * f.d * Math.cos(f.el), y: y + Math.sin(f.el) * f.d, z: f.z + Math.cos(th) * f.d * Math.cos(f.el), fov, off: 0, roll: 0 };
         if (t > T.Tb) {
-          const x = sg(t, T.Tb, T.Tc - T.Tb);
-          y += this.up(t) + 0.35 * Math.sin(3.14 * x);
-          fov += 14 * x * x;
+          // (sem 3D as peças são figuras de frente: a câmera desce menos, senão a ficha tampa o nome)
+          // a perseguição: as torres disparam e a câmera fica para trás, no pé delas, olhando para cima. Ela corre atrás, tomba para um
+          // lado e para o outro e só alcança o topo no silêncio
+          const v = t - T.Tb,
+            g = sg(v, 0.05, 0.75, E.io) * (1 - sg(t, T.Tl - 0.55, 0.95, E.io)),
+            tp = F + this.up(t),
+            cp = sg(v, 0.7, 2, E.s),
+            sw = Math.sin((v - 0.5) * 2.25),
+            cz = f.z + (tv ? lp(6, 4.9, cp) : lp(5.4, 4.5, cp)),
+            q = t < T.Tl ? 0 : sg(t, T.Tl, T.Tx - T.Tl, E.s),
+            z = T.tie ? 0 : sg(t, T.Tx + 0.12, 0.45, E.io),
+            by = tp + f.dy,
+            dd = f.d * lp(1.12, 0.94, q) * lp(1, 0.66, z);
+          c.lx = lp(lp(f.x, this.duel[0][0], z), f.x + sw * 0.35, g);
+          c.ly = lp(by + z * 0.55, tp + 0.9, g);
+          c.x = lp(c.lx + Math.sin(0.16 * (1 - q)) * dd, f.x + sw * (tv ? 2.2 : 1.05), g);
+          c.y = Math.max(F - 1.6, lp(by + 0.13 * f.d * (1 - q), tp - lp(8.6, 4.4, cp) * (this.q ? 1 : 0.12), g));
+          c.z = lp(f.z + dd, cz, g);
+          c.fov = lp(42, tv ? 66 : 78, g) + 3 * g * Math.sin(v * 9);
+          c.roll = g * (0.3 * Math.sin((v - 0.35) * 2.25) + 0.012 * Math.sin(t * 61)) + 0.07 * sg(t, T.Tl - 0.2, 0.4) * (1 - q);
         }
-        c = {
-          lx: f.x,
-          ly: y,
-          lz: f.z,
-          x: f.x + Math.sin(th) * f.d * Math.cos(f.el),
-          y: y + Math.sin(f.el) * f.d - (t > T.Tb ? 1.6 * sg(t, T.Tb, 1.4, E.io) : 0),
-          z: f.z + Math.cos(th) * f.d * Math.cos(f.el),
-          fov,
-          off: 0,
-        };
       } else {
         const q = sg(u, 0.75, 1.9, E.io),
           h = this.pod[0].h,
@@ -1227,27 +1293,34 @@ window.LousaFinal = (() => {
           ds = lp(T.tie ? 6.8 : 4.8, D0, q),
           th = lp(-0.7, 0, sg(u, 0, 2.4, E.o)) + Math.sin(u * 0.5) * 0.07 * q,
           ee = lp(-0.2, 0.13, q),
-          ly = lp(h + 0.6, tv ? 2.75 : lp(this.H < 600 ? 2.7 : 2.55, 2.35, pn), q),
+          ly = 7 * (1 - sg(u, 0, 0.38, E.o)) + lp(h + 0.6, tv ? 2.75 : lp(this.H < 600 ? 2.7 : 2.55, 2.35, pn), q),
           lx = L[0].x * (1 - q) * (T.tie ? 0 : 1);
         c = { lx, ly, lz: 0, x: lx + Math.sin(th) * ds, y: ly + Math.sin(ee) * ds + 0.2 * q, z: Math.cos(th) * ds, fov: 42, off: pn * this.H * 0.19 };
       }
       c.x += Math.sin(t * 71) * s.shake;
       c.y += Math.sin(t * 83 + 1) * s.shake;
       s.c = c;
-      s.ry = Math.atan2(c.x - c.lx, c.z - c.lz);
+      s.ry = Math.atan2(c.x - c.lx, c.z - c.lz) * (fin ? 1 : 1 - 0.6 * this.vel(t));
       const fw = [c.lx - c.x, c.ly - c.y, c.lz - c.z],
         fl = Math.hypot(...fw);
       fw.forEach((_, i) => (fw[i] /= fl));
       const rl = Math.hypot(fw[0], fw[2]),
         rt = [-fw[2] / rl, 0, fw[0] / rl],
         up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]],
+        cr = Math.cos(c.roll || 0),
+        sr = Math.sin(c.roll || 0),
         k = this.H / 2 / Math.tan((c.fov * Math.PI) / 360);
+      rt.forEach((a, i) => {
+        const b = up[i];
+        rt[i] = a * cr + b * sr;
+        up[i] = b * cr - a * sr;
+      });
       s.pr = (x, y, z) => {
         const a = x - c.x,
           b = y - c.y,
           e = z - c.z,
           d = a * fw[0] + b * fw[1] + e * fw[2];
-        return [this.W / 2 + ((a * rt[0] + e * rt[2]) / d) * k, this.H / 2 - ((a * up[0] + b * up[1] + e * up[2]) / d) * k - c.off, d, k / d];
+        return [this.W / 2 + ((a * rt[0] + b * rt[1] + e * rt[2]) / d) * k, this.H / 2 - ((a * up[0] + b * up[1] + e * up[2]) / d) * k - c.off, d, k / d];
       };
       s.tilt = Math.abs(fw[1]);
       {
@@ -1255,9 +1328,9 @@ window.LousaFinal = (() => {
         s.up = this.lbs.map((l, i) => {
           const a = this.gr[i].t,
             dq = L[i].lead && !T.tie,
-            st = t >= a && !dq;
-          if (dq && !fin && t > T.Tb) return l.set('?', 1 + 0.3 * Math.exp(-(t - T.Tb) * 6));
-          return l.set(st || fin ? R[i].f : sc, st && !fin ? 1 + 0.22 * Math.exp(-(t - a) * 7) : 1);
+            st = dq ? t >= T.Tx : t >= a;
+          if (dq && !fin && t > T.Tb && t < T.Tx) return l.set('?', 1 + 0.3 * Math.exp(-(t - T.Tb) * 6));
+          return l.set(st || fin ? R[i].f : sc, st && !fin ? 1 + 0.22 * Math.exp(-(t - (dq ? T.Tx : a)) * 7) : 1);
         });
       }
       // baile: cada ficha entra de máscara; ela cai quando o lugar da pessoa é revelado
@@ -1291,11 +1364,14 @@ window.LousaFinal = (() => {
         z = this.pj[j],
         fin = s.fin,
         lo = fin ? 0.3 : 1,
-        sp = t > T.Tb && !fin && o.lead ? sg(t, T.Tb, 0.5) * 0.4 : 0,
+        sp = 0,
+        // na perseguição os blocos ficam para trás e outros nascem embaixo da placa, então a torre corre pela câmera
+        rn = !fin && o.rn ? o.rn * Math.min(1, (18 * w.h) / 16) : 0,
+        sl = rn ? (k + Math.floor(rn / w.h)) % o.cnt + ((rn / w.h) % 1) - 1 : k,
         kv = Math.ceil((this.D.n > 8 ? 2.4 : 3.6) / w.h);
       if (k >= o.cnt) return null;
       let X = o.x + z[1] * (1 + sp) * lo,
-        Y = o.h - (o.cap ? 0.12 : 0) - (fin && o.i > 2 ? 0 : BH) - (k + 0.5) * w.h * o.ps,
+        Y = o.h - (o.cap ? 0.12 : 0) - (fin && o.i > 2 ? 0 : BH) - (sl + 0.5) * w.h * o.ps,
         Z = o.z + z[2] * lo,
         a = 0,
         b = z[0] * (1 + sp * 4) * lo + sp * t * 3,
@@ -1635,6 +1711,10 @@ window.LousaFinal = (() => {
       );
       this.stk = new TR.InstancedMesh(new TR.BoxGeometry(0.03, 2.6, 0.03), new TR.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.75 }), full ? 50 : 20);
       this.stk.frustumCulled = false;
+      // arcos de luz em volta das torres: passam pela câmera na perseguição e dão a medida da velocidade
+      this.arc = new TR.InstancedMesh(new TR.TorusGeometry(1, 0.016, 6, full ? 64 : 32).rotateX(Math.PI / 2), new TR.MeshBasicMaterial({ color: g2, transparent: true, opacity: 0.8, depthWrite: false }), 7);
+      this.arc.frustumCulled = false;
+      sc.add(this.arc);
       this.sd = Array.from({ length: 50 }, () => {
         const a = rd() * 6.283,
           k = 1.3 + rd() * 3.5;
@@ -1693,13 +1773,14 @@ window.LousaFinal = (() => {
       cam.fov = c.fov;
       cam.position.set(c.x, c.y, c.z);
       cam.lookAt(O);
+      if (c.roll) cam.rotateZ(c.roll);
       c.off ? cam.setViewOffset(this.W, this.H, 0, c.off, this.W, this.H) : cam.clearViewOffset();
       cam.updateProjectionMatrix();
       if (this.sky) {
         this.sky.position.copy(cam.position);
         const m = this.sky.material.uniforms;
         m.t.value = t;
-        m.m.value = fin ? 1 : Math.max(0.75 * sg(t, T.Tb, T.Tc - T.Tb, E.i), 0.9 * (1 - sg(t, 2.6, 1)));
+        m.m.value = fin ? 1 : Math.max(0.8 * Math.min(sg(t, T.Tb, 1.6), 1 - sg(t, T.Tl - 0.1, 0.5)) + 0.7 * sg(t, T.Tx, 0.3), 0.9 * (1 - sg(t, 2.6, 1)));
       } else this.rayS(t, s);
       this.key.position.set(c.lx - 4, c.ly + 9, c.lz + 7);
       this.key.target.position.copy(O);
@@ -1822,15 +1903,28 @@ window.LousaFinal = (() => {
           m.material.size = 0.34 * (1 - v * 0.35);
         }
       });
-      this.stk.visible = t > T.Tb && !fin;
+      this.stk.visible = this.vel(t) > 0.02 || (fin && u < 0.35);
       if (this.stk.visible) {
         for (let i = 0; i < this.stk.count; i++) {
           const d = this.sd[i];
-          M.makeScale(1, 1 + 3 * sg(t, T.Tb, 1.6), 1);
+          M.makeScale(1, 1 + 5 * this.vel(t), 1);
           M.setPosition(c.lx + d[0], c.ly + 9 - ((d[1] * 18 + (t - T.Tb) * 38) % 18), d[2]);
           this.stk.setMatrixAt(i, M);
         }
         this.stk.instanceMatrix.needsUpdate = true;
+      }
+      this.arc.visible = t > T.Tb && t < T.Tl + 0.3;
+      if (this.arc.visible) {
+        const b = F + this.up(t),
+          R0 = this.tv ? 5.4 : 3.7;
+        for (let i = 0; i < 7; i++) {
+          const y = Math.ceil((b - 9) / 6 + i) * 6 + F * 0;
+          M.makeScale(R0, R0, R0);
+          M.setPosition((this.duel[this.dl[0]][0] + this.duel[this.dl[this.dl.length - 1]][0]) / 2, y, 0);
+          this.arc.setMatrixAt(i, M);
+        }
+        this.arc.instanceMatrix.needsUpdate = true;
+        this.arc.material.opacity = 0.75 * this.vel(t);
       }
       if (this.sea) {
         const y = fin ? -1.05 : F - (this.rows > 1 ? 5.2 : 3.6) - (1 - sg(t, 0.6, 1)) * 0,
@@ -1865,7 +1959,7 @@ window.LousaFinal = (() => {
       this.R.render(this.sc, cam);
     }
     rayS(t, s) {
-      const o = s.fin ? 0.34 : t < 3.6 ? 0.3 * (1 - sg(t, 2.6, 0.9)) : t > this.T.Tb ? 0.3 * sg(t, this.T.Tb, this.T.Tc - this.T.Tb) : 0;
+      const o = s.fin ? 0.34 : t < 3.6 ? 0.3 * (1 - sg(t, 2.6, 0.9)) : t > this.T.Tb ? 0.32 * Math.max(this.vel(t), sg(t, this.T.Tx, 0.3)) : 0;
       this.rays.style.opacity = o;
       if (this.q && o) this.rays.style.transform = `rotate(${t * 4}deg)`;
     }
@@ -1947,8 +2041,8 @@ window.LousaFinal = (() => {
         const p = this.prop(i, t, s);
         im(this.s2[this.pv[L.length * K + i]], p[0], p[1], p[2], p[5], p[4], 0.75);
       }
-      if (t > T.Tb && !fin) {
-        x.globalAlpha = 0.5;
+      if (this.vel(t) > 0.02) {
+        x.globalAlpha = 0.5 * this.vel(t);
         x.fillStyle = '#fff';
         for (let i = 0; i < 16; i++) x.fillRect((i * 67) % this.W, ((i * 131 + (t - T.Tb) * 1700) % (this.H + 300)) - 300, 2, 220);
       }
@@ -2255,7 +2349,7 @@ window.LousaFinal = (() => {
       const ga = g ? t - g.t : 9,
         nxt = nx ? nx.t - (g ? g.t : 0) : 1.1,
         show = g && ga < Math.max(0.5, nxt * 0.72) && t < T.Td,
-        ha = sg(t, T.T0 - 0.3, 0.3) * (1 - sg(t, T.tie ? T.Tb - 0.1 : T.Tc - 0.7, 0.2));
+        ha = sg(t, T.T0 - 0.3, 0.3) * (1 - sg(t, T.Tb + 0.1, 0.25)) + sg(t, T.Tl + 0.35, 0.3) * (1 - sg(t, T.Tx - 0.12, 0.1));
       const res = show;
       if (res) {
         const r = R[g.ix[0]],
@@ -2272,7 +2366,7 @@ window.LousaFinal = (() => {
         this.hr.style.transform = `translate(-50%,${(tv ? 26 : h * 0.04) + py - (1 - e) * 24}px) scale(${lp(0.7, 1, e)})`;
         op(this.hr, cl(e * 2) * ha);
       } else op(this.hr, 0);
-      const txt = t >= T.Td - 0.2 ? (t >= T.Ts && T.tie ? 'Pararam juntos!' : this.hqt) : nx ? `Quem fica em ${R[nx.ix[0]].rk}º?` : '';
+      const txt = t > T.Tl ? 'E quem venceu foi…' : t >= T.Td - 0.2 ? (t >= T.Ts && T.tie ? 'Pararam juntos!' : this.hqt) : nx ? `Quem fica em ${R[nx.ix[0]].rk}º?` : '';
       if (txt) tx(this.hq, txt);
       op(this.hq, res || !txt ? 0 : ha);
       this.s1.forEach((e, i) => {
@@ -2285,7 +2379,7 @@ window.LousaFinal = (() => {
       });
       const so = sg(t, T.T0 - 0.4, 0.5, E.o) * (1 - sg(t, T.Tb - 0.1, 0.35, E.i));
       this.sl.style.transform = `translateY(${(1 - so) * 110}%)`;
-      op(this.fl, +(t > T.Tc - 0.38 && !fin ? sg(t, T.Tc - 0.38, 0.36, E.i) : fin ? 1 - sg(u, 0.05, 0.5, E.o) : 0).toFixed(3));
+      op(this.fl, +(fin ? (u > 0.42 ? 0.6 * (1 - sg(u, 0.44, 0.4, E.o)) : 0) : t > T.Tl - 0.06 ? 0.5 * sg(t, T.Tl - 0.06, 0.06) * (1 - sg(t, T.Tl, 0.4, E.o)) : 0).toFixed(3));
       this.nl.forEach((e, i) => {
         const p = sg(u, 0.5 + i * 0.04, 0.42, E.b);
         e.style.transform = p === 1 ? '' : `translateY(${(1 - p) * -60}%) scale(${lp(2.4, 1, cl(p, 0, 1.3))}) rotate(${(1 - p) * (i % 2 ? 14 : -14)}deg)`;
