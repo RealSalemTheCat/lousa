@@ -393,7 +393,7 @@ Pedido do dono (dez/2026): tela de escolha mais polida, pronta para uma bibliote
 4. **Feito.** Capas novas na sala de espera e na tela do código do Telão. O redesenho do Telão fica para depois das frentes abertas, se o dono quiser.
 5. **Feito.** Capa do Impostor, junto com o jogo (v188).
 
-## 15. Jogo novo: Impostor (publicado na v188; falta o dono conferir no celular e na TV)
+## 15. Jogo novo: Impostor (publicado na v188, corrigido na v192; falta o dono conferir no celular e na TV)
 
 Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que só sabe a categoria; dicas em voz alta e votação.
 
@@ -412,7 +412,9 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    (falada, digitada ou sem), placar, controles do anfitrião, seis predefinições, Telão, bots, laboratório e testes (`node tests/impostor.js`).
    O fim do relógio é o do app: as placas viram FIM, a fita de losangos cobre a tela e abre de volta. Guia: seção "Impostor" do `CLAUDE.md`.
    Falta: o dono conferir no celular e na TV de verdade.
-4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+4. **Feito.** Partida real (dez/2026, v192): quem saía e voltava ficava sem carta até a próxima rodada, e a vez parava em quem já tinha saído. Quem volta entra na rodada na hora.
+5. **Feito.** Nova volta de dicas (v192): a mesa faz uma roda que dá uma volta e o número vira no meio, no celular e no Telão.
+6. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
 ## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
 
@@ -422,3 +424,17 @@ Pedido do dono (dez/2026): textos com polimento e paralelismo, e o botão que mo
 2. **Feito.** Botão e descrições em todas as opções dos seis jogos, nomes e termos iguais em todos. `tests/descricoes.js` confere.
 3. **Feito.** Textos que informavam errado: tempo do Junta 5, memória de votos e respostas da Adedonha entre partidas, limite de categorias,
    encomendas com regras por rodada e “Todos com todos” (cada dupla joga duas vezes).
+
+## 17. Busca de defeitos nos jogos (publicada na v191; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): repetir nos outros jogos a busca feita no Super Senha. `tests/sorte.js` joga partidas inteiras com regras sorteadas e gente
+que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases curtas.
+
+1. **Feito.** Prendiam a partida: o anfitrião recarregar a página logo depois do STOP! (Adedonha), enquanto as respostas eram juntadas (Junta 5) ou recolhidas
+   (Segue o Fluxo); no Impostor, quem marcaria a última chance sair da sala,
+   ou a vez de dar a dica cair em quem já tinha saído.
+2. **Feito.** Perdiam algo: desenho muito cheio no Rabisco era recusado sem aviso e a página ficava em branco; resposta do Segue o Fluxo de quem caía bem na hora de revelar;
+   resposta em nova votação no Junta 5, com um toque atrasado em "Próximo par".
+3. **Feito.** Conta errada: peixes que apareciam no cardume ao corrigir (Segue o Fluxo); resposta com pontos ajustados e depois anulada continuava valendo (Adedonha).
+4. **Feito.** Menores: a segunda partida seguida herdava coisas da primeira (Segue o Fluxo sem a correnteza, Rabisco com o palpite antigo); troca de palavra do saco que devolvia
+   a mesma; escrita do Junta 5 que não fechava quando só faltava quem saiu (agora fecha após 45 s); aviso quando faltam jogadores para a próxima rodada do Rabisco.
