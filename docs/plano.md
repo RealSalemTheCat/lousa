@@ -360,7 +360,7 @@ Relato (dez/2026): o placar da última rodada já mostrava o total, então o pó
 4. **Feito.** Destaques, classificação, resumo do jogador, "Corrigir", guardar senhas e os botões do fim continuam na tela nova. Sem o arquivo ou sem suporte, vale o fim simples de antes.
 5. **Feito.** Impostor ligado na final na v188: última rodada lacrada, pódio, destaques e botões.
 6. Falta conferir em aparelho real: fluidez no celular do dono e no Chromecast (aqui só simulados, inclusive com o Chromium 90).
-7. Sem resposta do dono: limite por rodadas ou por pontos na Adedonha (hoje sem limite).
+7. **Feito, publicado na v189.** Falta o dono conferir no celular. Limite opcional na Adedonha (regras, "Fim da partida"): sem limite (de fábrica), por rodadas, por pontos ou o que vier antes. O limite liga sozinho a última rodada; a chave do placar continua valendo por cima. Teste: `node tests/stop-limite.js`.
 
 ## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
@@ -413,7 +413,7 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    Falta: o dono conferir no celular e na TV de verdade.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
-## 16. Textos e descrições das opções (v189; falta o dono conferir no celular)
+## 16. Textos e descrições das opções (v190; falta o dono conferir no celular)
 
 Pedido do dono (dez/2026): textos com polimento e paralelismo, e o botão que mostra o que cada opção faz em todos os jogos.
 
