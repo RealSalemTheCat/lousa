@@ -36,7 +36,7 @@ const { URL, OUT, launch, phone } = require('./lib');
     await chave();
   };
   await cena('sala');
-  for (const m of ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor']){ await H.ev(`startMode('${m}')`); await T.waitForTimeout(2600); await H.ev('openTvPair()'); await H.waitForTimeout(500); await cena(m); }
+  for (const m of ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara']){ await H.ev(`startMode('${m}')`); await T.waitForTimeout(2600); await H.ev('openTvPair()'); await H.waitForTimeout(500); await cena(m); }
   const f = await st(); if (f.on || f.ani !== 'tvblob' || f.bits === 'none') bad.push('VOLTA fim');
   run = false; await pump;
   console.log('com problema:', JSON.stringify(bad), 'errs', JSON.stringify([...H.errs, ...T.errs]));

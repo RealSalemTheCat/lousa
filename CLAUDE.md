@@ -1,6 +1,6 @@
 # Lousa — guia para sessões de desenvolvimento
 
-Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Junta 5 (no código e neste guia, Conexões), Rabisco Sem Fio, Super Senha e Impostor, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
+Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Junta 5 (no código e neste guia, Conexões), Rabisco Sem Fio, Super Senha, Impostor e É a Sua Cara, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
 
 **O que falta fazer** está em `docs/plano.md`, por frente e em ordem. Comece por lá; ao terminar um item, atualize o plano no mesmo commit.
 
@@ -14,6 +14,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 | `sw.js` | service worker; `VERSION = 'lousa-vN'` |
 | `final.js` | a final em 3D das partidas (cena, torres, pódio, painel); carregado no meio da partida, com `vendor/three.min.js` |
 | `palavras.js` | banco de palavras do Super Senha (`docs/banco-de-palavras.md`) |
+| `perguntas.js` | banco de perguntas do É a Sua Cara (formato no cabeçalho do arquivo) |
 | `vendor/` | bibliotecas de terceiros (não editar) |
 | `mockups/` | páginas soltas de proposta visual para o dono validar |
 | `tests/` | testes Playwright (ver abaixo) |
@@ -141,6 +142,20 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Saco preto** (fase `bag`, entre `setup` e `intro`): a tela é a do Super Senha (`ss-bag*`, `ssTvBag`), mas o que foi escrito mora em `SSD.w`, no anfitrião. Em `G.bag` vai só a conta e cada celular recebe só as suas (`{k:'imb'}` → `IMB`, por `imBagMine()`). Quem escreveu a palavra nunca é o impostor quando ela sai (`imWord`).
 - Teste: `node tests/impostor.js [segredo|queda|entra|sai|roda|tempo|pontos|partida|lugar]`.
 
+## É a Sua Cara (modo `cara`, classes `ca-`)
+
+Aparece uma pergunta ("Quem demora mais para sair de casa?"), cada um vota em segredo em alguém e o mais votado sai na foto com o título da pergunta.
+
+- **Fases**: `setup → (bag, se ligado) → vote → reveal → (score a cada cfg.board perguntas) → … → end`. Roteador `caAct`; bots `caBotThink`; laboratório `caLab`.
+- **O palco é o do Impostor**: `class CaStage extends ImStage`, na mesma variável `IMS`; `stageOn()` diz se algum dos dois está em cena e `imNew` cria o certo. Pessoas, contagem das fichas (`imCount`, `imTally2`), placar (`rank`), relógio, saco preto e folha do anfitrião são os dele: mudou lá, confira os dois. O roteiro fica em `CA_PH` e `CA_LV`. As cores do palco são variáveis e fundos em `.im.ca`.
+- **Segredo**: os votos moram em `CAD` (só no anfitrião, `lousa.cad`); em `G.voted` só quem já votou, e a escolha some da tela depois de confirmada. Com `cfg.show` desligado, `G.rv.to` tem chaves anônimas (`a0`, `a1`…): nada em `G` pode dizer quem votou.
+- **Quem joga** (`caPl`): os da sala e os nomes sem celular do Super Senha (`ssNames`, id `nm-…`, `caNd`). Eles votam no aparelho do anfitrião, um de cada vez, com a tela "Passe o celular" (`caWho`, `caPass`); a votação fica sem limite de tempo (`caVT`).
+- **Pontos**: `maj` (quem vota com a maioria) ou `cards` (quem sai na foto). Empate vale para todos os mais votados; com no máximo um voto por pessoa ninguém pontua nem sai na foto. No modo Apontando (`cfg.vt = 'hand'`) o anfitrião marca, e vale sempre `cards`.
+- **Carta da pergunta** (`.ca-q`): um elemento só, da entrada à foto; `box(m)` diz onde ela fica (`mid`, `vote`, `top`) e `pose` anda até lá. A letra sai de `caFit`. O relógio só aparece quando a carta chegou ao alto. O tema (nome, cor e ícone) vai em `G.q.c`, porque o banco só é carregado no anfitrião.
+- **Banco** (`perguntas.js`): `pergunta|título|nível`; toda pergunta começa com "Quem" e termina com "?", sem marcar gênero no título. Nível 1 leve, 2 zoeira, 3 picante (desligado de fábrica). Não repete a categoria anterior; `S.g.caUsed` guarda as que já saíram, `S.g.caBan` as banidas e `S.g.caSack` as escritas pela mesa.
+- **Telão em pé**: a carta mede o vão entre as duas fileiras (`this.fr`), nunca um tamanho solto; as fileiras decidem juntas se cabem nomes (`all`, `k`). Quem chega no meio nasce no próprio lugar (`nw`, em `at`).
+- Teste: `node tests/cara.js [banco|segredo|entra|passa|saco|lugar]`, `node tests/sorte.js cara`; quadros com `node tests/cara-quadros.js [cenas]` (`TELAO=1280x640`).
+
 ## Design: regras já decididas
 
 - **Reaproveite os padrões existentes** antes de criar outro: botões `nbtn` / `nbtn pri` + `press` (o primário é o gradiente com relevo), seletor `seg(...)`, `stepper(...)`, grupos `mgroup`/`mrow`/`mdesc`, cabeçalho `mHead`/`cxHead`, títulos de seção, link de texto.
@@ -166,7 +181,7 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 
 ## Textos das opções e o botão de descrições (`od-`, v190)
 
-- **Toda opção de jogo tem descrição**, e ela começa **escondida**: `optB()` é o botão “Mostrar descrições”, logo abaixo do resumo de como se joga. Uma escolha só para os seis jogos, guardada em `S.g.desc` (escolha do dono).
+- **Toda opção de jogo tem descrição**, e ela começa **escondida**: `optB()` é o botão “Mostrar descrições”, logo abaixo do resumo de como se joga. Uma escolha só para todos os jogos, guardada em `S.g.desc` (escolha do dono).
 - `optD(texto)` = descrição, some com o botão; `optN(texto)` = número que depende da mesa ou aviso, sempre à vista; `optF()` = rodapé. No Super Senha a descrição é o 4º argumento de `ssRow`. Ela vem **depois** da linha, nunca dentro (o nome da linha vira título do `numBox` e chave do `pdFlash`).
 - **Descrição**: uma ou duas frases curtas, com ponto, sobre a escolha marcada (muda junto com ela), sem repetir o nome. **Nome**: até quatro palavras, sem “(opcional)”.
 - **Um jeito só de escrever**: “sem limite” (nunca “sem tempo”, “∞”, “ilimitado”); tempo por `tmTx(s)` (45 s, 1:00); pontos por `ptTx(n)` (1 pt, 10 pts); “Fim da partida”, “Ver resultado”, “Próxima rodada”; “preparação” (nunca “configuração”); “Aguardando o anfitrião / a mesa”; “Telão” com maiúscula; aspas “ ”; botão “Adicionar”. Não citar jogo de caixa, tabuleiro ou “regra oficial”.
@@ -188,7 +203,7 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 - **Gestos das capas** (`gcBeat`): a do jogo em uso repete; as outras se mexem uma de cada vez. Para sozinho com a folha fechada e com movimento reduzido. Rabisco: o palpite é escrito, a folha vira e nasce o desenho; Super Senha: cartas de duas faces que viram (escolhas do dono). Arte em SVG animada fica numa camada própria (`will-change`), senão a capa inteira é repintada a cada quadro. Foto de tela tirada no meio da animação pode sair com pedaços faltando: espere ~50 ms antes de cada quadro.
 - **Tamanho pelo componente, não pela tela**: a capa é `container-type:size` e escolhe letra e arte por `@container`. Nada de degraus `@media (max-height:...)` para acertar um componente.
 - **Classes**: tudo começa com `gc-` (mais `gpick`, `gcard` e a cor `g-<jogo>`), sem tag solta.
-- `node tests/vitrine.js` (6 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS, ROLA (sem jogo, acima de 600 px de altura), ALTURA, ARTE (sai da capa), CORTA, SOBRE (arte por cima de texto ou botão), AGORA (o alto não diz o que acontece, ou repete a capa), PARADA (o jogo em uso não se mexe), TOQUE, VAZA e NOME.
+- `node tests/vitrine.js` (6 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS, ROLA (sem jogo, acima de 660 px de altura), ALTURA, ARTE (sai da capa), CORTA, SOBRE (arte por cima de texto ou botão), AGORA (o alto não diz o que acontece, ou repete a capa), PARADA (o jogo em uso não se mexe), TOQUE, VAZA e NOME.
 
 ## Relógio do tempo (`tp-`) e a janela dele (`tj-`)
 
@@ -329,7 +344,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - **v130**: as categorias da rodada usam o MESMO painel no sorteio e na escrita da Adedonha (`tvCatsHTML(colunas, classe)`; `r1` marca a primeira linha, sem traço em cima). Nome na faixa de jogadores que não cabe na largura diminui a letra na hora (`tvNameFit`, `--nfx`), nunca corta. Cabeçalho em pé com 11,4em (o subtítulo encostava no palco).
 - **Resultado do caderno no Rabisco (v131, escolha A "carimbo", `mockups/rabisco-resultado.html`)**: `.tvrs-sheet` = folha de papel com a lombada do caderno, palavra secreta | seta | palpite final (as duas no mesmo tamanho, `--wf`, palavra longa diminui e nunca quebra no meio), pontos embaixo; o carimbo (`.tvrs-stamp`, "Voltou certa!" / "Se perdeu!") bate a ~0,9 s, a folha afunda e solta anel, os pontos pulam a cada 0,16 s; sons em `tvRsSheetSnd`. A folha se mede pelo palco (`100cqh`), e o teste `tv-zonas` (JOGOS=rs) confere que ela não passa da faixa nem corta palavra (`RSRES=1` grava quadros da animação). Texto sempre "palavra secreta".
 - **Sala de espera sem pulos (v132)**: as faíscas e o deslize (FLIP) dos cartões de quem chega transbordavam a `.tvlb-row`, o `scrollWidth` crescia e o `tvFit` recentralizava a cena inteira (pulo de até 170 px em 4K com 11, intermitente). A linha é `data-box` (medida só pela caixa). `JDBG=1 node tests/tv-zonas.js` imprime cada salto com as medidas e o `transform` da cena.
-- **Tela do código (pareamento, v135)**: `.tvpair-art` mostra os 6 jogos numa linha (em pé, 3 + 3). Jogo novo: confira essa tela e a sala de espera (`.tvlb-games`).
+- **Tela do código (pareamento, v135)**: `.tvpair-art` mostra os 7 jogos numa linha (em pé, 4 + 3). Jogo novo: confira essa tela e a sala de espera (`.tvlb-games`).
 - **Chromecast (v141)**: app de receptor `3E7D6C14` no console do Google Cast, URL `https://realsalemthecat.github.io/lousa#telao`. O anfitrião carrega o SDK de envio ao abrir o pareamento (`castLoad`); o botão "Transmitir" (com o ícone de transmitir) só aparece se o SDK estiver disponível e manda `tvLink()` no canal `urn:x-cast:lousa` (`castStart`). No Chromecast (`CrKey` no navegador) `castRecv` carrega o SDK do receptor (sem ele o aparelho fecha o app) e entra na sala pelo link, como o `#telao-sala.chave.código`. Só funciona com o site publicado (https), não no `file://` dos testes.
 - **O Telão nunca conta antes do celular**: a TV não tem prazo próprio para mostrar resultado. No Segue o Fluxo, `G.jo` = 0 enquanto o anfitrião ainda está com o celular virado para a mesa (apresentação) e vira 1 em `finishExit`; até lá a TV fica nas respostas. Com "Anfitrião vira", a TV mostra cartas viradas (`NET.veil`) até o `unveil`. A contagem 3, 2, 1 da TV anda no ritmo da do celular (0,9 s) e a galeria só entra quando os celulares viram (`TV.galFrom`).
 - **"Cada um" no Segue o Fluxo**: o anfitrião mostra por último (`eachShow`). O toque dele em Mostrar recolhe as respostas (`collectAll(true)`) e abre a galeria na TV; quando ele fecha, `G.jo` = 1 e vem a conferência. Quem já mostrou usa a mesma marca do Pronto (`pe.ready`; voltar a escrever desfaz), e o botão do anfitrião conta sem ele. Faltando alguém, o primeiro toque avisa e o segundo mostra. "Conferir respostas", na aba Rodada, recolhe sem ninguém mostrar (`TV.galC`, 7 s de galeria).
@@ -338,9 +353,9 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 
 ## Laboratório (para ver animações sem jogar; refeito na v158)
 
-Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas dos seis jogos. `labRun('<cena>')` monta uma sala de mentira e mostra a cena; um botão pequeno (`#labBar`, `.lb-pill`, dá para arrastar) repete ou abre o painel com as outras cenas, a mesa (2 a 16) e as opções.
+Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas de todos os jogos. `labRun('<cena>')` monta uma sala de mentira e mostra a cena; um botão pequeno (`#labBar`, `.lb-pill`, dá para arrastar) repete ou abre o painel com as outras cenas, a mesa (2 a 16) e as opções.
 
-- **Cena nova**: uma linha em `LAB_SC`, o ramo dela na função do jogo (`adLab`, `flxLab`, `cxLab`, `rsLab`, `ssLab`, `imLab`) e o estado final em `END` de `tests/lab.js`. Modo novo ganha sua lista e sua função.
+- **Cena nova**: uma linha em `LAB_SC`, o ramo dela na função do jogo (`adLab`, `flxLab`, `cxLab`, `rsLab`, `ssLab`, `imLab`, `caLab`) e o estado final em `END` de `tests/lab.js`. Modo novo ganha sua lista e sua função.
 - **A cena tem que terminar e ficar parada no resultado.** É montada atrás da cortina (`labDown`/`labUp`: suba a cortina logo antes do que se quer ver) e os bots não jogam enquanto `labBusy`. Sem isso o laboratório e os bots votavam pela mesma pessoa, e voto igual repetido desmarca: a votação não fechava.
 - Depois da cena, nas votações, os bots esperam a pessoa e repetem o voto dela (`labLead`).
 - Comece com `labStart(modo)`: regras de fábrica, e `saveModeRules` não grava nada dessa partida. Espere sempre com o `W` recebido: tocar em outra cena interrompe a atual por ele.

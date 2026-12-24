@@ -478,3 +478,9 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
    Antes e depois com o app rodando: `mockups/telao-real/`.
 6. **Publicado na v204.** Sons gerais do Telão no nível dos sons dos jogos (`tvLoud`; medida em `node tests/tv-som.js`). Falta ouvir na TV de verdade.
 7. O redesenho geral do Telão deixou de ser prioridade depois da v201 (dono, dez/2026).
+
+## 19. Jogo novo: É a Sua Cara (dez/2026; pronto no branch, falta o dono ver e testar no celular)
+
+1. Votação secreta em quem da mesa é a cara da pergunta, foto do mais votado com título, placar de tempos em tempos e final em 3D. 336 perguntas, 12 temas e três níveis, mais o saco preto da turma, que fica guardado.
+2. Joga também com um celular só (lista de nomes) e apontando com o dedo, sem voto no celular.
+3. Só testado em simulação: falta a sala de verdade, o Chromecast e o som na TV.

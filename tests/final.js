@@ -10,7 +10,7 @@
 // PERDE (um engasgo da cena engole sons), DOBRA (a cena refeita no meio repete sons) e SALTO (pular solta os sons todos de uma vez).
 const { launch, phone, wait, URL } = require('./lib');
 const WHICH = process.argv[2] || 'all', N = +process.env.N || 6, SCH = process.env.SCH || 'dark', FOTOS = !!process.env.FOTOS, NIV = process.env.NIVEL;
-const FIM = {stop:'stopend', fluxo:'flend', con:'end', rabisco:'rsend', senha:'ssend', impostor:'imend'}, SOMA = {stop:'adsum', con:'sum', rabisco:'rssum', senha:'ssseal', impostor:'imseal'};
+const FIM = {stop:'stopend', fluxo:'flend', con:'end', rabisco:'rsend', senha:'ssend', impostor:'imend', cara:'caend'}, SOMA = {stop:'adsum', con:'sum', rabisco:'rssum', senha:'ssseal', impostor:'imseal'};
 const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k => !process.env.JOGO || process.env.JOGO.split(',').includes(k);
 (async () => {
   const b = await launch(), H = await phone(b, {scheme: SCH}), bad = [], no = (k, m) => { bad.push(k + ' ' + m); console.log('  ' + k, m); };
