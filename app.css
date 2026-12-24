@@ -4036,6 +4036,13 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-ia{font:800 18px/1.15 var(--uif);overflow-wrap:anywhere;color:var(--tx)}
 .adx-it.no .adx-ia{color:var(--tx3);text-decoration:line-through;text-decoration-color:#ff6b6b;text-decoration-thickness:2px}
 .adx-ip{flex:none;font:800 16px var(--uif);color:var(--g)}.adx-ip.z{font-size:13.5px;color:var(--tx3)}
+/* juntou com esta linha: o valor cheio vira o de cada um junto com a barra da carta */
+.adx-jf,.adx-jt{display:block}
+.adx-ip{position:relative}
+.adx-jf{position:absolute;right:0;top:0;opacity:0;animation:adxjf 3s ease-in backwards}
+.adx-jt{animation:adxjt 3.4s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes adxjf{0%,90%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes adxjt{0%,86%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
 /* botões */
 .adx-vbs{flex:1;display:flex;gap:10px}
 .adx-vb{--v:#3ddc84;position:relative;flex:1;height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--v) 72%,#fff),var(--v) 62%);color:#10130f;font:800 16.5px var(--uif);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.16),0 8px 18px -10px var(--v);transition:opacity .3s,filter .3s,box-shadow .2s}
@@ -4064,6 +4071,15 @@ body.flx-rf .board.ghost .layer{opacity:0 !important}
 .adx-bit{border-radius:2px}
 .adx-fly{position:absolute;display:grid;place-items:center;border-radius:18px;border:1.5px solid #57e389;background:var(--panel2);color:var(--tx);font:800 34px/1.1 'Bricolage Grotesque',var(--uif)}
 .adx-fly.no{border-color:#ff6b6b;color:var(--tx3)}
+/* juntou no resumo: a carta da divisão por cima da lista (adJoinShow) e os rostos que voam até ela */
+.adx-jl{position:fixed;z-index:61;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden}
+.adx-jd{position:absolute;inset:0;background:color-mix(in srgb,var(--panel) 86%,transparent)}
+.adx-jl.adx-jtv{z-index:92}
+.adx-jb{position:relative}
+.adx-js.vtc-corner .vtc-sb{font-size:clamp(22px,7.4vw,40px)}
+.adx-jp{width:min(100% - 28px,420px)}
+.adx-jv{position:absolute;left:0;top:0}
+.adx-jm{width:40px;height:40px;font-size:17px;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
 /* Telão: o verso da carta no tamanho do cartão ampliado */
 .tvst-pal .vtc-card{animation:none}
 .tvst-pal .vtc-card.live{animation:vthud .35s calc(.22s + var(--el,0s))}
