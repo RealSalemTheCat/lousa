@@ -5,7 +5,7 @@
 // Classe que não está aqui é do app (base ou componente usado por mais de um jogo).
 const l = s => s.trim().split(/\s+/);
 //  usa     componente de outro modo que ele aproveita de propósito: o Impostor abre o mesmo saco preto do Super Senha
-const SACO = /^ss-(bag|tvbag|tvbn|tvnl|tvprog|addf|berr|dots|knot|mine|mouth|mw|prog|rope|tuft|slip|sac|old|kbo)/;
+const SACO = /^ss-(bag|tvbag|tvbn|tvnl|tvprog|tvpg|tvpn|addf|berr|dots|knot|mine|mouth|mw|prog|rope|tuft|slip|sac|old|kbo)/;
 const DONOS = {
   senha: { nome: 'Super Senha', pref: ['ss-'], pronto: true, antigas: [] },
   vitrine: { nome: 'Vitrine', pref: ['gc-'], antigas: [] },
