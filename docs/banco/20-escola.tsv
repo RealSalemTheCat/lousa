@@ -1,9 +1,9 @@
 # --- fácil ---
 aula	1	d
-prova	1	d
+prova	2	d
 nota	1	d
 lição	1	d
-estudo	1	d
+estudo	2	d
 livro didático	1	d
 livro de história	1	a
 livro de matemática	1	a
@@ -24,7 +24,7 @@ zero na prova	1	a
 ponto de interrogação	1	d
 ponto de exclamação	1	d
 ponto final	1	d
-vírgula	1	d
+vírgula	2	d
 letra	1	d
 letra feia	1	a
 letra bonita	1	a
@@ -32,80 +32,80 @@ letra maiúscula	1	d
 letra minúscula	1	d
 letra cursiva	1	d
 palavra	1	d
-frase	1	d
+frase	2	d
 texto	1	d
-título	1	d
-página	1	d
+título	2	d
+página	2	d
 número	1	d
 número par	1	a
 número ímpar	1	a
 conta de cabeça	1	a
 conta de vezes	1	a
 conta de mais	1	a
-tabuada	1	d
-soma	1	d
-dobro	1	d
-metade	1	d
+tabuada	2	d
+soma	2	d
+dobro	2	d
+metade	2	d
 quadrado	1	d
 círculo	1	d
-retângulo	1	d
+retângulo	2	d
 estrela de cinco pontas	1	a
 linha reta	1	a
 cor	1	d
 cor clara	1	a
 cor escura	1	a
 cor favorita	1	a
-azul-claro	1	d
-azul-marinho	1	d
+azul-claro	2	d
+azul-marinho	2	d
 verde-limão	1	a
-verde-escuro	1	a
-amarelo-ouro	1	a
+verde-escuro	2	a
+amarelo-ouro	2	a
 cor-de-rosa	1	d
 água fervendo	1	a
 ar	1	d
 água suja	1	a
-metal	1	d
-madeira	1	d
-plástico	1	d
-óleo	1	d
-gasolina	1	d
+metal	2	d
+madeira	2	d
+plástico	2	d
+óleo	2	d
+gasolina	2	d
 sabão	1	d
 feira de ciências	1	a
 experiência de ciências	1	a
-eletricidade	1	d
+eletricidade	2	d
 choque elétrico	1	d
-energia	1	d
+energia	2	d
 luz	1	d
 cheiro	1	d
-gosto	1	d
-temperatura	1	d
-peso	1	d
-tamanho	1	d
-altura	1	d
-velocidade	1	d
-distância	1	d
+gosto	2	d
+temperatura	2	d
+peso	2	d
+tamanho	2	d
+altura	2	d
+velocidade	2	d
+distância	2	d
 hora certa	1	a
-minuto	1	d
-segundo	1	d
+minuto	2	d
+segundo	2	d
 semana	1	d
 mês	1	d
 ano	1	d
 manhã	1	d
-tarde	1	d
-madrugada	1	d
-ontem	1	d
+tarde	2	d
+madrugada	2	d
+ontem	2	d
 amanhã	1	d
 segunda-feira	1	d
 sexta-feira	1	d
-janeiro	1	d
-dezembro	1	d
+janeiro	2	d
+dezembro	2	d
 # --- normal ---
-ciência	2	d
+ciência	1	d
 matemática	2	d
 física	2	d
 química	2	d
 biologia	2	d
-história	2	d
+história	1	d
 geografia	2	d
 filosofia	2	d
 psicologia	2	d
@@ -119,20 +119,20 @@ poema	2	d
 rima	2	d
 conto	2	d
 romance	2	d
-parábola	2	d
+parábola	3	d
 biografia	2	d
-autobiografia	2	d
-dicionário	2	d
+autobiografia	3	d
+dicionário	1	d
 enciclopédia	2	d
 manuscrito	2	d
 resumo	2	d
 rascunho	2	d
 parágrafo	2	d
-prefácio	2	d
+prefácio	3	d
 índice	2	d
 sumário	2	d
-legenda de mapa	2	a
-citação	2	d
+legenda de mapa	3	a
+citação	3	d
 tradução	2	d
 idioma	2	d
 sotaque	2	d
@@ -141,29 +141,29 @@ vogal	2	d
 consoante	2	d
 sílaba	2	d
 acento	2	d
-acento agudo	2	d
-til	2	d
+acento agudo	3	d
+til	3	d
 cedilha	2	d
 hífen	2	d
 aspas	2	d
-parênteses	2	a
+parênteses	3	a
 ponto e vírgula	2	d
-reticências	2	a
+reticências	3	a
 sinônimo	2	d
-antônimo	2	d
+antônimo	3	d
 verbo	2	d
-substantivo	2	d
+substantivo	3	d
 adjetivo	2	d
 plural	2	d
-diminutivo	2	d
+diminutivo	3	d
 palavrão	2	d
-trocadilho	2	d
-metáfora	2	d
-ironia do destino	2	a
+trocadilho	3	d
+metáfora	3	d
+ironia do destino	3	a
 ditado	2	d
 chamada oral	2	a
 prova surpresa	2	a
-prova final	2	d
+prova final	1	d
 prova oral	2	a
 prova de recuperação	2	a
 cola na prova	2	a
@@ -171,11 +171,11 @@ prova do vestibular	2	a
 vestibular	2	d
 matrícula	2	d
 mensalidade	2	a
-bolsa de estudos	2	a
+bolsa de estudos	3	a
 formulário	2	d
 diploma	2	d
-mestrado	2	d
-doutorado	2	d
+mestrado	3	d
+doutorado	3	d
 ensino médio	2	d
 ensino fundamental	2	a
 educação infantil	2	d
@@ -183,7 +183,7 @@ educação física	2	d
 educação sexual	2	a
 curso de inglês	2	a
 curso online	2	a
-curso técnico	2	a
+curso técnico	3	a
 laboratório de química	2	a
 calculadora científica	2	a
 tabela periódica	2	d
@@ -194,19 +194,19 @@ esqueleto de laboratório	2	a
 molécula	2	d
 célula	2	d
 oxigênio	2	d
-hidrogênio	2	d
+hidrogênio	3	d
 carbono	2	d
-gás carbônico	2	d
-hélio	2	d
-cloro	2	d
+gás carbônico	3	d
+hélio	3	d
+cloro	3	d
 ferro	2	d
 cobre	2	d
 alumínio	2	d
 chumbo	2	d
-mercúrio	2	d
+mercúrio	3	d
 zinco	2	d
-cálcio	2	d
-proteína	2	d
+cálcio	3	d
+proteína	3	d
 vitamina c	2	d
 vírus	2	d
 vacinação	2	d
@@ -214,33 +214,33 @@ evolução	2	d
 força da gravidade	2	a
 pressão	2	d
 volume	2	d
-densidade	2	d
+densidade	3	d
 ângulo	2	d
 ângulo reto	2	d
-perímetro	2	d
+perímetro	3	d
 área	2	d
 diâmetro	2	d
 cubo	2	d
-esfera	2	d
+esfera	3	d
 cone	2	d
-pentágono	2	d
+pentágono	3	d
 hexágono	2	d
 losango	2	d
 espiral	2	d
 fração	2	d
 porcentagem	2	d
-equação	2	d
-equação de segundo grau	2	a
+equação	3	d
+equação de segundo grau	3	a
 raiz quadrada	2	d
 regra de três	2	a
-número primo	2	d
+número primo	3	d
 número romano	2	d
-número negativo	2	a
+número negativo	3	a
 tabuada do sete	2	a
 gráfico	2	d
-estatística	2	d
+estatística	3	d
 média	2	d
-probabilidade	2	d
+probabilidade	3	d
 lógica	2	d
 problema de matemática	2	a
 resposta certa	2	a
@@ -264,35 +264,35 @@ segunda guerra mundial	2	d
 guerra fria	2	d
 império romano	2	d
 egito antigo	2	a
-grécia antiga	2	a
-revolução industrial	2	d
+grécia antiga	3	a
+revolução industrial	3	d
 descobrimento do brasil	2	a
-abolição da escravatura	2	a
-proclamação da república	2	a
-golpe militar	2	a
+abolição da escravatura	3	a
+proclamação da república	3	a
+golpe militar	3	a
 homem na lua	2	a
-corrida espacial	2	a
+corrida espacial	3	a
 viagem no tempo	2	a
 máquina do tempo	2	d
 viagem espacial	2	d
 raio laser	2	a
-raio-x	2	d
-onda sonora	2	a
+raio-x	1	d
+onda sonora	3	a
 reflexo	2	d
-cor primária	2	d
+cor primária	3	d
 vermelho-sangue	2	d
-preto e branco	2	d
-tom pastel	2	a
+preto e branco	1	d
+tom pastel	3	a
 invenção	2	d
 descoberta	2	d
 experimento	2	d
 teoria	2	d
 pesquisa	2	d
 teste de qi	2	a
-trabalho de conclusão de curso	2	a
+trabalho de conclusão de curso	3	a
 excursão da escola	2	a
 reunião de pais	2	a
-conselho de classe	2	a
+conselho de classe	3	a
 armário da escola	2	a
 mochila pesada	2	a
 # --- difícil ---

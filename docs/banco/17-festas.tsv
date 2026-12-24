@@ -8,16 +8,16 @@ balão de festa	1	a
 chapéu de festa	1	a
 língua de sogra	1	a
 confete	1	a
-serpentina	1	a
+serpentina	2	a
 docinho	1	a
 lembrancinha	1	a
 convite	1	a
 casamento	1	a
-noivado	1	a
+noivado	2	a
 chá de bebê	1	a
 chá de panela	1	a
 chá revelação	1	a
-batizado	1	a
+batizado	2	a
 formatura	1	a
 baile de formatura	1	a
 festa de quinze anos	1	a
@@ -45,13 +45,13 @@ festa do pijama	1	a
 churrasco de domingo	1	a
 almoço de domingo	1	a
 festa da firma	1	a
-confraternização	1	a
+confraternização	2	a
 happy hour	1	a
 festa infantil	1	a
 pula-pula	1	a
 animador de festa	1	a
 pescaria	1	a
-quermesse	1	a
+quermesse	2	a
 correio elegante	1	a
 casamento caipira	1	a
 despedida de solteiro	1	a
@@ -65,37 +65,37 @@ véu e grinalda	1	a
 sim no altar	1	a
 beijo dos noivos	1	a
 chuva de arroz	1	a
-inauguração	1	a
+inauguração	2	a
 open bar	1	a
 piquenique	1	a
 acampamento de férias	1	a
-excursão	1	a
+excursão	2	a
 viagem de formatura	1	a
 colação de grau	1	a
 chá da tarde	1	a
 baile funk	1	a
 # --- normal ---
 bodas	2	a
-bodas de diamante	2	a
-chá de lingerie	2	a
+bodas de diamante	3	a
+chá de lingerie	3	a
 chá de fraldas	2	a
 open house	2	a
 recepção de casamento	2	a
 cerimônia	2	a
 celebrante	2	a
-debutante	2	a
+debutante	3	a
 baile de gala	2	a
-jantar de gala	2	a
-coquetel de lançamento	2	a
-noite de autógrafos	2	a
+jantar de gala	3	a
+coquetel de lançamento	3	a
+noite de autógrafos	3	a
 serenata de aniversário	2	a
 festa do peão	2	a
 rodeio	2	a
-procissão	2	a
-romaria	2	a
-malhação de judas	2	a
+procissão	3	a
+romaria	3	a
+malhação de judas	3	a
 queima de fogos	2	a
-micareta	2	a
+micareta	3	a
 camarote	2	a
 pré-carnaval	2	a
 quarta-feira de cinzas	2	a
@@ -103,7 +103,7 @@ ressaca de carnaval	2	a
 feriado prolongado	2	a
 emenda de feriado	2	a
 dia de folga	2	a
-férias	2	a
+férias	1	a
 férias de julho	2	a
 recesso	2	a
 troca de presentes	2	a
@@ -128,17 +128,17 @@ valsa dos noivos	2	a
 chuva de pétalas	2	a
 tapete vermelho	2	a
 lista de presentes	2	a
-cartão de felicitações	2	a
+cartão de felicitações	3	a
 discurso do padrinho	2	a
-penetra	2	a
+penetra	3	a
 after	2	a
 saideira	2	a
 vaquinha	2	a
 bolão	2	a
-brunch	2	a
-luau	2	a
+brunch	3	a
+luau	3	a
 rave	2	a
-matinê	2	a
+matinê	3	a
 boca do palhaço	2	a
 # --- difícil ---
 bota-fora	3	a
@@ -179,8 +179,8 @@ argola na garrafa	3	a
 # --- fácil (ampliação de dez/2026) ---
 festa	1	d
 baile	1	d
-velório	1	d
-enterro	1	d
+velório	2	d
+enterro	2	d
 sábado à noite	1	a
 domingo de sol	1	a
 fim de semana	1	d
@@ -215,47 +215,47 @@ roupa branca no réveillon	1	a
 comemoração	2	d
 homenagem	2	d
 brinde	2	d
-gala	2	d
+gala	3	d
 missa	2	d
-missa de sétimo dia	2	a
+missa de sétimo dia	3	a
 noite de núpcias	2	d
 despedida de solteira	2	d
 chá de cozinha	2	a
 festa de formatura	2	a
-baile de debutante	2	a
+baile de debutante	3	a
 baile da terceira idade	2	a
-festa do divino	2	a
+festa do divino	3	a
 festa da uva	2	a
-festa da colheita	2	a
-festa de arromba	2	a
+festa da colheita	3	a
+festa de arromba	3	a
 festa junina da escola	2	a
 pescaria de festa junina	2	a
 casamento na praia	2	a
 casamento gay	2	d
 casamento às pressas	2	a
-convite de casamento	2	a
+convite de casamento	1	a
 lista de convidados	2	a
 lembrancinha de casamento	2	a
 entrada da noiva	2	a
 dança dos noivos	2	a
 corte da gravata	2	a
 daminha de honra	2	a
-valsa de debutante	2	a
+valsa de debutante	3	a
 discurso de formatura	2	a
 chapéu de formatura	2	a
-retrospectiva em fotos	2	a
+retrospectiva em fotos	3	a
 dia do amigo	2	a
 desfile de sete de setembro	2	a
-dia de reis	2	a
-dia de todos os santos	2	d
-domingo de ramos	2	d
+dia de reis	3	a
+dia de todos os santos	3	d
+domingo de ramos	3	d
 domingo de páscoa	2	d
-sábado de aleluia	2	d
-terça-feira gorda	2	d
-segunda de carnaval	2	a
+sábado de aleluia	3	d
+terça-feira gorda	3	d
+segunda de carnaval	3	a
 rei momo	2	a
-passista	2	a
-comissão de frente	2	a
+passista	3	a
+comissão de frente	3	a
 noite das bruxas	2	a
 doces ou travessuras	2	a
 doce de cosme e damião	2	a

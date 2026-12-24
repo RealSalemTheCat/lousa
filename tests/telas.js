@@ -233,6 +233,10 @@ const ROTEIRO = {
     await toca('ctl'); await step(500); const p = await ev(`!!modeEl.querySelector('[data-im="h-pts"]')`); if (p){ await toca('h-pts'); await step(600); await take('impostor-corrigir', { only: 'cel' }); }
     const v = S.H.viewportSize(); await S.H.setViewportSize({ width: v.height, height: v.width }); for (const k of ['imcard', 'imclue', 'imvote', 'imlast']){ await lab(k, 3000); await take(`impostor-${k}-deitado`, { only: 'cel' }); } await S.H.setViewportSize(v); await step(900);
     await lab('imend', 10000); await long('impostor-fim'); await resumo(S, 'impostor');
+    // escolha das palavras: janela das categorias e saco preto
+    await ev(`(startMode('impostor'), Object.assign(G.cfg, {src:['app', 'bag'], bagN:2}), gPush(), 1)`); await step(900); await ev(`(modeEl.querySelector('[data-mix="cats"]').click(), 1)`); await step(900); await take('impostor-categorias', { only: 'cel' }); await ev(`(mixCatClose(true), 1)`);
+    await ev(`(act({t:'start'}), 1)`); await step(1500); await take('impostor-saco'); await ev(`(G.pl.forEach((id, i) => gameAct(id, {t:'ssBagAdd', w: ['Rapadura', 'Pipa no poste', 'Vaga-lume', 'Rede na varanda', 'Bolo de fubá'][i]})), gPush(), 1)`); await step(2500); await take('impostor-saco-meio');
+    await ev(`(act({t:'ssBagClose'}), 1)`); await step(2400); await take('impostor-saco-fecha');
   },
 };
 /* as descrições das opções (od-), abertas e fechadas de novo */

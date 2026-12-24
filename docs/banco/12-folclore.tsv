@@ -13,7 +13,7 @@ rei	1	a
 rainha	1	a
 castelo encantado	1	a
 cavaleiro	1	a
-espada mágica	1	a
+espada mágica	2	a
 pirata	1	a
 tesouro	1	a
 mapa do tesouro	1	a
@@ -23,36 +23,36 @@ lâmpada mágica	1	a
 tapete voador	1	a
 varinha mágica	1	a
 chapéu de mago	1	a
-mago	1	a
+mago	2	a
 feiticeiro	1	a
-feitiço	1	a
-poção mágica	1	a
-caldeirão de bruxa	1	a
+feitiço	2	a
+poção mágica	2	a
+caldeirão de bruxa	2	a
 vassoura de bruxa	1	a
 bola de cristal	1	a
 abóbora de halloween	1	a
-caveira	1	a
+caveira	2	a
 monstro	1	a
 monstro do lago	1	a
 bicho-papão	1	a
-homem do saco	1	a
+homem do saco	2	a
 fada do dente	1	a
 coelho da páscoa	1	a
 anjo	1	a
 rena do papai noel	1	a
-elfo	1	a
-ogro	1	a
-troll	1	a
+elfo	2	a
+ogro	2	a
+troll	2	a
 anão	1	a
 ovo de dragão	1	a
 alienígena	1	a
 pé-grande	1	a
-abominável homem das neves	1	a
+abominável homem das neves	2	a
 casa assombrada	1	a
-assombração	1	a
-alma penada	1	a
+assombração	2	a
+alma penada	2	a
 lobo mau	1	a
-sapo príncipe	1	a
+sapo príncipe	2	a
 sapatinho de cristal	1	a
 bruxa malvada	1	a
 espelho mágico	1	a
@@ -60,71 +60,71 @@ maçã envenenada	1	a
 fada madrinha	1	a
 festa junina	1	a
 fogueira de são joão	1	a
-balão junino	1	a
-bumba meu boi	1	a
-boi-bumbá	1	a
-cachimbo do saci	1	a
+balão junino	2	a
+bumba meu boi	2	a
+boi-bumbá	2	a
+cachimbo do saci	2	a
 cientista maluco	1	a
-trevo de quatro folhas	1	a
+trevo de quatro folhas	2	a
 gato preto	1	a
-lenda	1	a
+lenda	2	a
 conto de fadas	1	a
 era uma vez	1	a	e
-felizes para sempre	1	a	e
-floresta encantada	1	a
+felizes para sempre	2	a	e
+floresta encantada	2	a
 pote de ouro	1	a
-gnomo de jardim	1	a
+gnomo de jardim	2	a
 pó mágico	1	a
-galinha dos ovos de ouro	1	a
+galinha dos ovos de ouro	2	a
 pé de feijão gigante	1	a
 casa de doces	1	a
-chupa-cabra	1	a
+chupa-cabra	2	a
 lobisomem	1	a
 gigante	1	a
-duende	1	a
+duende	2	a
 múmia	1	a
 zumbi	1	a
 papai noel	1	a
-gnomo	1	a
+gnomo	2	a
 diabinho	1	a
 maldição	1	a
 # --- normal ---
-pau de fita	2	a
-mamulengo	2	a
+pau de fita	3	a
+mamulengo	3	a
 curupira	2	a
 mula sem cabeça	2	a
 boto cor-de-rosa	2	a
 iara	2	a
-cobra grande	2	a
-boiuna	2	a
-mapinguari	2	a
-matinta perera	2	a
-corpo-seco	2	a
-pisadeira	2	a
-papa-figo	2	a
-cabra-cabriola	2	a
-comadre fulozinha	2	a
-mão de cabelo	2	a
-porca dos sete leitões	2	a
+cobra grande	3	a
+boiuna	3	a
+mapinguari	3	a
+matinta perera	3	a
+corpo-seco	3	a
+pisadeira	3	a
+papa-figo	3	a
+cabra-cabriola	3	a
+comadre fulozinha	3	a
+mão de cabelo	3	a
+porca dos sete leitões	3	a
 ciclope	2	a
 pégaso	2	a
 grifo	2	a
 hidra	2	a
 quimera	2	a
 esfinge	2	a
-sátiro	2	a
-fauno	2	a
-ninfa	2	a
-tritão	2	a
+sátiro	3	a
+fauno	3	a
+ninfa	3	a
+tritão	3	a
 kraken	2	a
-leviatã	2	a
-basilisco	2	a
+leviatã	3	a
+basilisco	3	a
 golem	2	a
-gárgula	2	a
-cérbero	2	a
+gárgula	3	a
+cérbero	3	a
 canto da sereia	2	a
-druida	2	a
-xamã	2	a
+druida	3	a
+xamã	3	a
 pajé	2	a
 oráculo	2	a
 profecia	2	a
@@ -136,20 +136,20 @@ figa	2	a
 olho grego	2	a
 pé de coelho	2	a
 espelho quebrado	2	a
-sexta-feira treze	2	a
+sexta-feira treze	1	a
 simpatia	2	a
 mau-olhado	2	a
-benzedeira	2	a
+benzedeira	3	a
 reza	2	a
-patuá	2	a
+patuá	3	a
 mito	2	a
 fábula	2	a
 cordel	2	a
-literatura de cordel	2	a
+literatura de cordel	3	a
 repente	2	a
-causo	2	a
+causo	3	a
 folclore	2	a
-parlenda	2	a
+parlenda	3	a
 trava-língua	2	a
 quadrinha	2	a
 boitatá	2	a
@@ -193,16 +193,16 @@ exorcismo	3	a
 # --- fácil (ampliação de dez/2026) ---
 deus	1	d
 diabo	1	d
-demônio	1	d
-alma	1	d
+demônio	2	d
+alma	2	d
 princesa encantada	1	a
 príncipe encantado	1	a
 castelo assombrado	1	a
 bola de fogo	1	a
-varinha de condão	1	a
+varinha de condão	2	a
 tapete mágico	1	a
 três porquinhos	1	a
-cavalo alado	1	a
+cavalo alado	2	a
 dragão que cospe fogo	1	a
 bicho debaixo da cama	1	a
 monstro do armário	1	a
@@ -219,58 +219,58 @@ titã	2	d
 deusa	2	d
 arcanjo	2	d
 encanto	2	d
-presságio	2	d
+presságio	3	d
 superstição	2	d
 reencarnação	2	d
 ressurreição	2	d
-sétimo filho	2	a
-caça às bruxas	2	d
+sétimo filho	3	a
+caça às bruxas	3	d
 bola de cristal da cigana	2	a
 boneco de vodu	2	a
 magia negra	2	d
 livro de feitiços	2	a
-sangue de dragão	2	a
+sangue de dragão	3	a
 matador de dragões	2	a
-espada na pedra	2	a
+espada na pedra	3	a
 anel mágico	2	a
 reino encantado	2	a
 cidade perdida	2	a
-cidade submersa	2	a
+cidade submersa	3	a
 tesouro perdido	2	a
-navio amaldiçoado	2	a
+navio amaldiçoado	3	a
 monstro marinho	2	a
 homem invisível	2	a
 velho do saco	2	a
 loira do banheiro	2	a
-saci no redemoinho	2	a
+saci no redemoinho	3	a
 lenda urbana	2	d
 noite de lua cheia	2	a
 dente de vampiro	2	a
 caixão de vampiro	2	a
 conde vampiro	2	a
-zumbi faminto	2	a
+zumbi faminto	1	a
 apocalipse zumbi	2	a
 múmia do egito	2	a
 maldição da múmia	2	a
-livro dos mortos	2	a
-juízo final	2	a
+livro dos mortos	3	a
+juízo final	3	a
 fim do mundo	2	d
-jardim do éden	2	d
+jardim do éden	3	d
 arca de noé	2	a
 sete pecados capitais	2	d
 dez mandamentos	2	d
-cálice sagrado	2	a
+cálice sagrado	3	a
 terra do nunca	2	a
-conto da carochinha	2	a
-fogo-fátuo	2	d
+conto da carochinha	3	a
+fogo-fátuo	3	d
 chuva de sapos	2	a
-figa de madeira	2	a
-sal grosso no canto	2	a
-banho de sal grosso	2	a
+figa de madeira	3	a
+sal grosso no canto	3	a
+banho de sal grosso	3	a
 passar embaixo da escada	2	a
 chinelo virado	2	a
-orelha quente	2	a
-vassoura atrás da porta	2	a
+orelha quente	3	a
+vassoura atrás da porta	3	a
 leitura da mão	2	a
 leitura de cartas	2	a
 mapa astral	2	a
@@ -283,10 +283,10 @@ deus do mar	2	a
 deusa do amor	2	a
 deus grego	2	a
 cavalo de troia	2	a
-calcanhar de aquiles	2	a	e
-caixa de pandora	2	a	e
-fio de ariadne	2	a
-toque de midas	2	a	e
+calcanhar de aquiles	3	a	e
+caixa de pandora	3	a	e
+fio de ariadne	3	a
+toque de midas	3	a	e
 # --- difícil (ampliação de dez/2026) ---
 hipogrifo	3	a
 górgona	3	d

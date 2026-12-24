@@ -13,15 +13,15 @@ pijama	1	a
 cueca	1	a
 camiseta	1	a
 blusa	1	a
-regata	1	a
+regata	2	a
 shorts	1	a
 bermuda	1	a
 saia	1	a
 macacão	1	a
-jardineira	1	a
+jardineira	2	a
 casaco	1	a
 moletom	1	a
-agasalho	1	a
+agasalho	2	a
 blusa de frio	1	a
 suéter	1	a
 capa de chuva	1	a
@@ -48,62 +48,62 @@ chapéu de caubói	1	a
 gorro	1	a
 touca	1	a
 óculos de sol	1	a
-óculos de natação	1	a
-pulseira de relógio	1	a
+óculos de natação	2	a
+pulseira de relógio	2	a
 relógio de pulso	1	a
 laço de cabelo	1	a
-elástico de cabelo	1	a
-tiara de orelhinha	1	a
-cordão	1	a
-corrente	1	a
+elástico de cabelo	2	a
+tiara de orelhinha	2	a
+cordão	2	a
+corrente	2	a
 botão	1	a
 zíper	1	a
 bolso	1	a
 capuz	1	a
-cadarço	1	a
+cadarço	2	a
 salto alto	1	a
 chinelo de dedo	1	a
 sandália de praia	1	a
 roupa de banho	1	a
 roupa de festa	1	a
-roupa de mergulho	1	a
-colete salva-vidas	1	a
+roupa de mergulho	2	a
+colete salva-vidas	2	a
 avental de cozinha	1	a
 babador	1	a
-fralda	1	a
-touca de natação	1	a
+fralda	2	a
+touca de natação	2	a
 luva de lã	1	a
 cachecol de lã	1	a
 camisa de time	1	a
-camisa polo	1	a
+camisa polo	2	a
 camisa xadrez	1	a
 calça jeans	1	a
 jaqueta jeans	1	a
 jaqueta de couro	1	a
-terno	1	a
+terno	2	a
 vestido de noiva	1	a
-véu	1	a
+véu	2	a
 buquê	1	a
 gravata-borboleta	1	a
-cartola	1	a
-faixa de cabelo	1	a
-joelheira	1	a
-cotoveleira	1	a
+cartola	2	a
+faixa de cabelo	2	a
+joelheira	2	a
+cotoveleira	2	a
 mochila de rodinha	1	a
 pochete	1	a
-maleta	1	a
+maleta	2	a
 mala	1	a
 sacola de compras	1	a
 guarda-chuva de bolso	1	a
 legging	1	a
-minissaia	1	a
-quimono	1	a
-poncho	1	a
+minissaia	2	a
+quimono	2	a
+poncho	2	a
 chapéu de sol	1	a
-tapa-olho	1	a
-lente de contato	1	a
+tapa-olho	2	a
+lente de contato	2	a
 aparelho nos dentes	1	a
-colar de pérolas	1	a
+colar de pérolas	2	a
 pérola	1	a
 aliança	1	a
 peruca	1	a
@@ -124,12 +124,12 @@ lenço	1	a
 gravata	1	a
 jaqueta	1	a
 # --- normal ---
-galocha	2	a
+galocha	3	a
 viseira	2	a
 presilha	2	a
 fivela	2	a
 pingente	2	a
-broche	2	a
+broche	3	a
 gola	2	a
 sola	2	a
 tamanco	2	a
@@ -139,56 +139,56 @@ smoking	2	a
 chapéu-coco	2	a
 boina	2	a
 bandana	2	a
-munhequeira	2	a
-cachecol	2	a
+munhequeira	3	a
+cachecol	1	a
 blazer	2	a
 cardigã	2	a
 parca	2	a
 corta-vento	2	a
-jaqueta bomber	2	a
+jaqueta bomber	3	a
 camisa social	2	a
 bata	2	a
 túnica	2	a
-collant	2	a
+collant	3	a
 calça de moletom	2	a
-calça cargo	2	a
-calça pantalona	2	a
-saia plissada	2	a
-saia rodada	2	a
-vestido longo	2	a
+calça cargo	3	a
+calça pantalona	3	a
+saia plissada	3	a
+saia rodada	3	a
+vestido longo	1	a
 tubinho	2	a
-macaquinho	2	a
-chambre	2	a
+macaquinho	3	a
+chambre	3	a
 robe	2	a
 sári	2	a
-xale	2	a
-estola	2	a
-pashmina	2	a
+xale	3	a
+estola	3	a
+pashmina	3	a
 echarpe	2	a
 prendedor de gravata	2	a
 cinta	2	a
-espartilho	2	a
-anágua	2	a
+espartilho	3	a
+anágua	3	a
 cueca samba-canção	2	a
-cueca boxer	2	a
-meia soquete	2	a
-meia três-quartos	2	a
-mocassim	2	a
+cueca boxer	3	a
+meia soquete	3	a
+meia três-quartos	3	a
+mocassim	3	a
 sapato social	2	a
-scarpin	2	a
+scarpin	3	a
 sandália rasteira	2	a
 rasteirinha	2	a
 bota de cano longo	2	a
 bota de chuva	2	a
 botina	2	a
-alpargata	2	a
+alpargata	3	a
 sapatênis	2	a
 tênis de cano alto	2	a
 palmilha	2	a
-salto agulha	2	a
-bolsa tiracolo	2	a
+salto agulha	3	a
+bolsa tiracolo	3	a
 bolsa de mão	2	a
-porta-moedas	2	a
+porta-moedas	3	a
 necessaire	2	a
 chapéu panamá	2	a
 chapéu de pescador	2	a
@@ -196,32 +196,32 @@ quepe	2	a
 boné de aba reta	2	a
 touca ninja	2	a
 máscara de dormir	2	a
-monóculo	2	a
+monóculo	3	a
 piercing	2	a
-argola	2	a
-brinco de pressão	2	a
+argola	3	a
+brinco de pressão	3	a
 gargantilha	2	a
 anel de noivado	2	a
 tornozeleira	2	a
 bracelete	2	a
 medalhão	2	a
 coroa de flores	2	a
-grinalda	2	a
+grinalda	3	a
 arranjo de cabelo	2	a
-aplique	2	a
+aplique	3	a
 trança postiça	2	a
 cílio postiço	2	a
 unha postiça	2	a
-lantejoula	2	a
-paetê	2	a
+lantejoula	3	a
+paetê	3	a
 miçanga	2	a
 renda	2	a
 bordado	2	a
 estampa	2	a
 listra	2	a
-poá	2	a
+poá	3	a
 oncinha	2	a
-suspensório	2	a
+suspensório	3	a
 coturno	2	a
 sobretudo	2	a
 colete	2	a
@@ -284,8 +284,8 @@ cartucheira	3	a
 # --- fácil (ampliação de dez/2026) ---
 roupa	1	d
 calça rasgada	1	a
-roupa de baixo	1	d
-roupa íntima	1	d
+roupa de baixo	2	d
+roupa íntima	2	d
 roupa suja	1	d
 roupa de academia	1	a
 roupa de frio	1	a
@@ -305,11 +305,11 @@ botão de camisa	1	d
 bolso furado	1	a
 zíper aberto	1	a
 óculos escuros	1	d
-óculos de grau	1	a
+óculos de grau	2	a
 boné para trás	1	a
-brinco de argola	1	a
-anel de brilhante	1	a
-corrente de ouro	1	a
+brinco de argola	2	a
+anel de brilhante	2	a
+corrente de ouro	2	a
 fantasia de princesa	1	a
 fantasia de super-herói	1	a
 pijama de bichinho	1	a
@@ -318,15 +318,15 @@ paletó	2	d
 manto	2	d
 lingerie	2	d
 seda	2	d
-linho	2	d
+linho	3	d
 veludo	2	d
-cetim	2	d
-caxemira	2	d
-camurça	2	d
+cetim	3	d
+caxemira	3	d
+camurça	3	d
 couro	2	d
-poliéster	2	d
+poliéster	3	d
 farda	2	d
-forro	2	d
+forro	3	d
 traje	2	d
 disfarce	2	d
 boutique	2	d
@@ -336,15 +336,15 @@ costura	2	d
 alça	2	d
 laço de fita	2	d
 gravata-borboleta torta	2	a
-camisa florida	2	a
+camisa florida	1	a
 calça social	2	a
 calça boca de sino	2	d
 calça legging	2	a
 calção de banho	2	d
-short de lycra	2	a
+short de lycra	3	a
 biquíni de lacinho	2	a
 saída de praia	2	a
-saia lápis	2	a
+saia lápis	3	a
 casaco de pele	2	d
 casaco de lã	2	a
 luva de couro	2	a
@@ -353,58 +353,58 @@ cachecol de tricô	2	a
 meia arrastão	2	a
 cinta-liga	2	a
 sutiã sem alça	2	a
-sutiã de bojo	2	a
+sutiã de bojo	3	a
 camisola de seda	2	a
 roupão de banho	2	a
-roupa de astronauta	2	a
+roupa de astronauta	1	a
 roupa social	2	a
-traje de gala	2	a
+traje de gala	3	a
 traje de banho	2	d
-vestido tubinho	2	a
+vestido tubinho	3	a
 vestido estampado	2	a
 macacão jeans	2	a
 tênis de luzinha	2	a
-sapato de bico fino	2	a
+sapato de bico fino	3	a
 sapatilha de balé	2	a
 bota de borracha	2	a
 bota de cano alto	2	a
-salto plataforma	2	a
+salto plataforma	3	a
 sola do sapato	2	a
 chapéu de cowboy	2	a
 chapéu de festa junina	2	a
 tiara de princesa	2	a
 prendedor de cabelo	2	a
-piranha de cabelo	2	a
+piranha de cabelo	3	a
 lenço de cabeça	2	a
 lenço de bolso	2	a
 colar havaiano	2	a
-colar de miçanga	2	a
+colar de miçanga	3	a
 pulseira de amizade	2	a
 pulseira de festa	2	a
 piercing no nariz	2	a
-alargador de orelha	2	a
+alargador de orelha	3	a
 carteira de couro	2	a
 bolsa de grife	2	a
 mala de rodinha	2	a
 estampa de oncinha	2	a
-estampa floral	2	a
+estampa floral	3	a
 estampa xadrez	2	a
 tecido listrado	2	a
 manga comprida	2	a
 manga curta	2	a
 gola alta	2	a
-gola v	2	a
-decote nas costas	2	a
+gola v	3	a
+decote nas costas	3	a
 barra da calça	2	a
 roupa de época	2	a
-uniforme escolar	2	a
+uniforme escolar	1	a
 uniforme de futebol	2	a
-etiqueta coçando	2	a
-remendo na calça	2	a
+etiqueta coçando	3	a
+remendo na calça	3	a
 provador de loja	2	a
 guarda-roupa cheio	2	a
 máscara de carnaval	2	a
-nariz de palhaço	2	a
+nariz de palhaço	1	a
 # --- difícil (ampliação de dez/2026) ---
 indumentária	3	a
 alta-costura	3	d

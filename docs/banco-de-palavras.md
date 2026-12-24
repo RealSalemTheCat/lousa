@@ -56,7 +56,8 @@ A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js
   - 2 = todo adulto conhece, mas é menos frequente;
   - 3 = é conhecida, mas é rara ou difícil de explicar ("ornitorrinco", "astrolábio").
 - **Sem duplicatas**: mesma grafia, sem diferença de maiúscula nem entre hífen e espaço. **O acento conta**: "camelo" e "camelô", "maçã" e "maca" são palavras diferentes e ficam as duas. Uma palavra pertence a uma categoria só, a que for mais óbvia.
-- **Equilíbrio**: cada categoria com pelo menos ~150 palavras, cerca de 40% fáceis, 40% normais e 20% difíceis.
+- **Dificuldade** (revista senha a senha em dez/2026, depois de a mesa reclamar de difíceis marcadas como normais): **fácil** = uma criança de 8 anos conhece e descreve; **normal** = qualquer adulto conhece e usa no dia a dia; **difícil** = pouco habitual, de um assunto só (bicho, planta ou ferramenta que nem todos conhecem, termo técnico, regional ou antigo) ou abstrata demais para dar dica. Na dúvida entre normal e difícil, difícil.
+- **Equilíbrio**: cada categoria com pelo menos ~150 palavras e nenhuma dificuldade com menos de 12% dela.
 
 ## Tipo (simples, composta, expressão)
 
@@ -84,7 +85,7 @@ python3 docs/banco/montar.py --tipos    lista as compostas e as expressões
 python3 docs/banco/montar.py --amostra  10 palavras de cada dificuldade por categoria
 ```
 
-Ele recusa escrever o `palavras.js` se houver erro de formato ou palavra em duas categorias, e avisa categoria com menos de 150 palavras ou longe de 40/40/20. Categoria nova: crie o `.tsv` com o próximo número e acrescente o id e o nome em `CATS`/`NOMES` no script, além de `SS_CATS`/`SS_CSHORT` em `app.js`.
+Ele recusa escrever o `palavras.js` se houver erro de formato ou palavra em duas categorias, e avisa categoria com menos de 150 palavras ou dificuldade com menos de 12%. Categoria nova: crie o `.tsv` com o próximo número e acrescente o id e o nome em `CATS`/`NOMES` no script, além de `SS_CATS`/`SS_CSHORT` em `app.js`.
 
 ## Como testar
 
