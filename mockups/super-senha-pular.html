@@ -55,15 +55,17 @@ button:focus-visible{outline:3px solid var(--sk);outline-offset:2px}
 .pl-c.pl-bag .pl-a{background:radial-gradient(110% 80% at 70% 10%,rgba(150,120,255,.16),transparent 60%),radial-gradient(120% 90% at 30% 20%,#25232b,#0d0c10);color:#f6f2ff;box-shadow:0 14px 26px -16px rgba(0,0,0,.75),inset 0 0 0 1.5px #3b3646}
 .pl-bag .pl-n{background:linear-gradient(90deg,#1a1820,#2b2735 50%,#1a1820);color:#d9d4ff}
 .pl-bag .pl-q{color:#a79fc6}
+.pl-sh{position:absolute;inset:3%;border-radius:22px;background:#1c0d00;filter:blur(20px);opacity:0;pointer-events:none}
+.pl-lt{position:absolute;inset:0;border-radius:22px;background:#2a1500;opacity:0;pointer-events:none}
 .pl-dk{position:absolute;inset:0;border-radius:22px;background:#000;opacity:0;pointer-events:none}
 .pl-ft{color:var(--tx2);font-size:15px;margin-top:26px;max-width:70ch}
 </style>
 </head>
 <body>
 <header class="pl-w pl-h"><h1>Pular carta, no modo pilha</h1>
-<p>O giro voltou, suave, e a carta pulada vai para o fundo. As próximas ficam viradas para baixo, então a surpresa continua: a terceira carta daqui é do saco preto. Toque na cena para pular.</p></header>
+<p>A carta pulada sai virando de costas e encaixa como a última da pilha. A próxima levanta, gira no ar e pousa. A terceira carta daqui é do saco preto. Toque na cena para pular.</p></header>
 <div class="pl-bar"><div class="pl-w pl-bi">
-  <div class="pl-seg" id="opt" role="group" aria-label="Opção"><button data-v="n">Nova</button><button data-v="a">Sem giro</button><button data-v="h">Hoje</button></div>
+  <div class="pl-seg" id="opt" role="group" aria-label="Opção"><button data-v="n">Nova</button><button data-v="h">Hoje</button></div>
   <div class="pl-seg" id="scn" role="group" aria-label="Tela"><button data-v="testa">Na testa</button><button data-v="pe">Em pé</button><button data-v="tv">Telão</button></div>
   <div class="pl-seg" id="spd" role="group" aria-label="Velocidade"><button data-v="1">Normal</button><button data-v=".25">Lenta</button></div>
   <button class="pl-all" id="all">Pular</button><button class="pl-all pl-ok" id="ok">Acertar</button></div></div>
@@ -73,8 +75,7 @@ button:focus-visible{outline:3px solid var(--sk);outline-offset:2px}
 'use strict';
 const W = [['tamanduá','Animais','#6fcf97'],['caixinha de música','Objetos','#f0b14a'],['aquele show','Saco preto',''],['violão','Música','#a99bff'],['festa junina','Festas','#ff8fb1'],['cachoeira','Natureza','#63c7e8'],['pão de queijo','Comidas','#ff9b6a'],['jacaré','Animais','#6fcf97'],['pé de mesa','Objetos','#f0b14a'],['goleiro','Esportes','#8fb8ff']];
 const OPT = [
-  ['n','Giro suave para o fundo','A carta sai para o lado virando de costas, passa por trás e some na pilha. A próxima só se revela quando ela saiu da frente.'],
-  ['a','Sem giro','A versão anterior, com as cartas já viradas para cima. A pilha também voltou ao cartão liso.'],
+  ['n','Giro suave para o fundo','A carta sai para o lado virando de costas, passa por trás e encaixa como a última da pilha. A próxima levanta da pilha, gira no ar e pousa já virada.'],
   ['h','Como é hoje','Sai virando de costas, dá a volta e assenta no fundo.']];
 const SC = {testa:{w:839,h:412,p:[14,46,811,358]}, pe:{w:412,h:640,p:[14,96,384,380]}, tv:{w:1280,h:720,p:[40,126,880,566]}};
 const N = 60, S = f => Array.from({length:N+1}, (_,i) => f(i/N)), lp = (a,b,t) => a + (b-a)*t, cl = t => Math.max(0,Math.min(1,t));
@@ -91,8 +92,7 @@ const O0 = {x:0,y:0,r:0,s:1,k:0}, HID = NEW(9,1);
 /* mid = quando a pulada passa para trás; top(t) = a pulada; rest(t,d,q) = quem vai do lugar d+1 para o d */
 const go = (t,d,a,q) => mix(NEW(d+1,q), NEW(d,q), land((t-(a||.2)-d*.045)/.72));
 const MOV = {
-  a:{dur:660, mid:.5, top:t => add(mix(O0,HID,sm((t-.42)/.5)), {x:-105*bell(t), y:4*wave(t)*bell(t), r:-5*bell(t), s:.025*bell(t*1.7)}), rest:(t,d,q) => add(go(t,d,.2,q), {x:1.4*bell((t-.05)/.8)})},
-  n:{dur:900, mid:.5, turn:[.24,.6], ry:t => -180*sm((t-.03)/.62), top:t => add(mix(O0,HID,sm((t-.44)/.5)), {x:-108*bell(t**.94), y:-5*bell(t), r:-5*bell(t)}), rest:(t,d,q) => add(go(t,d,.16,q), d ? {} : {s:.03*bell((t-.24)/.6)})},
+  n:{dur:880, mid:.5, turn:[.15,.6], ry:t => -180*sm((t-.03)/.62), top:(t,q) => add(mix(O0,NEW(3,q),sm((t-.3)/.5)), {x:-108*bell(t**.94), y:-4*bell(t), r:-5*bell(t)}), rest:(t,d,q) => add(go(t,d,.16,q), {x:.35*(d+1)*bell((t-.7)/.3)})},
   h:{dur:900, mid:.5, old:1, turn:[.51,.59], ry:t => -180*cl((cub(t)-.1)/.3), top:t0 => { const t = cub(t0), u = 1-t, P = [[0,0,0,1],[-150,-4,-15,.99],[-128,-26,-7,.93],[0,-5.6,1.5,.91]], z = i => u*u*u*P[0][i]+3*u*u*t*P[1][i]+3*u*t*t*P[2][i]+t*t*t*P[3][i]; return {x:z(0), y:z(1), r:z(2), s:z(3), k:.14*t}; }, rest:(t,d) => mix(OLD(d+1), OLD(d), land((t-.13-d*.06)/.6))}};
 function cub(t){ return t < .5 ? 4*t**3 : 1 - (-2*t+2)**3/2; }
 /* acerto: sobe um nada e voa para o placar */
@@ -103,16 +103,28 @@ let scn = 'testa', spd = 1, opt = 'n'; const ST = [];
    No fim nada é trocado, cancelado nem mostrado de repente; a pulada só é tirada da página quando está toda coberta. */
 class Pile {
   constructor(el, k){ this.el = el; this.k = k; this.m = MOV[k]; this.L = this.m.old ? OLD : NEW; this.n = 0; this.cards = []; this.out = []; if (!this.m.old) el.classList.add('pl-nv'); for (let d = 0; d < 5; d++){ const c = this.mk(); this.cards.push(c); this.set(c, d); } }
-  mk(){ const w = W[this.n++ % W.length], c = document.createElement('div'); c.className = 'pl-c' + (w[2] ? '' : ' pl-bag'); c._q = JIT[this.n % JIT.length]; c.innerHTML = `<div class="pl-ci"><div class="pl-b">${Q}</div><div class="pl-a" style="--cc:${w[2]}"><div class="pl-n">${w[1]}</div><div class="pl-p" style="--fs:${w[0].length > 12 ? 19 : 25}cqh">${w[0]}</div><div class="pl-q">${w[2] ? 'Fácil' : 'Da mesa'}</div></div></div><div class="pl-dk"></div>`; this.el.prepend(c); return c; }
-  set(c, d){ const p = this.L(d, c._q), up = !this.m.turn || d === 0; c.style.transform = tr(p); c.style.zIndex = 50 - d; c.style.opacity = this.m.old && d > 2 ? 0 : 1; c.children[1].style.opacity = p.k; c.querySelector('.pl-a').style.opacity = up ? 1 : 0; c.querySelector('.pl-b').style.opacity = up ? 0 : 1; }
-  run(c, f, o){ const v = S(f); c.animate(v.map(p => ({transform:tr(p)})), o); c.children[1].animate(v.map(p => ({opacity:p.k})), o); }
-  turn(c, f, o, front){ const v = S(f), cut = v.findIndex(x => Math.abs(x) >= 90), R = a => ({transform:`perspective(${this.m.old ? 900 : 2200}px) rotateY(${a.toFixed(2)}deg)`}), K = [];
+  mk(){ const c = document.createElement('div'); c._q = JIT[this.n % JIT.length]; this.txt(c); this.el.prepend(c); return c; }
+  txt(c){ const w = W[this.n++ % W.length]; c.className = 'pl-c' + (w[2] ? '' : ' pl-bag'); c.innerHTML = `<div class="pl-sh"></div><div class="pl-ci"><div class="pl-b">${Q}</div><div class="pl-a" style="--cc:${w[2]}"><div class="pl-n">${w[1]}</div><div class="pl-p" style="--fs:${w[0].length > 12 ? 19 : 25}cqh">${w[0]}</div><div class="pl-q">${w[2] ? 'Fácil' : 'Da mesa'}</div></div><div class="pl-lt"></div></div><div class="pl-dk"></div>`; }
+  set(c, d){ const p = this.L(d, c._q), up = !this.m.turn || d === 0; c.style.transform = tr(p); c.style.zIndex = 50 - d; c.style.opacity = this.m.old && d > 2 ? 0 : 1; c.querySelector('.pl-dk').style.opacity = p.k; c.querySelector('.pl-a').style.opacity = up ? 1 : 0; c.querySelector('.pl-b').style.opacity = up ? 0 : 1; }
+  run(c, f, o){ const v = S(f); c.animate(v.map(p => ({transform:tr(p)})), o); c.querySelector('.pl-dk').animate(v.map(p => ({opacity:p.k})), o); }
+  turn(c, f, o, front){ const v = S(f), W = c.offsetWidth, cut = v.findIndex(x => Math.abs(x) >= 90), R = a => ({transform:this.m.old ? `perspective(900px) rotateY(${a.toFixed(2)}deg)` : `perspective(${5*W}px) translateZ(${(W*.52*Math.abs(Math.sin(a*Math.PI/180))).toFixed(1)}px) rotateY(${a.toFixed(2)}deg)`}), K = [];
     v.forEach((x,i) => { const q = Math.abs(x) < 90 ? x : x < 0 ? x + 180 : x - 180; if (i === cut) K.push({offset:(i-.02)/N, ...R(x < 0 ? -90 : 90)}, {offset:(i-.01)/N, ...R(x < 0 ? 90 : -90)}); K.push({offset:i/N, ...R(q)}); });
-    c.firstElementChild.animate(K, o); const s = (cut-.015)/N, A = c.querySelector('.pl-a'), B = c.querySelector('.pl-b');
+    c.querySelector('.pl-ci').animate(K, o); if (!this.m.old) this.lift(c, v, o, front); const s = (cut-.015)/N, A = c.querySelector('.pl-a'), B = c.querySelector('.pl-b');
     for (const [e,x,y] of front ? [[A,1,0],[B,0,1]] : [[A,0,1],[B,1,0]]) e.animate([{offset:0,opacity:x},{offset:s,opacity:x},{offset:s,opacity:y},{offset:1,opacity:y}], o); }
+  /* a carta levanta o bastante para girar sem atravessar a de baixo (a borda de trás só encosta na pilha);
+     embaixo dela a sombra se afasta e estreita, e a face escurece um pouco quando está de lado */
+  lift(c, v, o, front){ const up = v.map(x => Math.abs(Math.sin(x*Math.PI/180))), w = v.map(x => Math.abs(Math.cos(x*Math.PI/180)));
+    if (!front) c.querySelector('.pl-sh').animate(up.map((u,i) => ({opacity:(.44*Math.min(1,u*1.6)).toFixed(3), transform:`translate(${(5*u).toFixed(2)}%,${(9*u).toFixed(2)}%) scale(${(.3+.7*w[i]).toFixed(3)},1)`})), o);
+    c.querySelector('.pl-lt').animate(up.map(u => ({opacity:(.2*u*u).toFixed(3)})), o); }
+  /* pulo: a própria carta vira a última da pilha e fica lá. Como já está de costas, a senha dela é trocada depois, sem ninguém ver */
+  back(top, D, o){ const m = this.m, h = this.cards.pop(), z = 47; this.cards.push(top, h); this.cards.forEach((c,d) => this.set(c, d)); for (let d = 0; d < 3; d++) this.run(this.cards[d], t => m.rest(t,d,this.cards[d]._q), o);
+    this.run(top, t => m.top(t, top._q), o); this.turn(top, m.ry, o, true); top.style.zIndex = 60; const w = top.animate([], {duration:D*m.mid}); w.onfinish = () => { top.style.zIndex = z; }; this.flip(D, o, m.turn);
+    this.late = () => { this.late = null; this.txt(top); this.set(top, 3); }; const l = this.late; top.getAnimations()[0].onfinish = () => { if (this.late === l) l(); }; }
+  flip(D, o, w){ this.turn(this.cards[0], t => -180*sm(t**.86), {...o, duration:w[1]*D, delay:w[0]*D}, false); }
   /* toque rápido: a anterior termina na hora e a nova começa */
-  fin(){ this.out.forEach(c => c.remove()); this.out = []; this.el.getAnimations({subtree:true}).forEach(a => a.cancel()); }
-  skip(hit){ this.fin(); const m = this.m, D = m.dur/spd, o = {duration:D, fill:'backwards', easing:'linear'}, end = {...o, fill:'both'}, top = this.cards.shift(); this.out.push(top); this.cards.push(this.mk());
+  fin(){ this.out.forEach(c => c.remove()); this.out = []; this.el.getAnimations({subtree:true}).forEach(a => a.cancel()); if (this.late){ const c = this.cards[3]; this.late(); c.style.zIndex = 47; } }
+  skip(hit){ this.fin(); const m = this.m, D = m.dur/spd, o = {duration:D, fill:'backwards', easing:'linear'}, end = {...o, fill:'both'}, top = this.cards.shift(); if (!hit && !m.old) return this.back(top, D, o); this.out.push(top); this.cards.push(this.mk());
+    if (!m.old){ const a = this.cards[2], b = this.cards[3]; if (a._q*b._q > 0) b._q *= -1; }
     this.cards.forEach((c,d) => { this.set(c, d); this.run(c, t => m.rest(t,d,c._q), o); });
     if (m.old) this.cards[2].animate([{opacity:0},{opacity:0}], o);
     if (hit){ top.style.zIndex = 60; this.run(top, HIT, {...end, duration:560/spd}); top.animate([{opacity:1},{opacity:1,offset:.75},{opacity:0}], {...end, duration:560/spd}); }
