@@ -104,3 +104,8 @@ v205 tv:base-*               sétima capa na tela do código e na sala de espera
 v205 tv:impostor-im*          TV em pé: as duas fileiras da plateia seguem a mesma regra de nomes (1 px)
 v208 *cara-*                   pimenta: botão, seção na preparação, cartas em brasa e carta 18+; perguntas e temas novos mudam a cor e o ícone das cenas
 v206 cel:base-sala-modos*    com um Telão na sala aparece "Vitrine no Telão" ao lado de "Escolha um jogo"
+v207 impostor-regras*         linha “Como dar a dica” na preparação
+v207 cel:impostor-im*         cenas novas do laboratório: dica escrita, todos escrevem, leitura e histórico
+v207 tv:impostor-im*          as mesmas cenas; na TV em pé, as duas fileiras decidem juntas se mostram nomes
+v207 tv:impostor-espera*      a regra “Como dar a dica” entre as regras da partida
+v207 tv:cara-ca*              TV em pé: as duas fileiras com o mesmo espaço entre as pessoas

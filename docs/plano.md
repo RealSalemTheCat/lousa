@@ -443,7 +443,8 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
 6. **Feito (v197), falta conferir no aparelho.** As mesmas escolhas de palavra do Super Senha, com saco preto (seção 8, item 17).
 7. **Feito (v200), falta conferir no aparelho.** Tempo para a dica (opção, sem limite de fábrica), botões do rodapé iguais aos do app e, na última chance, o motivo de outra pessoa marcar quando o anfitrião é impostor.
 8. **Feito (v200), falta conferir no aparelho.** Troca de carta "Do baralho", no celular e no Telão, e olho fechado sem fresta e sem cílios, com piscada mais macia (escolhas do dono, `mockups/impostor-olhos-carta.html`).
-9. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+9. **Publicado na v207.** Dica escrita (junto com a falada, um por vez, ou todos escrevendo ao mesmo tempo) e histórico das dicas: em área própria no Telão (a nova grande, as antigas ficando para trás; na decisão e na votação, um quadro só, com cada rosto ao lado das próprias dicas) e numa aba no rodapé do celular. Escrever é obrigatório ou não, conforme o ajuste “Pode só falar”. De fábrica continua só falada.
+10. Depois: dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
 ## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)
 
