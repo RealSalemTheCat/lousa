@@ -2559,7 +2559,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 199')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 200')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2982,7 +2982,7 @@ const TPC = (() => {
       Object.assign(this, {h: host, rad, fixed, z, lite, q: q || 1, old: true, key: '', k: '', b: [], pt: [], rp: [], hue: AM.map(x => x.slice()), end: -1, fj: 9, s1: 0, idle: 0});
       this.c = document.createElement('canvas'); this.c.className = 'tp-rim' + (fixed ? ' tp-fx' : ''); host.append(this.c); this.g = this.c.getContext('2d'); rims.add(this); if (sized && !fixed) sized.observe(host);
     }
-    off(){ rims.delete(this); if (sized && !this.fixed) sized.unobserve(this.h); this.c.remove(); }
+    off(){ rims.delete(this); if (sized && !this.fixed) sized.unobserve(this.h); const c = this.c; if (this.k !== 'baile' || calm || document.hidden) c.remove(); else c.animate([{opacity: getComputedStyle(c).opacity}, {opacity:0}], {duration:320, easing:'ease-out', fill:'forwards'}).onfinish = () => c.remove(); }
     /* o caminho em pontos, a partir do meio do alto; o tamanho só é medido quando muda (medir a cada quadro travava o teclado do iPhone) */
     fit(){
       if (!this.old || (this.W && Fin.on && !Fin.done)) return !!this.W; this.old = false; // o teclado fechando não estica o contorno: a cobertura parte dele
@@ -3473,7 +3473,7 @@ function timerDone(){
   clearInterval(TM.iv); TM.run = false; if (!NET.role) roomAwake(false);
   // o FIM só cobre a tela quando ela vai mudar. Na Adedonha quem cobre é o STOP!; no "só avisar" ninguém é interrompido
   if (TV.on && !G) TV.revAt = timerEnds() === 'reveal' ? Date.now() + 2400 : 0;
-  const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || m === 'impostor' || (m !== 'stop' && te !== 'warn'));
+  const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || (m === 'impostor' && G.phase !== 'clue') || (m !== 'stop' && m !== 'impostor' && te !== 'warn'));
   if (!S.g.mute && ac()){ try{ const R = NET.role === 'guest' ? (NET.rules || {}) : S.g; endSound(R.tEndSnd || 'estilo', big); }catch(_){} }
   if (navigator.vibrate) try{ navigator.vibrate([140, 80, 140]); }catch(_){}
   setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; TPC.clear(); render(); } }, 2600);
@@ -14550,8 +14550,8 @@ function gameClick(t){
    - G.at é a hora (do anfitrião) em que a fase começou e G.til a hora em que ela acaba sozinha. As telas são contas de G.at
      (ImStage), então celular e Telão andam juntos e quem chega no meio vai direto para o ponto certo.
    - Um palco só (class ImStage) desenha tudo, no celular e no Telão: as pessoas são os mesmos elementos do começo ao fim. */
-const IM_DEF = {rounds:5, imps:0, maxr:0, dec:'table', vtime:60, last:'voice', ltime:20, cat:true, know:false, swap:true, src:['app'], diff:[1, 2], tipo:['s', 'c'], cats:[], wd:[45, 55, 0], wt:[80, 20, 0], cw:{}, norep:true, bagN:2, bagOld:0};
-const IM_ST = {rounds:[1, 1, 20, 'rodadas'], imps:[1, 0, 5, ''], maxr:[1, 0, 6, ''], vtime:[15, 0, 300, 's'], ltime:[5, 10, 90, 's'], bagN:[1, 1, 10, ''], bagOld:[1, 0, 50, '']};   // [passo, mínimo, máximo, unidade]
+const IM_DEF = {rounds:5, imps:0, maxr:0, dec:'table', ctime:0, vtime:60, last:'voice', ltime:20, cat:true, know:false, swap:true, src:['app'], diff:[1, 2], tipo:['s', 'c'], cats:[], wd:[45, 55, 0], wt:[80, 20, 0], cw:{}, norep:true, bagN:2, bagOld:0};
+const IM_ST = {rounds:[1, 1, 20, 'rodadas'], imps:[1, 0, 5, ''], maxr:[1, 0, 6, ''], ctime:[5, 0, 120, 's'], vtime:[15, 0, 300, 's'], ltime:[5, 10, 90, 's'], bagN:[1, 1, 10, ''], bagOld:[1, 0, 50, '']};   // [passo, mínimo, máximo, unidade]
 const IM_SEG = {imdec:['dec', ['table', 'fixed']], imlast:['last', ['voice', 'type', 'no']]};
 const IM_LIVE = /^(intro|card|clue|decide|vote|reveal|last|score)$/;
 const imOn = () => !!(G && G.mode === 'impostor'), imStaged = () => imOn() && IM_LIVE.test(G.phase);
@@ -14562,7 +14562,7 @@ const imNeed = () => { const n = imHere().length; return (n >> 1) + 1; };
 const imHere = () => (G.pl || []).filter(gOnline);
 const imNames = l => { const n = l.map(gName), z = n.pop(); return n.length ? n.join(', ') + ' e ' + z : z || ''; };
 const imCats = c => SS_CATS.map((x, i) => [x[0], x[1], i]).filter(x => x[0] !== 'expressoes' || (c || G.cfg).tipo.includes('e'));   // a categoria de expressões só existe com o tipo ligado
-let IMD = null, IMR = null; const IMH = {k:'', t:0, tup:0, gone:0, jd:0};
+let IMD = null, IMR = null; const IMH = {k:'', t:0, tup:0, gone:0, jd:0, ct:0, ck:''};
 function imKeep(){ if (NET.role === 'host' && IMD) try{ localStorage.setItem('lousa.imd', JSON.stringify(IMD)); }catch(_){} }
 function imLoad(){ if (IMD && G && IMD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.imd') || 'null'); if (d && G && d.gid === G.gid) IMD = d; }catch(_){} }
 /* o papel de cada um: w = palavra (vazia para o impostor), i = é impostor, m = os outros impostores (se a regra deixa saber) */
@@ -14597,7 +14597,7 @@ function imWord(on, n){
   const now = IMD && IMD.gid === G.gid && IMD.out || [], F = L.filter(x => !now.includes(normT(x.w))), x = mixOne('impostor', c, F.length ? F : L, mixUsed(c.norep ? S.g.imUsed || [] : []));
   if (G.gid !== MV.labG){ const k = normT(x.w); S.g.imUsed = (S.g.imUsed || []).filter(w => w !== k).concat(k).slice(-12000); save(); } return {x, imps};
 }
-function imGo(ph, o){ Object.assign(G, {phase: ph, at: Date.now(), til: 0}, o); gPush(); }
+function imGo(ph, o){ if (G.phase === 'clue' && ph !== 'vote') imClueOff(); Object.assign(G, {phase: ph, at: Date.now(), til: 0}, o); gPush(); }
 /* sw: 1 = troca pedida, 2 = o impostor saiu da sala */
 function imDeal(sw){
   imSit(imLate());
@@ -14682,8 +14682,17 @@ function imArm(){
   if (NET.role !== 'host' || !imOn()){ hostClear(IMH.t); IMH.t = 0; IMH.k = ''; return; }
   const k = [G.gid, G.phase, G.round, G.spin, G.step, G.ci, G.ri, G.til].join('|'); if (k === IMH.k) return; IMH.k = k; hostClear(IMH.t); IMH.t = 0;
   if (G.til) IMH.t = hostLater(() => { IMH.t = 0; IMH.k = ''; imNext(); }, Math.max(40, G.til - Date.now()));
-  imCheck();   // fase ou vez nova pode começar com alguém já fora da sala, ou com alguém de volta esperando para entrar
+  imClueT(); imCheck();   // fase ou vez nova pode começar com alguém já fora da sala, ou com alguém de volta esperando para entrar
 }
+/* tempo para a dica (cfg.ctime): cada vez tem o seu, e ele só começa quando a pessoa já está em cena (imClueA).
+   Até lá o relógio da vez anterior continua valendo por baixo, apagado: por isso o fim dele é ignorado (IMH.ck) */
+const imClueA = () => G.ci ? 650 : G.step > 1 ? IM_WH + 650 : 1350;
+function imClueT(){
+  if (G.phase !== 'clue' || !G.cfg.ctime || G.ci >= G.order.length) return; const k = [G.gid, G.spin, G.step, G.ci, G.at].join('|'); if (k === IMH.ck) return;
+  const back = !IMH.ck && (TM.run || TM.paused); IMH.ck = k; hostClear(IMH.ct); IMH.on = back ? k : ''; if (back) return; if (TM.run && tmLeft() < 900) stopTimer();   // recarregou a página no meio da vez: o relógio voltou com a sessão
+  IMH.ct = hostLater(() => { if (imOn() && G.phase === 'clue' && IMH.ck === k){ IMH.on = k; startTimer(G.cfg.ctime * 1000); } }, Math.max(0, G.at + imClueA() - Date.now()));
+}
+function imClueOff(){ hostClear(IMH.ct); IMH.ck = IMH.on = ''; if (TM.run || TM.paused) stopTimer(); }
 function imNext(){
   if (NET.role !== 'host' || !imOn()) return; const p = G.phase; imLoad(); if (!IMD && p !== 'intro' && p !== 'score' && p !== 'end'){ imDeal(1); return; }
   if (p === 'intro') imDeal();
@@ -14695,11 +14704,11 @@ function imNext(){
   else if (p === 'last' && !G.rp) imMark(imSame(G.gs, IMD.w));
 }
 function imAfterClues(){ if (G.step >= imMr()) imVote(0); else if (G.cfg.dec === 'fixed') imGo('clue', {step: G.step + 1, ci:0}); else imGo('decide', {dec:{}, dw:null, dby:0}); }
-function imVote(ri, tie){ IMD.votes = {}; imKeep(); if (G.cfg.vtime) startTimer(G.cfg.vtime * 1000); imGo('vote', {ri, tie: tie || [], voted:[], rv:null, tup:0}); }
+function imVote(ri, tie){ IMD.votes = {}; imKeep(); if (G.phase === 'clue') imClueOff(); if (G.cfg.vtime) startTimer(G.cfg.vtime * 1000); imGo('vote', {ri, tie: tie || [], voted:[], rv:null, tup:0}); }
 function imLast(){ if (G.cfg.ltime) startTimer(G.cfg.ltime * 1000); imGo('last', {rp:'', gs:'', tup:0, vat:0, jd: imJudge()}); }
 /* o tempo acabou (em todos os aparelhos; só o anfitrião muda a fase, com o FIM já cobrindo a tela) */
 function imTimeUp(){
-  if (NET.role !== 'host' || !imOn()) return; const k = G.phase + G.spin + G.ri, cov = TPC.on(); if (G.phase !== 'vote' && G.phase !== 'last') return;
+  if (NET.role !== 'host' || !imOn()) return; const k = G.phase + G.spin + G.ri, cov = TPC.on(); if (G.phase === 'clue'){ const c = IMH.on; if (c) hostLater(() => { if (imOn() && G.phase === 'clue' && c === IMH.ck && !G.til) imClue(1); }, 750); return; } if (G.phase !== 'vote' && G.phase !== 'last') return;
   hostLater(() => { if (!imOn() || k !== G.phase + G.spin + G.ri) return;
     if (G.phase === 'vote') imTally(cov ? 1000 : 200); else if (!G.rp){ if (G.cfg.last === 'type' && !G.gs) imMark(false, cov ? 1300 : 400); else { G.tup = 1; gPush(); } } }, cov ? 650 : 900);
 }
@@ -14724,7 +14733,7 @@ function imCheck(){
 }
 function imClue(d){
   let i = G.ci + d; while (d > 0 && i < G.order.length && !gOnline(G.order[i])) i++; if (i < 0) i = 0;
-  if (i >= G.order.length){ G.til = Date.now() + 750; G.ci = G.order.length; G.at = Date.now(); gPush(); } else { G.ci = i; G.til = 0; G.at = Date.now(); gPush(); }
+  if (i >= G.order.length){ imClueOff(); G.til = Date.now() + 750; G.ci = G.order.length; G.at = Date.now(); gPush(); } else { G.ci = i; G.til = 0; G.at = Date.now(); gPush(); }
 }
 
 /* ---------- ações (só o anfitrião executa) ---------- */
@@ -14814,12 +14823,15 @@ const imSnd = (k, i) => { if (S.g.mute || document.hidden || !ac()) return; try{
 /* ---------- desenhos: a máscara, os olhos e as duas caras do final ---------- */
 const IM_MK = 'M6 31C6 17 27 14 50 23C73 14 94 17 94 31C94 52 77 58 64 51C58 47.5 54 45 50 45C46 45 42 47.5 36 51C23 58 6 52 6 31Z';
 const imMask = big => `<path d="M9 28L-7 ${big ? 15 : 18}L-2 31L-10 41L10 37Z" fill="#b01c6c"/><path d="M91 28L107 ${big ? 15 : 18}L102 31L110 41L90 37Z" fill="#d12a83"/><path d="${IM_MK}" fill="#7c1150"/><path d="M50 45C46 45 42 47.5 36 51C23 58 6 52 6 31C6 40 20 45 34 41C42 39 46 38 50 38C54 38 58 39 66 41C80 45 94 40 94 31C94 52 77 58 64 51C58 47.5 54 45 50 45Z" fill="#590936"/><path d="${IM_MK}" fill="none" stroke="#ffc46b" stroke-width="2.6"/><path d="M12 28C15 20 31 18.5 47 25" fill="none" stroke="#ff8ac8" stroke-width="2.6" stroke-linecap="round" opacity=".8"/><circle cx="50" cy="29" r="3.2" fill="#ffe3a3"/>`;
-const imLid = (a, b, y, h, c) => { const d = `M${a - 13} ${y - 24}H${a + 13}V${y + h}Q${a} ${y + h + 6.5} ${a - 13} ${y + h}ZM${b - 13} ${y - 24}H${b + 13}V${y + h}Q${b} ${y + h + 6.5} ${b - 13} ${y + h}Z`;
-  return `<g class="im-ld">${c ? `<path d="${d}" fill="${c}"/>` : `<path class="im-lc" d="${d}"/><path d="${d}" fill="rgba(0,0,0,.22)"/>`}<path d="M${a - 13} ${y + h}Q${a} ${y + h + 6.5} ${a + 13} ${y + h}M${b - 13} ${y + h}Q${b} ${y + h + 6.5} ${b + 13} ${y + h}" fill="none" stroke="#1b0a16" stroke-width="2.4"/></g>`; };
-const imEyes = () => `<g class="im-e"><g clip-path="url(#imc1)"><path d="M18 22H82V46H18Z" fill="#fff"/><g class="im-pu"><circle cx="31" cy="34.5" r="5.2" fill="#1b0a16"/><circle cx="69" cy="34.5" r="5.2" fill="#1b0a16"/><circle cx="32.8" cy="32.6" r="1.6" fill="#fff"/><circle cx="70.8" cy="32.6" r="1.6" fill="#fff"/></g>${imLid(31, 69, 34, 2.6, '#a3286f')}</g></g>`;
+/* pálpebras: desce com o traço dentro do buraco (im-ld); fechada de vez, a im-lf (um fio maior que o buraco) cobre tudo e o traço im-lx vai de borda a borda. Sem as duas sobra uma fresta branca embaixo */
+const imLid = (a, b, y, rx, ry, c) => { const e = y + ry * .3, q = y + ry * 1.33, w = rx * .954 + .3, two = f => f(a) + f(b), F = d => c ? `<path d="${d}" fill="${c}"/>` : `<path class="im-lc" d="${d}"/>`, S = d => F(d) + `<path class="im-lo" d="${d}"/>`, L = x => `M${x - w} ${e}Q${x} ${q} ${x + w} ${e}`;
+  return [`<g class="im-ld">${S(two(x => `M${x - 13} ${y - 26}H${x + 13}V${e}H${x + w}Q${x} ${q} ${x - w} ${e}H${x - 13}Z`))}<path d="${two(L)}" fill="none" stroke="#1b0a16" stroke-width="2.4"/></g>`,
+    `<g class="im-lf">${S(two(x => `M${x - rx - .4} ${y}A${rx + .4} ${ry + .4} 0 1 1 ${x + rx + .4} ${y}A${rx + .4} ${ry + .4} 0 1 1 ${x - rx - .4} ${y}Z`))}</g><path class="im-lx" d="${two(L)}" fill="none" stroke="#1b0a16" stroke-width="2.4" stroke-linecap="round"/>`]; };
+const imEyes = c => { const [ld, lx] = imLid(31, 69, 34, 10, 8.6, c); return `<g class="im-e"><g clip-path="url(#imc1)"><path d="M18 22H82V46H18Z" fill="#fff"/><g class="im-pu"><circle cx="31" cy="34.5" r="5.2" fill="#1b0a16"/><circle cx="69" cy="34.5" r="5.2" fill="#1b0a16"/><circle cx="32.8" cy="32.6" r="1.6" fill="#fff"/><circle cx="70.8" cy="32.6" r="1.6" fill="#fff"/></g>${ld}</g>${lx}</g>`; };
+const IM_LG = imLid(32, 68, 43, 9.5, 7.6), IM_LS = imLid(32, 68, 43, 10.5, 10.5);
 const IM_FC = {
-  grin: `<g><path d="M17 27L42 34M83 27L58 34" stroke="#1b0a16" stroke-width="5.4" stroke-linecap="round"/><g clip-path="url(#imc2)"><path d="M18 30H82V56H18Z" fill="#fff"/><g class="im-pu"><circle cx="32" cy="44" r="4.8" fill="#1b0a16"/><circle cx="68" cy="44" r="4.8" fill="#1b0a16"/></g>${imLid(32, 68, 43, 2)}</g><path d="M23 59C36 67 64 67 77 59C76 80 63 88 50 88C37 88 24 80 23 59Z" fill="#1b0a16"/><path d="M27 63C40 69 60 69 73 63L71 70C58 75 42 75 29 70Z" fill="#fff"/><path d="M38 82C44 76 56 76 62 82C58 87 42 87 38 82Z" fill="#ff5f78"/></g>`,
-  sad: `<g><path d="M19 32L38 25M81 32L62 25" stroke="#1b0a16" stroke-width="4.8" stroke-linecap="round"/><g clip-path="url(#imc3)"><path d="M18 30H82V56H18Z" fill="#fff"/><g class="im-pu"><circle cx="32" cy="45" r="5.2" fill="#1b0a16"/><circle cx="68" cy="45" r="5.2" fill="#1b0a16"/></g>${imLid(32, 68, 43, 4)}</g><ellipse cx="50" cy="74" rx="8" ry="9.5" fill="#1b0a16"/></g>`};
+  grin: `<g><path d="M17 27L42 34M83 27L58 34" stroke="#1b0a16" stroke-width="5.4" stroke-linecap="round"/><g clip-path="url(#imc2)"><path d="M18 30H82V56H18Z" fill="#fff"/><g class="im-pu"><circle cx="32" cy="44" r="4.8" fill="#1b0a16"/><circle cx="68" cy="44" r="4.8" fill="#1b0a16"/></g>${IM_LG[0]}</g>${IM_LG[1]}<path d="M23 59C36 67 64 67 77 59C76 80 63 88 50 88C37 88 24 80 23 59Z" fill="#1b0a16"/><path d="M27 63C40 69 60 69 73 63L71 70C58 75 42 75 29 70Z" fill="#fff"/><path d="M38 82C44 76 56 76 62 82C58 87 42 87 38 82Z" fill="#ff5f78"/></g>`,
+  sad: `<g><path d="M19 32L38 25M81 32L62 25" stroke="#1b0a16" stroke-width="4.8" stroke-linecap="round"/><g clip-path="url(#imc3)"><path d="M18 30H82V56H18Z" fill="#fff"/><g class="im-pu"><circle cx="32" cy="45" r="5.2" fill="#1b0a16"/><circle cx="68" cy="45" r="5.2" fill="#1b0a16"/></g>${IM_LS[0]}</g>${IM_LS[1]}<ellipse cx="50" cy="74" rx="8" ry="9.5" fill="#1b0a16"/></g>`};
 const IM_CLIP = '<svg class="im-df" width="0" height="0" aria-hidden="true"><defs><clipPath id="imc1"><ellipse cx="31" cy="34" rx="10" ry="8.6"/><ellipse cx="69" cy="34" rx="10" ry="8.6"/></clipPath><clipPath id="imc2"><ellipse cx="32" cy="43" rx="9.5" ry="7.6"/><ellipse cx="68" cy="43" rx="9.5" ry="7.6"/></clipPath><clipPath id="imc3"><ellipse cx="32" cy="43" rx="10.5" ry="10.5"/><ellipse cx="68" cy="43" rx="10.5" ry="10.5"/></clipPath></defs></svg>';
 const IM_CHK = '<svg class="im-ck1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l5 5L19.5 7"/></svg>';
 const IM_ORN = '<svg class="im-or" viewBox="0 0 120 12"><path d="M4 6H46M74 6H116" stroke="#ffc46b" stroke-width="1.6" stroke-linecap="round"/><path d="M60 0L66 6L60 12L54 6Z" fill="#ffc46b"/><path d="M50 3.4L52.4 6L50 8.6L47.6 6ZM70 3.4L72.4 6L70 8.6L67.6 6Z" fill="#ff7dbd"/></svg>';
@@ -14883,7 +14895,9 @@ const IM_EO = 'cubic-bezier(.2,.8,.3,1)', IM_SPRING = window.CSS && CSS.supports
 const imEl = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; }, imPop = u => 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
 const im$ = (s, r) => r.querySelector(s), im$$ = (s, r) => [...r.querySelectorAll(s)];
 const IM_X = '<svg class="im-xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', IM_CTI = '<svg class="im-hbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
-const imBt = (t, a, p, x = '') => `<button class="im-bt ${p ? 'im-pri' : ''}" data-im="${a}" ${x}>${t}</button>`;
+const imBt = (t, a, p, x = '') => `<button class="nbtn press im-bt ${p ? 'pri im-pri' : ''}" data-im="${a}" ${x}>${t}</button>`;
+/* o veredito usa a receita do Vale / Não vale dos outros jogos */
+const imVb = (t, a, i) => imBt(`<span class="im-vbt">${ico(i, 2)}${t}</span>`, a);
 let IMS = null, IM_NO = 0;   // o palco deste aparelho
 const imBox = () => IMS && !IMS.dead ? IMS.e : null;   // onde o relógio desenha o contorno (TPC)
 
@@ -14952,6 +14966,8 @@ class ImStage {
   }
   look(x, y, one){ this.ids().forEach(i => { if (one != null && one !== i) return; const p = this.P[i], dx = x - p.X, dy = y - p.Y, l = Math.hypot(dx, dy); p.e.style.setProperty('--lx', l < 8 ? 0 : (dx / l).toFixed(2)); p.e.style.setProperty('--ly', l < 8 ? 0 : (dy / l).toFixed(2)); }); }
   gaze(i){ const e = this.P[i].e.style; e.setProperty('--lx', 0); e.setProperty('--ly', 0); }   // olha para a frente
+  /* acorda: abre até a metade, pesa e só então abre de vez */
+  rouse(e){ e.classList.remove('im-shut'); if (this.still) return; e.classList.add('im-wk'); setTimeout(() => e.classList.remove('im-wk'), 720); }
   shade(i, v){ if (this.P[i]) this.P[i].e.style.setProperty('--sd', v); }
   shades(v, ...ex){ this.ids().forEach(i => this.shade(i, ex.includes(i) ? 0 : v)); }
   night(on){ this.e.classList.toggle('im-drk', !!on); if (!on) this.shades(0); }
@@ -15007,10 +15023,10 @@ class ImStage {
     else { this.cw = A.w; const hh = A.h * (l.length > 8 ? .21 : .17), z = T ? 80 : 50; this.grid(L, {x: A.x, y: A.y, w: A.w, h: hh}, z, T, o); this.grid(R, {x: A.x, y: A.y + A.h - hh, w: A.w, h: hh}, z, T, o); }
   }
   /* ---- carta secreta: 1 = no centro, 2 = no rodapé (sobe enquanto o dedo segura), 3 = última chance ---- */
-  mkCard(){ const c = imEl('im-cd', `<div class="im-cx"><div class="im-ck2"></div><div class="im-ct"></div></div><div class="im-ms"><svg class="im-msv" viewBox="-12 8 124 52">${imMask(1)}${imEyes()}</svg></div>`); c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'Segure para ver a sua carta'); return c; }
+  mkCard(){ const c = imEl('im-cd', `<div class="im-cx"><div class="im-ck2"></div><div class="im-ct"></div></div><div class="im-ms"><svg class="im-msv" viewBox="-12 8 124 52">${imMask(1)}${imEyes('#a3286f')}</svg></div>`); c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'Segure para ver a sua carta'); return c; }
   card(m, o = {}){
     const c = this.cd; if (!c) return; const {W, H, A} = this; this.cm = m; let x, y, z, op = 1; const big = () => { z = Math.min((A.h - (this.land ? 14 : 120)) / 280, (A.w - 70) / 220, 1.12); x = o.x || A.x + A.w / 2; y = A.y + (this.land ? A.h / 2 : (A.h - 96) / 2); };
-    if (m === 1) big(); else if (m === 2){ z = this.land ? .24 : .19; x = this.land ? W - 87 : 42; y = this.land ? 56 : H - this.bot / 2; } else if (m === 3){ [x, y] = this.p3(); z = this.land ? .7 : imCl(H / 1000, .5, .86); } else { x = W / 2; y = H + 200; z = .7; op = 0; } if (o.up) big();
+    if (m === 1) big(); else if (m === 2){ z = this.land ? .24 : .19; x = this.land ? W - 87 : 42; y = this.land ? 56 : H - this.bot / 2; } else if (m === 3){ [x, y] = this.p3(); z = this.land ? .7 : imCl(H / 1000, .5, .86); } else { x = W / 2; y = H + 200; z = .7; op = 0; } if (o.up) big(); this.cg = [x, y, z];
     c.style.transitionTimingFunction = m === 2 && !o.up || this.land ? 'cubic-bezier(.3,.85,.3,1)' : ''; c.style.transform = `translate(${x}px,${y}px) scale(${z})`; c.style.opacity = op; c.style.pointerEvents = m === 1 || m === 2 ? 'auto' : 'none'; c.classList.toggle('im-low', m === 2 && !o.up);
   }
   p3(){ const A = this.A; return this.tv ? this.wide ? [A.x + A.w * .83, A.y + A.h * .4] : [A.x + A.w / 2, A.y + A.h * .68] : this.land ? [A.x + A.w * .72, A.y + A.h / 2] : [this.W / 2, A.y + A.h * .66]; }
@@ -15024,6 +15040,30 @@ class ImStage {
   }
   sheet(t, h){ const o = im$('.im-hs', this.e); o.innerHTML = `<div class="im-ht"><b class="im-hb1">${t}</b><button class="im-hx" data-im="shut" aria-label="Fechar">${IM_X}</button></div>${h}`; o.classList.add('on'); im$('.im-hf', this.e).classList.add('on'); this.shK = t; }
   shut(){ if (this.tv) return; this.shK = ''; im$('.im-hs', this.e).classList.remove('on'); im$('.im-hf', this.e).classList.remove('on'); }
+  /* ---- palavra nova: a carta velha é jogada para fora e a nova já estava embaixo dela. Nenhuma carta muda de ordem com as duas à vista ---- */
+  swap(x, y, z, o){
+    if (this.still) return; const T = this.tv, X = (x + 170 * z) / z, P = this.ids(), t0 = this.tk, sm = v => { v = imCl(v, 0, 1); return v * v * (3 - 2 * v); };
+    const mk = (zi, bare) => { const c = this.mkCard(); c.classList.add('im-xc'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); if (bare) im$('.im-ms', c).style.display = 'none'; c.style.zIndex = zi; c.style.transform = `translate(${x}px,${y}px) scale(${z})`; this.e.append(c); return c; };
+    const tr = (a, b, g, k) => `translate(${x + a * z}px,${y + b * z}px) rotate(${g}deg) scale(${k * z})`, end = (a, f) => { if (a) a.onfinish = f; };
+    const go = (c, ms, f, fill = 'both') => this.an(c, Array.from({length:49}, (_, i) => ({transform: tr(...f(i / 48))})), {duration: ms, fill});
+    if (T && !o){ // no Telão a carta ainda não está na tela: ela chega antes de ser trocada
+      o = mk(25); this.an(o, [{transform: tr(0, 46, 0, .7), opacity:0, easing:IM_EO}, {opacity:1, offset:.4}, {transform: tr(0, 0, 0, 1), opacity:1}], {duration:330, delay:120, fill:'backwards'}); this.run(460, () => this.swap(x, y, z, o)); return; }
+    const old = o || mk(25), deck = mk(23, 1), nw = T ? mk(24) : this.cd; nw.classList.add('im-shut'); old.style.setProperty('--lx', -1); old.style.setProperty('--ly', -.5); old.classList.add('wide'); this.e.classList.add('im-swf');
+    end(go(old, 900, t => { const w = t < .56 ? Math.sin(Math.PI * t / .56) ** 2 : 0, g = Math.max(0, (t - .2) / .8) ** 2.1; return [24 * w - X * g, 12 * w - 150 * g, 5 * w - 40 * g, 1 + .03 * w]; }), () => { old.remove(); if (t0 === this.tk) this.e.classList.remove('im-swf'); });
+    go(deck, 520, t => { const v = sm(t); return [16 * v, 20 * v, 3.4 * v, 1 - .08 * v]; });
+    go(nw, 1360, t => { const d = sm(t / .34) * (1 - sm((t - .3) / .4)), v = Math.max(0, (t - .3) / .7), l = 1.9 * (1 - v) * Math.exp(-2 * v) * Math.sin(2 * Math.PI * v) * sm(v * 5); return [8 * d - 7 * l, 10 * d - 20 * l, 1.7 * d - 2.6 * l, 1 - .04 * d + .07 * l]; }, T ? 'both' : 'none');
+    this.run(180, () => this.snd('vira')); this.run(560, () => this.bits(x, y, T ? 20 : 14)); P.forEach((i, k) => this.run(420 + k * Math.min(45, 500 / P.length), () => this.hop(i, -14, {duration:420})));
+    this.run(700, () => end(go(deck, 440, t => { const v = 1 - sm(t); return [16 * v, 20 * v, 3.4 * v, .92]; }), () => deck.remove()));
+    this.run(1040, () => this.rouse(nw)); this.run(1700, () => nw.classList.add('wide')); this.run(2080, () => nw.classList.remove('wide'));
+    if (!T) return;
+    // no Telão, o baralho entrega uma carta a cada pessoa e sai de cena
+    const g1 = Math.min(70, 700 / P.length);
+    P.forEach((i, k) => this.run(1620 + k * g1, () => { const p = this.P[i], c = mk(23, 1), q = p.X < x ? -1 : 1, k1 = p.z * .42 / 280 / z, a = (p.X - x) / z, b = (p.Y - y) / z;
+      end(this.an(c, [{transform: tr(0, 0, 0, .9), opacity:1, easing:'cubic-bezier(.3,0,.6,1)'}, {transform: tr(a * .14, b * .14 - 24, q * 10, .72), opacity:1, offset:.24, easing:'cubic-bezier(.45,.05,.3,1)'}, {transform: tr(a, b, q * 200, k1), opacity:1, offset:.86, easing:'ease-in'}, {transform: tr(a, b, q * 206, k1 * .2), opacity:0}], {duration:680, fill:'both'}), () => c.remove());
+      this.run(560, () => { this.puff(i, 1.12, {duration:360, easing:'ease-in-out'}); this.snd('mascara', k); }); }));
+    this.run(1880 + P.length * g1, () => end(this.an(nw, [{transform: tr(0, 0, 0, 1), opacity:1, easing:'ease-in-out'}, {transform: tr(0, -14, 0, 1.05), opacity:1, offset:.35, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform: tr(0, 26, 0, .6), opacity:0}], {duration:420, fill:'both'}), () => nw.remove()));
+  }
+  swapMs(){ return this.tv ? 2260 + Math.min(70 * this.ids().length, 700) : 1700; }
   /* ---- efeitos ---- */
   bits(x, y, n = 34){ if (this.still || (this.tv && TV.leve)) return; const d = Math.min(this.W, this.H) * .5; for (let i = 0; i < n; i++){ const b = imEl('im-bit'), s = (this.tv ? 11 : 7) * (.7 + Math.random() * .7), a = Math.random() * 6.283, r = d * (.5 + Math.random() * .7), X = Math.cos(a) * r, Y = Math.sin(a) * r; b.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s * 1.5}px;background:${['#ffc46b', '#fff', '#ff4fa8', '#ffc9a3', '#b01c6c'][i % 5]}`; this.e.append(b);
     b.animate([{transform:'none', easing:'cubic-bezier(.1,.8,.3,1)'}, {transform:`translate(${X}px,${Y}px) rotate(${a * 200}deg)`, offset:.35, easing:'cubic-bezier(.4,0,.9,.6)'}, {transform:`translate(${X * 1.15}px,${Y + d * 1.1}px) rotate(${a * 460}deg)`, opacity:.9}], {duration: 1500 + Math.random() * 700}).onfinish = () => b.remove(); } }
@@ -15064,9 +15104,9 @@ class ImStage {
   }
   /* tudo volta ao neutro antes de uma fase nova; as pessoas ficam onde estão */
   clean(){
-    this.sl = 0; this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic', 'im-wh'); im$$('.im-fl,.im-ve', this.e).forEach(x => x.remove()); if (this.sm) this.room4(0);
+    this.sl = 0; this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic', 'im-wh'); this.e.classList.remove('im-swf'); im$$('.im-fl,.im-ve,.im-xc', this.e).forEach(x => x.remove()); if (this.cd) this.cd.classList.remove('im-shut', 'im-wk', 'wide'); if (this.sm) this.room4(0);
     Object.values(this.R).forEach(r => r.forEach(x => { x.style.opacity = 0; setTimeout(() => x.remove(), 320); })); this.R = {}; Object.values(this.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), 320); }); this.VF = {};
-    this.ids().forEach(i => { const p = this.P[i]; p.b.classList.remove('on'); p.e.classList.remove('tk', 'pk', 'wide', 'im-shut', 'nk'); p.k.getAnimations().forEach(a => a.cancel()); im$('.im-e', p.k).style.opacity = ''; this.face(i); p.f.tabIndex = -1; });
+    this.ids().forEach(i => { const p = this.P[i]; p.b.classList.remove('on'); p.e.classList.remove('tk', 'pk', 'wide', 'im-shut', 'im-wk', 'nk'); p.k.getAnimations().forEach(a => a.cancel()); im$('.im-e', p.k).style.opacity = ''; this.face(i); p.f.tabIndex = -1; });
     if (!(this.dark.busy > performance.now())){ this.dark.c.classList.remove('im-front'); this.dark.to({a:0}, 260); } this.put('', this.u2); this.dep(''); this.clkOff(); if (this.cd){ this.focus(0); if (this.cm !== 1) this.cd.classList.remove('op'); }
   }
   dep(n){ if (this.tv) return; const d = im$('.im-dp', this.e), h = n ? `<small class="im-dps">Depois</small>${esc(n)}` : ''; if (d._h === h) return; d._h = h; d.innerHTML = h; }
@@ -15091,14 +15131,15 @@ const IM_PH = {
     const g = n > 10 ? 120 : 190; for (let i = 0; i < n; i++){ await s.til(1750 + i * g, t); s.wear(L[i]); s.run(240, () => s.snd('mascara', i)); }
   },
   async card(s, t){
-    const L = s.ids(), A = s.A, sw = G.sw, pl = imIn() && !s.tv; s.cls(null, 'on-m', 1); s.cls(null, 'im-shut', 1); s.shK && s.shut();
+    const L = s.ids(), A = s.A, sw = G.sw, pl = imIn() && !s.tv, far = pl && s.cm !== 1, hint = () => s.put(`<div class="im-tx im-hn1" style="top:${A.y + A.h - 94}px">Segure a carta para ver</div>`); s.cls(null, 'on-m', 1); s.cls(null, 'im-shut', 1); s.shK && s.shut();
     if (s.tv){ s.seats(L, {st:16}); }
     else if (!pl){ s.card(0); s.grid(L, {x: A.x, y: A.y, w: A.w, h: A.h * .6}, 70, true); s.put(`<div class="im-tx" style="top:${A.y + A.h * .7}px">Rodada em andamento<small class="im-sm">Você entra na próxima</small></div>`); }
     else if (s.land){ s.put(''); s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 44, false); s.card(1, {x: A.x + A.w * .635}); }
-    else { s.put(`<div class="im-tx im-hn1" style="top:${A.y + A.h - 94}px">Segure a carta para ver</div>`); s.card(1); s.grid(L, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 44, false); }
-    if (sw){ s.title(sw === 2 ? 'O impostor saiu' : 'Palavra nova', 'Os papéis foram sorteados de novo'); s.room.mood('red'); if (s.tv) s.put(`<div class="im-tx" style="top:${s.C[1] - 30}px;font-size:44px">Palavra nova</div>`); if (pl){ s.foot(imSay('Sorteando de novo')); s.swp = 1; }
-      await s.til(420, t); s.snd('vira'); if (s.cd && pl){ const B = s.cd.style.transform; s.an(s.cd, [{transform: B + ' scale(1,1)', easing:'ease-in'}, {transform: B + ' scale(0,1.06)', offset:.17, easing:'ease-out'}, {transform: B + ' scale(1,1)', offset:.34, easing:'ease-in'}, {transform: B + ' scale(0,1.06)', offset:.52, easing:'ease-out'}, {transform: B + ' scale(1,1)', offset:.72}, {transform: B + ' scale(1.06,1.06)', offset:.86}, {transform: B + ' scale(1,1)'}], {duration:1150}); }
-      L.forEach((i, k) => s.an(s.P[i].o, [{transform:'none'}, {transform:'rotate(-8deg)'}, {transform:'none'}], {duration:340, delay: 200 + k * Math.min(70, 800 / L.length)})); await s.til(1900, t); s.room.mood('calm'); s.swp = 0; }
+    else { if (!sw) hint(); else s.put(''); s.card(1); s.grid(L, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 44, false); }
+    if (sw){ s.title(sw === 2 ? 'O impostor saiu' : 'Palavra nova', 'Os papéis foram sorteados de novo'); s.room.mood('red'); s.swp = 1; if (s.tv) s.put(''); if (pl) s.foot(imSay('Sorteando de novo'));
+      // no Telão a carta fica no vão entre as pessoas; no celular, vinda do rodapé, espera chegar ao centro
+      const w = far ? 660 : 420, f = s.fr; await s.til(s.tv ? 0 : w, t); if (s.tv) s.swap(f.x + f.w / 2, f.y + f.h / 2, Math.min((f.h - 30) / 330, (f.w - 24) / 270, .9)); else if (pl) s.swap(...s.cg);
+      await s.til(w + (pl || s.tv ? s.swapMs() : 900), t); s.room.mood('calm'); s.swp = 0; if (pl && !s.land) hint(); }
     s.title(pl || s.tv ? s.tv ? 'Cartas secretas' : 'Sua carta' : 'Impostor', s.tv ? 'Cada um olha no próprio celular' : pl ? 'Não deixe ninguém ver' : 'Você entra na próxima rodada');
     if (s.tv) s.put(`<div class="im-tx im-mid" style="left:${s.fr.x + 8}px;right:auto;width:${s.fr.w - 16}px;top:${s.C[1] - 62}px">Vejam a carta<small class="im-sm im-cnt"></small>${IM_ORN}<small class="im-sm im-rq"></small></div>`);
     s.rd = s.key; s.live();
@@ -15220,7 +15261,7 @@ function imTally2(s, rv){
 const IM_LV = {
   card(s){
     if (s.swp) return; const me = myId(), hid = s.tv && tvPriv(), on = imHere(), dn = on.filter(i => G.seen.includes(i)).length;
-    if (!hid || G.til) s.ids().forEach(i => { const p = s.P[i]; if (G.seen.includes(i) && p.e.classList.contains('im-shut')){ p.e.classList.remove('im-shut'); s.hop(i, -14, {duration:320}); } });
+    if (!hid || G.til) s.ids().forEach(i => { const p = s.P[i]; if (G.seen.includes(i) && p.e.classList.contains('im-shut')){ s.rouse(p.e); s.hop(i, -14, {duration:320}); } });
     s.q('.im-cnt').forEach(e => { e.textContent = `${dn} de ${on.length} já viram`; }); s.q('.im-rq').forEach(e => { e.innerHTML = `Pedidos de troca: <span class="im-rqn">${G.rq} de ${imNeed()}</span>`; e.style.opacity = G.rq ? 1 : 0; });
     if (s.tv || !imIn()){ s.foot(imSay(`${dn} de ${on.length} já viram a carta`) + imHB()); return; }
     const sn = G.seen.includes(me) || MV.imSeen === G.gid + G.spin, r = imMine(); s.q('.im-hn1').forEach(e => { e.textContent = r ? sn ? `${dn} de ${on.length} já viram` : 'Segure a carta para ver' : 'Recebendo a sua carta'; });
@@ -15230,10 +15271,10 @@ const IM_LV = {
     const L = G.order, i = G.ci; if (i === s.ci) return; const old = s.ci; s.ci = i;
     if (old >= 0 && old < L.length){ s.cls(L[old], 'tk', 0); if (i > old) s.badge(L[old], IM_CHK); } L.forEach((x, k) => { if (k < i && old < 0) s.badge(x, IM_CHK); if (k >= i) s.badge(x, ''); });
     if (i >= L.length){ s.cls(null, 'tk', 0); s.night(0); s.halo(0, 0, 0); s.glow(0, 0, 0); s.dark.to({a:0}, 500); s.put('', s.u2); s.dep(''); s.seats(L, {d:640}); s.look(s.C[0], s.C[1]); s.foot(imGap() + imSay('Todos deram a dica') + imHB()); return; }
-    const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at + (i ? 0 : G.step > 1 ? IM_WH : 700); s.late = Math.max(0, hostNow() - s.a0); s.night(1); s.seats(L, {d:600}); const f = s.fr, nm = tv ? 66 : s.land ? 42 : 54, gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
+    const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at + (i ? 0 : G.step > 1 ? IM_WH : 700); s.late = Math.max(0, hostNow() - s.a0); s.night(1); s.seats(L, {d:600}); const f = s.fr, T = G.cfg.ctime > 0, cz = tv ? 62 : s.land ? 28 : f.h < 380 ? 32 : 40, nm = (tv ? 66 : s.land ? 42 : 54) + (T ? cz * (tv ? 1.05 : .8) : 0), gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
     s.at(id, s.C[0], y, z, {n:false, zi:8, d:600}); s.shades(.74, id); s.glow(s.C[0], y, z * 2.5); s.halo(0, 0, 0); s.dark.to({a:.62, x: s.C[0], y, r: z * .16}, 190, u => u); s.run(400, () => { if (s.ci !== i) return; s.halo(s.C[0], y, z); s.dark.to({a:.36, x: s.C[0], y: y + 4, r: z * 1.02}, 480, imPop); });
     s.cls(id, 'tk', 1); s.an(s.P[id].o, [{transform:'none'}, {transform:'translateY(7%) rotate(9deg)', easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'none'}], {duration:620, delay:520, easing:'cubic-bezier(.3,0,.3,1)'}); s.look(s.C[0], y); s.look(s.P[id].X, s.P[id].Y, id);
-    s.put(`<div class="im-tx im-sp" style="left:${s.A.x}px;right:auto;width:${s.A.w}px;top:${y + z * .75 + 8}px;font-size:${fs}px">${esc(gName(id))}${IM_ORN}</div>`, s.u2); s.dep(nx ? gName(nx) : ''); s.title('Dicas', imClueSub(s) + (tv ? nx ? ` · Depois: ${gName(nx)}` : ' · Última dica da volta' : '')); s.snd('vez', i);
+    s.put(`<div class="im-tx im-sp" style="left:${s.A.x}px;right:auto;width:${s.A.w}px;top:${y + z * .75 + 8}px;font-size:${fs}px">${esc(gName(id))}${T ? '' : IM_ORN}</div>`, s.u2); if (T){ s.clkOff(); s.run(Math.max(0, G.at + imClueA() - 60 - hostNow()), () => { if (s.ci === i && !G.til) s.clk(s.C[0], y + z * .75 + 8 + fs * 1.15 + (tv ? 36 : s.land ? 9 : 16) + cz / 2, cz, Math.max(0, Math.min(tv ? 150 : 120, f.w / 2 - cz * 1.3 - 32))); }); } s.dep(nx ? gName(nx) : ''); s.title('Dicas', imClueSub(s) + (tv ? nx ? ` · Depois: ${gName(nx)}` : ' · Última dica da volta' : '')); s.snd('vez', i);
     if (me && navigator.vibrate && !s.still) try{ navigator.vibrate(60); }catch(_){}
     s.foot(imGap() + (me ? imBt('Já dei a dica', 'clue', 1) : NET.role === 'host' ? imBt('Passar a vez', 'clue', 0) : imSay(`É a vez de ${esc(gName(id))}`)) + imHB());
   },
@@ -15258,8 +15299,8 @@ const IM_LV = {
     if (!V){
       if (!tv){ const see = judge && r && !r.i; s.text(see ? `<small class="im-c1">A palavra é</small><span class="im-c2">${esc(r.w)}</span>` : ''); s.run(see && !s.cd.classList.contains('op') ? 500 : 0, () => s.cd.classList.toggle('op', !!see && !G.rp)); }
       if (G.gs && s.gsS !== G.gs){ s.gsS = G.gs; const p = s.P[id], o = `<div class="im-bl" style="left:${p.X}px;top:${p.Y + p.z * .5 + (tv ? 18 : 12)}px">${esc(G.gs)}</div>`; const e = imEl('', o).firstChild; e.classList.add('im-it'); s.ui.append(e); s.an(e, [{opacity:0, transform:'translate(-50%,16px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:460, easing:IM_EO}); s.snd('pulo', 1); }
-      const wait = G.til ? 'Igual à palavra!' : judge ? '' : `${esc(gName(G.jd))} marca se acertou`; s.title('Última chance', G.gs ? judge && !G.til ? 'É a mesma palavra?' : 'Conferindo a resposta' : G.tup ? 'O tempo acabou. Qual é a palavra?' : type ? 'Digite a palavra' : 'Diga a palavra em voz alta');
-      const jb = imBt('Errou', 'no') + imBt('Acertou', 'ok'); s.foot(!type ? judge ? jb + (NET.role === 'host' ? imHB() : '') : imSay(mine ? `Fale alto! ${wait}` : wait) + imHB() : G.gs ? G.til ? imSay(wait) + imHB() : judge ? jb : imSay(wait) + imHB() : mine ? imBt('Responder', 'guess', 1) + imHB() : imSay('Esperando a resposta') + imHB()); return;
+      const wait = G.til ? 'Igual à palavra!' : judge ? '' : NET.role === 'host' && !tv && mine ? `Você é impostor: ${esc(gName(G.jd))} marca` : `${esc(gName(G.jd))} marca se acertou`; s.title('Última chance', G.gs ? judge && !G.til ? 'É a mesma palavra?' : 'Conferindo a resposta' : G.tup ? 'O tempo acabou. Qual é a palavra?' : type ? 'Digite a palavra' : 'Diga a palavra em voz alta');
+      const jb = imVb('Errou', 'no', 'no') + imVb('Acertou', 'ok', 'ok'); s.foot(!type ? judge ? jb + imHB() : imSay(mine ? `Fale alto! ${wait}` : wait) + imHB() : G.gs ? G.til ? imSay(wait) + imHB() : judge ? jb + imHB() : imSay(wait) + imHB() : mine ? imBt('Responder', 'guess', 1) + imHB() : imSay('Esperando a resposta') + imHB()); return;
     }
     if (s.vS === V + G.vat) return; const again = !!s.vS; s.vS = V + G.vat; const ok = V === 'ok', t = ++s.tk; s.foot(imSay('')); s.tm.forEach(clearTimeout); s.tm.clear(); s.a0 = G.vat; if (again){ s.e.classList.remove('im-chit', 'im-cvic'); im$$('.im-ve', s.e).forEach(x => x.remove()); if (id){ s.face(id, 'grin'); s.cls(id, 'nk', 1); } }
     (async () => {
@@ -15342,7 +15383,7 @@ function imClick(e){
 /* ---------- preparação ---------- */
 const imPl2 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 /* valor de um ajuste, em texto; 0 quer dizer automático (impostores e voltas) ou sem limite */
-const imTxt = (k, v) => k === 'bagOld' ? v || 'nenhuma' : v ? k === 'vtime' || k === 'ltime' ? tmTx(v) : v : k === 'vtime' ? 'sem limite' : 'automático';
+const imTxt = (k, v) => k === 'bagOld' ? v || 'nenhuma' : v ? /time$/.test(k) ? tmTx(v) : v : /time$/.test(k) ? 'sem limite' : 'automático';
 const imStepper = k => { const v = G.cfg[k]; return `<div class="mstep"><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="mstn" data-im="num" data-k="${k}" aria-label="Digitar o valor">${imTxt(k, v)}</button></b><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
 const imTog = (k, l, d) => `<div class="mrow"><span>${l}</span>${tg(`data-im="tg" data-k="${k}"`, G.cfg[k])}</div>${optD(d)}`;
 function imSetupHTML(){
@@ -15361,6 +15402,7 @@ function imSetupHTML(){
     </div><div class="mgt">Dicas</div><div class="mgroup">
     <div class="mrow col"><span>Quando votar</span>${seg('imdec', [['table', 'A mesa decide'], ['fixed', 'Voltas fixas']], c.dec)}</div>${optD(c.dec === 'table' ? 'Ao fim de cada volta de dicas, a mesa escolhe: mais uma volta ou votar.' : 'A votação só começa quando todas as voltas terminam.')}
     <div class="mrow"><span>${c.dec === 'table' ? 'Voltas no máximo' : 'Voltas de dicas'}</span>${imStepper('maxr')}</div>${optN(c.maxr ? '' : `Nesta mesa: <b>${imPl2(mr, 'volta', 'voltas')}</b>.`)}${optD('Em uma volta, cada pessoa dá uma dica.' + (c.maxr ? '' : ' São três voltas até 5 pessoas e duas a partir de 6.'))}
+    <div class="mrow"><span>Tempo para a dica</span>${imStepper('ctime')}</div>${optD(c.ctime ? 'Quando o tempo acaba, a vez passa sozinha. O anfitrião também pode passar antes.' : 'A vez passa quando a pessoa toca em “Já dei a dica” ou o anfitrião passa a vez.')}
     ${imTog('cat', 'Mostrar a categoria', c.cat ? 'O impostor também vê a categoria da palavra.' : 'O impostor começa sem saber nada.')}
     ${imTog('swap', 'Pedir troca de palavra', c.swap ? 'Palavra difícil: se a maioria pedir, tudo é sorteado de novo. O pedido é secreto.' : 'Só o anfitrião troca a palavra.')}
     </div><div class="mgt">Votação e última chance</div><div class="mgroup">
@@ -15383,7 +15425,7 @@ function imSetClick(a, t){
   if (NET.role !== 'host') return true;
   if (a === 'start') act({t:'start'}); else if (a === 'again') act({t:'again'});
   else if (a === 'cfg') set(k, c[k] + t.dataset.d * IM_ST[k][0]);
-  else if (a === 'num'){ const [, mn, mx, u] = IM_ST[k]; numBox({title: {rounds:'Rodadas', imps:'Impostores (0 = automático)', maxr:'Voltas de dicas (0 = automático)', vtime:'Tempo para votar (0 = sem limite)', ltime:'Tempo para responder', bagN:'Palavras de cada um', bagOld:'Palavras guardadas'}[k], v: c[k], min: mn, max: mx, unit: u, onOk: x => set(k, x)}); }
+  else if (a === 'num'){ const [, mn, mx, u] = IM_ST[k]; numBox({title: {rounds:'Rodadas', imps:'Impostores (0 = automático)', maxr:'Voltas de dicas (0 = automático)', ctime:'Tempo para a dica (0 = sem limite)', vtime:'Tempo para votar (0 = sem limite)', ltime:'Tempo para responder', bagN:'Palavras de cada um', bagOld:'Palavras guardadas'}[k], v: c[k], min: mn, max: mx, unit: u, onOk: x => set(k, x)}); }
   else if (a === 'tg') set(k, !c[k]);
   else if (a === 'sack') ssSackOpen(); else if (a === 'bans') ssBanOpen();
   else if (a === 'reset'){ const n = (S.g.imUsed || []).length; if (n) confirmBox({title:'Zerar o histórico?', text:`As ${n.toLocaleString('pt-BR')} palavras que já saíram neste aparelho voltam a poder sair.`, ok:'Zerar', no:'Cancelar', warn:true, onOk: () => act({t:'imReset'})}); }
@@ -15419,6 +15461,7 @@ function imLounge(){
       ['cat', 'eye', c.cat ? `O impostor ${B('sabe a categoria')}` : `O impostor ${B('não sabe nada')}`],
       k > 1 && ['know', 'eye', c.know ? `Os impostores ${B('se conhecem')}` : `Os impostores ${B('não se conhecem')}`],
       ['swap', 'rep', c.swap ? `Palavra difícil: a maioria pode ${B('pedir troca')}` : `Só ${B('o anfitrião')} troca a palavra`],
+      ...(c.ctime ? [['ctime', 'clock', `${B(tmTx(c.ctime))} para dar cada dica`]] : []),
       ['vtime', 'clock', c.vtime ? `${B(tmTx(c.vtime))} para conversar e votar` : `Votação ${B('sem limite')} de tempo`],
       ['last', 'star', c.last === 'no' ? `Impostor pego ${B('perde na hora')}` : `Última chance ${B(c.last === 'voice' ? 'falada' : 'digitada')}, com ${B(tmTx(c.ltime))}`]].filter(Boolean)};
 }
@@ -15452,8 +15495,9 @@ async function imLab(what, W){
   if (what === 'imintro'){ Object.assign(G, {round:1}); IMD = null; labUp(); imGo('intro', {spin:0, nimp:k, cat:'', voted:[], seen:[], til:0}); await W(2600 + n * (n > 10 ? 120 : 190)); return; }
   role();
   if (what === 'imcard'){ labUp(); imGo('card'); return; }
-  if (what === 'imswap'){ imGo('card'); await W(500); labUp(); await W(700); role(); G.sw = 1; imGo('card'); await W(2600); return; }
+  if (what === 'imswap'){ imGo('card'); await W(500); labUp(); await W(700); role(); G.sw = 1; imGo('card'); await W(4000); return; }
   if (what === 'imclue'){ labUp(); imGo('clue', {step:1, ci:0}); return; }
+  if (what === 'imturn'){ G.cfg.ctime = 7; labUp(); imGo('clue', {step:1, ci:0}); await W(imClueA() + 7000 + 750 + 3000); pauseTimer(); return; }
   if (what === 'imagain'){ G.step = 1; G.cfg.maxr = Math.max(3, G.cfg.maxr); G.mr = 3; G.dec = Object.fromEntries(O.map(i => [i, 0])); G.dw = 0; labUp(); imGo('decide'); await W(2600); imGo('clue', {step:2, ci:0, dec:{}, dw:null}); await W(IM_WH + 900); return; }
   if (what === 'imdec'){ G.step = 1; labUp(); imGo('decide', {dec:{}, dw:null, dby:0}); return; }
   if (what === 'imvote'){ G.step = 2; labUp(); imVote(0); return; }
@@ -15497,7 +15541,7 @@ const LAB_SC = {
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
   senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
-  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']]
+  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imturn', 'Tempo da dica'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']]
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',
