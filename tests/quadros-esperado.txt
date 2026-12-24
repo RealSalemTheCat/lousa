@@ -84,3 +84,5 @@ v190 cel:con-placar            botão “Próxima rodada”
 v190 cel:rabisco-placar        botão “Ver resultado”
 v190 cel:*-sala-placar         “1 pt” e “fim da partida”
 v190 cel:senha-saco*           botão “Adicionar”, como nas outras listas
+v195 tv:senha-ss*-*         "Já saíram" esfuma só no fim da caixa: a última senha que saiu fica nítida
+v195 tv:stop-regras*         categorias da preparação com lugar fixo, todas à vista, e o QR deitado
