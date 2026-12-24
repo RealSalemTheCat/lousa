@@ -7579,7 +7579,8 @@ function pfKeep(){
   modeEl.after(c); if (a && b) b.scrollTop = a.scrollTop; c.getAnimations({subtree:true}).forEach(x => x.cancel());   // a cópia já nasce parada
 }
 function pfFail(k){ PF.fail = k; pfStop(); if (MV.cerAt) delete MV.cerAt[G && G.v0]; MV.lastHtml = ''; if (TV.on){ const w = $('#tvMain .tv-scw'); if (w) w.dataset.k = ''; tvRender(); } else renderMode(); }
-function pfPlace(){ if (!PF.el || TV.on) return; const r = modeEl.getBoundingClientRect(); if (r.width) Object.assign(PF.el.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'}); }
+/* pelo lugar de verdade, sem a transformação: medida no meio da entrada da tela do jogo, a final ficava 24 px abaixo */
+function pfPlace(){ if (!PF.el || TV.on) return; const m = modeEl; if (m.offsetWidth) Object.assign(PF.el.style, {left: m.offsetLeft + 'px', top: m.offsetTop + 'px', width: m.offsetWidth + 'px', height: m.offsetHeight + 'px'}); }
 function pfOpen(k){
   pfStop0(); PF.k = k; const el = PF.el = document.createElement('div'); el.className = 'pf'; el.hidden = true;
   if (TV.on) TV.el.insertBefore(el, $('#tvFx')); else modeEl.after(el);

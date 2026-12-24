@@ -218,6 +218,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 11. **Mesmo efeito nos dois lados**: quando dois resultados são parecidos (Vale / Não vale), eles fazem o mesmo gesto com personalidade diferente.
 
 13. **Efeitos em sequência com `fill:'both'`** (v151): a segunda animação do mesmo elemento já vale antes de começar e apaga a primeira. A de entrada usa `backwards`; as seguintes, `forwards`.
+15. **Sobra de junção no CSS** (v188): uma linha `=======` esquecida derruba a regra seguinte sem erro no console; a final perdeu a posição nos seis jogos. Depois de juntar, `git grep -nE '^(<<<<<<<|=======|>>>>>>>)'` (a bateria confere).
 14. **Variável registrada**: `--fa` é um ângulo (`@property`); usar o mesmo nome para tamanho invalida a regra. Variável nova leva o prefixo do componente.
 
 ## Teclado do iPhone
@@ -234,7 +235,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - **Total lacrado**: `gLastRd()` diz se a rodada é a última e `gSealed()` se o total está escondido agora (fases em `GSEAL`). Tela nova que mostra total precisa perguntar a `gSealed()` e usar `sealHTML()` (na TV, `tvSealed`). Na Adedonha a última é marcada pelo anfitrião (`G.nl` = a próxima, `G.last` = esta) ou pelo limite opcional (`cfg.endm`: `free` de fábrica, `rounds`, `goal`, `both`). `stNext()` diz se a próxima é a última e por quê; `G.nl` nulo segue o limite, 0 ou 1 é a escolha do anfitrião só para a próxima. O texto da rodada sai de `stRd(n)`.
 - **Jogo novo**: `PF_C` (cores), `pfRows` (pontos e pontos da última rodada), `pfData` (destaques), `gLastRd`, `GSEAL`, o cenário em `W` e `H0` no `final.js`, e `FIM`/`SOMA` no teste.
 - **Tamanho**: o palco (`.pf-in`) tem medida própria e é ampliado por `transform`; tudo lá dentro é em px do palco. Ícone leva a classe `pf-sv`, sem tag solta. Nada de `color-mix`, `cqw` ou `@container` escrito por JS: o Chromecast não entende.
-- `node tests/final.js [lacre|final|toques]` (`N`, `JOGO`, `SCH`, `CEL`, `TV`, `NIVEL`, `NAV`, `FOTOS=1`) falha com AVISO, TOTAL, BOTAO, ABRE, RESERVA, TELAO, PULO, CORTA, RESUMO, MINIMIZA, CORRIGE, SOBRA e ERRO. No laboratório: "Fim de jogo" de cada jogo e "Última rodada" no Super Senha.
+- `node tests/final.js [lacre|final|toques]` (`N`, `JOGO`, `SCH`, `CEL`, `TV`, `NIVEL`, `NAV`, `FOTOS=1`) falha com AVISO, TOTAL, BOTAO, ABRE, RESERVA, TELAO, CAIXA, PULO, CORTA, RESUMO, MINIMIZA, CORRIGE, SOBRA e ERRO. No laboratório: "Fim de jogo" de cada jogo e "Última rodada" no Super Senha.
 
 ## Telão (v104)
 

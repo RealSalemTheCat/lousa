@@ -1,7 +1,7 @@
 // A final das partidas (final.js) e o placar lacrado da última rodada, no celular do anfitrião e no Telão.
 // Uso: node tests/final.js [lacre|final|toques|all]   (N=6 mesa, JOGO=stop, SCH=light, CEL=360x640, TV=1280x720, NIVEL=0..2, FOTOS=1 grava fin-*.png)
 // Falha com: AVISO (a mesa não foi avisada da última rodada), TOTAL (o total aparece com o placar lacrado), BOTAO (sem "Ir para a final"),
-// ABRE (a final não abre), RESERVA (sem o arquivo, o fim simples não aparece), TELAO (a TV não abre junto), PULO (não chega ao pódio),
+// ABRE (a final não abre), CAIXA (sobra espaço vazio ou a final sai do lugar), RESERVA (sem o arquivo, o fim simples não aparece), TELAO (a TV não abre junto), PULO (não chega ao pódio),
 // CORTA (nome, botão ou linha fora da tela), RESUMO, MINIMIZA, CORRIGE (ponto corrigido depois do fim não entra), SOBRA e ERRO.
 const { launch, phone, wait, URL } = require('./lib');
 const WHICH = process.argv[2] || 'all', N = +process.env.N || 6, SCH = process.env.SCH || 'dark', FOTOS = !!process.env.FOTOS, NIV = process.env.NIVEL;
@@ -46,6 +46,10 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
   if (WHICH === 'all' || WHICH === 'final') for (const m of Object.keys(FIM).filter(so)){
     console.log('final', m); await cena(FIM[m]);
     if (!await till('PF.sh && PF.sh.S', 12000)){ no('ABRE', m); await shot(m + '-falha'); continue; } if (!await till('PF.sh && PF.sh.S', 12000, T)) no('TELAO', m);
+    // a final ocupa a tela do jogo inteira (celular) ou a TV inteira, por cima de tudo, também depois de a tela mudar de tamanho
+    const caixa = async (p, onde) => { const x = await p.evaluate(tv => { const r = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }, f = document.querySelector('.pf'), q = document.querySelector('.pf-in'); return {a: r(document.querySelector(tv ? '#tv' : '.mode')), f: r(f), q: r(q), p: getComputedStyle(f).position}; }, p === T);
+      if (!/fixed|absolute/.test(x.p) || [x.f, x.q].some(r => r.some((v, i) => Math.abs(v - x.a[i]) > 2))) no('CAIXA', `${m} ${onde}: ${JSON.stringify(x)}`); };
+    await caixa(H, 'celular'); await caixa(T, 'TV'); const vp = H.viewportSize(); await H.setViewportSize({width: vp.width, height: vp.height - 130}); await wait(500); await caixa(H, 'tela menor'); await H.setViewportSize(vp); await wait(500); await caixa(H, 'tela de volta');
     const d = Math.abs(await H.ev('Date.now() - (performance.now() - PF.sh.t0)') - await T.ev('Date.now() - (performance.now() - PF.sh.t0)')); if (d > 400) no('TELAO', `${m}: ${Math.round(d)} ms de diferença`);
     for (const p of [H, T]) await p.ev('(PF.sh.pause(), 1)');
     for (const [k, x] of [['a', '-2.2'], ['b', '-0.7'], ['c', '1.5'], ['d', 'T.T0 + 1.6'], ['e', 'T.Td + 2'], ['f', 'T.Tc + 2.6'], ['g', 'T.Tp + 5']]) for (const [q, p] of [['', H], ['tv-', T]]){ await p.ev(`(() => { const s = PF.sh, T = s.T; s.draw(${x}); return 1; })()`); await shot(`${m}-${q}${k}`, p);

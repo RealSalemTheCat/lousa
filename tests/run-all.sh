@@ -8,6 +8,8 @@ fail=0
 run(){ local out; out=$(set -o pipefail; timeout ${LIM:-300} node "$@" 2>&1 | grep -v -i "websocket\|agent-proxy\|readme\|connect_rejected\|host that\|allowed")
   local code=$?
   if [ "$code" != 0 ] || echo "$out" | grep -qE 'errs \[[^]]|bad \[[^]]|com problema: \[[^]]|^H \[[^]]|T \[[^]]|^  GRADE '; then echo "FALHOU  $*"; echo "$out" | tail -5; fail=1; else echo "ok      $*"; fi; }
+# sobra de junção (=======) no CSS derruba a regra seguinte sem dar erro nenhum: foi o que quebrou a final na v188
+if grep -nE '^(<{7}|={7}|>{7})' ../*.css ../*.js ../*.html; then echo 'FALHOU  sobra de junção'; fail=1; fi
 GRADE=1 run smoke-con.js
 GRADE=1 run smoke-stop.js
 GRADE=1 run smoke-fluxo.js

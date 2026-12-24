@@ -4461,7 +4461,6 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-lgv{width:100%;height:100%;overflow:visible}
 @media (prefers-reduced-motion:reduce){.im .im-ld,.im .im-hv{animation:none}}
 .im-ptd.im-ptd{margin:0;padding:12px 0}
-=======
 
 /* ================= a final: placar final e pódio (final.js; tudo pf-) =================
    O palco (.pf-in) tem medida própria e é ampliado por transform: aqui dentro tudo é em px do palco.
