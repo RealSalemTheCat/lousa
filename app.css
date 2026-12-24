@@ -4864,7 +4864,6 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .im.ca .im-bs{white-space:nowrap}
 /* preparação */
 .ca-g2.ca-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ca-ptd.ca-ptd{margin:0;padding:12px 0}
 .ca-mws > .ss-mw{max-width:100%;height:auto;min-height:36px;padding-top:7px;padding-bottom:7px;text-align:left;white-space:normal;line-height:1.25}
 /* capa na estante, sala de espera e Telão */
 .g-cara{--g1:#1fc77e;--gc1:#14a568;--gc2:#06413c;--gci:#fff}
