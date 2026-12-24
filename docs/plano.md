@@ -421,3 +421,17 @@ Pedido do dono (dez/2026): textos com polimento e paralelismo, e o botão que mo
 2. **Feito.** Botão e descrições em todas as opções dos seis jogos, nomes e termos iguais em todos. `tests/descricoes.js` confere.
 3. **Feito.** Textos que informavam errado: tempo do Junta 5, memória de votos e respostas da Adedonha entre partidas, limite de categorias,
    encomendas com regras por rodada e “Todos com todos” (cada dupla joga duas vezes).
+
+## 17. Busca de defeitos nos jogos (publicada na v191; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): repetir nos outros jogos a busca feita no Super Senha. `tests/sorte.js` joga partidas inteiras com regras sorteadas e gente
+que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases curtas.
+
+1. **Feito.** Prendiam a partida: o anfitrião recarregar a página logo depois do STOP! (Adedonha), enquanto as respostas eram juntadas (Junta 5) ou recolhidas
+   (Segue o Fluxo); no Impostor, quem marcaria a última chance sair da sala,
+   ou a vez de dar a dica cair em quem já tinha saído.
+2. **Feito.** Perdiam algo: desenho muito cheio no Rabisco era recusado sem aviso e a página ficava em branco; resposta do Segue o Fluxo de quem caía bem na hora de revelar;
+   resposta em nova votação no Junta 5, com um toque atrasado em "Próximo par".
+3. **Feito.** Conta errada: peixes que apareciam no cardume ao corrigir (Segue o Fluxo); resposta com pontos ajustados e depois anulada continuava valendo (Adedonha).
+4. **Feito.** Menores: a segunda partida seguida herdava coisas da primeira (Segue o Fluxo sem a correnteza, Rabisco com o palpite antigo); troca de palavra do saco que devolvia
+   a mesma; escrita do Junta 5 que não fechava quando só faltava quem saiu (agora fecha após 45 s); aviso quando faltam jogadores para a próxima rodada do Rabisco.
