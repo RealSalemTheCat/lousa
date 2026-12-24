@@ -13,12 +13,12 @@ const W = (H, ms) => H.waitForTimeout(ms);
     if (n.s + n.c + n.e !== n.all || n.sp || !n.s || !n.c || !n.e || n.old !== n.all || n.all !== n.bank) bad.push('TIPO');
     if (n.semcat || n.vazias) bad.push('CATEGORIA');
     // os botões: desligar dois, o último não desliga
-    const chip = v => H.ev(`document.querySelector('[data-k="tipo"][data-v="${v}"]').click()`);
-    await H.ev(`document.querySelector('[data-k="tipo"]').scrollIntoView({block:'center'})`); await W(H, 200); await H.shot(`ssb-${sch}-tipos`);
-    await H.ev(`document.querySelectorAll('[data-k="cats"]')[21].scrollIntoView({block:'center'})`); await W(H, 200); await H.shot(`ssb-${sch}-cats`);
+    const chip = v => H.ev(`(b => { const l = b.querySelectorAll('.mix-l')[{s:0, c:1, e:2}['${v}']]; mixTap(mixCtx(), 't', +l.dataset.i, b); })(document.querySelector('[data-mixg="t"]'))`);
+    await H.ev(`document.querySelector('[data-mixg="t"]').scrollIntoView({block:'center'})`); await W(H, 200); await H.shot(`ssb-${sch}-tipos`);
+    await H.ev(`document.querySelector('[data-mix="cats"]').click()`); await W(H, 700); await H.shot(`ssb-${sch}-cats`); await H.ev(`mixCatClose(true)`);
     await chip('s'); await W(H, 150); await chip('c'); await W(H, 150); await chip('e'); await W(H, 300);
     if (await H.ev(`G.cfg.tipo.join('')`) !== 'e' || await H.ev(`G.cfg.preset`) !== 'custom') bad.push('TOQUE');
-    if (await H.ev(`document.querySelector('[data-k="tipo"][data-v="s"]').getAttribute('aria-pressed')`) !== 'false') bad.push('TOQUE tela');
+    if (await H.ev(`document.querySelector('[data-mixg="t"] .mix-l').classList.contains('off')`) !== true) bad.push('TOQUE tela');
     // baralho só com expressões, e a palavra banida continua fora
     const x = await H.ev(`(() => { const w = ssBankFit(G.cfg)[0]; ssBans().push({w: w.w, c:'', q:'h', at:1}); const d = ssBuildDeck(); const T = {}; SSB.forEach(y => T[y.w] = y.t); return {ban: d.some(y => y.w === w.w) || ssBankFit(G.cfg).some(y => y.w === w.w), out: d.filter(y => T[y.w] !== 'e').length, n: d.length}; })()`);
     if (x.ban) bad.push('BANIDA'); if (x.out || !x.n) bad.push('BARALHO');
