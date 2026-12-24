@@ -4367,10 +4367,17 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-sh{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:#1b0a22;opacity:var(--sd,0);transition:opacity .55s}
 .im-n{position:absolute;left:0;top:0;text-align:center;transform:translate(-50%,var(--ny,30px));font:700 var(--ns,13px)/1.1 var(--uif);white-space:nowrap;transition:transform var(--d,.62s) var(--im-spr) var(--w,0s),opacity .25s}.im.im-drk .im-n{color:rgba(255,255,255,.6)}
 .im-e{transform-box:fill-box;transform-origin:center;transition:transform .3s var(--im-spr)}
-.im-ld{transform:translateY(-17px);transition:transform .24s cubic-bezier(.4,0,.2,1);animation:im-bk 5.4s infinite var(--bd)}.im-w .im-ld{transform:translateY(-22px)}
-.im-lc{fill:var(--c)}
-@keyframes im-bk{0%,94.5%,100%{transform:translateY(-17px)}96.6%,97.4%{transform:none}}
-.im.im-still .im-ld{animation:none}.im .im-shut .im-ld{animation:none;transform:none}.im .wide .im-ld{animation:none;transform:translateY(-24px)}.im .wide .im-e{transform:scale(1.14)}
+.im-ld{transform:translateY(-17px);transition:transform .42s cubic-bezier(.45,0,.4,1);animation:im-bk 5.4s infinite var(--bd,-2s)}.im-w .im-ld{transform:translateY(-22px)}
+.im-lc{fill:var(--c,#a3286f)}
+/* só entram com a pálpebra já embaixo */
+.im-lf,.im-lx{opacity:0;transition:opacity .06s;animation:im-bk2 5.4s infinite var(--bd,-2s)}
+@keyframes im-bk{0%,92.9%,100%{transform:translateY(-17px)}92.9%{animation-timing-function:cubic-bezier(.5,0,.9,.6)}94.7%{transform:none}95.7%{transform:none;animation-timing-function:cubic-bezier(.2,.8,.3,1)}}
+@keyframes im-bk2{0%,94.4%,96.1%,100%{opacity:0}94.7%,95.7%{opacity:1}}
+@keyframes im-wk{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-8px);animation-timing-function:ease-in-out}62%{transform:translateY(-5.6px);animation-timing-function:cubic-bezier(.3,0,.2,1)}100%{transform:translateY(-17px)}}
+.im.im-still .im-ld,.im.im-still .im-lf,.im.im-still .im-lx{animation:none}
+.im .im-shut .im-ld{animation:none;transform:none}.im .im-shut .im-lf,.im .im-shut .im-lx{animation:none;opacity:1;transition:opacity .08s .34s}
+.im .im-wk .im-ld{animation:im-wk .7s both;transition:none}.im .im-wk .im-lf,.im .im-wk .im-lx{animation:none}
+.im .wide .im-ld{animation:none;transform:translateY(-24px)}.im .wide .im-lf,.im .wide .im-lx{animation:none}.im .wide .im-e{transform:scale(1.14)}
 .im-pu{transform:translate(calc(var(--lx,0)*4.6px),calc(var(--ly,0)*3.6px));transition:transform .4s var(--im-eo)}
 .im-bd{position:absolute;left:0;top:0;min-width:24px;height:24px;margin:-12px;border-radius:12px;background:#ffd34d;color:#2a1605;display:grid;place-items:center;transform:translate(var(--bx,20px),var(--by,-20px)) scale(0);transition:transform .4s var(--im-spr);z-index:3}
 .im-bd.on{transform:translate(var(--bx,20px),var(--by,-20px)) scale(var(--bs,1))}.im-ck1{width:14px;height:14px}
@@ -4467,7 +4474,7 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-lg{display:flex;justify-content:center;align-items:center;gap:.6em;height:100%}
 .im-lgf{position:relative;width:64px;height:64px;transform:rotate(var(--r))}
 .im-lgv{width:100%;height:100%;overflow:visible}
-@media (prefers-reduced-motion:reduce){.im .im-ld,.im .im-hv{animation:none}}
+@media (prefers-reduced-motion:reduce){.im .im-ld,.im .im-lf,.im .im-lx,.im .im-hv{animation:none}}
 .im-ptd.im-ptd{margin:0;padding:12px 0}
 =======
 
