@@ -364,7 +364,7 @@ Relato (dez/2026): o placar da última rodada já mostrava o total, então o pó
 8. **Corrigido no branch, espera o ok do dono.** Faixa preta embaixo dos botões na coroação: uma sobra de junção no `app.css` (v188) tirava a final do lugar nos seis jogos. O teste `final.js` ganhou o caso CAIXA, e a bateria procura sobras de junção.
 9. **Mockup refeito, espera o ok do dono.** No celular, depois do pódio em 3D, o botão "Ver destaques" abre uma tela inteira em 2D com pódio, destaques e a lista de jogadores (pedido dele; sem mistura de 2D com 3D). No Telão, pódio 3D e destaques continuam juntos. Mockup: `mockups/depois-da-coroacao.html`. Falta pôr no app.
 10. **Feito no branch, espera o ok do dono.** Sons da final que não tocavam (jogo com o Telão num notebook ligado à TV): o chiado longo acabava antes do pico, um engasgo da cena engolia sons e os graves não saíam em caixa pequena. Falta ouvir na TV de verdade. Teste: `node tests/final.js som`.
-11. **Refeito no branch, espera o ok do dono.** Disputa pelo topo: a câmera persegue as torres de baixo, inclinada e trêmula; silêncio no alto, uma torre ameaça cair, quem perdeu despenca e quem venceu salta para o pódio. O primeiro jeito (câmera de frente e clarão) ele achou sem emoção.
+11. **Refeito no branch, espera o ok do dono.** Disputa pelo topo: a câmera persegue as torres de baixo, inclinada e trêmula; silêncio no alto, uma torre ameaça cair, quem perdeu despenca e quem venceu salta para o pódio. O primeiro jeito (câmera de frente e clarão) ele achou sem emoção. Depois ele pediu corrida mais fluida, sem os anéis, e a coroação começando por quem venceu (no Telão o 2º aparecia antes): feito, com teste.
 
 ## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 

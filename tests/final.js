@@ -4,6 +4,7 @@
 // ABRE (a final não abre), CAIXA (sobra espaço vazio ou a final sai do lugar), RESERVA (sem o arquivo, o fim simples não aparece), TELAO (a TV não abre junto), PULO (não chega ao pódio),
 // CORTA (nome, botão ou linha fora da tela), RESUMO, MINIMIZA, CORRIGE (ponto corrigido depois do fim não entra), SOBRA e ERRO.
 // Na disputa pelo topo: ENTREGA (algo mostra quem venceu antes da coroação) e COBRE (uma torre passa por cima da pergunta).
+// PRIMEIRO (na coroação aparece outra pessoa antes de quem venceu, ou quem venceu sai do quadro no salto) e TRANCO (câmera ou torre dá um pulo entre dois quadros).
 // Nos sons: MUDO (um som da linha do tempo não se ouve numa caixa de som sem graves), CRESCE (o vento da subida não cresce até o fim),
 // PERDE (um engasgo da cena engole sons), DOBRA (a cena refeita no meio repete sons) e SALTO (pular solta os sons todos de uma vez).
 const { launch, phone, wait, URL } = require('./lib');
@@ -60,12 +61,17 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
         const r = e.getBoundingClientRect(); if (r.width && (r.left < R.left - 1 || r.right > R.right + 1)) o.push(e.className + ' ' + e.textContent.slice(0, 20)); if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') o.push('dentro de ' + e.className + ' ' + e.textContent.slice(0, 20)); }); return o; });
       let f = await mede(); if (f.length){ await p.waitForTimeout(900); f = await mede(); }   // o cartão pode estar entrando de lado
       if (f.length) no('CORTA', `${m} ${q}${k}: ${[...new Set(f)].slice(0, 4).join(' · ')}`); }
-    // a disputa: ninguém é apontado como vencedor antes da coroação, e as torres não encostam na pergunta
+    // a disputa: movimento sem tranco, ninguém é apontado como vencedor antes da coroação, e as torres não encostam na pergunta
     for (const [onde, p] of [['celular', H], ['TV', T]]){
       const r = await p.ev(`(() => { const s = PF.sh, T = s.T, e = [], c = []; if (T.tie) return {e, c, tie: 1}; s.draw(T.Td + 1); const nm = s.dl.map(i => s.D.rows[i].nm.replace(/ /g, '\u00a0')), tq = s.hq.textContent; if (nm.length === 2 && !(tq.indexOf(nm[0]) === 0) || s.dl.some((i, k) => k && s.duel[i][0] < s.duel[s.dl[k - 1]][0])) e.push('ordem dos nomes');
         for (let t = T.Ts + .05; t < T.Tx - .02; t += .08){ s.draw(t); const D = s.S.P.filter(o => T.fin.includes(o.i)); if (D.some(o => o.dim || !o.lead)) e.push('torre apagada'); if (new Set(D.map(o => s.lbs[o.i].v)).size > 1) e.push('números diferentes'); if (+s.hr.style.opacity > .05) e.push('cartão de lugar');
           const q = +s.hq.style.opacity > .3 && s.hq.getBoundingClientRect(), R = s.root.getBoundingClientRect(); if (q) D.forEach(o => { const y = s.S.pr(o.x, o.h + o.ty + 1.05 * o.s, o.z)[1] * s.k + R.top; if (y < q.bottom - 2) c.push(t.toFixed(1) + ' ' + Math.round(q.bottom - y)); }); }
         return {e: [...new Set(e)], c}; })()`);
+      const f = await p.ev(`(() => { const s = PF.sh, T = s.T, R = s.D.rows, o = {p: [], t: []}, ve = (S, q) => { if (!(q.s > .05)) return 0; const x = S.pr(q.x, q.h + q.ty + .5 * q.s, q.z); return x[2] > 0 && x[0] > -20 && x[0] < s.W + 20 && x[1] > -20 && x[1] < s.H + 20; };
+        for (let t = T.Tj; t < T.Tc + 1.5; t += 1 / 30){ const S = s.state(t); S.P.forEach(q => { const w = R[q.i].rk === 1; if (w && q.i < 3 && !ve(S, q)) o.p.push('sem ' + R[q.i].nm + ' em Tc' + (t - T.Tc).toFixed(2)); if (!w && t >= T.Tc && ve(S, q)) o.p.push(R[q.i].nm + ' em Tc+' + (t - T.Tc).toFixed(2)); }); }
+        let a, b; for (let t = T.Td; t < T.Tc + .55; t += 1 / 60){ if ((t > T.Tx - .02 && t < T.Tx + .45) || Math.abs(t - T.Tj) < .05){ a = b = null; continue; } const S = s.state(t), c = S.c, m = [c.x - c.lx, c.y - c.ly, c.z, c.fov / 4, c.roll * 8, ...S.P.filter(q => R[q.i].rk === 1 && q.i < 3).flatMap(q => S.pr(q.x, q.h + q.ty + .5, q.z).slice(0, 2).map(v => v / 60))];
+          if (a && b){ const j = Math.max(...m.map((x, i) => Math.abs(x - 2 * b[i] + a[i]))); if (j > .12) o.t.push('Tb' + (t - T.Tb).toFixed(2) + ' ' + j.toFixed(2)); } a = b; b = m; } return o; })()`);
+      if (f.p.length) no('PRIMEIRO', `${m} ${onde}: ${f.p.slice(0, 4).join(' · ')}`); if (f.t.length) no('TRANCO', `${m} ${onde}: ${f.t.slice(0, 6).join(' · ')}`);
       if (r.e.length) no('ENTREGA', `${m} ${onde}: ${r.e.join(', ')}`); if (r.c.length) no('COBRE', `${m} ${onde}: ${r.c.slice(0, 5).join(' · ')}`);
       await p.ev('(PF.sh.draw(PF.sh.T.Tb + 1.6), 1)'); await shot(`${m}-${p === T ? 'tv-' : ''}subida`, p); }
   }
