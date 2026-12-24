@@ -4,7 +4,8 @@
 // ABRE (a final não abre), CAIXA (sobra espaço vazio ou a final sai do lugar), RESERVA (sem o arquivo, o fim simples não aparece), TELAO (a TV não abre junto), PULO (não chega ao pódio),
 // CORTA (nome, botão ou linha fora da tela), RESUMO, MINIMIZA, CORRIGE (ponto corrigido depois do fim não entra), SOBRA e ERRO.
 // Na disputa pelo topo: ENTREGA (algo mostra quem venceu antes da coroação) e COBRE (uma torre passa por cima da pergunta).
-// PRIMEIRO (na coroação aparece outra pessoa antes de quem venceu, ou quem venceu sai do quadro no salto) e TRANCO (câmera ou torre dá um pulo entre dois quadros).
+// TROCA (na revelação dá para ver a cena trocar atrás das peças que limpam a tela),
+// PRIMEIRO (na coroação aparece outra pessoa antes de quem venceu, ou quem venceu sai do quadro na queda) e TRANCO (câmera ou torre dá um pulo entre dois quadros).
 // Nos sons: MUDO (um som da linha do tempo não se ouve numa caixa de som sem graves), CRESCE (o vento da subida não cresce até o fim),
 // PERDE (um engasgo da cena engole sons), DOBRA (a cena refeita no meio repete sons) e SALTO (pular solta os sons todos de uma vez).
 const { launch, phone, wait, URL } = require('./lib');
@@ -68,12 +69,14 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
           const q = +s.hq.style.opacity > .3 && s.hq.getBoundingClientRect(), R = s.root.getBoundingClientRect(); if (q) D.forEach(o => { const y = s.S.pr(o.x, o.h + o.ty + 1.05 * o.s, o.z)[1] * s.k + R.top; if (y < q.bottom - 2) c.push(t.toFixed(1) + ' ' + Math.round(q.bottom - y)); }); }
         return {e: [...new Set(e)], c}; })()`);
       const f = await p.ev(`(() => { const s = PF.sh, T = s.T, R = s.D.rows, o = {p: [], t: []}, ve = (S, q) => { if (!(q.s > .05)) return 0; const x = S.pr(q.x, q.h + q.ty + .5 * q.s, q.z); return x[2] > 0 && x[0] > -20 && x[0] < s.W + 20 && x[1] > -20 && x[1] < s.H + 20; };
-        for (let t = s.rv === 'giro' ? T.Tj : T.Tc; t < T.Tc + s.LD + .85; t += 1 / 30){ const S = s.state(t); S.P.forEach(q => { const w = R[q.i].rk === 1; if (w && q.i < 3 && !ve(S, q)) o.p.push('sem ' + R[q.i].nm + ' em Tc' + (t - T.Tc).toFixed(2)); if (!w && t >= T.Tc && ve(S, q)) o.p.push(R[q.i].nm + ' em Tc+' + (t - T.Tc).toFixed(2)); }); }
-        let a, b; for (let t = T.Td; t < T.Tc + s.LD - .05; t += 1 / 60){ if ((t > T.Tx - (s.rv === 'passa' ? .12 : .02) && t < T.Tx + .45) || Math.abs(t - T.Tj) < .05){ a = b = null; continue; } const S = s.state(t), c = S.c, m = [c.x - c.lx, c.y - c.ly, c.z, c.fov / 4, c.roll * 8, ...S.P.filter(q => R[q.i].rk === 1 && q.i < 3).flatMap(q => S.pr(q.x, q.h + q.ty + .5, q.z).slice(0, 2).map(v => v / 60))];
-          if (a && b){ const j = Math.max(...m.map((x, i) => Math.abs(x - 2 * b[i] + a[i]))); if (j > .12) o.t.push('Tb' + (t - T.Tb).toFixed(2) + ' ' + j.toFixed(2)); } a = b; b = m; } return o; })()`);
-      if (f.p.length) no('PRIMEIRO', `${m} ${onde}: ${f.p.slice(0, 4).join(' · ')}`); if (f.t.length) no('TRANCO', `${m} ${onde}: ${f.t.slice(0, 6).join(' · ')}`);
+        for (let t = T.Tc; t < T.Tc + s.LD + .85; t += 1 / 30){ const S = s.state(t); S.P.forEach(q => { const w = R[q.i].rk === 1; if (w && q.i < 3 && !ve(S, q)) o.p.push('sem ' + R[q.i].nm + ' em Tc' + (t - T.Tc).toFixed(2)); if (!w && t >= T.Tc && ve(S, q)) o.p.push(R[q.i].nm + ' em Tc+' + (t - T.Tc).toFixed(2)); }); }
+        let a, b; for (let t = T.Td; t < T.Tc + s.LD - .05; t += 1 / 60){ if (Math.abs(t - T.Tx) < .02){ a = b = null; continue; } const S = s.state(t), c = S.c, m = [c.x - c.lx, c.y - c.ly, c.z, c.fov / 4, c.roll * 8, ...S.P.filter(q => R[q.i].rk === 1 && q.i < 3).flatMap(q => S.pr(q.x, q.h + q.ty + .5, q.z).slice(0, 2).map(v => v / 60))];
+          if (a && b){ const j = Math.max(...m.map((x, i) => Math.abs(x - 2 * b[i] + a[i]))); if (j > .12) o.t.push('Tb' + (t - T.Tb).toFixed(2) + ' ' + j.toFixed(2)); } a = b; b = m; }
+        // a troca de cena fica atrás das peças: a imagem é a mesma um instante antes e no instante em que troca
+        const cv = document.createElement('canvas'), x = cv.getContext('2d', {willReadFrequently: true}); cv.width = 48; cv.height = 48; const im = t => { s.draw(t); x.clearRect(0, 0, 48, 48); x.drawImage(s.root.querySelector('.pf-cn'), 0, 0, 48, 48); return x.getImageData(0, 0, 48, 48).data; }, A = im(T.Tx - 1e-6), B = im(T.Tx); let d = 0, y = 0; for (let i = 0; i < A.length; i++){ d += Math.abs(A[i] - B[i]) > 24; y += A[i]; } o.w = y < 1e5 ? 'sem imagem' : d > 90 ? d + ' pontos mudam' : ''; return o; })()`);
+      if (f.w) no('TROCA', `${m} ${onde}: ${f.w}`); if (f.p.length) no('PRIMEIRO', `${m} ${onde}: ${f.p.slice(0, 4).join(' · ')}`); if (f.t.length) no('TRANCO', `${m} ${onde}: ${f.t.slice(0, 6).join(' · ')}`);
       if (r.e.length) no('ENTREGA', `${m} ${onde}: ${r.e.join(', ')}`); if (r.c.length) no('COBRE', `${m} ${onde}: ${r.c.slice(0, 5).join(' · ')}`);
-      await p.ev('(PF.sh.draw(PF.sh.T.Tb + 1.6), 1)'); await shot(`${m}-${p === T ? 'tv-' : ''}subida`, p); }
+      await p.ev('(PF.sh.draw(PF.sh.T.Tb + 1.6), 1)'); await shot(`${m}-${p === T ? 'tv-' : ''}subida`, p); for (const [k, x] of [['antes', -.2], ['limpa', 0], ['revela', .3], ['cai', .8]]){ await p.ev(`(PF.sh.draw(PF.sh.T.Tx + ${x}), 1)`); await shot(`${m}-${p === T ? 'tv-' : ''}${k}`, p); } }
   }
   if (WHICH === 'all' || WHICH === 'som') for (const m of Object.keys(FIM).filter(so)){
     console.log('som', m); await cena(FIM[m]); if (!await till('PF.sh && PF.sh.S', 12000)){ no('ABRE', 'som ' + m); continue; }
@@ -87,7 +90,7 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
       const conta = f => { const c = todos.map(() => 0); s.ev = todos.map((e, i) => [e[0], () => c[i]++]); s.sn = -9; f(); return c; };
       o.perde = conta(() => { for (let t = -3; t < T.Tp + 9; t += .55) s.sound(t); }).filter(x => x !== 1).length;
       const t0 = s.t0; o.dobra = conta(() => { for (let t = -3; t < T.Tp + 9; t += .1){ s.sound(t); s.t0 = performance.now() - t * 1000; s.play(); s.pause(); } }).filter(x => x > 1).length;
-      o.salto = conta(() => { s.sound(4); s.t = 4; s.t0 = performance.now() - 4000; s.skip(); s.sound(T.Tc - .2); }).slice().reduce((a, b) => a + b, 0); s.ev = todos; s.t0 = t0; return o; })()`);
+      o.salto = conta(() => { s.sn = 4.3; s.t = 4; s.t0 = performance.now() - 4000; s.skip(); s.sound(T.Tx - .7); }).slice().reduce((a, b) => a + b, 0); s.ev = todos; s.t0 = t0; return o; })()`);
     console.log('  ' + JSON.stringify(r)); if (r.mudo.length) no('MUDO', m + ': ' + r.mudo.join(' · ')); if (!(r.sobe[0] > .02 && r.sobe[1] > r.sobe[0] && r.sobe[2] > r.sobe[1])) no('CRESCE', m + ': ' + r.sobe); if (r.perde) no('PERDE', `${m}: ${r.perde}`); if (r.dobra) no('DOBRA', `${m}: ${r.dobra}`); if (r.salto > 6) no('SALTO', `${m}: ${r.salto}`);
   }
   if (WHICH === 'all' || WHICH === 'toques'){
