@@ -4027,9 +4027,10 @@ const PD_READY = {
     ['apont', 'Apontando', 'Sem votar no celular', '3, 2, 1 e todo mundo aponta', {cfg:{vt:'hand', score:'cards'}}],
     ['foge', 'Fuja da foto', 'Ninguém quer sair', 'ponto para quem escapa da foto', {cfg:{score:'flee'}}],
     ['pic', 'Sem filtro', 'Só adultos', 'zoeira e picantes, voto sem rosto', {cfg:{lv:[2, 3], show:false}}],
+    ['mad', 'Madrugada', 'Mais de 18', 'picantes e +18, voto sem rosto', {cfg:{lv:[3, 4], show:false}}],
     ['turma', 'Da turma', 'Piadas internas', '3 perguntas de cada um no saco', {cfg:{src:['bag'], bagN:3, rounds:12}}],
     ['ano', 'Fim de ano', 'Confraternização', 'festas, amigos, micos e futuro', {cfg:{rounds:12, cats:['ano', 'festa', 'turma', 'mico', 'futuro']}}],
-    ['fam', 'Em família', 'Para todas as idades', 'só leves, sem limite de tempo', {cfg:{lv:[1], vtime:0, cats:['dia', 'turma', 'futuro', 'mico', 'ese', 'tela', 'comida', 'viagem', 'ano']}}],
+    ['fam', 'Em família', 'Para todas as idades', 'só leves, sem limite de tempo', {cfg:{lv:[1], vtime:0, cats:['dia', 'fam', 'turma', 'futuro', 'mico', 'ese', 'tela', 'comida', 'viagem', 'ano']}}],
     ['marat', 'Maratona', 'Partida longa', '25 perguntas, ponto para a foto', {cfg:{rounds:25, score:'cards', board:5}}]]};
 /* ícone e cor de cada pronta: a mesma paleta das regras prontas do Super Senha; a equilibrada é sempre a laranja */
 const PD_FACE = {
@@ -4038,7 +4039,7 @@ const PD_FACE = {
   con: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], calma:['leaf', '#3ddc84'], marat:['trophy', '#b993ff']},
   rabisco: {clas:['card', '#ffad2a'], app:['phone', '#4fc3f7'], rapid:['bolt', '#5aa9ff'], saco:['bag', '#b993ff'], atel:['pencil', '#ff8fb1']},
   impostor: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], escuro:['eye', '#b993ff'], cump:['swap', '#ff5d6c'], pop:['tv', '#9fb3c8'], kids:['smile', '#3ddc84']},
-  cara: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], apont:['hand', '#c0ca33'], foge:['eye', '#2fc7b5'], pic:['flame', '#ff5d6c'], turma:['bag', '#b993ff'], ano:['gift', '#ff8fb1'], fam:['smile', '#3ddc84'], marat:['trophy', '#9fb3c8']}};
+  cara: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], apont:['hand', '#c0ca33'], foge:['eye', '#2fc7b5'], pic:['flame', '#ff5d6c'], mad:['moon', '#c86bff'], turma:['bag', '#b993ff'], ano:['gift', '#ff8fb1'], fam:['smile', '#3ddc84'], marat:['trophy', '#9fb3c8']}};
 const pdReady = m => (PD_READY[m] || []).map(([id, n, f, d, x]) => {
   const v = {cfg: Object.assign({}, pdDef(m), x.cfg)};
   (PD_VIS[m] || []).forEach(k => { if (!(x.cfg && k in x.cfg) && G.cfg[k] !== undefined) v.cfg[k] = G.cfg[k]; });
@@ -15683,7 +15684,7 @@ async function imLab(what, W){
 const CA_DEF = {rounds:10, room:'on', vt:'cel', vtime:30, self:true, show:true, score:'maj', board:3, lv:[1, 2], cats:[], src:['app'], bagN:2, bagOld:0, norep:true, swap:true};
 const CA_ST = {rounds:[1, 1, 50, 'perguntas'], vtime:[5, 0, 180, 's'], board:[1, 0, 10, ''], bagN:[1, 1, 10, ''], bagOld:[1, 0, 50, '']};   // [passo, mínimo, máximo, unidade]
 const CA_SEG = {caroom:['room', ['on', 'off']], cavt:['vt', ['cel', 'hand']], casc:['score', ['maj', 'cards', 'flee']]};
-const CA_LV3 = [[1, 'Leve', '#3ddc84', 'smile', 'para qualquer mesa'], [2, 'Zoeira', '#ffad2a', 'wink', 'provoca, com carinho'], [3, 'Picante', '#ff5d6c', 'flame', 'só entre adultos']];
+const CA_LV3 = [[1, 'Leve', '#3ddc84', 'smile', 'para qualquer mesa'], [2, 'Zoeira', '#ffad2a', 'wink', 'provoca, com carinho'], [3, 'Picante', '#ff5d6c', 'flame', 'ex, beijo e ciúme'], [4, 'Mais de 18', '#c86bff', 'moon', 'só entre adultos']];
 const CA_LIVE = /^(vote|reveal|score)$/, CA_IN = 3000;   // a pergunta fica sozinha em cena antes de abrir a votação
 const caOn = () => !!(G && G.mode === 'cara'), caStaged = () => caOn() && CA_LIVE.test(G.phase);
 const caNd = id => /^nm-/.test(id || ''), caAq = id => caNd(id) || gOnline(id), caHere = () => (G.pl || []).filter(caAq);
@@ -15693,7 +15694,7 @@ const caKeep = () => { if (NET.role === 'host' && CAD) try{ localStorage.setItem
 function caLoad(){ if (CAD && G && CAD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.cad') || 'null'); if (d && G && d.gid === G.gid) CAD = d; }catch(_){} }
 
 /* ---------- perguntas (perguntas.js, carregado só quando o modo abre) ---------- */
-const CA_VER = 205;
+const CA_VER = 208;
 function caBank(){
   if (CAB) return Promise.resolve(CAB); if (caBankW) return caBankW;
   return caBankW = new Promise(res => {
@@ -15721,7 +15722,7 @@ function caDraw(){
   const now = CAD && CAD.gid === G.gid && CAD.out || [], F = L.filter(x => !now.includes(normT(x.t))); if (F.length) L = F;
   const U = new Map((c.norep ? S.g.caUsed || [] : []).map((x, i) => [x, i])), N = L.filter(x => !U.has(normT(x.t)));
   if (N.length) L = N; else if (U.size) L = L.sort((a, b) => U.get(normT(a.t)) - U.get(normT(b.t))).slice(0, 12);
-  const K = [...new Set(L.map(x => x.k))], O = K.length > 1 && G.q ? K.filter(k => k !== G.q.k) : K, k = pick(O), x = pick(L.filter(y => y.k === k));
+  const K = [...new Set(L.map(x => x.k))], O = K.length > 1 && G.q ? K.filter(k => k !== G.q.k) : K, k = pick(O), M = L.filter(y => y.k === k), v = pick([...new Set(M.map(y => y.n))]), x = pick(M.filter(y => y.n === v));
   if (G.gid !== MV.labG){ const u = normT(x.t); S.g.caUsed = (S.g.caUsed || []).filter(w => w !== u).concat(u).slice(-3000); save(); } return {t: x.t, h: x.h, k: x.k};
 }
 
@@ -15826,7 +15827,7 @@ function caCfgOk(k, v){
   if (CA_ST[k]) return isFinite(v) ? Math.max(CA_ST[k][1], Math.min(CA_ST[k][2], Math.round(+v))) : undefined;
   if (k === 'room' || k === 'vt' || k === 'score') return CA_SEG[{room:'caroom', vt:'cavt', score:'casc'}[k]][1].includes(v) ? v : undefined;
   if (k === 'self' || k === 'show' || k === 'norep' || k === 'swap') return !!v;
-  if (k === 'lv'){ const L = Array.isArray(v) ? [1, 2, 3].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
+  if (k === 'lv'){ const L = Array.isArray(v) ? [1, 2, 3, 4].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
   if (k === 'src'){ const L = Array.isArray(v) ? ['app', 'bag'].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
   if (k === 'cats'){ if (!Array.isArray(v)) return undefined; const K = caCats().map(x => x[0]); if (!K.length) return v.filter(x => typeof x === 'string'); const L = K.filter(x => v.includes(x)); return L.length === K.length ? [] : L; }
 }
@@ -16059,7 +16060,7 @@ function caSetupHTML(){
     ${bag ? `<div class="mgt">Saco preto</div><div class="mgroup"><div class="mrow"><span>Perguntas de cada um</span>${caStep('bagN')}</div>${optD('Ninguém fica sabendo quem escreveu. O que a mesa escreve fica guardado neste aparelho.')}
     <div class="mrow"><span>Perguntas guardadas</span>${caStep('bagOld')}</div>${optD('O saco já abre com perguntas de outras partidas.')}
     <div class="mrow"><span>Guardadas até agora</span><span class="im-qt"><span class="im-qn">${ssSack().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="sack">Ver</button></span></div></div>` : ''}
-    <div class="mgt">Nível</div><div class="mix-g3">${CA_LV3.map(([v, l, col, ic, d]) => mixOp(c.lv.includes(v), `data-im="lv" data-v="${v}"`, col, mixIc(ic), l, d)).join('')}</div>${optD(`São ${nQ(1)} leves, ${nQ(2)} de zoeira e ${nQ(3)} picantes. As picantes falam de ex, beijo e paquera, sem nada explícito.`)}
+    <div class="mgt">Nível</div><div class="mix-g3 ca-g2">${CA_LV3.map(([v, l, col, ic, d]) => mixOp(c.lv.includes(v), `data-im="lv" data-v="${v}"`, col, mixIc(ic), l, d)).join('')}</div>${optD(`São ${nQ(1)} leves, ${nQ(2)} de zoeira, ${nQ(3)} picantes e ${nQ(4)} para maiores de 18. As de mais de 18 falam de sexo em tom de piada, sem nada explícito. Os níveis ligados saem na mesma medida.`)}
     <div class="mgt mix-hd"><span>Temas</span><span class="mix-ls"><button class="mix-lk press" data-im="cats" data-v="*" ${c.cats.length ? '' : 'disabled'}>Ligar todos</button></span></div><div class="mix-g3">${K.map(([k, l, col, ic]) => mixOp(on(k), `data-im="cats" data-v="${k}"`, col, mixIc(ic), l)).join('')}</div>
     <div class="mix-nt">${!CAB ? '…' : L ? `${imPl2(L, 'pergunta', 'perguntas')} com essa escolha.` : 'Nenhuma com essa escolha. Ligue outro tema ou outro nível.'}</div>
     <div class="mgt">Repetição</div><div class="mgroup">${imTog('norep', 'Evitar as que já saíram', c.norep ? 'O app dá preferência às novas. Quando faltam, voltam as mais antigas.' : 'Qualquer pergunta pode sair de novo em outra partida.')}

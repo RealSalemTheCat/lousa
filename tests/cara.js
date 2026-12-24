@@ -8,7 +8,7 @@ const till = async (P, x, ms = 15000) => { const t = Date.now(); while (Date.now
 const start = async (H, cfg = '{}') => { await H.ev(`(botThink = () => {}, startMode('cara'), caBank(), Object.assign(G.cfg, ${cfg}), 1)`); await till(H, '!!CAB'); await H.ev(`(act({t:'start'}), 1)`); if (!await till(H, `G.phase === 'vote' || G.phase === 'bag'`)) no('FIM', 'não começou'); };
 const CASE = {
   async banco(){
-    const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, '..', 'perguntas.js'), 'utf8'))(w); const seen = new Set(), n = {1:0, 2:0, 3:0}, norm = t => t.normalize('NFD').replace(/[^a-zA-Z ]/g, '').toLowerCase();
+    const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, '..', 'perguntas.js'), 'utf8'))(w); const seen = new Set(), n = {1:0, 2:0, 3:0, 4:0}, norm = t => t.normalize('NFD').replace(/[^a-zA-Z ]/g, '').toLowerCase();
     for (const [id, nome, cor, , txt] of w.CA_BANK){ const L = txt.split('\n').filter(Boolean); if (L.length < 20) no('BANCO', nome + ' com ' + L.length); if (!/^#[0-9a-f]{6}$/.test(cor)) no('BANCO', 'cor de ' + id);
       for (const l of L){ const [t, h, v, x] = l.split('|'); if (x !== undefined || !n.hasOwnProperty(v)) no('BANCO', 'linha: ' + l); n[v]++; if (!/^Quem .+\?$/.test(t) || t.length > 74 || t.split(' ').some(p => p.length > 16)) no('BANCO', 'pergunta: ' + t + ' ' + t.length); if (!h || h.length > 26) no('BANCO', 'título: ' + h); for (const k of [norm(t), 'h ' + norm(h)]){ if (seen.has(k)) no('BANCO', 'repetida: ' + l); seen.add(k); } } }
     console.log('banco', JSON.stringify(n)); return [];
