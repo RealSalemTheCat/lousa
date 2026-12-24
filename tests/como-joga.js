@@ -1,0 +1,31 @@
+// Como joga: a explicação animada antes da partida, no celular do anfitrião, no Telão e com cada combinação de regras.
+// Uso: node tests/como-joga.js [casos,separados]   (CEL, SCH, TV=1280x720, N=5 pessoas, FOTOS=1 grava tests/out/cj-<caso>-<passo>.png)
+// Falha com: ABRE, PASSO (dedo fora do botão ou passo que não termina), TELAO (TV em outro passo), CORTA (texto não cabe), FORA (celular de mentira fora do lugar), SUJA (mudou a partida), FECHA, COMECA e ERRO.
+const { launch, hostTv, wait, OUT } = require('./lib'), path = require('path');
+const CASOS = {normal: '{}', saco: `{src:['app','bag']}`, um: `{room:'off'}`, aponta: `{vt:'hand'}`, cego: `{show:false, swap:false, self:false, vtime:0, board:0, score:'flee'}`};
+const FIM = {bag:4600, ask:2300, swap:4700, pass:3500, vote:5700, hand:8300, photo:7600, score:3700};
+(async () => {
+  const b = await launch(), bad = [], no = (k, x) => { bad.push(`${k} ${x}`); console.log('  falhou:', k, x); }, [w, h] = (process.env.TV || '1280x720').split('x').map(Number), {H, T, end} = await hostTv(b, {n: (+process.env.N || 5) - 1, w, h}), er = [];
+  for (const P of [H, T]) P.on('console', m => { if (m.type() === 'error' && !/WebSocket|ERR_|net::/.test(m.text())) er.push(m.text()); });
+  await H.ev(`(S.g.scheme = '${process.env.SCH || 'dark'}', S.g.mute = true, save(), applyTheme(), botThink = () => {}, 1)`); await wait((+process.env.N || 5) * 220);
+  for (const [c, cfg] of Object.entries(CASOS)){
+    if (process.argv[2] && !process.argv[2].split(',').includes(c)) continue; await H.ev(`(startMode('cara'), Object.assign(G.cfg, CA_DEF, ${cfg}), ${c === 'um' ? `(S.g.ssNames = ['Vovó Lurdes','Tio Zé','Maria Fernanda','Bartolomeu'].map((name, i) => ({id:'nm-t' + i, name, icon:'star', accent: ACCENTS[i], on:true})))` : '(S.g.ssNames = [])'}, gPush(), 1)`); await wait(500);
+    const antes = await H.ev(`JSON.stringify([G.cfg, G.totals, G.cards, G.phase])`), bt = await H.$('.mode [data-cj="go"]'); if (!bt){ no('ABRE', c + ' sem botão'); continue; } await bt.click(); await wait(700);
+    const L = await H.ev(`cjList().map(x => Object.keys(CA_CJ).find(k => CA_CJ[k] === x.run))`); console.log(c, L.join(' > '));
+    for (let i = 0; i < L.length; i++){
+      if (process.env.FOTOS) for (const k of [.35, .62]){ await wait(FIM[L[i]] * (k === .35 ? .35 : .27)); await H.shot(`cj-${process.env.TAG || ""}${c}-${i}${L[i]}-${k}`); if (k === .62) await T.shot(`cj-${process.env.TAG || ""}${c}-${i}${L[i]}-tv${k}`); }
+      await wait(FIM[L[i]] * (process.env.FOTOS ? .38 : 1) + 300);
+      for (const [P, nm] of [[H, 'celular'], [T, 'Telão']]){
+        const r = await P.evaluate(() => { const q = s => document.querySelector(s), e = q('.cj'); if (!e) return null; const R = x => x.getBoundingClientRect(), a = R(e), f = R(q('.cj-ph')), t = q('.cj-tx:last-child'), c = R(q('.cj-cap')), tr = R(t), sp = R(q('.cj-sp'));
+          return {t: q('.cj-t1').textContent, on: document.querySelectorAll('.cj-sg.on').length, corta: tr.height > c.height + 1 || [...t.children].some(x => x.scrollWidth > x.clientWidth + 1), fora: f.left < sp.left - 1 || f.right > sp.right + 1 || f.top < sp.top - 1 || f.bottom > sp.bottom + 1 || a.width < 100, k: f.width / 340, dedo: !!q('.cj-fg.on'), n: document.querySelectorAll('.cj').length}; });
+        if (!r){ no('ABRE', `${c} ${L[i]} ${nm}`); continue; } if (r.on !== i + 1) no(nm === 'celular' ? 'PASSO' : 'TELAO', `${c} ${L[i]}: ${r.on} de ${i + 1}`); if (r.corta) no('CORTA', `${c} ${L[i]} ${nm}`); if (r.fora || r.k < .5) no('FORA', `${c} ${L[i]} ${nm} escala ${r.k.toFixed(2)}`); if (r.dedo && L[i] !== 'x') no('PASSO', `${c} ${L[i]} ${nm}: o dedo ficou`); if (r.n > 1) no('ABRE', 'duas telas');
+      }
+      if (process.env.FOTOS){ await H.shot(`cj-${process.env.TAG || ""}${c}-${i}${L[i]}-fim`); await T.shot(`cj-${process.env.TAG || ""}${c}-${i}${L[i]}-tvfim`); }
+      if (i < L.length - 1) await H.click('.cj [data-cj="next"]');
+    }
+    if (await H.ev(`JSON.stringify([G.cfg, G.totals, G.cards, G.phase])`) !== antes) no('SUJA', c);
+    if (c === 'normal'){ await H.click('.cj [data-cj="prev"]'); await wait(900); if (await H.ev('G.cj.i') !== L.length - 2) no('PASSO', 'voltar'); await H.click('.cj [data-cj="x"]'); await wait(700); if (await H.$('.cj') || await T.$('.cj') || await H.ev('!!G.cj || !!CJ.st')) no('FECHA', c); await H.click('.mode [data-cj="go"]'); await wait(500); for (let i = 1; i < L.length; i++){ await H.click('.cj [data-cj="next"]'); await wait(420); } }
+    await H.click('.cj [data-cj="start"]'); await wait(1300); const f = await H.ev('G.phase'); if (f !== (c === 'saco' ? 'bag' : 'vote') || await H.ev('!!G.cj') || await H.$('.cj') || await T.$('.cj')) no('COMECA', c + ' ' + f); await H.ev('(endMode(), 1)'); await wait(400);
+  }
+  [...H.errs, ...T.errs, ...er].forEach(x => no('ERRO', x)); await end(); await b.close(); console.log(bad.length ? 'FALHOU\n' + bad.join('\n') : 'ok'); process.exit(bad.length ? 1 : 0);
+})();

@@ -158,6 +158,16 @@ Aparece uma pergunta ("Quem demora mais para sair de casa?"), cada um vota em se
 - **Telão em pé**: a carta mede o vão entre as duas fileiras (`this.fr`), nunca um tamanho solto; as fileiras decidem juntas se cabem nomes (`all`, `k`). Quem chega no meio nasce no próprio lugar (`nw`, em `at`).
 - Teste: `node tests/cara.js [banco|ordem|segredo|entra|passa|saco|lugar]`, `node tests/sorte.js cara`; quadros com `node tests/cara-quadros.js [cenas]` (`TELAO=1280x640`).
 
+## Como joga: a explicação antes da partida (classes `cj-`)
+
+Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma explicação de 4 a 6 passos, com o jogo numa tela pequena e um dedo tocando nos botões. O anfitrião passa, volta, fecha ou começa dali mesmo. Por enquanto só no É a Sua Cara.
+
+- **Estado**: `G.cj` = `{i, at, s, p, c}` (passo, hora do passo, hora da abertura, quem aparece, cartões de quem não está na sala). A fase continua `setup` e nada da partida muda. Ação: `{t:'cj', i}` (`-1` fecha). `cjSync` abre, troca e fecha, chamado por `renderMode` e `tvRender`.
+- **A tela pequena é o palco de verdade** (`cjStage(CaStage)`), com 320 × 548 px (470 em tela baixa), ampliado por `transform` (`cjFit`). Nunca desenhe a tela à parte: mudou o jogo, a explicação muda junto. A foto roda o próprio `CA_PH.reveal`, que lê a partida por `s.g`; na explicação `s.g` é uma partida de mentira (nunca escreva nela em `G`).
+- **Passo novo**: `run(s, t)` com os tempos em `s.til`; `s.go(peça)` leva o dedo e o contorno, `s.tap(peça)` toca, `s.away()` recolhe. Todo passo monta a cena inteira, porque o anfitrião pode voltar, e termina parado.
+- **Jogo novo**: uma entrada em `CJ_M` (`stage`, `cast`, `start`, `steps`) e `cjBtn()` no rodapé da preparação. Os passos seguem as regras escolhidas: o que está desligado não aparece. Título até cinco palavras e texto em duas linhas a 320 px.
+- Teste: `node tests/como-joga.js [normal,saco,um,aponta,cego]` (`CEL`, `SCH`, `TV`, `N`, `FOTOS=1`). Laboratório: "Como joga".
+
 ## Design: regras já decididas
 
 - **Reaproveite os padrões existentes** antes de criar outro: botões `nbtn` / `nbtn pri` + `press` (o primário é o gradiente com relevo), seletor `seg(...)`, `stepper(...)`, grupos `mgroup`/`mrow`/`mdesc`, cabeçalho `mHead`/`cxHead`, títulos de seção, link de texto.
