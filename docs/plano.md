@@ -207,6 +207,7 @@ acabamento do Conexões, que tem palco próprio com carta, carimbos, match, voo 
    - Juntar sempre à mão para o anfitrião, na votação e no resumo da categoria.
    - Votar de novo no resumo; o placar da rodada abre o resumo de qualquer categoria. O Conexões ganhou o mesmo na conferência do par.
    - Anulada e "já usada": o número incha e murcha a cada passo até o 0 e a carta inteira treme, sem "−10"; Juntar azul, ao lado dos botões de voto, e a sugestão de parecidas só para o anfitrião, na linha de "Já saíram".
+   - Publicado na v194 (24/12): a pulsação do voto passava por cima do número. Agora nasce dentro do botão, embaixo do selo, na Adedonha e no Conexões (`tests/selo-voto.js`).
 6. Mesmo exercício depois para o Rabisco.
 
 ## 6. Resumo do jogador volta para onde a pessoa estava (feito na v148, conferido no aparelho)
@@ -279,6 +280,9 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
 13. **Feito (v184), falta conferir no aparelho.** Quem marca = Adversário: rodízio (de fábrica) ou sorteio, com a explicação de quem é o adversário em cada formato logo abaixo da opção. Na testa, a carta fica num celular e o controle no do adversário (antes o do adversário virava a carta). Na antessala, tocar em outro celular em “Escolhido” agora muda a tela na hora.
 14. **Feito (v184), falta conferir no aparelho.** Seletores com texto quase estourando, no app inteiro, e o botão Zerar em duas linhas; `tests/apertado.js` acusa se voltar.
 15. **Feito (v184), falta conferir no aparelho.** Busca de defeitos que quebram a partida (pedido do dono), com `tests/ss-sorte.js`: três rodadas com o banco do app não acabavam (agora “Cartas da partida”, 30 de fábrica); a vez abria com a senha que ficou à mostra na anterior; saco sem reposição gerava vezes vazias; encomenda e rodadas ficavam ligadas ao trocar para a Rajada; pular a vez perdia a encomenda; “Juntar numa só” não juntava senhas iguais; quem marca caía e ninguém assumia; quem saía prendia o saco; o anfitrião recarregar no fim da vez ou no sorteio prendia a partida; senha derrubada voltava na rodada seguinte.
+16. **Feito (v193), falta conferir no aparelho.** Senhas que voltavam de um dia para o outro com "Evitar as que já saíram" ligada (relato do dono, 24/12/2026):
+    os celulares dos convidados também anotam, para valer quando o anfitrião muda, e com poucas novas voltam primeiro as mais antigas (antes voltava tudo).
+    Continua contando só a acertada, pulada ou anulada (escolha do dono). `tests/ss-repetida.js` confere.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 
