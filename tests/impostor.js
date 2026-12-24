@@ -1,6 +1,6 @@
 // Impostor: segredo dos papéis, quedas, quem entra e sai, pontos, partida inteira e posição de tudo na tela.
-// Uso: node tests/impostor.js [segredo|queda|entra|sai|roda|pontos|partida|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
-// Falha com: VAZOU (a palavra ou o impostor chegou a quem não podia), PAPEL, VOLTA (recarregou e não recebeu a carta), ENTRA (voltou e ficou fora da rodada), PASSA (a vez não andou),
+// Uso: node tests/impostor.js [segredo|queda|entra|sai|roda|tempo|pontos|partida|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
+// Falha com: VAZOU (a palavra ou o impostor chegou a quem não podia), PAPEL, VOLTA (recarregou e não recebeu a carta), ENTRA (voltou e ficou fora da rodada), PASSA (a vez não andou), TEMPO (o relógio da dica não zera, corta a vez de outro ou sobra na fase seguinte),
 // SORTEIA (o impostor saiu e nada mudou), RODA (na nova volta, um rosto encosta em outro, no texto ou na borda), PONTOS, FIM, FORA (alguém saiu do palco), COBRE (rosto ou nome por cima de outro), ERRO.
 const { pair, launch, phone, wait, OUT } = require('./netlib');
 const WHICH = process.argv[2] || 'all', bad = [], no = (k, x = '') => { bad.push(`${k} ${x}`); console.log('  falhou:', k, x); };
@@ -65,6 +65,15 @@ const CASE = {
       if (!r.n || r.min < 1.2 || r.fora || r.texto) no('RODA', `${N} em ${C} ${JSON.stringify(r)}`); if (!await till(H, `IMS && IMS.rd === IMS.key && IMS.ci === 0`, 4000)) no('PASSA', 'a vez não chegou depois da roda'); L.push(H);
     }
     console.log('roda ok até aqui'); return L;
+  },
+  // tempo para a dica: passa sozinho no fim, recomeça quando alguém passa antes e não sobra para a decisão
+  async tempo(b){
+    const P = await pair(b, {bots: 1}), {H, Gp} = P; await H.ev(`(botThink = () => {}, 1)`); await start(H); await H.ev(`(G.cfg.ctime = 5, act({t:'goclue'}), 1)`);
+    if (!await till(H, `TM.run`, 4000) || !await till(Gp, `TM.run && IMS.e.classList.contains('ckon')`, 2000)) no('TEMPO', 'o relógio não começou'); if (await H.ev(`G.ci`)) no('TEMPO', 'a vez andou antes da hora');
+    if (!await till(H, `G.ci === 1`, 7500)) no('PASSA', 'o tempo acabou e a vez não andou'); if (!await till(H, `TM.run && tmLeft() > 4000`, 3000)) no('TEMPO', 'a vez nova não ganhou o próprio tempo');
+    await wait(3300); await H.ev(`(act({t:'clue', i:1, s:1}), 1)`); await wait(1800); const r = await H.ev(`JSON.stringify([G.ci, TM.run, tmLeft()])`).then(JSON.parse); if (r[0] !== 2 || !r[1] || r[2] < 3000) no('TEMPO', 'passou antes e o tempo antigo continuou ' + r);
+    await H.ev(`(act({t:'clue', i:2, s:1}), 1)`); if (!await till(H, `G.phase === 'decide'`, 4000) || await H.ev(`TM.run`)) no('TEMPO', 'sobrou relógio na decisão'); await wait(5500); if (await H.ev(`G.phase !== 'decide'`)) no('TEMPO', 'mexeu na decisão');
+    console.log('tempo ok até aqui'); return [H, Gp];
   },
   async pontos(b){
     const H = await phone(b); await H.ev(`(simStart(4), 1)`); await wait(2600); await start(H);

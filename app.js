@@ -2976,7 +2976,7 @@ const TPC = (() => {
       Object.assign(this, {h: host, rad, fixed, z, lite, q: q || 1, old: true, key: '', k: '', b: [], pt: [], rp: [], hue: AM.map(x => x.slice()), end: -1, fj: 9, s1: 0, idle: 0});
       this.c = document.createElement('canvas'); this.c.className = 'tp-rim' + (fixed ? ' tp-fx' : ''); host.append(this.c); this.g = this.c.getContext('2d'); rims.add(this); if (sized && !fixed) sized.observe(host);
     }
-    off(){ rims.delete(this); if (sized && !this.fixed) sized.unobserve(this.h); this.c.remove(); }
+    off(){ rims.delete(this); if (sized && !this.fixed) sized.unobserve(this.h); const c = this.c; if (this.k !== 'baile' || calm || document.hidden) c.remove(); else c.animate([{opacity: getComputedStyle(c).opacity}, {opacity:0}], {duration:320, easing:'ease-out', fill:'forwards'}).onfinish = () => c.remove(); }
     /* o caminho em pontos, a partir do meio do alto; o tamanho só é medido quando muda (medir a cada quadro travava o teclado do iPhone) */
     fit(){
       if (!this.old || (this.W && Fin.on && !Fin.done)) return !!this.W; this.old = false; // o teclado fechando não estica o contorno: a cobertura parte dele
@@ -3444,7 +3444,7 @@ function timerDone(){
   clearInterval(TM.iv); TM.run = false; if (!NET.role) roomAwake(false);
   // o FIM só cobre a tela quando ela vai mudar. Na Adedonha quem cobre é o STOP!; no "só avisar" ninguém é interrompido
   if (TV.on && !G) TV.revAt = timerEnds() === 'reveal' ? Date.now() + 2400 : 0;
-  const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || m === 'impostor' || (m !== 'stop' && te !== 'warn'));
+  const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || (m === 'impostor' && G.phase !== 'clue') || (m !== 'stop' && m !== 'impostor' && te !== 'warn'));
   if (!S.g.mute && ac()){ try{ const R = NET.role === 'guest' ? (NET.rules || {}) : S.g; endSound(R.tEndSnd || 'estilo', big); }catch(_){} }
   if (navigator.vibrate) try{ navigator.vibrate([140, 80, 140]); }catch(_){}
   setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; TPC.clear(); render(); } }, 2600);
@@ -14142,8 +14142,8 @@ function gameClick(t){
    - G.at é a hora (do anfitrião) em que a fase começou e G.til a hora em que ela acaba sozinha. As telas são contas de G.at
      (ImStage), então celular e Telão andam juntos e quem chega no meio vai direto para o ponto certo.
    - Um palco só (class ImStage) desenha tudo, no celular e no Telão: as pessoas são os mesmos elementos do começo ao fim. */
-const IM_DEF = {rounds:5, imps:0, maxr:0, dec:'table', vtime:60, last:'voice', ltime:20, cat:true, know:false, swap:true, diff:[1, 2], cats:[]};
-const IM_ST = {rounds:[1, 1, 20, 'rodadas'], imps:[1, 0, 5, ''], maxr:[1, 0, 6, ''], vtime:[15, 0, 300, 's'], ltime:[5, 10, 90, 's']};   // [passo, mínimo, máximo, unidade]
+const IM_DEF = {rounds:5, imps:0, maxr:0, dec:'table', ctime:0, vtime:60, last:'voice', ltime:20, cat:true, know:false, swap:true, diff:[1, 2], cats:[]};
+const IM_ST = {rounds:[1, 1, 20, 'rodadas'], imps:[1, 0, 5, ''], maxr:[1, 0, 6, ''], ctime:[5, 0, 120, 's'], vtime:[15, 0, 300, 's'], ltime:[5, 10, 90, 's']};   // [passo, mínimo, máximo, unidade]
 const IM_SEG = {imdec:['dec', ['table', 'fixed']], imlast:['last', ['voice', 'type', 'no']]};
 const IM_LIVE = /^(intro|card|clue|decide|vote|reveal|last|score)$/;
 const imOn = () => !!(G && G.mode === 'impostor'), imStaged = () => imOn() && IM_LIVE.test(G.phase);
@@ -14154,7 +14154,7 @@ const imNeed = () => { const n = imHere().length; return (n >> 1) + 1; };
 const imHere = () => (G.pl || []).filter(gOnline);
 const imNames = l => { const n = l.map(gName), z = n.pop(); return n.length ? n.join(', ') + ' e ' + z : z || ''; };
 const imCats = () => SS_CATS.map((c, i) => [c[0], c[1], i]).filter(c => c[0] !== 'expressoes');   // expressão entrega demais: fica fora do banco do jogo
-let IMD = null, IMR = null; const IMH = {k:'', t:0, tup:0, gone:0, jd:0};
+let IMD = null, IMR = null; const IMH = {k:'', t:0, tup:0, gone:0, jd:0, ct:0, ck:''};
 function imKeep(){ if (NET.role === 'host' && IMD) try{ localStorage.setItem('lousa.imd', JSON.stringify(IMD)); }catch(_){} }
 function imLoad(){ if (IMD && G && IMD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.imd') || 'null'); if (d && G && d.gid === G.gid) IMD = d; }catch(_){} }
 /* o papel de cada um: w = palavra (vazia para o impostor), i = é impostor, m = os outros impostores (se a regra deixa saber) */
@@ -14183,7 +14183,7 @@ function imWord(){
   const cs = [...new Set(F.map(x => x.c))], c = pick(cs), x = pick(F.filter(y => y.c === c));
   if (G.gid !== MV.labG){ S.g.imUsed = [...(S.g.imUsed || []), normT(x.w)].slice(-3000); save(); } return x;
 }
-function imGo(ph, o){ Object.assign(G, {phase: ph, at: Date.now(), til: 0}, o); gPush(); }
+function imGo(ph, o){ if (G.phase === 'clue' && ph !== 'vote') imClueOff(); Object.assign(G, {phase: ph, at: Date.now(), til: 0}, o); gPush(); }
 /* sw: 1 = troca pedida, 2 = o impostor saiu da sala */
 function imDeal(sw){
   imSit(imLate());
@@ -14245,8 +14245,17 @@ function imArm(){
   if (NET.role !== 'host' || !imOn()){ hostClear(IMH.t); IMH.t = 0; IMH.k = ''; return; }
   const k = [G.gid, G.phase, G.round, G.spin, G.step, G.ci, G.ri, G.til].join('|'); if (k === IMH.k) return; IMH.k = k; hostClear(IMH.t); IMH.t = 0;
   if (G.til) IMH.t = hostLater(() => { IMH.t = 0; IMH.k = ''; imNext(); }, Math.max(40, G.til - Date.now()));
-  imCheck();   // fase ou vez nova pode começar com alguém já fora da sala, ou com alguém de volta esperando para entrar
+  imClueT(); imCheck();   // fase ou vez nova pode começar com alguém já fora da sala, ou com alguém de volta esperando para entrar
 }
+/* tempo para a dica (cfg.ctime): cada vez tem o seu, e ele só começa quando a pessoa já está em cena (imClueA).
+   Até lá o relógio da vez anterior continua valendo por baixo, apagado: por isso o fim dele é ignorado (IMH.ck) */
+const imClueA = () => G.ci ? 650 : G.step > 1 ? IM_WH + 650 : 1350;
+function imClueT(){
+  if (G.phase !== 'clue' || !G.cfg.ctime || G.ci >= G.order.length) return; const k = [G.gid, G.spin, G.step, G.ci, G.at].join('|'); if (k === IMH.ck) return;
+  const back = !IMH.ck && (TM.run || TM.paused); IMH.ck = k; hostClear(IMH.ct); IMH.on = back ? k : ''; if (back) return; if (TM.run && tmLeft() < 900) stopTimer();   // recarregou a página no meio da vez: o relógio voltou com a sessão
+  IMH.ct = hostLater(() => { if (imOn() && G.phase === 'clue' && IMH.ck === k){ IMH.on = k; startTimer(G.cfg.ctime * 1000); } }, Math.max(0, G.at + imClueA() - Date.now()));
+}
+function imClueOff(){ hostClear(IMH.ct); IMH.ck = IMH.on = ''; if (TM.run || TM.paused) stopTimer(); }
 function imNext(){
   if (NET.role !== 'host' || !imOn()) return; const p = G.phase; imLoad(); if (!IMD && p !== 'intro' && p !== 'score' && p !== 'end'){ imDeal(1); return; }
   if (p === 'intro') imDeal();
@@ -14258,11 +14267,11 @@ function imNext(){
   else if (p === 'last' && !G.rp) imMark(imSame(G.gs, IMD.w));
 }
 function imAfterClues(){ if (G.step >= imMr()) imVote(0); else if (G.cfg.dec === 'fixed') imGo('clue', {step: G.step + 1, ci:0}); else imGo('decide', {dec:{}, dw:null, dby:0}); }
-function imVote(ri, tie){ IMD.votes = {}; imKeep(); if (G.cfg.vtime) startTimer(G.cfg.vtime * 1000); imGo('vote', {ri, tie: tie || [], voted:[], rv:null, tup:0}); }
+function imVote(ri, tie){ IMD.votes = {}; imKeep(); if (G.phase === 'clue') imClueOff(); if (G.cfg.vtime) startTimer(G.cfg.vtime * 1000); imGo('vote', {ri, tie: tie || [], voted:[], rv:null, tup:0}); }
 function imLast(){ if (G.cfg.ltime) startTimer(G.cfg.ltime * 1000); imGo('last', {rp:'', gs:'', tup:0, vat:0, jd: imJudge()}); }
 /* o tempo acabou (em todos os aparelhos; só o anfitrião muda a fase, com o FIM já cobrindo a tela) */
 function imTimeUp(){
-  if (NET.role !== 'host' || !imOn()) return; const k = G.phase + G.spin + G.ri, cov = TPC.on(); if (G.phase !== 'vote' && G.phase !== 'last') return;
+  if (NET.role !== 'host' || !imOn()) return; const k = G.phase + G.spin + G.ri, cov = TPC.on(); if (G.phase === 'clue'){ const c = IMH.on; if (c) hostLater(() => { if (imOn() && G.phase === 'clue' && c === IMH.ck && !G.til) imClue(1); }, 750); return; } if (G.phase !== 'vote' && G.phase !== 'last') return;
   hostLater(() => { if (!imOn() || k !== G.phase + G.spin + G.ri) return;
     if (G.phase === 'vote') imTally(cov ? 1000 : 200); else if (!G.rp){ if (G.cfg.last === 'type' && !G.gs) imMark(false, cov ? 1300 : 400); else { G.tup = 1; gPush(); } } }, cov ? 650 : 900);
 }
@@ -14287,7 +14296,7 @@ function imCheck(){
 }
 function imClue(d){
   let i = G.ci + d; while (d > 0 && i < G.order.length && !gOnline(G.order[i])) i++; if (i < 0) i = 0;
-  if (i >= G.order.length){ G.til = Date.now() + 750; G.ci = G.order.length; G.at = Date.now(); gPush(); } else { G.ci = i; G.til = 0; G.at = Date.now(); gPush(); }
+  if (i >= G.order.length){ imClueOff(); G.til = Date.now() + 750; G.ci = G.order.length; G.at = Date.now(); gPush(); } else { G.ci = i; G.til = 0; G.at = Date.now(); gPush(); }
 }
 
 /* ---------- ações (só o anfitrião executa) ---------- */
@@ -14440,7 +14449,9 @@ const IM_EO = 'cubic-bezier(.2,.8,.3,1)', IM_SPRING = window.CSS && CSS.supports
 const imEl = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; }, imPop = u => 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
 const im$ = (s, r) => r.querySelector(s), im$$ = (s, r) => [...r.querySelectorAll(s)];
 const IM_X = '<svg class="im-xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', IM_CTI = '<svg class="im-hbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
-const imBt = (t, a, p, x = '') => `<button class="im-bt ${p ? 'im-pri' : ''}" data-im="${a}" ${x}>${t}</button>`;
+const imBt = (t, a, p, x = '') => `<button class="nbtn press im-bt ${p ? 'pri im-pri' : ''}" data-im="${a}" ${x}>${t}</button>`;
+/* o veredito usa a receita do Vale / Não vale dos outros jogos */
+const imVb = (t, a, i) => imBt(`<span class="im-vbt">${ico(i, 2)}${t}</span>`, a);
 let IMS = null, IM_NO = 0;   // o palco deste aparelho
 const imBox = () => IMS && !IMS.dead ? IMS.e : null;   // onde o relógio desenha o contorno (TPC)
 
@@ -14785,10 +14796,10 @@ const IM_LV = {
     const L = G.order, i = G.ci; if (i === s.ci) return; const old = s.ci; s.ci = i;
     if (old >= 0 && old < L.length){ s.cls(L[old], 'tk', 0); if (i > old) s.badge(L[old], IM_CHK); } L.forEach((x, k) => { if (k < i && old < 0) s.badge(x, IM_CHK); if (k >= i) s.badge(x, ''); });
     if (i >= L.length){ s.cls(null, 'tk', 0); s.night(0); s.halo(0, 0, 0); s.glow(0, 0, 0); s.dark.to({a:0}, 500); s.put('', s.u2); s.dep(''); s.seats(L, {d:640}); s.look(s.C[0], s.C[1]); s.foot(imGap() + imSay('Todos deram a dica') + imHB()); return; }
-    const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at + (i ? 0 : G.step > 1 ? IM_WH : 700); s.late = Math.max(0, hostNow() - s.a0); s.night(1); s.seats(L, {d:600}); const f = s.fr, nm = tv ? 66 : s.land ? 42 : 54, gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
+    const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at + (i ? 0 : G.step > 1 ? IM_WH : 700); s.late = Math.max(0, hostNow() - s.a0); s.night(1); s.seats(L, {d:600}); const f = s.fr, T = G.cfg.ctime > 0, cz = tv ? 62 : s.land ? 28 : f.h < 380 ? 32 : 40, nm = (tv ? 66 : s.land ? 42 : 54) + (T ? cz * (tv ? 1.05 : .8) : 0), gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
     s.at(id, s.C[0], y, z, {n:false, zi:8, d:600}); s.shades(.74, id); s.glow(s.C[0], y, z * 2.5); s.halo(0, 0, 0); s.dark.to({a:.62, x: s.C[0], y, r: z * .16}, 190, u => u); s.run(400, () => { if (s.ci !== i) return; s.halo(s.C[0], y, z); s.dark.to({a:.36, x: s.C[0], y: y + 4, r: z * 1.02}, 480, imPop); });
     s.cls(id, 'tk', 1); s.an(s.P[id].o, [{transform:'none'}, {transform:'translateY(7%) rotate(9deg)', easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'none'}], {duration:620, delay:520, easing:'cubic-bezier(.3,0,.3,1)'}); s.look(s.C[0], y); s.look(s.P[id].X, s.P[id].Y, id);
-    s.put(`<div class="im-tx im-sp" style="left:${s.A.x}px;right:auto;width:${s.A.w}px;top:${y + z * .75 + 8}px;font-size:${fs}px">${esc(gName(id))}${IM_ORN}</div>`, s.u2); s.dep(nx ? gName(nx) : ''); s.title('Dicas', imClueSub(s) + (tv ? nx ? ` · Depois: ${gName(nx)}` : ' · Última dica da volta' : '')); s.snd('vez', i);
+    s.put(`<div class="im-tx im-sp" style="left:${s.A.x}px;right:auto;width:${s.A.w}px;top:${y + z * .75 + 8}px;font-size:${fs}px">${esc(gName(id))}${T ? '' : IM_ORN}</div>`, s.u2); if (T){ s.clkOff(); s.run(Math.max(0, G.at + imClueA() - 60 - hostNow()), () => { if (s.ci === i && !G.til) s.clk(s.C[0], y + z * .75 + 8 + fs * 1.15 + (tv ? 36 : s.land ? 9 : 16) + cz / 2, cz, Math.max(0, Math.min(tv ? 150 : 120, f.w / 2 - cz * 1.3 - 32))); }); } s.dep(nx ? gName(nx) : ''); s.title('Dicas', imClueSub(s) + (tv ? nx ? ` · Depois: ${gName(nx)}` : ' · Última dica da volta' : '')); s.snd('vez', i);
     if (me && navigator.vibrate && !s.still) try{ navigator.vibrate(60); }catch(_){}
     s.foot(imGap() + (me ? imBt('Já dei a dica', 'clue', 1) : NET.role === 'host' ? imBt('Passar a vez', 'clue', 0) : imSay(`É a vez de ${esc(gName(id))}`)) + imHB());
   },
@@ -14813,8 +14824,8 @@ const IM_LV = {
     if (!V){
       if (!tv){ const see = judge && r && !r.i; s.text(see ? `<small class="im-c1">A palavra é</small><span class="im-c2">${esc(r.w)}</span>` : ''); s.run(see && !s.cd.classList.contains('op') ? 500 : 0, () => s.cd.classList.toggle('op', !!see && !G.rp)); }
       if (G.gs && s.gsS !== G.gs){ s.gsS = G.gs; const p = s.P[id], o = `<div class="im-bl" style="left:${p.X}px;top:${p.Y + p.z * .5 + (tv ? 18 : 12)}px">${esc(G.gs)}</div>`; const e = imEl('', o).firstChild; e.classList.add('im-it'); s.ui.append(e); s.an(e, [{opacity:0, transform:'translate(-50%,16px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:460, easing:IM_EO}); s.snd('pulo', 1); }
-      const wait = G.til ? 'Igual à palavra!' : judge ? '' : `${esc(gName(G.jd))} marca se acertou`; s.title('Última chance', G.gs ? judge && !G.til ? 'É a mesma palavra?' : 'Conferindo a resposta' : G.tup ? 'O tempo acabou. Qual é a palavra?' : type ? 'Digite a palavra' : 'Diga a palavra em voz alta');
-      const jb = imBt('Errou', 'no') + imBt('Acertou', 'ok'); s.foot(!type ? judge ? jb + (NET.role === 'host' ? imHB() : '') : imSay(mine ? `Fale alto! ${wait}` : wait) + imHB() : G.gs ? G.til ? imSay(wait) + imHB() : judge ? jb : imSay(wait) + imHB() : mine ? imBt('Responder', 'guess', 1) + imHB() : imSay('Esperando a resposta') + imHB()); return;
+      const wait = G.til ? 'Igual à palavra!' : judge ? '' : NET.role === 'host' && !tv && mine ? `Você é impostor: ${esc(gName(G.jd))} marca` : `${esc(gName(G.jd))} marca se acertou`; s.title('Última chance', G.gs ? judge && !G.til ? 'É a mesma palavra?' : 'Conferindo a resposta' : G.tup ? 'O tempo acabou. Qual é a palavra?' : type ? 'Digite a palavra' : 'Diga a palavra em voz alta');
+      const jb = imVb('Errou', 'no', 'no') + imVb('Acertou', 'ok', 'ok'); s.foot(!type ? judge ? jb + imHB() : imSay(mine ? `Fale alto! ${wait}` : wait) + imHB() : G.gs ? G.til ? imSay(wait) + imHB() : judge ? jb + imHB() : imSay(wait) + imHB() : mine ? imBt('Responder', 'guess', 1) + imHB() : imSay('Esperando a resposta') + imHB()); return;
     }
     if (s.vS === V + G.vat) return; const again = !!s.vS; s.vS = V + G.vat; const ok = V === 'ok', t = ++s.tk; s.foot(imSay('')); s.tm.forEach(clearTimeout); s.tm.clear(); s.a0 = G.vat; if (again){ s.e.classList.remove('im-chit', 'im-cvic'); im$$('.im-ve', s.e).forEach(x => x.remove()); if (id){ s.face(id, 'grin'); s.cls(id, 'nk', 1); } }
     (async () => {
@@ -14897,7 +14908,7 @@ function imClick(e){
 /* ---------- preparação ---------- */
 const imPl2 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 /* valor de um ajuste, em texto; 0 quer dizer automático (impostores e voltas) ou sem limite */
-const imTxt = (k, v) => v ? k === 'vtime' || k === 'ltime' ? tmTx(v) : v : k === 'vtime' ? 'sem limite' : 'automático';
+const imTxt = (k, v) => v ? /time$/.test(k) ? tmTx(v) : v : /time$/.test(k) ? 'sem limite' : 'automático';
 const imStepper = k => { const v = G.cfg[k]; return `<div class="mstep"><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="mstn" data-im="num" data-k="${k}" aria-label="Digitar o valor">${imTxt(k, v)}</button></b><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
 const imTog = (k, l, d) => `<div class="mrow"><span>${l}</span>${tg(`data-im="tg" data-k="${k}"`, G.cfg[k])}</div>${optD(d)}`;
 const imChip = (a, v, l, on) => `<button class="im-cc press ${on ? 'on' : ''}" data-im="${a}" data-v="${v}" aria-pressed="${!!on}"><i class="im-cci"></i>${l}</button>`;
@@ -14917,6 +14928,7 @@ function imSetupHTML(){
     </div><div class="mgt">Dicas</div><div class="mgroup">
     <div class="mrow col"><span>Quando votar</span>${seg('imdec', [['table', 'A mesa decide'], ['fixed', 'Voltas fixas']], c.dec)}</div>${optD(c.dec === 'table' ? 'Ao fim de cada volta de dicas, a mesa escolhe: mais uma volta ou votar.' : 'A votação só começa quando todas as voltas terminam.')}
     <div class="mrow"><span>${c.dec === 'table' ? 'Voltas no máximo' : 'Voltas de dicas'}</span>${imStepper('maxr')}</div>${optN(c.maxr ? '' : `Nesta mesa: <b>${imPl2(mr, 'volta', 'voltas')}</b>.`)}${optD('Em uma volta, cada pessoa dá uma dica.' + (c.maxr ? '' : ' São três voltas até 5 pessoas e duas a partir de 6.'))}
+    <div class="mrow"><span>Tempo para a dica</span>${imStepper('ctime')}</div>${optD(c.ctime ? 'Quando o tempo acaba, a vez passa sozinha. O anfitrião também pode passar antes.' : 'A vez passa quando a pessoa toca em “Já dei a dica” ou o anfitrião passa a vez.')}
     ${imTog('cat', 'Mostrar a categoria', c.cat ? 'O impostor também vê a categoria da palavra.' : 'O impostor começa sem saber nada.')}
     ${imTog('swap', 'Pedir troca de palavra', c.swap ? 'Palavra difícil: se a maioria pedir, tudo é sorteado de novo. O pedido é secreto.' : 'Só o anfitrião troca a palavra.')}
     </div><div class="mgt">Votação e última chance</div><div class="mgroup">
@@ -14935,7 +14947,7 @@ function imSetClick(a, t){
   if (NET.role !== 'host') return true;
   if (a === 'start') act({t:'start'}); else if (a === 'again') act({t:'again'});
   else if (a === 'cfg') set(k, c[k] + t.dataset.d * IM_ST[k][0]);
-  else if (a === 'num'){ const [, mn, mx, u] = IM_ST[k]; numBox({title: {rounds:'Rodadas', imps:'Impostores (0 = automático)', maxr:'Voltas de dicas (0 = automático)', vtime:'Tempo para votar (0 = sem limite)', ltime:'Tempo para responder'}[k], v: c[k], min: mn, max: mx, unit: u, onOk: x => set(k, x)}); }
+  else if (a === 'num'){ const [, mn, mx, u] = IM_ST[k]; numBox({title: {rounds:'Rodadas', imps:'Impostores (0 = automático)', maxr:'Voltas de dicas (0 = automático)', ctime:'Tempo para a dica (0 = sem limite)', vtime:'Tempo para votar (0 = sem limite)', ltime:'Tempo para responder'}[k], v: c[k], min: mn, max: mx, unit: u, onOk: x => set(k, x)}); }
   else if (a === 'tg') set(k, !c[k]);
   else if (a === 'diff'){ const L = c.diff.includes(+v) ? c.diff.filter(x => x !== +v) : [...c.diff, +v]; if (L.length) set('diff', L); else toast('Deixe pelo menos uma dificuldade'); }
   else if (a === 'allc') set('cats', []);
@@ -14972,6 +14984,7 @@ function imLounge(){
       ['cat', 'eye', c.cat ? `O impostor ${B('sabe a categoria')}` : `O impostor ${B('não sabe nada')}`],
       k > 1 && ['know', 'eye', c.know ? `Os impostores ${B('se conhecem')}` : `Os impostores ${B('não se conhecem')}`],
       ['swap', 'rep', c.swap ? `Palavra difícil: a maioria pode ${B('pedir troca')}` : `Só ${B('o anfitrião')} troca a palavra`],
+      ...(c.ctime ? [['ctime', 'clock', `${B(tmTx(c.ctime))} para dar cada dica`]] : []),
       ['vtime', 'clock', c.vtime ? `${B(tmTx(c.vtime))} para conversar e votar` : `Votação ${B('sem limite')} de tempo`],
       ['last', 'star', c.last === 'no' ? `Impostor pego ${B('perde na hora')}` : `Última chance ${B(c.last === 'voice' ? 'falada' : 'digitada')}, com ${B(tmTx(c.ltime))}`]].filter(Boolean)};
 }
@@ -15005,6 +15018,7 @@ async function imLab(what, W){
   if (what === 'imcard'){ labUp(); imGo('card'); return; }
   if (what === 'imswap'){ imGo('card'); await W(500); labUp(); await W(700); role(); G.sw = 1; imGo('card'); await W(2600); return; }
   if (what === 'imclue'){ labUp(); imGo('clue', {step:1, ci:0}); return; }
+  if (what === 'imturn'){ G.cfg.ctime = 7; labUp(); imGo('clue', {step:1, ci:0}); await W(imClueA() + 7000 + 750 + 3000); pauseTimer(); return; }
   if (what === 'imagain'){ G.step = 1; G.cfg.maxr = Math.max(3, G.cfg.maxr); G.mr = 3; G.dec = Object.fromEntries(O.map(i => [i, 0])); G.dw = 0; labUp(); imGo('decide'); await W(2600); imGo('clue', {step:2, ci:0, dec:{}, dw:null}); await W(IM_WH + 900); return; }
   if (what === 'imdec'){ G.step = 1; labUp(); imGo('decide', {dec:{}, dw:null, dby:0}); return; }
   if (what === 'imvote'){ G.step = 2; labUp(); imVote(0); return; }
@@ -15048,7 +15062,7 @@ const LAB_SC = {
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
   senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
-  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']]
+  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imturn', 'Tempo da dica'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']]
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',

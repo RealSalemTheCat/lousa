@@ -111,13 +111,16 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Tempo**: tudo parte de `G.at` (hora do anfitrião) por `await s.til(ms, t)`; `G.til` é quando a fase acaba sozinha, e o único temporizador é `imArm`. `imTimes(rv)` tem os tempos da revelação para os três (anfitrião, celular e TV). Quem chega no meio vai direto para o ponto certo (`s.late`).
 - **Quem sai e volta**: `G.pl` e `G.order` são de quem joga a rodada. Quem chega ou volta nas cartas, nas dicas ou na decisão entra na hora (`imJoin`: inocente, no fim da fila, com carta); da votação em diante espera a próxima. `imCheck` roda em toda fase e vez nova (por `imArm`), porque a vez pode cair em quem já saiu. A lista mudou no meio da fase: o palco recomeça o roteiro (a chave de `sync` leva o tamanho de `G.order`). O jogo chega ao convidado antes da hora do anfitrião: `imClock` recomeça o roteiro quando ela é medida, senão um celular com o relógio errado fica parado em `s.til`. Teste: `node tests/impostor.js entra` e `sai`.
 - **Nova volta de dicas** (`imWheel`, `IM_WH`): a mesa faz uma roda que dá uma volta, o número vira no meio e só então a luz apaga e a vez começa. A vez conta a partir de `G.at + IM_WH`. No laboratório: “Nova volta de dicas”. Teste: `node tests/impostor.js roda`.
+- **Tempo para a dica** (`cfg.ctime`, 0 = sem limite, de fábrica): `imClueT` começa o relógio de cada vez, com a pessoa já em cena (`imClueA`), e no fim a vez passa sozinha, sem o FIM em tela cheia. O relógio da vez anterior segue apagado até o novo começar, para a fita trocar sem sumir de repente: o fim dele só vale se for o da vez atual (`IMH.on`). Quem sai das dicas passa por `imClueOff`. Laboratório: “Tempo da dica”. Teste: `node tests/impostor.js tempo`.
+- **Botões do rodapé** (`imBt`): são o `nbtn` do app (o principal leva a cor da pessoa); Errou e Acertou (`imVb`) têm a receita do Vale / Não vale.
+- **Quem marca a última chance** é o anfitrião; só passa para outra pessoa se ele for impostor (a tela dele diz o motivo).
 - **Lugares**: `grid` acha o maior rosto com o nome inteiro embaixo; `seats`, `crowd` e `rank` usam ele. Nada fica por cima de rosto ou nome: confira com `node tests/impostor.js lugar`.
 - **Relógio** (`rim:'baile'` em `TPC`): a fita de losangos, o broche e a máscara que corre na ponta moram na camada do palco (`imBox()`). O movimento é o do relógio do app: as placas viram FIM, a fita engorda até cobrir a tela e abre de volta. Sem número grande ao fundo nem batida nas bordas, que passariam por cima dos rostos.
 - **Rejeitados pelo dono** (não repetir): fita com laço no tempo, linhas de quem votou em quem, feixes de holofote cortados, cortina, ondas em quem dá a dica, nome dentro da barra do placar, telas feitas de caixas, aviso por cima de nomes no Telão, área de toque sem pista.
 - **Navegador antigo na TV**: no bloco `im-` não use `color-mix`, `@container` nem `translate/scale/rotate` soltos.
 - **Última rodada**: `imSeal` troca o placar pelas barras só com os pontos da rodada, na ordem da mesa. Correção mexe em `G.totals`, `G.gain` e no resumo juntos; número de pontos na tela passa por `imPtV`.
 - Predefinições em `PD_READY.impostor`; as palavras saem do banco do Super Senha (`imPool`), sem expressões nem banidas, e não repetem (`S.g.imUsed`).
-- Teste: `node tests/impostor.js [segredo|queda|entra|sai|roda|pontos|partida|lugar]`.
+- Teste: `node tests/impostor.js [segredo|queda|entra|sai|roda|tempo|pontos|partida|lugar]`.
 
 ## Design: regras já decididas
 
