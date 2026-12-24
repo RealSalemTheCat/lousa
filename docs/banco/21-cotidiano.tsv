@@ -1,7 +1,7 @@
 # --- fácil ---
 dinheiro	1	d
-preço	1	d
-troco	1	d
+preço	2	d
+troco	2	d
 compra	1	d
 venda	1	d
 conta de luz	1	a
@@ -11,66 +11,66 @@ cartão de crédito	1	d
 cartão do banco	1	a
 senha do banco	1	a
 fila do caixa	1	a
-salário	1	d
+salário	2	d
 primeiro salário	1	a
 trabalho	1	d
 primeiro emprego	1	a
-reunião	1	d
+reunião	2	d
 hora do almoço	1	d
 intervalo do almoço	1	a
-folga	1	a
+folga	2	a
 feriado	1	d
 greve de ônibus	1	a
 segunda-feira de manhã	1	a
 hora do rush	1	d
 trânsito parado	1	a
-engarrafamento	1	d
+engarrafamento	2	d
 sinal vermelho	1	d
 sinal verde	1	d
 placa de pare	1	a
 acidente de carro	1	a
 batida de carro	1	a
-carona	1	d
+carona	2	d
 passagem de ônibus	1	a
 passagem de avião	1	a
 viagem	1	d
 passeio	1	d
 mala perdida	1	a
 mudança de casa	1	a
-aluguel	1	d
+aluguel	2	d
 casa própria	1	a
 chave reserva	1	a
 vizinho novo	1	a
 carta de amor	1	d
-bilhete	1	d
-recado	1	d
-encomenda	1	d
+bilhete	2	d
+recado	2	d
+encomenda	2	d
 presente surpresa	1	a
 notícia ruim	1	a
 notícia boa	1	a
-segredo	1	d
+segredo	2	d
 mentira	1	d
-verdade	1	d
-promessa	1	d
+verdade	2	d
+promessa	2	d
 piada	1	d
 piada sem graça	1	a
-fofoca	1	d
+fofoca	2	d
 conversa	1	d
 pergunta	1	d
-resposta	1	d
-conselho	1	d
-elogio	1	d
-desculpa	1	d
+resposta	2	d
+conselho	2	d
+elogio	2	d
+desculpa	2	d
 desculpa esfarrapada	1	a
 briga	1	d
-assalto	1	d
+assalto	2	d
 polícia na porta	1	a
 ladrão de galinha	1	a
-crime	1	d
-multa	1	d
-lei	1	d
-eleição	1	d
-voto	1	d
+crime	2	d
+multa	2	d
+lei	2	d
+eleição	2	d
+voto	2	d
 dia de eleição	1	d
 doença	1	d
 gripe	1	d
@@ -79,24 +79,24 @@ febre alta	1	a
 tosse	1	d
 resfriado	1	d
 remédio amargo	1	a
-injeção	1	d
+injeção	2	d
 consulta médica	1	a
 fila do hospital	1	a
 sala do dentista	1	a
 óculos perdidos	1	a
 incêndio	1	d
-sorte	1	d
-azar	1	d
+sorte	2	d
+azar	2	d
 pesadelo	1	d
 nome	1	d
-sobrenome	1	d
+sobrenome	2	d
 apelido	1	d
 idade	1	d
-endereço	1	d
+endereço	2	d
 lista de compras	1	a
 lista de tarefas	1	a
-promoção	1	d
-liquidação	1	d
+promoção	2	d
+liquidação	2	d
 lixo reciclável	1	a
 lixo orgânico	1	a
 coleta de lixo	1	a
@@ -116,7 +116,7 @@ acordo	2	d
 contrato	2	d
 assinatura	2	d
 documento	2	d
-passaporte	2	d
+passaporte	1	d
 carteira de identidade	2	d
 certidão de nascimento	2	d
 certidão de casamento	2	d
@@ -127,7 +127,7 @@ garantia	2	d
 prazo	2	d
 multa por atraso	2	a
 cheque sem fundo	2	a
-cheque especial	2	a
+cheque especial	3	a
 empréstimo	2	d
 dívida	2	d
 juros	2	d
@@ -136,14 +136,14 @@ prejuízo	2	d
 falência	2	d
 investimento	2	d
 poupança	2	d
-caderneta de poupança	2	a
+caderneta de poupança	3	a
 imposto de renda	2	d
 inflação	2	d
 desconto	2	d
 cupom de desconto	2	a
 liquidação de fim de ano	2	a
-compra parcelada	2	a
-prestação da casa	2	a
+compra parcelada	3	a
+prestação da casa	3	a
 vale-refeição	2	a
 vale-transporte	2	a
 décimo terceiro	2	d
@@ -153,18 +153,18 @@ currículo	2	d
 entrevista de emprego	2	a
 promoção no trabalho	2	a
 demissão	2	d
-justa causa	2	a
+justa causa	3	a
 aposentadoria	2	d
 seguro de vida	2	a
 seguro do carro	2	a
 plano de saúde	2	a
-plano funerário	2	a
+plano funerário	3	a
 herança	2	d
 testamento	2	d
 separação	2	d
 divórcio	2	d
 pensão alimentícia	2	a
-guarda dos filhos	2	a
+guarda dos filhos	3	a
 casamento arranjado	2	a
 adoção	2	d
 gravidez	2	d
@@ -178,7 +178,7 @@ horário de almoço	2	a
 hora extra	2	d
 hora marcada	2	d
 noite em claro	2	a
-turno da noite	2	a
+turno da noite	3	a
 dia útil	2	d
 dia de pagamento	2	a
 início do mês	2	a
@@ -198,43 +198,43 @@ assento da janela	2	a
 mala extraviada	2	a
 bagagem de mão	2	a
 cartão de embarque	2	d
-seguro-viagem	2	a
-roteiro de viagem	2	a
+seguro-viagem	3	a
+roteiro de viagem	3	a
 mochilão	2	a
 cruzeiro	2	d
 intercâmbio	2	d
 transporte público	2	d
-bilhete único	2	a
+bilhete único	3	a
 greve	2	d
 protesto	2	d
 passeata	2	d
 abaixo-assinado	2	d
-campanha eleitoral	2	d
-debate político	2	a
+campanha eleitoral	3	d
+debate político	3	a
 segundo turno	2	a
 voto nulo	2	a
-voto em branco	2	a
+voto em branco	3	a
 promessa de político	2	a
 corrupção	2	d
-suborno	2	d
+suborno	3	d
 escândalo	2	d
-impeachment	2	d
+impeachment	3	d
 governo	2	d
-constituição	2	d
+constituição	3	d
 lei seca	2	d
 julgamento	2	d
 sentença	2	d
 prisão domiciliar	2	d
 prisão perpétua	2	d
-liberdade condicional	2	d
-saída temporária	2	a
+liberdade condicional	3	d
+saída temporária	3	a
 fuga da prisão	2	a
 rebelião	2	d
 sequestro	2	d
-resgate	2	d
+resgate	3	d
 roubo a banco	2	a
 furto	2	d
-golpe do bilhete premiado	2	a
+golpe do bilhete premiado	3	a
 bilhete premiado	2	a
 bilhete de loteria	2	a
 loteria	2	d
@@ -251,7 +251,7 @@ vaquinha online	2	a
 epidemia	2	d
 pandemia	2	d
 quarentena	2	d
-contágio	2	d
+contágio	3	d
 vacina da gripe	2	a
 gripe forte	2	a
 alergia	2	d
@@ -293,7 +293,7 @@ roupa no varal	2	a
 cano estourado	2	a
 vazamento	2	d
 goteira	2	a
-infiltração na parede	2	a
+infiltração na parede	3	a
 parede mofada	2	a
 curto na tomada	2	a
 apagão	2	d
@@ -305,9 +305,9 @@ festa do vizinho	2	a
 reunião de condomínio	2	a
 taxa de condomínio	2	a
 multa do condomínio	2	a
-coleta seletiva	2	a
-energia limpa	2	a
-crime ambiental	2	a
+coleta seletiva	3	a
+energia limpa	3	a
+crime ambiental	3	a
 trote telefônico	2	a
 telefonema	2	d
 ligação perdida	2	a
@@ -317,11 +317,11 @@ propaganda enganosa	2	a
 produto vencido	2	a
 prazo de validade	2	d
 liquidação total	2	a
-direito do consumidor	2	a
+direito do consumidor	3	a
 reclamação	2	d
 lista de espera	2	d
 lista telefônica	2	d
-controle de natalidade	2	d
+controle de natalidade	3	d
 teste de gravidez	2	d
 teste de paternidade	2	a
 briga de vizinho	2	a
@@ -335,7 +335,7 @@ buraco na rua	2	a
 desvio	2	d
 contramão	2	a
 curva perigosa	2	a
-engavetamento	2	a
+engavetamento	3	a
 vaga de idoso	2	a
 placa de proibido estacionar	2	a
 sinal de trânsito	2	d

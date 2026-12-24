@@ -74,7 +74,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Saída de cena**: carta que sai do palco usa `this.out(el)` (distância em px até sumir), nunca `translateY(160%)`: a porcentagem é da carta, e o palco em pé é bem maior. Teste: `node tests/ss-fim.js` (PONTA, VOLTA, TELA).
 - **Trilha da vez** (Fim da vez, `ss-tl*`): `ssTlHTML(h)` serve ao celular e ao Telão (tamanhos em `--ss-tu`); `ssTlRun(raiz)` anima uma vez por vez jogada e, se a tela é refeita no meio, continua de onde estava.
 - **Contestação** (`ss-cv*`): `G.vz.vote` = `{i, who, voters, y, n, t0, open, end, host, res}`; a votação fica em `vote` até `res` (o resultado) ter sido visto, e `ssVoteArm` é o único temporizador (também religa quando o anfitrião recarrega). Tela `#ssCv` no `body`, um nó só do começo ao fim: `ssCvHTML` monta, `ssCvOpen` anima, `ssCvUpd` muda só o que mudou. O mesmo nó vai para a cena do Telão (`.ss-cvtv`), sem botões. **Tela que surge do nada não pode ganhar toque sem querer**: os botões só valem 1,5 s depois de aparecer NESTE aparelho, e o toque precisa começar com eles já ligados. Ninguém vê o voto dos outros até o fim. Teste: `node tests/ss-contesta.js`.
-- **Tempo que entra e sai** (`timeFx` do palco, `ssTimeFx`): o prazo muda na hora, mas o relógio mostra `toff` (o que o olho ainda não viu) e só anda quando o rastro de luz chega. Nunca escreva no relógio por fora de `setTime`. `ease(ms, f)` anda os segundos e `ssClkSet` rola os algarismos. Cor do relógio: `ssTCol` (mais escura no tema claro). O aviso, o rastro e o "+1" moram em `.ss-tfx`, que toda tela da vez tem e fica por cima da linha do tempo (o `.ss-fx` do palco fica por baixo). Teste: `node tests/ss-tempo.js`.
+- **Tempo que entra e sai** (`timeFx` do palco, `ssTimeFx`): o prazo muda na hora, mas o relógio mostra `toff` (o que o olho ainda não viu) e só anda quando o rastro de luz chega. Nunca escreva no relógio: `setTime` guarda o tempo à vista e o `TPC` desenha. `ease(ms, f)` anda os segundos. Cor da barra: `ssTCol` (mais escura no tema claro). O aviso, o rastro e o "+1" moram em `.ss-tfx`, que toda tela da vez tem e fica por cima da linha do tempo (o `.ss-fx` do palco fica por baixo). Teste: `node tests/ss-tempo.js`.
 - **Quem dá a dica** (`ss-cn*`): `ssCnHTML(tn)` serve ao celular e ao Telão (tamanhos em `--ss-cu`) e muda com a regra: `k-head`, `k-tv` ou `k-lr`; de 1 a 15 pessoas embaixo. `ssCnRun` faz a entrada e as falas.
 - **Placar** (`ssBoardHTML`, `ssBdRun`): o HTML já é o final; a animação parte da ordem e dos pontos de antes da rodada (`ssRoundBase`). As vezes jogadas ficam embaixo (`ssPastHTML`): tocar numa abre as palavras e o anfitrião corrige (`ssFix` com `h`).
 - **Palavras banidas** (`ss-bn*`): `S.g.ssBan` no aparelho do anfitrião; `ssBankFit` já tira as banidas do sorteio. `G.ban[palavra]` = `{v, q, at}` são as marcas da partida. O toque do anfitrião bane na hora (e desfaz); a mesa vota se `cfg.banM`, com `ssBanNeed()` votos. Palavra do saco preto e de encomenda não entra (`ssCanBan`). Janela `ssBanOpen`.
@@ -102,11 +102,21 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar no meio da partida), `ssseal` (última rodada, total lacrado), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
 - Testes: `node tests/smoke-senha.js [nt|plate|lr|tv]` (partida inteira com bots; quadros `tests/out/ss-*`, a vez fotografada com o celular deitado), `node tests/classes.js`, `node tests/tv.js ss` (quadros `tv-5*`/`tv-6*`).
 
+## De onde vêm as senhas e as palavras (`mix-`, Super Senha e Impostor)
+
+- **Uma peça só para os dois jogos**: `mixHTML()` desenha fontes, dificuldade, tipo, categorias e exemplos; `mixCtx()` diz o que muda em cada um. O Impostor fala “palavra”: texto comum aos dois passa por `ssQ(t)`.
+- **Ajustes em `G.cfg`**: `wd` (fácil, normal, difícil) e `wt` (simples, compostas, expressões) somam 100 cada; `diff` e `tipo` dizem o que está ligado; `cw` é o peso da categoria (`{nome: 3}` sai mais, `{nome: 1}` sai menos, sem nada é o comum). Leia sempre por `mixW`: regra antiga, sem os pesos, cai no padrão (`mixPad`).
+- **“Padrão” e “Igualar” só repartem entre o que está ligado**: nunca ligam nem desligam (pedido do dono). A última opção não desliga.
+- **Sorteio**: `mixBox` cruza dificuldade e tipo e acerta as partes; `mixDeck` monta o baralho (qualquer trecho dele segue a proporção) e `mixOne` tira uma palavra (Impostor e exemplos). As novas vêm sempre na frente; faltando, voltam as mais antigas.
+- **Saco preto** vem primeiro: a proporção reparte só o que o banco completa.
+- **Nada de pílula com preenchimento semitransparente** (rejeitada pelo dono): ligado é peça com relevo e cor cheia, desligado é só contorno, e contagem é texto simples.
+- Teste: `node tests/proporcao.js [faixas|sorteio|saco]` (`SCH`, `CEL`, `FOTOS=1`).
+
 ## Impostor (modo `impostor`, classes `im-`)
 
 Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decide quando votar, voto secreto e última chance. Visual escolhido pelo dono: máscara de baile (`mockups/impostor-baile.html`).
 
-- **Fases**: `setup → intro → card → clue → decide (→ clue…) → vote → reveal (→ vote, no empate) → last → score → … → end`. Roteador `imAct`; bots `imBotThink`; laboratório `imLab`.
+- **Fases**: `setup → (bag, se ligado) → intro → card → clue → decide (→ clue…) → vote → reveal (→ vote, no empate) → last → score → … → end`. Roteador `imAct`; bots `imBotThink`; laboratório `imLab`.
 - **A palavra e os papéis nunca vão em `G`**: moram em `IMD` (só no anfitrião, salvo em `lousa.imd`); cada celular recebe só o seu papel (`{k:'imr'}` → `IMR`, sempre por `imMine()`), e o Telão não recebe nenhum. Votos também ficam em `IMD` até a apuração. `G.imps` e `G.word` só existem depois que a mesa pode saber. Na última chance quem marca é `G.jd` (o anfitrião, ou outra pessoa se ele for impostor).
 - **Um palco só** (`class ImStage`, `IMS`) desenha tudo, no celular e no Telão, da entrada ao placar: as pessoas são os mesmos elementos do começo ao fim e nada é refeito por `renderMode` (`imStaged()`). `IM_PH[fase]` é o roteiro da fase; `IM_LV[fase]` é o que muda dentro dela. Mudou o tamanho da tela, o palco é refeito no ponto em que está.
 - **Tempo**: tudo parte de `G.at` (hora do anfitrião) por `await s.til(ms, t)`; `G.til` é quando a fase acaba sozinha, e o único temporizador é `imArm`. `imTimes(rv)` tem os tempos da revelação para os três (anfitrião, celular e TV). Quem chega no meio vai direto para o ponto certo (`s.late`).
@@ -117,7 +127,8 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Rejeitados pelo dono** (não repetir): fita com laço no tempo, linhas de quem votou em quem, feixes de holofote cortados, cortina, ondas em quem dá a dica, nome dentro da barra do placar, telas feitas de caixas, aviso por cima de nomes no Telão, área de toque sem pista.
 - **Navegador antigo na TV**: no bloco `im-` não use `color-mix`, `@container` nem `translate/scale/rotate` soltos.
 - **Última rodada**: `imSeal` troca o placar pelas barras só com os pontos da rodada, na ordem da mesa. Correção mexe em `G.totals`, `G.gain` e no resumo juntos; número de pontos na tela passa por `imPtV`.
-- Predefinições em `PD_READY.impostor`; as palavras saem do banco do Super Senha (`imPool`), sem expressões nem banidas, e não repetem (`S.g.imUsed`).
+- Predefinições em `PD_READY.impostor`; as palavras saem do banco do Super Senha (`imPool`), sem as banidas, com as mesmas escolhas dele (seção `mix-`), e não repetem (`S.g.imUsed`, com `cfg.norep`). Expressões vêm desligadas de fábrica.
+- **Saco preto** (fase `bag`, entre `setup` e `intro`): a tela é a do Super Senha (`ss-bag*`, `ssTvBag`), mas o que foi escrito mora em `SSD.w`, no anfitrião. Em `G.bag` vai só a conta e cada celular recebe só as suas (`{k:'imb'}` → `IMB`, por `imBagMine()`). Quem escreveu a palavra nunca é o impostor quando ela sai (`imWord`).
 - Teste: `node tests/impostor.js [segredo|queda|entra|sai|roda|pontos|partida|lugar]`.
 
 ## Design: regras já decididas
@@ -128,7 +139,20 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Funciona nos dois temas** (claro e escuro) e no modo daltonismo; use os tokens (`--panel`, `--panel2`, `--tx`, `--tx2`, `--tx3`, `--line`, `--accent`, `--acc-tx`…), nunca cores soltas para texto e fundo.
 - **Movimento orgânico, com vida e impacto, sem poluir**: entradas com mola, trocas com morph (o elemento que estava na tela vira o próximo; nada some "do nada"), nada que pisque ou reinicie sozinho.
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
+- **Mockup de tela que já existe parte do app de verdade**: o app rodando com uma partida de mentira e o desenho novo por cima, com os componentes já aprovados (relógio de placas, cartas, animações). Mockup escrito à parte é para o que ainda não existe, e nunca com versões mais pobres do que já foi aprovado. Uma versão bem acabada vale mais que várias (pedido do dono, dez/2026).
 - **Nomes comerciais de jogos não entram no app** (nem "Match 5", nem "Telestrations"): cada modo tem nome próprio.
+
+## Movimento e proporção: vale para todo pedido (escolha do dono)
+
+Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar tela, efeito ou aviso novo, responda a cada linha com quadros na mão:
+
+- **Entrada, troca e saída**: nada aparece, muda ou some de repente. O que estava na tela vira o que vem depois; quem abre também fecha animado.
+- **Sem emenda**: sai e pousa exatamente em cima da origem (meça a cada quadro), não pisca, não reinicia, não engancha com o teclado abrindo ou o celular girando.
+- **Peso certo**: o impacto fica na batida; depois dela, nada pulsa. Movimento reduzido e Modo Desempenho têm versão calma.
+- **Proporção**: o tamanho sai do espaço que existe (medido no componente), nunca de um número solto. Compare com os vizinhos da mesma tela.
+- **Respiro**: ícone, texto, barra e borda não se encostam nem se cobrem. No mínimo 8 px no celular entre peças diferentes, e nada por cima de texto que a pessoa precisa ler.
+- **Casos ruins**: nome longo, mesa cheia, celular pequeno e deitado, os dois temas, Telão em pé e deitado.
+- **Momentos especiais usam os do app**: minuto que passa (Salto), segundos finais (batida) e fim (FIM). Não invente outro aviso para a mesma coisa.
 
 ## Textos das opções e o botão de descrições (`od-`, v190)
 
@@ -158,7 +182,12 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 
 ## Relógio do tempo (`tp-`) e a janela dele (`tj-`)
 
-Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão. O Super Senha tem relógio próprio e fica de fora.
+Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão.
+
+- **Nenhum tempo fora dele**: fase com prazo mostra o relógio do app no celular **e** no Telão, nunca texto, barra ou animação própria (o Super Senha, a contestação do Junta 5, o saco preto e o voto da Adedonha na TV tinham ficado para trás). Prazo que não é do `TM`: `tpDl(fim, duração, decidido)` para votação, ou `tpDlAt(fim, duração)` em `#tpT` ou em `tvClockHTML(...)`; o fim é a hora do anfitrião e vai em `G`. Fase nova com prazo entra em `FASES` de `node tests/relogios.js`, que falha com AUSENTE, ANTIGO, DIFERE, SOBRE e FORA.
+- **Super Senha**: o palco conta o tempo (`setTime`, `toff`) e a barra é dele; o número, o contorno, a batida, o Salto e o FIM são do `TPC` (`ssTpAt`, `ssTpNow`, disparados em `paint`, uma vez só por vez: `ssM`). Não escreva em `.ss-clk`.
+  - **Salto** (`src.clk`): abre em cima do próprio relógio, que some enquanto isso, porque o meio da tela é da senha.
+  - **FIM em tela cheia** (`Fin.keep(sum, wait)`): leva o resumo da vez (`ssFimSum`, classes `tp-sm*`) e só abre quando a tela Fim da vez já está embaixo; se o celular gira no meio, a cobertura se refaz (`Fin.fit`). Com o FIM desligado nos Ajustes finos, quem diz é a própria carta ou o próprio letreiro (`fimIn`, `ss-fm*`), e a mesma peça vira o painel de Fim da vez (`ssFgGo`, `ss-fg*`: uma conta só do tempo, medindo o painel a cada quadro; com o celular deitado a cor enche a tela e o giro acontece por baixo). “Completa!”, “Acabaram!” e “Encerrada” não são fim de tempo e continuam no palco.
 
 - **Estilos** em `TP_SETS` (jogo, placas, contorno, pavio, discreto), extras em `TP_FX` (batida nas bordas, número grande, FIM em tela cheia). `tpCfg()` diz o que vale neste aparelho; o convidado segue as regras do anfitrião (`NET.rules.tp`). `tpLook` decide as peças de cada tela.
 - **Tela nova com tempo**: deixe os lugares `tpNum` e `tpBar` no cabeçalho (na TV, `tvClockHTML`) e ponha a tela em `tpLook`. O que está em `data-tps` é do motor: `morphEl` e `renderMode` não mexem lá dentro.
@@ -264,6 +293,9 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - **Ajustes do anfitrião** (`tvCfg`, `tvCtlHTML`): som, volume, onde toca o sorteio, tamanho, margem, guia de bordas (`cal`), sala de espera x quadros, esconder andamento (`priv`), rodapé (`strip`), QR (`qr`), reações (`rx`). Novo ajuste: entra em `tvCfg`, em `tvCtlHTML` e é lido na TV por `TV.cfg`.
 - **Modo Desempenho** (`cfg.leve`, desligado de fábrica): só põe `body.tvleve` na TV (`tvLeve`, `TV.leve`). Fundo parado, sem confetes e sem vidro; **nada em laço** (toda animação CSS toca uma vez) e os relógios não redesenham a cada quadro (barra do Super Senha de meio em meio segundo; no relógio do tempo, `TPC`, a barra no lugar do contorno da tela, que sozinho multiplicava o trabalho por seis, e 5 desenhos por segundo). As animações do jogo ficam. O que mais pesa é o que nunca para: um enfeite pequeno em laço obriga a TV a redesenhar a tela 60 vezes por segundo. Laço em WAAPI (`iterations: Infinity`) não obedece ao CSS: confira `TV.leve`. `tvFps` mede os quadros por segundo por 1,5 s antes de cada `tvst` e o painel mostra; tela parada marca perto de 60 em qualquer aparelho. Testes: `node tests/tv-leve.js` (`MEDE=1 W=1920`) e `node tests/tv-antigo.js` (LACO).
 - **Som do Telão**: quem decide o volume é `tvGain()` (0 com "Som do telão" desligado ou "Só nos celulares"), e `ac()` devolve `null` com a TV calada. Som novo sempre passa por `if (ac())`; nunca escreva em `master.gain` por fora. Teste: `node tests/tv-som.js`.
+- **O que chega atrasado na TV ainda é "agora"**: pela ponte tudo chega com ~1 s de atraso, e a cobertura do FIM soma mais. Limite fixo de atraso (o Impostor usava 0,7 s) calava quase todos os sons da TV e tirava as animações. Todo "chegou tarde, não toca" soma `netSlack()`, e a marca de atraso vale só para o evento que a mediu, nunca para o resto da fase (`ImStage.live` a zera). Teste: `node tests/tv-impostor-som.js` (sem atraso e com 0,9 s; falha com FALTA, MUDO, QUEBRA, NAVEGADOR e DORME). Som novo com nota tirada de uma lista: o índice dá a volta (`i % n`).
+- **Saída de som acordada** (`tvAwake`): HDMI e caixa Bluetooth dormem no silêncio e comem o começo do som seguinte. Com o som ligado, a TV toca um chiado grave que não se ouve. O "Mudo" guardado no navegador da TV não vale no Telão (`TV.m0`): quem manda é o painel.
+- **Listas da TV**: em `tvPatch`, peça nova tem como pai o molde, não a tela (`c.parentNode !== el`, nunca `!c.parentNode`: com `data-ord`, categoria nova da Adedonha não entrava). O esfumado é do fim da CAIXA, não da lista: a lista com máscara é `flex:1 1 0` e enche o lugar dela; se ela tem o tamanho do conteúdo, quem desbota é o item que acabou de entrar. Teste: `node tests/tv-listas.js` (FALTA, SOBRE, DESBOTA, CAIXA, SEM LISTA). Teste novo de celular com TV: `hostTv` em `tests/lib.js` (`lat` = atraso da ponte). Lista que muda com voto tem lugar fixo (`.tvl-cats`: caixa `data-box`, linhas divididas pela quantidade): só as linhas mudam de tamanho, nunca a cena.
 - **Navegador antigo na TV** (o Chromecast do dono, de 2ª ou 3ª geração, tem o **Chromium 90**; o “+” depois do número no selo diz que o CSS está sendo convertido): `cmPoly` lê o `app.css`, converte e troca a folha. Converte `color-mix` (com a segunda cor e a transparência certas), `cqw/cqh` e `container-type` (`cqCSS`; cada caixa guarda `--cqw`/`--cqh` em px, por `cqSet`), `svh/dvh`, `mask` e `background-clip` sem prefixo e o contorno de texto com `paint-order`. **Não** converte `@container`, `:has()` nem `translate/scale/rotate` soltos: no que aparece no Telão, só use como enfeite. Tamanho em `cqw/cqh` escrito por JS passa por `cqU(n, 'cqh')`. Retângulo de elemento com `zoom`: `zRect`. Teste: `node tests/tv-antigo.js`; com `NAV=/caminho/chrome` ele e o `tv.js` rodam num navegador antigo de verdade (Chromium 90: `chromium-browser-snapshots/Linux_x64/857949/chrome-linux.zip` em storage.googleapis.com).
 - **Esconder andamento** (`tvPriv()`): a TV mostra só totais; nenhuma cena nova pode mostrar quem terminou, quem digita ou conteúdo escrito/desenhado antes da revelação.
 - **Estabilidade**: a TV manda `tvst` a cada 12 s (tela, motor, conexão); o anfitrião manda `tvhb` com a assinatura da fase (`tvSig`) a cada 6 s e, se a TV está em outra fase, ela pede `tvsync` e o anfitrião reenvia tudo (`tvFull`). O selo `#tvLink` mostra Ao vivo / Reconectando / Sem sinal. Ao voltar de suspensão a TV reconecta a ponte e pede o estado.
@@ -329,10 +361,12 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas do
   - `sorte.js [stop|con|fluxo|rabisco|impostor|all] [partidas]`: o mesmo do `ss-sorte.js` para os outros jogos, num relógio de mentira, mais o anfitrião recarregando nas fases curtas; falha com PRESA, SUMIU, PONTOS, PALAVRA, SOBRA e ERRO. Ajuste novo entra na tabela `E`; fase nova, em `P1`.
   - `ss-sorte.js [partidas]`: partidas inteiras do Super Senha com regras sorteadas (acha combinação que trava, vez vazia, senha repetida) e quedas; ajuste novo entra na tabela `E` dele.
   - `impostor.js`: segredo dos papéis (VAZOU, PAPEL), quedas (VOLTA), quem entra e sai, pontos, partida inteira e posição de tudo na tela com 3 a 16 pessoas (FORA, COBRE).
+  - `ss-tempo-fim.js`: Salto dos minutos e fim do tempo na vez do Super Senha (SALTO, DUAS, COBRE, RESUMO, GIRO, PECA, PASSA, SOBRA).
   - `ss-adversario.js`: adversário que marca no Super Senha (quem é, rodízio, os dois celulares da Carta na Testa).
   - `tempo.js`: o relógio do tempo nas telas de verdade (toque, desenho, teclado, FIM e a janela).
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
+  - `relogios.js`: todo prazo de todos os jogos aparece no relógio do app, no celular e no Telão.
   - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
   - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
   - `descricoes.js`: botão de descrições e textos das opções nos seis jogos.

@@ -24,6 +24,7 @@ run ss-adversario.js
 run ss-sorte.js 60
 for m in stop con fluxo rabisco impostor; do LIM=600 run sorte.js $m 12; done
 run ss-fim.js
+run ss-tempo-fim.js
 run ss-contesta.js
 run ss-tempo.js
 run ss-saco.js
@@ -33,6 +34,8 @@ CEL=360x640 run ss-guardadas.js
 run ss-repetida.js
 run ss-mesa.js
 run ss-banco.js
+run proporcao.js
+SCH=light CEL=412x839 run proporcao.js faixas
 CEL=320x568 run ss-banco.js
 run impostor.js
 run impostor.js lugar
@@ -61,6 +64,8 @@ CEL=360x640 run teclado.js
 CEL=320x568 run teclado.js
 for e in jogo pavio; do ESTILO=$e run tempo.js; done
 CEL=360x640 SCH=dark ESTILO=contorno run tempo.js
+run relogios.js
+CEL=360x560 SCH=light ESTILO=contorno TV=800x1280 run relogios.js
 run minuto.js
 CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
@@ -83,6 +88,9 @@ CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
 run tv-leve.js
 run tv-som.js
+LIM=600 run tv-impostor-som.js
+run tv-listas.js
+W=1920 HT=1080 run tv-listas.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js

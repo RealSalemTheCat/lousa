@@ -17,68 +17,68 @@ melão	1	a
 pêssego	1	a
 ameixa	1	a
 cereja	1	a
-framboesa	1	a
+framboesa	2	a
 amora	1	a
 tangerina	1	a
 mexerica	1	a
 limão-siciliano	1	a
-banana-prata	1	a
+banana-prata	2	a
 banana-nanica	1	a
 maçã verde	1	a
 uva-passa	1	a
 uva verde	1	a
 coco verde	1	a
 coco seco	1	a
-ervilha	1	a
-vagem	1	a
+ervilha	2	a
+vagem	2	a
 couve	1	a
 repolho	1	a
 couve-flor	1	a
 espinafre	1	a
-salsinha	1	a
+salsinha	2	a
 cebolinha	1	a
 alho	1	a
-gengibre	1	a
+gengibre	2	a
 batata-doce	1	a
-aipim	1	a
-macaxeira	1	a
+aipim	2	a
+macaxeira	2	a
 abobrinha	1	a
 pimenta	1	a
 pimenta vermelha	1	a
 tomate-cereja	1	a
 azeitona	1	a
 milho-verde	1	a
-espiga de milho	1	a
+espiga de milho	2	a
 amendoim	1	a
 castanha	1	a
 castanha-do-pará	1	a
 castanha de caju	1	a
 noz	1	a
-figo	1	a
+figo	2	a
 salada de frutas	1	a
 maçã vermelha	1	a
-moranga	1	a
+moranga	2	a
 mamão-papaia	1	a
-tamarindo	1	a
-romã	1	a
+tamarindo	2	a
+romã	2	a
 pitaia	1	a
 jabuticaba	1	a
 caju	1	a
 maracujá	1	a
 cacho de banana	1	a
 casca de banana	1	a
-cacho de uva	1	a
+cacho de uva	2	a
 fatia de melancia	1	a
-verdura	1	a
+verdura	2	a
 legume	1	a
 fruta	1	a
-laranja-lima	1	a
+laranja-lima	2	a
 cesta de frutas	1	a
-caroço de abacate	1	a
+caroço de abacate	2	a
 uva roxa	1	a
-limão-galego	1	a
+limão-galego	2	a
 tomate verde	1	a
-laranja-baía	1	a
+laranja-baía	2	a
 # --- normal ---
 mirtilo	2	a
 rúcula	2	a
@@ -87,7 +87,7 @@ rabanete	2	a
 nabo	2	a
 coentro	2	a
 inhame	2	a
-cogumelo-de-paris	2	a
+cogumelo-de-paris	3	a
 grão-de-bico	2	a
 lentilha	2	a
 avelã	2	a
@@ -95,76 +95,76 @@ amêndoa	2	a
 pistache	2	a
 tâmara	2	a
 lichia	2	a
-laranja-pera	2	a
+laranja-pera	3	a
 limão-taiti	2	a
 mandioquinha	2	a
-batata-baroa	2	a
+batata-baroa	3	a
 soja	2	a
-broto de feijão	2	a
+broto de feijão	3	a
 palmito	2	a
-aspargo	2	a
+aspargo	3	a
 alho-poró	2	a
-aipo	2	a
+aipo	3	a
 salsão	2	a
-endívia	2	a
+endívia	3	a
 acelga	2	a
-mostarda-folha	2	a
-manga	2	a
-mamão	2	a
-abacate	2	a
-coco	2	a
-pera	2	a
-kiwi	2	a
-goiaba	2	a
-beterraba	2	a
+mostarda-folha	3	a
+manga	1	a
+mamão	1	a
+abacate	1	a
+coco	1	a
+pera	1	a
+kiwi	1	a
+goiaba	1	a
+beterraba	1	a
 pepino	2	a
-abóbora	2	a
-brócolis	2	a
+abóbora	1	a
+brócolis	1	a
 pimentão	2	a
 berinjela	2	a
 mandioca	2	a
 cupuaçu	2	a
-bacuri	2	a
-buriti	2	a
+bacuri	3	a
+buriti	3	a
 pequi	2	a
-umbu	2	a
+umbu	3	a
 cajá	2	a
 seriguela	2	a
 acerola	2	a
-cajá-manga	2	a
+cajá-manga	3	a
 jaca	2	a
 fruta-do-conde	2	a
 pinha	2	a
-atemoia	2	a
-amora-preta	2	a
-nectarina	2	a
+atemoia	3	a
+amora-preta	3	a
+nectarina	3	a
 damasco	2	a
 caqui	2	a
-pomelo	2	a
-toranja	2	a
-lima-da-pérsia	2	a
-maracujá-doce	2	a
-melão-cantalupo	2	a
+pomelo	3	a
+toranja	3	a
+lima-da-pérsia	3	a
+maracujá-doce	3	a
+melão-cantalupo	3	a
 banana-da-terra	2	a
 banana-maçã	2	a
 pimenta-de-cheiro	2	a
 pimenta-dedo-de-moça	2	a
 pimenta-malagueta	2	a
-pimenta-biquinho	2	a
+pimenta-biquinho	3	a
 pimentão amarelo	2	a
-batata-yacon	2	a
+batata-yacon	3	a
 gergelim	2	a
 chia	2	a
-quinoa	2	a
-castanha-portuguesa	2	a
-noz-pecã	2	a
+quinoa	3	a
+castanha-portuguesa	3	a
+noz-pecã	3	a
 abóbora-japonesa	2	a
-cabotiá	2	a
-couve-de-bruxelas	2	a
+cabotiá	3	a
+couve-de-bruxelas	3	a
 couve-manteiga	2	a
 alface-americana	2	a
 alface-crespa	2	a
-repolho-roxo	2	a
+repolho-roxo	3	a
 carambola	2	a
 pitanga	2	a
 graviola	2	a
@@ -214,17 +214,17 @@ araruta	3	a
 broto de bambu	3	a
 taro	3	a
 # --- fácil (ampliação de dez/2026) ---
-caroço de manga	1	a
+caroço de manga	2	a
 semente de melancia	1	a
 cabeça de alho	1	a
 dente de alho	1	d
 folha de alface	1	a
 banana amassada	1	a
-uva sem semente	1	a
+uva sem semente	2	a
 banana verde	1	a
 manga verde com sal	1	a
 rodela de limão	1	a
-rodela de tomate	1	a
+rodela de tomate	2	a
 casca de laranja	1	a
 # --- normal (ampliação de dez/2026) ---
 tomate seco	2	a
@@ -233,7 +233,7 @@ pimentão verde	2	a
 abóbora-moranga	2	a
 batata-inglesa	2	a
 cebola roxa	2	a
-ervilha torta	2	a
+ervilha torta	3	a
 feijão-branco	2	a
 feijão-fradinho	2	d
 feijão-carioca	2	a
@@ -243,13 +243,13 @@ polpa	2	d
 caroço	2	d
 banana-ouro	2	a
 manga-espada	2	a
-manga-rosa	2	a
-limão-cravo	2	a
+manga-rosa	3	a
+limão-cravo	3	a
 coco ralado	2	a
-fruta da estação	2	a
+fruta da estação	3	a
 fruta madura	2	a
-bagaço de laranja	2	a
-talo de couve	2	a
+bagaço de laranja	3	a
+talo de couve	3	a
 # --- difícil (ampliação de dez/2026) ---
 fava	3	d
 baga	3	d

@@ -4,10 +4,12 @@
 //  pronto  true = modo migrado: vale a conferência completa (nenhuma regra de fora entra, nenhuma regra dele sai)
 // Classe que não está aqui é do app (base ou componente usado por mais de um jogo).
 const l = s => s.trim().split(/\s+/);
+//  usa     componente de outro modo que ele aproveita de propósito: o Impostor abre o mesmo saco preto do Super Senha
+const SACO = /^ss-(bag|tvbag|tvbn|tvnl|tvprog|addf|berr|dots|knot|mine|mouth|mw|prog|rope|tuft|slip|sac|old|kbo)/;
 const DONOS = {
   senha: { nome: 'Super Senha', pref: ['ss-'], pronto: true, antigas: [] },
   vitrine: { nome: 'Vitrine', pref: ['gc-'], antigas: [] },
-  impostor: { nome: 'Impostor', pref: ['im-'], pronto: true, antigas: ['im'] },
+  impostor: { nome: 'Impostor', pref: ['im-'], pronto: true, antigas: ['im'], usa: SACO },
   final: { nome: 'Final das partidas', pref: ['pf-'], antigas: [] },   // .pf-tr* (placar lacrado) também entra nos placares dos jogos
   stop: { nome: 'Adedonha', pref: ['adx-', 'vtc-', 'cfr-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`
     cact cat cats cideas cmore cname cstat ctag c-in c-fila c-me c-out s-in s-fila s-out s-vet entra fixada vetada let lets lkey madd mtabs need tvl-cats yn`) },

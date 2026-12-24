@@ -4,14 +4,14 @@ tristeza	1	a
 raiva	1	a
 medo	1	a
 susto	1	a
-nojo	1	a
+nojo	2	a
 surpresa	1	a
 vergonha	1	a
 saudade	1	a
-ciúme	1	a
-inveja	1	a
+ciúme	2	a
+inveja	2	a
 amor	1	a
-paixão	1	a
+paixão	2	a
 ódio	1	a
 preguiça	1	a
 cansaço	1	a
@@ -23,22 +23,22 @@ dor de barriga	1	a
 dor de cabeça	1	a
 dor de dente	1	a
 coceira	1	a
-tédio	1	a
-ansiedade	1	a
-nervosismo	1	a
-estresse	1	a
-alívio	1	a
-orgulho	1	a
-culpa	1	a
-arrependimento	1	a
-esperança	1	a
+tédio	2	a
+ansiedade	2	a
+nervosismo	2	a
+estresse	2	a
+alívio	2	a
+orgulho	2	a
+culpa	2	a
+arrependimento	2	a
+esperança	2	a
 felicidade	1	a
-carinho	1	a
-timidez	1	a
-empolgação	1	a
-euforia	1	a
-animação	1	a
-desânimo	1	a
+carinho	2	a
+timidez	2	a
+empolgação	2	a
+euforia	2	a
+animação	2	a
+desânimo	2	a
 mau humor	1	a
 bom humor	1	a
 cara feia	1	a
@@ -53,22 +53,22 @@ olhar apaixonado	1	a
 sorriso amarelo	1	a	e
 gargalhada	1	a
 choro	1	a
-beicinho	1	a
-birra	1	a
-chilique	1	a
-piti	1	a
+beicinho	2	a
+birra	2	a
+chilique	2	a
+piti	2	a
 ataque de riso	1	a
 crise de choro	1	a
-pânico	1	a
-pavor	1	a
-desespero	1	a
+pânico	2	a
+pavor	2	a
+desespero	2	a
 coração partido	1	a	e
 amor à primeira vista	1	a
 mico	1	a
-gafe	1	a
-tontura	1	a
-enjoo	1	a
-ressaca	1	a
+gafe	2	a
+tontura	2	a
+enjoo	2	a
+ressaca	2	a
 fome de leão	1	a	e
 preguiça de segunda-feira	1	a
 risada	1	a
@@ -86,23 +86,23 @@ sorriso de orelha a orelha	1	a	e
 # --- normal ---
 vergonha alheia	2	a
 nervos à flor da pele	2	a	e
-melancolia	2	a
+melancolia	3	a
 nostalgia	2	a
 angústia	2	a
-aflição	2	a
+aflição	3	a
 agonia	2	a
-apreensão	2	a
-impaciência	2	a
+apreensão	3	a
+impaciência	3	a
 irritação	2	a
 frustração	2	a
 decepção	2	a
 indignação	2	a
-revolta	2	a
-ressentimento	2	a
-rancor	2	a
+revolta	3	a
+ressentimento	3	a
+rancor	3	a
 mágoa	2	a
-remorso	2	a
-compaixão	2	a
+remorso	3	a
+compaixão	3	a
 pena	2	a
 ternura	2	a
 admiração	2	a
@@ -115,9 +115,9 @@ vaidade	2	a
 teimosia	2	a
 curiosidade	2	a
 espanto	2	a
-assombro	2	a
-perplexidade	2	a
-encabulado	2	a
+assombro	3	a
+perplexidade	3	a
+encabulado	3	a
 constrangimento	2	a
 frio na espinha	2	a	e
 nó na garganta	2	a	e
@@ -136,17 +136,17 @@ fazer cena	2	a
 fazer drama	2	a
 fazer charme	2	a
 fazer manha	2	a
-fazer pirraça	2	a
+fazer pirraça	3	a
 ficar emburrado	2	a
 ficar sem graça	2	a
 ficar vermelho	2	a
 ficar roxo de raiva	2	a
-ficar boquiaberto	2	a
+ficar boquiaberto	3	a
 olho gordo	2	a	e
-olho comprido	2	a	e
+olho comprido	3	a	e
 rabugento	2	a
 encantado	2	a
-deslumbrado	2	a
+deslumbrado	3	a
 furioso	2	a
 contente	2	a
 radiante	2	a
@@ -155,13 +155,13 @@ preocupado	2	a
 chateado	2	a
 carente	2	a
 ranço	2	a
-deboche	2	a
+deboche	3	a
 ironia	2	a
 sarcasmo	2	a
 arrogância	2	a
 humildade	2	a
 luto	2	a
-fobia	2	a
+fobia	3	a
 claustrofobia	2	a
 dar um branco	2	a
 morrer de rir	2	a
@@ -210,12 +210,12 @@ ficar de bode	3	a
 chorar rios	3	a
 sorrir de canto	3	a
 # --- fácil (ampliação de dez/2026) ---
-calma	1	d
+calma	2	d
 coragem	1	d
-beleza	1	d
-desejo	1	d
+beleza	2	d
+desejo	2	d
 dor	1	d
-prazer	1	d
+prazer	2	d
 carinho de mãe	1	a
 saudade de casa	1	a
 medo do escuro	1	a
@@ -253,27 +253,27 @@ bondade	2	d
 maldade	2	d
 honestidade	2	d
 sinceridade	2	d
-lealdade	2	d
+lealdade	3	d
 traição	2	d
 inocência	2	d
 loucura	2	d
 covardia	2	d
-ousadia	2	d
-egoísmo	2	d
+ousadia	3	d
+egoísmo	3	d
 ganância	2	d
-generosidade	2	d
-hipocrisia	2	d
+generosidade	3	d
+hipocrisia	3	d
 elegância	2	d
 charme	2	d
 carisma	2	d
 vingança	2	d
 fúria	2	d
-ira	2	d
+ira	3	d
 terror	2	d
-horror	2	d
+horror	1	d
 desgosto	2	d
-desprezo	2	d
-piedade	2	d
+desprezo	3	d
+piedade	3	d
 afeto	2	d
 solidão	2	d
 solidariedade	2	d
@@ -286,7 +286,7 @@ tentação	2	d
 humilhação	2	d
 histeria	2	d
 amargura	2	d
-tormento	2	d
+tormento	3	d
 impulso	2	d
 preconceito	2	d
 respeito	2	d
@@ -294,13 +294,13 @@ perdão	2	d
 liberdade	2	d
 sossego	2	d
 tranquilidade	2	d
-serenidade	2	d
-satisfação	2	d
+serenidade	3	d
+satisfação	3	d
 otimismo	2	d
 pessimismo	2	d
 entusiasmo	2	d
 inspiração	2	d
-intuição	2	d
+intuição	3	d
 insônia	2	d
 enxaqueca	2	d
 paranoia	2	d
@@ -312,8 +312,8 @@ amor eterno	2	a
 amor proibido	2	a
 amor não correspondido	2	a
 amor de mãe	2	a
-ódio mortal	2	a
-paz de espírito	2	a
+ódio mortal	3	a
+paz de espírito	3	a
 paz interior	2	a
 peso na consciência	2	a	e
 consciência limpa	2	a
@@ -326,19 +326,19 @@ falta de educação	2	a
 falta de paciência	2	a
 falta de sorte	2	a
 falta de vergonha	2	a
-excesso de confiança	2	a
+excesso de confiança	3	a
 jogo de cintura	2	a	e
-presença de espírito	2	a
+presença de espírito	3	a
 voz trêmula	2	a
 voz de choro	2	a
 mão gelada	2	a
 olhar perdido	2	a
 olhar de peixe morto	2	a	e
-olhar fulminante	2	a
+olhar fulminante	3	a
 cara de poucos amigos	2	a	e
 cara de quem comeu e não gostou	2	a	e
 cara de velório	2	a	e
-cara de tacho	2	a	e
+cara de tacho	3	a	e
 cara lavada	2	a
 crise de identidade	2	a
 crise de meia-idade	2	a
@@ -348,14 +348,14 @@ ataque de pânico	2	d
 coração mole	2	a	e
 coração de pedra	2	a	e
 sangue frio	2	a
-sangue quente	2	a
+sangue quente	3	a
 sede de vingança	2	a
-fogo de palha	2	a	e
-fome de viver	2	a
-dor de corno	2	a	e
-dor na consciência	2	a
-inveja branca	2	a
-orgulho ferido	2	a
+fogo de palha	3	a	e
+fome de viver	3	a
+dor de corno	3	a	e
+dor na consciência	3	a
+inveja branca	3	a
+orgulho ferido	3	a
 medo de avião	2	a
 medo de injeção	2	a
 medo de palco	2	d
@@ -364,10 +364,10 @@ sono leve	2	a
 sono pesado	2	a
 sonho bom	2	a
 sonho repetido	2	a
-sensação de queda	2	a
+sensação de queda	3	a
 silêncio constrangedor	2	a
-clima pesado	2	a
-química entre duas pessoas	2	a
+clima pesado	3	a
+química entre duas pessoas	3	a
 friozinho na barriga	2	a	e
 # --- difícil (ampliação de dez/2026) ---
 altivez	3	d

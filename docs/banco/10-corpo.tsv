@@ -14,35 +14,35 @@ perna	1	a
 rosto	1	a
 testa	1	a
 olho roxo	1	a
-lábio	1	a
+lábio	2	a
 sorriso	1	a
 bigode	1	a
 barba	1	a
 careca	1	a
 franja	1	a
-trança	1	a
+trança	2	a
 rabo de cavalo	1	a
-topete	1	a
+topete	2	a
 peito	1	a
 bumbum	1	a
-cintura	1	a
-coxa	1	a
+cintura	2	a
+coxa	2	a
 canela	1	a
 dedão	1	a
 dedinho	1	a
 unha do pé	1	a
-sola do pé	1	a
-palma da mão	1	a
-punho	1	a
-pulso	1	a
+sola do pé	2	a
+palma da mão	2	a
+punho	2	a
+pulso	2	a
 cabelo cacheado	1	a
 cabelo liso	1	a
 dente de leite	1	a
 dente mole	1	a
 banguela	1	a
-sarda	1	a
-pinta	1	a
-verruga	1	a
+sarda	2	a
+pinta	2	a
+verruga	2	a
 espinha	1	a
 cicatriz	1	a
 machucado	1	a
@@ -59,10 +59,10 @@ garganta	1	a
 voz	1	a
 suor	1	a
 lágrima	1	a
-covinha	1	a
+covinha	2	a
 cabelo branco	1	a
 ruga	1	a
-orelha de abano	1	a
+orelha de abano	2	a
 dedo mindinho	1	a
 pé descalço	1	a
 pegada	1	a
@@ -70,16 +70,16 @@ fio de cabelo	1	a
 dente de ouro	1	a
 meleca	1	a
 chulé	1	a
-crânio	1	a
-coluna	1	a
-costela	1	a
-intestino	1	a
-saliva	1	a
-catarro	1	a
-cera de ouvido	1	a
+crânio	2	a
+coluna	2	a
+costela	2	a
+intestino	2	a
+saliva	2	a
+catarro	2	a
+cera de ouvido	2	a
 tanquinho	1	a
 dentadura	1	a
-narina	1	a
+narina	2	a
 bronzeado	1	a
 queimadura de sol	1	a
 arrepio	1	a
@@ -94,53 +94,53 @@ ombro	1	a
 costas	1	a
 coração	1	a
 dedo	1	a
-calcanhar	1	a
-pulmão	1	a
+calcanhar	2	a
+pulmão	2	a
 esqueleto	1	a
-cílio	1	a
+cílio	2	a
 queixo	1	a
 dedo do meio	1	a
-fígado	1	a
+fígado	2	a
 # --- normal ---
 quadril	2	a
 panturrilha	2	a
 pé de galinha	2	a
-nariz arrebitado	2	a
+nariz arrebitado	3	a
 queixo duplo	2	a
 dedo indicador	2	a
 polegar	2	a
-anelar	2	a
+anelar	3	a
 impressão digital	2	a
 cabeleira	2	a
-sobrancelha	2	a
+sobrancelha	1	a
 fêmur	2	a
-rótula	2	a
+rótula	3	a
 bacia	2	a
-esterno	2	a
-mandíbula	2	a
+esterno	3	a
+mandíbula	3	a
 maxilar	2	a
 rim	2	a
 bexiga	2	a
-vesícula	2	a
-pâncreas	2	a
-baço	2	a
-apêndice	2	a
+vesícula	3	a
+pâncreas	3	a
+baço	3	a
+apêndice	3	a
 laringe	2	a
 faringe	2	a
-traqueia	2	a
-esôfago	2	a
-diafragma	2	a
-tendão	2	a
-cartilagem	2	a
+traqueia	3	a
+esôfago	3	a
+diafragma	3	a
+tendão	3	a
+cartilagem	3	a
 articulação	2	a
-veia	2	a
+veia	1	a
 artéria	2	a
 nervo	2	a
 medula	2	a
-glóbulo vermelho	2	a
+glóbulo vermelho	3	a
 caspa	2	a
 olheira	2	a
-papada	2	a
+papada	3	a
 pneuzinho	2	a
 bíceps	2	a
 tríceps	2	a
@@ -155,28 +155,28 @@ céu da boca	2	a
 amígdala	2	a
 molar	2	a
 canino	2	a
-incisivo	2	a
+incisivo	3	a
 siso	2	a
 retina	2	a
 íris	2	a
 pupila	2	a
 tímpano	2	a
-têmpora	2	a
-couro cabeludo	2	a
+têmpora	3	a
+couro cabeludo	3	a
 barba por fazer	2	a
 cavanhaque	2	a
-costeleta	2	a
-monocelha	2	a
-pomo de adão	2	a
-joanete	2	a
+costeleta	3	a
+monocelha	3	a
+pomo de adão	3	a
+joanete	3	a
 calo	2	a
 unha encravada	2	a
 frieira	2	a
-sinal de nascença	2	a
+sinal de nascença	3	a
 pálpebra	2	a
 tornozelo	2	a
-nuca	2	a
-axila	2	a
+nuca	1	a
+axila	3	a
 # --- difícil ---
 ligamento	3	a
 plaqueta	3	a
@@ -228,27 +228,27 @@ cabelo molhado	1	a
 cabelo bagunçado	1	a
 corte de cabelo	1	d
 barba grande	1	a
-barba malfeita	1	a
-dente cariado	1	a
-dente do siso	1	d
-canto da boca	1	a
+barba malfeita	2	a
+dente cariado	2	a
+dente do siso	2	d
+canto da boca	2	a
 barriga cheia	1	a
 barriga de grávida	1	a
-costas largas	1	a
+costas largas	2	a
 perna quebrada	1	a
 braço quebrado	1	a
 pé frio	1	a
 mão suada	1	a
 olho azul	1	a
-olho de peixe	1	a
+olho de peixe	2	a
 nariz entupido	1	a
 nariz escorrendo	1	a
 boca seca	1	a
-bafo de manhã	1	a
-mancha de nascença	1	a
+bafo de manhã	2	a
+mancha de nascença	2	a
 galo na testa	1	a
-casca de ferida	1	a
-calo no pé	1	a
+casca de ferida	2	a
+calo no pé	2	a
 # --- normal (ampliação de dez/2026) ---
 cadáver	2	d
 soro	2	d
@@ -256,33 +256,33 @@ pus	2	d
 gene	2	d
 adrenalina	2	d
 útero	2	d
-plasma	2	d
-tórax	2	d
+plasma	3	d
+tórax	3	d
 tripa	2	d
-insulina	2	d
+insulina	3	d
 virilha	2	d
 mamilo	2	d
 próstata	2	d
-coágulo	2	d
-pélvis	2	d
+coágulo	3	d
+pélvis	3	d
 placenta	2	d
-hormônio	2	d
+hormônio	3	d
 testículo	2	d
 goela	2	d
 torso	2	d
-muco	2	d
+muco	3	d
 antebraço	2	d
-ovário	2	d
+ovário	3	d
 abdome	2	d
-cromossomo	2	d
+cromossomo	3	d
 sovaco	2	d
 celulite	2	d
 nádega	2	d
 penteado	2	d
 lábio inferior	2	a
 sobrancelha feita	2	a
-lóbulo da orelha	2	a
-olheira profunda	2	a
+lóbulo da orelha	3	a
+olheira profunda	3	a
 bolsa embaixo do olho	2	a
 remela	2	d
 ruga na testa	2	a
@@ -290,7 +290,7 @@ barriga tanquinho	2	a
 barriga de chope	2	a
 pneuzinho na cintura	2	a
 estria	2	d
-tatuagem	2	d
+tatuagem	1	d
 espinha no rosto	2	a
 cravo no nariz	2	a
 bolha no pé	2	a
@@ -308,29 +308,29 @@ espirro	2	d
 batimento cardíaco	2	a
 pressão alta	2	a
 pressão baixa	2	a
-tipo sanguíneo	2	a
-globo ocular	2	d
-dente canino	2	d
+tipo sanguíneo	3	a
+globo ocular	3	d
+dente canino	3	d
 dente da frente	2	a
-gengiva inchada	2	a
+gengiva inchada	3	a
 canal no dente	2	a
 língua presa	2	a
 língua de fora	2	a
-corda vocal	2	a
+corda vocal	3	a
 coluna vertebral	2	d
-hérnia de disco	2	a
-caixa torácica	2	d
+hérnia de disco	3	a
+caixa torácica	3	d
 corpo humano	2	d
 parte do corpo	2	d
 músculo do braço	2	a
 batata da perna	2	a
 cordão umbilical	2	d
 leite materno	2	d
-vaso sanguíneo	2	d
+vaso sanguíneo	3	d
 célula-tronco	2	d
-intestino grosso	2	d
-intestino delgado	2	d
-pedra no rim	2	d
+intestino grosso	3	d
+intestino delgado	3	d
+pedra no rim	3	d
 pele oleosa	2	a
 pele seca	2	a
 pele queimada de sol	2	a
@@ -340,8 +340,8 @@ cabelo oleoso	2	a
 cabelo ruivo	2	a
 cabelo tingido	2	a
 franja torta	2	a
-risca do cabelo	2	a
-redemoinho no cabelo	2	a
+risca do cabelo	3	a
+redemoinho no cabelo	3	a
 calvície	2	d
 bigode de leite	2	a
 pelo encravado	2	a
@@ -349,9 +349,9 @@ pelo no peito	2	a
 unha quebrada	2	a
 mão direita	2	a
 mão esquerda	2	a
-linha da vida	2	d
+linha da vida	3	d
 punho fechado	2	a
-dedo anelar	2	a
+dedo anelar	3	a
 dedo torto	2	a
 planta do pé	2	d
 pé chato	2	a
