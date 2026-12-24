@@ -14470,6 +14470,7 @@ class ImStage {
     p.n.style.opacity = o.n === false ? 0 : 1; p.n.style.setProperty('--ny', z / 2 + (this.tv ? 6 : 5) + 'px'); s.setProperty('--bx', z * .38 + 'px'); s.setProperty('--by', -z * .4 + 'px'); s.setProperty('--bs', Math.min(1, z / 40 + .15));
   }
   look(x, y, one){ this.ids().forEach(i => { if (one != null && one !== i) return; const p = this.P[i], dx = x - p.X, dy = y - p.Y, l = Math.hypot(dx, dy); p.e.style.setProperty('--lx', l < 8 ? 0 : (dx / l).toFixed(2)); p.e.style.setProperty('--ly', l < 8 ? 0 : (dy / l).toFixed(2)); }); }
+  gaze(i){ const e = this.P[i].e.style; e.setProperty('--lx', 0); e.setProperty('--ly', 0); }   // olha para a frente
   shade(i, v){ if (this.P[i]) this.P[i].e.style.setProperty('--sd', v); }
   shades(v, ...ex){ this.ids().forEach(i => this.shade(i, ex.includes(i) ? 0 : v)); }
   night(on){ this.e.classList.toggle('im-drk', !!on); if (!on) this.shades(0); }
@@ -14582,7 +14583,7 @@ class ImStage {
   }
   /* tudo volta ao neutro antes de uma fase nova; as pessoas ficam onde estão */
   clean(){
-    this.sl = 0; this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic'); im$$('.im-fl,.im-ve', this.e).forEach(x => x.remove()); if (this.sm) this.room4(0);
+    this.sl = 0; this.tm.forEach(clearTimeout); this.tm.clear(); this.glow(0, 0, 0); this.halo(0, 0, 0); this.night(0); this.room.mood('calm'); this.e.classList.remove('im-chit', 'im-cmis', 'im-cvic', 'im-wh'); im$$('.im-fl,.im-ve', this.e).forEach(x => x.remove()); if (this.sm) this.room4(0);
     Object.values(this.R).forEach(r => r.forEach(x => { x.style.opacity = 0; setTimeout(() => x.remove(), 320); })); this.R = {}; Object.values(this.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), 320); }); this.VF = {};
     this.ids().forEach(i => { const p = this.P[i]; p.b.classList.remove('on'); p.e.classList.remove('tk', 'pk', 'wide', 'im-shut', 'nk'); p.k.getAnimations().forEach(a => a.cancel()); im$('.im-e', p.k).style.opacity = ''; this.face(i); p.f.tabIndex = -1; });
     if (!(this.dark.busy > performance.now())){ this.dark.c.classList.remove('im-front'); this.dark.to({a:0}, 260); } this.put('', this.u2); this.dep(''); this.clkOff(); if (this.cd){ this.focus(0); if (this.cm !== 1) this.cd.classList.remove('op'); }
@@ -14622,7 +14623,7 @@ const IM_PH = {
     s.rd = s.key; s.live();
   },
   async clue(s, t){
-    s.cls(null, 'on-m', 1); s.room.mood('talk'); s.card(imMine() || imIn() ? 2 : 0); s.ci = -1; s.seats(s.ids(), {st:14}); s.put(''); s.foot(imGap() + imSay('As dicas vão começar') + imHB()); s.title('Dicas', imClueSub(s)); s.a0 = s.a0; if (!G.ci) await s.til(700, t); s.night(1); if (!G.ci) s.snd('apaga'); s.rd = s.key; s.live();
+    s.cls(null, 'on-m', 1); s.room.mood('talk'); s.card(imMine() || imIn() ? 2 : 0); s.ci = -1; s.put(''); s.foot(imGap() + imSay(imAgain() ? 'As dicas vão recomeçar' : 'As dicas vão começar') + imHB()); if (!imAgain()) s.seats(s.ids(), {st:14}); s.title('Dicas', imClueSub(s)); if (imAgain()) await imWheel(s, t); else if (!G.ci) await s.til(700, t); s.night(1); if (!G.ci) s.snd('apaga'); s.rd = s.key; s.live();
   },
   async decide(s, t){
     const N = imNeed(), L = s.ids(), A = s.A, V2 = !s.wide, n = L.length, low = s.H < 600; s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.dc = {}; s.dN = N; s.dwS = null; s.snd('apaga'); s.night(1); s.room.mood('talk'); s.title('E agora?', `Fim da volta ${G.step} de ${imMr()}`);
@@ -14702,6 +14703,24 @@ const IM_PH = {
 const imPtV = i => (gSealed() ? G.gain : G.totals)[i] || 0, imSealMx = () => Math.max(1, ...Object.values(G.gain));
 function imSeal(s){ s.title('Última rodada', 'Pontos só desta rodada'); const A = s.A, h = s.tv ? 78 : s.land ? 46 : 66, y = s.tv ? 16 : 0; s.sl = y + h + (s.tv ? 14 : 10); s.put(`<div class="im-sl" style="left:${A.x}px;top:${A.y + y}px;width:${A.w}px;height:${h}px">${sealHTML('O total sai na final.')}</div>`); }
 const imClueSub = s => `Volta ${G.step} de ${imMr()}${G.cat ? ' · ' + G.cat : ''}`;
+/* nova volta de dicas: a mesa faz uma roda e a roda dá uma volta inteira, enquanto o número vira no meio. Depois cada um vai
+   para o lugar e a luz apaga. Cada pessoa entra na roda pelo ponto mais perto do lugar dela, para ninguém cruzar a tela */
+const IM_WH = 3500, imAgain = () => G.step > 1 && !G.ci;
+async function imWheel(s, t){
+  const L = s.ids(), n = L.length, A = s.A, tv = s.tv, mx = imMr(); s.fresh = 0; await s.til(0, t); if (hostNow() - s.a0 > IM_WH - 900){ s.seats(L); return; }
+  const from = L.map(i => { const p = s.P[i]; return [p.X, p.Y, p.z]; }); s.seats(L); const cx = A.x + A.w / 2, cy = A.y + A.h / 2, k = L.map((i, j) => [Math.atan2(s.P[i].Y - cy, s.P[i].X - cx), j]).sort((a, b) => a[0] - b[0]), a0 = k.reduce((q, [a], j) => q + a - 6.2832 * j / n, 0) / n;
+  let z = tv ? 104 : s.land ? 56 : 66, rx, ry; for (;; z -= 1){ ry = A.h / 2 - z * .56 - (tv ? 12 : 0); rx = A.w / 2 - z * .64; if (s.wide) rx = Math.min(rx, ry * (n > 9 ? 1.9 : 1.55)); else ry = Math.min(ry, rx * 1.3); if (z < 22 || 2 * Math.min(rx, ry) * Math.sin(3.1416 / n) >= z * 1.3) break; }
+  const X = a => cx + rx * Math.cos(a), Y = a => cy + ry * Math.sin(a), S = {}; k.forEach(([, j], m) => { S[L[j]] = a0 + 6.2832 * m / n; });
+  L.forEach((i, j) => { s.P[i].X = from[j][0]; s.P[i].Y = from[j][1]; s.at(i, X(S[i]), Y(S[i]), z, {n:false, d:640, w: j * Math.min(18, 160 / n)}); }); s.look(cx, cy); s.snd('junta', 1); await s.til(320, t);
+  const w = (rx - z) * 2 - 6, fs = Math.min(tv ? 84 : 60, w / 3.9, (ry - z * .7) * .8), e = s.put(`<div class="im-tx im-nv" style="left:${cx - w / 2}px;right:auto;width:${w}px;top:${cy - fs * 1.02}px;font-size:${fs}px"><span class="im-nvt">Volta <span class="im-nvd"><i class="im-nva">${G.step - 1}</i><i class="im-nvb">${G.step}</i></span></span><small class="im-sm im-nvs" style="font-size:${Math.min(tv ? 24 : 15, w / 11)}px">${G.step >= mx ? 'Última volta de dicas' : 'Nova volta de dicas'}</small></div>`)[0];
+  if (s.still) e.classList.add('im-on');
+  await s.til(900, t); s.snd('puxa');
+  // um laço só move todos: com uma animação por pessoa, às vezes uma largava depois e encostava no vizinho
+  const E = u => u - Math.sin(6.2832 * u) / 6.2832 * .9, end = () => { L.forEach(i => { const p = s.P[i]; if (p){ p.e.style.transform = `translateX(${X(S[i])}px)`; p.y.style.transform = `translateY(${Y(S[i])}px)`; } }); s.e.offsetWidth; s.e.classList.remove('im-wh'); };
+  L.forEach(i => s.gaze(i)); if (!s.still){ s.e.classList.add('im-wh'); const go = () => { if (t !== s.tk || s.dead || !s.e.classList.contains('im-wh')) return; const u = (hostNow() - s.a0 - 900) / 1700; if (u >= 1) return end(); const a = E(Math.max(0, u)) * 6.2832; L.forEach(i => { const p = s.P[i]; if (p){ p.e.style.transform = `translateX(${X(S[i] + a)}px)`; p.y.style.transform = `translateY(${Y(S[i] + a)}px)`; } }); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+  await s.til(1600, t); e.classList.add('im-on'); s.snd('vez', 0); if (!s.still) s.an(im$('.im-nvt', e), [{transform:'none'}, {transform:'scale(1.12)', easing:IM_EO}, {transform:'none'}], {duration:520, delay:180});
+  await s.til(2800, t); if (s.e.classList.contains('im-wh')) end(); s.put(''); s.seats(L, {d:640}); s.look(...s.C); await s.til(IM_WH - 200, t);
+}
 /* apuração: cada suspeito no escuro, com uma roda de fichas em volta. A roda tem o mesmo tamanho para todos */
 function imTally2(s, rv){
   const L = s.ids(), has = L.filter(i => rv.to[i]), sus = rv.sus, cnt = x => has.filter(y => rv.to[y] === x).length, k = sus.length, mx = Math.max(1, ...sus.map(cnt)), T = s.tv, A = s.A; s.card(0); s.title('Quem votou em quem', k ? 'Cada ficha é um voto' : 'Ninguém votou'); if (!k){ s.put(''); s.crowd(L, {o:1}); return; }
@@ -14730,7 +14749,7 @@ const IM_LV = {
     const L = G.order, i = G.ci; if (i === s.ci) return; const old = s.ci; s.ci = i;
     if (old >= 0 && old < L.length){ s.cls(L[old], 'tk', 0); if (i > old) s.badge(L[old], IM_CHK); } L.forEach((x, k) => { if (k < i && old < 0) s.badge(x, IM_CHK); if (k >= i) s.badge(x, ''); });
     if (i >= L.length){ s.cls(null, 'tk', 0); s.night(0); s.halo(0, 0, 0); s.glow(0, 0, 0); s.dark.to({a:0}, 500); s.put('', s.u2); s.dep(''); s.seats(L, {d:640}); s.look(s.C[0], s.C[1]); s.foot(imGap() + imSay('Todos deram a dica') + imHB()); return; }
-    const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at; s.late = Math.max(0, hostNow() - G.at); s.night(1); s.seats(L, {d:600}); const f = s.fr, nm = tv ? 66 : s.land ? 42 : 54, gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
+    const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at + (i ? 0 : G.step > 1 ? IM_WH : 700); s.late = Math.max(0, hostNow() - s.a0); s.night(1); s.seats(L, {d:600}); const f = s.fr, nm = tv ? 66 : s.land ? 42 : 54, gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
     s.at(id, s.C[0], y, z, {n:false, zi:8, d:600}); s.shades(.74, id); s.glow(s.C[0], y, z * 2.5); s.halo(0, 0, 0); s.dark.to({a:.62, x: s.C[0], y, r: z * .16}, 190, u => u); s.run(400, () => { if (s.ci !== i) return; s.halo(s.C[0], y, z); s.dark.to({a:.36, x: s.C[0], y: y + 4, r: z * 1.02}, 480, imPop); });
     s.cls(id, 'tk', 1); s.an(s.P[id].o, [{transform:'none'}, {transform:'translateY(7%) rotate(9deg)', easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'none'}], {duration:620, delay:520, easing:'cubic-bezier(.3,0,.3,1)'}); s.look(s.C[0], y); s.look(s.P[id].X, s.P[id].Y, id);
     s.put(`<div class="im-tx im-sp" style="left:${s.A.x}px;right:auto;width:${s.A.w}px;top:${y + z * .75 + 8}px;font-size:${fs}px">${esc(gName(id))}${IM_ORN}</div>`, s.u2); s.dep(nx ? gName(nx) : ''); s.title('Dicas', imClueSub(s) + (tv ? nx ? ` · Depois: ${gName(nx)}` : ' · Última dica da volta' : '')); s.snd('vez', i);
@@ -14931,7 +14950,7 @@ function imBotThink(b, g){
   const me = b.card.id, key = [g.gid, g.phase, g.round, g.spin, g.step, g.ci, g.ri, g.rp, g.gs ? 1 : 0, g.phase === 'vote' || g.phase === 'decide' ? labIn() + '' + ((g.voted || []).includes(myId()) || (g.dec || {})[myId()]) : ''].join('|'); if (key === b.key) return; b.key = key;
   if (!(g.pl || []).includes(me)) return; const ga = a => botSend(b, {k:'ga', a}), same = f => () => { if (imOn() && G.gid === g.gid && G.phase === g.phase && G.spin === g.spin) f(); };
   if (g.phase === 'card' && !g.seen.includes(me)) botLater(b, brnd(1600, 5200), same(() => ga({t:'seen', d: G.spin})));
-  if (g.phase === 'clue' && g.order[g.ci] === me && !g.til){ const i = g.ci, s = g.step; botLater(b, brnd(2400, 4200), same(() => ga({t:'clue', i, s}))); }
+  if (g.phase === 'clue' && g.order[g.ci] === me && !g.til){ const i = g.ci, s = g.step; botLater(b, brnd(2400, 4200) + (i || s < 2 ? 0 : IM_WH), same(() => ga({t:'clue', i, s}))); }
   if (g.phase === 'decide' && g.dw == null && !(me in g.dec)){ const s = g.step, L = labIn() ? g.dec[myId()] : Math.random() < .35 + .25 * s ? 1 : 0; if (L == null) return; botLater(b, brnd(700, 3400), same(() => ga({t:'dec', v: L, s}))); }
   if (g.phase === 'vote' && !g.voted.includes(me)){ if (labIn() && !g.voted.includes(myId()) && (g.pl || []).includes(myId())) return; const r = g.ri, d = g.spin, C = (g.tie.length ? g.tie : g.pl).filter(x => x !== me && gOnline(x)), I = IMD ? C.filter(x => IMD.imps.includes(x)) : []; if (!C.length) return;
     const lead = labIn() && IMD && IMD.votes[myId()], v = lead && lead !== me ? lead : I.length && Math.random() < .55 ? pick(I) : pick(C); botLater(b, brnd(labIn() ? 600 : 2600, labIn() ? 2600 : 7000), same(() => ga({t:'vote', v, d, r}))); }
@@ -14950,6 +14969,7 @@ async function imLab(what, W){
   if (what === 'imcard'){ labUp(); imGo('card'); return; }
   if (what === 'imswap'){ imGo('card'); await W(500); labUp(); await W(700); role(); G.sw = 1; imGo('card'); await W(2600); return; }
   if (what === 'imclue'){ labUp(); imGo('clue', {step:1, ci:0}); return; }
+  if (what === 'imagain'){ G.step = 1; G.cfg.maxr = Math.max(3, G.cfg.maxr); G.mr = 3; G.dec = Object.fromEntries(O.map(i => [i, 0])); G.dw = 0; labUp(); imGo('decide'); await W(2600); imGo('clue', {step:2, ci:0, dec:{}, dw:null}); await W(IM_WH + 900); return; }
   if (what === 'imdec'){ G.step = 1; labUp(); imGo('decide', {dec:{}, dw:null, dby:0}); return; }
   if (what === 'imvote'){ G.step = 2; labUp(); imVote(0); return; }
   if (what === 'imtime'){ G.step = 2; G.cfg.vtime = 15; imVote(0); await W(500); O.slice(1).forEach((i, j) => { if (j < n - 2){ IMD.votes[i] = i === I[0] ? me : I[0]; G.voted.push(i); } }); gPush(); labUp(); await W(17500); hold(); await W(imTimes(G.rv).end + 600); return; }
@@ -14992,7 +15012,7 @@ const LAB_SC = {
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
   senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
-  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imdec', 'A mesa decide'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']]
+  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']]
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',

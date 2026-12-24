@@ -1,7 +1,7 @@
 // Impostor: segredo dos papéis, quedas, quem entra e sai, pontos, partida inteira e posição de tudo na tela.
-// Uso: node tests/impostor.js [segredo|queda|entra|sai|pontos|partida|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
+// Uso: node tests/impostor.js [segredo|queda|entra|sai|roda|pontos|partida|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
 // Falha com: VAZOU (a palavra ou o impostor chegou a quem não podia), PAPEL, VOLTA (recarregou e não recebeu a carta), ENTRA (voltou e ficou fora da rodada), PASSA (a vez não andou),
-// SORTEIA (o impostor saiu e nada mudou), PONTOS, FIM, FORA (alguém saiu do palco), COBRE (rosto ou nome por cima de outro), ERRO.
+// SORTEIA (o impostor saiu e nada mudou), RODA (na nova volta, um rosto encosta em outro, no texto ou na borda), PONTOS, FIM, FORA (alguém saiu do palco), COBRE (rosto ou nome por cima de outro), ERRO.
 const { pair, launch, phone, wait, OUT } = require('./netlib');
 const WHICH = process.argv[2] || 'all', bad = [], no = (k, x = '') => { bad.push(`${k} ${x}`); console.log('  falhou:', k, x); };
 const till = async (P, x, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms){ if (await P.ev(`!!(${x})`)) return true; await wait(80); } return false; };
@@ -53,6 +53,18 @@ const CASE = {
     await H.ev(`(IMD.imps = [G.pl.find(x => x !== '${id}' && x !== myId())], G.order = ['${id}', ...G.order.filter(x => x !== '${id}')], imGo('clue', {step:2, ci:0}), 1)`); if (!await till(H, `G.ci > 0`, 7000)) no('PASSA', 'a volta começou por quem saiu e parou');
     // quem marca a última chance saiu: outra pessoa assume
     await H.ev(`(IMD.votes = {}, G.rv = {acc: IMD.imps[0], hit:true, to:{}, sus:[], top:[]}, G.imps = IMD.imps.slice(), imLast(), G.jd = '${id}', gPush(), imCheck(), 1)`); if (!await till(H, `G.jd !== '${id}'`, 7000)) no('PASSA', 'quem marca saiu e ninguém assumiu'); console.log('sai ok até aqui'); return [H, Gp];
+  },
+  // nova volta de dicas: a roda gira sem ninguém encostar no vizinho, sair da tela ou passar por cima do texto, e a vez chega no fim
+  async roda(b){
+    const L = []; for (const [N, C] of [[3, '320x568'], [9, '412x839'], [16, '320x568'], [16, '844x390'], [12, '820x1180']]){
+      const [width, height] = C.split('x').map(Number), H = await phone(b); await H.setViewportSize({width, height}); await H.ev(`(S.g.dev = true, S.g.lab = {fx:'enc', p:${N}, n:3, ds:'card'}, save(), labRun('imagain'), 1)`);
+      const r = await H.evaluate(() => new Promise(ok => { const o = {n:0, min:9, fora:0, texto:0}, t0 = performance.now(), f = () => {
+        const g = window.__ev(`G && G.phase === 'clue' && IMS ? hostNow() - G.at : -1`); if (g > 950 && g < 2700){ o.n++; const F = [...document.querySelectorAll('.im-bo')].map(e => e.getBoundingClientRect()), A = document.querySelector('.im').getBoundingClientRect(), v = document.querySelector('.im-nvt'), q = v && (() => { const d = document.createRange(); d.selectNodeContents(v); return d.getBoundingClientRect(); })();
+          F.forEach((a, i) => { const x = a.x + a.width / 2, w = a.width * .6; if (x - w < A.left - 1 || x + w > A.right + 1) o.fora++; if (q && x + w > q.left && x - w < q.right && a.bottom > q.top && a.top < q.bottom) o.texto++; F.slice(i + 1).forEach(c => { o.min = Math.min(o.min, Math.hypot(c.x - a.x, c.y - a.y) / a.width); }); }); }
+        if (g > 2700 || performance.now() - t0 > 20000) return ok(o); requestAnimationFrame(f); }; f(); }));
+      if (!r.n || r.min < 1.2 || r.fora || r.texto) no('RODA', `${N} em ${C} ${JSON.stringify(r)}`); if (!await till(H, `IMS && IMS.rd === IMS.key && IMS.ci === 0`, 4000)) no('PASSA', 'a vez não chegou depois da roda'); L.push(H);
+    }
+    console.log('roda ok até aqui'); return L;
   },
   async pontos(b){
     const H = await phone(b); await H.ev(`(simStart(4), 1)`); await wait(2600); await start(H);
