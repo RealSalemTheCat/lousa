@@ -2559,7 +2559,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 197')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 198')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3428,7 +3428,7 @@ function tickTimer(){
   const sec = Math.ceil(left/1000);
   if (sec !== TM.lastSec && sec > 0){ const prev = TM.lastSec; TM.lastSec = sec;
     if (sec % 60 === 0 && prev === sec + 1) minuteMark(sec); timerTick(sec); }
-  if (left <= 0) timerDone();
+  if (left <= 0 && !hostHeld()) timerDone();
 }
 /* trava do fim do tempo: 'all' (escrita e desenho) ou 'text' (só a escrita) */
 let lockMode = null;
@@ -4534,9 +4534,9 @@ let stopArmK = '';
 function stopArm(){
   if (NET.role !== 'host' || !G || G.mode !== 'stop' || (G.phase !== 'stopping' && G.phase !== 'collect')) return;
   const gid = G.gid, k = gid + '|' + G.round; if (stopArmK === k) return; stopArmK = k;
-  const rec = () => setTimeout(() => { if (!G || G.phase !== 'collect' || G.gid !== gid) return; if (MV.ans && MV.ansKey === stAnsK()) G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
+  const rec = () => hostLater(() => { if (!G || G.phase !== 'collect' || G.gid !== gid) return; if (MV.ans && MV.ansKey === stAnsK()) G.ans[myId()] = MV.ans; G.phase = 'review'; G.ci = 0; G.pi = 0; G.marks = {}; G.links = {}; G.porder = reviewOrder(); G.seq = (G.cfg.review || 'cat') === 'player' ? voteSeq() : null; G.si = 0; G.vtOver = -1; gPush(); }, 2300);
   if (G.phase === 'collect'){ rec(); return; }
-  setTimeout(() => {
+  hostLater(() => {
     if (!G || G.phase !== 'stopping' || G.gid !== gid) return;
     G.phase = 'collect'; gPush(); rec();
   }, 2000);
@@ -5060,13 +5060,48 @@ const CX_TX = {
    Cada um guarda a hora em que vence; ao voltar ao app, o que já venceu roda na hora (hostCatchUp) */
 const HLT = new Map();
 function hostLater(fn, ms){
-  const o = {due: Date.now() + ms, fn}; o.id = setTimeout(() => { HLT.delete(o.id); fn(); }, ms); HLT.set(o.id, o); return o.id;
+  // na espera de quem volta (hostHeld), o que vence fica guardado; hostFree roda na ordem
+  const o = {due: Date.now() + ms, fn}; o.id = setTimeout(() => { if (hostHeld()) return; HLT.delete(o.id); fn(); }, ms); HLT.set(o.id, o); return o.id;
 }
 function hostClear(id){ if (id){ clearTimeout(id); HLT.delete(id); } }
 function hostCatchUp(){
+  if (hostHeld()) return 0;
   const now = Date.now(), due = [...HLT.values()].filter(o => o.due <= now).sort((a, b) => a.due - b.due);
   due.forEach(o => { clearTimeout(o.id); HLT.delete(o.id); try{ o.fn(); }catch(e){ console.error(e); } });
   return due.length;
+}
+/* o anfitrião ficou fora (minimizou, apagou a tela, recarregou) e acabou de voltar. Nesse instante ele não ouviu ninguém há muito tempo, e
+   sem esta espera dava todos como fora: a votação fechava sem eles, a vez pulava e o prazo vencido corria antes de chegar o que mandaram.
+   Até ouvir cada um (ou passar o limite), ninguém sai da lista e nenhum prazo move a partida */
+const HW = {last: Date.now(), at: 0, till: 0, iv: 0};
+function hostHeld(){
+  const now = Date.now(), gap = HW.last; HW.last = now;
+  if (NET.role !== 'host' || NET.mode === 'sim'){ HW.till = 0; return false; }
+  if (!HW.till && now - gap > 8000 && hostWait(gap + 1000).length) hostHold(10000, gap + 1000);
+  return HW.till > 0;
+}
+const isBot = pe => String(pe.card.id).startsWith('bot-');   // jogador de mentira não fala sozinho nem volta depois de recarregar
+const hostWait = t => [...NET.peers.values()].filter(pe => pe.open && pe.card && !pe.tv && !isBot(pe) && (pe.seen || 0) <= t);
+function hostHold(ms, since){
+  HW.at = since; HW.till = Date.now() + ms; nlog('h-hold', hostWait(since).length);
+  HW.n = 0; clearInterval(HW.iv); HW.iv = setInterval(() => { if (!HW.till || NET.role !== 'host' || Date.now() > HW.till || !hostWait(HW.at).length) hostFree(); else if (++HW.n % 8 === 0) netBroadcast({k:'hb', t: Date.now()}); }, 200);
+  netBroadcast({k:'hb', t: Date.now()});   // todos respondem na hora
+  setTimeout(() => { if (HW.till && HW.at === since) toast('Esperando os jogadores voltarem…'); }, 1800);
+}
+function hostFree(){
+  clearInterval(HW.iv); const on = HW.till; HW.till = 0; HW.last = Date.now(); if (!on || NET.role !== 'host') return;
+  const out = hostWait(HW.at); out.forEach(pe => { pe.open = false; balloon(pe.card, 'leave'); });
+  if (out.length) pushRoster();   // antes dos prazos guardados: eles olham quem está na sala
+  if (TM.run) tickTimer();
+  const n = hostCatchUp(); nlog('h-free', out.length, n); if (NET.role !== 'host') return;
+  if (TM.run) netBroadcast({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
+  pushRoster(); if (G) gPush();
+}
+setInterval(hostHeld, 1000);
+/* alguém saiu ou emudeceu. Logo que o anfitrião volta, espera antes de acreditar */
+function peOut(pe){
+  if (!pe.open || pe.card && hostHeld() && (pe.seen || 0) <= HW.at) return;
+  pe.open = false; if (pe.card){ balloon(pe.card, 'leave'); pushRoster(); }
 }
 let cxT = 0, cxTN = 0;
 function cxTimer(ms, f){ const n = ++cxTN; hostClear(cxT); cxT = hostLater(() => { if (n === cxTN && G && G.mode === 'con') f(); }, ms); }
@@ -6154,6 +6189,7 @@ function cxWatch(){
   if (cxWatchIv || NET.role !== 'host') return;
   cxWatchIv = setInterval(() => {
     if (!G || G.mode !== 'con' || NET.role !== 'host'){ clearInterval(cxWatchIv); cxWatchIv = 0; return; }
+    if (hostHeld()) return;
     const c = G, cur = c.cur, el = cur ? Date.now() - cur.at : 0;
     if (c.phase === 'collect' && Date.now() - (c.ct || 0) > 5000){ cxCollected(); return; }
     // só faltava quem saiu: espera a volta pelo mesmo tempo da votação da Adedonha e fecha a escrita
@@ -8130,8 +8166,8 @@ async function newSlot(){
 function hostAccept(slot){
   NET.slots.delete(slot.id);
   const pe = {send: obj => dcSend(slot.dc, obj), close: () => { try{ slot.pc.close(); }catch(_){} }, open:true, st:'idle', card:null};
-  dcBind(slot.dc, m => hostMsg(pe, m), () => { pe.open = false; if (pe.card){ balloon(pe.card, 'leave'); pushRoster(); } });
-  slot.pc.addEventListener('connectionstatechange', () => { if (['failed','closed'].includes(slot.pc.connectionState) && pe.open){ pe.open = false; if (pe.card){ balloon(pe.card, 'leave'); pushRoster(); } } });
+  dcBind(slot.dc, m => hostMsg(pe, m), () => peOut(pe));
+  slot.pc.addEventListener('connectionstatechange', () => { if (['failed','closed'].includes(slot.pc.connectionState) ) peOut(pe); });
   NET.peers.set(slot.id, pe);
   if (NV.mode === 'invite') nvInviteNext(true);
 }
@@ -9792,7 +9828,7 @@ function hostWire(code){
   room.onPeerJoin(({peerId}) => { nlog('h-join', peerId); netPath(room, peerId, 'h-path'); act.send({k:'iam-host', name: NET.hostName}, {target: peerId}).catch(e => nlog('h-iam-fail', peerId, String(e))); });
   // 3,5 s de tolerância: quem caiu da direta costuma voltar em seguida pela ponte, sem "saiu" e "entrou" na tela de todos
   room.onPeerLeave(({peerId}) => { const pe = NET.peers.get(peerId), t = Date.now(); if (!pe || !pe.open) return; nlog('h-leave', peerId);
-    setTimeout(() => { if (NET.peers.get(peerId) === pe && pe.open && (pe.seen || 0) <= t){ pe.open = false; if (pe.card){ balloon(pe.card, 'leave'); pushRoster(); } } }, pe.card ? 3500 : 0); });
+    setTimeout(() => { if (NET.peers.get(peerId) === pe && pe.open && (pe.seen || 0) <= t) peOut(pe); }, pe.card ? 3500 : 0); });
   act.onMessage((m, ctx) => {
     if (NET.role !== 'host' || !m || typeof m !== 'object') return;
     // quem volta depois de recarregar pode ter o mesmo id de antes: responde a quem está procurando a sala
@@ -9814,7 +9850,7 @@ function hostRefresh(){
   const old = NET.room, code = NET.code; NET.room = null;
   nlog('h-refresh');
   // quem estava conectado continua na lista; volta a contar como presente quando se apresentar de novo
-  for (const [k, pe] of NET.peers) if (pe.card){ pe.seen = Date.now(); }
+  if (HW.till) HW.till = Date.now() + 12000; else for (const pe of NET.peers.values()) if (pe.card) pe.seen = Date.now();
   Promise.race([old ? old.leave() : null, new Promise(r => setTimeout(r, 1200))]).catch(() => {}).then(() => {
     if (NET.role !== 'host' || NET.code !== code) return;
     hostWire(code);
@@ -9848,7 +9884,7 @@ function createRoomOnline(restore){
   if (!onlineOK()) return;
   const code = restore ? restore.code : genCode();
   NET.role = 'host'; NET.mode = 'online'; NET.hostName = P().name || 'Anfitrião'; NET.phase = 'writing'; NET.gallery = null; NET.live = {}; NET.feed = []; roomAwake(true);
-  hostWire(code);
+  winTake(); hostWire(code);
   if (restore && restore.tvr){ TVR.id = restore.tvr.id; TVR.key = restore.tvr.key; }
   setTimeout(tvRelayHost, 0);
   if (restore){
@@ -9857,7 +9893,11 @@ function createRoomOnline(restore){
     // recarregou enquanto recolhia as respostas do Fluxo: elas se perderam, mas continuam na lousa de cada um. A rodada volta para a escrita
     if (G && G.mode === 'fluxo' && G.phase === 'write') NET.phase = 'writing'; nmMsg({g: G}); NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
-    gaSeenLoad(restore.gas); tmRestore(restore.tm);
+    gaSeenLoad(restore.gas);
+    // cada um continua na lista até se apresentar (o "hello" troca esta entrada pela de verdade) ou a espera acabar
+    for (const x of restore.pl || []) if (x && x.c && x.c.id && !NET.banned.has(x.c.id)) NET.peers.set('volta-' + x.c.id, {card: x.c, ready: x.r, spect: x.s, st: x.st || 'idle', open: true, seen: 1, send(){}, close(){}});
+    if (NET.peers.size) hostHold(15000, 1);
+    tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
     toast(`Sala ${code} reaberta. Quem estava nela volta sozinho`);
     if (G && G.mode === 'rabisco') setTimeout(() => netBroadcast({k:'rsback'}), 2500);
@@ -9871,7 +9911,7 @@ let joinSeq = 0;
 /* convidado achou o anfitrião (direto ou pela ponte): entra na sala */
 function guestIn(code, host, name){
   joinStop();
-  NET.hostSeen = Date.now(); NET.bLost = 0;
+  winTake(); NET.hostSeen = Date.now(); NET.bLost = 0;
   NET.host = host;
   NET.role = 'guest'; NET.hostName = nmFix(name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
   hostSend({k:'hello', p: meCard()});
@@ -10158,7 +10198,7 @@ setInterval(() => {
   }
   if (NET.role === 'host'){ const tp = tvPeers(); if (tp.length){ const hb = {k:'tvhb', sig: tvSig()}; tp.forEach(pe => pe.send(hb)); } }
   if (NET.role === 'host' && NET.mode === 'online'){
-    for (const [k, pe] of NET.peers) if (pe.open && pe.card && pe.seen && Date.now() - pe.seen > 40000){ pe.open = false; balloon(pe.card, 'leave'); pushRoster(); }
+    for (const [k, pe] of NET.peers) if (pe.open && pe.card && pe.seen && Date.now() - pe.seen > 40000) peOut(pe);
   }
 }, 6000);
 let guestHidAt = 0;
@@ -10172,16 +10212,37 @@ document.addEventListener('visibilitychange', () => {
   setTimeout(() => { if (NET.role === 'guest' && (NET.hostSeen || 0) < t) guestDropped(NET.code); }, away > 30000 ? 2500 : 5000);
 });
 const SESS = TV.on ? 'lousa.tvsess' : 'lousa.sess';
-function saveSess(o){ try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
+/* o app instalado e o Chrome dividem os dados: aberto nos dois, a mesma pessoa virava dois anfitriões da mesma sala.
+   A janela mais nova fica com a sala; a outra solta sem encerrar nada e oferece trazer de volta */
+const WIN = uid();
+const winTake = () => { if (!TV.on) try{ localStorage.setItem('lousa.win', WIN); }catch(_){} };
+const winMine = () => { if (TV.on) return true; try{ const v = localStorage.getItem('lousa.win'); return !v || v === WIN; }catch(_){ return true; } };
+function winCheck(){
+  if (!NET.role || NET.mode !== 'online' || winMine()) return true;
+  nlog('win-out', NET.role); NET.role = null; clearTimeout(hostSaveT); hostSaveT = 0;
+  try{ sessionStorage.setItem('lousa.fora', '1'); sessionStorage.setItem('lousa.nlog', JSON.stringify(NLOG)); }catch(_){}
+  location.reload(); return false;
+}
+addEventListener('storage', e => { if (e.key === 'lousa.win') winCheck(); });
+document.addEventListener('visibilitychange', winCheck);
+function saveSess(o){ if (!winCheck()) return; try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
 function clearSess(){ try{ localStorage.removeItem(SESS); localStorage.removeItem('lousa.rsd'); }catch(_){} oqClear(); }
 let hostSaveT = 0;
 function saveHostSess(){
   if (NET.role !== 'host' || NET.mode !== 'online') return;
-  clearTimeout(hostSaveT);
-  hostSaveT = setTimeout(() => saveSess({role:'host', code: NET.code, tvr: TVR.id ? {id: TVR.id, key: TVR.key} : null, scores: NET.scores, secret: NET.secret, phase: NET.phase, banned: [...(NET.banned || [])], G, tm: tmSnap(), gas: gaSeenSnap()}), 300);
-  // desenhos do Rabisco ficam fora de G (que vai inteiro a cada envio): guardados à parte, só na sessão do anfitrião
-  if (G && G.mode === 'rabisco') setTimeout(() => { try{ localStorage.setItem('lousa.rsd', JSON.stringify({code: NET.code, d: RSD})); }catch(_){} }, 350);
+  clearTimeout(hostSaveT); hostSaveT = setTimeout(hostSaveNow, 300);
 }
+/* quem estava na sala vai junto: se o Android fechar o app no fundo, a mesa continua completa enquanto cada um volta */
+const hostCards = () => [...NET.peers.values()].filter(pe => pe.card && pe.open && !pe.tv && !isBot(pe)).map(pe => ({c: pe.card, r: !!pe.ready, s: !!pe.spect, st: pe.st}));
+function hostSaveNow(){
+  clearTimeout(hostSaveT); hostSaveT = 0; if (NET.role !== 'host' || NET.mode !== 'online') return;
+  saveSess({role:'host', code: NET.code, tvr: TVR.id ? {id: TVR.id, key: TVR.key} : null, scores: NET.scores, secret: NET.secret, phase: NET.phase, banned: [...(NET.banned || [])], G, tm: tmSnap(), gas: gaSeenSnap(), pl: hostCards()});
+  // desenhos do Rabisco ficam fora de G (que vai inteiro a cada envio): guardados à parte, só na sessão do anfitrião
+  if (G && G.mode === 'rabisco') try{ localStorage.setItem('lousa.rsd', JSON.stringify({code: NET.code, d: RSD})); }catch(_){}
+}
+// indo para o fundo: grava já, porque o Android pode fechar o app sem avisar
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && hostSaveT) hostSaveNow(); });
+addEventListener('pagehide', () => { if (hostSaveT) hostSaveNow(); });
 /* o cronômetro vai junto na sessão: se o anfitrião recarregar a página no meio da rodada, o tempo continua de onde estava */
 function tmSnap(){ return TM.run ? {end: TM.end, dur: TM.dur} : TM.paused ? {left: TM.left, dur: TM.dur, paused: true} : null; }
 function tmRestore(t){
@@ -10224,6 +10285,7 @@ document.addEventListener('visibilitychange', () => {
   const away = hostAwayAt ? Date.now() - hostAwayAt : 0; hostAwayAt = 0;
   if (TM.run) tickTimer();
   if (away < 2500) return;
+  if (hostHeld()){ nlog('h-catchup', away, 'espera'); return; }   // hostFree faz o resto
   const n = hostCatchUp(); nlog('h-catchup', away, n);
   if (NET.role !== 'host') return;
   if (TM.run) netBroadcast({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
@@ -11243,7 +11305,7 @@ function rsTimerSync(){
   MV.rsTk = key;
   const ms = G.tEnd - hostNow();
   if (ms > 800) startTimer(ms, true, G.tDur);
-  else if (NET.role === 'host') setTimeout(rsTimeUp, 300);
+  else if (NET.role === 'host') hostLater(rsTimeUp, 300);
 }
 /* fecha a página: quem não entregou fica em branco (nada trava a mesa) */
 function rsAdvance(){
@@ -11485,7 +11547,7 @@ function rsTimeUp(){
   if (!G || G.mode !== 'rabisco' || G.phase !== 'step') return;
   const st = G.step, r = G.round;   // fixa o passo antes: entregar pode fechar a página na hora, e o prazo é da página que acabou
   rsSubmit(true);
-  if (NET.role === 'host'){ setTimeout(() => { if (G && G.mode === 'rabisco' && G.phase === 'step' && G.step === st && G.round === r){ rsAdvance(); gPush(); } }, 2600); }
+  if (NET.role === 'host'){ hostLater(() => { if (G && G.mode === 'rabisco' && G.phase === 'step' && G.step === st && G.round === r){ rsAdvance(); gPush(); } }, 2600); }
 }
 /* ---- telas ---- */
 const rsAv = (id, extra) => avChip(id, extra);
@@ -12355,7 +12417,7 @@ function ssGo(){ const tn = G.tn; if (!tn || tn.st !== 'prep') return; ssMkAdd(t
 let ssWT = 0;
 function ssWatch(){
   hostClear(ssWT); ssWT = 0;
-  if (NET.role !== 'host' || !G || G.mode !== 'senha' || G.phase !== 'play' || !G.tn) return;
+  if (NET.role !== 'host' || !G || G.mode !== 'senha' || G.phase !== 'play' || !G.tn || hostHeld()) return;
   const tn = G.tn;
   if (tn.st === 'go'){ const v = ssView(tn, tn.log), now = hostNow();
     // lista completa (Rajada) ou baralho no fim: a vez acaba sem esperar o relógio
@@ -15794,7 +15856,7 @@ applyTheme(); applyLay();
 if (S.g.balS === 'bolhas') S.g.balS = 'live';
 armBack();
 // voltou depois de fechar sem querer: retoma a sala (só no modo com internet)
-setTimeout(() => {
+function sessBack(){
   let ss = null; try{ ss = JSON.parse(localStorage.getItem(SESS) || 'null'); }catch(_){}
   // só o necessário: a sessão guarda a chave da ponte, nomes e a partida, e o registro é feito para ser copiado
   nlog('boot', ss ? `${ss.role} ${ss.code} há ${Math.round((Date.now() - ss.t) / 1000)} s` : 'sem sessão', !!NET.role, NV.mode, onlineOK());
@@ -15803,6 +15865,12 @@ setTimeout(() => {
   const base = ss.retry || Date.now(); NV.resume = {code: ss.code, base, until: base + 600000};
   toast(`Voltando para a sala ${ss.code}…`, 'Cancelar', () => { NV.resume = null; joinStop(); joinSeq++; clearSess(); if (NET.room && !NET.role){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); } });
   joinRoomOnline(ss.code);
+}
+setTimeout(() => {
+  let fora = false; try{ fora = sessionStorage.getItem('lousa.fora') === '1'; sessionStorage.removeItem('lousa.fora'); }catch(_){}
+  if (!fora || TV.on){ sessBack(); return; }
+  const diz = () => { if (document.visibilityState !== 'visible') return; document.removeEventListener('visibilitychange', diz); toast('A sala está aberta em outra janela', 'Usar aqui', sessBack); };
+  document.addEventListener('visibilitychange', diz); diz();
 }, 600);
 // o quadro guarda o que ficou da última vez; avisa para não confundir com uma partida em andamento
 if (!TV.on && (P().text.trim() || P().strokes.length) && !localStorage.getItem('lousa.sess')) setTimeout(() => toast('Quadro da última vez', 'Limpar', () => $('#clearBtn').click()), 900);

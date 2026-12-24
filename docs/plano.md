@@ -51,6 +51,13 @@ Passos, em ordem:
 7. **Feito na v146 (`tests/rede.js`).** **Bateria de rede automática**: um teste que roda os cenários (direta, ponte com atraso, servidor caindo,
    anfitrião indo para o fundo, convidado recarregando, 10 jogadores) e entra no `run-all.sh`.
 
+8. **Feito (v198), falta conferir no celular.** **O anfitrião minimiza o app e volta** (relato do dono, dez/2026, numa partida de Impostor). Ao voltar,
+   o app não ouvia ninguém havia muito tempo e dava todos como fora por alguns segundos: no Impostor a votação fechava só com o voto do anfitrião, no Super Senha
+   trocava quem marca, no Rabisco pulava o passo. Agora espera ouvir cada um (até 10 s; 15 s se o Android fechou o app) antes de tirar alguém da lista ou
+   correr um prazo vencido. A lista de jogadores vai na sessão guardada. Aberto no app instalado e no Chrome ao mesmo tempo, a sala tinha dois anfitriões: fica
+   com a janela mais nova, e a outra oferece "Usar aqui". O papel de marcar a última chance não se perdia por isso: só passa a outra pessoa quando o
+   anfitrião é o impostor. Teste: `node tests/volta.js [gelo|recarrega|sumiu|janelas] [jogo]`.
+
 ## 1. Rede: convidado pela ponte (v144) com atraso e animação cortada
 
 Relato (dez/2026): sala criada por uma amiga cujo celular não fecha ligação direta com a maioria (mesmo Wi-Fi,
