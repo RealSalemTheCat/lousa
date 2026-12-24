@@ -295,7 +295,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
     dificuldade revista senha a senha (1.235 de normal para difícil, 759 de fácil para normal); faixas de arrastar com a porcentagem de cada dificuldade e de cada tipo,
     com “Igualar” e “Padrão”; categorias que saem mais ou menos; exemplos sorteados na hora. Expressões caem para 5% de fábrica. Vale também para o Impostor,
     que ganhou dicionário, tipos, repetição, banidas e saco preto. As pílulas semitransparentes saíram das duas telas de preparação. `tests/proporcao.js` confere.
-18. **Feito, espera o ok para a main.** Cartas novas na vez (aprovadas em `mockups/super-senha-pular.html`): a pulada dá a volta e encaixa como a última da pilha, a próxima se levanta e gira;
+18. **Feito (v203), falta conferir no aparelho.** Cartas novas na vez (aprovadas em `mockups/super-senha-pular.html`): a pulada dá a volta e encaixa como a última da pilha, a próxima se levanta e gira;
     saco preto com névoa, encomenda que se desembrulha com confete na frente da carta, e acerto com visto, voo até os pontos (ou até a lista) e som que sobe a cada acerto seguido.
     Celular e Telão. `tests/ss-cartas.js` confere as marcas rápidas.
 
