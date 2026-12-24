@@ -213,6 +213,13 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 - **Classes**: tudo começa com `gc-` (mais `gpick`, `gcard` e a cor `g-<jogo>`), sem tag solta.
 - `node tests/vitrine.js` (6 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS, ROLA (sem jogo, acima de 660 px de altura), ALTURA, ARTE (sai da capa), CORTA, SOBRE (arte por cima de texto ou botão), AGORA (o alto não diz o que acontece, ou repete a capa), PARADA (o jogo em uso não se mexe), TOQUE, VAZA e NOME.
 
+## Vitrine de jogos no Telão (`gv-`)
+
+- O anfitrião diz quantas pessoas vão jogar e passa os jogos no celular (`win = 'gv'`, "Vitrine no Telão" em Sala › Jogos; só com um Telão ligado e sem partida rolando). A TV abre na **estante** (`.gv-shelf`, todos os jogos em capas grandes, do que mais combina para o que menos combina; `gvCols` acha o maior tamanho) e a capa escolhida cresce até virar o **cartaz** (`gvPoster`), com o jogo de antes e o de depois nas pontas (`gvSides`). Assim a estante aguenta jogo novo sem espremer o cartaz (escolha feita a partir da queixa do dono sobre a fila estreita).
+- O estado é `GV` (`{k, n, d}`, `k` nulo = estante), do anfitrião, enviado por `{k:'gv'}` só às TVs; fechar a janela o apaga (`gvOff`).
+- **Jogo novo**: um item em `GV_I` (objetivo, três passos, `fit(n)`, `min(n)`, o que precisa). Sem ele o jogo não aparece na vitrine. A duração é estimativa, feita dos tempos de fábrica; mudou a fábrica, reveja `min`.
+- O cartaz é um nó só (`data-keep`) e a letra sai da caixa (`--gv-e`). Teste: `node tests/tv-vitrine.js` (`TELAS`, `SCH`, `MAIS=5` finge jogos a mais, `FOTOS=1`), que falha com CORTA, SOBRE, ORDEM, SETA, SOBRA e JOGO.
+
 ## Relógio do tempo (`tp-`) e a janela dele (`tj-`)
 
 Um motor só (`TPC`) desenha o tempo na lousa e nos jogos, no celular e no Telão.

@@ -103,3 +103,4 @@ v205 cel:base-sala-modos*    sétima capa na estante: É a Sua Cara
 v205 tv:base-*               sétima capa na tela do código e na sala de espera
 v205 tv:impostor-im*          TV em pé: as duas fileiras da plateia seguem a mesma regra de nomes (1 px)
 v208 *cara-*                   pimenta: botão, seção na preparação, cartas em brasa e carta 18+; perguntas e temas novos mudam a cor e o ícone das cenas
+v206 cel:base-sala-modos*    com um Telão na sala aparece "Vitrine no Telão" ao lado de "Escolha um jogo"
