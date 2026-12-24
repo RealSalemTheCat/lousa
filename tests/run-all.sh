@@ -41,6 +41,7 @@ run stop-revoto.js 5
 run stop-limite.js
 CEL=320x568 SCH=light run stop-revoto.js 11
 run con-revoto.js 5
+run selo-voto.js 6
 CEL=320x568 SCH=light run con-revoto.js 10
 run juntar.js
 run pegar.js
