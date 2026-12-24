@@ -125,10 +125,10 @@ SOLTA .ss-bagn small
 SOLTA .ss-band span
 SOLTA .ss-band svg
 SOLTA .ss-bar > i
-SOLTA .ss-card.enc .ss-ft svg
-SOLTA .ss-card.enc .ss-wd b
-SOLTA .ss-card.sbag .ss-band svg
-SOLTA .ss-card.sbag .ss-wd b
+SOLTA .ss-cin.enc .ss-ft svg
+SOLTA .ss-cin.enc .ss-wd b
+SOLTA .ss-cin.sbag .ss-band svg
+SOLTA .ss-cin.sbag .ss-wd b
 SOLTA .ss-cath > span
 SOLTA .ss-cbar > i
 SOLTA .ss-chip > i

@@ -3413,7 +3413,8 @@ body.ssplay{overflow:hidden}
 .ss-play.out.ss-outq{transition:opacity .18s linear .09s}.ss-outq > .ss-headw,.ss-outq > .ss-ctlw,.ss-outq > .ss-ww{opacity:0;transition:opacity .1s}
 .ss-play .mav svg{width:58%;height:58%}
 /* palco: o mesmo para testa, controle, quem assiste e telão */
-.ss-stage{position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(90% 120% at 50% 40%,color-mix(in srgb,var(--panel) 70%,var(--ss-stage)),var(--ss-stage));touch-action:none;contain:layout}
+/* recorta em cima e embaixo; para a esquerda a carta pulada vai até a borda da tela, sem corte no meio dela */
+.ss-stage{position:relative;clip-path:inset(0 -14px 0 -400px);border-radius:24px;background:radial-gradient(90% 120% at 50% 40%,color-mix(in srgb,var(--panel) 70%,var(--ss-stage)),var(--ss-stage));touch-action:none;contain:layout}
 .ss-flash{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(70% 90% at 50% 50%,var(--fc,transparent),transparent 75%);z-index:1}
 .ss-half{position:absolute;top:0;bottom:0;width:50%;opacity:0;pointer-events:none;z-index:1}
 .ss-half.l{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--ss-sk) 24%,transparent),transparent)}
@@ -3466,13 +3467,36 @@ body.ssplay{overflow:hidden}
 
 /* carta: papel creme, faixa da categoria, verso estampado */
 /* forma fixa em toda tela (carta 1,75 : 1, letreiro 2 : 1): o maior tamanho que cabe na pilha, centrado */
-.ss-card{--ss-ar:var(--ss-car,1.75);position:absolute;left:50%;top:50%;width:min(92cqw,calc(94cqh * var(--ss-ar)));height:min(calc(92cqw / var(--ss-ar)),94cqh);will-change:transform,opacity}
+.ss-card{--ss-ar:var(--ss-car,1.75);position:absolute;left:50%;top:calc(50% + 3.6cqh);width:min(92cqw,calc(89cqh * var(--ss-ar)));height:min(calc(92cqw / var(--ss-ar)),89cqh);will-change:transform}   /* 89 e 3,6: lugar das três pontas da pilha */
 .ss-cin{position:relative;width:100%;height:100%;border-radius:clamp(14px,3.4vmin,24px);will-change:transform}
 .ss-flyc{position:absolute;left:0;top:0;z-index:31;pointer-events:none;transform-origin:50% 50%}
 .ss-flyc > .ss-cin{border-radius:clamp(14px,3.4vmin,24px)}
 .ss-face,.ss-back{position:absolute;inset:0;border-radius:inherit;overflow:hidden;container-type:size}
 .ss-face{background:radial-gradient(120% 90% at 30% 20%,#fffdf8,#f4efe3);color:#1b1a1e;display:grid;grid-template-rows:18% 1fr 14%;box-shadow:0 18px 36px -18px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.05)}
 .ss-card:not(.up) .ss-face,.ss-card.up .ss-back,.ss-flyc .ss-back{visibility:hidden}
+.ss-card.ss-tw .ss-face,.ss-card.ss-tw .ss-back{visibility:visible}   /* girando: quem troca as faces é a animação */
+.ss-cdim,.ss-cside{position:absolute;inset:0;border-radius:clamp(14px,3.4vmin,24px);opacity:0;pointer-events:none}
+.ss-cdim{background:#000}
+.ss-cside{background:#2a1500}
+.ss-clift{position:absolute;inset:3%;border-radius:22px;background:#1c0d00;filter:blur(20px);opacity:0;pointer-events:none}
+.ss-cfx{position:absolute;left:50%;top:calc(50% + 3.6cqh);width:0;height:0;pointer-events:none}
+.ss-cfb{z-index:51}
+.ss-cff{z-index:65}
+.ss-fog{position:absolute;left:0;top:0;background:radial-gradient(closest-side,rgba(92,70,150,.92),rgba(58,42,104,.66) 48%,rgba(34,24,66,0))}
+html[data-scheme=light] .ss-fog{background:radial-gradient(closest-side,rgba(104,82,168,.7),rgba(84,64,140,.42) 48%,rgba(84,64,140,0))}
+.ss-cnf{position:absolute;left:0;top:0;border-radius:2px}
+/* encomenda: o verso é um presente embrulhado */
+.ss-eb{position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.1) 0 10px,transparent 10px 22px),#d9480f}
+.ss-ebv,.ss-ebh{position:absolute;background:#ffe3c2}
+.ss-ebv{top:0;bottom:0;left:50%;width:13cqh;margin-left:-6.5cqh}
+.ss-ebh{left:0;right:0;top:50%;height:13cqh;margin-top:-6.5cqh}
+.ss-ebb{position:absolute;left:50%;top:50%;width:64cqh;height:44cqh;transform:translate(-50%,-54%)}
+/* o acerto: visto que salta na carta, contorno que se abre e brilho que fica pelo caminho */
+.ss-okm{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);border-radius:50%;background:var(--okm);box-shadow:0 0 0 5px rgba(255,255,255,.92),0 10px 24px -8px rgba(0,0,0,.5)}
+.ss-oks{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ss-okp{stroke-dasharray:1;stroke-dashoffset:0}
+.ss-okr{position:absolute;z-index:30;border-radius:24px;border:4px solid var(--okm);pointer-events:none}
+.ss-okt{position:absolute;left:0;top:0;z-index:32;margin:-4px;border-radius:50%;pointer-events:none}
 .ss-band{position:relative;background:var(--cc);color:var(--bt,#16130c);display:flex;align-items:center;justify-content:center;gap:2.2cqw;font:800 max(9px,7cqh)/1 var(--ss-disp);letter-spacing:.07em;text-transform:uppercase;overflow:hidden}
 .ss-band::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.22) 0 1.1px,transparent 1.6px) 0 0/9px 9px;opacity:.6}
 .ss-band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.12)}
@@ -3485,26 +3509,26 @@ body.ssplay{overflow:hidden}
 .ss-ft span{display:flex;align-items:center;gap:1.4cqw}
 .ss-ft svg{width:max(10px,7cqh);height:max(10px,7cqh);color:var(--cc)}
 .ss-ft .ss-tagb{color:#3a352c}
-.ss-back{background:linear-gradient(135deg,#ffc35c,#ffad2a 55%,#c26a00);box-shadow:0 14px 30px -16px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.08);display:grid;place-items:center}
+.ss-back{background:linear-gradient(135deg,#ffc35c,#ffad2a 55%,#c26a00);box-shadow:0 14px 30px -16px rgba(0,0,0,.6),0 0 7px rgba(70,35,0,.34),inset 0 0 0 1px rgba(0,0,0,.08);display:grid;place-items:center}
 .ss-back::before{content:"";position:absolute;inset:4cqh;border-radius:12px;border:2px solid rgba(255,255,255,.45);background:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 5px,transparent 5px 13px)}
 .ss-back i{position:relative;width:30cqh;height:30cqh;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#c06a00;box-shadow:0 4px 14px -4px rgba(0,0,0,.35)}
 .ss-back i svg{width:62%;height:62%}
 .ss-glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 5px var(--gc),inset 0 0 30px var(--gc)}
 .ss-stamp{position:absolute;right:6cqw;top:22cqh;padding:1.2cqh 2.6cqw;border-radius:9px;border:3px solid currentColor;font:800 max(11px,8cqh) var(--ss-disp);letter-spacing:.06em;text-transform:uppercase;opacity:0;transform:rotate(-10deg) scale(1.6);color:#e0414f;background:rgba(255,255,255,.7)}
 /* saco preto: carta preta, faixa grafite, letras claras e um brilho violeta */
-.ss-card.sbag .ss-face{background:radial-gradient(110% 80% at 70% 10%,rgba(150,120,255,.16),transparent 60%),radial-gradient(120% 90% at 30% 20%,#25232b,#0d0c10);color:#f1ecff;box-shadow:0 18px 36px -18px rgba(0,0,0,.75),inset 0 0 0 1.5px #3b3646}
-.ss-card.sbag .ss-band{background:linear-gradient(90deg,#1a1820,#2b2735 50%,#1a1820);color:#d9d4ff;border-bottom:1px solid rgba(185,147,255,.3)}
-.ss-card.sbag .ss-band::before{opacity:.25}
-.ss-card.sbag .ss-band svg{color:#b993ff;filter:drop-shadow(0 0 4px rgba(185,147,255,.8))}
-.ss-card.sbag .ss-wd b{color:#f6f2ff;text-shadow:0 0 22px rgba(160,120,255,.45),0 2px 0 rgba(0,0,0,.4)}
-.ss-card.sbag .ss-ft{color:#8b84a6}
-.ss-card.sbag .ss-ft .ss-tagb{color:#c9b8ff}
-.ss-card.sbag .ss-stamp{background:rgba(20,18,26,.85)}
+.ss-cin.sbag .ss-face{background:radial-gradient(110% 80% at 70% 10%,rgba(150,120,255,.16),transparent 60%),radial-gradient(120% 90% at 30% 20%,#25232b,#0d0c10);color:#f1ecff;box-shadow:0 18px 36px -18px rgba(0,0,0,.75),inset 0 0 0 1.5px #3b3646}
+.ss-cin.sbag .ss-band{background:linear-gradient(90deg,#1a1820,#2b2735 50%,#1a1820);color:#d9d4ff;border-bottom:1px solid rgba(185,147,255,.3)}
+.ss-cin.sbag .ss-band::before{opacity:.25}
+.ss-cin.sbag .ss-band svg{color:#b993ff;filter:drop-shadow(0 0 4px rgba(185,147,255,.8))}
+.ss-cin.sbag .ss-wd b{color:#f6f2ff;text-shadow:0 0 22px rgba(160,120,255,.45),0 2px 0 rgba(0,0,0,.4)}
+.ss-cin.sbag .ss-ft{color:#8b84a6}
+.ss-cin.sbag .ss-ft .ss-tagb{color:#c9b8ff}
+.ss-cin.sbag .ss-stamp{background:rgba(20,18,26,.85)}
 /* encomenda: laranja listrada */
-.ss-card.enc .ss-face{background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 10px,transparent 10px 22px),linear-gradient(160deg,#ff9b3d,#e8590c 55%,#c2410c);box-shadow:0 18px 36px -18px rgba(120,40,0,.7),inset 0 0 0 2px rgba(255,255,255,.28)}
-.ss-card.enc .ss-band{background:rgba(58,22,6,.85);color:#ffd9b0}
-.ss-card.enc .ss-wd b{color:#fff;text-shadow:0 2px 0 rgba(120,40,0,.35)}
-.ss-card.enc .ss-ft{color:rgba(255,255,255,.86)}.ss-card.enc .ss-ft .ss-tagb,.ss-card.enc .ss-ft svg{color:#fff}
+.ss-cin.enc .ss-face{background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 10px,transparent 10px 22px),linear-gradient(160deg,#ff9b3d,#e8590c 55%,#c2410c);box-shadow:0 18px 36px -18px rgba(120,40,0,.7),inset 0 0 0 2px rgba(255,255,255,.28)}
+.ss-cin.enc .ss-band{background:rgba(58,22,6,.85);color:#ffd9b0}
+.ss-cin.enc .ss-wd b{color:#fff;text-shadow:0 2px 0 rgba(120,40,0,.35)}
+.ss-cin.enc .ss-ft{color:rgba(255,255,255,.86)}.ss-cin.enc .ss-ft .ss-tagb,.ss-cin.enc .ss-ft svg{color:#fff}
 
 /* letreiro: placa escura com lâmpadas; categoria no alto, ícone como marca d'água com neon */
 .ss-plate{--ss-ar:var(--ss-par,2);position:absolute;left:50%;top:50%;width:min(94cqw,calc(94cqh * var(--ss-ar)));height:min(calc(94cqw / var(--ss-ar)),94cqh);transform:translate(-50%,-50%);will-change:transform}

@@ -12650,7 +12650,12 @@ function ssSnd(k, g, n){
   if (S.g.mute || (TV.on && !TV.snd)) return; if (!ac()) return;
   const T = (f, d0, dur, type, vol, f2) => tone({f, f2, delay: d0, dur, type, vol: vol * g, att: .008}), N = (d0, dur, f, f2, vol) => noise({f, f2, dur, vol: vol * g, delay: d0, q: 1.4});
   try{ ({
-    ok(){ T(784, 0, .16, 'triangle', .22); T(1175, .07, .28, 'triangle', .2); T(2349, .12, .35, 'sine', .05); },
+    // cada acerto seguido soa um tom acima (até cinco), com um estalo no visto e um brilho na chegada
+    ok(){ const u = [0, 2, 4, 5, 7, 9][Math.min(5, n || 0)], p = 2 ** (u / 12); T(196 * p, 0, .12, 'sine', .2, 98 * p); N(0, .05, 3200, 1400, .12); T(784 * p, .03, .16, 'triangle', .2); T(1175 * p, .11, .3, 'triangle', .19); T(1568 * p, .19, .32, 'triangle', .07); T(2349 * p, .6, .4, 'sine', .05); T(3136 * p, .67, .35, 'sine', .025); },
+    tap(){ T(190, 0, .09, 'sine', .14, 110); N(0, .05, 900, 400, .07); },
+    fog(){ const V = (f, d0, dur, type, vol, f2, att) => tone({f, f2, delay:d0, dur, type, vol:vol * g, att}); V(70, 0, .7, 'sine', .34, 46, .05); noise({f:240, f2:900, dur:.75, vol:.2 * g, delay:0, q:.8, att:.18}); [311, 370, 466].forEach((f, i) => { V(f, .06 + i * .075, .75, 'triangle', .075, f * .985, .07); V(f * 2.01, .1 + i * .075, .6, 'sine', .03, f * 1.96, .1); }); },
+    bow(){ noise({f:1300, f2:5600, dur:.24, vol:.2 * g, q:2.2, att:.13}); tone({f:420, f2:980, delay:.02, dur:.2, type:'sine', vol:.05 * g, att:.05}); },
+    gift(){ T(150, 0, .13, 'sine', .26, 70); N(0, .12, 2600, 1200, .2); [784, 988, 1175, 1568].forEach((f, i) => T(f, .03 + i * .05, .34, 'triangle', .13)); [2093, 2637, 3136].forEach((f, i) => T(f, .26 + i * .07, .3, 'sine', .035)); },
     enc(){ [784, 988, 1175, 1568].forEach((f, i) => T(f, i * .06, .3, 'triangle', .18)); },
     s(){ N(0, .26, 2400, 500, .32); T(520, 0, .12, 'sine', .06, 380); },
     f(){ T(330, 0, .32, 'square', .07, 150); T(110, .16, .3, 'sine', .35, 55); N(.17, .12, 300, 120, .3); },
@@ -12714,7 +12719,21 @@ function ssFitWd(b, cfg){
 const ssFitIn = (root, cfg) => root && root.querySelectorAll('.ss-wd > b').forEach(b => ssFitWd(b, cfg));
 if (document.fonts){ const re = () => document.querySelectorAll('.ss-wd > b').forEach(b => { b._fk = ''; ssFitWd(b); });
   document.fonts.ready.then(re); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', re); }
-const ssT = d => `translate(-50%,-50%) translateY(${-d * 2.8}%) scale(${1 - d * .045}) rotate(${[0, -1.3, 1.5, 0][d] || 0}deg)`;
+/* ---- a pilha de cartas (mockups/super-senha-pular.html, escolhas do dono) ----
+   Ritmo de tudo: arranca devagar, acelera e chega freando. ssBz é a conta do cubic-bezier, para usar dentro de quadros calculados. */
+const ssUn = t => Math.max(0, Math.min(1, t)), ssBell = t => Math.sin(Math.PI * ssUn(t)) ** 2, ssSm = t => { t = ssUn(t); return t * t * (3 - 2 * t); };
+const ssBz = (a, b, c, d) => { const L = [], f = (u, p, q) => 3 * (1 - u) * (1 - u) * u * p + 3 * (1 - u) * u * u * q + u * u * u; let u = 0; for (let i = 0; i <= 200; i++){ const t = i / 200; let lo = u, hi = 1; for (let k = 0; k < 18; k++){ u = (lo + hi) / 2; if (f(u, a, c) < t) lo = u; else hi = u; } L.push(i === 200 ? 1 : i ? f(u, b, d) : 0); }
+  return t => { t = ssUn(t) * 200; const i = Math.min(199, Math.floor(t)); return L[i] + (L[i + 1] - L[i]) * (t - i); }; };
+const SS_FL = ssBz(.5, 0, .16, 1), SS_LOOP = ssBz(.44, .04, .3, 1), SS_FLY = ssBz(.55, 0, .45, 1), ssFin = t => SS_FL(t * .92) / SS_FL(.92);   // ssFin para um tico antes da cauda: a carta pousa e não rasteja
+/* lugar na pilha: três pontas atrás da carta, cada uma torta para o seu lado (q); a quinta fica menor e reta, toda escondida, e é de lá que a próxima ponta surge */
+const SS_HIT = 780;   // o acerto, da marca até a chegada
+const SS_JIT = [1, -.85, .7, -1.1, .9, -.7, 1.05, -.9];
+const ssPos = (d, q) => d > 3 ? {x:0, y:0, r:0, s:.92, k:.2} : {x:d ? q * .5 : 0, y:-[0, 2.6, 5, 7.1][d], r:q * [0, 1.6, 1.5, 1.4][d], s:1 - d * .012, k:d * .09};
+const ssMix = (a, b, t) => { const o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
+const ssTr = p => `translate(-50%,-50%) translate(${p.x.toFixed(3)}%,${p.y.toFixed(3)}%) rotate(${p.r.toFixed(3)}deg) scale(${p.s.toFixed(4)})`;
+const ssT = (d, q) => ssTr(ssPos(d, q || 0));
+const SS_FRM = 60, ssFr = f => Array.from({length:SS_FRM + 1}, (_, i) => f(i / SS_FRM));
+const SS_BOW = '<svg class="ss-ebb" viewBox="0 0 64 44" aria-hidden="true"><path d="M30 24 18 43l6-1 2 2 8-18zM34 24l12 19-6-1-2 2-8-18z" fill="#f3c795"/><path d="M32 22C24 6 8 2 5 10s8 17 27 12zM32 22C40 6 56 2 59 10s-8 17-27 12z" fill="#ffe3c2"/><path d="M29 20C23 11 13 8 11 12s6 9 18 8zM35 20c6-9 16-12 18-8s-6 9-18 8z" fill="#c23c08"/><rect x="27" y="15" width="10" height="13" rx="4" fill="#f3c795"/></svg>';
 const ssCurT = el => { const t = getComputedStyle(el).transform; return t === 'none' ? 'translate(-50%,-50%)' : t; };
 /* anel que se abre em volta de um elemento */
 function ssRing(el, col, host){ host = host || el.offsetParent || el.parentElement; if (!host || !el.isConnected) return; const a = el.getBoundingClientRect(), h = host.getBoundingClientRect(); if (!a.width) return;
@@ -12754,7 +12773,7 @@ function ssLamps(p){ const pin = p && p.querySelector('.ss-pin'); if (!pin) retu
 /* ---------- o palco: o mesmo para a testa, o controle, quem assiste e o telão ---------- */
 class SsStage {
   constructor(el, kind, ref){
-    this.el = el; this.kind = kind; this.tv = kind === 'tv' || kind === 'watch'; this.ref = ref || {}; this.cards = []; this.tid = ''; this.n = 0; this.log = ''; this.cnt = -9; this.ended = false;
+    this.el = el; this.kind = kind; this.tv = kind === 'tv' || kind === 'watch'; this.ref = ref || {}; this.cards = []; this.late = null; this.tm = []; this.jn = 0; this.tid = ''; this.n = 0; this.log = ''; this.cnt = -9; this.ended = false;
     el.classList.add('ss-stage', 'ss-s-' + kind);
     el.innerHTML = `<div class="ss-flash"></div><div class="ss-half l"></div><div class="ss-half r"></div><div class="ss-pile"></div><div class="ss-fx"></div><div class="ss-over"></div>`;
     this.pile = el.querySelector('.ss-pile'); this.fx = el.querySelector('.ss-fx'); this.over = el.querySelector('.ss-over');
@@ -12784,15 +12803,47 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     if (bar){ bar.style.transform = `scaleX(${Math.max(0, Math.min(1, left / dur))})`; bar.style.backgroundColor = c; }
     if (clk){ this.left = left; if (!clk.firstChild) TPC.sync(); } }
   mk(o, up){ const c = document.createElement('div'); c.className = 'ss-card' + (up ? ' up' : '') + (o.s === 'enc' ? ' enc' : '') + (o.s === 'bag' ? ' sbag' : ''); c._o = o;
-    c.innerHTML = `<div class="ss-cin"><div class="ss-face">${ssFace(o)}</div><div class="ss-back"><i>${ssI('q', 2.4)}</i></div></div>`; return c; }
-  place(el, d, ms, delay){ const to = ssT(d), op = d >= 3 ? 0 : 1, fl = d ? `brightness(${(1 - d * .07).toFixed(2)})` : 'none'; el.style.zIndex = 50 - d;
-    if (ms){ const from = ssCurT(el), fo = getComputedStyle(el).opacity, ff = getComputedStyle(el).filter; el.getAnimations().forEach(a => a.cancel());
-      el.animate([{transform:from, opacity:fo, filter:ff}, {transform:to, opacity:op, filter:fl}], {duration:ms, delay: delay || 0, easing:'cubic-bezier(.34,1.4,.64,1)', fill:'backwards'}); }
-    el.style.transform = to; el.style.opacity = op; el.style.filter = fl; }
-  turnUp(c, delay){ if (!c) return; const cin = c.querySelector('.ss-cin');
-    setTimeout(() => { if (!c.isConnected) return; cin.animate([{transform:'rotateY(0deg)'}, {transform:'perspective(900px) rotateY(90deg) scale(1.03)'}], {duration:150, easing:'cubic-bezier(.55,0,.9,.45)', fill:'forwards'}).onfinish = () => {
-      c.classList.add('up'); cin.getAnimations().forEach(a => a.cancel()); if (this.loud) ssSnd('flip', .5);
-      cin.animate([{transform:'perspective(900px) rotateY(-90deg) scale(1.03)', easing:'cubic-bezier(.3,1.45,.55,1)'}, {transform:'none'}], {duration:380}); }; }, delay); }
+    c._q = SS_JIT[this.jn++ % SS_JIT.length];
+    c.innerHTML = `<div class="ss-clift"></div><div class="ss-cin${o.s === 'enc' ? ' enc' : o.s === 'bag' ? ' sbag' : ''}"><div class="ss-face">${ssFace(o)}</div><div class="ss-back"><i>${ssI('q', 2.4)}</i>${o.s === 'enc' ? `<div class="ss-eb"><div class="ss-ebh"></div><div class="ss-ebv"></div>${SS_BOW}</div>` : ''}</div><div class="ss-cside"></div></div><div class="ss-cdim"></div>`; return c; }
+  /* o lugar final fica escrito na carta; a animação só conta como ela chega lá, então no fim nada é trocado de repente */
+  place(c, d){ const p = ssPos(d, c._q); c.style.transform = ssTr(p); c.style.zIndex = d ? 50 - d : 52; c.style.opacity = 1; c.querySelector('.ss-cdim').style.opacity = p.k; }
+  run(c, f, o){ const v = ssFr(f); c.querySelector('.ss-cdim').animate(v.map(p => ({opacity:p.k})), o); return c.animate(v.map(p => ({transform:ssTr(p)})), o); }
+  /* giro com perspectiva. A carta levanta o bastante para não atravessar a de baixo; a sombra se afasta e a face escurece um pouco quando está de lado.
+     front = era a da frente e vira de costas; f(t) = o ângulo, de 0 a −180 */
+  turn(c, f, o, front){ const cin = c.querySelector('.ss-cin'), W = c.offsetWidth || 300, v = ssFr(f), N = SS_FRM, cut = Math.max(1, v.findIndex(x => x <= -90)), K = [], up = v.map(x => Math.abs(Math.sin(x * Math.PI / 180)));
+    const R = (a, i) => ({transform:`perspective(${5 * W}px) translateZ(${(W * (.52 * Math.abs(Math.sin(a * Math.PI / 180)) + (front ? 0 : .055 * ssBell((i / N) ** .8)))).toFixed(1)}px) rotateY(${a.toFixed(2)}deg)`});
+    v.forEach((x, i) => { if (i === cut) K.push(Object.assign({offset:(i - .02) / N}, R(-90, i)), Object.assign({offset:(i - .01) / N}, R(90, i))); K.push(Object.assign({offset:i / N}, R(x > -90 ? x : x + 180, i))); });
+    c.classList.toggle('up', !front); c.classList.add('ss-tw'); const n = c._tw = (c._tw || 0) + 1, s = (cut - .015) / N;
+    cin.animate(K, o).onfinish = () => { if (c._tw === n) c.classList.remove('ss-tw'); };
+    [['.ss-face', front ? 1 : 0], ['.ss-back', front ? 0 : 1]].forEach(([q, a]) => c.querySelector(q).animate([{offset:0, opacity:a}, {offset:s, opacity:a}, {offset:s, opacity:1 - a}, {offset:1, opacity:1 - a}], o));
+    if (!front) c.querySelector('.ss-clift').animate(up.map((u, i) => ({opacity:(.44 * Math.min(1, u * 1.6)).toFixed(3), transform:`translate(${(5 * u).toFixed(2)}%,${(9 * u).toFixed(2)}%) scale(${(.3 + .7 * Math.abs(Math.cos(v[i] * Math.PI / 180))).toFixed(3)},1)`})), o);
+    c.querySelector('.ss-cside').animate(up.map(u => ({opacity:(.2 * u * u).toFixed(3)})), o); }
+  at(ms, f){ this.tm.push(setTimeout(() => this.el.isConnected && f(), ms)); }
+  /* a carta da frente se revela: saco preto solta névoa, encomenda se desembrulha */
+  turnUp(c, delay){ if (!c || c.classList.contains('up')) return; const D = 900, enc = c.classList.contains('enc'), bag = c.classList.contains('sbag'), w = enc ? .6 : .62, d0 = delay + (enc ? 125 : 0), f = t => -180 * ssFin(t);
+    if (calm()){ c.classList.add('up'); return; }
+    this.turn(c, f, {duration:w * D, delay:d0, fill:'backwards'}, false); let t = 0; while (f(t) > -90) t += .005; const mid = d0 + t * w * D;
+    if (enc) this.unwrap(c, d0, mid); else if (bag) this.fog(mid);
+    if (this.loud){ this.at(Math.max(0, mid - 20), () => ssSnd(enc ? 'gift' : bag ? 'fog' : 'flip')); if (!enc && !bag) this.at(d0 + w * D * .86, () => ssSnd('tap')); } }
+  /* camada de efeitos da pilha: hi = por cima das cartas; senão, entre a da frente e as de trás */
+  fxl(hi){ const k = hi ? 'ss-cfx ss-cff' : 'ss-cfx ss-cfb'; let e = [...this.pile.children].find(x => x.className === k); if (!e){ e = document.createElement('div'); e.className = k; this.pile.append(e); } return e; }
+  bit(host, cls, css, fr, o){ const e = document.createElement('i'); e.className = cls; e.style.cssText = css; host.append(e); e.animate(fr, Object.assign({fill:'both'}, o)).onfinish = () => e.remove(); }
+  fog(mid){ const c = this.cards[0], B = this.fxl(), W = c.offsetWidth, H = c.offsetHeight;
+    [[-50, -22, .62], [49, -30, .7], [-54, 26, .55], [54, 18, .6], [-22, -50, .7], [24, -46, .58], [-10, 46, .55], [0, 0, 1.05]].slice(TV.leve ? 4 : 0).forEach(([x, y, k], i) => this.bit(B, 'ss-fog', `width:${W}px;height:${H}px`, [
+      {opacity:0, transform:`translate(-50%,-50%) translate(${x * .12}%,${y * .2}%) rotate(0deg) scale(${.3 * k})`, easing:'cubic-bezier(.1,.6,.3,1)'}, {opacity:.9, offset:.26, transform:`translate(-50%,-50%) translate(${x * 1.02}%,${y * .75}%) rotate(${i % 2 ? 14 : -14}deg) scale(${.95 * k})`, easing:'cubic-bezier(.3,0,.6,1)'},
+      {opacity:0, transform:`translate(-50%,-50%) translate(${x * 1.4}%,${y - 10}%) rotate(${i % 2 ? 34 : -34}deg) scale(${1.45 * k})`}], {duration:900, delay:Math.max(0, mid - 70 + i * 14)})); }
+  unwrap(c, d0, mid){ const q = x => c.querySelector(x), o = {fill:'both', duration:200, easing:'cubic-bezier(.55,0,.75,.3)'}, t = Math.max(0, d0 - 110);
+    q('.ss-ebv').animate([{transform:'translateY(0)'}, {transform:'translateY(-104%)'}], Object.assign({}, o, {delay:t + 60})); q('.ss-ebh').animate([{transform:'translateX(0)'}, {transform:'translateX(104%)'}], Object.assign({}, o, {delay:t + 90}));
+    q('.ss-ebb').animate([{transform:'translate(-50%,-54%) scale(1)', opacity:1, easing:'cubic-bezier(.3,0,.4,1)'}, {transform:'translate(-50%,-54%) scale(1.16,.9)', opacity:1, offset:.35, easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:'translate(-50%,-130%) scale(.7,1.15) rotate(-24deg)', opacity:0}], {fill:'both', duration:300, delay:t});
+    if (this.loud) this.at(t, () => ssSnd('bow')); this.confetti(38, Math.max(0, mid - 30), ['#ffe3c2', '#ff9b3d', '#ffd166', '#d9480f', '#fff7ec', '#7fd8be']); }
+  /* confete por cima da carta (pedido do dono): salta do meio para cima e para os lados e cai girando; perto da senha ele passa rápido */
+  confetti(n, delay, C){ const B = this.fxl(true), H = this.pile.clientHeight, c0 = this.cards[0], W = ((c0 && c0.offsetWidth) || this.pile.clientWidth) / 2, z = Math.min(H, W * 1.3), M = Math.random; if (TV.leve) n = n >> 1;
+    for (let i = 0; i < n; i++){ const sd = i % 2 ? 1 : -1, x0 = sd * W * .55 * M(), y0 = z * (.3 * M() - .22), vx = sd * W * (.35 + .85 * M()), v = z * (.42 + .6 * M()), g = z * 1.25, rt = (M() * 2 - 1) * 620;
+      this.bit(B, 'ss-cnf', `background:${C[(i * 5 + (i >> 1)) % C.length]};${i % 3 ? '' : 'border-radius:50%;'}width:${(z * (.024 + .02 * M())).toFixed(1)}px;height:${(z * (.034 + .024 * M())).toFixed(1)}px`,
+        Array.from({length:19}, (_, j) => { const t = j / 18, u = 1 - (1 - t) ** 1.8; return {opacity:!j ? 0 : t < .72 ? 1 : (1 - t) / .28, transform:`translate(${(x0 + vx * u).toFixed(1)}px,${(y0 - v * 1.9 * t + g * 1.9 * t * t).toFixed(1)}px) rotate(${(rt * u).toFixed(0)}deg) scale(1,${(.25 + .75 * Math.abs(Math.cos(t * 9 + i))).toFixed(2)})`}; }), {duration:1050 + 250 * M(), delay:delay + 50 * M()}); } }
+  /* marca nova no meio de um movimento: o que estava andando termina na hora, sem sobrar carta */
+  settle(){ this.tm.forEach(clearTimeout); this.tm = []; if (this.late){ const f = this.late; this.late = null; f(); }
+    this.cards.forEach((c, d) => { if (!c.classList.contains('ss-card')) return; c.getAnimations({subtree:true}).forEach(a => a.cancel()); c._tw = (c._tw || 0) + 1; c.classList.remove('ss-tw'); this.place(c, d); }); }
   setPlate(p, o, blank){ p._o = o; const m = ssMeta(o), pin = p.querySelector('.ss-pin');
     pin.classList.toggle('blank', !!blank); pin.classList.toggle('enc', !blank && o.s === 'enc'); pin.classList.toggle('sbag', !blank && o.s === 'bag');
     pin.style.setProperty('--cc', o.s === 'enc' ? '#ffa04d' : o.s === 'bag' ? '#c9b8ff' : m.c);
@@ -12802,60 +12853,69 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     ssLamps(p); }
   /* monta o palco do zero para o estado de agora (entrou no meio, desfez mais de um, mudou a vez) */
   build(up){
-    this.pile.innerHTML = ''; this.cards = []; const v = this.v, win = v.Q.slice(0, this.look === 'pile' ? 4 : 1);
+    this.tm.forEach(clearTimeout); this.tm = []; this.late = null; this.pile.innerHTML = ''; (this.ref.tfx || this.el).querySelectorAll('.ss-flyc,.ss-okr,.ss-okt').forEach(x => x.remove()); this.cards = []; const v = this.v, win = v.Q.slice(0, this.look === 'pile' ? 5 : 1);
     if (this.look === 'pile'){ win.forEach((i, d) => { const c = this.mk(this.o(i), d === 0 && up); this.pile.prepend(c); this.place(c, d); this.cards.push(c); }); }
     else if (win.length){ const p = document.createElement('div'); p.className = 'ss-plate' + (up ? ' lit' : ''); p.innerHTML = '<div class="ss-pin"></div>'; this.pile.append(p); this.setPlate(p, this.o(win[0]), !up); this.cards = [p]; }
     this.win = win.slice();
   }
   /* uma marca nova: a carta da vez sai do jeito da marca e a próxima entra */
   act(r, i, delta){
-    const o = this.o(i), nv = this.v, win = nv.Q.slice(0, this.look === 'pile' ? 4 : 1);
+    const o = this.o(i), nv = this.v, win = nv.Q.slice(0, this.look === 'pile' ? 5 : 1);
     if (this.look === 'pile') this.pileAct(r, o, win); else this.plateAct(r, o, win);
     this.win = win.slice();
-    if (this.loud){ ssSnd(r === 'o' ? (o.s === 'enc' ? 'enc' : 'ok') : r); }
-    if (delta && this.ref.scN) setTimeout(() => { this.bump(delta, this.score()); if (!this.tv && this.ref.sc){ const t = ssRel(this.ref.sc, this.ref.tfx || this.el); this.floatTxt(t.x - 20, t.y + 34, (delta > 0 ? '+' : '−') + Math.abs(delta), delta > 0 ? ssOk() : ssNo()); } }, r === 'o' ? 560 : 520);
+    if (this.loud) ssSnd(r === 'o' ? (o.s === 'enc' ? 'enc' : 'ok') : r, 1, this.row());
+    if (delta && this.ref.scN) setTimeout(() => { this.bump(delta, this.score()); if (!this.tv && this.ref.sc){ const t = ssRel(this.ref.sc, this.ref.tfx || this.el); this.floatTxt(t.x - 20, t.y + 34, (delta > 0 ? '+' : '−') + Math.abs(delta), delta > 0 ? ssOk() : ssNo()); } }, r === 'o' ? (this.look === 'pile' ? SS_HIT * .95 : 560) : 520);
     if (this.ref.list && !(r === 'o' && this.look === 'pile')) this.listAdd(o, r, 140);
   }
+  /* quantos acertos seguidos até agora: cada um soa um tom acima e solta mais brilho */
+  row(){ const L = this.v.done; let n = 0; while (n < L.length && L[L.length - 1 - n].r === 'o') n++; return Math.max(0, n - 1); }
   score(){ return this.v ? this.v.pts : 0; }
   listAdd(o, r, delay){ const l = this.ref.list; if (!l) return null; const it = document.createElement('div'); it.className = 'ss-li ' + r;
     it.innerHTML = `<i>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6).replace('<svg ', '<svg class="ico" ')}</i><span>${esc(o.w)}</span>`; l.prepend(it);
     it.animate([{height:'0px', opacity:0, transform:'translateX(30px)', marginBottom:'-6px', easing:'cubic-bezier(.34,1.3,.64,1)'}, {height:'var(--lih)', opacity:1, transform:'none', marginBottom:'0px'}], {duration:480, delay: delay || 0, fill:'backwards'});
     while (l.children.length > 16) l.lastElementChild.remove(); this.ref.onList && this.ref.onList(); return it; }
-  /* telão: a carta acertada voa do palco até a linha nova da lista e vira essa linha.
-     O caminho é uma linha reta que só desce ou sobe até a altura da linha (nunca passa por cima do relógio no alto) */
-  flyToList(top, o){ const scr = this.ref.tfx, it = this.listAdd(o, 'o', 120); if (!scr || !it){ top.remove(); return; } it.classList.add('wait');
-    const cr = ssRel(top.querySelector('.ss-cin'), scr), lr = ssRel(it, scr), tx = lr.l + 20, ty = lr.t + lr.h / 2;
-    const fly = document.createElement('div'); fly.className = 'ss-flyc'; fly.style.width = cr.w + 'px'; fly.style.height = cr.h + 'px';
-    const cl = top.querySelector('.ss-cin').cloneNode(true); fly.append(cl); scr.append(fly); top.remove();
-    const k = 24 / cr.h, x0 = cr.l, y0 = cr.t, x1 = tx - cr.w / 2, y1 = ty - cr.h / 2;
-    const P = (q, sag) => `translate(${x0 + (x1 - x0) * q}px,${y0 + (y1 - y0) * q + sag}px)`;
-    fly.animate([{transform:`${P(0, 0)} scale(1)`, easing:'cubic-bezier(.3,1.4,.6,1)'}, {transform:`${P(0, 0)} scale(1.05) rotate(-2deg)`, offset:.18, easing:'cubic-bezier(.55,0,.4,1)'},
-      {transform:`${P(.55, cr.h * .05)} scale(${(1 + k) / 2.4}) rotate(5deg)`, offset:.62, easing:'cubic-bezier(.3,0,.3,1)'}, {transform:`${P(1, 0)} scale(${k}) rotate(0deg)`}], {duration:760, fill:'forwards'});
-    fly.animate([{opacity:1}, {opacity:1, offset:.84}, {opacity:0}], {duration:760, fill:'forwards'}).onfinish = () => fly.remove();
-    setTimeout(() => { if (!it.isConnected) return; it.classList.remove('wait'); const ic = it.querySelector('i'), sp = it.querySelector('span');
-      ic.animate([{transform:'scale(.2)', easing:'cubic-bezier(.34,1.9,.64,1)'}, {transform:'scale(1.25)', offset:.45}, {transform:'none'}], {duration:520});
-      sp.animate([{opacity:0, transform:'translateX(-10px)', easing:'cubic-bezier(.3,1.3,.5,1)'}, {opacity:1, transform:'none'}], {duration:420, delay:60, fill:'backwards'});
-      ssRing(ic, ssOk(), scr); this.sparks(tx, ty, ssOk(), 8, scr); }, 700); }
+  /* o acerto: a carta afunda um tico, salta com o visto, e voa. No Telão e em quem assiste vira a linha nova da lista, em linha reta (nunca passa
+     por cima do relógio); nos outros, faz uma curva até os pontos. Mora na camada de cima, para sair do palco sem ser cortada */
+  hit(top, o){ const scr = this.ref.tfx || this.el, enc = o.s === 'enc', col = enc ? '#ffa04d' : ssOk(), row = this.row(), it = this.ref.list && this.ref.tfx ? this.listAdd(o, 'o', 120) : null, cin = top.querySelector('.ss-cin'), cr = ssRel(cin, scr);
+    if (it) it.classList.add('wait'); const li = it && ssRel(it, scr), sc = !it && this.ref.sc ? ssRel(this.ref.sc, scr) : null, cx = cr.l + cr.w / 2, cy = cr.t + cr.h / 2, tx = li ? li.l + 20 : sc ? sc.x : cx, ty = li ? li.t + li.h / 2 : sc ? sc.y : -40, k = li ? 24 / cr.h : Math.min(.1, 30 / cr.h);
+    const fly = document.createElement('div'); fly.className = 'ss-flyc'; fly.style.width = cr.w + 'px'; fly.style.height = cr.h + 'px'; const cl = cin.cloneNode(true); fly.append(cl); scr.append(fly); top.remove();
+    const gl = cl.querySelector('.ss-glow'), ok = document.createElement('div'); gl.style.setProperty('--gc', col); gl.animate([{opacity:0}, {opacity:1, offset:.25}, {opacity:1}], {duration:SS_HIT, fill:'forwards'});
+    ok.className = 'ss-okm'; ok.style.setProperty('--okm', col); ok.style.width = ok.style.height = cr.h * .42 + 'px'; ok.innerHTML = '<svg class="ss-oks" viewBox="0 0 24 24" aria-hidden="true"><path class="ss-okp" d="M6 12.6l4 4 8-9" pathLength="1"/></svg>'; cl.append(ok);
+    ok.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-30deg)', easing:'cubic-bezier(.2,1.5,.4,1)'}, {transform:'translate(-50%,-50%) scale(1) rotate(0deg)'}], {duration:300, delay:50, fill:'backwards'});
+    ok.querySelector('.ss-okp').animate([{strokeDashoffset:1}, {strokeDashoffset:0}], {duration:190, delay:150, easing:'cubic-bezier(.5,0,.2,1)', fill:'backwards'});
+    const bow = li ? 0 : 1, at = t => { const u = SS_FLY((t - .3) / .7), dip = ssBell(t / .17), up = ssSm((t - .07) / .17), qx = cx + (tx - cx) * .12, qy = cy + (ty - cy) * .8, v = 1 - u;
+      const x = bow ? v * v * cx + 2 * v * u * qx + u * u * tx : cx + (tx - cx) * u, y = bow ? v * v * cy + 2 * v * u * qy + u * u * ty : cy + (ty - cy) * u + ssBell(u) * cr.h * .04;
+      return {x, y, s:Math.exp(Math.log(1 - .045 * dip + .085 * up * v) * v + Math.log(k) * u), r:(-2.6 * up + .8 * dip) * v + (li ? 6 : 13) * Math.sin(Math.PI * u), o:t < .93 ? 1 : (1 - t) / .07}; };
+    fly.animate(ssFr(at).map(p => ({transform:`translate(${(p.x - cr.w / 2).toFixed(2)}px,${(p.y - cr.h / 2).toFixed(2)}px) rotate(${p.r.toFixed(2)}deg) scale(${p.s.toFixed(4)})`, opacity:p.o})), {duration:SS_HIT, fill:'forwards'}).onfinish = () => fly.remove();
+    // o estouro sai das bordas da carta, e um contorno se abre em volta dela
+    const c = ssRel(this.pile, this.el), rg = document.createElement('i'); rg.className = 'ss-okr'; rg.style.cssText = `left:${cx}px;top:${cy}px;width:${cr.w}px;height:${cr.h}px;--okm:${col}`; scr.append(rg);
+    rg.animate([{transform:'translate(-50%,-50%) scale(.96)', opacity:0}, {transform:'translate(-50%,-50%) scale(1)', opacity:.95, offset:.12, easing:'cubic-bezier(.1,.7,.3,1)'}, {transform:'translate(-50%,-50%) scale(1.2,1.34)', opacity:0}], {duration:560, delay:90, fill:'both'}).onfinish = () => rg.remove();
+    this.flash(col); this.at(110, () => this.burst(c.x, c.y, cr, col, Math.min(26, 14 + row * 3)));
+    // faíscas que ficam pelo caminho
+    if (!TV.leve) for (let i = 0; i < 9; i++){ const t = .5 + i * .05, p = at(t), z = 5 + 7 * Math.random(), dx = (Math.random() - .5) * 26, dy = 14 + Math.random() * 22; this.bit(scr, 'ss-okt', `background:${i % 3 ? col : '#fff6d6'};width:${z}px;height:${z}px`, [{transform:`translate(${p.x}px,${p.y}px) scale(1)`, opacity:0}, {transform:`translate(${p.x}px,${p.y}px) scale(1)`, opacity:.95, offset:.08}, {transform:`translate(${p.x + dx}px,${p.y + dy}px) scale(0)`, opacity:0}], {duration:460, delay:t * SS_HIT, easing:'ease-out'}); }
+    if (enc || row >= 4) this.confetti(enc ? 34 : 22, 120, enc ? ['#ffe3c2', '#ff9b3d', '#ffd166', '#d9480f', '#fff7ec', '#7fd8be'] : ['#2fd27a', '#a5f3c4', '#ffd166', '#fff7ec', '#7fd8be']);
+    setTimeout(() => { if (!this.el.isConnected) return; this.sparks(tx, ty, col, 9, scr); if (!it || !it.isConnected) return; it.classList.remove('wait'); const ic = it.querySelector('i'), sp = it.querySelector('span');
+      ic.animate([{transform:'scale(.6)', easing:'cubic-bezier(.34,1.9,.64,1)'}, {transform:'scale(1.3)', offset:.4}, {transform:'none'}], {duration:520});
+      sp.animate([{opacity:0, transform:'translateX(-10px)', easing:'cubic-bezier(.3,1.3,.5,1)'}, {opacity:1, transform:'none'}], {duration:420, delay:40, fill:'backwards'}); ssRing(ic, col, scr); }, SS_HIT * .93); }
+  burst(x, y, cr, col, n){ for (let i = 0; i < n; i++){ const a = (i / n) * Math.PI * 2 + Math.random() * .5, ex = Math.cos(a) * cr.w * .48, ey = Math.sin(a) * cr.h * .46, f = 1.2 + Math.random() * .38, z = (this.tv ? 11 : 8) * (.6 + Math.random() * .8);
+      this.bit(this.fx, 'ss-okt', `background:${i % 3 ? col : '#fff6d6'};width:${z}px;height:${z}px`, [{transform:`translate(${x + ex}px,${y + ey}px) scale(.4)`, opacity:1, easing:'cubic-bezier(.12,.75,.3,1)'}, {transform:`translate(${x + ex * f}px,${y + ey * f * 1.12}px) scale(1)`, opacity:1, offset:.5, easing:'ease-in'}, {transform:`translate(${x + ex * f * 1.05}px,${y + ey * f * 1.12 + 16}px) scale(0)`, opacity:.3}], {duration:560 + Math.random() * 260}); } }
   pileAct(r, o, win){
-    const top = this.cards.shift(); if (!top) return this.build(true);
-    top.getAnimations().forEach(a => a.cancel()); top.style.zIndex = 60;
-    // foi direto para outra palavra da lista: as cartas de trás (viradas para baixo) trocam de lugar sem ninguém ver
-    this.cards.forEach((c, d) => { const x = win[d] != null && this.o(win[d]); if (!x || c._o === x) return; const m = this.mk(x, false); m.style.cssText = c.style.cssText; c.replaceWith(m); this.cards[d] = m; });
-    const from = ssT(0), glow = top.querySelector('.ss-glow'), st = top.querySelector('.ss-stamp');
-    const back = r === 's' && (this.tn.lr || (G.cfg.skipTo === 'deck' && o.s !== 'enc'));
-    if (r === 'o'){
-      const okc = o.s === 'enc' ? '#ffa04d' : ssOk(), c = ssRel(top, this.el);
-      glow.style.setProperty('--gc', okc); glow.animate([{opacity:0}, {opacity:1, offset:.25}, {opacity:1}], {duration:620, fill:'forwards'});
-      this.sparks(c.x, c.y, okc, this.tv ? 18 : 14); this.flash(okc);
-      if (this.ref.list && this.ref.tfx) this.flyToList(top, o);
-      else { const s = this.ref.sc ? ssRel(this.ref.sc, this.el) : {x: c.x, y: -40}, dx = s.x - c.x, dy = s.y - c.y;
-        top.animate([{transform:from, opacity:1, easing:'cubic-bezier(.3,1.5,.6,1)'}, {transform:`${from} translateY(-4%) scale(1.06)`, opacity:1, offset:.24, easing:'cubic-bezier(.55,0,.75,.3)'},
-          {opacity:1, offset:.8}, {transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.07) rotate(12deg)`, opacity:0}], {duration:640, fill:'forwards'}).onfinish = () => top.remove();
-        setTimeout(() => this.sparks(s.x, s.y, okc, 8), 580); }
-    } else if (r === 's'){
-      glow.style.setProperty('--gc', ssSk()); glow.animate([{opacity:0}, {opacity:1, offset:.3}, {opacity:0}], {duration:600});
-      if (back) this.skipBack(top);
-      else top.animate([{transform:from, opacity:1, easing:'cubic-bezier(.45,0,.55,1)'}, {transform:`${from} translateX(-150%) rotate(-14deg) scale(.92)`, opacity:0}], {duration:480, fill:'forwards'}).onfinish = () => top.remove();
+    this.settle(); const top = this.cards.shift(); if (!top) return this.build(true);
+    const glow = top.querySelector('.ss-glow'), st = top.querySelector('.ss-stamp'), from = ssT(0), old = this.cards;
+    const back = r === 's' && (this.tn.lr || (G.cfg.skipTo === 'deck' && o.s !== 'enc')) && win.length > 0, D = 900, tgt = back ? Math.min(3, win.length - 1) : 9; top.style.zIndex = 60; top.style.pointerEvents = 'none';
+    // a janela nova: reaproveita as cartas que já estão na pilha. Na lista, tocar numa senha muda a ordem: as de trás (de costas) são trocadas sem ninguém ver
+    this.cards = win.map((i, d) => { const x = this.o(i), p = old[d], c = p && p._o === x ? p : this.mk(x, false); if (c !== p){ if (p) c._q = p._q; this.pile.prepend(c); } return c; }); old.forEach(c => { if (!this.cards.includes(c)) c.remove(); });
+    for (let d = 1; d < this.cards.length; d++){ const a = this.cards[d - 1], b = this.cards[d]; if (a._q * b._q > 0 && old[d] !== b) b._q *= -1; }
+    this.cards.forEach((c, d) => this.place(c, d));
+    if (calm()){ if (r === 'o') this.hit(top, o); else top.remove(); this.turnUp(this.cards[0], 0); return; }
+    // as de trás avançam um lugar; no pulo que volta ao fundo, quem ocupa a última ponta é a própria pulada
+    const go = r === 'f' ? 300 : 0;
+    this.cards.forEach((c, d) => { if (d >= tgt || d > 3) return; const e = d ? 1 : .75; this.run(c, t => ssMix(ssPos(d + 1, c._q), ssPos(d, c._q), d ? SS_FL((t - .12 - d * .045) / .62) : ssFin((t * e - .12) / .63)), {duration:D * e, delay:go, fill:'backwards'}); });
+    if (r === 'o'){ this.hit(top, o); }
+    else if (r === 's'){
+      glow.style.setProperty('--gc', ssSk()); glow.animate([{opacity:0}, {opacity:1, offset:.22}, {opacity:0}], {duration:420});
+      if (back) this.skipBack(top, tgt, D);
+      else { const a = ssFr(t => { const u = SS_LOOP(t), g = ssBell(t / .2); return Object.assign(ssPos(0, 0), {x:-155 * u + 1.5 * g, y:-3 * u, r:-13 * u + .5 * g, s:1 - .08 * u - .012 * g}); }); top.animate(a.map((p, i) => ({transform:ssTr(p), opacity:i / SS_FRM < .6 ? 1 : 1 - (i / SS_FRM - .6) / .4})), {duration:560, fill:'forwards'}).onfinish = () => top.remove(); }
       this.flash(ssSk());
     } else {
       st.animate([{opacity:0, transform:'rotate(-10deg) scale(1.7)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'rotate(-10deg) scale(.95)', offset:.55, easing:'cubic-bezier(.3,1.6,.6,1)'}, {opacity:1, transform:'rotate(-10deg) scale(1)'}], {duration:260, fill:'forwards'});
@@ -12864,27 +12924,16 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
         {transform:`translateY(0px) ${from} translateX(0%) rotate(0deg)`, offset:.3, easing:'cubic-bezier(.45,0,.85,.35)'}, {transform:`translateY(${this.out(top)}px) ${from} translateX(6%) rotate(21deg)`}], {duration:900, fill:'forwards'}).onfinish = () => top.remove();
       setTimeout(() => { this.flash(ssNo()); this.el.animate([{transform:'translateY(0)'}, {transform:'translateY(3px)'}, {transform:'translateY(0)'}], {duration:180, delay:560}); }, 90);
     }
-    // a de trás que entra no fundo (a 4ª da janela nova)
-    const nw = win[3] != null && win.length > this.cards.length ? win[this.cards.length] : null;
-    if (nw != null && !(back && win[3] === (this.v.Q[this.v.Q.length - 1]) && this.v.Q.length <= 4 && false)){ const c = this.mk(this.o(nw), false); this.pile.prepend(c); c.style.transform = ssT(3); c.style.opacity = 0; c.style.zIndex = 47; this.cards.push(c); }
-    const base = r === 'f' ? 320 : r === 's' ? 120 : 110;
-    // as de trás avançam com uma leve subida, como se a pilha respirasse; pulo que volta ao fundo: a de trás espera a pulada chegar
-    this.cards.forEach((c, d) => { if (back && d === this.cards.length - 1 && d >= 2){ c.getAnimations().forEach(a => a.cancel()); c.style.transform = ssT(Math.min(d, 2)); c.style.opacity = 0; c.style.zIndex = 47; c.style.filter = 'brightness(.86)'; this.pend = c; return; } this.place(c, d, 520, base + d * 60); });
-    this.turnUp(this.cards[0], back ? (this.tv ? 500 : 460) : base + 60);
+    this.turnUp(this.cards[0], go + (r === 'o' ? 170 : .13 * D));
   }
-  /* a pulada sai pela esquerda virando de costas, dá a volta por fora e assenta no fundo */
-  skipBack(top){ const cin = top.querySelector('.ss-cin'), t0 = performance.now(), dur = this.tv ? 980 : 900;
-    const P = [[0, 0, 0, 1], [-150, -4, -15, .99], [-128, -26, -7, .93], [0, -5.6, 1.5, .91]];
-    const bz = (t, i) => { const u = 1 - t; return u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]; };
-    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; let fl = false, under = false;
-    const step = now => { if (!top.isConnected) return; const k = Math.min(1, (now - t0) / dur), t = ease(k);
-      top.style.transform = `translate(-50%,-50%) translate(${bz(t, 0)}%,${bz(t, 1)}%) rotate(${bz(t, 2)}deg) scale(${bz(t, 3)})`; top.style.filter = `brightness(${(1 - .14 * t).toFixed(3)})`;
-      const a = Math.max(0, Math.min(180, (t - .1) / .3 * 180));
-      if (a < 90) cin.style.transform = `perspective(900px) rotateY(${-a}deg)`; else { if (!fl){ fl = true; top.classList.remove('up'); } cin.style.transform = `perspective(900px) rotateY(${180 - a}deg)`; }
-      if (!under && t >= .5){ under = true; top.style.zIndex = 48; }
-      if (k < 1) return requestAnimationFrame(step);
-      const p = this.pend; this.pend = null; if (p){ p.style.opacity = 1; p.style.zIndex = 48; } top.remove(); };
-    top.style.zIndex = 60; requestAnimationFrame(step); }
+  /* a pulada recua um tico, sai para o lado virando de costas, passa por trás e encaixa como a última da pilha, sem encolher.
+     De costas todas são iguais: quando ela pousa, a carta que é mesmo daquele lugar assume, e ninguém vê. O embrulho da encomenda não volta */
+  skipBack(top, d, D){ const real = this.cards[d], q = real._q, w0 = ssPos(0, 0), w1 = ssPos(d, q), o = {duration:D, fill:'both'}, wr = top.querySelector('.ss-eb'); if (wr) wr.remove(); const one = d === 0, hide = this.cards.slice(d); if (!one) hide.forEach(c => { c.style.opacity = 0; });
+    this.run(top, t => { const w = SS_LOOP(t), a = Math.sin(Math.PI * w), g = ssBell(t / .17), p = ssMix(w0, w1, ssSm((w - .42) / .55)); p.x += -112 * a + 1.5 * g; p.y -= 5 * a; p.r += -6.5 * a * (1 - .35 * w) + .5 * g; p.s -= .012 * g; return p; }, o);
+    this.turn(top, t => -180 * ssSm((SS_LOOP(t) - .05) / .52), o, true);
+    let m = 0; while (SS_LOOP(m) < .5) m += .005; this.at(m * D, () => { top.style.zIndex = one ? 40 : 50 - d; });
+    const l = this.late = () => { this.late = null; top.remove(); hide.forEach(c => { c.style.opacity = 1; const g = c.querySelector('.ss-eb'); if (g && c === real && !one) g.animate([{opacity:0}, {opacity:1}], {duration:260}); }); };
+    this.at(D, () => { if (this.late === l) l(); }); }
   plateAct(r, o, win){
     const p = this.cards[0]; if (!p) return this.build(true); const base = 'translate(-50%,-50%)', pin = p.querySelector('.ss-pin'), nxt = win.length ? this.o(win[0]) : null;
     p.getAnimations().forEach(a => a.cancel());
@@ -12915,7 +12964,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     this.build(false); this.over.innerHTML = '';
     if (this.look === 'plate'){ const p = this.cards[0]; if (!p) return; p.classList.remove('lit');
       p.animate([{transform:`translateY(${-this.out(p)}px) translate(-50%,-50%)`, easing:'cubic-bezier(.3,1.3,.55,1)'}, {transform:'translateY(0px) translate(-50%,-50%)'}], {duration:700, fill:'backwards'}); return; }
-    this.cards.forEach((c, d) => { if (d > 2) return; c.animate([{transform:`translateY(${this.out(c)}px) translate(-50%,-50%) rotate(${8 - d * 5}deg)`, opacity:1, easing:'cubic-bezier(.3,1.3,.55,1)'}, {transform:ssT(d), opacity:1}], {duration:620, delay:(2 - d) * 110, fill:'backwards'}); });
+    this.cards.forEach((c, d) => { if (d > 3) return; c.animate([{transform:`translateY(${this.out(c)}px) translate(-50%,-50%) rotate(${8 - d * 5}deg)`, easing:'cubic-bezier(.3,1.2,.5,1)'}, {transform:`translateY(0px) ${ssT(d, c._q)}`}], {duration:620, delay:(3 - d) * 80, fill:'backwards'}); });
     if (this.loud) ssSnd('shuf', .5); }
   /* a carta só vira quando o "Vai!" já está saindo (nada de texto sobre texto); até lá o fundo segue apagado */
   reveal(){ const D = 470; setTimeout(() => { if (this.el.isConnected && this.cnt >= 4 && !this.ended) this.el.classList.remove('cnt'); }, D - 120);
@@ -12926,7 +12975,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
   /* quanto descer para a carta sair inteira do palco, mesmo girada e com o palco alto (celular em pé):
      a altura da carta não serve de medida, porque o palco pode ser bem maior que ela */
   out(el){ return Math.ceil((this.pile.clientHeight / 2 + Math.hypot(el.offsetWidth, el.offsetHeight) / 2 + 40) / .95); }
-  end(){ const n = this.cards.length; this.el.classList.remove('cnt');
+  end(){ if (this.look === 'pile') this.settle(); const n = this.cards.length; this.el.classList.remove('cnt'); this.pile.querySelectorAll('.ss-cfx').forEach(x => x.remove());
     this.cards.forEach((c, d) => { if (!c.isConnected) return; const from = ssCurT(c), fo = getComputedStyle(c).opacity; c.getAnimations().forEach(a => a.cancel()); c.classList.remove('lit');
       c.animate([{transform:`translateY(0px) ${from} rotate(0deg)`, opacity:fo, easing:'cubic-bezier(.45,0,.8,.4)'}, {transform:`translateY(${this.out(c)}px) ${from} rotate(${d % 2 ? -12 : 10}deg)`, opacity:fo}], {duration:620, delay:(n - d) * 60, fill:'forwards'}).onfinish = () => { c.style.visibility = 'hidden'; }; }); }
   undo(){ this.build(true); const t = this.cards[0]; if (!t) return;
