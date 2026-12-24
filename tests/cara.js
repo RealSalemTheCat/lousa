@@ -9,7 +9,7 @@ const start = async (H, cfg = '{}') => { await H.ev(`(botThink = () => {}, start
 const CASE = {
   async banco(){
     const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, '..', 'perguntas.js'), 'utf8'))(w); const seen = new Set(), n = {1:0, 2:0, 3:0, 4:0}, norm = t => t.normalize('NFD').replace(/[^a-zA-Z ]/g, '').toLowerCase();
-    for (const [id, nome, cor, , txt] of w.CA_BANK){ const L = txt.split('\n').filter(Boolean); if (L.length < 20) no('BANCO', nome + ' com ' + L.length); if (!/^#[0-9a-f]{6}$/.test(cor)) no('BANCO', 'cor de ' + id);
+    for (const [id, nome, cor, , txt0, lv] of [...w.CA_BANK, ...w.CA_HOT]){ const L = txt0.split('\n').filter(Boolean).map(l => lv ? l + '|' + lv : l); if (L.length < (lv ? 14 : 20)) no('BANCO', nome + ' com ' + L.length); if (!/^#[0-9a-f]{6}$/.test(cor)) no('BANCO', 'cor de ' + id);
       for (const l of L){ const [t, h, v, x] = l.split('|'); if (x !== undefined || !n.hasOwnProperty(v)) no('BANCO', 'linha: ' + l); n[v]++; if (!/^Quem .+\?$/.test(t) || t.length > 74 || t.split(' ').some(p => p.length > 16)) no('BANCO', 'pergunta: ' + t + ' ' + t.length); if (!h || h.length > 26) no('BANCO', 'título: ' + h); for (const k of [norm(t), 'h ' + norm(h)]){ if (seen.has(k)) no('BANCO', 'repetida: ' + l); seen.add(k); } } }
     console.log('banco', JSON.stringify(n)); return [];
   },
@@ -62,7 +62,7 @@ const CASE = {
     // o convidado escolhe pelo toque; nada da pergunta viaja antes
     await Gp.ev(`(act({t:'pim'}), 1)`); await till(H, '!!G.pm', 4000); await roda('pim'); const E = JSON.parse(await H.ev('JSON.stringify(G.pm.E)')); if (E.length !== 3 || E.some(x => x.length !== 5)) no('PIMENTA', 'envelopes ' + JSON.stringify(E)); await H.ev(`(gameAct('${bot}', {t:'pimk', v:0}, false), 1)`); if (await H.ev('G.pm.sel') !== -1) no('PIMENTA', 'outra pessoa escolheu');
     if (!await till(Gp, `!!document.querySelector('.ca-hc.on') && IMS.rd === IMS.key`, 9000)) no('PIMENTA', 'envelopes do convidado'); await Gp.click('.ca-hc.on[data-v="1"]', {timeout: 5000}); if (!await till(H, `G.phase === 'vote'`, 6000)) no('PIMENTA', 'escolha não virou pergunta');
-    const q = JSON.parse(await H.ev(`JSON.stringify({k: G.q.k, by: G.q.pm && G.q.pm.by, n: (CAB.find(x => x.t === G.q.t) || {}).n, l: caPimLeft('${g}')})`)); if (q.k !== E[1][0] || q.by !== g || q.n !== 3 || q.l !== 0) no('PIMENTA', 'pergunta errada ' + JSON.stringify(q));
+    const q = JSON.parse(await H.ev(`JSON.stringify({k: G.q.k, by: G.q.pm && G.q.pm.by, n: (CAB.find(x => x.t === G.q.t) || {}).n, pi: (CAB.find(x => x.t === G.q.t) || {}).pi, l: caPimLeft('${g}')})`)); if (q.k !== E[1][0] || q.by !== g || q.n !== 3 || !q.pi || q.l !== 0) no('PIMENTA', 'pergunta errada ' + JSON.stringify(q));
     // vetada pela maioria: sai outra do mesmo tema, ainda apimentada
     const t0 = await H.ev('G.q.t'); await H.ev(`(G.pl.slice(0, 2).forEach(i => gameAct(i, {t:'rq', d: G.spin}, false)), 1)`); if (await H.ev('G.q.t') !== t0) no('PIMENTA', 'caiu sem maioria'); await H.ev(`(G.pl.slice(2).forEach(i => gameAct(i, {t:'rq', d: G.spin}, false)), 1)`); if (!await till(H, `G.q.t !== ${JSON.stringify(t0)} && G.q.pm && G.q.k === '${E[1][0]}'`, 4000)) no('PIMENTA', 'veto da maioria');
     // quem ia escolher sai: o sorteio decide
@@ -72,6 +72,9 @@ const CASE = {
     // banir, devolver e banir depois, sem mexer nas senhas
     const t1 = await H.ev('G.q.t'); await H.ev(`(S.g.ssBan = [{w:'Senha', c:'x', q:'h', at:1}], act({t:'ban'}), 1)`); if (await H.ev(`(S.g.caBan || []).length`) !== 1) no('PIMENTA', 'não baniu'); await H.ev(`(ssBanOpen(), 1)`); await wait(500); await H.click('[data-bn="back"]'); await wait(700); if (await H.ev(`S.g.caBan.length || S.g.ssBan.length !== 1`)) no('PIMENTA', 'devolver');
     await H.click('[data-bn="ban"]'); await wait(300); if (await H.ev(`S.g.caBan.length !== 1 || S.g.ssBan.length !== 1`)) no('PIMENTA', 'banir depois'); if (process.env.FOTOS) await H.screenshot({path: path.join(OUT, 'ca-banidas.png')});
+    // tema da pimenta nunca sai no sorteio comum; por pontos, a conta segue os pontos, inclusive a correção
+    if (await H.ev(`caPool({...G.cfg, lv:[1, 2, 3, 4], cats:[]}).some(x => x.pi)`)) no('PIMENTA', 'tema quente no sorteio comum');
+    const pp = await H.ev(`(() => { const c = {...G.cfg}, T = {...G.totals}, u = G.pmu, i = myId(); Object.assign(G.cfg, {pimw:'pts', pimx:3}); G.pmu = {}; const r = [2, 3, 7, 5].map(v => { G.totals[i] = v; return caPimLeft(i); }); G.pmu[i] = 1; r.push(caPimLeft(i)); G.cfg = c; G.totals = T; G.pmu = u; return r.join(); })()`); if (pp !== '0,1,2,1,0') no('PIMENTA', 'por pontos: ' + pp);
     // sem celular: o anfitrião apimenta e toca por alguém
     const Z = await phone(b); await Z.ev(`(createRoom(), S.g.ssNames = ['Vovó', 'Tio', 'Prima'].map((name, i) => ({id:'nm-' + i, name, icon:'heart', accent: ACCENTS[i], on: true})), 1)`); await wait(900); await Z.ev(`(nvClose(), 1)`); await wait(300); await start(Z, `{room:'off', rounds:3, board:0, pim:1}`); await Z.ev(`(act({t:'pimf'}), 1)`); if (!await Z.ev(`!!G.pm && /^nm-/.test(G.pm.by)`)) no('PIMENTA', 'mesa sem celular');
     await Z.ev(nx); await till(Z, `G.phase === 'reveal'`, 9000); await Z.ev(`(act({t:'next'}), 1)`); if (!await till(Z, `!!document.querySelector('.ca-hc.on') && IMS.rd === IMS.key`, 9000)) no('PIMENTA', 'envelopes sem celular'); await Z.click('.ca-hc.on[data-v="0"]', {timeout: 5000}); if (!await till(Z, `G.phase === 'vote' && !!G.q.pm`, 6000)) no('PIMENTA', 'escolha sem celular'); return [H, Gp, Z];
