@@ -102,11 +102,21 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar no meio da partida), `ssseal` (última rodada, total lacrado), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
 - Testes: `node tests/smoke-senha.js [nt|plate|lr|tv]` (partida inteira com bots; quadros `tests/out/ss-*`, a vez fotografada com o celular deitado), `node tests/classes.js`, `node tests/tv.js ss` (quadros `tv-5*`/`tv-6*`).
 
+## De onde vêm as senhas e as palavras (`mix-`, Super Senha e Impostor)
+
+- **Uma peça só para os dois jogos**: `mixHTML()` desenha fontes, dificuldade, tipo, categorias e exemplos; `mixCtx()` diz o que muda em cada um. O Impostor fala “palavra”: texto comum aos dois passa por `ssQ(t)`.
+- **Ajustes em `G.cfg`**: `wd` (fácil, normal, difícil) e `wt` (simples, compostas, expressões) somam 100 cada; `diff` e `tipo` dizem o que está ligado; `cw` é o peso da categoria (`{nome: 3}` sai mais, `{nome: 1}` sai menos, sem nada é o comum). Leia sempre por `mixW`: regra antiga, sem os pesos, cai no padrão (`mixPad`).
+- **“Padrão” e “Igualar” só repartem entre o que está ligado**: nunca ligam nem desligam (pedido do dono). A última opção não desliga.
+- **Sorteio**: `mixBox` cruza dificuldade e tipo e acerta as partes; `mixDeck` monta o baralho (qualquer trecho dele segue a proporção) e `mixOne` tira uma palavra (Impostor e exemplos). As novas vêm sempre na frente; faltando, voltam as mais antigas.
+- **Saco preto** vem primeiro: a proporção reparte só o que o banco completa.
+- **Nada de pílula com preenchimento semitransparente** (rejeitada pelo dono): ligado é peça com relevo e cor cheia, desligado é só contorno, e contagem é texto simples.
+- Teste: `node tests/proporcao.js [faixas|sorteio|saco]` (`SCH`, `CEL`, `FOTOS=1`).
+
 ## Impostor (modo `impostor`, classes `im-`)
 
 Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decide quando votar, voto secreto e última chance. Visual escolhido pelo dono: máscara de baile (`mockups/impostor-baile.html`).
 
-- **Fases**: `setup → intro → card → clue → decide (→ clue…) → vote → reveal (→ vote, no empate) → last → score → … → end`. Roteador `imAct`; bots `imBotThink`; laboratório `imLab`.
+- **Fases**: `setup → (bag, se ligado) → intro → card → clue → decide (→ clue…) → vote → reveal (→ vote, no empate) → last → score → … → end`. Roteador `imAct`; bots `imBotThink`; laboratório `imLab`.
 - **A palavra e os papéis nunca vão em `G`**: moram em `IMD` (só no anfitrião, salvo em `lousa.imd`); cada celular recebe só o seu papel (`{k:'imr'}` → `IMR`, sempre por `imMine()`), e o Telão não recebe nenhum. Votos também ficam em `IMD` até a apuração. `G.imps` e `G.word` só existem depois que a mesa pode saber. Na última chance quem marca é `G.jd` (o anfitrião, ou outra pessoa se ele for impostor).
 - **Um palco só** (`class ImStage`, `IMS`) desenha tudo, no celular e no Telão, da entrada ao placar: as pessoas são os mesmos elementos do começo ao fim e nada é refeito por `renderMode` (`imStaged()`). `IM_PH[fase]` é o roteiro da fase; `IM_LV[fase]` é o que muda dentro dela. Mudou o tamanho da tela, o palco é refeito no ponto em que está.
 - **Tempo**: tudo parte de `G.at` (hora do anfitrião) por `await s.til(ms, t)`; `G.til` é quando a fase acaba sozinha, e o único temporizador é `imArm`. `imTimes(rv)` tem os tempos da revelação para os três (anfitrião, celular e TV). Quem chega no meio vai direto para o ponto certo (`s.late`).
@@ -117,7 +127,8 @@ Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decid
 - **Rejeitados pelo dono** (não repetir): fita com laço no tempo, linhas de quem votou em quem, feixes de holofote cortados, cortina, ondas em quem dá a dica, nome dentro da barra do placar, telas feitas de caixas, aviso por cima de nomes no Telão, área de toque sem pista.
 - **Navegador antigo na TV**: no bloco `im-` não use `color-mix`, `@container` nem `translate/scale/rotate` soltos.
 - **Última rodada**: `imSeal` troca o placar pelas barras só com os pontos da rodada, na ordem da mesa. Correção mexe em `G.totals`, `G.gain` e no resumo juntos; número de pontos na tela passa por `imPtV`.
-- Predefinições em `PD_READY.impostor`; as palavras saem do banco do Super Senha (`imPool`), sem expressões nem banidas, e não repetem (`S.g.imUsed`).
+- Predefinições em `PD_READY.impostor`; as palavras saem do banco do Super Senha (`imPool`), sem as banidas, com as mesmas escolhas dele (seção `mix-`), e não repetem (`S.g.imUsed`, com `cfg.norep`). Expressões vêm desligadas de fábrica.
+- **Saco preto** (fase `bag`, entre `setup` e `intro`): a tela é a do Super Senha (`ss-bag*`, `ssTvBag`), mas o que foi escrito mora em `SSD.w`, no anfitrião. Em `G.bag` vai só a conta e cada celular recebe só as suas (`{k:'imb'}` → `IMB`, por `imBagMine()`). Quem escreveu a palavra nunca é o impostor quando ela sai (`imWord`).
 - Teste: `node tests/impostor.js [segredo|queda|entra|sai|roda|pontos|partida|lugar]`.
 
 ## Design: regras já decididas

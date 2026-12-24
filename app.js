@@ -4028,7 +4028,7 @@ function pdSum(m, v){
   if (m === 'fluxo'){ const g = Object.assign({}, PD_G, v.g); return `${c.pool ? P2(c.pool, 'peixe', 'peixes') : 'cardume sugerido'} · ${{timer: t(g.timerDur) + ' para pensar', each: 'cada um mostra quando quiser'}[g.revMode] || 'todos tocam em Pronto'}`; }
   if (m === 'con') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.time ? t(c.time) : 'sem limite'} · ${c.roll === 'deck' ? 'cartas' : 'dados'}`;
   if (m === 'rabisco') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${{bag:'saco preto', app:'banco do app'}[c.src] || 'cartas do jogo'} · ${c.dt ? t(c.dt) + ' para desenhar' : 'sem limite'}`;
-  if (m === 'impostor') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.imps ? P2(c.imps, 'impostor', 'impostores') + ' · ' : ''}${c.vtime ? t(c.vtime) + ' para votar' : 'votação sem limite'}`;
+  if (m === 'impostor') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.imps ? P2(c.imps, 'impostor', 'impostores') + ' · ' : ''}${(c.src || []).includes('bag') ? 'saco preto · ' : ''}${c.vtime ? t(c.vtime) + ' para votar' : 'votação sem limite'}`;
   return `${c.mode === 'lr' ? 'Rajada' : 'Carta na Testa'} · ${t(c.mode === 'lr' ? c.lrTime : c.time)} · ${{lim:'pulos limitados', cost:'pulo custa ponto'}[c.skipMode] || 'pulos livres'}`;
 }
 function pdBar(){
@@ -11970,19 +11970,19 @@ function mixBox(m, c, list){
   for (let n = 0; n < 40; n++) for (const [ax, w] of [[0, wd], [1, wt]]) for (let i = 0; i < 3; i++){ const K = Object.keys(P).filter(k => +k[ax] === i), s = K.reduce((a, k) => a + P[k], 0); if (s > 0) K.forEach(k => P[k] *= w[i] / 100 / s); }
   const s = Object.values(P).reduce((a, b) => a + b, 0) || 1; Object.keys(P).forEach(k => P[k] /= s); return {B, P}; }
 /* a ordem das cartas: cada caixa entra no ritmo da parte dela, então qualquer trecho (ou lista curta) segue a proporção; dentro da caixa, categorias espalhadas,
-   novas na frente e, atrás, as que já saíram, das mais antigas para as mais novas (used = palavra → ordem em que saiu). A mesma categoria não vem duas vezes seguidas se der para evitar */
+   e a mesma categoria não vem duas vezes seguidas se der para evitar. As novas vêm sempre na frente; com menos de 600, atrás entram as que saíram há mais tempo,
+   em grupos de 60 (used = palavra → ordem em que saiu). Cada grupo respeita a proporção */
 function mixDeck(m, c, list, used, max = 1500){
-  const {B, P} = mixBox(m, c, list), Q = {}, L = [], out = [];
-  for (const k in B){ if (!P[k]) continue;
-    const old = B[k].map(x => [used.get(normT(x.w)), x]).filter(x => x[0] != null).sort((a, b) => a[0] - b[0]).map(x => x[1]); let q = ssSpread(B[k].filter(x => !used.has(normT(x.w))), c);
-    for (let i = 0; i < old.length && q.length < max; i += 60) q = q.concat(ssSpread(old.slice(i, i + 60), c));
-    Q[k] = q; for (let i = 0; i < Math.min(q.length, Math.ceil(max * P[k]) + 2); i++) L.push([(i + Math.random()) / P[k], k]); }
-  L.sort((a, b) => a[0] - b[0]);
-  for (const [, k] of L){ const q = Q[k], a = out.slice(-2).map(x => x.c); let j = q.findIndex((x, i) => i < 6 && !a.includes(x.c)); if (j < 0) j = 0; out.push(q.splice(j, 1)[0]); if (out.length >= max) break; }
+  const out = [], poe = G0 => { const {B, P} = mixBox(m, c, G0), Q = {}, L = [];
+    for (const k in B){ if (!P[k]) continue; Q[k] = ssSpread(B[k], c); for (let i = 0; i < Math.min(Q[k].length, Math.ceil(max * P[k]) + 2); i++) L.push([(i + Math.random()) / P[k], k]); }
+    L.sort((a, b) => a[0] - b[0]);
+    for (const [, k] of L){ if (out.length >= max) return; const q = Q[k], a = out.slice(-2).map(x => x.c); let j = q.findIndex((x, i) => i < 6 && !a.includes(x.c)); if (j < 0) j = 0; out.push(q.splice(j, 1)[0]); } };
+  poe(list.filter(x => !used.has(normT(x.w))));
+  if (out.length < 600){ const old = list.map(x => [used.get(normT(x.w)), x]).filter(x => x[0] != null).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 600 - out.length); for (let i = 0; i < old.length; i += 60) poe(old.slice(i, i + 60)); }
   return out; }
-/* uma palavra só, com a mesma proporção (Impostor e exemplos): caixa, categoria e palavra. used como em mixDeck: sem nova na caixa, volta a mais antiga */
+/* uma palavra só, com a mesma proporção (Impostor e exemplos): caixa, categoria e palavra. used como em mixDeck: enquanto houver nova, só sai nova; depois volta a mais antiga */
 function mixOne(m, c, list, used){
-  const {B, P} = mixBox(m, c, list), pk = L => { let r = Math.random() * L.reduce((s, x) => s + x[0], 0); for (const x of L) if ((r -= x[0]) < 0) return x[1]; return L.length ? L[L.length - 1][1] : null; };
+  const F0 = list.filter(x => !used.has(normT(x.w))), {B, P} = mixBox(m, c, F0.length ? F0 : list), pk = L => { let r = Math.random() * L.reduce((s, x) => s + x[0], 0); for (const x of L) if ((r -= x[0]) < 0) return x[1]; return L.length ? L[L.length - 1][1] : null; };
   const k = pk(Object.keys(P).map(k => [P[k], k])); if (k == null) return null; const F = B[k].filter(x => !used.has(normT(x.w)));
   if (!F.length) return B[k].reduce((a, x) => used.get(normT(x.w)) < used.get(normT(a.w)) ? x : a);
   const by = {}; F.forEach(x => (by[x.c] || (by[x.c] = [])).push(x)); return pick(by[pk(Object.keys(by).map(i => [Math.sqrt(by[i].length) * mixCw(c, i), i]))]); }
@@ -15171,10 +15171,10 @@ const imFace = (m, c, k = 'im-lgv') => `<svg class="${k}" viewBox="-8 0 116 100"
   : '<g fill="#17130c"><circle cx="35" cy="43" r="5.4"/><circle cx="65" cy="43" r="5.4"/></g><path d="M34 62Q50 77 66 62" fill="none" stroke="#17130c" stroke-width="4.8" stroke-linecap="round"/>'}</svg>`;
 const imArt = () => `<div class="lg-art im-lg">${[[0, '#6cc8ff', -8], [1, '#ffb27a', 4], [0, '#7ee0a8', 9]].map(([m, c, r], k) => `<i class="im-lgf" style="--r:${r}deg;--d:${k * 110}ms">${imFace(m, c)}</i>`).join('')}</div>`;
 function imLounge(){
-  const c = G.cfg, n = Math.max(3, gPlayers().length), B = s => `<b>${s}</b>`, k = imK(n), mr = imMaxR(n);
+  const c = G.cfg, n = Math.max(3, gPlayers().length), B = s => `<b>${s}</b>`, k = imK(n), mr = imMaxR(n), bag = c.src.includes('bag');
   return {name:'Impostor', tag:'Todos sabem a palavra, menos um',
     goal: `A mesa quer achar ${k > 1 ? 'os impostores' : 'o impostor'}. ${k > 1 ? 'Eles querem' : 'Ele quer'} ${B('passar despercebido')} e descobrir a palavra.`,
-    steps:[['card', 'Cada um vê a própria carta no celular: a palavra, ou o aviso de que é o impostor.'], ['chat', 'Em voz alta, um por vez, todos dão uma dica sobre a palavra sem entregar.'], ['vote', c.last === 'no' ? 'A mesa conversa e vota em segredo. Quem tiver mais votos tira a máscara.' : 'A mesa conversa e vota em segredo. O impostor pego ainda pode acertar a palavra.']],
+    steps:[bag && ['bag', 'Antes da partida, cada um põe palavras no saco preto. Quem escreveu uma palavra nunca é o impostor quando ela sai.'], ['card', 'Cada um vê a própria carta no celular: a palavra, ou o aviso de que é o impostor.'], ['chat', 'Em voz alta, um por vez, todos dão uma dica sobre a palavra sem entregar.'], ['vote', c.last === 'no' ? 'A mesa conversa e vota em segredo. Quem tiver mais votos tira a máscara.' : 'A mesa conversa e vota em segredo. O impostor pego ainda pode acertar a palavra.']].filter(Boolean),
     rules:[['rounds', 'dice', `${B(imPl2(c.rounds, 'rodada', 'rodadas'))} · ${B(imPl2(k, 'impostor', 'impostores'))} por rodada`],
       ['dec', 'chat', c.dec === 'table' ? `${B('A mesa decide')} a hora de votar, com até ${B(imPl2(mr, 'volta', 'voltas'))} de dicas` : `${B(imPl2(mr, 'volta', 'voltas'))} de dicas antes da votação`],
       ['cat', 'eye', c.cat ? `O impostor ${B('sabe a categoria')}` : `O impostor ${B('não sabe nada')}`],
