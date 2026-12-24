@@ -3478,13 +3478,11 @@ body.ssplay{overflow:hidden}
 .ss-cdim,.ss-cside{position:absolute;inset:0;border-radius:clamp(14px,3.4vmin,24px);opacity:0;pointer-events:none}
 .ss-cdim{background:#000}
 .ss-cside{background:#2a1500}
-.ss-clift{position:absolute;inset:3%;border-radius:22px;background:#1c0d00;filter:blur(20px);opacity:0;pointer-events:none}
+.ss-clift{position:absolute;inset:9%;border-radius:22px;background:#1c0d00;box-shadow:0 0 34px 22px #1c0d00;opacity:0;pointer-events:none}
 .ss-cfx{position:absolute;left:50%;top:calc(50% + 3.6cqh);width:0;height:0;pointer-events:none}
 .ss-cfb{z-index:51}
 .ss-cff{z-index:65}
-.ss-fog{position:absolute;left:0;top:0;background:radial-gradient(closest-side,rgba(92,70,150,.92),rgba(58,42,104,.66) 48%,rgba(34,24,66,0))}
-html[data-scheme=light] .ss-fog{background:radial-gradient(closest-side,rgba(104,82,168,.7),rgba(84,64,140,.42) 48%,rgba(84,64,140,0))}
-.ss-cnf{position:absolute;left:0;top:0;border-radius:2px}
+.ss-dts{position:absolute;left:0;top:0;pointer-events:none}
 /* encomenda: o verso é um presente embrulhado */
 .ss-eb{position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.1) 0 10px,transparent 10px 22px),#d9480f}
 .ss-ebv,.ss-ebh{position:absolute;background:#ffe3c2}
