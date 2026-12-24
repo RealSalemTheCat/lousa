@@ -89,6 +89,8 @@ v197 tv:senha-*                outras senhas sorteadas (dificuldade revista e pr
 v197 cel:impostor-regras*      faixas de proporção, dicionário, tipos, saco preto, repetição e banidas
 v197 cel:impostor-categorias*  tela nova
 v197 impostor-saco*            tela nova: saco preto no Impostor
-v191 *con-contesta             prazo para contestar no relógio do app
-v191 *senha-ss*                relógio da vez em placas
-v191 cel:senha-deite           idem
+v196 *con-contesta             prazo para contestar no relógio do app
+v196 *senha-ss*                relógio da vez em placas
+v196 cel:senha-deite           idem
+v195 tv:senha-ss*-*         "Já saíram" esfuma só no fim da caixa: a última senha que saiu fica nítida
+v195 tv:stop-regras*         categorias da preparação com lugar fixo, todas à vista, e o QR deitado

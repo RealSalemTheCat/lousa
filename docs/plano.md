@@ -380,7 +380,7 @@ Mockup aprovado: `mockups/tempo-telas.html`.
 4. **Feito.** STOP! da Adedonha em dois estilos, Impacto (padrão) e Portas, com a escolha na mesma janela.
 5. **Feito.** Na aba Rodada, os jogos com tempo próprio não oferecem mais "Iniciar", que trocava o tempo do jogo e encerrava a escrita. Teste: `node tests/rodada.js`.
 6. **Feito.** Aviso de cada minuto no lugar da pílula "Falta 1 minuto", no estilo Salto (`mockups/tempo-minuto.html`), a cada minuto de fábrica, com a opção em Ajustes finos.
-7. **Feito, falta publicar.** Relógios que tinham ficado para trás: voto da Adedonha no Telão, contestação do Junta 5 e saco preto do Super Senha por tempo (não mostravam relógio) e a vez do Super Senha (o dono escolheu as placas; o fim tem os dois jeitos de `mockups/super-senha-fim.html`: tela cheia, de fábrica, ou a carta e o letreiro virando o painel de Fim da vez, com “FIM em tela cheia” desligado). Teste: `node tests/relogios.js`.
+7. **Feito, publicado na v196.** Falta o dono conferir no celular. Relógios que tinham ficado para trás: voto da Adedonha no Telão, contestação do Junta 5 e saco preto do Super Senha por tempo (não mostravam relógio) e a vez do Super Senha (o dono escolheu as placas; o fim tem os dois jeitos de `mockups/super-senha-fim.html`: tela cheia, de fábrica, ou a carta e o letreiro virando o painel de Fim da vez, com “FIM em tela cheia” desligado). Teste: `node tests/relogios.js`.
 
 ## 5. Pendências antigas
 
@@ -447,3 +447,13 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 3. **Feito.** Conta errada: peixes que apareciam no cardume ao corrigir (Segue o Fluxo); resposta com pontos ajustados e depois anulada continuava valendo (Adedonha).
 4. **Feito.** Menores: a segunda partida seguida herdava coisas da primeira (Segue o Fluxo sem a correnteza, Rabisco com o palpite antigo); troca de palavra do saco que devolvia
    a mesma; escrita do Junta 5 que não fechava quando só faltava quem saiu (agora fecha após 45 s); aviso quando faltam jogadores para a próxima rodada do Rabisco.
+
+## 18. Telão: defeitos e repaginação (dez/2026)
+
+1. **Publicado na v195; falta o dono conferir na TV.** Sons do Impostor: com o ~1 s de atraso da ponte, a TV achava que tinha chegado tarde e calava parte deles.
+   Também: a saída de som fica acordada (HDMI dorme no silêncio e come o começo do som; só a TV de verdade prova) e o "Mudo" guardado no navegador da TV não vale no Telão.
+2. **Publicado na v195.** "Já saíram" do Super Senha esfuma no fim da caixa, não na última senha.
+3. **Publicado na v195.** Categorias da Adedonha na preparação: toda escolhida entra na hora, e a lista tem lugar fixo (a cena não pula com os votos).
+4. Testes: `node tests/tv-impostor-som.js` e `node tests/tv-listas.js`.
+5. **Em andamento.** Repaginação: o dono recusou o mockup desenhado do zero (três direções). Caminho novo: uma versão só, feita sobre o Telão real, que aperfeiçoa a linguagem de hoje;
+   uma tela por vez, a começar pela escrita da Adedonha. Depois do ok: as outras cenas, de 2 a 16 jogadores, Chromium 90 e Modo Desempenho; nivelar os sons gerais do Telão (uns 15 dB mais baixos que os dos jogos).

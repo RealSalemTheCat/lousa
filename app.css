@@ -1789,8 +1789,10 @@ body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter
 .tvl-side{flex:.9;align-items:center;gap:1.2em}
 .tvl-side .tv-big-qr{flex-direction:column;text-align:center}
 .tvl-side .tv-big-qr span{margin-inline:auto}
-.tvl-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(2.4em,auto);align-content:start;column-gap:1.4em;width:100%;max-width:24em;min-height:calc(var(--cr,4) * 2.4em)}
-.tvl-cats span{padding:.45em .2em;border-bottom:1px solid var(--line);font-weight:700;text-align:left;animation:tvpop .5s var(--spring) both;animation-delay:calc(var(--i) * 40ms)}
+.tvl-cats{flex:0 1 13em;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(var(--co,2),minmax(0,1fr));grid-template-rows:repeat(var(--cr,4),minmax(0,1fr));column-gap:1.4em;width:100%;max-width:24em}
+.tvl-cat{display:flex;align-items:center;min-width:0;padding:0 .2em;border-bottom:1px solid var(--line);font-size:calc(min(1.05em, 13em / var(--cr,4) * .62) * var(--nf,1));line-height:1.12;font-weight:700;text-align:left;animation:tvpop .5s var(--spring) both;animation-delay:calc(var(--i) * 40ms)}
+.tvl-cats1 .tvl-cat{white-space:nowrap}
+.tvl-many .tv-big-qr{flex-direction:row;text-align:left;padding:.8em 1em;gap:1em}.tvl-many .tv-big-qr canvas{width:7.4em;height:7.4em}
 /* escrevendo */
 .sc-write{justify-content:flex-start;padding-top:1em}
 .tvw-top{display:flex;align-items:center;gap:2em;justify-content:center}
@@ -3681,7 +3683,7 @@ button.ss-lri{text-align:left;cursor:pointer;touch-action:manipulation}
   .ss-ww > .ss-endt{grid-column:2;grid-row:5;justify-self:center}
 }
 .ss-wn{font:700 11px var(--uif);color:var(--g);letter-spacing:.04em;text-transform:none}
-.ss-lst{--lih:34px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 50px),transparent);mask-image:linear-gradient(#000 calc(100% - 50px),transparent)}
+.ss-lst{--lih:34px;display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 50px),transparent);mask-image:linear-gradient(#000 calc(100% - 50px),transparent)}
 .ss-li{display:flex;align-items:center;gap:8px;height:var(--lih);padding:0 10px;border-radius:10px;background:var(--panel2);font:700 14px var(--uif);flex:none;overflow:hidden}
 .ss-li > span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ss-li > i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#111;flex:none}
