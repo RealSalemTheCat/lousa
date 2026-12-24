@@ -16583,7 +16583,7 @@ class SsCj extends cjStage(ImStage) {
     const li = im$('.ss-lrl', el); if (li){ const h = this.dm(() => ssLrListHTML(tn, v, true, false)); if (li._h !== h){ li._h = h; li.innerHTML = h; } }
   }
   /* fala de alguém: g = quem adivinha (ao lado do rosto), senão quem dá a dica */
-  say(x, g){ const A = this.A, w = this.who(), p = this.P[g ? w.g[0] : w.d[0]], e = imEl('cj-sb' + (g ? ' cj-sbg' : ''), esc(x)); this.put(''); e.classList.add('im-it'); e.style.cssText = g ? `left:${p.X + p.z / 2 + 12}px;top:${p.Y + 8}px;max-width:${A.x + A.w - 6 - (p.X + p.z / 2 + 12)}px` : `left:${imCl(p.X, A.x + 80, A.x + A.w - 80)}px;top:${p.Y - p.z / 2 - 10}px;--sx:${p.X - imCl(p.X, A.x + 80, A.x + A.w - 80)}px`; this.ui.append(e);
+  say(x, g){ const A = this.A, w = this.who(), p = this.P[g ? w.g[0] : w.d[0]], e = imEl('cj-sb' + (g ? ' cj-sbg' : ''), esc(x)); this.put(''); e.classList.add('im-it'); e.style.cssText = g ? `left:${p.X + p.z / 2 + 12}px;top:${p.Y + 8}px;max-width:${A.x + A.w - 6 - (p.X + p.z / 2 + 12)}px` : `left:${imCl(p.X, A.x + 80, A.x + A.w - 80)}px;top:${p.Y - p.z / 2 - 10}px;--sx:${p.X - imCl(p.X, A.x + 80, A.x + A.w - 80)}px`; this.ui.append(e); if (g){ const mx = parseFloat(e.style.maxWidth); e.style.maxWidth = 'none'; e.style.width = 'min-content'; for (let f = 14; f > 9 && e.offsetWidth > mx; f--){ e.style.fontSize = f + 'px'; e.style.padding = '7px 9px'; } e.style.width = ''; e.style.maxWidth = mx + 'px'; }
     const b = g ? 'translate(0,-50%)' : 'translate(-50%,-100%)'; this.an(e, [{opacity:0, transform: b + ' scale(.6)'}, {opacity:1, transform: b}], {duration:380, easing:IM_SPRING}); this.snd('pop'); this.hop(g ? w.g[0] : w.d[0], -9, {duration:320}); }
 }
 /* quem fica em cena embaixo do celular da testa */
