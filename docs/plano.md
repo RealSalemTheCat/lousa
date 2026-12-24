@@ -484,5 +484,5 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 1. Votação secreta em quem da mesa é a cara da pergunta, foto do mais votado com título, placar de tempos em tempos e final em 3D. 336 perguntas, 12 temas e três níveis, mais o saco preto da turma, que fica guardado.
 2. Joga também com um celular só (lista de nomes) e apontando com o dedo, sem voto no celular.
 3. Só testado em simulação: falta a sala de verdade, o Chromecast e o som na TV.
-4. **Feito no branch, falta o ok do dono:** três temas novos (Climão, Confissões e Família), nível para maiores de 18 e mais perguntas: 478 em 15 temas. O número em `CA_VER` acompanha a versão publicada.
-5. Falta escolher e fazer: apimentar no meio da partida (uma pimenta por pessoa, votação ou só o anfitrião).
+4. **Feito no branch, falta o ok do dono:** três temas novos (Climão, Confissões e Família), nível para maiores de 18 e mais perguntas: 598 em 15 temas. O número em `CA_VER` acompanha a versão publicada.
+5. **Feito no branch, falta o ok do dono:** pimenta no meio da partida. Cada um tem uma (ajustável de 0 a 9), quem pede primeiro escolhe um de três envelopes e a próxima pergunta sai mais quente; o anfitrião e a maioria da mesa podem vetar. Em Gerenciar, as últimas perguntas que saíram podem ser banidas depois. Conserta também “Devolver” uma pergunta banida, que na v205 mexia na lista do Super Senha.
