@@ -1,7 +1,7 @@
 // É a Sua Cara: banco de perguntas, segredo dos votos, quedas, quem chega no meio, um celular só, saco preto e posição de tudo na tela.
-// Uso: node tests/cara.js [banco|segredo|entra|passa|saco|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
+// Uso: node tests/cara.js [banco|ordem|segredo|entra|passa|saco|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
 // Falha com: BANCO (pergunta fora do padrão ou repetida), VAZOU (voto antes da hora ou de quem é), VOLTA (voto dado sem sinal se perdeu, anfitrião recarregou), ENTRA (quem chegou não vota),
-// PASSA (a vez de quem está sem celular), SACO, FORA (algo saiu do palco), COBRE (rosto ou nome por cima de outro, da pergunta ou do relógio), FIM e ERRO.
+// PASSA (a vez de quem está sem celular), SACO, ORDEM (a contagem com suspense perde voto, erra a ficha que decide ou ameaça quem não devia), FORA (algo saiu do palco), COBRE (rosto ou nome por cima de outro, da pergunta ou do relógio), FIM e ERRO.
 const { pair, launch, phone, wait, OUT } = require('./netlib'), fs = require('fs'), path = require('path');
 const WHICH = process.argv[2] || 'all', bad = [], no = (k, x = '') => { bad.push(`${k} ${x}`); console.log('  falhou:', k, x); };
 const till = async (P, x, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms){ if (await P.ev(`!!(${x})`)) return true; await wait(80); } return false; };
@@ -12,6 +12,15 @@ const CASE = {
     for (const [id, nome, cor, , txt] of w.CA_BANK){ const L = txt.split('\n').filter(Boolean); if (L.length < 20) no('BANCO', nome + ' com ' + L.length); if (!/^#[0-9a-f]{6}$/.test(cor)) no('BANCO', 'cor de ' + id);
       for (const l of L){ const [t, h, v, x] = l.split('|'); if (x !== undefined || !n.hasOwnProperty(v)) no('BANCO', 'linha: ' + l); n[v]++; if (!/^Quem .+\?$/.test(t) || t.length > 74 || t.split(' ').some(p => p.length > 16)) no('BANCO', 'pergunta: ' + t + ' ' + t.length); if (!h || h.length > 26) no('BANCO', 'título: ' + h); for (const k of [norm(t), 'h ' + norm(h)]){ if (seen.has(k)) no('BANCO', 'repetida: ' + l); seen.add(k); } } }
     console.log('banco', JSON.stringify(n)); return [];
+  },
+  // 8.000 mesas sorteadas: a ordem das fichas é teatro, mas os votos são os mesmos e a ficha marcada é a última que muda quem está na frente
+  async ordem(b){
+    const H = await phone(b); await H.ev(`(simStart(3), startMode('cara'), 1)`); await wait(1500); const r = JSON.parse(await H.ev(`(() => { const o0 = G.order, bad = [], sc = {}; let mx = 0; for (let it = 0; it < 8000; it++){
+      const n = 3 + it % 14, O = Array.from({length:n}, (_, i) => 'p' + i), f = Math.random() * .8, one = {}, c = {}; G.order = O; O.forEach(i => { if (Math.random() < .93) one[i] = Math.random() < f ? 'p1' : pick(O); }); Object.values(one).forEach(x => { c[x] = (c[x] || 0) + 1; });
+      const m = Math.max(0, ...Object.values(c)), sus = O.filter(x => c[x]), win = m > 1 ? sus.filter(x => c[x] === m) : []; if (!sus.length) continue; CAH.sc = ''; const o = caOrder(one, sus, win), T = caTimes({to: one, ...o, win}), s = CAH.sc; mx = Math.max(mx, T.vE); if (s) sc[s] = (sc[s] || 0) + 1;
+      if (o.ord.slice().sort().join() !== Object.keys(one).sort().join() || sus.some(x => !o.cand.includes(x))) bad.push('perde voto'); if (T.k.length !== o.ord.length || T.k.some((x, i) => i && x <= T.k[i - 1]) || T.vE < T.k[T.k.length - 1] + 600) bad.push('tempo');
+      if (o.key < 0) continue; const g = {}; let at = -1, pv = ''; o.ord.forEach((i, k) => { g[one[i]] = (g[one[i]] || 0) + 1; const q = Math.max(...Object.values(g)), l = Object.keys(g).filter(x => g[x] === q).join(); if (l !== pv) at = k; pv = l; }); if (s !== 'susto' && at !== o.key || !c[o.riv] || o.riv === one[o.ord[o.key]]) bad.push(s + ' ficha errada'); }
+      G.order = o0; return JSON.stringify({bad, sc, mx}); })()`)); [...new Set(r.bad)].forEach(x => no('ORDEM', x)); if (Object.keys(r.sc).length < 3) no('ORDEM', 'faltou roteiro'); if (r.mx > 9500) no('ORDEM', 'contagem comprida: ' + r.mx); console.log('ordem', JSON.stringify(r.sc), 'até', r.mx, 'ms'); return [H];
   },
   async segredo(b){
     const P = await pair(b, {bots: 3}), {H, Gp} = P; await H.ev(`(window.__out = [], (() => { const pe = NET.peers.get('gw'), s = pe.send; Object.defineProperty(pe, 'send', {configurable:true, get: () => o => { window.__out.push(JSON.stringify(o)); return s(o); }, set(){}}); })(), 1)`);
