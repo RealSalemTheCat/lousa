@@ -20,6 +20,7 @@ run palavras-partidas.js
 LIM=1200 run apertado.js
 run ss-adversario.js
 run ss-sorte.js 60
+for m in stop con fluxo rabisco impostor; do LIM=600 run sorte.js $m 12; done
 run ss-fim.js
 run ss-contesta.js
 run ss-tempo.js

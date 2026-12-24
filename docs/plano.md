@@ -412,3 +412,16 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    O fim do relógio é o do app: as placas viram FIM, a fita de losangos cobre a tela e abre de volta. Guia: seção "Impostor" do `CLAUDE.md`.
    Falta: o dono conferir no celular e na TV de verdade.
 4. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
+
+## 16. Busca de defeitos nos jogos (falta o ok do dono para a main)
+
+Pedido do dono (dez/2026): repetir nos outros jogos a busca feita no Super Senha. `tests/sorte.js` joga partidas inteiras com regras sorteadas e gente
+que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases curtas.
+
+1. **Feito.** Prendiam a partida: o anfitrião recarregar a página logo depois do STOP! (Adedonha), enquanto as respostas eram juntadas (Junta 5) ou recolhidas
+   (Segue o Fluxo); no Impostor, quem marcaria a última chance sair da sala.
+2. **Feito.** Perdiam algo: desenho muito cheio no Rabisco era recusado sem aviso e a página ficava em branco; resposta do Segue o Fluxo de quem caía bem na hora de revelar;
+   resposta em nova votação no Junta 5, com um toque atrasado em "Próximo par".
+3. **Feito.** Conta errada: peixes que apareciam no cardume ao corrigir (Segue o Fluxo); resposta com pontos ajustados e depois anulada continuava valendo (Adedonha).
+4. **Feito.** Menores: a segunda partida seguida herdava coisas da primeira (Segue o Fluxo sem a correnteza, Rabisco com o palpite antigo); troca de palavra do saco que devolvia
+   a mesma; escrita do Junta 5 que não fechava quando só faltava quem saiu (agora fecha após 45 s); aviso quando faltam jogadores para a próxima rodada do Rabisco.
