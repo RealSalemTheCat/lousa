@@ -1500,7 +1500,7 @@ window.LousaFinal = (() => {
             tp = F + this.up(t),
             cp = sg(v, 0.7, 2, E.s),
             sw = Math.sin((v - 0.5) * 2.25),
-            cz = f.z + (tv ? lp(6, 4.9, cp) : lp(5.4, 4.5, cp)),
+            cz = f.z + (tv ? lp(6, 4.9, cp) : lp(5.4, 4.5, cp)) * (this.q ? 1 : 1.55),
             q = t < T.Tl ? 0 : sg(t, T.Tl, T.Tx - T.Tl, E.s),
             z = T.tie ? 0 : sg(t, T.Tx + 0.12, 0.45, E.io),
             by = tp + f.dy,
