@@ -354,7 +354,7 @@ Causa: a TV esperava 7 s fixos nas respostas e seguia sozinha; os celulares só 
 6. **Feito na v185.** "Cada um": o anfitrião mostra por último (ideia do dono). A TV abre as respostas junto com ele e só segue quando ele fecha.
    O botão dele conta quem já mostrou e avisa quem falta. Teste: `SO=cada node tests/tv-espera.js`.
 
-## 14. Placar final e pódio com suspense (publicado na v187; falta o dono conferir no celular e na TV)
+## 14. Placar final e pódio com suspense (refeito na v199; falta o dono conferir no celular e na TV)
 
 Relato (dez/2026): o placar da última rodada já mostrava o total, então o pódio não revelava nada. O dono aprovou o mockup `mockups/placar-final-3d.html`.
 
@@ -365,10 +365,10 @@ Relato (dez/2026): o placar da última rodada já mostrava o total, então o pó
 5. **Feito.** Impostor ligado na final na v188: última rodada lacrada, pódio, destaques e botões.
 6. Falta conferir em aparelho real: fluidez no celular do dono e no Chromecast (aqui só simulados, inclusive com o Chromium 90).
 7. **Feito, publicado na v189.** Falta o dono conferir no celular. Limite opcional na Adedonha (regras, "Fim da partida"): sem limite (de fábrica), por rodadas, por pontos ou o que vier antes. O limite liga sozinho a última rodada; a chave do placar continua valendo por cima. Teste: `node tests/stop-limite.js`.
-8. **Corrigido no branch, espera o ok do dono.** Faixa preta embaixo dos botões na coroação: uma sobra de junção no `app.css` (v188) tirava a final do lugar nos seis jogos. O teste `final.js` ganhou o caso CAIXA, e a bateria procura sobras de junção.
-9. **Mockup refeito, espera o ok do dono.** No celular, depois do pódio em 3D, o botão "Ver destaques" abre uma tela inteira em 2D com pódio, destaques e a lista de jogadores (pedido dele; sem mistura de 2D com 3D). No Telão, pódio 3D e destaques continuam juntos. Mockup: `mockups/depois-da-coroacao.html`. Falta pôr no app.
-10. **Feito no branch, espera o ok do dono.** Sons da final que não tocavam (jogo com o Telão num notebook ligado à TV): o chiado longo acabava antes do pico, um engasgo da cena engolia sons e os graves não saíam em caixa pequena. Falta ouvir na TV de verdade. Teste: `node tests/final.js som`.
-11. **Refeito no branch, espera o ok do dono.** Disputa pelo topo: a câmera persegue as torres de baixo, inclinada e trêmula; silêncio no alto, uma torre ameaça cair, quem perdeu despenca e quem venceu salta para o pódio. O primeiro jeito (câmera de frente e clarão) ele achou sem emoção. Depois ele pediu corrida mais fluida, sem os anéis, e a coroação começando por quem venceu (no Telão o 2º aparecia antes): feito, com teste. Por último, pediu pontos parados na corrida e a revelação no auge, junto com o jogo de câmera: feito em três versões. Ele tirou a ultrapassagem e pediu o corte e o giro mais suaves e cinematográficos: agora as peças do jogo atravessam a lente, limpam a tela e já mostram quem venceu, nas duas versões. Ele escolheu o giro, mas sentiu a tensão cair no fim e a passagem comprida: agora tudo acelera até o último instante, e há três passagens curtas no mockup (estouro, chicote e peças de lado), à espera da escolha.
+8. **Feito na v199.** Faixa preta embaixo dos botões na coroação: uma sobra de junção no `app.css` (v188) tirava a final do lugar nos seis jogos. O teste `final.js` ganhou o caso CAIXA, e a bateria procura sobras de junção.
+9. **Feito na v199, falta conferir no aparelho.** No celular, depois do pódio em 3D, o botão "Ver destaques" abre uma tela inteira em 2D com pódio, destaques e a lista de jogadores (pedido do dono; sem mistura de 2D com 3D). No Telão, pódio 3D e destaques continuam juntos. Mockup: `mockups/depois-da-coroacao.html`.
+10. **Feito na v199, falta ouvir na TV de verdade.** Sons da final que não tocavam (jogo com o Telão num notebook ligado à TV): o chiado longo acabava antes do pico, um engasgo da cena engolia sons e os graves não saíam em caixa pequena. Teste: `node tests/final.js som`.
+11. **Feito na v199, falta conferir no aparelho.** Disputa pelo topo em giro, com os pontos parados, acelerando até o auge, e a revelação pelo "estouro" (escolhas do dono em `mockups/depois-da-coroacao.html`, entre ultrapassagem, corte e giro, e depois entre três passagens). A coroação começa só por quem venceu e depois abre.
 
 ## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 

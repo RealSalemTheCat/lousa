@@ -7593,11 +7593,12 @@ function pfData(){
     last: gLastRd() ? {seal: 1, t:'Última rodada', k:'Placar lacrado', d:'Só os pontos desta rodada. O total sai agora.'} : fl ? {t:'O cardume acabou!', k:'Placar final', d:'Vence quem pegou menos peixes.'} : {t:'Fim da partida', k:'Placar final', d:'Hora de ver quem ganhou.'},
     aw: aw.map(w => ({c: w.c, t: w.t, ic: AW_I[w.icon], d: w.d, who: w.who.map(id => ({nm: gName(id), ...pfWho(id)})), ix: [...new Set(w.who.map(id => rows.findIndex(r => r.ids.includes(id))))].filter(i => i >= 0)})),
     faces: m === 'con' ? CX_COL.flatMap((c, k) => c.d[0].concat(c.d[1]).map((f, i) => [i, k, f[0]])).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, 24).map(f => cxIcon(f[2])) : null,
-    foot: pfFoot(), extra: pfGd(), note: m === 'con' ? `Desempate: quem tiver mais matches ${ico('star')} ganha.` : ''};
+    foot: pfFoot(), sub: pfSub(), extra: pfGd(), note: m === 'con' ? `Desempate: quem tiver mais matches ${ico('star')} ganha.` : ''};
 }
 /* os botões do fim são os do próprio jogo, que está por baixo: o toque é repassado a eles */
 const pfBtns = () => [...modeEl.querySelectorAll('.mf button')];
 const pfFoot = () => TV.on ? '' : pfBtns().map((b, i) => `<button class="${b.className}" data-pff="${i}">${b.innerHTML}</button>`).join('') || `<span class="mwait">Boa partida!</span>`;
+const pfSub = () => { const n = (G.mode === 'fluxo' ? G.hist : G.plog || []).length; return MODE_NM[G.mode] + (n ? ` · ${n} ${n === 1 ? 'rodada' : 'rodadas'}` : ''); };
 const pfGd = () => { const e = !TV.on && G.mode === 'senha' && modeEl.querySelector('.ss-gd'); return e ? e.outerHTML : ''; };
 function pfStop(){
   if (PF.sh) PF.sh.stop(); if (PF.el) PF.el.remove(); if (PF.cp) PF.cp.remove();
@@ -7636,12 +7637,13 @@ function pfSync(){
   if (PF.el.hidden === on){ PF.el.hidden = !on; if (on){ pfPlace(); sh.play(); sh.resize(); } else sh.pause(); }
   const D = pfData(), s = pfSig(D);
   if (PF.sig !== s){ PF.sig = s; LousaFinal.prep(D).then(() => PF.sh === sh && sh.set(D)); return; }
-  const f = PF.el.querySelector('.pf-f'); if (f && sh.D.foot !== D.foot){ sh.D.foot = D.foot; f.innerHTML = D.foot; } if (sh.D.extra !== D.extra) sh.extra(D.extra);
+  if (sh.D.foot !== D.foot){ sh.D.foot = D.foot; sh.foot(D.foot); } if (sh.D.extra !== D.extra) sh.extra(D.extra);
 }
 document.addEventListener('click', e => {
   if (!PF.sh || !PF.el.contains(e.target)) return; const t = e.target.closest('button'); if (!t) return; const f = t.dataset.pff;
-  if (t.dataset.pft) PF.sh.tab(t.dataset.pft);
-  else if (f === 'skip') PF.sh.skip();
+  if (f === 'skip') PF.sh.skip();
+  else if (f === 'dq') PF.sh.page();
+  else if (f === 'pod') PF.sh.podium();
   else if (f === 'min'){ modeMin = true; renderMode(); }
   else if (f != null){ const b = pfBtns()[f]; if (b) b.click(); }
   else if (t.dataset.ss){ const b = modeEl.querySelector(`[data-ss="${t.dataset.ss}"]`); if (b) b.click(); }
@@ -9985,6 +9987,7 @@ addEventListener('popstate', () => {
   if (win === 'tp' && MV.tjFine){ tjGo(0); armBack(); return; }
   if (win){ sheetBack(); armBack(); return; }
   if (presenting){ exitPresent(); armBack(); return; }
+  if (PF.sh && PF.sh.pg && modeOpen()){ PF.sh.podium(); armBack(); return; }
   if (G && modeOpen()){ modeMin = true; renderMode(); armBack(); return; }
   if (NET.role){ toast('Você está numa sala. Para sair, use Sair da sala'); armBack(); return; }
 });

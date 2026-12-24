@@ -41,10 +41,6 @@ window.LousaFinal = (() => {
       tone(260, 0.4, 0.2 * k, 'triangle', 90);
       noise(0.35, 0.28 * k, 900, 120);
     },
-    slam: () => {
-      S.boom(0.9);
-      noise(0.18, 0.3, 3000, 500);
-    },
     stop: k => {
       tone(170 - k * 3, 0.28, 0.22, 'square', 70);
       noise(0.16, 0.16, 1600, 300);
@@ -75,14 +71,14 @@ window.LousaFinal = (() => {
       tone(1760, d, 0.13, 'sine', 330, 0, 1);
       noise(d, 0.2, 3600, 500, 0, 1);
     },
-    // a revelação: um sopro que enche em a segundos, a batida no auge e o que sobra se desfaz em b; com peças, elas batem umas nas outras
-    wipe: (a, b, pc) => {
+    // a revelação: um sopro que enche em a segundos, a batida no auge e o que sobra se desfaz em b, com as peças batendo umas nas outras
+    wipe: (a, b) => {
       noise(a + 0.06, 0.55, 700, 6500, 0, 1);
       noise(b + 0.25, 0.5, 6500, 420, a);
       tone(150, 0.55, 0.5, 'sine', 40, a);
       tone(330, 0.4, 0.28, 'triangle', 90, a);
       tone(784, 0.5, 0.1, 'sawtooth', 392, a);
-      if (pc) for (let i = 0; i < 9; i++) tone(300 + ((i * 7) % 5) * 70, 0.06, 0.09, 'triangle', 160, a + 0.03 + i * 0.034);
+      for (let i = 0; i < 9; i++) tone(300 + ((i * 7) % 5) * 70, 0.06, 0.09, 'triangle', 160, a + 0.03 + i * 0.034);
     },
     win: () => {
       S.boom(1.2);
@@ -102,6 +98,15 @@ window.LousaFinal = (() => {
       noise(0.5, 0.12, 2400, 300);
       tone(90, 0.3, 0.16, 'sine', 40);
     },
+    // a tela de destaques sobe: um sopro, e cada medalha pousa no pódio com uma nota
+    page: l => {
+      noise(0.5, 0.22, 500, 2600, 0, 0.3);
+      l.forEach((a, i) => {
+        tone([523, 659, 784][i] || 784, 0.4, 0.1, 'triangle', 0, a);
+        noise(0.12, 0.14, 1500, 400, a);
+      });
+    },
+    back: () => noise(0.4, 0.2, 2400, 500, 0, 0.1),
     ding: () => [1319, 1760, 2637].forEach((f, i) => tone(f, 0.9, 0.07, 'sine', 0, i * 0.06)),
   };
   /* ---------- contas ---------- */
@@ -687,10 +692,8 @@ window.LousaFinal = (() => {
       x.fillRect(0, 0, 128, 128);
     });
   const GOLD = ['#ffb80f', '#d5deea', '#e07f3a'];
-  // a passagem do auge, em segundos antes e depois da troca: estouro = as peças explodem do meio das torres para fora; chicote = a câmera
-  // vira tão depressa que tudo risca; pecas = as peças cruzam de lado
-  const WD = { estouro: [0.2, 0.4], chicote: [0.15, 0.24], pecas: [0.2, 0.26] },
-    NB = 78, // riscos do chicote: 40 largos, que cobrem, e os outros curtos e claros, que correm por cima
+  // a passagem do auge, em segundos antes e depois da troca: as peças explodem do meio das torres para fora
+  const WD = [0.2, 0.4],
     GP = 2.7;
   /* medir e quebrar nomes: nunca no meio da palavra */
   const mcx = document.createElement('canvas').getContext('2d'),
@@ -754,6 +757,8 @@ window.LousaFinal = (() => {
     }
   }
   /* ---------- a final ---------- */
+  const MET = ['linear-gradient(#ffe58a,#e79a12)', 'linear-gradient(#fff,#a9b0bd)', 'linear-gradient(#ffc08a,#b8622a)'],
+    CROWN = '<svg class="pf-dqw" viewBox="0 0 64 44" aria-hidden="true"><path d="M6 40 2 12l15 12L32 3l15 21 15-12-4 28z" fill="#ffc928" stroke="#a86400" stroke-width="3" stroke-linejoin="round"/><path d="M8 34h48" stroke="#fff0b0" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="24" r="4" fill="#ff4f7d"/></svg>';
   const some = (l, max = 3) => (l.length > max ? `${l.slice(0, max - 1).join(', ')} e mais ${l.length - max + 1}` : l.join(', ').replace(/, ([^,]*)$/, ' e $1'));
   const rg = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
   /* ---------- a final ----------
@@ -772,6 +777,7 @@ window.LousaFinal = (() => {
       this.lo = 0;
       this.t0 = o.start + 2900;
       this.tb = 0;
+      this.pg = 0; // celular: a tela de destaques está aberta
     }
     level() {
       const n = navigator;
@@ -806,6 +812,8 @@ window.LousaFinal = (() => {
         h = this.host.clientHeight,
         tv = (this.tv = w / h > 1.15 && (this.o.tv || w >= 700)),
         k = (this.k = tv ? Math.max(this.o.tv ? 0.2 : 0.72, Math.min(w / 1280, h / 720)) : Math.max(this.o.tv ? 0.2 : 1, Math.min(w / 400, h / 700)));
+      // celular em pé: o pódio em 3D fica sozinho e um botão leva aos destaques, noutra tela, em 2D
+      this.sep = !tv && !this.o.tv;
       this.W = Math.round(w / k);
       this.H = Math.round(h / k);
       this.hw = w;
@@ -885,12 +893,11 @@ window.LousaFinal = (() => {
       });
       this.cc = [this.g1, this.g2, '#ffffff', '#ffd24a', ...w.pc.map(p => p[0])];
       this.times();
-      // as peças da passagem: uma grade solta, uma vez e meia a tela no sentido em que cruzam, com as beiradas ralas
+      // as peças da passagem: uma grade solta, um pouco maior que a tela
       {
         const N = q > 1 ? (this.tv ? 84 : 48) : q ? (this.tv ? 44 : 30) : this.tv ? 40 : 28,
           a = this.W / this.H,
-          h = this.rv === 'pecas',
-          X = h ? 1.6 : 1.12,
+          X = 1.12,
           Y = 1.12,
           cl0 = Math.max(2, Math.round(Math.sqrt((N * X * a) / Y))),
           rw = Math.ceil(N / cl0),
@@ -902,16 +909,9 @@ window.LousaFinal = (() => {
             l = Math.floor(i / cl0),
             d = 3.6 + r() * 3.6,
             u = ((c + 0.5 + (l % 2 ? 0.25 : -0.25)) / cl0) * 2 - 1,
-            y = ((l + 0.5) / rw) * 2 - 1,
-            e = h ? Math.max(0, Math.abs(u) - 0.6) : 0;
-          return { x: X * u + ((r() - 0.5) * z * 0.5) / a + (h ? Math.sign(u) * e * r() * 1.2 : 0), y: Y * y + (r() - 0.5) * z * 0.5 , d, k: 1.12 - ((d - 3.6) / 3.6) * 0.12, s: z * (1.25 + r() * 0.35) * (1 - e * 0.5), v: Math.floor(r() * V), a: (r() - 0.5) * 1.5 + 0.5, b: (r() - 0.5) * 1.6, c: (r() - 0.5) * 1.4, e: (r() - 0.5) * 3, f: (r() - 0.5) * 4 };
+            y = ((l + 0.5) / rw) * 2 - 1;
+          return { x: X * u + ((r() - 0.5) * z * 0.5) / a, y: Y * y + (r() - 0.5) * z * 0.5, d, k: 1.12 - ((d - 3.6) / 3.6) * 0.12, s: z * (1.25 + r() * 0.35), v: Math.floor(r() * V), a: (r() - 0.5) * 1.5 + 0.5, b: (r() - 0.5) * 1.6, c: (r() - 0.5) * 1.4, e: (r() - 0.5) * 3, f: (r() - 0.5) * 4 };
         }).sort((a, b) => b.d - a.d);
-        const cc = [w.sky[0], w.sky[0], w.sky[1], w.sky[1], mx(w.sky[1], w.sky[2], 0.4), this.wc];
-        this.wbs = Array.from({ length: NB }, (_, i) =>
-          i < 40
-            ? { x: 0, y: ((i + 0.5) / 40) * 2 - 1, h: 0.05 * (1.4 + r() * 1.4), k: 3.5 + r() * 1.6, l: 5, c: cc[Math.floor(r() * 6)] }
-            : { x: (r() - 0.5) * 3.4, y: r() * 2 - 1, h: 0.008 + r() * r() * 0.05, k: 7 + r() * 5, l: 0.9 + r() * 1.6, c: ['#ffffff', w.sky[2], mx(w.sky[2], '#ffffff', 0.5)][i % 3] },
-        );
       }
       this.lbs = D.rows.map(r => new Label(r.nm, r.c, r.rk === 1 ? 560 : q > 1 ? 380 : 260, !q));
       if (!q) this.rays = this.el('pf-rays');
@@ -927,7 +927,7 @@ window.LousaFinal = (() => {
       return this;
     }
     tap(e) {
-      if (this.o.tv || e.target.closest('button,.pf-pn,.pf-cl')) return;
+      if (this.o.tv || e.target.closest('button,.pf-dq,.pf-cl')) return;
       if (this.t < this.T.Tc - 0.2) {
         this.skT = this.t + 3;
         return;
@@ -995,7 +995,6 @@ window.LousaFinal = (() => {
         // a corrida (Tb a Tx) só ganha força: no auge (Tx) vem a revelação, sem pausa antes, e a coroação (Tc).
         // A câmera roda em volta das duas e tudo acelera até o último instante. No auge (Tx) uma passagem curta cobre a tela (wipe): a cena
         // troca escondida atrás dela, e quem venceu já está ali, no alto, despencando
-        rv = (this.rv = WD[this.o.rv] ? this.o.rv : 'estouro'),
         Tx = Tb + 4.6,
         Tc = Tx;
       // da coroação até quem venceu tocar o pódio, e até a câmera abrir e os outros subirem
@@ -1004,7 +1003,7 @@ window.LousaFinal = (() => {
       // quando os pontos, parados desde a largada, mudam
       const Tv = Tc + this.LD;
       this.gs = gs;
-      this.T = { T0, Td, Ts, Tb, Tx, Tc, Tv, tie, fin, nd, hd: h, END: Tc + 8.6, Tp: Tc + 4.9, T1: 1.95 };
+      this.T = { T0, Td, Ts, Tb, Tx, Tc, Tv, tie, fin, nd, hd: h, END: Tc + 8.6, Tp: Tc + (this.sep ? 4.2 : 4.9), T1: 1.95 };
       this.gr = R.map((_, i) => gs.find(g => g.ix.includes(i)));
       // a corrida inteira sai de duas contas, somadas aqui de 5 em 5 ms: quanto as torres subiram e em que ponto da troca de liderança
       // estão. Torres, câmera, inclinação, riscos e sons leem as mesmas duas, então nada anda fora do ritmo dos outros
@@ -1087,14 +1086,14 @@ window.LousaFinal = (() => {
         ...this.run.flatMap((q, i, a) => (i && i * 0.005 < Tx - Tb - 0.2 && Math.floor(q[1] / Math.PI) > Math.floor(a[i - 1][1] / Math.PI) ? [[Tb + i * 0.005, () => S.zip(i * 0.004)]] : [])),
         // o coração dispara junto
         ...[1, 1.75, 2.4, 2.95, 3.4, 3.8, 4.15].map(q => [Tb + q, S.beat]),
-        [Tx - WD[rv][0], () => S.wipe(...WD[rv], rv !== 'chicote')],
+        [Tx - WD[0], () => S.wipe(...WD)],
         [Tx + 0.2, () => S.fall(this.LD - 0.2)],
         [Tc + this.LD, S.win],
         [Tc + this.LD + 0.63, S.ding],
       );
       if (this.q) for (let i = 0; i < 4; i++) e.push([Tc + this.LD + 1.1 + i * 0.8, S.pop]);
       this.hx = D.aw;
-      this.hx.forEach((a, i) => {
+      if (!this.sep) this.hx.forEach((a, i) => {
         const at = this.T.Tp + 0.45 + i * (tv ? 0.9 : 0.45);
         e.push([at, () => tone(880 * 1.12 ** i, 0.5, 0.06, 'sine')]);
         (a.ix.length ? a.ix : R.map((_, j) => j)).forEach((j, q) => this.hop.push([at + 0.1 + q * 0.06, j]));
@@ -1115,23 +1114,16 @@ window.LousaFinal = (() => {
     // a passagem que limpa a tela, de -1 (começa) a 1 (acabou); em 0, no auge, ela cobre tudo
     wipe(t) {
       const q = t - this.T.Tx,
-        v = q / WD[this.rv][+(q >= 0)];
+        v = q / WD[+(q >= 0)];
       return v > -1 && v < 1 ? { v } : null;
     }
     // uma peça da passagem: lugar na tela (-1 a 1 nos dois eixos), giro e tamanho
     wpc(q, { v }) {
-      if (this.rv === 'estouro') {
-        // nasce miúda no meio das torres, cresce até bater na lente e sai para fora, abrindo a tela a partir do centro
-        const g = v < 0 ? Math.exp(2.4 * v) : 1,
-          o = Math.max(0, v) * 3.1 * q.k,
-          a = Math.atan2(q.y, q.x + 0.001);
-        return [q.x * g + Math.cos(a) * o, q.y * g + Math.sin(a) * o, q.a + v * q.e, q.b + v * q.f, q.c + v * q.e * 0.6, v < 0 ? g : 1 + 0.5 * v];
-      }
-      return [q.x - Math.sign(this.gz) * v * 2.6 * q.k, q.y - 0.12 * Math.sin(q.a) * v, q.a + v * q.e, q.b + v * q.f, q.c + v * q.e * 0.6, 1];
-    }
-    // um risco do chicote: onde está o meio dele, em meias larguras da tela (as pontas são finas)
-    wbx(b, { v }) {
-      return b.x - Math.sign(this.gz) * v * b.k * 1.05;
+      // nasce miúda no meio das torres, cresce até bater na lente e sai para fora, abrindo a tela a partir do centro
+      const g = v < 0 ? Math.exp(2.4 * v) : 1,
+        o = Math.max(0, v) * 3.1 * q.k,
+        a = Math.atan2(q.y, q.x + 0.001);
+      return [q.x * g + Math.cos(a) * o, q.y * g + Math.sin(a) * o, q.a + v * q.e, q.b + v * q.f, q.c + v * q.e * 0.6, v < 0 ? g : 1 + 0.5 * v];
     }
     // velocidade da corrida (0 a 1): arranca e ganha força até o último instante, cada vez mais (curva que se acalma no fim tira a tensão)
     vel(t) {
@@ -1215,7 +1207,7 @@ window.LousaFinal = (() => {
         fin = t >= T.Tc,
         u = t - T.Tc,
         F = this.F(t),
-        pn = (this.pn = tv ? 0 : sg(t, T.Tp, 0.9, E.io)),
+        pn = (this.pn = tv || this.sep ? 0 : sg(t, T.Tp, 0.9, E.io)),
         L = [],
         s = { fin, u, F, pn, P: L, shake: 0 };
       const hit = (a, k) => {
@@ -1392,15 +1384,7 @@ window.LousaFinal = (() => {
           ly = L[0].ty * (1 - q) * +(u < this.LD) + lp(h + 0.12 + 0.5, tv ? 2.75 : lp(this.H < 600 ? 2.7 : 2.55, 2.35, pn), q),
           lx = this.wx[1] * (1 - q);
         s.az = az;
-        c = { lx, ly, lz: 0, x: lx + Math.sin(th) * ds, y: ly + Math.sin(ee) * ds + 0.2 * q, z: Math.cos(th) * ds, fov: 42, off: pn * this.H * 0.19, roll: this.q ? -Math.sign(this.gz) * 0.42 * (1 - sg(u, 0, this.LD, E.o)) : 0 };
-        // no chicote quem venceu chega de lado e a câmera freia em cima
-        if (this.rv === 'chicote') {
-          const o = Math.sign(this.gz) * 0.45 * Math.exp(-u * 9) * Math.cos(u * 11);
-          c.x += Math.cos(az) * o;
-          c.lx += Math.cos(az) * o;
-          c.z -= Math.sin(az) * o;
-          c.lz -= Math.sin(az) * o;
-        }
+        c = { lx, ly, lz: 0, x: lx + Math.sin(th) * ds, y: ly + Math.sin(ee) * ds + 0.2 * q, z: Math.cos(th) * ds, fov: 42, off: this.sep ? 34 * sg(t, T.Tp - 0.2, 0.9, E.io) : pn * this.H * 0.19, roll: this.q ? -Math.sign(this.gz) * 0.42 * (1 - sg(u, 0, this.LD, E.o)) : 0 };
       }
       c.x += Math.sin(t * 71) * s.shake;
       c.y += Math.sin(t * 83 + 1) * s.shake;
@@ -1895,33 +1879,21 @@ window.LousaFinal = (() => {
           g.setAttribute('aCell', new TR.InstancedBufferAttribute(new Float32Array(W.flatMap(q => [q.v % AX, Math.ceil(w.pc.length / AX) - 1 - Math.floor(q.v / AX)])), 2));
           this.wly = [I(g, this.lay[0][0].material, W)];
         }
-        // atrás das peças, um véu: nenhuma fresta mostra a troca. No estouro ele é a luz da explosão, que abre a partir do centro
+        // atrás das peças, um véu: nenhuma fresta mostra a troca. É a luz da explosão, que abre a partir do centro
         this.wvl = new TR.Mesh(
           new TR.PlaneGeometry(2, 2),
           new TR.ShaderMaterial({
             transparent: true,
             depthWrite: false,
-            uniforms: { c: { value: new TR.Color(this.wc) }, h: { value: new TR.Color(w.sky[2]) }, e: { value: new TR.Color(w.sky[1]) }, v: { value: 0 }, k: { value: { estouro: 0, chicote: 1, pecas: 2 }[this.rv] }, d: { value: -Math.sign(this.gz) }, a: { value: this.W / this.H } },
+            uniforms: { c: { value: new TR.Color(this.wc) }, h: { value: new TR.Color(w.sky[2]) }, e: { value: new TR.Color(w.sky[1]) }, v: { value: 0 }, a: { value: this.W / this.H } },
             vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=vec4(p,.999,1.);}',
             fragmentShader:
-              'varying vec2 p;uniform vec3 c,h,e;uniform float v,k,d,a;void main(){float o;vec3 z=c;if(k<.5){float r=length(p*vec2(a,1.))/length(vec2(a,1.));o=v<0.?1.-smoothstep(0.,.35,r-(v+1.)*(v+1.)*1.36+.35):smoothstep(v*1.4-.3,v*1.4,r);z=mix(mix(vec3(1.,.95,.8),h,smoothstep(0.,.45,r)),e,smoothstep(.35,1.,r));}else if(k<1.5)o=1.-smoothstep(.1,.6,abs(v));else o=1.-smoothstep(1.08,1.5,abs(p.x-d*v*2.6));gl_FragColor=vec4(z,o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+              'varying vec2 p;uniform vec3 c,h,e;uniform float v,a;void main(){float r=length(p*vec2(a,1.))/length(vec2(a,1.)),o=v<0.?1.-smoothstep(0.,.35,r-(v+1.)*(v+1.)*1.36+.35):smoothstep(v*1.4-.3,v*1.4,r);vec3 z=mix(mix(vec3(1.,.95,.8),h,smoothstep(0.,.45,r)),e,smoothstep(.35,1.,r));gl_FragColor=vec4(z,o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
           }),
         );
         this.wvl.frustumCulled = false;
         this.wvl.renderOrder = -1;
         z.add(this.wvl);
-        if (this.rv === 'chicote') {
-          const x = cv0(128, 1, x => {
-            const g = x.createLinearGradient(0, 0, 128, 0);
-            [0, 0.2, 0.8, 1].forEach((a, i) => g.addColorStop(a, `rgba(255,255,255,${i % 3 ? 1 : 0})`));
-            x.fillStyle = g;
-            x.fillRect(0, 0, 128, 1);
-          });
-          this.wbm = new TR.InstancedMesh(new TR.PlaneGeometry(1, 1), new TR.MeshBasicMaterial({ map: tex(x), transparent: true, depthWrite: false, depthTest: false }), NB);
-          this.wbm.frustumCulled = false;
-          this.wbs.forEach((b, i) => this.wbm.setColorAt(i, new TR.Color(b.c)));
-          z.add(this.wbm);
-        } else this.wbm = null;
       }
       this.M = new TR.Matrix4();
       this.Q = new TR.Quaternion();
@@ -2123,19 +2095,12 @@ window.LousaFinal = (() => {
       if (s.wp) {
         const h = Math.tan((21 * Math.PI) / 180),
           a = this.W / this.H;
-        if (this.wbm) {
-          this.wbs.forEach((b, i) => this.wbm.setMatrixAt(i, mk(this.wbx(b, s.wp) * h * a * 5, b.y * h * 5, -5, 0, 0, 0, [b.l * h * a * 5, b.h * h * 5, 1])));
-          this.wbm.instanceMatrix.needsUpdate = true;
-        }
         this.wly.forEach(l => {
-          l.visible = !this.wbm;
-          if (!this.wbm) {
-            l.userData.l.forEach((q, i) => {
-              const [x, y, rx, ry, rz, k] = this.wpc(q, s.wp);
-              l.setMatrixAt(i, mk(x * h * a * q.d, y * h * q.d, -q.d, rx, ry, rz, q.s * h * q.d * k));
-            });
-            l.instanceMatrix.needsUpdate = true;
-          }
+          l.userData.l.forEach((q, i) => {
+            const [x, y, rx, ry, rz, k] = this.wpc(q, s.wp);
+            l.setMatrixAt(i, mk(x * h * a * q.d, y * h * q.d, -q.d, rx, ry, rz, q.s * h * q.d * k));
+          });
+          l.instanceMatrix.needsUpdate = true;
         });
         this.wvl.material.uniforms.v.value = s.wp.v;
         this.R.autoClear = false;
@@ -2291,38 +2256,22 @@ window.LousaFinal = (() => {
           { v } = s.wp,
           cor = (c, a) => c.replace('rgb', 'rgba').replace(')', `,${a})`),
           D = Math.hypot(W, H),
-          dr = -Math.sign(this.gz);
-        let g;
-        if (this.rv === 'estouro') {
-          const R = v < 0 ? (v + 1) ** 2 * 1.36 : 0;
+          R = v < 0 ? (v + 1) ** 2 * 1.36 : 0,
           g = x.createRadialGradient(W, H, v < 0 ? Math.max(0, R - 0.35) * D : Math.max(0, v * 1.4 - 0.3) * D, W, H, Math.max(0.01, v < 0 ? R : Math.max(0.3, v * 1.4)) * D);
-          g.addColorStop(0, v < 0 ? cor(this.wc, 1) : cor(this.wc, sg(-v * 1.4, -0.3, 0.3)));
-          g.addColorStop(1, cor(this.wc, +(v >= 0)));
-        } else if (this.rv === 'chicote') g = cor(this.wc, 1 - sg(Math.abs(v), 0.1, 0.5));
-        else {
-          const X = W + dr * v * 2.6 * W;
-          g = x.createLinearGradient(X - 1.5 * W, 0, X + 1.5 * W, 0);
-          [0, 0.14, 0.86, 1].forEach((a, i) => g.addColorStop(a, cor(this.wc, i % 3 ? 1 : 0)));
-        }
+        g.addColorStop(0, v < 0 ? cor(this.wc, 1) : cor(this.wc, sg(-v * 1.4, -0.3, 0.3)));
+        g.addColorStop(1, cor(this.wc, +(v >= 0)));
         x.fillStyle = g;
         x.fillRect(0, 0, this.W, this.H);
-        if (this.rv === 'chicote')
-          this.wbs.forEach(b => {
-            const X = W + this.wbx(b, s.wp) * W;
-            x.fillStyle = b.c;
-            x.fillRect(X - b.l * 0.4 * W, H - (b.y + b.h / 2) * H, b.l * 0.8 * W, b.h * H);
-          });
-        else
-          for (const q of this.wps) {
-            const [a, b, , , c, k] = this.wpc(q, s.wp),
-              m = this.s2[q.v],
-              d = q.s * H * k;
-            x.save();
-            x.translate(W + a * W, H - b * H);
-            x.rotate(c);
-            x.drawImage(m, -d / 2, (-d / 2) * (m.height / m.width), d, (d * m.height) / m.width);
-            x.restore();
-          }
+        for (const q of this.wps) {
+          const [a, b, , , c, k] = this.wpc(q, s.wp),
+            m = this.s2[q.v],
+            d = q.s * H * k;
+          x.save();
+          x.translate(W + a * W, H - b * H);
+          x.rotate(c);
+          x.drawImage(m, -d / 2, (-d / 2) * (m.height / m.width), d, (d * m.height) / m.width);
+          x.restore();
+        }
       }
     }
     /* ---------- da tela da última rodada para o show ---------- */
@@ -2454,10 +2403,9 @@ window.LousaFinal = (() => {
             `<div class="pf-hx" style="background:linear-gradient(120deg,${rg(a.c, 0.18)},${rg(a.c, 0)} 65%),var(--panel2);box-shadow:inset 0 0 0 1px ${rg(a.c, 0.45)}"><span class="pf-hxi" style="background:${a.c}">${sv(a.ic, 2)}</span><div class="pf-hxt"><small class="pf-hx1">${esc(a.t)}</small><b class="pf-hx2">${a.who.length ? a.who.map((p, k, l) => `${k && k === l.length - 1 ? 'e ' : ''}<span class="pf-hxw">${esc(p.nm)}${k < l.length - 2 ? ',' : ''}</span>`).join(' ') : 'A mesa toda'}</b><p class="pf-hx3">${esc(a.d)}</p></div>${a.who.length ? `<span class="pf-hxa">${a.who.slice(0, 4).map(av).join('')}</span>` : ''}</div>`,
         )
         .join('');
-      const rw = R.map(
-        x =>
+      const row = x =>
           `<button class="pf-rw ${x.me ? 'me' : ''}" ${o.tv ? 'tabindex="-1"' : `data-pv="${esc(x.pv)}"`}><i class="pf-rwp">${x.rk}º</i>${av(x)}<b class="pf-rwn">${esc(x.nm)}</b><span class="pf-rwv">${x.x || ''}${x.f}</span>${o.tv ? '' : sv('<path d="M9 6l6 6-6 6"/>', 2.4)}</button>`,
-      ).join('');
+        rw = R.map(row).join('');
       const mn = o.tv ? '' : `<button class="icon-btn press" data-pff="min" aria-label="Minimizar">${sv('<path d="M6 9l6 6 6-6"/>', 2)}</button>`,
         note = D.note ? `<p class="pf-d">${D.note}</p>` : '',
         ft = o.tv ? '' : `<div class="pf-f">${D.foot}</div>`;
@@ -2476,31 +2424,150 @@ window.LousaFinal = (() => {
         c.style.zoom = zf;
         c.style.top = (34 + py) / zf + 'px';
         c.style.right = (26 + px) / zf + 'px';
+      } else if (this.sep) {
+        this.go = el('pf-go', `<button class="nbtn pri press pf-gob" data-pff="dq">${hx ? 'Ver destaques' : 'Ver classificação'}</button>${mn}`);
+        this.dqh = { hx, row, mn, note, ft };
+        this.dq = null;
+        if (this.pg) this.page(1);
       } else {
-        const ph = Math.round(h * (h < 600 ? 0.56 : 0.53));
-        const xt = `<div class="pf-x">${o.tv ? '' : D.extra}</div>`;   // sem destaques, vai para baixo da classificação
         this.pnl = el(
           'pf-pn',
-          `<div class="pf-t">${hx ? `<div class="pf-tb" role="tablist"><button class="pf-tbb" data-pft="0" aria-pressed="true">Destaques</button><button class="pf-tbb" data-pft="1" aria-pressed="false">Classificação</button></div>` : '<b class="pf-ht">Classificação</b>'}${mn}</div><div class="pf-b">${hx}${hx ? xt : ''}</div><div class="pf-b" hidden>${o.tv ? '' : '<p class="pf-d">Toque em alguém para ver a partida, rodada a rodada.</p>'}<div class="pf-rws ${o.tv && n > 6 ? 'two' : ''}">${rw}</div>${note}${hx ? '' : xt}</div>${ft}`,
-          `height:${ph}px;padding-bottom:${py}px`,
+          `<div class="pf-t">${hx ? '<div class="pf-tb"><b class="pf-tbb" data-pft="0" aria-pressed="true">Destaques</b><b class="pf-tbb" data-pft="1" aria-pressed="false">Classificação</b></div>' : '<b class="pf-ht">Classificação</b>'}</div><div class="pf-b">${hx}</div><div class="pf-b" hidden><div class="pf-rws ${n > 6 ? 'two' : ''}">${rw}</div>${note}</div>`,
+          `height:${Math.round(h * (h < 600 ? 0.56 : 0.53))}px;padding-bottom:${py}px`,
         );
         this.pb = $$('.pf-b', this.pnl);
         if (!hx) this.tb = 1;
         if (this.tb) this.tab(this.tb, 1);
-        if (o.tv)
-          this.pb.forEach(b => {
-            const was = b.hidden;
-            b.hidden = false;
-            const f = Math.min(1, b.clientHeight / b.scrollHeight);
-            [...b.children].forEach(c => {
-              c.style.zoom = f;
-            });
-            b.hidden = was;
-          }); // na TV em pé ninguém rola: diminui até caber
+        this.pb.forEach(b => {
+          const was = b.hidden;
+          b.hidden = false;
+          const f = Math.min(1, b.clientHeight / b.scrollHeight);
+          [...b.children].forEach(c => {
+            c.style.zoom = f;
+          });
+          b.hidden = was;
+        }); // na TV em pé ninguém rola: diminui até caber
       }
       this.sk = o.tv ? null : el('pf-sk', '<button class="pf-skb press" data-pff="skip">Pular para o pódio</button>');
-      this.hxs = $$('.pf-hx', this.root);
+      this.hxs = this.sep ? [] : $$('.pf-hx', this.root);
       this.fl = el('pf-fl');
+    }
+    /* celular: a tela de destaques, em 2D, cobre a cena inteira. As medalhas do pódio em 3D passam por cima dela e pousam no pódio de lá */
+    page(still) {
+      const { D, o } = this,
+        R = D.rows,
+        H = this.dqh,
+        top = R.slice(0, 3),
+        rest = R.slice(3).map(H.row).join(''),
+        x = `<div class="pf-x">${D.extra}</div>`,
+        ord = [1, 0, 2].filter(i => top[i]),
+        cw = Math.min(this.W - 28, 440) / ord.length - 14;
+      const pod = ord
+        .map(i => {
+          const p = top[i],
+            j = Math.min(p.rk, 3) - 1,
+            fs = Math.min(18, cw / Math.max(...p.nm.split(' ').map(q => mw(q, 'Lilita One', 400))));
+          return `<button class="pf-dqi press ${p.me ? 'me' : ''}" data-i="${i}" data-pv="${esc(p.pv)}" style="--pfdz:${j ? 66 : 88}px;--pfdh:${[118, 90, 72][j]}px;--pfdm:${MET[j]};--pfd1:${mx(p.c, '#ffffff', 0.1)};--pfd2:${mx(p.c, '#12041c', 0.35)};--pfdf:${fs}px"><span class="pf-dqm">${j ? '' : CROWN}${av(p)}</span><span class="pf-dqn">${esc(p.nm)}</span><span class="pf-dqk"><span class="pf-dqx">${p.f}</span><span class="pf-dql">${p.rk}º${p.x || ''}</span></span></button>`;
+        })
+        .join('');
+      const e = (this.dq = this.el(
+        'pf-dq',
+        `<div class="pf-dqb"></div><div class="pf-dqh"><div class="pf-dqt"><b class="pf-dqt1">Fim da partida</b><span class="pf-dqt2">${esc(D.sub || D.nm)}</span></div><button class="icon-btn press" data-pff="pod" aria-label="Voltar ao pódio">${sv('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>', 2)}</button>${H.mn}</div>
+        <div class="pf-dqs"><div class="pf-dqp" style="background:radial-gradient(circle at 50% 34%,${D.c1},${mx(D.c1, '#1a0626', 0.42)})"><div class="pf-dqg" style="--pfcols:${ord.length}">${pod}</div></div>${H.hx ? `<b class="pf-dqa">Destaques</b>${H.hx}${x}` : ''}${rest ? `<b class="pf-dqa">Classificação</b>${rest}` : ''}${H.note}<p class="pf-d">Toque em alguém para ver a partida, rodada a rodada.</p>${H.hx ? '' : x}</div>${H.ft}`,
+      ));
+      const A = (q, k, v) => q && q.animate(k, { fill: 'backwards', ...v }),
+        q1 = s => e.querySelector(s),
+        SP = 'cubic-bezier(.3,1.5,.5,1)',
+        IO = 'cubic-bezier(.65,0,.3,1)',
+        EO = 'cubic-bezier(.2,.8,.2,1)';
+      this.pg = 1;
+      if (still || o.calm) return this.pause();
+      // onde cada medalha está agora na cena; ela sai de lá, e a cena fica parada por baixo até a volta
+      const M = this.S.P.slice(0, 3).map(p => this.S.pr(p.x, p.h + p.ty + 0.5 * p.s, p.z).concat(p.s));
+      this.lift = 1;
+      this.draw(this.t);
+      this.lift = 0;
+      this.pause();
+      const h = this.H,
+        Z = 760,
+        dl = i => [190, 95, 0][i];
+      SND = o.snd;
+      S.page(ord.map(i => (dl(i) + Z) / 1000).sort((a, b) => a - b));
+      A(q1('.pf-dqb'), [{ transform: 'translateY(102%)' }, { transform: 'none' }], { duration: 560, easing: IO });
+      A(q1('.pf-dqh'), [{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 430, easing: EO });
+      A(q1('.pf-dqp'), [{ transform: `translateY(${h}px)` }, { transform: 'none' }], { duration: 620, delay: 60, easing: EO });
+      A(q1('.pf-f'), [{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 420, delay: 120, easing: EO });
+      $$('.pf-dqi', e).forEach(b => {
+        const i = +b.dataset.i,
+          m = b.querySelector('.pf-dqm'),
+          w = m.offsetWidth,
+          d = dl(i),
+          [X, Y, , pz, ps] = M[i],
+          k0 = (pz * ps) / w,
+          c = m.cloneNode(true);
+        let x1 = w / 2,
+          y1 = w / 2;
+        // o lugar final é medido pelo leiaute, sem as animações
+        for (let q = m; q && q !== e; q = q.offsetParent) {
+          x1 += q.offsetLeft;
+          y1 += q.offsetTop;
+        }
+        c.querySelector('.pf-dqw')?.remove();
+        c.classList.add('pf-dqf');
+        ['--pfdz', '--pfdm'].forEach(v => c.style.setProperty(v, b.style.getPropertyValue(v)));
+        e.append(c);
+        m.style.visibility = 'hidden';
+        c.animate(
+          Array.from({ length: 21 }, (_, j) => {
+            const u = j / 20,
+              v = E.s(u),
+              up = Math.sin(Math.PI * u) * (i ? 50 : 84);
+            return { transform: `translate(${lp(X, x1, v) - w / 2}px,${lp(Y, y1, v) - up - w / 2}px) scale(${lp(k0, 1, v)})` };
+          }),
+          { duration: Z, delay: d, fill: 'both' },
+        ).onfinish = () => {
+          m.style.visibility = '';
+          c.remove();
+        };
+        A(m, [{ transform: 'none' }, { transform: 'translateY(5px) scale(1.12,.86)', offset: 0.3 }, { transform: 'translateY(-5px) scale(.95,1.06)', offset: 0.62 }, { transform: 'none' }], { duration: 360, delay: d + Z, fill: 'none', easing: 'ease-out' });
+        A(b.querySelector('.pf-dqk'), [{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 480, delay: d + 330, easing: SP });
+        A(b.querySelector('.pf-dqn'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: d + Z - 60, easing: EO });
+        ['.pf-dqx', '.pf-dql'].forEach(q => A(b.querySelector(q), [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: d + Z + 20, easing: SP }));
+        A(b.querySelector('.pf-dqw'), [{ opacity: 0, transform: 'translateY(-46px) rotate(-18deg)', easing: 'cubic-bezier(.5,0,.9,.6)' }, { opacity: 1, transform: 'rotate(4deg)', offset: 0.6 }, { transform: 'translateY(-7px) rotate(-3deg)', offset: 0.8 }, { opacity: 1, transform: 'none' }], { duration: 560, delay: d + Z + 40 });
+      });
+      [...e.querySelector('.pf-dqs').children].slice(1, 14).forEach((q, i) => A(q, [{ opacity: 0, transform: 'translateY(34px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 560 + i * 75, easing: SP }));
+    }
+    // volta ao pódio: a cena recomeça por baixo e a tela desce
+    podium() {
+      const e = this.dq;
+      if (!e) return;
+      this.pg = 0;
+      this.dq = null;
+      this.play();
+      if (this.o.calm) return e.remove();
+      S.back();
+      e.style.pointerEvents = 'none';
+      e.animate([{ transform: 'none' }, { transform: 'translateY(102%)' }], { duration: 460, easing: 'cubic-bezier(.65,0,.3,1)', fill: 'forwards' }).onfinish = () => e.remove();
+    }
+    // correção com a tela aberta: cada um desliza do lugar de antes para o novo, e o número que mudou pula
+    dqSpots() {
+      return this.dq && new Map($$('[data-pv]', this.dq).map(b => [b.dataset.pv, { r: b.getBoundingClientRect(), v: b.querySelector('.pf-dqx,.pf-rwv').textContent }]));
+    }
+    dqMove(old, top) {
+      const e = this.dq;
+      if (!e || !old) return;
+      e.querySelector('.pf-dqs').scrollTop = top;
+      if (this.o.calm) return;
+      $$('[data-pv]', e).forEach(b => {
+        const a = old.get(b.dataset.pv),
+          r = b.getBoundingClientRect(),
+          v = b.querySelector('.pf-dqx,.pf-rwv');
+        if (!a) return;
+        const x = (a.r.left + a.r.width / 2 - r.left - r.width / 2) / this.k,
+          y = (a.r.bottom - r.bottom) / this.k;
+        if (Math.abs(x) + Math.abs(y) > 2) b.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,1.25,.5,1)' });
+        if (a.v !== v.textContent) v.animate([{ transform: 'none' }, { transform: 'scale(1.45)', offset: 0.35 }, { transform: 'none' }], { duration: 480, delay: 120, easing: 'ease-out' });
+      });
     }
     tab(v, still) {
       v = +v;
@@ -2521,6 +2588,11 @@ window.LousaFinal = (() => {
               { duration: 320, delay: Math.min(k, 8) * 35, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'backwards' },
             );
         });
+    }
+    foot(h) {
+      const e = $('.pf-f', this.root);
+      if (e) e.innerHTML = h;
+      if (this.dqh) this.dqh.ft = `<div class="pf-f">${h}</div>`;
     }
     extra(h) {
       const e = $('.pf-x', this.root);
@@ -2617,11 +2689,15 @@ window.LousaFinal = (() => {
         this.ns.style.transform = `translateY(${(1 - p) * 20 - this.nh * (1 - z) - s.pn * 2}px) scale(${lp(1, 0.88, s.pn)})`;
         op(this.ns, cl(p) * (1 - cl(s.pn * 2)));
       }
-      if (this.pnl) {
+      if (this.sep) {
+        const p = sg(t, T.Tp, 0.5, E.b);
+        this.go.style.transform = `translateY(${(1 - p) * 70}px)`;
+        op(this.go, cl(p * 2));
+      } else if (this.pnl) {
         this.pnl.style.transform = `translateY(${(1 - sg(t, T.Tp, 0.9, E.io)) * 104}%)`;
         this.pnl.style.visibility = fin ? '' : 'hidden';
         // TV em pé: destaques e classificação se revezam, sem ninguém tocar
-        if (this.o.tv && this.hx.length) {
+        if (this.hx.length) {
           const q = t - T.Tp - 2 - this.hx.length * 0.45,
             v = q < 7 ? 0 : 1 - (Math.floor((q - 7) / 9) % 2);
           if (v !== this.tb) this.tab(v);
@@ -2643,6 +2719,10 @@ window.LousaFinal = (() => {
     draw(t) {
       this.t = t;
       const s = (this.S = this.state(t));
+      if (this.lift) {
+        s.P.slice(0, 3).forEach(o => (o.s = 0)); // as medalhas foram para a tela de destaques
+        s.cr = [];
+      }
       this.q ? this.r3(t, s) : this.r2(t, s);
       this.hudT(t, s);
       this.trT(t);
@@ -2671,6 +2751,11 @@ window.LousaFinal = (() => {
       cancelAnimationFrame(this.raf);
       if (this.o.calm) this.t0 = performance.now() - (this.T.END + 60) * 1000;
       SND = this.o.snd;
+      // com a tela de destaques aberta a cena não se vê: fica parada, sem gastar bateria
+      if (this.pg) {
+        this.raf = 0;
+        return this.draw((performance.now() - this.t0) / 1000);
+      }
       // os sons já marcados não tocam de novo quando a cena é refeita no meio
       const now0 = (performance.now() - this.t0) / 1000;
       this.sn = this.sn > now0 && this.sn < now0 + 0.4 ? this.sn : now0 - 0.05;
@@ -2720,9 +2805,12 @@ window.LousaFinal = (() => {
     }
     // os pontos mudaram depois do fim (correção do anfitrião) ou alguém trocou de nome: refaz e segue do mesmo instante
     set(D) {
+      const old = this.dqSpots(),
+        top = old && this.dq.querySelector('.pf-dqs').scrollTop;
       this.D = D;
       if (!this.box) return;
       this.build();
+      this.dqMove(old, top);
       if (this.raf) this.play();
       else this.draw((performance.now() - this.t0) / 1000);
     }
