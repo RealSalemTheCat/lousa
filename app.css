@@ -4894,6 +4894,8 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .ca-pc{position:absolute;left:4%;right:4%;bottom:0;height:21.5%;display:grid;place-items:center;text-align:center;font-family:var(--im-tt);font-weight:800;line-height:1.08;color:#17241c}
 .ca-pn{position:absolute;left:6%;right:6%;bottom:24%;text-align:center;font-family:var(--uif);font-weight:800;line-height:1.1;color:#17130c;white-space:nowrap}
 .ca-p1{padding:0 6px;font:800 14px/24px var(--uif)}
+.ca-p2,.ca-p0{display:block;border-radius:12px;color:#fff;background:var(--ca-pb)}
+.ca-p2{--ca-pb:#e8322a}.ca-p0{--ca-pb:#4a2a2a}
 .im.ca .im-bs{white-space:nowrap}
 /* preparação */
 .ca-g2.ca-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
