@@ -15193,7 +15193,7 @@ class ImStage {
   seats(ids, o = {}){
     const A = this.A, T = this.tv, n = ids.length, h = Math.ceil(n / 2), a = ids.slice(0, h), b = ids.slice(h);
     if (this.wide){ const w = A.w * (this.hb ? .24 : T ? .32 : .27), q = {...o, k: h, all: ids}; this.grid(a, {x: A.x, y: A.y, w, h: A.h}, T ? 84 : 46, T, q); this.grid(b, {x: A.x + A.w - w, y: A.y, w, h: A.h}, T ? 84 : 46, T, q); this.fr = {x: A.x + w, y: A.y, w: A.w - w * 2, h: A.h}; }
-    else { const bh = Math.min(A.h * .23, T ? 240 : h > 5 ? 122 : h > 4 ? 70 : 74), z = T ? 84 : 54; this.grid(a, {x: A.x, y: A.y, w: A.w, h: bh}, z, T, o); this.grid(b, {x: A.x, y: A.y + A.h - bh, w: A.w, h: bh}, z, T, o); this.fr = {x: A.x, y: A.y + bh, w: A.w, h: A.h - bh * 2}; }
+    else { const bh = Math.min(A.h * .23, T ? 240 : h > 5 ? 122 : h > 4 ? 70 : 74), z = T ? 84 : 54, q = T ? {...o, k: h, all: ids} : o; this.grid(a, {x: A.x, y: A.y, w: A.w, h: bh}, z, T, q); this.grid(b, {x: A.x, y: A.y + A.h - bh, w: A.w, h: bh}, z, T, q); this.fr = {x: A.x, y: A.y + bh, w: A.w, h: A.h - bh * 2}; }
     const f = this.fr; this.C = [f.x + f.w / 2, f.y + f.h / 2];
   }
   /* com dicas escritas, a cena divide a tela com o histórico: no Telão ele fica ao lado (embaixo, com a tela em pé); no celular é a aba no rodapé */
@@ -15390,7 +15390,7 @@ const IM_PH = {
   },
   /* todos escrevem ao mesmo tempo, em segredo */
   async write(s, t){
-    s.cls(null, 'on-m', 1); s.room.mood('talk'); s.wk = ''; s.card(imIn() ? 2 : 0); const L = s.ids(), T = G.cfg.ctime > 0; s.fly1 = ''; s.seats(L, {st:14}); s.title('Dicas', imClueSub(s)); const f = s.fr, cz = s.tv ? 84 : s.land ? 30 : 40, y = s.C[1] - (s.tv ? 60 : 46) + (T ? cz * .7 : 0); if (T) s.clk(s.C[0], y - cz * .75 - 8, cz);
+    s.cls(null, 'on-m', 1); s.room.mood('talk'); s.wk = ''; s.card(imIn() ? 2 : 0); const L = s.ids(), T = G.cfg.ctime > 0; s.fly1 = ''; s.seats(L, {st:14}); s.title('Dicas', imClueSub(s)); const f = s.fr, tv = s.tv && T, cz = tv ? Math.min(84, (f.h - 128) / 1.4) : s.land ? 30 : 40, y = tv ? f.y + (f.h - cz * 1.4 - 104) / 2 + cz * 1.4 + 14 : s.C[1] - (s.tv ? 60 : 46) + (T ? cz * .7 : 0); if (T) s.clk(s.C[0], y - (tv ? cz * .7 + 14 : cz * .75 + 8), cz);   // na TV, relógio e texto centrados no vão entre as fileiras
     s.put(`<div class="im-tx im-mid" style="left:${f.x + 8}px;right:auto;width:${f.w - 16}px;top:${y}px"><span class="im-wt">Escrevam a dica</span><small class="im-sm im-cnt"></small><span class="im-my"></span></div>`); s.look(...s.C); s.snd('vez', 0); s.rd = s.key; s.live();
   },
   /* todas aparecem juntas: cada pessoa vai para a sua linha e as dicas viram uma atrás da outra */

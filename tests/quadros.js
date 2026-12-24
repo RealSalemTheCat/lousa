@@ -13,7 +13,7 @@ const fs = require('fs'), path = require('path'), cp = require('child_process'),
 const { chromium } = require('playwright');
 const { ROOT, OUT } = require('./lib');
 const { MODOS, ROTEIRO, abrir } = require('./telas');
-const DIR = path.join(OUT, 'quadros'), RUN = path.join(DIR, 'run-' + process.pid), DIF = path.join(RUN, 'dif'), APP = ['index.html', 'app.css', 'app.js', 'palavras.js', 'vendor'];
+const DIR = path.join(OUT, 'quadros'), RUN = path.join(DIR, 'run-' + process.pid), DIF = path.join(RUN, 'dif'), APP = ['index.html', 'app.css', 'app.js', 'palavras.js', 'perguntas.js', 'vendor'];
 const COMB = { '360d': { w: 360, h: 740, scheme: 'dark' }, '360l': { w: 360, h: 740, scheme: 'light' },
   '412d': { w: 412, h: 839, scheme: 'dark', tv: { w: 1845, h: 955 } }, '412l': { w: 412, h: 839, scheme: 'light', tv: { w: 800, h: 1280 } } };
 const LIM = 16, MIN = 8;   // um ponto conta como diferente a partir de 16 (de 255); menos de 8 pontos é ruído de suavização

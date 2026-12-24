@@ -102,3 +102,5 @@ v205 cel:base-folha-modos*   sétima capa na estante: É a Sua Cara
 v205 cel:base-sala-modos*    sétima capa na estante: É a Sua Cara
 v205 tv:base-*               sétima capa na tela do código e na sala de espera
 v205 tv:impostor-im*          TV em pé: as duas fileiras da plateia seguem a mesma regra de nomes (1 px)
+v207 tv:*impostor-*             dica escrita: ajuste “Como dar a dica”, histórico das dicas e quadro único na decisão e na votação
+v207 *impostor-regras*         linha “Como dar a dica” na preparação
