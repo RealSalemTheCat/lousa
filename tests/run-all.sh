@@ -28,6 +28,7 @@ run ss-saco.js
 CEL=360x640 run ss-saco.js
 run ss-guardadas.js
 CEL=360x640 run ss-guardadas.js
+run ss-repetida.js
 run ss-mesa.js
 run ss-banco.js
 CEL=320x568 run ss-banco.js
