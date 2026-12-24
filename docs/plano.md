@@ -283,7 +283,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
 16. **Feito (v193), falta conferir no aparelho.** Senhas que voltavam de um dia para o outro com "Evitar as que já saíram" ligada (relato do dono, 24/12/2026):
     os celulares dos convidados também anotam, para valer quando o anfitrião muda, e com poucas novas voltam primeiro as mais antigas (antes voltava tudo).
     Continua contando só a acertada, pulada ou anulada (escolha do dono). `tests/ss-repetida.js` confere.
-17. **Feito, espera o ok do dono para publicar.** Dificuldade e frequência das senhas (relato dos colegas do dono, 24/12/2026; desenho aprovado em `mockups/senhas-proporcao.html`):
+17. **Feito (v197), falta conferir no aparelho.** Dificuldade e frequência das senhas (relato dos colegas do dono, 24/12/2026; desenho aprovado em `mockups/senhas-proporcao.html`):
     dificuldade revista senha a senha (1.235 de normal para difícil, 759 de fácil para normal); faixas de arrastar com a porcentagem de cada dificuldade e de cada tipo,
     com “Igualar” e “Padrão”; categorias que saem mais ou menos; exemplos sorteados na hora. Expressões caem para 5% de fábrica. Vale também para o Impostor,
     que ganhou dicionário, tipos, repetição, banidas e saco preto. As pílulas semitransparentes saíram das duas telas de preparação. `tests/proporcao.js` confere.
@@ -421,7 +421,7 @@ Pedido do dono (dez/2026): todos recebem a mesma palavra, menos o impostor, que 
    Falta: o dono conferir no celular e na TV de verdade.
 4. **Feito.** Partida real (dez/2026, v192): quem saía e voltava ficava sem carta até a próxima rodada, e a vez parava em quem já tinha saído. Quem volta entra na rodada na hora.
 5. **Feito.** Nova volta de dicas (v192): a mesa faz uma roda que dá uma volta e o número vira no meio, no celular e no Telão.
-6. **Feito, espera o ok do dono para publicar.** As mesmas escolhas de palavra do Super Senha, com saco preto (seção 8, item 17).
+6. **Feito (v197), falta conferir no aparelho.** As mesmas escolhas de palavra do Super Senha, com saco preto (seção 8, item 17).
 7. Depois: dica escrita, dica desenhada, eliminação, rodada surpresa e palavra vizinha (precisa de uma lista de pares feita à mão).
 
 ## 16. Textos e descrições das opções (publicado na v190; falta o dono conferir no celular)

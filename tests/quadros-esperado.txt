@@ -84,8 +84,8 @@ v190 cel:con-placar            botão “Próxima rodada”
 v190 cel:rabisco-placar        botão “Ver resultado”
 v190 cel:*-sala-placar         “1 pt” e “fim da partida”
 v190 cel:senha-saco*           botão “Adicionar”, como nas outras listas
-v195 cel:senha-*               faixas de proporção, peças com relevo no lugar das pílulas, e outras senhas sorteadas
-v195 tv:senha-*                outras senhas sorteadas (dificuldade revista e proporção nova)
-v195 cel:impostor-regras*      faixas de proporção, dicionário, tipos, saco preto, repetição e banidas
-v195 cel:impostor-categorias*  tela nova
-v195 impostor-saco*            tela nova: saco preto no Impostor
+v197 cel:senha-*               faixas de proporção, peças com relevo no lugar das pílulas, e outras senhas sorteadas
+v197 tv:senha-*                outras senhas sorteadas (dificuldade revista e proporção nova)
+v197 cel:impostor-regras*      faixas de proporção, dicionário, tipos, saco preto, repetição e banidas
+v197 cel:impostor-categorias*  tela nova
+v197 impostor-saco*            tela nova: saco preto no Impostor
