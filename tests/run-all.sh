@@ -87,6 +87,9 @@ JOGO=impostor run como-joga.js normal,nota,fixa
 JOGO=impostor CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,escrita
 JOGO=senha run como-joga.js normal,tv,rajada
 JOGO=senha CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,solo,tv,inclina
+LIM=900 run janelas.js
+CEL=320x568 SCH=light LIM=900 run janelas.js
+CEL=1280x800 PANES=center LIM=900 run janelas.js
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js

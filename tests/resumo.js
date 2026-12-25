@@ -26,7 +26,7 @@ async function swap(H, nome){
 }
 // quanto da saída já andou, a cada quadro (0 = parada, 1 = fora)
 const exit = H => H.evaluate(() => new Promise(ok => { const s = document.querySelector('#sheet'), b = document.body, L = [], t = performance.now();
-  const f = () => { const an = s.getAnimations().find(a => a.effect.getKeyframes().some(k => k.translate && k.translate !== '0px')); L.push(!b.classList.contains('settings') ? 1 : an ? +(an.effect.getComputedTiming().progress || 0).toFixed(2) : 0); performance.now() - t < 340 ? requestAnimationFrame(f) : ok(L); }; f(); }));
+  const f = () => { const an = s.getAnimations().find(a => a.effect.getKeyframes().some(k => k.translate && k.translate !== '0px')); L.push(!an && !b.classList.contains('settings') ? 1 : an ? +(an.effect.getComputedTiming().progress || 0).toFixed(2) : 0); performance.now() - t < 340 ? requestAnimationFrame(f) : ok(L); }; f(); }));
 // abre o resumo do último da lista (com a tela rolada) e fecha
 async function game(H, nome, how, shot){
   if (process.env.PANES && (how === 'arrastar' || how === 'fundo')) how = 'pronto';
