@@ -34,6 +34,7 @@ run ss-guardadas.js
 CEL=360x640 run ss-guardadas.js
 run ss-repetida.js
 run ss-mesa.js
+run ss-fases.js
 run ss-banco.js
 run proporcao.js
 SCH=light CEL=412x839 run proporcao.js faixas

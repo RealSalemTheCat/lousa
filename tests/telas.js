@@ -222,6 +222,7 @@ const ROTEIRO = {
       if (!testa){ await vira(1); await take(`senha-${k}-deitado`, { only: 'cel' }); } await vira(0); }
     await lab('ssvez', 3500); await long('senha-vez'); await ev(`(act({t:'ssContest', i:1}), 1)`); await step(900); await take('senha-contesta');
     await lab('ssscore', 4000); await long('senha-placar'); await lab('ssend', 4500); await take('senha-fim-1'); await step(7000); await long('senha-fim-2');
+    for (const k of ['ssf3a', 'ssf3b', 'ssf3s']){ await lab(k, 5500); await take(`senha-${k}`); }
   },
   async impostor(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet(); const toca = k => ev(`(modeEl.querySelector('[data-im="${k}"]').click(), 1)`);
