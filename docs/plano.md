@@ -511,7 +511,7 @@ Ideia do dono (dez/2026): quem é novo patina na primeira rodada. Opcional, na p
 3. **Feito, à espera do ok do dono.** A passagem para a partida aparece também quando se começa sem a explicação (celular e Telão).
 4. **Feito, à espera do ok do dono.** As pessoas da explicação têm sempre os mesmos nomes de exemplo, nunca os da sala, para ninguém confundir com a partida.
 5. **Feito, à espera do ok do dono.** Segue o Fluxo: seis passos que seguem as regras (fim da rodada, jeito de revelar, resposta única, empate, cardume) e passagem do cardume na onda.
-6. Depois da festa de 26/12: Adedonha, Junta 5 e Rabisco Sem Fio (e o Três Fases, quando estiver na main).
+6. Depois da festa de 26/12: Adedonha, Junta 5 e Rabisco Sem Fio.
 
 ## 21. Quem entra na sala ou se perde na lousa chega ao jogo (v210; falta o dono conferir no celular)
 

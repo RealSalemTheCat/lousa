@@ -2652,7 +2652,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 219')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 220')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -6485,7 +6485,7 @@ function renderMode1(){
   const ph = G ? G.mode + G.phase + G.round + (G.gid || '') : ''; if (ph !== MV.ph){ MV.ph = ph; modeMin = false;
     // no celular o jogo cobre Tema, Ajustes e Jogador: a janela fecha junto, em vez de ficar aberta e escondida atrás dele
     if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && win !== 'tp' && win !== 'pr' && win !== 'gv' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
-  if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.gid + G.round){ MV.flashed = G.gid + G.round; if (!presenting) cjThen(() => roundFlash(G.round)); }
+  if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.gid + G.round){ MV.flashed = G.gid + G.round; if (!presenting) cjThen(() => { if (G && G.mode === 'fluxo' && G.phase === 'write') roundFlash(G.round); else document.body.classList.remove('flx-rf'); }); }
   if (win === 'pd' && !pdOn()){ closeSheet(); return; }
   if (win === 'pr'){ if (!prWin()){ closeSheet(); return; } syncSheet(); }
   if (!G || G.phase !== 'setup'){ mixCatClose(); ssLkClose(); }   // a preparação acabou com a janela dela aberta
