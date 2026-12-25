@@ -126,3 +126,5 @@ v218 tv:senha-ssf3*           telas novas do Três Fases (não existiam antes)
 v220 cel:fluxo-regras*        botão "Mostrar como joga" na preparação
 v220 fluxo-rodada             a passagem da preparação para a partida (a onda) está na tela nessa hora
 v220 cel:fluxo-escrita        meio ponto no texto do aviso (ele agora nasce por baixo da passagem)
+v222 cel:senha-ssf3b          texto da regra da 2ª fase (um pulo por vez e um palpite por senha)
+v222 tv:senha-ssf3b           texto da regra da 2ª fase (um pulo por vez e um palpite por senha)
