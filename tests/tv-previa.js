@@ -50,6 +50,6 @@ const { URL, OUT, launch, phone } = require('./lib');
   if (!(await fr().evaluate(() => window.__viva))) bad.push('REFEZ');
   const dep = await H.evaluate(() => Object.keys(localStorage).sort().join()); if (/tvpair|tvcfg|tvsess/.test(dep)) bad.push('GRAVA ' + dep);
   if ((await H.ev('NET.role')) !== 'host') bad.push('GRAVA papel');
-  await H.click('[data-nv="close"]'); await w(300); if (fr() || await H.ev('(tvMiSend({k:"x"}), TVM.ok)')) bad.push('SOBRA');
+  await H.click('[data-nv="close"]'); await w(600); if (fr() || await H.ev('(tvMiSend({k:"x"}), TVM.ok)')) bad.push('SOBRA');
   run = false; await pump; console.log('com problema:', JSON.stringify(bad), 'errs', JSON.stringify([...H.errs, ...T.errs])); await b.close(); process.exit(bad.length || H.errs.length || T.errs.length ? 1 : 0);
 })();

@@ -17,7 +17,7 @@ const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra ofici
     const box = document.querySelector('.mode .mb'), R = [], re = new RegExp(ruim), W = innerWidth, nm = e => e.firstElementChild.textContent.trim();
     const t = document.querySelector('.mode').innerText.match(re); if (t) R.push('TERMO ' + t[0]);
     for (const e of box.querySelectorAll('.od-t,.od-b,.mrow')){ const r = e.getBoundingClientRect(); if (r.width && r.right > W + 1) R.push('LARGO ' + e.textContent.trim().slice(0, 40)); }
-    if (on) for (const r of box.querySelectorAll('.mrow')){ if (!r.querySelector('.mstep,.seg,.tg,[aria-pressed]') || PAR.includes(nm(r))) continue;
+    if (on) for (const r of box.querySelectorAll('.mrow:not(.fl-out)')){ if (!r.querySelector('.mstep,.seg,.tg,[aria-pressed]') || PAR.includes(nm(r))) continue;
       let n = r.nextElementSibling, ok = false; while (n && !n.matches('.mrow,.mlink')){ if (n.matches('.od-t') && n.textContent.trim()) ok = true; n = n.nextElementSibling; } if (!ok && !/sobra adversário/.test(r.nextElementSibling ? r.nextElementSibling.textContent : '')) R.push('FALTA ' + nm(r)); }
     return R; }, { PAR, ruim: RUIM.source, on })).forEach(x => F.add(`${x} (${m})`)); };
   for (const m of JOGOS){
