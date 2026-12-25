@@ -514,8 +514,16 @@ Pedido do dono (dez/2026): ele puxava um jogo e as pessoas seguiam com a janela 
 4. **Feito.** Ao voltar de uma queda no meio da partida, o mesmo cartão diz que está voltando para a sala, até o jogo reabrir.
    Teste: `node tests/entrada.js`. Falta: conferir com a turma, inclusive entrando pelo QR.
 
-<<<<<<< HEAD
-## 22. Prendas (proposta refeita, espera a avaliação do dono; não entra na festa de 26/12; branch `claude/project-thread-u5ubs2`)
+## 22. Janelas e mudanças de tela sem animação (publicado na v213; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): as janelas entravam animadas e sumiam de repente ao fechar, e outros problemas parecidos.
+
+1. **Feito.** Só duas janelas tinham saída própria. Agora há uma regra só para todas, inclusive caixas de confirmação, menu Mais, rede, convite, Telão e a própria tela do jogo.
+2. **Feito.** Na preparação e nas janelas, as linhas que mudam deslizam, em vez de pular.
+3. **Feito.** O voltar do celular fecha a caixa que está por cima; antes, minimizava o jogo e deixava a caixa aberta.
+4. Teste: `node tests/janelas.js`, que acusa janela nova que suma de repente. Falta o dono conferir no celular.
+
+## 23. Prendas (proposta refeita, espera a avaliação do dono; não entra na festa de 26/12; branch `claude/project-thread-u5ubs2`)
 
 Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na preparação e o momento definido ali. Vem desligada de fábrica. Código no bloco “Prendas” do `app.js` (`pr-`); a cena serve a qualquer jogo que use o palco do Impostor.
 
@@ -525,13 +533,3 @@ Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na prepa
    - No laboratório: “Último paga prenda”, “Último paga dose”, “Prenda ou dose”, “Prenda sorteada”, “Prenda pela foto”, “Fugiram da prenda” e “Prenda no fim da partida”.
 2. Falta, depois do ok do dono: predefinição pronta, passo no “Como joga”, guia no CLAUDE.md e bateria completa. “Votou sozinho”, “Pode trocar uma vez”, o limite de doses e o tomate são ideias nossas, à espera da opinião dele.
 3. Outros jogos, em ordem: Impostor (mesmo palco), Super Senha, Adedonha e Junta 5 no placar da rodada, Segue o Fluxo e Rabisco.
-=======
-## 22. Janelas e mudanças de tela sem animação (publicado na v213; falta o dono conferir no celular)
-
-Pedido do dono (dez/2026): as janelas entravam animadas e sumiam de repente ao fechar, e outros problemas parecidos.
-
-1. **Feito.** Só duas janelas tinham saída própria. Agora há uma regra só para todas, inclusive caixas de confirmação, menu Mais, rede, convite, Telão e a própria tela do jogo.
-2. **Feito.** Na preparação e nas janelas, as linhas que mudam deslizam, em vez de pular.
-3. **Feito.** O voltar do celular fecha a caixa que está por cima; antes, minimizava o jogo e deixava a caixa aberta.
-4. Teste: `node tests/janelas.js`, que acusa janela nova que suma de repente. Falta o dono conferir no celular.
->>>>>>> origin/main
