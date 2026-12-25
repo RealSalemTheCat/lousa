@@ -5269,11 +5269,11 @@ html[data-scheme=light] .gv-l{--gv-c3:#0b7a45;--gv-c2:#1b62b0;--gv-c1:#8a5a00;--
 .pr-go{display:flex;align-items:center;gap:13px;width:calc(100% + 28px);margin:0 -14px;padding:12px 14px;border-radius:0 0 15px 15px;text-align:left;color:var(--tx);border-top:1px solid var(--line)}
 .pr-gc{flex:none;width:18px;height:18px;color:var(--acc-tx)}
 .pr-ga{position:relative;flex:none;width:44px;height:52px}
-.pr-ga.two{width:66px}
+.pr-ga.pr-gt{width:66px}
 .pr-gb{position:absolute;left:0;top:0;width:42px;height:52px}
 .pr-gg{position:absolute;left:5px;top:2px;width:34px}
-.pr-ga.two > .pr-gb{transform:rotate(-7deg)}
-.pr-ga.two > .pr-gg{left:35px;top:6px;width:31px;transform:rotate(7deg)}
+.pr-ga.pr-gt > .pr-gb{transform:rotate(-7deg)}
+.pr-ga.pr-gt > .pr-gg{left:35px;top:6px;width:31px;transform:rotate(7deg)}
 .pr-sy{flex:1;min-width:0;font:600 15px/1.4 var(--uif);color:var(--tx2);text-wrap:pretty}
 /* a janela: o resumo fica preso no alto e muda enquanto a pessoa escolhe */
 @media (max-width:899px){body.settings.float[data-win=pr] .sheet{height:min(88%,760px)}}
@@ -5282,6 +5282,8 @@ body.settings[data-win=pr] .sheet-body{display:flex;flex-direction:column;overfl
 .pr-wb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px 20px}
 .pr-wb:not(.od-on) .od-t{display:none}
 .pr-wh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:13px;min-height:88px;margin:0 -16px;padding:8px 18px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+/* celular baixo: o resumo rola junto, para sobrar lugar */
+@media (max-height:620px){.pr-wh{position:static}}
 .pr-wf{flex:none;padding:11px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .pr-wk{width:100%;height:48px;font-size:15px}
 .pr-sb{font-weight:800;color:var(--tx)}

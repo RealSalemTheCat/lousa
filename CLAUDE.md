@@ -178,6 +178,16 @@ Aparece uma pergunta ("Quem demora mais para sair de casa?"), cada um vota em se
 - **Telão em pé**: a carta mede o vão entre as duas fileiras (`this.fr`), nunca um tamanho solto; as fileiras decidem juntas se cabem nomes (`all`, `k`). Quem chega no meio nasce no próprio lugar (`nw`, em `at`).
 - Teste: `node tests/cara.js [banco|repete|ordem|segredo|entra|passa|saco|pimenta|lugar]`, `node tests/sorte.js cara`; quadros com `node tests/cara-quadros.js [cenas]` (`TELAO=1280x640`).
 
+## Prendas (classes `pr-`)
+
+Quem se sai pior paga prenda ou dose, com a mesa inteira em volta. Opcional e desligada de fábrica; por enquanto só no É a Sua Cara.
+
+- **É a hora de constranger quem se saiu pior** (pedido do dono), não uma carta: a luz desce a classificação, a placa cai no pescoço, a mesa joga tomate e grita “Paga!”. A mesa inventa a prenda na hora: **nunca crie lista de prendas no app**.
+- **Ajustes em janela própria** (`win = 'pr'`, pedido do dono, para não carregar a preparação): na preparação ficam só a chave e o resumo (`prSet`, `.pr-go`); o resto está em `prHTML`. O resumo (`prSay`) é o mesmo nos dois. A janela é atualizada no lugar (`morph`), então a rolagem e o toque ficam.
+- **Jogo novo**: uma entrada em `PR_G` (`{step, when, say}`: os passos dos números, os momentos em que se paga e a frase “Quem terminar em último”) e outra em `PR_CK` (quem trata o toque), os campos de `PR_DEF` no `*_DEF` do jogo, a fase `pay` com `prPay`, `prAct` e `prLive`, e quem paga (`caPrWho`, `caPrLast`). Ele precisa do palco do Impostor.
+- **A cena lê a partida por `s.g.pr`**, nunca por `G.pr`: a explicação (`CA_CJ.pay`) roda a cena de verdade com uma partida de mentira. O total nunca aparece antes do fim: cobrança que cai na última pergunta fica para depois do resultado.
+- Testes: `janelas.js prendas`, `como-joga.js prenda,dose,sorteio`, `lab.js cara`, `sorte.js cara`, `cara-quadros.js capr`; `descricoes.js` e `apertado.js` abrem a janela sozinhos.
+
 ## Como joga: a explicação antes da partida (classes `cj-`)
 
 Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma explicação de 4 a 8 passos, com o jogo numa tela pequena e um dedo tocando nos botões. O anfitrião passa, volta, fecha ou começa dali mesmo. Está no É a Sua Cara, no Impostor e no Super Senha.

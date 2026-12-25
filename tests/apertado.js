@@ -53,7 +53,9 @@ const VARRE = `(async () => { const raiz = () => document.querySelector('#sheet.
         for (const v of J.length ? J : ['']){ if (v){ await H.evaluate(v => document.querySelector('.mode [data-ss="mode"][data-v="' + v + '"]').click(), v); await wait(300); }
           const abas = await H.evaluate(() => [...document.querySelectorAll('.mode [data-mtab]')].map(b => b.dataset.mtab));
           for (const a of abas.length ? abas : ['']){ if (a){ await H.evaluate(a => document.querySelector('.mode [data-mtab="' + a + '"]').click(), a); await wait(300); }
-            const n = await H.evaluate(() => document.querySelectorAll('.mode .seg').length); if (n || !a) await varre('.mode', m + (v ? '-' + v : '') + (a ? '-' + a : '')); } } }
+            const n = await H.evaluate(() => document.querySelectorAll('.mode .seg').length); if (n || !a) await varre('.mode', m + (v ? '-' + v : '') + (a ? '-' + a : '')); } }
+        // a janela das prendas, com todas as linhas à vista
+        if (await H.ev(`!!PR_G[G.mode]`)){ await H.ev(`(Object.assign(G.cfg, {prn:true, prW:['fim','placar','foto','so'], prT:['prenda','dose'], prN:3}), gPush(), openSheet('pr'), 1)`); await wait(600); await varre('.pr-wb', m + '-prendas'); } }
       if (!tot) errs.push(m + ' ' + w + ': nenhum seletor encontrado'); errs.push(...new Set(H.errs)); await H.context().close(); } }catch(e){ errs.push(`${que} ${m} ${w}: ${e.message.split('\n')[0]}`); } } };
   await Promise.all([um(), um(), um()]); await b.close();
   for (const [k, t] of achou) console.log(k, ' ← ', [...t].slice(0, 3).join(', '));

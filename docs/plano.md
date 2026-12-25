@@ -526,7 +526,7 @@ Pedido do dono (dez/2026): as janelas entravam animadas e sumiam de repente ao f
 3. **Feito.** O voltar do celular fecha a caixa que está por cima; antes, minimizava o jogo e deixava a caixa aberta.
 4. Teste: `node tests/janelas.js`, que acusa janela nova que suma de repente. Falta o dono conferir no celular.
 
-## 23. Prendas (proposta refeita, espera a avaliação do dono; não entra na festa de 26/12; branch `claude/project-thread-u5ubs2`)
+## 23. Prendas (o dono aprovou a cena; espera o ok para publicar; branch `claude/project-thread-u5ubs2`)
 
 Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na preparação e o momento definido ali. Vem desligada de fábrica. Código no bloco “Prendas” do `app.js` (`pr-`); a cena serve a qualquer jogo que use o palco do Impostor.
 
@@ -534,5 +534,5 @@ Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na prepa
    - Quando se paga: último da partida (de fábrica; botão “Cobrar a prenda” no resultado, que volta depois), durante a partida (o último, a cada X perguntas, de 1 a 20, sem depender do placar; `prGap`, `caPrD`; se cai na última pergunta, fica para depois do resultado, porque o total é segredo), saiu na foto e votou sozinho. Empate de até três: pagam juntos; mais que isso, sorteio; todos iguais: ninguém.
    - Quem escolhe: a mesa no grito e o anfitrião toca (de fábrica), quem paga ou sorteio. Doses por vez: de 1 a 5, com limite por pessoa.
    - No laboratório: “Último paga prenda”, “Último paga dose”, “Prenda ou dose”, “Prenda sorteada”, “Prenda pela foto”, “Fugiram da prenda” e “Prenda no fim da partida”.
-2. Falta, depois do ok do dono: predefinição pronta, passo no “Como joga”, guia no CLAUDE.md e bateria completa. “Votou sozinho”, “Pode trocar uma vez”, o limite de doses e o tomate são ideias nossas, à espera da opinião dele.
+2. **Janela dos ajustes** (pedido do dono, 25/12): a preparação ficou só com a chave e um resumo, que abre a janela “Prendas” com o resto. Feitos junto: passo “Se saiu mal? Paga!” no “Como joga” (a cena de verdade, conforme as regras), predefinições prontas “Pague o mico” e “Castigo” e guia no CLAUDE.md. Falta: o dono conferir no celular e no Telão. “Votou sozinho”, “Pode trocar uma vez”, o limite de doses e o tomate são ideias nossas.
 3. Outros jogos, em ordem: Impostor (mesmo palco), Super Senha, Adedonha e Junta 5 no placar da rodada, Segue o Fluxo e Rabisco.
