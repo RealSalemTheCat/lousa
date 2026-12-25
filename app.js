@@ -12827,10 +12827,10 @@ const SS_RULE = [['Fala livre', 'chat', 'Pode falar tudo, menos a senha.'], ['Um
 /* Três Fases (cfg.mode 'tf'): nome, ícone, resumo, cor, o que pode, o que passa a não poder e continua valendo nas fases seguintes, e o que não pode só nesta.
    As mesmas senhas voltam nas três */
 const SS_F3 = [['Descrição livre', 'chat', 'Fale à vontade, menos a senha.', '#ffad2a', ['Falar o quanto quiser', 'Palpites sem limite'], ['Dizer a senha ou parte dela', 'Traduzir, soletrar ou rimar'], ['Pular a senha']],
-  ['Uma palavra só', 'one', 'Uma palavra de dica e um palpite por senha.', '#5fb4ff', ['Uma palavra de dica', 'Pular, se travar'], ['Dar mais de um palpite'], ['Dizer outra palavra', 'Fazer gestos']],
-  ['Mímica', 'mask', 'Só gestos e sons, com um palpite por senha.', '#ff8fb1', ['Gestos, caretas e sons', 'Pular, se travar'], ['Falar qualquer palavra', 'Apontar para a resposta'], []]];
+  ['Uma palavra só', 'one', 'Uma palavra de dica e um palpite por senha.', '#5fb4ff', ['Uma palavra de dica', 'Pular 1 senha por vez'], ['Dar mais de um palpite'], ['Dizer outra palavra', 'Fazer gestos']],
+  ['Mímica', 'mask', 'Só gestos e sons, com um palpite por senha.', '#ff8fb1', ['Gestos, caretas e sons', 'Pular 1 senha por vez'], ['Falar qualquer palavra', 'Apontar para a resposta'], []]];
 const ssTf = () => !!(G && G.mode === 'senha' && G.cfg && G.cfg.mode === 'tf'), ssRl = () => ssTf() ? SS_F3 : SS_RULE, ssRdW = () => ssTf() ? 'fase' : 'rodada';
-const SS_RN = {o:'acertou', s:'pulou', f:'anulada', m:'não deu tempo'};
+const SS_RN = {o:'acertou', s:'pulou', e:'errou', f:'anulada', m:'não deu tempo'};
 
 /* ---------- banco de palavras (arquivo à parte, carregado só quando o modo abre) ---------- */
 let SSB = null, ssBankWait = null;
@@ -13079,6 +13079,7 @@ function ssView(tn, log){
   const c = G.cfg, lr = tn.lr, Q = tn.q.map((_, i) => i), done = []; let sk = 0, bonus = 0;
   for (const ch of log || ''){ if (!Q.length) break; const i = Q.shift(), r = ssR(ch), to = Q.indexOf(ssJ(ch)); done.push({i, r});
     if (to > 0) Q.unshift(Q.splice(to, 1)[0]);
+    if (r === 'f' && c.mode === 'tf') Q.push(i);   // Três Fases: a anulada vai para o fim do saco e ainda pode sair nesta vez
     if (r === 's'){ sk++; if (lr || (c.skipTo === 'deck' && c.mode !== 'tf' && tn.q[i].s !== 'enc')) Q.push(i); }
     if (c.tBonus) bonus += r === 'o' ? c.tOk : r === 's' ? -c.tSkip : -c.tFoul; }
   const pts = done.reduce((s, x) => s + ssPts({r: x.r, s: tn.q[x.i].s}), 0);
@@ -13087,7 +13088,7 @@ function ssView(tn, log){
 }
 const ssTEnd = (tn, v) => tn.t0 + tn.dur + (v ? v.bonus : 0) * 1000;
 /* quanto ainda dá para pular */
-function ssSkipsLeft(v){ const c = G.cfg; if (c.mode === 'tf') return G.tn && G.tn.rule === 0 && !c.tfSk ? 0 : Infinity; return c.skipMode === 'lim' ? Math.max(0, c.skips - v.sk) : Infinity; }
+function ssSkipsLeft(v){ const c = G.cfg; if (c.mode === 'tf') return G.tn && G.tn.rule === 0 ? c.tfSk ? Infinity : 0 : Math.max(0, 1 - v.sk); return c.skipMode === 'lim' ? Math.max(0, c.skips - v.sk) : Infinity; }
 /* marcas que o aparelho de quem marca ainda não confirmou com o anfitrião */
 const SSL = {id:'', log:'', v:0};
 function ssLogNow(){ const tn = G && G.tn; if (!tn) return ''; if (SSL.id === tn.id && SSL.v > (tn.lv || 0)) return SSL.log; return tn.log || ''; }
@@ -13223,7 +13224,7 @@ function ssPrep(){
   const c = G.cfg, sp = G.sched[G.si], lr = c.mode === 'lr';
   // as cartas da vez: na Rajada é a lista; na Carta na Testa, uma reserva grande (o que sobrar volta ao baralho)
   const q = ssBagMix(ssDraw(lr ? c.lrN : 60), lr), enc = G.enc[sp.k];
-  if (!lr && q.length > 1 && q[0].w === SSD.seen) q.push(q.shift());   // saco pequeno: ela pode voltar logo, mas nunca abre a vez
+  if (!lr && c.mode !== 'tf' && q.length > 1 && q[0].w === SSD.seen) q.push(q.shift());   // saco pequeno: ela pode voltar logo, mas nunca abre a vez
   if (enc && enc.w.length && !lr){
     const es = enc.w.map(w => ssCard(w, {c: -1, d: 0, s: 'enc', by: enc.from}));
     if (c.encWhere === 'mix'){ q.unshift(es[0]); let at = 1; es.slice(1).forEach(e => { at += 2 + Math.round(Math.random()); q.splice(Math.min(at, q.length), 0, e); }); }
@@ -13265,9 +13266,11 @@ function ssClose(){
   const back = [], bottom = [], seen = tn.t0 && hostNow() >= tn.t0 ? v.Q[0] : -1;
   if (!tn.lr){ v.Q.forEach(i => { const x = tn.q[i]; if (x.s === 'enc'){ if (!reached.has(i)) cards.push({w: x.w, c: x.c, d: x.d, s: x.s, by: x.by, r:'m', i}); return; } (reached.has(i) || i === seen ? bottom : back).push(x); }); }
   SSD.seen = seen >= 0 && tn.q[seen] ? tn.q[seen].w : '';
-  // Três Fases: a que não foi acertada volta para o saco e só sai de novo em outra vez
-  if (c.mode === 'tf') v.done.forEach(x => { if (x.r !== 'o') bottom.push(tn.q[x.i]); });
-  ssGiveBack(back, true); ssGiveBack(bottom); if (c.mode === 'tf'){ ssShuffle(SSD.deck); G.f3 = SSD.deck.length; } ssSaveDeck();
+  // Três Fases: a pulada e a do palpite errado voltam para o saco e só saem em outra vez. Na 1ª fase o saco não é embaralhado: a vez seguinte
+  // começa na senha que estava em jogo. Nas outras, tudo se mistura de novo
+  if (c.mode === 'tf'){ if (seen >= 0 && !reached.has(seen)){ bottom.splice(bottom.indexOf(tn.q[seen]), 1); back.unshift(tn.q[seen]); }
+    v.done.forEach(x => { if (x.r === 's' || x.r === 'e') bottom.push(tn.q[x.i]); }); }
+  ssGiveBack(back, true); ssGiveBack(bottom); if (c.mode === 'tf'){ if (tn.rule) ssShuffle(SSD.deck); G.f3 = SSD.deck.length; } ssSaveDeck();
   ssNote(ssMarked(cards));
   const h = {k: tn.k, g: tn.g, d: tn.d, round: G.round, rule: tn.rule, lr: tn.lr, cards, bonus: v.full ? c.lrBonus : 0, why: tn.why, dev: tn.dev, cd: tn.cd || '', at: tn.c0, dur: tn.dur, ts: ssTimes(tn)};
   G.hist.push(h); ssStats(h, tn); ssSackSeen(cards);
@@ -13311,7 +13314,7 @@ function ssShouldEnd(){
 function ssAfterScore(){
   const c = G.cfg;
   if (G.scoreEnd){ ssFinish(); return; }
-  if (c.rounds && c.rSame && !SSD.deck.length){ G.rd = (G.rd || 0) + 1; SSD.deck = ssShuffle(G.hist.flatMap(h => h.cards).filter(e => e.s !== 'enc' && (e.r === 'o' || e.r === 'f' || e.r === 's') && !e.x && !(ssCanBan(e) && ssBanSet().has(normT(e.w)))).filter((e, i, a) => a.findIndex(x => normT(x.w) === normT(e.w)) === i).map(e => ssCard(e.w, {c: e.c, d: e.d, s: e.s, by: e.by, old: e.old}))); ssSaveDeck(); if (!SSD.deck.length){ ssFinish(); return; }
+  if (c.rounds && c.rSame && !SSD.deck.length){ G.rd = (G.rd || 0) + 1; SSD.deck = ssShuffle(G.hist.flatMap(h => h.cards).filter(e => e.s !== 'enc' && 'ofse'.includes(e.r) && !e.x && !(ssCanBan(e) && ssBanSet().has(normT(e.w)))).filter((e, i, a) => a.findIndex(x => normT(x.w) === normT(e.w)) === i).map(e => ssCard(e.w, {c: e.c, d: e.d, s: e.s, by: e.by, old: e.old}))); ssSaveDeck(); if (!SSD.deck.length){ ssFinish(); return; }
     if (c.mode === 'tf'){ G.f3 = SSD.deck.length; G.si++; G.phase = 'fase'; G.f3t = hostNow(); return; } }   // a equipe seguinte abre a fase nova
   if (c.enc && c.fmt === 'teams' && !c.rounds){ const e = ssEncPair(); if (e){ G.encW = {from: e.from, to: e.to, w: [], who: null}; G.phase = 'enc'; return; } }
   ssNextPass();
@@ -13404,7 +13407,7 @@ function ssAct(from, a, host){
   else if (a.t === 'ssLog' && tn && tn.id === a.id && (tn.st === 'go' || tn.st === 'end') && from === tn.dev){
     const v = +a.v || 0; if (v <= (tn.lv || 0)) return;
     if (tn.st === 'end' && hostNow() - tn.te > 2400) return;
-    const log = String(a.log || '').replace(/[^osfA-O]/g, '').slice(0, 400);
+    const log = String(a.log || '').replace(/[^osefA-O]/g, '').slice(0, 400);
     // hora de cada acerto (para os destaques): a primeira vez que o anfitrião vê a marca
     const old = tn.log || '', ts = tn.ts || (tn.ts = []);
     if (log.length > old.length && log.startsWith(old)){ const vw = ssView(tn, log); for (let j = old.length; j < log.length; j++){ const x = vw.done[j]; if (!x) break; const prev = j ? (ts[j - 1] || {}).at || tn.t0 : tn.t0; ts[j] = {r: ssR(log[j]), w: tn.q[x.i].w, at: hostNow(), dt: hostNow() - prev}; } }
@@ -13414,8 +13417,8 @@ function ssAct(from, a, host){
   }
   else if (a.t === 'ssEndTurn' && host && G.phase === 'play' && tn && tn.st === 'go'){ ssStop('host'); return; }
   else if (a.t === 'ssFix' && G.phase === 'score'){   // corrigir uma vez antiga, no placar
-    const h = host && G.hist[a.h], e = h && h.cards[a.i]; if (!e || e.r === 'm' || !['o', 's', 'f'].includes(a.r)) return; e.r = a.r; e.fixed = 1; ssSyncTotals(); G.scoreEnd = ssShouldEnd(); }
-  else if (a.t === 'ssFix' && G.phase === 'vez' && G.vz){ const h = G.hist[G.vz.h]; if (!h || !(host || from === h.dev)) return; const e = h.cards[a.i]; if (!e || !['o', 's', 'f'].includes(a.r)) return; if (ssTf()) ssTfFixed(e, a.r); e.r = a.r; e.fixed = 1; ssSyncTotals(); }
+    const h = host && G.hist[a.h], e = h && h.cards[a.i]; if (!e || e.r === 'm' || !['o', 's', 'f', 'e'].includes(a.r)) return; e.r = a.r; e.fixed = 1; ssSyncTotals(); G.scoreEnd = ssShouldEnd(); }
+  else if (a.t === 'ssFix' && G.phase === 'vez' && G.vz){ const h = G.hist[G.vz.h]; if (!h || !(host || from === h.dev)) return; const e = h.cards[a.i]; if (!e || !['o', 's', 'f', 'e'].includes(a.r)) return; if (ssTf()) ssTfFixed(e, a.r); e.r = a.r; e.fixed = 1; ssSyncTotals(); }
   else if (a.t === 'ssBan' && (G.phase === 'vez' || G.phase === 'score')){   // marcar para banir; o toque do anfitrião já bane (e desfaz)
     const h = G.hist[a.h], e = h && h.cards[a.i]; if (!e || !ssCanBan(e) || !(host || (c.banM !== false && ssBanVoters().includes(from)))) return;
     const k = normT(e.w), b = (G.ban || (G.ban = {}))[k] || (G.ban[k] = {v: [], q: '', at: 0});
@@ -13702,7 +13705,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     const o = this.o(i), nv = this.v, win = nv.Q.slice(0, this.look === 'pile' ? 5 : 1);
     if (this.look === 'pile') this.pileAct(r, o, win); else this.plateAct(r, o, win);
     this.win = win.slice();
-    if (this.loud) ssSnd(r === 'o' ? (o.s === 'enc' ? 'enc' : 'ok') : r, 1, this.row());
+    if (this.loud) ssSnd(r === 'o' ? (o.s === 'enc' ? 'enc' : 'ok') : r === 'e' ? 'down' : r, 1, this.row());
     if (delta && this.ref.scN) setTimeout(() => { this.bump(delta, this.score()); if (!this.tv && this.ref.sc){ const t = ssRel(this.ref.sc, this.ref.tfx || this.el); this.floatTxt(t.x - 20, t.y + 34, (delta > 0 ? '+' : '−') + Math.abs(delta), delta > 0 ? ssOk() : ssNo()); } }, r === 'o' ? (this.look === 'pile' ? SS_HIT * .95 : 560) : 520);
     if (this.ref.list && !(r === 'o' && this.look === 'pile')) this.listAdd(o, r, 140);
   }
@@ -13751,11 +13754,11 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     const go = r === 'f' ? 300 : 0;
     this.cards.forEach((c, d) => { if (d >= tgt || d > 3) return; const e = d ? 1 : .75; this.run(c, t => ssMix(ssPos(d + 1, c._q), ssPos(d, c._q), d ? SS_FL((t - .12 - d * .045) / .62) : ssFin((t * e - .12) / .63)), {duration:D * e, delay:go, fill:'backwards'}); });
     if (r === 'o'){ this.hit(top, o); }
-    else if (r === 's'){
-      glow.style.setProperty('--gc', ssSk()); glow.animate([{opacity:0}, {opacity:1, offset:.22}, {opacity:0}], {duration:420});
+    else if (r === 's' || r === 'e'){ const col = r === 'e' ? ssNo() : ssSk();   // palpite errado: sai como a pulada, em vermelho
+      glow.style.setProperty('--gc', col); glow.animate([{opacity:0}, {opacity:1, offset:.22}, {opacity:0}], {duration:420});
       if (back) this.skipBack(top, tgt, D);
       else { const a = ssFr(t => { const u = SS_LOOP(t), g = ssBell(t / .2); return Object.assign(ssPos(0, 0), {x:-155 * u + 1.5 * g, y:-3 * u, r:-13 * u + .5 * g, s:1 - .08 * u - .012 * g}); }); top.animate(a.map((p, i) => ({transform:ssTr(p), opacity:i / SS_FRM < .6 ? 1 : 1 - (i / SS_FRM - .6) / .4})), {duration:560, fill:'forwards'}).onfinish = () => top.remove(); }
-      this.flash(ssSk());
+      this.flash(col);
     } else {
       st.animate([{opacity:0, transform:'rotate(-10deg) scale(1.7)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'rotate(-10deg) scale(.95)', offset:.55, easing:'cubic-bezier(.3,1.6,.6,1)'}, {opacity:1, transform:'rotate(-10deg) scale(1)'}], {duration:260, fill:'forwards'});
       glow.style.setProperty('--gc', ssNo()); glow.animate([{opacity:0}, {opacity:1}], {duration:200, fill:'forwards'});
@@ -13776,8 +13779,8 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
   plateAct(r, o, win){
     const p = this.cards[0]; if (!p) return this.build(true); const base = 'translate(-50%,-50%)', pin = p.querySelector('.ss-pin'), nxt = win.length ? this.o(win[0]) : null;
     p.getAnimations().forEach(a => a.cancel());
-    if (r === 'o' || r === 's'){
-      const ax = r === 'o' ? 'rotateX' : 'rotateY', sg = r === 'o' ? 1 : -1, col = r === 'o' ? ssOk() : ssSk(), gl = pin.querySelector('.ss-glow');
+    if (r !== 'f'){
+      const ax = r === 'o' ? 'rotateX' : 'rotateY', sg = r === 'o' ? 1 : -1, col = r === 'o' ? ssOk() : r === 'e' ? ssNo() : ssSk(), gl = pin.querySelector('.ss-glow');
       gl.style.setProperty('--gc', col); gl.animate([{opacity:0}, {opacity:1, offset:.4}, {opacity:0}], {duration:380});
       p.animate([{transform:`${base} perspective(1000px) ${ax}(0deg)`}, {transform:`${base} perspective(1000px) ${ax}(${90 * sg}deg) scale(.96)`}], {duration:170, easing:'cubic-bezier(.55,0,.9,.45)', fill:'forwards'}).onfinish = () => {
         if (nxt) this.setPlate(p, nxt); p.getAnimations().forEach(a => a.cancel());
@@ -13861,8 +13864,8 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     const tn = this.tn, v = this.v, full = v.full, time = !full && !v.out && (!tn.why || tn.why === 'time'), fx = tpCfg(), big = time && !!fx.fx.fim, own = time && !big, plate = this.look === 'plate' && own;
     if (!full){ if (!plate) this.end(); if (this.loud || this.cue){ ssSnd('end'); if (big) tpEnd(fx.set, true, false, 2.6); } if (this.kind === 'head' || this.kind === 'ctl') ssBuzz([120, 60, 220]); }
     else { if (this.loud || this.cue) ssSnd('done'); }
-    const ok = v.done.filter(x => x.r === 'o').length, sk = v.done.filter(x => x.r === 's').length, fo = v.done.filter(x => x.r === 'f').length;
-    const sum = tn.lr ? `${ok} de ${tn.q.length} · ${ssPl2(v.pts, 'ponto', 'pontos')}` : `${ssPl2(ok, 'acerto', 'acertos')} · ${ssPl2(sk, 'pulo', 'pulos')} · ${ssPl2(fo, 'anulada', 'anuladas')}`;
+    const ok = v.done.filter(x => x.r === 'o').length, sk = v.done.filter(x => x.r === 's').length, fo = v.done.filter(x => x.r === 'f').length, er = v.done.filter(x => x.r === 'e').length;
+    const sum = tn.lr ? `${ok} de ${tn.q.length} · ${ssPl2(v.pts, 'ponto', 'pontos')}` : `${ssPl2(ok, 'acerto', 'acertos')} · ${ssPl2(sk, 'pulo', 'pulos')} · ${ssTf() && tn.rule ? ssPl2(er, 'erro', 'erros') : ssPl2(fo, 'anulada', 'anuladas')}`;
     if (own){ this.fimIn(plate); return; }
     setTimeout(() => { if (!this.el.isConnected) return; this.el.classList.add('cnt');
       this.over.innerHTML = `<div class="ss-endx"><div class="ss-big n">${full ? 'Completa!' : tn.why === 'host' ? 'Encerrada' : tn.why === 'out' ? 'Acabaram!' : 'Tempo!'}</div><div class="ss-endsum">${sum}${full ? ` · +${G.cfg.lrBonus} de bônus` : ''}</div></div>`;
@@ -13901,6 +13904,7 @@ function ssRolesHTML(tn, cls){
 function ssTurnTitle(tn){ return ssIsTeam(tn.k) ? `Vez da ${esc(ssKName(tn.k))}` : `Vez de ${ssNm(tn.k)}`; }
 function ssPlayHTML(kind){
   const tn = G.tn, c = G.cfg, host = NET.role === 'host', rule = tn.rule >= 0 ? ssRl()[tn.rule] : null;
+  const er = ssTf() && tn.rule > 0;   // um palpite por senha: o errado tem botão próprio
   if (kind === 'f3') return ssF3PlayHTML(tn);
   const ruleTag = ssTf() ? ssF3Tag(tn.rule) : rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : '';
   const endBtn = host && tn.dev !== myId() ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : '';
@@ -13910,7 +13914,7 @@ function ssPlayHTML(kind){
     ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div><div class="ss-tfx"></div></div>`;
   if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
     <div class="ss-tbar"><i></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
-    <div class="ss-kp"><button class="ss-kb ss-kb-fo press" data-ssk="f">${ssI('foul', 2.4)}<b>Anular</b></button><button class="ss-kb ss-kb-ok press" data-ssk="o">${ssI('ok', 2.8)}<b>Acertou</b></button>
+    <div class="ss-kp ${er ? 'ss-f3-kp' : ''}"><button class="ss-kb ss-kb-fo press" data-ssk="f">${ssI('foul', 2.4)}<b>Anular</b></button><button class="ss-kb ss-kb-ok press" data-ssk="o">${ssI('ok', 2.8)}<b>Acertou</b></button>${er ? `<button class="ss-kb ss-f3-kb press" data-ssk="e">${ssI('x', 2.8)}<b>Errou</b></button>` : ''}
       <button class="ss-kb ss-kb-sk ${ssTf() && !tn.rule && !c.tfSk ? 'lock' : ''} press" data-ssk="s">${ssI('skip', 2.4)}<b>${ssTf() && !tn.rule && !c.tfSk ? 'Sem pular' : 'Pular'}</b><small class="ss-kbs"></small></button>
       <button class="ss-kb ss-kb-un press" data-ssk="u">${ssI('undo', 2.4)}<b>Desfazer</b><small class="ss-kbs">nada ainda</small></button></div>${host ? `<button class="ss-endt in press" data-ss="endturn">Encerrar a vez</button>` : ''}<div class="ss-tfx"></div></div>`;
   if (kind === 'guess') return `<div class="ss-gw"><div class="ss-gtop">${ssRolesHTML(tn)}</div>${ruleTag}<div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i></i></div>
@@ -13925,10 +13929,10 @@ function ssTpAt(){
   return {k:'ss', slot: r.querySelector('.ss-clk'), game:'senha', id: tn.id + (TV.on ? '' : r.dataset.k), host: TV.on ? null : r};
 }
 function ssTpNow(){
-  const tn = G && G.tn, st = TV.on ? ssTv.st : ssStg, l = st ? st.left : ssPlayEl ? ssPlayEl._left : 0, end = !tn || tn.st === 'end', one = !st && !!(ssPlayEl && ssPlayEl._one), dur = tn ? tn.dur : 6e4;
+  const tn = G && G.tn, st = TV.on ? ssTv.st : ssStg, l = st ? st.left : ssPlayEl ? ssPlayEl._left : 0, end = !tn || tn.st === 'end', dur = tn ? tn.dur : 6e4;
   // o palco percebe o fim na hora, antes de o anfitrião avisar
-  const v = st ? st.v : null, fim = !!tn && (end ? tn.why === 'time' : !one && hostNow() >= tn.t0 && l === 0 && !(v && v.out)), id = tn && tn.id, old = tn && tn.te && hostNow() - tn.te > 1500;
-  return {left: fim ? 0 : l == null ? dur : l, dur, one, run: !end && !fim && !!tn && hostNow() >= tn.t0, fim, sum: ssFimSum, wait: old ? null : () => !!(G && G.mode === 'senha' && G.phase === 'play' && G.tn && G.tn.id === id)};
+  const v = st ? st.v : null, fim = !!tn && (end ? tn.why === 'time' : hostNow() >= tn.t0 && l === 0 && !(v && v.out)), id = tn && tn.id, old = tn && tn.te && hostNow() - tn.te > 1500;
+  return {left: fim ? 0 : l == null ? dur : l, dur, run: !end && !fim && !!tn && hostNow() >= tn.t0, fim, sum: ssFimSum, wait: old ? null : () => !!(G && G.mode === 'senha' && G.phase === 'play' && G.tn && G.tn.id === id)};
 }
 /* o que a vez rendeu, para a tela do FIM: [ícone, número, nome, classe] */
 let ssFimL = [];
@@ -13936,7 +13940,7 @@ function ssFimSum(){
   const tn = G && G.mode === 'senha' && G.phase === 'play' && G.tn; if (!tn) return ssFimL;
   const v = ssView(tn, ssLogNow()), n = r => v.done.filter(x => x.r === r).length, ok = n('o'), sk = n('s'), fo = n('f');
   return ssFimL = tn.lr ? [[ssI('ok', 2.8), `${ok} de ${tn.q.length}`, 'senhas', 'tp-smo'], [ssI('star', 2), v.pts, v.pts === 1 ? 'ponto' : 'pontos', '']]
-    : [[ssI('ok', 2.8), ok, ok === 1 ? 'acerto' : 'acertos', 'tp-smo'], [ssI('skip', 2.4), sk, sk === 1 ? 'pulo' : 'pulos', ''], [ssI('foul', 2.4), fo, fo === 1 ? 'anulada' : 'anuladas', 'tp-smx']];
+    : [[ssI('ok', 2.8), ok, ok === 1 ? 'acerto' : 'acertos', 'tp-smo'], [ssI('skip', 2.4), sk, sk === 1 ? 'pulo' : 'pulos', ''], ssTf() && tn.rule ? [ssI('x', 2.4), n('e'), n('e') === 1 ? 'erro' : 'erros', 'tp-smx'] : [ssI('foul', 2.4), fo, fo === 1 ? 'anulada' : 'anuladas', 'tp-smx']];
 }
 /* abre, troca ou fecha a camada da vez conforme o estado */
 function ssPlaySync(){
@@ -13959,15 +13963,23 @@ function ssPlaySync(){
   if (!ssRaf) ssRaf = requestAnimationFrame(ssLoop);
 }
 function ssLoop(){ ssRaf = 0; if (!ssPlayEl) return; ssPlayTick(); ssRaf = requestAnimationFrame(ssLoop); }
+/* contagem de quem não vê a carta (quem adivinha, quem espera, o resto da mesa nas Três Fases): o mesmo 3, 2, 1 do palco, com a tela desfocada atrás.
+   Nunca no relógio da vez: ele fica parado no tempo cheio até o "Vai!" */
+function ssCdTick(el, tn, now){
+  const o = el._cd || (el._cd = {n: now < tn.t0 && tn.st === 'go' ? 0 : 4, over: null}), box = () => { if (o.over) return; const w = document.createElement('div'); w.className = 'ss-cdw'; w.innerHTML = '<div class="ss-over ss-cdo"></div>'; el.append(w); o.over = w.firstChild; void w.offsetWidth; }, P = SsStage.prototype; if (!o.over && o.n < 4) box(); if (o.n > 4 || o.n === 4 && tn.st !== 'end') return;
+  if (tn.st === 'end'){ o.n = 5; const x = {host:'Encerrada', out:'Acabaram!'}[tn.why]; box(); if (!x){ el.classList.remove('ss-cdn'); o.over.innerHTML = ''; return; } el.classList.add('ss-cdn'); P.overShow.call(o, `<div class="ss-big n">${x}</div>`); return; }
+  const e = now - tn.c0, T = [1150, 2050, 2950, 3850]; if (e >= 850) el.classList.add('ss-cdn');
+  while (o.n < 4 && e >= T[o.n]){ const i = o.n++; box(); if (i < 3){ if (e - T[i] < 600) P.overShow.call(o, `<div class="ss-big n">${3 - i}</div>`, 700); } else { P.goShow.call(o); setTimeout(() => { if (o.n === 4) el.classList.remove('ss-cdn'); }, 350); } }
+}
 function ssPlayTick(){
   if (!ssPlayEl || !G || !G.tn) return;
   const tn = G.tn, log = ssLogNow(), now = hostNow(), el = ssPlayEl;
   if (ssStg) ssStg.sync(tn, log, now);
   const v = ssStg ? ssStg.v : ssView(tn, log);
   if (!ssStg){ // quem adivinha ou espera: só o relógio e os acertos
-    const end = ssTEnd(tn, v), left = now < tn.t0 ? tn.dur : tn.st === 'end' ? Math.max(0, end - tn.te) : Math.max(0, end - now), k = 1 - Math.max(0, Math.min(1, left / tn.dur)), col = ssTCol(k), cnt = now >= tn.c0 + 1150 && now < tn.t0 && tn.st === 'go';
+    const end = ssTEnd(tn, v), left = now < tn.t0 ? tn.dur : tn.st === 'end' ? Math.max(0, Math.min(tn.dur, end - tn.te)) : Math.max(0, end - now), k = 1 - Math.max(0, Math.min(1, left / tn.dur)), col = ssTCol(k);
     const clk = el.querySelector('.ss-clk'), bar = el.querySelector('.ss-tbar i');
-    if (clk){ el._left = cnt ? 1000 * Math.max(1, 3 - Math.floor((now - tn.c0 - 1150) / 900)) : left; el._one = cnt; if (!clk.firstChild) TPC.sync(); }
+    ssCdTick(el, tn, now); if (clk){ el._left = left; if (!clk.firstChild) TPC.sync(); }
     if (bar){ bar.style.transform = `scaleX(${1 - k})`; bar.style.backgroundColor = col; }
     const g = el.querySelector('.ss-gsc b'); if (g && g.textContent !== String(v.ok)){ g.textContent = v.ok; g.animate([{scale:'1.4', easing:'cubic-bezier(.34,1.7,.64,1)'}, {scale:'1'}], {duration:420}); const h = el.querySelector('.ss-ghits'); if (h) h.innerHTML = Array.from({length: Math.min(30, v.ok)}, () => `<i>${ssI('ok', 3)}</i>`).join(''); }
   }
@@ -13975,9 +13987,9 @@ function ssPlayTick(){
   if (el.classList.contains('ss-k-ctl')){
     const cur = v.Q.length ? tn.q[v.Q[0]] : null, encNo = !!(cur && cur.s === 'enc' && G.cfg.encSkip !== 'yes'), left = ssSkipsLeft(v), last = tn.lr && v.Q.length === 1;
     const sk = el.querySelector('.ss-kb-sk'), un = el.querySelector('.ss-kb-un'), run = tn.st === 'go' && now >= tn.t0 && now < ssTEnd(tn, v) && !v.out;
-    const skTxt = encNo ? 'Encomenda: sem pular' : left <= 0 ? ssTf() ? 'Sem pular' : 'Sem pulos' : 'Pular', skSub = ssTf() ? left <= 0 ? 'nesta fase' : tn.rule ? 'travou ou errou' : 'travou' : encNo || left <= 0 ? '' : last ? 'é a última' : left !== Infinity ? `${left} ${left === 1 ? 'restante' : 'restantes'}` : tn.lr ? 'vai para o fim da lista' : '';
+    const skTxt = encNo ? 'Encomenda: sem pular' : left <= 0 ? ssTf() ? tn.rule ? 'Já pulou' : 'Sem pular' : 'Sem pulos' : 'Pular', skSub = ssTf() ? tn.rule ? '' : left <= 0 ? 'nesta fase' : 'travou' : encNo || left <= 0 ? '' : last ? 'é a última' : left !== Infinity ? `${left} ${left === 1 ? 'restante' : 'restantes'}` : tn.lr ? 'vai para o fim da lista' : '';
     if (sk){ sk.classList.toggle('lock', encNo || left <= 0 || last); const b = sk.querySelector('b'), s = sk.querySelector('small'); if (b.textContent !== skTxt) b.textContent = skTxt; if (s.textContent !== skSub) s.textContent = skSub; }
-    el.querySelectorAll('.ss-kb-ok,.ss-kb-fo,.ss-kb-sk').forEach(b => b.disabled = !run);
+    el.querySelectorAll('.ss-kb-ok,.ss-kb-fo,.ss-kb-sk,.ss-f3-kb').forEach(b => b.disabled = !run);
     if (un){ const lg = ssLogNow(), on = !!lg.length && run; un.disabled = !on; const lx = on ? v.done[v.done.length - 1] : null, t = lx ? `${tn.q[lx.i].w} · ${SS_RN[lx.r]}` : 'nada ainda'; const s = un.querySelector('small'); if (s.textContent !== t) s.textContent = t; }
     const lrl = el.querySelector('.ss-lrl'); if (lrl){ const h = ssLrListHTML(tn, v, now >= tn.t0, !G.cfg.lrHide && ssSkipsLeft(v) > 0); if (lrl._h !== h){ lrl._h = h; lrl.innerHTML = h; } }
   }
@@ -14004,7 +14016,7 @@ function ssMark(r){
   if (j >= 0 && (!tn.lr || G.cfg.lrHide || v.Q.indexOf(j) < 1)) return;
   if (r === 's'){ const cur = tn.q[v.Q[0]];
     if (cur && cur.s === 'enc' && G.cfg.encSkip !== 'yes'){ ssStg && ssStg.nope('Encomenda não pode ser pulada'); ssBuzz([30, 40, 30]); return; }
-    if (ssSkipsLeft(v) <= 0){ ssStg && ssStg.nope(ssTf() ? 'Nesta fase não dá para pular' : 'Acabaram os pulos'); ssBuzz([30, 40, 30]); return; }
+    if (ssSkipsLeft(v) <= 0){ ssStg && ssStg.nope(ssTf() ? tn.rule ? 'Só um pulo por vez' : 'Nesta fase não dá para pular' : 'Acabaram os pulos'); ssBuzz([30, 40, 30]); return; }
     if (tn.lr && v.Q.length === 1){ ssStg && ssStg.nope('É a última da lista'); return; } }
   MV.ssBusy = performance.now() + (r === 'f' ? 380 : 260);
   ssBuzz(r === 'o' ? 30 : r === 's' ? 15 : [40, 40, 60]);
@@ -14693,7 +14705,7 @@ function ssPrepHTML(){
 }
 
 /* ---------- fim da vez: conferência e contestação ---------- */
-const SS_RI = {o:0, s:1, f:2};
+const SS_RI = {o:0, s:1, e:1, f:2};
 /* uma palavra jogada, com o certo, pulou e anulada (ou o botão de banir). act = botão extra da linha; hv = índice da vez */
 function ssWrHTML(e, i, canFix, act, hv){
   const sp = !ssCanBan(e), b = !sp && G.ban && G.ban[normT(e.w)], host = NET.role === 'host', on = MV.ssBan && !sp, mine = b && b.v.includes(myId());
@@ -14701,7 +14713,7 @@ function ssWrHTML(e, i, canFix, act, hv){
     : b && b.q ? `<span class="ss-wm">${b.q === 'h' ? 'Banida pelo anfitrião' : 'Banida pela mesa'}</span>` : b && b.v.length ? `<span class="ss-wm"><span class="ss-bnv">${b.v.slice(0, 5).map(id => avChip(id)).join('')}</span>${b.v.length > 5 ? `<b class="ss-bnm">+${b.v.length - 5}</b>` : ''}${b.v.length} de ${ssBanNeed()} votos</span>` : '';
   const ctl = on ? b && b.q ? `<span class="ss-bnst" data-at="${b.at}">Banida</span>${host ? `<button class="lnk ss-bnu press" data-ss="ban" data-h="${hv}" data-i="${i}" data-v="0">Desfazer</button>` : ''}`
       : `<button class="ss-bnb press" data-ss="ban" data-h="${hv}" data-i="${i}" data-v="${mine ? 0 : 1}" aria-pressed="${!!mine}" aria-label="Banir ${esc(e.w)}">${ssIc('foul', 2.4)}</button>`
-    : MV.ssBan ? '' : e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', 's', 'f'].map(r => `<button class="press" data-ss="fix" data-h="${hv}" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6)}</button>`).join('')}</div>`;
+    : MV.ssBan ? '' : e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', e.r === 'e' ? 'e' : 's', 'f'].map(r => `<button class="press" data-ss="fix" data-h="${hv}" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : r === 'e' ? 'x' : 'foul', 2.6)}</button>`).join('')}</div>`;
   return `<div class="ss-wr ${sp ? 'sp' : ''}" data-k="w${hv}-${i}"><div class="ss-wrow"><div class="ss-wcol"><span class="ss-w ${e.x || (b && b.q) ? 'x' : ''}">${ssF3Hid(e) ? '<span class="ss-f3-hid">Voltou para o saco</span>' : esc(e.w)}</span>${ssF3Hid(e) ? '' : meta}</div>${ctl}</div></div>`;
 }
 /* título de seção com o atalho de banir. O anfitrião sempre pode; a mesa, se a regra deixar */
@@ -14797,11 +14809,11 @@ function ssFgGo(tl){
 /* trilha da vez (v159): uma casa por palavra, na ordem em que saíram; o mesmo HTML no celular e no Telão */
 function ssTlHTML(h){
   const p = ssHPts(h), n = h.cards.length, N = r => h.cards.filter(e => e.r === r).length, d = h.d, many = d.length > 2;
-  const lg = [[N('o'), 'acerto', 'acertos'], [N('s'), 'pulo', 'pulos'], [N('f'), 'anulada', 'anuladas']].concat(N('m') ? [[N('m'), 'sem tempo', 'sem tempo']] : []);
+  const lg = [[N('o'), 'acerto', 'acertos'], [N('s'), 'pulo', 'pulos'], ...(N('e') ? [[N('e'), 'erro', 'erros']] : []), [N('f'), 'anulada', 'anuladas']].concat(N('m') ? [[N('m'), 'sem tempo', 'sem tempo']] : []);
   const nm = x => `<span class="ss-tlnm">${x}</span>`;
   return `<div class="ss-tl ${p < 0 ? 'neg' : ''}" data-k="tl"><div class="ss-tl1"><div class="ss-tla">${d.length ? `<span class="ss-tlv ss-tld">${avChip(d[0])}</span>` : ''}<span class="ss-tlv ss-tlgv">${avChip(h.g[0])}</span>${d.length ? '<span class="ss-tlbu" aria-hidden="true"><svg class="ss-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-5 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M6.5 8h11M6.5 12h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>' : ''}</div>
       <div class="ss-tln">${d.length ? `<p class="ss-tlp">${nm(many ? 'Todos' : d.map(ssNm).join(' e '))} ${d.length > 1 ? 'deram' : 'deu'} as dicas</p>` : ''}<p class="ss-tlp">${ssTf() && h.g.length > 1 ? nm('A equipe') : nm(ssNm(h.g[0]))} adivinhou</p></div><span class="ss-tlb" data-p="${p}">${p > 0 ? '+' : ''}${p}</span></div>
-    ${n ? `<div class="ss-tls" style="--ss-tn:${n > 12 ? Math.ceil(n / Math.ceil(n / 12)) : n}">${h.cards.map(e => `<i class="ss-tlc ${e.r} ${e.x ? 'x' : ''}">${e.r === 'm' ? ssIc('clock', 2.6) : ssIc(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 3)}</i>`).join('')}</div>
+    ${n ? `<div class="ss-tls" style="--ss-tn:${n > 12 ? Math.ceil(n / Math.ceil(n / 12)) : n}">${h.cards.map(e => `<i class="ss-tlc ${e.r === 'e' ? 'ss-f3-er' : e.r} ${e.x ? 'x' : ''}">${e.r === 'm' ? ssIc('clock', 2.6) : ssIc(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : e.r === 'e' ? 'x' : 'foul', 3)}</i>`).join('')}</div>
     <div class="ss-tlg">${lg.map(([k, a, b]) => `<span class="ss-tlgi"><span class="ss-tlgn">${k}</span> ${k === 1 ? a : b}</span>`).join('')}</div>` : ''}</div>`;
 }
 /* entrada da trilha: uma vez por vez jogada. Se a tela é refeita no meio, continua de onde estava */
@@ -14988,7 +15000,7 @@ function ssEncHTML(){
    As mesmas senhas em três fases (SS_F3). Ordem: setup → teams → bag (cada um escolhe as suas) → fase (abertura) → prep → play → vez … → score (o saco esvaziou) → fase → … → end.
    Um da equipe dá a dica no próprio celular e a equipe inteira adivinha. O resto da mesa e o Telão veem a carta coberta (SsStage.veil), que só se revela no acerto:
    a pulada volta para o saco e ainda pode cair para outra equipe. G.f3 = quantas estão no saco; G.qt = quantas cada um escolhe; G.sg = as sugestões de cada um. */
-function ssTfFix(c){ Object.assign(c, {fmt:'teams', rounds:true, rSame:true, enc:false, tBonus:false, skipMode:'free', who:'self', endm:'turns', turns:1, judge:'no', bagN:1, bagOld:0, bagEnd:'all', bagDup:'join'});
+function ssTfFix(c){ Object.assign(c, {fmt:'teams', rounds:true, rSame:true, enc:false, tBonus:false, skipMode:'free', who:'self', endm:'turns', turns:1, judge:'no', bagN:1, bagOld:0, bagEnd:'all', bagDup:'join', foulPts:0});
   c.src = c.src.filter(x => x !== 'bag'); if (!c.src.length) c.src = ['app']; if (c.tfW === 'all') c.src.push('bag'); }
 function ssTfBare(c){ c.src = c.src.filter(x => x !== 'bag'); if (!c.src.length) c.src = ['app']; }   // na preparação o saco não é uma fonte: quem decide é "Quem escolhe"
 const ssTfNt = n => Math.max(2, Math.min(SS_TN.length, G.cfg.tfT, Math.floor(n / 2)));
@@ -15008,7 +15020,7 @@ function ssTfDeal(id, j){
   ssSaveDeck(); }
 /* correção no fim da vez: a senha sai do saco se valeu e volta se não valeu */
 function ssTfFixed(e, r){ if (G.phase !== 'vez' || (e.r === 'o') === (r === 'o')) return; const k = normT(e.w);
-  if (r === 'o') SSD.deck = SSD.deck.filter(x => normT(x.w) !== k); else { SSD.deck.push(ssCard(e.w, {c: e.c, d: e.d, s: e.s, by: e.by, old: e.old})); ssShuffle(SSD.deck); }
+  if (r === 'o') SSD.deck = SSD.deck.filter(x => normT(x.w) !== k); else { SSD.deck.push(ssCard(e.w, {c: e.c, d: e.d, s: e.s, by: e.by, old: e.old})); if (G.rd) ssShuffle(SSD.deck); }
   G.f3 = SSD.deck.length; ssSaveDeck(); }
 /* de quem é o celular da vez: um só para todos (tfP; vazio = o do anfitrião) ou o de quem dá a dica, com o anfitrião marcando se ele quiser ser o mediador (na própria equipe ele não pode ver a senha) */
 function ssTfDev(sp){ const c = G.cfg, me = myId(), d = sp.d[0], P = c.tfP && ssHasDev(c.tfP) ? c.tfP : me;
@@ -15028,7 +15040,7 @@ function ssTfSetup(){
   return `${ssSec('Senhas da partida', ssRow('Senhas no saco', ssStep('rCards'), 0, 'As mesmas voltam nas três fases.') + ssRow('Quem escolhe', ssSeg('tfW', [['all', 'A mesa'], ['app', 'O app sorteia']], c.tfW), 1, c.tfW === 'all' ? 'Cada um pega sugestões do app ou escreve as próprias.' : 'Ninguém sabe o que tem no saco.') + (c.tfW === 'all' || P < 4 ? optN(each) : ''))}
     ${ssSec('Equipes', ssRow('Quantas equipes', ssStep('tfT'), 0, 'Cada uma precisa de pelo menos 2 pessoas.') + (P >= 4 && ssTfNt(P) < c.tfT ? optN(`Com ${P} pessoas, dá para ${ssTfNt(P)} equipes.`) : '') + ssRow('Montar equipes', ssSeg('tmake', [['s', 'Sorteio'], ['m', 'À mão']], c.tmake), 1, c.tmake === 's' ? 'O app sorteia.' : 'O anfitrião põe cada pessoa na equipe.')
       + (c.tmake === 's' ? ssRow('Sorteio', ssSeg('tdraw', [['one', 'Um por um'], ['all', 'Todos juntos']], c.tdraw), 1, c.tdraw === 'one' ? 'Um nome por vez, com suspense.' : 'Todas as cartas caem juntas.') : ''))}
-    ${ssSec('A vez', ssRow('Tempo da vez', ssStep('time'), 0, 'Quanto dura cada vez.') + ssRow('Pular na 1ª fase', ssTg('tfSk'), 0, c.tfSk ? 'A pulada volta para o saco e sai em outra vez.' : 'Quem dá a dica fica na senha até a equipe acertar. Nas outras fases dá para pular.'))}
+    ${ssSec('A vez', ssRow('Tempo da vez', ssStep('time'), 0, 'Quanto dura cada vez.') + ssRow('Pular na 1ª fase', ssTg('tfSk'), 0, c.tfSk ? 'A pulada volta para o saco e sai em outra vez.' : 'Quem dá a dica fica na senha até a equipe acertar. Nas outras fases, um pulo por vez.'))}
     ${ssSec('As três fases', `<div class="ss-rolel ss-f3-rl">${SS_F3.map(([n, ic, t, col], i) => `<div class="ss-role" style="--rc:${col}"><i>${ssI(ic, 2)}</i><div><b>${i + 1}ª fase: ${n}</b><span>${t}</span></div></div>`).join('')}</div>`)}
     ${ssSec('Celulares e Telão', ssRow('Celulares', ssSeg('room', [['off', 'Só este'], ['on', 'Todos da sala']], c.room), 1, c.room === 'on' ? 'Cada um escolhe as senhas no próprio celular.' : 'Um celular só, que passa de mão em mão.')
       + (c.room === 'on' ? ssRow('Celular da dica', ssSeg('tfD', [['each', 'De cada um'], ['one', 'Um para todos']], c.tfD), 1, c.tfD === 'one' ? 'Passa para quem dá a dica. Escolha o que tem mais bateria.' : 'A senha aparece no celular de quem dá a dica.')
@@ -15049,7 +15061,7 @@ function ssTfCn(tn){
   const how = ['fala à vontade, sem dizer a senha.', 'diz uma palavra só para cada senha.', 'faz a mímica, sem falar.'][tn.rule] || '';
   return `<div class="ss-cnw"><div class="ss-cn k-head" data-sig="cn${tn.id}" style="--ss-cnc:${ssTC(tn.k)}"><div class="ss-cng"><span class="ss-cnk">${ssIc((SS_F3[tn.rule] || SS_F3[0])[1], 2.2)}</span><span class="ss-cna ss-cnag">${avChip(d)}</span></div><p class="ss-cnp ss-cnp1"><b class="ss-cnn">${D}</b> dá a dica</p>
     <div class="ss-cnd" style="--ss-cz:${z};--ss-cp:${per}">${g.map(id => `<span class="ss-cna">${avChip(id)}</span>`).join('')}</div><p class="ss-cnp ss-cnp2"><b class="ss-cnn">${who}</b> ${pl ? 'adivinham' : 'adivinha'}</p></div>
-    <div class="ss-cnh"><p class="ss-cnt">${ssIc('phone', 2)}<span class="ss-cntx">${tn.cd ? D : `Só ${D}`} vê a senha e ${how}</span></p><p class="ss-cnt">${ssIc('chat', 2)}<span class="ss-cntx">${tn.rule ? 'A equipe só pode dar um palpite por senha.' : 'A equipe pode dar quantos palpites quiser.'}</span></p></div></div>`; }
+    <div class="ss-cnh"><p class="ss-cnt">${ssIc('phone', 2)}<span class="ss-cntx">${tn.cd ? D : `Só ${D}`} vê a senha e ${how}</span></p><p class="ss-cnt">${ssIc('chat', 2)}<span class="ss-cntx">${tn.rule ? 'Um palpite por senha e um pulo por vez. Errou, a senha fica para outra vez.' : 'A equipe pode dar quantos palpites quiser.'}</span></p><p class="ss-cnt">${ssIc('foul', 2)}<span class="ss-cntx">Quebrou uma regra? Anule, e a senha vai para o fim do saco.</span></p></div></div>`; }
 /* pontos de cada fase, na linha da equipe */
 const ssF3Pts = k => `<span class="ss-f3-ps">${SS_F3.map((f, i) => { const on = i <= (G.rd || 0), p = G.hist.reduce((s, h) => s + (h.k === k && h.rule === i ? ssHPts(h) : 0), 0); return `<span class="ss-f3-p ${on ? '' : 'nx'}" style="--ss-f3c:${f[3]}">${ssIc(f[1], 2.2)}<span class="ss-f3-pn">${on ? p : '–'}</span></span>`; }).join('')}</span>`;
 /* as regras se somam: o que uma fase proíbe continua valendo nas seguintes */
@@ -15222,7 +15234,7 @@ function ssLounge(){
   if (c.mode === 'tf') return {name:'Super Senha', tag:'Três Fases: as mesmas senhas, cada vez com menos palavras',
     goal:`Fazer a sua equipe adivinhar ${B('o máximo de senhas')}, somando as três fases.`,
     steps:[[c.tfW === 'all' ? 'bag' : 'card', c.tfW === 'all' ? 'Cada um escolhe algumas senhas e põe no saco.' : 'O app sorteia as senhas da partida.'], ['hand', 'Um da equipe vê a senha e dá a dica; os outros adivinham.'], ['mask', 'Saco vazio, começa outra fase com as mesmas senhas: descrição livre, uma palavra só e mímica.']],
-    rules:[['cards', 'card', `${B(ssPl2(c.rCards, 'senha', 'senhas'))} no saco`], ['time', 'clock', `${B(tmTx(c.time))} por vez`], ['teams', 'list', `${B(ssPl2(c.tfT, 'equipe', 'equipes'))}, ${c.tmake === 's' ? 'sorteadas' : 'montadas à mão'}`], ['skip', 'rep', c.tfSk ? `Pulos ${B('livres')}` : `Na 1ª fase ${B('não dá para pular')}`]]};
+    rules:[['cards', 'card', `${B(ssPl2(c.rCards, 'senha', 'senhas'))} no saco`], ['time', 'clock', `${B(tmTx(c.time))} por vez`], ['teams', 'list', `${B(ssPl2(c.tfT, 'equipe', 'equipes'))}, ${c.tmake === 's' ? 'sorteadas' : 'montadas à mão'}`], ['skip', 'rep', c.tfSk ? `Pulos ${B('livres')} na 1ª fase` : `${B('1 pulo')} por vez, só da 2ª fase em diante`]]};
   const fmt = c.fmt === 'teams' ? `${B({2:'Duplas', 3:'Trios', 4:'Equipes de 4'}[c.tsize])}, ${c.tmake === 's' ? 'sorteadas' : 'montadas à mão'}` : c.fmt === 'rr' ? `${B('Todos com todos')}: cada dupla joga ${+c.rrrole === 2 ? 'ida e volta' : 'uma vez'}` : `${B('Cada um por si')}`;
   const end = c.endm === 'turns' ? `${B(ssPl2(c.turns, 'vez', 'vezes'))} de cada um` : c.endm === 'goal' ? `Até alguém chegar a ${B(ptTx(c.goal))}` : `${B(ssPl2(c.turns, 'vez', 'vezes'))} ou ${B(ptTx(c.goal))}, o que vier antes`;
   const sk = c.skipMode === 'free' ? `Pulos ${B('livres')}` : c.skipMode === 'lim' ? `${B(ssPl2(c.skips, 'pulo', 'pulos'))} por vez` : `Cada pulo tira ${B(ptTx(c.skipPts))}`;
@@ -15342,7 +15354,7 @@ function ssBotThink(b, g){
     ssShuffle(SS_BOTW.slice()).slice(0, g.cfg.bagN - have).forEach((w, i) => botLater(b, brnd(700, 2200) + i * 900, () => ga({t:'ssBagAdd', w}))); return; }
   if (g.phase === 'prep' && tn && (tn.g.includes(me) || tn.d.includes(me)) && ssCd(tn) === me) botLater(b, brnd(1400, 2600), () => { if (G && G.tn && G.tn.id === tn.id && G.tn.st === 'prep') ga({t:'ssReady'}); });
   if (g.phase === 'play' && tn && tn.dev === me && tn.st === 'go' && b.ssTn !== tn.id){ b.ssTn = tn.id; let log = '', v = 0;
-    const step = () => { if (!G || !G.tn || G.tn.id !== tn.id || G.tn.st !== 'go'){ return; } const r = Math.random(), m = r < .62 ? 'o' : r < .9 ? 's' : 'f';
+    const step = () => { if (!G || !G.tn || G.tn.id !== tn.id || G.tn.st !== 'go'){ return; } const r = Math.random(), m = r < .62 ? 'o' : r < .76 && ssTf() && tn.rule ? 'e' : r < .9 ? 's' : 'f';
       const vw = ssView(G.tn, log); if (!vw.out && (m !== 's' || ssSkipsLeft(vw) > 0) && !(m === 's' && G.tn.q[vw.Q[0]] && G.tn.q[vw.Q[0]].s === 'enc')){ log += m; ga({t:'ssLog', id: tn.id, log, v: ++v}); }
       botLater(b, brnd(1500, 3400), step); };
     botLater(b, Math.max(0, tn.t0 - hostNow()) + brnd(1200, 2600), step); }
@@ -17797,9 +17809,9 @@ class SsCj extends cjStage(ImStage) {
   }
   turn(){
     const c = G.cfg, w = this.who(), lr = c.mode === 'lr', q = SS_CJW.slice(0, lr ? Math.min(8, Math.max(5, c.lrN)) : 8).map(([w, k]) => ({w, c:k, d:1, s:'app'})); if (ssCjBag()) q[1] = {w: SS_CJB[0], s:'bag', by:[]};
-    return {id:'cj' + this.key, k: w.k, g: w.g, d: w.d, q, lr, dur: (lr ? c.lrTime : c.time) * 1000, t0:1, c0:1, st:'go', rule: c.rounds ? 0 : -1, dev:'', log:''};
+    return {id:'cj' + this.key, k: w.k, g: w.g, d: w.d, q, lr, dur: (lr ? c.lrTime : c.time) * 1000, t0:1, c0:1, st:'go', rule: c.rounds ? this.rl || 0 : -1, dev:'', log:''};
   }
-  base(){ const w = this.who(); this.fk = {teams: w.teams, hist:[], adj:{}, bag:{}, old:0, round:1}; this.e.classList.remove('cj-sv'); }
+  base(){ this.rl = 0; const w = this.who(); this.fk = {teams: w.teams, hist:[], adj:{}, bag:{}, old:0, round:1}; this.e.classList.remove('cj-sv'); }
   /* a camada da vez: o controle ocupa a tela toda; a carta na testa é um celular deitado por cima do rosto de quem adivinha. Continua a mesma de um passo para o outro */
   layer(log){
     const head = ssHead() && !ssCjOpp(); if (this.vw && this.sg.log === log) return this.vw; this.nl(1); const tn = this.turn(), k = this.sn = this.dm(() => { G.tn = tn; return ssPlayHTML(head ? 'head' : 'ctl').replace(/<button class="ss-(endt|fsb).*?<\/button>/g, ''); });
@@ -17812,7 +17824,7 @@ class SsCj extends cjStage(ImStage) {
   mark(r){ if (!this.sg) return; this.lg += r; this.sg.loud = !this.old; this.tick(); }
   tick(){
     const g = this.sg, el = this.vw, tn = this.tn; if (!g) return; const u = this.idle ? 0 : Math.min(performance.now() - this.s0, tn.dur * .3), t = tn.dur * .15 + u, v = ssView(tn, this.lg); g.sync(tn, this.lg, tn.t0 + t); const s = im$('.cj-sk', el), x = ssFmtT(tn.dur - t); if (s.textContent !== x) s.textContent = x;
-    const sk = im$('.ss-kb-sk', el), left = ssSkipsLeft(v), last = v.done[v.done.length - 1]; if (!sk) return; im$('small', sk).textContent = left !== Infinity ? `${left} ${left === 1 ? 'restante' : 'restantes'}` : tn.lr ? 'vai para o fim da lista' : ''; im$('.ss-kb-un small', el).textContent = last ? `${tn.q[last.i].w} · ${SS_RN[last.r]}` : 'nada ainda';
+    const sk = im$('.ss-kb-sk', el), left = ssSkipsLeft(v), last = v.done[v.done.length - 1]; if (!sk) return; if (tn.rule > 0 && ssTf()){ im$('b', sk).textContent = v.sk ? 'Já pulou' : 'Pular'; sk.classList.toggle('lock', !!v.sk); } im$('small', sk).textContent = ssTf() ? '' : left !== Infinity ? `${left} ${left === 1 ? 'restante' : 'restantes'}` : tn.lr ? 'vai para o fim da lista' : ''; im$('.ss-kb-un small', el).textContent = last ? `${tn.q[last.i].w} · ${SS_RN[last.r]}` : 'nada ainda';
     const li = im$('.ss-lrl', el); if (li){ const h = this.dm(() => ssLrListHTML(tn, v, true, false)); if (li._h !== h){ li._h = h; li.innerHTML = h; } }
   }
   /* fala de alguém: g = quem adivinha (ao lado do rosto), senão quem dá a dica */
@@ -17823,7 +17835,7 @@ class SsCj extends cjStage(ImStage) {
 const ssCjFace = s => { const A = s.A, w = s.who(), low = s.H < 520, z = low ? 74 : 104; s.ids().forEach(i => { if (!w.g.includes(i) && !w.d.includes(i)){ const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); } }); s.at(w.g[0], A.x + A.w / 2, A.y + 150 + z * .3, z, {n:false}); s.grid(w.d, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 50, false); s.look(A.x + A.w / 2, A.y); s.title(`Vez de ${gName(w.g[0])}`, G.cfg.gest === 'tilt' ? 'Incline o celular' : 'A mesa vê a carta'); };
 /* o dedo (ou o gesto) que marca: na testa segue o ajuste; no controle, o botão */
 async function ssCjMark(s, t, T0, r){
-  const el = s.vw, head = el && el.classList.contains('cj-sh'), c = G.cfg; if (!el) return; if (!head){ const b = im$({o:'.ss-kb-ok', s:'.ss-kb-sk', f:'.ss-kb-fo'}[r], el); await s.til(T0, t); s.go(b); await s.til(T0 + 750, t); s.tap(b); await s.til(T0 + 880, t); s.mark(r); return; }
+  const el = s.vw, head = el && el.classList.contains('cj-sh'), c = G.cfg; if (!el) return; if (!head){ const b = im$({o:'.ss-kb-ok', s:'.ss-kb-sk', e:'.ss-f3-kb', f:'.ss-kb-fo'}[r], el); await s.til(T0, t); s.go(b); await s.til(T0 + 750, t); s.tap(b); await s.til(T0 + 880, t); s.mark(r); return; }
   const f = im$('.cj-si', el), hold = r === 'f'; await s.til(T0, t);
   if (c.gest === 'tilt' && !hold){ s.away(); s.an(f, [{transform:'none'}, {transform:`perspective(700px) rotateX(${r === 'o' ? -42 : 42}deg)`, offset:.45}, {transform:'none'}], {duration:900, delay:300, easing:'ease-in-out'}); await s.til(T0 + 760, t); s.mark(r); return; }
   const z = hold || c.gest !== 'halves' ? im$('.ss-st', el) : im$(r === 'o' ? '.cj-zr' : '.cj-zl', el) || im$('.ss-st', el), two = !hold && c.gest === 'taps' && (r === 'o') !== (c.tap1 === 'ok'); s.go(z); await s.til(T0 + 750, t); s.tap(z); if (two){ await s.til(T0 + 1080, t); s.tap(z); } await s.til(T0 + (hold ? 1500 : two ? 1220 : 880), t); s.mark(r);
@@ -17849,6 +17861,8 @@ const SS_CJ = {
     const el = (s.base(), s.put(''), s.shades(0), s.layer('oo')), h = el.classList.contains('cj-sh'); if (h){ ssCjFace(s); s.foot(imSay('Travou? Siga em frente')); await s.til(600, t); s.say(SS_CJW[2][2]); await s.til(1500, t); s.say('Hmm…', 1); }
     const T0 = h ? 1900 : 700, T1 = T0 + (h ? 3300 : 2500); await ssCjMark(s, t, T0, 's'); if (h){ await s.til(T0 + 2000, t); s.say(SS_CJW[3][0] + '!'); s.foot(imSay('Disse a senha? Segure para anular')); } await ssCjMark(s, t, T1, 'f'); await s.til(T1 + 1900, t); s.away(); if (h) s.put('');
   },
+  /* Três Fases, da 2ª em diante: um pulo por vez, e o palpite errado também tira a senha da vez */
+  async f3(s, t){ s.nl(); s.base(); s.rl = 1; s.put(''); s.shades(0); s.layer('o'); await ssCjMark(s, t, 900, 's'); await ssCjMark(s, t, 3300, 'e'); await s.til(5000, t); s.away(); },
   async rounds(s, t){
     const A = s.A, h = Math.min(116, (A.h - 20) / 3), y0 = A.y + (A.h - h * 3 - 20) / 2; s.base(); s.nl(); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); s.title(ssTf() ? 'Três fases' : 'Três rodadas', G.cfg.rSame ? ssTf() ? 'Com as mesmas senhas' : 'Com as mesmas cartas' : 'Com cartas novas'); s.foot(imSay('A dica fica cada vez mais difícil')); s.put('');
     for (let i = 0; i < 3; i++){ await s.til(500 + i * 900, t); const [a, ic, b] = ssRl()[i], e = imEl('cj-ru im-it', `<span class="cj-ri">${ssIc(ic, 2.2)}</span><span class="cj-rx"><b class="cj-ra">${a}</b><span class="cj-rb">${b}</span></span>`); e.style.cssText = `left:${A.x}px;width:${A.w}px;top:${y0 + i * (h + 10)}px;height:${h}px`; s.ui.append(e);
@@ -17893,6 +17907,7 @@ const CJ_M = {
         S1('roles', 'Um fala, a equipe adivinha', 'Só quem dá a dica vê a senha. A cada vez é uma pessoa.'),
         S1('play', 'Acertou? Vem a próxima', `São ${tm} por vez. Quem dá a dica toca em Acertou.`),
         S1('rounds', 'As mesmas senhas, três fases', 'Saco vazio, começa a fase seguinte. Guarde as dicas na memória!'),
+        S1('f3', 'Um pulo, um palpite', 'Da 2ª fase em diante. Pulou ou errou, a senha fica para outra vez.'),
         S1('score', 'Vence quem somar mais', 'Cada acerto vale 1 pt, e as três fases somam.')].filter(Boolean);
       return [ssCjBag() && c.bagN && S1('bag', 'Escreva senhas', `Cada um põe ${ssPl2(c.bagN, 'senha', 'senhas')} no saco.${c.judge === 'no' ? '' : c.judge === 'vote' ? ' Achou injusta? A mesa vota no fim da vez.' : ' Achou injusta? O anfitrião decide.'}`),
         S1('team', {teams:`Joguem em ${tz}`, rr:'Todos com todos', solo:'Cada um por si'}[c.fmt], {teams: c.tmake === 's' ? 'O app sorteia, e os pontos são da equipe.' : 'O anfitrião monta as equipes, e os pontos são delas.', rr:`Cada um faz dupla com todos. ${c.rrpts === 'b' ? 'Os dois pontuam.' : 'Só quem adivinha pontua.'}`, solo: c.sgive !== 'all' && c.giverPts ? 'O acerto vale para quem adivinha e para quem deu a dica.' : 'Cada um adivinha na sua vez e soma os próprios pontos.'}[c.fmt]),

@@ -9,7 +9,7 @@ const JOGOS = {
   impostor: {mapa:'IM_CJ', def:'IM_DEF', calmo:'escrita', so:'fixa', casos: {normal: '{}', saco: `{src:['app','bag']}`, nota: `{cl:'note', clo:true, ctime:30, imps:2, know:true, last:'type'}`, escrita: `{cl:'write', swap:false, last:'no'}`, fixa: `{dec:'fixed', maxr:2, vtime:0, cat:false, rounds:1}`, prenda: `{prn:true, prW:['fim'], prT:['prenda','dose']}`, pego: `{prn:true, prW:['pego'], prT:['dose'], prN:3}`}, abre: 'intro',
     fim: {bag:4600, card:5300, clue:6600, write:6700, decide:4700, vote:5700, drop:7200, pay:9800, score:3700}},
   senha: {mapa:'SS_CJ', def:'SS_DEF', calmo:'solo', so:'tv', casos: {normal: `{room:'on'}`, saco: `{room:'on', src:['app','bag'], rounds:true, gest:'taps', skipMode:'lim'}`, tv: `{room:'on', where:'tv', tsize:3, enc:true, look:'plate', foulPts:1}`, rajada: `{room:'on', mode:'lr', fmt:'rr'}`, fases: `{...ssPresets('tf')[0][5], mode:'tf', room:'on'}`, solo: `{room:'on', fmt:'solo', who:'opp', gest:'tilt', endm:'goal'}`, inclina: `{room:'on', gest:'tilt', skipMode:'cost', endm:'both'}`}, abre: /^(teams|prep)$/,
-    fim: {bag:4600, team:3600, roles:2600, play:8000, skip:8600, rounds:3200, enc:4400, score:4400}},
+    fim: {bag:4600, team:3600, roles:2600, play:8000, skip:8600, f3:6400, rounds:3200, enc:4400, score:4400}},
 };
 const JG = process.env.JOGO || 'cara', J = JOGOS[JG], CASOS = J.casos, FIM = J.fim;
 (async () => {

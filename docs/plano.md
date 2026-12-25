@@ -306,6 +306,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
     categorias que ligam e desligam como as outras; a pronta “Cultura pop” dos dois jogos dá preferência a elas e “Para crianças” ganhou os personagens fáceis. No Rabisco Sem Fio,
     161 nomes que dá para desenhar, com a chave “Personagens e cultura pop”. Os outros jogos não sorteiam palavras do banco.
 20. **Feito, publicado na v218 com o ok do dono; falta ele conferir nos celulares e no Telão.** Três Fases (pedido do dono, dez/2026): terceiro jogo do Super Senha, em equipes. A mesa escolhe as senhas (40 de fábrica, divididas certinho), e as mesmas
+    - **Correções feitas no branch, esperam o ok do dono:** contagem 3, 2, 1 separada do relógio da vez e regras iguais às do jogo de caixa (um pulo por vez na 2ª e na 3ª fase, botão Errou, anulada no fim do saco, 1ª fase continuando da mesma senha).
     voltam em descrição livre, uma palavra só e mímica, com as proibições se somando. Nenhuma senha aparece no Telão nem nos outros celulares; um celular só ou um por pessoa, com o anfitrião de mediador se
     quiser. Teste: `tests/ss-fases.js`.
 

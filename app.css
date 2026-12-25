@@ -3237,7 +3237,7 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-tlb{flex:none;min-width:calc(var(--ss-tu)*62);text-align:right;font:800 calc(var(--ss-tu)*46)/1 var(--ss-disp);color:var(--ss-tp);font-variant-numeric:tabular-nums}
 .ss-tls{display:grid;grid-template-columns:repeat(var(--ss-tn),minmax(0,1fr));gap:calc(var(--ss-tu)*4);margin-top:calc(var(--ss-tu)*14)}
 .ss-tlc{height:calc(var(--ss-tu)*26);border-radius:calc(var(--ss-tu)*8);display:grid;place-items:center;color:#fff;background:var(--ss-ok)}
-.ss-tlc.s{background:var(--ss-sk)}.ss-tlc.f{background:var(--ss-no)}
+.ss-tlc.s{background:var(--ss-sk)}.ss-tlc.ss-f3-er{background:#d9772b}.ss-tlc.f{background:var(--ss-no)}
 .ss-tlc.m{background:color-mix(in srgb,var(--tx) 12%,transparent);color:var(--tx3)}
 .ss-tlc.x{opacity:.35}
 .ss-tlc > .ss-ic{width:min(calc(var(--ss-tu)*17),86%);height:calc(var(--ss-tu)*17)}
@@ -3315,6 +3315,7 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-tri::before{content:"";position:absolute;top:3px;left:3px;width:34px;height:28px;border-radius:8px;z-index:-1;transform:translateX(calc(var(--ti) * 37px));background:var(--ss-tc,var(--ss-ok));transition:transform .3s var(--spring),background-color .2s}
 .ss-tri:has(> [data-r=s][aria-pressed=true]){--ss-tc:var(--ss-sk)}
 .ss-tri:has(> [data-r=f][aria-pressed=true]){--ss-tc:var(--ss-no)}
+.ss-tri:has(> [data-r=e][aria-pressed=true]){--ss-tc:#d9772b}
 .ss-tri > button{height:28px;border-radius:8px;display:grid;place-items:center;color:var(--tx3);transition:color .2s}
 .ss-tri > button > svg{width:17px;height:17px}
 .ss-tri > button[aria-pressed=true]{color:#fff}
@@ -5387,3 +5388,12 @@ body.settings[data-win=pr] .sheet-body{display:flex;flex-direction:column;overfl
 .ss-f3-ti > .ss-ic{width:16px;height:16px;color:var(--g)}
 .mode:not(.ss-kbo) > .ss-f3-bm > .ss-bagbox{flex-direction:row;justify-content:center;gap:22px;min-height:0}
 .mode:not(.ss-kbo) > .ss-f3-bm .ss-bagw{width:118px;height:134px}
+/* 2ª e 3ª fases: Errou e Pular dividem a linha */
+.ss-f3-kb{--kc:#d9772b}
+.ss-f3-kp > .ss-kb-sk{grid-column:auto}
+/* contagem 3, 2, 1 de quem não vê a carta: por cima da tela da vez, desfocada. O Encerrar fica de fora, para continuar valendo */
+.ss-cdw{position:absolute;inset:0;z-index:8;pointer-events:none}
+.ss-cdw::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--app) 62%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+.ss-cdn > .ss-cdw::before{opacity:1}
+.ss-gw > .ss-endt{position:relative;z-index:9}
+.ss-cdo > .ss-big{font-size:min(112px,17vw);white-space:nowrap}

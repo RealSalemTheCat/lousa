@@ -1,17 +1,41 @@
 // Três Fases do Super Senha: partida inteira com jogadores de mentira, no celular e no Telão.
 // COTA (a divisão das senhas não fecha), SACO (saco errado), FASES (as senhas mudam de uma fase para a outra), PULA (pulou na 1ª fase),
 // VAZOU (senha à vista de quem não deu a dica, no celular ou no Telão), REGRA (falta uma regra que continua valendo), CELULAR (aparelho errado), LISTA (a lista da equipe está incompleta), ERRO.
-// Uso: [N=6] [SCH=light] [CEL=360x640] [TV=800x1280] [FOTOS=1] node tests/ss-fases.js [cada|um|media|app|so|lista]
+// 'regras' confere o caminho das senhas no saco (PULO, ERROU, ANULA, SEGUE) e a contagem separada do relógio da vez (RELOGIO).
+// Uso: [N=6] [SCH=light] [CEL=360x640] [TV=800x1280] [FOTOS=1] node tests/ss-fases.js [cada|um|media|app|so|lista|regras]
 const { launch, phone, hostTv, room, done } = require('./lib');
-const MODOS = { cada: {}, um: { tfD: 'one' }, media: { tfM: 'host' }, app: { tfW: 'app' }, so: { room: 'off' }, lista: { tfS: true } };
+const MODOS = { cada: {}, um: { tfD: 'one' }, media: { tfM: 'host' }, app: { tfW: 'app' }, so: { room: 'off' }, lista: { tfS: true }, regras: {} };
 const N = +(process.env.N || 7), FOTOS = !!process.env.FOTOS, S = process.env.SCH || 'dark', [TW, TH] = (process.env.TV || '1366x650').split('x').map(Number);
 const bad = []; const fail = (k, t) => { bad.push(k + ' ' + t); console.log('  ' + k, t); };
 // textos soltos na página que são iguais a uma das senhas
 const SEES = L => { const n = s => s.trim().toLowerCase(), S = new Set(L.map(n)), o = []; const w = document.createTreeWalker(document.body, 4); while (w.nextNode()){ const p = w.currentNode.parentElement; if (S.has(n(w.currentNode.data)) && p.offsetWidth && !/SCRIPT|STYLE/.test(p.tagName)) o.push(w.currentNode.data + ' em .' + p.className); } return o; };
+/* o caminho de cada senha, com o saco à mostra: uma vez da 1ª fase e uma da 2ª, no celular do anfitrião */
+async function regras(b, errs){
+  const H = await phone(b), W = ms => H.waitForTimeout(ms), ev = x => H.ev(x), st = () => ev(`({q:G.tn && ssView(G.tn, ssLogNow()).Q.map(i => G.tn.q[i].w), log:ssLogNow(), ph:G.phase})`), M = async c => { await ev(`ssMark('${c}')`); await W(480); return st(); };
+  await ev(`S.g.scheme='${S}'; save(); applyTheme(); simStart(${N})`); await W(2600); await ev(`startMode('senha')`); await W(700);
+  await ev(`ssBank().then(() => { G.cfg.mode = 'tf'; ssPreset(G.cfg, ssPresets('tf')[0]); Object.assign(G.cfg, {room:'on', tfD:'one', tfW:'app', rCards:12, time:60, foulPts:3}); act({t:'ssStart'}); })`); await W(900);
+  for (const a of [`{t:'ssDraw', mode:'all'}`, `{t:'ssDrawSkip'}`, `{t:'ssTeamsOk'}`, `{t:'ssFaseGo'}`]){ await ev(`act(${a})`); await W(400); } if (await ev('G.phase') !== 'prep'){ fail('ERRO', 'não chegou à vez: ' + await ev('G.phase')); return; }
+  const vez = async () => { await ev(`act({t:'ssReady'})`); await W(4700); return (await st()).q; }, fim = async () => { await ev(`act({t:'ssEndTurn'})`); for (let i = 0; i < 25 && await ev('G.phase') === 'play'; i++) await W(200); const r = await ev(`({d:SSD.deck.map(x => x.w), c:G.hist[G.hist.length - 1].cards.map(e => e.w + ':' + e.r), p:ssHPts(G.hist[G.hist.length - 1])})`); await ev(`act({t:'ssNext'})`); await W(300); return r; };
+  // 1ª fase: sem pulo; a anulada vai para o fim e pode voltar; o tempo acabou, a vez seguinte começa na mesma senha
+  let q = await vez(), r = await M('s'); if (r.log) fail('PULO', 'pulou na 1ª fase'); r = await M('f'); if (r.q[11] !== q[0] || r.q[0] !== q[1]) fail('ANULA', 'não foi para o fim: ' + r.q);
+  await M('o'); r = await fim(); if (r.d.join() !== [...q.slice(2), q[0]].join()) fail('SEGUE', '1ª fase embaralhou: ' + r.d); if (r.p !== 1) fail('ANULA', 'tirou pontos: ' + r.p);
+  let n = (await vez())[0]; if (n !== q[2]) fail('SEGUE', `começou em ${n}, era ${q[2]}`);
+  for (let i = 0; i < 11 && await ev('G.phase') === 'play'; i++) await M('o'); for (let i = 0; i < 25 && await ev('G.phase') === 'play'; i++) await W(200); await ev(`act({t:'ssNext'})`); await W(400); if (await ev('G.phase') !== 'score') fail('ERRO', 'a 1ª fase não acabou: ' + await ev('G.phase')); await ev(`act({t:'ssScoreGo'})`); await W(300); await ev(`act({t:'ssFaseGo'})`); await W(400);
+  // 2ª fase: um pulo; errar não gasta o pulo; nenhuma das duas volta nesta vez, e todas voltam para o saco
+  q = await vez(); await H.shot('f3-regras-2'); r = await M('s'); if (r.q.includes(q[0]) || r.q.length !== 11) fail('PULO', 'a pulada ficou na vez'); await H.shot('f3-regras-2b'); r = await M('s'); if (r.log !== 's') fail('PULO', 'pulou duas vezes: ' + r.log);
+  await M('e'); r = await M('e'); if (r.log !== 'see' || r.q.length !== 9) fail('ERROU', r.log + ' ' + r.q.length); await ev('ssUndo()'); await W(300); r = await M('e'); if (r.log !== 'see') fail('ERROU', 'desfazer: ' + r.log);
+  r = await M('f'); if (r.q[8] !== q[3]) fail('ANULA', '2ª fase'); for (let i = 0; i < 8; i++) await M('o'); r = await M('o'); if (r.log.length !== 13) fail('ANULA', 'a anulada não voltou nesta vez: ' + r.log);
+  for (let i = 0; i < 25 && await ev('G.phase') === 'play'; i++) await W(200); r = await ev(`({d:SSD.deck.map(x => x.w), c:G.hist[G.hist.length - 1].cards.map(e => e.r).sort().join('')})`); if (r.d.slice().sort().join() !== q.slice(0, 3).sort().join()) fail('SACO', '2ª fase: ' + r.d); if (r.c !== 'eeooooooooos') fail('SACO', 'conferência: ' + r.c); await W(2600); await H.shot('f3-regras-vez');
+  // contagem de quem não vê a carta: o relógio fica no tempo cheio, mesmo se a vez é encerrada antes do "Vai!"
+  await ev(`act({t:'ssNext'})`); await W(300); await ev(`(() => { const t = G.teams.find(t => !t.m.includes(myId())); G.cfg.tfD = 'each'; G.tn.k = 't' + G.teams.indexOf(t); G.tn.d = [t.m[0]]; G.tn.g = t.m.slice(1); G.tn.dev = t.m[0]; gPush(); act({t:'ssReady'}); })()`);
+  const rl = () => ev(`({l:ssPlayEl && ssPlayEl._left, n:ssPlayEl && (ssPlayEl.querySelector('.ss-cdo') || {}).textContent || '', b:!!ssPlayEl && ssPlayEl.classList.contains('ss-cdn')})`); let v = []; for (let i = 0; i < 13; i++){ await W(190); const x = await rl(); v.push(x.n); if (x.l !== 60000) fail('RELOGIO', 'na contagem: ' + x.l); }
+  if (!v.includes('3') || !v.includes('2')) fail('RELOGIO', 'sem 3 e 2: ' + v); await H.shot('f3-regras-cont'); await ev(`act({t:'ssEndTurn'})`); for (let i = 0; i < 8; i++){ await W(180); const x = await rl(); if (x.l > 60000 || x.l < 59990) fail('RELOGIO', 'depois de encerrar: ' + x.l); if (i === 4) await H.shot('f3-regras-enc'); }
+  errs.push(...H.errs); await H.close();
+}
 (async () => {
   const b = await launch(), errs = [];
   for (const m of process.argv[2] ? [process.argv[2]] : Object.keys(MODOS)){
-    console.log(m); const { H, T } = await hostTv(b, { n: N, w: TW, h: TH }), W = ms => H.waitForTimeout(ms), ev = x => H.ev(x);
+    console.log(m); if (m === 'regras'){ await regras(b, errs); continue; } const { H, T } = await hostTv(b, { n: N, w: TW, h: TH }), W = ms => H.waitForTimeout(ms), ev = x => H.ev(x);
     await ev(`S.g.scheme='${S}'; save(); applyTheme()`);
     const sh = async (n, tv) => { if (!FOTOS) return; await H.shot(`f3-${m}-${n}`); if (tv !== 0) await T.screenshot({ path: `${__dirname}/out/f3-${m}-${n}-tv.png` }); };
     await ev(`startMode('senha')`); await W(700); await ev(`act({t:'cfg', k:'mode', v:'tf'})`).catch(() => 0);
