@@ -1,6 +1,6 @@
-# Banco de palavras do Super Senha
+# Banco de palavras do Super Senha e do Impostor
 
-Banco de palavras do modo Super Senha. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são 11.599: cerca de 9.000 curadas (fonte `a`) e 2.650 tiradas da OpenWordNet-PT e revisadas (fonte `d`). Por tipo: 6.396 simples, 3.584 compostas e 1.619 expressões.
+Banco de palavras dos modos Super Senha e Impostor. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são 14.975: cerca de 12.300 curadas (fonte `a`) e 2.650 tiradas da OpenWordNet-PT e revisadas (fonte `d`). Por tipo: 7.272 simples, 6.084 compostas e 1.619 expressões.
 
 ## Onde fica e como o app lê
 
@@ -13,7 +13,7 @@ palavra|categoria|dificuldade|fonte|tipo
 
 | Campo | Valores |
 |---|---|
-| palavra | como aparece na carta: minúscula, com acento, pode ter espaço (`guarda-chuva`, `fio dental`) |
+| palavra | como aparece na carta: minúscula, com acento, pode ter espaço (`guarda-chuva`, `fio dental`); nas categorias 22 a 24, nome próprio com maiúscula |
 | categoria | índice em `SS_CATS` (abaixo) |
 | dificuldade | `1` fácil, `2` normal, `3` difícil |
 | fonte | `a` = curada à mão; `d` = existe na OpenWordNet-PT e entrou por ela (opção "Dicionário") |
@@ -38,7 +38,8 @@ palavra|categoria|dificuldade|fonte|tipo
 | 8 | Roupas e acessórios | 18 | Cinema, TV e internet |
 | 9 | Veículos | 19 | Expressões e ditados |
 | | | 20 | Escola e ciência |
-| | | 21 | Dia a dia e sociedade |
+| 22 | Cultura pop | 21 | Dia a dia e sociedade |
+| 23 | Personagens | 24 | Famosos |
 
 A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js`, sempre **no fim**: a ordem é o índice, e trocar a ordem muda a categoria das palavras que já existem. Também é preciso um ícone (o 4º campo de `SS_CATS` é o nome do ícone em `SS_I`).
 
@@ -48,7 +49,7 @@ A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js
 - **Sem conjugação**: verbo só no infinitivo ("pular corda"), nunca "pulou", "pulando".
 - **Sem plural**, a não ser quando a coisa só existe assim ("óculos", "parabéns").
 - **Palavras compostas são bem-vindas** e ficam ao lado das simples: "pé" e "pé de moleque" podem conviver.
-- **Sem nomes próprios de pessoas, marcas ou nomes comerciais.** Exceção aprovada: "jet ski", porque é como as pessoas falam ("moto aquática" também fica).
+- **Nomes próprios só nas categorias 22, 23 e 24** (pedido do dono, dez/2026): veja a seção abaixo. Nas outras, sem nomes próprios de pessoas, marcas ou nomes comerciais. Exceção aprovada: "jet ski", porque é como as pessoas falam ("moto aquática" também fica).
 - **Público adulto**: o jogo é jogado principalmente por maiores de 18 anos. Bebida alcoólica e palavras do dia a dia adulto entram; nada de palavrão.
 - **Dificuldade**:
   - pelo quão **comum** a palavra é entre adultos (não pelo que uma criança conhece);
@@ -58,6 +59,15 @@ A categoria nova entra em `SS_CATS` **e** em `SS_CSHORT` (nome curto) em `app.js
 - **Sem duplicatas**: mesma grafia, sem diferença de maiúscula nem entre hífen e espaço. **O acento conta**: "camelo" e "camelô", "maçã" e "maca" são palavras diferentes e ficam as duas. Uma palavra pertence a uma categoria só, a que for mais óbvia.
 - **Dificuldade** (revista senha a senha em dez/2026, depois de a mesa reclamar de difíceis marcadas como normais): **fácil** = uma criança de 8 anos conhece e descreve; **normal** = qualquer adulto conhece e usa no dia a dia; **difícil** = pouco habitual, de um assunto só (bicho, planta ou ferramenta que nem todos conhecem, termo técnico, regional ou antigo) ou abstrata demais para dar dica. Na dúvida entre normal e difícil, difícil.
 - **Equilíbrio**: cada categoria com pelo menos ~150 palavras e nenhuma dificuldade com menos de 12% dela.
+
+## Cultura pop, Personagens e Famosos
+
+- **Cultura pop**: obras e modas (filmes, séries, novelas, programas, músicas, bandas, videogames, redes sociais). **Personagens**: só gente inventada. **Famosos**: só gente de verdade, de hoje ou da história.
+- **Escrita** com maiúsculas, números e pontuação (`PROPRIOS` no `montar.py`); com espaço, o tipo é sempre composta, mesmo quando o título começa com verbo.
+- **Título** como ficou conhecido no Brasil. Um nome por pessoa ou obra; nome que já existe em outra categoria (`Pantera Negra`, `Avatar`) fica só lá.
+- **Dificuldade** nos Famosos e na Cultura pop: fácil = quase todo adulto brasileiro conhece; normal = a maioria reconhece; difícil = de um assunto ou de uma época só. Nos **Personagens**, fácil é só o que uma criança pode conhecer, porque eles entram em "Para crianças".
+- **Ficam de fora** políticos em atividade e gente conhecida por crime ou acusação grave: o jogo é para rir, não para brigar.
+- O Rabisco Sem Fio tem lista própria (`RS_POP` em `app.js`), só com o que dá para desenhar.
 
 ## Tipo (simples, composta, expressão)
 

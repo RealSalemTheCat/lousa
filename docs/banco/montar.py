@@ -22,16 +22,18 @@ SAIDA = os.path.join(RAIZ, 'palavras.js')
 # Mesma ordem de SS_CATS em app.js (a ordem é o índice).
 CATS = ['animais', 'comidas', 'frutas', 'objetos', 'lugares', 'profissoes', 'musica', 'esportes',
         'roupas', 'veiculos', 'corpo', 'plantas', 'folclore', 'natureza', 'acoes', 'pessoas',
-        'sentimentos', 'festas', 'midia', 'expressoes', 'escola', 'cotidiano']
+        'sentimentos', 'festas', 'midia', 'expressoes', 'escola', 'cotidiano', 'pop', 'personagens', 'famosos']
+PROPRIOS = {'pop', 'personagens', 'famosos'}   # nomes próprios: maiúsculas, números e pontuação valem; nunca são expressão
 NOMES = ['Animais', 'Comidas e bebidas', 'Frutas e legumes', 'Objetos', 'Lugares', 'Profissões',
          'Música e instrumentos', 'Esportes e jogos', 'Roupas e acessórios', 'Veículos', 'Corpo', 'Plantas',
          'Folclore e mitos', 'Natureza', 'Ações e brincadeiras', 'Pessoas e família',
          'Sentimentos e reações', 'Festas e ocasiões', 'Cinema, TV e internet', 'Expressões e ditados',
-         'Escola e ciência', 'Dia a dia e sociedade']
+         'Escola e ciência', 'Dia a dia e sociedade', 'Cultura pop', 'Personagens', 'Famosos']
 MINIMO = 150          # palavras por categoria
 PISO = .12           # cada dificuldade tem pelo menos essa parte da categoria (a proporção da partida é escolhida no jogo)
 P = "(?:[dn]')?[a-zà-öø-ÿ]+"  # palavra; aceita "d'" e "n'" no começo (pau-d'água, burros n'água)
 LETRAS = re.compile(f"^{P}(?:[ -]{P})*$")
+NOME = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿćŌō0-9 .,'&/*-]+$")
 
 # Tipos: simples = uma palavra só, com ou sem hífen ("cachorro", "beija-flor"); composta = nome de duas ou mais palavras
 # separadas por espaço ("pé de moleque", "peixe grande");
@@ -47,6 +49,7 @@ NOMES_AR = {'ar', 'bar', 'lar', 'mar', 'par', 'colar', 'luar', 'olhar', 'jantar'
 
 def tipo(p, cid):
     if ' ' not in p: return 's'
+    if cid in PROPRIOS: return 'c'
     if cid in ('expressoes', 'acoes'): return 'e'
     prim = p.split(' ')[0]
     return 'e' if VERBO.match(prim) and prim not in NOMES_AR and len(prim) > 2 else 'c'
@@ -83,10 +86,10 @@ def ler():
                     erros.append(f'{onde}: espaço sobrando em {w!r}'); continue
                 if '`' in w or '${' in w or '|' in w:
                     erros.append(f'{onde}: caractere proibido em {w!r}'); continue
-                if w != w.lower():
+                if cid not in PROPRIOS and w != w.lower():
                     erros.append(f'{onde}: tem maiúscula: {w!r}'); continue
-                if not LETRAS.match(w):
-                    erros.append(f'{onde}: só letras, espaço e hífen: {w!r}'); continue
+                if not (NOME if cid in PROPRIOS else LETRAS).match(w):
+                    erros.append(f'{onde}: caractere que não pode: {w!r}'); continue
                 if d not in ('1', '2', '3'):
                     erros.append(f'{onde}: dificuldade deve ser 1, 2 ou 3: {d!r}'); continue
                 if s not in ('a', 'd'):
@@ -136,13 +139,13 @@ def contagens(finais):
     print(f'    simples: {tp["s"]}   compostas: {tp["c"]}   expressões: {tp["e"]}')
     print(f'    fonte a (curada): {fontes["a"]}   fonte d (dicionário): {fontes["d"]}')
 
-CABEC = '''/* Banco de palavras do Super Senha. NÃO EDITE À MÃO: gerado por docs/banco/montar.py a partir de docs/banco/*.tsv.
+CABEC = '''/* Banco de palavras do Super Senha e do Impostor. NÃO EDITE À MÃO: gerado por docs/banco/montar.py a partir de docs/banco/*.tsv.
    Formato: uma palavra por linha, "palavra|categoria|dificuldade|fonte|tipo"
    - categoria: índice em SS_CATS (app.js): 0 Animais, 1 Comidas e bebidas, 2 Frutas e legumes, 3 Objetos,
      4 Lugares, 5 Profissões, 6 Música e instrumentos, 7 Esportes e jogos, 8 Roupas e acessórios, 9 Veículos,
      10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Pessoas e família,
      16 Sentimentos e reações, 17 Festas e ocasiões, 18 Cinema, TV e internet, 19 Expressões e ditados,
-     20 Escola e ciência, 21 Dia a dia e sociedade
+     20 Escola e ciência, 21 Dia a dia e sociedade, 22 Cultura pop, 23 Personagens, 24 Famosos
    - dificuldade: 1 fácil, 2 normal, 3 difícil
    - fonte: a = banco curado do app, d = dicionário (tirada da OpenWordNet-PT e revisada)
    - tipo: 1 palavra simples, 2 palavra composta, 3 expressão
