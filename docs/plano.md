@@ -487,10 +487,10 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 4. **Feito no branch, falta o ok do dono:** três temas novos (Climão, Confissões e Família), nível para maiores de 18 e mais perguntas: 598 em 15 temas. O número em `CA_VER` acompanha a versão publicada.
 5. **Feito no branch, falta o ok do dono:** pimenta no meio da partida. Cada um tem uma (ajustável de 0 a 9), quem pede primeiro escolhe um de três envelopes e a próxima pergunta sai mais quente; o anfitrião e a maioria da mesa podem vetar. Em Gerenciar, as últimas perguntas que saíram podem ser banidas depois. Conserta também “Devolver” uma pergunta banida, que na v205 mexia na lista do Super Senha.
 
-## 21. Prendas (proposta no branch, espera o ok do dono)
+## 21. Prendas (adiadas para depois da festa de 26/12, proposta guardada no branch `claude/project-thread-u5ubs2`)
 
 Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na preparação e o momento definido ali. Vem desligada de fábrica. Código no bloco “Prendas” do `app.js` (`pr-`); a cena serve a qualquer jogo que use o palco do Impostor.
 
 1. **Proposta pronta no É a Sua Cara:** paga quem sai na foto a cada N vezes; pote de prendas ou copos de dose, escolha de quem paga ou sorteio, trocar uma vez, Pagou ou Fugiu, limite de doses por pessoa. No laboratório: “Prenda”, “Doses”, “Prenda ou dose”, “Prenda sorteada” e “Fugiu da prenda”.
-2. Depois do ok: lista das prendas escritas pela turma (a opção “Suas” ainda não tem onde escrever), último da partida pagando depois do pódio, mais prendas prontas, predefinição pronta, guia no CLAUDE.md e bateria completa.
+2. Ao retomar: juntar com a main (pimenta e “Como joga”) e fazer: lista das prendas escritas pela turma (a opção “Suas” ainda não tem onde escrever), último da partida pagando depois do pódio, mais prendas prontas, predefinição pronta, guia no CLAUDE.md e bateria completa.
 3. Outros jogos, em ordem: Impostor (mesmo palco), Super Senha, Adedonha e Junta 5 no placar da rodada, Segue o Fluxo e Rabisco.
