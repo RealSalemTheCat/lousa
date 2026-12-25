@@ -5193,10 +5193,8 @@ html[data-scheme=light] .gv-l{--gv-c3:#0b7a45;--gv-c2:#1b62b0;--gv-c1:#8a5a00;--
 .pr-k{position:absolute;padding:0;border:0;border-radius:calc(var(--pr-w)*.1);background:#1a1450;color:#fff;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.2),0 20px 40px -14px rgba(0,0,0,.65);-webkit-tap-highlight-color:transparent}
 .pr-k.on{pointer-events:auto;cursor:pointer}
 .pr-k:focus-visible{outline:3px solid #fff;outline-offset:5px}
-.pr-f,.pr-bk{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;overflow:hidden;transition:transform .16s cubic-bezier(.3,1.4,.5,1),box-shadow .16s,opacity .16s}
-.pr-bk{display:none}
-.pr-bkd > .pr-bk{display:block}
-.pr-f::after,.pr-bk::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(var(--pr-w)*.02) #ffb3d1}
+.pr-f{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;overflow:hidden;transition:transform .16s cubic-bezier(.3,1.4,.5,1),box-shadow .16s,opacity .16s}
+.pr-f::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(var(--pr-w)*.02) #ffb3d1}
 .pr-k-dose > .pr-f::after{box-shadow:inset 0 0 0 calc(var(--pr-w)*.02) #ffe2a0}
 .pr-as{position:absolute;left:0;top:0;width:100%;height:100%}
 .pr-an{fill:#fff;font:800 32px/1 var(--im-tt);text-anchor:middle}
@@ -5205,9 +5203,37 @@ html[data-scheme=light] .gv-l{--gv-c3:#0b7a45;--gv-c2:#1b62b0;--gv-c1:#8a5a00;--
 .pr-gs{display:block;width:100%;height:auto;overflow:visible}
 .pr-up > .pr-f{transform:translateY(-4%) scale(1.05)}
 .pr-dm > .pr-f{transform:scale(.95);opacity:.5}
-.pr-tl{position:absolute;left:0;right:0;top:66%;bottom:0;display:grid;place-items:center}
-.pr-tb{display:flex;font-family:var(--im-tt);font-weight:900;line-height:1;color:#ffd24a;text-shadow:0 .055em 0 #ff3f86,0 .11em 0 #7a1147}
-.pr-tc{display:block;font-style:normal;transform-origin:50% 100%}
+/* as duas metades da placa: juntas são uma tábua só */
+.pr-kl{border-top-right-radius:0;border-bottom-right-radius:0}
+.pr-kr{border-top-left-radius:0;border-bottom-left-radius:0}
+.pr-kl.pr-up,.pr-kr.pr-up{z-index:2}
+/* a placa no pescoço: o alto com o nome, na cor da pessoa, e o motivo embaixo */
+.pr-rp{position:absolute;left:0;top:0;pointer-events:none}
+.pr-rs{display:block;overflow:visible}
+.pr-rl1{fill:none;stroke:#f3d9a8;stroke-width:4;stroke-linecap:round}
+.pr-ht{white-space:nowrap}
+.pr-bd{position:absolute;border-radius:16px;overflow:hidden;background:#fff3d6;color:#2a1505;box-shadow:0 5px 0 #c98f3c,0 26px 44px -16px rgba(0,0,0,.65)}
+.pr-bh{position:absolute;left:0;right:0;top:0;display:grid;place-items:center;background:var(--c);color:#17130c;font-family:var(--uif);font-weight:800;line-height:1;white-space:nowrap}
+.pr-bl{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.06em;font-family:var(--im-tt);font-weight:900;line-height:1;text-transform:uppercase;white-space:nowrap}
+.pr-lw{display:block;font-weight:900}
+.pr-br{position:absolute;border-radius:12px;transform-origin:0 0}
+/* tomate: no ar, estourado no rosto e no botão */
+.pr-tm{position:absolute;z-index:2;pointer-events:none}
+.pr-ti,.pr-si{display:block;width:100%;height:100%;overflow:visible}
+.pr-sp{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none}
+.pr-tmb{flex:none;width:50px;height:50px;padding:9px;border-radius:50%;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}
+.pr-tw{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pr-tw > .pr-ti{flex:none;width:26px;height:26px}
+.pr-tt{display:block}
+/* no fim da partida: cobrar vem primeiro, numa linha só dele */
+.mf:has(> .pr-bf),.pf-f:has(> .pr-bf){flex-wrap:wrap}
+.mf > .nbtn.pr-bf,.pf-f > .nbtn.pr-bf{flex:1 0 100%;max-width:none;order:-1}
+/* “Paga!” sai da boca de quem grita */
+.pr-ch{position:absolute;z-index:11;display:grid;place-items:center;border-radius:999px;background:#fff;color:#17130c;font-family:var(--im-tt);font-weight:900;line-height:1;pointer-events:none;transform-origin:var(--px) 100%;box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
+.pr-ch::after{content:'';position:absolute;left:calc(var(--px) - 6px);bottom:-5px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.pr-cl::after{left:-4px;bottom:calc(50% - 6px)}
+.pr-cr::after{left:auto;right:-4px;bottom:calc(50% - 6px)}
+.pr-cl,.pr-cr{transform-origin:var(--px) 50%}
 /* a prenda: a carta da pergunta, com a janela em que as prendas correm */
 .pr-no{position:absolute;border-radius:24px;overflow:hidden;background:#fffaf0;color:#17241c;box-shadow:0 2px 0 rgba(0,0,0,.14),0 24px 48px -16px rgba(0,0,0,.6)}
 .pr-hd{position:absolute;left:0;right:0;top:0;height:var(--pr-hh);z-index:1;display:flex;align-items:center;justify-content:center;gap:9px;background:#ff5c9a;color:#2a0716;font:800 calc(var(--pr-hh)*.36)/1 var(--uif)}
