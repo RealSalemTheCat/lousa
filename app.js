@@ -13356,6 +13356,7 @@ function ssCfgOk(k, v){
   if (k === 'tipo'){ const t = Array.isArray(v) ? SS_DEF.tipo.filter(x => v.includes(x)) : []; return t.length ? t : undefined; }
   if (k === 'wd' || k === 'wt') return mixOk(v) ? v.slice() : undefined;
   if (k === 'cw') return mixCwOk(v);
+  if (k === 'tfP') return typeof v === 'string' && /^[\w-]{0,40}$/.test(v) ? v : undefined;   // de quem é o celular da vez (vazio = o do anfitrião)
   if (k === 'cats') return Array.isArray(v) && v.length ? v.map(Number).filter(x => x >= 0 && x < SS_CATS.length) : undefined;
   return undefined;
 }
