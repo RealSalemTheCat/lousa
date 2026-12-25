@@ -120,3 +120,6 @@ v214 cel:impostor-regras*     três categorias a mais e outros exemplos
 v214 cel:rabisco-palavra*     banco do app com personagens e cultura pop: outras palavras na carta
 v215 cel:cara-regras*        seção Prendas na preparação e mais duas predefinições prontas na conta da barra
 v217 cel:impostor-regras*     seção Prendas na preparação e mais duas predefinições prontas na conta da barra
+v218 cel:senha-regras*        terceiro jogo (Três Fases) no seletor da preparação
+v218 cel:senha-ssf3*          telas novas do Três Fases (não existiam antes)
+v218 tv:senha-ssf3*           telas novas do Três Fases (não existiam antes)

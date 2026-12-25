@@ -305,7 +305,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
 19. **Feito (v214), falta conferir no aparelho.** Cultura pop, Personagens e Famosos no banco (pedido do dono, dez/2026): 3.376 nomes novos no Super Senha e no Impostor, em três
     categorias que ligam e desligam como as outras; a pronta “Cultura pop” dos dois jogos dá preferência a elas e “Para crianças” ganhou os personagens fáceis. No Rabisco Sem Fio,
     161 nomes que dá para desenhar, com a chave “Personagens e cultura pop”. Os outros jogos não sorteiam palavras do banco.
-20. **Feito no branch, espera o ok do dono.** Três Fases (pedido do dono, dez/2026): terceiro jogo do Super Senha, em equipes. A mesa escolhe as senhas (40 de fábrica, divididas certinho), e as mesmas
+20. **Feito, publicado na v218 com o ok do dono; falta ele conferir nos celulares e no Telão.** Três Fases (pedido do dono, dez/2026): terceiro jogo do Super Senha, em equipes. A mesa escolhe as senhas (40 de fábrica, divididas certinho), e as mesmas
     voltam em descrição livre, uma palavra só e mímica, com as proibições se somando. Nenhuma senha aparece no Telão nem nos outros celulares; um celular só ou um por pessoa, com o anfitrião de mediador se
     quiser. Teste: `tests/ss-fases.js`.
 
