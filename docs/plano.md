@@ -510,10 +510,10 @@ Pedido do dono (dez/2026): ele puxava um jogo e as pessoas seguiam com a janela 
 4. **Feito.** Ao voltar de uma queda no meio da partida, o mesmo cartão diz que está voltando para a sala, até o jogo reabrir.
    Teste: `node tests/entrada.js`. Falta: conferir com a turma, inclusive entrando pelo QR.
 
-## 22. Prendas (adiadas para depois da festa de 26/12, proposta guardada no branch `claude/project-thread-u5ubs2`)
+## 22. Prendas (proposta refeita, espera a avaliação do dono; não entra na festa de 26/12; branch `claude/project-thread-u5ubs2`)
 
 Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na preparação e o momento definido ali. Vem desligada de fábrica. Código no bloco “Prendas” do `app.js` (`pr-`); a cena serve a qualquer jogo que use o palco do Impostor.
 
-1. **Proposta pronta no É a Sua Cara:** paga quem sai na foto a cada N vezes; pote de prendas ou copos de dose, escolha de quem paga ou sorteio, trocar uma vez, Pagou ou Fugiu, limite de doses por pessoa. No laboratório: “Prenda”, “Doses”, “Prenda ou dose”, “Prenda sorteada” e “Fugiu da prenda”.
-2. Ao retomar: juntar com a main (pimenta e “Como joga”) e fazer: lista das prendas escritas pela turma (a opção “Suas” ainda não tem onde escrever), último da partida pagando depois do pódio, mais prendas prontas, predefinição pronta, guia no CLAUDE.md e bateria completa.
+1. **Proposta refeita no É a Sua Cara** (o dono achou a primeira amadora): uma cena só, em cima da pimenta em cena única. A foto vira a carta “Prenda!”, que se abre em duas (prenda ou doses); a escolhida vira a carta com o desafio sorteado ou o copo que enche por dose; no fim ela volta a ser foto, com quem pagou de volta dentro ou vazia, se fugiu. O fundo da mesa muda por passagem (papel recortado e bebida, em `heat`). Ajustes: quando se paga (saiu na foto, votou sozinho), o que se paga, quem escolhe, trocar uma vez, doses, limite por pessoa e a lista “Suas”, em que a turma escreve as prendas. No laboratório: “Prenda”, “Doses”, “Prenda ou dose”, “Prenda sorteada” e “Fugiu da prenda”.
+2. Falta, depois do ok do dono: juntar de novo com a main (depois da v211), último da partida pagando depois do pódio, mais prendas prontas, predefinição pronta, passo no “Como joga”, guia no CLAUDE.md e bateria completa. “Votou sozinho”, “Pode trocar uma vez” e o limite de doses são ideias nossas, à espera da opinião dele.
 3. Outros jogos, em ordem: Impostor (mesmo palco), Super Senha, Adedonha e Junta 5 no placar da rodada, Segue o Fluxo e Rabisco.
