@@ -2565,7 +2565,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 211')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 212')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -17828,13 +17828,23 @@ function fitVVNow(){
       // falta espaço: na escrita da Adedonha sobrariam menos de 2,5 campos à vista entre o título e o rodapé de tamanho normal
       modeEl.classList.toggle('kb-min', k && h < KB_LOW && !!G && G.mode !== 'con'); } };
   const own = G && (G.mode === 'con' || (G.mode === 'senha' || bagIm()) && G.phase === 'bag');   // telas com ajuste próprio
+  const min0 = kbMinBox();
   if (mOn && G && G.mode === 'con') cxKbMove(fit); else if (mOn && own) ssKbMove(fit); else fit();
   // o espaço mudou com um campo aberto: ele continua à vista
   const a = document.activeElement;
   if (mOn && a && a.matches('input,textarea') && modeEl.contains(a) && !own && performance.now() - KBP.at > 600) fieldInView(a, '.ans');
+  kbMinMove(min0);
 }
 /* teclado por cima da página (iPhone): a página continua do tamanho da tela e só a parte visível diminui. As janelas presas
    à tela usam --vvt e --vvb (o que está escondido em cima e embaixo). No Android a página encolhe e os dois ficam em 0 */
+/* o que recolhe com o teclado aberto em tela apertada (kb-min): a barra de predefinições e "Mostrar como joga". O lugar final já está
+   valendo, com a lista rolada até o campo; daqui em diante é só a passagem, na ida e na volta */
+const kbMinBox = () => typeof modeEl === 'undefined' ? [] : [...modeEl.querySelectorAll('.pd-b, .cj-b')].map(el => { const c = getComputedStyle(el); return {el, on: modeEl.classList.contains('kb-min'), v: {height: c.height, marginBottom: c.marginBottom, paddingTop: c.paddingTop, paddingBottom: c.paddingBottom, borderWidth: c.borderTopWidth, opacity: c.opacity, visibility: 'visible', overflow: 'hidden'}}; });
+function kbMinMove(L){
+  const on = typeof modeEl !== 'undefined' && modeEl.classList.contains('kb-min');
+  L.forEach(x => { if (x.on === on) return; if (x.el._kbm) x.el._kbm.cancel(); if (calm()) return; const [z] = kbMinBox().filter(y => y.el === x.el); if (!z) return;
+    const a = x.el._kbm = x.el.animate([x.v, z.v], {duration:240, easing:'cubic-bezier(.35,.05,.2,1)'}); a.onfinish = () => { x.el._kbm = null; }; });
+}
 const KB_LOW = 405;   // altura visível, em px, abaixo da qual o título e o rodapé encolhem
 const kbField = () => { const a = document.activeElement; return !!a && (a.isContentEditable || a.matches('textarea,input:not([type=range]):not([type=color])')); };
 let kbCover = 0;

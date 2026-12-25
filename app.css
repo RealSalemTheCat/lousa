@@ -4386,6 +4386,12 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .mode.kb-min .mf.mfs .nbtn{flex:0 1 auto}
 .mode.kb-min .mf.mfs .mfill-n{flex:none;font-size:12px;line-height:1.25;white-space:normal}
 .mode.kb-min .mf.mfs .mfull:empty{display:none}
+/* na preparação, a barra de predefinições e "Mostrar como joga" recolhem enquanto a pessoa escreve (o campo ficava atrás delas) e voltam
+   com o teclado fechado; a passagem é de kbMinMove */
+.mode.kb-min .pd-b,.mode.kb-min .cj-mf > .cj-b{height:0;min-height:0;padding-top:0;padding-bottom:0;border-width:0;overflow:hidden;opacity:0;visibility:hidden}
+.mode.kb-min .pd-b{margin-bottom:0}
+.mode.kb-min .cj-mf > .cj-b{margin-bottom:-8px}
+.mode.kb-min .cj-mf{padding-top:6px;padding-bottom:6px}
 .mode.kb-on .mhint{position:static} /* preso embaixo, o aviso cobria o campo */
 /* ================= Impostor (im-): baile de máscaras ==========   Um palco só (.im, class ImStage em app.js), do começo ao fim da rodada: as pessoas são sempre os mesmos elementos, e quem
    move é o app, por transform. Medidas em px do palco; tablet e Telão ampliam o palco inteiro.

@@ -40,11 +40,15 @@ const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/6
     const fecha = async () => { await H.evaluate(() => document.activeElement && document.activeElement.blur()); await kb(0); await H.waitForTimeout(1000); };
     // título e rodapé não movem a página; com lista para rolar, rolam a lista
     const zonas = async nome => { const mb = await box('.mode .mb'); if (!mb) return; console.log(tg, nome, 'lista à vista', Math.round(mb.h), 'para rolar', mb.max);
+      if (mb.h < 100) F('APERTO', `${nome}: lista com ${Math.round(mb.h)} px`);
       for (const z of ['.mode .mh .mt', '.mode .mf']){ const r = await box(z); if (!r || !r.h) continue;
         await H.evaluate(() => { document.querySelector('.mode .mb').scrollTop = 0; }); if (!await drag(z.endsWith('mf') ? 12 : r.x, r.y, -60)) F('PAGINA', `${nome} ${z}`);
         const s = await box('.mode .mb'); if (mb.max > 60 && s.sc < 40) F('ROLA', `${nome} ${z}: andou ${Math.round(s.sc)}`); }
-      await H.evaluate(() => { const m = document.querySelector('.mode .mb'); m.scrollTop = m.scrollHeight; }); const p = await box('.mode .mb');
-      if (!await drag(6, p.b - 20, -50)) F('PAGINA', nome + ': lista já no fim'); };
+      // uma sugestão dos bots pode chegar no meio e a lista deixar de estar no fim: aí vale tentar de novo
+      let fim = false; for (let i = 0; i < 3 && !fim; i++){ const alt = () => H.evaluate(() => document.querySelector('.mode .mb').scrollHeight), a = await alt();
+        await H.evaluate(() => { const m = document.querySelector('.mode .mb'); m.scrollTop = m.scrollHeight; }); const p = await box('.mode .mb');
+        fim = await drag(6, p.b - 20, -50); if (!fim && await alt() === a) break; }
+      if (!fim) F('PAGINA', nome + ': lista já no fim'); };
     const inteira = async nome => { const m = await box('.mode'); if (Math.abs(m.b - HH) > 1 || m.t > 64) F('VOLTA', `${nome}: jogo em ${Math.round(m.t)}-${Math.round(m.b)} de ${HH}`); };
 
     await campo('jogador-lousa', '#txt, .txt').catch(() => {}); await fecha();
@@ -76,7 +80,8 @@ const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/6
     await ev(`startMode('rabisco')`); await ev(`(act({t:'cfg', k:'src', v:'bag'}), act({t:'start'}))`, 900); await campo('rs-saco', '#rsBagIn'); await zonas('rs-saco'); await fecha(); await inteira('rs-saco'); await ev('endMode()', 900);
     await ev(`startMode('rabisco')`); await ev(`(act({t:'cfg', k:'src', v:'cards'}), act({t:'start'}))`, 900); await campo('rs-palavra', '#rsDealIn'); await zonas('rs-palavra'); await fecha(); await ev('endMode()', 900);
     // Super Senha: nomes, saco preto, encomenda e palavras banidas
-    await ev(`startMode('senha')`, 1200); await ev(`(G.cfg.room = 'off', gPush())`); if (await H.$('#ssNmIn')){ await campo('ss-nome', '#ssNmIn'); await zonas('ss-nome'); await fecha(); }
+    await ev(`startMode('senha')`, 1200); await ev(`(G.cfg.room = 'off', gPush())`); if (await H.$('#ssNmIn')){ await campo('ss-nome', '#ssNmIn'); await zonas('ss-nome'); await fecha();
+      const v = await H.evaluate(() => ['.pd-b', '.cj-b'].filter(q => { const e = document.querySelector('.mode ' + q); return !e || e.offsetHeight < 40 || getComputedStyle(e).opacity < 1; })); if (v.length) F('VOLTA', 'ss-nome: não voltou ' + v); }
     await ev(`numBox({title:'Tempo', v:60, min:10, max:300, unit:'segundos', onOk(){}})`); await campo('numero', '.cfm-n');
     const ok = await box('#cfm [data-c="ok"]'); if (ok.b > HH - KB) F('ESCONDE', 'numero: botão OK atrás do teclado'); await fecha(); await H.click('#cfm [data-c="no"]'); await H.waitForTimeout(300);
     await ev(`(S.g.ssBan = Array.from({length:30}, (_, i) => ({w:'palavra' + i, c:'Animais', q:'h', at:Date.now()})), ssBanOpen())`); await campo('ss-banidas', '.ss-bnin');

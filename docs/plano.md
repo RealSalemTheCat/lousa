@@ -162,6 +162,10 @@ campo aberto fica à vista; caixas e folhas (número, palavras banidas, nome, en
 duplo não amplia a página. `tests/iphone.js` abre todas as telas com campo em três tamanhos de iPhone. Ninguém testou num iPhone de verdade:
 roteiro no item 9 de `tests/quedas-manual.md`.
 
+Na v212: no iPhone SE, a barra de predefinições e "Mostrar como joga" deixavam 22 px de lista na preparação do Super Senha, e o campo de nome
+ficava coberto. Em tela apertada, as duas recolhem enquanto a pessoa escreve e voltam com o teclado fechado (`kbMinMove`): a lista passou a 122 px,
+e a da sugestão de categoria da Adedonha, de 54 para 120. Tela folgada não muda. O teste agora falha com menos de 100 px de lista.
+
 ## 3. Tela preta depois de fechar os Ajustes no meio do Conexões (feito, falta conferir no aparelho)
 
 Relatos (dez/2026): abrir a Sala, ou os Ajustes para ver a versão, no meio do Conexões e, ao fechar, a tela toda ficou escura e
