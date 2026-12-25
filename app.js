@@ -2668,7 +2668,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 222')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 223')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -16783,7 +16783,7 @@ const caKeep = () => { if (NET.role === 'host' && CAD) try{ localStorage.setItem
 function caLoad(){ if (CAD && G && CAD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.cad') || 'null'); if (d && G && d.gid === G.gid) CAD = d; }catch(_){} }
 
 /* ---------- perguntas (perguntas.js, carregado só quando o modo abre) ---------- */
-const CA_VER = 211;
+const CA_VER = 223;
 function caBank(){
   if (CAB) return Promise.resolve(CAB); if (caBankW) return caBankW;
   return caBankW = new Promise(res => {
