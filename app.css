@@ -3123,6 +3123,10 @@ html[data-scheme=dark]{--ss-ok:#3ddc84;--ss-sk:#5aa9ff;--ss-no:#ff5d6c;--ss-stag
 .ss-skl.veil .ss-skw{filter:blur(6px);user-select:none;-webkit-user-select:none}
 .ss-berr{min-height:18px;margin:-6px 0 6px;font:600 13px var(--uif);color:var(--danger);opacity:0}
 .ss-berr.info{color:var(--acc-tx)}
+/* "já existe no banco": ocupa a mesma linha do aviso de erro, sem empurrar nada */
+.ss-inbk{height:18px;margin:-24px 0 6px;font:600 13px/18px var(--uif);color:var(--tx2);white-space:nowrap;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .2s,transform .24s cubic-bezier(.2,.8,.3,1),visibility 0s .24s}
+.ss-inbk.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.ss-kbo .ss-bagm .ss-inbk{flex:none;margin:-20px 0 2px}
 .ss-mine{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .ss-mine > span{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font:600 13.5px var(--uif)}
 .ss-mine > span > button{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--tx3)}

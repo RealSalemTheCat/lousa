@@ -28,6 +28,8 @@ run ss-cartas.js
 run ss-tempo-fim.js
 run ss-contesta.js
 run ss-tempo.js
+run ss-ja-existe.js
+CEL=320x568 run ss-ja-existe.js
 run ss-saco.js
 CEL=360x640 run ss-saco.js
 run ss-guardadas.js

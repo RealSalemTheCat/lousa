@@ -28,7 +28,7 @@ const PAL = ['Chinelo virado', 'Pastel de feira', 'Tio do pavê', 'Fila de banco
     const salto = (r, q) => { let m = 0; for (let i = 1; i < r.length; i++) m = Math.max(m, Math.abs(r[i][1] - r[i-1][1]) / Math.max(1, (r[i][0] - r[i-1][0]) / 16.7)); const d = Math.abs(r[r.length-1][1] - r[0][1]); if (m > Math.max(14, d * .4)) no('SALTO', `${scheme} ${q}: ${Math.round(m)} de ${Math.round(d)}`); };
     salto(await mede(KB), 'abre'); await wait(200); await shot('3-teclado'); const vis = CH - KB, B = await box('.ss-bagw'), I = await box('.ss-addf');
     if (!B || B[1] < 50 || B[3] > I[1] + 2 || B[3] - B[1] < 90) no('TECLADO', `${scheme} saco ${B} campo ${I}`); if (!I || I[3] > vis || vis - I[3] > 90) no('TECLADO', `${scheme} campo ${I} teclado em ${vis}`);
-    await H.fill('#ssBagIn', 'Rapadura'); await H.click('.ss-addf button'); const via = []; for (let i = 0; i < 7; i++){ await shot('4-cai-' + i); via.push(await H.evaluate(() => { const s = document.querySelector('.ss-slip'); if (!s) return null; const r = s.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), !!s.closest('.ss-slipw')]; })); }
+    await H.fill('#ssBagIn', 'Rapadura da vó'); await H.click('.ss-addf button'); const via = []; for (let i = 0; i < 7; i++){ await shot('4-cai-' + i); via.push(await H.evaluate(() => { const s = document.querySelector('.ss-slip'); if (!s) return null; const r = s.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), !!s.closest('.ss-slipw')]; })); }
     if (!via.some(Boolean) || via.some(v => v && (v[0] < 0 || (!v[2] && v[1] > vis)))) no('TECLADO', `${scheme} papel ${JSON.stringify(via)}`);
     if (!await ate(async () => await num() === 9, 3000)) no('CHOVE', scheme + ' depois de escrever ' + await num());
     // puxar uma guardada: a pessoa não vê qual é
@@ -42,8 +42,8 @@ const PAL = ['Chinelo virado', 'Pastel de feira', 'Tio do pavê', 'Fila de banco
     const nS = await H.ev('ssSack().length'), nT = await H.ev('G.pl.length'); if (nS !== PAL.length + nT) no('GUARDA', `${scheme} ${nS}, esperado ${PAL.length + nT}`);
     // cartas: a de outra partida se apresenta; a derrubada na contestação não fica
     await H.ev(`(act({t:'ssDraw', mode:'all'}), act({t:'ssDrawSkip'}), act({t:'ssTeamsOk'}), 1)`); if (!await H.ev(`SSD.bag.concat(G.tn.q).filter(x => x.s === 'bag' && x.old).length === 9`)) no('GUARDA', scheme + ' cartas de outra partida');
-    await H.ev(`(G.hist.push({k:G.tn.k, g:G.tn.g, d:G.tn.d, round:1, rule:-1, cards:[{w:'Rapadura', s:'bag', by:[myId()], r:'f', x:1, i:0}], bonus:0, dur:1, ts:[]}), act({t:'ssEndNow'}), 1)`); await wait(500);
-    if (await H.ev(`ssSack().some(x => x.w === 'Rapadura')`)) no('GUARDA', scheme + ' derrubada ficou');
+    await H.ev(`(G.hist.push({k:G.tn.k, g:G.tn.g, d:G.tn.d, round:1, rule:-1, cards:[{w:'Rapadura da vó', s:'bag', by:[myId()], r:'f', x:1, i:0}], bonus:0, dur:1, ts:[]}), act({t:'ssEndNow'}), 1)`); await wait(500);
+    if (await H.ev(`ssSack().some(x => x.w === 'Rapadura da vó')`)) no('GUARDA', scheme + ' derrubada ficou');
     // o cartão que vale é o da final (o do fim simples fica por baixo)
     for (let k = 0; k < 60 && !await H.ev('!!(PF.sh && PF.sh.S)'); k++) await wait(200); await H.ev('(PF.sh.skip(), 1)'); for (let k = 0; k < 120 && !await H.ev('PF.sh.t > PF.sh.T.Tp + 2.5'); k++) await wait(200);
     await H.click('.pf .pf-gob'); if (!await ate(() => H.evaluate(() => !!document.querySelector('.pf .ss-gd')))) no('FIM', scheme + ' o cartão não aparece na tela de destaques'); await wait(900);
