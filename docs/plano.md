@@ -525,7 +525,7 @@ Pedido do dono (dez/2026): as janelas entravam animadas e sumiam de repente ao f
 2. **Feito.** Na preparação e nas janelas, as linhas que mudam deslizam, em vez de pular.
 3. **Feito.** O voltar do celular fecha a caixa que está por cima; antes, minimizava o jogo e deixava a caixa aberta.
 4. Teste: `node tests/janelas.js`, que acusa janela nova que suma de repente. Falta o dono conferir no celular.
-5. **Feito; espera o ok do dono para publicar.** Em aparelho que engasga, o painel de ajustes do Tema, o menu Mais, o anel da lousa e as categorias ainda podiam sumir antes de a animação aparecer. Agora esperam a animação acabar.
+5. **Feito (v216).** Em aparelho que engasga, o painel de ajustes do Tema, o menu Mais, o anel da lousa e as categorias ainda podiam sumir antes de a animação aparecer. Agora esperam a animação acabar.
 
 ## 23. Prendas (É a Sua Cara: publicado na v215; falta o dono conferir no celular e no Telão)
 
