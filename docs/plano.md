@@ -491,7 +491,7 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
    Antes e depois com o app rodando: `mockups/telao-real/`.
 6. **Publicado na v204.** Sons gerais do Telão no nível dos sons dos jogos (`tvLoud`; medida em `node tests/tv-som.js`). Falta ouvir na TV de verdade.
 7. O redesenho geral do Telão deixou de ser prioridade depois da v201 (dono, dez/2026).
-8. **Feito, falta publicar e o dono ouvir na TV.** "Só no Telão" calava só o sorteio da letra; agora vale para o jogo inteiro, tutorial incluído, no anfitrião e nos convidados. Nos celulares ficam os sons de interface.
+8. **Publicado na v219, falta o dono ouvir na TV.** "Só no Telão" calava só o sorteio da letra; agora vale para o jogo inteiro, tutorial incluído, no anfitrião e nos convidados. Nos celulares ficam os sons de interface.
    Se a TV perde o sinal ou está com o som bloqueado, os celulares voltam a tocar. Placares do Segue o Fluxo e da Adedonha ganharam na TV os sons que só existiam no celular. Teste: `node tests/tv-som-so.js [jogo]`.
 
 ## 19. Jogo novo: É a Sua Cara (publicado na v205; falta o dono conferir no celular e na TV)
