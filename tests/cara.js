@@ -1,5 +1,5 @@
 // É a Sua Cara: banco de perguntas, segredo dos votos, quedas, quem chega no meio, um celular só, saco preto e posição de tudo na tela.
-// Uso: node tests/cara.js [banco|ordem|segredo|entra|passa|saco|pimenta|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
+// Uso: node tests/cara.js [banco|repete|ordem|segredo|entra|passa|saco|pimenta|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
 // Falha com: BANCO (pergunta fora do padrão ou repetida), VAZOU (voto antes da hora ou de quem é), VOLTA (voto dado sem sinal se perdeu, anfitrião recarregou), ENTRA (quem chegou não vota),
 // PIMENTA (quem pediu primeiro, devolução, veto, escolha, quem saiu, banidas), PASSA (a vez de quem está sem celular), SACO, ORDEM (a contagem com suspense perde voto, erra a ficha que decide ou ameaça quem não devia), FORA (algo saiu do palco), COBRE (rosto ou nome por cima de outro, da pergunta ou do relógio), FIM e ERRO.
 const { pair, launch, phone, wait, OUT } = require('./netlib'), fs = require('fs'), path = require('path');
@@ -12,6 +12,11 @@ const CASE = {
     for (const [id, nome, cor, , txt0, lv] of [...w.CA_BANK, ...w.CA_HOT]){ const L = txt0.split('\n').filter(Boolean).map(l => lv ? l + '|' + lv : l); if (L.length < (lv ? 14 : 20)) no('BANCO', nome + ' com ' + L.length); if (!/^#[0-9a-f]{6}$/.test(cor)) no('BANCO', 'cor de ' + id);
       for (const l of L){ const [t, h, v, x] = l.split('|'); if (x !== undefined || !n.hasOwnProperty(v)) no('BANCO', 'linha: ' + l); n[v]++; if (!/^Quem .+\?$/.test(t) || t.length > 74 || t.split(' ').some(p => p.length > 16)) no('BANCO', 'pergunta: ' + t + ' ' + t.length); if (!h || h.length > 26) no('BANCO', 'título: ' + h); for (const k of [norm(t), 'h ' + norm(h)]){ if (seen.has(k)) no('BANCO', 'repetida: ' + l); seen.add(k); } } }
     console.log('banco', JSON.stringify(n)); return [];
+  },
+  // com um tema só e só as de maiores de 18 há 3 perguntas: trocando 30 vezes, nenhuma pode voltar na mesma partida
+  async repete(b){
+    const H = await phone(b); await H.ev(`(simStart(3), S.g.mute = true, 1)`); await wait(1500); await start(H, `{vtime:0, cats:['dia'], lv:[4]}`);
+    const L = JSON.parse(await H.ev(`(() => { const L = [G.q.t]; for (let i = 0; i < 30; i++){ caDeal(1); L.push(G.q.t); } return JSON.stringify(L); })()`)); if (new Set(L).size !== L.length) no('REPETE', L.filter((x, i) => L.indexOf(x) !== i).join(' ')); return [H];
   },
   // 8.000 mesas sorteadas: a ordem das fichas é teatro, mas os votos são os mesmos e a ficha marcada é a última que muda quem está na frente
   async ordem(b){

@@ -4918,6 +4918,11 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .ca-p1{padding:0 6px;font:800 14px/24px var(--uif)}
 .ca-p2,.ca-p0{display:block;border-radius:12px;color:#fff;background:var(--ca-pb)}
 .ca-p2{--ca-pb:#e8322a}.ca-p0{--ca-pb:#4a2a2a}
+/* o ponto que vira dois: vermelho que se espalha e algarismo que rola */
+.ca-pr{position:relative;display:flex;justify-content:center;overflow:hidden;height:24px;min-width:24px;box-sizing:border-box;border-radius:12px;background:#ffd34d}
+.ca-prf{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:#e8322a;transform:translate(-50%,-50%) scale(0)}
+.ca-prs,.ca-prw{position:relative;transition:color .12s}.ca-prw{height:24px;overflow:hidden}.ca-pr2 > .ca-prs,.ca-pr2 > .ca-prw{color:#fff}
+.ca-prc,.ca-prd{display:block}.ca-prd{height:24px;text-align:center}
 .im.ca .im-bs{white-space:nowrap}
 /* preparação */
 .ca-g2.ca-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -4939,9 +4944,19 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .ca-pb.mine{background:#ffd04a}
 .ca-pq{position:absolute;right:-5px;bottom:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#3a0a10;color:#fff;font:800 12px/20px var(--uif);text-align:center}
 .ca-pg{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;z-index:4;pointer-events:none;transform:translate(calc(var(--bx,20px)*-1.05),var(--by,-20px)) scale(var(--bs,1))}
-/* a cena escurece em volta de onde a pimenta cai */
-.ca-vl{position:absolute;left:0;top:0;right:0;bottom:0;z-index:23;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),rgba(50,7,4,.86),rgba(16,3,6,.9) 70%)}
-.ca-pmt{position:absolute;z-index:25;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:.12em;white-space:nowrap;pointer-events:none;color:#fff3df;font-family:var(--im-tt)}
+/* o fundo em brasa, por trás das luzes e de todos; o fogo que o traz é desenhado no mesmo lugar */
+.ca-hb{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;transition:opacity .45s}
+.im.ca.ca-warm{--fg:#fff;--fg2:rgba(255,255,255,.88);--pn:rgba(255,255,255,.12);--pl:rgba(255,255,255,.2);--foot:rgba(28,3,8,.5);--sh:rgba(0,0,0,.5);--rib:#ffd24a}
+/* as luzes verdes da mesa apagam um pouco, para a brasa não ficar turva */
+.im.ca .im-cv{transition:opacity .4s}.im.ca.ca-warm .im-cv{opacity:.3}
+/* verso da carta apimentada: aviso do pedido e as três cartas antes de virar */
+.ca-pv{position:absolute;z-index:25;pointer-events:none;border-radius:24px;background:#2b0f0c;box-shadow:0 2px 0 rgba(0,0,0,.2),0 24px 50px -16px rgba(0,0,0,.7)}
+.ca-bk{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;overflow:hidden;background:#2b0f0c}
+.ca-hc > .ca-bk{display:none}.ca-hc.ca-bkd > .ca-bk{display:block}
+.ca-bk::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(var(--ca-w)*.02) #ff7a2f,inset 0 calc(var(--ca-w)*-.14) calc(var(--ca-w)*.2) calc(var(--ca-w)*-.1) rgba(255,106,36,.75)}
+.ca-bt{position:absolute;left:0;right:0;top:0;height:62%;background:#ffb52e}
+.ca-chi.ca-bc{position:absolute}
+.ca-pvt{position:absolute;left:0;right:0;bottom:8%;display:flex;flex-direction:column;align-items:center;gap:.2em;white-space:nowrap;color:#fff3df;font-family:var(--im-tt)}
 .ca-pms{font-size:.46em;font-weight:800;line-height:1.15}
 .ca-pmb{display:flex;font-size:1em;font-weight:900;line-height:1.05;letter-spacing:.01em;color:#ffd24a;text-shadow:0 .055em 0 #cf1f24,0 .11em 0 #5b0c12}
 .ca-pml{display:block;font-style:normal;transform-origin:50% 100%}
@@ -4968,6 +4983,8 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .ca-q.ca-hot::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 3px #ff7a2f,inset 0 -34px 44px -30px rgba(255,106,36,.8)}
 .ca-q.ca-hot.ca-qs::after{box-shadow:inset 0 0 0 2.5px #ff7a2f,inset 0 -16px 22px -16px rgba(255,106,36,.8)}
 .ca-q.ca-hot .ca-qk{height:58px;padding-bottom:12px;box-sizing:border-box}
+/* a pimenta de quem pediu, à espera dos pontos */
+.ca-chi.ca-qp{flex:none;width:34px;height:34px;margin-right:2px}
 .ca-q.ca-hot .ca-qks{height:36px;padding-bottom:0}
 .ca-ql{position:absolute;left:-1px;right:-1px;bottom:-1px;width:calc(100% + 2px);height:18px;fill:#2b0f0c}
 .ca-q.ca-hot.x18{background:#14061c}.ca-q.ca-hot.x18 .ca-ql{fill:#14061c}

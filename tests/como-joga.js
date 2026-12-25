@@ -4,7 +4,7 @@
 const { launch, hostTv, wait, OUT } = require('./lib'), path = require('path');
 // JOGO=impostor muda o jogo. Nos casos de cada um: calmo = movimento reduzido na passagem, so = este celular fechou a explicação, abre = fase que vem depois
 const JOGOS = {
-  cara: {mapa:'CA_CJ', def:'CA_DEF', calmo:'um', so:'cego', casos: {normal: '{}', saco: `{src:['app','bag']}`, um: `{room:'off'}`, aponta: `{vt:'hand'}`, pts: `{pimw:'pts', pimx:3, pimr:'bet'}`, cego: `{pim:0, show:false, swap:false, self:false, vtime:0, board:0, score:'flee'}`}, abre: 'vote',
+  cara: {mapa:'CA_CJ', def:'CA_DEF', calmo:'um', so:'cego', casos: {normal: '{}', saco: `{src:['app','bag']}`, um: `{room:'off'}`, aponta: `{vt:'hand'}`, pts: `{pimw:'pts', pimx:3, pimr:'bet'}`, aposta: `{pimr:'bet'}`, cego: `{pim:0, show:false, swap:false, self:false, vtime:0, board:0, score:'flee'}`}, abre: 'vote',
     fim: {bag:4600, ask:2300, swap:4700, pass:3500, vote:5700, hand:8300, photo:7600, pim:8300, score:3700}},
   impostor: {mapa:'IM_CJ', def:'IM_DEF', calmo:'escrita', so:'fixa', casos: {normal: '{}', saco: `{src:['app','bag']}`, nota: `{cl:'note', clo:true, ctime:30, imps:2, know:true, last:'type'}`, escrita: `{cl:'write', swap:false, last:'no'}`, fixa: `{dec:'fixed', maxr:2, vtime:0, cat:false, rounds:1}`}, abre: 'intro',
     fim: {bag:4600, card:5300, clue:6600, write:6700, decide:4700, vote:5700, drop:7200, score:3700}},
