@@ -302,6 +302,9 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
 18. **Feito (v203), falta conferir no aparelho.** Cartas novas na vez (aprovadas em `mockups/super-senha-pular.html`): a pulada dá a volta e encaixa como a última da pilha, a próxima se levanta e gira;
     saco preto com névoa, encomenda que se desembrulha com confete na frente da carta, e acerto com visto, voo até os pontos (ou até a lista) e som que sobe a cada acerto seguido.
     Celular e Telão. `tests/ss-cartas.js` confere as marcas rápidas.
+19. **Feito, falta conferir no aparelho.** Cultura pop, Personagens e Famosos no banco (pedido do dono, dez/2026): 3.376 nomes novos no Super Senha e no Impostor, em três
+    categorias que ligam e desligam como as outras; a pronta “Cultura pop” dos dois jogos dá preferência a elas e “Para crianças” ganhou os personagens fáceis. No Rabisco Sem Fio,
+    161 nomes que dá para desenhar, com a chave “Personagens e cultura pop”. Os outros jogos não sorteiam palavras do banco.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
 

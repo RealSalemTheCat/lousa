@@ -4185,8 +4185,8 @@ const PD_READY = {
     ['rapid', 'Rapidinho', 'Rapidez', '3 rodadas, uma volta de dicas, 30 s', {cfg:{rounds:3, dec:'fixed', maxr:1, vtime:30, ltime:10}}],
     ['escuro', 'No escuro', 'Mais difícil', 'o impostor não sabe a categoria', {cfg:{cat:false}}],
     ['cump', 'Cúmplices', 'Mesa grande', '2 impostores que se conhecem', {cfg:{imps:2, know:true, vtime:90}}],
-    ['pop', 'Cultura pop', 'Tema', 'cinema, música, esportes e festas', {cfg:{cats:['midia', 'musica', 'esportes', 'festas', 'folclore']}}],
-    ['kids', 'Para crianças', 'Mais fácil', 'palavras fáceis, votação sem limite', {cfg:{diff:[1], vtime:0, ltime:30, cats:['animais', 'comidas', 'frutas', 'objetos', 'roupas', 'veiculos', 'natureza', 'escola']}}]],
+    ['pop', 'Cultura pop', 'Tema', 'filmes, séries, personagens e famosos', {cfg:{cats:['midia', 'musica', 'esportes', 'festas', 'folclore', 'pop', 'personagens', 'famosos'], cw:{pop:3, personagens:3, famosos:3}, wt:[50, 50, 0]}}],
+    ['kids', 'Para crianças', 'Mais fácil', 'palavras fáceis, votação sem limite', {cfg:{diff:[1], vtime:0, ltime:30, cats:['animais', 'comidas', 'frutas', 'objetos', 'roupas', 'veiculos', 'natureza', 'escola', 'personagens']}}]],
   cara: [['clas', 'Clássica', 'Equilibrada', '10 perguntas, leves e zoeira', {}],
     ['rapid', 'Rapidinha', 'Rapidez', '5 perguntas, 15 s para votar', {cfg:{rounds:5, vtime:15, board:0}}],
     ['apont', 'Apontando', 'Sem votar no celular', '3, 2, 1 e todo mundo aponta', {cfg:{vt:'hand', score:'cards'}}],
@@ -11694,8 +11694,10 @@ function syncRoomSoon(){
   }, 500);
 }
 /* ---------- Rabisco Sem Fio: desenhe, passe adiante, adivinhe ---------- */
-const RS_DEF = {src:'cards', pick:'dice', rounds:3, dt:60, gt:0, score:'comp', bagN:4, swaps:2, own:true, revBy:'owner', maxp:8, wordAt:'last'};
+const RS_DEF = {src:'cards', pick:'dice', pop:true, rounds:3, dt:60, gt:0, score:'comp', bagN:4, swaps:2, own:true, revBy:'owner', maxp:8, wordAt:'last'};
 const RS_WORDS = ('Zumbi,Pega-pega,Pizza,Foguete,Sereia,Vampiro,Churrasco,Sorvete,Balão,Castelo,Dinossauro,Robô,Piscina,Guarda-chuva,Violão,Bicicleta,Tubarão,Fantasma,Elefante,Girafa,Pirata,Palhaço,Astronauta,Bruxa,Dragão,Unicórnio,Árvore de Natal,Papai Noel,Boneco de neve,Moinho de vento,Farol,Ponte,Pirâmide,Torre Eiffel,Cristo Redentor,Pão de Açúcar,Carnaval,Samba,Feijoada,Brigadeiro,Coxinha,Pastel,Açaí,Churros,Hambúrguer,Cachorro-quente,Macarrão,Sushi,Taco,Bolo de aniversário,Pipoca,Algodão doce,Melancia,Banana,Abacaxi,Morango,Cenoura,Milho,Cogumelo,Girassol,Rosa,Cacto,Palmeira,Arco-íris,Relâmpago,Tornado,Vulcão,Cachoeira,Ilha deserta,Deserto,Iglu,Cabana,Barraca de camping,Fogueira,Lanterna,Mochila,Mapa do tesouro,Baú,Âncora,Submarino,Barco a vela,Jangada,Helicóptero,Balão de ar quente,Skate,Patins,Prancha de surfe,Esqui,Futebol,Basquete,Vôlei,Boliche,Xadrez,Dominó,Baralho,Quebra-cabeça,Pião,Pipa,Ioiô,Bambolê,Pula-corda,Escorregador,Gangorra,Balanço,Carrossel,Roda-gigante,Montanha-russa,Circo,Mágico,Cartola,Coelho,Pato,Galinha,Porco,Vaca,Cavalo,Ovelha,Cabra,Burro,Macaco,Gorila,Leão,Tigre,Urso,Panda,Canguru,Coala,Camelo,Zebra,Hipopótamo,Rinoceronte,Crocodilo,Cobra,Tartaruga,Sapo,Jacaré,Camaleão,Polvo,Caranguejo,Estrela-do-mar,Baleia,Golfinho,Pinguim,Coruja,Papagaio,Flamingo,Beija-flor,Águia,Morcego,Aranha,Borboleta,Abelha,Formiga,Joaninha,Minhoca,Caracol,Lagosta,Peixe-palhaço,Cavalo-marinho,Ornitorrinco,Preguiça,Tamanduá,Tatu,Onça,Capivara,Arara,Tucano,Boto,Saci,Curupira,Iara,Lobisomem,Mula sem cabeça,Chapeuzinho Vermelho,Cinderela,Branca de Neve,Rapunzel,Pinóquio,Peter Pan,Aladdin,Gênio da lâmpada,Tapete voador,Rei,Rainha,Princesa,Cavaleiro,Espada,Escudo,Arco e flecha,Capacete,Armadura,Coroa,Trono,Varinha mágica,Poção,Caldeirão,Vassoura,Corvo,Gato preto,Abóbora,Esqueleto,Caveira,Múmia,Casa mal-assombrada,Cemitério,Lápide,Teia de aranha,Morcego,Médico,Enfermeira,Dentista,Bombeiro,Policial,Padeiro,Cozinheiro,Garçom,Jardineiro,Pescador,Fazendeiro,Pedreiro,Carteiro,Professor,Cantor,Dançarino,Palhaço de circo,Detetive,Ladrão,Super-herói,Ninja,Cowboy,Sumô,Gladiador,Viking,Faraó,Índio,Esquimó,Camponês,Sol,Lua,Estrela cadente,Planeta,Saturno,Eclipse,Disco voador,Alienígena,Satélite,Telescópio,Constelação,Nuvem,Chuva,Neve,Furacão,Terremoto,Enchente,Incêndio,Raio,Vento,Geada,Orvalho,Escova de dentes,Pente,Espelho,Chuveiro,Banheira,Privada,Sabonete,Toalha,Chinelo,Meia furada,Cueca,Gravata,Óculos,Relógio,Anel,Colar,Chapéu,Boné,Bota,Salto alto,Mala,Carteira,Chave,Cadeado,Porta,Janela,Escada,Elevador,Telhado,Chaminé,Lareira,Sofá,Cama,Berço,Travesseiro,Cobertor,Despertador,Abajur,Ventilador,Geladeira,Fogão,Micro-ondas,Liquidificador,Torradeira,Panela de pressão,Frigideira,Colher,Garfo,Faca,Prato,Copo,Garrafa,Xícara,Bule,Rolo de macarrão,Ralador,Abridor de latas,Saca-rolhas,Vassoura de palha,Balde,Mangueira,Regador,Pá,Enxada,Carrinho de mão,Martelo,Serra,Chave de fenda,Alicate,Furadeira,Escada de pedreiro,Trator,Caminhão,Ônibus,Trem,Metrô,Avião,Navio,Motocicleta,Táxi,Carro de bombeiro,Ambulância,Carroça,Trenó,Patinete,Triciclo,Semáforo,Placa de pare,Pedágio,Posto de gasolina,Estacionamento,Aeroporto,Rodoviária,Hospital,Escola,Biblioteca,Museu,Cinema,Teatro,Estádio,Academia,Supermercado,Feira,Padaria,Açougue,Farmácia,Banco,Igreja,Cadeia,Zoológico,Aquário,Parque de diversões,Praia,Guarda-sol,Cadeira de praia,Boia,Castelo de areia,Mergulho,Pescaria,Piquenique,Churrasqueira,Rede de dormir,Violino,Piano,Bateria,Guitarra,Tambor,Flauta,Trombeta,Sanfona,Pandeiro,Microfone,Fone de ouvido,Televisão,Controle remoto,Videogame,Computador,Celular,Selfie,Foto,Câmera,Filme,Pipoca de cinema,Palco,Ingresso,Festa de aniversário,Casamento,Formatura,Natal,Ano-Novo,Páscoa,Festa junina,Fogos de artifício,Bandeirinha,Pescaria de prenda,Quadrilha,Fantasia,Máscara,Confete,Serpentina,Piñata,Presente,Cartão,Beijo,Abraço,Coração partido,Aperto de mão,Cócegas,Bocejo,Espirro,Soluço,Ronco,Pesadelo,Sonho,Mergulhar,Escalar,Pular corda,Dançar,Cozinhar,Pescar,Voar,Nadar,Surfar,Esquiar,Correr,Dormir,Chorar,Rir,Cantar,Escovar os dentes,Tomar banho,Lavar louça,Varrer,Regar plantas,Passear com o cachorro,Soltar pipa,Jogar bola,Fazer careta,Tirar foto').split(',').map(s => s.trim()).filter((s, i, a) => s && a.indexOf(s) === i);
+/* cultura pop, personagens e famosos que dá para desenhar: entram no banco do app com cfg.pop. Nome que já está em RS_WORDS não se repete aqui */
+const RS_POP = ('Homem-Aranha,Batman,Superman,Mulher-Maravilha,Hulk,Capitão América,Homem de Ferro,Thor,Coringa,Groot,Mickey Mouse,Minnie,Pato Donald,Pateta,Tio Patinhas,Pernalonga,Piu-Piu,Papa-Léguas,Taz,Tom e Jerry,Pica-Pau,Scooby-Doo,Popeye,Garfield,Snoopy,Pantera Cor-de-Rosa,Gasparzinho,Bob Esponja,Patrick Estrela,Lula Molusco,Homer Simpson,Bart Simpson,Mônica,Cebolinha,Cascão,Magali,Chico Bento,Peppa Pig,Galinha Pintadinha,Minions,Shrek,Burro do Shrek,Gato de Botas,Woody,Buzz Lightyear,Nemo,Relâmpago McQueen,Simba,Timão e Pumba,Elsa,Olaf,Moana,Ariel,Bela e a Fera,Malévola,Dumbo,Bambi,Tarzan,Ursinho Pooh,Stitch,Capitão Gancho,Sininho,Wall-E,Up,Divertida Mente,Kung Fu Panda,Patinho Feio,Três Porquinhos,Robin Hood,Alice no País das Maravilhas,Chapeleiro Maluco,O Mágico de Oz,Emília,Chaves,Chapolin Colorado,Seu Madruga,Quico,Super Mario,Yoshi,Sonic,Pikachu,Pokébola,Pac-Man,Tetris,Minecraft,Creeper,Donkey Kong,Goku,Naruto,Seiya,Tartarugas Ninja,Power Rangers,Darth Vader,Yoda,R2-D2,Harry Potter,Dobby,Gandalf,Gollum,E.T.,Godzilla,King Kong,Jurassic Park,Titanic,Avatar,Matrix,Transformers,Indiana Jones,Jack Sparrow,Edward Mãos de Tesoura,Frankenstein,Drácula,Chucky,Pânico,Wandinha,Mãozinha,Barbie,Os Smurfs,Grinch,Mary Poppins,Mr. Bean,Zorro,Hello Kitty,Zé Gotinha,Louro José,Fofão,Boneca do Round 6,La Casa de Papel,Casa do Big Brother,Trono de Ferro,Carlitos,Charlie Chaplin,Michael Jackson,Elvis Presley,Beatles,Freddie Mercury,Raul Seixas,Carmen Miranda,Silvio Santos,Xuxa,Pelé,Neymar,Ayrton Senna,Usain Bolt,Albert Einstein,Santos Dumont,Cleópatra,Napoleão Bonaparte,Mona Lisa,O Grito,Frida Kahlo,Oscar,Rock in Rio,TikTok,YouTube,Tamagotchi,Lego,Dom Quixote,Pequeno Príncipe,Moby Dick,Sherlock Holmes').split(',');
 /* desenhos ficam fora de G (G é espalhado inteiro a cada mudança): chave "rodada.caderno.página" */
 const RSD = {};
 const RS_NBC = [['vermelho','#e5484d'],['laranja','#f08a24'],['amarelo','#e7b416'],['verde','#2fa84f'],['azul','#2f7de1'],['roxo','#8b5cf6'],['rosa','#e5539b'],['turquesa','#12a594'],['marrom','#9a6b43'],['cinza','#7d8590'],['lima','#8ab81f'],['ciano','#2aa7d8']];
@@ -11717,8 +11719,8 @@ const rsSame = (a, b) => !!a && !!b && (sameT(a, b) || nearT(a, b));
 const rsStepK = (s = G.step) => (G.gid || '') + '.' + G.round + '.' + s;
 const rsMine = () => G && G.order && G.order.includes(myId());
 function rsDeck(n){
-  let pool = RS_WORDS.filter(w => !(G.usedW || []).includes(w));
-  if (pool.length < n){ G.usedW = []; pool = RS_WORDS.slice(); }
+  const all = G.cfg.pop === false ? RS_WORDS : RS_WORDS.concat(RS_POP); let pool = all.filter(w => !(G.usedW || []).includes(w));
+  if (pool.length < n){ G.usedW = []; pool = all.slice(); }
   const out = rsShuf(pool).slice(0, n); G.usedW = (G.usedW || []).concat(out); return out;
 }
 /* saco preto: as palavras de todos, sem repetir; ninguém recebe a sua (se der) nem uma que já foi descartada */
@@ -11855,7 +11857,7 @@ function rsAct(from, a, host){
   if (a.t === 'rsPut'){ let n = 0; for (const k in (a.all || {})) if (!RSD[k]){ const d = rsClean(a.all[k]); if (d){ RSD[k] = d; n++; } } if (n){ rsSendAll(); saveHostSess(); renderMode(); } return; }
   if (a.t === 'cfg' && host && G.phase === 'setup'){
     const k = a.k; if (!(k in RS_DEF)) return;
-    const ok = {src: v => ['cards', 'bag', 'app'].includes(v), wordAt: v => v === 'last' || v === 'first', pick: v => v === 'dice' || v === 'choose', score: v => ['comp', 'friend', 'none'].includes(v), revBy: v => v === 'owner' || v === 'host', own: v => typeof v === 'boolean'}[k];
+    const ok = {src: v => ['cards', 'bag', 'app'].includes(v), wordAt: v => v === 'last' || v === 'first', pick: v => v === 'dice' || v === 'choose', score: v => ['comp', 'friend', 'none'].includes(v), revBy: v => v === 'owner' || v === 'host', own: v => typeof v === 'boolean', pop: v => typeof v === 'boolean'}[k];
     const rg = RS_ST[k];
     if (ok && !ok(a.v)) return; if (rg) a.v = Math.max(rg[1], Math.min(rg[2], +a.v | 0)); if (k === 'maxp') a.v -= a.v % 2;
     c[k] = a.v;
@@ -12043,6 +12045,7 @@ function rsSetupHTML(){
     <div class="mgt">Palavras</div><div class="mgroup">
     <div class="mrow col"><span>De onde vêm as palavras</span>${seg('rsrc', [['cards', 'Cartas do jogo'], ['bag', 'Saco preto'], ['app', 'Banco do app']], c.src)}</div>
     ${optD({cards:'Para quem tem as cartas: cada um tira uma e digita a palavra no app.', bag:'Cada um escreve palavras ou expressões, e o app sorteia entre todos, sem repetir.', app:'O app dá a cada um uma carta com 6 palavras.'}[c.src])}
+    ${c.src === 'app' ? `<div class="mrow"><span>Personagens e cultura pop</span>${tg('data-rs="tg" data-k="pop"', c.pop)}</div>${optD(c.pop ? 'As cartas misturam personagens, filmes e famosos com as palavras comuns.' : 'As cartas trazem só palavras comuns.')}` : ''}
     ${c.src === 'bag' ? `<div class="mrow"><span>Palavras de cada um</span>${rsStepper('bagN', c.bagN)}</div>
       ${optN(`${n} ${n === 1 ? 'jogador' : 'jogadores'}: até <b>${n * c.bagN}</b> palavras no saco. Cada rodada usa ${n}${c.swaps ? ', mais as trocas' : ''}.`)}${optD('Quantas cada um põe no saco. Se faltar, o app completa com o banco dele.')}
       <div class="mrow"><span>Ninguém pega a própria palavra</span>${tg('data-rs="tg" data-k="own"', c.own)}</div>${optD(c.own ? 'No sorteio, quem escreveu a palavra não a recebe.' : 'No sorteio, qualquer um pode receber a palavra que escreveu.')}`
@@ -12441,14 +12444,14 @@ const SS_DEF = {mode:'nt', preset:'classic', where:'head', look:'pile', room:'of
   fmt:'teams', tsize:2, tmake:'s', tdraw:'one', tguess:'r', rrrole:2, rrpts:'b', sgive:'all', giverPts:true,
   endm:'turns', turns:2, goal:20, time:60, tBonus:false, tOk:3, tSkip:2, tFoul:5, skipMode:'free', skips:3, skipPts:1, skipTo:'deck', foulPts:0,
   gest:'halves', tap1:'skip', sens:35, tiltTaps:true, vib:true, rounds:false, rSame:true, rCards:30,
-  src:['app', 'dic'], diff:[1, 2], cats:[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], tipo:['s', 'c', 'e'],
+  src:['app', 'dic'], diff:[1, 2], cats:[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], tipo:['s', 'c', 'e'],
   wd:[45, 55, 0], wt:[70, 25, 5], cw:{},
   bagN:3, bagOld:10, bagEnd:'all', bagT:90, bagDup:'join', bagEmpty:'fill', judge:'vote', bagPen:1,
   enc:false, encWho:'last', encN:2, encWhere:'first', encSkip:'no', encPts:2, encLost:1,
   norep:true, banM:true, tick:true, lrHide:false, lrN:8, lrTime:60, lrBonus:2,
   car:175, par:200, fit:'std', fmul:100};   // carta e letreiro (v137): forma em centésimos (1,75 : 1), letra padrão ou enchendo, ajuste fino em %
 /* ícones próprios do modo (traço, 24×24) */
-const SS_I = {phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', tv:'<rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/>',
+const SS_I = {corn:'<path d="M6 10.5 7.6 21h8.8L18 10.5zM10.2 10.5l.5 10.5M13.8 10.5l-.5 10.5"/><path d="M6 10.5a2.6 2.6 0 0 1 .7-5 3.3 3.3 0 0 1 5.3-1.6 3.3 3.3 0 0 1 5.3 1.6 2.6 2.6 0 0 1 .7 5"/>', hero:'<path d="M2.5 8.6c3.2-1.5 6.4-1.3 9.5.6 3.1-1.9 6.3-2.1 9.5-.6 0 4.9-1.8 7.6-4.8 7.6-2.3 0-3.3-2.3-4.7-2.3s-2.4 2.3-4.7 2.3c-3 0-4.8-2.7-4.8-7.6z"/><path d="M6.4 11.6c1.2-.4 2.2-.2 3 .7M17.6 11.6c-1.2-.4-2.2-.2-3 .7"/>', phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', tv:'<rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.5 5.2"/>',
   host:'<path d="M4 18 6 7l4 4 2-6 2 6 4-4 2 11z"/><path d="M4 21h16"/>', list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/>',
   clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>', hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V12m0-3.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.9-2.5L3.7 14a1.6 1.6 0 0 1 2.5-2L8 13.5"/>',
@@ -12477,8 +12480,9 @@ const SS_CATS = [['animais', 'Animais', '#3ddc84', 'paw'], ['comidas', 'Comidas 
   ['roupas', 'Roupas e acessórios', '#e58cff', 'shirt'], ['veiculos', 'Veículos', '#4fc3f7', 'car'], ['corpo', 'Corpo', '#ffb38a', 'body'], ['plantas', 'Plantas', '#7bd88f', 'flower'],
   ['folclore', 'Folclore e mitos', '#3fd3c6', 'ghost'], ['natureza', 'Natureza', '#9ccc65', 'mount'], ['acoes', 'Ações e brincadeiras', '#ff9ec7', 'run'], ['pessoas', 'Pessoas e família', '#8c8cff', 'users'],
   ['sentimentos', 'Sentimentos e reações', '#ff6fd8', 'face'], ['festas', 'Festas e ocasiões', '#d4b24c', 'gift'], ['midia', 'Cinema, TV e internet', '#9fb3c8', 'tv'],
-  ['expressoes', 'Expressões e ditados', '#f0793a', 'chat'], ['escola', 'Escola e ciência', '#5fc9e8', 'book'], ['cotidiano', 'Dia a dia e sociedade', '#b8c25a', 'news']];
-const SS_CSHORT = ['Animais', 'Comidas', 'Frutas', 'Objetos', 'Lugares', 'Profissões', 'Música', 'Esportes', 'Roupas', 'Veículos', 'Corpo', 'Plantas', 'Folclore', 'Natureza', 'Ações', 'Pessoas', 'Sentimentos', 'Festas', 'Cinema e TV', 'Expressões', 'Escola', 'Dia a dia'];
+  ['expressoes', 'Expressões e ditados', '#f0793a', 'chat'], ['escola', 'Escola e ciência', '#5fc9e8', 'book'], ['cotidiano', 'Dia a dia e sociedade', '#b8c25a', 'news'],
+  ['pop', 'Cultura pop', '#ff9ad6', 'corn'], ['personagens', 'Personagens', '#a3b6ff', 'hero'], ['famosos', 'Famosos', '#ffc933', 'star']];
+const SS_CSHORT = ['Animais', 'Comidas', 'Frutas', 'Objetos', 'Lugares', 'Profissões', 'Música', 'Esportes', 'Roupas', 'Veículos', 'Corpo', 'Plantas', 'Folclore', 'Natureza', 'Ações', 'Pessoas', 'Sentimentos', 'Festas', 'Cinema e TV', 'Expressões', 'Escola', 'Dia a dia', 'Cultura pop', 'Personagens', 'Famosos'];
 /* tipo de cada palavra do banco (5º campo do palavras.js: 1, 2 e 3): id, nome, exemplo. Guardado em cfg.tipo pelo id */
 const SS_TIPO = [['s', 'Simples', 'beija-flor'], ['c', 'Compostas', 'pé de moleque'], ['e', 'Expressões', 'engolir sapo']];
 /* equipes: nome e cor */
@@ -13738,8 +13742,9 @@ document.addEventListener('click', e => {
    (antes herdavam o que estivesse marcado). SS_CALL = todas; SS_CPOP = cultura pop; SS_CKID = só coisas concretas */
 const ssCix = ids => ids.map(id => SS_CATS.findIndex(c => c[0] === id)).filter(i => i >= 0);
 const SS_CALL = () => SS_CATS.map((_, i) => i);
-const SS_CPOP = () => ssCix(['midia', 'musica', 'esportes', 'festas', 'folclore']);
-const SS_CKID = () => SS_CALL().filter(i => !['sentimentos', 'midia', 'expressoes', 'cotidiano'].includes(SS_CATS[i][0]));
+const SS_CPOP = () => ssCix(['midia', 'musica', 'esportes', 'festas', 'folclore', 'pop', 'personagens', 'famosos']);
+const CPOP_W = {cw:{pop:3, personagens:3, famosos:3}, wt:[45, 50, 5]};   // as três do tema saem mais; título e nome quase sempre são compostos
+const SS_CKID = () => SS_CALL().filter(i => !['sentimentos', 'midia', 'expressoes', 'cotidiano', 'pop', 'famosos'].includes(SS_CATS[i][0]));   // Personagens fica: os fáceis são de história infantil
 /* regra pronta parte sempre da fábrica: ajuste que ela não cita volta ao normal. Ficam como estão só o que é do aparelho, da sala ou da aparência */
 const SS_KEEP = ['mode', 'preset', 'where', 'look', 'room', 'dev', 'others', 'gest', 'tap1', 'sens', 'tiltTaps', 'vib', 'tmake', 'tdraw', 'norep', 'banM', 'tick', 'car', 'par', 'fit', 'fmul'];
 function ssPreset(c, p){ if (p[0] !== 'custom') for (const k in SS_DEF) if (!SS_KEEP.includes(k)) c[k] = pdCopy(SS_DEF[k]); Object.assign(c, pdCopy(p[5])); c.preset = p[0]; }
@@ -13747,7 +13752,7 @@ function ssPresets(m){
   const all = SS_CALL(), pop = SS_CPOP(), tp = SS_DEF.tipo.slice();
   return m === 'lr' ? [['lclassic', 'Clássica', 'list', '#ffad2a', '8 senhas, 1 min, bônus 2', {lrN:8, lrTime:60, lrBonus:2, fmt:'teams', diff:[1, 2], cats:all, tipo:tp, src:['app', 'dic'], skipMode:'free', tBonus:false}],
     ['marathon', 'Maratona', 'clock', '#5aa9ff', '12 senhas, 1:30, bônus 3', {lrN:12, lrTime:90, lrBonus:3, fmt:'teams', diff:[1, 2, 3], cats:all, tipo:tp, src:['app', 'dic'], skipMode:'free'}],
-    ['lpop', 'Cultura pop', 'tv', '#9fb3c8', 'Filmes, música, esportes e festas', {lrN:8, lrTime:60, lrBonus:2, fmt:'teams', diff:[1, 2, 3], cats:pop, tipo:tp, src:['app', 'dic'], skipMode:'free', tBonus:false}],
+    ['lpop', 'Cultura pop', 'tv', '#9fb3c8', 'Filmes, séries, personagens e famosos', {...CPOP_W, lrN:8, lrTime:60, lrBonus:2, fmt:'teams', diff:[1, 2, 3], cats:pop, tipo:tp, src:['app', 'dic'], skipMode:'free', tBonus:false}],
     ['kids', 'Para crianças', 'smile', '#3ddc84', '5 fáceis, 1 min, nada desconta', {lrN:5, lrTime:60, lrBonus:1, diff:[1], cats:SS_CKID(), tipo:['s', 'c'], src:['app', 'dic'], skipMode:'free', foulPts:0, tBonus:false}],
     ['lbag', 'Lista da mesa', 'bag', '#b993ff', 'Listas do saco, com 10 guardadas', {lrN:6, lrTime:60, src:['bag'], bagN:4, bagOld:10, judge:'vote'}],
     ['blind', 'Às cegas', 'eye', '#ff8fb1', 'As próximas ficam escondidas', {lrN:8, lrTime:60, lrBonus:2, lrHide:true}],
@@ -13755,7 +13760,7 @@ function ssPresets(m){
     ['custom', 'Personalizado', 'pencil', '#8a867f', 'Suas próprias escolhas', {}]]
   : [['classic', 'Clássico', 'users', '#ffad2a', 'Duplas, 1 min, pulos livres', {fmt:'teams', tsize:2, time:60, skipMode:'free', endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[1, 2], cats:all, tipo:tp, rounds:false, enc:false, foulPts:0}],
     ['rapid', 'Rapidinha', 'bolt', '#5aa9ff', '45 s; acerto +3 s, pulo −2 s', {fmt:'teams', tsize:2, time:45, tBonus:true, tOk:3, tSkip:2, tFoul:5, skipMode:'free', endm:'turns', turns:1, src:['app', 'dic'], diff:[1, 2], cats:all, tipo:tp, rounds:false, enc:false}],
-    ['pop', 'Cultura pop', 'tv', '#9fb3c8', 'Filmes, música, esportes e festas', {fmt:'teams', tsize:2, time:60, skipMode:'free', endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[1, 2, 3], cats:pop, tipo:tp, rounds:false, enc:false, foulPts:0}],
+    ['pop', 'Cultura pop', 'tv', '#9fb3c8', 'Filmes, séries, personagens e famosos', {...CPOP_W, fmt:'teams', tsize:2, time:60, skipMode:'free', endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[1, 2, 3], cats:pop, tipo:tp, rounds:false, enc:false, foulPts:0}],
     ['hard', 'Desafio', 'trophy', '#ff5d6c', 'Mais difíceis, 1:15, 3 pulos', {wd:[0, 40, 60], fmt:'teams', tsize:2, time:75, skipMode:'lim', skips:3, endm:'turns', turns:2, tBonus:false, src:['app', 'dic'], diff:[2, 3], cats:all, tipo:tp, rounds:false, enc:false, foulPts:0}],
     ['bag', 'Saco preto', 'bag', '#b993ff', 'Senhas da mesa e 10 guardadas', {fmt:'teams', tsize:2, time:60, src:['bag'], bagN:4, bagOld:10, judge:'vote', rounds:false, enc:true, skipMode:'free', endm:'turns', turns:2}],
     ['three', 'Três rodadas', 'mask', '#3ddc84', 'Fala livre, uma palavra, mímica', {fmt:'teams', tsize:2, time:60, src:['bag'], bagN:5, bagOld:0, rounds:true, rSame:true, enc:false, skipMode:'free', endm:'turns', turns:1}],
@@ -15143,7 +15148,9 @@ function imScore(){
   imGo('score');
 }
 function imEnd(){ G.v0 = Date.now(); imGo('end', {v0: G.v0}); }
-const imSame = (a, b) => { const f = x => normT(x).replace(/[^a-z0-9]/g, ''), x = f(a), y = f(b); return !!x && (x === y || x + 's' === y || y + 's' === x || y.length > 5 && lev(x, y) <= 1); };
+const imSame = (a, b) => { const f = x => normT(x).replace(/^(o|a|os|as) (?=\S)/, '').replace(/[^a-z0-9]/g, ''), x = f(a), y = f(b); return !!x && (x === y || x + 's' === y || y + 's' === x || y.length > 5 && lev(x, y) <= 1); };
+/* o palpite do impostor vale? Nome de gente e de personagem também vale só pelo último nome ("Einstein"), como se fala */
+const imHit = x => { if (imSame(x, IMD.w)) return true; const p = normT(IMD.w).split(' '), z = p[p.length - 1]; return /^(Famosos|Personagens)$/.test(IMD.c) && p.length > 1 && !IMD.w.includes(',') && z.length > 3 && imSame(x, z); };
 function imMark(v, late){
   if (!G || G.phase !== 'last') return; if (TM.run || TM.paused) stopTimer();
   Object.assign(G, {rp: v ? 'ok' : 'no', word: IMD ? IMD.w : G.word, vat: Date.now() + (late || 0), til:0}); gPush();
@@ -15177,7 +15184,7 @@ function imNext(){
   else if (p === 'decide'){ if (G.dw) imVote(0); else imLap(G.step + 1); }
   else if (p === 'vote') imTally(0);
   else if (p === 'reveal'){ const rv = G.rv; if (rv.again) imVote(1, rv.top); else if (rv.hit && G.cfg.last !== 'no') imLast(); else imScore(); }
-  else if (p === 'last' && !G.rp) imMark(imSame(G.gs, IMD.w));
+  else if (p === 'last' && !G.rp) imMark(imHit(G.gs));
 }
 /* começa uma volta de dicas: uma pessoa por vez (clue) ou todos escrevendo ao mesmo tempo (write) */
 function imLap(st){
@@ -15238,7 +15245,7 @@ function imAct(from, a, host){
   if (t === 'cl'){ const x = imClueTx(a.x); if (p === 'write' && inn && a.s === G.step && !G.til && x){ (IMD.cl || (IMD.cl = {}))[from] = x; imKeep(); if (!G.voted.includes(from)) G.voted.push(from); gPush(); imCheck(); } return; }
   if (t === 'dec'){ if (p !== 'decide' || G.dw != null || !inn || a.s !== G.step || (a.v !== 0 && a.v !== 1)) return; G.dec[from] = a.v; imCheck(); gPush(); return; }
   if (t === 'vote'){ if (p !== 'vote' || !inn || a.d !== G.spin || a.r !== G.ri || G.voted.includes(from) || a.v === from || !G.pl.includes(a.v) || G.tie.length && !G.tie.includes(a.v)) return; IMD.votes[from] = a.v; G.voted.push(from); imKeep(); gPush(); imCheck(); return; }
-  if (t === 'guess'){ const x = nmMsgTxt(a.x); if (p !== 'last' || c.last !== 'type' || G.gs || G.rp || !x || !G.imps.includes(from)) return; if (TM.run || TM.paused) stopTimer(); G.gs = x; if (imSame(x, IMD.w)) G.til = Date.now() + 1700; gPush(); return; }
+  if (t === 'guess'){ const x = nmMsgTxt(a.x); if (p !== 'last' || c.last !== 'type' || G.gs || G.rp || !x || !G.imps.includes(from)) return; if (TM.run || TM.paused) stopTimer(); G.gs = x; if (imHit(x)) G.til = Date.now() + 1700; gPush(); return; }
   if (t === 'mark'){ if (p === 'last' && (host && G.rp || from === G.jd && !G.rp) && (a.v ? 'ok' : 'no') !== G.rp) imMark(a.v); return; }
   if (!host) return;
   if (t === 'next'){ if (p === 'read') imAfterClues(); else if (p === 'last' && G.rp) imScore(); else if (p === 'score'){ if (G.round >= c.rounds) imEnd(); else if (gPlayers().length < 3) toast('Faltam jogadores: o Impostor precisa de 3'); else imRound(); } }

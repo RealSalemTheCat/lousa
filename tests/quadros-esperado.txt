@@ -114,3 +114,7 @@ v208 cel:impostor-regras*    botão "Mostrar como joga" no rodapé da preparaç�
 v208 cel:senha-regras*       botão "Mostrar como joga" no rodapé da preparação
 v210 cel:fluxo-escrita*      etiqueta do rodapé centrada por margem: meio pixel de diferença nas letras
 v210 cel:fluxo-rodada*       etiqueta do rodapé centrada por margem: meio pixel de diferença nas letras
+v214 cel:senha-*              banco com Cultura pop, Personagens e Famosos: outras senhas sorteadas, três categorias a mais e texto da pronta
+v214 tv:senha-*               banco com Cultura pop, Personagens e Famosos: outras senhas sorteadas
+v214 cel:impostor-regras*     três categorias a mais e outros exemplos
+v214 cel:rabisco-palavra*     banco do app com personagens e cultura pop: outras palavras na carta

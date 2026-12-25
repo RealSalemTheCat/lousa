@@ -1,15 +1,15 @@
-/* Banco de palavras do Super Senha. NÃO EDITE À MÃO: gerado por docs/banco/montar.py a partir de docs/banco/*.tsv.
+/* Banco de palavras do Super Senha e do Impostor. NÃO EDITE À MÃO: gerado por docs/banco/montar.py a partir de docs/banco/*.tsv.
    Formato: uma palavra por linha, "palavra|categoria|dificuldade|fonte|tipo"
    - categoria: índice em SS_CATS (app.js): 0 Animais, 1 Comidas e bebidas, 2 Frutas e legumes, 3 Objetos,
      4 Lugares, 5 Profissões, 6 Música e instrumentos, 7 Esportes e jogos, 8 Roupas e acessórios, 9 Veículos,
      10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Pessoas e família,
      16 Sentimentos e reações, 17 Festas e ocasiões, 18 Cinema, TV e internet, 19 Expressões e ditados,
-     20 Escola e ciência, 21 Dia a dia e sociedade
+     20 Escola e ciência, 21 Dia a dia e sociedade, 22 Cultura pop, 23 Personagens, 24 Famosos
    - dificuldade: 1 fácil, 2 normal, 3 difícil
    - fonte: a = banco curado do app, d = dicionário (tirada da OpenWordNet-PT e revisada)
    - tipo: 1 palavra simples, 2 palavra composta, 3 expressão
    Contém dados da OpenWordNet-PT (github.com/own-pt/openWordnet-PT), licença CC BY 4.0, com seleção e classificação próprias.
-   Total: 11599 palavras. Veja docs/banco-de-palavras.md */
+   Total: 14975 palavras. Veja docs/banco-de-palavras.md */
 window.SS_BANK = {w:`cachorro|0|1|a|1
 gato|0|1|a|1
 elefante|0|1|a|1
@@ -11608,4 +11608,3380 @@ brinde de campanha|21|3|a|2
 pesquisa de opinião|21|3|d|2
 pesquisa de mercado|21|3|d|2
 público-alvo|21|3|a|1
-código de defesa|21|3|a|2`};
+código de defesa|21|3|a|2
+Frozen|22|1|a|1
+O Rei Leão|22|1|a|2
+Toy Story|22|1|a|2
+Shrek|22|1|a|1
+Procurando Nemo|22|1|a|2
+Carros|22|1|a|1
+Moana|22|1|a|1
+Divertida Mente|22|1|a|2
+Os Incríveis|22|1|a|2
+Monstros S.A.|22|1|a|2
+Minions|22|1|a|1
+Meu Malvado Favorito|22|1|a|2
+Kung Fu Panda|22|1|a|2
+Madagascar|22|1|a|1
+A Era do Gelo|22|1|a|2
+Como Treinar o Seu Dragão|22|1|a|2
+Enrolados|22|1|a|1
+Zootopia|22|1|a|1
+Wall-E|22|1|a|1
+A Pequena Sereia|22|1|a|2
+A Bela e a Fera|22|1|a|2
+A Bela Adormecida|22|1|a|2
+O Corcunda de Notre-Dame|22|1|a|2
+Os Smurfs|22|1|a|2
+Bob Esponja|22|1|a|2
+Peppa Pig|22|1|a|2
+Galinha Pintadinha|22|1|a|2
+Turma da Mônica|22|1|a|2
+Sítio do Picapau Amarelo|22|1|a|2
+Castelo Rá-Tim-Bum|22|1|a|2
+Patrulha Canina|22|1|a|2
+Pokémon|22|1|a|1
+Dragon Ball|22|1|a|2
+Naruto|22|1|a|1
+Tom e Jerry|22|1|a|2
+Scooby-Doo|22|1|a|1
+Os Simpsons|22|1|a|2
+Os Flintstones|22|1|a|2
+Os Jetsons|22|1|a|2
+Turma do Didi|22|1|a|2
+As Meninas Superpoderosas|22|1|a|2
+Ben 10|22|1|a|2
+Chaves|22|1|a|1
+Chapolin Colorado|22|1|a|2
+Chiquititas|22|1|a|1
+Harry Potter|22|1|a|2
+Star Wars|22|1|a|2
+Vingadores|22|1|a|1
+Liga da Justiça|22|1|a|2
+Jurassic Park|22|1|a|2
+Titanic|22|1|a|1
+Barbie|22|1|a|1
+Matrix|22|1|a|1
+Velozes e Furiosos|22|1|a|2
+Esqueceram de Mim|22|1|a|2
+Rocky|22|1|a|1
+King Kong|22|1|a|2
+Crepúsculo|22|1|a|1
+Piratas do Caribe|22|1|a|2
+Transformers|22|1|a|1
+Os Caça-Fantasmas|22|1|a|2
+Jumanji|22|1|a|1
+Homens de Preto|22|1|a|2
+De Volta para o Futuro|22|1|a|2
+Tropa de Elite|22|1|a|2
+Cidade de Deus|22|1|a|2
+O Auto da Compadecida|22|1|a|2
+Minha Mãe É uma Peça|22|1|a|2
+Central do Brasil|22|1|a|2
+Dois Filhos de Francisco|22|1|a|2
+Ainda Estou Aqui|22|1|a|2
+Big Brother Brasil|22|1|a|2
+A Fazenda|22|1|a|2
+Domingão do Faustão|22|1|a|2
+Caldeirão do Huck|22|1|a|2
+Programa Silvio Santos|22|1|a|2
+Topa Tudo por Dinheiro|22|1|a|2
+Show do Milhão|22|1|a|2
+Porta da Esperança|22|1|a|2
+Fantástico|22|1|a|1
+Jornal Nacional|22|1|a|2
+Globo Repórter|22|1|a|2
+Vídeo Show|22|1|a|2
+Mais Você|22|1|a|2
+Domingo Legal|22|1|a|2
+Programa do Ratinho|22|1|a|2
+A Praça É Nossa|22|1|a|2
+Casseta e Planeta|22|1|a|2
+Sai de Baixo|22|1|a|2
+A Grande Família|22|1|a|2
+Zorra Total|22|1|a|2
+Os Trapalhões|22|1|a|2
+Malhação|22|1|a|1
+Escolinha do Professor Raimundo|22|1|a|2
+The Voice Brasil|22|1|a|2
+MasterChef|22|1|a|1
+Bake Off Brasil|22|1|a|2
+Criança Esperança|22|1|a|2
+Teleton|22|1|a|1
+Rock in Rio|22|1|a|2
+Lollapalooza|22|1|a|1
+Oscar|22|1|a|1
+Grammy|22|1|a|1
+Olimpíadas|22|1|a|1
+Avenida Brasil|22|1|a|2
+O Clone|22|1|a|2
+Vale Tudo|22|1|a|2
+Roque Santeiro|22|1|a|2
+Rebelde|22|1|a|1
+Maria do Bairro|22|1|a|2
+A Usurpadora|22|1|a|2
+O Rei do Gado|22|1|a|2
+Mulheres de Areia|22|1|a|2
+Round 6|22|1|a|2
+Stranger Things|22|1|a|2
+La Casa de Papel|22|1|a|2
+Friends|22|1|a|1
+Game of Thrones|22|1|a|2
+The Walking Dead|22|1|a|2
+Grey's Anatomy|22|1|a|2
+Wandinha|22|1|a|1
+Super Mario Bros|22|1|a|2
+Minecraft|22|1|a|1
+Roblox|22|1|a|1
+Free Fire|22|1|a|2
+Fortnite|22|1|a|1
+Counter-Strike|22|1|a|1
+Pac-Man|22|1|a|1
+Tetris|22|1|a|1
+The Sims|22|1|a|2
+GTA|22|1|a|1
+Candy Crush|22|1|a|2
+Angry Birds|22|1|a|2
+Mortal Kombat|22|1|a|2
+Street Fighter|22|1|a|2
+Pokémon GO|22|1|a|2
+Among Us|22|1|a|2
+Just Dance|22|1|a|2
+Guitar Hero|22|1|a|2
+Sonic|22|1|a|1
+Beatles|22|1|a|1
+Queen|22|1|a|1
+Mamonas Assassinas|22|1|a|2
+Legião Urbana|22|1|a|2
+Sandy e Junior|22|1|a|2
+Chitãozinho e Xororó|22|1|a|2
+Jorge e Mateus|22|1|a|2
+É o Tchan|22|1|a|2
+Balão Mágico|22|1|a|2
+Ilariê|22|1|a|1
+Evidências|22|1|a|1
+Garota de Ipanema|22|1|a|2
+Ai Se Eu Te Pego|22|1|a|2
+Show das Poderosas|22|1|a|2
+Baile de Favela|22|1|a|2
+Atirei o Pau no Gato|22|1|a|2
+Baby Shark|22|1|a|2
+Macarena|22|1|a|1
+Gangnam Style|22|1|a|2
+Despacito|22|1|a|1
+Thriller|22|1|a|1
+Lepo Lepo|22|1|a|2
+Pelados em Santos|22|1|a|2
+YouTube|22|1|a|1
+Netflix|22|1|a|1
+TikTok|22|1|a|1
+Instagram|22|1|a|1
+WhatsApp|22|1|a|1
+Facebook|22|1|a|1
+Tamagotchi|22|1|a|1
+Tazos|22|1|a|1
+Labubu|22|1|a|1
+morango do amor|22|1|a|2
+Comic Con|22|1|a|2
+O Estranho Mundo de Jack|22|2|a|2
+A Noiva Cadáver|22|2|a|2
+Hotel Transilvânia|22|2|a|2
+Trolls|22|2|a|1
+Bee Movie|22|2|a|2
+Sing|22|2|a|1
+O Lorax|22|2|a|2
+A Fuga das Galinhas|22|2|a|2
+Os Croods|22|2|a|2
+Megamente|22|2|a|1
+Detona Ralph|22|2|a|2
+Operação Big Hero|22|2|a|2
+Lilo e Stitch|22|2|a|2
+Hora de Aventura|22|2|a|2
+O Laboratório de Dexter|22|2|a|2
+Coragem, o Cão Covarde|22|2|a|2
+Três Espiãs Demais|22|2|a|2
+Os Padrinhos Mágicos|22|2|a|2
+Phineas e Ferb|22|2|a|2
+Caverna do Dragão|22|2|a|2
+Thundercats|22|2|a|1
+He-Man|22|2|a|1
+Cavaleiros do Zodíaco|22|2|a|2
+Sailor Moon|22|2|a|2
+Sakura Card Captors|22|2|a|2
+Yu-Gi-Oh|22|2|a|1
+Digimon|22|2|a|1
+One Piece|22|2|a|2
+Death Note|22|2|a|2
+Demon Slayer|22|2|a|2
+Attack on Titan|22|2|a|2
+Changeman|22|2|a|1
+Jaspion|22|2|a|1
+Power Rangers|22|2|a|2
+As Tartarugas Ninja|22|2|a|2
+Família Dinossauro|22|2|a|2
+Teletubbies|22|2|a|1
+Barney e Seus Amigos|22|2|a|2
+Vila Sésamo|22|2|a|2
+TV Cruj|22|2|a|2
+Bom Dia e Companhia|22|2|a|2
+TV Globinho|22|2|a|2
+Cocoricó|22|2|a|1
+Mundo da Lua|22|2|a|2
+Hannah Montana|22|2|a|2
+High School Musical|22|2|a|2
+Camp Rock|22|2|a|2
+Zack e Cody|22|2|a|2
+iCarly|22|2|a|1
+Drake e Josh|22|2|a|2
+Kenan e Kel|22|2|a|2
+Eu, a Patroa e as Crianças|22|2|a|2
+Todo Mundo Odeia o Chris|22|2|a|2
+Um Maluco no Pedaço|22|2|a|2
+As Visões da Raven|22|2|a|2
+Três É Demais|22|2|a|2
+ALF, o ETeimoso|22|2|a|2
+O Senhor dos Anéis|22|2|a|2
+O Hobbit|22|2|a|2
+As Crônicas de Nárnia|22|2|a|2
+Jogos Vorazes|22|2|a|2
+Percy Jackson|22|2|a|2
+A Culpa É das Estrelas|22|2|a|2
+Cinquenta Tons de Cinza|22|2|a|2
+Diário de uma Paixão|22|2|a|2
+Ghost|22|2|a|1
+Uma Linda Mulher|22|2|a|2
+Dirty Dancing|22|2|a|2
+Grease|22|2|a|1
+Mamma Mia|22|2|a|2
+La La Land|22|2|a|2
+O Diabo Veste Prada|22|2|a|2
+Meninas Malvadas|22|2|a|2
+As Patricinhas de Beverly Hills|22|2|a|2
+As Branquelas|22|2|a|2
+Todo Mundo em Pânico|22|2|a|2
+Se Beber, Não Case|22|2|a|2
+O Máskara|22|2|a|2
+Debi e Loide|22|2|a|2
+Ace Ventura|22|2|a|2
+Como Se Fosse a Primeira Vez|22|2|a|2
+Norbit|22|2|a|1
+Uma Babá Quase Perfeita|22|2|a|2
+Curtindo a Vida Adoidado|22|2|a|2
+Clube dos Cinco|22|2|a|2
+Os Goonies|22|2|a|2
+Karatê Kid|22|2|a|2
+Top Gun|22|2|a|2
+Missão Impossível|22|2|a|2
+O Exterminador do Futuro|22|2|a|2
+Predador|22|2|a|1
+Alien|22|2|a|1
+Rambo|22|2|a|1
+Duro de Matar|22|2|a|2
+Mad Max|22|2|a|2
+Indiana Jones|22|2|a|2
+Coração Valente|22|2|a|2
+Troia|22|2|a|1
+Forrest Gump|22|2|a|2
+À Espera de um Milagre|22|2|a|2
+Um Sonho de Liberdade|22|2|a|2
+A Lista de Schindler|22|2|a|2
+O Poderoso Chefão|22|2|a|2
+Scarface|22|2|a|1
+O Lobo de Wall Street|22|2|a|2
+O Sexto Sentido|22|2|a|2
+O Iluminado|22|2|a|2
+O Exorcista|22|2|a|2
+Psicose|22|2|a|1
+O Silêncio dos Inocentes|22|2|a|2
+Invocação do Mal|22|2|a|2
+Annabelle|22|2|a|1
+Jogos Mortais|22|2|a|2
+Premonição|22|2|a|1
+A Bruxa de Blair|22|2|a|2
+O Chamado|22|2|a|2
+Sexta-Feira 13|22|2|a|2
+A Hora do Pesadelo|22|2|a|2
+Brinquedo Assassino|22|2|a|2
+It, a Coisa|22|2|a|2
+Interestelar|22|2|a|1
+A Origem|22|2|a|2
+Clube da Luta|22|2|a|2
+Oppenheimer|22|2|a|1
+Nosferatu|22|2|a|1
+O Agente Secreto|22|2|a|2
+Lisbela e o Prisioneiro|22|2|a|2
+Carandiru|22|2|a|1
+Se Eu Fosse Você|22|2|a|2
+Meu Nome Não É Johnny|22|2|a|2
+Bruna Surfistinha|22|2|a|2
+Xuxa e os Duendes|22|2|a|2
+Os Normais|22|2|a|2
+Tapas e Beijos|22|2|a|2
+Toma Lá, Dá Cá|22|2|a|2
+Pé na Cova|22|2|a|2
+Vai Que Cola|22|2|a|2
+Sob Pressão|22|2|a|2
+Carga Pesada|22|2|a|2
+TV Pirata|22|2|a|2
+Porta dos Fundos|22|2|a|2
+Hermes e Renato|22|2|a|2
+Pânico na TV|22|2|a|2
+CQC|22|2|a|1
+Altas Horas|22|2|a|2
+Encontro com Fátima Bernardes|22|2|a|2
+Programa do Jô|22|2|a|2
+Roda Viva|22|2|a|2
+Linha Direta|22|2|a|2
+Cidade Alerta|22|2|a|2
+Balanço Geral|22|2|a|2
+Casos de Família|22|2|a|2
+Superpop|22|2|a|1
+Domingo Maior|22|2|a|2
+Tela Quente|22|2|a|2
+Viva a Noite|22|2|a|2
+Passa ou Repassa|22|2|a|2
+Banheira do Gugu|22|2|a|2
+Qual É a Música|22|2|a|2
+Roda a Roda|22|2|a|2
+Casa dos Artistas|22|2|a|2
+No Limite|22|2|a|2
+Popstar|22|2|a|1
+Dança dos Famosos|22|2|a|2
+Show dos Famosos|22|2|a|2
+The Masked Singer Brasil|22|2|a|2
+Casamento às Cegas|22|2|a|2
+De Férias com o Ex|22|2|a|2
+Power Couple|22|2|a|2
+Shark Tank|22|2|a|2
+Largados e Pelados|22|2|a|2
+Pesadelo na Cozinha|22|2|a|2
+Trato Feito|22|2|a|2
+Irmãos à Obra|22|2|a|2
+O Aprendiz|22|2|a|2
+RuPaul's Drag Race|22|2|a|2
+Mulheres Apaixonadas|22|2|a|2
+Laços de Família|22|2|a|2
+Senhora do Destino|22|2|a|2
+Chocolate com Pimenta|22|2|a|2
+O Cravo e a Rosa|22|2|a|2
+Caminho das Índias|22|2|a|2
+A Favorita|22|2|a|2
+Tieta|22|2|a|1
+Renascer|22|2|a|1
+Por Amor|22|2|a|2
+Da Cor do Pecado|22|2|a|2
+Cobras e Lagartos|22|2|a|2
+Cheias de Charme|22|2|a|2
+Amor à Vida|22|2|a|2
+A Força do Querer|22|2|a|2
+Terra Nostra|22|2|a|2
+Kubanacan|22|2|a|1
+O Beijo do Vampiro|22|2|a|2
+Vamp|22|2|a|1
+A Viagem|22|2|a|2
+Que Rei Sou Eu|22|2|a|2
+Escrava Isaura|22|2|a|2
+Xica da Silva|22|2|a|2
+Os Dez Mandamentos|22|2|a|2
+Marimar|22|2|a|1
+Maria Mercedes|22|2|a|2
+Café com Aroma de Mulher|22|2|a|2
+Betty, a Feia|22|2|a|2
+Travessia|22|2|a|1
+Beleza Fatal|22|2|a|2
+Garota do Momento|22|2|a|2
+Verdades Secretas|22|2|a|2
+Tremembé|22|2|a|1
+Breaking Bad|22|2|a|2
+Lost|22|2|a|1
+The Big Bang Theory|22|2|a|2
+How I Met Your Mother|22|2|a|2
+Two and a Half Men|22|2|a|2
+Supernatural|22|2|a|1
+Prison Break|22|2|a|2
+Dexter|22|2|a|1
+Sherlock|22|2|a|1
+Peaky Blinders|22|2|a|2
+Vikings|22|2|a|1
+The Crown|22|2|a|2
+Bridgerton|22|2|a|1
+Black Mirror|22|2|a|2
+Elite|22|2|a|1
+Lúcifer|22|2|a|1
+The Vampire Diaries|22|2|a|2
+Gossip Girl|22|2|a|2
+Glee|22|2|a|1
+Sex and the City|22|2|a|2
+Desperate Housewives|22|2|a|2
+Arquivo X|22|2|a|2
+Baywatch|22|2|a|1
+The Boys|22|2|a|2
+The Last of Us|22|2|a|2
+The Mandalorian|22|2|a|2
+Emily em Paris|22|2|a|2
+Adolescência|22|2|a|1
+Bebê Rena|22|2|a|2
+Cobra Kai|22|2|a|2
+Arcane|22|2|a|1
+South Park|22|2|a|2
+Uma Família da Pesada|22|2|a|2
+Rick and Morty|22|2|a|2
+Futurama|22|2|a|1
+Beavis and Butt-Head|22|2|a|2
+Donkey Kong|22|2|a|2
+The Legend of Zelda|22|2|a|2
+Mario Kart|22|2|a|2
+Crash Bandicoot|22|2|a|2
+Resident Evil|22|2|a|2
+God of War|22|2|a|2
+League of Legends|22|2|a|2
+Valorant|22|2|a|1
+Call of Duty|22|2|a|2
+Assassin's Creed|22|2|a|2
+Red Dead Redemption|22|2|a|2
+Need for Speed|22|2|a|2
+Gran Turismo|22|2|a|2
+Top Gear|22|2|a|2
+Bomberman|22|2|a|1
+Space Invaders|22|2|a|2
+Flappy Bird|22|2|a|2
+Plants vs. Zombies|22|2|a|2
+Clash Royale|22|2|a|2
+Clash of Clans|22|2|a|2
+Fruit Ninja|22|2|a|2
+Subway Surfers|22|2|a|2
+Five Nights at Freddy's|22|2|a|2
+Undertale|22|2|a|1
+Overwatch|22|2|a|1
+Halo|22|2|a|1
+The King of Fighters|22|2|a|2
+Tekken|22|2|a|1
+Club Penguin|22|2|a|2
+Habbo Hotel|22|2|a|2
+FarmVille|22|2|a|1
+Colheita Feliz|22|2|a|2
+Orkut|22|2|a|1
+MSN|22|2|a|1
+ICQ|22|2|a|1
+Fotolog|22|2|a|1
+Tumblr|22|2|a|1
+Twitter|22|2|a|1
+Snapchat|22|2|a|1
+Twitch|22|2|a|1
+Rolling Stones|22|2|a|2
+Pink Floyd|22|2|a|2
+AC/DC|22|2|a|1
+Guns N' Roses|22|2|a|2
+Nirvana|22|2|a|1
+Metallica|22|2|a|1
+Iron Maiden|22|2|a|2
+Kiss|22|2|a|1
+Bon Jovi|22|2|a|2
+U2|22|2|a|1
+Coldplay|22|2|a|1
+Oasis|22|2|a|1
+Linkin Park|22|2|a|2
+Red Hot Chili Peppers|22|2|a|2
+Green Day|22|2|a|2
+Abba|22|2|a|1
+Bee Gees|22|2|a|2
+Jackson 5|22|2|a|2
+Spice Girls|22|2|a|2
+Backstreet Boys|22|2|a|2
+One Direction|22|2|a|2
+Jonas Brothers|22|2|a|2
+BTS|22|2|a|1
+Blackpink|22|2|a|1
+Black Eyed Peas|22|2|a|2
+Capital Inicial|22|2|a|2
+Titãs|22|2|a|1
+Paralamas do Sucesso|22|2|a|2
+Barão Vermelho|22|2|a|2
+Skank|22|2|a|1
+Jota Quest|22|2|a|2
+Charlie Brown Jr.|22|2|a|2
+O Rappa|22|2|a|2
+CPM 22|22|2|a|2
+NX Zero|22|2|a|2
+Restart|22|2|a|1
+Natiruts|22|2|a|1
+Raça Negra|22|2|a|2
+Só Pra Contrariar|22|2|a|2
+Molejo|22|2|a|1
+Os Travessos|22|2|a|2
+Chiclete com Banana|22|2|a|2
+Banda Calypso|22|2|a|2
+Calcinha Preta|22|2|a|2
+Aviões do Forró|22|2|a|2
+Barões da Pisadinha|22|2|a|2
+Rouge|22|2|a|1
+Racionais MC's|22|2|a|2
+Novos Baianos|22|2|a|2
+Secos e Molhados|22|2|a|2
+Os Mutantes|22|2|a|2
+Demônios da Garoa|22|2|a|2
+Zezé Di Camargo e Luciano|22|2|a|2
+Leandro e Leonardo|22|2|a|2
+Bruno e Marrone|22|2|a|2
+Maiara e Maraisa|22|2|a|2
+Simone e Simaria|22|2|a|2
+Henrique e Juliano|22|2|a|2
+Tonico e Tinoco|22|2|a|2
+Milionário e José Rico|22|2|a|2
+Bohemian Rhapsody|22|2|a|2
+Billie Jean|22|2|a|2
+Imagine|22|2|a|1
+Like a Virgin|22|2|a|2
+Wannabe|22|2|a|1
+Single Ladies|22|2|a|2
+Bad Romance|22|2|a|2
+Crazy in Love|22|2|a|2
+I Will Survive|22|2|a|2
+Eye of the Tiger|22|2|a|2
+Sweet Child o' Mine|22|2|a|2
+Smells Like Teen Spirit|22|2|a|2
+Hey Jude|22|2|a|2
+Dancing Queen|22|2|a|2
+YMCA|22|2|a|1
+Envolver|22|2|a|1
+Vai Malandra|22|2|a|2
+Ragatanga|22|2|a|1
+Festa no Apê|22|2|a|2
+Eguinha Pocotó|22|2|a|2
+Dança da Motinha|22|2|a|2
+Dança do Créu|22|2|a|2
+Na Boquinha da Garrafa|22|2|a|2
+Anna Júlia|22|2|a|2
+Whisky a Go Go|22|2|a|2
+Tempo Perdido|22|2|a|2
+Faroeste Caboclo|22|2|a|2
+Asa Branca|22|2|a|2
+Aquarela do Brasil|22|2|a|2
+Trem das Onze|22|2|a|2
+Mas Que Nada|22|2|a|2
+Águas de Março|22|2|a|2
+Fogo e Paixão|22|2|a|2
+Entre Tapas e Beijos|22|2|a|2
+Boate Azul|22|2|a|2
+Infiel|22|2|a|1
+Caneta Azul|22|2|a|2
+Harlem Shake|22|2|a|2
+desafio do balde de gelo|22|2|a|2
+slime|22|2|a|1
+hand spinner|22|2|a|2
+Pop It|22|2|a|2
+Bobbie Goods|22|2|a|2
+Beyblade|22|2|a|1
+Hot Wheels|22|2|a|2
+Lego|22|2|a|1
+Playmobil|22|2|a|1
+Polly Pocket|22|2|a|2
+Funko Pop|22|2|a|2
+Atari|22|2|a|1
+Super Nintendo|22|2|a|2
+Mega Drive|22|2|a|2
+PlayStation|22|2|a|1
+Nintendo Wii|22|2|a|2
+Game Boy|22|2|a|2
+Disneylândia|22|2|a|1
+Beto Carrero World|22|2|a|2
+Hollywood|22|2|a|1
+Broadway|22|2|a|1
+Calçada da Fama|22|2|a|2
+Met Gala|22|2|a|2
+Super Bowl|22|2|a|2
+Eurovision|22|2|a|1
+Tomorrowland|22|2|a|1
+Parintins|22|2|a|1
+Festival de Cannes|22|2|a|2
+Globo de Ouro|22|2|a|2
+Troféu Imprensa|22|2|a|2
+Cidadão Kane|22|3|a|2
+Casablanca|22|3|a|1
+E o Vento Levou|22|3|a|2
+Cantando na Chuva|22|3|a|2
+Laranja Mecânica|22|3|a|2
+Taxi Driver|22|3|a|2
+Apocalypse Now|22|3|a|2
+Blade Runner|22|3|a|2
+Pulp Fiction|22|3|a|2
+Cães de Aluguel|22|3|a|2
+Kill Bill|22|3|a|2
+Bastardos Inglórios|22|3|a|2
+Django Livre|22|3|a|2
+Trainspotting|22|3|a|1
+Os Bons Companheiros|22|3|a|2
+O Grande Lebowski|22|3|a|2
+Fargo|22|3|a|1
+Donnie Darko|22|3|a|2
+Amnésia|22|3|a|1
+Réquiem para um Sonho|22|3|a|2
+Brilho Eterno de uma Mente sem Lembranças|22|3|a|2
+O Fabuloso Destino de Amélie Poulain|22|3|a|2
+A Vida É Bela|22|3|a|2
+Cinema Paradiso|22|3|a|2
+O Labirinto do Fauno|22|3|a|2
+Oldboy|22|3|a|1
+A Viagem de Chihiro|22|3|a|2
+Meu Amigo Totoro|22|3|a|2
+Akira|22|3|a|1
+Neon Genesis Evangelion|22|3|a|2
+Cowboy Bebop|22|3|a|2
+Fullmetal Alchemist|22|3|a|2
+Os Pássaros|22|3|a|2
+Janela Indiscreta|22|3|a|2
+Um Corpo que Cai|22|3|a|2
+O Sétimo Selo|22|3|a|2
+A Doce Vida|22|3|a|2
+Oito e Meio|22|3|a|2
+Metrópolis|22|3|a|1
+Tempos Modernos|22|3|a|2
+O Grande Ditador|22|3|a|2
+Ben-Hur|22|3|a|1
+Lawrence da Arábia|22|3|a|2
+Três Homens em Conflito|22|3|a|2
+Butch Cassidy|22|3|a|2
+Bonequinha de Luxo|22|3|a|2
+Quanto Mais Quente Melhor|22|3|a|2
+O Bebê de Rosemary|22|3|a|2
+O Massacre da Serra Elétrica|22|3|a|2
+Hereditário|22|3|a|1
+Midsommar|22|3|a|1
+Corra|22|3|a|1
+Corrente do Mal|22|3|a|2
+A Substância|22|3|a|2
+Anora|22|3|a|1
+Conclave|22|3|a|1
+Pecadores|22|3|a|1
+Cisne Negro|22|3|a|2
+Whiplash|22|3|a|1
+Birdman|22|3|a|1
+Moonlight|22|3|a|1
+Nomadland|22|3|a|1
+Tudo em Todo o Lugar ao Mesmo Tempo|22|3|a|2
+Mad Men|22|3|a|2
+Família Soprano|22|3|a|2
+The Wire|22|3|a|2
+Twin Peaks|22|3|a|2
+Seinfeld|22|3|a|1
+Succession|22|3|a|1
+Severance|22|3|a|1
+The Bear|22|3|a|2
+The Pitt|22|3|a|2
+Chernobyl|22|3|a|1
+True Detective|22|3|a|2
+Better Call Saul|22|3|a|2
+Ozark|22|3|a|1
+Fleabag|22|3|a|1
+Euphoria|22|3|a|1
+The White Lotus|22|3|a|2
+Ted Lasso|22|3|a|2
+Modern Family|22|3|a|2
+Parks and Recreation|22|3|a|2
+Community|22|3|a|1
+Battlestar Galactica|22|3|a|2
+Doctor Who|22|3|a|2
+Além da Imaginação|22|3|a|2
+Jornada nas Estrelas|22|3|a|2
+Perdidos no Espaço|22|3|a|2
+Terra de Gigantes|22|3|a|2
+Túnel do Tempo|22|3|a|2
+O Homem de Seis Milhões de Dólares|22|3|a|2
+As Panteras|22|3|a|2
+Magnum|22|3|a|1
+Miami Vice|22|3|a|2
+MacGyver|22|3|a|1
+A Gata e o Rato|22|3|a|2
+Dallas|22|3|a|1
+Jeannie É um Gênio|22|3|a|2
+A Feiticeira|22|3|a|2
+A Família Addams|22|3|a|2
+Os Monstros|22|3|a|2
+O Gordo e o Magro|22|3|a|2
+Os Três Patetas|22|3|a|2
+Monty Python|22|3|a|2
+National Kid|22|3|a|2
+Ultraman|22|3|a|1
+Speed Racer|22|3|a|2
+Jonny Quest|22|3|a|2
+Os Herculoides|22|3|a|2
+Terra em Transe|22|3|a|2
+Deus e o Diabo na Terra do Sol|22|3|a|2
+O Pagador de Promessas|22|3|a|2
+Vidas Secas|22|3|a|2
+Macunaíma|22|3|a|1
+Pixote|22|3|a|1
+Eles Não Usam Black-Tie|22|3|a|2
+Bye Bye Brasil|22|3|a|2
+Dona Flor e Seus Dois Maridos|22|3|a|2
+O Cheiro do Ralo|22|3|a|2
+O Som ao Redor|22|3|a|2
+Aquarius|22|3|a|1
+Que Horas Ela Volta|22|3|a|2
+Abril Despedaçado|22|3|a|2
+O Quatrilho|22|3|a|2
+O Que É Isso, Companheiro|22|3|a|2
+Madame Satã|22|3|a|2
+Emergência Radioativa|22|3|a|2
+Irmandade|22|3|a|1
+Cangaço Novo|22|3|a|2
+Beto Rockfeller|22|3|a|2
+Selva de Pedra|22|3|a|2
+Irmãos Coragem|22|3|a|2
+O Bem-Amado|22|3|a|2
+Saramandaia|22|3|a|1
+Dancin' Days|22|3|a|2
+Guerra dos Sexos|22|3|a|2
+Ti Ti Ti|22|3|a|2
+Rainha da Sucata|22|3|a|2
+Pedra sobre Pedra|22|3|a|2
+Fera Ferida|22|3|a|2
+Engraçadinha|22|3|a|1
+Anos Rebeldes|22|3|a|2
+Hilda Furacão|22|3|a|2
+O Direito de Nascer|22|3|a|2
+Armação Ilimitada|22|3|a|2
+Viva o Gordo|22|3|a|2
+Chico Anysio Show|22|3|a|2
+Cassino do Chacrinha|22|3|a|2
+Almoço com as Estrelas|22|3|a|2
+Jovem Guarda|22|3|a|2
+Festival da Record|22|3|a|2
+Repórter Esso|22|3|a|2
+Radio Ga Ga|22|3|a|2
+Hotel California|22|3|a|2
+Stairway to Heaven|22|3|a|2
+Another Brick in the Wall|22|3|a|2
+Like a Rolling Stone|22|3|a|2
+Purple Rain|22|3|a|2
+Space Oddity|22|3|a|2
+Losing My Religion|22|3|a|2
+Wonderwall|22|3|a|1
+Don't Stop Believin'|22|3|a|2
+Smoke on the Water|22|3|a|2
+Led Zeppelin|22|3|a|2
+The Doors|22|3|a|2
+The Who|22|3|a|2
+The Clash|22|3|a|2
+Sex Pistols|22|3|a|2
+Ramones|22|3|a|1
+Black Sabbath|22|3|a|2
+Deep Purple|22|3|a|2
+Fleetwood Mac|22|3|a|2
+Creedence Clearwater Revival|22|3|a|2
+The Smiths|22|3|a|2
+The Cure|22|3|a|2
+Joy Division|22|3|a|2
+Depeche Mode|22|3|a|2
+New Order|22|3|a|2
+Duran Duran|22|3|a|2
+A-ha|22|3|a|1
+Roxette|22|3|a|1
+Pet Shop Boys|22|3|a|2
+Kraftwerk|22|3|a|1
+Daft Punk|22|3|a|2
+Gorillaz|22|3|a|1
+Radiohead|22|3|a|1
+Pearl Jam|22|3|a|2
+Foo Fighters|22|3|a|2
+Rage Against the Machine|22|3|a|2
+System of a Down|22|3|a|2
+Slipknot|22|3|a|1
+Arctic Monkeys|22|3|a|2
+The Strokes|22|3|a|2
+Tame Impala|22|3|a|2
+The Cranberries|22|3|a|2
+The Police|22|3|a|2
+Simply Red|22|3|a|2
+Earth, Wind & Fire|22|3|a|2
+Village People|22|3|a|2
+Boney M|22|3|a|2
+Menudo|22|3|a|1
+Kid Abelha|22|3|a|2
+RPM|22|3|a|1
+Ultraje a Rigor|22|3|a|2
+Engenheiros do Hawaii|22|3|a|2
+Biquini Cavadão|22|3|a|2
+Nenhum de Nós|22|3|a|2
+Plebe Rude|22|3|a|2
+Sepultura|22|3|a|1
+Angra|22|3|a|1
+Ratos de Porão|22|3|a|2
+Raimundos|22|3|a|1
+Planet Hemp|22|3|a|2
+Nação Zumbi|22|3|a|2
+Pato Fu|22|3|a|2
+Los Hermanos|22|3|a|2
+Cachorro Grande|22|3|a|2
+Mundo Livre S/A|22|3|a|2
+Clube da Esquina|22|3|a|2
+Doces Bárbaros|22|3|a|2
+Tribalistas|22|3|a|1
+Azymuth|22|3|a|1
+Os Originais do Samba|22|3|a|2
+Renato e Seus Blue Caps|22|3|a|2
+Golden Boys|22|3|a|2
+Sá, Rodrix e Guarabyra|22|3|a|2
+Alegria, Alegria|22|3|a|2
+Domingo no Parque|22|3|a|2
+Pra Não Dizer que Não Falei das Flores|22|3|a|2
+O Bêbado e a Equilibrista|22|3|a|2
+Sampa|22|3|a|1
+Carinhoso|22|3|a|1
+Chega de Saudade|22|3|a|2
+Desafinado|22|3|a|1
+Metamorfose Ambulante|22|3|a|2
+Maluco Beleza|22|3|a|2
+Dark Side of the Moon|22|3|a|2
+Abbey Road|22|3|a|2
+Woodstock|22|3|a|1
+Live Aid|22|3|a|2
+Coachella|22|3|a|1
+Glastonbury|22|3|a|1
+Burning Man|22|3|a|2
+Half-Life|22|3|a|1
+Wolfenstein|22|3|a|1
+Diablo|22|3|a|1
+StarCraft|22|3|a|1
+Warcraft|22|3|a|1
+Age of Empires|22|3|a|2
+Civilization|22|3|a|1
+SimCity|22|3|a|1
+RollerCoaster Tycoon|22|3|a|2
+Myst|22|3|a|1
+Monkey Island|22|3|a|2
+Prince of Persia|22|3|a|2
+Metal Gear Solid|22|3|a|2
+Silent Hill|22|3|a|2
+Final Fantasy|22|3|a|2
+Chrono Trigger|22|3|a|2
+Dark Souls|22|3|a|2
+Elden Ring|22|3|a|2
+Bloodborne|22|3|a|1
+Hollow Knight|22|3|a|2
+Cuphead|22|3|a|1
+Stardew Valley|22|3|a|2
+Baldur's Gate|22|3|a|2
+The Witcher|22|3|a|2
+Skyrim|22|3|a|1
+Cyberpunk 2077|22|3|a|2
+BioShock|22|3|a|1
+Shadow of the Colossus|22|3|a|2
+Castlevania|22|3|a|1
+Mega Man|22|3|a|2
+Metroid|22|3|a|1
+Double Dragon|22|3|a|2
+Golden Axe|22|3|a|2
+Streets of Rage|22|3|a|2
+Alex Kidd|22|3|a|2
+River Raid|22|3|a|2
+Pitfall|22|3|a|1
+Pong|22|3|a|1
+Frogger|22|3|a|1
+Galaga|22|3|a|1
+Harvest Moon|22|3|a|2
+Animal Crossing|22|3|a|2
+Watchmen|22|3|a|1
+V de Vingança|22|3|a|2
+Sin City|22|3|a|2
+Maus|22|3|a|1
+Persépolis|22|3|a|1
+Sandman|22|3|a|1
+Asterix e Obelix|22|3|a|2
+As Aventuras de Tintim|22|3|a|2
+Calvin e Haroldo|22|3|a|2
+O Menino Maluquinho|22|3|a|2
+O Pequeno Príncipe|22|3|a|2
+O Código Da Vinci|22|3|a|2
+O Guia do Mochileiro das Galáxias|22|3|a|2
+Admirável Mundo Novo|22|3|a|2
+Fahrenheit 451|22|3|a|2
+A Revolução dos Bichos|22|3|a|2
+O Senhor das Moscas|22|3|a|2
+O Conto da Aia|22|3|a|2
+Festival de Berlim|22|3|a|2
+Leão de Ouro|22|3|a|2
+Kikito|22|3|a|1
+Sundance|22|3|a|1
+Bauhaus|22|3|a|1
+Studio Ghibli|22|3|a|2
+Studio 54|22|3|a|2
+Homem-Aranha|23|1|a|1
+Batman|23|1|a|1
+Superman|23|1|a|1
+Mulher-Maravilha|23|1|a|1
+Hulk|23|1|a|1
+Capitão América|23|1|a|2
+Homem de Ferro|23|1|a|2
+Thor|23|1|a|1
+Flash|23|1|a|1
+Aquaman|23|1|a|1
+Robin|23|1|a|1
+Coringa|23|1|a|1
+Lanterna Verde|23|1|a|2
+Mickey Mouse|23|1|a|2
+Minnie|23|1|a|1
+Pato Donald|23|1|a|2
+Pluto|23|1|a|1
+Tio Patinhas|23|1|a|2
+Zé Carioca|23|1|a|2
+Pernalonga|23|1|a|1
+Patolino|23|1|a|1
+Piu-Piu|23|1|a|1
+Frajola|23|1|a|1
+Papa-Léguas|23|1|a|1
+Gaguinho|23|1|a|1
+Taz|23|1|a|1
+Ligeirinho|23|1|a|1
+Jerry|23|1|a|1
+Scooby|23|1|a|1
+Zé Colmeia|23|1|a|2
+Catatau|23|1|a|1
+Fred Flintstone|23|1|a|2
+Popeye|23|1|a|1
+Olívia Palito|23|1|a|2
+Garfield|23|1|a|1
+Snoopy|23|1|a|1
+Pantera Cor-de-Rosa|23|1|a|2
+Gasparzinho|23|1|a|1
+Bob Esponja Calça Quadrada|23|1|a|2
+Patrick Estrela|23|1|a|2
+Lula Molusco|23|1|a|2
+Seu Sirigueijo|23|1|a|2
+Plankton|23|1|a|1
+Sandy Bochechas|23|1|a|2
+Homer Simpson|23|1|a|2
+Bart Simpson|23|1|a|2
+Lisa Simpson|23|1|a|2
+Mônica|23|1|a|1
+Cascão|23|1|a|1
+Magali|23|1|a|1
+Chico Bento|23|1|a|2
+Bidu|23|1|a|1
+Sansão|23|1|a|1
+Peppa|23|1|a|1
+George Pig|23|1|a|2
+Bluey|23|1|a|1
+Marshall|23|1|a|1
+Dora, a Aventureira|23|1|a|2
+Woody|23|1|a|1
+Buzz Lightyear|23|1|a|2
+Nemo|23|1|a|1
+Dory|23|1|a|1
+Marlin|23|1|a|1
+Relâmpago McQueen|23|1|a|2
+Simba|23|1|a|1
+Mufasa|23|1|a|1
+Scar|23|1|a|1
+Timão|23|1|a|1
+Pumba|23|1|a|1
+Elsa|23|1|a|1
+Anna|23|1|a|1
+Olaf|23|1|a|1
+Maui|23|1|a|1
+Mirabel|23|1|a|1
+Rapunzel|23|1|a|1
+Cinderela|23|1|a|1
+Branca de Neve|23|1|a|2
+Ariel|23|1|a|1
+Aurora|23|1|a|1
+Jasmine|23|1|a|1
+Aladdin|23|1|a|1
+Gênio do Aladdin|23|1|a|2
+Jafar|23|1|a|1
+Mulan|23|1|a|1
+Pocahontas|23|1|a|1
+Tiana|23|1|a|1
+Merida|23|1|a|1
+Malévola|23|1|a|1
+Cruella|23|1|a|1
+Úrsula|23|1|a|1
+Capitão Gancho|23|1|a|2
+Peter Pan|23|1|a|2
+Wendy|23|1|a|1
+Pinóquio|23|1|a|1
+Gepeto|23|1|a|1
+Dumbo|23|1|a|1
+Bambi|23|1|a|1
+Baloo|23|1|a|1
+Mogli|23|1|a|1
+Tarzan|23|1|a|1
+Ursinho Pooh|23|1|a|2
+Tigrão|23|1|a|1
+Stitch|23|1|a|1
+Lilo|23|1|a|1
+Burro do Shrek|23|1|a|2
+Princesa Fiona|23|1|a|2
+Gato de Botas|23|1|a|2
+Lorde Farquaad|23|1|a|2
+Po|23|1|a|1
+Sid, a preguiça|23|1|a|2
+Manny, o mamute|23|1|a|2
+Alex, o leão|23|1|a|2
+Gru|23|1|a|1
+Agnes|23|1|a|1
+Soluço|23|1|a|1
+Chapeuzinho Vermelho|23|1|a|2
+João e Maria|23|1|a|2
+João do Pé de Feijão|23|1|a|2
+Cachinhos Dourados|23|1|a|2
+Patinho Feio|23|1|a|2
+Robin Hood|23|1|a|2
+Chapeleiro Maluco|23|1|a|2
+Rainha de Copas|23|1|a|2
+Dorothy|23|1|a|1
+Homem de Lata|23|1|a|2
+Espantalho de Oz|23|1|a|2
+Emília|23|1|a|1
+Visconde de Sabugosa|23|1|a|2
+Narizinho|23|1|a|1
+Pedrinho|23|1|a|1
+Dona Benta|23|1|a|2
+Tia Nastácia|23|1|a|2
+Rabicó|23|1|a|1
+Menino Maluquinho|23|1|a|2
+Quico|23|1|a|1
+Seu Madruga|23|1|a|2
+Dona Florinda|23|1|a|2
+Chiquinha|23|1|a|1
+Seu Barriga|23|1|a|2
+Professor Girafales|23|1|a|2
+Bruxa do 71|23|1|a|2
+Nhonho|23|1|a|1
+Didi Mocó|23|1|a|2
+Mussum|23|1|a|1
+Zacarias|23|1|a|1
+Bozo|23|1|a|1
+Louro José|23|1|a|2
+Fofão|23|1|a|1
+Mario|23|1|a|1
+Luigi|23|1|a|1
+Princesa Peach|23|1|a|2
+Bowser|23|1|a|1
+Yoshi|23|1|a|1
+Steve do Minecraft|23|1|a|2
+Creeper|23|1|a|1
+Pikachu|23|1|a|1
+Ash|23|1|a|1
+Charizard|23|1|a|1
+Goku|23|1|a|1
+Vegeta|23|1|a|1
+Naruto Uzumaki|23|1|a|2
+Hermione|23|1|a|1
+Rony Weasley|23|1|a|2
+Dumbledore|23|1|a|1
+Voldemort|23|1|a|1
+Hagrid|23|1|a|1
+Darth Vader|23|1|a|2
+Yoda|23|1|a|1
+Luke Skywalker|23|1|a|2
+Princesa Leia|23|1|a|2
+Chewbacca|23|1|a|1
+Ken|23|1|a|1
+Smurfette|23|1|a|1
+Papai Smurf|23|1|a|2
+Gargamel|23|1|a|1
+Optimus Prime|23|1|a|2
+Bumblebee|23|1|a|1
+Godzilla|23|1|a|1
+ET|23|1|a|1
+Willy Wonka|23|1|a|2
+Grinch|23|1|a|1
+Mary Poppins|23|1|a|2
+Mr. Bean|23|1|a|2
+Zorro|23|1|a|1
+Hello Kitty|23|1|a|2
+Moranguinho|23|1|a|1
+Galo Carijó|23|1|a|2
+Vandinha|23|1|a|1
+Mãozinha|23|1|a|1
+Florzinha|23|1|a|1
+Lindinha|23|1|a|1
+Macaco Louco|23|1|a|2
+Caco, o Sapo|23|1|a|2
+Miss Piggy|23|1|a|2
+Wolverine|23|2|a|1
+Deadpool|23|2|a|1
+Gavião Arqueiro|23|2|a|2
+Doutor Estranho|23|2|a|2
+Groot|23|2|a|1
+Rocket Raccoon|23|2|a|2
+Thanos|23|2|a|1
+Loki|23|2|a|1
+Venom|23|2|a|1
+Duende Verde|23|2|a|2
+Doutor Octopus|23|2|a|2
+Mary Jane|23|2|a|2
+Demolidor|23|2|a|1
+Justiceiro|23|2|a|1
+Professor Xavier|23|2|a|2
+Magneto|23|2|a|1
+Mística|23|2|a|1
+Ciclope dos X-Men|23|2|a|2
+Vampira|23|2|a|1
+Homem-Formiga|23|2|a|1
+Feiticeira Escarlate|23|2|a|2
+Nick Fury|23|2|a|2
+Surfista Prateado|23|2|a|2
+Motoqueiro Fantasma|23|2|a|2
+Mulher Invisível|23|2|a|2
+Tocha Humana|23|2|a|2
+Mulher-Gato|23|2|a|1
+Arlequina|23|2|a|1
+Pinguim do Batman|23|2|a|2
+Duas-Caras|23|2|a|1
+Bane|23|2|a|1
+Alfred|23|2|a|1
+Lex Luthor|23|2|a|2
+Lois Lane|23|2|a|2
+Clark Kent|23|2|a|2
+Bruce Wayne|23|2|a|2
+Peter Parker|23|2|a|2
+Tony Stark|23|2|a|2
+Supergirl|23|2|a|1
+Batgirl|23|2|a|1
+Shazam|23|2|a|1
+Capitão Caverna|23|2|a|2
+Dick Vigarista|23|2|a|2
+Muttley|23|2|a|1
+Penélope Charmosa|23|2|a|2
+Dom Pixote|23|2|a|2
+Barney Rubble|23|2|a|2
+Vilma|23|2|a|1
+Bam-Bam|23|2|a|1
+Pedrita|23|2|a|1
+George Jetson|23|2|a|2
+Velma|23|2|a|1
+Daphne|23|2|a|1
+Marge Simpson|23|2|a|2
+Maggie|23|2|a|1
+Ned Flanders|23|2|a|2
+Senhor Burns|23|2|a|2
+Peter Griffin|23|2|a|2
+Stewie|23|2|a|1
+Eric Cartman|23|2|a|2
+Kenny|23|2|a|1
+Charlie Brown|23|2|a|2
+Mafalda|23|2|a|1
+Tintim|23|2|a|1
+Asterix|23|2|a|1
+Obelix|23|2|a|1
+Hagar, o Horrível|23|2|a|2
+Recruta Zero|23|2|a|2
+Franjinha|23|2|a|1
+Penadinho|23|2|a|1
+Horácio|23|2|a|1
+Jotalhão|23|2|a|1
+Rosinha|23|2|a|1
+Capitão Feio|23|2|a|2
+Professor Pardal|23|2|a|2
+Maga Patalójika|23|2|a|2
+Irmãos Metralha|23|2|a|2
+Huguinho, Zezinho e Luisinho|23|2|a|2
+Madame Mim|23|2|a|2
+Peninha|23|2|a|1
+Gastão|23|2|a|1
+She-Ra|23|2|a|1
+Gorpo|23|2|a|1
+Pacato|23|2|a|1
+Lion|23|2|a|1
+Mumm-Ra|23|2|a|1
+Mestre dos Magos|23|2|a|2
+Vingador|23|2|a|1
+Tiamat|23|2|a|1
+Seiya|23|2|a|1
+Shiryu|23|2|a|1
+Hyoga|23|2|a|1
+Ikki|23|2|a|1
+Atena|23|2|a|1
+Saori Kido|23|2|a|2
+Kakashi|23|2|a|1
+Sasuke|23|2|a|1
+Sakura|23|2|a|1
+Itachi|23|2|a|1
+Gohan|23|2|a|1
+Piccolo|23|2|a|1
+Freeza|23|2|a|1
+Kuririn|23|2|a|1
+Majin Boo|23|2|a|2
+Mestre Kame|23|2|a|2
+Bulma|23|2|a|1
+Luffy|23|2|a|1
+Zoro|23|2|a|1
+Light Yagami|23|2|a|2
+Tanjiro|23|2|a|1
+Nezuko|23|2|a|1
+Eren Yeager|23|2|a|2
+Saitama|23|2|a|1
+Equipe Rocket|23|2|a|2
+Meowth|23|2|a|1
+Jigglypuff|23|2|a|1
+Mewtwo|23|2|a|1
+Severo Snape|23|2|a|2
+Draco Malfoy|23|2|a|2
+Sirius Black|23|2|a|2
+Dobby|23|2|a|1
+Hedwig|23|2|a|1
+Belatriz Lestrange|23|2|a|2
+Dolores Umbridge|23|2|a|2
+Edward Cullen|23|2|a|2
+Bella Swan|23|2|a|2
+Jacob Black|23|2|a|2
+Katniss Everdeen|23|2|a|2
+Frodo|23|2|a|1
+Gandalf|23|2|a|1
+Gollum|23|2|a|1
+Legolas|23|2|a|1
+Aragorn|23|2|a|1
+Sauron|23|2|a|1
+Bilbo Bolseiro|23|2|a|2
+Aslan|23|2|a|1
+Han Solo|23|2|a|2
+Obi-Wan Kenobi|23|2|a|2
+R2-D2|23|2|a|1
+C-3PO|23|2|a|1
+Jabba|23|2|a|1
+Baby Yoda|23|2|a|2
+Palpatine|23|2|a|1
+Boba Fett|23|2|a|2
+Neo|23|2|a|1
+Morpheus|23|2|a|1
+Trinity|23|2|a|1
+Agente Smith|23|2|a|2
+Jack Sparrow|23|2|a|2
+Davy Jones|23|2|a|2
+Jack Dawson|23|2|a|2
+Rose DeWitt|23|2|a|2
+Forrest|23|2|a|1
+John Wick|23|2|a|2
+James Bond|23|2|a|2
+Ethan Hunt|23|2|a|2
+Rocky Balboa|23|2|a|2
+John Rambo|23|2|a|2
+Apollo Creed|23|2|a|2
+Ivan Drago|23|2|a|2
+Maverick|23|2|a|1
+Dominic Toretto|23|2|a|2
+Marty McFly|23|2|a|2
+Doc Brown|23|2|a|2
+Ripley|23|2|a|1
+Sarah Connor|23|2|a|2
+John McClane|23|2|a|2
+Maximus|23|2|a|1
+William Wallace|23|2|a|2
+Daniel San|23|2|a|2
+Senhor Miyagi|23|2|a|2
+Johnny Lawrence|23|2|a|2
+Edward Mãos de Tesoura|23|2|a|2
+Beetlejuice|23|2|a|1
+Jack Skellington|23|2|a|2
+Sweeney Todd|23|2|a|2
+Morticia Addams|23|2|a|2
+Gomez Addams|23|2|a|2
+Tio Chico|23|2|a|2
+Primo Coisa|23|2|a|2
+Conde Drácula|23|2|a|2
+Frankenstein|23|2|a|1
+Doutor Jekyll|23|2|a|2
+Van Helsing|23|2|a|2
+Fantasma da Ópera|23|2|a|2
+Freddy Krueger|23|2|a|2
+Jason Voorhees|23|2|a|2
+Michael Myers|23|2|a|2
+Ghostface|23|2|a|1
+Chucky|23|2|a|1
+Pennywise|23|2|a|1
+Samara|23|2|a|1
+Pinhead|23|2|a|1
+Leatherface|23|2|a|1
+Jigsaw|23|2|a|1
+Boneca Annabelle|23|2|a|2
+A Freira|23|2|a|2
+M3GAN|23|2|a|1
+Hannibal Lecter|23|2|a|2
+Norman Bates|23|2|a|2
+Vito Corleone|23|2|a|2
+Michael Corleone|23|2|a|2
+Tony Montana|23|2|a|2
+Capitão Nascimento|23|2|a|2
+Zé Pequeno|23|2|a|2
+Dadinho|23|2|a|1
+Buscapé|23|2|a|1
+Mané Galinha|23|2|a|2
+João Grilo|23|2|a|2
+Chicó|23|2|a|1
+Compadecida|23|2|a|1
+Dona Hermínia|23|2|a|2
+Carminha|23|2|a|1
+Leleco|23|2|a|1
+Suelen|23|2|a|1
+Odete Roitman|23|2|a|2
+Raquel Accioli|23|2|a|2
+Maria de Fátima|23|2|a|2
+Heleninha Roitman|23|2|a|2
+Nazaré Tedesco|23|2|a|2
+Donatela|23|2|a|1
+Lucas de O Clone|23|2|a|2
+Dona Jura|23|2|a|2
+Juma Marruá|23|2|a|2
+Velho do Rio|23|2|a|2
+Zé Leôncio|23|2|a|2
+Maria Marruá|23|2|a|2
+Viúva Porcina|23|2|a|2
+Sinhozinho Malta|23|2|a|2
+Perpétua|23|2|a|1
+Tieta do Agreste|23|2|a|2
+Ruth e Raquel|23|2|a|2
+Tonho da Lua|23|2|a|2
+Bia Falcão|23|2|a|2
+Foguinho|23|2|a|1
+Crô|23|2|a|1
+Griselda|23|2|a|1
+Tereza Cristina|23|2|a|2
+Maria da Paz|23|2|a|2
+Bibi Perigosa|23|2|a|2
+Dona Lurdes|23|2|a|2
+Catarina e Petruchio|23|2|a|2
+Jorge Tadeu|23|2|a|2
+Giovanni Improtta|23|2|a|2
+Paola Bracho|23|2|a|2
+Paulina|23|2|a|1
+Soraya Montenegro|23|2|a|2
+Maria Joaquina|23|2|a|2
+Cirilo|23|2|a|1
+Professora Helena|23|2|a|2
+Mili|23|2|a|1
+Mia Colucci|23|2|a|2
+Lupita|23|2|a|1
+Miguel Arango|23|2|a|2
+Caco Antibes|23|2|a|2
+Magda|23|2|a|1
+Vavá|23|2|a|1
+Agostinho Carrara|23|2|a|2
+Lineu|23|2|a|1
+Dona Nenê|23|2|a|2
+Bebel da Grande Família|23|2|a|2
+Tuco|23|2|a|1
+Beiçola|23|2|a|1
+Paulão da Regulagem|23|2|a|2
+Vani|23|2|a|1
+Professor Raimundo|23|2|a|2
+Rolando Lero|23|2|a|2
+Seu Boneco|23|2|a|2
+Dona Bela|23|2|a|2
+Aldemar Vigário|23|2|a|2
+Valéria Vasques|23|2|a|2
+Lady Kate|23|2|a|2
+Paulo Cintura|23|2|a|2
+Batoré|23|2|a|1
+Velha Surda|23|2|a|2
+Jeca Tatu|23|2|a|2
+Jaiminho, o carteiro|23|2|a|2
+Dona Clotilde|23|2|a|2
+Godinez|23|2|a|1
+Paty|23|2|a|1
+Doutor Chapatin|23|2|a|2
+Tripa Seca|23|2|a|2
+Super Sam|23|2|a|2
+Doutor Abobrinha|23|2|a|2
+Zequinha|23|2|a|1
+Tíbio e Perônio|23|2|a|2
+Júlio do Cocoricó|23|2|a|2
+Topo Gigio|23|2|a|2
+Seu Creysson|23|2|a|2
+Sheldon Cooper|23|2|a|2
+Penny|23|2|a|1
+Leonard|23|2|a|1
+Rachel Green|23|2|a|2
+Ross Geller|23|2|a|2
+Joey Tribbiani|23|2|a|2
+Chandler Bing|23|2|a|2
+Monica Geller|23|2|a|2
+Phoebe Buffay|23|2|a|2
+Barney Stinson|23|2|a|2
+Ted Mosby|23|2|a|2
+Charlie Harper|23|2|a|2
+Michael Scott|23|2|a|2
+Dwight Schrute|23|2|a|2
+Walter White|23|2|a|2
+Jesse Pinkman|23|2|a|2
+Saul Goodman|23|2|a|2
+Gregory House|23|2|a|2
+Dexter Morgan|23|2|a|2
+Meredith Grey|23|2|a|2
+Derek Shepherd|23|2|a|2
+Cristina Yang|23|2|a|2
+Jon Snow|23|2|a|2
+Daenerys Targaryen|23|2|a|2
+Tyrion Lannister|23|2|a|2
+Cersei Lannister|23|2|a|2
+Arya Stark|23|2|a|2
+Ned Stark|23|2|a|2
+Rick Grimes|23|2|a|2
+Daryl Dixon|23|2|a|2
+Negan|23|2|a|1
+Eleven|23|2|a|1
+Dustin|23|2|a|1
+Demogorgon|23|2|a|1
+Vecna|23|2|a|1
+Eddie Munson|23|2|a|2
+Steve Harrington|23|2|a|2
+Professor da Casa de Papel|23|2|a|2
+Tóquio|23|2|a|1
+Berlim|23|2|a|1
+Nairóbi|23|2|a|1
+Denver|23|2|a|1
+Jogador 456|23|2|a|2
+Boneca do Round 6|23|2|a|2
+Thomas Shelby|23|2|a|2
+Ragnar Lothbrok|23|2|a|2
+Blair Waldorf|23|2|a|2
+Serena van der Woodsen|23|2|a|2
+Carrie Bradshaw|23|2|a|2
+Damon Salvatore|23|2|a|2
+Stefan Salvatore|23|2|a|2
+Elena Gilbert|23|2|a|2
+Dean Winchester|23|2|a|2
+Sam Winchester|23|2|a|2
+Lucifer Morningstar|23|2|a|2
+Geralt de Rívia|23|2|a|2
+Homelander|23|2|a|1
+Lady Whistledown|23|2|a|2
+Rochelle|23|2|a|1
+Julius|23|2|a|1
+Tonya|23|2|a|1
+Caruso|23|2|a|1
+Carlton Banks|23|2|a|2
+Tio Phil|23|2|a|2
+Michael Kyle|23|2|a|2
+ALF|23|2|a|1
+Baby da Silva Sauro|23|2|a|2
+Dino da Silva Sauro|23|2|a|2
+Troy Bolton|23|2|a|2
+Sharpay|23|2|a|1
+Regina George|23|2|a|2
+Elle Woods|23|2|a|2
+Miranda Priestly|23|2|a|2
+Andy Sachs|23|2|a|2
+Bridget Jones|23|2|a|2
+Sherlock Holmes|23|2|a|2
+Doutor Watson|23|2|a|2
+Hercule Poirot|23|2|a|2
+Miss Marple|23|2|a|2
+Dom Quixote|23|2|a|2
+Sancho Pança|23|2|a|2
+Romeu e Julieta|23|2|a|2
+Hamlet|23|2|a|1
+Otelo|23|2|a|1
+Capitu|23|2|a|1
+Bentinho|23|2|a|1
+Brás Cubas|23|2|a|2
+Iracema|23|2|a|1
+Macabéa|23|2|a|1
+Dona Flor|23|2|a|2
+Vadinho|23|2|a|1
+Gabriela Cravo e Canela|23|2|a|2
+Os Três Mosqueteiros|23|2|a|2
+D'Artagnan|23|2|a|1
+Conde de Monte Cristo|23|2|a|2
+Capitão Nemo|23|2|a|2
+Moby Dick|23|2|a|2
+Robinson Crusoé|23|2|a|2
+Gulliver|23|2|a|1
+Oliver Twist|23|2|a|2
+Rei Arthur|23|2|a|2
+Lancelot|23|2|a|1
+Merlin|23|2|a|1
+Sherazade|23|2|a|1
+Ali Babá|23|2|a|2
+Simbad|23|2|a|1
+Hércules da Disney|23|2|a|2
+Xena|23|2|a|1
+Sonic, o ouriço|23|2|a|2
+Doutor Eggman|23|2|a|2
+Tails|23|2|a|1
+Knuckles|23|2|a|1
+Donkey Kong Jr.|23|2|a|2
+Wario|23|2|a|1
+Toad|23|2|a|1
+Zelda|23|2|a|1
+Kirby|23|2|a|1
+Lara Croft|23|2|a|2
+Kratos|23|2|a|1
+Ryu|23|2|a|1
+Ken Masters|23|2|a|2
+Chun-Li|23|2|a|1
+Blanka|23|2|a|1
+Scorpion|23|2|a|1
+Sub-Zero|23|2|a|1
+Liu Kang|23|2|a|2
+Raiden|23|2|a|1
+Mega Man X|23|2|a|2
+Carl Johnson|23|2|a|2
+Ellie|23|2|a|1
+Joel|23|2|a|1
+Nathan Drake|23|2|a|2
+Agente 47|23|2|a|2
+Solid Snake|23|2|a|2
+Leon Kennedy|23|2|a|2
+Jinx|23|2|a|1
+Freddy Fazbear|23|2|a|2
+Sans|23|2|a|1
+Robocop|23|2|a|1
+Alien, o oitavo passageiro|23|2|a|2
+Inspetor Bugiganga|23|2|a|2
+Inspetor Clouseau|23|2|a|2
+Austin Powers|23|2|a|2
+Stuart Little|23|2|a|2
+Marley, o cachorro|23|2|a|2
+Beethoven, o cachorro|23|2|a|2
+Lassie|23|2|a|1
+Rin Tin Tin|23|2|a|2
+Hachiko|23|2|a|1
+Babe, o porquinho|23|2|a|2
+Paddington|23|2|a|1
+Gizmo|23|2|a|1
+Carlitos|23|2|a|1
+Ego de Ratatouille|23|3|a|2
+Edna Moda|23|3|a|2
+Senhor Incrível|23|3|a|2
+Síndrome|23|3|a|1
+Anton Ego|23|3|a|2
+Carl Fredricksen|23|3|a|2
+Hades da Disney|23|3|a|2
+Gaston|23|3|a|1
+Lumière|23|3|a|1
+Zazu|23|3|a|1
+Rafiki|23|3|a|1
+Shere Khan|23|3|a|2
+Frollo|23|3|a|1
+Quasimodo|23|3|a|1
+Kuzco|23|3|a|1
+Yzma|23|3|a|1
+Lady Tremaine|23|3|a|2
+Rainha Má|23|3|a|2
+Madame Medusa|23|3|a|2
+Professor Ludovico|23|3|a|2
+Coronel Cintra|23|3|a|2
+Mancha Negra|23|3|a|2
+Superpateta|23|3|a|1
+Morcego Vermelho|23|3|a|2
+Zé Buscapé|23|3|a|2
+Bionicão|23|3|a|1
+Falcão Azul|23|3|a|2
+Hong Kong Fu|23|3|a|2
+Wally Gator|23|3|a|2
+Lippy e Hardy|23|3|a|2
+Pepe Legal|23|3|a|2
+Babalu|23|3|a|1
+Olho-Vivo e Faro-Fino|23|3|a|2
+Bibo Pai e Bóbi Filho|23|3|a|2
+Mightor|23|3|a|1
+Space Ghost|23|3|a|2
+Homem-Pássaro|23|3|a|1
+Frankenstein Jr.|23|3|a|2
+Johnny Bravo|23|3|a|2
+Dee Dee|23|3|a|2
+Mandark|23|3|a|1
+Bender|23|3|a|1
+Philip J. Fry|23|3|a|2
+Rick Sanchez|23|3|a|2
+BoJack Horseman|23|3|a|2
+Finn e Jake|23|3|a|2
+Princesa Jujuba|23|3|a|2
+Marceline|23|3|a|1
+Rei Gelado|23|3|a|2
+Mordecai e Rigby|23|3|a|2
+Zuko|23|3|a|1
+Katara|23|3|a|1
+Spike Spiegel|23|3|a|2
+Edward Elric|23|3|a|2
+Usagi Tsukino|23|3|a|2
+Tuxedo Mask|23|3|a|2
+Totoro|23|3|a|1
+Chihiro|23|3|a|1
+Sem-Rosto|23|3|a|1
+Ponyo|23|3|a|1
+Astro Boy|23|3|a|2
+Inuyasha|23|3|a|1
+Kenshin|23|3|a|1
+Killua|23|3|a|1
+Hisoka|23|3|a|1
+Levi Ackerman|23|3|a|2
+Mikasa|23|3|a|1
+Gojo Satoru|23|3|a|2
+Itadori|23|3|a|1
+Denji|23|3|a|1
+Shinji Ikari|23|3|a|2
+Rei Ayanami|23|3|a|2
+Lelouch|23|3|a|1
+John Constantine|23|3|a|2
+Rorschach|23|3|a|1
+Doutor Manhattan|23|3|a|2
+Hellboy|23|3|a|1
+Spawn|23|3|a|1
+Blade|23|3|a|1
+Elektra|23|3|a|1
+Jessica Jones|23|3|a|2
+Luke Cage|23|3|a|2
+Punho de Ferro|23|3|a|2
+Cavaleiro da Lua|23|3|a|2
+Doutor Destino|23|3|a|2
+Galactus|23|3|a|1
+Ultron|23|3|a|1
+Caveira Vermelha|23|3|a|2
+Rei do Crime|23|3|a|2
+Dentes de Sabre|23|3|a|2
+Noturno|23|3|a|1
+Colossus|23|3|a|1
+Cyborg|23|3|a|1
+Ravena|23|3|a|1
+Estelar|23|3|a|1
+Mutano|23|3|a|1
+Brainiac|23|3|a|1
+Darkseid|23|3|a|1
+Sinestro|23|3|a|1
+Arqueiro Verde|23|3|a|2
+Canário Negro|23|3|a|2
+Nightwing|23|3|a|1
+Hera Venenosa|23|3|a|2
+Espantalho do Batman|23|3|a|2
+Ra's al Ghul|23|3|a|2
+Comissário Gordon|23|3|a|2
+Juiz Dredd|23|3|a|2
+Fantasma, o espírito que anda|23|3|a|2
+Dick Tracy|23|3|a|2
+Flash Gordon|23|3|a|2
+Buck Rogers|23|3|a|2
+Príncipe Valente|23|3|a|2
+Brucutu|23|3|a|1
+Ferdinando|23|3|a|1
+Pafúncio e Marocas|23|3|a|2
+Reco-Reco, Bolão e Azeitona|23|3|a|2
+Rê Bordosa|23|3|a|2
+Geraldão|23|3|a|1
+Bob Cuspe|23|3|a|2
+Os Skrotinhos|23|3|a|2
+Piratas do Tietê|23|3|a|2
+Graúna|23|3|a|1
+Fradim|23|3|a|1
+Capitão Haddock|23|3|a|2
+Dupond e Dupont|23|3|a|2
+Corto Maltese|23|3|a|2
+Barbarella|23|3|a|1
+Valentina|23|3|a|1
+Tex Willer|23|3|a|2
+Mister No|23|3|a|2
+Dylan Dog|23|3|a|2
+Travis Bickle|23|3|a|2
+Jules Winnfield|23|3|a|2
+Vincent Vega|23|3|a|2
+Mia Wallace|23|3|a|2
+Beatrix Kiddo|23|3|a|2
+O Dude|23|3|a|2
+Tyler Durden|23|3|a|2
+Keyser Söze|23|3|a|2
+Anton Chigurh|23|3|a|2
+Jack Torrance|23|3|a|2
+HAL 9000|23|3|a|2
+Alex DeLarge|23|3|a|2
+Rick Deckard|23|3|a|2
+Roy Batty|23|3|a|2
+Snake Plissken|23|3|a|2
+Ash Williams|23|3|a|2
+Regan MacNeil|23|3|a|2
+Carrie, a Estranha|23|3|a|2
+Annie Wilkes|23|3|a|2
+Patrick Bateman|23|3|a|2
+Clarice Starling|23|3|a|2
+Amélie Poulain|23|3|a|2
+Holly Golightly|23|3|a|2
+Scarlett O'Hara|23|3|a|2
+Rhett Butler|23|3|a|2
+Rick Blaine|23|3|a|2
+Norma Desmond|23|3|a|2
+Charles Foster Kane|23|3|a|2
+Atticus Finch|23|3|a|2
+Capitão Ahab|23|3|a|2
+Jay Gatsby|23|3|a|2
+Holden Caulfield|23|3|a|2
+Winston Smith|23|3|a|2
+Humbert Humbert|23|3|a|2
+Anna Karenina|23|3|a|2
+Raskólnikov|23|3|a|1
+Madame Bovary|23|3|a|2
+Jean Valjean|23|3|a|2
+Javert|23|3|a|1
+Cosette|23|3|a|1
+Edmond Dantès|23|3|a|2
+Cyrano de Bergerac|23|3|a|2
+Phileas Fogg|23|3|a|2
+Passepartout|23|3|a|1
+Heathcliff|23|3|a|1
+Jane Eyre|23|3|a|2
+Elizabeth Bennet|23|3|a|2
+Senhor Darcy|23|3|a|2
+Ebenezer Scrooge|23|3|a|2
+Dorian Gray|23|3|a|2
+Lady Macbeth|23|3|a|2
+Desdêmona|23|3|a|1
+Rei Lear|23|3|a|2
+Puck|23|3|a|1
+Ofélia|23|3|a|1
+Fausto|23|3|a|1
+Mefistófeles|23|3|a|1
+Beatriz de Dante|23|3|a|2
+Gregor Samsa|23|3|a|2
+Aureliano Buendía|23|3|a|2
+Policarpo Quaresma|23|3|a|2
+Quincas Borba|23|3|a|2
+Rubião|23|3|a|1
+Aurélia Camargo|23|3|a|2
+Diadorim|23|3|a|1
+Riobaldo|23|3|a|1
+Baleia de Vidas Secas|23|3|a|2
+Fabiano e Sinhá Vitória|23|3|a|2
+Peri e Ceci|23|3|a|2
+Quincas Berro d'Água|23|3|a|2
+Pedro Bala|23|3|a|2
+Ana Terra|23|3|a|2
+Capitão Rodrigo|23|3|a|2
+Leonardo Pataca|23|3|a|2
+Odorico Paraguaçu|23|3|a|2
+Dirceu Borboleta|23|3|a|2
+Zeca Diabo|23|3|a|2
+João Coragem|23|3|a|2
+Sassá Mutema|23|3|a|2
+Maria do Carmo|23|3|a|2
+Laurinha Figueroa|23|3|a|2
+Beato Salu|23|3|a|2
+Zelda Scott|23|3|a|2
+Juba e Lula|23|3|a|2
+Júlia Matos|23|3|a|2
+Dona Redonda|23|3|a|2
+Leôncio|23|3|a|1
+Conde Vlad|23|3|a|2
+Dona Armênia|23|3|a|2
+Boanerges|23|3|a|1
+Tião Galinha|23|3|a|2
+Painho|23|3|a|1
+Alberto Roberto|23|3|a|2
+Justo Veríssimo|23|3|a|2
+Bento Carneiro|23|3|a|2
+Salomé|23|3|a|1
+Nazareno|23|3|a|1
+Pantaleão|23|3|a|1
+Azambuja|23|3|a|1
+Capitão Gay|23|3|a|2
+Norminha|23|3|a|1
+Zé da Galera|23|3|a|2
+Reizinho|23|3|a|1
+Tony Soprano|23|3|a|2
+Don Draper|23|3|a|2
+Omar Little|23|3|a|2
+Jimmy McNulty|23|3|a|2
+Laura Palmer|23|3|a|2
+Dale Cooper|23|3|a|2
+Fox Mulder|23|3|a|2
+Dana Scully|23|3|a|2
+Cosmo Kramer|23|3|a|2
+George Costanza|23|3|a|2
+Frasier Crane|23|3|a|2
+Leslie Knope|23|3|a|2
+Ron Swanson|23|3|a|2
+Liz Lemon|23|3|a|2
+Logan Roy|23|3|a|2
+Kendall Roy|23|3|a|2
+Carmy Berzatto|23|3|a|2
+Rust Cohle|23|3|a|2
+Moira Rose|23|3|a|2
+Buffy, a Caça-Vampiros|23|3|a|2
+Spock|23|3|a|1
+Capitão Kirk|23|3|a|2
+Jean-Luc Picard|23|3|a|2
+Doutor Smith|23|3|a|2
+Will Robinson|23|3|a|2
+Samantha Stephens|23|3|a|2
+Jeannie|23|3|a|1
+Major Nelson|23|3|a|2
+Kojak|23|3|a|1
+Columbo|23|3|a|1
+Agente 86|23|3|a|2
+Agente 99|23|3|a|2
+Zé Bonitinho|23|3|a|2
+Tattoo da Ilha da Fantasia|23|3|a|2
+J.R. Ewing|23|3|a|2
+Fonzie|23|3|a|1
+Arthur Dent|23|3|a|2
+Hari Seldon|23|3|a|2
+Paul Atreides|23|3|a|2
+Conan, o Bárbaro|23|3|a|2
+Lestat|23|3|a|1
+Louis de Pointe du Lac|23|3|a|2
+Conde Orlok|23|3|a|2
+Barão de Münchhausen|23|3|a|2
+Pedro Malasartes|23|3|a|2
+Cloud Strife|23|3|a|2
+Sephiroth|23|3|a|1
+Aerith|23|3|a|1
+Chocobo|23|3|a|1
+Samus Aran|23|3|a|2
+Ganondorf|23|3|a|1
+Simon Belmont|23|3|a|2
+Alucard|23|3|a|1
+Gordon Freeman|23|3|a|2
+GLaDOS|23|3|a|1
+Master Chief|23|3|a|2
+Marcus Fenix|23|3|a|2
+Ezio Auditore|23|3|a|2
+Arthur Morgan|23|3|a|2
+Commander Shepard|23|3|a|2
+Triss Merigold|23|3|a|2
+Yennefer|23|3|a|1
+Aloy|23|3|a|1
+Jill Valentine|23|3|a|2
+Albert Wesker|23|3|a|2
+Nemesis|23|3|a|1
+Pyramid Head|23|3|a|2
+Bayonetta|23|3|a|1
+Kyo Kusanagi|23|3|a|2
+Iori Yagami|23|3|a|2
+Terry Bogard|23|3|a|2
+Mai Shiranui|23|3|a|2
+Heihachi|23|3|a|1
+Jin Kazama|23|3|a|2
+Akuma|23|3|a|1
+M. Bison|23|3|a|2
+Guile|23|3|a|1
+Dhalsim|23|3|a|1
+Zangief|23|3|a|1
+Johnny Cage|23|3|a|2
+Shao Kahn|23|3|a|2
+Goro|23|3|a|1
+Guybrush Threepwood|23|3|a|2
+Earthworm Jim|23|3|a|2
+Rayman|23|3|a|1
+Spyro|23|3|a|1
+Conker|23|3|a|1
+Banjo e Kazooie|23|3|a|2
+Q*bert|23|3|a|1
+Pelé|24|1|a|1
+Neymar|24|1|a|1
+Ronaldinho Gaúcho|24|1|a|2
+Ronaldo Fenômeno|24|1|a|2
+Romário|24|1|a|1
+Zico|24|1|a|1
+Garrincha|24|1|a|1
+Kaká|24|1|a|1
+Cafu|24|1|a|1
+Marta|24|1|a|1
+Messi|24|1|a|1
+Cristiano Ronaldo|24|1|a|2
+Maradona|24|1|a|1
+Mbappé|24|1|a|1
+Vini Jr.|24|1|a|2
+Galvão Bueno|24|1|a|2
+Zagallo|24|1|a|1
+Felipão|24|1|a|1
+Ayrton Senna|24|1|a|2
+Rubens Barrichello|24|1|a|2
+Felipe Massa|24|1|a|2
+Lewis Hamilton|24|1|a|2
+Michael Jordan|24|1|a|2
+LeBron James|24|1|a|2
+Usain Bolt|24|1|a|2
+Michael Phelps|24|1|a|2
+Mike Tyson|24|1|a|2
+Muhammad Ali|24|1|a|2
+Anderson Silva|24|1|a|2
+Popó|24|1|a|1
+Rebeca Andrade|24|1|a|2
+Daiane dos Santos|24|1|a|2
+Rayssa Leal|24|1|a|2
+Guga|24|1|a|1
+Oscar Schmidt|24|1|a|2
+Silvio Santos|24|1|a|2
+Faustão|24|1|a|1
+Gugu Liberato|24|1|a|2
+Xuxa|24|1|a|1
+Angélica|24|1|a|1
+Eliana|24|1|a|1
+Ana Maria Braga|24|1|a|2
+Hebe Camargo|24|1|a|2
+Luciano Huck|24|1|a|2
+Fátima Bernardes|24|1|a|2
+William Bonner|24|1|a|2
+Ratinho|24|1|a|1
+Celso Portiolli|24|1|a|2
+Rodrigo Faro|24|1|a|2
+Sabrina Sato|24|1|a|2
+Pedro Bial|24|1|a|2
+Tiago Leifert|24|1|a|2
+Tadeu Schmidt|24|1|a|2
+Marcos Mion|24|1|a|2
+Serginho Groisman|24|1|a|2
+Jô Soares|24|1|a|2
+Chacrinha|24|1|a|1
+Renato Aragão|24|1|a|2
+Chico Anysio|24|1|a|2
+Tom Cavalcante|24|1|a|2
+Fábio Porchat|24|1|a|2
+Tatá Werneck|24|1|a|2
+Paulo Gustavo|24|1|a|2
+Whindersson Nunes|24|1|a|2
+Virginia Fonseca|24|1|a|2
+Luccas Neto|24|1|a|2
+Felipe Neto|24|1|a|2
+Roberto Carlos|24|1|a|2
+Anitta|24|1|a|1
+Ivete Sangalo|24|1|a|2
+Claudia Leitte|24|1|a|2
+Pabllo Vittar|24|1|a|2
+Ludmilla|24|1|a|1
+Luísa Sonza|24|1|a|2
+Iza|24|1|a|1
+Sandy|24|1|a|1
+Junior Lima|24|1|a|2
+Wanessa Camargo|24|1|a|2
+Zezé Di Camargo|24|1|a|2
+Luciano Camargo|24|1|a|2
+Michel Teló|24|1|a|2
+Luan Santana|24|1|a|2
+Gusttavo Lima|24|1|a|2
+Marília Mendonça|24|1|a|2
+Ana Castela|24|1|a|2
+Simone Mendes|24|1|a|2
+Paula Fernandes|24|1|a|2
+Wesley Safadão|24|1|a|2
+Zeca Pagodinho|24|1|a|2
+Alcione|24|1|a|1
+Thiaguinho|24|1|a|1
+Péricles|24|1|a|1
+Alexandre Pires|24|1|a|2
+Xande de Pilares|24|1|a|2
+Carlinhos Brown|24|1|a|2
+Caetano Veloso|24|1|a|2
+Gilberto Gil|24|1|a|2
+Chico Buarque|24|1|a|2
+Tim Maia|24|1|a|2
+Raul Seixas|24|1|a|2
+Rita Lee|24|1|a|2
+Cazuza|24|1|a|1
+Renato Russo|24|1|a|2
+Elis Regina|24|1|a|2
+Gal Costa|24|1|a|2
+Maria Bethânia|24|1|a|2
+Luiz Gonzaga|24|1|a|2
+Dominguinhos|24|1|a|1
+Elba Ramalho|24|1|a|2
+Fábio Jr.|24|1|a|2
+Sidney Magal|24|1|a|2
+Latino|24|1|a|1
+Kelly Key|24|1|a|2
+Gretchen|24|1|a|1
+Carla Perez|24|1|a|2
+Joelma|24|1|a|1
+Jojo Todynho|24|1|a|2
+Alok|24|1|a|1
+Michael Jackson|24|1|a|2
+Madonna|24|1|a|1
+Elvis Presley|24|1|a|2
+Beyoncé|24|1|a|1
+Lady Gaga|24|1|a|2
+Rihanna|24|1|a|1
+Shakira|24|1|a|1
+Taylor Swift|24|1|a|2
+Britney Spears|24|1|a|2
+Justin Bieber|24|1|a|2
+Bruno Mars|24|1|a|2
+Katy Perry|24|1|a|2
+Miley Cyrus|24|1|a|2
+Selena Gomez|24|1|a|2
+Ariana Grande|24|1|a|2
+Adele|24|1|a|1
+Ed Sheeran|24|1|a|2
+Bad Bunny|24|1|a|2
+Billie Eilish|24|1|a|2
+Bob Marley|24|1|a|2
+Freddie Mercury|24|1|a|2
+Fernanda Montenegro|24|1|a|2
+Fernanda Torres|24|1|a|2
+Wagner Moura|24|1|a|2
+Lázaro Ramos|24|1|a|2
+Taís Araújo|24|1|a|2
+Tony Ramos|24|1|a|2
+Antonio Fagundes|24|1|a|2
+Glória Pires|24|1|a|2
+Regina Duarte|24|1|a|2
+Susana Vieira|24|1|a|2
+Regina Casé|24|1|a|2
+Rodrigo Santoro|24|1|a|2
+Reynaldo Gianecchini|24|1|a|2
+Cauã Reymond|24|1|a|2
+Bruna Marquezine|24|1|a|2
+Larissa Manoela|24|1|a|2
+Maisa Silva|24|1|a|2
+Juliana Paes|24|1|a|2
+Grazi Massafera|24|1|a|2
+Deborah Secco|24|1|a|2
+Giovanna Antonelli|24|1|a|2
+Adriana Esteves|24|1|a|2
+Marcos Caruso|24|1|a|2
+Miguel Falabella|24|1|a|2
+Marisa Orth|24|1|a|2
+Ingrid Guimarães|24|1|a|2
+Leandro Hassum|24|1|a|2
+Selton Mello|24|1|a|2
+Caio Castro|24|1|a|2
+Isis Valverde|24|1|a|2
+Paolla Oliveira|24|1|a|2
+Cleo Pires|24|1|a|2
+Gisele Bündchen|24|1|a|2
+Juliette|24|1|a|1
+Gil do Vigor|24|1|a|2
+Charlie Chaplin|24|1|a|2
+Marilyn Monroe|24|1|a|2
+Brad Pitt|24|1|a|2
+Angelina Jolie|24|1|a|2
+Leonardo DiCaprio|24|1|a|2
+Tom Cruise|24|1|a|2
+Will Smith|24|1|a|2
+Johnny Depp|24|1|a|2
+Julia Roberts|24|1|a|2
+Arnold Schwarzenegger|24|1|a|2
+Sylvester Stallone|24|1|a|2
+Jackie Chan|24|1|a|2
+Bruce Lee|24|1|a|2
+The Rock|24|1|a|2
+Vin Diesel|24|1|a|2
+Adam Sandler|24|1|a|2
+Jim Carrey|24|1|a|2
+Eddie Murphy|24|1|a|2
+Zendaya|24|1|a|1
+Tom Holland|24|1|a|2
+Walt Disney|24|1|a|2
+Mauricio de Sousa|24|1|a|2
+Monteiro Lobato|24|1|a|2
+Machado de Assis|24|1|a|2
+Albert Einstein|24|1|a|2
+Isaac Newton|24|1|a|2
+Santos Dumont|24|1|a|2
+Leonardo da Vinci|24|1|a|2
+Pablo Picasso|24|1|a|2
+Van Gogh|24|1|a|2
+Michelangelo|24|1|a|1
+Tarsila do Amaral|24|1|a|2
+Frida Kahlo|24|1|a|2
+Beethoven|24|1|a|1
+Mozart|24|1|a|1
+William Shakespeare|24|1|a|2
+Dom Pedro I|24|1|a|2
+Dom Pedro II|24|1|a|2
+Princesa Isabel|24|1|a|2
+Tiradentes|24|1|a|1
+Zumbi dos Palmares|24|1|a|2
+Pedro Álvares Cabral|24|1|a|2
+Cristóvão Colombo|24|1|a|2
+Cleópatra|24|1|a|1
+Napoleão Bonaparte|24|1|a|2
+Júlio César|24|1|a|2
+Princesa Diana|24|1|a|2
+Rainha Elizabeth|24|1|a|2
+Papa Francisco|24|1|a|2
+João Paulo II|24|1|a|2
+Madre Teresa de Calcutá|24|1|a|2
+Irmã Dulce|24|1|a|2
+Chico Xavier|24|1|a|2
+Padre Marcelo Rossi|24|1|a|2
+Padre Fábio de Melo|24|1|a|2
+Nelson Mandela|24|1|a|2
+Martin Luther King|24|1|a|2
+Gandhi|24|1|a|1
+Buda|24|1|a|1
+Neil Armstrong|24|1|a|2
+Bill Gates|24|1|a|2
+Steve Jobs|24|1|a|2
+Mark Zuckerberg|24|1|a|2
+Roberto Bolaños|24|1|a|2
+Tutancâmon|24|1|a|1
+Lampião e Maria Bonita|24|1|a|2
+Joana d'Arc|24|1|a|2
+Rivaldo|24|2|a|1
+Bebeto|24|2|a|1
+Taffarel|24|2|a|1
+Dunga|24|2|a|1
+Doutor Sócrates|24|2|a|2
+Falcão do futsal|24|2|a|2
+Tostão|24|2|a|1
+Jairzinho|24|2|a|1
+Rivellino|24|2|a|1
+Carlos Alberto Torres|24|2|a|2
+Djalma Santos|24|2|a|2
+Nilton Santos|24|2|a|2
+Júnior Capacete|24|2|a|2
+Edmundo|24|2|a|1
+Adriano Imperador|24|2|a|2
+Rogério Ceni|24|2|a|2
+Goleiro Marcos|24|2|a|2
+Dida|24|2|a|1
+Thiago Silva|24|2|a|2
+David Luiz|24|2|a|2
+Gabigol|24|2|a|1
+Endrick|24|2|a|1
+Casemiro|24|2|a|1
+Alisson Becker|24|2|a|2
+Philippe Coutinho|24|2|a|2
+Tite|24|2|a|1
+Telê Santana|24|2|a|2
+Vanderlei Luxemburgo|24|2|a|2
+Abel Ferreira|24|2|a|2
+Carlo Ancelotti|24|2|a|2
+Pep Guardiola|24|2|a|2
+Zidane|24|2|a|1
+Beckham|24|2|a|1
+Ibrahimović|24|2|a|1
+Iniesta|24|2|a|1
+Buffon|24|2|a|1
+Haaland|24|2|a|1
+Modrić|24|2|a|1
+Suárez|24|2|a|1
+Drogba|24|2|a|1
+Platini|24|2|a|1
+Beckenbauer|24|2|a|1
+Cruyff|24|2|a|1
+Casagrande|24|2|a|1
+Arnaldo Cezar Coelho|24|2|a|2
+Cléber Machado|24|2|a|2
+Luciano do Valle|24|2|a|2
+Milton Neves|24|2|a|2
+Nelson Piquet|24|2|a|2
+Emerson Fittipaldi|24|2|a|2
+Gabriel Bortoleto|24|2|a|2
+Michael Schumacher|24|2|a|2
+Max Verstappen|24|2|a|2
+Alain Prost|24|2|a|2
+Fernando Alonso|24|2|a|2
+Kobe Bryant|24|2|a|2
+Shaquille O'Neal|24|2|a|2
+Stephen Curry|24|2|a|2
+Magic Johnson|24|2|a|2
+Hortência|24|2|a|1
+Magic Paula|24|2|a|2
+Maria Esther Bueno|24|2|a|2
+João Fonseca|24|2|a|2
+Bia Haddad|24|2|a|2
+Rafael Nadal|24|2|a|2
+Roger Federer|24|2|a|2
+Novak Djokovic|24|2|a|2
+Serena Williams|24|2|a|2
+Tiger Woods|24|2|a|2
+Tom Brady|24|2|a|2
+Bernardinho|24|2|a|1
+Giba|24|2|a|1
+Serginho Escadinha|24|2|a|2
+Bruninho|24|2|a|1
+Zé Roberto Guimarães|24|2|a|2
+Gabriel Medina|24|2|a|2
+Italo Ferreira|24|2|a|2
+Bob Burnquist|24|2|a|2
+Tony Hawk|24|2|a|2
+César Cielo|24|2|a|2
+Gustavo Borges|24|2|a|2
+Maria Lenk|24|2|a|2
+Ana Marcela Cunha|24|2|a|2
+Diego Hypólito|24|2|a|2
+Daniele Hypólito|24|2|a|2
+Arthur Zanetti|24|2|a|2
+Flávia Saraiva|24|2|a|2
+Simone Biles|24|2|a|2
+Nadia Comaneci|24|2|a|2
+Rafaela Silva|24|2|a|2
+Sarah Menezes|24|2|a|2
+Beatriz Souza|24|2|a|2
+Mayra Aguiar|24|2|a|2
+Robert Scheidt|24|2|a|2
+Torben Grael|24|2|a|2
+Joaquim Cruz|24|2|a|2
+Maurren Maggi|24|2|a|2
+Adhemar Ferreira da Silva|24|2|a|2
+Vanderlei Cordeiro de Lima|24|2|a|2
+Isaquias Queiroz|24|2|a|2
+Daniel Dias|24|2|a|2
+Éder Jofre|24|2|a|2
+Maguila|24|2|a|1
+Royce Gracie|24|2|a|2
+Vitor Belfort|24|2|a|2
+José Aldo|24|2|a|2
+Amanda Nunes|24|2|a|2
+Ronda Rousey|24|2|a|2
+Evander Holyfield|24|2|a|2
+Alex Poatan|24|2|a|2
+Charles do Bronx|24|2|a|2
+Flávio Cavalcanti|24|2|a|2
+Raul Gil|24|2|a|2
+J. Silvestre|24|2|a|2
+Marília Gabriela|24|2|a|2
+Leda Nagle|24|2|a|2
+Luciana Gimenez|24|2|a|2
+Adriane Galisteu|24|2|a|2
+Sônia Abrão|24|2|a|2
+Leão Lobo|24|2|a|2
+Nelson Rubens|24|2|a|2
+Datena|24|2|a|1
+Marcelo Rezende|24|2|a|2
+Cid Moreira|24|2|a|2
+Sérgio Chapelin|24|2|a|2
+Glória Maria|24|2|a|2
+Renata Vasconcellos|24|2|a|2
+Patrícia Poeta|24|2|a|2
+Sandra Annenberg|24|2|a|2
+Maju Coutinho|24|2|a|2
+Zeca Camargo|24|2|a|2
+Caco Barcellos|24|2|a|2
+Boris Casoy|24|2|a|2
+Britto Jr.|24|2|a|2
+Mara Maravilha|24|2|a|2
+Simony|24|2|a|1
+Sergio Mallandro|24|2|a|2
+Vovó Mafalda|24|2|a|2
+Dedé Santana|24|2|a|2
+Carlos Alberto de Nóbrega|24|2|a|2
+Ronald Golias|24|2|a|2
+Costinha|24|2|a|1
+Ary Toledo|24|2|a|2
+Dercy Gonçalves|24|2|a|2
+Grande Otelo|24|2|a|2
+Oscarito|24|2|a|1
+Mazzaropi|24|2|a|1
+Agildo Ribeiro|24|2|a|2
+Bussunda|24|2|a|1
+Cláudia Rodrigues|24|2|a|2
+Heloísa Périssé|24|2|a|2
+Marcelo Adnet|24|2|a|2
+Danilo Gentili|24|2|a|2
+Rafinha Bastos|24|2|a|2
+Marcelo Tas|24|2|a|2
+Rafael Portugal|24|2|a|2
+Gregório Duvivier|24|2|a|2
+Dani Calabresa|24|2|a|2
+Paulo Vieira|24|2|a|2
+Nany People|24|2|a|2
+Evandro Santo|24|2|a|2
+Rodrigo Scarpa|24|2|a|2
+Ceará do Pânico|24|2|a|2
+Afonso Padilha|24|2|a|2
+Thiago Ventura|24|2|a|2
+Igor Guimarães|24|2|a|2
+Bruna Louise|24|2|a|2
+Casimiro|24|2|a|1
+Gkay|24|2|a|1
+Camila Loures|24|2|a|2
+Camila Coelho|24|2|a|2
+Boca Rosa|24|2|a|2
+Christian Figueiredo|24|2|a|2
+Kéfera|24|2|a|1
+Felca|24|2|a|1
+Nobru|24|2|a|1
+Gaulês|24|2|a|1
+Alanzoka|24|2|a|1
+Cellbit|24|2|a|1
+Carlinhos Maia|24|2|a|2
+Hugo Gloss|24|2|a|2
+Vanessa Lopes|24|2|a|2
+Khaby Lame|24|2|a|2
+MrBeast|24|2|a|1
+PewDiePie|24|2|a|1
+Kylie Jenner|24|2|a|2
+Kim Kardashian|24|2|a|2
+Paris Hilton|24|2|a|2
+Oprah Winfrey|24|2|a|2
+Ellen DeGeneres|24|2|a|2
+Jimmy Fallon|24|2|a|2
+Djavan|24|2|a|1
+Milton Nascimento|24|2|a|2
+Jorge Ben Jor|24|2|a|2
+Seu Jorge|24|2|a|2
+Ney Matogrosso|24|2|a|2
+Erasmo Carlos|24|2|a|2
+Wanderléa|24|2|a|1
+Jorge Aragão|24|2|a|2
+Martinho da Vila|24|2|a|2
+Beth Carvalho|24|2|a|2
+Arlindo Cruz|24|2|a|2
+Adoniran Barbosa|24|2|a|2
+Noel Rosa|24|2|a|2
+Clara Nunes|24|2|a|2
+Dona Ivone Lara|24|2|a|2
+Elza Soares|24|2|a|2
+Jovelina Pérola Negra|24|2|a|2
+Diogo Nogueira|24|2|a|2
+Dudu Nobre|24|2|a|2
+Mumuzinho|24|2|a|1
+Tom Jobim|24|2|a|2
+Vinicius de Moraes|24|2|a|2
+João Gilberto|24|2|a|2
+Nara Leão|24|2|a|2
+Toquinho|24|2|a|1
+Baden Powell|24|2|a|2
+Carmen Miranda|24|2|a|2
+Dorival Caymmi|24|2|a|2
+Ary Barroso|24|2|a|2
+Pixinguinha|24|2|a|1
+Chiquinha Gonzaga|24|2|a|2
+Villa-Lobos|24|2|a|1
+Jackson do Pandeiro|24|2|a|2
+Sivuca|24|2|a|1
+Hermeto Pascoal|24|2|a|2
+Alceu Valença|24|2|a|2
+Zé Ramalho|24|2|a|2
+Geraldo Azevedo|24|2|a|2
+Fagner|24|2|a|1
+Belchior|24|2|a|1
+Ednardo|24|2|a|1
+Zeca Baleiro|24|2|a|2
+Chico César|24|2|a|2
+Lenine|24|2|a|1
+Nando Reis|24|2|a|2
+Arnaldo Antunes|24|2|a|2
+Marisa Monte|24|2|a|2
+Adriana Calcanhotto|24|2|a|2
+Ana Carolina|24|2|a|2
+Cássia Eller|24|2|a|2
+Marina Lima|24|2|a|2
+Zélia Duncan|24|2|a|2
+Maria Rita|24|2|a|2
+Vanessa da Mata|24|2|a|2
+Maria Gadú|24|2|a|2
+Tiago Iorc|24|2|a|2
+Anavitória|24|2|a|1
+Liniker|24|2|a|1
+Marina Sena|24|2|a|2
+Gloria Groove|24|2|a|2
+Duda Beat|24|2|a|2
+Manu Gavassi|24|2|a|2
+Jão|24|2|a|1
+Vitor Kley|24|2|a|2
+Lulu Santos|24|2|a|2
+Herbert Vianna|24|2|a|2
+Paulo Ricardo|24|2|a|2
+Lobão|24|2|a|1
+Leo Jaime|24|2|a|2
+Ritchie|24|2|a|1
+Guilherme Arantes|24|2|a|2
+Oswaldo Montenegro|24|2|a|2
+Ivan Lins|24|2|a|2
+Fafá de Belém|24|2|a|2
+Roberta Miranda|24|2|a|2
+Sérgio Reis|24|2|a|2
+Almir Sater|24|2|a|2
+Renato Teixeira|24|2|a|2
+Inezita Barroso|24|2|a|2
+Chitãozinho|24|2|a|1
+Xororó|24|2|a|1
+Eduardo Costa|24|2|a|2
+Cristiano Araújo|24|2|a|2
+Lauana Prado|24|2|a|2
+Naiara Azevedo|24|2|a|2
+Yasmin Santos|24|2|a|2
+Zé Neto|24|2|a|2
+Felipe Araújo|24|2|a|2
+João Gomes|24|2|a|2
+Xand Avião|24|2|a|2
+Solange Almeida|24|2|a|2
+Nattan|24|2|a|1
+Pablo do Arrocha|24|2|a|2
+Tierry|24|2|a|1
+Léo Santana|24|2|a|2
+Bell Marques|24|2|a|2
+Durval Lelys|24|2|a|2
+Daniela Mercury|24|2|a|2
+Luiz Caldas|24|2|a|2
+Netinho|24|2|a|1
+Saulo Fernandes|24|2|a|2
+Compadre Washington|24|2|a|2
+Jacaré do Tchan|24|2|a|2
+Scheila Carvalho|24|2|a|2
+Sheila Mello|24|2|a|2
+Tati Quebra Barraco|24|2|a|2
+Valesca Popozuda|24|2|a|2
+MC Marcinho|24|2|a|2
+Claudinho e Buchecha|24|2|a|2
+MC Kevinho|24|2|a|2
+MC Guimê|24|2|a|2
+MC Livinho|24|2|a|2
+Kondzilla|24|2|a|1
+DJ Marlboro|24|2|a|2
+Dennis DJ|24|2|a|2
+Vintage Culture|24|2|a|2
+Gabriel, o Pensador|24|2|a|2
+Marcelo D2|24|2|a|2
+Mano Brown|24|2|a|2
+Emicida|24|2|a|1
+Criolo|24|2|a|1
+Projota|24|2|a|1
+Karol Conká|24|2|a|2
+Matuê|24|2|a|1
+Djonga|24|2|a|1
+Filipe Ret|24|2|a|2
+L7nnon|24|2|a|1
+Dinho dos Mamonas|24|2|a|2
+Samuel Rosa|24|2|a|2
+Rogério Flausino|24|2|a|2
+Pitty|24|2|a|1
+Sandra de Sá|24|2|a|2
+Preta Gil|24|2|a|2
+Supla|24|2|a|1
+João Gordo|24|2|a|2
+Aline Barros|24|2|a|2
+Padre Zezinho|24|2|a|2
+Mick Jagger|24|2|a|2
+Keith Richards|24|2|a|2
+Paul McCartney|24|2|a|2
+John Lennon|24|2|a|2
+Ringo Starr|24|2|a|2
+George Harrison|24|2|a|2
+David Bowie|24|2|a|2
+Elton John|24|2|a|2
+Prince|24|2|a|1
+Stevie Wonder|24|2|a|2
+Whitney Houston|24|2|a|2
+Tina Turner|24|2|a|2
+Aretha Franklin|24|2|a|2
+Diana Ross|24|2|a|2
+Cher|24|2|a|1
+Celine Dion|24|2|a|2
+Mariah Carey|24|2|a|2
+Christina Aguilera|24|2|a|2
+Jennifer Lopez|24|2|a|2
+Avril Lavigne|24|2|a|2
+Alanis Morissette|24|2|a|2
+Amy Winehouse|24|2|a|2
+Dua Lipa|24|2|a|2
+Lana Del Rey|24|2|a|2
+Sabrina Carpenter|24|2|a|2
+Olivia Rodrigo|24|2|a|2
+Demi Lovato|24|2|a|2
+Nicki Minaj|24|2|a|2
+Cardi B|24|2|a|2
+Doja Cat|24|2|a|2
+Karol G|24|2|a|2
+Rosalía|24|2|a|1
+Anahí|24|2|a|1
+Dulce María|24|2|a|2
+Ricky Martin|24|2|a|2
+Enrique Iglesias|24|2|a|2
+Julio Iglesias|24|2|a|2
+Luis Miguel|24|2|a|2
+Laura Pausini|24|2|a|2
+Andrea Bocelli|24|2|a|2
+Luciano Pavarotti|24|2|a|2
+Frank Sinatra|24|2|a|2
+Louis Armstrong|24|2|a|2
+Ray Charles|24|2|a|2
+James Brown|24|2|a|2
+B.B. King|24|2|a|2
+Jimi Hendrix|24|2|a|2
+Janis Joplin|24|2|a|2
+Kurt Cobain|24|2|a|2
+Axl Rose|24|2|a|2
+Slash|24|2|a|1
+Ozzy Osbourne|24|2|a|2
+Bono|24|2|a|1
+Sting|24|2|a|1
+Phil Collins|24|2|a|2
+Rod Stewart|24|2|a|2
+Eminem|24|2|a|1
+Snoop Dogg|24|2|a|2
+Jay-Z|24|2|a|1
+Drake|24|2|a|1
+Kendrick Lamar|24|2|a|2
+Tupac|24|2|a|1
+The Weeknd|24|2|a|2
+Harry Styles|24|2|a|2
+Shawn Mendes|24|2|a|2
+Post Malone|24|2|a|2
+Usher|24|2|a|1
+Justin Timberlake|24|2|a|2
+Pharrell Williams|24|2|a|2
+David Guetta|24|2|a|2
+Avicii|24|2|a|1
+Psy|24|2|a|1
+Jungkook|24|2|a|1
+Lima Duarte|24|2|a|2
+Tarcísio Meira|24|2|a|2
+Glória Menezes|24|2|a|2
+Francisco Cuoco|24|2|a|2
+Paulo Autran|24|2|a|2
+Paulo Goulart|24|2|a|2
+Nicette Bruno|24|2|a|2
+Eva Wilma|24|2|a|2
+Laura Cardoso|24|2|a|2
+Nathalia Timberg|24|2|a|2
+Tônia Carrero|24|2|a|2
+Bibi Ferreira|24|2|a|2
+Marília Pêra|24|2|a|2
+Marco Nanini|24|2|a|2
+Ney Latorraca|24|2|a|2
+José Wilker|24|2|a|2
+Raul Cortez|24|2|a|2
+Stênio Garcia|24|2|a|2
+Ary Fontoura|24|2|a|2
+Osmar Prado|24|2|a|2
+Juca de Oliveira|24|2|a|2
+José de Abreu|24|2|a|2
+Betty Faria|24|2|a|2
+Sônia Braga|24|2|a|2
+Vera Fischer|24|2|a|2
+Christiane Torloni|24|2|a|2
+Maitê Proença|24|2|a|2
+Lucélia Santos|24|2|a|2
+Renata Sorrah|24|2|a|2
+Lília Cabral|24|2|a|2
+Patrícia Pillar|24|2|a|2
+Malu Mader|24|2|a|2
+Cláudia Raia|24|2|a|2
+Edson Celulari|24|2|a|2
+Fábio Assunção|24|2|a|2
+Eduardo Moscovis|24|2|a|2
+Murilo Benício|24|2|a|2
+Alexandre Nero|24|2|a|2
+Alexandre Borges|24|2|a|2
+Humberto Martins|24|2|a|2
+Marcello Novaes|24|2|a|2
+Letícia Spiller|24|2|a|2
+Flávia Alessandra|24|2|a|2
+Carolina Dieckmann|24|2|a|2
+Camila Pitanga|24|2|a|2
+Débora Falabella|24|2|a|2
+Mariana Ximenes|24|2|a|2
+Carolina Ferraz|24|2|a|2
+Ana Paula Arósio|24|2|a|2
+Priscila Fantin|24|2|a|2
+Sophie Charlotte|24|2|a|2
+Débora Nascimento|24|2|a|2
+Nanda Costa|24|2|a|2
+Marina Ruy Barbosa|24|2|a|2
+Alinne Moraes|24|2|a|2
+Fernanda Lima|24|2|a|2
+Bruno Gagliasso|24|2|a|2
+Giovanna Ewbank|24|2|a|2
+Thiago Lacerda|24|2|a|2
+Marcos Palmeira|24|2|a|2
+Matheus Nachtergaele|24|2|a|2
+Marcos Pasquim|24|2|a|2
+Dan Stulbach|24|2|a|2
+Vladimir Brichta|24|2|a|2
+Alessandra Negrini|24|2|a|2
+Drica Moraes|24|2|a|2
+Andréa Beltrão|24|2|a|2
+Débora Bloch|24|2|a|2
+Pedro Cardoso|24|2|a|2
+Lúcio Mauro Filho|24|2|a|2
+Luiz Fernando Guimarães|24|2|a|2
+Guilherme Karan|24|2|a|2
+Diogo Vilela|24|2|a|2
+Marieta Severo|24|2|a|2
+Aracy Balabanian|24|2|a|2
+Tom Hanks|24|2|a|2
+Morgan Freeman|24|2|a|2
+Denzel Washington|24|2|a|2
+Samuel L. Jackson|24|2|a|2
+Robert De Niro|24|2|a|2
+Al Pacino|24|2|a|2
+Marlon Brando|24|2|a|2
+Jack Nicholson|24|2|a|2
+Clint Eastwood|24|2|a|2
+Harrison Ford|24|2|a|2
+Sean Connery|24|2|a|2
+Anthony Hopkins|24|2|a|2
+Robin Williams|24|2|a|2
+Bruce Willis|24|2|a|2
+Mel Gibson|24|2|a|2
+Nicolas Cage|24|2|a|2
+Keanu Reeves|24|2|a|2
+George Clooney|24|2|a|2
+Matt Damon|24|2|a|2
+Ben Affleck|24|2|a|2
+Hugh Jackman|24|2|a|2
+Ryan Reynolds|24|2|a|2
+Ryan Gosling|24|2|a|2
+Robert Downey Jr.|24|2|a|2
+Chris Hemsworth|24|2|a|2
+Chris Evans|24|2|a|2
+Scarlett Johansson|24|2|a|2
+Jennifer Aniston|24|2|a|2
+Jennifer Lawrence|24|2|a|2
+Emma Watson|24|2|a|2
+Emma Stone|24|2|a|2
+Daniel Radcliffe|24|2|a|2
+Robert Pattinson|24|2|a|2
+Kristen Stewart|24|2|a|2
+Meryl Streep|24|2|a|2
+Whoopi Goldberg|24|2|a|2
+Viola Davis|24|2|a|2
+Sandra Bullock|24|2|a|2
+Nicole Kidman|24|2|a|2
+Cate Blanchett|24|2|a|2
+Kate Winslet|24|2|a|2
+Natalie Portman|24|2|a|2
+Anne Hathaway|24|2|a|2
+Margot Robbie|24|2|a|2
+Cameron Diaz|24|2|a|2
+Drew Barrymore|24|2|a|2
+Demi Moore|24|2|a|2
+Sharon Stone|24|2|a|2
+Halle Berry|24|2|a|2
+Penélope Cruz|24|2|a|2
+Antonio Banderas|24|2|a|2
+Salma Hayek|24|2|a|2
+Pedro Pascal|24|2|a|2
+Timothée Chalamet|24|2|a|2
+Jason Momoa|24|2|a|2
+Gal Gadot|24|2|a|2
+Heath Ledger|24|2|a|2
+Joaquin Phoenix|24|2|a|2
+Chris Rock|24|2|a|2
+Kevin Hart|24|2|a|2
+Rowan Atkinson|24|2|a|2
+Jean-Claude Van Damme|24|2|a|2
+Chuck Norris|24|2|a|2
+Steven Seagal|24|2|a|2
+Macaulay Culkin|24|2|a|2
+Lindsay Lohan|24|2|a|2
+Jenna Ortega|24|2|a|2
+Millie Bobby Brown|24|2|a|2
+Audrey Hepburn|24|2|a|2
+Alfred Hitchcock|24|2|a|2
+Steven Spielberg|24|2|a|2
+Quentin Tarantino|24|2|a|2
+Tim Burton|24|2|a|2
+George Lucas|24|2|a|2
+James Cameron|24|2|a|2
+Christopher Nolan|24|2|a|2
+Walter Salles|24|2|a|2
+Fernando Meirelles|24|2|a|2
+José Padilha|24|2|a|2
+Kleber Mendonça Filho|24|2|a|2
+Glauber Rocha|24|2|a|2
+Stan Lee|24|2|a|2
+Akira Toriyama|24|2|a|2
+Ziraldo|24|2|a|1
+J.K. Rowling|24|2|a|2
+Stephen King|24|2|a|2
+Agatha Christie|24|2|a|2
+Tolkien|24|2|a|1
+Paulo Coelho|24|2|a|2
+Jorge Amado|24|2|a|2
+Clarice Lispector|24|2|a|2
+Carlos Drummond de Andrade|24|2|a|2
+Cecília Meireles|24|2|a|2
+Graciliano Ramos|24|2|a|2
+Guimarães Rosa|24|2|a|2
+Ariano Suassuna|24|2|a|2
+Nelson Rodrigues|24|2|a|2
+Rubem Alves|24|2|a|2
+Mário de Andrade|24|2|a|2
+Oswald de Andrade|24|2|a|2
+Manuel Bandeira|24|2|a|2
+Érico Veríssimo|24|2|a|2
+Luis Fernando Verissimo|24|2|a|2
+José de Alencar|24|2|a|2
+Castro Alves|24|2|a|2
+Conceição Evaristo|24|2|a|2
+Carolina Maria de Jesus|24|2|a|2
+Augusto Cury|24|2|a|2
+Fernando Pessoa|24|2|a|2
+Camões|24|2|a|1
+José Saramago|24|2|a|2
+Gabriel García Márquez|24|2|a|2
+Edgar Allan Poe|24|2|a|2
+Victor Hugo|24|2|a|2
+Oscar Wilde|24|2|a|2
+George Orwell|24|2|a|2
+Anne Frank|24|2|a|2
+Charles Darwin|24|2|a|2
+Stephen Hawking|24|2|a|2
+Marie Curie|24|2|a|2
+Galileu Galilei|24|2|a|2
+Thomas Edison|24|2|a|2
+Nikola Tesla|24|2|a|2
+Alexander Graham Bell|24|2|a|2
+Louis Pasteur|24|2|a|2
+Sigmund Freud|24|2|a|2
+Oswaldo Cruz|24|2|a|2
+Carlos Chagas|24|2|a|2
+Drauzio Varella|24|2|a|2
+Zilda Arns|24|2|a|2
+Paulo Freire|24|2|a|2
+Oscar Niemeyer|24|2|a|2
+Cândido Portinari|24|2|a|2
+Romero Britto|24|2|a|2
+Aleijadinho|24|2|a|1
+Vik Muniz|24|2|a|2
+Salvador Dalí|24|2|a|2
+Claude Monet|24|2|a|2
+Andy Warhol|24|2|a|2
+Bach|24|2|a|1
+Chopin|24|2|a|1
+Vivaldi|24|2|a|1
+Sócrates|24|2|a|1
+Platão|24|2|a|1
+Aristóteles|24|2|a|1
+Pitágoras|24|2|a|1
+Karl Marx|24|2|a|2
+Alexandre, o Grande|24|2|a|2
+Gengis Khan|24|2|a|2
+Marco Polo|24|2|a|2
+Vasco da Gama|24|2|a|2
+Henrique VIII|24|2|a|2
+Maria Antonieta|24|2|a|2
+Luís XIV|24|2|a|2
+Getúlio Vargas|24|2|a|2
+Juscelino Kubitschek|24|2|a|2
+Tancredo Neves|24|2|a|2
+Marechal Deodoro|24|2|a|2
+Duque de Caxias|24|2|a|2
+Dom João VI|24|2|a|2
+Carlota Joaquina|24|2|a|2
+Chica da Silva|24|2|a|2
+Maria Quitéria|24|2|a|2
+Anita Garibaldi|24|2|a|2
+Padre Anchieta|24|2|a|2
+Antônio Conselheiro|24|2|a|2
+Padre Cícero|24|2|a|2
+Mãe Menininha do Gantois|24|2|a|2
+Marechal Rondon|24|2|a|2
+Chico Mendes|24|2|a|2
+Betinho|24|2|a|1
+Che Guevara|24|2|a|2
+Fidel Castro|24|2|a|2
+Evita Perón|24|2|a|2
+Winston Churchill|24|2|a|2
+John Kennedy|24|2|a|2
+Abraham Lincoln|24|2|a|2
+George Washington|24|2|a|2
+Malcolm X|24|2|a|2
+Rosa Parks|24|2|a|2
+Malala|24|2|a|1
+Greta Thunberg|24|2|a|2
+Dalai Lama|24|2|a|2
+Bento XVI|24|2|a|2
+São Francisco de Assis|24|2|a|2
+Nostradamus|24|2|a|1
+Yuri Gagarin|24|2|a|2
+Príncipe William|24|2|a|2
+Príncipe Harry|24|2|a|2
+Kate Middleton|24|2|a|2
+Meghan Markle|24|2|a|2
+Rei Charles|24|2|a|2
+Elon Musk|24|2|a|2
+Jeff Bezos|24|2|a|2
+Warren Buffett|24|2|a|2
+Coco Chanel|24|2|a|2
+Naomi Campbell|24|2|a|2
+Adriana Lima|24|2|a|2
+Alessandra Ambrosio|24|2|a|2
+Clodovil|24|2|a|1
+Ronaldo Ésper|24|2|a|2
+Roberto Justus|24|2|a|2
+Abílio Diniz|24|2|a|2
+Barão de Mauá|24|2|a|2
+Roberto Marinho|24|2|a|2
+Érick Jacquin|24|2|a|2
+Paola Carosella|24|2|a|2
+Henrique Fogaça|24|2|a|2
+Rita Lobo|24|2|a|2
+Palmirinha|24|2|a|1
+Ofélia, a cozinheira|24|2|a|2
+Gordon Ramsay|24|2|a|2
+Jamie Oliver|24|2|a|2
+Inri Cristo|24|2|a|2
+Mãe Dináh|24|2|a|2
+Walter Mercado|24|2|a|2
+João Bidu|24|2|a|2
+Houdini|24|2|a|1
+David Copperfield|24|2|a|2
+Mister M|24|2|a|2
+Luisa Mell|24|2|a|2
+Richard Rasmussen|24|2|a|2
+Cacique Raoni|24|2|a|2
+Ailton Krenak|24|2|a|2
+Leônidas da Silva|24|3|a|2
+Friedenreich|24|3|a|1
+Domingos da Guia|24|3|a|2
+Goleiro Barbosa|24|3|a|2
+Zizinho|24|3|a|1
+Ademir da Guia|24|3|a|2
+Gérson, o Canhotinha|24|3|a|2
+Clodoaldo|24|3|a|1
+Reinaldo do Galo|24|3|a|2
+Müller|24|3|a|1
+Aldair|24|3|a|1
+Mazinho|24|3|a|1
+João Saldanha|24|3|a|2
+Eusébio|24|3|a|1
+Puskás|24|3|a|1
+Di Stéfano|24|3|a|2
+Lev Yashin|24|3|a|2
+Gerd Müller|24|3|a|2
+Paolo Rossi|24|3|a|2
+Roberto Baggio|24|3|a|2
+Marco van Basten|24|3|a|2
+George Best|24|3|a|2
+Bobby Charlton|24|3|a|2
+Sissi|24|3|a|1
+Megan Rapinoe|24|3|a|2
+Aitana Bonmatí|24|3|a|2
+Niki Lauda|24|3|a|2
+Juan Manuel Fangio|24|3|a|2
+James Hunt|24|3|a|2
+Jackie Stewart|24|3|a|2
+Bia Figueiredo|24|3|a|2
+Wlamir Marques|24|3|a|2
+Amaury Pasos|24|3|a|2
+Larry Bird|24|3|a|2
+Wilt Chamberlain|24|3|a|2
+Kareem Abdul-Jabbar|24|3|a|2
+Björn Borg|24|3|a|2
+John McEnroe|24|3|a|2
+Pete Sampras|24|3|a|2
+Steffi Graf|24|3|a|2
+Martina Navratilova|24|3|a|2
+Billie Jean King|24|3|a|2
+Jesse Owens|24|3|a|2
+Carl Lewis|24|3|a|2
+Florence Griffith-Joyner|24|3|a|2
+Abebe Bikila|24|3|a|2
+João do Pulo|24|3|a|2
+Aída dos Santos|24|3|a|2
+Mark Spitz|24|3|a|2
+Katie Ledecky|24|3|a|2
+Joe Louis|24|3|a|2
+Sugar Ray Robinson|24|3|a|2
+George Foreman|24|3|a|2
+Joe Frazier|24|3|a|2
+Hélio Gracie|24|3|a|2
+Rickson Gracie|24|3|a|2
+Mestre Bimba|24|3|a|2
+Mestre Pastinha|24|3|a|2
+Mequinho|24|3|a|1
+Garry Kasparov|24|3|a|2
+Bobby Fischer|24|3|a|2
+Magnus Carlsen|24|3|a|2
+Babe Ruth|24|3|a|2
+Kelly Slater|24|3|a|2
+Assis Chateaubriand|24|3|a|2
+Boni|24|3|a|1
+Daniel Filho|24|3|a|2
+Dias Gomes|24|3|a|2
+Janete Clair|24|3|a|2
+Gilberto Braga|24|3|a|2
+Manoel Carlos|24|3|a|2
+Benedito Ruy Barbosa|24|3|a|2
+Aguinaldo Silva|24|3|a|2
+Gloria Perez|24|3|a|2
+Walcyr Carrasco|24|3|a|2
+João Emanuel Carneiro|24|3|a|2
+Silvio de Abreu|24|3|a|2
+Cassiano Gabus Mendes|24|3|a|2
+Ivani Ribeiro|24|3|a|2
+Guel Arraes|24|3|a|2
+Carlos Imperial|24|3|a|2
+Nelson Motta|24|3|a|2
+Jacinto Figueira Júnior|24|3|a|2
+Goulart de Andrade|24|3|a|2
+Hélio Ribeiro|24|3|a|2
+Heron Domingues|24|3|a|2
+Zé Trindade|24|3|a|2
+Ankito|24|3|a|1
+Zezé Macedo|24|3|a|2
+Rony Cócegas|24|3|a|2
+Brandão Filho|24|3|a|2
+Walter D'Ávila|24|3|a|2
+Procópio Ferreira|24|3|a|2
+Cacilda Becker|24|3|a|2
+Leila Diniz|24|3|a|2
+Norma Bengell|24|3|a|2
+Odete Lara|24|3|a|2
+Anselmo Duarte|24|3|a|2
+Zé do Caixão|24|3|a|2
+Cacá Diegues|24|3|a|2
+Nelson Pereira dos Santos|24|3|a|2
+Rogério Sganzerla|24|3|a|2
+Helena Ignez|24|3|a|2
+Eduardo Coutinho|24|3|a|2
+Hector Babenco|24|3|a|2
+Anna Muylaert|24|3|a|2
+Karim Aïnouz|24|3|a|2
+Laís Bodanzky|24|3|a|2
+Petra Costa|24|3|a|2
+Zé Celso|24|3|a|2
+Augusto Boal|24|3|a|2
+Antunes Filho|24|3|a|2
+Gerald Thomas|24|3|a|2
+Denise Stoklos|24|3|a|2
+Ismael Nery|24|3|a|2
+Lamartine Babo|24|3|a|2
+Orestes Barbosa|24|3|a|2
+Ataulfo Alves|24|3|a|2
+Lupicínio Rodrigues|24|3|a|2
+Nelson Cavaquinho|24|3|a|2
+Candeia|24|3|a|1
+Clementina de Jesus|24|3|a|2
+Bezerra da Silva|24|3|a|2
+Moreira da Silva|24|3|a|2
+João Nogueira|24|3|a|2
+Paulinho da Viola|24|3|a|2
+Aracy de Almeida|24|3|a|2
+Dalva de Oliveira|24|3|a|2
+Ângela Maria|24|3|a|2
+Cauby Peixoto|24|3|a|2
+Nelson Gonçalves|24|3|a|2
+Orlando Silva|24|3|a|2
+Francisco Alves|24|3|a|2
+Emilinha Borba|24|3|a|2
+Maysa|24|3|a|1
+Dolores Duran|24|3|a|2
+Waldick Soriano|24|3|a|2
+Odair José|24|3|a|2
+Reginaldo Rossi|24|3|a|2
+Agnaldo Timóteo|24|3|a|2
+Agnaldo Rayol|24|3|a|2
+Nelson Ned|24|3|a|2
+Evaldo Braga|24|3|a|2
+Jerry Adriani|24|3|a|2
+Ronnie Von|24|3|a|2
+Wando|24|3|a|1
+Amado Batista|24|3|a|2
+Benito di Paula|24|3|a|2
+Luiz Ayrão|24|3|a|2
+Wilson Simonal|24|3|a|2
+Jair Rodrigues|24|3|a|2
+Geraldo Vandré|24|3|a|2
+Edu Lobo|24|3|a|2
+Egberto Gismonti|24|3|a|2
+Airto Moreira|24|3|a|2
+Sérgio Mendes|24|3|a|2
+João Donato|24|3|a|2
+Marcos Valle|24|3|a|2
+Tom Zé|24|3|a|2
+Jards Macalé|24|3|a|2
+Torquato Neto|24|3|a|2
+Capinam|24|3|a|1
+Sérgio Sampaio|24|3|a|2
+Itamar Assumpção|24|3|a|2
+Arrigo Barnabé|24|3|a|2
+Walter Franco|24|3|a|2
+Luiz Melodia|24|3|a|2
+Hyldon|24|3|a|1
+Lô Borges|24|3|a|2
+Beto Guedes|24|3|a|2
+Flávio Venturini|24|3|a|2
+Chico Science|24|3|a|2
+Fred Zero Quatro|24|3|a|2
+Sabotage|24|3|a|1
+Black Alien|24|3|a|2
+Rincon Sapiência|24|3|a|2
+Tulipa Ruiz|24|3|a|2
+Mallu Magalhães|24|3|a|2
+Marcelo Camelo|24|3|a|2
+Rodrigo Amarante|24|3|a|2
+Mercedes Sosa|24|3|a|2
+Violeta Parra|24|3|a|2
+Víctor Jara|24|3|a|2
+Astor Piazzolla|24|3|a|2
+Carlos Gardel|24|3|a|2
+Compay Segundo|24|3|a|2
+Celia Cruz|24|3|a|2
+Édith Piaf|24|3|a|2
+Charles Aznavour|24|3|a|2
+Serge Gainsbourg|24|3|a|2
+Jacques Brel|24|3|a|2
+Amália Rodrigues|24|3|a|2
+Cesária Évora|24|3|a|2
+Fela Kuti|24|3|a|2
+Miriam Makeba|24|3|a|2
+Ravi Shankar|24|3|a|2
+Billie Holiday|24|3|a|2
+Ella Fitzgerald|24|3|a|2
+Nina Simone|24|3|a|2
+Miles Davis|24|3|a|2
+John Coltrane|24|3|a|2
+Charlie Parker|24|3|a|2
+Duke Ellington|24|3|a|2
+Chet Baker|24|3|a|2
+Nat King Cole|24|3|a|2
+Chuck Berry|24|3|a|2
+Little Richard|24|3|a|2
+Johnny Cash|24|3|a|2
+Dolly Parton|24|3|a|2
+Bob Dylan|24|3|a|2
+Joan Baez|24|3|a|2
+Joni Mitchell|24|3|a|2
+Leonard Cohen|24|3|a|2
+Lou Reed|24|3|a|2
+Patti Smith|24|3|a|2
+Iggy Pop|24|3|a|2
+Eric Clapton|24|3|a|2
+Jimmy Page|24|3|a|2
+Robert Plant|24|3|a|2
+David Gilmour|24|3|a|2
+Roger Waters|24|3|a|2
+Syd Barrett|24|3|a|2
+Jim Morrison|24|3|a|2
+Eddie Van Halen|24|3|a|2
+Morrissey|24|3|a|1
+Ian Curtis|24|3|a|2
+Robert Smith|24|3|a|2
+Thom Yorke|24|3|a|2
+Damon Albarn|24|3|a|2
+Noel Gallagher|24|3|a|2
+Björk|24|3|a|1
+PJ Harvey|24|3|a|2
+Sinéad O'Connor|24|3|a|2
+Tracy Chapman|24|3|a|2
+Sade|24|3|a|1
+Grace Jones|24|3|a|2
+Barry White|24|3|a|2
+Marvin Gaye|24|3|a|2
+Otis Redding|24|3|a|2
+Sam Cooke|24|3|a|2
+Curtis Mayfield|24|3|a|2
+Gloria Gaynor|24|3|a|2
+Donna Summer|24|3|a|2
+Giorgio Moroder|24|3|a|2
+Hans Zimmer|24|3|a|2
+John Williams|24|3|a|2
+Ennio Morricone|24|3|a|2
+Maria Callas|24|3|a|2
+Plácido Domingo|24|3|a|2
+Humphrey Bogart|24|3|a|2
+Ingrid Bergman|24|3|a|2
+Greta Garbo|24|3|a|2
+Marlene Dietrich|24|3|a|2
+Bette Davis|24|3|a|2
+Joan Crawford|24|3|a|2
+Katharine Hepburn|24|3|a|2
+Grace Kelly|24|3|a|2
+Rita Hayworth|24|3|a|2
+Ava Gardner|24|3|a|2
+Elizabeth Taylor|24|3|a|2
+Sophia Loren|24|3|a|2
+Brigitte Bardot|24|3|a|2
+Marcello Mastroianni|24|3|a|2
+Alain Delon|24|3|a|2
+James Dean|24|3|a|2
+Paul Newman|24|3|a|2
+Cary Grant|24|3|a|2
+James Stewart|24|3|a|2
+Fred Astaire|24|3|a|2
+Gene Kelly|24|3|a|2
+John Wayne|24|3|a|2
+Buster Keaton|24|3|a|2
+Groucho Marx|24|3|a|2
+Bela Lugosi|24|3|a|2
+Boris Karloff|24|3|a|2
+Christopher Lee|24|3|a|2
+Orson Welles|24|3|a|2
+Stanley Kubrick|24|3|a|2
+Federico Fellini|24|3|a|2
+Ingmar Bergman|24|3|a|2
+Akira Kurosawa|24|3|a|2
+Jean-Luc Godard|24|3|a|2
+François Truffaut|24|3|a|2
+Agnès Varda|24|3|a|2
+Luis Buñuel|24|3|a|2
+Pedro Almodóvar|24|3|a|2
+Andrei Tarkovski|24|3|a|2
+Fritz Lang|24|3|a|2
+Sergio Leone|24|3|a|2
+Francis Ford Coppola|24|3|a|2
+Martin Scorsese|24|3|a|2
+David Lynch|24|3|a|2
+Ridley Scott|24|3|a|2
+Spike Lee|24|3|a|2
+Sofia Coppola|24|3|a|2
+Greta Gerwig|24|3|a|2
+Wes Anderson|24|3|a|2
+Guillermo del Toro|24|3|a|2
+Bong Joon-ho|24|3|a|2
+Hayao Miyazaki|24|3|a|2
+Osamu Tezuka|24|3|a|2
+Will Eisner|24|3|a|2
+Jack Kirby|24|3|a|2
+Alan Moore|24|3|a|2
+Quino|24|3|a|1
+Hergé|24|3|a|1
+Henfil|24|3|a|1
+Laerte|24|3|a|1
+Angeli|24|3|a|1
+Millôr Fernandes|24|3|a|2
+Lima Barreto|24|3|a|2
+Aluísio Azevedo|24|3|a|2
+Euclides da Cunha|24|3|a|2
+Olavo Bilac|24|3|a|2
+Augusto dos Anjos|24|3|a|2
+Cruz e Sousa|24|3|a|2
+Gonçalves Dias|24|3|a|2
+Álvares de Azevedo|24|3|a|2
+Gregório de Matos|24|3|a|2
+Padre Antônio Vieira|24|3|a|2
+João Cabral de Melo Neto|24|3|a|2
+Ferreira Gullar|24|3|a|2
+Mario Quintana|24|3|a|2
+Adélia Prado|24|3|a|2
+Hilda Hilst|24|3|a|2
+Cora Coralina|24|3|a|2
+Lygia Fagundes Telles|24|3|a|2
+Rachel de Queiroz|24|3|a|2
+Rubem Fonseca|24|3|a|2
+Dalton Trevisan|24|3|a|2
+Manoel de Barros|24|3|a|2
+Paulo Leminski|24|3|a|2
+Patativa do Assaré|24|3|a|2
+Itamar Vieira Junior|24|3|a|2
+Jeferson Tenório|24|3|a|2
+Eça de Queirós|24|3|a|2
+Florbela Espanca|24|3|a|2
+Mia Couto|24|3|a|2
+Jorge Luis Borges|24|3|a|2
+Julio Cortázar|24|3|a|2
+Pablo Neruda|24|3|a|2
+Mario Vargas Llosa|24|3|a|2
+Isabel Allende|24|3|a|2
+Miguel de Cervantes|24|3|a|2
+Federico García Lorca|24|3|a|2
+Dante Alighieri|24|3|a|2
+Marcel Proust|24|3|a|2
+Júlio Verne|24|3|a|2
+Alexandre Dumas|24|3|a|2
+Charles Baudelaire|24|3|a|2
+Albert Camus|24|3|a|2
+Jean-Paul Sartre|24|3|a|2
+Simone de Beauvoir|24|3|a|2
+Voltaire|24|3|a|1
+Goethe|24|3|a|1
+Franz Kafka|24|3|a|2
+Thomas Mann|24|3|a|2
+Liev Tolstói|24|3|a|2
+Dostoiévski|24|3|a|1
+Tchekhov|24|3|a|1
+James Joyce|24|3|a|2
+Virginia Woolf|24|3|a|2
+Jane Austen|24|3|a|2
+Charles Dickens|24|3|a|2
+Mary Shelley|24|3|a|2
+Bram Stoker|24|3|a|2
+Arthur Conan Doyle|24|3|a|2
+Lewis Carroll|24|3|a|2
+C. S. Lewis|24|3|a|2
+Isaac Asimov|24|3|a|2
+Ray Bradbury|24|3|a|2
+Philip K. Dick|24|3|a|2
+Ernest Hemingway|24|3|a|2
+Mark Twain|24|3|a|2
+Emily Dickinson|24|3|a|2
+Sylvia Plath|24|3|a|2
+Toni Morrison|24|3|a|2
+Haruki Murakami|24|3|a|2
+Nicolau Copérnico|24|3|a|2
+Johannes Kepler|24|3|a|2
+Arquimedes|24|3|a|1
+Euclides|24|3|a|1
+Hipátia|24|3|a|1
+Ada Lovelace|24|3|a|2
+Alan Turing|24|3|a|2
+Rosalind Franklin|24|3|a|2
+Gregor Mendel|24|3|a|2
+Dmitri Mendeleiev|24|3|a|2
+Niels Bohr|24|3|a|2
+Max Planck|24|3|a|2
+Erwin Schrödinger|24|3|a|2
+Werner Heisenberg|24|3|a|2
+Richard Feynman|24|3|a|2
+Robert Oppenheimer|24|3|a|2
+Carl Sagan|24|3|a|2
+Alexander Fleming|24|3|a|2
+Edward Jenner|24|3|a|2
+Hipócrates|24|3|a|1
+Florence Nightingale|24|3|a|2
+Vital Brazil|24|3|a|2
+Adolfo Lutz|24|3|a|2
+Nise da Silveira|24|3|a|2
+César Lattes|24|3|a|2
+Milton Santos|24|3|a|2
+Darcy Ribeiro|24|3|a|2
+Gilberto Freyre|24|3|a|2
+Sérgio Buarque de Holanda|24|3|a|2
+Lélia Gonzalez|24|3|a|2
+Anísio Teixeira|24|3|a|2
+Bertha Lutz|24|3|a|2
+Carl Jung|24|3|a|2
+Jean Piaget|24|3|a|2
+Friedrich Nietzsche|24|3|a|2
+René Descartes|24|3|a|2
+Immanuel Kant|24|3|a|2
+Maquiavel|24|3|a|1
+Rousseau|24|3|a|1
+Confúcio|24|3|a|1
+Lina Bo Bardi|24|3|a|2
+Lúcio Costa|24|3|a|2
+Burle Marx|24|3|a|2
+Le Corbusier|24|3|a|2
+Antoni Gaudí|24|3|a|2
+Di Cavalcanti|24|3|a|2
+Anita Malfatti|24|3|a|2
+Lasar Segall|24|3|a|2
+Alfredo Volpi|24|3|a|2
+Hélio Oiticica|24|3|a|2
+Lygia Clark|24|3|a|2
+Lygia Pape|24|3|a|2
+Djanira|24|3|a|1
+Arthur Bispo do Rosário|24|3|a|2
+Mestre Vitalino|24|3|a|2
+Victor Meirelles|24|3|a|2
+Pedro Américo|24|3|a|2
+Debret|24|3|a|1
+Rembrandt|24|3|a|1
+Caravaggio|24|3|a|1
+Botticelli|24|3|a|1
+Rafael Sanzio|24|3|a|2
+Vermeer|24|3|a|1
+Goya|24|3|a|1
+Velázquez|24|3|a|1
+Hieronymus Bosch|24|3|a|2
+Renoir|24|3|a|1
+Degas|24|3|a|1
+Cézanne|24|3|a|1
+Gauguin|24|3|a|1
+Toulouse-Lautrec|24|3|a|1
+Gustav Klimt|24|3|a|2
+Edvard Munch|24|3|a|2
+Henri Matisse|24|3|a|2
+Kandinsky|24|3|a|1
+Mondrian|24|3|a|1
+Miró|24|3|a|1
+Magritte|24|3|a|1
+Jackson Pollock|24|3|a|2
+Basquiat|24|3|a|1
+Keith Haring|24|3|a|2
+Banksy|24|3|a|1
+Yayoi Kusama|24|3|a|2
+Marina Abramović|24|3|a|2
+Marcel Duchamp|24|3|a|2
+Rodin|24|3|a|1
+Camille Claudel|24|3|a|2
+Diego Rivera|24|3|a|2
+Fernando Botero|24|3|a|2
+Sebastião Salgado|24|3|a|2
+Pierre Verger|24|3|a|2
+Christian Dior|24|3|a|2
+Yves Saint Laurent|24|3|a|2
+Gianni Versace|24|3|a|2
+Zuzu Angel|24|3|a|2
+Twiggy|24|3|a|1
+Isadora Duncan|24|3|a|2
+Ana Botafogo|24|3|a|2
+Deborah Colker|24|3|a|2
+Nijinski|24|3|a|1
+Mikhail Baryshnikov|24|3|a|2
+Joãosinho Trinta|24|3|a|2
+Tchaikovsky|24|3|a|1
+Verdi|24|3|a|1
+Puccini|24|3|a|1
+Debussy|24|3|a|1
+Ravel|24|3|a|1
+Stravinsky|24|3|a|1
+Liszt|24|3|a|1
+Carlos Gomes|24|3|a|2
+Nelson Freire|24|3|a|2
+Bidu Sayão|24|3|a|2
+Heitor dos Prazeres|24|3|a|2
+Péricles de Atenas|24|3|a|2
+Ramsés II|24|3|a|2
+Nefertiti|24|3|a|1
+Nabucodonosor|24|3|a|1
+Aníbal Barca|24|3|a|2
+Espártaco|24|3|a|1
+Marco Aurélio|24|3|a|2
+Átila, o Huno|24|3|a|2
+Carlos Magno|24|3|a|2
+Saladino|24|3|a|1
+Ricardo Coração de Leão|24|3|a|2
+Fernão de Magalhães|24|3|a|2
+Américo Vespúcio|24|3|a|2
+Hernán Cortés|24|3|a|2
+Montezuma|24|3|a|1
+Atahualpa|24|3|a|1
+Tupac Amaru|24|3|a|2
+Simón Bolívar|24|3|a|2
+San Martín|24|3|a|2
+José Martí|24|3|a|2
+Emiliano Zapata|24|3|a|2
+Pancho Villa|24|3|a|2
+Martinho Lutero|24|3|a|2
+Catarina, a Grande|24|3|a|2
+Ivan, o Terrível|24|3|a|2
+Rasputin|24|3|a|1
+Lênin|24|3|a|1
+Trótski|24|3|a|1
+Rosa Luxemburgo|24|3|a|2
+Mao Tsé-Tung|24|3|a|2
+Charles de Gaulle|24|3|a|2
+Franklin Roosevelt|24|3|a|2
+Mata Hari|24|3|a|2
+Lawrence das Arábias|24|3|a|2
+Amelia Earhart|24|3|a|2
+Irmãos Wright|24|3|a|2
+Valentina Tereshkova|24|3|a|2
+Laika, a cadela|24|3|a|2
+Jacques Cousteau|24|3|a|2
+Jane Goodall|24|3|a|2
+David Attenborough|24|3|a|2
+Desmond Tutu|24|3|a|2
+Steve Biko|24|3|a|2
+Dandara dos Palmares|24|3|a|2
+Luiz Gama|24|3|a|2
+José do Patrocínio|24|3|a|2
+Joaquim Nabuco|24|3|a|2
+André Rebouças|24|3|a|2
+Luísa Mahin|24|3|a|2
+Tereza de Benguela|24|3|a|2
+Domingos Jorge Velho|24|3|a|2
+Borba Gato|24|3|a|2
+Maurício de Nassau|24|3|a|2
+Felipe Camarão|24|3|a|2
+Marquês de Pombal|24|3|a|2
+Joana Angélica|24|3|a|2
+José Bonifácio|24|3|a|2
+Imperatriz Leopoldina|24|3|a|2
+Marquesa de Santos|24|3|a|2
+Conde d'Eu|24|3|a|2
+Rui Barbosa|24|3|a|2
+Floriano Peixoto|24|3|a|2
+Barão do Rio Branco|24|3|a|2
+Luís Carlos Prestes|24|3|a|2
+Olga Benário|24|3|a|2
+Pagu|24|3|a|1
+João Goulart|24|3|a|2
+Ulysses Guimarães|24|3|a|2
+Dom Hélder Câmara|24|3|a|2
+Vladimir Herzog|24|3|a|2
+Carlos Marighella|24|3|a|2
+Leonardo Boff|24|3|a|2
+Frei Damião|24|3|a|2
+Santa Teresa d'Ávila|24|3|a|2
+Santo Agostinho|24|3|a|2
+São Tomás de Aquino|24|3|a|2
+Allan Kardec|24|3|a|2
+Mãe Stella de Oxóssi|24|3|a|2
+Ray Kroc|24|3|a|2
+Henry Ford|24|3|a|2
+John Rockefeller|24|3|a|2
+Alfred Nobel|24|3|a|2
+Gutenberg|24|3|a|1
+Linus Torvalds|24|3|a|2
+Tim Berners-Lee|24|3|a|2
+Shigeru Miyamoto|24|3|a|2
+Hideo Kojima|24|3|a|2
+Satoshi Tajiri|24|3|a|2`};
