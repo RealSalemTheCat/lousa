@@ -554,3 +554,7 @@ Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na prepa
 ## 24. Preparação: texto que piscava por cima das predefinições (publicado na v221; falta o dono conferir no celular)
 
 Com a lista rolada, trocar de opção fazia o texto antigo aparecer por um instante fora da lista. Feito para os sete jogos e para as janelas que usam a mesma passagem (`rowFlow`): a linha que sai fica dentro da lista, e o que a pessoa tocou não sai do lugar quando muda algo acima. Teste: `node tests/preparacao.js`.
+
+## 25. Telão do Impostor sem animações (v225; falta o dono conferir na TV)
+
+Relato (25/12, notebook por HDMI): sem animações nem transições, e os 5 segundos finais da votação continuavam depois dela. Reproduzido em simulação, também no É a Sua Cara: um quadro perdido entre o celular e a TV deixava o relógio correndo por cima da revelação, o FIM cobria a cena e a fase chegava até 6 s atrasada, já sem efeitos. Não há prova de que foi essa a perda na sala dele; se voltar a acontecer, copiar o registro de rede. Agora a TV pede o que faltou na hora, para o relógio que já acabou e desliza para o lugar certo quando chega atrasada. O painel do Telão avisa quando o aparelho da TV está com os efeitos de animação desligados. Teste: `node tests/tv-perde.js`.

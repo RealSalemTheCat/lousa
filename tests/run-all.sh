@@ -133,6 +133,8 @@ TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
 run tv-cheia.js
 N=14 CENA=adsum,flbreak,sum,rssum run tv-antes.js all
 run tv-sync.js
+run tv-perde.js
+run tv-perde.js cara
 run tv-espera.js
 PREVIA=1 run tv-espera.js
 CENA=adsum,stopend,flbreak,flend,sum,end,rssum,rsend run tv-antes.js all

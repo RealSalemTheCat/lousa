@@ -2668,7 +2668,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 224')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 225')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8646,7 +8646,7 @@ function tvFull(pe){
   pe.send({k:'tvcfg', c: tvCfg()}); pe.send({k:'gv', v: GV});
   if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
   for (const id in NET.live) pe.send({k:'live', id, d: NET.live[id]});
-  if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
+  pe.send(TM.run ? {k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur} : TM.paused ? {k:'tpause', ms: TM.left, dur: TM.dur} : {k:'timerStop'});
   if (G) pe.send({k:'gs', g:G});
   if (G && G.mode === 'rabisco' && pe.card) rsSendAll(pe.card.id);
 }
@@ -8659,7 +8659,7 @@ function tvInfo(){
   const age = pe ? Math.max(0, Math.round((Date.now() - (pe.seen || 0)) / 1000)) : 0;
   const lv = !ps.length ? 'off' : age > 25 ? 'bad' : age > 12 || st.up === false ? 'slow' : 'on';
   const txt = !ps.length ? 'Nenhum Telão conectado' : (ps.length > 1 ? ps.length + ' Telões conectados' : lv === 'on' ? 'Telão ao vivo' : lv === 'slow' ? 'Telão reconectando' : 'Telão sem sinal');
-  const det = ps.length ? [st.w && st.h ? st.w + '×' + st.h : '', st.fps ? st.fps + ' quadros/s' : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
+  const det = ps.length ? [st.rm ? 'animações desligadas no aparelho' : '', st.w && st.h ? st.w + '×' + st.h : '', st.fps ? st.fps + ' quadros/s' : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
   return {lv, txt, det, n: ps.length, st};
 }
 const tvStep = (k, lb, v, txt) => `<div class="f-row"><span class="f-lb">${lb}</span><div class="mstep"><button class="sbtn press" data-tvs="${k}" data-d="-1" aria-label="Diminuir">−</button><b>${txt}</b><button class="sbtn press" data-tvs="${k}" data-d="1" aria-label="Aumentar">+</button></div></div>`;
@@ -8921,7 +8921,8 @@ function tvcIn(t, b){
       else if (o.t === myId() && Array.isArray(o.m)) l = o.m;
       if (!l) return;
       // faltou um número: um servidor caiu no meio e a mensagem se perdeu. Pede o estado de novo
-      if (o.t === '*'){ const gap = TVC.seq && o.s > TVC.seq + 1; TVC.seq = o.s; if (gap && !TV.on && Date.now() - TVC.gapAt > 1500){ TVC.gapAt = Date.now(); nlog('g-gap', o.s); hostSend({k:'sync'}); } }
+      if (o.t === '*'){ const gap = TVC.seq && o.s > TVC.seq + 1; if (!TV.on) TVC.seq = o.s; if (gap && !TV.on && Date.now() - TVC.gapAt > 1500){ TVC.gapAt = Date.now(); nlog('g-gap', o.s); hostSend({k:'sync'}); }
+        if (TV.on) l = tvGap(o.s, l); }
       NET.hostSeen = Date.now(); NET.bLost = 0; if (TV.lost){ TV.lost = false; TV.note = ''; tvSoon(); }
       for (const m of l) if (m && typeof m === 'object' && NET.role === 'guest') try{ guestMsg(m); }catch(e){ nlog('g-msg-err', m.k, String(e && e.message)); }
     });
@@ -8933,6 +8934,15 @@ function tvcIn(t, b){
   if (S3 && S3.k && t === 'c/' + S3.code + '/a') relayOpen(S3.k, b).then(o => { if (o && o.k === 'tvgo') guestBridgeIn(o, S3); }).catch(() => {});
   const S2 = TV.seek;
   if (S2 && t === 'c/' + S2.code + '/a') relayOpen(S2.k, b).then(o => { if (o && o.k === 'tvgo' && TV.seek === S2) tvRelayJoin(o); }).catch(() => {});
+}
+/* TV: faltou um quadro da ponte, pede o estado na hora (sem esperar o sinal de 6 em 6 s). Se ele aparecer depois, por outro servidor, já é
+   passado: o jogo e o relógio dele não valem, senão a cena voltaria e o tempo parado recomeçaria */
+const TV_ST = new Set(['gs', 'timer', 'timerStop', 'tpause', 'roster', 'tvcfg', 'tvhb', 'gv', 'live', 'gallery']);
+function tvGap(n, l){
+  const M = TVC.miss || (TVC.miss = new Map()), now = Date.now(); for (const [k, t] of M) if (now - t > 15000) M.delete(k);
+  if (M.has(n)){ M.delete(n); return l.filter(m => m && !TV_ST.has(m.k)); }
+  if (TVC.seq && n > TVC.seq + 1){ for (let k = Math.max(TVC.seq + 1, n - 40); k < n; k++) M.set(k, now); if (!TVC.gapT){ nlog('tv-gap', n); TVC.gapT = setTimeout(() => { TVC.gapT = 0; TV.syncAt = TVC.gapAt = Date.now(); hostSend({k:'tvsync'}); }, Math.max(60, 1700 - (now - TVC.gapAt))); } }
+  TVC.seq = n; return l;
 }
 function tvcSend(m){
   if (m.k === 'ping' && TVC.q.some(x => x.k === 'ping')) return;
@@ -8955,7 +8965,7 @@ function tvRelayJoin(go){
     if (window.crypto && crypto.subtle && !k) return;
     const R = tvcRelay();
     if (TVC.r && TVC.r !== go.r) R.unsub('r/' + TVC.r + '/d');
-    TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; R.sub('r/' + go.r + '/d');
+    TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; TVC.miss = null; R.sub('r/' + go.r + '/d');
     NET.role = 'guest'; NET.mode = 'online'; NET.code = go.code || ''; NET.hostName = nmFix(go.name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
     NET.host = {open:true, relay:true, send: tvcSend, close(){}};
     NET.hostSeen = Date.now(); TV.lost = false; TV.note = '';
@@ -9196,13 +9206,16 @@ function tvCal(){
   setTx(e.querySelector('span'), `${innerWidth}×${innerHeight}`);
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
-function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd && !!AC && AC.state === 'running', eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), fps: TV.fps || 0, t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
+function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd && !!AC && AC.state === 'running', eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), rm: calm() ? 1 : 0, fps: TV.fps || 0, t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
   if (m.k === 'gv'){ TV.gv = m.v && (!m.v.k || GV_I[m.v.k]) ? m.v : null; return true; }
   if (m.k === 'tvreload'){ setTimeout(() => location.reload(), 150); return true; }
-  if (m.k === 'tvhb'){ if (m.sig !== tvSig() && Date.now() - (TV.syncAt || 0) > 6000){ TV.syncAt = Date.now(); nlog('tv-resync', m.sig + ' != ' + tvSig()); hostSend({k:'tvsync'}); } return true; }
+  if (m.k === 'tvhb'){
+    // relógio que o anfitrião já parou (ou mudou) sem a TV saber. Perto do fim ela termina sozinha: não corta o FIM
+    const t = m.tm, tb = t === 0 ? TM.run && tmLeft() > 1500 || TM.paused : t > 0 ? t - hostNow() > 1500 && (!TM.run || Math.abs(t - hostNow() - tmLeft()) > 1500) : t < 0 && !TM.paused;
+    if ((m.sig !== tvSig() || tb) && Date.now() - (TV.syncAt || 0) > 5000){ TV.syncAt = Date.now(); nlog('tv-resync', tb ? 'tempo' : m.sig + ' != ' + tvSig()); hostSend({k:'tvsync'}); } return true; }
   if (m.k === 'tvbye'){ setTimeout(() => { guestLost('', false); clearSess(); TV.note = 'O anfitrião desligou este Telão.'; tvSoon(); }, 50); return true; }
   if (m.k === 'react'){ tvReact(m.id, m.e); return true; }
   if (m.k === 'act'){ tvSay(m.id, m.s); return true; }
@@ -9217,6 +9230,8 @@ function tvMsg(m){
   if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; NET.veil = false; TV.cd = TV.galFrom = TV.galC = 0; return true; }
   if (m.k === 'gallery'){ NET.gallery = m.list; if (m.v != null) NET.veil = !!m.v; TV.galN = (TV.galN || 0) + 1; TV.galAt = Date.now(); TV.galR = G && G.round; setTimeout(tvSoon, 7100); return true; }
   if (m.k === 'gs' && m.g && (!G || G.mode !== m.g.mode || G.round !== m.g.round)) TV.prog = null;
+  // a votação acabou antes do tempo e o aviso de parar se perdeu: sem isto o contorno dos segundos finais e o FIM caíam em cima da revelação
+  if (m.k === 'gs' && m.g && (m.g.mode === 'impostor' || m.g.mode === 'cara') && !/^(setup|bag|clue|write|vote|last)$/.test(m.g.phase) && TM.run && tmLeft() > 1200) stopTimer(true);
   return false;
 }
 let tvRaf = 0;
@@ -10312,7 +10327,7 @@ function guestBridgeIn(go, S2){
 }
 function bridgeHost(go, k){
   const R = tvcRelay(); clearTimeout(TVC.off); if (TVC.r && TVC.r !== go.r) R.unsub('r/' + TVC.r + '/d');
-  TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; TVC.q = []; R.sub('r/' + go.r + '/d'); R.kick();
+  TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; TVC.miss = null; TVC.q = []; R.sub('r/' + go.r + '/d'); R.kick();
   return {open:true, relay:true, send: tvcSend, close(){}};
 }
 /* a ligação direta caiu ou emudeceu no meio da partida: continua pela ponte, sem recarregar a página */
@@ -10557,7 +10572,7 @@ setInterval(() => {
     hostSend({k:'ping', t: Date.now(), r: NET.offOk ? NET.rtt : 0});
     if (NET.mode === 'online' && NET.hostSeen && Date.now() - NET.hostSeen > (NET.br && !onBridge() ? 13000 : 22000)) guestDropped(NET.code);
   }
-  if (NET.role === 'host'){ const tp = tvPeers(); if (tp.length){ const hb = {k:'tvhb', sig: tvSig()}; tp.forEach(pe => pe.send(hb)); } }
+  if (NET.role === 'host'){ const tp = tvPeers(); if (tp.length){ const hb = {k:'tvhb', sig: tvSig(), tm: TM.run ? TM.end : TM.paused ? -1 : 0}; tp.forEach(pe => pe.send(hb)); } }
   if (NET.role === 'host' && NET.mode === 'online'){
     for (const [k, pe] of NET.peers) if (pe.open && pe.card && pe.seen && Date.now() - pe.seen > 40000) peOut(pe);
   }
@@ -10800,8 +10815,11 @@ let forceUncover = false, forceCover = false;
 /* ---------- relógio da sala: todos contam o tempo pelo relógio do anfitrião ---------- */
 // mede a diferença de relógio com várias idas e voltas e fica com a mais rápida (a mais precisa)
 function clockSample(m){
-  const now = Date.now(), rtt = now - m.t; if (rtt < 0 || rtt > 5000) return;
-  if (!NET.offOk || rtt <= NET.rtt * 1.3 || now - NET.offAt > 60000){ const was = NET.off || 0; NET.off = m.h + rtt / 2 - now; NET.rtt = rtt; NET.offOk = true; NET.offAt = now; if (Math.abs(NET.off - was) > 400) imClock(); }
+  const now = Date.now(), rtt = now - m.t; if (rtt < 0 || rtt > (TV.on && !NET.offOk ? 20000 : 5000)) return;
+  // cada medida erra no máximo metade da ida e volta. Uma pior só entra se desmente a que vale (algum relógio mudou): trocar por ela
+  // a cada minuto, como antes, fazia a cena da TV recomeçar ou correr fora de hora numa rede que oscila
+  let off = m.h + rtt / 2 - now; if (rtt > 5000 && Math.abs(off) <= rtt / 2) off = 0;
+  if (!NET.offOk || rtt <= NET.rtt * 1.3 || Math.abs(off - NET.off) > (rtt + NET.rtt) / 2 + 50){ const was = NET.off || 0; NET.off = off; NET.rtt = rtt; NET.offOk = true; NET.offAt = now; if (Math.abs(NET.off - was) > 400) imClock(); }
 }
 function clockSync(){
   if (NET.role !== 'guest') return;
@@ -16027,6 +16045,8 @@ class ImStage {
   /* quem chega no meio da fase vai direto para o ponto certo, sem efeito nem som. A folga cobre a ponte: a TV recebe tudo com ~1 s de atraso, e isso ainda é "agora" */
   get old(){ return this.late > 1200 + netSlack(); }
   get still(){ return this.calm || this.old || document.hidden; }
+  /* a TV já estava em cena e a fase chegou muito atrasada (rede ruim): os efeitos que passaram não tocam, mas as pessoas e os textos ainda deslizam */
+  get catch(){ return this.tv && !this.join && this.old && !this.calm && !document.hidden; }
   wait(ms, t){ return new Promise((r, j) => { if (t !== this.tk) return j(0); if (ms <= 0) return r(); const id = setTimeout(() => { this.tm.delete(id); t === this.tk && !this.dead ? r() : j(0); }, ms); this.tm.add(id); }); }
   /* espera até T ms depois do começo da fase, na hora do anfitrião */
   async til(T, t){ const d = this.a0 + T - hostNow(); this.late = Math.max(0, -d); if (d > 0) await this.wait(d, t); if (t !== this.tk || this.dead) throw 0; }
@@ -16055,7 +16075,7 @@ class ImStage {
   at(i, x, y, z, o = {}){
     const p = this.P[i]; if (!p) return; const s = p.e.style;
     if (p.nw){ p.nw = 0; if (!this.fresh && !this.still && !(o.d === 1)){ const q = [p.e, p.y, p.f]; q.forEach(e => { e.style.transition = 'none'; }); s.opacity = 0; p.e.style.transform = `translateX(${x}px)`; p.y.style.transform = `translateY(${y}px)`; p.f.style.transform = `scale(${z / 260})`; p.e.offsetWidth; q.forEach(e => { e.style.transition = ''; }); } }   // quem chega no meio nasce no próprio lugar
-    p.X = x; p.Y = y; p.z = z; s.setProperty('--w', (this.fresh ? 0 : o.w || 0) + 'ms'); s.setProperty('--d', (this.still || this.fresh ? 1 : o.d || 620) + 'ms'); s.setProperty('--zi', o.zi || 1); s.opacity = o.o == null ? 1 : o.o;
+    p.X = x; p.Y = y; p.z = z; s.setProperty('--w', (this.fresh ? 0 : o.w || 0) + 'ms'); s.setProperty('--d', (this.fresh || this.still && !this.catch ? 1 : o.d || 620) + 'ms'); s.setProperty('--zi', o.zi || 1); s.opacity = o.o == null ? 1 : o.o;
     p.e.style.transform = `translateX(${x}px)`; p.y.style.transform = `translateY(${y}px)`; p.f.style.transform = `scale(${z / 100})`;
     if (o.n !== false){ const q = imNf(i, o.nw || (this.tv ? 130 : 88), this.tv ? 18 : 13); if (p._n !== q){ p._n = q; p.n.innerHTML = q.html; p.n.style.fontSize = q.fs + 'px'; } }
     p.n.style.opacity = o.n === false ? 0 : 1; p.n.style.setProperty('--ny', z / 2 + (this.tv ? 6 : 5) + 'px'); s.setProperty('--bx', z * .38 + 'px'); s.setProperty('--by', -z * .4 + 'px'); s.setProperty('--bs', Math.min(1, z / 40 + .15));
@@ -16081,8 +16101,8 @@ class ImStage {
   foot(h){ if (this.tv) return; const f = im$('.im-ft', this.e); if (f._h === h) return; const first = !f._h; f._h = h; f.innerHTML = h; if (!first) [...f.children].forEach((c, i) => this.an(c, [{opacity:0, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], {duration:380, delay:i * 50, easing:IM_EO, fill:'backwards'})); }
   /* troca os textos soltos: os antigos saem antes de os novos entrarem */
   put(h, box = this.ui){
-    const o = [...box.children], n = [...imEl('', h).children]; n.forEach(q => q.classList.add('im-it')); o.forEach(x => { x.classList.add('go-out'); const a = this.an(x, [{opacity:1}, {opacity:0, transform:'scale(.96)'}], {duration:130, fill:'forwards'}); if (a) a.onfinish = () => x.remove(); else x.remove(); }); box.append(...n);
-    n.forEach((x, i) => this.an(x, [{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:460, delay: (o.length ? 210 : 0) + Math.min(i, 6) * 50, easing:IM_EO, fill:'backwards'})); return n;
+    const an = (e, f, q) => this.catch ? e.animate(f, q) : this.an(e, f, q), o = [...box.children], n = [...imEl('', h).children]; n.forEach(q => q.classList.add('im-it')); o.forEach(x => { x.classList.add('go-out'); const a = an(x, [{opacity:1}, {opacity:0, transform:'scale(.96)'}], {duration:130, fill:'forwards'}); if (a) a.onfinish = () => x.remove(); else x.remove(); }); box.append(...n);
+    n.forEach((x, i) => an(x, [{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:460, delay: (o.length ? 210 : 0) + Math.min(i, 6) * 50, easing:IM_EO, fill:'backwards'})); return n;
   }
   q(s, box = this.ui){ return im$$(s, box).filter(e => !e.closest('.go-out')); }
   clk(x, y, z, w){ const c = this.ck; c.classList.toggle('ln', !!w); c.classList.remove('off'); this.e.classList.add('ckon'); c.style.cssText = `left:${x}px;top:${y}px;--lw:${w || 0}px;--ckz:${z}px`; }
@@ -16523,7 +16543,7 @@ function imSpoke(s){
 ImStage.prototype.sync = function(){
   const k = [G.gid, G.phase, G.round, G.spin, G.step, G.phase === 'vote' || G.phase === 'reveal' ? G.ri : /^(card|clue|write|decide)$/.test(G.phase) ? G.order.length : G.phase === 'pay' ? G.at : ''].join('|'); this.cast(G.order || []);
   if (k !== this.key){
-    const first = !this.key, ph = G.phase, t = ++this.tk; this.key = k; this.rd = ''; this.a0 = G.at; this.swp = 0; this.voting = false; this.late = Math.max(0, hostNow() - G.at); if (this.shK && this.shK !== IM_TL) this.shut(); this.clean(); this.lay(); if (first && ph !== 'intro'){ this.grid(this.ids(), this.A, 80, true, {d:1, st:0}); this.e.offsetWidth; }
+    const first = !this.key, ph = G.phase, t = ++this.tk; this.join = t === 1; this.key = k; this.rd = ''; this.a0 = G.at; this.swp = 0; this.voting = false; this.late = Math.max(0, hostNow() - G.at); if (this.shK && this.shK !== IM_TL) this.shut(); this.clean(); this.lay(); if (first && ph !== 'intro'){ this.grid(this.ids(), this.A, 80, true, {d:1, st:0}); this.e.offsetWidth; }
     IM_PH[ph](this, t).catch(e => { if (e) console.error(e); });
   } else { if (this.rd === k) this.late = 0; this.live(); }
 };
