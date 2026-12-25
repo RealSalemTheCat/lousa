@@ -309,7 +309,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
     voltam em descrição livre, uma palavra só e mímica, com as proibições se somando. Nenhuma senha aparece no Telão nem nos outros celulares; um celular só ou um por pessoa, com o anfitrião de mediador se
     quiser. Teste: `tests/ss-fases.js`.
     - **Correções publicadas na v222 (falta o dono conferir nos celulares):** contagem 3, 2, 1 separada do relógio da vez e regras iguais às do jogo de caixa (um pulo por vez na 2ª e na 3ª fase, botão Errou, anulada no fim do saco, 1ª fase continuando da mesma senha).
-21. **Feito, falta publicar com o ok do dono.** O que a pessoa digita no saco preto e já existe no banco (pedido do dono, dez/2026; também no Impostor e no É a Sua Cara): aviso discreto enquanto digita,
+21. **Feito, publicado na v224; falta o dono conferir no celular.** O que a pessoa digita no saco preto e já existe no banco (pedido do dono, dez/2026; também no Impostor e no É a Sua Cara): aviso discreto enquanto digita,
     carta comum no Três Fases, nunca entra nas guardadas e não sai duas vezes na partida. As repetidas que já estavam guardadas não foram apagadas: só com o ok do dono. Teste: `tests/ss-ja-existe.js`.
 
 ## 9. Juntar, separar e mover, igual em todos os jogos (feito; falta o dono conferir no celular)
