@@ -1650,6 +1650,7 @@ function ac(){
   if (!AC){
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
     try{ AC = new C(); }catch(_){ return null; }
+    if (TV.on) AC.onstatechange = () => tvState();   // o anfitrião sabe na hora se o som desta TV abriu ou fechou
     master = AC.createGain(); master.connect(AC.destination);
     noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
@@ -1657,8 +1658,20 @@ function ac(){
   if (AC.state === 'suspended') AC.resume().catch(() => {});
   // no Telão quem manda no volume é o painel do anfitrião; calado, nem monta o som (a TV fraca agradece)
   const v = TV.on ? tvGain() : S.g.vol; master.gain.value = v; if (TV.on) tvAwake();
-  return TV.on && !v ? null : AC;
+  return TV.on ? (v ? AC : null) : !sndUi && tvTakes() ? null : AC;
 }
+/* "Só no Telão": enquanto a TV toca, o celular fica só com os sons da interface (sfx e o que passa por uiSnd: toque, teclas, amostra nos Ajustes).
+   Quem decide é o anfitrião; os outros recebem pronto (NET.tvq). TV fora, sem sinal, com o som desligado ou ainda bloqueado: o celular volta a tocar, para a mesa nunca ficar muda */
+let sndUi = false;
+function uiSnd(f){ const a = sndUi; sndUi = true; try{ return f(); }finally{ sndUi = a; } }
+function tvTakes(){
+  if (TV.on) return false;
+  if (NET.role === 'guest') return !!NET.tvq;
+  if (NET.role !== 'host') return false;
+  const c = tvCfg(); return !!c.snd && c.vol > 0 && c.fx === 'tv' && tvPeers().some(pe => pe.tvst && pe.tvst.snd && Date.now() - (pe.seen || 0) < 25000);
+}
+function tvTakesSync(){ if (NET.role !== 'host') return; const v = tvTakes() ? 1 : 0; if (v !== (NET.tvq || 0)){ NET.tvq = v; netBroadcast({k:'tvq', v}); tvCtlRefresh(); } }
+setInterval(tvTakesSync, 2000);
 // o som é preparado com o app parado, logo depois de abrir: criar o áudio no primeiro toque atrasava a primeira animação
 // (ele começa em pausa e só é liberado pelo toque, como os navegadores exigem)
 const idle = (fn, ms) => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(fn, {timeout: 2000}) : fn(), ms || 0);
@@ -1778,8 +1791,7 @@ function soundPack(){ const s = P().sound || 'auto'; return s === 'auto' ? (THEM
 function sfx(ev){
   if (S.g.mute) return;
   const pk = PACKS[soundPack()]; if (!pk || !pk[ev]) return;
-  if (!ac()) return;
-  try{ tvLoud(pk[ev].bind(pk)); }catch(_){}
+  try{ uiSnd(() => ac() && tvLoud(pk[ev].bind(pk))); }catch(_){}
 }
 const MUTE_I = {on:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>', off:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'};
 function updateMuteBtn(){ const b = $('#muteBtn'); b.innerHTML = svg(S.g.mute ? MUTE_I.off : MUTE_I.on, 1.8) + `<span>Som</span><small>${S.g.mute ? 'desligado' : 'ligado'}</small>`; b.classList.toggle('on', !S.g.mute && false); b.setAttribute('aria-label', S.g.mute ? 'Ativar som' : 'Silenciar'); }
@@ -2794,12 +2806,12 @@ function sheetClick(e){
     else if (k === 'fx'){ S.g.fx = v; if (v === 'full') try{ localStorage.removeItem(FX_KEY); }catch(_){} }
     else if (k === 'panes') S.g.panes = v;
     else if (k === 'peek'){ setSecret(v === '0'); }
-    else if (k === 'tick'){ S.g.tick = v; if (NET.role === 'host') pushRoster(); if (v !== 'off') timerTick(1); }
-    else if (k === 'tendsnd'){ S.g.tEndSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) endSound(v); }
-    else if (k === 'tsnd'){ S.g.tSnd = v; if (NET.role === 'host') pushRoster(); if (ac()) tickSound(v, .8, 2); }
+    else if (k === 'tick'){ S.g.tick = v; if (NET.role === 'host') pushRoster(); if (v !== 'off') uiSnd(() => timerTick(1)); }
+    else if (k === 'tendsnd'){ S.g.tEndSnd = v; if (NET.role === 'host') pushRoster(); uiSnd(() => ac() && endSound(v)); }
+    else if (k === 'tsnd'){ S.g.tSnd = v; if (NET.role === 'host') pushRoster(); uiSnd(() => ac() && tickSound(v, .8, 2)); }
     else if (k === 'tickfrom'){ S.g.tickFrom = +v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'tstop'){ S.g.tStop = v; if (NET.role === 'host') pushRoster(); stopFxDemo(); }
-    else if (k === 'tpmin'){ tpSet('min', v === '-' ? '' : v); if (v === '-') TPC.minuteOff(); else { const n = v === 'dois' ? 1 : 2; TPC.minuteDemo(n, t); minuteSnd(n); } }
+    else if (k === 'tpmin'){ tpSet('min', v === '-' ? '' : v); if (v === '-') TPC.minuteOff(); else { const n = v === 'dois' ? 1 : 2; TPC.minuteDemo(n, t); uiSnd(() => minuteSnd(n)); } }
     else if (k === 'tpedge' || k === 'tpbig' || k === 'tppl') tpSet(k.slice(2), v === '-' ? '' : v);
     else if (k === 'rvl'){ S.g.rvl = v; if (NET.role === 'host') pushRoster(); }
     else if (k === 'rvlfx'){ S.g.rvlFx = v; if (NET.role === 'host') pushRoster(); }
@@ -4616,7 +4628,6 @@ function drawLetter(isSwap){
   G.letter = pick(pool.length ? pool : LETTERS); G.swap = []; G.spin = (G.spin || 0) + 1; G.dseed = Math.floor(Math.random() * 2147483647);
   // todos (celulares e telão) começam o sorteio no mesmo instante, no relógio do anfitrião: dá tempo de a mensagem chegar
   G.dAt = Date.now() + (NET.role === 'host' && NET.mode === 'online' ? netLead() : 250);
-  const tc = tvCfg(); G.tvq = tc.snd && tc.fx === 'tv' && tvPeers().some(pe => pe.tvst && pe.tvst.snd) ? 1 : 0;
   if (isSwap) G.swapped = (G.swapped || 0) + 1;
 }
 /* ordem da correção por jogador: sorteada, alfabética, de quem tem mais pontos ou de quem tem menos */
@@ -5901,7 +5912,7 @@ function cxInput(i, v){
 const cxPts = g => g.bad ? (g.why === 'used' ? 'já usada' : 'sem pontos') : g.who.length > 1 ? '2 pts cada' : '1 pt';
 function cxRvSync(){
   const c = G, stage = $('#cxStage'); if (!stage) return;
-  const pk = c.round + '|' + c.pi;
+  const pk = c.gid + '|' + c.round + '|' + c.pi;
   if (!MV.cxr || MV.cxr.pk !== pk){ MV.cxr = {pk, n:0, st:'', lastId:null, flown:true, foot:'', ord:'', list:{}}; }
   const R = MV.cxr, cur = c.cur;
   // dedo levando uma peça: a lista espera soltar
@@ -6443,7 +6454,7 @@ const stepper = (k, v, txt) => { const t = txt != null ? txt : v;
 function roundFlash(n){
   hideToast();
   const el = document.createElement('div'); el.className = 'flx-flash'; el.innerHTML = `<span class="flx-fl1">Rodada</span><b class="flx-fl2">${n}</b>`;
-  document.body.appendChild(el); setTimeout(() => el.remove(), 1700); sfx('show');
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1700); if (!tvTakes()) sfx('show');
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
@@ -7294,8 +7305,6 @@ const dBrake = (p, k) => 1 - Math.pow(1 - p, k);
 /* sons do sorteio (guardados para poder cortar se a tela mudar no meio) */
 function dSnd(){
   if (TV.on){ const c = TV.cfg || {}; return TV.snd && c.snd !== 0 && c.fx !== 'cel' && ac() && AC.state === 'running'; }
-  // com telão tocando o som, os celulares ficam quietos no sorteio (um som só, sem eco)
-  if (G && G.tvq) return false;
   return !S.g.mute && ac();
 }
 function dNoise(t, {f = 2000, q = .8, type = 'bandpass', vol = .2, dur = .08, hp = 0, f2 = 0} = {}){
@@ -7371,7 +7380,7 @@ function drawFx(st){
   drawFxStop();
   const tok = DFX.tok, style = (G.cfg.draw || 'flip'), box = st.closest('.mb') || st.closest('.tvst-let') || modeEl, lab = box.querySelector('.ltr-lab');
   const later = (fn, ms) => DFX.t.push(setTimeout(() => { if (tok === DFX.tok && st.isConnected) fn(); }, ms));
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ sfx('show'); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ if (!tvTakes()) sfx('show'); return; }
   const pl = drawPlan(style), T = pl.T;
   const snd = dSnd(), t0 = snd ? AC.currentTime + .06 : 0;
   const at = ms => t0 + ms / 1000;
@@ -8128,7 +8137,7 @@ function pgBarTap(e){
   if (x === 'sep'){ pgDo(c, () => c.doSep(k)); return; }
   const ex = c.extra(k)[+x.slice(1)]; if (ex) pgDo(c, () => { if (ex.to != null) return c.drop(k, ex.to); ex.f(); return ex.m; });
 }
-const pgSnd = up => flxSnd(() => tone({f: up ? 520 : 440, f2: up ? 780 : 300, type:'triangle', dur:.09, vol:.05}));
+const pgSnd = up => uiSnd(() => flxSnd(() => tone({f: up ? 520 : 440, f2: up ? 780 : 300, type:'triangle', dur:.09, vol:.05})));
 function pgTell(m){ G.pgm = {n: ((G.pgm && G.pgm.n) || 0) + 1, m, at: hostNow()}; }
 // uma mudança: guarda como estava, faz, avisa e segura o botão principal por um instante
 function pgDo(c, f){
@@ -8415,7 +8424,7 @@ function netBroadcast(obj){
   tvMiSend(obj);
 }
 const hostSend = obj => { if (NET.host && NET.host.open) NET.host.send(obj); };
-const rosterMsg = () => ({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 10, tSnd: S.g.tSnd || 'estilo', tEndSnd: S.g.tEndSnd || 'estilo', undoReady: S.g.undoReady !== false, ...tpRules(), rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', lobby: S.g.lobby !== false}});
+const rosterMsg = () => ({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 10, tSnd: S.g.tSnd || 'estilo', tEndSnd: S.g.tEndSnd || 'estilo', undoReady: S.g.undoReady !== false, ...tpRules(), rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', tvq: tvTakes() ? 1 : 0, lobby: S.g.lobby !== false}});
 function pushRoster(){
   NET.roster = hostRoster(); saveHostSess();
   netBroadcast(rosterMsg()); ssLost(); imCheck(); caCheck();
@@ -8466,7 +8475,7 @@ function hostMsg(pe, m){
   if (!pe.card && m.k !== 'hello' && Date.now() - (pe.whoAt || 0) > 2000){ pe.whoAt = Date.now(); pe.send({k:'who'}); }
   if (m.k === 'ping'){ if (m.r) pe.rtt = m.r; pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
   if (m.k === 'sync'){ if (pe.card && !pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('h-sync', pe.card.id); pushRoster(); hostFull(pe); } return; }
-  if (m.k === 'tvst'){ const a = pe.tvst; pe.tvst = m; if (!a || a.snd !== m.snd || a.eng !== m.eng || a.t !== m.t || a.s !== m.s || a.g !== m.g) tvCtlRefresh(); else tvCtlTick(); return; }
+  if (m.k === 'tvst'){ const a = pe.tvst; pe.tvst = m; tvTakesSync(); if (!a || a.snd !== m.snd || a.eng !== m.eng || a.t !== m.t || a.s !== m.s || a.g !== m.g) tvCtlRefresh(); else tvCtlTick(); return; }
   if (m.k === 'tvsync'){ if (pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('tv-sync', 'pedido'); tvFull(pe); } return; }
   if (m.k === 'hello'){
     // o mesmo aparelho voltando substitui a entrada antiga (e não conta como alguém novo: nada de "entrou" nem de esperar a próxima rodada)
@@ -8674,10 +8683,11 @@ function tvCtlHTML(){
   const sg = (k, opts) => `<div class="seg" data-tvc="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(c[k]) === String(v))}>${l}</button>`).join('')}</div>`;
   const row = (k, lb, sm) => `<div class="f-row"><span class="f-lb">${lb}${sm ? `<small>${sm}</small>` : ''}</span>${tg(`data-tvt="${k}"`, !!c[k])}</div>`;
   if (TVM.tab === 'som') return `
-    ${row('snd', 'Som do Telão', !c.snd ? 'desligado' : c.fx === 'cel' ? 'calado: o som está só nos celulares' : sndOk ? 'tocando na TV' : 'na TV, aperte OK no controle uma vez para liberar o som')}
+    ${row('snd', 'Som do Telão', !c.snd ? 'desligado' : c.fx === 'cel' ? 'calado: o som está só nos celulares' : sndOk ? 'tocando na TV' : c.fx === 'tv' ? 'bloqueado: aperte OK ou clique na TV. Até lá, toca nos celulares' : 'bloqueado: aperte OK ou clique na TV para liberar')}
     <div class="f-row tvctl-vol" ${c.snd && c.fx !== 'cel' ? '' : 'hidden'}><span class="f-lb">Volume</span><input type="range" id="tvVol" min="0" max="100" step="5" value="${c.vol}"></div>
-    <div class="tvctl-lb">Som do sorteio e dos grandes momentos</div>
-    ${sg('fx', [['tv', 'Só no Telão'], ['cel', 'Só nos celulares'], ['all', 'Nos dois']])}`;
+    <div class="tvctl-lb">Onde toca o som dos jogos</div>
+    ${sg('fx', [['tv', 'Só no Telão'], ['cel', 'Só nos celulares'], ['all', 'Nos dois']])}
+    ${c.snd && c.fx === 'tv' && sndOk ? fsub('Nos celulares ficam só os toques nos botões, a escrita e o desenho.') : ''}`;
   if (TVM.tab === 'mos') return `
     ${row('priv', 'Esconder andamento de cada um', 'a TV mostra só o total, sem quem terminou nem o que escrevem')}
     ${row('strip', 'Jogadores no rodapé')}
@@ -8701,7 +8711,7 @@ function tvCtlTick(){
 }
 setInterval(tvCtlTick, 2000);
 function tvCtlRefresh(){ tvCtlTick(); const e = $('#tvCtl'); if (!e || NV.mode !== 'tv' || (document.activeElement && document.activeElement.id === 'tvVol')) return; const h = tvCtlHTML(); if (e._h !== h){ e._h = h; e.innerHTML = h; } }
-function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); save(); tvCfgSend(); tvCtlRefresh(); if (k === 'cal'){ clearTimeout(tvCtlSet.ct); if (v) tvCtlSet.ct = setTimeout(() => { if (tvCfg().cal) tvCtlSet('cal', 0); }, 62000); } }
+function tvCtlSet(k, v){ S.g.tvc = Object.assign({}, S.g.tvc || {}, {[k]: v}); save(); tvCfgSend(); tvTakesSync(); tvCtlRefresh(); if (k === 'cal'){ clearTimeout(tvCtlSet.ct); if (v) tvCtlSet.ct = setTimeout(() => { if (tvCfg().cal) tvCtlSet('cal', 0); }, 62000); } }
 /* ---------- ponte do telão: WebSocket (MQTT) em vez de WebRTC ----------
    Navegadores de TV (webOS, Android TV, Google TV) costumam ter WebRTC capado ou não achar o celular na mesma rede.
    O telão só assiste, então basta um canal de ida e volta por um servidor público de mensagens.
@@ -9168,7 +9178,7 @@ function tvCal(){
   setTx(e.querySelector('span'), `${innerWidth}×${innerHeight}`);
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
-function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd, eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), fps: TV.fps || 0, t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
+function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd && !!AC && AC.state === 'running', eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), fps: TV.fps || 0, t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
@@ -9332,7 +9342,8 @@ function tvRender1(){
   // cena: troca inteira quando muda de momento; dentro do mesmo momento, só o que mudou
   const main = $('#tvMain'); let wrap = main.querySelector('.tv-scw:not(.out)'), cur = wrap && wrap.firstElementChild;
   if (!wrap || wrap.dataset.k !== sc.k){
-    if (wrap){ const o = wrap; o.classList.add('out'); setTimeout(() => o.remove(), 260); }
+    if (wrap){ const o = wrap; o.classList.add('out'); o.querySelectorAll('[id^=cx]').forEach(e => e.removeAttribute('id'));   /* o palco do Junta 5 que sai não pode receber a carta do que entra */
+      setTimeout(() => o.remove(), 260); }
     wrap = document.createElement('div'); wrap.className = 'tv-scw in'; wrap.dataset.k = sc.k;
     cur = document.createElement('div'); cur.className = 'tv-sc ' + (sc.cls || ''); wrap.appendChild(cur);
     cur._h = sc.h; cur.innerHTML = sc.h; tvStamp(cur); main.appendChild(wrap); tvFresh(cur, true);
@@ -9614,6 +9625,8 @@ function tvRankRun(root, o){
     if (add && !o.cnt) add.style.animationDelay = a + 'ms';
     return {e, id, a, h: e._w, n: q('.tvk-n'), pos: q('.tvk-pos'), p1: q('.tvk-pos').textContent, p0: ids.filter(x => o.up ? w(x) < w(id) : w(x) > w(id)).length + 1}; });
   const lead = i => L.forEach((e, j) => e.classList.toggle('lead', j === i));
+  // as linhas trocam de lugar com o mesmo sopro do celular
+  if (T && ord.some((x, i) => x !== i)) setTimeout(() => { if (TV.rkK === o.k && L[0].isConnected) flxSnd(() => noise({f:700, f2:1900, dur:.3, vol:.04, att:.12})); }, T);
   if (T){ rows.forEach(r => setTx(r.pos, String(r.p0))); lead(ord[0]); }
   // se a linha foi refeita no meio (ajuste do anfitrião), ela já está com o valor certo
   let sw = !T; const step = () => { if (TV.rkK !== o.k || !L[0].isConnected) return; const t = performance.now() - t0, ok = rows.filter(r => r.e._w === r.h); let more = !sw;
@@ -9840,7 +9853,7 @@ function tvStopPost(root){
   const p = root.querySelector('.tvst-pal');
   if (!p || !G || G.mode !== 'stop' || G.phase !== 'review'){ if (!root.querySelector('.tvcxp')) FXK = 1; return; }
   const h = TV.stCard || '', sg = (/data-sig="([^"]*)"/.exec(h) || [])[1];
-  if (p._sg !== sg){ const sk = `${G.round}|${G.si}`, first = p._sk !== sk, old = p.querySelector('.vtc-card'); p._sg = sg; p._sk = sk;
+  if (p._sg !== sg){ const sk = `${G.gid}|${G.round}|${G.si}`, first = p._sk !== sk, old = p.querySelector('.vtc-card'); p._sg = sg; p._sk = sk;
     // resposta nova: a carta decidida sai na direção da lista enquanto a próxima chega virada
     if (first && old && !flxCalm()){ const a = old.getBoundingClientRect(), g = old.cloneNode(true), f = adAdd('adx-tvout'), z = a.width / old.offsetWidth, up = innerHeight > innerWidth * 1.05; g.classList.remove('live'); g.classList.add('still'); f.appendChild(g);
       f.style.cssText = `left:${a.left}px;top:${a.top}px;width:${old.offsetWidth}px;height:${old.offsetHeight}px;transform:scale(${z})`; adS.list();
@@ -9862,7 +9875,8 @@ function tvBreakRun(cur, rows, lf){
   const num = cur.querySelector('.tvf-left'), bar = cur.querySelector('.tvf-bf'), sum = pay.reduce((a, x) => a + lf[x.id], 0); if (!num || !bar || !sum || flxCalm()) return;
   const end = G.left, s = v => `scaleX(${Math.max(0, Math.min(1, v / Math.max(1, G.cfg.pool))).toFixed(3)})`; let left = end + sum; setTx(num, String(left));
   bar.animate([{transform:s(left)}, {transform:s(left), offset:t0 / (tEnd + 200)}, {transform:s(end)}], {duration:tEnd + 200});
-  pay.forEach((x, i) => setTimeout(() => { if (TV.rkK !== k || !num.isConnected || G.left !== end) return; left -= lf[x.id]; setTx(num, String(left)); }, t0 + i * fs));
+  const on = () => TV.rkK === k && num.isConnected && G && G.left === end;
+  pay.forEach((x, i) => { setTimeout(() => { if (!on()) return; left -= lf[x.id]; setTx(num, String(left)); flxS.leap(); }, t0 + i * fs); setTimeout(() => { if (on()) flxS.hit(i, lf[x.id]); }, t0 + i * fs + 600); });
 }
 function tvFluxoScene(){
   const ph = G.phase;
@@ -10644,7 +10658,7 @@ function guestMsg0(m){
   if (m.k === 'roster'){
     const wasSecret = NET.secret;
     NET.roster = m.list; NET.secret = m.room.secret;
-    if (wasSecret && !NET.secret) myContentChanged(); NET.phase = m.room.phase; NET.hostName = m.room.name; if (G) setTimeout(renderMode, 0); NET.rules = {tEnd: m.room.tEnd, lockW: m.room.lockW, rev: m.room.rev, tick: m.room.tick, tickFrom: m.room.tickFrom, tSnd: m.room.tSnd, tEndSnd: m.room.tEndSnd, undoReady: m.room.undoReady, tPill: m.room.tPill, tFuse: m.room.tFuse, tEdge: m.room.tEdge, tRim: m.room.tRim, tBig: m.room.tBig, tp: m.room.tp, rvl: m.room.rvl, rvlFx: m.room.rvlFx, lobby: m.room.lobby};
+    if (wasSecret && !NET.secret) myContentChanged(); NET.phase = m.room.phase; NET.hostName = m.room.name; if (G) setTimeout(renderMode, 0); NET.rules = {tEnd: m.room.tEnd, lockW: m.room.lockW, rev: m.room.rev, tick: m.room.tick, tickFrom: m.room.tickFrom, tSnd: m.room.tSnd, tEndSnd: m.room.tEndSnd, undoReady: m.room.undoReady, tPill: m.room.tPill, tFuse: m.room.tFuse, tEdge: m.room.tEdge, tRim: m.room.tRim, tBig: m.room.tBig, tp: m.room.tp, rvl: m.room.rvl, rvlFx: m.room.rvlFx, lobby: m.room.lobby}; NET.tvq = m.room.tvq || 0;
     const mine = m.list.find(r => r.id === myId()); if (mine) NET.myReady = !!mine.ready;
     if (VJ.land){ clearTimeout(VJ.landT); VJ.landT = setTimeout(vjLanded, 350); }
     syncRoom();
@@ -10671,6 +10685,7 @@ function guestMsg0(m){
   if (m.k === 'who'){ if (Date.now() - (NET.whoAt || 0) > 2000){ NET.whoAt = Date.now(); guestHi(); } return; }
   if (m.k === 'hb'){ hostSend({k:'ping', t: Date.now()}); return; }
   if (m.k === 'tpause'){ TM.dur = m.dur || TM.dur; pauseTimer(m.ms, true); return; }
+  if (m.k === 'tvq'){ NET.tvq = m.v; return; }
   if (m.k === 'timerStop'){ stopTimer(true); return; }
   if (m.k === 'unveil'){ NET.veil = false; const d = m.at && NET.offOk ? m.at - NET.off - Date.now() : 0; setTimeout(() => { if (presenting && coverOn) hideCover(true); }, Math.max(0, Math.min(1000, d))); return; }
   if (m.k === 'reveal'){ NET.phase = 'revealed'; NET.myReady = false; setLock(null); updateRoomUI(); countdownThenShow(); return; }
@@ -11910,7 +11925,7 @@ sheetBody.addEventListener('click', e => {
   const b = e.target.closest('[data-tj]'); if (!b) return; const a = b.dataset.tj;
   if (a === 'open') tjOpen(); else if (a === 'close') sheetBack(); else if (a === 'fine' || a === 'styles') tjGo(a === 'fine' ? 1 : 0);
   else if (a === 'fim'){ tpSet('fim', tpCfg().fx.fim ? 0 : 1); syncSheet(); } else if (a === 'reset'){ tpSet(''); syncSheet(); }
-  else if (a === 'set'){ tpSet('set', b.dataset.s); syncSheet(); if (/som|ambos/.test(S.g.tick || 'som') && !S.g.mute && ac()) try{ tickSound(S.g.tSnd || 'estilo', .8, 3); }catch(_){} }
+  else if (a === 'set'){ tpSet('set', b.dataset.s); syncSheet(); if (/som|ambos/.test(S.g.tick || 'som') && !S.g.mute) try{ uiSnd(() => ac() && tickSound(S.g.tSnd || 'estilo', .8, 3)); }catch(_){} }
 });
 function roundActs(){
   if (NET.role !== 'host') return '';
@@ -12610,7 +12625,7 @@ function rsFlip(){
   const cid = card ? (card.dataset.cid || card.dataset.k) : '';
   if (cid === MV.rsCid) return;
   const first = MV.rsCid == null; MV.rsCid = cid;
-  if (!S.g.mute && !first) sfx('show');
+  if (!S.g.mute && !first && !tvTakes()) sfx('show');
   const tr = modeEl.querySelector('.rstrail'); if (tr) tr.scrollLeft = tr.scrollWidth;
   if (!st || !card || !card.animate) return;
   const IN = 'cubic-bezier(.2,1.25,.4,1)';
