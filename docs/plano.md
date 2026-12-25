@@ -306,7 +306,7 @@ Pedido do dono (dez/2026), com o Segue o Fluxo como referência de animação, s
     categorias que ligam e desligam como as outras; a pronta “Cultura pop” dos dois jogos dá preferência a elas e “Para crianças” ganhou os personagens fáceis. No Rabisco Sem Fio,
     161 nomes que dá para desenhar, com a chave “Personagens e cultura pop”. Os outros jogos não sorteiam palavras do banco.
 20. **Feito, publicado na v218 com o ok do dono; falta ele conferir nos celulares e no Telão.** Três Fases (pedido do dono, dez/2026): terceiro jogo do Super Senha, em equipes. A mesa escolhe as senhas (40 de fábrica, divididas certinho), e as mesmas
-    - **Correções feitas no branch, esperam o ok do dono:** contagem 3, 2, 1 separada do relógio da vez e regras iguais às do jogo de caixa (um pulo por vez na 2ª e na 3ª fase, botão Errou, anulada no fim do saco, 1ª fase continuando da mesma senha).
+    - **Correções publicadas na v222 (falta o dono conferir nos celulares):** contagem 3, 2, 1 separada do relógio da vez e regras iguais às do jogo de caixa (um pulo por vez na 2ª e na 3ª fase, botão Errou, anulada no fim do saco, 1ª fase continuando da mesma senha).
     voltam em descrição livre, uma palavra só e mímica, com as proibições se somando. Nenhuma senha aparece no Telão nem nos outros celulares; um celular só ou um por pessoa, com o anfitrião de mediador se
     quiser. Teste: `tests/ss-fases.js`.
 
@@ -509,7 +509,10 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 Ideia do dono (dez/2026): quem é novo patina na primeira rodada. Opcional, na preparação, para todos os aparelhos ao mesmo tempo.
 1. **Feito, com o ok do dono (sai na v208).** Base (`cj-`) e o É a Sua Cara, que segue as regras escolhidas, com a passagem do diafragma para a partida.
 2. **Feito, com o ok do dono (sai na v208, junto com o É a Sua Cara):** Impostor (com a dica escrita) e Super Senha (Carta na Testa e Rajada), cada um com a sua passagem. Falta conferir no celular e na TV de verdade. O passo da pimenta no É a Sua Cara entrou na v209.
-3. Depois da festa de 26/12: Adedonha, Segue o Fluxo, Junta 5 e Rabisco Sem Fio.
+3. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** A passagem para a partida aparece também quando se começa sem a explicação (celular e Telão).
+4. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** As pessoas da explicação têm sempre os mesmos nomes de exemplo, nunca os da sala, para ninguém confundir com a partida.
+5. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** Segue o Fluxo: seis passos que seguem as regras (fim da rodada, jeito de revelar, resposta única, empate, cardume) e passagem do cardume na onda.
+6. Depois da festa de 26/12: Adedonha, Junta 5 e Rabisco Sem Fio.
 
 ## 21. Quem entra na sala ou se perde na lousa chega ao jogo (v210; falta o dono conferir no celular)
 
@@ -544,3 +547,7 @@ Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na prepa
 2. **Janela dos ajustes** (pedido do dono, 25/12): a preparação ficou só com a chave e um resumo, que abre a janela “Prendas” com o resto. Feitos junto: passo “Se saiu mal? Paga!” no “Como joga” (a cena de verdade, conforme as regras), predefinições prontas “Pague o mico” e “Castigo” e guia no CLAUDE.md. Falta: o dono conferir no celular e no Telão. “Votou sozinho”, “Pode trocar uma vez”, o limite de doses e o tomate são ideias nossas.
 3. **Impostor** (v217): a mesma cena, com a máscara de quem paga caindo junto com a placa. Quando se paga: último da partida, último a cada X rodadas, impostor pego que errou a palavra e inocente acusado (os dois últimos são ideias nossas). Predefinições “Pague o mico” e “Pegou, pagou”, passo no “Como joga” e quatro cenas no laboratório.
 4. Outros jogos, em ordem: Super Senha, Adedonha e Junta 5 no placar da rodada, Segue o Fluxo e Rabisco.
+
+## 24. Preparação: texto que piscava por cima das predefinições (publicado na v221; falta o dono conferir no celular)
+
+Com a lista rolada, trocar de opção fazia o texto antigo aparecer por um instante fora da lista. Feito para os sete jogos e para as janelas que usam a mesma passagem (`rowFlow`): a linha que sai fica dentro da lista, e o que a pessoa tocou não sai do lugar quando muda algo acima. Teste: `node tests/preparacao.js`.

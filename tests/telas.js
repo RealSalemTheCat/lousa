@@ -152,7 +152,7 @@ const ROTEIRO = {
   async fluxo(S){
     const { ev, step, take, long } = S; await S.room(5); await S.quiet();
     await ev(`(startMode('fluxo'), 1)`); await step(1500); await long('fluxo-regras'); await desc(S, 'fluxo'); await espera(S, 'fluxo-espera');
-    await ev(`(act({t:'start'}), 1)`); await step(700); await take('fluxo-rodada'); await step(2500); await take('fluxo-escrita');
+    await ev(`(act({t:'start'}), 1)`); await step(700); await take('fluxo-rodada'); await step(6000); await take('fluxo-escrita');
     const list = ws => `gAll().map((id, i) => ({id, text: ${JSON.stringify(ws)}[i % ${ws.length}]}))`;
     for (const [n, ws] of [['achou', ['Pizza', 'Lasanha', 'Pizza', 'Pizza']], ['sem', ['Pizza', 'Sopa', 'Lasanha', 'Bolo', 'Açaí', 'Suco']]]){
       await ev(`(G.phase = 'write', G.round++, gPush(), 1)`); await step(2600); await ev(`(fluxoAfterReveal(${list(ws)}), 1)`);

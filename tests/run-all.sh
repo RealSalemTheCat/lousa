@@ -83,11 +83,16 @@ LIM=600 run final.js
 CEL=320x568 SCH=light NIVEL=0 run final.js
 N=16 CEL=360x640 TV=800x1280 LIM=600 run final.js final
 run como-joga.js normal,saco,cego,prenda
+for j in cara impostor senha fluxo; do JOGO=$j run como-joga.js sem; done
+JOGO=fluxo run como-joga.js normal,vira
+JOGO=fluxo CEL=320x568 SCH=light TV=800x1280 run como-joga.js cada,direto
 CEL=320x568 SCH=light TV=800x1280 run como-joga.js um,aponta,saco
 JOGO=impostor run como-joga.js normal,nota,fixa,prenda,pego
 JOGO=impostor CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,escrita
 JOGO=senha run como-joga.js normal,tv,rajada
 JOGO=senha CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,solo,tv,inclina
+run preparacao.js
+CEL=320x568 SCH=light run preparacao.js
 LIM=900 run janelas.js
 CEL=320x568 SCH=light LIM=900 run janelas.js
 CEL=1280x800 PANES=center LIM=900 run janelas.js
