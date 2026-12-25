@@ -601,6 +601,8 @@ function winBye(el, end, k, o){
   a.onfinish = () => { if (el._out !== a) return; winStay(el); end(); };
 }
 function winStay(el){ const a = el && el._out; if (!a) return false; el._out = null; el.classList.remove('bye-on'); a.cancel(); return true; }
+/* saída feita no CSS (a classe já foi posta): chama `end` quando a animação acaba, nunca numa hora marcada, que vence antes em aparelho que engasga */
+const byeEnd = (el, end) => { Promise.allSettled(el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished)).then(end); };
 /* peça que só liga e desliga com hidden */
 function winShow(el, on, k, o){ if (on){ winStay(el); el.hidden = false; } else if (!el.hidden) winBye(el, () => { el.hidden = true; }, k, o); }
 const winOn = el => !!el && !el.hidden && !el._out;
@@ -667,12 +669,12 @@ const moreMenu = $('#moreMenu');
 let moreT = 0;
 function toggleMore(on){
   const show = nz(on, moreMenu.hidden || moreMenu.classList.contains('out'));
-  clearTimeout(moreT);
+  moreT++;
   $('#moreBtn').classList.toggle('on', show);
   if (show){ moreMenu.classList.remove('out'); moreMenu.hidden = false; renderSchemeRow(); return; }
   if (moreMenu.hidden) return;
   moreMenu.classList.add('out');
-  moreT = setTimeout(() => { moreMenu.hidden = true; moreMenu.classList.remove('out'); }, 170);
+  const n = ++moreT; byeEnd(moreMenu, () => { if (n === moreT){ moreMenu.hidden = true; moreMenu.classList.remove('out'); } });
 }
 /* cores da interface direto no menu: automático, claro ou escuro */
 const SCHEME_IC = {auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', light:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>', dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'};
@@ -1911,7 +1913,7 @@ function closeRing(){
   if (!RG.open) return;
   RG.open = false; RG.hold = null;
   ringEl.classList.add('closing'); ringEl.classList.remove('open');
-  setTimeout(() => { if (!RG.open) ringOv.hidden = true; }, 230);
+  byeEnd(ringOv, () => { if (!RG.open) ringOv.hidden = true; });
 }
 function ringActivate(i){
   const it = RG.items[i]; if (!it || it.off) return;
@@ -2471,23 +2473,20 @@ const tg = (attr, on) => `<button class="tg" role="switch" ${attr} aria-checked=
    da lista de temas. Fecha no X, tocando fora ou puxando para baixo; o quadro continua visível em cima,
    então o texto de exemplo mostra cada ajuste na hora */
 const WRENCH = '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
-let ttOpen = false, ttT = 0;
+let ttOpen = false;
 const ttPanel = $('#ttPanel'), ttScrim = $('#ttScrim');
 function renderTT(){
   const tt = win === 'theme' && tab === 'tema' && THEME_TOOLS[P().theme];
   if (!ttOpen || !tt){ ttOpen = false; ttHide(); return; }
-  clearTimeout(ttT);
   $('#ttTitle').textContent = 'Ajustes do ' + T().l;
   setHTML($('#ttIc'), svg(WRENCH, 2));
   morph($('#ttBody'), tt(P()));
-  if (ttPanel.hidden || ttPanel.classList.contains('out')){
-    ttPanel.classList.remove('out'); ttScrim.classList.remove('out'); ttPanel.style.transform = ''; ttPanel.hidden = ttScrim.hidden = false;
-  }
+  if (!winOn(ttPanel)){ winStay(ttPanel); winStay(ttScrim); ttPanel.style.transform = ''; ttPanel.hidden = ttScrim.hidden = false; }
 }
+// some no fim da animação, e não numa hora marcada: em aparelho que engasga, o relógio vencia antes de o painel se mexer
 function ttHide(){
-  if (ttPanel.hidden || ttPanel.classList.contains('out')) return;
-  ttPanel.classList.add('out'); ttScrim.classList.add('out');
-  clearTimeout(ttT); ttT = setTimeout(() => { ttPanel.hidden = ttScrim.hidden = true; ttPanel.classList.remove('out'); ttScrim.classList.remove('out'); ttPanel.style.transform = ''; }, 220);
+  winShow(ttScrim, false, [{opacity:1}, {opacity:0}], {duration:200});
+  if (winOn(ttPanel)) winBye(ttPanel, () => { ttPanel.hidden = true; ttPanel.style.transform = ''; }, [{translate:'0 0'}, {translate:'0 105%'}], {duration:220, easing:'cubic-bezier(.4,0,.8,.4)'});
 }
 const ttClose = () => { ttOpen = false; ttHide(); };
 // puxar o painel para baixo (pela alça ou pelo título) também fecha
@@ -2641,7 +2640,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 215')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 216')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -14170,7 +14169,7 @@ modeEl.addEventListener('keydown', e => {
   const l = e.target.closest('.mix-l'); if (!l || NET.role !== 'host' || !G || G.phase !== 'setup') return; const g = l.parentElement.dataset.mixg, i = +l.dataset.i, x = mixCtx(), v = mixW(x.m, x.c, g), d = {ArrowRight:5, ArrowUp:5, ArrowLeft:-5, ArrowDown:-5}[e.key];
   if (d){ if (v[i] && v.filter(Boolean).length > 1) x.set(MIX[g].w, mixPut(v, i, v[i] + d)); } else if (e.key === ' ' || e.key === 'Enter') mixTap(x, g, i, l.parentElement); else return; e.preventDefault(); });
 /* janela das categorias: três modos de tocar, no lugar de toques repetidos na mesma peça */
-function mixCatClose(now){ const el = $('#mixCw'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); if (now === true || calm()){ el.remove(); return; } el.classList.add('bye', 'bye-on'); setTimeout(() => el.remove(), 260); }
+function mixCatClose(now){ const el = $('#mixCw'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); if (now === true || calm()){ el.remove(); return; } el.classList.add('bye', 'bye-on'); byeEnd(el, () => el.remove()); }
 function mixCatOpen(){
   mixCatClose(true); const el = document.createElement('div'), x0 = mixCtx(), D = {m:'on', on: new Set(x0.on)}; el.id = 'mixCw'; el.className = 'mix-cw';
   el.innerHTML = `<div class="mix-cb"></div><div class="mix-cs" role="dialog" aria-modal="true" aria-label="Categorias"><div class="mix-ch"><b class="mix-ct">Categorias</b><button class="mix-cx press" data-c="close" aria-label="Fechar">${mixSv(PD_I.x, 'mix-cxi')}</button></div>

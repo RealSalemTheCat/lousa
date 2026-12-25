@@ -2183,18 +2183,14 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .vrow .link-btn:active{color:var(--tx)}
 /* painel dos ajustes: sobe por cima da lista de temas (que fica escurecida); o quadro continua à vista */
 .ttp-scrim{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(0,0,0,.3);animation:fadein .22s both}
-.ttp-scrim.out{animation:ttfade .2s forwards}
-@keyframes ttfade{to{opacity:0}}
 .ttp{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:calc(100% - 36px);display:flex;flex-direction:column;padding:0 18px calc(18px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -12px 32px -12px rgba(0,0,0,.4);animation:ttpin .34s cubic-bezier(.2,.9,.3,1.04) both;transition:transform .22s cubic-bezier(.25,.9,.3,1)}
-.ttp.out{animation:ttpout .2s cubic-bezier(.4,0,1,1) forwards}
 @keyframes ttpin{from{transform:translateY(105%)}}
-@keyframes ttpout{to{transform:translateY(105%)}}
 .ttp-grab{flex:none;width:38px;height:5px;border-radius:9px;background:var(--line2);margin:8px auto 2px;touch-action:none}
 .ttp-head{flex:none;display:flex;align-items:center;gap:10px;padding:8px 0 14px;touch-action:none}
 .ttp-head b{flex:1;font:800 17px var(--uif);color:var(--tx)}
 .ttp-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent) 60%);color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(0,0,0,.12)}.ttp-ic svg{width:18px;height:18px}
 .ttp-body{overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
-@media (prefers-reduced-motion:reduce){.ttp,.ttp.out,.ttp-scrim{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.ttp,.ttp-scrim{animation-duration:.01s}}
 .ttools .f-stack{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:10px;margin:0}
 .ttools .f-stack > .f-lb{font-size:13.5px}
 .ttools .seg button{padding-left:6px;padding-right:6px}
