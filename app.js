@@ -2640,7 +2640,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 213')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 214')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -12503,7 +12503,7 @@ function ssBank(){
   });
   return ssBankWait;
 }
-const SS_VER = 197;
+const SS_VER = 214;
 /* as categorias escolhidas são guardadas por número; quando o banco ganha, junta ou reordena categorias, a escolha é refeita pelo nome.
    Categoria nova entra ligada; categorias juntadas (SS_CALIAS) ficam ligadas se alguma das antigas estava */
 const SS_CAT0 = ['animais', 'comidas', 'frutas', 'casa', 'lugares', 'profissoes', 'musica', 'esportes', 'roupas', 'veiculos', 'corpo', 'plantas', 'folclore', 'natureza', 'acoes', 'ferramentas'];   // lista da v133 à v136 (saves sem cids)
