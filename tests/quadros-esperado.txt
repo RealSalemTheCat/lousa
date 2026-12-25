@@ -108,3 +108,5 @@ v207 cel:impostor-im*         cenas novas do laboratório: dica escrita, todos e
 v207 tv:impostor-im*          as mesmas cenas; na TV em pé, as duas fileiras decidem juntas se mostram nomes
 v207 tv:impostor-espera*      a regra “Como dar a dica” entre as regras da partida
 v207 tv:cara-ca*              TV em pé: as duas fileiras com o mesmo espaço entre as pessoas
+v207 cel:fluxo-escrita*      etiqueta do rodapé centrada por margem: meio pixel de diferença nas letras
+v207 cel:fluxo-rodada*       etiqueta do rodapé centrada por margem: meio pixel de diferença nas letras

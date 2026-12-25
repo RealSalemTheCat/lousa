@@ -2628,7 +2628,11 @@ function sheetBack(dragged){
     if (dragged === true){ closeSheet(); void $('#sheet').offsetWidth; }
     openSheet('room', b.tab); sheetBody.scrollTop = b.st; return;
   }
-  const end = () => { closeSheet(); if (tl) tjGlow(); };
+  sheetAway(() => { closeSheet(); if (tl) tjGlow(); }, dragged);
+}
+/* a folha sai animada pelo lado em que entrou e só então fecha */
+function sheetAway(end = closeSheet, dragged){
+  if (pvOut) return;
   if (calm()){ end(); return; }
   // sai pelo mesmo lado em que entrou, e o fundo clareia junto. `translate` soma com o transform da folha centrada
   const small = innerWidth < 900, mid = document.body.dataset.panes === 'center', o = {duration: small ? 260 : 200, easing:'cubic-bezier(.4,0,.8,.4)', fill:'forwards'};
@@ -3866,7 +3870,83 @@ let coverT = 0, modePtr = false, modePend = false;
 const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write') && !(G.mode === 'senha' && G.phase === 'play') && !rsDrawing());
 const modeEl = document.createElement('section'); modeEl.className = 'mode'; modeEl.hidden = true; document.getElementById('app').appendChild(modeEl);
 const pill = document.createElement('button'); pill.className = 'mpill press'; pill.hidden = true; document.body.appendChild(pill);
-pill.addEventListener('click', () => { if (G && G.mode === 'fluxo' && G.phase === 'write'){ openSheet('room', 'placar'); return; } modeMin = false; renderMode(); });
+pill.addEventListener('click', e => { if (VJ.st === 'wait'){ if (e.target.closest('.vj-go')) resumeStop(); return; } if (fluxoWr()){ openSheet('room', 'placar'); return; } modeMin = false; renderMode(); });
+const fluxoWr = () => !!(G && G.mode === 'fluxo' && G.phase === 'write');
+
+/* ---------- volta ao jogo (vj-): a pessoa está na lousa e a partida acontece sem ela ----------
+   No lugar do aviso discreto, um cartão com a cor e a arte do jogo. Quem escreve ou desenha o vê encolher, para não cobrir a lousa;
+   parado alguns segundos, ele cresce de novo. Voltando de uma queda (st 'wait'), o mesmo cartão diz que a sala está sendo procurada
+   e vira a partida quando ela chega. Na escrita do Segue o Fluxo a lousa É o jogo: ali continua a etiqueta pequena de sempre. */
+const VJ = {st:'', html:'', small:false, busyT:0, beatT:0, land:0};
+const vjBack = () => !!(G && !modeOpen() && !presenting && !win && !fluxoWr() && !rsDrawing() && !ssPlayOn());
+const vjWait = () => { const g = !G && !win && !presenting && nv.hidden && (NV.resume ? NV.resume.g : VJ.land && VJ.g); return MODE_NM[g] ? g : ''; };
+function vjSync(){
+  if (TV.on) return;
+  const back = vjBack(), w = back ? '' : vjWait(), st = back ? 'back' : w ? 'wait' : fluxoWr() && !modeOpen() && !presenting && !win && !(NET.role && NET.myReady) ? 'flow' : '';
+  const was = VJ.st; VJ.st = st;
+  document.body.classList.toggle('haspill', !!st); document.body.classList.toggle('vjon', st === 'back' || st === 'wait');
+  if (!st){ clearTimeout(VJ.beatT); VJ.html = ''; if (was === 'flow' || was === '' || calm()) pill.hidden = true; else vjOut(); return; }
+  const k = back ? G.mode : w;
+  pill.className = st === 'flow' ? 'mpill press' : `mpill vj g-${k} ${VJ.small && back ? 'vj-sm' : ''} ${st === 'wait' ? 'vj-w' : 'press'}`; pill.dataset.gck = k || ''; if (back) pill.setAttribute('aria-label', 'Voltar ao jogo: ' + MODE_NM[k]); else pill.removeAttribute('aria-label');
+  const h = st === 'flow'
+    ? (NET.phase === 'revealed' && NET.role === 'host' ? `${svg(FISH, 1.8)}<span>Recolhendo respostas…</span>` : `${svg(FISH, 1.8)}<span>${fluxoStep()}</span><b>placar</b>`)
+    : `<span class="gc-art vj-art" aria-hidden="true">${gcArt(k)}</span><span class="vj-tx"><span class="vj-n">${MODE_NM[k]}</span><span class="vj-s">${back ? (G.phase === 'setup' || G.phase === 'end' ? gcWhere() : `Em andamento · ${gcWhere()}`) : 'Voltando para a sala…'}</span></span><span class="vj-go">${back ? 'Voltar' : 'Cancelar'}</span>`;
+  if (h !== VJ.html){ VJ.html = h; pill.innerHTML = h; }
+  if (VJ.out){ VJ.out.cancel(); VJ.out = null; }
+  pill.hidden = false; if (st === 'flow') pill.style.bottom = ''; else vjPlace();
+  if (st !== was && st !== 'flow'){ VJ.small = false; pill.classList.remove('vj-sm'); clearTimeout(VJ.beatT); VJ.beatT = setTimeout(vjBeat, 900); }
+}
+function vjOut(){ // sai para baixo, de onde veio
+  if (pill.hidden || VJ.out) return;
+  const a = VJ.out = pill.animate([{translate:'0 0', opacity:1}, {translate:'0 40px', opacity:0}], {duration:200, easing:'cubic-bezier(.4,0,.8,.4)', fill:'forwards'});
+  a.onfinish = () => { if (VJ.out !== a) return; pill.hidden = true; VJ.out = null; a.cancel(); };
+}
+// o desenho do jogo repete o gesto da capa, para chamar o olho sem piscar
+function vjBeat(){ clearTimeout(VJ.beatT); if (VJ.st !== 'back' && VJ.st !== 'wait' || calm()) return; if (!document.hidden && !VJ.small) gcAct(pill); VJ.beatT = setTimeout(vjBeat, 4200); }
+function vjSize(sm){
+  if (VJ.small === sm) return; VJ.small = sm;
+  if (pill.hidden || VJ.st === 'flow' || !VJ.st) return;
+  const a = pill.getBoundingClientRect(); pill.classList.toggle('vj-sm', sm);
+  if (calm()) return;
+  const b = pill.getBoundingClientRect(), o = {duration:340, easing:'cubic-bezier(.3,1.25,.4,1)'};
+  pill.animate([{width: a.width + 'px', height: a.height + 'px'}, {width: b.width + 'px', height: b.height + 'px'}], o);
+}
+// com as ferramentas de desenho abertas embaixo, o cartão fica logo acima delas (a pessoa pode arrastar o painel)
+function vjPlace(){
+  if (VJ.st !== 'back' && VJ.st !== 'wait') return;
+  const d = document.querySelector('.dpanel'), r = d && d.getBoundingClientRect(), H = innerHeight, on = r && r.height && r.bottom > H - 170 && r.top > 140;
+  pill.style.bottom = on ? Math.round(H - r.top + 12) + 'px' : '';
+}
+document.addEventListener('pointerup', () => { if (VJ.st) setTimeout(vjPlace, 380); }, true);
+addEventListener('resize', () => { if (VJ.st) setTimeout(vjPlace, 400); });
+function vjBusy(){ if (VJ.st !== 'back') return; vjSize(true); clearTimeout(VJ.busyT); VJ.busyT = setTimeout(vjIdle, 7000); }
+function vjIdle(){ if (editing){ VJ.busyT = setTimeout(vjIdle, 3000); return; } vjSize(false); }
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.stage,.dpanel,.dock')) vjBusy(); }, true);
+document.addEventListener('input', e => { if (e.target === txt) vjBusy(); });
+// partida nova (ou que saiu da preparação) no celular de um convidado: o que estava aberto por cima sai da frente
+const VJG = {k:''};
+function vjGame(){
+  if (TV.on || NET.role !== 'guest') return;
+  const k = G ? (G.gid || '') + (G.phase === 'setup' ? '' : '+') : '';
+  if (k === VJG.k) return;
+  const old = VJG.k; VJG.k = k; saveSess({role:'guest', code: NET.code || ''});
+  if (!k || old === k + '+') return;
+  modeMin = modeBack = false;
+  if (!moreMenu.hidden) toggleMore(false);
+  if (NV.mode && NV.mode !== 'net') nvClose();
+  if (LOB.open) closeLobby();
+  if (presenting) exitPresent();
+  if (win) sheetAway(); else renderMode();
+}
+/* entrou na sala: com partida rolando vai direto para ela; sem partida, abre a janela da Sala. O estado chega logo depois da lista */
+function vjLand(sala){
+  VJ.land = 1; clearTimeout(VJ.landT); VJ.sala = sala; VJ.landT = setTimeout(vjLanded, 2500); vjSync();
+}
+function vjLanded(){
+  if (!VJ.land) return; VJ.land = 0; clearTimeout(VJ.landT);
+  if (VJ.sala && NET.role === 'guest' && !G){ gtab = 'sala'; if (win === 'room') syncSheet(true); else openSheet('room'); }
+  vjSync();
+}
 
 /* textos parecidos: ignora acentos, maiúsculas, artigos e plural simples */
 function normT(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -6315,13 +6395,7 @@ function renderMode1(){
   document.body.classList.toggle('inmode', show);
   // a lousa por trás da tela do modo não é desenhada (só depois que a tela terminou de entrar)
   clearTimeout(coverT); if (!show) document.body.classList.remove('covered'); else if (!document.body.classList.contains('covered')) coverT = setTimeout(() => { if (modeOpen()) document.body.classList.add('covered'); }, 450);
-  pill.hidden = !G || show || presenting || !!win || (NET.role && NET.myReady) || rsDrawing() || ssPlayOn();
-  document.body.classList.toggle('haspill', !pill.hidden);
-  if (G && !show && !presenting){
-    pill.innerHTML = G.mode === 'fluxo' && G.phase === 'write'
-      ? (NET.phase === 'revealed' && NET.role === 'host' ? `${svg(FISH, 1.8)}<span>Recolhendo respostas…</span>` : `${svg(FISH, 1.8)}<span>${fluxoStep()}</span><b>placar</b>`)
-      : `<span>${MODE_NM[G.mode] || 'Jogo'}</span><b>voltar</b>`;
-  }
+  updateReactBar();
   if (!show){ if (FLX.on && !FLX.on.tv) flxEnd(true); pgPaint(); return; }
   // a posição da tela do modo só é medida quando ela aparece (medir a cada atualização forçava o navegador a recalcular tudo, no meio das animações)
   if (modeEl.dataset.placed !== '1'){ modeEl.dataset.placed = '1'; modeEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px'; vvLast = ''; fitVV(); }
@@ -10057,12 +10131,12 @@ function guestIn(code, host, name){
   NET.host = host;
   NET.role = 'guest'; NET.hostName = nmFix(name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
   hostSend({k:'hello', p: meCard()});
-  const wasResume = !!NV.resume; NV.resume = null;
+  const wasResume = !!NV.resume; VJ.g = wasResume ? NV.resume.g : ''; VJG.k = ''; NV.resume = null;
   nvClose(); toast(wasResume ? `De volta à sala de ${NET.hostName}` : `Conectado à sala de ${NET.hostName}`); sfx('show'); roomAwake(true); armBack();
   saveSess({role:'guest', code}); NET.offOk = false; clockSync();
   oqLoad(); setTimeout(() => oqFlush(), 500);
   if (TV.on){ TV.note = ''; tvSoon(); }
-  else if (!wasResume){ gtab = 'sala'; if (win === 'room') syncSheet(true); else openSheet('room'); }
+  else vjLand(!wasResume);
   renderScoreTag();
 }
 /* ponte de reserva: pergunta pela sala no canal do código (o mesmo que o telão usa) e conversa com o anfitrião pela ponte */
@@ -10179,7 +10253,7 @@ async function joinRoomOnline(raw){
       // no iPhone as conexões da página podem ficar mortas depois de ir para o fundo: recarrega e tenta de novo do zero
       saveSess({role:'guest', code: NV.resume.code, retry: NV.resume.base}); setTimeout(() => { if (!NET.role) location.reload(); }, 800);
     }
-    else if (NV.resume){ const rc = NV.resume.code; NV.resume = null; toast('Não deu para voltar à sala', 'Tentar de novo', () => { saveSess({role:'guest', code: rc, retry: Date.now()}); location.reload(); }); }
+    else if (NV.resume){ const rc = NV.resume.code; NV.resume = null; vjSync(); toast('Não deu para voltar à sala', 'Tentar de novo', () => { saveSess({role:'guest', code: rc, retry: Date.now()}); location.reload(); }); }
     try{ room.leave(); }catch(_){} if (NET.room === room) NET.room = null;
   }, NV.resume ? 24000 : 28000);
   // ponte de reserva (v144): alguns aparelhos não fecham a ligação direta com o anfitrião (acham só outro convidado,
@@ -10300,7 +10374,7 @@ async function guestJoin(code){
     dcBind(dc, guestMsg, () => guestLost());
     hostSend({k:'hello', p: meCard()}); NET.offOk = false; clockSync();
     nvClose(); toast(`Conectado à sala de ${NET.hostName}`); sfx('show');
-    gtab = 'sala'; if (win === 'room') syncSheet(true); else openSheet('room');
+    VJ.g = ''; VJG.k = ''; vjLand(true);
   };
   pc.addEventListener('connectionstatechange', () => { if (['failed','closed'].includes(pc.connectionState)) guestLost(); });
   return ans;
@@ -10367,7 +10441,7 @@ function winCheck(){
 }
 addEventListener('storage', e => { if (e.key === 'lousa.win') winCheck(); });
 document.addEventListener('visibilitychange', winCheck);
-function saveSess(o){ if (!winCheck()) return; try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
+function saveSess(o){ if (!winCheck()) return; if (o.role === 'guest') o.g = G ? G.mode : NV.resume && NV.resume.g || ''; try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
 function clearSess(){ try{ localStorage.removeItem(SESS); localStorage.removeItem('lousa.rsd'); }catch(_){} oqClear(); }
 let hostSaveT = 0;
 function saveHostSess(){
@@ -10459,6 +10533,7 @@ function guestMsg0(m){
     NET.roster = m.list; NET.secret = m.room.secret;
     if (wasSecret && !NET.secret) myContentChanged(); NET.phase = m.room.phase; NET.hostName = m.room.name; if (G) setTimeout(renderMode, 0); NET.rules = {tEnd: m.room.tEnd, lockW: m.room.lockW, rev: m.room.rev, tick: m.room.tick, tickFrom: m.room.tickFrom, tSnd: m.room.tSnd, tEndSnd: m.room.tEndSnd, undoReady: m.room.undoReady, tPill: m.room.tPill, tFuse: m.room.tFuse, tEdge: m.room.tEdge, tRim: m.room.tRim, tBig: m.room.tBig, tp: m.room.tp, rvl: m.room.rvl, rvlFx: m.room.rvlFx, lobby: m.room.lobby};
     const mine = m.list.find(r => r.id === myId()); if (mine) NET.myReady = !!mine.ready;
+    if (VJ.land){ clearTimeout(VJ.landT); VJ.landT = setTimeout(vjLanded, 350); }
     syncRoom();
     renderScoreTag();
     return;
@@ -10474,7 +10549,7 @@ function guestMsg0(m){
   if (m.k === 'rsd'){ RSD[m.key] = m.d; if (G && G.mode === 'rabisco') renderMode(); return; }
   if (m.k === 'rsback'){ if (G && G.mode === 'rabisco' && Object.keys(RSD).length) act({t:'rsPut', all: RSD}); return; }
   if (m.k === 'rsdall'){ Object.assign(RSD, m.all || {}); if (G && G.mode === 'rabisco') renderMode(); return; }
-  if (m.k === 'gs'){ G = m.g; renderMode(); renderScoreTag(); if (win === 'room') syncSheet(); return; }
+  if (m.k === 'gs'){ G = m.g; if (G && VJ.land) vjLanded(); renderMode(); vjGame(); renderScoreTag(); if (win === 'room') syncSheet(); return; }
   if (m.k === 'fishmsg'){ setTimeout(() => fishToast(m.f), 300); return; }
   if (m.k === 'timer'){ const ms = m.at && NET.offOk ? m.at - NET.off - Date.now() : m.ms; const wasP = TM.paused; startTimer(Math.max(0, ms), true, m.dur); if (wasP) toast('Valendo de novo!'); return; }
   if (m.k === 'pong'){ clockSample(m); return; }
@@ -10645,7 +10720,7 @@ function sendReact(e){
 const rbar = $('#rbar');
 rbar.innerHTML = REACTS.map(e => `<button data-rx="${e}" aria-label="Reação">${e}</button>`).join('') + `<button class="rlob" data-lob="1" aria-label="Saguão">${svg('<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14 6.5l3 3"/>', 2)}</button>`;
 rbar.addEventListener('click', e => { if (e.target.closest('[data-lob]')){ LOB.open ? closeLobby() : openLobby(); return; } const b = e.target.closest('[data-rx]'); if (b) sendReact(b.dataset.rx); });
-function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); rbar.hidden = !(NET.role && NET.myReady && !presenting && !win && !modeOpen()); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } if (!rbar.hidden) pill.hidden = true; else if (G && !modeOpen() && !presenting && !win && pill.innerHTML && !rsDrawing()) pill.hidden = false; }
+function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); rbar.hidden = !(NET.role && NET.myReady && !presenting && !win && !modeOpen() && !vjBack()); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } vjSync(); }
 
 
 /* ---------- saguão: enquanto esperam, quem já terminou desenha junto numa tela só (a tinta some sozinha) ---------- */
@@ -16869,14 +16944,16 @@ applyTheme(); applyLay();
 if (S.g.balS === 'bolhas') S.g.balS = 'live';
 armBack();
 // voltou depois de fechar sem querer: retoma a sala (só no modo com internet)
+function resumeStop(){ NV.resume = null; VJ.land = 0; joinStop(); joinSeq++; clearSess(); if (NET.room && !NET.role){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); } vjSync(); }
 function sessBack(){
   let ss = null; try{ ss = JSON.parse(localStorage.getItem(SESS) || 'null'); }catch(_){}
   // só o necessário: a sessão guarda a chave da ponte, nomes e a partida, e o registro é feito para ser copiado
   nlog('boot', ss ? `${ss.role} ${ss.code} há ${Math.round((Date.now() - ss.t) / 1000)} s` : 'sem sessão', !!NET.role, NV.mode, onlineOK());
   if (!ss || TV.on || NET.role || NV.mode === 'joinOn' || TV.auto || Date.now() - ss.t > 3 * 3600e3 || !onlineOK() || !ss.code) return;
   if (ss.role === 'host'){ createRoomOnline(ss); return; }
-  const base = ss.retry || Date.now(); NV.resume = {code: ss.code, base, until: base + 600000};
-  toast(`Voltando para a sala ${ss.code}…`, 'Cancelar', () => { NV.resume = null; joinStop(); joinSeq++; clearSess(); if (NET.room && !NET.role){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); } });
+  const base = ss.retry || Date.now(); NV.resume = {code: ss.code, base, until: base + 600000, g: ss.g};
+  // caiu no meio de uma partida: o cartão do jogo fica na tela até a sala responder. Sem partida, basta o aviso
+  vjSync(); if (VJ.st !== 'wait') toast(`Voltando para a sala ${ss.code}…`, 'Cancelar', resumeStop);
   joinRoomOnline(ss.code);
 }
 setTimeout(() => {

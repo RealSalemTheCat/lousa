@@ -1479,8 +1479,24 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .flx-pf{display:flex;align-items:center;gap:2px;color:var(--b);font-size:12.5px}.flx-pf.z{color:var(--tx3)}.flx-pf.ov{box-shadow:0 0 0 1.5px currentColor;border-radius:99px;padding:0 4px}
 .flx-pi{width:17px;height:17px}
 .modes{display:flex;flex-direction:column;gap:8px}
-.mpill{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;background:var(--glass-hi);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);color:var(--tx);font-size:13px;font-weight:700;box-shadow:var(--sh2);white-space:nowrap;max-width:92vw;animation:rbarin .4s cubic-bezier(.3,1.5,.5,1)}
-.mpill svg{width:18px;height:18px;color:var(--b)}.mpill b{color:var(--acc-tx)}
+/* centrada por margem, não por transform: o .press:active troca o transform, e a etiqueta fugia do dedo no meio do toque */
+.mpill{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(84px + env(safe-area-inset-bottom));z-index:58;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;background:var(--glass-hi);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);color:var(--tx);font-size:13px;font-weight:700;box-shadow:var(--sh2);white-space:nowrap;max-width:92vw;animation:vjin .4s cubic-bezier(.3,1.5,.5,1)}
+.mpill > svg{width:18px;height:18px;color:var(--b)}.mpill > b{color:var(--acc-tx)}
+/* volta ao jogo: cartão com a cor e a arte da capa do jogo; .vj-sm é o tamanho de quem está usando a lousa */
+.vj{box-sizing:border-box;bottom:calc(90px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 48px));max-width:none;height:76px;padding:0 14px 0 10px;gap:10px;border:0;border-radius:22px;color:var(--gci);background:radial-gradient(130% 160% at 82% 0%,var(--gc1),var(--gc2) 92%);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 3px var(--panel),0 14px 30px -8px rgba(0,0,0,.55);overflow:hidden;text-align:left;transition:bottom .32s cubic-bezier(.3,1.1,.4,1);animation:vjin .52s cubic-bezier(.3,1.4,.5,1)}
+@keyframes vjin{from{transform:translateY(46px) scale(.9);opacity:0}}
+.vj-art{flex:0 0 92px;height:56px}.vj-art > .gc-a{--gck:.6}.vj-art > .gc-a-impostor{--gck:.48}.vj-art > .gc-a-con,.vj-art > .gc-a-stop{--gck:.4}
+.vj-tx{flex:1;min-width:0;display:block;transition:opacity .2s}
+.vj-n{display:block;font:800 18px/1.1 'Bricolage Grotesque',var(--uif);white-space:nowrap}
+.vj-s{display:block;margin-top:3px;font:600 12.5px/1.2 var(--uif);white-space:normal}
+.vj-go{flex:none;display:grid;place-items:center;height:44px;padding:0 14px;border-radius:14px;font:800 14px var(--uif);color:#141414;background:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.vj-w .vj-go{color:var(--gci);background:none;box-shadow:inset 0 0 0 1.5px var(--gci)}
+.vj-sm{width:max-content;height:46px;padding:0 6px 0 16px;gap:12px;border-radius:16px}
+.vj-sm .vj-art,.vj-sm .vj-s{display:none}
+.vj-sm .vj-n{font-size:15px}
+.vj-sm .vj-go{height:34px;padding:0 12px;border-radius:11px;font-size:13px}
+@media (max-width:379px){ .vj:not(.vj-sm){width:calc(100vw - 36px);padding:0 10px 0 8px;gap:8px} .vj-art{flex-basis:56px} .vj-art > .gc-a{--gck:.37} .vj-art > .gc-a-impostor{--gck:.3} .vj-art > .gc-a-con,.vj-art > .gc-a-stop{--gck:.26} .vj-go{padding:0 11px} .vj-n{font-size:15.5px} }
+body.vjon .toast{bottom:calc(178px + env(safe-area-inset-bottom))}
 body.inmode .dock{visibility:hidden}
 /* quadro coberto pela tela de um jogo: nada do relógio dele fica animando escondido */
 @media (max-width:760px){body.covered .stage{visibility:hidden}body.covered .stage .bgfx::before,body.covered .stage .bgfx::after,body.covered .stage .scan,body.covered .stage .scan::before,body.covered .stage .txt{animation-play-state:paused}}

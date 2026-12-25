@@ -84,6 +84,7 @@ N=16 CEL=360x640 TV=800x1280 run final.js final
 run resumo.js
 CEL=1280x800 PANES=center run resumo.js
 run ajustes.js
+run entrada.js
 run rodada.js
 run descricoes.js
 CEL=320x568 SCH=light run descricoes.js

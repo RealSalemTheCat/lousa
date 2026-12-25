@@ -488,3 +488,15 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 2. Joga também com um celular só (lista de nomes) e apontando com o dedo, sem voto no celular.
 3. Só testado em simulação: falta a sala de verdade, o Chromecast e o som na TV.
 4. Ideias do dono (24/12/2026), para uma versão seguinte: mais perguntas, tema só para adultos, tema de polêmicas e um jeito de apimentar no meio da partida.
+
+## 20. Quem entra na sala ou se perde na lousa chega ao jogo (feito; falta o dono conferir no celular)
+
+Pedido do dono (dez/2026): ele puxava um jogo e as pessoas seguiam com a janela da Sala aberta, sem ver que já havia partida; e o aviso
+"voltar" na lousa era discreto demais para quem saiu sem querer ou voltou de uma queda.
+
+1. **Feito.** A janela da Sala (e o que mais estiver por cima) sai sozinha, animada, quando o anfitrião puxa um jogo e quando a partida começa.
+2. **Feito.** Quem entra com partida rolando vai direto para ela, sem passar pela janela da Sala.
+3. **Feito.** Na lousa, um cartão com a cor e a arte do jogo no lugar da etiqueta. Encolhe para quem está escrevendo ou desenhando.
+   Quem tinha dado Pronto na lousa ficava sem nenhum aviso: agora também vê.
+4. **Feito.** Ao voltar de uma queda no meio da partida, o mesmo cartão diz que está voltando para a sala, até o jogo reabrir.
+   Teste: `node tests/entrada.js`. Falta: conferir com a turma, inclusive entrando pelo QR.
