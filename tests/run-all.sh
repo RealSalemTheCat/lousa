@@ -106,6 +106,8 @@ CEL=320x568 SCH=light run predefinicoes.js
 run nomes.js
 run tv-leve.js
 run tv-som.js
+run tv-som-so.js
+for j in stop fluxo con rabisco senha impostor cara; do LIM=1500 run tv-som-so.js $j; done
 run tv-stop-hora.js
 LIM=600 run tv-impostor-som.js
 run tv-listas.js
