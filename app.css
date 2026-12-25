@@ -3769,7 +3769,7 @@ button.ss-lri{text-align:left;cursor:pointer;touch-action:manipulation}
 .ss-tvm .ss-lrg{grid-template-columns:1fr;gap:8px}
 .ss-tvm .ss-lri{height:50px;font-size:21px;grid-template-columns:30px minmax(0,1fr);gap:12px;border-radius:14px}
 .ss-tvm .ss-lri .w.lg{font-size:19px}.ss-tvm .ss-lri .n{width:30px;height:30px;font-size:14px}.ss-tvm .ss-lri .n svg{width:17px;height:17px}
-.ss-tvp .ss-stage.cnt ~ .ss-wl,.ss-tvp.cnt .ss-wl{filter:blur(4px) brightness(.6)}
+.ss-tvp:not(.f3) .ss-stage.cnt ~ .ss-wl,.ss-tvp.cnt:not(.f3) .ss-wl{filter:blur(4px) brightness(.6)}
 /* saco, antessala, fim da vez, placar */
 .ss-tvbagr{display:flex;align-items:center;gap:104px}
 .ss-tvbag{width:260px;height:295px}
