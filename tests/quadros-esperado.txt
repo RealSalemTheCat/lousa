@@ -102,6 +102,12 @@ v205 cel:base-folha-modos*   sétima capa na estante: É a Sua Cara
 v205 cel:base-sala-modos*    sétima capa na estante: É a Sua Cara
 v205 tv:base-*               sétima capa na tela do código e na sala de espera
 v205 tv:impostor-im*          TV em pé: as duas fileiras da plateia seguem a mesma regra de nomes (1 px)
-v205 cel:cara-regras*        botão "Mostrar como joga" no rodapé da preparação
-v205 cel:impostor-regras*    botão "Mostrar como joga" no rodapé da preparação
-v205 cel:senha-regras*       botão "Mostrar como joga" no rodapé da preparação
+v206 cel:base-sala-modos*    com um Telão na sala aparece "Vitrine no Telão" ao lado de "Escolha um jogo"
+v207 impostor-regras*         linha “Como dar a dica” na preparação
+v207 cel:impostor-im*         cenas novas do laboratório: dica escrita, todos escrevem, leitura e histórico
+v207 tv:impostor-im*          as mesmas cenas; na TV em pé, as duas fileiras decidem juntas se mostram nomes
+v207 tv:impostor-espera*      a regra “Como dar a dica” entre as regras da partida
+v207 tv:cara-ca*              TV em pé: as duas fileiras com o mesmo espaço entre as pessoas
+v208 cel:cara-regras*        botão "Mostrar como joga" no rodapé da preparação
+v209 cel:impostor-regras*    botão "Mostrar como joga" no rodapé da preparação
+v209 cel:senha-regras*       botão "Mostrar como joga" no rodapé da preparação

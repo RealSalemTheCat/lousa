@@ -75,6 +75,7 @@ LIM=600 run iphone.js
 run picker.js
 run vitrine.js
 for j in stop fluxo con rabisco senha impostor cara; do run lab.js $j; done
+run tv-vitrine.js
 N=16 CEL=360x640 run lab.js stop
 TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
 LIM=600 run final.js
