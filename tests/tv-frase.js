@@ -36,7 +36,7 @@ const { URL, OUT } = require('./lib');
     ok((await frases()).length === 1, '"entrou na sala" continua quando o jogo abre', 'SUMIU');
     await ev(H, `endMode()`); await fase('free'); await T.waitForTimeout(5200);
     // no Segue o Fluxo a frase vive na escrita, resiste a redesenho e sai com a fase
-    await ev(H, `startMode('fluxo')`); await fase('fluxosetup'); await ev(H, `act({t:'start'})`); await fase('fluxowrite');
+    await ev(H, `startMode('fluxo')`); await fase('fluxosetup'); await ev(H, `act({t:'start'})`); await fase('fluxowrite'); await T.waitForTimeout(3000);   // a passagem da preparação para a partida cobre a TV no começo
     await diz(1, 'drawing'); await ev(H, `gPush()`); await T.waitForTimeout(1500);
     ok((await frases()).length === 1, 'na mesma fase a frase continua depois de redesenhar', 'SUMIU');
     await diz(2, 'typing'); await ev(H, `(G.left = 0, G.phase = 'end', G.v0 = Date.now(), gPush(), 1)`); await fase('fluxoend');
