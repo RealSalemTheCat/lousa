@@ -109,5 +109,5 @@ v207 tv:impostor-im*          as mesmas cenas; na TV em pé, as duas fileiras de
 v207 tv:impostor-espera*      a regra “Como dar a dica” entre as regras da partida
 v207 tv:cara-ca*              TV em pé: as duas fileiras com o mesmo espaço entre as pessoas
 v208 cel:cara-regras*        botão "Mostrar como joga" no rodapé da preparação
-v209 cel:impostor-regras*    botão "Mostrar como joga" no rodapé da preparação
-v209 cel:senha-regras*       botão "Mostrar como joga" no rodapé da preparação
+v208 cel:impostor-regras*    botão "Mostrar como joga" no rodapé da preparação
+v208 cel:senha-regras*       botão "Mostrar como joga" no rodapé da preparação
