@@ -84,7 +84,7 @@ CEL=320x568 SCH=light NIVEL=0 run final.js
 N=16 CEL=360x640 TV=800x1280 LIM=600 run final.js final
 run como-joga.js normal,saco,cego,prenda
 CEL=320x568 SCH=light TV=800x1280 run como-joga.js um,aponta,saco
-JOGO=impostor run como-joga.js normal,nota,fixa
+JOGO=impostor run como-joga.js normal,nota,fixa,prenda,pego
 JOGO=impostor CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,escrita
 JOGO=senha run como-joga.js normal,tv,rajada
 JOGO=senha CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,solo,tv,inclina
@@ -110,7 +110,7 @@ W=1920 HT=1080 run tv-listas.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
-for j in stop fluxo con rabisco impostor cara; do run camadas.js $j; done
+for j in stop fluxo con rabisco impostor cara; do LIM=900 run camadas.js $j; done
 CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
