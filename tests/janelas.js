@@ -64,6 +64,7 @@ const CASOS = {
   guardadas: [setup('senha'), `ssSackOpen()`, `!!$('#ssSk')`, { x: tap('#ssSk .ss-lkx'), fundo: at(200, 4), voltar: back }, `!$('#ssSk')`],
   dica: [`(startMode('impostor'), G.cfg.cl = 'write', act({t:'start'}))`, `(G.phase = 'write', G.step = 1, G.order = G.order.length ? G.order : gPlayers().map(p => p.id), imClueBox())`, `!!$('#cfm')`, { ...CX('#cfm'), vez: ev(`(G.step++, IMS && IMS.live())`) }, NC],
   resposta: [setup('impostor'), `imAskBox()`, `!!$('#cfm')`, CX('#cfm'), NC],
+  prendas: [`(startMode('cara'), Object.assign(G.cfg, {prn:true}), gPush())`, `openSheet('pr')`, "win === 'pr'", FOLHA(scr, { pronto: tap('[data-pr="ok"]'), comeca: ev(`act({t:'start'})`), desliga: ev(`act({t:'cfg', k:'prn', v:false})`) }), SH],
   'como joga': [setup('cara'), `act({t:'cj', i:0})`, `!!CJ.el`, { x: ev(`act({t:'cj', i:-1})`), voltar: back }, `!CJ.el && !document.querySelector('.cj')`],
   jogo: ['', `startMode('con')`, `!modeEl.hidden`, { voltar: back, botao: ev('(modeMin = true, renderMode())'), encerrar: ev('endMode()'), tema: ev(`openSheet('theme')`), escrita: ev(`(startMode('fluxo'), act({t:'start'}))`) }, `modeEl.hidden`],
 };

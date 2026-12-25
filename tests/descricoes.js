@@ -13,13 +13,13 @@ const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra ofici
   const b = await launch(), F = new Set(), H = await phone(b, { scheme: process.env.SCH || 'dark' }); await room(H, 5);
   const vis = () => H.evaluate(() => [...document.querySelectorAll('.mode .od-t')].filter(e => e.getClientRects().length).length);
   const abre = async (m, k) => { await H.ev(`(startMode('${m}'),botThink=()=>{},${m === 'stop' ? "MV.tab='rules'" : '0'},renderMode(),1)`); await wait(700); };
-  const olha = async (m, on) => { (await H.evaluate(({ PAR, ruim, on }) => {
-    const box = document.querySelector('.mode .mb'), R = [], re = new RegExp(ruim), W = innerWidth, nm = e => e.firstElementChild.textContent.trim();
-    const t = document.querySelector('.mode').innerText.match(re); if (t) R.push('TERMO ' + t[0]);
+  const olha = async (m, on, onde = '.mode .mb') => { (await H.evaluate(({ PAR, ruim, on, onde }) => {
+    const box = document.querySelector(onde), R = [], re = new RegExp(ruim), W = innerWidth, nm = e => e.firstElementChild.textContent.trim();
+    const t = (box.closest('.mode') || box).innerText.match(re); if (t) R.push('TERMO ' + t[0]);
     for (const e of box.querySelectorAll('.od-t,.od-b,.mrow')){ const r = e.getBoundingClientRect(); if (r.width && r.right > W + 1) R.push('LARGO ' + e.textContent.trim().slice(0, 40)); }
     if (on) for (const r of box.querySelectorAll('.mrow:not(.fl-out)')){ if (!r.querySelector('.mstep,.seg,.tg,[aria-pressed]') || PAR.includes(nm(r))) continue;
       let n = r.nextElementSibling, ok = false; while (n && !n.matches('.mrow,.mlink')){ if (n.matches('.od-t') && n.textContent.trim()) ok = true; n = n.nextElementSibling; } if (!ok && !/sobra adversário/.test(r.nextElementSibling ? r.nextElementSibling.textContent : '')) R.push('FALTA ' + nm(r)); }
-    return R; }, { PAR, ruim: RUIM.source, on })).forEach(x => F.add(`${x} (${m})`)); };
+    return R; }, { PAR, ruim: RUIM.source, on, onde })).forEach(x => F.add(`${x} (${m})`)); };
   for (const m of JOGOS){
     await abre(m); if (await vis()) F.add('ESCONDIDO ' + m); await olha(m, false);
     if (!await H.evaluate(() => !!document.querySelector('.mode .od-b'))) F.add('BOTAO falta em ' + m);
@@ -35,6 +35,10 @@ const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra ofici
       const id = await H.evaluate(f => { for (const s of [...document.querySelectorAll('.mode .mb .seg')].reverse()) for (const x of s.querySelectorAll('button')){ const id = (s.dataset.seg || '') + '|' + x.textContent; if (!f.includes(id)){ x.click(); return id; } } return ''; }, [...feitos]);
       if (!id) break; feitos.add(id); await wait(40); await olha(m, true); }
     console.log(m, feitos.size, 'escolhas');
+    // janela das prendas: as mesmas regras, com tudo ligado, sorteado e desligado
+    if (await H.ev(`!!PR_G['${m}']`)) for (const c of ["prW:['fim'],prT:['prenda']", "prW:['fim','placar','foto','so'],prT:['prenda','dose'],prGap:1,prEv:1,prHow:'mesa'", "prW:['placar','foto'],prT:['prenda','dose'],prGap:3,prEv:3,prN:3,prDs:true,prHow:'rand',prSw:false", "prW:['so'],prT:['prenda','dose'],prHow:'me'", "prW:['so'],prT:['dose'],prN:1"]){
+      await H.ev(`(Object.assign(G.cfg, {prn:true, ${c}}), gPush(), win === 'pr' || openSheet('pr'), 1)`); await wait(450); if (!await H.evaluate(() => [...document.querySelectorAll('.pr-wb .od-t')].some(e => e.getClientRects().length))) F.add('JUNTO janela das prendas'); await olha(m + ', prendas', true, '.pr-wb'); }
+    await H.ev(`(win === 'pr' && closeSheet('now'), 1)`);
   }
   await abre('con'); await H.click('.mode .od-b'); await wait(500); if (await vis()) F.add('BOTAO não esconde');
   H.errs.push(...F); await done(b, [H]);
