@@ -170,7 +170,7 @@ Aparece uma pergunta ("Quem demora mais para sair de casa?"), cada um vota em se
 
 ## Como joga: a explicação antes da partida (classes `cj-`)
 
-Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma explicação de 4 a 7 passos, com o jogo numa tela pequena e um dedo tocando nos botões. O anfitrião passa, volta, fecha ou começa dali mesmo. Está no É a Sua Cara, no Impostor e no Super Senha.
+Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma explicação de 4 a 8 passos, com o jogo numa tela pequena e um dedo tocando nos botões. O anfitrião passa, volta, fecha ou começa dali mesmo. Está no É a Sua Cara, no Impostor e no Super Senha.
 
 - **Estado**: `G.cj` = `{i, at, s, p, c}` (passo, hora do passo, hora da abertura, quem aparece, cartões de quem não está na sala). A fase continua `setup` e nada da partida muda. Ação: `{t:'cj', i}` (`-1` fecha). `cjSync` abre, troca e fecha, chamado por `renderMode` e `tvRender`.
 - **A tela pequena é o palco de verdade** (`cjStage(CaStage)`), com 320 × 548 px (470 em tela baixa), ampliado por `transform` (`cjFit`). Nunca desenhe a tela à parte: mudou o jogo, a explicação muda junto. A foto roda o próprio `CA_PH.reveal`, que lê a partida por `s.g`; na explicação `s.g` é uma partida de mentira (nunca escreva nela em `G`).
