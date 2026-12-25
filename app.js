@@ -11264,7 +11264,7 @@ function prCry(s, O, b){
 /* a luz desce a classificação: cada um que ela passa escapou, e no fim só sobra quem paga */
 function prDown(s, m){
   const L = s.ids(), v = {}; L.forEach(i => { v[i] = G.totals[i] || 0; }); const ord = L.filter(i => !m.who.includes(i)).sort((a, b) => v[b] - v[a] || L.indexOf(a) - L.indexOf(b)), n = ord.length, had = Object.keys(s.R).length; s.title('Para quem vai sobrar?', 'A luz para em quem se saiu pior');
-  if (!had) s.rank([...ord, ...m.who], v, Math.max(1, ...Object.values(v)), 1); if (s.sm) s.later(500, () => s.roll(1e6, 1)); s.shades(.62);
+  if (!had) s.rank([...ord, ...m.who], v, Math.max(1, ...Object.values(v)), 1); if (s.sm) s.later(had ? 260 : 500, () => s.roll(1e6, 1)); s.shades(.62);
   const a = had ? 200 : 620, z = 1560, st = k => a + (z - a) * Math.pow(k / n, .72); ord.forEach((i, k) => s.run(st(k), () => { if (k) s.shade(ord[k - 1], .62); s.shade(i, 0); s.hop(i, -9, {duration:260}); if (n < 9 || k % 2 === 0) s.snd('conta', Math.max(0, 5 - k)); }));
   s.run(z, () => { s.shade(ord[n - 1], .62); m.who.forEach(i => { s.shade(i, 0); s.puff(i, 1.3, {duration:420}); }); s.snd('baque'); s.title(`Sobrou para ${imNames(m.who)}!`, m.why); });
 }
@@ -11275,7 +11275,7 @@ async function prPay(s, t){
   if (m.src){ if (!s.still && hostNow() - G.at < PR_R) prDown(s, m); else s.title(`Sobrou para ${nm}!`, m.why); await s.til(PR_R, t);
     /* a barra de pontos de quem paga é que vira a placa */
     const r = s.R[W[0]]; if (r && !s.still){ const x = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(r[1].style.transform); if (x) bar = {x: +x[1], y: +x[2] - (s.sc || 0), w: Math.max(12, parseFloat(r[1].style.width) || 0), h: parseFloat(r[1].style.height) || 18}; r[1].style.transition = 'none'; r[1].style.visibility = 'hidden'; }
-    Object.values(s.R).forEach(r => r.forEach(x => { x.style.opacity = 0; setTimeout(() => x.remove(), 320); })); s.R = {}; if (s.sm){ s.roll(0, 1); s.later(720, () => s.room4(0)); } }
+    Object.values(s.R).forEach(r => r.forEach(x => { x.style.opacity = 0; setTimeout(() => x.remove(), 320); })); s.R = {}; if (s.sm){ s.roll(0, 1); s.later(240, () => { s.cp.style.clipPath = ''; }); s.later(720, () => s.room4(0)); } }
   else s.title(`Sobrou para ${nm}!`, m.why);
   const old = s.still, R = s.prR = prSeats(s, m), N = s.prN, B = prBox(s, 'back'), cx = B.x, cy = B.y; box.style.transformOrigin = `${N.x}px ${N.y}px`; s.shades(0); s.look(N.x, N.y);
   /* a pergunta some por trás da foto, que vem para o meio */
@@ -16675,7 +16675,7 @@ class CaStage extends ImStage {
   card(){} hold(){}
   pal(lt, hot){ return hot ? ['255,240,150', '160,255,140', '255,255,255'] : lt ? ['120,214,110', '60,200,150', '240,214,90'] : ['80,240,150', '190,250,90', '60,200,200']; }
   mk(id){ const p = super.mk(id); p.k.innerHTML = '<g class="im-e"></g>'; return p; }
-  clean(){ const R = this.R; if (G.phase === 'pay' && G.pr && G.pr.src && !this.still) this.R = {}; super.clean(); if (G.phase === 'pay' && G.pr && G.pr.src && !this.still) this.R = R; im$$('.pr-sp,.pr-tm,.pr-ch', this.e).forEach(x => x.remove()); if (this.bc0) this.bc = this.bc0; this.A = {...this.A0}; this.pick = null; this.pk = new Set(); this.laid = ''; if (this.fx && G.phase !== 'vote') this.fx.stop(); this.pvOff(); this.heat(/^(pim|pay)$/.test(G.phase) || G.phase === 'vote' && !G.ri && G.q.pm ? this.hot : 0); this.e.classList.remove('ca-cnt'); im$$('.ca-fl', this.e).forEach(x => x.remove()); }
+  clean(){ const R = this.R, sm = this.sm, kp = G.phase === 'pay' && G.pr && G.pr.src && !this.still; if (kp){ this.R = {}; this.sm = 0; } super.clean(); if (kp){ this.R = R; this.sm = sm; } im$$('.pr-sp,.pr-tm,.pr-ch', this.e).forEach(x => x.remove()); if (this.bc0) this.bc = this.bc0; this.A = {...this.A0}; this.pick = null; this.pk = new Set(); this.laid = ''; if (this.fx && G.phase !== 'vote') this.fx.stop(); this.pvOff(); this.heat(/^(pim|pay)$/.test(G.phase) || G.phase === 'vote' && !G.ri && G.q.pm ? this.hot : 0); this.e.classList.remove('ca-cnt'); im$$('.ca-fl', this.e).forEach(x => x.remove()); }
   later(ms, f){ const t = this.tk, id = setTimeout(() => { this.tm.delete(id); if (t === this.tk && !this.dead) f(); }, Math.max(0, ms)); this.tm.add(id); }
   /* ---- a carta da pergunta: um elemento só, da entrada à foto. mid = sozinha em cena; vote e top = no alto ---- */
   box(m){
