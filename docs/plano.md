@@ -514,7 +514,7 @@ Pedido do dono (dez/2026): ele puxava um jogo e as pessoas seguiam com a janela 
 4. **Feito.** Ao voltar de uma queda no meio da partida, o mesmo cartão diz que está voltando para a sala, até o jogo reabrir.
    Teste: `node tests/entrada.js`. Falta: conferir com a turma, inclusive entrando pelo QR.
 
-## 22. Janelas e mudanças de tela sem animação (feito; espera o ok do dono para publicar)
+## 22. Janelas e mudanças de tela sem animação (publicado na v213; falta o dono conferir no celular)
 
 Pedido do dono (dez/2026): as janelas entravam animadas e sumiam de repente ao fechar, e outros problemas parecidos.
 
