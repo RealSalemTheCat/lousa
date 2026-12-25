@@ -17967,7 +17967,7 @@ const CJ_M = {
         rm === 'each' ? S1('show', 'Mostre a sua resposta', 'Cada um mostra quando quiser. O anfitrião mostra por último.') : S1('show', 'Todos mostram juntos', {count:'Vem a contagem: vire o celular para a mesa.', now:'As respostas aparecem na hora: vire o celular para a mesa.', host:'Vire o celular para a mesa. O anfitrião revela todas.'}[rvlNow()]),
         S1('flow', 'A maioria é o fluxo', `Quem está nele não pega peixe. Quem fugiu leva 1${c.uniq2 ? ', ou 2 se a resposta foi só sua' : ''}.`),
         S1('tie', 'E se empatar?', c.tie === 'all' ? 'Sem uma resposta mais comum, todos levam 1 peixe.' : 'Sem uma resposta mais comum, ninguém leva peixe.'),
-        S1('score', 'Vence quem tiver menos', `São ${flCjPool()} peixes no cardume. Quando acabam, ganha quem pegou menos.`)];
+        S1('score', 'Vence quem tiver menos', `Acaba quando saem os ${flCjPool()} peixes do cardume.`)];
     }},
   senha: {out: {start: () => ssSnd('shuf'), shut: () => { ssSnd('sw'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: ssCjOut},
     stage: SsCj, act: 'ssStart', cast(){ const n = (G.cfg.room === 'on' ? gPlayers().length : 0) + ssNames().filter(x => x.on).length; return [...cjCast(n, G.cfg.fmt === 'teams' && G.cfg.tsize > 2 ? 6 : 4), {n}]; },
