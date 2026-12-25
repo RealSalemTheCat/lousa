@@ -6,15 +6,17 @@
 const { launch, phone, wait } = require('./lib');
 const N = +process.argv[2] || 120, S0 = +process.env.SEMENTE || 1;
 const JOGA = `(async sem => { let s = sem * 7919; const R = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, um = a => a[Math.floor(R() * a.length)], F = [], fez = [];
-  const E = {where:['head','tv'], room:['on','off'], dev:['host','player','pick'], who:['self','opp'], opp:['rot','rand'], fmt:['teams','rr','solo'], tsize:[2,3,4], tmake:['s','m'], tguess:['r','s'], rrrole:[1,2], rrpts:['b','g'], sgive:['all','nx','rd'], endm:['turns','goal','both'], skipMode:['free','lim','cost'], skipTo:['deck','out'],
+  const E = {tfT:[2,3], tfW:['all','app'], tfSk:[true,false], tfD:['each','one'], tfM:['giver','host'], tfS:[true,false], where:['head','tv'], room:['on','off'], dev:['host','player','pick'], who:['self','opp'], opp:['rot','rand'], fmt:['teams','rr','solo'], tsize:[2,3,4], tmake:['s','m'], tguess:['r','s'], rrrole:[1,2], rrpts:['b','g'], sgive:['all','nx','rd'], endm:['turns','goal','both'], skipMode:['free','lim','cost'], skipTo:['deck','out'],
     bagEmpty:['fill','end'], bagDup:['join','keep'], judge:['vote','host','no'], encWho:['last','once'], encWhere:['first','mix'], encSkip:['no','yes'], rounds:[true,false], rSame:[true,false], enc:[true,false], tBonus:[true,false], norep:[true,false], src:[['app'],['bag'],['app','bag'],['app','dic'],['app','dic','bag']], turns:[1,2,3], goal:[5,10,20], bagN:[1,2,5], bagOld:[0,5], lrN:[4,8,15], skips:[1,3], time:[20,60]};
   S.g.modes = {}; if (G) endMode(); startMode('senha'); await ssBank(); G.cfg = Object.assign({}, SS_DEF, {src: SS_DEF.src.slice()}); const poe = (k, v) => { fez.push(k + '=' + v); act(k === 'preset' ? {t:'ssCfg', preset: v} : {t:'ssCfg', k, v}); };
-  for (let i = 0; i < 2; i++){ if (R() < .4) poe('mode', um(['nt', 'lr'])); if (R() < .5) poe('preset', um(ssPresets(G.cfg.mode))[0]); for (let j = Math.floor(R() * 9); j--;){ const k = um(Object.keys(E)); poe(k, um(E[k])); } }
+  for (let i = 0; i < 2; i++){ if (R() < .4) poe('mode', um(['nt', 'lr', 'tf'])); if (R() < .5) poe('preset', um(ssPresets(G.cfg.mode))[0]); for (let j = Math.floor(R() * 9); j--;){ const k = um(Object.keys(E)); poe(k, um(E[k])); } }
   if (G.cfg.room === 'off') ssNames().splice(0, 99, ...['Ana', 'Beto', 'Caio', 'Duda', 'Edu'].map((name, i) => ({id:'n' + i, name, icon:'', accent:'#f80', on:true}))); else ssNames().length = 0;
   const c = G.cfg; act({t:'ssStart'}); let vezes = 0, passos = 0, visto = '', regras = new Set(), conta = {}, enc = 0, pulou = false; if (G.phase === 'setup') return {F: [], fez, nada: 1};
   const lim = () => (c.endm === 'turns' ? 60 : 45) * Math.max(4, G.sched.length);
   while (G.phase !== 'end' && passos++ < 4000 && vezes < lim()){
     const f = G.phase; if (f === 'setup'){ F.push('ACABA voltou aos ajustes'); break; }
+    if (f === 'fase'){ act({t:'ssFaseGo'}); continue; }
+    if (f === 'bag' && c.mode === 'tf'){ const q = G.pl.map(id => ssQt(id)); if (q.reduce((a, x) => a + x, 0) !== c.rCards || Math.max(...q) - Math.min(...q) > 1) F.push('COTA ' + q); G.pl.forEach(id => { while ((G.bag[id] || []).length < ssQt(id) && R() < .97) gameAct(id, R() < .8 ? {t:'ssSgPick', n: um(G.sg[id]).n} : {t:'ssBagAdd', w:'bicho ' + Math.floor(R() * 1e4)}); }); act({t:'ssBagClose'}); act({t:'ssBagGo'}); if (G.phase === 'bag') ssAfterBag(); if (SSD.deck.length !== c.rCards) F.push('COTA o saco ficou com ' + SSD.deck.length + ' de ' + c.rCards); continue; }
     if (f === 'bag'){ G.pl.forEach((id, i) => { for (let j = 0; j < c.bagN; j++) gameAct(id, {t:'ssBagAdd', w: ['banana', 'cadeira', 'foguete', 'girafa', 'panela', 'sorvete', 'violão'][(i + j) % 7] + (R() < .3 ? '' : ' ' + ['azul', 'velho', 'torto', 'maluco', 'gigante'][i % 5] + 'abcde'[j])}); }); act({t:'ssBagClose'}); act({t:'ssBagGo'}); continue; }
     if (f === 'teams'){ act({t:'ssDraw', mode:'all'}); act({t:'ssDrawSkip'}); act({t:'ssTeamsOk'}); continue; }
     if (f === 'prep'){ const tn = G.tn; vezes++; if (!tn.q.length){ F.push('VAZIA na vez ' + vezes); if (F.length > 3) break; }
@@ -27,7 +29,7 @@ const JOGA = `(async sem => { let s = sem * 7919; const R = () => { s = (s + 0x6
     if (f === 'enc'){ enc++; if (c.mode === 'lr') F.push('ENCOMENDA na Rajada não aparece para ninguém'); act({t:'ssEncAdd', w:'elefante cor de rosa'}); act(R() < .8 ? {t:'ssEncSend'} : {t:'ssEncSkip'}); continue; }
     F.push('ERRO fase ' + f); break; }
   if (G.phase !== 'end') F.push('ACABA não terminou: ' + vezes + ' vezes, fase ' + G.phase);
-  if (c.rounds && c.mode === 'nt' && c.endm === 'turns' && (c.rSame || c.fmt !== 'teams' && c.turns > 0) && G.phase === 'end' && c.rSame && [0, 1, 2].some(x => !regras.has(x))) F.push('REGRA só ' + [...regras]);
+  if (c.rounds && c.mode !== 'lr' && c.endm === 'turns' && (c.rSame || c.fmt !== 'teams' && c.turns > 0) && G.phase === 'end' && c.rSame && [0, 1, 2].some(x => !regras.has(x))) F.push('REGRA só ' + [...regras]);
   if (c.endm === 'turns' && !(c.rounds && c.rSame) && !pulou && c.fmt === 'solo' && G.phase === 'end' && !(c.src.join() === 'bag' && c.bagEmpty === 'end') && new Set(Object.values(conta)).size > 1) F.push('VEZES ' + JSON.stringify(conta));
   renderMode(); return {F: [...new Set(F.map(x => x))].slice(0, 5), fez, vezes, nt: c.mode}; })`;
 (async () => {
