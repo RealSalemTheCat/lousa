@@ -16092,9 +16092,12 @@ function caQErr(w, mine){
    repetem a categoria anterior, e as que já saíram só voltam quando faltam novas, das mais antigas para as mais novas */
 function caDraw(f){
   const c = G.cfg, B = SSD.gid === G.gid && c.src.includes('bag') ? SSD.bag : [], left = Math.max(1, c.rounds - G.round + 1), only = !c.src.includes('app');
+  const now = CAD && CAD.gid === G.gid && CAD.out || [], nw = L => L.filter(x => !now.includes(normT(x.t)));
+  for (let i = B.length - 1; i >= 0; i--) if (now.includes(normT(B[i].w))) B.splice(i, 1);   // a mesa escreveu uma que já saiu
   if (!f && B.length && (only || Math.random() < B.length / left)){ const x = B.shift(); ssSackSeen([{s:'bag', r:'o', w: x.w}]); ssSaveDeck(); return {t: x.w, h:'', k:''}; }
-  let L = f ? caHot(f.k) : caPool(c); if (!L.length) L = caPool(c); if (!L.length) L = CAB && CAB.length ? CAB.filter(x => x.n === 1) : CA_FB.map(x => { const [t, h] = x.split('|'); return {t, h, k:'dia'}; });
-  const now = CAD && CAD.gid === G.gid && CAD.out || [], F = L.filter(x => !now.includes(normT(x.t))); if (F.length) L = F;
+  let L = f ? caHot(f.k) : caPool(c); if (!L.length) L = caPool(c);
+  /* nunca a mesma pergunta duas vezes na partida: acabou a escolha da mesa, saem outros temas no mesmo nível e, depois, as leves */
+  L = [() => L, () => caPool({...c, cats:[]}), () => caPool({cats:[], lv:[1]})].reduce((a, g) => a.length ? a : nw(g()), []); if (!L.length) L = caPool({cats:[], lv:[1]}); if (!L.length) L = CA_FB.map(x => { const [t, h] = x.split('|'); return {t, h, k:'dia'}; });
   const U = new Map((c.norep ? S.g.caUsed || [] : []).map((x, i) => [x, i])), N = L.filter(x => !U.has(normT(x.t)));
   if (N.length) L = N; else if (U.size) L = L.sort((a, b) => U.get(normT(a.t)) - U.get(normT(b.t))).slice(0, 12);
   const K = [...new Set(L.map(x => x.k))], O = K.length > 1 && G.q ? K.filter(k => k !== G.q.k) : K, k = pick(O), M = L.filter(y => y.k === k), v = pick([...new Set(M.map(y => y.n))]), x = pick(M.filter(y => y.n === v));
@@ -17180,7 +17183,7 @@ const CJ_M = {
         S1('ask', 'Sai uma pergunta', 'Leia e pense: quem da mesa é a cara disso?'), !hand && c.swap && S1('swap', 'Não gostou? Peça outra', 'Toque em Pedir troca. Se a maioria pedir, a pergunta muda.'), ps,
         hand ? S1('hand', 'No “já”, aponte!', 'Todos apontam juntos. O anfitrião marca quem teve mais dedos.') : S1('vote', 'Vote em segredo', `Toque na pessoa e depois em Confirmar. ${vt ? `Você tem ${tmTx(c.vtime)}.` : 'Sem limite de tempo.'}`),
         S1('photo', 'O mais votado sai na foto', {maj:'Ganha 1 pt quem votou com a maioria.', cards:'Ganha 1 pt quem saiu na foto.', flee:'Ganha 1 pt quem escapou da foto.'}[sc]),
-        c.rounds > 1 && caPimOn() && S1('pim', 'Apimente a próxima', `${c.pimw === 'pts' ? `Cada ${imPl2(c.pimx, 'ponto', 'pontos')} ${c.pimx > 1 ? 'dão' : 'dá'} uma pimenta.` : 'Toque na pimenta para pedir uma pergunta quente.'}${{x2:' Pontuou nela? Ganha 2 pts.', bet:' Ela rende 2 pts ou tira 1.'}[c.pimr] || ''}`),
+        c.rounds > 1 && caPimOn() && S1('pim', 'Apimente a próxima', `${c.pimw === 'pts' ? `Cada ${imPl2(c.pimx, 'ponto', 'pontos')} ${c.pimx > 1 ? 'dão' : 'dá'} uma pimenta.` : 'Toque na pimenta e peça uma pergunta quente.'}${{x2:' Pontuou? Vale 2 pts.', bet:' Rende 2 pts ou tira 1.'}[c.pimr] || ''}`),
         S1('score', 'Vence quem somar mais', `${c.rounds === 1 ? 'É uma pergunta só' : `São ${c.rounds} perguntas`}.${c.board && c.board < c.rounds ? ` O placar aparece ${c.board === 1 ? 'depois de cada uma' : `a cada ${c.board}`}.` : ' O placar só aparece no fim.'}`)].filter(Boolean);
     }},
   impostor: {out: {start: () => imSnd('mascara'), shut: () => { imSnd('acende'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: imCjOut},
