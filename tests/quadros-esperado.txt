@@ -123,3 +123,6 @@ v217 cel:impostor-regras*     seção Prendas na preparação e mais duas predef
 v218 cel:senha-regras*        terceiro jogo (Três Fases) no seletor da preparação
 v218 cel:senha-ssf3*          telas novas do Três Fases (não existiam antes)
 v218 tv:senha-ssf3*           telas novas do Três Fases (não existiam antes)
+v220 cel:fluxo-regras*        botão "Mostrar como joga" na preparação
+v220 fluxo-rodada             a passagem da preparação para a partida (a onda) está na tela nessa hora
+v220 cel:fluxo-escrita        meio ponto no texto do aviso (ele agora nasce por baixo da passagem)

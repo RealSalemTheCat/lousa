@@ -508,7 +508,10 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 Ideia do dono (dez/2026): quem é novo patina na primeira rodada. Opcional, na preparação, para todos os aparelhos ao mesmo tempo.
 1. **Feito, com o ok do dono (sai na v208).** Base (`cj-`) e o É a Sua Cara, que segue as regras escolhidas, com a passagem do diafragma para a partida.
 2. **Feito, com o ok do dono (sai na v208, junto com o É a Sua Cara):** Impostor (com a dica escrita) e Super Senha (Carta na Testa e Rajada), cada um com a sua passagem. Falta conferir no celular e na TV de verdade. O passo da pimenta no É a Sua Cara entrou na v209.
-3. Depois da festa de 26/12: Adedonha, Segue o Fluxo, Junta 5 e Rabisco Sem Fio.
+3. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** A passagem para a partida aparece também quando se começa sem a explicação (celular e Telão).
+4. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** As pessoas da explicação têm sempre os mesmos nomes de exemplo, nunca os da sala, para ninguém confundir com a partida.
+5. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** Segue o Fluxo: seis passos que seguem as regras (fim da rodada, jeito de revelar, resposta única, empate, cardume) e passagem do cardume na onda.
+6. Depois da festa de 26/12: Adedonha, Junta 5 e Rabisco Sem Fio.
 
 ## 21. Quem entra na sala ou se perde na lousa chega ao jogo (v210; falta o dono conferir no celular)
 
