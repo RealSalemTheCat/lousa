@@ -361,7 +361,7 @@ body.presenting.settled{background:var(--bg)}
 .board.present.prep::after{display:none}
 @property --go{syntax:'<percentage>';inherits:false;initial-value:0%}
 @keyframes goAnim{to{--go:100%}}
-body.presenting .top,body.presenting .dock,body.presenting .sheet{visibility:hidden}
+body.presenting .top,body.presenting .dock,body.presenting .sheet:not(.bye-on){visibility:hidden}
 .board.present{position:fixed;left:50%;top:50%;flex:none;border-radius:0;box-shadow:none;z-index:40;transform:translate(-50%,-50%) rotate(var(--rot,0deg))}
 .board.present{--T:translate(-50%,-50%) rotate(var(--rot,0deg));--T0:translate(-50%,-50%)}
 .board.pv{--T:translate(0,0);--T0:translate(0,0)}
@@ -544,6 +544,11 @@ html[data-scheme=dark] .seg.ind::before,html[data-scheme=dark] .tabs.ind::before
 .dock.tight .show-btn > svg,.dock.tight .seg button svg{display:none}
 .dock.tight #modeSeg button{padding-left:11px;padding-right:11px}
 
+/* saindo (winBye): sem animação própria. O toque para aqui: não faz nada nem passa para o que está embaixo */
+.bye-on{animation:none!important;user-select:none;-webkit-user-select:none}
+/* linha que saiu da lista (rowFlow): esmaece onde estava, fora da conta do tamanho */
+.fl-out{position:absolute!important;margin:0!important;box-sizing:border-box;z-index:0;pointer-events:none;animation:none!important}
+.mode-out,.mode-out *{animation:none!important;transition:none!important}
 /* ---------- painéis (Jogador, Sala, Jogo, Tema, Ajustes) ----------
    celular: folha que sobe de baixo (Tema e Ajustes encolhem o quadro para dar prévia ao vivo)
    tela grande: painel ao lado (padrão) ou cartão no centro (Ajustes › Aparência) */
@@ -1095,7 +1100,6 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .od-i{width:16px;height:16px;flex:none;transition:transform .25s}.od-b.on .od-i{transform:rotate(90deg)}
 .od-b + .mgt{margin-top:8px}
 .mode:not(.od-on) .od-t{display:none}
-.mode.od-in .od-t{animation:fadein .3s both}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
 .mrow.col{flex-direction:column;align-items:stretch;padding:10px 0;gap:8px}
 .mrow b{font-weight:800}

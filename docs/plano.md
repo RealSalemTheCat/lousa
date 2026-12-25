@@ -513,3 +513,12 @@ Pedido do dono (dez/2026): ele puxava um jogo e as pessoas seguiam com a janela 
    Quem tinha dado Pronto na lousa ficava sem nenhum aviso: agora também vê.
 4. **Feito.** Ao voltar de uma queda no meio da partida, o mesmo cartão diz que está voltando para a sala, até o jogo reabrir.
    Teste: `node tests/entrada.js`. Falta: conferir com a turma, inclusive entrando pelo QR.
+
+## 22. Janelas e mudanças de tela sem animação (feito; espera o ok do dono para publicar)
+
+Pedido do dono (dez/2026): as janelas entravam animadas e sumiam de repente ao fechar, e outros problemas parecidos.
+
+1. **Feito.** Só duas janelas tinham saída própria. Agora há uma regra só para todas, inclusive caixas de confirmação, menu Mais, rede, convite, Telão e a própria tela do jogo.
+2. **Feito.** Na preparação e nas janelas, as linhas que mudam deslizam, em vez de pular.
+3. **Feito.** O voltar do celular fecha a caixa que está por cima; antes, minimizava o jogo e deixava a caixa aberta.
+4. Teste: `node tests/janelas.js`, que acusa janela nova que suma de repente. Falta o dono conferir no celular.

@@ -38,7 +38,7 @@ const TELAS = (process.argv[2] || 'livre,fluxo,con,rsd,rsg,stop,voto,parar,janel
         await H.click('[data-tj=fine]'); await w(400); if (m === 'stop') await shot('2');
         await H.click('[data-seg=tpbig] [data-v=placa]'); await w(100); if (await H.ev(`tpCfg().fx.big`) !== 'placa') bad('JANELA', 'ajuste fino não pegou');
         await H.click('[data-tj=reset]'); await H.click('#tjBack'); await w(400); await H.click('.tj-o[data-s=' + ST + ']');
-        await H.click('[data-tj=close]'); await w(120); if (!await H.ev(`document.body.classList.contains('settings')`)) bad('JANELA', m + ' fechou sem animar');
+        await H.click('[data-tj=close]'); await w(80); if (!await H.ev(`!!$('#sheet')._out`)) bad('JANELA', m + ' fechou sem animar');
         await w(600); const z = await H.ev(`JSON.stringify([win, modeEl.hidden, G.phase])`); if (z !== '[null,false,"setup"]') bad('JANELA', m + ' voltou para ' + z);
       }
       await H.ev(`openSheet('room', 'rodada')`); await w(500); await H.evaluate(() => document.querySelector('#sheetBody [data-tj=open]').click()); await w(500); await H.click('[data-tj=close]'); await w(500);

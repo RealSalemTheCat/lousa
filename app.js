@@ -588,6 +588,80 @@ $('#themeBtn').innerHTML = svg(UI.palette, 1.8) + '<span class="tl">Tema</span>'
 $('#gameBtn').innerHTML = svg('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>', 1.8) + '<span class="tl">Jogos</span>';
 $('#settingsBtn').innerHTML = svg(UI.sliders, 1.8) + '<span>Ajustes</span>';
 $('#moreBtn').innerHTML = svg('<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>', 1.6);
+/* ================= saída das janelas (regra única) =================
+   Nada some de repente. Quem fecha uma janela muda o estado do app na hora e chama winBye(el, fim): o desenho sai animado, sem aceitar
+   toque (o toque também não passa para o que está embaixo), e só no fim `fim` esconde ou tira o elemento. winStay(el) desiste da saída
+   quando a janela abre de novo. Janela nova usa isto; quem confere é node tests/janelas.js */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BYE_K = [{opacity:1, translate:'0 0'}, {opacity:0, translate:'0 14px'}];
+function winBye(el, end, k, o){
+  if (!el || el._out) return;
+  if (calm() || !el.isConnected || !el.getClientRects().length){ end(); return; }
+  el.classList.add('bye-on'); const a = el._out = el.animate(k || BYE_K, Object.assign({duration:190, easing:'cubic-bezier(.4,0,.8,.4)', fill:'forwards'}, o));
+  a.onfinish = () => { if (el._out !== a) return; winStay(el); end(); };
+}
+function winStay(el){ const a = el && el._out; if (!a) return false; el._out = null; el.classList.remove('bye-on'); a.cancel(); return true; }
+/* peça que só liga e desliga com hidden */
+function winShow(el, on, k, o){ if (on){ winStay(el); el.hidden = false; } else if (!el.hidden) winBye(el, () => { el.hidden = true; }, k, o); }
+const winOn = el => !!el && !el.hidden && !el._out;
+['pointerdown', 'click', 'touchstart'].forEach(t => document.addEventListener(t, e => { if (e.isTrusted && e.target.closest && e.target.closest('.bye-on')){ e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } }, {capture:true, passive:false}));
+/* cartão no meio da tela com fundo escuro (#cfm e as janelas .ss-lk): entrada e saída iguais em todos */
+function cardIn(el){ if (calm()) return; const [s, c] = el.children; s.animate([{opacity:0}, {opacity:1}], {duration:200}); c.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'}); }
+function cardBye(el, end){
+  if (!el || el._bye) return; el._bye = 1; const f = el.contains(document.activeElement) && document.activeElement; if (f) f.blur(); if (el._key) removeEventListener('keydown', el._key);
+  const c = el.children[1]; if (!calm() && c) c.animate([{transform:'none'}, {transform:'translateY(12px) scale(.97)'}], {duration:180, easing:'ease-in', fill:'forwards'});
+  winBye(el, () => { el.remove(); if (end) end(); }, [{opacity:1}, {opacity:0}], {duration:180, easing:'ease-in'});
+}
+/* ================= listas e ajustes que mudam com a tela aberta =================
+   Uma escolha que abre ou fecha linhas empurrava o resto de um quadro para o outro. rowFlow(raiz, muda, html) guarda onde cada linha estava,
+   chama `muda` e faz as que ficaram deslizarem, as novas surgirem e as que saíram esmaecerem. As linhas são reconhecidas pelo nome, não pelo
+   nó, porque a tela é refeita. html = o que vem depois (serve para saber quem sai antes de sair) */
+const FL_BOX = '.mgroup,.sec,.plist,.cats,.ss-nml,.pd-l,.pd-g', FL_NO = 'script,style,.feed,.room-act,.gpick,.fl-out';
+function rowKeys(root){
+  const M = new Map(), n = {}, put = (e, k) => { k += '#' + (n[k] = (n[k] || 0) + 1); M.set(k, e); };
+  const lb = e => { const f = e.matches('.mrow,.f-row,.f-stack') ? e.firstElementChild : e.querySelector('b,.f-lb'); return (f ? f.textContent : '').trim().slice(0, 40); };
+  const go = (box, up) => { for (const e of box.children){ if (e._fx || e.matches(FL_NO)) continue; const c = e.classList[0] || e.tagName;
+    if (e.matches(FL_BOX)){ const h = e.querySelector('.sec-t,.mrow > :first-child,.f-lb'), k = c + '|' + (e.previousElementSibling && e.previousElementSibling.matches('.mgt') ? e.previousElementSibling.textContent : h ? h.textContent : ''); put(e, k); go(e, k); }
+    else put(e, up + '>' + c + '|' + (e.dataset.catrow || e.dataset.k || e.id || (e.matches('.mdesc,.f-sub,.mgt,.sec-t,.mfoot') ? e.textContent.replace(/\d+/g, '0').slice(0, 60) : lb(e)))); } };
+  go(root, ''); return M;
+}
+function rowFlow(root, fn, html){
+  if (!root || calm() || !root.firstElementChild){ fn(); return; }
+  const v = root.getBoundingClientRect(), old = new Map(), K = rowKeys(root); if (!v.height){ fn(); return; }
+  let next = null; if (html != null){ const t = document.createElement('div'); t.innerHTML = html; const b = root.matches('.mb') ? t.querySelector('.mb') : t; if (b) next = rowKeys(b); }
+  const see = r => r.height > 0 && r.bottom > v.top - 40 && r.top < v.bottom + 40, out = [];
+  K.forEach((e, k) => { const r = e.getBoundingClientRect(); if (!r.height) return; old.set(k, r); if ((next ? !next.has(k) : e.matches('.od-t')) && see(r) && out.length < 14 && !e.matches(FL_BOX)) out.push({e, c: e.cloneNode(true), p: e.parentElement, k: null, x: e.offsetLeft, y: e.offsetTop, w: r.width, h: r.height, r}); });
+  // de quem é cada linha que sai: o grupo pelo nome, já que ele pode ser refeito
+  out.forEach(o => { K.forEach((e, k) => { if (e === o.p) o.k = k; }); });
+  fn();
+  if (!next) for (let i = out.length; i--;) if (out[i].e.getClientRects().length) out.splice(i, 1);   // continua à vista
+  const N = rowKeys(root), D = new Map(), nu = new Set(), t = {duration:260, easing:'cubic-bezier(.22,1,.36,1)'}, mv = [];
+  N.forEach((e, k) => { const r = e.getBoundingClientRect(), o = old.get(k), up = D.get(e.parentElement); D.set(e, o && r.height ? o.top - r.top : up || 0); if (!r.height) return; if (!o) nu.add(e);
+    if (o){ const d = o.top - r.top - (up || 0); if (Math.abs(d) > .5 && Math.abs(d) < v.height * 1.5 && (see(r) || see(o))) mv.push(() => e.animate([{translate:`0 ${d}px`}, {translate:'0 0'}], t)); }
+    else if (see(r) && !nu.has(e.parentElement)) mv.push(() => e.animate([{opacity:0, translate:'0 -6px'}, {opacity:1, translate:'0 0'}], {duration:240, delay: out.length ? 130 : 50, easing:'ease-out', fill:'backwards'}));
+    // o cartão do grupo cresce ou encolhe junto com as linhas; a margem compensa, para o que vem depois só deslizar
+    if (o && e.matches('.mgroup') && Math.abs(o.height - r.height) > .5 && see(r)){ const m = parseFloat(getComputedStyle(e).marginBottom) || 0; mv.push(() => e.animate([{height: o.height + 'px', marginBottom: m + r.height - o.height + 'px'}, {height: r.height + 'px', marginBottom: m + 'px'}], t)); } });
+  out.forEach(o => { const p = o.k ? N.get(o.k) : root; if (!p) return; const c = o.c; c._fx = 1; c.inert = true; c.classList.remove('od-t'); c.classList.add('fl-out'); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); c.removeAttribute('id');
+    Object.assign(c.style, {width: o.w + 'px', height: o.h + 'px'}); p.append(c); c.style.left = o.x + 'px'; c.style.top = o.y + 'px'; const q = c.getBoundingClientRect(), d = o.r.top - q.top - (D.get(p) || 0); if (Math.abs(o.r.left - q.left) > .5) c.style.left = o.x + o.r.left - q.left + 'px';
+    mv.push(() => { c.animate([{opacity:1, translate:`0 ${d}px`}, {opacity:0, translate:`0 ${d - 4}px`}], {duration:110, easing:'ease-out', fill:'forwards'}).onfinish = () => c.remove(); }); });
+  mv.forEach(f => f());
+}
+/* voltar do celular: fecha a janela que está por cima de todas. Diz se havia uma */
+function topBack(){
+  const q = $('#cfm'), on = e => e && !e._bye; if (on(q)){ q.querySelector('[data-c="no"]').click(); return true; }
+  for (const [id, f] of [['#mixCw', mixCatClose], ['#ssLk', ssLkClose], ['#ssSk', ssSackClose], ['#ssBn', ssBanClose]]) if (on($(id))){ f(); return true; }
+  if (RG.open){ closeRing(); return true; }
+  if (winOn($('#viewer'))){ viewerOff(); return true; }
+  if (winOn(nv)){ nvClose(); return true; }
+  if (winOn(tpop)){ winShow(tpop, false); return true; }
+  if (!moreMenu.hidden && !moreMenu.classList.contains('out')){ toggleMore(false); return true; }
+  if (win && ttOpen){ ttClose(); return true; }
+  if (win === 'tp' && MV.tjFine){ tjGo(0); return true; }
+  if (win){ sheetBack(); return true; }
+  if (LOB.open){ closeLobby(); return true; }
+  if (IMS && modeOpen() && IMS.host === modeEl && im$('.im-hs.on', IMS.e)){ IMS.shut(); return true; }
+  return false;
+}
 const moreMenu = $('#moreMenu');
 // abrir e fechar animados (antes ele sumia de uma vez ao fechar)
 let moreT = 0;
@@ -598,7 +672,7 @@ function toggleMore(on){
   if (show){ moreMenu.classList.remove('out'); moreMenu.hidden = false; renderSchemeRow(); return; }
   if (moreMenu.hidden) return;
   moreMenu.classList.add('out');
-  moreT = setTimeout(() => { moreMenu.hidden = true; moreMenu.classList.remove('out'); }, document.body.classList.contains('fxlite') ? 0 : 170);
+  moreT = setTimeout(() => { moreMenu.hidden = true; moreMenu.classList.remove('out'); }, 170);
 }
 /* cores da interface direto no menu: automático, claro ou escuro */
 const SCHEME_IC = {auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', light:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>', dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'};
@@ -1517,13 +1591,13 @@ function placePanel(animate){
   // depois do "Pronto" o quadro trava e a barra de reações ocupa esse lugar
   const show = mode === 'draw' && !presenting && !document.body.classList.contains('settings') && !board.classList.contains('readylock');
   const min = S.ui.dpMin && !dpPeek;
-  const wasP = !dpanel.hidden, wasF = !dfab.hidden;
+  const wasP = winOn(dpanel), wasF = winOn(dfab);
   // no modo recolhido, o botão da barra aberta fixa a barra (sai do modo recolhido)
   const mb = $('#dpMin'), pin = S.ui.dpMin;
   if (mb.dataset.pin !== String(pin)){ mb.dataset.pin = pin; mb.setAttribute('aria-label', pin ? 'Manter aberta' : 'Recolher');
     mb.innerHTML = svg(pin ? '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>' : '<path d="M5 12h14"/>', 2); }
-  dpanel.hidden = !show || min;
-  dfab.hidden = !show || !min;
+  // a barra e o botão dela trocam de lugar: um murcha enquanto o outro nasce
+  const go = [{opacity:1, scale:'1'}, {opacity:0, scale:'.86'}], fast = {duration:150}; winShow(dpanel, show && !min, go, fast); winShow(dfab, show && min, go, fast);
   if (!show) return;
   const el = min ? dfab : dpanel;
   const w = el.offsetWidth, h = el.offsetHeight;
@@ -2366,6 +2440,7 @@ function fitDock(force){
   const d = $('#dock'); if (!d) return;
   // só mede de novo quando o conteúdo ou a largura mudaram (medir força o navegador a recalcular a página inteira)
   if (document.body.classList.contains('inmode') && !force) return;
+  if (!d.offsetWidth){ dockKey = ''; return; }   // escondido por uma janela: mede quando voltar (o Pronto ficava cortado na borda)
   const k = d.textContent + '|' + innerWidth; if (k === dockKey && !force) return; dockKey = k;
   d.classList.remove('tight');
   if (d.scrollWidth > d.clientWidth + 1) d.classList.add('tight');
@@ -2582,7 +2657,8 @@ function syncSheet(fade){
   const html = win === 'room' ? gameHTML() : winHTML();
   // nada mudou: deixa a tela como está (redesenhar reinicia as animações e parece que a folha "atualizou")
   if (!fade && html === lastSheetHTML && sheetBody.firstChild){ renderTT(); bumpSel = null; return; }
-  lastSheetHTML = html; sheetBody.innerHTML = html;
+  const put = () => { lastSheetHTML = html; sheetBody.innerHTML = html; if (!fade) sheetBody.scrollTop = st; };
+  if (fade || win === 'pv' || win === 'tp' || win === 'gv') put(); else rowFlow(win === 'pd' ? sheetBody.querySelector('.pd-l') && sheetBody : sheetBody, put, html);
   if (fade){ const gp = sheetBody.querySelector('.gpick'); if (gp){ gp.classList.add('ani'); clearTimeout(gcT); gcN = 0; gcT = setTimeout(gcBeat, 1300); } }
   afterGameRender();
   renderTT();
@@ -2597,7 +2673,7 @@ function syncSheet(fade){
 }
 /* Sala e jogos são uma janela só, com abas: openSheet('room', 'placar') abre direto na aba */
 function openSheet(w, gt){
-  pvOutStop();
+  sheetStop();
   if (editing) txt.blur();
   hideToast();
   const open = win === w && document.body.classList.contains('settings');
@@ -2616,32 +2692,35 @@ function openSheet(w, gt){
 let modeBack = false;
 /* a pessoa fechou a janela (X, fundo, arrastar, voltar do celular): o resumo aberto pela Sala volta para a mesma aba e altura.
    Quando é o app que fecha (trocar de jogo, recomeçar), use closeSheet */
-let pvBack = null, pvOut = null;
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function pvOutStop(){ if (!pvOut) return; const L = pvOut; pvOut = null; L.forEach(a => a.cancel()); }
+let pvBack = null;
 function sheetBack(dragged){
-  if (pvOut) return; // já está saindo
   if (win === 'gv' && dragged !== true){ openSheet('room', 'modos'); return; }
-  if (win !== 'pv' && win !== 'tp'){ closeSheet(); return; }
-  const b = pvBack, tl = win === 'tp'; pvBack = null;
+  const b = win === 'pv' || win === 'tp' ? pvBack : null, tl = win === 'tp'; if (win === 'pv' || tl) pvBack = null;
   if (b){ // a Sala tem a mesma altura: só o conteúdo troca. Se a folha foi arrastada para fora, ela entra de novo
-    if (dragged === true){ closeSheet(); void $('#sheet').offsetWidth; }
+    if (dragged === true){ closeSheet('now'); void $('#sheet').offsetWidth; }
     openSheet('room', b.tab); sheetBody.scrollTop = b.st; return;
   }
-  sheetAway(() => { closeSheet(); if (tl) tjGlow(); }, dragged);
+  closeSheet(); if (tl) setTimeout(tjGlow, 240);
 }
-/* a folha sai animada pelo lado em que entrou e só então fecha */
-function sheetAway(end = closeSheet, dragged){
-  if (pvOut) return;
-  if (calm()){ end(); return; }
-  // sai pelo mesmo lado em que entrou, e o fundo clareia junto. `translate` soma com o transform da folha centrada
-  const small = innerWidth < 900, mid = document.body.dataset.panes === 'center', o = {duration: small ? 260 : 200, easing:'cubic-bezier(.4,0,.8,.4)', fill:'forwards'};
-  const to = small ? {translate:'0 105%'} : mid ? {translate:'0 18px', opacity:0} : {translate:'30px 0', opacity:0};
-  pvOut = [$('#scrim').animate([{opacity:1}, {opacity:0}], Object.assign({}, o, {easing:'ease-out'}))];
-  if (dragged !== true) pvOut.push($('#sheet').animate([{translate:'0 0', opacity:1}, to], o));
-  const L = pvOut; L[0].onfinish = () => { if (pvOut === L) end(); };
+/* a folha fecha na hora para o app (win, classes do body, jogo por baixo) e só o desenho dela sai depois: fica presa no lugar em que
+   estava, com o conteúdo de antes, e sai pelo lado em que entrou, enquanto o fundo clareia. Vale para todo caminho que fecha a folha */
+const shOut = () => $('#sheet')._out;
+function sheetLeave(){
+  const sh = $('#sheet'), sc = $('#scrim'), c = getComputedStyle(sh), r = sh.getBoundingClientRect(), op = +c.opacity, b = getComputedStyle(sheetBody), dim = getComputedStyle(sc);
+  if (calm() || c.display === 'none') return;
+  const small = innerWidth < 900, mid = document.body.dataset.panes === 'center', far = Math.max(0, innerHeight - r.top);
+  const body = {display: b.display, flexDirection: b.flexDirection, overflow: b.overflow, padding: b.padding}, st = sheetBody.scrollTop;
+  Object.assign(sh.style, {transition:'none', animation:'none', display:'flex', position:'fixed', zIndex:70, inset:'auto', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', maxWidth:'none', maxHeight:'none', margin:0, transform:'none', borderRadius: c.borderRadius});
+  Object.assign(sheetBody.style, body); sheetBody.scrollTop = st;
+  const o = {duration: small ? Math.round(150 + 120 * Math.min(1, far / Math.max(1, r.height))) : 200, easing:'cubic-bezier(.4,0,.8,.4)'};
+  if (dim.display !== 'none'){ const so = +dim.opacity; Object.assign(sc.style, {display:'block', animation:'none'}); winBye(sc, () => sc.removeAttribute('style'), [{opacity: so}, {opacity:0}], {duration: o.duration, easing:'ease-out'}); }
+  winBye(sh, sheetClean, [{translate:'0 0', opacity: op}, small ? {translate:`0 ${far + 20}px`, opacity: op} : mid ? {translate:'0 18px', opacity:0} : {translate:'30px 0', opacity:0}], o);
 }
-function closeSheet(){ pvOutStop(); gvOff(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+function sheetClean(){ $('#sheet').removeAttribute('style'); sheetBody.removeAttribute('style'); ttPanel.hidden = ttScrim.hidden = true; }
+function sheetStop(){ winStay($('#scrim')); if (winStay($('#sheet'))) sheetClean(); $('#scrim').removeAttribute('style'); }   // abriu de novo no meio da saída
+function closeSheet(how){
+  if (win && how !== 'now') sheetLeave(); else if (how === 'now') sheetStop();
+  gvOff(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; if (!shOut()) ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
@@ -2795,12 +2874,14 @@ $('#doneBtn').addEventListener('click', () => sheetBack());
   const end = e => {
     if (!d || e.pointerId !== d.id) return;
     const v = d.dy / Math.max(1, e.timeStamp - d.t), close = d.dy > 110 || (d.dy > 30 && v > .6);
-    d = null; sh.classList.remove('drag');
+    d = null;
+    if (close && !((win === 'pv' || win === 'tp') && pvBack)){ sheetBack(true); sh.classList.remove('drag'); if (!sh._out) sh.style.transform = ''; return; }   // segue do ponto em que o dedo largou
+    sh.classList.remove('drag');
     sh.style.transition = 'transform .26s cubic-bezier(.25,.9,.3,1)';
     sh.style.transform = close ? 'translateY(110%)' : '';
     const clear = () => { sh.style.transition = ''; sh.style.transform = ''; };
-    // resumo aberto pelo jogo: a folha já desceu com o dedo, só o fundo ainda clareia; ela fica embaixo até lá
-    setTimeout(() => { if (close) sheetBack(true); if (pvOut) pvOut[0].finished.then(clear, clear); else clear(); }, close ? 230 : 280);
+    // aberta pela Sala: a folha desce, e a Sala sobe no lugar dela
+    setTimeout(() => { if (close){ clear(); sheetBack(true); } else clear(); }, close ? 230 : 280);
   };
   sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
 })();
@@ -3472,7 +3553,7 @@ function stopTimer(fromNet){
   const quiet = !TM.run && !TM.paused && timerEl.hidden && !timerLine;
   // o "TEMPO!" da Adedonha sai de onde o relógio estava
   if (G && G.mode === 'stop'){ const q = document.querySelector(TV.on ? '.tp-tv' : '#tpT'), r = q && q.getBoundingClientRect(); if (r && r.width) TM.clk = {r, at: performance.now()}; }
-  clearInterval(TM.iv); TM.run = false; TM.paused = false; timerEl.hidden = true; timerLine = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on'); tpop.hidden = true; TPC.clear();
+  clearInterval(TM.iv); TM.run = false; TM.paused = false; timerEl.hidden = true; timerLine = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on'); winShow(tpop, false); TPC.clear();
   // com a tela de um modo na frente, o quadro (escondido atrás dela) é refeito depois que as animações da tela passam
   if (!quiet){ if (document.body.classList.contains('inmode')){ clearTimeout(TM.rT); TM.rT = setTimeout(render, 1400); } else render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'timerStop'});
@@ -3503,7 +3584,7 @@ function timerDone(){
   }
   if (win) syncSheet();
 }
-timerEl.addEventListener('click', e => { e.stopPropagation(); if (presenting) return; if (NET.role === 'guest'){ openSheet('room', 'rodada'); return; } tpop.hidden = !tpop.hidden; posTpop(); });
+timerEl.addEventListener('click', e => { e.stopPropagation(); if (presenting) return; if (NET.role === 'guest'){ openSheet('room', 'rodada'); return; } winShow(tpop, !winOn(tpop)); if (winOn(tpop)) posTpop(); });
 /* controles rápidos do cronômetro: −15, pausar/continuar, +15 (quem manda no tempo) */
 const tpop = document.createElement('div'); tpop.className = 'tpop'; tpop.hidden = true;
 tpop.innerHTML = '<button class="press" data-tp="-15">−15 s</button><button class="press pri" data-tp="pause">Pausar</button><button class="press" data-tp="15">+15 s</button><button class="press" data-tp="stop">Cancelar</button><button class="press" data-tp="more">⋯</button>';
@@ -3511,12 +3592,12 @@ document.body.appendChild(tpop);
 function posTpop(){ const r = timerEl.getBoundingClientRect(); tpop.style.top = (r.bottom + 8) + 'px'; tpop.style.right = 'auto'; tpop.style.left = Math.max(8, Math.min(innerWidth - tpop.offsetWidth - 8, r.left + r.width/2 - tpop.offsetWidth/2)) + 'px'; tpop.querySelector('[data-tp=pause]').textContent = TM.paused ? 'Continuar' : 'Pausar'; }
 tpop.addEventListener('click', e => {
   const b = e.target.closest('[data-tp]'); if (!b) return; const a = b.dataset.tp;
-  if (a === 'more'){ tpop.hidden = true; openSheet('room', 'rodada'); return; }
-  if (a === 'stop'){ tpop.hidden = true; cancelTimer(); return; }
+  if (a === 'more'){ winShow(tpop, false); openSheet('room', 'rodada'); return; }
+  if (a === 'stop'){ winShow(tpop, false); cancelTimer(); return; }
   if (a === 'pause'){ TM.paused ? resumeTimer() : pauseTimer(); posTpop(); return; }
   adjTimer(+a);
 });
-document.addEventListener('pointerdown', e => { if (!tpop.hidden && !e.target.closest('.tpop,#timer')) tpop.hidden = true; }, true);
+document.addEventListener('pointerdown', e => { if (winOn(tpop) && !e.target.closest('.tpop,#timer')) winShow(tpop, false); }, true);
 /* cancelar: o tempo some para todos e dá para começar de novo (nada é revelado nem travado) */
 function cancelTimer(){
   if (!TM.run && !TM.paused) return;
@@ -3653,10 +3734,11 @@ function renderMini(host, sp){
 function openViewer(sp){
   const ov = $('#viewer');
   ov.innerHTML = `<div class="vbox"></div><div class="vname"><span class="pi" style="color:${sp.accent}">${iconHTML(sp)}</span>${esc(sp.name || 'Jogador')}</div>`;
-  ov.hidden = false;
+  winShow(ov, true);
   requestAnimationFrame(() => renderMini(ov.querySelector('.vbox'), sp));
 }
-$('#viewer').addEventListener('click', () => { $('#viewer').hidden = true; });
+const viewerOff = () => winShow($('#viewer'), false, [{opacity:1}, {opacity:0}]);
+$('#viewer').addEventListener('click', viewerOff);
 
 /* ================= balões de atividade ================= */
 /* frases dos balões: mudam conforme o que a pessoa vem fazendo (começo, insistência, troca de atividade) */
@@ -3879,13 +3961,13 @@ const fluxoWr = () => !!(G && G.mode === 'fluxo' && G.phase === 'write');
    e vira a partida quando ela chega. Na escrita do Segue o Fluxo a lousa É o jogo: ali continua a etiqueta pequena de sempre. */
 const VJ = {st:'', html:'', small:false, busyT:0, beatT:0, land:0};
 const vjBack = () => !!(G && !modeOpen() && !presenting && !win && !fluxoWr() && !rsDrawing() && !ssPlayOn());
-const vjWait = () => { const g = !G && !win && !presenting && nv.hidden && (NV.resume ? NV.resume.g : VJ.land && VJ.g); return MODE_NM[g] ? g : ''; };
+const vjWait = () => { const g = !G && !win && !presenting && !winOn(nv) && (NV.resume ? NV.resume.g : VJ.land && VJ.g); return MODE_NM[g] ? g : ''; };
 function vjSync(){
   if (TV.on) return;
   const back = vjBack(), w = back ? '' : vjWait(), st = back ? 'back' : w ? 'wait' : fluxoWr() && !modeOpen() && !presenting && !win && !(NET.role && NET.myReady) ? 'flow' : '';
   const was = VJ.st; VJ.st = st;
   document.body.classList.toggle('haspill', !!st); document.body.classList.toggle('vjon', st === 'back' || st === 'wait');
-  if (!st){ clearTimeout(VJ.beatT); VJ.html = ''; if (was === 'flow' || was === '' || calm()) pill.hidden = true; else vjOut(); return; }
+  if (!st){ clearTimeout(VJ.beatT); VJ.html = ''; if (was === '' || calm()) pill.hidden = true; else vjOut(); return; }
   const k = back ? G.mode : w;
   pill.className = st === 'flow' ? 'mpill press' : `mpill vj g-${k} ${VJ.small && back ? 'vj-sm' : ''} ${st === 'wait' ? 'vj-w' : 'press'}`; pill.dataset.gck = k || ''; if (back) pill.setAttribute('aria-label', 'Voltar ao jogo: ' + MODE_NM[k]); else pill.removeAttribute('aria-label');
   const h = st === 'flow'
@@ -3936,7 +4018,7 @@ function vjGame(){
   if (NV.mode && NV.mode !== 'net') nvClose();
   if (LOB.open) closeLobby();
   if (presenting) exitPresent();
-  if (win) sheetAway(); else renderMode();
+  if (win) closeSheet(); else renderMode();
 }
 /* entrou na sala: com partida rolando vai direto para ela; sem partida, abre a janela da Sala. O estado chega logo depois da lista */
 function vjLand(sala){
@@ -4243,9 +4325,9 @@ function pdName(id, sug){
   const card = el.querySelector('.cfm-c'), scr = el.querySelector('.cfm-s'), inp = el.querySelector('.pd-in'), okB = el.querySelector('[data-c="ok"]'), note = el.querySelector('.pd-w2');
   const val = () => inp.value.trim().replace(/\s+/g, ' '), dup = () => pdList(m).find(x => x !== ren && normT(x.n) === normT(val()) && x.n.toLowerCase() === val().toLowerCase());
   const chk = () => { const d = dup(); okB.disabled = !val() || !!(ren && d); okB.textContent = d && !ren ? 'Atualizar' : 'Salvar'; note.textContent = !d ? '' : ren ? 'Já existe uma com esse nome.' : 'Troca as regras guardadas com esse nome.'; };
-  chk(); scr.animate([{opacity:0}, {opacity:1}], {duration:200}); card.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
+  chk(); cardIn(el);
   inp.focus({preventScroll:true}); inp.select(); inp.oninput = chk;
-  const close = () => { inp.blur(); scr.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}); card.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(10px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); };
+  const close = () => cardBye(el);
   el.addEventListener('click', e => { if (e.target === scr || e.target.closest('[data-c="no"]')) close(); });
   el.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); close(); } });
   card.addEventListener('submit', e => { e.preventDefault(); if (okB.disabled || el._go) return; const n = val(), d = dup(); el._go = 1; close(); if (!pdOn() || G.gid !== gid) return;
@@ -6346,8 +6428,7 @@ function catIdeas(){
 const optD = t => t ? `<div class="mdesc od-t">${t}</div>` : '', optN = t => t ? `<div class="mdesc">${t}</div>` : '';
 const optB = () => { const on = !!S.g.desc; return `<button class="od-b press ${on ? 'on' : ''}" data-od="1" aria-expanded="${on}">${svg('<path d="M9 6l6 6-6 6"/>', 2.4, 'od-i')}${on ? 'Esconder' : 'Mostrar'} descrições</button>`; };
 const optF = () => '<div class="mfoot">As regras ficam salvas para a próxima partida.</div>';
-let odT = 0;
-function optFlip(){ S.g.desc = !S.g.desc; save(); modeEl.classList.toggle('od-in', S.g.desc); clearTimeout(odT); odT = setTimeout(() => modeEl.classList.remove('od-in'), 400); renderMode(); }
+function optFlip(){ S.g.desc = !S.g.desc; save(); const on = S.g.desc; rowFlow(modeEl.querySelector('.mb'), () => { modeEl.classList.toggle('od-on', on); }); renderMode(); }
 // ajustes dos jogos: [passo, mínimo, máximo, unidade]; o número é um botão que abre numBox para digitar
 const MCFG = {ncat:[1, 0, 15, ''], swapMax:[1, 0, 9, ''], time:[5, 20, 600, 's'], uniq:[1, 1, 50, 'pts'], rep:[1, 0, 50, 'pts'], pool:[1, 4, 200, ''], bonus:[1, 1, 99, 'pts'], vtime:[1, 10, 90, 's'], rounds:[1, 1, 30, ''], goal:[10, 20, 2000, 'pts']};
 const stepper = (k, v, txt) => { const t = txt != null ? txt : v;
@@ -6359,7 +6440,23 @@ function roundFlash(n){
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
-function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); cjGhost(); renderMode1(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
+function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); cjGhost(); const go = modeLeave(); renderMode1(); if (go) go(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
+/* o jogo sai da frente (minimizar, encerrar, ir para a lousa desenhar ou escrever): uma cópia parada dele se fecha até virar o cartão
+   “voltar ao jogo” (minimizado) ou desce e some.
+   O palco de verdade já pode ser escondido, refeito ou jogado fora por baixo */
+function modeLeave(){
+  if (TV.on || modeEl.hidden || modeOpen() || presenting || calm() || !modeEl.firstElementChild || document.body.classList.contains('pfon')) return;
+  const c = modeEl.cloneNode(true), a = modeEl.querySelectorAll('.mb,canvas'); c.inert = true; c.classList.add('mode-out'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  modeEl.after(c); c.getAnimations({subtree:true}).forEach(x => x.cancel());
+  c.querySelectorAll('.mb,canvas').forEach((e, i) => { if (e.tagName === 'CANVAS') try{ e.getContext('2d').drawImage(a[i], 0, 0); }catch(_){} else e.scrollTop = a[i].scrollTop; });
+  const m = modeEl.getBoundingClientRect();
+  return () => {
+    const end = () => c.remove(), w = pill.offsetWidth, x = pill.offsetLeft - m.left, y = pill.offsetTop - m.top;
+    if (VJ.st !== 'back' || win || !w || y < 0) return winBye(c, end, [{opacity:1, translate:'0 0'}, {opacity:0, translate:'0 24px'}], {duration:220});
+    const to = `inset(${y}px ${m.width - x - w}px ${m.height - y - pill.offsetHeight}px ${x}px round 22px)`;
+    winBye(c, end, [{clipPath:'inset(0px 0px 0px 0px round 0px)', opacity:1}, {clipPath: to, opacity:1, offset:.78}, {clipPath: to, opacity:0}], {duration:380, easing:'cubic-bezier(.45,0,.25,1)'});
+  };
+}
 function renderMode1(){
   if (TV.on){ tvSoon(); return; }
   if (G && G.mode !== 'fluxo') pgPre(modeEl);
@@ -6370,6 +6467,7 @@ function renderMode1(){
     if (win && win !== 'room' && win !== 'pv' && win !== 'pd' && win !== 'tp' && win !== 'gv' && innerWidth < 900 && modeOpen()){ closeSheet(); return; } }
   if (G && G.mode === 'fluxo' && G.phase === 'write' && MV.flashed !== G.gid + G.round){ MV.flashed = G.gid + G.round; if (!presenting) roundFlash(G.round); }
   if (win === 'pd' && !pdOn()){ closeSheet(); return; }
+  if (!G || G.phase !== 'setup'){ mixCatClose(); ssLkClose(); }   // a preparação acabou com a janela dela aberta
   updateRoomUI();
   rsTimerSync();
   rsBoardSync();
@@ -6447,7 +6545,7 @@ function renderMode1(){
   const fe = document.activeElement, keep = fe && modeEl.contains(fe) && fe.id ? {id: fe.id, v: fe.value, a: fe.selectionStart, b: fe.selectionEnd} : null;
   modeEl.classList.toggle('same', MV.key === key);
   // mesma tela com dados novos (voto, sugestão, alguém pronto): só o que mudou é trocado. Refazer tudo fazia a tela piscar
-  if (MV.key === key && modeEl.firstElementChild){ if (G.mode === 'rabisco') rsGhostPrep(html); if (G.mode === 'fluxo') flxPre(); if (G.mode === 'stop') adPre(); morph(modeEl, html); afterMode(); return; }
+  if (MV.key === key && modeEl.firstElementChild){ if (G.mode === 'rabisco') rsGhostPrep(html); if (G.mode === 'fluxo') flxPre(); if (G.mode === 'stop') adPre(); if (G.phase === 'setup') rowFlow(modeEl.querySelector('.mb'), () => morph(modeEl, html), html); else morph(modeEl, html); afterMode(); return; }
   if (G.mode === 'stop') adPre();
   modeEl.innerHTML = html;
   if (keep){ const ni = document.getElementById(keep.id); if (ni){ ni.value = keep.v; try{ ni.focus({preventScroll:true}); ni.setSelectionRange(keep.a, keep.b); }catch(_){} } }
@@ -7988,27 +8086,27 @@ const pgEl = (id, cls) => { let e = document.getElementById(id); if (!e){ e = do
 const pgFoot = () => [...modeEl.querySelectorAll('.mf')].pop();
 /* o rodapé de quem está com uma peça na mão cobre o do jogo, do mesmo tamanho: um toque a mais não avança a partida */
 function pgBar(c){
-  const old = document.getElementById('pgBar'), pk = PG.pick, f = pgFoot(); if (!pk || !c || !f){ if (old && !old.hidden){ old.hidden = true; old._h = ''; } return; }
+  const old = document.getElementById('pgBar'), pk = PG.pick, f = pgFoot(); if (!pk || !c || !f){ if (winOn(old)){ old._h = ''; winShow(old, false, [{opacity:1}, {opacity:0}], {duration:150}); } return; }
   const b = pgEl('pgBar', 'pg-bar'), r = f.getBoundingClientRect(), i = c.info(pk), sep = c.sep(pk), n = i.av.length;
   b.style.left = r.left + 'px'; b.style.width = r.width + 'px'; b.style.minHeight = r.height + 'px'; b.style.bottom = Math.max(0, innerHeight - r.bottom) + 'px';
   const ex = c.extra(pk), h = `<div class="pg-who"><span class="pg-avs">${i.av.slice(0, 3).map(id => avChip(id)).join('')}</span><span class="pg-tx"><b class="pg-lb">${esc(i.lb)}</b><small class="pg-hint">${n > 3 ? `${n} pessoas · ` : ''}Toque no destino</small></span></div>
     <div class="pg-bts">${ex.map((x, j) => `<button class="nbtn press pg-bt" data-pgx="x${j}">${x.l}</button>`).join('')}${sep ? `<button class="nbtn press pg-bt" data-pgx="sep">${sep}</button>` : ''}<button class="nbtn press pg-bt pg-no" data-pgx="no">Cancelar</button></div>`;
-  const was = b.hidden; b.classList.toggle('pg-tall', r.width < 600 && (ex.length > 1 || ex.length > 0 && !!sep || innerWidth < 350 && !!sep));
-  if (b._h !== h){ b._h = h; b.innerHTML = h; } b.hidden = false;
+  const was = !winOn(b); b.classList.toggle('pg-tall', r.width < 600 && (ex.length > 1 || ex.length > 0 && !!sep || innerWidth < 350 && !!sep));
+  if (b._h !== h){ b._h = h; b.innerHTML = h; } winShow(b, true);
   if (was && !flxCalm()) b.firstElementChild.animate([{opacity:0, transform:'translateY(10px)'}, {opacity:1, transform:'none'}], {duration:220, easing:'cubic-bezier(.2,1.2,.4,1)'});
 }
 /* depois da mudança: o que foi feito e o Desfazer, logo acima do rodapé */
 function pgMsg(c){
   const u = PG.un, old = document.getElementById('pgMsg'), f = pgFoot(), ok = u && c && f && !PG.pick && c.sig() === u.sig && performance.now() < u.end;
-  if (!ok){ if (u && (!c || c.sig() !== u.sig || performance.now() >= u.end)) PG.un = null; if (old) old.hidden = true; return; }
+  if (!ok){ if (u && (!c || c.sig() !== u.sig || performance.now() >= u.end)) PG.un = null; if (old) winShow(old, false); return; }
   // celular baixo: o aviso ficaria em cima dos pontos sendo divididos; ele espera a cena acabar, sem perder tempo de Desfazer
   const it = G.mode === 'stop' && G.phase === 'review' && G.seq && G.seq[G.si], cd = it && adJn(it.ci, it.id) && modeEl.querySelector('.adx-cd .vtc-split.live');
   if (cd && !u.hold && cd.getBoundingClientRect().bottom > f.getBoundingClientRect().top - 66){ u.hold = performance.now() + 4100; u.end += 4100; clearTimeout(PG.unT); PG.unT = setTimeout(pgPaint, u.end - performance.now() + 50); setTimeout(pgPaint, 4120); }
-  if (cd && u.hold > performance.now()){ if (old) old.hidden = true; return; }
-  const b = pgEl('pgMsg', 'pg-msg'), r = f.getBoundingClientRect(), was = b.hidden || b._u !== u;
+  if (cd && u.hold > performance.now()){ if (old) winShow(old, false); return; }
+  const b = pgEl('pgMsg', 'pg-msg'), r = f.getBoundingClientRect(), was = !winOn(b) || b._u !== u;
   b.style.left = r.left + 'px'; b.style.width = r.width + 'px'; b.style.bottom = Math.max(0, innerHeight - r.top) + 'px';
   if (b._u !== u){ b._u = u; b.innerHTML = `<div class="pg-mb"><span class="pg-mt">${esc(u.msg)}</span><button class="nbtn press pg-bt" data-pgx="undo">Desfazer</button><i class="pg-tb"></i></div>`; b.querySelector('.pg-tb').animate([{transform:'scaleX(1)'}, {transform:'scaleX(0)'}], {duration: u.end - performance.now(), fill:'forwards'}); }
-  b.hidden = false; if (was && !flxCalm()) b.firstElementChild.animate([{opacity:0, transform:'translateY(14px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.4,.4,1)'});
+  winShow(b, true); if (was && !flxCalm()) b.firstElementChild.animate([{opacity:0, transform:'translateY(14px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.4,.4,1)'});
 }
 function pgBarTap(e){
   const b = e.target.closest('[data-pgx]'); if (!b || performance.now() < PG.sup) return; const x = b.dataset.pgx, c = pgCtx();
@@ -8543,7 +8641,8 @@ function tvMiFit(){
   const rot = TVM.zoom && (W < H) !== (w < h), s = rot ? Math.min(W / h, H / w) : Math.min(W / w, H / h);
   k.style.width = w + 'px'; k.style.height = h + 'px'; k.style.setProperty('--tvmi-m', tvCfg().safe + '%'); k.style.setProperty('--tvmi-s', s.toFixed(4)); k.style.setProperty('--tvmi-r', rot ? '90deg' : '0deg');
 }
-function tvMiZoom(on){ TVM.zoom = !!on; nv.classList.toggle('tvmi-z', TVM.zoom); const b = $('#tvmiZm'); if (b){ b.innerHTML = svg(TVM.zoom ? TVMI_X : TVMI_Z, 2); b.setAttribute('aria-label', TVM.zoom ? 'Fechar a prévia ampliada' : 'Ampliar a prévia'); } tvMiFit(); }
+function tvMiZoom(on){ const r0 = nv.getBoundingClientRect(); TVM.zoom = !!on; nv.classList.toggle('tvmi-z', TVM.zoom); const b = $('#tvmiZm'); if (b){ b.innerHTML = svg(TVM.zoom ? TVMI_X : TVMI_Z, 2); b.setAttribute('aria-label', TVM.zoom ? 'Fechar a prévia ampliada' : 'Ampliar a prévia'); } tvMiFit();
+  if (calm() || nv.hidden || nv._out) return; const r = nv.getBoundingClientRect(); nv.animate([{translate:`${r0.left + r0.width / 2 - r.left - r.width / 2}px ${r0.top + r0.height / 2 - r.top - r.height / 2}px`, scale: String(r0.width / r.width), opacity:.6}, {translate:'0 0', scale:'1', opacity:1}], {duration:260, easing:'cubic-bezier(.22,1,.36,1)'}); }
 const TVMI_X = '<path d="M6 6l12 12M18 6 6 18"/>', TVMI_Z = '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>';
 /* mexendo na margem, a moldura aparece um instante na prévia */
 function tvMiGuide(k){ const b = $('#tvmiBox'); if (!b || k !== 'safe') return; b.classList.add('aj'); clearTimeout(TVM.gt); TVM.gt = setTimeout(() => b.classList.remove('aj'), 1600); }
@@ -10297,10 +10396,7 @@ function armBack(){ if (backArmed) return; try{ history.pushState({lousa:1}, '')
 addEventListener('popstate', () => {
   backArmed = false;
   if (TVM.zoom){ tvMiZoom(false); armBack(); return; }
-  if ($('#cfm.pd-dg')){ $('#cfm [data-c="no"]').click(); armBack(); return; }
-  if (!moreMenu.hidden){ toggleMore(false); armBack(); return; }
-  if (win === 'tp' && MV.tjFine){ tjGo(0); armBack(); return; }
-  if (win){ sheetBack(); armBack(); return; }
+  if (topBack()){ armBack(); return; }
   if (CJ.el && modeOpen()){ const x = CJ.el.querySelector('[data-cj="x"]'); if (x) x.click(); armBack(); return; }
   if (presenting){ exitPresent(); armBack(); return; }
   if (PF.sh && PF.sh.pg && modeOpen()){ PF.sh.podium(); armBack(); return; }
@@ -10724,7 +10820,7 @@ function sendReact(e){
 const rbar = $('#rbar');
 rbar.innerHTML = REACTS.map(e => `<button data-rx="${e}" aria-label="Reação">${e}</button>`).join('') + `<button class="rlob" data-lob="1" aria-label="Saguão">${svg('<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14 6.5l3 3"/>', 2)}</button>`;
 rbar.addEventListener('click', e => { if (e.target.closest('[data-lob]')){ LOB.open ? closeLobby() : openLobby(); return; } const b = e.target.closest('[data-rx]'); if (b) sendReact(b.dataset.rx); });
-function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); rbar.hidden = !(NET.role && NET.myReady && !presenting && !win && !modeOpen() && !vjBack()); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } vjSync(); }
+function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); winShow(rbar, !!(NET.role && NET.myReady && !presenting && !win && !modeOpen() && !vjBack())); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } vjSync(); }
 
 
 /* ---------- saguão: enquanto esperam, quem já terminou desenha junto numa tela só (a tinta some sozinha) ---------- */
@@ -10743,10 +10839,10 @@ function lobSize(){
 }
 function openLobby(){
   if (!NET.role || !lobAllowed()) return;
-  LOB.open = true; lobEl.hidden = false; document.body.classList.add('inlobby'); lobEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px';
+  LOB.open = true; winShow(lobEl, true); document.body.classList.add('inlobby'); lobEl.style.top = Math.max(0, $('.top').getBoundingClientRect().bottom) + 'px';
   lobSize(); lobLoop(); updateReactBar(); sfx('ui'); checkTurn();
 }
-function closeLobby(){ if (!LOB.open) return; LOB.open = false; lobEl.hidden = true; setTimeout(checkTurn, 0); document.body.classList.remove('inlobby'); cancelAnimationFrame(LOB.raf); LOB.raf = 0; updateReactBar(); }
+function closeLobby(){ if (!LOB.open) return; LOB.open = false; winShow(lobEl, false); setTimeout(checkTurn, 0); document.body.classList.remove('inlobby'); cancelAnimationFrame(LOB.raf); LOB.raf = 0; updateReactBar(); }
 lobEl.querySelector('#lobClose').addEventListener('click', closeLobby);
 lobEl.querySelector('.lsz').addEventListener('click', e => { const b = e.target.closest('[data-lw]'); if (!b) return; LOB.w = +b.dataset.lw; lobEl.querySelectorAll('[data-lw]').forEach(x => x.classList.toggle('on', x === b)); });
 addEventListener('resize', () => { if (LOB.open) lobSize(); });
@@ -10982,11 +11078,13 @@ async function camStart(video, onCode){
 function camStop(){ cancelAnimationFrame(NV.raf); if (NV.stream){ NV.stream.getTracks().forEach(t => t.stop()); NV.stream = null; } }
 function nvClose(){
   const wasJoin = NV.mode === 'joinOn';
-  camStop(); NV.mode = null; nv.hidden = true; nv.innerHTML = ''; TVM.ok = TVM.zoom = false; nv.classList.remove('tvmi', 'tvmi-z');
+  camStop(); NV.mode = null; TVM.ok = TVM.zoom = false; if (!nv.hidden) winBye(nv, nvWipe);
   if (wasJoin && !NET.role){ joinStop(); joinSeq++; if (NET.room){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); } }
   if (NET.role === 'host') for (const [id, sl] of NET.slots){ try{ sl.pc.close(); }catch(_){} NET.slots.delete(id); }
 }
+function nvWipe(){ nv.hidden = true; nv.innerHTML = ''; nv.classList.remove('tvmi', 'tvmi-z'); vjSync(); }
 function nvShell(title, body){
+  winStay(nv);
   nv.classList.remove('tvmi', 'tvmi-z'); TVM.zoom = false;
   nv.innerHTML = `<div class="nv-head"><h2>${title}</h2><button class="x-btn press" data-nv="close" aria-label="Fechar">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button></div>${body}`;
   nv.hidden = false;
@@ -11072,7 +11170,7 @@ nv.addEventListener('click', e => {
   const b = e.target.closest('[data-nv]'); if (!b) return;
   const a = b.dataset.nv;
   if (a === 'close') nvClose();
-  if (a === 'text'){ const t = $('#nvText'); t.hidden = !t.hidden; }
+  if (a === 'text'){ const t = $('#nvText'); t.hidden = !t.hidden; if (!t.hidden && !calm()) t.animate([{opacity:0, translate:'0 -8px'}, {opacity:1, translate:'0 0'}], {duration:240, easing:'ease-out'}); }
   if (a === 'copy'){ const m = $('#nvMine'); m.select(); try{ navigator.clipboard.writeText(m.value).then(() => toast('Copiado'), () => document.execCommand('copy')); }catch(_){ document.execCommand('copy'); } }
   if (a === 'go') joinRoomOnline($('#nvCode').value);
   if (a === 'nettest'){ openNetTest(); return; }
@@ -13748,7 +13846,7 @@ modeEl.addEventListener('keydown', e => {
   const l = e.target.closest('.mix-l'); if (!l || NET.role !== 'host' || !G || G.phase !== 'setup') return; const g = l.parentElement.dataset.mixg, i = +l.dataset.i, x = mixCtx(), v = mixW(x.m, x.c, g), d = {ArrowRight:5, ArrowUp:5, ArrowLeft:-5, ArrowDown:-5}[e.key];
   if (d){ if (v[i] && v.filter(Boolean).length > 1) x.set(MIX[g].w, mixPut(v, i, v[i] + d)); } else if (e.key === ' ' || e.key === 'Enter') mixTap(x, g, i, l.parentElement); else return; e.preventDefault(); });
 /* janela das categorias: três modos de tocar, no lugar de toques repetidos na mesma peça */
-function mixCatClose(now){ const el = $('#mixCw'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); if (now){ el.remove(); return; } el.classList.add('bye'); setTimeout(() => el.remove(), 260); }
+function mixCatClose(now){ const el = $('#mixCw'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); if (now === true || calm()){ el.remove(); return; } el.classList.add('bye', 'bye-on'); setTimeout(() => el.remove(), 260); }
 function mixCatOpen(){
   mixCatClose(true); const el = document.createElement('div'), x0 = mixCtx(), D = {m:'on', on: new Set(x0.on)}; el.id = 'mixCw'; el.className = 'mix-cw';
   el.innerHTML = `<div class="mix-cb"></div><div class="mix-cs" role="dialog" aria-modal="true" aria-label="Categorias"><div class="mix-ch"><b class="mix-ct">Categorias</b><button class="mix-cx press" data-c="close" aria-label="Fechar">${mixSv(PD_I.x, 'mix-cxi')}</button></div>
@@ -13839,10 +13937,7 @@ function ssLkOpen(){
 /* a prévia é desenhada no tamanho de uma tela de verdade (celular deitado, controle, TV) e reduzida por transform:
    margens, lâmpadas e a medida da palavra ficam iguais às do jogo */
 function ssLkScale(pv){ const f = pv.querySelector('.ss-lkfr'), i = f && f.firstElementChild; if (i && i.offsetWidth) i.style.transform = `scale(${f.clientWidth / i.offsetWidth})`; }
-function ssLkClose(now){ const el = $('#ssLk'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); el._ro && el._ro.disconnect();
-  if (now){ el.remove(); return; }
-  el.querySelector('.ss-lkbg').animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'});
-  el.querySelector('.ss-lkwin').animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(12px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); }
+function ssLkClose(now){ const el = $('#ssLk'); if (!el) return; if (now === true){ removeEventListener('keydown', el._key); el._ro && el._ro.disconnect(); el.remove(); return; } if (el._bye) return; el._ro && el._ro.disconnect(); cardBye(el); }
 function ssLkDraw(){
   const el = $('#ssLk'); if (!el || el._bye) return;
   if (!G || G.mode !== 'senha' || G.phase !== 'setup' || NET.role !== 'host'){ ssLkClose(); return; }
@@ -14057,8 +14152,7 @@ function ssKeepHTML(){
 function ssKeepRun(root){ const el = root.querySelector('.ss-gd'); if (!el || !G.sack || !G.sack.n || MV.ssKp === G.gid || el._io || typeof IntersectionObserver === 'undefined') return;
   el._io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting) || MV.ssKp === G.gid) return; MV.ssKp = G.gid; el._io.disconnect(); const b = ssMid(el.querySelector('.ss-gdb')); for (let i = 0; i < Math.min(5, G.sack.n); i++) ssSlip(el, {x: b.x + (i % 2 ? 1 : -1) * (24 + i * 9), y: b.y - 120}, '', {wait: 260 + i * 170}); }, {threshold:.7}); el._io.observe(el); }
 /* janela "Palavras guardadas" (só o anfitrião). As palavras abrem embaçadas: ele também joga */
-function ssSackClose(){ const el = $('#ssSk'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); el.querySelector('.ss-lkbg').animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'});
-  el.querySelector('.ss-lkwin').animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(12px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); if (G && (G.mode === 'senha' || bagIm())){ MV.lastHtml = ''; renderMode(); } }
+function ssSackClose(){ const el = $('#ssSk'); if (!el || el._bye) return; cardBye(el); if (G && (G.mode === 'senha' || bagIm())){ MV.lastHtml = ''; renderMode(); } }
 function ssSackOpen(){
   const old = $('#ssSk'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'ssSk'; el.className = 'ss-lk';
   el.innerHTML = `<div class="ss-lkbg"></div><div class="ss-lkwin ss-bnwin" role="dialog" aria-modal="true" aria-label="${ssQ('Senhas guardadas')}"><div class="ss-lkhd"><b class="ss-lkt">${ssQ('Senhas guardadas')}</b><button class="ss-lkx press" data-sk="close" aria-label="Fechar">${ssI('x', 2.4)}</button></div>
@@ -14242,8 +14336,7 @@ function ssBanFx(root){ root.querySelectorAll('.ss-bnst').forEach(x => { const a
   x.animate([{opacity:0, transform:'rotate(-14deg) scale(2.4)', easing:'cubic-bezier(.5,0,.8,.4)'}, {opacity:1, transform:'rotate(-5deg) scale(.94)', offset:.6}, {opacity:1, transform:'rotate(-7deg)'}], {duration:360});
   setTimeout(() => { if (!x.isConnected) return; ssSnd('hit', .6); ssSparks(x, [ssNo(), '#fff'], x.closest('.ss-wrow'), 12, 46); }, 210); }); }
 /* janela "Palavras banidas" (só o anfitrião: a lista é do aparelho dele) */
-function ssBanClose(){ const el = $('#ssBn'); if (!el || el._bye) return; el._bye = 1; removeEventListener('keydown', el._key); el.querySelector('.ss-lkbg').animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'});
-  el.querySelector('.ss-lkwin').animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(12px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); if (G && (G.mode === 'senha' || bagIm())){ MV.lastHtml = ''; renderMode(); } }
+function ssBanClose(){ const el = $('#ssBn'); if (!el || el._bye) return; cardBye(el); if (G && (G.mode === 'senha' || bagIm())){ MV.lastHtml = ''; renderMode(); } }
 function ssBanOpen(){
   const old = $('#ssBn'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'ssBn'; el.className = 'ss-lk';
   el.innerHTML = `<div class="ss-lkbg"></div><div class="ss-lkwin ss-bnwin" role="dialog" aria-modal="true" aria-label="${ssQ('Senhas banidas')}"><div class="ss-lkhd"><b class="ss-lkt">${ssQ('Senhas banidas')}</b><button class="ss-lkx press" data-bn="close" aria-label="Fechar">${ssI('x', 2.4)}</button></div>
@@ -14549,7 +14642,6 @@ function ssBagAfter(){ modeEl.classList.toggle('ss-kbo', modeEl.classList.contai
 function ssAfter(){
   if (G.phase === 'prep') ssCnRun(modeEl);
   if (G.phase === 'teams'){ const b = modeEl.querySelector('.ss-draw'); if (b) ssDrawFit(b); ssDrawAnim(modeEl); if (b && G.draw.st !== 'run' && !(PG.d && PG.d.on)){ G.pl.forEach(id => ssMoveDv(b, id, ssTeamOf(id), false)); ssDrawNote(b); } }   // o anfitrião mudou alguém: anda aqui também
-  if (G.phase !== 'setup') ssLkClose(true);
   if (G.phase === 'bag') ssBagAfter();
   if (G.phase === 'vez') ssTlRun(modeEl);
   if (G.phase !== 'vez' && G.phase !== 'score') MV.ssBan = false; else ssBanFx(modeEl);
@@ -14844,10 +14936,9 @@ function confirmBox(o){
   el.innerHTML = `<div class="cfm-s"></div><div class="cfm-c" role="dialog" aria-modal="true">${o.art || ''}<b>${o.title}</b><p>${o.text}</p>
     <div class="cfm-b"><button class="nbtn press" data-c="no">${o.no || 'Cancelar'}</button><button class="nbtn pri press ${o.warn ? 'warn' : ''}" data-c="ok">${o.ok}</button></div></div>`;
   document.body.appendChild(el);
-  const card = el.querySelector('.cfm-c'), scr = el.querySelector('.cfm-s');
-  scr.animate([{opacity:0}, {opacity:1}], {duration:200});
-  card.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
-  const close = () => { scr.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}); card.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(10px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); };
+  const scr = el.querySelector('.cfm-s');
+  cardIn(el);
+  const close = () => cardBye(el);
   el.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (e.target === scr || (b && b.dataset.c === 'no')){ close(); return; }
     if (b && b.dataset.c === 'ok'){ close(); closeSheet(); setTimeout(o.onOk, 320); } });
 }
@@ -14860,10 +14951,9 @@ function numBox(o){
     <div class="cfm-b"><button type="button" class="nbtn press" data-c="no">Cancelar</button><button type="submit" class="nbtn pri press" data-c="ok">OK</button></div></form>`;
   document.body.appendChild(el);
   const card = el.querySelector('.cfm-c'), scr = el.querySelector('.cfm-s'), inp = el.querySelector('input');
-  scr.animate([{opacity:0}, {opacity:1}], {duration:200});
-  card.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
+  cardIn(el);
   setTimeout(() => { inp.focus(); inp.select(); }, 60);
-  const close = () => { scr.animate([{opacity:1}, {opacity:0}], {duration:160, fill:'forwards'}); card.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(10px) scale(.97)'}], {duration:160, fill:'forwards'}).onfinish = () => el.remove(); };
+  const close = () => cardBye(el);
   el.addEventListener('click', e => { if (e.target === scr || e.target.closest('[data-c="no"]')) close(); });
   card.addEventListener('submit', e => { e.preventDefault(); const n = Math.round(+inp.value);
     if (inp.value === '' || !isFinite(n)){ inp.focus(); return; }
@@ -15833,7 +15923,7 @@ ImStage.prototype.sync = function(){
 };
 /* a hora do anfitrião acabou de ser medida (quem volta recebe o jogo antes dela): o roteiro recomeça no ponto certo */
 function imClock(){ if (IMS && !IMS.dead && stageOn()){ IMS.key = ''; renderMode(); } }
-ImStage.prototype.live = function(){ if (G.phase === 'clue' && G.sh && this.shw !== G.sh.at) this.fly1 = G.step + G.order[G.sh.i]; this.tlSync(); const bx = $('#cfm[data-imk]'); if (bx && bx.dataset.imk !== imBoxK()){ bx.remove(); imResize(); }   // a vez passou com a caixa aberta
+ImStage.prototype.live = function(){ if (G.phase === 'clue' && G.sh && this.shw !== G.sh.at) this.fly1 = G.step + G.order[G.sh.i]; this.tlSync(); const bx = $('#cfm[data-imk]'); if (bx && bx.dataset.imk !== imBoxK()) cardBye(bx, imResize);   // a vez passou com a caixa aberta
   const r = imMine(); if (this.cd && r && G.phase !== 'last') this.text(imCard(r)); if (this.rd !== this.key) return; const f = IM_LV[G.phase]; if (f) f(this); };
 
 /* ---------- onde o palco mora ---------- */
@@ -15871,7 +15961,7 @@ function imPts(){ const s = IMS; s.sheet('Corrigir os pontos', `<div class="im-h
 /* resposta digitada: caixa própria, com o teclado do aparelho */
 function imAskBox(){
   const old = $('#cfm'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'cfm'; el.innerHTML = `<div class="cfm-s"></div><form class="cfm-c" role="dialog" aria-modal="true" novalidate><b>Qual é a palavra?</b><p>${G.cat ? `Categoria: ${esc(G.cat)}` : 'Você só tem uma resposta.'}</p><input class="im-gi" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Sua resposta"><div class="cfm-b"><button type="button" class="nbtn press" data-c="no">Cancelar</button><button type="submit" class="nbtn pri press">Responder</button></div></form>`; document.body.appendChild(el);
-  const c = im$('.cfm-c', el), i = im$('input', el), end = () => { el.remove(); imResize(); }; c.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:IM_EO}); setTimeout(() => i.focus(), 60); el.addEventListener('click', e => { if (e.target.closest('.cfm-s,[data-c="no"]')) end(); });
+  const c = im$('.cfm-c', el), i = im$('input', el), end = () => cardBye(el, imResize); cardIn(el); setTimeout(() => i.focus(), 60); el.addEventListener('click', e => { if (e.target.closest('.cfm-s,[data-c="no"]')) end(); });
   c.addEventListener('submit', e => { e.preventDefault(); if (!i.value.trim()){ i.focus(); return; } if (imOn() && G.phase === 'last') act({t:'guess', x: i.value}); end(); });
 }
 const imBoxK = () => [G.gid, G.spin, G.step, G.phase, G.phase === 'clue' ? G.ci + (G.sh ? 's' : '') : ''].join('|');
@@ -15879,7 +15969,7 @@ const imBoxK = () => [G.gid, G.spin, G.step, G.phase, G.phase === 'clue' ? G.ci 
 function imClueBox(){
   const w = G.phase === 'write', id = w ? myId() : G.order[G.ci], me = id === myId(), k = G.gid + '|' + G.spin + '|' + G.step, ci = G.ci, r = imMine(); if (!w && G.phase !== 'clue') return;
   const old = $('#cfm'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'cfm'; el.dataset.imk = imBoxK(); el.innerHTML = `<div class="cfm-s"></div><form class="cfm-c" role="dialog" aria-modal="true" novalidate><b>${me ? 'Sua dica' : `Dica de ${esc(gName(id))}`}</b><p class="im-gp">${w ? 'Ninguém vê até todos escreverem.' : me ? 'Fale em voz alta também, se quiser.' : 'Anote o que a pessoa falou.'}</p><input class="im-gi" maxlength="28" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Dica" value="${w && MV.imMy && MV.imMy.k === k ? esc(MV.imMy.x) : ''}"><div class="cfm-b"><button type="button" class="nbtn press" data-c="no">Cancelar</button><button type="submit" class="nbtn pri press">${w ? 'Pronto' : 'Mostrar'}</button></div></form>`; document.body.appendChild(el);
-  const c = im$('.cfm-c', el), i = im$('input', el), end = () => { el.remove(); imResize(); }; c.animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:IM_EO}); setTimeout(() => i.focus(), 60); el.addEventListener('click', e => { if (e.target.closest('.cfm-s,[data-c="no"]')) end(); });
+  const c = im$('.cfm-c', el), i = im$('input', el), end = () => cardBye(el, imResize); cardIn(el); setTimeout(() => i.focus(), 60); el.addEventListener('click', e => { if (e.target.closest('.cfm-s,[data-c="no"]')) end(); });
   c.addEventListener('submit', e => { e.preventDefault(); const x = imClueTx(i.value); if (!x){ i.focus(); return; } if (me && r && !r.i && imSame(x, r.w)){ im$('.im-gp', el).textContent = 'Essa é a própria palavra. Escreva uma dica sobre ela.'; i.select(); return; }
     end(); if (!imOn() || k !== G.gid + '|' + G.spin + '|' + G.step) return; if (w){ if (G.phase === 'write'){ MV.imMy = {k, x}; act({t:'cl', x, s: G.step}); if (IMS) IMS.live(); } } else if (G.phase === 'clue' && G.ci === ci) act({t:'clue', i: ci, s: G.step, x}); });
 }
