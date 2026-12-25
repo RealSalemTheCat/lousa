@@ -547,6 +547,7 @@ html[data-scheme=dark] .seg.ind::before,html[data-scheme=dark] .tabs.ind::before
 /* saindo (winBye): sem animação própria. O toque para aqui: não faz nada nem passa para o que está embaixo */
 .bye-on{animation:none!important;user-select:none;-webkit-user-select:none}
 /* linha que saiu da lista (rowFlow): esmaece onde estava, fora da conta do tamanho */
+.sheet-body,.pr-wb,.pd-l,.mode.fl-set > .mb{position:relative} /* recorta a linha que sai (rowFlow) */
 .fl-out{position:absolute!important;margin:0!important;box-sizing:border-box;z-index:0;pointer-events:none;animation:none!important}
 .mode-out,.mode-out *{animation:none!important;transition:none!important}
 /* ---------- painéis (Jogador, Sala, Jogo, Tema, Ajustes) ----------

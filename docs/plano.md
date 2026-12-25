@@ -543,3 +543,7 @@ Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na prepa
 2. **Janela dos ajustes** (pedido do dono, 25/12): a preparação ficou só com a chave e um resumo, que abre a janela “Prendas” com o resto. Feitos junto: passo “Se saiu mal? Paga!” no “Como joga” (a cena de verdade, conforme as regras), predefinições prontas “Pague o mico” e “Castigo” e guia no CLAUDE.md. Falta: o dono conferir no celular e no Telão. “Votou sozinho”, “Pode trocar uma vez”, o limite de doses e o tomate são ideias nossas.
 3. **Impostor** (v217): a mesma cena, com a máscara de quem paga caindo junto com a placa. Quando se paga: último da partida, último a cada X rodadas, impostor pego que errou a palavra e inocente acusado (os dois últimos são ideias nossas). Predefinições “Pague o mico” e “Pegou, pagou”, passo no “Como joga” e quatro cenas no laboratório.
 4. Outros jogos, em ordem: Super Senha, Adedonha e Junta 5 no placar da rodada, Segue o Fluxo e Rabisco.
+
+## 24. Preparação: texto que piscava por cima das predefinições (dez/2026; falta o dono conferir no celular)
+
+Com a lista rolada, trocar de opção fazia o texto antigo aparecer por um instante fora da lista. Feito para os sete jogos e para as janelas que usam a mesma passagem (`rowFlow`): a linha que sai fica dentro da lista, e o que a pessoa tocou não sai do lugar quando muda algo acima. Teste: `node tests/preparacao.js`.

@@ -34,6 +34,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
   - A tela do jogo sai por `modeLeave`: minimizar recolhe até o cartão "voltar ao jogo".
   - **Voltar do celular** passa por `topBack()`, que fecha só o que está por cima. Janela nova que cobre tudo entra lá.
   - **Linhas que mudam** (preparação e janelas): `rowFlow` faz deslizar o que fica, surgir o que chega e apagar o que sai, reconhecendo cada linha pelo nome (`rowKeys`). Vale sozinho para ajuste novo.
+  - **Lista que usa `rowFlow` é `position:relative`** no `app.css`: a linha que sai é solta e, sem isso, escapava do recorte e piscava por cima das predefinições. Com a lista rolada, `flHold` mantém no lugar a linha tocada, mesmo que mude algo acima dela. Teste: `node tests/preparacao.js [jogo]`.
   - Teste: `node tests/janelas.js [caso]`. Ele vigia toda camada solta da página; janela nova ganha uma linha em `CASOS`.
 - **Quem entra vai para onde o jogo está** (`vjLand`, `vjGame`): entrou com partida rolando, vai direto para ela; sem partida, abre a janela da Sala. No convidado, partida nova (`G.gid`) e o fim da preparação tiram da frente o que estiver aberto (Sala, resumo, convite, menu, saguão, tela cheia), tudo saindo animado. Só nesses dois momentos: no meio da partida a janela fica como a pessoa deixou. Janela nova que cobre o jogo entra em `vjGame`.
 - **Cartão “voltar ao jogo”** (`vj-`, no mesmo `.mpill`): quem está na lousa com partida rolando vê a cor, a arte (`gcArt`) e o gesto do jogo. Encolhe quando a pessoa usa a lousa (`vjBusy`) e cresce depois de 7 s parada. Voltando de uma queda (`VJ.st = 'wait'`), diz “Voltando para a sala…”; o jogo sai de `g` na sessão do convidado. A etiqueta pequena ficou só na escrita do Segue o Fluxo, em que a lousa é o jogo. `vjSync` é o único que mostra e esconde o `pill`. Teste: `node tests/entrada.js` (JANELA, DIRETO, CARTAO, VOLTA, PRONTO, MOSTRA, QUEDA, CORTA, COBRE, TOQUE).
@@ -471,6 +472,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas de
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.
   - `final.js`: a final das partidas e o total lacrado (seção própria).
+  - `preparacao.js [jogo]`: preparação dos sete jogos rolada para baixo, tocando em cada opção; falha com ESCAPA (texto fora da lista), EMPURRA (o que foi tocado muda de lugar), SOBRA e VAZIO.
   - `janelas.js [caso|linhas]`: abre cada janela, fecha de todos os jeitos e olha quadro a quadro; falha com SOME (sumiu sem passagem), SURGE, ABRE, FICA, SOBRA e LINHAS (`PARTE=1/3`, `CEL=1280x800 PANES=center`, `SCH`, `FOTOS=1`).
   - `resumo.js`: resumo do jogador aberto e fechado nos jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
