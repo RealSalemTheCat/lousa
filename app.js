@@ -2565,7 +2565,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 207')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 210')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3978,7 +3978,7 @@ const half = n => Math.max(1, Math.ceil(n / 2));
 /* partida nova na mesma sala: código novo, para nada guardado pela anterior (animação já vista, palpite, ação atrasada) valer nela */
 function gNew(){ const lab = G.gid === MV.labG; G.gid = uid().slice(0, 6); if (lab) MV.labG = G.gid; }
 function gPlayers(){ return NET.roster.filter(r => r.st !== 'off'); }
-function gCard(id){ return NET.roster.find(x => x.id === id) || (G && G.cards && G.cards[id]) || {id, name:'Jogador'}; }
+function gCard(id){ return NET.roster.find(x => x.id === id) || (G && G.cards && G.cards[id]) || (G && G.cj && G.cj.c && G.cj.c[id]) || {id, name:'Jogador'}; }
 function gName(id){ return gCard(id).name || 'Jogador'; }
 const gOnline = id => gPlayers().some(p => p.id === id);
 /* todos que já jogaram esta partida (quem saiu continua no placar e pode ser ajustado) */
@@ -4022,7 +4022,7 @@ const GAS = new Map();
 function gaSeen(id, sid, n){ let e = GAS.get(id); if (!e || e.sid !== sid){ e = {sid, ns: new Set()}; GAS.set(id, e); } if (e.ns.has(n)) return true; e.ns.add(n); if (e.ns.size > 200){ e.ns.delete(e.ns.values().next().value); } return false; }
 function gaSeenSnap(){ const o = {}; GAS.forEach((e, id) => { o[id] = {sid: e.sid, ns: [...e.ns].slice(-60)}; }); return o; }
 function gaSeenLoad(o){ GAS.clear(); for (const id in (o || {})) GAS.set(id, {sid: o[id].sid, ns: new Set(o[id].ns || [])}); }
-function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } voteArm(); G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
+function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } if (G.cj && G.phase !== 'setup') cjLeave(); voteArm(); G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
 
 const STOP_DEF = {ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip', tieV:'ok', endm:'free', rounds:5, goal:300};
 function startMode(kind){
@@ -4110,9 +4110,10 @@ const PD_READY = {
     ['apont', 'Apontando', 'Sem votar no celular', '3, 2, 1 e todo mundo aponta', {cfg:{vt:'hand', score:'cards'}}],
     ['foge', 'Fuja da foto', 'Ninguém quer sair', 'ponto para quem escapa da foto', {cfg:{score:'flee'}}],
     ['pic', 'Sem filtro', 'Só adultos', 'zoeira e picantes, voto sem rosto', {cfg:{lv:[2, 3], show:false}}],
+    ['mad', 'Madrugada', 'Mais de 18', 'picantes e +18, voto sem rosto', {cfg:{lv:[3, 4], show:false}}],
     ['turma', 'Da turma', 'Piadas internas', '3 perguntas de cada um no saco', {cfg:{src:['bag'], bagN:3, rounds:12}}],
     ['ano', 'Fim de ano', 'Confraternização', 'festas, amigos, micos e futuro', {cfg:{rounds:12, cats:['ano', 'festa', 'turma', 'mico', 'futuro']}}],
-    ['fam', 'Em família', 'Para todas as idades', 'só leves, sem limite de tempo', {cfg:{lv:[1], vtime:0, cats:['dia', 'turma', 'futuro', 'mico', 'ese', 'tela', 'comida', 'viagem', 'ano']}}],
+    ['fam', 'Em família', 'Para todas as idades', 'só leves, sem pimenta nem limite de tempo', {cfg:{lv:[1], vtime:0, pim:0, cats:['dia', 'fam', 'turma', 'futuro', 'mico', 'ese', 'tela', 'comida', 'viagem', 'ano']}}],
     ['marat', 'Maratona', 'Partida longa', '25 perguntas, ponto para a foto', {cfg:{rounds:25, score:'cards', board:5}}]]};
 /* ícone e cor de cada pronta: a mesma paleta das regras prontas do Super Senha; a equilibrada é sempre a laranja */
 const PD_FACE = {
@@ -4121,7 +4122,7 @@ const PD_FACE = {
   con: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], calma:['leaf', '#3ddc84'], marat:['trophy', '#b993ff']},
   rabisco: {clas:['card', '#ffad2a'], app:['phone', '#4fc3f7'], rapid:['bolt', '#5aa9ff'], saco:['bag', '#b993ff'], atel:['pencil', '#ff8fb1']},
   impostor: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], escuro:['eye', '#b993ff'], cump:['swap', '#ff5d6c'], pop:['tv', '#9fb3c8'], kids:['smile', '#3ddc84']},
-  cara: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], apont:['hand', '#c0ca33'], foge:['eye', '#2fc7b5'], pic:['flame', '#ff5d6c'], turma:['bag', '#b993ff'], ano:['gift', '#ff8fb1'], fam:['smile', '#3ddc84'], marat:['trophy', '#9fb3c8']}};
+  cara: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], apont:['hand', '#c0ca33'], foge:['eye', '#2fc7b5'], pic:['flame', '#ff5d6c'], mad:['moon', '#c86bff'], turma:['bag', '#b993ff'], ano:['gift', '#ff8fb1'], fam:['smile', '#3ddc84'], marat:['trophy', '#9fb3c8']}};
 const pdReady = m => (PD_READY[m] || []).map(([id, n, f, d, x]) => {
   const v = {cfg: Object.assign({}, pdDef(m), x.cfg)};
   (PD_VIS[m] || []).forEach(k => { if (!(x.cfg && k in x.cfg) && G.cfg[k] !== undefined) v.cfg[k] = G.cfg[k]; });
@@ -4353,6 +4354,7 @@ function bkAct(a){
 function gameAct(from, a){
   if (!G || NET.role !== 'host' || !a) return;
   const host = from === myId(), n = gPlayers().length;
+  if (a.t === 'cj'){ if (host) cjAct(a); return; } 
   if (G.mode === 'con'){ cxAct(from, a, host); return; }
   if (G.mode === 'rabisco'){ rsAct(from, a, host); return; }
   if (G.mode === 'impostor'){ imAct(from, a, host); return; }
@@ -6357,7 +6359,7 @@ function roundFlash(n){
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
-function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); renderMode1(); if (!TV.on) TPC.sync(); pfSync(); }
+function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); cjGhost(); renderMode1(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
 function renderMode1(){
   if (TV.on){ tvSoon(); return; }
   if (G && G.mode !== 'fluxo') pgPre(modeEl);
@@ -7450,6 +7452,7 @@ const LG_I = {
   list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', scale:'<path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>', gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
   pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  fire:'<path d="M12 3c1 3.500 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3.200 2-4.200.3 1.500 1 2.200 1.800 2.400C10.500 8.500 10.800 5.500 12 3z"/>',
   bag:'<path d="M8 6c0-2 2-3 4-3s4 1 4 3"/><path d="M7 6h10l2 5v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7z"/><path d="M9 6l3 3 3-3"/>'};
 function loungeArt(mode){
   if (mode === 'senha') return ssArt();
@@ -8510,7 +8513,7 @@ function tvFull(pe){
   if (G && G.mode === 'rabisco' && pe.card) rsSendAll(pe.card.id);
 }
 /* assinatura da fase: o anfitrião a manda de tempos em tempos; se a TV está em outra, perdeu alguma mensagem e pede tudo de novo */
-const tvSig = () => G ? [G.gid, G.mode, G.phase, G.round, G.step, G.ci, G.si, G.ri, G.rp, G.pi, G.spin].join('|') : '-';
+const tvSig = () => G ? [G.gid, G.mode, G.phase, G.round, G.step, G.ci, G.si, G.ri, G.rp, G.pi, G.spin].join('|') + (G.cj ? '|' + G.cj.at : '') : '-';
 function tvCfgSend(){ const c = tvCfg(); for (const pe of tvPeers()) pe.send({k:'tvcfg', c}); tvMiSend({k:'tvcfg', c}); }
 /* o que o anfitrião vê do telão: estado, tela e há quanto tempo ouviu o sinal dele */
 function tvInfo(){
@@ -8750,7 +8753,7 @@ function tvRelayQ(f, m){
   if (m.k === 'pong'){ clearTimeout(TVR.ft); TVR.ft = 0; tvRelayFlush(); return; }
   if (!TVR.ft) TVR.ft = setTimeout(tvRelayFlush, Math.max(15, 70 - (Date.now() - TVR.last)));
 }
-const gsSig = g => g ? [g.gid, g.mode, g.phase, g.round, g.step, g.ci, g.si, g.ri, g.rp, g.pi, g.spin, g.cur && g.cur.n, g.cur && g.cur.st, g.draw && g.draw.st, g.tn && g.tn.c0].join('|') : '-';
+const gsSig = g => g ? [g.gid, g.mode, g.phase, g.round, g.step, g.ci, g.si, g.ri, g.rp, g.pi, g.spin, g.cur && g.cur.n, g.cur && g.cur.st, g.draw && g.draw.st, g.tn && g.tn.c0].join('|') + (g.cj ? '|' + g.cj.at : '') : '-';
 /* cifrar é assíncrono e o tempo varia com o tamanho: a corrente mantém a ordem de saída */
 function tvRelayOut(o){ TVR.out = TVR.out.then(() => relaySeal(TVR.k, o)).then(d => { if (TVR.R) TVR.R.pub('r/' + TVR.id + '/d', d); }).catch(() => {}); }
 function tvRelayFlush(){
@@ -9186,7 +9189,7 @@ function tvMorph(a, b){
 function tvStamp(el){ el._w = el.innerHTML; const l = el.querySelectorAll('[data-k]'); for (let i = 0; i < l.length; i++) l[i]._w = l[i].innerHTML; }
 // som de quem acabou de entrar na tela
 function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
-function tvRender(){ if (!TV.el || TPC.hold(tvRender)) return; tvRender1(); TPC.sync(); pfSync(); }
+function tvRender(){ if (!TV.el || TPC.hold(tvRender)) return; tvRender1(); TPC.sync(); pfSync(); cjSync(); }
 function tvRender1(){
   if (!TV.pair && !TV.seek) tvPairWait();
   // sala anterior sem responder (o celular fechou o app ou abriu outra sala): volta ao pareamento
@@ -10298,6 +10301,7 @@ addEventListener('popstate', () => {
   if (!moreMenu.hidden){ toggleMore(false); armBack(); return; }
   if (win === 'tp' && MV.tjFine){ tjGo(0); armBack(); return; }
   if (win){ sheetBack(); armBack(); return; }
+  if (CJ.el && modeOpen()){ const x = CJ.el.querySelector('[data-cj="x"]'); if (x) x.click(); armBack(); return; }
   if (presenting){ exitPresent(); armBack(); return; }
   if (PF.sh && PF.sh.pg && modeOpen()){ PF.sh.podium(); armBack(); return; }
   if (G && modeOpen()){ modeMin = true; renderMode(); armBack(); return; }
@@ -13917,7 +13921,7 @@ function ssSetupHTML(){
     ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick'), 0, 'Som nos últimos 10 segundos.'))}
     ${optF()}
     <div class="ss-est"><span>${est[0]}</span><b>${est[1]}</b></div>
-    </div><div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-ss="start">${bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
+    </div><div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-ss="start">${bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 /* estimativa de duração para a mesa de agora */
 function ssEst(){
@@ -14183,6 +14187,7 @@ function ssCnHTML(tn){
 }
 /* as falas saem de quem dá a dica, uma pessoa por vez, e chegam à carta. Param sozinhas quando a tela muda */
 function ssCnRun(root){
+  if (CJ.go && !CJ.go.w){ setTimeout(() => root.isConnected && ssCnRun(root), 90); return; }   // a passagem do Como joga ainda cobre a tela
   const el = root.querySelector('.ss-cn'); if (!el || el._on) return; el._on = 1; const g = el.querySelector('.ss-cnag'), cd = el.querySelector('.ss-cnk'), D = [...el.querySelectorAll('.ss-cnd > .ss-cna')], n = D.length, loud = TV.on || NET.role === 'host', key = G.tn.id, first = MV.ssCnK !== key; MV.ssCnK = key;
   const at = (ms, f) => setTimeout(() => el.isConnected && f(), ms), A = (e, fr, o) => e && e.animate(fr, {fill:'backwards', ...o});
   if (first){ A(g, [{transform:'scale(0)'}, {transform:'scale(1.15)', offset:.6}, {transform:'none'}], {duration:520, easing:'ease-out'});
@@ -14242,21 +14247,27 @@ function ssBanClose(){ const el = $('#ssBn'); if (!el || el._bye) return; el._by
 function ssBanOpen(){
   const old = $('#ssBn'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'ssBn'; el.className = 'ss-lk';
   el.innerHTML = `<div class="ss-lkbg"></div><div class="ss-lkwin ss-bnwin" role="dialog" aria-modal="true" aria-label="${ssQ('Senhas banidas')}"><div class="ss-lkhd"><b class="ss-lkt">${ssQ('Senhas banidas')}</b><button class="ss-lkx press" data-bn="close" aria-label="Fechar">${ssI('x', 2.4)}</button></div>
-    <div class="ss-bnsr"><input class="ss-bnin" type="search" placeholder="${ssQ('Buscar senha')}" aria-label="${ssQ('Buscar senha')}" autocomplete="off"></div><div class="ss-lkbd ss-bnbd"><p class="ss-bnn" aria-live="polite"></p><div class="ss-bnl"></div></div>
+    <div class="ss-bnsr"><input class="ss-bnin" type="search" placeholder="${ssQ('Buscar senha')}" aria-label="${ssQ('Buscar senha')}" autocomplete="off"></div><div class="ss-lkbd ss-bnbd"><p class="ss-bnn" aria-live="polite"></p><div class="ss-bnl"></div>${caOn() ? '<div class="ca-bn2"></div>' : ''}</div>
     <div class="ss-lkft"><button class="lnk press" data-bn="all">Devolver todas</button><button class="nbtn pri press" data-bn="close">Pronto</button></div></div>`;
   document.body.append(el); const L = el.querySelector('.ss-bnl'), inp = el.querySelector('input'), note = el.querySelector('.ss-bnn');
   const D = at => { const d = new Date(at); return d.toLocaleDateString('pt-BR', {day:'numeric', month:'short'}).replace(' de ', ' ').replace('.', ''); };
-  const draw = () => { const q = normT(inp.value), A = ssBans(), F = A.filter(x => !q || normT(x.w).includes(q));
-    note.textContent = !A.length ? caOn() ? 'Nenhuma pergunta banida. Durante a pergunta, os controles do anfitrião têm “Banir a pergunta”.' : imOn() ? 'Nenhuma palavra banida. No placar da rodada, os controles do anfitrião têm “Banir a palavra”.' : 'Nenhuma senha banida. No fim de cada vez, toque em “Banir senha” para tirar uma do jogo.' : q && !F.length ? ssQ('Nenhuma senha banida com esse nome.') : `${ssQ(ssPl2(A.length, 'senha não é sorteada', 'senhas não são sorteadas'))} neste aparelho.`;
+  const q0 = () => normT(inp.value).trim(), draw = () => { const q = normT(inp.value), A = ssBans(), F = A.filter(x => !q || normT(x.w).includes(q));
+    note.textContent = !A.length ? caOn() ? 'Nenhuma pergunta banida. Dá para banir aqui embaixo ou, durante a partida, pelos controles do anfitrião.' : imOn() ? 'Nenhuma palavra banida. No placar da rodada, os controles do anfitrião têm “Banir a palavra”.' : 'Nenhuma senha banida. No fim de cada vez, toque em “Banir senha” para tirar uma do jogo.' : q && !F.length ? ssQ('Nenhuma senha banida com esse nome.') : `${ssQ(ssPl2(A.length, 'senha não é sorteada', 'senhas não são sorteadas'))} neste aparelho.`;
     el.querySelector('[data-bn="all"]').hidden = !A.length; el.querySelector('.ss-bnsr').hidden = A.length < 6 && !q;
-    L.innerHTML = F.map(x => `<div class="ss-bnrow" data-w="${esc(normT(x.w))}"><span class="ss-wcol"><b class="ss-w">${esc(x.w)}</b><small class="ss-bns">${[x.c, x.q === 'h' ? 'pelo anfitrião' : 'pela mesa', D(x.at)].filter(Boolean).map(esc).join(' · ')}</small></span><button class="nbtn press ss-bng" data-bn="back">Devolver</button></div>`).join(''); };
-  const back = ks => { S.g.ssBan = ssBans().filter(x => !ks.includes(normT(x.w))); if (G && G.ban) ks.forEach(k => { if (G.ban[k]){ G.ban[k].q = ''; G.ban[k].v = []; } }); save(); };
+    L.innerHTML = F.map(x => `<div class="ss-bnrow" data-w="${esc(normT(x.w))}"><span class="ss-wcol"><b class="ss-w">${esc(x.w)}</b><small class="ss-bns">${[x.c, x.q === 'h' ? 'pelo anfitrião' : 'pela mesa', D(x.at)].filter(Boolean).map(esc).join(' · ')}</small></span><button class="nbtn press ss-bng" data-bn="back">Devolver</button></div>`).join(''); caBanLast(el, q); };
+  const back = ks => { S.g[caOn() ? 'caBan' : 'ssBan'] = ssBans().filter(x => !ks.includes(normT(x.w))); if (G && G.ban) ks.forEach(k => { if (G.ban[k]){ G.ban[k].q = ''; G.ban[k].v = []; } }); save(); };
   draw(); inp.oninput = draw;
   el.addEventListener('click', e => { const t = e.target, b = t.closest('[data-bn]'), a = b && b.dataset.bn; if (t.classList.contains('ss-lkbg') || a === 'close'){ ssBanClose(); return; }
     if (a === 'back'){ const r = b.closest('.ss-bnrow'); if (r._go) return; r._go = 1; b.disabled = true; back([r.dataset.w]); ssSnd('pop'); const h = r.offsetHeight + 'px'; r.animate([{height:h, minHeight:'0px', opacity:1, transform:'none'}, {height:h, minHeight:'0px', opacity:0, transform:'translateX(40%)', offset:.5}, {height:'0px', minHeight:'0px', paddingTop:0, paddingBottom:0, opacity:0, transform:'translateX(40%)'}], {duration:380, fill:'forwards', easing:'ease-in-out'}).onfinish = draw; }
+    if (a === 'ban'){ const w = b.dataset.w, x = (CAB || []).find(y => normT(y.t) === w); if (x && !ssBans().some(y => normT(y.w) === w)){ ssBans().unshift({w: x.t, c: x.c, q:'h', at: Date.now()}); save(); ssSnd('pop'); draw(); const n = L.querySelector('.ss-bnrow'); if (n && !q0()) n.animate([{opacity:0, transform:'translateY(18px)'}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,.9,.3,1)'}); } }
     if (a === 'all') confirmBox({title:'Devolver todas?', text:`${ssQ(ssPl2(ssBans().length, 'senha volta', 'senhas voltam'))} a poder sair.`, ok:'Devolver', no:'Cancelar', warn:true, onOk: () => { back(ssBans().map(x => normT(x.w))); draw(); }}); });
   el._key = e => { if (e.key === 'Escape' && !$('#cfm')) ssBanClose(); }; addEventListener('keydown', el._key);
   el.querySelector('.ss-lkbg').animate([{opacity:0}, {opacity:1}], {duration:200}); el.querySelector('.ss-lkwin').animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
+}
+/* É a Sua Cara: as últimas perguntas que saíram neste aparelho, para banir depois da partida */
+function caBanLast(el, q){
+  const o = el.querySelector('.ca-bn2'); if (!o) return; const B = ssBanSet(), M = new Map((CAB || []).map(x => [normT(x.t), x])), F = (S.g.caUsed || []).slice().reverse().map(k => M.get(k)).filter(x => x && !B.has(normT(x.t)) && (!q || normT(x.t).includes(q))).slice(0, 30);
+  o.innerHTML = F.length ? `<b class="ca-bnt">Últimas que saíram</b>${F.map(x => `<div class="ss-bnrow"><span class="ss-wcol"><b class="ss-w">${esc(x.t)}</b><small class="ss-bns">${esc(x.c)}</small></span><button class="nbtn press ss-bng" data-bn="ban" data-w="${esc(normT(x.t))}">Banir</button></div>`).join('')}` : '';
 }
 function ssVezHTML(){
   const h = G.hist[G.vz.h], c = G.cfg, host = NET.role === 'host', me = myId(), canFix = host || me === h.dev, vt = G.vz.vote;
@@ -14741,7 +14752,7 @@ function ssBotThink(b, g){
 
 /* ---------- laboratório ---------- */
 async function ssLab(what, W){
-  labStart('senha'); await W(100); await ssBank(); await W(50);
+  labStart('senha'); await W(100); await ssBank(); await W(50); if (/^ss(how|go)$/.test(what)){ G.cfg.room = 'on'; return cjLab(what, W); }
   const cfg = {room:'on', dev:'host', who:'self', fmt:'teams', tsize:2, tmake:'s', tdraw:'all', src:['app', 'dic'], judge:'vote', enc:false, rounds:false, endm:'turns', turns:1, norep:false};
   if (what === 'ssbag'){ Object.assign(cfg, {src:['app', 'bag'], bagN:2, bagOld:8, bagEnd:'h'}); MV.labSack = SS_BOTW.slice(-12).map(w => ({w, at:0, n:0, in:1})); }
   if (what === 'sslr') Object.assign(cfg, {mode:'lr', lrN:8, lrTime:60, skipMode:'lim', skips:3});
@@ -15582,7 +15593,7 @@ class ImStage {
 const imSay = x => `<span class="im-fx">${x}</span>`, imHB = () => NET.role === 'host' ? `<button class="im-hb" data-im="ctl" aria-label="Controles do anfitrião">${IM_CTI}</button>` : '';
 const imGap = s => imMine() ? '<span class="im-sp0"></span>' : '';   // lugar da carta que mora no rodapé
 const imCard = r => { const c = G.cat ? `<small class="im-c1">Categoria: ${esc(G.cat)}</small>` : ''; return r.i ? `${c}<span class="im-c2">Você é o impostor</span><i class="im-c3">${r.m && r.m.length ? `Com você: ${esc(imNames(r.m))}` : c ? 'Finja que sabe a palavra.' : 'Descubra a palavra pelas dicas.'}</i>` : `${c}<span class="im-c2">${esc(r.w)}</span><i class="im-c3">Dê uma dica sem entregar.</i>`; };
-const imAskT = () => `${MV.imRq === G.gid + G.spin ? 'Pediu troca' : 'Pedir troca'}<small class="im-bs">${G.rq} de ${imNeed()}</small>`;
+const imAskT = () => `${MV.imRq === G.gid + G.spin ? caOn() ? 'Pediu veto' : 'Pediu troca' : caOn() ? 'Pedir veto' : 'Pedir troca'}<small class="im-bs">${G.rq} de ${imNeed()}</small>`;
 const imIn = () => (G.pl || []).includes(myId());
 const imWho = () => G.nimp > 1 ? 'os impostores' : 'o impostor';
 function imSeen(){ if (!imOn() || G.phase !== 'card' || !imIn() || MV.imSeen === G.gid + G.spin) return; MV.imSeen = G.gid + G.spin; act({t:'seen', d: G.spin}); if (IMS) IMS.live(); }
@@ -15933,7 +15944,7 @@ function imSetupHTML(){
     ${c.norep ? `<div class="mrow"><span>Já saíram neste aparelho</span><span class="im-qt"><span class="im-qn">${(S.g.imUsed || []).length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="reset">Zerar</button></span></div>` : ''}
     </div><div class="mgt">Palavras banidas</div><div class="mgroup"><div class="mrow"><span>Banidas até agora</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho, nem no Super Senha. No placar da rodada, o anfitrião pode banir a palavra pelos controles.')}
     </div><div class="mgt">Pontos</div><div class="mgroup"><div class="mdesc im-ptd">Impostor que escapa: <b>3</b>. Pego, mas acerta a palavra: <b>2</b>.<br>Quem votou no impostor: <b>2</b>, ou <b>1</b> se ele escapar ou acertar. Se a mesa vence, todos os inocentes ganham ao menos <b>1</b>.</div></div>${optF()}</div>
-    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
+    <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 function imSetClick(a, t){
   const c = G.cfg, k = t.dataset.k, v = t.dataset.v, set = (k, v) => act({t:'cfg', k, v});
@@ -16005,7 +16016,7 @@ function imBotThink(b, g){
 }
 /* ---------- laboratório ---------- */
 async function imLab(what, W){
-  labStart('impostor'); await ssBank(); await W(30); const me = myId(), ids = gPlayers().map(r => r.id), n = ids.length, k = imK(n), C = {rounds:5, vtime:60, ltime:20, last: what === 'imtype' ? 'type' : 'voice'}; Object.assign(G.cfg, C);
+  labStart('impostor'); await ssBank(); await W(30); if (/^im(how|go)$/.test(what)) return cjLab(what, W); const me = myId(), ids = gPlayers().map(r => r.id), n = ids.length, k = imK(n), C = {rounds:5, vtime:60, ltime:20, last: what === 'imtype' ? 'type' : 'voice'}; Object.assign(G.cfg, C);
   // a pessoa nunca é a impostora: ela vê a mesa como inocente, dá a primeira dica e marca a última chance
   const O = [me, ...ids.filter(i => i !== me)], I = O.slice(2, 2 + k); Object.assign(G, {round:2, pl:ids, order:O, totals: Object.fromEntries(O.map((i, j) => [i, [4, 2, 3, 1, 5, 0, 2, 3][j % 8]])), stats:{}, plog:[{r:1, t:'Rodada 1', it:{}, tot:{}}]});
   const role = () => { IMD = {gid: G.gid, d: G.spin = (G.spin || 0) + 1, w:'guarda-chuva', c:'Objetos', imps:I, rq:[], votes:{}}; Object.assign(G, {cat:'Objetos', nimp:k, seen:[], rq:0, sw:0, step:0, ci:0, ri:0, rp:'', dec:{}, dw:null, dby:0, voted:[], tie:[], rv:null, imps:null, word:'', gs:'', tup:0, vat:0, jd:'', gain:null, why:null}); MV.imSeen = MV.imRq = MV.imV = ''; imTell(); };
@@ -16045,11 +16056,11 @@ async function imLab(what, W){
    - Os votos nunca vão em G antes da apuração: moram em CAD, no anfitrião (salvo em lousa.cad). Em G.voted só quem já votou.
    - Os campos seguem a assinatura do Telão (tvSig, gsSig): round = pergunta, spin = sorteio (muda na troca), ri = votação de novo.
    - Nome sem celular (id nm-…) vota no aparelho do anfitrião, um de cada vez, com a tela “Passe o celular”. */
-const CA_DEF = {rounds:10, room:'on', vt:'cel', vtime:30, self:true, show:true, score:'maj', board:3, lv:[1, 2], cats:[], src:['app'], bagN:2, bagOld:0, norep:true, swap:true};
-const CA_ST = {rounds:[1, 1, 50, 'perguntas'], vtime:[5, 0, 180, 's'], board:[1, 0, 10, ''], bagN:[1, 1, 10, ''], bagOld:[1, 0, 50, '']};   // [passo, mínimo, máximo, unidade]
-const CA_SEG = {caroom:['room', ['on', 'off']], cavt:['vt', ['cel', 'hand']], casc:['score', ['maj', 'cards', 'flee']]};
-const CA_LV3 = [[1, 'Leve', '#3ddc84', 'smile', 'para qualquer mesa'], [2, 'Zoeira', '#ffad2a', 'wink', 'provoca, com carinho'], [3, 'Picante', '#ff5d6c', 'flame', 'só entre adultos']];
-const CA_LIVE = /^(vote|reveal|score)$/, CA_IN = 3000;   // a pergunta fica sozinha em cena antes de abrir a votação
+const CA_DEF = {rounds:10, room:'on', vt:'cel', vtime:30, self:true, show:true, score:'maj', board:3, lv:[1, 2], cats:[], src:['app'], bagN:2, bagOld:0, norep:true, swap:true, pim:1, pimw:'ini', pimx:3, pimr:'x2', p18:false};
+const CA_ST = {rounds:[1, 1, 50, 'perguntas'], vtime:[5, 0, 180, 's'], board:[1, 0, 10, ''], bagN:[1, 1, 10, ''], bagOld:[1, 0, 50, ''], pim:[1, 0, 9, ''], pimx:[1, 1, 20, 'pontos']};   // [passo, mínimo, máximo, unidade]
+const CA_SEG = {caroom:['room', ['on', 'off']], cavt:['vt', ['cel', 'hand']], casc:['score', ['maj', 'cards', 'flee']], capimw:['pimw', ['ini', 'pts']], capimr:['pimr', ['x2', 'bet', 'no']]};
+const CA_LV3 = [[1, 'Leve', '#3ddc84', 'smile', 'para qualquer mesa'], [2, 'Zoeira', '#ffad2a', 'wink', 'provoca, com carinho'], [3, 'Picante', '#ff5d6c', 'flame', 'ex, beijo e ciúme'], [4, 'Mais de 18', '#c86bff', 'moon', 'só entre adultos']];
+const CA_LIVE = /^(vote|reveal|score|pim)$/, CA_IN = 3000;   // a pergunta fica sozinha em cena antes de abrir a votação
 const caOn = () => !!(G && G.mode === 'cara'), caStaged = () => caOn() && CA_LIVE.test(G.phase);
 const caNd = id => /^nm-/.test(id || ''), caAq = id => caNd(id) || gOnline(id), caHere = () => (G.pl || []).filter(caAq);
 const caHand = () => G.cfg.vt === 'hand', caVT = () => caHand() || (G.pl || []).some(caNd) ? 0 : G.cfg.vtime, caSc = () => caHand() && G.cfg.score === 'maj' ? 'cards' : G.cfg.score;   // maj = votou com a maioria, cards = saiu na foto, flee = escapou da foto
@@ -16058,18 +16069,18 @@ const caKeep = () => { if (NET.role === 'host' && CAD) try{ localStorage.setItem
 function caLoad(){ if (CAD && G && CAD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.cad') || 'null'); if (d && G && d.gid === G.gid) CAD = d; }catch(_){} }
 
 /* ---------- perguntas (perguntas.js, carregado só quando o modo abre) ---------- */
-const CA_VER = 205;
+const CA_VER = 210;
 function caBank(){
   if (CAB) return Promise.resolve(CAB); if (caBankW) return caBankW;
   return caBankW = new Promise(res => {
-    const done = () => { CAB = (window.CA_BANK || []).flatMap(([id, c, , , txt]) => txt.split('\n').map(l => l.split('|')).filter(p => p.length === 3).map(p => ({t: p[0], h: p[1], n: +p[2], k: id, c}))); res(CAB); if (caOn() && G.phase === 'setup'){ MV.lastHtml = ''; renderMode(); } };
+    const done = () => { CAB = (window.CA_BANK || []).flatMap(([id, c, , , txt]) => txt.split('\n').map(l => l.split('|')).filter(p => p.length === 3).map(p => ({t: p[0], h: p[1], n: +p[2], k: id, c}))).concat((window.CA_HOT || []).flatMap(([id, c, , , txt, n]) => txt.split('\n').map(l => l.split('|')).map(p => ({t: p[0], h: p[1], n, k: id, c, pi: 1})))); res(CAB); if (caOn() && G.phase === 'setup'){ MV.lastHtml = ''; renderMode(); } };
     if (window.CA_BANK) return done();
     const s = document.createElement('script'); s.src = 'perguntas.js?v=' + CA_VER; s.onload = done; s.onerror = () => { caBankW = null; res([]); }; document.head.appendChild(s);
   });
 }
-const caCats = () => window.CA_BANK || [], caCat = k => caCats().find(x => x[0] === k) || ['', 'Pergunta da mesa', '#b993ff', 'bag'];
+const caCats = () => window.CA_BANK || [], caCat = k => caCats().find(x => x[0] === k) || (window.CA_HOT || []).find(x => x[0] === k) || ['', 'Pergunta da mesa', '#b993ff', 'bag'];
 const caQc = () => G.q && G.q.c || caCat('');   // tema da pergunta em cena: vai em G, porque o banco só é carregado no anfitrião
-const caPool = c => { const K = new Set(c.cats && c.cats.length ? c.cats : caCats().map(x => x[0])), ban = ssBanSet(); return (CAB || []).filter(x => c.lv.includes(x.n) && K.has(x.k) && !ban.has(normT(x.t))); };
+const caPool = c => { const K = new Set(c.cats && c.cats.length ? c.cats : caCats().map(x => x[0])), ban = ssBanSet(); return (CAB || []).filter(x => !x.pi && c.lv.includes(x.n) && K.has(x.k) && !ban.has(normT(x.t))); };
 const CA_FB = ['Quem demora mais para sair de casa?|Já estou chegando', 'Quem ri na hora mais séria?|Riso fora de hora', 'Quem vai ficar famoso primeiro?|Tapete vermelho', 'Quem dá o melhor abraço?|Abraço que resolve', 'Quem dorme no meio do filme?|Só descansei os olhos', 'Quem canta mais alto no chuveiro?|Voz do banheiro'];
 /* pergunta escrita pela mesa: começa com maiúscula e termina com interrogação */
 const caQFix = w => { let t = String(w == null ? '' : w).replace(/\s+/g, ' ').trim().slice(0, 90).replace(/[\s.!…?]+$/, ''); return t ? t[0].toUpperCase() + t.slice(1, 89) + '?' : ''; };
@@ -16079,34 +16090,73 @@ function caQErr(w, mine){
 }
 /* a próxima: as da mesa se espalham pelas perguntas que faltam (só elas ligadas: saem todas, e o banco completa); as do app não
    repetem a categoria anterior, e as que já saíram só voltam quando faltam novas, das mais antigas para as mais novas */
-function caDraw(){
+function caDraw(f){
   const c = G.cfg, B = SSD.gid === G.gid && c.src.includes('bag') ? SSD.bag : [], left = Math.max(1, c.rounds - G.round + 1), only = !c.src.includes('app');
-  if (B.length && (only || Math.random() < B.length / left)){ const x = B.shift(); ssSackSeen([{s:'bag', r:'o', w: x.w}]); ssSaveDeck(); return {t: x.w, h:'', k:''}; }
-  let L = caPool(c); if (!L.length) L = CAB && CAB.length ? CAB.filter(x => x.n === 1) : CA_FB.map(x => { const [t, h] = x.split('|'); return {t, h, k:'dia'}; });
+  if (!f && B.length && (only || Math.random() < B.length / left)){ const x = B.shift(); ssSackSeen([{s:'bag', r:'o', w: x.w}]); ssSaveDeck(); return {t: x.w, h:'', k:''}; }
+  let L = f ? caHot(f.k) : caPool(c); if (!L.length) L = caPool(c); if (!L.length) L = CAB && CAB.length ? CAB.filter(x => x.n === 1) : CA_FB.map(x => { const [t, h] = x.split('|'); return {t, h, k:'dia'}; });
   const now = CAD && CAD.gid === G.gid && CAD.out || [], F = L.filter(x => !now.includes(normT(x.t))); if (F.length) L = F;
   const U = new Map((c.norep ? S.g.caUsed || [] : []).map((x, i) => [x, i])), N = L.filter(x => !U.has(normT(x.t)));
   if (N.length) L = N; else if (U.size) L = L.sort((a, b) => U.get(normT(a.t)) - U.get(normT(b.t))).slice(0, 12);
-  const K = [...new Set(L.map(x => x.k))], O = K.length > 1 && G.q ? K.filter(k => k !== G.q.k) : K, k = pick(O), x = pick(L.filter(y => y.k === k));
-  if (G.gid !== MV.labG){ const u = normT(x.t); S.g.caUsed = (S.g.caUsed || []).filter(w => w !== u).concat(u).slice(-3000); save(); } return {t: x.t, h: x.h, k: x.k};
+  const K = [...new Set(L.map(x => x.k))], O = K.length > 1 && G.q ? K.filter(k => k !== G.q.k) : K, k = pick(O), M = L.filter(y => y.k === k), v = pick([...new Set(M.map(y => y.n))]), x = pick(M.filter(y => y.n === v));
+  if (G.gid !== MV.labG){ const u = normT(x.t); S.g.caUsed = (S.g.caUsed || []).filter(w => w !== u).concat(u).slice(-3000); save(); } return {t: x.t, h: x.h, k: x.k, ...(f ? {pm: f} : {})};
 }
+/* ---------- pimenta: quem pede primeiro leva a pergunta seguinte ----------
+   G.pmu = quantas cada um já usou; G.pm = {by, free, E, sel}: o pedido em aberto e, na fase 'pim', as cartas (só o tema: a pergunta
+   é sorteada depois da escolha, para ser surpresa até para quem escolheu). Cada carta diz quanto arde: as dos temas são
+   picantes (ou de zoeira, se a mesa só ligou as leves). A de mais de 18 é uma carta à parte, de qualquer tema, e só aparece se o anfitrião ligou. */
+const caX18 = () => !!G.cfg.p18 || G.cfg.lv.includes(4);
+/* o que sai na pimenta: só os temas dela (CA_HOT), que nunca aparecem no sorteio comum; a carta 18+ junta o nível 4 de todos */
+const caHot = k => { const o = CAD && CAD.gid === G.gid && CAD.out || [], ban = ssBanSet(); return (CAB || []).filter(x => (k === 'x18' ? x.n === 4 : x.pi && x.n < 4 && (!k || x.k === k)) && !ban.has(normT(x.t)) && !o.includes(normT(x.t))); };
+/* cfg.pimw: 'ini' = todos começam com cfg.pim; 'pts' = cada cfg.pimx pontos rendem uma. Sai da conta dos pontos, então correção já acerta tudo */
+const caPimOn = () => G.cfg.pimw === 'pts' || G.cfg.pim > 0, caPimGot = p => G.cfg.pimw === 'pts' ? Math.floor(p / G.cfg.pimx) : G.cfg.pim || 0, caPimPt = id => ((G.totals || {})[id] || 0) - ((G.pmb || {})[id] || 0), caPimLeft = (id, less = 0) => Math.max(0, caPimGot(caPimPt(id) - less) - ((G.pmu || {})[id] || 0));
+/* recompensa de quem pediu (cfg.pimr): 'x2' = se pontuar na própria pergunta, ganha em dobro; 'bet' = dobro ou perde 1; 'no' = nada.
+   G.bo = {id, v}: o que ela mudou nesta pergunta. G.pmb = a soma na partida, que não conta para ganhar pimenta (senão ela se pagaria sozinha) */
+const caGn = id => ((G.gain || {})[id] || 0) - (G.bo && G.bo.id === id ? G.bo.v : 0), caBet = () => G.q && G.q.pm && !G.q.pm.fr && G.cfg.pimr !== 'no' ? G.q.pm.by : '';
+const caBetT = () => G.cfg.pimr === 'bet' ? ' Se pontuar nela, você ganha em dobro; se não, perde 1 pt.' : G.cfg.pimr === 'x2' ? ' Se pontuar nela, você ganha em dobro.' : '';
+function caBonus(P, win){
+  const id = caBet(), v = !id || !win.length || !G.order.includes(id) ? 0 : P.includes(id) ? 1 : G.cfg.pimr === 'bet' && G.totals[id] > 0 ? -1 : 0; G.bo = v ? {id, v} : null; if (!v) return;
+  G.gain[id] += v; G.totals[id] += v; (G.pmb || (G.pmb = {}))[id] = (G.pmb[id] || 0) + v;
+}
+/* quem ganhou uma com os pontos desta pergunta */
+const caPimNew = () => G.cfg.pimw === 'pts' && G.gain ? G.order.filter(i => caPimGot(caPimPt(i)) > caPimGot(caPimPt(i) - caGn(i))) : [];
+const caPimOk = () => caOn() && /^(vote|reveal|score)$/.test(G.phase) && caPimOn() && !G.pm && G.round < G.cfg.rounds;
+function caPimAsk(id, free){ if (free && G.pl && !G.pl.includes(id)) id = pick(G.pl.filter(caNd)) || id; if (!caPimOk() || !G.pl.includes(id) || !free && !caPimLeft(id)) return; if (!free) (G.pmu || (G.pmu = {}))[id] = (G.pmu[id] || 0) + 1; G.pm = {by: id, free: free ? 1 : 0, at: Date.now()}; gPush(); }
+/* quem toca na carta: a própria pessoa ou, se ela joga sem celular, o aparelho do anfitrião */
+const caPimMe = by => by === myId() || NET.role === 'host' && caNd(by);
+/* desistir ou vetar o pedido: a pimenta volta para quem pediu */
+function caPimOff(){ const m = G.pm; if (!m) return; if (!m.free && G.pmu && G.pmu[m.by]) G.pmu[m.by]--; G.pm = null; }
+/* abre a cena das cartas; sem ter o que oferecer, segue a pergunta comum */
+function caPimGo(){
+  caLoad(); const m = G.pm, U = new Set(G.cfg.norep ? S.g.caUsed || [] : []); let L = m && G.pl.includes(m.by) && caAq(m.by) ? caHot() : [];
+  const nw = x => !U.has(normT(x.t)), n = {}, X = L.length && caX18() ? caHot('x18') : [], was = CAD && CAD.gid === G.gid && CAD.pe || []; L.forEach(x => { n[x.k] = (n[x.k] || 0) + (nw(x) ? 1 : .01); });
+  /* três temas diferentes, sorteados: na frente os que ainda têm pergunta nova e não apareceram na pimenta passada */
+  const w = k => (n[k] >= 1 ? 2 : 0) + (was.includes(k) ? 0 : 1), K = ssShuffle(Object.keys(n)).sort((a, b) => w(b) - w(a)).slice(0, X.length ? 2 : 3); if (X.length) K.splice(Math.floor(Math.random() * (K.length + 1)), 0, 'x18');
+  const E = K.map(k => { if (k === 'x18') return [k, 'Só para maiores', '#d23bff', 'moon', 3]; const o = caCat(k); return [k, o[1], o[2], o[3], 2]; }); if (!E.length){ caPimOff(); return false; } if (CAD){ CAD.pe = K; caKeep(); }
+  if (TM.run || TM.paused) stopTimer(); caGo('pim', {pm: {...m, E, sel:-1}, rv:null, voted:[], gain:null, ct:0}); return true;
+}
+function caPimPick(i){ const m = G.pm; if (G.phase !== 'pim' || !m || m.sel >= 0 || !m.E[i]) return; m.sel = i; m.t1 = Date.now(); G.til = m.t1 + CA_ENV; gPush(); }
+function caPimDeal(){ const m = G.pm; caDeal(0, m && m.sel >= 0 ? {by: m.by, k: m.E[m.sel][0], h: m.E[m.sel][4], fr: m.free} : null); }
 
 /* ---------- andamento (só no anfitrião) ---------- */
+/* tempos da pimenta, em ms. Pedido: bate no meio, pisca, volta, acaba. Escolha: cai, ferve, estoura, se parte, vira carta, dá para tocar */
+const CA_PM = {hit:760, flare:1330, back:1950, ask:2560, fall:800, boil:1130, boom:1750, split:2230, card:2560, live:3150};
+const CA_ENV = 1700;   // do toque na carta até ela virar a pergunta
 const caGo = (ph, o) => { Object.assign(G, {phase: ph, at: Date.now(), til: 0}, o); gPush(); };
 function caPl(){ const N = ssNames().filter(n => n.on); G.cards = G.cards || {}; N.forEach(n => { G.cards[n.id] = {id: n.id, name: n.name, icon: n.icon, accent: n.accent}; }); return [...(G.cfg.room === 'on' ? gPlayers().map(r => r.id) : []), ...N.map(n => n.id)]; }
 function caStart(){
   const c = G.cfg, P = caPl(), bag = c.src.includes('bag'); if (P.length < 3){ toast('É a Sua Cara precisa de pelo menos 3 pessoas'); return; }
   if (CAB && !bag && !caPool(c).length){ toast('Nenhuma pergunta com essa escolha: ligue outro tema ou outro nível'); return; }
-  Object.assign(G, {round:0, spin:0, totals:{}, base:{}, gain:null, stats:{}, tt:{}, uni:null, plog:[], adj:{}, pl:[], order:[], q:null, v0:0}); CAD = null; saveModeRules(); const g = G.gid; MV.caWait = 1;
+  Object.assign(G, {round:0, spin:0, totals:{}, base:{}, gain:null, stats:{}, tt:{}, uni:null, plog:[], adj:{}, pl:[], order:[], q:null, pm:null, pmu:{}, pmb:{}, bo:null, v0:0}); CAD = null; saveModeRules(); const g = G.gid; MV.caWait = 1;
   caBank().then(() => { MV.caWait = 0; if (caOn() && G.gid === g && G.phase === 'setup'){ if (bag) imBagOpen(); else caRound(); } });
 }
 function caRound(){
   G.round++; const on = G.round === 1 ? caPl() : [...G.pl.filter(caAq), ...caLate()]; G.pl = on; G.order = G.round === 1 ? ssShuffle(on.slice()) : [...G.order.filter(i => on.includes(i)), ...on.filter(i => !G.order.includes(i))];
-  on.forEach(id => { if (!(id in G.totals)) G.totals[id] = 0; }); caDeal(0);
+  on.forEach(id => { if (!(id in G.totals)) G.totals[id] = 0; }); if (!G.pm || !caPimGo()) caDeal(0);
 }
 const caLate = () => G.cfg.room === 'on' ? gPlayers().map(r => r.id).filter(id => !G.pl.includes(id)) : [];
-function caDeal(sw){
-  if (TM.run || TM.paused) stopTimer(); caLoad(); const q = caDraw(), o = caCat(q.k), out = (CAD && CAD.gid === G.gid && CAD.out || []).concat(normT(q.t));
-  CAD = {gid: G.gid, d: (G.spin || 0) + 1, votes:{}, rq:[], out}; caKeep(); caGo('vote', {spin: CAD.d, q: {...q, c: ['', o[1], o[2], o[3]]}, rq:0, sw: sw || 0, ri:0, rp:'', voted:[], rv:null, ct:0, gain:null});
+function caDeal(sw, f){
+  if (TM.run || TM.paused) stopTimer(); caLoad(); const q = caDraw(f === undefined ? sw && G.q && G.q.pm : f), o = caCat(q.k), out = (CAD && CAD.gid === G.gid && CAD.out || []).concat(normT(q.t));
+  CAD = {gid: G.gid, d: (G.spin || 0) + 1, votes:{}, rq:[], out}; caKeep(); caGo('vote', {spin: CAD.d, q: {...q, c: ['', o[1], o[2], o[3]]}, pm: sw ? G.pm || null : null, rq:0, sw: sw || 0, ri:0, rp:'', voted:[], rv:null, ct:0, gain:null});
 }
 /* a ordem em que as fichas viram. Os votos são os de verdade; a ordem é teatro, para a mesa não adivinhar cedo:
    virada = outra pessoa dispara e quem vai ganhar vem de trás; disputa = as duas se revezam na frente; susto = a última ficha pode empatar.
@@ -16132,10 +16182,10 @@ function caTimes(rv){
 function caTally(late, mark){
   const c = G.cfg, V = CAD.votes, ord = G.order, one = {}; ord.forEach(id => { if (V[id]) one[id] = V[id]; }); const cnt = {}; Object.values(one).forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
   const sus = ord.filter(x => cnt[x]), mx = Math.max(0, ...Object.values(cnt)), win = mark || (mx > 1 ? sus.filter(x => cnt[x] === mx) : []), hit = ord.filter(id => win.includes(one[id])), all = Object.keys(one).length, st = id => (G.stats[id] || (G.stats[id] = {})), up = (id, k) => { const s = st(id); s[k] = (s[k] || 0) + 1; };
-  CAD.back = JSON.stringify({totals: G.totals, stats: G.stats, tt: G.tt, uni: G.uni, n: G.plog.length});
+  CAD.back = JSON.stringify({totals: G.totals, stats: G.stats, tt: G.tt, uni: G.uni, pmb: G.pmb || {}, n: G.plog.length});
   // voto sem rosto: o que sai daqui não diz quem votou
   const to = c.show ? one : Object.fromEntries(ssShuffle(Object.values(one)).map((x, i) => ['a' + i, x])), P = caSc() === 'maj' ? hit : caSc() === 'flee' ? win.length ? ord.filter(id => !win.includes(id)) : [] : win, h = G.q.h || 'É a sua cara!';
-  G.gain = Object.fromEntries(ord.map(id => [id, P.includes(id) ? 1 : 0])); P.forEach(id => { G.totals[id] = (G.totals[id] || 0) + 1; });
+  G.gain = Object.fromEntries(ord.map(id => [id, P.includes(id) ? 1 : 0])); P.forEach(id => { G.totals[id] = (G.totals[id] || 0) + 1; }); caBonus(P, win);
   win.forEach(id => { up(id, 'c'); (G.tt[id] || (G.tt[id] = [])).push(h); }); hit.forEach(id => up(id, 'ok')); if (win.length) Object.keys(one).forEach(id => { if (!hit.includes(id)) up(id, 'ct'); if (c.show && one[id] === id) up(id, 'me'); });
   if (win.length === 1 && all > 2 && mx / all > (G.uni ? G.uni.n / G.uni.m : .59)) G.uni = {id: win[0], n: mx, m: all, h};
   const e = plogRound(G.round, `Pergunta ${G.round}`, true), W = win.length ? 'mais votos: ' + imNames(win) : 'sem maioria'; e.tot = {...G.gain};
@@ -16143,18 +16193,19 @@ function caTally(late, mark){
   caKeep(); caGo('reveal', {rv: {to, sus, ...(all ? caOrder(to, sus, win) : {}), top: win, win, hit: c.show ? hit : [], n: mx, m: all}, at: Date.now() + late});
 }
 /* apagar a apuração e votar de novo */
-function caBack(){ const b = CAD && CAD.back && JSON.parse(CAD.back); if (!b) return; Object.assign(G, {totals: b.totals, stats: b.stats, tt: b.tt, uni: b.uni, gain: null}); G.plog.length = b.n; CAD.votes = {}; CAD.back = ''; caKeep(); caGo('vote', {ri: G.ri + 1, voted:[], rv:null, ct:0, sw:0}); }
+function caBack(){ const b = CAD && CAD.back && JSON.parse(CAD.back); if (!b) return; Object.assign(G, {totals: b.totals, stats: b.stats, tt: b.tt, uni: b.uni, pmb: b.pmb || {}, bo: null, gain: null}); G.plog.length = b.n; CAD.votes = {}; CAD.back = ''; caKeep(); caGo('vote', {ri: G.ri + 1, voted:[], rv:null, ct:0, sw:0}); }
 function caEnd(){ if (TM.run || TM.paused) stopTimer(); caGo('end', {v0: Date.now()}); }
 /* um temporizador só: a fase que acaba sozinha e o começo do relógio da votação, que espera a pergunta ser lida */
 function caArm(){
   if (NET.role !== 'host' || !caOn()){ hostClear(CAH.t); hostClear(CAH.tt); CAH.k = CAH.tk = ''; return; }
-  const k = [G.gid, G.phase, G.spin, G.ri, G.til].join('|'); if (k !== CAH.k){ CAH.k = k; hostClear(CAH.t); if (G.til) CAH.t = hostLater(() => { if (caOn() && G.phase === 'vote' && G.til){ caLoad(); if (CAD) caTally(0); else caDeal(1); } }, Math.max(40, G.til - Date.now())); caCheck(); }
+  const k = [G.gid, G.phase, G.spin, G.ri, G.til].join('|'); if (k !== CAH.k){ CAH.k = k; hostClear(CAH.t); if (G.til) CAH.t = hostLater(() => { if (caOn() && G.phase === 'pim' && G.til){ caLoad(); caPimDeal(); } else if (caOn() && G.phase === 'vote' && G.til){ caLoad(); if (CAD) caTally(0); else caDeal(1); } }, Math.max(40, G.til - Date.now())); caCheck(); }
   const j = G.phase === 'vote' && caVT() && !G.til ? [G.gid, G.spin, G.ri].join('|') : ''; if (j === CAH.tk) return; const back = !CAH.tk && (TM.run || TM.paused); CAH.tk = j; hostClear(CAH.tt); if (!j || back) return;
   CAH.tt = hostLater(() => { if (caOn() && G.phase === 'vote' && !G.til && CAH.tk === j) startTimer(G.cfg.vtime * 1000); }, Math.max(0, G.at + (G.ri ? 700 : CA_IN) - Date.now()));
 }
 /* todos votaram? Quem chega entra na pergunta em andamento; quem saiu não segura a mesa */
 function caCheck(){
   if (NET.role === 'host' && caOn() && G.phase === 'setup' && modeOpen){ renderMode(); return; }   // alguém entrou ou saiu: a lista e o botão Começar mudam
+  if (NET.role === 'host' && caOn() && G.phase === 'pim' && G.pm && G.pm.sel < 0 && !caAq(G.pm.by)){ caPimPick(Math.floor(Math.random() * G.pm.E.length)); return; }   // quem ia escolher saiu
   if (NET.role !== 'host' || !caOn() || G.phase !== 'vote' || G.til) return; caLoad(); if (!CAD || CAD.gid !== G.gid){ return; }
   const N = caLate(); let ch = N.length; if (ch){ G.pl.push(...N); G.order = [...G.order, ...N.filter(i => !G.order.includes(i))]; N.forEach(id => { if (!(id in G.totals)) G.totals[id] = 0; }); }
   const on = caHere(); if (!caHand() && on.length && on.every(id => G.voted.includes(id))){ if (TM.run || TM.paused) stopTimer(); G.til = Date.now() + 900; ch = 1; } if (ch) gPush();
@@ -16169,14 +16220,18 @@ function caAct(from, a, host){
   if (t === 'role'){ if (p === 'bag'){ ssLoadDeck(); imBagTell(from); } return; }
   if (p === 'bag'){ imBagAct(from, a, host); return; }
   if (p === 'setup'){ if (!host) return; if (t === 'cfg'){ const v = caCfgOk(a.k, a.v); if (v === undefined) return; c[a.k] = v; saveModeRules(); gPush(); } else if (t === 'caReset'){ S.g.caUsed = []; save(); gPush(); } else if (t === 'start' && !MV.caWait) caStart(); return; }
-  if (p === 'end'){ if (host && t === 'again'){ Object.assign(G, {phase:'setup', bag:null, bagOk:null, bagShut:0, round:0, totals:{}, base:{}, gain:null, rv:null, q:null, spin:0, plog:[], stats:{}, tt:{}, uni:null, gid: uid().slice(0, 6)}); CAD = null; gPush(); } return; }
+  if (p === 'end'){ if (host && t === 'again'){ Object.assign(G, {phase:'setup', bag:null, bagOk:null, bagShut:0, round:0, totals:{}, base:{}, gain:null, rv:null, q:null, pm:null, pmu:{}, pmb:{}, bo:null, spin:0, plog:[], stats:{}, tt:{}, uni:null, gid: uid().slice(0, 6)}); CAD = null; gPush(); } return; }
   if (p === 'vote'){
     const who = host && caNd(a.for) ? a.for : from, inn = G.pl.includes(who);
     if (t === 'vote'){ if (caHand() || !inn || a.d !== G.spin || a.r !== G.ri || G.voted.includes(who) || !G.order.includes(a.v) || !c.self && a.v === who) return; CAD.votes[who] = a.v; G.voted.push(who); caKeep(); gPush(); caCheck(); return; }
     if (t === 'rq'){ if (!c.swap && !host || !inn && !host || a.d !== G.spin || G.til || CAD.rq.includes(from)) return; CAD.rq.push(from); G.rq = CAD.rq.length; caKeep(); if (G.rq >= imNeed()) caDeal(1); else gPush(); return; }
   }
+  if (t === 'pim'){ caPimAsk(from, 0); return; }
+  if (t === 'pimx'){ if (G.pm && p !== 'pim' && (host || G.pm.by === from)){ caPimOff(); gPush(); } return; }
+  if (t === 'pimk'){ if (p === 'pim' && (G.pm.by === from || host && caNd(G.pm.by))) caPimPick(a.v); return; }
   if (!host) return; const ban = () => { const k = normT(G.q.t), L = ssBans(); if (!L.some(x => normT(x.w) === k)){ L.unshift({w: G.q.t, c: caQc()[1], q:'h', at: Date.now()}); save(); toast('Pergunta banida'); } };
-  if (t === 'next'){ if (p === 'reveal'){ if (G.round >= c.rounds) caEnd(); else if (c.board && G.round % c.board === 0) caGo('score'); else caNxt(); } else if (p === 'score') caNxt(); }
+  if (t === 'pimf') caPimAsk(from, 1); else if (t === 'pimr'){ if (p === 'pim') caPimPick(Math.floor(Math.random() * G.pm.E.length)); } else if (t === 'pimv'){ if (p === 'pim' && G.pm.sel < 0){ caPimOff(); caDeal(0); } }
+  else if (t === 'next'){ if (p === 'reveal'){ if (G.round >= c.rounds) caEnd(); else if (c.board && G.round % c.board === 0) caGo('score'); else caNxt(); } else if (p === 'score') caNxt(); }
   else if (t === 'count'){ if (p === 'vote' && caHand() && !(G.ct && hostNow() - G.ct < 3000)){ G.ct = Date.now() + 250; gPush(); } }
   else if (t === 'mark'){ const L = Array.isArray(a.v) ? G.order.filter(i => a.v.includes(i)) : []; if (p === 'vote' && caHand() && L.length) caTally(150, L); }
   else if (t === 'swap'){ if (p === 'vote') caDeal(1); } else if (t === 'ban'){ if (p === 'vote'){ ban(); caDeal(1); } else if (p === 'reveal'){ ban(); gPush(); } }
@@ -16189,9 +16244,9 @@ function caAct(from, a, host){
 function caNxt(){ if (caHere().length + caLate().length < 3){ toast('Faltam jogadores: É a Sua Cara precisa de 3'); return; } if (G.phase === 'score') G.base = {...G.totals}; caRound(); }
 function caCfgOk(k, v){
   if (CA_ST[k]) return isFinite(v) ? Math.max(CA_ST[k][1], Math.min(CA_ST[k][2], Math.round(+v))) : undefined;
-  if (k === 'room' || k === 'vt' || k === 'score') return CA_SEG[{room:'caroom', vt:'cavt', score:'casc'}[k]][1].includes(v) ? v : undefined;
-  if (k === 'self' || k === 'show' || k === 'norep' || k === 'swap') return !!v;
-  if (k === 'lv'){ const L = Array.isArray(v) ? [1, 2, 3].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
+  if (k === 'room' || k === 'vt' || k === 'score' || k === 'pimw' || k === 'pimr') return CA_SEG[{room:'caroom', vt:'cavt', score:'casc', pimw:'capimw', pimr:'capimr'}[k]][1].includes(v) ? v : undefined;
+  if (k === 'self' || k === 'show' || k === 'norep' || k === 'swap' || k === 'p18') return !!v;
+  if (k === 'lv'){ const L = Array.isArray(v) ? [1, 2, 3, 4].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
   if (k === 'src'){ const L = Array.isArray(v) ? ['app', 'bag'].filter(x => v.includes(x)) : []; return L.length ? L : undefined; }
   if (k === 'cats'){ if (!Array.isArray(v)) return undefined; const K = caCats().map(x => x[0]); if (!K.length) return v.filter(x => typeof x === 'string'); const L = K.filter(x => v.includes(x)); return L.length === K.length ? [] : L; }
 }
@@ -16207,23 +16262,115 @@ const CA_SN = {...imSnMk([60, 62, 64, 67, 69, 72, 74, 76, 79, 81]),
     for (let i = 0; i < 9; i++) imNoise(3100 + i * 90, .014, .13, {dl: .22 + i * .031, q:2}); imTone(118, .29, .05, {t:'sawtooth', lp:1300, f2:150, dl:.21}); imTone(2300, 1, .014, {f2:7600, dl:.3, att:.3});
     [60, 64, 67, 72, 76].forEach((m, i) => imPl(m + 12, .2 + i * .055, 1)); imLo(60, .46, .9); [72, 76, 79].forEach(m => imPl(m + 12, .52, .75));
   },
+  /* pimenta: o fogo pega, ela salta, bate, ferve e estoura; as cartas pousam; a escolhida suga o fogo das outras */
+  fogo: () => { imNoise(420, .5, .26, {f2:1900, q:.6}); imTone(150, .34, .16, {t:'sawtooth', lp:900, f2:420}); for (let i = 0; i < 9; i++) imNoise(2600 + i * 230, .02, .16, {dl: .12 + i * .055 + (i % 3) * .014, q:3}); },
+  salto: () => { imTone(190, .42, .2, {t:'triangle', f2:760}); imNoise(600, .4, .14, {f2:2600, q:.8}); },
+  baque: () => { imNoise(300, .09, .5, {ft:'lowpass'}); imTone(130, .26, .34, {t:'triangle', f2:48}); imNoise(1400, .3, .18, {f2:500, q:.6}); [59, 62, 65, 71].forEach((m, i) => imPl(m, .02 + i * .045, 1.1)); },
+  baforada: () => { imNoise(380, .42, .34, {f2:2300, q:.6}); imTone(120, .3, .16, {t:'sawtooth', lp:800, f2:300}); },
+  ganhou: () => { imNoise(900, .3, .14, {f2:2600, q:.8}); [71, 76, 83].forEach((m, i) => imPl(m, i * .07, 1)); },
+  ferve: () => { imTone(110, .72, .13, {t:'sawtooth', lp:1100, f2:470, vib:26}); imNoise(700, .72, .12, {f2:4200, q:1.4}); for (let i = 0; i < 8; i++) imTone(230 + i * 48, .05, .07, {t:'triangle', dl: .04 + i * .08 - i * i * .003, f2: 420 + i * 60}); },
+  bum: () => { imNoise(240, .2, .62, {ft:'lowpass'}); imTone(150, .42, .4, {t:'triangle', f2:38}); imNoise(1800, .55, .3, {f2:380, q:.5}); for (let i = 0; i < 10; i++) imNoise(2800 + i * 210, .02, .13, {dl: .16 + i * .06, q:3}); },
+  env: (i = 0) => { imNoise(900 + i * 260, .07, .24, {f2:420, q:.8}); imPl([64, 67, 71][i % 3], .02, 1); imPl([76, 79, 83][i % 3], .05, .7); },
+  suga: () => { imNoise(500, .5, .22, {f2:3400, q:1.1}); imTone(170, .5, .15, {t:'sawtooth', lp:1400, f2:680}); },
+  pabre: () => { imNoise(300, .1, .42, {ft:'lowpass'}); imTone(140, .3, .28, {t:'triangle', f2:55}); imNoise(2400, .4, .18, {f2:700, q:.6}); [59, 65, 71, 77, 83].forEach((m, i) => imPl(m, .04 + i * .06, 1)); },
+  /* só o obturador, sem a festa: a passagem da explicação para a partida */
+  abre: () => { imNoise(2300, .024, .5, {q:.7}); imNoise(480, .05, .36, {ft:'lowpass'}); imTone(210, .08, .3, {t:'triangle', f2:72}); imNoise(1750, .032, .42, {dl:.12, q:.7}); imTone(165, .09, .24, {t:'triangle', f2:62, dl:.12}); for (let i = 0; i < 7; i++) imNoise(3100 + i * 90, .014, .1, {dl: .2 + i * .031, q:2}); imPl(79, .26, .7); },
   ponto: (i = 0) => { imTone(imNt(76 + [0, 3, 5, 7, 10, 12][i % 6]), .16, .1, {t:'triangle'}); },
   ops: () => { [67, 64, 60].forEach((m, i) => imPl(m + 12, i * .16, .9)); imLo(60, .34, .6); },
   num: (i = 0) => { imNoise(2000, .03, .13); imPl([72, 74, 76][i % 3], 0, 1.2); imTone(imNt(48 + i * 2), .2, .16, {t:'triangle'}); }};
 
 /* ---------- palco ---------- */
 const CA_LENS = '<svg class="ca-ln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+/* ---------- a pimenta: um desenho feito por contas, em cem unidades ----------
+   O corpo é uma espinha com largura, então ele dobra, treme, vira uma bola de fogo e vira carta sem trocar de figura: sempre os mesmos
+   PM_N pontos, na mesma ordem (do alto, no sentido do relógio). O mesmo desenho parado, em SVG, é o do botão, da folha e do selo. */
+const PM_N = 88, PM_C = {red:'#ff3d2e', dk:'#cf1f24', gr:'#37b45a', gd:'#1f7d42', ink:'#3a0a10', hot:'#ff7a1f', yel:'#ffd24a', crd:'#2b0f0c'};
+const pmK = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a))), pmL = (a, b, k) => a + (b - a) * k, pmIO = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, pmO = k => 1 - Math.pow(1 - k, 3), pmI = k => k * k * k, pmBk = k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
+const pmHx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), pmCo = (a, b, k) => { const x = pmHx(a), y = pmHx(b); return `rgb(${x.map((v, i) => Math.round(pmL(v, y[i], k))).join(',')})`; };
+/* b = quanto o rabo dobra (0 = em descanso, para a esquerda; 1 = para a direita) */
+function pmSp(b, s){ const P = [[2, -30], [8, 4], [2 + b * 6, 36], [-34 + b * 62, 45 + b * 3]], u = 1 - s, q = i => u * u * u * P[0][i] + 3 * u * u * s * P[1][i] + 3 * u * s * s * P[2][i] + s * s * s * P[3][i], d = i => 3 * u * u * (P[1][i] - P[0][i]) + 6 * u * s * (P[2][i] - P[1][i]) + 3 * s * s * (P[3][i] - P[2][i]), l = Math.hypot(d(0), d(1)) || 1; return [q(0), q(1), -d(1) / l, d(0) / l, 32 * Math.pow(u, .58) * (.66 + .34 * Math.sin(Math.min(1, s / .24) * 1.57))]; }
+function pmBody(b = 0){
+  const n = PM_N / 2, c = 5, R = [], L = [], a = pmSp(b, 0); for (let i = 0; i < c; i++){ const t = i / c * 1.57; R.push([a[0] + Math.sin(t) * a[4], a[1] - Math.cos(t) * 9]); L.push([a[0] - Math.sin(t) * a[4], a[1] - Math.cos(t) * 9]); }
+  for (let i = 0; i < n - c; i++){ const p = pmSp(b, i / (n - c - 1) * .985); R.push([p[0] - p[2] * p[4], p[1] - p[3] * p[4]]); L.push([p[0] + p[2] * p[4], p[1] + p[3] * p[4]]); } return [...R, ...L.reverse()];
+}
+const pmBall = r => Array.from({length: PM_N}, (_, i) => { const a = i / (PM_N - 1) * 6.283; return [Math.sin(a) * r, -Math.cos(a) * r]; });
+function pmCard(w, h, r){ const A = w / 2 - r, B = h / 2 - r, q = r * Math.PI / 2, S = [[A, t => [t, -h / 2]], [q, t => [A + Math.sin(t / r) * r, -B - Math.cos(t / r) * r]], [2 * B, t => [w / 2, -B + t]], [q, t => [A + Math.cos(t / r) * r, B + Math.sin(t / r) * r]], [2 * A, t => [A - t, h / 2]], [q, t => [-A - Math.sin(t / r) * r, B + Math.cos(t / r) * r]], [2 * B, t => [-w / 2, B - t]], [q, t => [-A - Math.cos(t / r) * r, -B - Math.sin(t / r) * r]], [A, t => [-A + t, -h / 2]]], T = S.reduce((a, x) => a + x[0], 0);
+  return Array.from({length: PM_N}, (_, i) => { let d = i / (PM_N - 1) * T; for (const [l, f] of S){ if (d <= l + .001) return f(d); d -= l; } return [0, -h / 2]; }); }
+const pmMx = (A, B, k) => A.map((p, i) => [pmL(p[0], B[i][0], k), pmL(p[1], B[i][1], k)]);
+/* o contorno como caminho: serve à tela (Path2D) e ao SVG */
+const pmD = P => { const n = P.length, m = (a, b) => `${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)}`; let d = 'M' + m(P[n - 1], P[0]); for (let i = 0; i < n; i++) d += `Q${P[i][0].toFixed(2)} ${P[i][1].toFixed(2)} ${m(P[i], P[(i + 1) % n])}`; return d + 'Z'; };
+/* as peças da pimenta: [caminho, cor, traço, opacidade]. o = {b: rabo, s: cabo, x: cabo à vista}. Sem rosto, a pedido do dono */
+function pmParts(o = {}){
+  const {b = 0, s = 0, x = 1} = o, B = pmBody(b), sh = [], hl = [];
+  for (let i = 0; i <= 40; i++){ const p = pmSp(b, i / 40 * .98), k = Math.sin(Math.min(1, i / 7) * 1.57); sh.push([p[0] - p[2] * p[4], p[1] - p[3] * p[4]]); hl.push([p[0] - p[2] * p[4] * (1 - .42 * k), p[1] - p[3] * p[4] * (1 - .42 * k)]); }
+  const G = []; for (let i = 5; i <= 21; i++){ const p = pmSp(b, i / 40); G.push([p[0] + p[2] * p[4] * .76, p[1] + p[3] * p[4] * .76]); }
+  const ln = P => 'M' + P.map(p => p.map(v => v.toFixed(2)).join(' ')).join('L'), cx = 3 + s * 2, L = [[pmD(B), PM_C.red], [ln(sh.concat(hl.reverse())) + 'Z', PM_C.dk, 0, .75], [ln(G), '#fff', 4.6, .62]];
+  if (x > .02) L.push([`M${cx} -42Q${cx + 2 + s * 8} -53 ${cx + 13 + s * 12} -55`, PM_C.gd, 8.6, x], [`M${cx - .6} -42Q${cx + 1 + s * 8} -53.6 ${cx + 12.4 + s * 12} -55.8`, PM_C.gr, 5.4, x], ['M-25 -29Q-24 -41 2 -42.5Q28 -41 28 -28Q22 -31 18 -25Q13 -32 8 -26Q3 -33 -3 -26Q-8 -32 -13 -25Q-18 -31 -25 -29Z', PM_C.gr, 0, x], ['M-25 -29Q-18 -31 -13 -25Q-8 -32 -3 -26Q3 -33 8 -26Q13 -32 18 -25Q22 -31 28 -28Q23 -34 18 -29.5Q13 -36 8 -30.5Q3 -37 -3 -30.5Q-8 -36 -13 -29.5Q-18 -34 -25 -29Z', PM_C.gd, 0, x]);
+  return L;
+}
+const CA_CHI = (k = '', o) => `<svg class="ca-chi ${k}" viewBox="-60 -62 120 120" aria-hidden="true">${pmParts(o).map(([d, c, w, a]) => `<path d="${d}" ${w ? `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"` : `fill="${c}"`}${a != null && a < 1 ? ` opacity="${a}"` : ''}/>`).join('')}</svg>`;
+/* o selo de quanto a carta arde */
+const CA_CHS = `<svg class="ca-chs" viewBox="-46 -60 92 112" aria-hidden="true">${pmParts().map(([d, c, w, a]) => `<path d="${d}" ${w ? `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"` : `fill="${c}"`}${a != null && a < 1 ? ` opacity="${a}"` : ''}/>`).join('')}</svg>`;
+/* labaredas em três cores chapadas, com pontas que balançam: x e y = o meio da base */
+const PM_F = ['#ff4a24', '#ff9a26', '#ffe07a'], PM_F18 = ['#7d1fd0', '#dc3cff', '#ffc4ff'];
+function pmFire(g, x, y, w, h, t, a = 1, n = 6, F = PM_F){
+  w *= Math.min(1, h / (w * .4 || 1)); if (w < 1) return;   // fogo baixo é também estreito: nunca sobra um prato no chão
+  g.save(); g.globalAlpha *= a; [[F[0], 1, 1, 0], [F[1], .78, .74, 1.7], [F[2], .52, .46, 3.1]].forEach(([c, kw, kh, sd]) => { const W = w * kw, H = h * kh; g.fillStyle = c; g.beginPath(); g.moveTo(x - W / 2, y); let px = x - W / 2, py = y;
+    for (let i = 0; i < n; i++){ const u = (i + .5) / n * 2 - 1, env = Math.pow(1 - u * u * .86, .8), tx = x + u * W * .47 + Math.sin(t * .006 + i * 1.9 + sd) * W * .045, ty = y - H * env * (.72 + .28 * Math.sin(t * .011 + i * 2.3 + sd)), q = i === n - 1 ? 1 : (i + 1) / n * 2 - 1, vx = x + q * W / 2, vy = i === n - 1 ? y : y - H * .34 * Math.pow(Math.max(0, 1 - q * q * .9), .8);
+      g.bezierCurveTo(px - W * .03, pmL(py, ty, .55), tx - W * .07, pmL(py, ty, .7), tx, ty); g.bezierCurveTo(tx + W * .02, pmL(ty, vy, .45), vx + W * .035, pmL(ty, vy, .6), vx, vy); px = vx; py = vy; }
+    g.quadraticCurveTo(x + W * .46, y + w * .12, x, y + w * .13); g.quadraticCurveTo(x - W * .46, y + w * .12, x - W / 2, y); g.fill(); }); g.restore();
+}
+/* o fogo que sobe da borda de baixo da tela: a mesma labareda, em toda a largura */
+function pmWall(g, W, H, h, t, F = PM_F){
+  if (h < 2) return; const n = Math.max(5, Math.round(W / 62)), w = W / n;
+  [[1, 0], [.7, 1.7], [.4, 3.1]].forEach(([kh, sd], j) => { g.fillStyle = F[j]; g.beginPath(); g.moveTo(-w, H + 2); let px = -w, py = H - h * kh * .3; g.lineTo(px, py);
+    for (let i = -1; i <= n; i++){ const o = i + j * .5, tx = (o + .5) * w + Math.sin(t * .006 + i * 1.9 + sd) * w * .22, ty = H - h * kh * (.66 + .34 * Math.sin(t * .009 + i * 2.3 + sd) * Math.sin(t * .0043 + i)), vx = (o + 1) * w, vy = H - h * kh * (.3 + .08 * Math.sin(t * .008 + i * 1.3 + sd)); g.bezierCurveTo(px + w * .06, pmL(py, ty, .5), tx - w * .16, pmL(py, ty, .72), tx, ty); g.bezierCurveTo(tx + w * .05, pmL(ty, vy, .45), vx - w * .1, pmL(ty, vy, .75), vx, vy); px = vx; py = vy; }
+    g.lineTo(W + w, H + 2); g.closePath(); g.fill(); });
+}
+/* a camada do fogo: um desenho só por cima do palco, que só trabalha enquanto há cena. Cada cena é uma conta do tempo (ms) */
+class PmFx {
+  constructor(s, k){ this.s = s; this.k = k || (s.tv ? Math.min(1.25, s.u) : Math.min(2, (window.devicePixelRatio || 1))); const c = this.c = document.createElement('canvas'); c.className = 'ca-fx'; c.width = Math.round(s.W * this.k); c.height = Math.round(s.H * this.k); s.e.append(c); this.g = c.getContext('2d'); this.a = []; this.p = []; this.n = 0; }
+  /* clk = de onde vem o tempo da cena; sem ele, conta a partir de agora */
+  play(dur, f, clk, end){ const t0 = performance.now(), a = {dur, f, ms: clk || (() => performance.now() - t0), end}; this.a.push(a); this.c.style.display = 'block'; if (!this.r) this.r = requestAnimationFrame(n => this.go(n)); return a; }
+  stop(){ this.a = []; this.p = []; this.s.pmGo = null; if (this.s.fw && this.s.fw !== this) this.s.fw.a = []; }
+  z(v){ this.c.style.zIndex = v; }
+  go(n){
+    this.r = 0; if (this.s.dead) return; const g = this.g, dt = Math.min(48, n - (this.n || n - 16)); this.n = n; g.setTransform(this.k, 0, 0, this.k, 0, 0); g.clearRect(0, 0, this.s.W, this.s.H);
+    this.a = this.a.filter(a => { const t = a.ms(); if (t >= a.dur){ if (a.end) a.end(); return false; } if (t >= 0){ g.save(); a.f(g, t, n); g.restore(); } return true; });
+    this.p = this.p.filter(p => { p.t += dt; const k = p.t / p.d; if (k >= 1) return false; p.vy += p.g * dt; p.vx *= Math.pow(.998, dt); p.x += p.vx * dt + Math.sin(p.t * .008 + p.r) * .4; p.y += p.vy * dt; const z = p.z * (k < .15 ? k / .15 : 1 - Math.pow((k - .15) / .85, 2)); g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx) + 1.57); g.fillStyle = k < .3 ? PM_C.yel : k < .6 ? p.c : PM_C.red; g.beginPath(); g.moveTo(0, -z * 1.5); g.quadraticCurveTo(z * .9, 0, 0, z * .8); g.quadraticCurveTo(-z * .9, 0, 0, -z * 1.5); g.fill(); g.restore(); return true; });
+    if (this.a.length || this.p.length) this.r = requestAnimationFrame(m => this.go(m)); else { g.clearRect(0, 0, this.s.W, this.s.H); this.c.style.display = 'none'; this.n = 0; }
+  }
+  /* brasas: v = força do estouro; up = quanto elas sobem depois */
+  emb(x, y, n, v = .5, sp = 6){ if (this.s.still) return; if (this.s.tv && TV.leve) n = Math.ceil(n / 3); for (let i = 0; i < n; i++){ const a = Math.random() * 6.283, q = v * (.35 + Math.random() * .8); this.p.push({x: x + Math.cos(a) * sp, y: y + Math.sin(a) * sp, vx: Math.cos(a) * q, vy: Math.sin(a) * q - v * .25, g: -.00022 - Math.random() * .0003, z: (this.s.tv ? 7 : 4.6) * (.6 + Math.random() * .9), d: 620 + Math.random() * 760, t: 0, r: Math.random() * 6, c: Math.random() < .5 ? PM_C.hot : '#ffb23a'}); } if (!this.r){ this.c.style.display = 'block'; this.r = requestAnimationFrame(m => this.go(m)); } }
+  /* a pimenta em (x, y), com z de altura; o = pose (pmParts) mais giro, achatada e quentura */
+  chi(g, x, y, z, o = {}){ g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.scale(z / 112 * (o.sx || 1), z / 112 * (o.sy || 1)); g.lineCap = 'round'; const A = g.globalAlpha;
+    pmParts(o).forEach(([d, c, w, a]) => { g.globalAlpha = A * (a == null ? 1 : a); const P = new Path2D(d), q = o.hot && (c === PM_C.red || c === PM_C.dk) ? pmCo(c, c === PM_C.red ? PM_C.hot : PM_C.red, o.hot) : c; if (w){ g.strokeStyle = q; g.lineWidth = w; g.stroke(P); } else { g.fillStyle = q; g.fill(P); } }); g.restore(); }
+  shape(g, x, y, P, c, k = 1){ g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = c; g.fill(new Path2D(pmD(P))); g.restore(); }
+  /* o fio que ainda liga duas bolas de fogo enquanto se separam */
+  neck(g, a, b, r, c){ const d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = 1 - d / (r * 3.3); if (k <= 0 || d < 2) return; g.save(); g.translate(a[0], a[1]); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); const h = r * .86, m = h * (k * 1.5 - .45); g.fillStyle = c; g.beginPath(); g.moveTo(r * .3, -h); g.quadraticCurveTo(d / 2, -m, d - r * .3, -h); g.lineTo(d - r * .3, h); g.quadraticCurveTo(d / 2, m, r * .3, h); g.closePath(); if (m > -h * .4) g.fill(); g.restore(); }
+}
+/* a mola da batida: 0 → assenta, para achatar e esticar */
+const pmSq = (t, a = .3) => t < 0 ? 0 : a * Math.exp(-t / 150) * Math.cos(t / 62);
+/* carta apimentada: escura, em brasa, com o tema na cor e quanto ela arde. A de mais de 18 é outra carta */
+const CA_LK = 'M0 40V22C5 24 8 17 7 8C14 13 17 20 19 24C23 20 24 13 22 3C32 10 35 18 36 25C41 22 43 16 41 9C50 14 53 20 54 26C59 21 61 12 58 0C70 8 74 18 74 26C78 23 80 18 79 12C86 16 89 21 90 25C94 22 97 17 97 11L100 14V40Z';
+const caHc = (e, i) => `<button class="ca-hc ${e[0] === 'x18' ? 'x18' : ''}" data-im="ev" data-v="${i}" style="--ca-c:${e[2]}" aria-label="${esc(e[1])}" tabindex="-1"><span class="ca-hf"><span class="ca-ht">${e[0] === 'x18' ? '<span class="ca-h18">18+</span>' : mixSv(mixIc(e[3]), 'ca-hi')}<svg class="ca-hl" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${CA_LK}"/></svg></span><span class="ca-hn"></span><span class="ca-hp">${CA_CHS.repeat(e[4] || 2)}</span></span></button>`;
 /* a maior letra em que o texto cabe na caixa, sem quebrar palavra */
 function caFit(t, w, h, max, min = 11){
   const W = t.split(' '), sp = imWd('a a') - imWd('aa'); for (let f = max; f > min; f -= .5){ let n = 1, x = 0, ok = true; for (const q of W){ const z = imWd(q) * f * 1.05; if (z > w){ ok = false; break; } if (x && x + sp * f + z > w){ n++; x = z; } else x += (x ? sp * f : 0) + z; } if (ok && n * f * 1.14 <= h) return f; } return min;
 }
+const caHk = () => G.q && G.q.pm ? ' ca-hot' + (G.q.pm.k === 'x18' ? ' x18' : '') : '';
 class CaStage extends ImStage {
-  constructor(h, tv){ super(h, tv); this.e.classList.add('ca'); this.A0 = {...this.A}; this.bc = ['#1fc77e', '#fff', '#e3f05a', '#ffb629', '#4fb8ff']; this.vback = CA_LENS; }
+  constructor(h, tv){ super(h, tv); this.e.classList.add('ca'); this.A0 = {...this.A}; this.bc = ['#1fc77e', '#fff', '#e3f05a', '#ffb629', '#4fb8ff']; this.vback = CA_LENS;
+    if (!tv){ const b = this.pb = document.createElement('button'); b.className = 'ca-pb press'; b.dataset.im = 'pim'; b.innerHTML = CA_CHI() + '<span class="ca-pq"></span>'; b.hidden = true; im$('.im-mn', this.e).before(b); } }
+  get pfx(){ return this.fx || (this.fx = new PmFx(this)); }
+  /* no celular o fogo também sobe da borda de baixo, na frente de tudo; f(t) = altura, de 0 a 1 da tela */
+  wall(dur, f, F, clk){ if (this.tv || this.still) return; const w = this.fw || (this.fw = new PmFx(this, 1.5)), H = this.H; w.a = []; w.play(dur, (g, t) => pmWall(g, this.W, H, H * f(t), t, F), clk); }
+  get g(){ return G; }   // de onde a revelação lê a pergunta e os votos: a explicação (CaCj) põe uma partida de mentira
   mkCard(){ return imEl('ca-none'); }
   card(){} hold(){}
   pal(lt, hot){ return hot ? ['255,240,150', '160,255,140', '255,255,255'] : lt ? ['120,214,110', '60,200,150', '240,214,90'] : ['80,240,150', '190,250,90', '60,200,200']; }
   mk(id){ const p = super.mk(id); p.k.innerHTML = '<g class="im-e"></g>'; return p; }
-  clean(){ super.clean(); this.A = {...this.A0}; this.pick = null; this.pk = new Set(); this.laid = ''; this.e.classList.remove('ca-cnt'); im$$('.ca-fl', this.e).forEach(x => x.remove()); }
+  clean(){ super.clean(); if (this.bc0) this.bc = this.bc0; this.A = {...this.A0}; this.pick = null; this.pk = new Set(); this.laid = ''; if (this.fx && G.phase !== 'vote') this.fx.stop(); im$$('.ca-vl,.ca-pmt', this.e).forEach(x => x.remove()); this.e.classList.remove('ca-cnt'); im$$('.ca-fl', this.e).forEach(x => x.remove()); }
   later(ms, f){ const t = this.tk, id = setTimeout(() => { this.tm.delete(id); if (t === this.tk && !this.dead) f(); }, Math.max(0, ms)); this.tm.add(id); }
   /* ---- a carta da pergunta: um elemento só, da entrada à foto. mid = sozinha em cena; vote e top = no alto ---- */
   box(m){
@@ -16234,7 +16381,7 @@ class CaStage extends ImStage {
     if (land) return m === 'mid' ? {x: A.x + A.w * .635, y: A.y + A.h * .47, w: Math.min(A.w * .66, 380), h: A.h * .86, f: 30} : m === 'vote' ? {x: A.x + A.w * .17, y: A.y + A.h * .36, w: A.w * .34, h: A.h * .7, f: 21, s:1} : {x: A.x + A.w / 2, y: A.y + 19, w: A.w, h: 38, f: 17, s:1};
     return m === 'mid' ? {x: W / 2, y: A.y + (A.h - 78) * .5, w: Math.min(A.w - 36, 340), h: Math.min((A.h - 96) * .9, 390), f: 38} : {x: W / 2, y: A.y + (low ? 40 : 50), w: A.w, h: low ? 76 : 96, f: low ? 20 : 24, s:1};
   }
-  qtx(b){ const q = G.q, c = caQc(); return `<span class="ca-qk ${b.s ? 'ca-qks' : ''}">${mixSv(mixIc(c[3]), 'ca-qi')}${b.s ? '' : `<span class="ca-qn">${esc(c[1])}</span>`}</span><span class="ca-qt" style="font-size:${caFit(q.t, b.w - (b.s ? 74 : 44), b.h - (b.s ? 14 : 96), b.f)}px">${esc(q.t)}</span>`; }
+  qtx(b){ const q = G.q, c = caQc(); return `<span class="ca-qk ${b.s ? 'ca-qks' : ''}">${mixSv(mixIc(c[3]), 'ca-qi')}${b.s ? '' : `<span class="ca-qn">${esc(c[1])}${q.pm && q.pm.k === 'x18' && q.k !== 'x18' ? ' · 18+' : ''}</span>${q.pm ? `<svg class="ca-ql" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${CA_LK}"/></svg>` : ''}`}</span><span class="ca-qt" style="font-size:${caFit(q.t, b.w - (b.s ? 74 : 44), b.h - (b.s ? 14 : 96), b.f)}px">${esc(q.t)}</span>`; }
   pose(m, still){
     const n = this.qc, b = this.box(m); if (!n) return; const old = im$('.ca-qf', n), g = n._b, s = n.style, k = `${m}|${Math.round(b.w)}|${Math.round(b.h)}|${Math.round(b.y)}`; if (n._k === k) return; n._k = k; n._b = b;
     Object.assign(s, {left: b.x - b.w / 2 + 'px', top: b.y - b.h / 2 + 'px', width: b.w + 'px', height: b.h + 'px', zIndex: m === 'mid' ? 8 : 4}); n.classList.toggle('ca-qs', !!b.s);
@@ -16247,9 +16394,88 @@ class CaStage extends ImStage {
   say(a){ if (this.tt[0] === a) return; this.title(a, this.tt[1], 1); if (!this.tv) this.an(im$('.im-tt', this.e).children[0], [{opacity:0, transform:'translateY(9px)'}, {opacity:1, transform:'none'}], {duration:320, easing:IM_EO}); }
   sub(b){ if (this.tt[1] === b) return; this.title(this.tt[0], b, 1); if (!this.tv) this.an(im$('.im-tt', this.e).children[1], [{opacity:0, transform:'translateY(7px)'}, {opacity:1, transform:'none'}], {duration:320, easing:IM_EO}); }
   gone(){ const o = this.qc; this.qc = null; if (!o) return; o.style.zIndex = 9; const a = this.an(o, [{transform:'none', easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:`translate(${-this.W}px,-40px) rotate(-14deg)`}], {duration:420, fill:'forwards'}); if (a) a.onfinish = () => o.remove(); else o.remove(); }
+  /* ---- pimenta ---- */
+  /* o botão do alto: aceso quando dá para pedir, apagado quando a vez já é de alguém ou acabaram */
+  pimBt(){
+    const b = this.pb, m = G.pm, me = myId(), on = caPimOn() && G.phase !== 'pim' && (m || G.round < G.cfg.rounds) && (G.pl || []).includes(me); if (!b) return; if (b.hidden === on){ b.hidden = !on; this.dpw = on ? 50 : 0; if (on) this.an(b, [{opacity:0, transform:'scale(.4) rotate(-40deg)'}, {opacity:1, transform:'none'}], {duration:420, easing:IM_SPRING}); }
+    if (!on) return; const n = caPimLeft(me, G.phase === 'reveal' && !this.pmOk && this.rd !== this.key ? caGn(me) : 0), st = m ? m.by === me ? 'mine' : 'busy' : n ? '' : 'nil', q = im$('.ca-pq', b); if (b._s !== st){ b._s = st; b.classList.toggle('mine', st === 'mine'); b.classList.toggle('dim', st === 'busy' || st === 'nil'); } if (q.textContent !== String(n)){ const f = q.textContent !== ''; q.textContent = n; if (f) this.an(q, [{transform:'scale(1.6)'}, {transform:'none'}], {duration:320, easing:IM_EO}); }
+    b.setAttribute('aria-label', m ? `Pimenta de ${gName(m.by)} na próxima` : `Apimentar a próxima: ${n}`); if (this.shK === 'Pimenta') this.pimSh();
+  }
+  pimSh(){
+    const m = G.pm, me = myId(), n = caPimLeft(me), mine = m && m.by === me, h = `<div class="ca-psh">${CA_CHI('ca-psi')}<p class="ca-pst">${mine ? 'A próxima pergunta é sua. Você vai escolher uma das cartas na frente da mesa.' + caBetT() : m ? `${esc(gName(m.by))} pediu primeiro. Depois da próxima pergunta, dá para pedir de novo.` : n ? 'Só com pimenta saem os temas mais quentes: ex, beijo, flagra, treta e outros. Você escolhe uma de três cartas, e a pergunta é surpresa.' + caBetT() : G.cfg.pimw === 'pts' ? `Cada ${imPl2(G.cfg.pimx, 'ponto', 'pontos')} ${G.cfg.pimx > 1 ? 'rendem' : 'rende'} uma pimenta para apimentar a pergunta seguinte.` : 'As suas pimentas acabaram nesta partida.'}</p><small class="ca-psn">${n ? `Você tem ${imPl2(n, 'pimenta', 'pimentas')}` : G.cfg.pimw === 'pts' ? (x => `${x > 1 ? 'Faltam' : 'Falta'} ${imPl2(x, 'ponto', 'pontos')} para a próxima`)(G.cfg.pimx - caPimPt(me) % G.cfg.pimx) : 'Você não tem mais pimentas'}</small></div>${mine ? '<button class="nbtn press ca-psb" data-im="pimx">Desistir</button>' : !m && n ? '<button class="nbtn pri press ca-psb" data-im="pimgo">Apimentar a próxima</button>' : ''}`;
+    if (this.shK === 'Pimenta' && this._psh === h) return; this._psh = h; this.sheet('Pimenta', h);
+  }
+  /* o selo da vez: a pimenta fica grudada em quem pediu até a pergunta dela. Mora dentro da pessoa, então anda junto */
+  pimTag(id, pop){ im$$('.ca-pg', this.e).forEach(x => { if (x._i !== id) x.remove(); }); const p = this.P[id]; if (!p || im$('.ca-pg', p.y)) return; const t = imEl('ca-pg', CA_CHI()); t._i = id; p.y.append(t); if (pop) this.an(t.firstChild, [{transform:'scale(1.35,.7)', easing:'ease-out'}, {transform:'scale(.9,1.12)', offset:.45, easing:'ease-in-out'}, {transform:'none'}], {duration:360}); }
+  /* onde fica o selo de uma pessoa, na conta do palco: [x, y, altura] */
+  tagAt(p){ return [p.X - p.z * .4, p.Y - p.z * .4, Math.max(20, Math.min(p.z * .5, 46))]; }
+  /* alguém pediu: a cabeça da pessoa pega fogo, a pimenta salta dela para o meio da tela, encara a mesa e volta para o ombro de quem pediu.
+     Igual em todos os aparelhos. No meio da contagem ela espera a foto; nada disso segura toque */
+  pimIn(){
+    const m = G.pm, k = m ? m.by + m.at : ''; if (!m || m.sel != null){ this.pmK = k; if (G.phase !== 'pim') this.pimTag(''); return; }
+    if (this.pmK === k){ if (!this.pmGo) this.pimTag(m.by); return; } const first = this.pmK === undefined; if (G.phase === 'reveal' && this.rd !== this.key && !first) return; this.pmK = k; const p = this.P[m.by]; if (!p) return;
+    if (first || this.still || G.phase === 'vote' && this.rd !== this.key){ this.pimTag(m.by, 1); return; }
+    const {W, H, tv, land, A0: A} = this, Z = tv ? Math.min(300, A.h * .6) : land ? A.h * .66 : Math.min(W * .62, H * .33), C = [land ? A.x + A.w / 2 : W / 2, tv || land ? A.y + A.h * .46 : H * .45], fx = this.pfx, T = CA_PM, me = m.by === myId() && !tv, L = this.wide ? 1 : .8, t0 = performance.now(), clk = () => performance.now() - t0, tk = this.pmGo = {}, on = f => () => { if (this.pmGo === tk && !this.dead) f(); }, at = (ms, f) => setTimeout(on(f), ms);
+    this.pimTag(''); fx.z(24); const vl = imEl('ca-vl'), tx = imEl('ca-pmt', `<small class="ca-pms">${me ? 'A próxima é sua' : esc(gName(m.by)) + ' pediu'}</small><span class="ca-pmb">${[...'PIMENTA!'].map(c => `<i class="ca-pml">${c}</i>`).join('')}</span>`); vl.style.cssText = `--x:${C[0]}px;--y:${C[1]}px`; const ts = Math.min(tv ? 62 : 46, W * .12); tx.style.cssText = `left:${C[0]}px;top:${C[1] + Z * .57}px;font-size:${ts}px`; this.e.append(vl, tx);
+    vl.animate([{opacity:0}, {opacity:0, offset:.12, easing:'ease-out'}, {opacity:1, offset:.32}, {opacity:1, offset:.74, easing:'ease-in-out'}, {opacity:0}], {duration: T.ask, fill:'both'}).onfinish = () => vl.remove();
+    const s0 = im$('.ca-pms', tx); s0.animate([{opacity:0, transform:'translateY(12px)', easing:IM_EO}, {opacity:1, transform:'none'}], {duration:300, delay: T.hit + 120, fill:'both'});
+    im$$('.ca-pml', tx).forEach((e, i) => { e.animate([{transform:'translateY(.7em) scale(.4,1.5) rotate(-14deg)', opacity:0, easing:'cubic-bezier(.2,.8,.3,1)'}, {transform:'translateY(-.16em) scale(1.08,.94)', opacity:1, offset:.55, easing:'ease-in-out'}, {transform:'none', opacity:1}], {duration:420, delay: T.hit + 40 + i * 34, fill:'both'}); });
+    setTimeout(() => { const a = tx.animate([{transform:'translate(-50%,0)', opacity:1, easing:'cubic-bezier(.5,-.3,.9,.6)'}, {transform:'translate(-50%,-34px) scale(.5)', opacity:0}], {duration:260, fill:'forwards'}); a.onfinish = () => tx.remove(); }, T.back - 60);
+    this.hop(m.by, -12, {duration:420, delay:60}); this.snd('fogo'); at(230, () => this.snd('salto')); at(T.hit, () => { this.snd('baque'); if (!tv && navigator.vibrate) try{ navigator.vibrate([22, 40, 60]); }catch(_){} fx.emb(C[0], C[1] + Z * .2, 34, L, Z * .3); this.ids().forEach((i, j) => this.hop(i, -10, {duration:340, delay: j * 12})); }); at(T.flare, () => { this.snd('baforada'); fx.emb(C[0], C[1] - Z * .1, 22, L * .8, Z * .3); });
+    this.wall(T.ask, t => (land ? .34 : .27) * (pmO(pmK(T.hit - 40, T.hit + 260, t)) + .28 * pmO(pmK(T.flare - 20, T.flare + 130, t)) * (1 - pmIO(pmK(T.flare + 160, T.flare + 520, t)))) * (1 - pmIO(pmK(T.back - 60, T.back + 420, t))), PM_F, clk); at(T.back + 40, () => this.snd('salto'));
+    let em = 0; fx.play(T.ask, (g, t) => {
+      const q = this.P[m.by] || p, z0 = q.z * .55, a = [q.X, q.Y - q.z * .5], j = this.tagAt(q), k1 = pmK(200, T.hit, t), out = pmK(T.back + 90, T.ask - 60, t), sq = pmSq(t - T.hit), wk = pmO(pmK(T.flare - 20, T.flare + 110, t)) * (1 - pmIO(pmK(T.flare + 140, T.flare + 480, t))), pre = pmK(T.back - 110, T.back + 90, t) * (1 - out);
+      if (t < T.hit) pmFire(g, q.X, q.Y - q.z * .3, q.z * .8, q.z * 1.15 * pmO(pmK(0, 230, t)) * (1 - pmK(T.hit - 260, T.hit, t)), t, 1, 5);
+      const f = tv && pmO(pmK(T.hit - 40, T.hit + 200, t)) * (1 - pmI(pmK(T.back - 160, T.back + 160, t))); if (f > .01) pmFire(g, C[0], C[1] + Z * .42, Z * (1.12 + sq * .5), Z * (1.22 + wk * .42) * f * (1 + sq * .8), t, 1, 7);
+      if (t > 200){ let x, y, z, ro = 0, b, o = {}; if (t < T.hit){ const e = k1 * k1 * (3 - 2 * k1); x = pmL(a[0], C[0], e); y = pmL(a[1], C[1], e) - Math.sin(k1 * 3.14) * H * .12; z = pmL(z0 * .4, Z, pmIO(k1)); ro = (1 - pmO(k1)) * -6.283; b = Math.sin(k1 * 3.14) * .9; o = {sy: 1 + Math.sin(k1 * 3.14) * .16, sx: 1 - Math.sin(k1 * 3.14) * .1}; }
+        else if (!out){ const u = t - T.hit; x = C[0]; y = C[1] + sq * Z * .18; z = Z; b = Math.sin(u / 150) * .5 * Math.exp(-u / 520) - pre * .4; o = {s: Math.sin(u / 95) * .9 * Math.exp(-u / 420), sx: 1 + sq + pre * .14 - wk * .05, sy: 1 - sq - pre * .16 + wk * .1}; ro = Math.sin(u / 170) * .09 * Math.exp(-u / 520); y += pre * Z * .05; }
+        else { const e = pmIO(out); x = pmL(C[0], j[0], e); y = pmL(C[1], j[1], e) - Math.sin(out * 3.14) * H * .1; z = pmL(Z, j[2], pmO(out) * .5 + e * .5); ro = pmO(out) * 6.283; b = -Math.sin(out * 3.14) * .9; o = {sy: 1 + Math.sin(out * 3.14) * .14, sx: 1 - Math.sin(out * 3.14) * .1}; if (t - em > 34){ em = t; fx.emb(x, y, 1, .08, z * .2); } }
+        fx.chi(g, x, y, z, {...o, b, rot: ro}); }
+    }, clk, on(() => { this.pmGo = null; if (G.pm && G.pm.by === m.by && G.phase !== 'pim'){ this.pimTag(m.by, 1); const q = this.P[m.by], j = q && this.tagAt(q); if (j){ fx.emb(j[0], j[1], 9, .22, 4); this.hop(m.by, 5, {duration:260}); } } }));
+  }
+  /* a recompensa de quem pediu: a pimenta salta em cima da pessoa, cai no selo do ponto e ele vira +2; na aposta perdida, ela apaga e cai */
+  pimDbl(){
+    const b = G.bo, me = myId(), p = b && this.P[b.id]; if (!p || !G.cfg.show && caSc() === 'maj' && (this.tv || b.id !== me)) return 0; const ok = b.v > 0, tx = ok ? '+2' : '–1', mine = b.id === me && !this.tv, n = gName(b.id);
+    const put = () => { const e = p.b; e.innerHTML = `<span class="ca-p1 ${ok ? 'ca-p2' : 'ca-p0'}">${tx}</span>`; e.classList.add('on'); if (!this.still) this.an(e.firstChild, ok ? [{transform:'scale(.7,1.3)', easing:'cubic-bezier(.2,.8,.3,1)'}, {transform:'scale(1.75,1.6)', offset:.32, easing:'ease-in-out'}, {transform:'scale(.92,1)', offset:.68, easing:'ease-in-out'}, {transform:'none'}] : [{transform:'translateY(-10px) scale(1.4)', easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:'translateY(4px) scale(1.1,.86)', offset:.4, easing:'ease-out'}, {transform:'none'}], {duration:460}); };
+    this.sub(ok ? mine ? 'A sua pimenta valeu em dobro' : `A pimenta de ${n} valeu em dobro` : mine ? 'A pimenta custou 1 pt' : `A pimenta custou 1 pt a ${n}`); if (this.still){ put(); return 500; }
+    const fx = this.pfx, e = this.e.getBoundingClientRect(), qr = this.qc && this.qc.getBoundingClientRect(), qb = qr ? qr.bottom - e.top + 4 : -999, z = Math.max(this.tv ? 92 : 62, Math.min(p.z * 1.05, this.tv ? 140 : 96)), x0 = p.X, y0 = Math.max(p.Y - p.z * .5 - z * .35, qb + z * .55), br = p.b.getBoundingClientRect(), bx = br.width ? br.left - e.left + br.width / 2 : p.X + p.z * .4, by = br.width ? br.top - e.top + br.height / 2 : p.Y - p.z * .4, D = 720, E = 1060; fx.z(24); this.snd('salto');
+    this.later(300, () => { this.snd('baforada'); fx.emb(x0, y0 + z * .2, 14, this.tv ? .7 : .5, z * .3); }); this.later(E - 60, () => { this.snd(ok ? 'ganhou' : 'baque'); put(); this.hop(b.id, ok ? -16 : 6, {duration:400}); fx.emb(bx, by, ok ? 22 : 6, this.tv ? .8 : .55, 8); if (mine && !this.old && navigator.vibrate) try{ navigator.vibrate(ok ? [20, 40, 40] : 50); }catch(_){} });
+    fx.play(E + 700, (g, t) => { const up = pmBk(pmK(0, 340, t)), out = pmK(D, E, t); if (out >= 1) return; const q = ok ? out * out : pmIO(out), x = pmL(x0, bx, q), y = pmL(pmL(p.Y, y0, up), by, q) - (ok ? Math.sin(out * 3.14) * z * .35 : 0), sq = pmSq(t - 340, .2);
+      pmFire(g, x0, y0 + z * .42, z * 1.1, z * 1.25 * pmO(pmK(180, 400, t)) * (1 - pmO(pmK(ok ? D - 60 : D - 220, ok ? D + 120 : D, t))), t, 1, 5); fx.chi(g, x, y, z * up * pmL(1, .24, q), {b: Math.sin(t / 120) * .4 * Math.exp(-t / 480) + Math.sin(out * 3.14) * .7, rot: ok ? q * 6.283 : q * 1.2, sx: 1 + sq, sy: 1 - sq}); });
+    return E + 420;
+  }
+  /* pontos que renderam pimenta: ela pula de quem ganhou; na tela da própria pessoa, voa até o botão */
+  pimGain(){
+    if (this.pmOk) return; this.pmOk = 1; const N = caPimNew(), me = myId(), L = N.filter(i => this.P[i] && (G.cfg.show || caSc() !== 'maj' || i === me && !this.tv)); if (!L.length){ this.pimBt(); return; }
+    this.sub(L.length === 1 ? L[0] === me && !this.tv ? 'Você ganhou uma pimenta' : `${gName(L[0])} ganhou uma pimenta` : `${L.length} ganharam uma pimenta`); if (this.still){ this.pimBt(); return; }
+    const fx = this.pfx, st = Math.min(70, 420 / L.length), e = this.e.getBoundingClientRect(), b = !this.tv && this.pb && !this.pb.hidden && this.pb.getBoundingClientRect(), to = b && [b.left - e.left + b.width / 2, b.top - e.top + b.height / 2]; const q0 = this.qc && this.qc.getBoundingClientRect(), qb = q0 ? q0.bottom - e.top + 4 : -999;   // a pergunta continua legível
+    fx.z(24); this.snd('ganhou'); L.forEach((i, k) => this.run(k * st + 90, () => { const p = this.P[i]; if (p){ this.hop(i, -14, {duration:380}); fx.emb(p.X, p.Y - p.z * .6, 9, .4, p.z * .2); } }));
+    this.run(940, () => this.pimBt()); fx.play(1300 + L.length * st, (g, t) => L.forEach((i, k) => {
+      const p = this.P[i], u = t - k * st; if (!p || u < 0 || u > 1300) return; const z = Math.max(this.tv ? 74 : 54, Math.min(p.z * 1.05, this.tv ? 130 : 84)), my = i === me && to, up = pmBk(pmK(0, 320, u)), out = pmK(700, my ? 1200 : 960, u), x0 = p.X, y0 = Math.max(p.Y - p.z * .5 - z * .45 * up, qb + z * .5); if (out >= 1) return;
+      const q = pmIO(out), x = my ? pmL(x0, to[0], q) : x0, y = my ? pmL(y0, to[1], q) - Math.sin(out * 3.14) * 40 : pmL(y0, p.Y, q), sq = pmSq(u - 320, .2); pmFire(g, x, y + z * .4, z * 1.05, z * 1.1 * pmO(pmK(160, 380, u)) * (1 - pmO(pmK(560, 760, u))), t + k * 90, 1, 5); fx.chi(g, x, y, z * up * (my ? pmL(1, 34 / z, q) : 1 - q), {b: Math.sin(u / 120) * .45 * Math.exp(-u / 480) + Math.sin(out * 3.14) * .6, s: Math.sin(u / 90) * .7 * Math.exp(-u / 420), rot: (1 - pmO(pmK(0, 380, u))) * -3.14 + (my ? pmO(out) * 6.283 : 0), sx: 1 + sq, sy: 1 - sq}); }));
+  }
+  warm(){ this.bc0 = this.bc0 || this.bc; this.bc = ['#ff4a34', '#ffb629', '#ff8a3d', '#fff0c4', '#e8322a']; }
+  /* onde as cartas ficam: [x, y, w, h] de cada uma, no maior tamanho que cabe na faixa livre */
+  evs(n){
+    const {A0: A, tv, land, wide} = this, top = tv ? wide ? 0 : 230 : land ? 0 : Math.min(150, A.h * .27), b = tv ? wide ? {x: A.x + A.w * .25, y: A.y + 4, w: A.w * .75, h: A.h - 118} : {x: A.x, y: A.y + top, w: A.w, h: A.h - top - 140} : land ? {x: A.x + A.w * .3, y: A.y, w: A.w * .7, h: A.h} : {x: A.x, y: A.y + top, w: A.w, h: A.h - 84 - top};
+    const g = tv ? 28 : 12, mx = tv ? 250 : 178, R = pmL(1.36, 1.56, pmK(1.5, 1.9, b.h / Math.min((b.w - g * (n - 1)) / n, mx))), cx = b.x + b.w / 2, y = b.y + b.h / 2, w1 = Math.min((b.w - g * (n - 1)) / n, b.h * .94 / R, mx), w2 = n === 3 ? Math.min((b.w - g) / 2, (b.h - g * 2.4) / 2 / R, mx) : 0;
+    /* em fila; com altura sobrando, uma em cima e duas embaixo, porque assim cada carta fica maior */
+    if (w2 > w1 * 1.1){ const h = w2 * R, d = (h + g) / 2, e = (w2 + g) / 2; return [[cx, y - d, w2, h], [cx - e, y + d, w2, h], [cx + e, y + d, w2, h]]; }
+    return Array.from({length:n}, (_, i) => [cx + (i - (n - 1) / 2) * (w1 + g), y, w1, w1 * R]);
+  }
+  evOff(){ const L = this.ev; this.ev = null; if (L) L.forEach(e => e.remove()); }
+  /* a carta escolhida vira a pergunta: gira em duas metades, no ar, e cresce até o lugar dela */
+  askEv(){
+    const c = this.ev && this.ev.find(e => !e._gone); if (!c || this.still){ if (this.fx) this.fx.stop(); this.evOff(); return this.ask('mid'); } this.ev.forEach(e => { if (e !== c) e.remove(); }); this.ev = null;
+    const q = this.box('mid'), o = c._at, S = o[2] / c.offsetWidth, m = [(o[0] + q.x) / 2, (o[1] + q.y) / 2], d = c._mv || [0, 0], x0 = o[0] - d[0], y0 = o[1] - d[1], K = Math.min(q.w * .8 / c.offsetWidth, q.h * .92 / c.offsetHeight); this.gone(); const n = this.qc = imEl('ca-q' + caHk()); n.style.setProperty('--ca-c', caQc()[2]); this.e.append(n); this.pose('mid'); n._q = G.spin; c.style.zIndex = 9;
+    const A = 250, B = 620, fx = this.pfx, F = G.q.pm && G.q.pm.k === 'x18' ? PM_F18 : PM_F; fx.stop(); fx.z(7); this.wall(1250, t => (.17 + .14 * pmO(pmK(60, A + 60, t))) * (1 - pmIO(pmK(A + 200, 1250, t))), F); c.animate([{transform:`translate(${d[0]}px,${d[1]}px) scale(${S})`, easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:`translate(${m[0] - x0}px,${m[1] - y0 - 16}px) rotate(-4deg) scale(${K * .03},${K * 1.04})`}], {duration:A, fill:'forwards'}).onfinish = () => c.remove();
+    n.animate([{transform:`translate(${m[0] - q.x}px,${m[1] - q.y - 16}px) rotate(-4deg) scale(.03,.96)`, easing:'cubic-bezier(.1,.6,.3,1)'}, {transform:`translate(${(m[0] - q.x) * .3}px,-12px) rotate(1.6deg) scale(1.07)`, offset:.42, easing:'ease-in-out'}, {transform:'translate(0,3px) scale(.985,.99)', offset:.72, easing:'ease-in-out'}, {transform:'none'}], {duration:B, delay:A, fill:'backwards'}); n.style.visibility = 'hidden'; this.later(A - 16, () => { n.style.visibility = ''; });
+    this.later(A, () => { this.snd('pabre'); fx.emb(q.x, q.y, 42, this.wide ? 1 : .85, Math.min(q.w, q.h) * .3); });
+    fx.play(1250, (g, t) => { const u = pmIO(pmK(0, A + 60, t)), h = (1 + pmSq(t - A, .4)) * (1 - pmIO(pmK(720, 1250, t))); if (this.tv) pmFire(g, pmL(o[0], q.x, u), pmL(o[1] + o[3] * .5, q.y + q.h * .46, u), pmL(o[2] * 1.55, q.w * 1.2, u), pmL(o[3] * 1.62, q.h * 1.3, u) * h, t + 900, 1, 7, F); });
+  }
   /* carta nova: sobe de costas, vira em duas metades e mostra a pergunta */
   ask(m){
-    this.gone(); const c = caQc(), n = this.qc = imEl('ca-q'); n.style.setProperty('--ca-c', c[2]); n._q = G.spin; this.e.append(n); this.pose(m); if (this.still || m !== 'mid') return;
+    this.gone(); const c = caQc(), n = this.qc = imEl('ca-q' + caHk()); n.style.setProperty('--ca-c', c[2]); n._q = G.spin; this.e.append(n); this.pose(m); if (this.still || m !== 'mid') return;
     const v = imEl('ca-qv', CA_LENS), H = this.H; n.append(v);
     n.animate([{transform:`translateY(${H * .8}px) rotate(9deg)`, easing:'cubic-bezier(.15,.8,.3,1)'}, {transform:'translateY(-9px) rotate(-1.5deg)', offset:.42, easing:'ease-in-out'}, {transform:'none', offset:.56, easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:'perspective(900px) translateY(-14px) rotateY(90deg)', offset:.76, easing:'cubic-bezier(.1,.6,.3,1)'}, {transform:'none'}], {duration:1060});
     v.animate([{opacity:1}, {opacity:1, offset:.755}, {opacity:0, offset:.765}, {opacity:0}], {duration:1060}).onfinish = () => v.remove(); this.run(170, () => this.snd('carta')); this.run(720, () => this.snd('vira'));
@@ -16263,9 +16489,10 @@ class CaStage extends ImStage {
   sync(){
     const k = [G.gid, G.phase, G.round, G.spin, G.ri].join('|'); this.cast(G.order || []);
     if (k !== this.key){
-      const first = !this.key, t = ++this.tk; this.key = k; this.rd = ''; this.a0 = G.at; this.voting = false; this.late = Math.max(0, hostNow() - G.at); if (this.shK) this.shut(); this.clean(); if (first){ this.grid(this.ids(), this.A, 80, true, {d:1, st:0}); this.e.offsetWidth; }
+      const first = !this.key, t = ++this.tk; this.key = k; this.rd = ''; this.pmOk = 0; this.a0 = G.at; this.voting = false; this.late = Math.max(0, hostNow() - G.at); if (this.shK) this.shut(); this.clean(); if (first){ this.grid(this.ids(), this.A, 80, true, {d:1, st:0}); this.e.offsetWidth; }
       CA_PH[G.phase](this, t).catch(e => { if (e) console.error(e); });
     } else { if (this.rd === k) this.late = 0; this.live(); }
+    this.pimBt(); this.pimIn();
   }
   live(){ if (this.shK === 'Corrigir os pontos') im$$('.im-hpt', this.e).forEach(e => { const v = String(imPtV(e.dataset.id)); if (e.textContent !== v){ e.textContent = v; this.an(e, [{transform:'scale(1.4)'}, {transform:'none'}], {duration:260}); } }); if (this.rd === this.key) CA_LV[G.phase](this); }
 }
@@ -16309,17 +16536,41 @@ async function caCount(s, rv, T, t, has){
 }
 
 const CA_PH = {
+  /* a pimenta sai de quem pediu, cai no meio, ferve, vira uma bola de fogo, se parte em três e cada parte vira uma carta. Uma conta só do tempo da fase */
+  async pim(s, t){
+    const m = G.pm, L = s.ids(), A = s.A0, tv = s.tv, by = m.by, O = L.filter(i => i !== by), T = CA_PM; s.gone(); s.evOff(); s.put(''); s.pmGo = null; s.room.mood('red'); s.title('Pimenta!', `${gName(by)} apimentou a pergunta ${G.round}`); s.foot(imSay('Lá vem') + imHB());
+    if (tv){ const h = 112; s.at(by, ...(s.wide ? [A.x + A.w * .125, A.y + (A.h - h) * .47, 132] : [s.W / 2, A.y + 104, 150]), {zi:3, nw: s.wide ? A.w * .24 : A.w}); s.grid(O, {x: A.x, y: A.y + A.h - h, w: A.w, h}, 70, true); } else if (s.land) s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 46, false); else { const h = Math.min(150, A.h * .27); s.at(by, s.W / 2, A.y + h * .42, Math.min(92, h * .62), {zi:3, nw: A.w}); s.grid(O, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); }
+    const P = s.evs(m.E.length), n = P.length, cx = P.reduce((a, p) => a + p[0], 0) / n, cy = P.reduce((a, p) => a + p[1], 0) / n, [, , w, h] = P[0], Z = Math.min(h * 1.24, tv ? 300 : 230, s.W * .62), fs = Math.min(...m.E.map(e => caFit(e[1], w * .84, h * .21, tv ? 31 : 19, 9)));
+    s.ev = m.E.map((x, i) => { const e = imEl('', caHc(x, i)).firstChild, p = P[i]; e._at = p; e.style.cssText += `;left:${p[0] - w / 2}px;top:${p[1] - h / 2}px;width:${w}px;height:${h}px;opacity:0;--ca-w:${w}px`; const q = im$('.ca-hn', e); q.textContent = x[1]; q.style.fontSize = fs + 'px'; s.e.append(e); return e; });
+    await s.til(80, t); s.shades(.5, by); s.look(cx, cy); s.pimTag('');
+    if (!s.still){
+      const fx = s.pfx, R = Math.min(w * .44, Z * .4), card = pmCard(w, h, w * .1), ball = pmBall(R), clk = () => hostNow() - s.a0; let em = 0; fx.z(5); s.run(200, () => s.snd('salto')); s.run(T.fall - 80, () => { s.snd('baque'); fx.emb(cx, cy + Z * .3, 24, s.wide ? .9 : .7, Z * .3); s.ids().forEach((i, k) => s.hop(i, i === by ? -16 : -9, {duration:360, delay: k * 12})); }); s.run(T.boil - 80, () => s.snd('ferve')); s.run(T.boom - 80, () => { s.snd('bum'); fx.emb(cx, cy, 46, s.wide ? 1.15 : .95, R * .6); if (!tv && navigator.vibrate) try{ navigator.vibrate([30, 30, 70]); }catch(_){} s.ids().forEach((i, k) => s.hop(i, -14, {duration:420, delay: k * 9})); });
+      fx.play(T.card + 40, (g, t) => {
+        const q = s.P[by], a = q ? s.tagAt(q) : [cx, 0, 30];
+        if (t < T.boom){ const k = pmK(240, T.fall, t), sq = pmSq(t - T.fall), bo = pmK(T.boil, T.boom, t), f = pmO(pmK(T.fall - 30, T.fall + 220, t)) * (.8 + bo * .5), sh = bo * bo * Z * .035; if (tv && f > 0) pmFire(g, cx, cy + Z * .42, Z * (1.05 + bo * .25 + sq * .5), Z * 1.12 * f * (1 + sq * .7), t * (1 + bo * .5), 1, 7);
+          if (k < 1){ const e = k * k * (3 - 2 * k), up = Math.sin(k * 3.14); fx.chi(g, pmL(a[0], cx, e), pmL(a[1], cy, e) - up * h * .3, pmL(a[2], Z, pmIO(k)), {rot: (1 - pmO(k)) * 6.283, b: up * .9, sy: 1 + up * .16, sx: 1 - up * .1}); if (t > 240 && t - em > 40){ em = t; fx.emb(pmL(a[0], cx, e), pmL(a[1], cy, e), 1, .06, 8); } }
+          else { const u = t - T.fall, pu = bo * (1 + .06 * Math.sin(t * .05)); fx.chi(g, cx + Math.sin(t * .09) * sh, cy + sq * Z * .16 + Math.cos(t * .11) * sh, Z, {b: Math.sin(u / 140) * .5 * Math.exp(-u / 420) + Math.sin(t * .045) * bo * .22, s: Math.sin(u / 90) * .8 * Math.exp(-u / 380) + Math.sin(t * .07) * bo * .5, sx: 1 + sq + pu * .17, sy: 1 - sq + pu * .06, hot: bo * bo}); } return; }
+        const k0 = pmO(pmK(T.boom, T.boom + 200, t)), sp = pmK(T.boom + 130, T.split, t), e = pmIO(sp), pu = pmSq(t - T.boom - 60, .34), kc = pmIO(pmK(T.split - 160, T.card, t)), pt = P.map(p => [pmL(cx, p[0], pmBk(sp)), pmL(cy, p[1], e) - Math.sin(sp * 3.14) * h * .1]), r = pmL(R * 1.5, R, e), col = pmCo(PM_C.hot, PM_C.crd, pmK(.15, 1, kc));
+        const fl = tv ? (1 - kc) * (.6 + .4 * k0) : 0; if (fl > .02) pt.forEach((c, i) => pmFire(g, c[0], c[1] + r * .5, r * 2.5, r * 3.2 * fl, t + i * 170, 1, 5));
+        const S0 = k0 < 1 ? pmMx(pmBody(0).map(p => [p[0] * Z / 112, p[1] * Z / 112]), pmBall(r), k0) : pmBall(r), S = kc ? pmMx(ball, card, pmBk(kc)) : S0, lay = (c, q) => { if (sp > 0 && sp < 1) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) fx.neck(g, pt[i], pt[j], r * q, c); pt.forEach(p => fx.shape(g, p[0], p[1], S, c, q * (kc ? 1 : 1 + pu * (1 - e)))); };
+        lay(col, 1); if (kc < 1){ g.globalAlpha = 1 - kc; lay('#ffa22c', .8); lay(PM_C.yel, .58); g.globalAlpha = 1; }
+      }, clk);
+      s.wall(T.card + 200, t => (s.land ? .34 : .27) * (.4 * pmO(pmK(T.fall - 40, T.fall + 260, t)) + .6 * pmK(T.boil, T.boom, t) ** 2 + .3 * pmO(pmK(T.boom, T.boom + 120, t))) * (1 - pmIO(pmK(T.boom + 160, T.card + 200, t))), PM_F, clk); m.E.forEach((_, i) => s.run(T.split + 60 + i * 70, () => s.snd('env', i)));
+    }
+    await s.til(T.card, t); s.ev.forEach((e, i) => { e.style.opacity = 1; s.an(e, [{transform:'none'}, {transform:'scale(1.045,.955)', offset:.3}, {transform:'scale(.985,1.015)', offset:.65}, {transform:'none'}], {duration:380, delay: i * 40, easing:'ease-in-out'}); s.an(im$('.ca-hf', e), [{opacity:0}, {opacity:1}], {duration:200, delay: i * 50, fill:'backwards'}); s.an(im$('.ca-ht', e), [{transform:'translateY(70%)', easing:IM_EO}, {transform:'none'}], {duration:380, delay: i * 50, fill:'backwards'}); const ic = e.querySelector('.ca-hi,.ca-h18'); s.an(ic, [{transform:'scale(.2) rotate(-50deg)'}, {transform:'none'}], {duration:520, delay: 90 + i * 60, easing:IM_SPRING, fill:'backwards'}); im$$('.ca-chs', e).forEach((x, j) => s.an(x, [{transform:'scale(0) rotate(60deg)'}, {transform:'none'}], {duration:460, delay: 230 + i * 60 + j * 80, easing:IM_SPRING, fill:'backwards'})); });
+    await s.til(T.live, t); s.rd = s.key; s.live();
+  },
   async vote(s, t){
-    const L = s.ids(), A = s.A0, tv = s.tv; s.room.mood('calm'); s.put(''); s.title(`Pergunta ${G.round} de ${G.cfg.rounds}`, G.sw ? 'Pergunta trocada' : caQc()[1]);
+    const L = s.ids(), A = s.A0, tv = s.tv; s.room.mood('calm'); s.put(''); s.title(`Pergunta ${G.round} de ${G.cfg.rounds}`, G.sw ? 'Pergunta vetada: aí vem outra' : G.q.pm ? `Pimenta de ${gName(G.q.pm.by)}${caBet() ? G.cfg.pimr === 'bet' ? ': tudo ou nada' : ': pode valer em dobro' : ''}` : caQc()[1]);
     if (!G.ri){
       s.foot(imSay('Quem é a cara disso?') + imHB()); if (tv) s.seats(L, {st:14}); else if (s.land) s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 46, false); else s.grid(L, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false);
-      await s.til(tv ? 320 : 0, t); s.ask('mid'); s.look(...(b => [b.x, b.y])(s.box('mid'))); await s.til(CA_IN, t); s.snd('fita');
+      const ev = s.ev; await s.til(tv ? 320 : 0, t); if (ev) s.askEv(); else s.ask('mid'); s.look(...(b => [b.x, b.y])(s.box('mid'))); await s.til(CA_IN, t); s.snd('fita');
     } else { if (tv) s.seats(L); if (!s.qc) s.ask('vote'); }
     s.pose('vote'); s.rd = s.key; s.live();
   },
   async reveal(s, t){
-    const rv = G.rv, T = caTimes(rv), L = s.ids(), tv = s.tv, wide = s.wide, has = rv.ord || Object.keys(rv.to), W = rv.win, col = caQc()[2]; if (!s.qc) s.ask('top'); else s.pose('top'); const b = s.box('top'), y0 = b.y + b.h / 2 + (tv ? 24 : 8), A = s.A = {...s.A0, y: y0, h: s.A0.y + s.A0.h - y0};
-    if (has.length){ imTally2(s, {...rv, sus: rv.cand || rv.sus, to: Object.fromEntries(has.map(i => [i, rv.to[i]]))}); s.title(G.cfg.show ? 'Quem votou em quem' : 'Votos sem rosto', caVs(has.length)); s.foot(imSay('Contando os votos') + imHB()); await caCount(s, rv, T, t, has); } else { s.put(''); await s.til(T.vE, t); }
+    const g = s.g, rv = g.rv, T = caTimes(rv), L = s.ids(), tv = s.tv, wide = s.wide, has = rv.ord || Object.keys(rv.to), W = rv.win, col = g.q.c[2]; if (!s.qc) s.ask('top'); else s.pose('top'); const b = s.box('top'), y0 = b.y + b.h / 2 + (tv ? 24 : 8), A = s.A = {...s.A0, y: y0, h: s.A0.y + s.A0.h - y0};
+    if (has.length){ imTally2(s, {...rv, sus: rv.cand || rv.sus, to: Object.fromEntries(has.map(i => [i, rv.to[i]]))}); s.title(g.cfg.show ? 'Quem votou em quem' : 'Votos sem rosto', caVs(has.length)); s.foot(imSay('Contando os votos') + imHB()); await caCount(s, rv, T, t, has); } else { s.put(''); await s.til(T.vE, t); }
     const fly = () => { s.put(''); Object.values(s.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), s.still ? 0 : 320); }); s.VF = {}; };
     if (!W.length){
       await s.til(T.vE + (has.length ? 700 : 0), t); fly(); s.night(0); const h = tv ? 100 : s.H < 600 ? 48 : 70; s.grid(L, {x: A.x, y: A.y + h, w: A.w, h: A.h - h}, tv ? 100 : 74, true); s.title(has.length ? 'Sem maioria' : 'Ninguém votou', 'Ninguém pontua nesta'); s.snd('ops');
@@ -16332,12 +16583,13 @@ const CA_PH = {
     const vf = s.put(pos.map(([x, y]) => `<div class="ca-vf" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"><i class="ca-v1"></i><i class="ca-v2"></i><i class="ca-v3"></i><i class="ca-v4"></i></div>`).join(''), s.u2);
     vf.forEach(e => { e.getAnimations().forEach(a => a.cancel()); s.an(e, [{opacity:0, transform:'scale(1.7)', easing:'cubic-bezier(.2,.8,.3,1)'}, {opacity:1, transform:'scale(.95)', offset:.6, easing:'ease-out'}, {opacity:1, transform:'none'}], {duration:480, fill:'backwards'}); }); s.run(400, () => { s.snd('mira'); vf.forEach(e => e.classList.add('on')); });
     await s.til(T.c, t); s.put('', s.u2); s.snd('clique'); if (!tv && !s.still && !s.old && navigator.vibrate) try{ navigator.vibrate(35); }catch(_){} if (!s.still){ const f = imEl('ca-fl'); s.e.append(f); f.animate([{opacity:0}, {opacity:.96, offset:.07}, {opacity:.9, offset:.16, easing:'cubic-bezier(.2,.6,.4,1)'}, {opacity:0}], {duration:640, fill:'forwards'}).onfinish = () => f.remove(); }
-    const cap = G.q.h || 'É a sua cara!'; s.run(70, () => { s.night(0); s.e.classList.add('im-chit'); if (s.idle) s.room.draw(.03); s.room.mood('red'); s.shades(0);
+    const cap = g.q.h || 'É a sua cara!'; s.run(70, () => { s.night(0); s.e.classList.add('im-chit'); if (s.idle) s.room.draw(.03); s.room.mood('red'); s.shades(0);
       const P = s.put(pos.map(([x, y], i) => { const n = imNf(W[i], w * .88, w * .1); return `<div class="ca-ph" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;--ca-c:${col};--ca-r:${(i % 2 ? 1 : -1) * (N > 1 ? 1.6 : 2.2)}deg"><i class="ca-pi"></i><span class="ca-pc" style="font-size:${caFit(cap, w * .88, h * .15, w * .115, 6)}px">${esc(cap)}</span>${N > 1 ? `<span class="ca-pn" style="font-size:${Math.min(n.fs, w * .1)}px">${esc(gName(W[i]))}</span>` : ''}</div>`; }).join(''));
       P.forEach((e, i) => { e.getAnimations().forEach(a => a.cancel()); s.an(e, [{transform:'scale(1.24) rotate(5deg)', easing:'cubic-bezier(.3,.7,.3,1)'}, {transform:'scale(.965) rotate(-3.4deg)', offset:.36, easing:'ease-in-out'}, {transform:'scale(1.012) rotate(-1.6deg)', offset:.66, easing:'ease-in-out'}, {transform:'rotate(var(--ca-r))'}], {duration:760}); s.puff(W[i], 1.14, {duration:520, delay:60}); }); });
     s.bits(cx, cy - h * .2, tv ? 54 : 38); s.title(N > 1 ? `É a cara de ${N === 2 ? 'dois' : N === 3 ? 'três' : N}!` : `É a cara de ${gName(W[0])}!`, caHand() ? 'A mesa apontou' : `${caVs(rv.n)}${N > 1 ? ' cada' : ` de ${rv.m}`}`); s.foot(imSay(N > 1 ? 'Deu empate: todos na foto' : 'Ficou ótima!') + imHB()); O.forEach((i, k) => s.hop(i, -18, {duration:420, delay: 160 + k * 24}));
     await s.til(T.c + 620, t); const sc = caSc(), P = sc === 'maj' ? rv.hit : sc === 'flee' ? O : W, gp = Math.min(60, 420 / Math.max(1, P.length));
-    s.sub(sc === 'maj' && !G.cfg.show ? 'Ponto para quem votou com a maioria' : sc === 'maj' ? N > 1 ? 'Ponto para quem votou neles' : `Ponto para quem votou em ${gName(W[0])}` : sc === 'flee' ? 'Ponto para quem escapou' : N > 1 ? 'Ponto para os mais votados' : `Ponto para ${gName(W[0])}`); P.forEach((i, k) => s.run(k * gp, () => { s.badge(i, '<span class="ca-p1">+1</span>'); s.hop(i, -12, {duration:320}); if (k < 6) s.snd('ponto', k); })); if (caSc() === 'maj' && rv.hit.length) s.ids().forEach(i => { if (!rv.hit.includes(i) && !W.includes(i)) s.shade(i, .38); });
+    s.sub(sc === 'maj' && !g.cfg.show ? 'Ponto para quem votou com a maioria' : sc === 'maj' ? N > 1 ? 'Ponto para quem votou neles' : `Ponto para quem votou em ${gName(W[0])}` : sc === 'flee' ? 'Ponto para quem escapou' : N > 1 ? 'Ponto para os mais votados' : `Ponto para ${gName(W[0])}`); P.forEach((i, k) => s.run(k * gp, () => { s.badge(i, '<span class="ca-p1">+1</span>'); s.hop(i, -12, {duration:320}); if (k < 6) s.snd('ponto', k); })); if (caSc() === 'maj' && rv.hit.length) s.ids().forEach(i => { if (!rv.hit.includes(i) && !W.includes(i)) s.shade(i, .38); });
+    s.run(P.length * gp + 420, () => { const d = s.pimDbl(); if (d) s.run(P.length * gp + 420 + d, () => s.pimGain()); else s.pimGain(); });
     await s.til(T.end, t); s.rd = s.key; s.live();
   },
   async score(s, t){
@@ -16348,6 +16600,20 @@ const CA_PH = {
 };
 /* ---------- o que muda dentro de uma fase ---------- */
 const CA_LV = {
+  pim(s){
+    const m = G.pm, me = caPimMe(m.by) && !s.tv, nd = me && caNd(m.by), n = gName(m.by), k = m.sel, L = s.ev || []; L.forEach(e => { e.classList.toggle('on', me && k < 0); e.tabIndex = me && k < 0 ? 0 : -1; });
+    if (k < 0){ s.title(me && !nd ? 'Escolha uma carta' : 'Pimenta!', me && !nd ? 'A pergunta é surpresa' : `${n} escolhe uma carta`); s.foot((me ? imSay('Toque em uma carta') : imSay(`${esc(n)} está escolhendo`)) + imHB()); return; }
+    /* a escolhida afunda, as outras duas voltam a ser fogo e são sugadas por ela; cheia de brasa, ela sobe para o meio */
+    s.title(m.E[k][1] + '!', `A carta de ${n}`); s.foot(imSay('Virando a carta') + imHB()); const c = L[k]; if (!c || c._op) return; c._op = 1; L.forEach(e => { if (e !== c) e._gone = 1; });
+    const o = c._at, w = o[2], h = o[3], b = s.box('mid'), x = s.wide && !s.land || s.tv ? s.A0.x + s.A0.w / 2 : L.reduce((a, e) => a + e._at[0], 0) / L.length, side = s.wide || s.land, q0 = s.P[m.by], up = side || !q0 ? s.A0.y + (s.tv ? 26 : 0) : q0.Y + q0.z / 2 + (s.tv ? 46 : 30), dn = s.A0.y + s.A0.h - (side ? s.tv ? 118 : 0 : s.tv ? 126 : 82), z = Math.min(1.24, (dn - up) / h), y = Math.max(up + h * z / 2, Math.min(dn - h * z / 2, side ? o[1] : pmL(o[1], b.y, .5))), mv = [x - o[0], y - o[1]], old = s.still || hostNow() - m.t1 > 900 + netSlack(), end = `translate(${mv[0]}px,${mv[1]}px) scale(${z})`; c._mv = mv; c._at = [x, y, w * z, h * z]; c.style.zIndex = 8;
+    if (old){ L.forEach(e => { if (e !== c) e.remove(); }); c.style.transform = end; return; }
+    const fx = s.pfx, R = w * .4, card = pmCard(w, h, w * .1), ball = pmBall(R), out = L.filter(e => e !== c).map((e, i) => ({e, p: e._at, d: i * 110})), H1 = 600, F = m.E[k][0] === 'x18' ? PM_F18 : PM_F; fx.z(7); s.wall(6000, t => .17 * pmIO(pmK(H1 - 60, H1 + 500, t)), F); s.snd('conta', 2); s.later(130, () => s.snd('suga'));
+    out.forEach(({e, d}) => { s.an(im$('.ca-hf', e), [{opacity:1}, {opacity:0}], {duration:150, delay:d, fill:'both'}); s.later(150 + d, () => { e.style.opacity = 0; }); });
+    fx.play(6000, (g, t) => { const gl = pmO(pmK(H1 - 60, H1 + 260, t)), mk = pmIO(pmK(820, 1300, t)), Zz = pmL(1, z, mk); if (s.tv && gl > 0) pmFire(g, o[0] + mv[0] * mk, o[1] + mv[1] * mk + h * Zz * .5, w * Zz * 1.55, h * Zz * 1.62 * gl * (1 + pmSq(t - H1, .3)), t, 1, 7, F);
+      out.forEach(({p, d}) => { const u = t - d, a = pmIO(pmK(120, 340, u)), f = pmK(300, H1, u); if (u < 150 || f >= 1) return; const e = f * f * (2.2 - 1.2 * f), X = pmL(p[0], o[0], e), Y = pmL(p[1], o[1], e) - Math.sin(f * 3.14) * h * .32, q = 1 - .62 * f * f; pmFire(g, X, Y + R * .5 * q, R * 2.5 * q, R * 3.1 * q * a, t + d * 3, 1, 5); fx.shape(g, X, Y, pmMx(card, ball, a), pmCo(PM_C.crd, PM_C.hot, a), q); if (a > .1){ g.globalAlpha = a; fx.shape(g, X, Y, ball, '#ffa22c', .8 * q); fx.shape(g, X, Y, ball, PM_C.yel, .58 * q); g.globalAlpha = 1; } }); });
+    s.an(c, [{transform:'none', easing:'ease-out'}, {transform:'scale(.93)', offset:.07, easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'none', offset:.2}, {transform:'none', offset:.34, easing:'ease-out'}, {transform:'scale(1.09)', offset:.39, easing:'ease-in-out'}, {transform:'scale(1.02)', offset:.45, easing:'ease-out'}, {transform:'scale(1.1)', offset:.49, easing:'ease-in-out'}, {transform:'scale(1.03)', offset:.56, easing:'cubic-bezier(.5,0,.2,1)'}, {transform:`translate(${mv[0]}px,${mv[1] - 8}px) scale(${z * 1.02})`, offset:.88, easing:'ease-in-out'}, {transform: end}], {duration:1480}); c.style.transform = end;
+    [0, 110].forEach((d, i) => { if (out[i]) s.later(H1 + d - 20, () => { fx.emb(o[0], o[1], 14, .55, w * .4); c.classList.add('ca-lit'); s.snd('env', i + 1); }); });
+  },
   vote(s){
     const L = s.ids(), on = caHere(), dn = on.filter(i => G.voted.includes(i)).length, tv = s.tv, hand = caHand(), host = NET.role === 'host', T = caVT() > 0, who = caWho(), pass = caPass(who), hid = tv && tvPriv(), cnt = `${dn} de ${on.length} votaram`;
     const lay = [L.length, who, pass].join('|'); if (G.til) s.clkOff();
@@ -16363,7 +16629,7 @@ const CA_LV = {
       if (tv) return; s.voting = host && st === 2; s.foot((host ? st === 2 ? imBt('Recontar', 'count', 0) + imBt('Confirmar', 'mark', 1, s.pk.size ? '' : 'disabled') : st ? imSay('Dedo no ar!') : imBt('Contar 3, 2, 1', 'count', 1) : imSay(['Prepare o dedo', 'Dedo no ar!', 'O anfitrião marca'][st])) + imHB()); return;
     }
     if (!hid && !pass && !(who && !tv)) G.voted.forEach((i, k) => { if (s.P[i] && !s.P[i].b.classList.contains('on')){ s.badge(i, IM_CHK); s.snd('conta', k); } });
-    s.title(`Pergunta ${G.round} de ${G.cfg.rounds}`, tv ? on.some(gOnline) ? 'Votem no celular. O voto é secreto' : 'O voto é secreto' : who ? pass ? 'O voto é secreto' : 'Toque em quem é a cara disso' : 'A mesa está votando'); if (tv){ s.q('.im-cn2').forEach(e => { e.textContent = cnt; }); return; }
+    s.title(`Pergunta ${G.round} de ${G.cfg.rounds}`, tv && G.pm ? `A próxima é a pimenta de ${gName(G.pm.by)}` : tv ? on.some(gOnline) ? 'Votem no celular. O voto é secreto' : 'O voto é secreto' : who ? pass ? 'O voto é secreto' : 'Toque em quem é a cara disso' : 'A mesa está votando'); if (tv){ s.q('.im-cn2').forEach(e => { e.textContent = cnt; }); return; }
     s.voting = !!who && !pass; if (pass){ s.foot(imBt('Sou eu', 'sou', 1) + imHB()); return; }
     s.foot((who && G.cfg.swap ? imBt(imAskT(), 'ask', 0, MV.imRq === G.gid + G.spin ? 'disabled' : '') : '') + (who ? imBt('Confirmar', 'vote', 1, s.pick ? '' : 'disabled') : imSay(dn >= on.length ? 'Todos votaram' : cnt)) + imHB());
   },
@@ -16379,16 +16645,20 @@ function caPick(id){
   if (s.pick) s.cls(s.pick, 'pk', 0); s.pick = id; s.cls(id, 'pk', 1); s.shades(.42, id); if (!G.cfg.self) s.shade(w, .72); s.puff(id, 1.14, {duration:460}); s.look(s.P[id].X, s.P[id].Y); imSnd('fita'); s.live();
 }
 function caSend(){ const s = IMS, w = caWho(); if (!s || !s.pick || !w) return; const v = s.pick; MV.caV = [G.gid, G.spin, G.ri, w].join('|'); s.voting = false; imSnd('no'); act({t:'vote', v, d: G.spin, r: G.ri, for: w}); if (IMS === s) s.live(); }
+const caPimCt = () => G.pm ? [['Vetar a pimenta', `A de ${esc(gName(G.pm.by))} volta para quem pediu`, 'pimx']] : caPimOk() ? [['Apimentar a próxima', 'Você escolhe a carta, sem gastar as suas', 'pimf']] : [];
 const caCT = () => ({
-  vote: [['Trocar a pergunta', 'Sorteia outra, sem contar esta', 'swap'], ...(caVT() ? [['Mais 30 segundos', 'A mesa ainda está pensando', 'plus']] : []), ...(caHand() ? [] : [['Encerrar a votação', 'Quem não votou fica sem voto', 'close', 1]]), ['Banir a pergunta', 'Ela não sai mais neste aparelho, e outra entra no lugar', 'ban', 1]],
-  reveal: [['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts'], ['Votar de novo', 'Apaga os votos desta pergunta', 'govote', 1], ...(ssBanSet().has(normT(G.q.t)) ? [] : [['Banir a pergunta', 'Ela não sai mais neste aparelho', 'ban', 1]])],
-  score: [['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts']]
+  pim: G.pm && G.pm.sel < 0 ? [['Escolher por sorteio', 'Uma das cartas vira sozinha', 'pimr'], ['Vetar a pimenta', 'Sai uma pergunta comum, e a pimenta volta para quem pediu', 'pimv']] : [],
+  vote: [['Vetar a pergunta', G.q.pm ? 'Sai outra apimentada no lugar' : 'Sai outra no lugar, sem contar esta', 'swap'], ...caPimCt(), ...(caVT() ? [['Mais 30 segundos', 'A mesa ainda está pensando', 'plus']] : []), ...(caHand() ? [] : [['Encerrar a votação', 'Quem não votou fica sem voto', 'close', 1]]), ['Banir a pergunta', 'Ela não sai mais neste aparelho, e outra entra no lugar', 'ban', 1]],
+  reveal: [...caPimCt(), ['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts'], ['Votar de novo', 'Apaga os votos desta pergunta', 'govote', 1], ...(ssBanSet().has(normT(G.q.t)) ? [] : [['Banir a pergunta', 'Ela não sai mais neste aparelho', 'ban', 1]])],
+  score: [...caPimCt(), ['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts']]
 })[G.phase] || [];
 function caClick(e){
   const host = NET.role === 'host', sg = G.phase === 'setup' && host && e.target.closest('[data-seg] button[data-v]'), sk = sg && CA_SEG[sg.closest('[data-seg]').dataset.seg]; if (sk){ act({t:'cfg', k: sk[0], v: sg.dataset.v}); return true; }
   const p = e.target.closest('[data-imp]'), t = e.target.closest('[data-im]'); if (p && IMS && (!t || !p.contains(t))){ caPick(p.dataset.imp); return true; } if (!t || t.disabled) return false; const a = t.dataset.im, s = IMS, k = G.gid + G.spin;
   if (!s || !caStaged()) return caSetClick(a, t);
   if (a === 'shut') s.shut(); else if (a === 'ctl') IMS.sheet('Controles do anfitrião', [...caCT(), ['Encerrar a partida', 'Vai direto para o resultado final', 'finish', 1]].map(x => `<button class="im-hr" data-im="h-${x[2]}" ${x[3] ? 'data-cf="1"' : ''}><b class="im-hr1">${x[0]}</b><small class="im-hr2">${x[1]}</small></button>`).join(''));
+  else if (a === 'pim') s.pimSh(); else if (a === 'pimgo'){ s.shut(); act({t:'pim'}); } else if (a === 'pimx'){ s.shut(); act({t:'pimx'}); }
+  else if (a === 'ev'){ if (G.phase === 'pim' && caPimMe(G.pm.by) && G.pm.sel < 0 && s.rd === s.key && !t._tp){ t._tp = 1; setTimeout(() => { t._tp = 0; }, 900); act({t:'pimk', v: +t.dataset.v}); } }
   else if (a === 'ask'){ if (MV.imRq !== k){ MV.imRq = k; act({t:'rq', d: G.spin}); if (IMS === s) s.live(); } }
   else if (a === 'vote') caSend(); else if (a === 'sou'){ MV.caGo = [G.gid, G.spin, G.ri, caWho()].join('|'); imSnd('carta'); s.live(); }
   else if (a === 'count') act({t:'count'}); else if (a === 'mark'){ if (s.voting && s.pk.size) act({t:'mark', v: [...s.pk]}); }
@@ -16399,11 +16669,11 @@ function caClick(e){
 }
 
 /* ---------- preparação ---------- */
-const caTxt = (k, v) => v ? k === 'vtime' ? tmTx(v) : v : {vtime:'sem limite', board:'só no fim', bagOld:'nenhuma'}[k] || v;
+const caTxt = (k, v) => v ? k === 'vtime' ? tmTx(v) : v : {vtime:'sem limite', board:'só no fim', bagOld:'nenhuma', pim:'nenhuma'}[k] || v;
 const caStep = k => { const v = G.cfg[k]; return `<div class="mstep"><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="mstn" data-im="num" data-k="${k}" aria-label="Digitar o valor">${caTxt(k, v)}</button></b><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
 function caSetupHTML(){
   const host = NET.role === 'host', c = G.cfg; if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('cara')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
-  const P = caPl(), n = P.length, nd = P.some(caNd), bag = c.src.includes('bag'), app = c.src.includes('app'), hand = c.vt === 'hand', L = CAB ? caPool(c).length : 0, K = caCats(), on = k => !c.cats.length || c.cats.includes(k), nQ = v => CAB ? CAB.filter(x => x.n === v).length : '…';
+  const P = caPl(), n = P.length, nd = P.some(caNd), bag = c.src.includes('bag'), app = c.src.includes('app'), hand = c.vt === 'hand', L = CAB ? caPool(c).length : 0, K = caCats(), on = k => !c.cats.length || c.cats.includes(k), nQ = v => CAB ? CAB.filter(x => !x.pi && x.n === v).length : '…';
   return `${mHead('É a Sua Cara', 'preparação')}${pdBar()}<div class="mb mix-scr">
     <div class="mrules"><p>Aparece uma pergunta: <b>quem da mesa é a cara disso?</b></p>
     <p>Cada um ${hand ? '<b>aponta</b> para alguém ao mesmo tempo' : '<b>vota em segredo</b> em alguém'}. Quem tiver mais ${hand ? 'dedos' : 'votos'} sai na foto e leva o título da pergunta.</p></div>
@@ -16416,28 +16686,29 @@ function caSetupHTML(){
     ${hand ? '' : `<div class="mrow"><span>Tempo para votar</span>${caStep('vtime')}</div>${optN(nd && c.vtime ? 'Com nomes sem celular, a votação fica <b>sem limite</b>.' : '')}${optD(c.vtime ? 'Começa depois que a pergunta foi lida. No fim, vale a escolha que estiver marcada.' : 'A votação fecha quando todos votam.')}
     ${imTog('show', 'Mostrar quem votou em quem', c.show ? 'Cada ficha vira e mostra quem votou.' : 'As fichas ficam sem rosto. Só os pontos dão pista.')}
     ${imTog('self', 'Votar em si', c.self ? 'Quem se reconhece pode assumir.' : 'Cada um escolhe outra pessoa.')}
-    ${imTog('swap', 'Pedir troca de pergunta', c.swap ? 'Se a maioria pedir, entra outra pergunta no lugar.' : 'Só o anfitrião troca a pergunta.')}`}
+    ${imTog('swap', 'A mesa pode vetar', c.swap ? 'Se a maioria pedir, a pergunta cai e sai outra no lugar.' : 'Só o anfitrião veta a pergunta.')}`}
     <button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button></div>
+    <div class="mgt">Pimenta</div><div class="mgroup"><div class="mrow col"><span>Como conseguir</span>${seg('capimw', [['ini', 'No começo'], ['pts', 'Por pontos']], c.pimw)}</div>${optD(c.pimw === 'pts' ? 'Ninguém começa com pimenta: quem pontua vai ganhando. Dá para usar na hora ou guardar.' : 'Todos começam com a mesma quantidade.')}<div class="mrow"><span>${c.pimw === 'pts' ? 'Pontos por pimenta' : 'Pimentas de cada um'}</span>${caStep(c.pimw === 'pts' ? 'pimx' : 'pim')}</div>${optD(caPimOn() ? 'Quem pedir primeiro escolhe uma de três cartas, e a próxima pergunta sai de um tema quente que só aparece com pimenta. É uma por pergunta, e o anfitrião pode vetar.' : 'Ninguém apimenta a partida.')}${caPimOn() ? `<div class="mrow col"><span>Recompensa de quem pede</span>${seg('capimr', [['x2', 'Em dobro'], ['bet', 'Tudo ou nada'], ['no', 'Só bagunça']], c.pimr)}</div>${optD({x2:'Se quem pediu pontuar na própria pergunta, ganha 2 pts em vez de 1.', bet:'Se quem pediu pontuar na própria pergunta, ganha 2 pts. Se não pontuar, perde 1.', no:'Ninguém ganha nada a mais: a pimenta é só pela graça.'}[c.pimr] + (c.pimw === 'pts' && c.pimr !== 'no' ? ' O ponto a mais não conta para a próxima pimenta.' : ''))}` : ''}${caPimOn() ? c.lv.includes(4) ? optN('Com o nível Mais de 18 ligado, uma das três cartas é sempre 18+.') : imTog('p18', 'Carta 18+', c.p18 ? 'Uma das três cartas da pimenta é só para adultos. Fora dela, nada de mais de 18.' : 'Ligue para uma das três cartas da pimenta ser só para adultos.') : ''}</div>
     <div class="mgt">Pontos</div><div class="mgroup"><div class="mrow col"><span>Quem pontua</span>${seg('casc', [...(hand ? [] : [['maj', 'Quem acerta']]), ['cards', 'Quem sai na foto'], ['flee', 'Quem escapa']], caSc())}</div>${optD({maj:'Ganha 1 pt quem votou com a maioria: vence quem conhece melhor a turma.', cards:'Ganha 1 pt quem foi o mais votado: vence a figura da turma.', flee:'Ganha 1 pt quem ficou fora da foto: vence quem for menos marcado.'}[caSc()])}${optD('No empate, todos os mais votados contam. Se ninguém tiver dois votos, a pergunta não vale ponto.')}</div>
     <div class="mgt">De onde vêm as perguntas</div><div class="mix-g3 ca-g2">${mixOp(app, 'data-im="src" data-v="app"', '#ffad2a', mixIc('list'), 'Banco do app', CAB ? `${CAB.length} perguntas` : '…')}${mixOp(bag, 'data-im="src" data-v="bag"', '#b993ff', mixIc('bag'), 'Saco preto', 'escritas pela mesa')}</div>
     ${optD(bag ? app ? 'As da mesa saem todas, espalhadas entre as do app.' : 'Saem só as que a mesa escrever. Se acabarem, o banco completa.' : 'Ligue o saco preto para a turma escrever as próprias perguntas.')}
     ${bag ? `<div class="mgt">Saco preto</div><div class="mgroup"><div class="mrow"><span>Perguntas de cada um</span>${caStep('bagN')}</div>${optD('Ninguém fica sabendo quem escreveu. O que a mesa escreve fica guardado neste aparelho.')}
     <div class="mrow"><span>Perguntas guardadas</span>${caStep('bagOld')}</div>${optD('O saco já abre com perguntas de outras partidas.')}
     <div class="mrow"><span>Guardadas até agora</span><span class="im-qt"><span class="im-qn">${ssSack().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="sack">Ver</button></span></div></div>` : ''}
-    <div class="mgt">Nível</div><div class="mix-g3">${CA_LV3.map(([v, l, col, ic, d]) => mixOp(c.lv.includes(v), `data-im="lv" data-v="${v}"`, col, mixIc(ic), l, d)).join('')}</div>${optD(`São ${nQ(1)} leves, ${nQ(2)} de zoeira e ${nQ(3)} picantes. As picantes falam de ex, beijo e paquera, sem nada explícito.`)}
+    <div class="mgt">Nível</div><div class="mix-g3 ca-g2">${CA_LV3.map(([v, l, col, ic, d]) => mixOp(c.lv.includes(v), `data-im="lv" data-v="${v}"`, col, mixIc(ic), l, d)).join('')}</div>${optD(`São ${nQ(1)} leves, ${nQ(2)} de zoeira, ${nQ(3)} picantes e ${nQ(4)} para maiores de 18. As de mais de 18 falam de sexo em tom de piada, sem nada explícito. Os níveis ligados saem na mesma medida.`)}
     <div class="mgt mix-hd"><span>Temas</span><span class="mix-ls"><button class="mix-lk press" data-im="cats" data-v="*" ${c.cats.length ? '' : 'disabled'}>Ligar todos</button></span></div><div class="mix-g3">${K.map(([k, l, col, ic]) => mixOp(on(k), `data-im="cats" data-v="${k}"`, col, mixIc(ic), l)).join('')}</div>
     <div class="mix-nt">${!CAB ? '…' : L ? `${imPl2(L, 'pergunta', 'perguntas')} com essa escolha.` : 'Nenhuma com essa escolha. Ligue outro tema ou outro nível.'}</div>
     <div class="mgt">Repetição</div><div class="mgroup">${imTog('norep', 'Evitar as que já saíram', c.norep ? 'O app dá preferência às novas. Quando faltam, voltam as mais antigas.' : 'Qualquer pergunta pode sair de novo em outra partida.')}
     ${c.norep ? `<div class="mrow"><span>Já saíram neste aparelho</span><span class="im-qt"><span class="im-qn">${(S.g.caUsed || []).length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="reset">Zerar</button></span></div>` : ''}
-    <div class="mrow"><span>Perguntas banidas</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho. Durante a partida, o anfitrião bane pelos controles.')}</div>${optF()}</div>
-    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
+    <div class="mrow"><span>Perguntas banidas</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho. Em Gerenciar dá para devolver as banidas e banir as que já saíram.')}</div>${optF()}</div>
+    <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 function caSetClick(a, t){
   const c = G.cfg, k = t.dataset.k, v = t.dataset.v, set = (k, v) => act({t:'cfg', k, v}); if (NET.role !== 'host') return true;
   const flip = (L, x) => L.includes(x) ? L.filter(y => y !== x) : [...L, x], keep = (k, L) => { if (!L.length){ mixNo(t); toast('Deixe pelo menos uma opção ligada'); } else set(k, L); };
   if (a === 'start') act({t:'start'}); else if (a === 'again') act({t:'again'});
   else if (a === 'cfg') set(k, c[k] + t.dataset.d * CA_ST[k][0]);
-  else if (a === 'num'){ const [, mn, mx, u] = CA_ST[k]; numBox({title: {rounds:'Perguntas', vtime:'Tempo para votar (0 = sem limite)', board:'Placar a cada (0 = só no fim)', bagN:'Perguntas de cada um', bagOld:'Perguntas guardadas'}[k], v: c[k], min: mn, max: mx, unit: u, onOk: x => set(k, x)}); }
+  else if (a === 'num'){ const [, mn, mx, u] = CA_ST[k]; numBox({title: {rounds:'Perguntas', vtime:'Tempo para votar (0 = sem limite)', board:'Placar a cada (0 = só no fim)', bagN:'Perguntas de cada um', bagOld:'Perguntas guardadas', pim:'Pimentas de cada um', pimx:'Pontos por pimenta'}[k], v: c[k], min: mn, max: mx, unit: u, onOk: x => set(k, x)}); }
   else if (a === 'tg') set(k, !c[k]);
   else if (a === 'lv') keep('lv', flip(c.lv, +v)); else if (a === 'src') keep('src', flip(c.src, v));
   else if (a === 'cats') v === '*' ? set('cats', []) : keep('cats', flip(c.cats.length ? c.cats : caCats().map(x => x[0]), v));
@@ -16466,7 +16737,7 @@ function caLounge(){
   return {name:'É a Sua Cara', tag:'Quem da turma é a cara disso?', goal: caSc() === 'flee' ? `Fugir da foto: ganha ponto quem ${B('não é o mais votado')}.` : caSc() === 'cards' ? `Sair na foto ${B('mais vezes')} e colecionar os títulos da turma.` : `Conhecer a turma: ganha ponto quem ${B('vota com a maioria')}.`,
     steps:[bag && ['bag', 'Antes da partida, cada um escreve perguntas sobre a turma. Ninguém fica sabendo de quem é cada uma.'], ['card', 'Aparece uma pergunta: quem da mesa é a cara disso?'], hand ? ['hand', 'O app conta 3, 2, 1 e todos apontam para alguém ao mesmo tempo.'] : ['vote', 'Cada um vota em segredo. Depois as fichas voam para quem levou os votos.'], ['star', `Quem tiver mais ${hand ? 'dedos' : 'votos'} sai na foto e leva o título da pergunta.`]].filter(Boolean),
     rules:[['rounds', 'dice', `${B(imPl2(c.rounds, 'pergunta', 'perguntas'))}${lv.length ? ' · ' + lv.join(', ') : ''}`], !hand && ['vtime', 'clock', c.vtime ? `${B(tmTx(c.vtime))} para votar` : `Votação ${B('sem limite')} de tempo`], !hand && ['show', 'eye', c.show ? `Os votos ${B('aparecem')} na contagem` : `Votos ${B('sem rosto')}`], !hand && ['self', 'vote', c.self ? `Pode ${B('votar em si')}` : `Ninguém ${B('vota em si')}`],
-      ['score', 'star', caSc() === 'flee' ? `Quem escapa da foto ganha ${B('1 pt')}` : caSc() === 'cards' ? `Quem sai na foto ganha ${B('1 pt')}` : `Votar com a maioria vale ${B('1 pt')}`], !hand && ['swap', 'rep', c.swap ? `A maioria pode ${B('pedir outra pergunta')}` : `Só ${B('o anfitrião')} troca a pergunta`]].filter(Boolean)};
+      ['score', 'star', caSc() === 'flee' ? `Quem escapa da foto ganha ${B('1 pt')}` : caSc() === 'cards' ? `Quem sai na foto ganha ${B('1 pt')}` : `Votar com a maioria vale ${B('1 pt')}`], !hand && ['swap', 'rep', c.swap ? `A maioria pode ${B('vetar a pergunta')}` : `Só ${B('o anfitrião')} veta a pergunta`], caPimOn() && ['pim', 'fire', c.pimw === 'pts' ? `${B('Uma pimenta')} a cada ${imPl2(c.pimx, 'ponto', 'pontos')}` : `${B(imPl2(c.pim, 'pimenta', 'pimentas'))} para cada um apimentar a próxima`], caPimOn() && c.pimr !== 'no' && ['bet', 'star', c.pimr === 'bet' ? `Quem pede joga ${B('tudo ou nada')}: 2 pts ou menos 1` : `Quem pede e pontua ${B('ganha em dobro')}`]].filter(Boolean)};
 }
 function tvCaraScene(){
   if (G.phase === 'setup') return tvLounge('cara'); if (G.phase === 'bag') return ssTvBag();
@@ -16479,6 +16750,8 @@ const CA_BOTQ = ['Quem ganharia um prêmio por chegar atrasado?', 'Quem sempre e
 function caBotThink(b, g){
   const me = b.card.id, key = [g.gid, g.phase, g.spin, g.ri, (g.pl || []).length, labIn() + '' + (g.voted || []).includes(myId())].join('|'); if (key === b.key) return; b.key = key;
   if (g.phase === 'bag'){ if (g.bagShut || b.ssBag === g.gid || !g.pl.includes(me)) return; b.ssBag = g.gid; ssShuffle(CA_BOTQ.slice()).slice(0, g.cfg.bagN).forEach((w, i) => botLater(b, brnd(900, 2600) + i * 1100, () => { if (caOn() && G.phase === 'bag') botSend(b, {k:'ga', a:{t:'ssBagAdd', w}}); })); return; }
+  if (g.phase === 'pim'){ if (g.pm && g.pm.by === me && g.pm.sel < 0) botLater(b, labIn() ? 2400 : brnd(3200, 5600), () => { if (caOn() && G.phase === 'pim' && G.pm) botSend(b, {k:'ga', a:{t:'pimk', v: Math.floor(Math.random() * G.pm.E.length)}}); }); return; }
+  if (!labIn() && /^(vote|reveal)$/.test(g.phase) && !g.pm && caPimOn() && Math.random() < .5 / Math.max(3, g.pl.length)) botLater(b, brnd(1500, 7000), () => { if (caPimOk()) botSend(b, {k:'ga', a:{t:'pim'}}); });
   if (g.phase !== 'vote' || g.cfg.vt === 'hand' || !(g.pl || []).includes(me) || g.voted.includes(me) || labIn() && g.pl.includes(myId()) && !g.voted.includes(myId())) return;
   const d = g.spin, r = g.ri, C = g.order.filter(x => g.cfg.self || x !== me), fav = g.order[[...g.q.t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % g.order.length], lead = labIn() && CAD && CAD.votes[myId()], v = Math.random() < .5 ? lead && C.includes(lead) ? lead : C.includes(fav) ? fav : pick(C) : pick(C);
   botLater(b, brnd(labIn() ? 500 : r ? 1200 : CA_IN + 900, labIn() ? 2400 : CA_IN + 6500), () => { if (caOn() && G.gid === g.gid && G.phase === 'vote' && G.spin === d && G.ri === r) botSend(b, {k:'ga', a:{t:'vote', v, d, r}}); });
@@ -16486,9 +16759,13 @@ function caBotThink(b, g){
 /* ---------- laboratório ---------- */
 async function caLab(what, W){
   labStart('cara'); await caBank(); await W(30); const me = myId(), ids = gPlayers().map(r => r.id), O = [me, ...ids.filter(i => i !== me)], n = O.length; Object.assign(G.cfg, {rounds:10, vtime:30, vt: what === 'cahand' ? 'hand' : 'cel'});
-  Object.assign(G, {round:3, spin:3, pl: O.slice(), order: O.slice(), totals: Object.fromEntries(O.map((i, j) => [i, [2, 1, 2, 0, 1, 3, 1, 2][j % 8]])), base:{}, stats:{}, tt:{}, uni:null, plog:[{r:1, t:'Pergunta 1', it:{}, tot:{}}]}); MV.caV = MV.imRq = '';
+  Object.assign(G, {round:3, spin:3, pl: O.slice(), order: O.slice(), totals: Object.fromEntries(O.map((i, j) => [i, [2, 1, 2, 0, 1, 3, 1, 2][j % 8]])), base:{}, stats:{}, tt:{}, uni:null, pm:null, pmu:{}, pmb:{}, bo:null, plog:[{r:1, t:'Pergunta 1', it:{}, tot:{}}]}); MV.caV = MV.imRq = '';
   const Q = {t:'Quem demora mais para sair de casa?', h:'Já estou chegando', k:'dia', c: caCat('dia').slice(0, 4)}, set = o => { CAD = {gid: G.gid, d: G.spin = (G.spin || 0) + 1, votes:{}, rq:[], out:[]}; Object.assign(G, {q: Q, rq:0, sw:0, ri:0, voted:[], rv:null, ct:0, gain:null}, o); };
+  if (/^ca(how|go)$/.test(what)){ Object.assign(G, {round:0, spin:0, pl:[], order:[], totals:{}, plog:[]}); return cjLab(what, W); }
   set(); const go = async f => { O.forEach((i, j) => { const v = f(i, j); if (v) CAD.votes[i] = v; }); G.at = Date.now() - 9e5; labUp(); caTally(300); await W(300 + caTimes(G.rv).end + 300); };
+  if (what === 'cax2' || what === 'cabet'){ G.cfg.pimr = what === 'cax2' ? 'x2' : 'bet'; G.q = {...Q, pm:{by: O[2], k:'dia', h:2}}; await go((i, j) => what === 'cabet' && j === 2 ? O[3] : O[1]); await W(2200); return; }
+  if (what === 'capimpt'){ Object.assign(G.cfg, {pimw:'pts', pimx:2}); G.totals[me] = 1; await go((i, j) => j === 2 ? O[3] : O[1]); await W(1800); return; }
+  if (what === 'capim' || what === 'capimeu'){ const by = what === 'capim' ? O[1] : me; G.phase = 'vote'; G.at = Date.now() - 9e5; O.forEach(i => { CAD.votes[i] = O[1]; }); G.voted = O.slice(1); gPush(); labUp(); G.cfg.p18 = true; await W(700); caPimAsk(by, 0); await W(CA_PM.ask + 500); G.round++; caPimGo(); if (by === me) await W(CA_PM.live + 200); else { await W(CA_PM.live + 1500); caPimPick(1); await W(CA_ENV + CA_IN + 1300); } return; }
   if (what === 'caask'){ labUp(); caGo('vote'); await W(CA_IN + 900); return; }
   if (what === 'capass'){ const N = ['Vovó Lurdes', 'Tio Zé'].map((name, i) => ({id:'nm-lab' + i, name, icon: ['flower', 'coffee'][i], accent: ACCENTS[(i * 3 + 2) % ACCENTS.length]})); N.forEach(x => { G.cards[x.id] = x; G.totals[x.id] = 0; G.pl.push(x.id); G.order.push(x.id); }); G.voted = ids.slice(); labUp(); caGo('vote', {voted: ids.slice()}); await W(CA_IN + 1200); return; }
   if (what === 'cahand'){ labUp(); caGo('vote'); await W(CA_IN + 700); act({t:'count'}); await W(4200); return; }
@@ -16500,6 +16777,425 @@ async function caLab(what, W){
   if (what === 'cascore'){ O.forEach((i, j) => { G.base[i] = Math.max(0, G.totals[i] - (j * 2) % 3); }); labUp(); caGo('score'); await W(3000); return; }
   O.forEach((i, j) => { G.totals[i] = [7, 5, 5, 4, 3, 2, 1, 0][j] || 1; G.stats[i] = {c: [4, 2, 1][j] || 0, ok: [3, 6, 4][j] || 1, ct: j === 2 ? 5 : 1, me: j === 3 ? 2 : 0}; G.tt[i] = [['Já estou chegando', 'Só cinco minutos', 'Tapete vermelho', 'Voz do banheiro', 'Cofre humano', 'Tá de molho'][j % 6]]; }); G.uni = {id: O[1], n: Math.max(3, n - 1), m: n, h:'Já estou chegando'}; G.round = 10; labUp(); caEnd(); await W(6000);
 }
+
+
+/* ================= Como joga (classes cj-): a explicação animada antes da partida =================
+   Na preparação, o anfitrião toca em “Mostrar como joga” e todos os aparelhos, com o Telão, veem os mesmos passos. Guia: seção "Como joga" do CLAUDE.md.
+   - G.cj = {i: passo, at: hora do passo (relógio do anfitrião), s: quando abriu, p: quem aparece, c: cartões de quem não está na sala}. Só existe na preparação.
+   - A tela pequena é o palco de verdade do jogo, num celular de mentira de 320 px de largura ampliado por transform: não é desenho à parte.
+   - Cada jogo registra em CJ_M os passos (que seguem as regras escolhidas) e a classe do palco. O roteiro de um passo é run(s, t), com os tempos em s.til. */
+const CJ_W = 320, CJ_H = () => !TV.on && innerHeight < 640 ? 470 : 548, CJ = {k:'', el:null, st:null, o:null, ro:null};
+const CJ_HAND = '<svg class="cj-hd" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 5.5a4.2 4.2 0 0 1 8.4 0V24l1-.1c.6-2.6 6-2.4 6.5.7 1.5-1.8 6-1 6.3 2 2.2-.9 5 .4 5 3.400V39c0 9-5.4 14.5-14 14.5-7 0-10.6-2.8-13.8-8.300L8.8 32.700c-1.7-3.2 2-6.2 4.9-3.600l3.3 3.200z" fill="#fff" stroke="#17130c" stroke-width="2.6" stroke-linejoin="round"/><path d="M26.4 24v7M33 25.500v6M39.3 27.500v5" fill="none" stroke="#17130c" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const cjOn = () => !!(G && G.cj && G.phase === 'setup' && CJ_M[G.mode]), cjWant = () => cjOn() && (TV.on || modeOpen() && MV.cjNo !== G.cj.s);
+const cjList = () => CJ_M[G.mode].steps();
+const cjBtn = () => CJ_M[G.mode] ? `<button class="nbtn press cj-b" data-cj="go">${svg('<path d="M8 5.500l10.5 6.500L8 18.500z"/>', 2.2, 'cj-bi')}<span class="cj-bt">Mostrar como joga</span></button>` : '';
+/* ações do anfitrião: abrir, ir a um passo e fechar (i = -1) */
+function cjAct(a){
+  if (G.phase !== 'setup' || !CJ_M[G.mode]) return; const n = cjList().length, now = Date.now();
+  if (a.i < 0 || !(a.i < n)){ if (!G.cj) return; G.cj = null; gPush(); return; }
+  if (!G.cj){ const [p, c] = CJ_M[G.mode].cast(); G.cj = {s: now, p, c}; } G.cj.i = Math.floor(a.i); G.cj.at = now + 60; gPush();
+}
+/* quem aparece: a mesa de verdade, até seis. Faltando gente, entram nomes de exemplo */
+function cjCast(ids, min){
+  const p = ids.slice(0, 6), c = {}; p.forEach(id => { if (!NET.roster.some(r => r.id === id)) c[id] = gCard(id); });
+  [['Bia', 'star', '#ff8fb1'], ['Léo', 'ball', '#6cc8ff'], ['Duda', 'moon', '#b993ff'], ['Rui', 'sun', '#ffb27a']].forEach(([name, icon, accent], i) => { if (p.length < min){ const id = 'cj-' + i; p.push(id); c[id] = {id, name, icon, accent}; } }); return [p, c];
+}
+function cjOff(){
+  if (CJ.go) CJ.go.stop(); const el = CJ.el; if (!el) return; if (CJ.st) CJ.st.off(); if (CJ.ro) CJ.ro.disconnect(); Object.assign(CJ, {k:'', el:null, st:null, ro:null}); document.body.classList.remove('cjon'); el.inert = true;
+  if (calm()){ el.remove(); return; } el.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(18px)'}], {duration:220, easing:'ease-in', fill:'forwards'}).onfinish = () => el.remove();
+}
+/* ---- da explicação para a partida: o anfitrião começa e uma passagem do próprio jogo cobre a tela; quando ela abre, a partida já está embaixo.
+   O anfitrião marca a hora em G.cjo (cjLeave) e empurra o começo da partida (G.at) para a hora em que a cobertura abre. CJ_M[jogo].out desenha a passagem. */
+const CJ_C = 540, CJ_O = 660, CJ_E = 1300;   // fechou, começa a abrir, acabou (ms)
+function cjLeave(){ G.cj = null; const now = Date.now(), at = now + 60; if (!CJ_M[G.mode] || !CJ_M[G.mode].out) return; G.cjo = {at}; if (G.at > now - 400){ const d = at + CJ_O - G.at; G.at += d; if (G.til > now) G.til += d; } }
+/* a passagem que ainda falta mostrar neste aparelho; quem chega muito depois vai direto para a partida */
+const cjOut = () => { const o = G && G.phase !== 'setup' && G.cjo; return o && CJ_M[G.mode] && CJ_M[G.mode].out && CJ.done !== o.at && hostNow() - o.at < 1500 + netSlack() ? o : null; };
+/* quem fechou a explicação está na preparação: uma cópia dela segura a tela até a cobertura fechar */
+function cjGhost(){
+  if (TV.on || CJ.el || CJ.go || modeEl.hidden || !modeEl.firstElementChild || !cjOut() || calm()) return; const r = modeEl.getBoundingClientRect(), n = modeEl.cloneNode(true), a = im$$('.mb', modeEl), g = CJ.gh = imEl('cj-gh'); n.inert = true; n.style.cssText = '';
+  g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; g.append(n); modeEl.after(g); im$$('.mb', n).forEach((e, i) => { e.scrollTop = a[i].scrollTop; });
+}
+function cjGo(o){
+  CJ.done = o.at; const el = CJ.el, gh = CJ.gh, out = CJ_M[G.mode].out; CJ.gh = null; if (calm() || !el && !gh || !TV.on && !modeOpen()){ if (gh) gh.remove(); if (el) cjOff(); return; }
+  if (CJ.st) CJ.st.tk++; if (CJ.ro) CJ.ro.disconnect(); if (el) el.inert = true; document.body.classList.add('cjon');
+  const W = TV.on ? TV.el.clientWidth : innerWidth, H = TV.on ? TV.el.clientHeight : innerHeight, d = TV.on ? 1 : Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), x = c.getContext('2d'); c.className = 'cj-ou' + (TV.on ? ' cj-ot' : ''); c.width = W * d; c.height = H * d; x.scale(d, d); (TV.on ? TV.el : document.body).append(c);
+  /* a tela pequena vem para a frente enquanto a cobertura fecha */
+  if (el){
+    im$$('.cj-hr,.cj-tp,.cj-ft', el).forEach(e => e.animate([{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'})); const f = im$('.cj-ph', el), r = f.getBoundingClientRect(), b = el.getBoundingClientRect(), k = r.width / f.offsetWidth, K = Math.max(k * 1.35, b.width / CJ_W, b.height / CJ.h);
+    f.animate([{transform:`scale(${k})`}, {transform:`translate(${b.left + b.width / 2 - r.left - r.width / 2}px,${b.top + b.height / 2 - r.top - r.height / 2}px) scale(${K})`}], {duration:CJ_C, easing:'cubic-bezier(.5,.05,.7,.6)', fill:'forwards'});
+  }
+  const t0 = performance.now() - Math.min(200, Math.max(0, hostNow() - o.at)); let raf = 0, shut = false, dead = false;
+  const swap = () => { if (shut) return; shut = true; if (gh) gh.remove(); if (CJ.el === el && el){ CJ.st.off(); el.remove(); Object.assign(CJ, {k:'', el:null, st:null, ro:null}); } document.body.classList.remove('cjon'); out.shut(); };
+  const stop = () => { if (dead) return; dead = true; cancelAnimationFrame(raf); clearTimeout(tm); swap(); c.remove(); CJ.go = null; }, tm = setTimeout(stop, CJ_E + 500);
+  const step = () => { if (dead) return; const t = performance.now() - t0; if (t >= CJ_E){ stop(); return; } x.clearRect(0, 0, W, H); out.draw(x, W, H, t); if (t >= CJ_C + 30) swap(); if (t > CJ_O && CJ.go) CJ.go.w = 1; if (t > CJ_O + 260) c.style.pointerEvents = 'none'; raf = requestAnimationFrame(step); };
+  CJ.go = {stop, w:0}; out.start(); step();
+}
+const cjMix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+/* o diafragma de uma câmera: oito lâminas que fecham girando. k = 0 aberto, 1 fechado; col = [claro, escuro, fio] */
+function cjIris(x, W, H, k, col){
+  const N = 8, cx = W / 2, cy = H / 2, q = Math.PI * 2 / N, D = Math.hypot(W, H), r = D * .56 * (1 - k) / Math.cos(q / 2), a0 = k * 1.15 - .4, F = D * 3, V = i => { const a = a0 + i * q; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }, U = i => { const a = a0 + (i - .5) * q + Math.PI / 2; return [Math.cos(a), Math.sin(a)]; };
+  for (let i = 0; i < N; i++){
+    const p = V(i), n = V(i + 1), u = U(i), v = U(i + 1), m = a0 + (i + .5) * q, li = .5 - .5 * Math.sin(m + .7), ex = (p[0] + n[0]) / 2, ey = (p[1] + n[1]) / 2, g = x.createLinearGradient(ex, ey, ex + Math.cos(m) * D * .5, ey + Math.sin(m) * D * .5); g.addColorStop(0, cjMix(col[1], col[0], .35 + li * .65)); g.addColorStop(1, col[1]);
+    x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[0] + u[0] * F, p[1] + u[1] * F); x.lineTo(n[0] + v[0] * F, n[1] + v[1] * F); x.lineTo(n[0], n[1]); x.closePath(); x.fillStyle = g; x.fill(); x.lineWidth = 1; x.strokeStyle = g; x.stroke();
+  }
+  x.lineWidth = Math.max(1.5, D / 700); x.strokeStyle = col[2]; x.lineCap = 'round'; for (let i = 0; i < N; i++){ const p = V(i), n = V(i + 1), v = U(i + 1); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(n[0] + v[0] * F, n[1] + v[1] * F); x.stroke(); }
+}
+/* o celular de mentira cresce até onde couber */
+function cjFit(){
+  const el = CJ.el; if (!el) return; if (!TV.on && modeEl.offsetWidth) Object.assign(el.style, {left: modeEl.offsetLeft + 'px', top: modeEl.offsetTop + 'px', width: modeEl.offsetWidth + 'px', height: modeEl.offsetHeight + 'px'});
+  const b = im$('.cj-sp', el), f = im$('.cj-ph', el), k = Math.min(b.clientWidth / (CJ_W + 20), b.clientHeight / (CJ.h + 20)); if (!(k > 0)) return; const v = `scale(${k.toFixed(4)})`; if (f.style.transform !== v) f.style.transform = v;
+}
+function cjSync(){
+  if (!cjWant()){ const o = cjOut(); if (o) cjGo(o); else if (!CJ.go || !G) cjOff(); return; } if (CJ.go) cjOff(); const q = G.cj, k = [G.gid, G.mode, q.s, TV.on ? '' : document.documentElement.dataset.scheme + CJ_H()].join('|'), L = cjList(), i = Math.min(q.i, L.length - 1), host = NET.role === 'host' && !TV.on;
+  if (CJ.k !== k){
+    const swap = !!CJ.el && CJ.k.split('|')[2] === String(q.s); if (swap){ CJ.el.remove(); CJ.st.off(); CJ.ro && CJ.ro.disconnect(); } else cjOff();
+    const el = CJ.el = imEl(`cj g-${G.mode}` + (TV.on ? ' cj-tv' : ''), `<div class="cj-hr"><b class="cj-nm">Como joga<span class="cj-gm">${MODE_NM[G.mode]}</span></b>${TV.on ? '' : `<button class="cj-x press" data-cj="x" aria-label="Fechar a explicação">${ico('no')}</button>`}</div>
+      <div class="cj-tp"><div class="cj-bs">${L.map(() => '<i class="cj-sg"></i>').join('')}</div><div class="cj-cap" aria-live="polite"></div></div><div class="cj-sp"><div class="cj-ph"><div class="cj-scr" inert></div></div></div>${TV.on ? '' : '<div class="mf cj-ft"></div>'}`);
+    if (TV.on) TV.el.insertBefore(el, $('#tvFx')); else modeEl.after(el); CJ.k = k; CJ.a = 0; CJ.h = CJ_H(); el.style.setProperty('--cj-h', CJ.h + 'px'); document.body.classList.add('cjon');
+    CJ.st = new (CJ_M[G.mode].stage)(im$('.cj-scr', el)); cjFit(); if (typeof ResizeObserver !== 'undefined'){ CJ.ro = new ResizeObserver(cjFit); CJ.ro.observe(im$('.cj-sp', el)); if (!TV.on) CJ.ro.observe(modeEl); }
+    if (!swap && !calm()) el.animate([{opacity:0, transform:'translateY(26px)'}, {opacity:1, transform:'none'}], {duration:380, easing:IM_EO});
+  }
+  if (CJ.a !== q.at){
+    const first = !CJ.a, back = q.i < CJ.i; CJ.a = q.at; CJ.i = q.i; const S0 = L[i], cap = im$('.cj-cap', CJ.el), old = cap.lastElementChild, n = imEl('cj-tx', `<b class="cj-t1">${S0.t}</b><span class="cj-t2">${S0.d}</span>`); cap.append(n);
+    im$$('.cj-tx', cap).forEach(x => { if (x !== n && x !== old) x.remove(); });
+    if (old){ if (calm() || first) old.remove(); else { old.animate([{opacity: getComputedStyle(old).opacity, transform:'none'}, {opacity:0, transform:`translateX(${back ? 22 : -22}px)`}], {duration:150, fill:'forwards'}).onfinish = () => old.remove(); n.animate([{opacity:0, transform:`translateX(${back ? -26 : 26}px)`}, {opacity:1, transform:'none'}], {duration:380, delay:130, easing:IM_EO, fill:'backwards'}); } }
+    im$$('.cj-sg', CJ.el).forEach((e, j) => e.classList.toggle('on', j <= i)); CJ.st.play(S0, q);
+  }
+  if (!TV.on){ const f = im$('.cj-ft', CJ.el), last = i >= L.length - 1, h = host ? `<button class="nbtn press" data-cj="${i ? 'prev' : 'x'}">${i ? 'Voltar' : 'Pular'}</button>${last ? CJ_M[G.mode].start() : '<button class="nbtn pri press" data-cj="next">Próximo</button>'}` : `<span class="mwait">${last ? 'Tudo pronto. O anfitrião começa' : 'O anfitrião passa para o próximo'}</span>`; if (f._h !== h){ f._h = h; f.innerHTML = h; } }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-cj]'); if (!t || !G) return; const a = t.dataset.cj, host = NET.role === 'host', now = Date.now(); if (now - (MV.cjT || 0) < 350) return; MV.cjT = now;
+  if (a === 'go'){ if (host){ MV.cjNo = 0; act({t:'cj', i:0}); } return; } if (!G.cj) return;
+  if (a === 'x'){ if (host) act({t:'cj', i:-1}); else { MV.cjNo = G.cj.s; renderMode(); } }
+  else if (host && a === 'start'){ if (CJ_M[G.mode].act === 'ssStart') ssBank().then(() => cjOn() && act({t:'ssStart'})); else act({t:'start'}); }
+  else if (host) act({t:'cj', i: G.cj.i + (a === 'prev' ? -1 : 1)});
+});
+/* o que todo palco de explicação sabe fazer: tocar um passo na hora do anfitrião e mover o dedo. Base = o palco do jogo */
+const cjStage = Base => class extends Base {
+  constructor(h){ super(h, false); this.idle = this.calm || (TV.on && !!TV.leve); this.e.classList.toggle('im-still', this.idle); this.ck.innerHTML = ''; this.fg = imEl('cj-fg', CJ_HAND); h.parentNode.append(this.fg); }
+  sync(){} live(){}
+  /* a partida de mentira que as peças do jogo leem (a mesa da explicação e o que o passo puser em fk); nada disto vai para G */
+  get g(){ const L = this.L || []; return {...G, order:L, pl:L, ...this.fk}; }
+  dm(f){ const g = G; G = this.g; try{ return f(); } finally { G = g; } }
+  /* só na explicação: os controles do anfitrião não aparecem */
+  foot(h){ super.foot(h.replace(/<button class="im-hb".*?<\/button>/, '')); }
+  play(S0, q){
+    const t = ++this.tk; this.key = String(q.at); this.rd = ''; this.a0 = q.at; this.late = Math.max(0, hostNow() - q.at); this.clean(); im$$('.cj-rg,.cj-rp', this.e).forEach(x => x.remove()); this.away(); if (!this.L) this.cast(q.p);
+    Promise.resolve().then(() => S0.run(this, t)).catch(e => { if (e) console.error(e); });
+  }
+  /* centro de uma peça, em px do palco; pessoa vem do lugar para onde ela está indo */
+  spot(x){ if (typeof x === 'string'){ const p = this.P[x]; return {x: p.X, y: p.Y, w: p.z, h: p.z, r:'50%'}; } const a = this.e.getBoundingClientRect(), r = x.getBoundingClientRect(), k = a.width / this.W; return {x: (r.left + r.width / 2 - a.left) / k, y: (r.top + r.height / 2 - a.top) / k, w: r.width / k, h: r.height / k, r: getComputedStyle(x).borderRadius}; }
+  /* o dedo vai até a peça e um contorno mostra qual é */
+  go(x, ms = 620){
+    if (this.old) return; const o = this.spot(x), f = this.fg, on = f.classList.contains('on'); if (!on){ f.style.transition = 'none'; f.style.transform = `translate(${this.W * .7}px,${this.H + 20}px)`; f.offsetWidth; }
+    f.style.transition = this.calm ? 'none' : `transform ${ms}ms cubic-bezier(.4,0,.15,1),opacity .2s`; f.classList.add('on'); f.style.transform = `translate(${o.x + o.w * .24}px,${o.y + o.h * .2}px)`;
+    const r = imEl('cj-rg'); r.style.cssText = `left:${o.x - o.w / 2 - 5}px;top:${o.y - o.h / 2 - 5}px;width:${o.w + 10}px;height:${o.h + 10}px;border-radius:${o.r === '50%' ? '50%' : `calc(${o.r} + 5px)`}`; this.e.append(r); this.rg = r; this.an(r, [{opacity:0, transform:'scale(1.35)'}, {opacity:1, transform:'none'}], {duration:420, delay: ms * .4, easing:IM_EO, fill:'backwards'});
+  }
+  tap(x){
+    if (this.old) return; const o = this.spot(x), r = this.rg; this.an(this.fg.firstChild, [{transform:'none', easing:'ease-in'}, {transform:'scale(.8) rotate(-7deg)', offset:.32, easing:'cubic-bezier(.3,1.5,.5,1)'}, {transform:'none'}], {duration:420});
+    const p = imEl('cj-rp'); p.style.cssText = `left:${o.x}px;top:${o.y}px`; this.e.append(p); const a = this.an(p, [{opacity:.9, transform:'scale(.2)'}, {opacity:0, transform:'scale(1.5)'}], {duration:520, delay:120, easing:'ease-out', fill:'both'}); if (a) a.onfinish = () => p.remove(); else p.remove();
+    if (r){ this.rg = null; const b = this.an(r, [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(1.12)'}], {duration:300, delay:160, fill:'both'}); if (b) b.onfinish = () => r.remove(); else r.remove(); }
+  }
+  away(){ this.fg.style.transition = 'opacity .25s'; this.fg.classList.remove('on'); if (this.rg){ this.rg.remove(); this.rg = null; } }
+};
+
+/* escrever no saco preto: serve a todo jogo com saco. w = o que é escrito, sub e say = os textos em volta */
+async function cjBag(s, t, w, sub, say){
+  s.title('Saco preto', sub); s.foot(imSay(say)); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); });
+  const A = s.A, [f] = s.put(`<div class="cj-eb" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y + 6}px"><div class="cj-ef"><span class="cj-ew"><span class="cj-ec"></span></span><span class="nbtn pri cj-ea">Adicionar</span></div><div class="cj-es">${ssBagW('cj-eg')}</div></div>`), c = im$('.cj-ec', f), b = im$('.cj-ea', f);
+  if (s.old) return; c.textContent = ''; await s.til(700, t); for (let i = 1; i <= w.length; i++){ c.textContent = w.slice(0, i); await s.til(700 + i * 52, t); }
+  s.go(b); await s.til(2950, t); s.tap(b); s.snd('fita'); await s.til(3120, t); const o = s.spot(c), g = s.spot(im$('.ss-bagsvg', f)), p = imEl('cj-ep', esc(w)); p.style.cssText = `left:${o.x}px;top:${o.y}px`; c.textContent = ''; s.e.append(p);
+  const a = s.an(p, [{transform:'translate(-50%,-50%)', easing:'cubic-bezier(.3,0,.4,1)'}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .62 - o.y}px) rotate(-6deg) scale(.7)`, offset:.6, easing:'ease-in'}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .34 - o.y}px) rotate(3deg) scale(.3)`, opacity:1, offset:.95}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .3 - o.y}px) scale(.2)`, opacity:0}], {duration:900, fill:'forwards'}); if (a) a.onfinish = () => p.remove(); else p.remove();
+  await s.til(3960, t); s.snd('junta', 1); s.an(im$('.ss-bagsvg', f), [{transform:'none'}, {transform:'scale(1.08,.93)'}, {transform:'scale(.98,1.03)'}, {transform:'none'}], {duration:420}); s.away();
+}
+
+/* laboratório: “Como joga” e “Da explicação à partida”, iguais em todo jogo (…how e …go) */
+async function cjLab(what, W){
+  MV.cjNo = 0; labUp(); if (/how$/.test(what)){ act({t:'cj', i:0}); await W(2600); return; } act({t:'cj', i: cjList().length - 1}); await W(3400); act({t: CJ_M[G.mode].act || 'start'}); for (let i = 0; i < 60 && G && G.phase === 'intro'; i++) await W(200); await W(CJ_E + 1200);
+}
+
+/* ---------- É a Sua Cara ---------- */
+const CA_CJQ = [{t:'Quem canta mais alto no chuveiro?', h:'Voz do banheiro'}, {t:'Quem demora mais para sair de casa?', h:'Já estou chegando'}].map(q => ({...q, k:'dia', c:['', 'Dia a dia', '#ffb629', 'coffee']}));
+class CaCj extends cjStage(CaStage) {
+  /* a partida de mentira que o palco lê: as regras são as da mesa, e nada disto vai para G */
+  get g(){ const L = this.L || [], to = {}; L.forEach((i, j) => { to[i] = j === 1 ? L[0] : j === 4 ? L[2] : L[1]; }); const hand = caHand(), sus = L.filter(x => Object.values(to).includes(x)), n = Object.values(to).filter(x => x === L[1]).length;
+    const V = G.cfg.show ? to : Object.fromEntries(Object.values(to).map((x, j) => ['a' + j, x])); return {...G, phase:'reveal', q: this.cq || CA_CJQ[0], round:1, spin:1, order:L, pl:L, voted:[], ri:0, rv: hand ? {to:{}, sus:[], win:[L[1]], top:[L[1]], hit:[], n:0, m:0} : {to: V, sus, cand:sus, ord: Object.keys(V), key:-1, win:[L[1]], top:[L[1]], hit: G.cfg.show ? L.filter(i => to[i] === L[1]) : [], n, m: L.length}, ...this.fk}; }
+  pimDbl(){ return 0; } pimGain(){}   // na foto da explicação ninguém pediu pimenta: ela tem o próprio passo
+  ask(m){ this.dm(() => super.ask(m)); } pose(m, still){ this.dm(() => super.pose(m, still)); }
+  field(){ const c = {...G.cfg, vtime:0}; return this.dm(() => { G.cfg = c; return super.field(); }); }
+}
+const CA_CJH = {t:'Quem ainda olha o perfil do ex toda semana?', h:'Visita guiada ao passado', k:'ex', c:['', 'Ex e recaída', '#ff6b8a', 'ghost'], pm:{k:'ex', h:1}};   // a pergunta quente do passo da pimenta
+/* as pessoas nos lugares da votação, com a pergunta no alto */
+const caCjV = (s, st) => { if (!s.qc) s.ask('vote'); else s.pose('vote'); s.put(''); s.grid(s.ids(), s.field(), 98, true, {d:620, st}); s.look(s.W / 2, 60); };
+const caCjF = (n, m, ok, no) => (G.cfg.swap ? imBt(`Pedir troca<small class="im-bs">${n} de ${m}</small>`, 'ask', 0) : '') + imBt('Confirmar', 'vote', 1, ok ? '' : 'disabled');
+const caCjB = (s, a) => im$(`.im-ft [data-im="${a}"]`, s.e);
+const CA_CJ = {
+  bag(s, t){ s.gone(); return cjBag(s, t, 'Quem ri na hora mais séria?', 'Perguntas de todos', 'Ninguém sabe quem escreveu'); },
+  async ask(s, t){
+    s.cq = CA_CJQ[0]; s.gone(); s.put(''); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Dia a dia'); s.foot(imSay('Quem é a cara disso?')); const A = s.A; s.grid(s.ids(), {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); await s.til(350, t); s.ask('mid'); s.look(s.W / 2, A.y + A.h * .4); await s.til(1500, t);
+    s.ids().forEach((i, k) => s.run(k * 90, () => s.hop(i, -10, {duration:360})));
+  },
+  async swap(s, t){
+    const m = (s.ids().length >> 1) + 1, L = s.ids(); s.cq = CA_CJQ[0]; s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Toque em quem é a cara disso'); caCjV(s, 0); s.foot(caCjF(0, m, 0)); const b = caCjB(s, 'ask');
+    await s.til(900, t); s.go(b); await s.til(1750, t); s.tap(b); s.snd('fita'); const n = k => { const x = im$('.im-bs', b); if (x){ x.textContent = `${k} de ${m}`; s.an(x, [{transform:'scale(1.35)'}, {transform:'none'}], {duration:260}); } };
+    n(1); for (let k = 2; k <= m; k++){ await s.til(1750 + (k - 1) * 520, t); if (k === 2) s.away(); n(k); s.snd('conta', k); s.hop(L[k - 1], -12, {duration:360}); }
+    await s.til(2500 + (m - 1) * 520, t); s.cq = CA_CJQ[1]; s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Pergunta trocada'); s.foot(imSay('Quem é a cara disso?')); const A = s.A; s.grid(L, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); s.ask('mid');
+  },
+  async pass(s, t){
+    const w = s.ids().slice(1).find(caNd) || s.ids()[2], F = s.field(), z = Math.min(130, F.h * .4), x = F.x + F.w / 2, y = F.y + F.h * .34; s.cq = CA_CJQ[+G.cfg.swap]; if (!s.qc) s.ask('vote'); else s.pose('vote'); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'O voto é secreto'); s.foot(imBt('Sou eu', 'sou', 1));
+    s.ids().forEach(i => { if (i !== w){ const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); } }); s.at(w, x, y, z, {n:false, zi:8, d:620}); s.puff(w, 1.08, {duration:600, delay:420}); s.put(`<div class="im-tx" style="left:${F.x}px;right:auto;width:${F.w}px;top:${y + z / 2 + 16}px">Passe o celular para ${esc(gName(w))}<small class="im-sm">Ninguém mais olha a tela</small></div>`); s.snd('vez', 1);
+    const b = caCjB(s, 'sou'); await s.til(1500, t); s.go(b); await s.til(2350, t); s.tap(b); s.snd('carta'); await s.til(2700, t); s.away(); caCjV(s, 0); s.foot(caCjF(0, 0, 0).replace(/<small.*?<\/small>/, '')); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Toque em quem é a cara disso');
+  },
+  async vote(s, t){
+    const L = s.ids(), n = L.length, m = (n >> 1) + 1, w = L[1]; s.cq = CA_CJQ[+(G.cfg.swap && !caHand())]; s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Toque em quem é a cara disso'); caCjV(s, 0); s.foot(caCjF(0, m, 0));
+    await s.til(850, t); s.go(w); await s.til(1650, t); s.tap(w); await s.til(1770, t); s.cls(w, 'pk', 1); s.shades(.42, w); s.puff(w, 1.14, {duration:460}); s.look(s.P[w].X, s.P[w].Y); s.snd('fita'); const c = caCjB(s, 'vote'); if (c) c.disabled = false;
+    await s.til(2500, t); if (c) s.go(c); await s.til(3300, t); if (c) s.tap(c); s.snd('no'); await s.til(3650, t); s.away(); s.cls(w, 'pk', 0); s.shades(0); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'A mesa está votando');
+    s.foot('<span class="im-fx cj-en"></span>'); const f = k => { const e = im$('.cj-en', s.e); if (e) e.textContent = k >= n ? 'Todos votaram' : `${k} de ${n} votaram`; }; f(1); s.badge(L[0], IM_CHK); for (let k = 1; k < n; k++){ await s.til(3900 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f(k + 1); }
+  },
+  async hand(s, t){
+    const w = s.ids()[1]; s.cq = CA_CJQ[0]; s.title('Pense em alguém', `Pergunta 1 de ${G.cfg.rounds}`); caCjV(s, 0); s.foot(imSay('Prepare o dedo')); await s.til(900, t); s.title('Preparar…', `Pergunta 1 de ${G.cfg.rounds}`); s.e.classList.add('ca-cnt');
+    for (let i = 0; i < 4; i++){ await s.til(1100 + i * 800, t); if (!s.still) s.dm(() => s.big([3, 2, 1, 'Já!'][i], i)); if (i === 3) s.foot(imSay('Dedo no ar!')); } await s.til(4700, t); s.e.classList.remove('ca-cnt'); s.title('Quem teve mais dedos?', `Pergunta 1 de ${G.cfg.rounds}`); s.foot(imBt('Recontar', 'count', 0) + imBt('Confirmar', 'mark', 1, 'disabled'));
+    await s.til(5200, t); s.go(w); await s.til(6000, t); s.tap(w); await s.til(6120, t); s.cls(w, 'pk', 1); s.shades(.42, w); s.puff(w, 1.14, {duration:460}); s.snd('fita'); const c = caCjB(s, 'mark'); if (c) c.disabled = false; await s.til(6700, t); if (c) s.go(c); await s.til(7450, t); if (c) s.tap(c); s.snd('no'); await s.til(7900, t); s.away();
+  },
+  photo(s, t){ s.cq = CA_CJQ[+(G.cfg.swap && !caHand())]; return CA_PH.reveal(s, t); },
+  /* a primeira pessoa pede a pimenta e a pergunta seguinte já entra em brasa. f roda com a partida de mentira na hora do pedido */
+  async pim(s, t){
+    const L = s.ids(), who = L[0], n = Math.min(2, G.cfg.rounds), f = (o, g) => { s.fk = {phase:'vote', round:1, pl:[...L, myId()], pm:null, pmu:{}, pmb:{}, totals: Object.fromEntries([...L, myId()].map(i => [i, G.cfg.pimx || 0])), ...o}; try{ return s.dm(g); } finally { s.fk = null; } };
+    s.cq = CA_CJQ[0]; s.gone(); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'A próxima pode vir quente'); s.foot(imSay('A pimenta vale para a próxima')); caCjV(s, 0); s.rd = s.key; s.pmK = ''; if (s.pb) s.pb._s = ''; f({}, () => s.pimBt());
+    await s.til(900, t); s.go(s.pb); await s.til(1650, t); s.tap(s.pb); await s.til(1770, t); f({}, () => s.pimSh()); im$('.im-hs', s.e).scrollTop = 1e4; await s.til(2500, t); const b = im$('.im-hs [data-im="pimgo"]', s.e); if (b) s.go(b); await s.til(3600, t); if (b) s.tap(b); await s.til(3820, t); s.away(); s.shut();
+    await s.til(4000, t); const pm = {by: who, at: 1}; f({pm}, () => { s.pimBt(); if (s.idle) s.pimTag(who, 1); else s.pimIn(); });
+    await s.til(4000 + CA_PM.ask + 250, t); s.pimTag(''); if (s.pb) s.pb.hidden = true; s.cq = CA_CJH; s.gone(); s.title(`Pergunta ${n} de ${G.cfg.rounds}`, `Pimenta de ${gName(who)}`); s.foot(imSay('Esta veio quente!')); const A = s.A; s.grid(L, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); s.snd('baforada'); s.ask('mid');
+  },
+  async score(s, t){
+    const L = s.ids(), b0 = {}, b1 = {}, sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)); L.forEach((i, j) => { b0[i] = [4, 3, 1, 2, 0, 1][j]; b1[i] = b0[i] + [1, 3, 1, 0, 1, 2][j]; }); s.gone(); s.put(''); s.title('Placar', 'Fim da partida'); s.foot(imSay('Vence quem somar mais')); s.rank(sort(b0), b0, 6, 1); s.snd('junta', 1);
+    await s.til(1100, t); s.snd('puxa'); s.rank(sort(b0), b1, 6); await s.til(2200, t); s.snd('troca'); const o = sort(b1); s.rank(o, b1, 6); await s.til(3000, t); s.bits(s.P[o[0]].X, s.P[o[0]].Y, 30); s.puff(o[0], 1.2, {duration:520}); s.snd('no');
+  }
+};
+/* ---------- Impostor ----------
+   O primeiro da lista é quem segura o celular da explicação, e o terceiro é o impostor. Aqui a mesa pode saber de tudo: a palavra e os papéis são inventados. */
+const IM_CJW = 'Guarda-chuva', IM_CJD = ['Chuva', 'Cabo', 'É útil', 'Abre', 'Molhado', 'Preto'];
+class ImCj extends cjStage(ImStage) {
+  constructor(h){ super(h); this.fk = {cat: G.cfg.cat ? 'Objetos' : '', nimp:1}; }
+  /* a carta de verdade: r = {w} inocente, {i:1} impostor */
+  show(r){ this.text(this.dm(() => imCard(r))); }
+  open(on){ this.cd.classList.toggle('op', on); this.snd(on ? 'carta' : 'esconde'); }
+  /* balão de quem fala (ou o que a pessoa escreveu), embaixo do rosto */
+  say(i, x, k = 1){ const p = this.P[i], e = imEl('im-bl', esc(x)); e.classList.add('im-it'); e.style.cssText = `left:${p.X}px;top:${p.Y + p.z * .5 + 30}px`; if (k) this.put(''); this.ui.append(e); this.an(e, [{opacity:0, transform:'translate(-50%,16px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:420, easing:IM_EO}); }
+  /* a vez de alguém: no meio, na luz, e o resto da mesa no escuro */
+  turn(i, k){
+    const f = this.fr, z = Math.min(124, f.h * .42), x = this.C[0], y = f.y + f.h * .32; this.put(''); this.seats(this.ids(), {d:600}); this.at(i, x, y, z, {n:false, zi:8, d:600}); this.shades(.74, i); this.night(1); this.halo(0, 0, 0); this.dark.to({a:.62, x, y, r: z * .16}, 190, u => u); this.run(380, () => { this.halo(x, y, z); this.dark.to({a:.36, x, y: y + 4, r: z * 1.02}, 480, imPop); });
+    this.cls(null, 'tk', 0); this.cls(i, 'tk', 1); this.look(x, y); this.gaze(i); this.title('Dicas', gName(i)); this.snd('vez', k);
+  }
+  calmDown(){ this.night(0); this.halo(0, 0, 0); this.glow(0, 0, 0); this.dark.to({a:0}, 300); this.cls(null, 'tk', 0); }
+}
+const imCjB = (s, a) => im$(`.im-ft [data-im="${a}"]`, s.e), imCjK = '<span class="im-sp0"></span>';   // o lugar da carta no rodapé
+/* mesa mascarada, com a carta no rodapé ou fora de cena */
+const imCj0 = (s, card) => { s.calmDown(); s.cls(null, 'on-m', 1); s.cls(null, 'pk', 0); s.ids().forEach(i => s.badge(i, '')); s.cd.classList.remove('op'); s.show({w: IM_CJW}); s.card(card); s.put(''); s.room.mood('calm'); };
+const IM_CJ = {
+  bag(s, t){ s.calmDown(); s.card(0); return cjBag(s, t, IM_CJW, 'Palavras de todos', 'Ninguém sabe quem escreveu'); },
+  async card(s, t){
+    const L = s.ids(), A = s.A, know = G.cfg.know && imK(Math.max(3, gPlayers().length)) > 1, hint = x => s.put(`<div class="im-tx im-hn1" style="top:${A.y + A.h - 94}px">${x}</div>`); imCj0(s, 1); hint('Segure a carta para ver'); s.title('Sua carta', 'Não deixe ninguém ver'); s.grid(L, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 44, false); s.foot((G.cfg.swap ? imBt(`Pedir troca<small class="im-bs">0 de ${(L.length >> 1) + 1}</small>`, 'ask', 0) : '') + imBt('Já vi', 'seen', 1));
+    await s.til(900, t); s.go(s.cd); await s.til(1650, t); s.tap(s.cd); await s.til(1800, t); s.open(true); hint('Esta é a carta de um inocente'); await s.til(3800, t); s.open(false); s.away(); await s.til(4300, t); s.show({i:1, m: know ? [L[3]] : []}); s.room.mood('red'); hint('E esta é a do impostor'); await s.til(4500, t); s.open(true); await s.til(5200, t);
+  },
+  async clue(s, t){
+    const L = s.ids(), cl = G.cfg.cl; imCj0(s, 2); s.room.mood('talk'); s.seats(L, {st:0}); s.title('Dicas', 'Uma por vez'); s.foot(imCjK + imSay('As dicas vão começar')); await s.til(500, t);
+    s.turn(L[0], 0); s.foot(imCjK + (cl === 'note' ? (G.cfg.clo ? imBt('Só falei', 'clue', 0) : '') + imBt(G.cfg.clo ? 'Escrever' : 'Escrever a dica', 'note', 1) : imBt('Já dei a dica', 'clue', 1))); const b = imCjB(s, cl === 'note' ? 'note' : 'clue');
+    if (cl !== 'note'){ await s.til(1300, t); s.say(L[0], IM_CJD[0]); s.snd('pulo', 0); } await s.til(1700, t); s.go(b); await s.til(2450, t); s.tap(b); s.snd('no'); if (cl === 'note'){ await s.til(2700, t); s.say(L[0], IM_CJD[0]); } await s.til(3300, t); s.away();
+    for (let k = 1; k < 3; k++){ const T0 = 3400 + (k - 1) * 2000; await s.til(T0, t); s.badge(L[k - 1], IM_CHK); s.turn(L[k], k); s.foot(imCjK + imSay(k === 2 ? 'Dica vaga. Suspeito!' : `É a vez de ${esc(gName(L[k]))}`)); await s.til(T0 + 900, t); s.say(L[k], IM_CJD[k]); s.snd('pulo', k); }
+  },
+  async write(s, t){
+    const L = s.ids(), n = L.length; imCj0(s, 2); s.room.mood('talk'); s.seats(L, {st:0}); s.title('Dicas', 'Todos ao mesmo tempo'); const f = s.fr; s.put(`<div class="im-tx im-mid" style="left:${f.x + 8}px;right:auto;width:${f.w - 16}px;top:${s.C[1] - 46}px"><span class="im-wt">Escrevam a dica</span><small class="im-sm im-cnt"></small><span class="im-my"></span></div>`); s.look(...s.C);
+    const f1 = k => s.q('.im-cnt').forEach(e => { e.textContent = `${k} de ${n} já escreveram`; }); f1(0); s.foot(imCjK + imBt('Escrever a dica', 'note', 1)); const b = imCjB(s, 'note'); await s.til(900, t); s.go(b); await s.til(1650, t); s.tap(b); await s.til(1900, t); s.q('.im-my').forEach(e => { e.innerHTML = `<span class="im-myb" style="font-size:22px">${IM_CJD[0]}</span>`; s.an(e.firstChild, [{opacity:0, transform:'translateY(14px) scale(.8)'}, {opacity:1, transform:'none'}], {duration:420, easing:IM_SPRING}); }); s.foot(imCjK + imBt('Mudar a dica', 'note', 0));
+    for (let k = 0; k < n; k++){ await s.til(2050 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f1(k + 1); if (k === 1) s.away(); }
+    await s.til(2900 + n * 260, t); s.away(); L.forEach(i => s.badge(i, '')); s.fk = {...s.fk, step:1, cl: L.map((i, j) => [1, i, IM_CJD[j]])}; s.put(''); s.lit = new Set(); s.title('As dicas da mesa', 'Aparecem juntas'); s.foot(imCjK + imSay('Leiam e comentem')); s.dm(() => s.board(1, {st:14})); s.snd('junta', 1);
+    for (let k = 0; k < n; k++){ await s.til(3700 + n * 260 + k * 220, t); s.lit.add(L[k]); s.dm(() => s.fill()); s.snd('pulo', k); s.puff(L[k], 1.14, {duration:340}); }
+  },
+  async decide(s, t){
+    const L = s.ids(), n = L.length, N = (n >> 1) + 1, V = [1, 0, 1, 1, 1, 0]; if (s.cb) s.board(0); imCj0(s, 2); s.fk = {...s.fk, step:1, cl:[], dec:{}, dw:null, dby:0, ph:0}; s.dm(() => { IM_PH.decide(s, t).catch(() => {}); }); s.dN = N; s.rd = ''; const ft = x => s.foot(imCjK + imSay(x)); ft('Toque no lado que você prefere');
+    const b = im$$('.im-db', s.ui)[1]; await s.til(1000, t); s.go(b); await s.til(1750, t); s.tap(b); const put = k => { s.fk = {...s.fk, dec: {...s.fk.dec, [L[k]]: V[k]}}; s.dm(() => IM_LV.decide(s)); ft('A mesa está decidindo'); }; await s.til(1900, t); put(0); s.away();
+    let c = 1, k = 1, T0 = 2300; for (; k < n && c < N; k++, T0 += 420){ await s.til(T0, t); put(k); if (V[k]) c++; } await s.til(T0 + 350, t); s.fk = {...s.fk, dw:1}; s.dm(() => IM_LV.decide(s)); ft('Hora de votar');
+  },
+  async vote(s, t){
+    const L = s.ids(), n = L.length, me = L[0], C = L.slice(1), w = L[2], A = s.A, bh = 66; if (s.cb) s.board(0); imCj0(s, 2); s.room.mood('vote'); s.title(`Quem ${imK(Math.max(3, gPlayers().length)) > 1 ? 'são os impostores' : 'é o impostor'}?`, 'Seu voto é secreto'); s.grid(C, {x: A.x + 6, y: A.y + 6, w: A.w - 12, h: A.h - bh - 16}, 92, true, {d:700}); s.at(me, A.x + 40, A.y + A.h - bh / 2, 54, {n:false});
+    const vm = x => s.put(`<div class="im-tx im-vm" style="left:${A.x + 80}px;right:14px;top:${A.y + A.h - bh / 2 - 18}px;height:36px;text-align:left"><span class="im-vmt">${x}</span></div>`); vm('Toque em quem você suspeita'); s.foot(imCjK + imBt('Confirmar', 'vote', 1, 'disabled')); const b = imCjB(s, 'vote');
+    await s.til(1000, t); s.go(w); await s.til(1750, t); s.tap(w); await s.til(1870, t); s.cls(w, 'pk', 1); s.shades(.42, w); s.puff(w, 1.12, {duration:460}); s.look(s.P[w].X, s.P[w].Y); s.snd('fita'); vm(`Você suspeita de ${esc(gName(w))}`); b.disabled = false;
+    await s.til(2600, t); s.go(b); await s.til(3350, t); s.tap(b); s.snd('no'); await s.til(3700, t); s.away(); s.cls(w, 'pk', 0); s.shades(0); vm('A mesa está votando'); const f = k => s.foot(imCjK + imSay(k >= n ? 'Todos votaram' : `Voto confirmado · ${k} de ${n}`)); f(1); s.badge(me, IM_CHK); for (let k = 1; k < n; k++){ await s.til(3950 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f(k + 1); }
+  },
+  async drop(s, t){
+    const L = s.ids(), id = L[2], A = s.A, x = A.x + A.w / 2, y = A.y + A.h * .4, z = A.h * .33, O = L.filter(i => i !== id), last = G.cfg.last, p = s.P[id], m = (L.length >> 1) + 1; s.e.classList.remove('im-chit', 'im-cvic'); imCj0(s, 0); L.forEach(i => { s.face(i); s.cls(i, 'nk', 0); s.cls(i, 'wide', 0); }); s.acc = [x, y, z];
+    s.night(1); s.shades(.8, id); s.halo(x, y, z); s.room.mood('tense'); s.dark.to({a:.42, x, y, r: z * .72}, 700); s.crowd(O, {o:.92}); s.at(id, x, y, z, {n:false, zi:9, d:800}); s.look(x, y); s.title(gName(id), `${m} votos`); s.foot(imSay('Quem está atrás da máscara?')); s.snd('vez', 0);
+    await s.til(1000, t); s.snd('rufar'); s.an(p.k, Array.from({length:19}, (_, i) => ({transform:`rotate(${(i % 2 ? 1 : -1) * i * .28}deg)`})), {duration:1100}); await s.til(2100, t); s.snd('escorrega'); s.an(p.k, [{transform:'none', easing:'cubic-bezier(.4,0,.2,1)'}, {transform:'rotate(-27deg)', offset:.45, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'rotate(-22deg)'}], {duration:600, fill:'forwards'});
+    await s.til(2700, t); s.snd('cai'); s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(id, 'grin'); s.fall(id, 'rotate(-22deg)'); s.flood(x, y, 'im-chit'); s.bits(x, y); s.room.mood('red'); O.forEach((i, k) => { s.cls(i, 'wide', 1); s.hop(i, -16, {duration:380, delay: k * 22}); }); s.foot(imSay('A mesa acertou')); s.run(470, () => s.veil('Era o impostor!', last === 'no' ? `A palavra era ${IM_CJW}` : 'Mas ainda tem a última chance'));
+    if (last === 'no'){ await s.til(4300, t); return; } await s.til(5000, t); s.title('Última chance', last === 'voice' ? 'O impostor diz a palavra em voz alta' : 'O impostor digita a palavra'); s.say(id, IM_CJW + '?'); s.snd('pulo', 1); s.foot(imVb('Errou', 'no', 'no') + imVb('Acertou', 'ok', 'ok')); const b = imCjB(s, 'ok');
+    if (last === 'type') s.foot(imSay('O app confere a resposta')); else { await s.til(5700, t); s.go(b); await s.til(6450, t); s.tap(b); } await s.til(6700, t); s.snd('acertou'); s.hop(id, -20, {duration:460, iterations:2}); s.foot(imSay('Acertou: 2 pontos para o impostor')); await s.til(7000, t); s.away();
+  },
+  async score(s, t){
+    const L = s.ids(), b0 = {}, b1 = {}, sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)); L.forEach((i, j) => { b0[i] = [4, 5, 3, 2, 1, 2][j]; b1[i] = b0[i] + [2, 0, 3, 1, 1, 1][j]; }); s.e.classList.remove('im-chit', 'im-cvic'); imCj0(s, 0); L.forEach(i => { s.face(i); s.cls(i, 'nk', 0); s.cls(i, 'wide', 0); }); s.title('Placar', `Rodada 1 de ${G.cfg.rounds}`); s.foot(imSay('Vence quem somar mais')); s.rank(sort(b0), b0, 6, 1); s.snd('junta', 1);
+    await s.til(1100, t); s.snd('puxa'); s.rank(sort(b0), b1, 6); await s.til(2200, t); s.snd('troca'); const o = sort(b1); s.rank(o, b1, 6); await s.til(3000, t); s.bits(s.P[o[0]].X, s.P[o[0]].Y, 26); s.puff(o[0], 1.2, {duration:520}); s.snd('no');
+  }
+};
+/* a passagem do Impostor: a máscara do baile vem até cobrir a tela, e a partida é vista por dentro de um dos olhos, que se abre */
+const IM_CJP = typeof Path2D === 'undefined' ? null : new Path2D(IM_MK), IM_CJE = (x, w, h) => { x.beginPath(); x.moveTo(-w, h * .1); x.bezierCurveTo(-w * .55, -h * 1.15, w * .5, -h * 1.2, w, -h * .12); x.bezierCurveTo(w * .55, h * 1.1, -w * .5, h * 1.15, -w, h * .1); x.closePath(); };
+function imCjOut(x, W, H, t){
+  const D = Math.hypot(W, H), m = Math.min(W, H), p = Math.min(1, t / CJ_C), q = imCl((t - CJ_O) / (CJ_E - CJ_O), 0, 1), k = m / 100 * .16 * Math.pow(90, Math.pow(p, 1.12)), full = imCl((p - .7) / .28, 0, 1), g = x.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, D * .62); g.addColorStop(0, '#a01a66'); g.addColorStop(1, '#3d0a2e');
+  if (p < 1){
+    x.save(); x.translate(W / 2, H / 2 + (1 - p) * H * .1); x.rotate((1 - p) * -.32); x.scale(k, k); x.translate(-50, -34); x.globalAlpha = Math.min(1, p * 9); x.fillStyle = '#8c1459'; x.fill(IM_CJP); x.lineWidth = 2.6; x.strokeStyle = '#ffc46b'; x.stroke(IM_CJP);
+    [[31, -1], [69, 1]].forEach(([c, d]) => { x.save(); x.translate(c, 34); x.scale(d, 1); IM_CJE(x, 13.5, 8.6); x.fillStyle = '#2a0720'; x.fill(); x.lineWidth = 1.8; x.stroke(); x.restore(); }); x.restore();
+  }
+  if (full > 0){ x.globalAlpha = full; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+    /* losangos dourados bem apagados, como a fita do jogo */
+    const u = D / 13; x.save(); x.translate(W / 2, H / 2); x.rotate(-.12 + t * .00012); x.fillStyle = '#ffc46b'; for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++){ const a = u * .13 * full; x.globalAlpha = .28 * full; x.beginPath(); const X = (i + (j & 1) / 2) * u, Y = j * u * .9; x.moveTo(X, Y - a * 1.6); x.lineTo(X + a, Y); x.lineTo(X, Y + a * 1.6); x.lineTo(X - a, Y); x.closePath(); x.fill(); } x.restore(); }
+  if (t > CJ_C + 20){
+    const o = Math.min(1, (t - CJ_C) / 150), e = q * q * (.35 + .65 * q), w = m * .26 + e * D * 2.4, h = (m * .012 + m * .15 * o * o * .35) + Math.pow(q, 1.3) * m * .16 + e * D * 2.1; x.save(); x.translate(W / 2, H / 2); x.rotate(-.1 * (1 - q)); IM_CJE(x, w, h); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1; x.fill(); x.globalCompositeOperation = 'source-over'; if (t < CJ_O + 130){ x.fillStyle = `rgba(13,2,14,${1 - Math.max(0, (t - CJ_O - 40) / 90)})`; x.fill(); } x.lineWidth = Math.max(4, D * .008) * (1 + e * 3); x.strokeStyle = '#ffc46b'; x.stroke(); x.restore();
+  }
+}
+/* ---------- Super Senha ----------
+   A carta, o controle e o placar são os de verdade: SsStage, ssPlayHTML, ssCnHTML e ssBoardHTML, lidos de uma partida de mentira (fk).
+   O tempo da vez anda um pouco e para (tick), para a explicação nunca chegar ao fim do relógio enquanto o anfitrião conversa. */
+const SS_CJW = [['Pipoca', 1, 'Come no cinema'], ['Girafa', 0, 'Pescoço comprido'], ['Saxofone', 6, 'É de sopro'], ['Praia', 4, 'Tem areia'], ['Bombeiro', 5, ''], ['Guarda-chuva', 3, ''], ['Cachecol', 8, ''], ['Foguete', 9, '']], SS_CJB = ['Vovó dançando', 'A festa da família'];
+const ssCjBag = () => G.cfg.src.includes('bag'), ssCjOpp = () => G.cfg.who === 'opp' && G.cfg.room === 'on';
+class SsCj extends cjStage(ImStage) {
+  constructor(h){ super(h); this.e.classList.add('cj-ss'); this.e.dataset.ssk = 1; this.gl.style.display = 'none'; }
+  mkCard(){ return imEl('ca-none'); }
+  card(){} hold(){}
+  mk(id){ const p = super.mk(id); p.k.innerHTML = '<g class="im-e"></g>'; return p; }
+  snd(k, n){ if (!this.old) ssSnd({fita:'tap', junta:'plop', conta:'step', no:'done'}[k] || k, 1, n); }
+  off(){ this.nl(1); super.off(); }
+  frame(n){ super.frame(n); if (this.sg && !this.idle && !this.dead && n - (this.sT || 0) > 200){ this.sT = n; this.tick(); } }
+  /* quem joga a vez: a primeira pessoa adivinha; quem dá a dica segue o formato */
+  who(){
+    const c = G.cfg, L = this.ids(), n = L.length, nt = Math.max(2, Math.floor(n / Math.max(2, c.tsize))), teams = c.fmt === 'teams' ? Array.from({length: nt}, (_, i) => ({m: L.filter((_, j) => j % nt === i)})) : [];
+    return {teams, k: teams.length ? 't0' : L[0], g: [L[0]], d: teams.length ? teams[0].m.slice(1) : c.fmt === 'solo' && c.sgive === 'all' ? L.slice(1) : [L[1]]};
+  }
+  turn(){
+    const c = G.cfg, w = this.who(), lr = c.mode === 'lr', q = SS_CJW.slice(0, lr ? Math.min(8, Math.max(5, c.lrN)) : 8).map(([w, k]) => ({w, c:k, d:1, s:'app'})); if (ssCjBag()) q[1] = {w: SS_CJB[0], s:'bag', by:[]};
+    return {id:'cj' + this.key, k: w.k, g: w.g, d: w.d, q, lr, dur: (lr ? c.lrTime : c.time) * 1000, t0:1, c0:1, st:'go', rule: c.rounds ? 0 : -1, dev:'', log:''};
+  }
+  base(){ const w = this.who(); this.fk = {teams: w.teams, hist:[], adj:{}, bag:{}, old:0, round:1}; this.e.classList.remove('cj-sv'); }
+  /* a camada da vez: o controle ocupa a tela toda; a carta na testa é um celular deitado por cima do rosto de quem adivinha. Continua a mesma de um passo para o outro */
+  layer(log){
+    const head = ssHead() && !ssCjOpp(); if (this.vw && this.sg.log === log) return this.vw; this.nl(1); const tn = this.turn(), k = this.sn = this.dm(() => { G.tn = tn; return ssPlayHTML(head ? 'head' : 'ctl').replace(/<button class="ss-(endt|fsb).*?<\/button>/g, ''); });
+    this.tn = tn; const A = this.A, el = this.vw = imEl(head ? 'cj-sl cj-sh' : 'cj-sl', head ? `<div class="cj-si">${k}</div><i class="cj-zl"></i><i class="cj-zr"></i>` : k); if (head) el.style.top = A.y + 'px'; this.e.append(el);
+    const st = im$('.ss-st', el); im$('.ss-clk', el).innerHTML = '<span class="cj-sk"></span>'; this.sg = new SsStage(st, head ? 'head' : 'ctl', {bar: im$('.ss-tbar i', el), sc: im$('.ss-sc', el), scN: im$('.ss-sc b', el), tfx: im$('.ss-tfx', el)}); this.sg.quiet = true; this.sg.loud = !this.old; this.s0 = performance.now(); this.lg = log; this.tick();
+    this.an(el, head ? [{opacity:0, transform:'translateY(-30px) rotate(-7deg)'}, {opacity:1, transform:'none'}] : [{opacity:0, transform:'translateY(30px)'}, {opacity:1, transform:'none'}], {duration:460, easing:IM_EO}); return el;
+  }
+  nl(now){ const el = this.vw; if (this.sg) this.sg.kill(); this.vw = this.sg = null; if (!el) return; const a = !now && this.an(el, [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.95)'}], {duration:200, easing:'ease-in', fill:'forwards'}); if (a) a.onfinish = () => el.remove(); else el.remove(); }
+  /* uma marca de quem controla: o, s ou f */
+  mark(r){ if (!this.sg) return; this.lg += r; this.sg.loud = !this.old; this.tick(); }
+  tick(){
+    const g = this.sg, el = this.vw, tn = this.tn; if (!g) return; const u = this.idle ? 0 : Math.min(performance.now() - this.s0, tn.dur * .3), t = tn.dur * .15 + u, v = ssView(tn, this.lg); g.sync(tn, this.lg, tn.t0 + t); const s = im$('.cj-sk', el), x = ssFmtT(tn.dur - t); if (s.textContent !== x) s.textContent = x;
+    const sk = im$('.ss-kb-sk', el), left = ssSkipsLeft(v), last = v.done[v.done.length - 1]; if (!sk) return; im$('small', sk).textContent = left !== Infinity ? `${left} ${left === 1 ? 'restante' : 'restantes'}` : tn.lr ? 'vai para o fim da lista' : ''; im$('.ss-kb-un small', el).textContent = last ? `${tn.q[last.i].w} · ${SS_RN[last.r]}` : 'nada ainda';
+    const li = im$('.ss-lrl', el); if (li){ const h = this.dm(() => ssLrListHTML(tn, v, true, false)); if (li._h !== h){ li._h = h; li.innerHTML = h; } }
+  }
+  /* fala de alguém: g = quem adivinha (ao lado do rosto), senão quem dá a dica */
+  say(x, g){ const A = this.A, w = this.who(), p = this.P[g ? w.g[0] : w.d[0]], e = imEl('cj-sb' + (g ? ' cj-sbg' : ''), esc(x)); this.put(''); e.classList.add('im-it'); e.style.cssText = g ? `left:${p.X + p.z / 2 + 12}px;top:${p.Y + 8}px;max-width:${A.x + A.w - 6 - (p.X + p.z / 2 + 12)}px` : `left:${imCl(p.X, A.x + 80, A.x + A.w - 80)}px;top:${p.Y - p.z / 2 - 10}px;--sx:${p.X - imCl(p.X, A.x + 80, A.x + A.w - 80)}px`; this.ui.append(e); if (g){ const mx = parseFloat(e.style.maxWidth); e.style.maxWidth = 'none'; e.style.width = 'min-content'; for (let f = 14; f > 9 && e.offsetWidth > mx; f--){ e.style.fontSize = f + 'px'; e.style.padding = '7px 9px'; } e.style.width = ''; e.style.maxWidth = mx + 'px'; }
+    const b = g ? 'translate(0,-50%)' : 'translate(-50%,-100%)'; this.an(e, [{opacity:0, transform: b + ' scale(.6)'}, {opacity:1, transform: b}], {duration:380, easing:IM_SPRING}); this.snd('pop'); this.hop(g ? w.g[0] : w.d[0], -9, {duration:320}); }
+}
+/* quem fica em cena embaixo do celular da testa */
+const ssCjFace = s => { const A = s.A, w = s.who(), low = s.H < 520, z = low ? 74 : 104; s.ids().forEach(i => { if (!w.g.includes(i) && !w.d.includes(i)){ const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); } }); s.at(w.g[0], A.x + A.w / 2, A.y + 150 + z * .3, z, {n:false}); s.grid(w.d, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 50, false); s.look(A.x + A.w / 2, A.y); s.title(`Vez de ${gName(w.g[0])}`, G.cfg.gest === 'tilt' ? 'Incline o celular' : 'A mesa vê a carta'); };
+/* o dedo (ou o gesto) que marca: na testa segue o ajuste; no controle, o botão */
+async function ssCjMark(s, t, T0, r){
+  const el = s.vw, head = el && el.classList.contains('cj-sh'), c = G.cfg; if (!el) return; if (!head){ const b = im$({o:'.ss-kb-ok', s:'.ss-kb-sk', f:'.ss-kb-fo'}[r], el); await s.til(T0, t); s.go(b); await s.til(T0 + 750, t); s.tap(b); await s.til(T0 + 880, t); s.mark(r); return; }
+  const f = im$('.cj-si', el), hold = r === 'f'; await s.til(T0, t);
+  if (c.gest === 'tilt' && !hold){ s.away(); s.an(f, [{transform:'none'}, {transform:`perspective(700px) rotateX(${r === 'o' ? -42 : 42}deg)`, offset:.45}, {transform:'none'}], {duration:900, delay:300, easing:'ease-in-out'}); await s.til(T0 + 760, t); s.mark(r); return; }
+  const z = hold || c.gest !== 'halves' ? im$('.ss-st', el) : im$(r === 'o' ? '.cj-zr' : '.cj-zl', el) || im$('.ss-st', el), two = !hold && c.gest === 'taps' && (r === 'o') !== (c.tap1 === 'ok'); s.go(z); await s.til(T0 + 750, t); s.tap(z); if (two){ await s.til(T0 + 1080, t); s.tap(z); } await s.til(T0 + (hold ? 1500 : two ? 1220 : 880), t); s.mark(r);
+}
+const SS_CJ = {
+  bag(s, t){ s.base(); s.nl(); return cjBag(s, t, SS_CJB[0], 'Senhas de todos', 'Ninguém vê o que você escreveu'); },
+  async team(s, t){
+    const c = G.cfg, L = s.ids(), A = s.A, w = s.who(), n = w.teams.length; s.base(); s.nl(); s.shades(0); s.put(''); s.cls(null, 'tk', 0);
+    if (n){ s.title(c.tmake === 's' ? 'Sorteio das equipes' : 'Montar as equipes', `${n} equipes`); s.foot(imSay('Os pontos são da equipe')); s.grid(L, A, 74, true); await s.til(1100, t); s.snd('shuf'); const h = Math.min(132, (A.h - 10 * (n - 1)) / n), y0 = A.y + (A.h - h * n - 10 * (n - 1)) / 2;
+      s.put(w.teams.map((_, i) => `<div class="cj-tb" style="left:${A.x}px;top:${y0 + i * (h + 10)}px;width:${A.w}px;height:${h}px;--tc:${SS_TN[i][1]}"><span class="cj-tn">Equipe ${SS_TN[i][0]}</span></div>`).join('')); w.teams.forEach((q, i) => s.grid(q.m, {x: A.x + 10, y: y0 + i * (h + 10) + 26, w: A.w - 20, h: h - 30}, 66, true, {st:120, d:640})); for (let i = 0; i < n; i++){ await s.til(1800 + i * 260, t); s.snd('step', i); s.but().filter(x => w.teams[i].m.includes(x)).forEach(x => s.puff(x, 1.12, {duration:360})); } return; }
+    if (c.fmt === 'rr'){ s.title('Todos com todos', 'Uma dupla por vez'); s.foot(imSay('A dupla muda a cada vez')); for (let k = 0; k < 3; k++){ await s.til(k * 1400, t); const a = L[0], b = L[1 + k]; s.seats(L.filter(x => x !== a && x !== b), {d:560}); const f = s.fr; [a, b].forEach((x, i) => s.at(x, f.x + f.w * (i ? .73 : .27), f.y + f.h * .44, Math.min(104, f.h * .5), {d:560, zi:8})); s.shades(.45, a, b); if (k) s.snd('sw'); } return; }
+    s.title('Cada um por si', 'Todos adivinham'); s.foot(imSay('A vez passa de um em um')); s.grid(L, A, 84, true); for (let k = 0; k < Math.min(4, L.length); k++){ await s.til(700 + k * 650, t); s.shades(.45, L[k]); s.puff(L[k], 1.16, {duration:460}); s.snd('step', k); } await s.til(3500, t); s.shades(0);
+  },
+  async roles(s, t){
+    const A = s.A, w = s.who(); s.base(); s.nl(); s.shades(0); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); s.title(`Vez de ${gName(w.g[0])}`, 'Quem faz o quê'); s.foot(imSay('A dica nunca diz a senha'));
+    const tn = s.turn(), [f] = s.put(`<div class="cj-sr${s.H < 520 ? ' cj-lo' : ''}" style="left:${A.x}px;width:${A.w}px;top:${A.y}px;height:${A.h}px">${s.dm(() => ssCnHTML(tn))}</div>`); await s.til(300, t); if (!s.still) s.dm(() => { G.tn = tn; ssCnRun(f); });
+  },
+  async play(s, t){
+    const el = (s.base(), s.put(''), s.shades(0), s.layer('')), h = el.classList.contains('cj-sh'), b = ssCjBag() ? SS_CJB : [SS_CJW[1][0], SS_CJW[1][2]]; if (h){ ssCjFace(s); s.foot(imSay('As dicas são em voz alta')); await s.til(700, t); s.say(SS_CJW[0][2]); await s.til(1700, t); s.say(SS_CJW[0][0] + '!', 1); }
+    const T0 = h ? 2200 : 900; await ssCjMark(s, t, T0, 'o'); if (h){ await s.til(T0 + 1900, t); s.say(b[1]); await s.til(T0 + 2900, t); s.say(b[0] + '!', 1); } const T1 = T0 + (h ? 3300 : 2600); await ssCjMark(s, t, T1, 'o'); await s.til(T1 + 1300, t); s.away(); if (h) s.put('');
+  },
+  async skip(s, t){
+    const el = (s.base(), s.put(''), s.shades(0), s.layer('oo')), h = el.classList.contains('cj-sh'); if (h){ ssCjFace(s); s.foot(imSay('Travou? Siga em frente')); await s.til(600, t); s.say(SS_CJW[2][2]); await s.til(1500, t); s.say('Hmm…', 1); }
+    const T0 = h ? 1900 : 700, T1 = T0 + (h ? 3300 : 2500); await ssCjMark(s, t, T0, 's'); if (h){ await s.til(T0 + 2000, t); s.say(SS_CJW[3][0] + '!'); s.foot(imSay('Disse a senha? Segure para anular')); } await ssCjMark(s, t, T1, 'f'); await s.til(T1 + 1900, t); s.away(); if (h) s.put('');
+  },
+  async rounds(s, t){
+    const A = s.A, h = Math.min(116, (A.h - 20) / 3), y0 = A.y + (A.h - h * 3 - 20) / 2; s.base(); s.nl(); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); s.title('Três rodadas', G.cfg.rSame ? 'Com as mesmas cartas' : 'Com cartas novas'); s.foot(imSay('A dica fica cada vez mais difícil')); s.put('');
+    for (let i = 0; i < 3; i++){ await s.til(500 + i * 900, t); const [a, ic, b] = SS_RULE[i], e = imEl('cj-ru im-it', `<span class="cj-ri">${ssIc(ic, 2.2)}</span><span class="cj-rx"><b class="cj-ra">${a}</b><span class="cj-rb">${b}</span></span>`); e.style.cssText = `left:${A.x}px;width:${A.w}px;top:${y0 + i * (h + 10)}px;height:${h}px`; s.ui.append(e);
+      s.an(e, [{opacity:0, transform:'translateY(70px) rotate(7deg)', easing:IM_EO}, {opacity:1, transform:'translateY(-4px) rotate(-.6deg)', offset:.7}, {opacity:1, transform:'none'}], {duration:560}); s.snd('flip'); }
+  },
+  async enc(s, t){
+    const A = s.A, w = s.who(), n = w.teams.length, h = 104, y1 = A.y + A.h - h, L = s.ids(), a = w.teams[0], b = w.teams[n - 1]; s.base(); s.nl(); s.shades(0); s.title('Encomenda', `Da equipe ${SS_TN[n - 1][0]}`); s.foot(imSay('Vale mais pontos')); L.forEach(i => { if (!a.m.includes(i) && !b.m.includes(i)){ const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); } });
+    const box = (k, y, x) => `<div class="cj-tb" style="left:${A.x}px;top:${y}px;width:${A.w}px;height:${h}px;--tc:${SS_TN[k][1]}"><span class="cj-tn">${x}</span></div>`, cy = A.y + h + 10, ch = A.h - h * 2 - 20; const [, , c] = s.put(box(0, A.y, '1º lugar') + box(n - 1, y1, 'Último lugar') + `<div class="cj-ec2 ss-stage" style="left:${A.x}px;width:${A.w}px;top:${cy}px;height:${ch}px"><div class="ss-pile"></div></div>`);
+    s.grid(a.m, {x: A.x + 10, y: A.y + 26, w: A.w - 20, h: h - 30}, 54, true); s.grid(b.m, {x: A.x + 10, y: y1 + 26, w: A.w - 20, h: h - 30}, 54, true); if (!c) return; c.innerHTML = ''; const g = new SsStage(c, 'ctl', {}); g.tn = {q:[{w:'Paralelepípedo', s:'enc', by:'t' + (n - 1)}]}; const k = s.dm(() => g.mk(g.tn.q[0], false)); k.classList.add('cj-pc'); c.querySelector('.ss-pile').append(k); g.cards = [k]; g.place(k, 0); g.loud = !s.old; const ce = im$('.ss-pile', c);
+    s.an(ce, [{transform:`translateY(${ch * .8}px) scale(.35)`, opacity:0}, {transform:`translateY(${ch * .55}px) scale(.45)`, opacity:1, offset:.3}, {transform:'none', opacity:1}], {duration:900, delay:900, easing:'cubic-bezier(.4,0,.2,1)', fill:'backwards'}); await s.til(900, t); s.snd('sw'); await s.til(2300, t); g.turnUp(k, 0); await s.til(3700, t); a.m.forEach((i, j) => s.hop(i, -12, {duration:380, delay:j * 90}));
+  },
+  async score(s, t){
+    const A = s.A, w = s.who(), L = s.ids().slice(0, 3), r = 'cj' + s.key; s.base(); s.nl(); s.shades(0); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); s.title('Placar', 'Fim da rodada'); s.foot(imSay('Vence quem somar mais'));
+    const K = w.teams.length ? w.teams.map((_, i) => 't' + i) : L, H = (p, q) => K.map((k, i) => ({k, g:[L[0]], d:[], round:q, cards: Array.from({length: p[i]}, () => ({r:'o', s:'app'}))})); s.fk = {...s.fk, pl: L, round: r, hist: [...H([5, 6, 3, 4], ''), ...H([4, 1, 5, 2], r)]};
+    const [f] = s.put(`<div class="cj-sr cj-sq" style="left:${A.x}px;width:${A.w}px;top:${A.y}px;height:${A.h}px">${s.dm(() => ssBoardHTML(false))}</div>`); if (!s.still) s.dm(() => ssBdRun(f)); await s.til(3900, t);
+  }
+};
+/* a passagem do Super Senha: as cartas do baralho caem uma a uma até cobrir a tela; depois cada uma vira de lado, do meio para fora, e a partida aparece */
+let ssCjK = null;
+function ssCjCard(w, h){
+  if (ssCjK && ssCjK._k === w + 'x' + h) return ssCjK; const c = ssCjK = document.createElement('canvas'); c._k = w + 'x' + h; c.width = w; c.height = h; const x = c.getContext('2d'), rr = (a, r) => { x.beginPath(); x.moveTo(a + r, a); x.arcTo(w - a, a, w - a, h - a, r); x.arcTo(w - a, h - a, a, h - a, r); x.arcTo(a, h - a, a, a, r); x.arcTo(a, a, w - a, a, r); x.closePath(); }, g = x.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#ffc35c'); g.addColorStop(.55, '#ffad2a'); g.addColorStop(1, '#d97a06'); rr(0, h * .1); x.fillStyle = g; x.fill(); x.lineWidth = Math.max(1, h * .012); x.strokeStyle = 'rgba(90,45,0,.4)'; x.stroke(); x.save(); rr(h * .06, h * .06); x.clip(); x.strokeStyle = 'rgba(255,255,255,.13)'; x.lineWidth = h * .035; for (let i = -h; i < w; i += h * .1){ x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.stroke(); } x.restore(); rr(h * .06, h * .06); x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = Math.max(1, h * .014); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.94)'; x.beginPath(); x.arc(w / 2, h / 2, h * .17, 0, 7); x.fill(); x.fillStyle = '#c06a00'; x.font = `800 ${h * .24}px 'Bricolage Grotesque',sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', w / 2, h * .515); return c;
+}
+function ssCjOut(x, W, H, t){
+  const cw = Math.max(116, Math.sqrt(W * H / 17 * 1.6)), C = Math.ceil(W / cw), R = Math.ceil(H / (cw / 1.6)), w = W / C, h = H / R, w2 = Math.ceil(w * 1.2), h2 = Math.ceil(h * 1.24), N = C * R, D = Math.hypot(W, H) / 2, k = Math.min(2, x.getTransform().a), im = ssCjCard(Math.round(w2 * k), Math.round(h2 * k)), rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  const L = Array.from({length:N}, (_, i) => i).sort((a, b) => rnd(a) - rnd(b)); if (t > CJ_C - 40 && t < CJ_O){ x.fillStyle = '#d98a14'; x.fillRect(0, 0, W, H); }
+  L.forEach((i, o) => {
+    const X = (i % C + .5) * w, Y = (Math.floor(i / C) + .5) * h, a = (rnd(i + 50) - .5) * .14, p = imCl((t - o / N * 250) / 270, 0, 1), d = Math.hypot(X - W / 2, Y - H / 2) / D, q = imCl((t - CJ_O - d * 300) / 320, 0, 1); if (p <= 0 || q >= 1) return; const e = 1 - Math.pow(1 - p, 3), f = q * q * (1.4 - .4 * q), z = 1 + (1 - e) * .5 + Math.sin(q * Math.PI / 2) * .12;
+    x.save(); x.translate(W / 2 + (X - W / 2) * (.4 + .6 * e), Y + (1 - e) * (H * .55 + h) - q * h * .25); x.rotate(a + (1 - e) * (rnd(i + 9) - .5) * 2.4 + q * .22 * (X < W / 2 ? -1 : 1)); x.scale(z * Math.max(0, Math.cos(f * Math.PI / 2)), z); x.drawImage(im, -w2 / 2, -h2 / 2, w2, h2); if (q > 0){ x.globalAlpha = .4 * q; x.fillStyle = '#5a2c00'; x.fillRect(-w2 / 2 + 2, -h2 / 2 + 2, w2 - 4, h2 - 4); } x.restore();
+  });
+}
+const CJ_M = {
+  senha: {out: {start: () => ssSnd('shuf'), shut: () => { ssSnd('sw'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: ssCjOut},
+    stage: SsCj, act: 'ssStart', cast(){ const nm = ssNames().filter(x => x.on), [p, c] = cjCast([...(G.cfg.room === 'on' ? gPlayers().map(r => r.id) : []), ...nm.map(x => x.id)], G.cfg.fmt === 'teams' && G.cfg.tsize > 2 ? 6 : 4); nm.forEach(x => { if (p.includes(x.id)) c[x.id] = {id: x.id, name: x.name, icon: x.icon, accent: x.accent}; }); return [p, c]; },
+    start: () => { const n = (G.cfg.room === 'on' ? gPlayers().length : 0) + ssNames().filter(x => x.on).length; return `<button class="nbtn pri press" data-cj="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? `Falta${2 - n > 1 ? 'm' : ''} ${ssPl2(2 - n, 'pessoa', 'pessoas')}` : ssCjBag() ? 'Abrir o saco' : 'Começar'}</button>`; },
+    steps(){
+      const c = G.cfg, S1 = (k, t, d) => ({t, d, run: SS_CJ[k]}), lr = c.mode === 'lr', head = ssHead(), opp = ssCjOpp(), tm = tmTx(lr ? c.lrTime : c.time), np = (G.cj && G.cj.p || []).length, tz = (!(np % c.tsize) && np >= 2 * c.tsize && {2:'duplas', 3:'trios', 4:'equipes de 4'}[c.tsize]) || 'equipes', um = c.fmt === 'teams' ? 'a equipe dá' : c.fmt === 'rr' ? 'o par dá' : {all:'a mesa dá', nx:'o vizinho dá', rd:'uma pessoa sorteada dá'}[c.sgive];
+      const how = {halves:'Toque do lado direito.', taps: c.tap1 === 'ok' ? 'Dê um toque.' : 'Dê dois toques.', tilt:'Incline o celular para baixo.'}[c.gest], pul = {halves:'Toque à esquerda para pular', taps: c.tap1 === 'ok' ? 'Dois toques pulam' : 'Um toque pula', tilt:'Incline para cima'}[c.gest], sk = {free:'sem limite', lim: ssPl2(c.skips, 'pulo por vez', 'pulos por vez'), cost:`cada pulo custa ${ptTx(c.skipPts)}`}[c.skipMode], vz = c.turns === 1 ? 'uma vez' : `${c.turns} vezes`;
+      return [ssCjBag() && c.bagN && S1('bag', 'Escreva senhas', `Cada um põe ${ssPl2(c.bagN, 'senha', 'senhas')} no saco.${c.judge === 'no' ? '' : c.judge === 'vote' ? ' Achou injusta? A mesa vota no fim da vez.' : ' Achou injusta? O anfitrião decide.'}`),
+        S1('team', {teams:`Joguem em ${tz}`, rr:'Todos com todos', solo:'Cada um por si'}[c.fmt], {teams: c.tmake === 's' ? 'O app sorteia, e os pontos são da equipe.' : 'O anfitrião monta as equipes, e os pontos são delas.', rr:`Cada um faz dupla com todos. ${c.rrpts === 'b' ? 'Os dois pontuam.' : 'Só quem adivinha pontua.'}`, solo: c.sgive !== 'all' && c.giverPts ? 'O acerto vale para quem adivinha e para quem deu a dica.' : 'Cada um adivinha na sua vez e soma os próprios pontos.'}[c.fmt]),
+        S1('roles', lr ? 'Uma lista contra o tempo' : head ? 'Celular na testa' : 'De costas para a TV', `Um adivinha e ${um} dicas, sem dizer a senha.`),
+        S1('play', 'Acertou? Vem a próxima', `São ${tm} por vez. ${opp ? 'Um adversário marca pelo próprio celular.' : head ? how : 'Quem dá a dica toca em Acertou.'}`),
+        S1('skip', 'Travou? Pule', `${head && !opp ? pul : 'Toque em Pular'}: ${sk}. Dica que diz a senha é anulada${c.foulPts ? ` e tira ${ptTx(c.foulPts)}` : ''}.`),
+        !lr && c.rounds && S1('rounds', 'Três rodadas, três jeitos', c.rSame ? 'As mesmas cartas voltam. Guarde as dicas na memória!' : 'Cada rodada tem senhas novas e um jeito de dar a dica.'),
+        !lr && c.enc && !c.rounds && c.fmt === 'teams' && S1('enc', 'Encomenda no caminho', `${c.encWho === 'last' ? 'A equipe em último' : 'Cada equipe, uma vez,'} manda ${ssPl2(c.encN, 'senha', 'senhas')} para a líder. Vale ${ptTx(c.encPts)}.`),
+        S1('score', 'Vence quem somar mais', `${lr && c.lrBonus ? `Lista completa dá mais ${ptTx(c.lrBonus)}. ` : ''}${{turns:`Cada um adivinha ${vz}.`, goal:`Chegar a ${ptTx(c.goal)} puxa a última rodada.`, both:`São ${vz} para cada um, ou até ${ptTx(c.goal)}.`}[c.endm]}`)].filter(Boolean);
+    }},
+  /* a câmera fecha o diafragma, bate a foto e abre já na primeira pergunta (ou no saco preto) */
+  cara: {out: {start: () => imSnd('foco'), shut: () => { imSnd('abre'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} },
+      draw: (x, W, H, t) => { const p = imCl((t - CJ_O) / (CJ_E - CJ_O), 0, 1), k = t < CJ_O ? Math.pow(Math.min(1, t / CJ_C), 1.55) : p < .5 ? 1 - 2 * p * p : 2 * (1 - p) * (1 - p), f = t < CJ_C ? 0 : Math.max(0, 1 - (t - CJ_C) / 460); cjIris(x, W, H, k, ['#2f6b55', '#0a1f1a', 'rgba(190,255,225,.5)']); if (f > 0){ x.fillStyle = `rgba(255,255,255,${(.92 * f * f).toFixed(3)})`; x.fillRect(0, 0, W, H); } }},
+    stage: CaCj, cast: () => { const P = caPl(), nd = P.find(caNd); return cjCast(nd && P.indexOf(nd) > 5 ? [...P.slice(0, 2), nd, ...P.slice(2)] : P, 4); }, start: () => { const n = caPl().length; return `<button class="nbtn pri press" data-cj="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : G.cfg.src.includes('bag') ? 'Abrir o saco' : 'Começar'}</button>`; },
+    steps(){
+      const c = G.cfg, hand = caHand(), nd = c.room === 'off' || !!G.cj && G.cj.p.some(caNd), S1 = (k, t, d) => ({t, d, run: CA_CJ[k]}), sc = caSc(), vt = c.vtime && !nd;
+      const ps = !hand && nd && S1('pass', 'Um celular para vários', c.room === 'off' ? 'O celular passa de mão em mão. Só quem está na vez olha a tela.' : 'Quem está sem celular vota no do anfitrião, um de cada vez.');
+      return [c.src.includes('bag') && c.bagN && S1('bag', 'Escreva perguntas', `Cada um põe ${imPl2(c.bagN, 'pergunta', 'perguntas')} no saco. Comece com “Quem…”.`),
+        S1('ask', 'Sai uma pergunta', 'Leia e pense: quem da mesa é a cara disso?'), !hand && c.swap && S1('swap', 'Não gostou? Peça outra', 'Toque em Pedir troca. Se a maioria pedir, a pergunta muda.'), ps,
+        hand ? S1('hand', 'No “já”, aponte!', 'Todos apontam juntos. O anfitrião marca quem teve mais dedos.') : S1('vote', 'Vote em segredo', `Toque na pessoa e depois em Confirmar. ${vt ? `Você tem ${tmTx(c.vtime)}.` : 'Sem limite de tempo.'}`),
+        S1('photo', 'O mais votado sai na foto', {maj:'Ganha 1 pt quem votou com a maioria.', cards:'Ganha 1 pt quem saiu na foto.', flee:'Ganha 1 pt quem escapou da foto.'}[sc]),
+        c.rounds > 1 && caPimOn() && S1('pim', 'Apimente a próxima', `${c.pimw === 'pts' ? `Cada ${imPl2(c.pimx, 'ponto', 'pontos')} ${c.pimx > 1 ? 'dão' : 'dá'} uma pimenta.` : 'Toque na pimenta para pedir uma pergunta quente.'}${{x2:' Pontuou nela? Ganha 2 pts.', bet:' Ela rende 2 pts ou tira 1.'}[c.pimr] || ''}`),
+        S1('score', 'Vence quem somar mais', `${c.rounds === 1 ? 'É uma pergunta só' : `São ${c.rounds} perguntas`}.${c.board && c.board < c.rounds ? ` O placar aparece ${c.board === 1 ? 'depois de cada uma' : `a cada ${c.board}`}.` : ' O placar só aparece no fim.'}`)].filter(Boolean);
+    }},
+  impostor: {out: {start: () => imSnd('mascara'), shut: () => { imSnd('acende'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: imCjOut},
+    stage: ImCj, cast: () => cjCast(gPlayers().map(r => r.id), 5), start: () => { const n = gPlayers().length; return `<button class="nbtn pri press" data-cj="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : G.cfg.src.includes('bag') ? 'Abrir o saco' : 'Começar'}</button>`; },
+    steps(){
+      const c = G.cfg, n = Math.max(3, gPlayers().length), k = imK(n), mr = imMaxR(n), S1 = (k, t, d) => ({t, d, run: IM_CJ[k]}), tm = c.ctime ? ` Você tem ${tmTx(c.ctime)}.` : '', um = k > 1 ? 'os impostores' : 'o impostor';
+      return [c.src.includes('bag') && c.bagN && S1('bag', 'Escreva palavras', `Cada um põe ${imPl2(c.bagN, 'palavra', 'palavras')} no saco. A sua nunca cai com você de impostor.`),
+        S1('card', 'Sua carta secreta', `Todos recebem a mesma palavra, menos ${um}.${c.swap ? ' Difícil? Peça troca.' : ''}`),
+        c.cl === 'write' ? S1('write', 'Escreva uma dica', `Clara para quem sabe a palavra, vaga para ${um}.${tm}`) : S1('clue', c.cl === 'note' ? 'Fale e escreva uma dica' : 'Dê uma dica em voz alta', `Clara para quem sabe a palavra, vaga para ${um}.${tm}`),
+        c.dec === 'table' && mr > 1 && S1('decide', 'Mais dicas ou votar?', `A maioria decide depois de cada volta. São no máximo ${mr} voltas.`),
+        S1('vote', 'Vote em quem finge', `${c.dec === 'table' || mr < 2 ? '' : `Depois de ${mr} voltas de dicas. `}Conversem, toque na pessoa e confirme. ${c.vtime ? `Você tem ${tmTx(c.vtime)}.` : 'Sem limite de tempo.'}`),
+        S1('drop', 'A máscara cai', c.last === 'no' ? 'Se a mesa acertar, o impostor perde. Se errar, ele escapa.' : `O impostor pego ainda tem uma chance: ${c.last === 'voice' ? 'dizer' : 'digitar'} a palavra.`),
+        S1('score', 'Vence quem somar mais', `Escapar vale 3 pts e achar o impostor, 2. ${c.rounds === 1 ? 'É uma rodada só' : `São ${c.rounds} rodadas`}.`)].filter(Boolean);
+    }}
+};
 
 
 /* ================= laboratório (escondido): sala simulada com jogadores de mentira ================= */
@@ -16526,9 +17222,9 @@ const LAB_SC = {
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim da partida']],
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
-  senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
-  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imturn', 'Tempo da dica'], ['imnote', 'Dica falada e escrita'], ['imwrite', 'Todos escrevem'], ['imread', 'As dicas juntas'], ['imhist', 'Dicas de três voltas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']],
-  cara: [['caask', 'Pergunta e votação'], ['capass', 'Passe o celular'], ['cahand', 'Apontando'], ['catime', 'Fim do tempo'], ['caone', 'Sai na foto'], ['catie', 'Empate'], ['cablind', 'Votos sem rosto'], ['canone', 'Sem maioria'], ['cascore', 'Placar'], ['caend', 'Fim da partida']]
+  senha: [['sshow', 'Como joga'], ['ssgo', 'Da explicação à partida'], ['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
+  impostor: [['imhow', 'Como joga'], ['imgo', 'Da explicação à partida'], ['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imturn', 'Tempo da dica'], ['imnote', 'Dica falada e escrita'], ['imwrite', 'Todos escrevem'], ['imread', 'As dicas juntas'], ['imhist', 'Dicas de três voltas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']],
+  cara: [['cahow', 'Como joga'], ['cago', 'Da explicação à partida'], ['caask', 'Pergunta e votação'], ['capass', 'Passe o celular'], ['cahand', 'Apontando'], ['capim', 'Pimenta de alguém'], ['capimeu', 'Pimenta sua'], ['capimpt', 'Pimenta por pontos'], ['cax2', 'Pimenta em dobro'], ['cabet', 'Aposta perdida'], ['catime', 'Fim do tempo'], ['caone', 'Sai na foto'], ['catie', 'Empate'], ['cablind', 'Votos sem rosto'], ['canone', 'Sem maioria'], ['cascore', 'Placar'], ['caend', 'Fim da partida']]
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',

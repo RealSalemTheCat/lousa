@@ -1,6 +1,6 @@
 // Quem entra na sala ou se perde na lousa chega ao jogo: a janela da Sala sai da frente quando o anfitrião puxa um jogo, quem entra com
 // partida rolando vai direto para ela, e o cartão "voltar ao jogo" (vj-) cabe em todos os jogos.
-// node tests/entrada.js [rede|cartao]   (FOTOS=1 grava quadros)
+// node tests/entrada.js [rede|novos|cartao]   (novos: com o Como joga aberto e com a pimenta)   (FOTOS=1 grava quadros)
 // Falha com JANELA, DIRETO, CARTAO, VOLTA, PRONTO, MOSTRA, QUEDA, CORTA, COBRE, TOQUE e ERRO
 const { launch, phone, wait } = require('./lib'), { pair } = require('./netlib');
 const bad = [], no = (k, t) => { bad.push(k); console.log(k, t); }, F = process.env.FOTOS, so = process.argv[2];
@@ -45,6 +45,33 @@ async function rede(b){
   [...H.errs, ...Gp.errs].forEach(e => no('ERRO', e));
 }
 
+// com a explicação (Como joga) aberta na preparação e com a pimenta no meio da partida
+async function novos(b){
+  const { H, Gp } = await pair(b, { bots: 3 }), limpo = `!document.querySelector('.cj-ou,.cj-gh') && !document.body.classList.contains('cjon')`;
+  const enter = async () => { await Gp.ev(`(closeSheet(), NET.role = null, G = null, renderMode(), window.__w = [], clearInterval(window.__wi), window.__wi = setInterval(() => window.__w.push(win || ''), 30), guestIn('9999', ${HOSTG}, 'Anfitrião'), 1)`); };
+  const direto = async q => { await enter(); await wait(3000); if (await Gp.ev(`window.__w.includes('room')`)) no('DIRETO', q + ': a janela da Sala apareceu'); };
+  await H.ev(`(botThink = () => {}, startMode('cara'), 1)`); await wait(500); await H.ev(`act({t:'cj', i:0})`); await wait(500);
+  await direto('Como joga'); if (!await until(Gp, `modeOpen() && CJ.el && CJ.el.isConnected && !win`)) no('DIRETO', 'quem chega não vê a explicação'); if (F) await Gp.screenshot({ path: 'tests/out/ent-cj1.png' });
+  // foi parar na lousa: a explicação sai da frente, o cartão aparece inteiro e o toque traz os dois de volta
+  await Gp.ev(`(modeMin = true, renderMode(), 1)`); await wait(900); if (!await Gp.ev(`!pill.hidden && !CJ.el`)) no('CARTAO', 'com o Como joga aberto'); if (F) await Gp.screenshot({ path: 'tests/out/ent-cj2.png' });
+  await Gp.click('.vj'); if (!await until(Gp, `modeOpen() && pill.hidden && CJ.el`)) no('VOLTA', 'não voltou para a explicação');
+  // com a Sala aberta, a partida começa: a janela sai, a passagem termina e não sobra nada
+  await Gp.ev(`openSheet('room','sala')`); await wait(500); if (F) await Gp.screenshot({ path: 'tests/out/ent-cj3.png' }); await H.ev(`act({t:'start'})`);
+  if (F) for (let i = 0; i < 6; i++){ await wait(200); await Gp.screenshot({ path: `tests/out/ent-cj4-${i}.png` }); }
+  if (!await until(Gp, `!win && modeOpen() && !CJ.el && ${limpo}`)) no('JANELA', 'ficou algo na frente depois do Como joga');
+  // na lousa quando a partida começa: vai para o jogo, sem sobras
+  await H.ev(`endMode()`); await wait(400); await H.ev(`startMode('impostor')`); await wait(500); await H.ev(`act({t:'cj', i:0})`); await wait(500); await Gp.ev(`(modeMin = true, renderMode(), 1)`); await wait(500);
+  await H.ev(`act({t:'start'})`); await wait(2200); if (!await Gp.ev(`!CJ.el && ${limpo} && (modeOpen() || !pill.hidden)`)) no('JANELA', 'na lousa, a passagem do Como joga deixou sobra');
+  // pimenta: entra direto, sai e volta com as cartas na mesa
+  await H.ev(`endMode()`); await wait(400); await H.ev(`(startMode('cara'), 1)`); await wait(500); await H.ev(`act({t:'start'})`); await until(H, `G.phase === 'vote' && G.q`, 9000); await wait(1500);
+  await H.ev(`(caPimAsk(G.pl[1], 0), 1)`); await until(H, `!!G.pm`); await direto('pimenta'); if (!await Gp.ev(`modeOpen() && !win`)) no('DIRETO', 'com a pimenta pedida, não foi para o jogo');
+  await H.ev(`(caPimGo(), 1)`); if (!await until(H, `G.phase === 'pim'`)) no('DIRETO', 'as cartas da pimenta não vieram'); await H.ev(`(G.til = Date.now() + 6e4, gPush(), 1)`);
+  await direto('cartas da pimenta'); if (!await Gp.ev(`modeOpen() && !win && G.phase === 'pim'`)) no('DIRETO', 'com as cartas da pimenta na mesa');
+  await Gp.ev(`(modeMin = true, renderMode(), 1)`); await wait(800); if (!await Gp.ev(`!pill.hidden`)) no('CARTAO', 'com a pimenta'); if (F) await Gp.screenshot({ path: 'tests/out/ent-pim1.png' });
+  await Gp.click('.vj'); await wait(900); if (!await Gp.ev(`modeOpen() && pill.hidden && !!IMS`)) no('VOLTA', 'com a pimenta'); if (F) await Gp.screenshot({ path: 'tests/out/ent-pim2.png' });
+  [...H.errs, ...Gp.errs].forEach(e => no('ERRO', e));
+}
+
 async function cartao(b, cel, scheme){
   const [w, h] = cel.split('x').map(Number), H = await phone(b, { scheme, ctx: { viewport: { width: w, height: h } } });
   await H.ev('simStart(4)'); await wait(2200);
@@ -70,8 +97,9 @@ async function cartao(b, cel, scheme){
 }
 (async () => {
   const b = await launch(), L = [];
-  if (so !== 'cartao') L.push(rede(b));
-  if (so !== 'rede') L.push(cartao(b, '412x839', 'dark'), cartao(b, '320x568', 'light'), cartao(b, '360x740', 'light'));
+  if (!so || so === 'rede') L.push(rede(b));
+  if (!so || so === 'novos') L.push(novos(b));
+  if (!so || so === 'cartao') L.push(cartao(b, '412x839', 'dark'), cartao(b, '320x568', 'light'), cartao(b, '360x740', 'light'));
   await Promise.all(L.map(p => p.catch(e => no('ERRO', e.stack))));
   console.log(bad.length ? 'FALHOU ' + [...new Set(bad)].join(' ') : 'entrada ok'); await b.close(); process.exit(bad.length ? 1 : 0);
 })();

@@ -243,9 +243,9 @@ const ROTEIRO = {
     await ev(`(startMode('cara'), caBank(), 1)`); for (let i = 0; i < 100 && !await ev('!!CAB'); i++) await new Promise(r => setTimeout(r, 50));
     await step(1500); await long('cara-regras'); await desc(S, 'cara'); await espera(S, 'cara-espera');
     const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
-    for (const [k, a, b] of [['caask', 2000, 3500], ['capass', 5000], ['cahand', 8500], ['caone', 9500], ['catie', 9500], ['canone', 7500], ['cascore', 4000]]){ await lab(k, a); await take(`cara-${k}`); if (b){ await step(b); await take(`cara-${k}-2`); } }
+    for (const [k, a, b] of [['caask', 2000, 3500], ['capimeu', 7000], ['capass', 5000], ['cahand', 8500], ['caone', 9500], ['catie', 9500], ['canone', 7500], ['cascore', 4000]]){ await lab(k, a); await take(`cara-${k}`); if (b){ await step(b); await take(`cara-${k}-2`); } }
     await toca('ctl'); await step(700); await take('cara-controles', { only: 'cel' });
-    const v = S.H.viewportSize(); await S.H.setViewportSize({ width: v.height, height: v.width }); for (const k of ['caask', 'caone', 'cascore']){ await lab(k, 9500); await take(`cara-${k}-deitado`, { only: 'cel' }); } await S.H.setViewportSize(v); await step(900);
+    const v = S.H.viewportSize(); await S.H.setViewportSize({ width: v.height, height: v.width }); for (const k of ['caask', 'capimeu', 'caone', 'cascore']){ await lab(k, 9500); await take(`cara-${k}-deitado`, { only: 'cel' }); } await S.H.setViewportSize(v); await step(900);
     await lab('caend', 10000); await long('cara-fim'); await resumo(S, 'cara');
     await ev(`(startMode('cara'), Object.assign(G.cfg, {src:['app', 'bag'], bagN:2}), gPush(), act({t:'start'}), 1)`); await step(1500); await take('cara-saco'); await ev(`(G.pl.forEach((id, i) => gameAct(id, {t:'ssBagAdd', w: CA_BOTQ[i]})), gPush(), 1)`); await step(2500); await take('cara-saco-meio');
   },

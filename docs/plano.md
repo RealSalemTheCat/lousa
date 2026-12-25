@@ -487,9 +487,18 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 1. Votação secreta em quem da mesa é a cara da pergunta, foto do mais votado com título, placar de tempos em tempos e final em 3D. 336 perguntas, 12 temas e três níveis, mais o saco preto da turma, que fica guardado.
 2. Joga também com um celular só (lista de nomes) e apontando com o dedo, sem voto no celular.
 3. Só testado em simulação: falta a sala de verdade, o Chromecast e o som na TV.
-4. Ideias do dono (24/12/2026), para uma versão seguinte: mais perguntas, tema só para adultos, tema de polêmicas e um jeito de apimentar no meio da partida.
+4. **Publicado na v209:** três temas novos (Climão, Confissões e Família), nível para maiores de 18 e mais perguntas: 598 em 15 temas. O número em `CA_VER` acompanha a versão publicada.
+5. **Publicado na v209:** pimenta no meio da partida. Cada um tem uma (ajustável de 0 a 9), quem pede primeiro escolhe uma de três cartas e a próxima pergunta sai mais quente, com opção de uma carta 18+. Refeita a pedido do dono: fogo (no celular, também da borda de baixo), transformação em cartas e destaque em todos os celulares; as cartas são nove temas quentes (135 perguntas) que só saem com pimenta; opção de ganhar pimenta a cada tantos pontos, com aviso animado; recompensa de quem pede (pontos em dobro de fábrica, tudo ou nada ou só bagunça); o anfitrião e a maioria da mesa podem vetar. Em Gerenciar, as últimas perguntas que saíram podem ser banidas depois. Conserta também “Devolver” uma pergunta banida, que na v205 mexia na lista do Super Senha.
+6. **Próximo passo (pedido do dono, 25/12):** revisar a pimenta como uma cena só, do pedido aos pontos: o +1 vira +2 de verdade (morph, nada colado por cima), ativação mais empolgante e fechada, com todos os elementos da página, e o fogo repensado. Régua: cartas do Super Senha (v203), vitrine do Telão (v206) e passagem do Como joga (v208). Vídeo antes de publicar.
 
-## 20. Quem entra na sala ou se perde na lousa chega ao jogo (feito; falta o dono conferir no celular)
+## 20. Como joga: explicação animada antes da partida
+
+Ideia do dono (dez/2026): quem é novo patina na primeira rodada. Opcional, na preparação, para todos os aparelhos ao mesmo tempo.
+1. **Feito, com o ok do dono (sai na v208).** Base (`cj-`) e o É a Sua Cara, que segue as regras escolhidas, com a passagem do diafragma para a partida.
+2. **Feito, com o ok do dono (sai na v208, junto com o É a Sua Cara):** Impostor (com a dica escrita) e Super Senha (Carta na Testa e Rajada), cada um com a sua passagem. Falta conferir no celular e na TV de verdade. O passo da pimenta no É a Sua Cara entrou na v209.
+3. Depois da festa de 26/12: Adedonha, Segue o Fluxo, Junta 5 e Rabisco Sem Fio.
+
+## 21. Quem entra na sala ou se perde na lousa chega ao jogo (v210; falta o dono conferir no celular)
 
 Pedido do dono (dez/2026): ele puxava um jogo e as pessoas seguiam com a janela da Sala aberta, sem ver que já havia partida; e o aviso
 "voltar" na lousa era discreto demais para quem saiu sem querer ou voltou de uma queda.
