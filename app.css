@@ -1446,7 +1446,7 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 @keyframes meshine{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .srow .sn.col{display:flex;flex-direction:column;min-width:0;gap:1px}.srow .sn.col .sr{font-size:12px}
 .srow.me .snm::after,.srow.me .sn:not(.col)::after{content:"você";margin-left:8px;padding:2px 7px;border-radius:999px;font:800 10px var(--uif);letter-spacing:.08em;text-transform:uppercase;vertical-align:2px;background:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--tx)}
-@media (prefers-reduced-motion:reduce){.srow.me::after,.flx-row.me::after{animation:none}}
+@media (prefers-reduced-motion:reduce){body:not(.tvmv) .srow.me::after,body:not(.tvmv) .flx-row.me::after{animation:none}}
 .srow{position:relative;overflow:hidden;animation:tilein .45s cubic-bezier(.3,1.5,.5,1) var(--d,0ms) backwards}
 .srow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:color-mix(in srgb,var(--accent) 12%,transparent);transform-origin:0 50%;animation:barw .9s cubic-bezier(.3,1,.4,1) calc(var(--d,0ms) + 200ms) backwards}
 .srow > *{position:relative}
@@ -2028,7 +2028,7 @@ body.tvleve *,body.tvleve *::before,body.tvleve *::after{-webkit-backdrop-filter
   opacity:.75;animation:frzr 16s linear infinite}
 @keyframes frzr{to{--fa:360deg}}
 @keyframes frzb{50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.tfreeze::after,.tfreeze::before{animation:none}}
+@media (prefers-reduced-motion:reduce){body:not(.tvmv) .tfreeze::after,body:not(.tvmv) .tfreeze::before{animation:none}}
 
 .tpop{position:fixed;z-index:80;display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--glass-hi);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);box-shadow:var(--sh2);animation:morein .25s cubic-bezier(.3,1.45,.5,1);transform-origin:90% 0}
 .tpop button{height:38px;padding:0 12px;border-radius:10px;font-weight:700;font-size:13.5px;background:var(--panel2)}.tpop button.pri{background:var(--accent);color:var(--on-accent)}
@@ -2097,7 +2097,7 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .cd-ring{width:52vmin;height:52vmin;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 80%,#fff);box-shadow:0 0 40px color-mix(in srgb,var(--accent) 60%,transparent),inset 0 0 40px color-mix(in srgb,var(--accent) 35%,transparent);animation:cdring .9s cubic-bezier(.2,.8,.3,1) both}
 @keyframes cdring{0%{transform:scale(.55);opacity:0}25%{opacity:1}100%{transform:scale(1.35);opacity:0}}
 @keyframes cdtx{0%{opacity:0;transform:translateY(8px)}30%,80%{opacity:1;transform:none}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.cd span,.cd-ring,.cd small{animation:none}}
+@media (prefers-reduced-motion:reduce){body:not(.tvmv) .cd span,body:not(.tvmv) .cd-ring,body:not(.tvmv) .cd small{animation:none}}
 @keyframes cdpop{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.6);opacity:0}}
 .netov{position:fixed;left:50%;top:calc(50% + (var(--vvt,0px) - var(--vvb,0px)) / 2);transform:translate(-50%,-50%);width:min(440px,calc(100vw - 20px));max-height:min(90vh,820px,calc(100% - var(--vvt,0px) - var(--vvb,0px) - 16px));z-index:92;background:var(--panel);border:1px solid var(--line2);border-radius:24px;box-shadow:0 0 0 100vmax rgba(6,6,8,.55),0 30px 80px -10px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;padding:14px 16px 18px;gap:14px;overflow-y:auto;animation:floatin .38s cubic-bezier(.3,1.35,.5,1)}
 .nv-head{display:flex;align-items:center;width:100%;max-width:480px}
@@ -4599,7 +4599,7 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-lg{display:flex;justify-content:center;align-items:center;gap:.6em;height:100%}
 .im-lgf{position:relative;width:64px;height:64px;transform:rotate(var(--r))}
 .im-lgv{width:100%;height:100%;overflow:visible}
-@media (prefers-reduced-motion:reduce){.im .im-ld,.im .im-lf,.im .im-lx,.im .im-hv{animation:none}}
+@media (prefers-reduced-motion:reduce){body:not(.tvmv) .im .im-ld,body:not(.tvmv) .im .im-lf,body:not(.tvmv) .im .im-lx,body:not(.tvmv) .im .im-hv{animation:none}}
 .im-ptd.im-ptd{margin:0;padding:12px 0}
 
 /* ================= a final: placar final e pódio (final.js; tudo pf-) =================

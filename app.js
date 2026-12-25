@@ -592,7 +592,10 @@ $('#moreBtn').innerHTML = svg('<circle cx="5.5" cy="12" r="1.4" fill="currentCol
    Nada some de repente. Quem fecha uma janela muda o estado do app na hora e chama winBye(el, fim): o desenho sai animado, sem aceitar
    toque (o toque também não passa para o que está embaixo), e só no fim `fim` esconde ou tira o elemento. winStay(el) desiste da saída
    quando a janela abre de novo. Janela nova usa isto; quem confere é node tests/janelas.js */
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* movimento reduzido. No celular vale o que a pessoa escolheu no sistema. O Telão é a tela da mesa: anima sempre, mesmo com o Windows em
+   "melhor desempenho", a não ser que o anfitrião desligue "Animar sempre" no painel (cfg.mv). Nunca pergunte ao matchMedia direto */
+const redMo = () => matchMedia('(prefers-reduced-motion: reduce)').matches && !(TV.on && !TV.pv && !(TV.cfg && TV.cfg.mv === 0));
+const calm = redMo;
 const BYE_K = [{opacity:1, translate:'0 0'}, {opacity:0, translate:'0 14px'}];
 function winBye(el, end, k, o){
   if (!el || el._out) return;
@@ -2668,7 +2671,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 225')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 226')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3419,7 +3422,7 @@ const TPC = (() => {
   }
   /* amostra na janela do tempo: sai do botão tocado e volta para ele */
   function minuteDemo(n, b){
-    calm = matchMedia('(prefers-reduced-motion:reduce)').matches; const H = seen(), em = Math.min(104, innerWidth * .27, H * .17), light = document.documentElement.dataset.scheme === 'light';
+    calm = redMo(); const H = seen(), em = Math.min(104, innerWidth * .27, H * .17), light = document.documentElement.dataset.scheme === 'light';
     Hop.go(n, {at: () => { if (!b.isConnected) return null; const q = b.getBoundingClientRect(); return {x: q.left + q.width / 2, y: q.top + q.height / 2, h: 20}; }, els: [], fade: true, next: false, col: light ? ['#2b2b32', '#121216', '#fbf8f1'] : ['#fbf8f1', '#c9c3b6', '#1a191d'], em, x: innerWidth / 2, y: H * .36, H, W: innerWidth, cls: ' tp-ontop'});
   }
 
@@ -3447,7 +3450,7 @@ const TPC = (() => {
     const c = tpCfg(), lite = w.board ? lum(getComputedStyle(board).getPropertyValue('--bg').trim() || '#ffffff') > .3 : !TV.on && document.documentElement.dataset.scheme === 'light';
     const k = [w.k, w.game, c.set, JSON.stringify(c.fx), lite, w.hide, w.slot.dataset.tpd, TV.on && TV.leve, G ? G.gid : '', w.box ? w.box._n : '', w.id].join('|'), same = k === key && (w.k !== 'ss' || (num && num.e.isConnected)); where = w;
     if (!same){
-      drop(); where = w; key = k; calm = matchMedia('(prefers-reduced-motion:reduce)').matches; look = tpLook(c.set, w.k, w.game); fx = w.k === 'voto' ? Object.assign({}, c.fx, {edge:'', big:'', fim:0}) : w.k === 'ss' ? Object.assign({}, c.fx, {big:''}) : c.fx; lastS = -1;
+      drop(); where = w; key = k; calm = redMo(); look = tpLook(c.set, w.k, w.game); fx = w.k === 'voto' ? Object.assign({}, c.fx, {edge:'', big:'', fim:0}) : w.k === 'ss' ? Object.assign({}, c.fx, {big:''}) : c.fx; lastS = -1;
       const pl = c.fx.pl, small = !TV.on && (w.board || w.k === 'voto'), two = w.k === 'voto' && +w.slot.dataset.tpd < 60000;
       if (!w.hide){ num = look.num !== 'placas' ? new Num() : w.k !== 'tv' && (pl === 'fim' || (pl === 'misto' && small)) ? new Duo(two) : new Plates(two); num.e.classList.add({tv:'tp-tn', voto:'tp-vt', mode:'tp-hd', ss: TV.on ? 'tp-dk' : 'tp-ss'}[w.k] || 'tp-bd'); if (w.board && !lite) num.e.classList.add('tp-dk'); }
       // Modo Desempenho na TV: o contorno redesenha a tela inteira a cada quadro (é o que mais pesa), então a barra conta o tempo no lugar dele
@@ -4956,7 +4959,7 @@ function fluxoAfterReveal(list){
    põe uma camada por cima (.flx-fx) e conta a história: as respostas caem na água, as iguais se puxam e viram o fluxo,
    e o peixe pula do cardume em quem ficou de fora. Tudo é WAAPI + flxAt; flxEnd corta em qualquer ponto e deixa o final. */
 const FLX = {on:null, seen:new Set(), pend:false, snap:null};
-const flxCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flxCalm = () => redMo();
 const flxLive = () => FLX.on && !FLX.on.tv && !FLX.on.cj;   // a correnteza da conferência (a da explicação, cj, não depende da tela do jogo)
 const flxKey = () => `${G.gid || 0}|${G.round}`;
 const flxSig = () => JSON.stringify([G.phase, G.round, G.groups, G.fov]);
@@ -5656,7 +5659,7 @@ function cxDcHit(c, big){
 function cxDcSet(k, anim, big){
   const c = cxRoot().querySelector(`.cxdc[data-k="${k}"]`); if (!c) return;
   const show = () => { c.querySelector('.cxdf').innerHTML = cxDcFace(k); c.classList.remove('bk'); c.classList.add('on'); };
-  if (!anim || matchMedia('(prefers-reduced-motion: reduce)').matches){ c.getAnimations({subtree:true}).forEach(a => a.cancel()); show(); return; }
+  if (!anim || redMo()){ c.getAnimations({subtree:true}).forEach(a => a.cancel()); show(); return; }
   cxDcTurn(c, show, null, big);
 }
 function cxDealSync(box, ks, all){
@@ -5868,7 +5871,7 @@ function cxFitOne(card, kbo, R){
 let cxKbA = null;
 function cxKbMove(muda){
   const card = $('#cxCard'), one = $('#cxOne');
-  if (!card || !one || matchMedia('(prefers-reduced-motion: reduce)').matches){ muda(); return; }
+  if (!card || !one || redMo()){ muda(); return; }
   const h0 = card.offsetHeight, was = modeEl.classList.contains('kbo'), low = [$('#cxCk'), $('#cxMini')], y0 = low.map(el => el.offsetTop);
   const op0 = low.map(el => +getComputedStyle(el).opacity);
   const par = [...$('#cxFq').children], lado = card.classList.contains('row'), p0 = par.map(el => el.getBoundingClientRect());
@@ -7398,7 +7401,7 @@ function drawFx(st){
   drawFxStop();
   const tok = DFX.tok, style = (G.cfg.draw || 'flip'), box = st.closest('.mb') || st.closest('.tvst-let') || modeEl, lab = box.querySelector('.ltr-lab');
   const later = (fn, ms) => DFX.t.push(setTimeout(() => { if (tok === DFX.tok && st.isConnected) fn(); }, ms));
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ if (!tvTakes()) sfx('show'); return; }
+  if (redMo()){ if (!tvTakes()) sfx('show'); return; }
   const pl = drawPlan(style), T = pl.T;
   const snd = dSnd(), t0 = snd ? AC.currentTime + .06 : 0;
   const at = ms => t0 + ms / 1000;
@@ -8640,7 +8643,7 @@ const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#
 const tvLink = () => `${location.origin}${location.pathname}#telao${TVR.id ? `-${TVR.id}.${TVR.key}.${NET.code}` : ''}`;
 const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 /* ajustes do telão, feitos no celular do anfitrião e aplicados na TV na hora */
-const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby', priv:0, qr:1, strip:1, rx:1, cal:0, leve:0}, S.g.tvc || {});
+const tvCfg = () => Object.assign({snd:1, vol:80, fx:'tv', safe:2, size:100, free:'lobby', priv:0, qr:1, strip:1, rx:1, cal:0, leve:0, mv:1}, S.g.tvc || {});
 /* tudo o que a TV precisa para mostrar a tela certa agora (entrada, volta da conexão ou pedido de sincronização) */
 function tvFull(pe){
   pe.send({k:'tvcfg', c: tvCfg()}); pe.send({k:'gv', v: GV});
@@ -8659,7 +8662,7 @@ function tvInfo(){
   const age = pe ? Math.max(0, Math.round((Date.now() - (pe.seen || 0)) / 1000)) : 0;
   const lv = !ps.length ? 'off' : age > 25 ? 'bad' : age > 12 || st.up === false ? 'slow' : 'on';
   const txt = !ps.length ? 'Nenhum Telão conectado' : (ps.length > 1 ? ps.length + ' Telões conectados' : lv === 'on' ? 'Telão ao vivo' : lv === 'slow' ? 'Telão reconectando' : 'Telão sem sinal');
-  const det = ps.length ? [st.rm ? 'animações desligadas no aparelho' : '', st.w && st.h ? st.w + '×' + st.h : '', st.fps ? st.fps + ' quadros/s' : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
+  const det = ps.length ? [st.rm ? 'animações desligadas no aparelho da TV' : '', st.dl ? 'atraso de ' + st.dl + ' s' : '', st.w && st.h ? st.w + '×' + st.h : '', st.fps ? st.fps + ' quadros/s' : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
   return {lv, txt, det, n: ps.length, st};
 }
 const tvStep = (k, lb, v, txt) => `<div class="f-row"><span class="f-lb">${lb}</span><div class="mstep"><button class="sbtn press" data-tvs="${k}" data-d="-1" aria-label="Diminuir">−</button><b>${txt}</b><button class="sbtn press" data-tvs="${k}" data-d="1" aria-label="Aumentar">+</button></div></div>`;
@@ -8717,6 +8720,7 @@ function tvCtlHTML(){
     ${tvStep('safe', 'Margem das bordas', c.safe, c.safe + '%')}
     ${tvStep('size', 'Tamanho de tudo', c.size, c.size + '%')}
     ${row('cal', 'Mostrar guia de bordas', 'desenha a moldura na TV por 1 minuto')}
+    ${row('mv', 'Animar sempre', 'mesmo com os efeitos do computador desligados')}
     ${row('leve', 'Modo Desempenho', 'gráficos leves, para TV que trava')}`;
 }
 /* só o texto do estado muda a cada poucos segundos, sem refazer os botões (um toque no meio da troca se perderia) */
@@ -8900,7 +8904,7 @@ function tvRelayFlush(){
   TVR.ft = 0; TVR.last = Date.now();
   const q = TVR.q; TVR.q = [];
   if (!q.length || !TVR.R || !TVR.k && window.crypto && crypto.subtle) return;
-  if (tvRelayMulti()){ tvRelayOut({t:'*', s: ++TVR.seq, x: q.map(x => [x.f === '*' ? 0 : x.f, x.m])}); return; }
+  if (tvRelayMulti()){ tvRelayOut({t:'*', s: ++TVR.seq, h: Date.now(), x: q.map(x => [x.f === '*' ? 0 : x.f, x.m])}); return; }
   const by = {}, ids = []; for (const [k, pe] of NET.peers) if (pe.relay && pe.open) ids.push(k.slice(4));
   for (const x of q) for (const f of x.f === '*' ? ids : [x.f]) (by[f] || (by[f] = [])).push(x.m);
   for (const f in by) tvRelayOut({t: f, s: ++TVR.seq, m: by[f]});
@@ -8922,7 +8926,7 @@ function tvcIn(t, b){
       if (!l) return;
       // faltou um número: um servidor caiu no meio e a mensagem se perdeu. Pede o estado de novo
       if (o.t === '*'){ const gap = TVC.seq && o.s > TVC.seq + 1; if (!TV.on) TVC.seq = o.s; if (gap && !TV.on && Date.now() - TVC.gapAt > 1500){ TVC.gapAt = Date.now(); nlog('g-gap', o.s); hostSend({k:'sync'}); }
-        if (TV.on) l = tvGap(o.s, l); }
+        if (TV.on){ l = tvGap(o.s, l); tvLag(o.h, l); } }
       NET.hostSeen = Date.now(); NET.bLost = 0; if (TV.lost){ TV.lost = false; TV.note = ''; tvSoon(); }
       for (const m of l) if (m && typeof m === 'object' && NET.role === 'guest') try{ guestMsg(m); }catch(e){ nlog('g-msg-err', m.k, String(e && e.message)); }
     });
@@ -8943,6 +8947,14 @@ function tvGap(n, l){
   if (M.has(n)){ M.delete(n); return l.filter(m => m && !TV_ST.has(m.k)); }
   if (TVC.seq && n > TVC.seq + 1){ for (let k = Math.max(TVC.seq + 1, n - 40); k < n; k++) M.set(k, now); if (!TVC.gapT){ nlog('tv-gap', n); TVC.gapT = setTimeout(() => { TVC.gapT = 0; TV.syncAt = TVC.gapAt = Date.now(); hostSend({k:'tvsync'}); }, Math.max(60, 1700 - (now - TVC.gapAt))); } }
   TVC.seq = n; return l;
+}
+/* TV: a hora em que o anfitrião mandou o quadro (h) diz quanto ele demorou. Passou de 1 s (ponte lenta, ou relógio do computador medido errado):
+   a TV assiste com esse atraso até a fase seguinte, como uma transmissão. Antes ela achava que a cena já tinha passado e mostrava só o fim, sem animação */
+function tvLag(h, l){
+  if (!h) return; const now = Date.now(); if (!NET.offOk){ TV.lag = 0; NET.off = h + 400 - now; NET.rtt = 8000; NET.offOk = true; NET.offAt = now; }
+  const g = l.filter(m => m && m.k === 'gs').pop(), sg = g && gsSig(g.g); if (!g || sg === TV.lagK) return; TV.lagK = sg;
+  const raw = NET.off + (TV.lag || 0), d = now + raw - h, lag = d > 1000 ? d - 700 : 0; TV.late = Math.round(d); if (Math.abs(lag - (TV.lag || 0)) < 250 && lag) return;
+  if (lag && !TV.lag) nlog('tv-lag', Math.round(d)); TV.lag = lag; NET.off = raw - lag;
 }
 function tvcSend(m){
   if (m.k === 'ping' && TVC.q.some(x => x.k === 'ping')) return;
@@ -9174,7 +9186,7 @@ function tvPairWait(){
   relayKey(code).then(k => { if (TV.pair !== P) return; P.k = k; tvcRelay().sub('p/' + code); tvSoon(); });
 }
 /* Modo Desempenho (ajuste do anfitrião, desligado de fábrica): só põe a classe; o que ela alivia está em app.css */
-function tvLeve(){ TV.leve = !!(TV.cfg && TV.cfg.leve); document.body.classList.toggle('tvleve', TV.leve); }
+function tvLeve(){ TV.leve = !!(TV.cfg && TV.cfg.leve); document.body.classList.toggle('tvleve', TV.leve); document.body.classList.toggle('tvmv', !TV.pv && !(TV.cfg && TV.cfg.mv === 0)); }
 /* quadros por segundo desta TV, medidos por 1,5 s antes de cada aviso ao anfitrião (medir o tempo todo já seria um peso) */
 function tvFps(done){
   let n = 0, t0 = 0, end = false; const fim = v => { if (end) return; end = true; if (v) TV.fps = v; done(); };
@@ -9206,7 +9218,7 @@ function tvCal(){
   setTx(e.querySelector('span'), `${innerWidth}×${innerHeight}`);
 }
 // conta ao anfitrião se o som desta TV já está liberado (só muda quando muda)
-function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd && !!AC && AC.state === 'running', eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), rm: calm() ? 1 : 0, fps: TV.fps || 0, t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
+function tvState(force){ if (NET.role !== 'guest' || !NET.host) return; const st = {k:'tvst', snd: !!TV.snd && !!AC && AC.state === 'running', eng: tvEngine(), w: innerWidth, h: innerHeight, up: !TVC.R || TVC.R.ok(), rm: calm() ? 1 : 0, dl: TV.late > 1500 ? Math.round(TV.late / 1000) : 0, fps: TV.fps || 0, t: TV.ttl || '', s: TV.sub || '', g: G ? G.mode : 'free'}, j = JSON.stringify(st); if (TV.stj === j && !force) return; TV.stj = j; hostSend(st); }
 /* mensagens da sala que, na TV, viram espetáculo em vez de ação */
 function tvMsg(m){
   if (m.k === 'tvcfg'){ TV.cfg = m.c || {}; try{ localStorage.setItem('lousa.tvcfg', JSON.stringify(TV.cfg)); }catch(_){} tvApplyCfg(); return true; }
@@ -10819,6 +10831,7 @@ function clockSample(m){
   // cada medida erra no máximo metade da ida e volta. Uma pior só entra se desmente a que vale (algum relógio mudou): trocar por ela
   // a cada minuto, como antes, fazia a cena da TV recomeçar ou correr fora de hora numa rede que oscila
   let off = m.h + rtt / 2 - now; if (rtt > 5000 && Math.abs(off) <= rtt / 2) off = 0;
+  const lag = TV.on && TV.lag || 0; off -= lag;   // na TV, NET.off já vem com o atraso da transmissão (tvLag)
   if (!NET.offOk || rtt <= NET.rtt * 1.3 || Math.abs(off - NET.off) > (rtt + NET.rtt) / 2 + 50){ const was = NET.off || 0; NET.off = off; NET.rtt = rtt; NET.offOk = true; NET.offAt = now; if (Math.abs(NET.off - was) > 400) imClock(); }
 }
 function clockSync(){
@@ -14247,7 +14260,7 @@ const mixNo = el => { el.animate([{transform:'none'}, {transform:'translateX(-5p
 /* seções que aparecem ou somem com a fonte escolhida: o que vem abaixo sai, a tela muda e tudo volta deslizando, em vez de estalar */
 function mixFlow(at, f){
   const L = () => { const o = []; for (let n = modeEl.querySelector('.mix-g3'); n && (n = n.nextElementSibling);) o.push(n); return o; };
-  if (MV.mixF || !at || matchMedia('(prefers-reduced-motion: reduce)').matches){ f(); return; } MV.mixF = 1; const A = L().map(n => n.animate([{opacity:1}, {opacity:0, transform:'translateY(8px)'}], {duration:130, fill:'forwards', easing:'ease-in'}));
+  if (MV.mixF || !at || redMo()){ f(); return; } MV.mixF = 1; const A = L().map(n => n.animate([{opacity:1}, {opacity:0, transform:'translateY(8px)'}], {duration:130, fill:'forwards', easing:'ease-in'}));
   setTimeout(() => { MV.mixF = 0; f(); A.forEach(a => a.cancel()); L().forEach((n, i) => n.animate([{opacity:0, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], {duration:320, delay: Math.min(i, 5) * 25, fill:'backwards', easing:'cubic-bezier(.25,.9,.3,1)'})); }, 130); }
 const mixVib = () => { try{ navigator.vibrate && navigator.vibrate(4); }catch(_){} };
 function mixAfter(){
@@ -14577,7 +14590,7 @@ function ssBagIn(root){
 }
 /* o teclado abre ou fecha na tela do saco: some o que não importa e o saco, a conta e o campo deslizam até o lugar novo (o saco fica sempre à vista) */
 function ssKbMove(muda){
-  const L = [...modeEl.querySelectorAll('.ss-bagm .ss-bagw, .ss-bagm .ss-bagn, .ss-bagm .ss-addf')], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, was = modeEl.classList.contains('kbo'), a = L.map(el => el.getBoundingClientRect());
+  const L = [...modeEl.querySelectorAll('.ss-bagm .ss-bagw, .ss-bagm .ss-bagn, .ss-bagm .ss-addf')], calm = redMo(), was = modeEl.classList.contains('kbo'), a = L.map(el => el.getBoundingClientRect());
   L.forEach(el => { if (el._kb) el._kb.cancel(); }); muda(); const m = modeEl.querySelector('.ss-bagm'), kbo = modeEl.classList.contains('kbo'); modeEl.classList.toggle('ss-kbo', kbo); if (m && kbo) m.scrollTop = 0; if (calm) return;
   L.forEach((el, i) => { const r = el.getBoundingClientRect(), p = a[i], bag = el.classList.contains('ss-bagw'), dx = bag ? p.left + p.width / 2 - r.left - r.width / 2 : p.left - r.left, dy = bag ? p.top + p.height / 2 - r.top - r.height / 2 : p.top - r.top, k = bag && r.width ? p.width / r.width : 1;
     if (Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(k - 1) > .01) el._kb = el.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`}, {transform:'none'}], {duration:360, easing:'cubic-bezier(.3,.9,.3,1)'}); });
@@ -14728,7 +14741,7 @@ function ssCnRun(root){
     A(cd, [{transform:'translateY(-220%) rotate(-30deg)', opacity:0, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:'translateY(12%) rotate(3deg)', opacity:1, offset:.6, easing:'ease-out'}, {transform:'none', opacity:1}], {duration:620, delay:330}); at(700, () => { if (loud) ssSnd('hit', .4); A(g, [{transform:'none'}, {transform:'scale(1.06,.92)'}, {transform:'none'}], {duration:260}); });
     D.forEach((e, i) => A(e, [{transform:'translateY(120%) scale(.4)', opacity:0}, {transform:'translateY(-8%) scale(1.08)', opacity:1, offset:.65}, {transform:'none', opacity:1}], {duration:520, delay:500 + i * Math.min(70, 600 / n), easing:'ease-out'}));
     A(el.querySelector('.ss-cnp1'), [{opacity:0}, {opacity:1}], {duration:360, delay:380}); A(el.querySelector('.ss-cnp2'), [{opacity:0}, {opacity:1}], {duration:360, delay:950}); }
-  if (!n || matchMedia('(prefers-reduced-motion:reduce)').matches) return; let i = 0;
+  if (!n || redMo()) return; let i = 0;
   const talk = () => { if (document.hidden){ at(900, talk); return; } const q = D[(i * 7) % n], p = ssRel2(q, el), t = ssRel2(cd, el), s = i % 2 ? 1 : -1, k = el.offsetWidth / 330, w = Math.max(p.w * .5, 20 * Math.min(k, 1.8)), b = document.createElement('i'); i++; b.className = 'ss-cnb'; b.style.cssText = `width:${w}px;height:${w}px;color:${getComputedStyle(q.firstElementChild).backgroundColor}`;
     b.innerHTML = '<svg class="ss-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-5 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M6.5 8h11M6.5 12h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'; el.append(b);
     const X = (x, y, z) => `translate(${x - w / 2}px,${y - w / 2}px) scale(${z})`, my = (p.y + t.y) / 2; A(q, [{transform:'none'}, {transform:'translateY(-6%) scale(1.07)'}, {transform:'none'}], {duration:260});
@@ -14819,7 +14832,7 @@ let ssFgS = null;
 const ssFgR = el => { const a = el.getBoundingClientRect(); return [a.left, a.top, a.width, a.height]; };
 function ssFgKeep(el, plate){ const m = ssFgS = {el, plate, lr: !!G.tn.lr, r: null}; setTimeout(() => { if (el.isConnected) m.r = ssFgR(el); }, 1200); }
 function ssFgGo(tl){
-  const m = ssFgS; ssFgS = null; if (!m || !m.el || matchMedia('(prefers-reduced-motion:reduce)').matches) return false;
+  const m = ssFgS; ssFgS = null; if (!m || !m.el || redMo()) return false;
   const r0 = m.r || (m.el.isConnected ? ssFgR(m.el) : null); if (!r0 || !r0[2]) return false;
   const face = m.el.querySelector('.ss-face,.ss-pin'), w0 = face.offsetWidth, h0 = face.offsetHeight; if (!w0) return false;
   const B = document.createElement('div'); B.className = 'ss-fg' + (m.plate ? ' ss-fgpin' : ''); B.innerHTML = '<div class="ss-fgp"></div><div class="ss-fgr"></div><div class="ss-fgc"></div><div class="ss-fgs"></div>';
@@ -16560,7 +16573,7 @@ function imOff(){ if (IMS){ IMS.off(); IMS = null; } }
 function imSync(){
   if (!IMS || IMS.host !== modeEl || !IMS.e.isConnected || IMS.gid !== G.gid){ imOff(); IMS = imNew(modeEl, false); IMS.gid = G.gid; } IMS.sync(); imAskRole();
 }
-function imTv(){ const L = TV.el; if (!IMS || IMS.host !== L || IMS.gid !== G.gid || !IMS.e.isConnected || IMS.w0 !== innerWidth || IMS.h0 !== innerHeight || IMS.idle !== (IMS.calm || !!TV.leve)){ imOff(); IMS = imNew(L, true); IMS.gid = G.gid; } IMS.sync(); }
+function imTv(){ const L = TV.el; if (!IMS || IMS.host !== L || IMS.gid !== G.gid || !IMS.e.isConnected || IMS.w0 !== innerWidth || IMS.h0 !== innerHeight || IMS.calm !== calm() || IMS.idle !== (IMS.calm || !!TV.leve)){ imOff(); IMS = imNew(L, true); IMS.gid = G.gid; } IMS.sync(); }
 /* a tela mudou de tamanho: o palco é refeito no ponto em que está (menos com o teclado aberto) */
 let imRz = 0; const imResize = () => { clearTimeout(imRz); imRz = setTimeout(() => { if (!IMS || IMS.dead || !stageOn() || TV.on || modeEl.hidden) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; if (Math.abs(modeEl.clientWidth - IMS.w0) > 1 || Math.abs(modeEl.clientHeight - IMS.h0) > 6 || IMS.light !== (document.documentElement.dataset.scheme !== 'dark')){ imOff(); renderMode(); } }, 260); };
 addEventListener('resize', imResize); if (window.visualViewport) visualViewport.addEventListener('resize', imResize); new MutationObserver(imResize).observe(document.documentElement, {attributes:true, attributeFilter:['data-scheme']});
