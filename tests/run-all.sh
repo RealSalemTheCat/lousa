@@ -109,7 +109,7 @@ W=1920 HT=1080 run tv-listas.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
-for j in stop fluxo con rabisco impostor cara; do run camadas.js $j; done
+for j in stop fluxo con rabisco impostor cara; do LIM=900 run camadas.js $j; done
 CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8
