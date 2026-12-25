@@ -22,7 +22,8 @@ const END = {
   cax2:`G.phase==='reveal' && IMS.rd===IMS.key && G.bo.v===1`, cabet:`G.phase==='reveal' && IMS.rd===IMS.key && G.bo.v===-1`,
   capimpt:`G.phase==='reveal' && !!IMS.pmOk && caPimLeft(myId())>0`,
   capim:`G.phase==='vote' && !!G.q.pm`, capimeu:`G.phase==='pim' && G.pm.sel<0 && !!document.querySelector('.ca-hc.on')`,
-  caask:`G.phase==='vote' && !G.voted.length`, capass:`G.phase==='vote' && !!document.querySelector('[data-im="sou"]')`, cahand:`G.phase==='vote' && !!document.querySelector('[data-im="mark"]')`, catime:`G.phase==='reveal'`, caone:`G.phase==='reveal' && G.rv.win.length===1`, catie:`G.phase==='reveal' && G.rv.win.length>1`,
+  imhow:`!!G.cj && !!CJ.st && G.phase==='setup'`, imgo:`G.phase==='card' && !CJ.go && !document.querySelector('.cj-ou')`, sshow:`!!G.cj && !!CJ.st && G.phase==='setup'`, ssgo:`/^(teams|prep)$/.test(G.phase) && !CJ.go && !document.querySelector('.cj-ou')`,
+  cahow:`!!G.cj && !!CJ.st && G.phase==='setup'`, cago:`G.phase==='vote' && !CJ.go && !document.querySelector('.cj-ou')`, caask:`G.phase==='vote' && !G.voted.length`, capass:`G.phase==='vote' && !!document.querySelector('[data-im="sou"]')`, cahand:`G.phase==='vote' && !!document.querySelector('[data-im="mark"]')`, catime:`G.phase==='reveal'`, caone:`G.phase==='reveal' && G.rv.win.length===1`, catie:`G.phase==='reveal' && G.rv.win.length>1`,
   cablind:`G.phase==='reveal' && !G.cfg.show`, canone:`G.phase==='reveal' && !G.rv.win.length`, cascore:`G.phase==='score'`, caend:`G.phase==='end'` };
 const SIG = `JSON.stringify([G.mode, G.phase, G.round, G.si, G.ri, G.rp, G.cur && G.cur.st, G.marks, G.groups && G.groups.length, G.cur && G.cur.yes, G.tn && G.tn.log])`;
 (async () => {

@@ -2565,7 +2565,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 207')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 209')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3898,7 +3898,7 @@ const half = n => Math.max(1, Math.ceil(n / 2));
 /* partida nova na mesma sala: código novo, para nada guardado pela anterior (animação já vista, palpite, ação atrasada) valer nela */
 function gNew(){ const lab = G.gid === MV.labG; G.gid = uid().slice(0, 6); if (lab) MV.labG = G.gid; }
 function gPlayers(){ return NET.roster.filter(r => r.st !== 'off'); }
-function gCard(id){ return NET.roster.find(x => x.id === id) || (G && G.cards && G.cards[id]) || {id, name:'Jogador'}; }
+function gCard(id){ return NET.roster.find(x => x.id === id) || (G && G.cards && G.cards[id]) || (G && G.cj && G.cj.c && G.cj.c[id]) || {id, name:'Jogador'}; }
 function gName(id){ return gCard(id).name || 'Jogador'; }
 const gOnline = id => gPlayers().some(p => p.id === id);
 /* todos que já jogaram esta partida (quem saiu continua no placar e pode ser ajustado) */
@@ -3942,7 +3942,7 @@ const GAS = new Map();
 function gaSeen(id, sid, n){ let e = GAS.get(id); if (!e || e.sid !== sid){ e = {sid, ns: new Set()}; GAS.set(id, e); } if (e.ns.has(n)) return true; e.ns.add(n); if (e.ns.size > 200){ e.ns.delete(e.ns.values().next().value); } return false; }
 function gaSeenSnap(){ const o = {}; GAS.forEach((e, id) => { o[id] = {sid: e.sid, ns: [...e.ns].slice(-60)}; }); return o; }
 function gaSeenLoad(o){ GAS.clear(); for (const id in (o || {})) GAS.set(id, {sid: o[id].sid, ns: new Set(o[id].ns || [])}); }
-function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } voteArm(); G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
+function gPush(){ setTimeout(renderScoreTag, 0); if (G){ (G.cards || (G.cards = {})); for (const r of NET.roster) if (r.st !== 'off') G.cards[r.id] = {id: r.id, name: r.name, icon: r.icon, accent: r.accent}; } saveHostSess(); if (!G){ netBroadcast({k:'gs', g:null}); renderMode(); return; } if (G.cj && G.phase !== 'setup') cjLeave(); voteArm(); G.v = (G.v || 0) + 1; netBroadcast({k:'gs', g:G}); renderMode(); if (win === 'room') syncSheet(); }
 
 const STOP_DEF = {ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'cat', order:'rand', rule:'normal', bonus:3, vtime:0, mem:true, draw:'flip', tieV:'ok', endm:'free', rounds:5, goal:300};
 function startMode(kind){
@@ -4274,6 +4274,7 @@ function bkAct(a){
 function gameAct(from, a){
   if (!G || NET.role !== 'host' || !a) return;
   const host = from === myId(), n = gPlayers().length;
+  if (a.t === 'cj'){ if (host) cjAct(a); return; } 
   if (G.mode === 'con'){ cxAct(from, a, host); return; }
   if (G.mode === 'rabisco'){ rsAct(from, a, host); return; }
   if (G.mode === 'impostor'){ imAct(from, a, host); return; }
@@ -6278,7 +6279,7 @@ function roundFlash(n){
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
-function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); renderMode1(); if (!TV.on) TPC.sync(); pfSync(); }
+function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); cjGhost(); renderMode1(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
 function renderMode1(){
   if (TV.on){ tvSoon(); return; }
   if (G && G.mode !== 'fluxo') pgPre(modeEl);
@@ -8438,7 +8439,7 @@ function tvFull(pe){
   if (G && G.mode === 'rabisco' && pe.card) rsSendAll(pe.card.id);
 }
 /* assinatura da fase: o anfitrião a manda de tempos em tempos; se a TV está em outra, perdeu alguma mensagem e pede tudo de novo */
-const tvSig = () => G ? [G.gid, G.mode, G.phase, G.round, G.step, G.ci, G.si, G.ri, G.rp, G.pi, G.spin].join('|') : '-';
+const tvSig = () => G ? [G.gid, G.mode, G.phase, G.round, G.step, G.ci, G.si, G.ri, G.rp, G.pi, G.spin].join('|') + (G.cj ? '|' + G.cj.at : '') : '-';
 function tvCfgSend(){ const c = tvCfg(); for (const pe of tvPeers()) pe.send({k:'tvcfg', c}); tvMiSend({k:'tvcfg', c}); }
 /* o que o anfitrião vê do telão: estado, tela e há quanto tempo ouviu o sinal dele */
 function tvInfo(){
@@ -8678,7 +8679,7 @@ function tvRelayQ(f, m){
   if (m.k === 'pong'){ clearTimeout(TVR.ft); TVR.ft = 0; tvRelayFlush(); return; }
   if (!TVR.ft) TVR.ft = setTimeout(tvRelayFlush, Math.max(15, 70 - (Date.now() - TVR.last)));
 }
-const gsSig = g => g ? [g.gid, g.mode, g.phase, g.round, g.step, g.ci, g.si, g.ri, g.rp, g.pi, g.spin, g.cur && g.cur.n, g.cur && g.cur.st, g.draw && g.draw.st, g.tn && g.tn.c0].join('|') : '-';
+const gsSig = g => g ? [g.gid, g.mode, g.phase, g.round, g.step, g.ci, g.si, g.ri, g.rp, g.pi, g.spin, g.cur && g.cur.n, g.cur && g.cur.st, g.draw && g.draw.st, g.tn && g.tn.c0].join('|') + (g.cj ? '|' + g.cj.at : '') : '-';
 /* cifrar é assíncrono e o tempo varia com o tamanho: a corrente mantém a ordem de saída */
 function tvRelayOut(o){ TVR.out = TVR.out.then(() => relaySeal(TVR.k, o)).then(d => { if (TVR.R) TVR.R.pub('r/' + TVR.id + '/d', d); }).catch(() => {}); }
 function tvRelayFlush(){
@@ -9114,7 +9115,7 @@ function tvMorph(a, b){
 function tvStamp(el){ el._w = el.innerHTML; const l = el.querySelectorAll('[data-k]'); for (let i = 0; i < l.length; i++) l[i]._w = l[i].innerHTML; }
 // som de quem acabou de entrar na tela
 function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
-function tvRender(){ if (!TV.el || TPC.hold(tvRender)) return; tvRender1(); TPC.sync(); pfSync(); }
+function tvRender(){ if (!TV.el || TPC.hold(tvRender)) return; tvRender1(); TPC.sync(); pfSync(); cjSync(); }
 function tvRender1(){
   if (!TV.pair && !TV.seek) tvPairWait();
   // sala anterior sem responder (o celular fechou o app ou abriu outra sala): volta ao pareamento
@@ -10226,6 +10227,7 @@ addEventListener('popstate', () => {
   if (!moreMenu.hidden){ toggleMore(false); armBack(); return; }
   if (win === 'tp' && MV.tjFine){ tjGo(0); armBack(); return; }
   if (win){ sheetBack(); armBack(); return; }
+  if (CJ.el && modeOpen()){ const x = CJ.el.querySelector('[data-cj="x"]'); if (x) x.click(); armBack(); return; }
   if (presenting){ exitPresent(); armBack(); return; }
   if (PF.sh && PF.sh.pg && modeOpen()){ PF.sh.podium(); armBack(); return; }
   if (G && modeOpen()){ modeMin = true; renderMode(); armBack(); return; }
@@ -13844,7 +13846,7 @@ function ssSetupHTML(){
     ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick'), 0, 'Som nos últimos 10 segundos.'))}
     ${optF()}
     <div class="ss-est"><span>${est[0]}</span><b>${est[1]}</b></div>
-    </div><div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-ss="start">${bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
+    </div><div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-ss="start">${bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 /* estimativa de duração para a mesa de agora */
 function ssEst(){
@@ -14110,6 +14112,7 @@ function ssCnHTML(tn){
 }
 /* as falas saem de quem dá a dica, uma pessoa por vez, e chegam à carta. Param sozinhas quando a tela muda */
 function ssCnRun(root){
+  if (CJ.go && !CJ.go.w){ setTimeout(() => root.isConnected && ssCnRun(root), 90); return; }   // a passagem do Como joga ainda cobre a tela
   const el = root.querySelector('.ss-cn'); if (!el || el._on) return; el._on = 1; const g = el.querySelector('.ss-cnag'), cd = el.querySelector('.ss-cnk'), D = [...el.querySelectorAll('.ss-cnd > .ss-cna')], n = D.length, loud = TV.on || NET.role === 'host', key = G.tn.id, first = MV.ssCnK !== key; MV.ssCnK = key;
   const at = (ms, f) => setTimeout(() => el.isConnected && f(), ms), A = (e, fr, o) => e && e.animate(fr, {fill:'backwards', ...o});
   if (first){ A(g, [{transform:'scale(0)'}, {transform:'scale(1.15)', offset:.6}, {transform:'none'}], {duration:520, easing:'ease-out'});
@@ -14674,7 +14677,7 @@ function ssBotThink(b, g){
 
 /* ---------- laboratório ---------- */
 async function ssLab(what, W){
-  labStart('senha'); await W(100); await ssBank(); await W(50);
+  labStart('senha'); await W(100); await ssBank(); await W(50); if (/^ss(how|go)$/.test(what)){ G.cfg.room = 'on'; return cjLab(what, W); }
   const cfg = {room:'on', dev:'host', who:'self', fmt:'teams', tsize:2, tmake:'s', tdraw:'all', src:['app', 'dic'], judge:'vote', enc:false, rounds:false, endm:'turns', turns:1, norep:false};
   if (what === 'ssbag'){ Object.assign(cfg, {src:['app', 'bag'], bagN:2, bagOld:8, bagEnd:'h'}); MV.labSack = SS_BOTW.slice(-12).map(w => ({w, at:0, n:0, in:1})); }
   if (what === 'sslr') Object.assign(cfg, {mode:'lr', lrN:8, lrTime:60, skipMode:'lim', skips:3});
@@ -15866,7 +15869,7 @@ function imSetupHTML(){
     ${c.norep ? `<div class="mrow"><span>Já saíram neste aparelho</span><span class="im-qt"><span class="im-qn">${(S.g.imUsed || []).length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="reset">Zerar</button></span></div>` : ''}
     </div><div class="mgt">Palavras banidas</div><div class="mgroup"><div class="mrow"><span>Banidas até agora</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho, nem no Super Senha. No placar da rodada, o anfitrião pode banir a palavra pelos controles.')}
     </div><div class="mgt">Pontos</div><div class="mgroup"><div class="mdesc im-ptd">Impostor que escapa: <b>3</b>. Pego, mas acerta a palavra: <b>2</b>.<br>Quem votou no impostor: <b>2</b>, ou <b>1</b> se ele escapar ou acertar. Se a mesa vence, todos os inocentes ganham ao menos <b>1</b>.</div></div>${optF()}</div>
-    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
+    <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 function imSetClick(a, t){
   const c = G.cfg, k = t.dataset.k, v = t.dataset.v, set = (k, v) => act({t:'cfg', k, v});
@@ -15938,7 +15941,7 @@ function imBotThink(b, g){
 }
 /* ---------- laboratório ---------- */
 async function imLab(what, W){
-  labStart('impostor'); await ssBank(); await W(30); const me = myId(), ids = gPlayers().map(r => r.id), n = ids.length, k = imK(n), C = {rounds:5, vtime:60, ltime:20, last: what === 'imtype' ? 'type' : 'voice'}; Object.assign(G.cfg, C);
+  labStart('impostor'); await ssBank(); await W(30); if (/^im(how|go)$/.test(what)) return cjLab(what, W); const me = myId(), ids = gPlayers().map(r => r.id), n = ids.length, k = imK(n), C = {rounds:5, vtime:60, ltime:20, last: what === 'imtype' ? 'type' : 'voice'}; Object.assign(G.cfg, C);
   // a pessoa nunca é a impostora: ela vê a mesa como inocente, dá a primeira dica e marca a última chance
   const O = [me, ...ids.filter(i => i !== me)], I = O.slice(2, 2 + k); Object.assign(G, {round:2, pl:ids, order:O, totals: Object.fromEntries(O.map((i, j) => [i, [4, 2, 3, 1, 5, 0, 2, 3][j % 8]])), stats:{}, plog:[{r:1, t:'Rodada 1', it:{}, tot:{}}]});
   const role = () => { IMD = {gid: G.gid, d: G.spin = (G.spin || 0) + 1, w:'guarda-chuva', c:'Objetos', imps:I, rq:[], votes:{}}; Object.assign(G, {cat:'Objetos', nimp:k, seen:[], rq:0, sw:0, step:0, ci:0, ri:0, rp:'', dec:{}, dw:null, dby:0, voted:[], tie:[], rv:null, imps:null, word:'', gs:'', tup:0, vat:0, jd:'', gain:null, why:null}); MV.imSeen = MV.imRq = MV.imV = ''; imTell(); };
@@ -15991,7 +15994,7 @@ const caKeep = () => { if (NET.role === 'host' && CAD) try{ localStorage.setItem
 function caLoad(){ if (CAD && G && CAD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.cad') || 'null'); if (d && G && d.gid === G.gid) CAD = d; }catch(_){} }
 
 /* ---------- perguntas (perguntas.js, carregado só quando o modo abre) ---------- */
-const CA_VER = 208;
+const CA_VER = 209;
 function caBank(){
   if (CAB) return Promise.resolve(CAB); if (caBankW) return caBankW;
   return caBankW = new Promise(res => {
@@ -16194,7 +16197,9 @@ const CA_SN = {...imSnMk([60, 62, 64, 67, 69, 72, 74, 76, 79, 81]),
   bum: () => { imNoise(240, .2, .62, {ft:'lowpass'}); imTone(150, .42, .4, {t:'triangle', f2:38}); imNoise(1800, .55, .3, {f2:380, q:.5}); for (let i = 0; i < 10; i++) imNoise(2800 + i * 210, .02, .13, {dl: .16 + i * .06, q:3}); },
   env: (i = 0) => { imNoise(900 + i * 260, .07, .24, {f2:420, q:.8}); imPl([64, 67, 71][i % 3], .02, 1); imPl([76, 79, 83][i % 3], .05, .7); },
   suga: () => { imNoise(500, .5, .22, {f2:3400, q:1.1}); imTone(170, .5, .15, {t:'sawtooth', lp:1400, f2:680}); },
-  abre: () => { imNoise(300, .1, .42, {ft:'lowpass'}); imTone(140, .3, .28, {t:'triangle', f2:55}); imNoise(2400, .4, .18, {f2:700, q:.6}); [59, 65, 71, 77, 83].forEach((m, i) => imPl(m, .04 + i * .06, 1)); },
+  pabre: () => { imNoise(300, .1, .42, {ft:'lowpass'}); imTone(140, .3, .28, {t:'triangle', f2:55}); imNoise(2400, .4, .18, {f2:700, q:.6}); [59, 65, 71, 77, 83].forEach((m, i) => imPl(m, .04 + i * .06, 1)); },
+  /* só o obturador, sem a festa: a passagem da explicação para a partida */
+  abre: () => { imNoise(2300, .024, .5, {q:.7}); imNoise(480, .05, .36, {ft:'lowpass'}); imTone(210, .08, .3, {t:'triangle', f2:72}); imNoise(1750, .032, .42, {dl:.12, q:.7}); imTone(165, .09, .24, {t:'triangle', f2:62, dl:.12}); for (let i = 0; i < 7; i++) imNoise(3100 + i * 90, .014, .1, {dl: .2 + i * .031, q:2}); imPl(79, .26, .7); },
   ponto: (i = 0) => { imTone(imNt(76 + [0, 3, 5, 7, 10, 12][i % 6]), .16, .1, {t:'triangle'}); },
   ops: () => { [67, 64, 60].forEach((m, i) => imPl(m + 12, i * .16, .9)); imLo(60, .34, .6); },
   num: (i = 0) => { imNoise(2000, .03, .13); imPl([72, 74, 76][i % 3], 0, 1.2); imTone(imNt(48 + i * 2), .2, .16, {t:'triangle'}); }};
@@ -16285,6 +16290,7 @@ class CaStage extends ImStage {
   get pfx(){ return this.fx || (this.fx = new PmFx(this)); }
   /* no celular o fogo também sobe da borda de baixo, na frente de tudo; f(t) = altura, de 0 a 1 da tela */
   wall(dur, f, F, clk){ if (this.tv || this.still) return; const w = this.fw || (this.fw = new PmFx(this, 1.5)), H = this.H; w.a = []; w.play(dur, (g, t) => pmWall(g, this.W, H, H * f(t), t, F), clk); }
+  get g(){ return G; }   // de onde a revelação lê a pergunta e os votos: a explicação (CaCj) põe uma partida de mentira
   mkCard(){ return imEl('ca-none'); }
   card(){} hold(){}
   pal(lt, hot){ return hot ? ['255,240,150', '160,255,140', '255,255,255'] : lt ? ['120,214,110', '60,200,150', '240,214,90'] : ['80,240,150', '190,250,90', '60,200,200']; }
@@ -16389,7 +16395,7 @@ class CaStage extends ImStage {
     const q = this.box('mid'), o = c._at, S = o[2] / c.offsetWidth, m = [(o[0] + q.x) / 2, (o[1] + q.y) / 2], d = c._mv || [0, 0], x0 = o[0] - d[0], y0 = o[1] - d[1], K = Math.min(q.w * .8 / c.offsetWidth, q.h * .92 / c.offsetHeight); this.gone(); const n = this.qc = imEl('ca-q' + caHk()); n.style.setProperty('--ca-c', caQc()[2]); this.e.append(n); this.pose('mid'); n._q = G.spin; c.style.zIndex = 9;
     const A = 250, B = 620, fx = this.pfx, F = G.q.pm && G.q.pm.k === 'x18' ? PM_F18 : PM_F; fx.stop(); fx.z(7); this.wall(1250, t => (.17 + .14 * pmO(pmK(60, A + 60, t))) * (1 - pmIO(pmK(A + 200, 1250, t))), F); c.animate([{transform:`translate(${d[0]}px,${d[1]}px) scale(${S})`, easing:'cubic-bezier(.5,0,.9,.6)'}, {transform:`translate(${m[0] - x0}px,${m[1] - y0 - 16}px) rotate(-4deg) scale(${K * .03},${K * 1.04})`}], {duration:A, fill:'forwards'}).onfinish = () => c.remove();
     n.animate([{transform:`translate(${m[0] - q.x}px,${m[1] - q.y - 16}px) rotate(-4deg) scale(.03,.96)`, easing:'cubic-bezier(.1,.6,.3,1)'}, {transform:`translate(${(m[0] - q.x) * .3}px,-12px) rotate(1.6deg) scale(1.07)`, offset:.42, easing:'ease-in-out'}, {transform:'translate(0,3px) scale(.985,.99)', offset:.72, easing:'ease-in-out'}, {transform:'none'}], {duration:B, delay:A, fill:'backwards'}); n.style.visibility = 'hidden'; this.later(A - 16, () => { n.style.visibility = ''; });
-    this.later(A, () => { this.snd('abre'); fx.emb(q.x, q.y, 42, this.wide ? 1 : .85, Math.min(q.w, q.h) * .3); });
+    this.later(A, () => { this.snd('pabre'); fx.emb(q.x, q.y, 42, this.wide ? 1 : .85, Math.min(q.w, q.h) * .3); });
     fx.play(1250, (g, t) => { const u = pmIO(pmK(0, A + 60, t)), h = (1 + pmSq(t - A, .4)) * (1 - pmIO(pmK(720, 1250, t))); if (this.tv) pmFire(g, pmL(o[0], q.x, u), pmL(o[1] + o[3] * .5, q.y + q.h * .46, u), pmL(o[2] * 1.55, q.w * 1.2, u), pmL(o[3] * 1.62, q.h * 1.3, u) * h, t + 900, 1, 7, F); });
   }
   /* carta nova: sobe de costas, vira em duas metades e mostra a pergunta */
@@ -16488,8 +16494,8 @@ const CA_PH = {
     s.pose('vote'); s.rd = s.key; s.live();
   },
   async reveal(s, t){
-    const rv = G.rv, T = caTimes(rv), L = s.ids(), tv = s.tv, wide = s.wide, has = rv.ord || Object.keys(rv.to), W = rv.win, col = caQc()[2]; if (!s.qc) s.ask('top'); else s.pose('top'); const b = s.box('top'), y0 = b.y + b.h / 2 + (tv ? 24 : 8), A = s.A = {...s.A0, y: y0, h: s.A0.y + s.A0.h - y0};
-    if (has.length){ imTally2(s, {...rv, sus: rv.cand || rv.sus, to: Object.fromEntries(has.map(i => [i, rv.to[i]]))}); s.title(G.cfg.show ? 'Quem votou em quem' : 'Votos sem rosto', caVs(has.length)); s.foot(imSay('Contando os votos') + imHB()); await caCount(s, rv, T, t, has); } else { s.put(''); await s.til(T.vE, t); }
+    const g = s.g, rv = g.rv, T = caTimes(rv), L = s.ids(), tv = s.tv, wide = s.wide, has = rv.ord || Object.keys(rv.to), W = rv.win, col = g.q.c[2]; if (!s.qc) s.ask('top'); else s.pose('top'); const b = s.box('top'), y0 = b.y + b.h / 2 + (tv ? 24 : 8), A = s.A = {...s.A0, y: y0, h: s.A0.y + s.A0.h - y0};
+    if (has.length){ imTally2(s, {...rv, sus: rv.cand || rv.sus, to: Object.fromEntries(has.map(i => [i, rv.to[i]]))}); s.title(g.cfg.show ? 'Quem votou em quem' : 'Votos sem rosto', caVs(has.length)); s.foot(imSay('Contando os votos') + imHB()); await caCount(s, rv, T, t, has); } else { s.put(''); await s.til(T.vE, t); }
     const fly = () => { s.put(''); Object.values(s.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), s.still ? 0 : 320); }); s.VF = {}; };
     if (!W.length){
       await s.til(T.vE + (has.length ? 700 : 0), t); fly(); s.night(0); const h = tv ? 100 : s.H < 600 ? 48 : 70; s.grid(L, {x: A.x, y: A.y + h, w: A.w, h: A.h - h}, tv ? 100 : 74, true); s.title(has.length ? 'Sem maioria' : 'Ninguém votou', 'Ninguém pontua nesta'); s.snd('ops');
@@ -16502,12 +16508,12 @@ const CA_PH = {
     const vf = s.put(pos.map(([x, y]) => `<div class="ca-vf" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"><i class="ca-v1"></i><i class="ca-v2"></i><i class="ca-v3"></i><i class="ca-v4"></i></div>`).join(''), s.u2);
     vf.forEach(e => { e.getAnimations().forEach(a => a.cancel()); s.an(e, [{opacity:0, transform:'scale(1.7)', easing:'cubic-bezier(.2,.8,.3,1)'}, {opacity:1, transform:'scale(.95)', offset:.6, easing:'ease-out'}, {opacity:1, transform:'none'}], {duration:480, fill:'backwards'}); }); s.run(400, () => { s.snd('mira'); vf.forEach(e => e.classList.add('on')); });
     await s.til(T.c, t); s.put('', s.u2); s.snd('clique'); if (!tv && !s.still && !s.old && navigator.vibrate) try{ navigator.vibrate(35); }catch(_){} if (!s.still){ const f = imEl('ca-fl'); s.e.append(f); f.animate([{opacity:0}, {opacity:.96, offset:.07}, {opacity:.9, offset:.16, easing:'cubic-bezier(.2,.6,.4,1)'}, {opacity:0}], {duration:640, fill:'forwards'}).onfinish = () => f.remove(); }
-    const cap = G.q.h || 'É a sua cara!'; s.run(70, () => { s.night(0); s.e.classList.add('im-chit'); if (s.idle) s.room.draw(.03); s.room.mood('red'); s.shades(0);
+    const cap = g.q.h || 'É a sua cara!'; s.run(70, () => { s.night(0); s.e.classList.add('im-chit'); if (s.idle) s.room.draw(.03); s.room.mood('red'); s.shades(0);
       const P = s.put(pos.map(([x, y], i) => { const n = imNf(W[i], w * .88, w * .1); return `<div class="ca-ph" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;--ca-c:${col};--ca-r:${(i % 2 ? 1 : -1) * (N > 1 ? 1.6 : 2.2)}deg"><i class="ca-pi"></i><span class="ca-pc" style="font-size:${caFit(cap, w * .88, h * .15, w * .115, 6)}px">${esc(cap)}</span>${N > 1 ? `<span class="ca-pn" style="font-size:${Math.min(n.fs, w * .1)}px">${esc(gName(W[i]))}</span>` : ''}</div>`; }).join(''));
       P.forEach((e, i) => { e.getAnimations().forEach(a => a.cancel()); s.an(e, [{transform:'scale(1.24) rotate(5deg)', easing:'cubic-bezier(.3,.7,.3,1)'}, {transform:'scale(.965) rotate(-3.4deg)', offset:.36, easing:'ease-in-out'}, {transform:'scale(1.012) rotate(-1.6deg)', offset:.66, easing:'ease-in-out'}, {transform:'rotate(var(--ca-r))'}], {duration:760}); s.puff(W[i], 1.14, {duration:520, delay:60}); }); });
     s.bits(cx, cy - h * .2, tv ? 54 : 38); s.title(N > 1 ? `É a cara de ${N === 2 ? 'dois' : N === 3 ? 'três' : N}!` : `É a cara de ${gName(W[0])}!`, caHand() ? 'A mesa apontou' : `${caVs(rv.n)}${N > 1 ? ' cada' : ` de ${rv.m}`}`); s.foot(imSay(N > 1 ? 'Deu empate: todos na foto' : 'Ficou ótima!') + imHB()); O.forEach((i, k) => s.hop(i, -18, {duration:420, delay: 160 + k * 24}));
     await s.til(T.c + 620, t); const sc = caSc(), P = sc === 'maj' ? rv.hit : sc === 'flee' ? O : W, gp = Math.min(60, 420 / Math.max(1, P.length));
-    s.sub(sc === 'maj' && !G.cfg.show ? 'Ponto para quem votou com a maioria' : sc === 'maj' ? N > 1 ? 'Ponto para quem votou neles' : `Ponto para quem votou em ${gName(W[0])}` : sc === 'flee' ? 'Ponto para quem escapou' : N > 1 ? 'Ponto para os mais votados' : `Ponto para ${gName(W[0])}`); P.forEach((i, k) => s.run(k * gp, () => { s.badge(i, '<span class="ca-p1">+1</span>'); s.hop(i, -12, {duration:320}); if (k < 6) s.snd('ponto', k); })); if (caSc() === 'maj' && rv.hit.length) s.ids().forEach(i => { if (!rv.hit.includes(i) && !W.includes(i)) s.shade(i, .38); });
+    s.sub(sc === 'maj' && !g.cfg.show ? 'Ponto para quem votou com a maioria' : sc === 'maj' ? N > 1 ? 'Ponto para quem votou neles' : `Ponto para quem votou em ${gName(W[0])}` : sc === 'flee' ? 'Ponto para quem escapou' : N > 1 ? 'Ponto para os mais votados' : `Ponto para ${gName(W[0])}`); P.forEach((i, k) => s.run(k * gp, () => { s.badge(i, '<span class="ca-p1">+1</span>'); s.hop(i, -12, {duration:320}); if (k < 6) s.snd('ponto', k); })); if (caSc() === 'maj' && rv.hit.length) s.ids().forEach(i => { if (!rv.hit.includes(i) && !W.includes(i)) s.shade(i, .38); });
     s.run(P.length * gp + 420, () => { const d = s.pimDbl(); if (d) s.run(P.length * gp + 420 + d, () => s.pimGain()); else s.pimGain(); });
     await s.til(T.end, t); s.rd = s.key; s.live();
   },
@@ -16620,7 +16626,7 @@ function caSetupHTML(){
     <div class="mgt">Repetição</div><div class="mgroup">${imTog('norep', 'Evitar as que já saíram', c.norep ? 'O app dá preferência às novas. Quando faltam, voltam as mais antigas.' : 'Qualquer pergunta pode sair de novo em outra partida.')}
     ${c.norep ? `<div class="mrow"><span>Já saíram neste aparelho</span><span class="im-qt"><span class="im-qn">${(S.g.caUsed || []).length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="reset">Zerar</button></span></div>` : ''}
     <div class="mrow"><span>Perguntas banidas</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho. Em Gerenciar dá para devolver as banidas e banir as que já saíram.')}</div>${optF()}</div>
-    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
+    <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 function caSetClick(a, t){
   const c = G.cfg, k = t.dataset.k, v = t.dataset.v, set = (k, v) => act({t:'cfg', k, v}); if (NET.role !== 'host') return true;
@@ -16680,6 +16686,7 @@ async function caLab(what, W){
   labStart('cara'); await caBank(); await W(30); const me = myId(), ids = gPlayers().map(r => r.id), O = [me, ...ids.filter(i => i !== me)], n = O.length; Object.assign(G.cfg, {rounds:10, vtime:30, vt: what === 'cahand' ? 'hand' : 'cel'});
   Object.assign(G, {round:3, spin:3, pl: O.slice(), order: O.slice(), totals: Object.fromEntries(O.map((i, j) => [i, [2, 1, 2, 0, 1, 3, 1, 2][j % 8]])), base:{}, stats:{}, tt:{}, uni:null, pm:null, pmu:{}, pmb:{}, bo:null, plog:[{r:1, t:'Pergunta 1', it:{}, tot:{}}]}); MV.caV = MV.imRq = '';
   const Q = {t:'Quem demora mais para sair de casa?', h:'Já estou chegando', k:'dia', c: caCat('dia').slice(0, 4)}, set = o => { CAD = {gid: G.gid, d: G.spin = (G.spin || 0) + 1, votes:{}, rq:[], out:[]}; Object.assign(G, {q: Q, rq:0, sw:0, ri:0, voted:[], rv:null, ct:0, gain:null}, o); };
+  if (/^ca(how|go)$/.test(what)){ Object.assign(G, {round:0, spin:0, pl:[], order:[], totals:{}, plog:[]}); return cjLab(what, W); }
   set(); const go = async f => { O.forEach((i, j) => { const v = f(i, j); if (v) CAD.votes[i] = v; }); G.at = Date.now() - 9e5; labUp(); caTally(300); await W(300 + caTimes(G.rv).end + 300); };
   if (what === 'cax2' || what === 'cabet'){ G.cfg.pimr = what === 'cax2' ? 'x2' : 'bet'; G.q = {...Q, pm:{by: O[2], k:'dia', h:2}}; await go((i, j) => what === 'cabet' && j === 2 ? O[3] : O[1]); await W(2200); return; }
   if (what === 'capimpt'){ Object.assign(G.cfg, {pimw:'pts', pimx:2}); G.totals[me] = 1; await go((i, j) => j === 2 ? O[3] : O[1]); await W(1800); return; }
@@ -16695,6 +16702,425 @@ async function caLab(what, W){
   if (what === 'cascore'){ O.forEach((i, j) => { G.base[i] = Math.max(0, G.totals[i] - (j * 2) % 3); }); labUp(); caGo('score'); await W(3000); return; }
   O.forEach((i, j) => { G.totals[i] = [7, 5, 5, 4, 3, 2, 1, 0][j] || 1; G.stats[i] = {c: [4, 2, 1][j] || 0, ok: [3, 6, 4][j] || 1, ct: j === 2 ? 5 : 1, me: j === 3 ? 2 : 0}; G.tt[i] = [['Já estou chegando', 'Só cinco minutos', 'Tapete vermelho', 'Voz do banheiro', 'Cofre humano', 'Tá de molho'][j % 6]]; }); G.uni = {id: O[1], n: Math.max(3, n - 1), m: n, h:'Já estou chegando'}; G.round = 10; labUp(); caEnd(); await W(6000);
 }
+
+
+/* ================= Como joga (classes cj-): a explicação animada antes da partida =================
+   Na preparação, o anfitrião toca em “Mostrar como joga” e todos os aparelhos, com o Telão, veem os mesmos passos. Guia: seção "Como joga" do CLAUDE.md.
+   - G.cj = {i: passo, at: hora do passo (relógio do anfitrião), s: quando abriu, p: quem aparece, c: cartões de quem não está na sala}. Só existe na preparação.
+   - A tela pequena é o palco de verdade do jogo, num celular de mentira de 320 px de largura ampliado por transform: não é desenho à parte.
+   - Cada jogo registra em CJ_M os passos (que seguem as regras escolhidas) e a classe do palco. O roteiro de um passo é run(s, t), com os tempos em s.til. */
+const CJ_W = 320, CJ_H = () => !TV.on && innerHeight < 640 ? 470 : 548, CJ = {k:'', el:null, st:null, o:null, ro:null};
+const CJ_HAND = '<svg class="cj-hd" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 5.5a4.2 4.2 0 0 1 8.4 0V24l1-.1c.6-2.6 6-2.4 6.5.7 1.5-1.8 6-1 6.3 2 2.2-.9 5 .4 5 3.400V39c0 9-5.4 14.5-14 14.5-7 0-10.6-2.8-13.8-8.300L8.8 32.700c-1.7-3.2 2-6.2 4.9-3.600l3.3 3.200z" fill="#fff" stroke="#17130c" stroke-width="2.6" stroke-linejoin="round"/><path d="M26.4 24v7M33 25.500v6M39.3 27.500v5" fill="none" stroke="#17130c" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const cjOn = () => !!(G && G.cj && G.phase === 'setup' && CJ_M[G.mode]), cjWant = () => cjOn() && (TV.on || modeOpen() && MV.cjNo !== G.cj.s);
+const cjList = () => CJ_M[G.mode].steps();
+const cjBtn = () => CJ_M[G.mode] ? `<button class="nbtn press cj-b" data-cj="go">${svg('<path d="M8 5.500l10.5 6.500L8 18.500z"/>', 2.2, 'cj-bi')}<span class="cj-bt">Mostrar como joga</span></button>` : '';
+/* ações do anfitrião: abrir, ir a um passo e fechar (i = -1) */
+function cjAct(a){
+  if (G.phase !== 'setup' || !CJ_M[G.mode]) return; const n = cjList().length, now = Date.now();
+  if (a.i < 0 || !(a.i < n)){ if (!G.cj) return; G.cj = null; gPush(); return; }
+  if (!G.cj){ const [p, c] = CJ_M[G.mode].cast(); G.cj = {s: now, p, c}; } G.cj.i = Math.floor(a.i); G.cj.at = now + 60; gPush();
+}
+/* quem aparece: a mesa de verdade, até seis. Faltando gente, entram nomes de exemplo */
+function cjCast(ids, min){
+  const p = ids.slice(0, 6), c = {}; p.forEach(id => { if (!NET.roster.some(r => r.id === id)) c[id] = gCard(id); });
+  [['Bia', 'star', '#ff8fb1'], ['Léo', 'ball', '#6cc8ff'], ['Duda', 'moon', '#b993ff'], ['Rui', 'sun', '#ffb27a']].forEach(([name, icon, accent], i) => { if (p.length < min){ const id = 'cj-' + i; p.push(id); c[id] = {id, name, icon, accent}; } }); return [p, c];
+}
+function cjOff(){
+  if (CJ.go) CJ.go.stop(); const el = CJ.el; if (!el) return; if (CJ.st) CJ.st.off(); if (CJ.ro) CJ.ro.disconnect(); Object.assign(CJ, {k:'', el:null, st:null, ro:null}); document.body.classList.remove('cjon'); el.inert = true;
+  if (calm()){ el.remove(); return; } el.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(18px)'}], {duration:220, easing:'ease-in', fill:'forwards'}).onfinish = () => el.remove();
+}
+/* ---- da explicação para a partida: o anfitrião começa e uma passagem do próprio jogo cobre a tela; quando ela abre, a partida já está embaixo.
+   O anfitrião marca a hora em G.cjo (cjLeave) e empurra o começo da partida (G.at) para a hora em que a cobertura abre. CJ_M[jogo].out desenha a passagem. */
+const CJ_C = 540, CJ_O = 660, CJ_E = 1300;   // fechou, começa a abrir, acabou (ms)
+function cjLeave(){ G.cj = null; const now = Date.now(), at = now + 60; if (!CJ_M[G.mode] || !CJ_M[G.mode].out) return; G.cjo = {at}; if (G.at > now - 400){ const d = at + CJ_O - G.at; G.at += d; if (G.til > now) G.til += d; } }
+/* a passagem que ainda falta mostrar neste aparelho; quem chega muito depois vai direto para a partida */
+const cjOut = () => { const o = G && G.phase !== 'setup' && G.cjo; return o && CJ_M[G.mode] && CJ_M[G.mode].out && CJ.done !== o.at && hostNow() - o.at < 1500 + netSlack() ? o : null; };
+/* quem fechou a explicação está na preparação: uma cópia dela segura a tela até a cobertura fechar */
+function cjGhost(){
+  if (TV.on || CJ.el || CJ.go || modeEl.hidden || !modeEl.firstElementChild || !cjOut() || calm()) return; const r = modeEl.getBoundingClientRect(), n = modeEl.cloneNode(true), a = im$$('.mb', modeEl), g = CJ.gh = imEl('cj-gh'); n.inert = true; n.style.cssText = '';
+  g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; g.append(n); modeEl.after(g); im$$('.mb', n).forEach((e, i) => { e.scrollTop = a[i].scrollTop; });
+}
+function cjGo(o){
+  CJ.done = o.at; const el = CJ.el, gh = CJ.gh, out = CJ_M[G.mode].out; CJ.gh = null; if (calm() || !el && !gh || !TV.on && !modeOpen()){ if (gh) gh.remove(); if (el) cjOff(); return; }
+  if (CJ.st) CJ.st.tk++; if (CJ.ro) CJ.ro.disconnect(); if (el) el.inert = true; document.body.classList.add('cjon');
+  const W = TV.on ? TV.el.clientWidth : innerWidth, H = TV.on ? TV.el.clientHeight : innerHeight, d = TV.on ? 1 : Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), x = c.getContext('2d'); c.className = 'cj-ou' + (TV.on ? ' cj-ot' : ''); c.width = W * d; c.height = H * d; x.scale(d, d); (TV.on ? TV.el : document.body).append(c);
+  /* a tela pequena vem para a frente enquanto a cobertura fecha */
+  if (el){
+    im$$('.cj-hr,.cj-tp,.cj-ft', el).forEach(e => e.animate([{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'})); const f = im$('.cj-ph', el), r = f.getBoundingClientRect(), b = el.getBoundingClientRect(), k = r.width / f.offsetWidth, K = Math.max(k * 1.35, b.width / CJ_W, b.height / CJ.h);
+    f.animate([{transform:`scale(${k})`}, {transform:`translate(${b.left + b.width / 2 - r.left - r.width / 2}px,${b.top + b.height / 2 - r.top - r.height / 2}px) scale(${K})`}], {duration:CJ_C, easing:'cubic-bezier(.5,.05,.7,.6)', fill:'forwards'});
+  }
+  const t0 = performance.now() - Math.min(200, Math.max(0, hostNow() - o.at)); let raf = 0, shut = false, dead = false;
+  const swap = () => { if (shut) return; shut = true; if (gh) gh.remove(); if (CJ.el === el && el){ CJ.st.off(); el.remove(); Object.assign(CJ, {k:'', el:null, st:null, ro:null}); } document.body.classList.remove('cjon'); out.shut(); };
+  const stop = () => { if (dead) return; dead = true; cancelAnimationFrame(raf); clearTimeout(tm); swap(); c.remove(); CJ.go = null; }, tm = setTimeout(stop, CJ_E + 500);
+  const step = () => { if (dead) return; const t = performance.now() - t0; if (t >= CJ_E){ stop(); return; } x.clearRect(0, 0, W, H); out.draw(x, W, H, t); if (t >= CJ_C + 30) swap(); if (t > CJ_O && CJ.go) CJ.go.w = 1; if (t > CJ_O + 260) c.style.pointerEvents = 'none'; raf = requestAnimationFrame(step); };
+  CJ.go = {stop, w:0}; out.start(); step();
+}
+const cjMix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+/* o diafragma de uma câmera: oito lâminas que fecham girando. k = 0 aberto, 1 fechado; col = [claro, escuro, fio] */
+function cjIris(x, W, H, k, col){
+  const N = 8, cx = W / 2, cy = H / 2, q = Math.PI * 2 / N, D = Math.hypot(W, H), r = D * .56 * (1 - k) / Math.cos(q / 2), a0 = k * 1.15 - .4, F = D * 3, V = i => { const a = a0 + i * q; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }, U = i => { const a = a0 + (i - .5) * q + Math.PI / 2; return [Math.cos(a), Math.sin(a)]; };
+  for (let i = 0; i < N; i++){
+    const p = V(i), n = V(i + 1), u = U(i), v = U(i + 1), m = a0 + (i + .5) * q, li = .5 - .5 * Math.sin(m + .7), ex = (p[0] + n[0]) / 2, ey = (p[1] + n[1]) / 2, g = x.createLinearGradient(ex, ey, ex + Math.cos(m) * D * .5, ey + Math.sin(m) * D * .5); g.addColorStop(0, cjMix(col[1], col[0], .35 + li * .65)); g.addColorStop(1, col[1]);
+    x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[0] + u[0] * F, p[1] + u[1] * F); x.lineTo(n[0] + v[0] * F, n[1] + v[1] * F); x.lineTo(n[0], n[1]); x.closePath(); x.fillStyle = g; x.fill(); x.lineWidth = 1; x.strokeStyle = g; x.stroke();
+  }
+  x.lineWidth = Math.max(1.5, D / 700); x.strokeStyle = col[2]; x.lineCap = 'round'; for (let i = 0; i < N; i++){ const p = V(i), n = V(i + 1), v = U(i + 1); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(n[0] + v[0] * F, n[1] + v[1] * F); x.stroke(); }
+}
+/* o celular de mentira cresce até onde couber */
+function cjFit(){
+  const el = CJ.el; if (!el) return; if (!TV.on && modeEl.offsetWidth) Object.assign(el.style, {left: modeEl.offsetLeft + 'px', top: modeEl.offsetTop + 'px', width: modeEl.offsetWidth + 'px', height: modeEl.offsetHeight + 'px'});
+  const b = im$('.cj-sp', el), f = im$('.cj-ph', el), k = Math.min(b.clientWidth / (CJ_W + 20), b.clientHeight / (CJ.h + 20)); if (!(k > 0)) return; const v = `scale(${k.toFixed(4)})`; if (f.style.transform !== v) f.style.transform = v;
+}
+function cjSync(){
+  if (!cjWant()){ const o = cjOut(); if (o) cjGo(o); else if (!CJ.go || !G) cjOff(); return; } if (CJ.go) cjOff(); const q = G.cj, k = [G.gid, G.mode, q.s, TV.on ? '' : document.documentElement.dataset.scheme + CJ_H()].join('|'), L = cjList(), i = Math.min(q.i, L.length - 1), host = NET.role === 'host' && !TV.on;
+  if (CJ.k !== k){
+    const swap = !!CJ.el && CJ.k.split('|')[2] === String(q.s); if (swap){ CJ.el.remove(); CJ.st.off(); CJ.ro && CJ.ro.disconnect(); } else cjOff();
+    const el = CJ.el = imEl(`cj g-${G.mode}` + (TV.on ? ' cj-tv' : ''), `<div class="cj-hr"><b class="cj-nm">Como joga<span class="cj-gm">${MODE_NM[G.mode]}</span></b>${TV.on ? '' : `<button class="cj-x press" data-cj="x" aria-label="Fechar a explicação">${ico('no')}</button>`}</div>
+      <div class="cj-tp"><div class="cj-bs">${L.map(() => '<i class="cj-sg"></i>').join('')}</div><div class="cj-cap" aria-live="polite"></div></div><div class="cj-sp"><div class="cj-ph"><div class="cj-scr" inert></div></div></div>${TV.on ? '' : '<div class="mf cj-ft"></div>'}`);
+    if (TV.on) TV.el.insertBefore(el, $('#tvFx')); else modeEl.after(el); CJ.k = k; CJ.a = 0; CJ.h = CJ_H(); el.style.setProperty('--cj-h', CJ.h + 'px'); document.body.classList.add('cjon');
+    CJ.st = new (CJ_M[G.mode].stage)(im$('.cj-scr', el)); cjFit(); if (typeof ResizeObserver !== 'undefined'){ CJ.ro = new ResizeObserver(cjFit); CJ.ro.observe(im$('.cj-sp', el)); if (!TV.on) CJ.ro.observe(modeEl); }
+    if (!swap && !calm()) el.animate([{opacity:0, transform:'translateY(26px)'}, {opacity:1, transform:'none'}], {duration:380, easing:IM_EO});
+  }
+  if (CJ.a !== q.at){
+    const first = !CJ.a, back = q.i < CJ.i; CJ.a = q.at; CJ.i = q.i; const S0 = L[i], cap = im$('.cj-cap', CJ.el), old = cap.lastElementChild, n = imEl('cj-tx', `<b class="cj-t1">${S0.t}</b><span class="cj-t2">${S0.d}</span>`); cap.append(n);
+    im$$('.cj-tx', cap).forEach(x => { if (x !== n && x !== old) x.remove(); });
+    if (old){ if (calm() || first) old.remove(); else { old.animate([{opacity: getComputedStyle(old).opacity, transform:'none'}, {opacity:0, transform:`translateX(${back ? 22 : -22}px)`}], {duration:150, fill:'forwards'}).onfinish = () => old.remove(); n.animate([{opacity:0, transform:`translateX(${back ? -26 : 26}px)`}, {opacity:1, transform:'none'}], {duration:380, delay:130, easing:IM_EO, fill:'backwards'}); } }
+    im$$('.cj-sg', CJ.el).forEach((e, j) => e.classList.toggle('on', j <= i)); CJ.st.play(S0, q);
+  }
+  if (!TV.on){ const f = im$('.cj-ft', CJ.el), last = i >= L.length - 1, h = host ? `<button class="nbtn press" data-cj="${i ? 'prev' : 'x'}">${i ? 'Voltar' : 'Pular'}</button>${last ? CJ_M[G.mode].start() : '<button class="nbtn pri press" data-cj="next">Próximo</button>'}` : `<span class="mwait">${last ? 'Tudo pronto. O anfitrião começa' : 'O anfitrião passa para o próximo'}</span>`; if (f._h !== h){ f._h = h; f.innerHTML = h; } }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-cj]'); if (!t || !G) return; const a = t.dataset.cj, host = NET.role === 'host', now = Date.now(); if (now - (MV.cjT || 0) < 350) return; MV.cjT = now;
+  if (a === 'go'){ if (host){ MV.cjNo = 0; act({t:'cj', i:0}); } return; } if (!G.cj) return;
+  if (a === 'x'){ if (host) act({t:'cj', i:-1}); else { MV.cjNo = G.cj.s; renderMode(); } }
+  else if (host && a === 'start'){ if (CJ_M[G.mode].act === 'ssStart') ssBank().then(() => cjOn() && act({t:'ssStart'})); else act({t:'start'}); }
+  else if (host) act({t:'cj', i: G.cj.i + (a === 'prev' ? -1 : 1)});
+});
+/* o que todo palco de explicação sabe fazer: tocar um passo na hora do anfitrião e mover o dedo. Base = o palco do jogo */
+const cjStage = Base => class extends Base {
+  constructor(h){ super(h, false); this.idle = this.calm || (TV.on && !!TV.leve); this.e.classList.toggle('im-still', this.idle); this.ck.innerHTML = ''; this.fg = imEl('cj-fg', CJ_HAND); h.parentNode.append(this.fg); }
+  sync(){} live(){}
+  /* a partida de mentira que as peças do jogo leem (a mesa da explicação e o que o passo puser em fk); nada disto vai para G */
+  get g(){ const L = this.L || []; return {...G, order:L, pl:L, ...this.fk}; }
+  dm(f){ const g = G; G = this.g; try{ return f(); } finally { G = g; } }
+  /* só na explicação: os controles do anfitrião não aparecem */
+  foot(h){ super.foot(h.replace(/<button class="im-hb".*?<\/button>/, '')); }
+  play(S0, q){
+    const t = ++this.tk; this.key = String(q.at); this.rd = ''; this.a0 = q.at; this.late = Math.max(0, hostNow() - q.at); this.clean(); im$$('.cj-rg,.cj-rp', this.e).forEach(x => x.remove()); this.away(); if (!this.L) this.cast(q.p);
+    Promise.resolve().then(() => S0.run(this, t)).catch(e => { if (e) console.error(e); });
+  }
+  /* centro de uma peça, em px do palco; pessoa vem do lugar para onde ela está indo */
+  spot(x){ if (typeof x === 'string'){ const p = this.P[x]; return {x: p.X, y: p.Y, w: p.z, h: p.z, r:'50%'}; } const a = this.e.getBoundingClientRect(), r = x.getBoundingClientRect(), k = a.width / this.W; return {x: (r.left + r.width / 2 - a.left) / k, y: (r.top + r.height / 2 - a.top) / k, w: r.width / k, h: r.height / k, r: getComputedStyle(x).borderRadius}; }
+  /* o dedo vai até a peça e um contorno mostra qual é */
+  go(x, ms = 620){
+    if (this.old) return; const o = this.spot(x), f = this.fg, on = f.classList.contains('on'); if (!on){ f.style.transition = 'none'; f.style.transform = `translate(${this.W * .7}px,${this.H + 20}px)`; f.offsetWidth; }
+    f.style.transition = this.calm ? 'none' : `transform ${ms}ms cubic-bezier(.4,0,.15,1),opacity .2s`; f.classList.add('on'); f.style.transform = `translate(${o.x + o.w * .24}px,${o.y + o.h * .2}px)`;
+    const r = imEl('cj-rg'); r.style.cssText = `left:${o.x - o.w / 2 - 5}px;top:${o.y - o.h / 2 - 5}px;width:${o.w + 10}px;height:${o.h + 10}px;border-radius:${o.r === '50%' ? '50%' : `calc(${o.r} + 5px)`}`; this.e.append(r); this.rg = r; this.an(r, [{opacity:0, transform:'scale(1.35)'}, {opacity:1, transform:'none'}], {duration:420, delay: ms * .4, easing:IM_EO, fill:'backwards'});
+  }
+  tap(x){
+    if (this.old) return; const o = this.spot(x), r = this.rg; this.an(this.fg.firstChild, [{transform:'none', easing:'ease-in'}, {transform:'scale(.8) rotate(-7deg)', offset:.32, easing:'cubic-bezier(.3,1.5,.5,1)'}, {transform:'none'}], {duration:420});
+    const p = imEl('cj-rp'); p.style.cssText = `left:${o.x}px;top:${o.y}px`; this.e.append(p); const a = this.an(p, [{opacity:.9, transform:'scale(.2)'}, {opacity:0, transform:'scale(1.5)'}], {duration:520, delay:120, easing:'ease-out', fill:'both'}); if (a) a.onfinish = () => p.remove(); else p.remove();
+    if (r){ this.rg = null; const b = this.an(r, [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(1.12)'}], {duration:300, delay:160, fill:'both'}); if (b) b.onfinish = () => r.remove(); else r.remove(); }
+  }
+  away(){ this.fg.style.transition = 'opacity .25s'; this.fg.classList.remove('on'); if (this.rg){ this.rg.remove(); this.rg = null; } }
+};
+
+/* escrever no saco preto: serve a todo jogo com saco. w = o que é escrito, sub e say = os textos em volta */
+async function cjBag(s, t, w, sub, say){
+  s.title('Saco preto', sub); s.foot(imSay(say)); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); });
+  const A = s.A, [f] = s.put(`<div class="cj-eb" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y + 6}px"><div class="cj-ef"><span class="cj-ew"><span class="cj-ec"></span></span><span class="nbtn pri cj-ea">Adicionar</span></div><div class="cj-es">${ssBagW('cj-eg')}</div></div>`), c = im$('.cj-ec', f), b = im$('.cj-ea', f);
+  if (s.old) return; c.textContent = ''; await s.til(700, t); for (let i = 1; i <= w.length; i++){ c.textContent = w.slice(0, i); await s.til(700 + i * 52, t); }
+  s.go(b); await s.til(2950, t); s.tap(b); s.snd('fita'); await s.til(3120, t); const o = s.spot(c), g = s.spot(im$('.ss-bagsvg', f)), p = imEl('cj-ep', esc(w)); p.style.cssText = `left:${o.x}px;top:${o.y}px`; c.textContent = ''; s.e.append(p);
+  const a = s.an(p, [{transform:'translate(-50%,-50%)', easing:'cubic-bezier(.3,0,.4,1)'}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .62 - o.y}px) rotate(-6deg) scale(.7)`, offset:.6, easing:'ease-in'}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .34 - o.y}px) rotate(3deg) scale(.3)`, opacity:1, offset:.95}, {transform:`translate(-50%,-50%) translate(${g.x - o.x}px,${g.y - g.h * .3 - o.y}px) scale(.2)`, opacity:0}], {duration:900, fill:'forwards'}); if (a) a.onfinish = () => p.remove(); else p.remove();
+  await s.til(3960, t); s.snd('junta', 1); s.an(im$('.ss-bagsvg', f), [{transform:'none'}, {transform:'scale(1.08,.93)'}, {transform:'scale(.98,1.03)'}, {transform:'none'}], {duration:420}); s.away();
+}
+
+/* laboratório: “Como joga” e “Da explicação à partida”, iguais em todo jogo (…how e …go) */
+async function cjLab(what, W){
+  MV.cjNo = 0; labUp(); if (/how$/.test(what)){ act({t:'cj', i:0}); await W(2600); return; } act({t:'cj', i: cjList().length - 1}); await W(3400); act({t: CJ_M[G.mode].act || 'start'}); for (let i = 0; i < 60 && G && G.phase === 'intro'; i++) await W(200); await W(CJ_E + 1200);
+}
+
+/* ---------- É a Sua Cara ---------- */
+const CA_CJQ = [{t:'Quem canta mais alto no chuveiro?', h:'Voz do banheiro'}, {t:'Quem demora mais para sair de casa?', h:'Já estou chegando'}].map(q => ({...q, k:'dia', c:['', 'Dia a dia', '#ffb629', 'coffee']}));
+class CaCj extends cjStage(CaStage) {
+  /* a partida de mentira que o palco lê: as regras são as da mesa, e nada disto vai para G */
+  get g(){ const L = this.L || [], to = {}; L.forEach((i, j) => { to[i] = j === 1 ? L[0] : j === 4 ? L[2] : L[1]; }); const hand = caHand(), sus = L.filter(x => Object.values(to).includes(x)), n = Object.values(to).filter(x => x === L[1]).length;
+    const V = G.cfg.show ? to : Object.fromEntries(Object.values(to).map((x, j) => ['a' + j, x])); return {...G, phase:'reveal', q: this.cq || CA_CJQ[0], round:1, spin:1, order:L, pl:L, voted:[], ri:0, rv: hand ? {to:{}, sus:[], win:[L[1]], top:[L[1]], hit:[], n:0, m:0} : {to: V, sus, cand:sus, ord: Object.keys(V), key:-1, win:[L[1]], top:[L[1]], hit: G.cfg.show ? L.filter(i => to[i] === L[1]) : [], n, m: L.length}, ...this.fk}; }
+  pimDbl(){ return 0; } pimGain(){}   // na foto da explicação ninguém pediu pimenta: ela tem o próprio passo
+  ask(m){ this.dm(() => super.ask(m)); } pose(m, still){ this.dm(() => super.pose(m, still)); }
+  field(){ const c = {...G.cfg, vtime:0}; return this.dm(() => { G.cfg = c; return super.field(); }); }
+}
+const CA_CJH = {t:'Quem ainda olha o perfil do ex toda semana?', h:'Visita guiada ao passado', k:'ex', c:['', 'Ex e recaída', '#ff6b8a', 'ghost'], pm:{k:'ex', h:1}};   // a pergunta quente do passo da pimenta
+/* as pessoas nos lugares da votação, com a pergunta no alto */
+const caCjV = (s, st) => { if (!s.qc) s.ask('vote'); else s.pose('vote'); s.put(''); s.grid(s.ids(), s.field(), 98, true, {d:620, st}); s.look(s.W / 2, 60); };
+const caCjF = (n, m, ok, no) => (G.cfg.swap ? imBt(`Pedir troca<small class="im-bs">${n} de ${m}</small>`, 'ask', 0) : '') + imBt('Confirmar', 'vote', 1, ok ? '' : 'disabled');
+const caCjB = (s, a) => im$(`.im-ft [data-im="${a}"]`, s.e);
+const CA_CJ = {
+  bag(s, t){ s.gone(); return cjBag(s, t, 'Quem ri na hora mais séria?', 'Perguntas de todos', 'Ninguém sabe quem escreveu'); },
+  async ask(s, t){
+    s.cq = CA_CJQ[0]; s.gone(); s.put(''); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Dia a dia'); s.foot(imSay('Quem é a cara disso?')); const A = s.A; s.grid(s.ids(), {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); await s.til(350, t); s.ask('mid'); s.look(s.W / 2, A.y + A.h * .4); await s.til(1500, t);
+    s.ids().forEach((i, k) => s.run(k * 90, () => s.hop(i, -10, {duration:360})));
+  },
+  async swap(s, t){
+    const m = (s.ids().length >> 1) + 1, L = s.ids(); s.cq = CA_CJQ[0]; s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Toque em quem é a cara disso'); caCjV(s, 0); s.foot(caCjF(0, m, 0)); const b = caCjB(s, 'ask');
+    await s.til(900, t); s.go(b); await s.til(1750, t); s.tap(b); s.snd('fita'); const n = k => { const x = im$('.im-bs', b); if (x){ x.textContent = `${k} de ${m}`; s.an(x, [{transform:'scale(1.35)'}, {transform:'none'}], {duration:260}); } };
+    n(1); for (let k = 2; k <= m; k++){ await s.til(1750 + (k - 1) * 520, t); if (k === 2) s.away(); n(k); s.snd('conta', k); s.hop(L[k - 1], -12, {duration:360}); }
+    await s.til(2500 + (m - 1) * 520, t); s.cq = CA_CJQ[1]; s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Pergunta trocada'); s.foot(imSay('Quem é a cara disso?')); const A = s.A; s.grid(L, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); s.ask('mid');
+  },
+  async pass(s, t){
+    const w = s.ids().slice(1).find(caNd) || s.ids()[2], F = s.field(), z = Math.min(130, F.h * .4), x = F.x + F.w / 2, y = F.y + F.h * .34; s.cq = CA_CJQ[+G.cfg.swap]; if (!s.qc) s.ask('vote'); else s.pose('vote'); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'O voto é secreto'); s.foot(imBt('Sou eu', 'sou', 1));
+    s.ids().forEach(i => { if (i !== w){ const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); } }); s.at(w, x, y, z, {n:false, zi:8, d:620}); s.puff(w, 1.08, {duration:600, delay:420}); s.put(`<div class="im-tx" style="left:${F.x}px;right:auto;width:${F.w}px;top:${y + z / 2 + 16}px">Passe o celular para ${esc(gName(w))}<small class="im-sm">Ninguém mais olha a tela</small></div>`); s.snd('vez', 1);
+    const b = caCjB(s, 'sou'); await s.til(1500, t); s.go(b); await s.til(2350, t); s.tap(b); s.snd('carta'); await s.til(2700, t); s.away(); caCjV(s, 0); s.foot(caCjF(0, 0, 0).replace(/<small.*?<\/small>/, '')); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Toque em quem é a cara disso');
+  },
+  async vote(s, t){
+    const L = s.ids(), n = L.length, m = (n >> 1) + 1, w = L[1]; s.cq = CA_CJQ[+(G.cfg.swap && !caHand())]; s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'Toque em quem é a cara disso'); caCjV(s, 0); s.foot(caCjF(0, m, 0));
+    await s.til(850, t); s.go(w); await s.til(1650, t); s.tap(w); await s.til(1770, t); s.cls(w, 'pk', 1); s.shades(.42, w); s.puff(w, 1.14, {duration:460}); s.look(s.P[w].X, s.P[w].Y); s.snd('fita'); const c = caCjB(s, 'vote'); if (c) c.disabled = false;
+    await s.til(2500, t); if (c) s.go(c); await s.til(3300, t); if (c) s.tap(c); s.snd('no'); await s.til(3650, t); s.away(); s.cls(w, 'pk', 0); s.shades(0); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'A mesa está votando');
+    s.foot('<span class="im-fx cj-en"></span>'); const f = k => { const e = im$('.cj-en', s.e); if (e) e.textContent = k >= n ? 'Todos votaram' : `${k} de ${n} votaram`; }; f(1); s.badge(L[0], IM_CHK); for (let k = 1; k < n; k++){ await s.til(3900 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f(k + 1); }
+  },
+  async hand(s, t){
+    const w = s.ids()[1]; s.cq = CA_CJQ[0]; s.title('Pense em alguém', `Pergunta 1 de ${G.cfg.rounds}`); caCjV(s, 0); s.foot(imSay('Prepare o dedo')); await s.til(900, t); s.title('Preparar…', `Pergunta 1 de ${G.cfg.rounds}`); s.e.classList.add('ca-cnt');
+    for (let i = 0; i < 4; i++){ await s.til(1100 + i * 800, t); if (!s.still) s.dm(() => s.big([3, 2, 1, 'Já!'][i], i)); if (i === 3) s.foot(imSay('Dedo no ar!')); } await s.til(4700, t); s.e.classList.remove('ca-cnt'); s.title('Quem teve mais dedos?', `Pergunta 1 de ${G.cfg.rounds}`); s.foot(imBt('Recontar', 'count', 0) + imBt('Confirmar', 'mark', 1, 'disabled'));
+    await s.til(5200, t); s.go(w); await s.til(6000, t); s.tap(w); await s.til(6120, t); s.cls(w, 'pk', 1); s.shades(.42, w); s.puff(w, 1.14, {duration:460}); s.snd('fita'); const c = caCjB(s, 'mark'); if (c) c.disabled = false; await s.til(6700, t); if (c) s.go(c); await s.til(7450, t); if (c) s.tap(c); s.snd('no'); await s.til(7900, t); s.away();
+  },
+  photo(s, t){ s.cq = CA_CJQ[+(G.cfg.swap && !caHand())]; return CA_PH.reveal(s, t); },
+  /* a primeira pessoa pede a pimenta e a pergunta seguinte já entra em brasa. f roda com a partida de mentira na hora do pedido */
+  async pim(s, t){
+    const L = s.ids(), who = L[0], n = Math.min(2, G.cfg.rounds), f = (o, g) => { s.fk = {phase:'vote', round:1, pl:[...L, myId()], pm:null, pmu:{}, pmb:{}, totals: Object.fromEntries([...L, myId()].map(i => [i, G.cfg.pimx || 0])), ...o}; try{ return s.dm(g); } finally { s.fk = null; } };
+    s.cq = CA_CJQ[0]; s.gone(); s.title(`Pergunta 1 de ${G.cfg.rounds}`, 'A próxima pode vir quente'); s.foot(imSay('A pimenta vale para a próxima')); caCjV(s, 0); s.rd = s.key; s.pmK = ''; if (s.pb) s.pb._s = ''; f({}, () => s.pimBt());
+    await s.til(900, t); s.go(s.pb); await s.til(1650, t); s.tap(s.pb); await s.til(1770, t); f({}, () => s.pimSh()); im$('.im-hs', s.e).scrollTop = 1e4; await s.til(2500, t); const b = im$('.im-hs [data-im="pimgo"]', s.e); if (b) s.go(b); await s.til(3600, t); if (b) s.tap(b); await s.til(3820, t); s.away(); s.shut();
+    await s.til(4000, t); const pm = {by: who, at: 1}; f({pm}, () => { s.pimBt(); if (s.idle) s.pimTag(who, 1); else s.pimIn(); });
+    await s.til(4000 + CA_PM.ask + 250, t); s.pimTag(''); if (s.pb) s.pb.hidden = true; s.cq = CA_CJH; s.gone(); s.title(`Pergunta ${n} de ${G.cfg.rounds}`, `Pimenta de ${gName(who)}`); s.foot(imSay('Esta veio quente!')); const A = s.A; s.grid(L, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); s.snd('baforada'); s.ask('mid');
+  },
+  async score(s, t){
+    const L = s.ids(), b0 = {}, b1 = {}, sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)); L.forEach((i, j) => { b0[i] = [4, 3, 1, 2, 0, 1][j]; b1[i] = b0[i] + [1, 3, 1, 0, 1, 2][j]; }); s.gone(); s.put(''); s.title('Placar', 'Fim da partida'); s.foot(imSay('Vence quem somar mais')); s.rank(sort(b0), b0, 6, 1); s.snd('junta', 1);
+    await s.til(1100, t); s.snd('puxa'); s.rank(sort(b0), b1, 6); await s.til(2200, t); s.snd('troca'); const o = sort(b1); s.rank(o, b1, 6); await s.til(3000, t); s.bits(s.P[o[0]].X, s.P[o[0]].Y, 30); s.puff(o[0], 1.2, {duration:520}); s.snd('no');
+  }
+};
+/* ---------- Impostor ----------
+   O primeiro da lista é quem segura o celular da explicação, e o terceiro é o impostor. Aqui a mesa pode saber de tudo: a palavra e os papéis são inventados. */
+const IM_CJW = 'Guarda-chuva', IM_CJD = ['Chuva', 'Cabo', 'É útil', 'Abre', 'Molhado', 'Preto'];
+class ImCj extends cjStage(ImStage) {
+  constructor(h){ super(h); this.fk = {cat: G.cfg.cat ? 'Objetos' : '', nimp:1}; }
+  /* a carta de verdade: r = {w} inocente, {i:1} impostor */
+  show(r){ this.text(this.dm(() => imCard(r))); }
+  open(on){ this.cd.classList.toggle('op', on); this.snd(on ? 'carta' : 'esconde'); }
+  /* balão de quem fala (ou o que a pessoa escreveu), embaixo do rosto */
+  say(i, x, k = 1){ const p = this.P[i], e = imEl('im-bl', esc(x)); e.classList.add('im-it'); e.style.cssText = `left:${p.X}px;top:${p.Y + p.z * .5 + 30}px`; if (k) this.put(''); this.ui.append(e); this.an(e, [{opacity:0, transform:'translate(-50%,16px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:420, easing:IM_EO}); }
+  /* a vez de alguém: no meio, na luz, e o resto da mesa no escuro */
+  turn(i, k){
+    const f = this.fr, z = Math.min(124, f.h * .42), x = this.C[0], y = f.y + f.h * .32; this.put(''); this.seats(this.ids(), {d:600}); this.at(i, x, y, z, {n:false, zi:8, d:600}); this.shades(.74, i); this.night(1); this.halo(0, 0, 0); this.dark.to({a:.62, x, y, r: z * .16}, 190, u => u); this.run(380, () => { this.halo(x, y, z); this.dark.to({a:.36, x, y: y + 4, r: z * 1.02}, 480, imPop); });
+    this.cls(null, 'tk', 0); this.cls(i, 'tk', 1); this.look(x, y); this.gaze(i); this.title('Dicas', gName(i)); this.snd('vez', k);
+  }
+  calmDown(){ this.night(0); this.halo(0, 0, 0); this.glow(0, 0, 0); this.dark.to({a:0}, 300); this.cls(null, 'tk', 0); }
+}
+const imCjB = (s, a) => im$(`.im-ft [data-im="${a}"]`, s.e), imCjK = '<span class="im-sp0"></span>';   // o lugar da carta no rodapé
+/* mesa mascarada, com a carta no rodapé ou fora de cena */
+const imCj0 = (s, card) => { s.calmDown(); s.cls(null, 'on-m', 1); s.cls(null, 'pk', 0); s.ids().forEach(i => s.badge(i, '')); s.cd.classList.remove('op'); s.show({w: IM_CJW}); s.card(card); s.put(''); s.room.mood('calm'); };
+const IM_CJ = {
+  bag(s, t){ s.calmDown(); s.card(0); return cjBag(s, t, IM_CJW, 'Palavras de todos', 'Ninguém sabe quem escreveu'); },
+  async card(s, t){
+    const L = s.ids(), A = s.A, know = G.cfg.know && imK(Math.max(3, gPlayers().length)) > 1, hint = x => s.put(`<div class="im-tx im-hn1" style="top:${A.y + A.h - 94}px">${x}</div>`); imCj0(s, 1); hint('Segure a carta para ver'); s.title('Sua carta', 'Não deixe ninguém ver'); s.grid(L, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 44, false); s.foot((G.cfg.swap ? imBt(`Pedir troca<small class="im-bs">0 de ${(L.length >> 1) + 1}</small>`, 'ask', 0) : '') + imBt('Já vi', 'seen', 1));
+    await s.til(900, t); s.go(s.cd); await s.til(1650, t); s.tap(s.cd); await s.til(1800, t); s.open(true); hint('Esta é a carta de um inocente'); await s.til(3800, t); s.open(false); s.away(); await s.til(4300, t); s.show({i:1, m: know ? [L[3]] : []}); s.room.mood('red'); hint('E esta é a do impostor'); await s.til(4500, t); s.open(true); await s.til(5200, t);
+  },
+  async clue(s, t){
+    const L = s.ids(), cl = G.cfg.cl; imCj0(s, 2); s.room.mood('talk'); s.seats(L, {st:0}); s.title('Dicas', 'Uma por vez'); s.foot(imCjK + imSay('As dicas vão começar')); await s.til(500, t);
+    s.turn(L[0], 0); s.foot(imCjK + (cl === 'note' ? (G.cfg.clo ? imBt('Só falei', 'clue', 0) : '') + imBt(G.cfg.clo ? 'Escrever' : 'Escrever a dica', 'note', 1) : imBt('Já dei a dica', 'clue', 1))); const b = imCjB(s, cl === 'note' ? 'note' : 'clue');
+    if (cl !== 'note'){ await s.til(1300, t); s.say(L[0], IM_CJD[0]); s.snd('pulo', 0); } await s.til(1700, t); s.go(b); await s.til(2450, t); s.tap(b); s.snd('no'); if (cl === 'note'){ await s.til(2700, t); s.say(L[0], IM_CJD[0]); } await s.til(3300, t); s.away();
+    for (let k = 1; k < 3; k++){ const T0 = 3400 + (k - 1) * 2000; await s.til(T0, t); s.badge(L[k - 1], IM_CHK); s.turn(L[k], k); s.foot(imCjK + imSay(k === 2 ? 'Dica vaga. Suspeito!' : `É a vez de ${esc(gName(L[k]))}`)); await s.til(T0 + 900, t); s.say(L[k], IM_CJD[k]); s.snd('pulo', k); }
+  },
+  async write(s, t){
+    const L = s.ids(), n = L.length; imCj0(s, 2); s.room.mood('talk'); s.seats(L, {st:0}); s.title('Dicas', 'Todos ao mesmo tempo'); const f = s.fr; s.put(`<div class="im-tx im-mid" style="left:${f.x + 8}px;right:auto;width:${f.w - 16}px;top:${s.C[1] - 46}px"><span class="im-wt">Escrevam a dica</span><small class="im-sm im-cnt"></small><span class="im-my"></span></div>`); s.look(...s.C);
+    const f1 = k => s.q('.im-cnt').forEach(e => { e.textContent = `${k} de ${n} já escreveram`; }); f1(0); s.foot(imCjK + imBt('Escrever a dica', 'note', 1)); const b = imCjB(s, 'note'); await s.til(900, t); s.go(b); await s.til(1650, t); s.tap(b); await s.til(1900, t); s.q('.im-my').forEach(e => { e.innerHTML = `<span class="im-myb" style="font-size:22px">${IM_CJD[0]}</span>`; s.an(e.firstChild, [{opacity:0, transform:'translateY(14px) scale(.8)'}, {opacity:1, transform:'none'}], {duration:420, easing:IM_SPRING}); }); s.foot(imCjK + imBt('Mudar a dica', 'note', 0));
+    for (let k = 0; k < n; k++){ await s.til(2050 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f1(k + 1); if (k === 1) s.away(); }
+    await s.til(2900 + n * 260, t); s.away(); L.forEach(i => s.badge(i, '')); s.fk = {...s.fk, step:1, cl: L.map((i, j) => [1, i, IM_CJD[j]])}; s.put(''); s.lit = new Set(); s.title('As dicas da mesa', 'Aparecem juntas'); s.foot(imCjK + imSay('Leiam e comentem')); s.dm(() => s.board(1, {st:14})); s.snd('junta', 1);
+    for (let k = 0; k < n; k++){ await s.til(3700 + n * 260 + k * 220, t); s.lit.add(L[k]); s.dm(() => s.fill()); s.snd('pulo', k); s.puff(L[k], 1.14, {duration:340}); }
+  },
+  async decide(s, t){
+    const L = s.ids(), n = L.length, N = (n >> 1) + 1, V = [1, 0, 1, 1, 1, 0]; if (s.cb) s.board(0); imCj0(s, 2); s.fk = {...s.fk, step:1, cl:[], dec:{}, dw:null, dby:0, ph:0}; s.dm(() => { IM_PH.decide(s, t).catch(() => {}); }); s.dN = N; s.rd = ''; const ft = x => s.foot(imCjK + imSay(x)); ft('Toque no lado que você prefere');
+    const b = im$$('.im-db', s.ui)[1]; await s.til(1000, t); s.go(b); await s.til(1750, t); s.tap(b); const put = k => { s.fk = {...s.fk, dec: {...s.fk.dec, [L[k]]: V[k]}}; s.dm(() => IM_LV.decide(s)); ft('A mesa está decidindo'); }; await s.til(1900, t); put(0); s.away();
+    let c = 1, k = 1, T0 = 2300; for (; k < n && c < N; k++, T0 += 420){ await s.til(T0, t); put(k); if (V[k]) c++; } await s.til(T0 + 350, t); s.fk = {...s.fk, dw:1}; s.dm(() => IM_LV.decide(s)); ft('Hora de votar');
+  },
+  async vote(s, t){
+    const L = s.ids(), n = L.length, me = L[0], C = L.slice(1), w = L[2], A = s.A, bh = 66; if (s.cb) s.board(0); imCj0(s, 2); s.room.mood('vote'); s.title(`Quem ${imK(Math.max(3, gPlayers().length)) > 1 ? 'são os impostores' : 'é o impostor'}?`, 'Seu voto é secreto'); s.grid(C, {x: A.x + 6, y: A.y + 6, w: A.w - 12, h: A.h - bh - 16}, 92, true, {d:700}); s.at(me, A.x + 40, A.y + A.h - bh / 2, 54, {n:false});
+    const vm = x => s.put(`<div class="im-tx im-vm" style="left:${A.x + 80}px;right:14px;top:${A.y + A.h - bh / 2 - 18}px;height:36px;text-align:left"><span class="im-vmt">${x}</span></div>`); vm('Toque em quem você suspeita'); s.foot(imCjK + imBt('Confirmar', 'vote', 1, 'disabled')); const b = imCjB(s, 'vote');
+    await s.til(1000, t); s.go(w); await s.til(1750, t); s.tap(w); await s.til(1870, t); s.cls(w, 'pk', 1); s.shades(.42, w); s.puff(w, 1.12, {duration:460}); s.look(s.P[w].X, s.P[w].Y); s.snd('fita'); vm(`Você suspeita de ${esc(gName(w))}`); b.disabled = false;
+    await s.til(2600, t); s.go(b); await s.til(3350, t); s.tap(b); s.snd('no'); await s.til(3700, t); s.away(); s.cls(w, 'pk', 0); s.shades(0); vm('A mesa está votando'); const f = k => s.foot(imCjK + imSay(k >= n ? 'Todos votaram' : `Voto confirmado · ${k} de ${n}`)); f(1); s.badge(me, IM_CHK); for (let k = 1; k < n; k++){ await s.til(3950 + k * 260, t); s.badge(L[k], IM_CHK); s.snd('conta', k); f(k + 1); }
+  },
+  async drop(s, t){
+    const L = s.ids(), id = L[2], A = s.A, x = A.x + A.w / 2, y = A.y + A.h * .4, z = A.h * .33, O = L.filter(i => i !== id), last = G.cfg.last, p = s.P[id], m = (L.length >> 1) + 1; s.e.classList.remove('im-chit', 'im-cvic'); imCj0(s, 0); L.forEach(i => { s.face(i); s.cls(i, 'nk', 0); s.cls(i, 'wide', 0); }); s.acc = [x, y, z];
+    s.night(1); s.shades(.8, id); s.halo(x, y, z); s.room.mood('tense'); s.dark.to({a:.42, x, y, r: z * .72}, 700); s.crowd(O, {o:.92}); s.at(id, x, y, z, {n:false, zi:9, d:800}); s.look(x, y); s.title(gName(id), `${m} votos`); s.foot(imSay('Quem está atrás da máscara?')); s.snd('vez', 0);
+    await s.til(1000, t); s.snd('rufar'); s.an(p.k, Array.from({length:19}, (_, i) => ({transform:`rotate(${(i % 2 ? 1 : -1) * i * .28}deg)`})), {duration:1100}); await s.til(2100, t); s.snd('escorrega'); s.an(p.k, [{transform:'none', easing:'cubic-bezier(.4,0,.2,1)'}, {transform:'rotate(-27deg)', offset:.45, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'rotate(-22deg)'}], {duration:600, fill:'forwards'});
+    await s.til(2700, t); s.snd('cai'); s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(id, 'grin'); s.fall(id, 'rotate(-22deg)'); s.flood(x, y, 'im-chit'); s.bits(x, y); s.room.mood('red'); O.forEach((i, k) => { s.cls(i, 'wide', 1); s.hop(i, -16, {duration:380, delay: k * 22}); }); s.foot(imSay('A mesa acertou')); s.run(470, () => s.veil('Era o impostor!', last === 'no' ? `A palavra era ${IM_CJW}` : 'Mas ainda tem a última chance'));
+    if (last === 'no'){ await s.til(4300, t); return; } await s.til(5000, t); s.title('Última chance', last === 'voice' ? 'O impostor diz a palavra em voz alta' : 'O impostor digita a palavra'); s.say(id, IM_CJW + '?'); s.snd('pulo', 1); s.foot(imVb('Errou', 'no', 'no') + imVb('Acertou', 'ok', 'ok')); const b = imCjB(s, 'ok');
+    if (last === 'type') s.foot(imSay('O app confere a resposta')); else { await s.til(5700, t); s.go(b); await s.til(6450, t); s.tap(b); } await s.til(6700, t); s.snd('acertou'); s.hop(id, -20, {duration:460, iterations:2}); s.foot(imSay('Acertou: 2 pontos para o impostor')); await s.til(7000, t); s.away();
+  },
+  async score(s, t){
+    const L = s.ids(), b0 = {}, b1 = {}, sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)); L.forEach((i, j) => { b0[i] = [4, 5, 3, 2, 1, 2][j]; b1[i] = b0[i] + [2, 0, 3, 1, 1, 1][j]; }); s.e.classList.remove('im-chit', 'im-cvic'); imCj0(s, 0); L.forEach(i => { s.face(i); s.cls(i, 'nk', 0); s.cls(i, 'wide', 0); }); s.title('Placar', `Rodada 1 de ${G.cfg.rounds}`); s.foot(imSay('Vence quem somar mais')); s.rank(sort(b0), b0, 6, 1); s.snd('junta', 1);
+    await s.til(1100, t); s.snd('puxa'); s.rank(sort(b0), b1, 6); await s.til(2200, t); s.snd('troca'); const o = sort(b1); s.rank(o, b1, 6); await s.til(3000, t); s.bits(s.P[o[0]].X, s.P[o[0]].Y, 26); s.puff(o[0], 1.2, {duration:520}); s.snd('no');
+  }
+};
+/* a passagem do Impostor: a máscara do baile vem até cobrir a tela, e a partida é vista por dentro de um dos olhos, que se abre */
+const IM_CJP = typeof Path2D === 'undefined' ? null : new Path2D(IM_MK), IM_CJE = (x, w, h) => { x.beginPath(); x.moveTo(-w, h * .1); x.bezierCurveTo(-w * .55, -h * 1.15, w * .5, -h * 1.2, w, -h * .12); x.bezierCurveTo(w * .55, h * 1.1, -w * .5, h * 1.15, -w, h * .1); x.closePath(); };
+function imCjOut(x, W, H, t){
+  const D = Math.hypot(W, H), m = Math.min(W, H), p = Math.min(1, t / CJ_C), q = imCl((t - CJ_O) / (CJ_E - CJ_O), 0, 1), k = m / 100 * .16 * Math.pow(90, Math.pow(p, 1.12)), full = imCl((p - .7) / .28, 0, 1), g = x.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, D * .62); g.addColorStop(0, '#a01a66'); g.addColorStop(1, '#3d0a2e');
+  if (p < 1){
+    x.save(); x.translate(W / 2, H / 2 + (1 - p) * H * .1); x.rotate((1 - p) * -.32); x.scale(k, k); x.translate(-50, -34); x.globalAlpha = Math.min(1, p * 9); x.fillStyle = '#8c1459'; x.fill(IM_CJP); x.lineWidth = 2.6; x.strokeStyle = '#ffc46b'; x.stroke(IM_CJP);
+    [[31, -1], [69, 1]].forEach(([c, d]) => { x.save(); x.translate(c, 34); x.scale(d, 1); IM_CJE(x, 13.5, 8.6); x.fillStyle = '#2a0720'; x.fill(); x.lineWidth = 1.8; x.stroke(); x.restore(); }); x.restore();
+  }
+  if (full > 0){ x.globalAlpha = full; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+    /* losangos dourados bem apagados, como a fita do jogo */
+    const u = D / 13; x.save(); x.translate(W / 2, H / 2); x.rotate(-.12 + t * .00012); x.fillStyle = '#ffc46b'; for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++){ const a = u * .13 * full; x.globalAlpha = .28 * full; x.beginPath(); const X = (i + (j & 1) / 2) * u, Y = j * u * .9; x.moveTo(X, Y - a * 1.6); x.lineTo(X + a, Y); x.lineTo(X, Y + a * 1.6); x.lineTo(X - a, Y); x.closePath(); x.fill(); } x.restore(); }
+  if (t > CJ_C + 20){
+    const o = Math.min(1, (t - CJ_C) / 150), e = q * q * (.35 + .65 * q), w = m * .26 + e * D * 2.4, h = (m * .012 + m * .15 * o * o * .35) + Math.pow(q, 1.3) * m * .16 + e * D * 2.1; x.save(); x.translate(W / 2, H / 2); x.rotate(-.1 * (1 - q)); IM_CJE(x, w, h); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1; x.fill(); x.globalCompositeOperation = 'source-over'; if (t < CJ_O + 130){ x.fillStyle = `rgba(13,2,14,${1 - Math.max(0, (t - CJ_O - 40) / 90)})`; x.fill(); } x.lineWidth = Math.max(4, D * .008) * (1 + e * 3); x.strokeStyle = '#ffc46b'; x.stroke(); x.restore();
+  }
+}
+/* ---------- Super Senha ----------
+   A carta, o controle e o placar são os de verdade: SsStage, ssPlayHTML, ssCnHTML e ssBoardHTML, lidos de uma partida de mentira (fk).
+   O tempo da vez anda um pouco e para (tick), para a explicação nunca chegar ao fim do relógio enquanto o anfitrião conversa. */
+const SS_CJW = [['Pipoca', 1, 'Come no cinema'], ['Girafa', 0, 'Pescoço comprido'], ['Saxofone', 6, 'É de sopro'], ['Praia', 4, 'Tem areia'], ['Bombeiro', 5, ''], ['Guarda-chuva', 3, ''], ['Cachecol', 8, ''], ['Foguete', 9, '']], SS_CJB = ['Vovó dançando', 'A festa da família'];
+const ssCjBag = () => G.cfg.src.includes('bag'), ssCjOpp = () => G.cfg.who === 'opp' && G.cfg.room === 'on';
+class SsCj extends cjStage(ImStage) {
+  constructor(h){ super(h); this.e.classList.add('cj-ss'); this.e.dataset.ssk = 1; this.gl.style.display = 'none'; }
+  mkCard(){ return imEl('ca-none'); }
+  card(){} hold(){}
+  mk(id){ const p = super.mk(id); p.k.innerHTML = '<g class="im-e"></g>'; return p; }
+  snd(k, n){ if (!this.old) ssSnd({fita:'tap', junta:'plop', conta:'step', no:'done'}[k] || k, 1, n); }
+  off(){ this.nl(1); super.off(); }
+  frame(n){ super.frame(n); if (this.sg && !this.idle && !this.dead && n - (this.sT || 0) > 200){ this.sT = n; this.tick(); } }
+  /* quem joga a vez: a primeira pessoa adivinha; quem dá a dica segue o formato */
+  who(){
+    const c = G.cfg, L = this.ids(), n = L.length, nt = Math.max(2, Math.floor(n / Math.max(2, c.tsize))), teams = c.fmt === 'teams' ? Array.from({length: nt}, (_, i) => ({m: L.filter((_, j) => j % nt === i)})) : [];
+    return {teams, k: teams.length ? 't0' : L[0], g: [L[0]], d: teams.length ? teams[0].m.slice(1) : c.fmt === 'solo' && c.sgive === 'all' ? L.slice(1) : [L[1]]};
+  }
+  turn(){
+    const c = G.cfg, w = this.who(), lr = c.mode === 'lr', q = SS_CJW.slice(0, lr ? Math.min(8, Math.max(5, c.lrN)) : 8).map(([w, k]) => ({w, c:k, d:1, s:'app'})); if (ssCjBag()) q[1] = {w: SS_CJB[0], s:'bag', by:[]};
+    return {id:'cj' + this.key, k: w.k, g: w.g, d: w.d, q, lr, dur: (lr ? c.lrTime : c.time) * 1000, t0:1, c0:1, st:'go', rule: c.rounds ? 0 : -1, dev:'', log:''};
+  }
+  base(){ const w = this.who(); this.fk = {teams: w.teams, hist:[], adj:{}, bag:{}, old:0, round:1}; this.e.classList.remove('cj-sv'); }
+  /* a camada da vez: o controle ocupa a tela toda; a carta na testa é um celular deitado por cima do rosto de quem adivinha. Continua a mesma de um passo para o outro */
+  layer(log){
+    const head = ssHead() && !ssCjOpp(); if (this.vw && this.sg.log === log) return this.vw; this.nl(1); const tn = this.turn(), k = this.sn = this.dm(() => { G.tn = tn; return ssPlayHTML(head ? 'head' : 'ctl').replace(/<button class="ss-(endt|fsb).*?<\/button>/g, ''); });
+    this.tn = tn; const A = this.A, el = this.vw = imEl(head ? 'cj-sl cj-sh' : 'cj-sl', head ? `<div class="cj-si">${k}</div><i class="cj-zl"></i><i class="cj-zr"></i>` : k); if (head) el.style.top = A.y + 'px'; this.e.append(el);
+    const st = im$('.ss-st', el); im$('.ss-clk', el).innerHTML = '<span class="cj-sk"></span>'; this.sg = new SsStage(st, head ? 'head' : 'ctl', {bar: im$('.ss-tbar i', el), sc: im$('.ss-sc', el), scN: im$('.ss-sc b', el), tfx: im$('.ss-tfx', el)}); this.sg.quiet = true; this.sg.loud = !this.old; this.s0 = performance.now(); this.lg = log; this.tick();
+    this.an(el, head ? [{opacity:0, transform:'translateY(-30px) rotate(-7deg)'}, {opacity:1, transform:'none'}] : [{opacity:0, transform:'translateY(30px)'}, {opacity:1, transform:'none'}], {duration:460, easing:IM_EO}); return el;
+  }
+  nl(now){ const el = this.vw; if (this.sg) this.sg.kill(); this.vw = this.sg = null; if (!el) return; const a = !now && this.an(el, [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.95)'}], {duration:200, easing:'ease-in', fill:'forwards'}); if (a) a.onfinish = () => el.remove(); else el.remove(); }
+  /* uma marca de quem controla: o, s ou f */
+  mark(r){ if (!this.sg) return; this.lg += r; this.sg.loud = !this.old; this.tick(); }
+  tick(){
+    const g = this.sg, el = this.vw, tn = this.tn; if (!g) return; const u = this.idle ? 0 : Math.min(performance.now() - this.s0, tn.dur * .3), t = tn.dur * .15 + u, v = ssView(tn, this.lg); g.sync(tn, this.lg, tn.t0 + t); const s = im$('.cj-sk', el), x = ssFmtT(tn.dur - t); if (s.textContent !== x) s.textContent = x;
+    const sk = im$('.ss-kb-sk', el), left = ssSkipsLeft(v), last = v.done[v.done.length - 1]; if (!sk) return; im$('small', sk).textContent = left !== Infinity ? `${left} ${left === 1 ? 'restante' : 'restantes'}` : tn.lr ? 'vai para o fim da lista' : ''; im$('.ss-kb-un small', el).textContent = last ? `${tn.q[last.i].w} · ${SS_RN[last.r]}` : 'nada ainda';
+    const li = im$('.ss-lrl', el); if (li){ const h = this.dm(() => ssLrListHTML(tn, v, true, false)); if (li._h !== h){ li._h = h; li.innerHTML = h; } }
+  }
+  /* fala de alguém: g = quem adivinha (ao lado do rosto), senão quem dá a dica */
+  say(x, g){ const A = this.A, w = this.who(), p = this.P[g ? w.g[0] : w.d[0]], e = imEl('cj-sb' + (g ? ' cj-sbg' : ''), esc(x)); this.put(''); e.classList.add('im-it'); e.style.cssText = g ? `left:${p.X + p.z / 2 + 12}px;top:${p.Y + 8}px;max-width:${A.x + A.w - 6 - (p.X + p.z / 2 + 12)}px` : `left:${imCl(p.X, A.x + 80, A.x + A.w - 80)}px;top:${p.Y - p.z / 2 - 10}px;--sx:${p.X - imCl(p.X, A.x + 80, A.x + A.w - 80)}px`; this.ui.append(e); if (g){ const mx = parseFloat(e.style.maxWidth); e.style.maxWidth = 'none'; e.style.width = 'min-content'; for (let f = 14; f > 9 && e.offsetWidth > mx; f--){ e.style.fontSize = f + 'px'; e.style.padding = '7px 9px'; } e.style.width = ''; e.style.maxWidth = mx + 'px'; }
+    const b = g ? 'translate(0,-50%)' : 'translate(-50%,-100%)'; this.an(e, [{opacity:0, transform: b + ' scale(.6)'}, {opacity:1, transform: b}], {duration:380, easing:IM_SPRING}); this.snd('pop'); this.hop(g ? w.g[0] : w.d[0], -9, {duration:320}); }
+}
+/* quem fica em cena embaixo do celular da testa */
+const ssCjFace = s => { const A = s.A, w = s.who(), low = s.H < 520, z = low ? 74 : 104; s.ids().forEach(i => { if (!w.g.includes(i) && !w.d.includes(i)){ const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); } }); s.at(w.g[0], A.x + A.w / 2, A.y + 150 + z * .3, z, {n:false}); s.grid(w.d, {x: A.x, y: A.y + A.h - 72, w: A.w, h: 70}, 50, false); s.look(A.x + A.w / 2, A.y); s.title(`Vez de ${gName(w.g[0])}`, G.cfg.gest === 'tilt' ? 'Incline o celular' : 'A mesa vê a carta'); };
+/* o dedo (ou o gesto) que marca: na testa segue o ajuste; no controle, o botão */
+async function ssCjMark(s, t, T0, r){
+  const el = s.vw, head = el && el.classList.contains('cj-sh'), c = G.cfg; if (!el) return; if (!head){ const b = im$({o:'.ss-kb-ok', s:'.ss-kb-sk', f:'.ss-kb-fo'}[r], el); await s.til(T0, t); s.go(b); await s.til(T0 + 750, t); s.tap(b); await s.til(T0 + 880, t); s.mark(r); return; }
+  const f = im$('.cj-si', el), hold = r === 'f'; await s.til(T0, t);
+  if (c.gest === 'tilt' && !hold){ s.away(); s.an(f, [{transform:'none'}, {transform:`perspective(700px) rotateX(${r === 'o' ? -42 : 42}deg)`, offset:.45}, {transform:'none'}], {duration:900, delay:300, easing:'ease-in-out'}); await s.til(T0 + 760, t); s.mark(r); return; }
+  const z = hold || c.gest !== 'halves' ? im$('.ss-st', el) : im$(r === 'o' ? '.cj-zr' : '.cj-zl', el) || im$('.ss-st', el), two = !hold && c.gest === 'taps' && (r === 'o') !== (c.tap1 === 'ok'); s.go(z); await s.til(T0 + 750, t); s.tap(z); if (two){ await s.til(T0 + 1080, t); s.tap(z); } await s.til(T0 + (hold ? 1500 : two ? 1220 : 880), t); s.mark(r);
+}
+const SS_CJ = {
+  bag(s, t){ s.base(); s.nl(); return cjBag(s, t, SS_CJB[0], 'Senhas de todos', 'Ninguém vê o que você escreveu'); },
+  async team(s, t){
+    const c = G.cfg, L = s.ids(), A = s.A, w = s.who(), n = w.teams.length; s.base(); s.nl(); s.shades(0); s.put(''); s.cls(null, 'tk', 0);
+    if (n){ s.title(c.tmake === 's' ? 'Sorteio das equipes' : 'Montar as equipes', `${n} equipes`); s.foot(imSay('Os pontos são da equipe')); s.grid(L, A, 74, true); await s.til(1100, t); s.snd('shuf'); const h = Math.min(132, (A.h - 10 * (n - 1)) / n), y0 = A.y + (A.h - h * n - 10 * (n - 1)) / 2;
+      s.put(w.teams.map((_, i) => `<div class="cj-tb" style="left:${A.x}px;top:${y0 + i * (h + 10)}px;width:${A.w}px;height:${h}px;--tc:${SS_TN[i][1]}"><span class="cj-tn">Equipe ${SS_TN[i][0]}</span></div>`).join('')); w.teams.forEach((q, i) => s.grid(q.m, {x: A.x + 10, y: y0 + i * (h + 10) + 26, w: A.w - 20, h: h - 30}, 66, true, {st:120, d:640})); for (let i = 0; i < n; i++){ await s.til(1800 + i * 260, t); s.snd('step', i); s.but().filter(x => w.teams[i].m.includes(x)).forEach(x => s.puff(x, 1.12, {duration:360})); } return; }
+    if (c.fmt === 'rr'){ s.title('Todos com todos', 'Uma dupla por vez'); s.foot(imSay('A dupla muda a cada vez')); for (let k = 0; k < 3; k++){ await s.til(k * 1400, t); const a = L[0], b = L[1 + k]; s.seats(L.filter(x => x !== a && x !== b), {d:560}); const f = s.fr; [a, b].forEach((x, i) => s.at(x, f.x + f.w * (i ? .73 : .27), f.y + f.h * .44, Math.min(104, f.h * .5), {d:560, zi:8})); s.shades(.45, a, b); if (k) s.snd('sw'); } return; }
+    s.title('Cada um por si', 'Todos adivinham'); s.foot(imSay('A vez passa de um em um')); s.grid(L, A, 84, true); for (let k = 0; k < Math.min(4, L.length); k++){ await s.til(700 + k * 650, t); s.shades(.45, L[k]); s.puff(L[k], 1.16, {duration:460}); s.snd('step', k); } await s.til(3500, t); s.shades(0);
+  },
+  async roles(s, t){
+    const A = s.A, w = s.who(); s.base(); s.nl(); s.shades(0); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); s.title(`Vez de ${gName(w.g[0])}`, 'Quem faz o quê'); s.foot(imSay('A dica nunca diz a senha'));
+    const tn = s.turn(), [f] = s.put(`<div class="cj-sr${s.H < 520 ? ' cj-lo' : ''}" style="left:${A.x}px;width:${A.w}px;top:${A.y}px;height:${A.h}px">${s.dm(() => ssCnHTML(tn))}</div>`); await s.til(300, t); if (!s.still) s.dm(() => { G.tn = tn; ssCnRun(f); });
+  },
+  async play(s, t){
+    const el = (s.base(), s.put(''), s.shades(0), s.layer('')), h = el.classList.contains('cj-sh'), b = ssCjBag() ? SS_CJB : [SS_CJW[1][0], SS_CJW[1][2]]; if (h){ ssCjFace(s); s.foot(imSay('As dicas são em voz alta')); await s.til(700, t); s.say(SS_CJW[0][2]); await s.til(1700, t); s.say(SS_CJW[0][0] + '!', 1); }
+    const T0 = h ? 2200 : 900; await ssCjMark(s, t, T0, 'o'); if (h){ await s.til(T0 + 1900, t); s.say(b[1]); await s.til(T0 + 2900, t); s.say(b[0] + '!', 1); } const T1 = T0 + (h ? 3300 : 2600); await ssCjMark(s, t, T1, 'o'); await s.til(T1 + 1300, t); s.away(); if (h) s.put('');
+  },
+  async skip(s, t){
+    const el = (s.base(), s.put(''), s.shades(0), s.layer('oo')), h = el.classList.contains('cj-sh'); if (h){ ssCjFace(s); s.foot(imSay('Travou? Siga em frente')); await s.til(600, t); s.say(SS_CJW[2][2]); await s.til(1500, t); s.say('Hmm…', 1); }
+    const T0 = h ? 1900 : 700, T1 = T0 + (h ? 3300 : 2500); await ssCjMark(s, t, T0, 's'); if (h){ await s.til(T0 + 2000, t); s.say(SS_CJW[3][0] + '!'); s.foot(imSay('Disse a senha? Segure para anular')); } await ssCjMark(s, t, T1, 'f'); await s.til(T1 + 1900, t); s.away(); if (h) s.put('');
+  },
+  async rounds(s, t){
+    const A = s.A, h = Math.min(116, (A.h - 20) / 3), y0 = A.y + (A.h - h * 3 - 20) / 2; s.base(); s.nl(); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); s.title('Três rodadas', G.cfg.rSame ? 'Com as mesmas cartas' : 'Com cartas novas'); s.foot(imSay('A dica fica cada vez mais difícil')); s.put('');
+    for (let i = 0; i < 3; i++){ await s.til(500 + i * 900, t); const [a, ic, b] = SS_RULE[i], e = imEl('cj-ru im-it', `<span class="cj-ri">${ssIc(ic, 2.2)}</span><span class="cj-rx"><b class="cj-ra">${a}</b><span class="cj-rb">${b}</span></span>`); e.style.cssText = `left:${A.x}px;width:${A.w}px;top:${y0 + i * (h + 10)}px;height:${h}px`; s.ui.append(e);
+      s.an(e, [{opacity:0, transform:'translateY(70px) rotate(7deg)', easing:IM_EO}, {opacity:1, transform:'translateY(-4px) rotate(-.6deg)', offset:.7}, {opacity:1, transform:'none'}], {duration:560}); s.snd('flip'); }
+  },
+  async enc(s, t){
+    const A = s.A, w = s.who(), n = w.teams.length, h = 104, y1 = A.y + A.h - h, L = s.ids(), a = w.teams[0], b = w.teams[n - 1]; s.base(); s.nl(); s.shades(0); s.title('Encomenda', `Da equipe ${SS_TN[n - 1][0]}`); s.foot(imSay('Vale mais pontos')); L.forEach(i => { if (!a.m.includes(i) && !b.m.includes(i)){ const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); } });
+    const box = (k, y, x) => `<div class="cj-tb" style="left:${A.x}px;top:${y}px;width:${A.w}px;height:${h}px;--tc:${SS_TN[k][1]}"><span class="cj-tn">${x}</span></div>`, cy = A.y + h + 10, ch = A.h - h * 2 - 20; const [, , c] = s.put(box(0, A.y, '1º lugar') + box(n - 1, y1, 'Último lugar') + `<div class="cj-ec2 ss-stage" style="left:${A.x}px;width:${A.w}px;top:${cy}px;height:${ch}px"><div class="ss-pile"></div></div>`);
+    s.grid(a.m, {x: A.x + 10, y: A.y + 26, w: A.w - 20, h: h - 30}, 54, true); s.grid(b.m, {x: A.x + 10, y: y1 + 26, w: A.w - 20, h: h - 30}, 54, true); if (!c) return; c.innerHTML = ''; const g = new SsStage(c, 'ctl', {}); g.tn = {q:[{w:'Paralelepípedo', s:'enc', by:'t' + (n - 1)}]}; const k = s.dm(() => g.mk(g.tn.q[0], false)); k.classList.add('cj-pc'); c.querySelector('.ss-pile').append(k); g.cards = [k]; g.place(k, 0); g.loud = !s.old; const ce = im$('.ss-pile', c);
+    s.an(ce, [{transform:`translateY(${ch * .8}px) scale(.35)`, opacity:0}, {transform:`translateY(${ch * .55}px) scale(.45)`, opacity:1, offset:.3}, {transform:'none', opacity:1}], {duration:900, delay:900, easing:'cubic-bezier(.4,0,.2,1)', fill:'backwards'}); await s.til(900, t); s.snd('sw'); await s.til(2300, t); g.turnUp(k, 0); await s.til(3700, t); a.m.forEach((i, j) => s.hop(i, -12, {duration:380, delay:j * 90}));
+  },
+  async score(s, t){
+    const A = s.A, w = s.who(), L = s.ids().slice(0, 3), r = 'cj' + s.key; s.base(); s.nl(); s.shades(0); s.ids().forEach(i => { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); s.title('Placar', 'Fim da rodada'); s.foot(imSay('Vence quem somar mais'));
+    const K = w.teams.length ? w.teams.map((_, i) => 't' + i) : L, H = (p, q) => K.map((k, i) => ({k, g:[L[0]], d:[], round:q, cards: Array.from({length: p[i]}, () => ({r:'o', s:'app'}))})); s.fk = {...s.fk, pl: L, round: r, hist: [...H([5, 6, 3, 4], ''), ...H([4, 1, 5, 2], r)]};
+    const [f] = s.put(`<div class="cj-sr cj-sq" style="left:${A.x}px;width:${A.w}px;top:${A.y}px;height:${A.h}px">${s.dm(() => ssBoardHTML(false))}</div>`); if (!s.still) s.dm(() => ssBdRun(f)); await s.til(3900, t);
+  }
+};
+/* a passagem do Super Senha: as cartas do baralho caem uma a uma até cobrir a tela; depois cada uma vira de lado, do meio para fora, e a partida aparece */
+let ssCjK = null;
+function ssCjCard(w, h){
+  if (ssCjK && ssCjK._k === w + 'x' + h) return ssCjK; const c = ssCjK = document.createElement('canvas'); c._k = w + 'x' + h; c.width = w; c.height = h; const x = c.getContext('2d'), rr = (a, r) => { x.beginPath(); x.moveTo(a + r, a); x.arcTo(w - a, a, w - a, h - a, r); x.arcTo(w - a, h - a, a, h - a, r); x.arcTo(a, h - a, a, a, r); x.arcTo(a, a, w - a, a, r); x.closePath(); }, g = x.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#ffc35c'); g.addColorStop(.55, '#ffad2a'); g.addColorStop(1, '#d97a06'); rr(0, h * .1); x.fillStyle = g; x.fill(); x.lineWidth = Math.max(1, h * .012); x.strokeStyle = 'rgba(90,45,0,.4)'; x.stroke(); x.save(); rr(h * .06, h * .06); x.clip(); x.strokeStyle = 'rgba(255,255,255,.13)'; x.lineWidth = h * .035; for (let i = -h; i < w; i += h * .1){ x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.stroke(); } x.restore(); rr(h * .06, h * .06); x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = Math.max(1, h * .014); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.94)'; x.beginPath(); x.arc(w / 2, h / 2, h * .17, 0, 7); x.fill(); x.fillStyle = '#c06a00'; x.font = `800 ${h * .24}px 'Bricolage Grotesque',sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', w / 2, h * .515); return c;
+}
+function ssCjOut(x, W, H, t){
+  const cw = Math.max(116, Math.sqrt(W * H / 17 * 1.6)), C = Math.ceil(W / cw), R = Math.ceil(H / (cw / 1.6)), w = W / C, h = H / R, w2 = Math.ceil(w * 1.2), h2 = Math.ceil(h * 1.24), N = C * R, D = Math.hypot(W, H) / 2, k = Math.min(2, x.getTransform().a), im = ssCjCard(Math.round(w2 * k), Math.round(h2 * k)), rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  const L = Array.from({length:N}, (_, i) => i).sort((a, b) => rnd(a) - rnd(b)); if (t > CJ_C - 40 && t < CJ_O){ x.fillStyle = '#d98a14'; x.fillRect(0, 0, W, H); }
+  L.forEach((i, o) => {
+    const X = (i % C + .5) * w, Y = (Math.floor(i / C) + .5) * h, a = (rnd(i + 50) - .5) * .14, p = imCl((t - o / N * 250) / 270, 0, 1), d = Math.hypot(X - W / 2, Y - H / 2) / D, q = imCl((t - CJ_O - d * 300) / 320, 0, 1); if (p <= 0 || q >= 1) return; const e = 1 - Math.pow(1 - p, 3), f = q * q * (1.4 - .4 * q), z = 1 + (1 - e) * .5 + Math.sin(q * Math.PI / 2) * .12;
+    x.save(); x.translate(W / 2 + (X - W / 2) * (.4 + .6 * e), Y + (1 - e) * (H * .55 + h) - q * h * .25); x.rotate(a + (1 - e) * (rnd(i + 9) - .5) * 2.4 + q * .22 * (X < W / 2 ? -1 : 1)); x.scale(z * Math.max(0, Math.cos(f * Math.PI / 2)), z); x.drawImage(im, -w2 / 2, -h2 / 2, w2, h2); if (q > 0){ x.globalAlpha = .4 * q; x.fillStyle = '#5a2c00'; x.fillRect(-w2 / 2 + 2, -h2 / 2 + 2, w2 - 4, h2 - 4); } x.restore();
+  });
+}
+const CJ_M = {
+  senha: {out: {start: () => ssSnd('shuf'), shut: () => { ssSnd('sw'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: ssCjOut},
+    stage: SsCj, act: 'ssStart', cast(){ const nm = ssNames().filter(x => x.on), [p, c] = cjCast([...(G.cfg.room === 'on' ? gPlayers().map(r => r.id) : []), ...nm.map(x => x.id)], G.cfg.fmt === 'teams' && G.cfg.tsize > 2 ? 6 : 4); nm.forEach(x => { if (p.includes(x.id)) c[x.id] = {id: x.id, name: x.name, icon: x.icon, accent: x.accent}; }); return [p, c]; },
+    start: () => { const n = (G.cfg.room === 'on' ? gPlayers().length : 0) + ssNames().filter(x => x.on).length; return `<button class="nbtn pri press" data-cj="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? `Falta${2 - n > 1 ? 'm' : ''} ${ssPl2(2 - n, 'pessoa', 'pessoas')}` : ssCjBag() ? 'Abrir o saco' : 'Começar'}</button>`; },
+    steps(){
+      const c = G.cfg, S1 = (k, t, d) => ({t, d, run: SS_CJ[k]}), lr = c.mode === 'lr', head = ssHead(), opp = ssCjOpp(), tm = tmTx(lr ? c.lrTime : c.time), np = (G.cj && G.cj.p || []).length, tz = (!(np % c.tsize) && np >= 2 * c.tsize && {2:'duplas', 3:'trios', 4:'equipes de 4'}[c.tsize]) || 'equipes', um = c.fmt === 'teams' ? 'a equipe dá' : c.fmt === 'rr' ? 'o par dá' : {all:'a mesa dá', nx:'o vizinho dá', rd:'uma pessoa sorteada dá'}[c.sgive];
+      const how = {halves:'Toque do lado direito.', taps: c.tap1 === 'ok' ? 'Dê um toque.' : 'Dê dois toques.', tilt:'Incline o celular para baixo.'}[c.gest], pul = {halves:'Toque à esquerda para pular', taps: c.tap1 === 'ok' ? 'Dois toques pulam' : 'Um toque pula', tilt:'Incline para cima para pular'}[c.gest], sk = {free:'sem limite', lim: ssPl2(c.skips, 'pulo por vez', 'pulos por vez'), cost:`cada pulo custa ${ptTx(c.skipPts)}`}[c.skipMode], vz = c.turns === 1 ? 'uma vez' : `${c.turns} vezes`;
+      return [ssCjBag() && c.bagN && S1('bag', 'Escreva senhas', `Cada um põe ${ssPl2(c.bagN, 'senha', 'senhas')} no saco.${c.judge === 'no' ? '' : c.judge === 'vote' ? ' Achou injusta? A mesa vota no fim da vez.' : ' Achou injusta? O anfitrião decide.'}`),
+        S1('team', {teams:`Joguem em ${tz}`, rr:'Todos com todos', solo:'Cada um por si'}[c.fmt], {teams: c.tmake === 's' ? 'O app sorteia, e os pontos são da equipe.' : 'O anfitrião monta as equipes, e os pontos são delas.', rr:`Cada um faz dupla com todos. ${c.rrpts === 'b' ? 'Os dois pontuam.' : 'Só quem adivinha pontua.'}`, solo: c.sgive !== 'all' && c.giverPts ? 'O acerto vale para quem adivinha e para quem deu a dica.' : 'Cada um adivinha na sua vez e soma os próprios pontos.'}[c.fmt]),
+        S1('roles', lr ? 'Uma lista contra o tempo' : head ? 'Celular na testa' : 'De costas para a TV', `Um adivinha e ${um} dicas, sem dizer a senha.`),
+        S1('play', 'Acertou? Vem a próxima', `São ${tm} por vez. ${opp ? 'Um adversário marca pelo próprio celular.' : head ? how : 'Quem dá a dica toca em Acertou.'}`),
+        S1('skip', 'Travou? Pule', `${head && !opp ? pul : 'Toque em Pular'}: ${sk}. Dica que diz a senha é anulada${c.foulPts ? ` e tira ${ptTx(c.foulPts)}` : ''}.`),
+        !lr && c.rounds && S1('rounds', 'Três rodadas, três jeitos', c.rSame ? 'As mesmas cartas voltam. Guarde as dicas na memória!' : 'Cada rodada tem senhas novas e um jeito de dar a dica.'),
+        !lr && c.enc && !c.rounds && c.fmt === 'teams' && S1('enc', 'Encomenda no caminho', `${c.encWho === 'last' ? 'A equipe em último' : 'Cada equipe, uma vez,'} manda ${ssPl2(c.encN, 'senha', 'senhas')} para a líder. Vale ${ptTx(c.encPts)}.`),
+        S1('score', 'Vence quem somar mais', `${lr && c.lrBonus ? `Lista completa dá mais ${ptTx(c.lrBonus)}. ` : ''}${{turns:`Cada um adivinha ${vz}.`, goal:`Chegar a ${ptTx(c.goal)} puxa a última rodada.`, both:`São ${vz} para cada um, ou até ${ptTx(c.goal)}.`}[c.endm]}`)].filter(Boolean);
+    }},
+  /* a câmera fecha o diafragma, bate a foto e abre já na primeira pergunta (ou no saco preto) */
+  cara: {out: {start: () => imSnd('foco'), shut: () => { imSnd('abre'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} },
+      draw: (x, W, H, t) => { const p = imCl((t - CJ_O) / (CJ_E - CJ_O), 0, 1), k = t < CJ_O ? Math.pow(Math.min(1, t / CJ_C), 1.55) : p < .5 ? 1 - 2 * p * p : 2 * (1 - p) * (1 - p), f = t < CJ_C ? 0 : Math.max(0, 1 - (t - CJ_C) / 460); cjIris(x, W, H, k, ['#2f6b55', '#0a1f1a', 'rgba(190,255,225,.5)']); if (f > 0){ x.fillStyle = `rgba(255,255,255,${(.92 * f * f).toFixed(3)})`; x.fillRect(0, 0, W, H); } }},
+    stage: CaCj, cast: () => { const P = caPl(), nd = P.find(caNd); return cjCast(nd && P.indexOf(nd) > 5 ? [...P.slice(0, 2), nd, ...P.slice(2)] : P, 4); }, start: () => { const n = caPl().length; return `<button class="nbtn pri press" data-cj="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : G.cfg.src.includes('bag') ? 'Abrir o saco' : 'Começar'}</button>`; },
+    steps(){
+      const c = G.cfg, hand = caHand(), nd = c.room === 'off' || !!G.cj && G.cj.p.some(caNd), S1 = (k, t, d) => ({t, d, run: CA_CJ[k]}), sc = caSc(), vt = c.vtime && !nd;
+      const ps = !hand && nd && S1('pass', 'Um celular para vários', c.room === 'off' ? 'O celular passa de mão em mão. Só quem está na vez olha a tela.' : 'Quem está sem celular vota no do anfitrião, um de cada vez.');
+      return [c.src.includes('bag') && c.bagN && S1('bag', 'Escreva perguntas', `Cada um põe ${imPl2(c.bagN, 'pergunta', 'perguntas')} no saco. Comece com “Quem…”.`),
+        S1('ask', 'Sai uma pergunta', 'Leia e pense: quem da mesa é a cara disso?'), !hand && c.swap && S1('swap', 'Não gostou? Peça outra', 'Toque em Pedir troca. Se a maioria pedir, a pergunta muda.'), ps,
+        hand ? S1('hand', 'No “já”, aponte!', 'Todos apontam juntos. O anfitrião marca quem teve mais dedos.') : S1('vote', 'Vote em segredo', `Toque na pessoa e depois em Confirmar. ${vt ? `Você tem ${tmTx(c.vtime)}.` : 'Sem limite de tempo.'}`),
+        S1('photo', 'O mais votado sai na foto', {maj:'Ganha 1 pt quem votou com a maioria.', cards:'Ganha 1 pt quem saiu na foto.', flee:'Ganha 1 pt quem escapou da foto.'}[sc]),
+        c.rounds > 1 && caPimOn() && S1('pim', 'Apimente a próxima', `${c.pimw === 'pts' ? `Cada ${imPl2(c.pimx, 'ponto', 'pontos')} ${c.pimx > 1 ? 'dão' : 'dá'} uma pimenta.` : 'Toque na pimenta para pedir uma pergunta quente.'}${{x2:' Pontuou nela? Ganha 2 pts.', bet:' Ela rende 2 pts ou tira 1.'}[c.pimr] || ''}`),
+        S1('score', 'Vence quem somar mais', `${c.rounds === 1 ? 'É uma pergunta só' : `São ${c.rounds} perguntas`}.${c.board && c.board < c.rounds ? ` O placar aparece ${c.board === 1 ? 'depois de cada uma' : `a cada ${c.board}`}.` : ' O placar só aparece no fim.'}`)].filter(Boolean);
+    }},
+  impostor: {out: {start: () => imSnd('mascara'), shut: () => { imSnd('acende'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: imCjOut},
+    stage: ImCj, cast: () => cjCast(gPlayers().map(r => r.id), 5), start: () => { const n = gPlayers().length; return `<button class="nbtn pri press" data-cj="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : G.cfg.src.includes('bag') ? 'Abrir o saco' : 'Começar'}</button>`; },
+    steps(){
+      const c = G.cfg, n = Math.max(3, gPlayers().length), k = imK(n), mr = imMaxR(n), S1 = (k, t, d) => ({t, d, run: IM_CJ[k]}), tm = c.ctime ? ` Você tem ${tmTx(c.ctime)}.` : '', um = k > 1 ? 'os impostores' : 'o impostor';
+      return [c.src.includes('bag') && c.bagN && S1('bag', 'Escreva palavras', `Cada um põe ${imPl2(c.bagN, 'palavra', 'palavras')} no saco. A sua nunca cai com você de impostor.`),
+        S1('card', 'Sua carta secreta', `Todos recebem a mesma palavra, menos ${um}.${c.swap ? ' Difícil? Peça troca.' : ''}`),
+        c.cl === 'write' ? S1('write', 'Escreva uma dica', `Clara para quem sabe a palavra, vaga para ${um}.${tm}`) : S1('clue', c.cl === 'note' ? 'Fale e escreva uma dica' : 'Dê uma dica em voz alta', `Clara para quem sabe a palavra, vaga para ${um}.${tm}`),
+        c.dec === 'table' && mr > 1 && S1('decide', 'Mais dicas ou votar?', `A maioria decide depois de cada volta. São no máximo ${mr} voltas.`),
+        S1('vote', 'Vote em quem finge', `${c.dec === 'table' || mr < 2 ? '' : `Depois de ${mr} voltas de dicas. `}Conversem, toque na pessoa e confirme. ${c.vtime ? `Você tem ${tmTx(c.vtime)}.` : 'Sem limite de tempo.'}`),
+        S1('drop', 'A máscara cai', c.last === 'no' ? 'Se a mesa acertar, o impostor perde. Se errar, ele escapa.' : `O impostor pego ainda tem uma chance: ${c.last === 'voice' ? 'dizer' : 'digitar'} a palavra.`),
+        S1('score', 'Vence quem somar mais', `Escapar vale 3 pts e achar o impostor, 2. ${c.rounds === 1 ? 'É uma rodada só' : `São ${c.rounds} rodadas`}.`)].filter(Boolean);
+    }}
+};
 
 
 /* ================= laboratório (escondido): sala simulada com jogadores de mentira ================= */
@@ -16721,9 +17147,9 @@ const LAB_SC = {
   fluxo: [['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim da partida']],
   con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
   rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
-  senha: [['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
-  impostor: [['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imturn', 'Tempo da dica'], ['imnote', 'Dica falada e escrita'], ['imwrite', 'Todos escrevem'], ['imread', 'As dicas juntas'], ['imhist', 'Dicas de três voltas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']],
-  cara: [['caask', 'Pergunta e votação'], ['capass', 'Passe o celular'], ['cahand', 'Apontando'], ['capim', 'Pimenta de alguém'], ['capimeu', 'Pimenta sua'], ['capimpt', 'Pimenta por pontos'], ['cax2', 'Pimenta em dobro'], ['cabet', 'Aposta perdida'], ['catime', 'Fim do tempo'], ['caone', 'Sai na foto'], ['catie', 'Empate'], ['cablind', 'Votos sem rosto'], ['canone', 'Sem maioria'], ['cascore', 'Placar'], ['caend', 'Fim da partida']]
+  senha: [['sshow', 'Como joga'], ['ssgo', 'Da explicação à partida'], ['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida']],
+  impostor: [['imhow', 'Como joga'], ['imgo', 'Da explicação à partida'], ['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imturn', 'Tempo da dica'], ['imnote', 'Dica falada e escrita'], ['imwrite', 'Todos escrevem'], ['imread', 'As dicas juntas'], ['imhist', 'Dicas de três voltas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']],
+  cara: [['cahow', 'Como joga'], ['cago', 'Da explicação à partida'], ['caask', 'Pergunta e votação'], ['capass', 'Passe o celular'], ['cahand', 'Apontando'], ['capim', 'Pimenta de alguém'], ['capimeu', 'Pimenta sua'], ['capimpt', 'Pimenta por pontos'], ['cax2', 'Pimenta em dobro'], ['cabet', 'Aposta perdida'], ['catime', 'Fim do tempo'], ['caone', 'Sai na foto'], ['catie', 'Empate'], ['cablind', 'Votos sem rosto'], ['canone', 'Sem maioria'], ['cascore', 'Placar'], ['caend', 'Fim da partida']]
 };
 const LAB_TX = {
   stop: 'Na votação, vote você: a mesa acompanha o seu voto.',
