@@ -159,6 +159,20 @@ Aparece uma pergunta ("Quem demora mais para sair de casa?"), cada um vota em se
 - **Telão em pé**: a carta mede o vão entre as duas fileiras (`this.fr`), nunca um tamanho solto; as fileiras decidem juntas se cabem nomes (`all`, `k`). Quem chega no meio nasce no próprio lugar (`nw`, em `at`).
 - Teste: `node tests/cara.js [banco|ordem|segredo|entra|passa|saco|lugar]`, `node tests/sorte.js cara`; quadros com `node tests/cara-quadros.js [cenas]` (`TELAO=1280x640`).
 
+## Como joga: a explicação antes da partida (classes `cj-`)
+
+Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma explicação de 4 a 7 passos, com o jogo numa tela pequena e um dedo tocando nos botões. O anfitrião passa, volta, fecha ou começa dali mesmo. Está no É a Sua Cara, no Impostor e no Super Senha.
+
+- **Estado**: `G.cj` = `{i, at, s, p, c}` (passo, hora do passo, hora da abertura, quem aparece, cartões de quem não está na sala). A fase continua `setup` e nada da partida muda. Ação: `{t:'cj', i}` (`-1` fecha). `cjSync` abre, troca e fecha, chamado por `renderMode` e `tvRender`.
+- **A tela pequena é o palco de verdade** (`cjStage(CaStage)`), com 320 × 548 px (470 em tela baixa), ampliado por `transform` (`cjFit`). Nunca desenhe a tela à parte: mudou o jogo, a explicação muda junto. A foto roda o próprio `CA_PH.reveal`, que lê a partida por `s.g`; na explicação `s.g` é uma partida de mentira (nunca escreva nela em `G`).
+- **Passo novo**: `run(s, t)` com os tempos em `s.til`; `s.go(peça)` leva o dedo e o contorno, `s.tap(peça)` toca, `s.away()` recolhe. Todo passo monta a cena inteira, porque o anfitrião pode voltar, e termina parado.
+- **Da explicação para a partida** (`cjGo`, pedido do dono): quando o anfitrião começa, um desenho do tema do jogo cobre a tela (`CJ_C`), a troca acontece escondida e ele abre com a partida já embaixo (`CJ_O` a `CJ_E`). `cjLeave` marca `G.cjo` e empurra `G.at` para a hora em que a cobertura abre. No É a Sua Cara é o diafragma da câmera (`cjIris`). Quem tinha fechado a explicação vê a mesma passagem por cima de uma cópia da preparação (`cjGhost`). Com movimento reduzido, só esmaece.
+- **Jogo novo**: uma entrada em `CJ_M` (`out` = a passagem: `start`, `shut` e `draw(x, W, H, t)`; `stage`, `cast`, `start`, `steps` e, se a ação de começar não é `start`, `act`) e `cjBtn()` no rodapé da preparação. Os passos seguem as regras escolhidas: o que está desligado não aparece. Título até cinco palavras e texto em duas linhas a 320 px.
+- **Impostor** (`ImCj`, `IM_CJ`) e **Super Senha** (`SsCj`, `SS_CJ`): no Super Senha a carta, o controle e o placar são os de verdade (`SsStage`, `ssPlayHTML`, `ssCnHTML`, `ssBoardHTML`) numa camada própria (`layer`, `mark`); com o celular na testa, ele aparece deitado por cima do rosto de quem adivinha. O tempo da vez anda um pouco e para, para nunca acabar enquanto o anfitrião conversa. O saco preto (`cjBag`) serve a todo jogo.
+- **Passagens**: Impostor (`imCjOut`) = a máscara cobre a tela e a partida aparece por um dos olhos; Super Senha (`ssCjOut`) = as cartas do baralho cobrem a tela e viram de lado, do meio para fora.
+- Nome de método ou campo novo num palco de explicação: confira antes se o `ImStage` já não usa (`sl` já existia, e a camada nunca saía de cena).
+- Teste: `JOGO=cara|impostor|senha node tests/como-joga.js [casos]` (casos em `JOGOS`, no arquivo; `CEL`, `SCH`, `TV`, `N`, `NAV`, `FOTOS=1`). Laboratório: "Como joga" e "Da explicação à partida".
+
 ## Design: regras já decididas
 
 - **Reaproveite os padrões existentes** antes de criar outro: botões `nbtn` / `nbtn pri` + `press` (o primário é o gradiente com relevo), seletor `seg(...)`, `stepper(...)`, grupos `mgroup`/`mrow`/`mdesc`, cabeçalho `mHead`/`cxHead`, títulos de seção, link de texto.

@@ -488,3 +488,10 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 2. Joga também com um celular só (lista de nomes) e apontando com o dedo, sem voto no celular.
 3. Só testado em simulação: falta a sala de verdade, o Chromecast e o som na TV.
 4. Ideias do dono (24/12/2026), para uma versão seguinte: mais perguntas, tema só para adultos, tema de polêmicas e um jeito de apimentar no meio da partida.
+
+## 20. Como joga: explicação animada antes da partida
+
+Ideia do dono (dez/2026): quem é novo patina na primeira rodada. Opcional, na preparação, para todos os aparelhos ao mesmo tempo.
+1. **Feito, com o ok do dono (sai na v208).** Base (`cj-`) e o É a Sua Cara, que segue as regras escolhidas, com a passagem do diafragma para a partida.
+2. **Feito, com o ok do dono (sai na v208, junto com o É a Sua Cara):** Impostor (com a dica escrita) e Super Senha (Carta na Testa e Rajada), cada um com a sua passagem. Falta conferir no celular e na TV de verdade. O passo da pimenta no É a Sua Cara entra quando ela for publicada.
+3. Depois da festa de 26/12: Adedonha, Segue o Fluxo, Junta 5 e Rabisco Sem Fio.
