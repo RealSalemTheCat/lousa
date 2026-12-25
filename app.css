@@ -5192,6 +5192,9 @@ html[data-scheme=light] .gv-l{--gv-c3:#0b7a45;--gv-c2:#1b62b0;--gv-c1:#8a5a00;--
 .gv-ai{width:24px;height:24px}
 .gv-op{float:right;margin:-12px 0;padding:12px 0;font:700 14px/1.2 var(--uif);color:var(--acc-tx)}
 /* ================= Prendas (pr-): cena do palco e ajustes ================= */
+/* o fundo quente da cena nos jogos sem fundo próprio (no É a Sua Cara é .ca-warm), por cima do claro e do escuro */
+.im.pr-hot.pr-hot{--fg:#fff;--fg2:rgba(255,255,255,.88);--pn:rgba(255,255,255,.12);--pl:rgba(255,255,255,.2);--foot:rgba(12,10,48,.5);--sh:rgba(0,0,0,.5);--rib:#ffd24a}
+.im.pr-hot .im-cv{opacity:.3}
 .pr-w{left:0;top:0;right:0;bottom:0}
 /* a carta: um desenho de 200 × 284 com frente e verso. --pr-w = largura dela */
 .pr-k{position:absolute;padding:0;border:0;border-radius:calc(var(--pr-w)*.1);background:#1a1450;color:#fff;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.2),0 20px 40px -14px rgba(0,0,0,.65);-webkit-tap-highlight-color:transparent}

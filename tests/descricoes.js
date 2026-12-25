@@ -36,7 +36,7 @@ const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra ofici
       if (!id) break; feitos.add(id); await wait(40); await olha(m, true); }
     console.log(m, feitos.size, 'escolhas');
     // janela das prendas: as mesmas regras, com tudo ligado, sorteado e desligado
-    if (await H.ev(`!!PR_G['${m}']`)) for (const c of ["prW:['fim'],prT:['prenda']", "prW:['fim','placar','foto','so'],prT:['prenda','dose'],prGap:1,prEv:1,prHow:'mesa'", "prW:['placar','foto'],prT:['prenda','dose'],prGap:3,prEv:3,prN:3,prDs:true,prHow:'rand',prSw:false", "prW:['so'],prT:['prenda','dose'],prHow:'me'", "prW:['so'],prT:['dose'],prN:1"]){
+    if (await H.ev(`!!PR_G['${m}']`)) for (const c of ["prW:['fim'],prT:['prenda']", "prW:['fim','placar','foto','so','pego','acus'],prT:['prenda','dose'],prGap:1,prEv:1,prHow:'mesa'", "prW:['placar','foto'],prT:['prenda','dose'],prGap:3,prEv:3,prN:3,prDs:true,prHow:'rand',prSw:false", "prW:['so'],prT:['prenda','dose'],prHow:'me'", "prW:['so'],prT:['dose'],prN:1"]){
       await H.ev(`(Object.assign(G.cfg, {prn:true, ${c}}), gPush(), win === 'pr' || openSheet('pr'), 1)`); await wait(450); if (!await H.evaluate(() => [...document.querySelectorAll('.pr-wb .od-t')].some(e => e.getClientRects().length))) F.add('JUNTO janela das prendas'); await olha(m + ', prendas', true, '.pr-wb'); }
     await H.ev(`(win === 'pr' && closeSheet('now'), 1)`);
   }
