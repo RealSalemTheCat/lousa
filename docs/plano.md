@@ -526,7 +526,7 @@ Pedido do dono (dez/2026): as janelas entravam animadas e sumiam de repente ao f
 3. **Feito.** O voltar do celular fecha a caixa que está por cima; antes, minimizava o jogo e deixava a caixa aberta.
 4. Teste: `node tests/janelas.js`, que acusa janela nova que suma de repente. Falta o dono conferir no celular.
 
-## 23. Prendas (o dono aprovou a cena; espera o ok para publicar; branch `claude/project-thread-u5ubs2`)
+## 23. Prendas (É a Sua Cara: publicado na v215; falta o dono conferir no celular e no Telão)
 
 Pedido (dez/2026): pagar prenda ou dose nos jogos, com seção própria na preparação e o momento definido ali. Vem desligada de fábrica. Código no bloco “Prendas” do `app.js` (`pr-`); a cena serve a qualquer jogo que use o palco do Impostor.
 
