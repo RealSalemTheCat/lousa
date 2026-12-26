@@ -587,6 +587,8 @@ Relato (26/12): às vezes tocar em Pronto não marcava, principalmente no Segue 
 3. O aviso preto (`.toast`) segurava o toque por cima dos botões do jogo. Agora só o botão dele recebe toque.
 4. A lista que saía do anfitrião antes de o Pronto chegar desmarcava o botão por um instante (`readyFrom`).
 
-## 30. Temas animados parados no aparelho (v234; falta o dono conferir no celular)
+## 30. Temas animados parados no aparelho (v234 e v235; falta o dono conferir no celular)
 
 No Automático, um engasgo na abertura congelava o fundo dos temas por 7 dias. Agora a medida vale só para aquela abertura (`fxSlow`, na memória), e a marca antiga é apagada. Voltar depois de 10 min em segundo plano conta como abrir de novo.
+
+Na v235, “Completos” passou a ser o padrão no celular (`fxMode`) para quem nunca escolheu. A TV segue no Automático, por causa do Chromecast.

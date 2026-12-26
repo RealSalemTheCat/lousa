@@ -461,11 +461,13 @@ function applyScheme(){
 let fxSlow = false, fxHid = 0;
 const fxSlowDev = () => fxSlow;
 try{ localStorage.removeItem('lousa.fxslow'); }catch(_){} // até a v233 o resultado ficava guardado por 7 dias
-function fxLite(){ const m = S.g.fx; return m === 'lite' || (m !== 'full' && fxSlowDev()); }
+// quem nunca escolheu fica em Completos (pedido do dono); a TV, sem escolha, segue no Automático, porque o Chromecast é fraco
+const fxMode = () => /^(auto|full|lite)$/.test(S.g.fx) ? S.g.fx : /^#telao/i.test(location.hash) ? 'auto' : 'full';
+function fxLite(){ const m = fxMode(); return m === 'lite' || (m !== 'full' && fxSlowDev()); }
 let fxProbing = false;
 // mede ~1,6 s de quadros; só conta se a aba está visível. Lento = média acima de 34 ms ou 1/4 dos quadros acima de 50 ms
 function fxProbe(){
-  if (fxProbing || S.g.fx === 'lite' || S.g.fx === 'full' || fxSlowDev() || document.hidden) return;
+  if (fxProbing || fxMode() !== 'auto' || fxSlowDev() || document.hidden) return;
   fxProbing = true;
   const d = []; let last = 0, t0 = 0;
   const f = t => {
@@ -2674,8 +2676,8 @@ function winHTML(){
   return `
     <div class="sec"><div class="sec-t">Aparência</div>
       <div class="f-stack"><span class="f-lb">Cores da interface</span>${seg('scheme', [['auto','Automático'],['light','Claro'],['dark','Escuro']], S.g.scheme === 'light' || S.g.scheme === 'dark' ? S.g.scheme : 'auto')}</div>
-      <div class="f-stack"><span class="f-lb">Efeitos animados</span>${seg('fx', [['auto','Automático'],['full','Completos'],['lite','Leves']], S.g.fx === 'full' || S.g.fx === 'lite' ? S.g.fx : 'auto')}</div>
-      ${fsub(S.g.fx === 'lite' ? 'Fundos animados ficam parados e os painéis sem desfoque. Mais leve para o aparelho.' : S.g.fx === 'full' ? 'Tudo ligado, mesmo que o aparelho engasgue.' : fxSlowDev() ? 'Este aparelho engasgou com os efeitos, então eles estão leves aqui. Escolha Completos para ligar tudo.' : 'Ficam leves sozinhos se o aparelho engasgar.')}
+      <div class="f-stack"><span class="f-lb">Efeitos animados</span>${seg('fx', [['auto','Automático'],['full','Completos'],['lite','Leves']], fxMode())}</div>
+      ${fsub(fxMode() === 'lite' ? 'Fundos animados ficam parados e os painéis sem desfoque. Mais leve para o aparelho.' : fxMode() === 'full' ? 'Tudo ligado, mesmo que o aparelho engasgue.' : fxSlowDev() ? 'Este aparelho engasgou com os efeitos, então eles estão leves aqui. Escolha Completos para ligar tudo.' : 'Ficam leves sozinhos se o aparelho engasgar.')}
       ${innerWidth >= 900 ? `<div class="f-stack"><span class="f-lb">Painéis</span>${seg('panes', [['side','Ao lado'],['center','No centro']], S.g.panes === 'center' ? 'center' : 'side')}</div>` : ''}</div>
     <div class="sec"><div class="sec-t">Lousa</div>
       <div class="f-row"><span class="f-lb">Girar ao mostrar</span>${tg('data-gtg="rotate"', S.g.rotate)}</div>
@@ -2694,7 +2696,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 234')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 235')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2845,7 +2847,7 @@ function sheetClick(e){
     else if (k === 'dur') S.g.timerDur = +v;
     else if (k === 'netmode') S.g.netMode = v;
     else if (k === 'scheme') S.g.scheme = v;
-    else if (k === 'fx'){ S.g.fx = v; if (v === 'full') fxSlow = false; }
+    else if (k === 'fx'){ S.g.fx = v; if (v === 'full') fxSlow = false; else if (v === 'auto') fxProbe(); }
     else if (k === 'panes') S.g.panes = v;
     else if (k === 'peek'){ setSecret(v === '0'); }
     else if (k === 'tick'){ S.g.tick = v; if (NET.role === 'host') pushRoster(); if (v !== 'off') uiSnd(() => timerTick(1)); }
