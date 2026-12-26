@@ -4301,7 +4301,7 @@ body.settings[data-win=pd] .sheet-body{display:flex;flex-direction:column;overfl
 .tp-rim{position:absolute;top:0;left:0;width:100%;height:100%;z-index:9;pointer-events:none}.tp-rim.tp-fx{position:fixed;z-index:68}.tp-rim.tp-ontv{z-index:84}
 .tp-bg{position:fixed;top:0;right:0;left:0;height:100%;transition:height .25s;z-index:67;pointer-events:none;overflow:hidden;mix-blend-mode:lighten}.tp-bg.tp-lt{mix-blend-mode:multiply}.tp-bg.tp-ontv{z-index:83}
 .tp-bg:empty{display:none}
-.tp-bn{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:800 var(--tp-s)/1 'Bricolage Grotesque',var(--uif);color:#5b1720;font-variant-numeric:tabular-nums}.tp-lt > .tp-bn{color:#ffcfcb}
+.tp-bn{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:800 var(--tp-s)/1 'Bricolage Grotesque',var(--uif);color:#5b1720;font-variant-numeric:tabular-nums}.tp-lt > .tp-bn{color:#ffcfcb}.tp-bg.tp-ba{position:absolute;z-index:0;mix-blend-mode:normal}.tp-ba > .tp-bn{color:#94213f}
 .tp-bp{position:fixed;left:50%;z-index:195;width:.7em;height:1em;margin:-.5em 0 0 -.35em;pointer-events:none}
 /* aviso de cada minuto: por cima do jogo, por baixo das janelas (na amostra, por cima da janela) */
 .tp-mn{position:fixed;left:0;top:0;width:100%;z-index:69;pointer-events:none;overflow:hidden}.tp-mn.tp-ontv{z-index:85}.tp-mn.tp-onss{z-index:72}.tp-mn.tp-ontop{z-index:190}

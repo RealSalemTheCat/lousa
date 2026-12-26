@@ -564,3 +564,7 @@ Relato (25/12, notebook por HDMI): sem animações nem transições, e os 5 segu
 ## 26. Ícone que some em cor muito escura (publicado na v227; falta o dono conferir no celular)
 
 Relato (26/12): no É a Sua Cara, o ícone de quem escolheu preto sumia. O traço tinha um tom escuro fixo. Agora, sobre cor quase preta, ele fica branco: ícone, letra, rosto sem máscara, ficha do voto, dicas, placa das prendas, nome nos cartões do Telão e botões na cor do próprio aparelho. As cores da paleta ficam como eram. Teste: `node tests/icone-escuro.js`.
+
+## 27. Pulso vermelho que não some e contagem dos 5 segundos no Telão (v228; falta o dono conferir na TV)
+
+Relato (26/12): o pulso vermelho das bordas do Telão às vezes ficava aceso de um jogo para o outro, e a contagem dos 5 segundos nem sempre aparecia. O pulso só se apagava se o relógio chegasse a zero: quando a mesa terminava antes, ou o anfitrião pausava, ele ficava. Reproduzido em nove fases, dos jogos e da lousa livre. Agora ele segue o tempo que está correndo, e abrir um jogo para o tempo que sobrou da lousa livre. O número grande faltava sempre no Impostor: passou a aparecer no Telão, atrás das pessoas, na votação e na última chance. Continuam sem número grande, por decisão anterior: a votação da Adedonha, a vez do Super Senha e a vez da dica no Impostor. Teste: `node tests/tv-cinco.js`.

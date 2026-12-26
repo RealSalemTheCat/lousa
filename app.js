@@ -2675,7 +2675,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 227')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 228')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -3329,11 +3329,13 @@ const TPC = (() => {
   const bigs = el('tp-bg'); document.body.append(bigs); let card = null, bigS = 0;
   const from = (n, m) => { const a = m.getBoundingClientRect(), b = n.getBoundingClientRect(); return `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.height / b.height})`; };
   const face1 = () => num.b && num.on ? num.b.e : num.a ? num.a.e : num.e;
+  // no baile do Impostor o número só aparece no Telão, atrás dos rostos e dos nomes; na vez da dica, nem lá
+  const bigOk = () => where.k !== 'voto' && where.k !== 'ss' && (look.rim !== 'baile' || TV.on && G.phase !== 'clue');
   function bigN(s){
     if (fx.big === 'fundo'){
       if (s === bigS) return; bigS = s; const o = bigs.lastChild, ez = 'cubic-bezier(.6,0,.15,1)', d = calm ? 150 : 520; while (bigs.children.length > 1) bigs.firstChild.remove();
       if (o) o.animate(calm ? [{opacity:1}, {opacity:0}] : [{transform:'none'}, {transform:'translateY(-100%)'}], {duration:d, easing:ez, fill:'forwards'}).onfinish = () => o.remove();
-      if (s > 0){ const n = el('tp-bn', String(s)); bigs.style.height = seen() + 'px'; bigs.style.setProperty('--tp-s', Math.min(innerWidth * 1.58, seen() * 1.04).toFixed(0) + 'px'); bigs.append(n); n.animate(calm ? [{opacity:0}, {opacity:1}] : [{transform:'translateY(100%)'}, {transform:'none'}], {duration:d, easing:ez}); }
+      if (s > 0){ const n = el('tp-bn', String(s)); const bx = bigs.parentNode !== document.body && bigs.parentNode, W = bx ? bx.offsetWidth : innerWidth, H = bx ? bx.offsetHeight : seen(); bigs.style.height = H + 'px'; bigs.style.setProperty('--tp-s', Math.min(W * 1.58, H * 1.04).toFixed(0) + 'px'); bigs.append(n); n.animate(calm ? [{opacity:0}, {opacity:1}] : [{transform:'translateY(100%)'}, {transform:'none'}], {duration:d, easing:ez}); }
       return; }
     if (fx.big !== 'placa') return;
     if (s > 0 && !card){
@@ -3460,7 +3462,9 @@ const TPC = (() => {
       // Modo Desempenho na TV: o contorno redesenha a tela inteira a cada quadro (é o que mais pesa), então a barra conta o tempo no lugar dele
       const lv = TV.on && TV.leve; if ((look.bar || (lv && look.rim)) && !w.board && w.k !== 'ss'){ bar = new Bar(); }
       if (!lv && (look.rim || fx.edge)){ const q = w.box ? w.box._u : 1; rim = w.box ? new Rim(w.box, TV.on ? 12 / q : 26, false, TV.on ? 1.2 : w.box.offsetHeight < 600 ? .66 : .8, lite, q) : new Rim(w.board ? board : w.host || document.body, rad(), !w.board, TV.on ? Math.max(1.25, innerHeight / 580) : 1, lite); if (TV.on && !w.box) rim.c.classList.add('tp-ontv'); }
-      bigs.className = 'tp-bg' + (lite ? ' tp-lt' : '') + (TV.on ? ' tp-ontv' : '');
+      bigs.className = 'tp-bg' + (lite ? ' tp-lt' : '') + (TV.on ? ' tp-ontv' : '') + (look.rim === 'baile' ? ' tp-ba' : '');
+      // no baile ele entra na cena, antes das pessoas: por cima, tingia os rostos que cruzava
+      const ui = TV.on && look.rim === 'baile' && w.box && w.box.querySelector('.im-ui'); if (ui) w.box.insertBefore(bigs, ui); else if (bigs.parentNode !== document.body) document.body.append(bigs);
       if (force && !ended && lastS < 0){ const x = clock(); lastS = Math.ceil(x.left / 1000); if (num) num.set(lastS, false); }
     }
     if (num && num.e.parentNode !== w.slot) w.slot.append(num.e);
@@ -3478,7 +3482,9 @@ const TPC = (() => {
         if (c.run && lastS === s + 1 && s && s % 60 === 0 && s / 60 < ssM.n){ ssM.n = s / 60; minuteMark(s, c.dur); }
         if (fim && !ssM.f){ ssM.f = 1; if (fx.fim && c.wait){ finish(true); if (Fin.on) Fin.keep(c.sum, c.wait); lastS = s; return; } }
       }
-      if (s !== lastS){ if (lastS > s && c.run && s > 0){ if (s <= 5){ if (num) num.beat(s); if (rim && fx.edge === 'batida' && look.rim !== 'baile') rim.hit(s, num && num.e); if (where.k !== 'voto' && where.k !== 'ss' && look.rim !== 'baile') bigN(s); } if (rim) rim.beat(s); } if (s > 5) bigOff(); lastS = s; }
+      // cena refeita na TV dentro dos 5 segundos finais: o número volta na hora, sem esperar o segundo seguinte
+      if (TV.on && lastS < 0 && c.run && s > 0 && s <= 5 && bigOk()) bigN(s);
+      if (s !== lastS){ if (lastS > s && c.run && s > 0){ if (s <= 5){ if (num) num.beat(s); if (rim && fx.edge === 'batida' && look.rim !== 'baile') rim.hit(s, num && num.e); if (bigOk()) bigN(s); } if (rim) rim.beat(s); } if (s > 5) bigOff(); lastS = s; }
       if (bar) bar.at(p, s, c.left, fx.edge);
       if (rim) rim.draw(look.rim, {p, left: c.left, run: c.run, edge: fx.edge, big: Fin.on}, dt, t);
     }
@@ -3554,7 +3560,7 @@ function tickTimer(){
   if (line && !timerLine){ timerLine = true; render(); } else if (!line && timerLine && tRule('tPill') === false){ timerLine = false; render(); }
   timerEl.classList.toggle('ghost', tRule('tPill') === false); TPC.sync();
   if (win === 'room'){ setTx(sheetBody.querySelector('#tVal, .bigtime'), fmtT(Math.max(0, left))); }
-  if (TV.on) tvTick(left);
+  if (TV.on) tvTick();
   const sec = Math.ceil(left/1000);
   if (sec !== TM.lastSec && sec > 0){ const prev = TM.lastSec; TM.lastSec = sec;
     if (sec % 60 === 0 && prev === sec + 1) minuteMark(sec); timerTick(sec); }
@@ -3590,7 +3596,7 @@ function stopTimer(fromNet){
   const quiet = !TM.run && !TM.paused && timerEl.hidden && !timerLine;
   // o "TEMPO!" da Adedonha sai de onde o relógio estava
   if (G && G.mode === 'stop'){ const q = document.querySelector(TV.on ? '.tp-tv' : '#tpT'), r = q && q.getBoundingClientRect(); if (r && r.width) TM.clk = {r, at: performance.now()}; }
-  clearInterval(TM.iv); TM.run = false; TM.paused = false; timerEl.hidden = true; timerLine = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on'); winShow(tpop, false); TPC.clear();
+  clearInterval(TM.iv); TM.run = false; TM.paused = false; if (TV.on) tvTick(); timerEl.hidden = true; timerLine = false; timerEl.classList.remove('paused'); frzEl.classList.remove('on'); winShow(tpop, false); TPC.clear();
   // com a tela de um modo na frente, o quadro (escondido atrás dela) é refeito depois que as animações da tela passam
   if (!quiet){ if (document.body.classList.contains('inmode')){ clearTimeout(TM.rT); TM.rT = setTimeout(render, 1400); } else render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'timerStop'});
@@ -3651,7 +3657,7 @@ function adjTimer(sec){
 function pauseTimer(ms, fromNet){
   if (!TM.run && !fromNet) return;
   const was = TM.paused;
-  TM.left = ms != null ? ms : tmLeft(); clearInterval(TM.iv); TM.run = false; TM.paused = true;
+  TM.left = ms != null ? ms : tmLeft(); clearInterval(TM.iv); TM.run = false; TM.paused = true; if (TV.on) tvTick();
   timerEl.hidden = false; timerEl.classList.add('paused'); frzEl.classList.add('on'); TPC.sync(1);
   if (!timerLine && tRule('tPill') !== false){ timerLine = true; render(); }
   if (!fromNet && NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur});
@@ -4147,7 +4153,8 @@ const STOP_DEF = {ncat:8, time:0, uniq:10, rep:5, swapMax:0, vote:'yn', review:'
 function startMode(kind){
   if (NET.role !== 'host') return;
   // nada do jogo anterior pode continuar correndo (cronômetro, temporizadores do Conexões)
-  if (G){ if (TM.run) stopTimer(); hostClear(cxT); MV.cxadj = false; ssClearT(); }
+  if (TM.run || TM.paused) stopTimer();
+  if (G){ hostClear(cxT); MV.cxadj = false; ssClearT(); }
   hostClear(voteAdvT); hostClear(vtT); voteAdvT = vtT = 0; voteAdvSi = vtSi = -1;
   const n = gPlayers().length;
   const sv = (S.g.modes || {})[kind];
@@ -9362,6 +9369,7 @@ function tvStamp(el){ el._w = el.innerHTML; const l = el.querySelectorAll('[data
 function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
 function tvRender(){ if (!TV.el || TPC.hold(tvRender) || cjTvWait()) return; tvRender1(); TPC.sync(); pfSync(); cjSync(); }
 function tvRender1(){
+  tvTick();
   if (!TV.pair && !TV.seek) tvPairWait();
   // sala anterior sem responder (o celular fechou o app ou abriu outra sala): volta ao pareamento
   if (TV.lost && NET.role === 'guest' && Date.now() - (NET.hostSeen || 0) > 30000){ TV.lost = false; guestLost('A sala não responde mais. Pareie de novo com as letras', false); clearSess(); TV.note = 'A sala anterior parou de responder. Pareie de novo com as letras acima.'; }
@@ -9494,7 +9502,9 @@ function tvNameFit(){ document.querySelectorAll('#tvStrip .tv-pn').forEach(e => 
   e.style.setProperty('--nfx', Math.max(.55, k * e.clientWidth / e.scrollWidth * .97).toFixed(3)); }); }
 /* relógio grande: anda com o cronômetro da sala */
 function tvClockHTML(at){ return `<div class="tp-tv" data-k="clk" data-keep ${at || ''}></div>`; }
-function tvTick(left){ if (TV.el) TV.el.classList.toggle('hot', left > 0 && left <= 5000); }
+/* pulso vermelho nas bordas: só com o tempo correndo e nos 5 segundos finais. Quem para ou pausa o tempo também passa por aqui, e cada
+   redesenho da TV confere: antes ele ficava aceso, de um jogo para o outro, quando a mesa terminava com menos de 5 s no relógio */
+function tvTick(){ const l = TM.run ? tmLeft() : 0; if (TV.el) TV.el.classList.toggle('hot', l > 0 && l <= 5000); }
 /* sons do telão (só depois de alguém tocar na TV: os navegadores exigem) */
 const TV_GN = {whoosh:1.5, flip:1.5, pop:1.15, match:.75, cd:.7, reel:.7, stop:.8};   // acerto fino por som; o resto usa a força comum (.9)
 function tvSnd(k){

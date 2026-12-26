@@ -136,6 +136,7 @@ N=14 CENA=adsum,flbreak,sum,rssum run tv-antes.js all
 run tv-sync.js
 run tv-perde.js
 run tv-anima.js
+run tv-cinco.js
 run tv-perde.js cara
 run tv-espera.js
 PREVIA=1 run tv-espera.js
