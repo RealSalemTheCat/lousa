@@ -411,6 +411,8 @@ function load(){
 function load0(){ const p = newProfile('Jogador 1', ACCENTS[0]);
   return {v:2, active:p.id, profiles:[p], g:{rotate:true, rotDir:'left', intro:true, editMsg:true, mute:false, vol:.7, autoShow:false, cover:false, showScore:false, roundClear:true, timerDur:60, autoAll:true, rotAuto:true, tEnd:'reveal', lockW:'all', balF:2}, ui:defUI()}; }
 let S = load();
+// v236: todo celular passa uma única vez para os efeitos Completos, mesmo quem tinha escolhido outro (pedido do dono); a escolha feita depois disso vale. A TV fica como está
+if (!S.g.fxv && !/^#telao/i.test(location.hash)){ delete S.g.fx; S.g.fxv = 1; }
 let saveT = 0, saveOff = false;
 function save(){ if (saveOff) return; clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(TV.m0 ? Object.assign({}, S, {g: Object.assign({}, S.g, {mute: true})}) : S)); }catch(e){} }, 250); }
 const P = () => S.profiles.find(p => p.id === S.active) || S.profiles[0];
@@ -2696,7 +2698,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 235')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 236')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
