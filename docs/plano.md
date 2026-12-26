@@ -561,6 +561,6 @@ Relato (25/12, notebook por HDMI): sem animações nem transições, e os 5 segu
 
 **Segunda parte (v226).** A v225 não bastou: a sala de espera animava, mas o Impostor e o Junta 5 não, num notebook com Windows em modo de desempenho. Em simulação há duas causas. (1) Windows sem efeitos: para o Impostor, mas não a revelação do Junta 5. Agora o Telão anima sempre ("Animar sempre", no painel). (2) Hora do notebook errada sem conseguir se acertar, ou rede com vários segundos de atraso: para os dois jogos. Agora a TV acompanha com atraso, sem pular a cena, e o painel mostra "atraso de N s". Falta o dono conferir no notebook.
 
-## 26. Ícone que some em cor muito escura (pronto no branch; falta o ok do dono)
+## 26. Ícone que some em cor muito escura (publicado na v227; falta o dono conferir no celular)
 
 Relato (26/12): no É a Sua Cara, o ícone de quem escolheu preto sumia. O traço tinha um tom escuro fixo. Agora, sobre cor quase preta, ele fica branco: ícone, letra, rosto sem máscara, ficha do voto, dicas, placa das prendas, nome nos cartões do Telão e botões na cor do próprio aparelho. As cores da paleta ficam como eram. Teste: `node tests/icone-escuro.js`.
