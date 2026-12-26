@@ -594,3 +594,7 @@ No Automático, um engasgo na abertura congelava o fundo dos temas por 7 dias. A
 Na v235, “Completos” passou a ser o padrão no celular (`fxMode`) para quem nunca escolheu. A TV segue no Automático, por causa do Chromecast.
 
 Na v236, todo celular passa uma vez para “Completos”, mesmo quem tinha escolhido outro (`S.g.fxv` marca que já passou). Se alguém reclamar de lentidão, a ideia do dono é voltar o padrão para o Automático.
+
+## 31. Ícones de jogadores (v237; falta o dono conferir no celular)
+
+Pessoas confundiam o gato com uma sacola. Redesenhados: gato, pata, planeta (o anel não se encontrava), cachorro, pássaro, cogumelo e flor. A pata e o planeta também são os ícones de “Animais” (Super Senha e Impostor) e “Viagens” (É a Sua Cara), que mudam juntos. Dezenove novos no fim de `ICONS`. Quem estiver com uma versão antiga vê a inicial do nome no lugar de um ícone novo.

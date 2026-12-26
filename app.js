@@ -190,8 +190,8 @@ const ICONS = {
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
   ghost:'<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.4-1.8-2.3 1.8-2.3-1.8-2.3 1.8-2.3-1.8z"/><path d="M9.5 10.5v1M14.5 10.5v1"/>',
   rocket:'<path d="M12 2.5c3.2 2.2 5 5.8 5 10l-1.8 3.5H8.8L7 12.5c0-4.2 1.8-7.8 5-10z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M8.8 16 6 19.5l3.2-.4M15.2 16l2.8 3.5-3.2-.4M12 18.5v3"/>',
-  cat:'<path d="M4.5 20.5V5l4.3 3.8h6.4L19.5 5v15.5z"/><path d="M9.2 13.5v.8M14.8 13.5v.8M10.8 17h2.4"/>',
-  paw:'<circle cx="6.8" cy="10.2" r="1.8"/><circle cx="10.2" cy="6.4" r="1.8"/><circle cx="13.8" cy="6.4" r="1.8"/><circle cx="17.2" cy="10.2" r="1.8"/><path d="M12 11.5c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.5-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/>',
+  cat:'<path d="M5.2 11.5 4.7 4c0-.8.8-1.2 1.4-.7L9.8 6.5a11 11 0 0 1 4.4 0l3.7-3.2c.6-.5 1.4-.1 1.4.7l-.5 7.5c.5.9.7 1.8.7 2.7 0 3.8-3.2 6.3-7.5 6.3s-7.5-2.5-7.5-6.3c0-.9.2-1.8.7-2.7z"/><path d="M4.5 14.8 1.5 14.3M5 17.3l-2.8 1M19.5 14.8l3-.5M19 17.3l2.8 1"/><circle cx="8.9" cy="12.3" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.1" cy="12.3" r="1.3" fill="currentColor" stroke="none"/><path d="M10.9 15.5h2.2L12 16.7z" fill="currentColor"/>',
+  paw:'<ellipse cx="4.6" cy="11.3" rx="2.1" ry="2.8" fill="currentColor" stroke="none" transform="rotate(-22 4.6 11.3)"/><ellipse cx="9.2" cy="5.9" rx="2.2" ry="3" fill="currentColor" stroke="none" transform="rotate(-6 9.2 5.9)"/><ellipse cx="14.8" cy="5.9" rx="2.2" ry="3" fill="currentColor" stroke="none" transform="rotate(6 14.8 5.9)"/><ellipse cx="19.4" cy="11.3" rx="2.1" ry="2.8" fill="currentColor" stroke="none" transform="rotate(22 19.4 11.3)"/><path d="M12 11.7c-2.5 0-3.3 2-4.6 3.3-1.5 1.5-1.5 3.2-.5 4.2 1.5 1.5 3.2.2 5.1.2s3.6 1.3 5.1-.2c1-1 1-2.7-.5-4.2-1.3-1.3-2.1-3.3-4.6-3.3z" fill="currentColor"/>',
   skull:'<path d="M12 3a8 8 0 0 0-8 8c0 2.7 1.3 4.6 3 5.6v3.9h10v-3.9c1.7-1 3-2.9 3-5.6a8 8 0 0 0-8-8z"/><circle cx="9" cy="11.5" r="1.7"/><circle cx="15" cy="11.5" r="1.7"/><path d="M10.5 20.5v-2.5M13.5 20.5v-2.5"/>',
   dice:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/>',
   music:'<path d="M9 18V5.5l11-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
@@ -205,18 +205,18 @@ const ICONS = {
   alien:'<path d="M12 3c4.4 0 7.5 3 7.5 7 0 4.8-4.6 10.5-7.5 10.5S4.5 14.8 4.5 10c0-4 3.1-7 7.5-7z"/><path d="M7.5 11.2c1.4 0 2.6.9 3 2.2M16.5 11.2c-1.4 0-2.6.9-3 2.2"/>',
   pizza:'<path d="M3.5 6.5C9 3.5 15 3.5 20.5 6.5L12 21z"/><path d="M5 9.2c4.6-2 9.4-2 14 0"/><circle cx="10" cy="11.5" r="1"/><circle cx="13.6" cy="14.6" r="1"/>',
   coffee:'<path d="M4.5 9h12v5.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.5a2.5 2.5 0 0 1 0 5h-1.8M8 3.5c-.6 1 .6 1.7 0 3M12 3.5c-.6 1 .6 1.7 0 3"/>',
-  flower:'<circle cx="12" cy="9" r="2.2"/><path d="M12 6.8c-1.2-3 2.4-4.6 3.3-2 2.9-1 4 2.7 1.4 3.6 2.4 1.5.6 4.9-1.9 3.5-.1 3-3.9 3-3.8 0"/><path d="M12 6.8c1.2-3-2.4-4.6-3.3-2-2.9-1-4 2.7-1.4 3.6-2.4 1.5-.6 4.9 1.9 3.5"/><path d="M12 13.5v8M12 18c-1.5-1.8-3.5-2.2-5-1.8M12 19.5c1.4-1.4 3.2-1.8 4.6-1.4"/>',
-  planet:'<circle cx="12" cy="12" r="5.5"/><path d="M6.6 10.4C3.2 11.6 1.8 13 2.3 14.2c.8 1.9 7 .9 12.6-1.8s9.2-6.2 8.4-8c-.5-1.1-2.6-1.2-5.6-.3"/>',
+  flower:'<circle cx="12" cy="8.2" r="1.3" fill="currentColor" stroke="none"/><path d="M13.7 5.85A2.35 2.35 0 1 1 14.76 9.1A2.35 2.35 0 1 1 12 11.1A2.35 2.35 0 1 1 9.24 9.1A2.35 2.35 0 1 1 10.3 5.85A2.35 2.35 0 1 1 13.7 5.85z"/><path d="M12 14v7.5M12 20.5c0-2.8 2-4.2 5-4.2 0 2.8-2 4.2-5 4.2zM12 20.5c0-2.3-1.7-3.5-4.2-3.5 0 2.3 1.7 3.5 4.2 3.5z"/>',
+  planet:'<circle cx="12" cy="12" r="6"/><path d="M6.89 8.85A10.5 3.6 0 1 0 17.11 8.85" transform="rotate(-20 12 12)"/>',
   fish:'<path d="M3 12c3.5-5 9.5-6.2 14 0-4.5 6.2-10.5 5-14 0z"/><path d="M17 12l4-3.5v7zM8 11v.01"/>',
-  bird:'<path d="M5 13.5c0-4.4 3.1-7.5 7-7.5 2.6 0 4.4 1.4 5 3.5l3 1-3 1.2c-.4 4.2-3.4 7.3-7.5 7.3-2.4 0-4.5-1.6-4.5-5.5z"/><path d="M8.5 13.5c1.5 2 4.2 2.3 6 .6M14.5 9v.01"/>',
-  dog:'<path d="M6 9.5 4 4.5l4.6 2.1A7.5 7.5 0 0 1 12 6c1.2 0 2.4.2 3.4.6L20 4.5l-2 5c.6 1 1 2.2 1 3.5 0 4.2-3.1 7-7 7s-7-2.8-7-7c0-1.3.4-2.5 1-3.5z"/><path d="M9.5 12v.01M14.5 12v.01M11 15.5h2l-1 1.2z"/>',
+  bird:'<path d="M2.5 19.5 12.2 6.6A4.6 4.6 0 0 1 20 9.5v1.2a7.8 7.8 0 0 1-7.8 7.8H3.3"/><path d="M20 8.2l2.3 1.2-2.3 1.2M8.8 11.2c.5 2.5 2.5 4 5.2 3.6M10.5 18.5V21M14 18.3V21"/><circle cx="16.3" cy="8.7" r="1.15" fill="currentColor" stroke="none"/>',
+  dog:'<path d="M7.3 5.3C9 4.3 15 4.3 16.7 5.3"/><path d="M7.3 5.3C5 3.6 2.3 5.6 2.3 9.3c0 2.9 1 5 2.5 5 1.7 0 2-2.5 2.5-9zM16.7 5.3c2.3-1.7 5 .3 5 4 0 2.9-1 5-2.5 5-1.7 0-2-2.5-2.5-9z"/><path d="M5.6 14.3c.6 3.7 3.2 6.2 6.4 6.2s5.8-2.5 6.4-6.2"/><circle cx="9.6" cy="10.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.4" cy="10.6" r="1.2" fill="currentColor" stroke="none"/><path d="M10.9 14h2.2L12 15.3z" fill="currentColor"/><path d="M12 15.3v1.5"/>',
   bear:'<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><circle cx="12" cy="13" r="7.5"/><path d="M9.5 11.5v.01M14.5 11.5v.01M10.5 15.5c.9.8 2.1.8 3 0"/>',
   key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20.5 2.5M17 6l2.5 2.5M14.5 8.5 16.5 10.5"/>',
   camera:'<path d="M3.5 8.5a2 2 0 0 1 2-2h2.3L9.5 4h5l1.7 2.5h2.3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>',
   phones:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4" height="6.5" rx="1.6"/>',
   trophy:'<path d="M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5a3 3 0 0 0 3 3.5M16.5 5.5h3a3 3 0 0 1-3 3.5M12 13v4M8.5 20.5h7M9.5 20.5l.5-3.5h4l.5 3.5"/>',
   cactus:'<path d="M9.5 21V6a2.5 2.5 0 0 1 5 0v15M9.5 13H7.5A2.5 2.5 0 0 1 5 10.5V9M14.5 11h2a2.5 2.5 0 0 0 2.5-2.5V7M6.5 21h11"/>',
-  mush:'<path d="M3.5 12a8.5 8.5 0 0 1 17 0z"/><path d="M9.5 12v6a2.5 2.5 0 0 0 5 0v-6"/><circle cx="9" cy="8" r="1"/><circle cx="14.5" cy="7.5" r="1.2"/>',
+  mush:'<path d="M12 3.5c-5.2 0-9 3.7-9 7.9 0 1.2.8 1.9 2 1.9h14c1.2 0 2-.7 2-1.9 0-4.2-3.8-7.9-9-7.9z"/><path d="M9 13.3c.3 2.7-.7 3.9-.7 5.3 0 1.3 1 1.9 2.2 1.9h3c1.2 0 2.2-.6 2.2-1.9 0-1.4-1-2.6-.7-5.3"/><circle cx="8" cy="9.3" r="1.5" fill="currentColor" stroke="none"/><circle cx="13" cy="7.3" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/>',
   cloud:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.8 3.8 0 0 1 17.5 18.5z"/>',
   snow:'<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2.3L14.5 4M9.5 20l2.5-2.3 2.5 2.3"/>',
   bulb:'<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
@@ -226,6 +226,25 @@ const ICONS = {
   eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
   ball:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5l3.8 2.7-1.4 4.4H9.6l-1.4-4.4z"/><path d="M12 3.5v4M15.8 10.2l4.2-1.6M14.4 14.6l2.4 3.8M9.6 14.6l-2.4 3.8M8.2 10.2 4 8.6"/>',
   ufo:'<ellipse cx="12" cy="13" rx="9.5" ry="3.5"/><path d="M7.5 11a4.5 4.5 0 0 1 9 0M8 19l1-2.5M16 19l-1-2.5M12 20v-3.5"/>',
+  rabbit:'<path d="M8.8 10.6C6.4 7.5 5.8 2.5 8 2.5s3.2 3.8 3.3 7.1M15.2 10.6c2.4-3.1 3-8.1.8-8.1s-3.2 3.8-3.3 7.1"/><path d="M12 9.5c-4 0-6.5 2.6-6.5 6 0 3.5 2.8 5.8 6.5 5.8s6.5-2.3 6.5-5.8c0-3.4-2.5-6-6.5-6z"/><circle cx="9.4" cy="14.3" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.6" cy="14.3" r="1.15" fill="currentColor" stroke="none"/><path d="M12 16.7v1.5"/>',
+  frog:'<path d="M9.6 7.2a3.2 3.2 0 1 0-5.7 2.4C2.9 10.7 2.5 12 2.5 13.2c0 4.2 4.2 6.8 9.5 6.8s9.5-2.6 9.5-6.8c0-1.2-.4-2.5-1.4-3.6a3.2 3.2 0 1 0-5.7-2.4 13 13 0 0 0-4.8 0z"/><path d="M7 13.8c2.8 2.7 7.2 2.7 10 0"/><circle cx="6.5" cy="7.7" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.5" cy="7.7" r="1.2" fill="currentColor" stroke="none"/>',
+  owl:'<path d="M5 4c1.2 1.4 2.4 1.9 4 1.9h6c1.6 0 2.8-.5 4-1.9v9.5a7 7 0 0 1-14 0z"/><circle cx="8.9" cy="10.2" r="2.7"/><circle cx="15.1" cy="10.2" r="2.7"/><circle cx="8.9" cy="10.2" r="0.9" fill="currentColor" stroke="none"/><circle cx="15.1" cy="10.2" r="0.9" fill="currentColor" stroke="none"/><path d="M11.2 13.6h1.6L12 15z" fill="currentColor"/>',
+  pig:'<path d="M6.2 7.3 4 3.8l5 1.1a10.5 10.5 0 0 1 6 0l5-1.1-2.2 3.5c1.7 1.5 2.7 3.5 2.7 5.7 0 4.3-3.8 7.5-8.5 7.5S3.5 17.3 3.5 13c0-2.2 1-4.2 2.7-5.7z"/><rect x="8" y="12.3" width="8" height="5" rx="2.5"/><circle cx="10.4" cy="14.8" r="0.85" fill="currentColor" stroke="none"/><circle cx="13.6" cy="14.8" r="0.85" fill="currentColor" stroke="none"/><circle cx="8.3" cy="9.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.7" cy="9.6" r="1.1" fill="currentColor" stroke="none"/>',
+  butterfly:'<path d="M12 9.5C10.5 5.5 7 3.8 4.5 4.5 1.8 5.3 2.2 12.5 7.5 13c-3 .8-3.6 3.8-2.2 5.7 2 2.6 6 .8 6.7-4.7M12 9.5c1.5-4 5-5.7 7.5-5 2.7.8 2.3 8-3 8.5 3 .8 3.6 3.8 2.2 5.7-2 2.6-6 .8-6.7-4.7"/><path d="M12 8.5v9.5M12 8.5 10 4M12 8.5 14 4"/>',
+  octopus:'<path d="M5.5 15.5V9.5a6.5 6.5 0 0 1 13 0v6"/><path d="M5.5 15.5c0 2-.8 3-2.7 3M18.5 15.5c0 2 .8 3 2.7 3M9.7 15v3.5c0 1.7-1 2.5-2.7 2.5M14.3 15v3.5c0 1.7 1 2.5 2.7 2.5"/><circle cx="9.5" cy="10.3" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.5" cy="10.3" r="1.2" fill="currentColor" stroke="none"/>',
+  melon:'<path d="M2.5 7.5h19a9.5 9.5 0 0 1-19 0z"/><path d="M5.8 7.5a6.2 6.2 0 0 0 12.4 0"/><circle cx="9.3" cy="9.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="12" cy="11.2" r="0.9" fill="currentColor" stroke="none"/><circle cx="14.7" cy="9.5" r="0.9" fill="currentColor" stroke="none"/>',
+  robot:'<rect x="4" y="7.5" width="16" height="12.5" rx="3"/><path d="M12 7.5V4.5M1.8 12.5v3M22.2 12.5v3M9 16.3h6"/><circle cx="12" cy="3.3" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.8" cy="12.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.2" cy="12.2" r="1.4" fill="currentColor" stroke="none"/>',
+  cool:'<circle cx="12" cy="12" r="8.5"/><path d="M5 9.3h14M6.3 9.3h4.7v1.2a2.35 2.35 0 0 1-4.7 0zM13 9.3h4.7v1.2a2.35 2.35 0 0 1-4.7 0z" fill="currentColor"/><path d="M8.7 15.5a4.3 4.3 0 0 0 6.6 0"/>',
+  icecream:'<path d="M6.5 11.5 12 21.5l5.5-10"/><path d="M5.8 11.5a2 2 0 0 1-.3-3.9 6.5 6.5 0 0 1 13 0 2 2 0 0 1-.3 3.9z"/><path d="M9.2 16.4l4.6-4.7"/>',
+  donut:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.8"/><path d="M7.2 8.8l.8-1M12.3 5.9l1.3.3M17.5 10l.4 1.3M16 16.3l-1 .9M9.3 17.3l-1.2-.7M6.2 13.3v-.5"/>',
+  burger:'<path d="M3.5 10.5c0-4 3.8-6.5 8.5-6.5s8.5 2.5 8.5 6.5z"/><path d="M3 14c1.5 0 1.5 1.3 3 1.3S7.5 14 9 14s1.5 1.3 3 1.3 1.5-1.3 3-1.3 1.5 1.3 3 1.3 1.5-1.3 3-1.3"/><path d="M4 18.3h16c0 1.5-1 2.2-2.3 2.2H6.3C5 20.5 4 19.8 4 18.3z"/>',
+  cherry:'<circle cx="7" cy="17" r="4"/><circle cx="17" cy="16" r="4"/><path d="M7.5 13C8 8.5 10.5 5 15 3c-.5 3 .3 6.5 1.5 9M15 3c2.3-.8 4.7-.2 6 1.8-2.3 1.3-4.7.8-6-1.8z"/>',
+  balloon:'<path d="M12 2.5c-4 0-6.7 3-6.7 6.7 0 4 3.4 7.3 6.7 7.3s6.7-3.3 6.7-7.3c0-3.7-2.7-6.7-6.7-6.7z"/><path d="M12 16.5l-1.5 1.8h3zM12 18.3c0 1.7-1.5 1.5-1.5 3.2M9 9a3.2 3.2 0 0 1 2.5-3"/>',
+  umbrella:'<path d="M2.8 12.5a9.2 9.2 0 0 1 18.4 0c-1.7-1.5-4.5-1.5-6.1 0-1.7-1.5-4.5-1.5-6.2 0-1.6-1.5-4.4-1.5-6.1 0z"/><path d="M12 3.3V2M12 11.5V19a2.3 2.3 0 0 0 4.6 0"/>',
+  car:'<path d="M5 11l1.7-4.7A2.5 2.5 0 0 1 9 4.7h6a2.5 2.5 0 0 1 2.3 1.6L19 11"/><path d="M5 11h14a2 2 0 0 1 2 2v4.5H3V13a2 2 0 0 1 2-2z"/><path d="M5.5 17.5V20M18.5 17.5V20"/><circle cx="7" cy="14.3" r="1.25" fill="currentColor" stroke="none"/><circle cx="17" cy="14.3" r="1.25" fill="currentColor" stroke="none"/>',
+  guitar:'<path d="M13.3 10.7c-1.3-1.3-3.3-1.5-4.5-.3-.7.7-.5 1.5-1.5 2-1 .4-2.2.3-3.3 1.3-1.7 1.7-1.5 4 .5 6s4.3 2.2 6 .5c1-1 .9-2.3 1.3-3.3.5-1 1.3-.8 2-1.5 1.2-1.2.8-3.4-.5-4.7z"/><path d="M10.5 13.5 19 5M17.8 3.3l2.9 2.9M7 15.5l1.5 1.5"/>',
+  sword:'<path d="M20.5 3.5h-4.2L8 11.8l4.2 4.2 8.3-8.3z"/><path d="M5.5 11.5l7 7M8.5 15.5l-4 4M3.3 18.7l2 2"/>',
+  tree:'<path d="M12 2.5 6.5 9h2.3L4.5 15h15l-4.3-6h2.3z"/><path d="M12 15v6M9 21h6"/>',
 };
 
 /* ================= definições ================= */
@@ -2698,7 +2717,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 236')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 237')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';

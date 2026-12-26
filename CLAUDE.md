@@ -225,6 +225,7 @@ Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma ex
 - **O botão vale inteiro (v230)**: contador, selo ou ícone dentro de um botão nunca tem ação própria que impeça a principal, e aviso por cima da tela não segura toque. O clique que cai na beirada, porque o botão encolhe, é devolvido a ele por `btTap`.
 - **Pílula só para o que é clicável.** Informação não vira pílula.
 - **Ícones sempre vetoriais** (`svg(path)`, `cxIcon(nome)`, conjunto Material Design Icons). **Nunca emoji** na interface.
+- **Ícone de jogador** (`ICONS`): traço de 24 × 24, reconhecível a 15 px dentro do círculo (olhe nesse tamanho antes de entregar); detalhe pequeno é cheio, sem contorno (`fill="currentColor" stroke="none"`). Ícone novo entra no fim da lista e o nome de um que já existe nunca muda (fica salvo nos celulares).
 - **Funciona nos dois temas** (claro e escuro) e no modo daltonismo; use os tokens (`--panel`, `--panel2`, `--tx`, `--tx2`, `--tx3`, `--line`, `--accent`, `--acc-tx`…), nunca cores soltas para texto e fundo.
 - **Movimento orgânico, com vida e impacto, sem poluir**: entradas com mola, trocas com morph (o elemento que estava na tela vira o próximo; nada some "do nada"), nada que pisque ou reinicie sozinho.
 - **Mesas grandes**: toda animação que mostra jogadores precisa funcionar com 2 e com 10+. Não corte em silêncio (já teve limite de 6 escondido); diminua os elementos e, passando do limite visual, mostre o resto de outro jeito (ex.: "+N").
