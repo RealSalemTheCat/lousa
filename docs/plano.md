@@ -574,3 +574,12 @@ Relato (26/12): o pulso vermelho das bordas do Telão às vezes ficava aceso de 
 Relato (26/12): tirar alguém da sala virava banimento sem volta, que ainda passava para a sala seguinte enquanto o app não fosse fechado.
 Agora remover só tira: a pessoa entra de novo com o código ou o QR. Publicado com urgência e sem bateria, a pedido do dono; falta um caso
 em `tests/rede.js` (removido volta pela direta e pela ponte; removido sem sinal não volta sozinho).
+
+## 29. Toque que não marcava o Pronto (v230; falta o dono conferir no celular)
+
+Relato (26/12): às vezes tocar em Pronto não marcava, principalmente no Segue o Fluxo. Quatro causas:
+
+1. O contador (“3/5”) dentro do botão tinha toque próprio e só dizia quem faltava. Agora marca o Pronto, e diz quem falta para quem já deu Pronto.
+2. O botão encolhe ao ser apertado: na beirada, o clique caía no que está em volta. Corrigido para todos os botões do app (`btTap`).
+3. O aviso preto (`.toast`) segurava o toque por cima dos botões do jogo. Agora só o botão dele recebe toque.
+4. A lista que saía do anfitrião antes de o Pronto chegar desmarcava o botão por um instante (`readyFrom`).

@@ -636,6 +636,16 @@ function rowKeys(root){
   go(root, ''); return M;
 }
 // guarda a linha que a pessoa acabou de tocar (ou a primeira à vista); a função devolvida acerta a rolagem para ela ficar no mesmo lugar
+/* toque que começou num botão vale para o botão inteiro: ele encolhe ao ser apertado (.press), e na beirada o clique caía no que está em volta */
+let btTap = null;
+document.addEventListener('pointerdown', e => { const b = e.isPrimary && !(e.button > 0) && e.target.closest && e.target.closest('button'); btTap = b && !b.disabled ? {b, x: e.clientX, y: e.clientY} : null; }, true);
+document.addEventListener('click', e => {
+  const p = btTap; if (!p || !e.isTrusted) return; btTap = null;
+  // só quando o clique caiu no que contém o botão: janela que abriu por cima no meio do toque não conta
+  if (e.target === p.b || !e.target.contains || !e.target.contains(p.b) || p.b.disabled || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 14) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  p.b.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, view:window, detail:1, clientX:e.clientX, clientY:e.clientY}));
+}, true);
 let flTap = null;
 document.addEventListener('click', e => { flTap = {e: e.target, t: performance.now()}; }, true);
 function flHold(root, K, v){
@@ -2487,10 +2497,10 @@ const hostTimerGate = () => NET.role === 'host' && revModeNow() === 'timer' && N
 $('#showBtn').addEventListener('click', e => {
   // começar (ou continuar) o tempo vale para o botão inteiro, inclusive o contador
   if (hostTimerGate()){ if (TM.paused) resumeTimer(); else startTimer(S.g.timerDur * 1000); return; }
-  if (e.target.closest('.cnt') && eachHost()){ const l = eachMiss().map(r => r.name || 'Jogador'); toast(l.length ? `Faltam: ${l.join(', ')}` : 'Todos já mostraram. Só falta você'); return; }
-  if (e.target.closest('.cnt') && roomWriting()){
+  // o contador faz parte do botão: só diz quem falta para quem já deu Pronto (antes, tocar nele não marcava)
+  if (e.target.closest('.cnt') && roomWriting() && NET.myReady && !rsDrawing()){
     const miss = roomPlayers().filter(r => !r.ready && !r.spect).map(r => r.name || 'Jogador');
-    toast(miss.length ? `Faltam: ${miss.join(', ')}` : 'Todos prontos!'); return;
+    if (miss.length || NET.role !== 'host'){ toast(miss.length ? `Faltam: ${miss.join(', ')}` : 'Todos prontos!'); return; }
   }
   wantShow();
 });
@@ -2675,7 +2685,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 229')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 230')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8259,7 +8269,7 @@ function pgPost(root){
 }
 /* ---------- toques e digitação nas telas de modo ---------- */
 modeEl.addEventListener('pointerdown', () => { modePtr = true; }, true);
-['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { if (!modePtr) return; modePtr = false; if (modePend){ modePend = false; setTimeout(renderMode, 0); } }, true));
+['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { if (!modePtr) return; modePtr = false; if (modePend){ modePend = false; setTimeout(renderMode, 80); } }, true));
 modeEl.addEventListener('click', e => {
   // correnteza andando: um toque pula para o resultado (e não aperta o que está escondido embaixo)
   if (flxLive() && !e.target.closest('[data-m="min"]')){ flxEnd(); return; }
@@ -10724,7 +10734,7 @@ function guestMsg0(m){
     const wasSecret = NET.secret;
     NET.roster = m.list; NET.secret = m.room.secret;
     if (wasSecret && !NET.secret) myContentChanged(); NET.phase = m.room.phase; NET.hostName = m.room.name; if (G) setTimeout(renderMode, 0); NET.rules = {tEnd: m.room.tEnd, lockW: m.room.lockW, rev: m.room.rev, tick: m.room.tick, tickFrom: m.room.tickFrom, tSnd: m.room.tSnd, tEndSnd: m.room.tEndSnd, undoReady: m.room.undoReady, tPill: m.room.tPill, tFuse: m.room.tFuse, tEdge: m.room.tEdge, tRim: m.room.tRim, tBig: m.room.tBig, tp: m.room.tp, rvl: m.room.rvl, rvlFx: m.room.rvlFx, lobby: m.room.lobby}; NET.tvq = m.room.tvq || 0;
-    const mine = m.list.find(r => r.id === myId()); if (mine) NET.myReady = !!mine.ready;
+    const mine = m.list.find(r => r.id === myId()); if (mine) readyFrom(mine, m.room.phase);
     if (VJ.land){ clearTimeout(VJ.landT); VJ.landT = setTimeout(vjLanded, 350); }
     syncRoom();
     renderScoreTag();
@@ -10756,7 +10766,7 @@ function guestMsg0(m){
   if (m.k === 'reveal'){ NET.phase = 'revealed'; NET.myReady = false; setLock(null); updateRoomUI(); countdownThenShow(); return; }
   if (m.k === 'gallery'){ NET.gallery = m.list; syncRoom(); return; }
   if (m.k === 'live'){ NET.live[m.id] = m.d; syncRoomSoon(); return; }
-  if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; NET.myReady = false; setLock(null); updateRoomUI(); roundClear(); syncRoom(); return; }
+  if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; NET.myReady = false; NET.rdAt = 0; clearTimeout(NET.rdT); setLock(null); updateRoomUI(); roundClear(); syncRoom(); return; }
   if (m.k === 'bye'){ try{ NET.host.close(); }catch(_){} guestLost('O anfitrião encerrou a sala'); return; }
   if (m.k === 'kick'){ const h = NET.host; guestLost('Você foi removido da sala. Para voltar, entre com o código'); try{ h && h.close(); }catch(_){} return; }
 }
@@ -11010,8 +11020,16 @@ function setReady(v, quiet){
   if (v){ if (editing) txt.blur(); if (cur) cur = null; board.classList.add('readylock'); placePanel(); stampReady(); sfx('show'); if (navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }
   else if (!quiet) sfx('ui');
   if (NET.role === 'host'){ pushRoster(); netBroadcast({k:'act', id: myId(), s: v ? 'ready' : 'unready'}); checkAutoReveal(); }
-  else { hostSend({k:'ready', v}); const r = NET.roster.find(x => x.id === myId()); if (r) r.ready = v; updateRoomUI(); }
+  else { NET.rdAt = Date.now(); hostSend({k:'ready', v}); const r = NET.roster.find(x => x.id === myId()); if (r) r.ready = v; updateRoomUI(); }
   if (quiet && !v) toast('Pronto desmarcado');
+}
+/* a lista que saiu do anfitrião antes de o Pronto chegar lá desmarcava o botão por um instante. Logo depois do toque vale o toque;
+   passado o prazo, vale o que o anfitrião disse por último */
+function readyFrom(mine, phase){
+  clearTimeout(NET.rdT); const v = !!mine.ready, left = 2500 - (Date.now() - (NET.rdAt || 0));
+  if (v === NET.myReady || phase !== 'writing' || left <= 0){ NET.myReady = v; return; }
+  mine.ready = NET.myReady;
+  NET.rdT = setTimeout(() => { if (NET.role !== 'guest') return; NET.myReady = v; const r = NET.roster.find(x => x.id === myId()); if (r) r.ready = v; updateRoomUI(); }, left);
 }
 function stampReady(){
   const st = document.createElement('div');

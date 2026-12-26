@@ -2224,9 +2224,11 @@ body.haspill .empty{display:none}
 .empty.below{align-items:flex-end;padding-bottom:7%}
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:#26262b;color:#f3f1ec;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 6px 6px 18px;min-height:44px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--spring);z-index:60;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-.toast.on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast button{color:var(--accent);font-weight:700;padding:8px 12px;border-radius:999px}
 .toast button:empty{display:none}
+/* o aviso não segura toque: só o botão dele. Passando por cima dos botões do jogo, ele engolia o toque */
+.toast.on > #toastAct{pointer-events:auto}
 /* ===== polimento geral: um só jeito de alinhar botões, linhas e rótulos ===== */
 .nv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;width:100%;max-width:480px;margin-left:auto;margin-right:auto}
 .nv-row .nbtn{width:100%;min-width:0;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center;gap:7px}

@@ -222,6 +222,7 @@ Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma ex
 ## Design: regras já decididas
 
 - **Reaproveite os padrões existentes** antes de criar outro: botões `nbtn` / `nbtn pri` + `press` (o primário é o gradiente com relevo), seletor `seg(...)`, `stepper(...)`, grupos `mgroup`/`mrow`/`mdesc`, cabeçalho `mHead`/`cxHead`, títulos de seção, link de texto.
+- **O botão vale inteiro (v230)**: contador, selo ou ícone dentro de um botão nunca tem ação própria que impeça a principal, e aviso por cima da tela não segura toque. O clique que cai na beirada, porque o botão encolhe, é devolvido a ele por `btTap`.
 - **Pílula só para o que é clicável.** Informação não vira pílula.
 - **Ícones sempre vetoriais** (`svg(path)`, `cxIcon(nome)`, conjunto Material Design Icons). **Nunca emoji** na interface.
 - **Funciona nos dois temas** (claro e escuro) e no modo daltonismo; use os tokens (`--panel`, `--panel2`, `--tx`, `--tx2`, `--tx3`, `--line`, `--accent`, `--acc-tx`…), nunca cores soltas para texto e fundo.
