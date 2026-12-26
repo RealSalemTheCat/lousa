@@ -508,6 +508,7 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 7. **Feito, publicado na v223:** revisão das perguntas a pedido dele. 137 reescritas (vagas, confusas ou repetindo a ideia de outra) e 119 novas: 852 no total, 690 nos temas comuns e 162 da pimenta. O tema “Depois da terceira” virou “Depois de beber”. Lista em `e-a-sua-cara/perguntas-revisao.md`.
 8. **Feito, publicado na v231:** 64 perguntas novas da pimenta e três temas comuns novos (Jeito de ser, Talentos e paixões, Mão na massa; 88 perguntas), a pedido dele, para gente quieta, organizada, prestativa, esportista ou caseira também virar protagonista: 1.004 no total, 778 nos 18 temas comuns e 226 da pimenta. Listas em `e-a-sua-cara/pimenta-novas.md` e `e-a-sua-cara/perfis-novos.md`.
 9. **Feito, publicado na v232:** mais 39 perguntas nos três temas da v231, com mais caos, e 84 só da pimenta para compensar, 28 delas para perfis diferentes: 1.127 no total, 310 da pimenta. Listas em `e-a-sua-cara/caos-novas.md` e `pimenta-mais.md`.
+10. **Feito, falta o ok do dono (sai na v233):** a foto das perguntas escritas pela mesa também tem frase variada (`caBagH`): a do banco, se a pergunta já existe lá, ou uma das 12 que servem para qualquer uma. Antes era sempre “É a sua cara!”.
 
 ## 20. Como joga: explicação animada antes da partida
 

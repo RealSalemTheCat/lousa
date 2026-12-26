@@ -1132,7 +1132,7 @@ Quem tem segredo de cama que chocaria esta mesa?|Censurado
 Quem perderia primeiro uma aposta de um mês sem sexo?|Não passa da sexta-feira
 Quem já fingiu prazer e merecia um Oscar?|Discurso de vitória
 Quem acorda alguém às três da manhã com más intenções?|Insônia criativa
-Quem tem cara de biblioteca e pensamento de motel?|Leitura proibida
+Quem faz cara de quem não sabe nada de sexo e sabe tudo?|Aula particular
 Quem daria conta do recado depois de um dia inteiro de trabalho?|Hora extra na cama
 Quem trocaria a balada inteira por uma noite boa em casa a dois?|Festa particular
 Quem fica sem graça só de ouvir esta pergunta sobre sexo?|Bochecha quente`, 4]

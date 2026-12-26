@@ -2685,7 +2685,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 232')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 233')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -16854,7 +16854,7 @@ const caKeep = () => { if (NET.role === 'host' && CAD) try{ localStorage.setItem
 function caLoad(){ if (CAD && G && CAD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.cad') || 'null'); if (d && G && d.gid === G.gid) CAD = d; }catch(_){} }
 
 /* ---------- perguntas (perguntas.js, carregado só quando o modo abre) ---------- */
-const CA_VER = 232;
+const CA_VER = 233;
 function caBank(){
   if (CAB) return Promise.resolve(CAB); if (caBankW) return caBankW;
   return caBankW = new Promise(res => {
@@ -16873,13 +16873,17 @@ function caQErr(w, mine){
   const n = normT(w), L = w.replace(/[^\p{L}]/gu, ''); if (L.length < 6 || !n.trim().includes(' ')) return 'Escreva a pergunta inteira'; if (w.length > 90) return 'No máximo 90 letras';
   if (w.split(' ').some(x => x.length > 24) || /(.)\1\1\1/.test(n)) return 'Isso não parece uma pergunta'; return (mine || []).some(x => normT(x) === normT(caQFix(w))) ? 'Você já pôs essa' : '';
 }
+/* a frase da foto nas perguntas da mesa: a do banco, se ela já existe lá; senão uma que serve para qualquer pergunta, sem repetir a última */
+const CA_BH = ['É a sua cara!', 'A mesa não perdoa', 'Sem direito a defesa', 'Ninguém ficou surpreso', 'Eleição sem segundo turno', 'Nem precisava votar', 'Combina demais', 'Resultado previsível', 'Aceita que dói menos', 'O povo decidiu', 'Está escrito na testa', 'Pode emoldurar'];
+let caBhL = '';
+function caBagH(w){ const k = normT(w), x = (CAB || []).find(y => normT(y.t) === k); return x ? x.h : caBhL = pick(CA_BH.filter(h => h !== caBhL)); }
 /* a próxima: as da mesa se espalham pelas perguntas que faltam (só elas ligadas: saem todas, e o banco completa); as do app não
    repetem a categoria anterior, e as que já saíram só voltam quando faltam novas, das mais antigas para as mais novas */
 function caDraw(f){
   const c = G.cfg, B = SSD.gid === G.gid && c.src.includes('bag') ? SSD.bag : [], left = Math.max(1, c.rounds - G.round + 1), only = !c.src.includes('app');
   const now = CAD && CAD.gid === G.gid && CAD.out || [], nw = L => L.filter(x => !now.includes(normT(x.t)));
   for (let i = B.length - 1; i >= 0; i--) if (now.includes(normT(B[i].w))) B.splice(i, 1);   // a mesa escreveu uma que já saiu
-  if (!f && B.length && (only || Math.random() < B.length / left)){ const x = B.shift(); ssSackSeen([{s:'bag', r:'o', w: x.w}]); ssSaveDeck(); return {t: x.w, h:'', k:''}; }
+  if (!f && B.length && (only || Math.random() < B.length / left)){ const x = B.shift(); ssSackSeen([{s:'bag', r:'o', w: x.w}]); ssSaveDeck(); return {t: x.w, h: caBagH(x.w), k:''}; }
   let L = f ? caHot(f.k) : caPool(c); if (!L.length) L = caPool(c);
   /* nunca a mesma pergunta duas vezes na partida: acabou a escolha da mesa, saem outros temas no mesmo nível e, depois, as leves */
   L = [() => L, () => caPool({...c, cats:[]}), () => caPool({cats:[], lv:[1]})].reduce((a, g) => a.length ? a : nw(g()), []); if (!L.length) L = caPool({cats:[], lv:[1]}); if (!L.length) L = CA_FB.map(x => { const [t, h] = x.split('|'); return {t, h, k:'dia'}; });
