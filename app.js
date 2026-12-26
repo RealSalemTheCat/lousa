@@ -2685,7 +2685,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 230')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 231')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4253,7 +4253,7 @@ const PD_READY = {
     ['ano', 'Fim de ano', 'Confraternização', 'festas, amigos, micos e futuro', {cfg:{rounds:12, cats:['ano', 'festa', 'turma', 'mico', 'futuro']}}],
     ['micao', 'Pague o mico', 'Com prenda', 'o último paga, a cada 5 perguntas', {cfg:{rounds:15, board:5, prn:true, prW:['fim', 'placar'], prGap:5}}],
     ['cast', 'Castigo', 'Prenda sem dose', 'saiu 2 vezes na foto, paga prenda', {cfg:{score:'flee', prn:true, prW:['foto'], prEv:2, prT:['prenda']}}],
-    ['fam', 'Em família', 'Para todas as idades', 'só leves, sem pimenta nem limite de tempo', {cfg:{lv:[1], vtime:0, pim:0, cats:['dia', 'fam', 'turma', 'futuro', 'mico', 'ese', 'tela', 'comida', 'viagem', 'ano']}}],
+    ['fam', 'Em família', 'Para todas as idades', 'só leves, sem pimenta nem limite de tempo', {cfg:{lv:[1], vtime:0, pim:0, cats:['dia', 'fam', 'turma', 'futuro', 'mico', 'ese', 'tela', 'comida', 'viagem', 'ano', 'jeito', 'paixao', 'mao']}}],
     ['marat', 'Maratona', 'Partida longa', '25 perguntas, ponto para a foto', {cfg:{rounds:25, score:'cards', board:5}}]]};
 /* ícone e cor de cada pronta: a mesma paleta das regras prontas do Super Senha; a equilibrada é sempre a laranja */
 const PD_FACE = {
@@ -16854,7 +16854,7 @@ const caKeep = () => { if (NET.role === 'host' && CAD) try{ localStorage.setItem
 function caLoad(){ if (CAD && G && CAD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.cad') || 'null'); if (d && G && d.gid === G.gid) CAD = d; }catch(_){} }
 
 /* ---------- perguntas (perguntas.js, carregado só quando o modo abre) ---------- */
-const CA_VER = 223;
+const CA_VER = 231;
 function caBank(){
   if (CAB) return Promise.resolve(CAB); if (caBankW) return caBankW;
   return caBankW = new Promise(res => {
