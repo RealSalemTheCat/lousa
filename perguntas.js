@@ -850,7 +850,13 @@ Quem ainda tem foto comprometedora de ex guardada?|Arquivo do passado
 Quem postaria o par novo só para o ex ver?|Vitrine de namoro
 Quem já levou o par novo ao mesmo lugar romântico do ex?|Roteiro reciclado
 Quem trata o ex melhor agora do que durante o namoro?|Tarde demais
-Quem jura que superou e muda de cara ao ouvir o nome do ex?|Superou nada`, 3],
+Quem jura que superou e muda de cara ao ouvir o nome do ex?|Superou nada
+Quem tem um ex que ainda acha que tem chance?|Esperança alheia
+Quem mais mentiu sobre o motivo do último término?|Versão oficial
+Quem terminou por orgulho e se arrependeu no mesmo dia?|Orgulho caro
+Quem ficaria com o ex se os dois viajassem para o mesmo lugar?|Coincidência nenhuma
+Quem ainda responde ex com “kkk” e segundas intenções?|Kkk perigoso
+Quem deixou um ex que até hoje fala mal na cidade toda?|Fama espalhada`, 3],
 ['beijo', 'Beijo na boca', '#ff4f6d', 'heart', `Quem desta mesa parece beijar melhor?|Beijo cinco estrelas
 Quem beijaria mais gente daqui se ninguém ficasse sabendo?|Beijo secreto
 Quem já beijou alguém que está nesta sala?|A sala inteira sabe
@@ -875,7 +881,13 @@ Quem deixaria marca no pescoço de propósito?|Assinatura no pescoço
 Quem beija bem e faz questão de avisar?|Modéstia à parte
 Quem escolheria alguém desta mesa para um beijo de novela?|Beijo de último capítulo
 Quem tem cara de tranquilidade e beijo de furacão?|Furacão silencioso
-Quem passa a noite ensaiando o beijo e vai para casa sem ele?|Ficou no ensaio`, 3],
+Quem passa a noite ensaiando o beijo e vai para casa sem ele?|Ficou no ensaio
+Quem desta mesa tem mais cara de quem beija mal?|Precisa de treino
+Quem mais gente desta mesa já teve vontade de beijar?|Fila de espera
+Quem beijaria a pessoa à sua direita sem pensar duas vezes?|Olha para o lado
+Quem já beijou alguém e fingiu que nunca aconteceu?|Beijo? Que beijo?
+Quem daria um beijo em segredo e se entregaria na cara?|Boca de culpa
+Quem mais se arrepende de um beijo que não deu?|Faltou coragem`, 3],
 ['treta', 'Treta na mesa', '#ff8a2b', 'bolt', `Quem fala mal da turma no caminho de volta?|Relatório do carro
 Quem irrita a mesa inteira e nem percebe?|Sem noção oficial
 Quem a mesa tiraria do grupo por uma semana?|Suspensão merecida
@@ -900,7 +912,13 @@ Quem já torceu para o namoro de alguém daqui acabar?|Torcida organizada
 Quem ficou insuportável depois que começou a namorar?|Saudade da fase solteira
 Quem avisa “sem querer ofender” e ofende todo mundo?|Sem querer ofender
 Quem se cala na discussão e conta tudo para o par em casa?|Relatório completo
-Quem sorri para alguém daqui e depois revira os olhos?|Sorriso de fachada`, 3],
+Quem sorri para alguém daqui e depois revira os olhos?|Sorriso de fachada
+Quem aqui acha que ninguém percebe a própria falsidade?|Todo mundo sabe
+Quem posa de exemplo e tem o rabo preso?|Auréola torta
+Quem jogaria alguém daqui na fogueira para se salvar?|Foi aquela pessoa ali
+Quem desta mesa mais fala dos outros e menos aceita crítica?|Só vale para os outros
+Quem ficaria do lado errado da briga só pela fofoca?|Agente infiltrado
+Quem seria o assunto se saísse da mesa agora?|Não levante agora`, 3],
 ['abre', 'Abre o jogo', '#b978ff', 'key', `Quem está gostando de alguém e escondendo da turma?|Ninguém pode saber
 Quem mentiu hoje para alguém desta mesa?|Mentira fresquinha
 Quem tem um segredo que mudaria o clima desta noite?|Melhor nem perguntar
@@ -925,7 +943,13 @@ Quem ficaria com alguém daqui se tivesse certeza do sim?|Só falta coragem
 Quem já fingiu não conhecer alguém com quem ficou?|Nunca vi na vida
 Quem já foi o segredo de alguém?|Segredo ambulante
 Quem ouviu as confissões da mesa toda e nunca contou uma?|Confessionário
-Quem tem a vida amorosa mais agitada do que a turma imagina?|Agenda secreta`, 3],
+Quem tem a vida amorosa mais agitada do que a turma imagina?|Agenda secreta
+Quem já desejou alguém que não podia nem pensar em desejar?|Desejo proibido
+Quem conta metade da história e deixa a pior parte de fora?|Falta um detalhe
+Quem já teve uma recaída que a turma nem imagina?|Capítulo escondido
+Quem está torcendo para a próxima pergunta não ser sobre si?|Suando frio
+Quem já escolheu tão mal que a turma comenta até hoje?|Escolha histórica
+Quem tem um nome que não pode ser dito nesta mesa?|Nome proibido`, 3],
 ['flagra', 'Pego no flagra', '#ffc233', 'camera', `Quem seria pego saindo escondido da casa de alguém?|Sapato na mão
 Quem já foi pego mentindo com a prova na mão?|Isso não é meu
 Quem seria flagrado com alguém que ninguém esperava?|Casal surpresa
@@ -950,7 +974,13 @@ Quem já ligou sem querer para a pessoa de quem estava falando mal?|Ligação ac
 Quem já saiu pelos fundos para fugir dos pais de alguém?|Saída de emergência
 Quem seria pego no provador da loja com companhia?|Provador para dois
 Quem apagaria as provas e esqueceria a mais óbvia?|Crime imperfeito
-Quem seria pego aos beijos na cozinha durante a festa?|Receita a dois`, 3],
+Quem seria pego aos beijos na cozinha durante a festa?|Receita a dois
+Quem seria pego trocando olhares nesta mesa agora?|Troca de olhares
+Quem já mandou a turma mentir para encobrir uma ficada?|Álibi coletivo
+Quem já voltou para casa com a roupa de outra pessoa?|Essa camisa não é sua
+Quem seria traído pelo próprio sorriso num interrogatório?|Riso culpado
+Quem já inventou hora extra para encontrar alguém?|Reunião até tarde
+Quem já saiu na ponta do pé com o sapato na mão?|Ponta do pé`, 3],
 ['celu', 'Celular na mesa', '#38c6f0', 'phone', `Quem não deixaria ninguém desta mesa abrir a galeria?|Galeria blindada
 Quem vira a tela para baixo quando chega mensagem?|Tela para baixo
 Quem apagaria dez conversas antes de emprestar o celular?|Faxina de conversas
@@ -975,7 +1005,13 @@ Quem manda a mesma foto matadora para toda paquera?|Foto de campanha
 Quem já arrumou briga por curtir foto de biquíni ou sunga?|Curtida na praia
 Quem relê conversa picante antiga para matar a saudade?|Vale a releitura
 Quem sorri para a tela e diz que era só um meme?|Era só um meme
-Quem escreve a declaração inteira no celular e nunca manda?|Não enviado`, 3],
+Quem escreve a declaração inteira no celular e nunca manda?|Não enviado
+Quem perderia um namoro se o celular tocasse no viva-voz?|Tira do viva-voz
+Quem tem conversa arquivada que não aguentaria uma busca?|Arquivo suspeito
+Quem manda “sonhei com você” e nem dormiu?|Sonho acordado
+Quem responde uma paquera enquanto conversa com outra?|Atendimento simultâneo
+Quem tem uma foto que derrubaria a própria reputação?|Reputação em risco
+Quem já deu match com alguém que conhecia e fingiu engano?|Foi sem querer, juro`, 3],
 ['ciume', 'Ciúme e traição', '#e0457b', 'flame', `Quem faria cena de ciúme e diria que está tudo ótimo?|Está tudo ótimo
 Quem já revirou o celular do par e achou o que não queria?|Quem procura, acha
 Quem descobriria uma traição em menos de uma hora?|Investigação relâmpago
@@ -1000,7 +1036,13 @@ Quem daria corda para alguém só para o par sentir ciúme?|Ciúme encomendado
 Quem acharia um fio de cabelo e abriria uma investigação?|Perícia completa
 Quem mentiria para o par sobre com quantas pessoas já ficou?|Número arredondado
 Quem diz que não sente ciúme e já sabe o nome de todo mundo?|Ficha completa
-Quem cala, observa e guarda a prova para a briga certa?|Prova arquivada`, 3],
+Quem cala, observa e guarda a prova para a briga certa?|Prova arquivada
+Quem perdoaria a traição, mas nunca a mentira mal contada?|Minta direito
+Quem devolveria um chifre na mesma semana?|Troco em dobro
+Quem já teve uma “amizade” que deixou o par sem dormir?|Só amizade, claro
+Quem trairia no pensamento umas três vezes por dia?|Pensar não conta
+Quem apagaria as mensagens e esqueceria a notificação?|Prova na tela
+Quem seria a última pessoa a perceber o próprio chifre?|Todo mundo já sabia`, 3],
 ['terc', 'Depois de beber', '#48cf8c', 'drop', `Quem fica atrás de beijo depois da terceira dose?|Carência destilada
 Quem confessaria uma paixão antiga hoje se bebesse?|Declaração alcoólica
 Quem já fez as pazes bebendo e esqueceu no dia seguinte?|Que pazes?
@@ -1025,7 +1067,13 @@ Quem já acordou ao lado de alguém e tentou lembrar o nome?|Bom dia… você
 Quem já mandou áudio na bebedeira e nunca teve coragem de ouvir?|Áudio lacrado
 Quem bebe e beija a pessoa que jurou evitar a noite toda?|Plano por água abaixo
 Quem fica sem beber só para lembrar de tudo amanhã?|Memória da noite
-Quem bebe em silêncio e de repente conta a vida inteira?|Rolha solta`, 3],
+Quem bebe em silêncio e de repente conta a vida inteira?|Rolha solta
+Quem vira outra pessoa depois do segundo copo?|Segunda versão
+Quem bebe e revela o segredo dos outros antes do próprio?|Garganta solta
+Quem já usou a bebida como desculpa e estava com zero álcool?|Era só refrigerante
+Quem bebe e fica encarando a mesma pessoa a noite toda?|Olhar de fim de festa
+Quem bebe e faz proposta que ninguém deveria ouvir?|Proposta indecente
+Quem precisa beber para dizer o que sente por alguém daqui?|Verdade engarrafada`, 3],
 ['x18', 'Só para maiores', '#d23bff', 'moon', `Quem parece que manda melhor na cama?|Fama merecida
 Quem faria barulho na cama e diria que era a televisão?|Era a TV
 Quem tem mais brinquedo na gaveta do quarto?|Loja particular
@@ -1051,5 +1099,13 @@ Quem prefere a luz acesa e um espelho na frente?|Visão completa
 Quem já estreou o quarto de hóspedes da casa dos outros?|Hospedagem completa
 Quem já perdeu a roupa de baixo e nunca mais achou?|Peça desaparecida
 Quem fala pouco na mesa e surpreende no quarto?|Surpresa da noite
-Quem planeja até o horário de uma noite de sexo?|Cronograma quente`, 4]
+Quem planeja até o horário de uma noite de sexo?|Cronograma quente
+Quem fala muito de sexo e pratica pouco?|Muita teoria
+Quem já ficou com alguém num lugar onde podia chegar gente?|Adrenalina pura
+Quem toparia repetir a melhor noite com a pior pessoa?|Valeu a noite
+Quem deixaria arranhão nas costas e pediria desculpa?|Foi o gato
+Quem tem segredo de cama que chocaria esta mesa?|Censurado
+Quem perderia primeiro uma aposta de um mês sem sexo?|Não passa da sexta-feira
+Quem já fingiu prazer e merecia um Oscar?|Atuação premiada
+Quem acorda alguém às três da manhã com más intenções?|Insônia criativa`, 4]
 ];
