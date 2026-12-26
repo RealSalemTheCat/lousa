@@ -724,7 +724,20 @@ Quem assusta no primeiro dia e vira a melhor amizade?|Só na casca|2
 Quem parece a pessoa mais comportada e é quem mais apronta?|Cara de anjo|3
 Quem fala pouco porque sabe demais?|Arquivo lacrado|3
 Quem esconde um lado que ninguém desta mesa conhece?|Vida dupla|3
-Quem só explode uma vez por ano, e sai de baixo?|Vulcão adormecido|3`],
+Quem só explode uma vez por ano, e sai de baixo?|Vulcão adormecido|3
+Quem ficaria em silêncio numa briga e venceria com uma frase?|Uma frase e tchau|1
+Quem ouve a fofoca toda sem piscar e não passa adiante?|A fofoca morre aqui|1
+Quem explica a mesma coisa dez vezes sem perder a paciência?|Paciência infinita|1
+Quem pede desculpa para a cadeira em que esbarrou?|Perdão, cadeira|1
+Quem finge atender o celular para fugir de conversa fiada?|Ligação importante|2
+Quem planeja a vingança perfeita e desiste por preguiça?|Vingança adiada|2
+Quem mostra calma por fora e pega fogo por dentro?|Incêndio controlado|2
+Quem solta a bomba na conversa e vai buscar água?|Só vim pegar água|2
+Quem ganharia um debate defendendo que a Lua é de queijo?|Advocacia do absurdo|2
+Quem sabe exatamente o que falar para tirar cada um do sério?|Sabe onde apertar|3
+Quem usaria a fama de gente boa para sair impune?|Acima de suspeita|3
+Quem ri por dentro quando a mesa começa a brigar?|Eu só observo|3
+Quem conhece o ponto fraco de cada pessoa daqui?|Dossiê completo|3`],
 ['paixao', 'Talentos e paixões', '#ee70c8', 'trophy', `Quem sabe a escalação do time de vinte anos atrás?|Comentarista de mesa|1
 Quem grita com o juiz pela televisão?|Cartão para o juiz|1
 Quem joga videogame até o dia clarear?|Só mais uma fase|1
@@ -752,7 +765,20 @@ Quem joga só para se divertir, desde que ganhe?|Só vale ganhar|2
 Quem reclama do filme porque leu o livro?|O livro é melhor|2
 Quem terminaria um namoro por causa do time?|Amor à camisa|3
 Quem vai à academia mais para paquerar do que para treinar?|Série de olhares|3
-Quem deixaria o par falando sozinho no meio da partida online?|Não dá para pausar|3`],
+Quem deixaria o par falando sozinho no meio da partida online?|Não dá para pausar|3
+Quem trocaria o rolê por uma maratona de série?|Temporada completa|1
+Quem faz a melhor playlist de viagem, festa e faxina?|Trilha da vida|1
+Quem ensina um jogo novo com toda a paciência?|Aprende comigo|1
+Quem coleciona algo e sabe a história de cada peça?|Visita guiada|1
+Quem viraria o jogo no último segundo?|Gol nos acréscimos|1
+Quem gastaria o aluguel num ingresso de show?|Pista premium|2
+Quem viraria o tabuleiro ao perder uma partida?|Tabuleiro voador|2
+Quem mandaria o melhor amigo comprar quatro cartas sem dó?|Compra quatro|2
+Quem levaria uma pelada de domingo como final de Copa?|Final de Copa|2
+Quem sairia para comprar pão e voltaria com um gato?|O pão ficou para depois|2
+Quem cantaria para a paquera sem ninguém ter pedido?|Serenata surpresa|3
+Quem já fingiu gostar de um esporte para impressionar alguém?|Torcida de ocasião|3
+Quem apostaria a dignidade numa partida de sinuca?|Tudo na caçapa|3`],
 ['mao', 'Mão na massa', '#d39a62', 'tool', `Quem conserta qualquer coisa com fita adesiva?|Fita resolve|1
 Quem tem a ferramenta certa no porta-malas?|Oficina ambulante|1
 Quem passa o sábado ajudando na mudança dos outros?|Força na mudança|1
@@ -781,7 +807,20 @@ Quem manda a turma levar o casaco?|Leva o casaco|2
 Quem faz a lista de compras na ordem dos corredores?|Corredor por corredor|2
 Quem manda em casa e deixa o par achar que é o contrário?|Você decide, amor|3
 Quem se enche de trabalho para não pensar na paquera?|Sem vaga na agenda|3
-Quem já consertou algo quebrado só para impressionar alguém?|Conserto com intenção|3`]
+Quem já consertou algo quebrado só para impressionar alguém?|Conserto com intenção|3
+Quem carrega todas as sacolas numa viagem só?|Uma viagem só|1
+Quem salvaria a festa se a comida queimasse?|Plano de resgate|1
+Quem já foi buscar alguém no meio da madrugada sem reclamar?|Resgate na madrugada|1
+Quem guarda parafuso, elástico e sacola porque um dia usa?|Estoque eterno|1
+Quem acalmaria um bebê, um cachorro e um bêbado ao mesmo tempo?|Domínio total|1
+Quem usaria uma faca de cozinha como chave de fenda?|Faca multiuso|2
+Quem consertaria o chuveiro e deixaria o prédio sem luz?|Apagão geral|2
+Quem seguiria um tutorial e terminaria com três peças sobrando?|Era para sobrar?|2
+Quem invadiria um castelo com planilha e pausa para o café?|Invasão com cronograma|2
+Quem daria tarefa até para o convidado de honra?|Todo mundo ajuda|2
+Quem resolve o problema dos outros para fugir dos próprios?|E o seu, quando?|3
+Quem limparia a cena da bagunça antes de alguém perguntar?|Não vi nada aqui|3
+Quem ajuda na mudança só porque a paquera vai estar lá?|Frete do amor|3`]
 ];
 
 /* Temas que só saem com pimenta: [id, nome, cor, ícone, perguntas, nível]. Nunca entram no sorteio comum, então quem pede pimenta recebe algo que a mesa

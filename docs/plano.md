@@ -507,6 +507,7 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 6. **Feito, publicado na v211:** pimenta refeita como uma cena só. A carta da pergunta apanha a pimenta, vira e dá o aviso; na vez, ela se abre em três; o fogo sobe por trás da mesa e troca o fundo; o +1 vira +2 no mesmo ponto. Vídeo em `e-a-sua-cara/pimenta-cena-unica.mp4`. Também: a mesma pergunta não volta na mesma partida. Falta conferir a fluidez em celular lento e no Chromecast.
 7. **Feito, publicado na v223:** revisão das perguntas a pedido dele. 137 reescritas (vagas, confusas ou repetindo a ideia de outra) e 119 novas: 852 no total, 690 nos temas comuns e 162 da pimenta. O tema “Depois da terceira” virou “Depois de beber”. Lista em `e-a-sua-cara/perguntas-revisao.md`.
 8. **Feito, publicado na v231:** 64 perguntas novas da pimenta e três temas comuns novos (Jeito de ser, Talentos e paixões, Mão na massa; 88 perguntas), a pedido dele, para gente quieta, organizada, prestativa, esportista ou caseira também virar protagonista: 1.004 no total, 778 nos 18 temas comuns e 226 da pimenta. Listas em `e-a-sua-cara/pimenta-novas.md` e `e-a-sua-cara/perfis-novos.md`.
+9. **Feito, falta o ok do dono (sai na v232):** mais 39 perguntas nos três temas da v231, com mais caos: 1.043 no total. Lista em `e-a-sua-cara/caos-novas.md`.
 
 ## 20. Como joga: explicação animada antes da partida
 
