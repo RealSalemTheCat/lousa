@@ -856,7 +856,10 @@ Quem mais mentiu sobre o motivo do último término?|Versão oficial
 Quem terminou por orgulho e se arrependeu no mesmo dia?|Orgulho caro
 Quem ficaria com o ex se os dois viajassem para o mesmo lugar?|Coincidência nenhuma
 Quem ainda responde ex com “kkk” e segundas intenções?|Kkk perigoso
-Quem deixou um ex que até hoje fala mal na cidade toda?|Fama espalhada`, 3],
+Quem deixou um ex que até hoje fala mal na cidade toda?|Fama espalhada
+Quem superou o ex com academia, terapia e zero recaída?|Volta por cima
+Quem casaria de novo com o mesmo par sem pensar?|Bis garantido
+Quem está há tanto tempo sem ninguém que esqueceu como paquera?|Fora de forma`, 3],
 ['beijo', 'Beijo na boca', '#ff4f6d', 'heart', `Quem desta mesa parece beijar melhor?|Beijo cinco estrelas
 Quem beijaria mais gente daqui se ninguém ficasse sabendo?|Beijo secreto
 Quem já beijou alguém que está nesta sala?|A sala inteira sabe
@@ -887,7 +890,10 @@ Quem mais gente desta mesa já teve vontade de beijar?|Fila de espera
 Quem beijaria a pessoa à sua direita sem pensar duas vezes?|Olha para o lado
 Quem já beijou alguém e fingiu que nunca aconteceu?|Beijo? Que beijo?
 Quem daria um beijo em segredo e se entregaria na cara?|Boca de culpa
-Quem mais se arrepende de um beijo que não deu?|Faltou coragem`, 3],
+Quem mais se arrepende de um beijo que não deu?|Faltou coragem
+Quem tem mais vergonha de beijar na frente dos outros?|Beijo só em casa
+Quem namora há anos e ainda beija como no começo?|Lua de mel sem fim
+Quem analisaria o beijo como comentarista de futebol?|Replay do beijo`, 3],
 ['treta', 'Treta na mesa', '#ff8a2b', 'bolt', `Quem fala mal da turma no caminho de volta?|Relatório do carro
 Quem irrita a mesa inteira e nem percebe?|Sem noção oficial
 Quem a mesa tiraria do grupo por uma semana?|Suspensão merecida
@@ -918,7 +924,10 @@ Quem posa de exemplo e tem o rabo preso?|Auréola torta
 Quem jogaria alguém daqui na fogueira para se salvar?|Foi aquela pessoa ali
 Quem desta mesa mais fala dos outros e menos aceita crítica?|Só vale para os outros
 Quem ficaria do lado errado da briga só pela fofoca?|Agente infiltrado
-Quem seria o assunto se saísse da mesa agora?|Não levante agora`, 3],
+Quem seria o assunto se saísse da mesa agora?|Não levante agora
+Quem fica fora de toda briga e sabe de quem é a culpa?|Só vi, não falei
+Quem carrega esta turma nas costas e um dia vai jogar na cara?|A conta vai chegar
+Quem corrige todo mundo e odeia quando corrigem de volta?|Só aceito elogio`, 3],
 ['abre', 'Abre o jogo', '#b978ff', 'key', `Quem está gostando de alguém e escondendo da turma?|Ninguém pode saber
 Quem mentiu hoje para alguém desta mesa?|Mentira fresquinha
 Quem tem um segredo que mudaria o clima desta noite?|Melhor nem perguntar
@@ -949,7 +958,10 @@ Quem conta metade da história e deixa a pior parte de fora?|Falta um detalhe
 Quem já teve uma recaída que a turma nem imagina?|Capítulo escondido
 Quem está torcendo para a próxima pergunta não ser sobre si?|Suando frio
 Quem já escolheu tão mal que a turma comenta até hoje?|Escolha histórica
-Quem tem um nome que não pode ser dito nesta mesa?|Nome proibido`, 3],
+Quem tem um nome que não pode ser dito nesta mesa?|Nome proibido
+Quem é romance à moda antiga e disfarça com piada?|Romance disfarçado
+Quem está bem sem ninguém e cansou de explicar isso?|Só e bem
+Quem já desistiu de alguém porque teve vergonha de falar?|Amor não declarado`, 3],
 ['flagra', 'Pego no flagra', '#ffc233', 'camera', `Quem seria pego saindo escondido da casa de alguém?|Sapato na mão
 Quem já foi pego mentindo com a prova na mão?|Isso não é meu
 Quem seria flagrado com alguém que ninguém esperava?|Casal surpresa
@@ -980,7 +992,10 @@ Quem já mandou a turma mentir para encobrir uma ficada?|Álibi coletivo
 Quem já voltou para casa com a roupa de outra pessoa?|Essa camisa não é sua
 Quem seria traído pelo próprio sorriso num interrogatório?|Riso culpado
 Quem já inventou hora extra para encontrar alguém?|Reunião até tarde
-Quem já saiu na ponta do pé com o sapato na mão?|Ponta do pé`, 3],
+Quem já saiu na ponta do pé com o sapato na mão?|Ponta do pé
+Quem usaria o cachorro como desculpa para encontrar alguém?|Passeio suspeito
+Quem trancaria a porta para namorar escondido dos filhos?|Silêncio, crianças
+Quem diria que ia treinar e estaria na casa de alguém?|Treino particular`, 3],
 ['celu', 'Celular na mesa', '#38c6f0', 'phone', `Quem não deixaria ninguém desta mesa abrir a galeria?|Galeria blindada
 Quem vira a tela para baixo quando chega mensagem?|Tela para baixo
 Quem apagaria dez conversas antes de emprestar o celular?|Faxina de conversas
@@ -1011,7 +1026,10 @@ Quem tem conversa arquivada que não aguentaria uma busca?|Arquivo suspeito
 Quem manda “sonhei com você” e nem dormiu?|Sonho acordado
 Quem responde uma paquera enquanto conversa com outra?|Atendimento simultâneo
 Quem tem uma foto que derrubaria a própria reputação?|Reputação em risco
-Quem já deu match com alguém que conhecia e fingiu engano?|Foi sem querer, juro`, 3],
+Quem já deu match com alguém que conhecia e fingiu engano?|Foi sem querer, juro
+Quem usa o videogame como desculpa para não responder o par?|Tô em partida
+Quem pede opinião da turma antes de curtir uma foto?|Reunião da curtida
+Quem demora uma semana para puxar assunto e manda “oi”?|Oi, sumi`, 3],
 ['ciume', 'Ciúme e traição', '#e0457b', 'flame', `Quem faria cena de ciúme e diria que está tudo ótimo?|Está tudo ótimo
 Quem já revirou o celular do par e achou o que não queria?|Quem procura, acha
 Quem descobriria uma traição em menos de uma hora?|Investigação relâmpago
@@ -1042,7 +1060,10 @@ Quem devolveria um chifre na mesma semana?|Troco em dobro
 Quem já teve uma “amizade” que deixou o par sem dormir?|Só amizade, claro
 Quem trairia no pensamento umas três vezes por dia?|Pensar não conta
 Quem apagaria as mensagens e esqueceria a notificação?|Prova na tela
-Quem seria a última pessoa a perceber o próprio chifre?|Todo mundo já sabia`, 3],
+Quem seria a última pessoa a perceber o próprio chifre?|Todo mundo já sabia
+Quem teria ciúme até do videogame, do time ou do trabalho?|Rivalidade com a tela
+Quem é fiel até no sonho e ainda acorda com culpa?|Fidelidade total
+Quem montaria uma planilha para provar uma traição?|Planilha do chifre`, 3],
 ['terc', 'Depois de beber', '#48cf8c', 'drop', `Quem fica atrás de beijo depois da terceira dose?|Carência destilada
 Quem confessaria uma paixão antiga hoje se bebesse?|Declaração alcoólica
 Quem já fez as pazes bebendo e esqueceu no dia seguinte?|Que pazes?
@@ -1073,7 +1094,10 @@ Quem bebe e revela o segredo dos outros antes do próprio?|Garganta solta
 Quem já usou a bebida como desculpa e estava com zero álcool?|Era só refrigerante
 Quem bebe e fica encarando a mesma pessoa a noite toda?|Olhar de fim de festa
 Quem bebe e faz proposta que ninguém deveria ouvir?|Proposta indecente
-Quem precisa beber para dizer o que sente por alguém daqui?|Verdade engarrafada`, 3],
+Quem precisa beber para dizer o que sente por alguém daqui?|Verdade engarrafada
+Quem bebe e liga para a mãe dizendo que ama?|Te amo, mãe
+Quem bebe e resolve dar aula de filosofia ou futebol?|Aula inaugural
+Quem não bebe e ainda assim faz a maior vergonha da noite?|Vergonha sem álcool`, 3],
 ['x18', 'Só para maiores', '#d23bff', 'moon', `Quem parece que manda melhor na cama?|Fama merecida
 Quem faria barulho na cama e diria que era a televisão?|Era a TV
 Quem tem mais brinquedo na gaveta do quarto?|Loja particular
@@ -1107,5 +1131,9 @@ Quem deixaria arranhão nas costas e pediria desculpa?|Foi o gato
 Quem tem segredo de cama que chocaria esta mesa?|Censurado
 Quem perderia primeiro uma aposta de um mês sem sexo?|Não passa da sexta-feira
 Quem já fingiu prazer e merecia um Oscar?|Discurso de vitória
-Quem acorda alguém às três da manhã com más intenções?|Insônia criativa`, 4]
+Quem acorda alguém às três da manhã com más intenções?|Insônia criativa
+Quem tem cara de biblioteca e pensamento de motel?|Leitura proibida
+Quem daria conta do recado depois de um dia inteiro de trabalho?|Hora extra na cama
+Quem trocaria a balada inteira por uma noite boa em casa a dois?|Festa particular
+Quem fica sem graça só de ouvir esta pergunta sobre sexo?|Bochecha quente`, 4]
 ];
