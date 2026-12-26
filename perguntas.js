@@ -1106,6 +1106,6 @@ Quem toparia repetir a melhor noite com a pior pessoa?|Valeu a noite
 Quem deixaria arranhão nas costas e pediria desculpa?|Foi o gato
 Quem tem segredo de cama que chocaria esta mesa?|Censurado
 Quem perderia primeiro uma aposta de um mês sem sexo?|Não passa da sexta-feira
-Quem já fingiu prazer e merecia um Oscar?|Atuação premiada
+Quem já fingiu prazer e merecia um Oscar?|Discurso de vitória
 Quem acorda alguém às três da manhã com más intenções?|Insônia criativa`, 4]
 ];
