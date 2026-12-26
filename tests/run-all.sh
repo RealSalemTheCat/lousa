@@ -45,6 +45,7 @@ run impostor.js
 run impostor.js lugar
 SCH=light CELS=360x640,820x1180 MESAS=6,14 run impostor.js lugar
 run cara.js
+LIM=400 run icone-escuro.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
 CEL=360x640 IG=4 run stop-votos.js 6

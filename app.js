@@ -434,6 +434,9 @@ function lum(h){ const c = hex2rgb(h).map(v => { v /= 255; return v <= .03928 ? 
 const penColor = c => c === 'ink' ? inkColor() : c;
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 
+/* traço sobre a cor de alguém: o tom escuro de sempre; branco só quando a cor é tão escura que ele sumiria. '' = fica o tom do CSS */
+const inkOn = c => contrast(c, '#17130c') < 3 ? '#ffffff' : '';
+
 /* ================= aparência da interface: claro/escuro e painéis em tela grande ================= */
 const SCHEME_MQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 const darkUI = () => /^#telao/i.test(location.hash) || S.g.scheme === 'dark' || (S.g.scheme !== 'light' && !!(SCHEME_MQ && SCHEME_MQ.matches));
@@ -730,6 +733,7 @@ function applyTheme(anim){
   for (const el of [app, document.documentElement]){
     el.style.setProperty('--accent', p.accent);
     el.style.setProperty('--on-accent', lum(p.accent) > .45 ? '#141414' : '#ffffff');
+    el.style.setProperty('--ai', inkOn(p.accent));
   }
   board.style.setProperty('--accent', p.accent);
   applyScheme();
@@ -9605,7 +9609,7 @@ function tvGrid(n, top){
   const S = tvStage(false), F = tvFill(n, S.w, S.h - (top || 0) * tvEm(), {w: .75, h: 1, gx: .06, gy: .06, max: S.h * .74, cols: 16, orf: .14});
   return `--n:${n};--cols:${F.c};--gw:${Math.ceil(F.c * F.e * .75 + (F.c - 1) * F.e * .06 + 4)}px;--gh:${Math.floor(F.e * .985)}px;--cf:${(F.e / 13).toFixed(2)}px`;
 }
-const tvCardFoot = id => `<div class="tvw-ft" data-k="n"><b class="tvw-nm" style="--nf:${Math.min(1, (tvPtsOn() && !gSealed() ? 6 : 8.2) / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</b>${tvPtsOn() ? tvScore(id) : ''}</div>`;
+const tvCardFoot = id => `<div class="tvw-ft" data-k="n" style="--ci:${inkOn(tvAcc(id)) || '#141414'}"><b class="tvw-nm" style="--nf:${Math.min(1, (tvPtsOn() && !gSealed() ? 6 : 8.2) / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</b>${tvPtsOn() ? tvScore(id) : ''}</div>`;
 /* andamento escondido: cartas viradas sem rosto nem nome; as primeiras acendem conforme a mesa termina, sem dizer quem */
 function tvAnon(n, done, top){
   return `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(n, top)}">${Array.from({length: n}, (_, i) => `<div class="tvw anon ${i < done ? 'ready' : ''}" data-k="a${i}" data-list style="--i:${i};--c:#8d8a96"><div class="tvw-back" data-k="b"><span class="tvw-q">?</span></div>${i < done ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`).join('')}</div>`;
@@ -11472,7 +11476,7 @@ async function prPay(s, t){
   const old = s.still, R = s.prR = prSeats(s, m), N = s.prN, B = prBox(s, 'back'), cx = B.x, cy = B.y; box.style.transformOrigin = `${N.x}px ${N.y}px`; s.shades(0); s.look(N.x, N.y); s.card(0);
   /* a pergunta some por trás da foto, que vem para o meio */
   s.qc = null; if (q && !(m.src && !old0)){ const o = q._b; q.style.zIndex = 1; if (old || !o) q.remove(); else { q.animate([{transform:'none', opacity:1, easing:'cubic-bezier(.5,0,.6,1)'}, {transform:`translate(${(cx - o.x) * .8}px,${(cy - o.y) * .8}px) scale(.5)`, opacity:1, offset:.72}, {transform:`translate(${cx - o.x}px,${cy - o.y}px) scale(.3)`, opacity:0}], {duration:470, fill:'forwards'}).onfinish = () => q.remove(); } }
-  const rope = prRope(s), hh = Math.round(B.h * .24), lb = m.lb || ['Pagando', 'mico'], fs = Math.min((B.h - hh) * .3, (B.w - (tv ? 60 : 34)) / Math.max(...lb.map(x => imWd(x.toUpperCase()))) / 1.08), nf = Math.min(hh * .52, (B.w - 28) / imWd(nm) / 1.05), bk = imEl('pr-bd', `<span class="pr-bh" style="height:${hh}px;font-size:${nf}px">${esc(nm)}</span><span class="pr-bl" style="top:${hh}px;font-size:${fs}px">${lb.map(x => `<b class="pr-lw">${esc(x)}</b>`).join('')}</span>`); bk.style.setProperty('--c', avCol(gCard(W[0]))); prPut(s, bk, B); s.prH = bk;
+  const rope = prRope(s), hh = Math.round(B.h * .24), lb = m.lb || ['Pagando', 'mico'], fs = Math.min((B.h - hh) * .3, (B.w - (tv ? 60 : 34)) / Math.max(...lb.map(x => imWd(x.toUpperCase()))) / 1.08), nf = Math.min(hh * .52, (B.w - 28) / imWd(nm) / 1.05), bk = imEl('pr-bd', `<span class="pr-bh" style="height:${hh}px;font-size:${nf}px">${esc(nm)}</span><span class="pr-bl" style="top:${hh}px;font-size:${fs}px">${lb.map(x => `<b class="pr-lw">${esc(x)}</b>`).join('')}</span>`); bk.style.setProperty('--c', avCol(gCard(W[0]))); bk.style.setProperty('--ci', inkOn(avCol(gCard(W[0])))); prPut(s, bk, B); s.prH = bk;
   if (old){ s.heat(3, 1); W.forEach(i => prFace(s, i)); }
   else {
     const vib = v => { if (!tv && navigator.vibrate) try{ navigator.vibrate(v); }catch(_){} }; s.pfx.z(26); bk.style.visibility = rope.style.visibility = 'hidden'; s.snd('salto');
@@ -15937,13 +15941,13 @@ const IM_MK = 'M6 31C6 17 27 14 50 23C73 14 94 17 94 31C94 52 77 58 64 51C58 47.
 const imMask = big => `<path d="M9 28L-7 ${big ? 15 : 18}L-2 31L-10 41L10 37Z" fill="#b01c6c"/><path d="M91 28L107 ${big ? 15 : 18}L102 31L110 41L90 37Z" fill="#d12a83"/><path d="${IM_MK}" fill="#7c1150"/><path d="M50 45C46 45 42 47.5 36 51C23 58 6 52 6 31C6 40 20 45 34 41C42 39 46 38 50 38C54 38 58 39 66 41C80 45 94 40 94 31C94 52 77 58 64 51C58 47.5 54 45 50 45Z" fill="#590936"/><path d="${IM_MK}" fill="none" stroke="#ffc46b" stroke-width="2.6"/><path d="M12 28C15 20 31 18.5 47 25" fill="none" stroke="#ff8ac8" stroke-width="2.6" stroke-linecap="round" opacity=".8"/><circle cx="50" cy="29" r="3.2" fill="#ffe3a3"/>`;
 /* pálpebras: desce com o traço dentro do buraco (im-ld); fechada de vez, a im-lf (um fio maior que o buraco) cobre tudo e o traço im-lx vai de borda a borda. Sem as duas sobra uma fresta branca embaixo */
 const imLid = (a, b, y, rx, ry, c) => { const e = y + ry * .3, q = y + ry * 1.33, w = rx * .954 + .3, two = f => f(a) + f(b), F = d => c ? `<path d="${d}" fill="${c}"/>` : `<path class="im-lc" d="${d}"/>`, S = d => F(d) + `<path class="im-lo" d="${d}"/>`, L = x => `M${x - w} ${e}Q${x} ${q} ${x + w} ${e}`;
-  return [`<g class="im-ld">${S(two(x => `M${x - 13} ${y - 26}H${x + 13}V${e}H${x + w}Q${x} ${q} ${x - w} ${e}H${x - 13}Z`))}<path d="${two(L)}" fill="none" stroke="#1b0a16" stroke-width="2.4"/></g>`,
-    `<g class="im-lf">${S(two(x => `M${x - rx - .4} ${y}A${rx + .4} ${ry + .4} 0 1 1 ${x + rx + .4} ${y}A${rx + .4} ${ry + .4} 0 1 1 ${x - rx - .4} ${y}Z`))}</g><path class="im-lx" d="${two(L)}" fill="none" stroke="#1b0a16" stroke-width="2.4" stroke-linecap="round"/>`]; };
+  return [`<g class="im-ld">${S(two(x => `M${x - 13} ${y - 26}H${x + 13}V${e}H${x + w}Q${x} ${q} ${x - w} ${e}H${x - 13}Z`))}<path d="${two(L)}" fill="none" stroke="#1b0a16" stroke-width="2.4" class="im-fk"/></g>`,
+    `<g class="im-lf">${S(two(x => `M${x - rx - .4} ${y}A${rx + .4} ${ry + .4} 0 1 1 ${x + rx + .4} ${y}A${rx + .4} ${ry + .4} 0 1 1 ${x - rx - .4} ${y}Z`))}</g><path class="im-lx im-fk" d="${two(L)}" fill="none" stroke="#1b0a16" stroke-width="2.4" stroke-linecap="round"/>`]; };
 const imEyes = c => { const [ld, lx] = imLid(31, 69, 34, 10, 8.6, c); return `<g class="im-e"><g clip-path="url(#imc1)"><path d="M18 22H82V46H18Z" fill="#fff"/><g class="im-pu"><circle cx="31" cy="34.5" r="5.2" fill="#1b0a16"/><circle cx="69" cy="34.5" r="5.2" fill="#1b0a16"/><circle cx="32.8" cy="32.6" r="1.6" fill="#fff"/><circle cx="70.8" cy="32.6" r="1.6" fill="#fff"/></g>${ld}</g>${lx}</g>`; };
 const IM_LG = imLid(32, 68, 43, 9.5, 7.6), IM_LS = imLid(32, 68, 43, 10.5, 10.5);
 const IM_FC = {
-  grin: `<g><path d="M17 27L42 34M83 27L58 34" stroke="#1b0a16" stroke-width="5.4" stroke-linecap="round"/><g clip-path="url(#imc2)"><path d="M18 30H82V56H18Z" fill="#fff"/><g class="im-pu"><circle cx="32" cy="44" r="4.8" fill="#1b0a16"/><circle cx="68" cy="44" r="4.8" fill="#1b0a16"/></g>${IM_LG[0]}</g>${IM_LG[1]}<path d="M23 59C36 67 64 67 77 59C76 80 63 88 50 88C37 88 24 80 23 59Z" fill="#1b0a16"/><path d="M27 63C40 69 60 69 73 63L71 70C58 75 42 75 29 70Z" fill="#fff"/><path d="M38 82C44 76 56 76 62 82C58 87 42 87 38 82Z" fill="#ff5f78"/></g>`,
-  sad: `<g><path d="M19 32L38 25M81 32L62 25" stroke="#1b0a16" stroke-width="4.8" stroke-linecap="round"/><g clip-path="url(#imc3)"><path d="M18 30H82V56H18Z" fill="#fff"/><g class="im-pu"><circle cx="32" cy="45" r="5.2" fill="#1b0a16"/><circle cx="68" cy="45" r="5.2" fill="#1b0a16"/></g>${IM_LS[0]}</g>${IM_LS[1]}<ellipse cx="50" cy="74" rx="8" ry="9.5" fill="#1b0a16"/></g>`};
+  grin: `<g><path class="im-fk" d="M17 27L42 34M83 27L58 34" stroke="#1b0a16" stroke-width="5.4" stroke-linecap="round"/><g clip-path="url(#imc2)"><path d="M18 30H82V56H18Z" fill="#fff"/><g class="im-pu"><circle cx="32" cy="44" r="4.8" fill="#1b0a16"/><circle cx="68" cy="44" r="4.8" fill="#1b0a16"/></g>${IM_LG[0]}</g>${IM_LG[1]}<path class="im-fm" d="M23 59C36 67 64 67 77 59C76 80 63 88 50 88C37 88 24 80 23 59Z" fill="#1b0a16"/><path d="M27 63C40 69 60 69 73 63L71 70C58 75 42 75 29 70Z" fill="#fff"/><path d="M38 82C44 76 56 76 62 82C58 87 42 87 38 82Z" fill="#ff5f78"/></g>`,
+  sad: `<g><path class="im-fk" d="M19 32L38 25M81 32L62 25" stroke="#1b0a16" stroke-width="4.8" stroke-linecap="round"/><g clip-path="url(#imc3)"><path d="M18 30H82V56H18Z" fill="#fff"/><g class="im-pu"><circle cx="32" cy="45" r="5.2" fill="#1b0a16"/><circle cx="68" cy="45" r="5.2" fill="#1b0a16"/></g>${IM_LS[0]}</g>${IM_LS[1]}<ellipse class="im-fm" cx="50" cy="74" rx="8" ry="9.5" fill="#1b0a16"/></g>`};
 const IM_CLIP = '<svg class="im-df" width="0" height="0" aria-hidden="true"><defs><clipPath id="imc1"><ellipse cx="31" cy="34" rx="10" ry="8.6"/><ellipse cx="69" cy="34" rx="10" ry="8.6"/></clipPath><clipPath id="imc2"><ellipse cx="32" cy="43" rx="9.5" ry="7.6"/><ellipse cx="68" cy="43" rx="9.5" ry="7.6"/></clipPath><clipPath id="imc3"><ellipse cx="32" cy="43" rx="10.5" ry="10.5"/><ellipse cx="68" cy="43" rx="10.5" ry="10.5"/></clipPath></defs></svg>';
 const IM_CHK = '<svg class="im-ck1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l5 5L19.5 7"/></svg>';
 const IM_ORN = '<svg class="im-or" viewBox="0 0 120 12"><path d="M4 6H46M74 6H116" stroke="#ffc46b" stroke-width="1.6" stroke-linecap="round"/><path d="M60 0L66 6L60 12L54 6Z" fill="#ffc46b"/><path d="M50 3.4L52.4 6L50 8.6L47.6 6ZM70 3.4L72.4 6L70 8.6L67.6 6Z" fill="#ff7dbd"/></svg>';
@@ -16010,7 +16014,7 @@ const IM_X = '<svg class="im-xi" viewBox="0 0 24 24" fill="none" stroke="current
 const IM_TL = 'Dicas da rodada', IM_UP = '<svg class="im-lbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
 const imWr = () => !!G && G.cfg.cl !== 'say', imCl2 = id => (G.cl || []).filter(c => c[1] === id);
 /* linha do tempo das dicas: por volta (na ordem em que saíram) ou por pessoa */
-const imAv = (id, d) => { const p = IMS && IMS.P[id], i = p && im$('.im-i', p.e); return `<i class="im-tla" style="width:${d}px;height:${d}px;background:${avCol(gCard(id))}"><span class="im-tlk" style="transform:scale(${d / 36})">${i ? i.outerHTML.replace('im-i', 'im-tli') : ''}</span></i>`; };
+const imAv = (id, d) => { const p = IMS && IMS.P[id], i = p && im$('.im-i', p.e); return `<i class="im-tla" style="width:${d}px;height:${d}px;background:${avCol(gCard(id))};color:${inkOn(avCol(gCard(id))) || '#17130c'}"><span class="im-tlk" style="transform:scale(${d / 36})">${i ? i.outerHTML.replace('im-i', 'im-tli') : ''}</span></i>`; };
 /* nome na cor da pessoa, clareada ou escurecida até dar para ler: --imc no fundo escuro, --iml no claro */
 const imNk = id => { const c = avCol(gCard(id)), go = (bg, to) => { let v = c; for (let k = 1; k < 20 && contrast(v, bg) < 4.6; k++) v = mix(c, to, k / 20); return v; }; return `--imc:${go('#5e1a55', '#ffffff')};--iml:${go('#ffd3da', '#000000')}`; };
 const imNm = (id, k, x = '') => `<span class="im-nk ${k}" style="${imNk(id)}${x}">${esc(gName(id))}</span>`, imLp = (c, i) => `<span class="im-lp">${c[0]}ª${i ? '' : ' volta'}</span>`;
@@ -16073,9 +16077,9 @@ class ImStage {
   ids(){ return this.L || []; }
   but(...x){ return this.ids().filter(i => !x.includes(i)); }
   mk(id){
-    const r = gCard(id), h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7), ic = r.icon && ICONS[r.icon] ? `<svg class="im-i" viewBox="0 0 24 24" fill="none" stroke="#17130c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[r.icon]}</svg>` : `<span class="im-i im-il">${esc(((r.name || 'J').trim()[0] || 'J').toUpperCase())}</span>`;
+    const r = gCard(id), h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7), ic = r.icon && ICONS[r.icon] ? `<svg class="im-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[r.icon]}</svg>` : `<span class="im-i im-il">${esc(((r.name || 'J').trim()[0] || 'J').toUpperCase())}</span>`;
     const p = imEl('im-p', `<div class="im-py"><button class="im-f" data-imp="${esc(id)}" tabindex="-1" aria-label="${esc(gName(id))}"><span class="im-bo"><span class="im-a"></span>${ic}<span class="im-sh"></span><svg class="im-m im-w" viewBox="0 0 100 100"></svg><svg class="im-m im-k" viewBox="0 0 100 100">${imMask()}${imEyes()}</svg></span></button><span class="im-n"></span><span class="im-bd"></span></div>`);
-    p.style.setProperty('--c', avCol(r)); p.style.setProperty('--bd', -(h * 1.37 % 5.4).toFixed(2) + 's'); this.ly.append(p);
+    p.style.setProperty('--c', avCol(r)); p.style.setProperty('--ci', inkOn(avCol(r))); p.style.setProperty('--bd', -(h * 1.37 % 5.4).toFixed(2) + 's'); this.ly.append(p);
     return this.P[id] = {e: p, y: im$('.im-py', p), f: im$('.im-f', p), o: im$('.im-bo', p), n: im$('.im-n', p), b: im$('.im-bd', p), k: im$('.im-k', p), w: im$('.im-w', p), i: im$('.im-i', p), X: this.W / 2, Y: this.H / 2, z:40, nw:1};
   }
   /* quem está na rodada: as pessoas que ficam são os mesmos elementos */
@@ -16478,7 +16482,7 @@ function imTally2(s, rv){
   s.put(sus.map(x => { const [X, Y] = pos(x), f = imNf(x, Math.min(T ? 190 : 120, cw - nw - (T ? 20 : 10)), bs); return `<div class="im-su" data-v="${esc(x)}" style="left:${X}px;top:${Y}px"><i class="im-sg" style="width:${D * 1.9}px;height:${D * 1.9}px"></i><i class="im-so" style="width:${r * 2}px;height:${r * 2}px"></i><div class="im-sn" style="top:${D / 2 + 3}px"><span class="im-snn" style="font-size:${f.fs}px">${f.html}</span><em class="im-nx z" style="font-size:${T ? 38 : 22}px">0</em></div></div>`; }).join(''));
   L.forEach(i => { if (sus.includes(i)){ const [X, Y] = pos(i); s.at(i, X, Y, z, {n:false, d:600, zi:2}); } else { const p = s.P[i]; s.at(i, p.X, p.Y, p.z, {o:0, n:false}); } });
   const n = has.length, py = A.y + A.h - pile / 2 + (T ? 6 : 4), pz = Math.min(T ? 46 : 34, A.w / n * 1.25), st = Math.min(pz * 1.12, (A.w - pz) / Math.max(1, n - 1)); s.pile = {x: A.x + A.w / 2, y: py, st, z: pz}; s.VF = {};
-  has.forEach((id, i) => { const p = s.P[id], e = imEl('im-vf', `<div class="im-vi"><span class="im-vb1">${s.vback || `<svg class="im-vsv" viewBox="-12 8 124 52">${imMask()}</svg>`}</span><span class="im-va${p ? '' : ' ca-vn'}">${p ? p.i.outerHTML.replace('im-i', 'im-vs') : s.vback}</span></div>`), q = im$('.im-vs', e); if (q) q.removeAttribute('style'); e.style.setProperty('--c', p ? avCol(gCard(id)) : '#d9e4d4'); e.style.transform = `translate(${A.x + A.w / 2 + (i - (n - 1) / 2) * st}px,${py}px) scale(${pz / 50})`; s.ly.append(e); s.VF[id] = {e, i: e.firstChild}; });
+  has.forEach((id, i) => { const p = s.P[id], e = imEl('im-vf', `<div class="im-vi"><span class="im-vb1">${s.vback || `<svg class="im-vsv" viewBox="-12 8 124 52">${imMask()}</svg>`}</span><span class="im-va${p ? '' : ' ca-vn'}">${p ? p.i.outerHTML.replace('im-i', 'im-vs') : s.vback}</span></div>`), q = im$('.im-vs', e); if (q) q.removeAttribute('style'); e.style.setProperty('--c', p ? avCol(gCard(id)) : '#d9e4d4'); e.style.setProperty('--ci', p ? inkOn(avCol(gCard(id))) : ''); e.style.transform = `translate(${A.x + A.w / 2 + (i - (n - 1) / 2) * st}px,${py}px) scale(${pz / 50})`; s.ly.append(e); s.VF[id] = {e, i: e.firstChild}; });
 }
 
 /* ---------- o que muda dentro de uma fase ---------- */

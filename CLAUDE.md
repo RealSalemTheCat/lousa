@@ -468,6 +468,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas de
   - `apertado.js [base|stop|fluxo|con|rabisco|senha|impostor]`: texto apertado em seletor, aba, botão ou linha de ajuste, em 320, 360 e 412 px. Toca em cada opção e liga cada chave sozinho, então ajuste novo já entra; falha com FOLGA, LINHAS, ICONE, CAIXA e LINHA.
   - `sorte.js [stop|con|fluxo|rabisco|impostor|all] [partidas]`: o mesmo do `ss-sorte.js` para os outros jogos, num relógio de mentira, mais o anfitrião recarregando nas fases curtas; falha com PRESA, SUMIU, PONTOS, PALAVRA, SOBRA e ERRO. Ajuste novo entra na tabela `E`; fase nova, em `P1`.
   - `ss-sorte.js [partidas]`: partidas inteiras do Super Senha com regras sorteadas (acha combinação que trava, vez vazia, senha repetida) e quedas; ajuste novo entra na tabela `E` dele.
+  - `icone-escuro.js`: jogador com cor quase preta (ícone, letra, rosto, ficha, placa e nome no Telão); falha com SOME, MUDOU e FALTOU VER. Traço ou texto sobre a cor de alguém nunca é tom fixo: use `inkOn(cor)` em `--ci` (`--ai` para a cor do próprio aparelho), com o tom de sempre como reserva no CSS.
   - `impostor.js`: segredo dos papéis (VAZOU, PAPEL), quedas (VOLTA), quem entra e sai, pontos, partida inteira e posição de tudo na tela com 3 a 16 pessoas (FORA, COBRE).
   - `ss-tempo-fim.js`: Salto dos minutos e fim do tempo na vez do Super Senha (SALTO, DUAS, COBRE, RESUMO, GIRO, PECA, PASSA, SOBRA).
   - `ss-adversario.js`: adversário que marca no Super Senha (quem é, rodízio, os dois celulares da Carta na Testa).
