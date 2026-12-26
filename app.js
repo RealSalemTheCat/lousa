@@ -456,8 +456,11 @@ function applyScheme(){
    contínuas do fundo e com o desfoque do vidro. O app mede a fluidez de verdade, neste aparelho, e se estiver lenta
    congela o fundo animado (fica a imagem parada) e troca o vidro desfocado por uma cor sólida. A escolha manual
    (Ajustes › Aparência › Efeitos) sempre vence. */
-const FX_KEY = 'lousa.fxslow';
-const fxSlowDev = () => { try{ const t = +localStorage.getItem(FX_KEY) || 0; return t > Date.now() - 7 * 864e5; }catch(_){ return false; } };
+// O resultado vale só para esta abertura: um engasgo passageiro (bateria fraca, celular quente) não pode deixar os temas
+// parados por dias. App que ficou 10 min ou mais em segundo plano conta como aberto de novo, porque o celular o guarda na memória.
+let fxSlow = false, fxHid = 0;
+const fxSlowDev = () => fxSlow;
+try{ localStorage.removeItem('lousa.fxslow'); }catch(_){} // até a v233 o resultado ficava guardado por 7 dias
 function fxLite(){ const m = S.g.fx; return m === 'lite' || (m !== 'full' && fxSlowDev()); }
 let fxProbing = false;
 // mede ~1,6 s de quadros; só conta se a aba está visível. Lento = média acima de 34 ms ou 1/4 dos quadros acima de 50 ms
@@ -474,11 +477,17 @@ function fxProbe(){
     if (d.length < 8) return;
     d.shift(); // o primeiro quadro costuma carregar a mudança que disparou a medição
     const avg = d.reduce((a, b) => a + b, 0) / d.length, slow = d.filter(x => x > 50).length / d.length;
-    if (avg > 34 || slow > .25){ try{ localStorage.setItem(FX_KEY, String(Date.now())); }catch(_){} applyScheme(); if (win === 'settings') syncSheet(); }
+    if (avg > 34 || slow > .25){ fxSlow = true; applyScheme(); if (win === 'settings') syncSheet(); }
   };
   requestAnimationFrame(f);
 }
 setTimeout(fxProbe, 2500); // também mede logo depois de abrir, com o quadro parado
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ fxHid = Date.now(); return; }
+  if (!fxHid || Date.now() - fxHid < 6e5) return;
+  fxHid = 0; if (fxSlow){ fxSlow = false; applyScheme(); if (win === 'settings') syncSheet(); }
+  setTimeout(fxProbe, 2500);
+});
 if (SCHEME_MQ){ const f = () => { if (S.g.scheme !== 'light' && S.g.scheme !== 'dark') applyScheme(); }; if (SCHEME_MQ.addEventListener) SCHEME_MQ.addEventListener('change', f); else if (SCHEME_MQ.addListener) SCHEME_MQ.addListener(f); }
 
 /* aparência do texto por tema */
@@ -2685,7 +2694,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 233')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 234')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -2836,7 +2845,7 @@ function sheetClick(e){
     else if (k === 'dur') S.g.timerDur = +v;
     else if (k === 'netmode') S.g.netMode = v;
     else if (k === 'scheme') S.g.scheme = v;
-    else if (k === 'fx'){ S.g.fx = v; if (v === 'full') try{ localStorage.removeItem(FX_KEY); }catch(_){} }
+    else if (k === 'fx'){ S.g.fx = v; if (v === 'full') fxSlow = false; }
     else if (k === 'panes') S.g.panes = v;
     else if (k === 'peek'){ setSecret(v === '0'); }
     else if (k === 'tick'){ S.g.tick = v; if (NET.role === 'host') pushRoster(); if (v !== 'off') uiSnd(() => timerTick(1)); }
