@@ -70,7 +70,7 @@ Quem discursa sem ninguém ter pedido?|Só duas palavrinhas|2
 Quem dança bem só na própria cabeça?|Gingado imaginário|2
 Quem entraria de penetra numa festa e sairia nas fotos?|Convite pra quê?|2
 Quem diz “só vou passar rapidinho” e fecha o lugar?|Só passei para dar um oi|2
-Quem os seguranças tirariam da própria festa?|Despejo VIP|2
+Quem levaria bronca do segurança na própria festa?|Despejo VIP|2
 Quem acordaria com um cone de trânsito no quarto?|De onde veio isso?|3
 Quem manda áudio de cinco minutos no fim da festa?|Áudio das três da manhã|3
 Quem sobe na mesa para dançar depois da segunda cerveja?|Show de encerramento|3
@@ -192,10 +192,10 @@ Quem demora três dias para responder de propósito?|Charme calculado|2
 Quem se apaixona por quem não presta?|Dedo podre|3
 Quem sentiria mais ciúme e juraria que não?|Ciúme, eu?|3
 Quem já ficou com alguém só para esquecer outra pessoa?|Remédio caseiro|3
-Quem faz mais propaganda na paquera do que entrega na cama?|Muita propaganda|4
+Quem promete muito na paquera e entrega pouco na cama?|Muita propaganda|4
 Quem pergunta o signo antes do nome?|Qual é o seu signo?|1
 Quem pede ajuda à turma para responder à paquera?|Mensagem em comitê|1
-Quem vai ao primeiro café e já escolhe o nome dos filhos?|Lista de nomes pronta|2
+Quem vai ao primeiro encontro e já escolhe o nome dos filhos?|Lista de nomes pronta|2
 Quem já apresentou um namoro que durou uma semana?|Durou até domingo|2
 Quem apaga todas as fotos do casal no dia do término?|Faxina no perfil|2
 Quem já disse “eu te amo” e ouviu “obrigado”?|Obrigado, viu?|3`],
@@ -279,7 +279,7 @@ Quem dá tchau e segue na mesma direção?|Tchau de novo|1
 Quem cutuca alguém na rua achando que é outra pessoa?|Achei que era outra|1
 Quem ficaria com papel higiênico preso no sapato?|Rastro de papel|2
 Quem soltaria um pum e olharia para o lado?|Não olhem para mim|2
-Quem perguntaria de quantos meses a quem não está grávida?|Melhor não perguntar|3
+Quem perguntaria “de quantos meses?” a quem não está grávida?|Melhor não perguntar|3
 Quem curtiria sem querer a foto do atual do ex?|Dedo escorregadio|3
 Quem abriria a porta do quarto e flagraria um casal?|Desculpa, já saí|4
 Quem cantaria parabéns com o nome errado?|Parabéns para quem?|1
@@ -309,7 +309,7 @@ Quem se perderia num shopping com mapa na mão?|Você está aqui|2
 Quem daria uma palestra se o elevador parasse entre dois andares?|Palestra no elevador|2
 Quem brigaria com um robô e perderia?|Placar: robô 1 a 0|2
 Quem sairia no primeiro dia de um reality?|Eliminação relâmpago|2
-Quem seria a pessoa que mais escapa de paredão num reality?|Paredão eterno|2
+Quem escaparia de todos os paredões num reality?|Paredão eterno|2
 Quem fundaria um reino e criaria leis absurdas?|Majestade maluca|2
 Quem usaria uma máquina do tempo para apagar uma mensagem?|Apagar para todos|2
 Quem formaria casal na primeira semana de um reality?|Casal do edredom|3
@@ -720,11 +720,11 @@ Quem não pede ajuda nem com o sofá nas costas?|Eu me viro|2
 Quem leva toda brincadeira ao pé da letra?|Era brincadeira|2
 Quem erra o caminho e morre dizendo que está certo?|Teimosia de carteirinha|2
 Quem comemora quando o rolê é cancelado?|Oba, cancelaram!|2
-Quem assusta no primeiro dia e vira a melhor amizade?|Só na casca|2
+Quem assusta no começo e depois vira a melhor amizade?|Só na casca|2
 Quem parece a pessoa mais comportada e é quem mais apronta?|Cara de anjo|3
 Quem fala pouco porque sabe demais?|Arquivo lacrado|3
 Quem esconde um lado que ninguém desta mesa conhece?|Vida dupla|3
-Quem só explode uma vez por ano, e sai de baixo?|Vulcão adormecido|3
+Quem só explode uma vez por ano, mas assusta todo mundo?|Vulcão adormecido|3
 Quem ficaria em silêncio numa briga e venceria com uma frase?|Uma frase e tchau|1
 Quem ouve a fofoca toda sem piscar e não passa adiante?|A fofoca morre aqui|1
 Quem explica a mesma coisa dez vezes sem perder a paciência?|Paciência infinita|1
@@ -774,7 +774,7 @@ Quem viraria o jogo no último segundo?|Gol nos acréscimos|1
 Quem gastaria o aluguel num ingresso de show?|Pista premium|2
 Quem viraria o tabuleiro ao perder uma partida?|Tabuleiro voador|2
 Quem mandaria o melhor amigo comprar quatro cartas sem dó?|Compra quatro|2
-Quem levaria uma pelada de domingo como final de Copa?|Final de Copa|2
+Quem joga a pelada de domingo como se fosse final de Copa?|Final de Copa|2
 Quem sairia para comprar pão e voltaria com um gato?|O pão ficou para depois|2
 Quem cantaria para a paquera sem ninguém ter pedido?|Serenata surpresa|3
 Quem já fingiu gostar de um esporte para impressionar alguém?|Torcida de ocasião|3
@@ -797,7 +797,7 @@ Quem cuida dos filhos dos outros como se fossem seus?|Colo para todos|1
 Quem mostra foto dos filhos, sobrinhos ou bichos em dois minutos?|Álbum na mão|1
 Quem dividiria o último pedaço sem ninguém pedir?|Metade é sua|1
 Quem monta móvel sem olhar o manual?|Sobrou parafuso|2
-Quem limpa a casa antes de a faxina chegar?|Faxina da faxina|2
+Quem limpa a casa antes do dia da faxina?|Faxina da faxina|2
 Quem troca uma lâmpada e dá aula sobre o assunto?|Aula grátis|2
 Quem refaz o que o outro fez porque faz melhor?|Dá licença, eu faço|2
 Quem põe os convidados para trabalhar na própria festa?|Gerente da festa|2
@@ -829,7 +829,7 @@ window.CA_HOT = [
 ['ex', 'Ex e recaída', '#ff6b8a', 'ghost', `Quem voltaria para o ex hoje se ele mandasse “oi, saudade”?|Só uma recaidinha
 Quem ainda sabe o número do ex de cor?|Discagem automática
 Quem ainda olha o perfil do ex toda semana?|Visita guiada ao passado
-Quem iria ao casamento do ex só para ser visto?|Presença confirmada
+Quem iria ao casamento do ex só para aparecer?|Presença confirmada
 Quem ficaria com o ex e contaria para a turma um mês depois?|Eu ia contar
 Quem chama de “amizade” o que todo mundo sabe que é recaída?|Somos só amigos
 Quem teria mais ex reunidos na mesma festa?|Convenção de ex
@@ -855,8 +855,8 @@ Quem tem um ex que ainda acha que tem chance?|Esperança alheia
 Quem mais mentiu sobre o motivo do último término?|Versão oficial
 Quem terminou por orgulho e se arrependeu no mesmo dia?|Orgulho caro
 Quem ficaria com o ex se os dois viajassem para o mesmo lugar?|Coincidência nenhuma
-Quem ainda responde ex com “kkk” e segundas intenções?|Kkk perigoso
-Quem deixou um ex que até hoje fala mal na cidade toda?|Fama espalhada
+Quem ainda responde ao ex com “kkk” e segundas intenções?|Kkk perigoso
+Quem tem um ex que até hoje espalha fofoca do namoro?|Fama espalhada
 Quem superou o ex com academia, terapia e zero recaída?|Volta por cima
 Quem casaria de novo com o mesmo par sem pensar?|Bis garantido
 Quem está há tanto tempo sem ninguém que esqueceu como paquera?|Fora de forma`, 3],
@@ -883,10 +883,10 @@ Quem daqui daria o beijo mais difícil de esquecer?|Beijo com sequela
 Quem deixaria marca no pescoço de propósito?|Assinatura no pescoço
 Quem beija bem e faz questão de avisar?|Modéstia à parte
 Quem escolheria alguém desta mesa para um beijo de novela?|Beijo de último capítulo
-Quem tem cara de tranquilidade e beijo de furacão?|Furacão silencioso
+Quem parece a calma em pessoa, mas beija feito um furacão?|Furacão silencioso
 Quem passa a noite ensaiando o beijo e vai para casa sem ele?|Ficou no ensaio
 Quem desta mesa tem mais cara de quem beija mal?|Precisa de treino
-Quem mais gente desta mesa já teve vontade de beijar?|Fila de espera
+Quem é a pessoa mais desejada desta mesa?|Fila de espera
 Quem beijaria a pessoa à sua direita sem pensar duas vezes?|Olha para o lado
 Quem já beijou alguém e fingiu que nunca aconteceu?|Beijo? Que beijo?
 Quem daria um beijo em segredo e se entregaria na cara?|Boca de culpa
@@ -919,10 +919,10 @@ Quem ficou insuportável depois que começou a namorar?|Saudade da fase solteira
 Quem avisa “sem querer ofender” e ofende todo mundo?|Sem querer ofender
 Quem se cala na discussão e conta tudo para o par em casa?|Relatório completo
 Quem sorri para alguém daqui e depois revira os olhos?|Sorriso de fachada
-Quem aqui acha que ninguém percebe a própria falsidade?|Todo mundo sabe
+Quem finge gostar de todo mundo e acha que ninguém percebe?|Todo mundo sabe
 Quem posa de exemplo e tem o rabo preso?|Auréola torta
 Quem jogaria alguém daqui na fogueira para se salvar?|Foi aquela pessoa ali
-Quem desta mesa mais fala dos outros e menos aceita crítica?|Só vale para os outros
+Quem fala de todo mundo, mas não aceita uma crítica?|Só vale para os outros
 Quem ficaria do lado errado da briga só pela fofoca?|Agente infiltrado
 Quem seria o assunto se saísse da mesa agora?|Não levante agora
 Quem fica fora de toda briga e sabe de quem é a culpa?|Só vi, não falei
@@ -959,8 +959,8 @@ Quem já teve uma recaída que a turma nem imagina?|Capítulo escondido
 Quem está torcendo para a próxima pergunta não ser sobre si?|Suando frio
 Quem já escolheu tão mal que a turma comenta até hoje?|Escolha histórica
 Quem tem um nome que não pode ser dito nesta mesa?|Nome proibido
-Quem é romance à moda antiga e disfarça com piada?|Romance disfarçado
-Quem está bem sem ninguém e cansou de explicar isso?|Só e bem
+Quem tem coração romântico e disfarça com piada?|Romance disfarçado
+Quem está feliz sem namorar e cansou de explicar isso?|Só e bem
 Quem já desistiu de alguém porque teve vergonha de falar?|Amor não declarado`, 3],
 ['flagra', 'Pego no flagra', '#ffc233', 'camera', `Quem seria pego saindo escondido da casa de alguém?|Sapato na mão
 Quem já foi pego mentindo com a prova na mão?|Isso não é meu
@@ -1021,8 +1021,8 @@ Quem já arrumou briga por curtir foto de biquíni ou sunga?|Curtida na praia
 Quem relê conversa picante antiga para matar a saudade?|Vale a releitura
 Quem sorri para a tela e diz que era só um meme?|Era só um meme
 Quem escreve a declaração inteira no celular e nunca manda?|Não enviado
-Quem perderia um namoro se o celular tocasse no viva-voz?|Tira do viva-voz
-Quem tem conversa arquivada que não aguentaria uma busca?|Arquivo suspeito
+Quem perderia o namoro se atendesse o celular no viva-voz?|Tira do viva-voz
+Quem tem uma conversa arquivada que ninguém pode descobrir?|Arquivo suspeito
 Quem manda “sonhei com você” e nem dormiu?|Sonho acordado
 Quem responde uma paquera enquanto conversa com outra?|Atendimento simultâneo
 Quem tem uma foto que derrubaria a própria reputação?|Reputação em risco
@@ -1052,7 +1052,7 @@ Quem já foi conferir de longe se o par estava onde disse?|Espionagem amadora
 Quem faria amizade com o ex do par só para saber mais?|Fonte confiável
 Quem daria corda para alguém só para o par sentir ciúme?|Ciúme encomendado
 Quem acharia um fio de cabelo e abriria uma investigação?|Perícia completa
-Quem mentiria para o par sobre com quantas pessoas já ficou?|Número arredondado
+Quem mentiria para o par sobre quantas pessoas já beijou?|Número arredondado
 Quem diz que não sente ciúme e já sabe o nome de todo mundo?|Ficha completa
 Quem cala, observa e guarda a prova para a briga certa?|Prova arquivada
 Quem perdoaria a traição, mas nunca a mentira mal contada?|Minta direito
@@ -1062,7 +1062,7 @@ Quem trairia no pensamento umas três vezes por dia?|Pensar não conta
 Quem apagaria as mensagens e esqueceria a notificação?|Prova na tela
 Quem seria a última pessoa a perceber o próprio chifre?|Todo mundo já sabia
 Quem teria ciúme até do videogame, do time ou do trabalho?|Rivalidade com a tela
-Quem é fiel até no sonho e ainda acorda com culpa?|Fidelidade total
+Quem sonha com outra pessoa e acorda com culpa?|Fidelidade total
 Quem montaria uma planilha para provar uma traição?|Planilha do chifre`, 3],
 ['terc', 'Depois de beber', '#48cf8c', 'drop', `Quem fica atrás de beijo depois da terceira dose?|Carência destilada
 Quem confessaria uma paixão antiga hoje se bebesse?|Declaração alcoólica
@@ -1132,8 +1132,8 @@ Quem tem segredo de cama que chocaria esta mesa?|Censurado
 Quem perderia primeiro uma aposta de um mês sem sexo?|Não passa da sexta-feira
 Quem já fingiu prazer e merecia um Oscar?|Discurso de vitória
 Quem acorda alguém às três da manhã com más intenções?|Insônia criativa
-Quem faz cara de quem não sabe nada de sexo e sabe tudo?|Aula particular
-Quem daria conta do recado depois de um dia inteiro de trabalho?|Hora extra na cama
+Quem parece viver na biblioteca, mas só pensa em motel?|Leitura proibida
+Quem ainda teria fôlego na cama depois de um dia de trabalho?|Hora extra na cama
 Quem trocaria a balada inteira por uma noite boa em casa a dois?|Festa particular
-Quem fica sem graça só de ouvir esta pergunta sobre sexo?|Bochecha quente`, 4]
+Quem fica sem graça só de ouvir falar de sexo?|Bochecha quente`, 4]
 ];
