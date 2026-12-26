@@ -2675,7 +2675,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 228')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 229')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8515,6 +8515,9 @@ function hostMsg(pe, m){
     for (const [k, o] of NET.peers) if (o !== pe && o.card && o.card.id === m.p.id){ pe.ready = o.ready; pe.st = o.st; pe.spect = o.spect; pe.card = o.card; NET.peers.delete(k); back = true; }
     const first = !pe.card && !back;
     if (back) nlog('h-back', m.p.id);
+    // removido não é barrado: entrar de novo traz outro número de entrada (j). O mesmo de antes é o celular voltando sozinho, sem saber que saiu
+    if (NET.banned && NET.banned.has(m.p.id) && !(m.j && m.j === NET.banned.get(m.p.id))) NET.banned.delete(m.p.id);
+    if (m.j) pe.jn = m.j;
     if (NET.banned && NET.banned.has(m.p.id)){ pe.send({k:'kick'}); pe.open = false; setTimeout(() => { try{ pe.close(); }catch(_){} }, 400); return; }
     if (m.p && m.p.tv){
       // telão: só assiste. Recebe o estado todo e não entra na lista de jogadores
@@ -8636,7 +8639,7 @@ function endRoom(){
   for (const pe of NET.peers.values()) try{ pe.close(); }catch(_){}
   if (NET.room){ const r = NET.room; NET.room = null; setTimeout(() => r.leave().catch(() => {}), 300); }
   for (const sl of NET.slots.values()) try{ sl.pc.close(); }catch(_){}
-  NET.peers.clear(); NET.slots.clear(); NET.role = null; NET.roster = []; NET.gallery = null; NET.live = {}; NET.myReady = false; NET.secret = true; NET.phase = 'writing'; G = null; setTimeout(renderMode, 0);
+  NET.peers.clear(); NET.slots.clear(); NET.banned = null; NET.role = null; NET.roster = []; NET.gallery = null; NET.live = {}; NET.myReady = false; NET.secret = true; NET.phase = 'writing'; G = null; setTimeout(renderMode, 0);
   stopTimer(true); roomAwake(false); setLock(null);
   syncRoom();
   renderScoreTag();
@@ -8924,7 +8927,7 @@ function tvRelayEnd(){ if (TVR.R) TVR.R.close(); clearTimeout(TVR.ft); if (TVR.p
 /* TV: entra pela ponte e passa a conversar com o anfitrião como um convidado qualquer */
 const TVC = {R:null, r:null, k:null, q:[], ft:0, s:0, go:null, seq:0, inq:Promise.resolve(), gapAt:0};
 const onBridge = () => NET.role === 'guest' && !!(NET.host && NET.host.relay);
-function tvcRelay(){ if (!TVC.R) TVC.R = relayNew(tvcIn, () => { if (TVC.r && onBridge()) hostSend({k:'hello', p: meCard()}); tvSoon(); }); return TVC.R; }
+function tvcRelay(){ if (!TVC.R) TVC.R = relayNew(tvcIn, () => { if (TVC.r && onBridge()) hostSend({k:'hello', p: meCard(), j: NET.jn}); tvSoon(); }); return TVC.R; }
 function tvcIn(t, b){
   if (TVC.r && t === 'r/' + TVC.r + '/d'){
     const op = relayOpen(TVC.k, b).catch(() => null);
@@ -8993,7 +8996,7 @@ function tvRelayJoin(go){
     NET.host = {open:true, relay:true, send: tvcSend, close(){}};
     NET.hostSeen = Date.now(); TV.lost = false; TV.note = '';
     saveSess({role:'guest', code: go.code, tvr: go});
-    hostSend({k:'hello', p: meCard()}); clockSync(); roomAwake(true);
+    hostSend({k:'hello', p: meCard(), j: NET.jn}); clockSync(); roomAwake(true);
     TV.stj = undefined; setTimeout(tvState, 300);
     nlog('tv-join', go.code); tvSoon();
   });
@@ -10287,19 +10290,19 @@ document.addEventListener('visibilitychange', () => {
 function createRoomOnline(restore){
   if (!onlineOK()) return;
   const code = restore ? restore.code : genCode();
-  NET.role = 'host'; NET.mode = 'online'; NET.hostName = P().name || 'Anfitrião'; NET.phase = 'writing'; NET.gallery = null; NET.live = {}; NET.feed = []; roomAwake(true);
+  NET.role = 'host'; NET.mode = 'online'; NET.hostName = P().name || 'Anfitrião'; NET.phase = 'writing'; NET.gallery = null; NET.live = {}; NET.feed = []; NET.banned = null; roomAwake(true);
   winTake(); hostWire(code);
   if (restore && restore.tvr){ TVR.id = restore.tvr.id; TVR.key = restore.tvr.key; }
   setTimeout(tvRelayHost, 0);
   if (restore){
     NET.scores = restore.scores || {}; NET.secret = restore.secret !== false; NET.phase = restore.phase || 'writing';
-    NET.banned = new Set(restore.banned || []); G = restore.G || null; if (G && G.jo === 0) G.jo = 1;
+    NET.banned = new Map((restore.banned || []).filter(Array.isArray)); G = restore.G || null; if (G && G.jo === 0) G.jo = 1;
     // recarregou enquanto recolhia as respostas do Fluxo: elas se perderam, mas continuam na lousa de cada um. A rodada volta para a escrita
     if (G && G.mode === 'fluxo' && G.phase === 'write') NET.phase = 'writing'; nmMsg({g: G}); NET.feed = [];
     if (G && G.mode === 'rabisco'){ try{ const r = JSON.parse(localStorage.getItem('lousa.rsd') || 'null'); if (r && r.code === code) Object.assign(RSD, r.d || {}); }catch(_){} }
     gaSeenLoad(restore.gas);
     // cada um continua na lista até se apresentar (o "hello" troca esta entrada pela de verdade) ou a espera acabar
-    for (const x of restore.pl || []) if (x && x.c && x.c.id && !NET.banned.has(x.c.id)) NET.peers.set('volta-' + x.c.id, {card: x.c, ready: x.r, spect: x.s, st: x.st || 'idle', open: true, seen: 1, send(){}, close(){}});
+    for (const x of restore.pl || []) if (x && x.c && x.c.id && !NET.banned.has(x.c.id)) NET.peers.set('volta-' + x.c.id, {card: x.c, jn: x.j, ready: x.r, spect: x.s, st: x.st || 'idle', open: true, seen: 1, send(){}, close(){}});
     if (NET.peers.size) hostHold(15000, 1);
     tmRestore(restore.tm);
     pushRoster(); renderMode(); armBack();
@@ -10315,10 +10318,11 @@ let joinSeq = 0;
 /* convidado achou o anfitrião (direto ou pela ponte): entra na sala */
 function guestIn(code, host, name){
   joinStop();
+  if (!NV.resume || !NET.jn) NET.jn = uid();   // entrada nova; quem só está voltando de uma queda mantém a sua
   winTake(); NET.hostSeen = Date.now(); NET.bLost = 0;
   NET.host = host;
   NET.role = 'guest'; NET.hostName = nmFix(name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
-  hostSend({k:'hello', p: meCard()});
+  hostSend({k:'hello', p: meCard(), j: NET.jn});
   const wasResume = !!NV.resume; VJ.g = wasResume ? NV.resume.g : ''; VJG.k = ''; NV.resume = null;
   nvClose(); toast(wasResume ? `De volta à sala de ${NET.hostName}` : `Conectado à sala de ${NET.hostName}`); sfx('show'); roomAwake(true); armBack();
   saveSess({role:'guest', code}); NET.offOk = false; clockSync();
@@ -10387,7 +10391,7 @@ function guestToDirect(act, room, peerId){
 }
 /* apresenta-se de novo pelo caminho atual e reenvia o que ficou sem confirmação */
 function guestHi(){
-  hostSend({k:'hello', p: meCard()}); if (NET.myReady) hostSend({k:'ready', v:true}); NET.offOk = false; clockSync();
+  hostSend({k:'hello', p: meCard(), j: NET.jn}); if (NET.myReady) hostSend({k:'ready', v:true}); NET.offOk = false; clockSync();
   oqLoad(); setTimeout(() => oqFlush(), 500);
 }
 // na ponte, pergunta de vez em quando pela direta a quem já está ligado
@@ -10516,11 +10520,13 @@ function nvOnlineCount(){
   const l = [...NET.peers.values()].filter(p => p.open && p.card && !p.tv).map(p => p.card);
   st.innerHTML = l.length ? `<div class="nv-joined">${l.map(c => { const k = /^#[0-9a-f]{6}$/i.test(c.accent || '') ? c.accent : '#ffad2a'; return `<span><i style="--c:${k};--oc:${lum(k) > .45 ? '#161616' : '#fff'}">${avatarHTML(c)}</i>${esc(c.name || 'Jogador')}</span>`; }).join('')}</div>` : 'Aguardando jogadores…';
 }
-/* anfitrião remove alguém da sala (não consegue voltar enquanto a sala durar) */
+/* anfitrião remove alguém da sala. Não é banimento: a pessoa volta quando quiser, com o código ou o QR. Só o celular que
+   estava sem sinal na hora, e volta sozinho com a mesma entrada (jn), recebe o aviso de novo */
 function kickPlayer(id){
   if (NET.role !== 'host') return;
-  ((NET.banned || (NET.banned = new Set()))).add(id);
+  if (!NET.banned) NET.banned = new Map();
   for (const [k, pe] of NET.peers) if (pe.card && pe.card.id === id){
+    if (pe.jn) NET.banned.set(id, pe.jn);
     if (pe.open) pe.send({k:'kick'});
     balloon(pe.card, 'kick');
     pe.open = false; NET.peers.delete(k);
@@ -10558,7 +10564,7 @@ async function guestJoin(code){
   dc.onopen = () => {
     NET.host.open = true; NET.role = 'guest'; NET.mode = 'offline'; NET.gallery = null; NET.live = {}; NET.feed = []; roomAwake(true);
     dcBind(dc, guestMsg, () => guestLost());
-    hostSend({k:'hello', p: meCard()}); NET.offOk = false; clockSync();
+    hostSend({k:'hello', p: meCard(), j: NET.jn}); NET.offOk = false; clockSync();
     nvClose(); toast(`Conectado à sala de ${NET.hostName}`); sfx('show');
     VJ.g = ''; VJG.k = ''; vjLand(true);
   };
@@ -10573,12 +10579,12 @@ function guestDropped(code){
   if (guestToBridge('sem sinal')) return;
   if (TV.on && NET.host && NET.host.relay){
     // telão pela ponte: não recarrega (o código mudaria e piscaria a tela); a ponte se reconecta sozinha
-    if (!TV.lost){ TV.lost = true; TV.note = 'Reconectando com a sala…'; tvSoon(); hostSend({k:'hello', p: meCard()}); }
+    if (!TV.lost){ TV.lost = true; TV.note = 'Reconectando com a sala…'; tvSoon(); hostSend({k:'hello', p: meCard(), j: NET.jn}); }
     return;
   }
   if (NET.host && NET.host.relay){
     // convidado pela ponte: religa os servidores e se apresenta de novo; só recarrega se ficar 20 s sem nada
-    if (!NET.bLost){ NET.bLost = Date.now(); if (TVC.R) TVC.R.kick(); hostSend({k:'hello', p: meCard()}); return; }
+    if (!NET.bLost){ NET.bLost = Date.now(); if (TVC.R) TVC.R.kick(); hostSend({k:'hello', p: meCard(), j: NET.jn}); return; }
     // os servidores respondem: a rede daqui está boa e é o anfitrião que saiu da tela. Recarregar não ajuda, só espera (até 5 min)
     if (Date.now() - NET.bLost < (TVC.R && TVC.R.ok() ? 300000 : 20000)) return;
   }
@@ -10627,7 +10633,7 @@ function winCheck(){
 }
 addEventListener('storage', e => { if (e.key === 'lousa.win') winCheck(); });
 document.addEventListener('visibilitychange', winCheck);
-function saveSess(o){ if (!winCheck()) return; if (o.role === 'guest') o.g = G ? G.mode : NV.resume && NV.resume.g || ''; try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
+function saveSess(o){ if (!winCheck()) return; if (o.role === 'guest'){ o.g = G ? G.mode : NV.resume && NV.resume.g || ''; o.jn = NET.jn; } try{ localStorage.setItem(SESS, JSON.stringify(Object.assign({t: Date.now()}, o))); }catch(_){} }
 function clearSess(){ try{ localStorage.removeItem(SESS); localStorage.removeItem('lousa.rsd'); }catch(_){} oqClear(); }
 let hostSaveT = 0;
 function saveHostSess(){
@@ -10635,7 +10641,7 @@ function saveHostSess(){
   clearTimeout(hostSaveT); hostSaveT = setTimeout(hostSaveNow, 300);
 }
 /* quem estava na sala vai junto: se o Android fechar o app no fundo, a mesa continua completa enquanto cada um volta */
-const hostCards = () => [...NET.peers.values()].filter(pe => pe.card && pe.open && !pe.tv && !isBot(pe)).map(pe => ({c: pe.card, r: !!pe.ready, s: !!pe.spect, st: pe.st}));
+const hostCards = () => [...NET.peers.values()].filter(pe => pe.card && pe.open && !pe.tv && !isBot(pe)).map(pe => ({c: pe.card, j: pe.jn, r: !!pe.ready, s: !!pe.spect, st: pe.st}));
 function hostSaveNow(){
   clearTimeout(hostSaveT); hostSaveT = 0; if (NET.role !== 'host' || NET.mode !== 'online') return;
   saveSess({role:'host', code: NET.code, tvr: TVR.id ? {id: TVR.id, key: TVR.key} : null, scores: NET.scores, secret: NET.secret, phase: NET.phase, banned: [...(NET.banned || [])], G, tm: tmSnap(), gas: gaSeenSnap(), pl: hostCards()});
@@ -10752,7 +10758,7 @@ function guestMsg0(m){
   if (m.k === 'live'){ NET.live[m.id] = m.d; syncRoomSoon(); return; }
   if (m.k === 'round'){ NET.gallery = null; NET.live = {}; NET.phase = 'writing'; NET.myReady = false; setLock(null); updateRoomUI(); roundClear(); syncRoom(); return; }
   if (m.k === 'bye'){ try{ NET.host.close(); }catch(_){} guestLost('O anfitrião encerrou a sala'); return; }
-  if (m.k === 'kick'){ const h = NET.host; guestLost('Você foi removido da sala'); try{ h && h.close(); }catch(_){} return; }
+  if (m.k === 'kick'){ const h = NET.host; guestLost('Você foi removido da sala. Para voltar, entre com o código'); try{ h && h.close(); }catch(_){} return; }
 }
 function leaveRoom(){ if (NET.host){ try{ NET.host.close(); }catch(_){} } NET.role = 'guest'; guestLost(); }
 
@@ -11096,7 +11102,7 @@ function announceMe(){
   if (!NET.role) return;
   clearTimeout(annT);
   annT = setTimeout(() => {
-    if (NET.role === 'guest') hostSend({k:'hello', p: meCard()});
+    if (NET.role === 'guest') hostSend({k:'hello', p: meCard(), j: NET.jn});
     else if (NET.role === 'host'){ NET.hostName = P().name || 'Anfitrião'; pushRoster(); }
   }, 350);
 }
@@ -18597,7 +18603,7 @@ function sessBack(){
   nlog('boot', ss ? `${ss.role} ${ss.code} há ${Math.round((Date.now() - ss.t) / 1000)} s` : 'sem sessão', !!NET.role, NV.mode, onlineOK());
   if (!ss || TV.on || NET.role || NV.mode === 'joinOn' || TV.auto || Date.now() - ss.t > 3 * 3600e3 || !onlineOK() || !ss.code) return;
   if (ss.role === 'host'){ createRoomOnline(ss); return; }
-  const base = ss.retry || Date.now(); NV.resume = {code: ss.code, base, until: base + 600000, g: ss.g};
+  const base = ss.retry || Date.now(); NV.resume = {code: ss.code, base, until: base + 600000, g: ss.g}; NET.jn = ss.jn;
   // caiu no meio de uma partida: o cartão do jogo fica na tela até a sala responder. Sem partida, basta o aviso
   vjSync(); if (VJ.st !== 'wait') toast(`Voltando para a sala ${ss.code}…`, 'Cancelar', resumeStop);
   joinRoomOnline(ss.code);

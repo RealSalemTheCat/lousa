@@ -568,3 +568,9 @@ Relato (26/12): no É a Sua Cara, o ícone de quem escolheu preto sumia. O traç
 ## 27. Pulso vermelho que não some e contagem dos 5 segundos no Telão (v228; falta o dono conferir na TV)
 
 Relato (26/12): o pulso vermelho das bordas do Telão às vezes ficava aceso de um jogo para o outro, e a contagem dos 5 segundos nem sempre aparecia. O pulso só se apagava se o relógio chegasse a zero: quando a mesa terminava antes, ou o anfitrião pausava, ele ficava. Reproduzido em nove fases, dos jogos e da lousa livre. Agora ele segue o tempo que está correndo, e abrir um jogo para o tempo que sobrou da lousa livre. O número grande faltava sempre no Impostor: passou a aparecer no Telão, atrás das pessoas, na votação e na última chance. Continuam sem número grande, por decisão anterior: a votação da Adedonha, a vez do Super Senha e a vez da dica no Impostor. Teste: `node tests/tv-cinco.js`.
+
+## 28. Quem é removido da sala pode voltar (v229; falta o dono conferir no celular)
+
+Relato (26/12): tirar alguém da sala virava banimento sem volta, que ainda passava para a sala seguinte enquanto o app não fosse fechado.
+Agora remover só tira: a pessoa entra de novo com o código ou o QR. Publicado com urgência e sem bateria, a pedido do dono; falta um caso
+em `tests/rede.js` (removido volta pela direta e pela ponte; removido sem sinal não volta sozinho).
