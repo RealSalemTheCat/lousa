@@ -57,6 +57,11 @@ Passos, em ordem:
    correr um prazo vencido. A lista de jogadores vai na sessão guardada. Aberto no app instalado e no Chrome ao mesmo tempo, a sala tinha dois anfitriões: fica
    com a janela mais nova, e a outra oferece "Usar aqui". O papel de marcar a última chance não se perdia por isso: só passa a outra pessoa quando o
    anfitrião é o impostor. Teste: `node tests/volta.js [gelo|recarrega|sumiu|janelas] [jogo]`.
+9. **Feito (v238), falta a amiga tentar entrar.** **Celular em rede móvel lenta não entrava na mesa cheia** (caso da amiga, 26/12, com uns 15 jogadores).
+   O teste de rede dela, sem sala, passava: a ponte abria em 3 a 7 s. Durante a entrada, a ligação direta com todos ao mesmo tempo tomava a internet, a
+   ponte passava dos 9 s de limite e era jogada fora, e a entrada desistia aos 28 s, às vezes 4 s depois de a ponte enfim abrir. Agora o app larga a sala
+   direta quando a rede está lenta, dá 20 s a cada servidor da ponte e espera até 1 min. Só quem entra precisa da versão nova. A causa vem dos dois registros
+   e foi reproduzida só em simulação (`node tests/rede.js lenta`: a v237 falha, a v238 entra). A malha menor (item 6) continua sendo o conserto de fundo.
 
 ## 1. Rede: convidado pela ponte (v144) com atraso e animação cortada
 

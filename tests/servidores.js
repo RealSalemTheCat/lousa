@@ -7,6 +7,11 @@ function wsServer(proto, onConn){
   srv.on('upgrade', (req, sock) => {
     if (!S.up){ sock.destroy(); return; }
     if (S.mudo) return;  // aceita a conexão e nunca responde
+    // rede cheia: a conexão só abre quando a promessa de S.abre se cumpre (quem já estava ligado não sente)
+    if (S.abre){ sock.on('error', () => {}); S.abre().then(() => { if (!sock.destroyed) abre(req, sock); }); return; }
+    abre(req, sock);
+  });
+  function abre(req, sock){
     const key = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
     sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + key + (proto ? '\r\nSec-WebSocket-Protocol: ' + proto : '') + '\r\n\r\n');
     sock.setNoDelay(true);
@@ -30,7 +35,7 @@ function wsServer(proto, onConn){
       }
     });
     onConn(c, S);
-  });
+  }
   S.cai = () => { S.up = false; for (const c of [...S.conns]) c.kill(); };
   S.volta = () => { S.up = true; };
   S.close = () => { S.cai(); srv.close(); };

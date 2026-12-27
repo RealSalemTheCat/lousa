@@ -2717,7 +2717,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 237')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 238')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8804,6 +8804,8 @@ function mqPkt(h0, body){
   do { let d = len % 128; len = Math.floor(len / 128); if (len) d |= 128; rl.push(d); } while (len);
   return u8cat([new Uint8Array([h0].concat(rl)), body]);
 }
+// quanto esperar um servidor abrir e responder. Em rede móvel cheia ele leva mais de 10 s: desistir cedo (eram 9 s) jogava fora a conexão quase pronta
+const MQ_WAIT = 20000;
 /* cliente MQTT 3.1.1 mínimo: conectar, assinar, publicar (QoS 0), manter vivo e reconectar sozinho */
 function mqConn(url, h){
   const c = {url, ok:false, dead:false, ws:null, fails:0, why:'', pid:1, buf:new Uint8Array(0)};
@@ -8832,8 +8834,8 @@ function mqConn(url, h){
   function open(){
     if (c.dead) return;
     let ws, opened = false, late = false; const t0 = Date.now(); try{ ws = new WebSocket(url, 'mqtt'); }catch(_){ c.why = 'bloqueado'; later(); return; }
-    c.ws = ws; ws.binaryType = 'arraybuffer'; c.buf = new Uint8Array(0);
-    c.to = setTimeout(() => { late = true; try{ ws.close(); }catch(_){} }, 9000);
+    c.ws = ws; c.at = t0; ws.binaryType = 'arraybuffer'; c.buf = new Uint8Array(0);
+    c.to = setTimeout(() => { late = true; try{ ws.close(); }catch(_){} }, MQ_WAIT);
     ws.onopen = () => { opened = true; ws.send(mqPkt(0x10, u8cat([new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 45]), u8str('lousa' + Math.random().toString(36).slice(2, 12))]))); };
     ws.onmessage = e => { if (typeof e.data === 'string') return; c.buf = u8cat([c.buf, new Uint8Array(e.data)]); parse(); };
     ws.onerror = () => { try{ ws.close(); }catch(_){} };
@@ -8969,7 +8971,7 @@ function tvRelayEnd(){ if (TVR.R) TVR.R.close(); clearTimeout(TVR.ft); if (TVR.p
 /* TV: entra pela ponte e passa a conversar com o anfitrião como um convidado qualquer */
 const TVC = {R:null, r:null, k:null, q:[], ft:0, s:0, go:null, seq:0, inq:Promise.resolve(), gapAt:0};
 const onBridge = () => NET.role === 'guest' && !!(NET.host && NET.host.relay);
-function tvcRelay(){ if (!TVC.R) TVC.R = relayNew(tvcIn, () => { if (TVC.r && onBridge()) hostSend({k:'hello', p: meCard(), j: NET.jn}); tvSoon(); }); return TVC.R; }
+function tvcRelay(){ if (!TVC.R) TVC.R = relayNew(tvcIn, () => { if (GB) gbUp(); if (TVC.r && onBridge()) hostSend({k:'hello', p: meCard(), j: NET.jn}); tvSoon(); }); return TVC.R; }
 function tvcIn(t, b){
   if (TVC.r && t === 'r/' + TVC.r + '/d'){
     const op = relayOpen(TVC.k, b).catch(() => null);
@@ -10376,15 +10378,20 @@ function guestIn(code, host, name){
 /* ponte de reserva: pergunta pela sala no canal do código (o mesmo que o telão usa) e conversa com o anfitrião pela ponte */
 let GB = null;
 function gbEnd(){ const S2 = GB; if (!S2) return; GB = null; clearInterval(S2.iv); if (TVC.R) TVC.R.unsub('c/' + S2.code + '/a'); }
+// um servidor abriu: pergunta na hora, e a contagem das perguntas rápidas só começa agora
+function gbUp(){ const S2 = GB; if (!S2 || !S2.ask) return; if (!S2.up){ S2.up = Date.now(); S2.n = 0; } S2.ask(); }
 function guestBridge(code, my){
   if (TV.on || !relayOK() || !window.crypto || !crypto.subtle) return;
+  if (GB && GB.my === my) return;
   gbEnd(); nlog('g-bridge', code);
   const S2 = GB = {code, my, n:0};
   relayKey('sala|' + code).then(k => {
     if (GB !== S2 || !k) return;
     S2.k = k; const R = tvcRelay(); R.sub('c/' + code + '/a'); R.kick();
-    const ask = () => relaySeal(k, {k:'seek'}).then(d => R.pub('c/' + code, d));
-    ask(); S2.iv = setInterval(() => { if (GB !== S2 || my !== joinSeq || NET.host || ++S2.n > 60){ if (GB === S2) gbEnd(); return; } if (S2.n <= 12 || S2.n % 4 === 0) ask(); }, 500);
+    S2.ask = () => relaySeal(k, {k:'seek'}).then(d => R.pub('c/' + code, d));
+    if (R.ok()) gbUp();
+    // pergunta enquanto a entrada durar: quem decide desistir é o joinTick
+    S2.iv = setInterval(() => { if (GB !== S2 || my !== joinSeq || NET.host){ if (GB === S2) gbEnd(); return; } if (S2.up && R.ok() && (++S2.n <= 12 || S2.n % 4 === 0)) S2.ask(); }, 500);
   });
 }
 function guestBridgeIn(go, S2){
@@ -10393,7 +10400,7 @@ function guestBridgeIn(go, S2){
   relayKey(go.key).then(k => {
     if (!k || S2.my !== joinSeq || NET.host) return;
     nlog('g-bridge-in', go.code);
-    // a sala direta continua aberta em segundo plano: se ela fechar com o anfitrião, a partida passa para ela
+    // a sala direta continua aberta em segundo plano (menos na rede lenta): se ela fechar com o anfitrião, a partida passa para ela
     guestIn(S2.code, bridgeHost(go, k), go.name);
   });
 }
@@ -10444,7 +10451,7 @@ function joinSay(t, retry){
   const g = nv.querySelector('[data-nv=go]'); if (g) g.textContent = retry ? 'Tentar de novo' : 'Entrar';
   const q = $('#nvNet'); if (q) q.hidden = !retry;
 }
-function joinStop(){ clearTimeout(NET.joinT); clearInterval(NET.joinIv); clearTimeout(NET.bridgeT); gbEnd(); NV.joining = null; }
+function joinStop(){ clearInterval(NET.joinIv); clearTimeout(NET.bridgeT); gbEnd(); NV.joining = null; }
 async function joinRoomOnline(raw){
   const code = normCode(raw);
   if (!code){ joinSay('Digite os 4 números do código'); return false; }
@@ -10473,54 +10480,73 @@ async function joinRoomOnline(raw){
     }
     joinSay('Sem internet. Conecte-se ou use o modo sem internet', true); return false; }
   joinSay('Conectando…');
-  let room, act;
-  try{ ({room, act} = openRoomOnline(code)); }
+  let room = null;
+  try{ joinDirect(); }
   catch(_){ joinStop(); joinSay('Não foi possível abrir a sala. Tente de novo', true); return false; }
   NET.mode = 'online';
-  const t0 = Date.now();
-  NET.joinIv = setInterval(() => { if (my === joinSeq && !NET.host) joinSay(`Procurando a sala ${code}… ${Math.round((Date.now() - t0)/1000)} s`); }, 1000);
-  NET.joinT = setTimeout(() => {
-    if (NET.host || my !== joinSeq) return;
+  const t0 = Date.now(), base = NV.resume ? 24000 : 28000; let light = 0, again = 0;
+  NET.joinIv = setInterval(joinTick, 1000);
+  // ponte de reserva (v144): alguns aparelhos não fecham a ligação direta com o anfitrião (acham só outro convidado,
+  // mesmo na mesma rede). Sem resposta do anfitrião em 2,5 s, procura a sala também pela ponte de internet do telão
+  NET.bridgeT = setTimeout(() => { if (my === joinSeq && !NET.host) guestBridge(code, my); }, 2500);
+  return true;
+  /* rede lenta: a sala direta liga este celular a cada jogador ao mesmo tempo e, com a mesa cheia, não sobra internet para a ponte abrir.
+     Passou de 8 s sem ninguém responder e com a ponte ainda abrindo: larga a direta e deixa a internet só para a ponte. Se nem assim
+     ela resolver, a direta volta. E não desiste enquanto a ponte está abrindo ou acabou de abrir (até 1 min) */
+  function joinTick(){
+    if (my !== joinSeq || NET.host) return;
+    const now = Date.now(), el = now - t0, g = GB && GB.my === my ? GB : null, up = g && g.up, opening = ms => !!(g && !up && TVC.R && TVC.R.cs.some(c => c.ws && now - c.at > ms));
+    if (!light && el > 8000 && opening(3000)){
+      light = now; nlog('g-light'); const r = room; if (NET.room === r) NET.room = null; r.leave().catch(() => {});
+    }
+    if (light && !again && (up ? now - Math.max(up, light) > 6000 : now - light > 17000)){
+      again = now; nlog('g-light-end'); try{ joinDirect(); }catch(_){}
+    }
+    const slow = opening(0) || !!light && !up;
+    if (el >= 60000 || el >= base && !slow && (!up || now - up > 10000) && (!light || again && now - again > 15000)){ joinFail(slow); return; }
+    joinSay(light || el > 20000 && slow ? `Internet lenta por aqui. Ainda procurando a sala ${code}… ${Math.round(el/1000)} s` : `Procurando a sala ${code}… ${Math.round(el/1000)} s`);
+  }
+  function joinFail(slow){
     joinStop();
-    joinSay('Sala não encontrada. Confira o código e se quem criou está com o app aberto na tela', true);
+    joinSay(slow ? 'A internet deste celular não respondeu a tempo. Tente de novo ou use outra rede, como um Wi-Fi' : 'Sala não encontrada. Confira o código e se quem criou está com o app aberto na tela', true);
     if (NV.resume && Date.now() < NV.resume.until){
       // no iPhone as conexões da página podem ficar mortas depois de ir para o fundo: recarrega e tenta de novo do zero
       saveSess({role:'guest', code: NV.resume.code, retry: NV.resume.base}); setTimeout(() => { if (!NET.role) location.reload(); }, 800);
     }
     else if (NV.resume){ const rc = NV.resume.code; NV.resume = null; vjSync(); toast('Não deu para voltar à sala', 'Tentar de novo', () => { saveSess({role:'guest', code: rc, retry: Date.now()}); location.reload(); }); }
-    try{ room.leave(); }catch(_){} if (NET.room === room) NET.room = null;
-  }, NV.resume ? 24000 : 28000);
-  // ponte de reserva (v144): alguns aparelhos não fecham a ligação direta com o anfitrião (acham só outro convidado,
-  // mesmo na mesma rede). Sem resposta do anfitrião em 2,5 s, procura a sala também pela ponte de internet do telão
-  NET.bridgeT = setTimeout(() => { if (my === joinSeq && !NET.host) guestBridge(code, my); }, 2500);
-  const seekIv = setInterval(() => { if (my !== joinSeq || NET.host || !NET.room){ clearInterval(seekIv); return; } nlog('g-seek', Object.keys(room.getPeers()).length); act.send({k:'seek'}).catch(e => nlog('g-seek-fail', String(e))); }, 2000);
-  act.onMessage((m, ctx) => {
-    if (!m || typeof m !== 'object') return;
-    // outro convidado procurando a sala: avisa que aqui não é o anfitrião, para ele não ficar esperando
-    if (m.k === 'seek'){ if (NET.role === 'guest' && NET.host) act.send({k:'not-host'}, {target: ctx.peerId}).catch(() => {}); return; }
-    // achou só um convidado: dá 1,2 s para o anfitrião responder direto e, se não vier, procura pela ponte
-    if (m.k === 'not-host'){ if (!NET.host && my === joinSeq && !nh){ nh = true; nlog('g-nothost'); clearTimeout(NET.bridgeT); NET.bridgeT = setTimeout(() => { if (my === joinSeq && !NET.host) guestBridge(code, my); }, 1200); } return; }
-    if (m.k === 'iam-host' && NET.host && NET.role === 'guest' && NET.room === room){
-      // o anfitrião recarregou e reabriu a sala: apresenta-se de novo
-      guestToDirect(act, room, ctx.peerId);
-      return;
-    }
-    if (m.k === 'iam-host' && !NET.host){
-      if (my !== joinSeq) return;
-      guestIn(code, {peerId: ctx.peerId, open:true, send: obj => act.send(obj, {target: ctx.peerId}).catch(() => {}), close: () => { if (NET.room === room) NET.room = null; room.leave().catch(() => {}); }}, m.name);
-      return;
-    }
-    if (NET.host && ctx.peerId === NET.host.peerId){ NET.hostSeen = Date.now(); guestMsg(m); }
-  });
-  room.onPeerJoin(({peerId}) => { nlog('g-join', peerId); netPath(room, peerId, 'g-path'); if (my === joinSeq && (!NET.host || onBridge())){ if (!NET.host) joinSay('Achei alguém na sala, entrando…'); act.send({k:'seek'}, {target: peerId}).catch(() => {}); } });
-  // o anfitrião saiu da rede: pode estar só reabrindo a sala (voltou do fundo). Espera ele se anunciar antes de recarregar
-  room.onPeerLeave(({peerId}) => {
-    if (!NET.host || peerId !== NET.host.peerId) return;
-    const t = Date.now(); nlog('g-hostleft');
-    if (NET.br){ setTimeout(() => { if (NET.role === 'guest' && NET.room === room && NET.host && NET.host.peerId === peerId && (NET.hostSeen || 0) < t) guestToBridge('direta caiu'); }, 600); return; }
-    setTimeout(() => { if (NET.role === 'guest' && NET.room === room && (NET.hostSeen || 0) < t) guestDropped(code); }, 9000);
-  });
-  return true;
+    const r = NET.room; NET.room = null; if (r) r.leave().catch(() => {});
+  }
+  /* a sala direta: abre na entrada e, na rede lenta, outra vez se a ponte não resolver */
+  function joinDirect(){
+    const {room: rm, act: ac} = openRoomOnline(code); room = rm;
+    const seekIv = setInterval(() => { if (my !== joinSeq || NET.host || NET.room !== rm){ clearInterval(seekIv); return; } nlog('g-seek', Object.keys(rm.getPeers()).length); ac.send({k:'seek'}).catch(e => nlog('g-seek-fail', String(e))); }, 2000);
+    ac.onMessage((m, ctx) => {
+      if (!m || typeof m !== 'object') return;
+      // outro convidado procurando a sala: avisa que aqui não é o anfitrião, para ele não ficar esperando
+      if (m.k === 'seek'){ if (NET.role === 'guest' && NET.host) ac.send({k:'not-host'}, {target: ctx.peerId}).catch(() => {}); return; }
+      // achou só um convidado: dá 1,2 s para o anfitrião responder direto e, se não vier, procura pela ponte
+      if (m.k === 'not-host'){ if (!NET.host && my === joinSeq && !nh){ nh = true; nlog('g-nothost'); clearTimeout(NET.bridgeT); NET.bridgeT = setTimeout(() => { if (my === joinSeq && !NET.host) guestBridge(code, my); }, 1200); } return; }
+      if (m.k === 'iam-host' && NET.host && NET.role === 'guest' && NET.room === rm){
+        // o anfitrião recarregou e reabriu a sala: apresenta-se de novo
+        guestToDirect(ac, rm, ctx.peerId);
+        return;
+      }
+      if (m.k === 'iam-host' && !NET.host){
+        if (my !== joinSeq || NET.room !== rm) return;
+        guestIn(code, {peerId: ctx.peerId, open:true, send: obj => ac.send(obj, {target: ctx.peerId}).catch(() => {}), close: () => { if (NET.room === rm) NET.room = null; rm.leave().catch(() => {}); }}, m.name);
+        return;
+      }
+      if (NET.host && ctx.peerId === NET.host.peerId){ NET.hostSeen = Date.now(); guestMsg(m); }
+    });
+    rm.onPeerJoin(({peerId}) => { nlog('g-join', peerId); netPath(rm, peerId, 'g-path'); if (my === joinSeq && (!NET.host || onBridge())){ if (!NET.host) joinSay('Achei alguém na sala, entrando…'); ac.send({k:'seek'}, {target: peerId}).catch(() => {}); } });
+    // o anfitrião saiu da rede: pode estar só reabrindo a sala (voltou do fundo). Espera ele se anunciar antes de recarregar
+    rm.onPeerLeave(({peerId}) => {
+      if (!NET.host || peerId !== NET.host.peerId) return;
+      const t = Date.now(); nlog('g-hostleft');
+      if (NET.br){ setTimeout(() => { if (NET.role === 'guest' && NET.room === rm && NET.host && NET.host.peerId === peerId && (NET.hostSeen || 0) < t) guestToBridge('direta caiu'); }, 600); return; }
+      setTimeout(() => { if (NET.role === 'guest' && NET.room === rm && (NET.hostSeen || 0) < t) guestDropped(code); }, 9000);
+    });
+  }
 }
 /* gesto de voltar do celular: fecha janela ou apresentação em vez de sair do app; na sala, avisa */
 let backArmed = false;

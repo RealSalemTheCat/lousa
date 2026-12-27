@@ -1,5 +1,5 @@
 // Bateria de rede: celulares de verdade (abas) com servidores de mentira e ligação direta real entre as abas.
-// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes
+// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta
 const { servidores, launchRede, celular, ate } = require('./servidores');
 const { OUT } = require('./lib'), path = require('path');
 const only = process.argv[2], fails = [];
@@ -143,6 +143,30 @@ const C = {
     say('[dorme] os dois continuam na sala quando ele volta', m >= 0, `${m} ms · ${await via(G1)}, ${await via(G2)}`);
     say('[dorme] ninguém recarregou', (await Promise.all([G1, G2].map(p => p.evaluate(() => window.__marca)))).every(x => x === 1));
     s.close(); return [H, G1, G2];
+  },
+  // celular em rede móvel lenta, com a mesa cheia: a ponte demora a abrir e a sala direta gasta a internet que ela precisa
+  async lenta(b){
+    const espera = ms => new Promise(r => setTimeout(r, ms)), texto = p => p.evaluate(() => (document.querySelector('#nvSt') || {}).textContent || '');
+    const caso = async (nome, abre, opt, fim) => {
+      const s = await servidores(), H = await celular(b, s, { nome: 'Ana' }), G = await celular(b, s, { nome: 'Beto', ...opt });
+      await H.ev(`(createRoomOnline(), 1)`); await H.waitForTimeout(1500); const code = await H.ev('NET.code');
+      s.brokers.forEach(q => { q.lat = 600; abre(q, G); });
+      await G.ev(`(openJoinOnline('${opt.errado ? (code === '1234' ? '4321' : '1234') : code}'), 1)`); await fim(G, H, s); s.close(); return [H, G];
+    };
+    const entra = async (k, p, H, de, a) => { const ms = await ate(() => dentro(H, 1), 62000); say(`[lenta] ${k}`, ms >= de && ms <= a, `${ms} ms · ${await via(p)} · ${await log(p, 'g-light') ? 'largou a direta' : 'com a direta aberta'}`); };
+    return (await Promise.all([
+      // cada servidor leva 12 s para abrir: antes a conexão era jogada fora aos 9 s, sem fim
+      caso('devagar', q => { q.abre = () => espera(12000); }, { semDireta: true }, async (G, H) => { await G.waitForTimeout(11000); await G.screenshot({ path: path.join(OUT, 'rede-lenta.png') }); const t = await texto(G); say('[lenta] diz que a internet está lenta', /Internet lenta/.test(t), t); await entra('ponte que leva 12 s para abrir', G, H, 0, 9000); }),
+      // a ponte só abre com a sala direta fechada
+      caso('cheia', (q, G) => { q.abre = async () => { while (await G.ev('!!NET.room').catch(() => false)) await espera(200); await espera(4000); }; }, { semDireta: true }, (G, H) => entra('mesa cheia: larga a direta e a ponte abre', G, H, 8000, 20000)),
+      // 24 s para abrir: passa do tempo antigo de desistir (28 s)
+      caso('tarde', q => { const t = Date.now() + 30000; q.abre = () => espera(Math.max(3000, t - Date.now())); }, { semDireta: true }, (G, H) => entra('ponte que só abre depois de 30 s', G, H, 28000, 58000)),
+      // a ponte nunca abre e a direta só fecha mais tarde: ela volta
+      caso('sem ponte', q => { q.mudo = true; }, { semDireta: true }, async (G, H) => { await G.waitForTimeout(15000); await G.ev(`(window.__nd = false, 1)`); await entra('ponte muda: a direta volta e entra por ela', G, H, 0, 45000); say('[lenta] por ligação direta', await via(G) === 'direto'); }),
+      // código errado numa rede boa: avisa no tempo de sempre
+      caso('errado', () => {}, { errado: true }, async G => { const ms = await ate(async () => /Sala não encontrada/.test(await texto(G)), 62000, 200); say('[lenta] código errado avisa no tempo de sempre', ms > 20000 && ms < 34000, ms + ' ms'); }),
+      caso('nada', q => { q.mudo = true; }, { semDireta: true }, async G => { const ms = await ate(async () => /não respondeu a tempo/.test(await texto(G)), 70000, 200); say('[lenta] nada responde: diz que é a internet', ms > 50000 && ms < 64000, ms + ' ms'); await G.screenshot({ path: path.join(OUT, 'rede-lenta-fim.png') }); }),
+    ])).flat();
   },
   // mesa cheia: 9 convidados, metade pela ponte
   async mesa(b){
