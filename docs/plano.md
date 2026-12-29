@@ -70,6 +70,11 @@ Passos, em ordem:
    ido para a ponte recusava a direta por até 20 s mesmo com a ponte muda. Em simulação sem ponte: 15 s antes, 2,5 s agora (`tests/rede.js volta`).
    O que não se sabe: quanto dos 42 s vinha da internet do próprio celular ao acordar.
 
+11. **Feito (v240), falta conferir na TV.** **Telão sem digitar as letras de novo** (pedido do dono, 29/12/2026). Causa: com 30 s sem sinal do
+   anfitrião a TV largava a sala e apagava a sessão. Agora ela segura a cena e volta sozinha quando ele abre o app, também depois de recarregar.
+   Vale só para a mesma sala: em sala nova a TV pede as letras (escolha do dono). Em simulação: 1 min 15 s fora, mais de 3 min fora e recarga
+   (`tests/rede.js telao`).
+
 ## 1. Rede: convidado pela ponte (v144) com atraso e animação cortada
 
 Relato (dez/2026): sala criada por uma amiga cujo celular não fecha ligação direta com a maioria (mesmo Wi-Fi,
