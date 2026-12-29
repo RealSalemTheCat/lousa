@@ -55,7 +55,8 @@ function estaticos(add){
     for (const c of new Set(classes(r.s))) if (!dono(c) && !c.includes('-')) for (const o of d.split('+')) if (o !== 'app') (quem[c] = quem[c] || new Set()).add(o);
   }
   for (const k in lay) if (lay[k].size > 1) add('DUPLA', `${k} (layout)`, `monta o layout em ${lay[k].size} regras`);
-  for (const c in quem) if (quem[c].size > 1) add('CURTO', '.' + c, [...quem[c]].join(', '));
+  for (const c in quem) if (c !== 'tvmv' && quem[c].size > 1)   // tvmv = estado do body no Telão (ver o CLAUDE.md), não é de modo nenhum
+    add('CURTO', '.' + c, [...quem[c]].join(', '));
 }
 
 /* ---------- nas telas ---------- */

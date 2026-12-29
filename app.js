@@ -803,7 +803,7 @@ let comp = null;   // {w,h}: na apresentação, desenho + texto mantêm a compos
 function sizeCanvases(){
   const w = comp ? comp.w : board.clientWidth, h = comp ? comp.h : board.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2.5);
   if (w === bw && h === bh && d === dpr) return;
-  bw = w; bh = h; dpr = d;
+  bw = w; bh = h; dpr = d; if (VZ.z > 1) vzSet(1, 0, 0);
   for (const c of [drawCv, ledBase, ledLit]){ c.width = Math.max(1, Math.round(w*d)); c.height = Math.max(1, Math.round(h*d)); }
   ledGlow.width = Math.max(1, Math.round(w*d/2)); ledGlow.height = Math.max(1, Math.round(h*d/2));
 }
@@ -990,7 +990,9 @@ function startEditing(x, y){
 }
 
 /* ---------- desenho ---------- */
-function mapping(){
+/* a lupa entra por cima da conta de sempre: quem desenha, apaga ou pinta continua lendo só mapping() */
+function mapping(){ const m = mapBase(); return vzOn() ? {s: m.s * VZ.z, ox: m.ox * VZ.z + VZ.x, oy: m.oy * VZ.z + VZ.y} : m; }
+function mapBase(){
   const p = P();
   if (!p.ref) return {s:1, ox:0, oy:0};
   if (presenting && !p.text.trim()){
@@ -1070,13 +1072,14 @@ function paintStrokes(ctx, strokes, opt){
   ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; ctx.globalAlpha = 1;
 }
 function renderDraw(){
-  const p = P();
+  const p = P(), L = tcBlind() ? (cur ? [cur] : []) : p.strokes;
   dctx.setTransform(1,0,0,1,0,0);
   dctx.clearRect(0, 0, drawCv.width, drawCv.height);
-  if (!p.strokes.length) return;
+  if (!L.length){ vzPaint(); return; }
   const m = mapping();
   dctx.setTransform(dpr*m.s, 0, 0, dpr*m.s, dpr*m.ox, dpr*m.oy);
-  paintStrokes(dctx, p.strokes, {glow: (E('glow')/100) * m.s * dpr * 1.1});
+  paintStrokes(dctx, L, {glow: (E('glow')/100) * m.s * dpr * 1.1});
+  vzPaint();
 }
 
 /* ---------- LED ---------- */
@@ -1362,18 +1365,111 @@ function ledFrame(t){
   lg.drawImage(ledLit, 0, 0, ledGlow.width, ledGlow.height);
 }
 
+/* ================= lupa do desenho (vz-) =================
+   Aproxima a folha para desenhar detalhe com o dedo. O traço feito na lupa sai fino na mesma proporção, porque a grossura
+   já era dividida pela escala da folha. Três jeitos: o botão da barra (vai para onde se desenhou por último), a pinça de dois
+   dedos (aproxima, afasta e arrasta) e o mapinha, que mostra a folha inteira e leva a outro pedaço.
+   Enquanto o dedo desenha na lupa, uma lente mostra a ponta do traço, que o dedo esconde. */
+const VZ = {z:1, x:0, y:0, k:2.5, max:6, firm:.45, a:0, pin:null, pts:new Map(), mp:null, ln:null};
+const vzOn = () => VZ.z > 1.001 && mode === 'draw' && !presenting;
+function vzSet(z, x, y){
+  z = Math.max(1, Math.min(VZ.max, z)); VZ.z = z;
+  VZ.x = Math.min(0, Math.max(bw * (1 - z), x)); VZ.y = Math.min(0, Math.max(bh * (1 - z), y));
+  const t = z > 1.001 ? `translate(${VZ.x}px,${VZ.y}px) scale(${z})` : '', b = $('#txtBox'); if (b._vz !== t){ b._vz = t; b.style.transformOrigin = '0 0'; b.style.transform = t; }
+  queueDraw(); vzUi();
+}
+/* anda até o ponto (cx, cy) da folha, em px do quadro sem lupa, ficar no meio */
+function vzGo(z, cx, cy){
+  cancelAnimationFrame(VZ.a); const z0 = VZ.z, x0 = VZ.x, y0 = VZ.y, x1 = z > 1 ? Math.min(0, Math.max(bw * (1 - z), bw/2 - cx*z)) : 0, y1 = z > 1 ? Math.min(0, Math.max(bh * (1 - z), bh/2 - cy*z)) : 0, t0 = performance.now(), D = calm() ? 1 : 340;
+  // interpola a janela que se vê (e não a posição solta), para o ponto escolhido não dar uma volta no caminho
+  const w0 = 1/z0, w1 = 1/z, l0 = -x0/z0, l1 = -x1/z, t0y = -y0/z0, t1y = -y1/z;
+  const step = now => { const q = Math.min(1, (now - t0) / D), e = 1 - (1 - q) ** 4, zz = 1 / (w0 + (w1 - w0) * e); vzSet(zz, -(l0 + (l1 - l0) * e) * zz, -(t0y + (t1y - t0y) * e) * zz); if (q < 1) VZ.a = requestAnimationFrame(step); };
+  VZ.a = requestAnimationFrame(step);
+}
+function vzOff(now){ if (VZ.z === 1 && !VZ.pin) return; VZ.pin = null; if (now){ cancelAnimationFrame(VZ.a); vzSet(1, 0, 0); } else vzGo(1, bw/2, bh/2); }
+function vzTog(){
+  if (VZ.z > 1.001){ vzOff(); return; }
+  const m = mapBase(), L = P().strokes, st = [...L].reverse().find(s => s.t !== 'fill' && s.p && s.p.length), q = st ? st.p[st.p.length - 1] : null;
+  vzGo(VZ.k, q ? q[0]*m.s + m.ox : bw/2, q ? q[1]*m.s + m.oy : bh/2);
+}
+/* mapinha, botão e lente */
+function vzUi(){
+  const on = vzOn(), b = $('#vzBtn'); if (b){ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  if (!on){ if (VZ.mp && winOn(VZ.mp)) winShow(VZ.mp, false, [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.7)'}], {duration:160}); vzLens(null); return; }
+  if (!VZ.mp){
+    const e = VZ.mp = document.createElement('div'); e.className = 'vz-mp'; e.hidden = true; e.innerHTML = '<canvas class="vz-mc"></canvas><i class="vz-fr"></i><span class="vz-x"></span>'; board.appendChild(e);
+    let d = null; const go = ev => { const r = VZ.mp.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * bw, y = (ev.clientY - r.top) / r.height * bh; vzSet(VZ.z, bw/2 - x*VZ.z, bh/2 - y*VZ.z); };
+    e.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); cancelAnimationFrame(VZ.a); try{ e.setPointerCapture(ev.pointerId); }catch(_){} d = {x: ev.clientX, y: ev.clientY, m: false}; });
+    e.addEventListener('pointermove', ev => { if (!d) return; if (!d.m && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 5) return; d.m = true; go(ev); });
+    e.addEventListener('pointerup', ev => { if (d && !d.m){ const r = VZ.mp.getBoundingClientRect(); vzGo(VZ.z, (ev.clientX - r.left) / r.width * bw, (ev.clientY - r.top) / r.height * bh); } d = null; });
+    e.addEventListener('pointercancel', () => { d = null; });
+  }
+  const mp = VZ.mp, W = bw > bh ? 118 : 78, Hm = Math.round(W * bh / bw);
+  if (!winOn(mp)){ winShow(mp, true); if (!calm()) mp.animate([{opacity:0, transform:'scale(.6)'}, {opacity:1, transform:'none'}], {duration:260, easing:'cubic-bezier(.3,1.4,.5,1)'}); vzPaint(1); }
+  mp.style.width = W + 'px'; mp.style.height = Hm + 'px';
+  const pn = dpanel.parentNode !== board ? 10 : winOn(dpanel) ? dpanel.offsetHeight + 16 : 72; mp.style.bottom = pn + 'px';
+  const f = mp.children[1].style, k = W / bw; f.width = bw / VZ.z * k + 'px'; f.height = bh / VZ.z * k + 'px'; f.transform = `translate(${-VZ.x / VZ.z * k}px,${-VZ.y / VZ.z * k}px)`;
+  const t = VZ.z.toFixed(1).replace('.', ',').replace(',0', '') + '×'; if (mp.children[2].textContent !== t) mp.children[2].textContent = t;
+}
+/* a folha inteira no mapinha: refeita quando o desenho muda, no máximo 8 vezes por segundo */
+function vzPaint(now){
+  if (!vzOn() || !VZ.mp) return; const t = performance.now(); if (cur && t - (VZ.pt || 0) < 120 && !now){ vzLens(); return; } VZ.pt = t;
+  const c = VZ.mp.firstChild, d = 2, W = bw > bh ? 118 : 78, k = W / bw, m = mapBase(), w = W*d, h = Math.round(W * bh / bw)*d; if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  const x = c.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, w, h); x.setTransform(d*k*m.s, 0, 0, d*k*m.s, d*k*m.ox, d*k*m.oy); paintStrokes(x, tcBlind() ? [] : P().strokes, {minW: 1.1 / (k*m.s)}); vzLens();
+}
+/* lente: o pedaço da folha que está embaixo do dedo, com a ponta do traço no meio */
+function vzLens(p){
+  if (p) VZ.lp = p; if (p === null) VZ.lp = null; const q = VZ.lp;
+  if (!q || !cur){ if (VZ.ln && winOn(VZ.ln)) winShow(VZ.ln, false, [{opacity:1}, {opacity:0}], {duration:140}); return; }
+  if (!VZ.ln){ const e = VZ.ln = document.createElement('div'); e.className = 'vz-ln'; e.hidden = true; e.innerHTML = '<canvas class="vz-lc" width="208" height="208"></canvas><i class="vz-tip"></i>'; board.appendChild(e); }
+  const e = VZ.ln, R = 52, W = board.clientWidth; if (!winOn(e)) winShow(e, true);
+  // acima do dedo; perto do alto, vai para o lado que tiver espaço
+  let x = q[2], y = q[3] - 92; if (y < R + 6){ y = Math.max(R + 6, q[3] - 20); x += q[2] > W/2 ? -104 : 104; } x = Math.max(R + 6, Math.min(W - R - 6, x));
+  e.style.transform = `translate(${x - R}px,${y - R}px)`;
+  const c = e.firstChild.getContext('2d'), Z = 1.5, s = 104 / Z; c.setTransform(1,0,0,1,0,0); c.clearRect(0, 0, 208, 208);
+  if (layOn()){ c.translate(104, 104); c.rotate((S.g.rotDir === 'left' ? -1 : 1) * Math.PI/2); c.translate(-104, -104); }
+  c.drawImage(drawCv, (q[0] - s/2)*dpr, (q[1] - s/2)*dpr, s*dpr, s*dpr, 0, 0, 208, 208);
+}
+/* pinça: o segundo dedo desiste do traço que mal começou e passa a mover a folha. Roda antes da entrada de desenho */
+function vzEnd1(){
+  cancelDrawHold(); clearInterval(sprayT); fillPend = null; pkTap = null; const p = P();
+  if (delAct){ [...delAct.items].sort((a, b) => a[0] - b[0]).forEach(([i, st]) => p.strokes.splice(Math.min(i, p.strokes.length), 0, st)); delAct = null; }
+  if (cur){ const i = p.strokes.indexOf(cur); if (i >= 0) p.strokes.splice(i, 1); cur = null; }
+  ghostPanel(false); vzLens(null);
+}
+const vzTwo = () => { const [a, b] = [...VZ.pts.values()]; return {d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2}; };
+drawCv.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' || mode !== 'draw' || presenting) return;
+  if (e.isPrimary){ VZ.pts.clear(); VZ.pin = null; VZ.t0 = e.timeStamp; }
+  VZ.pts.set(e.pointerId, toBoard(e));
+  if (VZ.pin){ e.stopImmediatePropagation(); return; }
+  // traço já bem encaminhado: o segundo dedo é a palma da mão, não uma pinça
+  if (VZ.pts.size === 2 && !(cur && e.timeStamp - VZ.t0 > 420 && cur.p.length > 14)){ vzEnd1(); cancelAnimationFrame(VZ.a); const q = vzTwo(); VZ.pin = {d: q.d, z: VZ.z, ux: (q.x - VZ.x) / VZ.z, uy: (q.y - VZ.y) / VZ.z}; e.stopImmediatePropagation(); e.preventDefault(); board.classList.add('vz-mv'); }
+}, true);
+drawCv.addEventListener('pointermove', e => {
+  if (VZ.pts.has(e.pointerId)) VZ.pts.set(e.pointerId, toBoard(e));
+  if (VZ.pin){ e.stopImmediatePropagation(); if (VZ.pts.size === 2){ const q = vzTwo(), z = Math.max(1, Math.min(VZ.max, VZ.pin.z * q.d / VZ.pin.d)); vzSet(z, q.x - VZ.pin.ux * z, q.y - VZ.pin.uy * z); } return; }
+  if (cur && e.pointerId === cur.id && vzOn() && e.pointerType === 'touch'){ const r = board.getBoundingClientRect(); vzLens([...toBoard(e), e.clientX - r.left, e.clientY - r.top]); }
+}, true);
+['pointerup', 'pointercancel'].forEach(t => drawCv.addEventListener(t, e => {
+  VZ.pts.delete(e.pointerId); VZ.lp = null;
+  if (!VZ.pin){ vzLens(null); return; }
+  e.stopImmediatePropagation(); if (VZ.pts.size) return;
+  VZ.pin = null; board.classList.remove('vz-mv'); ghostPanel(false); if (VZ.z < 1.18) vzOff();
+}, true));
 /* ================= entrada de desenho ================= */
 let cur = null, delAct = null, drawQueued = false;
 function queueDraw(){ if (drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; if (isLed()){ stopTicker(); renderLED(frame()); } renderDraw(); }); }
+/* ponto do toque no quadro, em px (com o quadro deitado, desfaz o giro) */
+function toBoard(e){
+  const r = board.getBoundingClientRect();
+  if (!layOn()) return [e.clientX - r.left, e.clientY - r.top];
+  const dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2), k = S.g.rotDir === 'left' ? 1 : -1;
+  return [board.clientWidth/2 + k*dy, board.clientHeight/2 - k*dx];
+}
 function toRef(e){
-  const r = board.getBoundingClientRect(), m = mapping();
-  if (layOn()){
-    // quadro deitado: desfaz o giro para achar o ponto no quadro
-    const dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2), k = S.g.rotDir === 'left' ? 1 : -1;
-    const X = board.clientWidth/2 + k*dy, Y = board.clientHeight/2 - k*dx;
-    return [Math.round((X - m.ox) / m.s * 10)/10, Math.round((Y - m.oy) / m.s * 10)/10];
-  }
-  return [Math.round(((e.clientX - r.left) - m.ox) / m.s * 10)/10, Math.round(((e.clientY - r.top) - m.oy) / m.s * 10)/10];
+  const [X, Y] = toBoard(e), m = mapping(), f = vzOn() ? 100 : 10;   // na lupa o ponto guarda mais uma casa
+  return [Math.round((X - m.ox) / m.s * f)/f, Math.round((Y - m.oy) / m.s * f)/f];
 }
 function segDist(px, py, a, b){
   const dx = b[0]-a[0], dy = b[1]-a[1], l2 = dx*dx + dy*dy;
@@ -1492,11 +1588,13 @@ function drawFill(ctx, st){
 }
 function cancelDrawHold(){ clearTimeout(dlpT); dlpXY = null; }
 drawCv.addEventListener('pointerdown', e => {
+  if (tcHold()) return;
   if (mode !== 'draw' || presenting || cur || delAct || e.button > 0) return;
   if (lockMode === 'all'){ lockedMsg(); return; }
   if (readyLocked()){ readyMsg(); return; }
   e.preventDefault();
-  dlpXY = S.ui.tool === 'spray' ? null : [e.clientX, e.clientY]; clearTimeout(dlpT);
+  // com a lupa, ou na vez de desenhar, traço curto e devagar é o normal e as ferramentas já estão à vista: segurar não abre a roda
+  dlpXY = S.ui.tool === 'spray' || vzOn() || tcDrawing() ? null : [e.clientX, e.clientY]; clearTimeout(dlpT);
   const pid = e.pointerId;
   if (dlpXY) dlpT = setTimeout(() => {
     clearInterval(sprayT); fillPend = null;
@@ -1535,8 +1633,10 @@ function addPoint(ev){
     pt.push(+cur.f.toFixed(2));
   }
   cur.lt = ev.timeStamp; cur.lx = ev.clientX; cur.ly = ev.clientY;
-  const l = cur.p[cur.p.length-1];
-  if (!l || Math.hypot(pt[0]-l[0], pt[1]-l[1]) >= 1) cur.p.push(pt);
+  const l = cur.p[cur.p.length-1], vz = vzOn();
+  // na lupa a mão treme junto: o traço segue o dedo com um pouco de atraso, que some ao levantar (cur.tg = onde o dedo está)
+  if (vz && l){ cur.tg = pt.slice(); pt[0] = +(l[0] + (pt[0] - l[0]) * VZ.firm).toFixed(2); pt[1] = +(l[1] + (pt[1] - l[1]) * VZ.firm).toFixed(2); }
+  if (!l || Math.hypot(pt[0]-l[0], pt[1]-l[1]) >= (vz ? .4 : 1)) cur.p.push(pt);
 }
 let pkTap = null;   // toque que só serviu para recolher o painel aberto: não vira ponto nem risco
 drawCv.addEventListener('pointermove', e => {
@@ -1573,7 +1673,8 @@ const endStroke = e => {
     delAct = null; ghostPanel(false); render(); return;
   }
   if (!cur || e.pointerId !== cur.id) return;
-  for (const k of ['id','lt','lx','ly','f','last']) delete cur[k];
+  if (cur.tg) cur.p.push(cur.tg);
+  for (const k of ['id','lt','lx','ly','f','last','tg']) delete cur[k];
   if (SHAPES.has(cur.t) && Math.hypot(cur.p[1][0]-cur.p[0][0], cur.p[1][1]-cur.p[0][1]) < 2 && cur.t !== 'line'){ const p = P(), i = p.strokes.indexOf(cur); if (i >= 0) p.strokes.splice(i, 1); cur = null; ghostPanel(false); render(); return; }
   H().u.push({a:'add', st:cur}); H().r.length = 0;
   cur = null; ghostPanel(false); save(); render(); myContentChanged();
@@ -1598,7 +1699,7 @@ function redoAct(){
 const dpanel = $('#dpanel'), dfab = $('#dfab');
 const dpMQ = matchMedia('(max-width:599px)'), dpDocked = () => dpMQ.matches;
 let ghostT = 0;
-function ghostPanel(on){
+function ghostPanel(on){ if (on && dpanel.parentNode !== board) return;
   clearTimeout(ghostT);
   if (on){ dpanel.classList.add('ghost'); dfab.classList.add('ghost'); }
   else ghostT = setTimeout(() => { dpanel.classList.remove('ghost'); dfab.classList.remove('ghost'); }, 380);
@@ -1649,6 +1750,7 @@ function sizePreview(on){
 }
 $('#dpSize').addEventListener('pointerdown', () => setTimeout(() => sizePreview(true), 0));
 ['pointerup','pointercancel','change'].forEach(ev => $('#dpSize').addEventListener(ev, () => sizePreview(false)));
+$('#vzBtn').addEventListener('click', vzTog);
 $('#undoBtn').addEventListener('click', undo);
 $('#redoBtn').addEventListener('click', redoAct);
 let dpPeek = false;
@@ -1657,7 +1759,7 @@ $('#dpMin').addEventListener('click', () => { if (S.ui.dpMin){ S.ui.dpMin = fals
 function placePanel(animate){
   // depois do "Pronto" o quadro trava e a barra de reações ocupa esse lugar
   const show = mode === 'draw' && !presenting && !document.body.classList.contains('settings') && !board.classList.contains('readylock');
-  const min = S.ui.dpMin && !dpPeek;
+  const min = S.ui.dpMin && !dpPeek && !tcDrawing();
   const wasP = winOn(dpanel), wasF = winOn(dfab);
   // no modo recolhido, o botão da barra aberta fixa a barra (sai do modo recolhido)
   const mb = $('#dpMin'), pin = S.ui.dpMin;
@@ -2033,7 +2135,7 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && RG.open) clo
 /* ================= dock ================= */
 function setMode(m){
   if (m === mode) return;
-  mode = m;
+  vzOff(1); mode = m;
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
   board.classList.toggle('drawing', m === 'draw');
   if (m === 'draw' && editing) txt.blur();
@@ -2312,6 +2414,7 @@ const nextFrames = n => new Promise(r => { const f = () => (--n <= 0 ? r() : req
 let presentSeq = 0;
 async function present(){
   if (presenting) return;
+  vzOff(1);
   if (editing) txt.blur();
   hideToast(); closeSheet(); closeRing();
   clearSelection();
@@ -3486,7 +3589,7 @@ const TPC = (() => {
       const v = vote(modeEl); if (v) return {k:'voto', slot: v, bar: v};
       const s = modeEl.querySelector('#tpT'); return s && on(s) ? {k:'mode', slot: s, bar: modeEl.querySelector('#tpB'), game: imBox() ? G.mode : '', box: imBox()} : null; }
     if (presenting || !(TM.run || TM.paused || ended)) return null;
-    return {k: G && G.mode === 'fluxo' && G.phase === 'write' ? 'fluxo' : rsDrawing() ? 'rsd' : 'livre', slot: timerEl, board: true, hide: tRule('tPill') === false};
+    return {k: G && G.mode === 'fluxo' && G.phase === 'write' ? 'fluxo' : rsDrawing() || tcDrawing() ? 'rsd' : 'livre', slot: timerEl, board: true, hide: tRule('tPill') === false};
   }
   /* o que falta: do prazo escrito no lugar (tpDl) ou do relógio da sala */
   const clock = () => { if (where.k === 'ss') return ssTpNow(); const s = where.slot, d = s.dataset; if (d.tpe){ if (!+d.off || s._lf == null || s._le !== d.tpe){ s._le = d.tpe; s._lf = cl(+d.tpe - hostNow(), 0, +d.tpd); } return {left: s._lf, dur: +d.tpd, run: !+d.off && s._lf > 0}; }
@@ -3651,13 +3754,14 @@ function timerDone(){
   clearInterval(TM.iv); TM.run = false; if (!NET.role) roomAwake(false);
   // o FIM só cobre a tela quando ela vai mudar. Na Adedonha quem cobre é o STOP!; no "só avisar" ninguém é interrompido
   if (TV.on && !G) TV.revAt = timerEnds() === 'reveal' ? Date.now() + 2400 : 0;
-  const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || (m === 'impostor' && G.phase !== 'clue') || m === 'cara' || (m !== 'stop' && m !== 'impostor' && te !== 'warn'));
+  const te = timerEnds(), m = G && G.mode, big = TPC.finish(m === 'con' || m === 'rabisco' || (m === 'impostor' && G.phase !== 'clue') || m === 'cara' || (m === 'traco' && G.phase === 'draw') || (m !== 'stop' && m !== 'traco' && m !== 'impostor' && te !== 'warn'));
   if (!S.g.mute && ac()){ try{ const R = NET.role === 'guest' ? (NET.rules || {}) : S.g; endSound(R.tEndSnd || 'estilo', big); }catch(_){} }
   if (navigator.vibrate) try{ navigator.vibrate([140, 80, 140]); }catch(_){}
   setTimeout(() => { if (!TM.run && !TM.paused){ timerEl.hidden = true; timerLine = false; TPC.clear(); render(); } }, 2600);
   if (m === 'stop'){ if (NET.role === 'host' && G.phase === 'play') stopNow(null); if (win) syncSheet(); return; }
   if (m === 'con'){ if (NET.role === 'host' && G.phase === 'write') cxCollect(); if (win) syncSheet(); return; }
   if (m === 'rabisco'){ rsTimeUp(); if (win) syncSheet(); return; }
+  if (m === 'traco'){ tcTimeUp(); if (win) syncSheet(); return; }
   if (m === 'impostor'){ imTimeUp(); if (win) syncSheet(); return; }
   if (m === 'cara'){ caTimeUp(); if (win) syncSheet(); return; }
   const lw = S.g.lockW || 'all';
@@ -3948,7 +4052,7 @@ function balloon(pl, kind, demo){
   // nas telas de preparação, correção e placar, "terminou" não quer dizer nada: só entra e sai
   if (!demo && document.body.classList.contains('inmode') && kind === 'ready' && !(G && ((G.mode === 'fluxo' && G.phase === 'write') || (G.mode === 'stop' && G.phase === 'play') || (G.mode === 'con' && G.phase === 'write')))) return;
   // desenhando no Rabisco: nada de balões por cima da lousa (o cartão da palavra já mostra quantos estão prontos)
-  if (!demo && (rsDrawing() || ssPlayOn())) return;
+  if (!demo && (rsDrawing() || tcDrawing() || ssPlayOn())) return;
   const bf = nz(S.g.balF, 2), key = pl.id + kind, now = performance.now();
   if (presenting || (bf === 0 && !demo)) return;
   if (bf === 1 && !demo && !['join','leave','ready','kick','dispute','show'].includes(kind)) return;
@@ -4034,7 +4138,7 @@ const CAT_BANK = ['Time de futebol','Instrumento musical','Bebida','Esporte','Do
 const DEF_CATS = ['Nome','Animal','Cidade, estado ou país','Fruta, verdura ou legume','Objeto','Cor','Marca','Profissão','Comida','Filme ou série','Parte do corpo','Minha sogra é…'];
 const FISH = '<path d="M2.5 12c3.4-4.6 9.4-6 14.2 0-4.8 6-10.8 4.6-14.2 0z"/><path d="M16.7 12l4.8-3.6v7.2zM7.6 11v.01"/>';
 let coverT = 0, modePtr = false, modePend = false;
-const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write') && !(G.mode === 'senha' && G.phase === 'play') && !rsDrawing());
+const modeOpen = () => !!(G && !modeMin && !presenting && !(G.mode === 'fluxo' && G.phase === 'write') && !(G.mode === 'senha' && G.phase === 'play') && !rsDrawing() && !tcDrawing());
 const modeEl = document.createElement('section'); modeEl.className = 'mode'; modeEl.hidden = true; document.getElementById('app').appendChild(modeEl);
 const pill = document.createElement('button'); pill.className = 'mpill press'; pill.hidden = true; document.body.appendChild(pill);
 pill.addEventListener('click', e => { if (VJ.st === 'wait'){ if (e.target.closest('.vj-go')) resumeStop(); return; } if (fluxoWr()){ openSheet('room', 'placar'); return; } modeMin = false; renderMode(); });
@@ -4045,7 +4149,7 @@ const fluxoWr = () => !!(G && G.mode === 'fluxo' && G.phase === 'write');
    parado alguns segundos, ele cresce de novo. Voltando de uma queda (st 'wait'), o mesmo cartão diz que a sala está sendo procurada
    e vira a partida quando ela chega. Na escrita do Segue o Fluxo a lousa É o jogo: ali continua a etiqueta pequena de sempre. */
 const VJ = {st:'', html:'', small:false, busyT:0, beatT:0, land:0};
-const vjBack = () => !!(G && !modeOpen() && !presenting && !win && !fluxoWr() && !rsDrawing() && !ssPlayOn());
+const vjBack = () => !!(G && !modeOpen() && !presenting && !win && !fluxoWr() && !rsDrawing() && !tcDrawing() && !ssPlayOn());
 const vjWait = () => { const g = !G && !win && !presenting && !winOn(nv) && (NV.resume ? NV.resume.g : VJ.land && VJ.g); return MODE_NM[g] ? g : ''; };
 function vjSync(){
   if (TV.on) return;
@@ -4214,10 +4318,11 @@ function startMode(kind){
   if (kind === 'senha'){ G = {mode:'senha', phase:'setup', cfg: Object.assign({}, SS_DEF, sv && sv.cfg, {cats: ssCatsFix(sv)}), round:0, totals:{}, cards:{}, hist:[], adj:{}, pl:[], teams:[], plog:[]}; if (gPlayers().length > 1) G.cfg.room = 'on'; ssBank(); } // com gente na sala, os celulares entram
   if (kind === 'cara'){ G = {mode:'cara', phase:'setup', cfg: Object.assign({}, CA_DEF, sv && sv.cfg), round:0, spin:0, totals:{}, cards:{}, stats:{}, plog:[], adj:{}, pl:[], order:[]}; caBank(); }
   if (kind === 'impostor'){ G = {mode:'impostor', phase:'setup', cfg: Object.assign({}, IM_DEF, sv && sv.cfg), round:0, spin:0, totals:{}, cards:{}, stats:{}, plog:[], adj:{}, pl:[], order:[]}; ssBank(); }
+  if (kind === 'traco'){ G = {mode:'traco', phase:'setup', cfg: Object.assign({}, TC_DEF, sv && sv.cfg), round:0, step:0, ti:0, totals:{}, order:[], tn:null, plog:[]}; ssBank(); }
   if (G) G.gid = uid().slice(0, 6);
   modeMin = false; closeSheet(); gPush();
 }
-function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco' || G.mode === 'impostor' || G.mode === 'cara') && (TM.run || TM.paused)) stopTimer(); hostClear(cxT); ssClearT(); G = null; gPush(); }
+function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco' || G.mode === 'impostor' || G.mode === 'cara' || G.mode === 'traco') && (TM.run || TM.paused)) stopTimer(); hostClear(cxT); ssClearT(); G = null; gPush(); }
 /* regras perenes: o anfitrião não precisa configurar tudo de novo na próxima partida */
 function saveModeRules(){
   if (!G || NET.role !== 'host' || G.gid === MV.labG) return;   // partida do laboratório não troca as regras guardadas
@@ -4227,6 +4332,7 @@ function saveModeRules(){
   if (G.mode === 'fluxo') m.fluxo = {cfg: G.cfg};
   if (G.mode === 'con') m.con = {cfg: G.cfg};
   if (G.mode === 'rabisco') m.rabisco = {cfg: G.cfg};
+  if (G.mode === 'traco') m.traco = {cfg: G.cfg};
   if (G.mode === 'impostor' || G.mode === 'cara') m[G.mode] = {cfg: G.cfg};
   if (G.mode === 'senha') m.senha = {cfg: G.cfg, cids: SS_CATS.map(c => c[0])};   // categorias pelo nome (ssCatsFix)
   save();
@@ -4531,6 +4637,7 @@ function gameAct(from, a){
   CJ.s = host && G.phase === 'setup' && /^(start|ssStart)$/.test(a.t) && !labBusy;   // começou direto da preparação: a passagem do jogo aparece do mesmo jeito
   if (G.mode === 'con'){ cxAct(from, a, host); return; }
   if (G.mode === 'rabisco'){ rsAct(from, a, host); return; }
+  if (G.mode === 'traco'){ tcAct(from, a, host); return; }
   if (G.mode === 'impostor'){ imAct(from, a, host); return; }
   if (G.mode === 'cara'){ caAct(from, a, host); return; }
   if (G.mode === 'senha'){ ssAct(from, a, host); return; }
@@ -6563,7 +6670,7 @@ function renderMode1(){
   if (!G || G.phase !== 'setup'){ mixCatClose(); ssLkClose(); }   // a preparação acabou com a janela dela aberta
   updateRoomUI();
   rsTimerSync();
-  rsBoardSync();
+  rsBoardSync(); tcBoardSync();
   ssPlaySync(); ssCvSync();
   ssNoteGuest();
   if (NET.role === 'host' && bagIm() && G.phase === 'bag'){ ssLoadDeck(); ssBagTimer(); }
@@ -6607,12 +6714,13 @@ function renderMode1(){
   if (G.mode === 'con' && MV.key !== key) cxClearLater();
   if (G.mode === 'stop' && G.phase === 'play' && MV.key === key){ stopPlayStatus(); return; }
   if (G.mode === 'rabisco' && MV.key === key && rsLive()){ rsStatus(); afterMode(); return; }
+  if (G.mode === 'traco' && MV.key === key && tcLive()){ afterMode(); return; }
   if (G.mode === 'senha' && MV.key === key && ssLive()){ afterMode(); return; }
   // STOP: a tela da rodada fica como está (só os campos travam); refazer a tela agora engasgaria a animação do STOP
   const pk = String(MV.key || '').split('|');
   if (G.mode === 'stop' && (G.phase === 'stopping' || G.phase === 'collect') && pk[0] === 'stop' && (pk[1] === 'play' || pk[1] === 'stopping') && pk[2] === String(G.round) && modeEl.querySelector('[data-ans]')){
     MV.key = key; stopPlayStatus(); return; }
-  const html = G.mode === 'stop' ? stopHTML() : G.mode === 'con' ? conHTML() : G.mode === 'rabisco' ? rsHTML() : G.mode === 'senha' ? ssHTML() : G.mode === 'impostor' ? imHTML() : G.mode === 'cara' ? caHTML() : fluxoHTML();
+  const html = G.mode === 'stop' ? stopHTML() : G.mode === 'con' ? conHTML() : G.mode === 'rabisco' ? rsHTML() : G.mode === 'senha' ? ssHTML() : G.mode === 'impostor' ? imHTML() : G.mode === 'cara' ? caHTML() : G.mode === 'traco' ? tcHTML() : fluxoHTML();
   // nada mudou na tela: não refaz (refazer trocava os botões no meio do toque e o toque se perdia)
   if (MV.key === key && html === MV.lastHtml){ afterMode(); return; }
   if (flxLive() && flxHold()) return;
@@ -7956,6 +8064,7 @@ function afterMode(){
   if (G.mode === 'stop' && !fxWarm && /setup|draw|play/.test(G.phase)) setTimeout(warmFx, 400);
   if (G.mode === 'con') cxAfter();
   if (G.mode === 'rabisco') rsAfter();
+  if (G.mode === 'traco') tcAfter();
   if (G.mode === 'senha') ssAfter();
   if (G.mode === 'senha' || G.mode === 'impostor') mixAfter();
   if (bagIm() && G.phase === 'bag'){ ssBagAfter(); imBagAsk(); }
@@ -8309,6 +8418,7 @@ modeEl.addEventListener('click', e => {
   if (e.target.closest('[data-od]')){ optFlip(); return; }
   if (G && G.mode === 'con' && cxClick(e)) return;
   if (G && G.mode === 'rabisco' && rsClick(e)) return;
+  if (tcOn() && tcClick(e)) return;
   if (mixClick(e)) return;
   if ((bagIm() && G.phase === 'bag' || caOn() && G.phase === 'setup') && ssClick(e)) return;
   if (G && G.mode === 'senha' && ssClick(e)) return;
@@ -8539,6 +8649,7 @@ function hostFull(pe){
   if (imOn()) imTell(pe.card.id);
   pe.send({k:'gs', g:G});
   if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
+  if (tcTn() && TCM.look) pe.send(tcFull());
 }
 /* alguém dado como fora voltou a falar sem se apresentar de novo */
 function peBack(pe){ pe.open = true; if (!pe.card || pe.tv){ if (pe.card) setTimeout(syncRoom, 0); return; } nlog('h-return', pe.card.id); pushRoster(); hostFull(pe); }
@@ -8549,6 +8660,7 @@ function hostMsg(pe, m){
   if (!pe.card && m.k !== 'hello' && Date.now() - (pe.whoAt || 0) > 2000){ pe.whoAt = Date.now(); pe.send({k:'who'}); }
   if (m.k === 'ping'){ if (m.r) pe.rtt = m.r; pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
   if (m.k === 'sync'){ if (pe.card && !pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('h-sync', pe.card.id); pushRoster(); hostFull(pe); } return; }
+  if (m.k === 'tcd' || m.k === 'tcq'){ tcMsg(m, pe); return; }
   if (m.k === 'tvst'){ const a = pe.tvst; pe.tvst = m; tvTakesSync(); if (!a || a.snd !== m.snd || a.eng !== m.eng || a.t !== m.t || a.s !== m.s || a.g !== m.g) tvCtlRefresh(); else tvCtlTick(); return; }
   if (m.k === 'tvsync'){ if (pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('tv-sync', 'pedido'); tvFull(pe); } return; }
   if (m.k === 'hello'){
@@ -8695,7 +8807,7 @@ function setScore(id, delta){
 /* ================= Telão: uma TV (ou notebook, tablet) acompanha a sala como plateia ================= */
 // a TV entra na sala como um convidado que não joga: recebe tudo, não manda nada além do "oi" e do ping.
 // Pareamento: a TV mostra 4 letras; no celular de quem criou a sala, Sala › Telão › digita as letras.
-const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Junta 5', '#b993ff', '#ffc53d'], rabisco:['Rabisco Sem Fio', '#6a6cff', '#9fd0ff'], senha:['Super Senha', '#ffad2a', '#b993ff'], impostor:['Impostor', '#ff4fa8', '#ffc46b'], cara:['É a Sua Cara', '#1fc77e', '#e3f05a'], free:['Lousa', '#ffad2a', '#ff5470']};
+const TVG = {stop:['Adedonha', '#ff5470', '#ffad2a'], fluxo:['Segue o Fluxo', '#3fb6ff', '#3fd3c6'], con:['Junta 5', '#b993ff', '#ffc53d'], rabisco:['Rabisco Sem Fio', '#6a6cff', '#9fd0ff'], senha:['Super Senha', '#ffad2a', '#b993ff'], impostor:['Impostor', '#ff4fa8', '#ffc46b'], cara:['É a Sua Cara', '#1fc77e', '#e3f05a'], traco:['Traço a Traço', '#ff7a45', '#ffc53d'], free:['Lousa', '#ffad2a', '#ff5470']};
 const tvLink = () => `${location.origin}${location.pathname}#telao${TVR.id ? `-${TVR.id}.${TVR.key}.${NET.code}` : ''}`;
 const tvPeers = () => [...NET.peers.values()].filter(pe => pe.tv && pe.open);
 /* ajustes do telão, feitos no celular do anfitrião e aplicados na TV na hora */
@@ -8708,6 +8820,7 @@ function tvFull(pe){
   pe.send(TM.run ? {k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur} : TM.paused ? {k:'tpause', ms: TM.left, dur: TM.dur} : {k:'timerStop'});
   if (G) pe.send({k:'gs', g:G});
   if (G && G.mode === 'rabisco' && pe.card) rsSendAll(pe.card.id);
+  if (tcTn() && TCM.look) pe.send(tcFull());
 }
 /* assinatura da fase: o anfitrião a manda de tempos em tempos; se a TV está em outra, perdeu alguma mensagem e pede tudo de novo */
 const tvSig = () => G ? [G.gid, G.mode, G.phase, G.round, G.step, G.ci, G.si, G.ri, G.rp, G.pi, G.spin].join('|') + (G.cj ? '|' + G.cj.at : '') : '-';
@@ -9805,6 +9918,7 @@ function tvScene(){
   if (G && G.mode === 'fluxo') return tvFluxoScene();
   if (G && G.mode === 'con') return tvConScene();
   if (G && G.mode === 'rabisco') return tvRabiscoScene();
+  if (tcOn()) return tvTracoScene();
   if (G && G.mode === 'senha') return tvSenhaScene();
   if (G && G.mode === 'impostor') return tvImpostorScene();
   if (caOn()) return tvCaraScene();
@@ -10819,6 +10933,7 @@ function guestMsg0(m){
   if (m.k === 'lob'){ if (m.who !== myId()) lobAdd(m.id, m.c, m.w, m.p || [], m.n, m.who); return; }
   if (m.k === 'react'){ if (m.id !== myId()) floatReact(NET.roster.find(r => r.id === m.id), m.e); return; }
   if (m.k === 'imb'){ IMB = m; if (bagIm() && G.phase === 'bag'){ MV.lastHtml = ''; renderMode(); } return; }
+  if (/^tc[dwnq]$/.test(m.k)){ tcMsg(m); return; }
   if (m.k === 'imr'){ IMR = m; if (imStaged()) renderMode(); return; }
   if (m.k === 'rsd'){ RSD[m.key] = m.d; if (G && G.mode === 'rabisco') renderMode(); return; }
   if (m.k === 'rsback'){ if (G && G.mode === 'rabisco' && Object.keys(RSD).length) act({t:'rsPut', all: RSD}); return; }
@@ -15674,7 +15789,7 @@ function numBox(o){
     if (inp.value === '' || !isFinite(n)){ inp.focus(); return; }
     close(); o.onOk(Math.max(o.min, Math.min(o.max, n))); });
 }
-const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Junta 5', rabisco:'Rabisco Sem Fio', senha:'Super Senha', impostor:'Impostor', cara:'É a Sua Cara'};
+const MODE_NM = {stop:'Adedonha', fluxo:'Segue o Fluxo', con:'Junta 5', rabisco:'Rabisco Sem Fio', senha:'Super Senha', impostor:'Impostor', cara:'É a Sua Cara', traco:'Traço a Traço'};
 function gameClick(t){
   const d = t.dataset;
   if (d.gv){ gvClick(t); return true; }
@@ -15728,6 +15843,372 @@ function gameClick(t){
   return true;
 }
 
+
+/* =====================================================================
+   Traço a Traço (modo 'traco', classes tc-): um desenha na lousa, a mesa vê cada traço na hora e corre para adivinhar.
+   Fases: setup → pick (quem desenha escolhe a palavra) → draw → show (a palavra, o desenho refeito e os pontos) → pick … → end.
+   Segredo: a palavra mora em TCD (só no anfitrião); quem desenha recebe a dele por {k:'tcw'} → TCW. Em G só vai a forma da palavra
+   (G.tn.mk: um caractere por letra, com as já reveladas) até a vez acabar.
+   Traços: ficam fora de G, em TCM. Quem desenha manda só a diferença a cada 80 ms ({k:'tcd'}, tcDiff), numerada; quem percebe um
+   número faltando pede tudo ({k:'tcq'}). Quem assiste desenha com TcView, que solta os pontos no ritmo em que chegam.
+   ===================================================================== */
+/* ícone com classe própria: cada tela dá o tamanho do avatar e o desenho acompanha */
+const tcAv = id => avChip(id).replace('<svg ', '<svg data-tcs ').replace(/<svg data-tcs (class="([^"]*)" )?/, (m, a, c) => `<svg class="${c ? c + ' ' : ''}tc-av" `);
+const TC_DEF = {rounds:2, time:80, tw:'free', hint:3, vir:true, near:true};
+const TC_ST = {rounds:[1, 1, 6, ''], time:[5, 30, 240, 's'], hint:[1, 0, 6, '']};
+/* níveis: nome, quanto multiplica o ponto de quem desenha, cor */
+const TC_LV = [['Fácil', 1, '#3ddc84'], ['Média', 1.5, '#ffc53d'], ['Difícil', 2, '#ff7a45'], ['Virada', 3, '#ff4f7b']];
+const TC_TW = {free:['Livre', 'Desenhe como quiser, com todas as ferramentas da lousa.'], five:['Cinco traços', 'O desenho inteiro sai em até cinco traços. Desfazer devolve o traço.'],
+  one:['Um traço só', 'Sem tirar o dedo da tela. Desfazer deixa tentar de novo.'], blind:['Às cegas', 'Cada traço some da tela de quem desenha. A mesa vê tudo.'], mix:['Surpresa', 'Cada vez sorteia um desafio diferente.']};
+const TC_CATS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 23], TC_GP = [10, 8, 7, 6, 5, 4];   // pontos por ordem de acerto; do sétimo em diante, 3
+const TC_ICON = '<path d="M3 17c2.4-7 5-9 7-6.4s.6 6.6 3 6.6 2.6-5 5-6.2"/><path d="M17.2 4.6l2.6 2.6-5 5-3.2.6.6-3.2z"/>', TC_ME = {on:0};
+let TCD = {q:'', w:'', opts:[], used:[]}, TCW = null, TCM = {q:'', s:0, look:null, ref:null, L:[]}, TCS = {q:'', s:0, L:[]};
+const tcOn = () => !!(G && G.mode === 'traco'), tcTn = () => tcOn() ? G.tn : null, tcMine = () => !!(tcTn() && G.tn.d === myId());
+const tcDrawing = () => tcOn() && G.phase === 'draw' && tcMine() && !TV.on;
+const tcBlind = () => tcDrawing() && G.tn.tw === 'blind';
+const tcLv = t => TC_LV[t.lv] || TC_LV[0], tcX = m => String(m).replace('.', ',') + '×';
+const tcMyW = () => TCW && tcTn() && TCW.q === G.tn.q ? TCW : null;
+/* desafio do traço: a lousa não aceita mais um traço além do combinado */
+function tcHold(){
+  if (!tcDrawing()) return false; const n = P().strokes.length, mx = {one:1, five:5}[G.tn.tw]; if (!mx || n < mx) return false;
+  if (performance.now() - (TC_ME.at || 0) > 1600){ TC_ME.at = performance.now(); toast(mx === 1 ? 'Um traço só. Desfaça para tentar de novo' : 'Os cinco traços já foram. Desfaça um para refazer'); } return true;
+}
+/* ---------- anfitrião: palavras, vez e pontos ---------- */
+function tcWords(){
+  const used = new Set(TCD.used), out = [], take = L => { L = L.filter(x => !used.has(normT(x.w)) && !out.some(o => o.w === x.w)); return L.length ? pick(L) : null; };
+  const B = (SSB || []).filter(x => x.s === 'app' && x.t !== 'e' && x.w.length < 17 && TC_CATS.includes(x.c)), ban = NET.role === 'host' ? new Set((S.g.ssBan || []).map(x => normT(x.w))) : new Set();
+  // fácil: coisa que se desenha em poucos traços; média: metade vem da lista do Rabisco, feita para desenhar; difícil: o resto do banco
+  const F = [y => y.d === 1 && y.t === 's' && [0, 1, 2, 3, 8, 9, 11, 13].includes(y.c), y => y.d === 2, y => y.d === 3], R = RS_WORDS.filter(w => w.length < 17).map(w => ({w, c:-1}));
+  for (const d of [1, 2, 3]){ const x = (d === 2 && Math.random() < .5 && take(R)) || take(B.filter(y => F[d - 1](y) && !ban.has(normT(y.w)))) || {w: pick(RS_WORDS), c: 3}; out.push({w: x.w[0].toUpperCase() + x.w.slice(1), c: (SS_CATS[x.c] || [])[1] || '', lv: d - 1}); }
+  const v = take((SSB || []).filter(x => x.t === 'e' && x.d < 3 && x.w.length < 26)); if (v) out.push({w: v.w[0].toUpperCase() + v.w.slice(1), c:'Expressões e ditados', lv:3});
+  return out;
+}
+/* a carta Virada é de quem está na metade de baixo do placar, e só depois que o placar existe */
+const tcCanVir = id => { const v = i => G.totals[i] || 0, A = G.order.filter(gOnline), max = Math.max(0, ...A.map(v)); return !!G.cfg.vir && max > 0 && v(id) < max && A.filter(i => v(i) > v(id)).length >= Math.ceil(A.length / 2); };
+function tcTell(){
+  const t = G.tn, m = {k:'tcw', q: t.q, w: TCD.w, o: G.phase === 'pick' ? TCD.opts : null};
+  if (t.d === myId()) TCW = m; else for (const pe of NET.peers.values()) if (pe.open && !pe.tv && pe.card && pe.card.id === t.d) pe.send(m);
+}
+const tcTo = (id, m) => { if (id === myId()) tcMsg(m); else for (const pe of NET.peers.values()) if (pe.open && !pe.tv && pe.card && pe.card.id === id) pe.send(m); };
+function tcTurn(){
+  // próxima pessoa da ordem que está na sala; fim da ordem = rodada nova (quem chegou no meio entra nela)
+  for (let i = 0; i < 60; i++){
+    G.ti++; if (G.ti >= G.order.length || !G.round){ if (G.round >= G.cfg.rounds && G.round){ tcEnd(); return; } G.round++; G.ti = 0; const now = gPlayers().map(r => r.id); G.order = G.order.filter(id => now.includes(id)).concat(rsShuf(now.filter(id => !G.order.includes(id)))); }
+    const d = G.order[G.ti]; if (d && gOnline(d)) break;
+  }
+  const d = G.order[G.ti], q = G.gid + '.' + (G.step = (G.step || 0) + 1), tw = G.cfg.tw === 'mix' ? pick(['free', 'free', 'five', 'one', 'blind']) : G.cfg.tw;
+  gPlayers().forEach(r => { G.totals[r.id] = G.totals[r.id] || 0; });
+  TCD = {q, w:'', used: TCD.used, opts: tcWords()}; if (!tcCanVir(d)) TCD.opts = TCD.opts.filter(o => o.lv < 3);
+  if (SIM.bots.some(b => b.card.id === d)){ const k = pick(Object.keys(TC_SK).filter(x => x !== TCD.lb)); TCD.lb = k; TCD.opts[0] = {w: k, c:'Objetos', lv:0}; }
+  G.phase = 'pick'; G.tn = {d, q, tw, lv:0, mk:'', hits:[], feed:[], fn:0, hint:0, n: TCD.opts.length};
+  TCM = {q, s:0, look:null, ref:null, L:[]}; startTimer(15000); tcTell();
+}
+const tcMask = (w, up) => [...w].map((c, i) => /[\s-]/.test(c) ? c : up && up.includes(i) ? c : '_').join('');
+function tcPick(i){
+  const o = TCD.opts[i] || TCD.opts[0], t = G.tn; TCD.w = o.w; TCD.up = []; TCD.used.push(normT(o.w)); if (TCD.used.length > 600) TCD.used.shift();
+  t.lv = o.lv; t.mk = tcMask(o.w); t.t0 = Date.now(); G.phase = 'draw'; startTimer(G.cfg.time * 1000); tcTell();
+}
+const tcSame = (x, w) => normT(x) === normT(w) || sameT(x, w) || normT(x).replace(/ /g, '') === normT(w).replace(/ /g, '');
+const tcNear = (x, w) => { const a = normT(x), b = normT(w); if (!a || a.length < 3) return false; if (nearT(x, w) || lev(a, b) === 1) return true; const p = b.split(' ').filter(y => y.length > 3); return p.length > 1 && p.some(y => a === y || a.split(' ').includes(y)); };
+function tcGuess(from, x, at){
+  const t = G.tn; if (from === t.d || t.hits.some(h => h.id === from)) return; x = String(x || '').replace(/\s+/g, ' ').trim().slice(0, 40); if (!x) return;
+  if (tcSame(x, TCD.w)){
+    // vale a hora do toque (relógio do anfitrião), e não a da chegada; nunca no futuro nem antes da vez
+    t.hits.push({id: from, at: Math.max(t.t0, Math.min(Date.now(), +at || Date.now()))}); t.hits.sort((a, b) => a.at - b.at); t.feed.push({n: ++t.fn, id: from, ok:1});
+    tcTo(from, {k:'tcw', q: t.q, w: TCD.w});
+    const left = G.order.concat(gPlayers().map(r => r.id)).filter((id, i, L) => L.indexOf(id) === i && gOnline(id) && id !== t.d && !t.hits.some(h => h.id === id)); if (!left.length) hostLater(() => tcClose(t.q), 1500);
+  } else { t.feed.push({n: ++t.fn, id: from, x}); if (G.cfg.near && tcNear(x, TCD.w)) tcTo(from, {k:'tcn', q: t.q, x}); }
+  t.feed = t.feed.slice(-14);
+}
+/* fecha a vez: pontos de quem acertou (pela ordem) e de quem desenhou (parte da mesa que acertou × nível, menos as letras dadas) */
+function tcClose(q){
+  if (NET.role !== 'host' || !tcOn() || G.phase !== 'draw' || G.tn.q !== q) return;
+  const t = G.tn, g = {}, N = Math.max(1, gPlayers().filter(r => r.id !== t.d).length); t.was = Object.assign({}, G.totals);
+  t.hits.forEach((h, i) => { g[h.id] = TC_GP[i] || 3; });
+  if (t.hits.length) g[t.d] = Math.max(1, Math.round(10 * Math.min(1, t.hits.length / N) * tcLv(t)[1]) - 2 * t.hint);
+  t.g = g; t.w = TCD.w; for (const id in g) G.totals[id] = (G.totals[id] || 0) + g[id];
+  const e = plogRound(G.round, `Rodada ${G.round}`); plogAdd(e, t.d, {q:'Desenhou', a: t.w, k: t.hits.length ? 'ok' : 'x', p: g[t.d] || 0, n: tcLv(t)[0]}); t.hits.forEach((h, i) => plogAdd(e, h.id, {q:'Adivinhou', a: t.w, k:'ok', p: g[h.id], n: `${i + 1}º a acertar`}));
+  G.phase = 'show'; if (TM.run || TM.paused) stopTimer(); gPush();
+}
+function tcEnd(){ G.phase = 'end'; G.v0 = Date.now(); if (TM.run || TM.paused) stopTimer(); }
+function tcTimeUp(){ if (NET.role !== 'host' || !tcOn()) return; if (G.phase === 'pick'){ tcPick(Math.min(1, TCD.opts.length - 1)); gPush(); } else if (G.phase === 'draw') tcClose(G.tn.q); }
+/* quem desenha saiu da sala: a vez não fica presa */
+function tcWatch(){ if (NET.role !== 'host' || !tcOn() || !tcTn() || hostHeld() || gOnline(G.tn.d)) return; if (G.phase === 'pick'){ tcTurn(); gPush(); } else if (G.phase === 'draw') tcClose(G.tn.q); }
+setInterval(tcWatch, 3000);
+function tcAct(from, a, host){
+  const c = G.cfg, t = G.tn;
+  if (a.t === 'cfg' && host && G.phase === 'setup'){ const r = TC_ST[a.k]; if (!(a.k in TC_DEF)) return; if (r) c[a.k] = Math.max(r[1], Math.min(r[2], +a.v | 0)); else if (a.k === 'tw'){ if (!TC_TW[a.v]) return; c.tw = a.v; } else c[a.k] = !!a.v; }
+  else if (a.t === 'start' && host && G.phase === 'setup'){
+    if (gPlayers().length < 2){ toast('Chame mais alguém: precisa de pelo menos 2 jogadores'); return; }
+    saveModeRules(); G.round = 0; G.step = 0; G.ti = 0; G.totals = {}; G.plog = []; G.order = rsShuf(gPlayers().map(r => r.id));
+    if (!SSB){ const g = G.gid; ssBank().then(() => { if (tcOn() && G.gid === g && G.phase === 'setup'){ tcTurn(); gPush(); } }); return; } tcTurn();
+  }
+  else if (a.t === 'tcAsk' && t && from === t.d){ tcTell(); return; }
+  else if (a.t === 'tcPick' && G.phase === 'pick' && from === t.d && TCD.opts[+a.i]) tcPick(+a.i);
+  else if (a.t === 'tcG' && G.phase === 'draw') tcGuess(from, a.x, a.at);
+  else if (a.t === 'tcHint' && G.phase === 'draw' && from === t.d && t.hint < tcHintMax(t)){
+    const L = [...TCD.w].map((x, i) => i).filter(i => !/[\s-]/.test(TCD.w[i]) && !TCD.up.includes(i)); TCD.up.push(pick(L)); t.hint++; t.mk = tcMask(TCD.w, TCD.up); }
+  else if (a.t === 'tcNext' && (host || from === t.d) && G.phase === 'show') tcTurn();
+  else if (a.t === 'tcSkip' && host && (G.phase === 'pick' || G.phase === 'draw')){ if (G.phase === 'pick') tcTurn(); else { tcClose(t.q); return; } }
+  else if (a.t === 'again' && host && G.phase === 'end'){ G.phase = 'setup'; G.round = 0; G.step = 0; G.totals = {}; G.tn = null; G.plog = []; gNew(); }
+  else return;
+  gPush();
+}
+/* no máximo metade das letras vira dica */
+const tcHintMax = t => Math.min(G.cfg.hint, Math.floor([...t.mk].filter(c => !/[\s-]/.test(c)).length / 2));
+/* ---------- traços ao vivo ---------- */
+const TC_SHAPE = new Set(['line', 'rect', 'ellipse']);
+/* compara a lousa com o que já foi mandado: [c, i] corta dali em diante · [n, traço] traço novo · [a, i, pontos] pontos a mais · [r, i, traço] forma esticada */
+function tcDiff(){
+  const L = P().strokes, o = []; let k = 0; while (k < TCS.L.length && k < L.length && TCS.L[k].st === L[k]) k++;
+  if (k < TCS.L.length){ o.push(['c', k]); TCS.L.length = k; }
+  const cp = st => { const x = {}; for (const f of ['t', 'c', 's', 'd', 'fs', 'x', 'y', 'w', 'h', 'r', 'bg']) if (st[f] !== undefined) x[f] = st[f]; x.p = st.p.map(q => q.slice()); return x; };
+  for (let i = 0; i < L.length; i++){ const st = L[i], e = TCS.L[i];
+    if (!e){ o.push(['n', cp(st)]); TCS.L.push({st, n: st.p.length, z: TC_SHAPE.has(st.t) ? String(st.p[1]) : ''}); }
+    else if (TC_SHAPE.has(st.t)){ const z = String(st.p[1]); if (z !== e.z){ e.z = z; o.push(['r', i, cp(st)]); } }
+    else if (st.p.length > e.n){ o.push(['a', i, st.p.slice(e.n)]); e.n = st.p.length; } }
+  return o;
+}
+const tcLook = () => { const p = P(); return {theme: p.theme, variant: p.variant, texture: p.texture, noMargin: p.noMargin, ink: inkOf(p), bg: Eo(p, 'bg')}; };
+function tcSend(full){
+  if (!tcDrawing()) return; const q = G.tn.q; if (TCS.q !== q || full) TCS = {q, s: TCS.q === q ? TCS.s : 0, L:[]};
+  const o = tcDiff(), p = P(); if (!o.length && !full) return;
+  const m = {k:'tcd', q, s: ++TCS.s, o}; if (TCS.s === 1 || full || TCS.ref !== p.ref){ m.look = tcLook(); m.ref = p.ref && {w: p.ref.w, h: p.ref.h}; TCS.ref = p.ref; } if (full) m.f = 1;
+  if (NET.role === 'host') tcIn(m); else hostSend(m);
+}
+setInterval(() => { if (tcDrawing()) tcSend(); }, 80);
+const tcClean = st => !!st && typeof st.t === 'string' && Array.isArray(st.p) && st.p.length > 0 && st.p.length < 9000 && (st.t !== 'fill' || Array.isArray(st.r));
+/* chegou um pedaço do desenho: entra no modelo e, no anfitrião, segue para todos. Devolve falso se falta um pedaço antes dele */
+function tcIn(m){
+  if (!tcTn() || m.q !== G.tn.q || !Array.isArray(m.o)) return true;
+  if (TCM.q !== m.q) TCM = {q: m.q, s:0, look:null, ref:null, L:[]};
+  if (!m.f){ if (m.s <= TCM.s) return true; if (m.s !== TCM.s + 1) return false; } else TCM.L = [];
+  TCM.s = m.s; if (m.look){ const x = m.look, hx = v => /^#[0-9a-f]{3,8}$/i.test(v || ''); TCM.look = {theme: THEMES[x.theme] ? x.theme : 'lousa', variant: +x.variant || 0, texture: x.texture, noMargin: !!x.noMargin, ink: hx(x.ink) ? x.ink : '#ffffff', bg: hx(x.bg) ? x.bg : '#1d2b26'}; }
+  if (m.ref && m.ref.w > 0 && m.ref.h > 0) TCM.ref = {w: +m.ref.w, h: +m.ref.h};
+  let cut = m.f ? 0 : Infinity;
+  for (const [k, a, b] of m.o){
+    if (k === 'c'){ TCM.L.length = Math.min(TCM.L.length, a); cut = Math.min(cut, a); }
+    else if (k === 'n'){ if (tcClean(a) && TCM.L.length < RS_MAXS) TCM.L.push(a); }
+    else if (k === 'a'){ const st = TCM.L[a]; if (st && Array.isArray(b)) for (const q of b) st.p.push(q); }
+    else if (k === 'r'){ if (TCM.L[a] && tcClean(b)) TCM.L[a].p = b.p; } }
+  if (NET.role === 'host') netBroadcast(m);
+  TcView.all.forEach(v => v.dirty(cut)); if (!TcView.all.size && TV.on) tvSoon();
+  return true;
+}
+const tcFull = () => ({k:'tcd', q: TCM.q, s: TCM.s, f:1, look: TCM.look, ref: TCM.ref, o: TCM.L.map(st => ['n', st])});
+function tcAskAll(){ const t = Date.now(); if (t - (TC_ME.ask || 0) < 900) return; TC_ME.ask = t; hostSend({k:'tcq'}); }
+/* mensagens do modo; pe = de quem veio (só no anfitrião) */
+function tcMsg(m, pe){
+  if (m.k === 'tcw'){ TCW = m; if (tcOn()) renderMode(); return; }
+  if (m.k === 'tcn'){ TC_ME.near = {q: m.q, x: m.x, at: Date.now()}; if (tcOn()){ tcNearFx(); } return; }
+  if (m.k === 'tcq'){ if (pe){ if (TCM.L.length || TCM.look) pe.send(tcFull()); } else tcSend(true); return; }
+  if (m.k === 'tcd'){ if (pe && (!tcTn() || !pe.card || pe.card.id !== G.tn.d)) return; if (!tcIn(m)){ if (pe) pe.send({k:'tcq'}); else tcAskAll(); } }
+}
+/* quadro que mostra o desenho ao vivo. i = traço que está saindo, n = pontos já mostrados dele; o que ficou para trás está pronto em base.
+   O que chega é solto ao longo de uns 130 ms, então o traço corre em vez de pular de pedaço em pedaço */
+class TcView {
+  constructor(el, o = {}){ this.el = el; this.i = 0; this.n = 0; this.base = document.createElement('canvas'); this.bi = 0; this.on = true; this.q = TCM.q; this.k = o.k || 1; this.build(); if (!o.from0) this.jump(); TcView.all.add(this); this.kick(); }
+  build(){
+    const r = TCM.ref || {w:3, h:4}, lk = TCM.look; this.lk = lk; this.ar = r.w / r.h; this.el.style.setProperty('--ar', this.ar.toFixed(4));
+    renderMini(this.el, Object.assign({theme:'lousa', variant:0, text:'', strokes:[]}, lk || tcLook(), {glow: undefined})); this.c = this.el.querySelector('canvas'); this.size();
+  }
+  size(){ const d = Math.min(TV.on ? 1.5 : 2.5, devicePixelRatio || 1), w = Math.round(this.el.clientWidth * d), h = Math.round(this.el.clientHeight * d); if (this.w === w && this.h === h && this.c.width === w) return; this.w = w; this.h = h; for (const c of [this.c, this.base]){ c.width = Math.max(1, w); c.height = Math.max(1, h); } this.bi = 0; this.re = 1; }
+  jump(){ this.i = TCM.L.length; this.n = 0; if (this.i){ this.i--; this.n = TCM.L[this.i].p.length; } this.re = 1; }
+  replay(ms){ this.i = 0; this.n = 0; this.bi = 0; this.re = 1; const N = TCM.L.reduce((a, s) => a + this.len(s), 0); this.v = N / ms; this.kick(); }
+  len(st){ return st.t === 'fill' || TC_SHAPE.has(st.t) ? 1 : st.p.length; }
+  dirty(cut){ if (cut <= this.i){ this.i = Math.max(0, Math.min(cut, TCM.L.length - 1)); this.n = cut <= this.i ? 0 : 1e9; } if (cut < this.bi || cut === 0) this.bi = 0; this.re = 1; if (TCM.look !== this.lk || (TCM.ref && Math.abs(TCM.ref.w / TCM.ref.h - this.ar) > .001)){ this.build(); this.bi = 0; } this.kick(); }
+  kick(){ if (!this.raf && this.on) this.raf = requestAnimationFrame(t => this.step(t)); }
+  set(c){ const r = TCM.ref || {w:3, h:4}, s = Math.min(this.w / r.w, this.h / r.h); c.setTransform(s, 0, 0, s, (this.w - r.w * s) / 2, (this.h - r.h * s) / 2); return s; }
+  step(t){
+    this.raf = 0; if (!this.el.isConnected){ this.off(); return; }
+    this.size(); const L = TCM.L, dt = Math.min(60, t - (this.t || t - 16)); this.t = t;
+    let left = 0; for (let j = this.i; j < L.length; j++) left += this.len(L[j]) - (j === this.i ? Math.min(this.n, this.len(L[j])) : 0);
+    let go = this.v ? Math.max(1, this.v * dt) : Math.max(1, Math.ceil(left * dt / 130)); if (left) this.re = 1; else this.v = 0;
+    while (go > 0 && this.i < L.length){ const N = this.len(L[this.i]), k = Math.min(go, N - this.n); if (k > 0){ this.n += k; go -= k; } if (this.n >= N){ this.n = N; if (this.i < L.length - 1){ this.i++; this.n = 0; } else break; } }
+    if (this.re){ this.re = 0; this.paint(); }
+    if (this.i < L.length - 1 || (L.length && this.n < this.len(L[L.length - 1]))) this.kick();
+  }
+  paint(){
+    const L = TCM.L, b = this.base.getContext('2d'), c = this.c.getContext('2d'); INK_OVR = (TCM.look || tcLook()).ink;
+    try{
+      // os prontos ficam guardados na base; o balde entra por baixo de tudo, então ele refaz a base
+      const upto = Math.min(this.i, L.length); if (this.bi > upto || L.slice(this.bi, upto).some(s => s.t === 'fill')) this.bi = 0;
+      if (this.bi < upto || !this.bi){ if (!this.bi){ b.setTransform(1,0,0,1,0,0); b.clearRect(0, 0, this.w, this.h); } this.set(b); paintStrokes(b, L.slice(this.bi, upto), {minW: .8}); this.bi = upto; }
+      c.setTransform(1,0,0,1,0,0); c.clearRect(0, 0, this.w, this.h); const st = L[this.i], n = Math.floor(this.n);
+      if (st && st.t === 'fill' && n){ this.set(c); drawFill(c, st); c.setTransform(1,0,0,1,0,0); }
+      c.drawImage(this.base, 0, 0);
+      if (st && st.t !== 'fill' && n > 0){ this.set(c); paintStrokes(c, [TC_SHAPE.has(st.t) ? st : Object.assign({}, st, {p: st.p.slice(0, n)})], {minW: .8}); }
+    } finally { INK_OVR = null; }
+  }
+  off(){ this.on = false; cancelAnimationFrame(this.raf); TcView.all.delete(this); }
+}
+TcView.all = new Set();
+/* põe um quadro ao vivo em cada [data-tcv] da tela; replay = o desenho se refaz do começo */
+function tcHydrate(root){
+  root.querySelectorAll('[data-tcv]').forEach(el => {
+    if (el._v && el._v.on && el._v.q === TCM.q){ el._v.size(); el._v.kick(); return; } if (el._v) el._v.off(); if (!el.clientWidth) return;
+    const rp = el.dataset.tcv === 'replay' && !calm(); el._v = new TcView(el, {from0: rp}); if (rp){ const v = el._v; v.replay(Math.min(3200, 900 + TCM.L.length * 160)); } });
+  if (NET.role === 'guest' && tcTn() && (G.phase === 'draw' || G.phase === 'show') && !tcMine() && TCM.q !== G.tn.q) setTimeout(() => { if (tcTn() && TCM.q !== G.tn.q) tcAskAll(); }, 1200);
+}
+/* ---------- quem desenha: a lousa é a folha ---------- */
+const TCB = {bk:'', stash:null};
+/* na vez de desenhar, a palavra fica acima e as ferramentas abaixo da folha, nunca por cima: tudo que se vê é papel, e quem assiste não recebe
+   uma sobra vazia onde as ferramentas estavam */
+function tcDock(on){ if (on === (dpanel.parentNode !== board)) return; if (on) $('.stage').after(dpanel); else board.insertBefore(dpanel, dfab); dpanel.classList.toggle('tc-dk', on); requestAnimationFrame(() => { render(); placePanel(); }); }
+function tcBoardSync(){
+  const on = tcDrawing(); document.body.classList.toggle('tcdraw', on); tcDock(on);
+  if (on){
+    const k = G.tn.q, p = P(); if (NET.role === 'guest' && !tcMyW()) act({t:'tcAsk'});
+    if (!TCB.bk) try{ const sv = JSON.parse(localStorage.getItem('lousa.tcbk') || 'null'); if (sv && sv.k === k){ TCB.bk = k; TCB.stash = sv.stash; TCS = {q:'', s:0, L:[]}; tcSend(true); } }catch(_){}
+    if (TCB.bk !== k){
+      TCB.bk = k; if (!TCB.stash) TCB.stash = {text: p.text, strokes: p.strokes, ref: p.ref}; try{ localStorage.setItem('lousa.tcbk', JSON.stringify({k, stash: TCB.stash})); }catch(_){}
+      p.text = ''; p.strokes = []; p.ref = null; hist[p.id] = {u:[], r:[]}; txt.textContent = ''; vzOff(1); if (mode !== 'draw') setMode('draw'); else render(); updateTools();
+    } else if (mode !== 'draw') setMode('draw');
+    tcBan();
+  } else {
+    const b = document.getElementById('tcBan'); if (b && !b._out) winBye(b, () => { b.remove(); render(); }, [{opacity:1}, {opacity:0}], {duration:160}); const h = document.getElementById('tcHint'); if (h) h.remove();
+    if (TCB.stash && (!tcOn() || G.phase !== 'draw')){ const p = P(), st = TCB.stash; TCB.stash = null; TCB.bk = ''; try{ localStorage.removeItem('lousa.tcbk'); }catch(_){} vzOff(1); p.text = st.text; p.strokes = st.strokes; p.ref = st.ref; hist[p.id] = {u:[], r:[]}; txt.textContent = p.text || ''; render(); updateTools(); save(); }
+  }
+}
+const tcMaskHTML = (t, w) => { const src = w || t.mk; let i = 0; return `<div class="tc-mk ${w ? 'full' : ''}" data-k="mk" style="--n:${Math.max(...src.split(' ').map(x => [...x].length))};--t:${[...src].length}">${src.split(' ').map(p => `<span class="tc-mw">${[...p].map(c => { const k = i++, up = c !== '_'; return c === '-' ? '<i class="tc-mh">-</i>' : `<i class="tc-ml ${up ? 'up' : ''} ${w && t.mk[[...src.slice(0)].length ? k : 0] === '_' ? 'nw' : ''}" style="--i:${k}">${up ? esc(c) : ''}</i>`; }).join('')}</span>`).join('')}</div>`; };
+const tcLvTag = t => `<span class="tc-lv" style="--lc:${tcLv(t)[2]}">${tcLv(t)[0]}</span>`;
+/* o meu palpite que chegou perto ganha o “quase!” e fica à vista uns segundos, mesmo com a mesa escrevendo depois dele */
+function tcFeedHTML(t, n, tv){
+  const m = !tv && TC_ME.near, nr = m && m.q === t.q && [...t.feed].reverse().find(f => f.x === m.x && f.id === myId()); let L = t.feed.slice(-n);
+  if (nr && !L.includes(nr) && Date.now() - m.at < 7000 && n > 1) L = L.slice(1).concat([nr]);
+  return L.map(f => `<p class="tc-fl ${f.ok ? 'ok' : f === nr ? 'nr' : ''}" data-k="f${f.n}" style="--c:${tvAcc(f.id)}">${tv ? tvAv(f.id) : tcAv(f.id)}<b class="tc-fn">${esc(gName(f.id))}</b><span class="tc-fx">${f.ok ? 'acertou!' : esc(f.x)}</span>${f === nr ? '<b class="tc-nb">quase!</b>' : ''}</p>`).join('');
+}
+function tcBan(){
+  const t = G.tn, w = tcMyW(); let el = document.getElementById('tcBan'); if (el && el._out) { el.remove(); el = null; }
+  if (!el){ el = document.createElement('div'); el.id = 'tcBan'; el.className = 'tc-ban'; $('.stage').before(el); if (!calm()) el.animate([{opacity:0, transform:'translateY(-14px)'}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,1.2,.4,1)'}); requestAnimationFrame(render); }
+  const N = gPlayers().length - 1, last = t.feed[t.feed.length - 1];
+  morph(el, `<div class="tc-bt"><div class="tc-bw"><small class="tc-bk">Desenhe${t.tw !== 'free' ? ` · ${TC_TW[t.tw][0].toLowerCase()}` : ''}</small><b class="tc-bwd">${w && w.w ? esc(w.w) : '…'}</b></div><div class="tc-bn"><b class="tc-bnn">${t.hits.length}<small class="tc-bnd"> de ${N}</small></b><small class="tc-bk">${t.hits.length === 1 ? 'acertou' : 'acertaram'}</small></div></div><div class="tc-tick" data-k="tick">${last ? tcFeedHTML({feed:[last]}, 1) : '<p class="tc-fl"><span class="tc-fx tc-dim">Os palpites da mesa aparecem aqui</span></p>'}</div>`);
+  tcPop(el);
+  let h = document.getElementById('tcHint'); const mx = tcHintMax(t); if (!h){ h = document.createElement('button'); h.id = 'tcHint'; h.className = 'nbtn press tc-hint'; $('#dock').appendChild(h); h.addEventListener('click', () => act({t:'tcHint'})); }
+  const H1 = t.hint < mx ? `<span class="tc-ht">Dar uma letra</span><small class="tc-hs">−2 pts · ${mx - t.hint === 1 ? 'resta 1' : 'restam ' + (mx - t.hint)}</small>` : `<span class="tc-ht">${mx ? 'Letras dadas' : 'Sem letras'}</span><small class="tc-hs">${mx ? `−${2 * t.hint} pts` : 'nesta palavra'}</small>`; if (h.innerHTML !== H1) h.innerHTML = H1; h.disabled = t.hint >= mx;
+}
+/* palpite novo entra com um salto, uma vez só */
+function tcPop(root){
+  root.querySelectorAll('.tc-fl[data-k]').forEach(e => { const n = +e.dataset.k.slice(1), k = G.tn.q; if (TC_ME.fq !== k){ TC_ME.fq = k; TC_ME.fs = new WeakMap(); } if (TC_ME.fs.get(e) === n) return; TC_ME.fs.set(e, n);
+    if (calm()) return; e.animate([{opacity:0, transform:'translateY(12px) scale(.94)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.4,.4,1)'}); });
+  const h = G.tn.hits.length; if (TC_ME.hq === G.tn.q && h > TC_ME.hn && ac()) try{ TV.on ? tvSnd('match') : sfx('show'); }catch(_){} TC_ME.hq = G.tn.q; TC_ME.hn = h;
+}
+/* ---------- telas do celular ---------- */
+const tcStepper = (k, v, tx) => `<div class="mstep"><button class="sbtn press" data-tc="cfg" data-k="${k}" data-d="-1">−</button><b><button class="mstn" data-tc="num" data-k="${k}" aria-label="Digitar o valor">${tx != null ? tx : v}</button></b><button class="sbtn press" data-tc="cfg" data-k="${k}" data-d="1">+</button></div>`;
+function tcSetupHTML(){
+  const c = G.cfg, n = gPlayers().length, host = NET.role === 'host', dur = Math.round(n * c.rounds * (c.time * .75 + 18) / 60);
+  if (!host) return `${mHead('Traço a Traço', 'preparação')}<div class="mb mcenter"><div class="mstate"><b>Um desenha, todos correm para adivinhar</b><span>Quem acerta antes ganha mais. Quem desenha pontua quando a mesa acerta.</span></div></div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
+  return `${mHead('Traço a Traço', 'preparação')}<div class="mb">
+    <div class="mrules"><p>Um por vez <b>desenha na lousa</b> e a mesa vê <b>cada traço na hora</b>. Quem adivinha antes ganha mais. Quem desenha pontua quando a mesa acerta, e <b>palavra difícil vale mais</b>.</p></div>${optB()}
+    <div class="mgt">Partida</div><div class="mgroup">
+    <div class="mrow"><span>Rodadas</span>${tcStepper('rounds', c.rounds)}</div>${optN(`Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${n * c.rounds}</b> desenhos, uns ${dur} min.`)}${optD('Em cada rodada, todos desenham uma vez.')}
+    <div class="mrow"><span>Tempo para desenhar</span>${tcStepper('time', c.time, tmTx(c.time))}</div>${optD('A vez acaba antes se todos acertarem.')}</div>
+    <div class="mgt">Desafio do traço</div><div class="mgroup"><div class="tc-tws" data-seg="tctw">${Object.entries(TC_TW).map(([k, x]) => `<button class="tc-two press ${c.tw === k ? 'on' : ''}" data-tc="tw" data-v="${k}" aria-pressed="${c.tw === k}"><b class="tc-twt">${x[0]}</b><small class="tc-twd">${x[1]}</small></button>`).join('')}</div></div>
+    <div class="mgt">Ajudas</div><div class="mgroup">
+    <div class="mrow"><span>Letras que podem ser dadas</span>${tcStepper('hint', c.hint, c.hint || 'nenhuma')}</div>${optD('Quem desenha pode mostrar letras à mesa. Cada uma tira 2 pts dele.')}
+    <div class="mrow"><span>Carta Virada</span>${tg('data-tc="tg" data-k="vir"', c.vir)}</div>${optD('Quem está atrás no placar pode arriscar uma expressão, que vale o triplo.')}
+    <div class="mrow"><span>Aviso de quase</span>${tg('data-tc="tg" data-k="near"', c.near)}</div>${optD('Quem erra por pouco fica sabendo. Só a própria pessoa vê.')}</div></div>
+    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-tc="start">Começar</button></div>`;
+}
+function tcPickHTML(){
+  const t = G.tn, w = tcMyW(), sub = `desenho ${G.ti + 1} de ${G.order.length}`;
+  if (!tcMine()) return `${mHead(`Rodada ${G.round}`, sub + tpBar, tpNum)}<div class="mb mcenter tc-wt"><span class="tc-who">${tcAv(t.d)}</span><b class="tc-wn">${esc(gName(t.d))} vai desenhar</b><span class="tc-ws">Escolhendo a palavra</span><div class="tc-bks">${Array.from({length: t.n}, (_, i) => `<i class="tc-bkc" style="--i:${i};--lc:${TC_LV[i][2]}"></i>`).join('')}</div></div>${NET.role === 'host' ? '<div class="mf"><button class="nbtn press" data-tc="skip">Pular a vez</button></div>' : ''}`;
+  if (!w || !w.o){ if (NET.role === 'guest') act({t:'tcAsk'}); }
+  return `${mHead('Sua vez!', sub + tpBar, tpNum)}<div class="mb tc-pk"><p class="tc-pt">Escolha a palavra. Quanto mais difícil, mais você ganha quando a mesa acerta.</p><div class="tc-cs n${w && w.o ? w.o.length : 3}">${(w && w.o || []).map((o, i) => { const l = TC_LV[o.lv];
+    return `<button class="tc-c press ${o.lv === 3 ? 'vir' : ''}" data-tc="pick" data-i="${i}" style="--i:${i};--lc:${l[2]}"><span class="tc-cl">${l[0]}</span><b class="tc-cw" style="--wd:${Math.max(6, ...o.w.split(' ').map(x => [...x].length * .62)).toFixed(1)}">${esc(o.w)}</b><span class="tc-cc">${esc(o.c)}</span><span class="tc-cx">${tcX(l[1])}</span></button>`; }).join('')}</div>${w && w.o && w.o.some(o => o.lv === 3) ? '<p class="tc-pt">Você está atrás no placar: a <b class="tc-vt">Virada</b> vale o triplo.</p>' : ''}</div>`;
+}
+function tcFootHTML(){
+  const t = G.tn, i = t.hits.findIndex(h => h.id === myId());
+  return i >= 0 ? `<div class="tc-got" data-k="got"><b class="tc-gotn">${i + 1}º a acertar</b><span class="tc-gotp">+${ptTx(TC_GP[i] || 3)}</span></div>` : `<form class="tc-form" id="tcForm" autocomplete="off" data-k="form"><input class="rsfield tc-in" id="tcIn" maxlength="40" placeholder="Seu palpite" enterkeyhint="send" autocapitalize="none"><button type="submit" class="nbtn pri press tc-sd" aria-label="Enviar">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.4, 'tc-sdi')}</button></form>`;
+}
+function tcDrawHTML(){
+  const t = G.tn, w = tcMyW();
+  return `${mHead(`${esc(gName(t.d))} desenha`, `rodada ${G.round} · ${tcLv(t)[0].toLowerCase()}` + tpBar, tpNum)}<div class="mb tc-dr"><div id="tcMk">${tcMaskHTML(t, w && w.w)}</div><div class="tc-st"><div class="tc-v" data-tcv="live" data-keep></div></div><div class="tc-fd" id="tcFd">${tcFeedHTML(t, 3)}</div></div><div class="mf tc-mf" id="tcFt">${tcFootHTML()}</div>`;
+}
+function tcShowHTML(){
+  const t = G.tn, ids = Object.keys(t.g).sort((a, b) => t.g[b] - t.g[a]), end = G.round >= G.cfg.rounds && G.ti >= G.order.length - 1, ctl = NET.role === 'host' || tcMine();
+  return `${mHead(t.hits.length ? (t.hits.length >= gPlayers().length - 1 ? 'Todos acertaram!' : `${t.hits.length} ${t.hits.length === 1 ? 'acertou' : 'acertaram'}`) : 'Ninguém acertou', `${esc(gName(t.d))} desenhou · rodada ${G.round} de ${G.cfg.rounds}`)}<div class="mb tc-sh"><div class="tc-shw">${tcMaskHTML(t, t.w)}${tcLvTag(t)}</div><div class="tc-st"><div class="tc-v" data-tcv="replay" data-keep></div></div><div class="tc-gs">${ids.map((id, i) => `<div class="tc-g ${id === t.d ? 'tc-gd' : ''}" style="--i:${i}">${tcAv(id)}<span class="tc-gn">${esc(gName(id))}</span><b class="tc-gp">+${t.g[id]}</b></div>`).join('') || '<p class="tc-pt">Sem pontos nesta vez.</p>'}</div></div>
+    <div class="mf">${ctl ? `<button class="nbtn pri press" data-tc="next">${end ? 'Ver resultado' : 'Próximo desenho'}</button>` : '<span class="mwait">Aguardando o próximo desenho</span>'}</div>`;
+}
+const tcRows = () => gAll().filter(id => id in G.totals).map(id => ({id, s: G.totals[id]})).sort((a, b) => b.s - a.s);
+function tcHTML(){
+  if (G.phase === 'setup') return tcSetupHTML(); if (G.phase === 'pick') return tcPickHTML(); if (G.phase === 'draw') return tcDrawHTML(); if (G.phase === 'show') return tcShowHTML();
+  return `${mHead('Fim da partida', 'Traço a Traço')}<div class="mb">${cerHTML(tcRows().map(x => ({id: x.id, s: x.s, v: ptTx(x.s)})))}</div><div class="mf">${NET.role === 'host' ? '<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-tc="again">Nova partida</button>' : '<span class="mwait">Boa partida!</span>'}</div>`;
+}
+/* a tela de quem adivinha não é refeita durante a vez: o teclado fecharia. Só mudam a palavra, os palpites e o rodapé */
+const tcLive = () => tcOn() && G.phase === 'draw' && !!modeEl.querySelector('#tcFd');
+function tcUpd(){
+  const t = G.tn, w = tcMyW(), put = (id, h) => { const e = document.getElementById(id); if (e && e._h !== h){ const f = e._h === undefined; e._h = h; morph(e, h); return !f; } return false; };
+  const got = t.hits.some(h => h.id === myId()), was = TC_ME.got === t.q; put('tcMk', tcMaskHTML(t, w && w.w)); put('tcFd', tcFeedHTML(t, 3));
+  if (got && !was){ TC_ME.got = t.q; const i = document.getElementById('tcIn'); if (i) i.blur(); put('tcFt', tcFootHTML()); tcWin(); } else if (got) put('tcFt', tcFootHTML());
+  tcPop(modeEl);
+}
+/* acertou: a palavra se abre letra a letra (tc-ml.nw) e a folha solta confete nas cores do desenho */
+function tcWin(){ if (navigator.vibrate) try{ navigator.vibrate([30, 40, 60]); }catch(_){} const v = modeEl.querySelector('.tc-v'); if (!v || calm()) return; v.animate([{transform:'scale(1)'}, {transform:'scale(1.025)', easing:'ease-out'}, {transform:'scale(1)'}], {duration:420}); tcConf(v); }
+function tcConf(host){
+  const c = document.createElement('div'); c.className = 'tc-cf'; const L = TCM.L.map(s => s.c).filter(x => /^#/.test(x || '')), P1 = L.length ? L.concat(['#ffc53d']) : ['#ffc53d', '#3ddc84', '#5aa9ff', '#ff7a9c'];
+  for (let i = 0; i < 26; i++){ const e = document.createElement('i'); e.className = 'tc-cfi'; const a = Math.random() * 6.283, d = 70 + Math.random() * 130; e.style.background = pick(P1); c.appendChild(e); e.animate([{transform:'translate(0,0) rotate(0)', opacity:1, easing:'cubic-bezier(.1,.8,.4,1)'}, {transform:`translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 30}px) rotate(${a * 90}deg)`, opacity:1, offset:.45, easing:'ease-in'}, {transform:`translate(${Math.cos(a) * d * 1.15}px,${Math.sin(a) * d + 130}px) rotate(${a * 220}deg)`, opacity:0}], {duration: 1000 + Math.random() * 500, fill:'forwards'}); }
+  host.appendChild(c); setTimeout(() => c.remove(), 1600);
+}
+function tcNearFx(){
+  const f = document.getElementById('tcForm'); if (!f) return; tcUpd(); const e = modeEl.querySelector('.tc-nb');
+  if (!calm()){ if (e) e.animate([{opacity:0, transform:'scale(.3) rotate(-14deg)'}, {opacity:1, transform:'scale(1.25) rotate(3deg)', offset:.6}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,1.2,.4,1)'}); f.animate([{transform:'none'}, {transform:'translateX(-5px)'}, {transform:'translateX(5px)'}, {transform:'translateX(-3px)'}, {transform:'none'}], {duration:300}); }
+  if (navigator.vibrate) try{ navigator.vibrate(25); }catch(_){} clearTimeout(TC_ME.nT); TC_ME.nT = setTimeout(() => { if (tcLive()) tcUpd(); }, 7100);
+}
+function tcAfter(){
+  tcHydrate(modeEl); if (G.phase === 'draw') tcUpd();
+  // a folha da vez cresce de onde estava: da lousa de quem desenhou ou do quadro de quem adivinhava
+  const v = modeEl.querySelector('.tc-v'), k = G.phase + (G.tn ? G.tn.q : ''); if (v && G.phase === 'show' && TC_ME.vk !== k && TC_ME.r && !calm()){ const r = v.getBoundingClientRect(), o = TC_ME.r; if (r.width) v.animate([{transformOrigin:'0 0', transform:`translate(${o.left - r.left}px,${o.top - r.top}px) scale(${o.width / r.width},${o.height / r.height})`}, {transformOrigin:'0 0', transform:'none'}], {duration:480, easing:'cubic-bezier(.3,1.1,.4,1)'}); }
+  TC_ME.vk = k; if (v && v.offsetWidth && G.phase === 'draw') TC_ME.r = v.getBoundingClientRect(); else if (tcDrawing()) TC_ME.r = null;
+}
+modeEl.addEventListener('submit', e => { if (!tcOn() || e.target.id !== 'tcForm') return; e.preventDefault(); const i = document.getElementById('tcIn'), x = i.value.trim(); if (!x) return; i.value = ''; i.focus({preventScroll:true}); act({t:'tcG', x, at: Math.round(hostNow())}); });
+function tcClick(e){
+  const b = e.target.closest('[data-tc]'); if (!b || b.disabled) return false; const d = b.dataset, k = d.k, r = TC_ST[k];
+  if (d.tc === 'cfg') act({t:'cfg', k, v: G.cfg[k] + r[0] * +d.d}); else if (d.tc === 'num') numBox({title: b.closest('.mrow').firstElementChild.textContent, v: G.cfg[k], min: r[1], max: r[2], unit: r[3], onOk: v => act({t:'cfg', k, v})});
+  else if (d.tc === 'tg') act({t:'cfg', k, v: !G.cfg[k]}); else if (d.tc === 'tw') act({t:'cfg', k:'tw', v: d.v});
+  else if (d.tc === 'pick'){ TC_ME.r = b.getBoundingClientRect(); act({t:'tcPick', i: +d.i}); }
+  else act({t: {start:'start', next:'tcNext', skip:'tcSkip', again:'again'}[d.tc]}); return true;
+}
+/* ---------- Telão ---------- */
+function tvTracoScene(){
+  const t = G.tn, ph = G.phase;
+  if (ph === 'setup') return {k:'tcset', t:'Traço a Traço', s:'o anfitrião escolhe as regras no celular', qr:true, cls:'tc-tvc', h:`<div class="tc-tvi" data-k="i"><b class="tc-tvh">Um desenha, todos correm para adivinhar</b><span class="tc-tvs">Quem acerta antes ganha mais</span></div>`};
+  if (ph === 'end') return tvPodium(tcRows().map(x => ({id: x.id, s: x.s, v: ptTx(x.s)})), 'Traço a Traço', []);
+  if (ph === 'pick') return {k:'tcpk' + t.q, t:`Rodada ${G.round} de ${G.cfg.rounds}`, s:`desenho ${G.ti + 1} de ${G.order.length}`, strip:true, cls:'tc-tvc', snd:'whoosh', h:`<div class="tc-tvi" data-k="i" data-box>${tvClockHTML()}${tvAv(t.d, 'tc-tva')}<b class="tc-tvh">${tvNm(t.d)} vai desenhar</b><span class="tc-tvs">escolhendo a palavra</span><div class="tc-bks">${Array.from({length: t.n}, (_, i) => `<i class="tc-bkc" style="--i:${i};--lc:${TC_LV[i][2]}"></i>`).join('')}</div></div>`};
+  const sh = ph === 'show', S1 = tvStage(false), r = TCM.ref || {w:3, h:4}, ar = r.w / r.h, port = tvPort(), ids = gPlayers().map(x => x.id).filter(id => id !== t.d), ord = id => t.hits.findIndex(h => h.id === id);
+  // a folha manda na cena: em pé fica no meio, com a palavra de um lado e a mesa do outro; deitada ganha a largura
+  const h = port ? S1.h * .5 : S1.h, w = Math.min(h * ar, port ? S1.w : S1.w * .52), em = Math.min(S1.w * (port ? .9 : .235) / 15.5, S1.h / 30), rows = Math.max(1, ids.length), rh = Math.min(2.9, (port ? S1.h * .24 : S1.h * .56) / em / Math.ceil(rows / (port ? 3 : 1)));
+  return {k:'tc' + t.q, t: sh ? (t.hits.length ? (t.hits.length >= ids.length ? 'Todos acertaram!' : `${t.hits.length} de ${ids.length} acertaram`) : 'Ninguém acertou') : `${tvNm(t.d)} desenha`, s:`rodada ${G.round} de ${G.cfg.rounds} · desenho ${G.ti + 1} de ${G.order.length}`, strip:false, cls:'tc-tvd', h:`<div class="tc-tv ${port ? 'port' : ''} ${sh ? 'sh' : ''}" data-k="tv" data-box data-list style="--e:${em.toFixed(1)}px;--w:${w.toFixed(0)}px;--h:${(w / ar).toFixed(0)}px;--rh:${rh.toFixed(2)}em;height:${S1.h.toFixed(0)}px">
+    <div class="tc-tl" data-k="l" data-list>${sh ? '' : tvClockHTML()}<div class="tc-tw" data-k="w">${tcMaskHTML(t, sh ? t.w : '')}</div><div class="tc-tm" data-k="m">${tcLvTag(t)}<span class="tc-tx">${sh ? (t.g[t.d] ? `${tvNm(t.d)} ganhou ${ptTx(t.g[t.d])}` : 'sem pontos') : [t.lv ? `vale ${tcX(tcLv(t)[1])} para ${tvNm(t.d)}` : '', t.tw !== 'free' ? TC_TW[t.tw][0].toLowerCase() : ''].filter(Boolean).join(' · ')}</span></div></div>
+    <div class="tc-ts" data-k="s"><div class="tc-v tc-tvv" data-tcv="live" data-k="v" data-keep></div></div>
+    <div class="tc-tr" data-k="r" data-list><div class="tc-tg" data-k="g" data-list>${ids.map(id => { const i = ord(id); return `<div class="tc-tp ${i >= 0 ? 'ok' : ''}" data-k="p${esc(id)}" style="--c:${tvAcc(id)}">${tvAv(id)}<span class="tc-tpn">${tvNm(id)}</span><b class="tc-tpp">${i >= 0 ? '+' + (TC_GP[i] || 3) : ''}</b></div>`; }).join('')}</div>${sh || tvPriv() ? '' : `<div class="tc-tf" data-k="f">${tcFeedHTML({feed: t.feed.filter(f => !f.ok)}, port ? 3 : 5, 1)}</div>`}</div></div>`,
+    post: root => { tcHydrate(root); tcPop(root); if (sh && TC_ME.tvq !== t.q){ TC_ME.tvq = t.q; const v = root.querySelector('.tc-v'); if (v && v._v){ if (t.hits.length && !TV.leve) tcConf(v); if (!calm()) setTimeout(() => { if (v._v && v._v.on) v._v.replay(2600); }, 1100); } } }};
+}
+/* ---------- jogadores de mentira: desenhos guardados, soltos como se fossem feitos com o dedo ---------- */
+const TC_SK = {
+  casa: [['#efe9dd', 'M110 330V210H290V330Z'], ['#ff6b7d', 'M85 215L200 110L315 215'], ['#ffc53d', 'M180 330V260H222V330'], ['#5aa9ff', 'M240 235H275V270H240Z'], ['#efe9dd', 'M255 158V120H278V180'], ['#9aa0a8', 'M268 108c-14-14 14-20 2-36s10-18 6-30']],
+  gato: [['#ffad2a', 'M130 190c0-70 140-70 140 0s-140 72-140 0'], ['#ffad2a', 'M138 160L130 100L175 140M262 160L270 100L225 140'], ['#efe9dd', 'M172 186v10M228 186v10'], ['#ff7a9c', 'M194 208h12l-6 8Z'], ['#efe9dd', 'M200 216c-2 14-20 14-22 4M200 216c2 14 20 14 22 4'], ['#efe9dd', 'M150 205L95 195M150 215L95 222M250 205L305 195M250 215L305 222'], ['#ffad2a', 'M150 240c-40 60-30 130 0 150h100c30-20 40-90 0-150'], ['#ffad2a', 'M262 380c70 10 80-60 40-90']],
+  peixe: [['#3fd3c6', 'M80 240c50-80 160-80 200 0c-40 80-150 80-200 0Z'], ['#3fd3c6', 'M280 240L345 185V295Z'], ['#efe9dd', 'M120 228a8 8 0 1 0 .1 0'], ['#3fd3c6', 'M160 215c16 16 16 34 0 50'], ['#ffad2a', 'M190 180l30-34l16 44'], ['#5aa9ff', 'M60 190a9 9 0 1 0 .1 0M44 150a7 7 0 1 0 .1 0M62 112a5 5 0 1 0 .1 0']],
+  'guarda-chuva': [['#ff5470', 'M70 230c10-150 250-150 260 0c-20-26-46-26-65 0c-18-26-46-26-65 0c-18-26-46-26-65 0c-18-26-46-26-65 0'], ['#efe9dd', 'M200 118V96M200 230V370c0 40-50 40-50 6'], ['#5aa9ff', 'M95 60l-14 32M160 40l-14 32M240 40l-14 32M310 60l-14 32']],
+  bolo: [['#ff8fb1', 'M90 250H310V340H90Z'], ['#efe9dd', 'M90 262c18 30 36 30 55 0c18 30 36 30 55 0c18 30 36 30 55 0c18 30 36 30 55 0'], ['#ff8fb1', 'M130 250V180H270V250'], ['#5aa9ff', 'M165 180V135M200 180V135M235 180V135'], ['#ffc53d', 'M165 128c-10-10 0-18 0-24c0 6 10 14 0 24M200 128c-10-10 0-18 0-24c0 6 10 14 0 24M235 128c-10-10 0-18 0-24c0 6 10 14 0 24']]};
+function tcBotDraw(b, q){
+  const sk = TC_SK[TCD.w] || TC_SK.casa, pth = document.createElementNS('http://www.w3.org/2000/svg', 'path'), D = []; let s = 0;
+  // cada pedaço "M" do desenho é um traço
+  sk.forEach(([c, d]) => d.split(/(?=M)/).filter(Boolean).forEach(x => { pth.setAttribute('d', x); const n = pth.getTotalLength(), P2 = []; for (let i = 0; i <= n; i += 5){ const a = pth.getPointAtLength(i); P2.push([+(a.x + Math.sin(i / 17) * 1.3).toFixed(1), +(a.y + Math.cos(i / 23) * 1.3).toFixed(1)]); } D.push({t:'brush', c, s:9, p: P2}); }));
+  const send = (o, x) => botSend(b, Object.assign({k:'tcd', q, s: ++s, o}, x)); let i = 0, j = 0; const look = {theme:'lousa', variant:0, ink:'#f4f1e8', bg:'#1f3a30'};
+  const go = () => { if (!tcTn() || G.tn.q !== q || G.phase !== 'draw' || i >= D.length) return; const st = D[i];
+    if (!j){ send([['n', Object.assign({}, st, {p: st.p.slice(0, 3)})]], s ? {} : {look, ref:{w:400, h:460}}); j = 3; } else { send([['a', i, st.p.slice(j, j + 4)]]); j += 4; }
+    const end = j >= st.p.length; if (end){ i++; j = 0; } botLater(b, end ? brnd(500, 1100) : 80, go); }; botLater(b, 900, go);
+}
+function tcBotThink(b, g){
+  const t = g.tn; if (!t) return; const id = b.card.id, k = g.phase + t.q; if (b.key === k) return; b.key = k;
+  if (g.phase === 'pick' && t.d === id) botLater(b, brnd(2200, 3400), () => { if (tcTn() && G.tn.q === t.q && G.phase === 'pick') botSend(b, {k:'ga', a:{t:'tcPick', i:0}}); });
+  if (g.phase === 'draw' && t.d === id) tcBotDraw(b, t.q);
+  if (g.phase === 'draw' && t.d !== id){ const say = x => { if (tcTn() && G.tn.q === t.q && G.phase === 'draw') botSend(b, {k:'ga', a:{t:'tcG', x, at: Date.now()}}); };
+    for (let n = 0, at = brnd(4000, 9000); n < 3; n++, at += brnd(5000, 11000)) botLater(b, at, () => say(pick(TC_BG))); if (Math.random() < .8) botLater(b, brnd(14000, Math.max(20000, g.cfg.time * 700)), () => say(TCD.w)); }
+  if (g.phase === 'show' && t.d === id) botLater(b, 9000, () => { if (tcTn() && G.tn.q === t.q && G.phase === 'show') botSend(b, {k:'ga', a:{t:'tcNext'}}); });
+}
+const TC_BG = ['bola', 'cachorro', 'barco', 'sol', 'mesa', 'foguete', 'flor', 'chapéu', 'montanha', 'sorvete', 'relógio', 'óculos', 'nuvem', 'pássaro', 'chave', 'dragão', 'uma batata?', 'não faço ideia'];
 
 /* ================= Impostor (modo 'impostor', classes im-) =================
    Todos recebem a mesma palavra, menos o impostor. Dicas em voz alta, a mesa decide quando votar, voto secreto e última chance.
@@ -18525,6 +19006,7 @@ function botRecv(b, m){
 function botThink(b){
   if (b.dead || labBusy) return;   // cena do laboratório em montagem: só ela mexe no jogo
   if (G && G.mode === 'rabisco'){ rsBotThink(b, G); return; }
+  if (tcOn()){ tcBotThink(b, G); return; }
   if (G && G.mode === 'senha'){ ssBotThink(b, G); return; }
   if (G && G.mode === 'impostor'){ imBotThink(b, G); return; }
   if (caOn()){ caBotThink(b, G); return; }
