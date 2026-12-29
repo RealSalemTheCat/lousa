@@ -2717,7 +2717,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 238')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 239')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -8581,7 +8581,7 @@ function hostMsg(pe, m){
     pushRoster();
     nvOnlineCount();
     // o endereço da ponte vai junto: se a ligação direta cair, a pessoa continua por ela sem recarregar
-    if (!pe.relay && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
+    if (!pe.tv && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
     if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
     if (!first) peCollect(pe);
     if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
@@ -8918,7 +8918,7 @@ function tvRelayHost(){
     saveHostSess();
   });
 }
-const tvGo = () => ({k:'tvgo', r: TVR.id, key: TVR.key, code: NET.code, name: NET.hostName});
+const tvGo = () => ({k:'tvgo', r: TVR.id, key: TVR.key, code: NET.code, name: NET.hostName, p: NET.pid || undefined});
 function tvRelayIn(t, b){
   if (NET.role !== 'host') return;
   if (t === 'r/' + TVR.id + '/u'){
@@ -10265,8 +10265,16 @@ function netPath(room, peerId, tag){
       if (pr) nlog(tag, peerId, ((by[pr.localCandidateId] || {}).candidateType || '?') + '/' + ((by[pr.remoteCandidateId] || {}).candidateType || '?'), Math.round((pr.currentRoundTripTime || 0) * 1000) + ' ms'); }).catch(() => {});
   }catch(_){} }, 1500);
 }
+/* Malha menor: a biblioteca liga todo mundo com todo mundo, mas o jogo só precisa de cada convidado com o anfitrião. Quem já sabe
+   qual é o anfitrião (NET.hp) recusa os outros convidados antes de gastar internet com eles. Sem saber quem é, ou com o anfitrião
+   calado há 12 s (pode ter voltado com outro endereço), aceita todos, como antes. É o encaixe de plugin da própria biblioteca */
+const meshOk = id => NET.role === 'host' || !NET.hp || id === NET.hp || Date.now() - (NET.hostSeen || 0) > 12000;
+const MESH = {[Symbol.for('trystero.slot')]: {kind: 'scale', setup: () => ({api: {}, provider: new Proxy({
+  shouldConnectPeer: meshOk, notePeerDiscovered: () => false, getTargetNeighbors: () => [], broadcastInline: () => false, handleFrame: () => false,
+  prepareMediaPeer: () => Promise.reject(new Error('sem mídia')), announceLeave: () => Promise.resolve(),
+}, {get: (o, k) => k in o ? o[k] : () => undefined})})}};
 function openRoomOnline(code){
-  const room = TrysteroLib.joinRoom({appId: APP_ID, password: code, relayConfig: relayCfg()}, 'sala-' + code);
+  const room = TrysteroLib.joinRoom({appId: APP_ID, password: code, relayConfig: relayCfg(), use: [MESH]}, 'sala-' + code);
   if (room.onError) room.onError(e => nlog('rtc-err', e && e.code, e && e.peerId || '', String(e && e.message || '').slice(0, 90)));
   const act = room.makeAction('m');
   NET.room = room; NET.act = act; NET.code = code; NET.usedRoom = true;
@@ -10276,6 +10284,8 @@ function openRoomOnline(code){
 function hostWire(code){
   const {room, act} = openRoomOnline(code);
   NET.hostAt = Date.now();
+  // o endereço do anfitrião na sala direta vai a todos pela ponte: com ele, cada convidado só procura o anfitrião
+  NET.pid = null; room.getSelf().then(s => { if (NET.room !== room || NET.role !== 'host') return; NET.pid = s.peerId; if (TVR.id && TVR.R) for (const pe of NET.peers.values()) if (pe.open && pe.card && !pe.tv) pe.send({k:'br', go: tvGo()}); }).catch(() => {});
   room.onPeerJoin(({peerId}) => { nlog('h-join', peerId); netPath(room, peerId, 'h-path'); act.send({k:'iam-host', name: NET.hostName}, {target: peerId}).catch(e => nlog('h-iam-fail', peerId, String(e))); });
   // 3,5 s de tolerância: quem caiu da direta costuma voltar em seguida pela ponte, sem "saiu" e "entrou" na tela de todos
   room.onPeerLeave(({peerId}) => { const pe = NET.peers.get(peerId), t = Date.now(); if (!pe || !pe.open) return; nlog('h-leave', peerId);
@@ -10320,7 +10330,10 @@ document.addEventListener('visibilitychange', () => {
   // ficou no fundo por mais de alguns segundos: confere quem ainda responde. Reabrir a sala derruba todo mundo
   // (todos recarregam), então só reabre se ninguém respondeu; quem caiu sozinho volta pelo próprio caminho
   if (hostHidAt && Date.now() - hostHidAt > 6000){
-    const t = Date.now(), had = [...NET.peers.values()].filter(pe => pe.open && pe.card).length;
+    const t = Date.now(), all = [...NET.peers.values()].filter(pe => pe.card && !pe.tv), had = all.filter(pe => pe.open).length;
+    // já não havia ninguém presente: não há o que preservar, reabre na hora. Conta quem foi dado como fora enquanto o app dormia
+    // (antes, com todos fora, a sala nunca reabria e cada um só voltava quando a biblioteca percebesse sozinha)
+    if (all.length && !had){ nlog('h-wake', 0); hostHidAt = 0; hostRefresh(); return; }
     hostAnnounce(NET.code); netBroadcast({k:'hb', t});
     setTimeout(() => {
       if (NET.role !== 'host' || NET.mode !== 'online') return;
@@ -10364,7 +10377,7 @@ function guestIn(code, host, name){
   joinStop();
   if (!NV.resume || !NET.jn) NET.jn = uid();   // entrada nova; quem só está voltando de uma queda mantém a sua
   winTake(); NET.hostSeen = Date.now(); NET.bLost = 0;
-  NET.host = host;
+  NET.host = host; NET.hp = host.peerId || host.hp || null;
   NET.role = 'guest'; NET.hostName = nmFix(name) || 'Anfitrião'; NET.gallery = null; NET.live = {}; NET.feed = [];
   hostSend({k:'hello', p: meCard(), j: NET.jn});
   const wasResume = !!NV.resume; VJ.g = wasResume ? NV.resume.g : ''; VJG.k = ''; NV.resume = null;
@@ -10407,7 +10420,7 @@ function guestBridgeIn(go, S2){
 function bridgeHost(go, k){
   const R = tvcRelay(); clearTimeout(TVC.off); if (TVC.r && TVC.r !== go.r) R.unsub('r/' + TVC.r + '/d');
   TVC.r = go.r; TVC.k = k; TVC.go = go; TVC.seq = 0; TVC.miss = null; TVC.q = []; R.sub('r/' + go.r + '/d'); R.kick();
-  return {open:true, relay:true, send: tvcSend, close(){}};
+  return {open:true, relay:true, hp: go.p, send: tvcSend, close(){}};
 }
 /* a ligação direta caiu ou emudeceu no meio da partida: continua pela ponte, sem recarregar a página */
 function guestToBridge(why){
@@ -10418,7 +10431,7 @@ function guestToBridge(why){
     NET.toBr = false; if (!k || NET.role !== 'guest' || onBridge()) return;
     nlog('g-to-bridge', why);
     // hostSeen fica como está: enquanto a ponte não responder, o aviso de "sem sinal" continua valendo
-    NET.host = bridgeHost(go, k); NET.bLost = Date.now(); guestHi(); syncRoom();
+    NET.host = bridgeHost(go, k); NET.hp = go.p || null; NET.bLost = Date.now(); guestHi(); syncRoom();
   });
   return true;
 }
@@ -10426,9 +10439,10 @@ function guestToBridge(why){
 function guestToDirect(act, room, peerId){
   const was = onBridge();
   // direta que cai toda hora: cada queda aumenta a espera antes de confiar nela de novo
-  if (was && NET.dirBad && Date.now() - NET.dirAt < Math.min(300000, 10000 * Math.pow(2, NET.dirBad))) return;
+  // (só vale com a ponte respondendo: com ela muda, a direta que acabou de voltar é o único caminho)
+  if (was && !NET.bLost && NET.dirBad && Date.now() - NET.dirAt < Math.min(300000, 10000 * Math.pow(2, NET.dirBad))) return;
   if (was) nlog('g-to-direct', peerId);
-  const t = NET.hostSeen = Date.now();
+  const t = NET.hostSeen = Date.now(); NET.hp = peerId;
   NET.host = {peerId, open:true, send: obj => act.send(obj, {target: peerId}).catch(() => {}), close: () => { if (NET.room === room) NET.room = null; room.leave().catch(() => {}); }};
   if (was){
     if (TVC.R && TVC.r) TVC.R.unsub('r/' + TVC.r + '/d'); NET.br = NET.br || TVC.go; TVC.r = null; TVC.q = []; NET.bLost = 0; syncRoom();
@@ -10465,7 +10479,7 @@ async function joinRoomOnline(raw){
     setTimeout(() => location.reload(), 150);
     return true;
   }
-  joinStop(); NV.joining = code;
+  joinStop(); NV.joining = code; NET.hp = null;
   const my = ++joinSeq; let nh = false; nlog('join', code, my);
   // uma tentativa anterior presa impede entrar de novo na mesma sala: sai dela antes
   if (NET.room){ const r = NET.room; NET.room = null; try{ await Promise.race([r.leave(), new Promise(res => setTimeout(res, 1500))]); }catch(_){} }
@@ -10775,7 +10789,7 @@ function guestLost(msg, keepSess){
   NET.role = null; NET.host = null; NET.roster = []; NET.myReady = false; NET.secret = true; NET.phase = 'writing'; G = null; setTimeout(renderMode, 0);
   if (NET.room){ const r = NET.room; NET.room = null; r.leave().catch(() => {}); }
   if (TVC.r){ if (TVC.R) TVC.R.unsub('r/' + TVC.r + '/d'); TVC.r = null; TVC.q = []; }
-  NET.br = null; NET.dirBad = 0;
+  NET.br = null; NET.hp = null; NET.dirBad = 0;
   toast(NET.lostMsg || 'Conexão com a sala encerrada'); NET.lostMsg = null; roomAwake(false); setLock(null);
   if (!keepSess) clearSess();
   syncRoom();
@@ -10814,7 +10828,7 @@ function guestMsg0(m){
   if (m.k === 'timer'){ const ms = m.at && NET.offOk ? m.at - NET.off - Date.now() : m.ms; const wasP = TM.paused; startTimer(Math.max(0, ms), true, m.dur); if (wasP) toast('Valendo de novo!'); return; }
   if (m.k === 'pong'){ clockSample(m); return; }
   if (m.k === 'gak'){ oqAck(m); return; }
-  if (m.k === 'br'){ NET.br = m.go; return; }
+  if (m.k === 'br'){ NET.br = m.go; if (m.go && m.go.p) NET.hp = m.go.p; return; }
   if (m.k === 'who'){ if (Date.now() - (NET.whoAt || 0) > 2000){ NET.whoAt = Date.now(); guestHi(); } return; }
   if (m.k === 'hb'){ hostSend({k:'ping', t: Date.now()}); return; }
   if (m.k === 'tpause'){ TM.dur = m.dur || TM.dur; pauseTimer(m.ms, true); return; }

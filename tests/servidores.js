@@ -77,7 +77,7 @@ async function servidores({ relays = 2, brokers = 2 } = {}){
 // navegador em que a ligação direta entre abas fecha de verdade (sem esconder o endereço local atrás de mDNS)
 const launchRede = () => require('playwright').chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] });
 // "celular" ligado aos servidores de mentira. semDireta: nenhum endereço sai deste aparelho, a ligação direta nunca fecha
-async function celular(b, s, { nome = '', semDireta = false, hash = '' } = {}){
+async function celular(b, s, { nome = '', semDireta = false, hash = '', url = '' } = {}){
   const ctx = await b.newContext({ ...require('./lib').devices['Pixel 7'], deviceScaleFactor: 1 });
   await ctx.addInitScript(([r, q, nd]) => {
     try{ localStorage.setItem('lousa.relays', JSON.stringify(r)); localStorage.setItem('lousa.brokers', JSON.stringify(q)); }catch(_){}
@@ -93,7 +93,7 @@ async function celular(b, s, { nome = '', semDireta = false, hash = '' } = {}){
   }, [s.relays.map(x => x.url), s.brokers.map(x => x.url), semDireta]);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   p.ev = x => p.evaluate(x => window.__ev(x), x);
-  await p.goto(require('./lib').URL + hash); await p.waitForTimeout(1200);
+  await p.goto((url || require('./lib').URL) + hash); await p.waitForTimeout(1200);
   if (nome) await p.ev(`(S.profiles[0].name = ${JSON.stringify(nome)}, save(), 1)`);
   return p;
 }

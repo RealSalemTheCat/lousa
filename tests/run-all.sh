@@ -143,6 +143,6 @@ PREVIA=1 run tv-espera.js
 CENA=adsum,stopend,flbreak,flend,sum,end,rssum,rsend run tv-antes.js all
 run tv-baloes.js
 run tv-frase.js
-for c in teste direta convidado ponte queda servidor dorme mesa versoes lenta; do run rede.js $c; done
+for c in teste direta convidado ponte queda servidor dorme mesa versoes lenta malha volta; do run rede.js $c; done
 for c in gelo recarrega sumiu janelas; do LIM=900 run volta.js $c; done
 exit $fail

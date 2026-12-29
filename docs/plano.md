@@ -45,9 +45,11 @@ Passos, em ordem:
    bloqueador e, se usar, testar com e sem).
 5. **Servidor TURN** (retransmissão do WebRTC): resolve de vez os pares que não fecham, sem a demora da ponte.
    Precisa de conta num serviço com plano gratuito (decisão do dono: qual serviço e onde guardar a chave).
-6. (O modo `passive` do Trystero serviria, mas o anfitrião só se anuncia a cada 60 s depois do começo: quem entra esperaria até
-   1 min. Precisa de outro jeito, como o anfitrião dizer pela ponte qual é o id dele.) **Malha menor**: o Trystero liga todo mundo com todo mundo (com 10 jogadores, 45 ligações), mas o jogo só
-   precisa de cada convidado com o anfitrião. Ver se dá para os convidados não se ligarem entre si.
+6. **Feito (v239), falta conferir com a mesa cheia de verdade.** **Malha menor**: a biblioteca ligava todo mundo com todo mundo. Medido
+   (`tests/rede.js malha` e contagem nos servidores de mentira): entrar numa mesa de 14 custava 14 ligações e 285 KB enviados em 10 s; agora
+   custa 1 ligação e 43 KB, em qualquer mesa. Cada convidado que já sabe quem é o anfitrião recusa os outros convidados (`meshOk`, pelo encaixe de
+   plugin da biblioteca, sem mexer em `vendor/`). O endereço do anfitrião vai no `tvgo`/`br` (`p`). Convive com versões antigas, mas quem está na
+   versão antiga continua se ligando aos outros antigos: o ganho inteiro vem com todos atualizados.
 7. **Feito na v146 (`tests/rede.js`).** **Bateria de rede automática**: um teste que roda os cenários (direta, ponte com atraso, servidor caindo,
    anfitrião indo para o fundo, convidado recarregando, 10 jogadores) e entra no `run-all.sh`.
 
@@ -62,6 +64,11 @@ Passos, em ordem:
    ponte passava dos 9 s de limite e era jogada fora, e a entrada desistia aos 28 s, às vezes 4 s depois de a ponte enfim abrir. Agora o app larga a sala
    direta quando a rede está lenta, dá 20 s a cada servidor da ponte e espera até 1 min. Só quem entra precisa da versão nova. A causa vem dos dois registros
    e foi reproduzida só em simulação (`node tests/rede.js lenta`: a v237 falha, a v238 entra). A malha menor (item 6) continua sendo o conserto de fundo.
+
+10. **Feito (v239), falta conferir no celular.** **Lado do anfitrião na volta** (os mesmos registros de 26/12: o app dele ficou 3 min no fundo e o
+   primeiro convidado direto só voltou 42 s depois). Dois defeitos: com todos já dados como fora, a sala não era reaberta; e o convidado que tinha
+   ido para a ponte recusava a direta por até 20 s mesmo com a ponte muda. Em simulação sem ponte: 15 s antes, 2,5 s agora (`tests/rede.js volta`).
+   O que não se sabe: quanto dos 42 s vinha da internet do próprio celular ao acordar.
 
 ## 1. Rede: convidado pela ponte (v144) com atraso e animação cortada
 

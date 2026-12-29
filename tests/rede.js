@@ -1,5 +1,5 @@
 // Bateria de rede: celulares de verdade (abas) com servidores de mentira e ligação direta real entre as abas.
-// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta
+// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta
 const { servidores, launchRede, celular, ate } = require('./servidores');
 const { OUT } = require('./lib'), path = require('path');
 const only = process.argv[2], fails = [];
@@ -78,7 +78,39 @@ const C = {
     await G1.ev(`(joinRoomOnline('${code}'), 1)`); await ate(() => dentro(H, 1), 15000);
     await H.ev(`(window.__nd = true, 1)`);
     await G2.ev(`(joinRoomOnline('${code}'), 1)`); const ms = await ate(() => dentro(H, 2), 20000);
-    say('[convidado] entra sem ficar preso a outro convidado', ms >= 0 && ms < 4000 && await log(G2, 'g-nothost') === 1, `${ms} ms · ${await via(G2)}`);
+    say('[convidado] entra sem ficar preso a outro convidado', ms >= 0 && ms < 4000 && await G2.ev(`Object.keys(NET.room.getPeers()).length`) === 0, `${ms} ms · ${await via(G2)}`);
+    s.close(); return [H, G1, G2];
+  },
+  // malha menor: cada convidado se liga só ao anfitrião, por qualquer caminho, e acha o anfitrião que recarregou.
+  // VELHO=/pasta põe na sala um convidado com o app daquela pasta (versão antiga)
+  async malha(b){
+    const s = await servidores({ relays: 4 }), nomes = ['Ana', 'Beto', 'Caju', 'Duda', 'Edu', 'Fabi'], P = [];
+    for (const n of nomes) P.push(await celular(b, s, { nome: n, semDireta: n === 'Fabi', url: n === 'Edu' && process.env.VELHO ? 'file://' + process.env.VELHO + '/index.html' : '' }));
+    const [H, ...G] = P, lig = p => p.ev(`Object.keys(NET.room.getPeers()).length`), max = process.env.VELHO ? 2 : 1;
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code');
+    for (const [i, g] of G.entries()){ await g.evaluate(() => { window.__pc = 0; const O = RTCPeerConnection; window.RTCPeerConnection = new Proxy(O, { construct(t, a){ window.__pc++; return new t(...a); } }); }); await g.ev(`(joinRoomOnline('${code}'), 1)`); await ate(() => dentro(H, i + 1), 20000); }
+    await H.waitForTimeout(3000); let v = await Promise.all(G.map(via)), n = await Promise.all(G.map(lig)), pc = await Promise.all(G.map(g => g.evaluate(() => window.__pc)));
+    say('[malha] todos entram, um só pela ponte', v.filter(x => x === 'direto').length === 4 && v[4] === 'ponte', v.join(' '));
+    say('[malha] cada convidado ligado só ao anfitrião', n.filter((x, i) => i !== 3).every(x => x <= max) && pc.filter((x, i) => i !== 3).every(x => x <= 6), `ligados ${n.join(' ')} · tentativas ${pc.join(' ')}`);
+    // o de ponte passa a conseguir a direta: acha o anfitrião pelo endereço que veio pela ponte
+    await G[4].ev(`(window.__nd = false, 1)`); say('[malha] quem está na ponte passa para a direta', await ate(async () => await via(G[4]) === 'direto', 90000) >= 0 && await lig(G[4]) <= max);
+    // o anfitrião reabre a sala: todos o acham de novo e continuam sem se ligar entre si
+    await H.ev(`(window.__r0 = NET.room, hostRefresh(), 1)`);
+    const ms = await ate(async () => await H.ev(`!!NET.room && NET.room !== window.__r0 && Object.keys(NET.room.getPeers()).length >= 5`) && (await Promise.all(G.map(via))).every(x => x === 'direto'), 60000); await H.waitForTimeout(1500); n = await Promise.all(G.map(lig));
+    say('[malha] anfitrião que reabriu a sala: todos voltam à direta', ms >= 0, `${ms} ms · ligados ${n.join(' ')}`); say('[malha] e a lista segue completa', await dentro(H, 5));
+    s.close(); return P;
+  },
+  // o celular do anfitrião dorme, a internet dele cai e, quando ele volta, todos já tinham sido dados como fora
+  async volta(b){
+    const s = await servidores({ relays: 4 }), [H, G1, G2] = await Promise.all(['Ana', 'Beto', 'Caju'].map(nome => celular(b, s, { nome })));
+    const vis = v => H.evaluate(v => { for (const [k, x] of [['visibilityState', v], ['hidden', v === 'hidden']]) Object.defineProperty(document, k, { value: x, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+    s.brokers.forEach(q => q.cai());   // sem ponte: só a sala direta pode trazer a mesa de volta
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code');
+    for (const g of [G1, G2]) await g.ev(`(joinRoomOnline('${code}'), 1)`); await ate(() => dentro(H, 2), 20000);
+    await vis('hidden'); s.relays.forEach(r => r.cai()); await H.ev(`(Object.values(NET.room.getPeers()).forEach(o => (o.connection || o).close()), 1)`);
+    await H.waitForTimeout(7000); await H.ev(`(NET.peers.forEach(pe => peOut(pe)), 1)`); s.relays.forEach(r => r.volta());
+    await vis('visible'); say('[volta] ninguém presente quando o anfitrião volta', !await dentro(H, 1));
+    const ms = await ate(() => dentro(H, 2), 60000); say('[volta] a sala reabre e todos voltam', ms >= 0 && ms < 6000, ms + ' ms');
     s.close(); return [H, G1, G2];
   },
   // a mesma partida vista por um convidado direto e por um na ponte com atraso: nenhuma fase some, as animações rodam inteiras
