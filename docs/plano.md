@@ -72,8 +72,8 @@ Passos, em ordem:
 
 11. **Feito, falta publicar e conferir na TV.** **Telão sem digitar as letras de novo** (pedido do dono, 29/12/2026). Causa: com 30 s sem sinal do
    anfitrião a TV largava a sala e apagava a sessão. Agora ela segura a cena e volta sozinha quando ele abre o app, também depois de recarregar.
-   Em sala nova, a TV já usada é chamada pelo anfitrião; "Desligar Telão" esquece a TV. Em simulação: 1 min 15 s fora, recarga, sala nova e TV
-   aberta depois da sala (`tests/rede.js telao`).
+   Vale só para a mesma sala: em sala nova a TV pede as letras (escolha do dono). Em simulação: 1 min 15 s fora, mais de 3 min fora e recarga
+   (`tests/rede.js telao`).
 
 ## 1. Rede: convidado pela ponte (v144) com atraso e animação cortada
 

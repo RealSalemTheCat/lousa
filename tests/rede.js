@@ -113,10 +113,10 @@ const C = {
     const ms = await ate(() => dentro(H, 2), 60000); say('[volta] a sala reabre e todos voltam', ms >= 0 && ms < 6000, ms + ' ms');
     s.close(); return [H, G1, G2];
   },
-  // o Telão não pede as letras de novo: o anfitrião minimiza (congela), recarrega, some por muito tempo, encerra e abre outra sala
+  // o Telão não pede as letras de novo: o anfitrião minimiza (congela), recarrega, ou some por muito tempo. Em sala nova, pede
   async telao(b){
     const bH = await launchRede(), s = await servidores(), H = await celular(bH, s, { nome: 'Ana' }), G1 = await celular(b, s, { nome: 'Beto' }), espera = ms => new Promise(r => setTimeout(r, ms));
-    let T = await celular(b, s, { hash: '#telao' }); await T.setViewportSize({ width: 1280, height: 720 }); await espera(800);
+    const T = await celular(b, s, { hash: '#telao' }); await T.setViewportSize({ width: 1280, height: 720 }); await espera(800);
     const vis = v => H.evaluate(v => { for (const [k, x] of [['visibilityState', v], ['hidden', v === 'hidden']]) Object.defineProperty(document, k, { value: x, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     const viva = async c => T.ev(`NET.role === 'guest' && !TV.lost && !TV.far && TV.heard > 0 && NET.code === '${c}'`), foto = n => T.screenshot({ path: path.join(OUT, `rede-telao-${n}.png`) }), cena = () => T.ev(`G && G.gid + G.phase`);
     const selo = () => T.evaluate(() => document.querySelector('#tvLink b').textContent), letras = () => T.evaluate(() => !!document.querySelector('.tvpair-code'));
@@ -139,18 +139,9 @@ const C = {
     await H.addInitScript(l => { if (location.href !== 'about:blank' && !sessionStorage.getItem('posto')){ sessionStorage.setItem('posto', '1'); for (const [k, v] of JSON.parse(l)) localStorage.setItem(k, v); } }, dv);
     await H.goto('about:blank'); await espera(35000); await H.goto(require('./lib').URL);
     ms = await ate(async () => await viva(c) && await H.ev('tvPeers().length === 1'), 25000); say('[telao] anfitrião que recarregou: a TV volta sozinha', ms >= 0 && await cena() === g0, ms + ' ms');
-    // sala encerrada e outra aberta: a TV conhecida entra sem letras
-    const outra = async () => { await H.ev(`(endRoom(), 1)`); await espera(2000); const l = await letras(); await H.ev(`(createRoomOnline(), 1)`); await espera(500); return [l, await H.ev('NET.code')]; };
-    let [l, c2] = await outra(); ms = await ate(() => viva(c2), 15000); say('[telao] sala nova: a TV já usada entra sem letras', l && ms >= 0, ms + ' ms');
-    // a TV só é aberta depois da sala nova
-    const tv = await T.ev(`JSON.stringify(Object.entries(localStorage).filter(e => e[0] !== 'lousa.tvsess'))`), errs = T.errs; await T.context().close(); await espera(500);
-    T = await celular(b, s, { hash: '' }); T.errs.push(...errs); await T.addInitScript(l => { if (location.href !== 'about:blank') for (const [k, v] of JSON.parse(l)) localStorage.setItem(k, v); }, tv); await T.goto('about:blank'); await T.goto(require('./lib').URL + '#telao'); await T.setViewportSize({ width: 1280, height: 720 });
-    ms = await ate(() => viva(c2), 15000); say('[telao] TV aberta depois da sala: entra sem letras', ms >= 0, ms + ' ms');
-    // sessão guardada de uma sala que não existe mais não prende a TV
-    say('[telao] o painel não guarda a chave no cartão da TV', await H.ev(`tvPeers().length > 0 && tvPeers().every(p => !('tk' in p.card)) && S.g.tvs.length === 1 && !netLogTxt().includes(S.g.tvs[0].k)`));
-    // desligar é esquecer
-    await H.ev(`(openTvPair(), 1)`); await espera(500); await H.evaluate(() => document.querySelector('[data-nv="tvbye"]').click()); await espera(2500);
-    const c3 = (await outra())[1]; await espera(9000); say('[telao] TV desligada pelo painel não volta sozinha', await letras() && await H.ev(`tvPeers().length === 0 && !S.g.tvs.length`), c3);
+    // sala encerrada e outra aberta: a TV pede as letras (escolha do dono)
+    await H.ev(`(endRoom(), 1)`); await espera(2000); await H.ev(`(createRoomOnline(), 1)`); await espera(6000);
+    say('[telao] sala nova: a TV mostra as letras e não entra sozinha', await letras() && await H.ev('tvPeers().length === 0') && await T.ev('!NET.role'));
     s.close(); const e = H.errs; await bH.close(); G1.errs.push(...e); return [G1, T];
   },
   // a mesma partida vista por um convidado direto e por um na ponte com atraso: nenhuma fase some, as animações rodam inteiras
