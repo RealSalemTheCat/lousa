@@ -29,7 +29,8 @@ const olha = tv => {
   const sobre = [], fora = [];
   for (const e of N){ const a = e.getBoundingClientRect(); if (a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight) fora.push(e.className);
     const cruza = (r, x) => { if (Math.min(a.right, r.right) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 1) sobre.push(x); };
-    if (tv || e.closest('.mode,#ssPlay')) for (const o of (tv ? document : modeEl0()).querySelectorAll('.cxfront,.vtc,.ss-card,button,input')) if (vis(o)) cruza(o.getBoundingClientRect(), o.className);
+    // no Telão do Junta 5 o relógio mora dentro da carta: lá o que não pode ser coberto é a resposta
+    if (tv || e.closest('.mode,#ssPlay')) for (const o of (tv ? document : modeEl0()).querySelectorAll((tv ? '.tvcx-fi' : '.cxfront') + ',.vtc,.ss-card,button,input')) if (vis(o)) cruza(o.getBoundingClientRect(), o.className);
     const w = document.createTreeWalker(tv ? document.body : modeEl0(), NodeFilter.SHOW_TEXT), rg = document.createRange();
     for (let n; (n = w.nextNode());) if (n.data.trim() && !n.parentElement.closest('[class*="tp-"]') && vis(n.parentElement)){ rg.selectNodeContents(n); for (const r of rg.getClientRects()) cruza(r, '"' + n.data.trim().slice(0, 20) + '"'); } }
   function modeEl0(){ return document.querySelector('#ssPlay') || document.querySelector('.mode:not([hidden])') || document.createElement('i'); }

@@ -132,6 +132,8 @@ GRADE=1 run tv.js all
 run tv-sizes.js
 TELAS=1845x955 MESAS=5 FOTOS=0 PAR=1 run tv-zonas.js
 run tv-cheia.js
+run tv-junta.js
+TELAS=1024x768,1920x1080 MESAS=5,11 run tv-junta.js
 N=14 CENA=adsum,flbreak,sum,rssum run tv-antes.js all
 run tv-sync.js
 run tv-perde.js

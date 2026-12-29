@@ -6011,17 +6011,19 @@ function cxRvSync(){
 }
 function cxOrdPaint(){
   const c = G, cur = c.cur, ids = c.ord || [], ri = cur ? ids.indexOf(cur.id) : c.ri, box = $('#cxOrd'); if (!box) return;
-  let s = 0, e = ids.length; if (ids.length > 8){ s = Math.max(0, Math.min(ri - 2, ids.length - 7)); e = s + 7; }
-  const v = cur && cur.st === 'vote' ? cur : null, want = [];
+  if (TV.on) tvCxQ(box, ids);
+  let s = 0, e = ids.length; if (!TV.on && ids.length > 8){ s = Math.max(0, Math.min(ri - 2, ids.length - 7)); e = s + 7; }
+  // na TV os votos ficam na carta (tvCxVt), não na fila
+  const v = !TV.on && cur && cur.st === 'vote' ? cur : null, want = [];
   if (s) want.push({k:'@s', cls:'cxmore ok', t:String(s), ti:'já revelaram'});
   ids.slice(s, e).forEach((id, k) => { const i = s + k;
-    want.push({k:id, id, cls:'cxo avq-i ' + [(cur && cur.re ? i !== ri && i < c.ri : i < ri || (!cur && i < c.ri)) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
+    want.push({k:id, id, cls:(TV.on ? 'cxo tvcx-qi ' : 'cxo avq-i ') + [(cur && cur.re ? i !== ri && i < c.ri : i < ri || (!cur && i < c.ri)) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
   if (e < ids.length) want.push({k:'@e', cls:'cxmore', t:'+' + (ids.length - e), ti:'ainda vão revelar'});
   box.style.setProperty('--per', want.length);
   // atualiza no lugar (sem trocar o HTML): o anel desliza e só o selo do voto novo pula
   const old = new Map([...box.children].map(el => [el.dataset.k, el]));
   want.forEach((w, i) => { let el = old.get(w.k); old.delete(w.k);
-    if (!el){ el = document.createElement('span'); el.dataset.k = w.k; if (w.id) el.innerHTML = avChip(w.id); if (w.ti) el.title = w.ti; }
+    if (!el){ el = document.createElement('span'); el.dataset.k = w.k; if (w.id) el.innerHTML = TV.on ? `<span class="tvcx-qa">${avChip(w.id)}</span><span class="tvcx-qn">${esc(gName(w.id))}</span>` : avChip(w.id); if (w.ti) el.title = w.ti; }
     if (el.className !== w.cls) el.className = w.cls; if (w.t && el.textContent !== w.t) el.textContent = w.t;
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
   old.forEach(el => el.remove());
@@ -6033,7 +6035,9 @@ function cxTallyPaint(){
   const dl = cur && cur.st === 'vote' && cur.dl, tm = t.querySelector('.tp-v'); if (tm && !dl) tm.dataset.off = 1;
   const v = cur && cur.st === 'vote' ? cur : null, q = cur && cur.st === 'ask' ? cur.ask : null; t.classList.toggle('on', !!(v || q));
   if (q) setHTML(t, `<span class="cxask-q${q.t.length > 16 ? ' long' : ''}">É a mesma que <span class="cxask-w">“${esc(q.t)}”</span>?</span><span class="cxask-s">${q.why === 'used' ? `${q.j ? 'a mesa juntou as duas' : cur.id === myId() ? 'você já usou' : 'já usada'}${G.cfg.rounds > 1 ? ` na rodada ${q.r}` : ''}, em ${esc(q.l)}` : 'recusada agora, neste par'}</span>`);
-  if (!v) return;
+  if (TV.on && v) tvCxVt(t, v);
+  if (TV.on) tvCxUp(t, !!(v || q));
+  if (!v || TV.on) return;
   if (!t.querySelector('.cxtb')) t._h = '', t.innerHTML = '<div class="cxtb"><i class="cxtb-i y"></i><i class="cxtb-i n"></i></div><span class="cxtt"></span>';
   if (!!dl !== !!(tm && tm.isConnected) || (dl && tm.dataset.tpe !== String(dl))){ if (tm) tm.remove(); if (dl) t.insertAdjacentHTML('afterbegin', tpDl(dl, CX_DL, 0, 'tp-vc')); TPC.sync(); }
   const ids = gPlayers().map(p => p.id), N = ids.length, y = v.yes.filter(x => ids.includes(x)).length, no = v.no.filter(x => ids.includes(x)).length;
@@ -6074,18 +6078,18 @@ function cxVoteFx(b){
 }
 function cxListSync(hold){
   const c = G, host = NET.role === 'host', box = $('#cxList'), R = MV.cxr; if (!box) return;
-  const gs = c.groups.slice().sort((a, b) => b.ts - a.ts), seen = {};
+  const gs = c.groups.slice().sort((a, b) => b.ts - a.ts), seen = {}, y0 = TV.on ? new Map([...box.children].map(el => [el, [el.offsetLeft, el.offsetTop]])) : null;
   gs.forEach((g, i) => {
     seen[g.id] = 1;
-    const m = g.who.length > 1, pk = PG.pick || '', open = host && m && !c.cur && (pk === 'g:' + g.id || pk[0] === 'p' && g.who.includes(pk.slice(2)));
+    const m1 = g.who.length, m = m1 > 1, pk = PG.pick || '', open = host && m && !c.cur && (pk === 'g:' + g.id || pk[0] === 'p' && g.who.includes(pk.slice(2)));
     const sig = [g.who.join(), g.bad, g.why, g.t, open].join('|');
     let el = box.querySelector(`[data-g="${g.id}"]`);
     if (!el){ el = document.createElement('div'); el.dataset.g = g.id; if (host){ el.dataset.pgi = 'g:' + g.id; el.dataset.pgt = g.id; } if (hold === g.id && !R.list[g.id]) el.classList.add('hold'); }
     if (el.dataset.s !== sig){
       const was = el.dataset.n ? +el.dataset.n : 0; el.dataset.s = sig; el.dataset.n = g.who.length;
       el.className = `cxg ${m ? 'm' : ''} ${g.bad ? 'no' : ''} ${g.who.includes(myId()) ? 'mine' : ''} ${el.classList.contains('hold') ? 'hold' : ''}`;
-      el.innerHTML = `<i class="glow"></i>${m ? `<span class="mtag">${g.who.length > 2 ? 'MATCH ×' + g.who.length : 'MATCH!'}</span>` : ''}<span class="avs">${g.who.map(id => avChip(id)).join('')}</span>
-        <div class="w"><small>${g.who.map(id => esc(gName(id))).join(', ')}</small><b>${esc(g.t)}</b></div><b class="pts">${cxPts(g)}</b>
+      el.innerHTML = `<i class="glow"></i>${m ? `<span class="mtag">${g.who.length > 2 ? 'MATCH ×' + g.who.length : 'MATCH!'}</span>` : ''}<span class="avs">${(TV.on ? tvCxWho(g.who) : g.who).map(id => avChip(id)).join('')}${TV.on && tvCxWho(g.who).length < m1 ? `<span class="tvcx-mo">+${m1 - tvCxWho(g.who).length}</span>` : ''}</span>
+        <div class="w"><span class="cxg-s">${TV.on && m1 > 3 ? `${m1} jogadores` : g.who.map(id => esc(gName(id))).join(', ')}</span><span class="cxg-t">${esc(g.t)}</span></div><b class="pts">${TV.on && !g.bad && m ? '2 pts' : cxPts(g)}</b>
         ${open ? `<div class="pg-m">${g.who.map(id => `<button class="pg-p press" data-pgi="p:${esc(id)}">${avChip(id)}${esc(gName(id))}</button>`).join('')}</div>` : ''}`;
       el.querySelectorAll('.avs > .mav').forEach((a, j) => { a.dataset.pgp = g.who[j]; });
       if (was && g.who.length > was && hold !== g.id) cxBump(el, g.who.length);
@@ -6095,6 +6099,7 @@ function cxListSync(hold){
   [...box.children].forEach(el => { if (!seen[el.dataset.g]) el.remove(); });
   for (const k in R.list) if (!seen[k]) delete R.list[k];
   gs.forEach(g => { R.list[g.id] = 1; });
+  if (y0) tvCxMove(box, y0);
   if (!gs.length && !box.querySelector('.empty')) box.innerHTML = '<div class="empty">As respostas reveladas vêm para cá</div>';
   else if (gs.length){ const e = box.querySelector('.empty'); if (e) e.remove(); }
 }
@@ -6110,7 +6115,7 @@ function cxBack(anim){
   if (c.pend){
     fc.style.visibility = 'hidden';
     const ok = c.groups.filter(g => !g.bad).length, m = c.groups.filter(g => !g.bad && g.who.length > 1).length;
-    const h = `<b>Par fechado</b><p>${c.ord.length ? `${ok} ${ok === 1 ? 'resposta valendo' : 'respostas valendo'} · ${m} ${m === 1 ? 'match' : 'matches'}` : 'Ninguém respondeu este par.'}</p>`;
+    const h = `<span class="cxnote-b">Par fechado</span><p>${c.ord.length ? `${ok} ${ok === 1 ? 'resposta valendo' : 'respostas valendo'} · ${m} ${m === 1 ? 'match' : 'matches'}` : 'Ninguém respondeu este par.'}</p>`;
     if (note.hidden || note.innerHTML !== h){ note.innerHTML = h; note.hidden = false; note.animate([{opacity:0}, {opacity:1}], {duration:300}); }
     return;
   }
@@ -6128,6 +6133,7 @@ function cxFront(cur){
   const f = $('#cxFront'); f.className = 'cxfront';
   f.innerHTML = `<small class="cxfront-s">${avChip(cur.id)}${esc(gName(cur.id))}</small><div class="cxans"><span class="cxans-t">${esc(cur.t)}</span><i class="cxstrike"></i></div><i class="cxsweep"></i>`;
   const len = cur.t.length; f.querySelector('.cxans').style.fontSize = len > 22 ? '22px' : len > 14 ? '27px' : '';
+  if (TV.on){ const b = document.createElement('div'); b.className = 'tvcx-fi'; b.append(f.children[0], f.children[1]); f.prepend(b); b.querySelector('.cxans').style.fontSize = tvCxFs(cur.t, $('#cxStage').clientWidth - 64); }
 }
 function cxFlip(anim){
   const fc = $('#cxFc'); fc.getAnimations().forEach(a => a.cancel());
@@ -6136,7 +6142,7 @@ function cxFlip(anim){
   fc.animate([{transform:'rotateY(0)'}, {transform:'rotateY(200deg) scale(1.06)', offset:.7}, {transform:'rotateY(180deg)'}], {duration:520, easing:'cubic-bezier(.3,.6,.3,1)'});
   cxSnd(() => { noise({f:2400, dur:.08, vol:.12}); tone({f:520, type:'triangle', dur:.12, vol:.05, delay:.3}); });
 }
-function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; cxRoot().querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxpip,.cxbig,.cxlink,.cxfan,.cxfw,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); modeEl.querySelectorAll('#cxOrd > span').forEach(e => { if (e.style.opacity) cxSetOp(e, ''); }); const fo = modeEl.querySelector('.cxfocus'); if (fo) fo.style.opacity = ''; }
+function cxClearFx(){ const fx = $('#cxFx'); if (fx) fx.innerHTML = ''; cxRoot().querySelectorAll('.cxstamp,.cxring,.cxcoin,.cxpip,.cxbig,.cxlink,.cxfan,.cxfw,.cxstage .cxmt,.cxstage .cxflash').forEach(e => e.remove()); cxRoot().querySelectorAll('#cxOrd > span,.tvcx-qa').forEach(e => { if (e.style.opacity) cxSetOp(e, ''); }); const fo = cxRoot().querySelector('.cxfocus'); if (fo) fo.style.opacity = ''; }
 /* veredito (mesma linguagem do Adedonha): o carimbo cai grande no meio da carta com uma onda,
    fica o tempo de ler e sai (sem ir para o canto: a carta já mostra o resultado). Vale: a carta pula, faíscas verdes e uma moeda voa até quem respondeu.
    Não vale: tremida, clarão vermelho, risco e o carimbo cai pesado levantando poeira. */
@@ -6176,7 +6182,7 @@ function cxVerdict(cur, fresh){
     f.querySelector('.cxans-t').animate([{opacity:1, transform:'none'}, {opacity:.5, transform:'translateY(3px) rotate(-1.5deg)'}], {duration:420, delay:380, easing:'cubic-bezier(.5,0,.5,1.4)', fill:'both'});
     stage.animate([{transform:'none'}, {transform:'translateY(5px) scale(.985)'}, {transform:'none'}], {duration:280, delay:d0 + 360});
     setTimeout(() => { if (s.isConnected) cxDust(stage, s, 0); }, d0 + 340);
-    const av = $(`#cxOrd [data-k="${cur.id}"]`); if (av) av.animate([{transform:'none'}, {transform:'translateX(-3px) rotate(-8deg)'}, {transform:'translateX(3px) rotate(6deg)'}, {transform:'none'}], {duration:360, delay:d0 + 420});
+    const av = cxRowAv(cur.id); if (av) av.animate([{transform:'none'}, {transform:'translateX(-3px) rotate(-8deg)'}, {transform:'translateX(3px) rotate(6deg)'}, {transform:'none'}], {duration:360, delay:d0 + 420});
     cxSnd(() => { tone({f:150, f2:60, type:'sawtooth', dur:.32, vol:.09, delay:.75}); noise({f:300, ft:'lowpass', dur:.22, vol:.16, delay:.75}); tone({f:220, type:'square', dur:.12, vol:.04}); });
     if (navigator.vibrate) try{ navigator.vibrate([30, 720, 80]); }catch(_){}
   }
@@ -6185,10 +6191,12 @@ function cxVerdict(cur, fresh){
    Moedas, selos de pontos e os avatares do match ficam direto no palco e podem passar da borda.
    A camada não tem z-index, então a ordem entre o que está dentro e fora dela continua pelo z-index de cada peça */
 const cxClip = stage => stage.querySelector('.cxclip') || stage;
+// quem está na fila: o lugar inteiro no celular, só o rosto na TV (lá o nome vem ao lado e não entra nos efeitos)
+const cxRowAv = id => $(`#cxOrd [data-k="${id}"] > .tvcx-qa`) || $(`#cxOrd [data-k="${id}"]`);
 /* a moeda sai da carta num arco até o avatar de quem respondeu; o avatar pula e mostra o valor (1 pt) */
 function cxCoin(stage, x, y, id, delay, txt){
   setTimeout(() => {
-    const av = $(`#cxOrd [data-k="${id}"]`); if (!stage.isConnected || !av) return;
+    const av = cxRowAv(id); if (!stage.isConnected || !av) return;
     const sr = rc(stage), ar = rc(av), tx = ar.left - sr.left + ar.width / 2, ty = ar.top - sr.top + ar.height / 2;
     const c = document.createElement('i'); c.className = 'cxcoin'; c.style.left = x + 'px'; c.style.top = y + 'px'; stage.appendChild(c);
     const mx = (tx - x) * .45, my = Math.min(ty - y, 0) - 40;
@@ -6219,10 +6227,10 @@ function cxMatch(cur, fresh){
   if (G.cfg.mfx === 'fan') return cxMatchFan(cur, who, gain);
   const stage = $('#cxStage'), fc = $('#cxFc'); if (!stage || !fc) return;
   const sr = rc(stage), cr = rc(fc), cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
-  const big = n >= 3, shown = who.slice(-10), m = shown.length, z = m <= 3 ? 46 : m <= 4 ? 40 : m <= 6 ? 34 : m <= 8 ? 30 : 27, live = [];
+  const big = n >= 3, shown = who.slice(-10), m = shown.length, z = (TV.on ? 1.2 : 1) * (m <= 3 ? 46 : m <= 4 ? 40 : m <= 6 ? 34 : m <= 8 ? 30 : 27), live = [];
   const add = (el, box = cxClip(stage)) => { box.appendChild(el); live.push(el); return el; };
   const T = (x, y, k = 1) => `translate(${x}px,${y}px) scale(${k})`;
-  const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
+  const rowAv = cxRowAv;
   // de onde cada um sai: o avatar na fila (ou o meio do topo, se estiver escondido no "+N")
   // (k: a escala que deixa o avatar grande do mesmo tamanho do da fila, para ele sair de lá sem pulo)
   const from = shown.map(id => { const a = rowAv(id); if (!a) return {x: cx, y: 24, k: .5}; const r = rc(a.querySelector('.mav') || a); return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, k: Math.max(.3, Math.min(1, r.width / z))}; });
@@ -6243,7 +6251,7 @@ function cxMatch(cur, fresh){
   const focus = stage.querySelector('.cxfocus');
   // a carta some de verdade enquanto o título está na tela (texto sobre texto confunde) e só volta depois que ele saiu
   const fd = cxMatchMs(n) - 200, bk = cxMatchMs(n) - 1150, o = v => Math.min(.99, v / fd);
-  focus.animate([{opacity:1, easing:'ease-out'}, {opacity:.04, offset:o(240)}, {opacity:.04, offset:o(bk + 260), easing:'ease-in-out'}, {opacity:1, offset:o(bk + 600)}, {opacity:1}], {duration: fd});
+  focus.animate([{opacity:1, easing:'ease-out'}, {opacity:TV.on ? 0 : .04, offset:o(240)}, {opacity:TV.on ? 0 : .04, offset:o(bk + 260), easing:'ease-in-out'}, {opacity:1, offset:o(bk + 600)}, {opacity:1}], {duration: fd});
   // 1) descem e se espalham em volta da carta
   clones.forEach((e, i) => e.animate([{transform:T(from[i].x, from[i].y, from[i].k)}, {transform:T(from[i].x, from[i].y - 10, from[i].k * 1.25), offset:.25}, {transform:T(ring[i].x, ring[i].y)}], {duration:480, delay:i * 50, easing:'cubic-bezier(.3,1.2,.5,1)', fill:'both'}));
   cxSnd(() => shown.forEach((_, i) => tone({f:523 + i * 120, type:'triangle', dur:.12, vol:.04, delay:i * .05})));
@@ -6300,7 +6308,7 @@ function cxMatchFan(cur, who, gain){
     const nm = gName(id), L = [...nm].length, nf = m >= 5 ? (L > 8 ? 12 : L > 5 ? 13.5 : 15) : (L > 14 ? 10.5 : L > 10 ? 11.5 : 0);
     e.innerHTML = `<em class="cxfan-p">2 pts</em>${avChip(id)}<span class="cxfan-n"${nf ? ` style="font-size:${nf}px"` : ''}>${esc(nm)}</span>${comp ? '' : `<span class="cxfan-b" style="font-size:${fs(t)}px">${esc(t)}</span>`}`; return e; });
   let wd = null; if (comp){ wd = add(document.createElement('div')); wd.className = 'cxfw'; wd.textContent = cur.t; }
-  const rowAv = id => $(`#cxOrd [data-k="${id}"]`);
+  const rowAv = cxRowAv;
   const sp = Math.min(12, 36 / Math.max(1, m - 1)), sc = m <= 2 ? .96 : m === 3 ? .86 : m === 4 ? .84 : m === 5 ? .78 : m === 6 ? .72 : .66;
   // com 5 ou mais, a largura da carta acompanha o passo do leque (só uma beirada de uma sob a outra)
   const step = m < 2 ? 0 : m >= 5 ? Math.min(104, (W - 76 - 10 * sc) / m) : Math.min(104, (W - 76 - cw * sc) / (m - 1));
@@ -10043,26 +10051,28 @@ function tvFluxoScene(){
   return {k:'w', t:'Segue o Fluxo', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
 function tvDie(k, w){ const f = cxFace(k); return `<span class="tvx-die" style="--c:var(--x${k})"><i class="tvx-die-i">${cxIcon(f[0])}</i><span class="tvx-die-b"${w ? ` style="width:${(w(cxWord(k), 800) + .15).toFixed(2)}em"` : ''}>${esc(cxWord(k))}</span><em class="tvx-die-s">${CX_COL[k].sh}</em></span>`; }
+// largura de um conceito na lista de pares: a mesma para os cinco, para os “+” ficarem todos na mesma linha
+const tvCxDw = tw => Math.max(...[0, 1, 2, 3, 4].map(k => tw(cxWord(k), 800))) + 4.9;
 const tvPair = (pi, w) => CX_PAIRS[pi].map(k => tvDie(k, w)).join('<i class="tvx-plus">+</i>');
 function tvConScene(){
   const c = G, ph = c.phase;
   if (ph === 'setup') return tvLounge('con');
   if (ph === 'roll'){
-    const port = innerHeight > innerWidth * 1.05, W = port ? 560 : 1180, Hh = port ? 860 : 470, S = tvStage();
+    const port = innerHeight > innerWidth * 1.05, W = port ? 560 : 1180, Hh = port ? 900 : 470, S = tvStage(false);
     const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
-    return {k:'roll' + c.round, t:`Rodada ${c.round}`, s: c.cfg.roll === 'deck' ? 'as cartas da rodada' : 'os dados da rodada', cls:'tvcx-roll', sm:true, h:`
+    return {k:'roll' + c.round, t:`Rodada ${c.round}`, s: c.cfg.roll === 'deck' ? 'as cartas da rodada' : 'os dados da rodada', cls:'tvcx-roll', strip:false, h:`
       <div class="tvcx-box" data-k="rl${c.round}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px"><div class="tvcxp tvrl ${port ? 'port' : ''}">${cxRollBox(false)}<div class="tvrp" id="tvRp"></div></div></div>`};
   }
   if (ph === 'write' || ph === 'collect'){
     const done = c.done || [];
     // escolha B: pares 1–5 | relógio e "N de M terminaram" | pares 6–10; o andamento de cada um vai no cartão da faixa
     const ids = tvIds(), nd = ids.filter(id => done.includes(id)).length, clk = !!(c.cfg.time || TM.run || TM.paused);
-    const S = tvStage(), f = tvEm(), port = tvPort(), cx = port ? 1 : Math.max(.85, Math.min(1.5, S.h / f / 24)), pw = tw => Math.max(...CX_PAIRS.map(([a, b]) => tw(cxWord(a), 800) + tw(cxWord(b), 800))) + 13.4, wr = (t, w) => tvTw(t, w) > 6.5 ? tvTw2(t, w) : tvTw(t, w);   // conceito comprido em duas linhas, do tamanho exato do texto
+    const S = tvStage(), f = tvEm(), port = tvPort(), cx = port ? 1 : Math.max(.85, Math.min(1.5, S.h / f / 24)), pw = tw => 2 * tvCxDw(tw) + 4.2, wr = (t, w) => tvTw(t, w) > 6.5 ? tvTw2(t, w) : tvTw(t, w);   // conceito comprido em duas linhas, do tamanho exato do texto
     const cw = port ? (S.w - 2 * f) / 2 : (S.w - 15 * cx * f - 5 * f) / 2, e1 = cw / pw(tvTw), e2 = cw / pw(wr), ln = e1 > .8 * e2 ? tvTw : wr, fx = Math.min(ln === wr ? e2 : e1, (port ? S.h - 9 * f : S.h) / 5 / 3, 1.9 * f);
     const col = (a, b) => CX_PAIRS.slice(a, b).map((_, j) => { const i = a + j; return `<div class="tvx-pr" data-k="${i}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i, ln)}</div>`; }).join('');
     return {k:'cwrite' + c.round, t: ph === 'collect' ? 'Tempo!' : 'Conectem!', s: ph === 'collect' ? 'recolhendo as conexões…' : `rodada ${c.round} · uma conexão para cada par`, cls:'tvx-write',
       badge: id => done.includes(id) ? {c:'tvx-pg ok', h:`${ico('ok', 3)} terminou`, v:1} : (v => ({c:'tvx-pg', h:`${v}/10`, v: v / 10}))(Math.min(10, tvProgOf(id))), h:`
-      <div class="tvx-mid" data-k="mid" data-list data-box style="--fx:${fx.toFixed(1)}px;--cx:${cx.toFixed(2)}em">
+      <div class="tvx-mid" data-k="mid" data-list data-box style="--fx:${fx.toFixed(1)}px;--cx:${cx.toFixed(2)}em;--dw:${tvCxDw(ln).toFixed(2)}em">
         <div class="tvx-col" data-k="c1" data-list>${col(0, 5)}</div>
         <div class="tvx-ctr" data-k="ctr" data-list>${clk ? `<div class="tvx-ring" data-k="ck">${tvClockHTML()}<small class="tvx-ring-s">Tempo restante</small></div>` : ''}
           <div class="tvx-cnt" data-k="cnt"><span class="tvx-cnt-n" data-flash>${nd}</span><span>de ${ids.length} ${nd === 1 ? 'terminou' : 'terminaram'}</span></div>
@@ -10084,21 +10094,71 @@ function tvConScene(){
   return {k:'w', t:'Junta 5', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
 }
 /* revelação: o palco é o MESMO do celular (cxRvSync dirige carta, carimbos, match, voto e lista), só ampliado; a TV põe o par grande ao lado */
-const TV_CXW = 1180, TV_CXH = 560, TV_CXPW = 560, TV_CXPH = 1040;
-function tvConReveal(){
-  const c = G, cur = c.cur;
-  // em cima, centralizado, o par colorido e o status; embaixo, em duas colunas, a palavra que está saindo (palco do celular) e a lista das que já saíram
-  const port = innerHeight > innerWidth * 1.05, W = port ? TV_CXPW : TV_CXW, Hh = port ? TV_CXPH : TV_CXH, S = tvStage();
-  const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
-  const nx = (c.ord || [])[c.ri];
-  const st = cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'ask' ? 'É repetida?' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : c.pend ? 'Par fechado' : nx ? 'Vez de ' + tvNm(nx) : '';
-  const panel = `<div class="tvcxp ${port ? 'port' : ''}"><div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
-      <div class="tvcxt">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
-      <div class="cxstage" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc" data-pgi="c"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
-      <div class="tvcxr"><div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div><div class="cxlist" id="cxList"></div></div></div><div class="cxfx" id="cxFx"></div></div>`;
-  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'tvcx-rev', sm:true, h:`
-    <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px">${panel}</div>`};
+/* revelação: a carta, os carimbos, o match, o voto e o voo são os do celular (cxRvSync), mas a cena é da TV: o par no alto, a carta grande com os
+   votos dentro dela, a lista ao lado e a fila da mesa, com os nomes, embaixo. O palco toma a proporção da tela, então nada sobra nem fica pequeno */
+function tvCxDim(){
+  const S = tvStage(false), port = tvPort(), W = port ? 520 : Math.max(840, Math.min(1120, 430 * S.w / S.h)), H = port ? Math.max(620, Math.min(900, 520 * S.h / S.w)) : Math.max(430, Math.min(560, W * S.h / S.w));
+  return {port, W: Math.round(W), H: Math.round(H), k: Math.max(.3, Math.min(S.w / W, S.h / H))};
 }
+function tvConReveal(){
+  const c = G, {port, W, H, k} = tvCxDim(), n = (c.ord || []).length;
+  // os dois conceitos têm a mesma largura: o “+” fica sempre no meio
+  const ws = CX_PAIRS[c.pi].map(cxWord), pf = Math.min(31, (W - 56) / 2 / (Math.max(...ws.map(w => tvTw(w, 800))) + 3.2));
+  // a lista já nasce no tamanho em que cabem todas as respostas do par, e nada encolhe no meio: poucas em duas linhas (nome e resposta), mais gente numa linha só (tvcx-l1) e mesa cheia em duas colunas (tvcx-l2)
+  const sh = n < 5 ? 280 : n < 9 ? 240 : 214, lh = port ? H - 130 - sh - Math.ceil(n / 4) * (n > 8 ? 37 : 40)  : H - (n > 8 ? 204 : 166), md = n * 51 - 9 <= lh ? 1 : n <= 8 ? 2 : 3, rw = md > 2 ? Math.ceil(n / 2) : Math.max(1, n), rh = Math.max(16, Math.min(md > 1 ? 34 : 54, (lh + 6) / rw - (md > 1 ? 6 : 9)));
+  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'tvcx-rev', strip:false, h:`
+    <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k.toFixed(3)};width:${(W * k).toFixed(0)}px;height:${(H * k).toFixed(0)}px"><div class="tvcxp ${port ? 'port' : ''}" style="width:${W}px;height:${H}px;--sh:${sh}px"><div class="cxrv tvcx-g ${md > 2 ? 'tvcx-w' : ''}" data-sig="cxrv|${c.round}|${c.pi}">
+      <div class="tvcxt" style="--pf:${pf.toFixed(1)}px">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
+      <div class="cxstage" id="cxStage"><div class="cxfocus"><div class="cxfc" id="cxFc" data-pgi="c"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
+      <div class="tvcxr"><div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div><div class="cxlist ${md > 1 ? 'tvcx-l1' : ''} ${md > 2 ? 'tvcx-l2' : ''}" id="cxList" style="--rh:${rh.toFixed(1)}px;--rw:${rw}"></div></div>
+      <div class="cxord tvcx-q" id="cxOrd"></div></div><div class="cxfx" id="cxFx"></div></div></div>`};
+}
+/* fila da mesa na TV: todo mundo com o nome, em fileiras iguais e numa letra só */
+function tvCxQ(box, ids){
+  const W = box.clientWidth, n = Math.max(1, ids.length), port = tvPort(), per = port ? Math.min(n, 4) : n > 8 ? Math.ceil(n / 2) : n, cw = Math.min(170, W / per), sg = ids.join() + W + ids.map(gName).join(); if (box._sg === sg) return; box._sg = sg;
+  const z = n > 8 ? 28 : 32, av = cw - z - 20, w1 = Math.max(1, ...ids.map(id => tvTw(gName(id), 700))), w2 = Math.max(1, ...ids.map(id => tvTw2(gName(id), 700))), f1 = av / w1, f2 = Math.min(13.5, av / w2);
+  box.style.cssText = `--cw:${(Math.floor(cw * 10) / 10 - .1).toFixed(1)}px;--z:${z}px;--qf:${Math.max(7, f1 >= 12.5 ? Math.min(16, f1) : Math.max(f1, f2)).toFixed(1)}px`;
+}
+// tamanho da resposta na carta: uma linha se couber grande, senão duas
+const tvCxFs = (t, W) => { const a = W / Math.max(1, tvTw(t, 800)), b = W / Math.max(1, tvTw2(t, 800)); return Math.max(20, a >= 36 ? Math.min(58, a) : Math.min(42, b)).toFixed(1) + 'px'; };
+// quantos rostos cabem numa linha da lista; o resto vira “+N”
+const tvCxWho = who => { const n = (G.ord || []).length, m = tvPort() ? 6 : n > 8 ? 4 : 6; return who.length > m ? who.slice(0, m - 1) : who; };
+// a faixa dos votos entra embaixo e a resposta sobe para o meio do que sobrou (encolhe só se precisar)
+function tvCxUp(t, on){
+  const st = t.parentNode, b = st.querySelector('.tvcx-fi'); if (!b) return;
+  const H = st.clientHeight, a = H - t.offsetHeight - 16, k = on ? Math.min(1, (a - 22) / Math.max(1, b.offsetHeight)) : 1;
+  b.style.transform = on ? `translateY(${((a - H) / 2 + 2).toFixed(1)}px) scale(${k.toFixed(3)})` : '';
+}
+/* votos dentro da carta: quem votou aparece no lado que escolheu; na contestação, cada um ocupa uma das vagas que faltam para anular */
+function tvCxVt(t, v){
+  const ids = gPlayers().map(p => p.id), contest = G.cfg.vote === 'contest', Y = v.yes.filter(x => ids.includes(x)), N = v.no.filter(x => ids.includes(x)), need = Math.ceil(ids.length / 2), left = ids.length - Y.length - N.length;
+  const K = v.n + (contest ? 'c' : 'v') + (contest ? need : ''); if (t._k !== K || !t.querySelector('.tvcx-v')){ t._k = K; t._h = '';
+    t.innerHTML = contest ? `${tpDl(v.dl, CX_DL, 0, 'tp-vc')}<div class="tvcx-v no one"><span class="tvcx-vl"><span class="tvcx-vn">0</span><span class="tvcx-vt"></span></span><span class="tvcx-va">${Array.from({length: need}, () => '<i class="tvcx-vg"></i>').join('')}</span></div>`
+      : `<div class="cxtb"><i class="cxtb-i y"></i><i class="cxtb-i n"></i></div><div class="tvcx-vs"><div class="tvcx-v ok"><span class="tvcx-vl"><span class="tvcx-vn">0</span><span>Vale</span></span><span class="tvcx-va"></span></div><span class="tvcx-vf"></span><div class="tvcx-v no"><span class="tvcx-vl"><span>Não vale</span><span class="tvcx-vn">0</span></span><span class="tvcx-va"></span></div></div>`;
+    t.classList.toggle('many', ids.length > 8); if (contest) TPC.sync(); }
+  const side = (el, L) => { const n = el.querySelector('.tvcx-vn'), b = el.querySelector('.tvcx-va');
+    if (n.textContent !== String(L.length)){ n.textContent = L.length; if (!calm()) n.animate([{transform:'scale(1)', easing:'ease-out'}, {transform:'scale(1.35)', offset:.35, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'none'}], {duration:420}); }
+    const old = new Map([...b.querySelectorAll('.tvcx-vm')].map(e => [e.dataset.k, e]));
+    L.forEach((id, i) => { let e = old.get(id); old.delete(id); if (!e){ e = document.createElement('span'); e.className = 'tvcx-vm'; e.dataset.k = id; e.innerHTML = avChip(id); if (!calm()) e.animate([{transform:'translateY(10px) scale(.2)', opacity:0, easing:'cubic-bezier(.2,1.5,.4,1)'}, {transform:'none', opacity:1}], {duration:380}); }
+      if (b.children[i] !== e) b.insertBefore(e, b.children[i] || null); }); old.forEach(e => e.remove());
+    if (contest){ const g = [...b.querySelectorAll('.tvcx-vg')], q = Math.max(0, need - L.length); g.forEach((e, i) => { e.hidden = i >= q; }); } };
+  if (contest){ side(t.querySelector('.tvcx-v'), N); setTx(t.querySelector('.tvcx-vt'), `de ${need} para anular`); return; }
+  const D = Math.max(1, ids.length);
+  t.querySelector('.cxtb-i.y').style.width = (Y.length / D * 100).toFixed(1) + '%'; t.querySelector('.cxtb-i.n').style.width = (N.length / D * 100).toFixed(1) + '%';
+  side(t.querySelector('.tvcx-v.ok'), Y); side(t.querySelector('.tvcx-v.no'), N); setTx(t.querySelector('.tvcx-vf'), left > 0 ? `${left === 1 ? 'falta' : 'faltam'} ${left}` : '');
+}
+// a resposta nova abre espaço: as outras deslizam até o lugar delas
+function tvCxMove(box, y0){
+  if (calm()) return;
+  y0.forEach(([x, y], el) => { if (!el.isConnected || el.classList.contains('empty')) return; const dx = x - el.offsetLeft, dy = y - el.offsetTop; if (!dx && !dy) return;
+    // passou para a outra coluna: some de um lado e surge no outro, sem atravessar a lista
+    el.animate(dx ? [{transform:'translateY(-14px)', opacity:0}, {transform:'none', opacity:1}] : [{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.3,.9,.3,1)'}); });
+}
+// resposta comprida na lista: a letra diminui até caber, nunca corta
+function tvCxFit(p){
+  p.querySelectorAll('.cxg').forEach(g => { const b = g.querySelector('.cxg-t'), k = g.dataset.s + g.clientWidth; if (g._k === k || !b.clientWidth) return; g._k = k; b.style.cssText = '';
+    [b, g.querySelector('.cxg-s')].forEach(e => { e.style.fontSize = ''; if (e.scrollWidth <= e.clientWidth || !e.clientWidth) return; const f0 = parseFloat(getComputedStyle(e).fontSize), f1 = f0 * e.clientWidth / e.scrollWidth * .98, f2 = e === b ? Math.min(f0 * .74, e.clientWidth / tvTw2(e.textContent, 800) * .97) : 0;
+      e.style.fontSize = Math.max(7, f1, f2).toFixed(1) + 'px'; if (f2 > f1){ e.style.whiteSpace = 'normal'; e.style.lineHeight = '1.02'; } }); }); }
 /* depois de cada redesenho da TV: mede a ampliação e deixa o código do celular dirigir o palco */
 function tvCxPost(root){
   const p = root.querySelector('.tvcxp');
@@ -10106,14 +10166,15 @@ function tvCxPost(root){
     const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
     try{ cxRollSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
     const rp = p.querySelector('#tvRp'), sg = G.roll.face.join();
-    if (rp && rp.dataset.k !== sg){ rp.dataset.k = sg; rp.innerHTML = CX_PAIRS.map((_, i) => `<div class="tvx-pr"><span class="tvx-n">${i + 1}</span>${tvPair(i)}</div>`).join(''); }
+    if (rp && rp.dataset.k !== sg){ rp.dataset.k = sg; const wr = Math.max(...[0, 1, 2, 3, 4].map(k => tvTw(cxWord(k), 800))) > 7 ? tvTw2 : tvTw, dw = tvCxDw(wr); rp.style.setProperty('--dw', dw.toFixed(2) + 'em'); rp.style.fontSize = Math.min(17, 556 / (2 * dw + 4.2)).toFixed(1) + 'px';
+      rp.innerHTML = CX_PAIRS.map((_, i) => `<div class="tvx-pr"><span class="tvx-n">${i + 1}</span>${tvPair(i, wr)}</div>`).join('');
+      const hx = (tvPort() ? 900 - rp.offsetTop : 470); if (rp.offsetHeight > hx) rp.style.fontSize = (parseFloat(rp.style.fontSize) * (hx - 45) / (rp.offsetHeight - 45)).toFixed(1) + 'px'; }
     return;
   }
   if (!p || !G || G.mode !== 'con' || G.phase !== 'reveal'){ if (!root.querySelector('.tvst-pal')) FXK = 1; return; }
   const w = p.getBoundingClientRect().width; FXK = w && p.offsetWidth ? w / p.offsetWidth : 1;
   try{ cxRvSync(); }catch(e){ nlog('tv-cx', String(e && e.message)); }
-  const ls = p.querySelector('#cxList'); if (ls) ls.classList.toggle('many', false);
-  const sx = p.querySelector('#tvcxSt'); if (sx){ const cur = G.cur, nx = (G.ord || [])[G.ri]; setTx(sx, cur ? (cur.st === 'vote' ? 'Votação' : cur.st === 'ask' ? 'É repetida?' : cur.st === 'match' ? 'Match!' : cur.st === 'verdict' ? (cur.ok ? 'Vale!' : 'Não vale') : 'Revelando…') : G.pend ? 'Par fechado' : nx ? 'Vez de ' + gName(nx) : ''); }
+  tvCxFit(p);
 }
 
 /* ================= sala online: pareamento por código, via rede pública Nostr (Trystero) ================= */
