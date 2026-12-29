@@ -616,6 +616,6 @@ Na v236, todo celular passa uma vez para “Completos”, mesmo quem tinha escol
 
 Pessoas confundiam o gato com uma sacola. Redesenhados: gato, pata, planeta (o anel não se encontrava), cachorro, pássaro, cogumelo e flor. A pata e o planeta também são os ícones de “Animais” (Super Senha e Impostor) e “Viagens” (É a Sua Cara), que mudam juntos. Dezenove novos no fim de `ICONS`. Quem estiver com uma versão antiga vê a inicial do nome no lugar de um ícone novo.
 
-## 32. Junta 5 no Telão (pronto no branch; falta o ok do dono para publicar e a conferência na TV)
+## 32. Junta 5 no Telão (publicado na v241; falta o dono conferir na TV)
 
 Queixa do dono: o “+” fora do lugar, elementos sobrepostos e a votação com o cartão do celular reduzido. Refeitos sorteio, escrita, revelação, votação, contestação e “Já saíram”, de 2 a 16 pessoas, deitado e em pé, tendo como exemplo a votação da Adedonha. O celular não mudou. Na revelação, a faixa com o placar deu lugar à fila da mesa com nomes (os pontos só mudam no fim da rodada). Teste: `node tests/tv-junta.js`.
