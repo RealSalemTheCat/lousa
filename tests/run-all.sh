@@ -51,6 +51,8 @@ LIM=600 run traco.js
 run traco-regras.js
 run riscao-folha.js
 CEL=320x568 SCH=light run riscao-folha.js
+run riscao-adivinha.js
+CEL=320x568 SCH=light TV=800x1280 run riscao-adivinha.js
 LIM=400 run icone-escuro.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11

@@ -16332,7 +16332,7 @@ function tcTurn(by, lt){
   TCD = {q, w:'', used: TCD.used, opts: tcOpts(d)};
   if (SIM.bots.some(b => b.card.id === d)){ const k = pick(Object.keys(TC_SK).filter(x => x !== TCD.lb)); TCD.lb = k; TCD.opts[0] = {w: k, c:'Objetos', lv:0}; }
   G.phase = 'pick'; G.tn = {d, q, tw, lv:0, mk:'', hits:[], feed:[], fn:0, hint:0, n: TCD.opts.length, at: Date.now(), by: by || '', lt: lt || '', dz, bp: G.cfg.tw === 'mix' && tw !== 'free' && G.cfg.twb ? TC_DZ[tw][0] : 0};
-  TCM = {q, s:0, look:null, ref:null, L:[]}; startTimer(G.cfg.ptime * 1000 + TCO_T.end + (G.step === 1 && !calm() ? CJ_O : 0)); tcTell();
+  TCM = tcNew(q, G.tn.d); startTimer(G.cfg.ptime * 1000 + TCO_T.end + (G.step === 1 && !calm() ? CJ_O : 0)); tcTell();
 }
 const tcMask = (w, up) => [...w].map((c, i) => /[\s-]/.test(c) ? c : up && up.includes(i) ? c : '_').join('');
 function tcPick(i){
@@ -16454,10 +16454,10 @@ const tcCp = st => Object.assign({}, st, {p: st.p.slice()});
 /* chegou um pedaço do desenho: entra no modelo e, no anfitrião, segue para todos. Devolve falso se falta um pedaço antes dele */
 function tcIn(m){
   if (!tcTn() || m.q !== G.tn.q || !Array.isArray(m.o)) return true;
-  if (TCM.q !== m.q) TCM = {q: m.q, s:0, look:null, ref:null, L:[]};
+  if (TCM.q !== m.q) TCM = tcNew(m.q, G.tn.d);
   if (!m.f){ if (m.s <= TCM.s) return true; if (m.s !== TCM.s + 1) return false; } else TCM.L = [];
   TCM.s = m.s; if (m.look){ const x = m.look, hx = v => /^#[0-9a-f]{3,8}$/i.test(v || ''); TCM.look = {theme: THEMES[x.theme] ? x.theme : 'lousa', variant: +x.variant || 0, texture: x.texture, noMargin: !!x.noMargin, ink: hx(x.ink) ? x.ink : '#ffffff', bg: hx(x.bg) ? x.bg : '#1d2b26'}; }
-  if (m.ref && m.ref.w > 0 && m.ref.h > 0) TCM.ref = {w: +m.ref.w, h: +m.ref.h};
+  if (m.ref && m.ref.w > 0 && m.ref.h > 0) TCM.ref = {w: +m.ref.w, h: +m.ref.h}; if (m.ref || m.look) TC_LAST[G.tn.d] = [TCM.look, TCM.ref];
   let cut = m.f ? 0 : Infinity, mv = null, re = false;
   for (const [k, a, b] of m.o){
     if (k === 'c'){ TCM.L.length = Math.min(TCM.L.length, a); cut = Math.min(cut, a); }
@@ -16480,22 +16480,34 @@ function tcMsg(m, pe){
   if (m.k === 'tcd'){ if (pe && (!tcTn() || !pe.card || pe.card.id !== G.tn.d)) return; if (!tcIn(m)){ if (pe) pe.send({k:'tcq'}); else tcAskAll(); } }
 }
 /* vez nova: a folha de quem vê começa em branco, sem esperar o primeiro traço (o desenho anterior ficava nela até lá) */
-function tcFresh(){ const t = tcTn(); if (t && G.phase !== 'show' && TCM.q !== t.q) TCM = {q: t.q, s:0, look: TCM.look, ref: TCM.ref, L:[]}; }
+function tcFresh(){ const t = tcTn(); if (t && G.phase !== 'show' && TCM.q !== t.q) TCM = tcNew(t.q, t.d); }
+const TC_LAST = {};   // a última folha de cada um: na vez seguinte da pessoa ela já nasce na forma e na cor certas
+function tcNew(q, id){ const m = TC_LAST[id] || [TCM.look, TCM.ref]; return {q, s:0, look: m[0], ref: m[1], L:[]}; }
 /* quadro que mostra o desenho ao vivo. i = traço que está saindo, n = pontos já mostrados dele; o que ficou para trás está pronto em base.
    O que chega é solto ao longo de uns 130 ms, então o traço corre em vez de pular de pedaço em pedaço */
 class TcView {
   constructor(el, o = {}){ this.el = el; this.i = 0; this.n = 0; this.base = document.createElement('canvas'); this.bi = 0; this.on = true; this.q = TCM.q; this.k = o.k || 1; this.build(); if (!o.from0) this.jump(); TcView.all.add(this); this.kick(); }
   build(){
-    const r = TCM.ref || {w:3, h:4}, lk = TCM.look; this.lk = lk; this.ar = r.w / r.h; this.rw = r.w; const pv = this.el.parentNode; pv.style.setProperty('--ar', this.ar.toFixed(4)); if (pv.parentNode && pv.parentNode.classList.contains('tc-mid')) pv.parentNode.classList.toggle('tc-ls', this.ar > 1.3);
+    const r = TCM.ref || {w:3, h:4}, lk = TCM.look; this.lk = lk; this.ar = r.w / r.h; this.rw = TCM.ref ? r.w : 0; const pv = this.el.parentNode; pv.style.setProperty('--ar', this.ar.toFixed(4)); if (pv.parentNode && pv.parentNode.classList.contains('tc-mid')) pv.parentNode.classList.toggle('tc-ls', this.ar > 1.3);
     renderMini(this.el, Object.assign({theme:'lousa', variant:0, text:'', strokes:[]}, lk || tcLook(), {glow: undefined})); this.c = this.el.querySelector('canvas'); this.size();
   }
-  size(){ const d = Math.min(TV.on ? 1.5 : 2.5, devicePixelRatio || 1), w = Math.round(this.el.clientWidth * d), h = Math.round(this.el.clientHeight * d); if (this.w === w && this.h === h && this.c.width === w) return; this.w = w; this.h = h; if (!this.ro && typeof ResizeObserver !== 'undefined'){ this.ro = new ResizeObserver(() => this.kick()); this.ro.observe(this.el); } for (const c of [this.c, this.base]){ c.width = Math.max(1, w); c.height = Math.max(1, h); } this.bi = 0; this.re = 1; }
+  size(){ const d = Math.min(TV.on ? 1.5 : 2.5, devicePixelRatio || 1), w = Math.round((this.fz ? this.fz[0] : this.el.clientWidth) * d), h = Math.round((this.fz ? this.fz[1] : this.el.clientHeight) * d); if (this.w === w && this.h === h && this.c.width === w) return; this.w = w; this.h = h; if (!this.ro && typeof ResizeObserver !== 'undefined'){ this.ro = new ResizeObserver(() => this.kick()); this.ro.observe(this.el); } for (const c of [this.c, this.base]){ c.width = Math.max(1, w); c.height = Math.max(1, h); } this.bi = 0; this.re = 1; }
   jump(){ this.i = TCM.L.length; this.n = 0; if (this.i){ this.i--; this.n = TCM.L[this.i].p.length; } this.re = 1; }
   replay(ms){ this.i = 0; this.n = 0; this.bi = 0; this.re = 1; const N = TCM.L.reduce((a, s) => a + this.len(s), 0); this.v = N / ms; this.kick(); }
   len(st){ return st.t === 'fill' || TC_SHAPE.has(st.t) ? 1 : st.p.length; }
-  /* quem desenha ganhou ou devolveu espaço: a folha vira a nova forma, com o desenho parado no lugar dele */
-  turn(){ const pv = this.el.parentNode, w0 = pv.offsetWidth, h0 = pv.offsetHeight, a = pv.getBoundingClientRect(), W0 = this.rw; this.build(); this.bi = 0; this.paint(); const w1 = pv.offsetWidth, h1 = pv.offsetHeight; if (calm() || !w0 || !w1 || !W0 || Math.abs(w1 - w0) + Math.abs(h1 - h0) < 2) return;
-    const b = pv.getBoundingClientRect(), z = b.width / w1 || 1, k = w0 / W0 / (w1 / this.rw); pv.animate([{transform:`translate(${(a.left - b.left) / z}px,${(a.top - b.top) / z}px) scale(${k})`, clipPath:`inset(0 ${Math.max(0, w1 - w0 / k)}px ${Math.max(0, h1 - h0 / k)}px 0)`}, {transform:'none', clipPath:'inset(0)'}], {duration:360, easing:'cubic-bezier(.3,.8,.3,1)'}); }
+  /* a folha de quem desenha tem outra forma (a vez começou e ela acabou de ser conhecida, ou a pessoa ganhou espaço): a moldura anda até a
+     nova medida, com o que está em volta acompanhando, e o desenho fica preso ao canto de cima. Papel de outra cor se troca por cima, devagar */
+  turn(){
+    const pv = this.el.parentNode, bx = TV.on ? pv.parentNode : pv, w0 = pv.offsetWidth, h0 = pv.offsetHeight, W0 = this.rw, old = this.el.firstChild, k0 = JSON.stringify(this.lk || tcLook()); this.still(); this.build(); if (TV.on) tcTvBox(bx, this.ar);
+    const w1 = pv.offsetWidth, h1 = pv.offsetHeight; this.size(); this.bi = 0; this.paint(); if (calm() || !w0 || !w1) return;
+    const E = {duration:420, easing:'cubic-bezier(.4,0,.15,1)'};
+    if (old && k0 !== JSON.stringify(this.lk || tcLook())){ old.style.zIndex = 3; this.el.appendChild(old); old.animate([{opacity:1}, {opacity:0}], E).onfinish = () => old.remove(); }
+    if (Math.abs(w1 - w0) + Math.abs(h1 - h0) < 2) return;
+    this.fz = [this.el.clientWidth, this.el.clientHeight]; const c = this.c, k = W0 ? w0 / W0 / (w1 / this.rw) : Math.min(w0 / w1, h0 / h1); Object.assign(c.style, {width: this.fz[0] + 'px', height: this.fz[1] + 'px', right:'auto', bottom:'auto', transformOrigin:'0 0'});
+    const a = this.gl = bx.animate([{width: w0 + 'px', height: h0 + 'px'}, {width: w1 + 'px', height: h1 + 'px'}], E); this.gc = c.animate([{transform:`scale(${k})`}, {transform:'none'}], E); a.onfinish = () => { if (this.gl === a) this.still(); };
+  }
+  /* encerra a passagem da moldura: o quadro volta a seguir o tamanho da caixa */
+  still(){ if (!this.fz) return; const c = this.c; this.fz = null; this.gl.cancel(); this.gc.cancel(); this.gl = this.gc = null; c.style.cssText = ''; this.kick(); if (!TV.on && TC_ME.r && G.phase === 'draw') TC_ME.r = this.el.parentNode.getBoundingClientRect(); }
   dirty(cut){ if (cut <= this.i){ this.i = Math.max(0, Math.min(cut, TCM.L.length - 1)); this.n = cut <= this.i ? 0 : 1e9; } if (cut < this.bi || cut === 0) this.bi = 0; this.re = 1; if (TCM.look !== this.lk || (TCM.ref && Math.abs(TCM.ref.w / TCM.ref.h - this.ar) > .001)){ this.turn(); this.bi = 0; } this.kick(); }
   /* traço trocado, ou objeto que andou: ele desliza do lugar antigo até o novo */
   redo(mv){ this.bi = 0; this.re = 1; this.mv = mv && !calm() ? Object.assign({t: performance.now()}, mv) : null; this.kick(); }
@@ -16535,7 +16547,9 @@ TcView.all = new Set();
 function tcHydrate(root){
   tcFresh();
   root.querySelectorAll('[data-tcv]').forEach(el => {
-    if (el._v && el._v.on && el._v.q === TCM.q){ el._v.size(); el._v.kick(); return; } if (el._v) el._v.off(); if (!el.clientWidth) return;
+    if (el._v && el._v.on && el._v.q === TCM.q){ el._v.size(); el._v.kick(); return; } if (el._v) el._v.off();
+    // a vez pode acabar com o teclado aberto e a folha sem espaço nenhum: ela nasce quando o lugar dela abrir
+    if (!el.clientWidth || !el.clientHeight){ if (!el._w && typeof ResizeObserver !== 'undefined'){ el._w = new ResizeObserver(() => { if (!el.clientWidth || !el.clientHeight) return; el._w.disconnect(); el._w = null; if (el.isConnected) tcHydrate(el.parentNode); }); el._w.observe(el); } return; }
     const rp = el.dataset.tcv === 'replay' && !calm(); el._v = new TcView(el, {from0: rp}); if (rp){ const v = el._v; v.replay(Math.min(3200, 900 + TCM.L.length * 160)); } });
   if (NET.role === 'guest' && tcTn() && (G.phase === 'draw' || G.phase === 'show') && !tcMine() && !TCM.s && TC_ME.fq !== G.tn.q){ const q = TC_ME.fq = G.tn.q; setTimeout(() => { if (tcTn() && G.tn.q === q && !TCM.s) tcAskAll(); }, 1500); }
 }
@@ -16917,7 +16931,7 @@ function tcNearFx(){
 }
 /* o teclado abriu ou fechou: a folha inteira encolhe ou cresce até o lugar novo e a lista passa para o lado (ou volta para baixo) */
 function tcKbMove(fit){
-  const L = ['.tc-v', '.tc-lw', '#tcMk'].map(k => modeEl.querySelector('.tc-dr ' + k)).filter(Boolean), was = modeEl.classList.contains('kb-on'); L.forEach(e => { if (e._kb) e._kb.cancel(); }); const a = L.map(e => e.getBoundingClientRect()); fit(); const lg = document.getElementById('tcLog'); if (lg) lg.scrollTop = 1e7; if (calm()) return;
+  const L = ['.tc-v', '.tc-lw', '#tcMk'].map(k => modeEl.querySelector('.tc-dr ' + k)).filter(Boolean), was = modeEl.classList.contains('kb-on'); const a = L.map(e => e.getBoundingClientRect()), vi = L[0] && L[0].firstElementChild; L.forEach(e => { if (e._kb) e._kb.cancel(); }); if (vi && vi._v) vi._v.still(); fit(); if (TC_ME.r && L[0]) TC_ME.r = L[0].getBoundingClientRect(); const lg = document.getElementById('tcLog'); if (lg) lg.scrollTop = 1e7; if (calm()) return;
   L.forEach((e, i) => { const r = e.getBoundingClientRect(), p = a[i]; if (!r.width || !p.width) return; const s1 = i ? 1 : p.width / r.width, dx = p.left - r.left, dy = p.top - r.top; if (Math.abs(dx) + Math.abs(dy) < 1 && Math.abs(s1 - 1) < .01) return;
     if (i === 1 && was !== modeEl.classList.contains('kb-on')){ e._kb = e.animate([{opacity:0}, {opacity:1}], {duration:260, delay:90, fill:'backwards'}); return; }
     e._kb = e.animate([{transformOrigin:'0 0', transform:`translate(${dx}px,${dy}px) scale(${s1})`}, {transformOrigin:'0 0', transform:'none'}], {duration:320, easing:'cubic-bezier(.3,.9,.3,1)'}); });
@@ -16940,6 +16954,8 @@ function tcClick(e){
   else act({t: {start:'start', next:'tcNext', again:'again'}[d.tc]}); return true;
 }
 /* ---------- Telão ---------- */
+/* a folha na TV: o maior tamanho desta forma no lugar que a cena reservou (TC_ME.bx = altura e largura) */
+function tcTvBox(e, ar){ const v = e.closest('.tc-tv'), b = TC_ME.bx; if (!v || !b) return; const w = Math.min(b[0] * ar, b[1]); v.style.setProperty('--w', w.toFixed(0) + 'px'); v.style.setProperty('--h', (w / ar).toFixed(0) + 'px'); }
 function tvTracoScene(){
   const t = G.tn, ph = G.phase;
   if (ph === 'setup') return tvLounge('traco');
@@ -16950,7 +16966,7 @@ function tvTracoScene(){
   // a folha manda na cena: em pé fica no meio, com a palavra de um lado e a mesa do outro; deitada ganha a largura
   // em pé: relógio e palavra lado a lado no alto, a folha com o que sobra, a mesa em colunas e o registro embaixo
   const rows = Math.max(1, ids.length), pc = rows > 8 ? 3 : 2, em = port ? Math.min(S1.w / 25, S1.h / 46) : Math.min(S1.w * .235 / 15.5, S1.h / 30), pr = Math.ceil(rows / pc), rh = port ? Math.min(2.7, 11 / pr) : Math.min(2.9, S1.h * .56 / em / rows);
-  const h = port ? S1.h - em * (7.6 + 1.6 + pr * rh + (tvPriv() ? 1 : 8.2)) : S1.h, w = Math.min(h * ar, port ? S1.w : S1.w * .52);
+  const h = port ? S1.h - em * (7.6 + 1.6 + pr * rh + (tvPriv() ? 1 : 8.2)) : S1.h, mw = port ? S1.w : S1.w * .52, w = Math.min(h * ar, mw); TC_ME.bx = [h, mw];
   return {k:'tc' + t.q, t: sh ? (t.hits.length ? (t.hits.length >= ids.length ? 'Todos acertaram!' : `${t.hits.length} de ${ids.length} acertaram`) : t.sk ? 'Vez encerrada' : 'Ninguém acertou') : `${tvNm(t.d)} desenha`, s:`${tcRd().toLowerCase()} · desenho ${G.ti + 1} de ${G.order.length}`, strip:false, cls:'tc-tvd', h:`<div class="tc-tv ${port ? 'port' : ''} ${sh ? 'sh' : ''}" data-k="tv" data-box data-list style="--e:${em.toFixed(1)}px;--w:${w.toFixed(0)}px;--h:${(w / ar).toFixed(0)}px;--pc:${pc};--sh:${S1.h.toFixed(0)}px;--rh:${rh.toFixed(2)}em;height:${S1.h.toFixed(0)}px">
     <div class="tc-tl" data-k="l" data-list>${sh ? '' : tvClockHTML()}<div class="tc-tw ${/ /.test(sh ? t.w : t.mk) ? 'tc-w2' : ''}" data-k="w">${tcMaskHTML(t, sh ? t.w : '')}</div><div class="tc-tm" data-k="m">${tcLvTag(t)}<span class="tc-tx">${sh ? (t.go ? `${tvNm(t.go)} chegou a ${ptTx(G.cfg.goal)}: última rodada` : t.g[t.d] ? `${tvNm(t.d)} ganhou ${ptTx(t.g[t.d])}` : 'sem pontos') : [t.lv ? `vale ${tcX(tcLv(t)[1])} para ${tvNm(t.d)}` : '', t.tw !== 'free' ? TC_TW[t.tw][0].toLowerCase() + (t.bp ? ` (+${t.bp})` : '') : ''].filter(Boolean).join(' · ')}</span></div></div>
     <div class="tc-ts" data-k="s"><div class="tc-v tc-tvv" data-k="v" data-keep><div class="tc-vi" data-tcv="live"></div></div></div>
