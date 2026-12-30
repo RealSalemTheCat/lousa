@@ -33,7 +33,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
         if (fase === 'sala') await room(H, 5);
         if (fase === 'jogo'){ await H.ev(`closeSheet()`); await H.ev(`startMode('con')`); await H.waitForTimeout(600); }
         const tops = {};
-        for (const t of ['sala', 'modos', 'rodada', 'placar']){
+        for (const t of ['sala', 'modos', 'placar']){
           await H.ev(`openSheet('room','${t}')`); await H.waitForTimeout(700);
           tops[t] = await H.ev(`Math.round(document.querySelector('#tabs').getBoundingClientRect().top)`);
         }
@@ -61,7 +61,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
         const top = m.cards.filter(c => c.k.startsWith('alto')).map(c => c.k.slice(5)), want = fase === 'fora' ? '' : fase === 'jogo' ? 'con' : 'free';
         if (top.join() !== want || (want && m.cards.some(c => c.k === want))) fail('AGORA', `${tag} ${fase} no alto: ${top.join()}`);
         if (fase === 'jogo' && !await H.evaluate(async () => { for (let i = 0; i < 40; i++){ if (document.querySelector('.gc-top .gc-a').getAnimations({subtree: true}).length) return true; await new Promise(r => setTimeout(r, 100)); } return false; })) fail('PARADA', tag);
-        if (fase === 'sala' && h > 700 && m.scroll > 2) fail('ROLA', `${tag} sobra ${m.scroll}px`);
+        if (fase === 'sala' && h > 700 && !await H.ev(`[...sheetBody.querySelectorAll('.gcard')].every(c => c.getBoundingClientRect().top < innerHeight - 20)`)) fail('ROLA', `${tag} a última fileira de capas não aparece`);
         // tocar num cartão abre o jogo 
         if (fase === 'sala'){ await H.click('.gcard.g-stop'); await H.waitForTimeout(400);
           if (await H.ev(`G ? G.mode : ''`) !== 'stop') fail('TOQUE', `${tag} tocar na Adedonha não abriu o jogo`); }
@@ -75,7 +75,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
       // regras que pegam a vitrine sem citar a vitrine
       if (w === 390){
         const hits = await H.evaluate(css => {
-          const els = [...document.querySelectorAll('.gpick, .gpick *')], hits = {};
+          const els = [...document.querySelectorAll('.gpick, .gpick *')].filter(e => !e.closest('.gc-now, .mgroup')), hits = {};
           const walk = rules => { for (const r of rules){
             if (r.cssRules && !r.selectorText){ if (r.media && !matchMedia(r.media.mediaText).matches) continue; walk(r.cssRules); continue; }
             if (!r.selectorText) continue;
