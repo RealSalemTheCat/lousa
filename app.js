@@ -4586,7 +4586,7 @@ function saveModeRules(){
    O som e o visual do tempo são do aparelho, não da predefinição. */
 const PD_I = {mark:'<path d="M6.5 4h11v16L12 15.8 6.5 20z"/>', chv:'<path d="M6 9l6 6 6-6"/>', ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', dots:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>'};
 const PD_G = {revMode:'together', rvl:'count', rvlFx:'own', timerDur:60};   // regras do Segue o Fluxo que moram fora de G.cfg
-const pdDef = m => ({stop: STOP_DEF, con: CX_DEF, rabisco: RS_DEF, senha: SS_DEF, impostor: IM_DEF, cara: CA_DEF, fluxo: {tie:'none', uniq2:false, inter:true, pool:0, poolK:6}})[m];
+const pdDef = m => ({stop: STOP_DEF, con: CX_DEF, rabisco: RS_DEF, senha: SS_DEF, impostor: IM_DEF, cara: CA_DEF, traco: TC_DEF, fluxo: {tie:'none', uniq2:false, inter:true, pool:0, poolK:6}})[m];
 const pdOn = () => !!(G && G.phase === 'setup' && NET.role === 'host' && !TV.on);
 const pdList = m => { const o = S.g.pres || (S.g.pres = {}); return o[m] || (o[m] = []); };
 /* prontas: vêm com o app, nos jogos que não têm a grade "Regras prontas" (Super Senha). [id, nome, foco, regras em uma linha, o que muda da fábrica].
@@ -4633,7 +4633,15 @@ const PD_READY = {
     ['micao', 'Pague o mico', 'Com prenda', 'o último paga, a cada 5 perguntas', {cfg:{rounds:15, board:5, prn:true, prW:['fim', 'placar'], prGap:5}}],
     ['cast', 'Castigo', 'Prenda sem dose', 'saiu 2 vezes na foto, paga prenda', {cfg:{score:'flee', prn:true, prW:['foto'], prEv:2, prT:['prenda']}}],
     ['fam', 'Em família', 'Para todas as idades', 'só leves, sem pimenta nem limite de tempo', {cfg:{lv:[1], vtime:0, pim:0, cats:['dia', 'fam', 'turma', 'futuro', 'mico', 'ese', 'tela', 'comida', 'viagem', 'ano', 'jeito', 'paixao', 'mao']}}],
-    ['marat', 'Maratona', 'Partida longa', '25 perguntas, ponto para a foto', {cfg:{rounds:25, score:'cards', board:5}}]]};
+    ['marat', 'Maratona', 'Partida longa', '25 perguntas, ponto para a foto', {cfg:{rounds:25, score:'cards', board:5}}]],
+  traco: [['clas', 'Clássica', 'Equilibrada', '2 rodadas, 1:20 por desenho', {}],
+    ['rapid', 'Relâmpago', 'Rapidez', '1 rodada, 40 s por desenho', {cfg:{rounds:1, time:40, ptime:10, hq:4}}],
+    ['meta', 'Corrida aos pontos', 'Disputa', 'vai até alguém somar 100 pts', {cfg:{endm:'goal', goal:100}}],
+    ['rol', 'Roleta', 'Com desafios', 'um desafio valendo mais a cada 3 desenhos', {cfg:{tw:'draw', twx:3}}],
+    ['louco', 'Mão torta', 'Bagunça', 'cada vez sai um desafio diferente', {cfg:{tw:'mix', time:90}}],
+    ['escuro', 'No escuro', 'Mais difícil', 'sem o tamanho da palavra nem aviso de quase', {cfg:{sl:'dica', near:false, hq:4}}],
+    ['calma', 'Sem correria', 'Capricho no desenho', '2:30 por desenho e 3 trocas de palavra', {cfg:{rounds:1, time:150, ptime:40, mix:3, hq:2}}],
+    ['marat', 'Maratona', 'Partida longa', '4 rodadas, roleta a cada 5 desenhos', {cfg:{rounds:4, tw:'draw', twx:5}}]]};
 /* ícone e cor de cada pronta: a mesma paleta das regras prontas do Super Senha; a equilibrada é sempre a laranja */
 const PD_FACE = {
   stop: {clas:['users', '#ffad2a'], relam:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], fora:['bulb', '#c0ca33'], pop:['tv', '#9fb3c8'], kids:['smile', '#3ddc84']},
@@ -4641,7 +4649,8 @@ const PD_FACE = {
   con: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], calma:['leaf', '#3ddc84'], marat:['trophy', '#b993ff']},
   rabisco: {clas:['card', '#ffad2a'], app:['phone', '#4fc3f7'], rapid:['bolt', '#5aa9ff'], saco:['bag', '#b993ff'], atel:['pencil', '#ff8fb1']},
   impostor: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], escuro:['eye', '#b993ff'], cump:['swap', '#ff5d6c'], pop:['tv', '#9fb3c8'], kids:['smile', '#3ddc84'], mico:['gift', '#ff5c9a'], multa:['target', '#4fb8ff']},
-  cara: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], apont:['hand', '#c0ca33'], foge:['eye', '#2fc7b5'], pic:['flame', '#ff5d6c'], mad:['moon', '#c86bff'], turma:['bag', '#b993ff'], ano:['gift', '#ff8fb1'], micao:['gift', '#ff5c9a'], cast:['camera', '#4fb8ff'], fam:['smile', '#3ddc84'], marat:['trophy', '#9fb3c8']}};
+  cara: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], apont:['hand', '#c0ca33'], foge:['eye', '#2fc7b5'], pic:['flame', '#ff5d6c'], mad:['moon', '#c86bff'], turma:['bag', '#b993ff'], ano:['gift', '#ff8fb1'], micao:['gift', '#ff5c9a'], cast:['camera', '#4fb8ff'], fam:['smile', '#3ddc84'], marat:['trophy', '#9fb3c8']},
+  traco: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], meta:['target', '#ff5d6c'], rol:['swap', '#b993ff'], louco:['hand', '#ff8fb1'], escuro:['eye', '#9fb3c8'], calma:['leaf', '#3ddc84'], marat:['trophy', '#c0ca33']}};
 const pdReady = m => (PD_READY[m] || []).map(([id, n, f, d, x]) => {
   const v = {cfg: Object.assign({}, pdDef(m), x.cfg)};
   (PD_VIS[m] || []).forEach(k => { if (!(x.cfg && k in x.cfg) && G.cfg[k] !== undefined) v.cfg[k] = G.cfg[k]; });
@@ -4678,6 +4687,7 @@ function pdSum(m, v){
   if (m === 'con') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.time ? t(c.time) : 'sem limite'} · ${c.roll === 'deck' ? 'cartas' : 'dados'}`;
   if (m === 'rabisco') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${{bag:'saco preto', app:'banco do app'}[c.src] || 'cartas do jogo'} · ${c.dt ? t(c.dt) + ' para desenhar' : 'sem limite'}`;
   if (m === 'cara') return `${P2(c.rounds, 'pergunta', 'perguntas')} · ${c.vt === 'hand' ? 'apontando' : 'voto no celular'}${(c.src || []).includes('bag') ? ' · saco preto' : ''}${c.vt === 'hand' ? '' : c.vtime ? ` · ${t(c.vtime)} para votar` : ' · votação sem limite'}`;
+  if (m === 'traco') return `${c.endm === 'goal' ? `até ${ptTx(c.goal)}` : P2(c.rounds, 'rodada', 'rodadas')} · ${t(c.time)} por desenho${c.tw === 'free' ? '' : ' · ' + TC_TW[c.tw][0].toLowerCase()}`;
   if (m === 'impostor') return `${P2(c.rounds, 'rodada', 'rodadas')} · ${c.imps ? P2(c.imps, 'impostor', 'impostores') + ' · ' : ''}${(c.src || []).includes('bag') ? 'saco preto · ' : ''}${c.vtime ? t(c.vtime) + ' para votar' : 'votação sem limite'}`;
   if (c.mode === 'tf') return `Três Fases · ${P2(c.rCards, 'senha', 'senhas')} · ${t(c.time)} por vez`;
   return `${c.mode === 'lr' ? 'Rajada' : 'Carta na Testa'} · ${t(c.mode === 'lr' ? c.lrTime : c.time)} · ${{lim:'pulos limitados', cost:'pulo custa ponto'}[c.skipMode] || 'pulos livres'}`;
@@ -4828,6 +4838,7 @@ function bkRules(m, v){
   if (!isObj(v) || !isObj(v.cfg)) return null; bkLike(v.cfg, pdDef(m)); const strs = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
   if (m === 'senha'){ for (const k of Object.keys(v.cfg)) if (k !== 'preset' && k !== 'cats'){ const x = ssCfgOk(k, v.cfg[k]); if (x === undefined) delete v.cfg[k]; else v.cfg[k] = x; } if ('cids' in v) v.cids = strs(v.cids); }
   if (m === 'impostor' || m === 'cara') for (const k of Object.keys(v.cfg)){ const x = (m === 'cara' ? caCfgOk : imCfgOk)(k, v.cfg[k]); if (x === undefined) delete v.cfg[k]; else v.cfg[k] = x; }
+  if (m === 'traco') for (const k of Object.keys(v.cfg)){ const x = tcCfgOk(k, v.cfg[k]); if (x === undefined) delete v.cfg[k]; else v.cfg[k] = x; }
   if (m === 'fluxo') v.g = isObj(v.g) ? bkLike(v.g, PD_G) : {};
   return v;
 }
@@ -8004,6 +8015,7 @@ function loungeArt(mode){
   if (mode === 'senha') return ssArt();
   if (mode === 'impostor') return imArt();
   if (mode === 'cara') return caArt();
+  if (mode === 'traco') return `<div class="lg-art lg-rx">${gcRx()}</div>`;
   if (mode === 'con') return `<div class="lg-art lg-dice">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k});--r:${[-12, 7, -4, 10, -8][k]}deg;--d:${k * 90}ms">${cxIcon(CX_COL[k].d[0][(k * 2 + 1) % 6][0])}</i>`).join('')}</div>`;
   if (mode === 'rabisco') return `<div class="lg-art lg-nbs">${gcNbs()}</div>`;
   if (mode === 'fluxo') return `<div class="lg-art lg-fish">${[[0, 0], [1, 18], [2, -14], [3, 10], [4, -2]].map(([k, y]) => `<i class="${k === 3 ? 'rev' : ''}" style="--y:${y}px;--d:${k * 110}ms;--x:${k * 16 - 32}px">${svg(FISH, 1.7)}</i>`).join('')}</div>`;
@@ -8013,6 +8025,7 @@ function loungeInfo(mode){
   if (mode === 'senha') return ssLounge();
   if (mode === 'impostor') return imLounge();
   if (mode === 'cara') return caLounge();
+  if (mode === 'traco') return tcLounge();
   const cfg = G.cfg, B = s => `<b>${s}</b>`;
   if (mode === 'rabisco'){
     const n = gPlayers().length, S = rsPages(Math.max(2, n), cfg.maxp), sc = cfg.score;
@@ -8338,7 +8351,7 @@ function afterMode(){
    demanda. Se ele não carregar, vale o fim simples (cerHTML e cerRun), que continua montado por baixo e é também a fonte dos botões. */
 const PF = {el:null, sh:null, k:'', sig:'', fail:'', q:2, js:null, tj:null, cp:null, mf:'', gd:'', lr:0};
 const PF_VER = ((document.querySelector('script[src*="app.js?v="]') || {}).src || '').split('?v=')[1] || '0';   // o mesmo número do index.html
-const PF_C = {stop:['#ff3d63', '#ffad2a'], fluxo:['#1fa2ff', '#3fe0cf'], con:['#9a6bff', '#ffc53d'], rabisco:['#5f62ff', '#9fd0ff'], senha:['#ff9d1a', '#b993ff'], impostor:['#ff4fa8', '#ffc46b'], cara:['#1fc77e', '#e3f05a']};
+const PF_C = {stop:['#ff3d63', '#ffad2a'], fluxo:['#1fa2ff', '#3fe0cf'], con:['#9a6bff', '#ffc53d'], rabisco:['#5f62ff', '#9fd0ff'], senha:['#ff9d1a', '#b993ff'], impostor:['#ff4fa8', '#ffc46b'], cara:['#1fc77e', '#e3f05a'], traco:['#ff7a45', '#ffc53d']};
 const PF_LOCK = '<path class="pf-trh" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/>';
 const pfWait = ms => new Promise(r => setTimeout(r, ms));
 const pfJs = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
@@ -8371,7 +8384,7 @@ function pfWant(){
 }
 function pfData(){
   const m = G.mode, rows = pfRows(), fl = m === 'fluxo', lbl = v => `${v} ${fl ? v === 1 ? 'peixe' : 'peixes' : v === 1 ? 'pt' : 'pts'}`, a = rows[0], b = rows[1];
-  const aw = m === 'con' ? conAwards() : fl ? fluxoAwards() : m === 'rabisco' ? rsAwards() : m === 'senha' ? ssAwards() : m === 'impostor' ? imAwards() : m === 'cara' ? caAwards() : stopAwards(), T = m === 'senha' && G.cfg.fmt === 'teams';
+  const aw = m === 'con' ? conAwards() : fl ? fluxoAwards() : m === 'rabisco' ? rsAwards() : m === 'senha' ? ssAwards() : m === 'impostor' ? imAwards() : m === 'cara' ? caAwards() : m === 'traco' ? tcAwards() : stopAwards(), T = m === 'senha' && G.cfg.fmt === 'teams';
   return {g: m, n: rows.length, nm: MODE_NM[m], ic: m === 'rabisco' ? svg(RS_ICON, 1.8, 'pf-sv') : svg((MODES.find(x => x[0] === m) || MODES[0])[3], 2, 'pf-sv'), inv: fl ? 1 : 0, c1: PF_C[m][0], c2: PF_C[m][1], rows, lbl, team: T,
     why: b.f === a.f && a.st > b.st ? `desempatou com ${a.st} ${a.st === 1 ? 'match' : 'matches'}` : `venceu com ${lbl(a.f)}`,
     last: gLastRd() ? {seal: 1, t:'Última rodada', k:'Placar lacrado', d:'Só os pontos desta rodada. O total sai agora.'} : fl ? {t:'O cardume acabou!', k:'Placar final', d:'Vence quem pegou menos peixes.'} : {t:'Fim da partida', k:'Placar final', d:'Hora de ver quem ganhou.'},
@@ -8439,11 +8452,13 @@ document.addEventListener('click', e => {
 /* ---------- última rodada: o total fica lacrado até a final ---------- */
 /* esta é a última? (partida de uma rodada só não tem o que lacrar) */
 function gLastRd(){
+  // Riscão: a última rodada; na partida de uma rodada só, o último desenho
+  if (tcOn()) return !!G.tn && tcLast() && !(G.cfg.endm === 'goal' && !G.cfg.gfin) && (G.round > 1 || G.ti >= G.order.length - 1);
   if (!G || !(G.round > 1)) return false; const c = G.cfg;
   return G.mode === 'stop' ? !!G.last : G.mode === 'con' || G.mode === 'impostor' || G.mode === 'cara' ? G.round >= c.rounds : G.mode === 'rabisco' ? c.score !== 'none' && G.round >= c.rounds : G.mode === 'senha' ? !!G.scoreEnd || c.endm !== 'goal' && !(c.rounds && c.rSame) && G.round >= ssPassesMax() : false;
 }
-const GSEAL = {stop:/^summary$/, con:/^score$/, rabisco:/^(reveal|recap)$/, senha:/^(prep|play|vez|score)$/, impostor:/^(score|pay)$/, cara:/^(vote|reveal)$/};
-const gSealed = () => gLastRd() && GSEAL[G.mode].test(G.phase);
+const GSEAL = {stop:/^summary$/, con:/^score$/, rabisco:/^(reveal|recap)$/, senha:/^(prep|play|vez|score)$/, impostor:/^(score|pay)$/, cara:/^(vote|reveal)$/, traco:/^(pick|draw|show)$/};
+const gSealed = () => gLastRd() && GSEAL[G.mode].test(G.phase) && !(tcOn() && G.tn.go && G.phase === 'show');   // quem chegou à meta aparece antes de o placar fechar
 const sealHTML = tx => `<div class="pf-trk"><span class="pf-trl">${svg(PF_LOCK, 2.3, 'pf-sv')}</span><span class="pf-trx"><b class="pf-trk1">Placar lacrado</b><small class="pf-trk2">${tx || 'Só os pontos desta rodada. O total sai na final.'}</small></span></div>`;
 const sgn = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
 /* a mesma tela na TV: os pontos da rodada na ordem da mesa, sem lugar nem total */
@@ -10200,7 +10215,7 @@ function tvPairScene(){
   if (joining) return {k:'joining', t:'Telão', s:'conectando', strip:false, h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Entrando na sala ${esc(joining)}…</b><span>${esc(TV.note || '')}</span></div>`};
   const ok = relayOK(), up = TVC.R && TVC.R.ok();
   return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
-    <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara'].map(m => `<div class="tvpair-g"><div class="tvpair-ar gc-cv g-${m}">${gcBg(m)}<div class="tv-art gc-tva">${gcArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
+    <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', 'traco'].map(m => `<div class="tvpair-g"><div class="tvpair-ar gc-cv g-${m}">${gcBg(m)}<div class="tv-art gc-tva">${gcArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
     <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Junta 5, Rabisco Sem Fio, Super Senha, Impostor e É a Sua Cara na tela grande</span></div>
     ${ok ? `<div class="tvpair-code" data-k="code${P ? P.code : ''}">${P ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
@@ -10224,7 +10239,7 @@ const tvNf = (nm, max) => { const w = Math.max(...String(nm || 'Jogador').split(
 // tamanho de cada pessoa na sala de espera: o maior que cabe ao lado do convite
 const tvLbS = n => { const S = tvStage(false), f = tvEm(), p = tvPort(), F = tvFill(n, p ? S.w : Math.min(S.w, 80 * f) - 29 * f, p ? S.h - 37 * f : S.h - 19 * f, {w: 9.4, h: 8.6, max: 1.75 * f, orf: .35}); return Math.max(.45, F.e / f).toFixed(2); };
 function tvLobby(rs){
-  const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Junta 5'], ['rabisco', 'Rabisco Sem Fio'], ['senha', 'Super Senha'], ['impostor', 'Impostor'], ['cara', 'É a Sua Cara']];
+  const games = [['stop', 'Adedonha'], ['fluxo', 'Segue o Fluxo'], ['con', 'Junta 5'], ['rabisco', 'Rabisco Sem Fio'], ['senha', 'Super Senha'], ['impostor', 'Impostor'], ['cara', 'É a Sua Cara'], ['traco', 'Riscão']];
   return {k:'lobby', t: rs.length < 2 ? 'Chama a turma!' : 'Sala de espera', s:`sala de ${esc(NET.hostName || 'anfitrião')}`, qr:true, strip:false, cls:'sc-lobby', h:`
     <div class="tvlb-row" data-k="row" data-list data-box>
       <section class="tvlb-join" data-k="join" data-list>${NET.code ? `<div class="tvlb-inv" data-k="inv" data-list><small data-k="h">Entre pelo celular</small>
@@ -11645,7 +11660,7 @@ $('#nameScore').addEventListener('click', e => { e.stopPropagation(); if (presen
 $('#nameScore').addEventListener('pointerdown', e => e.stopPropagation());
 function renderScoreTag(){
   const el = $('#nameScore');
-  if (G && (G.mode === 'fluxo' || G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco' || G.mode === 'senha' || G.mode === 'impostor' || G.mode === 'cara') && G.phase !== 'setup'){
+  if (G && (G.mode === 'fluxo' || G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco' || G.mode === 'senha' || G.mode === 'impostor' || G.mode === 'cara' || G.mode === 'traco') && G.phase !== 'setup'){
     // no modo de jogo o placar vem do próprio jogo: peixes (menos é melhor) ou pontos
     const fl = G.mode === 'fluxo', ids = gAll(), val = id => fl ? (G.fish[id] || 0) : (G.totals[id] || 0);
     const me = val(myId()), pos = 1 + ids.filter(id => fl ? val(id) < me : val(id) > me).length;
@@ -12154,6 +12169,7 @@ const PR_CK = {cara: e => caClick(e), impostor: e => imClick(e)};
 /* de volta à preparação: o resumo acende por um instante, no lugar em que a pessoa tocou */
 function prGlow(){ const r = modeEl.querySelector('.pr-go'); if (r && !calm()) r.animate([{backgroundColor:'color-mix(in srgb,var(--accent) 30%,transparent)'}, {backgroundColor:'color-mix(in srgb,var(--accent) 0%,transparent)'}], {duration:900}); }
 
+const TC_ICON = '<path d="M3 17c2.4-7 5-9 7-6.4s.6 6.6 3 6.6 2.6-5 5-6.2"/><path d="M17.2 4.6l2.6 2.6-5 5-3.2.6.6-3.2z"/>';
 const CA_ICON = '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.6v.1M15 9.6v.1"/><path d="M8.4 13.6c2 2.6 5.2 2.6 7.2 0"/>';
 const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, STOP! e correção juntos.','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2"/>', '2 ou mais'],
   ['fluxo','Segue o Fluxo','Responda o que a maioria vai responder. Use as cartas do jogo; o resto fica no celular.', FISH, '4 a 8 ou mais'],
@@ -12161,12 +12177,13 @@ const MODES = [['stop','Adedonha / Stop','Letra sorteada, categorias votadas, ST
   ['rabisco','Rabisco Sem Fio','Desenhe a palavra, passe adiante, adivinhe o desenho do colega. Veja no que a palavra virou.',RS_ICON, '4 a 8 ou mais'],
   ['senha','Super Senha','Dê a dica sem dizer a senha: Carta na Testa, Rajada ou Três Fases, em equipes ou todos com todos.', SS_ICON, '2 ou mais · ideal 4 a 10'],
   ['impostor','Impostor','Todos recebem a mesma palavra, menos um. Dê sua dica, desconfie e vote.', IM_ICON, '3 a 16'],
-  ['cara','É a Sua Cara','Quem da mesa é a cara desta pergunta? Todos votam em segredo e a turma ri do resultado.', CA_ICON, '3 a 16']];
+  ['cara','É a Sua Cara','Quem da mesa é a cara desta pergunta? Todos votam em segredo e a turma ri do resultado.', CA_ICON, '3 a 16'],
+  ['traco','Riscão','Um desenha na lousa, a mesa vê cada traço na hora e corre para adivinhar.', TC_ICON, '2 ou mais · ideal 4 a 10']];
 
 // quantos jogadores: só uma indicação para o anfitrião (nada é bloqueado)
 const PPL_I = '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.3c1.8.7 3 2.3 3.4 4.7"/>';
 const pplHTML = t => t ? `<span class="gc-p">${svg(PPL_I, 2, 'gc-pi')}<span class="gc-pt">${t}</span></span>` : '';
-const GTAG = {stop:'Uma letra, várias categorias, um STOP!', fluxo:'Pense como a maioria', con:'Ache o que liga dois conceitos', rabisco:'Desenhe, passe, adivinhe e ria', senha:'Dê a dica, a mesa adivinha', impostor:'Todos sabem a palavra, menos um', cara:'Quem da turma é a cara disso?'};
+const GTAG = {stop:'Uma letra, várias categorias, um STOP!', fluxo:'Pense como a maioria', con:'Ache o que liga dois conceitos', rabisco:'Desenhe, passe, adivinhe e ria', senha:'Dê a dica, a mesa adivinha', impostor:'Todos sabem a palavra, menos um', cara:'Quem da turma é a cara disso?', traco:'Um desenha, todos correm para adivinhar'};
 /* escolha de jogos: "estante de capas" (mockups/escolha-de-jogos.html). No alto, grande, o que está acontecendo na sala; embaixo, as
    capas do resto, duas por linha. Cada jogo tem capa própria (cor, desenho de fundo e arte), igual nos dois temas e no Telão.
    Toda classe começa com gc- (mais gcard, gpick e a cor g-<jogo>). Jogo novo: a cor em app.css, uma arte em gcArt, um fundo em GC_BG
@@ -12179,6 +12196,7 @@ const GC_BG = {
   senha: Array.from({length: 28}, (_, i) => `<circle cx="${14 + i % 7 * 29}" cy="${14 + Math.floor(i / 7) * 36}" r="5"/>`).join(''),
   impostor: Array.from({length: 12}, (_, i) => { const x = 20 + i % 4 * 54 + (i >> 2 & 1) * 27, y = 18 + (i >> 2) * 44; return `<path d="M${x} ${y - 22}l15 22-15 22-15-22z"/>`; }).join(''),
   cara: [[8, 10, 58, 44], [74, -14, 58, 44], [140, 14, 58, 44], [-22, 66, 58, 44], [42, 62, 58, 44], [108, 70, 58, 44], [172, 78, 58, 44], [12, 122, 58, 44], [82, 118, 58, 44], [148, 128, 58, 44]].map(([x, y, w, h]) => `<path d="M${x} ${y + 10}v-10h10M${x + w - 10} ${y}h10v10M${x + w} ${y + h - 10}v10h-10M${x + 10} ${y + h}h-10v-10"/>`).join(''),
+  traco: '<path stroke-width="9" stroke-linecap="round" d="M70-6C60 34 100 44 118 8s46-14 30 24-6 52 26 34 40 10 22 40M20 60c30-20 48 6 30 30s20 40 48 16 46 0 30 30"/>',
   free: '<path d="M-5 40H205M-5 80H205M-5 120H205"/>'};
 const gcBg = k => `<svg class="gc-bg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${GC_BG[k] || GC_BG.free}</svg>`;
 /* Rabisco: os cadernos do jogo, folha clara com a lombada na cor de cada um. Atrás, um palpite; na frente, o desenho.
@@ -12189,6 +12207,11 @@ function gcNbs(){
     '<path class="gc-dr gc-ink" pathLength="1" d="M56 58v-6h-3c1-17 26-19 28-1 1-10 12-9 11-2-1 4-7 4-11 4h-4v6m0-6H56"/><g class="gc-pg"><path class="gc-nbp" d="M46 13h44a7 7 0 0 1 7 7v44a7 7 0 0 1-7 7H46z"/><path class="gc-ln" d="M53 53H91"/><text class="gc-gs" x="72" y="48">jabuti?</text><rect class="gc-gz" x="49" y="34" width="46" height="18"/></g>')}
     <g transform="rotate(6 66 100) translate(16 1)"><g class="gc-pn"><path d="M91 66l3-9 14-17 6 5-14 17z" fill="#ffc53d"/><path d="M91 66l3-9 6 5z" fill="#fff3d6"/></g></g></svg></i>`;
 }
+/* Riscão: a lousa com o desenho de agora e, em volta, os palpites da mesa: um erra, o outro acerta */
+const gcRx = () => `<i class="gc-rxs"><svg class="gc-rxv" viewBox="0 0 150 84" aria-hidden="true"><g transform="rotate(-4 75 44)"><rect class="gc-rxz" x="31" y="10" width="88" height="72" rx="9"/><rect class="gc-rxb" x="31" y="6" width="88" height="72" rx="9"/>
+  <path class="gc-rxl gc-rx1" pathLength="1" d="M47 45c2-33 54-33 56 0c-4-6-10-6-14 0c-4-6-10-6-14 0c-4-6-10-6-14 0c-4-6-10-6-14 0"/><path class="gc-rxl gc-rx2" pathLength="1" d="M75 45v20c0 8-11 8-11 1"/><path class="gc-rxl gc-rx3" d="M42 24l-3 7M110 22l-3 7M104 58l-3 7"/></g>
+  <g class="gc-rxp gc-rxq"><path d="M10 12h26a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H24l-9 8 1-8h-6a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8Z" fill="#fffaf0"/><path class="gc-rxk" d="M17 21l12 11M29 21 17 32" stroke="#e8354f"/></g>
+  <g class="gc-rxp gc-rxo"><path d="M114 36h26a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8h-6l1 9-10-9h-11a8 8 0 0 1-8-8V44a8 8 0 0 1 8-8Z" fill="#ffc53d"/><path class="gc-rxk" d="M118 51l6 6 12-13" stroke="#2a1500"/></g></svg></i>`;
 /* Super Senha: três cartas de duas faces; .gc-sb é a face de trás, que aparece quando a carta vira */
 const gcSc = (n, r, f, bk, t) => `<i class="gc-sc" style="--r:${r}deg"><i class="gc-sf gc-sf${n}">${f}</i><i class="gc-sf gc-sb gc-sf${bk}">${t}</i></i>`;
 function gcArt(k){
@@ -12200,13 +12223,14 @@ function gcArt(k){
   if (k === 'senha') return w('', gcSc(1, -11, '?', 2, 'girafa') + gcSc(2, 2, 'senha', 1, '?') + gcSc(3, 12, svg(SS_I.bag, 2, 'gc-sv'), 4, 'fofoca'));
   if (k === 'impostor') return w('', [[0, '#6cc8ff', -8], [1, '#ffb27a', 4], [0, '#7ee0a8', 9]].map(([m, c, r]) => `<i class="gc-fa" style="--r:${r}deg">${imFace(m, c, 'gc-mk')}</i>`).join(''));
   if (k === 'cara') return w('', [['#6cc8ff', -11, 0], ['#ffb27a', 3, 1], ['#d6b3ff', 12, 0]].map(([c, r, v]) => `<i class="gc-ph ${v ? 'gc-phm' : ''}" style="--r:${r}deg"><i class="gc-phc">${caFace(c, v, 'gc-phf')}</i></i>`).join('') + '<i class="gc-fx"></i>');
+  if (k === 'traco') return w('', gcRx());
   return w('', `<i class="gc-br" style="--r:-5deg">${svg('<path class="gc-dr" pathLength="1" d="M4 17c2-7 4-9 6-6s2 5 4 2 3-6 6-5"/>', 2.4, 'gc-bv')}</i>`);
 }
 // em que pé está a partida, numa linha
 function gcWhere(){
   if (G.phase === 'setup') return 'Preparando a partida';
   if (G.phase === 'end') return 'Fim da partida';
-  const n = Math.max(1, (G.round || 0) + (G.mode === 'stop' && G.phase === 'draw' ? 1 : 0)), t = G.mode === 'con' || G.mode === 'rabisco' || G.mode === 'impostor' || G.mode === 'cara' ? G.cfg.rounds : 0;
+  const n = Math.max(1, (G.round || 0) + (G.mode === 'stop' && G.phase === 'draw' ? 1 : 0)), t = G.mode === 'con' || G.mode === 'rabisco' || G.mode === 'impostor' || G.mode === 'cara' || G.mode === 'traco' && G.cfg.endm === 'rounds' ? G.cfg.rounds : 0;
   return `${G.mode === 'cara' ? 'Pergunta' : 'Rodada'} ${n}${t > 1 && t >= n ? ` de ${t}` : ''}`;
 }
 function gamePickHTML(host, info){
@@ -12263,6 +12287,10 @@ const GC_ACT = {
   // a câmera mira, o clarão estoura e a foto do meio salta
   cara: q => { const p = q('.gc-ph'), f = q('.gc-fx')[0]; gcKf(p[1], [{scale: 1}, {scale: .93, offset: .3}, {scale: .93, offset: .44}, {scale: 1.13, offset: .58}, {scale: 1}], 1150); gcKf(f, [{opacity: 0}, {opacity: 0, offset: .42}, {opacity: .95, offset: .47}, {opacity: 0}], 1150);
     [p[0], p[2]].forEach((e, i) => gcKf(e, [{translate: '0 0'}, {translate: `${i ? 5 : -5}px -3px`, offset: .4}, {translate: '0 0'}], 620, 520)); },
+  // o guarda-chuva é riscado traço a traço; um palpite erra, o outro acerta e a lousa comemora
+  traco: q => { const T = 2900, L = {easing:'linear'}, dr = (e, a, b) => gcKf(e, [[1, 0], [1, 40], [0, 60], [0, a], [1, b], [1, T]].map(([v, t]) => ({strokeDasharray:'1 2', strokeDashoffset: 1 - v, offset: t / T, ...L})), T);
+    dr(q('.gc-rx1')[0], 180, 1250); dr(q('.gc-rx2')[0], 1350, 1850); gcKf(q('.gc-rx3')[0], [[1, 0], [0, 50], [0, 1950], [1, 2100], [1, T]].map(([opacity, t]) => ({opacity, offset: t / T, ...L})), T);
+    const pop = (e, a, r) => gcKf(e, [[1, 0, 0], [0, 60, 0], [0, a, 0], [1.22, a + 200, r], [.94, a + 330, -r * .5], [1, a + 450, 0], [1, T, 0]].map(([scale, t, g]) => ({scale, rotate: g + 'deg', offset: t / T})), T); pop(q('.gc-rxq')[0], 900, -9); pop(q('.gc-rxo')[0], 2000, 10); },
   free: q => gcKf(q('.gc-dr')[0], GC_DRAW, 1300)};
 function gcAct(c){ const k = c && (c.dataset.gck || c.dataset.mode), a = c && c.querySelector('.gc-a'); if (a && GC_ACT[k]) GC_ACT[k](s => [...a.querySelectorAll(s)]); }
 /* ---------- vitrine de jogos no Telão (gv-) ----------
@@ -12294,7 +12322,10 @@ const GV_I = {
     min: n => 5 * (2 + .2 * n), per:'5 rodadas', need:['Um celular por pessoa', '']},
   cara: {goal:'Votar em quem da mesa é a cara da pergunta, e votar igual à maioria.', steps:['Aparece uma pergunta sobre a turma.', 'Cada um vota em segredo em alguém da mesa.', 'O mais votado sai na foto. Quem votou nele ganha ponto.'],
     fit: n => n < 3 ? [0, 'Precisa de 3 pessoas ou mais'] : n < 5 ? [2, 'Funciona, mas os votos se repetem'] : n < 17 ? [3, 'Quanto mais a turma se conhece, melhor'] : [0, 'Vai até 16 pessoas'],
-    min: n => 10 * (1 + .04 * n), per:'10 perguntas', need:['Um celular só já basta', '']}};
+    min: n => 10 * (1 + .04 * n), per:'10 perguntas', need:['Um celular só já basta', '']},
+  traco: {goal:'Adivinhar o desenho antes dos outros. Quem desenha também pontua.', steps:['Um escolhe a palavra e desenha na lousa.', 'A mesa vê cada traço na hora e manda palpites.', 'Quem acerta antes ganha mais. Depois, outro desenha.'],
+    fit: n => n < 2 ? [0, 'Precisa de 2 pessoas ou mais'] : n < 3 ? [1, 'Em dupla, só um adivinha por vez'] : n < 4 ? [2, 'Boa disputa, com a vez voltando logo'] : n < 11 ? [3, 'Corrida de palpites e vez rápida'] : n < 17 ? [2, 'A vez demora: desenhos mais curtos'] : [1, 'Muita espera: jogue uma rodada só'],
+    min: n => 2.6 * n, per:'2 rodadas', need:['Um celular por pessoa', '']}};
 const gvMin = (k, n) => { const m = GV_I[k].min(n); return Math.max(5, Math.round(m / 5) * 5); }, gvMinT = m => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`;
 const gvPl = n => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
 // do que mais combina para o que menos combina; empate fica na ordem de sempre
@@ -12430,7 +12461,7 @@ function rodadaSummary(){
   if (inRoom && rm !== 'each') parts.push(RVL_LB[rvlNow()]);
   return parts.join(' · ');
 }
-const RD_OWN = {stop:'A rodada acaba no STOP ou quando o tempo acabar.', con:'A escrita fecha quando o tempo acabar ou quando todos terminarem.', rabisco:'Cada página tem o próprio tempo.', senha:'Cada vez tem o próprio tempo.', impostor:'Só a votação e a última chance têm tempo.', cara:'Só a votação tem tempo.'};
+const RD_OWN = {stop:'A rodada acaba no STOP ou quando o tempo acabar.', con:'A escrita fecha quando o tempo acabar ou quando todos terminarem.', rabisco:'Cada página tem o próprio tempo.', senha:'Cada vez tem o próprio tempo.', impostor:'Só a votação e a última chance têm tempo.', cara:'Só a votação tem tempo.', traco:'Cada desenho tem o próprio tempo.'};
 function rodadaHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host', R = NET.rules || {};
   const rm = inRoom ? revModeNow() : null, tog = inRoom && rm !== 'each';
@@ -12559,8 +12590,8 @@ function gameHTML(){
     return `<div class="sec"><div class="sec-t">Adedonha · ${G.phase === 'end' ? 'fim da partida' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${ptTx(tot(id))}</b></div>`).join('')}</div>${fsub(G.phase === 'summary' ? 'Já com os pontos desta rodada.' : 'Pontos somados ao fim de cada rodada.')}</div>`; })() : '';
   const rsTab = G && G.mode === 'rabisco' && G.phase !== 'setup' && G.cfg.score !== 'none' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().filter(id => id in G.totals).sort((a, b) => tot(b) - tot(a));
     return `<div class="sec"><div class="sec-t">Rabisco Sem Fio · ${G.phase === 'end' ? 'fim da partida' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${ptTx(tot(id))}</b></div>`).join('')}</div>${fsub('Pontos somados ao fim de cada caderno revelado.')}</div>`; })() : '';
-  const imTab = bagIm() && G.phase !== 'setup' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().filter(id => id in G.totals).sort((a, b) => tot(b) - tot(a));
-    return `<div class="sec"><div class="sec-t">${MODE_NM[G.mode]} · ${G.phase === 'end' ? 'fim da partida' : `${caOn() ? 'pergunta' : 'rodada'} ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${ptTx(tot(id))}</b></div>`).join('')}</div>${fsub(caOn() ? 'Pontos somados a cada pergunta.' : 'Pontos somados ao fim de cada rodada.')}</div>`; })() : '';
+  const imTab = (bagIm() || tcOn()) && G.phase !== 'setup' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().filter(id => id in G.totals).sort((a, b) => tot(b) - tot(a));
+    return `<div class="sec"><div class="sec-t">${MODE_NM[G.mode]} · ${G.phase === 'end' ? 'fim da partida' : `${caOn() ? 'pergunta' : 'rodada'} ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${ptTx(tot(id))}</b></div>`).join('')}</div>${fsub(tcOn() ? 'Pontos somados ao fim de cada desenho.' : caOn() ? 'Pontos somados a cada pergunta.' : 'Pontos somados ao fim de cada rodada.')}</div>`; })() : '';
   if (NET.role) return `${stopTab}${conTab}${rsTab}${imTab}${ssTabHTML()}<div class="sec"><div class="sec-t">Placar da sala</div><div class="plist">${NET.roster.map(r => playerRow(r, host)).join('')}</div>
       ${fsub('Soma todas as partidas jogadas na sala.')}${host ? zeroBtn('zeroNet') : fsub('O anfitrião muda os pontos.')}</div>
       <div class="sec"><div class="f-row"><span class="f-lb">Exibir meus pontos no quadro</span>${tg('data-gtg="showScore"', S.g.showScore)}</div></div>`;
@@ -16041,7 +16072,7 @@ function plogOf(){
   return G.plog || [];
 }
 function pvAwards(id){
-  try{ const L = G.mode === 'con' ? conAwards() : G.mode === 'fluxo' ? fluxoAwards() : G.mode === 'rabisco' ? rsAwards() : G.mode === 'senha' ? ssAwards() : G.mode === 'impostor' ? imAwards() : G.mode === 'cara' ? caAwards() : stopAwards(); return L.filter(a => a.who.includes(id)); }catch(_){ return []; }
+  try{ const L = G.mode === 'con' ? conAwards() : G.mode === 'fluxo' ? fluxoAwards() : G.mode === 'rabisco' ? rsAwards() : G.mode === 'senha' ? ssAwards() : G.mode === 'impostor' ? imAwards() : G.mode === 'cara' ? caAwards() : G.mode === 'traco' ? tcAwards() : stopAwards(); return L.filter(a => a.who.includes(id)); }catch(_){ return []; }
 }
 function pvHTML(){
   const id = MV.pv, log = plogOf(), fish = G && G.mode === 'fluxo';
@@ -16198,7 +16229,7 @@ const TC_SEG = {tw: TC_TW, sl: TC_SL, endm:{rounds:['Por rodadas', 'A partida ac
   hm:{prop:['Pela palavra', 'Palavra maior aceita mais dicas. Cada letra custa a parte dela nos pontos: quanto maior a palavra, menos.'], fix:['Número fixo', 'O mesmo número em toda palavra, até metade das letras. Cada dica tira 2 pts.'], no:['Sem dicas', 'Quem desenha não pode ajudar a mesa.']},
   mxp:{turn:['Por vez', ''], round:['Por rodada', ''], match:['Por partida', '']}, mxw:{all:['Todas', 'As cartas da vez voltam para o baralho e saem outras.'], hard:['Só as difíceis', 'As fáceis e as médias ficam; as outras são trocadas.']}};
 const TC_CATS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 23], TC_GP = [10, 8, 7, 6, 5, 4];   // pontos por ordem de acerto; do sétimo em diante, 3
-const TC_ICON = '<path d="M3 17c2.4-7 5-9 7-6.4s.6 6.6 3 6.6 2.6-5 5-6.2"/><path d="M17.2 4.6l2.6 2.6-5 5-3.2.6.6-3.2z"/>', TC_ME = {on:0};
+const TC_ME = {on:0};
 let TCD = {q:'', w:'', opts:[], used:[]}, TCW = null, TCM = {q:'', s:0, look:null, ref:null, L:[]}, TCS = {q:'', s:0, L:[]};
 const tcOn = () => !!(G && G.mode === 'traco'), tcTn = () => tcOn() ? G.tn : null, tcMine = () => !!(tcTn() && G.tn.d === myId());
 const tcDrawing = () => tcOn() && G.phase === 'draw' && tcMine() && !TV.on;
@@ -16272,7 +16303,7 @@ function tcGuess(from, x, at){
     t.hits.push({id: from, at: Math.max(t.t0, Math.min(Date.now(), +at || Date.now()))}); t.hits.sort((a, b) => a.at - b.at); t.feed.push({n: ++t.fn, id: from, ok: t.hits.length});
     tcTo(from, {k:'tcw', q: t.q, w: TCD.w});
     const left = G.order.concat(gPlayers().map(r => r.id)).filter((id, i, L) => L.indexOf(id) === i && gOnline(id) && id !== t.d && !t.hits.some(h => h.id === id)); if (!left.length) hostLater(() => tcClose(t.q), TC_HT.close);
-  } else { t.feed.push({n: ++t.fn, id: from, x}); if (G.cfg.near && tcNear(x, TCD.w)) tcTo(from, {k:'tcn', q: t.q, x}); }
+  } else { t.feed.push({n: ++t.fn, id: from, x}); tcSt(from).w++; if (G.cfg.near && tcNear(x, TCD.w)) tcTo(from, {k:'tcn', q: t.q, x}); }
   t.feed = t.feed.slice(-40);   // cada aparelho junta o resto (tcLogIn)
 }
 /* fecha a vez: pontos de quem acertou (pela ordem) e de quem desenhou (parte da mesa que acertou × nível, menos as letras dadas) */
@@ -16281,23 +16312,42 @@ function tcClose(q){
   const t = G.tn, g = {}, N = Math.max(1, gPlayers().filter(r => r.id !== t.d).length); t.was = Object.assign({}, G.totals);
   t.hits.forEach((h, i) => { g[h.id] = TC_GP[i] || 3; });
   t.w = TCD.w; if (t.hits.length){ t.fb = tcAll(t) ? G.cfg.full : 0; g[t.d] = Math.max(1, Math.round(tcFull1(t) * Math.min(1, t.hits.length / N)) - tcCut(t)) + t.fb; }
-  t.g = g; for (const id in g) G.totals[id] = (G.totals[id] || 0) + g[id];
+  t.g = g; for (const id in g){ G.totals[id] = (G.totals[id] || 0) + g[id]; NET.scores[id] = (NET.scores[id] || 0) + g[id]; }
+  // para os destaques do fim
+  t.hits.forEach((h, i) => { const x = tcSt(h.id), s = Math.max(1, Math.round((h.at - t.t0) / 1000)); x.h++; if (!i) x.f++; if (t.lv > 1) x.d++; if (!G.fst || s < G.fst.s) G.fst = {id: h.id, s, w: t.w}; });
+  { const x = tcSt(t.d); x.o += t.hits.length; if (tcAll(t)) x.a++; if (t.bp && t.hits.length) x.c++; }
   if (G.cfg.endm === 'goal' && !G.lst){ const w = Object.keys(G.totals).filter(id => G.totals[id] >= G.cfg.goal).sort((a, b) => G.totals[b] - G.totals[a]); if (w.length){ G.lst = 1; t.go = w[0]; } }
-  const e = plogRound(G.round, `Rodada ${G.round}`); plogAdd(e, t.d, {q:'Desenhou', a: t.w, k: t.hits.length ? 'ok' : 'x', p: g[t.d] || 0, n: tcLv(t)[0]}); t.hits.forEach((h, i) => plogAdd(e, h.id, {q:'Adivinhou', a: t.w, k:'ok', p: g[h.id], n: `${i + 1}º a acertar`}));
+  const e = plogRound(G.round, `Rodada ${G.round}`); e.tot = e.tot || {}; for (const id in g) e.tot[id] = (e.tot[id] || 0) + g[id]; plogAdd(e, t.d, {q:'Desenhou', a: t.w, k: t.hits.length ? 'ok' : 'x', p: g[t.d] || 0, n: tcLv(t)[0]}); t.hits.forEach((h, i) => plogAdd(e, h.id, {q:'Adivinhou', a: t.w, k:'ok', p: g[h.id], n: `${i + 1}º a acertar`}));
   G.phase = 'show'; if (TM.run || TM.paused) stopTimer(); gPush();
 }
+/* f = primeiro a acertar, h = acertos, w = palpites errados, d = difíceis acertadas, o = acertos nos desenhos dele, a = mesa inteira acertou, c = desafios vencidos */
+const tcSt = id => { const S1 = G.stats || (G.stats = {}); return S1[id] || (S1[id] = {f:0, h:0, w:0, d:0, o:0, a:0, c:0}); };
+function tcAwards(){
+  const st = G.stats || {}, ids = Object.keys(st), A = (k, c, t, icon, d, min) => { const w = topOf(ids, id => st[id][k], min); return w && {c, t, icon, who:[w.id], d: d(w.v)}; }, f = G.fst;
+  return pickAwards([A('f', '#ffc53d', 'Olho de águia', 'target', v => `foi o primeiro a acertar ${v} ${vez(v)}`, 2), A('o', '#ff7a45', 'Mão de artista', 'star', v => `a mesa acertou ${v} ${vez(v)} os desenhos`, 3), A('a', '#3ddc84', 'Todo mundo entendeu', 'table', v => `fez a mesa inteira acertar ${v} ${vez(v)}`), f && {c:'#4fb8ff', t:'Num piscar de olhos', icon:'bolt', who:[f.id], d:`acertou “${f.w}” em ${f.s} s`},
+    A('w', '#ff5d8f', 'Metralhadora de palpites', 'wave', v => `errou ${v} palpites e não parou`, 5), A('d', '#b993ff', 'Decifra tudo', 'gold', v => `acertou ${v} palavras difíceis`, 2), A('c', '#2fc7b5', 'Não foge de desafio', 'up', v => `venceu ${v} ${v === 1 ? 'desafio' : 'desafios'}`)].filter(Boolean));
+}
+function tcLounge(){
+  const c = G.cfg, B = s => `<b>${s}</b>`, n = gPlayers().length, gl = c.endm === 'goal';
+  return {name:'Riscão', tag:'Um desenha, todos correm para adivinhar', goal:`Somar mais pontos. ${B('Adivinhar antes')} vale mais, e quem desenha pontua quando a mesa acerta.`,
+    steps:[['card', 'Quem está na vez escolhe uma palavra. As difíceis valem mais.'], ['pen', 'Essa pessoa desenha na lousa do celular, e a mesa vê cada traço na hora.'], ['chat', 'Todos mandam palpites, quantos quiserem. O primeiro a acertar ganha 10 pts.']],
+    rules:[['endm', 'dice', gl ? `Até alguém somar ${B(ptTx(c.goal))}` : `${B(P2T(c.rounds, 'rodada', 'rodadas'))} · ${n * c.rounds} desenhos`], ['time', 'clock', `${B(tmTx(c.time))} para desenhar`], ['hm', 'eye', c.hm === 'no' ? `Quem desenha ${B('não dá dicas')}` : `Quem desenha pode dar ${B('letras de dica')}`], ['sl', 'letter', c.sl === 'ini' ? `O ${B('tamanho da palavra')} aparece desde o início` : `O tamanho da palavra ${B('é segredo')}`],
+      c.tw !== 'free' && ['tw', 'fire', c.tw === 'draw' ? `${B('Roleta de desafio')} a cada ${P2T(c.twx, 'desenho', 'desenhos')}` : c.tw === 'mix' ? `Um ${B('desafio surpresa')} em cada vez` : `Desafio: ${B(TC_TW[c.tw][0].toLowerCase())}`], c.full && ['full', 'star', `Todos acertaram: ${B('+' + ptTx(c.full))} para quem desenhou`]].filter(Boolean)};
+}
+const P2T = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 function tcEnd(){ G.phase = 'end'; G.v0 = Date.now(); if (TM.run || TM.paused) stopTimer(); }
 function tcTimeUp(){ if (NET.role !== 'host' || !tcOn()) return; if (G.phase === 'pick'){ tcTurn('', G.tn.d); gPush(); }   // sem escolha, a vez passa
   else if (G.phase === 'draw') tcClose(G.tn.q); }
 /* quem desenha saiu da sala: a vez não fica presa */
 function tcWatch(){ if (NET.role !== 'host' || !tcOn() || !tcTn() || hostHeld() || gOnline(G.tn.d)) return; if (G.phase === 'pick'){ tcTurn(); gPush(); } else if (G.phase === 'draw') tcClose(G.tn.q); }
 setInterval(tcWatch, 3000);
+function tcCfgOk(k, v){ const r = TC_ST[k]; if (!(k in TC_DEF)) return; if (r) return isFinite(v) ? Math.max(r[1], Math.min(r[2], Math.round(+v))) : undefined; return TC_SEG[k] ? Object.keys(TC_SEG[k]).includes(v) ? v : undefined : !!v; }
 function tcAct(from, a, host){
   const c = G.cfg, t = G.tn;
-  if (a.t === 'cfg' && host && G.phase === 'setup'){ const r = TC_ST[a.k]; if (!(a.k in TC_DEF)) return; if (r) c[a.k] = Math.max(r[1], Math.min(r[2], +a.v | 0)); else if (TC_SEG[a.k]){ if (!Object.keys(TC_SEG[a.k]).includes(a.v)) return; c[a.k] = a.v; } else c[a.k] = !!a.v; }
+  if (a.t === 'cfg' && host && G.phase === 'setup'){ const v = tcCfgOk(a.k, a.v); if (v === undefined) return; c[a.k] = v; }
   else if (a.t === 'start' && host && G.phase === 'setup'){
     if (gPlayers().length < 2){ toast('Chame mais alguém: precisa de pelo menos 2 jogadores'); return; }
-    saveModeRules(); G.round = 0; G.step = 0; G.ti = 0; Object.assign(G, {totals:{}, plog:[], lst:0, dzn:{}, dzb:0, dzl:'', mxu:{}}); G.order = rsShuf(gPlayers().map(r => r.id));
+    saveModeRules(); G.round = 0; G.step = 0; G.ti = 0; Object.assign(G, {totals:{}, stats:{}, fst:null, plog:[], lst:0, dzn:{}, dzb:0, dzl:'', mxu:{}}); G.order = rsShuf(gPlayers().map(r => r.id));
     if (!SSB){ const g = G.gid; ssBank().then(() => { if (tcOn() && G.gid === g && G.phase === 'setup'){ tcTurn(); gPush(); } }); return; } tcTurn();
   }
   else if (a.t === 'tcAsk' && t && from === t.d){ tcTell(); return; }
@@ -16316,7 +16366,7 @@ function tcAct(from, a, host){
     else { t.tw = pick(Object.keys(TC_DZ).filter(k => k !== G.dzl)); G.dzl = t.tw; t.dz = 2; t.da = Date.now(); t.ds = Math.random(); t.df = pick(['', 'short', 'short', 'back', 'back']); t.bp = c.twb ? TC_DZ[t.tw][0] : 0; startTimer(c.ptime * 1000 + tcRlEnd(t)); } }
   // pular: quem desenha ou o anfitrião. Já desenhando, a mesa vê a palavra e vale o que foi marcado
   else if (a.t === 'tcSkip' && (host || from === t.d) && (G.phase === 'pick' || G.phase === 'draw') && (!a.q || a.q === t.q)){ if (G.phase === 'pick') tcTurn(t.d); else { t.sk = 1; tcClose(t.q); return; } }
-  else if (a.t === 'again' && host && G.phase === 'end'){ G.phase = 'setup'; G.round = 0; G.step = 0; G.totals = {}; G.tn = null; G.plog = []; gNew(); }
+  else if (a.t === 'again' && host && G.phase === 'end'){ G.phase = 'setup'; G.round = 0; G.step = 0; G.totals = {}; G.stats = {}; G.fst = null; G.tn = null; G.plog = []; gNew(); }
   else return;
   gPush();
 }
@@ -16615,8 +16665,8 @@ const tcStepper = (k, v, tx) => `<div class="mstep"><button class="sbtn press" d
 const tcSeg = k => `<div class="mrow tc-slr"><div class="seg tc-sls" data-seg="tc${k}">${Object.entries(TC_SEG[k]).map(([v, x]) => `<button data-tc="sg" data-k="${k}" data-v="${v}" ${pressed(G.cfg[k] === v)}>${x[0]}</button>`).join('')}</div></div>`;
 function tcSetupHTML(){
   const c = G.cfg, n = gPlayers().length, host = NET.role === 'host', gl = c.endm === 'goal', one = c.time * .75 + c.ptime * .5 + 10, dur = Math.round(n * c.rounds * one / 60), st = (k, lb, tx) => `<div class="mrow"><span>${lb}</span>${tcStepper(k, c[k], tx)}</div>`, tgl = (k, lb) => `<div class="mrow"><span>${lb}</span>${tg(`data-tc="tg" data-k="${k}"`, c[k])}</div>`;
-  if (!host) return `${mHead('Riscão', 'preparação')}<div class="mb mcenter"><div class="mstate"><b>Um desenha, todos correm para adivinhar</b><span>Quem acerta antes ganha mais. Quem desenha pontua quando a mesa acerta.</span></div></div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
-  return `${mHead('Riscão', 'preparação')}<div class="mb">
+  if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('traco')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
+  return `${mHead('Riscão', 'preparação')}${pdBar()}<div class="mb">
     <div class="mrules"><p>Um por vez <b>desenha na lousa</b> e a mesa vê <b>cada traço na hora</b>. Quem adivinha antes ganha mais. Quem desenha pontua quando a mesa acerta, e <b>palavra difícil vale mais</b>.</p></div>${optB()}
     <div class="mgt">Fim da partida</div><div class="mgroup">${tcSeg('endm')}${optD(TC_SEG.endm[c.endm][1])}
     ${gl ? st('goal', 'Meta', ptTx(c.goal)) + tgl('gfin', 'Fechar a rodada') + optD(c.gfin ? 'Alguém chegou à meta: a rodada vai até o fim, para todos desenharem o mesmo número de vezes.' : 'A partida acaba assim que alguém chega à meta.') : st('rounds', 'Rodadas', c.rounds) + optN(`Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${n * c.rounds}</b> desenhos, uns ${dur} min.`) + optD('Em cada rodada, todos desenham uma vez.')}</div>
@@ -16634,7 +16684,7 @@ function tcSetupHTML(){
     ${st('full', 'Bônus se todos acertarem', c.full ? '+' + ptTx(c.full) : 'nenhum')}${optD('Vai para quem desenhou, quando a mesa inteira acerta.')}
     ${tgl('vir', 'Carta Virada')}${optD('Quem está atrás no placar pode arriscar uma expressão, que vale o triplo.')}
     ${tgl('near', 'Aviso de quase')}${optD('Quem erra por pouco fica sabendo. Só a própria pessoa vê.')}</div></div>
-    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-tc="start">Começar</button></div>`;
+    <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-tc="start">Começar</button></div>`;
 }
 const tcHq = n => Math.min(Math.floor(n / 2), Math.max(1, Math.round(n / G.cfg.hq)));
 /* ---------- roleta do desafio ----------
@@ -16702,7 +16752,7 @@ function tcDrawHTML(){
   return `${mHead(`${esc(gName(t.d))} desenha`, `rodada ${G.round} · ${tcLv(t)[0].toLowerCase()}` + tpBar, tpNum)}<div class="mb tc-dr"><div id="tcMk">${tcMaskHTML(t, w && w.w)}</div><div class="tc-mid"><div class="tc-v" data-keep><div class="tc-vi" data-tcv="live"></div></div>${tcLogHTML('tcLog')}</div></div><div class="mf tc-mf" id="tcFt">${tcFootHTML()}</div>`;
 }
 function tcShowHTML(){
-  const t = G.tn, ids = tcRows().map(x => x.id).filter(id => gOnline(id) || t.g[id]), seal = tcLast() && !t.go, end = tcFim(), ctl = NET.role === 'host' || tcMine();
+  const t = G.tn, ids = tcRows().map(x => x.id).filter(id => gOnline(id) || t.g[id]), seal = gSealed(), end = tcFim(), ctl = NET.role === 'host' || tcMine();
   return `${mHead(t.hits.length ? (t.hits.length >= gPlayers().length - 1 ? 'Todos acertaram!' : `${t.hits.length} ${t.hits.length === 1 ? 'acertou' : 'acertaram'}`) : t.sk ? 'Vez encerrada' : 'Ninguém acertou', `${esc(gName(t.d))} desenhou · ${tcRd().toLowerCase()}`)}<div class="mb tc-sh"><div class="tc-shw">${tcMaskHTML(t, t.w)}${tcLvTag(t)}</div><div class="tc-st"><div class="tc-v" data-keep><div class="tc-vi" data-tcv="replay"></div></div></div>${tcLogIn().L.length ? `<button class="tc-lk press" data-tc="log" aria-pressed="${TC_ME.sl === t.q}">${TC_ME.sl === t.q ? 'Ver os pontos' : 'Ver os palpites'}</button>` : ''}${TC_ME.sl === t.q ? tcLogHTML('tcLog', 'tc-lsh') : `${t.go ? `<p class="tc-go2"><b class="tc-vt2">${esc(gName(t.go))}</b> chegou a ${ptTx(G.cfg.goal)}. ${end ? 'A partida acaba aqui.' : 'A partida acaba quando todos desenharem nesta rodada.'}</p>` : ''}<div class="tc-gs">${ids.map((id, i) => `<div class="tc-g ${id === t.d ? 'tc-gd' : ''}" style="--i:${i}">${tcAv(id)}<span class="tc-gn"><span class="tc-gnm">${esc(gName(id))}</span>${id === t.d ? `<small class="tc-gx">${tcWhy(t)}</small>` : ''}</span><b class="tc-gp">${t.g[id] ? '+' + t.g[id] : ''}</b>${seal ? '' : `<b class="tc-gt">${G.totals[id] || 0}</b>`}</div>`).join('')}</div>${seal ? '<p class="tc-pt tc-sl2">Última rodada: o total só aparece no fim.</p>' : ''}`}</div>
     <div class="mf">${ctl ? `<button class="nbtn pri press" data-tc="next">${end ? 'Ver resultado' : 'Próximo desenho'}</button>` : '<span class="mwait">Aguardando o próximo desenho</span>'}</div>`;
 }
@@ -16711,7 +16761,7 @@ const tcWhy = t => ['desenhou', t.lv ? tcX(tcLv(t)[1]) : '', t.bp && t.hits.leng
 const tcRows = () => gAll().filter(id => id in G.totals).map(id => ({id, s: G.totals[id]})).sort((a, b) => b.s - a.s);
 function tcHTML(){
   if (G.phase === 'setup') return tcSetupHTML(); if (G.phase === 'pick') return tcPickHTML(); if (G.phase === 'draw') return tcDrawHTML(); if (G.phase === 'show') return tcShowHTML();
-  return `${mHead('Fim da partida', 'Riscão')}<div class="mb">${cerHTML(tcRows().map(x => ({id: x.id, s: x.s, v: ptTx(x.s)})))}</div><div class="mf">${NET.role === 'host' ? '<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-tc="again">Nova partida</button>' : '<span class="mwait">Boa partida!</span>'}</div>`;
+  return `${mHead('Fim da partida', P2T(G.round, 'rodada', 'rodadas'))}<div class="mb">${cerHTML(tcRows().map(x => ({id: x.id, s: x.s, v: ptTx(x.s)})))}${awardsHTML(tcAwards())}</div><div class="mf">${NET.role === 'host' ? '<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-tc="again">Nova partida</button>' : '<span class="mwait">Boa partida!</span>'}</div>`;
 }
 /* a tela de quem adivinha não é refeita durante a vez: o teclado fecharia. Só mudam a palavra, os palpites e o rodapé */
 const tcLive = () => tcOn() && G.phase === 'draw' && !!modeEl.querySelector('#tcLog');
@@ -16786,8 +16836,8 @@ function tcClick(e){
 /* ---------- Telão ---------- */
 function tvTracoScene(){
   const t = G.tn, ph = G.phase;
-  if (ph === 'setup') return {k:'tcset', t:'Riscão', s:'o anfitrião escolhe as regras no celular', qr:true, cls:'tc-tvc', h:`<div class="tc-tvi" data-k="i"><b class="tc-tvh">Um desenha, todos correm para adivinhar</b><span class="tc-tvs">Quem acerta antes ganha mais</span></div>`};
-  if (ph === 'end') return tvPodium(tcRows().map(x => ({id: x.id, s: x.s, v: ptTx(x.s)})), 'Riscão', []);
+  if (ph === 'setup') return tvLounge('traco');
+  if (ph === 'end') return tvPodium(tcRows().map(x => ({id: x.id, s: x.s, v: ptTx(x.s)})), `Riscão · ${P2T(G.round, 'rodada', 'rodadas')}`, tcAwards());
   if (ph === 'pick' && tcSpin(t)) return {k:'tcwl' + t.q, t: tcRd(), s:`desenho ${G.ti + 1} de ${G.order.length}`, strip:true, cls:'tc-tvc', post: root => { tcHear(); tcWheelRun(root); }, h:`<div class="tc-tvi tc-tvw" data-k="i" data-box style="--wh:${Math.min(tvStage(true).h * (tvPort() ? .5 : .62), tvStage(true).w * .6).toFixed(0)}px">${tcWheelHTML(t)}</div>`};
   if (ph === 'pick') return {k:'tcpk' + t.q, t: tcRd(), s:`desenho ${G.ti + 1} de ${G.order.length}`, strip:true, cls:'tc-tvc', post: root => { tcHear(); tcDzFly(root); }, h:`<div class="tc-tvi" data-k="i" data-box>${tvClockHTML()}${tvAv(t.d, 'tc-tva')}<b class="tc-tvh">${tvNm(t.d)} vai desenhar</b><span class="tc-tvs">escolhendo a palavra</span>${tcDzHTML(t) || `<div class="tc-bks">${Array.from({length: t.n}, (_, i) => `<i class="tc-bkc" style="--i:${i};--lc:${TC_LV[i][2]}"></i>`).join('')}</div>`}</div>`};
   const sh = ph === 'show', S1 = tvStage(false), r = TCM.ref || {w:3, h:4}, ar = r.w / r.h, port = tvPort(), ids = gPlayers().map(x => x.id).filter(id => id !== t.d), ord = id => t.hits.findIndex(h => h.id === id);
