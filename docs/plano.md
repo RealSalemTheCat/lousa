@@ -667,3 +667,13 @@ Pedido (30/12): a turma joga sem saber quanto a partida vai durar e sem acompanh
 3. **Junta 5**: “rodada 1 de 2” em todas as telas. Na revelação, os pontos da rodada somam a cada par: os da pessoa no celular, os de todos ao lado do nome no Telão.
 
 Teste: `node tests/andamento.js`. Falta: o dono conferir no celular e na TV.
+
+## 36. Todos os jogadores sempre na fila (pronto no branch; falta o ok do dono para publicar e conferir no celular e na TV)
+
+Pedido (30/12): no Junta 5, quem saía ou não escrevia sumia da fila do alto, e na votação não dava para saber quem faltava.
+
+1. **Causa**: a fila do Junta 5 só tinha quem escreveu naquele par, e a de cada rodada só quem escreveu alguma coisa. Com mais de 8 pessoas ainda mostrava só 7 e um “+N”. No Telão, as listas de quase todos os jogos tiravam quem perdia a conexão.
+2. **Agora**: todo mundo fica, com um sinal no canto: sem conexão (cinza), não escreveu ou falta votar. Mesa cheia ganha linhas.
+3. **Onde**: Junta 5 e Adedonha (celular e Telão), Segue o Fluxo e Riscão (Telão), Rabisco, Impostor e É a Sua Cara (os dois), saco preto no Telão. No Super Senha as equipes já mostravam todos.
+
+Teste: `node tests/fila-todos.js`.

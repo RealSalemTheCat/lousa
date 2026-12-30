@@ -74,6 +74,8 @@ run juntar.js
 run pegar.js
 N=16 CEL=320x568 SCH=light run pegar.js
 run pegar-tv.js
+LIM=600 run fila-todos.js
+MESAS=8,16 CEL=320x568 TV=800x1280 LIM=600 run fila-todos.js
 run filas.js con
 run filas.js stop
 run tv-fluxo-anim.js flow

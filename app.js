@@ -159,7 +159,8 @@ const ICO = {
   up:'<g transform="matrix(1 0 0 -1 0 24)"><path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/></g>',
   join:'<circle cx="8.8" cy="12" r="5.8"/><circle cx="15.2" cy="12" r="5.8"/>',
   star:'<path fill="currentColor" stroke="none" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>',
-  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'};
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  net:'<path d="M3.5 10.5a12.5 12.5 0 0 1 17 0M8 15a6 6 0 0 1 8 0M5 21L19 4"/>', dash:'<path d="M6 12h12"/>', wait:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>'};
 const ico = (k, w = 2.4) => svg(ICO[k], w).replace('<svg ', '<svg class="ico" aria-hidden="true" ');
 const UI = {
   palette:'<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-.8-.5-1.3-.5-2s.6-1.5 1.5-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/>',
@@ -4495,6 +4496,14 @@ function gPlayers(){ return NET.roster.filter(r => r.st !== 'off'); }
 function gCard(id){ return NET.roster.find(x => x.id === id) || (G && G.cards && G.cards[id]) || (G && G.cj && G.cj.c && G.cj.c[id]) || {id, name:'Jogador'}; }
 function gName(id){ return gCard(id).name || 'Jogador'; }
 const gOnline = id => gPlayers().some(p => p.id === id);
+/* a mesa de agora: quem está na sala e quem caiu no meio desta partida. É a lista de toda fila que mostra as pessoas: ninguém some dela,
+   quem está sem conexão fica apagado e com o sinal (mkOf). Para contar quem falta, use gPlayers */
+const gTable = () => NET.roster.filter(r => r.st !== 'off' || G && G.cards && G.cards[r.id]);
+/* fila completa: os primeiros na ordem do jogo e depois todo o resto da mesa */
+const gRow = (...l) => [...new Set([...l.flat(), ...gTable().map(r => r.id)])];
+/* sinal no canto do avatar: off = sem conexão, nil = não escreveu, wt = falta votar */
+const MK = {off:['net', 2.8, 'Sem conexão'], nil:['dash', 4, 'Não escreveu'], wt:['wait', 4.6, 'Falta votar']};
+const mkOf = k => MK[k] ? `<i class="avq-b avq-m-${k}" role="img" aria-label="${MK[k][2]}">${ico(MK[k][0], MK[k][1])}</i>` : '';
 /* todos que já jogaram esta partida (quem saiu continua no placar e pode ser ajustado) */
 function gAll(){ return G && G.cjL ? G.cjL.slice() : [...new Set([...gPlayers().map(p => p.id), ...Object.keys((G && G.cards) || {}), ...Object.keys((G && G.fish) || {})])]; }
 const avCol = r => /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
@@ -6399,23 +6408,25 @@ function cxRvSync(){
   if (!R.busy) cxBack(false);
 }
 function cxOrdPaint(){
-  const c = G, cur = c.cur, ids = c.ord || [], ri = cur ? ids.indexOf(cur.id) : c.ri, box = $('#cxOrd'); if (!box) return;
-  if (TV.on) tvCxQ(box, ids);
-  let s = 0, e = ids.length; if (!TV.on && ids.length > 8){ s = Math.max(0, Math.min(ri - 2, ids.length - 7)); e = s + 7; }
-  // na TV os votos ficam na carta (tvCxVt), não na fila
-  const v = !TV.on && cur && cur.st === 'vote' ? cur : null, want = [];
-  if (s) want.push({k:'@s', cls:'cxmore ok', t:String(s), ti:'já revelaram'});
-  ids.slice(s, e).forEach((id, k) => { const i = s + k;
-    want.push({k:id, id, cls:(TV.on ? 'cxo tvcx-qi ' : 'cxo avq-i ') + [(cur && cur.re ? i !== ri && i < c.ri : i < ri || (!cur && i < c.ri)) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', v ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : 'vp') : ''].filter(Boolean).join(' ')}); });
-  if (e < ids.length) want.push({k:'@e', cls:'cxmore', t:'+' + (ids.length - e), ti:'ainda vão revelar'});
-  box.style.setProperty('--per', want.length);
-  // atualiza no lugar (sem trocar o HTML): o anel desliza e só o selo do voto novo pula
-  const old = new Map([...box.children].map(el => [el.dataset.k, el]));
-  want.forEach((w, i) => { let el = old.get(w.k); old.delete(w.k);
-    if (!el){ el = document.createElement('span'); el.dataset.k = w.k; if (w.id) el.innerHTML = TV.on ? `<span class="tvcx-qa">${avChip(w.id)}</span><span class="tvcx-qn">${esc(gName(w.id))}</span>${c.pi ? '<b class="tvcx-qp"></b>' : ''}` : avChip(w.id); if (w.ti) el.title = w.ti; }
-    if (el.className !== w.cls) el.className = w.cls; if (w.t && el.textContent !== w.t) el.textContent = w.t;
-    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); if (TV.on && w.id) cxPtSet(el.querySelector('.tvcx-qp'), w.id); });
+  // todo mundo fica na fila: primeiro quem escreveu, na ordem de revelar; depois quem deixou em branco. Mesa cheia ganha linhas, nunca "+N"
+  const c = G, cur = c.cur, ord = c.ord || [], ids = gRow(ord, c.order || []), ri = cur ? ord.indexOf(cur.id) : c.ri, n = ids.length, box = $('#cxOrd'); if (!box) return;
+  const v = cur && cur.st === 'vote' ? cur : null, all = v && c.cfg.vote !== 'contest', rows = Math.max(1, Math.ceil(n / 8));
+  if (TV.on) tvCxQ(box, ids); else { box.classList.toggle('avq-m', rows > 1); box.style.setProperty('--per', Math.ceil(n / rows)); box.parentNode.style.setProperty('--cx-qx', (rows > 1 ? rows * 35 - 40 : 0) + 'px'); }
+  // atualiza no lugar (sem trocar o HTML): o anel desliza e só o selo do voto novo pula. Entrou ou saiu alguém: os outros deslizam até o lugar novo
+  const old = new Map([...box.children].map(el => [el.dataset.k, el])), mv = old.size && !calm() && ids.join() !== [...old.keys()].join() ? new Map([...old.values()].map(e => [e, [e.offsetLeft, e.offsetTop]])) : null;
+  ids.forEach((id, i) => {
+    let el = old.get(id); old.delete(id); const nil = !ord.includes(id), on = gOnline(id), vt = v && on ? (id === v.id ? 'va' : v.yes.includes(id) ? 'vy' : v.no.includes(id) ? 'vn' : '') : '';
+    // na TV os votos ficam na carta (tvCxVt); a fila mostra só quem falta
+    const k = !on ? 'off' : all && !vt ? 'wt' : nil && !vt ? 'nil' : '';
+    const cls = [TV.on ? 'cxo tvcx-qi' : 'cxo avq-i', (cur && cur.re ? i !== ri && i < c.ri : i < ri || (!cur && i < c.ri)) ? 'done' : '', i === ri && !c.pend ? 'cur' : '', TV.on ? '' : vt, k === 'nil' ? 'avq-nil' : '', !on ? 'avq-off' : ''].filter(Boolean).join(' ');
+    if (!el){ el = document.createElement('span'); el.dataset.k = id; el.innerHTML = TV.on ? `<span class="tvcx-qa">${avChip(id)}</span><span class="tvcx-qn">${esc(gName(id))}</span>${c.pi ? '<b class="tvcx-qp"></b>' : ''}` : avChip(id); }
+    if (el.className !== cls) el.className = cls;
+    if ((el._m || '') !== k){ el._m = k; const b = el.querySelector('.avq-b'); if (b) b.remove(); if (k) (TV.on ? el.firstChild : el).insertAdjacentHTML('beforeend', mkOf(k)); }
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); if (TV.on) cxPtSet(el.querySelector('.tvcx-qp'), id); });
   old.forEach(el => el.remove());
+  if (mv) [...box.children].forEach(e => { const q = mv.get(e), z = e.classList.contains('cur') || TV.on ? 1 : .88;
+    if (!q) e.animate([{transform:'scale(0)', opacity:0}, {transform:`scale(${z})`}], {duration:420, easing:'cubic-bezier(.2,1.4,.4,1)'});
+    else if (q[0] !== e.offsetLeft || q[1] !== e.offsetTop) e.animate([{transform:`translate(${q[0] - e.offsetLeft}px,${q[1] - e.offsetTop}px) scale(${z})`}, {transform:`scale(${z})`}], {duration:420, easing:'cubic-bezier(.3,.9,.3,1)'}); });
 }
 const CX_DL = 5000;   // prazo para contestar
 function cxTallyPaint(){
@@ -7338,7 +7349,7 @@ function stopHTML(){
         : mine ? `<span class="mwait">${grp.length > 1 ? 'Você escreveu igual: a mesa está votando' : 'É a sua resposta: a mesa está votando'}</span>`
         : `<div class="adx-vbs ${done ? 'shut' : ''}">${vb('no', -1, 'down', 'Não vale', (m.bad || []).length)}${vb('yes', 1, 'up', 'Vale', (m.ok || []).length)}</div>`);
       return `${adHead(esc(cat), sub)}<div class="mb adx-b"><div class="vtc-prog" data-r="vp"><b class="vtc-pf" style="width:${prog}%"></b></div>
-        <div class="adx-st">${adQueue(ci, grp, m)}
+        <div class="adx-st">${adQueue(ci, grp, m, !(ck || memo || done))}
           <div class="adx-cd">${card}</div>
           <div class="adx-tl ${free ? 'off' : ''}" data-r="vb">${timer}<span class="adx-bar"><i class="adx-by" style="width:${(nOk / tot * 100).toFixed(1)}%"></i><i class="adx-bn" style="width:${(nNo / tot * 100).toFixed(1)}%"></i></span>
             <span class="adx-tx">${nv === voters.length ? 'Todos votaram' : `${nv} de ${voters.length} votaram`}${away.length ? ` <em class="adx-aw">esperando ${away.map(id => esc(gName(id))).join(', ')} voltar${host ? ' · a seta segue sem' : ''}</em>` : ''}</span></div></div>
@@ -7379,12 +7390,14 @@ function stopHTML(){
 const ADX = {card:'', vk:'', rec:'', sum:'', snap:null};
 const adAv = (ids, max = 4) => `<span class="adx-avs">${ids.slice(0, max).map(id => avChip(id)).join('')}${ids.length > max ? `<b class="adx-more">+${ids.length - max}</b>` : ''}</span>`;
 /* a fila: quem respondeu nesta categoria, na ordem em que sai; depois quem ficou em branco. Até 8 numa linha; com mais gente, linhas iguais */
-function adQueue(ci, grp, m){
-  const seq = G.seq.filter(x => x.ci === ci && !x.recap).map(x => x.id), ids = [...seq, ...voteCand().filter(id => !seq.includes(id))], n = ids.length, rows = Math.max(1, Math.ceil(n / 8)), per = Math.ceil(n / rows);
-  const cur = Math.max(...grp.map(id => seq.indexOf(id)), -1), at = seq.indexOf(grp[0]);
+// open: a mesa está votando esta resposta (mostra quem falta)
+function adQueue(ci, grp, m, open){
+  const seq = G.seq.filter(x => x.ci === ci && !x.recap).map(x => x.id), ids = gRow(seq, G.porder || []), n = ids.length, rows = Math.max(1, Math.ceil(n / 8)), per = Math.ceil(n / rows);
+  const cur = Math.max(...grp.map(id => seq.indexOf(id)), -1), at = seq.indexOf(grp[0]), wt = open ? voteVoters(grp) : [];
   return `<div class="adx-q avq ${rows > 1 ? 'avq-m' : ''}" data-r="q" style="--per:${per}">${ids.map(id => { const i = seq.indexOf(id), y = (m.ok || []).includes(id), no = (m.bad || []).includes(id), c = grp.includes(id);
     const past = i >= 0 && !c && (G.reo || i < at || !!voteCanon(ci, id) && seq.indexOf(voteCanon(ci, id).split('|')[0]) < at);
-    return `<span class="adx-o avq-i ${c ? 'cur' : past ? 'done' : i < 0 ? 'blank' : ''} ${y ? 'y' : no ? 'n' : ''} ${gOnline(id) ? '' : 'away'}" data-ao="${esc(id)}">${avChip(id)}${y || no ? `<i class="adx-bg avq-b">${ico(y ? 'ok' : 'no', 3.4)}</i>` : ''}</span>`; }).join('')}</div>`;
+const on = gOnline(id), nil = i < 0, k = !on ? 'off' : y || no ? '' : wt.includes(id) ? 'wt' : nil ? 'nil' : '';
+    return `<span class="adx-o avq-i ${c ? 'cur' : past ? 'done' : ''} ${k === 'nil' ? 'avq-nil' : ''} ${on ? y ? 'y' : no ? 'n' : '' : 'avq-off'}" data-ao="${esc(id)}">${avChip(id)}${k ? mkOf(k) : y || no ? `<i class="adx-bg avq-b">${ico(y ? 'ok' : 'no', 3.4)}</i>` : ''}</span>`; }).join('')}</div>`;
 }
 /* "Já saíram": as respostas decididas desta categoria, a mais nova em cima */
 // near: respostas parecidas com a que está em votação; só o anfitrião vê o atalho de juntar, na linha da resposta parecida
@@ -8914,6 +8927,8 @@ const hostSend = obj => { if (NET.host && NET.host.open) NET.host.send(obj); };
 const rosterMsg = () => ({k:'roster', list: NET.roster, room:{name: NET.hostName, secret: NET.secret, phase: NET.phase, tEnd: S.g.tEnd || 'reveal', lockW: S.g.lockW || 'all', rev: S.g.revMode || 'together', tick: S.g.tick || 'som', tickFrom: S.g.tickFrom || 10, tSnd: S.g.tSnd || 'estilo', tEndSnd: S.g.tEndSnd || 'estilo', undoReady: S.g.undoReady !== false, ...tpRules(), rvl: S.g.rvl || 'count', rvlFx: S.g.rvlFx || 'own', tvq: tvTakes() ? 1 : 0, lobby: S.g.lobby !== false}});
 function pushRoster(){
   NET.roster = hostRoster(); saveHostSess();
+  // alguém caiu ou voltou: a fila de quem está jogando muda na hora também no celular do anfitrião
+  const on = gPlayers().map(r => r.id).join(); if (on !== NET.onK){ NET.onK = on; if (G) setTimeout(renderMode, 0); }
   netBroadcast(rosterMsg()); ssLost(); imCheck(); caCheck();
   syncRoom();
   renderScoreTag();
@@ -9910,7 +9925,7 @@ function tvRender1(){
 /* zonas da tela: cabeçalho, faixa e rodapé têm altura fixa por formato de tela; o palco é o que sobra e só muda com a troca de cena */
 function tvStripOn(sc){ return !!NET.role && (TV.cfg || {}).strip !== 0 && (!sc || sc.strip !== false); }
 function tvStripLay(){
-  const n = gPlayers().length, st = $('#tvStrip'), per = innerHeight > innerWidth * 1.05 ? 3 : n > 12 ? 7 : 6, rows = Math.max(1, Math.ceil(n / per)), cols = Math.max(1, Math.ceil(n / rows));
+  const n = gTable().length, st = $('#tvStrip'), per = innerHeight > innerWidth * 1.05 ? 3 : n > 12 ? 7 : 6, rows = Math.max(1, Math.ceil(n / per)), cols = Math.max(1, Math.ceil(n / rows));
   st.classList.toggle('many', n > 8); st.style.setProperty('--cols', cols); st.style.setProperty('--rows', rows); st.style.setProperty('--pw', n > 12 ? '14em' : '15em');
 }
 // tamanho útil do palco (sem o respiro da cena), já descontando a faixa de jogadores se a cena a mostra
@@ -10120,7 +10135,9 @@ function tvAnon(n, done, top){
 const tvPriv = () => !!(TV.cfg && TV.cfg.priv);
 function tvAv(id, cls){ const r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
   return `<span class="tv-av ${cls || ''}" style="--c:${c};--oc:${lum(c) > .6 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>`; }
-const tvIds = () => gPlayers().map(r => r.id);
+const tvIds = () => gTable().map(r => r.id);
+/* avatar de quem está jogando agora: sem conexão, fica apagado e com o sinal. Resultado e pódio usam o tvAv comum */
+const tvAvL = (id, cls = '') => gOnline(id) ? tvAv(id, cls) : `<span class="tv-nc">${tvAv(id, cls)}${mkOf('off')}</span>`;
 const tvNm = id => esc(gName(id));
 const tvAcc = id => { const c = gCard(id).accent; return /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#ffad2a'; };
 function tvScore(id){
@@ -10136,8 +10153,8 @@ function tvBadge(r){
   return null;
 }
 function tvStrip(sc){
-  return gPlayers().map(r => { const b = tvPriv() ? null : sc.badge ? sc.badge(r.id, r) : tvBadge(r);
-    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}"${b && b.v != null ? ` style="--v:${(+b.v).toFixed(2)};--c:${tvAcc(r.id)}"` : ''}>${tvAv(r.id)}<span class="tv-pt"><span class="tv-pn" style="--nf:${tvNf(r.name, 11)}">${esc(r.name || 'Jogador')}</span><span class="tv-pb">${b ? b.h : ''}</span></span>${tvScore(r.id)}</div>`; }).join('');
+  return gTable().map(r => { const b = r.st === 'off' ? {c:'tv-out', h:'sem conexão'} : tvPriv() ? null : sc.badge ? sc.badge(r.id, r) : tvBadge(r);
+    return `<div class="tv-p ${b ? b.c : ''} ${r.host ? 'host' : ''}" data-k="${esc(r.id)}"${b && b.v != null ? ` style="--v:${(+b.v).toFixed(2)};--c:${tvAcc(r.id)}"` : ''}>${tvAvL(r.id)}<span class="tv-pt"><span class="tv-pn" style="--nf:${tvNf(r.name, 11)}">${esc(r.name || 'Jogador')}</span><span class="tv-pb">${b ? b.h : ''}</span></span>${tvScore(r.id)}</div>`; }).join('');
 }
 function tvJoinBig(title){
   if (!NET.code) return '';
@@ -10148,12 +10165,12 @@ const tvPtsOf = id => gSealed() ? '' : ptTx((G.totals || {})[id] || 0);
 const tvPtsOn = () => (TV.cfg || {}).strip !== 0 && (G ? G.round > 1 : Object.values(NET.scores).some(x => x));
 function tvRace(n, done, L){
   const ids = tvIds();
-  if (tvPriv()){ const d = ids.filter(done).length;
-    return `<div class="tv-race tvr-priv" data-k="race" data-list><div class="tvr-all" data-k="all"><div class="tv-pips">${ids.map((_, i) => `<i class="tv-pip ${i < d ? 'on' : ''}"></i>`).join('')}</div><p class="tvr-pd"><b data-flash>${d} de ${ids.length}</b> ${d === 1 ? 'terminou' : 'terminaram'}</p></div></div>`; }
+  if (tvPriv()){ const L2 = ids.filter(gOnline), d = L2.filter(done).length;
+    return `<div class="tv-race tvr-priv" data-k="race" data-list><div class="tvr-all" data-k="all"><div class="tv-pips">${L2.map((_, i) => `<i class="tv-pip ${i < d ? 'on' : ''}"></i>`).join('')}</div><p class="tvr-pd"><b data-flash>${d} de ${L2.length}</b> ${d === 1 ? 'terminou' : 'terminaram'}</p></div></div>`; }
   // pista: o trilho é a rodada (uma parada por categoria) e a pessoa anda por cima dele; o total fica embaixo do nome, então a faixa de baixo não repete ninguém
   const cnt = tvProgOf, stops = Array.from({length: n - 1}, (_, i) => `<i class="tvr-st" style="left:${((i + 1) / n * 100).toFixed(2)}%"></i>`).join('');
   return `<div class="tv-race" data-k="race" data-list data-box>${ids.map((id, i) => { const d = done(id), v = d ? n : Math.min(n, cnt(id));
-    return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-w"><b class="tvr-nm" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</b>${tvPtsOn() ? `<span class="tvr-pt">${tvPtsOf(id)}</span>` : ''}</span><span class="tvr-tr"><span class="tvr-rail"><span class="tvr-fill" style="transform:translateX(${(v / n * 100 - 100).toFixed(2)}%)"></span>${stops}</span><i class="tvr-end"></i><span class="tvr-run" style="transform:translateX(${(v / n * 100).toFixed(2)}%)">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}<small class="tvr-of">/${n}</small>`}</b></div>`; }).join('')}</div>`;
+    return `<div class="tvr ${d ? 'done' : ''} ${gOnline(id) ? '' : 'tv-out'}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-w"><b class="tvr-nm" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</b>${tvPtsOn() ? `<span class="tvr-pt">${tvPtsOf(id)}</span>` : ''}</span><span class="tvr-tr"><span class="tvr-rail"><span class="tvr-fill" style="transform:translateX(${(v / n * 100 - 100).toFixed(2)}%)"></span>${stops}</span><i class="tvr-end"></i><span class="tvr-run" style="transform:translateX(${(v / n * 100).toFixed(2)}%)">${tvAvL(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}<small class="tvr-of">/${n}</small>`}</b></div>`; }).join('')}</div>`;
 }
 // placar da rodada: sem caixas e sem a faixa de jogadores (as pessoas já são as linhas); com muita gente vira duas colunas, a ordem desce pela primeira
 const TRI_H = 4.4;   // altura da trilha da partida em cima do placar, em em do Telão
@@ -10227,12 +10244,12 @@ function tvAwSnd(n, el){
   for (let i = 0; i < n; i++){ const at = (TV_AW0 + i * TV_AWS) * 1000 + 120 - el; if (at > 0) setTimeout(() => { if (G && G.phase === 'end') tvSnd('pop'); }, at); }
 }
 function tvWriting(title, sub, top){
-  const rs = gPlayers(), ready = rs.filter(r => r.ready).length, tp = (tvPort() && top ? 3.4 : 0) + (TM.run || TM.paused ? 7.9 : 6.4);
+  const rs = gTable(), non = gPlayers().length, ready = rs.filter(r => r.ready).length, tp = (tvPort() && top ? 3.4 : 0) + (TM.run || TM.paused ? 7.9 : 6.4);
   return {k:'write-' + (G ? G.mode + G.round : 'free'), t: title, s: sub, strip:false, cls:'sc-write', h:`
-    <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${rs.length} ${!revTogether() ? (rs.length === 1 ? 'mostrou' : 'mostraram') : rs.length === 1 ? 'pronto' : 'prontos'}</span></div></div>
-    ${tvPriv() ? tvAnon(rs.length, ready, tp) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(rs.length, tp)}">${rs.map((r, i) => { const pv = tvPriv(), live = !pv && !NET.secret && NET.live[r.id], b = tvBadge(r), rd = r.ready && !pv;
-      return `<div class="tvw ${rd ? 'ready' : ''} ${b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
-        ${live ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAv(r.id, 'xl')}${tvSaySlot(r.id, rd ? (revTogether() ? 'pronto!' : 'mostrou!') : b ? b.h : 'pensando…')}</div>`}
+    <div class="tvw-top" data-k="top" data-list>${top || ''}${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${ready}</b><span>de ${non} ${!revTogether() ? (non === 1 ? 'mostrou' : 'mostraram') : non === 1 ? 'pronto' : 'prontos'}</span></div></div>
+    ${tvPriv() ? tvAnon(non, ready, tp) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(rs.length, tp)}">${rs.map((r, i) => { const pv = tvPriv(), live = !pv && !NET.secret && NET.live[r.id], b = tvBadge(r), rd = r.ready && !pv, off = r.st === 'off';
+      return `<div class="tvw ${rd ? 'ready' : ''} ${off ? 'tv-out' : b ? b.c : ''}" data-k="${esc(r.id)}" data-list style="--i:${i};--c:${tvAcc(r.id)}">
+        ${live && !off ? `<div class="tvw-mini" data-k="m" data-mini="${esc(r.id)}" data-keep></div>` : `<div class="tvw-back" data-k="b">${tvAvL(r.id, 'xl')}${tvSaySlot(r.id, off ? 'sem conexão' : rd ? (revTogether() ? 'pronto!' : 'mostrou!') : b ? b.h : 'pensando…')}</div>`}
         ${tvCardFoot(r.id)}${rd ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
 }
 function tvGallery(title, sub){
@@ -10307,7 +10324,7 @@ function tvStopScene(){
   if (ph === 'draw'){
     // a mesma animação dos celulares (mesmo estilo, mesmas enganadinhas, mesmo tempo), começando no mesmo instante
     // a letra é o foco e fica com metade do palco; as categorias dividem o resto na maior letra que couber
-    const need = half(ids.length), S = tvStage(false), f = tvEm(), lk = Math.min(S.h * .5 / 354, S.w * .8 / 320), F = tvCatFill(G.final, S.w, S.h - 354 * lk - 4.6 * f, 1.8 * f), cw = Math.min(16, Math.max(...G.final.map(c => tvTw(c))) + 2.4);
+    const need = half(gPlayers().length), S = tvStage(false), f = tvEm(), lk = Math.min(S.h * .5 / 354, S.w * .8 / 320), F = tvCatFill(G.final, S.w, S.h - 354 * lk - 4.6 * f, 1.8 * f), cw = Math.min(16, Math.max(...G.final.map(c => tvTw(c))) + 2.4);
     return {strip:false, calm:true, k:'draw' + G.round + '-' + G.spin, t: (x => x[0].toUpperCase() + x.slice(1))(stRd(G.round + 1)), s:'sorteando a letra', cls:'tvst-scdraw', h:`
       <div class="tvst-row" data-k="row" data-list data-box style="--lk:${lk.toFixed(3)};--fc:${F.e.toFixed(1)}px;--cw:${(S.w / F.e - 1.8 * (F.c - 1)) / F.c < cw ? '1fr' : cw.toFixed(1) + 'em'}">
       <div class="tvst-let" data-k="d${G.spin}" data-keep><div class="tvst-letfx"><div class="ltr-lab">Sorteando a letra…</div><div class="ltr-stage"><div class="ltr-big ltr-q">?</div></div></div></div>
@@ -10381,6 +10398,8 @@ function tvStopReview(){
   const ci = it.ci, all = stopScores().res, res = all[ci] || [];
   // o cartão é o mesmo do celular (mesmo HTML, mesmos carimbos e contagem), num palco ampliado
   const V = stVtCard(it, ci, all), {m, ck, memo, grp, done, r, vk} = V;
+  // na faixa de baixo, quem ainda não votou nesta resposta
+  const miss = ck || memo || done ? [] : voteVoters(grp).filter(id => gOnline(id) && !(m.ok || []).includes(id) && !(m.bad || []).includes(id));
   const before = reoOut(ci);
   const port = innerHeight > innerWidth * 1.05;
   const S = tvStage(), k = Math.max(.3, Math.min((S.h * (port ? .55 : .92)) / TV_STH, (S.w * (port ? 1 : .52)) / TV_STW)).toFixed(3);
@@ -10388,7 +10407,7 @@ function tvStopReview(){
   const vrow = (l, c, lb) => `<div class="tvst-v ${c} ${voteCand().length > 9 ? 'tvst-m' : ''}"><span class="tvst-n">${l.length}</span><span class="tvst-av" style="--per:${l.length > 8 ? Math.ceil(l.length / 2) : 8}">${l.map(id => tvAv(id)).join('')}</span><small class="tvst-vl">${lb}</small></div>`;
   const hist = before.map(x => { const rr = res.find(y => y.id === x.id) || {t:''}; return `<span class="tvst-h ${rr.st === 'ok' ? 'ok' : 'no'}" data-k="${esc(x.id)}">${tvAv(x.id)}<i class="tvst-ht">${esc(rr.t || '–')}</i><span class="tvst-hp">${rr.st === 'ok' ? rr.pts : 0}</span></span>`; }).reverse().join('');
   const info = ck || memo ? `<div class="tvst-note" data-k="nt">${ck ? 'Mesma resposta: não precisa votar de novo' : 'Já foi decidida em outra rodada'}</div>` : '';
-  return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'tvst-scvote', sm:true, h:`
+  return {k:'rs' + G.round + '-' + ci, t: esc(G.final[ci]), s:`votação · letra ${G.letter} · categoria ${ci + 1} de ${G.final.length}`, cls:'tvst-scvote', sm:true, badge: id => miss.includes(id) ? {c:'tvst-ms', h:'falta votar'} : null, h:`
     <div class="tvst-sv ${port ? 'port' : ''}" data-k="sv">
       <div class="tvst-box" data-k="stg" data-keep style="--tvk:${k};width:${(TV_STW * k).toFixed(0)}px;height:${(TV_STH * k).toFixed(0)}px"><div class="tvst-pal"></div></div>
       <div class="tvst-r" data-k="r">${vtSlot(it, ck || memo || done, 'tp-vl')}
@@ -10484,7 +10503,7 @@ function tvConScene(){
   if (ph === 'write' || ph === 'collect'){
     const done = c.done || [];
     // escolha B: pares 1–5 | relógio e "N de M terminaram" | pares 6–10; o andamento de cada um vai no cartão da faixa
-    const ids = tvIds(), nd = ids.filter(id => done.includes(id)).length, clk = !!(c.cfg.time || TM.run || TM.paused);
+    const ids = gPlayers().map(r => r.id), nd = ids.filter(id => done.includes(id)).length, clk = !!(c.cfg.time || TM.run || TM.paused);
     const S = tvStage(), f = tvEm(), port = tvPort(), cx = port ? 1 : Math.max(.85, Math.min(1.5, S.h / f / 24)), pw = tw => 2 * tvCxDw(tw) + 4.2, wr = (t, w) => tvTw(t, w) > 6.5 ? tvTw2(t, w) : tvTw(t, w);   // conceito comprido em duas linhas, do tamanho exato do texto
     const cw = port ? (S.w - 2 * f) / 2 : (S.w - 15 * cx * f - 5 * f) / 2, e1 = cw / pw(tvTw), e2 = cw / pw(wr), ln = e1 > .8 * e2 ? tvTw : wr, fx = Math.min(ln === wr ? e2 : e1, (port ? S.h - 9 * f : S.h) / 5 / 3, 1.9 * f);
     const col = (a, b) => CX_PAIRS.slice(a, b).map((_, j) => { const i = a + j; return `<div class="tvx-pr" data-k="${i}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i, ln)}</div>`; }).join('');
@@ -10519,11 +10538,11 @@ function tvCxDim(){
   return {port, W: Math.round(W), H: Math.round(H), k: Math.max(.3, Math.min(S.w / W, S.h / H))};
 }
 function tvConReveal(){
-  const c = G, {port, W, H, k} = tvCxDim(), n = (c.ord || []).length;
+  const c = G, {port, W, H, k} = tvCxDim(), n = (c.ord || []).length, nq = gRow(c.ord || [], c.order || []).length;
   // os dois conceitos têm a mesma largura: o “+” fica sempre no meio
   const ws = CX_PAIRS[c.pi].map(cxWord), pf = Math.min(31, (W - 56) / 2 / (Math.max(...ws.map(w => tvTw(w, 800))) + 3.2));
   // a lista já nasce no tamanho em que cabem todas as respostas do par, e nada encolhe no meio: poucas em duas linhas (nome e resposta), mais gente numa linha só (tvcx-l1) e mesa cheia em duas colunas (tvcx-l2)
-  const sh = n < 5 ? 280 : n < 9 ? 240 : 214, lh = port ? H - 130 - sh - Math.ceil(n / 4) * (n > 8 ? 37 : 40)  : H - (n > 8 ? 204 : 166), md = n * 51 - 9 <= lh ? 1 : n <= 8 ? 2 : 3, rw = md > 2 ? Math.ceil(n / 2) : Math.max(1, n), rh = Math.max(16, Math.min(md > 1 ? 34 : 54, (lh + 6) / rw - (md > 1 ? 6 : 9)));
+  const sh = n < 5 ? 280 : n < 9 ? 240 : 214, lh = port ? H - 130 - sh - Math.ceil(nq / 4) * (nq > 8 ? 37 : 40) : H - (nq > 8 ? 204 : 166), md = n * 51 - 9 <= lh ? 1 : n <= 8 ? 2 : 3, rw = md > 2 ? Math.ceil(n / 2) : Math.max(1, n), rh = Math.max(16, Math.min(md > 1 ? 34 : 54, (lh + 6) / rw - (md > 1 ? 6 : 9)));
   return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`${cxRd()} · revelação`, cls:'tvcx-rev', strip:false, h:`
     <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k.toFixed(3)};width:${(W * k).toFixed(0)}px;height:${(H * k).toFixed(0)}px"><div class="tvcxp ${port ? 'port' : ''}" style="width:${W}px;height:${H}px;--sh:${sh}px"><div class="cxrv tvcx-g ${md > 2 ? 'tvcx-w' : ''}" data-sig="cxrv|${c.round}|${c.pi}">
       <div class="tvcxt" style="--pf:${pf.toFixed(1)}px">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
@@ -13046,8 +13065,8 @@ function rsHead(title, sub){
 }
 function rsWaitHTML(){
   const dl = G.phase === 'deal', on = G.order.filter(gOnline), isOk = id => dl ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id];
-  const done = on.filter(isOk), left = on.filter(id => !isOk(id));
-  return `<span class="rsw-n"><b class="rshl">${done.length}</b> de ${on.length} ${done.length === 1 ? 'pronto' : 'prontos'}</span><span class="rsw-av">${left.slice(0, 6).map(id => avChip(id)).join('')}${left.length > 6 ? `<i class="rsw-m">+${left.length - 6}</i>` : ''}</span>`;
+  const done = on.filter(isOk), left = [...on.filter(id => !isOk(id)), ...G.order.filter(id => !gOnline(id) && !isOk(id))];   // quem caiu fica no fim, com o sinal
+  return `<span class="rsw-n"><b class="rshl">${done.length}</b> de ${on.length} ${done.length === 1 ? 'pronto' : 'prontos'}</span><span class="rsw-av">${left.map(id => `<span class="rsw-i ${gOnline(id) ? '' : 'avq-off'}" data-k="${id}">${avChip(id)}${gOnline(id) ? '' : mkOf('off')}</span>`).join('')}</span>`;
 }
 function rsSetupHTML(){
   const host = NET.role === 'host', c = G.cfg, n = gPlayers().length, S = rsPages(Math.max(2, n), c.maxp), odd = n % 2 === 1;
@@ -13370,13 +13389,13 @@ function tvRabiscoScene(){
   }
   if (ph === 'deal' || ph === 'step'){
     const ids = G.order, dr = ph === 'step' && G.step % 2 === 1, isDeal = ph === 'deal';
-    const dn = id => isDeal ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id], cnt = ids.filter(dn).length, tp = (TM.run || TM.paused ? 7.9 : 6.4) + (isDeal ? 0 : 4.6);
+    const dn = id => isDeal ? !!(G.deal[id] && G.deal[id].ok) : !!G.done[id], on = ids.filter(id => gOnline(id) || dn(id)), cnt = ids.filter(dn).length, tp = (TM.run || TM.paused ? 7.9 : 6.4) + (isDeal ? 0 : 4.6);
     return {k:'rs' + ph + G.round + '.' + (G.step || 0), t: isDeal ? `Rodada ${G.round}` : dr ? 'Desenhem!' : 'Adivinhem!', s: isDeal ? (G.cfg.src === 'cards' ? 'cada um tira uma carta e digita a palavra' : 'cada um olha a sua palavra em segredo') : `página ${G.step} de ${G.S}`, strip:false, cls:'sc-write', h:`
-      <div class="tvw-top" data-k="top" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${cnt}</b><span>de ${ids.length} ${cnt === 1 ? 'pronto' : 'prontos'}</span></div></div>
+      <div class="tvw-top" data-k="top" data-list>${TM.run || TM.paused ? tvClockHTML() : ''}<div class="tvw-cnt" data-k="cnt"><b data-flash>${cnt}</b><span>de ${on.length} ${cnt === 1 ? 'pronto' : 'prontos'}</span></div></div>
       ${isDeal ? '' : `<div class="tvrs-steps" data-k="steps" data-list>${Array.from({length: G.S}, (_, i) => { const n = i + 1, dw = n % 2 === 1;
         return `<span class="tvrs-st ${n < G.step ? 'past' : n === G.step ? 'cur' : ''}" data-k="s${n}" style="--i:${i}">${svg(dw ? TV_I.pen : TV_I.ask, 2, 'tvrs-sti')}</span>`; }).join('<i class="tvrs-stl"></i>')}</div>`}
-      ${tvPriv() ? tvAnon(ids.length, ids.filter(dn).length, tp) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(ids.length, tp)}">${ids.map((id, i) => { const ok = dn(id) && !tvPriv();
-        return `<div class="tvw ${ok ? 'ready' : ''}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAv(id, 'xl')}${tvSaySlot(id, ok ? 'pronto!' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…')}</div>${tvCardFoot(id)}${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
+      ${tvPriv() ? tvAnon(on.length, cnt, tp) : `<div class="tvw-grid" data-k="grid" data-list style="${tvGrid(ids.length, tp)}">${ids.map((id, i) => { const ok = dn(id) && !tvPriv();
+        return `<div class="tvw ${ok ? 'ready' : gOnline(id) ? '' : 'tv-out'}" data-k="${esc(id)}" data-list style="--i:${i};--c:${tvAcc(id)}"><div class="tvw-back" data-k="b">${tvAvL(id, 'xl')}${tvSaySlot(id, ok ? 'pronto!' : !gOnline(id) ? 'sem conexão' : isDeal ? 'escolhendo…' : dr ? 'desenhando…' : 'pensando…')}</div>${tvCardFoot(id)}${ok ? `<i class="tvw-ok" data-k="ok" data-snd="pop">${ico('ok', 3)}</i>` : ''}</div>`; }).join('')}</div>`}`};
   }
   if (ph === 'reveal'){
     const S = G.S, T = S + 1, N = G.order.length, rd = G.rdone || [];
@@ -16044,13 +16063,15 @@ function ssDrawBoxHTML(){
     <div class="ss-tboxes">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" data-pgt="${i}" style="--tc:${SS_TN[i][1]}"><h6 class="ss-dth"><i></i>${SS_TN[i][0]}<em>${of(i).length}</em></h6><div class="ss-din" data-k="t${i}">${of(i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
 }
 const ssTvBagSz = (n, k) => { const S = tvStage(false), f = tvEm(), F = tvFill(n, S.w, S.h - 330 - 2 * f, {w: 14 + k * 1.1, h: 2.6, gx: 2.4, max: 1.9 * f, cols: 5}); return `--ss-pf:${F.e.toFixed(1)}px;--ss-pc:${F.c};--ss-pw:${(14 + k * 1.1).toFixed(1)}em`; };
+// sem conexão só vale para quem tem celular: nome da lista não cai
+const ssOff = id => gTable().some(r => r.id === id) && !gOnline(id);
 function ssTvBag(){
   const c = G.cfg, tot = ssBagTot(), n = G.pl.length, tf = ssTf(), mx = tf ? Math.max(1, ...G.pl.map(ssQt)) : c.bagN, done = G.pl.filter(id => (G.bagOk || {})[id] || (G.bag[id] || []).length >= ssQt(id)).length;
     return {k:'ssbag' + G.gid, t: tf ? 'Escolha das senhas' : 'Saco preto', s: tf ? 'cada um escolhe as suas no celular' : c.bagN ? `${ssQ(ssPl2(c.bagN, 'senha', 'senhas'))} de cada um` : 'senhas de outras partidas', strip:false, cls:'sc-ss', h:`
       <div class="ss-tvbagr" data-k="br">${ssBagW('ss-tvbag')}
         <div class="ss-tvbn" data-k="bn"><span class="ss-bagc">${tot}</span><span class="ss-tvnl">${tf ? `de ${c.rCards} no saco` : 'no saco'}</span>${G.old ? `<small class="ss-tvns">${ssPl2(G.old, 'veio', 'vieram')} de outras partidas</small>` : ''}</div>
         ${G.bagTEnd && c.bagN && !G.bagShut ? tvClockHTML(tpDlAt(G.bagTEnd, c.bagT * 1000)) : ''}</div>
-      ${!c.bagN ? '' : tvPriv() ? tvAnon(n, done) : `<div class="ss-tvprog" data-k="pg" data-list style="${ssTvBagSz(n, mx)}">${G.pl.map(id => { const k = (G.bag[id] || []).length; return `<div class="ss-tvpg ${k >= ssQt(id) ? 'done' : ''}" data-k="${esc(id)}" data-ssbg="${esc(id)}">${tvAv(id)}<span class="ss-tvpn" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</span><span class="ss-dots">${Array.from({length: ssQt(id)}, (_, i) => `<i class="${i < k ? 'on' : ''} ${((G.bag[id] || [])[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`}`};
+      ${!c.bagN ? '' : tvPriv() ? tvAnon(n, done) : `<div class="ss-tvprog" data-k="pg" data-list style="${ssTvBagSz(n, mx)}">${G.pl.map(id => { const k = (G.bag[id] || []).length; return `<div class="ss-tvpg ${k >= ssQt(id) ? 'done' : ''}" data-k="${esc(id)}" data-ssbg="${esc(id)}">${ssOff(id) ? tvAvL(id) : tvAv(id)}<span class="ss-tvpn" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</span><span class="ss-dots">${Array.from({length: ssQt(id)}, (_, i) => `<i class="${i < k ? 'on' : ''} ${((G.bag[id] || [])[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`}`};
 }
 function tvSenhaScene(){
   const c = G.cfg, ph = G.phase, tn = G.tn, sub = c.mode === 'tf' ? ssF3Left() : c.mode === 'lr' ? 'Rajada' : 'Carta na Testa';
@@ -17082,17 +17103,17 @@ function tvTracoScene(){
   if (ph === 'end') return tvPodium(tcRows().map(x => ({id: x.id, s: x.s, v: ptTx(x.s)})), `Riscão · ${P2T(G.round, 'rodada', 'rodadas')}`, tcAwards());
   if (ph === 'pick' && tcSpin(t)) return {k:'tcwl' + t.q, t: tcRd(), s:`desenho ${G.ti + 1} de ${G.order.length}`, strip:true, cls:'tc-tvc', post: root => { tcHear(); tcWheelRun(root); }, h:`<div class="tc-tvi tc-tvw" data-k="i" data-box style="--wh:${Math.min(tvStage(true).h * (tvPort() ? .5 : .62), tvStage(true).w * .6).toFixed(0)}px">${tcWheelHTML(t)}</div>`};
   if (ph === 'pick') return {k:'tcpk' + t.q, t: tcRd(), s:`desenho ${G.ti + 1} de ${G.order.length}`, strip:true, cls:'tc-tvc', post: root => { tcHear(); tcDzFly(root); }, h:`<div class="tc-tvi" data-k="i" data-box>${tvClockHTML()}${tvAv(t.d, 'tc-tva')}<strong class="tc-tvh">${tvNm(t.d)} vai desenhar</strong><span class="tc-tvs">escolhendo a palavra</span>${tcDzHTML(t) || `<div class="tc-bks">${Array.from({length: t.n}, (_, i) => `<i class="tc-bkc" style="--i:${i};--lc:${TC_LV[i][2]}"></i>`).join('')}</div>`}</div>`};
-  const sh = ph === 'show', S1 = tvStage(false), r = TCM.ref || {w:3, h:4}, ar = r.w / r.h, port = tvPort(), ids = gPlayers().map(x => x.id).filter(id => id !== t.d), ord = id => t.hits.findIndex(h => h.id === id);
+  const sh = ph === 'show', S1 = tvStage(false), r = TCM.ref || {w:3, h:4}, ar = r.w / r.h, port = tvPort(), ids = gTable().map(x => x.id).filter(id => id !== t.d), nOn = ids.filter(id => gOnline(id) || t.hits.some(h => h.id === id)).length, ord = id => t.hits.findIndex(h => h.id === id);
   // a folha manda na cena: em pé fica no meio, com a palavra de um lado e a mesa do outro; deitada ganha a largura
   // em pé: relógio e palavra lado a lado no alto, a folha com o que sobra, a mesa em colunas e o registro embaixo
   const rows = Math.max(1, ids.length), pc = rows > 8 ? 3 : 2, em = port ? Math.min(S1.w / 25, S1.h / 46) : Math.min(S1.w * .235 / 15.5, S1.h / 30), pr = Math.ceil(rows / pc), rh = port ? Math.min(2.7, 11 / pr) : Math.min(2.9, S1.h * .56 / em / rows);
   const h = port ? S1.h - em * (7.6 + 1.6 + pr * rh + (tvPriv() ? 1 : 8.2)) : S1.h, mw = port ? S1.w : S1.w * .52, w = Math.min(h * ar, mw); TC_ME.bx = [h, mw];
   // fim da vez: a conta dos pontos e depois o placar, no lugar da mesa e dos palpites
   const sk = sh && tcScK(), sn = sh ? tcBdL(t).length : 1, sH = port ? pr * rh + (tvPriv() ? 1.6 : 8.8) : 29, u2 = [1.15 + (t.bk || []).length * .66, t.hits.length + .8], su = !sh ? 1 : sk === 'bd' ? (port ? Math.ceil(sn / 2) : sn) : port ? Math.max(...u2) : u2[0] + u2[1] + .4, sr = Math.min(3.1, sH / su), sc = !sh ? '' : `<div class="tc-sc tc-sctv" data-k="sc" data-list style="--sr:${sr.toFixed(2)}em;--sd:${(port ? Math.min(2.5, sH / u2[0]) : sr).toFixed(2)}em;--sn:${Math.ceil(sn / 2)}">${sk === 'bd' ? tcBdHTML(t) : tcPtHTML(t)}</div>`;
-  return {k:'tc' + t.q, t: sh ? (t.hits.length ? (t.hits.length >= ids.length ? 'Todos acertaram!' : `${t.hits.length} de ${ids.length} acertaram`) : t.sk ? 'Vez encerrada' : 'Ninguém acertou') : `${tvNm(t.d)} desenha`, s:`${tcRd().toLowerCase()} · desenho ${G.ti + 1} de ${G.order.length}`, strip:false, cls:'tc-tvd', h:`<div class="tc-tv ${port ? 'port' : ''} ${sh ? 'sh' : ''}" data-k="tv" data-box data-list style="--e:${em.toFixed(1)}px;--w:${w.toFixed(0)}px;--h:${(w / ar).toFixed(0)}px;--pc:${pc};--sh:${S1.h.toFixed(0)}px;--rh:${rh.toFixed(2)}em;height:${S1.h.toFixed(0)}px">
+  return {k:'tc' + t.q, t: sh ? (t.hits.length ? (t.hits.length >= nOn ? 'Todos acertaram!' : `${t.hits.length} de ${nOn} acertaram`) : t.sk ? 'Vez encerrada' : 'Ninguém acertou') : `${tvNm(t.d)} desenha`, s:`${tcRd().toLowerCase()} · desenho ${G.ti + 1} de ${G.order.length}`, strip:false, cls:'tc-tvd', h:`<div class="tc-tv ${port ? 'port' : ''} ${sh ? 'sh' : ''}" data-k="tv" data-box data-list style="--e:${em.toFixed(1)}px;--w:${w.toFixed(0)}px;--h:${(w / ar).toFixed(0)}px;--pc:${pc};--sh:${S1.h.toFixed(0)}px;--rh:${rh.toFixed(2)}em;height:${S1.h.toFixed(0)}px">
     <div class="tc-tl" data-k="l" data-list>${sh ? '' : tvClockHTML()}<div class="tc-tw ${/ /.test(sh ? t.w : t.mk) ? 'tc-w2' : ''}" data-k="w">${tcMaskHTML(t, sh ? t.w : '')}</div><div class="tc-tm" data-k="m">${tcLvTag(t)}<span class="tc-tx">${sh ? (t.go ? `${tvNm(t.go)} chegou a ${ptTx(G.cfg.goal)}: última rodada` : '') : [t.lv ? `vale ${tcX(tcLv(t)[1])} para ${tvNm(t.d)}` : '', t.tw !== 'free' ? TC_TW[t.tw][0].toLowerCase() + (t.bp ? ` (+${t.bp})` : '') : ''].filter(Boolean).join(' · ')}</span></div></div>
     <div class="tc-ts" data-k="s"><div class="tc-v tc-tvv" data-k="v" data-keep><div class="tc-vi" data-tcv="live"></div></div></div>
-    <div class="tc-tr" data-k="r" data-list>${sh ? sc : `<div class="tc-tg" data-k="g" data-list>${ids.map(id => { const i = ord(id); return `<div class="tc-tp ${i >= 0 ? 'ok' : ''}" data-k="p${esc(id)}" style="--c:${tvAcc(id)}">${tvAv(id)}<span class="tc-tpn">${tvNm(id)}</span><strong class="tc-tpp">${i >= 0 ? '+' + (TC_GP[i] || 3) : ''}</strong></div>`; }).join('')}</div>${tvPriv() ? '' : tcLogHTML('', 'tc-tf')}`}</div></div>`,
+    <div class="tc-tr" data-k="r" data-list>${sh ? sc : `<div class="tc-tg" data-k="g" data-list>${ids.map(id => { const i = ord(id); return `<div class="tc-tp ${i >= 0 ? 'ok' : ''} ${gOnline(id) ? '' : 'tv-out'}" data-k="p${esc(id)}" style="--c:${tvAcc(id)}">${tvAvL(id)}<span class="tc-tpn">${tvNm(id)}</span><strong class="tc-tpp">${i >= 0 ? '+' + (TC_GP[i] || 3) : ''}</strong></div>`; }).join('')}</div>${tvPriv() ? '' : tcLogHTML('', 'tc-tf')}`}</div></div>`,
     post: root => { tcHydrate(root); tcLogSync(root.querySelector('.tc-log')); tcHear(); if (sh){ tcScRun(root); tcScArm(); } if (sh && TC_ME.tvq !== t.q){ TC_ME.tvq = t.q; const v = root.querySelector('.tc-vi'); if (v && v._v){ if (t.hits.length && !TV.leve) tcConf(v.parentNode); if (!calm()) setTimeout(() => { if (v._v && v._v.on) v._v.replay(2600); }, 1100); } } }};
 }
 /* ---------- jogadores de mentira: desenhos guardados, soltos como se fossem feitos com o dedo ---------- */
@@ -18080,9 +18101,11 @@ const stageOn = () => imStaged() || caStaged(), imNew = (h, tv) => new (caOn() ?
 function imOff(){ if (IMS){ IMS.off(); IMS = null; } }
 /* celular: o palco ocupa a tela do modo e fica nela da entrada até o placar */
 function imSync(){
-  if (!IMS || IMS.host !== modeEl || !IMS.e.isConnected || IMS.gid !== G.gid){ imOff(); IMS = imNew(modeEl, false); IMS.gid = G.gid; } IMS.sync(); imAskRole();
+  if (!IMS || IMS.host !== modeEl || !IMS.e.isConnected || IMS.gid !== G.gid){ imOff(); IMS = imNew(modeEl, false); IMS.gid = G.gid; } IMS.sync(); imGone(IMS); imAskRole();
 }
-function imTv(){ const L = TV.el; if (!IMS || IMS.host !== L || IMS.gid !== G.gid || !IMS.e.isConnected || IMS.w0 !== innerWidth || IMS.h0 !== innerHeight || IMS.calm !== calm() || IMS.idle !== (IMS.calm || !!TV.leve)){ imOff(); IMS = imNew(L, true); IMS.gid = G.gid; } IMS.sync(); }
+/* quem caiu continua no lugar, apagado e com o sinal de sem conexão */
+function imGone(s){ s.ids().forEach(i => { const p = s.P[i], off = !caNd(i) && !gOnline(i); if (!p || !!p.gn === off) return; p.gn = off; p.e.classList.toggle('im-aw', off); if (off && !p.y.querySelector('.im-awb')) p.y.insertAdjacentHTML('beforeend', `<span class="im-awb" role="img" aria-label="Sem conexão">${ico('net', 2.8)}</span>`); }); }
+function imTv(){ const L = TV.el; if (!IMS || IMS.host !== L || IMS.gid !== G.gid || !IMS.e.isConnected || IMS.w0 !== innerWidth || IMS.h0 !== innerHeight || IMS.calm !== calm() || IMS.idle !== (IMS.calm || !!TV.leve)){ imOff(); IMS = imNew(L, true); IMS.gid = G.gid; } IMS.sync(); imGone(IMS); }
 /* a tela mudou de tamanho: o palco é refeito no ponto em que está (menos com o teclado aberto) */
 let imRz = 0; const imResize = () => { clearTimeout(imRz); imRz = setTimeout(() => { if (!IMS || IMS.dead || !stageOn() || TV.on || modeEl.hidden) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; if (Math.abs(modeEl.clientWidth - IMS.w0) > 1 || Math.abs(modeEl.clientHeight - IMS.h0) > 6 || IMS.light !== (document.documentElement.dataset.scheme !== 'dark')){ imOff(); renderMode(); } }, 260); };
 addEventListener('resize', imResize); if (window.visualViewport) visualViewport.addEventListener('resize', imResize); new MutationObserver(imResize).observe(document.documentElement, {attributes:true, attributeFilter:['data-scheme']});

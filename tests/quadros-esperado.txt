@@ -147,3 +147,7 @@ v248 stop-sorteio-*           a passagem abre a partida, e a letra começa quand
 v248 con-sorteio-*-1          a passagem abre a partida, e os dados e as cartas esperam por ela
 v248 rabisco-palavra-cards-1* a passagem abre a partida
 v248 rabisco-saco*            a passagem abre a partida
+v250 con-*                    a fila mostra todo mundo, mais nítida, com sinal de quem falta votar, não escreveu ou caiu
+v250 stop-voto*               a fila diz quem falta votar
+v250 cel:rabisco-pal*         quem falta, sem um avatar por cima do outro
+v250 cel:rabisco-entregue*    quem falta, sem um avatar por cima do outro
