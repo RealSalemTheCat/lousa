@@ -3060,7 +3060,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 246')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 247')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -4563,7 +4563,7 @@ function startMode(kind){
   if (kind === 'impostor'){ G = {mode:'impostor', phase:'setup', cfg: Object.assign({}, IM_DEF, sv && sv.cfg), round:0, spin:0, totals:{}, cards:{}, stats:{}, plog:[], adj:{}, pl:[], order:[]}; ssBank(); }
   if (kind === 'traco'){ G = {mode:'traco', phase:'setup', cfg: Object.assign({}, TC_DEF, sv && sv.cfg), round:0, step:0, ti:0, totals:{}, order:[], tn:null, plog:[]}; ssBank(); }
   if (G) G.gid = uid().slice(0, 6);
-  modeMin = false; closeSheet(); gPush();
+  modeMin = false; closeSheet(); rdDrop(); gPush();
 }
 function endMode(){ if (NET.role !== 'host') return; if (G && (G.mode === 'stop' || G.mode === 'con' || G.mode === 'rabisco' || G.mode === 'impostor' || G.mode === 'cara' || G.mode === 'traco') && (TM.run || TM.paused)) stopTimer(); hostClear(cxT); ssClearT(); G = null; gPush(); }
 /* regras perenes: o anfitrião não precisa configurar tudo de novo na próxima partida */
@@ -9026,12 +9026,20 @@ function hostMsg(pe, m){
 function roomPlayers(){ return NET.roster.filter(r => r.st !== 'off'); }
 function readyCount(){ const l = roomPlayers().filter(r => !r.spect); return [l.filter(r => r.ready).length, l.length]; }
 function checkAutoReveal(){
-  if (NET.role !== 'host' || NET.phase !== 'writing' || !revTogether()) return;
+  if (NET.role !== 'host' || NET.phase !== 'writing' || !revTogether() || !rdLive()) return;
   const [r, n] = readyCount();
   if (n < 2 || r < n) return;
   if (S.g.autoAll === false){ if (!NET.allToast){ NET.allToast = true; toast('Todos prontos', 'Revelar', revealAll); sfx('show'); } return; }
   clearTimeout(NET.autoT);
-  NET.autoT = setTimeout(() => { const [r2, n2] = readyCount(); if (NET.phase === 'writing' && n2 >= 2 && r2 === n2) revealAll(); }, 700);
+  NET.autoT = setTimeout(() => { const [r2, n2] = readyCount(); if (NET.phase === 'writing' && rdLive() && n2 >= 2 && r2 === n2) revealAll(); }, 700);
+}
+/* com um jogo rolando, só a escrita do Segue o Fluxo usa o Pronto: fora dela a sala não revela sozinha */
+const rdLive = () => !G || G.mode === 'fluxo' && G.phase === 'write';
+/* jogo novo começa sem o Pronto e sem a trava de tempo da lousa. A lista e o aviso valem também para celular com versão antiga */
+function rdDrop(){
+  clearTimeout(NET.autoT); if (lockMode) unlockAll(); else netBroadcast({k:'lock', w:null});
+  NET.myReady = false; NET.allToast = false; for (const pe of NET.peers.values()) pe.ready = false; NET.roster.forEach(r => r.ready = false);
+  pushRoster(); updateRoomUI();
 }
 function resetReady(){
   NET.myReady = false; NET.allToast = false;
@@ -11486,7 +11494,7 @@ function sendReact(e){
 const rbar = $('#rbar');
 rbar.innerHTML = REACTS.map(e => `<button data-rx="${e}" aria-label="Reação">${e}</button>`).join('') + `<button class="rlob" data-lob="1" aria-label="Saguão">${svg('<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14 6.5l3 3"/>', 2)}</button>`;
 rbar.addEventListener('click', e => { if (e.target.closest('[data-lob]')){ LOB.open ? closeLobby() : openLobby(); return; } const b = e.target.closest('[data-rx]'); if (b) sendReact(b.dataset.rx); });
-function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || !lobAllowed())) closeLobby(); winShow(rbar, !!(NET.role && NET.myReady && !presenting && !win && !modeOpen() && !vjBack())); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } vjSync(); }
+function updateReactBar(){ if (LOB.open && (!NET.role || !NET.myReady || presenting || bdMine() || !lobAllowed())) closeLobby(); winShow(rbar, !!(NET.role && NET.myReady && !bdMine() && !presenting && !win && !modeOpen() && !vjBack())); const lb = rbar.querySelector('[data-lob]'); if (lb){ lb.hidden = !lobAllowed(); lb.classList.toggle('on', LOB.open); } vjSync(); }
 
 
 /* ---------- saguão: enquanto esperam, quem já terminou desenha junto numa tela só (a tinta some sozinha) ---------- */
@@ -11570,7 +11578,10 @@ const roomWriting = () => !!NET.role && NET.phase === 'writing' && revTogether()
 const hostNewRoundBtn = () => NET.role === 'host' && NET.phase === 'revealed' && !G;
 /* depois do Pronto o quadro trava; mudar de ideia (tocar em Pronto de novo) depende da regra da sala */
 const canUndoReady = () => (NET.role === 'guest' ? (NET.rules || {}) : S.g).undoReady !== false;
-const readyLocked = () => !!NET.role && NET.myReady && NET.phase === 'writing' && revTogether();
+/* o Pronto é da lousa livre e do Segue o Fluxo. Na vez de desenhar de um jogo a lousa é o jogo: um Pronto que sobrou de antes
+   nunca a trava nem troca as ferramentas pelas reações */
+const bdMine = () => rsDrawing() || tcDrawing();
+const readyLocked = () => !!NET.role && NET.myReady && NET.phase === 'writing' && revTogether() && !bdMine();
 function readyMsg(){ hint(canUndoReady() ? 'Você marcou Pronto. Toque em Pronto de novo para mudar' : 'Pronto confirmado: nesta sala não dá para mudar'); }
 function setReady(v, quiet){
   if (!NET.role || NET.myReady === v) return;
@@ -12946,7 +12957,7 @@ function rsClean(d){
 }
 /* a lousa vira a folha de desenho: limpa na primeira vez do passo, guarda o que o jogador tinha e devolve depois */
 function rsBoardSync(){
-  const on = rsDrawing();
+  const on = rsDrawing(); if (on && lockMode) setLock(null);
   document.body.classList.toggle('rsdraw', on);
   if (on){
     const k = rsStepK(), p = P();
@@ -16595,7 +16606,7 @@ function tcDock(on){ if (on === (dpanel.parentNode !== board)) return; if (on) $
   // desfazer e refazer ficam grandes na barra de baixo, à mão, longe da lixeira
   const u = $('#undoBtn'), r = $('#redoBtn'); if (on) $('#dock').prepend(u, r); else $('#vzBtn').after(u, r); renderPanel(); requestAnimationFrame(() => { render(); placePanel(); }); }
 function tcBoardSync(){
-  const on = tcDrawing(); document.body.classList.toggle('tcdraw', on); tcDock(on);
+  const on = tcDrawing(); if (on && lockMode) setLock(null); document.body.classList.toggle('tcdraw', on); tcDock(on);
   if (on){
     const k = G.tn.q, p = P(); if (NET.role === 'guest' && !tcMyW()) act({t:'tcAsk'});
     if (!TCB.bk) try{ const sv = JSON.parse(localStorage.getItem('lousa.tcbk') || 'null'); if (sv && sv.k === k){ TCB.bk = k; TCB.stash = sv.stash; TCS = {q:'', s:0, L:[]}; tcSend(true); } }catch(_){}

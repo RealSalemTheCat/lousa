@@ -51,6 +51,7 @@ LIM=600 run traco.js
 run traco-regras.js
 LIM=300 run riscao-pontos.js
 N=14 CEL=320x568 SCH=light TV=800x1280 LIM=300 run riscao-pontos.js
+LIM=300 run pronto-preso.js
 run riscao-folha.js
 CEL=320x568 SCH=light run riscao-folha.js
 run riscao-adivinha.js

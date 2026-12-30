@@ -654,6 +654,7 @@ O que tem (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de teste e
 
 14. **Folha de quem adivinha (publicada na v244, pedida pelo dono; falta conferir no celular e na TV)**: ela aparecia gigante e encolhia de uma vez quando chegava a forma da folha de quem desenha; agora anda até o tamanho certo, no celular e no Telão, e da segunda vez da pessoa em diante já nasce nele. Também desliza com o teclado abrindo no meio. Teste: `node tests/riscao-adivinha.js`.
 15. **Depois da primeira partida real (seis pessoas; na v245)**: o “quase” aparece só para quem escreveu; no fim de cada desenho, a conta dos pontos parcela por parcela e depois o placar, no celular e no Telão; com o teclado aberto, folha e palpites sempre nos mesmos lugares; acertar não faz mais a lista crescer de um salto; expressão comprida cabe em duas linhas; trocar de aba no fim da vez não apaga o desenho. Testes: `riscao-pontos.js` e `riscao-adivinha.js`.
+16. **Ferramentas que sumiam na vez de desenhar (relato do dono, 30/12; na v247)**: um Pronto marcado na lousa livre continuava valendo no jogo, travava a lousa e punha as reações no lugar das ferramentas. Valia também para o Rabisco Sem Fio. Teste: `pronto-preso.js`.
 
 Falta: o dono conferir na TV de verdade e numa mesa com vários celulares. Ideias para depois: equipes, um celular só com a mesa respondendo em voz alta e curtidas nos desenhos.
 
