@@ -132,3 +132,9 @@ v241 tv:con-*                 cena do Junta 5 refeita para a TV: par com cartõe
 v242 cel:senha-regras*        linha do que já saiu com Gerenciar e Zerar, chave “Mais famosos e memes” e exemplos do banco novo
 v242 cel:impostor-regras*       linha do que já saiu com Gerenciar e Zerar, e a conta do banco novo
 v242 cel:cara-regras*           linha do que já saiu com Gerenciar e Zerar
+v243 cel:traco-*               jogo novo: a main ainda não o tem
+v243 cel:base-desenho*         ferramentas novas na lousa: conta-gotas, mover, ajuda no traço e lupa
+v243 cel:base-folha-modos*     capa do Riscão na escolha de jogos
+v243 cel:base-sala-modos*      capa do Riscão na escolha de jogos
+v243 tv:base-*                 oitavo jogo na sala de espera e na tela do código; o confete do fundo sai em outra ordem
+v243 cel:base-parear*          prévia do Telão com o oitavo jogo
