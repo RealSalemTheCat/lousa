@@ -6,7 +6,7 @@
 const { launch, phone, wait, URL } = require('./lib');
 const WHICH = process.argv[2] || 'all', N = +process.env.N || 6;
 // efeitos soltos: só os que se movem por cima do jogo (brilho, anel, poeira e confete de fundo ficam atrás de propósito)
-const FX = '.adx-pip,.adx-coin,.adx-loss,.adx-bit,.adx-sg,.adx-fly,.vtc-coin,.vtc-cap,.vtc-st,.cxcoin,.cxpip,.cxslap,.cxstamp,.cxfan-p,.flx-pip,.flx-fish,.flx-chip,.rstamp,.rsstamp,.tvrs-stamp,.tv-rxn,.pg-gh,.im-vf,.im-ve,.im-bl';
+const FX = '.adx-pip,.adx-coin,.adx-loss,.adx-bit,.adx-sg,.adx-fly,.vtc-coin,.vtc-cap,.vtc-st,.cxcoin,.cxpip,.cxslap,.cxstamp,.cxfan-p,.flx-pip,.flx-fish,.flx-chip,.rstamp,.rsstamp,.tvrs-stamp,.tv-rxn,.pg-gh,.im-vf,.im-ve,.im-bl,.tc-fl,.tc-ht';
 // cobertura de propósito: [efeito, quem cobre, motivo]
 const OK = [['.adx-loss', '.adx-shard'], ['.adx-sg', '.adx-dvw'], ['.adx-sg', '.vtc-ans'], ['.adx-sg', '.vtc-same'], ['.im-', '.im-dk']];   // estilhaço do próprio número; a barra da divisão passa por trás dos textos
 const MEDE = `(() => { if (window.__cm) return 1; const st = document.createElement('style'); st.textContent = '*{pointer-events:auto!important}'; document.head.appendChild(st); const R = window.__cm = {on:false, m:{}, v:{}};
