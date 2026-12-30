@@ -99,7 +99,13 @@ LIM=600 run final.js
 CEL=320x568 SCH=light NIVEL=0 run final.js
 N=16 CEL=360x640 TV=800x1280 LIM=600 run final.js final
 run como-joga.js normal,saco,cego,prenda
-for j in cara impostor senha fluxo traco; do JOGO=$j run como-joga.js sem; done
+for j in cara impostor senha fluxo traco stop con rabisco; do JOGO=$j run como-joga.js sem; done
+JOGO=stop run como-joga.js normal,zera
+JOGO=stop CEL=320x568 SCH=light TV=800x1280 run como-joga.js bonus,igual
+JOGO=con run como-joga.js normal,cartas
+JOGO=con CEL=320x568 SCH=light TV=800x1280 run como-joga.js mao,um
+JOGO=rabisco run como-joga.js normal,saco
+JOGO=rabisco N=4 CEL=320x568 SCH=light TV=800x1280 run como-joga.js carta,amigo
 JOGO=fluxo run como-joga.js normal,vira
 JOGO=fluxo CEL=320x568 SCH=light TV=800x1280 run como-joga.js cada,direto
 CEL=320x568 SCH=light TV=800x1280 run como-joga.js um,aponta,saco

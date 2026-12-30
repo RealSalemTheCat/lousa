@@ -5979,7 +5979,7 @@ function conHTML(){
         ${host ? '<button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>' : ''}
       </div>
       ${optF()}<div class="mfoot od-t">O olho no topo troca as cores para daltonismo, só no seu celular.</div></div>
-      <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">${c.cfg.roll === 'deck' ? 'Sortear as cartas' : 'Rolar os dados'}</button>` : `<span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span>`}</div>`;
+      <div class="mf ${host ? 'cj-mf' : ''}">${host ? `${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">${c.cfg.roll === 'deck' ? 'Sortear as cartas' : 'Rolar os dados'}</button>` : `<span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span>`}</div>`;
   }
   if (c.phase === 'roll'){
     return `${cxHead(`Rodada ${c.round}`, `${c.round} de ${c.cfg.rounds} · conceitos ${cxSide() ? 'do verso' : 'da frente'}`)}${cxRollBox(host)}
@@ -6067,8 +6067,9 @@ function cxDcTurn(c, mid, after, big, quiet){
     {transform:`${P} translateY(-20px) rotateY(-14deg) rotateZ(-3deg) scale(${up})`, filter:'brightness(1.05)', offset:.62},
     {transform:`${P} translateY(-24px) rotateY(90deg) scale(${up})`, filter:'brightness(.45)'}
   ], {duration:360, easing:'cubic-bezier(.45,0,.75,.5)', fill:'forwards'});
+  const s = cxRt && CJ.st;
   a.onfinish = () => {
-    mid(); a.cancel();
+    if (s){ if (!cxRt) return; s.dm(mid); } else mid(); a.cancel();
     inn.animate([
       {transform:`${P} translateY(-24px) rotateY(-90deg) scale(${up})`, filter:'brightness(.6)'},
       {transform:`${P} translateY(-18px) rotateY(10deg) scale(${up})`, filter:'brightness(1.35)', offset:.42},
@@ -6144,7 +6145,9 @@ function cxRollBox(host){
       <div class="cxsum" id="cxSum">10 pares · ${c.cfg.time ? tmTx(c.cfg.time) : 'sem limite de tempo'}</div></div>`;
 }
 function cxRollSync(){
-  const box = $('#cxRoll'); if (!box) return;
+  const box = G && (cxRoot().querySelector('#cxRoll') || $('#cxRoll')); if (!box || !G.roll) return;
+  /* a partida começou com a passagem por cima: os dados esperam ela sair da frente */
+  if (!cxRt){ const d = cjLag(); if (d > 0){ clearTimeout(MV.cxLag); MV.cxLag = setTimeout(cxRollSync, d); return; } }
   const deck = box.classList.contains('cxdeal'), set = deck ? cxDcSet : cxReelSet;
   const r = G.roll, el = Date.now() - r.at, key = r.n + '|' + G.round;
   if (MV.cxRollK === key){ if (box.dataset.k !== key){ box.dataset.k = key; [0, 1, 2, 3, 4].forEach(k => set(k, false)); box.classList.add('ready'); const g = $('#cxGo'); if (g) g.disabled = false; const s = $('#cxSum'); if (s) s.classList.add('on'); } return; }
@@ -6165,7 +6168,7 @@ function cxRollSync(){
     if (ks.length > 1) cxSnd(() => [523, 659, 784].forEach((f, i) => tone({f, type:'triangle', dur:.3, vol:.05, delay: i * .06}))); }, end + 150);
 }
 let cxLT = [];
-function cxLater(f, ms){ cxLT.push(setTimeout(f, ms)); }
+function cxLater(f, ms){ const s = cxRt && CJ.st; cxLT.push(setTimeout(() => { if (!G) return; if (s) s.dm(f); else f(); }, ms)); }
 function cxClearLater(){ cxLT.forEach(clearTimeout); cxLT = []; }
 function cxReelSet(k, anim){
   const row = cxRoot().querySelector(`.cxrow[data-k="${k}"]`); if (!row) return;
@@ -6458,7 +6461,9 @@ function cxFootPaint(){
 /* escala dos efeitos: no Telão o palco do celular aparece ampliado (transform); as medidas dos efeitos voltam ao tamanho original */
 let FXK = 1;
 function rc(el){ const r = el.getBoundingClientRect(), k = FXK; return k === 1 ? r : {left: r.left / k, top: r.top / k, width: r.width / k, height: r.height / k, right: r.right / k, bottom: r.bottom / k}; }
-const cxRoot = () => (TV.on && document.querySelector('.tvcxp')) || modeEl;
+/* cxRt = o palco da explicação (Como joga) enquanto ele mostra o sorteio; os efeitos leem a rodada de mentira dela */
+let cxRt = null;
+const cxRoot = () => cxRt || (TV.on && document.querySelector('.tvcxp')) || modeEl;
 function cxVoteFx(b){
   vtPulse(b); cxSnd(() => tone({f: b.classList.contains('no') ? 330 : 660, type:'triangle', dur:.1, vol:.05}));
 }
@@ -7246,7 +7251,7 @@ function stopHTML(){
       ${host ? '<div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-m="reset">Voltar ao padrão</button></div>' : ''}`;
     }
     return `${mHead('Adedonha', 'preparação')}${pdBar()}<div class="mb">${tabs}${body}</div>
-      <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="start">Sortear letra</button>` : `<span class="mwait">Combinem tudo; o anfitrião começa</span>`}</div>`;
+      <div class="mf ${host ? 'cj-mf' : ''}">${host ? `${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="start">Sortear letra</button>` : `<span class="mwait">Combinem tudo; o anfitrião começa</span>`}</div>`;
   }
   if (G.phase === 'draw'){
     const sw = G.swap.length, need = half(n), mine = G.swap.includes(myId());
@@ -7459,7 +7464,7 @@ function adZero(num, card, K, who){
 /* veredito: som e gesto no tempo do carimbo, moeda ou queda no tempo da contagem (vfxRun usa os mesmos tempos) */
 function adVerdict(card, tv){
   const vk = card.dataset.vk, kind = (vk || '').split('|').pop(); if (!kind || !card.classList.contains('live') || ADX.vk === vk) return; ADX.vk = vk; if (flxCalm()) return;
-  const el = -parseFloat(card.style.getPropertyValue('--el')) || 0, box = tv ? card.closest('.tvst-pal') : card.closest('.adx-st'); if (!box) return;
+  const el = -parseFloat(card.style.getPropertyValue('--el')) || 0, box = tv ? card.closest('.tvst-pal,.cj-ak') : card.closest('.adx-st'); if (!box) return;
   const K = tv ? (box.getBoundingClientRect().width / box.offsetWidth || 1) : 1, at = (ms, f) => { if (ms + 80 >= el) setTimeout(() => { if (card.isConnected && card.dataset.vk === vk) f(); }, Math.max(0, ms - el)); };
   const num = () => card.querySelector('.vtc-pts'), cnt = card.querySelector('.vtc-cnt'), from = cnt ? +cnt.dataset.from : 0, to = cnt ? +cnt.dataset.to : 0;
   const who = () => tv ? [...card.querySelectorAll('.vtc-who .mav,.vtc-av .mav')] : [...box.querySelectorAll('.adx-o.cur .mav')], good = kind !== 'no' && kind !== 'zero', me = !tv && !!box.querySelector(`.adx-o.cur[data-ao="${CSS.escape(myId())}"]`);
@@ -7614,6 +7619,7 @@ const STP = {
   /* mesma largada para tudo de um ato: a batida, as letras e o tranco não se separam */
   an(e, k, ms, d = 0, o = {}){ const a = e.animate(k, {duration: calm() ? 1 : ms, delay: d, fill:'both', easing:'linear', ...o}); if (this.act !== null) a.startTime = this.act; return a; },
   now: () => document.timeline.currentTime,
+  rc: e => e.getBoundingClientRect(),   // a explicação (Como joga) troca pela medida do palco dela
   stop(){ this.tm.forEach(clearTimeout); this.tm = []; cancelAnimationFrame(this.raf); this.cov = 0; if (this.src) this.src.style.visibility = ''; this.src = this.box = this.D2 = null; stopFx.replaceChildren(); stopFx.style.clipPath = ''; document.body.classList.remove('stpon'); },
   circ(x, y, col, ms, d, ez){ const r = Math.hypot(Math.max(x, this.W - x), Math.max(y, this.H - y)) + 40, c = this.add('stp-c'); c.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;background:${col}`; this.an(c, [{transform:'scale(0)'}, {transform:'none'}], ms, d, {easing: ez}); return c; },
   vig(x, y){ const s = Math.hypot(this.W, this.H) * 2.1, c = this.add('stp-vg'); c.style.cssText = `left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px`; return c; },
@@ -7641,7 +7647,7 @@ const STP = {
       const v = this.v = this.vig(W / 2, cy); this.an(v, [{opacity:0, transform:'scale(2.6)'}, {opacity:1, offset:.6}, {opacity:1, transform:'scale(.8)'}], 200, HIT - 185, {easing:'cubic-bezier(.6,0,.9,.6)'}); this.an(v, [{transform:'scale(.8)'}, {transform:'none'}], 620, HIT + 40, {fill:'forwards', easing:'cubic-bezier(.2,.7,.3,1)'});
       if (!cm) this.an(this.add('stp-fl'), [{opacity:0}, {opacity:1, offset:.01, easing:'cubic-bezier(.15,.75,.3,1)'}, {opacity:0}], 460, HIT);
       const s = this.s = this.add('stp-st', `<div class="stp-w">${T}</div><div class="stp-who"></div>`), w = s.firstChild; w.style.fontSize = '100px'; w.style.fontSize = Math.min(100 * W * (TV.on ? .7 : .89) / w.offsetWidth, H * .5) + 'px';
-      const b = w.getBoundingClientRect(), wx = b.left + b.width / 2, wy = b.top + b.height / 2;
+      const b = this.rc(w), wx = b.left + b.width / 2, wy = b.top + b.height / 2;
       if (q && !cm){ const k = q.width * (by ? .62 : 1) / b.width, from = o => `translate(${(x - wx) * o}px,${(y - wy) * o}px)`; if (!by) src.style.visibility = 'hidden';
         this.an(w, [{transform:`${from(1)} scale(${k})`, easing:'ease-out'}, {transform:`${from(1)} scale(${k * .84})`, offset:.13, easing:'cubic-bezier(.45,0,.3,1)'}, {transform:`${from(-.05)} scale(1.42)`, offset:.72, easing:'cubic-bezier(.75,0,1,.7)'}, {transform:'scale(.93)'}], HIT); }
       else this.an(w, [{transform:'scale(3.6)', opacity:0}, {transform:'scale(3)', opacity:1, offset:.3, easing:'cubic-bezier(.75,0,1,.7)'}, {transform:'scale(.93)', opacity:1}], 210, HIT - 210);
@@ -7664,14 +7670,14 @@ const STP = {
         if (r > .5) stopFx.style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0ZM${W / 2 - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z")`; this.raf = requestAnimationFrame(f); }; f(); }
   },
   portas: {
-    door(cls, k, ms, d, ez){ return [0, 1].map(i => { const e = STP.add('stp-d ' + cls + (i ? ' stp-lo' : ' stp-up')); STP.an(e, k(i ? 1 : -1), ms, d, {easing:ez}); return e; }); },
+    door(cls, k, ms, d, ez, o = STP){ return [0, 1].map(i => { const e = o.add('stp-d ' + cls + (i ? ' stp-lo' : ' stp-up')); o.an(e, k(i ? 1 : -1), ms, d, {easing:ez}); return e; }); },
     show(by, src){ const {W, H} = this, cm = calm(), EO = 'cubic-bezier(.2,.8,.3,1)', cs = by ? 'STOP' : 'FIM', em = Math.min(W * (by ? .27 : .335), H * .34); this.hit = 300;
-      this.D1 = this.portas.door(by ? 'stp-dr' : 'stp-dk', y => [{transform:`translateY(${y * 101}%)`, easing:'cubic-bezier(.6,0,.95,.6)'}, {transform:'none', offset:.5, easing:'ease-out'}, {transform:`translateY(${y * 3}%)`, offset:.7, easing:'ease-in'}, {transform:'none'}], 360, 0, 'linear');
+      this.D1 = this.portas.door(by ? 'stp-dr' : 'stp-dk', y => [{transform:`translateY(${y * 101}%)`, easing:'cubic-bezier(.6,0,.95,.6)'}, {transform:'none', offset:.5, easing:'ease-out'}, {transform:`translateY(${y * 3}%)`, offset:.7, easing:'ease-in'}, {transform:'none'}], 360, 0, 'linear', this);
       this.boom(H / 2, by ? ['#7d0f1f', '#c41d33', '#d9cfc0'] : ['#33333c', '#a81f2d', '#8d8a92'], 300); if (!cm) this.an(this.add('stp-fl' + (by ? '' : ' stp-fk')), [{opacity:0}, {opacity:1, offset:.01, easing:'cubic-bezier(.2,.7,.3,1)'}, {opacity:0}], 480, 300);
       this.v = this.vig(W / 2, H / 2); this.an(this.v, [{transform:'scale(3)', opacity:0}, {transform:'scale(1)', opacity:1}], 240, 80, {easing:'cubic-bezier(.5,0,.9,.6)'});
       const s = this.s = this.add('stp-pl tp-ps ' + (by ? 'stp-wh' : 'tp-hot')), T = this.T = [...cs].map(c => { const t = new TPC.Tile(c); s.append(t.e); return t; }); s.style.fontSize = em + 'px';
       const cap = this.add('stp-cap', `<div class="stp-who"></div><div class="stp-ho"><b class="stp-tt">Hora da verdade</b><span class="stp-ts">${this.truth()}</span></div>`); cap.style.top = `calc(50% + ${em * .72}px)`; this.cap = cap.firstChild; this.ho = cap.lastChild; this.byT = !by; this.ho.style.opacity = 0;
-      if (src && !cm){ const a = src.getBoundingClientRect(), b = s.getBoundingClientRect(), k = by ? a.height / b.height * .7 : a.width / b.width; src.style.visibility = 'hidden'; this.an(s, [{transform:`translate(${a.left + a.width / 2 - W / 2}px,${a.top + a.height / 2 - H / 2}px) scale(${k})`, easing:'cubic-bezier(.3,0,.5,1)'}, {transform:'scale(1.75) rotate(-4deg)', offset:.36, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(.96)', offset:.55}, {transform:'scale(.96)', offset:.67, easing:EO}, {transform:'scale(1.015)', offset:.86, easing:'ease-in-out'}, {transform:'none'}], 545); }
+      if (src && !cm){ const a = src.getBoundingClientRect(), b = this.rc(s), k = by ? a.height / b.height * .7 : a.width / b.width; src.style.visibility = 'hidden'; this.an(s, [{transform:`translate(${a.left + a.width / 2 - W / 2}px,${a.top + a.height / 2 - H / 2}px) scale(${k})`, easing:'cubic-bezier(.3,0,.5,1)'}, {transform:'scale(1.75) rotate(-4deg)', offset:.36, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(.96)', offset:.55}, {transform:'scale(.96)', offset:.67, easing:EO}, {transform:'scale(1.015)', offset:.86, easing:'ease-in-out'}, {transform:'none'}], 545); }
       else this.an(s, [{transform:'scale(4)', opacity:0, easing:'cubic-bezier(.6,0,.9,.5)'}, {opacity:1, offset:.05, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'scale(.96)', offset:.34}, {transform:'scale(.96)', offset:.5, easing:EO}, {transform:'scale(1.015)', offset:.78, easing:'ease-in-out'}, {transform:'none'}], 430, 154);
       if (!cm) T.forEach((t, i) => this.an(t.e, [{transform:'none', easing:EO}, {transform:`translateY(${i % 2 ? -13 : -7}%) rotate(${[-5, 3, -3, 5][i]}deg)`, offset:.35, easing:'cubic-bezier(.5,0,.8,.5)'}, {transform:'none', offset:.75}, {transform:'translateY(-2%)', offset:.86}, {transform:'none'}], 440, 350 + i * 14, {fill:'none'}));
       this.an(this.cap, [{transform:'translateY(16px)', opacity:0}, {transform:'none', opacity:1}], 300, 660, {easing:EO}); },
@@ -7851,7 +7857,7 @@ function drawAt(getSt){
 }
 function drawFx(st){
   drawFxStop();
-  const tok = DFX.tok, style = (G.cfg.draw || 'flip'), box = st.closest('.mb') || st.closest('.tvst-let') || modeEl, lab = box.querySelector('.ltr-lab');
+  const tok = DFX.tok, style = (G.cfg.draw || 'flip'), box = st.closest('.mb') || st.closest('.tvst-let') || st.closest('.cj-aw') || modeEl, lab = box.querySelector('.ltr-lab');
   const later = (fn, ms) => DFX.t.push(setTimeout(() => { if (tok === DFX.tok && st.isConnected) fn(); }, ms));
   if (redMo()){ if (!tvTakes()) sfx('show'); return; }
   const pl = drawPlan(style), T = pl.T;
@@ -13076,7 +13082,7 @@ function rsSetupHTML(){
     <div class="mrow col"><span>Quem vira os cartões</span>${seg('rrev', [['owner', 'Dono do caderno'], ['host', 'Anfitrião']], c.revBy)}</div>
     ${optD(c.revBy === 'owner' ? 'Cada um apresenta o próprio caderno. O anfitrião também pode virar.' : 'O anfitrião apresenta todos os cadernos.')}
     </div>${optF()}</div>
-    <div class="mf"><button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-rs="start">${c.src === 'bag' ? 'Abrir o saco' : 'Começar'}</button></div>`;
+    <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-rs="start">${c.src === 'bag' ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 function rsBagHTML(){
   const host = NET.role === 'host', me = myId(), c = G.cfg, mine = G.bag[me] || [], ok = !!G.bagOk[me], all = gPlayers().map(r => r.id);
@@ -19143,6 +19149,8 @@ function cjGhost(){
 function cjTvWait(){ if (CJ.go) return CJ.go.tv; const o = cjOut(), w = o && !CJ.el && !calm() && im$('#tvMain > .tv-scw:not(.out)', TV.el); if (!w || !/^lg-/.test(w.dataset.k)) return false; cjGo(o, true); return true; }
 /* o que a partida mostra ao abrir (o "Rodada 1") espera a passagem sair da frente */
 function cjThen(f){ const o = !TV.on && !calm() && cjOut(), d = o ? CJ_O + 340 - (hostNow() - o.at) : 0; if (d <= 0){ f(); return; } document.body.classList.add('flx-rf'); setTimeout(f, d); }
+/* quanto falta (ms) para a passagem sair da frente neste aparelho, no celular e no Telão */
+const cjLag = () => { if (calm()) return 0; const o = CJ.go ? null : cjOut(); return CJ.go ? CJ_O + 260 - (performance.now() - CJ.go.t0) : o ? CJ_O + 260 - (hostNow() - o.at) : 0; };
 function cjGo(o, tv){
   CJ.done = o.at; const el = CJ.el, gh = CJ.gh, out = CJ_M[G.mode].out; CJ.gh = null; if (calm() || !el && !gh && !tv || !TV.on && !modeOpen() && !CJ_M[G.mode].board){ if (gh) gh.remove(); if (el) cjOff(); return; }
   if (CJ.st) CJ.st.tk++; if (CJ.ro) CJ.ro.disconnect(); if (el) el.inert = true; if (!tv) document.body.classList.add('cjon');
@@ -19501,19 +19509,35 @@ function ssCjOut(x, W, H, t){
 /* ---------- Segue o Fluxo ----------
    A lousa, a carta e o cardume são desenhados aqui; o fluxo e o empate são a correnteza de verdade (flxStage e flxRun), lidos de uma partida de mentira (fk). */
 const FL_CJQ = 'Uma fruta amarela', FL_CJA = ['Banana', 'Banana', 'Manga', 'Banana', 'Abacaxi', 'Manga'], FL_CJT = ['Banana', 'Manga', 'Manga', 'Banana', 'Abacaxi', 'Caju'];
-class FlCj extends cjStage(ImStage) {
-  constructor(h){ super(h); this.e.classList.add('cj-fl'); this.gl.style.display = 'none'; this.bc = ['#8fd6ff', '#fff', '#3fb6ff', '#3fd3c6', '#ffd45c']; const w = imEl('cj-fw', FLX_WAVE); w.style.bottom = this.bot + 'px'; this.ui.before(w); }
+/* o que os palcos dos jogos sem palco próprio repartem: a mesa em cima do fundo do jogo, sem carta nem máscara, e a folha desenhada traço a traço */
+class CjB extends cjStage(ImStage) {
+  constructor(h, cls, bc){ super(h); this.e.classList.add(cls); this.gl.style.display = 'none'; this.bc = bc; }
   mkCard(){ return imEl('ca-none'); }
   card(){} hold(){}
   mk(id){ const p = super.mk(id); p.k.innerHTML = '<g class="im-e"></g>'; return p; }
+  /* o começo de todo passo: ninguém marcado, nada na mesa */
+  base(){ this.A = this.A0; this.put(''); this.gone(); this.shades(0); this.ids().forEach(i => { this.badge(i, ''); }); }
+  gone(){ Object.values(this.R).forEach(r => r.forEach(q => q.remove())); this.R = {}; this.room4(0); }
+  hide(...x){ this.but(...x).forEach(i => { const p = this.P[i]; this.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); }
+  row(ids, h = 74, z = 44){ const A = this.A; this.grid(ids, {x: A.x, y: A.y + A.h - h, w: A.w, h}, z, true, {row:1}); }
+  /* a folha: h de altura, no meio da largura. skD diz o desenho: traços, peso de cada um e o canto da vista */
+  sheet(y, h, x = this.A0.x + this.A0.w / 2){ const w = h * 1.12; return `<div class="cj-rxs" style="left:${x - w / 2}px;top:${y}px;width:${w}px;height:${h}px"><svg class="cj-rxsg" viewBox="${this.skD.x} ${this.skD.y} 316 282">${this.skD.d.map(([c, d]) => `<path class="cj-rxsp" d="${d}" stroke="${c}"/>`).join('')}</svg></div>`; }
+  /* o desenho nasce entre T e T + D (ms do passo). f = quanto já estava pronto; tip = a ponta do traço para o dedo e os olhos */
+  draw(el, T, D, t, f = 0, tip){
+    const P1 = im$$('.cj-rxsp', el), {k:TK, x:X0, y:Y0} = this.skD, N = TK.reduce((a, b) => a + b, 0), L = P1.map(p => p.getTotalLength()), g = im$('.cj-rxsg', el); let last = -1;
+    const put = u => { let a = u * N, on = null; P1.forEach((p, i) => { const k = imCl(a / TK[i], 0, 1); a -= TK[i]; p.style.strokeDasharray = `${L[i] + 2} ${L[i] + 2}`; p.style.strokeDashoffset = (L[i] + 2) * (1 - k); p.style.opacity = k ? 1 : 0; if (k > 0 && (k < 1 || !on)) on = [i, k]; if (k > 0 && k < 1) on = [i, k]; }); if (on && on[0] !== last){ last = on[0]; if (u < 1) this.snd('letra', last); }
+      if (tip && on){ const q = P1[on[0]].getPointAtLength(L[on[0]] * on[1]), z = el.offsetWidth / 316; tip(el.offsetLeft + (q.x - X0) * z, el.offsetTop + (q.y - Y0) * z, u); } };
+    if (this.still){ put(1); return; } put(f); const go = () => { if (t !== this.tk || this.dead || !el.isConnected) return; const v = imCl((hostNow() - this.a0 - T) / D, 0, 1); if (v > 0) put(f + (1 - f) * v); if (v < 1) requestAnimationFrame(go); }; requestAnimationFrame(go);
+  }
+  /* o dedo vai junto com a ponta do traço */
+  pen(x, y){ if (this.old || this.calm) return; const f = this.fg; f.style.transition = 'opacity .2s'; f.style.transform = `translate(${x - 14}px,${y - 4}px)`; f.classList.add('on'); }
+}
+class FlCj extends CjB {
+  constructor(h){ super(h, 'cj-fl', ['#8fd6ff', '#fff', '#3fb6ff', '#3fd3c6', '#ffd45c']); const w = imEl('cj-fw', FLX_WAVE); w.style.bottom = this.bot + 'px'; this.ui.before(w); }
   /* sons do próprio jogo: gota, respingo e peixe */
   snd(k, n){ if (this.old) return; const f = {gota:'drop', junta:'join', peixe:'leap', fim:'back', baque:'bump'}[k]; if (f) flxS[f](n || 0); else flxSnd(() => sfx(k)); }
   clean(){ if (FLX.on && FLX.on.cj) flxEnd(true); super.clean(); }
   off(){ if (FLX.on && FLX.on.cj) flxEnd(true); super.off(); }
-  /* o começo de todo passo: ninguém marcado, nada na água */
-  base(){ this.A = this.A0; this.put(''); this.gone(); this.shades(0); this.ids().forEach(i => { this.badge(i, ''); }); }
-  gone(){ Object.values(this.R).forEach(r => r.forEach(q => q.remove())); this.R = {}; this.room4(0); }
-  hide(){ this.ids().forEach(i => { const p = this.P[i]; this.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); }
   /* aqui vence quem tem menos: a lista vem do menor para o maior e o lugar conta ao contrário */
   rank(ord, tot, mx, first){ super.rank(ord, tot, mx, first); ord.forEach(i => { this.R[i][3].textContent = 1 + ord.filter(j => tot[j] < tot[i]).length; }); }
   /* a conferência: o palco da correnteza e, embaixo, quem ficou de fora */
@@ -19587,32 +19611,15 @@ function flCjOut(x, W, H, t){
    As cartas, os espaços da palavra, a dica, a mancha do acerto e a roleta são as peças do jogo (tc-); a folha (cj-rxs) é desenhada traço a traço, na hora do anfitrião. */
 const TC_CJD = TC_SK.bolo.flatMap(([c, d]) => d.split(/(?=M)/).filter(Boolean).map(x => [c, x.trim()])), TC_CJK = [16, 16, 14, 22, 8, 8, 8, 3, 3, 3];   // o bolo, pedaço a pedaço, e o tempo de cada um
 const tcCjT = o => ({q:'cj', d:'cj-0', lv:1, tw:'free', bp:0, mk: G.cfg.sl === 'dica' ? '' : '____', feed:[], hits:[], hint:0, w:'Bolo', dz:0, ...o});
-class TcCj extends cjStage(ImStage) {
-  constructor(h){ super(h); this.e.classList.add('cj-rxc'); this.gl.style.display = 'none'; this.bc = ['#ff7a45', '#fff', '#ffc53d', '#4fdc92', '#5fb4ff']; }
-  mkCard(){ return imEl('ca-none'); }
-  card(){} hold(){}
-  mk(id){ const p = super.mk(id); p.k.innerHTML = '<g class="im-e"></g>'; return p; }
+class TcCj extends CjB {
+  constructor(h){ super(h, 'cj-rxc', ['#ff7a45', '#fff', '#ffc53d', '#4fdc92', '#5fb4ff']); }
+  get skD(){ return {d:TC_CJD, k:TC_CJK, x:42, y:86}; }
   snd(k, n){ if (!this.old) tcSnd(k, n); }
-  base(){ this.A = this.A0; this.put(''); this.gone(); this.shades(0); this.ids().forEach(i => { this.badge(i, ''); }); }
-  gone(){ Object.values(this.R).forEach(r => r.forEach(q => q.remove())); this.R = {}; this.room4(0); }
-  hide(...x){ this.but(...x).forEach(i => { const p = this.P[i]; this.at(i, p.X, p.Y, p.z, {o:0, n:false}); }); }
-  /* a folha: h de altura, no meio da largura */
-  sheet(y, h, x = this.A0.x + this.A0.w / 2){ const w = h * 1.12; return `<div class="cj-rxs" style="left:${x - w / 2}px;top:${y}px;width:${w}px;height:${h}px"><svg class="cj-rxsg" viewBox="42 86 316 282">${TC_CJD.map(([c, d]) => `<path class="cj-rxsp" d="${d}" stroke="${c}"/>`).join('')}</svg></div>`; }
-  /* o desenho nasce entre T e T + D (ms do passo). f = quanto já estava pronto; tip = a ponta do traço para o dedo e os olhos */
-  draw(el, T, D, t, f = 0, tip){
-    const P1 = im$$('.cj-rxsp', el), N = TC_CJK.reduce((a, b) => a + b, 0), L = P1.map(p => p.getTotalLength()), g = im$('.cj-rxsg', el); let last = -1;
-    const put = u => { let a = u * N, on = null; P1.forEach((p, i) => { const k = imCl(a / TC_CJK[i], 0, 1); a -= TC_CJK[i]; p.style.strokeDasharray = `${L[i] + 2} ${L[i] + 2}`; p.style.strokeDashoffset = (L[i] + 2) * (1 - k); p.style.opacity = k ? 1 : 0; if (k > 0 && (k < 1 || !on)) on = [i, k]; if (k > 0 && k < 1) on = [i, k]; }); if (on && on[0] !== last){ last = on[0]; if (u < 1) this.snd('letra', last); }
-      if (tip && on){ const q = P1[on[0]].getPointAtLength(L[on[0]] * on[1]), z = el.offsetWidth / 316; tip(el.offsetLeft + (q.x - 42) * z, el.offsetTop + (q.y - 86) * z, u); } };
-    if (this.still){ put(1); return; } put(f); const go = () => { if (t !== this.tk || this.dead || !el.isConnected) return; const v = imCl((hostNow() - this.a0 - T) / D, 0, 1); if (v > 0) put(f + (1 - f) * v); if (v < 1) requestAnimationFrame(go); }; requestAnimationFrame(go);
-  }
-  /* o dedo vai junto com a ponta do traço */
-  pen(x, y){ if (this.old || this.calm) return; const f = this.fg; f.style.transition = 'opacity .2s'; f.style.transform = `translate(${x - 14}px,${y - 4}px)`; f.classList.add('on'); }
   /* palpite novo na lista: entra embaixo e empurra os outros */
   line(ll, id, x, k){
     const e = document.createElement('p'); e.className = 'tc-fl' + (k ? ' ' + k : ''); e.style.setProperty('--c', avCol(gCard(id))); e.innerHTML = `${tcAv(id)}<strong class="tc-fn">${esc(gName(id))}</strong><span class="tc-fx">${k === 'ok' ? 'acertou!' : esc(x)}</span>${k === 'ok' ? `<strong class="tc-fp">+${TC_GP[0]}</strong>` : k === 'nr' ? `<b class="tc-nb">${svg(TC_HOT, 0, 'tc-nbi')}<span class="tc-nbt">quase!</span></b>` : ''}`; ll.append(e);
     this.an(ll, [{transform:`translateY(${e.offsetHeight}px)`}, {transform:'none'}], {duration:300, easing:IM_EO}); this.an(e, [{opacity:0}, {opacity:1}], {duration:240}); if (k === 'nr') this.an(e.lastElementChild, [{opacity:0, transform:'scale(.3) rotate(-14deg)'}, {opacity:1, transform:'scale(1.25) rotate(3deg)', offset:.6}, {transform:'none'}], {duration:420, delay:120, easing:IM_EO, fill:'backwards'}); return e;
   }
-  row(ids, h = 74, z = 44){ const A = this.A; this.grid(ids, {x: A.x, y: A.y + A.h - h, w: A.w, h}, z, true, {row:1}); }
 }
 const TC_CJ = {
   /* três cartas: a do meio é escolhida, vem para a frente e as outras saem */
@@ -19686,7 +19693,282 @@ function tcCjOut(x, W, H, t){
   for (let i = 0; i < n; i++){ const j = n - 1 - i, k = ez(imCl((t - CJ_O - j * 5 % n / n * 190) / (CJ_E - CJ_O - 200), 0, 1)); if (!k) continue; x.globalCompositeOperation = 'destination-out'; x.strokeStyle = '#000'; const p = run(i, k, h * 1.9, 0, 1); if (k < 1) E.push(p); }
   x.globalCompositeOperation = 'source-over'; E.forEach(([X, Y, d]) => { const w = h * .62, z = h * .92; x.save(); x.translate(X, Y); x.rotate(-.18 * d); x.fillStyle = '#fff6ea'; x.beginPath(); if (x.roundRect) x.roundRect(-w / 2, -z / 2, w, z, h * .14); else x.rect(-w / 2, -z / 2, w, z); x.fill(); x.fillStyle = '#ff7a9c'; x.fillRect(-w / 2, -z * .06, w, z * .34); x.restore(); });
 }
+/* ---------- Adedonha ----------
+   O sorteio da letra (drawFx), o STOP! (STP), a carta da votação com os efeitos dela (stVtCard, vfxRun, adVerdict) e a trilha do placar são os do jogo. */
+const AD_CJS = 36, AD_CJC = ['Animal', 'Comida', 'Objeto'], AD_CJW = ['Baleia', 'Bolo', 'Balde'], AD_CJB = ['Baleia', 'Bode', 'Bicho-papão', 'Baleia', 'Búfalo'];
+class AdCj extends CjB {
+  constructor(h){ super(h, 'cj-ad', ['#ff5470', '#fff', '#ffd45c', '#3ddc84', '#ff9fb0']); }
+  snd(k, n){ if (this.old) return; const f = {ok:'ok', no:'no', moeda:'coin', carta:'deal', voto:'vote'}[k]; if (f) adS[f](n || 0); else flxSnd(() => sfx(k)); }
+  clean(){ drawFxStop(); if (this.stp){ this.stp.tm.forEach(clearTimeout); this.stp.box.remove(); this.stp = null; } super.clean(); }
+  off(){ drawFxStop(); super.off(); }
+  /* a rodada de mentira que a carta lê */
+  round(o){ const L = this.ids(); return {mode:'stop', gid:'cj' + this.key, round:1, letter:'B', final: AD_CJC, porder: L, ans: Object.fromEntries(L.map((i, j) => [i, [AD_CJB[j], '', '']])), seq:[], si:0, marks:{}, vdone:{}, reK:{}, reo:null, jn:null, force:{}, links:{}, book:{}, vtOver:-1, totals:{}, ...o}; }
+  /* a carta de uma resposta. at = quando a mesa decidiu (ms do passo); sem ele, ainda em votação */
+  vt(box, id, o, at){
+    const k = id + '|0', bx = box; this.fk = this.round({seq:[{ci:0, id}], ...o}); if (at != null) this.fk.vdone = {[k]: this.a0 + (this.old ? -9000 : at)};
+    const z = FXK; this.dm(() => { bx.innerHTML = stVtCard(G.seq[0], 0, stopScores().res).card; const c = bx.firstElementChild, a = bx.getBoundingClientRect(); FXK = a.width / bx.offsetWidth || 1; try{ vfxRun(bx); if (!this.still) adVerdict(c, 'cj'); } finally { FXK = z; } });
+  }
+  /* o formulário da rodada: n respostas prontas e o que está sendo escrito em x */
+  form(n, x = ''){ const A = this.A; return this.put(`<div class="cj-af" style="left:${A.x + 2}px;width:${A.w - 4}px;top:${A.y}px"><div class="cj-ah"><b class="cj-al">B</b><span class="cj-ax">${G.cfg.time ? tmTx(G.cfg.time) : 'sem limite'}</span></div>${AD_CJC.map((c, i) => `<div class="cj-ar"><span class="cj-ac">${c}</span><span class="cj-ai">${i < n ? AD_CJW[i] : i === n ? x : ''}</span></div>`).join('')}</div>`)[0]; }
+}
+const adCjF = on => `<span class="mfill cj-an"></span><span class="stp-btn cj-as ${on ? 'on' : ''}">STOP!</span>`;
+const AD_CJ = {
+  /* o sorteio de verdade, no estilo escolhido, sempre com a mesma letra */
+  async letter(s, t){
+    s.base(); const A = s.A, L = s.ids(), rh = 76, h = A.h - rh - 8; s.title('Rodada 1', 'Qual vai ser a letra?'); s.foot(imSay('A mesma letra para todos')); s.row(L, rh, 46); s.look(s.W / 2, A.y + h / 2);
+    const [b] = s.put(`<div class="cj-aw" style="left:${A.x}px;width:${A.w}px;top:${A.y}px;height:${h}px;--cj-ds:${Math.min(214, h - 56)}px"><div class="ltr-lab">A letra é</div><div class="ltr-stage"><div class="ltr-big">B</div></div></div>`); if (s.still) return;
+    const st = im$('.ltr-stage', b); st.innerHTML = ''; im$('.ltr-lab', b).textContent = 'Sorteando a letra…'; await s.til(420, t); s.fk = {letter:'B', dseed: AD_CJS, spin:1, round:0, out:[], lf:{}, lv:{}}; s.dm(() => drawFx(st)); await s.til(4900, t); s.title('Letra B', 'Vale para todas as categorias'); L.forEach((i, k) => s.hop(i, -12, {duration:380, delay: k * 60}));
+  },
+  /* uma resposta por categoria, letra a letra */
+  async write(s, t){
+    s.base(); const A = s.A, L = s.ids(); s.title('Letra B', 'Rodada 1'); s.foot(adCjF()); const f = s.form(0), I = im$$('.cj-ai', f), n = im$('.cj-an', s.e), rh = 74, low = A.y + f.offsetHeight + 8, put = k => { if (n) n.textContent = `${k} de 3`; }; s.grid(L, {x: A.x, y: low, w: A.w, h: A.y + A.h - low}, 50, true, {row:1}); s.look(s.W / 2, A.y + 80);
+    if (s.old){ I.forEach((e, i) => { if (i < 2) e.textContent = AD_CJW[i]; }); put(2); return; } put(0); let T = 700;
+    for (let i = 0; i < 2; i++){ I[i].classList.add('on'); for (let k = 1; k <= AD_CJW[i].length; k++){ await s.til(T += 105, t); I[i].textContent = AD_CJW[i].slice(0, k); s.snd('moeda', k); } await s.til(T += 380, t); I[i].classList.remove('on'); put(i + 1); s.hop(L[1 + i * 2], -9, {duration:340}); }
+  },
+  /* completou: o dedo aperta e o STOP! de verdade cobre a tela pequena */
+  async stop(s, t){
+    s.base(); const L = s.ids(), A = s.A; s.title('Letra B', 'Rodada 1'); s.foot(adCjF()); const f = s.form(2), e = im$$('.cj-ai', f)[2], b = im$('.cj-as', s.e), n = im$('.cj-an', s.e), w = AD_CJW[2], low = A.y + f.offsetHeight + 8; s.grid(L, {x: A.x, y: low, w: A.w, h: A.y + A.h - low}, 50, true, {row:1}); n.textContent = '2 de 3';
+    const full = () => { e.textContent = w; n.textContent = 'Completo!'; b.classList.add('on'); }; if (s.old) full(); else { e.classList.add('on'); for (let k = 1; k <= w.length; k++){ await s.til(600 + k * 120, t); e.textContent = w.slice(0, k); s.snd('moeda', k); } full(); e.classList.remove('on'); s.an(b, [{transform:'scale(.9)'}, {transform:'scale(1.08)', offset:.5}, {transform:'none'}], {duration:360}); await s.til(1500, t); s.go(b); await s.til(2300, t); s.tap(b); await s.til(2480, t); s.away(); }
+    const q = s.spot(b), box = imEl('stp-in cj-ap'), o = s.stp = Object.assign(Object.create(STP), {W: s.W, H: s.H, u:.8, box, act:null, tm:[], st: stopSt(), rc: x => { const p = s.spot(x); return {left: p.x - p.w / 2, top: p.y - p.h / 2, width: p.w, height: p.h}; }}); s.e.append(box); box.style.setProperty('--stp-u', .8);
+    o[o.st].show.call(o, L[0], {style:{}, getBoundingClientRect: () => ({left: q.x - q.w / 2, top: q.y - q.h / 2, width: q.w, height: q.h})}); o.cap.innerHTML = `${avChip(L[0])}<span class="stp-wt"><b class="stp-wn">${esc(gName(L[0]))}</b> parou a rodada</span>`; if (!s.old) flxSnd(() => o.snd()); if (s.still) box.getAnimations({subtree:true}).forEach(a => a.finish());
+  },
+  /* uma por vez: a carta no palco e a mesa votando */
+  async vote(s, t){
+    s.base(); const L = s.ids(), A = s.A, w = L[2], V = s.but(w), rh = 74, bh = 46, ch = A.h - rh - bh - 26; s.title('Animal', 'Letra B · uma por vez'); s.foot(imSay('Quem escreveu não vota')); s.at(w, A.x + A.w / 2, A.y + 40, 40, {o:0, n:false}); s.row(V, rh, 46); s.look(s.W / 2, A.y + 90);
+    const [c, v] = s.put(`<div class="cj-ak adx-cd" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y}px;--ch:${ch}px"></div><div class="adx-vbs cj-av" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y + ch + 14}px"><span class="adx-vb no">${ico('down', 2)}<span class="adx-vt">Não vale</span></span><span class="adx-vb yes">${ico('up', 2)}<span class="adx-vt">Vale</span></span></div>`), [no, yes] = v.children, n = [0, 0], me = {no: [], yes: []};
+    const cast = (i, bad) => { const b = bad ? no : yes; n[+bad]++; me[bad ? 'no' : 'yes'].push(i); const o = im$('.vchip', b); if (o) o.remove(); b.insertAdjacentHTML('beforeend', vtChip(n[+bad], i === V[0])); if (i === V[0]) b.classList.add('on'); s.badge(i, bad ? AD_CJN : IM_CHK); s.snd('voto', !bad); }, marks = () => ({marks: {[w + '|0']: {ok: me.yes, bad: me.no}}});
+    if (s.old){ V.forEach((i, k) => cast(i, k !== 2)); s.vt(c, w, marks(), 0); return; } s.vt(c, w); s.snd('carta'); await s.til(1000, t); s.go(no); await s.til(1750, t); s.tap(no); await s.til(1950, t); s.away(); cast(V[0], true);
+    for (let k = 1; k < V.length; k++){ await s.til(1950 + k * 330, t); cast(V[k], k !== 2); } await s.til(3500, t); v.classList.add('shut'); s.vt(c, w, marks(), 3500); await s.til(4300, t); s.foot(imSay('A mesa anulou'));
+  },
+  /* a lista da categoria: tudo à vista, e a estranha cai se a mesa contestar */
+  async list(s, t){
+    s.base(); s.hide(); const L = s.ids(), A = s.A, rh = Math.min(58, (A.h - 32) / 5), p = [G.cfg.rep, G.cfg.uniq, G.cfg.uniq, G.cfg.rep, G.cfg.uniq]; s.title('Animal', 'Letra B · conferência'); s.foot(imSay('Quem discorda contesta'));
+    const [f] = s.put(`<div class="cj-ao" style="left:${A.x}px;width:${A.w}px;top:${A.y + (A.h - rh * 5 - 32) / 2}px;--rh:${rh}px">${L.map((i, j) => `<div class="cj-aq">${avChip(i)}<b class="cj-at">${AD_CJB[j]}</b>${j === 2 ? '<span class="cj-ae">Contestar</span>' : ''}<b class="cj-au">${p[j]}</b></div>`).join('')}</div>`), R = [...f.children], b = im$('.cj-ae', f), pt = im$('.cj-au', R[2]), end = () => { R[2].classList.add('no'); b.textContent = 'Anulada'; pt.textContent = '0'; };
+    if (s.old){ end(); return; } R.forEach((r, i) => s.an(r, [{opacity:0, transform:'translateX(-30px)'}, {opacity:1, transform:'none'}], {duration:380, delay: 200 + i * 80, easing:IM_EO, fill:'backwards'})); await s.til(1300, t); s.go(b); await s.til(2100, t); s.tap(b); await s.til(2300, t); s.away();
+    for (let k = 1; k <= 3; k++){ await s.til(2300 + (k - 1) * 420, t); b.textContent = `${k} de 3`; b.classList.add('on'); s.snd('voto', 0); s.an(b, [{transform:'scale(1.16)'}, {transform:'none'}], {duration:260}); } await s.til(3560, t); s.snd('no'); end(); s.an(R[2], [{transform:'none'}, {transform:'translateX(-7px)'}, {transform:'translateX(6px)'}, {transform:'translateX(-3px)'}, {transform:'none'}], {duration:380}); s.an(pt, [{transform:'scale(1.8)'}, {transform:'none'}], {duration:360, easing:IM_EO}); s.foot(imSay('A maioria contestou'));
+  },
+  /* a única leva tudo; as iguais dividem */
+  async pts(s, t){
+    s.base(); const L = s.ids(), A = s.A, rh = 76, c1 = G.cfg.rep < G.cfg.uniq; s.title('Animal', 'Só Nina escreveu isso'); s.foot(imSay(`Resposta única: ${ptTx(G.cfg.uniq)}`)); s.row(L, rh, 46); s.look(s.W / 2, A.y + 90); const [c] = s.put(`<div class="cj-ak adx-cd" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y + 4}px;--ch:${A.h - rh - 14}px"></div>`);
+    const two = () => { s.title('Animal', 'Duas pessoas pensaram igual'); s.foot(imSay(c1 ? `Resposta igual: ${ptTx(G.cfg.rep)} para cada` : `Igual também vale ${ptTx(G.cfg.rep)}`)); }; if (s.old){ two(); s.vt(c, L[0], {}, 0); return; }
+    s.vt(c, L[4]); s.snd('carta'); await s.til(800, t); s.vt(c, L[4], {}, 800); s.hop(L[4], -14, {duration:420, delay:900}); await s.til(2900, t); const a = s.an(c, [{opacity:1, transform:'none'}, {opacity:0, transform:'translateX(-60px) rotate(-5deg)'}], {duration:200, fill:'forwards', easing:'ease-in'}); await s.til(3110, t); two(); s.vt(c, L[0]); if (a) a.cancel(); s.an(c, [{opacity:0, transform:'translateX(70px) rotate(5deg)'}, {opacity:1, transform:'none'}], {duration:360, easing:IM_EO}); s.snd('carta');
+    await s.til(3900, t); s.vt(c, L[0], {}, 3900); await s.til(3900 + (c1 ? AD_SP.fly + AD_SP.land : 1500), t); s.hop(L[0], -14, {duration:420}); s.hop(L[3], -14, {duration:420, delay:80});
+  },
+  /* a letra saiu de novo: repetir a própria resposta não vale, ou variar dá bônus */
+  async used(s, t){
+    s.base(); const L = s.ids(), A = s.A, rh = 76, z = G.cfg.rule === 'zero', w = z ? 'Búfalo' : 'Besouro', id = L[4], o = {round:3, ans: {...s.round().ans, [id]: [w, '', '']}, book: {g:1, u: {[id]: {animal: [{k:'bufalo', t:'Búfalo', r:1, g:1}]}}}}; s.title('Animal', 'Letra B outra vez'); s.foot(imSay(z ? 'Nina já deu essa resposta' : 'Nina trocou de resposta')); s.row(L, rh, 46); s.look(s.W / 2, A.y + 90);
+    const [c] = s.put(`<div class="cj-ak adx-cd" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y + 4}px;--ch:${A.h - rh - 14}px"></div>`); if (s.old){ s.vt(c, id, o, 0); return; } s.vt(c, id, o); s.snd('carta'); await s.til(1000, t); s.vt(c, id, o, 1000); await s.til(z ? 3700 : 5000, t); if (z) s.an(s.P[id].o, [{transform:'none'}, {transform:'rotate(-9deg)'}, {transform:'rotate(8deg)'}, {transform:'none'}], {duration:480}); else { s.hop(id, -16, {duration:460}); s.bits(s.P[id].X, s.P[id].Y, 18); }
+  },
+  async score(s, t){
+    const c = G.cfg, mx = c.endm === 'rounds' || c.endm === 'both', gl = c.endm === 'goal' && c.goal, M = gl || 90; await cjTri(s, t, {mode:'stop', nl:null, round: mx ? Math.min(2, c.rounds) : 3, cfg:{...c}}, M, gl ? [.42, .55, .3, .5, .62] : [.42, .55, .3, .5, .7], gl ? [.66, .74, .42, .58, .92] : [.72, .74, .42, .58, .94], mx || gl ? 'A barra mostra quanto falta' : 'O anfitrião encerra quando quiser');
+  }
+};
+const AD_CJN = '<svg class="im-ck1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.500 6.500l-11 11"/></svg>';
+/* o placar com a trilha da partida, da Adedonha e do Junta 5: a trilha anda, as barras crescem e a ordem muda. f = a partida de mentira, M = o fim da barra */
+async function cjTri(s, t, f, M, W0, W1, say){
+  s.base(); const L = s.ids(), b0 = {}, b1 = {}, sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)), rows = b => sort(b).map(id => ({id, t: b[id]})); L.forEach((i, j) => { b0[i] = Math.round(M * W0[j]); b1[i] = Math.round(M * W1[j]); }); const A = s.A0; s.title('Placar', MODE_NM[G.mode]); s.foot(imSay(say)); s.fk = {...f, totals: b1};
+  const [e] = s.put(`<div class="cj-ag" style="left:${A.x + 6}px;width:${A.w - 12}px;top:${A.y + 4}px">${s.dm(() => triHTML(rows(b1)))}</div>`), h = e.offsetHeight + 12; s.A = {...A, y: A.y + h, h: A.h - h}; s.rank(sort(b0), b0, M, 1); await s.til(1100, t); s.rank(sort(b0), b1, M); s.snd('moeda', 2); await s.til(2000, t); const o = sort(b1); s.rank(o, b1, M); s.snd('carta'); await s.til(2800, t); s.bits(s.P[o[0]].X, s.P[o[0]].Y, 30); s.puff(o[0], 1.2, {duration:520}); s.snd('ok');
+}
+/* a passagem da Adedonha: um painel de letras vira placa por placa, do meio para fora, até cobrir; no fechamento as letras param em STOP e tudo vira de novo, já com a partida embaixo */
+function adCjOut(x, W, H, t){
+  const n = Math.max(4, Math.round(W / Math.sqrt(W * H / 40))), z = W / n, m = Math.ceil(H / z), y0 = (H - m * z) / 2, cx = (n - 1) / 2, cy = (m - 1) / 2, R = Math.hypot(cx, cy) || 1, rw = Math.floor(m / 2), c0 = Math.floor((n - 4) / 2), ez = u => 1 - Math.pow(1 - u, 3), rnd = i => { const v = Math.sin(i * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v); };
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${z * .66}px 'Bricolage Grotesque',Inter,sans-serif`;
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++){
+    const d = Math.hypot(i - cx, j - cy) / R, q = j * n + i, a = imCl((t - d * 250 - rnd(q) * 50) / 220, 0, 1), b = imCl((t - CJ_O - d * 330 - rnd(q + 50) * 40) / 230, 0, 1); if (!a || b >= 1) continue;
+    const w = j === rw && i >= c0 && i < c0 + 4 ? 'STOP'[i - c0] : '', hit = w && t > 430, k = b ? 1 - b * b : ez(a), L = hit ? w : 'ABCDEFGHIJLMNOPRSTUV'[Math.floor(rnd(q + Math.floor(t / 75) * 7.3) * 20)], v = rnd(q + 9), X = i * z + z / 2, Y = y0 + j * z + z / 2;
+    x.save(); x.translate(X, Y); x.scale(1, Math.max(.001, k)); const s = z / 2 + .6; x.fillStyle = hit ? '#fffaf0' : ['#e8354f', '#d42a48', '#f04660', '#b81f40'][Math.floor(v * 4)]; x.fillRect(-s, -s, s * 2, s * 2); x.fillStyle = 'rgba(0,0,0,.13)'; x.fillRect(-s, 0, s * 2, s); x.fillStyle = hit ? '#c4183a' : 'rgba(255,255,255,.92)'; x.globalAlpha = hit ? 1 : .35 + v * .65; x.fillText(L, 0, z * .05); x.globalAlpha = 1; x.fillStyle = 'rgba(60,4,18,.55)'; x.fillRect(-s, -z * .012, s * 2, z * .024); x.fillStyle = 'rgba(60,4,18,.3)'; x.fillRect(-s, -s, s * 2, z * .03); x.fillRect(-s, -s, z * .03, s * 2);
+    if (k < 1){ x.fillStyle = `rgba(20,0,8,${(.5 * (1 - k)).toFixed(3)})`; x.fillRect(-s, -s, s * 2, s * 2); } x.restore();
+  }
+}
+/* ---------- Junta 5 ----------
+   Dados, cartas, conceitos, carimbos e o título do match são os do jogo. O par da explicação é Espaço + Noturno. */
+const CX_CJ5 = {round:1, base:[0, 0, 0, 0, 0], roll:{n:1, rr:-1, face:[1, 1, 5, 4, 4]}}, CX_CJX = 5;
+class CxCj extends CjB {
+  constructor(h){ super(h, 'cj-ju', ['#ff6b7d', '#ffc53d', '#efe9dd', '#3fd3c6', '#b993ff']); this.e.classList.toggle('cb', !!S.g.cxcb); }
+  snd(k, n = 0){ if (this.old) return; const f = {carta: () => { noise({f:2400, dur:.08, vol:.12}); tone({f:520, type:'triangle', dur:.12, vol:.05, delay:.2}); }, voto: () => tone({f: n ? 660 : 330, type:'triangle', dur:.1, vol:.05}), moeda: () => tone({f: 1568 * Math.pow(1.06, n), dur:.12, vol:.05}), letra: () => tone({f: 700 + n * 40, type:'triangle', dur:.05, vol:.03}), ok: () => { noise({f:3000, dur:.12, vol:.06}); tone({f:784, type:'triangle', dur:.12, vol:.07}); tone({f:1175, type:'triangle', dur:.22, vol:.06, delay:.09}); }, no: () => { tone({f:150, f2:60, type:'sawtooth', dur:.32, vol:.09}); noise({f:300, ft:'lowpass', dur:.22, vol:.16}); }, match: () => { [523, 659, 784, 1047].forEach((q, i) => tone({f:q, type:'triangle', dur:.5, vol:.07, delay: i * .06})); tone({f:262, dur:.6, vol:.09}); noise({f:4000, dur:.4, vol:.1, delay:.05}); }}[k]; cxSnd(f || (() => sfx(k))); }
+  clean(){ this.cx0(); super.clean(); }
+  off(){ this.cx0(); super.off(); }
+  cx0(){ if (cxRt){ cxClearLater(); cxRt = null; MV.cxRollK = null; } }
+  /* o par no alto da cena */
+  pair(y){ const [a, b] = CX_PAIRS[CX_CJX]; return `<div class="cj-jp" style="left:${this.A0.x}px;width:${this.A0.w}px;top:${y}px">${this.dm(() => cxChip(a, 'md'))}<span class="cxplus">+</span>${this.dm(() => cxChip(b, 'md'))}</div>`; }
+  /* a carta da resposta, de costas; flip mostra o que está escrito */
+  ans(y, h){ return `<div class="cj-jc" style="left:${this.A0.x + 18}px;width:${this.A0.w - 36}px;top:${y}px;height:${h}px"><div class="cj-jb"></div><div class="cj-jf"><span class="cj-jn"></span><b class="cj-jt"></b></div></div>`; }
+  who(c, id, w){ c.className = 'cj-jc im-it'; im$('.cj-jb', c).innerHTML = `${avChip(id)}<b class="cj-jw">${esc(gName(id))}</b>`; im$('.cj-jn', c).innerHTML = `${avChip(id)}${esc(gName(id))}`; im$('.cj-jt', c).textContent = w; }
+  flip(c){ this.snd('carta'); const a = this.an(c, [{transform:'none'}, {transform:'scaleX(.02) translateY(-8px)'}], {duration:170, easing:'ease-in'}), f = () => { c.classList.add('on'); this.an(c, [{transform:'scaleX(.02) translateY(-8px)', easing:'cubic-bezier(.2,1.4,.4,1)'}, {transform:'scale(1.05)', offset:.65}, {transform:'none'}], {duration:360}); }; if (a) a.onfinish = f; else f(); }
+  /* o carimbo cai na carta, fica o tempo de ler e sai */
+  stamp(c, ok){ c.classList.add(ok ? 'ok' : 'no'); if (this.still) return; const e = imEl(`cxstamp ${ok ? 'ok' : 'bad'}`, ok ? 'VALE!' : 'NÃO VALE'), o = this.spot(c), T = (y, k) => `translate(-50%,-50%) translateY(${y}px) rotate(-9deg) scale(${k})`; e.style.cssText = `left:${o.x}px;top:${o.y}px;z-index:20`; this.e.append(e); this.snd(ok ? 'ok' : 'no'); this.an(e, [{opacity:0, transform:T(0, 2.6), easing:'cubic-bezier(.5,0,.8,.5)'}, {opacity:1, transform:T(0, .92), offset:.16}, {opacity:1, transform:T(0, 1), offset:.26}, {opacity:1, transform:T(0, 1), offset:.72}, {opacity:0, transform:T(ok ? -10 : 6, ok ? 1.1 : .9)}], {duration:1200, fill:'forwards'}).onfinish = () => e.remove();
+    this.an(c, ok ? [{transform:'none'}, {transform:'scale(1.05)', offset:.4}, {transform:'none'}] : [{transform:'none'}, {transform:'translateX(-7px)'}, {transform:'translateX(6px)'}, {transform:'translateX(-3px)'}, {transform:'none'}], {duration:400, delay:160}); if (ok) setTimeout(() => this.bits(o.x, o.y, 16), 200); }
+  /* a moeda sai de um ponto, faz um arco e vira o selo de pontos de quem ganhou */
+  coin(x, y, id, tx, dl = 0){ const p = this.P[id], end = () => { this.tag(id, tx); this.snd('moeda', dl / 90); this.puff(id, 1.16, {duration:320}); }; if (this.still){ end(); return; } const c = imEl('cxcoin cj-jo'); c.style.cssText = `left:${x}px;top:${y}px`; this.ui.append(c); const a = this.an(c, [{transform:'scale(.3)', opacity:0}, {transform:'translateY(-14px) scale(1.15)', opacity:1, offset:.2}, {transform:`translate(${(p.X - x) * .5}px,${Math.min(p.Y - y, 0) - 34}px)`, offset:.55}, {transform:`translate(${p.X - x}px,${p.Y - y}px) scale(.6)`, opacity:1}], {duration:600, delay:dl, easing:'cubic-bezier(.45,0,.55,1)', fill:'both'}); a.onfinish = () => { c.remove(); if (!this.dead && this.P[id] === p) end(); }; }
+  tag(id, tx){ const p = this.P[id], e = imEl('cj-jg', tx); e.style.cssText = `left:${p.X + p.z * .36}px;top:${p.Y - p.z * .46}px`; this.e.append(e); this.an(e, [{transform:'translate(-50%,-50%) scale(.3)'}, {transform:'translate(-50%,-50%) scale(1.25)', offset:.6}, {transform:'translate(-50%,-50%)'}], {duration:360, easing:IM_EO}); }
+  base(){ im$$('.cj-jg,.cxstamp', this.e).forEach(e => e.remove()); super.base(); this.fk = {...CX_CJ5}; }
+}
+const CX_CJ = {
+  /* o sorteio de verdade: dados ou cartas */
+  async roll(s, t){
+    s.base(); s.hide(); const A = s.A, deck = G.cfg.roll === 'deck'; s.title('Rodada 1', deck ? 'As cartas da rodada' : 'Os dados da rodada'); s.foot(imSay('Um conceito de cada cor')); s.fk = {...CX_CJ5, roll:{...CX_CJ5.roll, at: s.a0 - (NET.role === 'guest' && NET.offOk ? NET.off : 0) + 500}};
+    const [f] = s.put(`<div class="cj-jr ${deck ? 'cj-jk' : ''}" style="left:${A.x}px;width:${A.w}px;top:${A.y}px;height:${A.h}px;--rh:${Math.min(66, (A.h - 38) / 5)}px">${s.dm(() => cxRollBox(false))}</div>`); cxRt = f; MV.cxRollK = s.still ? '1|1' : null; const go = () => s.dm(() => cxRollSync()); if (s.still){ go(); return; } await s.til(500, t); go();
+  },
+  /* a tela de escrever escolhida: a lista, um par por vez ou duas cartas na mão */
+  async write(s, t){
+    s.base(); const A = s.A, lay = G.cfg.lay, one = lay !== 'list', L = s.ids(), Q = one ? [[CX_CJX, 'Lua']] : [[CX_CJX, 'Lua'], [7, 'Vampiro'], [0, '']]; s.title(one ? 'Par 6 de 10' : 'Rodada 1', 'O que tem a ver com os dois?'); s.foot(imSay('Todos escrevem ao mesmo tempo'));
+    const chip = i => s.dm(() => { const [a, b] = CX_PAIRS[i]; return lay === 'hand' ? cxHand(a, b) : `${cxChip(a, one ? 'lg' : '')}<span class="cxplus">+</span>${cxChip(b, one ? 'lg' : '')}`; });
+    const [f] = s.put(`<div class="cj-jl" style="left:${A.x + 2}px;width:${A.w - 4}px;top:${A.y + 2}px">${Q.map(([i]) => `<div class="cj-ji ${one ? 'cj-j1' : ''}"><div class="cj-jq ${lay === 'hand' ? 'cj-jh' : ''}">${chip(i)}</div><span class="cj-je"></span></div>`).join('')}</div>`), I = im$$('.cj-je', f), low = A.y + f.offsetHeight + 12; if (A.y + A.h - low > 60) s.grid(L, {x: A.x, y: low, w: A.w, h: A.y + A.h - low}, 50, true, {row:1}); else s.hide(); s.look(s.W / 2, A.y + 60);
+    if (s.old){ Q.forEach((q, i) => { I[i].textContent = q[1]; }); return; } let T = 900; for (let i = 0; i < Q.length; i++){ const w = Q[i][1]; if (w) I[i].classList.add('on'); for (let k = 1; k <= w.length; k++){ await s.til(T += 130, t); I[i].textContent = w.slice(0, k); s.snd('letra', k); } if (w){ await s.til(T += 420, t); I[i].classList.remove('on'); s.an(I[i], [{transform:'scale(1.04)'}, {transform:'none'}], {duration:280}); } } L.forEach((i, k) => { if (k) s.hop(i, -9, {duration:340, delay: k * 70}); });
+  },
+  /* duas cartas: a que liga os dois conceitos vale; a que liga só um, não */
+  async judge(s, t){
+    s.base(); const L = s.ids(), A = s.A, rh = 78, vote = G.cfg.vote === 'live', ch = Math.min(150, A.h - rh - 78), y = A.y + 48 + (A.h - rh - 48 - ch) / 2; s.title('Par 6 de 10', 'Revelação'); s.foot(imSay(vote ? 'Liga os dois? A mesa vota' : 'Sem contestação, vale')); s.row(L, rh, 46); s.look(s.W / 2, y + ch / 2); const [, c] = s.put(s.pair(A.y + 2) + s.ans(y, ch)), o = {x: s.W / 2, y: y + ch / 2};
+    const votes = async (w, bad, T) => { const V = s.but(w); for (let k = 0; k < V.length; k++){ await s.til(T + k * 150, t); const n = bad(k); if (n != null){ s.badge(V[k], n ? AD_CJN : IM_CHK); s.snd('voto', !n); } } }, clr = () => L.forEach(i => s.badge(i, ''));
+    const last = () => { s.who(c, L[2], 'Coruja'); }; if (s.old){ last(); c.classList.add('on', 'no'); s.tag(L[1], '1 pt'); s.foot(imSay('Coruja é da noite, mas não do espaço')); return; }
+    s.who(c, L[1], 'Estrela'); await s.til(800, t); s.flip(c); if (vote) await votes(L[1], () => 0, 1350); await s.til(2150, t); s.stamp(c, true); s.coin(o.x, o.y, L[1], '1 pt', 500); await s.til(3500, t); clr();
+    const a = s.an(c, [{opacity:1, transform:'none'}, {opacity:0, transform:'translateX(-60px) rotate(-5deg)'}], {duration:200, easing:'ease-in', fill:'forwards'}); await s.til(3710, t); last(); if (a) a.cancel(); s.an(c, [{opacity:0, transform:'translateX(70px) rotate(5deg)'}, {opacity:1, transform:'none'}], {duration:340, easing:IM_EO}); await s.til(4250, t); s.flip(c); await votes(L[2], k => vote ? k !== 1 ? 1 : 0 : k === 0 || k > 1 ? 1 : null, 4800); await s.til(5650, t); s.stamp(c, false); s.foot(imSay('Coruja é da noite, mas não do espaço')); await s.til(6500, t); clr();
+  },
+  /* os rostos de quem pensou igual sobem da fila e se encontram na carta */
+  async match(s, t){
+    s.base(); const L = s.ids(), A = s.A, rh = 78, ch = Math.min(150, A.h - rh - 78), y = A.y + 48 + (A.h - rh - 48 - ch) / 2, cx = s.W / 2, cy = y + ch / 2, [a, b] = [L[0], L[3]]; s.title('Par 6 de 10', 'Revelação'); s.foot(imSay('Bia escreveu Lua')); s.row(L, rh, 46); s.look(cx, cy); const [, c] = s.put(s.pair(A.y + 2) + s.ans(y, ch)), home = [a, b].map(i => ({...s.P[i]})), back = () => [a, b].forEach((i, k) => s.at(i, home[k].X, home[k].Y, home[k].z, {nw: 58}));
+    const end = () => { s.foot(imSay('Vale 2 pts para cada um')); c.classList.add('on', 'gold'); }; s.who(c, a, 'Lua'); if (s.old){ s.who(c, b, 'Lua'); end(); s.tag(a, '2 pts'); s.tag(b, '2 pts'); return; }
+    await s.til(700, t); s.flip(c); await s.til(1700, t); s.who(c, b, 'Lua'); s.an(c, [{opacity:0, transform:'translateX(70px) rotate(5deg)'}, {opacity:1, transform:'none'}], {duration:340, easing:IM_EO}); s.foot(imSay('Rui escreveu… Lua!')); await s.til(2250, t); s.flip(c); await s.til(3000, t); s.at(a, cx - 100, cy, 58, {n:false, d:480, zi:9}); s.at(b, cx + 100, cy, 58, {n:false, d:480, zi:9}); s.an(im$('.cj-jf', c), [{opacity:1}, {opacity:.12}], {duration:300, fill:'forwards'}); await s.til(3560, t); s.at(a, cx - 20, cy - 26, 58, {n:false, d:230, zi:9}); s.at(b, cx + 20, cy - 26, 58, {n:false, d:230, zi:9}); await s.til(3790, t); s.snd('match'); c.classList.add('gold'); s.bits(cx, cy - 20, 34); s.an(c, [{transform:'none'}, {transform:'translate(-5px,3px)'}, {transform:'translate(5px,-3px)'}, {transform:'none'}], {duration:300});
+    const m = imEl('cxmt cj-jm', cxTitle(2)); m.style.cssText = `--sx:${cx}px;--sy:${cy + 36}px`; s.e.append(m); im$$('.cxttl-i', m).forEach((l, i) => s.an(l, [{opacity:0, transform:`translateY(30px) scale(.2) rotate(${i % 2 ? 25 : -25}deg)`}, {opacity:1, transform:'translateY(-6px) scale(1.25)', offset:.6}, {opacity:1, transform:'none'}], {duration:380, delay: i * 45, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'both'}));
+    try { await s.til(5100, t); } finally { if (t !== s.tk || s.dead) m.remove(); } const q = s.an(m, [{opacity:1}, {opacity:0}], {duration:240, fill:'forwards'}); if (q) q.onfinish = () => m.remove(); else m.remove(); im$('.cj-jf', c).getAnimations().forEach(x => x.cancel()); s.an(im$('.cj-jf', c), [{opacity:.12}, {opacity:1}], {duration:380}); back(); end(); await s.til(5750, t); s.tag(a, '2 pts'); s.tag(b, '2 pts'); s.snd('moeda', 2); [a, b].forEach(i => s.puff(i, 1.2, {duration:380}));
+  },
+  /* a mesma palavra em outro par: o aviso aparece enquanto a pessoa escreve */
+  async rep(s, t){
+    s.base(); const A = s.A, L = s.ids(), P = [[CX_CJX, 'Lua'], [7, 'Vampiro']]; s.title('Rodada 1', 'O que tem a ver com os dois?'); s.foot(imSay('Procure outra ligação'));
+    const [f] = s.put(`<div class="cj-jl" style="left:${A.x + 2}px;width:${A.w - 4}px;top:${A.y + 2}px">${P.map(([i, w], k) => `<div class="cj-ji"><div class="cj-jq">${s.dm(() => { const [a, b] = CX_PAIRS[i]; return `${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}`; })}</div><span class="cj-je">${k ? '' : w}</span>${k ? '<span class="cj-jv">Você já usou “Lua”</span>' : ''}</div>`).join('')}</div>`), e = im$$('.cj-je', f)[1], v = im$('.cj-jv', f), low = A.y + f.offsetHeight + 12; if (A.y + A.h - low > 60) s.grid(L, {x: A.x, y: low, w: A.w, h: A.y + A.h - low}, 50, true, {row:1}); else s.hide(); s.look(s.W / 2, A.y + 120);
+    if (s.old){ e.textContent = 'Vampiro'; return; } e.classList.add('on'); let T = 800; for (let k = 1; k <= 3; k++){ await s.til(T += 150, t); e.textContent = 'Lua'.slice(0, k); s.snd('letra', k); } await s.til(T += 150, t); v.classList.add('on'); e.classList.add('bad'); s.snd('no'); s.an(e, [{transform:'none'}, {transform:'translateX(-5px)'}, {transform:'translateX(4px)'}, {transform:'none'}], {duration:300}); await s.til(T += 1500, t); for (let k = 2; k >= 0; k--){ await s.til(T += 90, t); e.textContent = 'Lua'.slice(0, k); } v.classList.remove('on'); e.classList.remove('bad');
+    for (let k = 1; k <= 7; k++){ await s.til(T += 110, t); e.textContent = 'Vampiro'.slice(0, k); s.snd('letra', k); } await s.til(T += 300, t); e.classList.remove('on'); s.snd('ok'); s.hop(L[0], -12, {duration:400});
+  },
+  async score(s, t){ const c = G.cfg; await cjTri(s, t, {mode:'con', round: Math.min(1, c.rounds), cfg:{...c}}, 12, [.42, .33, .25, .5, .33], [.92, .58, .5, .75, .42], 'No empate, ganha quem deu mais match'); }
+};
+/* a passagem do Junta 5: cinco cunhas, uma de cada cor, correm da borda e se encaixam no meio; depois giram e se abrem de volta */
+const CX_CJC = [['#ff6b7d', '#c93a50'], ['#ffc53d', '#d08a10'], ['#efe9dd', '#bdb39c'], ['#3fd3c6', '#1a8f88'], ['#b993ff', '#7b51cf']];
+function cxCjOut(x, W, H, t){
+  const D = Math.hypot(W, H), cx = W / 2, cy = H / 2, q = Math.PI * 2 / 5, cl = CX_CJC.map((_, i) => imCl((t - i * 38) / (CJ_C - 170), 0, 1)), op = imCl((t - CJ_O) / (CJ_E - CJ_O - 40), 0, 1), tw = -.9 * Math.pow(1 - imCl(t / CJ_C, 0, 1), 2) + op * op * .9, hit = Math.exp(-Math.max(0, t - CJ_C + 20) / 90) * (t > CJ_C - 20 ? 1 : 0), R = D * .62;
+  x.save(); x.translate(cx, cy); x.rotate(tw - Math.PI / 2 - q / 2);
+  CX_CJC.forEach(([c, d], i) => {
+    const a = i * q, m = a + q / 2, u = cl[i], off = D * .72 * (op ? Math.pow(op, 1.7) : Math.pow(1 - u, 2.2)) - (hit ? 0 : 0), g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, c); g.addColorStop(1, d); if (!u) return;
+    x.save(); x.translate(Math.cos(m) * off, Math.sin(m) * off); x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * D * 1.5, Math.sin(a) * D * 1.5); x.lineTo(Math.cos(m) * D * 2, Math.sin(m) * D * 2); x.lineTo(Math.cos(a + q) * D * 1.5, Math.sin(a + q) * D * 1.5); x.closePath(); x.fillStyle = g; x.fill(); x.strokeStyle = off < 2 ? c : 'rgba(255,255,255,.7)'; x.lineWidth = off < 2 ? 2 : Math.max(2, D * .004); x.stroke();
+    /* o símbolo da cor, no meio da cunha */
+    const r = Math.min(W, H) * .33, z = Math.min(W, H) * .085 * (1 + hit * .3); x.translate(Math.cos(m) * r, Math.sin(m) * r); x.rotate(-(tw - Math.PI / 2 - q / 2)); x.fillStyle = 'rgba(20,18,30,.82)'; x.beginPath();
+    if (i === 0){ x.moveTo(0, -z); x.lineTo(z, z * .8); x.lineTo(-z, z * .8); } else if (i === 1) x.arc(0, 0, z * .92, 0, 7); else if (i === 2) x.rect(-z * .82, -z * .82, z * 1.64, z * 1.64); else if (i === 3){ x.moveTo(0, -z * 1.1); x.lineTo(z * .95, 0); x.lineTo(0, z * 1.1); x.lineTo(-z * .95, 0); } else { const b = z * .34; x.rect(-b, -z, b * 2, z * 2); x.rect(-z, -b, z - b, b * 2); x.rect(b, -b, z - b, b * 2); } x.fill(); x.restore();
+  });
+  x.restore(); if (hit > .02){ x.beginPath(); x.arc(cx, cy, D * .6 * (1 - hit * .85), 0, 7); x.lineWidth = D * .035 * hit; x.strokeStyle = `rgba(255,255,255,${(hit * .9).toFixed(3)})`; x.stroke(); x.fillStyle = `rgba(255,255,255,${(hit * .45).toFixed(3)})`; x.fillRect(0, 0, W, H); }
+}
+/* ---------- Rabisco Sem Fio ----------
+   A folha é desenhada traço a traço, como no Riscão. O caderno da explicação: Disco voador, desenho, "Disco voador", outro desenho e… "Chapéu". */
+const RS_CJD = [[['#6a6cff', 'M104 124C104 48 212 48 212 124', 14], ['#e5484d', 'M34 156C34 112 282 112 282 156S34 200 34 156Z', 26], ['#f0a020', 'M88 158a9 9 0 1 0 .1 0', 5], ['#f0a020', 'M158 168a9 9 0 1 0 .1 0', 5], ['#f0a020', 'M228 158a9 9 0 1 0 .1 0', 5], ['#2fa84f', 'M144 92v12M172 92v12', 6], ['#2f7de1', 'M116 206L88 266', 6], ['#2f7de1', 'M200 206L228 266', 6]], [['#2f7de1', 'M96 150C92 60 224 60 220 150', 22], ['#2f7de1', 'M30 168C60 206 256 206 286 168C230 142 86 142 30 168Z', 34], ['#e5484d', 'M97 138C130 156 186 156 219 138', 12]]];
+const RS_CJN = '#5a5cff';
+class RsCj extends CjB {
+  constructor(h){ super(h, 'cj-wr', ['#6a6cff', '#fff', '#9fd0ff', '#e7b416', '#e5539b']); this.sk = 0; }
+  get skD(){ const D = RS_CJD[this.sk]; return {d: D.map(x => [x[0], x[1]]), k: D.map(x => x[2]), x:0, y:0, w:316, h:282}; }
+  snd(k, n = 0){ if (this.old) return; const f = {letra: () => tone({f: 700 + n * 40, type:'triangle', dur:.05, vol:.03}), vira: () => { noise({f:900, f2:2600, dur:.18, vol:.07}); tone({f:300, f2:420, type:'triangle', dur:.1, vol:.03, delay:.08}); }, dado: () => [0, .09, .2].forEach(d => noise({f:1900, dur:.04, vol:.09, delay:d})), moeda: () => tone({f: 1568 * Math.pow(1.06, n), dur:.12, vol:.05}), passa: () => noise({f:600, f2:1800, dur:.3, vol:.06}), ok: () => { tone({f:784, type:'triangle', dur:.12, vol:.07}); tone({f:1175, type:'triangle', dur:.22, vol:.06, delay:.09}); }, perdeu: () => { [392, 330, 247].forEach((q, i) => tone({f:q, f2:q * .92, type:'triangle', dur:.18, vol:.07, delay: i * .11})); }}[k]; flxSnd(f || (() => sfx(k))); }
+  /* número par de pessoas: cada um desenha a própria palavra; ímpar: a do vizinho */
+  get odd(){ return this.ids().length % 2; }
+  /* um caderno pequeno, na cor do dono */
+  nb(i, x, y, z){ return `<div class="cj-wn" style="left:${x - z * .42}px;top:${y - z / 2}px;width:${z * .84}px;height:${z}px;--nb:${i ? rsNbC(i * 2 + 4) : RS_CJN}"></div>`; }
+  page(j, w){ return `<div class="cj-wp" style="--nb:${RS_CJN}"><span class="cj-wb">${svg(RS_ICON, 1.6, 'cj-wi')}</span><span class="cj-wf">${w}</span></div>`; }
+  mini(k){ return `<svg class="cj-wg" viewBox="0 0 316 282">${RS_CJD[k].map(([c, d]) => `<path class="cj-rxsp" d="${d}" stroke="${c}"/>`).join('')}</svg>`; }
+  turn(e){ this.snd('vira'); const a = this.an(e, [{transform:'none'}, {transform:'scaleX(.02) rotate(-2deg)'}], {duration:150, easing:'ease-in'}), f = () => { e.classList.add('on'); this.an(e, [{transform:'scaleX(.02) rotate(2deg)', easing:'cubic-bezier(.2,1.4,.4,1)'}, {transform:'scale(1.06)', offset:.65}, {transform:'none'}], {duration:340}); }; if (a) a.onfinish = f; else f(); }
+  async type(e, w, T, t, ms = 85){ for (let k = 1; k <= w.length; k++){ await this.til(T + k * ms, t); e.textContent = w.slice(0, k); this.snd('letra', k % 9); } }
+}
+const RS_CJO = ['Sorvete', 'Castelo', 'Disco voador', 'Girafa', 'Pirata', 'Violão'], RS_CJW = 'Disco voador';
+const RS_CJ = {
+  bag: (s, t) => { s.base(); return cjBag(s, t, RS_CJW, 'Escreva palavras', 'Precisa dar para desenhar'); },
+  /* de onde vem a palavra: carta do jogo com dado, saco ou banco do app; sorteada ou escolhida */
+  async word(s, t){
+    s.base(); const c = G.cfg, A = s.A, L = s.ids(), rh = 76, h = A.h - rh - 10, ch = c.pick === 'choose', cards = c.src === 'cards', bag = c.src === 'bag'; s.title('Rodada 1', 'Sua palavra secreta'); s.foot(imSay('Cada um tem a sua, em segredo')); s.row(L, rh, 46); s.look(s.W / 2, A.y + h / 2);
+    const top = bag ? '' : cards ? `<div class="cj-wt"><span class="cj-wd">${svg(RS_I.die, 1.5, 'cj-wdi')}<b class="cj-wdn">${ch ? '?' : 3}</b></span><span class="cj-wtx">${ch ? 'Escolha uma palavra da carta' : 'Pegue a palavra nº 3 da carta'}</span></div>` : `<div class="cj-wo">${RS_CJO.map((w, i) => `<span class="cj-wl"><i class="cj-wln">${i + 1}</i>${w}</span>`).join('')}</div>`;
+    const [f] = s.put(`<div class="cj-wx ${h < 270 ? 'lo' : ''}" style="left:${A.x + 4}px;width:${A.w - 8}px;top:${A.y}px;height:${h}px">${top}<div class="cj-wk"><span class="cj-wks">Sua palavra secreta</span><b class="cj-wkw">${RS_CJW}</b></div></div>`), k = im$('.cj-wk', f), kw = im$('.cj-wkw', f), W = im$$('.cj-wl', f), dn = im$('.cj-wdn', f), end = () => { if (W[2]) W[2].classList.add('on'); }; if (s.old){ end(); return; } k.style.opacity = 0;
+    const show = ms => { k.style.opacity = ''; s.an(k, [{opacity:0, transform:'translateY(26px) rotateX(80deg)'}, {opacity:1, transform:'translateY(-4px) rotateX(-8deg)', offset:.65}, {opacity:1, transform:'none'}], {duration: ms || 520, easing:IM_EO}); s.snd('vira'); };
+    if (cards){ show(); kw.textContent = ''; if (!ch){ dn.textContent = '?'; await s.til(900, t); s.snd('dado'); s.an(dn.parentNode, [{transform:'none'}, {transform:'translateY(-26px) rotate(200deg)', offset:.5}, {transform:'rotate(360deg)'}], {duration:620, easing:'ease-in-out'}); for (let i = 0; i < 6; i++){ await s.til(950 + i * 95, t); dn.textContent = [5, 1, 6, 2, 4, 3][i]; } } await s.type(kw, RS_CJW, 1900, t); await s.til(3200, t); s.snd('ok'); s.an(k, [{transform:'scale(1.05)'}, {transform:'none'}], {duration:300}); }
+    else if (bag){ await s.til(600, t); show(700); }
+    else if (ch){ await s.til(1000, t); s.go(W[2]); await s.til(1750, t); s.tap(W[2]); await s.til(1950, t); s.away(); end(); show(); }
+    else { for (let i = 0; i < 9; i++){ await s.til(700 + i * i * 13 + i * 60, t); W.forEach((w, j) => w.classList.toggle('on', j === (i * 5 + 4) % 6)); s.snd('letra', i); } await s.til(2250, t); W.forEach((w, j) => w.classList.toggle('on', j === 2)); s.snd('dado'); await s.til(2500, t); show(); }
+    await s.til(3400, t); L.forEach((i, j) => s.hop(i, -10, {duration:360, delay: j * 55}));
+  },
+  /* o dedo desenha na lousa; os outros desenham ao mesmo tempo */
+  async draw(s, t){
+    s.base(); s.sk = 0; const A = s.A, L = s.ids(), rh = 76, h = Math.min(A.h - rh - 58, 238); s.title('Desenhe!', s.odd ? 'A palavra do vizinho' : 'A sua palavra'); s.foot(imSay('Todos desenham ao mesmo tempo')); s.row(L, rh, 46);
+    const [g, f] = s.put(`<div class="cj-wh" style="left:${A.x}px;width:${A.w}px;top:${A.y + 2}px"><b class="cj-whw">${RS_CJW}</b></div>${s.sheet(A.y + 46, h)}`); s.look(s.W / 2, A.y + 46 + h / 2); let n = 0; s.draw(f, 700, 3900, t, 0, (x, y, u) => { if (u < 1) s.pen(x, y); if (!(++n % 5)) s.look(x, y); }); await s.til(4650, t); s.away(); for (let k = 0; k < L.length; k++){ await s.til(4700 + k * 110, t); s.badge(L[k], IM_CHK); s.snd('letra', k); }
+  },
+  /* os cadernos andam uma casa; quem recebe vê só o desenho e escreve */
+  async pass(s, t){
+    s.base(); s.sk = 0; const A = s.A, L = s.ids(), n = L.length, rh = 78, cx = A.x + A.w / 2, cy = A.y + A.h / 2, rx = A.w / 2 - 42, ry = A.h / 2 - 48, q = 6.2832 / n, at = i => [cx + Math.sin(i * q) * rx, cy - Math.cos(i * q) * ry], ni = i => [cx + Math.sin(i * q) * (rx - 54), cy + 16 - Math.cos(i * q) * (ry - 78)]; s.title('Passe o caderno', 'Um para cada lado'); s.foot(imSay('O app leva os cadernos'));
+    const h = Math.min(A.h - rh - 74, 210), two = () => { s.title('O que é isso?', `${gName(L[1 + s.odd])} vê só o desenho`); s.foot(imSay('A palavra continua em segredo')); s.row(L, rh, 46); L.forEach(i => s.badge(i, '')); const [f, g] = s.put(`${s.sheet(A.y + 4, h)}<div class="cj-wq" style="left:${cx - h * .56}px;width:${h * 1.12}px;top:${A.y + 16 + h}px"><span class="cj-wqi"></span></div>`); s.draw(f, 0, 1, t, 1); s.look(cx, A.y + h / 2); return im$('.cj-wqi', g); };
+    if (s.old){ two().textContent = RS_CJW; s.foot(imSay('Quem vem depois desenha o palpite')); return; }
+    L.forEach((i, k) => { const [x, y] = at(k); s.at(i, x, y, 48, {nw: 80}); }); const N = s.put(L.map((_, k) => s.nb(k, ...ni(k), 40)).join('')); await s.til(1000, t); s.snd('passa');
+    N.forEach((e, k) => { const F = []; for (let j = 0; j <= 12; j++){ const [x, y] = ni(k + j / 12), [x0, y0] = ni(k); F.push({transform:`translate(${x - x0}px,${y - y0}px) rotate(${Math.sin(j / 12 * 3.14) * 16}deg) scale(${1 + Math.sin(j / 12 * 3.14) * .16})`}); } s.an(e, F, {duration:820, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'}); }); await s.til(1850, t); L.forEach((i, k) => s.hop(i, -8, {duration:320, delay: k * 30}));
+    await s.til(2350, t); const e = two(); await s.til(3500, t); await s.type(e, RS_CJW, 3500, t); await s.til(4800, t); s.snd('ok'); s.hop(L[1 + s.odd], -14, {duration:420}); s.foot(imSay('Quem vem depois desenha o palpite'));
+  },
+  /* o caderno aberto cartão por cartão, até a palavra; o carimbo diz se ela voltou */
+  async open(s, t){
+    s.base(); s.hide(); const A = s.A, L = s.ids(), first = G.cfg.wordAt === 'first', o = s.odd, by = [0, 1, 2, 3].map(j => L[(j + o) % L.length]), wh = 58, h = (A.h - wh - 26) / 2, w = (A.w - 8) / 2, py = A.y + (first ? wh + 14 : 0), wy = first ? A.y + 2 : A.y + A.h - wh - 2; s.title('Caderno de Bia', 'Cartão por cartão'); s.foot(imSay(G.cfg.revBy === 'owner' ? 'Bia vira os cartões' : 'O anfitrião vira os cartões'));
+    const W = [s.mini(0), `<b class="cj-wz">${RS_CJW}</b>`, s.mini(1), '<b class="cj-wz">Chapéu</b>'], E = s.put(W.map((x, j) => `<div class="cj-wc" style="left:${A.x + (j % 2) * (w + 8)}px;top:${py + (j >> 1) * (h + 8)}px;width:${w}px;height:${h}px">${s.page(j, `<span class="cj-wa">${avChip(by[j])}${j % 2 ? 'palpitou' : 'desenhou'}</span><span class="cj-wv">${x}</span>`)}</div>`).join('') + `<div class="cj-wc cj-ws" style="left:${A.x}px;width:${A.w}px;top:${wy}px;height:${wh}px">${s.page(4, `<span class="cj-wss">A palavra secreta ${first ? 'é' : 'era'}</span><b class="cj-wz">${RS_CJW}</b>`)}</div>`).map(e => e.firstElementChild), O = first ? [4, 0, 1, 2, 3] : [0, 1, 2, 3, 4];
+    const end = () => { s.title('Se perdeu!', 'Disco voador virou Chapéu'); E[3].classList.add('no'); }; if (s.old){ E.forEach(e => e.classList.add('on')); end(); return; } for (let k = 0; k < 5; k++){ await s.til(900 + k * 950, t); s.turn(E[O[k]]); } await s.til(900 + 5 * 950, t); end(); s.snd('perdeu'); s.an(E[3], [{transform:'none'}, {transform:'rotate(-4deg) scale(1.06)'}, {transform:'rotate(3deg) scale(1.04)'}, {transform:'none'}], {duration:520}); s.foot(imSay('É aí que a mesa ri'));
+  },
+  /* quem ganha: o palpite certo e o desenho que levou a ele; ou os favoritos do dono */
+  async pts(s, t){
+    s.base(); s.hide(); const A = s.A, L = s.ids(), fr = G.cfg.score === 'friend', o = s.odd, by = [0, 1, 2, 3].map(j => L[(j + o) % L.length]), rh = Math.min(74, (A.h - 24) / 4), R = [[s.mini(0), 1], [`<b class="cj-wz">${RS_CJW}</b>`, 1], [s.mini(1), 0], ['<b class="cj-wz">Chapéu</b>', 0]], win = fr ? [2, 1] : [0, 1]; s.title('Caderno de Bia', fr ? 'Os favoritos dela' : 'Conferência dos pontos'); s.foot(imSay(fr ? 'O dono escolhe os favoritos' : 'O anfitrião pode corrigir'));
+    const E = s.put(R.map(([x], j) => `<div class="cj-wr1" style="left:${A.x}px;width:${A.w}px;top:${A.y + (A.h - rh * 4 - 24) / 2 + j * (rh + 8)}px;height:${rh}px">${avChip(by[j])}<span class="cj-wrn"><b class="cj-wrb">${esc(gName(by[j]))}</b><span class="cj-wrs">${j % 2 ? 'palpitou' : 'desenhou'}</span></span><span class="cj-wrv">${x}</span><b class="cj-wrp">0</b></div>`).join('')), P = E.map(e => im$('.cj-wrp', e)), on = j => { E[j].classList.add('on'); P[j].classList.add('on'); P[j].textContent = '+1'; }; if (s.old){ win.forEach(on); return; }
+    for (let k = 0; k < 2; k++){ const j = win[k], e = E[j]; if (fr){ await s.til(700 + k * 1500, t); s.go(im$('.cj-wrv', e)); await s.til(1420 + k * 1500, t); s.tap(im$('.cj-wrv', e)); await s.til(1600 + k * 1500, t); } else await s.til(1300 + k * 800, t); on(j); s.snd('moeda', k * 3); s.an(P[j], [{transform:'scale(.3)'}, {transform:'scale(1.5)', offset:.55}, {transform:'none'}], {duration:420, easing:IM_EO}); s.an(e, [{transform:'none'}, {transform:'scale(1.03)'}, {transform:'none'}], {duration:360}); } await s.til(fr ? 3400 : 2700, t); s.away(); if (!fr) s.foot(imSay('O palpite certo premia os dois'));
+  },
+  async score(s, t){
+    s.base(); const L = s.ids(), W0 = [4, 5, 3, 4, 2], W1 = [8, 6, 5, 7, 3], b0 = {}, b1 = {}, sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)); L.forEach((i, j) => { b0[i] = W0[j]; b1[i] = W1[j]; }); s.title('Placar', 'Fim da partida'); s.foot(imSay('Vence quem somar mais')); s.rank(sort(b0), b0, 9, 1); await s.til(1100, t); s.rank(sort(b0), b1, 9); s.snd('moeda', 2); await s.til(2000, t); const o = sort(b1); s.rank(o, b1, 9); s.snd('vira'); await s.til(2800, t); s.bits(s.P[o[0]].X, s.P[o[0]].Y, 30); s.puff(o[0], 1.2, {duration:520}); s.snd('ok');
+  }
+};
+/* a passagem do Rabisco: as folhas do caderno viram uma atrás da outra e cobrem a tela; depois continuam virando, e a última descobre a partida */
+const RS_CJP = typeof Path2D === 'undefined' ? null : RS_CJD.map(D => D.map(([c, d]) => [c, new Path2D(d)]));
+function rsCjOut(x, W, H, t){
+  const N = 5, ez = u => u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), m = Math.min(W, H);
+  /* uma folha presa na borda esquerda. a = 0: aberta para fora da tela, à direita da dobra; 1: cobrindo. dir = -1 ao sair, virando para a esquerda */
+  const sheet = (i, a, out) => {
+    const th = (out ? a : 1 - a) * Math.PI / 2, k = Math.cos(th), bend = Math.sin(th * 2) * H * .1; if (k < .012) return; const ox = out ? 0 : W, d = out ? 1 : -1, X = ox + d * W * k * 1.02, paper = ['#fffdf6', '#f4f6ff', '#fff7e8', '#f1fbf6', '#fffdf6'][i], c = rsNbC([4, 6, 0, 3, 5][i]);
+    x.save(); x.beginPath(); x.moveTo(ox, 0); x.quadraticCurveTo((ox + X) / 2, -bend * .3, X, -bend); x.lineTo(X, H + bend); x.quadraticCurveTo((ox + X) / 2, H + bend * .3, ox, H); x.closePath(); x.shadowColor = 'rgba(10,10,40,.5)'; x.shadowBlur = m * .06; x.fillStyle = paper; x.fill(); x.shadowBlur = 0; x.clip();
+    x.save(); x.translate(ox, 0); x.scale(k, 1); const L = out ? 0 : -W; x.fillStyle = 'rgba(90,92,255,.16)'; const g = m * .085; for (let y = g; y < H; y += g) x.fillRect(L, y, W, Math.max(1, m * .004)); x.fillStyle = c; x.fillRect(L, 0, m * .05, H); x.fillStyle = 'rgba(20,18,40,.8)'; for (let y = g * .5; y < H; y += g){ x.beginPath(); x.arc(L + m * .095, y, m * .014, 0, 7); x.fill(); }
+    if (RS_CJP){ const z = m * .62 / 316, D = RS_CJP[i % 2]; x.translate(L + W / 2 + m * .04, H / 2); x.rotate([-.08, .06, .1, -.05, -.08][i]); x.scale(z, z); x.translate(-158, -150); x.lineWidth = 11; x.lineCap = x.lineJoin = 'round'; D.forEach(([s, p]) => { x.strokeStyle = s; x.stroke(p); }); } x.restore();
+    const sh = x.createLinearGradient(ox, 0, X, 0); sh.addColorStop(0, `rgba(20,18,60,${(.34 * Math.sin(th)).toFixed(3)})`); sh.addColorStop(.7, 'rgba(20,18,60,0)'); sh.addColorStop(1, `rgba(20,18,60,${(.22 * Math.sin(th)).toFixed(3)})`); x.fillStyle = sh; x.fillRect(Math.min(ox, X), -H * .1, Math.abs(X - ox), H * 1.2); x.restore();
+  };
+  if (t < CJ_O){ for (let i = 0; i < N; i++){ const a = ez(imCl((t - i * 62) / (CJ_C - 62 * (N - 1) - 10), 0, 1)); if (a > 0) sheet(i, a, false); } return; }
+  for (let i = 0; i < N; i++){ const j = N - 1 - i, a = imCl((t - CJ_O - j * 70) / (CJ_E - CJ_O - 70 * (N - 1) - 10), 0, 1); if (a < 1) sheet(i, a * a, true); }
+}
 const CJ_M = {
+  stop: {out: {start: () => adS.deal(), shut: () => { adS.open(); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: adCjOut},
+    stage: AdCj, cast: () => cjCast(5, 5), start: () => '<button class="nbtn pri press" data-cj="start">Sortear letra</button>',
+    steps(){
+      const c = G.cfg, S1 = (k, t, d) => ({t, d, run: AD_CJ[k]}), pl = c.review === 'player', mj = {no:'Empate também anula.', host:'No empate, o anfitrião decide.'}[c.tieV] || 'No empate, ela vale.';
+      return [S1('letter', 'O app sorteia a letra', c.swapMax ? `Letra ruim? A mesa pode trocar ${P2T(c.swapMax, 'vez', 'vezes')} na partida.` : 'Letra ruim? A mesa pode trocar.'),
+        S1('write', 'Uma resposta por categoria', 'Tudo começa com a letra sorteada.'),
+        S1('stop', 'Terminou? Aperte STOP!', c.time ? `Todos param na hora. O limite é ${tmTx(c.time)}.` : 'Todos param de escrever na mesma hora.'),
+        pl ? S1('vote', 'A mesa vota cada resposta', `A maioria anula. ${mj}`) : S1('list', 'A mesa confere as respostas', `A maioria anula. ${mj}`),
+        c.rep < c.uniq ? S1('pts', 'Seja diferente', `Única: ${ptTx(c.uniq)}. Igual: ${ptTx(c.rep)}.`) : S1('pts', 'Igual também vale', `Única: ${ptTx(c.uniq)}. Igual: ${ptTx(c.rep)}.`),
+        c.rule === 'zero' ? S1('used', 'Não repita as suas respostas', 'A que você já usou não vale ponto.') : c.rule === 'bonus' && S1('used', 'Variar dá bônus', `A letra voltou? Resposta nova ganha mais ${ptTx(c.bonus || 3)}.`),
+        S1('score', c.endm === 'goal' ? `Quem chega a ${ptTx(c.goal)} vence` : 'Vence quem somar mais', {free:'Sem limite: o anfitrião marca a última rodada.', rounds:`São ${P2T(c.rounds, 'rodada', 'rodadas')}.`, goal:'Alguém chegou? Vem a última rodada.', both:`São ${P2T(c.rounds, 'rodada', 'rodadas')}, ou até ${ptTx(c.goal)}.`}[c.endm])].filter(Boolean);
+    }},
+  con: {out: {start: () => cxSnd(() => noise({f:500, f2:2200, dur:.45, vol:.09})), shut: () => { cxSnd(() => { tone({f:130, f2:50, dur:.4, vol:.2}); noise({f:900, dur:.12, vol:.14}); }); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: cxCjOut},
+    stage: CxCj, cast: () => cjCast(5, 5), start: () => `<button class="nbtn pri press" data-cj="start">${G.cfg.roll === 'deck' ? 'Sortear as cartas' : 'Rolar os dados'}</button>`,
+    steps(){
+      const c = G.cfg, S1 = (k, t, d) => ({t, d, run: CX_CJ[k]});
+      return [S1('roll', 'Cinco conceitos', `${c.roll === 'deck' ? 'As cartas' : 'Os dados'} sorteiam cinco, que formam dez pares.`),
+        S1('write', 'Ligue os dois conceitos', `Uma resposta por par${c.time ? `, em ${tmTx(c.time)} no total` : ', sem limite de tempo'}.`),
+        S1('judge', 'Precisa ligar os dois', c.vote === 'live' ? 'A mesa vota cada resposta. Valeu, 1 pt.' : 'Alguém discorda? Contesta, e a mesa decide.'),
+        S1('match', 'Pensou igual? É match!', 'Quem escreveu a mesma coisa ganha 2 pts.'),
+        c.rep === 'once' && S1('rep', 'Não repita a sua resposta', 'Cada uma vale uma vez por partida.'),
+        S1('score', 'Vence quem somar mais', `${c.rounds < 2 ? 'É 1 rodada' : `São ${c.rounds} rodadas`} de dez pares.`)].filter(Boolean);
+    }},
+  /* a mesa da explicação tem número par ou ímpar de pessoas como a de verdade: disso depende quem desenha cada palavra */
+  rabisco: {out: {start: () => flxSnd(() => [0, .07, .14, .21].forEach(d => noise({f:900, f2:2600, dur:.16, vol:.07, delay:d}))), shut: () => { flxSnd(() => tone({f:220, f2:110, type:'triangle', dur:.2, vol:.1})); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: rsCjOut},
+    stage: RsCj, cast: () => { const n = gPlayers().length; return cjCast(n % 2 ? 5 : 4, 4); }, start: () => { const n = gPlayers().length; return `<button class="nbtn pri press" data-cj="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Falta 1 pessoa' : G.cfg.src === 'bag' ? 'Abrir o saco' : 'Começar'}</button>`; },
+    steps(){
+      const c = G.cfg, S1 = (k, t, d) => ({t, d, run: RS_CJ[k]}), odd = gPlayers().length % 2, fr = c.score === 'friend';
+      return [c.src === 'bag' && S1('bag', 'Encham o saco preto', 'As palavras da partida saem dele.'),
+        S1('word', 'Receba a palavra secreta', c.src === 'cards' ? 'Pegue uma carta do jogo e digite a palavra.' : c.src === 'bag' ? 'Ela sai do saco, só para você.' : c.pick === 'choose' ? 'Escolha uma das seis.' : 'O dado escolhe uma das seis.'),
+        S1('draw', odd ? 'Desenhe a do vizinho' : 'Desenhe a sua', `Sem letras nem números${c.dt ? `, em ${tmTx(c.dt)}` : ''}.`),
+        S1('pass', 'O caderno anda', `Quem recebe vê só o desenho e escreve o que é${c.gt ? `, em ${tmTx(c.gt)}` : ''}.`),
+        S1('open', 'Veja no que deu', 'Desenho, palpite, desenho… A palavra volta certa?'),
+        c.score !== 'none' && S1('pts', fr ? 'Os favoritos pontuam' : 'Acertos valem ponto', fr ? 'O dono do caderno escolhe os de que mais gostou.' : 'Ganha quem acertou e quem desenhou antes.'),
+        c.score !== 'none' && S1('score', 'Vence quem somar mais', c.rounds < 2 ? 'É 1 rodada.' : `São ${c.rounds} rodadas.`)].filter(Boolean);
+    }},
   /* as pinceladas do jogo: a partida abre já com a vez da primeira pessoa pintada por baixo (tcOpen) */
   traco: {out: {start: () => tcSnd('pinta'), shut: () => { tcSnd('limpa'); if (!TV.on && navigator.vibrate) try{ navigator.vibrate(30); }catch(_){} }, draw: tcCjOut},
     stage: TcCj, cast: () => cjCast(5, 5), start: () => { const n = gPlayers().length; return `<button class="nbtn pri press" data-cj="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Falta 1 pessoa' : 'Começar'}</button>`; },
@@ -19786,10 +20068,10 @@ function devHTML(){
    Durante a montagem os bots não jogam (labBusy); depois, nas votações, eles esperam e seguem o voto da pessoa (labLead).
    Cena nova: entra em LAB_SC, no ramo dela em labRun e pronto: aparece nos Ajustes, no painel e no teste (tests/lab.js). */
 const LAB_SC = {
-  stop: [['letter', 'Sortear letra'], ['adstop', 'STOP!'], ['advote', 'Votação'], ['adok', 'Vale'], ['adno', 'Não vale'], ['adsame', 'Respostas iguais'], ['adjoin', 'Juntar na votação'], ['adjrec', 'Juntar no resumo'], ['adbon', 'Bônus'], ['adzero', 'Já usada'], ['adsum', 'Placar da rodada'], ['stopend', 'Fim da partida']],
+  stop: [['adhow', 'Como joga'], ['adgo', 'Da explicação à partida'], ['letter', 'Sortear letra'], ['adstop', 'STOP!'], ['advote', 'Votação'], ['adok', 'Vale'], ['adno', 'Não vale'], ['adsame', 'Respostas iguais'], ['adjoin', 'Juntar na votação'], ['adjrec', 'Juntar no resumo'], ['adbon', 'Bônus'], ['adzero', 'Já usada'], ['adsum', 'Placar da rodada'], ['stopend', 'Fim da partida']],
   fluxo: [['flhow', 'Como joga'], ['flgo', 'Da explicação à partida'], ['flflow', 'Achou o fluxo'], ['flall', 'Mesa afinada'], ['flnone', 'Sem fluxo'], ['flbreak', 'Intervalo'], ['flend', 'Fim da partida']],
-  con: [['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
-  rabisco: [['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
+  con: [['cxhow', 'Como joga'], ['cxgo', 'Da explicação à partida'], ['roll', 'Rolar os dados'], ['deck', 'Sortear as cartas'], ['write', 'Tela de escrever'], ['vote', 'Votação'], ['ok', 'Vale'], ['bad', 'Não vale'], ['dupe', 'Palavra parecida'], ['match', 'Match'], ['sum', 'Placar da rodada'], ['end', 'Fim da partida']],
+  rabisco: [['rshow', 'Como joga'], ['rsgo', 'Da explicação à partida'], ['rsdeal', 'Sorteio da palavra'], ['rspick', 'Escolha do caderno'], ['rsrev', 'Revelação'], ['rspts', 'Pontos do caderno'], ['rssum', 'Placar da rodada'], ['rsend', 'Fim da partida']],
   senha: [['sshow', 'Como joga'], ['ssgo', 'Da explicação à partida'], ['ssbag', 'Saco preto'], ['ssdraw', 'Sorteio das equipes'], ['ssgive', 'Quem dá a dica'], ['ssnt', 'Pilha na testa'], ['ssplate', 'Letreiro'], ['sstv', 'Controle (Telão)'], ['sslr', 'Rajada'], ['ssplus', 'Ganhar tempo'], ['ssless', 'Perder tempo'], ['ssforce', 'Encerrar a vez'], ['ssvez', 'Fim da vez'], ['ssvote', 'Contestação'], ['ssenc', 'Encomenda'], ['ssscore', 'Placar'], ['ssseal', 'Última rodada'], ['ssend', 'Fim da partida'], ['ssf3bag', 'Três Fases: escolha'], ['ssf3a', 'Três Fases: 1ª fase'], ['ssf3b', 'Três Fases: 2ª fase'], ['ssf3p', 'Três Fases: quem dá a dica'], ['ssf3w', 'Três Fases: quem adivinha'], ['ssf3s', 'Três Fases: placar']],
   impostor: [['imhow', 'Como joga'], ['imgo', 'Da explicação à partida'], ['imintro', 'Entrada'], ['imcard', 'Carta secreta'], ['imswap', 'Troca de palavra'], ['imclue', 'Dicas'], ['imturn', 'Tempo da dica'], ['imnote', 'Dica falada e escrita'], ['imwrite', 'Todos escrevem'], ['imread', 'As dicas juntas'], ['imhist', 'Dicas de três voltas'], ['imdec', 'A mesa decide'], ['imagain', 'Nova volta de dicas'], ['imvote', 'Votação'], ['imtime', 'Fim do tempo'], ['imhit', 'Pega o impostor'], ['immis', 'Acusa um inocente'], ['imtie', 'Empate'], ['imlast', 'Última chance'], ['imtype', 'Resposta digitada'], ['imok', 'Acertou'], ['imno', 'Errou'], ['imsum', 'Pontos da rodada'], ['impr', 'Último paga prenda'], ['imprpego', 'Impostor paga'], ['impracus', 'Inocente paga dose'], ['imprfim', 'Prenda no fim da partida'], ['imseal', 'Última rodada'], ['imend', 'Fim da partida']],
   traco: [['tchow', 'Como joga'], ['tcgo', 'Da explicação à partida'], ['tcvez', 'Sua vez de escolher'], ['tcgiro', 'Roleta do desafio'], ['tcvivo', 'Desenho ao vivo'], ['tcquase', 'Quase'], ['tchit', 'Você acerta'], ['tcall', 'Todos acertaram'], ['tczero', 'Ninguém acertou'], ['tcend', 'Fim da partida']],
@@ -19865,6 +20147,7 @@ async function flxLab(what, W){
   else labUp();
 }
 async function rsLab(what, W){
+  if (/^rs(how|go)$/.test(what)){ labStart('rabisco'); gPush(); await W(150); await cjLab(what, W); return; }
   labStart('rabisco'); act({t:'cfg', k:'dt', v:0}); act({t:'cfg', k:'rounds', v:1});
   if (what === 'rsdeal'){ await W(150); labUp(); act({t:'start'}); return; }
   act({t:'start'}); await W(100); act({t:'dealGo'}); await W(200);
@@ -19880,6 +20163,7 @@ async function rsLab(what, W){
   labUp(); await W(500); act({t:'rsNext'}); await W(1100); act({t:'rsNext'});
 }
 async function adLab(what, W){
+  if (/^ad(how|go)$/.test(what)){ labStart('stop'); gPush(); await W(150); await cjLab(what, W); return; }
   if (what === 'letter'){ labStart('stop'); G.cfg.draw = LAB().ds; gPush(); await W(150); labUp(); act({t:'start'}); return; }
   const L = labStop(), P = G.porder, nome = P[0];
   if (what === 'stopend'){ gAll().forEach((id, i) => { G.totals[id] = [58, 47, 47, 31, 22, 15, 9, 4][i] || 2; }); G.round = 3; G.phase = 'end'; G.v0 = Date.now(); gPush(); labUp(); return; }
@@ -19900,6 +20184,7 @@ async function adLab(what, W){
   for (const id of voters){ gameAct(id, {t:'vote', k: it.id + '|' + it.ci, v}); await W(Math.min(90, 700 / voters.length)); }
 }
 async function cxLab(what, W){
+  if (/^cx(how|go)$/.test(what)){ labStart('con'); gPush(); await W(150); await cjLab(what, W); return; }
   const L = LAB(), P = gPlayers().length;
   if (what === 'roll' || what === 'deck' || what === 'write'){
     labStart('con'); G.cfg.roll = what === 'deck' ? 'deck' : 'dice'; await W(150);

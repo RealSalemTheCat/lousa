@@ -140,3 +140,6 @@ v243 tv:base-*                 oitavo jogo na sala de espera e na tela do códig
 v243 cel:base-parear*          prévia do Telão com o oitavo jogo
 v246 stop-placar*            trilha da partida no alto e “Fim da partida” no placar
 v246 con-*                   “rodada 1 de 2” no cabeçalho, trilha no placar e pontos da rodada na revelação
+v248 cel:stop-regras*         botão “Mostrar como joga” na preparação
+v248 cel:con-regras*          botão “Mostrar como joga” na preparação
+v248 cel:rabisco-regras*         botão “Mostrar como joga” na preparação
