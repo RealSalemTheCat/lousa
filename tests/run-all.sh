@@ -77,6 +77,7 @@ run pegar-tv.js
 run filas.js con
 run filas.js stop
 run tv-fluxo-anim.js flow
+run atualiza.js
 run teclado.js
 CEL=360x740 run teclado.js
 CEL=412x915 run teclado.js

@@ -1106,7 +1106,7 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .prow-av{flex:none;width:38px;height:38px;font-size:16px;box-shadow:none}.prow-av > svg{width:58%;height:58%}
 .prow-m{flex:1;min-width:0;display:grid;gap:3px}
 .prow-n{font:700 15px/1.25 var(--uif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prow-s{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;font:600 13px/1.2 var(--uif);color:var(--tx2)}
+.prow-s{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;font:600 13px/1.2 var(--uif);color:var(--tx2)}
 .prow-d{width:4px;height:4px;border-radius:50%;background:var(--tx3)}
 .prow-e.typing{color:var(--b)}.prow-e.drawing{color:var(--o)}.prow-e.erasing{color:var(--r)}.prow-e.ready{color:var(--adp-g)}
 .prow-p{font:800 18px/1 var(--uif);font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
@@ -4856,7 +4856,8 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .mix-in > .mgt:first-child{margin-top:26px}
 .mix-b + .mdesc,.mix-go + .mdesc,.mix-nt + .mdesc{margin:9px 4px 0}
 .mix-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mix-op{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 11px;border-radius:17px;font:700 13px/1.15 var(--uif);color:var(--tx3);text-align:center;box-shadow:inset 0 0 0 1.5px var(--line2);transition:transform .16s var(--spring),background-color .2s,box-shadow .2s,color .2s}
+.mix-op{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 5px 11px;border-radius:17px;font:700 13px/1.15 var(--uif);color:var(--tx3);text-align:center;box-shadow:inset 0 0 0 1.5px var(--line2);transition:transform .16s var(--spring),background-color .2s,box-shadow .2s,color .2s}
+@media (max-width:340px){.mix-op{font-size:12px}}
 .mix-oi{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;color:var(--tx3);background:var(--mix-pit);transition:background-color .2s,color .2s,transform .32s var(--spring)}
 .mix-og,.mix-gg,.mix-gv,.mix-cxi{stroke-width:2.1}
 .mix-og,.mix-gg,.mix-gv,.mix-ki,.mix-ox,.mix-cxi{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}

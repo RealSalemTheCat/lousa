@@ -22,8 +22,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), F = [], say = (k, ok, v 
   const est = p => p.ev(`JSON.stringify([G && G.gid, G && G.phase, G && G.round])`), a0 = await est(H);
   const inp = p => p.locator('.mode input:visible, .mode textarea:visible').first();
   for (const [p, w] of [[H, 'Sol'], [A, 'Mar']]){ try{ await inp(p).fill(w, { timeout: 5000 }); }catch(_){ say('TEXTO campo da escrita não abriu', false); } }
-  await wait(700); const txt = p => p.ev(`JSON.stringify(MV.ans || null)`), t0 = [await txt(H), await txt(A)];
+  await wait(700); const txt = p => p.ev(`JSON.stringify((MV.cxa || []).filter(Boolean))`), t0 = [await txt(H), await txt(A)];
   await olha(H); say('AVISO nada aparece sem versão nova', await H.ev(`$('#upBtn').hidden && !$('#moreBtn').classList.contains('up')`));
+  say('TEXTO escrito antes de atualizar', t0[0] === '["Sol"]' && t0[1] === '["Mar"]', t0.join(' '));
   nova = V + 1; await olha(H); await olha(A);
   for (const [p, n] of [[H, 'anfitrião'], [A, 'convidado']]) say(`AVISO ponto e item no menu, ${n}`, await p.ev(`!$('#upBtn').hidden && $('#moreBtn').classList.contains('up')`));
   // sem internet: nada muda

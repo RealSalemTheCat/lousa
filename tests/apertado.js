@@ -3,7 +3,7 @@
 //  1. as telas de telas.js; 2. os ajustes de cada jogo e as janelas, tocando em cada opção de cada seletor e ligando cada chave (o que só aparece com ela ligada também conta).
 // Opção nova entra sozinha: nada aqui cita jogo ou ajuste pelo nome.
 // Uso: node tests/apertado.js [base stop fluxo con rabisco senha impostor cara traco]   (CEL=360x740; sem ele, 320, 360 e 412 de largura; TELAS=0 pula a passada 1)
-// Falha com FOLGA (menos de MIN px de cada lado; padrão 8), LINHAS, ICONE, CAIXA (seletor maior que o lugar dele) e LINHA (linha de ajuste com o texto encostado na borda).
+// Falha com FOLGA (menos de MIN px de cada lado; padrão 8), LINHAS, ICONE, CAIXA (seletor maior que o lugar dele) PECA (texto que passa ou encosta na borda de uma peça dos menus) e LINHA (linha de ajuste com o texto encostado na borda).
 const { launch, phone, wait } = require('./lib');
 const { ROTEIRO, abrir } = require('./telas');
 const MIN = +process.env.MIN || 8, MODOS = process.argv.slice(2).length ? process.argv.slice(2) : ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', 'traco'];
@@ -21,6 +21,11 @@ const MEDE = `(() => { const R = [];
     if (I.length === 1 && I[0].bottom <= T[0].top + 2) d('ICONE');
     if (pai.matches('.seg,.tabs') && pai.scrollWidth > pai.clientWidth + 1 || pai.matches('.seg') && pai.parentElement && pai.parentElement.clientWidth && pai.getBoundingClientRect().right > pai.parentElement.getBoundingClientRect().right + 1) d('CAIXA');
   }
+  // peças dos menus (mn-): nenhum texto passa da peça nem encosta na borda dela
+  for (const b of document.querySelectorAll('.mn-g > button, .mn-gt > button, .mn-p > button, button.mlink, .mn-ls > button')){ if (!b.offsetWidth || !b.checkVisibility() || b.closest('.fl-out,.sh-gh,.sh-gb')) continue;
+    const box = b.getBoundingClientRect(), k = box.width / b.offsetWidth || 1, w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let m = 99, h = 99;
+    for (let t; (t = w.nextNode());) if (t.data.trim() && t.parentElement.checkVisibility()){ const r = document.createRange(); r.selectNodeContents(t); for (const q of r.getClientRects()) if (q.width > 1){ m = Math.min(m, (q.left - box.left) / k, (box.right - q.right) / k); h = Math.min(h, (q.top - box.top) / k, (box.bottom - q.bottom) / k); } }
+    if (m < 5 || h < 3) R.push('PECA ' + Math.round(m) + '/' + Math.round(h) + ': "' + b.textContent.trim().slice(0, 28) + '"'); }
   // linha de ajuste: o texto em duas ou três linhas não pode encostar na borda de cima nem na de baixo
   for (const m of document.querySelectorAll('.mrow')){ const f = m.firstElementChild; if (!m.offsetHeight || !f || !f.textContent.trim() || !m.checkVisibility()) continue; const a = m.getBoundingClientRect(), c = f.getBoundingClientRect(), k = a.width / m.offsetWidth || 1;
     const v = Math.min(c.top - a.top, a.bottom - c.bottom) / k; if (v < 5) R.push('LINHA ' + Math.round(v) + ': "' + f.textContent.trim().slice(0, 28) + '"'); }

@@ -4853,7 +4853,7 @@ let bkSafe = null;
 const bkKeep = async ask => { try{ const s = navigator.storage; if (!s || !s.persisted) return; bkSafe = await s.persisted(); if (!bkSafe && ask && s.persist) bkSafe = await s.persist(); }catch(_){} if (win === 'settings') syncSheet(); };
 function bkAntes(){ try{ const o = JSON.parse(localStorage.getItem('lousa.antes') || 'null'); return o && o.s ? o : null; }catch(_){ return null; } }
 function bkHTML(){
-  return `<div class="mgt">Cópia dos dados</div><div class="mgroup">${mnLink('data-bk="save"', 'Salvar cópia', S.g.bkAt ? 'última: ' + bkDay(S.g.bkAt) : 'nenhuma ainda', 'save')}${bkShare() ? mnLink('data-bk="share"', 'Enviar cópia', '', 'send') : ''}${mnLink('data-bk="load"', 'Recuperar uma cópia', '', 'back')}
+  return `<div class="mgt">Cópia dos dados</div><div class="mgroup bk-sec">${mnLink('data-bk="save"', 'Salvar cópia', S.g.bkAt ? 'última: ' + bkDay(S.g.bkAt) : 'nenhuma ainda', 'save')}${bkShare() ? mnLink('data-bk="share"', 'Enviar cópia', '', 'send') : ''}${mnLink('data-bk="load"', 'Recuperar uma cópia', '', 'back')}
       ${bkAntes() ? mnLink('data-bk="undo"', 'Voltar aos dados de antes', '', 'undo') : ''}${bkSafe == null ? '' : (bkSafe ? mnRow('Proteção contra limpeza automática', '<span class="mn-e">ligada</span>') : mnLink('data-bk="keep"', 'Proteger da limpeza automática', '', 'shield')) + optN(bkSafe ? 'O navegador não apaga os dados sozinho por falta de espaço. Limpar os dados à mão, ou com um app de limpeza, ainda apaga.' : 'Pede ao navegador para não apagar os dados sozinho por falta de espaço.')}</div>
     <p class="mfoot">Tudo fica guardado só neste navegador: quem limpa os dados dele perde. A cópia é um arquivo com jogadores, temas, ajustes, regras, predefinições e senhas banidas.</p>`;
 }
@@ -7205,7 +7205,7 @@ function adCatsHTML(){
 function adRulesHTML(){
   const c = G.cfg, pm = (c.review || 'cat') === 'player', sl = 'sem limite', BL = '#5fc9e8', GR = '#3fdc8c', AM = '#ffad2a', RX = '#b993ff', row = (n, ctl, d) => `<div class="mrow"><span>${n}</span>${ctl}</div>${optD(d)}`, col = (n, sg, d) => `<div class="mrow col"><span>${n}</span>${sg}</div>${optD(d)}`;
   return `<div class="mrules adp-r"><p>O app sorteia uma letra e cada um preenche as categorias com ela. Quem completar tudo pode gritar <b>STOP</b>. Depois a mesa confere: resposta que só você deu vale mais.</p></div>${optB()}
-    <div class="mgt">Fim da partida</div>${mnPick('mendm', [['free', ST_END.free, 'vocês decidem', 'inf', BL], ['rounds', ST_END.rounds, 'número certo', 'loop', GR], ['goal', ST_END.goal, 'até a meta', 'flag', AM], ['both', ST_END.both, 'rodadas ou pontos', 'trophy', RX]], c.endm || 'free', 2)}${optD({free:'A partida segue até o anfitrião dizer que a próxima rodada é a última.', rounds:'A partida acaba depois do número de rodadas escolhido.', goal:'A partida acaba quando alguém chega à meta de pontos.', both:'A partida acaba no que vier primeiro: as rodadas ou a meta.'}[c.endm || 'free'])}
+    <div class="mgt">Fim da partida</div>${mnPick('mendm', [['free', ST_END.free, 'vocês decidem', 'inf', BL], ['rounds', ST_END.rounds, 'número certo', 'loop', GR], ['goal', ST_END.goal, 'até a meta', 'flag', AM], ['both', ST_END.both, 'rodadas ou pontos', 'trophy', RX]], c.endm || 'free', 2)}
     ${optD({free:'O anfitrião decide quando acabar.', rounds:'A mesa é avisada antes da última rodada.', goal:'Quem chega à meta dispara a última rodada. Ganha quem tiver mais pontos no fim.', both:'O primeiro limite alcançado dispara a última rodada. Ganha quem tiver mais pontos no fim.'}[c.endm || 'free'])}
     ${stMax() || stGoal() ? `<div class="mgroup">${stMax() ? row('Rodadas', stepper('rounds', c.rounds), 'Quantas rodadas a partida tem, no máximo.') : ''}${stGoal() ? row('Meta de pontos', stepper('goal', c.goal, ptTx(c.goal)), 'Quantos pontos alguém precisa somar.') : ''}</div>` : ''}
     <div class="mgt">Rodada</div><div class="mgroup">
@@ -12538,7 +12538,7 @@ function rodadaHTML(){
 }
 /* ---------- janela "Som e visual do tempo" (tj-): só o tempo, sem as abas da Sala. Abre da preparação dos jogos ou da aba Rodada e
    volta para o mesmo lugar. Um toque escolhe o estilo inteiro; o resto mora em "Ajustes finos" ---------- */
-const tjLink = () => mnLink('data-tj="open"', 'Som e visual do tempo', TP_SETS.find(x => x[0] === tpCfg().set)[1], 'clock');
+const tjLink = (d = '') => mnLink('data-tj="open"', 'Som e visual do tempo', '', 'clock') + optN(`${TP_SETS.find(x => x[0] === tpCfg().set)[1]}. ${d}`);
 const TJ_IC = (() => {
   const pl = (x, c, e, n, t) => `<rect x="${x}" y="16" width="13" height="19" rx="3" fill="${e}"/><rect x="${x}" y="16" width="13" height="17.4" rx="3" fill="${c}"/><text x="${x + 6.5}" y="29.600" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13.500" fill="${t}">${n}</text>`;
   const ic = x => `<svg class="tj-m" viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="12" fill="#26262c"/>${x}</svg>`;
@@ -12590,7 +12590,7 @@ function roundActs(){
 }
 const gLsLink = () => mnLink('data-g="gotab" data-tab2="rodada"', 'Regras da lousa', '', 'sliders') + optN(esc(rodadaSummary().replace(/ · /g, ', ') + '.'));
 /* o que dá para fazer agora, logo abaixo do que está acontecendo */
-const gNowHTML = () => { const l = lsTimeHTML() + (lsOn() ? gLsLink() : NET.role === 'host' ? tjLink() + optN(`O tempo fica nas regras do jogo. ${RD_OWN[G.mode]}`) : ''); return `<div class="gc-now">${roundActs()}${l ? `<div class="mgroup">${l}</div>` : ''}</div>`; };
+const gNowHTML = () => { const l = lsTimeHTML() + (lsOn() ? gLsLink() : NET.role === 'host' ? tjLink(`O tempo fica nas regras do jogo. ${RD_OWN[G.mode]}`) : ''); return `<div class="gc-now">${roundActs()}${l ? `<div class="mgroup">${l}</div>` : ''}</div>`; };
 function gameHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host';
   if (gtab === 'sala') return roomHTML();

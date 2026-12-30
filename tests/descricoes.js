@@ -19,7 +19,7 @@ const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra ofici
     for (const e of box.querySelectorAll('.od-t,.od-b,.mrow')){ const r = e.getBoundingClientRect(); if (r.width && r.right > W + 1) R.push('LARGO ' + e.textContent.trim().slice(0, 40)); }
     if (on) for (const r of box.querySelectorAll('.mrow:not(.fl-out)')){ if (!r.querySelector('.mstep,.seg,.tg,[aria-pressed]') || PAR.includes(nm(r))) continue;
       let n = r.nextElementSibling, ok = false; while (n && !n.matches('.mrow,.mlink')){ if (n.matches('.od-t') && n.textContent.trim()) ok = true; n = n.nextElementSibling; } if (!ok && !/sobra adversário/.test(r.nextElementSibling ? r.nextElementSibling.textContent : '')) R.push('FALTA ' + nm(r)); }
-    if (on) for (const g of box.querySelectorAll('.mn-g[data-seg]')) if (!g.nextElementSibling || !g.nextElementSibling.matches('.od-t') && g.dataset.seg !== 'mvote') R.push('FALTA peças ' + g.dataset.seg);
+    if (on) for (const g of box.querySelectorAll('.mn-g[data-seg]:not(.fl-out)')) { let n = g.nextElementSibling; while (n && n.matches('.fl-out')) n = n.nextElementSibling; if (!n || !n.matches('.od-t') && g.dataset.seg !== 'mvote') R.push('FALTA peças ' + g.dataset.seg); }
     return R; }, { PAR, ruim: RUIM.source, on, onde })).forEach(x => F.add(`${x} (${m})`)); };
   for (const m of JOGOS){
     await abre(m); if (await vis()) F.add('ESCONDIDO ' + m); await olha(m, false);
