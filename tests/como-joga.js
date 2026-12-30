@@ -10,6 +10,12 @@ const JOGOS = {
     fim: {bag:4600, card:5300, clue:6600, write:6700, decide:4700, vote:5700, drop:7200, pay:9800, score:3700}},
   senha: {mapa:'SS_CJ', def:'SS_DEF', calmo:'solo', so:'tv', casos: {normal: `{room:'on'}`, saco: `{room:'on', src:['app','bag'], rounds:true, gest:'taps', skipMode:'lim'}`, tv: `{room:'on', where:'tv', tsize:3, enc:true, look:'plate', foulPts:1}`, rajada: `{room:'on', mode:'lr', fmt:'rr'}`, fases: `{...ssPresets('tf')[0][5], mode:'tf', room:'on'}`, solo: `{room:'on', fmt:'solo', who:'opp', gest:'tilt', endm:'goal'}`, inclina: `{room:'on', gest:'tilt', skipMode:'cost', endm:'both'}`}, abre: /^(teams|prep)$/,
     fim: {bag:4600, team:3600, roles:2600, play:8000, skip:8600, f3:6400, rounds:3200, enc:4400, score:4400}},
+  stop: {mapa:'AD_CJ', def:'STOP_DEF', calmo:'zera', so:'bonus', casos: {normal: '{}', zera: `{review:'player', rule:'zero', time:60, endm:'rounds', draw:'reel'}`, bonus: `{review:'player', rule:'bonus', endm:'goal', swapMax:2, tieV:'host'}`, igual: `{uniq:10, rep:10, endm:'both', draw:'cards'}`}, abre: 'draw',
+    fim: {letter:5600, write:4600, stop:4000, vote:7600, list:4600, pts:8000, used:7400, score:3800}},
+  con: {mapa:'CX_CJ', def:'CX_DEF', calmo:'mao', so:'um', casos: {normal: '{}', cartas: `{roll:'deck', lay:'hand', vote:'live', time:120}`, mao: `{lay:'hand', rep:'free'}`, um: `{lay:'one', vote:'live', rounds:1}`}, abre: 'roll',
+    fim: {roll:4800, write:4600, judge:7200, match:6500, rep:5600, score:3800}},
+  rabisco: {mapa:'RS_CJ', def:'RS_DEF', calmo:'carta', so:'amigo', casos: {normal: '{}', saco: `{src:'bag', wordAt:'first'}`, carta: `{src:'cards', score:'none'}`, amigo: `{src:'app', pick:'choose', score:'friend', revBy:'owner', dt:60, gt:30}`}, abre: 'deal',
+    fim: {bag:4600, word:4600, draw:5600, pass:5900, open:6600, pts:4300, score:3800}},
   traco: {mapa:'TC_CJ', def:'TC_DEF', calmo:'surpresa', so:'segredo', casos: {normal: '{}', roleta: `{tw:'draw', endm:'goal'}`, um: `{tw:'one', full:0, hm:'fix'}`, segredo: `{sl:'dica', near:false, endm:'goal', gfin:false}`, surpresa: `{tw:'mix', hm:'no'}`}, abre: 'pick',
     fim: {pick:3300, wheel:7000, twist:3200, draw:5800, guess:5000, hint:4100, pts:4300, score:3700}},
   fluxo: {mapa:'FL_CJ', def:'{}', calmo:'cada', so:'vira', casos: {normal: `{revMode:'together', rvl:'count'}`, vira: `{revMode:'timer', rvl:'host', tie:'all'}`, cada: `{revMode:'each', uniq2:false}`, direto: `{revMode:'together', rvl:'now', pool:80, poolMan:true}`}, abre: 'write',
@@ -46,6 +52,8 @@ const JG = process.env.JOGO || 'cara', J = JOGOS[JG], CASOS = J.casos, FIM = J.f
       const d = ou[i].t - ou[0].t, tot = ou[ou.length - 1].t - ou[0].t; if (d < 300 || tot > 2000) no('PASSAGEM', `${c} ${nm}: troca em ${d | 0} ms, fim em ${tot | 0} ms`); if (ou.slice(0, i).some(x => !x.on)) no('PASSAGEM', `${c} ${nm}: a partida apareceu antes`); if (L[L.length - 1].ou || L[L.length - 1].on) no('PASSAGEM', `${c} ${nm}: sobrou`);
       const ys = L.filter(x => x.y != null).map(x => x.y); if (so && P === H && (!ys.length || ys.some(y => Math.abs(y - y0) > 1.5))) no('PASSAGEM', `${c}: a preparação saiu do lugar (${y0 | 0}, ${ys.slice(0, 2)})`);
     }
+    // o que o jogo mostra ao abrir precisa começar mesmo tendo vindo da explicação (a letra ficava no “?” para sempre)
+    if (/^(stop|con)$/.test(JG)){ await wait(4600); for (const [P, nm] of [[H, 'celular'], [T, 'Telão']]) if (await P.evaluate(() => !!document.querySelector('.ltr-q') || !!document.querySelector('#cxRoll:not(.ready)'))) no('COMECA', `${c} ${nm}: o sorteio não andou`); }
     if (calmo) for (const P of [H, T]) await P.emulateMedia({reducedMotion:'no-preference'}); if (!(c === 'saco' ? /^bag$/ : new RegExp(J.abre)).test(f) || await H.ev('!!G.cj') || await H.$('.cj') || await T.$('.cj')) no('COMECA', c + ' ' + f); await H.ev('(endMode(), 1)'); await wait(400);
   }
   // começar direto da preparação, sem abrir a explicação: a mesma passagem, com a preparação parada até a tela estar coberta
