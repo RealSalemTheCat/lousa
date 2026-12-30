@@ -620,20 +620,28 @@ Pessoas confundiam o gato com uma sacola. Redesenhados: gato, pata, planeta (o a
 
 Queixa do dono: o “+” fora do lugar, elementos sobrepostos e a votação com o cartão do celular reduzido. Refeitos sorteio, escrita, revelação, votação, contestação e “Já saíram”, de 2 a 16 pessoas, deitado e em pé, tendo como exemplo a votação da Adedonha. O celular não mudou. Na revelação, a faixa com o placar deu lugar à fila da mesa com nomes (os pontos só mudam no fim da rodada). Teste: `node tests/tv-junta.js`.
 
-## 33. Jogo novo: desenho ao vivo (nome provisório Traço a Traço; terceira versão no branch, falta o ok do dono)
+## 33. Jogo novo: desenho ao vivo (nome provisório Traço a Traço; quarta versão no branch, falta o ok do dono)
 
 Pedido (29/12): um desenha e a mesa adivinha ao vivo, no celular e no Telão; zoom para desenhar melhor em tela pequena; carta mais difícil que vale mais, como ajuda para quem está atrás; outros modos que combinem. O dono testou a primeira versão (30/12) e pediu ferramentas mais completas, desenho sem piscar, folha inteira com o teclado aberto, contagem só na folha, registro completo dos palpites, zoom menos confuso, acertos mais animados e sons.
 
 Pronto no branch (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de teste em `mockups/traco-a-traco/`):
 
 1. **Ferramentas** (valem na lousa inteira): conta-gotas, mover e duplicar (também vira, aumenta e apaga), formas cheias, mais 10 cores no jogo; dois dedos desfazem e três refazem. O desenho só repinta o pedaço do traço (`DR`): a causa provável do piscar, que não apareceu no teste daqui.
-2. **Zoom**: a lente saiu. O botão escurece a folha e a pessoa toca no pedaço que quer ampliar; o mapinha mostra onde ela está e tem − e +. Pinça com dois dedos continua. Com o traço na beirada, a folha anda junto com o dedo (`vzEdge`). “Usar a lente”, na mesma tela, deixa a folha inteira e mostra ampliado o que está embaixo do dedo (`vzLens`). O lápis tem a mesma grossura na folha com ou sem zoom.
+2. **Zoom**: a lente saiu. O botão escurece a folha e a pessoa toca no pedaço que quer ampliar; o mapinha mostra onde ela está e tem − e +. Pinça com dois dedos continua. Com o traço na beirada, a folha anda junto com o dedo (`vzEdge`). “Usar a lente”, na mesma tela, deixa a folha inteira com uma lupa por cima (item 9). O lápis tem a mesma grossura na folha com ou sem zoom.
 3. **Traços ao vivo** (`{k:'tcd'}`, só a diferença, inclusive mover e duplicar; quem perde um pedaço pede tudo). A palavra nunca vai em `G`.
-4. **Partida**: três cartas (1×, 1,5× e 2×) e a Virada (3×, só para a metade de baixo do placar); quem acerta antes ganha mais; “Dar uma letra” custa 2 pontos. Modos do desenho: livre, cinco traços, sem tirar o dedo, às cegas e misturado.
+4. **Partida**: três cartas (1×, 1,5× e 2×) e a Virada (3×, só para a metade de baixo do placar); quem acerta antes ganha mais; as dicas estão no item 9. Modos do desenho: livre, cinco traços, sem tirar o dedo, às cegas e misturado.
 5. **Registro dos palpites** (`TCL`, `.tc-log`): linhas que só sobem, no celular e no Telão; quem desenha abre a lista inteira; “quase!” e “acertou!” ficam. As letras do acerto voam para os lugares.
 6. **Telão em pé** com cena própria.
 7. **Aberturas** (`tcOpen`, `tcGo`): a vez nova cobre todas as telas de tinta na cor da pessoa e a borracha abre a tela seguinte; o começo do desenho é uma pincelada na folha. As duas com som.
 8. **Pular a vez** (quem desenha ou o anfitrião, com confirmação) e **Outras palavras** (uma troca por vez).
-9. **Tamanho da palavra** (`cfg.sl`): desde o início, de fábrica, ou só com dica (a primeira dica mostra os espaços).
+9. **Quarta versão (30/12, pedida pelo dono)**, regras em `node tests/traco-regras.js`:
+   - **Lente** (`VZL`, `vzLens`): é uma lupa pousada na folha e a pessoa desenha dentro dela; o traço anda 2,5 vezes menos que o dedo, a borda empurrada leva a lente e o cabo a muda de lugar. A anterior só mostrava, sem dar precisão, e tirava o olho de onde o dedo estava.
+   - **Escolha** (`cfg.ptime`): acabou o tempo, a vez passa.
+   - **Dicas** (`cfg.hm`): pela palavra, de fábrica (uma a cada `cfg.hq` letras, e cada uma tira a parte dela dos pontos), número fixo (2 pts cada) ou sem dicas. `tcHintMax` e `tcCut`.
+   - **Roleta do desafio** (`cfg.tw = 'draw'`, `TC_DZ`, `tcWheelHTML`, `tcWheelRun`): uma vez a cada `cfg.twx` desenhos, com 5 ou 10 pts a mais; quem desenha pode recusar. Desafios novos: metade do tempo e só formas.
+   - **Fim por pontos** (`cfg.endm`, `goal`, `gfin`): na meta, a rodada vai até o fim, para todos desenharem igual; dá para desligar.
+   - **Troca de palavras** (`cfg.mix`, `mxp`, `mxw`): quantas, por vez, rodada ou partida, todas ou só as difíceis.
+   - **Som**: não saiu na página de teste no celular do dono; no Chromium e no Firefox daqui sai. O app agora remonta o áudio quando ele não anda depois do toque, e a página tem “Testar o som”. Falta ele dizer o que aparece lá.
+10. **Tamanho da palavra** (`cfg.sl`): desde o início, de fábrica, ou só com dica (a primeira dica mostra os espaços).
 
 Falta, depois do ok do dono: capa e gesto na estante, vitrine do Telão, “Como joga” e passagem, final em 3D, predefinições prontas, histórico do jogador e destaques, laboratório, `sorte.js`, `telas.js`, sons conferidos na TV, partida pela rede de verdade (`rede.js`) e a seção no CLAUDE.md. Ideias para depois: equipes e um celular só com a mesa respondendo em voz alta.
