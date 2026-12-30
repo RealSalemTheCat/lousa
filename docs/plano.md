@@ -668,7 +668,12 @@ Pedido (30/12): a turma joga sem saber quanto a partida vai durar e sem acompanh
 
 Teste: `node tests/andamento.js`. Falta: o dono conferir no celular e na TV.
 
-## 36. Todos os jogadores sempre na fila (pronto no branch; falta o ok do dono para publicar e conferir no celular e na TV)
+## 36. Ícone novo do app (v249; falta o dono conferir na tela inicial)
+
+Pedido (30/12): o ícone estava defasado. Entre sete propostas ele escolheu “Leque de lado”: o quadro com Aa sublinhado e o ponto laranja, com três cartas abrindo atrás. O leque ficou um pouco mais aberto que no mockup, para as três cores aparecerem em tamanho pequeno. O Android ganhou arquivos próprios para o recorte (antes a beirada do quadro podia ser cortada) e o iPhone, o tamanho dele. Desenho: `tools/icone.js`.
+Quem já tem o app instalado no Android pode precisar aceitar a troca no menu do Chrome (“Revisar atualização do app”) ou reinstalar; no iPhone, é preciso adicionar de novo à tela inicial.
+
+## 37. Todos os jogadores sempre na fila (pronto no branch; falta o ok do dono para publicar e conferir no celular e na TV)
 
 Pedido (30/12): no Junta 5, quem saía ou não escrevia sumia da fila do alto, e na votação não dava para saber quem faltava.
 
