@@ -12,7 +12,7 @@ h=h.replace('</head>','''<style>
 .dm-p{margin:0 0 14px;font-size:17px;line-height:1.45;color:var(--tx2)}
 .dm-n{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--tx2)}
 .dm-b{width:100%;flex:none!important;min-height:52px}
-.dm-v{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:60;padding:10px 16px;font:650 14px var(--uif);color:var(--tx);background:var(--panel);border:1px solid var(--line2);border-radius:999px}
+.dm-v{position:fixed;left:50%;top:112px;transform:translateX(-50%);z-index:60;padding:10px 16px;font:650 14px var(--uif);color:var(--tx);background:var(--panel);border:1px solid var(--line2);border-radius:999px}
 </style>
 </head>''')
 open(D+'/index.html','w').write(h)
