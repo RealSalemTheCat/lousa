@@ -652,6 +652,6 @@ O que tem (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de teste e
 
 13. **Sexta versão (30/12, pedida pelo dono)**: os anéis do ímã não correm mais pela tela; a parte de cima se recolhe por um botão (`tcMin`, fica lembrado) e a palavra, o relógio, a conta de acertos e os avisos de acerto e “quase” passam para dentro da folha, que cresce sem mexer no desenho (`tcRefit`); a palavra de quem desenha mostra os espaços e as letras que a mesa já vê. Teste: `node tests/riscao-folha.js`.
 
-14. **Folha de quem adivinha (v244, pedida pelo dono)**: ela aparecia gigante e encolhia de uma vez quando chegava a forma da folha de quem desenha; agora anda até o tamanho certo, no celular e no Telão, e da segunda vez da pessoa em diante já nasce nele. Também desliza com o teclado abrindo no meio. Teste: `node tests/riscao-adivinha.js`.
+14. **Folha de quem adivinha (publicada na v244, pedida pelo dono; falta conferir no celular e na TV)**: ela aparecia gigante e encolhia de uma vez quando chegava a forma da folha de quem desenha; agora anda até o tamanho certo, no celular e no Telão, e da segunda vez da pessoa em diante já nasce nele. Também desliza com o teclado abrindo no meio. Teste: `node tests/riscao-adivinha.js`.
 
 Falta: o dono conferir na TV de verdade e numa mesa com vários celulares. Ideias para depois: equipes, um celular só com a mesa respondendo em voz alta e curtidas nos desenhos.
