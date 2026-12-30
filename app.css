@@ -543,7 +543,7 @@ body.presenting .hint{bottom:max(8px,env(safe-area-inset-bottom));font-size:12px
 .dock.tight .show-btn > svg,.dock.tight .seg button svg{display:none}
 .dock.tight #modeSeg button{padding-left:11px;padding-right:11px}
 /* a barra da lousa é redonda: o seletor dentro dela acompanha */
-.dock #modeSeg,.dock #modeSeg > button,.dock #modeSeg.ind::before{border-radius:999px}
+.dock #modeSeg,.dock #modeSeg > button,.dock #modeSeg.ind::before{border-radius:999px}.dock #modeSeg{padding:3px}
 
 /* saindo (winBye): sem animação própria. O toque para aqui: não faz nada nem passa para o que está embaixo */
 .bye-on{animation:none!important;user-select:none;-webkit-user-select:none}
@@ -1632,7 +1632,7 @@ body.inmode .dock{visibility:hidden}
 .lg-sec{font:800 17px/1.2 var(--uif);color:var(--tx)}
 .lg-rules b,.lg-steps b{color:var(--tx)}
 .lg-sec{margin:12px 4px 0}
-.lg-steps,.lg-rules{list-style:none;margin:0;display:flex;flex-direction:column;padding:2px 12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.lg-steps,.lg-rules{list-style:none;margin:0;display:flex;flex-direction:column;padding:2px 12px;border-radius:16px;background:var(--row)}
 .lg-steps li,.lg-rules li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.lg-steps li:last-child,.lg-rules li:last-child{border-bottom:0}
 .lg-steps p,.lg-rules p{margin:0;font-size:13.5px;line-height:1.4;color:var(--tx2);flex:1;min-width:0}
 .lg-n{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--ai,#1a1205);font:800 12px var(--uif)}
