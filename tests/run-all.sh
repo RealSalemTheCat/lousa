@@ -49,6 +49,8 @@ SCH=light CELS=360x640,820x1180 MESAS=6,14 run impostor.js lugar
 run cara.js
 LIM=600 run traco.js
 run traco-regras.js
+run riscao-folha.js
+CEL=320x568 SCH=light run riscao-folha.js
 LIM=400 run icone-escuro.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11

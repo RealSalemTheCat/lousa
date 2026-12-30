@@ -650,4 +650,6 @@ Pronto no branch (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de 
 11. **Quinta versão (30/12, pedida pelo dono)**: ajuda no traço (`DTA`: liga pontas e suaviza; ligada no jogo, desligada na lousa livre), acerto com os pontos na hora, “quase” em uma linha, roleta com ícones novos e enganadinha, bônus quando todos acertam (`cfg.full`, 5 pts).
 12. **Integração**: capa e gesto, sala de espera, vitrine do Telão, predefinições prontas, “Como joga” e passagem (`TC_CJ`, `tcCjOut`), final em 3D, histórico e destaques, laboratório (10 cenas) e o jogo em toda a bateria de testes. Rede de verdade com 5 aparelhos: `node tests/rede.js desenho`.
 
+13. **Sexta versão (30/12, pedida pelo dono)**: os anéis do ímã não correm mais pela tela; a parte de cima se recolhe por um botão (`tcMin`, fica lembrado) e a palavra, o relógio, a conta de acertos e os avisos de acerto e “quase” passam para dentro da folha, que cresce sem mexer no desenho (`tcRefit`); a palavra de quem desenha mostra os espaços e as letras que a mesa já vê. Teste: `node tests/riscao-folha.js`.
+
 Falta: ok do dono para publicar; ele conferir no celular e na TV de verdade. Ideias para depois: equipes, um celular só com a mesa respondendo em voz alta e curtidas nos desenhos.

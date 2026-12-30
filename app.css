@@ -5578,11 +5578,41 @@ html[data-scheme=light] .tc-fb{color:#b87400}
 .tc-skt{font-weight:700;font-size:14px}
 .tc-ban{position:relative;z-index:30;flex:none;width:calc(100% - 24px);max-width:956px;margin:0 auto 8px;padding:9px 14px 0;border-radius:var(--r3);background:var(--panel);border:1px solid var(--line);color:var(--tx)}
 .tc-ban.open{border-radius:var(--r3) var(--r3) 0 0}
-.tc-bt{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px}
-.tc-bw{min-width:0;display:flex;flex-direction:column}
+.tc-bt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.tc-bw{flex:1;min-width:0;display:flex;flex-direction:column}
 .tc-bk{font:650 12px/1.3 var(--uif);color:var(--tx2)}
-.tc-bwd{font:800 clamp(21px,6.2vw,28px)/1.1 'Bricolage Grotesque',var(--uif);overflow-wrap:anywhere}
-.tc-bn{flex:none;min-width:130px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.tc-bwd{min-width:0}
+/* a palavra de quem desenha: traço = espaço que a mesa vê; peça na cor = letra que a mesa já vê */
+@property --dl{syntax:'<number>';inherits:false;initial-value:1}
+.tc-dw{display:flex;flex-wrap:wrap;gap:0 .34em;width:max-content;max-width:100%;font:800 27px/1.12 'Bricolage Grotesque',var(--uif)}
+.tc-dp{display:flex;gap:.07em}
+.tc-dl{position:relative;display:block;font-style:normal;text-align:center;padding:0 .045em .1em;border-radius:.2em}
+.tc-dl:not(.hy){min-width:.56em}   /* igual com e sem os traços: a faixa não muda de altura quando a dica sai */
+.tc-dw.sz .tc-dl:not(.hy):not(.up)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:.09em;min-height:2px;border-radius:2px;background:currentColor;opacity:.42;transform:scaleX(var(--dl))}
+.tc-dl.up{color:var(--on-accent);background:var(--accent);text-shadow:none}
+.tc-bm{flex:none;align-self:center;width:38px;height:38px;margin-right:-6px;display:grid;place-items:center;border-radius:12px;color:var(--tx);border:1px solid var(--line2)}
+.tc-bmi,.tc-ibi{width:20px;height:20px}
+/* recolhida: a folha sobe por cima da faixa e a palavra mora nela */
+.tc-ban.min{display:none}
+.tc-ban.go{z-index:0;pointer-events:none}
+.tc-ban.go + .stage{position:relative;z-index:1}
+.tc-io{--in:#fff;--no:var(--pp,#1d2b26);position:absolute;left:0;right:0;top:0;z-index:9;display:flex;align-items:flex-start;gap:10px;padding:11px 11px 0 84px;pointer-events:none;color:var(--in);transition:opacity .16s}
+.tc-io.lt{--in:#17181c}
+.tc-io.lo > .tc-iw,.tc-io.lo > .tc-im{opacity:.2}
+.tc-iw{flex:1;min-width:0;margin-top:2px;display:flex;justify-content:center;transition:opacity .16s}
+.tc-iw > .tc-dw{justify-content:center;font-size:23px;text-shadow:0 0 3px var(--no),0 0 3px var(--no),0 0 6px var(--no)}
+.tc-ib{flex:none;height:38px;padding:0 9px 0 11px;display:flex;align-items:center;gap:6px;border-radius:13px;color:var(--tx);background:var(--panel);border:1px solid var(--line2);pointer-events:auto}
+.tc-in1{font:800 15px var(--uif);font-variant-numeric:tabular-nums}
+.tc-im{position:absolute;right:14px;top:56px;max-width:74%;transition:opacity .16s;--tx:var(--in);--tx2:var(--in)}
+.tc-isl{display:flex;justify-content:flex-end;text-shadow:0 0 3px var(--no),0 0 3px var(--no),0 0 6px var(--no)}
+.tc-isy{font:750 14px/1.3 var(--uif)}
+.tc-fw{position:fixed;left:0;top:0;z-index:60;pointer-events:none;transform-origin:0 0;max-width:none;color:var(--tx);transition:color .1s}
+.tc-fw.ink{color:#fff}
+.tc-fw.ink.lt{color:#17181c}
+body.tcdraw.tcmin #timer{left:12px;right:auto;margin:0;top:11px !important;height:38px}
+body.tcgo .board > .tp-rim{height:100% !important}
+body.tcdraw.tcmin .vz-ct{top:62px}
+.tc-bn{flex:none;min-width:126px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .tc-bnn{font:800 22px/1.1 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums;transform-origin:100% 50%}
 .tc-bnd{font:650 12.5px var(--uif);color:var(--tx2)}
 .tc-bh{display:flex;align-items:center;gap:4px;height:22px}
@@ -5752,6 +5782,10 @@ body.tcdraw .tc-skb{order:4}
   body.tcdraw .dock > .dp-btn,body.tcdraw .dock > .icon-btn{width:40px;flex:none}
   .dock > .tc-hint{flex:1;min-width:0;padding:0 10px 0 6px;gap:7px}
 }
+/* celular estreito: a dica cabe inteira, sem encostar na lixeira */
+.tc-isl > .tc-fl{font-size:14px}
+@media (max-width:400px){.tc-bnx{display:none}.tc-bn{min-width:78px}}
+@media (max-width:345px){.dock > .tc-hint{gap:5px;padding:0 7px 0 4px}.tc-hint > .tc-hb{width:28px;height:28px}.tc-ht{font-size:12.5px}.tc-hs{font-size:10px;letter-spacing:-.01em}body.tcdraw .dock > .dp-btn,body.tcdraw .dock > .icon-btn{width:34px}}
 @media (max-height:720px){ .tc-cs.n4 ~ .tc-pt,.tc-pk > .tc-dz .tc-dzd{display:none} .tc-pk > .tc-dz{font-size:14px} .tc-gs{max-height:28%} }
 .tc-skb .tc-ski{flex:none;width:28px;height:28px;color:var(--acc-tx)}
 .tc-sls{flex:1}

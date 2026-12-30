@@ -203,6 +203,9 @@ Um desenha na própria lousa, a mesa vê cada traço na hora e corre para adivin
 - **Aberturas**: `tcOpen` (tinta na cor da pessoa e borracha) e `tcGo`. Na TV, `tcOpen` só segura a cena velha enquanto a tinta não cobre (`TCO.wait`); vindo do “Como joga”, a tinta nasce pronta por baixo da passagem, pela hora de `CJ.go`, nunca pela da rede.
 - **Registro dos palpites** (`TCL`, `.tc-log`): linhas só sobem; o “quase” marca a própria linha, sem criar outra. Os pontos do acerto aparecem na hora, com o teclado aberto.
 - **Lente** (`VZL`, escolha do dono): acompanha o dedo por fora dele, folga para o traço, 1,65×. Rejeitadas: lente pequena, com muito zoom, ou pousada na folha.
+- **Parte de cima recolhida** (`tcMin`, `S.ui.tcmin`, pedido do dono): a folha sobe por cima da faixa e a palavra voa para dentro dela (`#tcIhd`), sem segurar o traço que passa embaixo. A folha muda de forma no meio do desenho, então quem muda o tamanho dela passa por `tcRefit`: a origem fica no canto de cima e a mesa recebe a forma nova. A faixa nunca pode mudar de altura sozinha no meio do desenho.
+- **Palavra de quem desenha** (`tcDwHTML`): traço embaixo = a mesa vê o espaço; letra em peça na cor = a mesa já vê a letra; sem traço = nem o tamanho ela sabe (`cfg.sl = 'dica'`).
+- **Peça posicionada por `transform` nunca é animada com `scale` solto**: ele multiplica o `translate`, e o anel do ímã atravessava a tela. O tamanho vai dentro do mesmo `transform`. Teste das três: `node tests/riscao-folha.js`.
 - **Ajuda no traço** (`DTA`): liga pontas próximas e suaviza, com botão para desligar; ligada no jogo e desligada na lousa livre.
 - Classe `tc-` nunca vai em peça do app (`.mf`, `.mode`, `nbtn`): use `id` ou `data-tcm`. Na explicação o prefixo é `cj-rx` (`cj-t*` já é do app).
 - Testes: `node tests/traco.js`, `node tests/traco-regras.js`, `node tests/rede.js desenho`, `node tests/sorte.js traco`.
