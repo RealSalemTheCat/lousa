@@ -79,6 +79,8 @@ const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/6
     // Rabisco: saco preto, palavra da carta e palpite
     await ev(`startMode('rabisco')`); await ev(`(act({t:'cfg', k:'src', v:'bag'}), act({t:'start'}))`, 900); await campo('rs-saco', '#rsBagIn'); await zonas('rs-saco'); await fecha(); await inteira('rs-saco'); await ev('endMode()', 900);
     await ev(`startMode('rabisco')`); await ev(`(act({t:'cfg', k:'src', v:'cards'}), act({t:'start'}))`, 900); await campo('rs-palavra', '#rsDealIn'); await zonas('rs-palavra'); await fecha(); await ev('endMode()', 900);
+    // Riscão: o palpite
+    await ev(`(ssBank(), startMode('traco'))`, 900); await ev(`(S.g.dev = true, labRun('tcquase'), 1)`, 6500); await campo('traco-palpite', '#tcIn'); await zonas('traco-palpite'); await fecha(); await ev('endMode()', 900);
     // Super Senha: nomes, saco preto, encomenda e palavras banidas
     await ev(`startMode('senha')`, 1200); await ev(`(G.cfg.room = 'off', gPush())`); if (await H.$('#ssNmIn')){ await campo('ss-nome', '#ssNmIn'); await zonas('ss-nome'); await fecha();
       const v = await H.evaluate(() => ['.pd-b', '.cj-b'].filter(q => { const e = document.querySelector('.mode ' + q); return !e || e.offsetHeight < 40 || getComputedStyle(e).opacity < 1; })); if (v.length) F('VOLTA', 'ss-nome: não voltou ' + v); }

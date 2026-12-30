@@ -17,12 +17,12 @@ GRADE=1 run smoke-rs.js
 GRADE=1 run smoke-senha.js nt
 GRADE=1 run smoke-senha.js lr
 LIM=900 run classes.js
-for m in base stop fluxo con rabisco senha impostor cara; do LIM=900 run quadros.js $m; done
+for m in base stop fluxo con rabisco senha impostor cara traco; do LIM=900 run quadros.js $m; done
 run palavras-partidas.js
 LIM=1200 run apertado.js
 run ss-adversario.js
 run ss-sorte.js 60
-for m in stop con fluxo rabisco impostor cara; do LIM=600 run sorte.js $m 12; done
+for m in stop con fluxo rabisco impostor cara traco; do LIM=600 run sorte.js $m 12; done
 run ss-fim.js
 run ss-cartas.js
 run ss-tempo-fim.js
@@ -45,6 +45,8 @@ run impostor.js
 run impostor.js lugar
 SCH=light CELS=360x640,820x1180 MESAS=6,14 run impostor.js lugar
 run cara.js
+LIM=600 run traco.js
+run traco-regras.js
 LIM=400 run icone-escuro.js
 run stop-votos.js 5
 CEL=360x640 run stop-votos.js 11
@@ -78,7 +80,7 @@ CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
 run picker.js
 run vitrine.js
-for j in stop fluxo con rabisco senha impostor cara; do LIM=900 run lab.js $j; done
+for j in stop fluxo con rabisco senha impostor cara traco; do LIM=900 run lab.js $j; done
 run tv-vitrine.js
 N=16 CEL=360x640 run lab.js stop
 TELAO=1 N=16 CENA=adsame,adok,match run lab.js all
@@ -86,10 +88,12 @@ LIM=600 run final.js
 CEL=320x568 SCH=light NIVEL=0 run final.js
 N=16 CEL=360x640 TV=800x1280 LIM=600 run final.js final
 run como-joga.js normal,saco,cego,prenda
-for j in cara impostor senha fluxo; do JOGO=$j run como-joga.js sem; done
+for j in cara impostor senha fluxo traco; do JOGO=$j run como-joga.js sem; done
 JOGO=fluxo run como-joga.js normal,vira
 JOGO=fluxo CEL=320x568 SCH=light TV=800x1280 run como-joga.js cada,direto
 CEL=320x568 SCH=light TV=800x1280 run como-joga.js um,aponta,saco
+JOGO=traco run como-joga.js normal,um,segredo
+JOGO=traco CEL=320x568 SCH=light TV=800x1280 run como-joga.js roleta,surpresa
 JOGO=impostor run como-joga.js normal,nota,fixa,prenda,pego
 JOGO=impostor CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,escrita
 JOGO=senha run como-joga.js normal,tv,rajada
@@ -112,7 +116,7 @@ run nomes.js
 run tv-leve.js
 run tv-som.js
 run tv-som-so.js
-for j in stop fluxo con rabisco senha impostor cara; do LIM=1500 run tv-som-so.js $j; done
+for j in stop fluxo con rabisco senha impostor cara traco; do LIM=1500 run tv-som-so.js $j; done
 run tv-stop-hora.js
 LIM=600 run tv-impostor-som.js
 run tv-listas.js
@@ -120,7 +124,7 @@ W=1920 HT=1080 run tv-listas.js
 run tv-antigo.js
 run tv-previa.js
 CEL=320x568 SCH=light TV=800x1280 run tv-previa.js
-for j in stop fluxo con rabisco impostor cara; do LIM=900 run camadas.js $j; done
+for j in stop fluxo con rabisco impostor cara traco; do LIM=900 run camadas.js $j; done
 CEL=360x640 N=12 run camadas.js stop
 run anim-match.js enc 8 8
 run anim-match.js fan 8 8

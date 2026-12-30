@@ -18,6 +18,8 @@ const J = {
   senha: [`(ssBank().then(() => { Object.assign(G.cfg, {room:'on', mode:'nt', time:600, src:['app']}); act({t:'ssStart'}); }), 1)`, `G.phase === 'teams' || G.phase === 'prep'`,
     `(G.phase === 'teams' && (act({t:'ssDraw', mode:'all'}), act({t:'ssDrawSkip'}), act({t:'ssTeamsOk'})), act({t:'ssDev', id: gPlayers().find(p => p.id !== myId()).id}), 1)`],
   impostor: [`(act({t:'cfg', k:'vtime', v:0}), act({t:'start'}), 1)`, `G.phase === 'card'`, `1`],
+  // Riscão: um convidado desenha e o anfitrião já mandou um palpite
+  traco: [`(Object.assign(G.cfg, {ptime:90, time:240}), ssBank().then(() => act({t:'start'})), 1)`, `G.phase === 'pick'`, `1`],
   cara: [`(act({t:'cfg', k:'vtime', v:0}), act({t:'start'}), 1)`, `G.phase === 'vote'`, `(act({t:'vote', v: G.order.find(x => x !== myId()), d: G.spin, r: G.ri}), 1)`]
 };
 // a espera: um prazo do anfitrião vencido durante a ausência só pode rodar com a mesa ouvida

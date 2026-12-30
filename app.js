@@ -16207,8 +16207,8 @@ function gameClick(t){
    Traços: ficam fora de G, em TCM. Quem desenha manda só a diferença a cada 80 ms ({k:'tcd'}, tcDiff), numerada; quem percebe um
    número faltando pede tudo ({k:'tcq'}). Quem assiste desenha com TcView, que solta os pontos no ritmo em que chegam.
    ===================================================================== */
-/* ícone com classe própria: cada tela dá o tamanho do avatar e o desenho acompanha */
-const tcAv = id => avChip(id).replace('<svg ', '<svg data-tcs ').replace(/<svg data-tcs (class="([^"]*)" )?/, (m, a, c) => `<svg class="${c ? c + ' ' : ''}tc-av" `);
+/* o tamanho do desenho dentro do avatar sai de --mav-i, posta por cada tela */
+const tcAv = id => avChip(id);
 const TC_DEF = {endm:'rounds', rounds:2, goal:120, gfin:true, ptime:15, time:80, tw:'free', twx:3, twb:true, sl:'ini', hm:'prop', hq:3, hint:3, mix:1, mxp:'turn', mxw:'all', vir:true, near:true, full:5};
 const TC_SL = {ini:['Desde o início', 'Os espaços das letras aparecem junto com o desenho.'], dica:['Só com dica', 'A mesa começa sem saber o tamanho. A primeira dica de quem desenha mostra os espaços; as outras, uma letra.']};
 const TC_ST = {rounds:[1, 1, 6, ''], goal:[10, 20, 500, 'pts'], ptime:[5, 5, 90, 's'], time:[5, 30, 240, 's'], hint:[1, 1, 6, ''], hq:[1, 2, 6, 'letras'], mix:[1, 0, 9, ''], twx:[1, 1, 12, 'desenhos'], full:[1, 0, 20, 'pts']};
@@ -16227,7 +16227,7 @@ const TC_WV = '<path stroke-width="2.6" d="M4 19.6c2-2.7 3.9-2.7 5.3 0s3.3 2.7 5
 const TC_RL = {spin:3500, short:960, back:900, land:1750}, tcRlTf = t => TC_RL.spin + (TC_RL[t.df] || 0), tcRlEnd = t => tcRlTf(t) + TC_RL.land;
 const TC_SEG = {tw: TC_TW, sl: TC_SL, endm:{rounds:['Por rodadas', 'A partida acaba depois das rodadas escolhidas.'], goal:['Por pontos', 'Quando alguém chega à meta, a partida acaba. Vence quem tiver mais pontos.']},
   hm:{prop:['Pela palavra', 'Palavra maior aceita mais dicas. Cada letra custa a parte dela nos pontos: quanto maior a palavra, menos.'], fix:['Número fixo', 'O mesmo número em toda palavra, até metade das letras. Cada dica tira 2 pts.'], no:['Sem dicas', 'Quem desenha não pode ajudar a mesa.']},
-  mxp:{turn:['Por vez', ''], round:['Por rodada', ''], match:['Por partida', '']}, mxw:{all:['Todas', 'As cartas da vez voltam para o baralho e saem outras.'], hard:['Só as difíceis', 'As fáceis e as médias ficam; as outras são trocadas.']}};
+  mxp:{turn:['Por vez', 'As trocas voltam a cada vez de desenhar.'], round:['Por rodada', 'As trocas voltam a cada rodada.'], match:['Por partida', 'As trocas são para a partida inteira.']}, mxw:{all:['Todas', 'As cartas da vez voltam para o baralho e saem outras.'], hard:['Só as difíceis', 'As fáceis e as médias ficam; as outras são trocadas.']}};
 const TC_CATS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 23], TC_GP = [10, 8, 7, 6, 5, 4];   // pontos por ordem de acerto; do sétimo em diante, 3
 const TC_ME = {on:0};
 let TCD = {q:'', w:'', opts:[], used:[]}, TCW = null, TCM = {q:'', s:0, look:null, ref:null, L:[]}, TCS = {q:'', s:0, L:[]};
@@ -16265,8 +16265,10 @@ const tcTo = (id, m) => { if (id === myId()) tcMsg(m); else for (const pe of NET
 const tcOpts = d => { const o = tcWords(); return tcCanVir(d) ? o : o.filter(x => x.lv < 3); };
 /* roleta: uma vez em cada bloco de X desenhos, sorteada, sem repetir quem já teve enquanto outro não teve */
 function tcDue(d){
-  const X = G.cfg.twx, p = (G.step - 1) % X, n = G.dzn || (G.dzn = {}); if (!p) G.dzb = 0; if (G.dzb) return false;
-  const ok = p === X - 1 || Math.random() < 1 / (X - p) && (n[d] || 0) <= Math.min(...G.order.filter(gOnline).map(i => n[i] || 0)); if (ok){ G.dzb = 1; n[d] = (n[d] || 0) + 1; } return ok;
+  const X = G.cfg.twx, p = (G.step - 1) % X, n = G.dzn || (G.dzn = {}), v = i => n[i] || 0;
+  // começo do bloco: entre os próximos X da ordem, sai para um dos que menos giraram
+  if (!p || G.dzt == null || G.dzt >= G.step + X - p || G.dzb == null){ const O = G.order.filter(gOnline), i0 = Math.max(0, O.indexOf(d)), L = Array.from({length: X - p}, (_, k) => O[(i0 + k) % O.length]), m = Math.min(...L.map(v)); if (!p) G.dzb = 0; G.dzt = G.step + pick(L.map((_, k) => k).filter(k => v(L[k]) === m)); }
+  if (G.dzb || G.step < G.dzt) return false; G.dzb = 1; n[d] = v(d) + 1; return true;
 }
 /* a partida acaba nesta rodada? Na meta, só depois que alguém chegou lá */
 const tcLast = () => G.cfg.endm === 'goal' ? !!G.lst : G.round >= G.cfg.rounds, tcRd = () => G.cfg.endm === 'goal' ? (G.lst ? 'Última rodada' : `Rodada ${G.round}`) : `Rodada ${G.round} de ${G.cfg.rounds}`;
@@ -16347,7 +16349,7 @@ function tcAct(from, a, host){
   if (a.t === 'cfg' && host && G.phase === 'setup'){ const v = tcCfgOk(a.k, a.v); if (v === undefined) return; c[a.k] = v; }
   else if (a.t === 'start' && host && G.phase === 'setup'){
     if (gPlayers().length < 2){ toast('Chame mais alguém: precisa de pelo menos 2 jogadores'); return; }
-    saveModeRules(); G.round = 0; G.step = 0; G.ti = 0; Object.assign(G, {totals:{}, stats:{}, fst:null, plog:[], lst:0, dzn:{}, dzb:0, dzl:'', mxu:{}}); G.order = rsShuf(gPlayers().map(r => r.id));
+    saveModeRules(); G.round = 0; G.step = 0; G.ti = 0; Object.assign(G, {totals:{}, stats:{}, fst:null, plog:[], lst:0, dzn:{}, dzb:0, dzt:null, dzl:'', mxu:{}}); G.order = rsShuf(gPlayers().map(r => r.id));
     if (!SSB){ const g = G.gid; ssBank().then(() => { if (tcOn() && G.gid === g && G.phase === 'setup'){ tcTurn(); gPush(); } }); return; } tcTurn();
   }
   else if (a.t === 'tcAsk' && t && from === t.d){ tcTell(); return; }
@@ -16404,6 +16406,8 @@ function tcSend(full){
 }
 setInterval(() => { if (tcDrawing()) tcSend(); }, 80);
 const tcClean = st => !!st && typeof st.t === 'string' && Array.isArray(st.p) && st.p.length > 0 && st.p.length < 9000 && (st.t !== 'fill' || Array.isArray(st.r));
+/* cópia do traço: o pacote pode esperar na fila da ponte e, com o traço de verdade dentro, levaria pontos que o pacote seguinte repete */
+const tcCp = st => Object.assign({}, st, {p: st.p.slice()});
 /* chegou um pedaço do desenho: entra no modelo e, no anfitrião, segue para todos. Devolve falso se falta um pedaço antes dele */
 function tcIn(m){
   if (!tcTn() || m.q !== G.tn.q || !Array.isArray(m.o)) return true;
@@ -16414,16 +16418,16 @@ function tcIn(m){
   let cut = m.f ? 0 : Infinity, mv = null, re = false;
   for (const [k, a, b] of m.o){
     if (k === 'c'){ TCM.L.length = Math.min(TCM.L.length, a); cut = Math.min(cut, a); }
-    else if (k === 'n'){ if (tcClean(a) && TCM.L.length < RS_MAXS) TCM.L.push(a); }
+    else if (k === 'n'){ if (tcClean(a) && TCM.L.length < RS_MAXS) TCM.L.push(tcCp(a)); }
     else if (k === 'a'){ const st = TCM.L[a]; if (st && Array.isArray(b)) for (const q of b) st.p.push(q); }
-    else if (k === 'r'){ if (TCM.L[a] && tcClean(b)) TCM.L[a].p = b.p; }
-    else if (k === 'u'){ if (TCM.L[a] && tcClean(b)){ TCM.L[a] = b; re = true; } }
+    else if (k === 'r'){ if (TCM.L[a] && tcClean(b)) TCM.L[a].p = b.p.slice(); }
+    else if (k === 'u'){ if (TCM.L[a] && tcClean(b)){ TCM.L[a] = tcCp(b); re = true; } }
     else if (k === 't'){ if (Array.isArray(a) && Array.isArray(b) && b.length === 4 && b.every(isFinite) && b[0] && b[1]){ const L = a.map(i => TCM.L[i]).filter(Boolean); L.forEach(st => stXf(st, b)); mv = {S: new Set(L), A: b}; re = true; } } }
   if (NET.role === 'host') netBroadcast(m);
   TcView.all.forEach(v => { v.dirty(cut); if (re) v.redo(mv); }); if (!TcView.all.size && TV.on) tvSoon();
   return true;
 }
-const tcFull = () => ({k:'tcd', q: TCM.q, s: TCM.s, f:1, look: TCM.look, ref: TCM.ref, o: TCM.L.map(st => ['n', st])});
+const tcFull = () => ({k:'tcd', q: TCM.q, s: TCM.s, f:1, look: TCM.look, ref: TCM.ref, o: TCM.L.map(st => ['n', tcCp(st)])});
 function tcAskAll(){ const t = Date.now(); if (t - (TC_ME.ask || 0) < 900) return; TC_ME.ask = t; hostSend({k:'tcq'}); }
 /* mensagens do modo; pe = de quem veio (só no anfitrião) */
 function tcMsg(m, pe){
@@ -16512,7 +16516,7 @@ function tcBoardSync(){
     if (TCB.stash && (!tcOn() || G.phase !== 'draw')){ const p = P(), st = TCB.stash; TCB.stash = null; TCB.bk = ''; try{ localStorage.removeItem('lousa.tcbk'); }catch(_){} vzOff(1); p.text = st.text; p.strokes = st.strokes; p.ref = st.ref; hist[p.id] = {u:[], r:[]}; txt.textContent = p.text || ''; render(); updateTools(); save(); }
   }
 }
-const tcMaskHTML = (t, w) => { const src = w || t.mk, pp = !w && t.feed.some(f => f.c); let i = 0; if (!src) return '<div class="tc-mk tc-mq" data-k="mq"><span class="tc-mqt">O tamanho da palavra é segredo</span></div>'; return `<div class="tc-mk ${w ? 'full' : ''}" data-k="mk" style="--n:${Math.max(...src.split(' ').map(x => [...x].length))};--t:${[...src].length}">${src.split(' ').map(p => `<span class="tc-mw">${[...p].map(c => { const k = i++, up = c !== '_'; return c === '-' ? '<i class="tc-mh">-</i>' : `<i class="tc-ml ${up ? 'up' : ''} ${w && (t.mk[k] || '_') === '_' ? 'nw' : ''} ${pp ? 'pp' : ''}" style="--i:${k}">${up ? `<b class="tc-lt">${esc(c)}</b>` : ''}</i>`; }).join('')}${i++, ''}</span>`).join('')}</div>`; };
+const tcMaskHTML = (t, w) => { const src = w || t.mk, pp = !w && t.feed.some(f => f.c); let i = 0; if (!src) return '<div class="tc-mk tc-mq" data-k="mq"><span class="tc-mqt">O tamanho da palavra é segredo</span></div>'; return `<div class="tc-mk ${w ? 'full' : ''}" data-k="mk" style="--n:${Math.max(...src.split(' ').map(x => [...x].length))};--t:${[...src].length}">${src.split(' ').map(p => `<span class="tc-mw">${[...p].map(c => { const k = i++, up = c !== '_'; return c === '-' ? '<i class="tc-mh">-</i>' : `<i class="tc-ml ${up ? 'up' : ''} ${w && (t.mk[k] || '_') === '_' ? 'nw' : ''} ${pp ? 'pp' : ''}" style="--i:${k}">${up ? `<strong class="tc-lt">${esc(c)}</strong>` : ''}</i>`; }).join('')}${i++, ''}</span>`).join('')}</div>`; };
 const tcLvTag = t => `<span class="tc-lv" style="--lc:${tcLv(t)[2]}">${tcLv(t)[0]}</span>`;
 /* ---------- palpites: um registro que só cresce ----------
    G.tn.feed leva os últimos 40; cada aparelho junta tudo da vez em TCL. A lista (.tc-log) nunca é refeita: linha nova entra embaixo e
@@ -16523,8 +16527,8 @@ const TCL = {q:'', L:[], n:0, nr: new Set()};
 function tcLogIn(){ const t = tcTn(); if (!t) return TCL; if (TCL.q !== t.q){ TCL.q = t.q; TCL.L = []; TCL.n = 0; TCL.nr = new Set(); } t.feed.forEach(f => { if (f.n > TCL.n){ TCL.L.push(f); TCL.n = f.n; } }); return TCL; }
 const tcIsNr = f => { if (!f.x || TV.on) return false; const w = tcMyW(); return w && w.w ? !!G.cfg.near && tcNear(f.x, w.w) : f.id === myId() && TCL.nr.has(f.x); };
 function tcLine(f){
-  const e = document.createElement('p'), tv = TV.on; e.className = 'tc-fl' + (f.ok ? ' ok' : f.h || f.c ? ' ht' : f.x.length > 13 && / /.test(f.x) ? ' lg' : ''); if (f.x) e.style.setProperty('--wl', Math.max(5, ...f.x.split(' ').length > 1 && f.x.length > 13 ? f.x.split(' ').map(x => x.length) : [f.x.length])); if (f.id) e.style.setProperty('--c', tvAcc(f.id));
-  e.innerHTML = f.c || f.h ? svg(TC_BULB, 2, 'tc-fb') + (f.c ? `<span class="tc-fx">Dica: <b class="tc-fhl">${f.c} letras</b></span>` : `<span class="tc-fx">Letra dada: <b class="tc-fhl">${esc(f.h.toUpperCase())}</b></span>`) : `${tv ? tvAv(f.id) : tcAv(f.id)}<b class="tc-fn">${esc(gName(f.id))}</b><span class="tc-fx">${f.ok ? 'acertou!' : esc(f.x)}</span>${f.ok ? `<b class="tc-fp">+${TC_GP[f.ok - 1] || 3}</b>` : ''}`; return e;
+  const e = document.createElement('p'), tv = TV.on; e.className = 'tc-fl' + (f.ok ? ' ok' : f.h || f.c ? ' ht' : f.x.length > 13 && / /.test(f.x) ? ' tc-lg' : ''); if (f.x) e.style.setProperty('--wl', Math.max(5, ...f.x.split(' ').length > 1 && f.x.length > 13 ? f.x.split(' ').map(x => x.length) : [f.x.length])); if (f.id) e.style.setProperty('--c', tvAcc(f.id));
+  e.innerHTML = f.c || f.h ? svg(TC_BULB, 2, 'tc-fb') + (f.c ? `<span class="tc-fx">Dica: <b class="tc-fhl">${f.c} letras</b></span>` : `<span class="tc-fx">Letra dada: <b class="tc-fhl">${esc(f.h.toUpperCase())}</b></span>`) : `${tv ? tvAv(f.id) : tcAv(f.id)}<strong class="tc-fn">${esc(gName(f.id))}</strong><span class="tc-fx">${f.ok ? 'acertou!' : esc(f.x)}</span>${f.ok ? `<strong class="tc-fp">+${TC_GP[f.ok - 1] || 3}</strong>` : ''}`; return e;
 }
 const tcLogHTML = (id, cls) => `<div class="tc-lw ${cls || ''}" data-k="lw" data-keep><div class="tc-log" ${id ? `id="${id}"` : ''}></div></div>`;
 function tcLogSync(el, vazio){
@@ -16593,7 +16597,7 @@ function tcPaint(c, W, H, n, col, T1, D, off, wd = 1.42){   // T1 = começo, D =
 }
 const tcCol = id => tvAcc(id);
 /* a partida veio da passagem do “Como joga” (tcCjOut): a tinta já nasce inteira por baixo dela, e a pessoa só aparece quando a borracha abre */
-const tcCjB = () => { const o = cjOut() || (CJ.go && G.cjo); return o ? Math.max(0, Math.min(CJ_O + 60, CJ_O + 60 - (hostNow() - o.at))) : 0; };
+const tcCjB = () => { if (CJ.go) return Math.max(1, CJ_O + 60 - (performance.now() - CJ.go.t0)); const o = cjOut(); return o ? Math.max(0, Math.min(CJ_O + 60, CJ_O + 60 - (hostNow() - o.at))) : 0; };
 /* chamada antes de redesenhar. Na TV devolve verdadeiro enquanto a tinta não cobriu: a cena velha fica até lá */
 function tcOpen(){
   const t = tcTn(); if (!t || G.phase !== 'pick'){ if (TCO.el && (!tcOn() || G.phase !== 'pick')) tcOpenOff(); return false; } if (TCO.q === t.q) return !!TCO.wait; const first = !TCO.q; TCO.q = t.q; tcOpenOff(); TCO.q = t.q;
@@ -16614,7 +16618,7 @@ function tcOpen(){
       if (q && q.width){ ea.animate([{transform:'none'}, {transform:`translate(${q.left + q.width/2 - r.left - r.width/2}px,${q.top + q.height/2 - r.top - r.height/2}px) scale(${q.width / r.width})`}], {duration:D, easing:'cubic-bezier(.45,0,.2,1)', fill:'forwards'}); to.animate([{opacity:0}, {opacity:0}], {duration:D}); } else ea.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(-1.4em) scale(.5)'}], {duration:300, easing:'ease-in', fill:'forwards'});
       [ek, en, es].forEach(e => e.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(-.5em)'}], {duration:130, easing:'ease-in', fill:'forwards'})); }
     if (st === 2 && off(now) && now >= T0 + TCO_T.end){ tcOpenOff(); return; } requestAnimationFrame(go); };
-  requestAnimationFrame(go); return tv;
+  requestAnimationFrame(go); return !!TCO.wait;
 }
 function tcOpenOff(){ if (TCO.gh) TCO.gh.remove(); if (TCO.el) TCO.el.remove(); TCO.el = TCO.gh = null; TCO.wait = 0; }
 /* começou: a pincelada na cor da dificuldade atravessa a folha. Não segura toque, e quem desenha a apaga ao encostar o dedo */
@@ -16671,7 +16675,7 @@ function tcSetupHTML(){
   return `${mHead('Riscão', 'preparação')}${pdBar()}<div class="mb">
     <div class="mrules"><p>Um por vez <b>desenha na lousa</b> e a mesa vê <b>cada traço na hora</b>. Quem adivinha antes ganha mais. Quem desenha pontua quando a mesa acerta, e <b>palavra difícil vale mais</b>.</p></div>${optB()}
     <div class="mgt">Fim da partida</div><div class="mgroup">${tcSeg('endm')}${optD(TC_SEG.endm[c.endm][1])}
-    ${gl ? st('goal', 'Meta', ptTx(c.goal)) + tgl('gfin', 'Fechar a rodada') + optD(c.gfin ? 'Alguém chegou à meta: a rodada vai até o fim, para todos desenharem o mesmo número de vezes.' : 'A partida acaba assim que alguém chega à meta.') : st('rounds', 'Rodadas', c.rounds) + optN(`Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${n * c.rounds}</b> desenhos, uns ${dur} min.`) + optD('Em cada rodada, todos desenham uma vez.')}</div>
+    ${gl ? st('goal', 'Meta', ptTx(c.goal)) + optD('Quem chegar primeiro a esse total leva a partida para o fim.') + tgl('gfin', 'Fechar a rodada') + optD(c.gfin ? 'Alguém chegou à meta: a rodada vai até o fim, para todos desenharem o mesmo número de vezes.' : 'A partida acaba assim que alguém chega à meta.') : st('rounds', 'Rodadas', c.rounds) + optN(`Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${n * c.rounds}</b> desenhos, uns ${dur} min.`) + optD('Em cada rodada, todos desenham uma vez.')}</div>
     <div class="mgt">Tempo</div><div class="mgroup">
     ${st('ptime', 'Para escolher a palavra', tmTx(c.ptime))}${optD('Quem não escolhe a tempo perde a vez.')}
     ${st('time', 'Para desenhar', tmTx(c.time))}${optD('A vez acaba antes se todos acertarem.')}</div>
@@ -16679,9 +16683,9 @@ function tcSetupHTML(){
     ${c.tw === 'draw' ? st('twx', 'Roleta a cada', c.twx === 1 ? 'desenho' : `${c.twx} desenhos`) + optD('Quem gira é sorteado em cada grupo de desenhos, e pode recusar o desafio.') : ''}${c.tw === 'draw' || c.tw === 'mix' ? tgl('twb', 'Desafio vale mais') + optD('Se a mesa inteira acertar, quem desenhou leva 5 ou 10 pts a mais, conforme o desafio.') : ''}</div>
     <div class="mgt">Tamanho da palavra</div><div class="mgroup">${tcSeg('sl')}${optD(TC_SL[c.sl][1])}</div>
     <div class="mgt">Dicas de quem desenha</div><div class="mgroup">${tcSeg('hm')}${optD(TC_SEG.hm[c.hm][1])}
-    ${c.hm === 'prop' ? st('hq', 'Uma dica a cada', `${c.hq} letras`) + optN(`Em 5 letras: <b>${tcHq(5)}</b>. Em 12 letras: <b>${tcHq(12)}</b>.`) : c.hm === 'fix' ? st('hint', 'Dicas por desenho', c.hint) : c.sl === 'dica' ? optN('Sem dicas, o tamanho da palavra não aparece.') : ''}</div>
+    ${c.hm === 'prop' ? st('hq', 'Uma dica a cada', `${c.hq} letras`) + optD('Quantas letras a palavra precisa ter para cada dica.') + optN(`Em 5 letras: <b>${tcHq(5)}</b>. Em 12 letras: <b>${tcHq(12)}</b>.`) : c.hm === 'fix' ? st('hint', 'Dicas por desenho', c.hint) + optD('O máximo de letras que quem desenha pode entregar.') : c.sl === 'dica' ? optN('Sem dicas, o tamanho da palavra não aparece.') : ''}</div>
     <div class="mgt">Troca de palavras</div><div class="mgroup">${st('mix', 'Trocas por pessoa', c.mix || 'nenhuma')}${optD('Quem não gosta das palavras pode pedir outras.')}
-    ${c.mix ? tcSeg('mxp') + tcSeg('mxw') + optD(TC_SEG.mxw[c.mxw][1]) : ''}</div>
+    ${c.mix ? tcSeg('mxp') + optD(TC_SEG.mxp[c.mxp][1]) + tcSeg('mxw') + optD(TC_SEG.mxw[c.mxw][1]) : ''}</div>
     <div class="mgt">Pontos e ajudas</div><div class="mgroup">
     ${st('full', 'Bônus se todos acertarem', c.full ? '+' + ptTx(c.full) : 'nenhum')}${optD('Vai para quem desenhou, quando a mesa inteira acerta.')}
     ${tgl('vir', 'Carta Virada')}${optD('Quem está atrás no placar pode arriscar uma expressão, que vale o triplo.')}
@@ -16736,7 +16740,7 @@ function tcPickHTML(){
   const t = G.tn, w = tcMyW(), sub = `desenho ${G.ti + 1} de ${G.order.length}`, sp = tcSpin(t);
   if (!tcMine()) return `${mHead(tcRd(), sub + tpBar, tpNum)}<div class="mb mcenter tc-wt">${sp ? tcWheelHTML(t) : `<span class="tc-who">${tcAv(t.d)}</span><b class="tc-wn">${esc(gName(t.d))} vai desenhar</b><span class="tc-ws">Escolhendo a palavra</span>${tcDzHTML(t) || `<div class="tc-bks">${Array.from({length: t.n}, (_, i) => `<i class="tc-bkc" style="--i:${i};--lc:${TC_LV[i][2]}"></i>`).join('')}</div>`}`}</div>${NET.role === 'host' ? '<div class="mf"><button class="nbtn press" data-tc="skip">Pular a vez</button></div>' : ''}`;
   if (!w || !w.o){ if (NET.role === 'guest') act({t:'tcAsk'}); }
-  if (sp) return `${mHead('Sua vez!', sub + tpBar, tpNum)}<div class="mb mcenter tc-wt">${tcWheelHTML(t)}</div><div class="mf tc-wf">${t.dz === 1 ? '<button class="nbtn press" data-tc="dz0">Sem desafio</button><button class="nbtn pri press" data-tc="dz1">Girar</button>' : '<span class="mwait">Rodando…</span>'}</div>`;
+  if (sp) return `${mHead('Sua vez!', sub + tpBar, tpNum)}<div class="mb mcenter tc-wt">${tcWheelHTML(t)}</div><div class="mf">${t.dz === 1 ? '<button class="nbtn press" data-tc="dz0">Sem desafio</button><button class="nbtn pri press" data-tc="dz1">Girar</button>' : '<span class="mwait">Rodando…</span>'}</div>`;
   const mx = tcMxLeft(), hd = G.cfg.mxw === 'hard';
   return `${mHead('Sua vez!', sub + tpBar, tpNum)}<div class="mb tc-pk">${tcDzHTML(t) || '<p class="tc-pt">Escolha a palavra. Quanto mais difícil, mais você ganha quando a mesa acerta.</p>'}<div class="tc-cs n${w && w.o ? w.o.length : 3}" data-k="cs${t.q}">${(w && w.o || []).map((o, i) => { const l = TC_LV[o.lv];
     return `<button class="tc-c press ${o.lv === 3 ? 'vir' : ''}" data-k="c${o.lv}${esc(o.w)}" data-tc="pick" data-i="${i}" style="--i:${i};--lc:${l[2]}"><span class="tc-cl">${l[0]}</span><b class="tc-cw" style="--wd:${Math.max(6, ...o.w.split(' ').map(x => [...x].length * .62)).toFixed(1)}">${esc(o.w)}</b><span class="tc-cc">${esc(o.c)}</span><span class="tc-cx">${tcX(l[1])}</span></button>`; }).join('')}</div>${w && w.o && w.o.some(o => o.lv === 3) ? '<p class="tc-pt">Você está atrás no placar: a <b class="tc-vt">Virada</b> vale o triplo.</p>' : ''}</div><div class="mf"><button class="nbtn press" data-tc="skip">Pular a vez</button>${G.cfg.mix ? `<button class="nbtn press tc-mxb" data-tc="mix" ${mx ? '' : 'disabled'}>${hd ? 'Trocar as difíceis' : 'Outras palavras'}${G.cfg.mix > 1 || G.cfg.mxp !== 'turn' ? `<small class="tc-mxn">${mx ? (mx === 1 ? 'resta 1' : 'restam ' + mx) : 'acabaram'}</small>` : ''}</button>` : ''}</div>`;
@@ -16747,11 +16751,11 @@ function tcSkip(){
 }
 function tcFootHTML(){
   const t = G.tn, i = t.hits.findIndex(h => h.id === myId());
-  return i >= 0 ? `<div class="tc-got" data-k="got"><b class="tc-gotn">${i ? `${i + 1}º a acertar` : 'Primeiro a acertar'}</b><span class="tc-gotp">+${ptTx(TC_GP[i] || 3)}</span></div>` : `<form class="tc-form" id="tcForm" autocomplete="off" data-k="form"><input class="rsfield tc-in" id="tcIn" maxlength="40" placeholder="Seu palpite" enterkeyhint="send" autocapitalize="none"><button type="submit" class="nbtn pri press tc-sd" aria-label="Enviar">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.4, 'tc-sdi')}</button></form>`;
+  return i >= 0 ? `<div class="tc-got" data-k="got"><b class="tc-gotn">${i ? `${i + 1}º a acertar` : 'Primeiro a acertar'}</b><span class="tc-gotp">+${ptTx(TC_GP[i] || 3)}</span></div>` : `<form class="tc-form" id="tcForm" autocomplete="off" data-k="form"><input class="tc-in" id="tcIn" maxlength="40" placeholder="Seu palpite" enterkeyhint="send" autocapitalize="none"><button type="submit" class="nbtn pri press" id="tcSd" aria-label="Enviar"><span class="tc-sdi">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.2)}</span></button></form>`;
 }
 function tcDrawHTML(){
   const t = G.tn, w = tcMyW();
-  return `${mHead(`${esc(gName(t.d))} desenha`, `rodada ${G.round} · ${tcLv(t)[0].toLowerCase()}` + tpBar, tpNum)}<div class="mb tc-dr"><div id="tcMk">${tcMaskHTML(t, w && w.w)}</div><div class="tc-mid"><div class="tc-v" data-keep><div class="tc-vi" data-tcv="live"></div></div>${tcLogHTML('tcLog')}</div></div><div class="mf tc-mf" id="tcFt">${tcFootHTML()}</div>`;
+  return `${mHead(`${esc(gName(t.d))} desenha`, `rodada ${G.round} · ${tcLv(t)[0].toLowerCase()}` + tpBar, tpNum)}<div class="mb tc-dr"><div id="tcMk">${tcMaskHTML(t, w && w.w)}</div><div class="tc-mid"><div class="tc-v" data-keep><div class="tc-vi" data-tcv="live"></div></div>${tcLogHTML('tcLog')}</div></div><div class="mf" id="tcFt">${tcFootHTML()}</div>`;
 }
 function tcShowHTML(){
   const t = G.tn, ids = tcRows().map(x => x.id).filter(id => gOnline(id) || t.g[id]), seal = gSealed(), end = tcFim(), ctl = NET.role === 'host' || tcMine();
@@ -16819,14 +16823,14 @@ function tcKbMove(fit){
     e._kb = e.animate([{transformOrigin:'0 0', transform:`translate(${dx}px,${dy}px) scale(${s1})`}, {transformOrigin:'0 0', transform:'none'}], {duration:320, easing:'cubic-bezier(.3,.9,.3,1)'}); });
 }
 function tcAfter(){
-  modeEl.classList.toggle('tc-m', tcLive()); if (G.phase === 'pick'){ tcWheelRun(modeEl); tcDzFly(modeEl); } tcHydrate(modeEl); if (tcLive()) tcUpd(); else if (G.phase === 'show') tcLogSync(document.getElementById('tcLog')); tcHear();
+  modeEl.toggleAttribute('data-tcm', tcLive()); if (G.phase === 'pick'){ tcWheelRun(modeEl); tcDzFly(modeEl); } tcHydrate(modeEl); if (tcLive()) tcUpd(); else if (G.phase === 'show') tcLogSync(document.getElementById('tcLog')); tcHear();
   // a folha da vez cresce de onde estava: da lousa de quem desenhou ou do quadro de quem adivinhava
   const v = modeEl.querySelector('.tc-v'), k = G.phase + (G.tn ? G.tn.q : ''); if (v && G.phase === 'show' && TC_ME.vk !== k && TC_ME.r && !calm()){ const r = v.getBoundingClientRect(), o = TC_ME.r; if (r.width) v.animate([{transformOrigin:'0 0', transform:`translate(${o.left - r.left}px,${o.top - r.top}px) scale(${o.width / r.width},${o.height / r.height})`}, {transformOrigin:'0 0', transform:'none'}], {duration:480, easing:'cubic-bezier(.3,1.1,.4,1)'}); }
   TC_ME.vk = k; if (v && v.offsetWidth && G.phase === 'draw') TC_ME.r = v.getBoundingClientRect(); else if (tcDrawing()) TC_ME.r = null;
 }
 modeEl.addEventListener('submit', e => { if (!tcOn() || e.target.id !== 'tcForm') return; e.preventDefault(); const i = document.getElementById('tcIn'), x = i.value.trim(); if (!x || !tcTn() || TC_ME.got === G.tn.q) return; i.value = ''; i.placeholder = 'Seu palpite'; e.target.classList.remove('nr'); i.focus({preventScroll:true}); act({t:'tcG', x, at: Math.round(hostNow())}); });
 // tocar em Enviar não tira o cursor do campo, senão o teclado fecharia e abriria de novo
-modeEl.addEventListener('mousedown', e => { if (e.target.closest('.tc-sd')) e.preventDefault(); });
+modeEl.addEventListener('mousedown', e => { if (e.target.closest('#tcSd')) e.preventDefault(); });
 function tcClick(e){
   const b = e.target.closest('[data-tc]'); if (!b || b.disabled) return false; const d = b.dataset, k = d.k, r = TC_ST[k];
   if (d.tc === 'cfg') act({t:'cfg', k, v: G.cfg[k] + r[0] * +d.d}); else if (d.tc === 'num') numBox({title: b.closest('.mrow').firstElementChild.textContent, v: G.cfg[k], min: r[1], max: r[2], unit: r[3], onOk: v => act({t:'cfg', k, v})});
@@ -16841,7 +16845,7 @@ function tvTracoScene(){
   if (ph === 'setup') return tvLounge('traco');
   if (ph === 'end') return tvPodium(tcRows().map(x => ({id: x.id, s: x.s, v: ptTx(x.s)})), `Riscão · ${P2T(G.round, 'rodada', 'rodadas')}`, tcAwards());
   if (ph === 'pick' && tcSpin(t)) return {k:'tcwl' + t.q, t: tcRd(), s:`desenho ${G.ti + 1} de ${G.order.length}`, strip:true, cls:'tc-tvc', post: root => { tcHear(); tcWheelRun(root); }, h:`<div class="tc-tvi tc-tvw" data-k="i" data-box style="--wh:${Math.min(tvStage(true).h * (tvPort() ? .5 : .62), tvStage(true).w * .6).toFixed(0)}px">${tcWheelHTML(t)}</div>`};
-  if (ph === 'pick') return {k:'tcpk' + t.q, t: tcRd(), s:`desenho ${G.ti + 1} de ${G.order.length}`, strip:true, cls:'tc-tvc', post: root => { tcHear(); tcDzFly(root); }, h:`<div class="tc-tvi" data-k="i" data-box>${tvClockHTML()}${tvAv(t.d, 'tc-tva')}<b class="tc-tvh">${tvNm(t.d)} vai desenhar</b><span class="tc-tvs">escolhendo a palavra</span>${tcDzHTML(t) || `<div class="tc-bks">${Array.from({length: t.n}, (_, i) => `<i class="tc-bkc" style="--i:${i};--lc:${TC_LV[i][2]}"></i>`).join('')}</div>`}</div>`};
+  if (ph === 'pick') return {k:'tcpk' + t.q, t: tcRd(), s:`desenho ${G.ti + 1} de ${G.order.length}`, strip:true, cls:'tc-tvc', post: root => { tcHear(); tcDzFly(root); }, h:`<div class="tc-tvi" data-k="i" data-box>${tvClockHTML()}${tvAv(t.d, 'tc-tva')}<strong class="tc-tvh">${tvNm(t.d)} vai desenhar</strong><span class="tc-tvs">escolhendo a palavra</span>${tcDzHTML(t) || `<div class="tc-bks">${Array.from({length: t.n}, (_, i) => `<i class="tc-bkc" style="--i:${i};--lc:${TC_LV[i][2]}"></i>`).join('')}</div>`}</div>`};
   const sh = ph === 'show', S1 = tvStage(false), r = TCM.ref || {w:3, h:4}, ar = r.w / r.h, port = tvPort(), ids = gPlayers().map(x => x.id).filter(id => id !== t.d), ord = id => t.hits.findIndex(h => h.id === id);
   // a folha manda na cena: em pé fica no meio, com a palavra de um lado e a mesa do outro; deitada ganha a largura
   // em pé: relógio e palavra lado a lado no alto, a folha com o que sobra, a mesa em colunas e o registro embaixo
@@ -16850,7 +16854,7 @@ function tvTracoScene(){
   return {k:'tc' + t.q, t: sh ? (t.hits.length ? (t.hits.length >= ids.length ? 'Todos acertaram!' : `${t.hits.length} de ${ids.length} acertaram`) : t.sk ? 'Vez encerrada' : 'Ninguém acertou') : `${tvNm(t.d)} desenha`, s:`${tcRd().toLowerCase()} · desenho ${G.ti + 1} de ${G.order.length}`, strip:false, cls:'tc-tvd', h:`<div class="tc-tv ${port ? 'port' : ''} ${sh ? 'sh' : ''}" data-k="tv" data-box data-list style="--e:${em.toFixed(1)}px;--w:${w.toFixed(0)}px;--h:${(w / ar).toFixed(0)}px;--pc:${pc};--sh:${S1.h.toFixed(0)}px;--rh:${rh.toFixed(2)}em;height:${S1.h.toFixed(0)}px">
     <div class="tc-tl" data-k="l" data-list>${sh ? '' : tvClockHTML()}<div class="tc-tw ${/ /.test(sh ? t.w : t.mk) ? 'tc-w2' : ''}" data-k="w">${tcMaskHTML(t, sh ? t.w : '')}</div><div class="tc-tm" data-k="m">${tcLvTag(t)}<span class="tc-tx">${sh ? (t.go ? `${tvNm(t.go)} chegou a ${ptTx(G.cfg.goal)}: última rodada` : t.g[t.d] ? `${tvNm(t.d)} ganhou ${ptTx(t.g[t.d])}` : 'sem pontos') : [t.lv ? `vale ${tcX(tcLv(t)[1])} para ${tvNm(t.d)}` : '', t.tw !== 'free' ? TC_TW[t.tw][0].toLowerCase() + (t.bp ? ` (+${t.bp})` : '') : ''].filter(Boolean).join(' · ')}</span></div></div>
     <div class="tc-ts" data-k="s"><div class="tc-v tc-tvv" data-k="v" data-keep><div class="tc-vi" data-tcv="live"></div></div></div>
-    <div class="tc-tr" data-k="r" data-list><div class="tc-tg" data-k="g" data-list>${ids.map(id => { const i = ord(id); return `<div class="tc-tp ${i >= 0 ? 'ok' : ''}" data-k="p${esc(id)}" style="--c:${tvAcc(id)}">${tvAv(id)}<span class="tc-tpn">${tvNm(id)}</span><b class="tc-tpp">${i >= 0 ? '+' + (TC_GP[i] || 3) : ''}</b></div>`; }).join('')}</div>${tvPriv() ? '' : tcLogHTML('', 'tc-tf')}</div></div>`,
+    <div class="tc-tr" data-k="r" data-list><div class="tc-tg" data-k="g" data-list>${ids.map(id => { const i = ord(id); return `<div class="tc-tp ${i >= 0 ? 'ok' : ''}" data-k="p${esc(id)}" style="--c:${tvAcc(id)}">${tvAv(id)}<span class="tc-tpn">${tvNm(id)}</span><strong class="tc-tpp">${i >= 0 ? '+' + (TC_GP[i] || 3) : ''}</strong></div>`; }).join('')}</div>${tvPriv() ? '' : tcLogHTML('', 'tc-tf')}</div></div>`,
     post: root => { tcHydrate(root); tcLogSync(root.querySelector('.tc-log')); tcHear(); if (sh && TC_ME.tvq !== t.q){ TC_ME.tvq = t.q; const v = root.querySelector('.tc-vi'); if (v && v._v){ if (t.hits.length && !TV.leve) tcConf(v.parentNode); if (!calm()) setTimeout(() => { if (v._v && v._v.on) v._v.replay(2600); }, 1100); } } }};
 }
 /* ---------- jogadores de mentira: desenhos guardados, soltos como se fossem feitos com o dedo ---------- */
@@ -18921,7 +18925,7 @@ function cjGo(o, tv){
   const swap = () => { if (shut) return; shut = true; if (gh) gh.remove(); if (CJ.el === el && el){ CJ.st.off(); el.remove(); Object.assign(CJ, {k:'', el:null, st:null, ro:null}); } document.body.classList.remove('cjon'); if (tv && CJ.go){ CJ.go.tv = false; tvRender(); im$$('#tvMain > .tv-scw.out', TV.el).forEach(e => e.remove()); } out.shut(); };
   const stop = () => { if (dead) return; dead = true; cancelAnimationFrame(raf); clearTimeout(tm); swap(); c.remove(); CJ.go = null; }, tm = setTimeout(stop, CJ_E + 500);
   const step = () => { if (dead) return; const t = performance.now() - t0; if (t >= CJ_E){ stop(); return; } x.clearRect(0, 0, W, H); out.draw(x, W, H, t); if (t >= CJ_C + 30) swap(); if (t > CJ_O && CJ.go) CJ.go.w = 1; if (t > CJ_O + 260) c.style.pointerEvents = 'none'; raf = requestAnimationFrame(step); };
-  CJ.go = {stop, w:0, tv: !!tv}; out.start(); step();
+  CJ.go = {stop, w:0, t0, tv: !!tv}; out.start(); step();
 }
 const cjMix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
 /* o diafragma de uma câmera: oito lâminas que fecham girando. k = 0 aberto, 1 fechado; col = [claro, escuro, fio] */
@@ -19374,7 +19378,7 @@ class TcCj extends cjStage(ImStage) {
   pen(x, y){ if (this.old || this.calm) return; const f = this.fg; f.style.transition = 'opacity .2s'; f.style.transform = `translate(${x - 14}px,${y - 4}px)`; f.classList.add('on'); }
   /* palpite novo na lista: entra embaixo e empurra os outros */
   line(ll, id, x, k){
-    const e = document.createElement('p'); e.className = 'tc-fl' + (k ? ' ' + k : ''); e.style.setProperty('--c', avCol(gCard(id))); e.innerHTML = `${tcAv(id)}<b class="tc-fn">${esc(gName(id))}</b><span class="tc-fx">${k === 'ok' ? 'acertou!' : esc(x)}</span>${k === 'ok' ? `<b class="tc-fp">+${TC_GP[0]}</b>` : k === 'nr' ? `<b class="tc-nb">${svg(TC_HOT, 0, 'tc-nbi')}<span class="tc-nbt">quase!</span></b>` : ''}`; ll.append(e);
+    const e = document.createElement('p'); e.className = 'tc-fl' + (k ? ' ' + k : ''); e.style.setProperty('--c', avCol(gCard(id))); e.innerHTML = `${tcAv(id)}<strong class="tc-fn">${esc(gName(id))}</strong><span class="tc-fx">${k === 'ok' ? 'acertou!' : esc(x)}</span>${k === 'ok' ? `<strong class="tc-fp">+${TC_GP[0]}</strong>` : k === 'nr' ? `<b class="tc-nb">${svg(TC_HOT, 0, 'tc-nbi')}<span class="tc-nbt">quase!</span></b>` : ''}`; ll.append(e);
     this.an(ll, [{transform:`translateY(${e.offsetHeight}px)`}, {transform:'none'}], {duration:300, easing:IM_EO}); this.an(e, [{opacity:0}, {opacity:1}], {duration:240}); if (k === 'nr') this.an(e.lastElementChild, [{opacity:0, transform:'scale(.3) rotate(-14deg)'}, {opacity:1, transform:'scale(1.25) rotate(3deg)', offset:.6}, {transform:'none'}], {duration:420, delay:120, easing:IM_EO, fill:'backwards'}); return e;
   }
   row(ids, h = 74, z = 44){ const A = this.A; this.grid(ids, {x: A.x, y: A.y + A.h - h, w: A.w, h}, z, true, {row:1}); }

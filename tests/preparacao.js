@@ -4,7 +4,7 @@
 //  EMPURRA a opção tocada muda de lugar, embora só tenha mudado o que está acima dela   SOBRA  linha da saída que ficou   VAZIO  o caso não testou nada
 // Uso: node tests/preparacao.js [jogo]   (CEL=360x640 SCH=light FOTOS=1: quadros tests/out/prep-*.png)
 const { launch, phone, room, wait } = require('./lib');
-const JOGOS = ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara'].filter(m => !process.argv[2] || m === process.argv[2]);
+const JOGOS = ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', 'traco'].filter(m => !process.argv[2] || m === process.argv[2]);
 (async () => {
   const b = await launch(), F = new Set(); let saiu = 0;
   const um = async m => {

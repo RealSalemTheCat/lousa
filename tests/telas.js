@@ -10,7 +10,7 @@
 const fs = require('fs'), path = require('path');
 const { devices } = require('playwright');
 const { ROOT } = require('./lib');
-const MODOS = ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara'];
+const MODOS = ['base', 'stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', 'traco'];
 
 const FAKE = () => {
   const real = { raf: window.requestAnimationFrame.bind(window), D: Date }, EP = 1767268800000; // 2026-01-01 12:00 UTC
@@ -249,6 +249,14 @@ const ROTEIRO = {
     const v = S.H.viewportSize(); await S.H.setViewportSize({ width: v.height, height: v.width }); for (const k of ['caask', 'capimeu', 'caone', 'cascore']){ await lab(k, 9500); await take(`cara-${k}-deitado`, { only: 'cel' }); } await S.H.setViewportSize(v); await step(900);
     await lab('caend', 10000); await long('cara-fim'); await resumo(S, 'cara');
     await ev(`(startMode('cara'), Object.assign(G.cfg, {src:['app', 'bag'], bagN:2}), gPush(), act({t:'start'}), 1)`); await step(1500); await take('cara-saco'); await ev(`(G.pl.forEach((id, i) => gameAct(id, {t:'ssBagAdd', w: CA_BOTQ[i]})), gPush(), 1)`); await step(2500); await take('cara-saco-meio');
+  },
+  async traco(S){
+    const { ev, step, take, long } = S; await S.room(5); await S.quiet();
+    await ev(`(startMode('traco'), ssBank(), 1)`); await step(1800); await long('traco-regras'); await desc(S, 'traco'); await espera(S, 'traco-espera');
+    const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
+    for (const [k, a] of [['tcvez', 4500], ['tcvivo', 9000], ['tcquase', 5000], ['tchit', 6500], ['tcall', 11000], ['tczero', 7000]]){ await lab(k, a); await take(`traco-${k}`); }
+    const v = S.H.viewportSize(); await S.H.setViewportSize({ width: v.height, height: v.width }); for (const k of ['tcvez', 'tcquase', 'tcall']){ await lab(k, 11000); await take(`traco-${k}-deitado`, { only: 'cel' }); } await S.H.setViewportSize(v); await step(900);
+    await lab('tcend', 10000); await long('traco-fim'); await resumo(S, 'traco');
   },
 };
 /* as descrições das opções (od-), abertas e fechadas de novo */

@@ -1,5 +1,5 @@
 // Bateria de rede: celulares de verdade (abas) com servidores de mentira e ligação direta real entre as abas.
-// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta, telao
+// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta, telao, desenho
 const { servidores, launchRede, celular, ate } = require('./servidores');
 const { OUT } = require('./lib'), path = require('path');
 const only = process.argv[2], fails = [];
@@ -230,6 +230,26 @@ const C = {
       caso('errado', () => {}, { errado: true }, async G => { const ms = await ate(async () => /Sala não encontrada/.test(await texto(G)), 62000, 200); say('[lenta] código errado avisa no tempo de sempre', ms > 20000 && ms < 34000, ms + ' ms'); }),
       caso('nada', q => { q.mudo = true; }, { semDireta: true }, async G => { const ms = await ate(async () => /não respondeu a tempo/.test(await texto(G)), 70000, 200); say('[lenta] nada responde: diz que é a internet', ms > 50000 && ms < 64000, ms + ' ms'); await G.screenshot({ path: path.join(OUT, 'rede-lenta-fim.png') }); }),
     ])).flat();
+  },
+  // Riscão: um convidado desenha, os outros (metade pela ponte, com atraso) veem os traços, adivinham e a conta fecha igual em todos
+  async desenho(b){
+    const s = await servidores(), P = await Promise.all(Array.from({ length: 5 }, (_, i) => celular(b, s, { nome: 'J' + i, semDireta: i > 0 && i % 2 === 0 }))), H = P[0], D = P[2], O = P.filter(p => p !== D);
+    s.brokers.forEach(q => { q.lat = +process.env.LAT || 200; q.jit = 150; });
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code'); for (const p of P.slice(1)) await p.ev(`(joinRoomOnline('${code}'), 1)`);
+    const m = await ate(() => dentro(H, 4), 40000); say('[desenho] os 4 entram', m >= 0, m + ' ms · ' + (await Promise.all(P.slice(1).map(via))).join(' '));
+    const id = await Promise.all(P.map(p => p.ev('myId()')));
+    await H.ev(`(startMode('traco'), ssBank(), 1)`); await H.waitForTimeout(1200); await H.ev(`(act({t:'start'}), G.order = ${JSON.stringify([id[2], id[0], id[1], id[3], id[4]])}, G.ti = -1, G.round = 1, G.step = 0, tcTurn(), gPush(), 1)`);
+    say('[desenho] quem desenha recebe as cartas', await ate(() => D.ev(`!!(tcMyW() && tcMyW().o && document.querySelector('.tc-c'))`), 6000) >= 0);
+    await H.waitForTimeout(2300); await D.ev(`(act({t:'tcPick', i:0}), 1)`); say('[desenho] todos na mesma tela', await ate(async () => (await Promise.all(P.map(p => p.ev(`G.phase`)))).every(x => x === 'draw'), 5000) >= 0);
+    const w = await H.ev('TCD.w'), v = await Promise.all(O.slice(1).map(p => p.ev(`JSON.stringify(G) + JSON.stringify(TCW)`))); say('[desenho] a palavra só está com quem desenha', !v.some(x => x.includes(w)));
+    // 12 traços de 40 pontos em ~7 s, como um dedo; ponte derrubada no meio
+    await D.ev(`(window.__t0 = Date.now(), (async () => { for (let i = 0; i < 12; i++){ const st = {t:'brush', c:'#ffc53d', s:8, p:[]}; P().strokes.push(st); for (let j = 0; j < 40; j++){ st.p.push([20 + j * 6, 40 + i * 25 + Math.sin(j / 4) * 12]); await new Promise(r => setTimeout(r, 14)); } } window.__fim = Date.now(); })(), 1)`);
+    await H.waitForTimeout(2500); const meio = await Promise.all(O.map(p => p.ev('TCM.L.length'))); say('[desenho] a mesa vê durante o desenho', meio.every(x => x > 0), meio.join(' '));
+    s.brokers[0].cai(); await ate(() => D.ev('!!window.__fim'), 12000); const conta = p => p.ev(`TCM.L.length + '/' + TCM.L.reduce((a, s) => a + s.p.length, 0)`), quer = await D.ev(`P().strokes.length + '/' + P().strokes.reduce((a, s) => a + s.p.length, 0)`);
+    const q = await ate(async () => (await Promise.all(O.map(conta))).every(x => x === quer), 9000); say('[desenho] o desenho chega inteiro em todos, com um servidor caído', q >= 0, `${quer} · ${(await Promise.all(O.map(conta))).join(' ')} · ${q} ms`);
+    for (const p of O) await p.ev(`(act({t:'tcG', x: ${JSON.stringify(w)}, at: hostNow()}), 1)`); say('[desenho] todos acertam e a vez fecha', await ate(async () => (await Promise.all(P.map(p => p.ev(`G.phase === 'show' && G.tn.hits.length`)))).every(x => x === 4), 14000) >= 0);
+    const t = await Promise.all(P.map(p => p.ev(`JSON.stringify(Object.entries(G.totals).sort())`))); say('[desenho] os pontos são iguais em todos', t.every(x => x === t[0]), t[0].replace(/"[^"]*"/g, '·'));
+    s.close(); return P;
   },
   // mesa cheia: 9 convidados, metade pela ponte
   async mesa(b){

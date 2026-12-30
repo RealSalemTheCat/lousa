@@ -75,7 +75,7 @@ async function novos(b){
 async function cartao(b, cel, scheme){
   const [w, h] = cel.split('x').map(Number), H = await phone(b, { scheme, ctx: { viewport: { width: w, height: h } } });
   await H.ev('simStart(4)'); await wait(2200);
-  for (const m of ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara']){
+  for (const m of ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', 'traco']){
     await H.ev(`startMode('${m}')`); await wait(150);
     // rodada comprida, para o texto maior
     await H.ev(`(window.__gw = window.__gw || gcWhere, G.phase = 'setup', gcWhere = () => 'Rodada 12 de 15', modeMin = true, VJ.st = '', renderMode(), 1)`).catch(() => 0); await wait(750);

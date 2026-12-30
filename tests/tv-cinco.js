@@ -1,6 +1,6 @@
 // Os 5 segundos finais no Telão: o pulso vermelho das bordas e o número grande aparecem de 5 a 2 em toda fase com o tempo da sala, e os dois
 // somem quando o tempo para antes do fim (a mesa terminou), quando é pausado e quando o jogo muda. No Impostor, a vez da dica não tem número.
-// Falha com CONTAGEM, PULSO (não acendeu), PRESO (ficou aceso) e ERRO. Uso: node tests/tv-cinco.js [livre,stop,fluxo,con,rabisco,palpite,impostor,ultima,cara]
+// Falha com CONTAGEM, PULSO (não acendeu), PRESO (ficou aceso) e ERRO. Uso: node tests/tv-cinco.js [livre,stop,fluxo,con,rabisco,palpite,impostor,ultima,cara,traco]
 // (N=12 mesa, FOTOS=1 grava tests/out/cinco-*.png)
 const { launch, hostTv, wait, OUT } = require('./lib');
 // cada fase: passos do anfitrião ([código, espera em ms]) até a tela com tempo
@@ -10,7 +10,7 @@ fluxo:[[`(S.g.revMode='timer',startMode('fluxo'),1)`,900],[`(act({t:'start'}),1)
 con:[[m('con',`{time:90}`),900],[`(act({t:'start'}),1)`,6500],[`(act({t:'go'}),1)`,1800]],
 rabisco:[[m('rabisco',`{src:'app',pick:'dice',dt:60,gt:30}`),600],[`(act({t:'start'}),1)`,900],[`(gAll().forEach(id=>rsAct(id,{t:'dealOk',w:'Tartaruga'},id===myId())),gPush(),1)`,3000]],
 palpite:[[m('rabisco',`{src:'app',pick:'dice',dt:60,gt:30}`),600],[`(act({t:'start'}),1)`,900],[`(gAll().forEach(id=>rsAct(id,{t:'dealOk',w:'Tartaruga'},id===myId())),gPush(),1)`,2500],[`(gAll().forEach(id=>{if(!G.done[id])rsAct(id,{t:'rsDraw',d:rsScribble()},false)}),gPush(),1)`,3000]],
-impostor:[[`labRun('imvote'),1`,5500]],ultima:[[`labRun('imlast'),1`,5500]],cara:[[`labRun('caask'),1`,6500]]};
+impostor:[[`labRun('imvote'),1`,5500]],ultima:[[`labRun('imlast'),1`,5500]],cara:[[`labRun('caask'),1`,6500]],traco:[[`labRun('tcquase'),1`,5000]]};
 (async () => {
   const b = await launch(), bad = [], fila = (process.argv[2] || Object.keys(F).join()).split(',');
   const um = async k => {
