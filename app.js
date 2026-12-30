@@ -16602,9 +16602,11 @@ function tcHydrate(root){
     if (el._v && el._v.on && el._v.q === TCM.q){ el._v.size(); el._v.kick(); return; } if (el._v) el._v.off();
     // a vez pode acabar com o teclado aberto e a folha sem espaço nenhum: ela nasce quando o lugar dela abrir
     if (!el.clientWidth || !el.clientHeight){ if (!el._w && typeof ResizeObserver !== 'undefined'){ el._w = new ResizeObserver(() => { if (!el.clientWidth || !el.clientHeight) return; el._w.disconnect(); el._w = null; if (el.isConnected) tcHydrate(el.parentNode); }); el._w.observe(el); } return; }
-    const rp = el.dataset.tcv === 'replay' && !calm(); el._v = new TcView(el, {from0: rp}); if (rp){ const v = el._v; v.replay(Math.min(3200, 900 + TCM.L.length * 160)); } });
+    const rp = el.dataset.tcv === 'replay' && !calm(), v = el._v = new TcView(el, {}); if (rp) tcReplay(v, Math.min(2400, 900 + TCM.L.length * 160)); });
   if (NET.role === 'guest' && tcTn() && (G.phase === 'draw' || G.phase === 'show') && !tcMine() && !TCM.s && TC_ME.fq !== G.tn.q){ const q = TC_ME.fq = G.tn.q; setTimeout(() => { if (tcTn() && G.tn.q === q && !TCM.s) tcAskAll(); }, 1500); }
 }
+/* o desenho se refaz quando a trilha dos pontos acaba: os dois ao mesmo tempo dividiam o olhar */
+function tcReplay(v, ms){ const t = tcTn(); if (!t || TC_ME.rpq === t.q) return; TC_ME.rpq = t.q; setTimeout(() => { if (v.on && G && G.phase === 'show' && tcTn() && G.tn.q === t.q) v.replay(ms); }, Math.max(300, t.se + tcCaT(t).end + 420 - hostNow())); }
 /* ---------- quem desenha: a lousa é a folha ---------- */
 const TCB = {bk:'', stash:null};
 /* na vez de desenhar, a palavra fica acima e as ferramentas abaixo da folha, nunca por cima: tudo que se vê é papel, e quem assiste não recebe
@@ -16679,8 +16681,12 @@ function tcSnd(k, i = 0){
     else if (k === 'sera'){ tone({f:330, f2:392, dur:.42, vol:.06, type:'triangle', att:.08}); tone({f:165, f2:196, dur:.42, vol:.05, att:.08}); }
     else if (k === 'bum'){ tone({f:220, f2:70, dur:.26, vol:.16}); noise({f:900, f2:300, dur:.14, vol:.09}); arp([659, 988, 1319], {dur:.3, vol:.08, type:'triangle', step:.055, delay:.05}); }
     else if (k === 'saiu'){ arp([392, 587, 784], {dur:.32, vol:.1, type:'triangle', step:.07}); tone({f:196, dur:.5, vol:.09, type:'triangle'}); noise({f:5000, f2:8000, dur:.35, vol:.025, att:.05, delay:.1}); }
-    else if (k === 'soma') tone({f: 440 * Math.pow(1.0595, i * 2), f2: 480 * Math.pow(1.0595, i * 2), dur:.11, vol:.08, type:'triangle'});
-    else if (k === 'tira') tone({f:330, f2:233, dur:.16, vol:.08, type:'triangle'});
+    else if (k === 'ponto'){ const f = 523 * Math.pow(1.0595, [0, 2, 4, 7, 9, 12, 14, 16][i % 8]); tone({f, dur:.16, vol:.075, type:'triangle'}); tone({f: f / 2, f2: f / 3, dur:.08, vol:.06}); }
+    else if (k === 'pega'){ noise({f:900, f2:3200, dur:.2, vol:.04, att:.05}); tone({f:392, f2:523, dur:.2, vol:.07, type:'triangle'}); }
+    else if (k === 'vezes'){ tone({f:330, f2:990, dur:.22, vol:.08, type:'triangle'}); tone({f:200, f2:75, dur:.26, vol:.15, delay:.23}); noise({f:1400, f2:500, dur:.14, vol:.08, delay:.23}); arp([784, 1175], {dur:.26, vol:.07, type:'triangle', step:.05, delay:.24}); }
+    else if (k === 'pousa'){ tone({f:180, f2:62, dur:.34, vol:.16}); noise({f:2400, f2:7000, dur:.4, vol:.03, att:.02}); arp([523, 659, 784, 1047], {dur:.4, vol:.09, type:'triangle', step:.05, delay:.03}); }
+    else if (k === 'soma') { const f = 440 * Math.pow(1.0595, i * 2); tone({f, f2: f * 1.12, dur:.16, vol:.09, type:'triangle'}); tone({f:170, f2:90, dur:.14, vol:.1}); }
+    else if (k === 'tira'){ tone({f:330, f2:196, dur:.24, vol:.09, type:'triangle'}); tone({f:165, f2:98, dur:.22, vol:.08, delay:.03}); }
     else if (k === 'placar') arp([523, 587, 659, 784], {dur:.16, vol:.07, type:'triangle', step:.12});
     else if (k === 'limpa') noise({f:2600, f2:700, dur:.34, vol:.05, att:.05});
     else if (k === 'valendo'){ noise({f:900, f2:2800, dur:.22, vol:.07, att:.03}); tone({f:440, dur:.1, vol:.1, type:'triangle', delay:.08}); tone({f:440, dur:.1, vol:.1, type:'triangle', delay:.22}); tone({f:880, dur:.42, vol:.12, type:'triangle', delay:.36}); tone({f:220, dur:.4, vol:.1, type:'triangle', delay:.36}); }
@@ -16928,21 +16934,88 @@ function tcDrawHTML(){
   const t = G.tn, w = tcMyW();
   return `${mHead(`${esc(gName(t.d))} desenha`, `rodada ${G.round} · ${tcLv(t)[0].toLowerCase()}` + tpBar, tpNum)}<div class="mb tc-dr"><div id="tcMk">${tcMaskHTML(t, w && w.w)}</div><div class="tc-mid"><div class="tc-v" data-keep><div class="tc-vi" data-tcv="live"></div></div>${tcLogHTML('tcLog')}</div></div><div class="mf" id="tcFt">${tcFootHTML()}</div>`;
 }
-/* ---------- fim da vez: de onde vieram os pontos e, depois, o placar ----------
-   Dois atos no mesmo lugar, no celular e no Telão, pela hora do anfitrião (t.se): a conta de quem desenhou e os acertos (tcPtHTML); passado
-   tcPtMs, o placar parte de como estava, recebe os pontos e troca de ordem (tcBdHTML). No celular dá para ir e voltar; na última rodada
-   lacrada não há placar */
-const TC_SP = {in:620, ln:430, hit:150, hold:2700}, tcSpH = t => TC_SP.in + t.bk.length * TC_SP.ln, tcPtMs = t => tcSpH(t) + Math.min(8, t.hits.length) * TC_SP.hit + TC_SP.hold;
+/* ---------- fim da vez: o caminho dos pontos e, depois, o placar ----------
+   Dois atos no mesmo lugar, no celular e no Telão, pela hora do anfitrião (t.se). Primeiro a trilha (tcPtHTML): um fio só passa por quem acertou,
+   na ordem, chega a quem desenhou e ali vira uma ficha com o total, que anda pelas casas da conta (10 da palavra, × nível, desafio, dicas…) e
+   pousa grande ao lado do nome. Passado tcPtMs, o placar parte de como estava, recebe os pontos e troca de ordem (tcBdHTML). No celular dá
+   para ir e voltar; na última rodada lacrada não há placar */
+const TC_SP = {in:460, hit:330, all:1700, hop:680, stop:270, hold:2500};
+/* as casas da conta de quem desenhou: valor à vista, nome, total depois dela e o jeito (soma, vezes, tira). A soma é sempre t.g[t.d] */
+function tcCaB(t){
+  const o = [], n = t.N - t.hits.length, l = tcLv(t); let s = 0;
+  (t.bk || []).forEach(([k, v]) => {
+    if (k === 'lv'){ o.push({k:'base', x:'10', l:'Palavra', s: s + 10, m:'soma'}); if (v !== 10) o.push({k, x:'×' + String(l[1]).replace('.', ','), l: t.lv === 3 ? 'Carta Virada' : l[0], s: s + v, m:'vezes'}); }
+    else o.push({k, x: tcSg(v), s: s + v, m: v < 0 ? 'tira' : 'soma', l: k === 'tw' ? 'Desafio' : k === 'miss' ? `${n} sem acertar` : k === 'hint' ? (t.hint === 1 ? '1 dica' : t.hint + ' dicas') : 'Todos acertaram'}); s += v; });
+  return o;
+}
+/* a hora de cada passo da trilha, em ms depois de t.se: h = cada acerto, c = o fio chega a quem desenhou, a = cada casa, end = o total pousa */
+function tcCaT(t){
+  const n = t.hits.length, st = Math.min(TC_SP.hit, TC_SP.all / Math.max(1, n)), h = t.hits.map((_, i) => TC_SP.in + i * st), c = n ? h[n - 1] + 620 : 0, a = tcCaB(t).map((_, j) => c + 460 + j * TC_SP.hop);
+  return {h, c, a, end: a.length ? a[a.length - 1] + TC_SP.stop + 420 : 500};
+}
+const tcPtMs = t => tcCaT(t).end + TC_SP.hold;
 const tcScK = () => { const t = G.tn, v = TC_ME.sv; return !TV.on && v && v.q === t.q ? v.k : !gSealed() && t.bk && hostNow() - t.se >= tcPtMs(t) ? 'bd' : 'pt'; };
 const tcSg = v => (v < 0 ? '−' : '+') + Math.abs(v), tcScAv = id => TV.on ? tvAv(id) : tcAv(id), tcScN = id => `<span class="tc-scn" style="--nl:${[...gName(id)].length}">${esc(gName(id))}</span>`;
-function tcBkL(t, [k, v]){
-  const l = tcLv(t), n = t.N - t.hits.length;
-  return k === 'lv' ? [t.lv === 3 ? 'Carta Virada' : `Palavra ${l[0].toLowerCase()}`, l[1] > 1 ? `10 × ${String(l[1]).replace('.', ',')}` : ''] : k === 'tw' ? [`Desafio: ${TC_TW[t.tw][0].toLowerCase()}`, ''] : k === 'miss' ? [`${n} de ${t.N} não ${n === 1 ? 'acertou' : 'acertaram'}`, ''] : k === 'hint' ? [t.hint === 1 ? '1 dica dada' : `${t.hint} dicas dadas`, -v < tcCut(t) ? 'fica pelo menos 1' : ''] : ['Todos acertaram', ''];
+/* quantos acertos por linha: no celular, linhas iguais; na TV, o que deixa tudo maior no espaço W × H (em px) */
+const tcCaK = n => n < 6 ? Math.max(1, n) : n < 11 ? Math.ceil(n / 2) : 5, tcCaH = (t, K) => Math.ceil(t.hits.length / K) * 82 + (t.hits.length ? 162 + (t.N > t.hits.length ? 26 : 0) : 90);
+function tcCaFitTv(t, W, H){ const n = t.hits.length; let b = [0, 1]; for (let K = Math.min(3, n || 1); K <= Math.max(3, Math.min(n, 8)); K++){ const u = Math.min(W / Math.max(350, K * 80), H / tcCaH(t, K), W / 230); if (u > b[0] - .01) b = [Math.max(u, b[0]), K]; } return b; }
+function tcPtHTML(t, K, u, nw){
+  const out = gPlayers().map(r => r.id).filter(id => id !== t.d && gOnline(id) && !t.hits.some(h => h.id === id)), B = tcCaB(t), n = t.hits.length, tot = t.g[t.d] || 0; K = K || tcCaK(n);
+  return `<div class="tc-scx tc-ca" data-k="pt" data-list style="--k:${K};--c:${tvAcc(t.d)};--ci:${inkOn(tvAcc(t.d)) || '#17130c'}${u ? `;--tc-u:${u.toFixed(3)}px;--nw:${nw.toFixed(1)}px` : ''}"><div class="tc-cal" data-k="fio" data-keep></div>
+    ${n ? `<div class="tc-cag" data-k="g" data-list>${t.hits.map(h => `<div class="tc-cah" data-k="h${esc(h.id)}" data-pk="${esc(h.id)}">${tcScAv(h.id)}${tcScN(h.id)}<span class="tc-cap"><strong class="tc-cav">+${t.g[h.id] || 0}</strong><small class="tc-cas">${tmTx(Math.max(1, Math.round((h.at - t.t0) / 1000)))}</small></span></div>`).join('')}</div>` : ''}
+    <div class="tc-cad" data-k="d" data-pk="${esc(t.d)}" data-list>${tcScAv(t.d)}<span class="tc-can">${tcScN(t.d)}<small class="tc-cas">desenhou</small></span><strong class="tc-cat">${tot ? '+' + tot : '0'}</strong></div>
+    ${B.length ? `<div class="tc-cac" data-k="c" data-list style="--n:${B.length}">${B.map(b => `<div class="tc-cai tc-m-${b.m}" data-k="c${b.k}" data-s="${b.s}"><strong class="tc-caw">${b.x}</strong><span class="tc-cax">${b.l}</span></div>`).join('')}</div>` : ''}
+    ${out.length ? `<p class="tc-scm" data-k="m">${n ? `Sem acertar: ${TV.on && out.length > 3 ? out.length + ' pessoas' : out.map(id => esc(gName(id))).join(', ')}` : 'Ninguém acertou, então ninguém ganhou pontos.'}</p>` : ''}<div class="tc-cam" data-k="mv" data-keep></div></div>`;
 }
-function tcPtHTML(t){
-  const out = gPlayers().map(r => r.id).filter(id => id !== t.d && gOnline(id) && !t.hits.some(h => h.id === id));
-  return `<div class="tc-scx" data-k="pt" data-list><div class="tc-scd" data-k="d" data-list><div class="tc-scr" data-k="r" data-pk="${esc(t.d)}">${tcScAv(t.d)}${tcScN(t.d)}<small class="tc-scs">desenhou</small><strong class="tc-scv" data-k="v">${t.g[t.d] ? '+' + t.g[t.d] : '0'}</strong></div>${(t.bk || []).map(x => { const [a, b] = tcBkL(t, x); return `<div class="tc-scl ${x[1] < 0 ? 'tc-neg' : ''}" data-k="l${x[0]}"><span class="tc-sca">${a}</span>${b ? `<small class="tc-scs">${b}</small>` : ''}<strong class="tc-scw">${x[0] === 'lv' ? x[1] : tcSg(x[1])}</strong></div>`; }).join('')}</div>
-    <div class="tc-scg" data-k="g" data-list>${t.hits.map((h, i) => `<div class="tc-scr tc-sch" data-k="h${esc(h.id)}" data-pk="${esc(h.id)}"><strong class="tc-sco">${i + 1}º</strong>${tcScAv(h.id)}${tcScN(h.id)}<small class="tc-scs">em ${tmTx(Math.max(1, Math.round((h.at - t.t0) / 1000)))}</small><strong class="tc-scv">+${t.g[h.id] || 0}</strong></div>`).join('')}${out.length ? `<p class="tc-scm" data-k="m">${t.hits.length ? `Sem acertar: ${TV.on && out.length > 3 ? out.length + ' pessoas' : out.map(id => esc(gName(id))).join(', ')}` : 'Ninguém acertou, então ninguém ganhou pontos.'}</p>` : ''}</div></div>`;
+/* o fio: mede onde cada um está e liga tudo num traço só, com cantos redondos. Guarda em que ponto do fio fica cada parada */
+function tcCaFit(x){
+  const L = x.querySelector('.tc-cal'), M = x.querySelector('.tc-cam'), H = [...x.querySelectorAll('.tc-cah')], C = [...x.querySelectorAll('.tc-cai')]; if (!L || !H.length || !x.offsetWidth) return null;
+  const u = parseFloat(getComputedStyle(x).getPropertyValue('--tc-u')) || 1, W = x.offsetWidth, r = 11 * u, off = e => { let a = 0, b = 0, q = e; while (q && q !== x){ a += q.offsetLeft; b += q.offsetTop; q = q.offsetParent; } return {x: a + e.offsetWidth / 2, y: b + e.offsetHeight / 2, t: b, b: b + e.offsetHeight}; };
+  const av = e => off(e.querySelector('.mav,.tv-av')), P = H.map(av), D = av(x.querySelector('.tc-cad')), T = off(x.querySelector('.tc-cat')), key = [W, x.offsetHeight, P.length, C.length].concat(P.map(p => Math.round(p.x + p.y * 9)), Math.round(D.y)).join(); if (x._g && x._g.key === key) return x._g;
+  if (!L.firstChild){ const S = 'http://www.w3.org/2000/svg'; L.innerHTML = `<svg xmlns="${S}" class="tc-cz"><path class="tc-cr"/><path class="tc-cr tc-cr1"/><path class="tc-cr tc-cr2"/></svg>`; M.innerHTML = '<i class="tc-cau"></i><i class="tc-cab"><span class="tc-cabn"></span></i>'; }
+  const [p0, p1, p2] = L.querySelectorAll('path'), f = v => v.toFixed(1), x1 = W - 3 * u, x0 = 3 * u; let d = `M${f(P[0].x)} ${f(P[0].y)}`; const at = () => { p0.setAttribute('d', d); return p0.getTotalLength(); }, g = {key, u, h:[0], c:0, a:[], e:0};
+  const back = (y, ym, xi, yn) => { d += `H${f(x1 - r)}Q${f(x1)} ${f(y)} ${f(x1)} ${f(y + r)}V${f(ym - r)}Q${f(x1)} ${f(ym)} ${f(x1 - r)} ${f(ym)}H${f(xi + r)}Q${f(xi)} ${f(ym)} ${f(xi)} ${f(ym + r)}`; };
+  P.forEach((p, i) => { if (!i) return; const q = P[i - 1]; if (p.y > q.y + 4){ const e = off(H[i - 1]); back(q.y, e.b + 8 * u, x0); d += `V${f(p.y - r)}Q${f(x0)} ${f(p.y)} ${f(x0 + r)} ${f(p.y)}`; } d += `H${f(p.x)}`; g.h.push(at()); });
+  { const q = P[P.length - 1], e = off(H[H.length - 1]); back(q.y, e.b + 8 * u, D.x); d += `V${f(D.y)}`; g.c = at(); }
+  if (C.length){ const yr = off(C[0]).t; d += `V${f(yr - r)}Q${f(D.x)} ${f(yr)} ${f(D.x + r)} ${f(yr)}`; C.forEach(e => { d += `H${f(off(e).x)}`; g.a.push(at()); }); const xe = Math.min(T.x, W - 24 * u); d += `H${f(xe - r)}Q${f(xe)} ${f(yr)} ${f(xe)} ${f(yr - r)}V${f(T.b + 3 * u)}`; g.e = at(); g.T = T; }
+  p1.setAttribute('d', d); p2.setAttribute('d', d); L.firstChild.querySelectorAll('circle').forEach(c => c.remove());
+  P.concat(C.map((e, j) => { const q = off(e); return {x: q.x, y: q.t, k: C[j].classList.contains('tc-m-tira') ? 'tc-cen' : 'tc-ce'}; })).forEach(p => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', f(p.x)); c.setAttribute('cy', f(p.y)); c.setAttribute('r', f((p.k ? 6 : 5) * u)); c.setAttribute('class', 'tc-cc ' + (p.k || '')); L.firstChild.appendChild(c); });
+  g.p = p0; g.p1 = p1; g.p2 = p2; return x._g = g;
+}
+/* tudo que anda na trilha sai desta conta do tempo (ms depois de t.se): quanto do fio já acendeu, onde está a luz ou a ficha e o número nela */
+function tcCaDraw(x, t, ms){
+  const g = tcCaFit(x); if (!g) return; const Z = tcCaT(t), B = tcCaB(t), io = q => q < .5 ? 4 * q * q * q : 1 - Math.pow(2 - 2 * q, 3) / 2, cl = q => Math.max(0, Math.min(1, q)), K = [[TC_SP.in - 10, 0]], M = x.querySelector('.tc-cam'), dot = M.querySelector('.tc-cau'), co = M.querySelector('.tc-cab'), nb = co.firstChild;
+  Z.h.forEach((a, i) => K.push([a, g.h[i]])); K.push([Z.h[Z.h.length - 1] + 130, g.h[g.h.length - 1]], [Z.c, g.c], [Z.c + 150, g.c]); Z.a.forEach((a, j) => K.push([a, g.a[j]], [a + TC_SP.stop, g.a[j]])); K.push([Z.end, g.e]);
+  let i = 0; while (i < K.length - 1 && ms > K[i + 1][0]) i++; const [a, b] = [K[i], K[Math.min(i + 1, K.length - 1)]], s = a[1] + (b[1] - a[1]) * (b[0] > a[0] ? io(cl((ms - a[0]) / (b[0] - a[0]))) : 1);
+  g.p1.style.strokeDasharray = `${Math.min(s, g.c).toFixed(1)} 99999`; g.p2.style.strokeDasharray = `0 ${g.c.toFixed(1)} ${Math.max(0, s - g.c).toFixed(1)} 99999`; g.p1.style.opacity = s > .5 ? 1 : 0; g.p2.style.opacity = s > g.c + .5 ? 1 : 0;
+  const q = g.p.getPointAtLength(s), on = ms >= TC_SP.in - 10 && ms < Z.c + 60, coin = ms >= Z.c && ms < Z.end + 240, pt = (e, k, dx = 0, dy = 0) => { e.style.transform = `translate(${(q.x + dx).toFixed(1)}px,${(q.y + dy).toFixed(1)}px) translate(-50%,-50%) scale(${k.toFixed(3)})`; };
+  dot.style.opacity = on ? 1 : 0; if (on) pt(dot, 1); co.style.opacity = coin ? 1 - cl((ms - Z.end) / 200) : 0; if (!coin) return s;
+  let j = -1; while (j < B.length - 1 && ms >= Z.a[j + 1]) j++; const e = j < 0 ? 0 : ms - Z.a[j], was = j > 0 ? B[j - 1].s : 0, to = j < 0 ? 0 : B[j].s, v = Math.round(was + (to - was) * cl(e / 130)), m = j < 0 ? '' : B[j].m, hit = j < 0 ? 0 : Math.sin(Math.PI * cl(e / 340)), big = z => 1 + .3 * Math.min(1, z / 45);
+  // soma: incha; vezes: salta e bate; tira: encolhe e sacode
+  let k = (.2 + .8 * cl((ms - Z.c) / 200)) * (big(was) + (big(to) - big(was)) * cl(e / 200)), dx = 0, dy = 0; if (m === 'soma') k *= 1 + .26 * hit; else if (m === 'vezes'){ const w = cl(e / 340); dy = -20 * g.u * Math.sin(Math.PI * Math.min(1, w * 1.35)); k *= 1 + .42 * hit; } else if (m === 'tira'){ k *= 1 - .2 * hit; dx = 5 * g.u * Math.sin(e / 22) * (1 - cl(e / 300)); }
+  if (ms > Z.end) k *= 1 + .5 * cl((ms - Z.end) / 200); pt(co, k, dx, dy); co.classList.toggle('tc-neg', m === 'tira' && e < 330); nb.style.opacity = ms > Z.end ? 0 : 1; const tx = '' + v; if (nb.textContent !== tx) nb.textContent = tx; return s;
+}
+/* o estouro de luz onde a ficha bate; mora na camada da trilha, que não é refeita */
+function tcCaBurst(x, p, col, n, d){
+  const M = x.querySelector('.tc-cam'), u = x._g.u; if (!M || TV.leve) return; const put = (c, f, ms) => { const e = document.createElement('i'); e.className = c; e.style.cssText = `left:${p.x}px;top:${p.y}px;--bc:${col}`; M.prepend(e); e.animate(f, {duration: ms, fill:'both', easing:'cubic-bezier(.15,.8,.3,1)'}).onfinish = () => e.remove(); };
+  put('tc-ck', [{transform:'translate(-50%,-50%) scale(.4)', opacity:.9}, {transform:`translate(-50%,-50%) scale(${d / 22})`, opacity:0}], 480);
+  for (let i = 0; i < n; i++){ const a = 6.28 * i / n + .4, r = d * u * (.7 + .5 * ((i * 7) % 5) / 4); put('tc-cy', [{transform:'translate(-50%,-50%)', opacity:1}, {transform:`translate(-50%,-50%) translate(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r).toFixed(1)}px) scale(.2)`, opacity:0}], 520 + (i % 3) * 90); }
+}
+/* a trilha inteira, uma vez por desenho; quem chega no meio (ou volta de outra aba) continua de onde ela está */
+function tcCaRun(x, p, t, age){
+  const Z = tcCaT(t), B = tcCaB(t), T0 = performance.now() - age, A = (e, f, d, delay, z) => { if (!e) return; const a = e.animate(f, Object.assign({duration:d, delay, fill:'backwards', easing:'cubic-bezier(.2,.9,.3,1)'}, z)); a.currentTime = age; }, H = [...x.querySelectorAll('.tc-cah')], C = [...x.querySelectorAll('.tc-cai')], tot = x.querySelector('.tc-cat'), dr = x.querySelector('.tc-cad'), pop = [{opacity:0, transform:'scale(.2)'}, {opacity:1, transform:'scale(1.28)', offset:.45, easing:'cubic-bezier(.3,0,.3,1)'}, {opacity:1, transform:'none'}];
+  A(x.querySelector('.tc-cal'), [{opacity:0}, {opacity:1}], 300, 60); [...dr.children].slice(0, 2).forEach(e => A(e, [{opacity:0}, {opacity:1}], 300, 80));
+  H.forEach((e, i) => { const a = Z.h[i], [v, n, w] = e.children; A(v, pop, 420, a - 60); A(n, [{opacity:0, transform:'translateY(-6px)'}, {opacity:1, transform:'none'}], 260, a + 60); A(w, [{opacity:0, transform:'translateY(-14px) scale(.5)'}, {opacity:1, transform:'translateY(2px) scale(1.18)', offset:.55}, {opacity:1, transform:'none'}], 380, a + 90); });
+  A(dr.children[0], [{transform:'none'}, {transform:'scale(1.24)', offset:.35}, {transform:'none'}], 380, Z.c - 20);
+  // o valor cai da ficha para o lugar dele; o que tira pontos cai mais pesado
+  C.forEach((e, j) => { const a = Z.a[j], neg = B[j].m === 'tira', [w, l] = e.children; A(w, neg ? [{opacity:0, transform:'translateY(-20px) scale(.6)', easing:'cubic-bezier(.5,0,.9,.6)'}, {opacity:1, transform:'translateY(4px) scale(1.2)', offset:.5}, {opacity:1, transform:'none'}] : [{opacity:0, transform:'translateY(-22px) scale(.4)'}, {opacity:1, transform:'translateY(1px) scale(1.4)', offset:.45}, {opacity:1, transform:'none'}], 440, a + 20); A(l, [{opacity:0, transform:'translateY(-5px)'}, {opacity:1, transform:'none'}], 260, a + 130); });
+  const ms = x.querySelector('.tc-scm'); if (ms) A(ms, [{opacity:0}, {opacity:1}], 320, B.some(b => b.k === 'miss') ? Z.a[B.findIndex(b => b.k === 'miss')] + 120 : Math.max(200, Z.c));
+  if (B.length) A(tot, [{opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1.42)', offset:.4, easing:'cubic-bezier(.3,0,.2,1)'}, {opacity:1, transform:'none'}], 520, Z.end); else { A(tot, [{opacity:0}, {opacity:1}], 300, 200); return; }
+  const see = e => { if (!TV.on && p.scrollHeight > p.clientHeight + 6){ const q = e.offsetTop + e.offsetHeight + 10 - p.clientHeight; if (q > p.scrollTop) p.scrollTo({top: q, behavior:'smooth'}); } }, ev = [];
+  H.forEach((e, i) => ev.push([Z.h[i], () => { tcSnd('ponto', i); see(e); }])); ev.push([Z.c - 260, () => see(C[0])], [Z.c, () => { tcSnd('pega'); if (ms) see(ms); }]);
+  B.forEach((b, j) => ev.push([Z.a[j], () => { tcSnd(b.m, j); if (b.m === 'vezes' && x._g) setTimeout(() => x.isConnected && tcCaBurst(x, x._g.p.getPointAtLength(x._g.a[j]), 'var(--c)', 8, 30), 230); }])); ev.push([Z.end, () => { tcSnd('pousa'); if (x._g && x._g.T) tcCaBurst(x, x._g.T, 'var(--c)', 14, 46); }]);
+  let k = ev.findIndex(e => e[0] >= age - 60); if (k < 0) k = ev.length; x._on = 1;
+  const f = now => { if (!x.isConnected || !tcTn() || G.tn.q !== t.q){ x._on = 0; return; } const u = now - T0; while (k < ev.length && u >= ev[k][0]){ if (u - ev[k][0] < 400) ev[k][1](); k++; } tcCaDraw(x, t, u); if (u < Z.end + 260) requestAnimationFrame(f); else x._on = 0; }; f(performance.now());
 }
 /* antes e depois desta vez: a ordem de t.was é a de partida da animação */
 const tcBdL = t => { const L = tcRows().filter(x => gOnline(x.id) || t.g[x.id]), W = L.map(x => ({id: x.id, s: (t.was || {})[x.id] || 0})).sort((a, b) => b.s - a.s || L.findIndex(x => x.id === a.id) - L.findIndex(x => x.id === b.id)), pl = (M, id) => { const v = M.find(x => x.id === id).s; return M.filter(x => x.s > v).length + 1; }; return L.map(x => ({id: x.id, s: x.s, g: t.g[x.id] || 0, i0: W.findIndex(y => y.id === x.id), p: pl(L, x.id), p0: pl(W, x.id)})); };
@@ -16952,36 +17025,32 @@ function tcBdHTML(t){
 }
 /* anima o que acabou de aparecer. o = onde estavam os avatares antes de trocar de um ato para o outro */
 function tcScRun(root, o){
-  const t = tcTn(), p = root && root.querySelector('.tc-sc'); if (!t || !p || G.phase !== 'show') return; const k = tcScK(), fresh = p._r !== t.q + k, x = [...p.querySelectorAll('.tc-scx')].find(e => !e.classList.contains('tv-gone')); if (!fresh) return; p._r = t.q + k; if (calm() || !x) return;
-  const age = hostNow() - t.se - (k === 'bd' ? tcPtMs(t) : 0), A = (e, f, d, delay = 0, z) => e.animate(f, Object.assign({duration:d, delay, fill:'backwards', easing:'cubic-bezier(.2,.9,.3,1)'}, z)), D = {}; p.scrollTop = 0;
-  // cada avatar sai de onde estava no ato anterior; o resto da linha surge em volta dele
-  const come = dy => x.querySelectorAll('[data-pk]').forEach((e, i) => { const a = e.querySelector('.mav,.tv-av'), q = o && o.get(e.dataset.pk), r = a.getBoundingClientRect(), z = r.width / a.offsetWidth || 1; if (q){ A(a, [{transform:`translate(${(q.left - r.left) / z}px,${(q.top - r.top) / z - (dy ? dy(e) : 0)}px)`}, {transform:'none'}], 420, 0, {easing:'cubic-bezier(.4,0,.15,1)'}); [...e.children].forEach(c => { if (c !== a) A(c, [{opacity:0}, {opacity:1}], 260, 170); }); } else A(e, [{opacity:0}, {opacity:1}], 260, dy ? 90 : 0); });
-  if (k === 'pt'){
-    if (TC_ME.ptq === t.q || age > 1400 + netSlack()){ come(); return; } TC_ME.ptq = t.q; const v = x.querySelector('.tc-scd .tc-scv'), l = [...x.querySelectorAll('.tc-scl')], B = t.bk || [], S1 = [0]; B.forEach(b => S1.push(S1[S1.length - 1] + b[1])); const T0 = performance.now() - Math.max(0, age); let n = -1;
-    A(x.querySelector('.tc-scd > .tc-scr'), [{opacity:0, transform:'translateY(12px)'}, {opacity:1, transform:'none'}], 340, 160);
-    // cada parcela entra na conta e o total ao lado do nome anda junto com ela
-    l.forEach((e, i) => { const at = TC_SP.in + i * TC_SP.ln; A(e, [{opacity:0, transform:'translateX(-14px)'}, {opacity:1, transform:'none'}], 300, at); A(e.lastElementChild, [{transform:'scale(1)'}, {transform:'scale(1.45)', offset:.35}, {transform:'none'}], 420, at + 90); });
-    x.querySelectorAll('.tc-sch').forEach((e, i) => { const at = tcSpH(t) + Math.min(i, 8) * TC_SP.hit; A(e, [{opacity:0, transform:'translateY(14px) scale(.95)'}, {opacity:1, transform:'none'}], 360, at, {easing:'cubic-bezier(.2,1.4,.4,1)'}); }); const m = x.querySelector('.tc-scm'); if (m) A(m, [{opacity:0}, {opacity:1}], 300, tcSpH(t) + Math.min(8, t.hits.length) * TC_SP.hit + 120);
-    if (B.length){ const f = now => { if (!v.isConnected || tcTn() !== t && (!tcTn() || G.tn.q !== t.q)) return; const u = (now - T0 - TC_SP.in) / TC_SP.ln, i = Math.min(B.length, Math.max(0, Math.floor(u) + 1)), q = Math.min(1, Math.max(0, (u - i + 1) / .6)), val = i ? Math.round(S1[i - 1] + (S1[i] - S1[i - 1]) * q) : 0, tx = val ? '+' + val : '0'; if (v.textContent !== tx) v.textContent = tx;
-        if (i !== n){ if (n >= 0 && i){ tcSnd(B[i - 1][1] < 0 ? 'tira' : 'soma', i); A(v, [{transform:'none'}, {transform:`scale(${B[i - 1][1] < 0 ? .84 : 1.24})`, offset:.35}, {transform:'none'}], 380); } n = i; } if (u < B.length) requestAnimationFrame(f); else v.textContent = '+' + S1[B.length]; }; f(performance.now()); } return; }
+  const t = tcTn(), p = root && root.querySelector('.tc-sc'); if (!t || !p || G.phase !== 'show') return; const k = tcScK(), fresh = p._r !== t.q + k, x = [...p.querySelectorAll('.tc-scx')].find(e => !e.classList.contains('tv-gone')), age = hostNow() - t.se - (k === 'bd' ? tcPtMs(t) : 0);
+  if (x && k === 'pt'){ if (!x._on) tcCaDraw(x, t, 1e9); if (!x._ro && typeof ResizeObserver !== 'undefined'){ x._ro = new ResizeObserver(() => { if (x.isConnected && !x._on && tcTn()) tcCaDraw(x, tcTn(), 1e9); }); x._ro.observe(x); } }
+  if (!fresh) return; p._r = t.q + k; if (calm() || !x) return;
+  const A = (e, f, d, delay = 0, z) => e.animate(f, Object.assign({duration:d, delay, fill:'backwards', easing:'cubic-bezier(.2,.9,.3,1)'}, z)), D = {}; p.scrollTop = 0;
+  // cada avatar sai de onde estava no ato anterior, e os pontos dele vão junto; o resto da linha surge em volta
+  const fly = (e, q, dy, ms) => { const r = e.getBoundingClientRect(), z = r.width / e.offsetWidth || 1; A(e, [{transform:`translate(${(q.left - r.left) / z - dy[0]}px,${(q.top - r.top) / z - dy[1]}px) scale(${(q.height / r.height).toFixed(3)})`, transformOrigin:'0 0'}, {transform:'none', transformOrigin:'0 0'}], ms, 0, {easing:'cubic-bezier(.4,0,.15,1)'}); };
+  const come = dy => { x.querySelectorAll('[data-pk]').forEach(e => { const a = e.querySelector('.mav,.tv-av'), v = e.querySelector('.tc-sce,.tc-cat,.tc-cav'), q = o && o.get(e.dataset.pk), w = o && o.get('+' + e.dataset.pk), y = dy ? dy(e) : [0, 0]; if (q){ fly(a, q, y, 460); if (w && v && v.offsetWidth) fly(v, w, y, 560); e.querySelectorAll(':scope > *').forEach(c => { if (c !== a && c !== v && !c.contains(v)) A(c, [{opacity:0}, {opacity:1}], 260, 200); }); } else A(e, [{opacity:0}, {opacity:1}], 260, dy ? 90 : 0); }); x.querySelectorAll('.tc-cal,.tc-cai,.tc-scm').forEach(e => A(e, [{opacity:0}, {opacity:1}], 280, 160)); };
+  if (k === 'pt'){ const slow = age < 1400 + netSlack(); if (age > tcCaT(t).end && !slow){ come(); return; } tcCaRun(x, p, t, TC_ME.ptq === t.q || !slow ? age : Math.max(0, Math.min(age, 260))); TC_ME.ptq = t.q; return; }
   if (k !== 'bd') return;
   if (TC_ME.bdq === t.q || age > 1800 + netSlack()){ TC_ME.bdq = t.q; come(); return; } TC_ME.bdq = t.q;
-  const L = [...x.children], pos = L.map(e => [e.offsetLeft, e.offsetTop]), T1 = 560, T2 = 1220, END = 1800; L.forEach((e, i) => { const q = pos[+e.dataset.i0] || pos[i]; D[i] = [q[0] - pos[i][0], q[1] - pos[i][1]]; }); come(e => D[L.indexOf(e)][1]);
-  L.forEach((e, i) => { const [dx, dy] = D[i], up = +e.dataset.i0 > i; if (dx || dy){ if (up) e.classList.add('up'); A(e, [{transform:`translate(${dx}px,${dy}px)`}, {transform:`translate(${dx}px,${dy}px)`, offset: T2 / END, easing:'cubic-bezier(.45,0,.15,1)'}, {transform:'none'}], END, 0, {easing:'linear'}).onfinish = () => e.classList.remove('up'); }
-    A(e.querySelector('.tc-sci'), [{transform:'scaleX(var(--p0))'}, {transform:'scaleX(var(--p))'}], T2 - T1, T1, {easing:'cubic-bezier(.4,0,.2,1)'}); const g = e.querySelector('.tc-sce'); if (g.textContent) A(g, [{opacity:0, transform:'scale(.3)'}, {opacity:1, transform:'scale(1.3)', offset:.6}, {transform:'none'}], 380, 260); });
+  const L = [...x.children], pos = L.map(e => [e.offsetLeft, e.offsetTop]), T1 = 560, T2 = 1220, END = 1800; L.forEach((e, i) => { const q = pos[+e.dataset.i0] || pos[i]; D[i] = [q[0] - pos[i][0], q[1] - pos[i][1]]; }); come(e => D[L.indexOf(e)]);
+  L.forEach((e, i) => { const [dx, dy] = D[i], up = +e.dataset.i0 > i; if (dx || dy){ if (up) setTimeout(() => e.classList.add('up'), T2 - 40); A(e, [{transform:`translate(${dx}px,${dy}px)`}, {transform:`translate(${dx}px,${dy}px)`, offset: T2 / END, easing:'cubic-bezier(.45,0,.15,1)'}, {transform:'none'}], END, 0, {easing:'linear'}).onfinish = () => e.classList.remove('up'); }
+    A(e.querySelector('.tc-sci'), [{transform:'scaleX(var(--p0))'}, {transform:'scaleX(var(--p))'}], T2 - T1, T1, {easing:'cubic-bezier(.4,0,.2,1)'}); const g = e.querySelector('.tc-sce'); if (g.textContent && !(o && o.get('+' + e.dataset.pk))) A(g, [{opacity:0, transform:'scale(.3)'}, {opacity:1, transform:'scale(1.3)', offset:.6}, {transform:'none'}], 380, 260); });
   const T0 = performance.now(); let s1 = 0; const f = now => { if (!x.isConnected) return; const q = Math.min(1, Math.max(0, (now - T0 - T1) / (T2 - T1))), z = 1 - (1 - q) * (1 - q); L.forEach(e => { const a = +e.dataset.v0, b = +e.dataset.v, c = e.querySelector('.tc-sct'), tx = '' + Math.round(a + (b - a) * z); if (c && c.textContent !== tx) c.textContent = tx; }); if (q > 0 && !s1){ s1 = 1; if (Object.keys(t.g).length) tcSnd('placar'); } if (q < 1) requestAnimationFrame(f); }; f(T0);
   // mesa grande: a lista rola até a linha da própria pessoa
   if (!TV.on) setTimeout(() => { const e = x.isConnected && L.find(y => y.dataset.pk === myId()); if (e && !p.scrollTop && e.offsetTop + e.offsetHeight > p.clientHeight) p.scrollTo({top: e.offsetTop - p.clientHeight / 2 + e.offsetHeight / 2, behavior:'smooth'}); }, END + 300);
 }
+const tcScAt = root => { const o = new Map(); root.querySelectorAll('.tc-scx:not(.tv-gone) [data-pk]').forEach(e => { const a = e.querySelector('.mav,.tv-av'), v = e.querySelector('.tc-sce,.tc-cat,.tc-cav'); if (a) o.set(e.dataset.pk, a.getBoundingClientRect()); if (v && v.offsetWidth && v.textContent !== '0') o.set('+' + e.dataset.pk, v.getBoundingClientRect()); }); return o; };
 /* troca de ato no celular: pelo botão, ou sozinho quando a conta acaba */
 function tcScGo(k){
-  const t = tcTn(); if (!t || G.phase !== 'show') return; if (k) TC_ME.sv = {q: t.q, k}; const o = new Map(); modeEl.querySelectorAll('.tc-scx [data-pk]').forEach(e => { const a = e.querySelector('.mav'); if (a) o.set(e.dataset.pk, a.getBoundingClientRect()); });
-  TC_ME.so = o; renderMode(); TC_ME.so = null;
+  const t = tcTn(); if (!t || G.phase !== 'show') return; if (k) TC_ME.sv = {q: t.q, k}; TC_ME.so = tcScAt(modeEl); renderMode(); TC_ME.so = null;
 }
-function tcScArm(){ clearTimeout(TC_ME.sa); const t = tcTn(); if (!t || G.phase !== 'show' || gSealed() || tcScK() !== 'pt' || !TV.on && TC_ME.sv && TC_ME.sv.q === t.q) return; TC_ME.sa = setTimeout(() => { if (tcTn() && G.tn.q === t.q) TV.on ? tvSoon() : tcScGo(); }, Math.max(0, t.se + tcPtMs(t) - hostNow()) + 40); }
+function tcScArm(){ clearTimeout(TC_ME.sa); const t = tcTn(); if (!t || G.phase !== 'show' || gSealed() || tcScK() !== 'pt' || !TV.on && TC_ME.sv && TC_ME.sv.q === t.q) return; TC_ME.sa = setTimeout(() => { if (tcTn() && G.tn.q === t.q) if (TV.on){ TC_ME.so = tcScAt(TV.el); setTimeout(() => { TC_ME.so = null; }, 600); tvSoon(); } else tcScGo(); }, Math.max(0, t.se + tcPtMs(t) - hostNow()) + 40); }
 function tcShowHTML(){
-  const t = G.tn, seal = gSealed(), end = tcFim(), ctl = NET.role === 'host' || tcMine(), k = tcScK(), n = tcBdL(t).length, h = Math.max(n * 40 + 6, 44 + t.bk.length * 25 + 14 + t.hits.length * 40 + (t.N > t.hits.length ? 30 : 0)), tabs = [['pt', 'Pontos'], !seal && ['bd', 'Placar'], tcLogIn().L.length && ['log', 'Palpites']].filter(Boolean);
-  return `${mHead(t.hits.length ? (t.hits.length >= gPlayers().length - 1 ? 'Todos acertaram!' : `${t.hits.length} ${t.hits.length === 1 ? 'acertou' : 'acertaram'}`) : t.sk ? 'Vez encerrada' : 'Ninguém acertou', `${esc(gName(t.d))} desenhou · ${tcRd().toLowerCase()}`)}<div class="mb tc-sh"><div class="tc-shw">${tcMaskHTML(t, t.w)}${tcLvTag(t)}</div><div class="tc-st"><div class="tc-v" data-keep><div class="tc-vi" data-tcv="replay"></div></div></div>
+  const t = G.tn, seal = gSealed(), end = tcFim(), ctl = NET.role === 'host' || tcMine(), k = tcScK(), n = tcBdL(t).length, h = Math.max(n * 40 + 6, Math.ceil(tcCaH(t, tcCaK(t.hits.length)) * 1.14)), tabs = [['pt', 'Pontos'], !seal && ['bd', 'Placar'], tcLogIn().L.length && ['log', 'Palpites']].filter(Boolean);
+  return `${mHead(t.hits.length ? (t.hits.length >= gPlayers().length - 1 ? 'Todos acertaram!' : `${t.hits.length} ${t.hits.length === 1 ? 'acertou' : 'acertaram'}`) : t.sk ? 'Vez encerrada' : 'Ninguém acertou', `${esc(gName(t.d))} desenhou · ${tcRd().toLowerCase()}`)}<div class="mb tc-sh"><div class="tc-shw">${tcMaskHTML(t, t.w)}${tcLvTag(t)}</div><div class="tc-st"><div class="tc-v" data-keep style="--ar:${TCM.ref ? (TCM.ref.w / TCM.ref.h).toFixed(4) : .75}"><div class="tc-vi" data-tcv="replay"></div></div></div>
     ${t.go ? `<p class="tc-go2"><b class="tc-vt2">${esc(gName(t.go))}</b> chegou a ${ptTx(G.cfg.goal)}. ${end ? 'A partida acaba aqui.' : 'A partida acaba quando todos desenharem nesta rodada.'}</p>` : ''}${tabs.length > 1 ? `<div class="seg tc-sg" data-seg="tcsc">${tabs.map(([v, l]) => `<button data-tc="sv" data-v="${v}" ${pressed(v === k)}>${l}</button>`).join('')}</div>` : ''}
     <div class="tc-sc" style="--sh:${h}px">${k === 'log' ? tcLogHTML('tcLog', 'tc-lsh') : k === 'bd' ? tcBdHTML(t) : tcPtHTML(t)}</div>${seal ? '<p class="tc-pt tc-sl2">Última rodada: o total só aparece no fim.</p>' : ''}</div>
     <div class="mf">${ctl ? `<button class="nbtn pri press" data-tc="next">${end ? 'Ver resultado' : 'Próximo desenho'}</button>` : '<span class="mwait">Aguardando o próximo desenho</span>'}</div>`;
@@ -17076,6 +17145,12 @@ function tcClick(e){
 /* ---------- Telão ---------- */
 /* a folha na TV: o maior tamanho desta forma no lugar que a cena reservou (TC_ME.bx = altura e largura) */
 function tcTvBox(e, ar){ const v = e.closest('.tc-tv'), b = TC_ME.bx; if (!v || !b) return; const w = Math.min(b[0] * ar, b[1]); v.style.setProperty('--w', w.toFixed(0) + 'px'); v.style.setProperty('--h', (w / ar).toFixed(0) + 'px'); }
+/* no fim do desenho a folha dá lugar à trilha dos pontos: ela anda e diminui, em vez de saltar */
+function tcTvMove(root, sh, q){
+  const L = ['.tc-ts', '.tc-tw', '.tc-tm'].map(k => root.querySelector(k)); if (!L[0]) return; if (!sh){ TC_ME.tsb = {q, L: L.map(e => e && e.getBoundingClientRect())}; return; }
+  const o = TC_ME.tsb; TC_ME.tsb = null; if (!o || o.q !== q || calm()) return; const R = L.map(e => e && e.getBoundingClientRect());
+  L.forEach((e, i) => { const a = o.L[i], b = R[i]; if (!e || !a || !a.width || !b.width) return; const z = b.width / e.offsetWidth || 1, x = (a.left + a.width / 2 - b.left - b.width / 2) / z, y = (a.top + a.height / 2 - b.top - b.height / 2) / z, k = i ? 1 : a.width / b.width; if (Math.abs(x) + Math.abs(y) < 3 && Math.abs(k - 1) < .01) return; e.animate([{transform:`translate(${x}px,${y}px) scale(${k})`}, {transform:'none'}], {duration:560, easing:'cubic-bezier(.4,0,.15,1)'}); });
+}
 function tvTracoScene(){
   const t = G.tn, ph = G.phase;
   if (ph === 'setup') return tvLounge('traco');
@@ -17086,14 +17161,15 @@ function tvTracoScene(){
   // a folha manda na cena: em pé fica no meio, com a palavra de um lado e a mesa do outro; deitada ganha a largura
   // em pé: relógio e palavra lado a lado no alto, a folha com o que sobra, a mesa em colunas e o registro embaixo
   const rows = Math.max(1, ids.length), pc = rows > 8 ? 3 : 2, em = port ? Math.min(S1.w / 25, S1.h / 46) : Math.min(S1.w * .235 / 15.5, S1.h / 30), pr = Math.ceil(rows / pc), rh = port ? Math.min(2.7, 11 / pr) : Math.min(2.9, S1.h * .56 / em / rows);
-  const h = port ? S1.h - em * (7.6 + 1.6 + pr * rh + (tvPriv() ? 1 : 8.2)) : S1.h, mw = port ? S1.w : S1.w * .52, w = Math.min(h * ar, mw); TC_ME.bx = [h, mw];
+  const sP = sh && port ? Math.max(pr * rh + (tvPriv() ? 1.6 : 8.8), Math.min(S1.h * .5, tcCaH(t, Math.min(t.hits.length || 1, 6)) * 1.7) / em) : 0, h = port ? S1.h - em * (7.6 + 1.6 + (sh ? sP - .6 : pr * rh + (tvPriv() ? 1 : 8.2))) : S1.h, mw = port ? S1.w : S1.w * (sh ? .31 : .52), w = Math.min(h * ar, mw); TC_ME.bx = [h, mw];
   // fim da vez: a conta dos pontos e depois o placar, no lugar da mesa e dos palpites
-  const sk = sh && tcScK(), sn = sh ? tcBdL(t).length : 1, sH = port ? pr * rh + (tvPriv() ? 1.6 : 8.8) : 29, u2 = [1.15 + (t.bk || []).length * .66, t.hits.length + .8], su = !sh ? 1 : sk === 'bd' ? (port ? Math.ceil(sn / 2) : sn) : port ? Math.max(...u2) : u2[0] + u2[1] + .4, sr = Math.min(3.1, sH / su), sc = !sh ? '' : `<div class="tc-sc tc-sctv" data-k="sc" data-list style="--sr:${sr.toFixed(2)}em;--sd:${(port ? Math.min(2.5, sH / u2[0]) : sr).toFixed(2)}em;--sn:${Math.ceil(sn / 2)}">${sk === 'bd' ? tcBdHTML(t) : tcPtHTML(t)}</div>`;
+  const sk = sh && tcScK(), sn = sh ? tcBdL(t).length : 1, sH = port ? sP : 29, sW = port ? S1.w : (S1.w - w - em * 4) * .64, sr = Math.min(3.1, sH / (port ? Math.ceil(sn / 2) : sn)), [cu, cK] = sh ? tcCaFitTv(t, port ? Math.min(sW, S1.h * .62) : sW, sH * em) : [1, 1];
+  const sc = !sh ? '' : `<div class="tc-sc tc-sctv" data-k="sc" data-list style="--sr:${sr.toFixed(2)}em;--sn:${Math.ceil(sn / 2)}">${sk === 'bd' ? tcBdHTML(t) : tcPtHTML(t, cK, cu, (sW - 18 * cu) / cK - 8)}</div>`;
   return {k:'tc' + t.q, t: sh ? (t.hits.length ? (t.hits.length >= ids.length ? 'Todos acertaram!' : `${t.hits.length} de ${ids.length} acertaram`) : t.sk ? 'Vez encerrada' : 'Ninguém acertou') : `${tvNm(t.d)} desenha`, s:`${tcRd().toLowerCase()} · desenho ${G.ti + 1} de ${G.order.length}`, strip:false, cls:'tc-tvd', h:`<div class="tc-tv ${port ? 'port' : ''} ${sh ? 'sh' : ''}" data-k="tv" data-box data-list style="--e:${em.toFixed(1)}px;--w:${w.toFixed(0)}px;--h:${(w / ar).toFixed(0)}px;--pc:${pc};--sh:${S1.h.toFixed(0)}px;--rh:${rh.toFixed(2)}em;height:${S1.h.toFixed(0)}px">
     <div class="tc-tl" data-k="l" data-list>${sh ? '' : tvClockHTML()}<div class="tc-tw ${/ /.test(sh ? t.w : t.mk) ? 'tc-w2' : ''}" data-k="w">${tcMaskHTML(t, sh ? t.w : '')}</div><div class="tc-tm" data-k="m">${tcLvTag(t)}<span class="tc-tx">${sh ? (t.go ? `${tvNm(t.go)} chegou a ${ptTx(G.cfg.goal)}: última rodada` : '') : [t.lv ? `vale ${tcX(tcLv(t)[1])} para ${tvNm(t.d)}` : '', t.tw !== 'free' ? TC_TW[t.tw][0].toLowerCase() + (t.bp ? ` (+${t.bp})` : '') : ''].filter(Boolean).join(' · ')}</span></div></div>
     <div class="tc-ts" data-k="s"><div class="tc-v tc-tvv" data-k="v" data-keep><div class="tc-vi" data-tcv="live"></div></div></div>
     <div class="tc-tr" data-k="r" data-list>${sh ? sc : `<div class="tc-tg" data-k="g" data-list>${ids.map(id => { const i = ord(id); return `<div class="tc-tp ${i >= 0 ? 'ok' : ''}" data-k="p${esc(id)}" style="--c:${tvAcc(id)}">${tvAv(id)}<span class="tc-tpn">${tvNm(id)}</span><strong class="tc-tpp">${i >= 0 ? '+' + (TC_GP[i] || 3) : ''}</strong></div>`; }).join('')}</div>${tvPriv() ? '' : tcLogHTML('', 'tc-tf')}`}</div></div>`,
-    post: root => { tcHydrate(root); tcLogSync(root.querySelector('.tc-log')); tcHear(); if (sh){ tcScRun(root); tcScArm(); } if (sh && TC_ME.tvq !== t.q){ TC_ME.tvq = t.q; const v = root.querySelector('.tc-vi'); if (v && v._v){ if (t.hits.length && !TV.leve) tcConf(v.parentNode); if (!calm()) setTimeout(() => { if (v._v && v._v.on) v._v.replay(2600); }, 1100); } } }};
+    post: root => { if (!sh) TC_ME.trw = (root.querySelector('.tc-tr') || {}).offsetWidth; else root.querySelectorAll('.tc-tr > .tv-gone').forEach(e => { if (TC_ME.trw){ e.style.width = TC_ME.trw + 'px'; e.style.left = 'auto'; } e.getAnimations().forEach(x => { x.playbackRate = 2; }); }); tcTvMove(root, sh, t.q); tcHydrate(root); tcLogSync(root.querySelector('.tc-log')); tcHear(); if (sh){ tcScRun(root, TC_ME.so); tcScArm(); } if (sh && TC_ME.tvq !== t.q){ TC_ME.tvq = t.q; const v = root.querySelector('.tc-vi'); if (v && v._v){ if (t.hits.length && !TV.leve) tcConf(v.parentNode); if (!calm()) tcReplay(v._v, 2400); } } }};
 }
 /* ---------- jogadores de mentira: desenhos guardados, soltos como se fossem feitos com o dedo ---------- */
 const TC_SK = {
@@ -19079,7 +19155,7 @@ async function tcLab(what, W){
   if (what === 'tcquase'){ say(me, 'gata'); await W(1500); return; }
   if (what === 'tchit'){ act({t:'tcG', x:'peixe', at: Date.now()}); await W(2600); return; }
   if (what === 'tczero'){ if (n > 3) say(O[3], 'barraca'); await W(900); t.at = 0; tcClose(t.q); await W(tcPtMs(t) + 2400); return; }
-  tcAct(t.d, {t:'tcHint'}); const R = O.filter(i => i !== t.d && i !== me).concat(me); for (const i of R){ say(i, 'bolo'); await W(Math.max(260, 700 - n * 40)); } await W(TC_HT.close + tcPtMs(Object.assign({}, t, {bk: [1, 2, 3]})) + 2600);
+  tcAct(t.d, {t:'tcHint'}); const R = O.filter(i => i !== t.d && i !== me).concat(me); for (const i of R){ say(i, 'bolo'); await W(Math.max(260, 700 - n * 40)); } await W(TC_HT.close + tcPtMs(t) + 2600);
 }
 async function caLab(what, W){
   labStart('cara'); await caBank(); await W(30); const me = myId(), ids = gPlayers().map(r => r.id), O = [me, ...ids.filter(i => i !== me)], n = O.length; Object.assign(G.cfg, {rounds:10, vtime:30, vt: what === 'cahand' ? 'hand' : 'cel'});
