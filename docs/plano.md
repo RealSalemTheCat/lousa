@@ -667,3 +667,8 @@ Pedido (30/12): a turma joga sem saber quanto a partida vai durar e sem acompanh
 3. **Junta 5**: “rodada 1 de 2” em todas as telas. Na revelação, os pontos da rodada somam a cada par: os da pessoa no celular, os de todos ao lado do nome no Telão.
 
 Teste: `node tests/andamento.js`. Falta: o dono conferir no celular e na TV.
+
+## 36. Ícone novo do app (v249; falta o dono conferir na tela inicial)
+
+Pedido (30/12): o ícone estava defasado. Entre sete propostas ele escolheu “Leque de lado”: o quadro com Aa sublinhado e o ponto laranja, com três cartas abrindo atrás. O leque ficou um pouco mais aberto que no mockup, para as três cores aparecerem em tamanho pequeno. O Android ganhou arquivos próprios para o recorte (antes a beirada do quadro podia ser cortada) e o iPhone, o tamanho dele. Desenho: `tools/icone.js`.
+Quem já tem o app instalado no Android pode precisar aceitar a troca no menu do Chrome (“Revisar atualização do app”) ou reinstalar; no iPhone, é preciso adicionar de novo à tela inicial.

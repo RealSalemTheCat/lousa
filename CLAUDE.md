@@ -15,6 +15,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 | `final.js` | a final em 3D das partidas (cena, torres, pódio, painel); carregado no meio da partida, com `vendor/three.min.js` |
 | `palavras.js` | banco de palavras do Super Senha (`docs/banco-de-palavras.md`) |
 | `perguntas.js` | banco de perguntas do É a Sua Cara (formato no cabeçalho do arquivo) |
+| `icon-leque-*.png` | ícone do app (“Leque de lado”, escolha do dono); saem todos de `node tools/icone.js`, nunca edite à mão. O recorte do Android usa os `-mask-`: o que importa cabe no círculo de 80%. **Mudou o desenho, mude o nome dos arquivos** (e `manifest`, `sw.js`, `index.html`): com o nome igual, o Chrome não percebe a troca em quem já instalou |
 | `vendor/` | bibliotecas de terceiros (não editar) |
 | `mockups/` | páginas soltas de proposta visual para o dono validar |
 | `tests/` | testes Playwright (ver abaixo) |
