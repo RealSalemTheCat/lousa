@@ -50,7 +50,7 @@ const FAKE = `(() => { const et = new EventTarget(); const v = {k: 0}; const B =
     await H.ev(`MV.cxa[1] = 'Festa junina'`); await H.ev(`cxGo(0, 1)`); await inp.fill('Festa junina'); await H.waitForTimeout(700); await fits('com aviso'); await H.shot('kb-'+lay+TAG+'-aviso');
     // teclado aberto: abre a Sala, troca de aba, fecha (o celular fecha o teclado quando o campo perde o foco)
     await H.ev(`openSheet('room','sala')`); await H.waitForTimeout(150); await H.evaluate(() => window.__kb(0)); await H.waitForTimeout(400);
-    for (const t of ['modos','rodada','placar','sala']){ await H.click(`#tabs [data-tab="${t}"]`); await H.waitForTimeout(350); }
+    for (const t of ['modos','placar','sala']){ await H.click(`#tabs [data-tab="${t}"]`); await H.waitForTimeout(350); }
     await H.ev(`closeSheet()`); await H.waitForTimeout(1000);
     const z = await H.evaluate(() => { const M = document.querySelector('.mode'), r = M.getBoundingClientRect(), a = document.querySelector('#app').getBoundingClientRect(); return {mode: [Math.round(r.top), Math.round(r.bottom), getComputedStyle(M).display, M.hidden], app: [Math.round(a.top), Math.round(a.bottom)], modeStyle: M.getAttribute('style'), cls: M.className}; });
     console.log('  depois da Sala', JSON.stringify(z)); if (z.mode[2] === 'none' || z.mode[3] || z.mode[1] - z.mode[0] < 400) fails.push('SALA ' + lay); await H.shot('kb-'+lay+TAG+'-sala');

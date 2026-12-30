@@ -1,6 +1,6 @@
 // Janela da Sala e escolha de jogos ("estante de capas"). Falha com:
 //  ABAS      as abas mudam de lugar quando se troca de aba (a janela mudou de altura)
-//  ROLA      a vitrine precisa rolar (anfitrião sem jogo, acima de 700 px de altura: com 8 jogos, telas menores mostram o começo da última fileira e rolam)
+//  ROLA      menos de duas fileiras de capas inteiras à vista ao abrir (anfitrião sem jogo, acima de 800 px de altura)
 //  ALTURA    as capas têm alturas diferentes
 //  ARTE      a arte sai da capa
 //  CORTA     texto do cartão cortado ou saindo do cartão
@@ -33,7 +33,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
         if (fase === 'sala') await room(H, 5);
         if (fase === 'jogo'){ await H.ev(`closeSheet()`); await H.ev(`startMode('con')`); await H.waitForTimeout(600); }
         const tops = {};
-        for (const t of ['sala', 'modos', 'rodada', 'placar']){
+        for (const t of ['sala', 'modos', 'placar']){
           await H.ev(`openSheet('room','${t}')`); await H.waitForTimeout(700);
           tops[t] = await H.ev(`Math.round(document.querySelector('#tabs').getBoundingClientRect().top)`);
         }
@@ -61,7 +61,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
         const top = m.cards.filter(c => c.k.startsWith('alto')).map(c => c.k.slice(5)), want = fase === 'fora' ? '' : fase === 'jogo' ? 'con' : 'free';
         if (top.join() !== want || (want && m.cards.some(c => c.k === want))) fail('AGORA', `${tag} ${fase} no alto: ${top.join()}`);
         if (fase === 'jogo' && !await H.evaluate(async () => { for (let i = 0; i < 40; i++){ if (document.querySelector('.gc-top .gc-a').getAnimations({subtree: true}).length) return true; await new Promise(r => setTimeout(r, 100)); } return false; })) fail('PARADA', tag);
-        if (fase === 'sala' && h > 700 && m.scroll > 2) fail('ROLA', `${tag} sobra ${m.scroll}px`);
+        if (fase === 'sala' && h > 800 && !await H.ev(`[...sheetBody.querySelectorAll('.gcard')].slice(0, 4).every(c => c.getBoundingClientRect().bottom < innerHeight)`)) fail('ROLA', `${tag} menos de duas fileiras de capas à vista`);
         // tocar num cartão abre o jogo 
         if (fase === 'sala'){ await H.click('.gcard.g-stop'); await H.waitForTimeout(400);
           if (await H.ev(`G ? G.mode : ''`) !== 'stop') fail('TOQUE', `${tag} tocar na Adedonha não abriu o jogo`); }
@@ -75,7 +75,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
       // regras que pegam a vitrine sem citar a vitrine
       if (w === 390){
         const hits = await H.evaluate(css => {
-          const els = [...document.querySelectorAll('.gpick, .gpick *')], hits = {};
+          const els = [...document.querySelectorAll('.gpick, .gpick *')].filter(e => !e.closest('.gc-now, .mgroup')), hits = {};
           const walk = rules => { for (const r of rules){
             if (r.cssRules && !r.selectorText){ if (r.media && !matchMedia(r.media.mediaText).matches) continue; walk(r.cssRules); continue; }
             if (!r.selectorText) continue;

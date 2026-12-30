@@ -144,6 +144,9 @@ Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, dupli
    até o dono escolher o mockup dos menus. Nomes de propaganda (`ads-`, `adv-`) não servem de prefixo: bloqueadores escondem esses elementos.
 5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.
 
+**Menus novos e o resto do CSS, juntos (30/12/2026, pedido do dono; publicado na v250).** Desenho e as três abas da Sala aprovados por ele. Preparação dos
+oito jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo com as mesmas peças (`mn-`), classes antigas apagadas, e o Super Senha sem tag solta. Ver a seção 37.
+
 À parte da migração: palavra que quebrava no meio em 360 px (conferência da Adedonha e cartas do sorteio do Conexões) agora diminui, e a situação
 desce para a linha de baixo quando não cabe ao lado; `tests/palavras-partidas.js` confere todas as telas. Publicado na v169.
 
@@ -673,7 +676,17 @@ Teste: `node tests/andamento.js`. Falta: o dono conferir no celular e na TV.
 Pedido (30/12): o ícone estava defasado. Entre sete propostas ele escolheu “Leque de lado”: o quadro com Aa sublinhado e o ponto laranja, com três cartas abrindo atrás. O leque ficou um pouco mais aberto que no mockup, para as três cores aparecerem em tamanho pequeno. O Android ganhou arquivos próprios para o recorte (antes a beirada do quadro podia ser cortada) e o iPhone, o tamanho dele. Desenho: `tools/icone.js`.
 Quem já tem o app instalado no Android pode precisar aceitar a troca no menu do Chrome (“Revisar atualização do app”) ou reinstalar; no iPhone, é preciso adicionar de novo à tela inicial.
 
-## 37. Todos os jogadores sempre na fila (pronto no branch; falta o ok do dono para publicar e conferir no celular e na TV)
+## 37. Menus iguais, três abas na Sala e aviso de versão nova (publicado na v250; falta o dono conferir no celular)
+
+1. **Menus** com um desenho só em todo o app. Sala com Pessoas, Jogar e Placar; o que era da aba Rodada virou "Regras da lousa", dentro de Jogar.
+2. **Janelas sem animação**: a causa era a troca de uma janela por outra com a folha aberta (a do tempo, por exemplo), que só mudava o conteúdo. Uma regra única (`sheetSwap`) e um teste (`janelas.js troca`).
+3. **Versão e laboratório nos três pontinhos**: a versão no rodapé; o laboratório em janela própria, a um toque, escondido de quem não o liberou (7 toques na versão).
+4. **Versão nova**: ponto nos três pontinhos e "Atualizar" ali mesmo, voltando à partida no mesmo ponto (`atualiza.js`).
+5. **CSS**: conflitos conhecidos em `classes-conhecidos.txt` caíram de 298 para o que a lista diz hoje; o Super Senha não tem mais tag solta.
+
+Falta o dono conferir no aparelho os menus, a troca de janelas e a primeira atualização pelo botão (só a partir da v251: quem está numa versão mais antiga ainda precisa fechar e abrir o app).
+
+## 38. Todos os jogadores sempre na fila (pronto no branch; falta o ok do dono para publicar e conferir no celular e na TV)
 
 Pedido (30/12): no Junta 5, quem saía ou não escrevia sumia da fila do alto, e na votação não dava para saber quem faltava.
 

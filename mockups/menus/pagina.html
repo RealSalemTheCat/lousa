@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menus novos da Lousa</title>
+<meta name="claude:search" content="Comparação do desenho dos menus de um app de lousa e jogos de festa. A pessoa alterna entre preparação de partida, ajustes e sala, e entre o desenho novo e o de hoje, com o app funcionando na página.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0e);--ink:light-dark(#17171a,#f3f1ec);--soft:light-dark(#5c5a55,#a9a7a1);--pit:light-dark(#e6e2da,#232328);--up:light-dark(#fff,#47474f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:600 15px/1.2 system-ui,sans-serif}
+header{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;justify-content:center}
+.g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border-radius:12px;background:var(--pit);flex:1 1 200px;max-width:420px}
+.g button{height:40px;border:0;border-radius:9px;background:none;color:var(--soft);font:inherit;cursor:pointer}
+.g button[aria-pressed=true]{background:var(--up);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+main{flex:1;position:relative;min-height:0;width:100%;max-width:480px;margin:0 auto}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+p{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:var(--soft);background:var(--bg);transition:opacity .3s;pointer-events:none}
+p.fim{opacity:0}
+</style></head><body>
+<header><div class="g" id="t"><button id="b-prep" data-t="prep" aria-pressed="true">Preparação</button><button id="b-aju" data-t="aju" aria-pressed="false">Ajustes</button><button id="b-sala" data-t="sala" aria-pressed="false">Sala</button></div>
+<div class="g" id="q"><button id="b-novo" data-q="1" aria-pressed="true">Desenho novo</button><button id="b-hoje" data-q="" aria-pressed="false">Como é hoje</button></div></header>
+<main><iframe src="app.html" id="f" title="Lousa"></iframe><p id="c">Abrindo o app…</p></main>
+<script>{
+const $=i=>document.getElementById(i),e={t:'prep',q:'1'};let primeiro=1;
+const manda=()=>{const m={mn:e.t,novo:!!e.q};if(primeiro)m.esq=getComputedStyle(document.documentElement).colorScheme==='dark'||(getComputedStyle(document.documentElement).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';$('f').contentWindow.postMessage(m,'*')};
+for(const k of['t','q'])$(k).addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;e[k]=b.dataset[k];for(const o of $(k).children)o.setAttribute('aria-pressed',o===b);manda()});
+addEventListener('message',x=>{if(x.source===$('f').contentWindow&&x.data&&x.data.mnok){manda();primeiro=0;setTimeout(()=>$('c').classList.add('fim'),500)}});
+}</script></body></html>

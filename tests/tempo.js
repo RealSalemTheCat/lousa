@@ -42,7 +42,7 @@ const TELAS = (process.argv[2] || 'livre,fluxo,con,rsd,rsg,stop,voto,parar,janel
         await w(600); const z = await H.ev(`JSON.stringify([win, modeEl.hidden, G.phase])`); if (z !== '[null,false,"setup"]') bad('JANELA', m + ' voltou para ' + z);
       }
       await H.ev(`openSheet('room', 'rodada')`); await w(500); await H.evaluate(() => document.querySelector('#sheetBody [data-tj=open]').click()); await w(500); await H.click('[data-tj=close]'); await w(500);
-      if (await H.ev(`win + gtab`) !== 'roomrodada') bad('JANELA', 'não voltou para a aba Rodada'); fails.push(...H.errs.map(e => 'ERRO ' + e)); return; }
+      if (await H.ev(`win + gtab`) !== 'room' + await H.ev(`lsOn() ? 'rodada' : 'modos'`)) bad('JANELA', 'não voltou para a Sala'); fails.push(...H.errs.map(e => 'ERRO ' + e)); return; }
     // leva cada jogo até a tela com tempo
     const go = {livre: `(startTimer(20000), 1)`, fluxo: `(startMode('fluxo'), S.g.revMode = 'timer', act({t:'start'}), 1)`, con: `(startMode('con'), act({t:'start'}), 1)`, stop: `(startMode('stop'), 1)`, voto: `(startMode('stop'), 1)`, rsd: `(startMode('rabisco'), act({t:'cfg', k:'src', v:'app'}), 1)`, rsg: `(startMode('rabisco'), act({t:'cfg', k:'src', v:'app'}), 1)`}[k];
     await H.ev(go); await w(700);

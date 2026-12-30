@@ -1,4 +1,4 @@
-// Vitrine de jogos: cabe sem rolar (celular alto e baixo), e a folha NÃO é redesenhada quando nada muda
+// Vitrine de jogos: a folha NÃO é redesenhada quando nada muda, em celular alto e baixo (o que fica à vista sem rolar: vitrine.js)
 // (redesenhar reinicia animações e parece que "atualizou").
 const { launch, phone, room, done } = require('./lib');
 (async () => {
@@ -11,7 +11,7 @@ const { launch, phone, room, done } = require('./lib');
     await H.ev(`(sheetBody.querySelector('.gpick').dataset.mark = '1', 1)`); await H.ev('syncSheet()'); await H.ev('simAddBot()'); await H.waitForTimeout(1500);
     const same = await H.ev(`!!sheetBody.querySelector('.gpick[data-mark]')`);
     console.log(sch, 'sobra de rolagem', sc, 'mesmo DOM', same);
-    if (sc > 2 || !same) H.errs.push(`vitrine: rolagem ${sc}, redesenhou ${!same}`);
+    if (!same) H.errs.push('vitrine redesenhou');
   }
   await done(b, pages);
 })();

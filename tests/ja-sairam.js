@@ -11,9 +11,9 @@ const { launch, phone, room, wait } = require('./lib');
     for (const [jogo, K, ban, bank, tx, fit] of [['senha', 'ssUsed', 'ssBan', 'ssBank()', 'SSB.map(x => x.w)', `ssBankFit(Object.assign({}, G.cfg, {diff:[1, 2, 3]})).map(x => x.w)`], ['impostor', 'imUsed', 'ssBan', 'ssBank()', 'SSB.map(x => x.w)', `imPool(Object.assign({}, G.cfg, {diff:[1, 2, 3], tipo:['s', 'c', 'e']})).map(x => x.w)`], ['cara', 'caUsed', 'caBan', 'caBank()', 'CAB.map(x => x.t)', '']]){
       await H.ev(`(startMode('${jogo}'), 1)`); await H.ev(`${bank}.then(() => 1)`); await wait(700);
       const W = await H.ev(`(() => { const T = ${tx}, L = [...new Set(T)].filter((x, i) => i % 7 === 0).slice(0, 150); S.g.${K} = L.map(normT); S.g.ssBan = []; S.g.caBan = []; MV.lastHtml = ''; renderMode(); return L; })()`); const rows = () => H.$$eval('#hsW .hs-w', L => L.map(e => e.textContent));
-      await H.evaluate(() => document.querySelector('.hs-r').scrollIntoView({block:'center'})); await wait(300); await shot(jogo + '-0');
-      const lin = await H.evaluate(() => { const r = document.querySelector('.hs-r'), q = r.getBoundingClientRect(); return [...r.children].some(e => e.getBoundingClientRect().right > q.right + 1 || e.scrollWidth > e.clientWidth + 1); }); if (lin) no('CORTA', jogo + ' linha da preparação');
-      await H.click('.hs-r .hs-b'); await wait(600); await shot(jogo + '-1'); await corta(jogo);
+      await H.evaluate(() => document.querySelector('.mn-qr').scrollIntoView({block:'center'})); await wait(300); await shot(jogo + '-0');
+      const lin = await H.evaluate(() => { const r = document.querySelector('.mn-qr'), q = r.getBoundingClientRect(); return [...r.children].some(e => e.getBoundingClientRect().right > q.right + 1 || e.scrollWidth > e.clientWidth + 1); }); if (lin) no('CORTA', jogo + ' linha da preparação');
+      await H.click('.mn-qr .mn-qb'); await wait(600); await shot(jogo + '-1'); await corta(jogo);
       let R = await rows(); if (R[0] !== W[149] || R[1] !== W[148] || R.length !== 60) no('LISTA', `${jogo} ${R.length} ${R[0]}`);
       // tirar: volta ao sorteio e a linha sai
       await H.click('#hsW [data-hs="del"]'); await wait(700); R = await rows(); if (R[0] !== W[148] || await H.ev(`S.g.${K}.includes(normT(${JSON.stringify(W[149])}))`)) no('TIRA', jogo);
@@ -24,8 +24,8 @@ const { launch, phone, room, wait } = require('./lib');
       // rolar traz o resto; buscar acha uma do fim da lista
       for (let i = 0; i < 8; i++){ await H.evaluate(() => { const e = document.querySelector('#hsW .ss-bnbd'); e.scrollTop = e.scrollHeight; }); await wait(120); } if ((await rows()).length !== 149) no('ROLA', jogo + ' ' + (await rows()).length);
       await H.fill('#hsW .ss-bnin', W[3].toUpperCase()); await wait(200); if (!(await rows()).includes(W[3])) no('BUSCA', jogo); await H.fill('#hsW .ss-bnin', 'zzzz'); await wait(200); if ((await rows()).length) no('BUSCA', jogo + ' nada');
-      await H.click('#hsW [data-hs="close"].nbtn'); await wait(600); if (await H.$('#hsW')) no('LISTA', jogo + ' não fecha'); if (await H.$eval('.hs-n', e => e.textContent) !== '149') no('LISTA', jogo + ' conta');
-      await H.ev(`(S.g.${K} = [], MV.lastHtml = '', renderMode(), 1)`); if (!await H.$eval('.hs-r .hs-b', e => e.disabled)) no('LISTA', jogo + ' vazia');
+      await H.click('#hsW [data-hs="close"].nbtn'); await wait(600); if (await H.$('#hsW')) no('LISTA', jogo + ' não fecha'); if (await H.$eval('.mn-qr .mn-qn', e => e.textContent) !== '149') no('LISTA', jogo + ' conta');
+      await H.ev(`(S.g.${K} = [], MV.lastHtml = '', renderMode(), 1)`); if (!await H.$eval('.mn-qr .mn-qb', e => e.disabled)) no('LISTA', jogo + ' vazia');
       await H.ev(`(endMode(), 1)`); await wait(500);
     }
     // famosos e memes no Três Fases

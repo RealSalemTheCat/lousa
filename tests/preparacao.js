@@ -13,9 +13,9 @@ const JOGOS = ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', '
     const feitos = [];
     for (let i = 0; i < 70; i++){
       const r = await H.evaluate(async ({ feitos, foto }) => {
-        const mb = document.querySelector('.mode .mb'), q = '.seg button,.tg,.ss-gpick button';
-        const id = e => { const l = e.closest('.mrow'); return (l && l.firstElementChild !== e ? l.firstElementChild.textContent : '') + '|' + ((e.closest('[data-seg]') || e).dataset.seg || '') + '|' + (e.matches('.tg') ? 'chave' + e.getAttribute('aria-pressed') : e.textContent.trim()); };
-        const e = [...mb.querySelectorAll(q)].find(x => x.getClientRects().length && !x.closest('.fl-out') && !feitos.includes(id(x)) && (x.matches('.tg') || x.getAttribute('aria-pressed') === 'false')); if (!e) return null;
+        const mb = document.querySelector('.mode .mb'), q = '.seg button,.mn-g button,[role=switch],.ss-gpick button';
+        const id = e => { const l = e.closest('.mrow'); return (l && l.firstElementChild !== e ? l.firstElementChild.textContent : '') + '|' + ((e.closest('[data-seg]') || e).dataset.seg || '') + '|' + (e.matches('[role=switch]') ? 'chave' + e.getAttribute('aria-checked') : e.textContent.trim()); };
+        const e = [...mb.querySelectorAll(q)].find(x => x.getClientRects().length && !x.closest('.fl-out') && !feitos.includes(id(x)) && (x.matches('[role=switch]') || x.getAttribute('aria-pressed') === 'false')); if (!e) return null;
         const k = id(e), caixa = mb.getBoundingClientRect(); mb.scrollTop += e.getBoundingClientRect().top - caixa.top - 30;   // a linha de cima fica cortada pela borda
         await new Promise(f => setTimeout(f, 60));
         const y0 = e.getBoundingClientRect().top, st = mb.scrollTop, R = { k, saiu: 0, bad: [] }; e.click();
@@ -23,7 +23,7 @@ const JOGOS = ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', '
           for (const o of document.querySelectorAll('.fl-out')){ R.saiu++; const c = o.getBoundingClientRect(); if ((c.top < caixa.top - 1 || c.bottom > caixa.bottom + 1) && !mb.contains(o.offsetParent)) R.bad.push('ESCAPA ' + o.textContent.trim().slice(0, 40)); }
           performance.now() - t < 330 ? requestAnimationFrame(f) : ok(); }; f(); });
         const n = [...mb.querySelectorAll(q)].find(x => x.textContent === e.textContent && Math.abs(x.getBoundingClientRect().top - y0) < 2);
-        if (st > 0 && mb.scrollTop > 0 && mb.scrollTop < mb.scrollHeight - mb.clientHeight - 1 && !e.matches('.tg') && !n) R.bad.push('EMPURRA ' + Math.round(([...mb.querySelectorAll(q)].filter(x => x.textContent === e.textContent).map(x => x.getBoundingClientRect().top - y0).sort((a, b) => Math.abs(a) - Math.abs(b))[0] || 0)) + ' px');
+        if (st > 0 && mb.scrollTop > 0 && mb.scrollTop < mb.scrollHeight - mb.clientHeight - 1 && !e.matches('[role=switch]') && !n) R.bad.push('EMPURRA ' + Math.round(([...mb.querySelectorAll(q)].filter(x => x.textContent === e.textContent).map(x => x.getBoundingClientRect().top - y0).sort((a, b) => Math.abs(a) - Math.abs(b))[0] || 0)) + ' px');
         for (let i = 0; i < 20 && document.querySelector('.fl-out'); i++) await new Promise(f => setTimeout(f, 60));   // computador ocupado atrasa o fim da passagem
         if (document.querySelector('.fl-out')) R.bad.push('SOBRA');
         return R; }, { feitos });

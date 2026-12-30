@@ -79,6 +79,7 @@ MESAS=8,16 CEL=320x568 TV=800x1280 LIM=600 run fila-todos.js
 run filas.js con
 run filas.js stop
 run tv-fluxo-anim.js flow
+run atualiza.js
 run teclado.js
 CEL=360x740 run teclado.js
 CEL=412x915 run teclado.js
