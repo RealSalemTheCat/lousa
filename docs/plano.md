@@ -657,7 +657,7 @@ O que tem (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de teste e
 
 Falta: o dono conferir na TV de verdade e numa mesa com vários celulares. Ideias para depois: equipes, um celular só com a mesa respondendo em voz alta e curtidas nos desenhos.
 
-## 35. Andamento da partida na Adedonha e no Junta 5 (pronto no branch; espera o ok do dono para publicar)
+## 35. Andamento da partida na Adedonha e no Junta 5 (publicado na v246; falta o dono conferir no celular e na TV)
 
 Pedido (30/12): a turma joga sem saber quanto a partida vai durar e sem acompanhar a pontuação. Ele não lembrava qual dos dois jogos; os dois tinham parte do problema.
 

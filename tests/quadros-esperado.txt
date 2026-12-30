@@ -138,5 +138,5 @@ v243 cel:base-folha-modos*     capa do Riscão na escolha de jogos
 v243 cel:base-sala-modos*      capa do Riscão na escolha de jogos
 v243 tv:base-*                 oitavo jogo na sala de espera e na tela do código; o confete do fundo sai em outra ordem
 v243 cel:base-parear*          prévia do Telão com o oitavo jogo
-v245 stop-placar*            trilha da partida no alto e “Fim da partida” no placar (se a versão sair com outro número, troque aqui)
-v245 con-*                   “rodada 1 de 2” no cabeçalho, trilha no placar e pontos da rodada na revelação
+v246 stop-placar*            trilha da partida no alto e “Fim da partida” no placar
+v246 con-*                   “rodada 1 de 2” no cabeçalho, trilha no placar e pontos da rodada na revelação
