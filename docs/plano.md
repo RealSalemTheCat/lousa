@@ -592,8 +592,7 @@ Relato (26/12): o pulso vermelho das bordas do Telão às vezes ficava aceso de 
 ## 28. Quem é removido da sala pode voltar (v229; falta o dono conferir no celular)
 
 Relato (26/12): tirar alguém da sala virava banimento sem volta, que ainda passava para a sala seguinte enquanto o app não fosse fechado.
-Agora remover só tira: a pessoa entra de novo com o código ou o QR. Publicado com urgência e sem bateria, a pedido do dono; falta um caso
-em `tests/rede.js` (removido volta pela direta e pela ponte; removido sem sinal não volta sozinho).
+Agora remover só tira: a pessoa entra de novo com o código ou o QR. Teste feito: `node tests/rede.js removido` (removido volta pela direta e pela ponte; removido sem sinal não volta sozinho).
 
 ## 29. Toque que não marcava o Pronto (v230; falta o dono conferir no celular)
 
@@ -619,3 +618,9 @@ Pessoas confundiam o gato com uma sacola. Redesenhados: gato, pata, planeta (o a
 ## 32. Junta 5 no Telão (publicado na v241; falta o dono conferir na TV)
 
 Queixa do dono: o “+” fora do lugar, elementos sobrepostos e a votação com o cartão do celular reduzido. Refeitos sorteio, escrita, revelação, votação, contestação e “Já saíram”, de 2 a 16 pessoas, deitado e em pé, tendo como exemplo a votação da Adedonha. O celular não mudou. Na revelação, a faixa com o placar deu lugar à fila da mesa com nomes (os pontos só mudam no fim da rodada). Teste: `node tests/tv-junta.js`.
+
+## 33. Famosos e memes no banco, e gerenciar o que já saiu (pronto, sem número; falta o ok e o dono conferir no celular)
+
+1. **Banco:** 743 nomes novos em Cultura pop, Personagens e Famosos (memes, internet, brasileiros), sem categoria nova e sem repetidas. Outros que já existiam ganharam a mesma marca: 1.321 no total.
+2. **Três Fases:** a chave “Mais famosos e memes”, em Senhas da partida, faz cerca de 6 em cada 10 sugestões saírem das marcadas; o resto continua no sorteio comum. Desligada de fábrica.
+3. **Gerenciar o que já saiu** (Super Senha, Impostor e É a Sua Cara), ao lado de Zerar: ver a lista, buscar, tirar uma e banir.

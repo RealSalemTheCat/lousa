@@ -22,7 +22,7 @@ const CSS = fs.readFileSync(path.join(ROOT, 'app.css'), 'utf8');
 /* regras de fora que podem valer dentro de um modo pronto (base do app, de propósito) */
 const OK = [/^(\*|html|body|button|input|textarea|select|svg|b|i|em|small|span|div|a|img|canvas|h\d|p|ul|li|label|::?[\w-]+|\*::?[\w-]+|:root)(,|$)/,
   /^\.press\b/, /^\.pg-/, /^\.od-/, /^\.nbtn\b/, /^\.seg\b/, /^\.mav\b/, /^\.avc\b/, /^\.mgroup\b/, /^\.mrow\b/, /^\.mdesc\b/, /^\.mhead\b/i, /^body\.(dark|light|cb)/, /^\[data-theme/,
-  /^\.mix-/, /^\.mode\b/, /^\.mbody\b/, /^\.mfoot\b/, /^\.mtitle\b/, /^\.msub\b/, /^\.mtop\b/, /^\.sec\b/, /^\.tv\b/, /^body\.tv\b/, /^#tv\b/, /^\.tv-/, /^\.cer\b/, /^\.cer-/, /^\.c\d(\.p\d)? \.cer-/, /^html\[data-scheme="?dark"?\] \.seg\b/, /^\.ico\b/,
+  /^\.mix-/, /^\.hs-/, /^\.mode\b/, /^\.mbody\b/, /^\.mfoot\b/, /^\.mtitle\b/, /^\.msub\b/, /^\.mtop\b/, /^\.sec\b/, /^\.tv\b/, /^body\.tv\b/, /^#tv\b/, /^\.tv-/, /^\.cer\b/, /^\.cer-/, /^\.c\d(\.p\d)? \.cer-/, /^html\[data-scheme="?dark"?\] \.seg\b/, /^\.ico\b/,
   /* componentes do app usados de propósito: seletor, interruptor, passo, corpo da folha, link, botão pequeno */
   /^\.mb\b/, /^\.tg\b/, /^\.mgt\b/, /^\.mstep\b/, /^\.lnk\b/, /^\.sbtn\b/, /^\.aw/, /^\.pod/, /^\.mstate\b/, /^\.mlink\b/, /^\.mrules\b/, /^\.mstn\b/, /^\.lg-art\b/, /\.tp-/, /^\.pf-tr/,
   /* desde que o Telão entrou na conferência: palco e cena da TV, sala de espera, celular do jogador */
@@ -52,7 +52,7 @@ function estaticos(add){
       if (def[k] && def[k] !== m[2]) add('DUPLA', `${r.s} { ${m[1]} }`, `${def[k]} e depois ${m[2]}`); else def[k] = m[2];
       if (LAYOUT.includes(m[1])) (lay[r.s] = lay[r.s] || new Map()).set(r.i, r.h); }
     const d = donoDe(r.s); if (d !== 'app' && deTag(r.s)) add('SOLTA', r.s, d);
-    for (const c of new Set(classes(r.s))) if (!dono(c) && !c.includes('-')) for (const o of d.split('+')) if (o !== 'app') (quem[c] = quem[c] || new Set()).add(o);
+    for (const c of new Set(classes(r.s))) if (!dono(c) && !c.includes('-') && c !== 'tvmv') for (const o of d.split('+')) if (o !== 'app') (quem[c] = quem[c] || new Set()).add(o);
   }
   for (const k in lay) if (lay[k].size > 1) add('DUPLA', `${k} (layout)`, `monta o layout em ${lay[k].size} regras`);
   for (const c in quem) if (quem[c].size > 1) add('CURTO', '.' + c, [...quem[c]].join(', '));

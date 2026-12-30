@@ -87,6 +87,8 @@ const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/6
     await ev(`(S.g.ssBan = Array.from({length:30}, (_, i) => ({w:'palavra' + i, c:'Animais', q:'h', at:Date.now()})), ssBanOpen())`); await campo('ss-banidas', '.ss-bnin');
     const w = await box('.ss-bnwin'); if (w.b > HH - KB + 1 || w.t < 0) F('ESCONDE', `ss-banidas: janela em ${Math.round(w.t)}-${Math.round(w.b)}`);
     const bn = await box('.ss-bnbd'); if (bn.h < 60) F('APERTO', 'ss-banidas: ' + Math.round(bn.h)); await drag(W / 2, bn.b - 10, -60); s = await box('.ss-bnbd'); if (s.sc < 25) F('ROLA', 'ss-banidas'); await fecha(); await ev('ssBanClose()');
+    await ev(`(S.g.ssUsed = Array.from({length:30}, (_, i) => 'palavra' + i), hsOpen())`); await campo('ja-sairam', '#hsW .ss-bnin');
+    const hw = await box('#hsW .ss-bnwin'); if (hw.b > HH - KB + 1 || hw.t < 0) F('ESCONDE', `ja-sairam: janela em ${Math.round(hw.t)}-${Math.round(hw.b)}`); await fecha(); await ev('hsClose()');
     await ev('endMode()', 900);
     // nome do jogador, na folha que sobe
     await ev(`openSheet('player')`, 900); if (await H.$('#nameIn')){ await campo('nome', '#nameIn'); const sh = await box('.sheet'); if (sh.b > HH - KB + 1) F('ESCONDE', 'nome: folha atrás do teclado'); } await fecha(); await ev('closeSheet()');

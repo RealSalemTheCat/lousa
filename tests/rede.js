@@ -1,5 +1,5 @@
 // Bateria de rede: celulares de verdade (abas) com servidores de mentira e ligação direta real entre as abas.
-// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta, telao
+// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta, removido, telao
 const { servidores, launchRede, celular, ate } = require('./servidores');
 const { OUT } = require('./lib'), path = require('path');
 const only = process.argv[2], fails = [];
@@ -112,6 +112,27 @@ const C = {
     await vis('visible'); say('[volta] ninguém presente quando o anfitrião volta', !await dentro(H, 1));
     const ms = await ate(() => dentro(H, 2), 60000); say('[volta] a sala reabre e todos voltam', ms >= 0 && ms < 6000, ms + ' ms');
     s.close(); return [H, G1, G2];
+  },
+  // removido não é banido: entra de novo pelo código, pela direta e pela ponte. Quem estava sem sinal na hora volta sozinho, recebe o aviso e fica fora
+  async removido(b){
+    const s = await servidores(), [H, G1, G2, G3] = await Promise.all([['Ana'], ['Beto'], ['Caju', true], ['Duda']].map(([nome, semDireta]) => celular(b, s, { nome, semDireta }))), G = [G1, G2, G3];
+    await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); const code = await H.ev('NET.code'), id = await Promise.all(G.map(g => g.ev('myId()')));
+    for (const [i, g] of G.entries()){ await g.ev(`(joinRoomOnline('${code}'), 1)`); await ate(() => dentro(H, i + 1), 20000); }
+    // entrar de novo recarrega a página, e no file:// o que foi guardado se perde: a identidade do celular é posta de volta (sem a sessão)
+    for (const g of G) await g.addInitScript(l => { for (const [k, v] of JSON.parse(l)) localStorage.setItem(k, v); }, await g.ev(`(save(), JSON.stringify(Object.entries(localStorage).filter(e => e[0] !== SESS)))`));
+    const tem = i => H.ev(`[...NET.peers.values()].some(p => p.open && p.card && p.card.id === '${id[i]}')`), fora = g => g.ev(`NET.role !== 'guest'`);
+    say('[removido] os três entram', await dentro(H, 3), (await Promise.all(G.map(via))).join(' '));
+    for (const [i, por] of [[0, 'direto'], [1, 'ponte']]){
+      await H.ev(`(kickPlayer('${id[i]}'), 1)`); say(`[removido] sai da sala (${por})`, await ate(() => fora(G[i]), 6000) >= 0 && !await tem(i));
+      await H.waitForTimeout(6000); say(`[removido] e não volta sozinho (${por})`, await fora(G[i]) && !await tem(i));
+      await G[i].ev(`(joinRoomOnline('${code}'), 1)`); const ms = await ate(() => tem(i), 25000); await H.waitForTimeout(2500); say(`[removido] entra de novo pelo código (${por})`, ms >= 0 && await tem(i) && await via(G[i]) === por, `${ms} ms · ${await via(G[i])}`);
+    }
+    // o aviso se perde, como num celular sem sinal: ele se apresenta de novo com a mesma entrada
+    await H.ev(`([...NET.peers.values()].filter(p => p.card && p.card.id === '${id[2]}').forEach(p => { p.send = () => {}; p.close = () => {}; }), kickPlayer('${id[2]}'), 1)`);
+    await H.waitForTimeout(700); say('[removido] sem sinal: ele ainda acha que está na sala', !await fora(G3) && !await tem(2));
+    await G3.ev(`(Object.values(NET.room.getPeers()).forEach(o => (o.connection || o).close()), 1)`); let voltou = false; const ms = await ate(async () => { voltou = voltou || await tem(2); return fora(G3); }, 40000);
+    say('[removido] sem sinal: ao voltar recebe o aviso e fica fora', ms >= 0 && !voltou, ms + ' ms'); await G3.ev(`(joinRoomOnline('${code}'), 1)`); say('[removido] e também pode entrar de novo pelo código', await ate(() => tem(2), 25000) >= 0);
+    s.close(); return [H, ...G];
   },
   // o Telão não pede as letras de novo: o anfitrião minimiza (congela), recarrega, ou some por muito tempo. Em sala nova, pede
   async telao(b){

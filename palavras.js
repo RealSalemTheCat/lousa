@@ -1,5 +1,5 @@
 /* Banco de palavras do Super Senha e do Impostor. NÃO EDITE À MÃO: gerado por docs/banco/montar.py a partir de docs/banco/*.tsv.
-   Formato: uma palavra por linha, "palavra|categoria|dificuldade|fonte|tipo"
+   Formato: uma palavra por linha, "palavra|categoria|dificuldade|fonte|tipo", com "|x" no fim das marcadas
    - categoria: índice em SS_CATS (app.js): 0 Animais, 1 Comidas e bebidas, 2 Frutas e legumes, 3 Objetos,
      4 Lugares, 5 Profissões, 6 Música e instrumentos, 7 Esportes e jogos, 8 Roupas e acessórios, 9 Veículos,
      10 Corpo, 11 Plantas, 12 Folclore e mitos, 13 Natureza, 14 Ações e brincadeiras, 15 Pessoas e família,
@@ -8,8 +8,9 @@
    - dificuldade: 1 fácil, 2 normal, 3 difícil
    - fonte: a = banco curado do app, d = dicionário (tirada da OpenWordNet-PT e revisada)
    - tipo: 1 palavra simples, 2 palavra composta, 3 expressão
+   - x: famoso do Brasil, meme, novela ou música conhecida, preferidos no Três Fases quando a mesa pede
    Contém dados da OpenWordNet-PT (github.com/own-pt/openWordnet-PT), licença CC BY 4.0, com seleção e classificação próprias.
-   Total: 14975 palavras. Veja docs/banco-de-palavras.md */
+   Total: 15718 palavras. Veja docs/banco-de-palavras.md */
 window.SS_BANK = {w:`cachorro|0|1|a|1
 gato|0|1|a|1
 elefante|0|1|a|1
@@ -11635,10 +11636,10 @@ O Corcunda de Notre-Dame|22|1|a|2
 Os Smurfs|22|1|a|2
 Bob Esponja|22|1|a|2
 Peppa Pig|22|1|a|2
-Galinha Pintadinha|22|1|a|2
+Galinha Pintadinha|22|1|a|2|x
 Turma da Mônica|22|1|a|2
 Sítio do Picapau Amarelo|22|1|a|2
-Castelo Rá-Tim-Bum|22|1|a|2
+Castelo Rá-Tim-Bum|22|1|a|2|x
 Patrulha Canina|22|1|a|2
 Pokémon|22|1|a|1
 Dragon Ball|22|1|a|2
@@ -11648,12 +11649,12 @@ Scooby-Doo|22|1|a|1
 Os Simpsons|22|1|a|2
 Os Flintstones|22|1|a|2
 Os Jetsons|22|1|a|2
-Turma do Didi|22|1|a|2
+Turma do Didi|22|1|a|2|x
 As Meninas Superpoderosas|22|1|a|2
 Ben 10|22|1|a|2
-Chaves|22|1|a|1
-Chapolin Colorado|22|1|a|2
-Chiquititas|22|1|a|1
+Chaves|22|1|a|1|x
+Chapolin Colorado|22|1|a|2|x
+Chiquititas|22|1|a|1|x
 Harry Potter|22|1|a|2
 Star Wars|22|1|a|2
 Vingadores|22|1|a|1
@@ -11673,67 +11674,67 @@ Os Caça-Fantasmas|22|1|a|2
 Jumanji|22|1|a|1
 Homens de Preto|22|1|a|2
 De Volta para o Futuro|22|1|a|2
-Tropa de Elite|22|1|a|2
-Cidade de Deus|22|1|a|2
-O Auto da Compadecida|22|1|a|2
-Minha Mãe É uma Peça|22|1|a|2
-Central do Brasil|22|1|a|2
-Dois Filhos de Francisco|22|1|a|2
-Ainda Estou Aqui|22|1|a|2
-Big Brother Brasil|22|1|a|2
-A Fazenda|22|1|a|2
-Domingão do Faustão|22|1|a|2
-Caldeirão do Huck|22|1|a|2
-Programa Silvio Santos|22|1|a|2
-Topa Tudo por Dinheiro|22|1|a|2
-Show do Milhão|22|1|a|2
-Porta da Esperança|22|1|a|2
-Fantástico|22|1|a|1
-Jornal Nacional|22|1|a|2
-Globo Repórter|22|1|a|2
-Vídeo Show|22|1|a|2
-Mais Você|22|1|a|2
-Domingo Legal|22|1|a|2
-Programa do Ratinho|22|1|a|2
-A Praça É Nossa|22|1|a|2
-Casseta e Planeta|22|1|a|2
-Sai de Baixo|22|1|a|2
-A Grande Família|22|1|a|2
-Zorra Total|22|1|a|2
-Os Trapalhões|22|1|a|2
-Malhação|22|1|a|1
-Escolinha do Professor Raimundo|22|1|a|2
-The Voice Brasil|22|1|a|2
-MasterChef|22|1|a|1
-Bake Off Brasil|22|1|a|2
-Criança Esperança|22|1|a|2
-Teleton|22|1|a|1
-Rock in Rio|22|1|a|2
-Lollapalooza|22|1|a|1
+Tropa de Elite|22|1|a|2|x
+Cidade de Deus|22|1|a|2|x
+O Auto da Compadecida|22|1|a|2|x
+Minha Mãe É uma Peça|22|1|a|2|x
+Central do Brasil|22|1|a|2|x
+Dois Filhos de Francisco|22|1|a|2|x
+Ainda Estou Aqui|22|1|a|2|x
+Big Brother Brasil|22|1|a|2|x
+A Fazenda|22|1|a|2|x
+Domingão do Faustão|22|1|a|2|x
+Caldeirão do Huck|22|1|a|2|x
+Programa Silvio Santos|22|1|a|2|x
+Topa Tudo por Dinheiro|22|1|a|2|x
+Show do Milhão|22|1|a|2|x
+Porta da Esperança|22|1|a|2|x
+Fantástico|22|1|a|1|x
+Jornal Nacional|22|1|a|2|x
+Globo Repórter|22|1|a|2|x
+Vídeo Show|22|1|a|2|x
+Mais Você|22|1|a|2|x
+Domingo Legal|22|1|a|2|x
+Programa do Ratinho|22|1|a|2|x
+A Praça É Nossa|22|1|a|2|x
+Casseta e Planeta|22|1|a|2|x
+Sai de Baixo|22|1|a|2|x
+A Grande Família|22|1|a|2|x
+Zorra Total|22|1|a|2|x
+Os Trapalhões|22|1|a|2|x
+Malhação|22|1|a|1|x
+Escolinha do Professor Raimundo|22|1|a|2|x
+The Voice Brasil|22|1|a|2|x
+MasterChef|22|1|a|1|x
+Bake Off Brasil|22|1|a|2|x
+Criança Esperança|22|1|a|2|x
+Teleton|22|1|a|1|x
+Rock in Rio|22|1|a|2|x
+Lollapalooza|22|1|a|1|x
 Oscar|22|1|a|1
 Grammy|22|1|a|1
 Olimpíadas|22|1|a|1
-Avenida Brasil|22|1|a|2
-O Clone|22|1|a|2
-Vale Tudo|22|1|a|2
-Roque Santeiro|22|1|a|2
-Rebelde|22|1|a|1
-Maria do Bairro|22|1|a|2
-A Usurpadora|22|1|a|2
-O Rei do Gado|22|1|a|2
-Mulheres de Areia|22|1|a|2
-Round 6|22|1|a|2
+Avenida Brasil|22|1|a|2|x
+O Clone|22|1|a|2|x
+Vale Tudo|22|1|a|2|x
+Roque Santeiro|22|1|a|2|x
+Rebelde|22|1|a|1|x
+Maria do Bairro|22|1|a|2|x
+A Usurpadora|22|1|a|2|x
+O Rei do Gado|22|1|a|2|x
+Mulheres de Areia|22|1|a|2|x
+Round 6|22|1|a|2|x
 Stranger Things|22|1|a|2
-La Casa de Papel|22|1|a|2
+La Casa de Papel|22|1|a|2|x
 Friends|22|1|a|1
 Game of Thrones|22|1|a|2
 The Walking Dead|22|1|a|2
 Grey's Anatomy|22|1|a|2
-Wandinha|22|1|a|1
+Wandinha|22|1|a|1|x
 Super Mario Bros|22|1|a|2
 Minecraft|22|1|a|1
-Roblox|22|1|a|1
-Free Fire|22|1|a|2
+Roblox|22|1|a|1|x
+Free Fire|22|1|a|2|x
 Fortnite|22|1|a|1
 Counter-Strike|22|1|a|1
 Pac-Man|22|1|a|1
@@ -11751,38 +11752,90 @@ Guitar Hero|22|1|a|2
 Sonic|22|1|a|1
 Beatles|22|1|a|1
 Queen|22|1|a|1
-Mamonas Assassinas|22|1|a|2
-Legião Urbana|22|1|a|2
-Sandy e Junior|22|1|a|2
-Chitãozinho e Xororó|22|1|a|2
-Jorge e Mateus|22|1|a|2
-É o Tchan|22|1|a|2
-Balão Mágico|22|1|a|2
-Ilariê|22|1|a|1
-Evidências|22|1|a|1
-Garota de Ipanema|22|1|a|2
-Ai Se Eu Te Pego|22|1|a|2
-Show das Poderosas|22|1|a|2
-Baile de Favela|22|1|a|2
+Mamonas Assassinas|22|1|a|2|x
+Legião Urbana|22|1|a|2|x
+Sandy e Junior|22|1|a|2|x
+Chitãozinho e Xororó|22|1|a|2|x
+Jorge e Mateus|22|1|a|2|x
+É o Tchan|22|1|a|2|x
+Balão Mágico|22|1|a|2|x
+Ilariê|22|1|a|1|x
+Evidências|22|1|a|1|x
+Garota de Ipanema|22|1|a|2|x
+Ai Se Eu Te Pego|22|1|a|2|x
+Show das Poderosas|22|1|a|2|x
+Baile de Favela|22|1|a|2|x
 Atirei o Pau no Gato|22|1|a|2
 Baby Shark|22|1|a|2
 Macarena|22|1|a|1
 Gangnam Style|22|1|a|2
 Despacito|22|1|a|1
 Thriller|22|1|a|1
-Lepo Lepo|22|1|a|2
-Pelados em Santos|22|1|a|2
+Lepo Lepo|22|1|a|2|x
+Pelados em Santos|22|1|a|2|x
 YouTube|22|1|a|1
 Netflix|22|1|a|1
-TikTok|22|1|a|1
+TikTok|22|1|a|1|x
 Instagram|22|1|a|1
-WhatsApp|22|1|a|1
+WhatsApp|22|1|a|1|x
 Facebook|22|1|a|1
 Tamagotchi|22|1|a|1
 Tazos|22|1|a|1
-Labubu|22|1|a|1
-morango do amor|22|1|a|2
+Labubu|22|1|a|1|x
+morango do amor|22|1|a|2|x
 Comic Con|22|1|a|2
+É verdade esse bilete|22|1|a|2|x
+Receba|22|1|a|1|x
+É tetra|22|1|a|2|x
+Haja coração|22|1|a|2|x
+Não contavam com minha astúcia|22|1|a|2|x
+Isso, isso, isso|22|1|a|2|x
+Sete a um|22|1|a|2|x
+Vira-lata caramelo|22|1|a|2|x
+Carreta Furacão|22|1|a|2|x
+Sorriso Maroto|22|1|a|2|x
+Exaltasamba|22|1|a|1|x
+Olodum|22|1|a|1|x
+Aviãozinho do Silvio Santos|22|1|a|2|x
+Baú da Felicidade|22|1|a|2|x
+Tele Sena|22|1|a|2|x
+Os Dedinhos|22|1|a|2|x
+Xou da Xuxa|22|1|a|2|x
+Paquitas|22|1|a|1|x
+Vale a Pena Ver de Novo|22|1|a|2|x
+Plantão da Globo|22|1|a|2|x
+Videocassetadas|22|1|a|1|x
+Quem Quer Dinheiro|22|1|a|2|x
+Manual do Mundo|22|1|a|2|x
+Fina Estampa|22|1|a|2|x
+Guerreiras do K-Pop|22|1|a|2|x
+Copo Stanley|22|1|a|2|x
+Bebê reborn|22|1|a|2|x
+ChatGPT|22|1|a|1|x
+Tinder|22|1|a|1|x
+iFood|22|1|a|1|x
+Uber|22|1|a|1|x
+Shopee|22|1|a|1|x
+Shein|22|1|a|1|x
+Spotify|22|1|a|1|x
+Wikipédia|22|1|a|1|x
+Alexa|22|1|a|1|x
+Mercado Livre|22|1|a|2|x
+Que Tiro Foi Esse|22|1|a|2|x
+Tá Tranquilo, Tá Favorável|22|1|a|2|x
+Camaro Amarelo|22|1|a|2|x
+Eu Quero Tchu, Eu Quero Tchá|22|1|a|2|x
+Meteoro da Paixão|22|1|a|2|x
+É o Amor|22|1|a|2|x
+Jenifer|22|1|a|1|x
+Macetando|22|1|a|1|x
+Segura o Tchan|22|1|a|2|x
+Florentina|22|1|a|1|x
+Deixa a Vida Me Levar|22|1|a|2|x
+Me Dá um Dinheiro Aí|22|1|a|2|x
+Mamãe Eu Quero|22|1|a|2|x
+Globeleza|22|1|a|1|x
+Patati Patatá|22|1|a|2|x
 O Estranho Mundo de Jack|22|2|a|2
 A Noiva Cadáver|22|2|a|2
 Hotel Transilvânia|22|2|a|2
@@ -11823,9 +11876,9 @@ Teletubbies|22|2|a|1
 Barney e Seus Amigos|22|2|a|2
 Vila Sésamo|22|2|a|2
 TV Cruj|22|2|a|2
-Bom Dia e Companhia|22|2|a|2
-TV Globinho|22|2|a|2
-Cocoricó|22|2|a|1
+Bom Dia e Companhia|22|2|a|2|x
+TV Globinho|22|2|a|2|x
+Cocoricó|22|2|a|1|x
 Mundo da Lua|22|2|a|2
 Hannah Montana|22|2|a|2
 High School Musical|22|2|a|2
@@ -11908,89 +11961,89 @@ A Origem|22|2|a|2
 Clube da Luta|22|2|a|2
 Oppenheimer|22|2|a|1
 Nosferatu|22|2|a|1
-O Agente Secreto|22|2|a|2
-Lisbela e o Prisioneiro|22|2|a|2
-Carandiru|22|2|a|1
-Se Eu Fosse Você|22|2|a|2
-Meu Nome Não É Johnny|22|2|a|2
-Bruna Surfistinha|22|2|a|2
-Xuxa e os Duendes|22|2|a|2
-Os Normais|22|2|a|2
-Tapas e Beijos|22|2|a|2
-Toma Lá, Dá Cá|22|2|a|2
-Pé na Cova|22|2|a|2
-Vai Que Cola|22|2|a|2
+O Agente Secreto|22|2|a|2|x
+Lisbela e o Prisioneiro|22|2|a|2|x
+Carandiru|22|2|a|1|x
+Se Eu Fosse Você|22|2|a|2|x
+Meu Nome Não É Johnny|22|2|a|2|x
+Bruna Surfistinha|22|2|a|2|x
+Xuxa e os Duendes|22|2|a|2|x
+Os Normais|22|2|a|2|x
+Tapas e Beijos|22|2|a|2|x
+Toma Lá, Dá Cá|22|2|a|2|x
+Pé na Cova|22|2|a|2|x
+Vai Que Cola|22|2|a|2|x
 Sob Pressão|22|2|a|2
 Carga Pesada|22|2|a|2
-TV Pirata|22|2|a|2
-Porta dos Fundos|22|2|a|2
-Hermes e Renato|22|2|a|2
-Pânico na TV|22|2|a|2
-CQC|22|2|a|1
-Altas Horas|22|2|a|2
-Encontro com Fátima Bernardes|22|2|a|2
-Programa do Jô|22|2|a|2
-Roda Viva|22|2|a|2
-Linha Direta|22|2|a|2
-Cidade Alerta|22|2|a|2
+TV Pirata|22|2|a|2|x
+Porta dos Fundos|22|2|a|2|x
+Hermes e Renato|22|2|a|2|x
+Pânico na TV|22|2|a|2|x
+CQC|22|2|a|1|x
+Altas Horas|22|2|a|2|x
+Encontro com Fátima Bernardes|22|2|a|2|x
+Programa do Jô|22|2|a|2|x
+Roda Viva|22|2|a|2|x
+Linha Direta|22|2|a|2|x
+Cidade Alerta|22|2|a|2|x
 Balanço Geral|22|2|a|2
-Casos de Família|22|2|a|2
-Superpop|22|2|a|1
+Casos de Família|22|2|a|2|x
+Superpop|22|2|a|1|x
 Domingo Maior|22|2|a|2
-Tela Quente|22|2|a|2
-Viva a Noite|22|2|a|2
-Passa ou Repassa|22|2|a|2
-Banheira do Gugu|22|2|a|2
-Qual É a Música|22|2|a|2
-Roda a Roda|22|2|a|2
-Casa dos Artistas|22|2|a|2
-No Limite|22|2|a|2
+Tela Quente|22|2|a|2|x
+Viva a Noite|22|2|a|2|x
+Passa ou Repassa|22|2|a|2|x
+Banheira do Gugu|22|2|a|2|x
+Qual É a Música|22|2|a|2|x
+Roda a Roda|22|2|a|2|x
+Casa dos Artistas|22|2|a|2|x
+No Limite|22|2|a|2|x
 Popstar|22|2|a|1
-Dança dos Famosos|22|2|a|2
-Show dos Famosos|22|2|a|2
-The Masked Singer Brasil|22|2|a|2
-Casamento às Cegas|22|2|a|2
-De Férias com o Ex|22|2|a|2
-Power Couple|22|2|a|2
+Dança dos Famosos|22|2|a|2|x
+Show dos Famosos|22|2|a|2|x
+The Masked Singer Brasil|22|2|a|2|x
+Casamento às Cegas|22|2|a|2|x
+De Férias com o Ex|22|2|a|2|x
+Power Couple|22|2|a|2|x
 Shark Tank|22|2|a|2
 Largados e Pelados|22|2|a|2
-Pesadelo na Cozinha|22|2|a|2
+Pesadelo na Cozinha|22|2|a|2|x
 Trato Feito|22|2|a|2
 Irmãos à Obra|22|2|a|2
-O Aprendiz|22|2|a|2
-RuPaul's Drag Race|22|2|a|2
-Mulheres Apaixonadas|22|2|a|2
-Laços de Família|22|2|a|2
-Senhora do Destino|22|2|a|2
-Chocolate com Pimenta|22|2|a|2
-O Cravo e a Rosa|22|2|a|2
-Caminho das Índias|22|2|a|2
-A Favorita|22|2|a|2
-Tieta|22|2|a|1
-Renascer|22|2|a|1
-Por Amor|22|2|a|2
-Da Cor do Pecado|22|2|a|2
-Cobras e Lagartos|22|2|a|2
-Cheias de Charme|22|2|a|2
-Amor à Vida|22|2|a|2
-A Força do Querer|22|2|a|2
-Terra Nostra|22|2|a|2
+O Aprendiz|22|2|a|2|x
+RuPaul's Drag Race|22|2|a|2|x
+Mulheres Apaixonadas|22|2|a|2|x
+Laços de Família|22|2|a|2|x
+Senhora do Destino|22|2|a|2|x
+Chocolate com Pimenta|22|2|a|2|x
+O Cravo e a Rosa|22|2|a|2|x
+Caminho das Índias|22|2|a|2|x
+A Favorita|22|2|a|2|x
+Tieta|22|2|a|1|x
+Renascer|22|2|a|1|x
+Por Amor|22|2|a|2|x
+Da Cor do Pecado|22|2|a|2|x
+Cobras e Lagartos|22|2|a|2|x
+Cheias de Charme|22|2|a|2|x
+Amor à Vida|22|2|a|2|x
+A Força do Querer|22|2|a|2|x
+Terra Nostra|22|2|a|2|x
 Kubanacan|22|2|a|1
-O Beijo do Vampiro|22|2|a|2
-Vamp|22|2|a|1
-A Viagem|22|2|a|2
+O Beijo do Vampiro|22|2|a|2|x
+Vamp|22|2|a|1|x
+A Viagem|22|2|a|2|x
 Que Rei Sou Eu|22|2|a|2
 Escrava Isaura|22|2|a|2
-Xica da Silva|22|2|a|2
-Os Dez Mandamentos|22|2|a|2
-Marimar|22|2|a|1
+Xica da Silva|22|2|a|2|x
+Os Dez Mandamentos|22|2|a|2|x
+Marimar|22|2|a|1|x
 Maria Mercedes|22|2|a|2
 Café com Aroma de Mulher|22|2|a|2
 Betty, a Feia|22|2|a|2
 Travessia|22|2|a|1
-Beleza Fatal|22|2|a|2
-Garota do Momento|22|2|a|2
-Verdades Secretas|22|2|a|2
+Beleza Fatal|22|2|a|2|x
+Garota do Momento|22|2|a|2|x
+Verdades Secretas|22|2|a|2|x
 Tremembé|22|2|a|1
 Breaking Bad|22|2|a|2
 Lost|22|2|a|1
@@ -12059,9 +12112,9 @@ Tekken|22|2|a|1
 Club Penguin|22|2|a|2
 Habbo Hotel|22|2|a|2
 FarmVille|22|2|a|1
-Colheita Feliz|22|2|a|2
-Orkut|22|2|a|1
-MSN|22|2|a|1
+Colheita Feliz|22|2|a|2|x
+Orkut|22|2|a|1|x
+MSN|22|2|a|1|x
 ICQ|22|2|a|1
 Fotolog|22|2|a|1
 Tumblr|22|2|a|1
@@ -12099,33 +12152,33 @@ Paralamas do Sucesso|22|2|a|2
 Barão Vermelho|22|2|a|2
 Skank|22|2|a|1
 Jota Quest|22|2|a|2
-Charlie Brown Jr.|22|2|a|2
+Charlie Brown Jr.|22|2|a|2|x
 O Rappa|22|2|a|2
 CPM 22|22|2|a|2
-NX Zero|22|2|a|2
-Restart|22|2|a|1
+NX Zero|22|2|a|2|x
+Restart|22|2|a|1|x
 Natiruts|22|2|a|1
-Raça Negra|22|2|a|2
-Só Pra Contrariar|22|2|a|2
-Molejo|22|2|a|1
-Os Travessos|22|2|a|2
-Chiclete com Banana|22|2|a|2
-Banda Calypso|22|2|a|2
-Calcinha Preta|22|2|a|2
-Aviões do Forró|22|2|a|2
-Barões da Pisadinha|22|2|a|2
-Rouge|22|2|a|1
-Racionais MC's|22|2|a|2
+Raça Negra|22|2|a|2|x
+Só Pra Contrariar|22|2|a|2|x
+Molejo|22|2|a|1|x
+Os Travessos|22|2|a|2|x
+Chiclete com Banana|22|2|a|2|x
+Banda Calypso|22|2|a|2|x
+Calcinha Preta|22|2|a|2|x
+Aviões do Forró|22|2|a|2|x
+Barões da Pisadinha|22|2|a|2|x
+Rouge|22|2|a|1|x
+Racionais MC's|22|2|a|2|x
 Novos Baianos|22|2|a|2
 Secos e Molhados|22|2|a|2
 Os Mutantes|22|2|a|2
 Demônios da Garoa|22|2|a|2
-Zezé Di Camargo e Luciano|22|2|a|2
-Leandro e Leonardo|22|2|a|2
-Bruno e Marrone|22|2|a|2
-Maiara e Maraisa|22|2|a|2
-Simone e Simaria|22|2|a|2
-Henrique e Juliano|22|2|a|2
+Zezé Di Camargo e Luciano|22|2|a|2|x
+Leandro e Leonardo|22|2|a|2|x
+Bruno e Marrone|22|2|a|2|x
+Maiara e Maraisa|22|2|a|2|x
+Simone e Simaria|22|2|a|2|x
+Henrique e Juliano|22|2|a|2|x
 Tonico e Tinoco|22|2|a|2
 Milionário e José Rico|22|2|a|2
 Bohemian Rhapsody|22|2|a|2
@@ -12143,34 +12196,34 @@ Smells Like Teen Spirit|22|2|a|2
 Hey Jude|22|2|a|2
 Dancing Queen|22|2|a|2
 YMCA|22|2|a|1
-Envolver|22|2|a|1
-Vai Malandra|22|2|a|2
-Ragatanga|22|2|a|1
-Festa no Apê|22|2|a|2
-Eguinha Pocotó|22|2|a|2
-Dança da Motinha|22|2|a|2
-Dança do Créu|22|2|a|2
-Na Boquinha da Garrafa|22|2|a|2
-Anna Júlia|22|2|a|2
+Envolver|22|2|a|1|x
+Vai Malandra|22|2|a|2|x
+Ragatanga|22|2|a|1|x
+Festa no Apê|22|2|a|2|x
+Eguinha Pocotó|22|2|a|2|x
+Dança da Motinha|22|2|a|2|x
+Dança do Créu|22|2|a|2|x
+Na Boquinha da Garrafa|22|2|a|2|x
+Anna Júlia|22|2|a|2|x
 Whisky a Go Go|22|2|a|2
 Tempo Perdido|22|2|a|2
 Faroeste Caboclo|22|2|a|2
-Asa Branca|22|2|a|2
+Asa Branca|22|2|a|2|x
 Aquarela do Brasil|22|2|a|2
-Trem das Onze|22|2|a|2
+Trem das Onze|22|2|a|2|x
 Mas Que Nada|22|2|a|2
 Águas de Março|22|2|a|2
-Fogo e Paixão|22|2|a|2
-Entre Tapas e Beijos|22|2|a|2
-Boate Azul|22|2|a|2
-Infiel|22|2|a|1
-Caneta Azul|22|2|a|2
-Harlem Shake|22|2|a|2
-desafio do balde de gelo|22|2|a|2
+Fogo e Paixão|22|2|a|2|x
+Entre Tapas e Beijos|22|2|a|2|x
+Boate Azul|22|2|a|2|x
+Infiel|22|2|a|1|x
+Caneta Azul|22|2|a|2|x
+Harlem Shake|22|2|a|2|x
+desafio do balde de gelo|22|2|a|2|x
 slime|22|2|a|1
 hand spinner|22|2|a|2
 Pop It|22|2|a|2
-Bobbie Goods|22|2|a|2
+Bobbie Goods|22|2|a|2|x
 Beyblade|22|2|a|1
 Hot Wheels|22|2|a|2
 Lego|22|2|a|1
@@ -12184,7 +12237,7 @@ PlayStation|22|2|a|1
 Nintendo Wii|22|2|a|2
 Game Boy|22|2|a|2
 Disneylândia|22|2|a|1
-Beto Carrero World|22|2|a|2
+Beto Carrero World|22|2|a|2|x
 Hollywood|22|2|a|1
 Broadway|22|2|a|1
 Calçada da Fama|22|2|a|2
@@ -12192,10 +12245,203 @@ Met Gala|22|2|a|2
 Super Bowl|22|2|a|2
 Eurovision|22|2|a|1
 Tomorrowland|22|2|a|1
-Parintins|22|2|a|1
+Parintins|22|2|a|1|x
 Festival de Cannes|22|2|a|2
 Globo de Ouro|22|2|a|2
-Troféu Imprensa|22|2|a|2
+Troféu Imprensa|22|2|a|2|x
+Nazaré Confusa|22|2|a|2|x
+Grávida de Taubaté|22|2|a|2|x
+Luiza, que está no Canadá|22|2|a|2|x
+Já acabou, Jéssica|22|2|a|2|x
+Que deselegante|22|2|a|2|x
+Para nossa alegria|22|2|a|2|x
+Taca-le pau, Marco Véio|22|2|a|2|x
+Choque de Cultura|22|2|a|2|x
+Dança do Caixão|22|2|a|2|x
+Dança do Siri|22|2|a|2|x
+Italian Brainrot|22|2|a|2|x
+Six Seven|22|2|a|2|x
+Farmar aura|22|2|a|2|x
+Sabor energético|22|2|a|2|x
+Acho chique|22|2|a|2|x
+Guiana Brasileira|22|2|a|2|x
+Ai, que loucura|22|2|a|2|x
+Beijinho no Ombro|22|2|a|2|x
+Pamonhas de Piracicaba|22|2|a|2|x
+Hoje tem gol do Gabigol|22|2|a|2|x
+Namorado Distraído|22|2|a|2|x
+Doge|22|2|a|1|x
+Grumpy Cat|22|2|a|2|x
+Trollface|22|2|a|1|x
+Travolta Confuso|22|2|a|2|x
+Homem-Aranha apontando|22|2|a|2|x
+Bode Gaiato|22|2|a|2|x
+Fuleco|22|2|a|1|x
+Capivara Filó|22|2|a|2|x
+Cavalo Caramelo|22|2|a|2|x
+Fofão da Carreta Furacão|22|2|a|2|x
+Bonde do Tigrão|22|2|a|2|x
+Bonde das Maravilhas|22|2|a|2|x
+Passinho do Volante|22|2|a|2|x
+Quadradinho de Oito|22|2|a|2|x
+Dança do Quadrado|22|2|a|2|x
+Paredão falso|22|2|a|2|x
+Big Fone|22|2|a|2|x
+Rancho do Maia|22|2|a|2|x
+Farofa da Gkay|22|2|a|2|x
+Hopi Hari|22|2|a|2|x
+Playcenter|22|2|a|1|x
+The Town|22|2|a|2|x
+Cordão da Bola Preta|22|2|a|2|x
+Galo da Madrugada|22|2|a|2|x
+Festa do Peão de Barretos|22|2|a|2|x
+Virada Cultural|22|2|a|2|x
+Parada LGBT de São Paulo|22|2|a|2|x
+Show da Madonna em Copacabana|22|2|a|2|x
+Show da Lady Gaga em Copacabana|22|2|a|2|x
+Teste de Fidelidade|22|2|a|2|x
+Exame de DNA do Ratinho|22|2|a|2|x
+Pegadinha do Mallandro|22|2|a|2|x
+Jequiti|22|2|a|1|x
+Namoro na TV|22|2|a|2|x
+Em Nome do Amor|22|2|a|2|x
+MTV Brasil|22|2|a|2|x
+Planeta Xuxa|22|2|a|2|x
+Lua de Cristal|22|2|a|2|x
+TV Colosso|22|2|a|2|x
+Telecurso 2000|22|2|a|2|x
+Você Decide|22|2|a|2|x
+Arquivo Confidencial|22|2|a|2|x
+Se Vira nos 30|22|2|a|2|x
+Lata Velha|22|2|a|2|x
+Lar Doce Lar|22|2|a|2|x
+Quem Quer Ser um Milionário|22|2|a|2|x
+Soletrando|22|2|a|1|x
+Que História É Essa, Porchat|22|2|a|2|x
+Lady Night|22|2|a|2|x
+The Noite|22|2|a|2|x
+Conversa com Bial|22|2|a|2|x
+Domingão com Huck|22|2|a|2|x
+Ilhados com a Sogra|22|2|a|2|x
+Podpah|22|2|a|1|x
+Flow Podcast|22|2|a|2|x
+CazéTV|22|2|a|1|x
+Desimpedidos|22|2|a|1|x
+Barbixas|22|2|a|1|x
+Canal Nostalgia|22|2|a|2|x
+Três Graças|22|2|a|2|x
+Mania de Você|22|2|a|2|x
+Dona de Mim|22|2|a|2|x
+Vai na Fé|22|2|a|2|x
+Todas as Flores|22|2|a|2|x
+A Dona do Pedaço|22|2|a|2|x
+Segundo Sol|22|2|a|2|x
+O Outro Lado do Paraíso|22|2|a|2|x
+Salve Jorge|22|2|a|2|x
+Caras e Bocas|22|2|a|2|x
+Belíssima|22|2|a|1|x
+Cordel Encantado|22|2|a|2|x
+Êta Mundo Bom|22|2|a|2|x
+Cúmplices de um Resgate|22|2|a|2|x
+Poliana Moça|22|2|a|2|x
+Carinha de Anjo|22|2|a|2|x
+Floribella|22|2|a|1|x
+Um Filme Minecraft|22|2|a|2|x
+Wicked|22|2|a|1|x
+Homem com H|22|2|a|2|x
+Sintonia|22|2|a|1|x
+Bom Dia, Verônica|22|2|a|2|x
+Os Farofeiros|22|2|a|2|x
+Até que a Sorte nos Separe|22|2|a|2|x
+Cine Holliúdy|22|2|a|2|x
+Minha Vida em Marte|22|2|a|2|x
+Nosso Lar|22|2|a|2|x
+Bingo, o Rei das Manhãs|22|2|a|2|x
+Kwai|22|2|a|1|x
+OnlyFans|22|2|a|1|x
+Grindr|22|2|a|1|x
+Nubank|22|2|a|1|x
+Pinterest|22|2|a|1|x
+Telegram|22|2|a|1|x
+Discord|22|2|a|1|x
+Reddit|22|2|a|1|x
+Google Maps|22|2|a|2|x
+Waze|22|2|a|1|x
+Duolingo|22|2|a|1|x
+OLX|22|2|a|1|x
+Reclame Aqui|22|2|a|2|x
+Lovezinho|22|2|a|1|x
+Acorda, Pedrinho|22|2|a|2|x
+Pipoco|22|2|a|1|x
+Nosso Quadro|22|2|a|2|x
+Erro Gostoso|22|2|a|2|x
+Descer pra BC|22|2|a|2|x
+Resenha do Arrocha|22|2|a|2|x
+P do Pecado|22|2|a|2|x
+Olha a Explosão|22|2|a|2|x
+Bum Bum Tam Tam|22|2|a|2|x
+Deu Onda|22|2|a|2|x
+Loka|22|2|a|1|x
+Amor de Chocolate|22|2|a|2|x
+Rap das Armas|22|2|a|2|x
+Rap da Felicidade|22|2|a|2|x
+Cerol na Mão|22|2|a|2|x
+Bará Berê|22|2|a|2|x
+Fugidinha|22|2|a|1|x
+Chora, Me Liga|22|2|a|2|x
+Pense em Mim|22|2|a|2|x
+Dormi na Praça|22|2|a|2|x
+Medo Bobo|22|2|a|2|x
+Todo Mundo Vai Sofrer|22|2|a|2|x
+Sua Cara|22|2|a|2|x
+Arerê|22|2|a|1|x
+Sorte Grande|22|2|a|2|x
+Dança da Manivela|22|2|a|2|x
+Xibom Bombom|22|2|a|2|x
+Dança da Bundinha|22|2|a|2|x
+Pimpolho|22|2|a|1|x
+Brincadeira de Criança|22|2|a|2|x
+Cheia de Manias|22|2|a|2|x
+Xuxa só para Baixinhos|22|2|a|2|x
+Robocop Gay|22|2|a|2|x
+Vira-Vira|22|2|a|1|x
+Melô do Piripipi|22|2|a|2|x
+Conga, Conga, Conga|22|2|a|2|x
+Lança Perfume|22|2|a|2|x
+Tic, Tic Tac|22|2|a|2|x
+Anunciação|22|2|a|1|x
+Adocica|22|2|a|1|x
+Chorando Se Foi|22|2|a|2|x
+Cachaça Não É Água|22|2|a|2|x
+Grupo Revelação|22|2|a|2|x
+Turma do Pagode|22|2|a|2|x
+Menos é Mais|22|2|a|2|x
+Katinguelê|22|2|a|1|x
+Soweto|22|2|a|1|x
+Harmonia do Samba|22|2|a|2|x
+Parangolé|22|2|a|1|x
+Timbalada|22|2|a|1|x
+Asa de Águia|22|2|a|2|x
+Babado Novo|22|2|a|2|x
+Banda Eva|22|2|a|2|x
+Mastruz com Leite|22|2|a|2|x
+Falamansa|22|2|a|1|x
+Trio Parada Dura|22|2|a|2|x
+Fernando e Sorocaba|22|2|a|2|x
+César Menotti e Fabiano|22|2|a|2|x
+João Bosco e Vinícius|22|2|a|2|x
+Matheus e Kauan|22|2|a|2|x
+Marcos e Belutti|22|2|a|2|x
+Israel e Rodolffo|22|2|a|2|x
+Hugo e Guilherme|22|2|a|2|x
+Zé Neto e Cristiano|22|2|a|2|x
+Diego e Victor Hugo|22|2|a|2|x
+Edson e Hudson|22|2|a|2|x
+Rionegro e Solimões|22|2|a|2|x
+Gian e Giovani|22|2|a|2|x
+João Paulo e Daniel|22|2|a|2|x
+João Neto e Frederico|22|2|a|2|x
+Munhoz e Mariano|22|2|a|2|x
 Cidadão Kane|22|3|a|2
 Casablanca|22|3|a|1
 E o Vento Levou|22|3|a|2
@@ -12506,6 +12752,71 @@ Sundance|22|3|a|1
 Bauhaus|22|3|a|1
 Studio Ghibli|22|3|a|2
 Studio 54|22|3|a|2
+Cala a boca, arrogante|22|3|a|2|x
+Viva as gays|22|3|a|2|x
+Sanduíche-iche|22|3|a|1|x
+Bolo da Matilda|22|3|a|2|x
+Dança da Vassoura|22|3|a|2|x
+Dança da Cordinha|22|3|a|2|x
+Turn Down for What|22|3|a|2|x
+Nyan Cat|22|3|a|2|x
+Rickroll|22|3|a|1|x
+Stonks|22|3|a|1|x
+Jogo do Banquinho|22|3|a|2|x
+Fica Comigo|22|3|a|2|x
+Beija Sapo|22|3|a|2|x
+Rockgol|22|3|a|1|x
+Sabadaço|22|3|a|1|x
+Disk MTV|22|3|a|2|x
+Perrengue na Band|22|3|a|2|x
+Chegadas e Partidas|22|3|a|2|x
+Estrela da Casa|22|3|a|2|x
+Soltos em Floripa|22|3|a|2|x
+Rio Shore|22|3|a|2|x
+Túnel do Amor|22|3|a|2|x
+Queer Eye|22|3|a|2|x
+Corrida das Blogueiras|22|3|a|2|x
+Drag Race Brasil|22|3|a|2|x
+Mano a Mano|22|3|a|2|x
+Parafernalha|22|3|a|1|x
+Galo Frito|22|3|a|2|x
+Depois das Onze|22|3|a|2|x
+Quem Ama Cuida|22|3|a|2|x
+Passione|22|3|a|1|x
+Cidade Invisível|22|3|a|2|x
+Coisa Mais Linda|22|3|a|2|x
+DNA do Crime|22|3|a|2|x
+Cilada.com|22|3|a|1|x
+Loucas pra Casar|22|3|a|2|x
+BeReal|22|3|a|1|x
+Threads|22|3|a|1|x
+Canva|22|3|a|1|x
+Omegle|22|3|a|1|x
+Malvadão 3|22|3|a|2|x
+Dois Tristes|22|3|a|2|x
+Tubarões|22|3|a|1|x
+Popotão Grandão|22|3|a|2|x
+Glamurosa|22|3|a|1|x
+Ela É Top|22|3|a|2|x
+Telefone Mudo|22|3|a|2|x
+Ainda Ontem Chorei de Saudade|22|3|a|2|x
+Choram as Rosas|22|3|a|2|x
+Zap Zum|22|3|a|2|x
+Baile da Gaiola|22|3|a|2|x
+Dança do Vampiro|22|3|a|2|x
+Freak Le Boom Boom|22|3|a|2|x
+Morena Tropicana|22|3|a|2|x
+Vou Festejar|22|3|a|2|x
+Frevo Mulher|22|3|a|2|x
+Borbulhas de Amor|22|3|a|2|x
+Art Popular|22|3|a|2|x
+Psirico|22|3|a|1|x
+Banda Djavú|22|3|a|2|x
+Limão com Mel|22|3|a|2|x
+Rastapé|22|3|a|1|x
+Guilherme e Benuto|22|3|a|2|x
+Maria Cecília e Rodolfo|22|3|a|2|x
+Thaeme e Thiago|22|3|a|2|x
 Homem-Aranha|23|1|a|1
 Batman|23|1|a|1
 Superman|23|1|a|1
@@ -12640,20 +12951,20 @@ Dona Benta|23|1|a|2
 Tia Nastácia|23|1|a|2
 Rabicó|23|1|a|1
 Menino Maluquinho|23|1|a|2
-Quico|23|1|a|1
-Seu Madruga|23|1|a|2
-Dona Florinda|23|1|a|2
-Chiquinha|23|1|a|1
-Seu Barriga|23|1|a|2
-Professor Girafales|23|1|a|2
-Bruxa do 71|23|1|a|2
-Nhonho|23|1|a|1
-Didi Mocó|23|1|a|2
-Mussum|23|1|a|1
-Zacarias|23|1|a|1
-Bozo|23|1|a|1
-Louro José|23|1|a|2
-Fofão|23|1|a|1
+Quico|23|1|a|1|x
+Seu Madruga|23|1|a|2|x
+Dona Florinda|23|1|a|2|x
+Chiquinha|23|1|a|1|x
+Seu Barriga|23|1|a|2|x
+Professor Girafales|23|1|a|2|x
+Bruxa do 71|23|1|a|2|x
+Nhonho|23|1|a|1|x
+Didi Mocó|23|1|a|2|x
+Mussum|23|1|a|1|x
+Zacarias|23|1|a|1|x
+Bozo|23|1|a|1|x
+Louro José|23|1|a|2|x
+Fofão|23|1|a|1|x
 Mario|23|1|a|1
 Luigi|23|1|a|1
 Princesa Peach|23|1|a|2
@@ -12693,13 +13004,14 @@ Zorro|23|1|a|1
 Hello Kitty|23|1|a|2
 Moranguinho|23|1|a|1
 Galo Carijó|23|1|a|2
-Vandinha|23|1|a|1
+Vandinha|23|1|a|1|x
 Mãozinha|23|1|a|1
 Florzinha|23|1|a|1
 Lindinha|23|1|a|1
 Macaco Louco|23|1|a|2
 Caco, o Sapo|23|1|a|2
 Miss Piggy|23|1|a|2
+Zé Gotinha|23|1|a|2|x
 Wolverine|23|2|a|1
 Deadpool|23|2|a|1
 Gavião Arqueiro|23|2|a|2
@@ -12903,79 +13215,79 @@ Norman Bates|23|2|a|2
 Vito Corleone|23|2|a|2
 Michael Corleone|23|2|a|2
 Tony Montana|23|2|a|2
-Capitão Nascimento|23|2|a|2
-Zé Pequeno|23|2|a|2
+Capitão Nascimento|23|2|a|2|x
+Zé Pequeno|23|2|a|2|x
 Dadinho|23|2|a|1
 Buscapé|23|2|a|1
 Mané Galinha|23|2|a|2
-João Grilo|23|2|a|2
-Chicó|23|2|a|1
+João Grilo|23|2|a|2|x
+Chicó|23|2|a|1|x
 Compadecida|23|2|a|1
-Dona Hermínia|23|2|a|2
-Carminha|23|2|a|1
-Leleco|23|2|a|1
-Suelen|23|2|a|1
-Odete Roitman|23|2|a|2
-Raquel Accioli|23|2|a|2
-Maria de Fátima|23|2|a|2
-Heleninha Roitman|23|2|a|2
-Nazaré Tedesco|23|2|a|2
+Dona Hermínia|23|2|a|2|x
+Carminha|23|2|a|1|x
+Leleco|23|2|a|1|x
+Suelen|23|2|a|1|x
+Odete Roitman|23|2|a|2|x
+Raquel Accioli|23|2|a|2|x
+Maria de Fátima|23|2|a|2|x
+Heleninha Roitman|23|2|a|2|x
+Nazaré Tedesco|23|2|a|2|x
 Donatela|23|2|a|1
 Lucas de O Clone|23|2|a|2
-Dona Jura|23|2|a|2
-Juma Marruá|23|2|a|2
-Velho do Rio|23|2|a|2
+Dona Jura|23|2|a|2|x
+Juma Marruá|23|2|a|2|x
+Velho do Rio|23|2|a|2|x
 Zé Leôncio|23|2|a|2
 Maria Marruá|23|2|a|2
-Viúva Porcina|23|2|a|2
-Sinhozinho Malta|23|2|a|2
-Perpétua|23|2|a|1
+Viúva Porcina|23|2|a|2|x
+Sinhozinho Malta|23|2|a|2|x
+Perpétua|23|2|a|1|x
 Tieta do Agreste|23|2|a|2
-Ruth e Raquel|23|2|a|2
-Tonho da Lua|23|2|a|2
+Ruth e Raquel|23|2|a|2|x
+Tonho da Lua|23|2|a|2|x
 Bia Falcão|23|2|a|2
-Foguinho|23|2|a|1
-Crô|23|2|a|1
+Foguinho|23|2|a|1|x
+Crô|23|2|a|1|x
 Griselda|23|2|a|1
 Tereza Cristina|23|2|a|2
-Maria da Paz|23|2|a|2
-Bibi Perigosa|23|2|a|2
-Dona Lurdes|23|2|a|2
-Catarina e Petruchio|23|2|a|2
+Maria da Paz|23|2|a|2|x
+Bibi Perigosa|23|2|a|2|x
+Dona Lurdes|23|2|a|2|x
+Catarina e Petruchio|23|2|a|2|x
 Jorge Tadeu|23|2|a|2
-Giovanni Improtta|23|2|a|2
-Paola Bracho|23|2|a|2
-Paulina|23|2|a|1
-Soraya Montenegro|23|2|a|2
-Maria Joaquina|23|2|a|2
-Cirilo|23|2|a|1
+Giovanni Improtta|23|2|a|2|x
+Paola Bracho|23|2|a|2|x
+Paulina|23|2|a|1|x
+Soraya Montenegro|23|2|a|2|x
+Maria Joaquina|23|2|a|2|x
+Cirilo|23|2|a|1|x
 Professora Helena|23|2|a|2
 Mili|23|2|a|1
-Mia Colucci|23|2|a|2
-Lupita|23|2|a|1
+Mia Colucci|23|2|a|2|x
+Lupita|23|2|a|1|x
 Miguel Arango|23|2|a|2
-Caco Antibes|23|2|a|2
-Magda|23|2|a|1
+Caco Antibes|23|2|a|2|x
+Magda|23|2|a|1|x
 Vavá|23|2|a|1
-Agostinho Carrara|23|2|a|2
-Lineu|23|2|a|1
-Dona Nenê|23|2|a|2
+Agostinho Carrara|23|2|a|2|x
+Lineu|23|2|a|1|x
+Dona Nenê|23|2|a|2|x
 Bebel da Grande Família|23|2|a|2
-Tuco|23|2|a|1
-Beiçola|23|2|a|1
-Paulão da Regulagem|23|2|a|2
-Vani|23|2|a|1
-Professor Raimundo|23|2|a|2
-Rolando Lero|23|2|a|2
-Seu Boneco|23|2|a|2
-Dona Bela|23|2|a|2
+Tuco|23|2|a|1|x
+Beiçola|23|2|a|1|x
+Paulão da Regulagem|23|2|a|2|x
+Vani|23|2|a|1|x
+Professor Raimundo|23|2|a|2|x
+Rolando Lero|23|2|a|2|x
+Seu Boneco|23|2|a|2|x
+Dona Bela|23|2|a|2|x
 Aldemar Vigário|23|2|a|2
-Valéria Vasques|23|2|a|2
-Lady Kate|23|2|a|2
-Paulo Cintura|23|2|a|2
-Batoré|23|2|a|1
-Velha Surda|23|2|a|2
-Jeca Tatu|23|2|a|2
+Valéria Vasques|23|2|a|2|x
+Lady Kate|23|2|a|2|x
+Paulo Cintura|23|2|a|2|x
+Batoré|23|2|a|1|x
+Velha Surda|23|2|a|2|x
+Jeca Tatu|23|2|a|2|x
 Jaiminho, o carteiro|23|2|a|2
 Dona Clotilde|23|2|a|2
 Godinez|23|2|a|1
@@ -12987,8 +13299,8 @@ Doutor Abobrinha|23|2|a|2
 Zequinha|23|2|a|1
 Tíbio e Perônio|23|2|a|2
 Júlio do Cocoricó|23|2|a|2
-Topo Gigio|23|2|a|2
-Seu Creysson|23|2|a|2
+Topo Gigio|23|2|a|2|x
+Seu Creysson|23|2|a|2|x
 Sheldon Cooper|23|2|a|2
 Penny|23|2|a|1
 Leonard|23|2|a|1
@@ -13032,7 +13344,7 @@ Berlim|23|2|a|1
 Nairóbi|23|2|a|1
 Denver|23|2|a|1
 Jogador 456|23|2|a|2
-Boneca do Round 6|23|2|a|2
+Boneca do Round 6|23|2|a|2|x
 Thomas Shelby|23|2|a|2
 Ragnar Lothbrok|23|2|a|2
 Blair Waldorf|23|2|a|2
@@ -13047,8 +13359,8 @@ Lucifer Morningstar|23|2|a|2
 Geralt de Rívia|23|2|a|2
 Homelander|23|2|a|1
 Lady Whistledown|23|2|a|2
-Rochelle|23|2|a|1
-Julius|23|2|a|1
+Rochelle|23|2|a|1|x
+Julius|23|2|a|1|x
 Tonya|23|2|a|1
 Caruso|23|2|a|1
 Carlton Banks|23|2|a|2
@@ -13142,6 +13454,46 @@ Babe, o porquinho|23|2|a|2
 Paddington|23|2|a|1
 Gizmo|23|2|a|1
 Carlitos|23|2|a|1
+Marisa Maiô|23|2|a|2|x
+Tralalero Tralala|23|2|a|2|x
+Ballerina Cappuccina|23|2|a|2|x
+Dollynho|23|2|a|1|x
+Lu do Magalu|23|2|a|2|x
+Baianinho das Casas Bahia|23|2|a|2|x
+Canarinho Pistola|23|2|a|2|x
+Tiazinha|23|2|a|1|x
+Vera Verão|23|2|a|2|x
+Seu Peru|23|2|a|2|x
+Nerso da Capitinga|23|2|a|2|x
+Severino, o cara-crachá|23|2|a|2|x
+Ofélia e Fernandinho|23|2|a|2|x
+Maçaranduba do Casseta|23|2|a|2|x
+Ferdinando do Vai Que Cola|23|2|a|2|x
+Valdomiro Lacerda|23|2|a|2|x
+Rogerinho do Ingá|23|2|a|2|x
+Julinho da Van|23|2|a|2|x
+Félix Khoury|23|2|a|2|x
+Valdirene|23|2|a|1|x
+Comendador José Alfredo|23|2|a|2|x
+Flora de A Favorita|23|2|a|2|x
+Vlad, o vampiro|23|2|a|2|x
+Bebel de Paraíso Tropical|23|2|a|2|x
+Maya e Raj|23|2|a|2|x
+Carolina Castilho|23|2|a|2|x
+Rakelli|23|2|a|1|x
+Tufão de Avenida Brasil|23|2|a|2|x
+Nina de Avenida Brasil|23|2|a|2|x
+Jorginho de Avenida Brasil|23|2|a|2|x
+Nilo do Lixão|23|2|a|2|x
+Mãe Lucinda|23|2|a|2|x
+Lola de Beleza Fatal|23|2|a|2|x
+Solange Duprat|23|2|a|2|x
+Jaime Palillo|23|2|a|2|x
+Fada Bela|23|2|a|2|x
+Carlos Daniel|23|2|a|2|x
+Rumi, Mira e Zoey|23|2|a|2|x
+Elphaba|23|2|a|1|x
+Glinda|23|2|a|1|x
 Ego de Ratatouille|23|3|a|2
 Edna Moda|23|3|a|2
 Senhor Incrível|23|3|a|2
@@ -13465,27 +13817,46 @@ Spyro|23|3|a|1
 Conker|23|3|a|1
 Banjo e Kazooie|23|3|a|2
 Q*bert|23|3|a|1
-Pelé|24|1|a|1
-Neymar|24|1|a|1
-Ronaldinho Gaúcho|24|1|a|2
-Ronaldo Fenômeno|24|1|a|2
-Romário|24|1|a|1
-Zico|24|1|a|1
-Garrincha|24|1|a|1
-Kaká|24|1|a|1
-Cafu|24|1|a|1
-Marta|24|1|a|1
-Messi|24|1|a|1
-Cristiano Ronaldo|24|1|a|2
+Tung Tung Tung Sahur|23|3|a|2|x
+Bombardiro Crocodilo|23|3|a|2|x
+Moranguete e Abacatudo|23|3|a|2|x
+Catifunda|23|3|a|1|x
+Salomé do Chico Anysio|23|3|a|2|x
+Zeca Bordoada|23|3|a|2|x
+Barbosa da TV Pirata|23|3|a|2|x
+Terezinha do Vai Que Cola|23|3|a|2|x
+Maurílio dos Anjos|23|3|a|2|x
+Renan do Choque de Cultura|23|3|a|2|x
+Téo Pereira|23|3|a|2|x
+Natasha de Vamp|23|3|a|2|x
+Laura Cachorra|23|3|a|2|x
+Renato Mendes|23|3|a|2|x
+Cadinho de Avenida Brasil|23|3|a|2|x
+Afonso Roitman|23|3|a|2|x
+Celina Junqueira|23|3|a|2|x
+Laura do Carrossel|23|3|a|2|x
+Vovó Piedade|23|3|a|2|x
+Pelé|24|1|a|1|x
+Neymar|24|1|a|1|x
+Ronaldinho Gaúcho|24|1|a|2|x
+Ronaldo Fenômeno|24|1|a|2|x
+Romário|24|1|a|1|x
+Zico|24|1|a|1|x
+Garrincha|24|1|a|1|x
+Kaká|24|1|a|1|x
+Cafu|24|1|a|1|x
+Marta|24|1|a|1|x
+Messi|24|1|a|1|x
+Cristiano Ronaldo|24|1|a|2|x
 Maradona|24|1|a|1
-Mbappé|24|1|a|1
-Vini Jr.|24|1|a|2
-Galvão Bueno|24|1|a|2
-Zagallo|24|1|a|1
-Felipão|24|1|a|1
-Ayrton Senna|24|1|a|2
-Rubens Barrichello|24|1|a|2
-Felipe Massa|24|1|a|2
+Mbappé|24|1|a|1|x
+Vini Jr.|24|1|a|2|x
+Galvão Bueno|24|1|a|2|x
+Zagallo|24|1|a|1|x
+Felipão|24|1|a|1|x
+Ayrton Senna|24|1|a|2|x
+Rubens Barrichello|24|1|a|2|x
+Felipe Massa|24|1|a|2|x
 Lewis Hamilton|24|1|a|2
 Michael Jordan|24|1|a|2
 LeBron James|24|1|a|2
@@ -13493,80 +13864,80 @@ Usain Bolt|24|1|a|2
 Michael Phelps|24|1|a|2
 Mike Tyson|24|1|a|2
 Muhammad Ali|24|1|a|2
-Anderson Silva|24|1|a|2
-Popó|24|1|a|1
-Rebeca Andrade|24|1|a|2
-Daiane dos Santos|24|1|a|2
-Rayssa Leal|24|1|a|2
-Guga|24|1|a|1
-Oscar Schmidt|24|1|a|2
-Silvio Santos|24|1|a|2
-Faustão|24|1|a|1
-Gugu Liberato|24|1|a|2
-Xuxa|24|1|a|1
-Angélica|24|1|a|1
-Eliana|24|1|a|1
-Ana Maria Braga|24|1|a|2
-Hebe Camargo|24|1|a|2
-Luciano Huck|24|1|a|2
-Fátima Bernardes|24|1|a|2
-William Bonner|24|1|a|2
-Ratinho|24|1|a|1
-Celso Portiolli|24|1|a|2
-Rodrigo Faro|24|1|a|2
-Sabrina Sato|24|1|a|2
-Pedro Bial|24|1|a|2
-Tiago Leifert|24|1|a|2
-Tadeu Schmidt|24|1|a|2
-Marcos Mion|24|1|a|2
-Serginho Groisman|24|1|a|2
-Jô Soares|24|1|a|2
-Chacrinha|24|1|a|1
-Renato Aragão|24|1|a|2
-Chico Anysio|24|1|a|2
-Tom Cavalcante|24|1|a|2
-Fábio Porchat|24|1|a|2
-Tatá Werneck|24|1|a|2
-Paulo Gustavo|24|1|a|2
-Whindersson Nunes|24|1|a|2
-Virginia Fonseca|24|1|a|2
-Luccas Neto|24|1|a|2
-Felipe Neto|24|1|a|2
-Roberto Carlos|24|1|a|2
-Anitta|24|1|a|1
-Ivete Sangalo|24|1|a|2
-Claudia Leitte|24|1|a|2
-Pabllo Vittar|24|1|a|2
-Ludmilla|24|1|a|1
-Luísa Sonza|24|1|a|2
-Iza|24|1|a|1
-Sandy|24|1|a|1
-Junior Lima|24|1|a|2
-Wanessa Camargo|24|1|a|2
-Zezé Di Camargo|24|1|a|2
+Anderson Silva|24|1|a|2|x
+Popó|24|1|a|1|x
+Rebeca Andrade|24|1|a|2|x
+Daiane dos Santos|24|1|a|2|x
+Rayssa Leal|24|1|a|2|x
+Guga|24|1|a|1|x
+Oscar Schmidt|24|1|a|2|x
+Silvio Santos|24|1|a|2|x
+Faustão|24|1|a|1|x
+Gugu Liberato|24|1|a|2|x
+Xuxa|24|1|a|1|x
+Angélica|24|1|a|1|x
+Eliana|24|1|a|1|x
+Ana Maria Braga|24|1|a|2|x
+Hebe Camargo|24|1|a|2|x
+Luciano Huck|24|1|a|2|x
+Fátima Bernardes|24|1|a|2|x
+William Bonner|24|1|a|2|x
+Ratinho|24|1|a|1|x
+Celso Portiolli|24|1|a|2|x
+Rodrigo Faro|24|1|a|2|x
+Sabrina Sato|24|1|a|2|x
+Pedro Bial|24|1|a|2|x
+Tiago Leifert|24|1|a|2|x
+Tadeu Schmidt|24|1|a|2|x
+Marcos Mion|24|1|a|2|x
+Serginho Groisman|24|1|a|2|x
+Jô Soares|24|1|a|2|x
+Chacrinha|24|1|a|1|x
+Renato Aragão|24|1|a|2|x
+Chico Anysio|24|1|a|2|x
+Tom Cavalcante|24|1|a|2|x
+Fábio Porchat|24|1|a|2|x
+Tatá Werneck|24|1|a|2|x
+Paulo Gustavo|24|1|a|2|x
+Whindersson Nunes|24|1|a|2|x
+Virginia Fonseca|24|1|a|2|x
+Luccas Neto|24|1|a|2|x
+Felipe Neto|24|1|a|2|x
+Roberto Carlos|24|1|a|2|x
+Anitta|24|1|a|1|x
+Ivete Sangalo|24|1|a|2|x
+Claudia Leitte|24|1|a|2|x
+Pabllo Vittar|24|1|a|2|x
+Ludmilla|24|1|a|1|x
+Luísa Sonza|24|1|a|2|x
+Iza|24|1|a|1|x
+Sandy|24|1|a|1|x
+Junior Lima|24|1|a|2|x
+Wanessa Camargo|24|1|a|2|x
+Zezé Di Camargo|24|1|a|2|x
 Luciano Camargo|24|1|a|2
-Michel Teló|24|1|a|2
-Luan Santana|24|1|a|2
-Gusttavo Lima|24|1|a|2
-Marília Mendonça|24|1|a|2
-Ana Castela|24|1|a|2
-Simone Mendes|24|1|a|2
+Michel Teló|24|1|a|2|x
+Luan Santana|24|1|a|2|x
+Gusttavo Lima|24|1|a|2|x
+Marília Mendonça|24|1|a|2|x
+Ana Castela|24|1|a|2|x
+Simone Mendes|24|1|a|2|x
 Paula Fernandes|24|1|a|2
-Wesley Safadão|24|1|a|2
-Zeca Pagodinho|24|1|a|2
-Alcione|24|1|a|1
-Thiaguinho|24|1|a|1
-Péricles|24|1|a|1
-Alexandre Pires|24|1|a|2
+Wesley Safadão|24|1|a|2|x
+Zeca Pagodinho|24|1|a|2|x
+Alcione|24|1|a|1|x
+Thiaguinho|24|1|a|1|x
+Péricles|24|1|a|1|x
+Alexandre Pires|24|1|a|2|x
 Xande de Pilares|24|1|a|2
 Carlinhos Brown|24|1|a|2
-Caetano Veloso|24|1|a|2
-Gilberto Gil|24|1|a|2
+Caetano Veloso|24|1|a|2|x
+Gilberto Gil|24|1|a|2|x
 Chico Buarque|24|1|a|2
-Tim Maia|24|1|a|2
-Raul Seixas|24|1|a|2
-Rita Lee|24|1|a|2
-Cazuza|24|1|a|1
+Tim Maia|24|1|a|2|x
+Raul Seixas|24|1|a|2|x
+Rita Lee|24|1|a|2|x
+Cazuza|24|1|a|1|x
 Renato Russo|24|1|a|2
 Elis Regina|24|1|a|2
 Gal Costa|24|1|a|2
@@ -13574,23 +13945,23 @@ Maria Bethânia|24|1|a|2
 Luiz Gonzaga|24|1|a|2
 Dominguinhos|24|1|a|1
 Elba Ramalho|24|1|a|2
-Fábio Jr.|24|1|a|2
-Sidney Magal|24|1|a|2
-Latino|24|1|a|1
-Kelly Key|24|1|a|2
-Gretchen|24|1|a|1
-Carla Perez|24|1|a|2
-Joelma|24|1|a|1
-Jojo Todynho|24|1|a|2
-Alok|24|1|a|1
+Fábio Jr.|24|1|a|2|x
+Sidney Magal|24|1|a|2|x
+Latino|24|1|a|1|x
+Kelly Key|24|1|a|2|x
+Gretchen|24|1|a|1|x
+Carla Perez|24|1|a|2|x
+Joelma|24|1|a|1|x
+Jojo Todynho|24|1|a|2|x
+Alok|24|1|a|1|x
 Michael Jackson|24|1|a|2
 Madonna|24|1|a|1
 Elvis Presley|24|1|a|2
-Beyoncé|24|1|a|1
-Lady Gaga|24|1|a|2
+Beyoncé|24|1|a|1|x
+Lady Gaga|24|1|a|2|x
 Rihanna|24|1|a|1
 Shakira|24|1|a|1
-Taylor Swift|24|1|a|2
+Taylor Swift|24|1|a|2|x
 Britney Spears|24|1|a|2
 Justin Bieber|24|1|a|2
 Bruno Mars|24|1|a|2
@@ -13600,45 +13971,45 @@ Selena Gomez|24|1|a|2
 Ariana Grande|24|1|a|2
 Adele|24|1|a|1
 Ed Sheeran|24|1|a|2
-Bad Bunny|24|1|a|2
+Bad Bunny|24|1|a|2|x
 Billie Eilish|24|1|a|2
 Bob Marley|24|1|a|2
 Freddie Mercury|24|1|a|2
-Fernanda Montenegro|24|1|a|2
-Fernanda Torres|24|1|a|2
-Wagner Moura|24|1|a|2
-Lázaro Ramos|24|1|a|2
-Taís Araújo|24|1|a|2
-Tony Ramos|24|1|a|2
+Fernanda Montenegro|24|1|a|2|x
+Fernanda Torres|24|1|a|2|x
+Wagner Moura|24|1|a|2|x
+Lázaro Ramos|24|1|a|2|x
+Taís Araújo|24|1|a|2|x
+Tony Ramos|24|1|a|2|x
 Antonio Fagundes|24|1|a|2
-Glória Pires|24|1|a|2
-Regina Duarte|24|1|a|2
-Susana Vieira|24|1|a|2
-Regina Casé|24|1|a|2
-Rodrigo Santoro|24|1|a|2
-Reynaldo Gianecchini|24|1|a|2
-Cauã Reymond|24|1|a|2
-Bruna Marquezine|24|1|a|2
-Larissa Manoela|24|1|a|2
-Maisa Silva|24|1|a|2
-Juliana Paes|24|1|a|2
-Grazi Massafera|24|1|a|2
-Deborah Secco|24|1|a|2
-Giovanna Antonelli|24|1|a|2
-Adriana Esteves|24|1|a|2
+Glória Pires|24|1|a|2|x
+Regina Duarte|24|1|a|2|x
+Susana Vieira|24|1|a|2|x
+Regina Casé|24|1|a|2|x
+Rodrigo Santoro|24|1|a|2|x
+Reynaldo Gianecchini|24|1|a|2|x
+Cauã Reymond|24|1|a|2|x
+Bruna Marquezine|24|1|a|2|x
+Larissa Manoela|24|1|a|2|x
+Maisa Silva|24|1|a|2|x
+Juliana Paes|24|1|a|2|x
+Grazi Massafera|24|1|a|2|x
+Deborah Secco|24|1|a|2|x
+Giovanna Antonelli|24|1|a|2|x
+Adriana Esteves|24|1|a|2|x
 Marcos Caruso|24|1|a|2
-Miguel Falabella|24|1|a|2
-Marisa Orth|24|1|a|2
-Ingrid Guimarães|24|1|a|2
-Leandro Hassum|24|1|a|2
-Selton Mello|24|1|a|2
-Caio Castro|24|1|a|2
+Miguel Falabella|24|1|a|2|x
+Marisa Orth|24|1|a|2|x
+Ingrid Guimarães|24|1|a|2|x
+Leandro Hassum|24|1|a|2|x
+Selton Mello|24|1|a|2|x
+Caio Castro|24|1|a|2|x
 Isis Valverde|24|1|a|2
-Paolla Oliveira|24|1|a|2
-Cleo Pires|24|1|a|2
-Gisele Bündchen|24|1|a|2
-Juliette|24|1|a|1
-Gil do Vigor|24|1|a|2
+Paolla Oliveira|24|1|a|2|x
+Cleo Pires|24|1|a|2|x
+Gisele Bündchen|24|1|a|2|x
+Juliette|24|1|a|1|x
+Gil do Vigor|24|1|a|2|x
 Charlie Chaplin|24|1|a|2
 Marilyn Monroe|24|1|a|2
 Brad Pitt|24|1|a|2
@@ -13691,9 +14062,9 @@ Papa Francisco|24|1|a|2
 João Paulo II|24|1|a|2
 Madre Teresa de Calcutá|24|1|a|2
 Irmã Dulce|24|1|a|2
-Chico Xavier|24|1|a|2
-Padre Marcelo Rossi|24|1|a|2
-Padre Fábio de Melo|24|1|a|2
+Chico Xavier|24|1|a|2|x
+Padre Marcelo Rossi|24|1|a|2|x
+Padre Fábio de Melo|24|1|a|2|x
 Nelson Mandela|24|1|a|2
 Martin Luther King|24|1|a|2
 Gandhi|24|1|a|1
@@ -13706,6 +14077,14 @@ Roberto Bolaños|24|1|a|2
 Tutancâmon|24|1|a|1
 Lampião e Maria Bonita|24|1|a|2
 Joana d'Arc|24|1|a|2
+Viviane Araújo|24|1|a|2|x
+Gracyanne Barbosa|24|1|a|2|x
+Belo|24|1|a|1|x
+Leonardo|24|1|a|1|x
+Daniel|24|1|a|1|x
+Luana Piovani|24|1|a|2|x
+Patrícia Abravanel|24|1|a|2|x
+Ana Hickmann|24|1|a|2|x
 Rivaldo|24|2|a|1
 Bebeto|24|2|a|1
 Taffarel|24|2|a|1
@@ -13719,22 +14098,22 @@ Carlos Alberto Torres|24|2|a|2
 Djalma Santos|24|2|a|2
 Nilton Santos|24|2|a|2
 Júnior Capacete|24|2|a|2
-Edmundo|24|2|a|1
-Adriano Imperador|24|2|a|2
-Rogério Ceni|24|2|a|2
-Goleiro Marcos|24|2|a|2
-Dida|24|2|a|1
+Edmundo|24|2|a|1|x
+Adriano Imperador|24|2|a|2|x
+Rogério Ceni|24|2|a|2|x
+Goleiro Marcos|24|2|a|2|x
+Dida|24|2|a|1|x
 Thiago Silva|24|2|a|2
-David Luiz|24|2|a|2
-Gabigol|24|2|a|1
-Endrick|24|2|a|1
+David Luiz|24|2|a|2|x
+Gabigol|24|2|a|1|x
+Endrick|24|2|a|1|x
 Casemiro|24|2|a|1
 Alisson Becker|24|2|a|2
 Philippe Coutinho|24|2|a|2
 Tite|24|2|a|1
 Telê Santana|24|2|a|2
-Vanderlei Luxemburgo|24|2|a|2
-Abel Ferreira|24|2|a|2
+Vanderlei Luxemburgo|24|2|a|2|x
+Abel Ferreira|24|2|a|2|x
 Carlo Ancelotti|24|2|a|2
 Pep Guardiola|24|2|a|2
 Zidane|24|2|a|1
@@ -13742,21 +14121,21 @@ Beckham|24|2|a|1
 Ibrahimović|24|2|a|1
 Iniesta|24|2|a|1
 Buffon|24|2|a|1
-Haaland|24|2|a|1
+Haaland|24|2|a|1|x
 Modrić|24|2|a|1
 Suárez|24|2|a|1
 Drogba|24|2|a|1
 Platini|24|2|a|1
 Beckenbauer|24|2|a|1
 Cruyff|24|2|a|1
-Casagrande|24|2|a|1
-Arnaldo Cezar Coelho|24|2|a|2
-Cléber Machado|24|2|a|2
+Casagrande|24|2|a|1|x
+Arnaldo Cezar Coelho|24|2|a|2|x
+Cléber Machado|24|2|a|2|x
 Luciano do Valle|24|2|a|2
-Milton Neves|24|2|a|2
+Milton Neves|24|2|a|2|x
 Nelson Piquet|24|2|a|2
 Emerson Fittipaldi|24|2|a|2
-Gabriel Bortoleto|24|2|a|2
+Gabriel Bortoleto|24|2|a|2|x
 Michael Schumacher|24|2|a|2
 Max Verstappen|24|2|a|2
 Alain Prost|24|2|a|2
@@ -13765,23 +14144,23 @@ Kobe Bryant|24|2|a|2
 Shaquille O'Neal|24|2|a|2
 Stephen Curry|24|2|a|2
 Magic Johnson|24|2|a|2
-Hortência|24|2|a|1
+Hortência|24|2|a|1|x
 Magic Paula|24|2|a|2
 Maria Esther Bueno|24|2|a|2
-João Fonseca|24|2|a|2
-Bia Haddad|24|2|a|2
+João Fonseca|24|2|a|2|x
+Bia Haddad|24|2|a|2|x
 Rafael Nadal|24|2|a|2
 Roger Federer|24|2|a|2
 Novak Djokovic|24|2|a|2
 Serena Williams|24|2|a|2
 Tiger Woods|24|2|a|2
 Tom Brady|24|2|a|2
-Bernardinho|24|2|a|1
+Bernardinho|24|2|a|1|x
 Giba|24|2|a|1
 Serginho Escadinha|24|2|a|2
 Bruninho|24|2|a|1
 Zé Roberto Guimarães|24|2|a|2
-Gabriel Medina|24|2|a|2
+Gabriel Medina|24|2|a|2|x
 Italo Ferreira|24|2|a|2
 Bob Burnquist|24|2|a|2
 Tony Hawk|24|2|a|2
@@ -13808,100 +14187,100 @@ Vanderlei Cordeiro de Lima|24|2|a|2
 Isaquias Queiroz|24|2|a|2
 Daniel Dias|24|2|a|2
 Éder Jofre|24|2|a|2
-Maguila|24|2|a|1
+Maguila|24|2|a|1|x
 Royce Gracie|24|2|a|2
-Vitor Belfort|24|2|a|2
+Vitor Belfort|24|2|a|2|x
 José Aldo|24|2|a|2
 Amanda Nunes|24|2|a|2
 Ronda Rousey|24|2|a|2
 Evander Holyfield|24|2|a|2
-Alex Poatan|24|2|a|2
+Alex Poatan|24|2|a|2|x
 Charles do Bronx|24|2|a|2
 Flávio Cavalcanti|24|2|a|2
-Raul Gil|24|2|a|2
+Raul Gil|24|2|a|2|x
 J. Silvestre|24|2|a|2
-Marília Gabriela|24|2|a|2
+Marília Gabriela|24|2|a|2|x
 Leda Nagle|24|2|a|2
-Luciana Gimenez|24|2|a|2
-Adriane Galisteu|24|2|a|2
-Sônia Abrão|24|2|a|2
-Leão Lobo|24|2|a|2
-Nelson Rubens|24|2|a|2
-Datena|24|2|a|1
-Marcelo Rezende|24|2|a|2
-Cid Moreira|24|2|a|2
+Luciana Gimenez|24|2|a|2|x
+Adriane Galisteu|24|2|a|2|x
+Sônia Abrão|24|2|a|2|x
+Leão Lobo|24|2|a|2|x
+Nelson Rubens|24|2|a|2|x
+Datena|24|2|a|1|x
+Marcelo Rezende|24|2|a|2|x
+Cid Moreira|24|2|a|2|x
 Sérgio Chapelin|24|2|a|2
-Glória Maria|24|2|a|2
+Glória Maria|24|2|a|2|x
 Renata Vasconcellos|24|2|a|2
-Patrícia Poeta|24|2|a|2
-Sandra Annenberg|24|2|a|2
-Maju Coutinho|24|2|a|2
-Zeca Camargo|24|2|a|2
+Patrícia Poeta|24|2|a|2|x
+Sandra Annenberg|24|2|a|2|x
+Maju Coutinho|24|2|a|2|x
+Zeca Camargo|24|2|a|2|x
 Caco Barcellos|24|2|a|2
 Boris Casoy|24|2|a|2
-Britto Jr.|24|2|a|2
-Mara Maravilha|24|2|a|2
-Simony|24|2|a|1
-Sergio Mallandro|24|2|a|2
-Vovó Mafalda|24|2|a|2
-Dedé Santana|24|2|a|2
-Carlos Alberto de Nóbrega|24|2|a|2
+Britto Jr.|24|2|a|2|x
+Mara Maravilha|24|2|a|2|x
+Simony|24|2|a|1|x
+Sergio Mallandro|24|2|a|2|x
+Vovó Mafalda|24|2|a|2|x
+Dedé Santana|24|2|a|2|x
+Carlos Alberto de Nóbrega|24|2|a|2|x
 Ronald Golias|24|2|a|2
 Costinha|24|2|a|1
 Ary Toledo|24|2|a|2
-Dercy Gonçalves|24|2|a|2
+Dercy Gonçalves|24|2|a|2|x
 Grande Otelo|24|2|a|2
 Oscarito|24|2|a|1
-Mazzaropi|24|2|a|1
+Mazzaropi|24|2|a|1|x
 Agildo Ribeiro|24|2|a|2
-Bussunda|24|2|a|1
-Cláudia Rodrigues|24|2|a|2
-Heloísa Périssé|24|2|a|2
-Marcelo Adnet|24|2|a|2
-Danilo Gentili|24|2|a|2
+Bussunda|24|2|a|1|x
+Cláudia Rodrigues|24|2|a|2|x
+Heloísa Périssé|24|2|a|2|x
+Marcelo Adnet|24|2|a|2|x
+Danilo Gentili|24|2|a|2|x
 Rafinha Bastos|24|2|a|2
 Marcelo Tas|24|2|a|2
-Rafael Portugal|24|2|a|2
-Gregório Duvivier|24|2|a|2
-Dani Calabresa|24|2|a|2
-Paulo Vieira|24|2|a|2
-Nany People|24|2|a|2
-Evandro Santo|24|2|a|2
-Rodrigo Scarpa|24|2|a|2
-Ceará do Pânico|24|2|a|2
-Afonso Padilha|24|2|a|2
-Thiago Ventura|24|2|a|2
-Igor Guimarães|24|2|a|2
-Bruna Louise|24|2|a|2
-Casimiro|24|2|a|1
-Gkay|24|2|a|1
+Rafael Portugal|24|2|a|2|x
+Gregório Duvivier|24|2|a|2|x
+Dani Calabresa|24|2|a|2|x
+Paulo Vieira|24|2|a|2|x
+Nany People|24|2|a|2|x
+Evandro Santo|24|2|a|2|x
+Rodrigo Scarpa|24|2|a|2|x
+Ceará do Pânico|24|2|a|2|x
+Afonso Padilha|24|2|a|2|x
+Thiago Ventura|24|2|a|2|x
+Igor Guimarães|24|2|a|2|x
+Bruna Louise|24|2|a|2|x
+Casimiro|24|2|a|1|x
+Gkay|24|2|a|1|x
 Camila Loures|24|2|a|2
 Camila Coelho|24|2|a|2
-Boca Rosa|24|2|a|2
+Boca Rosa|24|2|a|2|x
 Christian Figueiredo|24|2|a|2
-Kéfera|24|2|a|1
-Felca|24|2|a|1
-Nobru|24|2|a|1
-Gaulês|24|2|a|1
-Alanzoka|24|2|a|1
-Cellbit|24|2|a|1
-Carlinhos Maia|24|2|a|2
-Hugo Gloss|24|2|a|2
-Vanessa Lopes|24|2|a|2
-Khaby Lame|24|2|a|2
-MrBeast|24|2|a|1
+Kéfera|24|2|a|1|x
+Felca|24|2|a|1|x
+Nobru|24|2|a|1|x
+Gaulês|24|2|a|1|x
+Alanzoka|24|2|a|1|x
+Cellbit|24|2|a|1|x
+Carlinhos Maia|24|2|a|2|x
+Hugo Gloss|24|2|a|2|x
+Vanessa Lopes|24|2|a|2|x
+Khaby Lame|24|2|a|2|x
+MrBeast|24|2|a|1|x
 PewDiePie|24|2|a|1
-Kylie Jenner|24|2|a|2
-Kim Kardashian|24|2|a|2
+Kylie Jenner|24|2|a|2|x
+Kim Kardashian|24|2|a|2|x
 Paris Hilton|24|2|a|2
 Oprah Winfrey|24|2|a|2
 Ellen DeGeneres|24|2|a|2
 Jimmy Fallon|24|2|a|2
-Djavan|24|2|a|1
+Djavan|24|2|a|1|x
 Milton Nascimento|24|2|a|2
 Jorge Ben Jor|24|2|a|2
-Seu Jorge|24|2|a|2
-Ney Matogrosso|24|2|a|2
+Seu Jorge|24|2|a|2|x
+Ney Matogrosso|24|2|a|2|x
 Erasmo Carlos|24|2|a|2
 Wanderléa|24|2|a|1
 Jorge Aragão|24|2|a|2
@@ -13912,7 +14291,7 @@ Adoniran Barbosa|24|2|a|2
 Noel Rosa|24|2|a|2
 Clara Nunes|24|2|a|2
 Dona Ivone Lara|24|2|a|2
-Elza Soares|24|2|a|2
+Elza Soares|24|2|a|2|x
 Jovelina Pérola Negra|24|2|a|2
 Diogo Nogueira|24|2|a|2
 Dudu Nobre|24|2|a|2
@@ -13932,7 +14311,7 @@ Villa-Lobos|24|2|a|1
 Jackson do Pandeiro|24|2|a|2
 Sivuca|24|2|a|1
 Hermeto Pascoal|24|2|a|2
-Alceu Valença|24|2|a|2
+Alceu Valença|24|2|a|2|x
 Zé Ramalho|24|2|a|2
 Geraldo Azevedo|24|2|a|2
 Fagner|24|2|a|1
@@ -13943,7 +14322,7 @@ Chico César|24|2|a|2
 Lenine|24|2|a|1
 Nando Reis|24|2|a|2
 Arnaldo Antunes|24|2|a|2
-Marisa Monte|24|2|a|2
+Marisa Monte|24|2|a|2|x
 Adriana Calcanhotto|24|2|a|2
 Ana Carolina|24|2|a|2
 Cássia Eller|24|2|a|2
@@ -13952,16 +14331,16 @@ Zélia Duncan|24|2|a|2
 Maria Rita|24|2|a|2
 Vanessa da Mata|24|2|a|2
 Maria Gadú|24|2|a|2
-Tiago Iorc|24|2|a|2
+Tiago Iorc|24|2|a|2|x
 Anavitória|24|2|a|1
-Liniker|24|2|a|1
-Marina Sena|24|2|a|2
-Gloria Groove|24|2|a|2
+Liniker|24|2|a|1|x
+Marina Sena|24|2|a|2|x
+Gloria Groove|24|2|a|2|x
 Duda Beat|24|2|a|2
-Manu Gavassi|24|2|a|2
-Jão|24|2|a|1
+Manu Gavassi|24|2|a|2|x
+Jão|24|2|a|1|x
 Vitor Kley|24|2|a|2
-Lulu Santos|24|2|a|2
+Lulu Santos|24|2|a|2|x
 Herbert Vianna|24|2|a|2
 Paulo Ricardo|24|2|a|2
 Lobão|24|2|a|1
@@ -13970,9 +14349,9 @@ Ritchie|24|2|a|1
 Guilherme Arantes|24|2|a|2
 Oswaldo Montenegro|24|2|a|2
 Ivan Lins|24|2|a|2
-Fafá de Belém|24|2|a|2
+Fafá de Belém|24|2|a|2|x
 Roberta Miranda|24|2|a|2
-Sérgio Reis|24|2|a|2
+Sérgio Reis|24|2|a|2|x
 Almir Sater|24|2|a|2
 Renato Teixeira|24|2|a|2
 Inezita Barroso|24|2|a|2
@@ -13980,59 +14359,59 @@ Chitãozinho|24|2|a|1
 Xororó|24|2|a|1
 Eduardo Costa|24|2|a|2
 Cristiano Araújo|24|2|a|2
-Lauana Prado|24|2|a|2
-Naiara Azevedo|24|2|a|2
+Lauana Prado|24|2|a|2|x
+Naiara Azevedo|24|2|a|2|x
 Yasmin Santos|24|2|a|2
 Zé Neto|24|2|a|2
 Felipe Araújo|24|2|a|2
-João Gomes|24|2|a|2
-Xand Avião|24|2|a|2
-Solange Almeida|24|2|a|2
-Nattan|24|2|a|1
-Pablo do Arrocha|24|2|a|2
+João Gomes|24|2|a|2|x
+Xand Avião|24|2|a|2|x
+Solange Almeida|24|2|a|2|x
+Nattan|24|2|a|1|x
+Pablo do Arrocha|24|2|a|2|x
 Tierry|24|2|a|1
-Léo Santana|24|2|a|2
-Bell Marques|24|2|a|2
+Léo Santana|24|2|a|2|x
+Bell Marques|24|2|a|2|x
 Durval Lelys|24|2|a|2
-Daniela Mercury|24|2|a|2
+Daniela Mercury|24|2|a|2|x
 Luiz Caldas|24|2|a|2
-Netinho|24|2|a|1
+Netinho|24|2|a|1|x
 Saulo Fernandes|24|2|a|2
-Compadre Washington|24|2|a|2
-Jacaré do Tchan|24|2|a|2
-Scheila Carvalho|24|2|a|2
-Sheila Mello|24|2|a|2
-Tati Quebra Barraco|24|2|a|2
-Valesca Popozuda|24|2|a|2
-MC Marcinho|24|2|a|2
-Claudinho e Buchecha|24|2|a|2
-MC Kevinho|24|2|a|2
-MC Guimê|24|2|a|2
-MC Livinho|24|2|a|2
-Kondzilla|24|2|a|1
+Compadre Washington|24|2|a|2|x
+Jacaré do Tchan|24|2|a|2|x
+Scheila Carvalho|24|2|a|2|x
+Sheila Mello|24|2|a|2|x
+Tati Quebra Barraco|24|2|a|2|x
+Valesca Popozuda|24|2|a|2|x
+MC Marcinho|24|2|a|2|x
+Claudinho e Buchecha|24|2|a|2|x
+MC Kevinho|24|2|a|2|x
+MC Guimê|24|2|a|2|x
+MC Livinho|24|2|a|2|x
+Kondzilla|24|2|a|1|x
 DJ Marlboro|24|2|a|2
-Dennis DJ|24|2|a|2
+Dennis DJ|24|2|a|2|x
 Vintage Culture|24|2|a|2
 Gabriel, o Pensador|24|2|a|2
-Marcelo D2|24|2|a|2
-Mano Brown|24|2|a|2
-Emicida|24|2|a|1
+Marcelo D2|24|2|a|2|x
+Mano Brown|24|2|a|2|x
+Emicida|24|2|a|1|x
 Criolo|24|2|a|1
 Projota|24|2|a|1
-Karol Conká|24|2|a|2
-Matuê|24|2|a|1
+Karol Conká|24|2|a|2|x
+Matuê|24|2|a|1|x
 Djonga|24|2|a|1
 Filipe Ret|24|2|a|2
 L7nnon|24|2|a|1
-Dinho dos Mamonas|24|2|a|2
+Dinho dos Mamonas|24|2|a|2|x
 Samuel Rosa|24|2|a|2
 Rogério Flausino|24|2|a|2
-Pitty|24|2|a|1
+Pitty|24|2|a|1|x
 Sandra de Sá|24|2|a|2
-Preta Gil|24|2|a|2
-Supla|24|2|a|1
-João Gordo|24|2|a|2
-Aline Barros|24|2|a|2
+Preta Gil|24|2|a|2|x
+Supla|24|2|a|1|x
+João Gordo|24|2|a|2|x
+Aline Barros|24|2|a|2|x
 Padre Zezinho|24|2|a|2
 Mick Jagger|24|2|a|2
 Keith Richards|24|2|a|2
@@ -14066,8 +14445,8 @@ Cardi B|24|2|a|2
 Doja Cat|24|2|a|2
 Karol G|24|2|a|2
 Rosalía|24|2|a|1
-Anahí|24|2|a|1
-Dulce María|24|2|a|2
+Anahí|24|2|a|1|x
+Dulce María|24|2|a|2|x
 Ricky Martin|24|2|a|2
 Enrique Iglesias|24|2|a|2
 Julio Iglesias|24|2|a|2
@@ -14107,7 +14486,7 @@ David Guetta|24|2|a|2
 Avicii|24|2|a|1
 Psy|24|2|a|1
 Jungkook|24|2|a|1
-Lima Duarte|24|2|a|2
+Lima Duarte|24|2|a|2|x
 Tarcísio Meira|24|2|a|2
 Glória Menezes|24|2|a|2
 Francisco Cuoco|24|2|a|2
@@ -14125,49 +14504,49 @@ Ney Latorraca|24|2|a|2
 José Wilker|24|2|a|2
 Raul Cortez|24|2|a|2
 Stênio Garcia|24|2|a|2
-Ary Fontoura|24|2|a|2
+Ary Fontoura|24|2|a|2|x
 Osmar Prado|24|2|a|2
 Juca de Oliveira|24|2|a|2
 José de Abreu|24|2|a|2
 Betty Faria|24|2|a|2
 Sônia Braga|24|2|a|2
-Vera Fischer|24|2|a|2
-Christiane Torloni|24|2|a|2
-Maitê Proença|24|2|a|2
+Vera Fischer|24|2|a|2|x
+Christiane Torloni|24|2|a|2|x
+Maitê Proença|24|2|a|2|x
 Lucélia Santos|24|2|a|2
-Renata Sorrah|24|2|a|2
-Lília Cabral|24|2|a|2
+Renata Sorrah|24|2|a|2|x
+Lília Cabral|24|2|a|2|x
 Patrícia Pillar|24|2|a|2
 Malu Mader|24|2|a|2
-Cláudia Raia|24|2|a|2
+Cláudia Raia|24|2|a|2|x
 Edson Celulari|24|2|a|2
 Fábio Assunção|24|2|a|2
 Eduardo Moscovis|24|2|a|2
-Murilo Benício|24|2|a|2
-Alexandre Nero|24|2|a|2
+Murilo Benício|24|2|a|2|x
+Alexandre Nero|24|2|a|2|x
 Alexandre Borges|24|2|a|2
 Humberto Martins|24|2|a|2
 Marcello Novaes|24|2|a|2
-Letícia Spiller|24|2|a|2
+Letícia Spiller|24|2|a|2|x
 Flávia Alessandra|24|2|a|2
-Carolina Dieckmann|24|2|a|2
-Camila Pitanga|24|2|a|2
+Carolina Dieckmann|24|2|a|2|x
+Camila Pitanga|24|2|a|2|x
 Débora Falabella|24|2|a|2
-Mariana Ximenes|24|2|a|2
+Mariana Ximenes|24|2|a|2|x
 Carolina Ferraz|24|2|a|2
 Ana Paula Arósio|24|2|a|2
 Priscila Fantin|24|2|a|2
 Sophie Charlotte|24|2|a|2
 Débora Nascimento|24|2|a|2
 Nanda Costa|24|2|a|2
-Marina Ruy Barbosa|24|2|a|2
+Marina Ruy Barbosa|24|2|a|2|x
 Alinne Moraes|24|2|a|2
-Fernanda Lima|24|2|a|2
-Bruno Gagliasso|24|2|a|2
-Giovanna Ewbank|24|2|a|2
-Thiago Lacerda|24|2|a|2
+Fernanda Lima|24|2|a|2|x
+Bruno Gagliasso|24|2|a|2|x
+Giovanna Ewbank|24|2|a|2|x
+Thiago Lacerda|24|2|a|2|x
 Marcos Palmeira|24|2|a|2
-Matheus Nachtergaele|24|2|a|2
+Matheus Nachtergaele|24|2|a|2|x
 Marcos Pasquim|24|2|a|2
 Dan Stulbach|24|2|a|2
 Vladimir Brichta|24|2|a|2
@@ -14175,12 +14554,12 @@ Alessandra Negrini|24|2|a|2
 Drica Moraes|24|2|a|2
 Andréa Beltrão|24|2|a|2
 Débora Bloch|24|2|a|2
-Pedro Cardoso|24|2|a|2
-Lúcio Mauro Filho|24|2|a|2
+Pedro Cardoso|24|2|a|2|x
+Lúcio Mauro Filho|24|2|a|2|x
 Luiz Fernando Guimarães|24|2|a|2
 Guilherme Karan|24|2|a|2
 Diogo Vilela|24|2|a|2
-Marieta Severo|24|2|a|2
+Marieta Severo|24|2|a|2|x
 Aracy Balabanian|24|2|a|2
 Tom Hanks|24|2|a|2
 Morgan Freeman|24|2|a|2
@@ -14234,7 +14613,7 @@ Halle Berry|24|2|a|2
 Penélope Cruz|24|2|a|2
 Antonio Banderas|24|2|a|2
 Salma Hayek|24|2|a|2
-Pedro Pascal|24|2|a|2
+Pedro Pascal|24|2|a|2|x
 Timothée Chalamet|24|2|a|2
 Jason Momoa|24|2|a|2
 Gal Gadot|24|2|a|2
@@ -14270,7 +14649,7 @@ J.K. Rowling|24|2|a|2
 Stephen King|24|2|a|2
 Agatha Christie|24|2|a|2
 Tolkien|24|2|a|1
-Paulo Coelho|24|2|a|2
+Paulo Coelho|24|2|a|2|x
 Jorge Amado|24|2|a|2
 Clarice Lispector|24|2|a|2
 Carlos Drummond de Andrade|24|2|a|2
@@ -14310,12 +14689,12 @@ Louis Pasteur|24|2|a|2
 Sigmund Freud|24|2|a|2
 Oswaldo Cruz|24|2|a|2
 Carlos Chagas|24|2|a|2
-Drauzio Varella|24|2|a|2
+Drauzio Varella|24|2|a|2|x
 Zilda Arns|24|2|a|2
 Paulo Freire|24|2|a|2
 Oscar Niemeyer|24|2|a|2
 Cândido Portinari|24|2|a|2
-Romero Britto|24|2|a|2
+Romero Britto|24|2|a|2|x
 Aleijadinho|24|2|a|1
 Vik Muniz|24|2|a|2
 Salvador Dalí|24|2|a|2
@@ -14374,38 +14753,261 @@ Príncipe Harry|24|2|a|2
 Kate Middleton|24|2|a|2
 Meghan Markle|24|2|a|2
 Rei Charles|24|2|a|2
-Elon Musk|24|2|a|2
+Elon Musk|24|2|a|2|x
 Jeff Bezos|24|2|a|2
 Warren Buffett|24|2|a|2
 Coco Chanel|24|2|a|2
 Naomi Campbell|24|2|a|2
 Adriana Lima|24|2|a|2
 Alessandra Ambrosio|24|2|a|2
-Clodovil|24|2|a|1
-Ronaldo Ésper|24|2|a|2
-Roberto Justus|24|2|a|2
+Clodovil|24|2|a|1|x
+Ronaldo Ésper|24|2|a|2|x
+Roberto Justus|24|2|a|2|x
 Abílio Diniz|24|2|a|2
 Barão de Mauá|24|2|a|2
 Roberto Marinho|24|2|a|2
-Érick Jacquin|24|2|a|2
-Paola Carosella|24|2|a|2
-Henrique Fogaça|24|2|a|2
-Rita Lobo|24|2|a|2
-Palmirinha|24|2|a|1
+Érick Jacquin|24|2|a|2|x
+Paola Carosella|24|2|a|2|x
+Henrique Fogaça|24|2|a|2|x
+Rita Lobo|24|2|a|2|x
+Palmirinha|24|2|a|1|x
 Ofélia, a cozinheira|24|2|a|2
 Gordon Ramsay|24|2|a|2
 Jamie Oliver|24|2|a|2
-Inri Cristo|24|2|a|2
-Mãe Dináh|24|2|a|2
-Walter Mercado|24|2|a|2
-João Bidu|24|2|a|2
+Inri Cristo|24|2|a|2|x
+Mãe Dináh|24|2|a|2|x
+Walter Mercado|24|2|a|2|x
+João Bidu|24|2|a|2|x
 Houdini|24|2|a|1
 David Copperfield|24|2|a|2
-Mister M|24|2|a|2
-Luisa Mell|24|2|a|2
-Richard Rasmussen|24|2|a|2
+Mister M|24|2|a|2|x
+Luisa Mell|24|2|a|2|x
+Richard Rasmussen|24|2|a|2|x
 Cacique Raoni|24|2|a|2
 Ailton Krenak|24|2|a|2
+Inês Brasil|24|2|a|2|x
+Luva de Pedreiro|24|2|a|2|x
+Ana Paula Renault|24|2|a|2|x
+Narcisa Tamborindeguy|24|2|a|2|x
+Vampeta|24|2|a|1|x
+Val Marchiori|24|2|a|2|x
+Rita Cadillac|24|2|a|2|x
+Nicole Bahls|24|2|a|2|x
+Andressa Urach|24|2|a|2|x
+Geisy Arruda|24|2|a|2|x
+Zé Felipe|24|2|a|2|x
+Maíra Cardi|24|2|a|2|x
+Arthur Aguiar|24|2|a|2|x
+Fiuk|24|2|a|1|x
+Viih Tube|24|2|a|2|x
+Rafa Kalimann|24|2|a|2|x
+Thelma Assis|24|2|a|2|x
+Babu Santana|24|2|a|2|x
+Kleber Bambam|24|2|a|2|x
+Íris Stefanelli|24|2|a|2|x
+Ana Clara Lima|24|2|a|2|x
+Gleici Damasceno|24|2|a|2|x
+Bia do Brás|24|2|a|2|x
+Juliano Floss|24|2|a|2|x
+Vitória Strada|24|2|a|2|x
+Solange Couto|24|2|a|2|x
+Sol Vega|24|2|a|2|x
+Edílson Capetinha|24|2|a|2|x
+Toguro|24|2|a|1|x
+Diogo Defante|24|2|a|2|x
+Lucas Rangel|24|2|a|2|x
+Rezende Evil|24|2|a|2|x
+Authentic Games|24|2|a|2|x
+Enaldinho|24|2|a|1|x
+Natan por Aí|24|2|a|2|x
+Esse Menino|24|2|a|2|x
+Pequena Lô|24|2|a|2|x
+Thaynara OG|24|2|a|2|x
+Mari Maria|24|2|a|2|x
+Nathalia Arcuri|24|2|a|2|x
+Primo Rico|24|2|a|2|x
+Iberê Thenório|24|2|a|2|x
+Átila Iamarino|24|2|a|2|x
+Rico Melquiades|24|2|a|2|x
+Mulher Melancia|24|2|a|2|x
+Leo Dias|24|2|a|2|x
+Matheus Mazzafera|24|2|a|2|x
+David Brazil|24|2|a|2|x
+Eri Johnson|24|2|a|2|x
+Marco Luque|24|2|a|2|x
+Emílio Surita|24|2|a|2|x
+Jorge Lafond|24|2|a|2|x
+Lacraia do funk|24|2|a|2|x
+MC Serginho|24|2|a|2|x
+Perlla|24|2|a|1|x
+MC Loma|24|2|a|2|x
+MC Daniel|24|2|a|2|x
+MC Kevin|24|2|a|2|x
+MC Cabelinho|24|2|a|2|x
+MC Bin Laden|24|2|a|2|x
+Pepê e Neném|24|2|a|2|x
+Felipe Dylon|24|2|a|2|x
+Falcão, o cantor brega|24|2|a|2|x
+Ferrugem, o pagodeiro|24|2|a|2|x
+Dilsinho|24|2|a|1|x
+Murilo Huff|24|2|a|2|x
+Priscilla Alcantara|24|2|a|2|x
+Cassiane|24|2|a|1|x
+Frei Gilson|24|2|a|2|x
+Padre Reginaldo Manzotti|24|2|a|2|x
+Padre Júlio Lancellotti|24|2|a|2|x
+Baby do Brasil|24|2|a|2|x
+Monique Evans|24|2|a|2|x
+Luiza Brunet|24|2|a|2|x
+Luma de Oliveira|24|2|a|2|x
+Roberta Close|24|2|a|2|x
+Rogéria|24|2|a|1|x
+Rita von Hunty|24|2|a|2|x
+Linn da Quebrada|24|2|a|2|x
+Pocah|24|2|a|1|x
+Lexa|24|2|a|1|x
+Melody|24|2|a|1|x
+Tati Machado|24|2|a|2|x
+Silvia Abravanel|24|2|a|2|x
+Rebeca Abravanel|24|2|a|2|x
+Íris Abravanel|24|2|a|2|x
+Lívia Andrade|24|2|a|2|x
+Helen Ganzarolli|24|2|a|2|x
+Liminha do Silvio Santos|24|2|a|2|x
+Roque do Silvio Santos|24|2|a|2|x
+Lombardi|24|2|a|1|x
+Otávio Mesquita|24|2|a|2|x
+Amaury Jr.|24|2|a|2|x
+João Kléber|24|2|a|2|x
+Márcia Goldschmidt|24|2|a|2|x
+Christina Rocha|24|2|a|2|x
+Astrid Fontenelle|24|2|a|2|x
+Maria Beltrão|24|2|a|2|x
+Glenda Kozlowski|24|2|a|2|x
+Fernanda Gentil|24|2|a|2|x
+Tino Marcos|24|2|a|2|x
+Caio Ribeiro|24|2|a|2|x
+Craque Neto|24|2|a|2|x
+Denílson Show|24|2|a|2|x
+Renata Fan|24|2|a|2|x
+Everaldo Marques|24|2|a|2|x
+Luís Roberto|24|2|a|2|x
+Silvio Luiz|24|2|a|2|x
+Luiz Bacci|24|2|a|2|x
+Geraldo Luís|24|2|a|2|x
+César Tralli|24|2|a|2|x
+Ticiane Pinheiro|24|2|a|2|x
+Edu Guedes|24|2|a|2|x
+Evaristo Costa|24|2|a|2|x
+Chico Pinheiro|24|2|a|2|x
+Yudi Tamashiro|24|2|a|2|x
+José Loreto|24|2|a|2|x
+Jesuíta Barbosa|24|2|a|2|x
+Alanis Guillen|24|2|a|2|x
+Bella Campos|24|2|a|2|x
+Humberto Carrão|24|2|a|2|x
+Chay Suede|24|2|a|2|x
+Jade Picon|24|2|a|2|x
+João Guilherme|24|2|a|2|x
+Sasha Meneghel|24|2|a|2|x
+Sheron Menezzes|24|2|a|2|x
+Rodrigo Simas|24|2|a|2|x
+Marco Pigossi|24|2|a|2|x
+Tony Tornado|24|2|a|2|x
+Zezé Motta|24|2|a|2|x
+Milton Gonçalves|24|2|a|2|x
+Antônio Pitanga|24|2|a|2|x
+Ailton Graça|24|2|a|2|x
+Luís Miranda|24|2|a|2|x
+Rodrigo Sant'Anna|24|2|a|2|x
+Samantha Schmütz|24|2|a|2|x
+Marcus Majella|24|2|a|2|x
+Cacau Protásio|24|2|a|2|x
+Nair Bello|24|2|a|2|x
+Arlete Salles|24|2|a|2|x
+Rosi Campos|24|2|a|2|x
+Fabiana Karla|24|2|a|2|x
+Otávio Müller|24|2|a|2|x
+Bruno Mazzeo|24|2|a|2|x
+Orlando Drummond|24|2|a|2|x
+Camila Queiroz|24|2|a|2|x
+Dira Paes|24|2|a|2|x
+Paulinho Vilhena|24|2|a|2|x
+Cássio Gabus Mendes|24|2|a|2|x
+Thalita Carauta|24|2|a|2|x
+Rodrigo Lombardi|24|2|a|2|x
+Mateus Solano|24|2|a|2|x
+Cláudia Abreu|24|2|a|2|x
+Leandra Leal|24|2|a|2|x
+Isabelle Drummond|24|2|a|2|x
+Fernanda Souza|24|2|a|2|x
+Cláudia Ohana|24|2|a|2|x
+Mário Gomes|24|2|a|2|x
+Evandro Mesquita|24|2|a|2|x
+Marcos Frota|24|2|a|2|x
+Hulk, o jogador|24|2|a|2|x
+Fred do Fluminense|24|2|a|2|x
+Túlio Maravilha|24|2|a|2|x
+Dadá Maravilha|24|2|a|2|x
+Renato Gaúcho|24|2|a|2|x
+Muricy Ramalho|24|2|a|2|x
+Dorival Júnior|24|2|a|2|x
+Fernando Diniz|24|2|a|2|x
+Joel Santana|24|2|a|2|x
+Carlos Alberto Parreira|24|2|a|2|x
+Roberto Carlos, o lateral|24|2|a|2|x
+Estêvão|24|2|a|1|x
+Raphinha|24|2|a|1|x
+Rodrygo|24|2|a|1|x
+Marquinhos|24|2|a|1|x
+Richarlison|24|2|a|1|x
+Arrascaeta|24|2|a|1|x
+Memphis Depay|24|2|a|2|x
+Hernanes|24|2|a|1|x
+Valdivia|24|2|a|1|x
+Loco Abreu|24|2|a|2|x
+Petković|24|2|a|1|x
+Lamine Yamal|24|2|a|2|x
+José Mourinho|24|2|a|2|x
+Jürgen Klopp|24|2|a|2|x
+Formiga, a jogadora|24|2|a|2|x
+Gabi Guimarães|24|2|a|2|x
+Letícia Bufoni|24|2|a|2|x
+Sandro Dias, o Mineirinho|24|2|a|2|x
+Alison dos Santos|24|2|a|2|x
+Hugo Calderano|24|2|a|2|x
+Lucas Pinheiro Braathen|24|2|a|2|x
+Rodrigo Minotauro|24|2|a|2|x
+Wanderlei Silva|24|2|a|2|x
+Ramon Dino|24|2|a|2|x
+Claude Troisgros|24|2|a|2|x
+Alex Atala|24|2|a|2|x
+Olivier Anquier|24|2|a|2|x
+Bela Gil|24|2|a|2|x
+Chiquinho Scarpa|24|2|a|2|x
+Luiza Trajano|24|2|a|2|x
+Dr. Rey|24|2|a|2|x
+Joana Prado|24|2|a|2|x
+Suzana Alves|24|2|a|2|x
+Solange Gomes|24|2|a|2|x
+Luiza Ambiel|24|2|a|2|x
+Nana Gouvêa|24|2|a|2|x
+Ellen Rocche|24|2|a|2|x
+Valéria Valenssa|24|2|a|2|x
+Neguinho da Beija-Flor|24|2|a|2|x
+Jamelão|24|2|a|1|x
+Milton Cunha|24|2|a|2|x
+Mestre Cartola|24|2|a|2|x
+Palhaço Carequinha|24|2|a|2|x
+Sydney Sweeney|24|2|a|2|x
+Jacob Elordi|24|2|a|2|x
+Maluma|24|2|a|1|x
+J Balvin|24|2|a|2|x
+Daddy Yankee|24|2|a|2|x
+Luis Fonsi|24|2|a|2|x
+Lisa do Blackpink|24|2|a|2|x
+Rosé do Blackpink|24|2|a|2|x
+IShowSpeed|24|2|a|1|x
 Leônidas da Silva|24|3|a|2
 Friedenreich|24|3|a|1
 Domingos da Guia|24|3|a|2
@@ -14984,4 +15586,146 @@ Linus Torvalds|24|3|a|2
 Tim Berners-Lee|24|3|a|2
 Shigeru Miyamoto|24|3|a|2
 Hideo Kojima|24|3|a|2
-Satoshi Tajiri|24|3|a|2`};
+Satoshi Tajiri|24|3|a|2
+Poliana Rocha|24|3|a|2|x
+Lumena|24|3|a|1|x
+Diego Alemão|24|3|a|2|x
+Dhomini|24|3|a|1|x
+Fani Pacheco|24|3|a|2|x
+Munik Nunes|24|3|a|2|x
+Amanda Meirelles|24|3|a|2|x
+Fred Nicácio|24|3|a|2|x
+Fred Bruno|24|3|a|2|x
+Matteus Alegrete|24|3|a|2|x
+Renata Saldanha|24|3|a|2|x
+Jonas Sulzbach|24|3|a|2|x
+Alberto Cowboy|24|3|a|2|x
+Ney Gaúcho|24|3|a|2|x
+Cartolouco|24|3|a|1|x
+T3ddy|24|3|a|1|x
+Jout Jout|24|3|a|2|x
+Camila Pudim|24|3|a|2|x
+Niina Secrets|24|3|a|2|x
+Franciny Ehlke|24|3|a|2|x
+Nath Finanças|24|3|a|2|x
+Raphael Vicente|24|3|a|2|x
+Vittor Fernando|24|3|a|2|x
+Tulla Luana|24|3|a|2|x
+Patixa Teló|24|3|a|2|x
+Lucas Guimarães|24|3|a|2|x
+Mileide Mihaile|24|3|a|2|x
+Mulher Melão|24|3|a|2|x
+Andressa Suita|24|3|a|2|x
+Lucas Selfie|24|3|a|2|x
+Pedro Manso|24|3|a|2|x
+Oscar Filho|24|3|a|2|x
+Bola do Pânico|24|3|a|2|x
+MC Créu|24|3|a|2|x
+MC Carol|24|3|a|2|x
+MC Hariel|24|3|a|2|x
+MC Pipokinha|24|3|a|2|x
+MC Marcelly|24|3|a|2|x
+Tiee|24|3|a|1|x
+Luan Pereira|24|3|a|2|x
+Bruna Karla|24|3|a|2|x
+Gabriela Rocha|24|3|a|2|x
+Isaías Saad|24|3|a|2|x
+Pepeu Gomes|24|3|a|2|x
+Luiza Possi|24|3|a|2|x
+Zizi Possi|24|3|a|2|x
+Silvetty Montilla|24|3|a|2|x
+Lorelay Fox|24|3|a|2|x
+Grag Queen|24|3|a|2|x
+Lia Clark|24|3|a|2|x
+Aretuza Lovi|24|3|a|2|x
+Urias|24|3|a|1|x
+Majur|24|3|a|1|x
+MC Rebecca|24|3|a|2|x
+Penélope Nova|24|3|a|2|x
+Fernanda Young|24|3|a|2|x
+Januário de Oliveira|24|3|a|2|x
+Reinaldo Gottino|24|3|a|2|x
+William Waack|24|3|a|2|x
+Zileide Silva|24|3|a|2|x
+Jackeline Petkovic|24|3|a|2|x
+Dony De Nuccio|24|3|a|2|x
+Juliana Alves|24|3|a|2|x
+Cris Vianna|24|3|a|2|x
+Thaila Ayala|24|3|a|2|x
+Agatha Moreira|24|3|a|2|x
+Rafael Vitti|24|3|a|2|x
+Klebber Toledo|24|3|a|2|x
+Bianca Bin|24|3|a|2|x
+Neusa Borges|24|3|a|2|x
+Ruth de Souza|24|3|a|2|x
+Catarina Abdalla|24|3|a|2|x
+Evelyn Castro|24|3|a|2|x
+Katiuscia Canoro|24|3|a|2|x
+Nelson Freitas|24|3|a|2|x
+Jorge Dória|24|3|a|2|x
+Berta Loran|24|3|a|2|x
+Elizabeth Savala|24|3|a|2|x
+Suely Franco|24|3|a|2|x
+Cassio Scapin|24|3|a|2|x
+Zezeh Barbosa|24|3|a|2|x
+Luis Lobianco|24|3|a|2|x
+Maria Clara Gueiros|24|3|a|2|x
+Lúcio Mauro|24|3|a|2|x
+Letícia Colin|24|3|a|2|x
+Alice Wegmann|24|3|a|2|x
+Belize Pombal|24|3|a|2|x
+Luis Melo|24|3|a|2|x
+Eriberto Leão|24|3|a|2|x
+Thiago Fragoso|24|3|a|2|x
+Carol Castro|24|3|a|2|x
+Samara Felippo|24|3|a|2|x
+Nívea Maria|24|3|a|2|x
+Kadu Moliterno|24|3|a|2|x
+André De Biase|24|3|a|2|x
+Nuno Leal Maia|24|3|a|2|x
+Regina Volpato|24|3|a|2|x
+Cássio Ramos|24|3|a|2|x
+Weverton|24|3|a|1|x
+D'Alessandro|24|3|a|1|x
+Fabi Alvim|24|3|a|2|x
+Sheilla Castro|24|3|a|2|x
+Ana Moser|24|3|a|2|x
+Virna|24|3|a|1|x
+Rosamaria|24|3|a|1|x
+Darlan Souza|24|3|a|2|x
+Jaqueline Carvalho|24|3|a|2|x
+Pedro Barros|24|3|a|2|x
+Caio Bonfim|24|3|a|2|x
+Ana Patrícia e Duda|24|3|a|2|x
+Bia Ferreira|24|3|a|2|x
+Hebert Conceição|24|3|a|2|x
+Cris Cyborg|24|3|a|2|x
+Lyoto Machida|24|3|a|2|x
+Junior Cigano|24|3|a|2|x
+Alexandre Herchcovitch|24|3|a|2|x
+Isabeli Fontana|24|3|a|2|x
+Gianne Albertoni|24|3|a|2|x
+Izabel Goulart|24|3|a|2|x
+Beto Jamaica|24|3|a|2|x
+Débora Brasil|24|3|a|2|x
+Rosiane Pinheiro|24|3|a|2|x
+Núbia Óliiver|24|3|a|2|x
+Erika Januza|24|3|a|2|x
+Paulo Barros|24|3|a|2|x
+Selminha Sorriso|24|3|a|2|x
+Rosa Magalhães|24|3|a|2|x
+Chappell Roan|24|3|a|2|x
+Charli XCX|24|3|a|2|x
+Benson Boone|24|3|a|2|x
+Glen Powell|24|3|a|2|x
+Ice Spice|24|3|a|2|x
+Addison Rae|24|3|a|2|x
+Tate McRae|24|3|a|2|x
+Peso Pluma|24|3|a|2|x
+Itatí Cantoral|24|3|a|2|x
+Vitor Fernandes|24|3|a|2|x
+Henry Freitas|24|3|a|2|x
+Zé Vaqueiro|24|3|a|2|x
+Mari Fernandez|24|3|a|2|x
+Tarcísio do Acordeon|24|3|a|2|x
+Natanzinho Lima|24|3|a|2|x`};

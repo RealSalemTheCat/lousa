@@ -129,3 +129,6 @@ v220 cel:fluxo-escrita        meio ponto no texto do aviso (ele agora nasce por 
 v222 cel:senha-ssf3b          texto da regra da 2ª fase (um pulo por vez e um palpite por senha)
 v222 tv:senha-ssf3b           texto da regra da 2ª fase (um pulo por vez e um palpite por senha)
 v241 tv:con-*                 cena do Junta 5 refeita para a TV: par com cartões iguais, carta grande com os votos, lista ao lado e fila com nomes
+vNNN cel:senha-regras*        linha do que já saiu com Gerenciar e Zerar, chave “Mais famosos e memes” e exemplos do banco novo
+vNNN cel:impostor-regras*       linha do que já saiu com Gerenciar e Zerar, e a conta do banco novo
+vNNN cel:cara-regras*           linha do que já saiu com Gerenciar e Zerar
