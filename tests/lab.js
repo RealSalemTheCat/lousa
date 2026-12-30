@@ -1,5 +1,5 @@
 // Laboratório: abre cada cena de LAB_SC com os bots de verdade e confere se ela termina e fica parada no resultado.
-// Uso: node tests/lab.js [stop|fluxo|con|rabisco|senha|impostor|cara|all]   (N=6 mesa, SCH=light, CEL=360x640, FOTOS=1 grava tiras lab-<cena>.png)
+// Uso: node tests/lab.js [stop|fluxo|con|rabisco|senha|impostor|cara|traco|all]   (N=6 mesa, SCH=light, CEL=360x640, FOTOS=1 grava tiras lab-<cena>.png)
 // Falha com: TRAVA (a montagem não acaba), FIM (não chegou ao resultado), ANDA (o jogo segue sozinho depois da cena), MESA (quantidade
 // errada de jogadores), CORTINA (sobrou por cima), PRESO (efeito que não sai), FORA (botão ou painel fora da tela), REGRAS (mudou as regras guardadas),
 // (na mesa de 2 a resposta seguinte da Adedonha é da própria pessoa, e a mesa vota nela sozinha)
@@ -25,6 +25,7 @@ const END = {
   capimpt:`G.phase==='reveal' && !!IMS.pmOk && caPimLeft(myId())>0`,
   capim:`G.phase==='vote' && !!G.q.pm`, capimeu:`G.phase==='pim' && G.pm.sel<0 && !!document.querySelector('.ca-hc.on')`,
   imhow:`!!G.cj && !!CJ.st && G.phase==='setup'`, imgo:`G.phase==='card' && !CJ.go && !document.querySelector('.cj-ou')`, sshow:`!!G.cj && !!CJ.st && G.phase==='setup'`, ssgo:`/^(teams|prep)$/.test(G.phase) && !CJ.go && !document.querySelector('.cj-ou')`,
+  tchow:`!!G.cj && !!CJ.st && G.phase==='setup'`, tcgo:`G.phase==='pick' && !CJ.go && !TCO.el`, tcvez:`G.phase==='pick' && !!document.querySelector('.tc-c')`, tcgiro:`G.phase==='pick' && G.tn.dz===2 && !!document.querySelector('.tc-dz')`, tcvivo:`G.phase==='draw' && TCM.L.length>3`, tcquase:`!!document.querySelector('.tc-fl.nr')`, tchit:`!!document.querySelector('.tc-got')`, tcall:`G.phase==='show' && G.tn.fb===5`, tczero:`G.phase==='show' && !G.tn.hits.length`, tcend:`G.phase==='end'`,
   cahow:`!!G.cj && !!CJ.st && G.phase==='setup'`, cago:`G.phase==='vote' && !CJ.go && !document.querySelector('.cj-ou')`, caask:`G.phase==='vote' && !G.voted.length`, capass:`G.phase==='vote' && !!document.querySelector('[data-im="sou"]')`, cahand:`G.phase==='vote' && !!document.querySelector('[data-im="mark"]')`, catime:`G.phase==='reveal'`, caone:`G.phase==='reveal' && G.rv.win.length===1`, catie:`G.phase==='reveal' && G.rv.win.length>1`,
   cablind:`G.phase==='reveal' && !G.cfg.show`, canone:`G.phase==='reveal' && !G.rv.win.length`, cascore:`G.phase==='score'`, caend:`G.phase==='end'` };
 const SIG = `JSON.stringify([G.mode, G.phase, G.round, G.si, G.ri, G.rp, G.cur && G.cur.st, G.marks, G.groups && G.groups.length, G.cur && G.cur.yes, G.tn && G.tn.log])`;
@@ -56,7 +57,7 @@ const SIG = `JSON.stringify([G.mode, G.phase, G.round, G.si, G.ri, G.rp, G.cur &
       if (!await till(END[s], 9000)) no('FIM', await H.ev(SIG));
       await wait(300); const g0 = await H.ev(SIG); await wait(3800); const g1 = await H.ev(SIG); if (g0 !== g1 && !(N === 2 && /^ad/.test(s))) no('ANDA', g0 + ' > ' + g1);
       const R = await H.ev(`({n: gPlayers().length, cv: document.querySelectorAll('.lb-cv').length, ov: (document.getElementById('adxOv') || {childElementCount:0}).childElementCount, fora: ${fora}, bar: !!document.getElementById('labBar'), r: JSON.stringify(S.g.modes)})`);
-      if (R.n !== Math.max(N, m === 'senha' || s === 'end' ? 4 : m === 'fluxo' || m === 'impostor' || m === 'cara' ? 3 : 2)) no('MESA', R.n); if (R.cv) no('CORTINA'); if (R.ov) no('PRESO'); if (R.fora || !R.bar) no('FORA', R.fora); if (R.r !== rules) no('REGRAS');
+      if (R.n !== Math.max(N, m === 'senha' || s === 'end' ? 4 : m === 'fluxo' || m === 'impostor' || m === 'cara' || m === 'traco' ? 3 : 2)) no('MESA', R.n); if (R.cv) no('CORTINA'); if (R.ov) no('PRESO'); if (R.fora || !R.bar) no('FORA', R.fora); if (R.r !== rules) no('REGRAS');
       if (T){ await T.screenshot({path: `${OUT}/lab-tv-${s}.png`}); const x = `G.mode + G.phase + (G.si || 0)`; if (await H.ev(x) !== await T.ev(`G ? ${x} : ''`)) no('TV'); }
       if (process.env.FOTOS && fr.length){ const T = [-300, 100, 300, 600, 1000, 1500, 2000, 2600, 3300, 4200, 5500, 7000], pk = T.map(t => fr.filter(f => f.t <= t0 + t).pop() || fr[0]);
         await sheet.setContent(`<body style="margin:0;background:#333;display:grid;grid-template-columns:repeat(6,auto);width:max-content;gap:6px;padding:6px;font:14px sans-serif;color:#fff">${pk.map((f, i) => `<div>${T[i]}<br><img width=236 src="data:image/jpeg;base64,${f.d}"></div>`).join('')}</body>`);

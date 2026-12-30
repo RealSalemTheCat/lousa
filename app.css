@@ -5858,3 +5858,43 @@ body.tcdraw .vz-ct{top:38px}
 .gc-rxp{transform-box:fill-box}.gc-rxq{transform-origin:20% 100%}.gc-rxo{transform-origin:80% 100%}
 .gc-rxk{fill:none;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
 .lg-art.lg-rx{height:92px}
+
+/* ---------- Riscão na explicação (cj-rx*): o palco leva as cores do jogo e as peças são as da partida (tc-) ---------- */
+.im.cj-rxc,.im.cj-rxc.im-lt{--fg:var(--tx);--fg2:var(--tx2);--pn:var(--panel2);--pl:var(--line);--foot:var(--panel);--sh:rgba(0,0,0,.35);--rib:#ff7a45;background:linear-gradient(180deg,#3a2018,#191315)}
+.im.cj-rxc.im-lt{background:linear-gradient(180deg,#fff1e6,#ffd9bf)}
+.im.cj-rxc .im-bg,.im.cj-rxc .im-cv{display:none}
+.cj-rxs{position:absolute;border-radius:18px;background:#1f3a30;box-shadow:0 14px 26px -18px rgba(0,0,0,.7),inset 0 0 0 1.5px rgba(255,255,255,.09);overflow:hidden}
+.cj-rxsg{display:block;width:100%;height:100%}
+.cj-rxsp{fill:none;stroke-width:8.5;stroke-linecap:round;stroke-linejoin:round}
+.cj-rxcs{position:absolute;display:grid;gap:8px}
+.cj-rxcc{height:var(--ch);box-sizing:border-box;padding-top:0;padding-bottom:0;align-content:center;animation:none;transition:opacity .28s,transform .5s cubic-bezier(.2,1.3,.4,1)}
+.cj-rxcs.lo > .cj-rxcc > .tc-cc{display:none}
+.cj-rxcs.lo > .cj-rxcc > .tc-cx{grid-row:1 / 3}
+.cj-rxcc.no{opacity:.32;transform:scale(.95)}
+.cj-rxcc.on{transform:scale(1.06)}
+.cj-rxw{position:absolute;display:flex;justify-content:center;color:var(--tx);font-size:15px}
+.cj-rxw .tc-wlt{margin-top:12px;font-size:14px}
+.cj-rxk{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--fg)}
+.cj-rxkd{width:var(--kz);height:var(--kz);border-radius:50%;display:grid;place-items:center;color:#17130c;box-shadow:0 14px 26px -14px rgba(0,0,0,.6),inset 0 0 0 7px rgba(0,0,0,.13)}
+.cj-rxki{width:58%;height:58%}
+.cj-rxkn{margin-top:14px;font:800 26px/1.1 'Bricolage Grotesque',var(--uif)}
+.cj-rxkx{margin-top:6px;padding:0 14px;min-height:38px;font:650 14px/1.35 var(--uif);color:var(--fg2);text-wrap:balance}
+.cj-rxl{position:absolute;display:flex;align-items:center;justify-content:space-between;height:38px;color:var(--fg)}
+.cj-rxlw{font:800 27px/1 'Bricolage Grotesque',var(--uif)}
+.cj-rxm{position:absolute;display:grid;place-items:center;height:40px;color:var(--fg)}
+.cj-rxm > .tc-mk{--ls:27px}
+.cj-rxg{position:absolute;overflow:hidden;color:var(--fg)}
+.cj-rxll{height:100%;min-height:0}
+.cj-rxf{position:absolute;display:flex;gap:8px;height:44px}
+.cj-rxfi{flex:1;min-width:0;box-sizing:border-box;padding:0 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--panel);color:var(--tx);font:650 17px/41px var(--uif);white-space:nowrap}
+.cj-rxfi:empty::before{content:'Seu palpite';color:var(--tx3)}
+.cj-rxfs{flex:none;width:58px;height:44px;box-sizing:border-box;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.cj-rxfv{width:23px;height:23px}
+.cj-rxb{position:absolute;width:0;height:0;z-index:4}
+.cj-rxp{position:absolute;transform:translateY(-50%);font:800 24px/1 'Bricolage Grotesque',var(--uif);color:#4fdc92;white-space:nowrap}
+.im-lt .cj-rxp{color:#0f7a43}
+.cj-rxp.cj-rxpa{font-size:46px;color:#ffc53d}
+.im-lt .cj-rxp.cj-rxpa{color:#b04a00}
+.cj-rxq{position:absolute;z-index:5;width:15px;height:15px;border-radius:50%;background:#ffc53d;box-shadow:0 0 10px rgba(255,197,61,.8)}
+.cj-rxv{position:absolute;display:flex;justify-content:center}
+.cj-rxvh{height:50px;box-sizing:border-box}

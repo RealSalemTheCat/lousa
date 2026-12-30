@@ -386,6 +386,26 @@ window.LousaFinal = (() => {
         ];
       }),
     },
+    /* Riscão: quadros verdes com moldura de madeira e um desenho a giz colorido */
+    traco: {
+      h: 0.86,
+      r: 0.04,
+      sky: ['#3a0f08', '#f0641e', '#ffd07a'],
+      sd: [0.05, 0.52],
+      pc: cyc(24, i => {
+        const c = ['#c98a4b', '#b8743a', '#d69a5c'][i % 3];
+        return [
+          c,
+          x => {
+            RR(x, 0, 0, 256, 225, 0, c);
+            x.fillStyle = 'rgba(0,0,0,.16)';
+            x.fillRect(0, 205, 256, 20);
+            RR(x, 15, 15, 226, 195, 10, ['#1f3a30', '#22333f', '#33263f'][(i >> 1) % 3]);
+            LN(x, DOOD[i % DOOD.length], ['#ff8a5c', '#ffc53d', '#4fdc92', '#74bfff', '#ff8fb1', '#f4f1e8'][(i * 5 + 1) % 6], 4.4, 2.5, 46, 15);
+          },
+        ];
+      }),
+    },
     senha: {
       h: 0.6,
       r: 0.05,
@@ -616,7 +636,7 @@ window.LousaFinal = (() => {
     f(c.getContext('2d'));
     return c;
   };
-  const H0 = { stop: 214, con: 230, rabisco: 235, senha: 157, fluxo: 86, impostor: 205, cara: 300 },
+  const H0 = { stop: 214, con: 230, rabisco: 235, traco: 225, senha: 157, fluxo: 86, impostor: 205, cara: 300 },
     faceC = (g, i, z = 256) =>
       cv0(z, Math.round(z * W[g].h), x => {
         x.scale(z / 256, x.canvas.height / H0[g]);
