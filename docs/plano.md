@@ -144,6 +144,12 @@ Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, dupli
    até o dono escolher o mockup dos menus. Nomes de propaganda (`ads-`, `adv-`) não servem de prefixo: bloqueadores escondem esses elementos.
 5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.
 
+**Menus novos e o resto do CSS, juntos (30/12/2026, pedido do dono).** Contagem na v247: 298 itens, 220 deles tag solta, quase todos no Super Senha
+(`.ss-`). Ordem combinada: 1) mockup de três telas (`mockups/menus/`, o app de verdade; `python3 mockups/menus/montar.py`), à espera da escolha
+do dono; 2) as peças novas (linha, seletor, número, peças de escolher, faixa) com um prefixo só, trocadas nas preparações, nos Ajustes e na Sala,
+apagando as classes antigas dos menus (`cat`, `let`, `yn`, `cstat`, `cideas`, `lkey`, `cxintro`…); 3) o que sobrar do Super Senha e das peças
+comuns, sem mudar o visual. Os passos 2 e 3 só entram no `app.js` depois do "Como joga" da Adedonha, do Junta 5 e do Rabisco.
+
 À parte da migração: palavra que quebrava no meio em 360 px (conferência da Adedonha e cartas do sorteio do Conexões) agora diminui, e a situação
 desce para a linha de baixo quando não cabe ao lado; `tests/palavras-partidas.js` confere todas as telas. Publicado na v169.
 
