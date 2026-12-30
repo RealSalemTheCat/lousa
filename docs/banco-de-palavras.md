@@ -1,6 +1,6 @@
 # Banco de palavras do Super Senha e do Impostor
 
-Banco de palavras dos modos Super Senha e Impostor. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são 14.975: cerca de 12.300 curadas (fonte `a`) e 2.650 tiradas da OpenWordNet-PT e revisadas (fonte `d`). Por tipo: 7.272 simples, 6.084 compostas e 1.619 expressões.
+Banco de palavras dos modos Super Senha e Impostor. As listas ficam em `docs/banco/*.tsv` e o `palavras.js` é **gerado** por `docs/banco/montar.py` (não edite o `palavras.js` à mão). Hoje são 15.718: cerca de 13.070 curadas (fonte `a`) e 2.650 tiradas da OpenWordNet-PT e revisadas (fonte `d`). Por tipo: 7.390 simples, 6.709 compostas e 1.619 expressões. 1.321 têm a marca de famosos e memes (`x`).
 
 ## Onde fica e como o app lê
 
@@ -9,6 +9,7 @@ Banco de palavras dos modos Super Senha e Impostor. As listas ficam em `docs/ban
 
 ```
 palavra|categoria|dificuldade|fonte|tipo
+palavra|categoria|dificuldade|fonte|tipo|x
 ```
 
 | Campo | Valores |
@@ -18,6 +19,7 @@ palavra|categoria|dificuldade|fonte|tipo
 | dificuldade | `1` fácil, `2` normal, `3` difícil |
 | fonte | `a` = curada à mão; `d` = existe na OpenWordNet-PT e entrou por ela (opção "Dicionário") |
 | tipo | `1` simples (`cachorro`), `2` composta (`pé de moleque`, `guarda-chuva`), `3` expressão (`lavar a louça`, `engolir sapo`, `quem cala consente`) |
+| x | só nas marcadas: famosos, memes e internet, que saem mais com “Mais famosos e memes” ligado (Três Fases) |
 
 - Linhas com menos de 3 campos ou palavra vazia são ignoradas.
 - **Não use crase (`` ` ``) nem `${` em palavra nenhuma**: quebram o arquivo.
@@ -85,7 +87,7 @@ Fontes de expressões que ficaram de fora: corpus PARSEME em português (CC BY-N
 
 ## Script (`docs/banco/montar.py`)
 
-Uma lista por categoria: `docs/banco/NN-id.tsv` (o número é o índice em `SS_CATS`), uma linha por palavra: `palavra<TAB>dificuldade<TAB>fonte`, com o tipo numa 4ª coluna só quando precisa corrigir. Linhas com `#` são comentário.
+Uma lista por categoria: `docs/banco/NN-id.tsv` (o número é o índice em `SS_CATS`), uma linha por palavra: `palavra<TAB>dificuldade<TAB>fonte`, com o tipo numa 4ª coluna só quando precisa corrigir e `x` na 5ª (a 4ª pode ficar vazia) para marcar famosos e memes. Marque só o que uma mesa de adultos brasileiros reconhece e consegue imitar; sem políticos em atividade nem gente conhecida por crime. Linhas com `#` são comentário.
 
 ```
 python3 docs/banco/montar.py            valida, mostra as contagens e escreve palavras.js

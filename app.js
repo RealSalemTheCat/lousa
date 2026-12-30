@@ -719,7 +719,7 @@ function rowFlow(root, fn, html){
 /* voltar do celular: fecha a janela que está por cima de todas. Diz se havia uma */
 function topBack(){
   const q = $('#cfm'), on = e => e && !e._bye; if (on(q)){ q.querySelector('[data-c="no"]').click(); return true; }
-  for (const [id, f] of [['#mixCw', mixCatClose], ['#ssLk', ssLkClose], ['#ssSk', ssSackClose], ['#ssBn', ssBanClose]]) if (on($(id))){ f(); return true; }
+  for (const [id, f] of [['#mixCw', mixCatClose], ['#ssLk', ssLkClose], ['#ssSk', ssSackClose], ['#ssBn', ssBanClose], ['#hsW', hsClose]]) if (on($(id))){ f(); return true; }
   if (RG.open){ closeRing(); return true; }
   if (winOn($('#viewer'))){ viewerOff(); return true; }
   if (winOn(nv)){ nvClose(); return true; }
@@ -3058,7 +3058,7 @@ function winHTML(){
       <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
     ${bkHTML()}
     ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 241')}</div>`;
+    <div class="sec" id="verSec">${fsub('Lousa · versão 242')}</div>`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
@@ -13412,7 +13412,7 @@ const SS_DEF = {mode:'nt', preset:'classic', where:'head', look:'pile', room:'of
   bagN:3, bagOld:10, bagEnd:'all', bagT:90, bagDup:'join', bagEmpty:'fill', judge:'vote', bagPen:1,
   enc:false, encWho:'last', encN:2, encWhere:'first', encSkip:'no', encPts:2, encLost:1,
   norep:true, banM:true, tick:true, lrHide:false, lrN:8, lrTime:60, lrBonus:2,
-  tfT:2, tfW:'all', tfSk:false, tfD:'each', tfP:'', tfM:'giver', tfS:false,   // Três Fases: equipes, quem escolhe as senhas, pular na 1ª fase, celular da dica (de cada um ou um para todos), de quem é ele, quem marca e se cada equipe vê no celular o que já acertou na fase
+  tfT:2, tfW:'all', tfBr:false, tfSk:false, tfD:'each', tfP:'', tfM:'giver', tfS:false,   // Três Fases: equipes, quem escolhe as senhas, preferir famosos e memes, pular na 1ª fase, celular da dica (de cada um ou um para todos), de quem é ele, quem marca e se cada equipe vê no celular o que já acertou na fase
   car:175, par:200, fit:'std', fmul:100};   // carta e letreiro (v137): forma em centésimos (1,75 : 1), letra padrão ou enchendo, ajuste fino em %
 /* ícones próprios do modo (traço, 24×24) */
 const SS_I = {corn:'<path d="M6 10.5 7.6 21h8.8L18 10.5zM10.2 10.5l.5 10.5M13.8 10.5l-.5 10.5"/><path d="M6 10.5a2.6 2.6 0 0 1 .7-5 3.3 3.3 0 0 1 5.3-1.6 3.3 3.3 0 0 1 5.3 1.6 2.6 2.6 0 0 1 .7 5"/>', hero:'<path d="M2.5 8.6c3.2-1.5 6.4-1.3 9.5.6 3.1-1.9 6.3-2.1 9.5-.6 0 4.9-1.8 7.6-4.8 7.6-2.3 0-3.3-2.3-4.7-2.3s-2.4 2.3-4.7 2.3c-3 0-4.8-2.7-4.8-7.6z"/><path d="M6.4 11.6c1.2-.4 2.2-.2 3 .7M17.6 11.6c-1.2-.4-2.2-.2-3 .7"/>', phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', tv:'<rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/>',
@@ -13467,13 +13467,13 @@ function ssBank(){
   if (SSB) return Promise.resolve(SSB);
   if (ssBankWait) return ssBankWait;
   ssBankWait = new Promise(res => {
-    const done = () => { const b = window.SS_BANK; SSB = []; if (b && b.w) b.w.split('\n').forEach(l => { const p = l.split('|'); if (p.length >= 3 && p[0].trim()) SSB.push({w: p[0].trim(), c: +p[1] || 0, d: +p[2] || 1, s: p[3] === 'd' ? 'dic' : 'app', t: (SS_TIPO[(+p[4] || 1) - 1] || SS_TIPO[0])[0]}); }); res(SSB); };
+    const done = () => { const b = window.SS_BANK; SSB = []; if (b && b.w) b.w.split('\n').forEach(l => { const p = l.split('|'); if (p.length >= 3 && p[0].trim()) SSB.push({w: p[0].trim(), c: +p[1] || 0, d: +p[2] || 1, s: p[3] === 'd' ? 'dic' : 'app', t: (SS_TIPO[(+p[4] || 1) - 1] || SS_TIPO[0])[0], ...(p[5] ? {x: 1} : {})}); }); res(SSB); };
     if (window.SS_BANK) return done();
     const s = document.createElement('script'); s.src = 'palavras.js?v=' + SS_VER; s.onload = done; s.onerror = () => { ssBankWait = null; res(SSB = SSB || []); }; document.head.appendChild(s);
   });
   return ssBankWait;
 }
-const SS_VER = 214;
+const SS_VER = 242;
 /* as categorias escolhidas são guardadas por número; quando o banco ganha, junta ou reordena categorias, a escolha é refeita pelo nome.
    Categoria nova entra ligada; categorias juntadas (SS_CALIAS) ficam ligadas se alguma das antigas estava */
 const SS_CAT0 = ['animais', 'comidas', 'frutas', 'casa', 'lugares', 'profissoes', 'musica', 'esportes', 'roupas', 'veiculos', 'corpo', 'plantas', 'folclore', 'natureza', 'acoes', 'ferramentas'];   // lista da v133 à v136 (saves sem cids)
@@ -13488,8 +13488,18 @@ function ssCatsFix(sv){
   all.forEach((id, j) => { if (!old.some(o => to(o) === id)) on.add(j); });
   return [...on].sort((a, b) => a - b);
 }
+/* “Famosos e memes” (cfg.tfBr, só no Três Fases, pedido do dono): as marcadas no banco (x) ficam com a parte SS_BR do sorteio, e o resto segue a proporção
+   da tela. Elas entram mesmo com a categoria desligada; dificuldade, tipo, fonte e banidas continuam valendo */
+const SS_BR = .6, ssBr = c => c.mode === 'tf' && !!c.tfBr;
+/* as marcadas são quase todas nomes compostos: dentro delas o tipo sai na parte que cada um tem, senão as poucas de uma palavra só repetiriam sempre */
+const ssBrCfg = (c, L) => { const on = mixOn(c, 't'); return Object.assign({}, c, {cw: {}, wt: mixCem(MIX.t.k.map(k => L.filter(x => x.t === k).length), on)}); };
+function ssMixDeck(c, list, used, max = 1500){
+  const A = ssBr(c) ? list.filter(x => x.x) : []; if (!A.length) return mixDeck('senha', c, list, used, max);
+  const a = mixDeck('senha', ssBrCfg(c, A), A, used, Math.ceil(max * SS_BR)), b = mixDeck('senha', c, list.filter(x => !x.x), used, max), out = [];
+  while (out.length < max && (a.length || b.length)) out.push((a.length && (!b.length || Math.random() < SS_BR) ? a : b).shift());
+  return out; }
 /* quantas palavras do banco entram com a escolha de agora (fontes, dificuldades, tipos, categorias) */
-function ssBankFit(c){ if (!SSB) return null; const src = c.src, cats = new Set(c.cats), dif = new Set(c.diff), tp = new Set(c.tipo || SS_DEF.tipo); const ban = ssBanSet(); return SSB.filter(x => src.includes(x.s) && cats.has(x.c) && dif.has(x.d) && tp.has(x.t) && !ban.has(normT(x.w))); }
+function ssBankFit(c){ if (!SSB) return null; const src = c.src, cats = new Set(c.cats), dif = new Set(c.diff), tp = new Set(c.tipo || SS_DEF.tipo), br = ssBr(c); const ban = ssBanSet(); return SSB.filter(x => src.includes(x.s) && (cats.has(x.c) || br && x.x) && dif.has(x.d) && tp.has(x.t) && !ban.has(normT(x.w))); }
 /* ---------- proporção das senhas (mix): dificuldade, tipo e peso das categorias. Serve ao Super Senha e ao Impostor ----------
    O que está ligado continua em cfg.diff e cfg.tipo; cfg.wd e cfg.wt dizem quanto sai de cada um, em % (sempre três números que somam 100, zero no desligado).
    Se os dois não combinam (regra pronta, regra salva antes da proporção), mixW dá o padrão do jogo entre os ligados. cfg.cw = {categoria: 3 sai mais | 1 sai menos}. */
@@ -13611,7 +13621,7 @@ function ssBuildDeck(bankOnly){
   const c = G.cfg; let bank = c.src.some(s => s !== 'bag') || bankOnly ? (ssBankFit(bankOnly ? Object.assign({}, c, {src: ['app', 'dic']}) : c) || []) : [];
   // a que a mesa pôs no saco não sai também pelo banco
   if (c.src.includes('bag') && bank.length){ const no = ssBagKeys(), F = bank.filter(x => !no.has(normT(x.w))); if (F.length || !bankOnly) bank = F; }
-  const deck = mixDeck('senha', c, bank, mixUsed(c.norep ? ssUsed() : [])).map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
+  const deck = ssMixDeck(c, bank, mixUsed(c.norep ? ssUsed() : [])).map(x => ssCard(x.w, {c: x.c, d: x.d, s: x.s}));
   // saco preto sozinho: ele é o baralho. Junto com o banco, as palavras dele não entram aqui (sumiriam entre milhares): ssBagMix as espalha pelas vezes
   if (!bankOnly && c.src.includes('bag') && !deck.length) return ssShuffle(ssBagCards());
   // três rodadas com as mesmas cartas: o banco inteiro não acabaria nunca. O baralho da partida é o saco mais o que falta para rCards
@@ -13991,7 +14001,7 @@ function ssCfgOk(k, v){
   const R = SS_R;
   if (E[k]) return E[k].includes(String(v)) ? String(v) : undefined;
   if (R[k]){ const n = +v; return isFinite(n) ? Math.max(R[k][0], Math.min(R[k][1], Math.round(n))) : undefined; }
-  if (['tBonus', 'giverPts', 'tiltTaps', 'vib', 'rounds', 'rSame', 'enc', 'norep', 'tick', 'banM', 'lrHide', 'tfSk', 'tfS'].includes(k)) return !!v;
+  if (['tBonus', 'giverPts', 'tiltTaps', 'vib', 'rounds', 'rSame', 'enc', 'norep', 'tick', 'banM', 'lrHide', 'tfSk', 'tfS', 'tfBr'].includes(k)) return !!v;
   if (k === 'src') return Array.isArray(v) && v.length ? v.filter(x => ['app', 'dic', 'bag'].includes(x)) : undefined;
   if (k === 'diff') return Array.isArray(v) && v.length ? v.map(Number).filter(x => x >= 1 && x <= 3) : undefined;
   if (k === 'tipo'){ const t = Array.isArray(v) ? SS_DEF.tipo.filter(x => v.includes(x)) : []; return t.length ? t : undefined; }
@@ -14816,8 +14826,8 @@ function mixFit(root){ root.querySelectorAll('.mix-l').forEach(l => { const v = 
 const mixOp = (on, at, col, ic, n, d) => `<button class="mix-op press" ${at} aria-pressed="${!!on}" style="--mix-c:${col}"><span class="mix-oi">${mixSv(ic, 'mix-og')}</span><span class="mix-ot">${n}</span>${d ? `<span class="mix-os">${d}</span>` : ''}</button>`;
 /* três exemplos sorteados com a proporção de agora; só mudam quando a escolha muda ou quando a pessoa pede outros */
 function mixEx(x, L){
-  const c = x.c, k = [x.m, c.src, c.diff, c.tipo, mixW(x.m, c, 'd'), mixW(x.m, c, 't'), [...x.on], JSON.stringify(c.cw || {}), MV.mixN || 0, L.length].join('|');
-  if (!MV.mixE || MV.mixE.k !== k){ const used = new Map(), out = [], F = L.filter(y => Math.max(...y.w.split(/[ -]/).map(z => z.length)) < 12 && y.w.length < 34); for (let i = 0; i < 24 && out.length < 3 && F.length; i++){ const y = mixOne(x.m, c, F, used); if (!y || used.has(normT(y.w))) continue; used.set(normT(y.w), i); out.push(y); } MV.mixE = {k, L: out, n: (MV.mixE ? MV.mixE.n : 0) + 1}; }
+  const c = x.c, k = [x.m, c.src, c.diff, c.tipo, mixW(x.m, c, 'd'), mixW(x.m, c, 't'), [...x.on], JSON.stringify(c.cw || {}), x.ss && ssBr(c), MV.mixN || 0, L.length].join('|');
+  if (!MV.mixE || MV.mixE.k !== k){ const used = new Map(), out = [], F = L.filter(y => Math.max(...y.w.split(/[ -]/).map(z => z.length)) < 12 && y.w.length < 34), B = x.ss && ssBr(c) ? F.filter(y => y.x) : [], R = B.length ? F.filter(y => !y.x) : F; for (let i = 0; i < 24 && out.length < 3 && F.length; i++){ const br = B.length && Math.random() < SS_BR, y = br ? mixOne(x.m, ssBrCfg(c, B), B, used) : mixOne(x.m, c, R.length ? R : F, used); if (!y || used.has(normT(y.w))) continue; used.set(normT(y.w), i); out.push(y); } MV.mixE = {k, L: out, n: (MV.mixE ? MV.mixE.n : 0) + 1}; }
   return MV.mixE.L.map((y, i) => `<div class="mix-e" data-k="mixe${MV.mixE.n}-${i}" style="--mix-c:${MIX.d.c[y.d - 1]};--mix-i:${i}"><span class="mix-ef"></span><span class="mix-ew ${Math.max(...y.w.split(/[ -]/).map(z => z.length)) > 9 || y.w.length > 22 ? 'sm' : ''}">${esc(y.w)}</span></div>`).join(''); }
 function mixCatSum(x){
   const n = x.on.size, w = x.c.cw || {}, up = [...x.on].filter(i => w[SS_CATS[i][0]] === 3).length, dn = [...x.on].filter(i => w[SS_CATS[i][0]] === 1).length;
@@ -14992,7 +15002,7 @@ function ssLkDraw(){
 function ssSetupHTML(){
   const host = NET.role === 'host', c = G.cfg, lr = c.mode === 'lr';
   if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('senha')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
-  const used = ssUsed().length, bag = c.src.includes('bag'), bagOnly = bag && c.src.length === 1;
+  const bag = c.src.includes('bag'), bagOnly = bag && c.src.length === 1;
   const est = ssEst();
   const tf = c.mode === 'tf';
   return `${mHead('Super Senha', 'preparação')}${pdBar()}<div class="mb ss-setup mix-scr">
@@ -15041,7 +15051,7 @@ function ssSetupHTML(){
         + ssRow('Onde entram', ssSeg('encWhere', [['first', 'No começo'], ['mix', 'Misturadas']], c.encWhere), 1, c.encWhere === 'first' ? 'Todas abrem a vez de quem recebe.' : 'A primeira abre a vez; as outras entram a cada 2 ou 3 cartas.')
         + ssRow('Pular encomenda', ssSeg('encSkip', [['no', 'Não pode'], ['yes', 'Pode']], c.encSkip), 1, c.encSkip === 'no' ? 'Quem recebe tem que acertar ou anular; o tempo continua correndo.' : 'Pulada conta como perdida e não volta.')
         + ssRow('Encomenda acertada vale', ssStep('encPts'), 0, 'Pontos por senha para a equipe que recebeu.') + ssRow('Perdida dá a quem mandou', ssStep('encLost'), 0, 'Pontos por senha pulada, anulada ou sem tempo.') : ''))}
-    `}${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'Senha acertada, pulada ou anulada sai do sorteio neste celular. Quando faltam novas, voltam as mais antigas.') + (c.norep ? ssRow('Já saíram neste aparelho', `<span class="ss-bnr"><b class="ss-num">${used.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="reset">${ssI('reset', 2.2)}Zerar</button></span>`) : ''))}
+    `}${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'Senha acertada, pulada ou anulada sai do sorteio neste celular. Quando faltam novas, voltam as mais antigas.') + (c.norep ? hsRow('data-ss') : ''))}
     ${ssSec('Senhas banidas', ssRow('A mesa também pode banir', ssTg('banM'), 0, 'Mais da metade da mesa bane uma senha. O anfitrião sempre pode.') + ssRow('Banidas até agora', `<span class="ss-bnr"><b class="ss-num">${ssBans().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="bans">Gerenciar</button></span>`))}
     ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick'), 0, 'Som nos últimos 10 segundos.'))}
     ${optF()}
@@ -15390,6 +15400,35 @@ function ssBanOpen(){
   el._key = e => { if (e.key === 'Escape' && !$('#cfm')) ssBanClose(); }; addEventListener('keydown', el._key);
   el.querySelector('.ss-lkbg').animate([{opacity:0}, {opacity:1}], {duration:200}); el.querySelector('.ss-lkwin').animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
 }
+/* ---------- o que já saiu neste aparelho (classes hs-): ver, tirar da lista e banir. Uma janela só para Super Senha, Impostor e É a Sua Cara ---------- */
+const HS_K = () => caOn() ? 'caUsed' : imOn() ? 'imUsed' : 'ssUsed', hsL = () => S.g[HS_K()] || (S.g[HS_K()] = []);
+/* a linha da preparação: a conta, Gerenciar e Zerar. at = atributo do jogo que trata o toque */
+function hsRow(at){ const n = hsL().length, d = n ? '' : 'disabled'; return `<div class="mrow col"><span>Já saíram neste aparelho</span><span class="hs-r"><b class="hs-n">${n.toLocaleString('pt-BR')}</b><button class="nbtn press hs-b" ${at}="hist" ${d}>Gerenciar</button><button class="nbtn press hs-b" ${at}="reset" ${d}>Zerar</button></span></div>`; }
+function hsClose(){ const el = $('#hsW'); if (!el || el._bye) return; removeEventListener('keydown', el._key); cardBye(el); if (G && (G.mode === 'senha' || bagIm())){ MV.lastHtml = ''; renderMode(); } }
+function hsOpen(){
+  const old = $('#hsW'); if (old) old.remove(); const el = document.createElement('div'), ca = caOn(), PG = 60; el.id = 'hsW'; el.className = 'ss-lk'; let M = new Map(), lim = PG;
+  el.innerHTML = `<div class="ss-lkbg"></div><div class="ss-lkwin ss-bnwin" role="dialog" aria-modal="true" aria-label="${ssQ('Senhas que já saíram')}"><div class="ss-lkhd"><b class="ss-lkt">${ssQ('Senhas que já saíram')}</b><button class="ss-lkx press" data-hs="close" aria-label="Fechar">${ssI('x', 2.4)}</button></div>
+    <div class="ss-bnsr"><input class="ss-bnin" type="search" placeholder="${ssQ('Buscar senha')}" aria-label="${ssQ('Buscar senha')}" autocomplete="off"></div><div class="ss-lkbd ss-bnbd"><p class="ss-bnn" aria-live="polite"></p><div class="hs-l"></div></div>
+    <div class="ss-lkft"><span></span><button class="nbtn pri press" data-hs="close">Pronto</button></div></div>`;
+  document.body.append(el); const L = el.querySelector('.hs-l'), bd = el.querySelector('.ss-bnbd'), inp = el.querySelector('.ss-bnin'), note = el.querySelector('.ss-bnn'), q0 = () => normT(inp.value).trim();
+  // a lista guarda a forma sem acento: o texto como se escreve vem do banco. A que saiu do banco aparece como foi guardada
+  const tx = k => (M.get(k) || [k])[0], btn = b => b ? '<button class="nbtn press hs-b" data-hs="un">Desfazer</button>' : '<button class="nbtn press hs-b" data-hs="ban">Banir</button>';
+  const row = (k, B) => { const m = M.get(k), b = B.has(k); return `<div class="hs-i ${ca ? 'hs-q' : ''} ${b ? 'hs-x' : ''}" data-w="${esc(k)}"><span class="hs-t"><b class="hs-w">${esc(tx(k))}</b><small class="hs-c">${b ? 'Banida' : esc(m ? m[1] : '')}</small></span><span class="hs-a"><button class="nbtn press hs-b" data-hs="del">Tirar</button><span class="hs-v">${btn(b)}</span></span></div>`; };
+  const list = () => { const q = q0(); return hsL().filter(k => !q || k.includes(q) || normT(tx(k)).includes(q)).reverse(); };
+  const say = F => { const n = hsL().length; el.querySelector('.ss-bnsr').hidden = !n; note.textContent = !n ? ssQ('Nenhuma senha na lista. As que saírem nas próximas partidas aparecem aqui.') : !F.length ? ssQ('Nenhuma senha com esse nome.') : `${ssQ(ssPl2(n, 'senha', 'senhas'))}, da mais recente para a mais antiga. Tirar da lista deixa sair de novo; banir impede de vez.`; };
+  const draw = () => { const F = list(), B = ssBanSet(); L.innerHTML = F.slice(0, lim).map(k => row(k, B)).join(''); say(F); };
+  // milhares de linhas: entram aos poucos, conforme a lista rola
+  const more = () => { if (bd.scrollTop + bd.clientHeight < bd.scrollHeight - 300) return; const F = list(), n = L.children.length; if (n >= F.length) return; const B = ssBanSet(); lim = n + PG; L.insertAdjacentHTML('beforeend', F.slice(n, lim).map(k => row(k, B)).join('')); };
+  const load = () => { M = new Map(ca ? (CAB || []).map(x => [normT(x.t), [x.t, x.c]]) : (SSB || []).map(x => [normT(x.w), [x.w, (SS_CATS[x.c] || [])[1] || '']])); if (el.isConnected) draw(); };
+  load(); if (!(ca ? CAB : SSB)) (ca ? caBank() : ssBank()).then(load); bd.addEventListener('scroll', more, {passive:true}); inp.oninput = () => { lim = PG; bd.scrollTop = 0; draw(); };
+  const ban = (r, on) => { const k = r.dataset.w, m = M.get(k), A = ssBans().filter(x => normT(x.w) !== k), v = r.querySelector('.hs-v'), c = r.querySelector('.hs-c'); if (on) A.unshift({w: tx(k), c: m ? m[1] : '', q:'h', at: Date.now()}); S.g[ca ? 'caBan' : 'ssBan'] = A; save(); ssSnd('pop');
+    r.classList.toggle('hs-x', on); c.textContent = on ? 'Banida' : m ? m[1] : ''; v.innerHTML = btn(on); if (!calm()) [v.firstChild, c].forEach(e => e.animate([{opacity:0, transform:'translateY(6px)'}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.9,.3,1)'})); };
+  el.addEventListener('click', e => { const t = e.target, b = t.closest('[data-hs]'), a = b && b.dataset.hs, r = b && b.closest('.hs-i'); if (t.classList.contains('ss-lkbg') || a === 'close'){ hsClose(); return; } if (!r || r._go) return;
+    if (a === 'ban' || a === 'un') ban(r, a === 'ban');
+    if (a === 'del'){ r._go = 1; b.disabled = true; S.g[HS_K()] = hsL().filter(x => x !== r.dataset.w); save(); ssSnd('pop'); say(list()); const h = r.offsetHeight + 'px', end = () => { r.remove(); more(); }; if (calm()) end(); else r.animate([{height:h, minHeight:'0px', opacity:1, transform:'none'}, {height:h, minHeight:'0px', opacity:0, transform:'translateX(40%)', offset:.5}, {height:'0px', minHeight:'0px', paddingTop:0, paddingBottom:0, opacity:0, transform:'translateX(40%)'}], {duration:380, fill:'forwards', easing:'ease-in-out'}).onfinish = end; } });
+  el._key = e => { if (e.key === 'Escape' && !$('#cfm')) hsClose(); }; addEventListener('keydown', el._key);
+  el.querySelector('.ss-lkbg').animate([{opacity:0}, {opacity:1}], {duration:200}); el.querySelector('.ss-lkwin').animate([{opacity:0, transform:'translateY(16px) scale(.96)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.2,1.2,.4,1)'});
+}
 /* É a Sua Cara: as últimas perguntas que saíram neste aparelho, para banir depois da partida */
 function caBanLast(el, q){
   const o = el.querySelector('.ca-bn2'); if (!o) return; const B = ssBanSet(), M = new Map((CAB || []).map(x => [normT(x.t), x])), F = (S.g.caUsed || []).slice().reverse().map(k => M.get(k)).filter(x => x && !B.has(normT(x.t)) && (!q || normT(x.t).includes(q))).slice(0, 30);
@@ -15654,7 +15693,7 @@ function ssTfQuota(){
   G.qt = q; return JSON.stringify(q) !== was; }
 function ssTfBag(){
   const c = G.cfg; G.phase = 'bag'; G.bagT0 = hostNow(); G.bag = {}; G.bagOk = {}; G.qo = ssShuffle(G.pl.slice()); G.qt = {}; G.sg = {}; ssTfQuota();
-  SSD.sg = mixDeck('senha', c, ssBankFit(c) || [], mixUsed(c.norep ? ssUsed() : []), 900).map(x => [x.w, x.c, x.d, x.s]); G.pl.forEach(id => ssTfDeal(id)); ssSaveDeck(); }
+  SSD.sg = ssMixDeck(c, ssBankFit(c) || [], mixUsed(c.norep ? ssUsed() : []), 900).map(x => [x.w, x.c, x.d, x.s]); G.pl.forEach(id => ssTfDeal(id)); ssSaveDeck(); }
 /* seis sugestões para cada um, sem repetir entre as pessoas; j = só o lugar da que foi escolhida */
 function ssTfDeal(id, j){
   const L = G.sg[id] || (G.sg[id] = []), one = () => { const x = SSD.sg.shift(); return x && {w: x[0], c: x[1], d: x[2], s: x[3], n: ++SSD.sn}; };
@@ -15679,7 +15718,8 @@ const ssF3Face = i => { const f = SS_F3[i] || SS_F3[0]; return `<div class="ss-b
 function ssTfSetup(){
   const c = G.cfg, P = (c.room === 'on' ? gPlayers().length : 0) + ssNames().filter(n => n.on).length, a = Math.floor(c.rCards / Math.max(1, P)), k = c.rCards % Math.max(1, P);
   const each = P < 4 ? 'Precisa de pelo menos 4 jogadores.' : k ? `Com ${P} pessoas: ${k} ${k > 1 ? 'escolhem' : 'escolhe'} ${a + 1} e ${P - k} ${P - k > 1 ? 'escolhem' : 'escolhe'} ${a}.` : `Com ${P} pessoas: ${a} de cada um.`;
-  return `${ssSec('Senhas da partida', ssRow('Senhas no saco', ssStep('rCards'), 0, 'As mesmas voltam nas três fases.') + ssRow('Quem escolhe', ssSeg('tfW', [['all', 'A mesa'], ['app', 'O app sorteia']], c.tfW), 1, c.tfW === 'all' ? 'Cada um pega sugestões do app ou escreve as próprias.' : 'Ninguém sabe o que tem no saco.') + (c.tfW === 'all' || P < 4 ? optN(each) : ''))}
+  return `${ssSec('Senhas da partida', ssRow('Senhas no saco', ssStep('rCards'), 0, 'As mesmas voltam nas três fases.') + ssRow('Quem escolhe', ssSeg('tfW', [['all', 'A mesa'], ['app', 'O app sorteia']], c.tfW), 1, c.tfW === 'all' ? 'Cada um pega sugestões do app ou escreve as próprias.' : 'Ninguém sabe o que tem no saco.') + (c.tfW === 'all' || P < 4 ? optN(each) : '')
+      + ssRow('Mais famosos e memes', ssTg('tfBr'), 0, c.tfBr ? 'Mais da metade vem de famosos do Brasil, memes, novelas e músicas conhecidas. O resto segue as escolhas abaixo.' : 'As senhas do app seguem só as escolhas abaixo.'))}
     ${ssSec('Equipes', ssRow('Quantas equipes', ssStep('tfT'), 0, 'Cada uma precisa de pelo menos 2 pessoas.') + (P >= 4 && ssTfNt(P) < c.tfT ? optN(`Com ${P} pessoas, dá para ${ssTfNt(P)} equipes.`) : '') + ssRow('Montar equipes', ssSeg('tmake', [['s', 'Sorteio'], ['m', 'À mão']], c.tmake), 1, c.tmake === 's' ? 'O app sorteia.' : 'O anfitrião põe cada pessoa na equipe.')
       + (c.tmake === 's' ? ssRow('Sorteio', ssSeg('tdraw', [['one', 'Um por um'], ['all', 'Todos juntos']], c.tdraw), 1, c.tdraw === 'one' ? 'Um nome por vez, com suspense.' : 'Todas as cartas caem juntas.') : ''))}
     ${ssSec('A vez', ssRow('Tempo da vez', ssStep('time'), 0, 'Quanto dura cada vez.') + ssRow('Pular na 1ª fase', ssTg('tfSk'), 0, c.tfSk ? 'A pulada volta para o saco e sai em outra vez.' : 'Quem dá a dica fica na senha até a equipe acertar. Nas outras fases, um pulo por vez.'))}
@@ -15850,6 +15890,7 @@ function ssClick(e){
   if (a === 'bagok'){ act({t:'ssBagOk'}); return true; }
   if (a === 'bagpull'){ const f = ssBagFor(); if (!f) return true; ssSlip(modeEl, ssMid(t), '', {old:1}); MV.ssBagMe = f; act({t:'ssBagPull', for: f}); return true; }
   if (a === 'bans'){ if (host) ssBanOpen(); return true; }
+  if (a === 'hist'){ if (host) hsOpen(); return true; }
   if (a === 'past'){ if (MV.ssPast === +d.i) MV.ssBan = false; MV.ssPast = MV.ssPast === +d.i ? -1 : +d.i; MV.lastHtml = ''; renderMode(); const b = modeEl.querySelector('.ss-pastb'); if (b) b.animate([{height:'0px', opacity:0}, {height:b.offsetHeight + 'px', opacity:1}], {duration:260, easing:'cubic-bezier(.3,.8,.3,1)'}); return true; }
   if (a === 'pastall'){ MV.ssPastAll = 1; MV.lastHtml = ''; renderMode(); return true; }
   if (a === 'contest'){ act({t:'ssContest', i: +d.i}); return true; }
@@ -17889,7 +17930,7 @@ function imClick(e){
   const sg = G.phase === 'setup' && NET.role === 'host' && e.target.closest('[data-seg] button[data-v]'), sk = sg && IM_SEG[sg.closest('[data-seg]').dataset.seg]; if (sk){ act({t:'cfg', k: sk[0], v: sg.dataset.v}); return true; }
   const p = e.target.closest('[data-imp]'), t = e.target.closest('[data-im]'); if (p && IMS && IMS.voting && (!t || !p.contains(t))){ imPick(p.dataset.imp); return true; } if (!t || t.disabled) return false;
   const a = t.dataset.im, host = NET.role === 'host', s = IMS, k = G.gid + G.spin;
-  if (a === 'cfg' || a === 'num' || a === 'tg' || a === 'sack' || a === 'bans' || a === 'reset' || a === 'start' || a === 'again' || a === 'prl') return imSetClick(a, t);
+  if (a === 'cfg' || a === 'num' || a === 'tg' || a === 'sack' || a === 'bans' || a === 'hist' || a === 'reset' || a === 'start' || a === 'again' || a === 'prl') return imSetClick(a, t);
   if (a === 'prend'){ act({t:'prend'}); return true; }
   if (!s) return true;
   if (a === 'prk'){ if (G.phase === 'pay' && prCh() && !G.pr.k && s.rd === s.key) act({t:'prk', v: t.dataset.v}); } else if (a === 'prt') prThrow(); else if (/^pr[01x]$/.test(a)) act({t: a});
@@ -17944,7 +17985,7 @@ function imSetupHTML(){
     <div class="mrow"><span>Palavras guardadas</span>${imStepper('bagOld')}</div>${optD('O saco já abre com palavras de outras partidas.')}
     <div class="mrow"><span>Guardadas até agora</span><span class="im-qt"><span class="im-qn">${ssSack().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="sack">Ver</button></span></div></div>` : ''}
     <div class="mgt">Repetição</div><div class="mgroup">${imTog('norep', 'Evitar as que já saíram', c.norep ? 'O app dá preferência a palavras novas. Quando faltam, voltam as mais antigas.' : 'Qualquer palavra pode sair de novo em outra partida.')}
-    ${c.norep ? `<div class="mrow"><span>Já saíram neste aparelho</span><span class="im-qt"><span class="im-qn">${(S.g.imUsed || []).length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="reset">Zerar</button></span></div>` : ''}
+    ${c.norep ? hsRow('data-im') : ''}
     </div><div class="mgt">Palavras banidas</div><div class="mgroup"><div class="mrow"><span>Banidas até agora</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho, nem no Super Senha. No placar da rodada, o anfitrião pode banir a palavra pelos controles.')}
     </div><div class="mgt">Pontos</div><div class="mgroup"><div class="mdesc im-ptd">Impostor que escapa: <b>3</b>. Pego, mas acerta a palavra: <b>2</b>.<br>Quem votou no impostor: <b>2</b>, ou <b>1</b> se ele escapar ou acertar. Se a mesa vence, todos os inocentes ganham ao menos <b>1</b>.</div></div>${optF()}</div>
     <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
@@ -17957,7 +17998,7 @@ function imSetClick(a, t){
   else if (a === 'num'){ const [, mn, mx, u] = IM_ST[k]; numBox({title: {rounds:'Rodadas', imps:'Impostores (0 = automático)', maxr:'Voltas de dicas (0 = automático)', ctime:'Tempo para a dica (0 = sem limite)', vtime:'Tempo para votar (0 = sem limite)', ltime:'Tempo para responder', bagN:'Palavras de cada um', bagOld:'Palavras guardadas', prGap:'Rodadas até cobrar', ...PR_NT}[k], v: c[k], min: mn, max: mx, unit: u, onOk: x => set(k, x)}); }
   else if (a === 'tg') set(k, !c[k]);
   else if (a === 'prl'){ const L = c[k].includes(v) ? c[k].filter(x => x !== v) : [...c[k], v]; if (L.length) set(k, L); else { mixNo(t); toast('Deixe pelo menos uma opção ligada'); } }
-  else if (a === 'sack') ssSackOpen(); else if (a === 'bans') ssBanOpen();
+  else if (a === 'sack') ssSackOpen(); else if (a === 'bans') ssBanOpen(); else if (a === 'hist') hsOpen();
   else if (a === 'reset'){ const n = (S.g.imUsed || []).length; if (n) confirmBox({title:'Zerar o histórico?', text:`As ${n.toLocaleString('pt-BR')} palavras que já saíram neste aparelho voltam a poder sair.`, ok:'Zerar', no:'Cancelar', warn:true, onOk: () => act({t:'imReset'})}); }
   return true;
 }
@@ -18759,7 +18800,7 @@ function caSetupHTML(){
     <div class="mgt mix-hd"><span>Temas</span><span class="mix-ls"><button class="mix-lk press" data-im="cats" data-v="*" ${c.cats.length ? '' : 'disabled'}>Ligar todos</button></span></div><div class="mix-g3">${K.map(([k, l, col, ic]) => mixOp(on(k), `data-im="cats" data-v="${k}"`, col, mixIc(ic), l)).join('')}</div>
     <div class="mix-nt">${!CAB ? '…' : L ? `${imPl2(L, 'pergunta', 'perguntas')} com essa escolha.` : 'Nenhuma com essa escolha. Ligue outro tema ou outro nível.'}</div>
     <div class="mgt">Repetição</div><div class="mgroup">${imTog('norep', 'Evitar as que já saíram', c.norep ? 'O app dá preferência às novas. Quando faltam, voltam as mais antigas.' : 'Qualquer pergunta pode sair de novo em outra partida.')}
-    ${c.norep ? `<div class="mrow"><span>Já saíram neste aparelho</span><span class="im-qt"><span class="im-qn">${(S.g.caUsed || []).length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="reset">Zerar</button></span></div>` : ''}
+    ${c.norep ? hsRow('data-im') : ''}
     <div class="mrow"><span>Perguntas banidas</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho. Em Gerenciar dá para devolver as banidas e banir as que já saíram.')}</div>${optF()}</div>
     <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
@@ -18777,7 +18818,7 @@ function caSetClick(a, t){
   else if (a === 'tg') set(k, !c[k]);
   else if (a === 'lv') keep('lv', flip(c.lv, +v)); else if (a === 'src') keep('src', flip(c.src, v)); else if (a === 'prl') keep(k, flip(c[k], v));
   else if (a === 'cats') v === '*' ? set('cats', []) : keep('cats', flip(c.cats.length ? c.cats : caCats().map(x => x[0]), v));
-  else if (a === 'sack') ssSackOpen(); else if (a === 'bans') ssBanOpen();
+  else if (a === 'sack') ssSackOpen(); else if (a === 'bans') ssBanOpen(); else if (a === 'hist') hsOpen();
   else if (a === 'reset'){ const n = (S.g.caUsed || []).length; if (n) confirmBox({title:'Zerar o histórico?', text:`${n === 1 ? 'A pergunta que já saiu' : `As ${n.toLocaleString('pt-BR')} perguntas que já saíram`} neste aparelho ${n === 1 ? 'volta' : 'voltam'} a poder sair.`, ok:'Zerar', no:'Cancelar', warn:true, onOk: () => act({t:'caReset'})}); }
   return true;
 }

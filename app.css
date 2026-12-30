@@ -5063,6 +5063,20 @@ html[data-scheme=dark]{--mix-up:#3b3b43;--mix-pit:#17171b;--mix-hi:rgba(255,255,
 .ca-pst{margin:0;max-width:330px;font:700 16px/1.4 var(--uif);text-wrap:balance}
 .ca-psn{font:700 14px/1.3 var(--uif);opacity:.72}
 .ca-psb{width:100%;min-height:50px}
+/* ---------- o que já saiu neste aparelho (hs-): linha da preparação e janela ---------- */
+.hs-r{display:flex;align-items:center;gap:10px}
+.hs-n{margin-right:auto;font:800 17px var(--uif);font-variant-numeric:tabular-nums;color:var(--acc-tx)}
+.hs-b{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:40px;height:40px;padding:0 14px;font-size:13.5px}
+.hs-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:60px;padding:9px 0;border-top:1px solid var(--line);overflow:hidden}
+.hs-i:first-child{border-top:0}
+.hs-t{flex:1 1 130px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hs-q > .hs-t{flex-basis:100%}
+.hs-w{font:700 16px/1.25 var(--uif);color:var(--tx);overflow-wrap:break-word}
+.hs-c{font:600 12.5px/1.3 var(--uif);color:var(--tx2)}
+.hs-a{display:flex;gap:8px;margin-left:auto}
+.hs-v{display:grid;min-width:92px}
+.hs-x .hs-w{color:var(--tx3);text-decoration:line-through}
+.hs-x .hs-c{color:var(--ss-no)}
 .ca-bnt{display:block;margin:18px 0 6px;font:800 16px/1.2 var(--uif)}
 .ca-lg{gap:0}
 .ca-lgp{position:relative;display:block;width:46px;height:56px;border-radius:5px;background:#fffdf6;box-shadow:0 7px 14px -6px rgba(0,0,0,.45);transform:rotate(var(--r));margin:0 -3px}.ca-lgp:nth-child(2){z-index:1;margin-top:-6px}
