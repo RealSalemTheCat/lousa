@@ -1,6 +1,6 @@
 # Lousa — guia para sessões de desenvolvimento
 
-Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Junta 5 (no código e neste guia, Conexões), Rabisco Sem Fio, Super Senha, Impostor e É a Sua Cara, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
+Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenha no celular e todos revelam juntos — que cresceu para **jogos de festa** na mesma sala: Adedonha/Stop, Segue o Fluxo, Junta 5 (no código e neste guia, Conexões), Rabisco Sem Fio, Super Senha, Impostor, É a Sua Cara e Riscão, com modo **Telão** (TV). O dono do projeto fala português; **responda sempre em português** e escreva textos de interface, comentários e mensagens de commit em português.
 
 **O que falta fazer** está em `docs/plano.md`, por frente e em ordem. Comece por lá; ao terminar um item, atualize o plano no mesmo commit.
 
@@ -188,6 +188,23 @@ Aparece uma pergunta ("Quem demora mais para sair de casa?"), cada um vota em se
 - **Telão em pé**: a carta mede o vão entre as duas fileiras (`this.fr`), nunca um tamanho solto; as fileiras decidem juntas se cabem nomes (`all`, `k`). Quem chega no meio nasce no próprio lugar (`nw`, em `at`).
 - Teste: `node tests/cara.js [banco|repete|ordem|segredo|entra|passa|saco|pimenta|lugar]`, `node tests/sorte.js cara`; quadros com `node tests/cara-quadros.js [cenas]` (`TELAO=1280x640`).
 
+## Riscão (modo `traco`, classes `tc-`; ferramentas `vz-` e `dt-`)
+
+Um desenha na própria lousa, a mesa vê cada traço na hora e corre para adivinhar. Nome escolhido pelo dono.
+
+- **Fases**: `setup → pick (quem desenha escolhe a palavra) → draw → show → pick … → end`. Roteador `tcAct`; bots `tcBotThink`; laboratório `tcLab`.
+- **A palavra nunca vai em `G`**: mora em `TCD` (só no anfitrião) e chega a quem desenha por `{k:'tcw'}` → `TCW`. Em `G.tn.mk` vai só a forma, com as letras já reveladas. Com `cfg.sl = 'dica'`, nem o tamanho.
+- **Traços fora de `G`** (`TCM`): quem desenha manda a diferença a cada 80 ms (`tcDiff`, `{k:'tcd'}`, numerada); quem percebe um número faltando pede tudo (`{k:'tcq'}`). **Traço que entra num pacote ou no modelo é sempre cópia** (`tcCp`): o pacote espera na fila da ponte e, com o traço vivo dentro, levava pontos que o seguinte repetia. Quem assiste desenha com `TcView`, no ritmo em que chega.
+- **Pontos**: quem acerta antes ganha mais (`TC_GP`); quem desenha ganha pela dificuldade (`TC_LV`), menos as dicas (`tcHintPt`, sempre pontos inteiros), mais o bônus de todos acertarem (`cfg.full`) e o da roleta. A carta Virada é só para a metade de baixo do placar.
+- **Fim por pontos** (`cfg.gfin`): na meta, a rodada vai até o fim, para todos desenharem igual.
+- **Roleta** (`cfg.tw = 'draw'`): `tcDue` escolhe quem gira, entre os próximos, pelo que girou menos; contar de `twx` em `twx` caía sempre nas mesmas pessoas.
+- **Aberturas**: `tcOpen` (tinta na cor da pessoa e borracha) e `tcGo`. Na TV, `tcOpen` só segura a cena velha enquanto a tinta não cobre (`TCO.wait`); vindo do “Como joga”, a tinta nasce pronta por baixo da passagem, pela hora de `CJ.go`, nunca pela da rede.
+- **Registro dos palpites** (`TCL`, `.tc-log`): linhas só sobem; o “quase” marca a própria linha, sem criar outra. Os pontos do acerto aparecem na hora, com o teclado aberto.
+- **Lente** (`VZL`, escolha do dono): acompanha o dedo por fora dele, folga para o traço, 1,65×. Rejeitadas: lente pequena, com muito zoom, ou pousada na folha.
+- **Ajuda no traço** (`DTA`): liga pontas próximas e suaviza, com botão para desligar; ligada no jogo e desligada na lousa livre.
+- Classe `tc-` nunca vai em peça do app (`.mf`, `.mode`, `nbtn`): use `id` ou `data-tcm`. Na explicação o prefixo é `cj-rx` (`cj-t*` já é do app).
+- Testes: `node tests/traco.js`, `node tests/traco-regras.js`, `node tests/rede.js desenho`, `node tests/sorte.js traco`.
+
 ## Prendas (classes `pr-`)
 
 Quem se sai pior paga prenda ou dose, com a mesa inteira em volta. Opcional e desligada de fábrica. Está no É a Sua Cara e no Impostor.
@@ -203,7 +220,7 @@ Quem se sai pior paga prenda ou dose, com a mesa inteira em volta. Opcional e de
 
 ## Como joga: a explicação antes da partida (classes `cj-`)
 
-Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma explicação de 4 a 8 passos, com o jogo numa tela pequena e um dedo tocando nos botões. O anfitrião passa, volta, fecha ou começa dali mesmo. Está no É a Sua Cara, no Impostor, no Super Senha e no Segue o Fluxo.
+Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma explicação de 4 a 8 passos, com o jogo numa tela pequena e um dedo tocando nos botões. O anfitrião passa, volta, fecha ou começa dali mesmo. Está no É a Sua Cara, no Impostor, no Super Senha, no Segue o Fluxo e no Riscão.
 
 - **Estado**: `G.cj` = `{i, at, s, p, c}` (passo, hora do passo, hora da abertura, quem aparece, os cartões dessas pessoas; `cast` pode juntar mais: `n`, `nd`). A fase continua `setup` e nada da partida muda. Ação: `{t:'cj', i}` (`-1` fecha). `cjSync` abre, troca e fecha, chamado por `renderMode` e `tvRender`.
 - **A tela pequena é o palco de verdade** (`cjStage(CaStage)`), com 320 × 548 px (470 em tela baixa), ampliado por `transform` (`cjFit`). Nunca desenhe a tela à parte: mudou o jogo, a explicação muda junto. A foto roda o próprio `CA_PH.reveal`, que lê a partida por `s.g`; na explicação `s.g` é uma partida de mentira (nunca escreva nela em `G`).
@@ -217,7 +234,7 @@ Na preparação, "Mostrar como joga" abre para todos (celulares e Telão) uma ex
 - **Segue o Fluxo** (`FlCj`, `FL_CJ`): a conferência e o empate são a correnteza de verdade (`flxStage`, `flxRun` com `cj`), lida de uma partida de mentira; `cjL` diz a `gAll` quem é a mesa. `FLX.on` com `cj` não é da tela do jogo: pergunte a `flxLive()`. `board: 1` em `CJ_M` = a partida começa na lousa, e não numa tela do jogo.
 - **Passagens**: Segue o Fluxo (`flCjOut`) = a onda sobe com o cardume, cobre e segue para cima; Impostor (`imCjOut`) = a máscara cobre a tela e a partida aparece por um dos olhos; Super Senha (`ssCjOut`) = as cartas do baralho cobrem a tela e viram de lado, do meio para fora.
 - Nome de método ou campo novo num palco de explicação: confira antes se o `ImStage` já não usa (`sl` já existia, e a camada nunca saía de cena).
-- Teste: `JOGO=cara|impostor|senha|fluxo node tests/como-joga.js [casos]` (casos em `JOGOS`, no arquivo; `sem` = começar sem a explicação; `CEL`, `SCH`, `TV`, `N`, `NAV`, `FOTOS=1`). Laboratório: "Como joga" e "Da explicação à partida".
+- Teste: `JOGO=cara|impostor|senha|fluxo|traco node tests/como-joga.js [casos]` (casos em `JOGOS`, no arquivo; `sem` = começar sem a explicação; `CEL`, `SCH`, `TV`, `N`, `NAV`, `FOTOS=1`). Laboratório: "Como joga" e "Da explicação à partida".
 
 ## Design: regras já decididas
 
@@ -251,7 +268,7 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 - **Descrição**: uma ou duas frases curtas, com ponto, sobre a escolha marcada (muda junto com ela), sem repetir o nome. **Nome**: até quatro palavras, sem “(opcional)”.
 - **Um jeito só de escrever**: “sem limite” (nunca “sem tempo”, “∞”, “ilimitado”); tempo por `tmTx(s)` (45 s, 1:00); pontos por `ptTx(n)` (1 pt, 10 pts); “Fim da partida”, “Ver resultado”, “Próxima rodada”; “preparação” (nunca “configuração”); “Aguardando o anfitrião / a mesa”; “Telão” com maiúscula; aspas “ ”; botão “Adicionar”. Não citar jogo de caixa, tabuleiro ou “regra oficial”.
 - Confirmação: “Voltar” nas que encerram ou mudam a partida, “Cancelar” nas de dados e listas.
-- Teste: `node tests/descricoes.js` passa por todas as escolhas dos seis jogos e falha com ESCONDIDO, BOTAO, JUNTO, FALTA (opção sem descrição), TERMO (texto fora do padrão) e LARGO.
+- Teste: `node tests/descricoes.js` passa por todas as escolhas de todos os jogos e falha com ESCONDIDO, BOTAO, JUNTO, FALTA (opção sem descrição), TERMO (texto fora do padrão) e LARGO.
 
 ## Seletores (`.seg`): texto sempre com folga
 
@@ -427,7 +444,7 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - **v130**: as categorias da rodada usam o MESMO painel no sorteio e na escrita da Adedonha (`tvCatsHTML(colunas, classe)`; `r1` marca a primeira linha, sem traço em cima). Nome na faixa de jogadores que não cabe na largura diminui a letra na hora (`tvNameFit`, `--nfx`), nunca corta. Cabeçalho em pé com 11,4em (o subtítulo encostava no palco).
 - **Resultado do caderno no Rabisco (v131, escolha A "carimbo", `mockups/rabisco-resultado.html`)**: `.tvrs-sheet` = folha de papel com a lombada do caderno, palavra secreta | seta | palpite final (as duas no mesmo tamanho, `--wf`, palavra longa diminui e nunca quebra no meio), pontos embaixo; o carimbo (`.tvrs-stamp`, "Voltou certa!" / "Se perdeu!") bate a ~0,9 s, a folha afunda e solta anel, os pontos pulam a cada 0,16 s; sons em `tvRsSheetSnd`. A folha se mede pelo palco (`100cqh`), e o teste `tv-zonas` (JOGOS=rs) confere que ela não passa da faixa nem corta palavra (`RSRES=1` grava quadros da animação). Texto sempre "palavra secreta".
 - **Sala de espera sem pulos (v132)**: as faíscas e o deslize (FLIP) dos cartões de quem chega transbordavam a `.tvlb-row`, o `scrollWidth` crescia e o `tvFit` recentralizava a cena inteira (pulo de até 170 px em 4K com 11, intermitente). A linha é `data-box` (medida só pela caixa). `JDBG=1 node tests/tv-zonas.js` imprime cada salto com as medidas e o `transform` da cena.
-- **Tela do código (pareamento, v135)**: `.tvpair-art` mostra os 7 jogos numa linha (em pé, 4 + 3). Jogo novo: confira essa tela e a sala de espera (`.tvlb-games`).
+- **Tela do código (pareamento, v135)**: `.tvpair-art` mostra os 8 jogos. Jogo novo: confira essa tela e a sala de espera (`.tvlb-games`).
 - **Chromecast (v141)**: app de receptor `3E7D6C14` no console do Google Cast, URL `https://realsalemthecat.github.io/lousa#telao`. O anfitrião carrega o SDK de envio ao abrir o pareamento (`castLoad`); o botão "Transmitir" (com o ícone de transmitir) só aparece se o SDK estiver disponível e manda `tvLink()` no canal `urn:x-cast:lousa` (`castStart`). No Chromecast (`CrKey` no navegador) `castRecv` carrega o SDK do receptor (sem ele o aparelho fecha o app) e entra na sala pelo link, como o `#telao-sala.chave.código`. Só funciona com o site publicado (https), não no `file://` dos testes.
 - **O Telão nunca conta antes do celular**: a TV não tem prazo próprio para mostrar resultado. No Segue o Fluxo, `G.jo` = 0 enquanto o anfitrião ainda está com o celular virado para a mesa (apresentação) e vira 1 em `finishExit`; até lá a TV fica nas respostas. Com "Anfitrião vira", a TV mostra cartas viradas (`NET.veil`) até o `unveil`. A contagem 3, 2, 1 da TV anda no ritmo da do celular (0,9 s) e a galeria só entra quando os celulares viram (`TV.galFrom`).
 - **"Cada um" no Segue o Fluxo**: o anfitrião mostra por último (`eachShow`). O toque dele em Mostrar recolhe as respostas (`collectAll(true)`) e abre a galeria na TV; quando ele fecha, `G.jo` = 1 e vem a conferência. Quem já mostrou usa a mesma marca do Pronto (`pe.ready`; voltar a escrever desfaz), e o botão do anfitrião conta sem ele. Faltando alguém, o primeiro toque avisa e o segundo mostra. "Conferir respostas", na aba Rodada, recolhe sem ninguém mostrar (`TV.galC`, 7 s de galeria).
@@ -464,7 +481,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas de
 - **Quadro único da ponte (v146)**: `netBroadcast` manda uma mensagem só para todos da ponte (`{t:'*', s, x:[[destino|0, m]]}`), em ordem e numerada; número que falta vira `sync` e o anfitrião manda tudo (`hostFull`). Página de versão antiga (`pe.rb` falso) recebe do jeito antigo. Na fila só se descarta `gs` da MESMA fase (`gsSig`): fase nova em jogo entra em `gsSig`. Quem fala sem se apresentar recebe `who` e manda o `hello` de novo.
 - **Animação com atraso**: "acabou de acontecer" usa `netSlack()`, atraso para começar no meio usa `netLate(ms)` e largada marcada usa `netLead()`. Efeito novo preso à hora do anfitrião: use os três.
 - **Teste de rede (v146)**: `openNetTest` (Ajustes › Rede, e na tela de entrar quando não acha a sala), classes `nt-*`; `netLogTxt` junta o teste e o registro, sem endereço IP. `RELAYS` precisa ter a mesma ordem em todo aparelho.
-- `node tests/rede.js [teste|direta|convidado|ponte|queda|servidor|dorme|mesa|versoes|lenta|malha|volta|telao]`: abas com WebRTC de verdade e servidores de mentira (`tests/servidores.js`, sem dependências). `LAT=1100` põe atraso na ponte, `LOG=1` mostra o registro.
+- `node tests/rede.js [teste|direta|convidado|ponte|queda|servidor|dorme|mesa|versoes|lenta|malha|volta|telao|desenho]`: abas com WebRTC de verdade e servidores de mentira (`tests/servidores.js`, sem dependências). `LAT=1100` põe atraso na ponte, `LOG=1` mostra o registro.
 - `node tests/net-drop.js [cenário]` simula as quedas com dois celulares e um fio falso; `tests/quedas-manual.md` lista o que só aparelho real prova.
 
 ## Testes
@@ -491,11 +508,11 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas de
   - `relogios.js`: todo prazo de todos os jogos aparece no relógio do app, no celular e no Telão.
   - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
   - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
-  - `descricoes.js`: botão de descrições e textos das opções nos seis jogos.
+  - `descricoes.js`: botão de descrições e textos das opções em todos os jogos.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.
   - `final.js`: a final das partidas e o total lacrado (seção própria).
-  - `preparacao.js [jogo]`: preparação dos sete jogos rolada para baixo, tocando em cada opção; falha com ESCAPA (texto fora da lista), EMPURRA (o que foi tocado muda de lugar), SOBRA e VAZIO.
+  - `preparacao.js [jogo]`: preparação de cada jogo rolada para baixo, tocando em cada opção; falha com ESCAPA (texto fora da lista), EMPURRA (o que foi tocado muda de lugar), SOBRA e VAZIO.
   - `janelas.js [caso|linhas]`: abre cada janela, fecha de todos os jeitos e olha quadro a quadro; falha com SOME (sumiu sem passagem), SURGE, ABRE, FICA, SOBRA e LINHAS (`PARTE=1/3`, `CEL=1280x800 PANES=center`, `SCH`, `FOTOS=1`).
   - `resumo.js`: resumo do jogador aberto e fechado nos jogos; falha com VOLTA, ROLOU, REFEZ, SALA, PULA, CORTA, AVATAR e SOME (`CEL=360x560` para as listas rolarem; `CEL=1280x800 PANES=center` ou `side` para tela grande).
   - `anim-match.js [enc|fan] mesa iguais`: quadros do match e se todos aparecem.
