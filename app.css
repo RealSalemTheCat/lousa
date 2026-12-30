@@ -3724,7 +3724,7 @@ button.ss-lri{text-align:left;cursor:pointer;touch-action:manipulation}
 .ss-kb-sk,.ss-kb-un{grid-column:1/-1}
 .ss-kb-sk{--kc:#3d8fe8}.ss-kb-fo{--kc:#e5484d}.ss-kb-ok{--kc:#22b465}.ss-kb-un{--kc:#7a68d8}
 /* pulos restantes: texto discreto depois de um filete, não pílula (informação não é botão) */
-.ss-kb-sk > small{margin-left:3px;padding-left:12px;border-left:1.5px solid rgba(255,255,255,.42);line-height:18px;font-weight:600;letter-spacing:.01em;opacity:.82}
+.ss-kb-sk > .ss-kb-s{margin-left:3px;padding-left:12px;border-left:1.5px solid rgba(255,255,255,.42);line-height:18px;font-weight:600;letter-spacing:.01em;opacity:.82}
 .ss-kb-un{justify-content:flex-start;height:min(48px,var(--ss-kh,48px))}
 .ss-kb-un > .ss-kb-s{margin-left:auto;padding-left:10px}
 .ss-kb:disabled{filter:saturate(.2) brightness(.8);opacity:.5;box-shadow:none;cursor:default}
