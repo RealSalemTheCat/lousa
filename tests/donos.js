@@ -15,8 +15,7 @@ const DONOS = {
   traco: { nome: 'Riscão', pref: ['tc-'], pronto: true, antigas: [] },
   prendas: { nome: 'Prendas', pref: ['pr-'], pronto: true, antigas: [], usa: /^(im$|im-|ca$|mix-)/ },   // cena do palco do Impostor e do É a Sua Cara, mais os ajustes
   final: { nome: 'Final das partidas', pref: ['pf-'], antigas: [] },   // .pf-tr* (placar lacrado) também entra nos placares dos jogos
-  stop: { nome: 'Adedonha', pref: ['adx-', 'vtc-', 'cfr-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`
-    cact cat cats cideas cmore cname cstat ctag c-in c-fila c-me c-out s-in s-fila s-out s-vet entra fixada vetada let lets lkey madd mtabs need tvl-cats yn`) },
+  stop: { nome: 'Adedonha', pref: ['adx-', 'adp-', 'vtc-', 'cfr-', 'ltr-', 'stp-', 'tvst-'], antigas: l(`s-in s-fila s-out s-vet s-fix tvl-cats`) },
   fluxo: { nome: 'Segue o Fluxo', pref: ['flx-', 'tvf-'], antigas: [] },
   con: { nome: 'Conexões', pref: ['cx', 'tvcx', 'tvx-', 'tvrl', 'tvrp'], antigas: l(`mtag`) },
   rabisco: { nome: 'Rabisco Sem Fio', pref: ['rs', 'tvrs-'], pronto: true, antigas: [] },

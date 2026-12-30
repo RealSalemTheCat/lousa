@@ -7,7 +7,7 @@
 const { launch, phone, room, done, wait } = require('./lib');
 const JOGOS = ['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', 'traco'];
 /* linhas cuja descrição vem depois da linha seguinte, que faz parte da mesma opção */
-const PAR = ['Resposta única', 'Tempo da rodada', 'Tempo para votar'];
+const PAR = [];
 const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra oficial|configuração|telão|—|\bPôr\b|\(opcional\)|sessão|\b1 pts\b|\b(?:[2-9]|\d\d+) pt\b/;
 (async () => {
   const b = await launch(), F = new Set(), H = await phone(b, { scheme: process.env.SCH || 'dark' }); await room(H, 5);
@@ -19,6 +19,7 @@ const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra ofici
     for (const e of box.querySelectorAll('.od-t,.od-b,.mrow')){ const r = e.getBoundingClientRect(); if (r.width && r.right > W + 1) R.push('LARGO ' + e.textContent.trim().slice(0, 40)); }
     if (on) for (const r of box.querySelectorAll('.mrow:not(.fl-out)')){ if (!r.querySelector('.mstep,.seg,.tg,[aria-pressed]') || PAR.includes(nm(r))) continue;
       let n = r.nextElementSibling, ok = false; while (n && !n.matches('.mrow,.mlink')){ if (n.matches('.od-t') && n.textContent.trim()) ok = true; n = n.nextElementSibling; } if (!ok && !/sobra adversário/.test(r.nextElementSibling ? r.nextElementSibling.textContent : '')) R.push('FALTA ' + nm(r)); }
+    if (on) for (const g of box.querySelectorAll('.mn-g[data-seg]')) if (!g.nextElementSibling || !g.nextElementSibling.matches('.od-t') && g.dataset.seg !== 'mvote') R.push('FALTA peças ' + g.dataset.seg);
     return R; }, { PAR, ruim: RUIM.source, on, onde })).forEach(x => F.add(`${x} (${m})`)); };
   for (const m of JOGOS){
     await abre(m); if (await vis()) F.add('ESCONDIDO ' + m); await olha(m, false);
@@ -29,10 +30,10 @@ const RUIM = /(?<!ou )sem tempo|∞|ilimitad|tabuleiro|jogo de caixa|regra ofici
   for (const m of JOGOS){
     await abre(m); if (!await vis()) F.add('JUNTO ' + m); await H.shot('desc-' + m); await olha(m, true);
     // cada escolha de cada seletor e cada chave ligada
-    const n = await H.evaluate(() => { const l = document.querySelectorAll('.mode .mb .tg'); return l.length; });
-    for (let i = 0; i < n + 6; i++){ const foi = await H.evaluate(() => { const e = [...document.querySelectorAll('.mode .mb .tg')].find(x => x.getAttribute('aria-pressed') !== 'true' && x.getAttribute('aria-checked') !== 'true' && !x.classList.contains('on') && !window.__v?.has(x.outerHTML)); if (!e) return 0; (window.__v = window.__v || new Set()).add(e.outerHTML); e.click(); return 1; }); if (!foi) break; await wait(40); await olha(m, true); }
+    const n = await H.evaluate(() => { const l = document.querySelectorAll('.mode .mb [role=switch]'); return l.length; });
+    for (let i = 0; i < n + 6; i++){ const foi = await H.evaluate(() => { const e = [...document.querySelectorAll('.mode .mb [role=switch]')].find(x => x.getAttribute('aria-pressed') !== 'true' && x.getAttribute('aria-checked') !== 'true' && !x.classList.contains('on') && !window.__v?.has(x.outerHTML)); if (!e) return 0; (window.__v = window.__v || new Set()).add(e.outerHTML); e.click(); return 1; }); if (!foi) break; await wait(40); await olha(m, true); }
     const feitos = new Set(); for (let i = 0; i < 160; i++){
-      const id = await H.evaluate(f => { for (const s of [...document.querySelectorAll('.mode .mb .seg')].reverse()) for (const x of s.querySelectorAll('button')){ const id = (s.dataset.seg || '') + '|' + x.textContent; if (!f.includes(id)){ x.click(); return id; } } return ''; }, [...feitos]);
+      const id = await H.evaluate(f => { for (const s of [...document.querySelectorAll('.mode .mb .seg,.mode .mb .mn-g')].reverse()) for (const x of s.querySelectorAll('button')){ const id = (s.dataset.seg || '') + '|' + x.textContent; if (!f.includes(id)){ x.click(); return id; } } return ''; }, [...feitos]);
       if (!id) break; feitos.add(id); await wait(40); await olha(m, true); }
     console.log(m, feitos.size, 'escolhas');
     // janela das prendas: as mesmas regras, com tudo ligado, sorteado e desligado
