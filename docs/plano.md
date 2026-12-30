@@ -145,7 +145,7 @@ Etapas, da menor para a maior (cada uma: nomes com prefixo, sem tag solta, dupli
 5. Telão comum e base (`#tv b`, placar, sala de espera, pódio) e as tags soltas do Super Senha e da vitrine.
 
 **Menus novos e o resto do CSS, juntos (30/12/2026, pedido do dono; feito no branch, falta publicar).** Desenho e as três abas da Sala aprovados por ele. Preparação dos
-oito jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo com as mesmas peças (`mn-`), classes antigas apagadas, e o Super Senha sem tag solta. Ver a seção 36.
+oito jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo com as mesmas peças (`mn-`), classes antigas apagadas, e o Super Senha sem tag solta. Ver a seção 37.
 
 À parte da migração: palavra que quebrava no meio em 360 px (conferência da Adedonha e cartas do sorteio do Conexões) agora diminui, e a situação
 desce para a linha de baixo quando não cabe ao lado; `tests/palavras-partidas.js` confere todas as telas. Publicado na v169.
@@ -671,7 +671,12 @@ Pedido (30/12): a turma joga sem saber quanto a partida vai durar e sem acompanh
 
 Teste: `node tests/andamento.js`. Falta: o dono conferir no celular e na TV.
 
-## 36. Menus iguais, três abas na Sala e aviso de versão nova (feito no branch em 30/12/2026; falta publicar e o dono conferir no celular)
+## 36. Ícone novo do app (v249; falta o dono conferir na tela inicial)
+
+Pedido (30/12): o ícone estava defasado. Entre sete propostas ele escolheu “Leque de lado”: o quadro com Aa sublinhado e o ponto laranja, com três cartas abrindo atrás. O leque ficou um pouco mais aberto que no mockup, para as três cores aparecerem em tamanho pequeno. O Android ganhou arquivos próprios para o recorte (antes a beirada do quadro podia ser cortada) e o iPhone, o tamanho dele. Desenho: `tools/icone.js`.
+Quem já tem o app instalado no Android pode precisar aceitar a troca no menu do Chrome (“Revisar atualização do app”) ou reinstalar; no iPhone, é preciso adicionar de novo à tela inicial.
+
+## 37. Menus iguais, três abas na Sala e aviso de versão nova (feito no branch em 30/12/2026; falta publicar e o dono conferir no celular)
 
 1. **Menus** com um desenho só em todo o app. Sala com Pessoas, Jogar e Placar; o que era da aba Rodada virou "Regras da lousa", dentro de Jogar.
 2. **Janelas sem animação**: a causa era a troca de uma janela por outra com a folha aberta (a do tempo, por exemplo), que só mudava o conteúdo. Uma regra única (`sheetSwap`) e um teste (`janelas.js troca`).

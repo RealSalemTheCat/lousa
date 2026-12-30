@@ -1,7 +1,7 @@
 // Lousa: guarda o app e as fontes para funcionar sem internet
-const VERSION = 'lousa-v248';
+const VERSION = 'lousa-v249';
 const SHELL = ['./', './index.html', './app.css', './app.js', './vendor/qrcode.js', './vendor/trystero.js', './vendor/jsqr.js', './palavras.js', './perguntas.js', './final.js', './vendor/three.min.js',
-  './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+  './manifest.webmanifest', './icon-leque-192.png', './icon-leque-512.png', './icon-leque-mask-192.png', './icon-leque-mask-512.png', './icon-leque-180.png'];
 self.addEventListener('install', e => {
   // cache:'reload' ignora o cache HTTP do navegador, para a versão nova não guardar arquivos velhos
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting()));
