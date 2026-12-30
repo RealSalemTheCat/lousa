@@ -52,6 +52,8 @@ const JG = process.env.JOGO || 'cara', J = JOGOS[JG], CASOS = J.casos, FIM = J.f
       const d = ou[i].t - ou[0].t, tot = ou[ou.length - 1].t - ou[0].t; if (d < 300 || tot > 2000) no('PASSAGEM', `${c} ${nm}: troca em ${d | 0} ms, fim em ${tot | 0} ms`); if (ou.slice(0, i).some(x => !x.on)) no('PASSAGEM', `${c} ${nm}: a partida apareceu antes`); if (L[L.length - 1].ou || L[L.length - 1].on) no('PASSAGEM', `${c} ${nm}: sobrou`);
       const ys = L.filter(x => x.y != null).map(x => x.y); if (so && P === H && (!ys.length || ys.some(y => Math.abs(y - y0) > 1.5))) no('PASSAGEM', `${c}: a preparação saiu do lugar (${y0 | 0}, ${ys.slice(0, 2)})`);
     }
+    // o que o jogo mostra ao abrir precisa começar mesmo tendo vindo da explicação (a letra ficava no “?” para sempre)
+    if (/^(stop|con)$/.test(JG)){ await wait(4600); for (const [P, nm] of [[H, 'celular'], [T, 'Telão']]) if (await P.evaluate(() => !!document.querySelector('.ltr-q') || !!document.querySelector('#cxRoll:not(.ready)'))) no('COMECA', `${c} ${nm}: o sorteio não andou`); }
     if (calmo) for (const P of [H, T]) await P.emulateMedia({reducedMotion:'no-preference'}); if (!(c === 'saco' ? /^bag$/ : new RegExp(J.abre)).test(f) || await H.ev('!!G.cj') || await H.$('.cj') || await T.$('.cj')) no('COMECA', c + ' ' + f); await H.ev('(endMode(), 1)'); await wait(400);
   }
   // começar direto da preparação, sem abrir a explicação: a mesma passagem, com a preparação parada até a tela estar coberta

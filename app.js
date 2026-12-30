@@ -7859,7 +7859,8 @@ function drawFx(st){
   drawFxStop();
   const tok = DFX.tok, style = (G.cfg.draw || 'flip'), box = st.closest('.mb') || st.closest('.tvst-let') || st.closest('.cj-aw') || modeEl, lab = box.querySelector('.ltr-lab');
   const later = (fn, ms) => DFX.t.push(setTimeout(() => { if (tok === DFX.tok && st.isConnected) fn(); }, ms));
-  if (redMo()){ if (!tvTakes()) sfx('show'); return; }
+  /* movimento reduzido: sem giro, a letra toma o lugar do “?” da espera */
+  if (redMo()){ st.innerHTML = `<div class="ltr-big">${G.letter}</div>`; if (lab){ lab.textContent = 'A letra é'; lab.classList.add('hot'); } box.classList.remove('ltr-pend'); if (!tvTakes()) sfx('show'); return; }
   const pl = drawPlan(style), T = pl.T;
   const snd = dSnd(), t0 = snd ? AC.currentTime + .06 : 0;
   const at = ms => t0 + ms / 1000;
@@ -19699,8 +19700,10 @@ const AD_CJS = 36, AD_CJC = ['Animal', 'Comida', 'Objeto'], AD_CJW = ['Baleia', 
 class AdCj extends CjB {
   constructor(h){ super(h, 'cj-ad', ['#ff5470', '#fff', '#ffd45c', '#3ddc84', '#ff9fb0']); }
   snd(k, n){ if (this.old) return; const f = {ok:'ok', no:'no', moeda:'coin', carta:'deal', voto:'vote'}[k]; if (f) adS[f](n || 0); else flxSnd(() => sfx(k)); }
-  clean(){ drawFxStop(); if (this.stp){ this.stp.tm.forEach(clearTimeout); this.stp.box.remove(); this.stp = null; } super.clean(); }
-  off(){ drawFxStop(); super.off(); }
+  /* só para o sorteio que é dela: a partida que está abrindo por baixo já marcou o seu */
+  dr0(){ if (this.dr){ this.dr = 0; drawFxStop(); } }
+  clean(){ this.dr0(); if (this.stp){ this.stp.tm.forEach(clearTimeout); this.stp.box.remove(); this.stp = null; } super.clean(); }
+  off(){ this.dr0(); super.off(); }
   /* a rodada de mentira que a carta lê */
   round(o){ const L = this.ids(); return {mode:'stop', gid:'cj' + this.key, round:1, letter:'B', final: AD_CJC, porder: L, ans: Object.fromEntries(L.map((i, j) => [i, [AD_CJB[j], '', '']])), seq:[], si:0, marks:{}, vdone:{}, reK:{}, reo:null, jn:null, force:{}, links:{}, book:{}, vtOver:-1, totals:{}, ...o}; }
   /* a carta de uma resposta. at = quando a mesa decidiu (ms do passo); sem ele, ainda em votação */
@@ -19717,7 +19720,7 @@ const AD_CJ = {
   async letter(s, t){
     s.base(); const A = s.A, L = s.ids(), rh = 76, h = A.h - rh - 8; s.title('Rodada 1', 'Qual vai ser a letra?'); s.foot(imSay('A mesma letra para todos')); s.row(L, rh, 46); s.look(s.W / 2, A.y + h / 2);
     const [b] = s.put(`<div class="cj-aw" style="left:${A.x}px;width:${A.w}px;top:${A.y}px;height:${h}px;--cj-ds:${Math.min(214, h - 56)}px"><div class="ltr-lab">A letra é</div><div class="ltr-stage"><div class="ltr-big">B</div></div></div>`); if (s.still) return;
-    const st = im$('.ltr-stage', b); st.innerHTML = ''; im$('.ltr-lab', b).textContent = 'Sorteando a letra…'; await s.til(420, t); s.fk = {letter:'B', dseed: AD_CJS, spin:1, round:0, out:[], lf:{}, lv:{}}; s.dm(() => drawFx(st)); await s.til(4900, t); s.title('Letra B', 'Vale para todas as categorias'); L.forEach((i, k) => s.hop(i, -12, {duration:380, delay: k * 60}));
+    const st = im$('.ltr-stage', b); st.innerHTML = ''; im$('.ltr-lab', b).textContent = 'Sorteando a letra…'; await s.til(420, t); s.fk = {letter:'B', dseed: AD_CJS, spin:1, round:0, out:[], lf:{}, lv:{}}; s.dr = 1; s.dm(() => drawFx(st)); await s.til(4900, t); s.title('Letra B', 'Vale para todas as categorias'); L.forEach((i, k) => s.hop(i, -12, {duration:380, delay: k * 60}));
   },
   /* uma resposta por categoria, letra a letra */
   async write(s, t){
