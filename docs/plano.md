@@ -535,7 +535,7 @@ Ideia do dono (dez/2026): quem é novo patina na primeira rodada. Opcional, na p
 3. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** A passagem para a partida aparece também quando se começa sem a explicação (celular e Telão).
 4. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** As pessoas da explicação têm sempre os mesmos nomes de exemplo, nunca os da sala, para ninguém confundir com a partida.
 5. **Feito, publicado na v220 com o ok do dono; falta ele conferir no celular e na TV.** Segue o Fluxo: seis passos que seguem as regras (fim da rodada, jeito de revelar, resposta única, empate, cardume) e passagem do cardume na onda.
-6. **Feito (v248), à espera do ok do dono.** Adedonha, Junta 5 e Rabisco Sem Fio, pedidos por ele em 30/12: agora todos os jogos têm a explicação e a passagem. Sorteio da letra, STOP!, carta da votação, dados, match e trilha do placar são os da partida. Falta ele conferir no celular e na TV.
+6. **Publicado na v248, com o ok do dono (30/12).** Adedonha, Junta 5 e Rabisco Sem Fio, pedidos por ele em 30/12: agora todos os jogos têm a explicação e a passagem. Sorteio da letra, STOP!, carta da votação, dados, match e trilha do placar são os da partida. Falta ele conferir no celular e na TV.
 
 ## 21. Quem entra na sala ou se perde na lousa chega ao jogo (v210; falta o dono conferir no celular)
 
