@@ -290,7 +290,7 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 - **Gestos das capas** (`gcBeat`): a do jogo em uso repete; as outras se mexem uma de cada vez. Para sozinho com a folha fechada e com movimento reduzido. Rabisco: o palpite é escrito, a folha vira e nasce o desenho; Super Senha: cartas de duas faces que viram (escolhas do dono). Arte em SVG animada fica numa camada própria (`will-change`), senão a capa inteira é repintada a cada quadro. Foto de tela tirada no meio da animação pode sair com pedaços faltando: espere ~50 ms antes de cada quadro.
 - **Tamanho pelo componente, não pela tela**: a capa é `container-type:size` e escolhe letra e arte por `@container`. Nada de degraus `@media (max-height:...)` para acertar um componente.
 - **Classes**: tudo começa com `gc-` (mais `gpick`, `gcard` e a cor `g-<jogo>`), sem tag solta.
-- `node tests/vitrine.js` (6 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS, ROLA (sem jogo, acima de 660 px de altura), ALTURA, ARTE (sai da capa), CORTA, SOBRE (arte por cima de texto ou botão), AGORA (o alto não diz o que acontece, ou repete a capa), PARADA (o jogo em uso não se mexe), TOQUE, VAZA e NOME.
+- `node tests/vitrine.js` (6 celulares, os dois temas, fora da sala, sala sem jogo e com jogo) falha com ABAS, ROLA (sem jogo, acima de 700 px de altura), ALTURA, ARTE (sai da capa), CORTA, SOBRE (arte por cima de texto ou botão), AGORA (o alto não diz o que acontece, ou repete a capa), PARADA (o jogo em uso não se mexe), TOQUE, VAZA e NOME.
 
 ## Vitrine de jogos no Telão (`gv-`)
 

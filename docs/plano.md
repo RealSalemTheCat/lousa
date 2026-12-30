@@ -625,11 +625,11 @@ Queixa do dono: o “+” fora do lugar, elementos sobrepostos e a votação com
 2. **Três Fases:** a chave “Mais famosos e memes”, em Senhas da partida, faz cerca de 6 em cada 10 sugestões saírem das marcadas; o resto continua no sorteio comum. Desligada de fábrica.
 3. **Gerenciar o que já saiu** (Super Senha, Impostor e É a Sua Cara), ao lado de Zerar: ver a lista, buscar, tirar uma e banir.
 
-## 34. Jogo novo: Riscão, desenho ao vivo (pronto no branch, falta o ok do dono para publicar)
+## 34. Jogo novo: Riscão, desenho ao vivo (publicado na v243; falta o dono conferir na TV e com a mesa)
 
 Pedido (29/12): um desenha e a mesa adivinha ao vivo, no celular e no Telão; zoom para desenhar melhor em tela pequena; carta mais difícil que vale mais, como ajuda para quem está atrás; outros modos que combinem. O dono testou a primeira versão (30/12) e pediu ferramentas mais completas, desenho sem piscar, folha inteira com o teclado aberto, contagem só na folha, registro completo dos palpites, zoom menos confuso, acertos mais animados e sons.
 
-Pronto no branch (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de teste em `mockups/traco-a-traco/`):
+O que tem (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de teste em `mockups/traco-a-traco/`):
 
 1. **Ferramentas** (valem na lousa inteira): conta-gotas, mover e duplicar (também vira, aumenta e apaga), formas cheias, mais 10 cores no jogo; dois dedos desfazem e três refazem. O desenho só repinta o pedaço do traço (`DR`): a causa provável do piscar, que não apareceu no teste daqui.
 2. **Zoom e lente** (`vz-`): pinça, botão de zoom, mapinha e folha que anda com o dedo na beirada (`vzEdge`). O lápis tem a mesma grossura com ou sem zoom. A lente (`VZL`) acompanha o dedo por fora dele, maior e com menos ampliação (1,65), e muda de lado quando taparia o traço.
@@ -652,4 +652,4 @@ Pronto no branch (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de 
 
 13. **Sexta versão (30/12, pedida pelo dono)**: os anéis do ímã não correm mais pela tela; a parte de cima se recolhe por um botão (`tcMin`, fica lembrado) e a palavra, o relógio, a conta de acertos e os avisos de acerto e “quase” passam para dentro da folha, que cresce sem mexer no desenho (`tcRefit`); a palavra de quem desenha mostra os espaços e as letras que a mesa já vê. Teste: `node tests/riscao-folha.js`.
 
-Falta: ok do dono para publicar; ele conferir no celular e na TV de verdade. Ideias para depois: equipes, um celular só com a mesa respondendo em voz alta e curtidas nos desenhos.
+Falta: o dono conferir na TV de verdade e numa mesa com vários celulares. Ideias para depois: equipes, um celular só com a mesa respondendo em voz alta e curtidas nos desenhos.

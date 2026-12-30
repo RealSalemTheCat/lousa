@@ -1,6 +1,6 @@
 // Janela da Sala e escolha de jogos ("estante de capas"). Falha com:
 //  ABAS      as abas mudam de lugar quando se troca de aba (a janela mudou de altura)
-//  ROLA      a vitrine precisa rolar (anfitrião sem jogo)
+//  ROLA      a vitrine precisa rolar (anfitrião sem jogo, acima de 700 px de altura: com 8 jogos, telas menores mostram o começo da última fileira e rolam)
 //  ALTURA    as capas têm alturas diferentes
 //  ARTE      a arte sai da capa
 //  CORTA     texto do cartão cortado ou saindo do cartão
@@ -61,7 +61,7 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
         const top = m.cards.filter(c => c.k.startsWith('alto')).map(c => c.k.slice(5)), want = fase === 'fora' ? '' : fase === 'jogo' ? 'con' : 'free';
         if (top.join() !== want || (want && m.cards.some(c => c.k === want))) fail('AGORA', `${tag} ${fase} no alto: ${top.join()}`);
         if (fase === 'jogo' && !await H.evaluate(async () => { for (let i = 0; i < 40; i++){ if (document.querySelector('.gc-top .gc-a').getAnimations({subtree: true}).length) return true; await new Promise(r => setTimeout(r, 100)); } return false; })) fail('PARADA', tag);
-        if (fase === 'sala' && h > 660 && m.scroll > 2) fail('ROLA', `${tag} sobra ${m.scroll}px`);
+        if (fase === 'sala' && h > 700 && m.scroll > 2) fail('ROLA', `${tag} sobra ${m.scroll}px`);
         // tocar num cartão abre o jogo 
         if (fase === 'sala'){ await H.click('.gcard.g-stop'); await H.waitForTimeout(400);
           if (await H.ev(`G ? G.mode : ''`) !== 'stop') fail('TOQUE', `${tag} tocar na Adedonha não abriu o jogo`); }
