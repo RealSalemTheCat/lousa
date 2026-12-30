@@ -1,5 +1,5 @@
 // Bateria de rede: celulares de verdade (abas) com servidores de mentira e ligação direta real entre as abas.
-// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta
+// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta, telao
 const { servidores, launchRede, celular, ate } = require('./servidores');
 const { OUT } = require('./lib'), path = require('path');
 const only = process.argv[2], fails = [];
@@ -112,6 +112,37 @@ const C = {
     await vis('visible'); say('[volta] ninguém presente quando o anfitrião volta', !await dentro(H, 1));
     const ms = await ate(() => dentro(H, 2), 60000); say('[volta] a sala reabre e todos voltam', ms >= 0 && ms < 6000, ms + ' ms');
     s.close(); return [H, G1, G2];
+  },
+  // o Telão não pede as letras de novo: o anfitrião minimiza (congela), recarrega, ou some por muito tempo. Em sala nova, pede
+  async telao(b){
+    const bH = await launchRede(), s = await servidores(), H = await celular(bH, s, { nome: 'Ana' }), G1 = await celular(b, s, { nome: 'Beto' }), espera = ms => new Promise(r => setTimeout(r, ms));
+    const T = await celular(b, s, { hash: '#telao' }); await T.setViewportSize({ width: 1280, height: 720 }); await espera(800);
+    const vis = v => H.evaluate(v => { for (const [k, x] of [['visibilityState', v], ['hidden', v === 'hidden']]) Object.defineProperty(document, k, { value: x, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+    const viva = async c => T.ev(`NET.role === 'guest' && !TV.lost && !TV.far && TV.heard > 0 && NET.code === '${c}'`), foto = n => T.screenshot({ path: path.join(OUT, `rede-telao-${n}.png`) }), cena = () => T.ev(`G && G.gid + G.phase`);
+    const selo = () => T.evaluate(() => document.querySelector('#tvLink b').textContent), letras = () => T.evaluate(() => !!document.querySelector('.tvpair-code'));
+    await H.ev(`(createRoomOnline(), 1)`); await espera(1500); const c = await H.ev('NET.code'); await G1.ev(`(joinRoomOnline('${c}'), 1)`); await ate(() => dentro(H, 1), 20000);
+    await H.ev(`(openTvPair(), tvPairHost('${await T.ev('TV.pair.code')}'), 1)`); say('[telao] entra pelas letras', await ate(() => viva(c), 10000) >= 0);
+    await H.ev(`(nvClose(), startMode('con'), Object.assign(G.cfg, {time:0}), act({t:'start'}), 1)`); await espera(5000); await H.ev(`(act({t:'go'}), 1)`); await espera(2500); const g0 = await cena();
+    // 75 s congelado: antes a TV largava a sala em 30 s
+    const FORA = +(process.env.FORA || 75) * 1000, pids = (await (await bH.newBrowserCDPSession()).send('SystemInfo.getProcessInfo')).processInfo.map(p => p.id);
+    await vis('hidden'); pids.forEach(p => process.kill(p, 'SIGSTOP')); await espera(FORA);
+    say('[telao] anfitrião fora: a TV segura a cena e avisa', await cena() === g0 && !await letras() && await selo() === 'Esperando o anfitrião', await selo()); await foto('espera');
+    pids.forEach(p => process.kill(p, 'SIGCONT')); await vis('visible');
+    let ms = await ate(() => viva(c), 20000); say('[telao] o anfitrião volta e a TV volta sozinha', ms >= 0 && ms < 8000 && await cena() === g0, ms + ' ms');
+    // muito tempo fora: as letras voltam à tela, com a sala ainda na escuta
+    await vis('hidden'); pids.forEach(p => process.kill(p, 'SIGSTOP')); await ate(() => T.ev('TV.lost'), 40000); await T.ev(`(TV.heard -= TV_FAR, 1)`);
+    say('[telao] muito tempo fora: mostra as letras e diz que a sala volta', await ate(letras, 5000) >= 0 && /volta sozinha/.test(await T.evaluate(() => document.querySelector('.tvpair-note').textContent))); await espera(1500); await foto('letras');
+    pids.forEach(p => process.kill(p, 'SIGCONT')); await vis('visible');
+    ms = await ate(async () => await viva(c) && await cena() === g0, 20000); say('[telao] volta das letras direto para a partida', ms >= 0 && ms < 8000, ms + ' ms'); await espera(1500); await foto('volta');
+    // o Android fechou o app: a página recarrega e reabre a mesma sala
+    await H.ev(`(hostSaveNow(), 1)`); const dv = await H.ev(`JSON.stringify(Object.entries(localStorage))`);
+    await H.addInitScript(l => { if (location.href !== 'about:blank' && !sessionStorage.getItem('posto')){ sessionStorage.setItem('posto', '1'); for (const [k, v] of JSON.parse(l)) localStorage.setItem(k, v); } }, dv);
+    await H.goto('about:blank'); await espera(35000); await H.goto(require('./lib').URL);
+    ms = await ate(async () => await viva(c) && await H.ev('tvPeers().length === 1'), 25000); say('[telao] anfitrião que recarregou: a TV volta sozinha', ms >= 0 && await cena() === g0, ms + ' ms');
+    // sala encerrada e outra aberta: a TV pede as letras (escolha do dono)
+    await H.ev(`(endRoom(), 1)`); await espera(2000); await H.ev(`(createRoomOnline(), 1)`); await espera(6000);
+    say('[telao] sala nova: a TV mostra as letras e não entra sozinha', await letras() && await H.ev('tvPeers().length === 0') && await T.ev('!NET.role'));
+    s.close(); const e = H.errs; await bH.close(); G1.errs.push(...e); return [G1, T];
   },
   // a mesma partida vista por um convidado direto e por um na ponte com atraso: nenhuma fase some, as animações rodam inteiras
   async ponte(b){

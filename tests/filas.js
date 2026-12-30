@@ -60,12 +60,12 @@ const PILHA = `(sel => { const out = []; document.querySelectorAll(sel).forEach(
     await te(`(TV.pair && (() => { const P = TV.pair; TV.pair = null; if (TVC.R) TVC.R.unsub('p/' + P.code); })(), NET.role = 'guest', NET.host = {open:true, send(){}}, NET.code = '4821', NET.rules = {rev:'together', rvl:'count'}, 1)`);
     let run = true; (async () => { while (run){ try { const q = await H.ev(`(() => { const q = window.__q || []; window.__q = []; const p = NET.peers.get('tvp'); if (p){ p.seen = Date.now(); p.open = true; } return q; })()`); if (q.length) await te(`(${JSON.stringify(q)}).forEach(x => guestMsg(JSON.parse(x))), 1`); } catch (e){} await wait(60); } })();
     await votar(H, j); await wait(1200);
-    // na TV a fila da mesa só existe no Conexões; na Adedonha quem votou fica ao lado
-    const r = [...(j === 'con' ? await T.evaluate(`${MEDE}(true, -1)`) : []), ...await T.evaluate(`${PILHA}('.tvst-av,.vtc-av.sp')`)], e = r.filter(x => x[0] !== '~');
+    // na TV a Adedonha não tem fila (quem votou fica ao lado) e a do Junta 5 tem nomes e teste próprio (tv-junta.js)
+    const r = [...await T.evaluate(`${PILHA}('.tvst-av,.vtc-av.sp')`)], e = r.filter(x => x[0] !== '~');
     console.log(`${j} tv mesa ${n}`, r.join(' ')); if (e.length) bad.push(`${j} tv n${n}: ${e.join(', ')}`); if (H.errs.length || T.errs.length) bad.push('erro ' + [...H.errs, ...T.errs][0]);
     await T.screenshot({path: `${OUT}/fila-${j}-tv-${n}.png`}); run = false; await wait(150); await H.context().close(); await T.context().close();
   };
-  const L = []; for (const j of ['con', 'stop']) if (!jogo || jogo === j) for (const n of MESAS){ if (onde !== 'tv') for (const [w, h] of [[320, 568], [360, 640], [412, 839]]) L.push(() => cel(j, n, w, h)); if (onde !== 'celular') L.push(() => tv(j, n)); }
+  const L = []; for (const j of ['con', 'stop']) if (!jogo || jogo === j) for (const n of MESAS){ if (onde !== 'tv') for (const [w, h] of [[320, 568], [360, 640], [412, 839]]) L.push(() => cel(j, n, w, h)); if (onde !== 'celular' && j !== 'con') L.push(() => tv(j, n)); }
   await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) await L.shift()(); }));
   console.log('com problema:', JSON.stringify(bad)); await b.close(); process.exit(bad.length ? 1 : 0);
 })();
