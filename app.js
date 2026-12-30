@@ -662,13 +662,13 @@ function cardBye(el, end){
    nó, porque a tela é refeita. html = o que vem depois (serve para saber quem sai antes de sair).
    A lista que rola precisa ser position:relative no app.css: a linha que sai é solta (absolute) e, sem isso, escapa do recorte da lista e
    aparece por cima do que está fora dela. Com a lista rolada, o que muda acima da tela não pode empurrar o que a pessoa vê (flHold) */
-const FL_BOX = '.mgroup,.sec,.plist,.cats,.ss-nml,.pd-l,.pd-g', FL_NO = 'script,style,.feed,.room-act,.gpick,.fl-out';
+const FL_BOX = '.mgroup,.mn-ls,.sec,.plist,.adp-l,.ss-nml,.pd-l,.pd-g', FL_NO = 'script,style,.feed,.room-act,.gpick,.fl-out';
 function rowKeys(root){
   const M = new Map(), n = {}, put = (e, k) => { k += '#' + (n[k] = (n[k] || 0) + 1); M.set(k, e); };
   const lb = e => { const f = e.matches('.mrow,.f-row,.f-stack') ? e.firstElementChild : e.querySelector('b,.f-lb'); return (f ? f.textContent : '').trim().slice(0, 40); };
   const go = (box, up) => { for (const e of box.children){ if (e._fx || e.matches(FL_NO)) continue; const c = e.classList[0] || e.tagName;
-    if (e.matches(FL_BOX)){ const h = e.querySelector('.sec-t,.mrow > :first-child,.f-lb'), k = c + '|' + (e.previousElementSibling && e.previousElementSibling.matches('.mgt') ? e.previousElementSibling.textContent : h ? h.textContent : ''); put(e, k); go(e, k); }
-    else put(e, up + '>' + c + '|' + (e.dataset.catrow || e.dataset.k || e.id || (e.matches('.mdesc,.f-sub,.mgt,.sec-t,.mfoot') ? e.textContent.replace(/\d+/g, '0').slice(0, 60) : lb(e)))); } };
+    if (e.matches(FL_BOX)){ const h = e.querySelector('.sec-t,.mrow > :first-child,.f-lb'), k = c + '|' + (e.previousElementSibling && e.previousElementSibling.matches('.mgt') ? e.previousElementSibling.textContent.replace(/\d+/g, '0') : h ? h.textContent : ''); put(e, k); go(e, k); }
+    else put(e, up + '>' + c + '|' + (e.dataset.catrow || e.dataset.k || e.dataset.seg || e.id || (e.matches('.mdesc,.f-sub,.mgt,.sec-t,.mfoot') ? e.textContent.replace(/\d+/g, '0').slice(0, 60) : lb(e)))); } };
   go(root, ''); return M;
 }
 // guarda a linha que a pessoa acabou de tocar (ou a primeira à vista); a função devolvida acerta a rolagem para ela ficar no mesmo lugar
@@ -739,7 +739,7 @@ function toggleMore(on){
   const show = nz(on, moreMenu.hidden || moreMenu.classList.contains('out'));
   moreT++;
   $('#moreBtn').classList.toggle('on', show);
-  if (show){ moreMenu.classList.remove('out'); moreMenu.hidden = false; renderSchemeRow(); return; }
+  labItem(); if (show){ moreMenu.classList.remove('out'); moreMenu.hidden = false; renderSchemeRow(); return; }
   if (moreMenu.hidden) return;
   moreMenu.classList.add('out');
   const n = ++moreT; byeEnd(moreMenu, () => { if (n === moreT){ moreMenu.hidden = true; moreMenu.classList.remove('out'); } });
@@ -2888,6 +2888,37 @@ let win = null, tab = 'tema';
 const TABS = [['tema','Tema'],['texto','Texto'],['efeitos','Efeitos'],['fundo','Fundo']];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pressed = b => `aria-pressed="${!!b}"`;
+/* ---------- peças dos menus (mn-): as mesmas na preparação de todos os jogos, nas janelas e na Sala ----------
+   mnTog = linha de ligar e desligar (a linha inteira é o botão e o ícone acende junto). mnStep = número num controle só, que também se digita.
+   mnPick = peças com ícone, para a escolha que muda o jogo; as outras usam seg(). mnLink = linha que abre outra página.
+   O nome vem sempre primeiro na linha (rowKeys, numBox e pdFlash leem dali); o ícone vai para a frente pelo CSS */
+const MN_I = {inf:'<path d="M12 12c-2-2.6-3.7-4-5.7-4a4 4 0 0 0 0 8c2 0 3.7-1.4 5.7-4zM12 12c2 2.6 3.7 4 5.7 4a4 4 0 0 0 0-8c-2 0-3.7 1.4-5.7 4z"/>', flag:'<path d="M6 21V4M6 5h11l-2 3.5 2 3.5H6"/>', loop:'<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>', zero:'<ellipse cx="12" cy="12" rx="5" ry="7.5"/><path d="M8.5 17 15.5 7"/>',
+  one1:'<path d="M9 8l3.5-3v14M9 19h7"/>', copies:'<rect x="4" y="8" width="11" height="12" rx="2"/><path d="M8.5 5H18a2 2 0 0 1 2 2v9.5"/>', auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>', turn:'<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M8 4.5a8 8 0 0 1 8 .3M14.3 2.6 16 4.8l-2.4 1.4"/>',
+  wave:'<path d="M3 12h3l2.5-6 4 13 3-9 1.5 2h4"/>', msg:'<path d="M5 5h14a1.6 1.6 0 0 1 1.6 1.6v8.8A1.6 1.6 0 0 1 19 17h-7l-4.5 3.5V17H5a1.6 1.6 0 0 1-1.6-1.6V6.6A1.6 1.6 0 0 1 5 5z"/>', mute:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>', net:'<path d="M3 9.5a13 13 0 0 1 18 0M6.2 13a8.4 8.4 0 0 1 11.6 0M9.3 16.4a4 4 0 0 1 5.4 0"/><circle cx="12" cy="19.4" r=".8" fill="currentColor"/>',
+  save:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', send:'<path d="M12 15V4M7.5 8 12 3.5 16.5 8M6 12v8h12v-8"/>', back:'<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4M4 4v4.5h4.5"/>', shield:'<path d="M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.8z"/>',
+  eyeoff:'<path d="M4 4l16 16M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6 7.8A15.6 15.6 0 0 0 2.5 12S6 18.5 12 18.5c1.3 0 2.5-.3 3.6-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', lines:'<path d="M5 7h14M5 12h14M5 17h9"/>', card1:'<rect x="6" y="4" width="12" height="16" rx="2.2"/><path d="M9.5 12l2 2 3.5-4"/>', mem:'<path d="M7 4h10v16l-5-3.6L7 20z"/>',
+  spot:'<circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="2.6" fill="currentColor"/><path d="M12 2.5V6"/>', reel:'<rect x="4" y="5" width="16" height="14" rx="2.2"/><path d="M9.3 5v14M14.7 5v14M4 12h1.5M18.5 12H20"/>', flip:'<rect x="5" y="4" width="14" height="16" rx="2.2"/><path d="M5 12h14"/>', cards:'<rect x="3.5" y="6" width="9" height="13" rx="1.8"/><path d="M15 6.5l4 1a1.6 1.6 0 0 1 1.2 2l-2.2 8.6a1.6 1.6 0 0 1-2 1.2l-1-.3"/>',
+  half:'<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>', invite:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>'};
+/* ícone de cada chave: [desenho, cor]. Chave nova ganha uma entrada aqui */
+const MN_K = {inter:['clock'], uniq2:['fish', '#5fc9e8'], mem:['mem'], pop:['star'], own:['swap'], know:['users'], clo:['chat'], cat:['pin'], swap:['swap'], norep:['back'], show:['eye'], self:['smile'], prn:['gift', '#ff5c9a'], prSw:['swap'], prDs:['dice'], p18:['flame', '#b56bff'],
+  giverPts:['hand'], lrHide:['eyeoff'], tBonus:['clock'], rounds:['loop'], rSame:['copies'], enc:['gift', '#ff8fb1'], banM:['foul', '#ff7a6b'], tick:['music'], vib:['phone'], tiltTaps:['taps'], tfBr:['star', '#ffc53d'], tfS:['list'], tfSk:['skip'], gfin:['loop'], twb:['trophy'], vir:['bolt', '#ff7fa0'], near:['target'], nextlast:['flag']};
+Object.assign(MN_I, {lab:'<path d="M9 3h6M10 3v6.2L4.9 17.800a2 2 0 0 0 1.700 3.200h10.800a2 2 0 0 0 1.700-3.200L14 9.200V3M7.500 14.500h9"/>', up:'<path d="M20 12a8 8 0 1 1-2.300-5.600M20 4v5h-5"/>'});
+Object.assign(MN_K, {rotate:['turn'], rotAuto:['pencil'], intro:['spark'], editMsg:['msg'], portraitWrite:['phone'], mute:['mute', '#ff7a6b'], autoAll:['users'], undoReady:['undo'], cover:['card1'], lobby:['pencil'], roundClear:['spark'], showScore:['trophy'], showName:['card1'], upper:['lines'], outline:['half'], shadow:['copies'], rollTight:['lines'], texture:['palette'], tPill:['clock'], tpfim:['flag']});
+const mnG = (k, on, n, d) => mnTog(`data-gtg="${k}"`, on, k, n, d);
+const mnP = (k, on, n) => mnTog(`data-ptg="${k}"`, on, k, n);   // chave do tema da pessoa
+/* faixa que enche: o número anda junto (sheetInput) */
+const mnRange = (id, ic, n, v, a, z, u = '') => { const f = c => `<span class="${c}">${mnI(ic)}<span class="mix-m">${n}</span><b class="mn-vn">${v}${u}</b></span>`; return `<label class="mn-vol" style="--mix-w:${(v - a) / (z - a) * 100}%"><input type="range" id="${id}" class="mn-vi" min="${a}" max="${z}" step="1" value="${v}" data-u="${u}" aria-label="${n}">${f('mix-a')}${f('mix-f mn-vf')}<span class="mix-h"></span></label>`; };
+const mnRow = (n, x) => `<div class="mrow"><span>${n}</span>${x}</div>`, mnCol = (n, x) => `<div class="mrow col"><span>${n}</span>${x}</div>`;
+const mnI = (k, c = 'mn-sv') => mixSv(MN_I[k] || UI[k] || mixIc(k), c);
+const mnTog = (at, on, k, n, d) => { const [i, c] = MN_K[k] || [k]; return `<button class="mrow mn-t" role="switch" ${at} aria-checked="${!!on}"><span class="mn-n">${n}</span><span class="mn-ic" ${c ? `style="--mn-c:${c}"` : ''}>${mnI(i)}</span><i class="tg"></i></button>${optD(d)}`; };
+/* bt = atributos dos botões − e +; num = atributos do número que se digita (vazio: só mostra) */
+const mnStep = (bt, num, txt) => `<div class="mstep"><button class="sbtn press" ${bt} data-d="-1" aria-label="Menos">−</button><b class="mn-v">${num ? `<button class="mstn" ${num} aria-label="Digitar o valor">${txt}</button>` : txt}</b><button class="sbtn press" ${bt} data-d="1" aria-label="Mais">+</button></div>`;
+/* L = [valor, nome, descrição curta, ícone, cor]; at(v) = atributos a mais de cada peça */
+const mnPick = (name, L, cur, cols, at) => `<div class="mn-g" style="--mn-k:${cols || L.length}" data-seg="${name}">${L.map(([v, n, d, i, c]) => mixOp(v === cur, `data-v="${v}" ${at ? at(v) : ''}`, c || 'var(--accent)', i[0] === '<' ? i : MN_I[i] || UI[i] || mixIc(i), n, d)).join('')}</div>`;
+const mnLink = (at, n, end, ic) => `<button class="mrow mlink press" ${at}><span class="mn-n">${n}</span>${ic ? `<span class="mn-ic mn-lit">${mnI(ic)}</span>` : ''}${end ? `<span class="mn-e">${end}</span>` : ''}${mixSv(MIX_I.go, 'mix-gv')}</button>`;
+/* contagem com o botão que abre a lista: [atributo, nome, desligado] */
+const mnCount = (l, n, ...bt) => `<div class="mrow mn-qr"><span>${l}</span><span class="mn-q"><b class="mn-qn">${n.toLocaleString('pt-BR')}</b>${bt.map(([at, t, off]) => `<button class="nbtn press mn-qb" ${at} ${off ? 'disabled' : ''}>${t}</button>`).join('')}</span></div>`;
+const mnTempo = () => mnLink('data-m="tlook"', 'Som e visual do tempo');
 const tg = (attr, on) => `<button class="tg" role="switch" ${attr} aria-checked="${!!on}"></button>`;
 /* temas com ajustes próprios: o botão com a chave inglesa (ao lado das variações) abre um painel por cima
    da lista de temas. Fecha no X, tocando fora ou puxando para baixo; o quadro continua visível em cima,
@@ -2919,8 +2950,7 @@ function ttDrag(){
   $('#ttClose').addEventListener('click', ttClose);
   ttScrim.addEventListener('click', ttClose);
 }
-const rollSpeedRow = p => `<div class="f-row"><span class="f-lb">Velocidade</span><span class="f-val" id="rsVal">${p.rollSpeed}</span></div>
-      <div class="f-row" style="min-height:34px"><input type="range" id="rsIn" min="1" max="10" step="1" value="${p.rollSpeed}" style="--p:${(p.rollSpeed-1)/9*100}%"></div>`;
+const rollSpeedRow = p => mnRange('rsIn', 'wave', 'Velocidade', p.rollSpeed, 1, 10);
 const THEME_TOOLS = {
   led: p => `
     <div class="f-stack"><span class="f-lb">Exibição</span>${seg('anim', [['none','Parado'],['roll','Letreiro rolando']], E('anim') === 'roll' ? 'roll' : 'none')}</div>
@@ -2990,7 +3020,7 @@ function winHTML(){
       <div class="me-step"><span class="me-k">Ícone</span><div class="icons">
         <button class="icon-pick press" data-icon="" ${pressed(!p.icon)} aria-label="Sem ícone, só a inicial"><span class="none">${esc(((p.name || 'J').trim()[0] || 'J').toUpperCase())}</span></button>
         ${Object.keys(ICONS).map(k => `<button class="icon-pick press" data-icon="${k}" ${pressed(p.icon === k)}>${svg(ICONS[k], 1.9)}</button>`).join('')}</div></div>
-      <div class="f-row" style="margin-top:10px"><span class="f-lb">Mostrar meu nome no quadro</span>${tg('data-ptg="showName"', p.showName)}</div></div>
+      <div class="mgroup me-g">${mnP('showName', p.showName, 'Mostrar meu nome no quadro')}</div></div>
     <div class="sec"><div class="sec-t">Jogadores neste aparelho</div>${fsub('Para revezar o mesmo celular. Cada um guarda nome, cor, ícone e tema.')}<div class="profiles" style="margin-top:10px">
       ${S.profiles.map(q => `<button class="pchip press" data-pid="${q.id}" ${pressed(q.id === p.id)}><span class="pi" style="color:${q.accent}">${iconHTML(q)}</span>${esc(q.name || 'Jogador')}</button>`).join('')}
       <button class="pchip add press" id="addProfile">${svg(UI.plus, 2.2)}Novo</button></div>
@@ -3009,70 +3039,55 @@ function winHTML(){
   if (win === 'theme' && tab === 'texto') return `
     <div class="sec"><div class="sec-t">Fonte</div><div class="grid3">
       ${Object.entries(FONTS).filter(([k, f]) => !f.ledOnly || isLed()).map(([k,f]) => `<button class="font-card press" data-font="${k}" ${pressed(k === E('font'))}><span class="aa" style="font-family:${f.f.replace(/"/g,'')};font-weight:${f.w}">Aa</span><span class="lb">${f.l}</span></button>`).join('')}</div></div>
-    <div class="sec"><div class="sec-t">Cor</div>
-      ${seg('gmode', [['solid','Sólida'],['grad','Gradiente']], p.gradOn ? 'grad' : 'solid')}
-      <div style="margin-top:14px">${p.gradOn ? gradEditor(p) : swatchRow(INKS, E('ink'), 'ink')}</div></div>
-    <div class="sec">
-      <div class="f-row"><span class="f-lb">Caixa alta</span>${tg('data-ptg="upper"', E('upper'))}</div>
-      <div class="f-stack"><span class="f-lb">Alinhamento</span>${seg('align', [['center','Centro'],['left','Esquerda']], p.align)}</div></div>`;
+    <div class="sec"><div class="sec-t">Cor</div><div class="mgroup">${mnCol('Tipo', seg('gmode', [['solid', 'Sólida'], ['grad', 'Gradiente']], p.gradOn ? 'grad' : 'solid'))}</div>
+      <div class="me-x">${p.gradOn ? gradEditor(p) : swatchRow(INKS, E('ink'), 'ink')}</div></div>
+    <div class="sec"><div class="sec-t">Texto</div><div class="mgroup">${mnP('upper', E('upper'), 'Caixa alta')}${mnCol('Alinhamento', seg('align', [['center', 'Centro'], ['left', 'Esquerda']], p.align))}</div></div>`;
   if (win === 'theme' && tab === 'efeitos') return `
-    <div class="sec">
-      <div class="f-row"><span class="f-lb">Brilho</span><span class="f-val" id="glowVal">${E('glow')}</span></div>
-      <div class="f-row" style="min-height:34px"><input type="range" id="glowIn" min="0" max="100" step="1" value="${E('glow')}" style="--p:${E('glow')}%"></div>
-      <div class="f-row" style="margin-top:6px"><span class="f-lb">Contorno</span>${tg('data-ptg="outline"', p.outline)}</div>
-      <div class="f-row"><span class="f-lb">Sombra</span>${tg('data-ptg="shadow"', p.shadow)}</div></div>
+    <div class="sec"><div class="sec-t">Letra</div>${mnRange('glowIn', 'spark', 'Brilho', E('glow'), 0, 100)}<div class="mgroup">${mnP('outline', p.outline, 'Contorno')}${mnP('shadow', p.shadow, 'Sombra')}</div></div>
     <div class="sec"><div class="sec-t">Transição ao mostrar</div><div class="opt-grid" data-seg="trans">
       ${TRANS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === (p.trans || 'auto'))}>${v === 'auto' ? `Do tema<small>${(TRANS.find(x => x[0] === (T().trans || 'spin')) || ['', 'Giro'])[1]}</small>` : l}</button>`).join('')}</div>
-      ${!S.g.intro ? '<div class="f-row" style="min-height:0;margin-top:10px"><span class="f-lb" style="font-size:13px;color:var(--tx3)">Transições desligadas em Ajustes</span></div>' : ''}</div>
+      ${!S.g.intro ? '<p class="mfoot">Transições desligadas em Ajustes.</p>' : ''}</div>
     <div class="sec"><div class="sec-t">Animação</div><div class="opt-grid" data-seg="anim">
       ${ANIMS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === E('anim'))}>${l}</button>`).join('')}</div></div>
     ${E('anim') === 'roll' ? `<div class="sec"><div class="sec-t">Rolagem</div>
       ${rollSpeedRow(p)}
-      <div class="f-row" style="margin-top:6px"><span class="f-lb">Altura do texto</span><span class="f-val" id="rzVal">${p.rollSize}%</span></div>
-      <div class="f-row" style="min-height:34px"><input type="range" id="rzIn" min="30" max="100" step="1" value="${p.rollSize}" style="--p:${(p.rollSize-30)/70*100}%"></div>
-      <div class="f-row" style="margin-top:6px"><span class="f-lb">Sem margem</span>${tg('data-ptg="rollTight"', p.rollTight)}</div></div>` : ''}
+      <div class="me-x">${mnRange('rzIn', 'lines', 'Altura do texto', p.rollSize, 30, 100, '%')}</div><div class="mgroup">${mnP('rollTight', p.rollTight, 'Sem margem')}</div></div>` : ''}
     ${isLed() ? `<div class="sec"><div class="sec-t">Painel LED</div>
-      <div class="f-stack"><span class="f-lb">Densidade</span>${seg('dens', [['low','Baixa'],['med','Média'],['high','Alta']], p.ledDensity)}</div>
-      <div class="f-stack"><span class="f-lb">Ponto</span>${seg('shape', [['round','Redondo'],['square','Quadrado']], p.ledShape)}</div></div>` : ''}`;
+      <div class="mgroup">${mnCol('Densidade', seg('dens', [['low', 'Baixa'], ['med', 'Média'], ['high', 'Alta']], p.ledDensity))}${mnCol('Ponto', seg('shape', [['round', 'Redondo'], ['square', 'Quadrado']], p.ledShape))}</div></div>` : ''}`;
   if (win === 'theme' && tab === 'fundo') return `
     <div class="sec"><div class="sec-t">Cor</div>${swatchRow(BGS, E('bg'), 'bg')}</div>
-    ${T().flat ? '' : `<div class="sec"><div class="f-row"><span class="f-lb">${isLed() ? 'Pontos apagados e vinheta' : 'Textura do tema'}</span>${tg('data-ptg="texture"', p.texture)}</div></div>`}`;
-  return `
-    <div class="sec"><div class="sec-t">Aparência</div>
-      <div class="f-stack"><span class="f-lb">Cores da interface</span>${seg('scheme', [['auto','Automático'],['light','Claro'],['dark','Escuro']], S.g.scheme === 'light' || S.g.scheme === 'dark' ? S.g.scheme : 'auto')}</div>
-      <div class="f-stack"><span class="f-lb">Efeitos animados</span>${seg('fx', [['auto','Automático'],['full','Completos'],['lite','Leves']], fxMode())}</div>
-      ${fsub(fxMode() === 'lite' ? 'Fundos animados ficam parados e os painéis sem desfoque. Mais leve para o aparelho.' : fxMode() === 'full' ? 'Tudo ligado, mesmo que o aparelho engasgue.' : fxSlowDev() ? 'Este aparelho engasgou com os efeitos, então eles estão leves aqui. Escolha Completos para ligar tudo.' : 'Ficam leves sozinhos se o aparelho engasgar.')}
-      ${innerWidth >= 900 ? `<div class="f-stack"><span class="f-lb">Painéis</span>${seg('panes', [['side','Ao lado'],['center','No centro']], S.g.panes === 'center' ? 'center' : 'side')}</div>` : ''}</div>
-    <div class="sec"><div class="sec-t">Lousa</div>
-      <div class="f-row"><span class="f-lb">Girar ao mostrar</span>${tg('data-gtg="rotate"', S.g.rotate)}</div>
-      <div class="f-row"><span class="f-lb">Desenhos em pé não giram</span>${tg('data-gtg="rotAuto"', S.g.rotAuto !== false)}</div>
-      <div class="f-stack"><span class="f-lb">Sentido do giro</span>${seg('rot', [['left','Esquerda'],['right','Direita']], S.g.rotDir)}</div>
-      <div class="f-row" style="margin-top:8px"><span class="f-lb">Animações de transição</span>${tg('data-gtg="intro"', S.g.intro)}</div>
-      <div class="f-row"><span class="f-lb">Aviso ao voltar</span>${tg('data-gtg="editMsg"', S.g.editMsg)}</div>
-      <div class="f-row"><span class="f-lb">Escrever só com o celular em pé</span>${tg('data-gtg="portraitWrite"', S.g.portraitWrite !== false)}</div></div>
-    <div class="sec"><div class="sec-t">Som</div>
-      <div class="opt-grid" data-seg="sound">${SOUNDS.map(([v,l]) => `<button class="press" data-v="${v}" ${pressed(v === (p.sound || 'auto'))}>${v === 'auto' ? `Do tema<small>${(SOUNDS.find(x => x[0] === (THEME_SND[p.theme] || 'suave')) || ['','Suave'])[1]}</small>` : l}</button>`).join('')}</div>
-      <div class="f-row" style="margin-top:10px"><span class="f-lb">Mudo</span>${tg('data-gtg="mute"', S.g.mute)}</div>
-      <div class="f-row"><span class="f-lb">Volume</span><span class="f-val" id="volVal">${Math.round(S.g.vol*100)}</span></div>
-      <div class="f-row" style="min-height:34px"><input type="range" id="volIn" min="5" max="100" step="1" value="${Math.round(S.g.vol*100)}" style="--p:${(Math.round(S.g.vol*100)-5)/95*100}%"></div></div>
-    ${balloonsHTML()}
-    <div class="sec"><div class="sec-t">Rede</div>${fsub('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}
-      <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="nettest">Testar a rede</button></div></div>
-    ${bkHTML()}
-    ${S.g.dev ? devHTML() + labHTML() : ''}
-    <div class="sec" id="verSec">${fsub('Lousa · versão 249')}</div>`;
+    ${T().flat ? '' : `<div class="mgroup me-g">${mnP('texture', p.texture, isLed() ? 'Pontos apagados e vinheta' : 'Textura do tema')}</div>`}`;
+  return win === 'lab' ? labHTML() : cfgHTML();
+}
+/* número da versão publicada: muda junto com sw.js e index.html */
+const VER = 250;
+/* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
+function cfgHTML(){
+  const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
+  return `<div class="mgt">Aparência</div>${mnPick('scheme', [['auto', 'Automático', '', 'auto', '#b993ff'], ['light', 'Claro', '', 'sun', '#ffad2a'], ['dark', 'Escuro', '', 'moon', '#58a6ff']], g.scheme === 'light' || g.scheme === 'dark' ? g.scheme : 'auto')}
+    <div class="mgroup">${mnCol('Efeitos animados', seg('fx', [['auto', 'Automático'], ['full', 'Completos'], ['lite', 'Leves']], fx))}${optN(fx === 'lite' ? 'Fundos animados ficam parados e os painéis sem desfoque. Mais leve para o aparelho.' : fx === 'full' ? 'Tudo ligado, mesmo que o aparelho engasgue.' : fxSlowDev() ? 'Este aparelho engasgou com os efeitos, então eles estão leves aqui. Escolha Completos para ligar tudo.' : 'Ficam leves sozinhos se o aparelho engasgar.')}
+      ${innerWidth >= 900 ? mnCol('Painéis', seg('panes', [['side', 'Ao lado'], ['center', 'No centro']], g.panes === 'center' ? 'center' : 'side')) : ''}</div>
+    <div class="mgt">Som</div>${mnRange('volIn', 'music', 'Volume', vol, 5, 100)}
+    <div class="mgroup">${mnG('mute', g.mute, 'Mudo')}</div>${mnPick('sound', SOUNDS.map(([v, l]) => [v, l, v === 'auto' ? (SOUNDS.find(x => x[0] === (THEME_SND[P().theme] || 'suave')) || ['', 'Suave'])[1] : '', ...(SI[v] || ['music'])]), P().sound || 'auto', 4)}
+    <div class="mgt">Lousa</div><div class="mgroup">${mnG('rotate', g.rotate, 'Girar ao mostrar')}${mnCol('Sentido do giro', seg('rot', [['left', 'Esquerda'], ['right', 'Direita']], g.rotDir))}${mnG('rotAuto', g.rotAuto !== false, 'Desenhos em pé não giram')}
+      ${mnG('intro', g.intro, 'Animações de transição')}${mnG('editMsg', g.editMsg, 'Aviso ao voltar')}${mnG('portraitWrite', g.portraitWrite !== false, 'Escrever só com o celular em pé')}</div>
+    <div class="mgt">Balões</div><div class="mgroup">${mnCol('Quantos aparecem', seg('balf', [['0', 'Nenhum'], ['1', 'Poucos'], ['2', 'Normal'], ['3', 'Muitos']], String(bf)))}${optN(['Nenhum aviso na tela.', 'Só quando alguém entra, sai ou fica pronto.', 'Avisos do que cada um está fazendo, de vez em quando.', 'Avisos a toda hora. Para quem gosta de fofoca.'][bf])}</div>
+    <div class="mn-g mn-gt" style="--mn-k:3">${BSTYLES.map(([k, l]) => `<button class="mix-op mn-tx press" data-bs="${k}" ${pressed(k === (g.balS || 'fala'))}>${l}</button>`).join('')}</div><button class="nbtn press mn-w" data-g="baltest">Testar o balão</button>
+    <div class="mgt">Rede</div><div class="mgroup">${mnLink('data-g="nettest"', 'Testar a rede', '', 'net')}${optN('Confere se este celular alcança tudo o que a sala usa. Bom para quando alguém não consegue entrar ou cai.')}</div>
+    ${bkHTML()}`;
 }
 let bumpSel = null;
 let lastSheetHTML = '';
 function syncSheet(fade){
   if (!win) return;
-  document.body.dataset.gtab = win === 'room' ? gtab : '';
+  if (win === 'room' && gtab === 'rodada' && !lsOn()) gtab = 'modos';
+  const rg = win === 'room' && gtab === 'rodada'; document.body.dataset.gtab = win === 'room' ? gtab : '';
   const tb = win === 'tp' && sheetBody.querySelector('.tj-b'), tst = tb ? tb.scrollTop : 0, st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
-  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: NET.role ? 'Sala' : 'Jogar', pv:'Resumo da partida', pd:'Predefinições', gv:'Vitrine no Telão', pr:'Prendas', tp: MV.tjFine ? 'Ajustes finos' : 'Som e visual do tempo'}[win]; $('#tjBack').hidden = !(win === 'tp' && MV.tjFine);
+  $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: rg ? 'Regras da lousa' : NET.role ? 'Sala' : 'Jogar', lab:'Laboratório', pv:'Resumo da partida', pd:'Predefinições', gv:'Vitrine no Telão', pr:'Prendas', tp: MV.tjFine ? 'Ajustes finos' : 'Som e visual do tempo'}[win]; $('#tjBack').hidden = !(win === 'tp' && MV.tjFine || rg);
   const tabs = $('#tabs');
-  tabs.hidden = win !== 'theme' && win !== 'room';
+  tabs.hidden = win !== 'theme' && win !== 'room' || rg;
   if (win === 'theme') tabs.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === tab)}>${l}</button>`).join('');
-  if (win === 'room') tabs.innerHTML = GTABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === gtab)}>${l}</button>`).join('');
+  if (win === 'room') tabs.innerHTML = gTabs().map(([k,l]) => `<button data-tab="${k}" ${pressed(k === gtab)}>${l}</button>`).join('');
   if (fade && sheetBody.scrollTop) sheetBody.scrollTop = 0;
   const html = win === 'room' ? gameHTML() : winHTML();
   // nada mudou: deixa a tela como está (redesenhar reinicia as animações e parece que a folha "atualizou")
@@ -3092,34 +3107,54 @@ function syncSheet(fade){
   }
   bumpSel = null;
 }
+/* uma janela que dá lugar a outra (ou uma página a outra) com a folha já aberta: a altura anda até a nova, o que estava à vista sai para um
+   lado e o novo entra pelo outro. go muda tudo na hora; o que sai é uma cópia, sem toque. bk = está voltando.
+   Toda troca passa por aqui: trocar só o conteúdo fazia a folha pular de altura (relato do dono, no Som e visual do tempo) */
+function sheetSwap(go, bk){
+  const sh = $('#sheet'), a = sh.getBoundingClientRect(); sh.querySelectorAll('.sh-gh').forEach(e => e.remove());
+  if (calm() || !a.height || !document.body.classList.contains('settings') || shOut()){ go(); return; }
+  const g = document.createElement('div'), hd = sh.querySelector('.sheet-head'), top = hd.offsetTop, c = getComputedStyle(sheetBody); g.className = 'sh-gh'; g.inert = true; g.setAttribute('aria-hidden', 'true');
+  const L = [hd, $('#tabs'), sheetBody].filter(e => !e.hidden), K = L.map(e => { const k = e.cloneNode(true); [k, ...k.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id')); g.append(k); return k; }), kb = K[K.length - 1];
+  Object.assign(kb.style, {display: c.display, flexDirection: c.flexDirection, overflow: c.overflow, padding: c.padding}); kb.classList.remove('fade'); kb.classList.add('sh-gb');
+  const cv = sheetBody.querySelectorAll('canvas'), sc = [sheetBody, ...sheetBody.querySelectorAll('*')].map((e, i) => e.scrollTop || e.scrollLeft ? [i, e.scrollTop, e.scrollLeft] : 0).filter(Boolean);
+  kb.querySelectorAll('canvas').forEach((e, i) => { try{ e.getContext('2d').drawImage(cv[i], 0, 0); }catch(_){} });
+  Object.assign(g.style, {top: top + 'px', height: a.height - top + 'px'}); go(); sh.append(g); const all = [kb, ...kb.querySelectorAll('*')]; sc.forEach(([i, t, l]) => { all[i].scrollTop = t; all[i].scrollLeft = l; });
+  const z = sh.getBoundingClientRect(), d = bk ? -1 : 1, e = 'cubic-bezier(.22,1,.36,1)';
+  if (z.height && Math.abs(z.height - a.height) > 1) sh.animate([{height: a.height + 'px', minHeight:0, maxHeight:'none'}, {height: z.height + 'px', minHeight:0, maxHeight:'none'}], {duration:300, easing:e});
+  [hd, $('#tabs'), sheetBody].forEach(x => x.animate([{opacity:0, translate: 34 * d + 'px 0'}, {opacity:1, translate:'0 0'}], {duration:280, delay:40, easing:e, fill:'backwards'}));
+  g.animate([{opacity:1, translate:'0 0'}, {opacity:0, translate: -34 * d + 'px 0'}], {duration:170, easing:'ease-in', fill:'forwards'}).onfinish = () => g.remove();
+}
 /* Sala e jogos são uma janela só, com abas: openSheet('room', 'placar') abre direto na aba */
-function openSheet(w, gt){
+function openSheet(w, gt, bk){
   sheetStop();
   if (editing) txt.blur();
   hideToast();
   const open = win === w && document.body.classList.contains('settings');
   if (open && (!gt || gt === gtab)){ closeSheet(); return; }
-  if (gt) gtab = gt;
-  if (open){ syncSheet(true); return; }
+  const rd = gtab === 'rodada'; if (gt) gtab = gt;
+  if (open){ if (rd !== (gtab === 'rodada')) sheetSwap(() => syncSheet(true), rd); else syncSheet(true); return; }
   if (w === 'theme' && win !== 'theme') tab = 'tema';
+  if (win && win !== w && document.body.classList.contains('settings') && !MV._sw){ MV._sw = 1; sheetSwap(() => openSheet(w, gt, bk), bk); MV._sw = 0; return; }
   if (w !== 'gv') gvOff();
-  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w === 'room' || w === 'player' || w === 'pv' || w === 'pd' || w === 'tp' || w === 'pr' || w === 'gv'); syncSheet(true); render();
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w !== 'theme' && w !== 'settings'); syncSheet(true); render();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
-  if (w !== 'room' && w !== 'pv' && w !== 'pd' && w !== 'tp' && w !== 'pr' && w !== 'gv' && G && !modeMin) modeMin = modeBack = true;
+  if (/^(theme|settings|player)$/.test(w) && G && !modeMin) modeMin = modeBack = true;
   renderMode();
 }
 /* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
    Se a própria pessoa minimizou o jogo antes, continua na lousa */
 let modeBack = false;
+/* troca de página dentro da Sala: as regras da lousa entram e saem de lado; as abas só trocam o conteúdo */
+function gGo(t){ const rd = gtab === 'rodada'; if (rd || t === 'rodada') sheetSwap(() => { gtab = t; syncSheet(true); }, rd); else { gtab = t; syncSheet(true); } }
 /* a pessoa fechou a janela (X, fundo, arrastar, voltar do celular): o resumo aberto pela Sala volta para a mesma aba e altura.
    Quando é o app que fecha (trocar de jogo, recomeçar), use closeSheet */
 let pvBack = null;
 function sheetBack(dragged){
-  if (win === 'gv' && dragged !== true){ openSheet('room', 'modos'); return; }
+  if (win === 'gv' && dragged !== true){ openSheet('room', 'modos', 1); return; }
   const b = win === 'pv' || win === 'tp' ? pvBack : null, tl = win === 'tp' ? tjGlow : win === 'pr' ? prGlow : null; if (win === 'pv' || win === 'tp') pvBack = null;
   if (b){ // a Sala tem a mesma altura: só o conteúdo troca. Se a folha foi arrastada para fora, ela entra de novo
     if (dragged === true){ closeSheet('now'); void $('#sheet').offsetWidth; }
-    openSheet('room', b.tab); sheetBody.scrollTop = b.st; return;
+    openSheet('room', b.tab, 1); sheetBody.scrollTop = b.st; return;
   }
   closeSheet(); if (tl) setTimeout(tl, 240);
 }
@@ -3204,7 +3239,7 @@ function sheetClick(e){
   const sg = t.closest('[data-seg]');
   if (sg && d.v){
     const k = sg.dataset.seg, v = d.v;
-    if (k === 'anim') p.anim = v; else if (k === 'align') p.align = v; else if (k === 'dens') p.ledDensity = v;
+    if (k === 'labm') MV.labM = v; else if (k === 'anim') p.anim = v; else if (k === 'align') p.align = v; else if (k === 'dens') p.ledDensity = v;
     else if (k === 'shape') p.ledShape = v; else if (k === 'mxf') p.font = v; else if (k === 'ruling') p.ruling = v; else if (k === 'nomargin') p.noMargin = v === '1'; else if (k === 'rot'){ S.g.rotDir = v; applyLay(); }
     else if (k === 'gmode') p.gradOn = v === 'grad';
     else if (k === 'trans'){ p.trans = v; setTimeout(previewTrans, 60); }
@@ -3243,13 +3278,13 @@ ttPanel.addEventListener('click', e => { if (e.target.closest('#ttBody')) sheetC
 ttDrag();
 sheetBody.addEventListener('change', e => { if (e.target.id === 'accCustom') syncSheet(); else if (e.target.id === 'nameIn') e.target.value = P().name; });
 function sheetInput(e){
-  const t = e.target, p = P();
+  const t = e.target, p = P(), vb = t.closest('.mn-vol'); if (vb){ vb.style.setProperty('--mix-w', (t.value - t.min) / (t.max - t.min) * 100 + '%'); vb.querySelectorAll('.mn-vn').forEach(x => { x.textContent = t.value + t.dataset.u; }); }
   if (t.id === 'accCustom'){ p.accent = t.value; t.parentNode.style.setProperty('--c', t.value); const mc = sheetBody.querySelector('.me-sec'); if (mc){ mc.style.setProperty('--c', t.value); mc.style.setProperty('--oc', lum(t.value) > .78 ? '#161616' : '#fff'); } save(); applyTheme(); announceMe(); return; }
   if (t.id === 'nameIn' || t.id === 'nameIn2'){ p.name = nmFix(t.value); save(); applyTheme(); const chip = sheetBody.querySelector(`.pchip[data-pid="${p.id}"]`); if (chip) chip.lastChild.textContent = p.name || 'Jogador'; const av = $('#meAv'); if (av && !p.icon) av.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); const nn = sheetBody.querySelector('.icon-pick .none'); if (nn) nn.textContent = ((t.value || 'J').trim()[0] || 'J').toUpperCase(); announceMe(); return; }
-  if (t.id === 'glowIn'){ p.glow = +t.value; t.style.setProperty('--p', t.value + '%'); $('#glowVal').textContent = t.value; save(); applyTheme(); return; }
-  if (t.id === 'volIn'){ S.g.vol = +t.value/100; t.style.setProperty('--p', (t.value-5)/95*100 + '%'); $('#volVal').textContent = t.value; if (master) master.gain.value = S.g.vol; save(); return; }
-  if (t.id === 'rsIn'){ p.rollSpeed = +t.value; t.style.setProperty('--p', (t.value-1)/9*100 + '%'); $('#rsVal').textContent = t.value; save(); render(); return; }
-  if (t.id === 'rzIn'){ p.rollSize = +t.value; t.style.setProperty('--p', (t.value-30)/70*100 + '%'); $('#rzVal').textContent = t.value + '%'; save(); render(); return; }
+  if (t.id === 'glowIn'){ p.glow = +t.value; t.style.setProperty('--p', t.value + '%'); setTx($('#glowVal'), t.value); save(); applyTheme(); return; }
+  if (t.id === 'volIn'){ S.g.vol = +t.value/100;  if (master) master.gain.value = S.g.vol; save(); return; }
+  if (t.id === 'rsIn'){ p.rollSpeed = +t.value; t.style.setProperty('--p', (t.value-1)/9*100 + '%'); setTx($('#rsVal'), t.value); save(); render(); return; }
+  if (t.id === 'rzIn'){ p.rollSize = +t.value; t.style.setProperty('--p', (t.value-30)/70*100 + '%'); setTx($('#rzVal'), t.value + '%'); save(); render(); return; }
   if (t.dataset.gstop != null){
     const g = p.grad, i = +t.dataset.gstop;
     if (g.stops.length > 3){ const n = g.stops.length; g.stops = [g.stops[0], g.stops[Math.floor(n/2)], g.stops[n-1]]; }
@@ -4745,8 +4780,8 @@ function pdApply(v){
 }
 /* troca as regras e mostra, uma a uma, as linhas que mudaram */
 function pdFlash(fn){
-  const rows = () => [...modeEl.querySelectorAll('.mrow,.mradio,[data-catrow],[data-let]')], key = e => e.dataset.catrow || e.dataset.let || (e.firstElementChild || e).textContent;
-  const sig = e => (e.dataset.catrow || e.dataset.let || e.classList.contains('mradio') ? e.className.replace(/\bpress\b/, '') : '') + [...e.querySelectorAll('[aria-pressed="true"],[data-mnum],[data-cxn],[data-ssn],[data-rs="num"]')].map(x => x.textContent + (x.dataset.v || '')).join('|');
+  const rows = () => [...modeEl.querySelectorAll('.mrow,.mix-op[data-v],[data-catrow],[data-let]')], pk = e => e.matches('.mix-op'), key = e => e.dataset.catrow || e.dataset.let || (pk(e) ? e.parentElement.dataset.seg + e.dataset.v : (e.firstElementChild || e).textContent);
+  const sig = e => (e.dataset.catrow || e.dataset.let ? e.className.replace(/\bpress\b/, '') : e.getAttribute('aria-pressed') || e.getAttribute('aria-checked') || '') + [...e.querySelectorAll('[aria-pressed="true"],[data-mnum],[data-cxn],[data-ssn],[data-rs="num"]')].map(x => x.textContent + (x.dataset.v || '')).join('|');
   const old = new Map(rows().map(e => [key(e), sig(e)])); fn();
   if (calm()) return;
   requestAnimationFrame(() => { let i = 0; rows().forEach(e => { if (old.get(key(e)) === sig(e)) return;
@@ -4818,12 +4853,9 @@ let bkSafe = null;
 const bkKeep = async ask => { try{ const s = navigator.storage; if (!s || !s.persisted) return; bkSafe = await s.persisted(); if (!bkSafe && ask && s.persist) bkSafe = await s.persist(); }catch(_){} if (win === 'settings') syncSheet(); };
 function bkAntes(){ try{ const o = JSON.parse(localStorage.getItem('lousa.antes') || 'null'); return o && o.s ? o : null; }catch(_){ return null; } }
 function bkHTML(){
-  const old = bkAntes();
-  return `<div class="sec bk-sec"><div class="sec-t">Cópia dos dados</div>${fsub('Tudo fica guardado só neste navegador: quem limpa os dados dele perde. A cópia é um arquivo com jogadores, temas, ajustes, regras, predefinições e senhas banidas.')}
-    <div class="bk-bs"><button class="nbtn pri press bk-w" data-bk="save">${svg('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', 2.2)}Salvar cópia</button>${bkShare() ? `<button class="nbtn press" data-bk="share">${svg('<path d="M12 15V4M7.5 8 12 3.5 16.5 8M6 12v8h12v-8"/>', 2)}Enviar</button>` : ''}<button class="nbtn press ${bkShare() ? '' : 'bk-w'}" data-bk="load">${svg('<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4M4 4v4.5h4.5"/>', 2)}Recuperar</button></div>
-    <div class="f-row"><span class="f-lb">Última cópia</span><span class="f-val">${S.g.bkAt ? bkDay(S.g.bkAt) : 'nenhuma'}</span></div>
-    ${bkSafe == null ? '' : `<div class="f-row"><span class="f-lb">Proteger da limpeza automática</span>${bkSafe ? '<span class="f-val">protegido</span>' : '<button class="nbtn press" data-bk="keep">Proteger</button>'}</div>${fsub(bkSafe ? 'O navegador não apaga os dados sozinho por falta de espaço. Limpar os dados à mão, ou com um app de limpeza, ainda apaga.' : 'Pede ao navegador para não apagar os dados sozinho por falta de espaço.')}`}
-    ${old ? `<div class="f-row"><span class="f-lb">Dados de antes da recuperação</span><button class="nbtn press" data-bk="undo">Voltar</button></div>` : ''}</div>`;
+  return `<div class="mgt">Cópia dos dados</div><div class="mgroup bk-sec">${mnLink('data-bk="save"', 'Salvar cópia', S.g.bkAt ? 'última: ' + bkDay(S.g.bkAt) : 'nenhuma ainda', 'save')}${bkShare() ? mnLink('data-bk="share"', 'Enviar cópia', '', 'send') : ''}${mnLink('data-bk="load"', 'Recuperar uma cópia', '', 'back')}
+      ${bkAntes() ? mnLink('data-bk="undo"', 'Voltar aos dados de antes', '', 'undo') : ''}${bkSafe == null ? '' : (bkSafe ? mnRow('Proteção contra limpeza automática', '<span class="mn-e">ligada</span>') : mnLink('data-bk="keep"', 'Proteger da limpeza automática', '', 'shield')) + optN(bkSafe ? 'O navegador não apaga os dados sozinho por falta de espaço. Limpar os dados à mão, ou com um app de limpeza, ainda apaga.' : 'Pede ao navegador para não apagar os dados sozinho por falta de espaço.')}</div>
+    <p class="mfoot">Tudo fica guardado só neste navegador: quem limpa os dados dele perde. A cópia é um arquivo com jogadores, temas, ajustes, regras, predefinições e senhas banidas.</p>`;
 }
 /* deixa passar só o que tem a forma esperada: o arquivo pode vir de qualquer lugar */
 function bkClean(v, k, n = 0){
@@ -5953,19 +5985,19 @@ function cxHead(title, sub, extra){
 }
 const cxSeg = (k, opts) => `<div class="seg" data-cxseg="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(String(G.cfg[k]) === v)}>${l}</button>`).join('')}</div>`;
 const CX_ST = {rounds:[1, 1, 20, ''], time:[10, 0, 900, 's']};   // [passo, mínimo, máximo, unidade]
-const cxStep = (k, txt) => `<div class="mstep"><button class="sbtn press" data-cxs="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="mstn" data-cxn="${k}" aria-label="Digitar o valor">${txt}</button></b><button class="sbtn press" data-cxs="${k}" data-d="1" aria-label="Mais">+</button></div>`;
+const cxStep = (k, txt) => mnStep(`data-cxs="${k}"`, `data-cxn="${k}"`, txt);
 function conHTML(){
   const c = G, host = NET.role === 'host';
   if (c.phase === 'setup'){
     const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div>${optD(CX_TX[k][f[k]])}` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
     if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span></div>`;
     return `${cxHead('Junta 5', 'preparação')}${pdBar()}<div class="mb">
-      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco cores formam <b>10 pares</b> de conceitos. Para cada par, escreva algo que ligue os dois. Resposta aprovada vale <b>1 pt</b>; igual à de alguém é <b>match</b> e vale <b>2 pts para cada</b>.</p></div>
+      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i class="cxintro-i" style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p class="cxintro-p">Cinco cores formam <b class="cxintro-b">10 pares</b> de conceitos. Para cada par, escreva algo que ligue os dois. Resposta aprovada vale <b class="cxintro-b">1 pt</b>; igual à de alguém é <b class="cxintro-b">match</b> e vale <b class="cxintro-b">2 pts para cada</b>.</p></div>
       ${optB()}
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${cxStep('rounds', f.rounds)}</div>${optD(`${f.rounds} ${f.rounds === 1 ? 'rodada dá' : 'rodadas dão'} ${f.rounds * 10} conexões por pessoa.`)}
         <div class="mrow"><span>Tempo para escrever</span>${cxStep('time', f.time ? tmTx(f.time) : 'sem limite')}</div>
-        <div class="seg cxtq" data-seg="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Sem limite']].map(([v, l]) => `<button data-cxt="${v}" ${pressed(f.time === v)}>${l}</button>`).join('')}</div>
+        <div class="mn-sq"><div class="seg" data-seg="cxtq">${[[120, '2 min'], [180, '3 min'], [240, '4 min'], [0, 'Sem limite']].map(([v, l]) => `<button data-cxt="${v}" ${pressed(f.time === v)}>${l}</button>`).join('')}</div></div>
         ${optD('Vale para os 10 pares da rodada. Toque no número para digitar outro tempo.')}
         ${ro('set', 'Conjunto de dados', [['rand', 'Sortear'], ['a', 'Conjunto 1'], ['b', 'Conjunto 2']])}
         ${ro('roll', 'Sorteio', [['dice', 'Dados'], ['deck', 'Cartas']])}
@@ -5976,7 +6008,7 @@ function conHTML(){
         ${ro('rev', 'Revelação', [['auto', 'Automática'], ['tap', 'Cada um revela']])}
         ${ro('vote', 'Votação', [['live', 'Vale / Não vale'], ['contest', 'Só contestar']])}
         ${ro('mfx', 'Efeito do match', [['enc', 'Encontro'], ['fan', 'Leque de cartas']])}
-        ${host ? '<button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>' : ''}
+        ${host ? mnTempo() : ''}
       </div>
       ${optF()}<div class="mfoot od-t">O olho no topo troca as cores para daltonismo, só no seu celular.</div></div>
       <div class="mf ${host ? 'cj-mf' : ''}">${host ? `${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="start">${c.cfg.roll === 'deck' ? 'Sortear as cartas' : 'Rolar os dados'}</button>` : `<span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span>`}</div>`;
@@ -6506,7 +6538,7 @@ function cxBack(anim){
   if (c.pend){
     fc.style.visibility = 'hidden';
     const ok = c.groups.filter(g => !g.bad).length, m = c.groups.filter(g => !g.bad && g.who.length > 1).length;
-    const h = `<span class="cxnote-b">Par fechado</span><p>${c.ord.length ? `${ok} ${ok === 1 ? 'resposta valendo' : 'respostas valendo'} · ${m} ${m === 1 ? 'match' : 'matches'}` : 'Ninguém respondeu este par.'}</p>`;
+    const h = `<span class="cxnote-b">Par fechado</span><p class="cxnote-p">${c.ord.length ? `${ok} ${ok === 1 ? 'resposta valendo' : 'respostas valendo'} · ${m} ${m === 1 ? 'match' : 'matches'}` : 'Ninguém respondeu este par.'}</p>`;
     if (note.hidden || note.innerHTML !== h){ note.innerHTML = h; note.hidden = false; note.animate([{opacity:0}, {opacity:1}], {duration:300}); }
     return;
   }
@@ -6922,8 +6954,7 @@ const optF = () => '<div class="mfoot">As regras ficam salvas para a próxima pa
 function optFlip(){ S.g.desc = !S.g.desc; save(); const on = S.g.desc; rowFlow(modeEl.querySelector('.mb'), () => { modeEl.classList.toggle('od-on', on); }); renderMode(); }
 // ajustes dos jogos: [passo, mínimo, máximo, unidade]; o número é um botão que abre numBox para digitar
 const MCFG = {ncat:[1, 0, 15, ''], swapMax:[1, 0, 9, ''], time:[5, 20, 600, 's'], uniq:[1, 1, 50, 'pts'], rep:[1, 0, 50, 'pts'], pool:[1, 4, 200, ''], bonus:[1, 1, 99, 'pts'], vtime:[1, 10, 90, 's'], rounds:[1, 1, 30, ''], goal:[10, 20, 2000, 'pts']};
-const stepper = (k, v, txt) => { const t = txt != null ? txt : v;
-  return `<div class="mstep"><button class="sbtn press" data-mcfg="${k}" data-d="-1">−</button><b>${MCFG[k] ? `<button class="mstn" data-mnum="${k}" aria-label="Digitar o valor">${t}</button>` : t}</b><button class="sbtn press" data-mcfg="${k}" data-d="1">+</button></div>`; };
+const stepper = (k, v, txt) => mnStep(`data-mcfg="${k}"`, MCFG[k] && `data-mnum="${k}"`, txt != null ? txt : v);
 function roundFlash(n){
   hideToast();
   const el = document.createElement('div'); el.className = 'flx-flash'; el.innerHTML = `<span class="flx-fl1">Rodada</span><b class="flx-fl2">${n}</b>`;
@@ -7162,6 +7193,46 @@ function stVtCard(it, ci, res, jl){   // jl: a junção mostrada por cima do res
 }
 // a rodada escrita, com o código da partida: nova partida volta à rodada 1 e não pode herdar respostas da anterior
 const stAnsK = () => [NET.code || '', G.gid || '', G.round, G.letter].join('|');
+/* ---------- Adedonha: preparação (adp-) ---------- */
+function adCatsHTML(){
+  const host = NET.role === 'host', shown = stopCats().map(c => c.id), rank = G.cfg.vote === 'rank', me = myId(), TX = {fix:'Fixada', vet:'Vetada', in:'Entra', fila:'Na fila', out:'Fora'}, IC = {fix:'pin', vet:'no', in:'ok', fila:'clock'};
+  const L = G.cats.map(c => ({c, k: c.st === 'in' ? 'fix' : c.st === 'out' ? 'vet' : catState(c) !== 'in' ? 'out' : shown.includes(c.id) ? 'in' : 'fila', y: c.yes.includes(me), no: c.no.includes(me)}));
+  const n = k => L.filter(x => k.includes(x.k)).length, falta = L.filter(x => x.c.st === 'auto' && !x.y && !x.no).length, fila = n(['fila']), out = n(['out', 'vet']);
+  return `<form class="adp-add" data-m="catform"><input class="adp-in" id="catIn" maxlength="40" placeholder="Sugerir categoria" autocomplete="off" enterkeyhint="send"><button class="nbtn pri press adp-ab" type="submit">Sugerir</button></form>
+    ${host ? `<div class="adp-id">${catIdeas().slice(0, 5).map(q => `<button class="adp-ch press" data-idea="${esc(q)}" aria-label="Adicionar ${esc(q)}">+ ${esc(q)}</button>`).join('')}<button class="mix-lk adp-ml press" data-m="ideas">Outras ideias</button></div>
+    <div class="mgt">Como escolher</div>${mnPick('mvote', [['yn', 'Sim ou Não', 'entra com mais sim', 'ok', '#5fc9e8'], ['rank', 'Mais votadas', `entram as ${G.cfg.ncat || 6} primeiras`, 'trophy', '#ffad2a']], rank ? 'rank' : 'yn')}` : ''}
+    <div class="mgt mix-hd" data-k="adph"><span>Categorias</span><span class="adp-ct"><b class="adp-c1">${n(['in', 'fix'])} entram</b>${fila ? `<b class="adp-c2">${fila} na fila</b>` : ''}${out ? `<b class="adp-c3">${out} fora</b>` : ''}</span></div>
+    <div class="adp-l">${L.map(({c, k, y, no}) => `<div class="adp-c s-${k}" data-catrow="${c.id}"><button class="adp-b press" ${host ? `data-catmenu="${c.id}" aria-expanded="${MV.catEdit === c.id}"` : 'tabindex="-1"'}><span class="adp-ck">${IC[k] ? mnI(IC[k], 'adp-ci') : ''}</span><span class="adp-m"><span class="adp-n">${esc(c.name)}</span><span class="adp-s">${TX[k]}${c.st === 'auto' && !y && !no ? '<em class="adp-fv">falta seu voto</em>' : ''}</span></span>${c.by.length ? `<span class="adp-by">${c.by.map(id => avChip(id)).join('')}</span>` : ''}</button>
+      <span class="adp-v ${c.st !== 'auto' ? 'off' : ''}"><button class="adp-y press" aria-pressed="${y}" data-cv="${c.id}" data-v="1" aria-label="Sim">${mixSv(MIX_I.ok, 'adp-vi')}${c.yes.length}</button>${rank ? '' : `<button class="adp-x press" aria-pressed="${no}" data-cv="${c.id}" data-v="-1" aria-label="Não">${mixSv(ICO.no, 'adp-vi')}${c.no.length}</button>`}</span>
+      ${MV.catEdit === c.id ? `<div class="adp-e"><div class="seg adp-es">${[['in', 'Fixar'], ['auto', 'Votação'], ['out', 'Vetar']].map(([v, l]) => `<button data-cst="${c.id}" data-v="${v}" ${pressed(c.st === v)}>${l}</button>`).join('')}</div><button class="mix-lk adp-del press" data-cdel="${c.id}">Apagar</button></div>` : ''}</div>`).join('')}</div>
+    <div class="mix-nt" data-k="adpn">${falta ? `Falta seu voto em ${falta} de ${L.length}. ` : ''}${rank ? `Entram as ${G.cfg.ncat || 6} mais marcadas.` : `Entra quem tiver mais sim do que não${G.cfg.ncat ? `, até ${G.cfg.ncat}` : ''}.`}${host ? ' Toque no nome para fixar, vetar ou apagar.' : ''}</div>`;
+}
+function adRulesHTML(){
+  const c = G.cfg, pm = (c.review || 'cat') === 'player', sl = 'sem limite', BL = '#5fc9e8', GR = '#3fdc8c', AM = '#ffad2a', RX = '#b993ff', row = (n, ctl, d) => `<div class="mrow"><span>${n}</span>${ctl}</div>${optD(d)}`, col = (n, sg, d) => `<div class="mrow col"><span>${n}</span>${sg}</div>${optD(d)}`;
+  return `<div class="mrules adp-r"><p>O app sorteia uma letra e cada um preenche as categorias com ela. Quem completar tudo pode gritar <b>STOP</b>. Depois a mesa confere: resposta que só você deu vale mais.</p></div>${optB()}
+    <div class="mgt">Fim da partida</div>${mnPick('mendm', [['free', ST_END.free, 'vocês decidem', 'inf', BL], ['rounds', ST_END.rounds, 'número certo', 'loop', GR], ['goal', ST_END.goal, 'até a meta', 'flag', AM], ['both', ST_END.both, 'rodadas ou pontos', 'trophy', RX]], c.endm || 'free', 2)}
+    ${optD({free:'O anfitrião decide quando acabar.', rounds:'A mesa é avisada antes da última rodada.', goal:'Quem chega à meta dispara a última rodada. Ganha quem tiver mais pontos no fim.', both:'O primeiro limite alcançado dispara a última rodada. Ganha quem tiver mais pontos no fim.'}[c.endm || 'free'])}
+    ${stMax() || stGoal() ? `<div class="mgroup">${stMax() ? row('Rodadas', stepper('rounds', c.rounds), 'Quantas rodadas a partida tem, no máximo.') : ''}${stGoal() ? row('Meta de pontos', stepper('goal', c.goal, ptTx(c.goal)), 'Quantos pontos alguém precisa somar.') : ''}</div>` : ''}
+    <div class="mgt">Rodada</div><div class="mgroup">
+      ${row('Limite de categorias', stepper('ncat', c.ncat, c.ncat || sl), 'Quantas categorias entram na partida, no máximo. Em “Mais votadas”, sem limite vale 6.')}
+      ${row('Trocas de letra por partida', stepper('swapMax', c.swapMax, c.swapMax || sl), 'Quantas vezes a mesa pode pedir outra letra na partida.')}
+      ${col('Tempo da rodada', seg('mtimed', [['0', 'Sem limite'], ['1', 'Com limite']], c.time ? '1' : '0'), `A rodada termina no STOP ou quando o ${c.time ? 'tempo acabar' : 'anfitrião encerrar'}.`)}${c.time ? row('Duração', stepper('time', c.time, tmTx(c.time)), 'Quanto dura cada rodada.') : ''}
+      ${mnTempo()}</div>
+    <div class="mgt">Sorteio da letra</div>${mnPick('mdraw', DRAW_ST.map(([v, n]) => [v, n, '', ...({flip:['flip', AM], reel:['reel', '#ff8fb1'], spot:['spot', BL], card:['cards', GR]}[v] || ['spark', AM])]), c.draw || 'flip')}${optD(DRAW_TX[c.draw || 'flip'])}
+    <div class="mgt">Pontos</div><div class="mgroup">
+      ${row('Resposta única', stepper('uniq', c.uniq, ptTx(c.uniq)), 'Só uma pessoa escreveu.')}${row('Resposta repetida', stepper('rep', c.rep, ptTx(c.rep)), 'Mais de uma pessoa escreveu a mesma. Em branco, com a letra errada ou anulada vale 0.')}</div>
+    <div class="mgt">Respostas já usadas</div>${mnPick('mrule', [['normal', 'Vale normal', '', 'ok', GR], ['zero', 'Vale 0', '', 'zero', '#ff7a6b'], ['bonus', 'Bônus por variar', '', 'gift', RX]], c.rule || 'normal', 3, v => `data-mrule="${v}"`)}
+    ${optD({normal:'Repetir uma resposta sua não muda os pontos.', zero:'Resposta que você já deu na mesma categoria, em outra rodada ou partida desta sala, vale 0.', bonus:`Se a letra já saiu, uma resposta diferente da sua anterior ganha +${c.bonus || 3}.`}[c.rule || 'normal'])}
+    ${c.rule === 'bonus' ? `<div class="mgroup">${row('Bônus', stepper('bonus', c.bonus || 3, '+' + (c.bonus || 3)), 'Pontos a mais por resposta que variou.')}</div>` : ''}
+    <div class="mgt">Correção</div>${mnPick('mreview', [['cat', 'Lista por categoria', '', 'lines', BL], ['player', 'Uma por vez', '', 'card1', AM]], c.review || 'cat')}
+    ${optD(pm ? 'Cada resposta aparece sozinha, e a mesa vota Vale ou Não vale.' : 'As respostas da categoria aparecem juntas. Quem discordar contesta.')}
+    <div class="mgroup">
+      ${pm ? col('Ordem dos jogadores', seg('morder', [['rand', 'Sorteio'], ['alpha', 'A a Z'], ['most', 'Mais pontos'], ['least', 'Menos pontos']], c.order || 'rand'), 'Quem mostra primeiro em cada categoria.') : ''}
+      ${col('Empate na votação', seg('mtiev', [['ok', 'Vale'], ['no', 'Anula'], ['host', 'Anfitrião']], c.tieV || 'ok'), {ok:'A resposta vale.', no:'A resposta é anulada.', host:'O voto do anfitrião decide.'}[c.tieV || 'ok'])}
+      ${pm ? col('Tempo para votar', seg('mvt', [['0', 'Sem limite'], ['1', 'Com limite']], c.vtime ? '1' : '0'), c.vtime ? 'Quando acaba, contam os votos já dados.' : 'A votação espera todos votarem.') + (c.vtime ? row('Por resposta', stepper('vtime', c.vtime, tmTx(c.vtime)), 'Quanto dura cada votação.') : '') : ''}
+      ${mnTog('data-mtg="mem"', c.mem !== false, 'mem', 'Lembrar votos', 'Resposta já votada na mesma categoria, em outra rodada ou partida desta sala, não é votada de novo. Grafias que o anfitrião juntou contam como a mesma.')}</div>
+    ${optF()}<button class="nbtn press adp-w" data-m="reset">Voltar ao padrão</button>`;
+}
 function stopHTML(){
   const host = NET.role === 'host', n = gPlayers().length;
   if (G.phase === 'setup'){
@@ -7170,27 +7241,10 @@ function stopHTML(){
     if (!host && MV.lgSeen !== MV.ph){ MV.lgSeen = MV.ph; MV.tab = 'sum'; }
     if (host && MV.tab === 'sum') MV.tab = 'cats';
     if (!host && MV.tab === 'rules') MV.tab = 'sum';
-    const tabs = `<div class="seg mtabs">${(host ? [['cats','Categorias'],['letters','Letras'],['rules','Regras']] : [['sum','Resumo'],['cats','Categorias'],['letters','Letras']]).map(([k, l]) => `<button data-mtab="${k}" ${pressed(MV.tab === k)}>${l}</button>`).join('')}</div>`;
+    const tabs = `<div class="seg adp-tb">${(host ? [['cats','Categorias'],['letters','Letras'],['rules','Regras']] : [['sum','Resumo'],['cats','Categorias'],['letters','Letras']]).map(([k, l]) => `<button data-mtab="${k}" ${pressed(MV.tab === k)}>${l}</button>`).join('')}</div>`;
     let body = '';
     if (MV.tab === 'cats'){
-      const shown = stopCats().map(c => c.id), rank = G.cfg.vote === 'rank';
-      const yesI = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', noI = '<path d="M6 6l12 12M18 6 6 18"/>';
-      body = `
-      ${host ? `<div class="cideas">${catIdeas().map(n => `<button class="press" data-idea="${esc(n)}" aria-label="Adicionar ${esc(n)}">+ ${esc(n)}</button>`).join('')}<button class="press cmore" data-m="ideas">Outras ideias ›</button></div>` : ''}
-      <form class="madd" data-m="catform"><input class="txt-in" id="catIn" maxlength="40" placeholder="Sugerir categoria" autocomplete="off" enterkeyhint="send"><button class="nbtn pri press" type="submit">Sugerir</button></form>
-      ${host ? `<div style="margin-top:12px">${seg('mvote', [['yn','Sim ou Não'],['rank','Mais votadas']], rank ? 'rank' : 'yn')}</div>` : ''}
-      ${(() => { const st = G.cats.map(c => { const stt = catState(c), inn = shown.includes(c.id); return c.st === 'in' ? 'in' : c.st === 'out' ? 'out' : stt === 'in' ? (inn ? 'in' : 'fila') : 'out'; });
-        const nIn = st.filter(x => x === 'in').length, nF = st.filter(x => x === 'fila').length, nO = st.filter(x => x === 'out').length;
-        const auto = G.cats.filter(c => c.st === 'auto'), voted = auto.filter(c => c.yes.includes(myId()) || c.no.includes(myId())).length;
-        return `<div class="cstat"><span class="c-in"><b>${nIn}</b> entram</span>${nF ? `<span class="c-fila"><b>${nF}</b> na fila</span>` : ''}<span class="c-out"><b>${nO}</b> fora</span><span class="c-me">você votou em ${voted} de ${auto.length}</span></div>`; })()}
-      <div class="f-sub" style="margin:8px 2px 10px">${rank ? `Marque as que você quer. Entram as ${G.cfg.ncat || 6} mais marcadas.` : `Vote ${ico('ok')} ou ${ico('no')} em cada uma. Entram as que tiverem mais ${ico('ok')} que ${ico('no')}${G.cfg.ncat ? ` (até ${G.cfg.ncat})` : ''}.`}${host ? ' Toque no nome para fixar, vetar ou apagar.' : ''}</div>
-      <div class="cats">${G.cats.map(c => { const stt = catState(c), inn = shown.includes(c.id), y = c.yes.includes(myId()), no = c.no.includes(myId());
-        const tag = c.st === 'in' ? 'fixada' : c.st === 'out' ? 'vetada' : stt === 'in' ? (inn ? 'entra' : 'na fila') : 'fora';
-        const sc = c.st === 'in' ? 'in' : c.st === 'out' ? 'vet' : stt === 'in' ? (inn ? 'in' : 'fila') : 'out', need = c.st === 'auto' && !y && !no;
-        return `<div class="cat s-${sc} ${inn ? 'in' : ''} ${need ? 'need' : ''}" data-catrow="${c.id}">
-          <button class="cname press" ${host ? `data-catmenu="${c.id}"` : 'tabindex="-1"'}><span class="cn">${esc(c.name)}</span><span class="ctag ${tag.replace(' ', '')}">${tag}</span>${c.by.length ? `<span class="by">${c.by.map(id => avChip(id)).join('')}</span>` : ''}</button>
-          <span class="yn ${c.st !== 'auto' ? 'kept' : ''}"><button class="vy press ${y ? 'on' : ''}" data-cv="${c.id}" data-v="1">${svg(yesI, 2.4)}${c.yes.length}</button>${rank ? '' : `<button class="vn press ${no ? 'on' : ''}" data-cv="${c.id}" data-v="-1">${svg(noI, 2.4)}${c.no.length}</button>`}</span>
-          ${MV.catEdit === c.id ? `<span class="cact"><button class="nbtn press ${c.st === 'in' ? 'on' : ''}" data-cst="${c.id}" data-v="in">Fixar</button><button class="nbtn press ${c.st === 'auto' ? 'on' : ''}" data-cst="${c.id}" data-v="auto">Votação</button><button class="nbtn press ${c.st === 'out' ? 'on' : ''}" data-cst="${c.id}" data-v="out">Vetar</button><button class="nbtn press" data-cdel="${c.id}">Apagar</button></span>` : ''}</div>`; }).join('')}</div>`;
+      body = adCatsHTML();
     }
     if (MV.tab === 'sum'){
       const auto = G.cats.filter(c => c.st === 'auto'), voted = auto.filter(c => c.yes.includes(myId()) || c.no.includes(myId())).length, lv = Object.values(G.lv || {}).filter(v => v.includes(myId())).length;
@@ -7198,58 +7252,12 @@ function stopHTML(){
         <button class="press" data-mtab="letters"><span class="lg-ic">${svg(LG_I.letter, 1.9)}</span><span><b>Tire letras difíceis</b><small>${lv ? `você votou para tirar ${lv}` : 'vote nas que não quer'}</small></span><i>›</i></button></div>`);
     }
     if (MV.tab === 'letters') body = `
-      <div class="f-sub" style="margin-top:0">${host ? 'Você decide: toque para tirar ou devolver. Os números mostram quantos querem tirar a letra.' : `Toque para votar e tirar uma letra. Sai com ${Math.floor(n / 2) + 1} ${Math.floor(n / 2) + 1 === 1 ? 'voto' : 'votos'}; o anfitrião decide no fim.`}</div>
-      <div class="lets">${LETTERS.map(L => { const v = (G.lv[L] || []).length, o = out.includes(L), mine = (G.lv[L] || []).includes(myId()), forced = (G.lf || {})[L] || (G.out.includes(L) ? 'out' : '');
-        return `<button class="let press ${o ? 'out' : ''} ${mine ? 'mine' : ''} ${forced ? 'forced' : ''}" data-let="${L}">${L}${v ? `<i>${v}</i>` : ''}</button>`; }).join('')}</div>
-      <div class="lkey"><span><b class="k1"></b>no sorteio</span><span><b class="k2"></b>fora do sorteio</span><span><b class="k3"></b>seu voto para tirar</span><span><b class="k4"></b>decidida pelo anfitrião</span></div>
-      <div class="f-sub">${26 - out.length} letras no sorteio.</div>`;
-    if (MV.tab === 'rules'){
-      const pm = (G.cfg.review || 'cat') === 'player';
-      body = `
-      <div class="mrules"><p>O app sorteia uma letra e cada um preenche as categorias com ela. Quem completar tudo pode gritar <b>STOP</b>. Depois a mesa confere: resposta que só você deu vale mais.</p></div>
-      ${optB()}
-      <div class="mgt">Partida</div><div class="mgroup">
-        <div class="mrow"><span>Limite de categorias</span>${host ? stepper('ncat', G.cfg.ncat, G.cfg.ncat || 'sem limite') : `<b>${G.cfg.ncat || 'sem limite'}</b>`}</div>
-        ${optD('Quantas categorias entram na partida, no máximo. Em “Mais votadas”, sem limite vale 6.')}
-        <div class="mrow"><span>Trocas de letra por partida</span>${host ? stepper('swapMax', G.cfg.swapMax, G.cfg.swapMax || 'sem limite') : `<b>${G.cfg.swapMax || 'sem limite'}</b>`}</div>
-        ${optD('Quantas vezes a mesa pode pedir outra letra na partida.')}
-        <div class="mrow col"><span>Sorteio da letra</span>${host ? seg('mdraw', DRAW_ST, G.cfg.draw || 'flip') : `<b>${(DRAW_ST.find(x => x[0] === (G.cfg.draw || 'flip')) || DRAW_ST[0])[1].toLowerCase()}</b>`}</div>
-        ${optD(DRAW_TX[G.cfg.draw || 'flip'])}
-        <div class="mrow col"><span>Tempo da rodada</span>${host ? seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0') : `<b>${G.cfg.time ? tmTx(G.cfg.time) : 'sem limite'}</b>`}</div>
-        ${host && G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, tmTx(G.cfg.time))}</div>` : ''}
-        ${optD(`A rodada termina no STOP ou quando o ${G.cfg.time ? 'tempo acabar' : 'anfitrião encerrar'}.`)}
-        ${host ? `<button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>` : ''}
-      </div>
-      <div class="mgt">Fim da partida</div><div class="mgroup">
-        <div class="mrow col"><span>Termina</span>${host ? seg('mendm', Object.entries(ST_END), G.cfg.endm || 'free') : `<b>${ST_END[G.cfg.endm || 'free'].toLowerCase()}</b>`}</div>
-        ${optD({free:'O anfitrião decide quando acabar.', rounds:'A mesa é avisada antes da última rodada.', goal:'Quem chega à meta dispara a última rodada. Ganha quem tiver mais pontos no fim.', both:'O primeiro limite alcançado dispara a última rodada. Ganha quem tiver mais pontos no fim.'}[G.cfg.endm || 'free'])}
-        ${stMax() ? `<div class="mrow"><span>Rodadas</span>${host ? stepper('rounds', G.cfg.rounds) : `<b>${G.cfg.rounds}</b>`}</div>${optD('Quantas rodadas a partida tem, no máximo.')}` : ''}
-        ${stGoal() ? `<div class="mrow"><span>Meta de pontos</span>${host ? stepper('goal', G.cfg.goal, ptTx(G.cfg.goal)) : `<b>${ptTx(G.cfg.goal)}</b>`}</div>${optD('Quantos pontos alguém precisa somar.')}` : ''}
-      </div>
-      <div class="mgt">Pontos</div><div class="mgroup">
-        <div class="mrow"><span>Resposta única</span>${host ? stepper('uniq', G.cfg.uniq, ptTx(G.cfg.uniq)) : `<b>${ptTx(G.cfg.uniq)}</b>`}</div>
-        <div class="mrow"><span>Resposta repetida</span>${host ? stepper('rep', G.cfg.rep, ptTx(G.cfg.rep)) : `<b>${ptTx(G.cfg.rep)}</b>`}</div>
-        ${optD('Em branco, com a letra errada ou anulada vale 0.')}
-      </div>
-      <div class="mgt">Respostas já usadas</div><div class="mgroup">
-        ${[['normal','Vale normal','Repetir uma resposta sua não muda os pontos.'],['zero','Vale 0','Resposta que você já deu na mesma categoria, em outra rodada ou partida desta sala, vale 0.'],['bonus','Bônus por variar',`Se a letra já saiu, uma resposta diferente da sua anterior ganha +${G.cfg.bonus || 3}.`]].map(([v, l, d]) => `<button class="mradio press ${(G.cfg.rule || 'normal') === v ? 'on' : ''}" ${host ? `data-mrule="${v}"` : 'disabled'}><i></i><span><b>${l}</b><small class="od-t">${d}</small></span></button>`).join('')}
-        ${G.cfg.rule === 'bonus' ? `<div class="mrow"><span>Bônus</span>${host ? stepper('bonus', G.cfg.bonus || 3, '+' + (G.cfg.bonus || 3)) : `<b>+${G.cfg.bonus || 3}</b>`}</div>${optD('Pontos a mais por resposta que variou.')}` : ''}
-      </div>
-      <div class="mgt">Correção</div><div class="mgroup">
-        <div class="mrow col"><span>Como corrigir</span>${host ? seg('mreview', [['cat','Lista por categoria'],['player','Uma por vez']], G.cfg.review || 'cat') : `<b>${pm ? 'uma por vez' : 'lista por categoria'}</b>`}</div>
-        ${optD(pm ? 'Cada resposta aparece sozinha, e a mesa vota Vale ou Não vale.' : 'As respostas da categoria aparecem juntas. Quem discordar contesta.')}
-        ${pm ? `<div class="mrow col"><span>Ordem dos jogadores</span>${host ? seg('morder', [['rand','Sorteio'],['alpha','A a Z'],['most','Mais pontos'],['least','Menos pontos']], G.cfg.order || 'rand') : `<b>${{rand:'sorteio', alpha:'A a Z', most:'mais pontos', least:'menos pontos'}[G.cfg.order || 'rand']}</b>`}</div>${optD('Quem mostra primeiro em cada categoria.')}` : ''}
-        <div class="mrow col"><span>Empate na votação</span>${host ? seg('mtiev', [['ok','Vale'],['no','Anula'],['host','Anfitrião']], G.cfg.tieV || 'ok') : `<b>${{ok:'vale', no:'anula', host:'anfitrião'}[G.cfg.tieV || 'ok']}</b>`}</div>
-        ${optD({ok:'A resposta vale.', no:'A resposta é anulada.', host:'O voto do anfitrião decide.'}[G.cfg.tieV || 'ok'])}
-        ${pm ? `<div class="mrow col"><span>Tempo para votar</span>${host ? seg('mvt', [['0','Sem limite'],['1','Com limite']], G.cfg.vtime ? '1' : '0') : `<b>${G.cfg.vtime ? tmTx(G.cfg.vtime) + ' por resposta' : 'sem limite'}</b>`}</div>
-        ${host && G.cfg.vtime ? `<div class="mrow"><span>Por resposta</span>${stepper('vtime', G.cfg.vtime, tmTx(G.cfg.vtime))}</div>` : ''}
-        ${optD(G.cfg.vtime ? 'Quando acaba, contam os votos já dados.' : 'A votação espera todos votarem.')}` : ''}
-        <div class="mrow"><span>Lembrar votos</span>${host ? tg('data-mtg="mem"', G.cfg.mem !== false) : `<b>${G.cfg.mem !== false ? 'sim' : 'não'}</b>`}</div>
-        ${optD('Resposta já votada na mesma categoria, em outra rodada ou partida desta sala, não é votada de novo. Grafias que o anfitrião juntou contam como a mesma.')}
-      </div>
-      ${optF()}
-      ${host ? '<div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-m="reset">Voltar ao padrão</button></div>' : ''}`;
-    }
+      <div class="mgt mix-hd"><span>Letras</span><span class="adp-ct"><b class="adp-c1">${26 - out.length} no sorteio</b>${out.length ? `<b class="adp-c3">${out.length} fora</b>` : ''}</span></div>
+      <div class="mix-nt adp-nt">${host ? 'Você decide: toque para tirar ou devolver. Os números mostram quantos querem tirar a letra.' : `Toque para votar e tirar uma letra. Sai com ${Math.floor(n / 2) + 1} ${Math.floor(n / 2) + 1 === 1 ? 'voto' : 'votos'}; o anfitrião decide no fim.`}</div>
+      <div class="adp-ls">${LETTERS.map(L => { const v = (G.lv[L] || []).length, o = out.includes(L), mine = (G.lv[L] || []).includes(myId()), forced = (G.lf || {})[L] || (G.out.includes(L) ? 'out' : '');
+        return `<button class="adp-t press ${o ? 'out' : ''} ${mine ? 'mine' : ''} ${forced ? 'forced' : ''}" data-let="${L}" aria-label="Letra ${L}${o ? ', fora do sorteio' : ''}">${L}${v ? `<em class="adp-tv">${v}</em>` : ''}</button>`; }).join('')}</div>
+      <div class="adp-k"><span class="adp-ki"><i class="adp-kb"></i>no sorteio</span><span class="adp-ki"><i class="adp-kb out"></i>fora do sorteio</span><span class="adp-ki"><i class="adp-kb mine"></i>seu voto para tirar</span><span class="adp-ki"><i class="adp-kb forced"></i>decidida pelo anfitrião</span></div>`;
+    if (MV.tab === 'rules') body = adRulesHTML();   // só o anfitrião
     return `${mHead('Adedonha', 'preparação')}${pdBar()}<div class="mb">${tabs}${body}</div>
       <div class="mf ${host ? 'cj-mf' : ''}">${host ? `${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="start">Sortear letra</button>` : `<span class="mwait">Combinem tudo; o anfitrião começa</span>`}</div>`;
   }
@@ -7366,7 +7374,7 @@ function stopHTML(){
       ${host && !end ? `<div class="mgroup adx-rv"><div class="adx-rvh"><b class="adx-rvt">Rever uma categoria</b><span class="adx-rvd">Corrija respostas ou abra uma votação de novo.</span></div><div class="adx-rvs">${G.final.map((c, i) => `<button class="cfx press" data-rvc="${i}">${esc(c)}</button>`).join('')}</div></div>` : ''}
       ${host && !end && !G.last ? `<div class="mgroup tri-end" id="triEnd"><div class="mrow col"><span>Fim da partida</span>${seg('mendm', Object.entries(ST_END), G.cfg.endm || 'free')}</div>
         ${stMax() ? `<div class="mrow"><span>Rodadas</span>${stepper('rounds', G.cfg.rounds)}</div>` : ''}${stGoal() ? `<div class="mrow"><span>Meta de pontos</span>${stepper('goal', G.cfg.goal, ptTx(G.cfg.goal))}</div>` : ''}
-        <div class="mrow"><span>A próxima é a última</span>${tg('data-m="nextlast"', nx.on)}</div><div class="mdesc">${nx.why ? nx.why + ' ' : ''}${nx.on ? 'A mesa será avisada antes do sorteio, e o total fica lacrado até a final.' : 'Ligue para avisar a mesa e guardar o total para a final.'}</div></div>` : ''}
+        ${mnTog('data-m="nextlast"', nx.on, 'nextlast', 'A próxima é a última')}<div class="mdesc">${nx.why ? nx.why + ' ' : ''}${nx.on ? 'A mesa será avisada antes do sorteio, e o total fica lacrado até a final.' : 'Ligue para avisar a mesa e guardar o total para a final.'}</div></div>` : ''}
       ${host && !end ? `<div class="mgroup" style="margin-top:14px"><div class="mrow col"><span>Tempo da próxima rodada</span>${seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0')}</div>${G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}</div>` : ''}</div>
       <div class="mf">${host ? (end ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="restart">Nova partida</button>` : `<button class="nbtn press" data-m="back">Revisar</button>${G.last ? '<button class="nbtn press" data-m="next">Mais uma</button><button class="nbtn pri press" data-m="finish">Ir para a final</button>' : `<button class="nbtn press" data-m="finish">Encerrar</button><button class="nbtn pri press" data-m="next">${nx.on ? 'Última letra' : 'Próxima letra'}</button>`}`) : `<span class="mwait">${end ? 'Boa partida!' : 'Aguardando o anfitrião'}</span>`}</div>`;
   }
@@ -8144,17 +8152,16 @@ function fluxoHTML(){
     <div class="mrules"><p>Alguém lê a pergunta da carta, e cada um escreve a resposta que acha que <b>a maioria</b> vai dar. Quem foge do fluxo pega peixe do cardume. Quando ele acaba, vence quem tiver <b>menos peixes</b>.</p></div>
     ${optB()}
     <div class="mgt">Partida</div><div class="mgroup">
-    <div class="mrow"><span>Intervalo entre rodadas</span>${tg('data-mtg="inter"', G.cfg.inter !== false)}</div>${optD(G.cfg.inter !== false ? 'Mostra o placar e espera o anfitrião começar a próxima rodada.' : 'A próxima rodada começa logo depois da conferência.')}
-    </div><div class="mgt">Rodada</div><div class="mgroup">
-    <div class="mrow col"><span>Fim da rodada</span>${seg('frev', [['together','Pronto'],['timer','Com tempo'],['each','Cada um']], revModeNow())}</div>${optD({together:'Cada um toca em Pronto. Com todos prontos, os quadros aparecem.', timer:'Todos têm o mesmo tempo para pensar, definido logo abaixo. Quando acaba, os quadros aparecem.', each:'Cada um mostra o quadro quando quiser. O anfitrião mostra por último, e as respostas abrem no Telão junto com a dele. Depois vem a conferência.'}[revModeNow()])}
+    ${mnTog('data-mtg="inter"', G.cfg.inter !== false, 'inter', 'Intervalo entre rodadas')}${optD(G.cfg.inter !== false ? 'Mostra o placar e espera o anfitrião começar a próxima rodada.' : 'A próxima rodada começa logo depois da conferência.')}
+    </div><div class="mgt">Fim da rodada</div>${mnPick('frev', [['together', 'Pronto', '', 'ok', '#3fdc8c'], ['timer', 'Com tempo', '', 'clock', '#ffad2a'], ['each', 'Cada um', '', 'hand', '#5fc9e8']], revModeNow())}${optD({together:'Cada um toca em Pronto. Com todos prontos, os quadros aparecem.', timer:'Todos têm o mesmo tempo para pensar, definido logo abaixo. Quando acaba, os quadros aparecem.', each:'Cada um mostra o quadro quando quiser. O anfitrião mostra por último, e as respostas abrem no Telão junto com a dele. Depois vem a conferência.'}[revModeNow()])}<div class="mgroup">
     ${revModeNow() === 'timer' ? `<div class="mrow"><span>Tempo para pensar</span>${stepper('ftime', S.g.timerDur, tmTx(S.g.timerDur))}</div>${optD('Vale para todas as rodadas.')}` : ''}
     ${revModeNow() !== 'each' ? `<div class="mrow col"><span>Na hora de revelar</span>${seg('rvl', [['count','Contagem'],['now','Direto'],['host','Anfitrião vira']], rvlNow())}</div>${optD(RVL_TX[rvlNow()])}
     <div class="mrow col"><span>Efeito ao aparecer</span>${seg('rvlfx', [['own','De cada um'],['card','Virar carta']], rvlFxNow())}</div>${optD(RVLFX_TX[rvlFxNow()])}` : ''}
-    <button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>
+    ${mnTempo()}
     </div><div class="mgt">Peixes</div><div class="mgroup">
     <div class="mrow"><span>Peixes no cardume</span>${stepper('pool', G.cfg.pool)}</div>
     ${optN(fishHint(n) + (G.cfg.pool !== fishSuggest(n) ? ` <button class="lnk" data-m="fishsug">Usar ${fishSuggest(n)}</button>` : ''))}${optD('Mais peixes, partida mais longa.')}
-    <div class="mrow"><span>Resposta única leva 2 peixes</span>${tg('data-mtg="uniq2"', G.cfg.uniq2)}</div>${optD(G.cfg.uniq2 ? 'Quem der uma resposta que ninguém mais deu pega 2 peixes em vez de 1.' : 'Quem foge do fluxo pega 1 peixe, mesmo sozinho.')}
+    ${mnTog('data-mtg="uniq2"', G.cfg.uniq2, 'uniq2', 'Resposta única leva 2 peixes')}${optD(G.cfg.uniq2 ? 'Quem der uma resposta que ninguém mais deu pega 2 peixes em vez de 1.' : 'Quem foge do fluxo pega 1 peixe, mesmo sozinho.')}
     <div class="mrow col"><span>Empate no fluxo</span>${seg('mtie', [['none','Ninguém leva'],['all','Todos levam']], G.cfg.tie)}</div>${optD(G.cfg.tie === 'all' ? 'Cada um pega 1 peixe.' : 'A rodada passa sem peixes.')}
     </div>${optF()}</div>
     <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="start">Começar</button></div>`;
@@ -10745,7 +10752,7 @@ function netWay(id){
 }
 function netLogTxt(){
   const srv = l => (l || []).map(x => `  ${x.ok ? 'ok ' : 'FALHA'} ${ntHost(x.u)} ${x.ok ? x.ms + ' ms' + (x.rt != null ? ' (ida e volta ' + x.rt + ' ms)' : '') : x.why}`).join('\n');
-  const I = NT.ice, cn = navigator.connection, out = [`Lousa ${$('#verSec') ? $('#verSec').textContent.trim() : ''} · ${navigator.userAgent}`];
+  const I = NT.ice, cn = navigator.connection, out = [`Lousa · versão ${VER} · ${navigator.userAgent}`];
   if (NT.t) out.push(`Teste de rede: ${ntVerdict().t}${cn && (cn.type || cn.effectiveType) ? ' · rede ' + [cn.type, cn.effectiveType].filter(Boolean).join(' ') : ''}`,
     'Encontro', srv(NT.rel), 'Ponte', srv(NT.br),
     `Endereço: ${I ? `${I.pub ? 'público em ' + I.ms + ' ms' : 'sem público'}${I.vary ? ', porta varia' : ''} · locais ${I.host} (escondidos ${I.mdns}, IPv6 ${I.v6})` : '?'}`, `Ligação consigo mesmo: ${NT.loop ? NT.loop.ok ? NT.loop.ms + ' ms' : 'não fechou' : '?'}`);
@@ -11076,7 +11083,7 @@ addEventListener('popstate', () => {
   if (G && modeOpen()){ modeMin = true; renderMode(); armBack(); return; }
   if (NET.role){ toast('Você está numa sala. Para sair, use Sair da sala'); armBack(); return; }
 });
-addEventListener('beforeunload', e => { if (NET.role && NET.role !== 'guest'){ e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (!UP.go && NET.role && NET.role !== 'guest'){ e.preventDefault(); e.returnValue = ''; } });
 /* tela acesa enquanto estiver numa sala (celular apagado = sai da sala) */
 let roomLock = null;
 async function roomAwake(on){
@@ -11881,15 +11888,16 @@ nv.addEventListener('click', e => {
 
 /* ================= janela Jogo ================= */
 let gtab = 'sala';
-const GTABS = [['sala','Sala'],['modos','Jogos'],['rodada','Rodada'],['placar','Placar']];
+/* três abas; as regras da lousa são uma página aberta por Jogar (gtab = 'rodada') */
+const gTabs = () => [['sala', NET.role ? 'Pessoas' : 'Sala'], ['modos', 'Jogar'], ['placar', 'Placar']];
 const DURS = [15, 30, 45, 60, 90, 120, 180, 300];
 const ST_LB = {show:'mostrou', idle:'parado', typing:'escrevendo', drawing:'desenhando', erasing:'apagando', ready:'pronto', off:'desconectado'};
 function playerRow(r, canEdit, kick, way){
-  const ac = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
-  return `<div class="prow${r.st === 'off' ? ' off' : ''}"><span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>
-    <span class="pn"><b>${esc(r.name || 'Jogador')}</b><span class="psub">${r.ready && r.st !== 'off' ? `<span class="stc ready">${revTogether() ? 'pronto' : 'mostrou'}</span>` : r.st ? `<span class="stc ${r.st}">${ST_LB[r.st] || r.st}</span>` : ''}${r.id === myId() ? '<span class="youb">você</span>' : r.host ? '<span class="hostb">anfitrião</span>' : ''}${way ? `<span class="pway">${way}</span>` : ''}</span></span>
-    ${kick && !r.host && r.id !== myId() ? `<button class="kbtn press" data-kick="${r.id}" aria-label="Remover">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2)}</button>` : ''}
-    <span class="score">${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="-1">−</button>` : ''}<b>${r.score || 0}</b>${canEdit ? `<button class="sbtn press" data-sc="${r.id}" data-d="1">+</button>` : ''}</span></div>`;
+  const ac = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a', rd = r.ready && r.st !== 'off', st = rd ? 'ready' : r.st;
+  const wh = r.id === myId() ? 'você' : r.host ? 'anfitrião' : '', sub = [wh, st && !(canEdit && wh) ? `<span class="prow-e ${st}">${rd ? revTogether() ? 'pronto' : 'mostrou' : ST_LB[r.st] || r.st}</span>` : '', way || ''].filter(Boolean).join('<i class="prow-d"></i>');
+  return `<div class="prow${r.st === 'off' ? ' off' : ''}" data-k="p${r.id}"><span class="mav prow-av" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>
+    <span class="prow-m"><b class="prow-n">${esc(r.name || 'Jogador')}</b>${sub ? `<span class="prow-s">${sub}</span>` : ''}</span>
+    ${canEdit ? mnStep(`data-sc="${r.id}"`, '', r.score || 0) : `<b class="prow-p">${r.score || 0}</b>`}${kick && !r.host && r.id !== myId() ? `<button class="kbtn press" data-kick="${r.id}" aria-label="Remover ${esc(r.name || 'Jogador')}">${mixSv(ICO.no, 'prow-x')}</button>` : ''}</div>`;
 }
 /* passos do cronômetro: 5 s até 1 min, 15 s até 3 min, depois 30 s */
 function tStep(v, dir){ const st = (dir > 0 ? v : v - 1) < 60 ? 5 : (dir > 0 ? v : v - 1) < 180 ? 15 : 30; return Math.min(900, Math.max(5, Math.round((v + dir*st) / st) * st)); }
@@ -12300,7 +12308,7 @@ function gamePickHTML(host, info){
       <div class="gc-st"><i class="gc-led"></i>${free ? 'Agora' : 'Em jogo'}</div>
       <div class="gc-row"><div class="gc-tx"><b class="gc-n">${nm}</b><span class="gc-s">${free ? 'Escreva ou desenhe; todos revelam juntos' : gcWhere()}</span>${free ? '' : `<span class="gc-s">${n} ${n === 1 ? 'jogador' : 'jogadores'}</span>`}</div>${art(cur)}</div>
       ${free ? '' : `<div class="gc-bt">${host ? '<button class="gc-b press" data-g="restart">Recomeçar</button>' : ''}<button class="gc-b gc-pri press" data-g="modeopen">Voltar ao jogo</button></div>`}</section>
-    <div class="gc-h">${gvOn() ? '<button class="gv-op press" data-gv="open">Vitrine no Telão</button>' : ''}${!host ? 'Outros jogos · quem escolhe é o anfitrião' : free ? 'Escolha um jogo' : 'Trocar de jogo'}</div>
+    ${gNowHTML()}<div class="gc-h">${gvOn() ? '<button class="gv-op press" data-gv="open">Vitrine no Telão</button>' : ''}${!host ? 'Outros jogos · quem escolhe é o anfitrião' : free ? 'Escolha um jogo' : 'Trocar de jogo'}</div>
     ${shelf(rest)}</div>`;
 }
 /* gestos das capas: a do jogo em uso repete o dela; as outras fazem um gesto curto, uma de cada vez, para a tela não ficar agitada */
@@ -12513,56 +12521,31 @@ function rodadaSummary(){
   return parts.join(' · ');
 }
 const RD_OWN = {stop:'A rodada acaba no STOP ou quando o tempo acabar.', con:'A escrita fecha quando o tempo acabar ou quando todos terminarem.', rabisco:'Cada página tem o próprio tempo.', senha:'Cada vez tem o próprio tempo.', impostor:'Só a votação e a última chance têm tempo.', cara:'Só a votação tem tempo.', traco:'Cada desenho tem o próprio tempo.'};
+/* a lousa livre e o Segue o Fluxo usam as regras da lousa; os outros jogos têm o próprio tempo ("Iniciar" ali trocaria o tempo do jogo) */
+const lsOn = () => !G || !RD_OWN[G.mode];
+/* o tempo de agora: ajustar, iniciar e parar */
+function lsTimeHTML(l){
+  const run = TM.run || TM.paused, own = !lsOn(); if (NET.role === 'guest' || own && !(G.mode === 'con' && run)) return '';
+  return `<div class="mrow mn-tm" data-k="lstempo"><span>${own ? 'Tempo desta rodada' : l || 'Tempo'}</span><div class="mstep"><button class="sbtn press" data-g="tminus" aria-label="Menos">−</button><b class="mn-v" id="tVal">${fmtT(run ? tmLeft() : S.g.timerDur * 1000)}</b><button class="sbtn press" data-g="tplus" aria-label="Mais">+</button></div><button class="nbtn press mn-qb ${run ? '' : 'pri'}" data-g="${run ? 'stopT' : 'startT'}">${run ? 'Parar' : 'Iniciar'}</button></div>`;
+}
 function rodadaHTML(){
-  const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host', R = NET.rules || {};
-  const rm = inRoom ? revModeNow() : null, tog = inRoom && rm !== 'each';
-  // nos jogos com tempo próprio esta aba não mexe nas regras da lousa: "Iniciar" trocaria o tempo do jogo e fecharia a escrita antes da hora
-  if (G && RD_OWN[G.mode]){ const sec = G.mode === 'stop' ? G.cfg.time : 0, on = G.mode === 'con' && !guest && (TM.run || TM.paused);
-    return `<div class="rsum">${MODE_NM[G.mode]}${sec ? ` · tempo da rodada ${tmTx(sec)}` : ''}</div>
-    ${fsub(`O tempo fica nas regras do jogo. ${RD_OWN[G.mode]}${guest || G.mode === 'senha' ? '' : ' Aqui ficam os avisos e o visual do tempo.'}`)}
-    ${on ? `<div class="sec"><div class="sec-t">Tempo desta rodada</div>
-      <div class="tstep"><button class="sbtn press" data-g="tminus" aria-label="Menos">−</button><span class="tv" id="tVal">${fmtT(tmLeft())}</span><button class="sbtn press" data-g="tplus" aria-label="Mais">+</button></div>
-      <div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-g="stopT">Parar</button></div>${fsub('Ajusta para todos da sala. Parar deixa esta rodada sem limite de tempo.')}</div>` : ''}
-    ${host ? '<div class="nv-row" style="margin:8px 0 14px"><button class="nbtn press" data-g="modeopen">Voltar ao jogo</button></div>' : ''}
-    ${guest ? '' : tjLink()}`; }
-  const te = S.g.tEnd || 'reveal', lw = S.g.lockW || 'all';
-  const teDesc = {warn:'Toca o alarme e o jogo segue.', lock: lw === 'all' ? 'Ninguém mexe mais no quadro até a próxima rodada.' : 'A escrita trava; ainda dá para desenhar.', reveal: inRoom ? 'Os quadros de todos aparecem juntos.' : 'O quadro é mostrado na hora.'}[te];
-  const sum = `<div class="rsum">${esc(rodadaSummary())}</div>`;
-  if (guest) return `${sum}
-    <div class="sec"><div class="sec-t">Como a rodada termina</div>${fsub(tog
-      ? (rm === 'timer' ? 'Com tempo: o anfitrião inicia o tempo para todos; quando acabar, os quadros aparecem juntos. Terminou antes? Toque em Pronto.' : 'Quando terminar, toque em Pronto (ou dois toques no quadro). Todos mostram ao mesmo tempo.')
-      : 'Cada um mostra quando quiser, como na mesa: dois toques no quadro ou Mostrar.')}</div>
-    <div class="sec"><div class="sec-t">Tempo</div>${TM.run ? `<div class="bigtime">${fmtT(tmLeft())}</div>` : ''}
-      ${fsub(`Quando acabar: ${TEND_LB[R.tEnd || 'reveal'].toLowerCase()}${R.tEnd === 'lock' ? (R.lockW === 'text' ? ' só a escrita' : ' escrita e desenho') : ''}. O anfitrião define e inicia o tempo.`)}</div>
-    ${tog ? `<div class="sec"><div class="sec-t">Revelação</div>${fsub(RVL_TX[rvlNow()] + ' ' + RVLFX_TX[rvlFxNow()])}</div>` : `<div class="sec"><div class="sec-t">Revelação</div>
-      <div class="f-row"><span class="f-lb">Capa antes de revelar</span>${tg('data-gtg="cover"', S.g.cover)}</div>${fsub('O seu quadro aparece coberto e vira como uma carta.')}</div>`}
-    ${fsub('O anfitrião decide as regras da rodada.')}`;
-  return `${sum}
-    ${inRoom ? `<div class="sec"><div class="sec-t">Como a rodada termina</div>
-      ${seg('revmode', [['together','Pronto'],['timer','Com tempo'],['each','Cada um']], rm)}
-      ${fsub(rm === 'each' ? 'Sem Pronto e sem contagem: cada um vira a tela no seu tempo, quando a mesa combinar. No Segue o Fluxo, mostre por último: as respostas abrem no Telão junto com a sua.' : rm === 'timer' ? 'Toque em Iniciar tempo para começar para todos. Quando acaba, os quadros aparecem juntos.' : 'Cada um toca em Pronto quando terminar; os quadros aparecem juntos.')}
-      ${tog ? `<div class="f-row" style="margin-top:6px"><span class="f-lb">${rm === 'timer' ? 'Revelar antes se todos ficarem prontos' : 'Revelar sozinho quando todos estiverem prontos'}</span>${tg('data-gtg="autoAll"', S.g.autoAll !== false)}</div>
-      <div class="f-row"><span class="f-lb">Permitir mudar de ideia depois do Pronto</span>${tg('data-gtg="undoReady"', S.g.undoReady !== false)}</div>` : ''}
-      ${roundActs()}</div>` : ''}
-    <div class="sec"><div class="sec-t">Tempo</div>
-      <div class="tstep"><button class="sbtn press" data-g="tminus" aria-label="Menos">−</button><span class="tv" id="tVal">${TM.run ? fmtT(tmLeft()) : fmtT(S.g.timerDur * 1000)}</span><button class="sbtn press" data-g="tplus" aria-label="Mais">+</button></div>
-      <div class="opt-grid" data-seg="dur">${DURS.map(d => `<button class="press" data-v="${d}" ${pressed(d === S.g.timerDur)}>${d < 60 ? d + ' s' : d % 60 ? fmtT(d*1000) : (d/60) + ' min'}</button>`).join('')}</div>
-      <div class="nv-row" style="margin-top:12px">${TM.run || TM.paused ? '<button class="nbtn press" data-g="stopT">Parar</button>' : '<button class="nbtn pri press" data-g="startT">Iniciar</button>'}</div>
-      ${host ? fsub('Vale para todos da sala, pelo mesmo relógio. Com o tempo correndo, − e + ajustam para todos.') : ''}
-      <div class="f-stack" style="margin-top:12px"><span class="f-lb">Quando o tempo acabar</span>${seg('tend', [['warn','Só avisar'],['lock','Travar'],['reveal', inRoom ? 'Revelar todos' : 'Mostrar']], te)}</div>
-      ${te === 'lock' ? `<div style="margin-top:8px">${seg('lockw', [['all','Escrita e desenho'],['text','Só a escrita']], lw)}</div>` : ''}
-      ${fsub(teDesc)}</div>
-    <div class="sec"><div class="sec-t">Revelação</div>
-      ${tog ? `<div class="f-stack"><span class="f-lb">Na hora de revelar</span>${seg('rvl', [['count','Contagem'],['now','Direto'],['host','Anfitrião vira']], S.g.rvl || 'count')}</div>${fsub(RVL_TX[S.g.rvl || 'count'])}
-        <div class="f-stack" style="margin-top:10px"><span class="f-lb">Efeito ao aparecer</span>${seg('rvlfx', [['own','De cada um'],['card','Virar carta']], rvlFxNow())}</div>${fsub(RVLFX_TX[rvlFxNow()])}`
-        : `<div class="f-row"><span class="f-lb">Capa antes de revelar</span>${tg('data-gtg="cover"', S.g.cover)}</div>${fsub('O quadro aparece coberto e vira como uma carta.')}`}
-      <div class="f-row" style="margin-top:6px"><span class="f-lb">Limpar quadros na nova rodada</span>${tg('data-gtg="roundClear"', S.g.roundClear)}</div>
-      ${inRoom ? `<div class="f-row"><span class="f-lb">Saguão de desenho para quem terminou</span>${tg('data-gtg="lobby"', S.g.lobby !== false)}</div>` : ''}</div>
-    ${tjLink()}`;
+  const inRoom = !!NET.role, g = S.g, R = NET.rules || {}, rm = inRoom ? revModeNow() : null, tog = inRoom && rm !== 'each', te = g.tEnd || 'reveal', lw = g.lockW || 'all';
+  if (NET.role === 'guest') return `<div class="mgt">Como a rodada termina</div><div class="mgroup"><p class="mdesc mn-p">${tog ? rm === 'timer' ? 'Com tempo: o anfitrião inicia o tempo para todos; quando acabar, os quadros aparecem juntos. Terminou antes? Toque em Pronto.' : 'Quando terminar, toque em Pronto (ou dois toques no quadro). Todos mostram ao mesmo tempo.' : 'Cada um mostra quando quiser, como na mesa: dois toques no quadro ou Mostrar.'}</p></div>
+    <div class="mgt">Tempo</div><div class="mgroup">${TM.run ? mnRow('Falta', `<b class="mn-v" id="tVal">${fmtT(tmLeft())}</b>`) : ''}<p class="mdesc mn-p">${`Quando acabar: ${TEND_LB[R.tEnd || 'reveal'].toLowerCase()}${R.tEnd === 'lock' ? R.lockW === 'text' ? ' só a escrita' : ' escrita e desenho' : ''}. O anfitrião define e inicia o tempo.`}</p></div>
+    <div class="mgt">Revelação</div><div class="mgroup">${tog ? `<p class="mdesc mn-p">${RVL_TX[rvlNow()]} ${RVLFX_TX[rvlFxNow()]}</p>` : mnG('cover', g.cover, 'Capa antes de revelar', 'O seu quadro aparece coberto e vira como uma carta.')}</div><p class="mfoot">O anfitrião decide as regras da lousa.</p>`;
+  return `${inRoom ? `<div class="mgt">Como a rodada termina</div>${mnPick('revmode', [['together', 'Pronto', 'quando todos terminam', 'ok', '#3fdc8c'], ['timer', 'Com tempo', 'quando o tempo acaba', 'clock', '#ffad2a'], ['each', 'Cada um', 'na hora que quiser', 'phone', '#58a6ff']], rm)}
+      ${optN(rm === 'each' ? 'Sem Pronto e sem contagem: cada um vira a tela quando a mesa combinar. No Segue o Fluxo, mostre por último: as respostas abrem no Telão junto com a sua.' : rm === 'timer' ? 'Toque em Iniciar para começar o tempo de todos. Quando acaba, os quadros aparecem juntos.' : 'Cada um toca em Pronto quando terminar; os quadros aparecem juntos.')}
+      ${tog ? `<div class="mgroup" data-k="lsrv">${mnG('autoAll', g.autoAll !== false, rm === 'timer' ? 'Revelar antes se todos ficarem prontos' : 'Revelar sozinho quando todos estiverem prontos')}${mnG('undoReady', g.undoReady !== false, 'Mudar de ideia depois do Pronto')}</div>` : ''}` : ''}
+    <div class="mgt">Tempo</div><div class="mgroup">${lsTimeHTML('Duração')}</div><div class="mn-g mn-gt" data-seg="dur" style="--mn-k:4">${DURS.map(d => `<button class="mix-op mn-tx press" data-v="${d}" ${pressed(d === g.timerDur)}>${tmTx(d)}</button>`).join('')}</div>
+    <div class="mgroup">${mnCol('Quando o tempo acabar', seg('tend', [['warn', 'Só avisar'], ['lock', 'Travar'], ['reveal', inRoom ? 'Revelar todos' : 'Mostrar']], te))}${optN({warn:'Toca o alarme e o jogo segue.', lock: lw === 'all' ? 'Ninguém mexe mais no quadro até a próxima rodada.' : 'A escrita trava; ainda dá para desenhar.', reveal: inRoom ? 'Os quadros de todos aparecem juntos.' : 'O quadro é mostrado na hora.'}[te])}
+      ${te === 'lock' ? mnCol('O que trava', seg('lockw', [['all', 'Escrita e desenho'], ['text', 'Só a escrita']], lw)) : ''}${tjLink()}</div>
+    <div class="mgt">Revelação</div><div class="mgroup">${tog ? `${mnCol('Na hora de revelar', seg('rvl', [['count', 'Contagem'], ['now', 'Direto'], ['host', 'Anfitrião vira']], g.rvl || 'count'))}${optN(RVL_TX[g.rvl || 'count'])}${mnCol('Efeito ao aparecer', seg('rvlfx', [['own', 'De cada um'], ['card', 'Virar carta']], rvlFxNow()))}${optN(RVLFX_TX[rvlFxNow()])}` : mnG('cover', g.cover, 'Capa antes de revelar', 'O quadro aparece coberto e vira como uma carta.')}</div>
+    ${inRoom ? `<div class="mgt">Quadros dos outros</div>${mnPick('peek', [['0', 'Escondidos', 'até a revelação', 'eyeoff', '#b993ff'], ['1', 'Visíveis', 'dá para espiar em Pessoas', 'eye', '#3fdc8c']], NET.secret ? '0' : '1')}` : ''}
+    <div class="mgroup">${mnG('roundClear', g.roundClear, 'Limpar os quadros na nova rodada')}${inRoom ? mnG('lobby', g.lobby !== false, 'Saguão de desenho para quem terminou') : ''}</div>`;
 }
 /* ---------- janela "Som e visual do tempo" (tj-): só o tempo, sem as abas da Sala. Abre da preparação dos jogos ou da aba Rodada e
    volta para o mesmo lugar. Um toque escolhe o estilo inteiro; o resto mora em "Ajustes finos" ---------- */
-const tjLink = () => `<div class="mgroup tj-lk"><button class="mlink press" data-tj="open"><span>Som e visual do tempo</span><span>${TP_SETS.find(x => x[0] === tpCfg().set)[1]} ›</span></button></div>`;
+const tjLink = (d = '') => mnLink('data-tj="open"', 'Som e visual do tempo', '', 'clock') + optN(`${TP_SETS.find(x => x[0] === tpCfg().set)[1]}. ${d}`);
 const TJ_IC = (() => {
   const pl = (x, c, e, n, t) => `<rect x="${x}" y="16" width="13" height="19" rx="3" fill="${e}"/><rect x="${x}" y="16" width="13" height="17.4" rx="3" fill="${c}"/><text x="${x + 6.5}" y="29.600" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13.500" fill="${t}">${n}</text>`;
   const ic = x => `<svg class="tj-m" viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="12" fill="#26262c"/>${x}</svg>`;
@@ -12574,17 +12557,17 @@ const TJ_IC = (() => {
     discreto: ic('<text x="26" y="29" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="15" fill="#f3f1ec">0:42</text><rect x="12" y="35" width="28" height="3" rx="1.500" fill="#46464f"/><rect x="12" y="35" width="18" height="3" rx="1.500" fill="#ffad2a"/>')};
 })();
 function tjHTML(){
-  const c = tpCfg(), f = c.fx, g = x => `<div class="mgroup tj-g">${x}</div>`, st = (l, x, sub) => `<div class="tj-c"><span class="tj-cl">${l}</span>${x}${sub ? `<span class="tj-cs">${sub}</span>` : ''}</div>`;
+  const c = tpCfg(), f = c.fx, g = x => `<div class="mgroup tj-g">${x}</div>`, st = (l, x, sub) => mnCol(l, x) + optN(sub);
   const grid = (k, o, cur) => `<div class="opt-grid tj-gd" data-seg="${k}">${o.map(([v, l]) => `<button class="press" data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`;
   const back = `Voltar para ${pvBack ? 'a Sala' : G ? (G.mode === 'stop' ? 'a ' : 'o ') + MODE_NM[G.mode] : 'a lousa'}`;
   if (MV.tjFine){
     const own = JSON.stringify(f) !== JSON.stringify(TP_FX[c.set]);
     return `<div class="tj-b">
       ${g(st('Bordas nos 5 s finais', seg('tpedge', [['batida', 'Batida'], ['corpo', 'Só engrossa'], ['-', 'Não']], f.edge || '-')) + st('Número grande nos 5 s finais', seg('tpbig', [['fundo', 'Ao fundo'], ['placa', 'Placa'], ['-', 'Não']], f.big || '-'))
-        + `<div class="tj-r"><span class="tj-cl">Fim em tela cheia</span>${tg('data-tj="fim"', !!f.fim)}</div>`)}
+        + mnTog('data-tj="fim"', !!f.fim, 'tpfim', 'Fim em tela cheia'))}
       ${g(st('Aviso de cada minuto', seg('tpmin', [['todo', 'A cada minuto'], ['dois', 'Só os 2 últimos'], ['-', 'Nunca']], f.min || '-')))}
       ${f.pl ? g(st('Placas', seg('tppl', [['misto', 'Misto'], ['sempre', 'Sempre'], ['fim', 'Só no fim']], f.pl), {misto:'Na lousa e na votação, só nos 10 s finais. Nas telas de escrever, sempre.', sempre:'Em todas as telas, do começo ao fim.', fim:'O número vira placas nos 10 s finais.'}[f.pl])) : ''}
-      ${g(`<div class="tj-r"><span class="tj-cl">Número do tempo na lousa</span>${tg('data-gtg="tPill"', S.g.tPill !== false)}</div>`)}
+      ${g(mnG('tPill', S.g.tPill !== false, 'Número do tempo na lousa'))}
       ${g(st('Começa a avisar em', seg('tickfrom', [['3', '3 s'], ['5', '5 s'], ['10', '10 s'], ['15', '15 s'], ['30', '30 s']], String(S.g.tickFrom || 10)))
         + st('Som do aviso', grid('tsnd', [['estilo', 'Do estilo'], ['bip', 'Bipe'], ['relogio', 'Relógio'], ['tambor', 'Tambor'], ['sino', 'Sino']], S.g.tSnd || 'estilo'))
         + st('Som quando o tempo acaba', grid('tendsnd', [['estilo', 'Do estilo'], ['bipes', 'Bipes'], ['buzina', 'Buzina'], ['gongo', 'Gongo'], ['apito', 'Apito'], ['fanfarra', 'Fanfarra'], ['nada', 'Nenhum']], S.g.tEndSnd || 'estilo')))}
@@ -12592,15 +12575,15 @@ function tjHTML(){
       <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="styles">Pronto</button></div>`; }
   return `<div class="tj-b"><div class="tj-l">${TP_SETS.map(([k, n, d]) => `<button class="tj-o press" data-tj="set" data-s="${k}" ${pressed(k === c.set)}>${TJ_IC[k]}<span class="tj-ot"><span class="tj-on">${n}</span><span class="tj-od">${d}</span></span><span class="tj-ck">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3)}</span></button>`).join('')}</div>
     ${!G || G.mode === 'stop' ? g(st('STOP! da Adedonha', seg('tstop', TP_STOPS, stopSt()), TP_STOPS.find(x => x[0] === stopSt())[2])) : ''}
-    ${g(st('Aviso nos últimos segundos', seg('tick', [['som', 'Som'], ['vibra', 'Vibração'], ['ambos', 'Os dois'], ['off', 'Nenhum']], S.g.tick || 'som')) + '<button class="mlink press" data-tj="fine"><span>Ajustes finos</span><span>›</span></button>')}
+    ${g(st('Aviso nos últimos segundos', seg('tick', [['som', 'Som'], ['vibra', 'Vibração'], ['ambos', 'Os dois'], ['off', 'Nenhum']], S.g.tick || 'som')) + mnLink('data-tj="fine"', 'Ajustes finos'))}
     <p class="tj-p">${NET.role === 'host' ? 'Vale em todos os jogos e para todos da sala.' : 'Vale em todos os jogos.'} A duração fica nas regras de cada jogo.</p></div>
     <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="close">${back}</button></div>`;
 }
 function tjOpen(){ MV.tjFine = 0; pvBack = win === 'room' ? {tab: gtab, st: sheetBody.scrollTop} : null; openSheet('tp'); }
-function tjGo(p){ MV.tjFine = p; syncSheet(); const b = sheetBody.querySelector('.tj-b'); b.scrollTop = 0; if (!calm()) b.animate([{transform:`translateX(${p ? 36 : -36}px)`, opacity:0}, {transform:'none', opacity:1}], {duration:260, easing:'cubic-bezier(.22,1.1,.36,1)'}); }
+function tjGo(p){ sheetSwap(() => { MV.tjFine = p; syncSheet(); const b = sheetBody.querySelector('.tj-b'); b.scrollTop = 0; }, !p); }
 /* de volta ao jogo: a linha de onde a pessoa saiu acende por um instante */
 function tjGlow(){ const r = modeEl.querySelector('[data-m=tlook]'); if (r && !calm()) r.animate([{backgroundColor:'color-mix(in srgb,var(--accent) 35%,transparent)'}, {backgroundColor:'color-mix(in srgb,var(--accent) 0%,transparent)'}], {duration:900}); }
-$('#tjBack').addEventListener('click', () => tjGo(0));
+$('#tjBack').addEventListener('click', () => { if (win === 'room') gGo('modos'); else tjGo(0); });
 sheetBody.addEventListener('click', e => {
   const b = e.target.closest('[data-tj]'); if (!b) return; const a = b.dataset.tj;
   if (a === 'open') tjOpen(); else if (a === 'close') sheetBack(); else if (a === 'fine' || a === 'styles') tjGo(a === 'fine' ? 1 : 0);
@@ -12610,28 +12593,29 @@ sheetBody.addEventListener('click', e => {
 function roundActs(){
   if (NET.role !== 'host') return '';
   const rm = revModeNow();
-  return `<div class="room-act">${rm !== 'each' && NET.phase === 'writing' ? '<button class="nbtn press" data-g="reveal">Revelar agora</button>' : ''}${rm === 'each' && G && G.mode === 'fluxo' ? '<button class="nbtn press" data-g="collect">Conferir respostas</button>' : ''}${!G ? '<button class="nbtn pri press" data-g="round">Nova rodada</button>' : ''}</div>`;
+  return `<div class="mn-ls room-act" data-k="acoes">${rm !== 'each' && NET.phase === 'writing' ? '<button class="nbtn press" data-g="reveal">Revelar agora</button>' : ''}${rm === 'each' && G && G.mode === 'fluxo' ? '<button class="nbtn press" data-g="collect">Conferir respostas</button>' : ''}${!G ? '<button class="nbtn pri press" data-g="round">Nova rodada</button>' : ''}</div>`;
 }
-let zeroArm = 0;
+const gLsLink = () => mnLink('data-g="gotab" data-tab2="rodada"', 'Regras da lousa', '', 'sliders') + optN(esc(rodadaSummary().replace(/ · /g, ', ') + '.'));
+/* o que dá para fazer agora, logo abaixo do que está acontecendo */
+const gNowHTML = () => { const l = lsTimeHTML() + (lsOn() ? gLsLink() : NET.role === 'host' ? tjLink(`O tempo fica nas regras do jogo. ${RD_OWN[G.mode]}`) : ''); return `<div class="gc-now">${roundActs()}${l ? `<div class="mgroup">${l}</div>` : ''}</div>`; };
 function gameHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host';
   if (gtab === 'sala') return roomHTML();
   if (gtab === 'modos'){
     // fora da sala: mostra o que dá para jogar; criar ou entrar fica na aba Sala
-    if (!inRoom) return `<div class="sec"><div class="note">Todos entram na mesma sala, cada um no seu celular. Quem cria a sala escolhe o jogo, ou fica só na lousa.</div>
-      <div class="nv-row" style="margin-top:12px"><button class="nbtn pri press" data-g="gotab" data-tab2="sala">Criar ou entrar numa sala</button></div></div>
-      <div class="sec gc-sec gc-out"><div class="sec-t">Jogos</div>${gamePickHTML(false, true)}</div>`;
-    return `<div class="sec gc-sec">${gamePickHTML(host, false)}</div>`;
+    if (!inRoom) return `<div class="mgroup"><p class="mdesc mn-p">Todos entram na mesma sala, cada um no seu celular. Quem cria a sala escolhe o jogo, ou fica só na lousa.</p></div><button class="nbtn pri press mn-w" data-g="gotab" data-tab2="sala">Criar ou entrar numa sala</button>
+      <div class="mgroup">${lsTimeHTML()}${gLsLink()}</div><div class="gc-sec gc-out"><div class="mgt">Jogos</div>${gamePickHTML(false, true)}</div>`;
+    return `<div class="gc-sec">${gamePickHTML(host, false)}</div>`;
   }
   if (gtab === 'rodada') return rodadaHTML();
   // placar
-  if (G && G.mode === 'fluxo') return `<div class="sec"><div class="sec-t">Segue o Fluxo · rodada ${G.round}</div>${fishTable(null, NET.role === 'host')}
+  if (G && G.mode === 'fluxo') return `<div class="sec"><div class="mgt">Segue o Fluxo · rodada ${G.round}</div>${fishTable(null, NET.role === 'host')}
       <div class="flx-bar"><span class="flx-bf" style="--p:${Math.max(0, G.left / G.cfg.pool * 100).toFixed(1)}%"></span></div>${fsub(`${G.left} de ${G.cfg.pool} peixes ainda no cardume. Vence quem tiver menos.${NET.role === 'host' ? ' − e + corrigem o placar de qualquer um, inclusive de quem saiu.' : ''}`)}
       ${NET.role === 'host' && G.hist && G.hist.length && G.phase === 'write' ? `<div class="nv-row" style="margin-top:12px"><button class="nbtn press" data-g="undoround">Reabrir a rodada ${G.hist[G.hist.length - 1].round}</button></div>` : ''}</div>`;
   if (gSealed()) return `<div class="sec"><div class="sec-t">${MODE_NM[G.mode]} · última rodada</div>${sealHTML('O total e os lugares saem na final.')}</div>`;
   // Adedonha em andamento: a classificação da partida vem primeiro; o placar da sala soma as partidas
   const playing = G && !['setup', 'end'].includes(G.phase);
-  const zeroBtn = (k) => playing ? fsub('Termine o jogo para zerar o placar.') : `<div class="nv-row" style="margin-top:12px"><button class="nbtn press ${zeroArm > Date.now() ? 'warn' : ''}" data-g="${k}">${zeroArm > Date.now() ? 'Toque de novo para zerar' : 'Zerar placar'}</button></div>${zeroArm > Date.now() ? fsub('Todos os pontos voltam para 0.') : ''}`;
+  const zeroBtn = k => playing ? fsub('Termine o jogo para zerar o placar.') : `<button class="nbtn press mn-w" data-g="${k}">Zerar placar</button>`, mine = t => `<div class="mgroup">${mnG('showScore', S.g.showScore, t)}</div>`;
   const conTab = G && G.mode === 'con' && G.phase !== 'setup' ? (() => { const tot = id => (G.totals[id] || 0), ids = gAll().sort((a, b) => tot(b) - tot(a) || (G.stars[b] || 0) - (G.stars[a] || 0));
     return `<div class="sec"><div class="sec-t">Junta 5 · ${G.phase === 'end' ? 'fim da partida' : `rodada ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${ptTx(tot(id))}${G.stars[id] ? ` ${ico('star')}${G.stars[id]}` : ''}</b></div>`).join('')}</div>${fsub(`Pontos somados ao fim de cada rodada. Desempate: mais matches ${ico('star')}.`)}</div>`; })() : '';
   const stopTab = G && G.mode === 'stop' && G.phase !== 'setup' ? (() => {
@@ -12645,10 +12629,10 @@ function gameHTML(){
     return `<div class="sec"><div class="sec-t">${MODE_NM[G.mode]} · ${G.phase === 'end' ? 'fim da partida' : `${caOn() ? 'pergunta' : 'rodada'} ${G.round}`}</div><div class="plist">${ids.map((id, i) => `<div class="gsrow pvok ${id === myId() ? 'me' : ''}" data-pv="${id}"><span class="gsn">${i + 1}º</span>${avChip(id)}<span class="gsname">${esc(gName(id))}</span><b class="gspts">${ptTx(tot(id))}</b></div>`).join('')}</div>${fsub(tcOn() ? 'Pontos somados ao fim de cada desenho.' : caOn() ? 'Pontos somados a cada pergunta.' : 'Pontos somados ao fim de cada rodada.')}</div>`; })() : '';
   if (NET.role) return `${stopTab}${conTab}${rsTab}${imTab}${ssTabHTML()}<div class="sec"><div class="sec-t">Placar da sala</div><div class="plist">${NET.roster.map(r => playerRow(r, host)).join('')}</div>
       ${fsub('Soma todas as partidas jogadas na sala.')}${host ? zeroBtn('zeroNet') : fsub('O anfitrião muda os pontos.')}</div>
-      <div class="sec"><div class="f-row"><span class="f-lb">Exibir meus pontos no quadro</span>${tg('data-gtg="showScore"', S.g.showScore)}</div></div>`;
+      ${mine('Exibir meus pontos no quadro')}`;
   return `<div class="sec"><div class="sec-t">Placar</div><div class="plist">${S.profiles.map(q => playerRow({id:q.id, name:q.name, icon:q.icon, accent:q.accent, score:q.score || 0}, true)).join('')}</div>
       ${zeroBtn('zero')}</div>
-      <div class="sec"><div class="f-row"><span class="f-lb">Exibir pontos no quadro</span>${tg('data-gtg="showScore"', S.g.showScore)}</div></div>`;
+      ${mine('Exibir pontos no quadro')}`;
 }
 /* ---------- janela Sala ---------- */
 function ago(t){ const s = Math.round((Date.now() - t) / 1000); return s < 8 ? 'agora' : s < 60 ? `${s} s` : `${Math.floor(s/60)} min`; }
@@ -12659,36 +12643,24 @@ function feedHTML(){
 }
 function renderFeed(){ if (win !== 'room' || gtab !== 'sala') return; const el = sheetBody.querySelector('#feed'); if (el) el.innerHTML = feedHTML(); }
 const BSTYLES = [['fala','Fala'],['pensamento','Pensamento'],['live','Live'],['quadrinho','Gibi'],['postit','Post-it'],['lateral','Lateral']];
-function balloonsHTML(){
-  const bs = S.g.balS || 'fala';
-  return `<div class="sec"><div class="sec-t">Balões</div>${seg('balf', [['0','Desligados'],['1','Poucos'],['2','Normal'],['3','Muitos']], String(nz(S.g.balF, 2)))}
-      ${fsub(['Nenhum aviso na tela.','Só quando alguém entra, sai ou fica pronto.','Avisos do que cada um está fazendo, de vez em quando.','Avisos a toda hora. Para quem gosta de fofoca.'][nz(S.g.balF, 2)])}
-      <div class="bstyles">${BSTYLES.map(([k, l]) => `<button class="press" data-bs="${k}" ${pressed(k === bs)}>${l}</button>`).join('')}</div>
-      <div class="nv-row" style="margin-top:10px"><button class="nbtn press" data-g="baltest">Testar</button></div></div>`;
-}
 function roomHTML(){
   if (!netOK) return `<div class="sec"><div class="note">Indisponível nesta versão. Abra o app pelo endereço do site para jogar em grupo.</div></div>`;
   if (!NET.role){
     const on = (S.g.netMode || 'online') === 'online';
-    return `<div class="sec"><div class="sec-t">Você entra como</div><button class="idrow press" data-g="player">${(() => { const ac = /^#[0-9a-f]{6}$/i.test(P().accent || '') ? P().accent : '#ffad2a'; return `<span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(P())}</span>`; })()}<span class="idn"><b>${esc(P().name || 'Jogador')}</b><small>${/^Jogador \d+$/.test(P().name || '') ? 'Escolha seu nome, cor e ícone' : 'Mudar nome, cor e ícone'}</small></span><i class="chev">›</i></button></div>
-      <div class="sec"><div class="room-btns" style="margin-top:0"><button class="rbtn press" data-g="create">${svg('<path d="M12 5v14M5 12h14"/>', 2.2)}<span>Criar sala</span></button>
+    return `<div class="mgt">Você entra como</div><div class="mgroup"><button class="mrow idrow press"data-g="player">${(() => { const ac = /^#[0-9a-f]{6}$/i.test(P().accent || '') ? P().accent : '#ffad2a'; return `<span class="mav" style="--c:${ac};--oc:${lum(ac) > .78 ? '#161616' : '#fff'}">${avatarHTML(P())}</span>`; })()}<span class="idn"><b>${esc(P().name || 'Jogador')}</b><small>${/^Jogador \d+$/.test(P().name || '') ? 'Escolha seu nome, cor e ícone' : 'Mudar nome, cor e ícone'}</small></span>${mixSv(MIX_I.go, 'mix-gv')}</button></div>
+      <div class="room-btns"><button class="rbtn press" data-g="create">${svg('<path d="M12 5v14M5 12h14"/>', 2.2)}<span>Criar sala</span></button>
       <button class="rbtn press" data-g="join">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>', 2)}<span>Entrar na sala</span></button></div>
-      ${fsub(on ? (onlineOK() ? 'Quem cria recebe um código de 4 números. Os outros entram com o código ou lendo o QR.' : 'Modo online indisponível aqui. Abra o app pelo endereço do site.') : 'Sem internet: todos no mesmo Wi-Fi ou no roteador do celular de quem cria. A entrada é pelo QR, nos dois sentidos.')}</div>
-      <div class="sec"><div class="sec-t">Conexão</div>${seg('netmode', [['online','Com internet'],['offline','Sem internet']], on ? 'online' : 'offline')}</div>`;
+      <p class="mfoot">${on ? (onlineOK() ? 'Quem cria recebe um código de 4 números. Os outros entram com o código ou lendo o QR.' : 'Modo online indisponível aqui. Abra o app pelo endereço do site.') : 'Sem internet: todos no mesmo Wi-Fi ou no roteador do celular de quem cria. A entrada é pelo QR, nos dois sentidos.'}</p>
+      <div class="mgt">Conexão</div>${seg('netmode', [['online','Com internet'],['offline','Sem internet']], on ? 'online' : 'offline')}`;
   }
-  const host = NET.role === 'host';
+  const host = NET.role === 'host', on = host && NET.mode === 'online', tv = tvPeers().length, cb = (g, ic, t, x) => `<button class="rm-b press ${x || ''}" data-g="${g}">${mnI(ic)}${t}</button>`;
   const gal = NET.gallery || (NET.secret ? null : Object.entries(NET.live).filter(([id]) => id !== myId()).map(([id, d]) => Object.assign({id}, d)));
-  return `<div class="sec">${host && NET.mode === 'online' ? `<div class="codebar"><div class="cbk"><span>Código da sala</span><b>${NET.code}</b></div><div class="cba"><button class="nbtn press" data-g="invite">${svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>', 2)}Convidar</button><button class="nbtn press ${tvPeers().length ? 'on' : ''}" data-g="tv">${svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', 2)}${tvPeers().length ? `Telão ${ico('ok')}` : 'Telão'}</button></div></div>` : `<div class="sec-t">${host ? 'Sua sala' : 'Sala de ' + esc(NET.hostName)}</div>`}
-      <div class="plist">${NET.roster.map(r => playerRow(r, false, host, r.st === 'off' ? '' : netWay(r.id))).join('')}</div>
-      <div class="nv-row" style="margin-top:12px">${host ? (NET.mode === 'online' ? '' : '<button class="nbtn press" data-g="invite">Convidar</button>') + '<button class="nbtn danger press" data-g="end">Encerrar sala</button>' : '<button class="nbtn quiet press" data-g="leave">Sair da sala</button>'}</div></div>
-    <div class="sec"><div class="sec-t">Rodada</div><div class="rsum" style="margin:0 0 10px">${esc(rodadaSummary())}</div>
-      ${roundActs()}
-      <div class="nv-row" style="margin-top:8px">${host ? '<button class="nbtn press" data-g="gotab" data-tab2="modos">' + (G ? 'Trocar jogo' : 'Escolher um jogo') + '</button>' : ''}<button class="nbtn press" data-g="gotab" data-tab2="rodada">${host ? 'Opções da rodada' : 'Ver regras'}</button></div></div>
-    <div class="sec"><div class="sec-t">Quadros dos outros</div>
-      ${host ? seg('peek', [['0','Escondidos'],['1','Visíveis']], NET.secret ? '0' : '1') : ''}
-      ${fsub(NET.secret ? (host ? 'Ninguém vê o quadro dos outros antes da revelação.' : 'O anfitrião deixou os quadros escondidos até a revelação.') : 'Todos podem espiar aqui, ao vivo, o que os outros estão fazendo.')}
-      ${gal && gal.length ? `<div class="gal" style="margin-top:10px">${gal.map(g => `<button class="gitem" data-gal="${g.id}"><span class="gm" data-mini="${g.id}"></span><span class="gl"><span class="pi" style="color:${g.accent}">${g.icon && ICONS[g.icon] ? svg(ICONS[g.icon], 2) : '<i class="dot"></i>'}</span>${esc(g.name || 'Jogador')}</span></button>`).join('')}</div>` : ''}</div>
-    <div class="sec"><div class="sec-t">${NET.gallery ? 'Respostas e atividade' : 'Atividade'}</div><div class="feed" id="feed">${feedHTML()}</div></div>`;
+  return `${on ? `<div class="rm-c"><div class="rm-h"><span class="rm-l">Código da sala</span><span class="rm-d" aria-label="${NET.code}">${String(NET.code).split('').map(x => `<b class="rm-n">${x}</b>`).join('')}</span></div><div class="rm-bs">${cb('invite', 'invite', 'Convidar')}${cb('tv', tv ? 'ok' : 'tv', tv ? 'Telão ligado' : 'Telão', tv ? 'on' : '')}</div></div>` : ''}
+    <div class="mgt mn-h2"><span>${host ? 'Jogadores' : 'Sala de ' + esc(NET.hostName)}</span><span class="mn-hs">${NET.roster.filter(r => r.st !== 'off').length} na sala</span></div>
+    <div class="plist">${NET.roster.map(r => playerRow(r, false, host, r.st === 'off' ? '' : netWay(r.id))).join('')}</div>${host && !on ? '<button class="nbtn press mn-w" data-g="invite">Convidar</button>' : ''}
+    ${gal && gal.length ? `<div class="mgt">Espiar os quadros</div><div class="gal">${gal.map(g => `<button class="gitem" data-gal="${g.id}"><span class="gm" data-mini="${g.id}"></span><span class="gl"><span class="pi" style="color:${g.accent}">${g.icon && ICONS[g.icon] ? svg(ICONS[g.icon], 2) : '<i class="dot"></i>'}</span>${esc(g.name || 'Jogador')}</span></button>`).join('')}</div>` : NET.secret && !host ? '<p class="mfoot">O anfitrião deixou os quadros escondidos até a revelação.</p>' : ''}
+    <div class="mgt">${NET.gallery ? 'Respostas e atividade' : 'Atividade'}</div><div class="mgroup"><div class="feed" id="feed">${feedHTML()}</div></div>
+    <button class="nbtn press mn-w mn-wx ${host ? 'danger' : 'quiet'}" data-g="${host ? 'end' : 'leave'}">${host ? 'Encerrar sala' : 'Sair da sala'}</button>`;
 }
 function galList(){ return NET.gallery || Object.entries(NET.live).map(([id, d]) => Object.assign({id}, d)); }
 function afterGameRender(){
@@ -13039,7 +13011,7 @@ function rsTimeUp(){
 const rsAv = (id, extra) => avChip(id, extra);
 const RS_I = {die:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/>', bag:'<path d="M8 6c0-2 2-3 4-3s4 1 4 3"/><path d="M7 6h10l2 5v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7z"/><path d="M9 6l3 3 3-3"/>', swap:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>', eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>', undo:'<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/>', trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', eraser:'<path d="M7 21h11M5 13l8-8a2.5 2.5 0 0 1 3.5 0l2.5 2.5a2.5 2.5 0 0 1 0 3.5L11 19H8z"/><path d="M9.5 8.5l6 6"/>', star:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
 const RS_ST = {bagN:[1, 1, 10, ''], swaps:[1, 0, 5, ''], rounds:[1, 1, 8, ''], dt:[5, 0, 300, 's'], gt:[5, 0, 180, 's'], maxp:[2, 2, 12, '']};   // [passo, mínimo, máximo, unidade]
-const rsStepper = (k, v, txt) => `<div class="mstep"><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="-1">−</button><b>${k === 'maxp' ? (txt != null ? txt : v) : `<button class="mstn" data-rs="num" data-k="${k}" aria-label="Digitar o valor">${txt != null ? txt : v}</button>`}</b><button class="sbtn press" data-rs="cfg" data-k="${k}" data-d="1">+</button></div>`;
+const rsStepper = (k, v, txt) => mnStep(`data-rs="cfg" data-k="${k}"`, k !== 'maxp' && `data-rs="num" data-k="${k}"`, txt != null ? txt : v);
 const rsTime = v => v ? tmTx(v) : 'sem limite';
 function rsHead(title, sub){
   return mHead(title, sub + tpBar, tpNum);
@@ -13056,13 +13028,12 @@ function rsSetupHTML(){
   return `${mHead('Rabisco Sem Fio', 'preparação')}${pdBar()}<div class="mb">
     <div class="mrules"><p>Cada um desenha uma <b>palavra secreta</b> na lousa. O próximo vê só o desenho e <b>dá um palpite</b>; o seguinte <b>desenha o palpite</b>, e assim até o fim do caderno. Depois a mesa abre os cadernos e vê no que a palavra virou. Cada um fica com o próprio celular.</p></div>
     ${optB()}
-    <div class="mgt">Palavras</div><div class="mgroup">
-    <div class="mrow col"><span>De onde vêm as palavras</span>${seg('rsrc', [['cards', 'Cartas do jogo'], ['bag', 'Saco preto'], ['app', 'Banco do app']], c.src)}</div>
-    ${optD({cards:'Para quem tem as cartas: cada um tira uma e digita a palavra no app.', bag:'Cada um escreve palavras ou expressões, e o app sorteia entre todos, sem repetir.', app:'O app dá a cada um uma carta com 6 palavras.'}[c.src])}
-    ${c.src === 'app' ? `<div class="mrow"><span>Personagens e cultura pop</span>${tg('data-rs="tg" data-k="pop"', c.pop)}</div>${optD(c.pop ? 'As cartas misturam personagens, filmes e famosos com as palavras comuns.' : 'As cartas trazem só palavras comuns.')}` : ''}
+    <div class="mgt">De onde vêm as palavras</div>${mnPick('rsrc', [['cards', 'Cartas do jogo', '', 'cards', '#5fc9e8'], ['bag', 'Saco preto', '', 'bag', '#b993ff'], ['app', 'Banco do app', '', 'list', '#ffad2a']], c.src)}
+    ${optD({cards:'Para quem tem as cartas: cada um tira uma e digita a palavra no app.', bag:'Cada um escreve palavras ou expressões, e o app sorteia entre todos, sem repetir.', app:'O app dá a cada um uma carta com 6 palavras.'}[c.src])}<div class="mgroup">
+    ${c.src === 'app' ? `${mnTog('data-rs="tg" data-k="pop"', c.pop, 'pop', 'Personagens e cultura pop')}${optD(c.pop ? 'As cartas misturam personagens, filmes e famosos com as palavras comuns.' : 'As cartas trazem só palavras comuns.')}` : ''}
     ${c.src === 'bag' ? `<div class="mrow"><span>Palavras de cada um</span>${rsStepper('bagN', c.bagN)}</div>
       ${optN(`${n} ${n === 1 ? 'jogador' : 'jogadores'}: até <b>${n * c.bagN}</b> palavras no saco. Cada rodada usa ${n}${c.swaps ? ', mais as trocas' : ''}.`)}${optD('Quantas cada um põe no saco. Se faltar, o app completa com o banco dele.')}
-      <div class="mrow"><span>Ninguém pega a própria palavra</span>${tg('data-rs="tg" data-k="own"', c.own)}</div>${optD(c.own ? 'No sorteio, quem escreveu a palavra não a recebe.' : 'No sorteio, qualquer um pode receber a palavra que escreveu.')}`
+      ${mnTog('data-rs="tg" data-k="own"', c.own, 'own', 'Ninguém pega a própria palavra')}${optD(c.own ? 'No sorteio, quem escreveu a palavra não a recebe.' : 'No sorteio, qualquer um pode receber a palavra que escreveu.')}`
     : `<div class="mrow col"><span>Escolha da palavra</span>${seg('rpick', [['dice', 'Dado'], ['choose', 'Cada um escolhe']], c.pick)}</div>
       ${optD(c.pick === 'dice' ? 'Um dado sorteia qual palavra da carta vale.' : 'Cada um escolhe uma palavra da carta.')}`}
     <div class="mrow"><span>${cardsLike ? 'Trocas de carta por rodada' : 'Trocas de palavra por rodada'}</span>${rsStepper('swaps', c.swaps, c.swaps || 'sem trocas')}</div>
@@ -13073,11 +13044,10 @@ function rsSetupHTML(){
     <div class="mrow"><span>Tempo para palpitar</span>${rsStepper('gt', c.gt, rsTime(c.gt))}</div>${optD(c.gt ? 'Quando acaba, o palpite segue como estiver.' : 'A página fecha quando todos enviam o palpite.')}
     <div class="mrow"><span>Máximo de páginas</span>${rsStepper('maxp', c.maxp)}</div>
     ${optN(`Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${S}</b> páginas por caderno.`)}${optD(`Em mesas grandes, o caderno para antes de passar por todos. ${odd ? 'Mesa ímpar: cada um desenha a palavra de outra pessoa.' : 'Mesa par: cada um desenha a própria palavra.'} A última página é sempre um palpite.`)}
-    <button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>
-    </div><div class="mgt">Pontos</div><div class="mgroup">
-    <div class="mrow col"><span>Pontuação</span>${seg('rscore', [['comp', 'Competitiva'], ['friend', 'Amistosa'], ['none', 'Sem pontos']], c.score)}</div>
+    ${mnTempo()}
+    </div><div class="mgt">Pontos</div>${mnPick('rscore', [['comp', 'Competitiva', '', 'trophy', '#ffad2a'], ['friend', 'Amistosa', '', 'heart', '#ff8fb1'], ['none', 'Sem pontos', '', 'smile', '#3fdc8c']], c.score)}
     ${optD({comp: 'Palpite certo vale 1 pt. Desenho que levou ao palpite certo vale 1 pt. O dono ganha 1 pt se o último palpite acertar a palavra. O anfitrião confere no fim de cada caderno.', friend: 'O desenho e o palpite favoritos valem 1 pt cada. O dono ganha 1 pt se o último palpite acertar a palavra.', none: 'Só diversão, sem placar.'}[c.score])}
-    </div><div class="mgt">Revelação</div><div class="mgroup">
+    <div class="mgt">Revelação</div><div class="mgroup">
     <div class="mrow col"><span>Palavra secreta</span>${seg('rwat', [['last', 'No final'], ['first', 'No começo']], c.wordAt)}</div>
     ${optD(c.wordAt === 'last' ? 'O caderno abre no primeiro desenho, e a palavra só aparece no fim.' : 'A palavra aparece primeiro, e os desenhos vêm em seguida.')}
     <div class="mrow col"><span>Quem vira os cartões</span>${seg('rrev', [['owner', 'Dono do caderno'], ['host', 'Anfitrião']], c.revBy)}</div>
@@ -13487,8 +13457,8 @@ const SS_I = {corn:'<path d="M6 10.5 7.6 21h8.8L18 10.5zM10.2 10.5l.5 10.5M13.8 
   plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>', spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
   tilt:'<rect x="5" y="7" width="14" height="10" rx="2" transform="rotate(-18 12 12)"/><path d="M3 18c2.5 2 5.5 2.6 8.5 2"/>', taps:'<circle cx="12" cy="9" r="3"/><circle cx="12" cy="9" r="6.5" opacity=".5"/><path d="M12 15v6"/>', halves:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 5v14"/>',
   card:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 8h14"/>', sign:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="6" cy="9" r=".8" fill="currentColor"/><circle cx="18" cy="9" r=".8" fill="currentColor"/><circle cx="6" cy="15" r=".8" fill="currentColor"/><circle cx="18" cy="15" r=".8" fill="currentColor"/>'};
-const ssI = (k, w) => svg(SS_I[k] || ICO[k] || ICONS[k] || '', w || 2.1);
-const ssCl = s => s.replace('<svg ', '<svg class="ss-ic" '), ssIc = (k, w) => ssCl(ssI(k, w));   // ícone com classe própria: a regra de tamanho cita .ss-ic, nunca "svg" solto
+const ssI = (k, w) => svg(SS_I[k] || ICO[k] || ICONS[k] || '', w || 2.1, 'ss-iv');   // todo ícone do modo já nasce com classe
+const ssCl = s => s.includes('class="ss-iv"') ? s.replace('class="ss-iv"', 'class="ss-iv ss-ic"') : s.replace('<svg ', '<svg class="ss-iv ss-ic" '), ssIc = (k, w) => ssCl(ssI(k, w));   // ícone com classe própria: a regra de tamanho cita .ss-ic, nunca "svg" solto
 /* categorias do banco de palavras: id, nome, cor, ícone. A ordem é a do arquivo palavras.js (índice da coluna 2) */
 const SS_CATS = [['animais', 'Animais', '#3ddc84', 'paw'], ['comidas', 'Comidas e bebidas', '#ffad2a', 'pizza'], ['frutas', 'Frutas e legumes', '#ff7a45', 'apple'], ['objetos', 'Objetos', '#b993ff', 'lamp'],
   ['lugares', 'Lugares', '#5aa9ff', 'pin'], ['profissoes', 'Profissões', '#ff8fb1', 'brief'], ['musica', 'Música e instrumentos', '#ffd24a', 'music'], ['esportes', 'Esportes e jogos', '#ff5d6c', 'ball'],
@@ -14232,8 +14202,8 @@ function ssK(w){ const segs = String(w).split(/[\s-]/), L = Math.max(...segs.map
   const one = tot <= 11 || segs.length === 1, line = one ? tot : tot > 24 ? Math.max(L, Math.ceil(tot / 3) + 2) : Math.max(L, Math.ceil(tot / 2) + 1); return Math.min(26, 138 / line).toFixed(2); }
 function ssFace(o){
   const m = ssMeta(o), bt = o.s === 'bag' ? '#d9d4ff' : o.s === 'enc' ? '#ffd9b0' : lum(m.c) > .42 ? '#16130c' : '#fff';
-  return `<div class="ss-band" style="--cc:${m.c};--bt:${bt}">${ssI(m.i, 2.2)}<span>${m.n}</span></div><div class="ss-wd"><b style="--k:${ssK(o.w)}">${esc(o.w)}</b></div>
-    <div class="ss-ft" style="--cc:${o.s === 'bag' ? '#9d8cff' : o.s === 'enc' ? '#fff' : m.c}"><span class="${o.s === 'bag' || o.s === 'enc' ? 'ss-tagb' : ''}">${m.t}</span>${ssI(o.s === 'enc' ? 'gift' : m.i, 2.2)}</div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`;
+  return `<div class="ss-band" style="--cc:${m.c};--bt:${bt}">${ssI(m.i, 2.2)}<span class="ss-band-t">${m.n}</span></div><div class="ss-wd"><b class="ss-wd-b" style="--k:${ssK(o.w)}">${esc(o.w)}</b></div>
+    <div class="ss-ft" style="--cc:${o.s === 'bag' ? '#9d8cff' : o.s === 'enc' ? '#fff' : m.c}"><span class="ss-ft-t ${o.s === 'bag' || o.s === 'enc' ? 'ss-tagb' : ''}">${m.t}</span>${ssI(o.s === 'enc' ? 'gift' : m.i, 2.2)}</div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`;
 }
 /* tamanho da palavra (v137, janela "Carta e letreiro"): "Padrão" é o de sempre (pelo número de letras), com teto no que cabe;
    "Encher a carta" é o maior que cabe dentro das margens (7% da altura na carta, 3% no letreiro). A palavra nunca quebra no meio,
@@ -14345,7 +14315,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     if (clk){ this.left = left; if (!clk.firstChild) TPC.sync(); } }
   mk(o, up){ const c = document.createElement('div'); c.className = 'ss-card' + (up ? ' up' : '') + (o.s === 'enc' ? ' enc' : '') + (o.s === 'bag' && !this.veil ? ' sbag' : ''); c._o = o;
     c._q = SS_JIT[this.jn++ % SS_JIT.length];
-    c.innerHTML = `<div class="ss-clift"></div><div class="ss-cin${o.s === 'enc' ? ' enc' : o.s === 'bag' && !this.veil ? ' sbag' : ''}"><div class="ss-face">${this.veil ? ssF3Face(this.tn.rule) : ssFace(o)}</div><div class="ss-back"><i>${ssI('q', 2.4)}</i>${o.s === 'enc' ? `<div class="ss-eb"><div class="ss-ebh"></div><div class="ss-ebv"></div>${SS_BOW}</div>` : ''}</div><div class="ss-cside"></div></div><div class="ss-cdim"></div>`; return c; }
+    c.innerHTML = `<div class="ss-clift"></div><div class="ss-cin${o.s === 'enc' ? ' enc' : o.s === 'bag' && !this.veil ? ' sbag' : ''}"><div class="ss-face">${this.veil ? ssF3Face(this.tn.rule) : ssFace(o)}</div><div class="ss-back"><i class="ss-back-i">${ssI('q', 2.4)}</i>${o.s === 'enc' ? `<div class="ss-eb"><div class="ss-ebh"></div><div class="ss-ebv"></div>${SS_BOW}</div>` : ''}</div><div class="ss-cside"></div></div><div class="ss-cdim"></div>`; return c; }
   /* o lugar final fica escrito na carta; a animação só conta como ela chega lá, então no fim nada é trocado de repente */
   place(c, d){ const p = ssPos(d, c._q); c.style.transform = ssTr(p); c.style.zIndex = d ? 50 - d : 52; c.style.opacity = 1; c.querySelector('.ss-cdim').style.opacity = p.k; }
   run(c, f, o){ const v = ssFr(f); c.querySelector('.ss-cdim').animate(v.map(p => ({opacity:p.k})), o); return c.animate(v.map(p => ({transform:ssTr(p)})), o); }
@@ -14394,7 +14364,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     pin.style.setProperty('--cc', o.s === 'enc' ? '#ffa04d' : o.s === 'bag' ? '#c9b8ff' : m.c);
     const keep = pin.querySelector('.ss-lamps'); [...pin.children].forEach(x => { if (x !== keep) x.remove(); }); // as lâmpadas ficam (tirar e pôr reinicia o pisca)
     pin.insertAdjacentHTML('beforeend', `<div class="ss-pwm">${ssI(o.s === 'enc' ? 'gift' : m.i, 1.4)}</div><div class="ss-mist"></div><div class="ss-pc">${m.n}</div>
-      <div class="ss-wd"><b style="--k:${blank ? ssK('Prepare-se') : ssK(o.w)}">${blank ? 'Prepare-se' : esc(o.w)}</b></div><div class="ss-pf">${m.t}</div><div class="ss-glow"></div>`);
+      <div class="ss-wd"><b class="ss-wd-b" style="--k:${blank ? ssK('Prepare-se') : ssK(o.w)}">${blank ? 'Prepare-se' : esc(o.w)}</b></div><div class="ss-pf">${m.t}</div><div class="ss-glow"></div>`);
     ssLamps(p); }
   /* monta o palco do zero para o estado de agora (entrou no meio, desfez mais de um, mudou a vez) */
   build(up){
@@ -14416,7 +14386,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
   row(){ const L = this.v.done; let n = 0; while (n < L.length && L[L.length - 1 - n].r === 'o') n++; return Math.max(0, n - 1); }
   score(){ return this.v ? this.v.pts : 0; }
   listAdd(o, r, delay){ const l = this.ref.list; if (!l) return null; const it = document.createElement('div'); it.className = 'ss-li ' + r;
-    it.innerHTML = `<i>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6).replace('<svg ', '<svg class="ico" ')}</i><span>${esc(o.w)}</span>`; l.prepend(it);
+    it.innerHTML = `<i class="ss-li-i">${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6).replace('class="ss-iv"', 'class="ss-iv ico"')}</i><span class="ss-li-t">${esc(o.w)}</span>`; l.prepend(it);
     it.animate([{height:'0px', opacity:0, transform:'translateX(30px)', marginBottom:'-6px', easing:'cubic-bezier(.34,1.3,.64,1)'}, {height:'var(--lih)', opacity:1, transform:'none', marginBottom:'0px'}], {duration:480, delay: delay || 0, fill:'backwards'});
     while (l.children.length > 16) l.lastElementChild.remove(); this.ref.onList && this.ref.onList(); return it; }
   /* o acerto: a carta afunda um tico, salta com o visto, e voa. No Telão e em quem assiste vira a linha nova da lista, em linha reta (nunca passa
@@ -14600,9 +14570,9 @@ function ssKind(){
 }
 const ssPlayOn = () => !!(G && G.mode === 'senha' && G.phase === 'play' && G.tn && !TV.on);
 function ssRolesHTML(tn, cls){
-  if (ssTf()) return `<div class="ss-roles ${cls || ''}"><div class="ss-rl d">${avChip(tn.d[0])}<span class="ss-rlt"><small>Dá a dica</small><b>${ssNm(tn.d[0])}</b></span></div><div class="ss-rl g">${tn.g.length > 1 ? `<span class="ss-f3-avs">${tn.g.slice(0, 3).map(id => avChip(id)).join('')}</span>` : avChip(tn.g[0])}<span class="ss-rlt"><small>${tn.g.length > 1 ? 'Adivinham' : 'Adivinha'}</small><b>${tn.g.length > 1 ? 'A equipe' : ssNm(tn.g[0])}</b></span></div></div>`;
+  if (ssTf()) return `<div class="ss-roles ${cls || ''}"><div class="ss-rl d">${avChip(tn.d[0])}<span class="ss-rlt"><small class="ss-rl-s">Dá a dica</small><b class="ss-rl-b">${ssNm(tn.d[0])}</b></span></div><div class="ss-rl g">${tn.g.length > 1 ? `<span class="ss-f3-avs">${tn.g.slice(0, 3).map(id => avChip(id)).join('')}</span>` : avChip(tn.g[0])}<span class="ss-rlt"><small class="ss-rl-s">${tn.g.length > 1 ? 'Adivinham' : 'Adivinha'}</small><b class="ss-rl-b">${tn.g.length > 1 ? 'A equipe' : ssNm(tn.g[0])}</b></span></div></div>`;
   const g = tn.g[0], d = tn.d;
-  return `<div class="ss-roles ${cls || ''}"><div class="ss-rl g">${avChip(g)}<span class="ss-rlt"><small>Adivinha</small><b>${ssNm(g)}</b></span></div><div class="ss-rl d">${d.length ? avChip(d[0]) : ''}<span class="ss-rlt"><small>Dá a dica</small><b>${d.length > 2 ? 'Todos' : d.map(ssNm).join(' e ') || '–'}</b></span></div></div>`;
+  return `<div class="ss-roles ${cls || ''}"><div class="ss-rl g">${avChip(g)}<span class="ss-rlt"><small class="ss-rl-s">Adivinha</small><b class="ss-rl-b">${ssNm(g)}</b></span></div><div class="ss-rl d">${d.length ? avChip(d[0]) : ''}<span class="ss-rlt"><small class="ss-rl-s">Dá a dica</small><b class="ss-rl-b">${d.length > 2 ? 'Todos' : d.map(ssNm).join(' e ') || '–'}</b></span></div></div>`;
 }
 function ssTurnTitle(tn){ return ssIsTeam(tn.k) ? `Vez da ${esc(ssKName(tn.k))}` : `Vez de ${ssNm(tn.k)}`; }
 function ssPlayHTML(kind){
@@ -14612,19 +14582,19 @@ function ssPlayHTML(kind){
   const ruleTag = ssTf() ? ssF3Tag(tn.rule) : rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : '';
   const endBtn = host && tn.dev !== myId() ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : '';
   if (kind === 'head') return `<div class="ss-headw"><div class="ss-st"></div>
-    <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
-    <div class="ss-tbar"><i></i></div><div class="ss-zones"><span class="z-s">${ssI('skip', 2.4)}<em>Pular</em></span><span class="z-o"><em>Acertou</em>${ssI('ok', 2.6)}</span></div>
-    ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div><div class="ss-tfx"></div></div>`;
-  if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
-    <div class="ss-tbar"><i></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
+    <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b class="ss-sc-b">0</b></div></div>
+    <div class="ss-tbar"><i class="ss-tbar-i"></i></div><div class="ss-zones"><span class="ss-zones-t z-s">${ssI('skip', 2.4)}<em class="ss-zones-e">Pular</em></span><span class="ss-zones-t z-o"><em class="ss-zones-e">Acertou</em>${ssI('ok', 2.6)}</span></div>
+    ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div class="ss-rot-d">${ssI('phone', 2)}<b class="ss-rot-b">Deite o celular</b><span class="ss-rot-t">A carta fica de lado, na testa, com a tela para a mesa</span></div></div><div class="ss-tfx"></div></div>`;
+  if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b class="ss-sc-b">0</b></div></div>
+    <div class="ss-tbar"><i class="ss-tbar-i"></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
     <div class="ss-kp ${er ? 'ss-f3-kp' : ''}"><button class="ss-kb ss-kb-fo press" data-ssk="f">${ssI('foul', 2.4)}<b>Anular</b></button><button class="ss-kb ss-kb-ok press" data-ssk="o">${ssI('ok', 2.8)}<b>Acertou</b></button>${er ? `<button class="ss-kb ss-f3-kb press" data-ssk="e">${ssI('x', 2.8)}<b>Errou</b></button>` : ''}
-      <button class="ss-kb ss-kb-sk ${ssTf() && !tn.rule && !c.tfSk ? 'lock' : ''} press" data-ssk="s">${ssI('skip', 2.4)}<b>${ssTf() && !tn.rule && !c.tfSk ? 'Sem pular' : 'Pular'}</b><small class="ss-kbs"></small></button>
-      <button class="ss-kb ss-kb-un press" data-ssk="u">${ssI('undo', 2.4)}<b>Desfazer</b><small class="ss-kbs">nada ainda</small></button></div>${host ? `<button class="ss-endt in press" data-ss="endturn">Encerrar a vez</button>` : ''}<div class="ss-tfx"></div></div>`;
-  if (kind === 'guess') return `<div class="ss-gw"><div class="ss-gtop">${ssRolesHTML(tn)}</div>${ruleTag}<div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i></i></div>
-    <div class="ss-gsc"><b>0</b><span>acertos</span></div><div class="ss-ghits"></div><p class="ss-gnote">${c.where === 'tv' || tn.lr ? 'A senha aparece na TV e no celular de quem dá a dica. Não vire para trás!' : 'A senha está no celular da testa. Não espie!'}</p>${endBtn}</div>`;
-  if (kind === 'wait') return `<div class="ss-gw"><div class="ss-gtop"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ssRolesHTML(tn)}</div><div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i></i></div><p class="ss-gnote">Acompanhe pela TV ou pela mesa.</p>${endBtn}</div>`;
-  return `<div class="ss-ww"><div class="ss-wh"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ruleTag}</div><div class="ss-whr">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div><div class="ss-tbar"><i></i></div>
-    <div class="ss-st"></div>${ssTf() ? '<p class="ss-gnote ss-f3-md">O anfitrião marca os acertos.</p>' : '<div class="ss-wl"><h6>Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div></div>'}${endBtn}<div class="ss-tfx"></div></div>`;
+      <button class="ss-kb ss-kb-sk ${ssTf() && !tn.rule && !c.tfSk ? 'lock' : ''} press" data-ssk="s">${ssI('skip', 2.4)}<b>${ssTf() && !tn.rule && !c.tfSk ? 'Sem pular' : 'Pular'}</b><small class="ss-kb-s ss-kbs"></small></button>
+      <button class="ss-kb ss-kb-un press" data-ssk="u">${ssI('undo', 2.4)}<b>Desfazer</b><small class="ss-kb-s ss-kbs">nada ainda</small></button></div>${host ? `<button class="ss-endt in press" data-ss="endturn">Encerrar a vez</button>` : ''}<div class="ss-tfx"></div></div>`;
+  if (kind === 'guess') return `<div class="ss-gw"><div class="ss-gtop">${ssRolesHTML(tn)}</div>${ruleTag}<div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i class="ss-tbar-i"></i></div>
+    <div class="ss-gsc"><b class="ss-gsc-b">0</b><span class="ss-gsc-t">acertos</span></div><div class="ss-ghits"></div><p class="ss-gnote">${c.where === 'tv' || tn.lr ? 'A senha aparece na TV e no celular de quem dá a dica. Não vire para trás!' : 'A senha está no celular da testa. Não espie!'}</p>${endBtn}</div>`;
+  if (kind === 'wait') return `<div class="ss-gw"><div class="ss-gtop"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ssRolesHTML(tn)}</div><div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i class="ss-tbar-i"></i></div><p class="ss-gnote">Acompanhe pela TV ou pela mesa.</p>${endBtn}</div>`;
+  return `<div class="ss-ww"><div class="ss-wh"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ruleTag}</div><div class="ss-whr">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b class="ss-sc-b">0</b></div></div><div class="ss-tbar"><i class="ss-tbar-i"></i></div>
+    <div class="ss-st"></div>${ssTf() ? '<p class="ss-gnote ss-f3-md">O anfitrião marca os acertos.</p>' : '<div class="ss-wl"><h6 class="ss-wl-h">Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div></div>'}${endBtn}<div class="ss-tfx"></div></div>`;
 }
 /* o relógio da vez para o TPC: onde ele fica, e o tempo que está à vista (o do palco, que já desconta o que ainda vai chegar) */
 function ssTpAt(){
@@ -14684,7 +14654,7 @@ function ssPlayTick(){
     const clk = el.querySelector('.ss-clk'), bar = el.querySelector('.ss-tbar i');
     ssCdTick(el, tn, now); if (clk){ el._left = left; if (!clk.firstChild) TPC.sync(); }
     if (bar){ bar.style.transform = `scaleX(${1 - k})`; bar.style.backgroundColor = col; }
-    const g = el.querySelector('.ss-gsc b'); if (g && g.textContent !== String(v.ok)){ g.textContent = v.ok; g.animate([{scale:'1.4', easing:'cubic-bezier(.34,1.7,.64,1)'}, {scale:'1'}], {duration:420}); const h = el.querySelector('.ss-ghits'); if (h) h.innerHTML = Array.from({length: Math.min(30, v.ok)}, () => `<i>${ssI('ok', 3)}</i>`).join(''); }
+    const g = el.querySelector('.ss-gsc b'); if (g && g.textContent !== String(v.ok)){ g.textContent = v.ok; g.animate([{scale:'1.4', easing:'cubic-bezier(.34,1.7,.64,1)'}, {scale:'1'}], {duration:420}); const h = el.querySelector('.ss-ghits'); if (h) h.innerHTML = Array.from({length: Math.min(30, v.ok)}, () => `<i class="ss-ghits-i">${ssI('ok', 3)}</i>`).join(''); }
   }
   // controle: o Pular diz quantos pulos restam; o Desfazer diz o que vai desfazer
   if (el.classList.contains('ss-k-ctl')){
@@ -14704,7 +14674,7 @@ function ssPlayTick(){
 /* Rajada: a lista da vez (no controle e no telão) */
 function ssLrListHTML(tn, v, open, tap){
   const last = {}; v.done.forEach(x => last[x.i] = x.r); const cur = v.Q[0], ok = v.done.filter(x => x.r === 'o').length;
-  return `<h6><span>Lista da vez</span><span>${ok} de ${tn.q.length}</span></h6><div class="ss-lrg" style="--ss-lr:${Math.ceil(tn.q.length / 2)}">${tn.q.map((o, i) => { const r = last[i], isCur = i === cur && open && tn.st === 'go';
+  return `<h6 class="ss-wl-h"><span>Lista da vez</span><span>${ok} de ${tn.q.length}</span></h6><div class="ss-lrg" style="--ss-lr:${Math.ceil(tn.q.length / 2)}">${tn.q.map((o, i) => { const r = last[i], isCur = i === cur && open && tn.st === 'go';
     const st = r === 'o' ? 'o' : r === 'f' ? 'f' : r === 's' ? 's' : '', shut = !open && tn.st === 'go' || G.cfg.lrHide && tn.st === 'go' && !r && !isCur, go = tap && open && tn.st === 'go' && !isCur && v.Q.includes(i);
     return `<${go ? 'button' : 'div'} class="ss-lri ${isCur ? 'cur' : st} ${go ? 'press' : ''}" ${go ? `data-ssgo="${i}" aria-label="Ir para ${esc(o.w)}"` : ''}><span class="n">${r === 'o' ? ssI('ok', 3) : r === 'f' ? ssI('foul', 2.6) : i + 1}</span><span class="w ${o.w.length > 12 && !shut ? 'lg' : ''}">${shut ? '•••' : esc(o.w)}</span></${go ? 'button' : 'div'}>`; }).join('')}</div>`;
 }
@@ -14963,8 +14933,10 @@ const ssPtL = v => v ? ptTx(v) : 'nada', ssSecL = v => v ? v + ' s' : 'nada';
 const SS_LAB = {bagN: v => v || 'nenhuma', bagOld: v => v || 'nenhuma', car: ssAr, par: ssAr, fmul: v => v + '%', time: tmTx, lrTime: tmTx, bagT: tmTx, foulPts: ssPtL, bagPen: ssPtL, encLost: ssPtL, tSkip: ssSecL, tFoul: ssSecL, lrBonus: ssPtL, skipPts: ptTx, encPts: ptTx};
 const SS_STEP = {tfT:1, car:5, par:5, fmul:5, turns:1, goal:1, time:5, tOk:1, tSkip:1, tFoul:1, skips:1, skipPts:1, foulPts:1, sens:2, bagN:1, bagOld:1, bagT:10, bagPen:1, encN:1, encPts:1, encLost:1, rCards:5, lrN:1, lrTime:5, lrBonus:1};
 const SS_UNIT = {tOk:' s', sens:'°'};
-const ssStep = (k, fix) => { const v = G.cfg[k], txt = SS_LAB[k] ? SS_LAB[k](v) : v + (SS_UNIT[k] || ''); return `<div class="mstep"><button class="sbtn press" data-ssc="${k}" data-d="-1" aria-label="Menos">−</button><b>${fix ? txt : `<button class="ss-stn" data-ssn="${k}" aria-label="Digitar o valor">${txt}</button>`}</b><button class="sbtn press" data-ssc="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
-const ssTg = k => tg(`data-sst="${k}"`, G.cfg[k]);
+const ssStep = (k, fix) => { const v = G.cfg[k]; return mnStep(`data-ssc="${k}"`, !fix && `data-ssn="${k}"`, SS_LAB[k] ? SS_LAB[k](v) : v + (SS_UNIT[k] || '')); };
+const ssTog = (l, k, d) => mnTog(`data-sst="${k}"`, G.cfg[k], k, l, d);
+/* seção que começa pela escolha em peças; as linhas que dependem dela vêm num bloco embaixo */
+const ssPick = (t, k, L, d, html, cols) => `<div class="mgt">${t}</div>${mnPick('ss:' + k, L, G.cfg[k], cols)}${optD(d)}${html ? `<div class="mgroup">${html}</div>` : ''}`;
 const ssSec = (t, html) => `<div class="mgt">${t}</div><div class="mgroup">${html}</div>`;
 /* adversário que marca: quem é, conforme o formato, e como é escolhido */
 function ssOppBox(){
@@ -14975,7 +14947,7 @@ function ssOppBox(){
 const ssOppTx = c => c.fmt === 'solo' && c.sgive === 'all' ? '' : `${{teams:'Alguém de outra equipe', rr:'Alguém de fora da dupla', solo:'Alguém que não adivinha nem dá a dica'}[c.fmt]} vê a senha e marca no próprio celular. Não ganha pontos por isso.`;
 function ssRolesBox(){
   const c = G.cfg, lr = c.mode === 'lr', room = c.room === 'on', tvw = lr || c.where === 'tv', R = [];
-  const r = (col, ic, b, t) => R.push(`<div class="ss-role" style="--rc:${col}"><i>${ssI(ic, 2)}</i><div><b>${b}</b><span>${t}</span></div></div>`);
+  const r = (col, ic, b, t) => R.push(`<div class="ss-role" style="--rc:${col}"><i class="ss-role-i">${ssI(ic, 2)}</i><div><b class="ss-role-b">${b}</b><span class="ss-role-t">${t}</span></div></div>`);
   r('#5aa9ff', 'tv', 'Telão (se tiver)', lr ? 'Mostra a senha da vez e a lista. No fim, o que foi acertado, pulado e o que não deu tempo.' : tvw ? 'Mostra a senha em tamanho grande e o que já saiu.' : 'Mostra a mesma carta da testa e o que já saiu, para a mesa acompanhar.');
   if (tvw) r('#ffad2a', 'user', 'Quem adivinha', room ? 'Senta de costas para a TV. O celular dele só mostra o tempo e os acertos; a senha nunca aparece.' : 'Senta de costas para a TV e não segura nada.');
   else r('#ffad2a', 'user', 'Quem adivinha', c.who === 'opp' ? 'Segura o celular da vez na testa. Quem marca é o adversário.' : 'Segura o celular da vez na testa e marca com gestos.');
@@ -14991,10 +14963,10 @@ function ssRolesBox(){
 function ssPlayersBox(){
   const c = G.cfg, room = c.room === 'on', L = ssNames(), on = gPlayers();
   G.cards = G.cards || {}; L.forEach(n => { G.cards[n.id] = {id: n.id, name: n.name, icon: n.icon, accent: n.accent}; }); // avatar dos nomes da lista
-  return `${room ? `<div class="ss-inroom"><span>Na sala</span><div>${on.map(r => `<span class="ss-pchip">${avChip(r.id)}<b>${esc(r.name || 'Jogador')}</b></span>`).join('')}</div></div>` : ''}
+  return `${room ? `<div class="ss-inroom"><span class="ss-inroom-t">Na sala</span><div class="ss-inroom-d">${on.map(r => `<span class="ss-pchip">${avChip(r.id)}<b>${esc(r.name || 'Jogador')}</b></span>`).join('')}</div></div>` : ''}
     <div class="ss-nmh"><span>${room ? 'Sem celular' : 'Quem joga'}<small class="ss-sub">${room ? 'jogam pelo celular do anfitrião' : 'a lista fica salva neste aparelho'}</small></span>${L.length ? `<span class="ss-nmall"><button class="lnk press" data-ss="nmall">Todos</button><button class="lnk press" data-ss="nmnone">Nenhum</button></span>` : ''}</div>
-    <div class="ss-nml">${L.map((n, i) => `<div class="ss-nm ${n.on ? 'on' : ''}"><button class="ss-nmck press" data-ss="nmtg" data-i="${i}" role="checkbox" aria-checked="${!!n.on}" aria-label="Joga">${ssI('ok', 3)}</button>${avChip(n.id)}<b>${esc(n.name)}</b><button class="ss-nmx press" data-ss="nmdel" data-i="${i}" aria-label="Tirar ${esc(n.name)}">${ssI('x', 2.4)}</button></div>`).join('')}</div>
-    <form class="ss-addf" data-ssf="name"><input id="ssNmIn" maxlength="18" placeholder="Nome" autocomplete="off"><button class="nbtn press" type="submit">${ssI('plus', 2.4)}Adicionar</button></form>`;
+    <div class="ss-nml">${L.map((n, i) => `<div class="ss-nm ${n.on ? 'on' : ''}"><button class="ss-nmck press" data-ss="nmtg" data-i="${i}" role="checkbox" aria-checked="${!!n.on}" aria-label="Joga">${ssI('ok', 3)}</button>${avChip(n.id)}<b class="ss-nm-b">${esc(n.name)}</b><button class="ss-nmx press" data-ss="nmdel" data-i="${i}" aria-label="Tirar ${esc(n.name)}">${ssI('x', 2.4)}</button></div>`).join('')}</div>
+    <form class="ss-addf" data-ssf="name"><input class="ss-addf-f" id="ssNmIn" maxlength="18" placeholder="Nome" autocomplete="off"><button class="nbtn press" type="submit">${ssI('plus', 2.4)}Adicionar</button></form>`;
 }
 /* ---------- janela "Carta e letreiro" (v137): forma da carta e do letreiro e tamanho da palavra, com prévia ao vivo ----------
    só o anfitrião abre; cada toque já vale para a partida (ssCfg) e a prévia redesenha com as cartas de verdade (ssFace/setPlate + ssFitWd) */
@@ -15056,11 +15028,11 @@ function ssSetupHTML(){
   const bag = c.src.includes('bag'), bagOnly = bag && c.src.length === 1;
   const est = ssEst();
   const tf = c.mode === 'tf';
-  return `${mHead('Super Senha', 'preparação')}${pdBar()}<div class="mb ss-setup mix-scr">
+  return `${mHead('Super Senha', 'preparação')}${pdBar()}<div class="mb ss-setup">
     <div class="mrules"><p>${tf ? 'Em equipes, as <b>mesmas senhas</b> voltam em três fases: descrição livre, uma palavra só e mímica.' : lr ? 'Quem dá a dica tem <b>uma lista de senhas</b> e corre contra o relógio.' : 'A mesa dá dicas, e alguém adivinha <b>uma senha por vez</b> até o tempo acabar.'} A dica nunca pode dizer a senha.</p></div>
     ${optB()}
-    <div class="mgt">Jogo</div><div class="ss-gpick">${[['nt', 'Carta na Testa', 'card', 'Uma senha por vez, até o tempo acabar'], ['lr', 'Rajada', 'list', 'Uma lista fixa por vez; pular só gira dentro dela'], ['tf', 'Três Fases', 'mask', 'A mesa escolhe as senhas, e elas voltam três vezes: descrição, uma palavra e mímica']].map(([v, n, ic, d]) => `<button class="ss-gp press ${v === 'tf' ? 'ss-f3-gp' : ''}" data-ss="mode" data-v="${v}" aria-pressed="${c.mode === v}"><i class="ss-gpi">${ssI(ic, 2).replace('<svg', '<svg class="ss-gpv"')}</i><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-    <div class="mgt">Regras prontas</div><div class="ss-presets">${ssPresets(c.mode).map(([k, n, ic, col, d]) => `<button class="ss-pset press" data-ss="preset" data-v="${k}" aria-pressed="${c.preset === k}" style="--pc:${col}"><span class="ss-pi"><i class="ss-pii">${ssI(ic, 2.1).replace('<svg', '<svg class="ss-piv"')}</i>${n}</span><small>${d}</small></button>`).join('')}</div>
+    <div class="mgt">Jogo</div><div class="ss-gpick">${[['nt', 'Carta na Testa', 'card', 'Uma senha por vez, até o tempo acabar'], ['lr', 'Rajada', 'list', 'Uma lista fixa por vez; pular só gira dentro dela'], ['tf', 'Três Fases', 'mask', 'A mesa escolhe as senhas, e elas voltam três vezes: descrição, uma palavra e mímica']].map(([v, n, ic, d]) => `<button class="ss-gp press ${v === 'tf' ? 'ss-f3-gp' : ''}" data-ss="mode" data-v="${v}" aria-pressed="${c.mode === v}"><i class="ss-gpi">${ssI(ic, 2).replace('class="ss-iv"', 'class="ss-iv ss-gpv"')}</i><b class="ss-gp-b">${n}</b><small class="ss-gp-s">${d}</small></button>`).join('')}</div>
+    <div class="mgt">Regras prontas</div><div class="ss-presets">${ssPresets(c.mode).map(([k, n, ic, col, d]) => `<button class="ss-pset press" data-ss="preset" data-v="${k}" aria-pressed="${c.preset === k}" style="--pc:${col}"><span class="ss-pi"><i class="ss-pii">${ssI(ic, 2.1).replace('class="ss-iv"', 'class="ss-iv ss-piv"')}</i>${n}</span><small class="ss-pset-s">${d}</small></button>`).join('')}</div>
     ${ssSec('Jogadores', ssPlayersBox())}
     ${tf ? ssTfSetup() : `${ssSec('Celulares e Telão', (lr ? '' : ssRow('Onde fica a senha', ssSeg('where', [['head', 'Na testa'], ['tv', 'No Telão']], c.where), 1, c.where === 'head' ? 'O celular vai na testa de quem adivinha.' : 'Quem adivinha fica de costas para a TV, e quem dá a dica segura o celular.')
       + ssRow('Carta', ssSeg('look', [['pile', 'Pilha de cartas'], ['plate', 'Letreiro']], c.look), 1, c.look === 'pile' ? 'Cartas de papel, com a categoria na faixa.' : 'Placa com lâmpadas na borda.'))
@@ -15070,43 +15042,43 @@ function ssSetupHTML(){
         + (c.who === 'opp' && !ssHead() ? '' : ssRow('Celular da vez', ssSeg('dev', [['host', 'Anfitrião'], ['player', 'De quem joga'], ['pick', 'Escolhido']], c.dev), 1, (c.who === 'opp' ? 'O celular que mostra a carta. ' : 'O celular que mostra a senha e marca os acertos. ') + {host:'Sempre o do anfitrião.', player:'O de quem está na vez.', pick:'O anfitrião escolhe antes de cada vez.'}[c.dev]))
         + ssRow('Celulares da mesa', ssSeg('others', [['all', 'Tudo'], ['need', 'Só o necessário']], c.others), 1, c.others === 'all' ? 'Mostram a senha, o tempo e o placar ao vivo.' : 'Acendem só para o saco preto, as votações e as encomendas.') : '')
       + ssRolesBox())}
-    ${ssSec('Formato', ssRow('Como a mesa joga', ssSeg('fmt', [['teams', 'Equipes'], ['rr', 'Todos com todos'], ['solo', 'Cada um por si']], c.fmt), 1, {teams:'Cada equipe tem a sua vez, e os pontos são da equipe.', rr:'Cada pessoa faz dupla com todas as outras, uma de cada vez.', solo:'Cada um adivinha na sua vez e soma os próprios pontos.'}[c.fmt])
-      + (c.fmt === 'teams' ? ssRow('Tamanho das equipes', ssSeg('tsize', [[2, 'Duplas'], [3, 'Trios'], [4, 'De 4']], c.tsize), 1, 'Quantas pessoas em cada equipe. Quem sobrar entra em uma delas.') + ssRow('Montar equipes', ssSeg('tmake', [['s', 'Sorteio'], ['m', 'À mão']], c.tmake), 1, c.tmake === 's' ? 'O app sorteia.' : 'O anfitrião põe cada pessoa na equipe.')
+    ${ssPick('Como a mesa joga', 'fmt', [['teams', 'Equipes', '', 'users', '#5fc9e8'], ['rr', 'Todos com todos', '', 'loop', '#b993ff'], ['solo', 'Cada um por si', '', 'user', '#ffad2a']], {teams:'Cada equipe tem a sua vez, e os pontos são da equipe.', rr:'Cada pessoa faz dupla com todas as outras, uma de cada vez.', solo:'Cada um adivinha na sua vez e soma os próprios pontos.'}[c.fmt],
+      (c.fmt === 'teams' ? ssRow('Tamanho das equipes', ssSeg('tsize', [[2, 'Duplas'], [3, 'Trios'], [4, 'De 4']], c.tsize), 1, 'Quantas pessoas em cada equipe. Quem sobrar entra em uma delas.') + ssRow('Montar equipes', ssSeg('tmake', [['s', 'Sorteio'], ['m', 'À mão']], c.tmake), 1, c.tmake === 's' ? 'O app sorteia.' : 'O anfitrião põe cada pessoa na equipe.')
         + (c.tmake === 's' ? ssRow('Sorteio', ssSeg('tdraw', [['one', 'Um por um'], ['all', 'Todos juntos']], c.tdraw), 1, c.tdraw === 'one' ? 'Um nome por vez, com suspense.' : 'Todas as cartas caem juntas.') : '') + ssRow('Quem adivinha na equipe', ssSeg('tguess', [['r', 'Rodízio'], ['s', 'Sorteio']], c.tguess), 1, c.tguess === 'r' ? 'Todos adivinham, um a cada vez.' : 'O app sorteia a cada vez.') : '')
       + (c.fmt === 'rr' ? ssRow('Papéis', ssSeg('rrrole', [[2, 'Ida e volta'], [1, 'Só ida']], c.rrrole), 1, +c.rrrole === 2 ? 'Cada dupla joga duas vezes, trocando quem adivinha.' : 'Cada dupla joga uma vez.') + ssRow('Ponto vai para', ssSeg('rrpts', [['b', 'Os dois'], ['g', 'Quem adivinha']], c.rrpts), 1, c.rrpts === 'b' ? 'Os dois da dupla pontuam.' : 'Só quem adivinha pontua.') : '')
-      + (c.fmt === 'solo' ? ssRow('Quem dá a dica', ssSeg('sgive', [['all', 'Todos'], ['nx', 'Vizinho'], ['rd', 'Sorteado']], c.sgive), 1, {all:'A mesa inteira.', nx:'A pessoa seguinte na ordem.', rd:'Uma pessoa sorteada a cada vez.'}[c.sgive]) + (c.sgive !== 'all' ? ssRow('Quem deu a dica também pontua', ssTg('giverPts'), 0, c.giverPts ? 'Cada acerto vale para os dois.' : 'Só quem adivinha pontua.') : '') : ''))}
-    ${ssSec('Fim da partida', ssRow('Termina', ssSeg('endm', [['turns', 'Por vezes'], ['goal', 'Por pontos'], ['both', 'O que vier antes']], c.endm), 1, {turns:'Acaba quando todos tiverem jogado o mesmo número de vezes.', goal:'Quem chega à meta dispara a última rodada. Vence quem tiver mais pontos no fim dela.', both:'Acaba nas vezes combinadas ou quando alguém chegar à meta.'}[c.endm])
-      + (c.endm !== 'goal' ? ssRow('Vezes de cada um', ssStep('turns'), 0, 'Quantas vezes cada um joga até o fim.') : '') + (c.endm !== 'turns' ? ssRow('Meta de pontos', ssStep('goal'), 0, 'Pontos que disparam a última rodada.') : ''))}
-    ${ssSec('A vez', (lr ? ssRow('Senhas na lista', ssStep('lrN'), 0, 'Quantas senhas há em cada lista.') + ssRow('Tempo da vez', ssStep('lrTime'), 0, 'Quanto dura cada vez.') + ssRow('Bônus da lista', ssStep('lrBonus'), 0, 'Pontos extras para quem acerta todas.') + ssRow('Esconder as próximas senhas', ssTg('lrHide'), 0, c.lrHide ? 'Nem quem dá a dica vê as senhas que ainda vêm.' : 'Quem dá a dica vê a lista inteira.') : ssRow('Tempo da vez', ssStep('time'), 0, 'Quanto dura cada vez.'))
-      + ssRow('Tempo que muda', ssTg('tBonus'), 0, 'Acerto dá segundos; pulo e senha anulada tiram.') + (c.tBonus ? ssRow('Cada acerto dá', ssStep('tOk'), 0, 'Segundos a mais no relógio.') + ssRow('Cada pulo tira', ssStep('tSkip'), 0, 'Segundos a menos no relógio.') + ssRow('Cada anulada tira', ssStep('tFoul'), 0, 'Segundos a menos quando a dica quebra uma regra.') : '')
+      + (c.fmt === 'solo' ? ssRow('Quem dá a dica', ssSeg('sgive', [['all', 'Todos'], ['nx', 'Vizinho'], ['rd', 'Sorteado']], c.sgive), 1, {all:'A mesa inteira.', nx:'A pessoa seguinte na ordem.', rd:'Uma pessoa sorteada a cada vez.'}[c.sgive]) + (c.sgive !== 'all' ? ssTog('Quem deu a dica também pontua', 'giverPts', c.giverPts ? 'Cada acerto vale para os dois.' : 'Só quem adivinha pontua.') : '') : ''))}
+    ${ssPick('Fim da partida', 'endm', [['turns', 'Por vezes', '', 'loop', '#3fdc8c'], ['goal', 'Por pontos', '', 'flag', '#ffad2a'], ['both', 'O que vier antes', '', 'trophy', '#b993ff']], {turns:'Acaba quando todos tiverem jogado o mesmo número de vezes.', goal:'Quem chega à meta dispara a última rodada. Vence quem tiver mais pontos no fim dela.', both:'Acaba nas vezes combinadas ou quando alguém chegar à meta.'}[c.endm],
+      (c.endm !== 'goal' ? ssRow('Vezes de cada um', ssStep('turns'), 0, 'Quantas vezes cada um joga até o fim.') : '') + (c.endm !== 'turns' ? ssRow('Meta de pontos', ssStep('goal'), 0, 'Pontos que disparam a última rodada.') : ''))}
+    ${ssSec('A vez', (lr ? ssRow('Senhas na lista', ssStep('lrN'), 0, 'Quantas senhas há em cada lista.') + ssRow('Tempo da vez', ssStep('lrTime'), 0, 'Quanto dura cada vez.') + ssRow('Bônus da lista', ssStep('lrBonus'), 0, 'Pontos extras para quem acerta todas.') + ssTog('Esconder as próximas senhas', 'lrHide', c.lrHide ? 'Nem quem dá a dica vê as senhas que ainda vêm.' : 'Quem dá a dica vê a lista inteira.') : ssRow('Tempo da vez', ssStep('time'), 0, 'Quanto dura cada vez.'))
+      + ssTog('Tempo que muda', 'tBonus', 'Acerto dá segundos; pulo e senha anulada tiram.') + (c.tBonus ? ssRow('Cada acerto dá', ssStep('tOk'), 0, 'Segundos a mais no relógio.') + ssRow('Cada pulo tira', ssStep('tSkip'), 0, 'Segundos a menos no relógio.') + ssRow('Cada anulada tira', ssStep('tFoul'), 0, 'Segundos a menos quando a dica quebra uma regra.') : '')
       + ssRow('Pulos', ssSeg('skipMode', [['free', 'Livres'], ['lim', 'Limitados'], ['cost', 'Custam ponto']], c.skipMode), 1, {free:'Pular não tem limite nem custo.', lim:'O botão Pular mostra quantos restam.', cost:'Cada pulo desconta pontos.'}[c.skipMode] + (lr ? ' A pulada volta na próxima volta da lista.' + (c.lrHide ? '' : ' Tocar numa senha vai direto para ela e conta como pulo.') : ''))
       + (c.skipMode === 'lim' ? ssRow('Pulos por vez', ssStep('skips'), 0, 'Quantas senhas dá para pular em cada vez.') : '') + (c.skipMode === 'cost' ? ssRow('Cada pulo desconta', ssStep('skipPts'), 0, 'Pontos a menos por senha pulada.') : '')
       + (lr ? '' : ssRow('Senha pulada', ssSeg('skipTo', [['deck', 'Volta ao baralho'], ['out', 'Sai da partida']], c.skipTo), 1, c.skipTo === 'deck' ? 'Vai para o fundo e pode sair de novo, para qualquer um.' : 'Não aparece mais nesta partida.'))
       + ssRow('Senha anulada tira', ssStep('foulPts'), 0, 'Vale quando a dica quebra uma regra.'))}
     ${!lr && c.where === 'head' ? ssSec('Controle na testa', ssRow('Gesto', ssSeg('gest', [['halves', 'Metades'], ['taps', 'Toques'], ['tilt', 'Inclinar']], c.gest), 1, {halves:'Toque à direita: acertou. À esquerda: pular. Segure: anular.', taps: c.tap1 === 'ok' ? 'Um toque: acertou. Dois toques: pular. Segure: anular.' : 'Um toque: pular. Dois toques: acertou. Segure: anular.', tilt:'Incline para baixo: acertou. Para cima: pular. Segure: anular.'}[c.gest])
       + (c.gest === 'taps' ? ssRow('Um toque é', ssSeg('tap1', [['skip', 'Pular'], ['ok', 'Acertou']], c.tap1), 1, 'O outro comando fica com dois toques.') : '')
-      + (c.gest === 'tilt' ? ssRow('Inclinação', ssStep('sens'), 0, 'Quanto inclinar o celular para marcar.') + ssRow('Aceitar toques também', ssTg('tiltTaps'), 0, 'Além de inclinar, dá para marcar com toques.') : '') + ssRow('Vibrar', ssTg('vib'), 0, 'O celular vibra a cada marca.')) : ''}
-    ${lr ? '' : ssSec('Rodadas', ssRow('Regras diferentes por rodada', ssTg('rounds'), 0, 'Três rodadas: fala livre, uma palavra só e mímica.')
-      + (c.rounds ? `<div class="ss-rolel od-t">${SS_RULE.map(([n, ic, t], i) => `<div class="ss-role" style="--rc:#3ddc84"><i>${ssI(ic, 2)}</i><div><b>Rodada ${i + 1}: ${n}</b><span>${t}</span></div></div>`).join('')}</div>`
-        + ssRow('Mesmas cartas nas três', ssTg('rSame'), 0, c.rSame ? 'As mesmas senhas voltam em cada rodada. Quem lembra das dicas leva vantagem.' : 'Cada rodada tem senhas novas.') + (c.rSame && c.src.some(x => x !== 'bag') ? ssRow('Cartas da partida', ssStep('rCards'), 0, `${bag ? 'As do saco e o resto do banco' : 'Sorteadas do banco'}. A rodada acaba quando elas acabam.`) : '') : ''))}
+      + (c.gest === 'tilt' ? ssRow('Inclinação', ssStep('sens'), 0, 'Quanto inclinar o celular para marcar.') + ssTog('Aceitar toques também', 'tiltTaps', 'Além de inclinar, dá para marcar com toques.') : '') + ssTog('Vibrar', 'vib', 'O celular vibra a cada marca.')) : ''}
+    ${lr ? '' : ssSec('Rodadas', ssTog('Regras diferentes por rodada', 'rounds', 'Três rodadas: fala livre, uma palavra só e mímica.')
+      + (c.rounds ? `<div class="ss-rolel od-t">${SS_RULE.map(([n, ic, t], i) => `<div class="ss-role" style="--rc:#3ddc84"><i class="ss-role-i">${ssI(ic, 2)}</i><div><b class="ss-role-b">Rodada ${i + 1}: ${n}</b><span class="ss-role-t">${t}</span></div></div>`).join('')}</div>`
+        + ssTog('Mesmas cartas nas três', 'rSame', c.rSame ? 'As mesmas senhas voltam em cada rodada. Quem lembra das dicas leva vantagem.' : 'Cada rodada tem senhas novas.') + (c.rSame && c.src.some(x => x !== 'bag') ? ssRow('Cartas da partida', ssStep('rCards'), 0, `${bag ? 'As do saco e o resto do banco' : 'Sorteadas do banco'}. A rodada acaba quando elas acabam.`) : '') : ''))}
     ${mixHTML()}
     ${bag ? ssSec('Saco preto', ssRow('Senhas de cada um', ssStep('bagN'), 0, c.bagN ? 'Quantas cada um escreve. As que o banco ainda não tem ficam guardadas neste aparelho.' : 'Ninguém escreve: o saco recebe as guardadas e a partida começa.') + ssRow('Senhas guardadas', ssStep('bagOld'), 0, 'O saco já abre com senhas de outras partidas.')
-      + ssRow('Guardadas até agora', `<span class="ss-bnr"><b class="ss-num">${ssSack().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="sack">Ver</button></span>`) + (!c.bagN ? '' : ssRow('O saco fecha', ssSeg('bagEnd', [['all', 'Todos prontos'], ['t', 'Por tempo'], ['h', 'Anfitrião']], c.bagEnd), 1, {all:'Fecha sozinho quando todos escreveram as suas.', t:'Fecha quando o tempo acabar, com o que tiver entrado.', h:'Fecha quando o anfitrião tocar em Fechar o saco.'}[c.bagEnd])
+      + mnCount('Guardadas até agora', ssSack().length, ['data-ss="sack"', 'Ver']) + (!c.bagN ? '' : ssRow('O saco fecha', ssSeg('bagEnd', [['all', 'Todos prontos'], ['t', 'Por tempo'], ['h', 'Anfitrião']], c.bagEnd), 1, {all:'Fecha sozinho quando todos escreveram as suas.', t:'Fecha quando o tempo acabar, com o que tiver entrado.', h:'Fecha quando o anfitrião tocar em Fechar o saco.'}[c.bagEnd])
       + (c.bagEnd === 't' ? ssRow('Tempo para escrever', ssStep('bagT'), 0, 'Vale para a mesa toda.') : ''))
       + ssRow('Senhas iguais', ssSeg('bagDup', [['join', 'Juntar numa só'], ['keep', 'Deixar repetir']], c.bagDup), 1, c.bagDup === 'join' ? 'Duas pessoas mandaram a mesma: vira uma carta só, e as duas contam como escritas.' : 'Cada uma vira uma carta; a senha pode sair duas vezes.')
       + (bagOnly ? ssRow('Se o saco esvaziar', ssSeg('bagEmpty', [['fill', 'Completa com o banco'], ['end', 'Acaba a partida']], c.bagEmpty), 1, c.bagEmpty === 'fill' ? 'O banco do app completa.' : 'A partida termina.') : '')
       + ssRow('Contestar senha injusta', ssSeg('judge', [['vote', 'Mesa vota'], ['host', 'Anfitrião'], ['no', 'Não']], c.judge), 1, {vote:'No fim da vez, qualquer um pode contestar uma senha do saco que não foi acertada. A mesa vota em 10 s; quem escreveu não vota.', host:'No fim da vez, o anfitrião decide se a senha contestada vale.', no:'Toda senha do saco vale.'}[c.judge])
       + (c.judge !== 'no' ? ssRow('Senha derrubada tira', ssStep('bagPen'), 0, 'Pontos que perde quem escreveu uma senha derrubada.') : '')) : ''}
-    ${lr || c.fmt !== 'teams' ? '' : ssSec('Encomendas', ssRow('Encomendas', ssTg('enc'), 0, 'A equipe em último manda senhas para a que lidera. Não acontece com regras diferentes por rodada.') + (c.enc && c.rounds ? optN('Desligadas nesta partida: “Regras diferentes por rodada” está ligada.') : '')
+    ${lr || c.fmt !== 'teams' ? '' : ssSec('Encomendas', ssTog('Encomendas', 'enc', 'A equipe em último manda senhas para a que lidera. Não acontece com regras diferentes por rodada.') + (c.enc && c.rounds ? optN('Desligadas nesta partida: “Regras diferentes por rodada” está ligada.') : '')
       + (c.enc ? ssRow('Quem manda', ssSeg('encWho', [['last', 'Último lugar'], ['once', 'Cada equipe, uma vez']], c.encWho), 1, c.encWho === 'last' ? 'Sempre a equipe em último.' : 'Cada equipe pode mandar uma vez, começando pela última.') + ssRow('Senhas por encomenda', ssStep('encN'), 0, 'Quantas senhas vão em cada encomenda.')
         + ssRow('Onde entram', ssSeg('encWhere', [['first', 'No começo'], ['mix', 'Misturadas']], c.encWhere), 1, c.encWhere === 'first' ? 'Todas abrem a vez de quem recebe.' : 'A primeira abre a vez; as outras entram a cada 2 ou 3 cartas.')
         + ssRow('Pular encomenda', ssSeg('encSkip', [['no', 'Não pode'], ['yes', 'Pode']], c.encSkip), 1, c.encSkip === 'no' ? 'Quem recebe tem que acertar ou anular; o tempo continua correndo.' : 'Pulada conta como perdida e não volta.')
         + ssRow('Encomenda acertada vale', ssStep('encPts'), 0, 'Pontos por senha para a equipe que recebeu.') + ssRow('Perdida dá a quem mandou', ssStep('encLost'), 0, 'Pontos por senha pulada, anulada ou sem tempo.') : ''))}
-    `}${ssSec('Repetição', ssRow('Evitar as que já saíram', ssTg('norep'), 0, 'Senha acertada, pulada ou anulada sai do sorteio neste celular. Quando faltam novas, voltam as mais antigas.') + (c.norep ? hsRow('data-ss') : ''))}
-    ${ssSec('Senhas banidas', ssRow('A mesa também pode banir', ssTg('banM'), 0, 'Mais da metade da mesa bane uma senha. O anfitrião sempre pode.') + ssRow('Banidas até agora', `<span class="ss-bnr"><b class="ss-num">${ssBans().length.toLocaleString('pt-BR')}</b><button class="nbtn press ss-bng" data-ss="bans">Gerenciar</button></span>`))}
-    ${ssSec('Som', ssRow('Tique-taque no fim', ssTg('tick'), 0, 'Som nos últimos 10 segundos.'))}
+    `}${ssSec('Repetição', ssTog('Evitar as que já saíram', 'norep', 'Senha acertada, pulada ou anulada sai do sorteio neste celular. Quando faltam novas, voltam as mais antigas.') + (c.norep ? hsRow('data-ss') : ''))}
+    ${ssSec('Senhas banidas', ssTog('A mesa também pode banir', 'banM', 'Mais da metade da mesa bane uma senha. O anfitrião sempre pode.') + mnCount('Banidas até agora', ssBans().length, ['data-ss="bans"', 'Gerenciar']))}
+    ${ssSec('Som', ssTog('Tique-taque no fim', 'tick', 'Som nos últimos 10 segundos.'))}
     ${optF()}
-    <div class="ss-est"><span>${est[0]}</span><b>${est[1]}</b></div>
+    <div class="ss-est"><span>${est[0]}</span><b class="ss-est-b">${est[1]}</b></div>
     </div><div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-ss="start">${bag && !tf ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 /* estimativa de duração para a mesa de agora */
@@ -15138,17 +15110,17 @@ const bagMax = () => caOn() ? 90 : 30, bagErr = (w, L) => caOn() ? caQErr(w, L) 
 function ssBagHTML(){
   const c = G.cfg, im = bagIm(), ca = caOn(), host = NET.role === 'host', who = ssBagFor(), mine = im && who ? imBagMine(who) : who ? G.bag[who] || [] : [], tf = ssTf(), qn = who ? ssQt(who) : c.bagN, shut = !!G.bagShut, tot = ssBagTot(), nodev = imOn() ? [] : G.pl.filter(id => !ssHasDev(id) && (!ca || caNd(id)));
   const left = Math.max(0, qn - mine.length), tEnd = G.bagTEnd && c.bagN && !shut ? `<div class="ss-bagt"><div class="tp-sl" id="tpT" data-tps ${tpDlAt(G.bagTEnd, c.bagT * 1000)}></div>${tpBar}</div>` : '';
-  const dots = (k, l, q) => `<span class="ss-dots">${Array.from({length: q || c.bagN}, (_, i) => `<i class="${i < k ? 'on' : ''} ${(l[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span>`, ok = who && (G.bagOk || {})[who], old = G.old || 0;
+  const dots = (k, l, q) => `<span class="ss-dots">${Array.from({length: q || c.bagN}, (_, i) => `<i class="ss-dots-i ${i < k ? 'on' : ''} ${(l[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span>`, ok = who && (G.bagOk || {})[who], old = G.old || 0;
   const N = (n, a, b) => ssQ(ssPl2(n, a, b)), tt = shut ? 'O saco está fechado' : tf ? !who ? 'A mesa escolhe as senhas' : left ? `Escolha ${mine.length ? `mais ${left}` : ssPl2(qn, 'senha', 'senhas')}` : 'Suas senhas estão no saco' : c.bagN ? `Escreva ${N(c.bagN, 'senha', 'senhas')}` : 'Só senhas de outras partidas';
   const tx = tf ? shut ? 'As mesmas senhas vão valer nas três fases.' : left ? 'Toque nas sugestões ou escreva a sua. Pense também na mímica.' : 'Falta o resto da mesa. Dá para tirar uma e escolher outra.' : ca ? shut ? 'Elas saem ao longo da partida, sem dizer quem escreveu.' : c.bagN ? 'Comece com “Quem…” e pense na turma: uma mania, uma história, um futuro. Ninguém fica sabendo quem escreveu.' : 'Desta vez ninguém escreve: o saco recebe as guardadas e a partida começa.' : im ? shut ? 'As palavras saem ao longo da partida. Quem escreveu uma nunca é o impostor quando ela sai.' : 'Coisas que todo mundo na mesa conheça: um bicho, um objeto, uma comida, um lugar.' : shut ? 'As senhas vão aparecer misturadas nas cartas, com o selo do saco.' : c.bagN ? 'Ninguém sabe ainda a própria equipe. Coisas que a mesa consiga adivinhar: um bicho, um objeto, uma pessoa famosa, um ditado.' : 'Desta vez ninguém escreve: o saco recebe as guardadas e a partida começa.';
   return `${mHead(tf ? 'Escolha das senhas' : 'Saco preto', ssQ('senhas de todos'))}<div class="mb ss-bagm ${tf ? 'ss-f3-bm' : ''}">
     <div class="ss-bagbox" data-k="bagbox">${ssBagW()}<div class="ss-bagn" data-k="bn"><span class="ss-bagc">${tot}</span><small class="ss-bagnl">${tf ? `de ${c.rCards} no saco` : 'no saco'}</small>${old ? `<span class="ss-bago">${ssPl2(old, 'veio', 'vieram')} de outras partidas</span>` : ''}${who && c.bagN ? `<span class="ss-bagme">Suas ${dots(mine.length, mine, qn)}</span>` : ''}${tEnd}</div></div>
     <div class="mstate"><b>${tt}</b><span>${tx}</span></div>
-    ${host && nodev.length ? `<div class="ss-for"><span>Escrevendo por</span><div>${(G.pl.includes(myId()) ? [myId()] : []).concat(nodev).map(id => `<button class="ss-forb press" data-ss="for" data-id="${esc(id)}" aria-pressed="${id === who}">${avChip(id)}<b>${ssNm(id)}</b><em>${(G.bag[id] || []).length}/${ssQt(id)}</em></button>`).join('')}</div></div>` : ''}
+    ${host && nodev.length ? `<div class="ss-for"><span class="ss-for-t">Escrevendo por</span><div class="ss-for-d">${(G.pl.includes(myId()) ? [myId()] : []).concat(nodev).map(id => `<button class="ss-forb press" data-ss="for" data-id="${esc(id)}" aria-pressed="${id === who}">${avChip(id)}<b>${ssNm(id)}</b><em class="ss-forb-e">${(G.bag[id] || []).length}/${ssQt(id)}</em></button>`).join('')}</div></div>` : ''}
     ${tf && who && !shut && left ? ssTfSugHTML(who) : ''}
-    ${who && !shut && c.bagN ? `<form class="ss-addf" data-ssf="bag"><input id="ssBagIn" maxlength="${bagMax()}" placeholder="${left ? tf ? 'Ou escreva a sua' : ssQ('Sua senha') : 'Já pôs as suas'}" autocomplete="off" enterkeyhint="send" ${left ? '' : 'disabled'}><button class="nbtn pri press" type="submit" ${left ? '' : 'disabled'}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssBagErr"></div><div class="ss-inbk" id="ssBagHas">Já existe no banco, mas pode mandar</div>${left && G.sk ? '<button class="lnk ss-pull press" data-ss="bagpull">Sem ideia? Puxar uma de outra partida</button>' : ''}
-      <div class="ss-mine ${ca ? 'ca-mws' : ''}">${mine.map((w, i) => `<span class="ss-mw">${w[0] === '#' ? '<em class="ss-mwo">De outra partida</em>' : who === myId() || !host ? esc(w) : '•••'}<button class="press" data-ss="bagdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : ''}
-    ${c.bagN ? `<div class="ss-prog">${G.pl.map(id => { const l = G.bag[id] || [], k = l.length, o = (G.bagOk || {})[id], q = ssQt(id); return `<div class="${k >= q || o ? 'done' : ''}" data-ssbg="${esc(id)}">${avChip(id)}<span>${ssNm(id)}</span>${o && k < q ? '<em class="ss-bagok">já chega</em>' : ''}${dots(k, l, q)}</div>`; }).join('')}</div>` : ''}
+    ${who && !shut && c.bagN ? `<form class="ss-addf" data-ssf="bag"><input class="ss-addf-f" id="ssBagIn" maxlength="${bagMax()}" placeholder="${left ? tf ? 'Ou escreva a sua' : ssQ('Sua senha') : 'Já pôs as suas'}" autocomplete="off" enterkeyhint="send" ${left ? '' : 'disabled'}><button class="nbtn pri press" type="submit" ${left ? '' : 'disabled'}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssBagErr"></div><div class="ss-inbk" id="ssBagHas">Já existe no banco, mas pode mandar</div>${left && G.sk ? '<button class="lnk ss-pull press" data-ss="bagpull">Sem ideia? Puxar uma de outra partida</button>' : ''}
+      <div class="ss-mine ${ca ? 'ca-mws' : ''}">${mine.map((w, i) => `<span class="ss-mine-t ss-mw">${w[0] === '#' ? '<em class="ss-mwo">De outra partida</em>' : who === myId() || !host ? esc(w) : '•••'}<button class="ss-mine-x press" data-ss="bagdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : ''}
+    ${c.bagN ? `<div class="ss-prog">${G.pl.map(id => { const l = G.bag[id] || [], k = l.length, o = (G.bagOk || {})[id], q = ssQt(id); return `<div class="ss-prog-d ${k >= q || o ? 'done' : ''}" data-ssbg="${esc(id)}">${avChip(id)}<span class="ss-prog-n">${ssNm(id)}</span>${o && k < q ? '<em class="ss-bagok">já chega</em>' : ''}${dots(k, l, q)}</div>`; }).join('')}</div>` : ''}
     </div><div class="mf">${host ? (shut ? '<span class="mwait">' + ssQ('Misturando as senhas…') + '</span>' : `<button class="nbtn press" data-m="end">Sair do modo</button>${c.bagN ? '<button class="nbtn pri press" data-ss="bagclose">Fechar o saco</button>' : '<span class="mwait">Juntando as senhas…</span>'}`) : `<span class="mwait">${shut ? ssQ('Misturando as senhas…') : !c.bagN ? 'Juntando as senhas…' : ok ? 'Aguardando a mesa' : left ? `${left > 1 ? 'Faltam' : 'Falta'} ${left}` : ssQ('Suas senhas estão no saco')}</span>${!shut && left && who && (im || c.bagEnd === 'all') && (old || mine.length) ? `<button class="nbtn press" data-ss="bagok">${ok ? 'Escrever mais' : 'Já chega'}</button>` : ''}`}</div>`;
 }
 /* fechar: a boca franze, a corda dá a volta, o laço estoura, o saco pula, a etiqueta cai e balança; depois ele sacode para misturar.
@@ -15324,7 +15296,7 @@ function ssDrawAnim(root){
   const face = c => { const f = c.el.cloneNode(true); f.removeAttribute('data-dv'); f.removeAttribute('data-k'); f.classList.remove('wait'); c.e.innerHTML = ''; c.e.append(f); }, tint = (c, t) => c.e.style.setProperty('--tc', SS_TN[t][1]);
   if (e0 < 700) A(tb, [{opacity:.2, transform:`translateY(${ty + 14}px) scale(${q * .97})`}, {opacity:1, transform: mv ? small : 'none'}], {duration:380, easing:'cubic-bezier(.3,1.2,.5,1)'});
   C.forEach(c => { const gone = e0 > (one ? c.v + c.h + c.f : c.v + 300); if (gone){ show(c); return; }
-    c.s = S0(c); c.e = document.createElement('div'); c.e.className = 'ss-dk' + (row && !VB ? ' ss-dkr' : ''); if (VB) for (const k in VB) c.e.style.setProperty('--ss-' + k, VB[k]); c.e.innerHTML = `<div class="ss-back"><i>${ssI('q', 2.8)}</i></div>`; c.e.style.cssText += `;width:${cw}px;height:${bh}px;z-index:${n - c.i}`; const y = zy - c.i * .8 * u; c.e.style.transform = !one && e0 > c.deal ? F(c.s.x, c.s.y, q) : F(zx, y, G1); ov.append(c.e);
+    c.s = S0(c); c.e = document.createElement('div'); c.e.className = 'ss-dk' + (row && !VB ? ' ss-dkr' : ''); if (VB) for (const k in VB) c.e.style.setProperty('--ss-' + k, VB[k]); c.e.innerHTML = `<div class="ss-back"><i class="ss-back-i">${ssI('q', 2.8)}</i></div>`; c.e.style.cssText += `;width:${cw}px;height:${bh}px;z-index:${n - c.i}`; const y = zy - c.i * .8 * u; c.e.style.transform = !one && e0 > c.deal ? F(c.s.x, c.s.y, q) : F(zx, y, G1); ov.append(c.e);
     /* cada um sai de onde estava e vira carta na pilha */
     if (e0 < 500){ const p = was[c.id], k = p ? Math.min(1, p.h / ch) : .5; A(c.e, [{transform:F(p ? p.x : zx, p ? p.y - was.top : zy + 300, k), opacity:0}, {opacity:1, offset:.25}, {transform:F(zx, y, G1), opacity:1}], {duration:420, delay:Math.min(240, c.i * 22), easing:'cubic-bezier(.35,1.15,.5,1)'}); } });
   at(120, () => ssSnd('sw', .7)); const boxPulse = (t, b) => T[t] && A(T[t], [{boxShadow:`0 0 0 0 ${SS_TN[t][1]}`}, {boxShadow:`0 0 0 ${3 * u}px ${SS_TN[t][1]}`, offset:.4}, {boxShadow:`0 0 0 ${8 * u}px transparent`}], {duration: b || 320});
@@ -15394,14 +15366,14 @@ function ssCnRun(root){
 function ssRel2(e, base){ const a = e.getBoundingClientRect(), s = base.getBoundingClientRect(), k = s.width / base.offsetWidth || 1; return {x:(a.left - s.left + a.width / 2) / k, y:(a.top - s.top + a.height / 2) / k, w:a.width / k, h:a.height / k}; }
 function ssEncInfo(tn){ const n = tn.q.filter(x => x.s === 'enc').length; if (!n || tn.lr) return ''; const c = G.cfg, from = tn.q.find(x => x.s === 'enc').by;
   const where = c.encWhere === 'mix' ? 'a 1ª vem primeiro, as outras no meio' : n > 1 ? 'vêm primeiro' : 'vem primeiro';
-  return `<div class="ss-axenc"><span class="ss-axgift">${ssI('gift', 2.2)}</span><span><b>Encomenda da ${esc(ssKName(from))}</b><small>${ssPl2(n, 'senha', 'senhas')}, ${where} · acertou: +${c.encPts}${c.encSkip === 'yes' ? '' : ' · não dá para pular'}</small></span></div>`; }
+  return `<div class="ss-axenc"><span class="ss-axgift">${ssI('gift', 2.2)}</span><span><b class="ss-axenc-b">Encomenda da ${esc(ssKName(from))}</b><small class="ss-axenc-s">${ssPl2(n, 'senha', 'senhas')}, ${where} · acertou: +${c.encPts}${c.encSkip === 'yes' ? '' : ' · não dá para pular'}</small></span></div>`; }
 function ssPrepHTML(){
   const tn = G.tn, c = G.cfg, host = NET.role === 'host', me = myId(), mine = tn.dev === me || tn.g.includes(me) || tn.d.includes(me) || host, rule = tn.rule >= 0 ? ssRl()[tn.rule] : null;
   const opp = c.who === 'opp' && c.room === 'on' && ssOpps(tn).includes(tn.dev), cd = ssCd(tn), devs = c.room === 'on' && (ssTf() ? c.tfD === 'one' : c.dev === 'pick') && host && (!opp || tn.cd) ? [me].concat(ssPl().filter(id => ssHasDev(id) && id !== me)).filter(id => id !== (tn.cd && tn.dev)) : [];
   return `${mHead(ssTurnTitle(tn), ssTf() ? `${ssRdN()}ª fase · ${ssF3Left()}` : `rodada ${ssRdN()}${tn.lr ? ` · lista de ${tn.q.length}` : ''}`)}<div class="mb ss-prepm"><div class="ss-ax">
     ${ssCnHTML(tn)}
-    ${rule ? `<div class="ss-axrule ${ssTf() ? 'ss-f3-rule' : ''}" style="--ss-f3c:${rule[3] || '#3ddc84'}"><i>${ssI(rule[1], 2.2)}</i><span><b>${ssTf() ? `${tn.rule + 1}ª fase` : `Rodada ${tn.rule + 1}`}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn)}
-    <div class="ss-axdv" data-r="dv">${devs.length > 1 ? `<div class="ss-for"><span>Qual celular mostra a senha</span><div>${devs.map(id => `<button class="ss-forb press" data-ss="dev" data-id="${esc(id)}" aria-pressed="${cd === id}">${avChip(id)}<b>${id === me ? 'Este' : ssNm(id)}</b></button>`).join('')}</div></div>`
+    ${rule ? `<div class="ss-axrule ${ssTf() ? 'ss-f3-rule' : ''}" style="--ss-f3c:${rule[3] || '#3ddc84'}"><i class="ss-axrule-i">${ssI(rule[1], 2.2)}</i><span><b class="ss-axrule-b">${ssTf() ? `${tn.rule + 1}ª fase` : `Rodada ${tn.rule + 1}`}: ${rule[0]}</b><small class="ss-axrule-s">${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn)}
+    <div class="ss-axdv" data-r="dv">${devs.length > 1 ? `<div class="ss-for"><span class="ss-for-t">Qual celular mostra a senha</span><div class="ss-for-d">${devs.map(id => `<button class="ss-forb press" data-ss="dev" data-id="${esc(id)}" aria-pressed="${cd === id}">${avChip(id)}<b>${id === me ? 'Este' : ssNm(id)}</b></button>`).join('')}</div></div>`
       : (c.room === 'on' || ssTf()) && (!opp || tn.cd) ? `<p class="ss-axdev">${ssI('phone', 2)}<span class="ss-axdevt">${ssTf() && cd === me && tn.d[0] !== me ? `Passe este celular para <b>${ssNm(tn.d[0])}</b>.` : cd === me ? 'A senha vai aparecer <b>neste celular</b>.' : `A senha vai aparecer no celular de <b>${ssNm(cd)}</b>.`}</span></p>` : ''}
     ${ssTf() && tn.cd ? `<p class="ss-axdev">${ssI('hand', 2)}<span class="ss-axdevt">${tn.dev === me ? 'Os acertos <b>você marca</b>, neste celular.' : 'O <b>anfitrião</b> marca os acertos.'}</span></p>` : ''}${opp ? `<p class="ss-axdev">${ssI('hand', 2)}<span class="ss-axdevt">${tn.dev === me ? 'Desta vez <b>você marca</b>, neste celular.' : `Quem marca é o adversário: <b>${ssNm(tn.dev)}</b>.`}</span></p>` : ''}</div>
     </div></div><div class="mf">${host ? `<button class="nbtn press" data-ss="skipturn">Pular esta vez</button>` : ''}${mine ? `<button class="nbtn pri press" data-ss="ready">Estamos prontos</button>` : `<span class="mwait">${ssTf() ? 'Aguardando a equipe da vez' : 'Aguardando a dupla da vez'}</span>`}</div>`;
@@ -15416,7 +15388,7 @@ function ssWrHTML(e, i, canFix, act, hv){
     : b && b.q ? `<span class="ss-wm">${b.q === 'h' ? 'Banida pelo anfitrião' : 'Banida pela mesa'}</span>` : b && b.v.length ? `<span class="ss-wm"><span class="ss-bnv">${b.v.slice(0, 5).map(id => avChip(id)).join('')}</span>${b.v.length > 5 ? `<b class="ss-bnm">+${b.v.length - 5}</b>` : ''}${b.v.length} de ${ssBanNeed()} votos</span>` : '';
   const ctl = on ? b && b.q ? `<span class="ss-bnst" data-at="${b.at}">Banida</span>${host ? `<button class="lnk ss-bnu press" data-ss="ban" data-h="${hv}" data-i="${i}" data-v="0">Desfazer</button>` : ''}`
       : `<button class="ss-bnb press" data-ss="ban" data-h="${hv}" data-i="${i}" data-v="${mine ? 0 : 1}" aria-pressed="${!!mine}" aria-label="Banir ${esc(e.w)}">${ssIc('foul', 2.4)}</button>`
-    : MV.ssBan ? '' : e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', e.r === 'e' ? 'e' : 's', 'f'].map(r => `<button class="press" data-ss="fix" data-h="${hv}" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : r === 'e' ? 'x' : 'foul', 2.6)}</button>`).join('')}</div>`;
+    : MV.ssBan ? '' : e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', e.r === 'e' ? 'e' : 's', 'f'].map(r => `<button class="ss-tri-k press" data-ss="fix" data-h="${hv}" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : r === 'e' ? 'x' : 'foul', 2.6)}</button>`).join('')}</div>`;
   return `<div class="ss-wr ${sp ? 'sp' : ''}" data-k="w${hv}-${i}"><div class="ss-wrow"><div class="ss-wcol"><span class="ss-w ${e.x || (b && b.q) ? 'x' : ''}">${ssF3Hid(e) ? '<span class="ss-f3-hid">Voltou para o saco</span>' : esc(e.w)}</span>${ssF3Hid(e) ? '' : meta}</div>${ctl}</div></div>`;
 }
 /* título de seção com o atalho de banir. O anfitrião sempre pode; a mesa, se a regra deixar */
@@ -15454,7 +15426,7 @@ function ssBanOpen(){
 /* ---------- o que já saiu neste aparelho (classes hs-): ver, tirar da lista e banir. Uma janela só para Super Senha, Impostor e É a Sua Cara ---------- */
 const HS_K = () => caOn() ? 'caUsed' : imOn() ? 'imUsed' : 'ssUsed', hsL = () => S.g[HS_K()] || (S.g[HS_K()] = []);
 /* a linha da preparação: a conta, Gerenciar e Zerar. at = atributo do jogo que trata o toque */
-function hsRow(at){ const n = hsL().length, d = n ? '' : 'disabled'; return `<div class="mrow col"><span>Já saíram neste aparelho</span><span class="hs-r"><b class="hs-n">${n.toLocaleString('pt-BR')}</b><button class="nbtn press hs-b" ${at}="hist" ${d}>Gerenciar</button><button class="nbtn press hs-b" ${at}="reset" ${d}>Zerar</button></span></div>`; }
+function hsRow(at){ const n = hsL().length; return mnCount('Já saíram neste aparelho', n, [at + '="hist"', 'Gerenciar', !n], [at + '="reset"', 'Zerar', !n]); }
 function hsClose(){ const el = $('#hsW'); if (!el || el._bye) return; removeEventListener('keydown', el._key); cardBye(el); if (G && (G.mode === 'senha' || bagIm())){ MV.lastHtml = ''; renderMode(); } }
 function hsOpen(){
   const old = $('#hsW'); if (old) old.remove(); const el = document.createElement('div'), ca = caOn(), PG = 60; el.id = 'hsW'; el.className = 'ss-lk'; let M = new Map(), lim = PG;
@@ -15644,9 +15616,9 @@ function ssBoardHTML(edit){
   const c = G.cfg, max = seal || c.endm === 'turns' ? Math.max(1, ...R.map(x => x.p)) : c.goal, sc = p => Math.max(0, Math.min(1, p / max)).toFixed(3);
   return `<div class="ss-board ${seal ? 'ss-seal' : ''}">${R.map((x, i) => { const mem = ssKMem(x.k), team = ssIsTeam(x.k), d = x.p - (B[x.k] || 0);
     return `<div class="ss-trow" data-k="${esc(x.k)}" data-p0="${B[x.k] || 0}" data-p="${x.p}" data-s0="${sc(B[x.k] || 0)}" style="--tc:${ssTC(x.k)}">${seal ? '' : `<span class="ss-pos">${i + 1}º</span>`}<span class="ss-kname">${esc(ssKName(x.k))}</span>
-      <span class="ss-pts">${edit ? `<button class="press" data-ss="adj" data-k="${esc(x.k)}" data-d="-1" aria-label="Menos um">−</button>` : ''}<span class="ss-ptn"><span class="ss-ptb">${x.p}</span><small class="ss-ptd ${d < 0 ? 'neg' : ''}">${d && !seal ? (d > 0 ? '+' : '−') + Math.abs(d) : ''}</small></span>${edit ? `<button class="press" data-ss="adj" data-k="${esc(x.k)}" data-d="1" aria-label="Mais um">+</button>` : ''}</span>
+      <span class="ss-pts">${edit ? `<button class="ss-pts-k press" data-ss="adj" data-k="${esc(x.k)}" data-d="-1" aria-label="Menos um">−</button>` : ''}<span class="ss-ptn"><span class="ss-ptb">${x.p}</span><small class="ss-ptd ${d < 0 ? 'neg' : ''}">${d && !seal ? (d > 0 ? '+' : '−') + Math.abs(d) : ''}</small></span>${edit ? `<button class="ss-pts-k press" data-ss="adj" data-k="${esc(x.k)}" data-d="1" aria-label="Mais um">+</button>` : ''}</span>
       <span class="ss-sub2"><span class="ss-avrow">${mem.slice(0, 4).map(id => avChip(id)).join('')}${mem.length > 4 ? `<span class="ss-more">+${mem.length - 4}</span>` : ''}</span>${team ? `<small class="ss-kmem">${mem.map(ssNm).join(', ')}</small>` : ''}</span>${ssTf() && !seal && G.phase !== 'setup' ? ssF3Pts(x.k) : ''}
-      <span class="ss-bar"><i style="transform:scaleX(${sc(x.p)})"></i></span></div>`; }).join('')}</div>`;
+      <span class="ss-bar"><i class="ss-bar-i" style="transform:scaleX(${sc(x.p)})"></i></span></div>`; }).join('')}</div>`;
 }
 /* entrada do placar, uma vez por rodada: as linhas aparecem na ordem de antes, os pontos da rodada entram e só então elas trocam de
    lugar. Tudo por animação (o HTML já é o final). Se a tela é refeita no meio, continua de onde estava; correção depois disso só desliza. */
@@ -15694,7 +15666,7 @@ function ssScoreHTML(){
     ${ssBoardHTML(host)}
     ${host ? ssDesc(`${ssTf() && ssF3Sec() ? '' : 'Toque numa vez, abaixo, para corrigir uma senha. '}Os botões − e + mudam só ${gSealed() ? ssTf() ? 'os pontos da fase' : 'os pontos da rodada' : 'o total'}.`) : ''}
     ${ssPastHTML()}
-    ${c.rounds && !end && ssRl()[G.nr] ? `<div class="ss-axrule"><i>${ssI(ssRl()[G.nr][1], 2.2)}</i><span><b>${ssTf() ? 'Agora vem' : G.nr === rule ? 'Continua' : 'Agora muda'}: ${ssRl()[G.nr][0]}</b><small>${ssRl()[G.nr][2]}</small></span></div>` : ''}
+    ${c.rounds && !end && ssRl()[G.nr] ? `<div class="ss-axrule"><i class="ss-axrule-i">${ssI(ssRl()[G.nr][1], 2.2)}</i><span><b class="ss-axrule-b">${ssTf() ? 'Agora vem' : G.nr === rule ? 'Continua' : 'Agora muda'}: ${ssRl()[G.nr][0]}</b><small class="ss-axrule-s">${ssRl()[G.nr][2]}</small></span></div>` : ''}
     </div><div class="mf">${host ? `<button class="nbtn press" data-ss="endnow">Encerrar partida</button><button class="nbtn pri press" data-ss="scorego">${gSealed() ? 'Ir para a final' : end ? 'Ver resultado' : ssSame() && G.nr === (G.rd || 0) ? 'Continuar' : ssTf() ? 'Próxima fase' : 'Próxima rodada'}</button>` : `<span class="mwait">${end ? 'O resultado vem aí' : 'Aguardando o anfitrião'}</span>`}</div>`;
 }
 
@@ -15719,12 +15691,12 @@ function ssGiftSync(){
 /* ---------- encomenda: a equipe em último escreve para a que lidera ---------- */
 function ssEncHTML(){
   const e = G.encW, c = G.cfg, host = NET.role === 'host', me = myId(), can = host || ssKMem(e.from).includes(me);
-  const rules = [['var(--g)', 'ok', `A ${esc(ssKName(e.to))} acertou: <b>ela</b> ganha ${c.encPts} por senha`], ['var(--ss-sk)', 'skip', `${c.encSkip === 'yes' ? 'Pulou, anulou' : 'Anulou'} ou o tempo acabou nela: <b>${can ? 'vocês ganham' : `a ${esc(ssKName(e.from))} ganha`}</b> ${c.encLost}`], ['var(--r)', 'foul', `A mesa derrubou por injusta: ninguém ganha e <b>${can ? 'vocês perdem' : 'quem mandou perde'}</b> ${c.bagPen}`]];
+  const rules = [['var(--g)', 'ok', `A ${esc(ssKName(e.to))} acertou: <b class="ss-encr-b">ela</b> ganha ${c.encPts} por senha`], ['var(--ss-sk)', 'skip', `${c.encSkip === 'yes' ? 'Pulou, anulou' : 'Anulou'} ou o tempo acabou nela: <b class="ss-encr-b">${can ? 'vocês ganham' : `a ${esc(ssKName(e.from))} ganha`}</b> ${c.encLost}`], ['var(--r)', 'foul', `A mesa derrubou por injusta: ninguém ganha e <b class="ss-encr-b">${can ? 'vocês perdem' : 'quem mandou perde'}</b> ${c.bagPen}`]];
   return `${mHead('Encomenda', `da ${esc(ssKName(e.from))} para a ${esc(ssKName(e.to))}`)}<div class="mb ss-encm">
-    <div class="ss-encto"><span class="ss-encg">${ssI('gift', 2)}</span><span><b>${can ? `Encomenda para a ${esc(ssKName(e.to))}` : `A ${esc(ssKName(e.from))} prepara uma encomenda`}</b><small>${can ? `Escreva ${ssPl2(c.encN, 'senha difícil', 'senhas difíceis')} (e justas) para quem está na frente.` : `As senhas vão para a ${esc(ssKName(e.to))}.`}</small></span></div>
-    ${can ? `<form class="ss-addf" data-ssf="enc"><input id="ssEncIn" maxlength="30" placeholder="Senha da encomenda" autocomplete="off" ${e.w.length >= c.encN ? 'disabled' : ''}><button class="nbtn press" type="submit" ${e.w.length >= c.encN ? 'disabled' : ''}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssEncErr"></div>
-      <div class="ss-mine">${e.w.map((w, i) => `<span>${esc(w)}<button class="press" data-ss="encdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : `<div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div>`}
-    <div class="ss-encr">${rules.map(([col, ic, t]) => `<div style="--rc:${col}"><i>${ssI(ic, 2.6)}</i><span>${t}</span></div>`).join('')}</div>
+    <div class="ss-encto"><span class="ss-encg">${ssI('gift', 2)}</span><span><b class="ss-encto-b">${can ? `Encomenda para a ${esc(ssKName(e.to))}` : `A ${esc(ssKName(e.from))} prepara uma encomenda`}</b><small class="ss-encto-s">${can ? `Escreva ${ssPl2(c.encN, 'senha difícil', 'senhas difíceis')} (e justas) para quem está na frente.` : `As senhas vão para a ${esc(ssKName(e.to))}.`}</small></span></div>
+    ${can ? `<form class="ss-addf" data-ssf="enc"><input class="ss-addf-f" id="ssEncIn" maxlength="30" placeholder="Senha da encomenda" autocomplete="off" ${e.w.length >= c.encN ? 'disabled' : ''}><button class="nbtn press" type="submit" ${e.w.length >= c.encN ? 'disabled' : ''}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssEncErr"></div>
+      <div class="ss-mine">${e.w.map((w, i) => `<span class="ss-mine-t">${esc(w)}<button class="ss-mine-x press" data-ss="encdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : `<div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="ss-encwait-i ${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div>`}
+    <div class="ss-encr">${rules.map(([col, ic, t]) => `<div class="ss-encr-d" style="--rc:${col}"><i class="ss-encr-i">${ssI(ic, 2.6)}</i><span>${t}</span></div>`).join('')}</div>
     </div><div class="mf">${host ? '<button class="nbtn press" data-ss="encskip">Sem encomenda</button>' : ''}${can ? `<button class="nbtn pri press" data-ss="encsend" ${e.w.length ? '' : 'disabled'}>Enviar (${e.w.length} de ${c.encN})</button>` : '<span class="mwait">Aguardando a encomenda</span>'}</div>`;
 }
 
@@ -15765,20 +15737,20 @@ const ssF3Open = h => !ssF3Sec() || ssF3Own(h) || MV.ssF3O === G.gid + ':' + G.v
 const ssF3Hid = e => ssTf() && G.phase === 'vez' && e.r !== 'o' && !ssF3Own(G.hist[G.vz.h]) && G.hist[G.vz.h].dev !== myId();
 const ssF3Nm = () => `${ssRdN()}ª fase, ${SS_F3[G.rd || 0][0].toLowerCase()}`;   // a fase e o tipo dela, no cabeçalho de toda tela da vez
 const ssF3Left = () => G.f3 ? `${ssPl2(G.f3, 'senha', 'senhas')} no saco` : 'o saco esvaziou';
-const ssF3Face = i => { const f = SS_F3[i] || SS_F3[0]; return `<div class="ss-band" style="--cc:${f[3]};--bt:#16130c">${ssI(f[1], 2.2)}<span>${(i || 0) + 1}ª fase</span></div><div class="ss-f3-vl" style="--ss-f3c:${f[3]}">${ssIc(f[1], 1.7)}<span class="ss-f3-vn">${f[0]}</span></div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`; };
+const ssF3Face = i => { const f = SS_F3[i] || SS_F3[0]; return `<div class="ss-band" style="--cc:${f[3]};--bt:#16130c">${ssI(f[1], 2.2)}<span class="ss-band-t">${(i || 0) + 1}ª fase</span></div><div class="ss-f3-vl" style="--ss-f3c:${f[3]}">${ssIc(f[1], 1.7)}<span class="ss-f3-vn">${f[0]}</span></div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`; };
 function ssTfSetup(){
   const c = G.cfg, P = (c.room === 'on' ? gPlayers().length : 0) + ssNames().filter(n => n.on).length, a = Math.floor(c.rCards / Math.max(1, P)), k = c.rCards % Math.max(1, P);
   const each = P < 4 ? 'Precisa de pelo menos 4 jogadores.' : k ? `Com ${P} pessoas: ${k} ${k > 1 ? 'escolhem' : 'escolhe'} ${a + 1} e ${P - k} ${P - k > 1 ? 'escolhem' : 'escolhe'} ${a}.` : `Com ${P} pessoas: ${a} de cada um.`;
   return `${ssSec('Senhas da partida', ssRow('Senhas no saco', ssStep('rCards'), 0, 'As mesmas voltam nas três fases.') + ssRow('Quem escolhe', ssSeg('tfW', [['all', 'A mesa'], ['app', 'O app sorteia']], c.tfW), 1, c.tfW === 'all' ? 'Cada um pega sugestões do app ou escreve as próprias.' : 'Ninguém sabe o que tem no saco.') + (c.tfW === 'all' || P < 4 ? optN(each) : '')
-      + ssRow('Mais famosos e memes', ssTg('tfBr'), 0, c.tfBr ? 'Mais da metade vem de famosos do Brasil, memes, novelas e músicas conhecidas. O resto segue as escolhas abaixo.' : 'As senhas do app seguem só as escolhas abaixo.'))}
+      + ssTog('Mais famosos e memes', 'tfBr', c.tfBr ? 'Mais da metade vem de famosos do Brasil, memes, novelas e músicas conhecidas. O resto segue as escolhas abaixo.' : 'As senhas do app seguem só as escolhas abaixo.'))}
     ${ssSec('Equipes', ssRow('Quantas equipes', ssStep('tfT'), 0, 'Cada uma precisa de pelo menos 2 pessoas.') + (P >= 4 && ssTfNt(P) < c.tfT ? optN(`Com ${P} pessoas, dá para ${ssTfNt(P)} equipes.`) : '') + ssRow('Montar equipes', ssSeg('tmake', [['s', 'Sorteio'], ['m', 'À mão']], c.tmake), 1, c.tmake === 's' ? 'O app sorteia.' : 'O anfitrião põe cada pessoa na equipe.')
       + (c.tmake === 's' ? ssRow('Sorteio', ssSeg('tdraw', [['one', 'Um por um'], ['all', 'Todos juntos']], c.tdraw), 1, c.tdraw === 'one' ? 'Um nome por vez, com suspense.' : 'Todas as cartas caem juntas.') : ''))}
-    ${ssSec('A vez', ssRow('Tempo da vez', ssStep('time'), 0, 'Quanto dura cada vez.') + ssRow('Pular na 1ª fase', ssTg('tfSk'), 0, c.tfSk ? 'A pulada volta para o saco e sai em outra vez.' : 'Quem dá a dica fica na senha até a equipe acertar. Nas outras fases, um pulo por vez.'))}
-    ${ssSec('As três fases', `<div class="ss-rolel ss-f3-rl">${SS_F3.map(([n, ic, t, col], i) => `<div class="ss-role" style="--rc:${col}"><i>${ssI(ic, 2)}</i><div><b>${i + 1}ª fase: ${n}</b><span>${t}</span></div></div>`).join('')}</div>`)}
+    ${ssSec('A vez', ssRow('Tempo da vez', ssStep('time'), 0, 'Quanto dura cada vez.') + ssTog('Pular na 1ª fase', 'tfSk', c.tfSk ? 'A pulada volta para o saco e sai em outra vez.' : 'Quem dá a dica fica na senha até a equipe acertar. Nas outras fases, um pulo por vez.'))}
+    ${ssSec('As três fases', `<div class="ss-rolel ss-f3-rl">${SS_F3.map(([n, ic, t, col], i) => `<div class="ss-role" style="--rc:${col}"><i class="ss-role-i">${ssI(ic, 2)}</i><div><b class="ss-role-b">${i + 1}ª fase: ${n}</b><span class="ss-role-t">${t}</span></div></div>`).join('')}</div>`)}
     ${ssSec('Celulares e Telão', ssRow('Celulares', ssSeg('room', [['off', 'Só este'], ['on', 'Todos da sala']], c.room), 1, c.room === 'on' ? 'Cada um escolhe as senhas no próprio celular.' : 'Um celular só, que passa de mão em mão.')
       + (c.room === 'on' ? ssRow('Celular da dica', ssSeg('tfD', [['each', 'De cada um'], ['one', 'Um para todos']], c.tfD), 1, c.tfD === 'one' ? 'Passa para quem dá a dica. Escolha o que tem mais bateria.' : 'A senha aparece no celular de quem dá a dica.')
         + (c.tfD === 'one' ? `<div class="mrow col ss-f3-ph"><span>De quem</span><div class="ss-f3-phl">${gPlayers().map(r => `<button class="ss-forb press" data-ss="tfp" data-id="${esc(r.id)}" aria-pressed="${(c.tfP || myId()) === r.id}">${avChip(r.id)}<b>${r.id === myId() ? 'Este' : ssNm(r.id)}</b></button>`).join('')}</div></div>`
-          : ssRow('Quem marca', ssSeg('tfM', [['giver', 'Quem dá a dica'], ['host', 'O anfitrião']], c.tfM), 1, c.tfM === 'host' ? 'Ele vê a senha e marca. Na vez da equipe dele, marca quem dá a dica.' : 'Quem dá a dica toca em Acertou no próprio celular.')) + ssRow('Lista da equipe', ssTg('tfS'), 0, c.tfS ? 'Cada equipe vê nos seus celulares as senhas que acertou na fase. As outras e o Telão, não.' : 'As senhas acertadas não aparecem em nenhum celular. Vale a memória.') : '')
+          : ssRow('Quem marca', ssSeg('tfM', [['giver', 'Quem dá a dica'], ['host', 'O anfitrião']], c.tfM), 1, c.tfM === 'host' ? 'Ele vê a senha e marca. Na vez da equipe dele, marca quem dá a dica.' : 'Quem dá a dica toca em Acertou no próprio celular.')) + ssTog('Lista da equipe', 'tfS', c.tfS ? 'Cada equipe vê nos seus celulares as senhas que acertou na fase. As outras e o Telão, não.' : 'As senhas acertadas não aparecem em nenhum celular. Vale a memória.') : '')
       + ssRow('Carta', ssSeg('look', [['pile', 'Pilha de cartas'], ['plate', 'Letreiro']], c.look), 1, c.look === 'pile' ? 'Cartas de papel, com a categoria na faixa.' : 'Placa com lâmpadas na borda.') + ssRow('Carta e letreiro', '<button class="nbtn press" data-ss="lk">Ajustar</button>') + optN(`Agora: ${ssLkSum(c)}.`))}
     ${mixHTML()}`;
 }
@@ -15805,7 +15777,7 @@ const ssF3Tag = r => `<span class="ss-rule ss-f3-tag" style="--ss-f3c:${SS_F3[r]
 /* a vez para quem não vê a senha: fase, relógio, acertos e regras */
 function ssF3PlayHTML(tn){ const f = SS_F3[tn.rule], host = NET.role === 'host';
   return `<div class="ss-gw ss-f3-gw" style="--ss-f3c:${f[3]}"><div class="ss-f3-gh"><span class="ss-f3-gi">${ssIc(f[1], 1.8)}</span><span class="ss-f3-gt"><small class="ss-f3-gs">${tn.rule + 1}ª fase · ${ssTurnTitle(tn)}</small><b class="ss-f3-gn">${f[0]}</b></span></div>${ssRolesHTML(tn, 'sm')}
-    <div class="ss-f3-gc"><div class="ss-gclk ss-clk"></div><div class="ss-gsc"><b>0</b><span>acertos</span></div></div><div class="ss-tbar"><i></i></div><div class="ss-f3-gr">${ssF3Rules(tn.rule)}</div>${host ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : ''}</div>`; }
+    <div class="ss-f3-gc"><div class="ss-gclk ss-clk"></div><div class="ss-gsc"><b class="ss-gsc-b">0</b><span class="ss-gsc-t">acertos</span></div></div><div class="ss-tbar"><i class="ss-tbar-i"></i></div><div class="ss-f3-gr">${ssF3Rules(tn.rule)}</div>${host ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : ''}</div>`; }
 /* opcional: as senhas que a minha equipe acertou nesta fase, só nos celulares dela */
 function ssF3Team(){ if (!G.cfg.tfS || G.cfg.room !== 'on' || TV.on || !ssF3Sec()) return ''; const k = ssKeyOf(myId()); if (!k) return '';
   const L = G.hist.filter(h => h.k === k && h.rule === (G.rd || 0)).flatMap(h => h.cards).filter(e => e.r === 'o'); if (!L.length) return '';
@@ -16005,8 +15977,8 @@ function ssTvBoxHTML(tn){
 function ssTvFill(box, tn){
   const rule = tn.rule >= 0 ? ssRl()[tn.rule] : null;
   // como no mockup: papéis à esquerda, relógio no centro, pontos à direita; a barra do tempo fica em cima da carta
-  box.innerHTML = `<div class="ss-tvh">${ssRolesHTML(tn)}<div class="ss-clk"></div><div class="ss-tvr">${ssTf() ? ssF3Tag(tn.rule) : rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : ''}<div class="ss-sc"><span class="ss-scl">Pontos</span><b>0</b></div></div></div>
-    <div class="ss-tvm"><div class="ss-tbar"><i></i></div><div class="ss-st"></div><div class="ss-wl">${ssTf() ? ssF3Rules(tn.rule) : tn.lr ? '<div class="ss-lrl"></div>' : '<h6>Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div>'}</div></div><div class="ss-tfx"></div>`;
+  box.innerHTML = `<div class="ss-tvh">${ssRolesHTML(tn)}<div class="ss-clk"></div><div class="ss-tvr">${ssTf() ? ssF3Tag(tn.rule) : rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : ''}<div class="ss-sc"><span class="ss-scl">Pontos</span><b class="ss-sc-b">0</b></div></div></div>
+    <div class="ss-tvm"><div class="ss-tbar"><i class="ss-tbar-i"></i></div><div class="ss-st"></div><div class="ss-wl">${ssTf() ? ssF3Rules(tn.rule) : tn.lr ? '<div class="ss-lrl"></div>' : '<h6 class="ss-wl-h">Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div>'}</div></div><div class="ss-tfx"></div>`;
   const st = box.querySelector('.ss-st');
   const S0 = new SsStage(st, 'tv', {clk: box.querySelector('.ss-clk'), bar: box.querySelector('.ss-tbar i'), sc: box.querySelector('.ss-sc'), scN: box.querySelector('.ss-sc b'), list: box.querySelector('.ss-lst'), tfx: box.querySelector('.ss-tfx'),
     onList: () => { const n = box.querySelector('.ss-wn'); if (n){ const v = ssView(tn, G.tn ? G.tn.log : ''); n.textContent = v.ok ? ssPl2(v.ok, 'acerto', 'acertos') : ''; } }});
@@ -16041,7 +16013,7 @@ function ssDrawBoxHTML(){
   /* a mesma peça serve aos dois lugares: na mesa é uma pílula, na equipe é uma carta */
   const dv = id => `<div class="ss-dv ${wait.has(id) ? 'wait' : ''}" data-k="${esc(id)}" data-dv="${esc(id)}" data-pgi="s:${esc(id)}"><i class="ss-dbd"></i>${avChip(id)}<span class="ss-dnm">${ssNm(id)}</span></div>`;
   return `<div class="ss-draw" data-sig="${ssDrawSig()}"><div class="ss-dpool ${pool.length ? '' : 'nil'} ${run ? 'ss-drun' : ''}" data-ssdrop="-1" data-pgt="-1"><h6 class="ss-dph">Na mesa<span class="ss-dpe">Arraste alguém para cá</span></h6><div class="ss-din" data-k="pool">${pool.map(dv).join('')}</div></div>
-    <div class="ss-tboxes">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" data-pgt="${i}" style="--tc:${SS_TN[i][1]}"><h6 class="ss-dth"><i></i>${SS_TN[i][0]}<em>${of(i).length}</em></h6><div class="ss-din" data-k="t${i}">${of(i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
+    <div class="ss-tboxes">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" data-pgt="${i}" style="--tc:${SS_TN[i][1]}"><h6 class="ss-dth"><i class="ss-dth-i"></i>${SS_TN[i][0]}<em class="ss-dth-e">${of(i).length}</em></h6><div class="ss-din" data-k="t${i}">${of(i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
 }
 const ssTvBagSz = (n, k) => { const S = tvStage(false), f = tvEm(), F = tvFill(n, S.w, S.h - 330 - 2 * f, {w: 14 + k * 1.1, h: 2.6, gx: 2.4, max: 1.9 * f, cols: 5}); return `--ss-pf:${F.e.toFixed(1)}px;--ss-pc:${F.c};--ss-pw:${(14 + k * 1.1).toFixed(1)}em`; };
 function ssTvBag(){
@@ -16050,7 +16022,7 @@ function ssTvBag(){
       <div class="ss-tvbagr" data-k="br">${ssBagW('ss-tvbag')}
         <div class="ss-tvbn" data-k="bn"><span class="ss-bagc">${tot}</span><span class="ss-tvnl">${tf ? `de ${c.rCards} no saco` : 'no saco'}</span>${G.old ? `<small class="ss-tvns">${ssPl2(G.old, 'veio', 'vieram')} de outras partidas</small>` : ''}</div>
         ${G.bagTEnd && c.bagN && !G.bagShut ? tvClockHTML(tpDlAt(G.bagTEnd, c.bagT * 1000)) : ''}</div>
-      ${!c.bagN ? '' : tvPriv() ? tvAnon(n, done) : `<div class="ss-tvprog" data-k="pg" data-list style="${ssTvBagSz(n, mx)}">${G.pl.map(id => { const k = (G.bag[id] || []).length; return `<div class="ss-tvpg ${k >= ssQt(id) ? 'done' : ''}" data-k="${esc(id)}" data-ssbg="${esc(id)}">${tvAv(id)}<span class="ss-tvpn" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</span><span class="ss-dots">${Array.from({length: ssQt(id)}, (_, i) => `<i class="${i < k ? 'on' : ''} ${((G.bag[id] || [])[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`}`};
+      ${!c.bagN ? '' : tvPriv() ? tvAnon(n, done) : `<div class="ss-tvprog" data-k="pg" data-list style="${ssTvBagSz(n, mx)}">${G.pl.map(id => { const k = (G.bag[id] || []).length; return `<div class="ss-tvpg ${k >= ssQt(id) ? 'done' : ''}" data-k="${esc(id)}" data-ssbg="${esc(id)}">${tvAv(id)}<span class="ss-tvpn" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</span><span class="ss-dots">${Array.from({length: ssQt(id)}, (_, i) => `<i class="ss-dots-i ${i < k ? 'on' : ''} ${((G.bag[id] || [])[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`}`};
 }
 function tvSenhaScene(){
   const c = G.cfg, ph = G.phase, tn = G.tn, sub = c.mode === 'tf' ? ssF3Left() : c.mode === 'lr' ? 'Rajada' : 'Carta na Testa';
@@ -16061,21 +16033,21 @@ function tvSenhaScene(){
   if (ph === 'fase') return {k:'ssfase' + (G.rd || 0), t:`${(G.rd || 0) + 1}ª fase`, s:'Super Senha · Três Fases', strip:false, cls:'sc-ss', h:`<div class="ss-f3-tv" data-k="f3" data-keep>${ssF3HTML()}</div>`};
   if (ph === 'prep' && tn){ const rule = tn.rule >= 0 ? ssRl()[tn.rule] : null;
     return {k:'ssprep' + tn.id, t: ssTurnTitle(tn), s: ssTf() ? `${ssF3Nm()} · ${sub}` : `rodada ${ssRdN()} · ${sub}`, strip:false, cls:'sc-ss', snd:'whoosh', h:`<div class="ss-tvcn" data-k="cn">${ssCnHTML(tn)}</div>
-      ${ssTf() ? `<div class="ss-f3-tr" data-k="rl">${ssF3Rules(tn.rule)}</div>` : rule ? `<div class="ss-axrule ss-tvrule" data-k="rl"><i>${ssI(rule[1], 2.2)}</i><span><b>${ssTf() ? `${tn.rule + 1}ª fase` : `Rodada ${tn.rule + 1}`}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn) ? `<div class="ss-tvenc" data-k="enc">${ssEncInfo(tn)}</div>` : ''}
-      <p class="ss-tvhint" data-k="hint">Quando estiverem prontos, toquem em <b>Estamos prontos</b> no celular</p>`};
+      ${ssTf() ? `<div class="ss-f3-tr" data-k="rl">${ssF3Rules(tn.rule)}</div>` : rule ? `<div class="ss-axrule ss-tvrule" data-k="rl"><i class="ss-axrule-i">${ssI(rule[1], 2.2)}</i><span><b class="ss-axrule-b">${ssTf() ? `${tn.rule + 1}ª fase` : `Rodada ${tn.rule + 1}`}: ${rule[0]}</b><small class="ss-axrule-s">${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn) ? `<div class="ss-tvenc" data-k="enc">${ssEncInfo(tn)}</div>` : ''}
+      <p class="ss-tvhint" data-k="hint">Quando estiverem prontos, toquem em <b class="ss-tvhint-b">Estamos prontos</b> no celular</p>`};
   }
   if (ph === 'play' && tn) return {k:'ssplay' + tn.id, t: ssTurnTitle(tn), s: ssTf() ? `${ssF3Nm()} · ${sub}` : `rodada ${ssRdN()} · ${sub}`, strip:false, cls:'sc-ss', h: ssTvBoxHTML(tn)};
   if (ph === 'vez' && G.vz){ const h = G.hist[G.vz.h], vt = G.vz.vote;
     if (vt) return {k:'sscv' + ssCvKey(), t:'Contestação', s: vt.host ? 'o anfitrião decide' : 'a mesa vota no celular', strip:false, cls:'sc-ss', h:`<div class="ss-cvtv" data-k="cv" data-keep data-box></div>`};
     if (ssTf()) return {k:'ssvez' + G.vz.h, t:'Fim da vez', s:`${ssTurnTitle({k: h.k})} · ${ssRdN()}ª fase, ${SS_F3[h.rule][0].toLowerCase()}`, strip:false, cls:'sc-ss', h:`${ssTlHTML(h)}<div class="ss-f3-tr" data-k="rl">${ssF3Rules(h.rule)}</div>`};
-    const rows = h.cards.map((e, i) => `<div class="ss-tvw ${e.r} ${e.x ? 'x' : ''}" data-k="w${i}" style="--i:${i}"><i>${e.r === 'm' ? ssI('clock', 2.4) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 2.6)}</i><b>${esc(e.w)}</b>${e.s === 'bag' ? `<small>${ssI('bag', 2.2)}saco</small>` : e.s === 'enc' ? `<small>${ssI('gift', 2.2)}encomenda</small>` : ''}${e.judged ? `<em class="${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</em>` : ssCanBan(e) && G.ban && (G.ban[normT(e.w)] || {}).q ? '<em class="no">banida</em>' : ''}</div>`).join('');
+    const rows = h.cards.map((e, i) => `<div class="ss-tvw ${e.r} ${e.x ? 'x' : ''}" data-k="w${i}" style="--i:${i}"><i class="ss-tvw-i">${e.r === 'm' ? ssI('clock', 2.4) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 2.6)}</i><b class="ss-tvw-b">${esc(e.w)}</b>${e.s === 'bag' ? `<small class="ss-tvw-s">${ssI('bag', 2.2)}saco</small>` : e.s === 'enc' ? `<small class="ss-tvw-s">${ssI('gift', 2.2)}encomenda</small>` : ''}${e.judged ? `<em class="ss-tvw-e ${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</em>` : ssCanBan(e) && G.ban && (G.ban[normT(e.w)] || {}).q ? '<em class="ss-tvw-e no">banida</em>' : ''}</div>`).join('');
     return {k:'ssvez' + G.vz.h, t:'Fim da vez', s: ssTurnTitle({k: h.k}), cls:'sc-ss', h:`${ssTlHTML(h)}
       <div class="ss-tvws" data-k="ws" data-list>${rows || '<p class="ss-tvhint">Nenhuma carta marcada</p>'}</div>`};
   }
   if (ph === 'score') return {k:'ssscore' + G.round, t: gSealed() ? ssTf() ? 'Última fase' : 'Última rodada' : G.scoreEnd ? 'Placar final' : ssTf() ? `Placar da ${ssRdN()}ª fase` : `Placar da rodada ${ssRdN()}`, s:'Super Senha', strip:false, cls:'sc-ss', snd:'rank', h:`${gSealed() ? sealHTML(ssTf() && 'Só os pontos desta fase. O total sai na final.').replace('pf-trk"', 'pf-trk pf-trktv" data-k="seal"') : ''}<div class="ss-tvsc" data-k="b">${ssBoardHTML(false)}</div>`};
   if (ph === 'enc' && G.encW){ const e = G.encW;
-    return {k:'ssenc' + G.round, t:'Encomenda', s:`da ${esc(ssKName(e.from))} para a ${esc(ssKName(e.to))}`, cls:'sc-ss', h:`<div class="ss-tvencw" data-k="e"><span class="ss-encg">${ssI('gift', 2)}</span><b>A ${esc(ssKName(e.from))} prepara senhas difíceis para a ${esc(ssKName(e.to))}</b>
-      <div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div></div>`};
+    return {k:'ssenc' + G.round, t:'Encomenda', s:`da ${esc(ssKName(e.from))} para a ${esc(ssKName(e.to))}`, cls:'sc-ss', h:`<div class="ss-tvencw" data-k="e"><span class="ss-encg">${ssI('gift', 2)}</span><b class="ss-tvencw-b">A ${esc(ssKName(e.from))} prepara senhas difíceis para a ${esc(ssKName(e.to))}</b>
+      <div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="ss-encwait-i ${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div></div>`};
   }
   if (ph === 'end') return tvPodium(ssEndRows(), `Super Senha · ${ssPl2(G.hist.length, 'vez', 'vezes')}`, ssAwards());
   return {k:'ssw', t:'Super Senha', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
@@ -16255,9 +16227,7 @@ function gameClick(t){
     startMode(d.mode); return true;
   }
   if (d.kick){
-    // dois toques para confirmar
-    if (!t.classList.contains('armed')){ t.classList.add('armed'); t.textContent = 'Remover?'; setTimeout(() => { if (t.isConnected){ t.classList.remove('armed'); t.innerHTML = svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2); } }, 2500); return true; }
-    kickPlayer(d.kick); return true;
+    const r = NET.roster.find(x => x.id === d.kick); if (r) confirmBox({title:`Remover ${esc(r.name || 'Jogador')}?`, text:'A pessoa sai da sala agora. Para voltar, precisa entrar de novo pelo código.', ok:'Remover', no:'Voltar', warn:true, onOk: () => kickPlayer(r.id)}); return true;
   }
   if (d.bs){ S.g.balS = d.bs; save(); syncSheet(); setTimeout(() => balloon({id:'demo', name: P().name || 'Exemplo', accent:P().accent, icon:P().icon}, pick(['typing','drawing','erasing','ready']), true), 60); return true; }
   if (d.g === 'nettest'){ openNetTest(); return true; }
@@ -16267,15 +16237,13 @@ function gameClick(t){
   if (a === 'tminus' || a === 'tplus') stepTimer(a === 'tplus' ? 1 : -1);
   else if (a === 'startT'){ if (!G || !RD_OWN[G.mode]) startTimer(S.g.timerDur * 1000); }
   else if (a === 'stopT') stopTimer();
-  else if ((a === 'zero' || a === 'zeroNet') && zeroArm < Date.now()){ zeroArm = Date.now() + 3500; syncSheet(); setTimeout(() => { if (zeroArm && zeroArm <= Date.now() + 50){ zeroArm = 0; syncSheet(); } }, 3600); }
-  else if (a === 'zero'){ zeroArm = 0; S.profiles.forEach(q => q.score = 0); save(); syncSheet(); renderScoreTag(); }
-  else if (a === 'zeroNet'){ zeroArm = 0; NET.scores = {}; pushRoster(); syncSheet(); }
+  else if (a === 'zero' || a === 'zeroNet') confirmBox({title:'Zerar o placar?', text:'Todos os pontos voltam para 0.', ok:'Zerar', no:'Voltar', warn:true, onOk: () => { if (a === 'zero'){ S.profiles.forEach(q => q.score = 0); save(); } else { NET.scores = {}; pushRoster(); } syncSheet(); renderScoreTag(); }});
   else if (a === 'create'){ if ((S.g.netMode || 'online') === 'online'){ if (onlineOK()) createRoomOnline(); } else createRoom(); }
   else if (a === 'join'){ if ((S.g.netMode || 'online') === 'online'){ if (onlineOK()) openJoinOnline(); } else openJoin(); }
   else if (a === 'invite'){ if (NET.mode === 'online') openInviteOnline(); else openInvite(); }
   else if (a === 'tv') openTvPair();
   else if (a === 'openroom') openSheet('room', 'sala');
-  else if (a === 'gotab'){ gtab = t.dataset.tab2; syncSheet(true); }
+  else if (a === 'gotab') gGo(t.dataset.tab2);
   else if (a === 'player') openSheet('player');
   else if (a === 'modeopen'){ modeMin = false; closeSheet(); }
   else if (a === 'restart'){ if (!G || NET.role !== 'host') return true;
@@ -16844,25 +16812,25 @@ function tcBanOpen(on){
 }
 drawCv.addEventListener('pointerdown', () => tcBanOpen(false), true);
 /* ---------- telas do celular ---------- */
-const tcStepper = (k, v, tx) => `<div class="mstep"><button class="sbtn press" data-tc="cfg" data-k="${k}" data-d="-1">−</button><b><button class="mstn" data-tc="num" data-k="${k}" aria-label="Digitar o valor">${tx != null ? tx : v}</button></b><button class="sbtn press" data-tc="cfg" data-k="${k}" data-d="1">+</button></div>`;
-const tcSeg = k => `<div class="mrow tc-slr"><div class="seg tc-sls" data-seg="tc${k}">${Object.entries(TC_SEG[k]).map(([v, x]) => `<button data-tc="sg" data-k="${k}" data-v="${v}" ${pressed(G.cfg[k] === v)}>${x[0]}</button>`).join('')}</div></div>`;
+const tcStepper = (k, v, tx) => mnStep(`data-tc="cfg" data-k="${k}"`, `data-tc="num" data-k="${k}"`, tx != null ? tx : v);
+const tcSeg = (k, l) => `<div class="mrow col"><span>${l}</span><div class="seg" data-seg="tc${k}">${Object.entries(TC_SEG[k]).map(([v, x]) => `<button data-tc="sg" data-k="${k}" data-v="${v}" ${pressed(G.cfg[k] === v)}>${x[0]}</button>`).join('')}</div></div>`;
 function tcSetupHTML(){
-  const c = G.cfg, n = gPlayers().length, host = NET.role === 'host', gl = c.endm === 'goal', one = c.time * .75 + c.ptime * .5 + 10, dur = Math.round(n * c.rounds * one / 60), st = (k, lb, tx) => `<div class="mrow"><span>${lb}</span>${tcStepper(k, c[k], tx)}</div>`, tgl = (k, lb) => `<div class="mrow"><span>${lb}</span>${tg(`data-tc="tg" data-k="${k}"`, c[k])}</div>`;
+  const c = G.cfg, n = gPlayers().length, host = NET.role === 'host', gl = c.endm === 'goal', one = c.time * .75 + c.ptime * .5 + 10, dur = Math.round(n * c.rounds * one / 60), st = (k, lb, tx) => `<div class="mrow"><span>${lb}</span>${tcStepper(k, c[k], tx)}</div>`, tgl = (k, lb) => mnTog(`data-tc="tg" data-k="${k}"`, c[k], k, lb);
   if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('traco')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
   return `${mHead('Riscão', 'preparação')}${pdBar()}<div class="mb">
     <div class="mrules"><p>Um por vez <b>desenha na lousa</b> e a mesa vê <b>cada traço na hora</b>. Quem adivinha antes ganha mais. Quem desenha pontua quando a mesa acerta, e <b>palavra difícil vale mais</b>.</p></div>${optB()}
-    <div class="mgt">Fim da partida</div><div class="mgroup">${tcSeg('endm')}${optD(TC_SEG.endm[c.endm][1])}
+    <div class="mgt">Fim da partida</div>${mnPick('tcendm', [['rounds', 'Por rodadas', 'número certo', 'loop', '#3fdc8c'], ['goal', 'Por pontos', 'até a meta', 'flag', '#ffad2a']], c.endm, 0, () => 'data-tc="sg" data-k="endm"')}${optD(TC_SEG.endm[c.endm][1])}<div class="mgroup">
     ${gl ? st('goal', 'Meta', ptTx(c.goal)) + optD('Quem chegar primeiro a esse total leva a partida para o fim.') + tgl('gfin', 'Fechar a rodada') + optD(c.gfin ? 'Alguém chegou à meta: a rodada vai até o fim, para todos desenharem o mesmo número de vezes.' : 'A partida acaba assim que alguém chega à meta.') : st('rounds', 'Rodadas', c.rounds) + optN(`Com <b>${n}</b> ${n === 1 ? 'jogador' : 'jogadores'}: <b>${n * c.rounds}</b> desenhos, uns ${dur} min.`) + optD('Em cada rodada, todos desenham uma vez.')}</div>
     <div class="mgt">Tempo</div><div class="mgroup">
     ${st('ptime', 'Para escolher a palavra', tmTx(c.ptime))}${optD('Quem não escolhe a tempo perde a vez.')}
     ${st('time', 'Para desenhar', tmTx(c.time))}${optD('A vez acaba antes se todos acertarem.')}</div>
-    <div class="mgt">Desafio do traço</div><div class="mgroup"><div class="tc-tws" data-seg="tctw">${Object.entries(TC_TW).map(([k, x]) => `<button class="tc-two press ${c.tw === k ? 'on' : ''}" data-tc="sg" data-k="tw" data-v="${k}" aria-pressed="${c.tw === k}"><b class="tc-twt">${x[0]}</b><small class="tc-twd">${x[1]}</small></button>`).join('')}</div>
-    ${c.tw === 'draw' ? st('twx', 'Roleta a cada', c.twx === 1 ? 'desenho' : `${c.twx} desenhos`) + optD('Quem gira é sorteado em cada grupo de desenhos, e pode recusar o desafio.') : ''}${c.tw === 'draw' || c.tw === 'mix' ? tgl('twb', 'Desafio vale mais') + optD('Se a mesa inteira acertar, quem desenhou leva 5 ou 10 pts a mais, conforme o desafio.') : ''}</div>
-    <div class="mgt">Tamanho da palavra</div><div class="mgroup">${tcSeg('sl')}${optD(TC_SL[c.sl][1])}</div>
-    <div class="mgt">Dicas de quem desenha</div><div class="mgroup">${tcSeg('hm')}${optD(TC_SEG.hm[c.hm][1])}
-    ${c.hm === 'prop' ? st('hq', 'Uma dica a cada', `${c.hq} letras`) + optD('Quantas letras a palavra precisa ter para cada dica.') + optN(`Em 5 letras: <b>${tcHq(5)}</b>. Em 12 letras: <b>${tcHq(12)}</b>.`) : c.hm === 'fix' ? st('hint', 'Dicas por desenho', c.hint) + optD('O máximo de letras que quem desenha pode entregar.') : c.sl === 'dica' ? optN('Sem dicas, o tamanho da palavra não aparece.') : ''}</div>
+    <div class="mgt">Desafio do traço</div>${mnPick('tctw', Object.entries(TC_TW).map(([k, x]) => [k, x[0], '', TC_DZ[k] ? TC_DZ[k][2] : {free:'pencil', mix:'shuffle', draw:'loop'}[k], TC_DZ[k] ? TC_DZ[k][1] : {free:'#3fdc8c', mix:'#ff8fb1', draw:'#e0c08a'}[k]]), c.tw, 4, () => 'data-tc="sg" data-k="tw"')}${optD(TC_TW[c.tw][1])}
+    ${c.tw === 'draw' || c.tw === 'mix' ? '<div class="mgroup">' : ''}${c.tw === 'draw' ? st('twx', 'Roleta a cada', c.twx === 1 ? 'desenho' : `${c.twx} desenhos`) + optD('Quem gira é sorteado em cada grupo de desenhos, e pode recusar o desafio.') : ''}${c.tw === 'draw' || c.tw === 'mix' ? tgl('twb', 'Desafio vale mais') + optD('Se a mesa inteira acertar, quem desenhou leva 5 ou 10 pts a mais, conforme o desafio.') + '</div>' : ''}
+    <div class="mgt">Tamanho da palavra</div>${mnPick('tcsl', [['ini', TC_SL.ini[0], '', 'eye', '#3fdc8c'], ['dica', TC_SL.dica[0], '', 'eyeoff', '#b993ff']], c.sl, 0, () => 'data-tc="sg" data-k="sl"')}${optD(TC_SL[c.sl][1])}
+    <div class="mgt">Dicas de quem desenha</div>${mnPick('tchm', [['prop', 'Pela palavra', '', 'half', '#5fc9e8'], ['fix', 'Número fixo', '', 'pin', '#ffad2a'], ['no', 'Sem dicas', '', 'foul', '#ff7a6b']], c.hm, 0, () => 'data-tc="sg" data-k="hm"')}${optD(TC_SEG.hm[c.hm][1])}
+    ${c.hm === 'prop' ? '<div class="mgroup">' + st('hq', 'Uma dica a cada', `${c.hq} letras`) + optD('Quantas letras a palavra precisa ter para cada dica.') + optN(`Em 5 letras: <b>${tcHq(5)}</b>. Em 12 letras: <b>${tcHq(12)}</b>.`) + '</div>' : c.hm === 'fix' ? '<div class="mgroup">' + st('hint', 'Dicas por desenho', c.hint) + optD('O máximo de letras que quem desenha pode entregar.') + '</div>' : c.sl === 'dica' ? optN('Sem dicas, o tamanho da palavra não aparece.') : ''}
     <div class="mgt">Troca de palavras</div><div class="mgroup">${st('mix', 'Trocas por pessoa', c.mix || 'nenhuma')}${optD('Quem não gosta das palavras pode pedir outras.')}
-    ${c.mix ? tcSeg('mxp') + optD(TC_SEG.mxp[c.mxp][1]) + tcSeg('mxw') + optD(TC_SEG.mxw[c.mxw][1]) : ''}</div>
+    ${c.mix ? tcSeg('mxp', 'As trocas voltam') + optD(TC_SEG.mxp[c.mxp][1]) + tcSeg('mxw', 'O que é trocado') + optD(TC_SEG.mxw[c.mxw][1]) : ''}</div>
     <div class="mgt">Pontos e ajudas</div><div class="mgroup">
     ${st('full', 'Bônus se todos acertarem', c.full ? '+' + ptTx(c.full) : 'nenhum')}${optD('Vai para quem desenhou, quando a mesa inteira acerta.')}
     ${tgl('vir', 'Carta Virada')}${optD('Quem está atrás no placar pode arriscar uma expressão, que vale o triplo.')}
@@ -18225,13 +18193,13 @@ function imClick(e){
 const imPl2 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 /* valor de um ajuste, em texto; 0 quer dizer automático (impostores e voltas) ou sem limite */
 const imTxt = (k, v) => k === 'bagOld' ? v || 'nenhuma' : v ? /time$/.test(k) ? tmTx(v) : v : /time$/.test(k) ? 'sem limite' : 'automático';
-const imStepper = k => { const v = G.cfg[k]; return `<div class="mstep"><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="mstn" data-im="num" data-k="${k}" aria-label="Digitar o valor">${imTxt(k, v)}</button></b><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
-const imTog = (k, l, d) => `<div class="mrow"><span>${l}</span>${tg(`data-im="tg" data-k="${k}"`, G.cfg[k])}</div>${optD(d)}`;
+const imStep = (k, t) => mnStep(`data-im="cfg" data-k="${k}"`, `data-im="num" data-k="${k}"`, t), imStepper = k => imStep(k, imTxt(k, G.cfg[k]));
+const imTog = (k, l, d) => mnTog(`data-im="tg" data-k="${k}"`, G.cfg[k], k, l, d);
 function imSetupHTML(){
   const host = NET.role === 'host', c = G.cfg, n = gPlayers().length;
   if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('impostor')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
   const k = imK(Math.max(3, n)), mr = imMaxR(Math.max(3, n)), bag = c.src.includes('bag'), vt = c.vtime ? '' : ' Sem limite, a votação fecha quando todos votam.';
-  return `${mHead('Impostor', 'preparação')}${pdBar()}<div class="mb mix-scr">
+  return `${mHead('Impostor', 'preparação')}${pdBar()}<div class="mb">
     <div class="mrules"><p>Todos recebem a <b>mesma palavra</b>, menos o <b>impostor</b>, que finge que sabe.</p>
     <p>${c.cl === 'write' ? 'Todos <b>escrevem</b> uma dica' : `Na sua vez, dê uma dica <b>em voz alta</b>${c.cl === 'note' ? ' e <b>escreva</b>' : ''}`}: clara para quem sabe a palavra, vaga para o impostor.</p>
     <p>Depois a mesa conversa e <b>vota</b>. O impostor pego ainda tem uma <b>última chance</b>: dizer a palavra.</p></div>
@@ -18240,8 +18208,7 @@ function imSetupHTML(){
     <div class="mrow"><span>Rodadas</span>${imStepper('rounds')}</div>${optD('Cada rodada tem uma palavra e novos papéis.')}
     <div class="mrow"><span>Impostores</span>${imStepper('imps')}</div>${optN(k !== c.imps ? `Nesta mesa: <b>${imPl2(k, 'impostor', 'impostores')}</b>.` : '')}${optD(c.imps ? 'Eles nunca chegam à metade da mesa.' : 'Um até 8 pessoas, dois até 12 e três a partir de 13.')}
     ${k > 1 || c.imps > 1 ? imTog('know', 'Impostores se conhecem', c.know ? 'A carta de cada um mostra quem são os outros.' : 'Nenhum deles sabe quem são os outros.') : ''}
-    </div><div class="mgt">Dicas</div><div class="mgroup">
-    <div class="mrow col"><span>Como dar a dica</span>${seg('imcl', [['say', 'Falada'], ['note', 'Falada e escrita'], ['write', 'Escrita']], c.cl)}</div>${optD({say: 'Um por vez, em voz alta.', note: 'Um por vez: a pessoa fala e escreve. As dicas ficam no histórico, no Telão e em cada celular.', write: 'Todos escrevem ao mesmo tempo, em segredo, e as dicas aparecem juntas. Elas ficam no histórico, no Telão e em cada celular.'}[c.cl])}
+    </div><div class="mgt">Como dar a dica</div>${mnPick('imcl', [['say', 'Falada', '', 'chat', '#5fc9e8'], ['note', 'Falada e escrita', '', 'list', '#ffad2a'], ['write', 'Escrita', '', 'pencil', '#b993ff']], c.cl)}${optD({say: 'Um por vez, em voz alta.', note: 'Um por vez: a pessoa fala e escreve. As dicas ficam no histórico, no Telão e em cada celular.', write: 'Todos escrevem ao mesmo tempo, em segredo, e as dicas aparecem juntas. Elas ficam no histórico, no Telão e em cada celular.'}[c.cl])}<div class="mgroup">
     ${c.cl === 'note' ? imTog('clo', 'Pode só falar', c.clo ? 'Na sua vez, cada um escolhe entre escrever a dica ou só falar.' : 'Todos escrevem a dica, além de falar.') : ''}
     <div class="mrow col"><span>Quando votar</span>${seg('imdec', [['table', 'A mesa decide'], ['fixed', 'Voltas fixas']], c.dec)}</div>${optD(c.dec === 'table' ? 'Ao fim de cada volta de dicas, a mesa escolhe: mais uma volta ou votar.' : 'A votação só começa quando todas as voltas terminam.')}
     <div class="mrow"><span>${c.dec === 'table' ? 'Voltas no máximo' : 'Voltas de dicas'}</span>${imStepper('maxr')}</div>${optN(c.maxr ? '' : `Nesta mesa: <b>${imPl2(mr, 'volta', 'voltas')}</b>.`)}${optD('Em uma volta, cada pessoa dá uma dica.' + (c.maxr ? '' : ' São três voltas até 5 pessoas e duas a partir de 6.'))}
@@ -18252,14 +18219,14 @@ function imSetupHTML(){
     <div class="mrow"><span>Tempo para votar</span>${imStepper('vtime')}</div>${optD('A conversa acontece durante a votação.' + vt)}
     <div class="mrow col"><span>Última chance</span>${seg('imlast', [['voice', 'Falada'], ['type', 'Digitada'], ['no', 'Sem chance']], c.last)}</div>${optD({voice: 'O impostor pego diz a palavra em voz alta e o anfitrião marca se acertou. Se o anfitrião for o impostor, outra pessoa marca.', type: 'O impostor pego digita a palavra. Se não for igual, o anfitrião decide se vale.', no: 'Impostor pego perde a rodada na hora.'}[c.last])}
     ${c.last === 'no' ? '' : `<div class="mrow"><span>Tempo para responder</span>${imStepper('ltime')}</div>${optD('Conta a partir da hora em que o impostor é pego.')}`}
-    <button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button>
+    ${mnTempo()}
     </div>${prSet()}${mixHTML()}
     ${bag ? `<div class="mgt">Saco preto</div><div class="mgroup"><div class="mrow"><span>Palavras de cada um</span>${imStepper('bagN')}</div>${optD('Quantas cada um escreve antes da partida. As que o banco ainda não tem ficam guardadas neste aparelho.')}
     <div class="mrow"><span>Palavras guardadas</span>${imStepper('bagOld')}</div>${optD('O saco já abre com palavras de outras partidas.')}
-    <div class="mrow"><span>Guardadas até agora</span><span class="im-qt"><span class="im-qn">${ssSack().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="sack">Ver</button></span></div></div>` : ''}
+    ${mnCount('Guardadas até agora', ssSack().length, ['data-im="sack"', 'Ver'])}</div>` : ''}
     <div class="mgt">Repetição</div><div class="mgroup">${imTog('norep', 'Evitar as que já saíram', c.norep ? 'O app dá preferência a palavras novas. Quando faltam, voltam as mais antigas.' : 'Qualquer palavra pode sair de novo em outra partida.')}
     ${c.norep ? hsRow('data-im') : ''}
-    </div><div class="mgt">Palavras banidas</div><div class="mgroup"><div class="mrow"><span>Banidas até agora</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho, nem no Super Senha. No placar da rodada, o anfitrião pode banir a palavra pelos controles.')}
+    </div><div class="mgt">Palavras banidas</div><div class="mgroup">${mnCount('Banidas até agora', ssBans().length, ['data-im="bans"', 'Gerenciar'])}${optD('Não saem mais neste aparelho, nem no Super Senha. No placar da rodada, o anfitrião pode banir a palavra pelos controles.')}
     </div><div class="mgt">Pontos</div><div class="mgroup"><div class="mdesc im-ptd">Impostor que escapa: <b>3</b>. Pego, mas acerta a palavra: <b>2</b>.<br>Quem votou no impostor: <b>2</b>, ou <b>1</b> se ele escapar ou acertar. Se a mesa vence, todos os inocentes ganham ao menos <b>1</b>.</div></div>${optF()}</div>
     <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
@@ -19043,11 +19010,11 @@ function caClick(e){
 
 /* ---------- preparação ---------- */
 const caTxt = (k, v) => v ? k === 'prGap' ? imPl2(v, 'pergunta', 'perguntas') : k === 'prEv' ? v === 1 ? 'toda foto' : v + ' fotos' : k === 'prN' || k === 'prMax' ? prDz(v) : k === 'vtime' ? tmTx(v) : v : {vtime:'sem limite', board:'só no fim', bagOld:'nenhuma', pim:'nenhuma'}[k] || v;
-const caStep = k => { const v = G.cfg[k]; return `<div class="mstep"><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b><button class="mstn" data-im="num" data-k="${k}" aria-label="Digitar o valor">${caTxt(k, v)}</button></b><button class="sbtn press" data-im="cfg" data-k="${k}" data-d="1" aria-label="Mais">+</button></div>`; };
+const caStep = k => imStep(k, caTxt(k, G.cfg[k]));
 function caSetupHTML(){
   const host = NET.role === 'host', c = G.cfg; if (!host) return `${mHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('cara')}</div><div class="mf"><span class="mwait">O anfitrião começa</span></div>`;
   const P = caPl(), n = P.length, nd = P.some(caNd), bag = c.src.includes('bag'), app = c.src.includes('app'), hand = c.vt === 'hand', L = CAB ? caPool(c).length : 0, K = caCats(), on = k => !c.cats.length || c.cats.includes(k), nQ = v => CAB ? CAB.filter(x => !x.pi && x.n === v).length : '…';
-  return `${mHead('É a Sua Cara', 'preparação')}${pdBar()}<div class="mb mix-scr">
+  return `${mHead('É a Sua Cara', 'preparação')}${pdBar()}<div class="mb">
     <div class="mrules"><p>Aparece uma pergunta: <b>quem da mesa é a cara disso?</b></p>
     <p>Cada um ${hand ? '<b>aponta</b> para alguém ao mesmo tempo' : '<b>vota em segredo</b> em alguém'}. Quem tiver mais ${hand ? 'dedos' : 'votos'} sai na foto e leva o título da pergunta.</p></div>
     ${optB()}
@@ -19055,26 +19022,26 @@ function caSetupHTML(){
     ${ssPlayersBox()}</div>
     <div class="mgt">Partida</div><div class="mgroup"><div class="mrow"><span>Perguntas</span>${caStep('rounds')}</div>${optD('Quantas perguntas até a final. O anfitrião pode encerrar antes.')}
     <div class="mrow"><span>Placar a cada</span>${caStep('board')}</div>${optD(c.board ? `O placar aparece depois de ${c.board === 1 ? 'cada pergunta' : `${c.board} perguntas`}.` : 'Os pontos só aparecem na final.')}</div>
-    <div class="mgt">Votação</div><div class="mgroup"><div class="mrow col"><span>Como votar</span>${seg('cavt', [['cel', 'No celular'], ['hand', 'Apontando']], c.vt)}</div>${optD(hand ? 'O app conta 3, 2, 1 e todos apontam juntos. O anfitrião marca quem teve mais dedos.' : 'O voto é secreto até a contagem. As fichas voam uma a uma para quem levou o voto.')}
+    <div class="mgt">Como votar</div>${mnPick('cavt', [['cel', 'No celular', 'em segredo', 'phone', '#5fc9e8'], ['hand', 'Apontando', 'todos juntos', 'hand', '#ffad2a']], c.vt)}${optD(hand ? 'O app conta 3, 2, 1 e todos apontam juntos. O anfitrião marca quem teve mais dedos.' : 'O voto é secreto até a contagem. As fichas voam uma a uma para quem levou o voto.')}<div class="mgroup">
     ${hand ? '' : `<div class="mrow"><span>Tempo para votar</span>${caStep('vtime')}</div>${optN(nd && c.vtime ? 'Com nomes sem celular, a votação fica <b>sem limite</b>.' : '')}${optD(c.vtime ? 'Começa depois que a pergunta foi lida. No fim, vale a escolha que estiver marcada.' : 'A votação fecha quando todos votam.')}
     ${imTog('show', 'Mostrar quem votou em quem', c.show ? 'Cada ficha vira e mostra quem votou.' : 'As fichas ficam sem rosto. Só os pontos dão pista.')}
     ${imTog('self', 'Votar em si', c.self ? 'Quem se reconhece pode assumir.' : 'Cada um escolhe outra pessoa.')}
     ${imTog('swap', 'A mesa pode vetar', c.swap ? 'Se a maioria pedir, a pergunta cai e sai outra no lugar.' : 'Só o anfitrião veta a pergunta.')}`}
-    <button class="mlink press" data-m="tlook"><span>Som e visual do tempo</span><span>›</span></button></div>
+    ${mnTempo()}</div>
     <div class="mgt">Pimenta</div><div class="mgroup"><div class="mrow col"><span>Como conseguir</span>${seg('capimw', [['ini', 'No começo'], ['pts', 'Por pontos']], c.pimw)}</div>${optD(c.pimw === 'pts' ? 'Ninguém começa com pimenta: quem pontua vai ganhando. Dá para usar na hora ou guardar.' : 'Todos começam com a mesma quantidade.')}<div class="mrow"><span>${c.pimw === 'pts' ? 'Pontos por pimenta' : 'Pimentas de cada um'}</span>${caStep(c.pimw === 'pts' ? 'pimx' : 'pim')}</div>${optD(caPimOn() ? 'Quem pedir primeiro escolhe uma de três cartas, e a próxima pergunta sai de um tema quente que só aparece com pimenta. É uma por pergunta, e o anfitrião pode vetar.' : 'Ninguém apimenta a partida.')}${caPimOn() ? `<div class="mrow col"><span>Recompensa de quem pede</span>${seg('capimr', [['x2', 'Em dobro'], ['bet', 'Tudo ou nada'], ['no', 'Só bagunça']], c.pimr)}</div>${optD({x2:'Se quem pediu pontuar na própria pergunta, ganha 2 pts em vez de 1.', bet:'Se quem pediu pontuar na própria pergunta, ganha 2 pts. Se não pontuar, perde 1.', no:'Ninguém ganha nada a mais: a pimenta é só pela graça.'}[c.pimr] + (c.pimw === 'pts' && c.pimr !== 'no' ? ' O ponto a mais não conta para a próxima pimenta.' : ''))}` : ''}${caPimOn() ? c.lv.includes(4) ? optN('Com o nível Mais de 18 ligado, uma das três cartas é sempre 18+.') : imTog('p18', 'Carta 18+', c.p18 ? 'Uma das três cartas da pimenta é só para adultos. Fora dela, nada de mais de 18.' : 'Ligue para uma das três cartas da pimenta ser só para adultos.') : ''}</div>
     ${prSet()}
-    <div class="mgt">Pontos</div><div class="mgroup"><div class="mrow col"><span>Quem pontua</span>${seg('casc', [...(hand ? [] : [['maj', 'Quem acerta']]), ['cards', 'Quem sai na foto'], ['flee', 'Quem escapa']], caSc())}</div>${optD({maj:'Ganha 1 pt quem votou com a maioria: vence quem conhece melhor a turma.', cards:'Ganha 1 pt quem foi o mais votado: vence a figura da turma.', flee:'Ganha 1 pt quem ficou fora da foto: vence quem for menos marcado.'}[caSc()])}${optD('No empate, todos os mais votados contam. Se ninguém tiver dois votos, a pergunta não vale ponto.')}</div>
+    <div class="mgt">Quem pontua</div>${mnPick('casc', [...(hand ? [] : [['maj', 'Quem acerta', '', 'target', '#3fdc8c']]), ['cards', 'Quem sai na foto', '', 'camera', '#ffad2a'], ['flee', 'Quem escapa', '', 'run', '#5fc9e8']], caSc())}${optD({maj:'Ganha 1 pt quem votou com a maioria: vence quem conhece melhor a turma.', cards:'Ganha 1 pt quem foi o mais votado: vence a figura da turma.', flee:'Ganha 1 pt quem ficou fora da foto: vence quem for menos marcado.'}[caSc()])}${optD('No empate, todos os mais votados contam. Se ninguém tiver dois votos, a pergunta não vale ponto.')}
     <div class="mgt">De onde vêm as perguntas</div><div class="mix-g3 ca-g2">${mixOp(app, 'data-im="src" data-v="app"', '#ffad2a', mixIc('list'), 'Banco do app', CAB ? `${CAB.length} perguntas` : '…')}${mixOp(bag, 'data-im="src" data-v="bag"', '#b993ff', mixIc('bag'), 'Saco preto', 'escritas pela mesa')}</div>
     ${optD(bag ? app ? 'As da mesa saem todas, espalhadas entre as do app.' : 'Saem só as que a mesa escrever. Se acabarem, o banco completa.' : 'Ligue o saco preto para a turma escrever as próprias perguntas.')}
     ${bag ? `<div class="mgt">Saco preto</div><div class="mgroup"><div class="mrow"><span>Perguntas de cada um</span>${caStep('bagN')}</div>${optD('Ninguém fica sabendo quem escreveu. As que o banco ainda não tem ficam guardadas neste aparelho.')}
     <div class="mrow"><span>Perguntas guardadas</span>${caStep('bagOld')}</div>${optD('O saco já abre com perguntas de outras partidas.')}
-    <div class="mrow"><span>Guardadas até agora</span><span class="im-qt"><span class="im-qn">${ssSack().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="sack">Ver</button></span></div></div>` : ''}
+    ${mnCount('Guardadas até agora', ssSack().length, ['data-im="sack"', 'Ver'])}</div>` : ''}
     <div class="mgt">Nível</div><div class="mix-g3 ca-g2">${CA_LV3.map(([v, l, col, ic, d]) => mixOp(c.lv.includes(v), `data-im="lv" data-v="${v}"`, col, mixIc(ic), l, d)).join('')}</div>${optD(`São ${nQ(1)} leves, ${nQ(2)} de zoeira, ${nQ(3)} picantes e ${nQ(4)} para maiores de 18. As de mais de 18 falam de sexo em tom de piada, sem nada explícito. Os níveis ligados saem na mesma medida.`)}
     <div class="mgt mix-hd"><span>Temas</span><span class="mix-ls"><button class="mix-lk press" data-im="cats" data-v="*" ${c.cats.length ? '' : 'disabled'}>Ligar todos</button></span></div><div class="mix-g3">${K.map(([k, l, col, ic]) => mixOp(on(k), `data-im="cats" data-v="${k}"`, col, mixIc(ic), l)).join('')}</div>
     <div class="mix-nt">${!CAB ? '…' : L ? `${imPl2(L, 'pergunta', 'perguntas')} com essa escolha.` : 'Nenhuma com essa escolha. Ligue outro tema ou outro nível.'}</div>
     <div class="mgt">Repetição</div><div class="mgroup">${imTog('norep', 'Evitar as que já saíram', c.norep ? 'O app dá preferência às novas. Quando faltam, voltam as mais antigas.' : 'Qualquer pergunta pode sair de novo em outra partida.')}
     ${c.norep ? hsRow('data-im') : ''}
-    <div class="mrow"><span>Perguntas banidas</span><span class="im-qt"><span class="im-qn">${ssBans().length.toLocaleString('pt-BR')}</span><button class="nbtn press" data-im="bans">Gerenciar</button></span></div>${optD('Não saem mais neste aparelho. Em Gerenciar dá para devolver as banidas e banir as que já saíram.')}</div>${optF()}</div>
+    ${mnCount('Perguntas banidas', ssBans().length, ['data-im="bans"', 'Gerenciar'])}${optD('Não saem mais neste aparelho. Em Gerenciar dá para devolver as banidas e banir as que já saíram.')}</div>${optF()}</div>
     <div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-im="start">${n < 3 ? `Falta${3 - n > 1 ? 'm' : ''} ${imPl2(3 - n, 'pessoa', 'pessoas')}` : bag ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 /* as prendas deste jogo, para a janela e o resumo (PR_G) */
@@ -20134,13 +20101,10 @@ const BOT_POOL = [['Pizza','Pizza','pizza','Sorvete','Chocolate'],['Azul','azul'
 const BOT_WORDS = {A:'Abacaxi,Amarelo,Ana,Arara,Aracaju,Advogado,Arroz,Anel,Adidas,Avatar',B:'Banana,Bege,Bruno,Baleia,Bahia,Bombeiro,Bolo,Bola,Boné,Batman',C:'Caju,Cinza,Carla,Cachorro,Curitiba,Cozinheiro,Coxinha,Cadeira,Coca-Cola,Carros',D:'Damasco,Dourado,Daniel,Dromedário,Dinamarca,Dentista,Doce de leite,Dado,Dell,Divertida Mente',E:'Ervilha,Esmeralda,Eduardo,Elefante,Espanha,Engenheiro,Empada,Escova,Elma Chips,Encanto',F:'Figo,Fúcsia,Fernanda,Foca,Fortaleza,Fotógrafo,Feijoada,Faca,Fiat,Frozen',G:'Goiaba,Grená,Gabriel,Girafa,Goiânia,Garçom,Guaraná,Garfo,Gol,Gladiador',H:'Hortelã,Havana,Helena,Hipopótamo,Holanda,Historiador,Hambúrguer,Harpa,Havaianas,Hulk',I:'Inhame,Índigo,Igor,Iguana,Itália,Instrutor,Iogurte,Ímã,Ipiranga,Interestelar',J:'Jaca,Jade,Juliana,Jacaré,Japão,Jornalista,Jujuba,Jarra,Jeep,Jumanji',K:'Kiwi,Kaki,Karina,Koala,Kuwait,Kickboxer,Kibe,Kit,Kibon,Kung Fu Panda',L:'Limão,Lilás,Lucas,Leão,Londres,Lixeiro,Lasanha,Lápis,Lacoste,Lilo e Stitch',M:'Manga,Marrom,Maria,Macaco,Manaus,Médico,Macarrão,Mesa,Mizuno,Moana',N:'Nectarina,Neve,Natália,Naja,Natal,Nutricionista,Nhoque,Navalha,Nike,Nemo',O:'Oliva,Ocre,Otávio,Onça,Olinda,Oculista,Omelete,Óculos,Omo,Oppenheimer',P:'Pera,Prata,Pedro,Pato,Paris,Professor,Pizza,Panela,Puma,Procurando Nemo',Q:'Quiabo,Quartzo,Quitéria,Quati,Quênia,Químico,Queijo,Quadro,Qualy,Quarteto Fantástico',R:'Romã,Rosa,Rafael,Rato,Recife,Repórter,Risoto,Relógio,Reebok,Rei Leão',S:'Siriguela,Salmão,Sofia,Sapo,Salvador,Sapateiro,Sushi,Sofá,Samsung,Shrek',T:'Tomate,Turquesa,Tiago,Tatu,Teresina,Taxista,Tapioca,Tesoura,Tramontina,Titanic',U:'Uva,Uva-passa,Ursula,Urso,Uruguai,Urologista,Umbu,Unha,Uber,Up',V:'Vagem,Verde,Vitória,Vaca,Veneza,Veterinário,Vatapá,Vela,Vivo,Velozes e Furiosos',W:'Wasabi,Wengé,Wagner,Wallaby,Washington,Web designer,Waffle,Walkman,Whirlpool,Wall-E',X:'Xuxu,Xadrez,Xuxa,Xexéu,Xangai,Xerife,Xis-salada,Xícara,Xiaomi,X-Men',Y:'Yakisoba,Yellow,Yasmin,Yak,York,Youtuber,Yakult,Yoyô,Yamaha,Yesterday',Z:'Zimbro,Zinco,Zeca,Zebra,Zâmbia,Zelador,Zabaione,Zíper,Zara,Zootopia'};
 const SIM = {bots:[], iv:0, round:0};
 function devHTML(){
-  const n = SIM.bots.filter(b => !b.dead).length;
-  const real = NET.role === 'host' && NET.mode !== 'sim';
-  return `<div class="sec"><div class="sec-t">Laboratório</div>
-    ${n ? `${fsub(`${n} jogador${n > 1 ? 'es' : ''} de mentira ${real ? 'nesta sala' + (NET.mode === 'online' ? ' (o Telão funciona normalmente)' : '') : 'na sala simulada'}.`)}<div class="nv-row"><button class="nbtn press" data-dev="add">+1 jogador</button><button class="nbtn pri press" data-dev="end">${real ? 'Tirar os de mentira' : 'Encerrar simulação'}</button></div>`
-      : real ? `${fsub('Põe jogadores automáticos na sua sala. Eles digitam, marcam Pronto, respondem e reagem, e aparecem no Telão.')}<div class="nv-row"><button class="nbtn press" data-dev="3">+3</button><button class="nbtn press" data-dev="5">+5</button><button class="nbtn pri press" data-dev="8">+8 jogadores</button></div>`
-      : `${fsub('Abre uma sala de teste com jogadores automáticos. Eles digitam, marcam Pronto, respondem nos modos e reagem. Com internet, a sala é de verdade: dá para ligar o Telão.')}<div class="nv-row"><button class="nbtn press" data-dev="3">3</button><button class="nbtn press" data-dev="5">5</button><button class="nbtn pri press" data-dev="8">8 jogadores</button></div>`}
-    <div class="nv-row" style="margin-top:8px"><button class="nbtn press" data-dev="log">Copiar registro da rede</button><button class="nbtn press" data-dev="off">Esconder laboratório</button></div></div>`;
+  const n = SIM.bots.filter(b => !b.dead).length, real = NET.role === 'host' && NET.mode !== 'sim', b = (v, t, p) => `<button class="nbtn press ${p ? 'pri' : ''}" data-dev="${v}">${t}</button>`;
+  return `<div class="mgt">Jogadores de mentira</div><div class="lb-g">${n ? b('add', '+1 jogador') + b('end', real ? 'Tirar todos' : 'Encerrar simulação', 1) : [3, 5, 8].map(x => b(x, '+' + x, x === 8)).join('')}</div>
+    <p class="mfoot">${n ? `${n} jogador${n > 1 ? 'es' : ''} de mentira ${real ? 'nesta sala' + (NET.mode === 'online' ? ' (o Telão funciona normalmente)' : '') : 'na sala simulada'}.` : real ? 'Entram na sua sala e aparecem no Telão. Eles digitam, marcam Pronto, respondem e reagem.' : 'Abre uma sala de teste. Com internet, a sala é de verdade: dá para ligar o Telão.'}</p>
+    <div class="mgt">Ferramentas</div><div class="mgroup">${mnLink('data-dev="log"', 'Copiar registro da rede', '', 'net')}${mnLink('data-dev="off"', 'Esconder o laboratório', '', 'eyeoff')}</div><p class="mfoot">Para trazer de volta, toque 7 vezes na versão, no fim do menu dos três pontinhos.</p>`;
 }
 /* ---------- laboratório › cenas: cada efeito na hora, numa partida de mentira ----------
    Regras: a cena é montada atrás de uma cortina, começa quando ela sobe, termina sozinha e fica parada no resultado.
@@ -20173,15 +20137,14 @@ const labIn = () => !!(MV.labOn && G && G.gid === MV.labG);
 /* como o bot vota: 2 = por conta própria; 1 ou -1 = igual à pessoa; 0 = espera a pessoa votar */
 const labLead = (yes, no, own) => !labIn() ? 2 : own || yes ? 1 : no ? -1 : 0;
 function labBody(m){
-  const L = LAB(), sg = (k, opts, cur) => `<div class="seg lb-sg" data-labseg="${k}">${opts.map(([v, l]) => `<button class="lb-sb" data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`;
-  const st = (k, l) => `<div class="lb-o"><span class="lb-ol">${l}</span><div class="mstep"><button class="sbtn press" data-labst="${k}" data-d="-1" aria-label="Menos">−</button><b>${L[k]}</b><button class="sbtn press" data-labst="${k}" data-d="1" aria-label="Mais">+</button></div></div>`;
-  return `${st('p', 'Jogadores na mesa')}${m === 'con' ? st('n', `Pensaram igual · <span class="lb-om">${cxStreak(L.n, L.p).t}</span>`) : m === 'stop' ? st('n', 'Respostas iguais') : ''}
-    ${m === 'con' ? `<div class="labl">Efeito do match</div>${sg('fx', [['enc', 'Encontro'], ['fan', 'Leque de cartas']], L.fx)}` : m === 'stop' ? `<div class="labl">Sorteio da letra</div>${sg('ds', DRAW_ST, L.ds)}` : ''}
-    <div class="lb-g">${LAB_SC[m].map(([v, t]) => `<button class="nbtn press lb-s ${MV.labSc === v ? 'pri' : ''}" data-lab="${v}">${t}</button>`).join('')}</div>`;
+  const L = LAB(), sg = (k, opts, cur) => `<div class="seg" data-labseg="${k}">${opts.map(([v, l]) => `<button data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`, st = (k, l) => mnRow(l, mnStep(`data-labst="${k}"`, '', L[k]));
+  return `<div class="lb-g">${LAB_SC[m].map(([v, t]) => `<button class="nbtn press lb-s ${MV.labSc === v ? 'pri' : ''}" data-lab="${v}">${t}</button>`).join('')}</div>
+    <div class="mgroup lb-o">${st('p', 'Jogadores na mesa')}${m === 'con' ? st('n', `Pensaram igual, ${cxStreak(L.n, L.p).t}`) : m === 'stop' ? st('n', 'Respostas iguais') : ''}${m === 'con' ? mnCol('Efeito do match', sg('fx', [['enc', 'Encontro'], ['fan', 'Leque de cartas']], L.fx)) : m === 'stop' ? mnCol('Sorteio da letra', sg('ds', DRAW_ST, L.ds)) : ''}</div>`;
 }
+/* janela do laboratório: escolhe o jogo no alto e as cenas dele aparecem logo abaixo, sem descer a tela */
 function labHTML(){
-  return Object.keys(LAB_SC).map((m, i) => `<div class="sec"><div class="sec-t">Animações: ${MODE_NM[m]}</div>
-    ${fsub((i ? '' : 'Abre uma sala de mentira e mostra a cena escolhida. As suas regras guardadas não mudam. Um botão pequeno fica por cima do jogo para repetir ou trocar de cena. ') + LAB_TX[m])}${labBody(m)}</div>`).join('');
+  const m = MV.labM || labOf(MV.labSc) || G && LAB_SC[G.mode] && G.mode || 'stop', C = {stop:'#ffad2a', fluxo:'#5fc9e8', con:'#3fdc8c', rabisco:'#9a8cff', senha:'#ff8fb1', impostor:'#ff7a6b', cara:'#ffc53d', traco:'#58a6ff'};
+  return `<div class="mgt">Cenas</div>${mnPick('labm', MODES.map(x => [x[0], MODE_NM[x[0]], '', x[3], C[x[0]]]), m, 4)}<p class="mfoot lb-tx">${LAB_TX[m]}</p>${labBody(m)}${devHTML()}`;
 }
 /* toques nas opções e nas cenas (Ajustes e painel) */
 function labTap(e){
@@ -20341,17 +20304,48 @@ function labDrag(el){
   addEventListener('pointermove', e => { if (!d) return; const x = e.clientX - d.x, y = e.clientY - d.y; if (!MV.labMv && Math.hypot(x, y) < 8) return; MV.labMv = true; labPut(el, d.l + x, d.t + y); });
   ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => { d = null; }));
 }
+/* versão no fim do menu dos três pontinhos: 7 toques liberam ou escondem o laboratório, que vira um item do próprio menu */
 let verTaps = 0, verT = 0;
+$('#verBtn').textContent = `Lousa · versão ${VER}`; $('#labBtn').innerHTML = `${mnI('lab')}<span>Laboratório</span>`; $('#upBtn').innerHTML = `${mnI('up')}<span>Atualizar o app</span><small class="mi-v"></small>`;
+const labItem = () => { $('#labBtn').hidden = !S.g.dev; };
+labItem(); $('#labBtn').addEventListener('click', () => openSheet('lab')); $('#upBtn').addEventListener('click', upAsk);
+$('#verBtn').addEventListener('click', () => {
+  clearTimeout(verT); verT = setTimeout(() => verTaps = 0, 2500); if (++verTaps < 7) return;
+  verTaps = 0; S.g.dev = !S.g.dev; save(); toast(S.g.dev ? 'Laboratório liberado' : 'Laboratório escondido');
+  const b = $('#labBtn'); if (calm()){ labItem(); return; } if (S.g.dev){ labItem(); b.animate([{height:0, opacity:0}, {height:'44px', opacity:1}], {duration:260, easing:'cubic-bezier(.22,1,.36,1)'}); } else b.animate([{height:'44px', opacity:1}, {height:0, opacity:0}], {duration:200}).finished.then(labItem);
+});
+/* ---------- versão nova publicada ----------
+   O app pergunta pelo sw.js (o número da versão está nele) ao abrir, ao voltar e a cada 10 min com a tela à vista. Achou uma mais nova: o botão
+   dos três pontinhos ganha um ponto e o menu, "Atualizar o app". Atualizar é recarregar: a sala, a partida e o quadro já voltam sozinhos
+   (o mesmo caminho de quem recarrega a página), então ninguém perde a rodada. Nada recarrega sem a pessoa tocar */
+const UP = {v: 0, at: 0, go: false, said: 0, url: 'sw.js'};
+async function upCheck(){
+  if (TV.on || TV.pv || location.protocol === 'file:' || document.hidden || Date.now() - UP.at < 6e4) return; UP.at = Date.now();
+  try{ const r = await fetch(`${UP.url}?t=${Date.now()}`, {cache:'no-store'}), m = r.ok && (await r.text()).match(/lousa-v(\d+)/); if (m) upSeen(+m[1]); }catch(_){}
+}
+function upSeen(v){
+  if (!(v > VER) || v === UP.v) return; UP.v = v; $('#upBtn').hidden = false; $('#upBtn .mi-v').textContent = 'versão ' + v; $('#moreBtn').classList.add('up');
+  if (!G && !presenting && UP.said !== v){ UP.said = v; toast(`Saiu a versão ${v}`, 'Atualizar', upAsk); }
+}
+function upAsk(){
+  if (UP.go) return; const p = G && !['setup', 'end'].includes(G.phase);
+  if (NET.role) confirmBox({title:'Atualizar agora?', text: p ? `O app recarrega e ${NET.role === 'host' ? 'reabre a sala com a partida' : 'volta sozinho para a partida'} no mesmo ponto. Leva alguns segundos.` : 'O app recarrega e volta para a sala sozinho. Leva alguns segundos.', ok:'Atualizar', no:'Depois', onOk: upGo}); else upGo();
+}
+async function upGo(){
+  if (UP.go) return; UP.go = true; toast('Atualizando…');
+  // a versão nova é baixada inteira antes de recarregar; sem internet, nada muda
+  try{ const r = await fetch(`${UP.url}?t=${Date.now()}`, {cache:'no-store'}); if (!r.ok) throw 0; const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (g){ await g.update(); const w = g.installing || g.waiting; if (w) await Promise.race([new Promise(ok => { const f = () => /activated|redundant/.test(w.state) && ok(); w.addEventListener('statechange', f); f(); }), new Promise(ok => setTimeout(ok, 12e3))]); }
+  }catch(_){ UP.go = false; toast('Sem internet para atualizar agora', 'Tentar de novo', upGo); return; }
+  clearTimeout(saveT); try{ localStorage.setItem(KEY, JSON.stringify(S)); sessionStorage.setItem('lousa.up', UP.v || VER); }catch(_){} location.reload();
+}
+setTimeout(upCheck, 4000); setInterval(upCheck, 6e5); document.addEventListener('visibilitychange', () => setTimeout(upCheck, 1500));
+try{ if (sessionStorage.getItem('lousa.up')){ sessionStorage.removeItem('lousa.up'); setTimeout(() => toast(`Lousa atualizada: versão ${VER}`), 1500); } }catch(_){}
 sheetBody.addEventListener('click', e => {
-  if (e.target.closest('#verSec')){
-    clearTimeout(verT); verT = setTimeout(() => verTaps = 0, 2500);
-    if (++verTaps >= 7){ verTaps = 0; S.g.dev = !S.g.dev; save(); toast(S.g.dev ? 'Laboratório liberado' : 'Laboratório escondido'); syncSheet(); }
-    return;
-  }
   if (labTap(e)) return;
   const b = e.target.closest('[data-dev]'); if (!b) return;
   const v = b.dataset.dev;
-  if (v === 'off'){ S.g.dev = false; save(); syncSheet(); return; }
+  if (v === 'off'){ S.g.dev = false; save(); labItem(); closeSheet(); toast('Laboratório escondido'); return; }
   // diagnóstico: o que a rede fez nesta sessão (entradas, quedas, voltas), para mandar quando algo der errado
   if (v === 'log'){ netLogCopy('Registro copiado. Cole na conversa'); return; }
   if (v === 'end'){ simEnd(); syncSheet(); return; }

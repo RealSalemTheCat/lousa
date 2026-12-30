@@ -20,7 +20,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 | `mockups/` | páginas soltas de proposta visual para o dono validar |
 | `tests/` | testes Playwright (ver abaixo) |
 
-**A cada versão publicada, troque o número nos 3 lugares**: `sw.js` (`lousa-vN`), `index.html` (`?v=N`, 2 vezes) e `app.js` (`fsub('Lousa · versão N')`). Sem isso o celular continua com a versão antiga em cache.
+**A cada versão publicada, troque o número nos 3 lugares**: `sw.js` (`lousa-vN`), `index.html` (`?v=N`, 2 vezes) e `app.js` (`const VER = N`). Sem isso o celular continua com a versão antiga em cache.
 
 ## Como o app é montado (o essencial para criar um modo de jogo)
 
@@ -103,6 +103,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
 - **Telão**: o palco da TV é uma caixa de tamanho fixo `SS_TVW × SS_TVH` (`ss-tvbox`) ampliada por `transform` (`ssTvK`); o tamanho fica em `data-ssk`, mas `ssK0` mede a escala REAL (largura desenhada ÷ `offsetWidth`), porque o `tvFit` ainda reduz a cena por fora (com o `data-ssk` puro, anéis e voos saíam ~30 px do lugar perto da borda). Layout da vez na TV igual ao mockup: papéis à esquerda, relógio no centro, "Pontos" à direita (sem pílula); barra do tempo em cima da carta; carta larga (84% × 94%); lista à direita (26%, 34% na Rajada). `tvFit` mede essa caixa pela classe. Conteúdo gerenciado pelo motor fica em nó com `data-keep`.
 - **Classes (regra do modo)**: TODA classe do modo começa com `ss-` e toda variável com `--ss-`; o CSS do modo é um bloco só no fim de `app.css`. Para ajustar o visual, mexa só em seletores `.ss-*`. Componentes do app usados de propósito: `nbtn`, `seg`, `tg`, `mstep`, `mgroup`/`mrow`, `lnk`, `sbtn`, pódio `cer`. Não crie regra genérica (`.mode button`, `.mb svg`…) para acertar algo do modo; e nenhuma regra `.ss-*` pode pegar elemento de outro modo.
   - **Nunca use tag solta depois de uma classe do modo** (`.ss-x > span`, `.ss-x span`, `.ss-x svg`): o avatar `.mav` é um `span` com `svg` dentro e a regra pega ele (v133: `.ss-rl > span{display:flex}` tirou o ícone do centro do círculo; `.ss-pastr > span{flex:1}` esticou o avatar do placar). Dê classe própria ao texto (`ss-rlt`, `ss-whot`, `ss-pastt`).
+  - **Ícone e texto já nascem com classe**: todo ícone de `ssI` traz `ss-iv`; o texto dentro de uma peça leva o nome dela mais uma letra (`ss-rl-b`, `ss-rl-s`, `ss-li-t`). Tamanho do ícone de um avatar: `--mav-i` no `.mav`, nunca `.mav svg`. O modo não tem mais nenhuma tag solta: `classes.js` acusa a primeira que voltar.
   - **Nome de classe é de um componente só**: antes de criar `.ss-x`, procure no `app.css` e no `app.js`. Na v133 `.ss-wl` era a linha da conferência E a lista "Já saíram"; a segunda definição transformou as linhas em colunas.
   - **Avatar ampliado no modo**: a base do app tem ícone de 15 px e letra de 12 px fixos. Ao mudar o tamanho do `.mav`, ponha também `svg{width:58%;height:58%}` e `font-size` ≈ 0,42 × o tamanho.
   - `node tests/classes.js senha` abre todas as telas do modo (inclusive fim da vez, votação, placar, celular deitado) nos dois temas e falha com: regra de fora pegando o modo e vice-versa; componente do app com display mudado; avatar com ícone fora do centro ou desproporcional; regra do modo que pega componente do app sem citar o nome dele (`SEM NOME`); classe `.ss-x` definida em duas regras com valores diferentes ou montando layout em dois lugares. A conferência dos avatares fica em `tests/avcheck.js` e também roda no Telão (`node tests/tv.js ss` imprime `AVATARES`).
@@ -124,7 +125,7 @@ Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si
   - **Celular** (`ssTfDev`): de cada um, um para todos (`tfD`, `tfP`, trocável antes de cada vez) ou anfitrião marcando (`tfM`; na equipe dele, marca quem dá a dica, para ele não ver a senha).
   - `ssTfFix` impõe o que o modo exige na hora de começar. Teste: `node tests/ss-fases.js [cada|um|media|app|so|lista|regras]`; laboratório: “Três Fases”.
 - **Ainda não feito**: o formato "todas as duplas juntas" do revezamento; no placar, o que o mockup 6 tem e o app não: "Com equipes / Sem equipes", "Vezes anteriores" (abrir uma vez antiga e corrigir palavra por palavra) e "Correções desta partida".
-- **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (7 toques na versão): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar no meio da partida), `ssseal` (última rodada, total lacrado), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
+- **Referência visual**: o mockup aprovado é `mockups/super-senha-v6.html`. Laboratório (nos três pontinhos): `ssnt`, `ssplate`, `sslr`, `sstv`, `ssdraw`, `ssvez` (fim da vez com carta do saco preto), `ssvote` (contestação), `ssenc` (encomenda), `ssscore` (placar no meio da partida), `ssseal` (última rodada, total lacrado), `ssend`, `ssgive` (quem dá a dica), `ssplus`/`ssless` (ganhar e perder tempo) e `ssforce` (encerrar a vez à força).
 - Testes: `node tests/smoke-senha.js [nt|plate|lr|tv]` (partida inteira com bots; quadros `tests/out/ss-*`, a vez fotografada com o celular deitado), `node tests/classes.js`, `node tests/tv.js ss` (quadros `tv-5*`/`tv-6*`).
 
 ## De onde vêm as senhas e as palavras (`mix-`, Super Senha e Impostor)
@@ -296,6 +297,27 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 - `sg-s`, `sg-c` e `ind` são postas pelo app; `morphAttrs` as preserva quando a tela é refeita.
 - Botão `.nbtn` com ícone precisa de `display:inline-flex` do componente que o usa; sem isso o ícone fica em cima do texto.
 
+## Menus: um desenho só no app inteiro (`mn-`, dez/2026, aprovado pelo dono)
+
+Preparação dos jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo usam as mesmas peças. **Menu novo se monta só com elas**, sem classe nova:
+
+- `mnPick` = peças com ícone, para a escolha que muda o jogo; `seg()` = o resto das escolhas; `mnG`/`mnP`/`mnTog` = chave com ícone; `mnRange` = faixa que enche; `mnRow`/`mnCol` = linha com controle ao lado ou embaixo; `mnLink` = linha que abre outra página; `mnCount` = contagem com botões. Título `.mgt` fora do grupo, linhas dentro de `.mgroup`, descrição por `optD`/`optN`. O nome vem sempre primeiro na linha. Ícone e cor de cada chave: `MN_K`; desenhos: `MN_I`.
+- Valor comprido à direita de um `mnLink` espreme o nome: ponha-o embaixo, com `optN`.
+- **Sala com três abas** (escolha do dono: as opções soltas confundiam): **Pessoas** (código, convidar, quem está), **Jogar** (o que acontece agora, tempo e a estante de jogos) e **Placar**. O que é regra da lousa livre mora na página "Regras da lousa" (`gtab = 'rodada'`, aberta por Jogar, com seta de volta); num jogo com tempo próprio ela não existe (`lsOn()`). Opção nova: pergunte primeiro se é de pessoas, do jogo ou de pontos; nada fica solto.
+- Remover alguém e zerar o placar pedem confirmação no meio da tela.
+- Conferir: `node tests/apertado.js` (PECA = texto justo numa peça), `tests/vitrine.js`, `tests/descricoes.js`.
+
+## Trocar de janela ou de página com a folha aberta
+
+- **Toda troca passa por `sheetSwap`** (já dentro de `openSheet`, `sheetBack`, `tjGo` e `gGo`): o que estava à vista sai para um lado, o novo entra pelo outro e a altura anda. Era a causa das janelas sem animação (a do tempo e outras): elas só trocavam o conteúdo. Nunca troque `win`, `gtab` ou a página de uma folha aberta e chame `syncSheet()` direto.
+- `node tests/janelas.js troca` falha com TROCA (altura que pula ou conteúdo que some de uma vez, na ida e na volta). Página nova dentro de uma folha ganha uma linha lá.
+
+## Versão nova com o app aberto (`UP`)
+
+- O app lê o `sw.js` publicado 4 s depois de abrir, a cada 10 min e ao voltar para ele. Achou número maior que `VER`: ponto nos três pontinhos, item "Atualizar" no menu e, fora de jogo, um aviso. No meio de uma partida, só o ponto.
+- **Atualizar** (`upGo`) baixa a versão inteira antes de recarregar; sem internet nada muda. A partida volta pelo mesmo caminho de quem recarrega a página (sessão do anfitrião e do convidado), então estado novo de jogo precisa sobreviver a recarregar.
+- Teste: `node tests/atualiza.js` (AVISO, SEMREDE, VERSAO, VOLTA, TEXTO), no anfitrião e no convidado, no meio da escrita do Junta 5.
+
 ## Janelas e vitrine de jogos (v139, escolha A "lista firme", `mockups/lousa-jogos.html`)
 
 - **Janela com abas tem altura fixa**: a Sala tem a mesma altura em todas as abas (celular: quase a tela toda; tela grande no centro: `min(86vh,820px)`), então as abas nunca saem de baixo do dedo. O conteúdo rola por dentro. Janela nova com abas: altura fixa desde o começo; nunca deixe a altura seguir o conteúdo.
@@ -308,7 +330,7 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 
 ## Vitrine de jogos no Telão (`gv-`)
 
-- O anfitrião diz quantas pessoas vão jogar e passa os jogos no celular (`win = 'gv'`, "Vitrine no Telão" em Sala › Jogos; só com um Telão ligado e sem partida rolando). A TV abre na **estante** (`.gv-shelf`, todos os jogos em capas grandes, do que mais combina para o que menos combina; `gvCols` acha o maior tamanho) e a capa escolhida cresce até virar o **cartaz** (`gvPoster`), com o jogo de antes e o de depois nas pontas (`gvSides`). Assim a estante aguenta jogo novo sem espremer o cartaz (escolha feita a partir da queixa do dono sobre a fila estreita).
+- O anfitrião diz quantas pessoas vão jogar e passa os jogos no celular (`win = 'gv'`, "Vitrine no Telão" em Sala › Jogar; só com um Telão ligado e sem partida rolando). A TV abre na **estante** (`.gv-shelf`, todos os jogos em capas grandes, do que mais combina para o que menos combina; `gvCols` acha o maior tamanho) e a capa escolhida cresce até virar o **cartaz** (`gvPoster`), com o jogo de antes e o de depois nas pontas (`gvSides`). Assim a estante aguenta jogo novo sem espremer o cartaz (escolha feita a partir da queixa do dono sobre a fila estreita).
 - O estado é `GV` (`{k, n, d}`, `k` nulo = estante), do anfitrião, enviado por `{k:'gv'}` só às TVs; fechar a janela o apaga (`gvOff`).
 - **Jogo novo**: um item em `GV_I` (objetivo, três passos, `fit(n)`, `min(n)`, o que precisa). Sem ele o jogo não aparece na vitrine. A duração é estimativa, feita dos tempos de fábrica; mudou a fábrica, reveja `min`.
 - O cartaz é um nó só (`data-keep`) e a letra sai da caixa (`--gv-e`). Teste: `node tests/tv-vitrine.js` (`TELAS`, `SCH`, `MAIS=5` finge jogos a mais, `FOTOS=1`), que falha com CORTA, SOBRE, ORDEM, SETA, SOBRA e JOGO.
@@ -474,13 +496,13 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - **Tela do código (pareamento, v135)**: `.tvpair-art` mostra os 8 jogos. Jogo novo: confira essa tela e a sala de espera (`.tvlb-games`).
 - **Chromecast (v141)**: app de receptor `3E7D6C14` no console do Google Cast, URL `https://realsalemthecat.github.io/lousa#telao`. O anfitrião carrega o SDK de envio ao abrir o pareamento (`castLoad`); o botão "Transmitir" (com o ícone de transmitir) só aparece se o SDK estiver disponível e manda `tvLink()` no canal `urn:x-cast:lousa` (`castStart`). No Chromecast (`CrKey` no navegador) `castRecv` carrega o SDK do receptor (sem ele o aparelho fecha o app) e entra na sala pelo link, como o `#telao-sala.chave.código`. Só funciona com o site publicado (https), não no `file://` dos testes.
 - **O Telão nunca conta antes do celular**: a TV não tem prazo próprio para mostrar resultado. No Segue o Fluxo, `G.jo` = 0 enquanto o anfitrião ainda está com o celular virado para a mesa (apresentação) e vira 1 em `finishExit`; até lá a TV fica nas respostas. Com "Anfitrião vira", a TV mostra cartas viradas (`NET.veil`) até o `unveil`. A contagem 3, 2, 1 da TV anda no ritmo da do celular (0,9 s) e a galeria só entra quando os celulares viram (`TV.galFrom`).
-- **"Cada um" no Segue o Fluxo**: o anfitrião mostra por último (`eachShow`). O toque dele em Mostrar recolhe as respostas (`collectAll(true)`) e abre a galeria na TV; quando ele fecha, `G.jo` = 1 e vem a conferência. Quem já mostrou usa a mesma marca do Pronto (`pe.ready`; voltar a escrever desfaz), e o botão do anfitrião conta sem ele. Faltando alguém, o primeiro toque avisa e o segundo mostra. "Conferir respostas", na aba Rodada, recolhe sem ninguém mostrar (`TV.galC`, 7 s de galeria).
+- **"Cada um" no Segue o Fluxo**: o anfitrião mostra por último (`eachShow`). O toque dele em Mostrar recolhe as respostas (`collectAll(true)`) e abre a galeria na TV; quando ele fecha, `G.jo` = 1 e vem a conferência. Quem já mostrou usa a mesma marca do Pronto (`pe.ready`; voltar a escrever desfaz), e o botão do anfitrião conta sem ele. Faltando alguém, o primeiro toque avisa e o segundo mostra. "Conferir respostas", em Sala › Jogar, recolhe sem ninguém mostrar (`TV.galC`, 7 s de galeria).
 - **Placar de rodada na TV** (`tvRankRun`): o HTML de `tvRank` é o final; a função parte dos pontos e da ordem de antes e usa os mesmos tempos do celular (Adedonha: `adAfter`; Fluxo: `flxBreakT`, usado pelos dois; Conexões: só a conta). O número fica em `.tvk-n`. Mudou o tempo no celular, mude aqui. Testes: `node tests/tv-espera.js` (revelação) e `node tests/tv-antes.js [jogo]` (placares e pódio, TV contra celular).
 - Mockup das decisões: `mockups/telao-decisoes.html`.
 
 ## Laboratório (para ver animações sem jogar; refeito na v158)
 
-Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas de todos os jogos. `labRun('<cena>')` monta uma sala de mentira e mostra a cena; um botão pequeno (`#labBar`, `.lb-pill`, dá para arrastar) repete ou abre o painel com as outras cenas, a mesa (2 a 16) e as opções.
+Fica nos três pontinhos, em janela própria (`win = 'lab'`, `labHTML`). O item só aparece depois de tocar 7 vezes na versão, no rodapé do mesmo menu; mais 7 toques, ou "Esconder o laboratório", o escondem (`S.g.dev`, pedido do dono: fácil para ele, invisível para os outros). `labRun('<cena>')` monta uma sala de mentira e mostra a cena; um botão pequeno (`#labBar`, `.lb-pill`, dá para arrastar) repete ou abre o painel com as outras cenas, a mesa (2 a 16) e as opções.
 
 - **Cena nova**: uma linha em `LAB_SC`, o ramo dela na função do jogo (`adLab`, `flxLab`, `cxLab`, `rsLab`, `ssLab`, `imLab`, `caLab`) e o estado final em `END` de `tests/lab.js`. Modo novo ganha sua lista e sua função.
 - **A cena tem que terminar e ficar parada no resultado.** É montada atrás da cortina (`labDown`/`labUp`: suba a cortina logo antes do que se quer ver) e os bots não jogam enquanto `labBusy`. Sem isso o laboratório e os bots votavam pela mesma pessoa, e voto igual repetido desmarca: a votação não fechava.
@@ -535,7 +557,7 @@ Toque 7 vezes na linha "Lousa · versão N" nos Ajustes → aparecem as cenas de
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `relogios.js`: todo prazo de todos os jogos aparece no relógio do app, no celular e no Telão.
   - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
-  - `rodada.js`: aba Rodada durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
+  - `rodada.js`: "Regras da lousa" durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
   - `descricoes.js`: botão de descrições e textos das opções em todos os jogos.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.

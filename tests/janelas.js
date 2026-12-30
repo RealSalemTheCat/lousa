@@ -2,6 +2,7 @@
 // confirma, o jogo que muda) e olha quadro a quadro se houve passagem. O vigia olha TODA camada solta da página (filhas do body e do #app),
 // então janela nova já entra; aqui só falta dizer como abrir (tabela CASOS).
 // Falha com SOME (sumiu sem passagem), SURGE (apareceu sem passagem), ABRE (não abriu), FICA (não fechou), SOBRA (ficou algo da saída),
+// TROCA (uma janela ou página que dá lugar a outra com a folha aberta: a altura pula, ou o que estava à vista some de um quadro para o outro),
 // LINHAS (ajuste ou lista que muda e empurra o resto de um quadro para o outro) e ERRO.
 // node tests/janelas.js [parte do nome do caso]   (PARTE=1/3 roda um terço, CEL=1280x800 PANES=center|side, SCH=light, FOTOS=1 grava quadros jn-*)
 const { launch, phone, room, wait } = require('./lib');
@@ -103,7 +104,7 @@ const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), p
     ['mostrar descrições', setup('impostor'), `[...modeEl.querySelectorAll('.mgt')][1]`, `optFlip()`],
     ['esconder descrições', '', `[...modeEl.querySelectorAll('.mgt')][1]`, `optFlip()`],
     ['trocar o jogo do Super Senha', setup('senha'), `modeEl.querySelector('.ss-gpick')`, `act({t:'ssCfg', k:'mode', v:'lr'})`],
-    ['jogador novo na Sala', `openSheet('room','sala')`, `sheetBody.querySelector('.room-act')`, `simAddBot()`],
+    ['jogador novo na Sala', `openSheet('room','sala')`, `sheetBody.querySelector('#feed')`, `simAddBot()`],
   ]){
     if (pre){ await H.ev(FECHA); await wait(400); await H.ev(`(${pre}, 1)`); await wait(900); }
     const r = await H.ev(`new Promise(ok => { const f = () => { const e = ${quem}; return e ? e.getBoundingClientRect().top : null; }, L = [f()]; ${muda}; const t = performance.now(), k = () => { L.push(f()); performance.now() - t < 600 ? requestAnimationFrame(k) : ok(L); }; k(); })`);
@@ -111,6 +112,26 @@ const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), p
     if (d < 8){ if (!process.env.CEL) no('LINHAS', `${n}: nada mudou de lugar (${a} para ${z}), o caso não testa nada`); }
     else if (!r.some(y => y != null && Math.abs(y - a) > d * .1 && Math.abs(y - z) > d * .1)) no('LINHAS', `${n}: pulou de ${Math.round(a)} para ${Math.round(z)}`);
     const s = await H.ev(`document.querySelectorAll('.fl-out').length`); if (s) no('SOBRA', `${n}: ${s} linhas da saída`);
+  }
+  // uma janela que dá lugar a outra, na ida e na volta: a altura anda e o que estava à vista sai por cima do que chega
+  if (!PT && !so || so === 'troca' || PT && PT[0] === 2 % PT[1]) for (const [n, pre, passos] of [
+    ['Regras da lousa', `openSheet('room','modos')`, [`$('[data-tab2=rodada]').click()`, `$('#tjBack').click()`]],
+    ['tempo pela Sala', `openSheet('room','rodada')`, [`$('#sheet [data-tj=open]').click()`, `$('[data-tj=fine]').click()`, `$('#tjBack').click()`, `$('[data-tj=close]').click()`]],
+    ['tempo e o X', `openSheet('room','rodada')`, [`$('#sheet [data-tj=open]').click()`, `$('#doneBtn').click()`]],
+    ['resumo pela Sala', `(startMode('con'), act({t:'start'}), openSheet('room','placar'))`, [`$('#sheet [data-pv]').click()`, `$('#doneBtn').click()`]],
+    ['jogador pela Sala', `(NET.role || 0, openSheet('room','sala'))`, [`gameClick({dataset:{g:'player'}, classList:{contains: () => false}})`]],
+    ['vitrine e a Sala', `(NET.peers.set('tvp', {open:true, tv:{}, st:'idle', card:null, close(){}, send(){}}), openSheet('room','modos'))`, [`$('[data-gv=open]').click()`, `$('#doneBtn').click()`]],
+    ['laboratório pelo menu', `openSheet('settings')`, [`$('#labBtn').click()`]],
+  ]){
+    await H.ev(FECHA); await wait(400); await H.ev(`(endMode && G && endMode(), 1)`); await wait(300); await H.ev(`(${pre}, 1)`); await wait(900);
+    for (const [i, p] of passos.entries()){
+      const r = await H.ev(`new Promise(ok => { const s = $('#sheet'), h = () => s.getBoundingClientRect().height, L = [], w0 = win + gtab + !!MV.tjFine, a = h(); ${p}; const t = performance.now(); let u = t, dt = 0;
+        const k = () => { const n = performance.now(), g = s.querySelector('.sh-gh'); dt = Math.max(dt, n - u); u = n; L.push([h(), g ? +getComputedStyle(g).opacity : 0]); n - t < 700 ? requestAnimationFrame(k) : ok({a, z: h(), L, dt, foi: win + gtab + !!MV.tjFine !== w0, sobra: s.querySelectorAll('.sh-gh').length}); }; k(); })`);
+      if (r.dt > 90) continue;   // computador engasgado: os quadros da passagem se perderam
+      const q = `${n}, passo ${i + 1}`; if (!r.foi) no('TROCA', q + ': não trocou'); if (r.sobra) no('SOBRA', q);
+      if (!r.L.some(x => x[1] > .15 && x[1] < .95)) no('TROCA', q + ': o que estava à vista sumiu de uma vez');
+      const d = Math.abs(r.z - r.a), m = Math.max(...r.L.map((x, j) => Math.abs(x[0] - (j ? r.L[j - 1][0] : r.a)))); if (d > 30 && m > d * .6) no('TROCA', `${q}: a altura pulou ${Math.round(m)} de ${Math.round(d)} px`);
+    }
   }
   H.errs.forEach(e => no('ERRO', e));
   console.log(bad.length ? `FALHOU ${bad.length}: ` + [...new Set(bad)].join(' ') : 'janelas ok'); await b.close(); process.exit(bad.length ? 1 : 0);
