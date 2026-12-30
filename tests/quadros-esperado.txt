@@ -143,3 +143,7 @@ v246 con-*                   “rodada 1 de 2” no cabeçalho, trilha no placar
 v248 cel:stop-regras*         botão “Mostrar como joga” na preparação
 v248 cel:con-regras*          botão “Mostrar como joga” na preparação
 v248 cel:rabisco-regras*         botão “Mostrar como joga” na preparação
+v248 stop-sorteio-*           a passagem abre a partida, e a letra começa quando ela termina
+v248 con-sorteio-*-1          a passagem abre a partida, e os dados e as cartas esperam por ela
+v248 rabisco-palavra-cards-1* a passagem abre a partida
+v248 rabisco-saco*            a passagem abre a partida

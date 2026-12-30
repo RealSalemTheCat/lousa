@@ -6069,7 +6069,7 @@ function cxDcTurn(c, mid, after, big, quiet){
   ], {duration:360, easing:'cubic-bezier(.45,0,.75,.5)', fill:'forwards'});
   const s = cxRt && CJ.st;
   a.onfinish = () => {
-    if (s){ if (!cxRt) return; s.dm(mid); } else mid(); a.cancel();
+    if (!G || s && !cxRt) return; if (s) s.dm(mid); else mid(); a.cancel();
     inn.animate([
       {transform:`${P} translateY(-24px) rotateY(-90deg) scale(${up})`, filter:'brightness(.6)'},
       {transform:`${P} translateY(-18px) rotateY(10deg) scale(${up})`, filter:'brightness(1.35)', offset:.42},
@@ -19137,7 +19137,7 @@ function cjOff(){
 /* ---- da explicação para a partida: o anfitrião começa e uma passagem do próprio jogo cobre a tela; quando ela abre, a partida já está embaixo.
    O anfitrião marca a hora em G.cjo (cjLeave) e empurra o começo da partida (G.at) para a hora em que a cobertura abre. CJ_M[jogo].out desenha a passagem. */
 const CJ_C = 540, CJ_O = 660, CJ_E = 1300;   // fechou, começa a abrir, acabou (ms)
-function cjLeave(){ G.cj = null; CJ.s = false; const now = Date.now(), at = now + 60; if (!CJ_M[G.mode] || !CJ_M[G.mode].out) return; G.cjo = {at}; if (G.at > now - 400){ const d = at + CJ_O - G.at; G.at += d; if (G.til > now) G.til += d; } }
+function cjLeave(){ G.cj = null; CJ.s = false; const now = Date.now(), at = now + 60; if (!CJ_M[G.mode] || !CJ_M[G.mode].out) return; G.cjo = {at}; if (G.dAt > now) G.dAt += 400; if (G.at > now - 400){ const d = at + CJ_O - G.at; G.at += d; if (G.til > now) G.til += d; } }
 /* a passagem que ainda falta mostrar neste aparelho; quem chega muito depois vai direto para a partida */
 const cjOut = () => { const o = G && G.phase !== 'setup' && G.cjo; return o && CJ_M[G.mode] && CJ_M[G.mode].out && CJ.done !== o.at && hostNow() - o.at < 1500 + netSlack() ? o : null; };
 /* quem fechou a explicação está na preparação: uma cópia dela segura a tela até a cobertura fechar */
