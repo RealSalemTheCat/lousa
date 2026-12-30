@@ -1,7 +1,7 @@
-/* página de teste do Traço a Traço: entra no fim do app.js, dentro do mesmo escopo. Nada disto vai para o app */
+/* página de teste do Riscão: entra no fim do app.js, dentro do mesmo escopo. Nada disto vai para o app */
 (() => {
   const el = document.createElement('div'); el.className = 'dm-bg'; let on = false, livre = false;
-  el.innerHTML = `<div class="dm-in"><h1 class="dm-t">Traço a Traço</h1><p class="dm-p">Um desenha, a mesa adivinha ao vivo. Aqui os outros jogadores são de mentira.</p>
+  el.innerHTML = `<div class="dm-in"><h1 class="dm-t">Riscão</h1><p class="dm-p">Um desenha, a mesa adivinha ao vivo. Aqui os outros jogadores são de mentira.</p>
     <button class="nbtn pri press dm-b" data-dm="d">Quero desenhar</button><button class="nbtn press dm-b" data-dm="a">Quero adivinhar</button><button class="nbtn press dm-b" data-dm="r">Girar a roleta do desafio</button><button class="nbtn press dm-b" data-dm="p">Montar a partida</button><button class="nbtn press dm-b" data-dm="l">Só testar as ferramentas</button>
     <button class="nbtn press dm-b" data-dm="s">Testar o som</button><p class="dm-n dm-s" hidden></p>
     <p class="dm-n">Dois dedos aproximam a folha. Um toque de dois dedos desfaz.</p></div>`;

@@ -3,7 +3,7 @@ import os,re,shutil
 A=os.path.dirname(os.path.abspath(__file__)); R=A+'/../..'; D=R+'/tests/out/traco-demo'; shutil.rmtree(D,ignore_errors=True); os.makedirs(D)
 h=open(R+'/index.html').read()
 h=re.sub(r'<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?','',h); h=re.sub(r'\?v=\d+','',h); h=re.sub(r'<script src="vendor/[^>]*></script>\n?','',h)
-h=h.replace('<title>Lousa</title>','<title>Traço a Traço, teste</title>\n<meta name="claude:search" content="Página de teste de um jogo de desenhar e adivinhar ao vivo, feito dentro do app Lousa. A pessoa desenha com o dedo, usa a lupa para dar zoom ou adivinha o desenho, com jogadores simulados.">')
+h=h.replace('<title>Lousa</title>','<title>Riscão, teste</title>\n<meta name="claude:search" content="Página de teste de um jogo de desenhar e adivinhar ao vivo, feito dentro do app Lousa. A pessoa desenha com o dedo, usa a lupa para dar zoom ou adivinha o desenho, com jogadores simulados.">')
 h=h.replace('</head>','''<style>
 .dm-bg{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:var(--app-bg,var(--panel));overflow:auto}
 .dm-bg[hidden],.dm-v[hidden]{display:none}
