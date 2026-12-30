@@ -5992,7 +5992,7 @@ function conHTML(){
     const f = c.cfg, ro = (k, l, opts) => host ? `<div class="mrow col"><span>${l}</span>${cxSeg(k, opts)}</div>${optD(CX_TX[k][f[k]])}` : `<div class="mrow"><span>${l}</span><b>${(opts.find(o => o[0] === f[k]) || opts[0])[1]}</b></div>`;
     if (!host) return `${cxHead('Preparação', 'o anfitrião ajusta as regras')}<div class="mb">${loungeHTML('con')}</div><div class="mf"><span class="mwait">${c.cfg.roll === 'deck' ? 'O anfitrião ajusta e sorteia as cartas' : 'O anfitrião ajusta e rola os dados'}</span></div>`;
     return `${cxHead('Junta 5', 'preparação')}${pdBar()}<div class="mb">
-      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p>Cinco cores formam <b>10 pares</b> de conceitos. Para cada par, escreva algo que ligue os dois. Resposta aprovada vale <b>1 pt</b>; igual à de alguém é <b>match</b> e vale <b>2 pts para cada</b>.</p></div>
+      <div class="cxintro">${[0, 1, 2, 3, 4].map(k => `<i class="cxintro-i" style="--c:var(--x${k})">${cxIcon(CX_COL[k].d[0][k][0])}</i>`).join('')}<p class="cxintro-p">Cinco cores formam <b class="cxintro-b">10 pares</b> de conceitos. Para cada par, escreva algo que ligue os dois. Resposta aprovada vale <b class="cxintro-b">1 pt</b>; igual à de alguém é <b class="cxintro-b">match</b> e vale <b class="cxintro-b">2 pts para cada</b>.</p></div>
       ${optB()}
       <div class="mgt">Partida</div><div class="mgroup">
         <div class="mrow"><span>Rodadas</span>${cxStep('rounds', f.rounds)}</div>${optD(`${f.rounds} ${f.rounds === 1 ? 'rodada dá' : 'rodadas dão'} ${f.rounds * 10} conexões por pessoa.`)}
@@ -6533,7 +6533,7 @@ function cxBack(anim){
   if (c.pend){
     fc.style.visibility = 'hidden';
     const ok = c.groups.filter(g => !g.bad).length, m = c.groups.filter(g => !g.bad && g.who.length > 1).length;
-    const h = `<span class="cxnote-b">Par fechado</span><p>${c.ord.length ? `${ok} ${ok === 1 ? 'resposta valendo' : 'respostas valendo'} · ${m} ${m === 1 ? 'match' : 'matches'}` : 'Ninguém respondeu este par.'}</p>`;
+    const h = `<span class="cxnote-b">Par fechado</span><p class="cxnote-p">${c.ord.length ? `${ok} ${ok === 1 ? 'resposta valendo' : 'respostas valendo'} · ${m} ${m === 1 ? 'match' : 'matches'}` : 'Ninguém respondeu este par.'}</p>`;
     if (note.hidden || note.innerHTML !== h){ note.innerHTML = h; note.hidden = false; note.animate([{opacity:0}, {opacity:1}], {duration:300}); }
     return;
   }
@@ -13450,8 +13450,8 @@ const SS_I = {corn:'<path d="M6 10.5 7.6 21h8.8L18 10.5zM10.2 10.5l.5 10.5M13.8 
   plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>', spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
   tilt:'<rect x="5" y="7" width="14" height="10" rx="2" transform="rotate(-18 12 12)"/><path d="M3 18c2.5 2 5.5 2.6 8.5 2"/>', taps:'<circle cx="12" cy="9" r="3"/><circle cx="12" cy="9" r="6.5" opacity=".5"/><path d="M12 15v6"/>', halves:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 5v14"/>',
   card:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 8h14"/>', sign:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="6" cy="9" r=".8" fill="currentColor"/><circle cx="18" cy="9" r=".8" fill="currentColor"/><circle cx="6" cy="15" r=".8" fill="currentColor"/><circle cx="18" cy="15" r=".8" fill="currentColor"/>'};
-const ssI = (k, w) => svg(SS_I[k] || ICO[k] || ICONS[k] || '', w || 2.1);
-const ssCl = s => s.replace('<svg ', '<svg class="ss-ic" '), ssIc = (k, w) => ssCl(ssI(k, w));   // ícone com classe própria: a regra de tamanho cita .ss-ic, nunca "svg" solto
+const ssI = (k, w) => svg(SS_I[k] || ICO[k] || ICONS[k] || '', w || 2.1, 'ss-iv');   // todo ícone do modo já nasce com classe
+const ssCl = s => s.replace('class="ss-iv"', 'class="ss-iv ss-ic"'), ssIc = (k, w) => ssCl(ssI(k, w));   // ícone com classe própria: a regra de tamanho cita .ss-ic, nunca "svg" solto
 /* categorias do banco de palavras: id, nome, cor, ícone. A ordem é a do arquivo palavras.js (índice da coluna 2) */
 const SS_CATS = [['animais', 'Animais', '#3ddc84', 'paw'], ['comidas', 'Comidas e bebidas', '#ffad2a', 'pizza'], ['frutas', 'Frutas e legumes', '#ff7a45', 'apple'], ['objetos', 'Objetos', '#b993ff', 'lamp'],
   ['lugares', 'Lugares', '#5aa9ff', 'pin'], ['profissoes', 'Profissões', '#ff8fb1', 'brief'], ['musica', 'Música e instrumentos', '#ffd24a', 'music'], ['esportes', 'Esportes e jogos', '#ff5d6c', 'ball'],
@@ -14195,8 +14195,8 @@ function ssK(w){ const segs = String(w).split(/[\s-]/), L = Math.max(...segs.map
   const one = tot <= 11 || segs.length === 1, line = one ? tot : tot > 24 ? Math.max(L, Math.ceil(tot / 3) + 2) : Math.max(L, Math.ceil(tot / 2) + 1); return Math.min(26, 138 / line).toFixed(2); }
 function ssFace(o){
   const m = ssMeta(o), bt = o.s === 'bag' ? '#d9d4ff' : o.s === 'enc' ? '#ffd9b0' : lum(m.c) > .42 ? '#16130c' : '#fff';
-  return `<div class="ss-band" style="--cc:${m.c};--bt:${bt}">${ssI(m.i, 2.2)}<span>${m.n}</span></div><div class="ss-wd"><b style="--k:${ssK(o.w)}">${esc(o.w)}</b></div>
-    <div class="ss-ft" style="--cc:${o.s === 'bag' ? '#9d8cff' : o.s === 'enc' ? '#fff' : m.c}"><span class="${o.s === 'bag' || o.s === 'enc' ? 'ss-tagb' : ''}">${m.t}</span>${ssI(o.s === 'enc' ? 'gift' : m.i, 2.2)}</div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`;
+  return `<div class="ss-band" style="--cc:${m.c};--bt:${bt}">${ssI(m.i, 2.2)}<span class="ss-band-t">${m.n}</span></div><div class="ss-wd"><b class="ss-wd-b" style="--k:${ssK(o.w)}">${esc(o.w)}</b></div>
+    <div class="ss-ft" style="--cc:${o.s === 'bag' ? '#9d8cff' : o.s === 'enc' ? '#fff' : m.c}"><span class="ss-ft-t ${o.s === 'bag' || o.s === 'enc' ? 'ss-tagb' : ''}">${m.t}</span>${ssI(o.s === 'enc' ? 'gift' : m.i, 2.2)}</div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`;
 }
 /* tamanho da palavra (v137, janela "Carta e letreiro"): "Padrão" é o de sempre (pelo número de letras), com teto no que cabe;
    "Encher a carta" é o maior que cabe dentro das margens (7% da altura na carta, 3% no letreiro). A palavra nunca quebra no meio,
@@ -14308,7 +14308,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     if (clk){ this.left = left; if (!clk.firstChild) TPC.sync(); } }
   mk(o, up){ const c = document.createElement('div'); c.className = 'ss-card' + (up ? ' up' : '') + (o.s === 'enc' ? ' enc' : '') + (o.s === 'bag' && !this.veil ? ' sbag' : ''); c._o = o;
     c._q = SS_JIT[this.jn++ % SS_JIT.length];
-    c.innerHTML = `<div class="ss-clift"></div><div class="ss-cin${o.s === 'enc' ? ' enc' : o.s === 'bag' && !this.veil ? ' sbag' : ''}"><div class="ss-face">${this.veil ? ssF3Face(this.tn.rule) : ssFace(o)}</div><div class="ss-back"><i>${ssI('q', 2.4)}</i>${o.s === 'enc' ? `<div class="ss-eb"><div class="ss-ebh"></div><div class="ss-ebv"></div>${SS_BOW}</div>` : ''}</div><div class="ss-cside"></div></div><div class="ss-cdim"></div>`; return c; }
+    c.innerHTML = `<div class="ss-clift"></div><div class="ss-cin${o.s === 'enc' ? ' enc' : o.s === 'bag' && !this.veil ? ' sbag' : ''}"><div class="ss-face">${this.veil ? ssF3Face(this.tn.rule) : ssFace(o)}</div><div class="ss-back"><i class="ss-back-i">${ssI('q', 2.4)}</i>${o.s === 'enc' ? `<div class="ss-eb"><div class="ss-ebh"></div><div class="ss-ebv"></div>${SS_BOW}</div>` : ''}</div><div class="ss-cside"></div></div><div class="ss-cdim"></div>`; return c; }
   /* o lugar final fica escrito na carta; a animação só conta como ela chega lá, então no fim nada é trocado de repente */
   place(c, d){ const p = ssPos(d, c._q); c.style.transform = ssTr(p); c.style.zIndex = d ? 50 - d : 52; c.style.opacity = 1; c.querySelector('.ss-cdim').style.opacity = p.k; }
   run(c, f, o){ const v = ssFr(f); c.querySelector('.ss-cdim').animate(v.map(p => ({opacity:p.k})), o); return c.animate(v.map(p => ({transform:ssTr(p)})), o); }
@@ -14357,7 +14357,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
     pin.style.setProperty('--cc', o.s === 'enc' ? '#ffa04d' : o.s === 'bag' ? '#c9b8ff' : m.c);
     const keep = pin.querySelector('.ss-lamps'); [...pin.children].forEach(x => { if (x !== keep) x.remove(); }); // as lâmpadas ficam (tirar e pôr reinicia o pisca)
     pin.insertAdjacentHTML('beforeend', `<div class="ss-pwm">${ssI(o.s === 'enc' ? 'gift' : m.i, 1.4)}</div><div class="ss-mist"></div><div class="ss-pc">${m.n}</div>
-      <div class="ss-wd"><b style="--k:${blank ? ssK('Prepare-se') : ssK(o.w)}">${blank ? 'Prepare-se' : esc(o.w)}</b></div><div class="ss-pf">${m.t}</div><div class="ss-glow"></div>`);
+      <div class="ss-wd"><b class="ss-wd-b" style="--k:${blank ? ssK('Prepare-se') : ssK(o.w)}">${blank ? 'Prepare-se' : esc(o.w)}</b></div><div class="ss-pf">${m.t}</div><div class="ss-glow"></div>`);
     ssLamps(p); }
   /* monta o palco do zero para o estado de agora (entrou no meio, desfez mais de um, mudou a vez) */
   build(up){
@@ -14379,7 +14379,7 @@ timeFx(dt){ const max = this.tn.dur, now = hostNow(), l1 = ssTEnd(this.tn, this.
   row(){ const L = this.v.done; let n = 0; while (n < L.length && L[L.length - 1 - n].r === 'o') n++; return Math.max(0, n - 1); }
   score(){ return this.v ? this.v.pts : 0; }
   listAdd(o, r, delay){ const l = this.ref.list; if (!l) return null; const it = document.createElement('div'); it.className = 'ss-li ' + r;
-    it.innerHTML = `<i>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6).replace('<svg ', '<svg class="ico" ')}</i><span>${esc(o.w)}</span>`; l.prepend(it);
+    it.innerHTML = `<i class="ss-li-i">${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : 'foul', 2.6).replace('class="ss-iv"', 'class="ss-iv ico"')}</i><span class="ss-li-t">${esc(o.w)}</span>`; l.prepend(it);
     it.animate([{height:'0px', opacity:0, transform:'translateX(30px)', marginBottom:'-6px', easing:'cubic-bezier(.34,1.3,.64,1)'}, {height:'var(--lih)', opacity:1, transform:'none', marginBottom:'0px'}], {duration:480, delay: delay || 0, fill:'backwards'});
     while (l.children.length > 16) l.lastElementChild.remove(); this.ref.onList && this.ref.onList(); return it; }
   /* o acerto: a carta afunda um tico, salta com o visto, e voa. No Telão e em quem assiste vira a linha nova da lista, em linha reta (nunca passa
@@ -14563,9 +14563,9 @@ function ssKind(){
 }
 const ssPlayOn = () => !!(G && G.mode === 'senha' && G.phase === 'play' && G.tn && !TV.on);
 function ssRolesHTML(tn, cls){
-  if (ssTf()) return `<div class="ss-roles ${cls || ''}"><div class="ss-rl d">${avChip(tn.d[0])}<span class="ss-rlt"><small>Dá a dica</small><b>${ssNm(tn.d[0])}</b></span></div><div class="ss-rl g">${tn.g.length > 1 ? `<span class="ss-f3-avs">${tn.g.slice(0, 3).map(id => avChip(id)).join('')}</span>` : avChip(tn.g[0])}<span class="ss-rlt"><small>${tn.g.length > 1 ? 'Adivinham' : 'Adivinha'}</small><b>${tn.g.length > 1 ? 'A equipe' : ssNm(tn.g[0])}</b></span></div></div>`;
+  if (ssTf()) return `<div class="ss-roles ${cls || ''}"><div class="ss-rl d">${avChip(tn.d[0])}<span class="ss-rlt"><small class="ss-rl-s">Dá a dica</small><b class="ss-rl-b">${ssNm(tn.d[0])}</b></span></div><div class="ss-rl g">${tn.g.length > 1 ? `<span class="ss-f3-avs">${tn.g.slice(0, 3).map(id => avChip(id)).join('')}</span>` : avChip(tn.g[0])}<span class="ss-rlt"><small class="ss-rl-s">${tn.g.length > 1 ? 'Adivinham' : 'Adivinha'}</small><b class="ss-rl-b">${tn.g.length > 1 ? 'A equipe' : ssNm(tn.g[0])}</b></span></div></div>`;
   const g = tn.g[0], d = tn.d;
-  return `<div class="ss-roles ${cls || ''}"><div class="ss-rl g">${avChip(g)}<span class="ss-rlt"><small>Adivinha</small><b>${ssNm(g)}</b></span></div><div class="ss-rl d">${d.length ? avChip(d[0]) : ''}<span class="ss-rlt"><small>Dá a dica</small><b>${d.length > 2 ? 'Todos' : d.map(ssNm).join(' e ') || '–'}</b></span></div></div>`;
+  return `<div class="ss-roles ${cls || ''}"><div class="ss-rl g">${avChip(g)}<span class="ss-rlt"><small class="ss-rl-s">Adivinha</small><b class="ss-rl-b">${ssNm(g)}</b></span></div><div class="ss-rl d">${d.length ? avChip(d[0]) : ''}<span class="ss-rlt"><small class="ss-rl-s">Dá a dica</small><b class="ss-rl-b">${d.length > 2 ? 'Todos' : d.map(ssNm).join(' e ') || '–'}</b></span></div></div>`;
 }
 function ssTurnTitle(tn){ return ssIsTeam(tn.k) ? `Vez da ${esc(ssKName(tn.k))}` : `Vez de ${ssNm(tn.k)}`; }
 function ssPlayHTML(kind){
@@ -14575,19 +14575,19 @@ function ssPlayHTML(kind){
   const ruleTag = ssTf() ? ssF3Tag(tn.rule) : rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : '';
   const endBtn = host && tn.dev !== myId() ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : '';
   if (kind === 'head') return `<div class="ss-headw"><div class="ss-st"></div>
-    <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
-    <div class="ss-tbar"><i></i></div><div class="ss-zones"><span class="z-s">${ssI('skip', 2.4)}<em>Pular</em></span><span class="z-o"><em>Acertou</em>${ssI('ok', 2.6)}</span></div>
-    ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div>${ssI('phone', 2)}<b>Deite o celular</b><span>A carta fica de lado, na testa, com a tela para a mesa</span></div></div><div class="ss-tfx"></div></div>`;
-  if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div>
-    <div class="ss-tbar"><i></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
+    <div class="ss-hud"><div class="ss-who">${avChip(tn.g[0])}<span class="ss-whot">${ssNm(tn.g[0])} adivinha${tn.d.length && tn.d.length <= 2 ? ` · dica de ${tn.d.map(ssNm).join(' e ')}` : ''}</span></div><div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b class="ss-sc-b">0</b></div></div>
+    <div class="ss-tbar"><i class="ss-tbar-i"></i></div><div class="ss-zones"><span class="ss-zones-t z-s">${ssI('skip', 2.4)}<em class="ss-zones-e">Pular</em></span><span class="ss-zones-t z-o"><em class="ss-zones-e">Acertou</em>${ssI('ok', 2.6)}</span></div>
+    ${ruleTag ? `<div class="ss-hrule">${ruleTag}</div>` : ''}${fsOK ? `<button class="ss-fsb press" data-ss="full" aria-label="Tela cheia">${ssI('full', 2.2)}</button>` : ''}<div class="ss-rot"><div class="ss-rot-d">${ssI('phone', 2)}<b class="ss-rot-b">Deite o celular</b><span class="ss-rot-t">A carta fica de lado, na testa, com a tela para a mesa</span></div></div><div class="ss-tfx"></div></div>`;
+  if (kind === 'ctl') return `<div class="ss-ctlw ${tn.lr && tn.q.length > 8 ? 'many' : ''}"><div class="ss-ctlh">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div>${ruleTag}<div class="ss-sc">${ssI('ok', 2.6)}<b class="ss-sc-b">0</b></div></div>
+    <div class="ss-tbar"><i class="ss-tbar-i"></i></div><div class="ss-st"></div>${tn.lr ? '<div class="ss-lrl"></div>' : ''}
     <div class="ss-kp ${er ? 'ss-f3-kp' : ''}"><button class="ss-kb ss-kb-fo press" data-ssk="f">${ssI('foul', 2.4)}<b>Anular</b></button><button class="ss-kb ss-kb-ok press" data-ssk="o">${ssI('ok', 2.8)}<b>Acertou</b></button>${er ? `<button class="ss-kb ss-f3-kb press" data-ssk="e">${ssI('x', 2.8)}<b>Errou</b></button>` : ''}
-      <button class="ss-kb ss-kb-sk ${ssTf() && !tn.rule && !c.tfSk ? 'lock' : ''} press" data-ssk="s">${ssI('skip', 2.4)}<b>${ssTf() && !tn.rule && !c.tfSk ? 'Sem pular' : 'Pular'}</b><small class="ss-kbs"></small></button>
-      <button class="ss-kb ss-kb-un press" data-ssk="u">${ssI('undo', 2.4)}<b>Desfazer</b><small class="ss-kbs">nada ainda</small></button></div>${host ? `<button class="ss-endt in press" data-ss="endturn">Encerrar a vez</button>` : ''}<div class="ss-tfx"></div></div>`;
-  if (kind === 'guess') return `<div class="ss-gw"><div class="ss-gtop">${ssRolesHTML(tn)}</div>${ruleTag}<div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i></i></div>
-    <div class="ss-gsc"><b>0</b><span>acertos</span></div><div class="ss-ghits"></div><p class="ss-gnote">${c.where === 'tv' || tn.lr ? 'A senha aparece na TV e no celular de quem dá a dica. Não vire para trás!' : 'A senha está no celular da testa. Não espie!'}</p>${endBtn}</div>`;
-  if (kind === 'wait') return `<div class="ss-gw"><div class="ss-gtop"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ssRolesHTML(tn)}</div><div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i></i></div><p class="ss-gnote">Acompanhe pela TV ou pela mesa.</p>${endBtn}</div>`;
-  return `<div class="ss-ww"><div class="ss-wh"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ruleTag}</div><div class="ss-whr">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b>0</b></div></div><div class="ss-tbar"><i></i></div>
-    <div class="ss-st"></div>${ssTf() ? '<p class="ss-gnote ss-f3-md">O anfitrião marca os acertos.</p>' : '<div class="ss-wl"><h6>Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div></div>'}${endBtn}<div class="ss-tfx"></div></div>`;
+      <button class="ss-kb ss-kb-sk ${ssTf() && !tn.rule && !c.tfSk ? 'lock' : ''} press" data-ssk="s">${ssI('skip', 2.4)}<b>${ssTf() && !tn.rule && !c.tfSk ? 'Sem pular' : 'Pular'}</b><small class="ss-kb-s ss-kbs"></small></button>
+      <button class="ss-kb ss-kb-un press" data-ssk="u">${ssI('undo', 2.4)}<b>Desfazer</b><small class="ss-kb-s ss-kbs">nada ainda</small></button></div>${host ? `<button class="ss-endt in press" data-ss="endturn">Encerrar a vez</button>` : ''}<div class="ss-tfx"></div></div>`;
+  if (kind === 'guess') return `<div class="ss-gw"><div class="ss-gtop">${ssRolesHTML(tn)}</div>${ruleTag}<div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i class="ss-tbar-i"></i></div>
+    <div class="ss-gsc"><b class="ss-gsc-b">0</b><span class="ss-gsc-t">acertos</span></div><div class="ss-ghits"></div><p class="ss-gnote">${c.where === 'tv' || tn.lr ? 'A senha aparece na TV e no celular de quem dá a dica. Não vire para trás!' : 'A senha está no celular da testa. Não espie!'}</p>${endBtn}</div>`;
+  if (kind === 'wait') return `<div class="ss-gw"><div class="ss-gtop"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ssRolesHTML(tn)}</div><div class="ss-gclk ss-clk"></div><div class="ss-tbar"><i class="ss-tbar-i"></i></div><p class="ss-gnote">Acompanhe pela TV ou pela mesa.</p>${endBtn}</div>`;
+  return `<div class="ss-ww"><div class="ss-wh"><span class="ss-tt">${ssTurnTitle(tn)}</span>${ruleTag}</div><div class="ss-whr">${ssRolesHTML(tn, 'sm')}<div class="ss-clk"></div><div class="ss-sc">${ssI('ok', 2.6)}<b class="ss-sc-b">0</b></div></div><div class="ss-tbar"><i class="ss-tbar-i"></i></div>
+    <div class="ss-st"></div>${ssTf() ? '<p class="ss-gnote ss-f3-md">O anfitrião marca os acertos.</p>' : '<div class="ss-wl"><h6 class="ss-wl-h">Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div></div>'}${endBtn}<div class="ss-tfx"></div></div>`;
 }
 /* o relógio da vez para o TPC: onde ele fica, e o tempo que está à vista (o do palco, que já desconta o que ainda vai chegar) */
 function ssTpAt(){
@@ -14647,7 +14647,7 @@ function ssPlayTick(){
     const clk = el.querySelector('.ss-clk'), bar = el.querySelector('.ss-tbar i');
     ssCdTick(el, tn, now); if (clk){ el._left = left; if (!clk.firstChild) TPC.sync(); }
     if (bar){ bar.style.transform = `scaleX(${1 - k})`; bar.style.backgroundColor = col; }
-    const g = el.querySelector('.ss-gsc b'); if (g && g.textContent !== String(v.ok)){ g.textContent = v.ok; g.animate([{scale:'1.4', easing:'cubic-bezier(.34,1.7,.64,1)'}, {scale:'1'}], {duration:420}); const h = el.querySelector('.ss-ghits'); if (h) h.innerHTML = Array.from({length: Math.min(30, v.ok)}, () => `<i>${ssI('ok', 3)}</i>`).join(''); }
+    const g = el.querySelector('.ss-gsc b'); if (g && g.textContent !== String(v.ok)){ g.textContent = v.ok; g.animate([{scale:'1.4', easing:'cubic-bezier(.34,1.7,.64,1)'}, {scale:'1'}], {duration:420}); const h = el.querySelector('.ss-ghits'); if (h) h.innerHTML = Array.from({length: Math.min(30, v.ok)}, () => `<i class="ss-ghits-i">${ssI('ok', 3)}</i>`).join(''); }
   }
   // controle: o Pular diz quantos pulos restam; o Desfazer diz o que vai desfazer
   if (el.classList.contains('ss-k-ctl')){
@@ -14667,7 +14667,7 @@ function ssPlayTick(){
 /* Rajada: a lista da vez (no controle e no telão) */
 function ssLrListHTML(tn, v, open, tap){
   const last = {}; v.done.forEach(x => last[x.i] = x.r); const cur = v.Q[0], ok = v.done.filter(x => x.r === 'o').length;
-  return `<h6><span>Lista da vez</span><span>${ok} de ${tn.q.length}</span></h6><div class="ss-lrg" style="--ss-lr:${Math.ceil(tn.q.length / 2)}">${tn.q.map((o, i) => { const r = last[i], isCur = i === cur && open && tn.st === 'go';
+  return `<h6 class="ss-wl-h"><span>Lista da vez</span><span>${ok} de ${tn.q.length}</span></h6><div class="ss-lrg" style="--ss-lr:${Math.ceil(tn.q.length / 2)}">${tn.q.map((o, i) => { const r = last[i], isCur = i === cur && open && tn.st === 'go';
     const st = r === 'o' ? 'o' : r === 'f' ? 'f' : r === 's' ? 's' : '', shut = !open && tn.st === 'go' || G.cfg.lrHide && tn.st === 'go' && !r && !isCur, go = tap && open && tn.st === 'go' && !isCur && v.Q.includes(i);
     return `<${go ? 'button' : 'div'} class="ss-lri ${isCur ? 'cur' : st} ${go ? 'press' : ''}" ${go ? `data-ssgo="${i}" aria-label="Ir para ${esc(o.w)}"` : ''}><span class="n">${r === 'o' ? ssI('ok', 3) : r === 'f' ? ssI('foul', 2.6) : i + 1}</span><span class="w ${o.w.length > 12 && !shut ? 'lg' : ''}">${shut ? '•••' : esc(o.w)}</span></${go ? 'button' : 'div'}>`; }).join('')}</div>`;
 }
@@ -14940,7 +14940,7 @@ function ssOppBox(){
 const ssOppTx = c => c.fmt === 'solo' && c.sgive === 'all' ? '' : `${{teams:'Alguém de outra equipe', rr:'Alguém de fora da dupla', solo:'Alguém que não adivinha nem dá a dica'}[c.fmt]} vê a senha e marca no próprio celular. Não ganha pontos por isso.`;
 function ssRolesBox(){
   const c = G.cfg, lr = c.mode === 'lr', room = c.room === 'on', tvw = lr || c.where === 'tv', R = [];
-  const r = (col, ic, b, t) => R.push(`<div class="ss-role" style="--rc:${col}"><i>${ssI(ic, 2)}</i><div><b>${b}</b><span>${t}</span></div></div>`);
+  const r = (col, ic, b, t) => R.push(`<div class="ss-role" style="--rc:${col}"><i class="ss-role-i">${ssI(ic, 2)}</i><div><b class="ss-role-b">${b}</b><span class="ss-role-t">${t}</span></div></div>`);
   r('#5aa9ff', 'tv', 'Telão (se tiver)', lr ? 'Mostra a senha da vez e a lista. No fim, o que foi acertado, pulado e o que não deu tempo.' : tvw ? 'Mostra a senha em tamanho grande e o que já saiu.' : 'Mostra a mesma carta da testa e o que já saiu, para a mesa acompanhar.');
   if (tvw) r('#ffad2a', 'user', 'Quem adivinha', room ? 'Senta de costas para a TV. O celular dele só mostra o tempo e os acertos; a senha nunca aparece.' : 'Senta de costas para a TV e não segura nada.');
   else r('#ffad2a', 'user', 'Quem adivinha', c.who === 'opp' ? 'Segura o celular da vez na testa. Quem marca é o adversário.' : 'Segura o celular da vez na testa e marca com gestos.');
@@ -14956,10 +14956,10 @@ function ssRolesBox(){
 function ssPlayersBox(){
   const c = G.cfg, room = c.room === 'on', L = ssNames(), on = gPlayers();
   G.cards = G.cards || {}; L.forEach(n => { G.cards[n.id] = {id: n.id, name: n.name, icon: n.icon, accent: n.accent}; }); // avatar dos nomes da lista
-  return `${room ? `<div class="ss-inroom"><span>Na sala</span><div>${on.map(r => `<span class="ss-pchip">${avChip(r.id)}<b>${esc(r.name || 'Jogador')}</b></span>`).join('')}</div></div>` : ''}
+  return `${room ? `<div class="ss-inroom"><span class="ss-inroom-t">Na sala</span><div class="ss-inroom-d">${on.map(r => `<span class="ss-pchip">${avChip(r.id)}<b>${esc(r.name || 'Jogador')}</b></span>`).join('')}</div></div>` : ''}
     <div class="ss-nmh"><span>${room ? 'Sem celular' : 'Quem joga'}<small class="ss-sub">${room ? 'jogam pelo celular do anfitrião' : 'a lista fica salva neste aparelho'}</small></span>${L.length ? `<span class="ss-nmall"><button class="lnk press" data-ss="nmall">Todos</button><button class="lnk press" data-ss="nmnone">Nenhum</button></span>` : ''}</div>
-    <div class="ss-nml">${L.map((n, i) => `<div class="ss-nm ${n.on ? 'on' : ''}"><button class="ss-nmck press" data-ss="nmtg" data-i="${i}" role="checkbox" aria-checked="${!!n.on}" aria-label="Joga">${ssI('ok', 3)}</button>${avChip(n.id)}<b>${esc(n.name)}</b><button class="ss-nmx press" data-ss="nmdel" data-i="${i}" aria-label="Tirar ${esc(n.name)}">${ssI('x', 2.4)}</button></div>`).join('')}</div>
-    <form class="ss-addf" data-ssf="name"><input id="ssNmIn" maxlength="18" placeholder="Nome" autocomplete="off"><button class="nbtn press" type="submit">${ssI('plus', 2.4)}Adicionar</button></form>`;
+    <div class="ss-nml">${L.map((n, i) => `<div class="ss-nm ${n.on ? 'on' : ''}"><button class="ss-nmck press" data-ss="nmtg" data-i="${i}" role="checkbox" aria-checked="${!!n.on}" aria-label="Joga">${ssI('ok', 3)}</button>${avChip(n.id)}<b class="ss-nm-b">${esc(n.name)}</b><button class="ss-nmx press" data-ss="nmdel" data-i="${i}" aria-label="Tirar ${esc(n.name)}">${ssI('x', 2.4)}</button></div>`).join('')}</div>
+    <form class="ss-addf" data-ssf="name"><input class="ss-addf-f" id="ssNmIn" maxlength="18" placeholder="Nome" autocomplete="off"><button class="nbtn press" type="submit">${ssI('plus', 2.4)}Adicionar</button></form>`;
 }
 /* ---------- janela "Carta e letreiro" (v137): forma da carta e do letreiro e tamanho da palavra, com prévia ao vivo ----------
    só o anfitrião abre; cada toque já vale para a partida (ssCfg) e a prévia redesenha com as cartas de verdade (ssFace/setPlate + ssFitWd) */
@@ -15024,8 +15024,8 @@ function ssSetupHTML(){
   return `${mHead('Super Senha', 'preparação')}${pdBar()}<div class="mb ss-setup">
     <div class="mrules"><p>${tf ? 'Em equipes, as <b>mesmas senhas</b> voltam em três fases: descrição livre, uma palavra só e mímica.' : lr ? 'Quem dá a dica tem <b>uma lista de senhas</b> e corre contra o relógio.' : 'A mesa dá dicas, e alguém adivinha <b>uma senha por vez</b> até o tempo acabar.'} A dica nunca pode dizer a senha.</p></div>
     ${optB()}
-    <div class="mgt">Jogo</div><div class="ss-gpick">${[['nt', 'Carta na Testa', 'card', 'Uma senha por vez, até o tempo acabar'], ['lr', 'Rajada', 'list', 'Uma lista fixa por vez; pular só gira dentro dela'], ['tf', 'Três Fases', 'mask', 'A mesa escolhe as senhas, e elas voltam três vezes: descrição, uma palavra e mímica']].map(([v, n, ic, d]) => `<button class="ss-gp press ${v === 'tf' ? 'ss-f3-gp' : ''}" data-ss="mode" data-v="${v}" aria-pressed="${c.mode === v}"><i class="ss-gpi">${ssI(ic, 2).replace('<svg', '<svg class="ss-gpv"')}</i><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-    <div class="mgt">Regras prontas</div><div class="ss-presets">${ssPresets(c.mode).map(([k, n, ic, col, d]) => `<button class="ss-pset press" data-ss="preset" data-v="${k}" aria-pressed="${c.preset === k}" style="--pc:${col}"><span class="ss-pi"><i class="ss-pii">${ssI(ic, 2.1).replace('<svg', '<svg class="ss-piv"')}</i>${n}</span><small>${d}</small></button>`).join('')}</div>
+    <div class="mgt">Jogo</div><div class="ss-gpick">${[['nt', 'Carta na Testa', 'card', 'Uma senha por vez, até o tempo acabar'], ['lr', 'Rajada', 'list', 'Uma lista fixa por vez; pular só gira dentro dela'], ['tf', 'Três Fases', 'mask', 'A mesa escolhe as senhas, e elas voltam três vezes: descrição, uma palavra e mímica']].map(([v, n, ic, d]) => `<button class="ss-gp press ${v === 'tf' ? 'ss-f3-gp' : ''}" data-ss="mode" data-v="${v}" aria-pressed="${c.mode === v}"><i class="ss-gpi">${ssI(ic, 2).replace('class="ss-iv"', 'class="ss-iv ss-gpv"')}</i><b class="ss-gp-b">${n}</b><small class="ss-gp-s">${d}</small></button>`).join('')}</div>
+    <div class="mgt">Regras prontas</div><div class="ss-presets">${ssPresets(c.mode).map(([k, n, ic, col, d]) => `<button class="ss-pset press" data-ss="preset" data-v="${k}" aria-pressed="${c.preset === k}" style="--pc:${col}"><span class="ss-pi"><i class="ss-pii">${ssI(ic, 2.1).replace('class="ss-iv"', 'class="ss-iv ss-piv"')}</i>${n}</span><small class="ss-pset-s">${d}</small></button>`).join('')}</div>
     ${ssSec('Jogadores', ssPlayersBox())}
     ${tf ? ssTfSetup() : `${ssSec('Celulares e Telão', (lr ? '' : ssRow('Onde fica a senha', ssSeg('where', [['head', 'Na testa'], ['tv', 'No Telão']], c.where), 1, c.where === 'head' ? 'O celular vai na testa de quem adivinha.' : 'Quem adivinha fica de costas para a TV, e quem dá a dica segura o celular.')
       + ssRow('Carta', ssSeg('look', [['pile', 'Pilha de cartas'], ['plate', 'Letreiro']], c.look), 1, c.look === 'pile' ? 'Cartas de papel, com a categoria na faixa.' : 'Placa com lâmpadas na borda.'))
@@ -15052,7 +15052,7 @@ function ssSetupHTML(){
       + (c.gest === 'taps' ? ssRow('Um toque é', ssSeg('tap1', [['skip', 'Pular'], ['ok', 'Acertou']], c.tap1), 1, 'O outro comando fica com dois toques.') : '')
       + (c.gest === 'tilt' ? ssRow('Inclinação', ssStep('sens'), 0, 'Quanto inclinar o celular para marcar.') + ssTog('Aceitar toques também', 'tiltTaps', 'Além de inclinar, dá para marcar com toques.') : '') + ssTog('Vibrar', 'vib', 'O celular vibra a cada marca.')) : ''}
     ${lr ? '' : ssSec('Rodadas', ssTog('Regras diferentes por rodada', 'rounds', 'Três rodadas: fala livre, uma palavra só e mímica.')
-      + (c.rounds ? `<div class="ss-rolel od-t">${SS_RULE.map(([n, ic, t], i) => `<div class="ss-role" style="--rc:#3ddc84"><i>${ssI(ic, 2)}</i><div><b>Rodada ${i + 1}: ${n}</b><span>${t}</span></div></div>`).join('')}</div>`
+      + (c.rounds ? `<div class="ss-rolel od-t">${SS_RULE.map(([n, ic, t], i) => `<div class="ss-role" style="--rc:#3ddc84"><i class="ss-role-i">${ssI(ic, 2)}</i><div><b class="ss-role-b">Rodada ${i + 1}: ${n}</b><span class="ss-role-t">${t}</span></div></div>`).join('')}</div>`
         + ssTog('Mesmas cartas nas três', 'rSame', c.rSame ? 'As mesmas senhas voltam em cada rodada. Quem lembra das dicas leva vantagem.' : 'Cada rodada tem senhas novas.') + (c.rSame && c.src.some(x => x !== 'bag') ? ssRow('Cartas da partida', ssStep('rCards'), 0, `${bag ? 'As do saco e o resto do banco' : 'Sorteadas do banco'}. A rodada acaba quando elas acabam.`) : '') : ''))}
     ${mixHTML()}
     ${bag ? ssSec('Saco preto', ssRow('Senhas de cada um', ssStep('bagN'), 0, c.bagN ? 'Quantas cada um escreve. As que o banco ainda não tem ficam guardadas neste aparelho.' : 'Ninguém escreve: o saco recebe as guardadas e a partida começa.') + ssRow('Senhas guardadas', ssStep('bagOld'), 0, 'O saco já abre com senhas de outras partidas.')
@@ -15071,7 +15071,7 @@ function ssSetupHTML(){
     ${ssSec('Senhas banidas', ssTog('A mesa também pode banir', 'banM', 'Mais da metade da mesa bane uma senha. O anfitrião sempre pode.') + mnCount('Banidas até agora', ssBans().length, ['data-ss="bans"', 'Gerenciar']))}
     ${ssSec('Som', ssTog('Tique-taque no fim', 'tick', 'Som nos últimos 10 segundos.'))}
     ${optF()}
-    <div class="ss-est"><span>${est[0]}</span><b>${est[1]}</b></div>
+    <div class="ss-est"><span>${est[0]}</span><b class="ss-est-b">${est[1]}</b></div>
     </div><div class="mf cj-mf">${cjBtn()}<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-ss="start">${bag && !tf ? 'Abrir o saco' : 'Começar'}</button></div>`;
 }
 /* estimativa de duração para a mesa de agora */
@@ -15103,17 +15103,17 @@ const bagMax = () => caOn() ? 90 : 30, bagErr = (w, L) => caOn() ? caQErr(w, L) 
 function ssBagHTML(){
   const c = G.cfg, im = bagIm(), ca = caOn(), host = NET.role === 'host', who = ssBagFor(), mine = im && who ? imBagMine(who) : who ? G.bag[who] || [] : [], tf = ssTf(), qn = who ? ssQt(who) : c.bagN, shut = !!G.bagShut, tot = ssBagTot(), nodev = imOn() ? [] : G.pl.filter(id => !ssHasDev(id) && (!ca || caNd(id)));
   const left = Math.max(0, qn - mine.length), tEnd = G.bagTEnd && c.bagN && !shut ? `<div class="ss-bagt"><div class="tp-sl" id="tpT" data-tps ${tpDlAt(G.bagTEnd, c.bagT * 1000)}></div>${tpBar}</div>` : '';
-  const dots = (k, l, q) => `<span class="ss-dots">${Array.from({length: q || c.bagN}, (_, i) => `<i class="${i < k ? 'on' : ''} ${(l[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span>`, ok = who && (G.bagOk || {})[who], old = G.old || 0;
+  const dots = (k, l, q) => `<span class="ss-dots">${Array.from({length: q || c.bagN}, (_, i) => `<i class="ss-dots-i ${i < k ? 'on' : ''} ${(l[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span>`, ok = who && (G.bagOk || {})[who], old = G.old || 0;
   const N = (n, a, b) => ssQ(ssPl2(n, a, b)), tt = shut ? 'O saco está fechado' : tf ? !who ? 'A mesa escolhe as senhas' : left ? `Escolha ${mine.length ? `mais ${left}` : ssPl2(qn, 'senha', 'senhas')}` : 'Suas senhas estão no saco' : c.bagN ? `Escreva ${N(c.bagN, 'senha', 'senhas')}` : 'Só senhas de outras partidas';
   const tx = tf ? shut ? 'As mesmas senhas vão valer nas três fases.' : left ? 'Toque nas sugestões ou escreva a sua. Pense também na mímica.' : 'Falta o resto da mesa. Dá para tirar uma e escolher outra.' : ca ? shut ? 'Elas saem ao longo da partida, sem dizer quem escreveu.' : c.bagN ? 'Comece com “Quem…” e pense na turma: uma mania, uma história, um futuro. Ninguém fica sabendo quem escreveu.' : 'Desta vez ninguém escreve: o saco recebe as guardadas e a partida começa.' : im ? shut ? 'As palavras saem ao longo da partida. Quem escreveu uma nunca é o impostor quando ela sai.' : 'Coisas que todo mundo na mesa conheça: um bicho, um objeto, uma comida, um lugar.' : shut ? 'As senhas vão aparecer misturadas nas cartas, com o selo do saco.' : c.bagN ? 'Ninguém sabe ainda a própria equipe. Coisas que a mesa consiga adivinhar: um bicho, um objeto, uma pessoa famosa, um ditado.' : 'Desta vez ninguém escreve: o saco recebe as guardadas e a partida começa.';
   return `${mHead(tf ? 'Escolha das senhas' : 'Saco preto', ssQ('senhas de todos'))}<div class="mb ss-bagm ${tf ? 'ss-f3-bm' : ''}">
     <div class="ss-bagbox" data-k="bagbox">${ssBagW()}<div class="ss-bagn" data-k="bn"><span class="ss-bagc">${tot}</span><small class="ss-bagnl">${tf ? `de ${c.rCards} no saco` : 'no saco'}</small>${old ? `<span class="ss-bago">${ssPl2(old, 'veio', 'vieram')} de outras partidas</span>` : ''}${who && c.bagN ? `<span class="ss-bagme">Suas ${dots(mine.length, mine, qn)}</span>` : ''}${tEnd}</div></div>
     <div class="mstate"><b>${tt}</b><span>${tx}</span></div>
-    ${host && nodev.length ? `<div class="ss-for"><span>Escrevendo por</span><div>${(G.pl.includes(myId()) ? [myId()] : []).concat(nodev).map(id => `<button class="ss-forb press" data-ss="for" data-id="${esc(id)}" aria-pressed="${id === who}">${avChip(id)}<b>${ssNm(id)}</b><em>${(G.bag[id] || []).length}/${ssQt(id)}</em></button>`).join('')}</div></div>` : ''}
+    ${host && nodev.length ? `<div class="ss-for"><span class="ss-for-t">Escrevendo por</span><div class="ss-for-d">${(G.pl.includes(myId()) ? [myId()] : []).concat(nodev).map(id => `<button class="ss-forb press" data-ss="for" data-id="${esc(id)}" aria-pressed="${id === who}">${avChip(id)}<b>${ssNm(id)}</b><em class="ss-forb-e">${(G.bag[id] || []).length}/${ssQt(id)}</em></button>`).join('')}</div></div>` : ''}
     ${tf && who && !shut && left ? ssTfSugHTML(who) : ''}
-    ${who && !shut && c.bagN ? `<form class="ss-addf" data-ssf="bag"><input id="ssBagIn" maxlength="${bagMax()}" placeholder="${left ? tf ? 'Ou escreva a sua' : ssQ('Sua senha') : 'Já pôs as suas'}" autocomplete="off" enterkeyhint="send" ${left ? '' : 'disabled'}><button class="nbtn pri press" type="submit" ${left ? '' : 'disabled'}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssBagErr"></div><div class="ss-inbk" id="ssBagHas">Já existe no banco, mas pode mandar</div>${left && G.sk ? '<button class="lnk ss-pull press" data-ss="bagpull">Sem ideia? Puxar uma de outra partida</button>' : ''}
-      <div class="ss-mine ${ca ? 'ca-mws' : ''}">${mine.map((w, i) => `<span class="ss-mw">${w[0] === '#' ? '<em class="ss-mwo">De outra partida</em>' : who === myId() || !host ? esc(w) : '•••'}<button class="press" data-ss="bagdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : ''}
-    ${c.bagN ? `<div class="ss-prog">${G.pl.map(id => { const l = G.bag[id] || [], k = l.length, o = (G.bagOk || {})[id], q = ssQt(id); return `<div class="${k >= q || o ? 'done' : ''}" data-ssbg="${esc(id)}">${avChip(id)}<span>${ssNm(id)}</span>${o && k < q ? '<em class="ss-bagok">já chega</em>' : ''}${dots(k, l, q)}</div>`; }).join('')}</div>` : ''}
+    ${who && !shut && c.bagN ? `<form class="ss-addf" data-ssf="bag"><input class="ss-addf-f" id="ssBagIn" maxlength="${bagMax()}" placeholder="${left ? tf ? 'Ou escreva a sua' : ssQ('Sua senha') : 'Já pôs as suas'}" autocomplete="off" enterkeyhint="send" ${left ? '' : 'disabled'}><button class="nbtn pri press" type="submit" ${left ? '' : 'disabled'}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssBagErr"></div><div class="ss-inbk" id="ssBagHas">Já existe no banco, mas pode mandar</div>${left && G.sk ? '<button class="lnk ss-pull press" data-ss="bagpull">Sem ideia? Puxar uma de outra partida</button>' : ''}
+      <div class="ss-mine ${ca ? 'ca-mws' : ''}">${mine.map((w, i) => `<span class="ss-mine-t ss-mw">${w[0] === '#' ? '<em class="ss-mwo">De outra partida</em>' : who === myId() || !host ? esc(w) : '•••'}<button class="ss-mine-x press" data-ss="bagdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : ''}
+    ${c.bagN ? `<div class="ss-prog">${G.pl.map(id => { const l = G.bag[id] || [], k = l.length, o = (G.bagOk || {})[id], q = ssQt(id); return `<div class="ss-prog-d ${k >= q || o ? 'done' : ''}" data-ssbg="${esc(id)}">${avChip(id)}<span class="ss-prog-n">${ssNm(id)}</span>${o && k < q ? '<em class="ss-bagok">já chega</em>' : ''}${dots(k, l, q)}</div>`; }).join('')}</div>` : ''}
     </div><div class="mf">${host ? (shut ? '<span class="mwait">' + ssQ('Misturando as senhas…') + '</span>' : `<button class="nbtn press" data-m="end">Sair do modo</button>${c.bagN ? '<button class="nbtn pri press" data-ss="bagclose">Fechar o saco</button>' : '<span class="mwait">Juntando as senhas…</span>'}`) : `<span class="mwait">${shut ? ssQ('Misturando as senhas…') : !c.bagN ? 'Juntando as senhas…' : ok ? 'Aguardando a mesa' : left ? `${left > 1 ? 'Faltam' : 'Falta'} ${left}` : ssQ('Suas senhas estão no saco')}</span>${!shut && left && who && (im || c.bagEnd === 'all') && (old || mine.length) ? `<button class="nbtn press" data-ss="bagok">${ok ? 'Escrever mais' : 'Já chega'}</button>` : ''}`}</div>`;
 }
 /* fechar: a boca franze, a corda dá a volta, o laço estoura, o saco pula, a etiqueta cai e balança; depois ele sacode para misturar.
@@ -15289,7 +15289,7 @@ function ssDrawAnim(root){
   const face = c => { const f = c.el.cloneNode(true); f.removeAttribute('data-dv'); f.removeAttribute('data-k'); f.classList.remove('wait'); c.e.innerHTML = ''; c.e.append(f); }, tint = (c, t) => c.e.style.setProperty('--tc', SS_TN[t][1]);
   if (e0 < 700) A(tb, [{opacity:.2, transform:`translateY(${ty + 14}px) scale(${q * .97})`}, {opacity:1, transform: mv ? small : 'none'}], {duration:380, easing:'cubic-bezier(.3,1.2,.5,1)'});
   C.forEach(c => { const gone = e0 > (one ? c.v + c.h + c.f : c.v + 300); if (gone){ show(c); return; }
-    c.s = S0(c); c.e = document.createElement('div'); c.e.className = 'ss-dk' + (row && !VB ? ' ss-dkr' : ''); if (VB) for (const k in VB) c.e.style.setProperty('--ss-' + k, VB[k]); c.e.innerHTML = `<div class="ss-back"><i>${ssI('q', 2.8)}</i></div>`; c.e.style.cssText += `;width:${cw}px;height:${bh}px;z-index:${n - c.i}`; const y = zy - c.i * .8 * u; c.e.style.transform = !one && e0 > c.deal ? F(c.s.x, c.s.y, q) : F(zx, y, G1); ov.append(c.e);
+    c.s = S0(c); c.e = document.createElement('div'); c.e.className = 'ss-dk' + (row && !VB ? ' ss-dkr' : ''); if (VB) for (const k in VB) c.e.style.setProperty('--ss-' + k, VB[k]); c.e.innerHTML = `<div class="ss-back"><i class="ss-back-i">${ssI('q', 2.8)}</i></div>`; c.e.style.cssText += `;width:${cw}px;height:${bh}px;z-index:${n - c.i}`; const y = zy - c.i * .8 * u; c.e.style.transform = !one && e0 > c.deal ? F(c.s.x, c.s.y, q) : F(zx, y, G1); ov.append(c.e);
     /* cada um sai de onde estava e vira carta na pilha */
     if (e0 < 500){ const p = was[c.id], k = p ? Math.min(1, p.h / ch) : .5; A(c.e, [{transform:F(p ? p.x : zx, p ? p.y - was.top : zy + 300, k), opacity:0}, {opacity:1, offset:.25}, {transform:F(zx, y, G1), opacity:1}], {duration:420, delay:Math.min(240, c.i * 22), easing:'cubic-bezier(.35,1.15,.5,1)'}); } });
   at(120, () => ssSnd('sw', .7)); const boxPulse = (t, b) => T[t] && A(T[t], [{boxShadow:`0 0 0 0 ${SS_TN[t][1]}`}, {boxShadow:`0 0 0 ${3 * u}px ${SS_TN[t][1]}`, offset:.4}, {boxShadow:`0 0 0 ${8 * u}px transparent`}], {duration: b || 320});
@@ -15359,14 +15359,14 @@ function ssCnRun(root){
 function ssRel2(e, base){ const a = e.getBoundingClientRect(), s = base.getBoundingClientRect(), k = s.width / base.offsetWidth || 1; return {x:(a.left - s.left + a.width / 2) / k, y:(a.top - s.top + a.height / 2) / k, w:a.width / k, h:a.height / k}; }
 function ssEncInfo(tn){ const n = tn.q.filter(x => x.s === 'enc').length; if (!n || tn.lr) return ''; const c = G.cfg, from = tn.q.find(x => x.s === 'enc').by;
   const where = c.encWhere === 'mix' ? 'a 1ª vem primeiro, as outras no meio' : n > 1 ? 'vêm primeiro' : 'vem primeiro';
-  return `<div class="ss-axenc"><span class="ss-axgift">${ssI('gift', 2.2)}</span><span><b>Encomenda da ${esc(ssKName(from))}</b><small>${ssPl2(n, 'senha', 'senhas')}, ${where} · acertou: +${c.encPts}${c.encSkip === 'yes' ? '' : ' · não dá para pular'}</small></span></div>`; }
+  return `<div class="ss-axenc"><span class="ss-axgift">${ssI('gift', 2.2)}</span><span><b class="ss-axenc-b">Encomenda da ${esc(ssKName(from))}</b><small class="ss-axenc-s">${ssPl2(n, 'senha', 'senhas')}, ${where} · acertou: +${c.encPts}${c.encSkip === 'yes' ? '' : ' · não dá para pular'}</small></span></div>`; }
 function ssPrepHTML(){
   const tn = G.tn, c = G.cfg, host = NET.role === 'host', me = myId(), mine = tn.dev === me || tn.g.includes(me) || tn.d.includes(me) || host, rule = tn.rule >= 0 ? ssRl()[tn.rule] : null;
   const opp = c.who === 'opp' && c.room === 'on' && ssOpps(tn).includes(tn.dev), cd = ssCd(tn), devs = c.room === 'on' && (ssTf() ? c.tfD === 'one' : c.dev === 'pick') && host && (!opp || tn.cd) ? [me].concat(ssPl().filter(id => ssHasDev(id) && id !== me)).filter(id => id !== (tn.cd && tn.dev)) : [];
   return `${mHead(ssTurnTitle(tn), ssTf() ? `${ssRdN()}ª fase · ${ssF3Left()}` : `rodada ${ssRdN()}${tn.lr ? ` · lista de ${tn.q.length}` : ''}`)}<div class="mb ss-prepm"><div class="ss-ax">
     ${ssCnHTML(tn)}
-    ${rule ? `<div class="ss-axrule ${ssTf() ? 'ss-f3-rule' : ''}" style="--ss-f3c:${rule[3] || '#3ddc84'}"><i>${ssI(rule[1], 2.2)}</i><span><b>${ssTf() ? `${tn.rule + 1}ª fase` : `Rodada ${tn.rule + 1}`}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn)}
-    <div class="ss-axdv" data-r="dv">${devs.length > 1 ? `<div class="ss-for"><span>Qual celular mostra a senha</span><div>${devs.map(id => `<button class="ss-forb press" data-ss="dev" data-id="${esc(id)}" aria-pressed="${cd === id}">${avChip(id)}<b>${id === me ? 'Este' : ssNm(id)}</b></button>`).join('')}</div></div>`
+    ${rule ? `<div class="ss-axrule ${ssTf() ? 'ss-f3-rule' : ''}" style="--ss-f3c:${rule[3] || '#3ddc84'}"><i class="ss-axrule-i">${ssI(rule[1], 2.2)}</i><span><b class="ss-axrule-b">${ssTf() ? `${tn.rule + 1}ª fase` : `Rodada ${tn.rule + 1}`}: ${rule[0]}</b><small class="ss-axrule-s">${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn)}
+    <div class="ss-axdv" data-r="dv">${devs.length > 1 ? `<div class="ss-for"><span class="ss-for-t">Qual celular mostra a senha</span><div class="ss-for-d">${devs.map(id => `<button class="ss-forb press" data-ss="dev" data-id="${esc(id)}" aria-pressed="${cd === id}">${avChip(id)}<b>${id === me ? 'Este' : ssNm(id)}</b></button>`).join('')}</div></div>`
       : (c.room === 'on' || ssTf()) && (!opp || tn.cd) ? `<p class="ss-axdev">${ssI('phone', 2)}<span class="ss-axdevt">${ssTf() && cd === me && tn.d[0] !== me ? `Passe este celular para <b>${ssNm(tn.d[0])}</b>.` : cd === me ? 'A senha vai aparecer <b>neste celular</b>.' : `A senha vai aparecer no celular de <b>${ssNm(cd)}</b>.`}</span></p>` : ''}
     ${ssTf() && tn.cd ? `<p class="ss-axdev">${ssI('hand', 2)}<span class="ss-axdevt">${tn.dev === me ? 'Os acertos <b>você marca</b>, neste celular.' : 'O <b>anfitrião</b> marca os acertos.'}</span></p>` : ''}${opp ? `<p class="ss-axdev">${ssI('hand', 2)}<span class="ss-axdevt">${tn.dev === me ? 'Desta vez <b>você marca</b>, neste celular.' : `Quem marca é o adversário: <b>${ssNm(tn.dev)}</b>.`}</span></p>` : ''}</div>
     </div></div><div class="mf">${host ? `<button class="nbtn press" data-ss="skipturn">Pular esta vez</button>` : ''}${mine ? `<button class="nbtn pri press" data-ss="ready">Estamos prontos</button>` : `<span class="mwait">${ssTf() ? 'Aguardando a equipe da vez' : 'Aguardando a dupla da vez'}</span>`}</div>`;
@@ -15381,7 +15381,7 @@ function ssWrHTML(e, i, canFix, act, hv){
     : b && b.q ? `<span class="ss-wm">${b.q === 'h' ? 'Banida pelo anfitrião' : 'Banida pela mesa'}</span>` : b && b.v.length ? `<span class="ss-wm"><span class="ss-bnv">${b.v.slice(0, 5).map(id => avChip(id)).join('')}</span>${b.v.length > 5 ? `<b class="ss-bnm">+${b.v.length - 5}</b>` : ''}${b.v.length} de ${ssBanNeed()} votos</span>` : '';
   const ctl = on ? b && b.q ? `<span class="ss-bnst" data-at="${b.at}">Banida</span>${host ? `<button class="lnk ss-bnu press" data-ss="ban" data-h="${hv}" data-i="${i}" data-v="0">Desfazer</button>` : ''}`
       : `<button class="ss-bnb press" data-ss="ban" data-h="${hv}" data-i="${i}" data-v="${mine ? 0 : 1}" aria-pressed="${!!mine}" aria-label="Banir ${esc(e.w)}">${ssIc('foul', 2.4)}</button>`
-    : MV.ssBan ? '' : e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', e.r === 'e' ? 'e' : 's', 'f'].map(r => `<button class="press" data-ss="fix" data-h="${hv}" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : r === 'e' ? 'x' : 'foul', 2.6)}</button>`).join('')}</div>`;
+    : MV.ssBan ? '' : e.r === 'm' ? `<span class="ss-miss">não deu tempo</span>` : `<div class="ss-tri ${canFix ? '' : 'ro'}" style="--ti:${SS_RI[e.r]}">${['o', e.r === 'e' ? 'e' : 's', 'f'].map(r => `<button class="ss-tri-k press" data-ss="fix" data-h="${hv}" data-i="${i}" data-r="${r}" aria-pressed="${e.r === r}" aria-label="${SS_RN[r]}" ${canFix ? '' : 'disabled'}>${ssI(r === 'o' ? 'ok' : r === 's' ? 'skip' : r === 'e' ? 'x' : 'foul', 2.6)}</button>`).join('')}</div>`;
   return `<div class="ss-wr ${sp ? 'sp' : ''}" data-k="w${hv}-${i}"><div class="ss-wrow"><div class="ss-wcol"><span class="ss-w ${e.x || (b && b.q) ? 'x' : ''}">${ssF3Hid(e) ? '<span class="ss-f3-hid">Voltou para o saco</span>' : esc(e.w)}</span>${ssF3Hid(e) ? '' : meta}</div>${ctl}</div></div>`;
 }
 /* título de seção com o atalho de banir. O anfitrião sempre pode; a mesa, se a regra deixar */
@@ -15609,9 +15609,9 @@ function ssBoardHTML(edit){
   const c = G.cfg, max = seal || c.endm === 'turns' ? Math.max(1, ...R.map(x => x.p)) : c.goal, sc = p => Math.max(0, Math.min(1, p / max)).toFixed(3);
   return `<div class="ss-board ${seal ? 'ss-seal' : ''}">${R.map((x, i) => { const mem = ssKMem(x.k), team = ssIsTeam(x.k), d = x.p - (B[x.k] || 0);
     return `<div class="ss-trow" data-k="${esc(x.k)}" data-p0="${B[x.k] || 0}" data-p="${x.p}" data-s0="${sc(B[x.k] || 0)}" style="--tc:${ssTC(x.k)}">${seal ? '' : `<span class="ss-pos">${i + 1}º</span>`}<span class="ss-kname">${esc(ssKName(x.k))}</span>
-      <span class="ss-pts">${edit ? `<button class="press" data-ss="adj" data-k="${esc(x.k)}" data-d="-1" aria-label="Menos um">−</button>` : ''}<span class="ss-ptn"><span class="ss-ptb">${x.p}</span><small class="ss-ptd ${d < 0 ? 'neg' : ''}">${d && !seal ? (d > 0 ? '+' : '−') + Math.abs(d) : ''}</small></span>${edit ? `<button class="press" data-ss="adj" data-k="${esc(x.k)}" data-d="1" aria-label="Mais um">+</button>` : ''}</span>
+      <span class="ss-pts">${edit ? `<button class="ss-pts-k press" data-ss="adj" data-k="${esc(x.k)}" data-d="-1" aria-label="Menos um">−</button>` : ''}<span class="ss-ptn"><span class="ss-ptb">${x.p}</span><small class="ss-ptd ${d < 0 ? 'neg' : ''}">${d && !seal ? (d > 0 ? '+' : '−') + Math.abs(d) : ''}</small></span>${edit ? `<button class="ss-pts-k press" data-ss="adj" data-k="${esc(x.k)}" data-d="1" aria-label="Mais um">+</button>` : ''}</span>
       <span class="ss-sub2"><span class="ss-avrow">${mem.slice(0, 4).map(id => avChip(id)).join('')}${mem.length > 4 ? `<span class="ss-more">+${mem.length - 4}</span>` : ''}</span>${team ? `<small class="ss-kmem">${mem.map(ssNm).join(', ')}</small>` : ''}</span>${ssTf() && !seal && G.phase !== 'setup' ? ssF3Pts(x.k) : ''}
-      <span class="ss-bar"><i style="transform:scaleX(${sc(x.p)})"></i></span></div>`; }).join('')}</div>`;
+      <span class="ss-bar"><i class="ss-bar-i" style="transform:scaleX(${sc(x.p)})"></i></span></div>`; }).join('')}</div>`;
 }
 /* entrada do placar, uma vez por rodada: as linhas aparecem na ordem de antes, os pontos da rodada entram e só então elas trocam de
    lugar. Tudo por animação (o HTML já é o final). Se a tela é refeita no meio, continua de onde estava; correção depois disso só desliza. */
@@ -15659,7 +15659,7 @@ function ssScoreHTML(){
     ${ssBoardHTML(host)}
     ${host ? ssDesc(`${ssTf() && ssF3Sec() ? '' : 'Toque numa vez, abaixo, para corrigir uma senha. '}Os botões − e + mudam só ${gSealed() ? ssTf() ? 'os pontos da fase' : 'os pontos da rodada' : 'o total'}.`) : ''}
     ${ssPastHTML()}
-    ${c.rounds && !end && ssRl()[G.nr] ? `<div class="ss-axrule"><i>${ssI(ssRl()[G.nr][1], 2.2)}</i><span><b>${ssTf() ? 'Agora vem' : G.nr === rule ? 'Continua' : 'Agora muda'}: ${ssRl()[G.nr][0]}</b><small>${ssRl()[G.nr][2]}</small></span></div>` : ''}
+    ${c.rounds && !end && ssRl()[G.nr] ? `<div class="ss-axrule"><i class="ss-axrule-i">${ssI(ssRl()[G.nr][1], 2.2)}</i><span><b class="ss-axrule-b">${ssTf() ? 'Agora vem' : G.nr === rule ? 'Continua' : 'Agora muda'}: ${ssRl()[G.nr][0]}</b><small class="ss-axrule-s">${ssRl()[G.nr][2]}</small></span></div>` : ''}
     </div><div class="mf">${host ? `<button class="nbtn press" data-ss="endnow">Encerrar partida</button><button class="nbtn pri press" data-ss="scorego">${gSealed() ? 'Ir para a final' : end ? 'Ver resultado' : ssSame() && G.nr === (G.rd || 0) ? 'Continuar' : ssTf() ? 'Próxima fase' : 'Próxima rodada'}</button>` : `<span class="mwait">${end ? 'O resultado vem aí' : 'Aguardando o anfitrião'}</span>`}</div>`;
 }
 
@@ -15684,12 +15684,12 @@ function ssGiftSync(){
 /* ---------- encomenda: a equipe em último escreve para a que lidera ---------- */
 function ssEncHTML(){
   const e = G.encW, c = G.cfg, host = NET.role === 'host', me = myId(), can = host || ssKMem(e.from).includes(me);
-  const rules = [['var(--g)', 'ok', `A ${esc(ssKName(e.to))} acertou: <b>ela</b> ganha ${c.encPts} por senha`], ['var(--ss-sk)', 'skip', `${c.encSkip === 'yes' ? 'Pulou, anulou' : 'Anulou'} ou o tempo acabou nela: <b>${can ? 'vocês ganham' : `a ${esc(ssKName(e.from))} ganha`}</b> ${c.encLost}`], ['var(--r)', 'foul', `A mesa derrubou por injusta: ninguém ganha e <b>${can ? 'vocês perdem' : 'quem mandou perde'}</b> ${c.bagPen}`]];
+  const rules = [['var(--g)', 'ok', `A ${esc(ssKName(e.to))} acertou: <b class="ss-encr-b">ela</b> ganha ${c.encPts} por senha`], ['var(--ss-sk)', 'skip', `${c.encSkip === 'yes' ? 'Pulou, anulou' : 'Anulou'} ou o tempo acabou nela: <b class="ss-encr-b">${can ? 'vocês ganham' : `a ${esc(ssKName(e.from))} ganha`}</b> ${c.encLost}`], ['var(--r)', 'foul', `A mesa derrubou por injusta: ninguém ganha e <b class="ss-encr-b">${can ? 'vocês perdem' : 'quem mandou perde'}</b> ${c.bagPen}`]];
   return `${mHead('Encomenda', `da ${esc(ssKName(e.from))} para a ${esc(ssKName(e.to))}`)}<div class="mb ss-encm">
-    <div class="ss-encto"><span class="ss-encg">${ssI('gift', 2)}</span><span><b>${can ? `Encomenda para a ${esc(ssKName(e.to))}` : `A ${esc(ssKName(e.from))} prepara uma encomenda`}</b><small>${can ? `Escreva ${ssPl2(c.encN, 'senha difícil', 'senhas difíceis')} (e justas) para quem está na frente.` : `As senhas vão para a ${esc(ssKName(e.to))}.`}</small></span></div>
-    ${can ? `<form class="ss-addf" data-ssf="enc"><input id="ssEncIn" maxlength="30" placeholder="Senha da encomenda" autocomplete="off" ${e.w.length >= c.encN ? 'disabled' : ''}><button class="nbtn press" type="submit" ${e.w.length >= c.encN ? 'disabled' : ''}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssEncErr"></div>
-      <div class="ss-mine">${e.w.map((w, i) => `<span>${esc(w)}<button class="press" data-ss="encdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : `<div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div>`}
-    <div class="ss-encr">${rules.map(([col, ic, t]) => `<div style="--rc:${col}"><i>${ssI(ic, 2.6)}</i><span>${t}</span></div>`).join('')}</div>
+    <div class="ss-encto"><span class="ss-encg">${ssI('gift', 2)}</span><span><b class="ss-encto-b">${can ? `Encomenda para a ${esc(ssKName(e.to))}` : `A ${esc(ssKName(e.from))} prepara uma encomenda`}</b><small class="ss-encto-s">${can ? `Escreva ${ssPl2(c.encN, 'senha difícil', 'senhas difíceis')} (e justas) para quem está na frente.` : `As senhas vão para a ${esc(ssKName(e.to))}.`}</small></span></div>
+    ${can ? `<form class="ss-addf" data-ssf="enc"><input class="ss-addf-f" id="ssEncIn" maxlength="30" placeholder="Senha da encomenda" autocomplete="off" ${e.w.length >= c.encN ? 'disabled' : ''}><button class="nbtn press" type="submit" ${e.w.length >= c.encN ? 'disabled' : ''}>${ssI('plus', 2.4)}Adicionar</button></form><div class="ss-berr" id="ssEncErr"></div>
+      <div class="ss-mine">${e.w.map((w, i) => `<span class="ss-mine-t">${esc(w)}<button class="ss-mine-x press" data-ss="encdel" data-i="${i}" aria-label="Tirar">${ssI('x', 2.6)}</button></span>`).join('')}</div>` : `<div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="ss-encwait-i ${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div>`}
+    <div class="ss-encr">${rules.map(([col, ic, t]) => `<div class="ss-encr-d" style="--rc:${col}"><i class="ss-encr-i">${ssI(ic, 2.6)}</i><span>${t}</span></div>`).join('')}</div>
     </div><div class="mf">${host ? '<button class="nbtn press" data-ss="encskip">Sem encomenda</button>' : ''}${can ? `<button class="nbtn pri press" data-ss="encsend" ${e.w.length ? '' : 'disabled'}>Enviar (${e.w.length} de ${c.encN})</button>` : '<span class="mwait">Aguardando a encomenda</span>'}</div>`;
 }
 
@@ -15730,7 +15730,7 @@ const ssF3Open = h => !ssF3Sec() || ssF3Own(h) || MV.ssF3O === G.gid + ':' + G.v
 const ssF3Hid = e => ssTf() && G.phase === 'vez' && e.r !== 'o' && !ssF3Own(G.hist[G.vz.h]) && G.hist[G.vz.h].dev !== myId();
 const ssF3Nm = () => `${ssRdN()}ª fase, ${SS_F3[G.rd || 0][0].toLowerCase()}`;   // a fase e o tipo dela, no cabeçalho de toda tela da vez
 const ssF3Left = () => G.f3 ? `${ssPl2(G.f3, 'senha', 'senhas')} no saco` : 'o saco esvaziou';
-const ssF3Face = i => { const f = SS_F3[i] || SS_F3[0]; return `<div class="ss-band" style="--cc:${f[3]};--bt:#16130c">${ssI(f[1], 2.2)}<span>${(i || 0) + 1}ª fase</span></div><div class="ss-f3-vl" style="--ss-f3c:${f[3]}">${ssIc(f[1], 1.7)}<span class="ss-f3-vn">${f[0]}</span></div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`; };
+const ssF3Face = i => { const f = SS_F3[i] || SS_F3[0]; return `<div class="ss-band" style="--cc:${f[3]};--bt:#16130c">${ssI(f[1], 2.2)}<span class="ss-band-t">${(i || 0) + 1}ª fase</span></div><div class="ss-f3-vl" style="--ss-f3c:${f[3]}">${ssIc(f[1], 1.7)}<span class="ss-f3-vn">${f[0]}</span></div><div class="ss-glow"></div><div class="ss-stamp">Anulada</div>`; };
 function ssTfSetup(){
   const c = G.cfg, P = (c.room === 'on' ? gPlayers().length : 0) + ssNames().filter(n => n.on).length, a = Math.floor(c.rCards / Math.max(1, P)), k = c.rCards % Math.max(1, P);
   const each = P < 4 ? 'Precisa de pelo menos 4 jogadores.' : k ? `Com ${P} pessoas: ${k} ${k > 1 ? 'escolhem' : 'escolhe'} ${a + 1} e ${P - k} ${P - k > 1 ? 'escolhem' : 'escolhe'} ${a}.` : `Com ${P} pessoas: ${a} de cada um.`;
@@ -15739,7 +15739,7 @@ function ssTfSetup(){
     ${ssSec('Equipes', ssRow('Quantas equipes', ssStep('tfT'), 0, 'Cada uma precisa de pelo menos 2 pessoas.') + (P >= 4 && ssTfNt(P) < c.tfT ? optN(`Com ${P} pessoas, dá para ${ssTfNt(P)} equipes.`) : '') + ssRow('Montar equipes', ssSeg('tmake', [['s', 'Sorteio'], ['m', 'À mão']], c.tmake), 1, c.tmake === 's' ? 'O app sorteia.' : 'O anfitrião põe cada pessoa na equipe.')
       + (c.tmake === 's' ? ssRow('Sorteio', ssSeg('tdraw', [['one', 'Um por um'], ['all', 'Todos juntos']], c.tdraw), 1, c.tdraw === 'one' ? 'Um nome por vez, com suspense.' : 'Todas as cartas caem juntas.') : ''))}
     ${ssSec('A vez', ssRow('Tempo da vez', ssStep('time'), 0, 'Quanto dura cada vez.') + ssTog('Pular na 1ª fase', 'tfSk', c.tfSk ? 'A pulada volta para o saco e sai em outra vez.' : 'Quem dá a dica fica na senha até a equipe acertar. Nas outras fases, um pulo por vez.'))}
-    ${ssSec('As três fases', `<div class="ss-rolel ss-f3-rl">${SS_F3.map(([n, ic, t, col], i) => `<div class="ss-role" style="--rc:${col}"><i>${ssI(ic, 2)}</i><div><b>${i + 1}ª fase: ${n}</b><span>${t}</span></div></div>`).join('')}</div>`)}
+    ${ssSec('As três fases', `<div class="ss-rolel ss-f3-rl">${SS_F3.map(([n, ic, t, col], i) => `<div class="ss-role" style="--rc:${col}"><i class="ss-role-i">${ssI(ic, 2)}</i><div><b class="ss-role-b">${i + 1}ª fase: ${n}</b><span class="ss-role-t">${t}</span></div></div>`).join('')}</div>`)}
     ${ssSec('Celulares e Telão', ssRow('Celulares', ssSeg('room', [['off', 'Só este'], ['on', 'Todos da sala']], c.room), 1, c.room === 'on' ? 'Cada um escolhe as senhas no próprio celular.' : 'Um celular só, que passa de mão em mão.')
       + (c.room === 'on' ? ssRow('Celular da dica', ssSeg('tfD', [['each', 'De cada um'], ['one', 'Um para todos']], c.tfD), 1, c.tfD === 'one' ? 'Passa para quem dá a dica. Escolha o que tem mais bateria.' : 'A senha aparece no celular de quem dá a dica.')
         + (c.tfD === 'one' ? `<div class="mrow col ss-f3-ph"><span>De quem</span><div class="ss-f3-phl">${gPlayers().map(r => `<button class="ss-forb press" data-ss="tfp" data-id="${esc(r.id)}" aria-pressed="${(c.tfP || myId()) === r.id}">${avChip(r.id)}<b>${r.id === myId() ? 'Este' : ssNm(r.id)}</b></button>`).join('')}</div></div>`
@@ -15770,7 +15770,7 @@ const ssF3Tag = r => `<span class="ss-rule ss-f3-tag" style="--ss-f3c:${SS_F3[r]
 /* a vez para quem não vê a senha: fase, relógio, acertos e regras */
 function ssF3PlayHTML(tn){ const f = SS_F3[tn.rule], host = NET.role === 'host';
   return `<div class="ss-gw ss-f3-gw" style="--ss-f3c:${f[3]}"><div class="ss-f3-gh"><span class="ss-f3-gi">${ssIc(f[1], 1.8)}</span><span class="ss-f3-gt"><small class="ss-f3-gs">${tn.rule + 1}ª fase · ${ssTurnTitle(tn)}</small><b class="ss-f3-gn">${f[0]}</b></span></div>${ssRolesHTML(tn, 'sm')}
-    <div class="ss-f3-gc"><div class="ss-gclk ss-clk"></div><div class="ss-gsc"><b>0</b><span>acertos</span></div></div><div class="ss-tbar"><i></i></div><div class="ss-f3-gr">${ssF3Rules(tn.rule)}</div>${host ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : ''}</div>`; }
+    <div class="ss-f3-gc"><div class="ss-gclk ss-clk"></div><div class="ss-gsc"><b class="ss-gsc-b">0</b><span class="ss-gsc-t">acertos</span></div></div><div class="ss-tbar"><i class="ss-tbar-i"></i></div><div class="ss-f3-gr">${ssF3Rules(tn.rule)}</div>${host ? `<button class="ss-endt press" data-ss="endturn">${ssI('x', 2.4)}Encerrar a vez</button>` : ''}</div>`; }
 /* opcional: as senhas que a minha equipe acertou nesta fase, só nos celulares dela */
 function ssF3Team(){ if (!G.cfg.tfS || G.cfg.room !== 'on' || TV.on || !ssF3Sec()) return ''; const k = ssKeyOf(myId()); if (!k) return '';
   const L = G.hist.filter(h => h.k === k && h.rule === (G.rd || 0)).flatMap(h => h.cards).filter(e => e.r === 'o'); if (!L.length) return '';
@@ -15970,8 +15970,8 @@ function ssTvBoxHTML(tn){
 function ssTvFill(box, tn){
   const rule = tn.rule >= 0 ? ssRl()[tn.rule] : null;
   // como no mockup: papéis à esquerda, relógio no centro, pontos à direita; a barra do tempo fica em cima da carta
-  box.innerHTML = `<div class="ss-tvh">${ssRolesHTML(tn)}<div class="ss-clk"></div><div class="ss-tvr">${ssTf() ? ssF3Tag(tn.rule) : rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : ''}<div class="ss-sc"><span class="ss-scl">Pontos</span><b>0</b></div></div></div>
-    <div class="ss-tvm"><div class="ss-tbar"><i></i></div><div class="ss-st"></div><div class="ss-wl">${ssTf() ? ssF3Rules(tn.rule) : tn.lr ? '<div class="ss-lrl"></div>' : '<h6>Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div>'}</div></div><div class="ss-tfx"></div>`;
+  box.innerHTML = `<div class="ss-tvh">${ssRolesHTML(tn)}<div class="ss-clk"></div><div class="ss-tvr">${ssTf() ? ssF3Tag(tn.rule) : rule ? `<span class="ss-rule">${ssI(rule[1], 2.2)}${rule[0]}</span>` : ''}<div class="ss-sc"><span class="ss-scl">Pontos</span><b class="ss-sc-b">0</b></div></div></div>
+    <div class="ss-tvm"><div class="ss-tbar"><i class="ss-tbar-i"></i></div><div class="ss-st"></div><div class="ss-wl">${ssTf() ? ssF3Rules(tn.rule) : tn.lr ? '<div class="ss-lrl"></div>' : '<h6 class="ss-wl-h">Já saíram<b class="ss-wn"></b></h6><div class="ss-lst"></div>'}</div></div><div class="ss-tfx"></div>`;
   const st = box.querySelector('.ss-st');
   const S0 = new SsStage(st, 'tv', {clk: box.querySelector('.ss-clk'), bar: box.querySelector('.ss-tbar i'), sc: box.querySelector('.ss-sc'), scN: box.querySelector('.ss-sc b'), list: box.querySelector('.ss-lst'), tfx: box.querySelector('.ss-tfx'),
     onList: () => { const n = box.querySelector('.ss-wn'); if (n){ const v = ssView(tn, G.tn ? G.tn.log : ''); n.textContent = v.ok ? ssPl2(v.ok, 'acerto', 'acertos') : ''; } }});
@@ -16006,7 +16006,7 @@ function ssDrawBoxHTML(){
   /* a mesma peça serve aos dois lugares: na mesa é uma pílula, na equipe é uma carta */
   const dv = id => `<div class="ss-dv ${wait.has(id) ? 'wait' : ''}" data-k="${esc(id)}" data-dv="${esc(id)}" data-pgi="s:${esc(id)}"><i class="ss-dbd"></i>${avChip(id)}<span class="ss-dnm">${ssNm(id)}</span></div>`;
   return `<div class="ss-draw" data-sig="${ssDrawSig()}"><div class="ss-dpool ${pool.length ? '' : 'nil'} ${run ? 'ss-drun' : ''}" data-ssdrop="-1" data-pgt="-1"><h6 class="ss-dph">Na mesa<span class="ss-dpe">Arraste alguém para cá</span></h6><div class="ss-din" data-k="pool">${pool.map(dv).join('')}</div></div>
-    <div class="ss-tboxes">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" data-pgt="${i}" style="--tc:${SS_TN[i][1]}"><h6 class="ss-dth"><i></i>${SS_TN[i][0]}<em>${of(i).length}</em></h6><div class="ss-din" data-k="t${i}">${of(i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
+    <div class="ss-tboxes">${G.teams.map((t, i) => `<div class="ss-tbox" data-ssdrop="${i}" data-pgt="${i}" style="--tc:${SS_TN[i][1]}"><h6 class="ss-dth"><i class="ss-dth-i"></i>${SS_TN[i][0]}<em class="ss-dth-e">${of(i).length}</em></h6><div class="ss-din" data-k="t${i}">${of(i).map(dv).join('')}</div></div>`).join('')}</div></div>`;
 }
 const ssTvBagSz = (n, k) => { const S = tvStage(false), f = tvEm(), F = tvFill(n, S.w, S.h - 330 - 2 * f, {w: 14 + k * 1.1, h: 2.6, gx: 2.4, max: 1.9 * f, cols: 5}); return `--ss-pf:${F.e.toFixed(1)}px;--ss-pc:${F.c};--ss-pw:${(14 + k * 1.1).toFixed(1)}em`; };
 function ssTvBag(){
@@ -16015,7 +16015,7 @@ function ssTvBag(){
       <div class="ss-tvbagr" data-k="br">${ssBagW('ss-tvbag')}
         <div class="ss-tvbn" data-k="bn"><span class="ss-bagc">${tot}</span><span class="ss-tvnl">${tf ? `de ${c.rCards} no saco` : 'no saco'}</span>${G.old ? `<small class="ss-tvns">${ssPl2(G.old, 'veio', 'vieram')} de outras partidas</small>` : ''}</div>
         ${G.bagTEnd && c.bagN && !G.bagShut ? tvClockHTML(tpDlAt(G.bagTEnd, c.bagT * 1000)) : ''}</div>
-      ${!c.bagN ? '' : tvPriv() ? tvAnon(n, done) : `<div class="ss-tvprog" data-k="pg" data-list style="${ssTvBagSz(n, mx)}">${G.pl.map(id => { const k = (G.bag[id] || []).length; return `<div class="ss-tvpg ${k >= ssQt(id) ? 'done' : ''}" data-k="${esc(id)}" data-ssbg="${esc(id)}">${tvAv(id)}<span class="ss-tvpn" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</span><span class="ss-dots">${Array.from({length: ssQt(id)}, (_, i) => `<i class="${i < k ? 'on' : ''} ${((G.bag[id] || [])[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`}`};
+      ${!c.bagN ? '' : tvPriv() ? tvAnon(n, done) : `<div class="ss-tvprog" data-k="pg" data-list style="${ssTvBagSz(n, mx)}">${G.pl.map(id => { const k = (G.bag[id] || []).length; return `<div class="ss-tvpg ${k >= ssQt(id) ? 'done' : ''}" data-k="${esc(id)}" data-ssbg="${esc(id)}">${tvAv(id)}<span class="ss-tvpn" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</span><span class="ss-dots">${Array.from({length: ssQt(id)}, (_, i) => `<i class="ss-dots-i ${i < k ? 'on' : ''} ${((G.bag[id] || [])[i] || '')[0] === '#' ? 'old' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`}`};
 }
 function tvSenhaScene(){
   const c = G.cfg, ph = G.phase, tn = G.tn, sub = c.mode === 'tf' ? ssF3Left() : c.mode === 'lr' ? 'Rajada' : 'Carta na Testa';
@@ -16026,21 +16026,21 @@ function tvSenhaScene(){
   if (ph === 'fase') return {k:'ssfase' + (G.rd || 0), t:`${(G.rd || 0) + 1}ª fase`, s:'Super Senha · Três Fases', strip:false, cls:'sc-ss', h:`<div class="ss-f3-tv" data-k="f3" data-keep>${ssF3HTML()}</div>`};
   if (ph === 'prep' && tn){ const rule = tn.rule >= 0 ? ssRl()[tn.rule] : null;
     return {k:'ssprep' + tn.id, t: ssTurnTitle(tn), s: ssTf() ? `${ssF3Nm()} · ${sub}` : `rodada ${ssRdN()} · ${sub}`, strip:false, cls:'sc-ss', snd:'whoosh', h:`<div class="ss-tvcn" data-k="cn">${ssCnHTML(tn)}</div>
-      ${ssTf() ? `<div class="ss-f3-tr" data-k="rl">${ssF3Rules(tn.rule)}</div>` : rule ? `<div class="ss-axrule ss-tvrule" data-k="rl"><i>${ssI(rule[1], 2.2)}</i><span><b>${ssTf() ? `${tn.rule + 1}ª fase` : `Rodada ${tn.rule + 1}`}: ${rule[0]}</b><small>${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn) ? `<div class="ss-tvenc" data-k="enc">${ssEncInfo(tn)}</div>` : ''}
-      <p class="ss-tvhint" data-k="hint">Quando estiverem prontos, toquem em <b>Estamos prontos</b> no celular</p>`};
+      ${ssTf() ? `<div class="ss-f3-tr" data-k="rl">${ssF3Rules(tn.rule)}</div>` : rule ? `<div class="ss-axrule ss-tvrule" data-k="rl"><i class="ss-axrule-i">${ssI(rule[1], 2.2)}</i><span><b class="ss-axrule-b">${ssTf() ? `${tn.rule + 1}ª fase` : `Rodada ${tn.rule + 1}`}: ${rule[0]}</b><small class="ss-axrule-s">${rule[2]}</small></span></div>` : ''}${ssEncInfo(tn) ? `<div class="ss-tvenc" data-k="enc">${ssEncInfo(tn)}</div>` : ''}
+      <p class="ss-tvhint" data-k="hint">Quando estiverem prontos, toquem em <b class="ss-tvhint-b">Estamos prontos</b> no celular</p>`};
   }
   if (ph === 'play' && tn) return {k:'ssplay' + tn.id, t: ssTurnTitle(tn), s: ssTf() ? `${ssF3Nm()} · ${sub}` : `rodada ${ssRdN()} · ${sub}`, strip:false, cls:'sc-ss', h: ssTvBoxHTML(tn)};
   if (ph === 'vez' && G.vz){ const h = G.hist[G.vz.h], vt = G.vz.vote;
     if (vt) return {k:'sscv' + ssCvKey(), t:'Contestação', s: vt.host ? 'o anfitrião decide' : 'a mesa vota no celular', strip:false, cls:'sc-ss', h:`<div class="ss-cvtv" data-k="cv" data-keep data-box></div>`};
     if (ssTf()) return {k:'ssvez' + G.vz.h, t:'Fim da vez', s:`${ssTurnTitle({k: h.k})} · ${ssRdN()}ª fase, ${SS_F3[h.rule][0].toLowerCase()}`, strip:false, cls:'sc-ss', h:`${ssTlHTML(h)}<div class="ss-f3-tr" data-k="rl">${ssF3Rules(h.rule)}</div>`};
-    const rows = h.cards.map((e, i) => `<div class="ss-tvw ${e.r} ${e.x ? 'x' : ''}" data-k="w${i}" style="--i:${i}"><i>${e.r === 'm' ? ssI('clock', 2.4) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 2.6)}</i><b>${esc(e.w)}</b>${e.s === 'bag' ? `<small>${ssI('bag', 2.2)}saco</small>` : e.s === 'enc' ? `<small>${ssI('gift', 2.2)}encomenda</small>` : ''}${e.judged ? `<em class="${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</em>` : ssCanBan(e) && G.ban && (G.ban[normT(e.w)] || {}).q ? '<em class="no">banida</em>' : ''}</div>`).join('');
+    const rows = h.cards.map((e, i) => `<div class="ss-tvw ${e.r} ${e.x ? 'x' : ''}" data-k="w${i}" style="--i:${i}"><i class="ss-tvw-i">${e.r === 'm' ? ssI('clock', 2.4) : ssI(e.r === 'o' ? 'ok' : e.r === 's' ? 'skip' : 'foul', 2.6)}</i><b class="ss-tvw-b">${esc(e.w)}</b>${e.s === 'bag' ? `<small class="ss-tvw-s">${ssI('bag', 2.2)}saco</small>` : e.s === 'enc' ? `<small class="ss-tvw-s">${ssI('gift', 2.2)}encomenda</small>` : ''}${e.judged ? `<em class="ss-tvw-e ${e.x ? 'no' : 'ok'}">${e.x ? 'derrubada' : 'valeu'}</em>` : ssCanBan(e) && G.ban && (G.ban[normT(e.w)] || {}).q ? '<em class="ss-tvw-e no">banida</em>' : ''}</div>`).join('');
     return {k:'ssvez' + G.vz.h, t:'Fim da vez', s: ssTurnTitle({k: h.k}), cls:'sc-ss', h:`${ssTlHTML(h)}
       <div class="ss-tvws" data-k="ws" data-list>${rows || '<p class="ss-tvhint">Nenhuma carta marcada</p>'}</div>`};
   }
   if (ph === 'score') return {k:'ssscore' + G.round, t: gSealed() ? ssTf() ? 'Última fase' : 'Última rodada' : G.scoreEnd ? 'Placar final' : ssTf() ? `Placar da ${ssRdN()}ª fase` : `Placar da rodada ${ssRdN()}`, s:'Super Senha', strip:false, cls:'sc-ss', snd:'rank', h:`${gSealed() ? sealHTML(ssTf() && 'Só os pontos desta fase. O total sai na final.').replace('pf-trk"', 'pf-trk pf-trktv" data-k="seal"') : ''}<div class="ss-tvsc" data-k="b">${ssBoardHTML(false)}</div>`};
   if (ph === 'enc' && G.encW){ const e = G.encW;
-    return {k:'ssenc' + G.round, t:'Encomenda', s:`da ${esc(ssKName(e.from))} para a ${esc(ssKName(e.to))}`, cls:'sc-ss', h:`<div class="ss-tvencw" data-k="e"><span class="ss-encg">${ssI('gift', 2)}</span><b>A ${esc(ssKName(e.from))} prepara senhas difíceis para a ${esc(ssKName(e.to))}</b>
-      <div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div></div>`};
+    return {k:'ssenc' + G.round, t:'Encomenda', s:`da ${esc(ssKName(e.from))} para a ${esc(ssKName(e.to))}`, cls:'sc-ss', h:`<div class="ss-tvencw" data-k="e"><span class="ss-encg">${ssI('gift', 2)}</span><b class="ss-tvencw-b">A ${esc(ssKName(e.from))} prepara senhas difíceis para a ${esc(ssKName(e.to))}</b>
+      <div class="ss-encwait">${Array.from({length: c.encN}, (_, i) => `<i class="ss-encwait-i ${i < e.w.length ? 'on' : ''}"></i>`).join('')}</div></div>`};
   }
   if (ph === 'end') return tvPodium(ssEndRows(), `Super Senha · ${ssPl2(G.hist.length, 'vez', 'vezes')}`, ssAwards());
   return {k:'ssw', t:'Super Senha', h:'<div class="tv-wait" data-k="w"><b>Um instante…</b></div>'};
