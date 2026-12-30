@@ -4917,7 +4917,7 @@ function gameAct(from, a){
       else { const v = (G.lv[L] || (G.lv[L] = [])); const i = v.indexOf(from); if (i >= 0) v.splice(i, 1); else v.push(from); }
     }
     else if (a.t === 'letterAuto' && host && G.phase === 'setup'){ (G.lf || (G.lf = {})); G.out.forEach(x => { (G.lf[x] || (G.lf[x] = 'out')); }); G.out = []; delete G.lf[a.L]; }
-    else if (a.t === 'cfg' && host){ G.cfg[a.k] = a.v; }
+    else if (a.t === 'cfg' && host){ G.cfg[a.k] = a.v; if (G.phase === 'summary' && /^(endm|rounds|goal)$/.test(a.k)) stEndFix(a.k); }
     else if (a.t === 'start' && host && G.phase === 'setup'){ saveModeRules(); G.final = stopCats().map(c => c.name); if (!G.final.length) return; G.last = stMax() === 1 ? 1 : 0; drawLetter(); G.phase = 'draw'; }
     else if (a.t === 'draw' && host && G.phase === 'draw'){ drawLetter(); }
     else if (a.t === 'swap' && G.phase === 'draw'){
@@ -5265,6 +5265,23 @@ function stNext(){
   const hit = gl ? [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])].filter(id => (G.totals[id] || 0) + (tot[id] || 0) + (adj[id] || 0) >= gl) : [];
   const why = hit.length ? `${hit.length > 2 ? `${hit.length} jogadores chegaram` : `${hit.map(x => esc(gName(x))).join(' e ')} ${hit.length > 1 ? 'chegaram' : 'chegou'}`} à meta de ${gl} pontos.` : mx && G.round + 1 >= mx ? `A partida é de ${mx} rodadas.` : '';
   return {on: G.nl == null ? !!why : !!G.nl, why};
+}
+/* o anfitrião marcou ou mudou o fim no placar, com a partida andando: vale a escolha nova, e o total de rodadas nunca fica no passado */
+function stEndFix(k){ const c = G.cfg, r = G.round; G.nl = null; if (k !== 'goal' && stMax() && c.rounds <= r) c.rounds = Math.min(MCFG.rounds[2], k === 'endm' ? Math.max(5, r + 2) : r + 1); }
+/* trilha da partida (`tri-`): onde a mesa está e quanto falta. Um passo por rodada; na meta de pontos, a corrida de quem está na frente.
+   A mesma peça no placar do celular e no do Telão, na Adedonha e no Junta 5. rows = placar já em ordem, {id, t} */
+function triD(rows){
+  const st = G.mode === 'stop', r = G.round, nx = st ? stNext() : null, mx = st ? stMax() : G.cfg.rounds, gl = st && !nx.on ? stGoal() : 0;
+  const tot = nx && nx.on ? r + 1 : mx ? Math.max(mx, nx && G.nl === 0 ? r + 2 : r) : 0, left = tot - r, top = rows[0], ld = top ? rows.filter(x => x.t === top.t) : [];
+  const who = !gl || !top || top.t <= 0 ? '' : ld.length > 2 ? `Faltam ${gl - top.t} pts para ${ld.length} empatados` : `Faltam ${gl - top.t} pts para ${ld.map(x => esc(gName(x.id))).join(' e ')}`;
+  return {r, tot, gl, p: gl && top ? Math.max(0, Math.min(1, top.t / gl)) : 0,
+    a: tot ? `Rodada ${r} de ${tot}` : gl ? `Meta de ${ptTx(gl)}` : r === 1 ? '1 rodada jogada' : `${r} rodadas jogadas`,
+    b: tot ? !left ? 'Foi a última rodada' : (left === 1 ? 'Falta 1 rodada' : `Faltam ${left} rodadas`) + (gl && TV.on ? ` ou ${ptTx(gl)}` : '') : gl ? who || 'Ninguém pontuou ainda' : 'Sem fim marcado', c: tot && gl && !TV.on ? `Ou ${ptTx(gl)}${who ? ` · ${who.toLowerCase().replace(/ para .*/, '')} para quem lidera` : ''}` : ''};
+}
+function triHTML(rows, link){
+  const d = triD(rows);
+  return `<div class="tri" data-k="tri"><div class="tri-h"><b class="tri-a">${d.a}</b><span class="tri-b">${link && !d.tot && !d.gl ? '<button class="lnk" data-m="goend">Marcar o fim</button>' : d.b}</span></div>
+    ${d.tot ? `<div class="tri-s">${Array.from({length: d.tot}, (_, i) => `<i class="tri-p ${i < d.r ? 'on' : ''} ${i === d.r - 1 ? 'now' : ''}"></i>`).join('')}</div>` : d.gl ? `<div class="tri-s"><i class="tri-p tri-g" style="--p:${d.p.toFixed(3)}"></i></div>` : ''}${d.c ? `<div class="tri-c">${d.c}</div>` : ''}</div>`;
 }
 const catK = ci => normT(G.final[ci]);
 function rowOf(k){ const [id, ci] = String(k).split('|'); const r = stopScores().res[+ci]; return r && r.find(x => x.id === id); }
@@ -5921,6 +5938,14 @@ function cxClosePair(){
 /* ---------- telas do Conexões ---------- */
 const CX_EYE = '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
 const CX_RR = '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>';
+const cxRd = () => `rodada ${G.round}${G.round <= G.cfg.rounds ? ` de ${G.cfg.rounds}` : ''}`;   // “Mais uma rodada” passa do combinado
+/* pontos da rodada durante a revelação: contam quando o par fecha. Quem ganhou no par que acabou vê o número subir */
+const cxRp = id => (G.rt || {})[id] || 0;
+function cxPtSet(el, id){
+  if (!el) return; const v = cxRp(id), k = `${G.gid}|${G.round}`, M = cxPtSet.m && cxPtSet.m.k === k ? cxPtSet.m : (cxPtSet.m = {k, v:{}}), was = M.v[id]; if (el._v === v) return; el._v = v; M.v[id] = v;
+  if (was == null || was === v || calm()){ el.textContent = v ? '+' + v : ''; return; }
+  el.textContent = was ? '+' + was : ''; setTimeout(() => { el.textContent = v ? '+' + v : ''; if (el.isConnected) el.animate([{transform:'none'}, {transform:'scale(1.45)', offset:.35}, {transform:'none'}], {duration:460, easing:'cubic-bezier(.3,1.2,.4,1)'}); }, 520);
+}
 function cxHead(title, sub, extra){
   return `<div class="mh"><div class="mt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${extra || ''}
     <button class="icon-btn press ${S.g.cxcb ? 'on' : ''}" data-cx="cb" aria-label="Cores para daltonismo" title="Cores para daltonismo">${svg(CX_EYE, 1.9)}</button>
@@ -5967,7 +5992,7 @@ function conHTML(){
       let bk = null; try{ bk = JSON.parse(localStorage.getItem('lousa.cxa') || 'null'); }catch(_){}
       if (bk && bk.k === MV.cxk && bk.a){ let more = false; bk.a.forEach((v, i) => { if (String(v || '').trim() && !MV.cxa[i].trim()){ MV.cxa[i] = v; more = true; } }); if (more) setTimeout(() => act({t:'ans', a: MV.cxa}), 0); } }
     const lock = c.phase !== 'write', one = c.cfg.lay === 'one' || c.cfg.lay === 'hand';
-    const head = cxHead('Junta 5', `rodada ${c.round}${c.cfg.time || TM.run || TM.paused ? '' : ' · <i>sem limite</i>'}${tpBar}`, tpNum);
+    const head = cxHead('Junta 5', `<em class="cxsb">${cxRd()}</em>${c.cfg.time || TM.run || TM.paused ? '' : ' · <i>sem limite</i>'}${tpBar}`, tpNum);
     const foot = `<div class="mf mfs cxwf"><span class="mfill"><span id="cxFill"></span><span class="mfull" id="cxFull"></span></span>${host && c.phase === 'write' ? '<button class="nbtn press" data-cx="end">Encerrar</button>' : ''}<button class="nbtn pri press" data-cx="done" id="cxDone" ${lock ? 'disabled' : ''}>Pronto</button></div>`;
     if (!one) return `${head}<div class="mb cxlistw"><div class="cxdice">${[0, 1, 2, 3, 4].map(k => cxChip(k, 'sm')).join('')}</div>
       ${CX_PAIRS.map(([a, b], i) => `<label class="cxpair" data-i="${i}"><div class="cxpp">${cxChip(a)}<span class="cxplus">+</span>${cxChip(b)}<span class="cxn">${i + 1}</span></div>
@@ -5979,10 +6004,10 @@ function conHTML(){
   }
   if (c.phase === 'reveal'){
     const [a, b] = CX_PAIRS[c.pi];
-    return `${cxHead(`Par ${c.pi + 1} de 10`, `rodada ${c.round} · <i id="cxStg">revelação</i>`)}<div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
+    return `${cxHead(`Par ${c.pi + 1} de 10`, `<em class="cxsb">${cxRd()} · <i id="cxStg">revelação</i></em>`)}<div class="cxrv" data-sig="cxrv|${c.round}|${c.pi}">
       ${c.cfg.lay === 'hand' ? cxPairCards(a, b) : `<div class="cxpb">${cxChip(a, 'md')}<span class="cxplus">+</span>${cxChip(b, 'md')}</div>`}
       <div class="cxstage ${c.cfg.vote === 'contest' ? 'cxstc' : ''}" id="cxStage"><div class="cxord avq" id="cxOrd"></div><div class="cxfocus"><div class="cxfc" id="cxFc" data-pgi="c"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
-      <div class="cxlh"><span>Já saíram</span><span id="cxCnt"></span></div>
+      <div class="cxlh"><span>Já saíram</span><span id="cxCnt" class="cxcnt"></span>${c.pi || c.pend ? '<span class="cxyou">Você <b class="cxyou-n" id="cxYou"></b></span>' : ''}</div>
       <div class="cxlist" id="cxList"></div></div>
       <div class="mf" id="cxFoot"></div><div class="cxfx" id="cxFx"></div>`;
   }
@@ -5998,7 +6023,7 @@ function conHTML(){
       <div class="mf">${host ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-cx="again">Nova partida</button>` : `<span class="mwait">Boa partida!</span>`}</div>`;
     const last = c.round >= c.cfg.rounds;
     const adj = host && MV.cxadj, seal = gSealed(); if (seal) rows.sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id));
-    return `${cxHead(seal ? 'Última rodada' : `Rodada ${c.round}`, `placar · ${c.round} de ${c.cfg.rounds}`)}<div class="mb">${seal ? sealHTML() : ''}${host ? `<div class="sec-t cxadjt">Placar <button class="lnk" data-cx="adjt">${adj ? 'pronto' : 'ajustar pontos'}</button></div>` : ''}<div class="stab ${adj ? 'adj' : ''}">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 && !seal ? 'lead' : ''}" data-pv="${x.id}" style="--w:${seal ? 0 : (x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms">${seal ? '' : `<span class="pos">${i + 1}</span>`}${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">${[seal ? '' : `+${x.r} nesta rodada`, x.rs ? `${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''].filter(Boolean).join(' · ')}</small></span>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="st" ${adj || seal ? '' : `data-count="${x.t}" data-from="${x.t - x.r}"`}>${seal ? sgn(x.r) : x.t}</b>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}${x.s && !seal ? `<sup class="cxstar">${ico('star')}${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
+    return `${cxHead(seal ? 'Última rodada' : `Rodada ${c.round}`, 'Junta 5 · placar')}<div class="mb">${seal ? sealHTML() : triHTML(rows)}${host ? `<div class="sec-t cxadjt">Placar <button class="lnk" data-cx="adjt">${adj ? 'pronto' : 'ajustar pontos'}</button></div>` : ''}<div class="stab ${adj ? 'adj' : ''}">${rows.map((x, i) => `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 && !seal ? 'lead' : ''}" data-pv="${x.id}" style="--w:${seal ? 0 : (x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms">${seal ? '' : `<span class="pos">${i + 1}</span>`}${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}</span><small class="sr">${[seal ? '' : `+${x.r} nesta rodada`, x.rs ? `${x.rs} match${x.rs === 1 ? '' : 'es'}` : ''].filter(Boolean).join(' · ')}</small></span>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="-1" aria-label="Menos">−</button>` : ''}<b class="st" ${adj || seal ? '' : `data-count="${x.t}" data-from="${x.t - x.r}"`}>${seal ? sgn(x.r) : x.t}</b>${adj ? `<button class="sbtn press" data-cxadj="${x.id}" data-d="1" aria-label="Mais">+</button>` : ''}${x.s && !seal ? `<sup class="cxstar">${ico('star')}${x.s}</sup>` : ''}</div>`).join('')}</div>${extra}</div>
       <div class="mf">${host ? (last ? `<button class="nbtn press" data-cx="nextround">Mais uma rodada</button><button class="nbtn pri press" data-cx="finish">${seal ? 'Ir para a final' : 'Ver resultado'}</button>` : `<button class="nbtn press" data-cx="finish">Encerrar</button><button class="nbtn pri press" data-cx="nextround">Próxima rodada</button>`) : `<span class="mwait">Aguardando o anfitrião</span>`}</div>`;
   }
   return '';
@@ -6358,7 +6383,7 @@ function cxRvSync(){
   cxOrdPaint(); cxFootPaint(); cxTallyPaint(); if (!TV.on) pgPaint();
   // celular baixo: com o par fechado o palco encolhe e sobra lista para o anfitrião corrigir
   if (!TV.on && NET.role === 'host'){ const l = $('#cxList'), on = !cur && c.pend; if (!on) stage.classList.remove('pg-cx'); else if (l.clientHeight < 190) stage.classList.add('pg-cx'); }
-  const n = c.groups.length; $('#cxCnt').textContent = n ? `${n} ${n === 1 ? 'resposta' : 'respostas'}` : '';
+  cxPtSet($('#cxYou'), myId()); const n = c.groups.length; $('#cxCnt').textContent = n ? `${n} ${n === 1 ? 'resposta' : 'respostas'}` : '';
   const sg = $('#cxStg'); if (sg) sg.textContent = cur && cur.st === 'vote' ? 'votação' : cur && cur.st === 'ask' ? 'dúvida' : c.pend ? 'par fechado' : 'revelação';
   if (cur){
     if (R.n !== cur.n){ R.n = cur.n; R.st = ''; R.flown = false; R.lastId = cur.id; cxClearFx(); cxFront(cur); cxFlip(cxNow() - cur.at < 1200 + netSlack()); }
@@ -6384,9 +6409,9 @@ function cxOrdPaint(){
   // atualiza no lugar (sem trocar o HTML): o anel desliza e só o selo do voto novo pula
   const old = new Map([...box.children].map(el => [el.dataset.k, el]));
   want.forEach((w, i) => { let el = old.get(w.k); old.delete(w.k);
-    if (!el){ el = document.createElement('span'); el.dataset.k = w.k; if (w.id) el.innerHTML = TV.on ? `<span class="tvcx-qa">${avChip(w.id)}</span><span class="tvcx-qn">${esc(gName(w.id))}</span>` : avChip(w.id); if (w.ti) el.title = w.ti; }
+    if (!el){ el = document.createElement('span'); el.dataset.k = w.k; if (w.id) el.innerHTML = TV.on ? `<span class="tvcx-qa">${avChip(w.id)}</span><span class="tvcx-qn">${esc(gName(w.id))}</span>${c.pi ? '<b class="tvcx-qp"></b>' : ''}` : avChip(w.id); if (w.ti) el.title = w.ti; }
     if (el.className !== w.cls) el.className = w.cls; if (w.t && el.textContent !== w.t) el.textContent = w.t;
-    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); if (TV.on && w.id) cxPtSet(el.querySelector('.tvcx-qp'), w.id); });
   old.forEach(el => el.remove());
 }
 const CX_DL = 5000;   // prazo para contestar
@@ -7325,14 +7350,17 @@ function stopHTML(){
     const ids = [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])];
     const rows = ids.map(id => { const r = (tot[id] || 0) + (adj[id] || 0); return {id, r, a: adj[id] || 0, t: (G.totals[id] || 0) + r, p: G.totals[id] || 0}; }).sort((a, b) => b.t - a.t);
     const before = rows.slice().sort((a, b) => b.p - a.p).map(x => x.id), maxT = Math.max(1, ...rows.map(x => x.t));
-    const end = G.phase === 'end', step = 5, seal = gSealed(), nx = stNext(), lim = !end && !G.last && stLim(G.cfg) && (G.cfg.endm === 'rounds' ? 'até ' : '') + stLim(G.cfg); if (seal) rows.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-    return `${mHead(end ? 'Fim da partida' : seal ? 'Última rodada' : `Resultado da rodada ${G.round}`, end ? `Adedonha · ${G.round} ${G.round === 1 ? 'rodada' : 'rodadas'}` : `${lim ? '' : 'Adedonha · '}letra ${G.letter}${lim ? ' · ' + lim : ''}`)}<div class="mb">
+    const end = G.phase === 'end', step = 5, seal = gSealed(), nx = stNext(); if (seal) rows.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    return `${mHead(end ? 'Fim da partida' : seal ? 'Última rodada' : `Resultado da rodada ${G.round}`, end ? `Adedonha · ${G.round} ${G.round === 1 ? 'rodada' : 'rodadas'}` : `Adedonha · letra ${G.letter}`)}<div class="mb">
       ${end ? cerHTML(rows.map(x => ({id: x.id, s: x.t, v: `${ptTx(x.t)}`}))) + awardsHTML(stopAwards()) : ''}
+      ${end || seal ? '' : triHTML(rows, host)}
       ${seal ? sealHTML(host ? 'Confira só os pontos desta rodada. O total sai na final.' : '') : !end ? `<div class="rhint" style="margin:2px auto 10px">${host && nx.on && nx.why ? `${nx.why} A próxima rodada é a última. Confira o placar antes de seguir.` : host ? 'Confira o placar: ajuste pontos com − e +, revise a correção ou siga para a próxima letra.' : nx.on ? `${nx.why} A próxima rodada é a última.`.trim() : 'O anfitrião está conferindo o placar. A próxima letra sai em seguida.'}</div>` : ''}
       ${end ? '' : `<div class="stab">${rows.map((x, i) => { const mv = G.round > 1 && !end && !seal ? before.indexOf(x.id) - i : 0;
         return `<div class="srow pvok ${x.id === myId() ? 'me' : ''} ${i === 0 && !seal ? 'lead' : ''}" data-pv="${x.id}" data-ap="${seal ? x.r : x.t}" style="--w:${seal ? 0 : (x.t / maxT * 100).toFixed(1)}%;--d:${i * 90}ms">${seal ? '' : `<span class="pos">${i + 1}</span>`}${avChip(x.id)}<span class="sn col"><span class="snm">${esc(gName(x.id))}${mv ? `<i class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${end || seal && !x.a ? '' : `<small class="sr">${seal ? 'com' : `+${x.r} nesta rodada`}${x.a ? ` (ajuste ${x.a > 0 ? '+' : ''}${x.a})` : ''}</small>`}</span>${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="-${step}" aria-label="Menos">−</button>` : ''}${seal ? `<b class="st">${sgn(x.r)}</b>` : `<b class="st" data-count="${x.t}" data-from="${end ? 0 : x.p}">${x.t}</b>`}${host && !end ? `<button class="sbtn press" data-radj="${x.id}" data-d="${step}" aria-label="Mais">+</button>` : ''}</div>`; }).join('')}</div>`}
       ${host && !end ? `<div class="mgroup adx-rv"><div class="adx-rvh"><b class="adx-rvt">Rever uma categoria</b><span class="adx-rvd">Corrija respostas ou abra uma votação de novo.</span></div><div class="adx-rvs">${G.final.map((c, i) => `<button class="cfx press" data-rvc="${i}">${esc(c)}</button>`).join('')}</div></div>` : ''}
-      ${host && !end && !G.last ? `<div class="mgroup" style="margin-top:14px"><div class="mrow"><span>A próxima é a última</span>${tg('data-m="nextlast"', nx.on)}</div><div class="mdesc">${nx.why ? nx.why + ' ' : ''}${nx.on ? 'A mesa será avisada antes do sorteio, e o total fica lacrado até a final.' : 'Ligue para avisar a mesa e guardar o total para a final.'}</div></div>` : ''}
+      ${host && !end && !G.last ? `<div class="mgroup tri-end" id="triEnd"><div class="mrow col"><span>Fim da partida</span>${seg('mendm', Object.entries(ST_END), G.cfg.endm || 'free')}</div>
+        ${stMax() ? `<div class="mrow"><span>Rodadas</span>${stepper('rounds', G.cfg.rounds)}</div>` : ''}${stGoal() ? `<div class="mrow"><span>Meta de pontos</span>${stepper('goal', G.cfg.goal, ptTx(G.cfg.goal))}</div>` : ''}
+        <div class="mrow"><span>A próxima é a última</span>${tg('data-m="nextlast"', nx.on)}</div><div class="mdesc">${nx.why ? nx.why + ' ' : ''}${nx.on ? 'A mesa será avisada antes do sorteio, e o total fica lacrado até a final.' : 'Ligue para avisar a mesa e guardar o total para a final.'}</div></div>` : ''}
       ${host && !end ? `<div class="mgroup" style="margin-top:14px"><div class="mrow col"><span>Tempo da próxima rodada</span>${seg('mtimed', [['0','Sem limite'],['1','Com limite']], G.cfg.time ? '1' : '0')}</div>${G.cfg.time ? `<div class="mrow"><span>Duração</span>${stepper('time', G.cfg.time, fmtT(G.cfg.time * 1000))}</div>` : ''}</div>` : ''}</div>
       <div class="mf">${host ? (end ? `<button class="nbtn press" data-m="end">Sair do modo</button><button class="nbtn pri press" data-m="restart">Nova partida</button>` : `<button class="nbtn press" data-m="back">Revisar</button>${G.last ? '<button class="nbtn press" data-m="next">Mais uma</button><button class="nbtn pri press" data-m="finish">Ir para a final</button>' : `<button class="nbtn press" data-m="finish">Encerrar</button><button class="nbtn pri press" data-m="next">${nx.on ? 'Última letra' : 'Próxima letra'}</button>`}`) : `<span class="mwait">${end ? 'Boa partida!' : 'Aguardando o anfitrião'}</span>`}</div>`;
   }
@@ -8757,6 +8785,7 @@ modeEl.addEventListener('click', e => {
   else if (m === 'back') act({t:'back'});
   else if (m === 'next') act({t:'next'});
   else if (m === 'finish') act({t:'finish'});
+  else if (m === 'goend'){ const e = $('#triEnd'); if (e){ e.scrollIntoView({behavior: calm() ? 'auto' : 'smooth', block:'center'}); if (!calm()) e.animate([{transform:'none'}, {transform:'scale(1.025)'}, {transform:'none'}], {duration:420, delay:320, easing:'cubic-bezier(.3,1.4,.5,1)'}); } }
   else if (m === 'nextlast') act({t:'nextLast', v: !stNext().on});
   else if (m === 'restart') startMode('stop');
   else if (m === 'confirm') act({t:'confirm'});
@@ -10111,6 +10140,7 @@ function tvRace(n, done, L){
     return `<div class="tvr ${d ? 'done' : ''}" data-k="${esc(id)}" style="--i:${i};--c:${tvAcc(id)}"><span class="tvr-w"><b class="tvr-nm" style="--nf:${Math.min(1, 8.6 / tvTw(gName(id), 800)).toFixed(3)}">${tvNm(id)}</b>${tvPtsOn() ? `<span class="tvr-pt">${tvPtsOf(id)}</span>` : ''}</span><span class="tvr-tr"><span class="tvr-rail"><span class="tvr-fill" style="transform:translateX(${(v / n * 100 - 100).toFixed(2)}%)"></span>${stops}</span><i class="tvr-end"></i><span class="tvr-run" style="transform:translateX(${(v / n * 100).toFixed(2)}%)">${tvAv(id)}</span></span><b class="tvr-n" data-flash>${d ? ico('ok', 3) : `${v}<small class="tvr-of">/${n}</small>`}</b></div>`; }).join('')}</div>`;
 }
 // placar da rodada: sem caixas e sem a faixa de jogadores (as pessoas já são as linhas); com muita gente vira duas colunas, a ordem desce pela primeira
+const TRI_H = 4.4;   // altura da trilha da partida em cima do placar, em em do Telão
 function tvRank(rows, top){
   const max = Math.max(1, ...rows.map(x => Math.abs(x.t))), S = tvStage(false), f = tvEm(), n = rows.length, nw = Math.min(8.6, Math.max(4.5, ...rows.map(x => tvTw(gName(x.id), 800)))) + .4;
   const F = tvFill(n, S.w, S.h - (top || 0) * f, {w: nw + 20.5, h: 2.75, gx: 2.6, max: 2.5 * f, cols: 2});
@@ -10286,7 +10316,7 @@ function tvStopScene(){
     const {tot} = stopScores(), adj = G.radj || {}, nx = stNext();
     const rows = [...new Set([...Object.keys(G.totals), ...Object.keys(tot)])].map(id => { const r = (tot[id] || 0) + (adj[id] || 0); return {id, t: (G.totals[id] || 0) + r, r}; }).sort((a, b) => b.t - a.t);
     if (gSealed()) return tvSealed(rows.sort((a, b) => Object.keys(G.totals).indexOf(a.id) - Object.keys(G.totals).indexOf(b.id)));
-    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s: nx.on ? nx.why ? nx.why + ' A próxima rodada é a última.' : 'a próxima rodada é a última' : `Adedonha · letra ${G.letter}${stLim(G.cfg) && !G.last ? ' · ' + stLim(G.cfg) : ''}`, strip:false, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>`, add: x.r ? `+${x.r}` : ''}))),
+    return {k:'sum' + G.round, t:`Placar da rodada ${G.round}`, s: nx.on ? nx.why ? nx.why + ' A próxima rodada é a última.' : 'a próxima rodada é a última' : `Adedonha · letra ${G.letter}`, strip:false, cls:'sc-rank', snd:'rank', h: triHTML(rows) + tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>`, add: x.r ? `+${x.r}` : ''})), TRI_H),
       post: cur => tvRankRun(cur, {k:`s${G.gid}|${G.round}`, was: G.totals, now: Object.fromEntries(rows.map(x => [x.id, x.t])), at: tvRankAt(rows), cnt:900, T: 1350 + Math.min(rows.length, 10) * 60})};
   }
   if (ph === 'end'){
@@ -10432,7 +10462,7 @@ function tvConScene(){
   if (ph === 'roll'){
     const port = innerHeight > innerWidth * 1.05, W = port ? 560 : 1180, Hh = port ? 900 : 470, S = tvStage(false);
     const k = Math.max(.3, Math.min(S.h / Hh, S.w / W)).toFixed(3);
-    return {k:'roll' + c.round, t:`Rodada ${c.round}`, s: c.cfg.roll === 'deck' ? 'as cartas da rodada' : 'os dados da rodada', cls:'tvcx-roll', strip:false, h:`
+    return {k:'roll' + c.round, t: cxRd().replace('r', 'R'), s: c.cfg.roll === 'deck' ? 'as cartas da rodada' : 'os dados da rodada', cls:'tvcx-roll', strip:false, h:`
       <div class="tvcx-box" data-k="rl${c.round}${port ? 'p' : ''}" data-keep style="--tvk:${k};width:${(W * k).toFixed(0)}px;height:${(Hh * k).toFixed(0)}px"><div class="tvcxp tvrl ${port ? 'port' : ''}">${cxRollBox(false)}<div class="tvrp" id="tvRp"></div></div></div>`};
   }
   if (ph === 'write' || ph === 'collect'){
@@ -10442,7 +10472,7 @@ function tvConScene(){
     const S = tvStage(), f = tvEm(), port = tvPort(), cx = port ? 1 : Math.max(.85, Math.min(1.5, S.h / f / 24)), pw = tw => 2 * tvCxDw(tw) + 4.2, wr = (t, w) => tvTw(t, w) > 6.5 ? tvTw2(t, w) : tvTw(t, w);   // conceito comprido em duas linhas, do tamanho exato do texto
     const cw = port ? (S.w - 2 * f) / 2 : (S.w - 15 * cx * f - 5 * f) / 2, e1 = cw / pw(tvTw), e2 = cw / pw(wr), ln = e1 > .8 * e2 ? tvTw : wr, fx = Math.min(ln === wr ? e2 : e1, (port ? S.h - 9 * f : S.h) / 5 / 3, 1.9 * f);
     const col = (a, b) => CX_PAIRS.slice(a, b).map((_, j) => { const i = a + j; return `<div class="tvx-pr" data-k="${i}" style="--i:${i}"><span class="tvx-n">${i + 1}</span>${tvPair(i, ln)}</div>`; }).join('');
-    return {k:'cwrite' + c.round, t: ph === 'collect' ? 'Tempo!' : 'Conectem!', s: ph === 'collect' ? 'recolhendo as conexões…' : `rodada ${c.round} · uma conexão para cada par`, cls:'tvx-write',
+    return {k:'cwrite' + c.round, t: ph === 'collect' ? 'Tempo!' : 'Conectem!', s: ph === 'collect' ? 'recolhendo as conexões…' : `${cxRd()} · uma conexão para cada par`, cls:'tvx-write',
       badge: id => done.includes(id) ? {c:'tvx-pg ok', h:`${ico('ok', 3)} terminou`, v:1} : (v => ({c:'tvx-pg', h:`${v}/10`, v: v / 10}))(Math.min(10, tvProgOf(id))), h:`
       <div class="tvx-mid" data-k="mid" data-list data-box style="--fx:${fx.toFixed(1)}px;--cx:${cx.toFixed(2)}em;--dw:${tvCxDw(ln).toFixed(2)}em">
         <div class="tvx-col" data-k="c1" data-list>${col(0, 5)}</div>
@@ -10456,7 +10486,7 @@ function tvConScene(){
   if (ph === 'score'){
     const rows = [...new Set([...gAll(), ...Object.keys(c.totals)])].map((id, o) => ({id, o, t: c.totals[id] || 0, s: (c.stars || {})[id] || 0, r: (c.rt || {})[id] || 0})).sort((a, b) => b.t - a.t || b.s - a.s);
     if (gSealed()) return tvSealed(rows.sort((a, b) => a.o - b.o));
-    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:`Junta 5 · ${c.cfg.rounds - c.round > 0 ? `faltam ${c.cfg.rounds - c.round}` : 'última rodada'}`, strip:false, cls:'sc-rank', snd:'rank', h: tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>${x.s ? ` <small>${ico('star')}${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''}))),
+    return {k:'cscore' + c.round, t:`Placar da rodada ${c.round}`, s:'Junta 5', strip:false, cls:'sc-rank', snd:'rank', h: triHTML(rows) + tvRank(rows.map(x => ({id: x.id, t: x.t, v: `<span class="tvk-n">${x.t}</span>${x.s ? ` <small>${ico('star')}${x.s}</small>` : ''}`, add: x.r ? `+${x.r}` : ''})), TRI_H),
       post: cur => tvRankRun(cur, {k:`c${c.gid}|${c.round}`, was: Object.fromEntries(rows.map(x => [x.id, x.t - x.r])), now: Object.fromEntries(rows.map(x => [x.id, x.t])), at: tvRankAt(rows), cnt:900, T:0})};
   }
   if (ph === 'end'){
@@ -10478,7 +10508,7 @@ function tvConReveal(){
   const ws = CX_PAIRS[c.pi].map(cxWord), pf = Math.min(31, (W - 56) / 2 / (Math.max(...ws.map(w => tvTw(w, 800))) + 3.2));
   // a lista já nasce no tamanho em que cabem todas as respostas do par, e nada encolhe no meio: poucas em duas linhas (nome e resposta), mais gente numa linha só (tvcx-l1) e mesa cheia em duas colunas (tvcx-l2)
   const sh = n < 5 ? 280 : n < 9 ? 240 : 214, lh = port ? H - 130 - sh - Math.ceil(n / 4) * (n > 8 ? 37 : 40)  : H - (n > 8 ? 204 : 166), md = n * 51 - 9 <= lh ? 1 : n <= 8 ? 2 : 3, rw = md > 2 ? Math.ceil(n / 2) : Math.max(1, n), rh = Math.max(16, Math.min(md > 1 ? 34 : 54, (lh + 6) / rw - (md > 1 ? 6 : 9)));
-  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`rodada ${c.round} · revelação`, cls:'tvcx-rev', strip:false, h:`
+  return {k:'rev' + c.round + '-' + c.pi, t:`Par ${c.pi + 1} de 10`, s:`${cxRd()} · revelação`, cls:'tvcx-rev', strip:false, h:`
     <div class="tvcx-box" data-k="bx${c.round}-${c.pi}${port ? 'p' : ''}" data-keep style="--tvk:${k.toFixed(3)};width:${(W * k).toFixed(0)}px;height:${(H * k).toFixed(0)}px"><div class="tvcxp ${port ? 'port' : ''}" style="width:${W}px;height:${H}px;--sh:${sh}px"><div class="cxrv tvcx-g ${md > 2 ? 'tvcx-w' : ''}" data-sig="cxrv|${c.round}|${c.pi}">
       <div class="tvcxt" style="--pf:${pf.toFixed(1)}px">${cxPairCards(CX_PAIRS[c.pi][0], CX_PAIRS[c.pi][1])}</div>
       <div class="cxstage" id="cxStage"><div class="cxfocus"><div class="cxfc" id="cxFc" data-pgi="c"><div class="cxback" id="cxBack"></div><div class="cxfront" id="cxFront"></div></div></div><div class="cxtally" id="cxTally"></div><div class="cxnote" id="cxNote" hidden></div><div class="cxclip"></div></div>
@@ -10488,7 +10518,7 @@ function tvConReveal(){
 /* fila da mesa na TV: todo mundo com o nome, em fileiras iguais e numa letra só */
 function tvCxQ(box, ids){
   const W = box.clientWidth, n = Math.max(1, ids.length), port = tvPort(), per = port ? Math.min(n, 4) : n > 8 ? Math.ceil(n / 2) : n, cw = Math.min(170, W / per), sg = ids.join() + W + ids.map(gName).join(); if (box._sg === sg) return; box._sg = sg;
-  const z = n > 8 ? 28 : 32, av = cw - z - 20, w1 = Math.max(1, ...ids.map(id => tvTw(gName(id), 700))), w2 = Math.max(1, ...ids.map(id => tvTw2(gName(id), 700))), f1 = av / w1, f2 = Math.min(13.5, av / w2);
+  const z = n > 8 ? 28 : 32, av = cw - z - 20 - (G.pi ? 30 : 0), w1 = Math.max(1, ...ids.map(id => tvTw(gName(id), 700))), w2 = Math.max(1, ...ids.map(id => tvTw2(gName(id), 700))), f1 = av / w1, f2 = Math.min(13.5, av / w2);
   box.style.cssText = `--cw:${(Math.floor(cw * 10) / 10 - .1).toFixed(1)}px;--z:${z}px;--qf:${Math.max(7, f1 >= 12.5 ? Math.min(16, f1) : Math.max(f1, f2)).toFixed(1)}px`;
 }
 // tamanho da resposta na carta: uma linha se couber grande, senão duas

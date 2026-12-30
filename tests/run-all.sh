@@ -61,6 +61,8 @@ CEL=320x568 IG=10 run stop-votos.js 12
 run stop-revoto.js 5
 run stop-juntar.js 5
 run stop-limite.js
+run andamento.js
+N=14 CEL=320x568 SCH=light TV=800x1280 run andamento.js
 CEL=320x568 SCH=light run stop-revoto.js 11
 run con-revoto.js 5
 run selo-voto.js 6

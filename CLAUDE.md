@@ -357,6 +357,14 @@ Um gesto só para corrigir respostas e equipes, igual em todos os jogos e só pa
 - Na Adedonha, juntar divide os pontos: o número só pulsa, sem queda nem vermelho.
 - `node tests/pegar.js [jogo]` (dedo e mouse de verdade; `N`, `CEL`, `SCH`, `FOTOS=1`) falha com TOQUE, ARRASTA, ROLA, SEPARA, DESFAZ, PRESO, PASSA, FORA e AZUL; `node tests/pegar-tv.js [jogo]` confere convidado e Telão (FASE, VOA, PRESO, SUMIU, LUGAR, AVISO).
 
+## Andamento da partida (`tri-`)
+
+- **A mesa sempre sabe quanto falta** (pedido do dono): o placar entre rodadas da Adedonha e do Junta 5 abre com a trilha (`triHTML(rows)`; os textos saem só de `triD`), igual no celular e no Telão (altura `TRI_H`). Jogo novo que a use: um ramo em `triD`. Com o total lacrado ela não aparece.
+- **Rodada com total** em todo cabeçalho do Junta 5: `cxRd()`; na Adedonha, `stRd(n)`.
+- **O fim da Adedonha pode ser marcado no placar** (`#triEnd`, os mesmos ajustes da preparação): toda mudança passa por `stEndFix`, que não deixa o total no passado e desfaz a escolha manual da próxima (`G.nl`).
+- **Pontos na revelação do Junta 5** (`cxPtSet`): só os da rodada, nunca o total, para não entregar a última; sobem quando o par fecha.
+- Teste: `node tests/andamento.js` (TRILHA, FIM, PONTOS, CORTA, LACRE).
+
 ## Terminologia (mantenha igual em todos os modos)
 
 - **anfitrião** (nunca "host" na tela), **jogadores**, **a mesa** (quem está jogando), **partida** (o jogo inteiro) e **rodada**.

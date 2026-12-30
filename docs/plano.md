@@ -655,3 +655,13 @@ O que tem (`tc-`, `vz-` e `dt-`, teste `node tests/traco.js`, página de teste e
 14. **Folha de quem adivinha (publicada na v244, pedida pelo dono; falta conferir no celular e na TV)**: ela aparecia gigante e encolhia de uma vez quando chegava a forma da folha de quem desenha; agora anda até o tamanho certo, no celular e no Telão, e da segunda vez da pessoa em diante já nasce nele. Também desliza com o teclado abrindo no meio. Teste: `node tests/riscao-adivinha.js`.
 
 Falta: o dono conferir na TV de verdade e numa mesa com vários celulares. Ideias para depois: equipes, um celular só com a mesa respondendo em voz alta e curtidas nos desenhos.
+
+## 35. Andamento da partida na Adedonha e no Junta 5 (pronto no branch; espera o ok do dono para publicar)
+
+Pedido (30/12): a turma joga sem saber quanto a partida vai durar e sem acompanhar a pontuação. Ele não lembrava qual dos dois jogos; os dois tinham parte do problema.
+
+1. **Trilha da partida** (`tri-`, `triD`/`triHTML`) no alto do placar, no celular e no Telão: rodada 2 de 5 e quantas faltam, um passo por rodada; na meta de pontos, quanto falta para quem lidera.
+2. **Adedonha: marcar o fim no meio da partida.** O placar tem “Fim da partida” com as mesmas opções da preparação; sem limite, a trilha oferece “Marcar o fim”. O total nunca fica no passado (`stEndFix`). De fábrica continua sem limite.
+3. **Junta 5**: “rodada 1 de 2” em todas as telas. Na revelação, os pontos da rodada somam a cada par: os da pessoa no celular, os de todos ao lado do nome no Telão.
+
+Teste: `node tests/andamento.js`. Falta: o dono conferir no celular e na TV.
