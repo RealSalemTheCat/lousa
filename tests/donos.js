@@ -22,6 +22,6 @@ const DONOS = {
 };
 const TODAS = Object.entries(DONOS);
 const ANT = new Map(TODAS.flatMap(([m, d]) => d.antigas.map(c => [c, m])));
-const APP = new Set(l('rsum cxi'));                       // começam como um modo mas são do app
+const APP = new Set(l('cxi'));                       // começam como um modo mas são do app
 const dono = c => APP.has(c) ? null : ANT.get(c) || (TODAS.find(([, d]) => d.pref.some(p => c.startsWith(p))) || [null])[0];
 module.exports = { DONOS, dono };

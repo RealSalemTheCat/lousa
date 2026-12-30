@@ -542,6 +542,8 @@ body.presenting .hint{bottom:max(8px,env(safe-area-inset-bottom));font-size:12px
 .dock.tight .show-btn{padding:0 14px}
 .dock.tight .show-btn > svg,.dock.tight .seg button svg{display:none}
 .dock.tight #modeSeg button{padding-left:11px;padding-right:11px}
+/* a barra da lousa é redonda: o seletor dentro dela acompanha */
+.dock #modeSeg,.dock #modeSeg > button,.dock #modeSeg.ind::before{border-radius:999px}
 
 /* saindo (winBye): sem animação própria. O toque para aqui: não faz nada nem passa para o que está embaixo */
 .bye-on{animation:none!important;user-select:none;-webkit-user-select:none}
@@ -2563,7 +2565,7 @@ body.settings .lb-pill,body.settings .lb-panel{display:none}
 }
 @media (min-width:900px){ body.settings[data-panes=center][data-win=pv] .sheet{height:min(86vh,820px)} }
 /* a fila fica presa no topo e vai até a borda da janela, com folga para o contorno de quem está escolhido */
-.pv-top{position:sticky;top:-4px;z-index:2;margin:-4px -20px 0;background:var(--panel)}
+.pv-top{position:sticky;top:-4px;z-index:2;margin:-4px -20px 0;background:var(--sheet)}
 .pv-who{position:relative;display:flex;gap:8px;overflow-x:auto;padding:9px 22px 13px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
 .pv-who::-webkit-scrollbar{display:none}
 .pv-wb{flex:none;border-radius:50%;padding:2px;opacity:.5;box-shadow:0 0 0 0 transparent;transition:opacity .2s,transform .34s cubic-bezier(.3,1.7,.5,1),box-shadow .2s}
@@ -5334,7 +5336,7 @@ html[data-scheme=light] .gv-l{--gv-c3:#0b7a45;--gv-c2:#1b62b0;--gv-c1:#8a5a00;--
 body.settings[data-win=pr] .sheet-body{display:flex;flex-direction:column;overflow:hidden;padding:0}
 .pr-wb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px 20px}
 .pr-wb:not(.od-on) .od-t{display:none}
-.pr-wh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:13px;min-height:88px;margin:0 -16px;padding:8px 18px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.pr-wh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:13px;min-height:88px;margin:0 -16px;padding:8px 18px 12px;background:var(--sheet);border-bottom:1px solid var(--line)}
 /* celular baixo: o resumo rola junto, para sobrar lugar */
 @media (max-height:620px){.pr-wh{position:static}}
 .pr-wf{flex:none;padding:11px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
