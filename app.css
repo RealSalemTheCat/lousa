@@ -4903,8 +4903,9 @@ body.pfon #tv > .tv-main,body.pfon #tv > .tv-top,body.pfon #tv > .tv-bg,body.pfo
 .pf-tvn{flex:1;min-width:0;font-size:1.3em;line-height:1.1}
 .pf-tvp{flex:none;font-size:1.9em;line-height:1;color:#57e389;font-family:'Bricolage Grotesque',var(--uif)}
 @media (orientation:portrait){.pf-tvg{grid-template-columns:repeat(2,minmax(0,19em))}}
-/* a tela de antes, parada, até a final abrir */
-body.pfon .pf-cp{visibility:visible;z-index:62}
+/* a final ainda não cobriu: a tela do jogo aparece por trás, e o véu a escurece menos em volta do cadeado */
+.pf.pf-thru,#tv > .pf.pf-thru{background:none}
+.pf-dim{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--pfx) var(--pfy),rgba(9,5,16,var(--pfd0)) 0,rgba(9,5,16,var(--pfd0)) 9%,rgba(9,5,16,.72) 34%)}
 /* aviso da última rodada, antes do sorteio da letra */
 .pf-lr{position:fixed;top:0;right:0;bottom:0;left:0;z-index:75;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28em;font-size:min(14vw,9vh,96px);color:#fff;text-align:center;background:radial-gradient(circle at 50% 42%,#d81e4e,#5a0628 78%)}
 #tv > .pf-lr{position:absolute;z-index:7}

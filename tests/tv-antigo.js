@@ -10,7 +10,7 @@ const CENAS = [['sslr', '.ss-card'], ['ssnt', '.ss-card'], ['ssplate', '.ss-plat
 (async () => {
   const bad = [], arg = { args: ['--allow-file-access-from-files', '--no-sandbox'] };
   const bs = [await chromium.launch(arg), await chromium.launch(process.env.NAV ? { executablePath: process.env.NAV, args: [...arg.args, '--headless'] } : arg)];
-  const abre = async (i, hash = '', vp = { width: 412, height: 839 }) => { const p = await (await bs[i].newContext({ viewport: vp, isMobile: !hash, hasTouch: !hash })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+  const abre = async (i, hash = '', vp = { width: 412, height: 839 }) => { const p = await (await bs[i].newContext({ viewport: vp, isMobile: !hash, hasTouch: !hash })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message + (process.env.PILHA ? e.stack : "")));
     if (i && !process.env.NAV) await p.addInitScript(VELHO); await p.goto(URL + hash); await p.waitForTimeout(1300); p.ev = x => p.evaluate(x => window.__ev(x), x); return p; };
   const mede = async (i, [cena, sel]) => { const p = await abre(i); const tem = await p.ev(`LAB_SC ? JSON.stringify(LAB_SC).includes('"${cena}"') : false`).catch(() => false);
     if (!tem) return { falta: 1 }; await p.ev(`labRun('${cena}')`); let r = null;

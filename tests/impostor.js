@@ -101,7 +101,8 @@ const CASE = {
       if (await H.ev(`G.phase === 'last' && !G.rp && G.jd === myId()`)){ await wait(700); await H.evaluate(() => { const e = document.querySelector('[data-im="no"]'); if (e) e.click(); }); } await wait(350);
     }
     if (!seen.has('end') || !['intro', 'card', 'clue', 'vote', 'reveal', 'score'].every(x => seen.has(x))) no('FIM', [...seen].join() + ' parou em ' + await H.ev(`JSON.stringify([G.phase, G.ci, G.til, G.voted.length, G.rp])`));
-    await wait(1200); if (await H.evaluate(() => !!document.querySelector('.im'))) no('FIM', 'o palco ficou por cima do fim'); await H.evaluate(() => document.querySelector('[data-im="again"]').click()); await wait(500); if (await H.ev(`G.phase !== 'setup' || G.plog.length || !!IMD`)) no('FIM', 'partida nova não começou limpa'); console.log('partida ok até aqui', Math.round((Date.now() - t0) / 1000) + ' s'); return [H];
+    // a final nasce da tela do placar: o palco só sai depois de a luz cobrir tudo
+    for (let i = 0; i < 100 && await H.evaluate(() => !!document.querySelector('.im')); i++) await wait(100); if (await H.evaluate(() => !!document.querySelector('.im'))) no('FIM', 'o palco ficou por cima do fim'); await H.evaluate(() => document.querySelector('[data-im="again"]').click()); await wait(500); if (await H.ev(`G.phase !== 'setup' || G.plog.length || !!IMD`)) no('FIM', 'partida nova não começou limpa'); console.log('partida ok até aqui', Math.round((Date.now() - t0) / 1000) + ' s'); return [H];
   },
   /* todas as cenas paradas: ninguém sai do palco, nenhum rosto ou nome por cima de outro */
   async lugar(b){

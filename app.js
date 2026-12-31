@@ -3152,7 +3152,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 255;
+const VER = 256;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
@@ -4634,7 +4634,7 @@ const mkOf = k => MK[k] ? `<i class="avq-b avq-m-${k}" role="img" aria-label="${
 function gAll(){ return G && G.cjL ? G.cjL.slice() : [...new Set([...gPlayers().map(p => p.id), ...Object.keys((G && G.cards) || {}), ...Object.keys((G && G.fish) || {})])]; }
 const avCol = r => /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
 function avChip(id, extra){ const r = gCard(id), c = avCol(r);
-  return `<span class="mav" style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>${extra || ''}`; }
+  return `<span class="mav" data-avi="${esc(id)}" style="--c:${c};--oc:${lum(c) > .78 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>${extra || ''}`; }
 function act(a){ if (NET.role === 'host') gameAct(myId(), a); else if (NET.role === 'guest') oqPush(a); }
 /* ---------- fila de ações do convidado: nada some numa queda ----------
    Cada ação do jogo ganha um número, fica guardada (também no celular, para sobreviver a recarregar a página) e é reenviada
@@ -7064,7 +7064,7 @@ function roundFlash(n){
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
-function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; pfKeep(); cjGhost(); if (!TV.on){ tcWvOpen(); tcOpen(); } const go = cjOut() && !calm() ? 0 : modeLeave(); renderMode1(); if (go) go(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
+function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; if (pfHold()){ if (!TV.on) TPC.sync(); pfSync(); return; } cjGhost(); if (!TV.on){ tcWvOpen(); tcOpen(); } const go = cjOut() && !calm() ? 0 : modeLeave(); renderMode1(); if (!TV.on) pfSeen(); if (go) go(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
 /* o jogo sai da frente (minimizar, encerrar, ir para a lousa desenhar ou escrever): uma cópia parada dele se fecha até virar o cartão
    “voltar ao jogo” (minimizado) ou desce e some.
    O palco de verdade já pode ser escondido, refeito ou jogado fora por baixo */
@@ -8498,7 +8498,7 @@ function afterMode(){
 /* ================= a final: placar final, pódio, destaques e classificação (final.js, classes pf-) =================
    Aqui fica o que conversa com o jogo: quando abre, os dados de cada jogo e os toques. A cena mora no final.js, carregado sob
    demanda. Se ele não carregar, vale o fim simples (cerHTML e cerRun), que continua montado por baixo e é também a fonte dos botões. */
-const PF = {el:null, sh:null, k:'', sig:'', fail:'', q:2, js:null, tj:null, cp:null, mf:'', gd:'', lr:0};
+const PF = {el:null, sh:null, k:'', sig:'', fail:'', q:2, js:null, tj:null, mf:'', gd:'', lr:0, on:'', ok:'', sc:null};
 const PF_VER = ((document.querySelector('script[src*="app.js?v="]') || {}).src || '').split('?v=')[1] || '0';   // o mesmo número do index.html
 const PF_C = {stop:['#ff3d63', '#ffad2a'], fluxo:['#1fa2ff', '#3fe0cf'], con:['#9a6bff', '#ffc53d'], rabisco:['#5f62ff', '#9fd0ff'], senha:['#ff9d1a', '#b993ff'], impostor:['#ff4fa8', '#ffc46b'], cara:['#1fc77e', '#e3f05a'], traco:['#ff7a45', '#ffc53d']};
 const PF_LOCK = '<path class="pf-trh" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/>';
@@ -8542,21 +8542,36 @@ function pfData(){
     foot: pfFoot(), sub: pfSub(), extra: pfGd(), note: m === 'con' ? `Desempate: quem tiver mais matches ${ico('star')} ganha.` : ''};
 }
 /* os botões do fim são os do próprio jogo, que está por baixo: o toque é repassado a eles */
-const pfBtns = () => [...modeEl.querySelectorAll('.mf button')];
+const pfBtns = () => PF.on ? [] : [...modeEl.querySelectorAll('.mf button')];
 const pfFoot = () => TV.on ? '' : pfBtns().map((b, i) => `<button class="${b.className}" data-pff="${i}">${b.innerHTML}</button>`).join('') || `<span class="mwait">Boa partida!</span>`;
 const pfSub = () => { const n = (G.mode === 'fluxo' ? G.hist : G.plog || []).length; return MODE_NM[G.mode] + (n ? ` · ${n} ${n === 1 ? 'rodada' : 'rodadas'}` : ''); };
-const pfGd = () => { const e = !TV.on && G.mode === 'senha' && modeEl.querySelector('.ss-gd'); return e ? e.outerHTML : ''; };
+const pfGd = () => { const e = !TV.on && !PF.on && G.mode === 'senha' && modeEl.querySelector('.ss-gd'); return e ? e.outerHTML : ''; };
 function pfStop(){
-  if (PF.sh) PF.sh.stop(); if (PF.el) PF.el.remove(); if (PF.cp) PF.cp.remove();
-  PF.sh = PF.el = PF.cp = null; PF.k = ''; document.body.classList.remove('pfon');
+  if (PF.sh) PF.sh.stop(); if (PF.el) PF.el.remove();
+  PF.sh = PF.el = null; PF.k = ''; document.body.classList.remove('pfon');
   /* o título do Telão que se mexia quando a final o escondeu continuava invisível depois dela: o navegador guardava o estilo de antes */
   const t = $('#tvTitle'); if (t) t.style.visibility = t.style.visibility ? '' : 'inherit';
 }
-/* a tela da última rodada continua à vista até o primeiro quadro da final: nada pisca nem mostra o resultado antes */
-function pfKeep(){
-  if (TV.on || PF.cp || modeEl.hidden || !modeEl.firstElementChild || !G || PF.k === pfKey() || !pfWant()) return;
-  const c = PF.cp = modeEl.cloneNode(true), a = modeEl.querySelector('.mb'), b = c.querySelector('.mb'); c.classList.add('pf-cp'); c.inert = true; c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  modeEl.after(c); if (a && b) b.scrollTop = a.scrollTop; c.getAnimations({subtree:true}).forEach(x => x.cancel());   // a cópia já nasce parada
+/* A final nasce da tela que está à vista. Do fim da partida até a luz cobrir tudo, a tela do jogo fica como estava (viva, sem ser
+   refeita), no celular e no Telão: o cadeado e as pessoas saem de onde estão. Só depois de coberta (pfFree) o fim é desenhado por baixo.
+   PF.on = a final que segura a tela; PF.ok = a que já cobriu; PF.sc = o que está desenhado */
+const pfSeen = () => { PF.sc = G ? {g: G.gid, p: G.phase} : null; };
+function pfHold(){
+  if (!G || G.phase !== 'end' || !pfWant() || PF.ok === pfKey() || !(TV.on || modeOpen() && !modeEl.hidden && (!win || /^(room|pv)$/.test(win)))){ if (PF.on) pfFree(); return false; }
+  const k = pfKey(); if (PF.on === k) return true;
+  const c = PF.sc; if (PF.k === k || !c || c.g !== G.gid || /^(setup|bag|teams|end)$/.test(c.p) || !TV.on && !modeEl.firstElementChild){ PF.ok = k; return false; }
+  PF.on = k; if (!TV.on) modeEl.inert = true; return true;
+}
+function pfFree(){ if (!PF.on) return; PF.ok = PF.on; PF.on = ''; modeEl.inert = false; if (PF.sh) PF.sh.leave(); if (PF.el) PF.el.classList.remove('pf-thru'); }
+/* de onde sai cada coisa: o cadeado e o ícone de cada pessoa (o maior que estiver mesmo à vista). Quem não está na tela sai da luz */
+function pfFrom(rows){
+  const R = TV.on ? TV.el : modeEl, z = e => { const q = zRect(e); return {...q, right: q.left + q.width, bottom: q.top + q.height}; }, cx = R.getBoundingClientRect(), box = {l: cx.left, t: cx.top, r: cx.right, b: cx.bottom};
+  const see = e => {
+    const q = z(e); if (q.width < 8) return 0; let x = q.left + q.width / 2, y = q.top + q.height / 2; if (x < box.l || x > box.r || y < box.t || y > box.b) return 0;
+    for (let p = e; p && p !== R; p = p.parentElement){ const s = getComputedStyle(p); if (+s.opacity < .3 || s.visibility === 'hidden' && !p.dataset.pfh || p.classList.contains('out') || p.classList.contains('pf')) return 0; if (p !== e && s.overflowY !== 'visible'){ const c = z(p); if (x < c.left || x > c.right || y < c.top || y > c.bottom) return 0; } }
+    return q.width * q.height; };
+  const best = id => { let b = null, m = 0; R.querySelectorAll(`[data-avi="${CSS.escape(id)}"],.im-f[data-imp="${CSS.escape(id)}"]`).forEach(e => { const v = see(e); if (v > m){ m = v; b = e; } }); return b; };
+  return {lock: [...R.querySelectorAll('.pf-trk > .pf-trl')].find(see) || null, faces: rows.map(r => r.ids.map(best).filter(Boolean)), rect: z};
 }
 /* a final dá lugar à cobrança da prenda: sobe como uma cortina, com o placar já embaixo */
 function pfOut(){ const {sh, el} = PF; PF.sh = PF.el = null; pfStop(); el.inert = true; el.animate([{transform:'none'}, {transform:'translateY(-102%)'}], {duration:520, easing:'cubic-bezier(.6,0,.25,1)', fill:'forwards'}).onfinish = () => { sh.stop(); el.remove(); }; }
@@ -8564,26 +8579,25 @@ function pfFail(k){ PF.fail = k; pfStop(); if (MV.cerAt) delete MV.cerAt[G && G.
 /* pelo lugar de verdade, sem a transformação: medida no meio da entrada da tela do jogo, a final ficava 24 px abaixo */
 function pfPlace(){ if (!PF.el || TV.on) return; const m = modeEl; if (m.offsetWidth) Object.assign(PF.el.style, {left: m.offsetLeft + 'px', top: m.offsetTop + 'px', width: m.offsetWidth + 'px', height: m.offsetHeight + 'px'}); }
 function pfOpen(k){
-  pfStop0(); PF.k = k; const el = PF.el = document.createElement('div'); el.className = 'pf'; el.hidden = true;
+  pfStop(); PF.k = k; const el = PF.el = document.createElement('div'); el.className = 'pf' + (PF.on ? ' pf-thru' : ''); el.hidden = true;
   if (TV.on) TV.el.insertBefore(el, $('#tvFx')); else modeEl.after(el);
-  document.body.classList.add('pfon'); const t0 = performance.now() - netLate(Math.max(0, hostNow() - G.v0)), D = pfData(); PF.sig = pfSig(D);
+  if (!PF.on && !TV.on) document.body.classList.add('pfon'); const t0 = performance.now() - netLate(Math.max(0, hostNow() - G.v0)), D = pfData(); PF.sig = pfSig(D);
   Promise.race([pfLoad().then(() => LousaFinal.prep(D)), pfWait(5000).then(() => { throw 0; })]).then(() => {
-    if (PF.k !== k || PF.el !== el) return; el.hidden = false; pfPlace();
+    if (PF.k !== k || PF.el !== el) return; el.hidden = false; pfPlace(); const thru = !!PF.on && !calm(); if (!thru){ document.body.classList.add('pfon'); el.animate([{opacity:0}, {opacity:1}], {duration:280, easing:'ease-out'}); }
     const say = f => o => { if (!S.g.mute && ac()) try{ f(o); }catch(_){} };
-    const sh = PF.sh = new LousaFinal.Show(el, D, {tv: TV.on, q: pfMax(), slow: TV.on && TV.leve, calm: calm(), pad: TV.on ? TV.cfg.safe || 0 : 0, start: t0, snd: {tone: say(tone), noise: say(noise)}, pick: openPv, level: q => { PF.q = q; }});
+    const sh = PF.sh = new LousaFinal.Show(el, D, {tv: TV.on, q: pfMax(), slow: TV.on && TV.leve, calm: calm(), pad: TV.on ? TV.cfg.safe || 0 : 0, start: t0, from: thru ? () => pfFrom(D.rows) : null, past: () => { if (!PF.on || PF.k !== k) return; pfFree(); document.body.classList.add('pfon'); if (TV.on) tvRender(); else renderMode(); }, snd: {tone: say(tone), noise: say(noise)}, pick: openPv, level: q => { PF.q = q; }});
     if (typeof ResizeObserver !== 'undefined'){ const ro = new ResizeObserver(() => { if (PF.el !== el){ ro.disconnect(); return; } pfPlace(); sh.resize(); }); ro.observe(TV.on ? el : modeEl); }
-    if (TV.on || modeOpen()){ sh.play(); if (PF.cp){ PF.cp.remove(); PF.cp = null; } } pfSync();
+    if (TV.on || modeOpen()) sh.play(); if (PF.on && !thru) setTimeout(sh.o.past, 300); pfSync();
   }).catch(e => { nlog('final-err', String(e && e.message || e)); if (PF.k === k) pfFail(k); });
 }
-function pfStop0(){ const c = PF.cp; PF.cp = null; pfStop(); PF.cp = c; }
 const pfSig = D => JSON.stringify(D.rows.map(r => [r.id, r.nm, r.f, r.s, r.c, r.ic, (r.mem || []).length]));
 function pfSync(){
   pfLastFx();
   // carrega aos poucos, com a partida já andando, para não esperar no fim
   if (G && !PF.pre && !/^(setup|bag|teams)$/.test(G.phase)){ PF.pre = 1; setTimeout(() => pfLoad().catch(() => {}), 4000); }
-  if (!pfWant()){ if (PF.sh && G && G.phase === 'pay' && !calm()) pfOut(); else if (PF.k || PF.cp) pfStop(); return; }
+  if (!pfWant()){ if (PF.sh && G && G.phase === 'pay' && !calm()) pfOut(); else if (PF.k) pfStop(); return; }
   const k = pfKey(); if (PF.k !== k){ pfOpen(k); return; }
-  const on = TV.on || modeOpen(), sh = PF.sh; document.body.classList.toggle('pfon', on); if (!on && PF.cp){ PF.cp.remove(); PF.cp = null; } if (!sh) return;
+  const on = TV.on || modeOpen(), sh = PF.sh; document.body.classList.toggle('pfon', on && !PF.on && (!TV.on || !!sh)); if (!sh) return;
   if (PF.el.hidden === on){ PF.el.hidden = !on; if (on){ pfPlace(); sh.play(); sh.resize(); } else sh.pause(); }
   const D = pfData(), s = pfSig(D);
   if (PF.sig !== s){ PF.sig = s; LousaFinal.prep(D).then(() => PF.sh === sh && sh.set(D)); return; }
@@ -9973,7 +9987,7 @@ function tvMorph(a, b){
 function tvStamp(el){ el._w = el.innerHTML; const l = el.querySelectorAll('[data-k]'); for (let i = 0; i < l.length; i++) l[i]._w = l[i].innerHTML; }
 // som de quem acabou de entrar na tela
 function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
-function tvRender(){ if (!TV.el || TPC.hold(tvRender) || cjTvWait() || tcWvOpen() || tcOpen()) return; tvRender1(); TPC.sync(); pfSync(); cjSync(); }
+function tvRender(){ if (!TV.el || TPC.hold(tvRender) || cjTvWait() || tcWvOpen() || tcOpen()) return; if (pfHold()){ TPC.sync(); pfSync(); return; } tvRender1(); pfSeen(); TPC.sync(); pfSync(); cjSync(); }
 function tvRender1(){
   tvTick();
   if (!TV.pair && !TV.seek) tvPairWait();
@@ -10232,7 +10246,7 @@ function tvAnon(n, done, top){
 // com "esconder andamento" a TV só mostra totais: nada de quem terminou, quem está escrevendo ou o que aparece nos quadros
 const tvPriv = () => !!(TV.cfg && TV.cfg.priv);
 function tvAv(id, cls){ const r = gCard(id), c = /^#[0-9a-f]{6}$/i.test(r.accent || '') ? r.accent : '#ffad2a';
-  return `<span class="tv-av ${cls || ''}" style="--c:${c};--oc:${lum(c) > .6 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>`; }
+  return `<span class="tv-av ${cls || ''}" data-avi="${esc(id)}" style="--c:${c};--oc:${lum(c) > .6 ? '#161616' : '#fff'}">${avatarHTML(r)}</span>`; }
 const tvIds = () => gTable().map(r => r.id);
 /* avatar de quem está jogando agora: sem conexão, fica apagado e com o sinal. Resultado e pódio usam o tvAv comum */
 const tvAvL = (id, cls = '') => gOnline(id) ? tvAv(id, cls) : `<span class="tv-nc">${tvAv(id, cls)}${mkOf('off')}</span>`;

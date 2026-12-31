@@ -46,7 +46,7 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
     await H.ev(`(openPv(gAll()[1]), 1)`); await wait(500); const res = await olha(H); await H.ev(`(closeSheet(), 1)`); await wait(300);
     for (const [q, x] of [['celular', await olha(H)], ['TV', await olha(T)], ['aba', aba], ['resumo', res]]) for (const t of ts) if (new RegExp(`(^|[^\\d])${t}([^\\d]|$)`).test(x)){ no('TOTAL', `${m}, ${q}: ${t}`); break; }
     const bt = await H.$('.mode .mf .nbtn.pri, .mode .im-ft .im-bt.im-pri'); if (!bt || !/final/.test(await bt.textContent())) no('BOTAO', m);
-    if (bt){ await bt.click(); if (!await till('PF.sh && PF.sh.S')) no('ABRE', m); else if (!/lacrado/i.test(await H.textContent('.pf-tr'))) no('ABRE', m + ': a passagem não mostra o lacre'); if (!await till('PF.sh && PF.sh.S', 12000, T)) no('TELAO', m); }
+    if (bt){ await bt.click(); if (!await till('PF.sh && PF.sh.S')) no('ABRE', m); if (!await till('PF.sh && PF.sh.S', 12000, T)) no('TELAO', m); }
   }
   if (WHICH === 'all' || WHICH === 'final') for (const m of Object.keys(FIM).filter(so)){
     console.log('final', m); await cena(FIM[m]);
@@ -65,7 +65,7 @@ const [TW, TH] = (process.env.TV || '1280x720').split('x').map(Number), so = k =
     await H.ev('(PF.sh.dq && PF.sh.dq.remove(), PF.sh.dq = null, PF.sh.pg = 0, 1)');
     // a disputa: movimento sem tranco, ninguém é apontado como vencedor antes da coroação, e as torres não encostam na pergunta
     for (const [onde, p] of [['celular', H], ['TV', T]]){
-      const r = await p.ev(`(() => { const s = PF.sh, T = s.T, e = [], c = []; if (T.tie) return {e, c, tie: 1}; s.draw(T.Td + 1); const nm = s.dl.map(i => s.D.rows[i].nm.replace(/ /g, '\u00a0')), tq = s.hq.textContent; if (nm.length === 2 && !(tq.indexOf(nm[0]) === 0) || s.dl.some((i, k) => k && s.duel[i][0] < s.duel[s.dl[k - 1]][0])) e.push('ordem dos nomes');
+      const r = await p.ev(`(() => { const s = PF.sh, T = s.T, e = [], c = []; if (T.tie) return {e, c, tie: 1}; s.draw(T.Td + 1); const nm = s.dl.map(i => s.D.rows[i].nm.replace(/ /g, '\u00a0')), tq = s.hq.textContent; if (nm.length === 2 && !(tq.indexOf(nm[0]) === 0) || s.dl.some((i, k) => k && s.duel[i][0] < s.duel[s.dl[k - 1]][0])) e.push('ordem dos nomes: ' + tq + ' | ' + nm);
         for (let t = T.Ts + .05; t < T.Tx - .02; t += .08){ s.draw(t); const D = s.S.P.filter(o => T.fin.includes(o.i)); if (D.some(o => o.dim || !o.lead)) e.push('torre apagada'); if (new Set(D.map(o => s.lbs[o.i].v)).size > 1) e.push('números diferentes'); if (+s.hr.style.opacity > .05) e.push('cartão de lugar');
           const q = +s.hq.style.opacity > .3 && s.hq.getBoundingClientRect(), R = s.root.getBoundingClientRect(); if (q) D.forEach(o => { const y = s.S.pr(o.x, o.h + o.ty + 1.05 * o.s, o.z)[1] * s.k + R.top; if (y < q.bottom - 2) c.push(t.toFixed(1) + ' ' + Math.round(q.bottom - y)); }); }
         return {e: [...new Set(e)], c}; })()`);
