@@ -1,0 +1,26 @@
+// Riscão: a folha é a mesma para todos (papel claro), seja qual for o tema, a aparência ou o modo noturno do navegador de quem desenha,
+// e a parte de cima já começa recolhida. Falha com PAPEL, TEMA, NOTURNO e CIMA. Uso: node tests/riscao-papel.js (FOTOS=1 grava rp-*)
+const { pair, launch, wait } = require('./netlib'), { OUT } = require('./lib'); let bad = 0;
+const ok = (c, m) => { if (!c) bad++; console.log(c ? '  ok ' : 'FALHA', m); }, PAP = 'rgb(244, 243, 239)';
+(async () => {
+  const b = await launch(), { H, Gp } = await pair(b, { bots: 2 }), foto = async k => { if (process.env.FOTOS){ await Gp.screenshot({ path: `${OUT}/rp-${k}-desenha.png` }); await H.screenshot({ path: `${OUT}/rp-${k}-ve.png` }); } };
+  await H.ev(`(botThink = () => {}, startMode('traco'), G.cfg.time = 170, 1)`); await wait(400); await Gp.ev(`(P().theme = 'lousa', P().variant = 4, P().ink = '#ffffff', S.ui.color = 'ink', applyTheme(), save(), 1)`); await wait(700);
+  const antes = await Gp.ev('getComputedStyle(board).backgroundColor'); await H.ev(`act({t:'start'})`); await wait(3500); const g = await H.ev(`NET.peers.get('gw').card.id`);
+  const vez = async quem => { for (let i = 0; i < 8; i++){ await H.ev(`(tcTurn(), gPush(), 1)`); await wait(400); if ((await H.ev('G.tn.d')) === quem) break; } await wait(3400); await H.ev(`(tcPick(0), gPush(), 1)`); await wait(3400); };
+  await vez(g);
+  const cor = () => Gp.ev('[getComputedStyle(board).backgroundColor, inkColor(), penColor("ink")].join("|")'), ve = () => H.ev(`(() => { const e = document.querySelector('.tc-v .mini'); return [getComputedStyle(e).backgroundColor, TCM.look.ink].join('|'); })()`);
+  const igual = async k => { await wait(900); const a = await cor(), v = await ve(); ok(a === `${PAP}|#141414|#141414` && v === `${PAP}|#141414`, `PAPEL ${k}: ${a} · ${v}`); };
+  ok(await Gp.ev(`document.body.classList.contains('tcmin') && !!document.querySelector('#tcIhd .tc-ib') && !document.getElementById('tcBan').offsetHeight`), 'CIMA: começa recolhida, com o botão Palpites');
+  await igual('tema escuro'); await Gp.ev(`(P().ref = P().ref || {w:bw, h:bh}, P().strokes.push({t:'pen', c:'ink', s:12, p:[[60,200,.5],[220,240,.5]]}), render(), 1)`); await igual('com traço'); await foto('1');
+  for (const [t, v] of [['giz', 0], ['neon', 2], ['caderno', 0]]){ await Gp.ev(`(P().theme = '${t}', P().variant = ${v}, P().ink = null, applyTheme(), 1)`); await igual('tema ' + t); }
+  await Gp.ev(`(openSheet('theme'), 1)`); await wait(700); ok((await Gp.ev('board.dataset.theme')) === 'caderno', 'TEMA: na janela do Tema a lousa mostra o tema da pessoa'); await Gp.ev(`(sheetBack(), 1)`); await wait(900); await igual('depois do Tema');
+  // modo noturno do navegador: o pixel que se vê, não a cor calculada
+  const c = await Gp.context().newCDPSession(Gp), px = async () => { const r = await Gp.ev(`(() => { const r = board.getBoundingClientRect(); return [r.left + r.width * .5, r.top + r.height * .8]; })()`), s = (await Gp.screenshot({ clip: { x: r[0], y: r[1], width: 4, height: 4 } })).toString('base64'); return Gp.evaluate(async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 4; x.drawImage(i, 0, 0); return x.getImageData(1, 1, 1, 1).data[0]; }, s); };
+  await c.send('Emulation.setAutoDarkModeOverride', { enabled: true });
+  for (const m of ['light', 'dark']){ await Gp.ev(`(S.g.scheme = '${m}', applyTheme(), 1)`); await wait(600); const q = await px(); ok(q > 225, `NOTURNO: folha clara na aparência ${m} (${q})`);
+    const w = await Gp.ev(`(() => { const b = [...document.querySelectorAll('#dpanel [data-pen]')].find(e => /^#f{3,6}$/i.test(e.dataset.pen)); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`); if (w){ const s = (await Gp.screenshot({ clip: { x: w[0] - 2, y: w[1] - 2, width: 4, height: 4 } })).toString('base64'), v = await Gp.evaluate(async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'), x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(1, 1, 1, 1).data[0]; }, s); ok(v > 225, `NOTURNO: o branco da paleta é branco (${v})`); } else ok(0, 'NOTURNO: não achei o branco na paleta'); }
+  await Gp.ev(`(document.documentElement.style.colorScheme = 'light', 1)`); await wait(500); { const q = await px(); ok(q > 225, `NOTURNO: navegador que ignora o pedido também vê papel claro (${q})`); } await foto('2-noturno');
+  await c.send('Emulation.setAutoDarkModeOverride', { enabled: false }); await Gp.ev(`(document.documentElement.style.colorScheme = '', P().theme = 'lousa', P().variant = 4, P().ink = '#ffffff', applyTheme(), 1)`);
+  await H.ev(`(tcTurn(), gPush(), 1)`); await wait(900); ok((await Gp.ev('getComputedStyle(board).backgroundColor')) === antes && !(await Gp.ev(`!!board.querySelector('.tc-pap')`)), 'TEMA: acabada a vez, a lousa volta ao tema da pessoa');
+  ok(!H.errs.length && !Gp.errs.length, 'ERRO ' + [...H.errs, ...Gp.errs].join(' | ')); await b.close(); console.log(bad ? `${bad} FALHA(S)` : 'TUDO OK'); process.exit(bad ? 1 : 0);
+})();

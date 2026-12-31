@@ -6,6 +6,7 @@
    ===================================================================== */
 :root{
   color-scheme:light;
+  color-scheme:only light;   /* sem o “only”, o modo noturno do navegador escurece a folha só no celular da pessoa */
   --app:#f2f0eb;
   --app-bg:radial-gradient(120% 70% at 0% 0%,#fff6e8 0%,transparent 55%),radial-gradient(90% 70% at 100% 100%,#e9eefb 0%,transparent 60%),#f2f0eb;
   --glass:rgba(255,255,255,.7); --glass-hi:rgba(255,255,255,.85); --glass-line:rgba(255,255,255,.9);
@@ -28,6 +29,7 @@
   --topH:58px}
 html[data-scheme=dark]{
   color-scheme:dark;
+  color-scheme:only dark;
   --app:#111114;
   --app-bg:radial-gradient(110% 70% at 0% 0%,#2a2018 0%,transparent 55%),radial-gradient(90% 70% at 100% 100%,#171c2b 0%,transparent 60%),#111114;
   --glass:rgba(34,34,39,.66); --glass-hi:rgba(44,44,50,.8); --glass-line:rgba(255,255,255,.08);
@@ -1099,7 +1101,7 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .mgroup > .mdesc{padding-top:0;padding-bottom:13px;margin-top:-2px}
 .mfoot{font-size:12.5px;line-height:1.45;color:var(--tx3);margin:14px 4px 0}
 .mn-p{padding-top:13px}.mn-p + .mn-p{padding-top:0}
-.mn-g + .mdesc:not(.od-t){margin:9px 4px 0}.mn-g + .mdesc + .mgroup{margin-top:10px}.mn-gt{margin-top:10px}.mn-tx{padding:15px 4px}
+.mn-g + .mdesc:not(.od-t),.mn-g + .od-t + .mdesc{margin:9px 4px 0}.mn-g + .mdesc + .mgroup{margin-top:10px}.mn-gt{margin-top:10px}.mn-tx{padding:15px 4px}
 .mn-vol + .mgroup{margin-top:10px}.mgroup + .mn-g{margin-top:10px}
 .mn-h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.mn-hs{font:700 13.5px/1.2 var(--uif);color:var(--tx3);white-space:nowrap}
 .mn-w{width:100%;margin-top:12px;border-radius:14px}.mn-wx{margin-top:26px}
@@ -5572,7 +5574,7 @@ html[data-scheme=light] .tc-fb{color:#b87400}
 .tc-skt{font-weight:700;font-size:14px}
 .tc-ban{position:relative;z-index:30;flex:none;width:calc(100% - 24px);max-width:956px;margin:0 auto 8px;padding:9px 14px 0;border-radius:var(--r3);background:var(--panel);border:1px solid var(--line);color:var(--tx)}
 .tc-ban.open{border-radius:var(--r3) var(--r3) 0 0}
-.tc-bt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.tc-bt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px}
 .tc-bw{flex:1;min-width:0;display:flex;flex-direction:column}
 .tc-bk{font:650 12px/1.3 var(--uif);color:var(--tx2)}
 .tc-bwd{min-width:0}
@@ -5584,8 +5586,13 @@ html[data-scheme=light] .tc-fb{color:#b87400}
 .tc-dl:not(.hy){min-width:.56em}   /* igual com e sem os traços: a faixa não muda de altura quando a dica sai */
 .tc-dw.sz .tc-dl:not(.hy):not(.up)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:.09em;min-height:2px;border-radius:2px;background:currentColor;opacity:.42;transform:scaleX(var(--dl))}
 .tc-dl.up{color:var(--on-accent);background:var(--accent);text-shadow:none}
-.tc-bm{flex:none;align-self:center;width:38px;height:38px;margin-right:-6px;display:grid;place-items:center;border-radius:12px;color:var(--tx);border:1px solid var(--line2)}
-.tc-bmi,.tc-ibi{width:20px;height:20px}
+.tc-pap{position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:auto !important;pointer-events:none}
+.tc-pap ~ .bgfx,.tc-pap ~ .noise{display:none}
+.tc-bm{flex:none;align-self:center;height:44px;padding:0 6px;margin-right:-7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:13px;color:var(--tx);border:1px solid var(--line2)}
+.tc-bmi{width:20px;height:20px}
+.tc-bmt,.tc-ibt{font:700 11.5px/1.1 var(--uif)}
+.tc-ibr{display:flex;align-items:center;gap:3px}
+.tc-ibi{width:17px;height:17px}
 /* recolhida: a folha sobe por cima da faixa e a palavra mora nela */
 .tc-ban.min{display:none}
 .tc-ban.go{z-index:0;pointer-events:none}
@@ -5595,8 +5602,9 @@ html[data-scheme=light] .tc-fb{color:#b87400}
 .tc-io.lo > .tc-iw,.tc-io.lo > .tc-im{opacity:.2}
 .tc-iw{flex:1;min-width:0;margin-top:2px;display:flex;justify-content:center;transition:opacity .16s}
 .tc-iw > .tc-dw{justify-content:center;font-size:23px;text-shadow:0 0 3px var(--no),0 0 3px var(--no),0 0 6px var(--no)}
-.tc-ib{flex:none;height:38px;padding:0 9px 0 11px;display:flex;align-items:center;gap:6px;border-radius:13px;color:var(--tx);background:var(--panel);border:1px solid var(--line2);pointer-events:auto}
-.tc-in1{font:800 15px var(--uif);font-variant-numeric:tabular-nums}
+.tc-io.tc-lite > .tc-iw > .tc-dw{padding:0 6px;border-radius:8px;background:rgba(244,243,239,.76)}   /* da cor do papel: só se vê se o navegador trocar as cores, e aí segura a leitura */
+.tc-ib{flex:none;height:44px;padding:0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:13px;color:var(--tx);background:var(--panel);border:1px solid var(--line2);pointer-events:auto}
+.tc-in1{font:800 15px/1.1 var(--uif);font-variant-numeric:tabular-nums}
 .tc-im{position:absolute;right:14px;top:56px;max-width:74%;transition:opacity .16s;--tx:var(--in);--tx2:var(--in)}
 .tc-isl{display:flex;justify-content:flex-end;text-shadow:0 0 3px var(--no),0 0 3px var(--no),0 0 6px var(--no)}
 .tc-isy{font:750 14px/1.3 var(--uif)}
@@ -5606,7 +5614,7 @@ html[data-scheme=light] .tc-fb{color:#b87400}
 body.tcdraw.tcmin #timer{left:12px;right:auto;margin:0;top:11px !important;height:38px}
 body.tcgo .board > .tp-rim{height:100% !important}
 body.tcdraw.tcmin .vz-ct{top:62px}
-.tc-bn{flex:none;min-width:126px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.tc-bn{flex:none;min-width:106px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .tc-bnn{font:800 22px/1.1 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums;transform-origin:100% 50%}
 .tc-bnd{font:650 12.5px var(--uif);color:var(--tx2)}
 .tc-bh{display:flex;align-items:center;gap:4px;height:22px}
