@@ -417,7 +417,7 @@ Relato (dez/2026): o placar da última rodada já mostrava o total, então o pó
 9. **Feito na v199, falta conferir no aparelho.** No celular, depois do pódio em 3D, o botão "Ver destaques" abre uma tela inteira em 2D com pódio, destaques e a lista de jogadores (pedido do dono; sem mistura de 2D com 3D). No Telão, pódio 3D e destaques continuam juntos. Mockup: `mockups/depois-da-coroacao.html`.
 10. **Feito na v199, falta ouvir na TV de verdade.** Sons da final que não tocavam (jogo com o Telão num notebook ligado à TV): o chiado longo acabava antes do pico, um engasgo da cena engolia sons e os graves não saíam em caixa pequena. Teste: `node tests/final.js som`.
 11. **Feito na v199, falta conferir no aparelho.** Disputa pelo topo em giro, com os pontos parados, acelerando até o auge, e a revelação pelo "estouro" (escolhas do dono em `mockups/depois-da-coroacao.html`, entre ultrapassagem, corte e giro, e depois entre três passagens). A coroação começa só por quem venceu e depois abre.
-12. **Feito, falta publicar.** Salto entre o placar e a final (relato do dono): a tela do jogo era trocada por outra com cadeado ou estrela, e no Telão ela apagava por um instante. Agora a final nasce da própria tela, nos oito jogos, no celular e no Telão. Teste: `node tests/final-passagem.js`.
+12. **Publicado na v256.** Salto entre o placar e a final (relato do dono): a tela do jogo era trocada por outra com cadeado ou estrela, e no Telão ela apagava por um instante. Agora a final nasce da própria tela, nos oito jogos, no celular e no Telão. Teste: `node tests/final-passagem.js`.
 
 ## 15. Som e visual do tempo (publicado na v181; falta o dono conferir no celular)
 
