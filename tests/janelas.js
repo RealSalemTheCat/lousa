@@ -117,6 +117,7 @@ const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), p
   if (!PT && !so || so === 'troca' || PT && PT[0] === 2 % PT[1]) for (const [n, pre, passos] of [
     ['Regras da lousa', `openSheet('room','modos')`, [`$('[data-tab2=rodada]').click()`, `$('#tjBack').click()`]],
     ['tempo pela Sala', `openSheet('room','rodada')`, [`$('#sheet [data-tj=open]').click()`, `$('[data-tj=fine]').click()`, `$('#tjBack').click()`, `$('[data-tj=close]').click()`]],
+    ['tempo pelos Ajustes', `openSheet('settings')`, [`$('#sheet [data-tj=open]').click()`, `$('[data-tj=close]').click()`]],
     ['tempo e o X', `openSheet('room','rodada')`, [`$('#sheet [data-tj=open]').click()`, `$('#doneBtn').click()`]],
     ['resumo pela Sala', `(startMode('con'), act({t:'start'}), openSheet('room','placar'))`, [`$('#sheet [data-pv]').click()`, `$('#doneBtn').click()`]],
     ['jogador pela Sala', `(NET.role || 0, openSheet('room','sala'))`, [`gameClick({dataset:{g:'player'}, classList:{contains: () => false}})`]],
