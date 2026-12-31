@@ -53,5 +53,7 @@
 .rk-row{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:26px}
 .rk-rb{display:block;width:62px;height:84px}
 .rk-go{position:fixed;inset:0;width:100%;height:100%;z-index:9000}
-.rk-gh{pointer-events:none}
+.rk-gh{pointer-events:none;z-index:8000}
+.rk-gh,.rk-gh *{animation:none!important;transition:none!important}
+body:has(.rk-gh) .mode-out:not(.rk-gh){visibility:hidden}
 .rk-tag{display:inline-block;padding:0 6px;border-radius:9px;background:var(--lc);color:#17130c;font-weight:850}
