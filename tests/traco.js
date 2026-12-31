@@ -5,7 +5,7 @@ const ok = (c, m) => { if (!c) bad++; console.log(c ? '  ok ' : 'FALHA', m); };
 (async () => {
   const b = await launch(), n = +(process.env.N || 5), { H, T, end } = await hostTv(b, { n, ...(([w, h]) => ({ w: +w, h: +h }))((process.env.TV || '1366x768').split('x')) }); await wait(n * 420);
   const foto = async k => { if (F){ await H.shot(`tc-${SCH}-${k}`); await T.shot(`tc-${SCH}-${k}-tv`); } };
-  await H.ev(`S.g.scheme='${SCH}'; save(); applyTheme(); P().name='Ítalo'; pushRoster(); startMode('traco')`); await wait(900); await foto('0-prep'); if (F){ await H.ev(`(document.querySelector('.tc-slr').scrollIntoView({block:'center'}), 1)`); await wait(200); await foto('0b-prep'); }
+  await H.ev(`S.g.scheme='${SCH}'; save(); applyTheme(); P().name='Ítalo'; pushRoster(); startMode('traco')`); await wait(900); await foto('0-prep'); if (F){ await H.ev(`(document.querySelector('.tc-slr')?.scrollIntoView({block:'center'}), 1)`); await wait(200); await foto('0b-prep'); }
   await H.ev(`window.__o = rsShuf`); await H.ev(`act({t:'start'})`); await wait(400);
   // a pessoa desenha primeiro
   await H.ev(`(G.order = [myId()].concat(G.order.filter(x => x !== myId())), G.totals = Object.fromEntries(G.order.map((x, i) => [x, i ? 9 : 2])), G.ti = -1, tcTurn(), gPush(), 1)`); await wait(900); await foto('1-escolha');

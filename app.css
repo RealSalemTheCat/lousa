@@ -5710,7 +5710,7 @@ html[data-scheme=light] .tc-form.nr > .tc-in::placeholder{color:#a35a00}
 .tc-nbi{flex:none;width:17px;height:17px}
 .tc-fp{flex:none;color:var(--tc-ok);font-weight:850}
 html[data-scheme=light] .tc-nb{color:#a35a00}
-.mf > .tc-got{display:flex;align-items:center;gap:9px;width:100%;max-width:460px;height:46px;padding:0 14px;animation:tc-in .4s cubic-bezier(.2,1.4,.4,1)}
+.mf > .tc-got{display:flex;align-items:center;gap:9px;width:100%;max-width:460px;height:46px;padding:0 14px;animation:tc-gin .36s cubic-bezier(.2,.9,.3,1)}
 .tc-gotn{font:800 17px/1 'Bricolage Grotesque',var(--uif);white-space:nowrap}
 .tc-gotp{color:var(--tc-ok);font:800 17px/1 'Bricolage Grotesque',var(--uif);white-space:nowrap}
 .tc-gotm{margin-left:auto;font:600 14px/1 var(--uif);color:var(--tx2);white-space:nowrap}
@@ -5729,12 +5729,14 @@ html[data-scheme=light] .tc-nb{color:#a35a00}
 .tc-mo{flex:none;width:22px;color:var(--tx2);font:800 14px/1 var(--uif)}
 .tc-ma{flex:1;min-width:0;display:flex;flex-direction:column}
 .tc-mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:15px;line-height:18px}
-.tc-me{color:var(--tx2);font-size:12.5px;line-height:15px;font-variant-numeric:tabular-nums}
+.tc-me{color:var(--tx2);font-size:12.5px;line-height:15px}
+.tc-mrs{margin:6px 0 0;color:var(--tx3);font-size:12.5px;line-height:18px;text-align:center}
 .tc-mg{flex:none;width:42px;text-align:right;color:var(--tc-ok);font:800 17px/1 'Bricolage Grotesque',var(--uif)}
 .tc-mt{flex:none;width:40px;text-align:right;font:800 17px/1 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums}
 .tc-mr.off > .mav{filter:grayscale(1);opacity:.5}
 .tc-mrh{height:26px;color:var(--tx2);font-size:13px;font-weight:650}
 .tc-mrh > .tc-mg,.tc-mrh > .tc-mt{color:var(--tx3);font:600 12px/1 var(--uif)}
+@keyframes tc-gin{from{clip-path:inset(0 54px 0 0 round 13px)}to{clip-path:inset(0 0 0 0 round 13px)}}   /* o campo cresce por cima do botão de enviar */
 @keyframes tc-in{from{opacity:0;transform:translateY(14px) scale(.94)}}
 .tc-cf{position:absolute;left:50%;top:50%;width:0;height:0;z-index:5;pointer-events:none}
 .tc-cfi{position:absolute;width:9px;height:12px;margin:-6px;border-radius:2px}
@@ -5855,7 +5857,7 @@ body.tcdraw .tc-skb{order:4}
 .tc-rbp > .tc-scn{max-width:62px;margin-top:3px;font-size:11.5px;line-height:15px}
 .tc-cav{color:var(--tc-ok);font:800 15px/16px 'Bricolage Grotesque',var(--uif)}
 .tc-rbl{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
-.tc-rbt{color:var(--tx2);font:650 11px/16px var(--uif);font-variant-numeric:tabular-nums}
+.tc-rbt{color:var(--tx2);font:650 11px/16px var(--uif)}
 .tc-rbm > .tc-rbp > .tc-rbl{flex-direction:column;align-items:center;gap:0}
 .tc-rbm > .tc-rbp > .tc-rbl > .tc-rbt{line-height:11px;font-size:10.5px}
 .tc-rbm > .tc-rbp{margin-top:-14px}
@@ -5882,7 +5884,7 @@ body.tcdraw .tc-skb{order:4}
 .tc-rbr > .tc-rbi{display:flex;align-items:center;justify-content:flex-end;gap:9px;white-space:nowrap}
 .tc-rb.go > .tc-rbr > .tc-rbi,.tc-rb.go > .tc-rbd > .tc-rbn > .tc-rbi{opacity:0;transform:translateY(9px)}
 .tc-rb.go > .tc-rbr > .tc-rbi.on,.tc-rb.go > .tc-rbd > .tc-rbn > .tc-rbi.on{opacity:1;transform:none;transition:transform .36s cubic-bezier(.2,1.7,.4,1),opacity .2s}
-.tc-rbx{min-width:38px;text-align:right;color:var(--tx);font:800 21px/24px 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums;transform-origin:100% 50%}
+.tc-rbx{min-width:38px;text-align:right;color:var(--tx);font:800 21px/24px 'Bricolage Grotesque',var(--uif);transform-origin:100% 50%}
 .tc-rk-hint > .tc-rbx{color:var(--tc-no)}
 .tc-rk-full > .tc-rbx,.tc-rk-tw > .tc-rbx{color:var(--tc-ok)}
 .tc-rbz{position:relative;align-self:center;margin:0 auto}
@@ -5896,16 +5898,10 @@ body.tcdraw .tc-skb{order:4}
 .tc-go2{margin:0;text-align:center;font-size:15px;line-height:1.35;text-wrap:balance}
 .tc-vt2{color:var(--acc-tx)}
 .tc-sl2{font-size:13.5px}
-/* o acerto: mancha na cor da pessoa com os pontos dentro */
-.tc-ht1{position:absolute;left:50%;top:50%;width:0;height:0;z-index:30;pointer-events:none}
-.tc-htb,.tc-htx{position:absolute;left:0;top:0;width:var(--hw);height:calc(var(--hw) * .82);margin:calc(var(--hw) * -.41) 0 0 calc(var(--hw) * -.5)}
-.tc-blg{width:100%;height:100%;overflow:visible;fill:var(--c);stroke:rgba(255,255,255,.9);stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
-.tc-bld{position:absolute;left:50%;top:50%;width:calc(var(--hw) * .012 * var(--r));height:calc(var(--hw) * .012 * var(--r));margin:calc(var(--hw) * -.006 * var(--r));border-radius:50%;background:var(--c);transform:rotate(var(--a)) translateX(calc(var(--hw) * .62))}
-.tc-htx{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;transform:rotate(-5deg)}
-.tc-ht1.tc-htl > .tc-htx{color:#17130c}
-.tc-htk{font:800 calc(var(--hw) * .074)/1.15 'Bricolage Grotesque',var(--uif);white-space:nowrap}
-.tc-htn{font:850 calc(var(--hw) * .33)/.98 'Bricolage Grotesque',var(--uif)}
-.tc-htn.tc-htf{color:var(--tc-ok);-webkit-text-stroke:0;text-shadow:0 2px 0 var(--panel),0 0 12px var(--panel)}
+/* o acerto: a tinta da pessoa por cima de tudo, num desenho só (TcHt) */
+.tc-hc{position:fixed;left:0;top:0;z-index:61;pointer-events:none}
+.cj-rxb > .tc-hc{position:absolute;z-index:auto}
+.tc-okp{position:absolute;border-radius:50%;background:var(--c);pointer-events:none}
 .tc-gosb{display:block;margin-top:.12em;font:800 .52em/1.1 var(--uif)}
 /* preparação: desafios */
 /* Telão: palavra e relógio | folha | mesa e palpites */
