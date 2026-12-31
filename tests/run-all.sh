@@ -49,6 +49,8 @@ SCH=light CELS=360x640,820x1180 MESAS=6,14 run impostor.js lugar
 run cara.js
 LIM=600 run traco.js
 run traco-regras.js
+run riscao-onda.js
+CEL=412x839 SCH=light TV=800x1280 run riscao-onda.js
 LIM=300 run riscao-pontos.js
 N=14 CEL=320x568 SCH=light TV=800x1280 LIM=300 run riscao-pontos.js
 LIM=300 run pronto-preso.js

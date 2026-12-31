@@ -11,7 +11,7 @@ const liso = (R, nm, js) => { const s = salto(R, js); ok(s.every(([m, d]) => m <
   const b = await launch(), { H, T, end } = await hostTv(b, { n: 4, w: TW, h: TH }); await wait(1900);
   const foto = async (k, p = H) => { if (F) await p.shot(`ra-${CW}${SCH}-${k}`); };
   await H.ev(`(S.g.scheme = '${SCH}', save(), applyTheme(), startMode('traco'), 1)`); await wait(600); await H.ev(`(window.__bt = tcBotThink, tcBotThink = () => {}, act({t:'start'}), 1)`); await wait(400);
-  const vez = async i => { await H.ev(`(G.order = [myId()].concat(G.order.filter(x => x !== myId())), G.ti = ${i - 1}, G.cfg.tw = 'free', G.cfg.time = 170, tcTurn(), gPush(), 1)`); await wait(2300); await H.ev(`(gameAct(G.tn.d, {t:'tcPick', i:0}), 1)`); await wait(500); };
+  const vez = async i => { await H.ev(`(G.order = [myId()].concat(G.order.filter(x => x !== myId())), G.ti = ${i - 1}, G.cfg.tw = 'free', G.cfg.time = 170, tcTurn(), gPush(), 1)`); await wait(2300); await H.ev(`(gameAct(G.tn.d, {t:'tcPick', i:0}), 1)`); await wait(4300); };
   const manda = (s, ref, o = '[]', pap = '') => H.ev(`(tcIn({k:'tcd', q: G.tn.q, s:${s}, o:${o}, look:{theme:'papel', variant:0, ink:'#222222', bg:'#f6f1e4'}, ref:{w:${ref[0]}, h:${ref[1]}}}), 1)`);
   const grava = async (ms, f) => { const a = H.evaluate(REC, ms), t = T.evaluate(REC, ms); await wait(60); await f(); return [await a, await t]; };
   // 1. a forma chega depois de a vez começar

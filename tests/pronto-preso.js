@@ -20,7 +20,7 @@ async function caso(mode, sobra, b){
   else await H.ev(`(G.cfg.src = 'app', act({t:'start'}), 1)`);
   await wait(900);
   if (mode === 'traco') await H.ev(`(gameAct('${id}', {t:'tcPick', i: 1}), 1)`); else for (let i = 0; i < 20 && !(await Gp.ev('rsDrawing()')); i++){ await H.ev(`(G.phase === 'deal' && G.order.forEach(x => { G.deal && gameAct(x, {t:'dealOk'}); }), 1)`); await wait(300); }
-  for (let i = 0; i < 20 && !(await olha(Gp)).dr; i++) await wait(300); await wait(1800);
+  for (let i = 0; i < 20 && !(await olha(Gp)).dr; i++) await wait(300); await wait(4300);
   let q = await olha(Gp); if (process.env.FOTOS) await Gp.screenshot({ path: `tests/out/pp-${mode}-${sobra}.png` });
   ok(q.dr && q.tool && !q.lk, `FERRAMENTA ${nm}: à vista e lousa solta ${JSON.stringify(q)}`); ok(!q.rx, `REACOES ${nm}: a barra não cobre a folha`);
   await risca(Gp); q = await olha(Gp); ok(q.n > 0, `TRACO ${nm}: o dedo desenha (${q.n})`);
