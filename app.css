@@ -5789,12 +5789,15 @@ html[data-scheme=light] .tc-form.nr > .tc-in::placeholder{color:#a35a00}
 .tc-nbi{flex:none;width:17px;height:17px}
 .tc-fp{flex:none;color:var(--tc-ok);font-weight:850}
 html[data-scheme=light] .tc-nb{color:#a35a00}
-.mf > .tc-got{display:flex;align-items:center;gap:9px;width:100%;max-width:460px;height:46px;padding:0 14px;animation:tc-gin .36s cubic-bezier(.2,.9,.3,1)}
+.mf > .tc-got{container-type:inline-size;display:flex;align-items:center;gap:9px;width:100%;max-width:460px;height:46px;padding:0 14px;animation:tc-gin .36s cubic-bezier(.2,.9,.3,1)}
 .tc-gotn{font:800 17px/1 'Bricolage Grotesque',var(--uif);white-space:nowrap}
 .tc-gotp{color:var(--tc-ok);font:800 17px/1 'Bricolage Grotesque',var(--uif);white-space:nowrap}
 .tc-gotm{margin-left:auto;font:600 14px/1 var(--uif);color:var(--tx2);white-space:nowrap}
 .tc-goti{flex:none;display:grid;place-items:center;width:18px;height:18px;transition:transform .25s}
 .tc-goti.on{transform:rotate(180deg)}
+/* botão estreito: primeiro a letra diminui, depois a frase encurta (“Primeiro +10 pts”) */
+@container (max-width:330px){.tc-gotn,.tc-gotp{font-size:15.5px}.tc-gotm{font-size:13px}}
+@container (max-width:280px){.tc-gotx{display:none}.tc-gotn,.tc-gotp{font-size:17px}}
 /* a mesa de quem já acertou, no lugar dos palpites */
 .tc-mid > .tc-mbs,.tc-mid > .tc-ms{display:none}
 .tc-mid.ab > .tc-v{width:min(100cqw,calc((100cqh - min(var(--mh),68cqh) - 10px) * var(--ar,.8)))}

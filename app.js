@@ -16898,8 +16898,14 @@ function tcHear(){
   if (H1.k !== k){ const was = H1.k; Object.assign(H1, {k, n: t.fn, h: t.hits.length, l: t.hint}); if (was || G.phase === 'pick'){ if (G.phase === 'pick'){ if (calm()) tcSnd(tcMine() && !TV.on ? 'minha' : 'vez'); } else if (G.phase === 'draw'){ if (!TWV.s) tcGo(); } else if (G.phase === 'show') tcSnd(!t.hits.length ? 'ninguem' : 'fim'); } return; }
   if (G.phase !== 'draw') return; const me = t.hits.some(h => h.id === myId());
   if (t.hits.length > H1.h && tcAll(t) && TC_ME.alq !== t.q){ const q = TC_ME.alq = t.q; setTimeout(() => { if (tcTn() && G.tn.q === q) tcAllFx(); }, TC_HT.all); }
-  if (t.hits.length > H1.h){ if (!(me && !TV.on && TC_ME.hsq !== t.q)) tcSnd('outro'); if (me) TC_ME.hsq = t.q; } else if (t.hint > H1.l) tcSnd('dada'); else if (t.fn > H1.n && (TV.on || tcMine())) tcSnd('chute');
+  if (t.hits.length > H1.h){ if (TV.on) tcTvHit(!H1.h); else if (!(me && TC_ME.hsq !== t.q)) tcSnd('outro'); if (me) TC_ME.hsq = t.q; } else if (t.hint > H1.l) tcSnd('dada'); else if (t.fn > H1.n && (TV.on || tcMine())) tcSnd('chute');
   H1.n = t.fn; H1.h = t.hits.length; H1.l = t.hint;
+}
+/* o acerto na TV soa como no celular de quem acertou (com "Só no Telão", só ela toca): a tinta sai, o acorde, a queda e o botão enchendo.
+   Sem o som letra a letra, que contaria para a mesa o tamanho da palavra; e acertos quase juntos não repetem a tinta uns dos outros */
+function tcTvHit(first){
+  const q = G.tn.q, T = TC_HT, now = performance.now(), so = TC_ME.tvh && now - TC_ME.tvh < T.hold + T.up + T.dive + 200, at = (k, ms) => setTimeout(() => { if (tcTn() && G.tn.q === q && G.phase === 'draw') tcSnd(k); }, ms);
+  if (so || calm()){ tcSnd('outro'); return; } TC_ME.tvh = now; tcSnd('jorra'); at(first ? 'acertou' : 'outro', T.fly); at('cai', T.hold); at('enche', T.hold + T.up + T.dive);
 }
 /* ---------- a onda: quanto a palavra rende ----------
    Cada carta de palavra tem uma onda desenhada por baixo do texto: baixa se uma pessoa acerta, mais alta com metade da mesa e na crista
@@ -17271,7 +17277,7 @@ function tcMesaSync(got){
 function tcFootHTML(){
   const t = G.tn, i = t.hits.findIndex(h => h.id === myId());
 const f = tcMiss(t).length;
-  return i >= 0 ? `<button class="nbtn press tc-got" data-k="got" data-tc="mesa" aria-expanded="${!!TC_ME.tb}"><b class="tc-gotn">${i ? `${i + 1}º a acertar` : 'Primeiro a acertar'}</b><span class="tc-gotp">+${ptTx(TC_GP[i] || 3)}</span><span class="tc-gotm">${f ? (f === 1 ? 'falta 1' : `faltam ${f}`) : 'ver a mesa'}</span><span class="tc-goti ${TC_ME.tb ? 'on' : ''}">${svg('<path d="M6 15l6-6 6 6"/>', 2.4)}</span></button>` : `<form class="tc-form" id="tcForm" autocomplete="off" data-k="form"><input class="tc-in" id="tcIn" maxlength="40" placeholder="Seu palpite" enterkeyhint="send" autocapitalize="none"><button type="submit" class="nbtn pri press" id="tcSd" aria-label="Enviar"><span class="tc-sdi">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.2)}</span></button></form>`;
+  return i >= 0 ? `<button class="nbtn press tc-got" data-k="got" data-tc="mesa" aria-expanded="${!!TC_ME.tb}"><b class="tc-gotn">${i ? `${i + 1}º` : 'Primeiro'}<span class="tc-gotx"> a acertar</span></b><span class="tc-gotp">+${ptTx(TC_GP[i] || 3)}</span><span class="tc-gotm">${f ? (f === 1 ? 'falta 1' : `faltam ${f}`) : 'ver a mesa'}</span><span class="tc-goti ${TC_ME.tb ? 'on' : ''}">${svg('<path d="M6 15l6-6 6 6"/>', 2.4)}</span></button>` : `<form class="tc-form" id="tcForm" autocomplete="off" data-k="form"><input class="tc-in" id="tcIn" maxlength="40" placeholder="Seu palpite" enterkeyhint="send" autocapitalize="none"><button type="submit" class="nbtn pri press" id="tcSd" aria-label="Enviar"><span class="tc-sdi">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.2)}</span></button></form>`;
 }
 function tcDrawHTML(){
   const t = G.tn, w = tcMyW();
