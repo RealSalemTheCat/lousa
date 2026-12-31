@@ -2029,7 +2029,7 @@ function renderPanel(){
   if (PL.more) html = hB;
   else if (!ks) html = `<p class="pl-tip"><span class="pl-tx">${PL_TIP[tool]}</span></p>`;
   else html = '<i class="pl-ind"></i>' + ks.map(k => `<button class="pl-o" data-tool="${k}" aria-pressed="${k === tool}">${plSm(k)}<span class="pl-on">${PL_N[k]}</span></button>`).join('')
-    + (fam === 'tr' || (fam === 'fo' && !fl) ? `<button class="pl-o pl-x" id="dtAid" aria-pressed="${dtAid()}">${plSm('aid')}<span class="pl-on">Ajuda</span></button>` : fl ? `<button class="pl-o pl-x" id="dpFill" aria-pressed="${!!u.fl}">${plSm(u.fl ? 'full' : 'hollow')}<span class="pl-on">${u.fl ? 'Cheia' : 'Vazia'}</span></button>` : '');
+    + (fam === 'tr' || (fam === 'fo' && !fl) ? `<button class="pl-o pl-x${dtAid() ? ' on' : ''}" id="dtAid" aria-pressed="${dtAid()}">${plSm('aid')}<span class="pl-on">Ajuda</span></button>` : fl ? `<button class="pl-o pl-x" id="dpFill" aria-pressed="${!!u.fl}">${plSm(u.fl ? 'full' : 'hollow')}<span class="pl-on">${u.fl ? 'Cheia' : 'Vazia'}</span></button>` : '');
   O.className = 'pl-op' + (PL.more ? ' pl-cs' : !ks ? ' pl-t1' : ''); O.style.setProperty('--n', ks ? ks.length + (fam === 'ap' ? 0 : 1) : 1);
   if (PL.op !== html){ const from = O.querySelector('.pl-ind'), fr = from && PL.fam === key ? [from.style.transform, from.style.width, from.style.opacity] : null, first = !PL.op; PL.op = html; O.innerHTML = html; const d = O.querySelector('.pl-ind');
     if (d && fr){ d.style.transform = fr[0]; d.style.width = fr[1]; d.style.opacity = fr[2]; void d.offsetWidth; } else if (!first && PL.fam !== key) plIn(O.querySelectorAll('.pl-o,.pl-p,.pl-tip')); }

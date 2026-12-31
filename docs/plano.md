@@ -710,3 +710,13 @@ Pedido (31/12): as opções de tempo ficavam soltas entre o jogo atual e a lista
 4. **Cor cheia**: Recomeçar, Encerrar sala, Excluir jogador, o X das janelas e o rodapé do Impostor e do É a Sua Cara.
 
 Teste: `node tests/rodada.js` (REVELA, VIDRO).
+
+## 40. Paleta de desenho nova e aviso alinhado (na página de teste; falta o ok do dono para publicar)
+
+Pedido (31/12): aviso com o texto fora do centro; dica da ferramenta por cima dos botões; paleta mais clara e fácil, pensada para o dedo.
+
+1. **Aviso**: centrado, acima das ferramentas, sem encostar no convite da lousa.
+2. **Paleta**: cinco ferramentas com nome, variações com amostra do traço, opções no lugar da dica solta, segunda fila de cores também na lousa livre. Nenhuma ferramenta saiu.
+3. **Dedo**: a paleta demora mais para voltar quando se risca perto dela, não aceita toque ao voltar, e o balde segura a tinta em forma mal fechada.
+
+Teste: `node tests/estojo.js`.

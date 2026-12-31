@@ -230,6 +230,18 @@ Um desenha na própria lousa, a mesa vê cada traço na hora e corre para adivin
 - Classe `tc-` nunca vai em peça do app (`.mf`, `.mode`, `nbtn`): use `id` ou `data-tcm`. Na explicação o prefixo é `cj-rx` (`cj-t*` já é do app).
 - Testes: `node tests/traco.js`, `node tests/traco-regras.js`, `node tests/rede.js desenho`, `node tests/sorte.js traco`.
 
+## O estojo de desenho (`pl-`, na lousa livre, no Rabisco e no Riscão)
+
+Queixa do dono: a ferramenta era adivinhada pelo ícone, os ícones eram pouco polidos e a dica passava por cima dos botões.
+
+- **Quatro faixas, sempre na mesma altura**: ações da folha e espessura (`.pl-top`) | opções da ferramenta (`#plOp`) | cores (`#dpColors`) | estojo (`#dpTools`). Nada muda de lugar ao trocar de ferramenta. Tudo sai de `renderPanel`.
+- **Estojo** = cinco objetos com nome (`PL_F`); cada um mostra a variação em uso (`S.ui.fam`) e a cor na ponta (`--pc`). Variações com nome e amostra do traço ficam nas opções. Ferramenta nova: `TOOLS`, `PL_F`, `PL_N`, a amostra em `PL_S` e o objeto em `PL_O` (que também serve à roda de atalhos). Escolher ferramenta passa por `plTool`.
+- **Texto de ajuda** (`PL_TIP`) só na faixa de opções, e só quando a ferramenta não tem opção. Nunca ao lado de botão.
+- **Mais cores** troca a faixa de opções pela segunda fila; o painel não cresce. Cor que some na folha avisa (`plLow`), e a amostra da espessura tem o fundo da folha.
+- **Para o dedo**: ao riscar, o painel sai; perto dele, demora mais para voltar (`plLast`) e não aceita toque no primeiro instante (`.pl-wt`). O balde segura a tinta em forma mal fechada (`fillGap`, vão de até uns 16 px da folha); vão maior pinta a folha, como antes.
+- **Aviso (`toast`)**: sem botão, folga igual dos dois lados (`toast-a` só com botão); no desenho, pousa acima do painel; o convite da lousa se apaga enquanto ele está à vista.
+- Teste: `node tests/estojo.js` (AVISO, COBRE, ALTURA, SAI, JUNTO, TOCA, COR, SOME, VAO, VOLTA). Página de teste: `python3 mockups/estojo/montar.py`.
+
 ## Prendas (classes `pr-`)
 
 Quem se sai pior paga prenda ou dose, com a mesa inteira em volta. Opcional e desligada de fábrica. Está no É a Sua Cara e no Impostor.
