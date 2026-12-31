@@ -374,7 +374,7 @@ const INKS = ['#141414','#f4f3ef','#ffffff','#ffad2a','#ff3b3b','#ff3f9e','#b77d
 const BGS  = ['#f4f3ef','#ffffff','#ffe66d','#ff9fc8','#8fd4ff','#263129','#1d2a3a','#5c1a24','#151517','#070707'];
 const ACCENTS = ['#ffad2a','#ff7a3d','#ff5470','#e11d48','#f472b6','#e879f9','#b77dff','#7c6cff','#3f6cff','#3fb6ff','#22d3ee','#2dd4bf','#4ade80','#a3e635','#f4e04d','#c08a5a','#e8e4dc','#94a3b8'];
 const PENS = ['ink','#ffffff','#141414','#ff3b3b','#ffad2a','#ffe14a','#47d67e','#3fb6ff','#b77dff'];
-/* na vez de desenhar (Riscão) o painel não cobre a folha e cabe uma segunda fila de cores */
+/* a segunda fila, que abre em "Mais cores" */
 const PENS2 = ['#ff8fb5','#a3122e','#8a4b20','#d99a66','#f6cfa6','#0f7a3d','#0fb5a6','#1f3fa8','#8b9099','#cfd3d8'];
 const GRADS = [
   {n:'Arco-íris', s:['#ff2a2a','#ff9a00','#ffe600','#2ed651','#2b8cff','#9a3bff']},
@@ -1615,6 +1615,23 @@ function shapeEnd(st, pt){
 }
 /* balde de tinta: inundação por cor sobre o desenho renderizado em resolução de referência */
 const fillCache = new WeakMap();
+/* forma mal fechada (com o dedo quase sempre sobra um vão): se a tinta escapou até a beirada da folha, tenta de novo com os traços
+   engrossados, do menor vão ao maior (16 px da folha). Achou uma forma que segura a tinta, ela para na boca do vão. */
+function fillGap(W, H, ok, sx, sy, fs){
+  const N = W * H, D = new Uint8Array(N), at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 99 : D[y*W + x];
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) D[i] = ok(i*4) ? Math.min(99, 1 + Math.min(at(x-1, y), at(x, y-1), at(x-1, y-1), at(x+1, y-1))) : 0;
+  for (let y = H-1, i = N-1; y >= 0; y--) for (let x = W-1; x >= 0; x--, i--) if (D[i]) D[i] = Math.min(D[i], 1 + Math.min(at(x+1, y), at(x, y+1), at(x+1, y+1), at(x-1, y+1)));
+  const spread = (M, F, go, max) => { // anda uma casa por volta, em todas as direções; devolve falso se chegou à beirada
+    let n = 0; while (F.length && n++ < max){ const G = []; for (const i of F){ const x = i % W, y = (i - x) / W; if (go === 1 && (!x || !y || x === W-1 || y === H-1)) return false;
+      for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++){ const X = x + u, Y = y + v, q = Y*W + X; if (X < 0 || Y < 0 || X >= W || Y >= H || M[q] || (go === 1 ? D[q] <= spread.r : !D[q])) continue; M[q] = 1; G.push(q); } } F = G; } return true; };
+  for (const g of [2, 4, 6, 8]){
+    const r = spread.r = Math.max(1, Math.round(g * fs)); let s = -1, best = 1e9;
+    for (let v = -r - 1; v <= r + 1; v++) for (let u = -r - 1; u <= r + 1; u++){ const X = sx + u, Y = sy + v; if (X < 0 || Y < 0 || X >= W || Y >= H || D[Y*W + X] <= r || u*u + v*v >= best) continue; best = u*u + v*v; s = Y*W + X; }
+    if (s < 0) return null; const M = new Uint8Array(N); M[s] = 1; if (!spread(M, [s], 1, 1e9)) continue;
+    const F = []; for (let i = 0; i < N; i++) if (M[i]) F.push(i); if (F.length < 12) continue; spread(M, F, 2, r + 1); return M;
+  }
+  return null;
+}
 function doFill(pt){
   const p = P(), ref = p.ref; if (!ref) return;
   const fs = Math.min(1, Math.sqrt(500000 / (ref.w * ref.h)));
@@ -1628,7 +1645,7 @@ function doFill(pt){
   const d = c.getImageData(0, 0, W, Hh).data;
   const i0 = (sy*W + sx)*4, r0 = d[i0], g0 = d[i0+1], b0 = d[i0+2], a0 = d[i0+3];
   const same = i => { const a = d[i+3]; if (a0 < 40) return a < 90; return Math.abs(d[i]-r0) + Math.abs(d[i+1]-g0) + Math.abs(d[i+2]-b0) < 90 && a > 120; };
-  const mask = new Uint8Array(W * Hh), stack = [sx, sy];
+  let mask = new Uint8Array(W * Hh); const stack = [sx, sy];
   while (stack.length){
     const y = stack.pop(); let x = stack.pop();
     while (x >= 0 && !mask[y*W + x] && same((y*W + x)*4)) x--;
@@ -1640,6 +1657,8 @@ function doFill(pt){
       x++;
     }
   }
+  let leak = false; for (let x = 0; x < W && !leak; x++) leak = !!(mask[x] || mask[(Hh-1)*W + x]); for (let y = 0; y < Hh && !leak; y++) leak = !!(mask[y*W] || mask[y*W + W - 1]);
+  if (leak && a0 < 40 && p.strokes.length) mask = fillGap(W, Hh, same, sx, sy, fs) || mask;
   // dilata 1px para cobrir as bordas suavizadas dos traços
   const m2 = mask.slice();
   let x0 = W, y0 = Hh, x1 = -1, y1 = -1;
@@ -1933,43 +1952,106 @@ drawCv.addEventListener('pointermove', e => { if (DTP.id && e.pointerId === DTP.
 /* ================= painel de desenho ================= */
 const dpanel = $('#dpanel'), dfab = $('#dfab');
 const dpMQ = matchMedia('(max-width:599px)'), dpDocked = () => dpMQ.matches;
-let ghostT = 0;
+let ghostT = 0, plLast = 0;
+['pointerdown', 'pointermove'].forEach(t => drawCv.addEventListener(t, e => { if (e.buttons) plLast = e.clientY; }, {passive:true}));
 function ghostPanel(on){ if (on && dpanel.parentNode !== board) return;
   clearTimeout(ghostT);
   if (on){ dpanel.classList.add('ghost'); dfab.classList.add('ghost'); }
-  else ghostT = setTimeout(() => { dpanel.classList.remove('ghost'); dfab.classList.remove('ghost'); }, 380);
+  // quem risca perto de onde ela fica costuma emendar outro traço: ela espera mais, e nos primeiros instantes de volta não aceita toque
+  else ghostT = setTimeout(() => { dpanel.classList.remove('ghost'); dfab.classList.remove('ghost'); dpanel.classList.add('pl-wt'); setTimeout(() => dpanel.classList.remove('pl-wt'), 260); }, plLast > board.getBoundingClientRect().top + dpanel.offsetTop - 60 ? 1100 : 420);
 }
-let dpColors0 = '';
+/* ---------- o estojo (pl-) ----------
+   Quatro faixas, sempre na mesma altura: ações da folha e espessura | opções da ferramenta | cores | estojo.
+   No estojo ficam cinco objetos com nome (PL_F); cada um mostra a variação em uso e a cor na ponta. As variações, com nome e amostra
+   do traço, ficam na faixa de opções. "Mais cores" troca essa faixa pela segunda fila de cores: o painel nunca muda de tamanho. */
+const PL_F = {tr:{l:'Traço', k:['pen', 'brush', 'marker', 'spray']}, fo:{l:'Forma', k:['line', 'rect', 'ellipse']}, ba:{l:'Balde', k:['fill']}, ap:{l:'Borracha', k:['erase', 'del']}, mo:{l:'Mover', k:['move']}};
+const PL_OF = {}; for (const f in PL_F) PL_F[f].k.forEach(k => PL_OF[k] = f);
+const PL_N = {pen:'Caneta', brush:'Pincel', marker:'Marcador', spray:'Spray', line:'Linha', rect:'Retângulo', ellipse:'Elipse', erase:'Borracha', del:'Traço inteiro'};
+const PL_TIP = {pick:'Arraste até a cor e solte', move:'Toque num desenho ou cerque vários', fill:'Toque no espaço que quer pintar'};
+const PL = {more:false, fam:'', op:'', co:'', low:''};
+/* amostras: o que cada variação faz na folha */
+const PL_S = {
+  pen:'<path d="M4 14C9 3 13 3 16 10S24 17 28 9 35 5 40 8" stroke-width="2.4"/>',
+  brush:'<path class="pl-f" d="M4 15C9 5 13 1.5 17 7.5 20 13 24 15 28 10.5 32 6 36 5 41 6.5 37 7.5 33 10 30 14 25 20 18 18 14.5 12 11.5 8 8 10 4 15z"/>',
+  marker:'<path d="M7 10H37" stroke-width="11" stroke-linecap="butt" opacity=".5"/>',
+  spray:'<g class="pl-f"><circle cx="8" cy="11" r="1.3"/><circle cx="12" cy="6" r="1.1"/><circle cx="13" cy="13" r="1.7"/><circle cx="17" cy="9" r="1.9"/><circle cx="19" cy="15" r="1.2"/><circle cx="21" cy="5" r="1.2"/><circle cx="23" cy="10.5" r="2.1"/><circle cx="27" cy="14.5" r="1.4"/><circle cx="28" cy="7" r="1.7"/><circle cx="32" cy="11" r="1.6"/><circle cx="36" cy="7.5" r="1.1"/><circle cx="37" cy="13" r="1.1"/></g>',
+  line:'<path d="M9 16 35 4" stroke-width="2.4"/>',
+  rect:'<rect x="10" y="3" width="24" height="14" rx="1.5" stroke-width="2.4"/>',
+  ellipse:'<ellipse cx="22" cy="10" rx="13" ry="7.3" stroke-width="2.4"/>',
+  erase:'<path d="M4 10H15M31 10H40" stroke-width="5"/><path d="M19 10H27" stroke-width="5" opacity=".18"/>',
+  del:'<path d="M4 13C9 3 14 4 18 10S26 16 30 9" stroke-width="2.4" opacity=".4"/><path d="M33 6 40 13M40 6 33 13" stroke-width="2.4"/>',
+  aid:'<path d="M5 15C6 9 9 12 10 7S14 9 16 5" stroke-width="1.8" opacity=".45"/><path d="M20 10H25M23 7.5 25.5 10 23 12.5" stroke-width="1.8"/><path d="M29 15C30 9 34 5 40 5" stroke-width="2.4"/>',
+  full:'<rect class="pl-f" x="10" y="3" width="24" height="14" rx="1.5"/>',
+  hollow:'<rect x="10" y="3" width="24" height="14" rx="1.5" stroke-width="2.4"/><path d="M13 16 27 4M21 16 32 6.5" stroke-width="1.5" opacity=".5"/>'};
+const plSm = k => `<svg class="pl-sm" viewBox="0 0 44 20" aria-hidden="true">${PL_S[k]}</svg>`;
+/* objetos do estojo, de ponta para cima; .pl-c = a tinta */
+const PL_O = {
+  pen:'<path class="pl-b" d="M11 21h12v27H11z"/><path class="pl-s" d="M18.5 21H23v27h-4.5z"/><path class="pl-b" d="M11 21l3.3-10h5.4L23 21z"/><path class="pl-s" d="M17.5 11h2.2L23 21h-4.5z"/><path class="pl-c" d="M14.3 11 16 4.4q1-1.8 2 0L19.7 11z"/><path class="pl-c" d="M11 25h12v4H11z"/>',
+  brush:'<path class="pl-w" d="M14 22h6l1.5 26h-9z"/><path class="pl-w2" d="M17.5 22H20l1.5 26h-3.3z"/><path class="pl-m" d="M12.5 15h9l-1 8h-7z"/><path class="pl-m2" d="M18 15h3.5l-1 8H18z"/><path class="pl-c" d="M12.5 15.5C10.5 10 15.5 8 16.5 2c4 4 7 8 5 13.5z"/>',
+  marker:'<path class="pl-b" d="M8 23h18v25H8z"/><path class="pl-s" d="M20 23h6v25h-6z"/><path class="pl-d" d="M11 16h12l3 7H8z"/><path class="pl-c" d="M12.5 16V8.5L21.5 5v11z"/><path class="pl-c" d="M8 28h18v5H8z"/>',
+  spray:'<path class="pl-b" d="M8 22h18v26H8z"/><path class="pl-s" d="M20 22h6v26h-6z"/><path class="pl-m" d="M8 22c0-5 3-7 5-7h8c2 0 5 2 5 7z"/><path class="pl-c" d="M13.5 8.5h7V15h-7z"/><path class="pl-c" d="M8 27h18v7H8z"/><g class="pl-c"><circle cx="9.5" cy="10.5" r="1.3"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="5.5" cy="13" r="1.2"/><circle cx="1.8" cy="10.5" r="1"/><circle cx="2.5" cy="5" r=".9"/></g>',
+  line:'<path class="pl-l" d="M6 31 28 9"/><circle class="pl-k" cx="6" cy="31" r="3.2"/><circle class="pl-k" cx="28" cy="9" r="3.2"/>',
+  rect:'<rect class="pl-l" x="4" y="10" width="26" height="20" rx="2"/>',
+  ellipse:'<ellipse class="pl-l" cx="17" cy="20" rx="13.5" ry="10.5"/>',
+  fill:'<path class="pl-hd" d="M6 15C6 1 28 1 28 15"/><path class="pl-m" d="M5 15h24l-3 23H8z"/><path class="pl-m2" d="M21 15h8l-3 23h-6z"/><ellipse class="pl-c" cx="17" cy="15" rx="12" ry="3.6"/><path class="pl-c" d="M8 16h9v10a2.2 2.2 0 0 1-4.4 0v-4a1.5 1.5 0 0 0-3 0v0a1 1 0 0 1-1.6 0z"/>',
+  erase:'<path class="pl-e" d="M8 23V10q0-4 4-4h10q4 0 4 4v13z"/><path class="pl-e2" d="M20 6h2q4 0 4 4v13h-6z"/><path class="pl-b" d="M6.5 21h21v27h-21z"/><path class="pl-s" d="M20 21h7.5v27H20z"/><path class="pl-d" d="M6.5 25h21v3h-21z"/>',
+  del:'<path class="pl-l" d="M2 15C6 3 11 3 14 9S24 15 31 5"/><path class="pl-e" d="M9 27V12q0-3 3-3h10q3 0 3 3v15z"/><path class="pl-e2" d="M19 9h3q3 0 3 3v15h-6z"/><path class="pl-b" d="M7.5 23h19v25h-19z"/><path class="pl-s" d="M19 23h7.5v25H19z"/><path class="pl-d" d="M7.5 27h19v3h-19z"/>',
+  move:'<rect class="pl-ds" x="4" y="7" width="21" height="19" rx="3"/><path class="pl-b pl-ar" d="M15 15.5 29.5 22.5 23 24.8 20 31.5z"/>'};
+const plOb = k => `<svg class="pl-ob${PL_OF[k] === 'fo' && FLS.has(k) && S.ui.fl ? ' pl-fu' : ''}" viewBox="0 0 34 40" aria-hidden="true">${PL_O[k]}</svg>`;
+const plKey = f => { const L = PL_F[f].k, v = (S.ui.fam || {})[f]; return L.includes(v) ? v : L[0]; };
+/* cor que some no papel: a amostra mostra e um aviso explica */
+const plHex = h => /^#[0-9a-f]{6}$/i.test(h || ''), plLow = c => { const p = E('bg'), k = penColor(c); if (!plHex(p) || !plHex(k)) return false; const x = lum(p), y = lum(k); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) < 1.25; };
+const plNear = (k, bg) => { const m = (bg || '').match(/[\d.]+/g); if (!m || !plHex(k)) return false; const x = lum('#' + m.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('')), y = lum(k); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) < 1.5; };
+const plTool = k => { const u = S.ui; if (PL_OF[k]) (u.fam = u.fam || {})[PL_OF[k]] = k; if (k !== 'pick') PL.more = false; u.tool = k; save(); renderPanel(); };
+const plIn = L => { if (calm()) return; [...L].forEach((e, i) => e.animate([{opacity:0, transform:'translateY(9px) scale(.94)'}, {opacity:1, transform:'none'}], {duration:240, delay: i * 26, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'backwards'})); };
+/* a peça marcada desliza de uma opção para a outra */
+function plInd(box){ const o = box.querySelector('.pl-o[aria-pressed=true]'), d = box.querySelector('.pl-ind'); if (!d) return; d.style.opacity = o ? 1 : 0; if (o){ d.style.width = o.offsetWidth + 'px'; d.style.transform = `translateX(${o.offsetLeft}px)`; } }
 function renderPanel(){
   const u = S.ui, tool = u.tool;
   const lim = tcDrawing() && G.tn.tw !== 'free'; if (lim && tool === 'move'){ u.tool = 'pen'; return renderPanel(); }
-  $('#dpTools').innerHTML = Object.entries(TOOLS).map(([k, t]) => `<button data-tool="${k}" aria-label="${t.l}" aria-pressed="${k === tool}" ${lim && k === 'move' ? 'disabled' : ''}>${svg(FLS.has(k) && u.fl ? t.i.replace('/>', ' fill="currentColor"/>') : t.i, 1.8)}</button>`).join('');
-  const c = String(penColor(u.color)).toLowerCase(), more = dpanel.parentNode !== board, CL = more ? PENS.map(x => x !== 'ink' && x === penColor('ink') ? '#ff6fd8' : x).concat(PENS2) : PENS, inList = CL.some(x => x === u.color);
-  $('#dpColors').innerHTML = CL.map(x => `<button class="pen" data-pen="${x}" aria-label="Cor" style="background:${penColor(x)}" aria-pressed="${u.color === x}"></button>`).join('') +
-    `<label class="pen custom" aria-pressed="${!inList}" style="--c:${c}"><span></span><input type="color" id="penCustom" value="${c.length === 7 ? c : '#ffffff'}"></label>`;
-  $('#dpColors').classList.toggle('off', tool === 'erase' || tool === 'del'); if (more && dpColors0 !== u.color){ dpColors0 = u.color; const x = $('#dpColors'), o = x.querySelector('[aria-pressed=true]'); if (o && x.scrollWidth > x.clientWidth + 4) x.scrollLeft = o.offsetLeft - x.clientWidth / 2; }
-  const sz = $('#dpSize'), off = ['del', 'fill', 'pick', 'move'].includes(tool), fl = $('#dpFill'), sh = FLS.has(tool);
-  fl.hidden = !sh; $('#dpPv').hidden = sh; fl.classList.toggle('on', !!u.fl); fl.setAttribute('aria-pressed', !!u.fl);
-  const tip = {pick:'Arraste até a cor e solte', move:'Toque num objeto ou cerque vários', fill:'Toque para pintar o espaço', del:'Toque no traço para apagar'}[tool]; $('#dpTip').textContent = tip || ''; $('#dpTip').hidden = !tip; sz.hidden = !!tip; $('#dpVal').hidden = !!tip; if (tip) $('#dpPv').hidden = true;
-  { const b = $('#dtAid'), on = dtAid(); b.hidden = !DTA_T.has(tool); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  sz.disabled = off; sz.value = u.sizes[tool] || 8;
-  sz.style.setProperty('--p', ((sz.value - 1) / 99 * 100) + '%');
-  sz.style.opacity = off ? .3 : 1;
-  $('#dpVal').textContent = off ? '' : sz.value;
-  const pv = $('#dpPv i'), d = off ? 0 : Math.min(30, Math.max(3, +sz.value));
-  pv.style.width = pv.style.height = d + 'px';
-  const pcol = tool === 'erase' ? 'transparent' : penColor(u.color);
-  pv.style.background = pcol; pv.style.boxShadow = tool === 'erase' ? 'inset 0 0 0 1.5px #fff' : 'none';
-  pv.style.opacity = tool === 'marker' ? .55 : 1;
-  if (tool !== 'pick' && tool !== 'move' && tool !== 'del' && tool !== 'erase') u.last = tool; if (tool !== 'move') selOff();
-  dfab.innerHTML = svg(TOOLS[tool].i, 1.8);
-  dfab.style.setProperty('--pc', tool === 'erase' || tool === 'del' ? '#888' : penColor(u.color));
+  const fam = PL_OF[tool] || '', col = penColor(u.color), inert = tool === 'erase' || tool === 'del';
+  if (fam && (u.fam || {})[fam] !== tool) (u.fam = u.fam || {})[fam] = tool;
+  dpanel.style.setProperty('--pc', col); dpanel.classList.toggle('pl-dk', plNear(col, getComputedStyle(dpanel).backgroundColor));
+  // estojo
+  const T = $('#dpTools'); if (!T.children.length) T.innerHTML = Object.entries(PL_F).map(([f, o]) => `<button class="pl-t" data-fam="${f}"><span class="pl-sl${f === 'fo' || f === 'mo' ? ' pl-in0' : ''}"></span><span class="pl-tn">${o.l}</span></button>`).join('');
+  [...T.children].forEach(b => { const f = b.dataset.fam, k = plKey(f), on = f === fam, id = k + (u.fl ? 1 : 0), s = b.firstChild; b.setAttribute('aria-pressed', on); b.disabled = lim && f === 'mo'; b.setAttribute('aria-label', PL_F[f].l + (PL_N[k] && PL_N[k] !== PL_F[f].l ? ': ' + PL_N[k] : ''));
+    if (s._k !== id){ const was = s._k; s._k = id; s.innerHTML = plOb(k); if (was && !calm()) s.firstChild.animate([{transform:'translateY(100%)'}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.3,1.35,.5,1)', composite:'add'}); } });
+  // cores
+  const uniq = x => x !== 'ink' && String(x).toLowerCase() === String(penColor('ink')).toLowerCase() ? '#ff6fd8' : x, A = PENS.map(uniq), B = PENS2, c = String(col).toLowerCase();
+  const same = x => u.color === x || String(penColor(x)).toLowerCase() === c, pen = x => `<button class="pen pl-p" data-pen="${x}" aria-label="Cor" style="background:${penColor(x)}" aria-pressed="${same(x)}"></button>`;
+  const inA = A.some(same), inB = B.some(same), cust = `<label class="pen pl-p custom" aria-pressed="${!inA && !inB}" aria-label="Escolher outra cor" style="--c:${inA || inB ? 'var(--panel)' : c}"><span>${inA || inB ? svg('<path d="M12 6v12M6 12h12"/>', 3, 'pl-mi') : ''}</span><input type="color" id="penCustom" value="${plHex(c) ? c : '#ffffff'}"></label>`;
+  const pk = `<button class="pl-p pl-pk" data-plpk aria-label="Conta-gotas" aria-pressed="${tool === 'pick'}">${svg(TOOLS.pick.i, 1.9, 'pl-pi')}</button>`;
+  const hB = B.map(pen).join('') + cust, hA = A.map(pen).join('') + pk + `<button class="pl-p pl-mo" data-plmo aria-label="Mais cores" aria-expanded="${PL.more}" aria-pressed="${!inA && !PL.more}" style="--c:${inA || PL.more ? 'var(--panel)' : c}"><i class="pl-mc">${PL.more ? svg('<path d="M6 9.5l6 6 6-6"/>', 3, 'pl-mi') : ''}</i></button>`;
+  const C = $('#dpColors'); if (PL.co !== hA){ PL.co = hA; C.innerHTML = hA; } C.classList.toggle('pl-off', inert);
+  // opções da ferramenta (ou a segunda fila de cores)
+  const O = $('#plOp'), key = PL.more ? 'cores' : fam || 'pick', ks = fam && PL_F[fam].k.length > 1 ? PL_F[fam].k : null, aid = DTA_T.has(tool), fl = FLS.has(tool);
+  let html;
+  if (PL.more) html = hB;
+  else if (!ks) html = `<p class="pl-tip"><span class="pl-tx">${PL_TIP[tool]}</span></p>`;
+  else html = '<i class="pl-ind"></i>' + ks.map(k => `<button class="pl-o" data-tool="${k}" aria-pressed="${k === tool}">${plSm(k)}<span class="pl-on">${PL_N[k]}</span></button>`).join('')
+    + (fam === 'tr' || (fam === 'fo' && !fl) ? `<button class="pl-o pl-x" id="dtAid" aria-pressed="${dtAid()}">${plSm('aid')}<span class="pl-on">Ajuda</span></button>` : fl ? `<button class="pl-o pl-x" id="dpFill" aria-pressed="${!!u.fl}">${plSm(u.fl ? 'full' : 'hollow')}<span class="pl-on">${u.fl ? 'Cheia' : 'Vazia'}</span></button>` : '');
+  O.className = 'pl-op' + (PL.more ? ' pl-cs' : !ks ? ' pl-t1' : ''); O.style.setProperty('--n', ks ? ks.length + (fam === 'ap' ? 0 : 1) : 1);
+  if (PL.op !== html){ const from = O.querySelector('.pl-ind'), fr = from && PL.fam === key ? [from.style.transform, from.style.width, from.style.opacity] : null, first = !PL.op; PL.op = html; O.innerHTML = html; const d = O.querySelector('.pl-ind');
+    if (d && fr){ d.style.transform = fr[0]; d.style.width = fr[1]; d.style.opacity = fr[2]; void d.offsetWidth; } else if (!first && PL.fam !== key) plIn(O.querySelectorAll('.pl-o,.pl-p,.pl-tip')); }
+  PL.fam = key; plInd(O);
+  // espessura
+  const sz = $('#dpSize'), off = ['del', 'fill', 'pick', 'move'].includes(tool);sz.disabled = off;
+  sz.value = off ? (u.sizes[plKey('tr')] || 8) : u.sizes[tool] || 8; $('#plSize').classList.toggle('pl-off', off); $('#plSize').classList.toggle('pl-ba', tool === 'fill'); $('#plSize').style.setProperty('--p', ((sz.value - 1) / 99 * 100) + '%');
+  const pv = $('#dpPv'), dot = pv.firstChild, d = Math.min(24, Math.max(3, +sz.value * .5)); pv.style.setProperty('--pp', tool === 'fill' ? col : E('bg') || '#f4f3ef'); dot.style.width = dot.style.height = d + 'px'; dot.classList.toggle('pl-er', tool === 'erase'); dot.style.opacity = tool === 'marker' ? .55 : 1;
+  if (tool !== 'pick' && tool !== 'move' && !inert) u.last = tool; if (tool !== 'move') selOff();
+  dfab.innerHTML = plOb(PL_OF[tool] ? tool : u.last || 'pen'); dfab.style.setProperty('--pc', col);
 }
-$('#dpTools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; const k = b.dataset.tool; if (FLS.has(k) && S.ui.tool === k) S.ui.fl = !S.ui.fl; S.ui.tool = k; save(); renderPanel(); });
-$('#dpFill').addEventListener('click', () => { S.ui.fl = !S.ui.fl; save(); renderPanel(); });
-$('#dpColors').addEventListener('click', e => { const b = e.target.closest('[data-pen]'); if (!b) return; S.ui.color = b.dataset.pen; if (S.ui.tool === 'erase' || S.ui.tool === 'del') S.ui.tool = 'pen'; if (S.ui.tool === 'move' && SEL.L.length) selColor(S.ui.color); if (S.ui.tool === 'pick') S.ui.tool = S.ui.last || 'pen'; save(); renderPanel(); });
-$('#dpColors').addEventListener('input', e => { if (e.target.id !== 'penCustom') return; S.ui.color = e.target.value; e.target.parentNode.style.setProperty('--c', e.target.value); save(); });
-$('#dpColors').addEventListener('change', e => { if (e.target.id === 'penCustom') renderPanel(); });
+new ResizeObserver(() => plInd($('#plOp'))).observe($('#plOp'));
+$('#dpTools').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b || b.disabled) return; if (PL_OF[S.ui.tool] !== b.dataset.fam) sfx('ui'); plTool(plKey(b.dataset.fam)); });
+$('#plOp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pen) return plCor(b); if (b.id === 'dtAid') return dtAidTog(); if (b.id === 'dpFill'){ S.ui.fl = !S.ui.fl; save(); renderPanel(); return; } if (b.dataset.tool) plTool(b.dataset.tool); });
+function plCor(b){ const u = S.ui; u.color = b.dataset.pen; if (u.tool === 'erase' || u.tool === 'del') u.tool = u.last || 'pen'; if (u.tool === 'move' && SEL.L.length) selColor(u.color); if (u.tool === 'pick') u.tool = u.last || 'pen'; PL.more = false; save(); renderPanel(); plWarn(); }
+function plWarn(){ const u = S.ui; if (plLow(u.color)){ if (PL.low !== u.color) toast('Esta cor quase não aparece nesta folha'); PL.low = u.color; } else PL.low = ''; }
+$('#dpColors').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pen) return plCor(b);
+  if ('plpk' in b.dataset){ plTool(S.ui.tool === 'pick' ? S.ui.last || 'pen' : 'pick'); return; }
+  if ('plmo' in b.dataset){ PL.more = !PL.more; renderPanel(); sfx('ui'); } });
+['#dpColors', '#plOp'].forEach(q => { $(q).addEventListener('input', plCust); $(q).addEventListener('change', e => { if (e.target.id === 'penCustom'){ PL.more = false; if (S.ui.tool === 'pick' || S.ui.tool === 'erase' || S.ui.tool === 'del') S.ui.tool = S.ui.last || 'pen'; renderPanel(); plWarn(); } }); });
+function plCust(e){ if (e.target.id !== 'penCustom') return; S.ui.color = e.target.value; e.target.parentNode.style.setProperty('--c', e.target.value); dpanel.style.setProperty('--pc', e.target.value); save(); }
 $('#dpSize').addEventListener('input', e => { S.ui.sizes[S.ui.tool] = +e.target.value; save(); renderPanel(); sizePreview(true); });
 /* prévia flutuante do pincel no tamanho real, acima do controle */
 const szPv = document.createElement('div'); szPv.className = 'szpv'; szPv.innerHTML = '<i></i><b></b>'; document.body.appendChild(szPv);
@@ -1992,7 +2074,7 @@ function sizePreview(on){
 }
 $('#dpSize').addEventListener('pointerdown', () => setTimeout(() => sizePreview(true), 0));
 ['pointerup','pointercancel','change'].forEach(ev => $('#dpSize').addEventListener(ev, () => sizePreview(false)));
-$('#vzBtn').addEventListener('click', vzTog); $('#dtAid').addEventListener('click', dtAidTog);
+$('#vzBtn').addEventListener('click', vzTog);
 $('#undoBtn').addEventListener('click', undo);
 $('#redoBtn').addEventListener('click', redoAct);
 let dpPeek = false;
@@ -2006,7 +2088,7 @@ function placePanel(animate){
   // no modo recolhido, o botão da barra aberta fixa a barra (sai do modo recolhido)
   const mb = $('#dpMin'), pin = S.ui.dpMin;
   if (mb.dataset.pin !== String(pin)){ mb.dataset.pin = pin; mb.setAttribute('aria-label', pin ? 'Manter aberta' : 'Recolher');
-    mb.innerHTML = svg(pin ? '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>' : '<path d="M5 12h14"/>', 2); }
+    mb.innerHTML = svg(pin ? '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>' : '<path d="M6 9.5l6 6 6-6"/>', 2); }
   // a barra e o botão dela trocam de lugar: um murcha enquanto o outro nasce
   const go = [{opacity:1, scale:'1'}, {opacity:0, scale:'.86'}], fast = {duration:150}; winShow(dpanel, show && !min, go, fast); winShow(dfab, show && min, go, fast);
   if (!show) return;
@@ -2243,14 +2325,14 @@ function ringDefs(kind){
     return [...PENS.map(c => ({label:'Cor', color: penColor(c), on: u.color === c, act(){ S.ui.color = c; if (u.tool === 'erase' || u.tool === 'del') S.ui.tool = 'pen'; save(); renderPanel(); }})),
       {label:'Voltar', icon:RI.back, sub:'draw'}];
   }
-  const tool = k => ({label:TOOLS[k].l, icon:TOOLS[k].i, on: u.tool === k, act(){ S.ui.tool = k; save(); renderPanel(); }});
+  const tool = k => ({label:TOOLS[k].l, obj:k, on: u.tool === k, act(){ S.ui.tool = k; save(); renderPanel(); }});
   if (kind === 'shapes') return [tool('line'), tool('rect'), tool('ellipse'), tool('marker'), {label:'Voltar', icon:RI.back, sub:'draw'}];
   if (kind === 'erasers') return [tool('erase'), tool('del'), {label:'Voltar', icon:RI.back, sub:'draw'}];
   if (kind === 'draw'){
     const inShapes = ['line','rect','ellipse','marker'].includes(u.tool), inErase = ['erase','del'].includes(u.tool);
     return [tool('pen'), tool('brush'), tool('spray'), tool('fill'),
-      {label:'Formas', icon: inShapes ? TOOLS[u.tool].i : TOOLS.rect.i, on: inShapes, sub:'shapes'},
-      {label:'Apagar', icon: inErase ? TOOLS[u.tool].i : TOOLS.erase.i, on: inErase, sub:'erasers'},
+      {label:'Formas', obj: inShapes ? u.tool : 'rect', on: inShapes, sub:'shapes'},
+      {label:'Apagar', obj: inErase ? u.tool : 'erase', on: inErase, sub:'erasers'},
       {label:'Cores', color: penColor(u.color), sub:'colors'},
       {label:'Desfazer', icon:RI.undo, off: !h.u.length, act: undo},
       {label:'Refazer', icon:RI.redo, off: !h.r.length, act: redoAct}].concat(NET.role !== 'guest' && (lsOn() || TM.run || TM.paused) ? [{label:'Cronômetro', icon:RI.clock, on: TM.run || TM.paused, sub:'timer'}] : []);
@@ -2318,9 +2400,9 @@ function buildRing(kind, animate){
   ringItemsEl.innerHTML = RG.items.map((it, i) => {
     const a = (-90 + i * 360 / n) * Math.PI / 180;
     const st = `--x:${(Math.cos(a)*R).toFixed(1)}px;--y:${(Math.sin(a)*R).toFixed(1)}px;--i:${i};${it.color ? `background:${it.color};` : ''}${it.off ? 'opacity:.35;' : ''}`;
-    return `<button class="ring-item${it.color ? ' color' : ''}${it.on ? ' on' : ''}" data-ri="${i}" style="${st}" aria-label="${it.label}">${it.icon ? svg(it.icon, 1.9) : it.emo ? `<b class="rtx emo">${it.emo}</b>` : it.txt ? `<b class="rtx">${it.txt}</b>` : ''}</button>`;
+    return `<button class="ring-item${it.color ? ' color' : ''}${it.on ? ' on' : ''}" data-ri="${i}" style="${st}" aria-label="${it.label}">${it.obj ? plOb(it.obj) : it.icon ? svg(it.icon, 1.9) : it.emo ? `<b class="rtx emo">${it.emo}</b>` : it.txt ? `<b class="rtx">${it.txt}</b>` : ''}</button>`;
   }).join('');
-  ringCenter.textContent = ringTitle(kind);
+  ringCenter.textContent = ringTitle(kind); ringEl.style.setProperty('--pc', penColor(S.ui.color));
   if (animate !== false){ ringEl.classList.remove('open'); void ringEl.offsetWidth; requestAnimationFrame(() => ringEl.classList.add('open')); }
 }
 function openRing(x, y, kind, holdId){
@@ -16621,7 +16703,7 @@ const TCB = {bk:'', stash:null};
    uma sobra vazia onde as ferramentas estavam */
 function tcDock(on){ if (on === (dpanel.parentNode !== board)) return; if (on) $('.stage').after(dpanel); else board.insertBefore(dpanel, dfab); dpanel.classList.toggle('tc-dk', on);
   // desfazer e refazer ficam grandes na barra de baixo, à mão, longe da lixeira
-  const u = $('#undoBtn'), r = $('#redoBtn'); if (on) $('#dock').prepend(u, r); else $('#vzBtn').after(u, r); renderPanel(); requestAnimationFrame(() => { render(); placePanel(); }); }
+  const u = $('#undoBtn'), r = $('#redoBtn'); if (on) $('#dock').prepend(u, r); else $('#dpGrip').after(u, r); renderPanel(); requestAnimationFrame(() => { render(); placePanel(); }); }
 function tcBoardSync(){
   const on = tcDrawing(); if (on && lockMode) setLock(null); document.body.classList.toggle('tcdraw', on); tcPapSync(); tcDock(on);
   if (on){
