@@ -722,3 +722,13 @@ Pedido (31/12): aviso com o texto fora do centro; dica da ferramenta por cima do
 4. **Pedidos depois do primeiro teste (31/12)**: toque vira ponto redondo (olhos, pingos), com o toque sem querer à parte; borrachas e demais desenhos num conceito só; roda de cores com 50 cores prontas em todo lugar que escolhe cor livre; “Tapa frestas” liga e desliga no balde.
 
 Teste: `node tests/estojo.js`.
+
+## 41. Abertura das janelas sem travar (pronto; falta publicar e o dono conferir no celular)
+
+Queixa (31/12): a janela que abre ao tocar no próprio nome travava na subida. Causa: o fundo desfocado da tela inteira era refeito a cada quadro, junto com o vidro da barra e do rodapé, e os 65 ícones animavam um a um.
+
+1. **Fundo de janela e de confirmação** só escurece. Barra, rodapé e rodapé dos jogos sem desfoque (não aparecia); menu dos três pontinhos em cor cheia.
+2. **Janela do nome**: a cascata é de blocos, com os ícones juntos (de 70 animações para 8).
+3. Em simulação, o trabalho de desenho da abertura caiu para menos da metade em todas as janelas com fundo escuro. Falta provar no aparelho.
+
+Teste: `node tests/janelas.js` (PESO).

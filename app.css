@@ -13,7 +13,7 @@
   --panel:#ffffff; --panel2:#f5f3ef; --panel3:#e9e6e0;
   --line:rgba(28,22,12,.09); --line2:rgba(28,22,12,.16);
   --tx:#19181c; --tx2:#57534e; --tx3:#8b867e;
-  --knob:#ffffff; --scrim:rgba(28,22,14,.28);
+  --knob:#ffffff; --scrim:rgba(28,22,14,.36);
   --sh1:0 1px 2px rgba(40,28,10,.06),0 6px 18px -6px rgba(40,28,10,.16);
   --sh2:0 2px 6px rgba(40,28,10,.06),0 24px 60px -16px rgba(40,28,10,.3);
   --sh-board:0 0 0 1px rgba(28,22,12,.06),0 20px 50px -22px rgba(40,28,10,.4);
@@ -36,7 +36,7 @@ html[data-scheme=dark]{
   --panel:#1c1c20; --panel2:#25252a; --panel3:#323238;
   --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
   --tx:#f3f1ec; --tx2:#b9b4ab; --tx3:#8a867f;
-  --knob:#ffffff; --scrim:rgba(0,0,0,.5);
+  --knob:#ffffff; --scrim:rgba(0,0,0,.56);
   --sh1:0 1px 2px rgba(0,0,0,.3),0 8px 22px -8px rgba(0,0,0,.55);
   --sh2:0 2px 8px rgba(0,0,0,.3),0 28px 70px -18px rgba(0,0,0,.75);
   --sh-board:0 0 0 1px rgba(255,255,255,.07),0 24px 60px -24px rgba(0,0,0,.8);
@@ -56,10 +56,10 @@ svg{display:block}
 .press{transition:transform .14s var(--spring),background-color .15s,box-shadow .15s}
 .press:active{transform:scale(.94)}
 #app{position:fixed;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:calc(env(safe-area-inset-right) + var(--side,0px))}
-/* superfície de vidro: uma só receita para barra, dock, menus e painéis flutuantes */
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);box-shadow:var(--sh1)}
-/* apresentando, barras e painéis ficam escondidos: nenhum desfoque de vidro sendo calculado por trás do quadro */
-body.presenting .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* uma só receita para barra, dock e menus */
+/* sem backdrop-filter: barra e rodapé ficam sobre o fundo liso, onde o desfoque não aparecia e mesmo assim era refeito a cada quadro. O menu Mais, que fica sobre a lousa, tem cor cheia */
+.more.glass{background:var(--panel)}
+.glass{isolation:isolate;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--sh1)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :root{--glass:rgba(255,255,255,.96)} html[data-scheme=dark]{--glass:rgba(32,32,37,.97)}
 }
@@ -647,7 +647,8 @@ body.settings .sheet{display:flex}
 .tabs button{height:36px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--tx2)}
 .tabs button[aria-pressed=true]{background:var(--mix-up);color:var(--tx);box-shadow:var(--mix-sh),inset 0 1px 0 var(--mix-hi)}
 .sheet-body{flex:1;min-height:0;overflow-y:auto;padding:4px 20px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:69;background:var(--scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none}
+/* fundo de janela só escurece, sem backdrop-filter: o desfoque é da tela inteira e era refeito a cada quadro enquanto a janela subia ou rolava (travava no celular) */
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:69;background:var(--scrim);display:none}
 @keyframes fadein{from{opacity:0}}
 @keyframes fadeon{from{opacity:0}to{opacity:1}}
 @keyframes sheetup{from{transform:translateY(40px);opacity:0}}
@@ -681,12 +682,16 @@ body.settings .sheet{display:flex}
 .sheet-body.fade > :nth-child(4){animation-delay:.15s}
 .sheet-body.fade > :nth-child(n+5){animation-delay:.2s}
 @keyframes secin{from{opacity:0;transform:translateY(16px) scale(.94)}}
-.sheet-body.fade .grid3 > *,.sheet-body.fade .icons > *,.sheet-body.fade .vars > *,.sheet-body.fade .opt-grid > *{animation:tilein .42s cubic-bezier(.3,1.6,.5,1) backwards}
-.sheet-body.fade .grid3 > :nth-child(3n+2),.sheet-body.fade .icons > :nth-child(5n+2),.sheet-body.fade .vars > :nth-child(2){animation-delay:.04s}
-.sheet-body.fade .grid3 > :nth-child(3n),.sheet-body.fade .icons > :nth-child(5n+3),.sheet-body.fade .vars > :nth-child(3){animation-delay:.08s}
-.sheet-body.fade .icons > :nth-child(5n+4),.sheet-body.fade .vars > :nth-child(4){animation-delay:.12s}
-.sheet-body.fade .icons > :nth-child(5n),.sheet-body.fade .vars > :nth-child(n+5){animation-delay:.16s}
+.sheet-body.fade .grid3 > *,.sheet-body.fade .vars > *,.sheet-body.fade .opt-grid > *{animation:tilein .42s cubic-bezier(.3,1.6,.5,1) backwards}
+.sheet-body.fade .grid3 > :nth-child(3n+2),.sheet-body.fade .vars > :nth-child(2){animation-delay:.04s}
+.sheet-body.fade .grid3 > :nth-child(3n),.sheet-body.fade .vars > :nth-child(3){animation-delay:.08s}
+.sheet-body.fade .vars > :nth-child(4){animation-delay:.12s}
+.sheet-body.fade .vars > :nth-child(n+5){animation-delay:.16s}
 @keyframes tilein{from{opacity:0;transform:scale(.6)}}
+/* Jogador: quatro blocos sobem em cascata. Os ícones vão juntos com o bloco deles: um a um eram 65 animações ao mesmo tempo */
+.sheet-body.fade .me-sec{animation:none}
+.sheet-body.fade .me-card,.sheet-body.fade .me-step,.sheet-body.fade .me-sec > .me-g{animation:secin .46s cubic-bezier(.3,1.45,.5,1) backwards}
+.sheet-body.fade .me-card + .me-step{animation-delay:.05s}.sheet-body.fade .me-step + .me-step{animation-delay:.1s}.sheet-body.fade .me-step + .me-g{animation-delay:.15s}
 /* item escolhido dá um "pulo" curto */
 .bump{animation:bump .38s cubic-bezier(.3,1.8,.5,1)}
 @keyframes bump{0%{transform:scale(.86)}100%{transform:scale(1)}}
@@ -861,7 +866,7 @@ body.settings .bals:not(.demo){opacity:0}
 .mb::-webkit-scrollbar{display:none}
 /* a mesma tela sendo atualizada (votos chegando) não repete as animações de entrada */
 .mode.same .srow,.mode.same .srow::before,.mode.same .adp-c,.mode.same .flx-row,.mode.same .vtc-card,.mode.same .vtc-ans{animation:none!important}
-.mf{flex:none;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px var(--gut) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.mf{flex:none;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px var(--gut) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--glass);isolation:isolate}
 .mf .nbtn{flex:1 1 auto;max-width:220px;white-space:nowrap;padding-left:12px;padding-right:12px}
 .mf .nbtn.pri{flex-grow:1.6}
 .mwait{flex:1;text-align:center;color:var(--tx3);font-size:13.5px;font-weight:600}
@@ -2695,7 +2700,7 @@ body.settings .lb-pill,body.settings .lb-panel{display:none}
 .cxmc:first-child{padding-right:18px}.cxmc:last-child{padding-left:18px}
 /* confirmação */
 #cfm{position:fixed;inset:var(--vvt,0px) 0 var(--vvb,0px);z-index:200;display:grid;place-items:center;padding:20px}
-.cfm-s{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.cfm-s{position:absolute;inset:0;background:rgba(0,0,0,.62)}
 .cfm-c{position:relative;width:min(360px,100%);padding:22px 18px 16px;border-radius:24px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);text-align:center}
 .cfm-c b{display:block;font:800 21px/1.15 'Bricolage Grotesque',var(--uif)}
 .cfm-c p{margin:8px 4px 18px;font:500 14px/1.45 var(--uif);color:var(--tx2)}
@@ -3983,7 +3988,7 @@ button.ss-lri{text-align:left;cursor:pointer;touch-action:manipulation}
 .ss-tvencw .ss-encwait > .ss-encwait-i{width:70px;height:92px;border-color:rgba(255,255,255,.2)}
 /* janela "Carta e letreiro" (v137) */
 .ss-lk{position:fixed;inset:var(--vvt,0px) 0 var(--vvb,0px);z-index:200;display:grid;place-items:center;padding:12px}
-.ss-lkbg{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ss-lkbg{position:absolute;inset:0;background:rgba(0,0,0,.62)}
 .ss-lkwin{position:relative;width:min(480px,100%);max-height:min(860px,calc(100dvh - 24px - var(--vvt,0px) - var(--vvb,0px)));display:flex;flex-direction:column;border-radius:24px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);overflow:clip}
 .ss-lkhd{flex:none;display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 8px 0 18px;border-bottom:1px solid var(--line)}
 .ss-lkt{font:800 17px var(--uif)}

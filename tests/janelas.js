@@ -3,6 +3,7 @@
 // então janela nova já entra; aqui só falta dizer como abrir (tabela CASOS).
 // Falha com SOME (sumiu sem passagem), SURGE (apareceu sem passagem), ABRE (não abriu), FICA (não fechou), SOBRA (ficou algo da saída),
 // TROCA (uma janela ou página que dá lugar a outra com a folha aberta: a altura pula, ou o que estava à vista some de um quadro para o outro),
+// PESO (a abertura pesa no celular: desfoque grande refeito a cada quadro, ou dezenas de peças animando ao mesmo tempo),
 // LINHAS (ajuste ou lista que muda e empurra o resto de um quadro para o outro) e ERRO.
 // node tests/janelas.js [parte do nome do caso]   (PARTE=1/3 roda um terço, CEL=1280x800 PANES=center|side, SCH=light, FOTOS=1 grava quadros jn-*)
 const { launch, phone, room, wait } = require('./lib');
@@ -27,6 +28,10 @@ const VIGIA = `(() => {
       if (!v && p){ const b = m.h.filter(x => t - x[0] < 420 && x[1]), top = Math.max(...b.map(x => x[1])), q = b.some(x => x[1] < top * .9), curta = m.in; if (!q && top > 900 && !(e === me && document.querySelector('.mode-out'))) V.L.push({k: 'SOME', n: m.n, c: curta ? 1 : 0}); m.in = 0; m.first = 0; }
       if (!e.isConnected) M.delete(e); }
     requestAnimationFrame(tick); }; tick(); })()`;
+// logo depois de abrir: nenhum backdrop-filter que passe de um quarto da tela, e no máximo 45 animações com fim ao mesmo tempo
+const PESO = () => { const o = [], T = innerWidth * innerHeight; for (const e of document.querySelectorAll('body *')){ const s = getComputedStyle(e); if (!s.backdropFilter || s.backdropFilter === 'none' || s.visibility === 'hidden' || +s.opacity < .02) continue;
+    const r = e.getBoundingClientRect(), w = Math.min(r.right, innerWidth) - Math.max(r.left, 0), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (w > 0 && h > 0 && w * h > T * .25) o.push(`desfoque em ${Math.round(w * h / T * 100)}% da tela (${e.id || e.className})`); }
+  const n = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).length; if (n > 45) o.push(n + ' animações ao mesmo tempo'); return o; };
 const back = H => H.evaluate(() => history.back()), tap = s => H => H.click(s);
 const drag = s => async H => { const r = await H.locator(s).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await H.mouse.move(x, y); await H.mouse.down(); for (let i = 1; i <= 8; i++){ await H.mouse.move(x, y + i * 25); await wait(8); } await H.mouse.up(); };
 const at = (x, y) => H => H.mouse.click(x, y), ev = x => H => H.ev(`(${x}, 1)`);
@@ -82,7 +87,9 @@ const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), p
     for (const [h, f] of Object.entries(how)) for (let vez = 1; vez < 4; vez++){
       const q = `${n} · ${h}`; await H.ev(FECHA).catch(e => no('ERRO', q + ' limpar ' + e.message)); await wait(420);
       if (pre) await H.ev(`(${pre}, 1)`).catch(e => no('ERRO', q + ' ' + e.message)); await wait(650); await lv();
-      await H.ev(`(${abre}, 1)`).catch(e => no('ERRO', q + ' ' + e.message)); await wait(700);
+      await H.ev(`(${abre}, 1)`).catch(e => no('ERRO', q + ' ' + e.message)); await wait(120);
+      if (h === Object.keys(how)[0] && vez === 1) (await H.evaluate(PESO)).forEach(x => no('PESO', `${n}: ${x}`));
+      await wait(580);
       if (!await H.ev(on)){ no('ABRE', q); break; }
       const lento = [];
       lento.push(...(await lv()).map(x => [x.split(' ')[0], `${q}: ao abrir, ${x.slice(6)}`]));
