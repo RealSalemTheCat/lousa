@@ -323,7 +323,7 @@ canvas{left:0;top:0;width:100%;height:100%;pointer-events:none}
 #drawCv{z-index:4}
 .board.drawing #drawCv{pointer-events:auto;cursor:crosshair}
 .empty{top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;z-index:6;font:500 min(14.5px,3.6vw)/1.35 var(--uif);white-space:normal;text-align:center;padding:0 14px;color:color-mix(in srgb,var(--ink) 62%,transparent);letter-spacing:.02em;pointer-events:none}
-.empty span{padding:.4em .9em;border-radius:999px;background:color-mix(in srgb,var(--bg) 82%,transparent);text-transform:none;font-family:var(--uif)}
+.empty span{text-wrap:balance;padding:.4em .9em;border-radius:999px;background:color-mix(in srgb,var(--bg) 82%,transparent);text-transform:none;font-family:var(--uif)}
 
 /* animações de efeito */
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
@@ -501,7 +501,7 @@ body.presenting .hint{bottom:max(8px,env(safe-area-inset-bottom));font-size:12px
 .dp-pv i{display:block;border-radius:50%;background:var(--pc,#fff);max-width:30px;max-height:30px}
 .dp-val{font-variant-numeric:tabular-nums;font-size:12px;color:var(--tx2);width:2.2ch;text-align:right;flex:none}
 .dp-pv[hidden],.dp-size > [hidden]{display:none}
-.dp-tip{flex:1;min-width:0;padding-left:6px;font:600 13.5px/38px var(--uif);color:var(--tx2);white-space:nowrap}
+.dp-tip{flex:1;min-width:0;padding-left:6px;font:600 13px/1.25 var(--uif);color:var(--tx2);text-wrap:balance}
 .dfab{z-index:20;width:52px;height:52px;border-radius:50%;background:var(--glass-hi);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-line);display:grid;place-items:center;color:var(--tx);box-shadow:var(--sh2);touch-action:none;transition:opacity .2s}
 .dfab svg{width:22px;height:22px}
 .dfab::after{content:'';position:absolute;right:5px;bottom:5px;width:11px;height:11px;border-radius:50%;background:var(--pc,#fff);box-shadow:0 0 0 2px var(--panel)}
@@ -2267,7 +2267,11 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 body.haspill .empty{display:none}
 .empty.below{align-items:flex-end;padding-bottom:7%}
 /* toast */
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:#26262b;color:#f3f1ec;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 6px 6px 18px;min-height:44px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--spring);z-index:60;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:#26262b;color:#f3f1ec;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 18px;min-height:44px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--spring);z-index:60;white-space:nowrap;max-width:calc(100% - 24px);box-sizing:border-box;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.toast.toast-a{padding-right:6px}
+/* o convite da lousa cede o lugar ao aviso e volta depois */
+.empty{transition:opacity .2s}
+body.toaston .empty.below{opacity:0}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast button{color:var(--accent);font-weight:700;padding:8px 12px;border-radius:999px}
 .toast button:empty{display:none}

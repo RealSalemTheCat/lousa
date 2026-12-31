@@ -2400,10 +2400,13 @@ function updateTools(){
 let toastT = 0;
 function toast(msg, act, fn){
   $('#toastMsg').textContent = msg;
-  const b = $('#toastAct'); b.textContent = act || ''; b.onclick = () => { fn && fn(); hideToast(); };
-  $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(hideToast, 4500);
+  const b = $('#toastAct'), T = $('#toast'); b.textContent = act || ''; b.onclick = () => { fn && fn(); hideToast(); };
+  T.classList.toggle('toast-a', !!act); // com botão, a beirada direita é a folga dele
+  // com as ferramentas de desenho à vista, o aviso pousa logo acima delas, nunca por cima
+  const pr = dpanel.parentNode && winOn(dpanel) && dpanel.offsetHeight ? dpanel.parentNode === board ? board.getBoundingClientRect().top + dpanel.offsetTop : dpanel.getBoundingClientRect().top : 0, up = pr > innerHeight * .4 && !document.body.classList.contains('vjon'); T.style.bottom = up ? Math.round(innerHeight - pr + 10) + 'px' : '';
+  document.body.classList.add('toaston'); T.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(hideToast, 4500);
 }
-function hideToast(){ $('#toast').classList.remove('on'); }
+function hideToast(){ $('#toast').classList.remove('on'); document.body.classList.remove('toaston'); }
 $('#clearBtn').addEventListener('click', () => {
   if (lockMode){ lockedMsg(); return; }
   if (readyLocked()){ readyMsg(); return; }
