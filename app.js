@@ -16494,9 +16494,9 @@ function tcDiff(){
 }
 const tcLook = () => Object.assign({}, TC_PAPER);
 /* veste a folha do jogo na vez de desenhar e devolve o tema da pessoa no fim. Com a janela do Tema aberta, a lousa volta a ser a prévia dela */
-function tcPapSync(){ const on = tcDrawing() && !inThemeSheet() ? 1 : 0; if (on !== TCP.on){ TCP.on = on; const o = board.querySelector('.tc-pap'); if (o) o.remove(); if (on) tcPap(board); applyTheme(); } }
+function tcPapSync(){ const on = tcDrawing() && !inThemeSheet() ? 1 : 0; if (on !== TCP.on){ TCP.on = on; const o = board.querySelector('.pap-cv'); if (o) o.remove(); if (on) tcPap(board); applyTheme(); } }
 /* o papel do jogo também é um desenho: modo noturno de navegador que ignora o “only light” troca a cor das caixas, mas não a de um canvas */
-function tcPap(el){ const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 2; c.className = 'tc-pap'; x.fillStyle = TC_PAPER.bg; x.fillRect(0, 0, 2, 2); el.prepend(c); }
+function tcPap(el){ const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 2; c.className = 'pap-cv'; x.fillStyle = TC_PAPER.bg; x.fillRect(0, 0, 2, 2); el.prepend(c); }
 function tcSend(full){
   if (!tcDrawing()) return; const q = G.tn.q; if (TCS.q !== q || full) TCS = {q, s: TCS.q === q ? TCS.s : 0, L:[]};
   const o = tcDiff(), p = P(); if (!o.length && !full && !(p.ref && TCS.ref && p.ref !== TCS.ref)) return;

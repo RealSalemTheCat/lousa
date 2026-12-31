@@ -27,7 +27,7 @@ const OK = [/^(\*|html|body|button|input|textarea|select|svg|b|i|em|small|span|d
   /^\.mb\b/, /^\.mf\b/, /^\.tg\b/, /^\.mgt\b/, /^\.mstep\b/, /^\.lnk\b/, /^\.sbtn\b/, /^\.aw/, /^\.pod/, /^\.mstate\b/, /^\.mlink\b/, /^\.mrules\b/, /^\.mstn\b/, /^\.lg-art\b/, /\.tp-/, /^\.pf-tr/,
   /* desde que o Telão entrou na conferência: palco e cena da TV, sala de espera, celular do jogador */
   /* miniatura da lousa, linha de apoio e tela centrada */
-  /^\.mini\b/, /^\.bgfx\b/, /^\.noise\b/, /^\.f-sub\b/, /^\.mcenter\b/,
+  /^\.mini\b/, /^\.pap-cv\b/, /^\.bgfx\b/, /^\.noise\b/, /^\.f-sub\b/, /^\.mcenter\b/,
   /^(body)?\.fxlite\b/, /^body\.tv\b/, /^\.tvl-/, /^\.sc-/];
 
 /* ---------- leitura do app.css ---------- */
