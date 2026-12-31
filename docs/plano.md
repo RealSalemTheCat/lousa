@@ -719,4 +719,6 @@ Pedido (31/12): aviso com o texto fora do centro; dica da ferramenta por cima do
 2. **Paleta**: cinco ferramentas com nome, variações com amostra do traço, opções no lugar da dica solta, segunda fila de cores também na lousa livre. Nenhuma ferramenta saiu.
 3. **Dedo**: a paleta demora mais para voltar quando se risca perto dela, não aceita toque ao voltar, e o balde segura a tinta em forma mal fechada.
 
+4. **Pedidos depois do primeiro teste (31/12)**: toque vira ponto redondo (olhos, pingos), com o toque sem querer à parte; borrachas e demais desenhos num conceito só; roda de cores com 50 cores prontas em todo lugar que escolhe cor livre; “Tapa frestas” liga e desliga no balde.
+
 Teste: `node tests/estojo.js`.

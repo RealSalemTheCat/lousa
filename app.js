@@ -374,8 +374,6 @@ const INKS = ['#141414','#f4f3ef','#ffffff','#ffad2a','#ff3b3b','#ff3f9e','#b77d
 const BGS  = ['#f4f3ef','#ffffff','#ffe66d','#ff9fc8','#8fd4ff','#263129','#1d2a3a','#5c1a24','#151517','#070707'];
 const ACCENTS = ['#ffad2a','#ff7a3d','#ff5470','#e11d48','#f472b6','#e879f9','#b77dff','#7c6cff','#3f6cff','#3fb6ff','#22d3ee','#2dd4bf','#4ade80','#a3e635','#f4e04d','#c08a5a','#e8e4dc','#94a3b8'];
 const PENS = ['ink','#ffffff','#141414','#ff3b3b','#ffad2a','#ffe14a','#47d67e','#3fb6ff','#b77dff'];
-/* a segunda fila, que abre em "Mais cores" */
-const PENS2 = ['#ff8fb5','#a3122e','#8a4b20','#d99a66','#f6cfa6','#0f7a3d','#0fb5a6','#1f3fa8','#8b9099','#cfd3d8'];
 const GRADS = [
   {n:'Arco-íris', s:['#ff2a2a','#ff9a00','#ffe600','#2ed651','#2b8cff','#9a3bff']},
   {n:'Clássico', s:['#ff0000','#0033ff']},
@@ -723,7 +721,7 @@ function rowFlow(root, fn, html){
 }
 /* voltar do celular: fecha a janela que está por cima de todas. Diz se havia uma */
 function topBack(){
-  const q = $('#cfm'), on = e => e && !e._bye; if (on(q)){ q.querySelector('[data-c="no"]').click(); return true; }
+  if (CW.el){ cwClose(); return true; } const q = $('#cfm'), on = e => e && !e._bye; if (on(q)){ q.querySelector('[data-c="no"]').click(); return true; }
   for (const [id, f] of [['#mixCw', mixCatClose], ['#ssLk', ssLkClose], ['#ssSk', ssSackClose], ['#ssBn', ssBanClose], ['#hsW', hsClose]]) if (on($(id))){ f(); return true; }
   if (RG.open){ closeRing(); return true; }
   if (winOn($('#viewer'))){ viewerOff(); return true; }
@@ -1029,20 +1027,22 @@ function strokePath(ctx, pts){
 }
 function brushFill(ctx, st, minW){
   const pts = st.p, n = pts.length;
-  if (n < 3){ const r = Math.max(st.s*.32, minW/2); ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], r, 0, Math.PI*2); ctx.fill(); return; }
+  if (n < 3){ const r = Math.max(st.s*.42, minW/2); ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], r, 0, Math.PI*2); ctx.fill(); return; }
   const d = [0];
   for (let i = 1; i < n; i++) d[i] = d[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
-  const D = d[n-1], Tt = Math.max(1, Math.min(st.s * 3.2, D * .4));
+  const D = d[n-1], Tt = Math.max(1, Math.min(st.s * 3.2, D * .4)), fat = Math.max(0, 1 - D / (st.s * 1.6)) * .84;   // traço curtinho nasce cheio e só afina quando cresce
   const hw = [], L = [], R = [];
   for (let i = 0; i < n; i++){
     const tp = Math.min(1, d[i]/Tt, (D - d[i])/Tt);
-    const w = Math.max(minW, st.s * (pts[i][2] || 1) * (.12 + .88 * Math.sin(tp * Math.PI / 2)));
+    const w = Math.max(minW, st.s * (pts[i][2] || 1) * (.12 + .88 * Math.max(fat, Math.sin(tp * Math.PI / 2))));
     hw[i] = w/2;
     const a = pts[Math.max(0, i-1)], b = pts[Math.min(n-1, i+1)];
     let nx = -(b[1]-a[1]), ny = b[0]-a[0]; const len = Math.hypot(nx, ny) || 1; nx /= len; ny /= len;
     L[i] = [pts[i][0] + nx*hw[i], pts[i][1] + ny*hw[i]];
     R[i] = [pts[i][0] - nx*hw[i], pts[i][1] - ny*hw[i]];
   }
+  // curtinho: bolinhas emendadas; o contorno pelos lados ficava amassado
+  if (D < st.s * 2.4){ ctx.beginPath(); for (let i = 1; i < n; i++){ const g = d[i] - d[i-1], k = Math.max(1, Math.ceil(g / .8)); for (let j = i > 1 ? 1 : 0; j <= k; j++){ const t = j / k, r = hw[i-1] + (hw[i] - hw[i-1]) * t, x = pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * t, y = pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * t; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); } } ctx.fill(); return; }
   ctx.beginPath();
   ctx.moveTo(L[0][0], L[0][1]);
   for (let i = 1; i < n - 1; i++) ctx.quadraticCurveTo(L[i][0], L[i][1], (L[i][0]+L[i+1][0])/2, (L[i][1]+L[i+1][1])/2);
@@ -1527,7 +1527,7 @@ const vzTwo = () => { const [a, b] = [...VZ.pts.values()]; return {d: Math.max(2
 drawCv.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch' || mode !== 'draw' || presenting) return;
   if (e.isPrimary){ VZ.pts.clear(); VZ.pin = null; VZ.t0 = e.timeStamp; }
-  VZ.pts.set(e.pointerId, toBoard(e));
+  VZ.pts.set(e.pointerId, toBoard(e)); if (e.isPrimary) VZ.tw = []; VZ.tw.push([e.timeStamp, toRef(e)]);
   if (VZ.pin){ VZ.pin.n = Math.max(VZ.pin.n, VZ.pts.size); e.stopImmediatePropagation(); return; }
   // traço já bem encaminhado: o segundo dedo é a palma da mão, não uma pinça
   if (VZ.pts.size === 2 && !(cur && e.timeStamp - VZ.t0 > 420 && cur.p.length > 14)){ vzEnd1(); cancelAnimationFrame(VZ.a); const q = vzTwo(); VZ.pin = {n:2, t: VZ.t0, qx: q.x, qy: q.y, d: q.d, z: VZ.z, ux: (q.x - VZ.x) / VZ.z, uy: (q.y - VZ.y) / VZ.z}; e.stopImmediatePropagation(); e.preventDefault(); board.classList.add('vz-mv'); }
@@ -1541,7 +1541,9 @@ drawCv.addEventListener('pointermove', e => {
   VZ.pts.delete(e.pointerId);
   if (!VZ.pin) return;
   e.stopImmediatePropagation(); if (VZ.pts.size) return;
-  const q = VZ.pin; VZ.pin = null; board.classList.remove('vz-mv'); ghostPanel(false);
+  const q = VZ.pin, w = VZ.tw; VZ.pin = null; board.classList.remove('vz-mv'); ghostPanel(false);
+  // dedos que tocam um depois do outro estão fazendo pontos (dois olhos, por exemplo); juntos, é o gesto de desfazer
+  if (!q.go && t === 'pointerup' && w && w.length === 2 && w[1][0] - w[0][0] > 90 && TAP_K.has(S.ui.tool) && !lockMode && !readyLocked() && !tcHold()){ w.forEach(x => tapPut(x[1])); save(); render(); myContentChanged(); return; }
   if (!q.go && t === 'pointerup' && e.timeStamp - q.t < 380){ render(); const b = q.n > 2 ? '#redoBtn' : '#undoBtn'; if (!$(b).disabled){ q.n > 2 ? redoAct() : undo(); sfx('ui'); dkPulse($(b)); } return; }
   if (VZ.z < 1.18) vzOff();
 }, true));
@@ -1704,6 +1706,14 @@ function drawFill(ctx, st){
   ctx.drawImage(fillCanvas(st), st.x/st.fs, st.y/st.fs, st.w/st.fs, st.h/st.fs);
   ctx.restore();
 }
+/* ---------- toque ou risco ----------
+   Um toque é um ponto redondo do tamanho da ferramenta, mesmo que o dedo escorregue um pouco (TAP_D px): sem isto, a caneta deixava um
+   tracinho e o pincel, um fiapo. Toque sem querer é só o que vem logo depois de mexer nas ferramentas, encostado nelas. Segurar abre a
+   roda, mas quem está desenhando ganha mais tempo antes disso, para o ponto demorado também sair. */
+const TAP_D = {touch:8, pen:4, mouse:3}, TAP_K = new Set(['pen', 'brush', 'marker']), TAP = {ui:0, act:false, last:0};
+const tapSlip = e => e.timeStamp - TAP.ui < 380 && winOn(dpanel) && toBoard(e)[1] > dpanel.offsetTop - 44;
+const tapPut = q => { const p = P(), t = S.ui.tool; if (!p.ref || !p.strokes.length) p.ref = {w:bw, h:bh}; const st = {t, c:S.ui.color, s:+((S.ui.sizes[t] || 8) / mapBase().s).toFixed(2), p:[q]}; tapDot(st); p.strokes.push(st); H().u.push({a:'add', st}); H().r.length = 0; empty.hidden = true; };
+const tapDot = st => { const q = st.p[0].slice(0, 2); if (st.t === 'brush') q.push(1); st.p = [q]; };
 function cancelDrawHold(){ clearTimeout(dlpT); dlpXY = null; }
 drawCv.addEventListener('pointerdown', e => {
   if (tcHold()) return;
@@ -1722,10 +1732,10 @@ drawCv.addEventListener('pointerdown', e => {
     if (delAct){ [...delAct.items].sort((a, b) => a[0] - b[0]).forEach(([i, st]) => p.strokes.splice(Math.min(i, p.strokes.length), 0, st)); delAct = null; }
     ghostPanel(false); render();
     openRing(dlpXY[0], dlpXY[1], 'draw', pid); dlpXY = null;
-  }, 480);
+  }, TAP.last && e.timeStamp - TAP.last < 4000 ? 1100 : 480);
   try{ drawCv.setPointerCapture(e.pointerId); }catch(_){}
-  pkTap = dpPeek ? {id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false} : null;
-  if (dpPeek){ dpPeek = false; placePanel(true); }
+  const slip = tapSlip(e); pkTap = slip || (dpPeek && !TAP.act) ? {id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false} : null;
+  if (dpPeek){ dpPeek = false; placePanel(true); } TAP.act = false;
   const p = P(), tool = S.ui.tool;
   if (tool === 'pick'){ dtPick(e); return; } if (tool === 'move'){ selDown(e); return; }
   ghostPanel(true);
@@ -1733,8 +1743,8 @@ drawCv.addEventListener('pointerdown', e => {
   if (!p.ref || !p.strokes.length) p.ref = {w:bw, h:bh};
   if (tool === 'fill'){ fillPend = {id:e.pointerId, clientX:e.clientX, clientY:e.clientY}; return; }
   const size = (S.ui.sizes[tool] || 8) / mapBase().s;
-  cur = {t:tool, c: tool === 'erase' ? null : S.ui.color, s: +size.toFixed(2), p:[], id:e.pointerId, lt:e.timeStamp, lx:e.clientX, ly:e.clientY, f:1};
-  if (tool === 'spray'){ cur.d = +Math.max(.55, size * .045).toFixed(2); cur.last = toRef(e); sprayAt(cur.last); clearInterval(sprayT); sprayT = setInterval(() => { if (cur && cur.t === 'spray'){ sprayAt(cur.last); queueDraw(); } }, 45); }
+  cur = {t:tool, c: tool === 'erase' ? null : S.ui.color, s: +size.toFixed(2), p:[], id:e.pointerId, lt:e.timeStamp, lx:e.clientX, ly:e.clientY, f:1, dx:e.clientX, dy:e.clientY, far:0};
+  if (tool === 'spray'){ cur.d = +Math.max(.55, size * .045).toFixed(2); cur.last = toRef(e); sprayAt(cur.last, 2); clearInterval(sprayT); sprayT = setInterval(() => { if (cur && cur.t === 'spray'){ sprayAt(cur.last); queueDraw(); } }, 45); }
   else if (SHAPES.has(tool)){ const pt = toRef(e); cur.p = [pt, pt.slice()]; if (FLS.has(tool) && S.ui.fl) cur.fl = 1; }
   else addPoint(e);
   p.strokes.push(cur);
@@ -1768,6 +1778,7 @@ drawCv.addEventListener('pointermove', e => {
   if (cur.t === 'spray'){ for (const ev of (evs.length ? evs : [e])){ cur.last = toRef(ev); sprayAt(cur.last, .5); } }
   else if (SHAPES.has(cur.t)) cur.p[1] = shapeEnd(cur, toRef(e));
   else for (const ev of (evs.length ? evs : [e])) addPoint(ev);
+  cur.far = Math.max(cur.far, Math.hypot(e.clientX - cur.dx, e.clientY - cur.dy));
   const nowS = performance.now(); if (nowS - lastDrawSfx > 70){ lastDrawSfx = nowS; sfx('draw'); }
   queueDraw();
 });
@@ -1792,10 +1803,11 @@ const endStroke = e => {
     delAct = null; ghostPanel(false); render(); return;
   }
   if (!cur || e.pointerId !== cur.id) return;
-  if (cur.tg) cur.p.push(cur.tg);
-  for (const k of ['id','lt','lx','ly','f','last','tg']) delete cur[k];
+  const dot = TAP_K.has(cur.t) && Math.max(cur.far, Math.hypot(e.clientX - cur.dx, e.clientY - cur.dy)) < (TAP_D[e.pointerType] || 3); TAP.last = e.timeStamp;
+  if (dot) tapDot(cur); else if (cur.tg) cur.p.push(cur.tg);
+  for (const k of ['id','lt','lx','ly','f','last','tg','dx','dy','far']) delete cur[k];
   if (SHAPES.has(cur.t) && Math.hypot(cur.p[1][0]-cur.p[0][0], cur.p[1][1]-cur.p[0][1]) < 2 && cur.t !== 'line'){ const p = P(), i = p.strokes.indexOf(cur); if (i >= 0) p.strokes.splice(i, 1); cur = null; ghostPanel(false); render(); return; }
-  const st = cur; H().u.push({a:'add', st}); H().r.length = 0; cur = null; if (e.type === 'pointerup') dtAidFix(st, e.pointerType === 'touch'); else dtAidOff(); if (DTA.st){ st.p = DTA.b; }
+  const st = cur; H().u.push({a:'add', st}); H().r.length = 0; cur = null; if (dot) dtAidOff(); else if (e.type === 'pointerup') dtAidFix(st, e.pointerType === 'touch'); else dtAidOff(); if (DTA.st){ st.p = DTA.b; }
   ghostPanel(false); save(); render(); myContentChanged();
 };
 /* depois do traço: a beirada e a lente leem onde o dedo está; solto o dedo, a lente sai */
@@ -1888,7 +1900,7 @@ function dtColor(e){
   const [X, Y] = toBoard(e), c = DTP.px || (DTP.px = Object.assign(document.createElement('canvas'), {width:1, height:1}).getContext('2d', {willReadFrequently:true}));
   const bg = E('bg'); c.globalCompositeOperation = 'copy'; c.fillStyle = /^#/.test(bg || '') ? bg : '#ffffff'; c.fillRect(0, 0, 1, 1); c.globalCompositeOperation = 'source-over'; c.drawImage(drawCv, Math.max(0, Math.min(drawCv.width - 1, Math.round(X * dpr))), Math.max(0, Math.min(drawCv.height - 1, Math.round(Y * dpr))), 1, 1, 0, 0, 1, 1);
   const d = c.getImageData(0, 0, 1, 1).data, hx = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
-  const near = x => { const h = penColor(x); return /^#[0-9a-f]{6}$/i.test(h) && [1, 3, 5].reduce((a, i) => a + Math.abs(parseInt(h.slice(i, i + 2), 16) - parseInt(hx.slice(i, i + 2), 16)), 0) < 12; }; return PENS.concat(PENS2).find(near) || hx;
+  const near = x => { const h = penColor(x); return /^#[0-9a-f]{6}$/i.test(h) && [1, 3, 5].reduce((a, i) => a + Math.abs(parseInt(h.slice(i, i + 2), 16) - parseInt(hx.slice(i, i + 2), 16)), 0) < 12; }; return PENS.concat(CW_L).find(near) || hx;
 }
 function dtPick(e){
   DTP.id = e.pointerId; if (!DTP.el){ DTP.el = document.createElement('div'); DTP.el.className = 'dt-pk'; DTP.el.hidden = true; board.appendChild(DTP.el); }
@@ -1971,48 +1983,51 @@ function ghostPanel(on){ if (on && dpanel.parentNode !== board) return;
 /* ---------- o estojo (pl-) ----------
    Quatro faixas, sempre na mesma altura: ações da folha e espessura | opções da ferramenta | cores | estojo.
    No estojo ficam cinco objetos com nome (PL_F); cada um mostra a variação em uso e a cor na ponta. As variações, com nome e amostra
-   do traço, ficam na faixa de opções. "Mais cores" troca essa faixa pela segunda fila de cores: o painel nunca muda de tamanho. */
+   do traço, ficam na faixa de opções. "Mais cores" abre a roda (cw-) por cima: o painel nunca muda de tamanho. */
 const PL_F = {tr:{l:'Traço', k:['pen', 'brush', 'marker', 'spray']}, fo:{l:'Forma', k:['line', 'rect', 'ellipse']}, ba:{l:'Balde', k:['fill']}, ap:{l:'Borracha', k:['erase', 'del']}, mo:{l:'Mover', k:['move']}};
 const PL_OF = {}; for (const f in PL_F) PL_F[f].k.forEach(k => PL_OF[k] = f);
-const PL_N = {pen:'Caneta', brush:'Pincel', marker:'Marcador', spray:'Spray', line:'Linha', rect:'Retângulo', ellipse:'Elipse', erase:'Borracha', del:'Traço inteiro'};
+const PL_N = {pen:'Caneta', brush:'Pincel', marker:'Marcador', spray:'Spray', line:'Linha', rect:'Retângulo', ellipse:'Elipse', erase:'Onde passar', del:'Traço inteiro'};
 const PL_TIP = {pick:'Arraste até a cor e solte', move:'Toque num desenho ou cerque vários', fill:'Toque no espaço que quer pintar'};
 const plGap = () => S.ui.gap !== false;   // “Tapa frestas” do balde: ligada de fábrica
-const PL = {more:false, fam:'', op:'', co:'', low:''};
+const PL = {fam:'', op:'', co:'', low:''};
 /* amostras: o que cada variação faz na folha */
 const PL_S = {
   pen:'<path d="M4 14C9 3 13 3 16 10S24 17 28 9 35 5 40 8" stroke-width="2.4"/>',
   brush:'<path class="pl-f" d="M4 15C9 5 13 1.5 17 7.5 20 13 24 15 28 10.5 32 6 36 5 41 6.5 37 7.5 33 10 30 14 25 20 18 18 14.5 12 11.5 8 8 10 4 15z"/>',
-  marker:'<path d="M7 10H37" stroke-width="11" stroke-linecap="butt" opacity=".5"/>',
+  marker:'<path class="pl-f" d="M9 15.5 12 4.5H38L35 15.5z" opacity=".6"/>',
   spray:'<g class="pl-f"><circle cx="8" cy="11" r="1.3"/><circle cx="12" cy="6" r="1.1"/><circle cx="13" cy="13" r="1.7"/><circle cx="17" cy="9" r="1.9"/><circle cx="19" cy="15" r="1.2"/><circle cx="21" cy="5" r="1.2"/><circle cx="23" cy="10.5" r="2.1"/><circle cx="27" cy="14.5" r="1.4"/><circle cx="28" cy="7" r="1.7"/><circle cx="32" cy="11" r="1.6"/><circle cx="36" cy="7.5" r="1.1"/><circle cx="37" cy="13" r="1.1"/></g>',
   line:'<path d="M9 16 35 4" stroke-width="2.4"/>',
   rect:'<rect x="10" y="3" width="24" height="14" rx="1.5" stroke-width="2.4"/>',
   ellipse:'<ellipse cx="22" cy="10" rx="13" ry="7.3" stroke-width="2.4"/>',
-  erase:'<path d="M4 10H15M31 10H40" stroke-width="5"/><path d="M19 10H27" stroke-width="5" opacity=".18"/>',
-  del:'<path d="M4 13C9 3 14 4 18 10S26 16 30 9" stroke-width="2.4" opacity=".4"/><path d="M33 6 40 13M40 6 33 13" stroke-width="2.4"/>',
+  // as duas borrachas: a mesma borracha sobre o mesmo risco. Numa, só falta o pedaço por onde ela passou; na outra, o risco todo se foi
+  erase:'<path d="M3 13C8 6 12 6 16 11M50 8C54 6 57 8 61 12" stroke-width="2.6"/>#',
+  del:'<path d="M3 13C8 6 12 6 16 11S30 17 36 11 54 6 61 12" stroke-width="2.6" stroke-dasharray=".1 5" opacity=".7"/>#',
   gap:'<path class="pl-f" d="M22 3.5a6.8 6.8 0 1 1-6.6 5.2l2.2-3.4A6.8 6.8 0 0 1 22 3.5z" opacity=".45"/><path d="M20 3.3a7 7 0 1 1-4.9 5.6" stroke-width="2.4"/>',
   aid:'<path d="M5 15C6 9 9 12 10 7S14 9 16 5" stroke-width="1.8" opacity=".45"/><path d="M20 10H25M23 7.5 25.5 10 23 12.5" stroke-width="1.8"/><path d="M29 15C30 9 34 5 40 5" stroke-width="2.4"/>',
-  full:'<rect class="pl-f" x="10" y="3" width="24" height="14" rx="1.5"/>',
-  hollow:'<rect x="10" y="3" width="24" height="14" rx="1.5" stroke-width="2.4"/><path d="M13 16 27 4M21 16 32 6.5" stroke-width="1.5" opacity=".5"/>'};
-const plSm = k => `<svg class="pl-sm" viewBox="0 0 44 20" aria-hidden="true">${PL_S[k]}</svg>`;
+  full:'<rect x="10" y="3" width="24" height="14" rx="2.5" stroke-width="2.4"/><rect class="pl-f" x="14" y="7" width="16" height="6" rx="1"/>'};
+const PL_ER = '<g transform="rotate(-24 33 10)"><path class="pl-e" d="M22 4.5h13v11H25a3 3 0 0 1-3-3z"/><path class="pl-e2" d="M22 11.5h13v4H25a3 3 0 0 1-3-3z"/><path class="pl-b" d="M33 4.5h11v11H33z"/><path class="pl-s" d="M33 11.5h11v4H33z"/></g>';
+const plSm = k => PL_OF[k] === 'ap' ? `<svg class="pl-sm pl-sw" viewBox="0 0 64 20" aria-hidden="true">${PL_S[k].replace('#', PL_ER)}</svg>` : `<svg class="pl-sm" viewBox="0 0 44 20" aria-hidden="true">${PL_S[k]}</svg>`;
+/* chave na faixa de opções: ligada, ganha a cor do jogador e um visto */
+const plTg = (id, k, l, on) => `<button class="pl-o pl-x${on ? ' on' : ''}" id="${id}" aria-pressed="${on}"><span class="pl-ic">${plSm(k)}${svg('<path d="M6 12.5l4 4 8-9"/>', 4, 'pl-ck')}</span><span class="pl-on">${l}</span></button>`;
 /* objetos do estojo, de ponta para cima; .pl-c = a tinta */
 const PL_O = {
   pen:'<path class="pl-b" d="M11 21h12v27H11z"/><path class="pl-s" d="M18.5 21H23v27h-4.5z"/><path class="pl-b" d="M11 21l3.3-10h5.4L23 21z"/><path class="pl-s" d="M17.5 11h2.2L23 21h-4.5z"/><path class="pl-c" d="M14.3 11 16 4.4q1-1.8 2 0L19.7 11z"/><path class="pl-c" d="M11 25h12v4H11z"/>',
   brush:'<path class="pl-w" d="M14 22h6l1.5 26h-9z"/><path class="pl-w2" d="M17.5 22H20l1.5 26h-3.3z"/><path class="pl-m" d="M12.5 15h9l-1 8h-7z"/><path class="pl-m2" d="M18 15h3.5l-1 8H18z"/><path class="pl-c" d="M12.5 15.5C10.5 10 15.5 8 16.5 2c4 4 7 8 5 13.5z"/>',
   marker:'<path class="pl-b" d="M8 23h18v25H8z"/><path class="pl-s" d="M20 23h6v25h-6z"/><path class="pl-d" d="M11 16h12l3 7H8z"/><path class="pl-c" d="M12.5 16V8.5L21.5 5v11z"/><path class="pl-c" d="M8 28h18v5H8z"/>',
   spray:'<path class="pl-b" d="M8 22h18v26H8z"/><path class="pl-s" d="M20 22h6v26h-6z"/><path class="pl-m" d="M8 22c0-5 3-7 5-7h8c2 0 5 2 5 7z"/><path class="pl-c" d="M13.5 8.5h7V15h-7z"/><path class="pl-c" d="M8 27h18v7H8z"/><g class="pl-c"><circle cx="9.5" cy="10.5" r="1.3"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="5.5" cy="13" r="1.2"/><circle cx="1.8" cy="10.5" r="1"/><circle cx="2.5" cy="5" r=".9"/></g>',
-  line:'<path class="pl-l" d="M6 31 28 9"/><circle class="pl-k" cx="6" cy="31" r="3.2"/><circle class="pl-k" cx="28" cy="9" r="3.2"/>',
-  rect:'<rect class="pl-l" x="4" y="10" width="26" height="20" rx="2"/>',
-  ellipse:'<ellipse class="pl-l" cx="17" cy="20" rx="13.5" ry="10.5"/>',
-  fill:'<path class="pl-hd" d="M6 15C6 1 28 1 28 15"/><path class="pl-m" d="M5 15h24l-3 23H8z"/><path class="pl-m2" d="M21 15h8l-3 23h-6z"/><ellipse class="pl-c" cx="17" cy="15" rx="12" ry="3.6"/><path class="pl-c" d="M8 16h9v10a2.2 2.2 0 0 1-4.4 0v-4a1.5 1.5 0 0 0-3 0v0a1 1 0 0 1-1.6 0z"/>',
-  erase:'<path class="pl-e" d="M8 23V10q0-4 4-4h10q4 0 4 4v13z"/><path class="pl-e2" d="M20 6h2q4 0 4 4v13h-6z"/><path class="pl-b" d="M6.5 21h21v27h-21z"/><path class="pl-s" d="M20 21h7.5v27H20z"/><path class="pl-d" d="M6.5 25h21v3h-21z"/>',
-  del:'<path class="pl-l" d="M2 15C6 3 11 3 14 9S24 15 31 5"/><path class="pl-e" d="M9 27V12q0-3 3-3h10q3 0 3 3v15z"/><path class="pl-e2" d="M19 9h3q3 0 3 3v15h-6z"/><path class="pl-b" d="M7.5 23h19v25h-19z"/><path class="pl-s" d="M19 23h7.5v25H19z"/><path class="pl-d" d="M7.5 27h19v3h-19z"/>',
-  move:'<rect class="pl-ds" x="4" y="7" width="21" height="19" rx="3"/><path class="pl-b pl-ar" d="M15 15.5 29.5 22.5 23 24.8 20 31.5z"/>'};
+  line:'<path class="pl-b" d="M2 7q0-4 4-4h22q4 0 4 4v41H2z"/><path class="pl-s" d="M26 3h2q4 0 4 4v41h-6z"/><path class="pl-l" d="M8 19.5 20.5 8.5"/>',
+  rect:'<path class="pl-b" d="M2 7q0-4 4-4h22q4 0 4 4v41H2z"/><path class="pl-s" d="M26 3h2q4 0 4 4v41h-6z"/><rect class="pl-l" x="7.5" y="8.5" width="14" height="11" rx="1.5"/>',
+  ellipse:'<path class="pl-b" d="M2 7q0-4 4-4h22q4 0 4 4v41H2z"/><path class="pl-s" d="M26 3h2q4 0 4 4v41h-6z"/><circle class="pl-l" cx="14.5" cy="14.5" r="6.4"/>',
+  fill:'<path class="pl-hd" d="M6 15C6 1 28 1 28 15"/><path class="pl-m" d="M5 15h24l-3 33H8z"/><path class="pl-m2" d="M22 15h7l-3 33h-5.5z"/><ellipse class="pl-c" cx="17" cy="15" rx="12" ry="3.8"/><path class="pl-c" d="M6 16.5c2.5 1.5 6 2.2 10 2.3v8.7a2.3 2.3 0 0 1-4.6 0v-3a1.7 1.7 0 0 0-3.4 0c0 1.5-1.3 1.3-1.4 0z"/>',
+  erase:'<path class="pl-e" d="M7 19V9.5q0-3.5 3.5-4L23 4q4-.5 4 3.5V19z"/><path class="pl-e2" d="M21 4.2 23 4q4-.5 4 3.5V19h-6z"/><path class="pl-b" d="M5.5 17h23v31h-23z"/><path class="pl-s" d="M21 17h7.5v31H21z"/><path class="pl-d" d="M5.5 21h23v3.5h-23z"/>',
+  del:'<path class="pl-e" d="M7 19V9.5q0-3.5 3.5-4L23 4q4-.5 4 3.5V19z"/><path class="pl-e2" d="M21 4.2 23 4q4-.5 4 3.5V19h-6z"/><path class="pl-b" d="M5.5 17h23v31h-23z"/><path class="pl-s" d="M21 17h7.5v31H21z"/><path class="pl-wv" d="M9 27c2.5-5 5-5 7.5-1.5s5 3.5 8-1.5"/>',
+  move:'<path class="pl-b" d="M11.5 22V5a3.1 3.1 0 0 1 6.2 0v7.4a2.7 2.7 0 0 1 5.4 1.2v.8a2.6 2.6 0 0 1 5.2 1.2V28c0 6-3 9.5-6.5 10.5V48H12v-9.5C8 35.5 6.8 31 4 24.5 2 20 .8 17.5 3 16.3c2.3-1.2 4 .7 5.3 2.7z"/><path class="pl-s" d="M23.1 14.4a2.6 2.6 0 0 1 5.2 1.2V28c0 6-3 9.5-6.5 10.5V48h-3.6V37q4.9-2 4.9-8.5z"/><path class="pl-sl2" d="M17.7 12.5V21M23.1 14.8V21"/>'};
 const plOb = k => `<svg class="pl-ob${PL_OF[k] === 'fo' && FLS.has(k) && S.ui.fl ? ' pl-fu' : ''}" viewBox="0 0 34 40" aria-hidden="true">${PL_O[k]}</svg>`;
 const plKey = f => { const L = PL_F[f].k, v = (S.ui.fam || {})[f]; return L.includes(v) ? v : L[0]; };
 /* cor que some no papel: a amostra mostra e um aviso explica */
 const plHex = h => /^#[0-9a-f]{6}$/i.test(h || ''), plLow = c => { const p = E('bg'), k = penColor(c); if (!plHex(p) || !plHex(k)) return false; const x = lum(p), y = lum(k); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) < 1.25; };
 const plNear = (k, bg) => { const m = (bg || '').match(/[\d.]+/g); if (!m || !plHex(k)) return false; const x = lum('#' + m.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('')), y = lum(k); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) < 1.5; };
-const plTool = k => { const u = S.ui; if (PL_OF[k]) (u.fam = u.fam || {})[PL_OF[k]] = k; if (k !== 'pick') PL.more = false; u.tool = k; save(); renderPanel(); };
+const plTool = k => { const u = S.ui; if (PL_OF[k]) (u.fam = u.fam || {})[PL_OF[k]] = k; u.tool = k; save(); renderPanel(); };
 const plIn = L => { if (calm()) return; [...L].forEach((e, i) => e.animate([{opacity:0, transform:'translateY(9px) scale(.94)'}, {opacity:1, transform:'none'}], {duration:240, delay: i * 26, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'backwards'})); };
 /* a peça marcada desliza de uma opção para a outra */
 function plInd(box){ const o = box.querySelector('.pl-o[aria-pressed=true]'), d = box.querySelector('.pl-ind'); if (!d) return; d.style.opacity = o ? 1 : 0; if (o){ d.style.width = o.offsetWidth + 'px'; d.style.transform = `translateX(${o.offsetLeft}px)`; } }
@@ -2023,24 +2038,23 @@ function renderPanel(){
   if (fam && (u.fam || {})[fam] !== tool) (u.fam = u.fam || {})[fam] = tool;
   dpanel.style.setProperty('--pc', col); dpanel.classList.toggle('pl-dk', plNear(col, getComputedStyle(dpanel).backgroundColor));
   // estojo
-  const T = $('#dpTools'); if (!T.children.length) T.innerHTML = Object.entries(PL_F).map(([f, o]) => `<button class="pl-t" data-fam="${f}"><span class="pl-sl${f === 'fo' || f === 'mo' ? ' pl-in0' : ''}"></span><span class="pl-tn">${o.l}</span></button>`).join('');
+  const T = $('#dpTools'); if (!T.children.length) T.innerHTML = Object.entries(PL_F).map(([f, o]) => `<button class="pl-t" data-fam="${f}"><span class="pl-sl"></span><span class="pl-tn">${o.l}</span></button>`).join('');
   [...T.children].forEach(b => { const f = b.dataset.fam, k = plKey(f), on = f === fam, id = k + (u.fl ? 1 : 0), s = b.firstChild; b.setAttribute('aria-pressed', on); b.disabled = lim && f === 'mo'; b.setAttribute('aria-label', PL_F[f].l + (PL_N[k] && PL_N[k] !== PL_F[f].l ? ': ' + PL_N[k] : ''));
     if (s._k !== id){ const was = s._k; s._k = id; s.innerHTML = plOb(k); if (was && !calm()) s.firstChild.animate([{transform:'translateY(100%)'}, {transform:'none'}], {duration:300, easing:'cubic-bezier(.3,1.35,.5,1)', composite:'add'}); } });
   // cores
-  const uniq = x => x !== 'ink' && String(x).toLowerCase() === String(penColor('ink')).toLowerCase() ? '#ff6fd8' : x, A = PENS.map(uniq), B = PENS2, c = String(col).toLowerCase();
+  const uniq = x => x !== 'ink' && String(x).toLowerCase() === String(penColor('ink')).toLowerCase() ? '#ff6fd8' : x, A = PENS.map(uniq), c = String(col).toLowerCase();
   const same = x => u.color === x || String(penColor(x)).toLowerCase() === c, pen = x => `<button class="pen pl-p" data-pen="${x}" aria-label="Cor" style="background:${penColor(x)}" aria-pressed="${same(x)}"></button>`;
-  const inA = A.some(same), inB = B.some(same), cust = `<label class="pen pl-p custom" aria-pressed="${!inA && !inB}" aria-label="Escolher outra cor" style="--c:${inA || inB ? 'var(--panel)' : c}"><span>${inA || inB ? svg('<path d="M12 6v12M6 12h12"/>', 3, 'pl-mi') : ''}</span><input type="color" id="penCustom" value="${plHex(c) ? c : '#ffffff'}"></label>`;
+  const inA = A.some(same);
   const pk = `<button class="pl-p pl-pk" data-plpk aria-label="Conta-gotas" aria-pressed="${tool === 'pick'}">${svg(TOOLS.pick.i, 1.9, 'pl-pi')}</button>`;
-  const hB = B.map(pen).join('') + cust, hA = A.map(pen).join('') + pk + `<button class="pl-p pl-mo" data-plmo aria-label="Mais cores" aria-expanded="${PL.more}" aria-pressed="${!inA && !PL.more}" style="--c:${inA || PL.more ? 'var(--panel)' : c}"><i class="pl-mc">${PL.more ? svg('<path d="M6 9.5l6 6 6-6"/>', 3, 'pl-mi') : ''}</i></button>`;
+  const hA = A.map(pen).join('') + pk + `<button class="pl-p pl-mo" data-plmo aria-label="Mais cores" aria-haspopup="dialog" aria-pressed="${!inA}" style="--c:${inA ? 'var(--panel)' : c}"><i class="pl-mc"></i></button>`;
   const C = $('#dpColors'); if (PL.co !== hA){ PL.co = hA; C.innerHTML = hA; } C.classList.toggle('pl-off', inert);
   // opções da ferramenta (ou a segunda fila de cores)
-  const O = $('#plOp'), key = PL.more ? 'cores' : fam || 'pick', ks = fam && PL_F[fam].k.length > 1 ? PL_F[fam].k : null, aid = DTA_T.has(tool), fl = FLS.has(tool);
+  const O = $('#plOp'), key = fam || 'pick', ks = fam && PL_F[fam].k.length > 1 ? PL_F[fam].k : null, aid = DTA_T.has(tool), fl = FLS.has(tool);
   let html;
-  if (PL.more) html = hB;
-  else if (!ks) html = `<p class="pl-tip"><span class="pl-tx">${PL_TIP[tool]}</span></p>` + (tool === 'fill' ? `<button class="pl-o pl-x${plGap() ? ' on' : ''}" id="plGap" aria-pressed="${plGap()}">${plSm('gap')}<span class="pl-on">Tapa frestas</span></button>` : '');
+  if (!ks) html = `<p class="pl-tip"><span class="pl-tx">${PL_TIP[tool]}</span></p>` + (tool === 'fill' ? plTg('plGap', 'gap', 'Tapa frestas', plGap()) : '');
   else html = '<i class="pl-ind"></i>' + ks.map(k => `<button class="pl-o" data-tool="${k}" aria-pressed="${k === tool}">${plSm(k)}<span class="pl-on">${PL_N[k]}</span></button>`).join('')
-    + (fam === 'tr' || (fam === 'fo' && !fl) ? `<button class="pl-o pl-x${dtAid() ? ' on' : ''}" id="dtAid" aria-pressed="${dtAid()}">${plSm('aid')}<span class="pl-on">Ajuda</span></button>` : fl ? `<button class="pl-o pl-x" id="dpFill" aria-pressed="${!!u.fl}">${plSm(u.fl ? 'full' : 'hollow')}<span class="pl-on">${u.fl ? 'Cheia' : 'Vazia'}</span></button>` : '');
-  O.className = 'pl-op' + (PL.more ? ' pl-cs' : !ks ? ' pl-t1' + (tool === 'fill' ? ' pl-t2' : '') : ''); O.style.setProperty('--n', ks ? ks.length + (fam === 'ap' ? 0 : 1) : 1);
+    + (fam === 'tr' || (fam === 'fo' && !fl) ? plTg('dtAid', 'aid', 'Ajuda', dtAid()) : fl ? plTg('dpFill', 'full', 'Cheia', !!u.fl) : '');
+  O.className = 'pl-op' + (!ks ? ' pl-t1' + (tool === 'fill' ? ' pl-t2' : '') : ''); O.style.setProperty('--n', ks ? ks.length + (fam === 'ap' ? 0 : 1) : 1);
   if (PL.op !== html){ const from = O.querySelector('.pl-ind'), fr = from && PL.fam === key ? [from.style.transform, from.style.width, from.style.opacity] : null, first = !PL.op; PL.op = html; O.innerHTML = html; const d = O.querySelector('.pl-ind');
     if (d && fr){ d.style.transform = fr[0]; d.style.width = fr[1]; d.style.opacity = fr[2]; void d.offsetWidth; } else if (!first && PL.fam !== key) plIn(O.querySelectorAll('.pl-o,.pl-p,.pl-tip')); }
   PL.fam = key; plInd(O);
@@ -2053,15 +2067,68 @@ function renderPanel(){
 }
 new ResizeObserver(() => plInd($('#plOp'))).observe($('#plOp'));
 $('#dpTools').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b || b.disabled) return; if (PL_OF[S.ui.tool] !== b.dataset.fam) sfx('ui'); plTool(plKey(b.dataset.fam)); });
-$('#plOp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pen) return plCor(b); if (b.id === 'dtAid') return dtAidTog(); if (b.id === 'plGap'){ S.ui.gap = !plGap(); save(); renderPanel(); dkPulse($('#plGap')); toast(plGap() ? 'A tinta fica dentro, mesmo com uma fresta no contorno' : 'A tinta escapa por qualquer fresta do contorno'); return; } if (b.id === 'dpFill'){ S.ui.fl = !S.ui.fl; save(); renderPanel(); return; } if (b.dataset.tool) plTool(b.dataset.tool); });
-function plCor(b){ const u = S.ui; u.color = b.dataset.pen; if (u.tool === 'erase' || u.tool === 'del') u.tool = u.last || 'pen'; if (u.tool === 'move' && SEL.L.length) selColor(u.color); if (u.tool === 'pick') u.tool = u.last || 'pen'; PL.more = false; save(); renderPanel(); plWarn(); }
+$('#plOp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'dtAid') return dtAidTog(); if (b.id === 'plGap'){ S.ui.gap = !plGap(); save(); renderPanel(); dkPulse($('#plGap')); toast(plGap() ? 'A tinta fica dentro, mesmo com uma fresta no contorno' : 'A tinta escapa por qualquer fresta do contorno'); return; } if (b.id === 'dpFill'){ S.ui.fl = !S.ui.fl; save(); renderPanel(); return; } if (b.dataset.tool) plTool(b.dataset.tool); });
+function plCor(b){ const u = S.ui; u.color = b.dataset.pen; if (u.tool === 'erase' || u.tool === 'del') u.tool = u.last || 'pen'; if (u.tool === 'move' && SEL.L.length) selColor(u.color); if (u.tool === 'pick') u.tool = u.last || 'pen'; save(); renderPanel(); plWarn(); }
 function plWarn(){ const u = S.ui; if (plLow(u.color)){ if (PL.low !== u.color) toast('Esta cor quase não aparece nesta folha'); PL.low = u.color; } else PL.low = ''; }
 $('#dpColors').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pen) return plCor(b);
   if ('plpk' in b.dataset){ plTool(S.ui.tool === 'pick' ? S.ui.last || 'pen' : 'pick'); return; }
-  if ('plmo' in b.dataset){ PL.more = !PL.more; renderPanel(); sfx('ui'); } });
-['#dpColors', '#plOp'].forEach(q => { $(q).addEventListener('input', plCust); $(q).addEventListener('change', e => { if (e.target.id === 'penCustom'){ PL.more = false; if (S.ui.tool === 'pick' || S.ui.tool === 'erase' || S.ui.tool === 'del') S.ui.tool = S.ui.last || 'pen'; renderPanel(); plWarn(); } }); });
-function plCust(e){ if (e.target.id !== 'penCustom') return; S.ui.color = e.target.value; e.target.parentNode.style.setProperty('--c', e.target.value); dpanel.style.setProperty('--pc', e.target.value); save(); }
+  if ('plmo' in b.dataset){ sfx('ui'); cwPen(b); } });
+/* ---------- a roda de cores (cw-) ----------
+   Uma janelinha só para toda cor livre do app (lápis, cor do jogador, tinta, papel e degradê), no lugar da caixa de barras do sistema:
+   cores prontas em cima; embaixo, a roda (volta = cor, do meio para fora = mais viva), a faixa de claro e escuro e as últimas usadas (S.ui.rc).
+   Cor pronta escolhe e fecha; na roda a cor vale na hora e a janela fica. Todo <input type="color"> do app abre por aqui (cwInput). */
+const CW_L = ['#ffd1dc', '#ffcdb8', '#ffe3a8', '#fff6b0', '#d6f2b8', '#b8efd8', '#bfe8ff', '#c3d0ff', '#ddc8ff', '#f7c9f2',
+  '#ff8fb5', '#ff7a5c', '#ff9d3c', '#ffd21f', '#9be04a', '#2fd3a0', '#35c9f0', '#5b8cff', '#9a6bff', '#e85bd8',
+  '#d81b60', '#e02b20', '#ef6c00', '#d9a400', '#0f7a3d', '#0fb5a6', '#0b8fc4', '#2455e0', '#6a35d9', '#b3209f',
+  '#7a0f3a', '#a3122e', '#8a3d00', '#6e5300', '#2a5c10', '#0a5a45', '#0a4f70', '#1f3fa8', '#3a1a86', '#63105a',
+  '#ffe4cf', '#f6cfa6', '#d99a66', '#8a4b20', '#5a3218', '#ffffff', '#cfd3d8', '#8b9099', '#4b4f57', '#141414'];
+const CW = {el:null, o:null, h:0, s:0, v:1, c:'', c0:''};
+const cwHsv = x => { const [r, g, b] = hex2rgb(x).map(v => v / 255), M = Math.max(r, g, b), d = M - Math.min(r, g, b); return [d ? 60 * (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, M ? d / M : 0, M]; };
+const cwRgb = (h, s, v) => [5, 3, 1].map(n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); });
+const cwHex = (h, s, v) => '#' + cwRgb(h, s, v).map(x => x.toString(16).padStart(2, '0')).join('');
+function cwOpen(o){
+  if (winOn(CW.el)) cwClose();
+  const c = plHex(o.c) ? o.c.toLowerCase() : '#ffffff', e = document.createElement('div'), rc = (S.ui.rc || []).filter(plHex).slice(0, 8); e.id = 'cwBox'; e.className = 'cw-ov'; CW.el = e; CW.o = o; CW.c0 = CW.c = c; [CW.h, CW.s, CW.v] = cwHsv(c); CW.used = false;
+  const sw = x => `<button class="cw-p" data-cw="${x}" style="background:${x}" aria-label="Cor" aria-pressed="${x === c}"></button>`;
+  e.innerHTML = `<div class="cw-bx" role="dialog" aria-label="Escolher cor"><div class="cw-g">${CW_L.map(sw).join('')}</div>
+    <div class="cw-r"><div class="cw-w"><canvas class="cw-cv" width="320" height="320"></canvas><i class="cw-dk"></i><i class="cw-k"></i></div>
+      <div class="cw-s"><span class="cw-t">Suas cores</span><div class="cw-rc">${Array.from({length:8}, (_, i) => rc[i] ? sw(rc[i]) : '<i class="cw-p cw-nil"></i>').join('')}</div>
+        <div class="cw-v" role="slider" tabindex="0" aria-label="Claro e escuro" aria-valuemin="0" aria-valuemax="100"><i class="cw-vk"></i></div>
+        <div class="cw-f"><button class="cw-ba" data-cwba aria-label="Voltar à cor de antes"><i class="cw-n"></i><i class="cw-o" style="background:${c}"></i></button><button class="nbtn pri press cw-ok" data-cwok>Pronto</button></div></div></div></div>`;
+  document.body.appendChild(e);
+  // a roda, pintada ponto a ponto uma vez
+  const cv = e.querySelector('.cw-cv'), x = cv.getContext('2d'), im = x.createImageData(320, 320); for (let j = 0, k = 0; j < 320; j++) for (let i = 0; i < 320; i++, k += 4){ const u = i - 159.5, w = j - 159.5, d = Math.hypot(u, w); if (d > 160) continue; const q = cwRgb((Math.atan2(w, u) * 57.2958 + 450) % 360, Math.min(1, d / 157), 1); im.data[k] = q[0]; im.data[k+1] = q[1]; im.data[k+2] = q[2]; im.data[k+3] = 255 * Math.min(1, 160 - d); } x.putImageData(im, 0, 0);
+  const bx = e.firstChild, a = o.near.getBoundingClientRect(), pn = dpanel.contains(o.near) ? dpanel.getBoundingClientRect() : null, W = Math.min(396, innerWidth - 16);
+  bx.style.width = W + 'px'; const Hb = bx.offsetHeight, l = Math.max(8, Math.min(innerWidth - W - 8, pn ? pn.left + (pn.width - W) / 2 : a.left + a.width / 2 - W / 2)), t = Math.max(8, Math.min(innerHeight - Hb - 10, pn ? pn.bottom - Hb : a.bottom + 10 + Hb < innerHeight ? a.bottom + 10 : innerWidth < 600 ? innerHeight - Hb - 10 : a.top - Hb - 10));
+  bx.style.left = l + 'px'; bx.style.top = t + 'px'; bx.style.transformOrigin = `${a.left + a.width / 2 - l}px ${a.top + a.height / 2 - t}px`;
+  if (!calm()) bx.animate([{opacity:0, transform:'scale(.3)'}, {opacity:1, offset:.35}, {opacity:1, transform:'none'}], {duration:340, easing:'cubic-bezier(.3,1.2,.4,1)'});
+  const wh = e.querySelector('.cw-w'), vb = e.querySelector('.cw-v');
+  const drag = (el, f) => { let id = null; el.addEventListener('pointerdown', v => { if (id !== null) return; v.preventDefault(); id = v.pointerId; try{ el.setPointerCapture(id); }catch(_){} f(v); }); el.addEventListener('pointermove', v => { if (v.pointerId === id) f(v); }); ['pointerup', 'pointercancel'].forEach(k => el.addEventListener(k, v => { if (v.pointerId === id) id = null; })); };
+  drag(wh, v => { const r = wh.getBoundingClientRect(), u = v.clientX - r.left - r.width / 2, w = v.clientY - r.top - r.height / 2, d = Math.hypot(u, w) / (r.width / 2); if (CW.v < .12) CW.v = 1;   // no preto a roda não mudaria nada
+    if (d > .04) CW.h = (Math.atan2(w, u) * 57.2958 + 450) % 360; CW.s = d < .07 ? 0 : Math.min(1, d); cwSet(); });
+  drag(vb, v => { const r = vb.getBoundingClientRect(); CW.v = Math.max(0, Math.min(1, (v.clientX - r.left - 13) / (r.width - 26))); cwSet(); });
+  vb.addEventListener('keydown', v => { const d = {ArrowRight:.05, ArrowUp:.05, ArrowLeft:-.05, ArrowDown:-.05}[v.key]; if (d){ v.preventDefault(); CW.v = Math.max(0, Math.min(1, CW.v + d)); cwSet(); } });
+  let dn = 0; e.addEventListener('pointerdown', v => { dn = v.target === e ? 1 : 0; });
+  e.addEventListener('click', v => { if (v.target === e){ if (dn) cwClose(); return; } const b = v.target.closest('button'); if (!b) return; sfx('ui'); if (b.dataset.cw){ CW.c = b.dataset.cw; CW.used = !CW_L.includes(CW.c); o.inp(CW.c); cwClose(); } else if ('cwba' in b.dataset){ [CW.h, CW.s, CW.v] = cwHsv(CW.c0); cwSet(CW.c0); } else cwClose(); });
+  cwPaint();
+}
+function cwSet(c){ CW.c = c || cwHex(CW.h, CW.s, CW.v); CW.used = !c; cwPaint(); CW.o.inp(CW.c); }
+function cwPaint(){
+  const e = CW.el, q = s => e.querySelector(s), a = (CW.h - 90) / 57.2958; q('.cw-dk').style.opacity = 1 - CW.v; q('.cw-n').style.background = CW.c;
+  const k = q('.cw-k'); k.style.left = 50 + Math.cos(a) * CW.s * 50 + '%'; k.style.top = 50 + Math.sin(a) * CW.s * 50 + '%'; k.style.background = CW.c;
+  const v = q('.cw-v'), vk = q('.cw-vk'); v.style.background = `linear-gradient(to right,#000 13px,${cwHex(CW.h, CW.s, 1)} calc(100% - 13px))`; v.setAttribute('aria-valuenow', Math.round(CW.v * 100)); vk.style.left = `calc(13px + (100% - 26px) * ${CW.v.toFixed(3)})`; vk.style.background = CW.c;
+}
+function cwClose(){
+  const e = CW.el, o = CW.o; if (!e || e._bye) return; if (CW.used) S.ui.rc = [CW.c, ...(S.ui.rc || []).filter(x => x !== CW.c)].slice(0, 8); save(); CW.el = null;
+  winBye(e, () => e.remove(), [{opacity:1}, {opacity:0}], {duration:150}); if (!calm()) e.firstChild.animate([{transform:'none'}, {transform:'scale(.6)'}], {duration:150, easing:'ease-in', fill:'forwards'}); if (o.end) o.end(CW.c, CW.c !== CW.c0);
+}
+function cwPen(b){
+  cwOpen({c: penColor(S.ui.color), near: b, pen: 1, inp(c){ const u = S.ui; u.color = c; if (u.tool === 'erase' || u.tool === 'del' || u.tool === 'pick') u.tool = u.last || 'pen'; dpanel.style.setProperty('--pc', c); cancelAnimationFrame(CW.r); CW.r = requestAnimationFrame(renderPanel); },
+    end(c, ch){ if (ch && S.ui.tool === 'move' && SEL.L.length) selColor(c); save(); renderPanel(); if (ch) plWarn(); }});
+}
+document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('input[type=color]'); if (!i) return; e.preventDefault(); const q = i.id ? '#' + i.id : i.dataset.custom ? `[data-custom="${i.dataset.custom}"]` : `[data-gstop="${i.dataset.gstop}"]`, at = () => i.isConnected ? i : $(q) || i;
+  cwOpen({c: i.value, near: i.parentNode, inp(c){ const x = at(); x.value = c; x.dispatchEvent(new Event('input', {bubbles:true})); }, end(c, ch){ if (ch) at().dispatchEvent(new Event('change', {bubbles:true})); }}); }, true);
 $('#dpSize').addEventListener('input', e => { S.ui.sizes[S.ui.tool] = +e.target.value; save(); renderPanel(); sizePreview(true); });
 /* prévia flutuante do pincel no tamanho real, acima do controle */
 const szPv = document.createElement('div'); szPv.className = 'szpv'; szPv.innerHTML = '<i></i><b></b>'; document.body.appendChild(szPv);
@@ -2101,6 +2168,7 @@ function placePanel(animate){
     mb.innerHTML = svg(pin ? '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>' : '<path d="M6 9.5l6 6 6-6"/>', 2); }
   // a barra e o botão dela trocam de lugar: um murcha enquanto o outro nasce
   const go = [{opacity:1, scale:'1'}, {opacity:0, scale:'.86'}], fast = {duration:150}; winShow(dpanel, show && !min, go, fast); winShow(dfab, show && min, go, fast);
+  if ((!show || min) && CW.el && CW.o.pen) cwClose();
   if (!show) return;
   const el = min ? dfab : dpanel;
   const w = el.offsetWidth, h = el.offsetHeight;
@@ -2141,7 +2209,7 @@ function makeDraggable(handle, el, onTap){
 }
 makeDraggable($('#dpGrip'), dpanel);
 makeDraggable(dfab, dfab, () => { dpPeek = true; placePanel(true); });
-dpanel.addEventListener('pointerdown', e => e.stopPropagation());
+dpanel.addEventListener('pointerdown', e => { e.stopPropagation(); TAP.ui = e.timeStamp; if (e.target.closest('[data-fam],[data-tool],[data-pen],#dpSize')) TAP.act = true; });
 
 /* ================= sons (sintetizados, sem arquivos) ================= */
 const SOUNDS = [['auto','Do tema'],['suave','Suave'],['maquina','Máquina'],['arcade','Arcade'],['bolhas','Bolhas'],['giz','Giz'],['neon','Neon'],['off','Sem som']];
