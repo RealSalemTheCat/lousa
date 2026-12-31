@@ -696,3 +696,14 @@ Pedido (30/12): no Junta 5, quem saía ou não escrevia sumia da fila do alto, e
 3. **Onde**: Junta 5 e Adedonha (celular e Telão), Segue o Fluxo e Riscão (Telão), Rabisco, Impostor e É a Sua Cara (os dois), saco preto no Telão. No Super Senha as equipes já mostravam todos.
 
 Teste: `node tests/fila-todos.js`.
+
+## 39. Aba Jogar sem opção solta e sem ação da lousa na partida (feito no branch; falta publicar e o dono conferir)
+
+Pedido (31/12): as opções de tempo ficavam soltas entre o jogo atual e a lista de jogos; “Revelar agora” aparecia no Riscão e revelava a lousa livre; o botão de encerrar era translúcido.
+
+1. **Causa**: “Revelar agora” olhava só se a sala estava escrevendo, então aparecia em sete jogos que não usam a lousa livre. Agora só a lousa livre e a escrita do Segue o Fluxo revelam, e a ação confere de novo antes de agir.
+2. **Lugar**: as ações da lousa livre foram para dentro do cartão dela. Tempo e regras da lousa ganharam título e só existem onde valem. “Som e visual do tempo” fica em Ajustes › Som.
+3. **Atalhos** (segurar a lousa): “Mostrar” e “Cronômetro” somem quando não servem ao jogo.
+4. **Cor cheia**: Recomeçar, Encerrar sala, Excluir jogador, o X das janelas e o rodapé do Impostor e do É a Sua Cara.
+
+Teste: `node tests/rodada.js` (REVELA, VIDRO).

@@ -304,6 +304,9 @@ Preparação dos jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo usa
 - `mnPick` = peças com ícone, para a escolha que muda o jogo; `seg()` = o resto das escolhas; `mnG`/`mnP`/`mnTog` = chave com ícone; `mnRange` = faixa que enche; `mnRow`/`mnCol` = linha com controle ao lado ou embaixo; `mnLink` = linha que abre outra página; `mnCount` = contagem com botões. Título `.mgt` fora do grupo, linhas dentro de `.mgroup`, descrição por `optD`/`optN`. O nome vem sempre primeiro na linha. Ícone e cor de cada chave: `MN_K`; desenhos: `MN_I`.
 - Valor comprido à direita de um `mnLink` espreme o nome: ponha-o embaixo, com `optN`.
 - **Sala com três abas** (escolha do dono: as opções soltas confundiam): **Pessoas** (código, convidar, quem está), **Jogar** (o que acontece agora, tempo e a estante de jogos) e **Placar**. O que é regra da lousa livre mora na página "Regras da lousa" (`gtab = 'rodada'`, aberta por Jogar, com seta de volta); num jogo com tempo próprio ela não existe (`lsOn()`). Opção nova: pergunte primeiro se é de pessoas, do jogo ou de pontos; nada fica solto.
+- **Nada solto entre o cartão do jogo e a lista de jogos** (queixa do dono): as ações de agora moram **dentro** do cartão do alto (Recomeçar e Voltar ao jogo; na lousa livre, Revelar agora e Nova rodada). Abaixo dele só entra um grupo com título, e só onde o tempo da lousa é o da rodada (lousa livre, Segue o Fluxo e a escrita do Junta 5). “Som e visual do tempo” fica em Ajustes › Som e na preparação.
+- **Ação da lousa livre não aparece nem age numa partida que não a usa** (Revelar, Nova rodada, Mostrar, cronômetro dos atalhos): pergunte a `lsOn()` ou `rdLive()`; `revealAll` e `newRound` também conferem.
+- **Botão tem sempre fundo de cor cheia**, inclusive o X, o perigoso (`nbtn danger`) e o rodapé dos palcos (`--pnb`). `node tests/rodada.js` falha com REVELA e VIDRO.
 - Remover alguém e zerar o placar pedem confirmação no meio da tela.
 - Conferir: `node tests/apertado.js` (PECA = texto justo numa peça), `tests/vitrine.js`, `tests/descricoes.js`.
 
@@ -558,7 +561,7 @@ Fica nos três pontinhos, em janela própria (`win = 'lab'`, `labHTML`). O item 
   - `vitrine.js`: janela da Sala com altura fixa (abas paradas) e os cartões da vitrine em 5 celulares.
   - `relogios.js`: todo prazo de todos os jogos aparece no relógio do app, no celular e no Telão.
   - `minuto.js`: o Salto nas telas de verdade, a opção e a amostra (`FOTOS=1` grava quadros).
-  - `rodada.js`: "Regras da lousa" durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO e LIVRE.
+  - `rodada.js`: "Regras da lousa" durante os jogos com tempo próprio (sem "Iniciar", que trocava o tempo do jogo); falha com INICIAR, FASE, TEMPO, LIVRE, REVELA (ação da lousa dentro de um jogo) e VIDRO (botão semitransparente).
   - `descricoes.js`: botão de descrições e textos das opções em todos os jogos.
   - `ajustes.js`: abrir e fechar Ajustes, Tema e Jogador na escrita do Conexões; falha com VOLTA, TEXTO, TOQUES, FASE e LOUSA.
   - `nomes.js`: nome de jogador sem espaço sobrando (digitado, salvo no celular ou vindo de versão antiga). Nome novo que entra no app passa por `nmFix`; mensagem da sala, por `nmMsg`.

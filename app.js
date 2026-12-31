@@ -663,7 +663,7 @@ function cardBye(el, end){
    nó, porque a tela é refeita. html = o que vem depois (serve para saber quem sai antes de sair).
    A lista que rola precisa ser position:relative no app.css: a linha que sai é solta (absolute) e, sem isso, escapa do recorte da lista e
    aparece por cima do que está fora dela. Com a lista rolada, o que muda acima da tela não pode empurrar o que a pessoa vê (flHold) */
-const FL_BOX = '.mgroup,.mn-ls,.sec,.plist,.adp-l,.ss-nml,.pd-l,.pd-g', FL_NO = 'script,style,.feed,.room-act,.gpick,.fl-out';
+const FL_BOX = '.mgroup,.mn-ls,.sec,.plist,.adp-l,.ss-nml,.pd-l,.pd-g', FL_NO = 'script,style,.feed,.gpick,.fl-out';
 function rowKeys(root){
   const M = new Map(), n = {}, put = (e, k) => { k += '#' + (n[k] = (n[k] || 0) + 1); M.set(k, e); };
   const lb = e => { const f = e.matches('.mrow,.f-row,.f-stack') ? e.firstElementChild : e.querySelector('b,.f-lb'); return (f ? f.textContent : '').trim().slice(0, 40); };
@@ -2247,7 +2247,7 @@ function ringDefs(kind){
       {label:'Apagar', icon: inErase ? TOOLS[u.tool].i : TOOLS.erase.i, on: inErase, sub:'erasers'},
       {label:'Cores', color: penColor(u.color), sub:'colors'},
       {label:'Desfazer', icon:RI.undo, off: !h.u.length, act: undo},
-      {label:'Refazer', icon:RI.redo, off: !h.r.length, act: redoAct}].concat(NET.role !== 'guest' ? [{label:'Cronômetro', icon:RI.clock, on: TM.run || TM.paused, sub:'timer'}] : []);
+      {label:'Refazer', icon:RI.redo, off: !h.r.length, act: redoAct}].concat(NET.role !== 'guest' && (lsOn() || TM.run || TM.paused) ? [{label:'Cronômetro', icon:RI.clock, on: TM.run || TM.paused, sub:'timer'}] : []);
   }
   if (kind === 'timer'){
     const back = RG.base || 'text', canStart = !G || G.mode === 'fluxo';
@@ -2273,22 +2273,22 @@ function ringDefs(kind){
   const P0 = P(), boss = NET.role !== 'guest';
   if (!boss){
     // convidado: o que ele mais precisa durante a rodada, sem repetir os botões da tela
-    const L = [{label:'Mostrar', icon:RI.show, act: present}];
-    if (roomWriting() && revTogether() && !(NET.myReady && !canUndoReady())) L.push({label: NET.myReady ? 'Desfazer Pronto' : 'Pronto', icon: NET.myReady ? RI.undo : RI.check, on: NET.myReady, act(){ setReady(!NET.myReady); }});
+    const L = bdMine() ? [] : [{label:'Mostrar', icon:RI.show, act: present}];
+    if (rdLive() && roomWriting() && revTogether() && !(NET.myReady && !canUndoReady())) L.push({label: NET.myReady ? 'Desfazer Pronto' : 'Pronto', icon: NET.myReady ? RI.undo : RI.check, on: NET.myReady, act(){ setReady(!NET.myReady); }});
     L.push({label:'Reagir', emo:'😂', sub:'react'});
     if (TM.run) L.push({label:'Pedir mais tempo', icon:RI.clock, off: Date.now() - (NET.askT || 0) < 20000, act: askMoreTime});
-    if (roomWriting()) L.push({label:'Quem falta', icon:RI.user, act(){ const miss = roomPlayers().filter(r => !r.ready && !r.spect).map(r => r.name || 'Jogador'); toast(miss.length ? `Faltam: ${miss.join(', ')}` : 'Todos prontos!'); }});
+    if (rdLive() && roomWriting()) L.push({label:'Quem falta', icon:RI.user, act(){ const miss = roomPlayers().filter(r => !r.ready && !r.spect).map(r => r.name || 'Jogador'); toast(miss.length ? `Faltam: ${miss.join(', ')}` : 'Todos prontos!'); }});
     L.push({label:'Placar', icon:RI.trophy, act(){ openSheet('room', 'placar'); }});
     L.push({label:'Jogo', icon:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>', act(){ openSheet('room', 'modos'); }});
     L.push({label:'Limpar', icon:RI.trash, off: !(P0.text || P0.strokes.length), act(){ $('#clearBtn').click(); }});
     L.push({label:'Mais', icon:UI.sliders, sub:'more'});
     return L;
   }
-  const list = [{label:'Mostrar', icon:RI.show, act: present}];
+  const own = !lsOn(), list = bdMine() ? [] : [{label:'Mostrar', icon:RI.show, act: present}];
   if (lockMode) list.push({label:'Destravar quadro', icon:RI.lockOpen, act: unlockAll});
   if (TM.run) list.push({label:'Pausar tempo', icon:RI.pause, act(){ pauseTimer(); }});
   else if (TM.paused) list.push({label:'Continuar tempo', icon:RI.play, act(){ resumeTimer(); }});
-  list.push({label:'Cronômetro', icon:RI.clock, on: TM.run || TM.paused, sub:'timer'});
+  if (!own || TM.run || TM.paused) list.push({label:'Cronômetro', icon:RI.clock, on: TM.run || TM.paused, sub:'timer'});
   if (NET.role === 'host' && !G){
     if (NET.phase === 'writing') list.push({label:'Revelar todos', icon:RI.eye, act: revealAll});
     else list.push({label:'Nova rodada', icon:RI.redo, act: newRound});
@@ -3069,7 +3069,7 @@ function cfgHTML(){
     <div class="mgroup">${mnCol('Efeitos animados', seg('fx', [['auto', 'Automático'], ['full', 'Completos'], ['lite', 'Leves']], fx))}${optN(fx === 'lite' ? 'Fundos animados ficam parados e os painéis sem desfoque. Mais leve para o aparelho.' : fx === 'full' ? 'Tudo ligado, mesmo que o aparelho engasgue.' : fxSlowDev() ? 'Este aparelho engasgou com os efeitos, então eles estão leves aqui. Escolha Completos para ligar tudo.' : 'Ficam leves sozinhos se o aparelho engasgar.')}
       ${innerWidth >= 900 ? mnCol('Painéis', seg('panes', [['side', 'Ao lado'], ['center', 'No centro']], g.panes === 'center' ? 'center' : 'side')) : ''}</div>
     <div class="mgt">Som</div>${mnRange('volIn', 'music', 'Volume', vol, 5, 100)}
-    <div class="mgroup">${mnG('mute', g.mute, 'Mudo')}</div>${mnPick('sound', SOUNDS.map(([v, l]) => [v, l, v === 'auto' ? (SOUNDS.find(x => x[0] === (THEME_SND[P().theme] || 'suave')) || ['', 'Suave'])[1] : '', ...(SI[v] || ['music'])]), P().sound || 'auto', 4)}
+    <div class="mgroup">${mnG('mute', g.mute, 'Mudo')}${NET.role === 'guest' ? '' : tjLink()}</div>${mnPick('sound', SOUNDS.map(([v, l]) => [v, l, v === 'auto' ? (SOUNDS.find(x => x[0] === (THEME_SND[P().theme] || 'suave')) || ['', 'Suave'])[1] : '', ...(SI[v] || ['music'])]), P().sound || 'auto', 4)}
     <div class="mgt">Lousa</div><div class="mgroup">${mnG('rotate', g.rotate, 'Girar ao mostrar')}${mnCol('Sentido do giro', seg('rot', [['left', 'Esquerda'], ['right', 'Direita']], g.rotDir))}${mnG('rotAuto', g.rotAuto !== false, 'Desenhos em pé não giram')}
       ${mnG('intro', g.intro, 'Animações de transição')}${mnG('editMsg', g.editMsg, 'Aviso ao voltar')}${mnG('portraitWrite', g.portraitWrite !== false, 'Escrever só com o celular em pé')}</div>
     <div class="mgt">Balões</div><div class="mgroup">${mnCol('Quantos aparecem', seg('balf', [['0', 'Nenhum'], ['1', 'Poucos'], ['2', 'Normal'], ['3', 'Muitos']], String(bf)))}${optN(['Nenhum aviso na tela.', 'Só quando alguém entra, sai ou fica pronto.', 'Avisos do que cada um está fazendo, de vez em quando.', 'Avisos a toda hora. Para quem gosta de fofoca.'][bf])}</div>
@@ -3155,7 +3155,7 @@ function sheetBack(dragged){
   const b = win === 'pv' || win === 'tp' ? pvBack : null, tl = win === 'tp' ? tjGlow : win === 'pr' ? prGlow : null; if (win === 'pv' || win === 'tp') pvBack = null;
   if (b){ // a Sala tem a mesma altura: só o conteúdo troca. Se a folha foi arrastada para fora, ela entra de novo
     if (dragged === true){ closeSheet('now'); void $('#sheet').offsetWidth; }
-    openSheet('room', b.tab, 1); sheetBody.scrollTop = b.st; return;
+    openSheet(b.w || 'room', b.tab, 1); sheetBody.scrollTop = b.st; return;
   }
   closeSheet(); if (tl) setTimeout(tl, 240);
 }
@@ -4052,7 +4052,7 @@ function timerDone(){
   }
   if (win) syncSheet();
 }
-timerEl.addEventListener('click', e => { e.stopPropagation(); if (presenting) return; if (NET.role === 'guest'){ openSheet('room', 'rodada'); return; } winShow(tpop, !winOn(tpop)); if (winOn(tpop)) posTpop(); });
+timerEl.addEventListener('click', e => { e.stopPropagation(); if (presenting) return; if (NET.role === 'guest'){ openSheet('room', lsOn() ? 'rodada' : 'modos'); return; } winShow(tpop, !winOn(tpop)); if (winOn(tpop)) posTpop(); });
 /* controles rápidos do cronômetro: −15, pausar/continuar, +15 (quem manda no tempo) */
 const tpop = document.createElement('div'); tpop.className = 'tpop'; tpop.hidden = true;
 tpop.innerHTML = '<button class="press" data-tp="-15">−15 s</button><button class="press pri" data-tp="pause">Pausar</button><button class="press" data-tp="15">+15 s</button><button class="press" data-tp="stop">Cancelar</button><button class="press" data-tp="more">⋯</button>';
@@ -9102,7 +9102,7 @@ function collectAll(show){
   pushRoster();
 }
 function revealAll(){
-  if (NET.role !== 'host') return;
+  if (NET.role !== 'host' || !rdLive()) return;   // num jogo que não usa a lousa livre, revelar mostraria o quadro errado
   if (NET.phase === 'revealed' && NET.collect) return;
   clearTimeout(NET.autoT);
   NET.phase = 'revealed'; NET.collect = {}; NET.gallery = null; resetReady(); setLock(null);
@@ -9113,7 +9113,7 @@ function revealAll(){
   hostClear(NET.collectT); NET.collectT = hostLater(() => maybeGallery(true), 9000);
 }
 function newRound(){
-  if (NET.role !== 'host') return;
+  if (NET.role !== 'host' || !lsOn()) return;
   NET.veil = false;
   NET.phase = 'writing'; NET.gallery = null; NET.live = {}; resetReady(); setLock(null);
   netBroadcast({k:'round'});
@@ -12326,7 +12326,7 @@ function gamePickHTML(host, info){
   return `<div class="gpick"><section class="gc-top gc-cv g-${cur}" data-gck="${cur}" style="--i:0">${gcBg(cur)}
       <div class="gc-st"><i class="gc-led"></i>${free ? 'Agora' : 'Em jogo'}</div>
       <div class="gc-row"><div class="gc-tx"><b class="gc-n">${nm}</b><span class="gc-s">${free ? 'Escreva ou desenhe; todos revelam juntos' : gcWhere()}</span>${free ? '' : `<span class="gc-s">${n} ${n === 1 ? 'jogador' : 'jogadores'}</span>`}</div>${art(cur)}</div>
-      ${free ? '' : `<div class="gc-bt">${host ? '<button class="gc-b press" data-g="restart">Recomeçar</button>' : ''}<button class="gc-b gc-pri press" data-g="modeopen">Voltar ao jogo</button></div>`}</section>
+      ${free ? host ? `<div class="gc-bt">${revModeNow() !== 'each' && NET.phase === 'writing' ? '<button class="gc-b press" data-g="reveal">Revelar agora</button>' : ''}<button class="gc-b gc-pri press" data-g="round">Nova rodada</button></div>` : '' : `<div class="gc-bt">${host ? '<button class="gc-b press" data-g="restart">Recomeçar</button>' : ''}<button class="gc-b gc-pri press" data-g="modeopen">Voltar ao jogo</button></div>`}</section>
     ${gNowHTML()}<div class="gc-h">${gvOn() ? '<button class="gv-op press" data-gv="open">Vitrine no Telão</button>' : ''}${!host ? 'Outros jogos · quem escolhe é o anfitrião' : free ? 'Escolha um jogo' : 'Trocar de jogo'}</div>
     ${shelf(rest)}</div>`;
 }
@@ -12564,7 +12564,7 @@ function rodadaHTML(){
 }
 /* ---------- janela "Som e visual do tempo" (tj-): só o tempo, sem as abas da Sala. Abre da preparação dos jogos ou da aba Rodada e
    volta para o mesmo lugar. Um toque escolhe o estilo inteiro; o resto mora em "Ajustes finos" ---------- */
-const tjLink = (d = '') => mnLink('data-tj="open"', 'Som e visual do tempo', '', 'clock') + optN(`${TP_SETS.find(x => x[0] === tpCfg().set)[1]}. ${d}`);
+const tjLink = () => mnLink('data-tj="open"', 'Som e visual do tempo', '', 'clock') + optN(`${TP_SETS.find(x => x[0] === tpCfg().set)[1]}.`);
 const TJ_IC = (() => {
   const pl = (x, c, e, n, t) => `<rect x="${x}" y="16" width="13" height="19" rx="3" fill="${e}"/><rect x="${x}" y="16" width="13" height="17.4" rx="3" fill="${c}"/><text x="${x + 6.5}" y="29.600" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13.500" fill="${t}">${n}</text>`;
   const ic = x => `<svg class="tj-m" viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="12" fill="#26262c"/>${x}</svg>`;
@@ -12578,7 +12578,7 @@ const TJ_IC = (() => {
 function tjHTML(){
   const c = tpCfg(), f = c.fx, g = x => `<div class="mgroup tj-g">${x}</div>`, st = (l, x, sub) => mnCol(l, x) + optN(sub);
   const grid = (k, o, cur) => `<div class="opt-grid tj-gd" data-seg="${k}">${o.map(([v, l]) => `<button class="press" data-v="${v}" ${pressed(v === cur)}>${l}</button>`).join('')}</div>`;
-  const back = `Voltar para ${pvBack ? 'a Sala' : G ? (G.mode === 'stop' ? 'a ' : 'o ') + MODE_NM[G.mode] : 'a lousa'}`;
+  const back = `Voltar para ${pvBack ? pvBack.w === 'settings' ? 'os Ajustes' : 'a Sala' : G ? (G.mode === 'stop' ? 'a ' : 'o ') + MODE_NM[G.mode] : 'a lousa'}`;
   if (MV.tjFine){
     const own = JSON.stringify(f) !== JSON.stringify(TP_FX[c.set]);
     return `<div class="tj-b">
@@ -12598,7 +12598,7 @@ function tjHTML(){
     <p class="tj-p">${NET.role === 'host' ? 'Vale em todos os jogos e para todos da sala.' : 'Vale em todos os jogos.'} A duração fica nas regras de cada jogo.</p></div>
     <div class="tj-f"><button class="nbtn pri press tj-ok" data-tj="close">${back}</button></div>`;
 }
-function tjOpen(){ MV.tjFine = 0; pvBack = win === 'room' ? {tab: gtab, st: sheetBody.scrollTop} : null; openSheet('tp'); }
+function tjOpen(){ MV.tjFine = 0; pvBack = win === 'room' || win === 'settings' ? {w: win, tab: win === 'room' ? gtab : '', st: sheetBody.scrollTop} : null; openSheet('tp'); }
 function tjGo(p){ sheetSwap(() => { MV.tjFine = p; syncSheet(); const b = sheetBody.querySelector('.tj-b'); b.scrollTop = 0; }, !p); }
 /* de volta ao jogo: a linha de onde a pessoa saiu acende por um instante */
 function tjGlow(){ const r = modeEl.querySelector('[data-m=tlook]'); if (r && !calm()) r.animate([{backgroundColor:'color-mix(in srgb,var(--accent) 35%,transparent)'}, {backgroundColor:'color-mix(in srgb,var(--accent) 0%,transparent)'}], {duration:900}); }
@@ -12609,14 +12609,15 @@ sheetBody.addEventListener('click', e => {
   else if (a === 'fim'){ tpSet('fim', tpCfg().fx.fim ? 0 : 1); syncSheet(); } else if (a === 'reset'){ tpSet(''); syncSheet(); }
   else if (a === 'set'){ tpSet('set', b.dataset.s); syncSheet(); if (/som|ambos/.test(S.g.tick || 'som') && !S.g.mute) try{ uiSnd(() => ac() && tickSound(S.g.tSnd || 'estilo', .8, 3)); }catch(_){} }
 });
+/* só o Segue o Fluxo revela a lousa no meio da partida; nos outros jogos ela não é da rodada */
 function roundActs(){
-  if (NET.role !== 'host') return '';
-  const rm = revModeNow();
-  return `<div class="mn-ls room-act" data-k="acoes">${rm !== 'each' && NET.phase === 'writing' ? '<button class="nbtn press" data-g="reveal">Revelar agora</button>' : ''}${rm === 'each' && G && G.mode === 'fluxo' ? '<button class="nbtn press" data-g="collect">Conferir respostas</button>' : ''}${!G ? '<button class="nbtn pri press" data-g="round">Nova rodada</button>' : ''}</div>`;
+  if (NET.role !== 'host' || !G || !rdLive() || NET.phase !== 'writing') return '';
+  return `<div class="mrow">${revModeNow() !== 'each' ? '<button class="nbtn press gc-rv" data-g="reveal">Revelar agora</button>' : '<button class="nbtn press gc-rv" data-g="collect">Conferir respostas</button>'}</div>`;
 }
 const gLsLink = () => mnLink('data-g="gotab" data-tab2="rodada"', 'Regras da lousa', '', 'sliders') + optN(esc(rodadaSummary().replace(/ · /g, ', ') + '.'));
-/* o que dá para fazer agora, logo abaixo do que está acontecendo */
-const gNowHTML = () => { const l = lsTimeHTML() + (lsOn() ? gLsLink() : NET.role === 'host' ? tjLink(`O tempo fica nas regras do jogo. ${RD_OWN[G.mode]}`) : ''); return `<div class="gc-now">${roundActs()}${l ? `<div class="mgroup">${l}</div>` : ''}</div>`; };
+/* o que dá para ajustar na rodada de agora, com título próprio. Jogo que cuida do próprio tempo não mostra nada aqui:
+   som e visual do tempo moram em Ajustes e na preparação de cada jogo */
+const gNowHTML = () => { const l = lsTimeHTML() + (lsOn() ? roundActs() + gLsLink() : ''); return l ? `<div class="gc-now"><div class="gc-h">${G ? 'Esta rodada' : 'Rodada da lousa'}</div><div class="mgroup">${l}</div></div>` : ''; };
 function gameHTML(){
   const inRoom = !!NET.role, guest = NET.role === 'guest', host = NET.role === 'host';
   if (gtab === 'sala') return roomHTML();
