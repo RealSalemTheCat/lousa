@@ -828,7 +828,7 @@ window.LousaFinal = (() => {
    host = a caixa que ela ocupa; D = dados (pfData, no app.js);
    o = {tv: Telão (ninguém toca), q: nível mais alto permitido, slow: TV em Modo Desempenho, calm: movimento reduzido, pad: margem de
    segurança da TV em %, snd: {tone, noise} ou null, start: performance.now() em que a final começou, pick(id): tocou numa pessoa,
-   level(q): o nível desceu} */
+   level(q): o nível desceu, from(): {lock, faces, rect} da tela que está à vista (a final nasce dela) ou null, past(): a luz cobriu tudo} */
   class Show {
     constructor(host, D, o) {
       this.host = host;
@@ -840,6 +840,7 @@ window.LousaFinal = (() => {
       this.lo = 0;
       this.t0 = o.start + 2900;
       this.tb = 0;
+      this.from = o.from || null; // a tela do jogo ainda está à vista, por baixo
       this.pg = 0; // celular: a tela de destaques está aberta
     }
     level() {
@@ -984,7 +985,7 @@ window.LousaFinal = (() => {
       // desenha o pódio uma vez, sem mostrar: o que só aparece no fim (palco, coroa, confetes) é preparado agora, não no meio do salto
       if (q) {
         const a = (performance.now() - this.t0) / 1000;
-        if (a < this.T.Tc) for (const x of [this.T.Tc + this.OP + 2, this.T.Tx, a]) this.r3(x, this.state(x));
+        if (a < this.T.Tc) for (const x of [this.T.Tc + this.OP + 2, this.T.Tx, this.from ? 0 : a]) this.r3(x, this.state(x));
       }
       r.onclick = e => this.tap(e);
       return this;
@@ -1017,6 +1018,7 @@ window.LousaFinal = (() => {
     }
 
     clear() {
+      this.trX();
       this.box?.remove();
       this.box = null;
       this._tr = undefined;
@@ -1120,8 +1122,8 @@ window.LousaFinal = (() => {
       };
       const e = (this.ev = []);
       e.push(
-        [-2.15, () => tone(420, 0.07, 0.1, 'triangle')],
-        ...[0, 1, 2, 3].map(i => [-1.95 + i * 0.11, () => noise(0.05, 0.12, 3200, 1800)]),
+        // com cadeado, ele se debate; sem cadeado, o vento da roda das pessoas
+        ...((this.from ? this.from().lock : D.last.seal) ? [[-2.15, () => tone(420, 0.07, 0.1, 'triangle')], ...[0, 1, 2, 3].map(i => [-1.95 + i * 0.11, () => noise(0.05, 0.12, 3200, 1800)])] : [[-2.4, () => noise(0.95, 0.16, 500, 2800)], [-2.1, () => tone(330, 0.5, 0.05, 'triangle', 160)]]),
         [
           -1.5,
           () => {
@@ -2337,8 +2339,168 @@ window.LousaFinal = (() => {
         }
       }
     }
-    /* ---------- da tela da última rodada para o show ---------- */
+    /* ---------- da tela da última rodada para o show ----------
+       Com a tela do jogo à vista (from), nada é montado: o cadeado que abre é o dela e cada pessoa sai do lugar em que está. Sem cadeado,
+       as pessoas se juntam numa roda e a luz nasce do meio dela. Sem tela anterior (quem entrou agora), vale a tela própria (.pf-tr) */
+    trF() {
+      const { D, W: w, H: h, k, box } = this,
+        z = box.getBoundingClientRect(),
+        A = this.from(),
+        n = D.n,
+        dim = (this.dim = document.createElement('div')),
+        f = (this.fly = document.createElement('div')),
+        at = l => {
+          const q = l.map(A.rect),
+            x0 = Math.min(...q.map(r => r.left)),
+            x1 = Math.max(...q.map(r => r.right)),
+            y0 = Math.min(...q.map(r => r.top)),
+            y1 = Math.max(...q.map(r => r.bottom));
+          return [((x0 + x1) / 2 - z.left) / k, ((y0 + y1) / 2 - z.top) / k, Math.max(...q.map(r => Math.min(r.width, r.height))) / k];
+        };
+      this.scr = null;
+      this.trs = A.faces.flat();
+      this.lks = A.lock;
+      this.shk = A.lock && $('.pf-trh', A.lock);
+      this.lkp = A.lock ? at([A.lock]) : [w / 2, h * 0.47, 0];
+      const [cx, cy] = this.lkp,
+        z1 = Math.min(w, h) * (n > 8 ? 0.1 : 0.13),
+        R = Math.min(w * 0.36, h * 0.3, Math.max(z1 * 1.35, (n * z1 * 1.5) / 6.283));
+      dim.className = 'pf-dim';
+      dim.style.cssText = `--pfx:${cx}px;--pfy:${cy}px;--pfd0:${A.lock ? 0 : 0.72}`;
+      box.insertBefore(dim, this.root);
+      f.className = 'pf-fly';
+      f.innerHTML = '<i class="pf-tro"></i>';
+      box.append(f);
+      this.o1 = $('.pf-tro', f);
+      const s0 = this.state(0),
+        L = D.rows.map((r, i) => i).sort((a, b) => D.rows[a].o - D.rows[b].o);
+      this.fl0 = L.map((i, j) => {
+        const src = A.faces[i],
+          a = src.length ? at(src) : null,
+          o = s0.P[i],
+          p = s0.pr(o.x, o.h + o.ty + 0.5, o.z),
+          g = { src, a, i, th: (j / n) * 6.283 - 1.571, R, zr: Math.min(z1, ((6.283 * R) / n) * 0.8), b: [p[0], p[1], p[3] * 0.98] },
+          e = (g.n = document.createElement('div'));
+        g.z = Math.max(40, g.b[2], Math.min(120, a ? a[2] : 0));
+        g.d = A.lock ? -1.45 + j * Math.min(0.055, 0.5 / n) : -2.5 + j * Math.min(0.06, 0.5 / n);
+        e.className = 'pf-flf';
+        e.innerHTML = av(D.rows[i]);
+        e.firstChild.style.setProperty('--pfz', g.z + 'px');
+        f.append(e);
+        return g;
+      });
+    }
+    /* a tela do jogo volta a ser como era: ícones, cadeado */
+    trX() {
+      (this.trs || []).forEach(e => {
+        e.style.visibility = '';
+        delete e.dataset.pfh;
+      });
+      if (this.lks && this.from) {
+        this.lks.style.transform = '';
+        this.lks.style.removeProperty('--pfgl');
+        if (this.shk) this.shk.style.transform = '';
+      }
+      this.trs = null;
+    }
+    leave() {
+      if (!this.from) return;
+      this.trX();
+      this.lks = this.shk = null;
+      this.from = null;
+      if (this.dim) this.dim.remove();
+      this.dim = null;
+      this.gone = 1; // daqui em diante só os ícones que ainda estão pousando
+    }
+    /* o tempo desta parte (u). Quem abre atrasado vê a passagem inteira, mais depressa, e um engasgo do aparelho não a pula: cada quadro anda
+       no máximo 0,1 s. A cena espera por ela (min(t, u), em draw) e depois alcança a hora de todos aos poucos (lagD) */
+    trU(t) {
+      if (this.ul == null) {
+        this.ul = t > 3 ? 9 : -2.65;
+        this.ut = t;
+      }
+      const v = t < 0.3 ? cl((0.3 - this.ul) / (0.3 - t), 0.9, 2) : 2;
+      this.ul += Math.min(0.1, Math.max(0, t - this.ut)) * v;
+      this.ut = t;
+      if (t - this.ul > 6.5) this.ul = 9; // ficou em segundo plano ou alguém pulou: vai direto para a hora de todos
+      return this.ul;
+    }
+    trFT(t) {
+      const u = this.trU(t);
+      if (u >= 0.3) {
+        if (this.from) this.o.past();
+        this.leave();
+        this.fly.style.display = 'none';
+        this.root.style.clipPath = '';
+        this.gone = 2;
+        this.lag = u < 9 ? Math.max(0, t - u) : 0;
+        this.te = t;
+        this.lagD = Math.max(1.5, this.lag);
+        return;
+      }
+      const [cx, cy] = this.lkp,
+        lock = !!this.lks || this.lk1,
+        R0 = Math.hypot(Math.max(cx, this.W - cx), Math.max(cy, this.H - cy)) + 4,
+        p = sg(u, -1.42, 1.15, x => x * x * (2.2 - 1.2 * x)),
+        r = p * R0;
+      this.lk1 = lock;
+      this.shut = p <= 0;
+      if (p >= 1) this.root.style.clipPath = '';
+      else this.root.style.clipPath = `circle(${r.toFixed(1)}px at ${cx}px ${cy}px)`;
+      this.o1.style.cssText = `left:${cx}px;top:${cy}px;width:${2 * r}px;height:${2 * r}px;opacity:${p > 0 && p < 1 ? 1 : 0}`;
+      if (this.dim) this.dim.style.opacity = sg(u, -2.6, lock ? 1 : 0.8, E.s);
+      if (this.lks) {
+        const q = sg(u, -2, 0.45),
+          sh = q > 0 && q < 1 ? Math.sin(u * 70) * 9 * q : 0,
+          op = sg(u, -1.55, 0.22, E.b);
+        this.lks.style.transform = `rotate(${sh}deg) scale(${1 + 0.35 * op})`;
+        if (this.shk) this.shk.style.transform = `translateY(${-3.2 * op}px) rotate(${op * 24}deg)`;
+        this.lks.style.setProperty('--pfgl', op);
+      }
+      // a roda: ganha velocidade, se fecha um instante antes da luz e se abre com ela
+      const spin = 1.1 * Math.pow(Math.max(0, u + 2.5), 2.1),
+        sq = 1 - 0.3 * sg(u, -1.85, 0.42, E.io) + 0.5 * sg(u, -1.43, 0.3, E.o);
+      this.fl0.forEach(f => {
+        const go = lock ? f.d : -1.43,
+          p = sg(u, go, -0.06 - go, E.io);
+        let x, y, z, o, s;
+        if (lock) {
+          const a = f.a || [cx, cy, 0];
+          x = lp(a[0], f.b[0], p);
+          y = lp(a[1], f.b[1], p) - Math.sin(p * 3.14) * 70;
+          z = lp(a[2], f.b[2], p) * (1 + 0.3 * Math.sin(p * 3.14));
+          o = f.a ? sg(u, f.d - 0.16, 0.16) : p > 0 ? 1 : 0;
+          s = u >= f.d;
+        } else {
+          const j = sg(u, f.d, 0.78, E.io),
+            th = f.th + spin,
+            q = f.R * sq,
+            X = cx + Math.cos(th) * q,
+            Y = cy + Math.sin(th) * q,
+            a = f.a || [cx, cy, 0];
+          x = lp(lp(a[0], X, j), f.b[0], p);
+          y = lp(lp(a[1], Y, j) - Math.sin(j * 3.14) * 26, f.b[1], p) - Math.sin(p * 3.14) * 40;
+          z = lp(lp(a[2], f.zr, j), f.b[2], p) * (1 + 0.16 * Math.sin(j * 3.14) + 0.25 * Math.sin(p * 3.14));
+          o = f.a ? sg(u, f.d - 0.14, 0.14) : j > 0 ? 1 : 0;
+          s = u >= f.d;
+        }
+        if (!this.gone && s !== f.s) {
+          f.s = s;
+          f.src.forEach(e => {
+            e.style.visibility = s ? 'hidden' : '';
+            s ? (e.dataset.pfh = 1) : delete e.dataset.pfh;
+          });
+        }
+        f.n.style.transform = `translate(${x - f.z / 2}px,${y - f.z / 2}px) scale(${(z / f.z).toFixed(3)})`;
+        f.n.style.opacity = o * (1 - sg(u, 0.02, 0.14));
+      });
+      // a luz cobriu a tela inteira: por baixo o jogo já pode mudar para o fim
+      if (p >= 1 && this.from) this.o.past();
+    }
     trB() {
+      this.gone = 0;
+      if (this.from) return this.trF();
+      if (this.ul != null) return (this.gone = 2); // refeita depois da passagem
       const { D, tv, W: w, H: h, k, box } = this,
         L = D.rows.map((r, i) => [r, i]).sort((a, b) => a[0].o - b[0].o),
         Z = D.last;
@@ -2381,6 +2543,9 @@ window.LousaFinal = (() => {
       });
     }
     trT(t) {
+      this.shut = false;
+      if (this.gone === 2) return;
+      if (this.from || this.gone) return this.trFT(t);
       const on = t < 0.3;
       if (this._tr !== on) {
         this._tr = on;
@@ -2781,6 +2946,11 @@ window.LousaFinal = (() => {
     }
     draw(t) {
       this.t = t;
+      this.trT(t);
+      // enquanto a luz não abriu, a cena não se vê: sem desenhá-la, a passagem anda solta em qualquer aparelho
+      if (this.shut) return;
+      if (this.gone === 1 || this.from) t = Math.min(t, this.ul);
+      else if (this.lag && t >= this.te && t < this.te + this.lagD) t -= this.lag * (1 - E.s((t - this.te) / this.lagD));
       const s = (this.S = this.state(t));
       if (this.lift) {
         s.P.slice(0, 3).forEach(o => (o.s = 0)); // as medalhas foram para a tela de destaques
@@ -2788,7 +2958,6 @@ window.LousaFinal = (() => {
       }
       this.q ? this.r3(t, s) : this.r2(t, s);
       this.hudT(t, s);
-      this.trT(t);
     }
     /* marca os sons dos próximos 0,3 s. Depois de um engasgo ainda toca o que passou há menos de 0,6 s; pular a revelação
        (salto de vários segundos) não solta tudo de uma vez */
@@ -2840,7 +3009,7 @@ window.LousaFinal = (() => {
         this.sound(t);
         this.draw(t);
         // desce de nível se o aparelho não acompanha: primeiro menos pontos, depois a versão leve, depois sem 3D
-        if (this.q && t < this.T.Tb) {
+        if (this.q && t < this.T.Tb && !this.shut) {
           if (pv) ds.push(now - pv);
           if (ds.length >= 24) {
             const m = ds.slice(6).sort((a, b) => a - b)[9];
