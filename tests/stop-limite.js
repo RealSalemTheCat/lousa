@@ -13,7 +13,8 @@ const N = +process.env.N || 5, SCH = process.env.SCH || 'dark', FOTOS = !!proces
   await H.ev(`(window.__q = [], NET.peers.set('tvp', {open:true, st:'idle', card:null, close(){}, send(o){ window.__q.push(JSON.stringify(o)); }}), hostMsg(NET.peers.get('tvp'), {k:'hello', p:{id:'tvX', name:'Telão', tv:true}}), 1)`);
   await T.ev(`(TV.pair && (() => { const P = TV.pair; TV.pair = null; if (TVC.R) TVC.R.unsub('p/' + P.code); })(), NET.role = 'guest', NET.host = {open:true, send(){}}, NET.code = '4821', 1)`);
   let pump = 1; const fio = (async () => { while (pump){ try{ const q = await H.ev(`(() => { const q = window.__q; window.__q = []; const t = NET.peers.get('tvp'); if (t){ t.seen = Date.now(); t.open = true; } return q; })()`); if (q.length) await T.ev(`(${JSON.stringify(q)}.forEach(m => guestMsg(JSON.parse(m))), 1)`); }catch(_){} await wait(60); } })();
-  const comeca = async c => { await H.ev(`(startMode('stop'), Object.assign(G.cfg, ${JSON.stringify(c)}), act({t:'start'}), 1)`); await wait(200); };
+  const comeca = async c => { await H.ev(`(startMode('stop'), Object.assign(G.cfg, ${JSON.stringify(c)}), act({t:'start'}), 1)`); await wait(200);
+    await H.waitForFunction(() => !document.querySelector('.cj-gh'), null, {timeout:6000}); };   // a preparação fica numa cópia parada até a passagem sair: antes disso a partida está escondida
   // uma rodada: cada um escreve palavras que só ele deu; quem = quantas categorias a primeira pessoa acerta
   const joga = async quem => { await H.ev(`(act({t:'go'}), gPlayers().forEach((p, i) => { G.ans[p.id] = {}; for (let c = 0; c < (i ? 1 : ${quem}); c++) G.ans[p.id][c] = G.letter + 'xy'.repeat(i + 1) + G.round + 'abcdef'[c]; }), G.phase = 'summary', gPush(), 1)`); await wait(350); };
   const tit = (p = H) => p.evaluate(() => (document.querySelector('.tv-top') || document.querySelector('.mode .mh, .mode header, .mode')).innerText.replace(/\s+/g, ' '));

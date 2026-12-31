@@ -56,7 +56,7 @@ const C = {
     await G2.ev(`(joinRoomOnline('${code}'), 1)`); const m2 = await ate(() => dentro(H, 2), 20000);
     say('[direta] quem não fecha a direta entra pela ponte', m2 >= 0 && await via(G2) === 'ponte', m2 + ' ms');
     await H.ev(`(nvClose(), openSheet('room', 'sala'), 1)`); await H.waitForTimeout(700);
-    const way = await H.evaluate(() => [...document.querySelectorAll('.pway')].map(e => e.textContent).sort().join(','));
+    const way = await H.evaluate(() => [...document.querySelectorAll('.plist .prow-s')].map(e => (e.textContent.match(/pela ponte|direto/) || [])[0]).filter(Boolean).sort().join(','));
     say('[direta] a Sala do anfitrião mostra o caminho de cada um', way === 'direto,pela ponte', way);
     await H.screenshot({ path: path.join(OUT, 'rede-sala.png') });
     s.close(); return [H, G1, G2];

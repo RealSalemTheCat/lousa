@@ -722,3 +722,13 @@ Pedido (31/12): aviso com o texto fora do centro; dica da ferramenta por cima do
 4. **Pedidos depois do primeiro teste (31/12)**: toque vira ponto redondo (olhos, pingos), com o toque sem querer à parte; borrachas e demais desenhos num conceito só; roda de cores com 50 cores prontas em todo lugar que escolhe cor livre; “Tapa frestas” liga e desliga no balde.
 
 Teste: `node tests/estojo.js`.
+
+## 41. Três testes que falhavam (falta publicar)
+
+Pedido (31/12). Só o terceiro era defeito do app:
+
+1. **Limite de rodadas da Adedonha** (`stop-limite.js`): o app estava certo. O teste lia o título enquanto a passagem para a partida ainda cobria a tela.
+2. **Caminho de cada um na Sala** (`rede.js direta`): o app estava certo. O teste procurava a etiqueta antiga; desde os menus novos o caminho fica na linha embaixo do nome.
+3. **Capas na tela do código do Telão** (`tv.js pair`): a arte era mais larga que a capa e saía torta e cortada. Agora o tamanho sai da largura da capa. A sala de espera tinha o mesmo corte, e a frase da tela do código não citava o Riscão.
+
+Teste: `node tests/tv-capas.js`.
