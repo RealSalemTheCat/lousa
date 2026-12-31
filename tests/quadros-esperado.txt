@@ -153,4 +153,6 @@ v252 cel:rabisco-pal*         quem falta, sem um avatar por cima do outro
 v252 cel:rabisco-entregue*    quem falta, sem um avatar por cima do outro
 v257 cel:base-*              paleta de desenho nova, aviso com o texto no centro e convite da lousa em duas linhas iguais
 v257 cel:rabisco-desenho     paleta de desenho nova
-v257 cel:rabisco-regras*     aviso “Telão conectado” com o texto no centro
+v257 cel:*-regras*           aviso “Telão conectado” com o texto no centro
+v257 traco-tcvivo            traço curto de pincel um pouco mais cheio (o toque virou ponto redondo)
+v257 cel:fluxo-intervalo*     aviso do total com o texto no centro

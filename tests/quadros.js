@@ -58,7 +58,7 @@ async function compara(p, a, z){
   }, [a.toString('base64'), z.toString('base64'), LIM, MIN]);
 }
 function esperado(){
-  const v = 'v' + (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/Lousa · versão (\d+)/) || [])[1], f = path.join(__dirname, 'quadros-esperado.txt');
+  const v = 'v' + (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/const VER = (\d+)/) || [])[1], f = path.join(__dirname, 'quadros-esperado.txt');
   const L = (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '').split('\n').map(l => l.trim()).filter(l => l && l[0] !== '#').map(l => l.split(/\s+/)).filter(l => l[0] === v)
     .map(l => ({ re: new RegExp('^' + (/^(tv|cel):/.test(l[1]) ? '' : '(tv|cel):') + l[1].replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$'), l: l[1], usada: false }));
   return { L, ok: k => { const m = L.filter(x => x.re.test(k)); m.forEach(x => { x.usada = true; }); return m.length > 0; } };

@@ -711,7 +711,7 @@ Pedido (31/12): as opções de tempo ficavam soltas entre o jogo atual e a lista
 
 Teste: `node tests/rodada.js` (REVELA, VIDRO).
 
-## 40. Paleta de desenho nova e aviso alinhado (na página de teste; falta o ok do dono para publicar)
+## 40. Paleta de desenho nova e aviso alinhado (v257; falta o dono conferir no celular)
 
 Pedido (31/12): aviso com o texto fora do centro; dica da ferramenta por cima dos botões; paleta mais clara e fácil, pensada para o dedo.
 
