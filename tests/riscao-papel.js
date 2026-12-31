@@ -6,7 +6,7 @@ const ok = (c, m) => { if (!c) bad++; console.log(c ? '  ok ' : 'FALHA', m); }, 
   const b = await launch(), { H, Gp } = await pair(b, { bots: 2 }), foto = async k => { if (process.env.FOTOS){ await Gp.screenshot({ path: `${OUT}/rp-${k}-desenha.png` }); await H.screenshot({ path: `${OUT}/rp-${k}-ve.png` }); } };
   await H.ev(`(botThink = () => {}, startMode('traco'), G.cfg.time = 170, 1)`); await wait(400); await Gp.ev(`(P().theme = 'lousa', P().variant = 4, P().ink = '#ffffff', S.ui.color = 'ink', applyTheme(), save(), 1)`); await wait(700);
   const antes = await Gp.ev('getComputedStyle(board).backgroundColor'); await H.ev(`act({t:'start'})`); await wait(3500); const g = await H.ev(`NET.peers.get('gw').card.id`);
-  const vez = async quem => { for (let i = 0; i < 8; i++){ await H.ev(`(tcTurn(), gPush(), 1)`); await wait(400); if ((await H.ev('G.tn.d')) === quem) break; } await wait(3400); await H.ev(`(tcPick(0), gPush(), 1)`); await wait(3400); };
+  const vez = async quem => { for (let i = 0; i < 8; i++){ await H.ev(`(tcTurn(), gPush(), 1)`); await wait(400); if ((await H.ev('G.tn.d')) === quem) break; } await wait(3400); await H.ev(`(tcPick(0), gPush(), 1)`); await wait(4300); };
   await vez(g);
   const cor = () => Gp.ev('[getComputedStyle(board).backgroundColor, inkColor(), penColor("ink")].join("|")'), ve = () => H.ev(`(() => { const e = document.querySelector('.tc-v .mini'); return [getComputedStyle(e).backgroundColor, TCM.look.ink].join('|'); })()`);
   const igual = async k => { await wait(900); const a = await cor(), v = await ve(); ok(a === `${PAP}|#141414|#141414` && v === `${PAP}|#141414`, `PAPEL ${k}: ${a} · ${v}`); };

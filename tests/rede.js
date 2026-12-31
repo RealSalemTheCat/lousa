@@ -261,7 +261,7 @@ const C = {
     const id = await Promise.all(P.map(p => p.ev('myId()')));
     await H.ev(`(startMode('traco'), ssBank(), 1)`); await H.waitForTimeout(1200); await H.ev(`(act({t:'start'}), G.order = ${JSON.stringify([id[2], id[0], id[1], id[3], id[4]])}, G.ti = -1, G.round = 1, G.step = 0, tcTurn(), gPush(), 1)`);
     say('[desenho] quem desenha recebe as cartas', await ate(() => D.ev(`!!(tcMyW() && tcMyW().o && document.querySelector('.tc-c'))`), 6000) >= 0);
-    await H.waitForTimeout(2300); await D.ev(`(act({t:'tcPick', i:0}), 1)`); say('[desenho] todos na mesma tela', await ate(async () => (await Promise.all(P.map(p => p.ev(`G.phase`)))).every(x => x === 'draw'), 5000) >= 0);
+    await H.waitForTimeout(2300); await D.ev(`(act({t:'tcPick', i:0}), 1)`); say('[desenho] todos na mesma tela', await ate(async () => (await Promise.all(P.map(p => p.ev(`G.phase`)))).every(x => x === 'draw'), 5000) >= 0); await H.waitForTimeout(4000);
     const w = await H.ev('TCD.w'), v = await Promise.all(O.slice(1).map(p => p.ev(`JSON.stringify(G) + JSON.stringify(TCW)`))); say('[desenho] a palavra só está com quem desenha', !v.some(x => x.includes(w)));
     // 12 traços de 40 pontos em ~7 s, como um dedo; ponte derrubada no meio
     await D.ev(`(window.__t0 = Date.now(), (async () => { for (let i = 0; i < 12; i++){ const st = {t:'brush', c:'#ffc53d', s:8, p:[]}; P().strokes.push(st); for (let j = 0; j < 40; j++){ st.p.push([20 + j * 6, 40 + i * 25 + Math.sin(j / 4) * 12]); await new Promise(r => setTimeout(r, 14)); } } window.__fim = Date.now(); })(), 1)`);
