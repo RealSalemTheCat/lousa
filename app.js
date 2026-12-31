@@ -3061,7 +3061,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 252;
+const VER = 253;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};

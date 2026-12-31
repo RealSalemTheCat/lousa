@@ -697,7 +697,7 @@ Pedido (30/12): no Junta 5, quem saía ou não escrevia sumia da fila do alto, e
 
 Teste: `node tests/fila-todos.js`.
 
-## 39. Aba Jogar sem opção solta e sem ação da lousa na partida (feito no branch; falta publicar e o dono conferir)
+## 39. Aba Jogar sem opção solta e sem ação da lousa na partida (publicado na v253; falta o dono conferir no celular)
 
 Pedido (31/12): as opções de tempo ficavam soltas entre o jogo atual e a lista de jogos; “Revelar agora” aparecia no Riscão e revelava a lousa livre; o botão de encerrar era translúcido.
 
