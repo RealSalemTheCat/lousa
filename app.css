@@ -517,6 +517,7 @@ html[data-scheme=light] .dpanel.pl-dk{--pl-o:rgba(0,0,0,.6)}
 .pl-f{fill:currentColor;stroke:none}
 .pl-on{font:650 11px/1.1 var(--uif);white-space:nowrap}
 .pl-tip{grid-column:1 / -1;margin:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center}
+.pl-op.pl-t2{grid-template-columns:minmax(0,1fr) 104px}.pl-t2 > .pl-tip{grid-column:1}
 .pl-tx{font:600 14px/1.25 var(--uif);color:var(--tx2);text-wrap:balance}
 .pl-co,.pl-op.pl-cs{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));justify-items:center;align-items:center;row-gap:6px}
 .pl-co{min-height:36px;transition:opacity .2s}

@@ -16,6 +16,6 @@ h=h.replace('</head>','''<style>
 </style>
 </head>''')
 open(D+'/index.html','w').write(h)
-j=open(R+'/app.js').read(); i=j.rindex('})();'); open(D+'/app.js','w').write(j[:i]+open(A+'/demo.js').read()+j[i:])
+j=open(R+'/app.js').read(); i=j.rindex('})();'); open(D+'/app.js','w').write(j[:i]+open(A+'/demo.js').read().replace('/*GATO*/',open(A+'/gato.js').read())+j[i:])
 for f in ('app.css','palavras.js','final.js'): shutil.copy(R+'/'+f,D)
 os.makedirs(D+'/vendor'); shutil.copy(R+'/vendor/three.min.js',D+'/vendor')

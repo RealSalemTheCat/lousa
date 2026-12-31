@@ -1616,19 +1616,27 @@ function shapeEnd(st, pt){
 /* balde de tinta: inundação por cor sobre o desenho renderizado em resolução de referência */
 const fillCache = new WeakMap();
 /* forma mal fechada (com o dedo quase sempre sobra um vão): se a tinta escapou até a beirada da folha, tenta de novo com os traços
-   engrossados, do menor vão ao maior (16 px da folha). Achou uma forma que segura a tinta, ela para na boca do vão. */
-function fillGap(W, H, ok, sx, sy, fs){
+   engrossados, do menor vão ao maior (16 px da folha). Achou uma forma que segura a tinta, ela para na boca do vão. Liga e desliga em “Tapa frestas” (plGap). */
+function fillGap(W, H, ok, sx, sy, fs, all){
   const N = W * H, D = new Uint8Array(N), at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 99 : D[y*W + x];
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) D[i] = ok(i*4) ? Math.min(99, 1 + Math.min(at(x-1, y), at(x, y-1), at(x-1, y-1), at(x+1, y-1))) : 0;
   for (let y = H-1, i = N-1; y >= 0; y--) for (let x = W-1; x >= 0; x--, i--) if (D[i]) D[i] = Math.min(D[i], 1 + Math.min(at(x+1, y), at(x, y+1), at(x+1, y+1), at(x-1, y+1)));
-  const spread = (M, F, go, max) => { // anda uma casa por volta, em todas as direções; devolve falso se chegou à beirada
-    let n = 0; while (F.length && n++ < max){ const G = []; for (const i of F){ const x = i % W, y = (i - x) / W; if (go === 1 && (!x || !y || x === W-1 || y === H-1)) return false;
-      for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++){ const X = x + u, Y = y + v, q = Y*W + X; if (X < 0 || Y < 0 || X >= W || Y >= H || M[q] || (go === 1 ? D[q] <= spread.r : !D[q])) continue; M[q] = 1; G.push(q); } } F = G; } return true; };
+  const spread = (M, F) => { // tudo o que dá para alcançar; devolve falso se chegou à beirada
+    while (F.length){ const G = []; for (const i of F){ const x = i % W, y = (i - x) / W; if (!x || !y || x === W-1 || y === H-1) return false;
+      for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++){ const X = x + u, Y = y + v, q = Y*W + X; if (X < 0 || Y < 0 || X >= W || Y >= H || M[q] || D[q] <= spread.r) continue; M[q] = 1; G.push(q); } } F = G; } return true; };
   for (const g of [2, 4, 6, 8]){
     const r = spread.r = Math.max(1, Math.round(g * fs)); let s = -1, best = 1e9;
     for (let v = -r - 1; v <= r + 1; v++) for (let u = -r - 1; u <= r + 1; u++){ const X = sx + u, Y = sy + v; if (X < 0 || Y < 0 || X >= W || Y >= H || D[Y*W + X] <= r || u*u + v*v >= best) continue; best = u*u + v*v; s = Y*W + X; }
-    if (s < 0) return null; const M = new Uint8Array(N); M[s] = 1; if (!spread(M, [s], 1, 1e9)) continue;
-    const F = []; for (let i = 0; i < N; i++) if (M[i]) F.push(i); if (F.length < 12) continue; spread(M, F, 2, r + 1); return M;
+    if (s < 0) return null; const M = new Uint8Array(N); M[s] = 1; if (!spread(M, [s])) continue;
+    const F = []; for (let i = 0; i < N; i++) if (M[i]) F.push(i); if (F.length < 12) continue;
+    // devolve à forma a beirada que o engrossar comeu; o lado de fora cresce junto, e a tinta para no meio da fresta em vez de escorrer por ela
+    const M2 = M.slice(); for (let i = 0; i < N; i++) if (D[i] > r && !M[i]){ M2[i] = 2; F.push(i); }
+    for (let n = 0, L = F; n <= r && L.length; n++){ const G = []; for (const i of L){ const x = i % W, y = (i - x) / W, t = M2[i]; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++){ const X = x + u, Y = y + v, q = Y*W + X; if (X < 0 || Y < 0 || X >= W || Y >= H || M2[q] || !D[q]) continue; M2[q] = t; G.push(q); } } L = G; }
+    for (let i = 0; i < N; i++) M[i] = M2[i] === 1 ? 1 : 0;
+    // cantinhos estreitos de dentro (entre dois riscos, por exemplo): o que a tinta alcança e não chega à beirada da folha também é da forma
+    const O = new Uint8Array(N), Q = [], put = i => { if (all[i] && !M[i] && !O[i]){ O[i] = 1; Q.push(i); } }; for (let x = 0; x < W; x++){ put(x); put(N - 1 - x); } for (let y = 0; y < H; y++){ put(y*W); put(y*W + W - 1); }
+    while (Q.length){ const i = Q.pop(), x = i % W; if (x) put(i - 1); if (x < W - 1) put(i + 1); if (i >= W) put(i - W); if (i < N - W) put(i + W); } for (let i = 0; i < N; i++) if (all[i] && !O[i]) M[i] = 1;
+    return M;
   }
   return null;
 }
@@ -1658,7 +1666,7 @@ function doFill(pt){
     }
   }
   let leak = false; for (let x = 0; x < W && !leak; x++) leak = !!(mask[x] || mask[(Hh-1)*W + x]); for (let y = 0; y < Hh && !leak; y++) leak = !!(mask[y*W] || mask[y*W + W - 1]);
-  if (leak && a0 < 40 && p.strokes.length) mask = fillGap(W, Hh, same, sx, sy, fs) || mask;
+  if (leak && a0 < 40 && p.strokes.length && plGap()) mask = fillGap(W, Hh, same, sx, sy, fs, mask) || mask;
   // dilata 1px para cobrir as bordas suavizadas dos traços
   const m2 = mask.slice();
   let x0 = W, y0 = Hh, x1 = -1, y1 = -1;
@@ -1968,6 +1976,7 @@ const PL_F = {tr:{l:'Traço', k:['pen', 'brush', 'marker', 'spray']}, fo:{l:'For
 const PL_OF = {}; for (const f in PL_F) PL_F[f].k.forEach(k => PL_OF[k] = f);
 const PL_N = {pen:'Caneta', brush:'Pincel', marker:'Marcador', spray:'Spray', line:'Linha', rect:'Retângulo', ellipse:'Elipse', erase:'Borracha', del:'Traço inteiro'};
 const PL_TIP = {pick:'Arraste até a cor e solte', move:'Toque num desenho ou cerque vários', fill:'Toque no espaço que quer pintar'};
+const plGap = () => S.ui.gap !== false;   // “Tapa frestas” do balde: ligada de fábrica
 const PL = {more:false, fam:'', op:'', co:'', low:''};
 /* amostras: o que cada variação faz na folha */
 const PL_S = {
@@ -1980,6 +1989,7 @@ const PL_S = {
   ellipse:'<ellipse cx="22" cy="10" rx="13" ry="7.3" stroke-width="2.4"/>',
   erase:'<path d="M4 10H15M31 10H40" stroke-width="5"/><path d="M19 10H27" stroke-width="5" opacity=".18"/>',
   del:'<path d="M4 13C9 3 14 4 18 10S26 16 30 9" stroke-width="2.4" opacity=".4"/><path d="M33 6 40 13M40 6 33 13" stroke-width="2.4"/>',
+  gap:'<path class="pl-f" d="M22 3.5a6.8 6.8 0 1 1-6.6 5.2l2.2-3.4A6.8 6.8 0 0 1 22 3.5z" opacity=".45"/><path d="M20 3.3a7 7 0 1 1-4.9 5.6" stroke-width="2.4"/>',
   aid:'<path d="M5 15C6 9 9 12 10 7S14 9 16 5" stroke-width="1.8" opacity=".45"/><path d="M20 10H25M23 7.5 25.5 10 23 12.5" stroke-width="1.8"/><path d="M29 15C30 9 34 5 40 5" stroke-width="2.4"/>',
   full:'<rect class="pl-f" x="10" y="3" width="24" height="14" rx="1.5"/>',
   hollow:'<rect x="10" y="3" width="24" height="14" rx="1.5" stroke-width="2.4"/><path d="M13 16 27 4M21 16 32 6.5" stroke-width="1.5" opacity=".5"/>'};
@@ -2027,10 +2037,10 @@ function renderPanel(){
   const O = $('#plOp'), key = PL.more ? 'cores' : fam || 'pick', ks = fam && PL_F[fam].k.length > 1 ? PL_F[fam].k : null, aid = DTA_T.has(tool), fl = FLS.has(tool);
   let html;
   if (PL.more) html = hB;
-  else if (!ks) html = `<p class="pl-tip"><span class="pl-tx">${PL_TIP[tool]}</span></p>`;
+  else if (!ks) html = `<p class="pl-tip"><span class="pl-tx">${PL_TIP[tool]}</span></p>` + (tool === 'fill' ? `<button class="pl-o pl-x${plGap() ? ' on' : ''}" id="plGap" aria-pressed="${plGap()}">${plSm('gap')}<span class="pl-on">Tapa frestas</span></button>` : '');
   else html = '<i class="pl-ind"></i>' + ks.map(k => `<button class="pl-o" data-tool="${k}" aria-pressed="${k === tool}">${plSm(k)}<span class="pl-on">${PL_N[k]}</span></button>`).join('')
     + (fam === 'tr' || (fam === 'fo' && !fl) ? `<button class="pl-o pl-x${dtAid() ? ' on' : ''}" id="dtAid" aria-pressed="${dtAid()}">${plSm('aid')}<span class="pl-on">Ajuda</span></button>` : fl ? `<button class="pl-o pl-x" id="dpFill" aria-pressed="${!!u.fl}">${plSm(u.fl ? 'full' : 'hollow')}<span class="pl-on">${u.fl ? 'Cheia' : 'Vazia'}</span></button>` : '');
-  O.className = 'pl-op' + (PL.more ? ' pl-cs' : !ks ? ' pl-t1' : ''); O.style.setProperty('--n', ks ? ks.length + (fam === 'ap' ? 0 : 1) : 1);
+  O.className = 'pl-op' + (PL.more ? ' pl-cs' : !ks ? ' pl-t1' + (tool === 'fill' ? ' pl-t2' : '') : ''); O.style.setProperty('--n', ks ? ks.length + (fam === 'ap' ? 0 : 1) : 1);
   if (PL.op !== html){ const from = O.querySelector('.pl-ind'), fr = from && PL.fam === key ? [from.style.transform, from.style.width, from.style.opacity] : null, first = !PL.op; PL.op = html; O.innerHTML = html; const d = O.querySelector('.pl-ind');
     if (d && fr){ d.style.transform = fr[0]; d.style.width = fr[1]; d.style.opacity = fr[2]; void d.offsetWidth; } else if (!first && PL.fam !== key) plIn(O.querySelectorAll('.pl-o,.pl-p,.pl-tip')); }
   PL.fam = key; plInd(O);
@@ -2043,7 +2053,7 @@ function renderPanel(){
 }
 new ResizeObserver(() => plInd($('#plOp'))).observe($('#plOp'));
 $('#dpTools').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b || b.disabled) return; if (PL_OF[S.ui.tool] !== b.dataset.fam) sfx('ui'); plTool(plKey(b.dataset.fam)); });
-$('#plOp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pen) return plCor(b); if (b.id === 'dtAid') return dtAidTog(); if (b.id === 'dpFill'){ S.ui.fl = !S.ui.fl; save(); renderPanel(); return; } if (b.dataset.tool) plTool(b.dataset.tool); });
+$('#plOp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pen) return plCor(b); if (b.id === 'dtAid') return dtAidTog(); if (b.id === 'plGap'){ S.ui.gap = !plGap(); save(); renderPanel(); dkPulse($('#plGap')); toast(plGap() ? 'A tinta fica dentro, mesmo com uma fresta no contorno' : 'A tinta escapa por qualquer fresta do contorno'); return; } if (b.id === 'dpFill'){ S.ui.fl = !S.ui.fl; save(); renderPanel(); return; } if (b.dataset.tool) plTool(b.dataset.tool); });
 function plCor(b){ const u = S.ui; u.color = b.dataset.pen; if (u.tool === 'erase' || u.tool === 'del') u.tool = u.last || 'pen'; if (u.tool === 'move' && SEL.L.length) selColor(u.color); if (u.tool === 'pick') u.tool = u.last || 'pen'; PL.more = false; save(); renderPanel(); plWarn(); }
 function plWarn(){ const u = S.ui; if (plLow(u.color)){ if (PL.low !== u.color) toast('Esta cor quase não aparece nesta folha'); PL.low = u.color; } else PL.low = ''; }
 $('#dpColors').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
