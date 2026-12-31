@@ -687,7 +687,7 @@ Quem já tem o app instalado no Android pode precisar aceitar a troca no menu do
 
 Falta o dono conferir no aparelho os menus, a troca de janelas e a primeira atualização pelo botão (só a partir da v251: quem está numa versão mais antiga ainda precisa fechar e abrir o app).
 
-## 38. Todos os jogadores sempre na fila (pronto no branch; falta o ok do dono para publicar e conferir no celular e na TV)
+## 38. Todos os jogadores sempre na fila (publicado na v252; falta o dono conferir no celular e na TV)
 
 Pedido (30/12): no Junta 5, quem saía ou não escrevia sumia da fila do alto, e na votação não dava para saber quem faltava.
 
