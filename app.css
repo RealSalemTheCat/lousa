@@ -2202,7 +2202,7 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .mini{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);isolation:isolate}
 .mini > *{position:absolute}
 .mini .bgfx,.mini .noise,.mini .scan{top:0;right:0;bottom:0;left:0}
-.mini canvas{top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.mini canvas:not(.tc-pap){top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .mini .mtxt{margin:0;white-space:pre-wrap;text-align:center;-webkit-background-clip:text;background-clip:text;z-index:3}
 .mini.flat .bgfx,.mini.flat .noise,.mini.flat .scan{display:none}
 .viewer{position:fixed;top:0;right:0;bottom:0;left:0;z-index:93;background:rgba(8,8,10,.94);color:#f3f1ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;animation:bodyin .25s ease-out}
