@@ -151,3 +151,6 @@ v252 con-*                    a fila mostra todo mundo, mais nítida, com sinal 
 v252 stop-voto*               a fila diz quem falta votar
 v252 cel:rabisco-pal*         quem falta, sem um avatar por cima do outro
 v252 cel:rabisco-entregue*    quem falta, sem um avatar por cima do outro
+v257 cel:base-*              paleta de desenho nova, aviso com o texto no centro e convite da lousa em duas linhas iguais
+v257 cel:rabisco-desenho     paleta de desenho nova
+v257 cel:rabisco-regras*     aviso “Telão conectado” com o texto no centro
