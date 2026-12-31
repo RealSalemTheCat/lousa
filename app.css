@@ -5710,9 +5710,31 @@ html[data-scheme=light] .tc-form.nr > .tc-in::placeholder{color:#a35a00}
 .tc-nbi{flex:none;width:17px;height:17px}
 .tc-fp{flex:none;color:var(--tc-ok);font-weight:850}
 html[data-scheme=light] .tc-nb{color:#a35a00}
-.tc-got{display:flex;align-items:baseline;justify-content:center;gap:12px;height:44px;line-height:44px;animation:tc-in .4s cubic-bezier(.2,1.4,.4,1)}
-.tc-gotn{font:800 20px/44px 'Bricolage Grotesque',var(--uif)}
-.tc-gotp{color:var(--tc-ok);font:800 20px/44px 'Bricolage Grotesque',var(--uif)}
+.mf > .tc-got{display:flex;align-items:center;gap:9px;width:100%;max-width:460px;height:46px;padding:0 14px;animation:tc-in .4s cubic-bezier(.2,1.4,.4,1)}
+.tc-gotn{font:800 17px/1 'Bricolage Grotesque',var(--uif);white-space:nowrap}
+.tc-gotp{color:var(--tc-ok);font:800 17px/1 'Bricolage Grotesque',var(--uif);white-space:nowrap}
+.tc-gotm{margin-left:auto;font:600 14px/1 var(--uif);color:var(--tx2);white-space:nowrap}
+.tc-goti{flex:none;display:grid;place-items:center;width:18px;height:18px;transition:transform .25s}
+.tc-goti.on{transform:rotate(180deg)}
+/* a mesa de quem já acertou, no lugar dos palpites */
+.tc-mid > .tc-mbs,.tc-mid > .tc-ms{display:none}
+.tc-mid.ab > .tc-v{width:min(100cqw,calc((100cqh - min(var(--mh),68cqh) - 10px) * var(--ar,.8)))}
+.tc-mid.ab > .tc-mbs{display:grid;flex:none;width:100%;max-width:460px}
+.tc-mid.ab > .tc-lw{max-width:460px}
+.tc-mid.ab[data-tb=mesa] > .tc-lw{display:none}
+.tc-mid.ab[data-tb=mesa] > .tc-ms{display:block;flex:1;min-height:0;width:100%;max-width:460px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
+.tc-msl{position:relative}
+.tc-mr{display:flex;align-items:center;gap:10px;height:42px;min-width:0}
+.tc-mr > .mav{--mav-i:16px;flex:none;width:28px;height:28px;font-size:12px}
+.tc-mo{flex:none;width:22px;color:var(--tx2);font:800 14px/1 var(--uif)}
+.tc-ma{flex:1;min-width:0;display:flex;flex-direction:column}
+.tc-mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:15px;line-height:18px}
+.tc-me{color:var(--tx2);font-size:12.5px;line-height:15px;font-variant-numeric:tabular-nums}
+.tc-mg{flex:none;width:42px;text-align:right;color:var(--tc-ok);font:800 17px/1 'Bricolage Grotesque',var(--uif)}
+.tc-mt{flex:none;width:40px;text-align:right;font:800 17px/1 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums}
+.tc-mr.off > .mav{filter:grayscale(1);opacity:.5}
+.tc-mrh{height:26px;color:var(--tx2);font-size:13px;font-weight:650}
+.tc-mrh > .tc-mg,.tc-mrh > .tc-mt{color:var(--tx3);font:600 12px/1 var(--uif)}
 @keyframes tc-in{from{opacity:0;transform:translateY(14px) scale(.94)}}
 .tc-cf{position:absolute;left:50%;top:50%;width:0;height:0;z-index:5;pointer-events:none}
 .tc-cfi{position:absolute;width:9px;height:12px;margin:-6px;border-radius:2px}
@@ -5728,8 +5750,10 @@ html[data-scheme=light] .tc-nb{color:#a35a00}
 .tc-cx{font-weight:850;color:var(--tx)}
 .tc-cw{max-width:50cqw;font:800 min(26px,calc(48cqw / var(--wd)))/1.08 'Bricolage Grotesque',var(--uif);text-wrap:balance}
 .tc-ck{font-weight:500}
-.tc-sea{position:relative;width:100%;max-width:460px;height:150px;margin-top:64px}
-.tc-sea > .tc-who{position:absolute;left:0;top:0;z-index:1}
+.tc-sea{position:relative;width:100%;max-width:460px;height:150px;margin-top:26px}
+/* quem escolhe fica em cima do próprio nome, fora da onda: em cima dela parecia já ter um nível. Só salta para lá quando escolhe */
+.tc-who{display:grid;margin-bottom:8px;animation:tc-in .4s cubic-bezier(.2,1.4,.4,1),tc-bob 2.6s calc(var(--tc-op,0ms) + .8s) ease-in-out infinite}
+@keyframes tc-bob{50%{transform:translateY(-5px)}}
 /* a escolha: a onda cobre a tela e segura o toque até a folha aparecer */
 .tc-wvo{position:fixed;top:0;right:0;bottom:0;left:0;z-index:85;overflow:hidden;touch-action:none}
 .tc-wvs{position:absolute;top:0;left:0;width:100%;height:100%}
@@ -5830,26 +5854,35 @@ body.tcdraw .tc-skb{order:4}
 .tc-rbp > .tv-av{flex:none;width:2.38em;height:2.38em;font-size:14.3px;box-shadow:0 0 0 2.5px var(--panel)}
 .tc-rbp > .tc-scn{max-width:62px;margin-top:3px;font-size:11.5px;line-height:15px}
 .tc-cav{color:var(--tc-ok);font:800 15px/16px 'Bricolage Grotesque',var(--uif)}
+.tc-rbl{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
+.tc-rbt{color:var(--tx2);font:650 11px/16px var(--uif);font-variant-numeric:tabular-nums}
+.tc-rbm > .tc-rbp > .tc-rbl{flex-direction:column;align-items:center;gap:0}
+.tc-rbm > .tc-rbp > .tc-rbl > .tc-rbt{line-height:11px;font-size:10.5px}
 .tc-rbm > .tc-rbp{margin-top:-14px}
 .tc-rbm > .tc-rbp > .mav{width:28px;height:28px;font-size:12px}
 .tc-rbm > .tc-rbp > .tv-av{font-size:12px}
 .tc-rbm > .tc-rbp > .tc-scn{display:none}
-.tc-rb.go > .tc-rbp > .tc-cav{opacity:0;transform:translateY(-10px) scale(.4)}
-.tc-rb.go > .tc-rbp.on > .tc-cav{opacity:1;transform:none;transition:transform .34s cubic-bezier(.2,1.9,.4,1),opacity .12s}
+.tc-rb.go > .tc-rbp > .tc-rbl{opacity:0;transform:translateY(-10px) scale(.4)}
+.tc-rb.go > .tc-rbp.on > .tc-rbl{opacity:1;transform:none;transition:transform .34s cubic-bezier(.2,1.9,.4,1),opacity .12s}
 /* a bola esticada passa por cima de alguns nomes: eles se apagam e voltam junto com ela */
-.tc-rbp.tk > .tc-scn,.tc-rb.go > .tc-rbp.tk.on > .tc-cav,.tc-rbp.tk > .tc-cav{opacity:var(--dk,1)}
+.tc-rbp.tk > .tc-scn,.tc-rb.go > .tc-rbp.tk.on > .tc-rbl,.tc-rbp.tk > .tc-rbl{opacity:var(--dk,1)}
 .tc-rbd{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;font-size:15px}
-.tc-rb > .tc-rbd{position:absolute;z-index:2;left:0;right:0;bottom:30px;height:34px}
+/* embaixo, dois lados: quem desenhou à esquerda e a conta à direita, uma parcela por linha, com os valores numa coluna só */
+.tc-rb > .tc-rbd{position:absolute;z-index:2;left:0;right:0;bottom:2px;height:44px;justify-content:flex-start}
+.tc-rb > .tc-rbo{justify-content:center}
+.tc-rb > .tc-rbd > .tc-rbn{display:flex;flex-direction:column;max-width:43%}
+.tc-rbq{font:600 12.5px/16px var(--uif);color:var(--tx2);white-space:nowrap}
 .tc-rb > .tc-rbd,.tc-rbr{opacity:var(--ds,1);transition:opacity .16s}
 .tc-rbd > .mav{--mav-i:56%;flex:none;width:32px;height:32px;font-size:13px}
 .tc-rbd > .tv-av{flex:none;width:2.38em;height:2.38em;font-size:13.4px}
 .tc-rbn{min-width:0;font-size:16px;font-weight:750}
 .tc-cat{color:var(--tx2);font:800 24px 'Bricolage Grotesque',var(--uif)}
 .tc-rb > .tc-rbd > .tc-cat{position:absolute;left:50%;top:0;opacity:0;transform:translate(-50%,-110px);color:var(--tc-ok)}
-.tc-rbr{position:absolute;z-index:2;left:-8px;right:-8px;bottom:2px;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font:600 14px/20px var(--uif);color:var(--tx2)}
-.tc-rb.go > .tc-rbr > .tc-rbi{opacity:0;transform:translateY(9px)}
-.tc-rb.go > .tc-rbr > .tc-rbi.on{opacity:1;transform:none;transition:transform .36s cubic-bezier(.2,1.7,.4,1),opacity .2s}
-.tc-rbx{color:var(--tx);font:800 16px 'Bricolage Grotesque',var(--uif)}
+.tc-rbr{position:absolute;z-index:3;right:0;bottom:2px;min-height:44px;margin:0;display:flex;flex-direction:column;justify-content:center;font:600 13px/24px var(--uif);color:var(--tx2)}
+.tc-rbr > .tc-rbi{display:flex;align-items:center;justify-content:flex-end;gap:9px;white-space:nowrap}
+.tc-rb.go > .tc-rbr > .tc-rbi,.tc-rb.go > .tc-rbd > .tc-rbn > .tc-rbi{opacity:0;transform:translateY(9px)}
+.tc-rb.go > .tc-rbr > .tc-rbi.on,.tc-rb.go > .tc-rbd > .tc-rbn > .tc-rbi.on{opacity:1;transform:none;transition:transform .36s cubic-bezier(.2,1.7,.4,1),opacity .2s}
+.tc-rbx{min-width:38px;text-align:right;color:var(--tx);font:800 21px/24px 'Bricolage Grotesque',var(--uif);font-variant-numeric:tabular-nums;transform-origin:100% 50%}
 .tc-rk-hint > .tc-rbx{color:var(--tc-no)}
 .tc-rk-full > .tc-rbx,.tc-rk-tw > .tc-rbx{color:var(--tc-ok)}
 .tc-rbz{position:relative;align-self:center;margin:0 auto}
@@ -5877,12 +5910,12 @@ body.tcdraw .tc-skb{order:4}
 /* preparação: desafios */
 /* Telão: palavra e relógio | folha | mesa e palpites */
 .tc-tvi{display:flex;flex-direction:column;align-items:center;gap:.8em;font-size:1.4em}
-.tc-tvi > .tc-sea{width:32em;max-width:none;height:10.4em;margin-top:4.6em}
-.tc-tvi > .tc-dz + .tc-sea{margin-top:3.6em}
+.tc-tvi > .tc-sea{width:32em;max-width:none;height:10.4em;margin-top:1.4em}
 .tc-tvh{font:800 2.4em/1.1 'Bricolage Grotesque',var(--uif);text-align:center}
 .tc-tvs{font-size:1.3em;color:var(--tx2)}
 .tc-who > .tc-tva{width:2.38em;height:2.38em;font-size:1.9em;box-shadow:0 0 0 .1em #fff}
-.tc-tvi > .tp-tv{margin-bottom:.6em}
+.tc-tvi > .tp-tv{margin-bottom:1.1em}
+.tc-tvi > .tc-who{margin-bottom:.1em}
 .tc-tv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 calc(var(--e) * 2);align-items:center;width:100%}
 .tc-tv.sh:not(.port){grid-template-columns:minmax(0,9fr) auto minmax(0,16fr)}
 .tc-tl,.tc-tr{font-size:var(--e);min-width:0;display:flex;flex-direction:column}
