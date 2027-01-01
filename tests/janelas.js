@@ -29,7 +29,7 @@ const VIGIA = `(() => {
       if (!e.isConnected) M.delete(e); }
     requestAnimationFrame(tick); }; tick(); })()`;
 // logo depois de abrir: nenhum backdrop-filter que passe de um quarto da tela, e no máximo 45 animações com fim ao mesmo tempo
-const PESO = () => { const o = [], T = innerWidth * innerHeight; for (const e of document.querySelectorAll('body *')){ const s = getComputedStyle(e); if (!s.backdropFilter || s.backdropFilter === 'none' || s.visibility === 'hidden' || +s.opacity < .02) continue;
+const PESO = () => { const o = [], T = innerWidth * innerHeight; for (const e of document.querySelectorAll('body *')) for (const ps of [null, '::before', '::after']){ const s = getComputedStyle(e, ps); if (ps && (s.content === 'none' || s.content === 'normal')) continue; if (!s.backdropFilter || s.backdropFilter === 'none' || s.visibility === 'hidden' || +s.opacity < .02) continue;
     const r = e.getBoundingClientRect(), w = Math.min(r.right, innerWidth) - Math.max(r.left, 0), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (w > 0 && h > 0 && w * h > T * .25) o.push(`desfoque em ${Math.round(w * h / T * 100)}% da tela (${e.id || e.className})`); }
   const n = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).length; if (n > 45) o.push(n + ' animações ao mesmo tempo'); return o; };
 const back = H => H.evaluate(() => history.back()), tap = s => H => H.click(s);
@@ -91,6 +91,8 @@ const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), p
       if (h === Object.keys(how)[0] && vez === 1) (await H.evaluate(PESO)).forEach(x => no('PESO', `${n}: ${x}`));
       await wait(580);
       if (!await H.ev(on)){ no('ABRE', q); break; }
+      // a folha já pousou: o desfoque atrás dela está lá e só cobre a faixa à vista
+      if (!big && h === Object.keys(how)[0] && vez === 1){ const t = await H.evaluate(() => { const e = document.querySelector('#blr'), s = document.querySelector('#scrim'); return getComputedStyle(s).display === 'none' ? '' : !e.classList.contains('on') ? 'sem desfoque atrás' : e.offsetHeight > innerHeight * .5 ? 'desfoque em ' + e.offsetHeight + ' px' : ''; }); if (t) no('PESO', `${n}: ${t}`); }
       const lento = [];
       lento.push(...(await lv()).map(x => [x.split(' ')[0], `${q}: ao abrir, ${x.slice(6)}`]));
       await H.ev(`(armBack(), 1)`);

@@ -727,7 +727,7 @@ Teste: `node tests/estojo.js`.
 
 Queixa (31/12): a janela que abre ao tocar no próprio nome travava na subida. Causa: o fundo desfocado da tela inteira era refeito a cada quadro, junto com o vidro da barra e do rodapé, e os 65 ícones animavam um a um.
 
-1. **Fundo de janela e de confirmação** só escurece. Barra, rodapé e rodapé dos jogos sem desfoque (não aparecia); menu dos três pontinhos em cor cheia.
+1. **O desfoque fica** (pedido do dono, 01/01), no lugar e na hora certos: entra quando a janela já pousou e cobre só a faixa à vista (`#blr`); na confirmação, depois que o cartão pousa. Barra, rodapés e as janelas grandes com lista ficam sem (não aparecia); menu dos três pontinhos em cor cheia.
 2. **Janela do nome**: a cascata é de blocos, com os ícones juntos (de 70 animações para 8).
 3. Em simulação, o trabalho de desenho da abertura caiu para menos da metade em todas as janelas com fundo escuro. Falta provar no aparelho.
 

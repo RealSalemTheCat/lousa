@@ -3309,7 +3309,7 @@ function openSheet(w, gt, bk){
   win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w !== 'theme' && w !== 'settings'); syncSheet(true); render();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
   if (/^(theme|settings|player)$/.test(w) && G && !modeMin) modeMin = modeBack = true;
-  renderMode();
+  renderMode(); blrOn();
 }
 /* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
    Se a própria pessoa minimizou o jogo antes, continua na lousa */
@@ -3331,6 +3331,16 @@ function sheetBack(dragged){
 /* a folha fecha na hora para o app (win, classes do body, jogo por baixo) e só o desenho dela sai depois: fica presa no lugar em que
    estava, com o conteúdo de antes, e sai pelo lado em que entrou, enquanto o fundo clareia. Vale para todo caminho que fecha a folha */
 const shOut = () => $('#sheet')._out;
+/* desfoque atrás da folha: só entra com ela parada e só na faixa à vista acima dela, para não ser refeito em tela inteira a cada quadro.
+   Arrastar ou fechar tira o desfoque primeiro. blrFit acompanha a folha que muda de altura */
+const blr = $('#blr');
+const blrFit = () => { if (blr.classList.contains('on')) blr.style.setProperty('--blh', innerWidth < 900 ? Math.max(0, Math.round($('#sheet').getBoundingClientRect().top)) + 30 + 'px' : '100%'); };
+function blrOff(){ blr._n = (blr._n || 0) + 1; blr.classList.remove('on'); }
+function blrOn(){
+  blrOff(); const n = blr._n, sh = $('#sheet'); if (fxLite() || getComputedStyle($('#scrim')).display === 'none') return;
+  Promise.allSettled([...sh.getAnimations(), ...$('#scrim').getAnimations()].map(a => a.finished)).then(() => { if (n !== blr._n || !win || shOut() || sh.classList.contains('drag')) return; blr.classList.add('on'); blrFit(); });
+}
+new ResizeObserver(blrFit).observe($('#sheet')); addEventListener('resize', blrFit);
 function sheetLeave(){
   const sh = $('#sheet'), sc = $('#scrim'), c = getComputedStyle(sh), r = sh.getBoundingClientRect(), op = +c.opacity, b = getComputedStyle(sheetBody), dim = getComputedStyle(sc);
   if (calm() || c.display === 'none') return;
@@ -3345,6 +3355,7 @@ function sheetLeave(){
 function sheetClean(){ $('#sheet').removeAttribute('style'); sheetBody.removeAttribute('style'); ttPanel.hidden = ttScrim.hidden = true; }
 function sheetStop(){ winStay($('#scrim')); if (winStay($('#sheet'))) sheetClean(); $('#scrim').removeAttribute('style'); }   // abriu de novo no meio da saída
 function closeSheet(how){
+  blrOff();
   if (win && how !== 'now') sheetLeave(); else if (how === 'now') sheetStop();
   gvOff(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; if (!shOut()) ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
@@ -3496,7 +3507,7 @@ $('#doneBtn').addEventListener('click', () => sheetBack());
   sh.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return;
     d.dy = Math.max(0, e.clientY - d.y);
-    if (d.dy > 3){ sh.classList.add('drag'); sh.style.transform = `translateY(${d.dy}px)`; }
+    if (d.dy > 3){ if (!sh.classList.contains('drag')) blrOff(); sh.classList.add('drag'); sh.style.transform = `translateY(${d.dy}px)`; }
   });
   const end = e => {
     if (!d || e.pointerId !== d.id) return;
@@ -3508,7 +3519,7 @@ $('#doneBtn').addEventListener('click', () => sheetBack());
     sh.style.transform = close ? 'translateY(110%)' : '';
     const clear = () => { sh.style.transition = ''; sh.style.transform = ''; };
     // aberta pela Sala: a folha desce, e a Sala sobe no lugar dela
-    setTimeout(() => { if (close){ clear(); sheetBack(true); } else clear(); }, close ? 230 : 280);
+    setTimeout(() => { if (close){ clear(); sheetBack(true); } else { clear(); blrOn(); } }, close ? 230 : 280);
   };
   sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
 })();
