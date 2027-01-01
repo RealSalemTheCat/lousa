@@ -341,6 +341,14 @@ Preparação dos jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo usa
 - Remover alguém e zerar o placar pedem confirmação no meio da tela.
 - Conferir: `node tests/apertado.js` (PECA = texto justo numa peça), `tests/vitrine.js`, `tests/descricoes.js`.
 
+## Abertura do app (`#ab`, `window.__ab`, no `index.html`)
+
+- **A logo se desmonta e cada peça vira uma parte da tela** (escolha do dono): folha = lousa, cartas = botões do alto, ponto = ícone do jogador, risco = Mostrar, Aa = Texto. Um canvas só, uma conta só do tempo; os lugares de chegada são medidos na tela de verdade. Mora no `index.html` porque precisa estar na primeira pintura; o `app.js` só chama `__ab.go()` no fim.
+- **Dois começos**: no Android instalado, parte da logo parada do sistema (fundo do `manifest`, `LADO` = tamanho estimado, 160); no site, a logo entra animada sobre o fundo do app. Mudou o ícone (`tools/icone.js`) ou o `background_color`, mude as peças daqui.
+- **Não aparece** no Telão, ao recarregar (inclusive ao atualizar), por convite, com sala para retomar ou com movimento reduzido: o site abre direto e, no app, a logo só se apaga (`calma`). Engasgo não pula a cena e o toque a acelera. Botão do alto ou de baixo que mude de `id` ou de lugar: confira `alvo()`.
+- A folha só se apaga com o fundo já furado embaixo dela (`destination-out`), senão a lousa escurece na troca. Nos testes (`file://`) ela só roda com `?abertura=app|site|calma`.
+- Teste: `node tests/abertura.js` (FICA, CLAREIA, TOQUE, FORA, ERRO).
+
 ## Trocar de janela ou de página com a folha aberta
 
 - **Toda troca passa por `sheetSwap`** (já dentro de `openSheet`, `sheetBack`, `tjGo` e `gGo`): o que estava à vista sai para um lado, o novo entra pelo outro e a altura anda. Era a causa das janelas sem animação (a do tempo e outras): elas só trocavam o conteúdo. Nunca troque `win`, `gtab` ou a página de uma folha aberta e chame `syncSheet()` direto.
