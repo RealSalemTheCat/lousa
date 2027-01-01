@@ -45,6 +45,9 @@ Passos, em ordem:
    bloqueador e, se usar, testar com e sem).
 5. **Servidor TURN** (retransmissão do WebRTC): resolve de vez os pares que não fecham, sem a demora da ponte.
    Precisa de conta num serviço com plano gratuito (decisão do dono: qual serviço e onde guardar a chave).
+   Caso real (v266): a direta entre a amiga e o dono troca os dados e falha dos dois lados; com os outros, fecha. Sem TURN não há o que melhorar nela (a
+   biblioteca já usa cinco servidores STUN). Opções vistas em 01/01/2027: Cloudflare (1.000 GB por mês, chave num servidor pequeno) e ExpressTURN (1.000 GB
+   por mês, senha visível no site). Falta o teste de Ajustes › Rede dos dois celulares e a escolha do dono.
 6. **Feito (v239), falta conferir com a mesa cheia de verdade.** **Malha menor**: a biblioteca ligava todo mundo com todo mundo. Medido
    (`tests/rede.js malha` e contagem nos servidores de mentira): entrar numa mesa de 14 custava 14 ligações e 285 KB enviados em 10 s; agora
    custa 1 ligação e 43 KB, em qualquer mesa. Cada convidado que já sabe quem é o anfitrião recusa os outros convidados (`meshOk`, pelo encaixe de
@@ -59,7 +62,7 @@ Passos, em ordem:
    correr um prazo vencido. A lista de jogadores vai na sessão guardada. Aberto no app instalado e no Chrome ao mesmo tempo, a sala tinha dois anfitriões: fica
    com a janela mais nova, e a outra oferece "Usar aqui". O papel de marcar a última chance não se perdia por isso: só passa a outra pessoa quando o
    anfitrião é o impostor. Teste: `node tests/volta.js [gelo|recarrega|sumiu|janelas] [jogo]`.
-9. **Feito (v238), falta a amiga tentar entrar.** **Celular em rede móvel lenta não entrava na mesa cheia** (caso da amiga, 26/12, com uns 15 jogadores).
+9. **Feito (v238), confirmado em 01/01/2027: a amiga entra pela ponte em uns 4 s.** **Celular em rede móvel lenta não entrava na mesa cheia** (caso da amiga, 26/12, com uns 15 jogadores).
    O teste de rede dela, sem sala, passava: a ponte abria em 3 a 7 s. Durante a entrada, a ligação direta com todos ao mesmo tempo tomava a internet, a
    ponte passava dos 9 s de limite e era jogada fora, e a entrada desistia aos 28 s, às vezes 4 s depois de a ponte enfim abrir. Agora o app larga a sala
    direta quando a rede está lenta, dá 20 s a cada servidor da ponte e espera até 1 min. Só quem entra precisa da versão nova. A causa vem dos dois registros
