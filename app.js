@@ -3230,7 +3230,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 257;
+const VER = 260;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
@@ -10476,13 +10476,20 @@ function tvScene(){
   if (caOn()) return tvCaraScene();
   return tvFreeScene();
 }
+/* capas do Telão (tela do código e sala de espera): a arte de cada jogo cabe na capa dela, com folga dos dois lados.
+   TVP_W = largura da arte em tamanho natural; max = largura da fileira em em; g8 e g4 = soma dos vãos deitado e em pé; z8 e z4 = ampliação da arte */
+const TVP_W = {stop: 205, fluxo: 124, con: 214, rabisco: 144, senha: 152, impostor: 178, cara: 132, traco: 146};
+function tvCapK(m, max, g8, g4, z8, z4){
+  const f = tvEm(), z = +TV.el.style.getPropertyValue('--z') || 1, W = Math.min(tvStage(false).w, max * f), pe = innerHeight > innerWidth;
+  return Math.min(1, (pe ? (W - g4 * f) / 4 : (W - g8 * f) / 8) * .86 / (z * (pe ? z4 : z8) * TVP_W[m])).toFixed(3);
+}
 function tvPairScene(){
   const P = TV.pair, joining = TV.seek ? TV.seek.code : null;
   if (joining) return {k:'joining', t:'Telão', s:'conectando', strip:false, h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Entrando na sala ${esc(joining)}…</b><span>${esc(TV.note || '')}</span></div>`};
-  const ok = relayOK(), up = TVC.R && TVC.R.ok();
+  const ok = relayOK(), up = TVC.R && TVC.R.ok(), L = Object.keys(TVP_W);
   return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
-    <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', 'traco'].map(m => `<div class="tvpair-g"><div class="tvpair-ar gc-cv g-${m}">${gcBg(m)}<div class="tv-art gc-tva">${gcArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
-    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Junta 5, Rabisco Sem Fio, Super Senha, Impostor e É a Sua Cara na tela grande</span></div>
+    <div class="tvpair-art" data-k="art">${L.map(m => `<div class="tvpair-g"><div class="tvpair-ar gc-cv g-${m}" style="--gck:${tvCapK(m, 104, 8.4, 4.5, 1, 1)}">${gcBg(m)}<div class="tv-art gc-tva">${gcArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
+    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>${L.slice(0, -1).map(m => TVG[m][0]).join(', ')} e ${TVG[L[L.length - 1]][0]} na tela grande</span></div>
     ${ok ? `<div class="tvpair-code" data-k="code${P ? P.code : ''}">${P ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
     <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
@@ -10515,7 +10522,7 @@ function tvLobby(rs){
       <section class="tvlb-who" data-k="who" data-list><h3 data-k="h"><b>${rs.length}</b> ${rs.length === 1 ? 'na sala' : 'na sala'}</h3>
         <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length};--s:${tvLbS(rs.length)}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" style="--i:${i % 8};--nf:${Math.min(1, 7.2 / tvTw(r.name || 'Jogador', 800)).toFixed(3)};--c:${tvAcc(r.id)}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
     </div>
-    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<div class="gc-cv gc-tvc g-${m}" style="--i:${i}">${gcBg(m)}<i class="tv-art gc-tva">${gcArt(m)}</i><span class="gc-tvn">${n}</span></div>`).join('')}</div></div>`};
+    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<div class="gc-cv gc-tvc g-${m}" style="--i:${i};--gck:${tvCapK(m, 92, 6.3, 2.1, .9, .72)}">${gcBg(m)}<i class="tv-art gc-tva">${gcArt(m)}</i><span class="gc-tvn">${n}</span></div>`).join('')}</div></div>`};
 }
 function tvStopScene(){
   const ph = G.phase, ids = tvIds();
@@ -16909,8 +16916,14 @@ function tcHear(){
   if (H1.k !== k){ const was = H1.k; Object.assign(H1, {k, n: t.fn, h: t.hits.length, l: t.hint}); if (was || G.phase === 'pick'){ if (G.phase === 'pick'){ if (calm()) tcSnd(tcMine() && !TV.on ? 'minha' : 'vez'); } else if (G.phase === 'draw'){ if (!TWV.s) tcGo(); } else if (G.phase === 'show') tcSnd(!t.hits.length ? 'ninguem' : 'fim'); } return; }
   if (G.phase !== 'draw') return; const me = t.hits.some(h => h.id === myId());
   if (t.hits.length > H1.h && tcAll(t) && TC_ME.alq !== t.q){ const q = TC_ME.alq = t.q; setTimeout(() => { if (tcTn() && G.tn.q === q) tcAllFx(); }, TC_HT.all); }
-  if (t.hits.length > H1.h){ if (!(me && !TV.on && TC_ME.hsq !== t.q)) tcSnd('outro'); if (me) TC_ME.hsq = t.q; } else if (t.hint > H1.l) tcSnd('dada'); else if (t.fn > H1.n && (TV.on || tcMine())) tcSnd('chute');
+  if (t.hits.length > H1.h){ if (TV.on) tcTvHit(!H1.h); else if (!(me && TC_ME.hsq !== t.q)) tcSnd('outro'); if (me) TC_ME.hsq = t.q; } else if (t.hint > H1.l) tcSnd('dada'); else if (t.fn > H1.n && (TV.on || tcMine())) tcSnd('chute');
   H1.n = t.fn; H1.h = t.hits.length; H1.l = t.hint;
+}
+/* o acerto na TV soa como no celular de quem acertou (com "Só no Telão", só ela toca): a tinta sai, o acorde, a queda e o botão enchendo.
+   Sem o som letra a letra, que contaria para a mesa o tamanho da palavra; e acertos quase juntos não repetem a tinta uns dos outros */
+function tcTvHit(first){
+  const q = G.tn.q, T = TC_HT, now = performance.now(), so = TC_ME.tvh && now - TC_ME.tvh < T.hold + T.up + T.dive + 200, at = (k, ms) => setTimeout(() => { if (tcTn() && G.tn.q === q && G.phase === 'draw') tcSnd(k); }, ms);
+  if (so || calm()){ tcSnd('outro'); return; } TC_ME.tvh = now; tcSnd('jorra'); at(first ? 'acertou' : 'outro', T.fly); at('cai', T.hold); at('enche', T.hold + T.up + T.dive);
 }
 /* ---------- a onda: quanto a palavra rende ----------
    Cada carta de palavra tem uma onda desenhada por baixo do texto: baixa se uma pessoa acerta, mais alta com metade da mesa e na crista
@@ -17282,7 +17295,7 @@ function tcMesaSync(got){
 function tcFootHTML(){
   const t = G.tn, i = t.hits.findIndex(h => h.id === myId());
 const f = tcMiss(t).length;
-  return i >= 0 ? `<button class="nbtn press tc-got" data-k="got" data-tc="mesa" aria-expanded="${!!TC_ME.tb}"><b class="tc-gotn">${i ? `${i + 1}º a acertar` : 'Primeiro a acertar'}</b><span class="tc-gotp">+${ptTx(TC_GP[i] || 3)}</span><span class="tc-gotm">${f ? (f === 1 ? 'falta 1' : `faltam ${f}`) : 'ver a mesa'}</span><span class="tc-goti ${TC_ME.tb ? 'on' : ''}">${svg('<path d="M6 15l6-6 6 6"/>', 2.4)}</span></button>` : `<form class="tc-form" id="tcForm" autocomplete="off" data-k="form"><input class="tc-in" id="tcIn" maxlength="40" placeholder="Seu palpite" enterkeyhint="send" autocapitalize="none"><button type="submit" class="nbtn pri press" id="tcSd" aria-label="Enviar"><span class="tc-sdi">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.2)}</span></button></form>`;
+  return i >= 0 ? `<button class="nbtn press tc-got" data-k="got" data-tc="mesa" aria-expanded="${!!TC_ME.tb}"><b class="tc-gotn">${i ? `${i + 1}º` : 'Primeiro'}<span class="tc-gotx"> a acertar</span></b><span class="tc-gotp">+${ptTx(TC_GP[i] || 3)}</span><span class="tc-gotm">${f ? (f === 1 ? 'falta 1' : `faltam ${f}`) : 'ver a mesa'}</span><span class="tc-goti ${TC_ME.tb ? 'on' : ''}">${svg('<path d="M6 15l6-6 6 6"/>', 2.4)}</span></button>` : `<form class="tc-form" id="tcForm" autocomplete="off" data-k="form"><input class="tc-in" id="tcIn" maxlength="40" placeholder="Seu palpite" enterkeyhint="send" autocapitalize="none"><button type="submit" class="nbtn pri press" id="tcSd" aria-label="Enviar"><span class="tc-sdi">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 2.2)}</span></button></form>`;
 }
 function tcDrawHTML(){
   const t = G.tn, w = tcMyW();
