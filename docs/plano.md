@@ -752,7 +752,7 @@ Pedido (01/01): no lugar da logo parada seguida da tela que entra de vez, uma pa
 
 1. A logo se desmonta e cada peça vira uma parte da lousa, em cerca de um segundo e meio.
 2. Quem recarrega, chega por convite, volta para uma sala ou pede movimento reduzido não espera a cena.
-3. **Falta**: confirmar no aparelho o tamanho e o lugar da logo parada do Android, que foram estimados. Se ela saltar no começo, ajustar `LADO` por uma gravação da tela dele.
+3. No Android a logo piscava antes da cena (gravação dele, 01/01): a nossa nascia menor e fora do lugar da logo do sistema. Agora nasce do mesmo tamanho, no mesmo lugar e com a mesma forma, e o risco chega na cor da pessoa. **Falta**: ok dele para publicar e conferir no celular.
 
 Teste: `node tests/abertura.js`.
 

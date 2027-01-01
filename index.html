@@ -31,6 +31,14 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
   try{ var s = JSON.parse(localStorage.getItem('lousa.sess') || 'null'); vivo = !!s && Date.now() - s.t < 3 * 3600e3; }catch(e){}
   try{ nav = performance.getEntriesByType('navigation')[0].type; }catch(e){}
   if (/^#telao/i.test(loc.hash)) return;
+  // a logo do Android fica no meio da TELA, e a página começa embaixo da barra de status. Quanto ela desce só se sabe num toque: fica guardado para a próxima vez
+  var emPe = screen.height > screen.width, barras = screen.height - innerHeight;
+  if (app) addEventListener('pointerdown', function(ev){ var v = Math.round((ev.screenY - ev.clientY) * 10) / 10, b = screen.height - innerHeight; if (ev.pointerType === 'touch' && screen.height > screen.width && v > 8 && v <= b + 1 && b < 130) try{ localStorage.setItem('lousa.topo', v + '/' + b); }catch(e){} }, {passive: true, capture: true});
+  function sobe(){   // quanto o meio da tela fica acima do meio da página
+    if (!emPe || barras <= 0 || barras > 130) return 0;
+    try{ var g = (localStorage.getItem('lousa.topo') || '').split('/'); if (+g[0] > 0 && Math.abs(g[1] - barras) < 2) return +g[0] - barras / 2; }catch(e){}
+    return barras < 60 ? barras * .237 : 0;   // gestos: a barra de status é a maior parte (medido no celular do dono). Sem como saber, fica no meio
+  }
   if (tst) K = tst[1];
   else if (loc.protocol === 'file:' || nav === 'reload' || nav === 'back_forward') return;
   else { var pular = vivo || /^#sala-/.test(loc.hash) || mq('(prefers-reduced-motion: reduce)'); K = app ? (pular ? 'calma' : 'app') : pular ? '' : 'site'; }   // partida ou convite esperando: sem cena
@@ -39,7 +47,7 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
   cv.id = 'ab'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:500;touch-action:none';
   document.body.appendChild(cv);
   var site = K === 'site', meta = document.querySelector('meta[name=theme-color]'), FUNDO = '#0e0e0f', CLARO = dark ? '#111114' : '#f2f0eb';
-  var W = 0, H = 0, D = 1, LADO = site ? 210 : 160;   // 160 = o que o Android mostra do ícone
+  var W = 0, H = 0, D = 1, LADO = site ? 210 : 274.3, PLACA = 118, SOBE = site ? 0 : sobe();   // medidos na gravação do dono: o Android põe o ícone inteiro em 274 e mostra um quadrado redondo de 236
   var A = new Path2D('M-104.9 34 -68.7 -74.2H-34.2L1.9 34H-26.8L-51.1 -52.8H-52.1L-76.5 34ZM-84.4 14.8V-3.9H-15.4V14.8Z');
   A.addPath(new Path2D('M26.2 36.3Q19.7 36.3 13.7 34Q7.8 31.7 4.1 26.5Q0.3 21.4 0.3 12.7Q0.3 4.6 3.4 -0.4Q6.5 -5.4 11.8 -8.4Q17 -11.4 23.3 -13Q29.5 -14.5 35.6 -15.7Q44.1 -17.3 48.4 -18.3Q52.6 -19.3 54.2 -20.6Q55.7 -21.9 55.7 -24.2Q55.7 -29 52.2 -31.4Q48.7 -33.9 42.9 -33.9Q39.3 -33.9 35.7 -32.6Q32.1 -31.3 29.8 -27.9Q27.5 -24.5 27.7 -18.3L4.1 -20Q3.7 -30.3 7.2 -37.1Q10.6 -43.9 16.6 -47.8Q22.6 -51.6 29.7 -53.2Q36.9 -54.9 43.9 -54.9Q56.9 -54.9 65.2 -50.1Q73.6 -45.2 77.6 -36.1Q81.6 -27 81.6 -14.1V34H58.7Q58.7 28.1 58.7 22Q58.7 16 58.7 9.2H57.7Q57 16.6 52.9 22.8Q48.7 28.9 41.9 32.6Q35.1 36.3 26.2 36.3ZM37.2 16.9Q40 16.9 43.2 15.9Q46.4 14.8 49.3 12.4Q52.1 9.9 53.9 5.5Q55.7 1.2 55.7 -5.2V-9.1L60.2 -9.6Q58.8 -7.5 55.8 -6.2Q52.8 -4.9 49 -4.1Q45.2 -3.4 41.4 -2.7Q37.5 -1.9 34.2 -0.7Q31 0.5 28.9 2.6Q26.9 4.6 26.9 8.3Q26.9 12.5 29.9 14.7Q32.9 16.9 37.2 16.9Z'));
   // o risco laranja em três curvas: vira uma linha reta e grossa, que é o botão Mostrar
@@ -51,6 +59,11 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
   var rgb = function(c){ var m; c = String(c); if (c.charAt(0) === '#'){ m = parseInt(c.slice(1), 16); return [m >> 16 & 255, m >> 8 & 255, m & 255, 1]; } m = c.match(/[\d.]+/g); return m && m.length > 2 ? [+m[0], +m[1], +m[2], m.length > 3 ? +m[3] : 1] : [255, 255, 255, 0]; };
   var over = function(a, b){ return [0, 1, 2].map(function(i){ return a[i] * a[3] + b[i] * (1 - a[3]); }).concat(1); };
   var cor = function(a, b, t){ return 'rgb(' + [0, 1, 2].map(function(i){ return Math.round(mx(a[i], b[i], t)); }).join(',') + ')'; };
+  // troca de matiz sem passar pelo cinza (laranja para roxo passa pelo rosa)
+  var hsl = function(c){ var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2; return [d ? 60 * (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
+  var tom = function(a, b, t){ if (t <= 0 || t >= 1) return cor(a, b, cl(t)); var A = hsl(a), B = hsl(b), h; if (B[1] < .08) B[0] = A[0]; h = ((B[0] - A[0] + 540) % 360) - 180; var S = mx(A[1], B[1], t) * (1 - .45 * Math.sin(Math.PI * t) * Math.min(1, Math.abs(h) / 120)); return 'hsl(' + ((A[0] + h * t + 360) % 360).toFixed(1) + ',' + (S * 100).toFixed(1) + '%,' + (mx(A[2], B[2], t) * 100).toFixed(1) + '%)'; };
+  var LA = [255, 192, 85], LB = [255, 157, 15];   // o laranja da logo, de cima e de baixo
+  var tinta = function(ax, ay, bx, by, c, t){ var g = x.createLinearGradient(ax, ay, bx, by); g.addColorStop(0, tom(LA, c, t)); g.addColorStop(1, tom(LB, c, t)); return g; };
   function rr(w, h, r){ r = Math.min(r, w / 2, h / 2); var l = -w / 2, t = -h / 2; x.beginPath(); x.moveTo(l + r, t); x.arcTo(-l, t, -l, -t, r); x.arcTo(-l, -t, l, -t, r); x.arcTo(l, -t, l, t, r); x.arcTo(l, t, -l, t, r); x.closePath(); }
   function folha(c, k, dy, sb){   // uma carta ou a folha da frente
     x.save(); x.translate(c.x, c.y); x.rotate(c.a); rr(c.w, c.h, c.r);
@@ -66,16 +79,16 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
   var T = null;   // os lugares de chegada, medidos na tela de verdade
   function alvo(){
     var f = rgb(CLARO), pt = function(q){ var r = box(q), c = css(q); return r && {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r: parseFloat(c.borderTopLeftRadius) || 0, c: over(rgb(c.backgroundColor), f)}; };
-    T = {b: pt('#board'), d: pt('#dock'), m: pt('#showBtn'), t: box('#modeSeg button svg'), i: pt('#playerIcon'), c: CARTAS.map(function(c){ return pt(c[8]); })};
+    T = {b: pt('#board'), d: pt('#dock'), m: pt('#showBtn'), ac: rgb((css(':root').getPropertyValue && css('#showBtn').getPropertyValue('--accent').trim()) || '#ffad2a'), t: box('#modeSeg button svg'), i: pt('#playerIcon'), c: CARTAS.map(function(c){ return pt(c[8]); })};
   }
   function draw(t, e){   // t = ms desde a largada (0 = a logo parada); e = entrada no site (0 a 1)
-    var k = LADO / 512, cx = W / 2, cy = H / 2, j = k * .97, px = function(v){ return cx + (2 + .97 * v - 256) * k; }, py = function(v){ return cy + (10 + .97 * v - 256) * k; };
+    var k = LADO / 512, cx = W / 2, cy = H / 2 - SOBE, j = k * .97, px = function(v){ return cx + (2 + .97 * v - 256) * k; }, py = function(v){ return cy + (10 + .97 * v - 256) * k; };
     x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H);
     // fundo: a luz do app nasce atrás da folha e toma a tela; depois sai e mostra o app
     var fs = 1 - P(t, 650, 830), lz = ease(P(t, 170, 640));
     if (fs > 0){ x.globalAlpha = fs; x.fillStyle = site || lz >= 1 ? CLARO : FUNDO; x.fillRect(0, 0, W, H);
       if (!site){
-        if (lz < .5){ var g = x.createRadialGradient(cx + LADO * .1, cy - LADO / 2, 0, cx + LADO * .1, cy - LADO / 2, LADO * 1.15); g.addColorStop(0, '#35313a'); g.addColorStop(1, '#0f0e10'); x.globalAlpha = fs * (1 - P(t, 40, 240)); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, LADO / 2, 0, 7); x.fill(); x.globalAlpha = fs; }
+        if (lz < .5){ var g = x.createRadialGradient(cx + LADO * .1, cy - LADO / 2, 0, cx + LADO * .1, cy - LADO / 2, LADO * 1.15); g.addColorStop(0, '#35313a'); g.addColorStop(1, '#0f0e10'); x.globalAlpha = fs * (1 - P(t, 40, 240)); x.fillStyle = g; x.beginPath(); for (var i = 0; i < 90; i++){ var an = i * Math.PI / 45, co = Math.cos(an), se = Math.sin(an), rq = PLACA / Math.pow(Math.pow(Math.abs(co), 2.7) + Math.pow(Math.abs(se), 2.7), 1 / 2.7); x.lineTo(cx + co * rq, cy + se * rq); } x.closePath(); x.fill(); x.globalAlpha = fs; }
         if (lz > 0 && lz < 1){ x.fillStyle = CLARO; x.beginPath(); x.arc(cx, cy, lz * Math.sqrt(W * W + H * H) / 2 + 2, 0, 7); x.fill(); } }
       x.globalAlpha = 1;
       // a lousa de verdade já está embaixo da folha: sem o fundo entre as duas, a troca não escurece
@@ -97,7 +110,7 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
     if (d && pd > 0 && sd > 0){ var od = out(pd); x.globalAlpha = sd; folha({x: d.x, y: mx(F.y + F.h / 2 - d.h, d.y, od), w: mx(F.w * .8, d.w, od), h: d.h, r: d.r, a: 0, l: 0, c1: cor([236, 231, 220], d.c, od), c2: cor([236, 231, 220], d.c, od)}, k, 0, 0); x.globalAlpha = 1; }
     var sf = 1 - P(t, 680, 930);
     if (sf > 0 && en > 0){ x.globalAlpha = sf; var gr = (1 - ph) * 28 * j * en;
-      if (gr > .3) folha({x: F.x - Math.sin(F.a) * gr / 2, y: F.y + Math.cos(F.a) * gr / 2, w: F.w, h: F.h + gr * .4, r: F.r, a: F.a, l: 0, c1: '#bdb39d', c2: '#bdb39d'}, k, 12, sb * (1 - pw));
+      if (gr > .3) folha({x: F.x - Math.sin(F.a) * gr / 2, y: F.y + Math.cos(F.a) * gr / 2, w: F.w, h: F.h, r: F.r, a: F.a, l: 0, c1: '#bdb39d', c2: '#bdb39d'}, k, 12, sb * (1 - pw));
       var bc = b ? b.c : [0, 0, 0], n = P(pw, .5, 1); F.c1 = cor([255, 255, 255], bc, n); F.c2 = cor([236, 231, 220], bc, n); folha(F, k, 0, 0); x.globalAlpha = 1; }
     // o que estava escrito na folha: o Aa vira o botão Texto, o risco vira Mostrar e o ponto vira o ícone do jogador
     var loc2 = function(a, c){ var q = -7 * Math.PI / 180, s = j * en; return [px(230) + (a * Math.cos(q) - c * Math.sin(q)) * s, py(272) + (a * Math.sin(q) + c * Math.cos(q)) * s]; }, tin = site ? P(e, .3, .6) : 1;
@@ -105,15 +118,16 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
     if (sa > 0 && tin > 0){ x.save(); x.globalAlpha = sa * Math.min(1, tin * 3); x.translate(at ? mx(ca[0], at.left + at.width / 2, pa) : ca[0], (at ? mx(ca[1], at.top + at.height / 2, ease(ua) * .5 + ua * ua * .5) : ca[1])); x.rotate(-(7 + 3 * fo) * (1 - pa) * Math.PI / 180); var ka = mx(j * en * sq, at ? 11 / 108 : j, pa) * (tin < 1 ? .5 + .5 * back(tin) : 1); x.scale(ka, ka); x.translate(12, 20); x.fillStyle = dark && at ? cor([22, 20, 18], [240, 240, 242], P(ua, .84, .97)) : '#161412'; x.fill(A); x.restore(); }
     var m = T && T.m, um = m ? P(t, 190, 720) : 0, pm = ease(um), sm = 1 - P(t, 870, 1000), rs = site ? ease(P(e, .55, 1)) : 1;
     if (sm > 0 && rs > 0){ var q = [], i; for (i = 0; i < 7; i++){ var l = loc2(-6 + RI[i][0] * .9, 77 + RI[i][1] * .9); if (m){ var f = [0, .33, .66, 1, 1, 1, 1][i], my = mx(l[1], m.y, pm); q.push([mx(l[0], m.x - m.w / 2 + m.h / 2 + (m.w - m.h) * f, pm), my]); } else q.push(l); }
-      x.globalAlpha = sm; x.lineCap = x.lineJoin = 'round'; x.lineWidth = mx(18 * j, m ? m.h : 0, pm * pm); x.strokeStyle = cor([255, 174, 50], [255, 173, 42], pm);
+      x.globalAlpha = sm; x.lineCap = x.lineJoin = 'round'; x.lineWidth = mx(18 * j, m ? m.h : 0, pm * pm); var gs = loc2(0, 69), gi = loc2(0, 95), gx = m ? mx(0, m.x - gs[0], pm) : 0, gy = m ? mx(0, m.y - (gs[1] + gi[1]) / 2, pm) : 0; x.strokeStyle = tinta(gs[0] + gx, gs[1] + gy, gi[0] + gx, gi[1] + gy, T && T.ac || [255, 173, 42], P(um, .3, 1));
       if (rs < 1){ x.setLineDash([rs * 330 * j, 9999]); }
       x.beginPath(); x.moveTo(q[0][0], q[0][1]); x.bezierCurveTo(q[1][0], q[1][1], q[2][0], q[2][1], q[3][0], q[3][1]); x.bezierCurveTo(q[4][0], q[4][1], q[5][0], q[5][1], q[6][0], q[6][1]); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; }
     var ic = T && T.i, ui = ic ? P(t, 200, 720) : 0, pi = ease(ui), si = 1 - P(t, 800, 960), pn = site ? back(P(e, .75, 1)) : 1, cp = loc2(112, -80);
-    if (si > 0 && pn > 0){ x.globalAlpha = si; x.fillStyle = cor([255, 174, 50], ic ? ic.c : [0, 0, 0], ic ? pi : 0); x.beginPath(); x.arc(ic ? mx(cp[0], ic.x, pi) : cp[0], ic ? mx(cp[1], ic.y, out(ui) * .4 + pi * .6) : cp[1], Math.max(0, mx(19 * j * pn, ic ? ic.w / 2 : 0, pi)), 0, 7); x.fill(); x.globalAlpha = 1; }
+    if (si > 0 && pn > 0){ x.globalAlpha = si; var ix = ic ? mx(cp[0], ic.x, pi) : cp[0], iy = ic ? mx(cp[1], ic.y, out(ui) * .4 + pi * .6) : cp[1], ir = Math.max(0, mx(19 * j * pn, ic ? ic.w / 2 : 0, pi)); x.fillStyle = tinta(ix, iy - ir, ix, iy + ir, ic ? ic.c : LA, pi); x.beginPath(); x.arc(ix, iy, ir, 0, 7); x.fill(); x.globalAlpha = 1; }
   }
   var FIM = 1000, t = 0, e = site ? 0 : 1, go = false, last = 0, vel = 1, at0 = 0, acabou = false;
+  var vira = function(){ size(); draw(K === 'calma' ? 0 : t, e); };   // mudar o tamanho apaga o canvas: pinta de novo na hora, nunca deixa o app à mostra
   var tema = function(c){ if (meta) meta.content = c; };
-  function fim(){ if (acabou) return; acabou = true; AB.on = false; tema(CLARO); removeEventListener('resize', size); cv.remove(); }
+  function fim(){ if (acabou) return; acabou = true; AB.on = false; tema(CLARO); removeEventListener('resize', vira); cv.remove(); }
   function q(n){
     if (acabou) return;
     var dt = last ? Math.min(34, n - last) : 0; last = n;   // engasgo não pula a cena
@@ -127,11 +141,11 @@ document.documentElement.setAttribute('data-scheme',d?'dark':'light');})();</scr
       if (t >= FIM) return fim(); }
     requestAnimationFrame(q);
   }
-  var AB = window.__ab = {on: true, k: K, fundo: site ? '' : FUNDO, claro: site, fim: fim, t: function(){ return t; },
+  var AB = window.__ab = {on: true, k: K, fundo: site ? '' : FUNDO, claro: site, fim: fim, sobe: SOBE, t: function(){ return t; },
     go: function(){ if (go) return; var f = function(){ if (!go){ go = true; at0 = performance.now() + (site ? 0 : 320); } };   // 320 = a logo do Android ainda está saindo de cima
       if (document.readyState === 'complete') f(); else { addEventListener('load', f); setTimeout(f, 1200); } }};
   cv.addEventListener('pointerdown', function(){ vel = 2.4; });   // quem toca tem pressa
-  addEventListener('resize', size); size(); if (!site) tema(FUNDO); draw(0, e); requestAnimationFrame(q);
+  addEventListener('resize', vira); size(); if (!site) tema(FUNDO); draw(0, e); requestAnimationFrame(q);
   setTimeout(function(){ if (!go) fim(); }, 9000);   // o app não abriu: nunca segura a tela
 })();
 </script>

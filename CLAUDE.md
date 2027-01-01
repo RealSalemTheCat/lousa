@@ -344,10 +344,13 @@ Preparação dos jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo usa
 ## Abertura do app (`#ab`, `window.__ab`, no `index.html`)
 
 - **A logo se desmonta e cada peça vira uma parte da tela** (escolha do dono): folha = lousa, cartas = botões do alto, ponto = ícone do jogador, risco = Mostrar, Aa = Texto. Um canvas só, uma conta só do tempo; os lugares de chegada são medidos na tela de verdade. Mora no `index.html` porque precisa estar na primeira pintura; o `app.js` só chama `__ab.go()` no fim.
-- **Dois começos**: no Android instalado, parte da logo parada do sistema (fundo do `manifest`, `LADO` = tamanho estimado, 160); no site, a logo entra animada sobre o fundo do app. Mudou o ícone (`tools/icone.js`) ou o `background_color`, mude as peças daqui.
+- **Dois começos**: no Android instalado, parte da logo parada do sistema (fundo do `manifest`, `LADO`); no site, a logo entra animada sobre o fundo do app. Mudou o ícone (`tools/icone.js`) ou o `background_color`, mude as peças daqui.
 - **Não aparece** no Telão, ao recarregar (inclusive ao atualizar), por convite, com sala para retomar ou com movimento reduzido: o site abre direto e, no app, a logo só se apaga (`calma`). Engasgo não pula a cena e o toque a acelera. Botão do alto ou de baixo que mude de `id` ou de lugar: confira `alvo()`.
 - A folha só se apaga com o fundo já furado embaixo dela (`destination-out`), senão a lousa escurece na troca. Nos testes (`file://`) ela só roda com `?abertura=app|site|calma`.
-- Teste: `node tests/abertura.js` (FICA, CLAREIA, TOQUE, FORA, ERRO).
+- **A primeira imagem no Android cai exatamente em cima da logo do sistema** (queixa do dono: ela piscava). Medido na gravação dele: o ícone `-mask-` inteiro em 274,3 px, recortado em quadrado redondo (`PLACA`), no meio da TELA, e não da página. `sobe()` diz a diferença: aprende num toque (`lousa.topo`) e, antes disso, calcula pela barra de status. Peça, sombra ou cor do ícone que mude aqui precisa bater com o arquivo do ícone.
+- Mudar o tamanho apaga o canvas: `vira` pinta de novo na hora.
+- O risco e o ponto saem do laranja da logo e chegam na cor da pessoa (`tinta`, `tom`).
+- Teste: `node tests/abertura.js` (CASA, FICA, CLAREIA, TOQUE, FORA, ERRO).
 
 ## Trocar de janela ou de página com a folha aberta
 
