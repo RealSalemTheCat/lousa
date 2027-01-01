@@ -652,6 +652,9 @@ body.settings .sheet{display:flex}
 .scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:69;background:var(--scrim);display:none}
 .blr{position:fixed;top:0;right:0;bottom:0;left:0;z-index:69;pointer-events:none;display:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .blr.on{display:block;animation:fadein .25s ease}
+/* folha sendo pintada antes de subir (shPre): no lugar final, sem aparecer nem aceitar toque, com a cascata parada no começo */
+body.shpre .sheet{animation:none!important;opacity:.002;pointer-events:none}body.shpre .scrim{animation:none!important;opacity:0}
+body.shpre .sheet-body.fade *{animation-play-state:paused!important}
 @keyframes blrise{from{transform:translateY(30px)}}
 @keyframes fadein{from{opacity:0}}
 @keyframes fadeon{from{opacity:0}to{opacity:1}}
@@ -667,7 +670,7 @@ body.settings .sheet{display:flex}
   body.settings:not(.float) .sheet{flex:none;height:62%;width:100%;max-width:720px;margin:10px auto 0;border-radius:var(--r4) var(--r4) 0 0;border-bottom:0;animation:sheetup .38s var(--ease)}
   /* Jogador, Sala, Jogo: folha sobre o quadro, com fundo escurecido */
   body.settings.float .scrim{display:block;animation:fadein .25s ease}
-  body.settings.float .sheet{position:fixed;z-index:70;left:0;right:0;bottom:var(--vvb,0px);margin:0 auto;width:100%;max-width:720px;max-height:min(88%,820px,calc(100% - var(--vvt,0px) - var(--vvb,0px) - 8px));border-radius:var(--r4) var(--r4) 0 0;border-bottom:0;animation:sheetrise .42s var(--ease)}
+  body.settings.float .sheet{position:fixed;will-change:transform;z-index:70;left:0;right:0;bottom:var(--vvb,0px);margin:0 auto;width:100%;max-width:720px;max-height:min(88%,820px,calc(100% - var(--vvt,0px) - var(--vvb,0px) - 8px));border-radius:var(--r4) var(--r4) 0 0;border-bottom:0;animation:sheetrise .42s var(--ease)}
   .blr.on{transform:translateY(calc(0px - var(--blh,0px) - var(--vvb,0px)));animation:fadein .25s ease,blrise .42s var(--ease)}
 }
 /* tela grande: painel ao lado, o quadro e as telas de jogo abrem espaço */
@@ -686,13 +689,13 @@ body.settings .sheet{display:flex}
 .sheet-body.fade > :nth-child(3){animation-delay:.1s}
 .sheet-body.fade > :nth-child(4){animation-delay:.15s}
 .sheet-body.fade > :nth-child(n+5){animation-delay:.2s}
-@keyframes secin{from{opacity:0;transform:translateY(16px) scale(.94)}}
+@keyframes secin{from{opacity:.004;transform:translateY(16px) scale(.94)}}
 .sheet-body.fade .grid3 > *,.sheet-body.fade .vars > *,.sheet-body.fade .opt-grid > *{animation:tilein .42s cubic-bezier(.3,1.6,.5,1) backwards}
 .sheet-body.fade .grid3 > :nth-child(3n+2),.sheet-body.fade .vars > :nth-child(2){animation-delay:.04s}
 .sheet-body.fade .grid3 > :nth-child(3n),.sheet-body.fade .vars > :nth-child(3){animation-delay:.08s}
 .sheet-body.fade .vars > :nth-child(4){animation-delay:.12s}
 .sheet-body.fade .vars > :nth-child(n+5){animation-delay:.16s}
-@keyframes tilein{from{opacity:0;transform:scale(.6)}}
+@keyframes tilein{from{opacity:.004;transform:scale(.6)}}
 /* ícones do jogador: cascata só nos que aparecem ao abrir; os de baixo da dobra já estão no lugar */
 .sheet-body.fade .icons > :nth-child(-n+42){animation:tilein .42s cubic-bezier(.3,1.6,.5,1) backwards}
 .sheet-body.fade .icons > :nth-child(5n+2){animation-delay:.04s}.sheet-body.fade .icons > :nth-child(5n+3){animation-delay:.08s}
@@ -2600,8 +2603,8 @@ body.settings[data-win=room][data-gtab=modos] .sheet-body > *{flex-shrink:0}
 /* entrada: as capas sobem em cascata quando a janela abre */
 .gpick.ani .gcard,.gpick.ani .gc-top{animation:gcin .5s calc(var(--i) * 60ms) cubic-bezier(.2,1.2,.4,1) both}
 .gpick.ani .gc-a{animation:gcpop .55s cubic-bezier(.2,1.6,.4,1) calc(200ms + var(--i) * 60ms) backwards}
-@keyframes gcin{from{opacity:0;transform:translateY(14px) scale(.97)}}
-@keyframes gcpop{from{opacity:0;scale:.6}}
+@keyframes gcin{from{opacity:.004;transform:translateY(14px) scale(.97)}}
+@keyframes gcpop{from{opacity:.004;scale:.6}}
 /* sorteio em cartas (Conexões) */
 .cxdeal{display:flex;flex-direction:column;justify-content:center;padding:10px 16px 8px}
 .cxdg{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 12px;width:100%;max-width:460px;margin:0 auto}

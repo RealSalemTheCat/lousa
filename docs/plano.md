@@ -733,7 +733,7 @@ Pedido (31/12). Só o terceiro era defeito do app:
 
 Teste: `node tests/tv-capas.js`.
 
-## 42. Abertura das janelas sem travar (v261; falta o dono conferir no celular)
+## 42. Abertura das janelas sem travar (v262; falta o dono conferir no celular)
 
 Queixa (31/12): a janela que abre ao tocar no próprio nome travava na subida. A v260 segurou o desfoque até a janela pousar e tirou a cascata dos ícones; o dono achou feio e esquisito (01/01) e pediu o visual de antes, liso.
 
@@ -741,6 +741,7 @@ Queixa (31/12): a janela que abre ao tocar no próprio nome travava na subida. A
 2. **Desfoque junto com a janela**, preso à borda de cima dela, do primeiro quadro até fechar, também no arraste. Na simulação, metade do desenho por quadro da v259.
 3. **Cascata dos ícones de volta**, só nos que aparecem ao abrir.
 4. Janela arrastada um pouco e solta descia até o pé da tela e subia de novo: agora volta do ponto em que o dedo largou.
-5. Falta provar no aparelho.
+5. **v262**: na gravação do dono, a subida ainda perdia quadros nos primeiros 200 ms e o fechamento não. A causa: ícones e blocos só eram pintados com a janela já andando. Agora ela é pintada antes de começar a subir, com o mesmo visual. Na simulação, de cerca de 4 quadros perdidos por abertura para 1 ou 2.
+6. Falta provar no aparelho.
 
 Teste: `node tests/janelas.js` (PESO, BORDA).

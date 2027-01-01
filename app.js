@@ -3235,7 +3235,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 261;
+const VER = 262;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
@@ -3309,11 +3309,12 @@ function openSheet(w, gt, bk){
   if (w === 'theme' && win !== 'theme') tab = 'tema';
   if (win && win !== w && document.body.classList.contains('settings') && !MV._sw){ MV._sw = 1; sheetSwap(() => openSheet(w, gt, bk), bk); MV._sw = 0; return; }
   if (w !== 'gv') gvOff();
-  if (!document.body.classList.contains('settings')) $('#sheet').style.animation = '';
+  const was = document.body.classList.contains('settings');
+  if (!was) $('#sheet').style.animation = '';
   win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w !== 'theme' && w !== 'settings'); syncSheet(true); shBack();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
   if (/^(theme|settings|player)$/.test(w) && G && !modeMin) modeMin = modeBack = true;
-  renderMode(); blrOn();
+  renderMode(); if (was) blrOn(); else shPre();   // trocando de janela a folha já está à vista: nada de esconder
 }
 /* o jogo estava aberto e foi só guardado para mostrar a lousa atrás da janela: ao fechar, ele volta.
    Se a própria pessoa minimizou o jogo antes, continua na lousa */
@@ -3340,6 +3341,17 @@ const shOver = () => document.body.classList.contains('float') && (innerWidth < 
 /* a lousa atrás da folha que abre ou fecha. Quando a folha fica por cima, nada muda na lousa: só o convite e as ferramentas.
    Redesenhar tudo aqui (telas de desenho, tamanho da letra) segurava a folha antes do primeiro quadro: era o travamento ao tocar no nome */
 function shBack(ov = shOver()){ if (ov && bw){ emptySync(); placePanel(); updateTools(); } else render(); }
+/* a folha é pintada antes de andar: por alguns quadros ela fica no lugar final, sem aparecer, e só então sobe. Sem isto o celular pintava cada
+   pedaço (65 ícones, sombras) enquanto ela subia, e a subida engasgava; no fechar já estava tudo pintado, por isso era liso (gravação do dono, v261) */
+let shN = 0;
+function shPre(){
+  const n = ++shN, b = document.body; blrOff(); b.classList.remove('shpre');
+  if (!b.classList.contains('float') || calm()){ blrOn(); return; }
+  b.classList.add('shpre'); let k = 0, t = 0;
+  const go = () => { clearTimeout(t); if (n !== shN) return; shN++; b.classList.remove('shpre'); if (win) blrOn(); }, f = () => { if (n === shN) ++k > SH_PRE ? go() : requestAnimationFrame(f); };
+  t = setTimeout(go, 400); requestAnimationFrame(f);
+}
+const SH_PRE = 2;   // quadros de espera: o navegador não aceita o seguinte antes de pintar o anterior
 /* desfoque atrás da folha: entra, anda e sai junto com ela. No celular fica preso à borda de cima da folha (--blh), então a parte que
    ela já cobriu não é desfocada à toa a cada quadro. fxLite (efeitos leves) fica sem */
 const blr = $('#blr');
@@ -3352,7 +3364,7 @@ function sheetLeave(){
   if (calm() || c.display === 'none') return;
   const small = innerWidth < 900, mid = document.body.dataset.panes === 'center', far = Math.max(0, innerHeight - r.top);
   const body = {display: b.display, flexDirection: b.flexDirection, overflow: b.overflow, padding: b.padding}, st = sheetBody.scrollTop;
-  Object.assign(sh.style, {transition:'none', animation:'none', display:'flex', position:'fixed', zIndex:70, inset:'auto', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', maxWidth:'none', maxHeight:'none', margin:0, transform:'none', borderRadius: c.borderRadius});
+  Object.assign(sh.style, {transition:'none', animation:'none', willChange:'transform', display:'flex', position:'fixed', zIndex:70, inset:'auto', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', maxWidth:'none', maxHeight:'none', margin:0, transform:'none', borderRadius: c.borderRadius});
   Object.assign(sheetBody.style, body); sheetBody.scrollTop = st;
   const o = {duration: small ? Math.round(150 + 120 * Math.min(1, far / Math.max(1, r.height))) : 200, easing:'cubic-bezier(.4,0,.8,.4)'};
   if (dim.display !== 'none'){ const so = +dim.opacity; Object.assign(sc.style, {display:'block', animation:'none'}); winBye(sc, () => sc.removeAttribute('style'), [{opacity: so}, {opacity:0}], {duration: o.duration, easing:'ease-out'}); }
@@ -3362,6 +3374,7 @@ function sheetLeave(){
 function sheetClean(){ $('#sheet').removeAttribute('style'); sheetBody.removeAttribute('style'); ttPanel.hidden = ttScrim.hidden = true; }
 function sheetStop(){ winStay($('#scrim')); if (winStay($('#sheet'))) sheetClean(); $('#scrim').removeAttribute('style'); }   // abriu de novo no meio da saída
 function closeSheet(how){
+  shN++; document.body.classList.remove('shpre');
   if (win && how !== 'now') sheetLeave(); else if (how === 'now') sheetStop(); if (!blr._out) blrOff();
   gvOff(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; if (!shOut()) ttPanel.hidden = ttScrim.hidden = true; const ov = shOver(); document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; shBack(ov); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
