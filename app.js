@@ -3235,7 +3235,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 262;
+const VER = 263;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
@@ -21144,7 +21144,7 @@ setTimeout(() => {
   document.addEventListener('visibilitychange', diz); diz();
 }, 600);
 // o quadro guarda o que ficou da última vez; avisa para não confundir com uma partida em andamento
-if (!TV.on && (P().text.trim() || P().strokes.length) && !localStorage.getItem('lousa.sess')) setTimeout(() => toast('Quadro da última vez', 'Limpar', () => $('#clearBtn').click()), 900);
+if (!TV.on && (P().text.trim() || P().strokes.length) && !localStorage.getItem('lousa.sess')) setTimeout(() => toast('Quadro da última vez', 'Limpar', () => $('#clearBtn').click()), window.__ab && __ab.on ? 2300 : 900);
 // link de convite (#sala-CODIGO): abre direto a entrada na sala
 (function(){
   const m = (location.hash || '').match(/^#sala-([A-Za-z]{2,6}-\d{2}|\d{4})$/);

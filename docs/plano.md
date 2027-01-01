@@ -745,3 +745,13 @@ Queixa (31/12): a janela que abre ao tocar no próprio nome travava na subida. A
 6. Falta provar no aparelho.
 
 Teste: `node tests/janelas.js` (PESO, BORDA).
+
+## 43. Abertura animada do app (v263; falta o dono conferir no celular)
+
+Pedido (01/01): no lugar da logo parada seguida da tela que entra de vez, uma passagem curta e bonita. Aprovada por ele em vídeo, no app instalado e no site.
+
+1. A logo se desmonta e cada peça vira uma parte da lousa, em cerca de um segundo e meio.
+2. Quem recarrega, chega por convite, volta para uma sala ou pede movimento reduzido não espera a cena.
+3. **Falta**: confirmar no aparelho o tamanho e o lugar da logo parada do Android, que foram estimados. Se ela saltar no começo, ajustar `LADO` por uma gravação da tela dele.
+
+Teste: `node tests/abertura.js`.

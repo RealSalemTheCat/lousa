@@ -25,6 +25,12 @@ let bad = 0; const falha = (k, m) => { bad++; console.log(k, m); };
   }
   // quem tem pressa: o toque acelera, e a tela não fica presa
   { const p = await abre('?abertura=app'); const t0 = Date.now(); await p.mouse.click(w / 2, h / 2); await p.waitForFunction(() => !document.getElementById('ab')); const d = Date.now() - t0; if (d > 1500) falha('TOQUE', 'o toque não acelerou: ' + d + ' ms'); await p.context().close(); }
+  // no site de verdade (http): aparece ao abrir; quem recarrega, volta para uma sala ou chega por convite não espera
+  { const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+    const sv = require('http').createServer((q, r) => { const u = q.url.split('?')[0], f = path.join(R, u === '/' ? 'index.html' : u); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/json' }); r.end(e ? '' : d); }); }); await new Promise(z => sv.listen(0, z));
+    const u = `http://localhost:${sv.address().port}/`, tem = p => p.evaluate(() => !!window.__ab);
+    const vai = async (nm, quer, o = {}, h = '', ses) => { const c = await b.newContext({ viewport: { width: w, height: h ? 800 : 839 }, ...o }); if (ses) await c.addInitScript(() => localStorage.setItem('lousa.sess', JSON.stringify({ t: Date.now(), role: 'guest', code: '' }))); const p = await c.newPage(); await p.goto(u + h); if (await tem(p) !== quer) falha('FORA', nm + (quer ? ': não apareceu' : ': apareceu')); if (nm === 'site'){ await p.reload(); if (await tem(p)) falha('FORA', 'recarregar: apareceu'); } await c.close(); };
+    await vai('site', true); await vai('convite', false, {}, '#sala-ABCD-12'); await vai('sala aberta', false, {}, '', 1); await vai('sem movimento', false, { reducedMotion: 'reduce' }); sv.close(); }
   // não aparece no Telão
   { const p = await abre('?abertura=app#telao'); if (await p.$('#ab')) falha('FORA', 'apareceu no Telão'); await p.context().close(); }
   // aparelho 4 vezes mais lento: quadros atrasados no movimento
