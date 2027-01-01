@@ -48,6 +48,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
   - O que ficou por baixo de uma tela cheia para (`body.pfon`, `.tv-bg` no palco do Impostor).
   - **Otimizar nunca muda o que se vê** (pedido do dono): nada de menos quadros, menos pontos ou passos numa animação à vista para economizar. Só corte trabalho que não aparece, e confira a cena quadro a quadro contra a versão no ar.
   - Medir texto em várias peças: escreva em todas, depois leia todas (`ssFitAll`).
+- **Convite da lousa vazia** (“Escreva aqui”, classe `ghost` da lousa): nunca aparece no tom cheio, nem por um quadro (queixa do dono, ao voltar do desenho). Ele nasce do zero (`gh0`) e sobe até 0,16. `transition: opacity` numa classe que apaga parte sempre do tom cheio: elemento que surge já apagado precisa de ponto de partida próprio. Teste: `node tests/convite.js` (OPACO, CORTE, PARADO).
 - **Quem entra vai para onde o jogo está** (`vjLand`, `vjGame`): entrou com partida rolando, vai direto para ela; sem partida, abre a janela da Sala. No convidado, partida nova (`G.gid`) e o fim da preparação tiram da frente o que estiver aberto (Sala, resumo, convite, menu, saguão, tela cheia), tudo saindo animado. Só nesses dois momentos: no meio da partida a janela fica como a pessoa deixou. Janela nova que cobre o jogo entra em `vjGame`.
 - **Cartão “voltar ao jogo”** (`vj-`, no mesmo `.mpill`): quem está na lousa com partida rolando vê a cor, a arte (`gcArt`) e o gesto do jogo. Encolhe quando a pessoa usa a lousa (`vjBusy`) e cresce depois de 7 s parada. Voltando de uma queda (`VJ.st = 'wait'`), diz “Voltando para a sala…”; o jogo sai de `g` na sessão do convidado. A etiqueta pequena ficou só na escrita do Segue o Fluxo, em que a lousa é o jogo. `vjSync` é o único que mostra e esconde o `pill`. Teste: `node tests/entrada.js` (JANELA, DIRETO, CARTAO, VOLTA, PRONTO, MOSTRA, QUEDA, CORTA, COBRE, TOQUE).
 - **Ações destrutivas** (recomeçar, trocar de jogo, encerrar) pedem confirmação com `confirmBox({title, text, ok, no, warn, onOk})`. Nada de "toque duas vezes".
@@ -349,10 +350,13 @@ Preparação dos jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo usa
 ## Abertura do app (`#ab`, `window.__ab`, no `index.html`)
 
 - **A logo se desmonta e cada peça vira uma parte da tela** (escolha do dono): folha = lousa, cartas = botões do alto, ponto = ícone do jogador, risco = Mostrar, Aa = Texto. Um canvas só, uma conta só do tempo; os lugares de chegada são medidos na tela de verdade. Mora no `index.html` porque precisa estar na primeira pintura; o `app.js` só chama `__ab.go()` no fim.
-- **Dois começos**: no Android instalado, parte da logo parada do sistema (fundo do `manifest`, `LADO` = tamanho estimado, 160); no site, a logo entra animada sobre o fundo do app. Mudou o ícone (`tools/icone.js`) ou o `background_color`, mude as peças daqui.
+- **Dois começos**: no Android instalado, parte da logo parada do sistema (fundo do `manifest`, `LADO`); no site, a logo entra animada sobre o fundo do app. Mudou o ícone (`tools/icone.js`) ou o `background_color`, mude as peças daqui.
 - **Não aparece** no Telão, ao recarregar (inclusive ao atualizar), por convite, com sala para retomar ou com movimento reduzido: o site abre direto e, no app, a logo só se apaga (`calma`). Engasgo não pula a cena e o toque a acelera. Botão do alto ou de baixo que mude de `id` ou de lugar: confira `alvo()`.
 - A folha só se apaga com o fundo já furado embaixo dela (`destination-out`), senão a lousa escurece na troca. Nos testes (`file://`) ela só roda com `?abertura=app|site|calma`.
-- Teste: `node tests/abertura.js` (FICA, CLAREIA, TOQUE, FORA, ERRO).
+- **A primeira imagem no Android cai exatamente em cima da logo do sistema** (queixa do dono: ela piscava). Medido na gravação dele: o ícone `-mask-` inteiro em 274,3 px, recortado em quadrado redondo (`PLACA`), no meio da TELA, e não da página. `sobe()` diz a diferença: aprende num toque (`lousa.topo`) e, antes disso, calcula pela barra de status. Peça, sombra ou cor do ícone que mude aqui precisa bater com o arquivo do ícone.
+- Mudar o tamanho apaga o canvas: `vira` pinta de novo na hora.
+- O risco e o ponto saem do laranja da logo e chegam na cor da pessoa (`tinta`, `tom`).
+- Teste: `node tests/abertura.js` (CASA, FICA, CLAREIA, TOQUE, FORA, ERRO).
 
 ## Trocar de janela ou de página com a folha aberta
 

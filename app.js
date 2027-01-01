@@ -864,7 +864,10 @@ function render(){
   const sample = isSample();
   // na primeira pintura o convite já nasce apagadinho (sem esmaecer a partir do opaco)
   if (!render.done){ render.done = true; board.classList.add('boot'); requestAnimationFrame(() => requestAnimationFrame(() => board.classList.remove('boot'))); }
-  board.classList.toggle('ghost', sample && !inThemeSheet());
+  // o convite nasce do nada e sobe até o tom apagado: nunca parte do texto opaco (voltar do desenho, apagar tudo, fechar o Tema)
+  const gh = sample && !inThemeSheet();
+  if (gh && !board.classList.contains('ghost')){ board.classList.add('gh0'); requestAnimationFrame(() => requestAnimationFrame(() => board.classList.remove('gh0'))); }
+  board.classList.toggle('ghost', gh);
   const roll = E('anim') === 'roll' && !editing && !!shownText().trim();
   // no LED, digitar continua mostrando os pontinhos: o texto real fica invisível, só com o cursor
   const ledMode = isLed();
@@ -3235,7 +3238,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 263;
+const VER = 266;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
