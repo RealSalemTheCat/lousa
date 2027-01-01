@@ -765,7 +765,7 @@ Pedido (01/01): procurar em situações parecidas a má otimização que travava
 3. **Super Senha**: a letra das cartas era medida carta por carta ao montar a vez; agora todas juntas.
 4. **Impostor e É a Sua Cara**: enfeite escondido parado.
 5. **Final**: o fim simples, por baixo da cena em 3D, fica parado.
-6. Visto e não mexido: os confetes do Telão quase não balançam desde que outro efeito ganhou o mesmo nome. Voltar o balanço muda o que se vê: escolha do dono.
+6. Os confetes do Telão quase não balançavam desde que outro efeito ganhou o mesmo nome de animação. A pedido do dono, voltaram a balançar e girar enquanto descem (`tvbsw`), sem a conta refeita da página.
 7. Desfeito antes de publicar, porque o dono não quer nenhuma mudança à vista: fundo de luzes com menos pontos, ondas do Riscão e contorno do relógio a 30 quadros, ponto verde em passos. O ganho fica menor no Impostor, no É a Sua Cara e no Riscão.
 8. Sem defeito: lousa livre, Sala, Tema, Jogador e Ajustes.
 

@@ -1777,7 +1777,7 @@ body.tv .toast{z-index:85}
 .tv-bits b[style*="--k:3"]::before{background:#f4f1ea;opacity:.7;border-radius:.1em;height:60%}
 @keyframes tvbit{to{transform:translateY(-130vh)}}
 /* quadros escritos por inteiro e will-change: sem isso a TV refaz a conta da página 60 vezes por segundo */
-@keyframes tvbsw{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(-3deg) scale(1.03)}}
+@keyframes tvbsw{0%{transform:translateX(-1.6em) rotate(0deg)}100%{transform:translateX(1.6em) rotate(var(--rot))}}
 #tv.lite .tv-bits b:nth-child(n+9){display:none}
 /* Modo Desempenho (body.tvleve, ajuste do anfitrião): o fundo fica parado, sem confetes, e o vidro vira cor sólida.
    As animações do jogo continuam todas. */
