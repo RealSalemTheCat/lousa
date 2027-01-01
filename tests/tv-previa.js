@@ -2,7 +2,7 @@
 // Uso: node tests/tv-previa.js   (CEL=360x640, SCH=light, TV=800x1280 para TV em pé)
 // Falha com CENA (cena ou textos diferentes dos da TV), AJUSTE (margem, tamanho ou chave não chega), REFEZ (a prévia recarregou),
 // ABAS (as abas saem do lugar), CORTA (algo passa da largura), PRESA (a prévia sai do topo ao rolar), AMPLIA, GRAVA (a prévia
-// mexeu nos dados do celular), SOBRA (a prévia continua viva com o painel fechado) e TOQUE (toque na prévia não amplia).
+// mexeu nos dados do celular), MEIO (número fora do meio entre o − e o +), SOBRA (a prévia continua viva com o painel fechado) e TOQUE (toque na prévia não amplia).
 // Imagens: tests/out/tvmi-*.png
 const { URL, OUT, launch, phone } = require('./lib');
 (async () => {
@@ -31,6 +31,8 @@ const { URL, OUT, launch, phone } = require('./lib');
   await igual('sala'); await H.shot('tvmi-sala-' + tag);
   const abas = () => H.evaluate(() => { const r = document.querySelector('#tvmiTabs').getBoundingClientRect(), n = document.querySelector('#netov').getBoundingClientRect(); return [r.top, n.top, n.height].map(Math.round).join(); });
   const corta = async n => { const l = await H.evaluate(() => { const n = document.querySelector('#netov').getBoundingClientRect(); return [...document.querySelectorAll('#netov button,#netov .f-lb,#netov small,#netov input')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > n.right - 6 || r.left < n.left + 6 || (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 1)); }).map(e => e.textContent.slice(0, 20)); }); if (l.length) bad.push(`CORTA ${n} ${l.join('|')}`); };
+  const meio = async n => { const l = await H.evaluate(() => [...document.querySelectorAll('.mstep')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(), g = document.createRange(), b = e.querySelector('b'); g.selectNodeContents(b); const t = g.getBoundingClientRect(); return [t.left + t.width / 2 - r.left - r.width / 2, t.top + t.height / 2 - r.top - r.height / 2].map(x => +x.toFixed(1)); })); if (!l.length || l.some(x => Math.abs(x[0]) > 1 || Math.abs(x[1]) > 1.5)) bad.push(`MEIO ${n} ${JSON.stringify(l)}`); else console.log('meio', n, JSON.stringify(l)); };
+  await meio('painel');
   const p0 = await abas();
   for (const a of ['som', 'mos', 'img']){ await H.click(`[data-tvtab="${a}"]`); await w(200); if (await abas() !== p0) bad.push('ABAS ' + a); await corta(a); await H.shot(`tvmi-aba-${a}-${tag}`);
     await H.evaluate(() => { const e = document.querySelector('.tvmi-b'); e.scrollTop = 9999; }); if (await abas() !== p0) bad.push('PRESA ' + a); await H.evaluate(() => { document.querySelector('.tvmi-b').scrollTop = 0; }); }
@@ -51,5 +53,6 @@ const { URL, OUT, launch, phone } = require('./lib');
   const dep = await H.evaluate(() => Object.keys(localStorage).sort().join()); if (/tvpair|tvcfg|tvsess/.test(dep)) bad.push('GRAVA ' + dep);
   if ((await H.ev('NET.role')) !== 'host') bad.push('GRAVA papel');
   await H.click('[data-nv="close"]'); await w(600); if (fr() || await H.ev('(tvMiSend({k:"x"}), TVM.ok)')) bad.push('SOBRA');
+  await H.ev('gvOpen()'); await w(1200); await meio('vitrine'); await H.shot('tvmi-vitrine-' + tag);
   run = false; await pump; console.log('com problema:', JSON.stringify(bad), 'errs', JSON.stringify([...H.errs, ...T.errs])); await b.close(); process.exit(bad.length || H.errs.length || T.errs.length ? 1 : 0);
 })();

@@ -9387,7 +9387,7 @@ function tvInfo(){
   const det = ps.length ? [st.rm ? 'animações desligadas no aparelho da TV' : '', st.dl ? 'atraso de ' + st.dl + ' s' : '', st.w && st.h ? st.w + '×' + st.h : '', st.fps ? st.fps + ' quadros/s' : '', st.eng, age > 12 ? 'sinal há ' + age + ' s' : ''].filter(Boolean).join(' · ') : '';
   return {lv, txt, det, n: ps.length, st};
 }
-const tvStep = (k, lb, v, txt) => `<div class="f-row"><span class="f-lb">${lb}</span><div class="mstep"><button class="sbtn press" data-tvs="${k}" data-d="-1" aria-label="Diminuir">−</button><b>${txt}</b><button class="sbtn press" data-tvs="${k}" data-d="1" aria-label="Aumentar">+</button></div></div>`;
+const tvStep = (k, lb, v, txt) => `<div class="f-row"><span class="f-lb">${lb}</span><div class="mstep"><button class="sbtn press" data-tvs="${k}" data-d="-1" aria-label="Diminuir">−</button><b class="mn-v">${txt}</b><button class="sbtn press" data-tvs="${k}" data-d="1" aria-label="Aumentar">+</button></div></div>`;
 /* ---------- painel do Telão: prévia presa no topo e ajustes em abas (tvmi-) ----------
    A prévia é a página do Telão de verdade, no tamanho da tela da TV, reduzida por transform. Recebe do painel as mesmas
    mensagens que a TV (tvMiSend). Só existe com o painel aberto; mover ou refazer o iframe o recarrega, então ninguém mexe nele. */
@@ -12645,7 +12645,7 @@ const gvAr = (d, l, p) => `<button class="nbtn press gv-ar" data-gv="go1" data-d
 function gvHTML(){
   if (!GV) return '';
   const {n, k} = GV;
-  return `<div class="gv-q"><span class="gv-ql">Quantas pessoas vão jogar?</span><div class="mstep"><button class="sbtn press" data-gv="n" data-d="-1" aria-label="Diminuir" ${n <= GV_R[0] ? 'disabled' : ''}>−</button><b><button class="mstn" data-gv="num" aria-label="Digitar a quantidade">${n}</button></b><button class="sbtn press" data-gv="n" data-d="1" aria-label="Aumentar" ${n >= GV_R[1] ? 'disabled' : ''}>+</button></div></div>
+  return `<div class="gv-q"><span class="gv-ql">Quantas pessoas vão jogar?</span><div class="mstep"><button class="sbtn press" data-gv="n" data-d="-1" aria-label="Diminuir" ${n <= GV_R[0] ? 'disabled' : ''}>−</button><b class="mn-v"><button class="mstn" data-gv="num" aria-label="Digitar a quantidade">${n}</button></b><button class="sbtn press" data-gv="n" data-d="1" aria-label="Aumentar" ${n >= GV_R[1] ? 'disabled' : ''}>+</button></div></div>
     <div class="gv-w1"><div class="seg">${[['all', 'Todos os jogos'], ['one', 'Um jogo']].map(([a, l]) => `<button data-gv="${a}" ${pressed((a === 'one') === !!k)}>${l}</button>`).join('')}</div></div>
     <div class="gv-l">${gvOrd(n).map(m => { const [lv, why] = GV_I[m].fit(n), on = m === k;
       return `<button class="gv-it press" data-gv="k" data-k="${m}" ${pressed(on)}><span class="gv-cv gc-cv g-${m}">${gcBg(m)}<span class="gc-art gv-ca" aria-hidden="true">${gcArt(m)}</span></span><span class="gv-t"><span class="gv-n">${MODE_NM[m]}</span><span class="gv-v gv-v${lv}">${GV_LV[lv]}</span><span class="gv-w">${on ? 'No Telão agora' : why}</span></span></button>`; }).join('')}</div>
