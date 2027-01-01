@@ -2348,6 +2348,7 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .ring.closing .ring-item{transition-delay:0s}
 .txt-box.sample{opacity:1}
 .board.ghost .txt-box,.board.ghost .tick-box,.board.ghost .led-wrap{opacity:.16!important;transition:opacity .3s}
+.board.ghost.gh0:not(.boot) .txt-box,.board.ghost.gh0:not(.boot) .tick-box,.board.ghost.gh0:not(.boot) .led-wrap{opacity:0!important;transition:none}
 .board.boot .txt-box,.board.boot .tick-box,.board.boot .led-wrap{transition:none!important}
 /* quando o LED ou o letreiro desenham, a caixa de texto real some de vez (mesmo no convite esmaecido) */
 .board .txt-box.off{opacity:0!important}

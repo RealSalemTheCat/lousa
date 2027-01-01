@@ -864,7 +864,10 @@ function render(){
   const sample = isSample();
   // na primeira pintura o convite já nasce apagadinho (sem esmaecer a partir do opaco)
   if (!render.done){ render.done = true; board.classList.add('boot'); requestAnimationFrame(() => requestAnimationFrame(() => board.classList.remove('boot'))); }
-  board.classList.toggle('ghost', sample && !inThemeSheet());
+  // o convite nasce do nada e sobe até o tom apagado: nunca parte do texto opaco (voltar do desenho, apagar tudo, fechar o Tema)
+  const gh = sample && !inThemeSheet();
+  if (gh && !board.classList.contains('ghost')){ board.classList.add('gh0'); requestAnimationFrame(() => requestAnimationFrame(() => board.classList.remove('gh0'))); }
+  board.classList.toggle('ghost', gh);
   const roll = E('anim') === 'roll' && !editing && !!shownText().trim();
   // no LED, digitar continua mostrando os pontinhos: o texto real fica invisível, só com o cursor
   const ledMode = isLed();
