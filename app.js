@@ -474,7 +474,7 @@ function applyScheme(){
   const d = darkUI(), r = document.documentElement;
   r.dataset.scheme = d ? 'dark' : 'light';
   document.body.dataset.panes = S.g.panes === 'center' ? 'center' : 'side';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#111114' : '#f2f0eb';
+  const m = document.querySelector('meta[name=theme-color]'); if (m && !(window.__ab && __ab.on && !__ab.claro)) m.content = d ? '#111114' : '#f2f0eb';   // durante a abertura a cor é dela
   const ac = /^#[0-9a-f]{6}$/i.test(P().accent || '') ? P().accent : '#ffad2a';
   r.style.setProperty('--acc-tx', accText(ac, d));
   document.body.classList.toggle('fxlite', fxLite());
@@ -21149,7 +21149,7 @@ setTimeout(() => {
   document.addEventListener('visibilitychange', diz); diz();
 }, 600);
 // o quadro guarda o que ficou da última vez; avisa para não confundir com uma partida em andamento
-if (!TV.on && (P().text.trim() || P().strokes.length) && !localStorage.getItem('lousa.sess')) setTimeout(() => toast('Quadro da última vez', 'Limpar', () => $('#clearBtn').click()), 900);
+if (!TV.on && (P().text.trim() || P().strokes.length) && !localStorage.getItem('lousa.sess')) setTimeout(() => toast('Quadro da última vez', 'Limpar', () => $('#clearBtn').click()), window.__ab && __ab.on ? 2300 : 900);
 // link de convite (#sala-CODIGO): abre direto a entrada na sala
 (function(){
   const m = (location.hash || '').match(/^#sala-([A-Za-z]{2,6}-\d{2}|\d{4})$/);
@@ -21159,6 +21159,7 @@ if (!TV.on && (P().text.trim() || P().strokes.length) && !localStorage.getItem('
 })();
 cmPoly();
 if (TV.on) tvBoot();
+if (window.__ab) __ab.go();   // a abertura (index.html) já pode virar a lousa
 // os dados de uma cópia recuperada chegaram até aqui sem erro
 if (!TV.on){
   try{ if (localStorage.getItem('lousa.imp') === '2'){ localStorage.removeItem('lousa.imp'); setTimeout(() => toast('Cópia recuperada'), 1000); } }catch(_){}

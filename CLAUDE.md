@@ -42,7 +42,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
     - **A folha é pintada antes de andar** (`shPre`, classe `shpre`; gravação do dono na v261: abrir enganchava e fechar não): por dois quadros ela fica no lugar final, sem aparecer, e só então sobe. Nada dentro dela começa com `opacity:0`: o navegador não pinta o que tem 0, e a pintura cai no meio da subida. Use `.004`, como em `secin`, `tilein` e `gcin`.
     - Cascata em grade grande: só nas peças que aparecem ao abrir, no máximo 55 animações ao mesmo tempo. `tests/janelas.js` falha com PESO e BORDA (`node tests/janelas.js borda`).
   - Teste: `node tests/janelas.js [caso]`. Ele vigia toda camada solta da página; janela nova ganha uma linha em `CASOS`.
-- **Gasto à toa (v263, pedido do dono)**: com a tela parada, o aparelho também para. Teste: `node tests/peso.js` (PARADA, VAZIO, ATRAS), no celular e no Telão.
+- **Gasto à toa (pedido do dono)**: com a tela parada, o aparelho também para. Teste: `node tests/peso.js` (PARADA, VAZIO, ATRAS), no celular e no Telão.
   - Canvas do tamanho da tela só é tocado quando há o que desenhar: limpar um vazio a cada quadro custa o mesmo que desenhar.
   - Animação em laço: só `transform` e `opacity`, com os quadros 0% e 100% escritos e `will-change`; faltando um deles, o navegador refaz a conta da página 60 vezes por segundo (eram os confetes do Telão). O nome do `@keyframes` é de um dono só, como o da classe.
   - O que ficou por baixo de uma tela cheia para (`body.pfon`, `.tv-bg` no palco do Impostor).
@@ -345,6 +345,14 @@ Preparação dos jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo usa
 - **Botão tem sempre fundo de cor cheia**, inclusive o X, o perigoso (`nbtn danger`) e o rodapé dos palcos (`--pnb`). `node tests/rodada.js` falha com REVELA e VIDRO.
 - Remover alguém e zerar o placar pedem confirmação no meio da tela.
 - Conferir: `node tests/apertado.js` (PECA = texto justo numa peça), `tests/vitrine.js`, `tests/descricoes.js`.
+
+## Abertura do app (`#ab`, `window.__ab`, no `index.html`)
+
+- **A logo se desmonta e cada peça vira uma parte da tela** (escolha do dono): folha = lousa, cartas = botões do alto, ponto = ícone do jogador, risco = Mostrar, Aa = Texto. Um canvas só, uma conta só do tempo; os lugares de chegada são medidos na tela de verdade. Mora no `index.html` porque precisa estar na primeira pintura; o `app.js` só chama `__ab.go()` no fim.
+- **Dois começos**: no Android instalado, parte da logo parada do sistema (fundo do `manifest`, `LADO` = tamanho estimado, 160); no site, a logo entra animada sobre o fundo do app. Mudou o ícone (`tools/icone.js`) ou o `background_color`, mude as peças daqui.
+- **Não aparece** no Telão, ao recarregar (inclusive ao atualizar), por convite, com sala para retomar ou com movimento reduzido: o site abre direto e, no app, a logo só se apaga (`calma`). Engasgo não pula a cena e o toque a acelera. Botão do alto ou de baixo que mude de `id` ou de lugar: confira `alvo()`.
+- A folha só se apaga com o fundo já furado embaixo dela (`destination-out`), senão a lousa escurece na troca. Nos testes (`file://`) ela só roda com `?abertura=app|site|calma`.
+- Teste: `node tests/abertura.js` (FICA, CLAREIA, TOQUE, FORA, ERRO).
 
 ## Trocar de janela ou de página com a folha aberta
 
