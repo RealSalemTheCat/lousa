@@ -723,7 +723,7 @@ Pedido (31/12): aviso com o texto fora do centro; dica da ferramenta por cima do
 
 Teste: `node tests/estojo.js`.
 
-## 41. Três testes que falhavam (falta publicar)
+## 41. Três testes que falhavam (publicado na v258; falta o dono conferir na TV)
 
 Pedido (31/12). Só o terceiro era defeito do app:
 
