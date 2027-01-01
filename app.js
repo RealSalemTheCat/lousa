@@ -3235,7 +3235,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 262;
+const VER = 263;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
@@ -3771,8 +3771,12 @@ const TPC = (() => {
     finish(){ if (this.end < 0){ this.end = 0; this.ed = 0; } }
     draw(k, o, dt, t){
       const {p, left, run, edge, big} = o, sec = Math.ceil(left / 1000), thin = k === 'fio';
+      // sem contorno e sem batida não há o que desenhar: limpar a tela toda a cada quadro era o que mais pesava com o tempo correndo
+      if (!k && !this.rp.length){ this.fj += dt; this.s1 = 0; if (this.k0 && !this.old) return; this.k0 = this.fit(); if (this.k0){ this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); } return; } this.k0 = false;
       // fita parada longe do fim: dez quadros por segundo bastam
-      if ((k === 'fita' || thin) && !this.old && this.end < 0 && !this.b.length && !this.pt.length && !this.rp.length && this.k === k && (left > 10500 || !run)){ this.idle += dt; if (this.idle < .1) return; dt = this.idle; } this.idle = 0;
+      if ((k === 'fita' || thin) && !this.old && this.end < 0 && !this.b.length && !this.pt.length && !this.rp.length && this.k === k && (left > 10500 || !run)){ this.idle += dt; if (this.idle < .1) return; dt = this.idle; }
+      // longe do fim, a onda e a luz que corre a cada segundo andam devagar: trinta quadros bastam
+      else if (k !== 'corda' && !this.old && this.end < 0 && !this.pt.length && !this.rp.length && this.k === k && left > 10500 && run){ this.idle += dt; if (this.idle < .03) return; dt = this.idle; } this.idle = 0;
       if (!this.fit()) return;
       const g = this.g, z = this.z, L = this.L, lite = this.lite; g.setTransform(this.D, 0, 0, this.D, 0, 0); g.clearRect(0, 0, this.W, this.H);
       this.rp.forEach(r => { r.t += dt; }); this.rp = this.rp.filter(r => r.t < .92);
@@ -14453,24 +14457,26 @@ function ssFace(o){
 function ssShape(){ const c = G && G.cfg; if (!c || c.car == null) return; const r = document.documentElement.style;
   r.setProperty('--ss-car', c.car / 100); r.setProperty('--ss-par', c.par / 100); }
 const ssFitKey = c => [c.fit, c.fmul, c.car, c.par].join('|');
-function ssFitWd(b, cfg){
-  const c = cfg || (G && G.cfg); if (!c || c.fmul == null) return;
-  const wd = b.parentElement, host = wd && wd.closest('.ss-face,.ss-pin'); if (!host) return;
-  const H = host.clientHeight, W = wd.clientWidth; if (!H || !W) return;   // ainda sem tamanho: o palco tenta de novo quando ganhar
-  const key = ssFitKey(c) + '|' + Math.round(H) + '|' + b.textContent; if (b._fk === key) return;
-  b.style.fontSize = ''; b.classList.remove('ss-fit'); const base = parseFloat(getComputedStyle(b).fontSize);
-  b.classList.add('ss-fit');
-  const cs = getComputedStyle(wd), vp = H * (host.classList.contains('ss-face') ? .07 : .03);
-  const aw = W - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ah = wd.clientHeight - vp * 2;
+/* a mesa inteira de cartas é medida junta: todas as letras mudam e só então se lê, 16 contas de tela no total. Uma carta por vez eram 16 por carta,
+   e a montagem da vez parava meio segundo num celular comum */
+function ssFitAll(L, cfg){
+  const c = cfg || (G && G.cfg); if (!c || c.fmul == null || !L.length) return;
+  let Q = [...L].map(b => { const wd = b.parentElement; return {b, wd, host: wd && wd.closest('.ss-face,.ss-pin')}; }).filter(q => q.host);
+  Q.forEach(q => { q.H = q.host.clientHeight; q.W = q.wd.clientWidth; });   // ainda sem tamanho: o palco tenta de novo quando ganhar
+  const fk = ssFitKey(c); Q = Q.filter(q => q.H && q.W && q.b._fk !== (q.key = fk + '|' + Math.round(q.H) + '|' + q.b.textContent)); if (!Q.length) return;
+  Q.forEach(q => { q.b.style.fontSize = ''; q.b.classList.remove('ss-fit'); }); Q.forEach(q => { q.base = parseFloat(getComputedStyle(q.b).fontSize); });
+  Q.forEach(q => q.b.classList.add('ss-fit'));
+  Q.forEach(q => { const cs = getComputedStyle(q.wd), vp = q.H * (q.host.classList.contains('ss-face') ? .07 : .03);
+    q.aw = q.W - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); q.ah = q.wd.clientHeight - vp * 2; q.lo = 4; q.hi = Math.max(8, q.ah / 1.02); });
   // folga de 1,5 px na largura: scrollWidth e clientWidth são arredondados, e com meia folga o texto em duas linhas parecia não caber
-  let lo = 4, hi = Math.max(8, ah / 1.02);
-  for (let i = 0; i < 16; i++){ const m = (lo + hi) / 2; b.style.fontSize = m + 'px'; if (b.scrollWidth <= aw + 1.5 && b.offsetHeight <= ah + .5) lo = m; else hi = m; }
-  lo *= .995;   // o tamanho vai em cqh, de uma altura arredondada: sem esta sobra a última linha podia virar outra
-  const px = c.fit === 'fill' ? lo * c.fmul / 100 : Math.min(lo, base * c.fmul / 100);
-  b.style.fontSize = cqU((px / H * 100).toFixed(3), 'cqh'); b._fk = key;
+  for (let i = 0; i < 16; i++){ Q.forEach(q => { q.m = (q.lo + q.hi) / 2; q.b.style.fontSize = q.m + 'px'; }); Q.forEach(q => { if (q.b.scrollWidth <= q.aw + 1.5 && q.b.offsetHeight <= q.ah + .5) q.lo = q.m; else q.hi = q.m; }); }
+  Q.forEach(q => { const lo = q.lo * .995;   // o tamanho vai em cqh, de uma altura arredondada: sem esta sobra a última linha podia virar outra
+    const px = c.fit === 'fill' ? lo * c.fmul / 100 : Math.min(lo, q.base * c.fmul / 100);
+    q.b.style.fontSize = cqU((px / q.H * 100).toFixed(3), 'cqh'); q.b._fk = q.key; });
 }
-const ssFitIn = (root, cfg) => root && root.querySelectorAll('.ss-wd > b').forEach(b => ssFitWd(b, cfg));
-if (document.fonts){ const re = () => document.querySelectorAll('.ss-wd > b').forEach(b => { b._fk = ''; ssFitWd(b); });
+const ssFitWd = (b, cfg) => ssFitAll([b], cfg);
+const ssFitIn = (root, cfg) => root && ssFitAll(root.querySelectorAll('.ss-wd > b'), cfg);
+if (document.fonts){ const re = () => { const L = document.querySelectorAll('.ss-wd > b'); L.forEach(b => { b._fk = ''; }); ssFitAll(L); };
   document.fonts.ready.then(re); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', re); }
 /* ---- a pilha de cartas (mockups/super-senha-pular.html, escolhas do dono) ----
    Ritmo de tudo: arranca devagar, acelera e chega freando. ssBz é a conta do cubic-bezier, para usar dentro de quadros calculados. */
@@ -16974,8 +16980,10 @@ class TcWv {
   constructor(box, L, seen){
     this.b = box; this.L = L; this.sea = !!L[0].sea; this.c = box.querySelector('.tc-wvv'); this.g = this.c.getContext('2d'); this.B = [...box.querySelectorAll('.tc-c')]; this.D = []; this.pr = -1;
     this.S = L.map(() => ({y:0, v:0, q:0, qv:0, g:0, gv:0, on:0, sp:0})); this.size(); const op = box.closest('.cj') ? 0 : parseFloat(getComputedStyle(TV.on ? TV.el : modeEl).getPropertyValue('--tc-op')) || 0, o = TV.on ? 200 : op + 200; this.T = L.map((_, i) => o + i * 260 + (i === 3 ? 80 : 0)); this.t0 = performance.now(); this.still = calm() || TV.on && TV.leve;
-    if (calm() || seen) this.t0 -= 9e3; if (seen) this.S.forEach(s => { s.on = s.g = 1; }); const f = now => { if (!box.isConnected || this.off) return; this.tick(now); if (this.still && now - this.t0 > this.T[this.T.length - 1] + 1500){ this.z = 1; return; } requestAnimationFrame(f); }; f(performance.now());
+    if (calm() || seen) this.t0 -= 9e3; if (seen) this.S.forEach(s => { s.on = s.g = 1; }); const f = now => { if (!box.isConnected || this.off) return; if (this.lull && now - this.l < 30){ requestAnimationFrame(f); return; } this.tick(now); if (this.still && now - this.t0 > this.T[this.T.length - 1] + 1500){ this.z = 1; return; } requestAnimationFrame(f); }; f(performance.now());
   }
+  /* a água assentou (nenhuma carta pulando, escolhida ou respingando): o balanço é lento e trinta quadros bastam */
+  get lull(){ return performance.now() - this.t0 > this.T[this.T.length - 1] + 2200 && this.pr < 0 && !this.lo && !this.D.length; }
   size(){ const W = this.W = this.b.offsetWidth, H = this.H = this.b.offsetHeight, z = this.b.getBoundingClientRect().width / (W || 1) || 1, q = this.q = Math.min(2.5, (TV.on ? 1 : devicePixelRatio || 1) * z), p = this.p = 22; this.c.width = (W + p * 2) * q; this.c.height = (H + p * 2) * q; Object.assign(this.c.style, {left: -p + 'px', top: -p + 'px', width: W + p * 2 + 'px', height: H + p * 2 + 'px'}); this.R = this.sea ? [[0, 0, W, H]] : this.B.map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]); const s = getComputedStyle(this.b); this.bg = tcMx(s.getPropertyValue('--panel2'), '#000000', 0); this.tx = s.color; this.ff = s.fontFamily; this.sc = document.documentElement.dataset.scheme; }
   hit(i){ const s = this.S[i], l = this.sea ? 1 : this.L[i].lv; s.on = 1; s.v = [90, 150, 230, 340][l] * (this.sea ? .3 : 1); s.qv = [2.4, 3, 3.6, 4.4][l]; s.sp = 1; if (!this.sea) for (let j = 0; j < i; j++) this.S[j].v -= [0, 24, 46, 90][l] / (i - j);
     if (calm()) return; tcSnd('gota', l); const [x, y, w, h] = this.R[i]; if (!this.sea) for (let n = 0; n < 5 + l * 4; n++){ const a = -Math.PI * Math.random(), z = 90 + Math.random() * (90 + l * 60); this.D.push({x: x + w * .9 + Math.cos(a) * 10, y: y + h * .42, vx: Math.cos(a) * z, vy: Math.sin(a) * z, r: 2 + Math.random() * (2 + l), c: TC_LV[l][2], l:0}); } }
@@ -18067,7 +18075,7 @@ function imSpr(c, soft){
 const IM_MOOD = {calm:{al:1, sp:.05, fo:0}, talk:{al:.75, sp:.05, fo:0}, vote:{al:.7, sp:.035, fo:0}, tense:{al:.28, sp:.012, fo:1}, red:{al:1.25, sp:.09, fo:.5}, teal:{al:.6, sp:.03, fo:.4}};
 class ImRoom {
   constructor(s, c){
-    this.s = s; this.c = c; this.g = c.getContext('2d'); this.k = s.tv ? 1 : 1.2; c.width = s.W * this.k; c.height = s.H * this.k; let h = 7; const R = () => (h = h * 16807 % 2147483647) / 2147483647, q = fxLite() ? .5 : 1;
+    this.s = s; this.c = c; this.g = c.getContext('2d'); this.k = s.tv ? .75 : .8; c.width = s.W * this.k; c.height = s.H * this.k; let h = 7; const R = () => (h = h * 16807 % 2147483647) / 2147483647, q = fxLite() ? .5 : 1;
     this.L = Array.from({length: Math.round((s.tv ? 54 : 34) * q)}, () => ({a: R() * 6.283, r: .5 + R() * .62, y: R() * 1.04 - .04, z: .5 + R(), c: R() < .45 ? 0 : R() < .6 ? 1 : 2, f: .3 + R() * .7, p: R() * 6}));
     this.D = Array.from({length: Math.round((s.tv ? 34 : 20) * q)}, () => ({x: R(), y: R(), v: .012 + R() * .02, p: R() * 6, s: .7 + R() * 1.1})); this.a = 0; this.v = .05; this.m = IM_MOOD.calm; this.al = 1; this.fo = 0; this.t = 0; this.kick = 0;
   }
@@ -18140,14 +18148,15 @@ class ImStage {
     if (!tv){ im$('.im-hd', e).style.cssText = this.land ? 'padding:9px 10px 0 16px' : `padding:${low ? 12 : 17}px 12px 0 16px`; im$('.im-ft', e).style.cssText = this.land ? 'right:0;top:0;bottom:0;width:174px;flex-direction:column;justify-content:center;padding:14px' : `left:0;right:0;bottom:0;height:${this.bot}px;padding:0 14px`; if (this.land) im$('.im-hd', e).style.right = '174px'; }
     this.A0 = this.A; this.ui = im$('.im-ui', e); this.ly = im$('.im-ly', e); this.cp = im$('.im-cp', e); this.gl = im$('.im-gl', e); this.ha = im$('.im-ha', e); this.u2 = im$('.im-u2', e); this.ck = im$('.im-ck', e); this.room = new ImRoom(this, im$('.im-cv', e)); this.dark = new ImDark(this, im$('.im-dk', e));
     if (!tv){ this.cd = this.mkCard(); e.append(this.cd); this.card(0); this.hold(); this.drag(); }
-    if (tv) host.insertBefore(e, tp); else host.replaceChildren(e);
+    if (tv){ host.insertBefore(e, tp);   // o palco cobre a tela toda: as manchas e os confetes do Telão, por baixo, param de gastar
+      const bg = im$('.tv-bg', host); if (bg) this.bgt = setTimeout(() => { if (!this.dead) (this.bgo = bg).style.display = 'none'; }, 1500); } else host.replaceChildren(e);
     this.f = n => this.frame(n); this.raf = 0; if (this.idle) this.room.draw(.03); this.wake();
   }
-  off(){ this.tk++; this.dead = true; cancelAnimationFrame(this.raf); this.tm.forEach(clearTimeout); this.e.remove(); }
+  off(){ this.tk++; this.dead = true; cancelAnimationFrame(this.raf); this.tm.forEach(clearTimeout); clearTimeout(this.bgt); if (this.bgo) this.bgo.style.display = ''; this.e.remove(); }
   /* um laço só: sombra quando muda, luzes a 30 quadros. Parado de vez no movimento reduzido e no Modo Desempenho */
   wake(){ if (!this.raf && !this.dead) this.raf = requestAnimationFrame(this.f); }
   frame(n){
-    this.raf = 0; if (this.dead) return; this.dark.draw(n); if (!this.idle && n - (this.rl || 0) > 31){ const dt = Math.min(.1, (n - (this.rl || n)) / 1000); this.rl = n; if (!this.e.hidden) this.room.draw(dt); }
+    this.raf = 0; if (this.dead) return; this.dark.draw(n); if (!this.idle && n - (this.rl || 0) > 31){ const dt = Math.min(.1, (n - (this.rl || n)) / 1000); this.rl = n; if (!this.e.hidden && !this.host.hidden) this.room.draw(dt); }
     if (!this.idle || this.dark.o || this.dark.dirty) this.wake();
   }
   /* ---- tempo do roteiro ---- */
@@ -18196,7 +18205,7 @@ class ImStage {
   shade(i, v){ if (this.P[i]) this.P[i].e.style.setProperty('--sd', v); }
   shades(v, ...ex){ this.ids().forEach(i => this.shade(i, ex.includes(i) ? 0 : v)); }
   night(on){ this.e.classList.toggle('im-drk', !!on); if (!on) this.shades(0); }
-  halo(x, y, z){ const h = this.ha; h.style.opacity = z ? 1 : 0; if (z) h.style.transform = `translate(${x}px,${y}px) scale(${z / 100})`; }
+  halo(x, y, z){ const h = this.ha; h.style.opacity = z ? 1 : 0; h.classList.toggle('on', !!z); if (z) h.style.transform = `translate(${x}px,${y}px) scale(${z / 100})`; }
   glow(x, y, d){ this.gl.style.opacity = d ? 1 : 0; if (d) this.gl.style.transform = `translate(${x}px,${y}px) scale(${d / 100})`; }
   cls(i, c, on){ (i == null ? this.ids() : [i]).forEach(x => { if (this.P[x]) this.P[x].e.classList.toggle(c, !!on); }); }
   badge(i, t){ const p = this.P[i]; if (!p) return; const b = p.b; if (!t){ b.classList.remove('on'); return; } if (b.classList.contains('on')) return; b.innerHTML = t; b.classList.add('on'); }

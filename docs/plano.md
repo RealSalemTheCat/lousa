@@ -745,3 +745,17 @@ Queixa (31/12): a janela que abre ao tocar no próprio nome travava na subida. A
 6. Falta provar no aparelho.
 
 Teste: `node tests/janelas.js` (PESO, BORDA).
+
+## 43. Gasto à toa no resto do app (v263; falta o dono conferir no celular e na TV)
+
+Pedido (01/01): procurar em situações parecidas a má otimização que travava as janelas. Cada cena dos oito jogos foi medida andando e parada, no celular e no Telão. Nada muda no visual.
+
+1. **Relógio do tempo**: em quase todo jogo, um contorno vazio do tamanho da tela era limpo 60 vezes por segundo enquanto o tempo corria. Agora só quando há contorno. A onda do Segue o Fluxo e a fita da lousa andam a 30 quadros até faltarem 10 s.
+2. **Telão**: os confetes do fundo faziam a TV refazer a conta da página 60 vezes por segundo, em toda cena; no Impostor e no É a Sua Cara, o fundo continuava por baixo do palco.
+3. **Super Senha**: a letra das cartas era medida carta por carta ao montar a vez; agora todas juntas.
+4. **Impostor e É a Sua Cara**: fundo de luzes com menos da metade dos pontos e enfeite escondido parado. **Riscão**: ondas a 30 quadros depois de assentar.
+5. **Final**: o fim simples, por baixo da cena em 3D, fica parado. **Ponto verde do alto**: 12 passos por segundo em vez de 60.
+6. Visto e não mexido: os confetes do Telão quase não balançam desde que outro efeito ganhou o mesmo nome. Voltar o balanço muda o que se vê: escolha do dono.
+7. Sem defeito: lousa livre, Sala, Tema, Jogador e Ajustes.
+
+Teste: `node tests/peso.js`.

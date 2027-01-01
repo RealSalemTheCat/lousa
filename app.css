@@ -82,8 +82,10 @@ svg{display:block}
 .room-chip .avs i svg{width:14px;height:14px}
 .room-chip .rn{font-variant-numeric:tabular-nums}
 .room-chip .ldot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--ok)}
-.room-chip .ldot::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:var(--ok);opacity:.7;animation:ldot 2s ease-out infinite;will-change:transform,opacity}
-@keyframes ldot{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3);opacity:0}}
+.room-chip .ldot::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:var(--ok);opacity:.7;animation:ldot 2s steps(8) infinite;will-change:transform,opacity}
+/* o ponto aparece em toda tela do app e cada quadro dele acorda o celular: anda em passos de menos de meio pixel, 12 por segundo em vez de 60 */
+body.ssplay .room-chip .ldot::after{animation-play-state:paused}
+@keyframes ldot{0%{transform:scale(1);opacity:.7}23.3%{transform:scale(1.977);opacity:0.358}46.7%{transform:scale(2.688);opacity:0.109}70%,100%{transform:scale(3);opacity:0}}
 @media (max-width:480px){.room-chip:not(.in) span{display:none}.room-chip:not(.in){width:42px;padding:0;justify-content:center}}
 /* celular estreito em sala: o chip do jogador vira só o avatar, sem nome cortado em "Jo…" */
 @media (max-width:400px){body.inroom .chip-player .nm{display:none}body.inroom .chip-player{padding-right:6px}}
@@ -1550,6 +1552,8 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 @keyframes cerrise{from{transform:scaleY(0)}}
 .p1 .cer-ped{background:linear-gradient(#5a4310,#2a1f08);color:var(--y);border:1px solid rgba(255,207,63,.45)}.p2 .cer-ped{background:linear-gradient(#4a4e55,#24262a);color:#e6e9ee;border:1px solid rgba(230,233,238,.35)}.p3 .cer-ped{background:linear-gradient(#5a3518,#2a1a0c);color:#e8a46b;border:1px solid rgba(214,144,79,.45)}
 .cer-col.me .cer-nm::after{content:"você";margin-left:5px;font:800 8.5px var(--uif);letter-spacing:.08em;text-transform:uppercase;vertical-align:2px;-webkit-text-fill-color:#f3efe6;opacity:.7}
+/* a final em 3D cobre a tela: o fim simples, por baixo, fica parado */
+body.pfon .cer-rays,body.pfon .cer-tw,body.pfon .c1 .cer-av,body.pfon .c1 .cer-nm{animation-play-state:paused!important}
 .cer-tw{position:absolute;left:50%;top:86px;width:8px;height:8px;margin:-4px;transform:translate(var(--x),var(--y));background:#fff6d6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;--a:calc(2.4s + var(--w));animation:certw 1.8s ease-in-out infinite;pointer-events:none}
 @keyframes certw{0%,100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}50%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.2)}}
 .cer-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
@@ -1768,12 +1772,13 @@ body.tv .toast{z-index:85}
 #tv.lite .tv-bg > i{will-change:auto}#tv.lite .tv-bg > i:nth-child(n+3){display:none}
 @keyframes tvblob{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.92)}}
 .tv-bits b{position:absolute;left:var(--x);top:110%;width:var(--sz);height:var(--sz);opacity:.32;animation:tvbit var(--dur) linear infinite;animation-delay:var(--dl)}
-.tv-bits b::before{content:'';position:absolute;inset:0;border-radius:.2em;background:var(--a);animation:tvsway var(--swd) ease-in-out infinite alternate}
+.tv-bits b::before{content:'';position:absolute;inset:0;border-radius:.2em;background:var(--a);will-change:transform;animation:tvbsw var(--swd) ease-in-out infinite alternate}
 .tv-bits b[style*="--k:1"]::before{border-radius:50%;background:var(--a2)}
 .tv-bits b[style*="--k:2"]::before{background:#5b8cff;width:60%;height:140%}
 .tv-bits b[style*="--k:3"]::before{background:#f4f1ea;opacity:.7;border-radius:.1em;height:60%}
 @keyframes tvbit{to{transform:translateY(-130vh)}}
-@keyframes tvsway{from{transform:translateX(-1.6em) rotate(0)}to{transform:translateX(1.6em) rotate(var(--rot))}}
+/* quadros escritos por inteiro e will-change: sem isso a TV refaz a conta da página 60 vezes por segundo */
+@keyframes tvbsw{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(-3deg) scale(1.03)}}
 #tv.lite .tv-bits b:nth-child(n+9){display:none}
 /* Modo Desempenho (body.tvleve, ajuste do anfitrião): o fundo fica parado, sem confetes, e o vidro vira cor sólida.
    As animações do jogo continuam todas. */
@@ -4633,7 +4638,7 @@ body.stpon #app,body.stpon .mode{visibility:hidden}
 .im-bd.on{transform:translate(var(--bx,20px),var(--by,-20px)) scale(var(--bs,1))}.im-ck1{width:14px;height:14px}
 .pk .im-a{box-shadow:0 0 0 6px var(--rib),inset 0 -7px 0 rgba(0,0,0,.13)}
 .im-ha{position:absolute;left:-80px;top:-80px;width:160px;height:160px;opacity:0;transition:opacity .4s,transform .5s var(--im-spr);pointer-events:none}
-.im-hv{width:160px;height:160px;animation:im-gi 48s linear infinite}.im.im-still .im-hv{animation:none}@keyframes im-gi{to{transform:rotate(360deg)}}
+.im-hv{width:160px;height:160px;animation:im-gi 48s linear infinite}.im-ha:not(.on) .im-hv{animation-play-state:paused}.im.im-still .im-hv{animation:none}@keyframes im-gi{to{transform:rotate(360deg)}}
 /* textos soltos */
 .im-tx{left:0;right:0;text-align:center;font:800 var(--b1,20px)/1.15 var(--im-tt)}
 .im-sm{display:block;font:700 var(--b2,14px)/1.3 var(--uif);color:var(--fg2);margin-top:4px}.im-rq{transition:opacity .3s}.im-rqn{font:inherit;color:#ffd34d}

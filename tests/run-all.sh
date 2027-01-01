@@ -100,6 +100,7 @@ run minuto.js
 CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
 run picker.js
+run peso.js
 run vitrine.js
 for j in stop fluxo con rabisco senha impostor cara traco; do LIM=900 run lab.js $j; done
 run tv-vitrine.js
