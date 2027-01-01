@@ -3230,7 +3230,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 257;
+const VER = 258;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
@@ -10465,13 +10465,20 @@ function tvScene(){
   if (caOn()) return tvCaraScene();
   return tvFreeScene();
 }
+/* capas do Telão (tela do código e sala de espera): a arte de cada jogo cabe na capa dela, com folga dos dois lados.
+   TVP_W = largura da arte em tamanho natural; max = largura da fileira em em; g8 e g4 = soma dos vãos deitado e em pé; z8 e z4 = ampliação da arte */
+const TVP_W = {stop: 205, fluxo: 124, con: 214, rabisco: 144, senha: 152, impostor: 178, cara: 132, traco: 146};
+function tvCapK(m, max, g8, g4, z8, z4){
+  const f = tvEm(), z = +TV.el.style.getPropertyValue('--z') || 1, W = Math.min(tvStage(false).w, max * f), pe = innerHeight > innerWidth;
+  return Math.min(1, (pe ? (W - g4 * f) / 4 : (W - g8 * f) / 8) * .86 / (z * (pe ? z4 : z8) * TVP_W[m])).toFixed(3);
+}
 function tvPairScene(){
   const P = TV.pair, joining = TV.seek ? TV.seek.code : null;
   if (joining) return {k:'joining', t:'Telão', s:'conectando', strip:false, h:`<div class="tv-wait" data-k="w"><span class="tv-spin"></span><b>Entrando na sala ${esc(joining)}…</b><span>${esc(TV.note || '')}</span></div>`};
-  const ok = relayOK(), up = TVC.R && TVC.R.ok();
+  const ok = relayOK(), up = TVC.R && TVC.R.ok(), L = Object.keys(TVP_W);
   return {k:'pair', t:'', strip:false, cls:'sc-pair', h:`
-    <div class="tvpair-art" data-k="art">${['stop', 'fluxo', 'con', 'rabisco', 'senha', 'impostor', 'cara', 'traco'].map(m => `<div class="tvpair-g"><div class="tvpair-ar gc-cv g-${m}">${gcBg(m)}<div class="tv-art gc-tva">${gcArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
-    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>Adedonha, Segue o Fluxo, Junta 5, Rabisco Sem Fio, Super Senha, Impostor e É a Sua Cara na tela grande</span></div>
+    <div class="tvpair-art" data-k="art">${L.map(m => `<div class="tvpair-g"><div class="tvpair-ar gc-cv g-${m}" style="--gck:${tvCapK(m, 104, 8.4, 4.5, 1, 1)}">${gcBg(m)}<div class="tv-art gc-tva">${gcArt(m)}</div></div><b>${TVG[m][0]}</b></div>`).join('')}</div>
+    <div class="tvpair-h" data-k="h"><b>Telão da festa</b><span>${L.slice(0, -1).map(m => TVG[m][0]).join(', ')} e ${TVG[L[L.length - 1]][0]} na tela grande</span></div>
     ${ok ? `<div class="tvpair-code" data-k="code${P ? P.code : ''}">${P ? [...P.code].map((L, i) => `<b style="--i:${i}">${L}</b>`).join('') : '<span class="tv-spin"></span>'}</div>
     <p class="tvpair-how" data-k="how">No celular de quem criou a sala: <b>Sala</b> › <b>Telão</b> › digite estas letras</p>
     <label class="tvpair-or" data-k="or" data-keep>ou o código da sala aqui <input id="tvCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></label>`
@@ -10504,7 +10511,7 @@ function tvLobby(rs){
       <section class="tvlb-who" data-k="who" data-list><h3 data-k="h"><b>${rs.length}</b> ${rs.length === 1 ? 'na sala' : 'na sala'}</h3>
         <div class="tvlb-ppl" data-k="ppl" data-list style="--n:${rs.length};--s:${tvLbS(rs.length)}">${rs.map((r, i) => `<div class="tvlb-p" data-k="${esc(r.id)}" style="--i:${i % 8};--nf:${Math.min(1, 7.2 / tvTw(r.name || 'Jogador', 800)).toFixed(3)};--c:${tvAcc(r.id)}">${tvAv(r.id, 'lg')}<b>${esc(r.name || 'Jogador')}</b>${r.host ? '<small>anfitrião</small>' : ''}</div>`).join('')}</div></section>
     </div>
-    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<div class="gc-cv gc-tvc g-${m}" style="--i:${i}">${gcBg(m)}<i class="tv-art gc-tva">${gcArt(m)}</i><span class="gc-tvn">${n}</span></div>`).join('')}</div></div>`};
+    <div class="tvlb-games" data-k="games"><p>O anfitrião escolhe o jogo no celular</p><div>${games.map(([m, n], i) => `<div class="gc-cv gc-tvc g-${m}" style="--i:${i};--gck:${tvCapK(m, 92, 6.3, 2.1, .9, .72)}">${gcBg(m)}<i class="tv-art gc-tva">${gcArt(m)}</i><span class="gc-tvn">${n}</span></div>`).join('')}</div></div>`};
 }
 function tvStopScene(){
   const ph = G.phase, ids = tvIds();
