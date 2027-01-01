@@ -345,6 +345,7 @@ Preparação dos jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo usa
 - **Nada solto entre o cartão do jogo e a lista de jogos** (queixa do dono): as ações de agora moram **dentro** do cartão do alto (Recomeçar e Voltar ao jogo; na lousa livre, Revelar agora e Nova rodada). Abaixo dele só entra um grupo com título, e só onde o tempo da lousa é o da rodada (lousa livre, Segue o Fluxo e a escrita do Junta 5). “Som e visual do tempo” fica em Ajustes › Som e na preparação.
 - **Ação da lousa livre não aparece nem age numa partida que não a usa** (Revelar, Nova rodada, Mostrar, cronômetro dos atalhos): pergunte a `lsOn()` ou `rdLive()`; `revealAll` e `newRound` também conferem.
 - **Botão tem sempre fundo de cor cheia**, inclusive o X, o perigoso (`nbtn danger`) e o rodapé dos palcos (`--pnb`). `node tests/rodada.js` falha com REVELA e VIDRO.
+- **Cor do botão não mexe na margem dele**: `nbtn.danger` zerava a margem e “Encerrar sala” encostava no grupo de cima. Botão de largura inteira no fim da janela: `mn-w mn-wx`. `node tests/vitrine.js` falha com VAO (menos de 8 px entre peças na Sala, no anfitrião e no convidado).
 - Remover alguém e zerar o placar pedem confirmação no meio da tela.
 - Conferir: `node tests/apertado.js` (PECA = texto justo numa peça), `tests/vitrine.js`, `tests/descricoes.js`.
 

@@ -2276,7 +2276,7 @@ body.inlobby .bals:not(.anchor-b):not(.bs-live){top:calc(124px + env(safe-area-i
 .room-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .rbtn{height:92px;border-radius:17px;background:var(--row);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font:700 15px/1 var(--uif)}
 .rbtn > svg{width:26px;height:26px;color:var(--acc-tx)}
-.nbtn.danger{margin-top:0;background:var(--panel2);color:var(--danger)}
+.nbtn.danger{background:var(--panel2);color:var(--danger)}
 .score{display:flex;align-items:center;gap:6px;flex:none}
 .score b{min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
 .sbtn{width:32px;height:32px;border-radius:9px;background:var(--panel3);font-weight:700;font-size:17px}
