@@ -171,5 +171,3 @@ v262 cel:base-folha-*           janela na própria camada: peças com menos de u
 v262 cel:base-sala-*            janela na própria camada: peças com menos de um ponto de diferença na vertical
 v262 cel:*-resumo*              janela na própria camada: peças com menos de um ponto de diferença na vertical
 v262 cel:*-sala-placar*         janela na própria camada: peças com menos de um ponto de diferença na vertical
-v263 *:cara-*                   poeira do fundo desenhada com menos pontos (menos de 250 pontos espalhados, só nos grãos)
-v263 *:impostor-*               poeira do fundo desenhada com menos pontos (menos de 250 pontos espalhados, só nos grãos)

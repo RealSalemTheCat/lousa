@@ -3774,9 +3774,7 @@ const TPC = (() => {
       // sem contorno e sem batida não há o que desenhar: limpar a tela toda a cada quadro era o que mais pesava com o tempo correndo
       if (!k && !this.rp.length){ this.fj += dt; this.s1 = 0; if (this.k0 && !this.old) return; this.k0 = this.fit(); if (this.k0){ this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); } return; } this.k0 = false;
       // fita parada longe do fim: dez quadros por segundo bastam
-      if ((k === 'fita' || thin) && !this.old && this.end < 0 && !this.b.length && !this.pt.length && !this.rp.length && this.k === k && (left > 10500 || !run)){ this.idle += dt; if (this.idle < .1) return; dt = this.idle; }
-      // longe do fim, a onda e a luz que corre a cada segundo andam devagar: trinta quadros bastam
-      else if (k !== 'corda' && !this.old && this.end < 0 && !this.pt.length && !this.rp.length && this.k === k && left > 10500 && run){ this.idle += dt; if (this.idle < .03) return; dt = this.idle; } this.idle = 0;
+      if ((k === 'fita' || thin) && !this.old && this.end < 0 && !this.b.length && !this.pt.length && !this.rp.length && this.k === k && (left > 10500 || !run)){ this.idle += dt; if (this.idle < .1) return; dt = this.idle; } this.idle = 0;
       if (!this.fit()) return;
       const g = this.g, z = this.z, L = this.L, lite = this.lite; g.setTransform(this.D, 0, 0, this.D, 0, 0); g.clearRect(0, 0, this.W, this.H);
       this.rp.forEach(r => { r.t += dt; }); this.rp = this.rp.filter(r => r.t < .92);
@@ -16980,10 +16978,8 @@ class TcWv {
   constructor(box, L, seen){
     this.b = box; this.L = L; this.sea = !!L[0].sea; this.c = box.querySelector('.tc-wvv'); this.g = this.c.getContext('2d'); this.B = [...box.querySelectorAll('.tc-c')]; this.D = []; this.pr = -1;
     this.S = L.map(() => ({y:0, v:0, q:0, qv:0, g:0, gv:0, on:0, sp:0})); this.size(); const op = box.closest('.cj') ? 0 : parseFloat(getComputedStyle(TV.on ? TV.el : modeEl).getPropertyValue('--tc-op')) || 0, o = TV.on ? 200 : op + 200; this.T = L.map((_, i) => o + i * 260 + (i === 3 ? 80 : 0)); this.t0 = performance.now(); this.still = calm() || TV.on && TV.leve;
-    if (calm() || seen) this.t0 -= 9e3; if (seen) this.S.forEach(s => { s.on = s.g = 1; }); const f = now => { if (!box.isConnected || this.off) return; if (this.lull && now - this.l < 30){ requestAnimationFrame(f); return; } this.tick(now); if (this.still && now - this.t0 > this.T[this.T.length - 1] + 1500){ this.z = 1; return; } requestAnimationFrame(f); }; f(performance.now());
+    if (calm() || seen) this.t0 -= 9e3; if (seen) this.S.forEach(s => { s.on = s.g = 1; }); const f = now => { if (!box.isConnected || this.off) return; this.tick(now); if (this.still && now - this.t0 > this.T[this.T.length - 1] + 1500){ this.z = 1; return; } requestAnimationFrame(f); }; f(performance.now());
   }
-  /* a água assentou (nenhuma carta pulando, escolhida ou respingando): o balanço é lento e trinta quadros bastam */
-  get lull(){ return performance.now() - this.t0 > this.T[this.T.length - 1] + 2200 && this.pr < 0 && !this.lo && !this.D.length; }
   size(){ const W = this.W = this.b.offsetWidth, H = this.H = this.b.offsetHeight, z = this.b.getBoundingClientRect().width / (W || 1) || 1, q = this.q = Math.min(2.5, (TV.on ? 1 : devicePixelRatio || 1) * z), p = this.p = 22; this.c.width = (W + p * 2) * q; this.c.height = (H + p * 2) * q; Object.assign(this.c.style, {left: -p + 'px', top: -p + 'px', width: W + p * 2 + 'px', height: H + p * 2 + 'px'}); this.R = this.sea ? [[0, 0, W, H]] : this.B.map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]); const s = getComputedStyle(this.b); this.bg = tcMx(s.getPropertyValue('--panel2'), '#000000', 0); this.tx = s.color; this.ff = s.fontFamily; this.sc = document.documentElement.dataset.scheme; }
   hit(i){ const s = this.S[i], l = this.sea ? 1 : this.L[i].lv; s.on = 1; s.v = [90, 150, 230, 340][l] * (this.sea ? .3 : 1); s.qv = [2.4, 3, 3.6, 4.4][l]; s.sp = 1; if (!this.sea) for (let j = 0; j < i; j++) this.S[j].v -= [0, 24, 46, 90][l] / (i - j);
     if (calm()) return; tcSnd('gota', l); const [x, y, w, h] = this.R[i]; if (!this.sea) for (let n = 0; n < 5 + l * 4; n++){ const a = -Math.PI * Math.random(), z = 90 + Math.random() * (90 + l * 60); this.D.push({x: x + w * .9 + Math.cos(a) * 10, y: y + h * .42, vx: Math.cos(a) * z, vy: Math.sin(a) * z, r: 2 + Math.random() * (2 + l), c: TC_LV[l][2], l:0}); } }
@@ -18075,7 +18071,7 @@ function imSpr(c, soft){
 const IM_MOOD = {calm:{al:1, sp:.05, fo:0}, talk:{al:.75, sp:.05, fo:0}, vote:{al:.7, sp:.035, fo:0}, tense:{al:.28, sp:.012, fo:1}, red:{al:1.25, sp:.09, fo:.5}, teal:{al:.6, sp:.03, fo:.4}};
 class ImRoom {
   constructor(s, c){
-    this.s = s; this.c = c; this.g = c.getContext('2d'); this.k = s.tv ? .75 : .8; c.width = s.W * this.k; c.height = s.H * this.k; let h = 7; const R = () => (h = h * 16807 % 2147483647) / 2147483647, q = fxLite() ? .5 : 1;
+    this.s = s; this.c = c; this.g = c.getContext('2d'); this.k = s.tv ? 1 : 1.2; c.width = s.W * this.k; c.height = s.H * this.k; let h = 7; const R = () => (h = h * 16807 % 2147483647) / 2147483647, q = fxLite() ? .5 : 1;
     this.L = Array.from({length: Math.round((s.tv ? 54 : 34) * q)}, () => ({a: R() * 6.283, r: .5 + R() * .62, y: R() * 1.04 - .04, z: .5 + R(), c: R() < .45 ? 0 : R() < .6 ? 1 : 2, f: .3 + R() * .7, p: R() * 6}));
     this.D = Array.from({length: Math.round((s.tv ? 34 : 20) * q)}, () => ({x: R(), y: R(), v: .012 + R() * .02, p: R() * 6, s: .7 + R() * 1.1})); this.a = 0; this.v = .05; this.m = IM_MOOD.calm; this.al = 1; this.fo = 0; this.t = 0; this.kick = 0;
   }

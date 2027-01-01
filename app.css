@@ -82,10 +82,9 @@ svg{display:block}
 .room-chip .avs i svg{width:14px;height:14px}
 .room-chip .rn{font-variant-numeric:tabular-nums}
 .room-chip .ldot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--ok)}
-.room-chip .ldot::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:var(--ok);opacity:.7;animation:ldot 2s steps(8) infinite;will-change:transform,opacity}
-/* o ponto aparece em toda tela do app e cada quadro dele acorda o celular: anda em passos de menos de meio pixel, 12 por segundo em vez de 60 */
+.room-chip .ldot::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:var(--ok);opacity:.7;animation:ldot 2s ease-out infinite;will-change:transform,opacity}
 body.ssplay .room-chip .ldot::after{animation-play-state:paused}
-@keyframes ldot{0%{transform:scale(1);opacity:.7}23.3%{transform:scale(1.977);opacity:0.358}46.7%{transform:scale(2.688);opacity:0.109}70%,100%{transform:scale(3);opacity:0}}
+@keyframes ldot{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3);opacity:0}}
 @media (max-width:480px){.room-chip:not(.in) span{display:none}.room-chip:not(.in){width:42px;padding:0;justify-content:center}}
 /* celular estreito em sala: o chip do jogador vira só o avatar, sem nome cortado em "Jo…" */
 @media (max-width:400px){body.inroom .chip-player .nm{display:none}body.inroom .chip-player{padding-right:6px}}
