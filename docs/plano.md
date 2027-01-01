@@ -756,7 +756,7 @@ Pedido (01/01): no lugar da logo parada seguida da tela que entra de vez, uma pa
 
 Teste: `node tests/abertura.js`.
 
-## 44. Convite da lousa vazia sem piscar (falta o dono conferir no celular)
+## 44. Convite da lousa vazia sem piscar (v264; falta o dono conferir no celular)
 
 Queixa (01/01): ao voltar do desenho para o texto, o “Escreva aqui” aparecia no tom cheio e só depois ficava apagado. Acontecia também ao apagar o texto e ao fechar o Tema, em todos os estilos de letra (comum, LED e letreiro). Agora ele surge do zero e sobe até o tom de exemplo, sem nunca passar dele.
 
