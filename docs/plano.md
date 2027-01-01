@@ -733,12 +733,14 @@ Pedido (31/12). Só o terceiro era defeito do app:
 
 Teste: `node tests/tv-capas.js`.
 
-## 42. Abertura das janelas sem travar (publicado na v260; falta o dono conferir no celular)
+## 42. Abertura das janelas sem travar (v261; falta o dono conferir no celular)
 
-Queixa (31/12): a janela que abre ao tocar no próprio nome travava na subida. Causa: o fundo desfocado da tela inteira era refeito a cada quadro, junto com o vidro da barra e do rodapé, e os 65 ícones animavam um a um.
+Queixa (31/12): a janela que abre ao tocar no próprio nome travava na subida. A v260 segurou o desfoque até a janela pousar e tirou a cascata dos ícones; o dono achou feio e esquisito (01/01) e pediu o visual de antes, liso.
 
-1. **O desfoque fica** (pedido do dono, 01/01), no lugar e na hora certos: entra quando a janela já pousou e cobre só a faixa à vista (`#blr`); na confirmação, depois que o cartão pousa. Barra, rodapés e as janelas grandes com lista ficam sem (não aparecia); menu dos três pontinhos em cor cheia.
-2. **Janela do nome**: a cascata é de blocos, com os ícones juntos (de 70 animações para 8).
-3. Em simulação, o trabalho de desenho da abertura caiu para menos da metade em todas as janelas com fundo escuro. Falta provar no aparelho.
+1. **Causa principal**: ao tocar, o app redesenhava a lousa inteira atrás da janela e media a página três vezes antes do primeiro quadro. Não redesenha mais (`shBack`).
+2. **Desfoque junto com a janela**, preso à borda de cima dela, do primeiro quadro até fechar, também no arraste. Na simulação, metade do desenho por quadro da v259.
+3. **Cascata dos ícones de volta**, só nos que aparecem ao abrir.
+4. Janela arrastada um pouco e solta descia até o pé da tela e subia de novo: agora volta do ponto em que o dedo largou.
+5. Falta provar no aparelho.
 
-Teste: `node tests/janelas.js` (PESO).
+Teste: `node tests/janelas.js` (PESO, BORDA).

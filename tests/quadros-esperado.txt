@@ -166,3 +166,4 @@ v260 cel:senha-letra*           desfoque atrás da janela só na faixa à vista;
 v260 cel:stop-iguais-*          rodapé do jogo sem desfoque (uns 10 pontos)
 v260 cel:stop-vale-*            rodapé do jogo sem desfoque (uns 10 pontos)
 v260 cel:stop-voto*             rodapé do jogo sem desfoque (uns 10 pontos)
+v261 cel:base-*                 desfoque atrás da janela (borda de baixo da faixa fica escondida atrás dela)

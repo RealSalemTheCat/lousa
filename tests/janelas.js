@@ -3,7 +3,8 @@
 // então janela nova já entra; aqui só falta dizer como abrir (tabela CASOS).
 // Falha com SOME (sumiu sem passagem), SURGE (apareceu sem passagem), ABRE (não abriu), FICA (não fechou), SOBRA (ficou algo da saída),
 // TROCA (uma janela ou página que dá lugar a outra com a folha aberta: a altura pula, ou o que estava à vista some de um quadro para o outro),
-// PESO (a abertura pesa no celular: desfoque grande refeito a cada quadro, ou dezenas de peças animando ao mesmo tempo),
+// BORDA (o desfoque atrás da folha não anda junto com ela, ou ela salta quando é largada no meio do arraste),
+// PESO (a abertura pesa no celular: a lousa de trás redesenhada, desfoque grande refeito a cada quadro, ou dezenas de peças animando ao mesmo tempo),
 // LINHAS (ajuste ou lista que muda e empurra o resto de um quadro para o outro) e ERRO.
 // node tests/janelas.js [parte do nome do caso]   (PARTE=1/3 roda um terço, CEL=1280x800 PANES=center|side, SCH=light, FOTOS=1 grava quadros jn-*)
 const { launch, phone, room, wait } = require('./lib');
@@ -28,10 +29,10 @@ const VIGIA = `(() => {
       if (!v && p){ const b = m.h.filter(x => t - x[0] < 420 && x[1]), top = Math.max(...b.map(x => x[1])), q = b.some(x => x[1] < top * .9), curta = m.in; if (!q && top > 900 && !(e === me && document.querySelector('.mode-out'))) V.L.push({k: 'SOME', n: m.n, c: curta ? 1 : 0}); m.in = 0; m.first = 0; }
       if (!e.isConnected) M.delete(e); }
     requestAnimationFrame(tick); }; tick(); })()`;
-// logo depois de abrir: nenhum backdrop-filter que passe de um quarto da tela, e no máximo 45 animações com fim ao mesmo tempo
-const PESO = () => { const o = [], T = innerWidth * innerHeight; for (const e of document.querySelectorAll('body *')) for (const ps of [null, '::before', '::after']){ const s = getComputedStyle(e, ps); if (ps && (s.content === 'none' || s.content === 'normal')) continue; if (!s.backdropFilter || s.backdropFilter === 'none' || s.visibility === 'hidden' || +s.opacity < .02) continue;
+// logo depois de abrir: nenhum backdrop-filter que passe de um quarto da tela, e no máximo 55 animações com fim ao mesmo tempo
+const PESO = () => { const o = [], T = innerWidth * innerHeight; for (const e of document.querySelectorAll('body *')) for (const ps of [null, '::before', '::after']){ if (e.id === 'blr' || e.matches('.cfm-s')) continue; const s = getComputedStyle(e, ps); if (ps && (s.content === 'none' || s.content === 'normal')) continue; if (!s.backdropFilter || s.backdropFilter === 'none' || s.visibility === 'hidden' || +s.opacity < .02) continue;
     const r = e.getBoundingClientRect(), w = Math.min(r.right, innerWidth) - Math.max(r.left, 0), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (w > 0 && h > 0 && w * h > T * .25) o.push(`desfoque em ${Math.round(w * h / T * 100)}% da tela (${e.id || e.className})`); }
-  const n = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).length; if (n > 45) o.push(n + ' animações ao mesmo tempo'); return o; };
+  const n = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).length; if (n > 55) o.push(n + ' animações ao mesmo tempo'); return o; };
 const back = H => H.evaluate(() => history.back()), tap = s => H => H.click(s);
 const drag = s => async H => { const r = await H.locator(s).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await H.mouse.move(x, y); await H.mouse.down(); for (let i = 1; i <= 8; i++){ await H.mouse.move(x, y + i * 25); await wait(8); } await H.mouse.up(); };
 const at = (x, y) => H => H.mouse.click(x, y), ev = x => H => H.ev(`(${x}, 1)`);
@@ -91,8 +92,6 @@ const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), p
       if (h === Object.keys(how)[0] && vez === 1) (await H.evaluate(PESO)).forEach(x => no('PESO', `${n}: ${x}`));
       await wait(580);
       if (!await H.ev(on)){ no('ABRE', q); break; }
-      // a folha já pousou: o desfoque atrás dela está lá e só cobre a faixa à vista
-      if (!big && h === Object.keys(how)[0] && vez === 1){ const t = await H.evaluate(() => { const e = document.querySelector('#blr'), s = document.querySelector('#scrim'); return getComputedStyle(s).display === 'none' ? '' : !e.classList.contains('on') ? 'sem desfoque atrás' : e.offsetHeight > innerHeight * .5 ? 'desfoque em ' + e.offsetHeight + ' px' : ''; }); if (t) no('PESO', `${n}: ${t}`); }
       const lento = [];
       lento.push(...(await lv()).map(x => [x.split(' ')[0], `${q}: ao abrir, ${x.slice(6)}`]));
       await H.ev(`(armBack(), 1)`);
@@ -106,6 +105,21 @@ const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), p
       // computador engasgado perde os quadros da passagem: nesse caso o caso roda de novo, em vez de acusar à toa
       const dt = await H.evaluate(() => { const d = window.__vg.dt; window.__vg.dt = 0; return d; }); if (lento.length && dt > 80 && vez < 3) continue;
       lento.forEach(x => no(...x)); break;
+    }
+  }
+  // o desfoque anda preso à borda de cima da folha, da abertura ao fim: nunca chega depois dela, nem some antes (queixa do dono na v260)
+  // BORDA (desfoque solto da folha, ou a folha salta ao ser largada no meio do arraste); PESO também se a lousa de trás é redesenhada ao abrir
+  if (!big && !PT && !so || so === 'borda' || PT && PT[0] === 3) {
+    await H.ev(FECHA); await wait(400); await H.ev(`(G && endMode(), 1)`); await wait(500);
+    const grava = () => H.evaluate(() => { const L = window.__bd = []; window.__bon = 1; const k = () => { if (!window.__bon) return; const s = document.querySelector('#sheet'), b = document.querySelector('#blr'), c = document.querySelector('#scrim'), v = e => getComputedStyle(e).display !== 'none'; if (v(s)) L.push([s.getBoundingClientRect().top, v(b) ? b.getBoundingClientRect().bottom : null, +getComputedStyle(b).opacity, +getComputedStyle(c).opacity]); requestAnimationFrame(k); }; k(); });
+    const ve = async (n, solto) => { const L = await H.evaluate(() => { window.__bon = 0; return window.__bd; }); if (!L.length) return no('BORDA', n + ': a folha não apareceu'); if (L.some(x => x[1] == null)) no('BORDA', n + ': folha sem o desfoque em ' + L.filter(x => x[1] == null).length + ' de ' + L.length + ' quadros');
+      const d = L.filter(x => x[1] != null).map(x => x[1] - x[0]); if (d.some(x => x < 20 || x > 40)) no('BORDA', `${n}: desfoque de ${Math.round(Math.min(...d))} a ${Math.round(Math.max(...d))} px da borda (era para ser 30)`);
+      if (solto && Math.max(...L.map(x => x[0])) > solto) no('BORDA', `${n}: a folha saltou até ${Math.round(Math.max(...L.map(x => x[0])))} px`); };
+    for (const w of [`openSheet('player')`, `openSheet('room','sala')`]){
+      await H.ev(`(window.__rd = 0, window.__ro = window.__ro || render, render = () => { window.__rd++; window.__ro(); }, 1)`);
+      await grava(); await H.ev(`(${w}, 1)`); const r = await H.evaluate(() => window.__rd); await wait(700); await ve(w + ' ao abrir'); if (r) no('PESO', w + ': a lousa inteira foi redesenhada antes de a folha subir');
+      const t = await H.locator('#sheetTitle').boundingBox(), x = t.x + t.width / 2, y = t.y + t.height / 2; await grava(); await H.mouse.move(x, y); await H.mouse.down(); for (let i = 1; i < 9; i++){ await H.mouse.move(x, y + i * 10); await wait(20); } await wait(120); await H.mouse.up(); await wait(450); await ve(w + ' arrastada e solta', t.y + 130);
+      await grava(); await H.click('#doneBtn'); await wait(500); await ve(w + ' ao fechar');
     }
   }
   // linhas dos ajustes e das listas: o que fica desliza até o lugar novo, em vez de pular

@@ -842,6 +842,15 @@ function shownText(){ const p = P(); if (p.text.trim()) return p.text; return (!
 const isSample = () => !P().text.trim() && !!shownText();
 
 /* ================= render geral ================= */
+// o convite “Toque para escrever”: barato, não mede nem desenha a lousa
+function emptySync(sample = isSample()){
+  const p = P();
+  const has = p.text.trim() || p.strokes.length;
+  empty.hidden = presenting || editing || (!!has && !sample) || (mode === 'draw' && !!has) || document.body.classList.contains('settings');
+  empty.classList.toggle('below', sample);
+  const etx = mode === 'draw' ? 'Desenhe com o dedo' : 'Toque para escrever · dois toques mostram para a turma';
+  if (empty.textContent !== etx) empty.innerHTML = `<span>${etx}</span>`;
+}
 function render(){
   if (typeof checkTurn === 'function') checkTurn();
   sizeCanvases();
@@ -869,11 +878,7 @@ function render(){
   renderDom(fr);
   if (roll && !ledMode) renderTicker(fr);
   if (ledMode) renderLED(fr);
-  const has = p.text.trim() || p.strokes.length;
-  empty.hidden = presenting || editing || (!!has && !sample) || (mode === 'draw' && !!has) || document.body.classList.contains('settings');
-  empty.classList.toggle('below', sample);
-  const etx = mode === 'draw' ? 'Desenhe com o dedo' : 'Toque para escrever · dois toques mostram para a turma';
-  if (empty.textContent !== etx) empty.innerHTML = `<span>${etx}</span>`;
+  emptySync(sample);
   placePanel();
   updateTools();
 }
@@ -3230,7 +3235,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 260;
+const VER = 261;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
@@ -3252,25 +3257,23 @@ function syncSheet(fade){
   if (!win) return;
   if (win === 'room' && gtab === 'rodada' && !lsOn()) gtab = 'modos';
   const rg = win === 'room' && gtab === 'rodada'; document.body.dataset.gtab = win === 'room' ? gtab : '';
-  const tb = win === 'tp' && sheetBody.querySelector('.tj-b'), tst = tb ? tb.scrollTop : 0, st = sheetBody.scrollTop, pw = sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;
+  const tb = !fade && win === 'tp' && sheetBody.querySelector('.tj-b'), tst = tb ? tb.scrollTop : 0, st = fade ? 0 : sheetBody.scrollTop, pw = !fade && sheetBody.querySelector('.pv-who'), px = pw ? pw.scrollLeft : 0;   // ao abrir, medir aqui calculava a página inteira duas vezes
   $('#sheetTitle').textContent = {player:'Jogador', theme:'Tema', settings:'Ajustes', room: rg ? 'Regras da lousa' : NET.role ? 'Sala' : 'Jogar', lab:'Laboratório', pv:'Resumo da partida', pd:'Predefinições', gv:'Vitrine no Telão', pr:'Prendas', tp: MV.tjFine ? 'Ajustes finos' : 'Som e visual do tempo'}[win]; $('#tjBack').hidden = !(win === 'tp' && MV.tjFine || rg);
   const tabs = $('#tabs');
   tabs.hidden = win !== 'theme' && win !== 'room' || rg;
   if (win === 'theme') tabs.innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" ${pressed(k === tab)}>${l}</button>`).join('');
   if (win === 'room') tabs.innerHTML = gTabs().map(([k,l]) => `<button data-tab="${k}" ${pressed(k === gtab)}>${l}</button>`).join('');
-  if (fade && sheetBody.scrollTop) sheetBody.scrollTop = 0;
   const html = win === 'room' ? gameHTML() : winHTML();
   // nada mudou: deixa a tela como está (redesenhar reinicia as animações e parece que a folha "atualizou")
   if (!fade && html === lastSheetHTML && sheetBody.firstChild){ renderTT(); bumpSel = null; return; }
-  const put = () => { lastSheetHTML = html; sheetBody.innerHTML = html; if (!fade) sheetBody.scrollTop = st; };
+  const put = () => { lastSheetHTML = html; sheetBody.innerHTML = html; sheetBody.scrollTop = st; };
+  if (fade) sheetBody.classList.add('fade');   // antes do conteúdo: depois dele, o navegador refazia a conta de tudo
   if (win === 'pr' && !fade && sheetBody.firstElementChild) rowFlow(sheetBody.querySelector('.pr-wb'), () => { lastSheetHTML = html; morph(sheetBody, html); }, html);   // no lugar: a rolagem e o toque ficam
   else if (fade || win === 'pv' || win === 'tp' || win === 'gv') put(); else rowFlow(win === 'pd' ? sheetBody.querySelector('.pd-l') && sheetBody : sheetBody, put, html);
   if (fade){ const gp = sheetBody.querySelector('.gpick'); if (gp){ gp.classList.add('ani'); clearTimeout(gcT); gcN = 0; gcT = setTimeout(gcBeat, 1300); } }
   afterGameRender();
   renderTT();
-  // conteúdo novo: com a classe já presente, os elementos novos animam sozinhos (sem forçar layout)
-  if (fade) sheetBody.classList.add('fade');
-  else {
+  if (!fade){
     sheetBody.classList.remove('fade');
     sheetBody.scrollTop = st; if (tb){ const n = sheetBody.querySelector('.tj-b'); if (n) n.scrollTop = tst; } if (win === 'pv'){ const w = sheetBody.querySelector('.pv-who'); if (w) w.scrollLeft = px; }
     if (bumpSel){ try{ const el = sheetBody.querySelector(bumpSel); if (el) el.classList.add('bump'); }catch(_){} }
@@ -3306,7 +3309,8 @@ function openSheet(w, gt, bk){
   if (w === 'theme' && win !== 'theme') tab = 'tema';
   if (win && win !== w && document.body.classList.contains('settings') && !MV._sw){ MV._sw = 1; sheetSwap(() => openSheet(w, gt, bk), bk); MV._sw = 0; return; }
   if (w !== 'gv') gvOff();
-  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w !== 'theme' && w !== 'settings'); syncSheet(true); render();
+  if (!document.body.classList.contains('settings')) $('#sheet').style.animation = '';
+  win = w; document.body.dataset.win = w; document.body.classList.add('settings'); document.body.classList.toggle('float', w !== 'theme' && w !== 'settings'); syncSheet(true); shBack();
   // Tema, Ajustes e Jogador mostram a lousa por trás; a Sala e o resumo do jogador abrem por cima do jogo, que fica como está
   if (/^(theme|settings|player)$/.test(w) && G && !modeMin) modeMin = modeBack = true;
   renderMode(); blrOn();
@@ -3331,16 +3335,18 @@ function sheetBack(dragged){
 /* a folha fecha na hora para o app (win, classes do body, jogo por baixo) e só o desenho dela sai depois: fica presa no lugar em que
    estava, com o conteúdo de antes, e sai pelo lado em que entrou, enquanto o fundo clareia. Vale para todo caminho que fecha a folha */
 const shOut = () => $('#sheet')._out;
-/* desfoque atrás da folha: só entra com ela parada e só na faixa à vista acima dela, para não ser refeito em tela inteira a cada quadro.
-   Arrastar ou fechar tira o desfoque primeiro. blrFit acompanha a folha que muda de altura */
+/* a folha está por cima da lousa (e não encolhendo a lousa, como em Tema, Ajustes e no painel ao lado)? */
+const shOver = () => document.body.classList.contains('float') && (innerWidth < 900 || S.g.panes === 'center');
+/* a lousa atrás da folha que abre ou fecha. Quando a folha fica por cima, nada muda na lousa: só o convite e as ferramentas.
+   Redesenhar tudo aqui (telas de desenho, tamanho da letra) segurava a folha antes do primeiro quadro: era o travamento ao tocar no nome */
+function shBack(ov = shOver()){ if (ov && bw){ emptySync(); placePanel(); updateTools(); } else render(); }
+/* desfoque atrás da folha: entra, anda e sai junto com ela. No celular fica preso à borda de cima da folha (--blh), então a parte que
+   ela já cobriu não é desfocada à toa a cada quadro. fxLite (efeitos leves) fica sem */
 const blr = $('#blr');
-const blrFit = () => { if (blr.classList.contains('on')) blr.style.setProperty('--blh', innerWidth < 900 ? Math.max(0, Math.round($('#sheet').getBoundingClientRect().top)) + 30 + 'px' : '100%'); };
-function blrOff(){ blr._n = (blr._n || 0) + 1; blr.classList.remove('on'); }
-function blrOn(){
-  blrOff(); const n = blr._n, sh = $('#sheet'); if (fxLite() || getComputedStyle($('#scrim')).display === 'none') return;
-  Promise.allSettled([...sh.getAnimations(), ...$('#scrim').getAnimations()].map(a => a.finished)).then(() => { if (n !== blr._n || !win || shOut() || sh.classList.contains('drag')) return; blr.classList.add('on'); blrFit(); });
-}
-new ResizeObserver(blrFit).observe($('#sheet')); addEventListener('resize', blrFit);
+const blrFit = () => { if (!blr._out && blr.classList.contains('on')) blr.style.setProperty('--blh', Math.max(0, $('#sheet').offsetHeight - 30) + 'px'); };
+function blrOff(){ winStay(blr); blr.classList.remove('on'); blr.removeAttribute('style'); }
+function blrOn(){ blrOff(); if (fxLite() || !(win && shOver())) return; blr.classList.add('on'); blrFit(); }
+new ResizeObserver(blrFit).observe($('#sheet'));
 function sheetLeave(){
   const sh = $('#sheet'), sc = $('#scrim'), c = getComputedStyle(sh), r = sh.getBoundingClientRect(), op = +c.opacity, b = getComputedStyle(sheetBody), dim = getComputedStyle(sc);
   if (calm() || c.display === 'none') return;
@@ -3350,14 +3356,14 @@ function sheetLeave(){
   Object.assign(sheetBody.style, body); sheetBody.scrollTop = st;
   const o = {duration: small ? Math.round(150 + 120 * Math.min(1, far / Math.max(1, r.height))) : 200, easing:'cubic-bezier(.4,0,.8,.4)'};
   if (dim.display !== 'none'){ const so = +dim.opacity; Object.assign(sc.style, {display:'block', animation:'none'}); winBye(sc, () => sc.removeAttribute('style'), [{opacity: so}, {opacity:0}], {duration: o.duration, easing:'ease-out'}); }
+  if (blr.classList.contains('on')) winBye(blr, blrOff, [{translate: blr.style.translate || '0 0', opacity: +getComputedStyle(blr).opacity}, {translate: small ? `0 ${far + 20 + (parseFloat((blr.style.translate || '0 0').split(' ')[1]) || 0)}px` : '0 0', opacity:0}], o);
   winBye(sh, sheetClean, [{translate:'0 0', opacity: op}, small ? {translate:`0 ${far + 20}px`, opacity: op} : mid ? {translate:'0 18px', opacity:0} : {translate:'30px 0', opacity:0}], o);
 }
 function sheetClean(){ $('#sheet').removeAttribute('style'); sheetBody.removeAttribute('style'); ttPanel.hidden = ttScrim.hidden = true; }
 function sheetStop(){ winStay($('#scrim')); if (winStay($('#sheet'))) sheetClean(); $('#scrim').removeAttribute('style'); }   // abriu de novo no meio da saída
 function closeSheet(how){
-  blrOff();
-  if (win && how !== 'now') sheetLeave(); else if (how === 'now') sheetStop();
-  gvOff(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; if (!shOut()) ttPanel.hidden = ttScrim.hidden = true; document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; render(); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
+  if (win && how !== 'now') sheetLeave(); else if (how === 'now') sheetStop(); if (!blr._out) blrOff();
+  gvOff(); if (modeBack){ modeBack = false; modeMin = false; } ttOpen = false; if (!shOut()) ttPanel.hidden = ttScrim.hidden = true; const ov = shOver(); document.body.classList.remove('settings', 'float'); win = null; document.body.dataset.win = ''; shBack(ov); setTimeout(renderMode, 0); if (typeof refitVV === 'function') refitVV(); const n = $('#nameIn'); n && n.blur(); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (win === 'room') gtab = b.dataset.tab; else tab = b.dataset.tab; syncSheet(true); });
 function changed(anim){ save(); applyTheme(anim); syncSheet(); myContentChanged(); announceMe(); }
 function switchProfile(id){ if (editing) txt.blur(); S.active = id; txt.textContent = P().text; changed(true); renderScoreTag();
@@ -3507,19 +3513,21 @@ $('#doneBtn').addEventListener('click', () => sheetBack());
   sh.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return;
     d.dy = Math.max(0, e.clientY - d.y);
-    if (d.dy > 3){ if (!sh.classList.contains('drag')) blrOff(); sh.classList.add('drag'); sh.style.transform = `translateY(${d.dy}px)`; }
+    if (d.dy > 3){ if (!sh.classList.contains('drag')){ d.h = sh.offsetHeight; } sh.classList.add('drag'); sh.style.transform = `translateY(${d.dy}px)`; blr.style.translate = `0 ${d.dy}px`; blr.style.opacity = $('#scrim').style.opacity = Math.max(0, 1 - d.dy / d.h); }
   });
   const end = e => {
     if (!d || e.pointerId !== d.id) return;
     const v = d.dy / Math.max(1, e.timeStamp - d.t), close = d.dy > 110 || (d.dy > 30 && v > .6);
     d = null;
     if (close && !((win === 'pv' || win === 'tp') && pvBack)){ sheetBack(true); sh.classList.remove('drag'); if (!sh._out) sh.style.transform = ''; return; }   // segue do ponto em que o dedo largou
-    sh.classList.remove('drag');
+    sh.style.animation = 'none'; sh.classList.remove('drag');   // sem isto, a folha solta no meio do arraste ia para o pé da tela e subia de novo
     sh.style.transition = 'transform .26s cubic-bezier(.25,.9,.3,1)';
-    sh.style.transform = close ? 'translateY(110%)' : '';
+    sh.style.transform = close ? 'translateY(110%)' : ''; 
+    const sc = $('#scrim'), o = sc.style.opacity || 1, to = close ? 0 : 1, T = {duration:260, easing:'cubic-bezier(.25,.9,.3,1)', fill: close ? 'forwards' : 'none'}, A = [sc, blr].map(x => x.animate([{opacity: o}, {opacity: to}], T)), y0 = blr.style.translate || '0 0';
+    A.push(blr.animate([{translate: y0}, {translate: close ? `0 ${sh.offsetHeight}px` : '0 0'}], T)); [sc, blr].forEach(x => { x.style.opacity = ''; x.style.translate = ''; });
     const clear = () => { sh.style.transition = ''; sh.style.transform = ''; };
     // aberta pela Sala: a folha desce, e a Sala sobe no lugar dela
-    setTimeout(() => { if (close){ clear(); sheetBack(true); } else { clear(); blrOn(); } }, close ? 230 : 280);
+    setTimeout(() => { clear(); if (close){ sh.style.animation = ''; A.forEach(a => a.cancel()); sheetBack(true); } }, close ? 230 : 280);
   };
   sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
 })();
