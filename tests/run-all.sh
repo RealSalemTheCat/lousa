@@ -56,6 +56,7 @@ N=14 CEL=320x568 SCH=light TV=800x1280 LIM=300 run riscao-pontos.js
 LIM=300 run pronto-preso.js
 run estojo.js
 run convite.js
+LIM=300 run riscao-entrada.js
 run riscao-mesa.js
 CEL=360x560 SCH=light N=14 run riscao-mesa.js
 run riscao-papel.js

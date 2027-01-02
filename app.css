@@ -5955,6 +5955,11 @@ body.tcdraw .tc-skb{order:4}
 /* com a tinta à vista nada recorta: ela respinga para fora da caixa */
 .tc-sc.tc-scp{height:min(62%,var(--sh))}
 .tc-sc.tc-scv0{overflow:visible}
+#tcNx{position:relative;overflow:hidden;border:0;transition:color .3s} /* enquanto os pontos correm, apagado; acende sozinho no fim */
+#tcNx::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--panel2);opacity:0;transition:opacity .35s}
+#tcNx:disabled{color:var(--tx3);box-shadow:none;cursor:default}
+#tcNx:disabled::after{opacity:1}
+.tc-nxt{position:relative;z-index:1;display:inline-block}
 /* a tinta dos pontos (class TcRb): o desenho é um canvas por baixo dos ícones; no Telão a cena inteira é ampliada */
 .tc-rb{height:100%;min-height:196px;isolation:isolate;transform-origin:0 0}
 .tc-rb0{align-items:center;transform-origin:0 0}
