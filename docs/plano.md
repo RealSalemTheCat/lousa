@@ -797,7 +797,7 @@ Teste: `node tests/peso.js`.
 
 v267 (publicada com o ok do dono): números do painel do Telão (Margem das bordas, Tamanho de tudo) no meio do contador e botões da vitrine no Telão dentro da caixa. Teste: `node tests/tv-previa.js` (MEIO). “Encerrar sala” com 26 px de respiro (encostava no grupo Atividade, só no celular do anfitrião). Teste: `node tests/vitrine.js` (VAO).
 
-## 46. Controles do anfitrião e pausa em todos os jogos (v271; falta o dono conferir no celular e na TV)
+## 46. Controles do anfitrião e pausa em todos os jogos (v272; falta o dono conferir no celular e na TV)
 
 Pedido (02/01): levar a todos os jogos o menu que o anfitrião tinha no Impostor, com ícone em cada opção, e poder pausar a partida num imprevisto. Proposta aprovada por ele, com a transição da pausa mais ágil.
 

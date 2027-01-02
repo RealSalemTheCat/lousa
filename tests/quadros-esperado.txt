@@ -171,11 +171,11 @@ v262 cel:base-folha-*           janela na própria camada: peças com menos de u
 v262 cel:base-sala-*            janela na própria camada: peças com menos de um ponto de diferença na vertical
 v262 cel:*-resumo*              janela na própria camada: peças com menos de um ponto de diferença na vertical
 v262 cel:*-sala-placar*         janela na própria camada: peças com menos de um ponto de diferença na vertical
-v271 cel:stop-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
-v271 cel:fluxo-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
-v271 cel:con-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
-v271 cel:rabisco-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
-v271 cel:senha-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
-v271 cel:impostor-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
-v271 cel:cara-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
-v271 cel:traco-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
+v272 cel:stop-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
+v272 cel:fluxo-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
+v272 cel:con-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
+v272 cel:rabisco-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
+v272 cel:senha-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
+v272 cel:impostor-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
+v272 cel:cara-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
+v272 cel:traco-*   botão dos controles do anfitrião no alto (sem ele, só a barra do alto muda: SEM='#hmFl,.hm-tb')
