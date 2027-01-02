@@ -194,6 +194,14 @@ Na v212: no iPhone SE, a barra de predefinições e "Mostrar como joga" deixavam
 ficava coberto. Em tela apertada, as duas recolhem enquanto a pessoa escreve e voltam com o teclado fechado (`kbMinMove`): a lista passou a 122 px,
 e a da sugestão de categoria da Adedonha, de 54 para 120. Tela folgada não muda. O teste agora falha com menos de 100 px de lista.
 
+### A tela inteira descia no iPhone (feito, falta conferir num iPhone)
+
+Relato (02/01/2027): às vezes a tela toda do app desce, alguns botões ficam para fora e só minimizar resolve. Causa mais provável, reproduzida
+no teste e não num aparelho: depois de fechar o teclado, o iOS 26 e 27 podem continuar informando a tela 24 ou 47 px mais embaixo (WebKit 329518),
+e o app seguia esse número. Agora, sem teclado, a tela fica no alto, e é medida outra vez ao voltar ao app e ao girar. O jogo também respeita
+o espaço da barra de status. Se acontecer de novo: print e Ajustes › Rede › Teste de rede › copiar, que traz as medidas (“tela deslocada”).
+Não depende do app: as faixas vazias que o iOS 27 deixa ao girar ou abrir deitado (WebKit 313800 e 336512).
+
 ## 3. Tela preta depois de fechar os Ajustes no meio do Conexões (feito, falta conferir no aparelho)
 
 Relatos (dez/2026): abrir a Sala, ou os Ajustes para ver a versão, no meio do Conexões e, ao fechar, a tela toda ficou escura e

@@ -103,6 +103,7 @@ CEL=360x560 SCH=light ESTILO=contorno TV=800x1280 run relogios.js
 run minuto.js
 CEL=360x640 SCH=light run minuto.js
 LIM=600 run iphone.js
+run iphone-desce.js
 run picker.js
 run peso.js
 run vitrine.js

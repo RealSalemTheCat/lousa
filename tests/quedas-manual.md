@@ -21,5 +21,8 @@ Use 1 anfitrião + 2 convidados, de preferência 1 iPhone e 1 Android, e a vers�
    Na escrita da Adedonha, com o teclado aberto: rolar a lista pelos campos, pelo título e pelo rodapé; chegar ao fim e continuar
    puxando; ir de campo em campo com "próximo". Esperado: a página nunca anda inteira, e o campo aberto fica sempre à vista.
    Repetir nas sugestões de categoria, na lista do Conexões e no saco preto. Anote o iPhone, o iOS e se é Safari ou tela de início.
+10. **A tela que desce no iPhone** (o teste imita o defeito, não o iOS). Abrir pelo ícone da tela de início, escrever num campo, fechar o teclado;
+   repetir trocando de app com o teclado aberto, com uma notificação chegando e depois de girar. Esperado: a barra do alto fica no lugar e
+   nenhum botão sai da tela. Se descer: print, e copiar o registro em Ajustes › Rede › Teste de rede.
 
 Anote: quanto tempo levou para voltar, e se algum voto ou resposta sumiu.
