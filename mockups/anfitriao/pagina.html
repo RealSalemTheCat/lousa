@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controles do anfitrião na Lousa</title>
+<meta name="claude:search" content="Proposta de menu do anfitrião e de pausa para um app de jogos de festa. A pessoa escolhe um dos oito jogos, abre o menu no celular, pausa e continua a partida, e vê a mesma pausa na TV e no celular dos convidados.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0e);--ink:light-dark(#17171a,#f3f1ec);--soft:light-dark(#5c5a55,#a9a7a1);--up:light-dark(#e6e2da,#35353c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:600 15px/1.2 system-ui,sans-serif}
+nav{flex:none;display:flex;gap:4px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
+@media(min-width:800px){nav{justify-content:center}}
+nav button{flex:none;height:42px;padding:0 14px;border:0;border-radius:11px;background:none;color:var(--soft);font:inherit;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--up);color:var(--ink)}
+main{flex:1;position:relative;min-height:0;width:100%;max-width:440px;margin:0 auto}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+p{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:var(--soft);background:var(--bg);transition:opacity .3s}p.fim{opacity:0;pointer-events:none}
+#tv{position:absolute;inset:0;overflow:auto;background:var(--bg);padding:12px;display:none}#tv.on{display:block}
+#tv img{display:block;width:100%;border-radius:12px}#tv h2{font-size:16px;margin:18px 0 10px}#tv h2:first-child{margin-top:4px}
+</style></head><body>
+<nav id="n"><button data-k="con" aria-pressed="true">Junta 5</button><button data-k="stop" aria-pressed="false">Adedonha</button><button data-k="fluxo" aria-pressed="false">Segue o Fluxo</button><button data-k="rabisco" aria-pressed="false">Rabisco</button><button data-k="senha" aria-pressed="false">Super Senha</button><button data-k="impostor" aria-pressed="false">Impostor</button><button data-k="cara" aria-pressed="false">É a Sua Cara</button><button data-k="traco" aria-pressed="false">Riscão</button><button data-k="tv" aria-pressed="false">Telão e convidados</button></nav>
+<main><iframe src="app.html" id="f" title="Lousa"></iframe><p id="c">Abrindo o app…</p><div id="tv"><h2>No Telão</h2><img src="telao.jpg" alt="Partida pausada no Telão, com uma pessoa sem conexão"><h2>No celular dos convidados</h2><img src="convidado.jpg" alt="Partida pausada no celular de um convidado"></div></main>
+<script>{
+const $=i=>document.getElementById(i);let k='con',p=1;
+const go=()=>{$('tv').classList.toggle('on',k==='tv');if(k==='tv')return;$('c').classList.remove('fim');$('c').textContent=p?'Abrindo o app…':'Montando a partida…';const s=getComputedStyle(document.documentElement).colorScheme,m={hm:k};if(p)m.esq=s==='dark'||s!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';p=0;$('f').contentWindow.postMessage(m,'*')};
+$('n').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;for(const o of $('n').children)o.setAttribute('aria-pressed',o===b);b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});go()});
+addEventListener('message',e=>{if(e.source!==$('f').contentWindow||!e.data||!e.data.hmok)return;if(e.data.hmok===1)go();else if(e.data.hmok===k)$('c').classList.add('fim')});
+}</script></body></html>
