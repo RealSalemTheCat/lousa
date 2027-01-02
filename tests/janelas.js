@@ -67,6 +67,7 @@ const CASOS = {
   telao: ['', `openTvPair()`, `!nv.hidden`, { x: tap('#netov [data-nv="close"]'), voltar: back }, `nv.hidden`],
   categorias: [setup('senha'), `mixCatOpen()`, `!!$('#mixCw')`, { x: tap('#mixCw .mix-cx'), fundo: at(200, 6), voltar: back, comeca: H => H.ev(`ssBank().then(() => (act({t:'ssStart'}), 1))`) }, `!$('#mixCw')`],
   'carta e letreiro': [setup('senha'), `ssLkOpen()`, `!!$('#ssLk')`, { x: tap('#ssLk .ss-lkx'), fundo: at(200, 4), voltar: back, comeca: H => H.ev(`ssBank().then(() => (act({t:'ssStart'}), 1))`) }, `!$('#ssLk')`],
+  'inclinação': [setup('senha'), `ssAgOpen()`, `!!$('#ssAg')`, { x: tap('#ssAg .ss-lkx'), fundo: at(200, 4), voltar: back }, `!$('#ssAg')`],
   banidas: [setup('senha'), `ssBanOpen()`, `!!$('#ssBn')`, { x: tap('#ssBn .ss-lkx'), fundo: at(200, 4), voltar: back }, `!$('#ssBn')`],
   'já saíram': [setup('senha') + `, S.g.ssUsed = ['girafa', 'leao']`, `hsOpen()`, `!!$('#hsW')`, { x: tap('#hsW .ss-lkx'), fundo: at(200, 4), voltar: back }, `!$('#hsW')`],
   guardadas: [setup('senha'), `ssSackOpen()`, `!!$('#ssSk')`, { x: tap('#ssSk .ss-lkx'), fundo: at(200, 4), voltar: back }, `!$('#ssSk')`],
@@ -77,7 +78,7 @@ const CASOS = {
   'como joga': [setup('cara'), `act({t:'cj', i:0})`, `!!CJ.el`, { x: ev(`act({t:'cj', i:-1})`), voltar: back }, `!CJ.el && !document.querySelector('.cj')`],
   jogo: ['', `startMode('con')`, `!modeEl.hidden`, { voltar: back, botao: ev('(modeMin = true, renderMode())'), encerrar: ev('endMode()'), tema: ev(`openSheet('theme')`), escrita: ev(`(startMode('fluxo'), act({t:'start'}))`) }, `modeEl.hidden`],
 };
-const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), presenting && exitPresent(), NET.myReady = false, cancelTimer(), tpop.hidden = true, ['cfm','mixCw','ssLk','ssBn','ssSk','hsW'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }), modeMin = false, G && endMode(), $('#viewer').hidden = true, 1)`;
+const FECHA = `(closeSheet('now'), nvClose(), toggleMore(false), closeLobby(), presenting && exitPresent(), NET.myReady = false, cancelTimer(), tpop.hidden = true, ['cfm','mixCw','ssLk','ssAg','ssBn','ssSk','hsW'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }), modeMin = false, G && endMode(), $('#viewer').hidden = true, 1)`;
 (async () => {
   const b = await launch(), H = await phone(b, { scheme: process.env.SCH || 'dark' }); if (PANES) await H.ev(`(S.g.panes = '${PANES}', save(), applyTheme(), 1)`);
   await room(H, 4); await H.ev(`(S.g.fx = 'full', applyScheme(), 1)`); await H.ev(`(botThink = () => {}, 1)`); await H.evaluate(VIGIA);
