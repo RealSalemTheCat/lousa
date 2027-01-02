@@ -44,7 +44,7 @@ const olha = tv => {
     if (E.ESTILO) await S.ev(`(S.g.tSet = '${E.ESTILO}', pushRoster(), 1)`);
     for (const [nome, passos, conta] of FASES[m]){ const id = `${m}-${nome}`;
       for (const [x, ms, banco] of passos){ await S.ev(x); if (banco) for (let i = 0; i < 160 && !await S.ev('typeof SSB !== "undefined" && !!SSB'); i++) await new Promise(r => setTimeout(r, 50)); await S.step(ms); }
-      if (nome === 'ssnt'){ await S.H.setViewportSize({width: H, height: W}); await S.step(900); }   // a carta na testa é de lado
+      if (nome === 'ssnt'){ await S.H.setViewportSize({width: H, height: W}); await S.step(5400); }   // a carta na testa é de lado: a contagem só começa com ela deitada
       const falta = Math.ceil(await S.ev(conta) / 1000);
       for (const [p, n] of [[S.H, 'cel'], [S.T, 'tv']]){ await p.screenshot({path: `${__dirname}/out/rel-${id}-${n}.png`}); const r = await p.evaluate(olha, n === 'tv'), q = `${id} ${n}`;
         if (falta <= 0) bad.push(`PASSOU ${q}: o prazo acabou antes da foto`); else if (!r.lido.length) bad.push(`AUSENTE ${q}`);

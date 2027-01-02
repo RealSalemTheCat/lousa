@@ -2,7 +2,7 @@
 // Uso: node tests/ss-sorte.js [partidas]   (padrão 120; SEMENTE=7 repete uma; ANTES=1 mostra as regras de cada falha)
 // Falha com ACABA (a partida não termina), VAZIA (vez sem nenhuma senha), VISTA (a vez começa com a senha que ficou à mostra na anterior), REGRA (rodadas diferentes que não passam pelas três),
 // VEZES (uns adivinham mais que outros), ENCOMENDA (pedida onde não vale ou perdida), PONTOS (conta quebrada), ERRO,
-// IGUAIS (a mesma senha de duas pessoas não virou uma carta só), CAIU (quem marcava saiu e ninguém assumiu) e RECARREGA (o anfitrião recarrega e a partida fica presa).
+// IGUAIS (a mesma senha de duas pessoas não virou uma carta só), CAIU (quem marcava saiu: antes da vez outro assume; no meio, a vez espera o anfitrião escolher) e RECARREGA (o anfitrião recarrega e a partida fica presa).
 const { launch, phone, wait } = require('./lib');
 const N = +process.argv[2] || 120, S0 = +process.env.SEMENTE || 1;
 const JOGA = `(async sem => { let s = sem * 7919; const R = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, um = a => a[Math.floor(R() * a.length)], F = [], fez = [];
@@ -43,7 +43,7 @@ const JOGA = `(async sem => { let s = sem * 7919; const R = () => { s = (s + 0x6
   await nova({ src: ['bag'], fmt: 'rr', bagN: 1, bagOld: 0, bagEnd: 'h' }, `ssPl().forEach((id, i) => gameAct(id, {t:'ssBagAdd', w: i < 2 ? 'Girafa' : 'bicho' + 'abcdef'[i]}))`);
   const ig = await H.ev(`(ssBagCards().filter(x => normT(x.w) === 'girafa').map(x => x.by.length).join())`); if (ig !== '2') falha('IGUAIS a senha de duas pessoas virou ' + ig);
   for (const fase of ['prep', 'play']){ await nova({ fmt: 'rr', who: 'opp', where: 'head', dev: 'player' }, `const o = ssPl().filter(x => x !== myId()); Object.assign(G.tn, {g:[o[0]], d:[o[1]], cd:o[0], dev:o[2]}); ${fase === 'play' ? `ssGo(); G.tn.t0 = hostNow() - 3000; G.tn.log = 'oo'; G.tn.lv = 2;` : ''}`);
-    const r = await H.ev(`(() => { const id = G.tn.dev, pe = [...NET.peers.values()].find(p => p.card && p.card.id === id); pe.open = false; pushRoster(); const z = {dev: ssHasDev(G.tn.dev) && G.tn.dev !== id, cd: ssHasDev(ssCd(G.tn)), log: G.tn.log}; if (G.phase === 'play'){ ssMark('o'); z.log = G.tn.log; } pe.open = true; pushRoster(); return z; })()`);
+    const r = await H.ev(`(() => { const id = G.tn.dev, pe = [...NET.peers.values()].find(p => p.card && p.card.id === id); pe.open = false; pushRoster(); const z = {dev: ssHasDev(G.tn.dev) && G.tn.dev !== id, cd: ssHasDev(ssCd(G.tn)), log: G.tn.log}; if (G.phase === 'play'){ z.dev = !!G.pz && G.pz.why === 'gone' && G.tn.dev === id; act({t:'ssTake'}); gResume(1, 0); pzEnd(); z.dev = z.dev && !G.pz && ssHasDev(G.tn.dev); ssMark('o'); z.log = G.tn.log; } pe.open = true; pushRoster(); return z; })()`);
     if (!r.dev || !r.cd || (fase === 'play' && r.log !== 'ooo')) falha('CAIU ' + fase + ' ' + JSON.stringify(r)); }
   await H.ev(`(G.tn.st = 'end', G.tn.te = hostNow() - 3000, hostClear(ssWT), ssWT = 0, renderMode(), 1)`); await wait(600); if (await H.ev(`G.phase`) !== 'vez') falha('RECARREGA a vez não fechou');
   await nova({ fmt: 'teams' }, `act({t:'ssDraw', mode:'one'}); hostClear(MV.ssDrawT); MV.ssDrawT = 0; G.draw.t0 = hostNow() - 60000; renderMode()`); await wait(700); if (await H.ev(`G.draw.st`) !== 'done') falha('RECARREGA o sorteio ficou preso');
