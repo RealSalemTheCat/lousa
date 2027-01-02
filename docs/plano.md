@@ -196,7 +196,7 @@ e a da sugestão de categoria da Adedonha, de 54 para 120. Tela folgada não mud
 
 ### A tela inteira descia no iPhone (feito, falta conferir num iPhone)
 
-Relato (02/01/2027): às vezes a tela toda do app desce, alguns botões ficam para fora e só minimizar resolve. Causa mais provável, reproduzida
+**Publicado na v271.** Relato (02/01/2027): às vezes a tela toda do app desce, alguns botões ficam para fora e só minimizar resolve. Causa mais provável, reproduzida
 no teste e não num aparelho: depois de fechar o teclado, o iOS 26 e 27 podem continuar informando a tela 24 ou 47 px mais embaixo (WebKit 329518),
 e o app seguia esse número. Agora, sem teclado, a tela fica no alto, e é medida outra vez ao voltar ao app e ao girar. O jogo também respeita
 o espaço da barra de status. Se acontecer de novo: print e Ajustes › Rede › Teste de rede › copiar, que traz as medidas (“tela deslocada”).
