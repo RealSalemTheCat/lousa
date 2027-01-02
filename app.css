@@ -3789,12 +3789,45 @@ body.ssplay{overflow:hidden}
 .ss-fsb{position:absolute;right:10px;bottom:6px;z-index:9;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--tx3)}
 .ss-fsb .ss-iv{width:18px;height:18px}
 :fullscreen .ss-fsb{display:none}   /* já em tela cheia: sai pelo gesto de voltar do aparelho */
-.ss-rot{display:none;position:absolute;inset:0;z-index:20;background:var(--app);place-items:center;text-align:center;padding:24px}
-.ss-rot > .ss-rot-d{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:260px}
-.ss-rot .ss-iv{width:48px;height:48px;color:var(--acc-tx);animation:ss-rot 1.8s var(--ease) infinite}
-.ss-rot .ss-rot-b{font:800 20px var(--ss-disp)}.ss-rot .ss-rot-t{font:500 14px/1.4 var(--uif);color:var(--tx2)}
-@keyframes ss-rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){.ss-k-head .ss-rot{display:grid}}
+/* rotação bloqueada no aparelho: a página continua em pé e o app deita a tela da testa (ss-rt1: alto do celular à esquerda; ss-rt2: à direita) */
+.ss-play.ss-rt{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)}
+.ss-play.ss-rt1{transform:translate(-50%,-50%) rotate(90deg)}
+.ss-play.ss-rt2{transform:translate(-50%,-50%) rotate(-90deg);padding:env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)}
+/* pausa na vez: cobre a senha, para ninguém ganhar tempo de olhar */
+.ss-pz{position:absolute;inset:0;z-index:20;background:var(--app);display:grid;place-items:center;text-align:center;padding:24px}
+.ss-pz-in{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(420px,100%)}
+.ss-pz-o{pointer-events:none}
+.ss-pz-i{display:grid;place-items:center;height:72px;margin-bottom:6px;color:var(--acc-tx)}
+.ss-pz-i > .ss-iv{width:60px;height:60px}
+.ss-pz-i.rt > .ss-iv{animation:ss-pzr 2.4s var(--ease) 3 both}
+.ss-pz-i.tl > .ss-iv{transform:rotate(-90deg)}
+@keyframes ss-pzr{0%,20%{transform:rotate(0)}50%,100%{transform:rotate(-90deg)}}
+.ss-pz-b,.ss-aw-b{font:800 22px/1.2 var(--ss-disp)}
+.ss-pz-t,.ss-aw-t{margin:0;font:500 15px/1.45 var(--uif);color:var(--tx2);text-wrap:balance}
+.ss-pz-a,.ss-aw-a{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.ss-pz-a .nbtn,.ss-aw-a > .nbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0 18px}
+.ss-aw-a .ss-iv{width:18px;height:18px}
+/* a saída de emergência só aparece para quem ficou parado aqui */
+.ss-pz-l{animation:ss-pzl .4s ease-out 3.2s both}
+@keyframes ss-pzl{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+.ss-aw{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ss-aw > .mav{width:64px;height:64px;font-size:27px;--mav-i:58%;margin-bottom:6px;transition:filter .4s,opacity .4s}
+.ss-ax > .ss-aw{min-height:260px;justify-content:center;animation:ss-awi .4s var(--ease) both}
+@keyframes ss-awi{from{opacity:.004;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.ss-aw-a > .lnk{flex-basis:100%}
+.ss-aw.off > .mav{filter:grayscale(1);opacity:.5}
+.ss-rt .ss-cdw::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--app) 88%,transparent)}   /* desfoque em tela girada falha em pedaços */
+.ss-pzc::before{transition:opacity .3s}.ss-pzc.on::before{opacity:1}
+.ss-pztv{background:none}
+/* no Telão não há caixa: a cena da vez se apaga e o aviso fica no lugar dela */
+.ss-tvp > .ss-tvh,.ss-tvp > .ss-tvm{transition:opacity .35s}
+.ss-pzh > .ss-tvh,.ss-pzh > .ss-tvm{opacity:0}
+.ss-pzd > .ss-tvh,.ss-pzd > .ss-tvm{opacity:0}
+.ss-tvp > .ss-pzc::before{display:none}
+.ss-pztv > .ss-pz-in{width:min(1100px,90%);gap:22px}
+.ss-pztv .ss-pz-i{height:170px}.ss-pztv .ss-pz-i > .ss-iv{width:150px;height:150px}
+.ss-pztv .ss-pz-b,.ss-pztv .ss-aw-b{font-size:64px}.ss-pztv .ss-pz-t,.ss-pztv .ss-aw-t{font-size:34px}
+.ss-pztv .ss-aw{gap:20px}.ss-pztv .ss-aw > .mav{width:150px;height:150px;font-size:63px}
 
 /* ---------- controle (quem dá a dica marca) ---------- */
 .ss-ctlw{--ss-kh:clamp(42px,8.4vh,56px);position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 14px 10px}
@@ -4041,6 +4074,31 @@ button.ss-lri{text-align:left;cursor:pointer;touch-action:manipulation}
 .ss-lkch[aria-pressed=true]{color:var(--tx);background:var(--mix-up);box-shadow:var(--mix-sh),inset 0 1px 0 var(--mix-hi)}
 .ss-lkset{padding:2px 14px 8px}
 .ss-lkd{margin:8px 4px 4px}
+/* janela "Inclinação": a pessoa de perfil, o celular na testa e as três faixas */
+.ss-ag{position:sticky;top:0;z-index:3;background:var(--panel2);border-bottom:1px solid var(--line);padding:12px 14px}
+.ss-ag-v{display:block;width:100%;max-width:400px;margin:0 auto;overflow:visible}
+@media (max-height:720px){.ss-ag{padding:8px 14px}.ss-ag-v{max-width:262px;margin-left:4px}}
+.ss-ag-n{fill:var(--line)}
+.ss-ag-z{stroke:var(--panel2);stroke-width:3;stroke-linejoin:round;transition:fill .18s}
+.ss-ag-s{fill:color-mix(in srgb,var(--ss-sk) 42%,var(--panel2))}.ss-ag-s.on{fill:var(--ss-sk)}
+.ss-ag-o{fill:color-mix(in srgb,var(--ss-ok) 42%,var(--panel2))}.ss-ag-o.on{fill:var(--ss-ok)}
+.ss-ag-p{fill:#e0a878}.ss-ag-h{fill:#4a3328}.ss-ag-e{fill:#2b1d17}
+.ss-ag-m{fill:none;stroke:#8a4b32;stroke-width:3;stroke-linecap:round}
+.ss-ag-g{transform-origin:152.5px 104px;transform-box:view-box}
+.ss-ag-k{transform-origin:92px 160px;transform-box:view-box}
+.ss-ag-b{fill:#1b1b22;stroke:#6b6b78;stroke-width:1.5}
+.ss-ag-t{stroke:#9fd0ff;stroke-width:3;stroke-linecap:round}
+.ss-ag-r{stroke:var(--tx);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1 7;fill:none}
+.ss-ag-l{position:absolute;right:16px;display:flex;align-items:center;gap:6px;color:var(--tx2);transition:color .18s,transform .3s var(--spring);transform-origin:100% 50%}
+.ss-ag-l > .ss-iv{width:18px;height:18px}
+.ss-ag-lb{font:800 15px var(--uif)}
+.ss-ag-ls{top:14px}.ss-ag-lo{bottom:14px}
+.ss-ag-l.on{color:var(--tx);transform:scale(1.14)}
+.ss-ag-d{position:absolute;right:16px;top:50%;transform:translateY(-50%);font:800 30px/1 var(--ss-disp);color:var(--tx)}
+.ss-ag-c{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:52px;justify-content:center;padding:10px 0 4px}
+.ss-ag-c > .nbtn{display:inline-flex;align-items:center;gap:8px;margin:0}
+.ss-ag-c .ss-iv{width:18px;height:18px}
+.ss-ag-q{margin:0;text-align:center;font:600 14px/1.4 var(--uif);color:var(--tx2)}
 .ss-lkft{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 14px;border-top:1px solid var(--line)}
 .ss-lkft > .nbtn{min-width:140px;margin:0}
 

@@ -42,6 +42,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
     - **A folha é pintada antes de andar** (`shPre`, classe `shpre`; gravação do dono na v261: abrir enganchava e fechar não): por dois quadros ela fica no lugar final, sem aparecer, e só então sobe. Nada dentro dela começa com `opacity:0`: o navegador não pinta o que tem 0, e a pintura cai no meio da subida. Use `.004`, como em `secin`, `tilein` e `gcin`.
     - Cascata em grade grande: só nas peças que aparecem ao abrir, no máximo 55 animações ao mesmo tempo. `tests/janelas.js` falha com PESO e BORDA (`node tests/janelas.js borda`).
   - Teste: `node tests/janelas.js [caso]`. Ele vigia toda camada solta da página; janela nova ganha uma linha em `CASOS`.
+- **Pausa da partida** (`G.pz`, bloco “pausa da partida” no `app.js`): um estado só para todo jogo. `gPause(why, id)`, `gResume()` (volta com 3, 2, 1) e `gNow()`, a hora do jogo, que fica parada na pausa. Tela que mostra tempo de jogo lê `gNow()`, nunca `hostNow()`. O que muda em cada jogo: `PZ_SH` (somar a pausa nas horas dele), `PZ_AT` e `PZ_GO`. Não crie outro estado de pausa.
 - **Gasto à toa (pedido do dono)**: com a tela parada, o aparelho também para. Teste: `node tests/peso.js` (PARADA, VAZIO, ATRAS), no celular e no Telão.
   - Canvas do tamanho da tela só é tocado quando há o que desenhar: limpar um vazio a cada quadro custa o mesmo que desenhar.
   - Animação em laço: só `transform` e `opacity`, com os quadros 0% e 100% escritos e `will-change`; faltando um deles, o navegador refaz a conta da página 60 vezes por segundo (eram os confetes do Telão). O nome do `@keyframes` é de um dono só, como o da classe.
@@ -79,6 +80,12 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
 Adivinhar palavras por dicas, em equipe, duplas que se revezam ou cada um por si. Dois jogos: **Carta na Testa** (`cfg.mode = 'nt'`, uma carta por vez até o tempo acabar; na testa ou no Telão; visual **pilha de cartas** ou **letreiro**) e **Rajada** (`'lr'`, uma lista fixa por vez; pular só gira dentro dela).
 
 - **Quem marca** (`cfg.who`): quem joga ou um **adversário** (`ssOpps`: de outra equipe, de fora da dupla, ou quem não adivinha nem dá a dica). `cfg.opp` = `rot` (rodízio, de fábrica: marca quem marcou menos, contado em `G.mk` quando a vez começa) ou `rand` (sorteio a cada vez). Na testa são dois celulares: `tn.dev` marca (controle) e `tn.cd` mostra a carta, sem gestos; `ssCd(tn)` dá o da carta em qualquer caso. Se ninguém pode ser adversário, o anfitrião marca. Teste: `node tests/ss-adversario.js`.
+- **Celular na testa: sensor, celular deitado e pausa** (relatos do dono, jan/2027):
+  - **Nunca leia `beta` ou `gamma` direto**: com o celular deitado e a tela na vertical os dois saltam de um extremo ao outro bem no ponto de descanso, e cada lado deitado salta de um jeito (num deles o pulo nunca era visto; no outro, qualquer movimento marcava). Use `SSO` (o “em cima” do mundo visto do aparelho) e `ssElev()`.
+  - **O tempo nunca corre com o celular em pé**: `ssGo` já começa parado (`G.pz`, `why = 'lay'`) e o celular da testa avisa quando deitou (`ssLay` → `{t:'ssLay'}`). Nenhum navegador diz se a rotação está bloqueada: o sensor mostra que o aparelho deitou e o app gira a tela (`ss-rt1`, `ss-rt2`, `ssRot()`). Medida ou toque na tela da testa passa por `ssRel`, que desfaz esse giro. Jogo novo que peça celular deitado usa o mesmo.
+  - **Quem está com o celular da vez saiu** (`ssAway`): a vez espera (`why = 'gone'`), nunca passa sozinha para o anfitrião. Ele decide: Seguir neste celular (`G.sub`, até a pessoa voltar) ou Jogar depois (`ssLater`, fim da rodada). Só o adversário que marca é trocado, e só na antessala.
+  - Janela “Inclinação” (`ssAg*`, classes `ss-ag-`): desenho, demonstração de uma vez só e teste ao vivo. De fábrica, 45°.
+  - Teste: `node tests/ss-testa.js [inclina|deita|saiu|janela]` (sensor de mentira).
 - **Três rodadas com as mesmas cartas** (`ssSame()`): o baralho tem `cfg.rCards` cartas (saco preto inteiro e o resto do banco); com o banco todo a partida não acabava. Rodadas e encomenda só existem na Carta na Testa: `ssBegin` as desliga na Rajada. `ssDry()` = o saco acabou e a mesa não quis completar: a partida termina, sem vez vazia.
 - **Senha que ficou à mostra** quando a vez acabou vai para o fundo do baralho e nunca abre a vez seguinte (`SSD.seen`).
 - **Quem marca caiu** (`ssLost`, chamado em `pushRoster`): na antessala escolhe outro; no meio da vez o anfitrião assume com as marcas já feitas. Temporizador que move a partida precisa ser religado por `renderMode` (`ssWatch`, `ssDrawArm`, `ssBagTimer`, `ssVoteArm`).
@@ -610,6 +617,7 @@ Fica nos três pontinhos, em janela própria (`win = 'lab'`, `labHTML`). O item 
   - `icone-escuro.js`: jogador com cor quase preta (ícone, letra, rosto, ficha, placa e nome no Telão); falha com SOME, MUDOU e FALTOU VER. Traço ou texto sobre a cor de alguém nunca é tom fixo: use `inkOn(cor)` em `--ci` (`--ai` para a cor do próprio aparelho), com o tom de sempre como reserva no CSS.
   - `impostor.js`: segredo dos papéis (VAZOU, PAPEL), quedas (VOLTA), quem entra e sai, pontos, partida inteira e posição de tudo na tela com 3 a 16 pessoas (FORA, COBRE).
   - `ss-tempo-fim.js`: Salto dos minutos e fim do tempo na vez do Super Senha (SALTO, DUAS, COBRE, RESUMO, GIRO, PECA, PASSA, SOBRA).
+  - `ss-testa.js`: inclinação, celular deitado, dono que sai da sala e a janela do ângulo.
   - `ss-adversario.js`: adversário que marca no Super Senha (quem é, rodízio, os dois celulares da Carta na Testa).
   - `tempo.js`: o relógio do tempo nas telas de verdade (toque, desenho, teclado, FIM e a janela).
   - `picker.js`: vitrine sem rolagem e sem redesenho à toa.
