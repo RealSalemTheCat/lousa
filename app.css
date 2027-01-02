@@ -6429,7 +6429,7 @@ body.tcdraw .vz-ct{top:38px}
 /* as camadas da janela nascem prontas e não se desfazem no fim da subida: trocar de camada por cima do palco do Super Senha piscava no Android */
 .hm-s{will-change:opacity}.hm-c{will-change:transform}
 .hm.pre{opacity:.004}   /* pintada no lugar antes de subir */
-body.ssplay>#app{visibility:hidden}   /* coberta pela vez: não precisa ser desenhada */
+body.hmup>#app{z-index:505;background:none;visibility:hidden}body.hmup .sheet,body.hmup .scrim,body.hmup .blr{visibility:visible}body.hmup .netov{z-index:506}body.ssplay>#app{visibility:hidden}   /* coberta pela vez: não precisa ser desenhada */
 .chip-player{transition:max-width .34s cubic-bezier(.22,1,.36,1)}
 @media (max-width:439px){body.hmtop .chip-player{max-width:42px;min-width:42px;overflow:hidden}}   /* sem lugar para o nome: fica o ícone, como já acontece em tela estreita */
 @media (max-width:350px){body.hmtop .top{gap:5px}body.hmtop .tools .icon-btn:not(.hm-tb){width:31px;min-width:0}}

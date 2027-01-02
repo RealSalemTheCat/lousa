@@ -722,7 +722,7 @@ function rowFlow(root, fn, html){
 /* voltar do celular: fecha a janela que está por cima de todas. Diz se havia uma */
 function topBack(){
   if (CW.el){ cwClose(); return true; } const q = $('#cfm'), on = e => e && !e._bye; if (on(q)){ q.querySelector('[data-c="no"]').click(); return true; }
-  if (hmEl){ hmBack(); return true; } if (pzS) return true;   // a pausa só sai pelo anfitrião
+  if (hmEl){ hmBack(); return true; } if (pzS && !win && !winOn(nv)) return true;   // a pausa só sai pelo anfitrião
   for (const [id, f] of [['#mixCw', mixCatClose], ['#ssLk', ssLkClose], ['#ssAg', ssAgClose], ['#ssSk', ssSackClose], ['#ssBn', ssBanClose], ['#hsW', hsClose]]) if (on($(id))){ f(); return true; }
   if (RG.open){ closeRing(); return true; }
   if (winOn($('#viewer'))){ viewerOff(); return true; }
@@ -21042,6 +21042,9 @@ function hmShut(){ const e = hmEl; if (!e) return; hmEl = null; clearInterval(hm
 function hmBack(){ if (hmPg) hmHome(); else hmShut(); }
 function hmHome(){ hmGo(hmHTML(), 1); hmPg = 0; }
 function hmEnd(){ hmShut(); confirmBox({title:'Encerrar a partida?', text:'Vai direto para o resultado final.', ok:'Encerrar', no:'Voltar', warn:true, onOk: () => { if (!hmLive()) return; if (G.pz) pzEnd(); if (TM.run || TM.paused) stopTimer(); if (G.mode === 'senha') act({t:'ssEndNow'}); else if (/^(impostor|cara)$/.test(G.mode)) act({t:'finish'}); else { G.phase = 'end'; G.v0 = Date.now(); gPush(); } }}); }
+/* a Sala aberta por cima da pausa ou da vez do Super Senha, que cobrem tudo: a folha sobe junto com o #app e o resto dele continua sem aparecer */
+function hmUp(){ const over = () => document.body.classList.contains('ssplay') || document.querySelector('.pz-root'); if (!over()) return; const c = document.body.classList; if (c.contains('hmup')) return; c.add('hmup');
+  const t = setInterval(() => { if (over() && (win || !nv.hidden || getComputedStyle($('#sheet')).display !== 'none')) return; clearInterval(t); c.remove('hmup'); }, 100); }
 /* chama quem falta: o celular de cada um vibra e diz que a mesa espera */
 function hmCall(){ const L = hmWait(); for (const pe of NET.peers.values()) if (pe.open && pe.card && L.includes(pe.card.id)) pe.send({k:'call'}); }
 function hmCalled(){ toast('A mesa está esperando você'); if (navigator.vibrate) try{ navigator.vibrate([180, 90, 180, 90, 260]); }catch(_){} sfx('ring'); }
@@ -21055,7 +21058,7 @@ document.addEventListener('click', e => {
   else if (k === 'p+' || k === 'p-'){ hmAdj(b.dataset.id, k === 'p+' ? 1 : -1); const v = b.parentNode.querySelector('.hm-pv'); v.textContent = hmPtTx(b.dataset.id); if (!calm()) v.animate([{transform:`translateY(${k === 'p+' ? 40 : -40}%)`, opacity:.2}, {transform:'none', opacity:1}], {duration:220, easing:'cubic-bezier(.2,.9,.3,1.3)'}); }
   else if (k === 'who'){ const f = hmPick, id = b.dataset.id, ok = hmPh === hmK(); hmShut(); if (f && ok) f(id); }
   else if (k === 'call'){ hmCall(); b.disabled = true; b.classList.add('ok'); b.innerHTML = hmI('ok') + '<span class="hm-clt">Chamados</span>'; if (!calm()) hmEl.querySelectorAll('.hm-wa .hm-av').forEach((x, i) => x.animate([0, -14, 12, -8, 5, 0].map(d => ({transform:`rotate(${d}deg)`})), {duration:520, delay:i * 40})); setTimeout(() => { if (b.isConnected){ b.disabled = false; b.classList.remove('ok'); b.innerHTML = hmI('bell') + '<span class="hm-clt">Chamar</span>'; } }, 6000); }
-  else if (k === 'room'){ hmShut(); openSheet('room', 'sala'); } else if (k === 'end') hmEnd();
+  else if (k === 'room'){ hmShut(); hmUp(); openSheet('room', 'sala'); } else if (k === 'end') hmEnd();
   else if (k[0] === 'a'){ const x = hmL[+k.slice(1)], K = hmPh; if (!x) return; if (x[5]){ x[3](); return; } hmShut(); const f = () => { if (K === hmK()) x[3](); }; if (x[4]) confirmBox({title: x[1] + '?', text: x[2] + '.', ok:'Confirmar', no:'Voltar', onOk: f}); else f(); }
 }, true);
 /* o botão: entra e sai junto com a partida, e a barra abre lugar para ele */

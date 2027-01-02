@@ -48,6 +48,7 @@ Lousa é um app web (PWA) de **lousa digital** — cada pessoa escreve ou desenh
   - **O tempo só corre depois que as placas pousam** (pedido do dono). As horas da tela (`pz-`, `PzStage`) estão em `PZ_T`; ele achou lenta a volta de 4 s, hoje são 2,6 s.
 - **Controles do anfitrião** (`hm-`, v271): um botão só, sempre no mesmo lugar e na cor de acento (`#hmFl`; na vez do Super Senha, que cobre tudo, no canto do alto). Só na tela do anfitrião e com partida rolando. O menu se monta em `hmActs()`: pausar sempre em primeiro, tempo, quem falta (Chamar faz vibrar, `{k:'call'}`), as ações da fase, pontos, última rodada e encerrar.
   - **Toda opção tem ícone.** Jogo ou fase nova: as ações entram em `hmActs`, com nome, frase curta e ícone; a que não dá para desfazer leva confirmação. Nada de botão de controle próprio no jogo.
+  - Pausa e vez do Super Senha cobrem tudo: janela do app aberta por cima delas passa por `hmUp()` (`body.hmup`), senão abre escondida embaixo.
   - O botão tem o lugar dele na barra, nunca por cima do jogo (queixa do dono: cobria a aba do Riscão).
   - Teste: `node tests/anfitriao.js [jogo,jogo][,acoes][,telao][,sala]` (`CEL`, `SCH`, `FOTOS=1`); jogo novo entra em `JOGOS` e `ACOES`.
 - **Primeiro toque sem sons juntos**: com o áudio suspenso e sem toque, `ac()` devolve `null`; som marcado nessa hora ficava guardado e saía tudo de uma vez.
