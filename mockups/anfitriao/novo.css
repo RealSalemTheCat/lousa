@@ -1,8 +1,10 @@
 /* mockup: controles do anfitrião (hm-) e pausa (pz-) */
 .hm-b{flex:none}.hm-bi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.hm-tb{width:0!important;min-width:0!important;padding:0!important;opacity:0;overflow:hidden;margin-right:-2px;transition:width .34s cubic-bezier(.22,1,.36,1),opacity .24s}
-.hm-tb.hm-in{width:36px!important;opacity:1;margin-right:0}
-.hm-ssf{position:absolute;right:12px;bottom:10px;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--panel2);color:var(--tx)}
+.hm-tb{flex:none;align-self:center;display:grid;place-items:center;width:0;height:34px;border-radius:50%;margin-right:-2px;opacity:0;overflow:hidden;background:var(--accent);color:var(--on-accent);transition:width .34s cubic-bezier(.22,1,.36,1),margin .34s cubic-bezier(.22,1,.36,1),opacity .24s}
+.hm-tb.hm-in{width:34px;opacity:1;margin-right:3px}
+.hm-ssf{position:absolute;right:13px;top:12px;margin:0!important;z-index:5}
+body.ssplay .ss-ctlh,body.ssplay .ss-wh,body.ssplay .ss-gtop{padding-right:46px}
+.im-hb{display:none}   /* o botão é um só, na barra do alto */
 .hm{position:fixed;inset:0;z-index:600}
 .hm-s{position:absolute;inset:0;background:rgba(8,6,12,.58);opacity:0;transition:opacity .28s}
 .hm.on .hm-s{opacity:1}
@@ -52,7 +54,7 @@
 body.ssplay>:not(.ss-play):not(.hm):not(.pz):not(#cfm):not(#toast):not(.ss-tfx){visibility:hidden}   /* coberta pela vez: não precisa ser desenhada */
 .chip-player{transition:max-width .34s cubic-bezier(.22,1,.36,1)}
 body.hmtop .chip-player{max-width:42px;min-width:42px;overflow:hidden}   /* sem lugar para o nome: fica o ícone, como já acontece em tela estreita */
-@media (max-width:350px){body.hmtop .top{gap:5px}body.hmtop .tools .icon-btn:not(.hm-tb){width:31px;min-width:0}.hm-tb.hm-in{width:31px!important}}
+@media (max-width:350px){body.hmtop .top{gap:5px}body.hmtop .tools .icon-btn:not(.hm-tb){width:31px;min-width:0}}
 
 /* a cena da pausa é feita com as placas do próprio relógio (PzStage) */
 .pz-bk{position:absolute;inset:0;background:linear-gradient(165deg,var(--gc1),var(--gc2));will-change:clip-path}
@@ -61,3 +63,15 @@ body.hmtop .chip-player{max-width:42px;min-width:42px;overflow:hidden}   /* sem 
 :root .pz .pz-cl{--tp-f:#fbf8f1;--tp-e:#c9c3b6;--tp-x:#1a191d}
 .pz-fb{position:absolute;left:0;top:0;background:#fbf8f1;box-shadow:inset 0 -.05em 0 #c9c3b6;will-change:transform}
 .pz-hid > .tp-t,.pz-hid > .tp-nc:not(.tp-pt){opacity:0}   /* os dois pontos ficam no lugar */
+
+/* folha: páginas, quem falta, pontos e chave */
+.hm-h{gap:4px}.hm-ht{flex:1}.hm-bk{margin:-8px 0 -8px -10px}.hm-in1{position:relative}
+.hm-wb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding-left:4px}.hm-wa{display:flex;gap:4px;align-items:center}.hm-wt{font:800 14.5px/1.15 var(--uif);min-width:0}
+.hm-av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}.hm-avi{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hm-avl{font:800 12px/1 var(--uif)}.hm-wm{font:800 13px/1 var(--uif);color:var(--tx2);margin-left:3px}
+.hm-wr{flex-wrap:wrap}.hm-wr .hm-wb{flex-wrap:wrap;row-gap:4px}
+.hm-cl{display:flex;align-items:center;gap:7px;padding:0 13px}.hm-cl > .hm-i{width:19px;height:19px}.hm-cl.ok{background:var(--accent);color:var(--on-accent)}
+.hm-sw{flex:none;width:46px;height:28px;border-radius:14px;background:var(--panel3);box-shadow:inset 0 0 0 1.5px var(--line);position:relative;transition:background .22s}.hm-sw::after{content:'';position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--tx2);transition:transform .26s cubic-bezier(.3,1.4,.5,1),background .22s}
+.hm-r.on > .hm-sw{background:var(--accent);box-shadow:none}.hm-r.on > .hm-sw::after{transform:translateX(18px);background:var(--on-accent)}
+.hm-pr{min-height:58px;gap:9px}.hm-pr > .hm-av{width:34px;height:34px}.hm-pr .hm-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-pq{min-width:44px;width:44px;height:42px;font-size:21px;line-height:1}.hm-pv{min-width:38px;text-align:center;font:800 18px/1 var(--uif)}
+.hm-nt{font:500 14px/1.35 var(--uif);color:var(--tx2);margin:0 4px 12px}
+.hm-pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hm-pp{display:flex;flex-direction:column;align-items:center;gap:7px;padding:13px 4px 11px;border-radius:17px;background:var(--row);color:var(--tx)}.hm-pp > .hm-av{width:44px;height:44px}.hm-pp .hm-avl{font-size:19px}.hm-ppn{font:700 13.5px/1.15 var(--uif);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
