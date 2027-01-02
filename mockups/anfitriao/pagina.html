@@ -20,8 +20,10 @@ p{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:var(-
 <nav id="n"><button data-k="con" aria-pressed="true">Junta 5</button><button data-k="stop" aria-pressed="false">Adedonha</button><button data-k="fluxo" aria-pressed="false">Segue o Fluxo</button><button data-k="rabisco" aria-pressed="false">Rabisco</button><button data-k="senha" aria-pressed="false">Super Senha</button><button data-k="impostor" aria-pressed="false">Impostor</button><button data-k="cara" aria-pressed="false">É a Sua Cara</button><button data-k="traco" aria-pressed="false">Riscão</button><button data-k="tv" aria-pressed="false">Telão e convidados</button></nav>
 <main><iframe src="app.html" id="f" title="Lousa"></iframe><p id="c">Abrindo o app…</p><div id="tv"><h2>No Telão</h2><img src="telao.jpg" alt="Partida pausada no Telão, com uma pessoa sem conexão"><h2>No celular dos convidados</h2><img src="convidado.jpg" alt="Partida pausada no celular de um convidado"></div></main>
 <script>{
-const $=i=>document.getElementById(i);let k='con',p=1;
-const go=()=>{$('tv').classList.toggle('on',k==='tv');if(k==='tv')return;$('c').classList.remove('fim');$('c').textContent=p?'Abrindo o app…':'Montando a partida…';const s=getComputedStyle(document.documentElement).colorScheme,m={hm:k};if(p)m.esq=s==='dark'||s!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';p=0;$('f').contentWindow.postMessage(m,'*')};
-$('n').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;for(const o of $('n').children)o.setAttribute('aria-pressed',o===b);b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});go()});
-addEventListener('message',e=>{if(e.source!==$('f').contentWindow||!e.data||!e.data.hmok)return;if(e.data.hmok===1)go();else if(e.data.hmok===k)$('c').classList.add('fim')});
+const $=i=>document.getElementById(i);let k='con',on='con';
+/* cada jogo abre num app novo: trocando de jogo no mesmo app, a cena anterior continuava por baixo e mexia na nova */
+const novo=()=>{const a=$('f'),b=a.cloneNode();$('c').classList.remove('fim');$('c').textContent='Montando a partida…';on=k;a.replaceWith(b)};
+const go=()=>{const s=getComputedStyle(document.documentElement).colorScheme;$('f').contentWindow.postMessage({hm:on,esq:s==='dark'||s!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'},'*')};
+$('n').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;for(const o of $('n').children)o.setAttribute('aria-pressed',o===b);b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});$('tv').classList.toggle('on',k==='tv');if(k!=='tv'&&k!==on)novo()});
+addEventListener('message',e=>{if(e.source!==$('f').contentWindow||!e.data||!e.data.hmok)return;if(e.data.hmok===1)go();else if(e.data.hmok===on)$('c').classList.add('fim')});
 }</script></body></html>

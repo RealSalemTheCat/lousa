@@ -1,6 +1,7 @@
 /* mockup: controles do anfitrião (hm-) e pausa (pz-) */
 .hm-b{flex:none}.hm-bi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.hm-fl{position:fixed;z-index:60;right:16px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--panel2);color:var(--tx);box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.1);transition:opacity .2s}
+.hm-tb{width:0!important;min-width:0!important;padding:0!important;opacity:0;overflow:hidden;margin-right:-2px;transition:width .34s cubic-bezier(.22,1,.36,1),opacity .24s}
+.hm-tb.hm-in{width:36px!important;opacity:1;margin-right:0}
 .hm-ssf{position:absolute;right:12px;bottom:10px;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--panel2);color:var(--tx)}
 .hm{position:fixed;inset:0;z-index:600}
 .hm-s{position:absolute;inset:0;background:rgba(8,6,12,.58);opacity:0;transition:opacity .28s}
@@ -23,13 +24,10 @@
 .hm-tv{flex:1;text-align:center}.hm-tn{display:block;font:800 22px/1 var(--uif);font-variant-numeric:tabular-nums}.hm-tl{display:block;font:600 12.5px/1 var(--uif);color:var(--tx2);margin-top:5px;white-space:nowrap}
 .hm-q{flex:none;min-width:76px;height:46px;border-radius:13px;font:800 15px/1 var(--uif);background:var(--panel3);color:var(--tx)}.hm-q:active{transform:scale(.96)}
 .hm-end{margin-top:10px;--hm-k:#e5484d;--hm-t:#fff}
-.pz{position:fixed;inset:0;z-index:500;overflow:hidden;color:var(--gci);background:linear-gradient(165deg,var(--gc1),var(--gc2));display:grid;place-items:center;--u:1px;padding-bottom:84px}.pz.tv{padding:0}
+.pz{position:fixed;inset:0;z-index:500;overflow:hidden;color:var(--gci);display:grid;place-items:center;--u:1px;padding-bottom:84px}.pz.tv{padding:0}
 .pz-bg{position:absolute;inset:0;opacity:.55}
 .pz-m{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,calc(1100*var(--u)));padding:0 calc(20*var(--u));text-align:center}
 .pz-bars{position:relative;width:calc(112*var(--u));height:calc(120*var(--u))}
-.pz-bar{position:absolute;top:0;width:calc(42*var(--u));height:100%;border-radius:calc(12*var(--u));background:linear-gradient(180deg,#fffdf8 0 49.3%,#b9b2a4 49.3% 50.7%,#f3efe5 50.7%);box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(0,0,0,.28)}
-.pz-b1{left:0}.pz-b2{right:0}
-.pz-num{position:absolute;inset:0;margin:auto;width:calc(86*var(--u));display:grid;place-items:center;font:800 calc(92*var(--u))/1 var(--uif);color:#1a191d;border-radius:calc(14*var(--u));background:linear-gradient(180deg,#fffdf8 0 49.3%,#b9b2a4 49.3% 50.7%,#f3efe5 50.7%);box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(0,0,0,.28);opacity:0}
 .pz-t{font:800 calc(32*var(--u))/1.1 var(--uif);margin-top:calc(26*var(--u))}
 .pz-s{font:600 calc(17*var(--u))/1.35 var(--uif);margin-top:calc(8*var(--u))}
 .pz-pl{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(14*var(--u)) 0;margin-top:calc(30*var(--u));width:calc(var(--n)*76*var(--u));max-width:100%}
@@ -44,6 +42,22 @@
 .pz-hm{flex:none;width:56px;height:56px;border-radius:17px;display:grid;place-items:center;color:#fff;background:#1d1a22;box-shadow:0 4px 0 rgba(0,0,0,.28)}
 .pz-w{font:700 15px/1.3 var(--uif);padding:16px 0}
 @media (max-height:600px){.pz:not(.tv){--u:.8px}}
-.pz.many:not(.tv) .pz-bars{height:calc(84*var(--u));width:calc(80*var(--u))}.pz.many:not(.tv) .pz-bar{width:calc(30*var(--u))}.pz.many:not(.tv) .pz-num{width:calc(62*var(--u));font-size:calc(64*var(--u))}.pz.many:not(.tv) .pz-pl{margin-top:calc(20*var(--u));row-gap:calc(10*var(--u))}.pz.many:not(.tv) .pz-t{margin-top:calc(16*var(--u))}
+.pz.many:not(.tv) .pz-bars{height:calc(84*var(--u))}.pz.many:not(.tv) .pz-pl{margin-top:calc(20*var(--u));row-gap:calc(10*var(--u))}.pz.many:not(.tv) .pz-t{margin-top:calc(16*var(--u))}
 .pz-of svg{width:68%;height:68%}
 #cfm{z-index:700}
+
+/* as camadas da janela nascem prontas e não se desfazem no fim da subida: trocar de camada por cima do palco do Super Senha piscava no Android */
+.hm-s{will-change:opacity}.hm-c{will-change:transform}
+.hm.pre .hm-c{transform:none;opacity:.004;transition:none}
+body.ssplay>:not(.ss-play):not(.hm):not(.pz):not(#cfm):not(#toast):not(.ss-tfx){visibility:hidden}   /* coberta pela vez: não precisa ser desenhada */
+.chip-player{transition:max-width .34s cubic-bezier(.22,1,.36,1)}
+body.hmtop .chip-player{max-width:42px;min-width:42px;overflow:hidden}   /* sem lugar para o nome: fica o ícone, como já acontece em tela estreita */
+@media (max-width:350px){body.hmtop .top{gap:5px}body.hmtop .tools .icon-btn:not(.hm-tb){width:31px;min-width:0}.hm-tb.hm-in{width:31px!important}}
+
+/* a cena da pausa é feita com as placas do próprio relógio (PzStage) */
+.pz-bk{position:absolute;inset:0;background:linear-gradient(165deg,var(--gc1),var(--gc2));will-change:clip-path}
+.pz-fl{position:absolute;inset:0;pointer-events:none}
+.pz-w1{position:absolute;left:-.35em;top:-.5em;width:.7em;height:1em;will-change:transform;filter:drop-shadow(0 .05em .09em rgba(0,0,0,.26))}
+:root .pz .pz-cl{--tp-f:#fbf8f1;--tp-e:#c9c3b6;--tp-x:#1a191d}
+.pz-fb{position:absolute;left:0;top:0;background:#fbf8f1;box-shadow:inset 0 -.05em 0 #c9c3b6;will-change:transform}
+.pz-hid > .tp-t,.pz-hid > .tp-nc:not(.tp-pt){opacity:0}   /* os dois pontos ficam no lugar */
