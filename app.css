@@ -3799,8 +3799,8 @@ body.ssplay{overflow:hidden}
 .ss-pz-o{pointer-events:none}
 .ss-pz-i{display:grid;place-items:center;height:72px;margin-bottom:6px;color:var(--acc-tx)}
 .ss-pz-i > .ss-iv{width:60px;height:60px}
-.ss-pz-i.rt > .ss-iv{animation:ss-pzr 2.4s var(--ease) 3 both}
-.ss-pz-i.tl > .ss-iv{transform:rotate(-90deg)}
+.ss-pz-i.ss-pz-dt > .ss-iv{animation:ss-pzr 2.4s var(--ease) 3 both}
+.ss-pz-i.ss-pz-tl > .ss-iv{transform:rotate(-90deg)}
 @keyframes ss-pzr{0%,20%{transform:rotate(0)}50%,100%{transform:rotate(-90deg)}}
 .ss-pz-b,.ss-aw-b{font:800 22px/1.2 var(--ss-disp)}
 .ss-pz-t,.ss-aw-t{margin:0;font:500 15px/1.45 var(--uif);color:var(--tx2);text-wrap:balance}
@@ -3814,7 +3814,7 @@ body.ssplay{overflow:hidden}
 .ss-aw > .mav{width:64px;height:64px;font-size:27px;--mav-i:58%;margin-bottom:6px;transition:filter .4s,opacity .4s}
 .ss-ax > .ss-aw{min-height:260px;justify-content:center;animation:ss-awi .4s var(--ease) both}
 @keyframes ss-awi{from{opacity:.004;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-.ss-aw-a > .lnk{flex-basis:100%}
+.ss-aw-l{flex-basis:100%}
 .ss-aw.off > .mav{filter:grayscale(1);opacity:.5}
 .ss-rt .ss-cdw::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--app) 88%,transparent)}   /* desfoque em tela girada falha em pedaços */
 .ss-pzc::before{transition:opacity .3s}.ss-pzc.on::before{opacity:1}

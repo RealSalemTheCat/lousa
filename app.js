@@ -15173,19 +15173,19 @@ function ssLay(el, tn){
 /* a tela da pausa na vez: uma só para a testa, o controle, quem assiste e o Telão */
 function ssAwHTML(q, at){
   const host = NET.role === 'host', on = at !== 'prep' && ssHasDev(q), me = q === myId(), tx = on ? me ? 'Toque em Continuar quando estiver tudo pronto.' : 'A vez continua quando todos estiverem prontos.' : at === 'prep' ? 'A vez espera a volta, e nenhum tempo corre.' : `O tempo parou em ${tmTx(Math.ceil(ssPzLeft() / 1000))} e a vez espera a volta.`;
-  const b = host && !on ? `<button class="nbtn press" data-ss="take">${ssI('phone', 2)}Seguir neste celular</button>${ssCanLater() ? `<button class="nbtn press" data-ss="later">${ssI('clock', 2)}Jogar depois</button>` : ''}${at === 'prep' ? '' : '<button class="lnk press" data-ss="endturn">Encerrar a vez</button>'}` : '';
-  return `<div class="ss-aw ${on ? '' : 'off'}">${avChip(q)}<b class="ss-aw-b">${on ? me ? 'Você voltou' : `${ssNm(q)} voltou` : `${ssNm(q)} saiu da sala`}</b><p class="ss-aw-t">${tx}</p>${b && !TV.on ? `<div class="ss-aw-a">${b}</div>` : ''}</div>`;
+  const b = host && !on ? `<button class="nbtn press" data-ss="take">${ssI('phone', 2)}Seguir neste celular</button>${ssCanLater() ? `<button class="nbtn press" data-ss="later">${ssI('clock', 2)}Jogar depois</button>` : ''}${at === 'prep' ? '' : '<button class="lnk ss-aw-l press" data-ss="endturn">Encerrar a vez</button>'}` : '';
+  return `<div class="ss-aw ${on ? '' : 'off'}">${avChip(q)}<strong class="ss-aw-b">${on ? me ? 'Você voltou' : `${ssNm(q)} voltou` : `${ssNm(q)} saiu da sala`}</strong><p class="ss-aw-t">${tx}</p>${b && !TV.on ? `<div class="ss-aw-a">${b}</div>` : ''}</div>`;
 }
 const ssPzLeft = () => { const tn = G.tn; return tn ? Math.max(0, Math.min(tn.t0 > gNow() ? tn.dur : 1e9, ssTEnd(tn, ssView(tn, ssLogNow())) - gNow())) : 0; };
 function ssPzHTML(tn, tv, step){
-  const P = G.pz, c = G.cfg, me = myId(), host = NET.role === 'host' && !tv, cd = ssCd(tn), mine = !tv && cd === me && ssHead(), dev = !tv && tn.dev === me, ic = k => `<i class="ss-pz-i ${k}">${ssI('phone', 1.8)}</i>`, T = (i, t, x, b) => `${i}<b class="ss-pz-b">${t}</b><p class="ss-pz-t">${x}</p>${b ? `<div class="ss-pz-a">${b}</div>` : ''}`, go = (t, f, pri) => `<button class="nbtn ${pri ? 'pri' : ''} press" data-ss="pzgo" ${f ? 'data-f="1"' : ''}>${t}</button>`;
+  const P = G.pz, c = G.cfg, me = myId(), host = NET.role === 'host' && !tv, cd = ssCd(tn), mine = !tv && cd === me && ssHead(), dev = !tv && tn.dev === me, ic = k => `<i class="ss-pz-i ${k}">${ssI('phone', 1.8)}</i>`, T = (i, t, x, b) => `${i}<strong class="ss-pz-b">${t}</strong><p class="ss-pz-t">${x}</p>${b ? `<div class="ss-pz-a">${b}</div>` : ''}`, go = (t, f, pri) => `<button class="nbtn ${pri ? 'pri' : ''} press" data-ss="pzgo" ${f ? 'data-f="1"' : ''}>${t}</button>`;
   if (P.why === 'gone' && !(mine && P.id === me && ssHasDev(me))) return ssAwHTML(P.id) + (ssHasDev(P.id) && (host || dev && !tv) ? `<div class="ss-pz-a">${go('Continuar', 0, 1)}</div>` : '');
-  if (P.why === 'host') return T(ic('st'), 'Partida pausada', `O tempo parou em ${tmTx(Math.ceil(ssPzLeft() / 1000))}.`, host ? go('Continuar', 0, 1) : '');
+  if (P.why === 'host') return T(ic(''), 'Partida pausada', `O tempo parou em ${tmTx(Math.ceil(ssPzLeft() / 1000))}.`, host ? go('Continuar', 0, 1) : '');
   const way = c.gest === 'tilt' ? 'Depois, incline: para baixo acertou, para cima pula.' : '', first = tn.t0 > gNow(), q = first ? 'O tempo só começa com ele deitado na testa.' : 'O tempo parou e continua quando ele estiver deitado na testa.';
-  if (mine) return step === 'deit' ? T(ic('rt'), 'Deite o celular', q, '<button class="nbtn press ss-pz-l" data-ss="turnme">Minha tela não gira</button>')
-    : step === 'ask' ? T(ic('tl'), 'Falta ligar o sensor', 'Toque no botão e permita o movimento, para o celular perceber a inclinação.', `<button class="nbtn pri press" data-ss="sens">Ligar o sensor</button>${go('Jogar com toques')}`)
-    : T(ic('tl'), 'Encoste na testa', `A contagem ${first ? 'começa' : 'volta'} sozinha. ${way}`, `<div class="ss-pz-l">${go(first ? 'Começar' : 'Continuar')}</div>`);
-  return T(ic('rt'), `Esperando ${ssNm(cd)}`, first ? 'O tempo começa quando o celular estiver deitado na testa.' : 'O tempo parou e continua quando o celular estiver deitado.', host ? go(first ? 'Começar assim mesmo' : 'Continuar assim mesmo', 1) : '');
+  if (mine) return step === 'deit' ? T(ic('ss-pz-dt'), 'Deite o celular', q, '<button class="nbtn press ss-pz-l" data-ss="turnme">Minha tela não gira</button>')
+    : step === 'ask' ? T(ic('ss-pz-tl'), 'Falta ligar o sensor', 'Toque no botão e permita o movimento, para o celular perceber a inclinação.', `<button class="nbtn pri press" data-ss="sens">Ligar o sensor</button>${go('Jogar com toques')}`)
+    : T(ic('ss-pz-tl'), 'Encoste na testa', `A contagem ${first ? 'começa' : 'volta'} sozinha. ${way}`, `<div class="ss-pz-l">${go(first ? 'Começar' : 'Continuar')}</div>`);
+  return T(ic('ss-pz-dt'), `Esperando ${ssNm(cd)}`, first ? 'O tempo começa quando o celular estiver deitado na testa.' : 'O tempo parou e continua quando o celular estiver deitado.', host ? go(first ? 'Começar assim mesmo' : 'Continuar assim mesmo', 1) : '');
 }
 function ssPzSync(el, tn, tv){
   const P = G.pz && !G.pz.go && tn.st === 'go' ? G.pz : null, st = (el._ly || {}).step || '', k = P ? [P.at, P.why, P.id, ssHasDev(P.id), P.why === 'gone' ? 0 : st].join() : ''; let n = el._pz;
