@@ -1,3 +1,4 @@
+# Proposta aprovada e levada ao app na v271; serve de registro e só monta sobre a v270 (git checkout e80d522).
 # Monta a página dos controles do anfitrião (o app de verdade + novo.js e novo.css) em tests/out/anfitriao. Uso: python3 mockups/anfitriao/montar.py
 import os,re,shutil
 A=os.path.dirname(os.path.abspath(__file__)); R=A+'/../..'; D=R+'/tests/out/anfitriao'; os.makedirs(D,exist_ok=True)

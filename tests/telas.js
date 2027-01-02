@@ -229,9 +229,9 @@ const ROTEIRO = {
     await ev(`(startMode('impostor'), 1)`); for (let i = 0; i < 100 && !await ev('typeof SSB !== "undefined" && !!SSB'); i++) await new Promise(r => setTimeout(r, 50));   // o banco vem de um arquivo: tempo de verdade
     await step(1500); await long('impostor-regras'); await desc(S, 'impostor'); await espera(S, 'impostor-espera');
     const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
-    await lab('imintro', 2500); await take('impostor-entrada'); await lab('imcard', 2500); await take('impostor-carta'); await toca('ctl'); await step(700); await take('impostor-controles', { only: 'cel' });
+    await lab('imintro', 2500); await take('impostor-entrada'); await lab('imcard', 2500); await take('impostor-carta'); await ev('(hmOpen(), 1)'); await step(700); await take('impostor-controles', { only: 'cel' }); await ev('(hmShut(), 1)'); await step(500);
     for (const [k, a, b] of [['imclue', 3500], ['imnote', 1500, 1500], ['imwrite', 1500], ['imread', 6500], ['imhist', 3000], ['imdec', 3000], ['imvote', 2500], ['imhit', 5000, 7000], ['immis', 9500, 5000], ['imtie', 6500], ['imlast', 3000], ['imok', 3500, 3000], ['imno', 3500, 3000], ['imsum', 2500, 5000]]){ await lab(k, a); await take(`impostor-${k}`); if (b){ await step(b); await take(`impostor-${k}-2`); } }
-    await toca('ctl'); await step(500); const p = await ev(`!!modeEl.querySelector('[data-im="h-pts"]')`); if (p){ await toca('h-pts'); await step(600); await take('impostor-corrigir', { only: 'cel' }); }
+    await ev('(hmOpen(), 1)'); await step(600); await ev(`((document.querySelector('.hm [data-hm="pts"]') || document.createElement('i')).click(), 1)`); await step(600); await take('impostor-corrigir', { only: 'cel' }); await ev('(hmShut(), 1)'); await step(500);
     const v = S.H.viewportSize(); await S.H.setViewportSize({ width: v.height, height: v.width }); for (const k of ['imcard', 'imclue', 'imvote', 'imlast']){ await lab(k, 3000); await take(`impostor-${k}-deitado`, { only: 'cel' }); } await S.H.setViewportSize(v); await step(900);
     await lab('imend', 10000); await long('impostor-fim'); await resumo(S, 'impostor');
     // escolha das palavras: janela das categorias e saco preto
@@ -245,7 +245,7 @@ const ROTEIRO = {
     await step(1500); await long('cara-regras'); await desc(S, 'cara'); await espera(S, 'cara-espera');
     const lab = async (k, ms) => { await ev(`(L => { L.p = 6; })(LAB()), labRun('${k}'), 1`); await step(ms); };
     for (const [k, a, b] of [['caask', 2000, 3500], ['capimeu', 7000], ['capass', 5000], ['cahand', 8500], ['caone', 9500], ['catie', 9500], ['canone', 7500], ['cascore', 4000]]){ await lab(k, a); await take(`cara-${k}`); if (b){ await step(b); await take(`cara-${k}-2`); } }
-    await toca('ctl'); await step(700); await take('cara-controles', { only: 'cel' });
+    await ev('(hmOpen(), 1)'); await step(700); await take('cara-controles', { only: 'cel' }); await ev('(hmShut(), 1)'); await step(500);
     const v = S.H.viewportSize(); await S.H.setViewportSize({ width: v.height, height: v.width }); for (const k of ['caask', 'capimeu', 'caone', 'cascore']){ await lab(k, 9500); await take(`cara-${k}-deitado`, { only: 'cel' }); } await S.H.setViewportSize(v); await step(900);
     await lab('caend', 10000); await long('cara-fim'); await resumo(S, 'cara');
     await ev(`(startMode('cara'), Object.assign(G.cfg, {src:['app', 'bag'], bagN:2}), gPush(), act({t:'start'}), 1)`); await step(1500); await take('cara-saco'); await ev(`(G.pl.forEach((id, i) => gameAct(id, {t:'ssBagAdd', w: CA_BOTQ[i]})), gPush(), 1)`); await step(2500); await take('cara-saco-meio');

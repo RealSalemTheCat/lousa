@@ -73,6 +73,7 @@ const CASOS = {
   guardadas: [setup('senha'), `ssSackOpen()`, `!!$('#ssSk')`, { x: tap('#ssSk .ss-lkx'), fundo: at(200, 4), voltar: back }, `!$('#ssSk')`],
   dica: [`(startMode('impostor'), G.cfg.cl = 'write', act({t:'start'}))`, `(G.phase = 'write', G.step = 1, G.order = G.order.length ? G.order : gPlayers().map(p => p.id), imClueBox())`, `!!$('#cfm')`, { ...CX('#cfm'), vez: ev(`(G.step++, IMS && IMS.live())`) }, NC],
   resposta: [setup('impostor'), `imAskBox()`, `!!$('#cfm')`, CX('#cfm'), NC],
+  'controles do anfitrião': ["(startMode('con'), act({t:'start'}))", 'hmOpen()', "!!$('.hm')", { x: tap('.hm button[data-hm="shut"]'), fundo: at(200, 20), voltar: back }, "!$('.hm')"],
   prendas: [`(startMode('cara'), Object.assign(G.cfg, {prn:true}), gPush())`, `openSheet('pr')`, "win === 'pr'", FOLHA(scr, { pronto: tap('[data-pr="ok"]'), comeca: ev(`act({t:'start'})`), desliga: ev(`act({t:'cfg', k:'prn', v:false})`) }), SH],
   'prendas no impostor': [`(startMode('impostor'), Object.assign(G.cfg, {prn:true}), gPush())`, `openSheet('pr')`, "win === 'pr'", FOLHA(scr, { pronto: tap('[data-pr="ok"]') }), SH],
   'como joga': [setup('cara'), `act({t:'cj', i:0})`, `!!CJ.el`, { x: ev(`act({t:'cj', i:-1})`), voltar: back }, `!CJ.el && !document.querySelector('.cj')`],

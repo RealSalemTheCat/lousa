@@ -21075,7 +21075,7 @@ const pzC = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pzIO = x => { x = 
   pzSp = x => { x = pzC(x); return x >= 1 ? 1 : 1 - Math.exp(-6.2 * x) * Math.cos(7.4 * x) * (1 - x * x * x); }, pzMx = (a, b, u) => a + (b - a) * u;
 /* o relógio que está à vista: cada algarismo com a medida e as cores dele */
 function pzClk(){
-  const L = [...document.querySelectorAll('.tp-ps,.tp-n')].filter(e => { if (e.closest('.pz,.hm,.pz-fb')) return 0; const r = e.getBoundingClientRect(); return r.width > 12 && r.height > 8 && r.top >= 0 && r.bottom < innerHeight && r.left >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility !== 'hidden'; }).sort((a, b) => b.offsetHeight - a.offsetHeight), e = L[0]; if (!e) return null;
+  const L = [...document.querySelectorAll('.tp-ps,.tp-n')].filter(e => { if (e.closest('.pz-root,.hm,.pz-fb')) return 0; const r = e.getBoundingClientRect(); return r.width > 12 && r.height > 8 && r.top >= 0 && r.bottom < innerHeight && r.left >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility !== 'hidden'; }).sort((a, b) => b.offsetHeight - a.offsetHeight), e = L[0]; if (!e) return null;
   const t = e.matches('.tp-ps'), D = [...e.querySelectorAll(t ? '.tp-t' : '.tp-nc:not(.tp-pt)')].filter(x => x.offsetWidth).map(x => { const r = x.getBoundingClientRect(), g = getComputedStyle(x), c = t ? x.querySelector(':scope > .tp-f .tp-c') : x.lastChild; const fs = parseFloat(g.fontSize) * (r.height / (x.offsetHeight || 1)) / .74; return {c: c ? c.textContent : '', x: r.left + r.width / 2, y: r.top + r.height / 2 + (t ? 0 : fs * .03), s: t ? r.height : fs, q: (g.color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number), k: ['--tp-f', '--tp-e', '--tp-x'].map(v => g.getPropertyValue(v).trim())}; });
   return D.length && D.every(d => /^\d$/.test(d.c)) ? {e, D, t} : null;
 }
@@ -21129,7 +21129,7 @@ class PzStage {
         if (n){ const b = pzC(t / 260), v = pzIO(b); [-1, 1].forEach((d, j) => this.bar(j, this.cx + pzMx(this.bx + d * this.bd, 0, u), Y, pzMx(this.bw, this.bw * .5, v), this.bh * (1 - v), 0, 1 - pzC((t - 200) / 60))); this.T.forEach((o, i) => this.put(i, this.cx + H0[i] * (1 - u), Y, S)); if (u >= 1) this.T.forEach((o, i) => { o.w.style.visibility = i === M ? '' : 'hidden'; }); }
         else { const on = t >= 400, a = pzMx(this.bd + this.bw / 2, this.F * .35, pzIO(t / 300)), b = pzMx(this.bd - this.bw / 2, -this.F * .35, pzIO((t - 60) / 340)); [-1, 1].forEach((d, j) => this.bar(j, this.cx + d * (a + b) / 2 * S, Y, (a - b) * S, this.bh * S, 0, on ? 0 : 1, pzMx(.12, .16, pzIO(t / 300)) * S)); top.w.style.opacity = on ? 1 : 0; this.put(0, this.cx, Y, S); }
         t = r; const c = Math.floor((t - T1) / ST); if (t >= T1 && c < 3 && c + 1 > seen){ seen = c + 1; top.t.set(String(3 - c)); if (!k) top.t.hop(.25 + c * .2); if (ac()) timerTick(1); }
-        if (t < T1 + 3 * ST) return; go = T1 + 3 * ST; const c1 = pzClk(); tg = c1; if (c1) c1.e.classList.add('pz-hid'); const R0 = c1 ? null : [...document.querySelectorAll('[data-hm=open]')].find(x => x.offsetWidth && !x.closest('.pz')), rb = R0 && R0.getBoundingClientRect();
+        if (t < T1 + 3 * ST) return; go = T1 + 3 * ST; const c1 = pzClk(); tg = c1; if (c1) c1.e.classList.add('pz-hid'); const R0 = c1 ? null : [...document.querySelectorAll('[data-hm=open]')].find(x => x.offsetWidth && !x.closest('.pz-root')), rb = R0 && R0.getBoundingClientRect();
         if (c1 && !n && c1.D.length > 1 || c1 && c1.D.length !== this.T.length){ const old = top.t.ch; this.T.forEach(o => o.w.remove()); this.T = []; this.tiles(c1.D.map(() => old), c1); }
         out2 = c1 ? {x: c1.D.reduce((a, d) => a + d.x, 0) / c1.D.length, y: c1.D[0].y} : rb ? {x: rb.left + rb.width / 2, y: rb.top + rb.height / 2} : {x: this.cx, y: CY};
         this.T.forEach((o, i) => { o.w.style.visibility = ''; o.w.style.zIndex = i === this.T.length - 1 ? 3 : 1; });
@@ -21170,7 +21170,7 @@ function pzSub(){
 function pzOn(P){
   const clk = pzClk(), host = NET.role === 'host', tv = TV.on, late = hnRaw() - P.p > 2500 + netSlack(), e = document.createElement('div'), ae = document.activeElement;
   if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) || editing) ae.blur(); if (cur) cur = null;   // o teclado fecha e o traço em andamento acaba aqui
-  e.className = `pz g-${G.mode} ${tv ? 'tv' : ''}`; if (tv) e.style.setProperty('--u', Math.min(innerHeight / 560, innerWidth / 620) + 'px');
+  e.className = `pz-root g-${G.mode} ${tv ? 'tv' : ''}`; if (tv) e.style.setProperty('--u', Math.min(innerHeight / 560, innerWidth / 620) + 'px');
   e.innerHTML = `<div class="pz-bk"><div class="pz-bg">${gcBg(G.mode)}</div></div><div class="pz-m"><div class="pz-bars"></div><b class="pz-t">Partida pausada</b><div class="pz-s"></div><div class="pz-pl"></div></div>
     ${tv ? '' : `<div class="pz-f">${host ? `<button class="pz-hm press" data-hm="open" aria-label="Controles do anfitrião">${hmI('cog', 'hm-bi')}</button><button class="pz-go" data-hm="go">Continuar</button>` : '<span class="pz-w">O anfitrião continua a partida</span>'}</div>`}<div class="pz-fl"></div>`;
   pzAn = document.getAnimations().filter(a => { const t = a.effect && a.effect.target; return a.playState === 'running' && t && !t.closest('.hm,#toast,#cfm,.bye-on,.sheet'); }); pzAn.forEach(a => a.pause());

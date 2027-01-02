@@ -6383,7 +6383,7 @@ body.tcdraw .vz-ct{top:38px}
 
 /* ================= controles do anfitrião (hm-) e tela da pausa (pz-) ================= */
 .hm-bi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.hm-tb{flex:none;align-self:center;display:grid;place-items:center;width:0;height:34px;border-radius:50%;margin-right:-2px;opacity:0;overflow:hidden;background:var(--accent);color:var(--on-accent);transition:width .34s cubic-bezier(.22,1,.36,1),margin .34s cubic-bezier(.22,1,.36,1),opacity .24s}
+.hm-tb{flex:none;align-self:center;display:flex;align-items:center;justify-content:center;width:0;height:34px;border-radius:50%;margin-right:-2px;opacity:0;overflow:hidden;background:var(--accent);color:var(--on-accent);transition:width .34s cubic-bezier(.22,1,.36,1),margin .34s cubic-bezier(.22,1,.36,1),opacity .24s}
 .hm-tb.hm-in{width:34px;opacity:1;margin-right:3px}
 .hm-ssf{position:absolute;right:13px;top:12px;margin:0!important;z-index:5}
 .hm-ss .ss-ctlh,.hm-ss .ss-wh,.hm-ss .ss-gtop{padding-right:46px}   /* lugar do botão no canto */
@@ -6405,7 +6405,7 @@ body.tcdraw .vz-ct{top:38px}
 .hm-tv{flex:1;text-align:center}.hm-tn{display:block;font:800 22px/1 var(--uif);font-variant-numeric:tabular-nums}.hm-tl{display:block;font:600 12.5px/1 var(--uif);color:var(--tx2);margin-top:5px;white-space:nowrap}
 .hm-q{flex:none;min-width:76px;height:46px;border-radius:13px;font:800 15px/1 var(--uif);background:var(--panel3);color:var(--tx)}.hm-q:active{transform:scale(.96)}
 .hm-end{margin-top:10px;--hm-k:#e5484d;--hm-t:#fff}
-.pz{position:fixed;inset:0;z-index:500;overflow:hidden;color:var(--gci);display:grid;place-items:center;--u:1px;padding-bottom:84px}.pz.tv{padding:0}
+.pz-root{position:fixed;inset:0;z-index:500;overflow:hidden;color:var(--gci);display:grid;place-items:center;--u:1px;padding-bottom:84px}.pz-root.tv{padding:0}
 .pz-bg{position:absolute;inset:0;opacity:.55}
 .pz-m{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,calc(1100*var(--u)));padding:0 calc(20*var(--u));text-align:center}
 .pz-bars{position:relative;width:calc(112*var(--u));height:calc(120*var(--u))}
@@ -6422,14 +6422,14 @@ body.tcdraw .vz-ct{top:38px}
 .pz-go:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 .pz-hm{flex:none;width:56px;height:56px;border-radius:17px;display:grid;place-items:center;color:#fff;background:#1d1a22;box-shadow:0 4px 0 rgba(0,0,0,.28)}
 .pz-w{font:700 15px/1.3 var(--uif);padding:16px 0}
-@media (max-height:600px){.pz:not(.tv){--u:.8px}}
-.pz.many:not(.tv) .pz-bars{height:calc(84*var(--u))}.pz.many:not(.tv) .pz-pl{margin-top:calc(20*var(--u));row-gap:calc(10*var(--u))}.pz.many:not(.tv) .pz-t{margin-top:calc(16*var(--u))}
-.hm~#cfm,.pz~#cfm{z-index:700}
+@media (max-height:600px){.pz-root:not(.tv){--u:.8px}}
+.pz-root.many:not(.tv) .pz-bars{height:calc(84*var(--u))}.pz-root.many:not(.tv) .pz-pl{margin-top:calc(20*var(--u));row-gap:calc(10*var(--u))}.pz-root.many:not(.tv) .pz-t{margin-top:calc(16*var(--u))}
+.hm~#cfm,.pz-root~#cfm{z-index:700}
 
 /* as camadas da janela nascem prontas e não se desfazem no fim da subida: trocar de camada por cima do palco do Super Senha piscava no Android */
 .hm-s{will-change:opacity}.hm-c{will-change:transform}
 .hm.pre{opacity:.004}   /* pintada no lugar antes de subir */
-body.ssplay>:not(.ss-play):not(.hm):not(.pz):not(#cfm):not(#toast):not(.ss-tfx){visibility:hidden}   /* coberta pela vez: não precisa ser desenhada */
+body.ssplay>#app{visibility:hidden}   /* coberta pela vez: não precisa ser desenhada */
 .chip-player{transition:max-width .34s cubic-bezier(.22,1,.36,1)}
 @media (max-width:439px){body.hmtop .chip-player{max-width:42px;min-width:42px;overflow:hidden}}   /* sem lugar para o nome: fica o ícone, como já acontece em tela estreita */
 @media (max-width:350px){body.hmtop .top{gap:5px}body.hmtop .tools .icon-btn:not(.hm-tb){width:31px;min-width:0}}
@@ -6438,7 +6438,7 @@ body.ssplay>:not(.ss-play):not(.hm):not(.pz):not(#cfm):not(#toast):not(.ss-tfx){
 .pz-bk{position:absolute;inset:0;background:linear-gradient(165deg,var(--gc1),var(--gc2));will-change:clip-path}
 .pz-fl{position:absolute;inset:0;pointer-events:none}
 .pz-w1{position:absolute;left:-.35em;top:-.5em;width:.7em;height:1em;will-change:transform;filter:drop-shadow(0 .05em .09em rgba(0,0,0,.26))}
-:root .pz .pz-cl{--tp-f:#fbf8f1;--tp-e:#c9c3b6;--tp-x:#1a191d}
+:root .pz-root .pz-cl{--tp-f:#fbf8f1;--tp-e:#c9c3b6;--tp-x:#1a191d}
 .pz-fb{position:absolute;left:0;top:0;background:#fbf8f1;box-shadow:inset 0 -.05em 0 #c9c3b6;will-change:transform}
 .pz-hid > .tp-t,.pz-hid > .tp-nc:not(.tp-pt){opacity:0}   /* os dois pontos ficam no lugar */
 

@@ -23,6 +23,9 @@ LIM=1200 run apertado.js
 run ss-adversario.js
 run ss-sorte.js 60
 for m in stop con fluxo rabisco impostor cara traco; do LIM=600 run sorte.js $m 12; done
+LIM=900 run anfitriao.js
+CEL=320x568 SCH=light run anfitriao.js stop,con,fluxo,rabisco,senha,impostor,cara,traco
+CEL=740x360 run anfitriao.js senha,cara,stop
 run ss-fim.js
 run ss-cartas.js
 run ss-tempo-fim.js

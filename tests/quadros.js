@@ -8,6 +8,7 @@
 //   REF=v150   commit de referência (padrão: onde este branch saiu da main)
 //   SO=360d    só uma combinação (360d 360l 412d 412l; as de 412 levam o Telão)    PAR=3 quantas ao mesmo tempo
 // Cada execução tem pasta própria (tests/out/quadros/run-<processo>), então vários podem rodar ao mesmo tempo; só a referência é comum.
+//   SEM='#hmFl'  esconde uma peça nova que está em toda tela, para ver se ALÉM dela algo mudou
 //   IGUAL=1    compara a versão atual com ela mesma (confere se o roteiro é estável)
 const fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
 const { chromium } = require('playwright');
@@ -37,6 +38,7 @@ function ref(){
 async function grava(b, root, out, comb, modo){
   const S = await abrir(b, { root, ...COMB[comb] }), feitas = [];
   S.cb = async (onde, nome, p) => {
+    if (process.env.SEM) await p.evaluate(x => { if (document.getElementById('sem-q')) return; const e = document.createElement('style'); e.id = 'sem-q'; e.textContent = x + '{display:none!important}'; document.head.append(e); }, process.env.SEM);
     await p.evaluate(() => { const w = document.createTreeWalker(document.body, 4); let n; while ((n = w.nextNode())) if (/versão \d+/.test(n.data)) n.data = n.data.replace(/versão \d+/, 'versão N'); });
     const k = `${onde}:${nome}`; if (feitas.includes(k)) throw new Error('tela com nome repetido: ' + k); feitas.push(k);
     poe(path.join(out, `${comb}-${onde}-${nome}.png`), await p.screenshot()); };
