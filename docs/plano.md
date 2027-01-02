@@ -49,10 +49,10 @@ Passos, em ordem:
    biblioteca já usa cinco servidores STUN). Opções vistas em 01/01/2027: Cloudflare (1.000 GB por mês, chave num servidor pequeno) e ExpressTURN (1.000 GB
    por mês, senha visível no site). Falta o teste de Ajustes › Rede dos dois celulares e a escolha do dono.
    Testes de 02/01/2027, os dois no 4G: a direta chegou a abrir uma vez e o aperto de mãos estourou 10 s; noutra, o próprio app a largou por causa da
-   internet lenta dela e não tentava mais. **Feito, falta publicar**: quem entrou assim tenta a direta de novo quando a internet folga; o teste de rede repete
+   internet lenta dela e não tentava mais. **Feito (v268)**: quem entrou assim tenta a direta de novo quando a internet folga; o teste de rede repete
    quem não respondeu a tempo, vê a operadora que troca o endereço inteiro e mostra a versão real do Android. No Wi-Fi, a suspeita é a permissão
    "Dispositivos por perto" do Chrome no Android 17. **Confirmado (02/01/2027)**: ligada a permissão, a direta fechou. O app passou a
-   avisar quem precisa (`lp-`), falta publicar e ver num Android 17 se "Permitir" abre mesmo o pedido do Chrome. TURN fica de fora.
+   avisar quem precisa (`lp-`, v268); falta ver num Android 17 se "Permitir" abre mesmo o pedido do Chrome. TURN fica de fora.
 6. **Feito (v239), falta conferir com a mesa cheia de verdade.** **Malha menor**: a biblioteca ligava todo mundo com todo mundo. Medido
    (`tests/rede.js malha` e contagem nos servidores de mentira): entrar numa mesa de 14 custava 14 ligações e 285 KB enviados em 10 s; agora
    custa 1 ligação e 43 KB, em qualquer mesa. Cada convidado que já sabe quem é o anfitrião recusa os outros convidados (`meshOk`, pelo encaixe de
