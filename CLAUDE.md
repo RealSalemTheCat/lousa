@@ -339,11 +339,13 @@ Faz parte de qualquer entrega, sem o dono precisar lembrar. Antes de entregar te
 Preparação dos jogos, Ajustes, Sala, Tema, Jogador e Som e visual do tempo usam as mesmas peças. **Menu novo se monta só com elas**, sem classe nova:
 
 - `mnPick` = peças com ícone, para a escolha que muda o jogo; `seg()` = o resto das escolhas; `mnG`/`mnP`/`mnTog` = chave com ícone; `mnRange` = faixa que enche; `mnRow`/`mnCol` = linha com controle ao lado ou embaixo; `mnLink` = linha que abre outra página; `mnCount` = contagem com botões. Título `.mgt` fora do grupo, linhas dentro de `.mgroup`, descrição por `optD`/`optN`. O nome vem sempre primeiro na linha. Ícone e cor de cada chave: `MN_K`; desenhos: `MN_I`.
+- Contador (`.mstep`): o número é sempre `b.mn-v`, no meio entre o − e o +, e os botões ficam no tamanho do componente (no painel do Telão e na vitrine eles estavam tortos). `node tests/tv-previa.js` falha com MEIO.
 - Valor comprido à direita de um `mnLink` espreme o nome: ponha-o embaixo, com `optN`.
 - **Sala com três abas** (escolha do dono: as opções soltas confundiam): **Pessoas** (código, convidar, quem está), **Jogar** (o que acontece agora, tempo e a estante de jogos) e **Placar**. O que é regra da lousa livre mora na página "Regras da lousa" (`gtab = 'rodada'`, aberta por Jogar, com seta de volta); num jogo com tempo próprio ela não existe (`lsOn()`). Opção nova: pergunte primeiro se é de pessoas, do jogo ou de pontos; nada fica solto.
 - **Nada solto entre o cartão do jogo e a lista de jogos** (queixa do dono): as ações de agora moram **dentro** do cartão do alto (Recomeçar e Voltar ao jogo; na lousa livre, Revelar agora e Nova rodada). Abaixo dele só entra um grupo com título, e só onde o tempo da lousa é o da rodada (lousa livre, Segue o Fluxo e a escrita do Junta 5). “Som e visual do tempo” fica em Ajustes › Som e na preparação.
 - **Ação da lousa livre não aparece nem age numa partida que não a usa** (Revelar, Nova rodada, Mostrar, cronômetro dos atalhos): pergunte a `lsOn()` ou `rdLive()`; `revealAll` e `newRound` também conferem.
 - **Botão tem sempre fundo de cor cheia**, inclusive o X, o perigoso (`nbtn danger`) e o rodapé dos palcos (`--pnb`). `node tests/rodada.js` falha com REVELA e VIDRO.
+- **Cor do botão não mexe na margem dele**: `nbtn.danger` zerava a margem e “Encerrar sala” encostava no grupo de cima. Botão de largura inteira no fim da janela: `mn-w mn-wx`. `node tests/vitrine.js` falha com VAO (menos de 8 px entre peças na Sala, no anfitrião e no convidado).
 - Remover alguém e zerar o placar pedem confirmação no meio da tela.
 - Conferir: `node tests/apertado.js` (PECA = texto justo numa peça), `tests/vitrine.js`, `tests/descricoes.js`.
 

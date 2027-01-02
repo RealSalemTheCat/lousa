@@ -9,6 +9,7 @@
 //  PARADA    a arte do jogo em uso não se mexe
 //  VAZA      regra de fora da vitrine (sem citar gpick, gcard, gc-* ou a cor do jogo) pega elemento da vitrine
 //  TOQUE     tocar no cartão não abre o jogo
+//  VAO       menos de 8 px entre duas peças da Sala, uma embaixo da outra (anfitrião e convidado)
 //  NOME      classe da vitrine definida em mais de um bloco com valores diferentes
 // Uso: node tests/vitrine.js   (TELAS=360x740,412x915 para escolher; quadros em tests/out/vit-*.png)
 const fs = require('fs'), path = require('path');
@@ -19,6 +20,11 @@ const CSS = fs.readFileSync(path.join(ROOT, 'app.css'), 'utf8');
 // "body.x *" (ex.: modo leve desliga animações) também é base
 const OWN = /\.(gpick|gcard|gc-[\w-]+|g-(stop|fluxo|con|rabisco|senha|impostor|cara|traco|free)|cxi)\b/;
 const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', 'button:disabled', 'b', 'i', 'em', 'small']);
+
+// peças da folha coladas uma embaixo da outra
+const VAO = () => { const B = document.querySelector('.sheet-body'), K = [...B.querySelectorAll('.mgroup,.nbtn,.rm-c,.seg')].filter(e => e.offsetWidth), o = [];
+  for (const a of K) for (const c of K){ if (a === c || a.contains(c) || c.contains(a)) continue; const x = a.getBoundingClientRect(), y = c.getBoundingClientRect(), g = y.top - x.bottom;
+    if (g > -4 && g < 7.5 && Math.min(x.right, y.right) > Math.max(x.left, y.left) + 5) o.push(`${g.toFixed(1)}px antes de "${c.innerText.slice(0, 24)}"`); } return o; };
 
 (async () => {
   const b = await launch(), pages = [], fails = [];
@@ -36,6 +42,10 @@ const BASE = new Set(['*', '*::before', '*::after', 'svg', 'button', '.press', '
         for (const t of ['sala', 'modos', 'placar']){
           await H.ev(`openSheet('room','${t}')`); await H.waitForTimeout(700);
           tops[t] = await H.ev(`Math.round(document.querySelector('#tabs').getBoundingClientRect().top)`);
+          let perto = await H.evaluate(VAO); for (let i = 0; i < 4 && perto.length; i++){ await H.waitForTimeout(400); perto = await H.evaluate(VAO); } if (perto.length) fail('VAO', `${tag} ${fase} ${t} ${perto.join(' | ')}`);
+          if (fase === 'sala' && t === 'sala'){ // a mesma aba como o convidado a vê
+            const g = await H.ev(`(()=>{ NET.role = 'guest'; syncSheet(); const r = (${VAO})(), b = !!sheetBody.querySelector('[data-g="leave"]'); NET.role = 'host'; syncSheet(); return {r, b}; })()`);
+            if (!g.b || g.r.length) fail('VAO', `${tag} convidado ${g.b ? g.r.join(' | ') : 'sem o botão Sair da sala'}`); }
         }
         const tv = Object.values(tops);
         if (Math.max(...tv) - Math.min(...tv) > 1) fail('ABAS', `${tag} ${fase} ${JSON.stringify(tops)}`);
