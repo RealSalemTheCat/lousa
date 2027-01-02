@@ -1,5 +1,5 @@
 // Bateria de rede: celulares de verdade (abas) com servidores de mentira e ligação direta real entre as abas.
-// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta, removido, telao, desenho
+// Uso: node tests/rede.js [cenário]. Cenários: teste, direta, convidado, ponte, queda, servidor, dorme, mesa, versoes, lenta, malha, volta, removido, telao, desenho, permissao
 const { servidores, launchRede, celular, ate } = require('./servidores');
 const { OUT } = require('./lib'), path = require('path');
 const only = process.argv[2], fails = [];
@@ -257,6 +257,36 @@ const C = {
       // código errado numa rede boa: avisa no tempo de sempre
       caso('errado', () => {}, { errado: true }, async G => { const ms = await ate(async () => /Sala não encontrada/.test(await texto(G)), 62000, 200); say('[lenta] código errado avisa no tempo de sempre', ms > 20000 && ms < 34000, ms + ' ms'); }),
       caso('nada', q => { q.mudo = true; }, { semDireta: true }, async G => { const ms = await ate(async () => /não respondeu a tempo/.test(await texto(G)), 70000, 200); say('[lenta] nada responde: diz que é a internet', ms > 50000 && ms < 64000, ms + ' ms'); await G.screenshot({ path: path.join(OUT, 'rede-lenta-fim.png') }); }),
+    ])).flat();
+  },
+  // Android 17 sem a permissão "Dispositivos por perto": a direta falha na mesma rede, o app avisa só quem precisa, pede e volta para a sala
+  async permissao(b){
+    const caso = async (nome, g, h, fim) => {
+      const s = await servidores(), cel = { nome: 'Ana' }, H = await celular(b, s, cel), G = await celular(b, s, { nome: 'Beto', semDireta: true });
+      const põe = (p, o) => p.ev(`(NT_AV = ${o.v}, lpIp = async () => '${o.ip}', 1)`);
+      if (g.cel) await G.evaluate(() => Object.defineProperty(navigator, 'connection', { value: { type: 'cellular' }, configurable: true }));
+      await põe(H, h); await põe(G, g); await H.ev(`(createRoomOnline(), nvClose(), 1)`); await H.waitForTimeout(800); await G.ev(`(joinRoomOnline('${await H.ev('NET.code')}'), 1)`); await ate(() => dentro(H, 1), 20000);
+      await fim(G, H); s.close(); return [H, G];
+    };
+    const tem = p => p.evaluate(() => (document.querySelector('#cfm .cfm-c > b') || {}).textContent || ''), A = { v: 17, ip: '200.1.1.1' }, V = { v: 16, ip: '200.1.1.1' };
+    const quieto = (nome, g, h) => caso(nome, g, h, async (G, H) => { const ms = await ate(async () => await log(G, 'rtc-err') > 0, 45000); await G.waitForTimeout(7000); say(`[permissao] ${nome}: nenhum aviso`, ms >= 0 && !await tem(G) && !await tem(H), await tem(G) || await tem(H)); });
+    return (await Promise.all([
+      caso('precisa', A, V, async (G, H) => {
+        await ate(() => tem(G), 50000); say('[permissao] avisa o convidado, e só ele', await tem(G) === 'Ligar direto com a mesa?' && !await tem(H), await tem(G)); await G.waitForTimeout(700);
+        for (const sch of ['dark', 'light']){ await G.ev(`(S.g.scheme = '${sch}', save(), applyTheme(), 1)`); await G.waitForTimeout(500); await G.screenshot({ path: path.join(OUT, `permissao-1-${sch}.png`) }); }
+        await G.evaluate(() => { window.__u = []; window.fetch = (u, o) => { window.__u.push([u, o.targetAddressSpace]); return Promise.reject(new TypeError('x')); }; }); await G.click('#cfm [data-c="ok"]'); await ate(async () => /Falta/.test(await tem(G)), 9000);
+        say('[permissao] pede pela rede local e, sem resposta, ensina o caminho', /Falta uma/.test(await tem(G)) && (await G.evaluate(() => window.__u[0][1])) === 'local'); await G.waitForTimeout(700);
+        for (const sch of ['dark', 'light']){ await G.ev(`(S.g.scheme = '${sch}', save(), applyTheme(), 1)`); await G.waitForTimeout(500); await G.screenshot({ path: path.join(OUT, `permissao-2-${sch}.png`) }); }
+        for (const [w, h] of [[320, 568], [740, 360]]){ await G.setViewportSize({ width: w, height: h }); await G.waitForTimeout(400); await G.screenshot({ path: path.join(OUT, `permissao-2-${w}.png`) }); const q = await G.evaluate(() => { const c = document.querySelector('.cfm-c').getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth; }); say(`[permissao] o cartão cabe em ${w} × ${h}`, q); }
+        await G.setViewportSize({ width: 412, height: 839 }); await G.evaluate(() => { window.__velha = 1; });
+        // o navegador de teste às vezes perde o localStorage de file:// ao recarregar: confere que a sessão foi gravada antes e a põe de volta
+        await G.evaluate(() => addEventListener('pagehide', () => sessionStorage.setItem('dv', JSON.stringify(Object.entries(localStorage)))));
+        await G.addInitScript(() => { const l = sessionStorage.getItem('dv'); if (l && !sessionStorage.getItem('posto')){ sessionStorage.setItem('posto', '1'); for (const [k, v] of JSON.parse(l)) localStorage.setItem(k, v); } });
+        await G.click('#cfm [data-c="ok"]');
+        const ms = await ate(async () => !await G.evaluate(() => window.__velha) && await via(G) !== 'fora', 40000); say('[permissao] recarrega e volta sozinho para a sala', ms >= 0, ms + ' ms');
+        const dv = await G.evaluate(() => sessionStorage.getItem('dv') || ''); say('[permissao] guarda a sala antes de recarregar', /lousa\.sess/.test(dv) && /retry/.test(dv)); }),
+      caso('anfitrião', V, A, async (G, H) => { await ate(() => tem(H), 50000); say('[permissao] avisa o anfitrião quando é ele', await tem(H) === 'Ligar direto com a mesa?' && !await tem(G), await tem(H)); }),
+      quieto('outra rede', { v: 17, ip: '200.2.2.2' }, V), quieto('dados móveis', { ...A, cel: 1 }, V), quieto('Android antigo e iPhone', { v: 0, ip: '200.1.1.1' }, V),
     ])).flat();
   },
   // Riscão: um convidado desenha, os outros (metade pela ponte, com atraso) veem os traços, adivinham e a conta fecha igual em todos

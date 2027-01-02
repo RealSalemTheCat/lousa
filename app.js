@@ -9206,6 +9206,7 @@ function hostMsg(pe, m){
   if (m.k === 'ping'){ if (m.r) pe.rtt = m.r; pe.send({k:'pong', t: m.t, h: Date.now()}); return; }
   if (m.k === 'sync'){ if (pe.card && !pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('h-sync', pe.card.id); pushRoster(); hostFull(pe); } return; }
   if (m.k === 'tcd' || m.k === 'tcq'){ tcMsg(m, pe); return; }
+  if (m.k === 'lan'){ if (pe.card && !pe.tv && typeof m.h === 'string') lpHost(pe, m.h); return; }
   if (m.k === 'tvst'){ const a = pe.tvst; pe.tvst = m; tvTakesSync(); if (!a || a.snd !== m.snd || a.eng !== m.eng || a.t !== m.t || a.s !== m.s || a.g !== m.g) tvCtlRefresh(); else tvCtlTick(); return; }
   if (m.k === 'tvsync'){ if (pe.tv && Date.now() - (pe.syncAt || 0) > 1500){ pe.syncAt = Date.now(); nlog('tv-sync', 'pedido'); tvFull(pe); } return; }
   if (m.k === 'hello'){
@@ -10884,8 +10885,8 @@ function relayCfg(){
    não fecha; direta = STUN (o endereço visto da internet) e uma ligação do aparelho com ele mesmo. Nenhum endereço IP é mostrado ou copiado */
 const NT = {on:false, run:0, t:0, rel:null, br:null, ice:null, loop:null, relX:null, brX:null};
 // o navegador sempre se diz "Android 10": a versão de verdade vem por aqui (no 17, a ligação na mesma rede depende de uma permissão do Chrome)
-let NT_OS = '';
-try{ navigator.userAgentData.getHighEntropyValues(['platformVersion']).then(v => { if (v.platformVersion) NT_OS = `sistema ${v.platform} ${v.platformVersion}`; }, () => {}); }catch(_){}
+let NT_OS = '', NT_AV = 0;
+try{ navigator.userAgentData.getHighEntropyValues(['platformVersion']).then(v => { if (v.platformVersion) NT_OS = `sistema ${v.platform} ${v.platformVersion}`; if (v.platform === 'Android') NT_AV = parseInt(v.platformVersion) || 0; }, () => {}); }catch(_){}
 const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.connectmq.com:8084/mqtt'];
 const ntHost = u => u.replace(/^wss?:\/\//, '').replace(/\/.*$/, '');
 /* um servidor de encontro só vale se aceitar uma consulta e responder, não basta abrir a conexão */
@@ -11032,6 +11033,77 @@ function netPath(room, peerId, tag){
       if (pr) nlog(tag, peerId, ((by[pr.localCandidateId] || {}).candidateType || '?') + '/' + ((by[pr.remoteCandidateId] || {}).candidateType || '?'), Math.round((pr.currentRoundTripTime || 0) * 1000) + ' ms'); }).catch(() => {});
   }catch(_){} }, 1500);
 }
+/* ---------- permissão "Dispositivos por perto" (lp-): no Android 17 o navegador só fala com aparelhos da mesma rede se a tiver. Sem ela a
+   ligação direta falha calada e a pessoa fica na ponte (caso da amiga do dono). O app não consegue ler essa permissão: desconfia quando a direta
+   falha, o celular é Android 17 ou mais novo, não está nos dados móveis e sai para a internet pelo mesmo endereço que o anfitrião.
+   "Permitir" pede algo a um endereço da rede local: é o que faz o navegador abrir o pedido dele e, em seguida, o do Android.
+   O endereço nunca viaja aberto: vai uma conta dele com o código da sala, dentro da ponte cifrada */
+const LP = {tap:0, at:0, h:'', hAt:0, need:false, shown:false, ask:0};
+const lpCell = () => !!(navigator.connection && navigator.connection.type === 'cellular');
+const lpOld = () => !(NT_AV >= 17) || TV.on;
+const lpNav = () => { const b = navigator.userAgentData && navigator.userAgentData.brands || [], n = x => b.some(k => k.brand.includes(x)); return navigator.brave ? 'Brave' : n('Edge') ? 'Edge' : n('Opera') ? 'Opera' : n('Google Chrome') ? 'Chrome' : 'navegador'; };
+function lpIp(){
+  return new Promise(res => { let pc, end = false; const done = ip => { if (end) return; end = true; try{ pc.close(); }catch(_){} res(ip); }; setTimeout(() => done(''), 6000);
+    try{ pc = new RTCPeerConnection({iceServers: [{urls:'stun:stun.l.google.com:19302'}, {urls:'stun:stun.cloudflare.com:3478'}]});
+      pc.onicecandidate = e => { if (!e.candidate) return done(''); const f = (e.candidate.candidate || '').split(' '); if (f[7] === 'srflx' && !/:/.test(f[4])) done(f[4]); };
+      pc.createDataChannel('t'); pc.createOffer().then(o => pc.setLocalDescription(o)).catch(() => done('')); }catch(_){ done(''); } });
+}
+async function lpHash(){
+  if (LP.h && Date.now() - LP.hAt < 120000) return LP.h;
+  const ip = await lpIp(); if (!ip || !window.crypto || !crypto.subtle) return '';
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lan|' + NET.code + '|' + ip)));
+  LP.hAt = Date.now(); return LP.h = [...d.slice(0, 8)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+// a direta falhou: o convidado (qualquer aparelho) pergunta ao anfitrião se os dois estão na mesma rede
+function lpFail(){
+  if (TV.on || NET.role !== 'guest' || !onBridge() || lpCell() || Date.now() - LP.at < 60000) return;
+  LP.at = Date.now(); lpHash().then(h => { if (h && onBridge()) hostSend({k:'lan', h}); }).catch(() => {});
+}
+function lpHost(pe, h){
+  if (Date.now() - (pe.lanAt || 0) < 5000) return; pe.lanAt = Date.now();
+  if (lpCell()){ pe.send({k:'lan', same:false}); return; }
+  lpHash().then(me => { const same = !!me && me === h; nlog('h-lan', same ? 'mesma rede' : 'outra rede'); pe.send({k:'lan', same});
+    // ninguém direto com o anfitrião: pode ser o celular dele que está sem a permissão
+    if (same && !lpOld() && ![...NET.peers.values()].some(p => p.open && p.card && !p.relay)) lpNeed(); }).catch(() => {});
+}
+function lpSame(same){ nlog('g-lan', same ? 'mesma rede' : 'outra rede'); if (same && !lpOld() && onBridge()) lpNeed(); }
+function lpNeed(){ if (LP.need) return; LP.need = true; LP.shown = false; lpTick(); }
+// resolvido: o convidado passou para a direta; o anfitrião já tem alguém direto
+const lpDone = () => !NET.role || NET.role === 'guest' && !onBridge() || NET.role === 'host' && [...NET.peers.values()].some(p => p.open && p.card && !p.relay);
+function lpTick(){
+  if (!LP.need) return;
+  if (lpDone()){ LP.need = false; return; }
+  // nunca no meio de uma partida, de uma janela ou com a pessoa escrevendo
+  if (LP.shown || document.hidden || G && G.phase !== 'setup' && G.phase !== 'end' || $('#cfm') || winOn(nv) || editing || Date.now() - LP.tap < 2500) return;
+  LP.shown = true; let was = ''; try{ was = sessionStorage.getItem('lousa.lp') || ''; }catch(_){}
+  if (was) lpSteps(); else lpOpen();
+}
+setInterval(lpTick, 3000);
+for (const e of ['pointerdown', 'pointermove']) addEventListener(e, () => { LP.tap = Date.now(); }, {capture:true, passive:true});
+const LP_I = '<svg class="lp-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="7" height="13" rx="1.8"/><rect x="14.5" y="6" width="7" height="13" rx="1.8"/><path d="M10.6 3.4a3.4 3.4 0 0 1 2.8 0M5.4 16.2h1.2M17.4 16.2h1.2"/></svg>';
+function lpOpen(){
+  confirmBox({art: LP_I, title:'Ligar direto com a mesa?', text:`Este celular está na mesma rede da sala, mas o ${lpNav()} pode estar sem permissão para falar com aparelhos por perto. Dá para jogar assim, com um pouco de atraso.`,
+    no:'Agora não', ok:'Permitir', onOk: lpAsk});
+}
+async function lpAsk(){
+  try{ sessionStorage.setItem('lousa.lp', '1'); }catch(_){}
+  const st = async () => { try{ return (await navigator.permissions.query({name:'local-network'})).state; }catch(_){ return ''; } }, a = await st(); nlog('lp-ask', a || '?');
+  // a resposta não importa: o endereço comum de roteador serve para o navegador abrir o pedido
+  const c = new AbortController(), to = setTimeout(() => c.abort(), 30000), t0 = Date.now(); let why = 'ok';
+  try{ await fetch('http://192.168.0.1/', {mode:'no-cors', cache:'no-store', signal: c.signal, targetAddressSpace:'local'}); }catch(e){ why = String(e && e.name); }
+  clearTimeout(to); const b = await st(); nlog('lp-end', b || '?', why, Date.now() - t0);
+  if (b === 'granted' && a !== 'granted') setTimeout(lpBack, 1500); else { LP.need = true; LP.shown = false; lpTick(); }   // os passos, na primeira hora calma
+}
+/* o pedido não apareceu, ou não bastou: o caminho pelas configurações, que é certo */
+function lpSteps(){
+  const n = lpNav(), s = (i, t) => `<span class="lp-s"><i class="lp-n">${i}</i><span class="lp-t">${t}</span></span>`;
+  confirmBox({art: LP_I, title:'Falta uma permissão', text: `${s(1, 'Abra as Configurações do celular e toque em Apps.')}${s(2, `Escolha o ${n} e abra Permissões.`)}${s(3, 'Em Dispositivos por perto, toque em Permitir.')}<span class="lp-o">O nome pode mudar um pouco conforme o aparelho.</span>`,
+    no:'Agora não', ok:'Já permiti', onOk: lpBack});
+}
+// conexão que o Android recusou não é usada de novo: a página recarrega e volta sozinha para a sala
+function lpBack(){ if (lpDone()) return; try{ sessionStorage.setItem('lousa.lp', '1'); }catch(_){} nlog('lp-back'); if (NET.role === 'guest') saveSess({role:'guest', code: NET.code, retry: Date.now()}); else hostSaveNow();
+  clearTimeout(saveT); try{ localStorage.setItem(KEY, JSON.stringify(S)); sessionStorage.setItem('lousa.nlog', JSON.stringify(NLOG)); }catch(_){} UP.go = true; setTimeout(() => location.reload(), 300); }
+
 /* Malha menor: a biblioteca liga todo mundo com todo mundo, mas o jogo só precisa de cada convidado com o anfitrião. Quem já sabe
    qual é o anfitrião (NET.hp) recusa os outros convidados antes de gastar internet com eles. Sem saber quem é, ou com o anfitrião
    calado há 12 s (pode ter voltado com outro endereço), aceita todos, como antes. É o encaixe de plugin da própria biblioteca */
@@ -11042,7 +11114,7 @@ const MESH = {[Symbol.for('trystero.slot')]: {kind: 'scale', setup: () => ({api:
 }, {get: (o, k) => k in o ? o[k] : () => undefined})})}};
 function openRoomOnline(code){
   const room = TrysteroLib.joinRoom({appId: APP_ID, password: code, relayConfig: relayCfg(), use: [MESH]}, 'sala-' + code);
-  if (room.onError) room.onError(e => nlog('rtc-err', e && e.code, e && e.peerId || '', String(e && e.message || '').slice(0, 90)));
+  if (room.onError) room.onError(e => { nlog('rtc-err', e && e.code, e && e.peerId || '', String(e && e.message || '').slice(0, 90)); if (e && e.code === 'peer-connect-failed') lpFail(); });
   const act = room.makeAction('m');
   NET.room = room; NET.act = act; NET.code = code; NET.usedRoom = true;
   return {room, act};
@@ -11608,6 +11680,7 @@ function guestMsg0(m){
   if (m.k === 'pong'){ clockSample(m); return; }
   if (m.k === 'gak'){ oqAck(m); return; }
   if (m.k === 'br'){ NET.br = m.go; if (m.go && m.go.p) NET.hp = m.go.p; return; }
+  if (m.k === 'lan'){ lpSame(!!m.same); return; }
   if (m.k === 'who'){ if (Date.now() - (NET.whoAt || 0) > 2000){ NET.whoAt = Date.now(); guestHi(); } return; }
   if (m.k === 'hb'){ hostSend({k:'ping', t: Date.now()}); return; }
   if (m.k === 'tpause'){ TM.dur = m.dur || TM.dur; pauseTimer(m.ms, true); return; }
