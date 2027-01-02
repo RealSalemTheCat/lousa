@@ -722,6 +722,7 @@ function rowFlow(root, fn, html){
 /* voltar do celular: fecha a janela que está por cima de todas. Diz se havia uma */
 function topBack(){
   if (CW.el){ cwClose(); return true; } const q = $('#cfm'), on = e => e && !e._bye; if (on(q)){ q.querySelector('[data-c="no"]').click(); return true; }
+  if (hmEl){ hmBack(); return true; } if (pzS) return true;   // a pausa só sai pelo anfitrião
   for (const [id, f] of [['#mixCw', mixCatClose], ['#ssLk', ssLkClose], ['#ssAg', ssAgClose], ['#ssSk', ssSackClose], ['#ssBn', ssBanClose], ['#hsW', hsClose]]) if (on($(id))){ f(); return true; }
   if (RG.open){ closeRing(); return true; }
   if (winOn($('#viewer'))){ viewerOff(); return true; }
@@ -2232,7 +2233,8 @@ function ac(){
     noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
   }
-  if (AC.state === 'suspended') AC.resume().catch(() => {});
+  // som marcado com o áudio ainda bloqueado ficava guardado e saía todo junto no primeiro toque: sem toque, nada é marcado
+  if (AC.state === 'suspended'){ AC.resume().catch(() => {}); if (!TV.on && navigator.userActivation && !navigator.userActivation.isActive) return null; }
   // no Telão quem manda no volume é o painel do anfitrião; calado, nem monta o som (a TV fraca agradece)
   const v = TV.on ? tvGain() : S.g.vol; master.gain.value = v; if (TV.on) tvAwake();
   return TV.on ? (v ? AC : null) : !sndUi && tvTakes() ? null : AC;
@@ -3238,7 +3240,7 @@ function winHTML(){
   return win === 'lab' ? labHTML() : cfgHTML();
 }
 /* número da versão publicada: muda junto com sw.js e index.html */
-const VER = 270;
+const VER = 271;
 /* Ajustes: as mesmas peças da preparação dos jogos. O que a mesa mais procura vem primeiro */
 function cfgHTML(){
   const g = S.g, vol = Math.round(g.vol * 100), fx = fxMode(), bf = nz(g.balF, 2), SI = {auto:['palette', '#ffad2a'], suave:['leaf', '#3fdc8c'], maquina:['list', '#b8c0cc'], arcade:['pad', '#ff8fb1'], bolhas:['drop', '#5fc9e8'], giz:['pencil', '#f2e6c4'], neon:['spark', '#b993ff'], off:['mute', '#ff7a6b']};
@@ -4287,14 +4289,14 @@ function adjTimer(sec){
   if (TM.run){ const left = tmLeft(), nl = Math.max(1000, left + sec * 1000); TM.end = Date.now() + nl; TM.dur = Math.max(TM.dur, nl); TM.lastSec = -1; if (NET.role === 'host') netBroadcast({k:'timer', at: Date.now() + nl, ms: nl, dur: TM.dur}); tickTimer(); return; }
   S.g.timerDur = Math.max(10, Math.min(900, S.g.timerDur + sec)); save(); if (win) syncSheet();
 }
-function pauseTimer(ms, fromNet){
+function pauseTimer(ms, fromNet, quiet){   // quiet = a pausa da partida, que já tem a tela dela
   if (!TM.run && !fromNet) return;
   const was = TM.paused;
   TM.left = ms != null ? ms : tmLeft(); clearInterval(TM.iv); TM.run = false; TM.paused = true; if (TV.on) tvTick();
   timerEl.hidden = false; timerEl.classList.add('paused'); frzEl.classList.add('on'); TPC.sync(1);
   if (!timerLine && tRule('tPill') !== false){ timerLine = true; render(); }
-  if (!fromNet && NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur});
-  if (!was) toast(fromNet ? 'Tempo pausado pelo anfitrião' : 'Tempo pausado');
+  if (!fromNet && NET.role === 'host') netBroadcast({k:'tpause', ms: TM.left, dur: TM.dur, q: quiet ? 1 : 0});
+  if (!was && !quiet) toast(fromNet ? 'Tempo pausado pelo anfitrião' : 'Tempo pausado');
   updateRoomUI();
 }
 function resumeTimer(){
@@ -4775,6 +4777,7 @@ function oqPush(a){
 const netUp = () => !!(NET.host && NET.host.open && navigator.onLine !== false && Date.now() - (NET.hostSeen || 0) < 13000);
 function oqFlush(fresh){
   if (NET.role !== 'guest' || !OQ.q.length){ clearInterval(OQ.iv); OQ.iv = 0; return; }
+  if (pzFull()) OQ.q.forEach(x => { x.at = Date.now(); });   // na pausa o anfitrião não confirma: a ação espera aqui e vale na volta
   OQ.q = OQ.q.filter(x => Date.now() - x.at < OQ_TTL);
   if (!OQ.iv) OQ.iv = setInterval(() => oqFlush(), 3000);
   const t = Date.now();
@@ -5135,7 +5138,7 @@ function bkAct(a){
 
 /* ---------- ações (só o anfitrião executa) ---------- */
 function gameAct(from, a){
-  if (!G || NET.role !== 'host' || !a) return;
+  if (!G || NET.role !== 'host' || !a || pzFull() && !/^(fishAdj|radj)$/.test(a.t)) return;   // partida pausada: só a correção de pontos do anfitrião
   const host = from === myId(), n = gPlayers().length;
   if (a.t === 'cj'){ if (host) cjAct(a); return; }
   CJ.s = host && G.phase === 'setup' && /^(start|ssStart)$/.test(a.t) && !labBusy;   // começou direto da preparação: a passagem do jogo aparece do mesmo jeito
@@ -5388,7 +5391,7 @@ function voteArm(){
   if (vtSi === G.si && (vtT || G.vtOver === G.si)) return;
   hostClear(vtT); vtSi = G.si; const si = G.si;
   // o prazo vai em G (na hora do anfitrião): celulares e Telão mostram o mesmo, e recarregar a página não o recomeça
-  const k = vtKey(it), ms = G.cfg.vtime * 1000, old = G.vtE && G.vtE.k === k ? G.vtE.end - Date.now() : 0; if (old <= 0) G.vtE = {k, end: Date.now() + ms};
+  const k = vtKey(it), ms = G.cfg.vtime * 1000, old = G.vtE && G.vtE.k === k ? G.vtE.end - hostNow() : 0; if (old <= 0) G.vtE = {k, end: hostNow() + ms};
   vtT = hostLater(() => { vtT = 0; if (G && G.mode === 'stop' && G.phase === 'review' && G.si === si){ G.vtOver = si; gPush(); voteMaybeAdvance(); } }, old > 0 ? old : ms);
 }
 const vtKey = it => [G.gid || '', G.si, G.round, (G.reK || {})[it.id + '|' + it.ci] || 0].join('|');
@@ -5400,7 +5403,7 @@ function vtSlot(it, off, cls){
 let voteIv = 0;
 function voteWatch(){
   if (voteIv) return;
-  voteIv = setInterval(() => { if (!G || G.mode !== 'stop' || G.phase !== 'review' || !G.seq || NET.role !== 'host'){ clearInterval(voteIv); voteIv = 0; return; } voteMaybeAdvance(); renderMode(); }, 5000);
+  voteIv = setInterval(() => { if (!G || G.mode !== 'stop' || G.phase !== 'review' || !G.seq || NET.role !== 'host'){ clearInterval(voteIv); voteIv = 0; return; } if (pzFull()) return; voteMaybeAdvance(); renderMode(); }, 5000);
 }
 let voteAdvT = 0, voteAdvSi = -1;
 function voteMaybeAdvance(){
@@ -5934,7 +5937,7 @@ function cxPast(id, t){
   }
   return hit;
 }
-const cxNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
+const cxNow = () => hostNow();
 const cxSnd = f => { if (!S.g.mute && ac()) try{ tvLoud(f); }catch(_){} };
 // duração do efeito de match (o host espera isso antes de seguir): Encontro ou Leque de cartas
 const cxMatchMs = n => G && G.cfg && G.cfg.mfx === 'fan' ? 2820 + 210 * Math.min(n, 8) : 3100 + (n >= 3 ? 500 : 0) + 60 * Math.max(0, Math.min(n, 10) - 6);
@@ -5969,15 +5972,17 @@ const CX_TX = {
    monotônico, que não anda com a tela apagada, então depois de dormir 1 min um prazo de 2 s só vencia 1 min + 2 s depois.
    Cada um guarda a hora em que vence; ao voltar ao app, o que já venceu roda na hora (hostCatchUp) */
 const HLT = new Map();
+let hlN = 1e9;   // número próprio: na pausa o temporizador do navegador é desfeito e refeito, e quem guardou o número continua podendo cancelar
 function hostLater(fn, ms){
-  // na espera de quem volta (hostHeld), o que vence fica guardado; hostFree roda na ordem
-  const o = {due: Date.now() + ms, fn}; o.id = setTimeout(() => { if (hostHeld()) return; HLT.delete(o.id); fn(); }, ms); HLT.set(o.id, o); return o.id;
+  // na espera de quem volta (hostHeld), o que vence fica guardado; hostFree roda na ordem. Na pausa da partida, fica guardado quanto faltava
+  if (pzFull()) pzFreeze(); const o = {id: ++hlN, fn, left: ms, due: Infinity, t: 0}; HLT.set(o.id, o); if (!pzF) hlArm(o, ms); return o.id;
 }
-function hostClear(id){ if (id){ clearTimeout(id); HLT.delete(id); } }
+function hlArm(o, ms){ o.due = Date.now() + ms; o.t = setTimeout(() => { if (hostHeld()) return; HLT.delete(o.id); o.fn(); }, ms); }
+function hostClear(id){ if (id){ const o = HLT.get(id); if (o) clearTimeout(o.t); HLT.delete(id); } }
 function hostCatchUp(){
   if (hostHeld()) return 0;
   const now = Date.now(), due = [...HLT.values()].filter(o => o.due <= now).sort((a, b) => a.due - b.due);
-  due.forEach(o => { clearTimeout(o.id); HLT.delete(o.id); try{ o.fn(); }catch(e){ console.error(e); } });
+  due.forEach(o => { clearTimeout(o.t); HLT.delete(o.id); try{ o.fn(); }catch(e){ console.error(e); } });
   return due.length;
 }
 /* o anfitrião ficou fora (minimizou, apagou a tela, recarregou) e acabou de voltar. Nesse instante ele não ouviu ninguém há muito tempo, e
@@ -5986,9 +5991,9 @@ function hostCatchUp(){
 const HW = {last: Date.now(), at: 0, till: 0, iv: 0};
 function hostHeld(){
   const now = Date.now(), gap = HW.last; HW.last = now;
-  if (NET.role !== 'host' || NET.mode === 'sim'){ HW.till = 0; return false; }
+  if (NET.role !== 'host' || NET.mode === 'sim'){ HW.till = 0; return pzFull(); }
   if (!HW.till && now - gap > 8000 && hostWait(gap + 1000).length) hostHold(10000, gap + 1000);
-  return HW.till > 0;
+  return HW.till > 0 || pzFull();
 }
 const isBot = pe => String(pe.card.id).startsWith('bot-');   // jogador de mentira não fala sozinho nem volta depois de recarregar
 const hostWait = t => [...NET.peers.values()].filter(pe => pe.open && pe.card && !pe.tv && !isBot(pe) && (pe.seen || 0) <= t);
@@ -6010,7 +6015,7 @@ function hostFree(){
 setInterval(hostHeld, 1000);
 /* alguém saiu ou emudeceu. Logo que o anfitrião volta, espera antes de acreditar */
 function peOut(pe){
-  if (!pe.open || pe.card && hostHeld() && (pe.seen || 0) <= HW.at) return;
+  if (!pe.open || pe.card && hostHeld() && HW.till && (pe.seen || 0) <= HW.at) return;
   pe.open = false; if (pe.card){ balloon(pe.card, 'leave'); pushRoster(); }
 }
 let cxT = 0, cxTN = 0;
@@ -6399,7 +6404,7 @@ function cxRollSync(){
   /* a partida começou com a passagem por cima: os dados esperam ela sair da frente */
   if (!cxRt){ const d = cjLag(); if (d > 0){ clearTimeout(MV.cxLag); MV.cxLag = setTimeout(cxRollSync, d); return; } }
   const deck = box.classList.contains('cxdeal'), set = deck ? cxDcSet : cxReelSet;
-  const r = G.roll, el = Date.now() - r.at, key = r.n + '|' + G.round;
+  const r = G.roll, el = hostNow() - r.at, key = r.n + '|' + G.round;
   if (MV.cxRollK === key){ if (box.dataset.k !== key){ box.dataset.k = key; [0, 1, 2, 3, 4].forEach(k => set(k, false)); box.classList.add('ready'); const g = $('#cxGo'); if (g) g.disabled = false; const s = $('#cxSum'); if (s) s.classList.add('on'); } return; }
   box.dataset.k = key;
   const first = MV.cxRollK == null || String(MV.cxRollK).split('|')[1] !== String(G.round);
@@ -7182,7 +7187,7 @@ function roundFlash(n){
   // o "Escreva aqui" só aparece depois que o cartão sai (era texto por cima de texto)
   document.body.classList.add('flx-rf'); clearTimeout(FLX.rfT); FLX.rfT = setTimeout(() => document.body.classList.remove('flx-rf'), 1700);
 }
-function renderMode(){ if (!TV.on && TPC.hold(renderMode)) return; if (pfHold()){ if (!TV.on) TPC.sync(); pfSync(); return; } cjGhost(); if (!TV.on){ tcWvOpen(); tcOpen(); } const go = cjOut() && !calm() ? 0 : modeLeave(); renderMode1(); if (!TV.on) pfSeen(); if (go) go(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
+function renderMode(){ pzSync(); hmSync(); if (!TV.on && TPC.hold(renderMode)) return; if (pfHold()){ if (!TV.on) TPC.sync(); pfSync(); return; } cjGhost(); if (!TV.on){ tcWvOpen(); tcOpen(); } const go = cjOut() && !calm() ? 0 : modeLeave(); renderMode1(); if (!TV.on) pfSeen(); if (go) go(); if (!TV.on) TPC.sync(); pfSync(); cjSync(); }
 /* o jogo sai da frente (minimizar, encerrar, ir para a lousa desenhar ou escrever): uma cópia parada dele se fecha até virar o cartão
    “voltar ao jogo” (minimizado) ou desce e some.
    O palco de verdade já pode ser escondido, refeito ou jogado fora por baixo */
@@ -7366,7 +7371,7 @@ function stVtCard(it, ci, res, jl){   // jl: a junção mostrada por cima do res
   // quem chegou (ou voltou) com o cartão já decidido vê o resultado assentado: selo no canto, palavra legível
   const rk = (G.gid || '') + G.round + '|' + k; (MV.undone || (MV.undone = {})); if (!done) MV.undone[rk] = 1;
   // há quanto tempo o anfitrião decidiu (relógio dele): quem volta no meio da animação a vê do ponto certo
-  const vt = jn ? jn.at : (G.vdone || {})[k], hostNow = Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0), since = vt > 1 ? Math.max(0, hostNow - vt) : -1;
+  const vt = jn ? jn.at : (G.vdone || {})[k], since = vt > 1 ? Math.max(0, hostNow() - vt) : -1;
   const settled = done && !ck && !jn && !memo && !MV.undone[rk] && (since < 0 || since > 4400);
   const inCat = (G.seq || []).filter(x => x.ci === ci && !x.recap && !voteCanon(x.ci, x.id)), pos = Math.max(1, inCat.indexOf(it) + 1);
   const sub = `letra ${G.letter} · ${G.reo ? 'votando de novo' : ck ? 'resposta igual' : `resposta ${pos}/${inCat.length}`} · categoria ${ci + 1}/${N}`;
@@ -8065,21 +8070,49 @@ function drawPlan(style){
   return {R, P, T, kind, decoy: pk(others), pk};
 }
 /* espera o instante combinado (G.dAt) e começa; quem chegou muito atrasado vê só a letra */
-const hostNow = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0);
+const hnRaw = () => Date.now() + (NET.role === 'guest' && NET.offOk ? NET.off : 0), pzFull = () => !!(G && G.pz && G.pz.why === 'host');
+const hostNow = () => pzFull() && (!G.pz.go || hnRaw() < G.pz.go) ? G.pz.at : hnRaw();   // com a partida toda parada, a hora do jogo também para
 /* ================= pausa da partida =================
    Um estado só para todo jogo: G.pz = {at, why, id, go}. at = hora do anfitrião em que parou; why = 'host' (o anfitrião pausou),
    'gone' (saiu quem está com o celular da vez) ou 'lay' (o celular ainda não está deitado); id = quem causou; go = hora em que volta a valer.
-   Enquanto há pausa, gNow() é a hora parada: quem mostra ou confere tempo de jogo lê gNow(), nunca hostNow().
-   Cada jogo diz o que muda: PZ_SH[modo](d) soma d ms nas horas dele; PZ_AT[modo](t) ajusta a hora em que parou; PZ_GO[modo]() pode
-   segurar a volta (devolve true se trocou o motivo da pausa). */
-const PZ_SH = {}, PZ_AT = {}, PZ_GO = {}, PZ_MS = 3000; let pzT = 0;
-function gNow(){ const n = hostNow(), P = G && G.pz; return !P ? n : P.go && n >= P.go ? n - (P.go - P.at) : P.at; }
-function gPause(why, id){ if (NET.role !== 'host' || !G) return; const t = gNow(), P = G.pz; hostClear(pzT); pzT = 0; G.pz = {at: P ? P.at : PZ_AT[G.mode] ? PZ_AT[G.mode](t) : t, why, id: id || '', go: 0}; gPush(); }
+   Duas formas: 'host' para a partida inteira (pzFull) e cobre a tela de todos; 'gone' e 'lay' param só a vez do Super Senha.
+   Na primeira, hostNow() já devolve a hora parada, hostLater guarda quanto faltava e ninguém age. Ao continuar, tudo que é hora dentro de G
+   anda de uma vez até o instante em que o tempo volta a correr (go), que é quando as placas pousam no relógio.
+   Nas outras, a hora parada é gNow(): quem mostra ou confere tempo de jogo lê gNow(), nunca hostNow(). O que muda em cada jogo:
+   PZ_SH[modo](d) soma d ms nas horas dele; PZ_AT[modo](t) ajusta a hora em que parou; PZ_GO[modo]() pode segurar a volta (devolve true se
+   trocou o motivo da pausa). */
+const PZ_SH = {}, PZ_AT = {}, PZ_GO = {}, PZ_MS = 3000; let pzT = 0, pzF = false;
+function gNow(){ const n = hnRaw(), P = G && G.pz; return !P ? n : P.go && n >= P.go ? n - (P.go - P.at) : P.at; }
+function gPause(why, id){
+  if (NET.role !== 'host' || !G) return; const t = gNow(), P = G.pz, all = why === 'host'; if (all && P && P.why === why) return; hostClear(pzT); pzT = 0;
+  G.pz = {at: P ? P.at : PZ_AT[G.mode] ? PZ_AT[G.mode](t) : t, why, id: id || '', go: 0};
+  if (all){ G.pz.p = hnRaw(); G.pz.tm = TM.run ? 1 : 0; G.pz.n = t < (G.tn && G.mode === 'senha' && G.tn.st === 'go' ? G.tn.t0 : 0) ? 0 : 3; pzFreeze(); if (TM.run) pauseTimer(null, false, true); }   // n = 0: parou no 3, 2, 1 do próprio jogo, que já conta de novo
+  gPush();
+}
 /* volta depois de um 3, 2, 1 (ms). force = não pergunta ao jogo se pode */
-function gResume(force, ms){ const P = G && G.pz; if (NET.role !== 'host' || !P || P.go) return; if (!force && PZ_GO[G.mode] && PZ_GO[G.mode]()){ gPush(); return; } P.go = hostNow() + (ms == null ? PZ_MS : ms); pzArm(); gPush(); }
-function pzEnd(){ const P = G && G.pz; if (!P) return; hostClear(pzT); pzT = 0; G.pz = null; if (PZ_SH[G.mode]) PZ_SH[G.mode](Math.max(0, (P.go || hostNow()) - P.at)); }
+function gResume(force, ms){
+  const P = G && G.pz; if (NET.role !== 'host' || !P || P.go) return;
+  if (!force && PZ_GO[G.mode] && PZ_GO[G.mode]()){ pzThaw(); gPush(); return; }
+  if (P.why === 'host'){ let r = 0; for (const pe of NET.peers.values()) if (pe.open && pe.relay && pe.card) r = Math.max(r, pe.rtt || 800);   // folga para quem está na ponte ver a volta desde o começo
+    const go = hnRaw() + (r ? Math.min(900, r * .5 + 150) : 60) + (P.n ? PZ_T.end : PZ_T.cut), d = go - P.at; pzShift(d); P.d = d; P.at = P.go = go; }
+  else P.go = hnRaw() + (ms == null ? PZ_MS : ms);
+  pzArm(); gPush();
+}
+/* toda hora dentro de G (número com cara de relógio) anda d ms: o que faltava continua faltando */
+function pzShift(d){ const sh = o => { for (const k in o){ if (k === 'pz' || k === 'gid' || k === 'cjo') continue; const v = o[k]; if (typeof v === 'number' && v > 1.6e12 && v < 4e12) o[k] = v + d; else if (v && typeof v === 'object') sh(v); } }; sh(G); }
+function pzEnd(){
+  const P = G && G.pz; if (!P) return; hostClear(pzT); clearTimeout(pzT); pzT = 0;
+  if (P.why !== 'host'){ G.pz = null; if (PZ_SH[G.mode]) PZ_SH[G.mode](Math.max(0, (P.go || hnRaw()) - P.at)); return; }
+  if (!P.go) pzShift(hnRaw() - P.at); G.pz = null; pzThaw(); if (P.tm && TM.paused){ const d = TM.dur; TM.paused = false; timerEl.classList.remove('paused'); startTimer(TM.left, false, d); } pushRoster();
+}
+/* os temporizadores do anfitrião: na pausa guardam o que faltava, na volta recomeçam dali */
+function pzFreeze(){ if (pzF) return; pzF = true; const now = Date.now(); HLT.forEach(o => { clearTimeout(o.t); o.left = Math.max(0, o.due - now); o.due = Infinity; }); }
+function pzThaw(){ if (!pzF || pzFull()) return; pzF = false; [...HLT.values()].forEach(o => hlArm(o, Math.max(30, o.left))); }
 /* renderMode chama de novo: se o anfitrião recarrega a página na contagem, a volta não se perde */
-function pzArm(){ if (NET.role !== 'host' || pzT || !G || !G.pz || !G.pz.go) return; const at = G.pz.at; pzT = hostLater(() => { pzT = 0; if (G && G.pz && G.pz.at === at && G.pz.go){ pzEnd(); gPush(); } }, Math.max(0, G.pz.go - hostNow())); }
+function pzArm(){
+  if (NET.role !== 'host' || pzT || !G || !G.pz || !G.pz.go) return; const at = G.pz.at, ms = Math.max(0, G.pz.go - hnRaw()), f = () => { pzT = 0; if (G && G.pz && G.pz.at === at && G.pz.go){ pzEnd(); gPush(); } };
+  pzT = pzFull() ? setTimeout(f, ms) : hostLater(f, ms);
+}
 /* a ponte demora mais que a ligação direta. Sorteio: o anfitrião marca a largada com folga para o mais lento da sala.
    Resto: quem está na ponte aceita um atraso maior como "acabou de acontecer", e o que chega até 2 s depois começa do início, não do meio */
 const netLead = () => { let r = 0; for (const pe of NET.peers.values()) if (pe.open && pe.relay && pe.card) r = Math.max(r, pe.rtt || 800); return Math.round(Math.max(1100, Math.min(2400, r ? r * .75 + 500 : 0))); };
@@ -9173,7 +9206,7 @@ function pushRoster(){
   NET.roster = hostRoster(); saveHostSess();
   // alguém caiu ou voltou: a fila de quem está jogando muda na hora também no celular do anfitrião
   const on = gPlayers().map(r => r.id).join(); if (on !== NET.onK){ NET.onK = on; if (G) setTimeout(renderMode, 0); }
-  netBroadcast(rosterMsg()); ssLost(); imCheck(); caCheck();
+  netBroadcast(rosterMsg()); if (!pzFull()){ ssLost(); imCheck(); caCheck(); } else pzSync();   // na pausa, quem cai não move a partida: a volta confere de novo
   syncRoom();
   renderScoreTag();
   if (S.g.autoAll !== false) checkAutoReveal();
@@ -9207,7 +9240,7 @@ function peCollect(pe){ if (NET.collect && pe.card && !pe.tv && !pe.spect && !NE
 function hostFull(pe){
   peCollect(pe);
   if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
-  if (TM.run) pe.send({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur});
+  if (TM.run) pe.send({k:'timer', at: TM.end, ms: tmLeft(), dur: TM.dur}); else if (TM.paused) pe.send({k:'tpause', ms: TM.left, dur: TM.dur, q: 1});
   if (imOn()) imTell(pe.card.id);
   pe.send({k:'gs', g:G});
   if (G && G.mode === 'rabisco') rsSendAll(pe.card.id);
@@ -9259,7 +9292,7 @@ function hostMsg(pe, m){
     if (!pe.tv && NET.mode === 'online' && TVR.id && TVR.R) pe.send({k:'br', go: tvGo()});
     if (NET.gallery) pe.send({k:'gallery', list: NET.gallery, v: NET.veil ? 1 : 0});
     if (!first) peCollect(pe);
-    if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur});
+    if (TM.run) pe.send({k:'timer', at: Date.now() + (tmLeft()), ms: tmLeft(), dur: TM.dur}); else if (TM.paused) pe.send({k:'tpause', ms: TM.left, dur: TM.dur, q: 1});
     if (G && (G.mode === 'senha' || bagIm()) && (G.pl || []).indexOf(pe.card.id) < 0){ ssLateIn(pe.card.id); if (G.pl.includes(pe.card.id)) gPush(); }
     if (imOn()) imTell(pe.card.id);
     if (G) pe.send({k:'gs', g:G});
@@ -9274,6 +9307,7 @@ function hostMsg(pe, m){
   if (m.k === 'lob'){ lobAdd(m.id, m.c, m.w, m.p || [], m.n, pe.card.id); for (const o of NET.peers.values()) if (o !== pe && o.open) o.send(Object.assign({who: pe.card.id}, m)); return; }
   if (m.k === 'react'){ floatReact(pe.card, m.e); for (const o of NET.peers.values()) if (o !== pe && o.open) o.send({k:'react', id: pe.card.id, e: m.e}); return; }
   if (m.k === 'ga'){
+    if (pzFull()) return;   // sem confirmar: o celular guarda a ação e manda de novo na volta
     if (m.n != null){
       // reenvio de uma ação que já foi executada: só confirma de novo. Ação de outra partida ou de outra rodada também é descartada
       const dup = gaSeen(pe.card.id, m.sid, m.n), old = G && ((m.gid && G.gid && m.gid !== G.gid) || (m.r != null && G.round != null && m.r !== G.round));
@@ -9293,7 +9327,7 @@ function hostMsg(pe, m){
 function roomPlayers(){ return NET.roster.filter(r => r.st !== 'off'); }
 function readyCount(){ const l = roomPlayers().filter(r => !r.spect); return [l.filter(r => r.ready).length, l.length]; }
 function checkAutoReveal(){
-  if (NET.role !== 'host' || NET.phase !== 'writing' || !revTogether() || !rdLive()) return;
+  if (NET.role !== 'host' || NET.phase !== 'writing' || !revTogether() || !rdLive() || pzFull()) return;
   const [r, n] = readyCount();
   if (n < 2 || r < n) return;
   if (S.g.autoAll === false){ if (!NET.allToast){ NET.allToast = true; toast('Todos prontos', 'Revelar', revealAll); sfx('show'); } return; }
@@ -10120,7 +10154,7 @@ function tvMorph(a, b){
 function tvStamp(el){ el._w = el.innerHTML; const l = el.querySelectorAll('[data-k]'); for (let i = 0; i < l.length; i++) l[i]._w = l[i].innerHTML; }
 // som de quem acabou de entrar na tela
 function tvFresh(el, inner){ const l = [...el.querySelectorAll('[data-snd]')]; if (!inner && el.dataset && el.dataset.snd) l.unshift(el); l.forEach(x => tvSnd(x.dataset.snd)); }
-function tvRender(){ if (!TV.el || TPC.hold(tvRender) || cjTvWait() || tcWvOpen() || tcOpen()) return; if (pfHold()){ TPC.sync(); pfSync(); return; } tvRender1(); pfSeen(); TPC.sync(); pfSync(); cjSync(); }
+function tvRender(){ pzSync(); if (!TV.el || TPC.hold(tvRender) || cjTvWait() || tcWvOpen() || tcOpen()) return; if (pfHold()){ TPC.sync(); pfSync(); return; } tvRender1(); pfSeen(); TPC.sync(); pfSync(); cjSync(); }
 function tvRender1(){
   tvTick();
   if (!TV.pair && !TV.seek) tvPairWait();
@@ -11700,7 +11734,8 @@ function guestMsg0(m){
   if (m.k === 'lan'){ lpSame(!!m.same); return; }
   if (m.k === 'who'){ if (Date.now() - (NET.whoAt || 0) > 2000){ NET.whoAt = Date.now(); guestHi(); } return; }
   if (m.k === 'hb'){ hostSend({k:'ping', t: Date.now()}); return; }
-  if (m.k === 'tpause'){ TM.dur = m.dur || TM.dur; pauseTimer(m.ms, true); return; }
+  if (m.k === 'call'){ hmCalled(); return; }
+  if (m.k === 'tpause'){ TM.dur = m.dur || TM.dur; pauseTimer(m.ms, true, !!m.q); return; }
   if (m.k === 'tvq'){ NET.tvq = m.v; return; }
   if (m.k === 'timerStop'){ stopTimer(true); return; }
   if (m.k === 'unveil'){ NET.veil = false; const d = m.at && NET.offOk ? m.at - NET.off - Date.now() : 0; setTimeout(() => { if (presenting && coverOn) hideCover(true); }, Math.max(0, Math.min(1000, d))); return; }
@@ -12443,7 +12478,7 @@ function prDown(s, m){
 const prFace = (s, i) => { s.cls(i, 'on-m', 0); s.cls(i, 'nk', 0); };
 async function prPay(s, t){
   const m = s.g.pr, tv = s.tv, T = PR_T, q = s.qc, F = s.still ? [] : s.q('.ca-ph'), W = m.who, O = s.ids().filter(i => !W.includes(i)), nm = imNames(W);
-  s.clkOff(); s.room.mood('tense'); s.foot(imSay('Lá vem') + imHB()); s.prK = 0; s.prV = 0; s.prH = null; s.prO = []; s.prS = m.tn || 0;
+  s.clkOff(); s.room.mood('tense'); s.foot(imSay('Lá vem')); s.prK = 0; s.prV = 0; s.prH = null; s.prO = []; s.prS = m.tn || 0;
   const old0 = s.still, box = s.prE = imEl('pr-w im-it'); if (m.src) F.forEach(e => { s.an(e, [{opacity:1, transform:'rotate(var(--ca-r))'}, {opacity:0, transform:'rotate(var(--ca-r)) scale(.8)'}], {duration:240, fill:'forwards'}); setTimeout(() => e.remove(), 260); }); else F.forEach(e => e.remove()); s.put(''); s.ui.append(box); let bar = null;
   /* veio direto da pergunta, sem passar pelo placar: a carta e a foto saem e a classificação entra no lugar */
   if (m.src){ if (q && !old0){ s.qc = null; s.an(q, [{transform:'none', opacity:1, easing:'cubic-bezier(.4,0,.8,.5)'}, {transform:'translateY(26px) scale(.9)', opacity:0}], {duration:260, fill:'forwards'}); s.later(270, () => q.remove()); }
@@ -12546,11 +12581,11 @@ function prLive(s){
   if (!m.k){
     if (m.how === 'one') return; const ask = m.how !== 'rand', y = !tv && prCh() && ask, all = m.how === 'mesa'; s.prO.forEach(e => { e.classList.toggle('on', y); e.tabIndex = y ? 0 : -1; });
     s.title(all ? 'Prenda ou dose?' : y ? 'Prenda ou dose?' : `Sobrou para ${nm}!`, all ? y ? 'Toque no que a mesa gritar' : 'A mesa escolhe no grito' : y ? 'Toque na sua escolha' : ask ? `${nm} ${many ? 'escolhem' : 'escolhe'}` : 'O sorteio decide');
-    s.foot((see && !y ? prTw() : (see ? prTb() : '') + imSay(all ? me && !y ? 'A mesa decide por você' : 'A mesa escolhe no grito' : y ? 'Escolha um lado' : ask ? `${esc(nm)} ${many ? 'estão escolhendo' : 'está escolhendo'}` : 'Sorteando')) + imHB()); return; }
+    s.foot((see && !y ? prTw() : (see ? prTb() : '') + imSay(all ? me && !y ? 'A mesa decide por você' : 'A mesa escolhe no grito' : y ? 'Escolha um lado' : ask ? `${esc(nm)} ${many ? 'estão escolhendo' : 'está escolhendo'}` : 'Sorteando'))); return; }
   const k = m.t1, age = hostNow() - m.t1, w = prMs(m); if (s.prK !== k){ s.prK = k; const old = !!m.v || age > w + 600 + netSlack(); prOpen(s, m, old); if (!old) s.later(Math.max(0, w - age), () => s.live()); }
-  if (m.v){ if (s.prV !== m.v){ s.prV = m.v; prDone(s, m, hostNow() - m.t2 > 1500 + netSlack()); } s.title(m.v > 0 ? 'Prenda paga!' : `${nm} ${many ? 'fugiram' : 'fugiu'}!`, m.v > 0 ? `${nm} ${many ? 'cumpriram' : 'cumpriu'}` : 'A mesa não vai esquecer'); s.foot(host ? imBt(prNxT(), 'next', 1) + imHB() : imSay(m.src === 'end' ? 'O anfitrião volta ao resultado' : 'O anfitrião chama a próxima')); return; }
+  if (m.v){ if (s.prV !== m.v){ s.prV = m.v; prDone(s, m, hostNow() - m.t2 > 1500 + netSlack()); } s.title(m.v > 0 ? 'Prenda paga!' : `${nm} ${many ? 'fugiram' : 'fugiu'}!`, m.v > 0 ? `${nm} ${many ? 'cumpriram' : 'cumpriu'}` : 'A mesa não vai esquecer'); s.foot(host ? imBt(prNxT(), 'next', 1) : imSay(m.src === 'end' ? 'O anfitrião volta ao resultado' : 'O anfitrião chama a próxima')); return; }
   const rdy = age >= w - 30, ch = prSwp(m) && (me || host && !gOnline(m.who[0])); s.title(m.k === 'dose' ? rdy ? `${prDz(m.n)} para ${nm}` : 'Enchendo o copo' : 'A mesa decide!', m.k === 'prenda' ? me ? 'Aguente firme: a mesa está combinando' : `Combinem a prenda de ${nm}` : m.sw ? 'Trocou: agora é esta' : m.why); if (tv) return;
-  s.foot(!rdy ? imSay('Lá vem') + imHB() : host ? (see ? prTb() : '') + (ch ? imBt('Trocar', 'prx', 0) : imBt('Fugiu', 'pr0', 0)) + imBt('Pagou', 'pr1', 1) + imHB() : me ? (ch ? imBt('Trocar', 'prx', 0) : '') + imSay('É com você!') : see ? prTw() : imSay(`Todo mundo de olho em ${esc(nm)}`));
+  s.foot(!rdy ? imSay('Lá vem') : host ? (see ? prTb() : '') + (ch ? imBt('Trocar', 'prx', 0) : imBt('Fugiu', 'pr0', 0)) + imBt('Pagou', 'pr1', 1) : me ? (ch ? imBt('Trocar', 'prx', 0) : '') + imSay('É com você!') : see ? prTw() : imSay(`Todo mundo de olho em ${esc(nm)}`));
 }
 const prCt = () => G.pr && G.pr.k && !G.pr.v ? [...(prSwp(G.pr) ? [[G.pr.k === 'dose' ? 'Trocar por prenda' : 'Trocar por dose', 'Vale uma vez', 'prx']] : []), ['Fugiu da prenda', 'Segue o jogo sem pagar', 'pr0']] : [];
 /* ---------- ajustes: o jogo passa os componentes dele e quando a prenda acontece ---------- */
@@ -15019,7 +15054,7 @@ function ssPlaySync(){
       ssStg = new SsStage(st, kind === 'watch' ? 'watch' : kind, {clk: el.querySelector('.ss-clk'), bar: el.querySelector('.ss-tbar i'), sc: el.querySelector('.ss-sc'), scN: el.querySelector('.ss-sc b'), list, tfx: el.querySelector('.ss-tfx') || null,
         onList: () => { const n = el.querySelector('.ss-wn'); if (n){ const k = ssView(tn, ssLogNow()).ok; n.textContent = k ? ssPl2(k, 'acerto', 'acertos') : ''; } }});
       ssStg.loud = kind === 'head' || kind === 'ctl'; ssStg.cue = kind === 'watch' && NET.role === 'host'; }
-    if (kind === 'head') ssGestOn(el); else ssGestOff();
+    if (kind === 'head') ssGestOn(el); else { ssGestOff(); hmSs(el); }
     el.animate([{opacity:0}, {opacity:1}], {duration:260});
     if (kind === 'head') ssFull(true); else if (MV.ssFs) ssFull(false);   // a vez seguinte pode ser de outro aparelho
   }
@@ -15182,7 +15217,6 @@ const ssPzLeft = () => { const tn = G.tn; return tn ? Math.max(0, Math.min(tn.t0
 function ssPzHTML(tn, tv, step){
   const P = G.pz, c = G.cfg, me = myId(), host = NET.role === 'host' && !tv, cd = ssCd(tn), mine = !tv && cd === me && ssHead(), dev = !tv && tn.dev === me, ic = k => `<i class="ss-pz-i ${k}">${ssI('phone', 1.8)}</i>`, T = (i, t, x, b) => `${i}<strong class="ss-pz-b">${t}</strong><p class="ss-pz-t">${x}</p>${b ? `<div class="ss-pz-a">${b}</div>` : ''}`, go = (t, f, pri) => `<button class="nbtn ${pri ? 'pri' : ''} press" data-ss="pzgo" ${f ? 'data-f="1"' : ''}>${t}</button>`;
   if (P.why === 'gone' && !(mine && P.id === me && ssHasDev(me))) return ssAwHTML(P.id) + (ssHasDev(P.id) && (host || dev && !tv) ? `<div class="ss-pz-a">${go('Continuar', 0, 1)}</div>` : '');
-  if (P.why === 'host') return T(ic(''), 'Partida pausada', `O tempo parou em ${tmTx(Math.ceil(ssPzLeft() / 1000))}.`, host ? go('Continuar', 0, 1) : '');
   const way = c.gest === 'tilt' ? 'Depois, incline: para baixo acertou, para cima pula.' : '', first = tn.t0 > gNow(), q = first ? 'O tempo só começa com ele deitado na testa.' : 'O tempo parou e continua quando ele estiver deitado na testa.';
   if (mine) return step === 'deit' ? T(ic('ss-pz-dt'), 'Deite o celular', q, '<button class="nbtn press ss-pz-l" data-ss="turnme">Minha tela não gira</button>')
     : step === 'ask' ? T(ic('ss-pz-tl'), 'Falta ligar o sensor', 'Toque no botão e permita o movimento, para o celular perceber a inclinação.', `<button class="nbtn pri press" data-ss="sens">Ligar o sensor</button>${go('Jogar com toques')}`)
@@ -15190,7 +15224,7 @@ function ssPzHTML(tn, tv, step){
   return T(ic('ss-pz-dt'), `Esperando ${ssNm(cd)}`, first ? 'O tempo começa quando o celular estiver deitado na testa.' : 'O tempo parou e continua quando o celular estiver deitado.', host ? go(first ? 'Começar assim mesmo' : 'Continuar assim mesmo', 1) : '');
 }
 function ssPzSync(el, tn, tv){
-  const P = G.pz && !G.pz.go && tn.st === 'go' ? G.pz : null, st = (el._ly || {}).step || '', k = P ? [P.at, P.why, P.id, ssHasDev(P.id), P.why === 'gone' ? 0 : st].join() : ''; let n = el._pz;
+  const P = G.pz && !G.pz.go && !pzFull() && tn.st === 'go' ? G.pz : null, st = (el._ly || {}).step || '', k = P ? [P.at, P.why, P.id, ssHasDev(P.id), P.why === 'gone' ? 0 : st].join() : ''; let n = el._pz;
   if ((el._pzk || '') !== k){ el._pzk = k; if (tv) el.classList.toggle('ss-pzh', !!P);
     if (!P){ el._pz = null; if (n) winBye(n, () => n.remove(), [{opacity:1}, {opacity:0}], {duration:260, easing:'ease-in'}); }
     else { const old = n && n.firstElementChild; if (!n){ n = el._pz = document.createElement('div'); n.className = 'ss-pz' + (tv ? ' ss-pztv' : ''); el.append(n); if (!calm()) n.animate([{opacity:0}, {opacity:1}], {duration:260, easing:'ease-out'}); }
@@ -15198,7 +15232,7 @@ function ssPzSync(el, tn, tv){
       if (old && !calm()){ old.classList.add('ss-pz-o'); old.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(-14px)'}], {duration:180, easing:'ease-in', fill:'forwards'}).onfinish = () => old.remove(); } else if (old) old.remove();
       if (!calm()) b.animate([{opacity:0, transform:'translateY(16px) scale(.97)'}, {opacity:1, transform:'none'}], {duration:360, delay: old ? 130 : 60, easing:'cubic-bezier(.2,1.1,.4,1)', fill:'backwards'}); } }
   // a volta: 3, 2, 1 por cima da vez, e só então o tempo anda
-  const g = G.pz && G.pz.go, c = el._pzc, now = hostNow(); if (tv) el.classList.toggle('ss-pzd', !!g && now < g && G.pz.at >= tn.t0);
+  const g = !pzFull() && G.pz && G.pz.go, c = el._pzc, now = hostNow(); if (tv) el.classList.toggle('ss-pzd', !!g && now < g && G.pz.at >= tn.t0);
   if (g && G.pz.at >= tn.t0 && now < g){ const i = Math.ceil((g - now) / 1000); let o = c; if (!o){ o = el._pzc = {w: document.createElement('div'), n: 9}; o.w.className = 'ss-cdw ss-pzc'; o.w.innerHTML = '<div class="ss-over ss-cdo"></div>'; el.append(o.w); o.over = o.w.firstChild; void o.w.offsetWidth; o.w.classList.add('on'); }
     if (i !== o.n && i <= 3){ o.n = i; SsStage.prototype.overShow.call(o, `<div class="ss-big n">${i}</div>`, 700); if (tv || ssCd(tn) === myId() || tn.dev === myId() || NET.role === 'host') ssSnd('beep'); } }
   else if (c){ el._pzc = null; c.w.classList.remove('on'); if (G.pz){ c.w.remove(); return; } SsStage.prototype.goShow.call(c); ssSnd('go'); setTimeout(() => c.w.remove(), 720); }
@@ -18147,8 +18181,8 @@ function imJudge(){ const I = IMD.imps; return !I.includes(myId()) && G.pl.inclu
 function imArm(){
   if (NET.role !== 'host' || !imOn()){ hostClear(IMH.t); IMH.t = 0; IMH.k = ''; return; }
   const k = [G.gid, G.phase, G.round, G.spin, G.step, G.ci, G.ri, G.til, G.sh ? G.sh.at : ''].join('|'); if (k === IMH.k) return; IMH.k = k; hostClear(IMH.t); IMH.t = 0;
-  if (G.til) IMH.t = hostLater(() => { IMH.t = 0; IMH.k = ''; imNext(); }, Math.max(40, G.til - Date.now()));
-  hostClear(IMH.sh); if (G.phase === 'clue' && G.sh){ const at = G.sh.at; IMH.sh = hostLater(() => { if (imOn() && G.phase === 'clue' && G.sh && G.sh.at === at) imClue(1); }, Math.max(40, at + IM_SH - Date.now())); return; }
+  if (G.til) IMH.t = hostLater(() => { IMH.t = 0; IMH.k = ''; imNext(); }, Math.max(40, G.til - hostNow()));
+  hostClear(IMH.sh); if (G.phase === 'clue' && G.sh){ const at = G.sh.at; IMH.sh = hostLater(() => { if (imOn() && G.phase === 'clue' && G.sh && G.sh.at === at) imClue(1); }, Math.max(40, at + IM_SH - hostNow())); return; }
   imClueT(); imCheck();   // fase ou vez nova pode começar com alguém já fora da sala, ou com alguém de volta esperando para entrar
 }
 /* tempo para a dica (cfg.ctime): cada vez tem o seu, e ele só começa quando a pessoa já está em cena (imClueA).
@@ -18157,7 +18191,7 @@ const imClueA = () => G.ci ? 650 : G.step > 1 ? IM_WH + 650 : 1350;
 function imClueT(){
   if (G.phase !== 'clue' || !G.cfg.ctime || G.ci >= G.order.length) return; const k = [G.gid, G.spin, G.step, G.ci, G.at].join('|'); if (k === IMH.ck) return;
   const back = !IMH.ck && (TM.run || TM.paused); IMH.ck = k; hostClear(IMH.ct); IMH.on = back ? k : ''; if (back) return; if (TM.run && tmLeft() < 900) stopTimer();   // recarregou a página no meio da vez: o relógio voltou com a sessão
-  IMH.ct = hostLater(() => { if (imOn() && G.phase === 'clue' && IMH.ck === k){ IMH.on = k; startTimer(G.cfg.ctime * 1000); } }, Math.max(0, G.at + imClueA() - Date.now()));
+  IMH.ct = hostLater(() => { if (imOn() && G.phase === 'clue' && IMH.ck === k){ IMH.on = k; startTimer(G.cfg.ctime * 1000); } }, Math.max(0, G.at + imClueA() - hostNow()));
 }
 function imClueOff(){ hostClear(IMH.ct); IMH.ck = IMH.on = ''; if (TM.run || TM.paused) stopTimer(); }
 function imNext(){
@@ -18199,7 +18233,7 @@ function imJoin(){
 }
 /* falta alguém? Chamado a cada ação, a cada fase ou vez nova e quando alguém entra ou sai */
 function imCheck(){
-  if (NET.role !== 'host' || !imStaged()) return; imLoad(); imJoin(); const on = imHere(), now = Date.now(); let ch = false; const til = ms => { if (!G.til){ G.til = now + ms; ch = true; } };
+  if (NET.role !== 'host' || !imStaged()) return; imLoad(); imJoin(); const on = imHere(), now = hostNow(); let ch = false; const til = ms => { if (!G.til){ G.til = now + ms; ch = true; } };
   if (G.phase === 'pay'){ if (!G.pr.k && !G.til && G.pr.how === 'me' && !G.pr.who.some(gOnline)) prPick(pick(G.pr.K)); return; }   // quem ia escolher saiu
   if (G.phase === 'card' && on.length && on.every(id => G.seen.includes(id))) til(1000);
   if (G.phase === 'write' && on.length && on.every(id => G.voted.includes(id)) && !G.til){ if (TM.run || TM.paused) stopTimer(); til(900); }
@@ -18381,7 +18415,7 @@ class ImDark {
 const IM_EO = 'cubic-bezier(.2,.8,.3,1)', IM_SPRING = window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0,1)') ? 'linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.077 20.5%,1.121,1.149 24.3%,1.159,1.163 27%,1.154,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)' : 'cubic-bezier(.3,1.5,.5,1)';
 const imEl = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; }, imPop = u => 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
 const im$ = (s, r) => r.querySelector(s), im$$ = (s, r) => [...r.querySelectorAll(s)];
-const IM_X = '<svg class="im-xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', IM_CTI = '<svg class="im-hbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
+const IM_X = '<svg class="im-xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const IM_TL = 'Dicas da rodada', IM_UP = '<svg class="im-lbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
 const imWr = () => !!G && G.cfg.cl !== 'say', imCl2 = id => (G.cl || []).filter(c => c[1] === id);
 /* linha do tempo das dicas: por volta (na ordem em que saíram) ou por pessoa */
@@ -18693,7 +18727,7 @@ class ImStage {
 }
 
 /* ---------- textos e botões ---------- */
-const imSay = x => `<span class="im-fx">${x}</span>`, imHB = () => NET.role === 'host' ? `<button class="im-hb" data-im="ctl" aria-label="Controles do anfitrião">${IM_CTI}</button>` : '';
+const imSay = x => `<span class="im-fx">${x}</span>`;
 const imGap = s => imMine() ? '<span class="im-sp0"></span>' : '';   // lugar da carta que mora no rodapé
 const imCard = r => { const c = G.cat ? `<small class="im-c1">Categoria: ${esc(G.cat)}</small>` : ''; return r.i ? `${c}<span class="im-c2">Você é o impostor</span><i class="im-c3">${r.m && r.m.length ? `Com você: ${esc(imNames(r.m))}` : c ? 'Finja que sabe a palavra.' : 'Descubra a palavra pelas dicas.'}</i>` : `${c}<span class="im-c2">${esc(r.w)}</span><i class="im-c3">Dê uma dica sem entregar.</i>`; };
 const imAskT = () => `${MV.imRq === G.gid + G.spin ? caOn() ? 'Pediu veto' : 'Pediu troca' : caOn() ? 'Pedir veto' : 'Pedir troca'}<small class="im-bs">${G.rq} de ${imNeed()}</small>`;
@@ -18725,7 +18759,7 @@ const IM_PH = {
     s.rd = s.key; s.live();
   },
   async clue(s, t){
-    s.cls(null, 'on-m', 1); s.room.mood('talk'); s.card(imMine() || imIn() ? 2 : 0); s.ci = -1; s.put(''); s.foot(imGap() + imSay(imAgain() ? 'As dicas vão recomeçar' : 'As dicas vão começar') + imHB()); if (!imAgain()) s.seats(s.ids(), {st:14}); s.title('Dicas', imClueSub(s)); if (imAgain()) await imWheel(s, t); else if (!G.ci) await s.til(700, t); s.night(1); if (!G.ci) s.snd('apaga'); s.rd = s.key; s.live();
+    s.cls(null, 'on-m', 1); s.room.mood('talk'); s.card(imMine() || imIn() ? 2 : 0); s.ci = -1; s.put(''); s.foot(imGap() + imSay(imAgain() ? 'As dicas vão recomeçar' : 'As dicas vão começar')); if (!imAgain()) s.seats(s.ids(), {st:14}); s.title('Dicas', imClueSub(s)); if (imAgain()) await imWheel(s, t); else if (!G.ci) await s.til(700, t); s.night(1); if (!G.ci) s.snd('apaga'); s.rd = s.key; s.live();
   },
   /* todos escrevem ao mesmo tempo, em segredo */
   async write(s, t){
@@ -18734,7 +18768,7 @@ const IM_PH = {
   },
   /* todas aparecem juntas: cada pessoa vai para a sua linha e as dicas viram uma atrás da outra */
   async read(s, t){
-    const L = s.ids(), N = L.filter(i => (G.cl || []).some(c => c[0] === G.step && c[1] === i)); s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.put(''); s.fly1 = ''; s.lit = new Set(); s.title('As dicas da mesa', imClueSub(s)); s.board(1, {st:14}); s.snd('junta', 1); s.foot(imGap() + imSay('Abrindo as dicas') + imHB()); await s.til(800, t); const g = Math.min(260, 2200 / Math.max(1, N.length));
+    const L = s.ids(), N = L.filter(i => (G.cl || []).some(c => c[0] === G.step && c[1] === i)); s.cls(null, 'on-m', 1); s.card(imIn() ? 2 : 0); s.put(''); s.fly1 = ''; s.lit = new Set(); s.title('As dicas da mesa', imClueSub(s)); s.board(1, {st:14}); s.snd('junta', 1); s.foot(imGap() + imSay('Abrindo as dicas')); await s.til(800, t); const g = Math.min(260, 2200 / Math.max(1, N.length));
     for (let k = 0; k < N.length; k++){ await s.til(800 + k * g, t); s.lit.add(N[k]); s.fill(); s.snd('pulo', k); s.puff(N[k], 1.14, {duration:340}); } L.forEach(i => s.lit.add(i)); await s.til(1100 + N.length * g, t); s.rd = s.key; s.live();
   },
   async decide(s, t){
@@ -18766,22 +18800,22 @@ const IM_PH = {
     s.rd = s.key; s.live();
   },
   async reveal(s, t){
-    const rv = G.rv, T = imTimes(rv), L = s.ids(), A = s.A, wide = s.wide, tv = s.tv, I = G.imps || [], has = L.filter(i => rv.to[i]), got = {}; imTally2(s, rv); s.cls(null, 'on-m', 1); s.foot(imSay(rv.sus.length ? 'Contando os votos' : 'Ninguém votou') + imHB());
+    const rv = G.rv, T = imTimes(rv), L = s.ids(), A = s.A, wide = s.wide, tv = s.tv, I = G.imps || [], has = L.filter(i => rv.to[i]), got = {}; imTally2(s, rv); s.cls(null, 'on-m', 1); s.foot(imSay(rv.sus.length ? 'Contando os votos' : 'Ninguém votou'));
     const top = await imCount(s, rv, T, t, has, got);
-    if (top.length > 1) s.title(rv.again ? 'Empate!' : 'Empate de novo', rv.again ? 'A mesa vota outra vez, só entre eles' : `Ninguém foi acusado`); if (rv.again){ s.foot(imSay('Empate: vai ter outra votação') + imHB()); return; }
+    if (top.length > 1) s.title(rv.again ? 'Empate!' : 'Empate de novo', rv.again ? 'A mesa vota outra vez, só entre eles' : `Ninguém foi acusado`); if (rv.again){ s.foot(imSay('Empate: vai ter outra votação')); return; }
     await s.til(T.s, t); const cx = A.x + A.w / 2, y = A.y + A.h * (wide ? .4 : .46), z = Math.min(wide ? A.h * .48 : A.h * (L.length > 9 ? .32 : .36), wide ? A.w * .3 : A.w * .56); s.acc = [cx, y, z];
     const spot = (id, a, b, sub) => { s.night(1); s.e.classList.remove('im-chit', 'im-cmis'); s.shades(.8, id); s.halo(cx, y, z); s.room.mood('tense'); s.dark.to({a:.42, x: cx, y, r: z * .72}, 900); s.crowd(L.filter(i => i !== id), {o:.92}); s.at(id, cx, y, z, {n:false, zi:9, d:800}); s.look(cx, y); s.title(a, b); };
     const drop = (id, from) => { s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(id, 'grin'); I.forEach(j => { if (j !== id){ s.face(j, 'grin'); s.fall(j, 'none'); } }); s.fall(id, from); s.flood(cx, y, 'im-chit'); s.bits(cx, y); s.room.mood('red'); };
     const clearTally = () => { s.put(''); has.forEach(i => { const v = s.VF[i]; if (!v) return; if (rv.to[i] === rv.acc){ v.e.style.setProperty('--d', '.7s'); v.e.style.transform = `translate(${cx}px,${y}px) scale(.1)`; } }); Object.values(s.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), s.still ? 0 : 320); }); s.VF = {}; };
     clearTally(); const acc = rv.acc;
     if (acc){
-      const cnt = has.filter(i => rv.to[i] === acc).length; spot(acc, gName(acc), cnt + (cnt === 1 ? ' voto' : ' votos')); s.snd('vez', 0); s.foot(imSay('Quem está atrás da máscara?') + imHB()); const p = s.P[acc];
+      const cnt = has.filter(i => rv.to[i] === acc).length; spot(acc, gName(acc), cnt + (cnt === 1 ? ' voto' : ' votos')); s.snd('vez', 0); s.foot(imSay('Quem está atrás da máscara?')); const p = s.P[acc];
       await s.til(T.r, t); s.snd('rufar'); s.look(-999, p.Y, acc); s.an(p.k, Array.from({length:19}, (_, i) => ({transform:`rotate(${(i % 2 ? 1 : -1) * i * .28}deg) translateY(${i % 2 ? i * .06 : 0}px)`})), {duration:1450}); s.run(520, () => s.look(9999, p.Y, acc));
       await s.til(T.e, t); s.snd('escorrega'); s.cls(acc, 'wide', 1); s.an(p.k, [{transform:'none', easing:'cubic-bezier(.4,0,.2,1)'}, {transform:'rotate(-27deg)', offset:.45, easing:'cubic-bezier(.3,1.4,.5,1)'}, {transform:'rotate(-19deg)', offset:.75}, {transform:'rotate(-22deg)'}], {duration:760, fill:'forwards'});
       await s.til(T.c, t); s.look(cx, y, acc); s.an(p.o, [{transform:'none'}, {transform:'scale(1.16)', offset:.3}, {transform:'scale(.96)', offset:.6}, {transform:'none'}], {duration:560, easing:'ease-out'}); s.snd(rv.hit ? 'cai' : 'inocente');
       if (rv.hit) drop(acc, 'rotate(-22deg)'); else { s.dark.to({a:0}, 220); s.halo(0, 0, 0); s.face(acc, 'sad'); s.fall(acc, 'rotate(-22deg)'); s.flood(cx, y, 'im-cmis'); s.room.mood('teal'); }
       L.filter(i => i !== acc).forEach((i, k) => { s.cls(i, 'wide', 1); s.hop(i, -16, {duration:380, delay: k * 22}); }); s.put(''); const one = I.length < 2, lst = G.cfg.last !== 'no';
-      s.run(470, () => s.veil(rv.hit ? one ? 'Era o impostor!' : 'Era impostor!' : 'Era inocente!', rv.hit ? lst ? 'Mas ainda tem a última chance' : `A palavra era ${G.word}` : one ? 'O impostor continua entre vocês' : 'Os impostores continuam entre vocês')); s.foot(imSay(rv.hit ? 'A mesa acertou' : 'A mesa errou') + imHB()); if (rv.hit) return;
+      s.run(470, () => s.veil(rv.hit ? one ? 'Era o impostor!' : 'Era impostor!' : 'Era inocente!', rv.hit ? lst ? 'Mas ainda tem a última chance' : `A palavra era ${G.word}` : one ? 'O impostor continua entre vocês' : 'Os impostores continuam entre vocês')); s.foot(imSay(rv.hit ? 'A mesa acertou' : 'A mesa errou')); if (rv.hit) return;
     } else { s.shades(.5); s.crowd(L, {o:1}); s.cw = Math.min(A.w, s.cw); s.title(rv.sus.length ? 'Empate de novo' : 'Ninguém votou', 'Ninguém foi acusado'); s.snd('inocente'); }
     if (!I.length) return; const im = I[0]; await s.til(T.m + (acc ? 0 : 450), t); if (acc){ const p = s.P[im], q = [p.X, p.Y, p.z]; s.cls(null, 'wide', 0); s.put(''); spot(im, gName(im), I.length > 1 ? 'Escaparam desta' : 'Escapou desta'); s.at(acc, q[0], q[1], q[2], {n:false, d:800}); } else { s.put(''); spot(im, gName(im), I.length > 1 ? 'Escaparam desta' : 'Escapou desta'); }
     s.snd('vez', 2); await s.til(T.i, t); s.snd('cai'); drop(im, 'none'); s.run(470, () => s.veil(`${I.length > 1 ? 'Eram' : 'Era'} ${imNames(I)}!`, `A palavra era ${G.word}`));
@@ -18801,7 +18835,7 @@ const IM_PH = {
     W.forEach((x, i) => { const f = q[i] / Q, b = s.wide ? {x: A.x + p * (A.w + g), y: A.y, w: f * (A.w + g) - g, h: A.h} : {x: A.x, y: A.y + p * (A.h + g), w: A.w, h: f * (A.h + g) - g}; p += f; const hd = s.wide ? tv ? 128 : 92 : 0, lw = s.wide ? 0 : tv ? 170 : 104;
       out.push(`<div class="im-bx ${s.wide ? 'ce' : ''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;${s.wide ? 'padding-top:' + (tv ? 18 : 10) + 'px' : ''}"><div class="im-bi" style="width:${s.wide ? '100%' : lw - 12 + 'px'}"><em class="im-be">${x[1] ? '+' + x[1] : '0'}</em><span class="im-bt2" style="font-size:${tv ? 22 : 14}px">${x[0]}</span></div></div>`);
       s.grid(x[2], s.wide ? {x: b.x + 6, y: b.y + hd, w: b.w - 12, h: b.h - hd - 8} : {x: b.x + lw, y: b.y + 4, w: b.w - lw - 6, h: b.h - 8}, tv ? 88 : 60, tv || !s.land, {free:1, d:760}); }); s.put(out.join('')); s.look(s.W / 2, s.H / 2);
-    s.foot(host ? imBt(s.nxT = imNxT(), 'next', 1) + imHB() : imSay(G.round >= G.cfg.rounds ? 'O resultado vem aí' : 'O anfitrião começa a próxima'));
+    s.foot(host ? imBt(s.nxT = imNxT(), 'next', 1) : imSay(G.round >= G.cfg.rounds ? 'O resultado vem aí' : 'O anfitrião começa a próxima'));
     for (let i = 0; i < W.length; i++){ await s.til(i * 260, t); s.snd('junta', i); } await s.til(3000, t);
     const b1 = {}, b0 = {}; L.forEach(i => { b1[i] = G.totals[i] || 0; b0[i] = Math.max(0, b1[i] - (gain[i] || 0)); }); const sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)), mx = Math.max(1, ...Object.values(b1)), r0 = sort(b0);
     if (gSealed()){ imSeal(s); s.rank(L, gain, imSealMx(), 1); s.snd('junta', 1); s.rkS = JSON.stringify(gain); s.rd = s.key; s.live(); return; }
@@ -18863,42 +18897,42 @@ const IM_LV = {
     const on = imHere(), me = myId(), dn = on.filter(i => G.voted.includes(i)).length, hid = s.tv && tvPriv(), k = G.gid + '|' + G.spin + '|' + G.step, my = MV.imMy && MV.imMy.k === k ? MV.imMy.x : '', sent = G.voted.includes(me) || !!my; if (G.til) s.clkOff();
     if (!hid) s.ids().forEach((i, j) => { if (G.voted.includes(i) && !s.P[i].b.classList.contains('on')){ s.badge(i, IM_CHK); s.snd('conta', j); s.hop(i, -12, {duration:320}); } }); s.q('.im-cnt').forEach(e => { e.textContent = `${dn} de ${on.length} já escreveram`; });
     s.q('.im-my').forEach(e => { if (s.wk !== my && !s.tv){ s.wk = my; const w = s.fr.w - 60; e.innerHTML = my ? `<span class="im-myb" style="font-size:${Math.min(24, w / imWd(my))}px">${esc(my)}</span>` : ''; s.an(e.firstChild, [{opacity:0, transform:'translateY(14px) scale(.8)'}, {opacity:1, transform:'none'}], {duration:420, easing:IM_SPRING}); } });
-    s.foot(imGap() + (!imIn() ? imSay('A mesa está escrevendo') : G.til ? imSay('Todos escreveram') : sent ? imBt('Mudar a dica', 'note', 0) : imBt('Escrever a dica', 'note', 1)) + imHB());
+    s.foot(imGap() + (!imIn() ? imSay('A mesa está escrevendo') : G.til ? imSay('Todos escreveram') : sent ? imBt('Mudar a dica', 'note', 0) : imBt('Escrever a dica', 'note', 1)));
   },
-  read(s){ s.fill(); s.foot(imGap() + (NET.role === 'host' ? imBt('Continuar', 'next', 1) : imSay('Leiam e comentem. O anfitrião continua')) + imHB()); },
+  read(s){ s.fill(); s.foot(imGap() + (NET.role === 'host' ? imBt('Continuar', 'next', 1) : imSay('Leiam e comentem. O anfitrião continua'))); },
   card(s){
     if (s.swp) return; const me = myId(), hid = s.tv && tvPriv(), on = imHere(), dn = on.filter(i => G.seen.includes(i)).length;
     if (!hid || G.til) s.ids().forEach(i => { const p = s.P[i]; if (G.seen.includes(i) && p.e.classList.contains('im-shut')){ s.rouse(p.e); s.hop(i, -14, {duration:320}); } });
     s.q('.im-cnt').forEach(e => { e.textContent = `${dn} de ${on.length} já viram`; }); s.q('.im-rq').forEach(e => { e.innerHTML = `Pedidos de troca: <span class="im-rqn">${G.rq} de ${imNeed()}</span>`; e.style.opacity = G.rq ? 1 : 0; });
-    if (s.tv || !imIn()){ s.foot(imSay(`${dn} de ${on.length} já viram a carta`) + imHB()); return; }
+    if (s.tv || !imIn()){ s.foot(imSay(`${dn} de ${on.length} já viram a carta`)); return; }
     const sn = G.seen.includes(me) || MV.imSeen === G.gid + G.spin, r = imMine(); s.q('.im-hn1').forEach(e => { e.textContent = r ? sn ? `${dn} de ${on.length} já viram` : 'Segure a carta para ver' : 'Recebendo a sua carta'; });
-    s.foot((G.cfg.swap ? imBt(imAskT(), 'ask', 0, MV.imRq === G.gid + G.spin ? 'disabled' : '') : '') + (sn ? imSay(on.length - dn > 0 ? `Falta${on.length - dn > 1 ? 'm' : ''} ${on.length - dn}` : 'Todos viram') : imBt('Já vi', 'seen', 1)) + imHB());
+    s.foot((G.cfg.swap ? imBt(imAskT(), 'ask', 0, MV.imRq === G.gid + G.spin ? 'disabled' : '') : '') + (sn ? imSay(on.length - dn > 0 ? `Falta${on.length - dn > 1 ? 'm' : ''} ${on.length - dn}` : 'Todos viram') : imBt('Já vi', 'seen', 1)));
   },
   clue(s){
     const L = G.order, i = G.ci, note = G.cfg.cl === 'note'; if (i === s.ci){ if (note && G.sh && G.sh.i === i && s.shw !== G.sh.at) imSpoke(s); return; } s.fly1 = ''; s.tlSync(); s.shw = 0; const old = s.ci; s.ci = i;
     if (old >= 0 && old < L.length){ s.cls(L[old], 'tk', 0); if (i > old) s.badge(L[old], IM_CHK); } L.forEach((x, k) => { if (k < i && old < 0) s.badge(x, IM_CHK); if (k >= i) s.badge(x, ''); });
-    if (i >= L.length){ s.cls(null, 'tk', 0); s.night(0); s.halo(0, 0, 0); s.glow(0, 0, 0); s.dark.to({a:0}, 500); s.put('', s.u2); s.dep(''); s.seats(L, {d:640}); s.look(s.C[0], s.C[1]); s.foot(imGap() + imSay('Todos deram a dica') + imHB()); return; }
+    if (i >= L.length){ s.cls(null, 'tk', 0); s.night(0); s.halo(0, 0, 0); s.glow(0, 0, 0); s.dark.to({a:0}, 500); s.put('', s.u2); s.dep(''); s.seats(L, {d:640}); s.look(s.C[0], s.C[1]); s.foot(imGap() + imSay('Todos deram a dica')); return; }
     const id = L[i], tv = s.tv, nx = L.slice(i + 1).find(gOnline), me = id === myId(); s.a0 = G.at + (i ? 0 : G.step > 1 ? IM_WH : 700); s.late = Math.max(0, hostNow() - s.a0); s.night(1); s.seats(L, {d:600}); const f = s.fr, T = G.cfg.ctime > 0, cz = tv ? 62 : s.land ? 28 : f.h < 380 ? 32 : 40, nm = (tv ? 66 : s.land ? 42 : 54) + (T ? cz * (tv ? 1.05 : .8) : note ? tv ? 44 : s.land ? 14 : 24 : 0), gx = tv ? 18 : 10, z = Math.min(tv ? 178 : s.land ? 104 : 150, (f.h - nm - gx * 2) / 1.5, (f.w - gx * 2) / 1.5), y = f.y + (f.h - nm - z * 1.5) / 2 + z * .75, fs = Math.min(tv ? 34 : s.land ? 20 : 26, (f.w - gx * 2) / imWd(gName(id)) / 1.04);
     s.at(id, s.C[0], y, z, {n:false, zi:8, d:600}); s.shades(.74, id); s.glow(s.C[0], y, z * 2.5); s.sy = y + z * .75 + 8 + fs * 1.15 + (tv ? 34 : s.land ? 18 : 26); s.halo(0, 0, 0); s.dark.to({a:.62, x: s.C[0], y, r: z * .16}, 190, u => u); s.run(400, () => { if (s.ci !== i) return; s.halo(s.C[0], y, z); s.dark.to({a:.36, x: s.C[0], y: y + 4, r: z * 1.02}, 480, imPop); });
     s.cls(id, 'tk', 1); s.an(s.P[id].o, [{transform:'none'}, {transform:'translateY(7%) rotate(9deg)', easing:'cubic-bezier(.3,0,.3,1)'}, {transform:'none'}], {duration:620, delay:520, easing:'cubic-bezier(.3,0,.3,1)'}); s.look(s.C[0], y); s.look(s.P[id].X, s.P[id].Y, id);
     s.put(`<div class="im-tx im-sp" style="left:${note ? f.x : s.A.x}px;right:auto;width:${note ? f.w : s.A.w}px;top:${y + z * .75 + 8}px;font-size:${fs}px">${esc(gName(id))}${T ? '' : IM_ORN}</div>`, s.u2); if (T){ s.clkOff(); s.run(Math.max(0, G.at + imClueA() - 60 - hostNow()), () => { if (s.ci === i && !G.til) s.clk(s.C[0], y + z * .75 + 8 + fs * 1.15 + (tv ? 36 : s.land ? 9 : 16) + cz / 2, cz, Math.max(0, Math.min(tv ? 150 : 120, f.w / 2 - cz * 1.3 - 32))); }); } s.dep(nx ? gName(nx) : ''); s.title('Dicas', imClueSub(s) + (tv ? nx ? ` · Depois: ${gName(nx)}` : ' · Última dica da volta' : '')); s.snd('vez', i);
     if (me && navigator.vibrate && !s.still) try{ navigator.vibrate(60); }catch(_){}
-    s.foot(imGap() + (me ? note ? (G.cfg.clo ? imBt('Só falei', 'clue', 0) : '') + imBt(G.cfg.clo ? 'Escrever' : 'Escrever a dica', 'note', 1) : imBt('Já dei a dica', 'clue', 1) : NET.role === 'host' ? imBt('Passar a vez', 'clue', 0) : imSay(`É a vez de ${esc(gName(id))}`)) + imHB());
+    s.foot(imGap() + (me ? note ? (G.cfg.clo ? imBt('Só falei', 'clue', 0) : '') + imBt(G.cfg.clo ? 'Escrever' : 'Escrever a dica', 'note', 1) : imBt('Já dei a dica', 'clue', 1) : NET.role === 'host' ? imBt('Passar a vez', 'clue', 0) : imSay(`É a vez de ${esc(gName(id))}`)));
   },
   decide(s){
     const D = G.dec, me = myId(), tv = s.tv, hid = tv && tvPriv(), Z = s.q('.im-dz'), L = s.ids(); if (Z.length < 2) return; const c = [L.filter(i => D[i] === 0), L.filter(i => D[i] === 1)]; let ch = false;
     L.forEach(i => { if (i in D && s.dc[i] !== D[i]){ s.dc[i] = D[i]; ch = true; if (hid) return; if (s.hp){ s.badge(i, ''); s.badge(i, `<svg class="im-bdi im-bk${D[i]}" viewBox="-30 -24 60 48">${IM_DI[D[i]]}</svg>`); } else s.shade(i, 0); s.snd('pulo', D[i]); s.an(im$(tv ? '.im-di' : '.im-db', Z[D[i]]), [{transform:'none'}, {transform:'scale(1.05)', easing:IM_EO}, {transform:'none'}], {duration:380}); } });
     if (ch){ [0, 1].forEach(q => { const r = s.B[q]; if (!hid && !s.hp) s.grid(c[q], {x: r.x + 8, y: r.y + s.dh, w: r.w - 16, h: r.h - s.dh - 4}, tv ? 84 : 58, false, {st:0, d:520, row:1}); im$$('.im-pip', Z[q]).forEach((e, k) => e.classList.toggle('on', k < c[q].length)); im$('.im-po', Z[q]).style.opacity = .3 + .7 * Math.min(1, c[q].length / s.dN); }); if (!hid && !s.hp) s.grid(L.filter(x => !(x in D)), s.M, tv ? 70 : 46, false, {st:0, d:520, free:1}); }
     im$$('.im-db', s.ui).forEach((e, q) => e.classList.toggle('on', D[me] === q % 2));
-    if (G.dw != null && s.dwS == null){ const w = s.dwS = G.dw; s.snd('acende'); Z.forEach((e, q) => e.classList.add(q === w ? 'im-win' : 'im-los')); if (!s.hp) c[1 - w].forEach(i => s.shade(i, .86)); s.title(w ? 'Hora de votar' : 'Mais uma volta', G.dby ? 'O anfitrião decidiu' : `${c[w].length} de ${L.length} escolheram`); s.foot(imGap() + imSay(w ? 'Hora de votar' : 'Mais dicas antes de votar') + imHB()); }
-    else if (G.dw == null){ const f = s.dN - Math.max(c[0].length, c[1].length); s.foot(imGap() + imSay(!imIn() ? 'A mesa está decidindo' : me in D ? `Falta${f > 1 ? 'm' : ''} ${f} para decidir` : 'Toque no lado que você prefere') + imHB()); }
+    if (G.dw != null && s.dwS == null){ const w = s.dwS = G.dw; s.snd('acende'); Z.forEach((e, q) => e.classList.add(q === w ? 'im-win' : 'im-los')); if (!s.hp) c[1 - w].forEach(i => s.shade(i, .86)); s.title(w ? 'Hora de votar' : 'Mais uma volta', G.dby ? 'O anfitrião decidiu' : `${c[w].length} de ${L.length} escolheram`); s.foot(imGap() + imSay(w ? 'Hora de votar' : 'Mais dicas antes de votar')); }
+    else if (G.dw == null){ const f = s.dN - Math.max(c[0].length, c[1].length); s.foot(imGap() + imSay(!imIn() ? 'A mesa está decidindo' : me in D ? `Falta${f > 1 ? 'm' : ''} ${f} para decidir` : 'Toque no lado que você prefere')); }
   },
   vote(s){
     const on = imHere(), dn = G.voted.filter(gOnline).length, me = myId(), v = G.voted.includes(me) || MV.imV === G.gid + G.spin + '|' + G.ri;
     if (G.til) s.clkOff();
     if (s.tv){ if (!tvPriv()) G.voted.forEach((i, k) => { if (s.P[i] && !s.P[i].b.classList.contains('on')){ s.badge(i, IM_CHK); s.snd('conta', k); } }); s.q('.im-cn2').forEach(e => { e.textContent = `${dn} de ${on.length} votaram`; }); return; }
-    if (!imIn()){ s.foot(imSay(`${dn} de ${on.length} votaram`) + imHB()); return; }
-    s.voting = !v; s.foot(imGap() + (v ? imSay(dn >= on.length ? 'Todos votaram' : `Voto confirmado · ${dn} de ${on.length}`) : imBt('Confirmar', 'vote', 1, s.pick ? '' : 'disabled')) + imHB());
+    if (!imIn()){ s.foot(imSay(`${dn} de ${on.length} votaram`)); return; }
+    s.voting = !v; s.foot(imGap() + (v ? imSay(dn >= on.length ? 'Todos votaram' : `Voto confirmado · ${dn} de ${on.length}`) : imBt('Confirmar', 'vote', 1, s.pick ? '' : 'disabled')));
   },
   last(s){
     const me = myId(), id = s.lid, tv = s.tv, V = G.rp, type = G.cfg.last === 'type', mine = (G.imps || []).includes(me), judge = G.jd === me, r = imMine(), vc = tv ? s.vc : s.cd; if (!vc) return;
@@ -18907,7 +18941,7 @@ const IM_LV = {
       if (!tv){ const see = judge && r && !r.i; s.text(see ? `<small class="im-c1">A palavra é</small><span class="im-c2">${esc(r.w)}</span>` : ''); s.run(see && !s.cd.classList.contains('op') ? 500 : 0, () => s.cd.classList.toggle('op', !!see && !G.rp)); }
       if (G.gs && s.gsS !== G.gs){ s.gsS = G.gs; const p = s.P[id], o = `<div class="im-bl" style="left:${p.X}px;top:${p.Y + p.z * .5 + (tv ? 18 : 12)}px">${esc(G.gs)}</div>`; const e = imEl('', o).firstChild; e.classList.add('im-it'); s.ui.append(e); s.an(e, [{opacity:0, transform:'translate(-50%,16px)'}, {opacity:1, transform:'translate(-50%,0)'}], {duration:460, easing:IM_EO}); s.snd('pulo', 1); }
       const wait = G.til ? 'Igual à palavra!' : judge ? '' : NET.role === 'host' && !tv && mine ? `Você é impostor: ${esc(gName(G.jd))} marca` : `${esc(gName(G.jd))} marca se acertou`; s.title('Última chance', G.gs ? judge && !G.til ? 'É a mesma palavra?' : 'Conferindo a resposta' : G.tup ? 'O tempo acabou. Qual é a palavra?' : type ? 'Digite a palavra' : 'Diga a palavra em voz alta');
-      const jb = imVb('Errou', 'no', 'no') + imVb('Acertou', 'ok', 'ok'); s.foot(!type ? judge ? jb + imHB() : imSay(mine ? `Fale alto! ${wait}` : wait) + imHB() : G.gs ? G.til ? imSay(wait) + imHB() : judge ? jb + imHB() : imSay(wait) + imHB() : mine ? imBt('Responder', 'guess', 1) + imHB() : imSay('Esperando a resposta') + imHB()); return;
+      const jb = imVb('Errou', 'no', 'no') + imVb('Acertou', 'ok', 'ok'); s.foot(!type ? judge ? jb : imSay(mine ? `Fale alto! ${wait}` : wait) : G.gs ? G.til ? imSay(wait) : judge ? jb : imSay(wait) : mine ? imBt('Responder', 'guess', 1) : imSay('Esperando a resposta')); return;
     }
     if (s.vS === V + G.vat) return; const again = !!s.vS; s.vS = V + G.vat; const ok = V === 'ok', t = ++s.tk; s.foot(imSay('')); s.tm.forEach(clearTimeout); s.tm.clear(); s.a0 = G.vat; if (again){ s.e.classList.remove('im-chit', 'im-cvic'); im$$('.im-ve', s.e).forEach(x => x.remove()); if (id){ s.face(id, 'grin'); s.cls(id, 'nk', 1); } }
     (async () => {
@@ -18916,16 +18950,16 @@ const IM_LV = {
       await s.til(again ? 300 : 760, t); s.snd('vira'); if (!tv) s.text(h); vc.classList.add('op'); await s.til(again ? 700 : 1660, t); s.snd(ok ? 'acertou' : 'errou'); if (!tv) s.put(''); s.dark.to({a:0}, 420); s.flood(X, Y, ok ? 'im-chit' : 'im-cvic'); const one = (G.imps || []).length < 2; s.verdict(ok ? 'Acertou!' : 'Errou!', ok ? one ? 'O impostor escapou' : 'Os impostores escaparam' : 'A mesa venceu', ok); s.room.mood(ok ? 'red' : 'calm'); if (!ok) (G.imps || []).forEach(i => s.face(i, 'sad'));
       await s.til(again ? 1100 : 2080, t); const I = G.imps || [], O = s.ids().filter(i => !I.includes(i)); if (ok) O.forEach(i => s.cls(i, 'wide', 1)); (ok ? I : O).forEach((i, k) => s.hop(i, -20, {duration:460, delay: k * 45, iterations:2})); if (!ok) s.bits(s.W / 2, s.A.y + s.A.h * .3, tv ? 34 : 24);
       if (ok){ await s.til(again ? 1600 : 2600, t); I.forEach(i => { s.run(260, () => s.face(i)); s.wear(i); }); s.snd('mascara', 4); }
-      s.foot(NET.role === 'host' ? imBt('Ver os pontos', 'next', 1) + imHB() : imSay('O anfitrião continua'));
+      s.foot(NET.role === 'host' ? imBt('Ver os pontos', 'next', 1) : imSay('O anfitrião continua'));
     })().catch(e => { if (e) throw e; });
   },
   pay: s => prLive(s),
-  score(s){ if (NET.role === 'host' && s.nxT !== imNxT()) s.foot(imBt(s.nxT = imNxT(), 'next', 1) + imHB()); const sl = gSealed(), b = {}; s.ids().forEach(i => { b[i] = imPtV(i); }); const k = JSON.stringify(sl ? G.gain : b); if (k === s.rkS) return; s.rkS = k; s.late = 0; if (sl) s.rank(s.ids(), b, imSealMx()); else s.rank(s.ids().slice().sort((x, y) => b[y] - b[x] || s.ids().indexOf(x) - s.ids().indexOf(y)), b, Math.max(1, ...Object.values(b))); if (s.shK === 'Corrigir os pontos') im$$('.im-hpt', s.e).forEach(e => { const v = String(imPtV(e.dataset.id)); if (e.textContent !== v){ e.textContent = v; s.an(e, [{transform:'scale(1.4)'}, {transform:'none'}], {duration:260}); } }); }
+  score(s){ if (NET.role === 'host' && s.nxT !== imNxT()) s.foot(imBt(s.nxT = imNxT(), 'next', 1)); const sl = gSealed(), b = {}; s.ids().forEach(i => { b[i] = imPtV(i); }); const k = JSON.stringify(sl ? G.gain : b); if (k === s.rkS) return; s.rkS = k; s.late = 0; if (sl) s.rank(s.ids(), b, imSealMx()); else s.rank(s.ids().slice().sort((x, y) => b[y] - b[x] || s.ids().indexOf(x) - s.ids().indexOf(y)), b, Math.max(1, ...Object.values(b))); if (s.shK === 'Corrigir os pontos') im$$('.im-hpt', s.e).forEach(e => { const v = String(imPtV(e.dataset.id)); if (e.textContent !== v){ e.textContent = v; s.an(e, [{transform:'scale(1.4)'}, {transform:'none'}], {duration:260}); } }); }
 };
 /* a dica escrita aparece embaixo de quem deu e depois voa para onde fica guardada */
 function imSpoke(s){
   const i = G.ci, id = G.order[i], c = (G.cl || []).filter(c => c[0] === G.step && c[1] === id)[0]; s.shw = G.sh.at; if (!c) return; s.fly1 = c[0] + id; s.late = Math.max(0, hostNow() - G.sh.at); s.clkOff(); const tx = c[2], fs = Math.min(s.tv ? 36 : s.land ? 20 : 27, (s.fr.w - 40) / imWd(tx)), Y = s.sy; im$$('.im-or', s.u2).forEach(e => { e.style.opacity = 0; });
-  const e = imEl('im-sk', esc(tx)); e.classList.add('im-it'); e.style.cssText = `left:${s.C[0]}px;top:${Y}px;font-size:${fs}px`; s.u2.append(e); s.an(e, [{opacity:0, transform:'translate(-50%,-50%) translateY(-26px) scale(.5)'}, {opacity:1, transform:'translate(-50%,-50%)'}], {duration:520, easing:IM_SPRING}); s.snd('pulo', 1); s.hop(id, -10, {duration:360}); s.foot(imGap() + imSay('Dica anotada') + imHB());
+  const e = imEl('im-sk', esc(tx)); e.classList.add('im-it'); e.style.cssText = `left:${s.C[0]}px;top:${Y}px;font-size:${fs}px`; s.u2.append(e); s.an(e, [{opacity:0, transform:'translate(-50%,-50%) translateY(-26px) scale(.5)'}, {opacity:1, transform:'translate(-50%,-50%)'}], {duration:520, easing:IM_SPRING}); s.snd('pulo', 1); s.hop(id, -10, {duration:360}); s.foot(imGap() + imSay('Dica anotada'));
   const at = s.shw, end = () => { if (s.dead || s.shw !== at) return; s.fly1 = ''; s.tlSync(); }; if (s.old){ end(); return; } s.run(1350, () => { if (s.shw !== at) return; e.remove(); s.keep(id, s.C[0], Y, fs, tx, end); });
 }
 /* o palco segue G: fase nova começa o roteiro dela; na mesma fase, só o que mudou */
@@ -18968,13 +19002,12 @@ const imCT = () => ({
   read: [['Ir para a votação', 'Encerra as dicas agora', 'govote'], ['Trocar a palavra', 'A rodada recomeça para todos', 'swap', 1]],
   clue: [...(G.cfg.cl === 'note' && G.order[G.ci] !== myId() && !G.sh ? [['Anotar por esta pessoa', 'Escreva a dica que ela falou', 'note']] : []), ['Voltar uma vez', 'A pessoa de antes fala de novo', 'prev'], ['Pular esta pessoa', 'Ela fica sem dica nesta volta', 'skip'], ['Ir para a votação', 'Encerra as dicas agora', 'govote'], ['Trocar a palavra', 'A rodada recomeça para todos', 'swap', 1]],
   decide: [['Mais uma volta', 'Decide pela mesa', 'f0'], ['Votar agora', 'Decide pela mesa', 'f1'], ['Trocar a palavra', 'A rodada recomeça para todos', 'swap', 1]],
-  vote: [...(G.cfg.vtime ? [['Mais 30 segundos', 'A conversa ainda não acabou', 'plus']] : []), ['Encerrar a votação', 'Quem não votou fica sem voto', 'close', 1], ['Trocar a palavra', 'A rodada recomeça para todos', 'swap', 1]],
+  vote: [['Encerrar a votação', 'Quem não votou fica sem voto', 'close', 1], ['Trocar a palavra', 'A rodada recomeça para todos', 'swap', 1]],
   reveal: [['Votar de novo', 'Apaga os votos e volta à votação', 'govote', 1]],
   last: G.rp ? [[G.rp === 'ok' ? 'Mudar para Errou' : 'Mudar para Acertou', 'Para um toque errado no veredito', 'flip']] : [],
   pay: prCt(),
   score: [['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts'], ...(IMD && !IMD.b && !ssBanSet().has(normT(IMD.w)) ? [['Banir a palavra', `“${esc(IMD.w)}” não sai mais neste aparelho`, 'ban', 1]] : [])]
 })[G.phase] || [];
-function imCtl(){ const L = [...imCT(), ['Encerrar a partida', 'Vai direto para o resultado final', 'finish', 1]]; IMS.sheet('Controles do anfitrião', L.map(x => `<button class="im-hr" data-im="h-${x[2]}" ${x[3] ? 'data-cf="1"' : ''}><b class="im-hr1">${x[0]}</b><small class="im-hr2">${x[1]}</small></button>`).join('')); }
 function imPts(){ const s = IMS; s.sheet('Corrigir os pontos', `<div class="im-hl">${s.ids().map(i => `<div class="im-hq"><i class="im-hd2" style="background:${avCol(gCard(i))}"></i><span class="im-hn">${esc(gName(i))}</span><button class="im-hm" data-im="p-m" data-id="${esc(i)}" aria-label="Tirar um ponto de ${esc(gName(i))}">−</button><b class="im-hpt" data-id="${esc(i)}">${imPtV(i)}</b><button class="im-hm" data-im="p-p" data-id="${esc(i)}" aria-label="Dar um ponto a ${esc(gName(i))}">+</button></div>`).join('')}</div>`); }
 /* resposta digitada: caixa própria, com o teclado do aparelho */
 function imAskBox(){
@@ -19000,7 +19033,7 @@ function imClick(e){
   if (a === 'prend'){ act({t:'prend'}); return true; }
   if (!s) return true;
   if (a === 'prk'){ if (G.phase === 'pay' && prCh() && !G.pr.k && s.rd === s.key) act({t:'prk', v: t.dataset.v}); } else if (a === 'prt') prThrow(); else if (/^pr[01x]$/.test(a)) act({t: a});
-  else if (a === 'shut') s.shut(); else if (a === 'ctl') imCtl(); else if (a === 'seen') imSeen();
+  else if (a === 'shut') s.shut(); else if (a === 'seen') imSeen();
   else if (a === 'ask'){ if (MV.imRq !== k){ MV.imRq = k; act({t:'rq', d: G.spin}); s.live(); } }
   else if (a === 'clue') act({t:'clue', i: G.ci, s: G.step});
   else if (a === 'd0' || a === 'd1'){ if (G.dw == null && G.dec[myId()] !== +a[1]) act({t:'dec', v: +a[1], s: G.step}); }
@@ -19008,10 +19041,6 @@ function imClick(e){
   else if (a === 'note') imClueBox(); else if (a === 'tl') imTl(); else if (a === 'guess') imAskBox(); else if (a === 'ok' || a === 'no') act({t:'mark', v: a === 'ok'});
   else if (a === 'next'){ const h = Date.now(); if (h - (MV.imNx || 0) > 900){ MV.imNx = h; act({t:'next'}); } }
   else if (a === 'p-m' || a === 'p-p') act({t:'adj', id: t.dataset.id, v: a === 'p-p' ? 1 : -1});
-  else if (a.startsWith('h-') && host){
-    const h = a.slice(2), go = () => { if (!imOn()) return; act(h === 'skip' ? {t:'clue', i: G.ci, s: G.step} : h === 'f0' || h === 'f1' ? {t:'force', v: +h[1]} : h === 'flip' ? {t:'mark', v: G.rp !== 'ok'} : {t: h}); };
-    if (h === 'pts'){ imPts(); return true; } s.shut(); if (h === 'note'){ imClueBox(); return true; } if (t.dataset.cf) confirmBox({title: im$('.im-hr1', t).textContent + '?', text: im$('.im-hr2', t).textContent + '.', ok: 'Confirmar', no: 'Voltar', warn: h === 'finish', onOk: go}); else go();
-  }
   return true;
 }
 /* ---------- preparação ---------- */
@@ -19329,9 +19358,9 @@ function caEnd(){ if (TM.run || TM.paused) stopTimer(); caGo('end', {v0: Date.no
 /* um temporizador só: a fase que acaba sozinha e o começo do relógio da votação, que espera a pergunta ser lida */
 function caArm(){
   if (NET.role !== 'host' || !caOn()){ hostClear(CAH.t); hostClear(CAH.tt); CAH.k = CAH.tk = ''; return; }
-  const k = [G.gid, G.phase, G.spin, G.ri, G.til].join('|'); if (k !== CAH.k){ CAH.k = k; hostClear(CAH.t); if (G.til) CAH.t = hostLater(() => { if (caOn() && G.phase === 'pay' && G.til) prPick(pick(G.pr.K)); else if (caOn() && G.phase === 'pim' && G.til){ caLoad(); caPimDeal(); } else if (caOn() && G.phase === 'vote' && G.til){ caLoad(); if (CAD) caTally(0); else caDeal(1); } }, Math.max(40, G.til - Date.now())); caCheck(); }
+  const k = [G.gid, G.phase, G.spin, G.ri, G.til].join('|'); if (k !== CAH.k){ CAH.k = k; hostClear(CAH.t); if (G.til) CAH.t = hostLater(() => { if (caOn() && G.phase === 'pay' && G.til) prPick(pick(G.pr.K)); else if (caOn() && G.phase === 'pim' && G.til){ caLoad(); caPimDeal(); } else if (caOn() && G.phase === 'vote' && G.til){ caLoad(); if (CAD) caTally(0); else caDeal(1); } }, Math.max(40, G.til - hostNow())); caCheck(); }
   const j = G.phase === 'vote' && caVT() && !G.til ? [G.gid, G.spin, G.ri].join('|') : ''; if (j === CAH.tk) return; const back = !CAH.tk && (TM.run || TM.paused); CAH.tk = j; hostClear(CAH.tt); if (!j || back) return;
-  CAH.tt = hostLater(() => { if (caOn() && G.phase === 'vote' && !G.til && CAH.tk === j) startTimer(G.cfg.vtime * 1000); }, Math.max(0, G.at + (G.ri ? 700 : CA_IN) - Date.now()));
+  CAH.tt = hostLater(() => { if (caOn() && G.phase === 'vote' && !G.til && CAH.tk === j) startTimer(G.cfg.vtime * 1000); }, Math.max(0, G.at + (G.ri ? 700 : CA_IN) - hostNow()));
 }
 /* todos votaram? Quem chega entra na pergunta em andamento; quem saiu não segura a mesa */
 function caCheck(){
@@ -19695,7 +19724,7 @@ const CA_PH = {
   pay: (s, t) => prPay(s, t),
   /* a pimenta salta do ombro de quem pediu para a carta da pergunta, que vem ao meio; ela vira e é o verso apimentado, ferve, e se vê que são três: as cartas se abrem e desviram uma a uma */
   async pim(s, t){
-    const m = G.pm, L = s.ids(), A = s.A0, tv = s.tv, by = m.by, O = L.filter(i => i !== by), T = CA_PM, q = s.qc; s.evOff(); s.put(''); s.pmGo = null; s.room.mood('red'); s.title('Pimenta!', `${gName(by)} apimentou a pergunta ${G.round}`); s.foot(imSay('Lá vem') + imHB());
+    const m = G.pm, L = s.ids(), A = s.A0, tv = s.tv, by = m.by, O = L.filter(i => i !== by), T = CA_PM, q = s.qc; s.evOff(); s.put(''); s.pmGo = null; s.room.mood('red'); s.title('Pimenta!', `${gName(by)} apimentou a pergunta ${G.round}`); s.foot(imSay('Lá vem'));
     if (tv){ const h = 112; s.at(by, ...(s.wide ? [A.x + A.w * .125, A.y + (A.h - h) * .47, 132] : [s.W / 2, A.y + 104, 150]), {zi:3, nw: s.wide ? A.w * .24 : A.w}); s.grid(O, {x: A.x, y: A.y + A.h - h, w: A.w, h}, 70, true); } else if (s.land) s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 46, false); else { const h = Math.min(150, A.h * .27); s.at(by, s.W / 2, A.y + h * .42, Math.min(92, h * .62), {zi:3, nw: A.w}); s.grid(O, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false); }
     const P = s.evs(m.E.length), n = P.length, cx = P.reduce((a, p) => a + p[0], 0) / n, cy = P.reduce((a, p) => a + p[1], 0) / n, [, , w, h] = P[0], fs = Math.min(...m.E.map(e => caFit(e[1], w * .84, h * .21, tv ? 31 : 19, 9))), K = Math.max(.9, Math.min(1.5, A.h * (s.land || s.wide ? .66 : .5) / h, s.W * .62 / w)), cz = Math.min(w * .84, h * .6), at0 = P.map(p => `translate(${cx - p[0]}px,${cy - p[1]}px)`), fan = (i, k) => (i - (n - 1) / 2) * k;
     s.ev = m.E.map((x, i) => { const e = imEl('', caHc(x, i)).firstChild, p = P[i]; e._at = p; e.style.cssText += `;left:${p[0] - w / 2}px;top:${p[1] - h / 2}px;width:${w}px;height:${h}px;opacity:0;--ca-w:${w}px`; const q = im$('.ca-hn', e), c = im$('.ca-bc', e); q.textContent = x[1]; q.style.fontSize = fs + 'px'; c.style.cssText = `width:${cz}px;height:${cz}px;left:${(w - cz) / 2}px;top:${(h - cz) / 2}px`; s.e.append(e); return e; });
@@ -19724,14 +19753,14 @@ const CA_PH = {
   async vote(s, t){
     const L = s.ids(), A = s.A0, tv = s.tv; s.room.mood('calm'); s.put(''); s.title(`Pergunta ${G.round} de ${G.cfg.rounds}`, G.sw ? 'Pergunta vetada: aí vem outra' : G.q.pm ? `Pimenta de ${gName(G.q.pm.by)}${caBet() ? G.cfg.pimr === 'bet' ? ': tudo ou nada' : ': pode valer em dobro' : ''}` : caQc()[1]);
     if (!G.ri){
-      s.foot(imSay('Quem é a cara disso?') + imHB()); if (tv) s.seats(L, {st:14}); else if (s.land) s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 46, false); else s.grid(L, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false);
+      s.foot(imSay('Quem é a cara disso?')); if (tv) s.seats(L, {st:14}); else if (s.land) s.grid(L, {x: A.x, y: A.y, w: A.w * .27, h: A.h}, 46, false); else s.grid(L, {x: A.x, y: A.y + A.h - 74, w: A.w, h: 72}, 46, false);
       const ev = s.ev, hot = q => q && q.pm ? q.pm.k === 'x18' ? 2 : 1 : 0; await s.til(tv ? 320 : 0, t); if (hot(G.q)) s.heat(hot(G.q), s.old); if (ev) s.askEv(); else s.ask('mid'); s.look(...(b => [b.x, b.y])(s.box('mid'))); await s.til(CA_IN, t); s.snd('fita');
     } else { if (tv) s.seats(L); if (!s.qc) s.ask('vote'); }
     if (!s.pmGo) s.heat(0); s.pose('vote'); s.rd = s.key; s.live();
   },
   async reveal(s, t){
     const g = s.g, rv = g.rv, T = caTimes(rv), L = s.ids(), tv = s.tv, wide = s.wide, has = rv.ord || Object.keys(rv.to), W = rv.win, col = g.q.c[2]; if (!s.qc) s.ask('top'); else s.pose('top'); const b = s.box('top'), y0 = b.y + b.h / 2 + (tv ? 24 : 8), A = s.A = {...s.A0, y: y0, h: s.A0.y + s.A0.h - y0};
-    if (has.length){ imTally2(s, {...rv, sus: rv.cand || rv.sus, to: Object.fromEntries(has.map(i => [i, rv.to[i]]))}); s.title(g.cfg.show ? 'Quem votou em quem' : 'Votos sem rosto', caVs(has.length)); s.foot(imSay('Contando os votos') + imHB()); await caCount(s, rv, T, t, has); } else { s.put(''); await s.til(T.vE, t); }
+    if (has.length){ imTally2(s, {...rv, sus: rv.cand || rv.sus, to: Object.fromEntries(has.map(i => [i, rv.to[i]]))}); s.title(g.cfg.show ? 'Quem votou em quem' : 'Votos sem rosto', caVs(has.length)); s.foot(imSay('Contando os votos')); await caCount(s, rv, T, t, has); } else { s.put(''); await s.til(T.vE, t); }
     const fly = () => { s.put(''); Object.values(s.VF).forEach(v => { v.e.style.opacity = 0; setTimeout(() => v.e.remove(), s.still ? 0 : 320); }); s.VF = {}; };
     if (!W.length){
       await s.til(T.vE + (has.length ? 700 : 0), t); fly(); s.night(0); const h = tv ? 100 : s.H < 600 ? 48 : 70; s.grid(L, {x: A.x, y: A.y + h, w: A.w, h: A.h - h}, tv ? 100 : 74, true); s.title(has.length ? 'Sem maioria' : 'Ninguém votou', 'Ninguém pontua nesta'); s.snd('ops');
@@ -19740,14 +19769,14 @@ const CA_PH = {
     await s.til(T.f, t); fly(); const N = W.length, O = L.filter(i => !W.includes(i)); s.night(1); s.shades(.62, ...W); if (O.length) s.crowd(O, {o:1, d:540}); else s.cw = A.w;
     const hh = wide ? 0 : O.length ? A.h * (O.length > 8 ? tv ? .27 : .21 : .17) : 0, Z = {x: A.x + (A.w - s.cw) / 2, y: A.y + hh, w: s.cw, h: A.h - hh * 2}, F = (() => { let B = null; for (let c = 1; c <= N; c++){ const r = Math.ceil(N / c), w = Math.min((Z.w - 16) / c - 12, ((Z.h - 14) / r - 14) / 1.2, tv ? 270 : 230); if (!B || w > B.w) B = {c, r, w}; } return B; })();
     const w = Math.max(44, F.w), h = w * 1.2, pos = W.map((id, i) => { const r = Math.floor(i / F.c), m = r === F.r - 1 ? N - F.c * (F.r - 1) : F.c; return [Z.x + Z.w / 2 + (i % F.c - (m - 1) / 2) * (w + 16), Z.y + Z.h / 2 + (r - (F.r - 1) / 2) * (h + 16)]; }), cx = Z.x + Z.w / 2, cy = Z.y + Z.h / 2;
-    W.forEach((id, i) => s.at(id, pos[i][0], pos[i][1] - h * .1, w * .62, {n:false, zi:9, d:520})); s.look(cx, cy); s.acc = [cx, cy, w]; s.title(N > 1 ? 'Deu empate!' : `É ${gName(W[0])}!`, 'Olha o passarinho'); s.foot(imSay('Olha o passarinho!') + imHB()); s.room.mood('tense'); s.snd('foco');
+    W.forEach((id, i) => s.at(id, pos[i][0], pos[i][1] - h * .1, w * .62, {n:false, zi:9, d:520})); s.look(cx, cy); s.acc = [cx, cy, w]; s.title(N > 1 ? 'Deu empate!' : `É ${gName(W[0])}!`, 'Olha o passarinho'); s.foot(imSay('Olha o passarinho!')); s.room.mood('tense'); s.snd('foco');
     const vf = s.put(pos.map(([x, y]) => `<div class="ca-vf" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"><i class="ca-v1"></i><i class="ca-v2"></i><i class="ca-v3"></i><i class="ca-v4"></i></div>`).join(''), s.u2);
     vf.forEach(e => { e.getAnimations().forEach(a => a.cancel()); s.an(e, [{opacity:0, transform:'scale(1.7)', easing:'cubic-bezier(.2,.8,.3,1)'}, {opacity:1, transform:'scale(.95)', offset:.6, easing:'ease-out'}, {opacity:1, transform:'none'}], {duration:480, fill:'backwards'}); }); s.run(400, () => { s.snd('mira'); vf.forEach(e => e.classList.add('on')); });
     await s.til(T.c, t); s.put('', s.u2); s.snd('clique'); if (!tv && !s.still && !s.old && navigator.vibrate) try{ navigator.vibrate(35); }catch(_){} if (!s.still){ const f = imEl('ca-fl'); s.e.append(f); f.animate([{opacity:0}, {opacity:.96, offset:.07}, {opacity:.9, offset:.16, easing:'cubic-bezier(.2,.6,.4,1)'}, {opacity:0}], {duration:640, fill:'forwards'}).onfinish = () => f.remove(); }
     const cap = g.q.h || 'É a sua cara!'; s.run(70, () => { s.night(0); s.e.classList.add('im-chit'); if (s.idle) s.room.draw(.03); s.room.mood('red'); s.shades(0);
       const P = s.put(pos.map(([x, y], i) => { const n = imNf(W[i], w * .88, w * .1); return `<div class="ca-ph" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;--ca-c:${col};--ca-r:${(i % 2 ? 1 : -1) * (N > 1 ? 1.6 : 2.2)}deg"><i class="ca-pi"></i><span class="ca-pc" style="font-size:${caFit(cap, w * .88, h * .15, w * .115, 6)}px">${esc(cap)}</span>${N > 1 ? `<span class="ca-pn" style="font-size:${Math.min(n.fs, w * .1)}px">${esc(gName(W[i]))}</span>` : ''}</div>`; }).join(''));
       P.forEach((e, i) => { e.getAnimations().forEach(a => a.cancel()); s.an(e, [{transform:'scale(1.24) rotate(5deg)', easing:'cubic-bezier(.3,.7,.3,1)'}, {transform:'scale(.965) rotate(-3.4deg)', offset:.36, easing:'ease-in-out'}, {transform:'scale(1.012) rotate(-1.6deg)', offset:.66, easing:'ease-in-out'}, {transform:'rotate(var(--ca-r))'}], {duration:760}); s.puff(W[i], 1.14, {duration:520, delay:60}); }); });
-    s.bits(cx, cy - h * .2, tv ? 54 : 38); s.title(N > 1 ? `É a cara de ${N === 2 ? 'dois' : N === 3 ? 'três' : N}!` : `É a cara de ${gName(W[0])}!`, caHand() ? 'A mesa apontou' : `${caVs(rv.n)}${N > 1 ? ' cada' : ` de ${rv.m}`}`); s.foot(imSay(N > 1 ? 'Deu empate: todos na foto' : 'Ficou ótima!') + imHB()); O.forEach((i, k) => s.hop(i, -18, {duration:420, delay: 160 + k * 24}));
+    s.bits(cx, cy - h * .2, tv ? 54 : 38); s.title(N > 1 ? `É a cara de ${N === 2 ? 'dois' : N === 3 ? 'três' : N}!` : `É a cara de ${gName(W[0])}!`, caHand() ? 'A mesa apontou' : `${caVs(rv.n)}${N > 1 ? ' cada' : ` de ${rv.m}`}`); s.foot(imSay(N > 1 ? 'Deu empate: todos na foto' : 'Ficou ótima!')); O.forEach((i, k) => s.hop(i, -18, {duration:420, delay: 160 + k * 24}));
     await s.til(T.c + 620, t); const sc = caSc(), P = sc === 'maj' ? rv.hit : sc === 'flee' ? O : W, gp = Math.min(60, 420 / Math.max(1, P.length));
     s.sub(sc === 'maj' && !g.cfg.show ? 'Ponto para quem votou com a maioria' : sc === 'maj' ? N > 1 ? 'Ponto para quem votou neles' : `Ponto para quem votou em ${gName(W[0])}` : sc === 'flee' ? 'Ponto para quem escapou' : N > 1 ? 'Ponto para os mais votados' : `Ponto para ${gName(W[0])}`); P.forEach((i, k) => s.run(k * gp, () => { s.badge(i, '<span class="ca-p1">+1</span>'); s.hop(i, -12, {duration:320}); if (k < 6) s.snd('ponto', k); })); if (caSc() === 'maj' && rv.hit.length) s.ids().forEach(i => { if (!rv.hit.includes(i) && !W.includes(i)) s.shade(i, .38); });
     s.run(P.length * gp + 420, () => { const d = s.pimDbl(); if (d) s.run(P.length * gp + 420 + d, () => s.pimGain()); else s.pimGain(); });
@@ -19755,7 +19784,7 @@ const CA_PH = {
   },
   async score(s, t){
     const L = s.ids(), b0 = {}, b1 = {}, sort = b => L.slice().sort((x, y) => b[y] - b[x] || L.indexOf(x) - L.indexOf(y)); s.gone(); L.forEach(i => { b1[i] = G.totals[i] || 0; b0[i] = Math.min(b1[i], (G.base || {})[i] || 0); }); const mx = Math.max(1, ...Object.values(b1)), r0 = sort(b0);
-    s.title('Placar', `Pergunta ${G.round} de ${G.cfg.rounds}`); s.put(''); s.foot(NET.role === 'host' ? imBt(caNxT(), 'next', 1) + imHB() : imSay('O anfitrião chama a próxima')); s.rank(r0, b0, mx, 1); s.snd('junta', 1);
+    s.title('Placar', `Pergunta ${G.round} de ${G.cfg.rounds}`); s.put(''); s.foot(NET.role === 'host' ? imBt(caNxT(), 'next', 1) : imSay('O anfitrião chama a próxima')); s.rank(r0, b0, mx, 1); s.snd('junta', 1);
     await s.til(1100, t); s.snd('puxa'); s.rank(r0, b1, mx); await s.til(2200, t); s.snd('troca'); s.rank(sort(b1), b1, mx); s.rkS = JSON.stringify(b1); s.rd = s.key; s.live();
   }
 };
@@ -19764,9 +19793,9 @@ const CA_LV = {
   pay: s => prLive(s),
   pim(s){
     const m = G.pm, me = caPimMe(m.by) && !s.tv, nd = me && caNd(m.by), n = gName(m.by), k = m.sel, L = s.ev || []; L.forEach(e => { e.classList.toggle('on', me && k < 0); e.tabIndex = me && k < 0 ? 0 : -1; });
-    if (k < 0){ s.title(me && !nd ? 'Escolha uma carta' : 'Pimenta!', me && !nd ? 'A pergunta é surpresa' : `${n} escolhe uma carta`); s.foot((me ? imSay('Toque em uma carta') : imSay(`${esc(n)} está escolhendo`)) + imHB()); return; }
+    if (k < 0){ s.title(me && !nd ? 'Escolha uma carta' : 'Pimenta!', me && !nd ? 'A pergunta é surpresa' : `${n} escolhe uma carta`); s.foot((me ? imSay('Toque em uma carta') : imSay(`${esc(n)} está escolhendo`))); return; }
     /* a escolhida afunda, as outras duas voltam a ser fogo e são sugadas por ela; cheia de brasa, ela sobe para o meio */
-    s.title(m.E[k][1] + '!', `A carta de ${n}`); s.foot(imSay('Virando a carta') + imHB()); const c = L[k]; if (!c || c._op) return; c._op = 1; L.forEach(e => { if (e !== c) e._gone = 1; });
+    s.title(m.E[k][1] + '!', `A carta de ${n}`); s.foot(imSay('Virando a carta')); const c = L[k]; if (!c || c._op) return; c._op = 1; L.forEach(e => { if (e !== c) e._gone = 1; });
     const o = c._at, w = o[2], h = o[3], b = s.box('mid'), x = s.wide && !s.land || s.tv ? s.A0.x + s.A0.w / 2 : L.reduce((a, e) => a + e._at[0], 0) / L.length, side = s.wide || s.land, q0 = s.P[m.by], up = side || !q0 ? s.A0.y + (s.tv ? 26 : 0) : q0.Y + q0.z / 2 + (s.tv ? 46 : 30), dn = s.A0.y + s.A0.h - (side ? s.tv ? 118 : 0 : s.tv ? 126 : 82), z = Math.min(1.24, (dn - up) / h), y = Math.max(up + h * z / 2, Math.min(dn - h * z / 2, side ? o[1] : pmL(o[1], b.y, .5))), mv = [x - o[0], y - o[1]], old = s.still || hostNow() - m.t1 > 900 + netSlack(), end = `translate(${mv[0]}px,${mv[1]}px) scale(${z})`; c._mv = mv; c._at = [x, y, w * z, h * z]; c.style.zIndex = 8;
     if (old){ L.forEach(e => { if (e !== c) e.remove(); }); c.style.transform = end; return; }
     /* as outras viram de costas e vão para trás dela, como uma pilha que se junta */
@@ -19788,14 +19817,14 @@ const CA_LV = {
     if (hand){
       if (G.ct && s.ctS !== G.ct){ s.ctS = G.ct; s.ctD = 0; s.voting = false; s.pk = new Set(); s.cls(null, 'pk', 0); s.shades(0); [3, 2, 1, 'Já!'].forEach((x, i) => { const d = G.ct + i * 800 - hostNow(); if (d > -300) s.later(d, () => s.big(x, i)); }); s.later(G.ct + 3300 - hostNow(), () => { s.ctD = 1; s.live(); }); }
       const st = !G.ct ? 0 : s.ctD ? 2 : 1; s.e.classList.toggle('ca-cnt', st === 1 && !tv); s.title(['Pense em alguém', 'Preparar…', 'Quem teve mais dedos?'][st], `Pergunta ${G.round} de ${G.cfg.rounds}`); s.q('.im-cn2').forEach(e => { e.textContent = ['No “já”, todos apontam', '', 'O anfitrião marca'][st]; });
-      if (tv) return; s.voting = host && st === 2; s.foot((host ? st === 2 ? imBt('Recontar', 'count', 0) + imBt('Confirmar', 'mark', 1, s.pk.size ? '' : 'disabled') : st ? imSay('Dedo no ar!') : imBt('Contar 3, 2, 1', 'count', 1) : imSay(['Prepare o dedo', 'Dedo no ar!', 'O anfitrião marca'][st])) + imHB()); return;
+      if (tv) return; s.voting = host && st === 2; s.foot((host ? st === 2 ? imBt('Recontar', 'count', 0) + imBt('Confirmar', 'mark', 1, s.pk.size ? '' : 'disabled') : st ? imSay('Dedo no ar!') : imBt('Contar 3, 2, 1', 'count', 1) : imSay(['Prepare o dedo', 'Dedo no ar!', 'O anfitrião marca'][st]))); return;
     }
     if (!hid && !pass && !(who && !tv)) G.voted.forEach((i, k) => { if (s.P[i] && !s.P[i].b.classList.contains('on')){ s.badge(i, IM_CHK); s.snd('conta', k); } });
     s.title(`Pergunta ${G.round} de ${G.cfg.rounds}`, tv && G.pm ? `A próxima é a pimenta de ${gName(G.pm.by)}` : tv ? on.some(gOnline) ? 'Votem no celular. O voto é secreto' : 'O voto é secreto' : who ? pass ? 'O voto é secreto' : 'Toque em quem é a cara disso' : 'A mesa está votando'); if (tv){ s.q('.im-cn2').forEach(e => { e.textContent = cnt; }); return; }
-    s.voting = !!who && !pass; if (pass){ s.foot(imBt('Sou eu', 'sou', 1) + imHB()); return; }
-    s.foot((who && G.cfg.swap ? imBt(imAskT(), 'ask', 0, MV.imRq === G.gid + G.spin ? 'disabled' : '') : '') + (who ? imBt('Confirmar', 'vote', 1, s.pick ? '' : 'disabled') : imSay(dn >= on.length ? 'Todos votaram' : cnt)) + imHB());
+    s.voting = !!who && !pass; if (pass){ s.foot(imBt('Sou eu', 'sou', 1)); return; }
+    s.foot((who && G.cfg.swap ? imBt(imAskT(), 'ask', 0, MV.imRq === G.gid + G.spin ? 'disabled' : '') : '') + (who ? imBt('Confirmar', 'vote', 1, s.pick ? '' : 'disabled') : imSay(dn >= on.length ? 'Todos votaram' : cnt)));
   },
-  reveal(s){ s.foot(NET.role === 'host' ? imBt(caNxT(), 'next', 1) + imHB() : imSay(G.round >= G.cfg.rounds ? 'O resultado vem aí' : 'O anfitrião chama a próxima')); },
+  reveal(s){ s.foot(NET.role === 'host' ? imBt(caNxT(), 'next', 1) : imSay(G.round >= G.cfg.rounds ? 'O resultado vem aí' : 'O anfitrião chama a próxima')); },
   score(s){ const b = {}; s.ids().forEach(i => { b[i] = G.totals[i] || 0; }); const k = JSON.stringify(b); if (k === s.rkS) return; s.rkS = k; s.late = 0; s.rank(s.ids().slice().sort((x, y) => b[y] - b[x] || s.ids().indexOf(x) - s.ids().indexOf(y)), b, Math.max(1, ...Object.values(b))); }
 };
 
@@ -19811,7 +19840,7 @@ const caPimCt = () => G.pm ? [['Vetar a pimenta', `A de ${esc(gName(G.pm.by))} v
 const caCT = () => ({
   pay: prCt(),
   pim: G.pm && G.pm.sel < 0 ? [['Escolher por sorteio', 'Uma das cartas vira sozinha', 'pimr'], ['Vetar a pimenta', 'Sai uma pergunta comum, e a pimenta volta para quem pediu', 'pimv']] : [],
-  vote: [['Vetar a pergunta', G.q.pm ? 'Sai outra apimentada no lugar' : 'Sai outra no lugar, sem contar esta', 'swap'], ...caPimCt(), ...(caVT() ? [['Mais 30 segundos', 'A mesa ainda está pensando', 'plus']] : []), ...(caHand() ? [] : [['Encerrar a votação', 'Quem não votou fica sem voto', 'close', 1]]), ['Banir a pergunta', 'Ela não sai mais neste aparelho, e outra entra no lugar', 'ban', 1]],
+  vote: [['Vetar a pergunta', G.q.pm ? 'Sai outra apimentada no lugar' : 'Sai outra no lugar, sem contar esta', 'swap'], ...caPimCt(), ...(caHand() ? [] : [['Encerrar a votação', 'Quem não votou fica sem voto', 'close', 1]]), ['Banir a pergunta', 'Ela não sai mais neste aparelho, e outra entra no lugar', 'ban', 1]],
   reveal: [...caPimCt(), ['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts'], ['Votar de novo', 'Apaga os votos desta pergunta', 'govote', 1], ...(ssBanSet().has(normT(G.q.t)) ? [] : [['Banir a pergunta', 'Ela não sai mais neste aparelho', 'ban', 1]])],
   score: [...caPimCt(), ['Corrigir os pontos', 'Dê ou tire pontos de qualquer pessoa', 'pts']]
 })[G.phase] || [];
@@ -19820,7 +19849,7 @@ function caClick(e){
   const p = e.target.closest('[data-imp]'), t = e.target.closest('[data-im]'); if (p && IMS && (!t || !p.contains(t))){ caPick(p.dataset.imp); return true; } if (!t || t.disabled) return false; const a = t.dataset.im, s = IMS, k = G.gid + G.spin;
   if (a === 'prend'){ act({t:'prend'}); return true; }
   if (!s || !caStaged()) return caSetClick(a, t);
-  if (a === 'shut') s.shut(); else if (a === 'ctl') IMS.sheet('Controles do anfitrião', [...caCT(), ['Encerrar a partida', 'Vai direto para o resultado final', 'finish', 1]].map(x => `<button class="im-hr" data-im="h-${x[2]}" ${x[3] ? 'data-cf="1"' : ''}><b class="im-hr1">${x[0]}</b><small class="im-hr2">${x[1]}</small></button>`).join(''));
+  if (a === 'shut') s.shut();
   else if (a === 'pim') s.pimSh(); else if (a === 'pimgo'){ const f = im$('.ca-psi', s.e); s.pmF = f && !s.still ? {r: s.chAt(f), t: performance.now()} : null; s.shut(); act({t:'pim'}); } else if (a === 'pimx'){ s.shut(); act({t:'pimx'}); }
   else if (a === 'ev'){ if (G.phase === 'pim' && caPimMe(G.pm.by) && G.pm.sel < 0 && s.rd === s.key && !t._tp){ t._tp = 1; setTimeout(() => { t._tp = 0; }, 900); act({t:'pimk', v: +t.dataset.v}); } }
   else if (a === 'prk'){ if (G.phase === 'pay' && prCh() && !G.pr.k && s.rd === s.key) act({t:'prk', v: t.dataset.v}); } else if (a === 'prt') prThrow(); else if (/^pr[01x]$/.test(a)) act({t: a});
@@ -19829,7 +19858,6 @@ function caClick(e){
   else if (a === 'count') act({t:'count'}); else if (a === 'mark'){ if (s.voting && s.pk.size) act({t:'mark', v: [...s.pk]}); }
   else if (a === 'next'){ const h = Date.now(); if (h - (MV.imNx || 0) > 900){ MV.imNx = h; act({t:'next'}); } }
   else if (a === 'p-m' || a === 'p-p') act({t:'adj', id: t.dataset.id, v: a === 'p-p' ? 1 : -1});
-  else if (a.startsWith('h-') && host){ const h = a.slice(2), go = () => { if (caOn()) act({t: h}); }; if (h === 'pts'){ imPts(); return true; } s.shut(); if (t.dataset.cf) confirmBox({title: im$('.im-hr1', t).textContent + '?', text: im$('.im-hr2', t).textContent + '.', ok: 'Confirmar', no: 'Voltar', warn: h === 'finish', onOk: go}); else go(); }
   return true;
 }
 
@@ -20085,7 +20113,6 @@ const cjStage = Base => class extends Base {
   get g(){ const L = this.L || []; return {...G, order:L, pl:L, ...this.fk}; }
   dm(f){ const g = G; G = this.g; try{ return f(); } finally { G = g; } }
   /* só na explicação: os controles do anfitrião não aparecem */
-  foot(h){ super.foot(h.replace(/<button class="im-hb".*?<\/button>/, '')); }
   play(S0, q){
     const t = ++this.tk; this.key = String(q.at); this.rd = ''; this.a0 = q.at; this.late = Math.max(0, hostNow() - q.at); this.clean(); im$$('.cj-rg,.cj-rp', this.e).forEach(x => x.remove()); this.away(); if (!this.L) this.cast(q.p);
     Promise.resolve().then(() => S0.run(this, t)).catch(e => { if (e) console.error(e); });
@@ -20920,6 +20947,238 @@ const CJ_M = {
 };
 
 
+/* ================= controles do anfitrião (classes hm-) e a tela da pausa (classes pz-) =================
+   Um botão só para todo jogo, na cor de destaque: na barra do alto (#hmFl) e, na vez do Super Senha, que cobre a barra, no mesmo canto.
+   O que dá para fazer em cada hora do jogo sai de hmActs(): [ícone, nome, explicação, ação, pede confirmação]. Jogo novo: um ramo ali, e em
+   hmWait() (quem a mesa espera). Uma ação que abre outra página da janela usa hmPeople. */
+const HM_I = {bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.500h4"/>', ok:'<path d="M5 12.500l4.5 4.500L19 7.5"/>', last:'<path d="M6 21V4h6v8H6M12 4h6v8h-6"/>', phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>', bulb:'<path d="M9 17h6M10 20.500h4M8.5 14.500a6 6 0 1 1 7 0c-.6.5-.8 1.3-.8 2.500H9.300c0-1.2-.2-2-.8-2.500z"/>', pause:'<path d="M8.5 5v14M15.5 5v14" stroke-width="4"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', swap:'<path d="M4 8h13M13.5 4.5 17 8l-3.5 3.500M20 16H7M10.5 12.5 7 16l3.5 3.5"/>', skip:'<path d="M5 5.500v13l9.5-6.500zM19 5v14"/>', back:'<path d="M9 7 4 12l5 5M4.5 12H15a5 5 0 0 1 0 10" transform="translate(0 -2.5)"/>', vote:'<path d="M4 12.500h4l1.5 2.500h5l1.5-2.500h4V20H4zM8.5 7.500l2.5 2.5 4.5-5.5"/>', eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>', pen:'<path d="M4 20l1-4.500L16 4.500l3.5 3.5-11 11zM13.5 7l3.5 3.5"/>', ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>', pts:'<path d="M4 8h8M8 4v8M13 17h7M5 20 19 4"/>', flag:'<path d="M6 21V4M6 5h11l-2 3.5 2 3.500H6"/>', stop:'<rect x="6" y="6" width="12" height="12" rx="2.5"/>', next:'<path d="M5 12h13M13 6.500l5.5 5.500L13 17.5"/>', loop:'<path d="M4 12a8 8 0 0 1 13.7-5.600L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.7 5.600L4 15.500M4 20v-4.500h4.5"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.800a3.5 3.5 0 0 1 0 6.400M18.5 14.500a6.5 6.5 0 0 1 3 5.5"/>', hot:'<path d="M12 21a6.5 6.5 0 0 0 6.5-6.500c0-4.5-4-6-4.5-11.5-3 1.5-4.5 4-4.5 6.500C8.5 9 8 8 8 7c-1.5 2-2.5 4.5-2.5 7.500A6.5 6.5 0 0 0 12 21z"/>', dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/><circle cx="15" cy="9" r=".8"/><circle cx="9" cy="15" r=".8"/>', talk:'<path d="M5 5h14a1.6 1.6 0 0 1 1.6 1.600v8.800A1.6 1.6 0 0 1 19 17h-7l-4.5 3.500V17H5a1.6 1.6 0 0 1-1.6-1.600V6.600A1.6 1.6 0 0 1 5 5z"/>', net:'<path d="M4 4l16 16M5 12.500a10 10 0 0 1 4-2.600M15 10a10 10 0 0 1 4 2.500M9 16.300a4.5 4.5 0 0 1 6 0"/>', cog:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'};
+const hmI = (k, c = 'hm-i') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${HM_I[k]}</svg>`;
+const hmLive = () => !!(G && NET.role === 'host' && !TV.on && !/^(setup|end)$/.test(G.phase));
+/* ações dos jogos de palco: as de hoje, agora com ícone */
+const HM_ST = {swap:'swap', goclue:'talk', close:'stop', govote:'vote', note:'pen', prev:'back', skip:'skip', f0:'loop', f1:'vote', flip:'swap', pts:'pts', ban:'ban', pimx:'hot', pimf:'hot', pimr:'dice', pimv:'hot'};
+/* ação da lista de um jogo de palco (imCT, caCT) */
+function hmStage(h){
+  if (h === 'pts'){ imPts(); return; } if (h === 'note'){ imClueBox(); return; }
+  act(caOn() ? {t: h} : h === 'skip' ? {t:'clue', i: G.ci, s: G.step} : h === 'f0' || h === 'f1' ? {t:'force', v: +h[1]} : h === 'flip' ? {t:'mark', v: G.rp !== 'ok'} : {t: h});
+}
+function hmActs(){
+  const p = G.phase, A = a => () => act(a);
+  if (imOn() || caOn()){ const ok = stageOn() && IMS && IMS.e.isConnected && modeOpen(); return (caOn() ? caCT() : imCT()).filter(x => ok || !/^(pts|note)$/.test(x[2])).map(x => [HM_ST[x[2]] || 'next', x[0], x[1], () => hmStage(x[2]), x[3]]); }
+  if (G.mode === 'stop') return {
+    draw: [['dice', 'Sortear outra letra', 'A letra de agora volta para o sorteio', A({t:'draw'})]],
+    play: [['dice', 'Trocar a letra', 'A rodada recomeça com outra letra', () => { G.round--; G.phase = 'draw'; stopTimer(); hideToast(); drawLetter(true); gPush(); }, 1], ['stop', 'Encerrar a escrita', 'Recolhe as respostas de todos agora', A({t:'hstop'}), 1]],
+    review: [['next', 'Passar para a próxima', 'Valem os votos dados até aqui', A({t:'si', d:1})], ['back', 'Voltar uma resposta', 'Para rever a que acabou de passar', A({t:'si', d:-1})]],
+    summary: [['back', 'Revisar a rodada', 'Volta às respostas desta letra', A({t:'back'})]]}[p] || [];
+  if (G.mode === 'con') return {
+    write: [['dice', 'Sortear outros conceitos', 'A rodada recomeça com outros dados', () => { G.round--; cxNewRound(); hideToast(); gPush(); }, 1], ['stop', 'Encerrar a escrita', 'Recolhe as conexões de todos agora', A({t:'end'}), 1]],
+    reveal: [['eye', 'Revelar a próxima', 'Sem esperar quem está na vez', A({t:'rev'})], ['next', 'Próximo par', 'Quando todas as respostas já saíram', A({t:'next'})]]}[p] || [];
+  if (G.mode === 'fluxo') return [...(p === 'write' ? [['stop', 'Recolher as respostas', 'Sem esperar quem ainda não terminou', () => collectAll(true), 1]] : []), ...(G.hist && G.hist.length && p !== 'judge' ? [['back', 'Corrigir a rodada anterior', 'Reabre a última conferência', A({t:'undo'}), 1]] : [])];
+  if (G.mode === 'rabisco') return {
+    bag: [['dice', 'Sortear agora', 'Sem esperar mais palavras', A({t:'bagGo'})]], deal: [['next', 'Começar sem esperar', 'Quem não escolheu recebe uma palavra', A({t:'dealGo'})]],
+    step: [...(Object.keys(G.done || {}).some(id => G.done[id]) ? [['back', 'Devolver uma página', 'Para quem entregou sem querer', () => hmPeople('Devolver a página de quem?', gTable().filter(r => G.done[r.id]).map(r => r.id), id => { gameAct(id, {t:'rsRedo'}); hmSay(`${gName(id)} pode continuar`); }), 0, 1]] : []), ['skip', 'Seguir sem esperar', 'Quem não entregou fica com a página vazia', A({t:'rsSkip'}), 1]],
+    reveal: G.ri >= 0 ? [['next', 'Virar o próximo cartão', 'No lugar do dono do caderno', A({t:'rsNext'})], ['back', 'Voltar um cartão', 'Para rever o que passou', A({t:'rsBack'})], ['skip', 'Ir direto aos pontos', 'Pula o resto deste caderno', () => { G.rp = G.S + 2; gPush(); }]] : []}[p] || [];
+  if (G.mode === 'senha') return {
+    prep: [['phone', 'Trocar quem marca', 'Escolha o celular que marca esta vez', () => hmPeople('Quem marca esta vez?', gTable().filter(r => r.st !== 'off').map(r => r.id), id => { act({t:'ssDev', id}); hmSay(`${gName(id)} marca`); }), 0, 1], ['skip', 'Pular esta vez', 'A vez passa para os próximos', A({t:'ssSkipTurn'}), 1]], play: [['loop', 'Recomeçar a vez', 'Volta para antes da contagem, com as mesmas pessoas', () => { const n = G.tn; Object.assign(n, {id: n.id + 'r', log:'', lv:0, st:'prep'}); delete n.t0; delete n.c0; G.phase = 'prep'; gPush(); }, 1], ['stop', 'Encerrar a vez', 'Valem as marcas feitas até aqui', A({t:'ssEndTurn'}), 1]],
+    bag: [['stop', 'Fechar o saco', 'Sem esperar mais senhas', A({t:'ssBagClose'})]], vez: [['next', 'Próxima vez', 'Fecha a conferência desta', A({t:'ssNext'})]]}[p] || [];
+  if (G.mode === 'traco') return {
+    pick: [...(tcMxLeft() > 0 && G.tn.dz !== 1 ? [['dice', 'Dar outras palavras', 'Troca as opções de quem vai desenhar', () => gameAct(G.tn.d, {t:'tcMix'})]] : []), ['skip', 'Pular a vez', 'Outra pessoa desenha agora', A({t:'tcSkip'}), 1]], draw: [['ok', 'Valer o acerto de alguém', 'Para quem falou certo ou errou uma letra', () => hmPeople('Quem acertou?', G.order.filter(id => id !== G.tn.d && !G.tn.hits.some(h => h.id === id)), id => { tcGuess(id, TCD.w); gPush(); hmSay(`${gName(id)} acertou`); }), 0, 1], ...(G.tn.hint < tcHintMax(G.tn) ? [['bulb', 'Dar uma letra', 'Ajuda a mesa, com o desconto de sempre', () => gameAct(G.tn.d, {t:'tcHint'})]] : []), ['skip', 'Pular a vez', 'Este desenho acaba sem valer pontos', A({t:'tcSkip'}), 1]],
+    show: [['next', 'Próximo desenho', 'Passa os pontos e chama a próxima pessoa', A({t:'tcNext'})]]}[p] || [];
+  return [];
+}
+const hmTime = () => TM.run || TM.paused;
+/* quem a mesa está esperando agora */
+function hmWait(){
+  const p = G.phase, on = gPlayers().map(r => r.id), v = G.voted, has = (o, id) => Array.isArray(o) ? o.includes(id) : !!(o && o[id]);
+  if (G.mode === 'stop' && p === 'play') return on.filter(id => !has(G.full, id)); if (G.mode === 'con' && p === 'write') return on.filter(id => !has(G.done, id));
+  if (G.mode === 'fluxo' && p === 'write') return NET.roster.filter(r => r.st !== 'off' && !r.ready).map(r => r.id); if (G.mode === 'rabisco' && p === 'step') return on.filter(id => !has(G.done, id));
+  if (/^(impostor|cara)$/.test(G.mode) && p === 'vote') return (G.order || on).filter(id => !has(v, id)); return [];
+}
+const hmAv = id => { const r = gCard(id), c = avCol(r); return `<span class="hm-av" style="background:${c};color:${inkOn(c) || '#17130c'}">${r.icon && ICONS[r.icon] ? `<svg class="hm-avi" viewBox="0 0 24 24">${ICONS[r.icon]}</svg>` : `<b class="hm-avl">${esc((r.name || 'J')[0].toUpperCase())}</b>`}</span>`; };
+const hmWaitHTML = L => { const w = innerWidth < 340 ? 4 : innerWidth < 400 ? 5 : 6, m = L.length > w ? w - 1 : w; return `<span class="hm-wa">${L.slice(0, m).map(hmAv).join('')}${L.length > m ? `<b class="hm-wm">+${L.length - m}</b>` : ''}</span><span class="hm-wt">${L.length === 1 ? `Falta ${esc(gName(L[0]))}` : `Faltam ${L.length}`}</span>`; };
+/* a última rodada pode ser decidida a qualquer hora, e desfeita */
+const hmLastOk = () => /^(stop|con|rabisco|traco|impostor|cara)$/.test(G.mode) && !(G.mode === 'rabisco' && G.cfg.score === 'none') || G.mode === 'senha' && G.cfg.fmt !== 'teams' && !G.cfg.rounds && G.cfg.endm !== 'goal', hmLastOn = () => G.mode === 'stop' ? !!G.last : G.mode === 'traco' ? tcLast() : G.mode === 'senha' ? G.round >= G.cfg.turns : G.round >= G.cfg.rounds;
+let hmWas = null;
+function hmLast(){
+  const c = G.cfg, k = G.mode === 'senha' ? 'turns' : 'rounds'; if (G.mode === 'stop') G.last = G.last ? 0 : 1;
+  else if (hmLastOn()){ if (hmWas && hmWas.g === G.gid) Object.assign(c, hmWas.v); if (hmLastOn()) c[k] = G.round + 1; } else { hmWas = {g: G.gid, v: {[k]: c[k], endm: c.endm}}; c[k] = G.round; if (G.mode === 'traco') c.endm = 'rounds'; } gPush();
+}
+/* pontos de qualquer pessoa, em qualquer fase */
+const hmPts = () => !/^(impostor|cara)$/.test(G.mode) && !(G.mode === 'rabisco' && G.cfg.score === 'none'), hmKeys = () => G.mode === 'senha' ? ssKeys() : gTable().map(r => r.id), hmVal = id => (G.mode === 'fluxo' ? G.fish : G.mode === 'senha' ? ssTotals() : G.totals || {})[id] || 0;
+let hmDl = {};
+function hmAdj(id, d){ if (G.mode === 'fluxo') act({t:'fishAdj', id, d}); else if (G.mode === 'senha'){ G.adj = G.adj || {}; G.adj[id] = (G.adj[id] || 0) + d; ssSyncTotals(); gPush(); } else if (G.mode === 'stop' && G.phase === 'summary') act({t:'radj', id, d}); else { G.totals = G.totals || {}; G.totals[id] = (G.totals[id] || 0) + d; gPush(); } hmDl[id] = (hmDl[id] || 0) + d; }
+const hmPtTx = id => gSealed() || G.mode === 'stop' && G.phase === 'summary' ? sgn(hmDl[id] || 0) : hmVal(id);
+const hmHd = (t, back) => `<div class="hm-h">${back ? `<button class="hm-x hm-bk" data-hm="home" aria-label="Voltar">${hmI('back')}</button>` : ''}<b class="hm-ht">${t}</b><button class="hm-x" data-hm="shut" aria-label="Fechar">${hmI('x')}</button></div>`;
+function hmPtsPage(){ hmDl = {}; hmGo(hmHd(G.mode === 'fluxo' ? 'Corrigir os peixes' : 'Corrigir os pontos', 1) + `${gSealed() ? '<p class="hm-nt">O placar está lacrado: aqui aparece só a correção.</p>' : ''}<div class="hm-g">${hmKeys().map(k => `<div class="hm-r hm-pr">${G.mode === 'senha' && ssIsTeam(k) ? `<span class="hm-av" style="background:${ssTC(k)}"></span>` : hmAv(k)}<span class="hm-tx"><span class="hm-n">${esc(G.mode === 'senha' ? ssKName(k).replace(/^Equipe /, '') : gName(k))}</span></span><button class="hm-q hm-pq" data-hm="p-" data-id="${esc(k)}" aria-label="Tirar">−</button><b class="hm-pv">${hmPtTx(k)}</b><button class="hm-q hm-pq" data-hm="p+" data-id="${esc(k)}" aria-label="Dar">+</button></div>`).join('')}</div>`); }
+let hmPick = null;
+function hmPeople(title, ids, f){ hmPick = f; hmGo(hmHd(title, 1) + (ids.length ? `<div class="hm-pg">${ids.map(id => `<button class="hm-pp press" data-hm="who" data-id="${esc(id)}">${hmAv(id)}<span class="hm-ppn">${esc(gName(id))}</span></button>`).join('')}</div>` : '<p class="hm-nt">Ninguém por enquanto.</p>')); }
+const hmSay = t => toast(t);
+/* troca de página dentro da folha: o que estava sai para um lado, o novo entra pelo outro e a altura anda */
+function hmGo(h, back){
+  const c = hmEl && hmEl.querySelector('.hm-c'); if (!c) return; hmPg = back ? 0 : 1; const o = c.querySelector('.hm-in1:last-child'), h0 = c.offsetHeight, n = document.createElement('div'); n.className = 'hm-in1'; n.innerHTML = h; const top = c.scrollTop;
+  o.style.cssText = `position:absolute;left:14px;right:14px;top:${16 - top}px`; c.append(n); c.scrollTop = 0; hmTick(1); const h1 = c.offsetHeight; if (calm()){ o.remove(); return; } const d = back ? -1 : 1, O = {duration:380, easing:'cubic-bezier(.22,1,.36,1)'};
+  c.animate([{height: h0 + 'px', overflow:'hidden'}, {height: h1 + 'px', overflow:'hidden'}], O); o.style.pointerEvents = 'none'; o.animate([{opacity:1, transform:'none'}, {opacity:0, transform:`translateX(${-d * 34}%)`}], {duration:220, easing:'ease-in', fill:'forwards'}).onfinish = () => o.remove(); n.animate([{opacity:0, transform:`translateX(${d * 40}%)`}, {opacity:1, transform:'none'}], {...O, delay:60, fill:'backwards'});
+}
+function hmHTML(){
+  hmL = hmActs(); const L = hmL, W = pzFull() ? [] : hmWait(), r = (ic, n, d, at, c = '', x = '') => `<button class="hm-r ${c}" ${at}><span class="hm-ic">${hmI(ic)}</span><span class="hm-tx"><span class="hm-n">${n}</span><span class="hm-d">${d}</span></span>${x}</button>`, un = G.mode === 'cara' ? 'pergunta' : 'rodada';
+  return `${hmHd('Controles do anfitrião')}
+    ${pzFull() ? '' : `<button class="hm-p" data-hm="pause"><span class="hm-ic">${hmI('pause')}</span><span class="hm-tx"><span class="hm-n">Pausar a partida</span><span class="hm-d">O tempo para e a tela de todos fica coberta</span></span></button>`}
+    ${hmTime() ? `<div class="hm-tm"><button class="hm-q" data-hm="t-15">−15 s</button><span class="hm-tv"><b class="hm-tn"></b><span class="hm-tl">para acabar</span></span><button class="hm-q" data-hm="t30">+30 s</button></div>` : ''}
+    ${W.length ? `<div class="hm-tm hm-wr"><span class="hm-wb">${hmWaitHTML(W)}</span><button class="hm-q hm-cl" data-hm="call">${hmI('bell')}<span class="hm-clt">Chamar</span></button></div>` : ''}
+    ${L.length && !pzFull() ? `<div class="hm-l">Agora</div><div class="hm-g">${L.map((x, i) => r(x[0], x[1], x[2], `data-hm="a${i}"`)).join('')}</div>` : ''}
+    <div class="hm-l">Partida</div><div class="hm-g">${hmPts() ? r('pts', G.mode === 'fluxo' ? 'Corrigir os peixes' : 'Corrigir os pontos', 'Dê ou tire de qualquer pessoa', 'data-hm="pts"') : ''}${hmLastOk() ? r('flag', `Esta é a última ${un}`, 'Depois dela vem o resultado', `data-hm="last" aria-pressed="${hmLastOn()}"`, hmLastOn() ? 'on' : '', '<span class="hm-sw"></span>') : ''}${r('users', 'Quem está na sala', 'Convidar, ver a conexão ou remover alguém', 'data-hm="room"')}${r('x', 'Encerrar a partida', 'Vai direto para o resultado final', 'data-hm="end"', 'hm-end')}</div>`;
+}
+
+let hmEl = null, hmIv = 0, hmL = [], hmPg = 0;
+const hmTick = f => { const q = s => hmEl && hmEl.querySelector(s), n = q('.hm-tn'), w = q('.hm-wb'); if (n) setTx(n, fmtT(TM.paused ? TM.left : tmLeft())); if (w && G){ const L = hmWait(), k = L.join(); if (w._k !== k){ if (w._k != null || f) w.innerHTML = L.length ? hmWaitHTML(L) : '<span class="hm-wt">Todos terminaram</span>'; w._k = k; } } };
+function hmOpen(){
+  if (hmEl || !hmLive()) return; const e = hmEl = document.createElement('div'); hmPg = 0; e.className = 'hm pre'; e.innerHTML = `<div class="hm-s" data-hm="shut"></div><div class="hm-c" role="dialog" aria-modal="true" aria-label="Controles do anfitrião"><div class="hm-in1">${hmHTML()}</div></div>`;
+  document.body.appendChild(e); hmPh = hmK(); hmTick(); hmIv = setInterval(() => { if (hmEl && hmPh !== hmK()) hmShut(); else hmTick(); }, 200);   // o jogo andou: as ações já não são essas
+  // pintada no lugar antes de subir: assim o primeiro quadro do movimento não engancha
+  const c = e.querySelector('.hm-c'), up = () => { if (hmEl !== e) return; e.classList.remove('pre'); if (!calm()) c.animate([{transform:'translateY(110%)'}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.22,1,.36,1)'}); e.querySelector('.hm-s').animate([{opacity:0}, {opacity:1}], {duration:280}); };
+  if (calm()) up(); else requestAnimationFrame(() => requestAnimationFrame(up));
+}
+let hmPh = ''; const hmK = () => G ? [G.gid, G.mode, G.phase, G.round, G.tn && G.tn.id, pzFull()].join('|') : '';
+function hmShut(){ const e = hmEl; if (!e) return; hmEl = null; clearInterval(hmIv); const c = e.querySelector('.hm-c'); if (!calm()) c.animate([{transform:'none'}, {transform:'translateY(110%)'}], {duration:270, easing:'cubic-bezier(.5,0,.8,.4)', fill:'forwards'}); e.querySelector('.hm-s').animate([{opacity:1}, {opacity:0}], {duration:270, fill:'forwards'}); winBye(e, () => e.remove(), [{opacity:1}, {opacity:1}], {duration:275}); }
+function hmBack(){ if (hmPg) hmHome(); else hmShut(); }
+function hmHome(){ hmGo(hmHTML(), 1); hmPg = 0; }
+function hmEnd(){ hmShut(); confirmBox({title:'Encerrar a partida?', text:'Vai direto para o resultado final.', ok:'Encerrar', no:'Voltar', warn:true, onOk: () => { if (!hmLive()) return; if (G.pz) pzEnd(); if (TM.run || TM.paused) stopTimer(); if (G.mode === 'senha') act({t:'ssEndNow'}); else if (/^(impostor|cara)$/.test(G.mode)) act({t:'finish'}); else { G.phase = 'end'; G.v0 = Date.now(); gPush(); } }}); }
+/* chama quem falta: o celular de cada um vibra e diz que a mesa espera */
+function hmCall(){ const L = hmWait(); for (const pe of NET.peers.values()) if (pe.open && pe.card && L.includes(pe.card.id)) pe.send({k:'call'}); }
+function hmCalled(){ toast('A mesa está esperando você'); if (navigator.vibrate) try{ navigator.vibrate([180, 90, 180, 90, 260]); }catch(_){} sfx('ring'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-hm]'); if (!b) return; e.stopPropagation(); e.preventDefault(); const k = b.dataset.hm;
+  if (k === 'open') hmOpen(); else if (k === 'shut') hmShut();
+  else if (k === 'pause'){ pzFrom = b.querySelector('.hm-ic').getBoundingClientRect(); hmShut(); gPause('host', myId()); }
+  else if (k === 'go') gResume();
+  else if (k === 't-15' || k === 't30'){ const s = k === 't30' ? 30 : -15; if (G.mode === 'rabisco' && G.phase === 'step' && G.tEnd) G.tEnd += Math.max(1000, (TM.paused ? TM.left : tmLeft()) + s * 1000) - (TM.paused ? TM.left : tmLeft()); adjTimer(s); saveHostSess(); hmTick(); pzSub(); }
+  else if (k === 'home') hmHome(); else if (k === 'pts') hmPtsPage(); else if (k === 'last'){ hmLast(); const on = hmLastOn(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  else if (k === 'p+' || k === 'p-'){ hmAdj(b.dataset.id, k === 'p+' ? 1 : -1); const v = b.parentNode.querySelector('.hm-pv'); v.textContent = hmPtTx(b.dataset.id); if (!calm()) v.animate([{transform:`translateY(${k === 'p+' ? 40 : -40}%)`, opacity:.2}, {transform:'none', opacity:1}], {duration:220, easing:'cubic-bezier(.2,.9,.3,1.3)'}); }
+  else if (k === 'who'){ const f = hmPick, id = b.dataset.id, ok = hmPh === hmK(); hmShut(); if (f && ok) f(id); }
+  else if (k === 'call'){ hmCall(); b.disabled = true; b.classList.add('ok'); b.innerHTML = hmI('ok') + '<span class="hm-clt">Chamados</span>'; if (!calm()) hmEl.querySelectorAll('.hm-wa .hm-av').forEach((x, i) => x.animate([0, -14, 12, -8, 5, 0].map(d => ({transform:`rotate(${d}deg)`})), {duration:520, delay:i * 40})); setTimeout(() => { if (b.isConnected){ b.disabled = false; b.classList.remove('ok'); b.innerHTML = hmI('bell') + '<span class="hm-clt">Chamar</span>'; } }, 6000); }
+  else if (k === 'room'){ hmShut(); openSheet('room', 'sala'); } else if (k === 'end') hmEnd();
+  else if (k[0] === 'a'){ const x = hmL[+k.slice(1)], K = hmPh; if (!x) return; if (x[5]){ x[3](); return; } hmShut(); const f = () => { if (K === hmK()) x[3](); }; if (x[4]) confirmBox({title: x[1] + '?', text: x[2] + '.', ok:'Confirmar', no:'Voltar', onOk: f}); else f(); }
+}, true);
+/* o botão: entra e sai junto com a partida, e a barra abre lugar para ele */
+function hmSync(){
+  const f = $('#hmFl'), on = hmLive(); if (!f || TV.on || f._on === on) return; f._on = on; f.classList.toggle('hm-in', on); f.inert = !on; document.body.classList.toggle('hmtop', on); if (!on) hmShut();
+}
+function hmSs(el){ const p = hmLive() && el.querySelector('.ss-ctlw,.ss-gw,.ss-ww'); if (p){ el.classList.add('hm-ss'); p.insertAdjacentHTML('beforeend', `<button class="hm-tb hm-in hm-ssf press" data-hm="open" aria-label="Controles do anfitrião">${hmI('cog', 'hm-bi')}</button>`); } }
+if ($('#hmFl')) $('#hmFl').innerHTML = hmI('cog', 'hm-bi');
+
+/* ---------- a tela da pausa ----------
+   As placas do relógio do jogo são a cena inteira. Entrada: elas saem do relógio e as barras saem do botão Pausar e se abrem entre elas.
+   Volta: as placas se juntam numa só, que conta 3, 2, 1 com a virada do próprio relógio, e cada uma voa de volta para o lugar dela.
+   A volta parte da hora do anfitrião (G.pz.go = o pouso), igual em todo aparelho: só depois do pouso o tempo corre. */
+const PZ_T = {in: .62, a: 290, st: 520, fly: 690, end: 290 + 3 * 520 + 690, cut: 280};   // in = quanto a entrada encolhe; a = juntar; st = cada número; fly = voo de volta; cut = saída sem contagem
+let pzS = null, pzFrom = null, pzAn = [], pzIv = 0;
+const pzC = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pzIO = x => { x = pzC(x); return x * x * x * (x * (x * 6 - 15) + 10); },
+  pzSp = x => { x = pzC(x); return x >= 1 ? 1 : 1 - Math.exp(-6.2 * x) * Math.cos(7.4 * x) * (1 - x * x * x); }, pzMx = (a, b, u) => a + (b - a) * u;
+/* o relógio que está à vista: cada algarismo com a medida e as cores dele */
+function pzClk(){
+  const L = [...document.querySelectorAll('.tp-ps,.tp-n')].filter(e => { if (e.closest('.pz,.hm,.pz-fb')) return 0; const r = e.getBoundingClientRect(); return r.width > 12 && r.height > 8 && r.top >= 0 && r.bottom < innerHeight && r.left >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility !== 'hidden'; }).sort((a, b) => b.offsetHeight - a.offsetHeight), e = L[0]; if (!e) return null;
+  const t = e.matches('.tp-ps'), D = [...e.querySelectorAll(t ? '.tp-t' : '.tp-nc:not(.tp-pt)')].filter(x => x.offsetWidth).map(x => { const r = x.getBoundingClientRect(), g = getComputedStyle(x), c = t ? x.querySelector(':scope > .tp-f .tp-c') : x.lastChild; const fs = parseFloat(g.fontSize) * (r.height / (x.offsetHeight || 1)) / .74; return {c: c ? c.textContent : '', x: r.left + r.width / 2, y: r.top + r.height / 2 + (t ? 0 : fs * .03), s: t ? r.height : fs, q: (g.color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number), k: ['--tp-f', '--tp-e', '--tp-x'].map(v => g.getPropertyValue(v).trim())}; });
+  return D.length && D.every(d => /^\d$/.test(d.c)) ? {e, D, t} : null;
+}
+class PzStage {
+  constructor(e, from, c){
+    this.e = e; this.from = from; this.c = c; this.q = s => e.querySelector(s); this.B = this.q('.pz-bars'); this.L = this.q('.pz-fl'); this.W = [0, 1].map(() => { const b = document.createElement('i'); b.className = 'pz-fb'; this.L.append(b); return b; });
+    this.T = []; if (c) this.tiles(c.D.map(d => d.c), c); this.mode = 'hold'; this.k = calm(); this.lay(); addEventListener('resize', this.rs = () => { this.lay(); if (this.mode === 'hold') this.rest(); });
+    if (c) c.e.classList.add('pz-hid'); this.f = () => { this.an = 0; if (this.dead || !this.step) return; this.step(performance.now() - this.t0); if (this.step) this.an = requestAnimationFrame(this.f); };   // parada, a tela não gasta nada
+  }
+  tiles(L, c){ this.T.forEach(t => t.w.remove()); this.T = L.map((ch, i) => { const t = new TPC.Tile(ch), w = document.createElement('div'); w.className = 'pz-w1'; w.append(t.e); const k = c && (c.D[i] || c.D[0]).k; if (c && c.t && k[0]) ['--tp-f', '--tp-e', '--tp-x'].forEach((v, j) => t.e.style.setProperty(v, k[j])); else t.e.classList.add('pz-cl'); this.L.append(w); return {t, w}; }); }
+  /* os lugares no meio: as placas em volta das duas barras */
+  lay(){
+    const r = this.B.getBoundingClientRect(), n = this.T.length, H = r.height, F = this.F = n ? Math.min(H, (innerWidth - 48) / (n * .7 + (n - 2) * .07 + .78)) : H; this.cx = r.left + r.width / 2; this.cy = r.top + H / 2;
+    this.L.style.fontSize = F + 'px'; const gap = .78, tot = n * .7 + Math.max(0, n - 2) * .07 + gap; let x = -tot / 2; this.H = this.T.map((_, i) => { if (i === n - 2) x += gap; else if (i) x += .07; const v = x + .35; x += .7; return v * F; }); this.bx = n ? (-tot / 2 + (n - 2) * .7 + Math.max(0, n - 3) * .07 + gap / 2) * F : 0;
+    this.bw = (n ? .17 : .36) * F; this.bd = (n ? .145 : .29) * F; this.bh = (n ? .74 : 1) * F;
+  }
+  put(i, x, y, s, r, sy){ this.T[i].w.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${(r || 0).toFixed(2)}deg) scale(${s.toFixed(4)},${(s * (sy || 1)).toFixed(4)})`; }
+  bar(j, x, y, w, h, r, o, rr){ const b = this.W[j].style; b.width = Math.max(.5, w) + 'px'; b.height = Math.max(.5, h) + 'px'; b.borderRadius = Math.min(w / 2, h / 2, this.F * (rr || (this.H.length ? .07 : .12))) + 'px'; b.transform = `translate(${(x - w / 2).toFixed(2)}px,${(y - h / 2).toFixed(2)}px) rotate(${(r || 0).toFixed(2)}deg)`; b.opacity = o == null ? 1 : o; }
+  /* relógio que é só um número (lousa): o próprio algarismo cresce e a placa nasce em volta dele; na volta, a placa se desfaz nele */
+  skin(i, a, d){ const o = this.T[i], y = o.t.e.style, m = [26, 25, 29], f = a.toFixed(3); y.setProperty('--tp-f', `rgba(251,248,241,${f})`); y.setProperty('--tp-e', `rgba(201,195,182,${f})`); y.setProperty('--tp-x', `rgb(${m.map((v, j) => Math.round(pzMx(d.q[j], v, a))).join()})`); o.w.style.filter = a >= 1 ? '' : `drop-shadow(0 .05em .09em rgba(0,0,0,${(.26 * a * a).toFixed(3)}))`; }
+  rest(){ this.T.forEach((_, i) => this.put(i, this.cx + this.H[i], this.cy, 1)); [-1, 1].forEach((d, j) => this.bar(j, this.cx + this.bx + d * this.bd, this.cy, this.bw, this.bh)); }
+  run(f, ago){ this.t0 = performance.now() - (ago || 0); this.step = f; if (!this.an) this.an = requestAnimationFrame(this.f); }
+  left(){ return this.mode === 'go' && this.t0 ? PZ_T.end - (performance.now() - this.t0) : 1e9; }
+  arc(a, b, u, i){ const v = pzIO(u), y = pzIO(Math.pow(pzC(u), .82)); return [pzMx(a.x, b.x, v), pzMx(a.y, b.y, y), pzMx(a.s, b.s, v), Math.sin(Math.PI * pzC(u)) * (b.x > a.x ? 1 : -1) * (5 + i * 1.5)]; }
+  enter(late){
+    if (this.k || late){ this.rest(); if (!this.k) this.e.animate([{opacity:0}, {opacity:1}], {duration:220}); return; } const Q = PZ_T.in; const f = this.from, n = this.T.length, D = this.c && this.c.D, x = f ? f.left + f.width / 2 : this.cx, y = f ? f.top + f.height / 2 : this.cy, h0 = f ? f.height * .36 : 0;
+    /* a cor do jogo nasce do botão; as placas já vêm por cima dela */
+    const bk = this.q('.pz-bk'), R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20; bk.animate([{clipPath:`circle(${f ? f.width / 2 : 0}px at ${x}px ${y}px)`}, {clipPath:`circle(${R}px at ${x}px ${y}px)`}], {duration:680 * Q, easing:'cubic-bezier(.45,0,.15,1)'});
+    this.run(r => { const t = r / Q;
+      const op = pzSp((t - 760) / 620), near = 1 - op;
+      this.T.forEach((_, i) => { const u = (t - 40 - (n - 1 - i) * 55) / 680, d = D[i], sh = (i >= n - 2 ? -1 : 1) * near * this.F * .22, p = this.arc({x: d.x, y: d.y, s: d.s / this.F}, {x: this.cx + this.H[i] + sh, y: this.cy, s:1}, u, i), q = pzC((t - 40 - (n - 1 - i) * 55 - 680) / 300), sq = q > 0 && q < 1 ? 1 - Math.sin(q * Math.PI) * .05 : 1; this.put(i, p[0], p[1], p[2], p[3], sq); if (!this.c.t) this.skin(i, pzIO((u - .12) / .5), d); });
+      [-1, 1].forEach((d, j) => { const u = (t - (n ? 130 : 40) - j * 50) / 720, v = pzIO(u), tx = this.cx + this.bx, g = n ? op : pzSp((t - 560) / 620), bw = pzMx(h0 * .3, this.bw, n ? pzMx(v * .7, 1, g) : v), bh = pzMx(h0, this.bh, n ? pzMx(v * .7, 1, g) : pzMx(v * .8, 1, g)), dd = pzMx(h0 * .3, this.bd, n ? g : pzMx(v * .7, 1, g));
+        this.bar(j, pzMx(x, tx, pzIO(u * 1.5)) + d * dd, pzMx(y, this.cy, pzIO(Math.pow(pzC(u), .8))), bw, bh, Math.sin(Math.PI * pzC(u)) * -7, f ? 1 : pzC(t / 200)); });
+      if (t > 1480){ this.step = null; this.rest(); this.T.forEach(o => o.w.style.opacity = ''); } });
+    const E = 'cubic-bezier(.22,1,.36,1)', N = this.e.querySelectorAll('.pz-p').length;
+    ['.pz-t', '.pz-s', '.pz-f'].forEach((s, i) => { const q = this.q(s); if (q) q.animate([{opacity:0, transform:'translateY(22px)'}, {opacity:1, transform:'none'}], {duration:560 * Q, delay:(470 + i * 80) * Q, easing:E, fill:'backwards'}); });
+    this.e.querySelectorAll('.pz-p').forEach((p, i) => p.animate([{opacity:0, transform:'translateY(20px) scale(.6)'}, {opacity:1, transform:'none'}], {duration:620 * Q, delay:(600 + i * Math.min(50, 420 / N)) * Q, easing:'cubic-bezier(.3,1.35,.5,1)', fill:'backwards'}));
+  }
+  /* o anfitrião somou ou tirou tempo com a partida parada: as placas viram no lugar */
+  time(t){ const L = [...t].filter(c => c !== ':'); if (!this.T.length || this.mode !== 'hold') return; if (L.length !== this.T.length){ this.tiles(L, this.c); this.lay(); this.step = null; this.rest(); } else L.forEach((c, i) => this.T[i].t.set(c)); }
+  /* ms = quanto falta para o tempo voltar a correr (o pouso). Quem recebeu o aviso atrasado entra no meio, no ponto certo */
+  leave(ms){
+    this.mode = 'go'; this.step = null; const n = this.T.length, k = this.k, e = this.e, out = (s, d, y) => e.querySelectorAll(s).forEach((x, i, L) => x.animate([{opacity: getComputedStyle(x).opacity, transform:'none'}, {opacity:0, transform:`translateY(${y}px)`}], {duration:s === '.pz-p' ? 220 : 180, delay:d + i * Math.min(25, 160 / L.length), easing:'cubic-bezier(.5,0,.8,.5)', fill:'forwards'}));
+    e.querySelector('.pz-f') && (e.querySelector('.pz-f').style.pointerEvents = 'none'); out('.pz-f', 0, 26); out('.pz-p', 0, 18); out('.pz-s', 0, 14); out('.pz-t', 0, 14);
+    if (!n){ const t = new TPC.Tile(''), w = document.createElement('div'); w.className = 'pz-w1'; t.e.classList.add('pz-cl'); w.append(t.e); w.style.opacity = 0; this.L.append(w); this.T = [{t, w}]; }
+    const M = this.T.length - 1, top = this.T[M], T1 = PZ_T.a, ST = PZ_T.st, H0 = n ? this.H.slice() : [0]; top.w.style.zIndex = 3; const BIG = Math.min(1.75, innerHeight * .42 / this.F), CY = innerHeight * .46; let seen = 0, go = 0, land = 0, tg = null, out2 = null;
+    this.run(r => { let t = r / .68;   // os tempos do juntar foram desenhados mais lentos
+      if (!go){
+        /* juntar: as barras se fecham e as placas entram uma atrás da outra */
+        const u = pzIO(t / 420), z = pzIO((t - 170) / 560), S = pzMx(1, BIG, z), Y = pzMx(this.cy, CY, z);
+        if (n){ const b = pzC(t / 260), v = pzIO(b); [-1, 1].forEach((d, j) => this.bar(j, this.cx + pzMx(this.bx + d * this.bd, 0, u), Y, pzMx(this.bw, this.bw * .5, v), this.bh * (1 - v), 0, 1 - pzC((t - 200) / 60))); this.T.forEach((o, i) => this.put(i, this.cx + H0[i] * (1 - u), Y, S)); if (u >= 1) this.T.forEach((o, i) => { o.w.style.visibility = i === M ? '' : 'hidden'; }); }
+        else { const on = t >= 400, a = pzMx(this.bd + this.bw / 2, this.F * .35, pzIO(t / 300)), b = pzMx(this.bd - this.bw / 2, -this.F * .35, pzIO((t - 60) / 340)); [-1, 1].forEach((d, j) => this.bar(j, this.cx + d * (a + b) / 2 * S, Y, (a - b) * S, this.bh * S, 0, on ? 0 : 1, pzMx(.12, .16, pzIO(t / 300)) * S)); top.w.style.opacity = on ? 1 : 0; this.put(0, this.cx, Y, S); }
+        t = r; const c = Math.floor((t - T1) / ST); if (t >= T1 && c < 3 && c + 1 > seen){ seen = c + 1; top.t.set(String(3 - c)); if (!k) top.t.hop(.25 + c * .2); if (ac()) timerTick(1); }
+        if (t < T1 + 3 * ST) return; go = T1 + 3 * ST; const c1 = pzClk(); tg = c1; if (c1) c1.e.classList.add('pz-hid'); const R0 = c1 ? null : [...document.querySelectorAll('[data-hm=open]')].find(x => x.offsetWidth && !x.closest('.pz')), rb = R0 && R0.getBoundingClientRect();
+        if (c1 && !n && c1.D.length > 1 || c1 && c1.D.length !== this.T.length){ const old = top.t.ch; this.T.forEach(o => o.w.remove()); this.T = []; this.tiles(c1.D.map(() => old), c1); }
+        out2 = c1 ? {x: c1.D.reduce((a, d) => a + d.x, 0) / c1.D.length, y: c1.D[0].y} : rb ? {x: rb.left + rb.width / 2, y: rb.top + rb.height / 2} : {x: this.cx, y: CY};
+        this.T.forEach((o, i) => { o.w.style.visibility = ''; o.w.style.zIndex = i === this.T.length - 1 ? 3 : 1; });
+        const R = Math.hypot(Math.max(out2.x, innerWidth - out2.x), Math.max(out2.y, innerHeight - out2.y)) + 20; this.q('.pz-bk').animate([{clipPath:`circle(${R}px at ${out2.x}px ${out2.y}px)`}, {clipPath:`circle(0px at ${out2.x}px ${out2.y}px)`}], {duration:k ? 1 : 540, delay:k ? 0 : 30, easing:'cubic-bezier(.55,0,.25,1)', fill:'both'});
+      }
+      /* voltar: cada placa vira para o algarismo dela no caminho e pousa no lugar dela */
+      const g = (r - go) / .68, N = this.T.length;
+      if (tg) tg.D.forEach((d, i) => { const q = (g - i * 45) / 700, o = this.T[i]; if (q > .1 && !o.f){ o.f = 1; o.t.set(d.c); } const p = this.arc({x: this.cx, y: CY, s: BIG}, {x: d.x, y: d.y, s: d.s / this.F}, k ? 1 : q, i), l = pzC((g - i * 45 - 700) / 240), sq = l > 0 && l < 1 ? 1 - Math.sin(l * Math.PI) * .12 : 1; this.put(i, p[0], p[1], p[2], p[3], sq); if (!tg.t) this.skin(i, 1 - pzIO((q - .56) / .42), d); });
+      else { const q = g / 700, p = this.arc({x: this.cx, y: CY, s: BIG}, {x: out2.x, y: out2.y, s:.02}, k ? 1 : q, 0); this.put(0, p[0], p[1], Math.max(.001, p[2]), p[3]); top.w.style.opacity = 1 - pzC((q - .82) / .18); }
+      if (r >= PZ_T.end - 4 && !land){ land = 1; this.step = null; if (pzS === this){ pzS = null; clearInterval(pzIv); } pzPlay(); requestAnimationFrame(() => requestAnimationFrame(() => this.end())); }
+    }, PZ_T.end - ms);
+  }
+  end(){ this.dead = 1; cancelAnimationFrame(this.an); removeEventListener('resize', this.rs); document.querySelectorAll('.pz-hid').forEach(x => x.classList.remove('pz-hid')); this.e.remove(); }
+}
+/* G manda: abre, conta a volta e fecha. Serve ao anfitrião, aos convidados e ao Telão */
+function pzSync(){
+  const P = pzFull() ? G.pz : null, on = !!P && !(P.go && hnRaw() >= P.go);
+  if (P && NET.role === 'host') pzFreeze(); else if (pzF) pzThaw();
+  if (!on){ if (pzS && !pzS.bye && (pzS.mode === 'hold' || pzS.left() > 300)) pzOff(); return; }
+  if (pzS && (pzS.at !== P.at && !P.go || pzS.gid !== G.gid)) pzOff(1);
+  if (!pzS) pzOn(P);
+  if (P.go && pzS.mode === 'hold'){ if (IMS && P.d) for (const k in IMS) if (typeof IMS[k] === 'number' && IMS[k] > 1.6e12 && IMS[k] < 4e12) IMS[k] += P.d;   // o palco guarda a hora em que a cena começou
+    if (P.n) pzS.leave(P.go - hnRaw()); else { pzS.mode = 'go'; pzOff(); } }
+  else if (!P.go) pzSub();
+}
+const pzNm = L => L.length < 2 ? L[0] : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1];
+function pzTxt(){ const out = gTable().filter(r => r.st === 'off').map(r => esc(r.name || 'Jogador')), id = G.pz.id; return out.length ? out.length > 3 ? `Esperando ${out.length} pessoas voltarem.` : `Esperando ${pzNm(out)} voltar${out.length > 1 ? 'em' : ''}.` : `${id === myId() && !TV.on ? 'Você parou' : esc(gName(id)) + ' parou'} o jogo.`; }
+const pzPK = () => gTable().map(r => r.id + (r.st === 'off' ? '-' : '+')).join();
+function pzPl(){ return gTable().map(r => { const c = avCol(r), off = r.st === 'off'; return `<div class="pz-p ${off ? 'out' : ''}" data-id="${esc(r.id)}"><span class="pz-av" style="background:${c};color:${inkOn(c) || '#17130c'}">${r.icon && ICONS[r.icon] ? `<svg class="pz-ai" viewBox="0 0 24 24">${ICONS[r.icon]}</svg>` : `<b class="pz-al">${esc((r.name || 'J')[0].toUpperCase())}</b>`}${off ? `<i class="pz-of">${hmI('net', 'pz-oi')}</i>` : ''}</span><span class="pz-nm" style="font-size:calc(${Math.min(13, 118 / Math.max(5, (r.name || '').length)).toFixed(1)}*var(--u))">${esc(r.name || 'Jogador')}</span></div>`; }).join(''); }
+const pzN = tv => { const n = Math.max(1, gTable().length), m = tv ? 9 : innerWidth > innerHeight ? 8 : n > 12 ? 5 : 4; return Math.ceil(n / Math.ceil(n / m)); };
+/* quem caiu ou voltou muda na hora, e o tempo que o anfitrião soma vira as placas */
+function pzSub(){
+  if (!pzS || pzS.mode !== 'hold') return; const s = pzS.q('.pz-s'), t = pzTxt(), L = pzS.q('.pz-pl'), k = pzPK();
+  if (s._t !== t){ const was = s._t; s._t = t; s.innerHTML = t; if (was && !calm()) s.animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:260, easing:'ease-out'}); }
+  if (L._k !== k){ const was = L._k ? L._k.split(',') : null; L._k = k; L.style.setProperty('--n', pzN(TV.on)); L.innerHTML = pzPl(); pzS.e.classList.toggle('many', gTable().length > 8); if (was && !calm()) L.querySelectorAll('.pz-p').forEach((p, i) => { if (!was.includes(k.split(',')[i])) p.animate([{transform:'scale(.7)'}, {transform:'scale(1.08)', offset:.6}, {transform:'none'}], {duration:420, easing:'ease-out'}); }); if (was){ pzS.lay(); pzS.step || pzS.rest(); } }
+  if (TM.paused) pzS.time(fmtT(TM.left));
+}
+function pzOn(P){
+  const clk = pzClk(), host = NET.role === 'host', tv = TV.on, late = hnRaw() - P.p > 2500 + netSlack(), e = document.createElement('div'), ae = document.activeElement;
+  if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) || editing) ae.blur(); if (cur) cur = null;   // o teclado fecha e o traço em andamento acaba aqui
+  e.className = `pz g-${G.mode} ${tv ? 'tv' : ''}`; if (tv) e.style.setProperty('--u', Math.min(innerHeight / 560, innerWidth / 620) + 'px');
+  e.innerHTML = `<div class="pz-bk"><div class="pz-bg">${gcBg(G.mode)}</div></div><div class="pz-m"><div class="pz-bars"></div><b class="pz-t">Partida pausada</b><div class="pz-s"></div><div class="pz-pl"></div></div>
+    ${tv ? '' : `<div class="pz-f">${host ? `<button class="pz-hm press" data-hm="open" aria-label="Controles do anfitrião">${hmI('cog', 'hm-bi')}</button><button class="pz-go" data-hm="go">Continuar</button>` : '<span class="pz-w">O anfitrião continua a partida</span>'}</div>`}<div class="pz-fl"></div>`;
+  pzAn = document.getAnimations().filter(a => { const t = a.effect && a.effect.target; return a.playState === 'running' && t && !t.closest('.hm,#toast,#cfm,.bye-on,.sheet'); }); pzAn.forEach(a => a.pause());
+  document.body.appendChild(e); pzS = new PzStage(e, pzFrom, clk); pzS.at = P.at; pzS.gid = G.gid; pzFrom = null; pzSub(); pzS.lay(); pzS.enter(late || !!P.go); clearInterval(pzIv); pzIv = setInterval(pzSync, 1000);
+}
+/* fecha. cut = já (outra pausa vem no lugar); senão esmaece */
+function pzOff(cut){ const x = pzS; if (!x) return; pzS = null; x.bye = 1; clearInterval(pzIv); pzPlay(); if (cut) x.end(); else winBye(x.e, () => x.end(), [{opacity:1}, {opacity:0}], {duration:PZ_T.cut, easing:'ease-in-out'}); }
+function pzPlay(){ pzAn.forEach(a => { try{ if (a.playState === 'paused') a.play(); }catch(_){} }); pzAn = []; }
 /* ================= laboratório (escondido): sala simulada com jogadores de mentira ================= */
 // libera tocando 7 vezes na versão, em Ajustes. Fica só neste aparelho.
 const BOT_NAMES = ['Ana','Beto','Caju','Duda','Enzo','Fafá','Gui','Helô','Iago','Juju','Kiko','Lara'];
@@ -21217,7 +21476,7 @@ function simAddBot(){
   botThink(bot);
 }
 function botKill(b){ b.dead = true; b.t.forEach(clearTimeout); b.t = []; if (b.pe) b.pe.open = false; }
-const botLater = (b, ms, f) => { b.t.push(setTimeout(() => { if (!b.dead && NET.role === 'host') f(); }, ms)); };
+const botLater = (b, ms, f) => { b.t.push(setTimeout(() => { if (b.dead || NET.role !== 'host') return; if (pzFull()) botLater(b, brnd(300, 900), f); else f(); }, ms)); };
 const botSend = (b, m) => { if (!b.dead && b.pe.open) hostMsg(b.pe, m); };
 const brnd = (a, z) => a + Math.random() * (z - a);
 function botSnap(b){
@@ -21237,7 +21496,7 @@ function botRecv(b, m){
 }
 /* cada jogador de mentira olha o estado do jogo e decide o que fazer, uma vez por situação */
 function botThink(b){
-  if (b.dead || labBusy) return;   // cena do laboratório em montagem: só ela mexe no jogo
+  if (b.dead || labBusy || pzFull()) return;   // cena do laboratório em montagem: só ela mexe no jogo
   if (G && G.mode === 'rabisco'){ rsBotThink(b, G); return; }
   if (tcOn()){ tcBotThink(b, G); return; }
   if (G && G.mode === 'senha'){ ssBotThink(b, G); return; }
