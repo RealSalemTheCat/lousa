@@ -21571,21 +21571,35 @@ function kbWatch(){
 /* o iPhone dispara dezenas de eventos de rolagem enquanto se digita: junta tudo num ajuste por quadro e só mexe no que mudou */
 let vvRaf = 0, vvLast = '';
 function fitVV(){ if (vvRaf) return; vvRaf = requestAnimationFrame(() => { vvRaf = 0; fitVVNow(); }); }
+/* o teclado fechou, mas o iPhone às vezes continua dizendo que a parte visível está 24 ou 47 px mais embaixo (falha conhecida do iOS 26 e 27,
+   WebKit 329518): seguir esse número empurrava a tela inteira para baixo, com botões para fora, até minimizar o app. Sem teclado, o lugar
+   da tela é o alto. Só vale seguir se a página rolou de verdade (scrollY) e não aceita voltar */
+const VVP = {out: 0, n: 0, log: ''};
+function vvTop(h, t, full){
+  const gap = full - h, shut = kbField() ? gap <= 40 : gap <= 100 || performance.now() - VVP.out > 700;   // logo depois de fechar, o teclado ainda está descendo
+  if (!shut){ VVP.n = 0; return t; }
+  if (!t && !(scrollY > 0)){ if (!gap) VVP.n = 0; VVP.log = ''; return 0; }
+  const lg = [t, Math.round(scrollY), innerHeight, h, full].join(' '); if (lg !== VVP.log) nlog('tela', 'deslocada', VVP.log = lg);
+  if (scrollY > 0 && VVP.n < 4){ VVP.n++; scrollTo(0, 0); }
+  return scrollY > 0 ? t : 0;
+}
 function fitVVNow(){
   kbWatch(); const full = fullH(); if (!vv || presenting || TPC.hold(fitVV)) return;
   const sc = STP.cov - performance.now(); if (sc > 0){ clearTimeout(STP.fit); STP.fit = setTimeout(fitVV, sc); return; } // o STOP! está cobrindo a tela
   // página ampliada (o iPhone amplia mesmo com o zoom desligado) não é teclado: a conta desfaz a ampliação
   const z = vv.scale || 1, zoom = z > 1.02;
   let h = Math.round(vv.height * z), t = zoom ? 0 : Math.round(vv.offsetTop);
+  if (IOS && !zoom) t = vvTop(h, t, full);
+  const up = 58 + (parseFloat(getComputedStyle(app).paddingTop) || 0);   // a barra do alto, com o espaço que o aparelho reserva para a barra de status
   // no iPhone (iOS 26), depois de fechar o teclado a altura visível pode ficar uns 24 px menor: sem campo aberto, vale a tela
   if (IOS && !kbField() && innerHeight - t - h > 0 && innerHeight - t - h < 60) h = innerHeight - t;
   kbSpace(h, t); const mOn = typeof modeEl !== 'undefined' && !modeEl.hidden;
-  const sig = h + ',' + t + ',' + mOn; if (sig === vvLast) return; vvLast = sig;
+  const sig = h + ',' + t + ',' + up + ',' + mOn; if (sig === vvLast) return; vvLast = sig;
   // com um modo aberto, a altura do quadro não muda (mudar faria a lousa ser redesenhada a cada tecla); só a tela do modo acompanha
   if (!mOn || !app.style.height) app.style.height = h + 'px';
   app.style.top = t + 'px';
   // as telas dos modos acompanham a parte visível (acima do teclado): no iPhone a página não fica "presa" lá embaixo
-  const fit = () => { if (mOn){ modeEl.style.top = (t + 58) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, h - 58) + 'px'; }
+  const fit = () => { if (mOn){ modeEl.style.top = (t + up) + 'px'; modeEl.style.bottom = 'auto'; modeEl.style.height = Math.max(160, h - up) + 'px'; }
     // teclado aberto: telas que se ajustam (Conexões, um por vez) escondem o que não cabe
     if (typeof modeEl !== 'undefined'){
       const k = !!(mOn && h < full * .8); modeEl.classList.toggle('kbo', k); modeEl.classList.toggle('kb-on', k);
@@ -21650,7 +21664,12 @@ document.addEventListener('touchend', () => {
 document.addEventListener('touchcancel', () => { KBP.d = null; }, {passive:true, capture:true});
 // o teclado pode fechar enquanto a apresentação ou um modo está na frente: reajusta a altura quando voltar
 const refitVV = () => { [60, 350, 800].forEach(ms => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body){ const se = document.scrollingElement; if (se && se.scrollTop) se.scrollTop = 0; } fitVV(); }, ms)); };
-document.addEventListener('focusout', refitVV);
+document.addEventListener('focusout', () => { VVP.out = performance.now(); refitVV(); });
+// de volta ao app, girou o celular ou a janela mudou: o iPhone nem sempre avisa que a parte visível é outra
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refitVV(); });
+// no meio do giro a largura já é a nova e a altura ainda é a antiga: a altura da tela inteira é medida outra vez com a tela parada
+if (IOS) addEventListener('orientationchange', () => setTimeout(() => { fullHw = 0; }, 340));
+['pageshow', 'orientationchange', 'focus'].forEach(k => addEventListener(k, refitVV)); addEventListener('resize', fitVV);
 if (vv){ vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); fitVV(); }
 let roW = 0, roH = 0;
 new ResizeObserver(() => { if (board.clientWidth === roW && board.clientHeight === roH) return; roW = board.clientWidth; roH = board.clientHeight; render(); }).observe(board);
