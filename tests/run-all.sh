@@ -134,6 +134,7 @@ JOGO=senha run como-joga.js normal,tv,rajada
 JOGO=senha CEL=320x568 SCH=light TV=800x1280 run como-joga.js saco,solo,tv,inclina
 run preparacao.js
 CEL=320x568 SCH=light run preparacao.js
+run troca-texto.js
 LIM=900 run janelas.js
 CEL=320x568 SCH=light LIM=900 run janelas.js
 CEL=1280x800 PANES=center LIM=900 run janelas.js

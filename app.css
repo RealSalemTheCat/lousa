@@ -628,6 +628,7 @@ html[data-scheme=light] .dpanel.pl-dk{--pl-o:rgba(0,0,0,.6)}
 /* linha que saiu da lista (rowFlow): esmaece onde estava, fora da conta do tamanho */
 .sheet-body,.pr-wb,.pd-l,.mode.fl-set > .mb{position:relative} /* recorta a linha que sai (rowFlow) */
 .fl-out{position:absolute!important;margin:0!important;box-sizing:border-box;z-index:0;pointer-events:none;animation:none!important}
+.fl-bg{z-index:-1} /* o fundo que ela deixa, por baixo das que ficam */
 .mode-out,.mode-out *{animation:none!important;transition:none!important}
 /* ---------- painéis (Jogador, Sala, Jogo, Tema, Ajustes) ----------
    celular: folha que sobe de baixo (Tema e Ajustes encolhem o quadro para dar prévia ao vivo)
@@ -1180,7 +1181,7 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 :root{--row:#fff;--row-g:14px}html[data-scheme=dark]{--row:#26262c}
 .mgt{font:800 17px/1.2 var(--uif);color:var(--tx);margin:26px 4px 10px}
 .mgt:first-child{margin-top:6px}
-.mgroup{position:relative;border-radius:17px;overflow:hidden;margin:0}
+.mgroup{position:relative;isolation:isolate;border-radius:17px;overflow:hidden;margin:0}
 .mgroup > *{background:var(--row);padding-left:var(--row-g);padding-right:var(--row-g)}
 .mgroup > * + .mrow{margin-top:3px}
 .mn-g + .mgroup,.mn-g + .od-t + .mgroup,.mix-g3 + .mgroup,.mgroup + .mgroup{margin-top:10px}
@@ -1251,6 +1252,8 @@ html:not([data-scheme=dark]) .mode.cxm.cb{--x2:#ffffff}
 .mn-sv{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .mn-t[aria-checked=true] > .mn-ic{background:var(--mn-c,var(--accent));color:#17130c;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.14)}
 .mn-t[aria-checked=false] > .mn-n{color:var(--tx2)}
+/* a linha não encolhe (abriria um vão no cartão): quem salta é o ícone */
+.mn-t.bump{animation:none}.mn-t.bump > .mn-ic{animation:bump .3s cubic-bezier(.3,1.8,.5,1)}
 .mn-t:active,.mlink:active{background:color-mix(in srgb,var(--tx) 5%,var(--row))}
 .mn-g{display:grid;grid-template-columns:repeat(var(--mn-k),minmax(0,1fr));gap:8px}
 .mn-q{display:flex;align-items:center;gap:10px}

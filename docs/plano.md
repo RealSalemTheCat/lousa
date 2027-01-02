@@ -788,3 +788,13 @@ Pedido (01/01): procurar em situações parecidas a má otimização que travava
 Teste: `node tests/peso.js`.
 
 v267 (publicada com o ok do dono): números do painel do Telão (Margem das bordas, Tamanho de tudo) no meio do contador e botões da vitrine no Telão dentro da caixa. Teste: `node tests/tv-previa.js` (MEIO). “Encerrar sala” com 26 px de respiro (encostava no grupo Atividade, só no celular do anfitrião). Teste: `node tests/vitrine.js` (VAO).
+
+## 46. Troca de texto nas opções sem corte (feito no branch; falta o ok do dono)
+
+Queixa (02/01, com vídeo): ao trocar uma opção na preparação, o fundo do cartão sumia junto com a frase, abria um vão escuro e a frase nova surgia cortada.
+
+1. O fundo fica parado e só a frase troca, nos oito jogos, nos Ajustes, na Sala e nas prendas.
+2. Linhas que entram ou saem aparecem presas à borda da linha de baixo. Cartão trocado por outro (Papéis e Tamanho das equipes) não some mais de uma vez.
+3. Nos Ajustes e na Sala, a linha tocada encolhia e abria o mesmo vão: agora só o ícone salta. A primeira troca depois de abrir a janela saía 11 px do lugar.
+
+Teste: `node tests/troca-texto.js`.

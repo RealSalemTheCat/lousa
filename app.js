@@ -664,14 +664,16 @@ function cardBye(el, end){
    chama `muda` e faz as que ficaram deslizarem, as novas surgirem e as que saíram esmaecerem. As linhas são reconhecidas pelo nome, não pelo
    nó, porque a tela é refeita. html = o que vem depois (serve para saber quem sai antes de sair).
    A lista que rola precisa ser position:relative no app.css: a linha que sai é solta (absolute) e, sem isso, escapa do recorte da lista e
-   aparece por cima do que está fora dela. Com a lista rolada, o que muda acima da tela não pode empurrar o que a pessoa vê (flHold) */
+   aparece por cima do que está fora dela. Com a lista rolada, o que muda acima da tela não pode empurrar o que a pessoa vê (flHold).
+   Dentro de um cartão (.mgroup) cada linha pinta o próprio fundo: o fundo nunca some nem surge, só o que está escrito nele. A linha que sai
+   deixa o fundo (.fl-bg) até a de baixo chegar, e o que sai ou entra é recortado na borda dela (flCut), para nada passar por cima de nada */
 const FL_BOX = '.mgroup,.mn-ls,.sec,.plist,.adp-l,.ss-nml,.pd-l,.pd-g', FL_NO = 'script,style,.feed,.gpick,.fl-out';
 function rowKeys(root){
   const M = new Map(), n = {}, put = (e, k) => { k += '#' + (n[k] = (n[k] || 0) + 1); M.set(k, e); };
   const lb = e => { const f = e.matches('.mrow,.f-row,.f-stack') ? e.firstElementChild : e.querySelector('b,.f-lb'); return (f ? f.textContent : '').trim().slice(0, 40); };
   const go = (box, up) => { for (const e of box.children){ if (e._fx || e.matches(FL_NO)) continue; const c = e.classList[0] || e.tagName;
     if (e.matches(FL_BOX)){ const h = e.querySelector('.sec-t,.mrow > :first-child,.f-lb'), k = c + '|' + (e.previousElementSibling && e.previousElementSibling.matches('.mgt') ? e.previousElementSibling.textContent.replace(/\d+/g, '0') : h ? h.textContent : ''); put(e, k); go(e, k); }
-    else put(e, up + '>' + c + '|' + (e.dataset.catrow || e.dataset.k || e.dataset.seg || e.id || (e.matches('.mdesc,.f-sub,.mgt,.sec-t,.mfoot') ? e.textContent.replace(/\d+/g, '0').slice(0, 60) : lb(e)))); } };
+    else put(e, up + '>' + c + '|' + (e.dataset.catrow || e.dataset.k || e.dataset.seg || e.id || (e.matches('.mdesc,.f-sub,.mgt,.sec-t,.mfoot') ? e.textContent.replace(/\d+/g, '0').slice(0, 240) : lb(e)))); } };
   go(root, ''); return M;
 }
 // guarda a linha que a pessoa acabou de tocar (ou a primeira à vista); a função devolvida acerta a rolagem para ela ficar no mesmo lugar
@@ -694,21 +696,38 @@ function flHold(root, K, v){
   K.forEach((e, k) => { if (e.matches(FL_BOX)) return; const r = e.getBoundingClientRect(), me = tp && e.contains(tp); if (!r.height || r.bottom < v.top + 8 || r.top > v.bottom || e.dataset.catrow && !me) return; L[me ? 'unshift' : 'push']([k, at(e)]); });
   return N => { const a = L.find(x => N.has(x[0]) && N.get(x[0]).getClientRects().length); if (a){ const d = at(N.get(a[0])) - a[1]; if (Math.abs(d) > .5) root.scrollTop += d; } };
 }
+// recorte de baixo, preso à linha seguinte: a e b são o quanto falta embaixo no começo e no fim (negativo = nada recortado)
+const flCut = (e, a, b, t) => e.animate([{clipPath:`inset(-40px -40px ${a}px -40px)`}, {clipPath:`inset(-40px -40px ${b}px -40px)`}], t);
+// o que está escrito numa linha de cartão surge sem mexer no fundo dela
+function flText(e, t){
+  if ([...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())) e.animate([{color:'transparent'}, {color: getComputedStyle(e).color}], t);
+  for (const c of e.children) if (!c._fx) c.animate([{opacity:0}, {opacity:getComputedStyle(c).opacity}], t);
+}
+// cartão trocado por outro no mesmo lugar (Papéis vira Tamanho das equipes) é o mesmo cartão com outras linhas: nome antigo -> nome novo
+function flPair(K, N){
+  const M = new Map(), at = A => { const n = new Map(), o = new Map(); A.forEach((e, k) => n.set(e, k)); A.forEach((e, k) => { if (!e.matches('.mgroup')) return; let p = e.previousElementSibling; while (p && (!n.has(p) || p.matches('.mdesc'))) p = p.previousElementSibling; o.set(p ? n.get(p) : n.get(e.parentElement) || '', k); }); return o; };
+  const a = at(K), b = at(N); a.forEach((k, p) => { const n = b.get(p); if (n && !N.has(k) && !K.has(n)) M.set(k, n); }); return M;
+}
 function rowFlow(root, fn, html){
   if (!root || calm() || !root.firstElementChild){ fn(); return; }
   const v = root.getBoundingClientRect(), old = new Map(), K = rowKeys(root); if (!v.height){ fn(); return; }
   let next = null; if (html != null){ const t = document.createElement('div'); t.innerHTML = html; const q = ['.mb', '.pr-wb'].find(x => root.matches(x)), b = q ? t.querySelector(q) : t; if (b) next = rowKeys(b); }
+  const pr = next && flPair(K, next), gone = k => next && !next.has(k) && !pr.has(k);
   const see = r => r.height > 0 && r.bottom > v.top - 40 && r.top < v.bottom + 40, out = [];
-  K.forEach((e, k) => { const r = e.getBoundingClientRect(); if (!r.height) return; old.set(k, r); if ((next ? !next.has(k) : e.matches('.od-t')) && see(r) && out.length < 14 && !e.matches(FL_BOX)) out.push({e, c: e.cloneNode(true), p: e.parentElement, k: null, x: e.offsetLeft, y: e.offsetTop, w: r.width, h: r.height, r}); });
+  K.forEach((e, k) => { const r = e.getBoundingClientRect(); if (!r.height) return; old.set(k, r); if ((next ? !next.has(k) : e.matches('.od-t')) && see(r) && out.length < 14 && (!e.matches(FL_BOX) || gone(k)) && !out.some(o => o.e === e.parentElement)) out.push({e, c: e.cloneNode(true), p: e.parentElement, k: null, x: e.offsetLeft, y: e.offsetTop, w: r.width, h: r.height, r,
+    bg: e.parentElement.matches('.mgroup') ? getComputedStyle(e).backgroundColor : '', co: getComputedStyle(e).color}); });
   // de quem é cada linha que sai: o grupo pelo nome, já que ele pode ser refeito
-  out.forEach(o => { K.forEach((e, k) => { if (e === o.p) o.k = k; }); });
-  const hold = flHold(root, K, v);
+  out.forEach(o => { o.nx = []; let on = 0; K.forEach((e, k) => { if (e === o.p) o.k = pr && pr.get(k) || k; if (e === o.e) on = 1; else if (on && e.parentElement === o.p) o.nx.push(k); }); });   // nx = as linhas de baixo, para saber até onde ela aparece
+  const hold = flHold(root, K, v); if (pr) pr.forEach((n, k) => { if (old.has(k)) old.set(n, old.get(k)); });
   fn();
   if (!next) for (let i = out.length; i--;) if (out[i].e.getClientRects().length) out.splice(i, 1);   // continua à vista
   const N = rowKeys(root); hold(N);
-  const D = new Map(), nu = new Set(), t = {duration:260, easing:'cubic-bezier(.22,1,.36,1)'}, mv = [];
-  N.forEach((e, k) => { const r = e.getBoundingClientRect(), o = old.get(k), up = D.get(e.parentElement); D.set(e, o && r.height ? o.top - r.top : up || 0); if (!r.height) return; if (!o) nu.add(e);
+  const D = new Map(), nu = new Set(), t = {duration:260, easing:'cubic-bezier(.22,1,.36,1)'}, mv = [], f0 = new Map();
+  N.forEach((e, k) => { const r = e.getBoundingClientRect(); f0.set(e, r.top); const o = old.get(k), up = D.get(e.parentElement); D.set(e, o && r.height ? o.top - r.top : up || 0); if (!r.height) return; if (!o) nu.add(e);
     if (o){ const d = o.top - r.top - (up || 0); if (Math.abs(d) > .5 && Math.abs(d) < v.height * 1.5 && (see(r) || see(o))) mv.push(() => e.animate([{translate:`0 ${d}px`}, {translate:'0 0'}], t)); }
+    else if (see(r) && !nu.has(e.parentElement) && e.parentElement.matches('.mgroup')) mv.push(() => { let f = e.nextElementSibling; while (f && (!D.has(f) || nu.has(f))) f = f.nextElementSibling;
+      flText(e, {duration:200, delay: out.length ? 90 : 50, easing:'ease-out', fill:'backwards'});
+      const go = f ? D.get(f) - (D.get(e.parentElement) || 0) : 0; if (go < -.5){ const b = r.bottom - f0.get(f) + (parseFloat(getComputedStyle(f).marginTop) || 0); flCut(e, b - go, b, t); } });
     else if (see(r) && !nu.has(e.parentElement)) mv.push(() => e.animate([{opacity:0, translate:'0 -6px'}, {opacity:1, translate:'0 0'}], {duration:240, delay: out.length ? 130 : 50, easing:'ease-out', fill:'backwards'}));
     // o cartão do grupo cresce ou encolhe junto com as linhas; a margem compensa, para o que vem depois só deslizar
     if (o && e.matches('.mgroup') && Math.abs(o.height - r.height) > .5 && see(r)){ const m = parseFloat(getComputedStyle(e).marginBottom) || 0; mv.push(() => e.animate([{height: o.height + 'px', marginBottom: m + r.height - o.height + 'px'}, {height: r.height + 'px', marginBottom: m + 'px'}], t)); } });
@@ -716,7 +735,11 @@ function rowFlow(root, fn, html){
     // o grupo que desliza vira a referência da linha solta: já começa sendo, para ela não saltar no meio
     if (p !== root && getComputedStyle(p).position === 'static') p.style.position = 'relative';
     Object.assign(c.style, {width: o.w + 'px', height: o.h + 'px'}); p.append(c); c.style.left = o.x + 'px'; c.style.top = o.y + 'px'; const q = c.getBoundingClientRect(), d = o.r.top - q.top - (D.get(p) || 0); if (Math.abs(o.r.left - q.left) > .5) c.style.left = o.x + o.r.left - q.left + 'px';
-    mv.push(() => { c.animate([{opacity:1, translate:`0 ${d}px`}, {opacity:0, translate:`0 ${d - 4}px`}], {duration:110, easing:'ease-out', fill:'forwards'}).onfinish = () => c.remove(); }); });
+    c.style.translate = `0 ${d}px`; c.style.color = o.co; let g = null;
+    if (o.bg){ c.style.background = 'none'; g = document.createElement('div'); g._fx = 1; g.className = 'fl-out fl-bg'; g.setAttribute('aria-hidden', 'true'); g.style.cssText = c.style.cssText + `;background:${o.bg}`; p.append(g); }
+    const fk = o.nx.find(k => N.has(k) && old.has(k) && D.has(N.get(k))), f = fk && N.get(fk), go = f ? D.get(f) - (D.get(p) || 0) : 0, a = f ? o.r.bottom - old.get(fk).top + (parseFloat(getComputedStyle(f).marginTop) || 0) : 0;
+    mv.push(() => { if (go > .5){ flCut(c, a, a + go, t); if (g) flCut(g, a, a + go, t); } if (g) setTimeout(() => g.remove(), 270);
+      c.animate([{opacity:1}, {opacity:0}], {duration:110, easing:'ease-out', fill:'forwards'}).onfinish = () => c.remove(); }); });
   mv.forEach(f => f());
 }
 /* voltar do celular: fecha a janela que está por cima de todas. Diz se havia uma */
@@ -3270,7 +3293,7 @@ function syncSheet(fade){
   // nada mudou: deixa a tela como está (redesenhar reinicia as animações e parece que a folha "atualizou")
   if (!fade && html === lastSheetHTML && sheetBody.firstChild){ renderTT(); bumpSel = null; return; }
   const put = () => { lastSheetHTML = html; sheetBody.innerHTML = html; sheetBody.scrollTop = st; };
-  if (fade) sheetBody.classList.add('fade');   // antes do conteúdo: depois dele, o navegador refazia a conta de tudo
+  sheetBody.classList.toggle('fade', !!fade);   // (sem entrada, sai já: senão ela recomeçava no conteúdo novo e estragava as medidas de rowFlow) antes do conteúdo: depois dele, o navegador refazia a conta de tudo
   if (win === 'pr' && !fade && sheetBody.firstElementChild) rowFlow(sheetBody.querySelector('.pr-wb'), () => { lastSheetHTML = html; morph(sheetBody, html); }, html);   // no lugar: a rolagem e o toque ficam
   else if (fade || win === 'pv' || win === 'tp' || win === 'gv') put(); else rowFlow(win === 'pd' ? sheetBody.querySelector('.pd-l') && sheetBody : sheetBody, put, html);
   if (fade){ const gp = sheetBody.querySelector('.gpick'); if (gp){ gp.classList.add('ani'); clearTimeout(gcT); gcN = 0; gcT = setTimeout(gcBeat, 1300); } }
