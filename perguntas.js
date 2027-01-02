@@ -2,6 +2,8 @@
    Cada categoria: [id, nome, cor, ícone, perguntas]. Cada linha: pergunta|título de quem ganha|nível (1 leve, 2 zoeira, 3 picante, 4 para maiores de 18: malícia em tom de piada, nunca explícita).
    Para escrever uma nova: começa com “Quem”, cabe em duas ou três linhas no celular (até 74 letras), serve para qualquer pessoa da mesa
    e não fala de corpo, doença, crença, política ou crime sério, nem de alguém ficar com outra pessoa sem querer. O título tem até 26 letras e não diz se é homem ou mulher.
+   Pela cara e Na hora são o quebra-gelo (predefinição “Primeira impressão”): valem para quem acabou de se conhecer. Fale de estilo, expressão e jeito, nunca de corpo,
+   idade, origem ou dinheiro; em Na hora, só o que dá para ver ou ouvir ali.
    Conferência: node tests/cara.js banco */
 window.CA_BANK = [
 ['dia', 'Dia a dia', '#ffb629', 'coffee', `Quem demora mais para sair de casa?|Já estou chegando|1
@@ -49,7 +51,9 @@ Quem lava a roupa e esquece dentro da máquina?|Vai ter que lavar de novo|1
 Quem diz “cinco minutinhos” e volta em uma hora?|Minuto elástico|1
 Quem passa o dia com a roupa do avesso sem perceber?|Etiqueta para fora|2
 Quem briga pela temperatura do ar-condicionado?|Guerra do controle|2
-Quem iria à padaria de pijama?|Moda padaria|2`],
+Quem iria à padaria de pijama?|Moda padaria|2
+Quem acorda, vê a mensagem da paquera e finge que dormiu mais?|Resposta programada|3
+Quem arruma a casa só quando a paquera avisa que vem?|Faxina romântica|3`],
 ['festa', 'Festas e rolês', '#ff5d8f', 'music', `Quem é a primeira pessoa a chegar na pista de dança?|Abre a pista|1
 Quem escolhe a música e não larga o som?|O som é meu|1
 Quem vai embora sem se despedir de ninguém?|Saída à francesa|1
@@ -97,7 +101,10 @@ Quem cuida de todo mundo no fim da noite?|Anjo da guarda|1
 Quem conquista o garçom na primeira meia hora?|Bandeja particular|2
 Quem chega de mãos vazias e sai com marmita?|Vim só pela comida|2
 Quem perde o sapato no meio da festa?|Cadê meu sapato?|2
-Quem daria em cima do DJ só para escolher a música?|Pedido musical|3`],
+Quem daria em cima do DJ só para escolher a música?|Pedido musical|3
+Quem vai à festa só porque uma certa pessoa confirmou?|Lista de convidados|3
+Quem dança coladinho e diz que é só amizade?|Coladinho sem compromisso|3
+Quem volta da festa com o casaco de outra pessoa?|Casaco emprestado|3`],
 ['turma', 'Entre amigos', '#4fb8ff', 'users', `Quem é a mãe do grupo?|Leva um casaco|1
 Quem guarda segredo até debaixo de cosquinha?|Cofre humano|1
 Quem dá o melhor abraço?|Abraço que resolve|1
@@ -198,7 +205,10 @@ Quem pede ajuda à turma para responder à paquera?|Mensagem em comitê|1
 Quem vai ao primeiro encontro e já escolhe o nome dos filhos?|Lista de nomes pronta|2
 Quem já apresentou um namoro que durou uma semana?|Durou até domingo|2
 Quem apaga todas as fotos do casal no dia do término?|Faxina no perfil|2
-Quem já disse “eu te amo” e ouviu “obrigado”?|Obrigado, viu?|3`],
+Quem já disse “eu te amo” e ouviu “obrigado”?|Obrigado, viu?|3
+Quem ensaia o término e sai de lá com viagem marcada?|Terminou em Porto Seguro|3
+Quem se faz de difícil por exatos cinco minutos?|Difícil por cinco minutos|3
+Quem dá em cima até quando só pede informação?|Informação com charme|3`],
 ['futuro', 'Daqui a dez anos', '#8f7bff', 'rocket', `Quem vai ficar famoso primeiro?|Tapete vermelho|1
 Quem vai morar num sítio cheio de bichos?|Arca particular|1
 Quem vai envelhecer com mais estilo?|Terceira idade fashion|1
@@ -287,7 +297,9 @@ Quem daria oi para um manequim de loja?|Conversa de vitrine|1
 Quem ensaiaria um discurso e esqueceria tudo na hora?|Deu branco|1
 Quem chutaria a bola e mandaria o sapato junto?|Gol de sapato|1
 Quem entraria no banheiro errado e só notaria depois?|Porta trocada|2
-Quem sairia de zíper aberto numa foto importante?|Zíper aberto|2`],
+Quem sairia de zíper aberto numa foto importante?|Zíper aberto|2
+Quem fecharia os olhos para o beijo e levaria um abraço?|Era só um abraço|3
+Quem acenaria para a paquera que estava acenando para outra pessoa?|Aceno sem dono|3`],
 ['ese', 'E se…', '#2fc7b5', 'ufo', `Quem sobreviveria mais tempo numa ilha deserta?|Sobrevivência pura|1
 Quem seria a primeira pessoa a gritar num filme de terror?|Grito de estreia|1
 Quem faria amizade com um alienígena?|Embaixada da Terra|1
@@ -333,7 +345,9 @@ Quem ganharia uma guerra de bexigas de água?|Mira molhada|1
 Quem pararia o tempo só para dormir mais?|Pausa no mundo|1
 Quem moraria com um fantasma e cobraria aluguel dele?|Aluguel atrasado|2
 Quem seria o detetive que sempre acusa a pessoa errada?|Caso quase encerrado|2
-Quem faria o gênio da lâmpada pedir demissão?|Gênio esgotado|2`],
+Quem faria o gênio da lâmpada pedir demissão?|Gênio esgotado|2
+Quem usaria uma máquina do tempo só para evitar um ex?|De volta ao erro|3
+Quem usaria o poder de parar o tempo para roubar um beijo de novela?|Tempo congelado|3`],
 ['grana', 'Trabalho e dinheiro', '#5ecf6a', 'brief', `Quem trabalha até de férias?|Só vou ver um e-mail|1
 Quem negocia desconto até em máquina de refrigerante?|Faz por menos?|1
 Quem sabe o preço de tudo em todos os mercados?|Pesquisa de preço|1
@@ -378,7 +392,9 @@ Quem jura que se acha na bagunça da própria mesa?|Caos organizado|1
 Quem pechincha por um real e depois deixa gorjeta?|Questão de honra|1
 Quem paga dez assinaturas e não usa nenhuma?|Cobrança automática|2
 Quem parcela até pão de queijo?|Em doze vezes|2
-Quem manda mensagem de trabalho no domingo?|Só uma coisinha rápida|2`],
+Quem manda mensagem de trabalho no domingo?|Só uma coisinha rápida|2
+Quem puxa reunião só para ver a paquera do trabalho?|Pauta: nós dois|3
+Quem daria presente caro para a paquera e comeria miojo o mês todo?|Amor parcelado|3`],
 ['tela', 'Celular e internet', '#5f8dff', 'phone', `Quem não vive uma hora sem o celular?|Bateria: 1%|1
 Quem responde mensagem três dias depois?|Desculpa a demora|1
 Quem tem mais de dez mil e-mails não lidos?|Caixa postal lotada|1
@@ -425,7 +441,9 @@ Quem pede a senha do wi-fi antes de dar oi?|Qual é a senha?|1
 Quem faz chamada de vídeo mostrando só a testa?|Câmera no teto|1
 Quem corrige o português dos outros no grupo?|Corretor humano|2
 Quem tem mais grupos silenciados?|Silenciado para sempre|2
-Quem mandaria o print da conversa para a pessoa do print?|Print no lugar errado|3`],
+Quem mandaria o print da conversa para a pessoa do print?|Print no lugar errado|3
+Quem muda a foto do perfil e espera uma curtida específica?|Curtida encomendada|3
+Quem ouve o áudio da paquera três vezes antes de responder?|Repete esse trecho|3`],
 ['comida', 'Comes e bebes', '#ff9f43', 'pizza', `Quem come pizza fria no café da manhã?|Pizza de ontem|1
 Quem pensa no jantar durante o almoço?|Próxima refeição|1
 Quem repete o prato três vezes e ainda pede sobremesa?|Sempre cabe um doce|1
@@ -469,7 +487,9 @@ Quem discutiria a noite toda se é biscoito ou bolacha?|Biscoito ou bolacha?|1
 Quem ataca a geladeira às três da manhã?|Assalto à geladeira|1
 Quem põe a culpa na receita quando o bolo murcha?|A receita estava errada|1
 Quem prova todos os sabores de sorvete e pede chocolate?|Só uma provinha|1
-Quem pede salada e ataca o prato dos outros?|Salada de fachada|2`],
+Quem pede salada e ataca o prato dos outros?|Salada de fachada|2
+Quem divide a sobremesa só com quem quer beijar?|Duas colheres, por favor|3
+Quem pediria alho no jantar só para fugir do beijo?|Alho de proteção|3`],
 ['viagem', 'Viagens', '#34c2e8', 'planet', `Quem leva a casa inteira na mala para dois dias?|Só o essencial|1
 Quem esquece o mais importante em casa?|Ficou na bancada|1
 Quem faz amizade com a pessoa do assento ao lado?|Poltrona da amizade|1
@@ -514,7 +534,9 @@ Quem leva uma farmácia na mochila?|Farmácia ambulante|1
 Quem dirige a viagem toda e não deixa ninguém ajudar?|O volante é meu|1
 Quem choraria no aeroporto por uma viagem de três dias?|Despedida de novela|1
 Quem inventaria a história de cada monumento?|Guia de mentirinha|2
-Quem só sairia do hotel para tomar café da manhã?|Turismo de cama|2`],
+Quem só sairia do hotel para tomar café da manhã?|Turismo de cama|2
+Quem esqueceria a mala, mas não a roupa de sair à noite?|Mala bem-intencionada|3
+Quem trocaria o passeio da turma por um encontro?|Passeio particular|3`],
 ['ano', 'Fim de ano', '#e8584f', 'gift', `Quem monta a árvore de Natal em outubro?|Natal em outubro|1
 Quem compra os presentes na véspera?|Shopping lotado|1
 Quem chora na hora da virada?|Lágrimas da virada|1
@@ -559,7 +581,9 @@ Quem escreve o ano errado até março?|Ainda é ano passado|1
 Quem não aceita foto de Natal sem repetir dez vezes?|Todo mundo olhando!|1
 Quem diz “ano que vem eu começo” desde 2015?|Ano que vem eu vou|2
 Quem faria o amigo secreto terminar em confusão?|Inimigo secreto|2
-Quem mancha a roupa branca antes da meia-noite?|Branco só até as onze|2`],
+Quem mancha a roupa branca antes da meia-noite?|Branco só até as onze|2
+Quem ficaria debaixo do enfeite de Natal esperando um beijo?|Plantão do beijo|3
+Quem promete todo ano que não volta para a mesma pessoa?|Meta adiada|3`],
 ['clima', 'Climão', '#ec6a8a', 'cloud', `Quem fala a verdade mesmo quando ninguém perguntou?|Falei mesmo|1
 Quem percebe primeiro quando o clima pesa?|Radar de climão|1
 Quem faz piada na hora mais tensa?|Quebra-gelo oficial|1
@@ -604,7 +628,9 @@ Quem assiste à briga dos outros comendo pipoca?|Camarote da briga|2
 Quem pergunta “vocês brigaram?” na frente dos dois?|Pergunta sem filtro|2
 Quem ameaça sair do grupo e nunca sai?|Dessa vez eu saio|2
 Quem pede conselho e briga com a resposta?|Não era essa a resposta|2
-Quem usaria este jogo para mandar um recado a alguém daqui?|Recado dado|3`],
+Quem usaria este jogo para mandar um recado a alguém daqui?|Recado dado|3
+Quem falaria o nome do ex no brinde do casamento?|Brinde interrompido|3
+Quem perguntaria “vocês ainda estão juntos?” na frente do casal?|Silêncio na mesa|3`],
 ['conf', 'Confissões', '#b56cff', 'eye', `Quem já chorou com desenho animado depois de adulto?|Era só um desenho|1
 Quem já cochilou na aula fingindo prestar atenção?|Olho aberto, mente longe|1
 Quem já riu de uma piada que não entendeu?|Hahaha, não entendi|1
@@ -651,7 +677,9 @@ Quem já cantou alto com fone e esqueceu que tinha gente perto?|Show com fone|1
 Quem já entrou numa loja, viu o preço e fingiu receber ligação?|Só estou olhando|1
 Quem já viu o episódio antes do combinado e fingiu surpresa?|Traição de episódio|2
 Quem já provou ração por curiosidade?|Nem é tão ruim|2
-Quem já beijou alguém da família de um ex?|Tudo em família|3`],
+Quem já beijou alguém da família de um ex?|Tudo em família|3
+Quem já decorou a rotina da paquera para esbarrar sem querer?|Que coincidência!|3
+Quem já fingiu frio só para ganhar um abraço?|Frio de mentira|3`],
 ['fam', 'Família', '#3fc48f', 'bear', `Quem é a pessoa preferida da avó?|Xodó da vovó|1
 Quem herdou a mania mais engraçada dos pais?|Puxou à família|1
 Quem conhece todos os primos até o quinto grau?|Árvore genealógica|1
@@ -737,7 +765,9 @@ Quem ganharia um debate defendendo que a Lua é de queijo?|Advocacia do absurdo|
 Quem sabe exatamente o que falar para tirar cada um do sério?|Sabe onde apertar|3
 Quem usaria a fama de gente boa para sair impune?|Acima de suspeita|3
 Quem ri por dentro quando a mesa começa a brigar?|Eu só observo|3
-Quem conhece o ponto fraco de cada pessoa daqui?|Dossiê completo|3`],
+Quem conhece o ponto fraco de cada pessoa daqui?|Dossiê completo|3
+Quem fica sem palavras quando a paquera chega perto?|Fala travada|3
+Quem organiza até a própria vida amorosa em etapas?|Cronograma do amor|3`],
 ['paixao', 'Talentos e paixões', '#ee70c8', 'trophy', `Quem sabe a escalação do time de vinte anos atrás?|Comentarista de mesa|1
 Quem grita com o juiz pela televisão?|Cartão para o juiz|1
 Quem joga videogame até o dia clarear?|Só mais uma fase|1
@@ -778,7 +808,8 @@ Quem joga a pelada de domingo como se fosse final de Copa?|Final de Copa|2
 Quem sairia para comprar pão e voltaria com um gato?|O pão ficou para depois|2
 Quem cantaria para a paquera sem ninguém ter pedido?|Serenata surpresa|3
 Quem já fingiu gostar de um esporte para impressionar alguém?|Torcida de ocasião|3
-Quem apostaria a dignidade numa partida de sinuca?|Tudo na caçapa|3`],
+Quem apostaria a dignidade numa partida de sinuca?|Tudo na caçapa|3
+Quem já fez uma música ou um poema para alguém e escondeu?|Obra não publicada|3`],
 ['mao', 'Mão na massa', '#d39a62', 'tool', `Quem conserta qualquer coisa com fita adesiva?|Fita resolve|1
 Quem tem a ferramenta certa no porta-malas?|Oficina ambulante|1
 Quem passa o sábado ajudando na mudança dos outros?|Força na mudança|1
@@ -820,7 +851,121 @@ Quem invadiria um castelo com planilha e pausa para o café?|Invasão com cronog
 Quem daria tarefa até para o convidado de honra?|Todo mundo ajuda|2
 Quem resolve o problema dos outros para fugir dos próprios?|E o seu, quando?|3
 Quem limparia a cena da bagunça antes de alguém perguntar?|Não vi nada aqui|3
-Quem ajuda na mudança só porque a paquera vai estar lá?|Frete do amor|3`]
+Quem ajuda na mudança só porque a paquera vai estar lá?|Frete do amor|3
+Quem ofereceria carona para o lado oposto só pela companhia?|É caminho, sim|3`],
+['pcara', 'Pela cara', '#f5a3c7', 'mask', `Quem tem cara de que já foi expulso da sala de aula?|Direto para a diretoria|1
+Quem seria o vilão da novela?|Vilania das nove|1
+Quem seria a pessoa boazinha da novela?|Sofre até o último bloco|1
+Quem tem cara de que acorda de bom humor?|Bom dia, flor do dia|1
+Quem tem cara de que já perdeu um voo?|Portão encerrado|1
+Quem tem cara de que lê o manual antes de ligar o aparelho?|Página um do manual|1
+Quem tem cara de que chora em casamento?|Lenço na mão|1
+Quem tem cara de que dança muito bem?|Passo ensaiado|1
+Quem tem cara de que cozinha bem?|Tempero no olhar|1
+Quem tem cara de que queima até miojo?|Chamem os bombeiros|1
+Quem parece que dá os melhores conselhos?|Sofá de terapia|1
+Quem parece que tem a risada mais contagiante?|Riso que pega|1
+Quem parece ter dormido menos esta noite?|Movido a café|1
+Quem tem cara de que já ganhou uma medalha na escola?|Orgulho da professora|1
+Quem tem cara de que sentava no fundo da sala?|Turma do fundão|1
+Quem tem cara de que emprestava a lição de casa?|Pode copiar, mas muda|1
+Quem tem cara de que toca algum instrumento?|Banda de garagem|1
+Quem tem cara de que fala com todo bicho que encontra na rua?|Oi, neném|1
+Quem tem cara de que já caiu da bicicleta tentando se exibir?|Olha, sem as mãos|1
+Quem seria a primeira pessoa a fazer amizade no elevador?|Papo de elevador|1
+Quem seria o guia turístico mais animado?|Por aqui, pessoal|1
+Quem seria detetive num filme de mistério?|O caso está encerrado|1
+Quem daria um bom apresentador de programa de auditório?|Aplausos, plateia|1
+Quem seria a primeira pessoa a sumir num filme de terror?|Que barulho foi esse?|1
+Quem sobreviveria até o fim do filme de terror?|Cena depois dos créditos|1
+Quem você escolheria primeiro para o seu time sem saber nada?|Primeira escolha|1
+Quem você chamaria para ajudar a abrir um pote?|Força-tarefa do pote|1
+Quem tem cara de que guarda segredo muito bem?|Boca de túmulo|1
+Quem tem cara de que já inventou uma palavra e usa até hoje?|Dicionário próprio|1
+Quem parece ter o nome mais difícil de esquecer?|Nome de artista|1
+Quem tem cara de que passa sinal amarelo e comemora?|Foi no amarelo|2
+Quem tem cara de que já foi ao shopping e esqueceu onde parou?|Piso G3 ou G4?|2
+Quem tem cara de que finge entender de vinho?|Notas de madeira|2
+Quem tem cara de que discute com o juiz pela televisão?|Foi pênalti|2
+Quem tem cara de que já riu num velório?|Riso de nervoso|2
+Quem tem cara de que já mentiu no currículo?|Inglês fluente|2
+Quem tem cara de que fura fila e diz que só ia perguntar?|É só uma informação|2
+Quem tem cara de que cobra até dois reais no Pix?|Segue a minha chave|2
+Quem tem cara de que manda figurinha em assunto sério?|Figurinha fora de hora|2
+Quem parece anjo, mas aprontou muito na escola?|Auréola emprestada|2
+Quem tem cara de que discute nos comentários até de madrugada?|Mais um comentário só|2
+Quem venderia areia no deserto?|Leve três, pague dois|2
+Quem seria o cérebro de um assalto de filme?|O plano é perfeito|2
+Quem estragaria o assalto do filme esquecendo a chave do carro?|Cadê a chave do carro?|2
+Quem seria uma pessoa famosa viajando com nome falso?|Óculos escuros à noite|2
+Quem tem cara de que já teve uma fase de que se arrepende?|Apaguem aquelas fotos|2
+Quem tem cara de que já imitou alguém e a pessoa estava atrás?|Está atrás de mim, né?|2
+Quem tem cara de que ronca e nega?|Era o vizinho|2
+Quem daria o pior espião do mundo?|Agente nada secreto|2
+Quem parece que vai dar mais trabalho até o fim da noite?|A noite promete|2
+Quem tem cara de que ainda usa o nome do ex como senha?|Troca essa senha|2
+Quem tem cara de que beija no primeiro encontro?|Sem período de teste|3
+Quem tem cara de que já partiu mais corações?|Rastro de corações|3
+Quem tem cara de que já namorou escondido?|Encontro clandestino|3
+Quem parece tímido, mas paquera melhor que todo mundo?|Timidez estratégica|3
+Quem tem cara de que já mandou mensagem de amor para a pessoa errada?|Destinatário errado|3
+Quem tem cara de que some depois do terceiro encontro?|Visto pela última vez|3
+Quem tem cara de que se apaixona antes da sobremesa?|Amor de entrada|3
+Quem tem cara de que já beijou alguém sem saber o nome?|E você se chama…|3
+Quem tem cara de que tem um contatinho em cada cidade?|Contatinho estadual|3
+Quem tem o olhar mais perigoso desta mesa?|Olhar 43|3`],
+['nhora', 'Na hora', '#7fd6a8', 'clock', `Quem riu mais até agora?|Riso frouxo|1
+Quem está mais arrumado hoje?|Traje de gala|1
+Quem está com a roupa mais confortável?|Conforto em primeiro lugar|1
+Quem está com a roupa mais colorida?|Paleta completa|1
+Quem está com o calçado mais estiloso?|Pé na moda|1
+Quem está usando mais acessórios?|Vitrine ambulante|1
+Quem chegou com mais animação hoje?|Chegou chegando|1
+Quem falou menos até agora?|Só observando|1
+Quem falou mais até agora?|Com a palavra|1
+Quem sentou no melhor lugar?|Camarote|1
+Quem está com a melhor postura neste momento?|Coluna de balé|1
+Quem está mais largado na cadeira?|Modo sofá|1
+Quem parece com mais fome agora?|Cadê a comida?|1
+Quem está com mais cara de sono agora?|Bateria em 2%|1
+Quem leu esta pergunta mais rápido?|Li e já votei|1
+Quem demorou mais para entender este jogo?|Explica de novo?|1
+Quem sorriu primeiro nesta rodada?|Sorriso fácil|1
+Quem está com o celular mais perto de descarregar?|Últimos 3%|1
+Quem tem a voz mais marcante daqui?|Voz de rádio|1
+Quem tem a risada mais diferente daqui?|Risada registrada|1
+Quem você gostaria de conhecer melhor depois deste jogo?|Puxa uma cadeira|1
+Quem parece mais à vontade aqui?|Já é de casa|1
+Quem já aprendeu o nome de todo mundo daqui?|Lista de chamada|1
+Quem ainda não sabe o nome de alguém daqui?|Como é mesmo seu nome?|1
+Quem fez a melhor piada até agora?|Humor da noite|1
+Quem faria a melhor careta agora?|Careta profissional|1
+Quem ganharia agora um concurso de ficar sem piscar?|Olho seco|1
+Quem ganharia agora um concurso de ficar sem rir?|Nem um músculo|1
+Quem está mais concentrado neste jogo?|Foco total|1
+Quem está querendo ganhar mais do que todo mundo?|Sangue nos olhos|1
+Quem olhou mais para o celular até agora?|De olho na telinha|2
+Quem está rindo agora para disfarçar o nervosismo?|Riso de disfarce|2
+Quem está torcendo para não sair nesta foto?|Foto não, por favor|2
+Quem já está pensando na desculpa para ir embora cedo?|Amanhã acordo cedo|2
+Quem fez a melhor cara quando esta pergunta apareceu?|Reação da noite|2
+Quem está votando sem ler as perguntas?|Votei e nem li|2
+Quem vai reclamar do resultado desta votação?|Quero recontagem|2
+Quem está olhando em volta sem saber em quem votar?|Voto indeciso|2
+Quem está de olho no voto de quem está ao lado?|Cola na votação|2
+Quem interrompeu mais gente até agora?|Rapidinho, só um detalhe|2
+Quem vai sair daqui com mais histórias para contar?|Amanhã eu conto|2
+Quem levou este jogo a sério demais?|Final de campeonato|2
+Quem está guardando a melhor história da noite?|Conta logo|2
+Quem finge calma, mas está competindo com todo mundo?|O importante é ganhar|2
+Quem está precisando de um elogio agora?|Aceita elogios|2
+Quem caprichou mais no perfume hoje?|Chega antes da pessoa|2
+Quem está jogando mais charme hoje?|Charme ligado|3
+Quem já trocou olhares com alguém daqui hoje?|Olhou, disfarçou|3
+Quem caprichou no visual pensando em alguém daqui?|Produção com destino|3
+Quem ficou com vergonha só de ler as picantes?|Rosto pegando fogo|3
+Quem vai sair daqui com um número novo no celular?|Contato salvo|3
+Quem faria a melhor cantada agora, sem ensaiar?|Cantada de improviso|3`]
 ];
 
 /* Temas que só saem com pimenta: [id, nome, cor, ícone, perguntas, nível]. Nunca entram no sorteio comum, então quem pede pimenta recebe algo que a mesa
@@ -859,7 +1004,11 @@ Quem ainda responde ao ex com “kkk” e segundas intenções?|Kkk perigoso
 Quem tem um ex que até hoje espalha fofoca do namoro?|Fama espalhada
 Quem superou o ex com academia, terapia e zero recaída?|Volta por cima
 Quem casaria de novo com o mesmo par sem pensar?|Bis garantido
-Quem está há tanto tempo sem ninguém que esqueceu como paquera?|Fora de forma`, 3],
+Quem está há tanto tempo sem ninguém que esqueceu como paquera?|Fora de forma
+Quem ainda passa na rua do ex “porque é caminho”?|Rota sentimental
+Quem comemoraria o término do ex com uma festa?|Open bar do término
+Quem descobriria pelo ex que ainda é assunto?|Assunto recorrente
+Quem ligaria para o ex só para pedir uma receita?|Receita de saudade`, 3],
 ['beijo', 'Beijo na boca', '#ff4f6d', 'heart', `Quem desta mesa parece beijar melhor?|Beijo cinco estrelas
 Quem beijaria mais gente daqui se ninguém ficasse sabendo?|Beijo secreto
 Quem já beijou alguém que está nesta sala?|A sala inteira sabe
@@ -893,7 +1042,11 @@ Quem daria um beijo em segredo e se entregaria na cara?|Boca de culpa
 Quem mais se arrepende de um beijo que não deu?|Faltou coragem
 Quem tem mais vergonha de beijar na frente dos outros?|Beijo só em casa
 Quem namora há anos e ainda beija como no começo?|Lua de mel sem fim
-Quem analisaria o beijo como comentarista de futebol?|Replay do beijo`, 3],
+Quem analisaria o beijo como comentarista de futebol?|Replay do beijo
+Quem interromperia um beijo para rir?|Crise de riso
+Quem daria um beijo no rosto mirando outro lugar?|Erro de mira
+Quem beijaria alguém só para provar que beija bem?|Demonstração grátis
+Quem já ganhou uma discussão com um beijo?|Argumento final`, 3],
 ['treta', 'Treta na mesa', '#ff8a2b', 'bolt', `Quem fala mal da turma no caminho de volta?|Relatório do carro
 Quem irrita a mesa inteira e nem percebe?|Sem noção oficial
 Quem a mesa tiraria do grupo por uma semana?|Suspensão merecida
@@ -927,7 +1080,11 @@ Quem ficaria do lado errado da briga só pela fofoca?|Agente infiltrado
 Quem seria o assunto se saísse da mesa agora?|Não levante agora
 Quem fica fora de toda briga e sabe de quem é a culpa?|Só vi, não falei
 Quem carrega esta turma nas costas e um dia vai jogar na cara?|A conta vai chegar
-Quem corrige todo mundo e odeia quando corrigem de volta?|Só aceito elogio`, 3],
+Quem corrige todo mundo e odeia quando corrigem de volta?|Só aceito elogio
+Quem colocaria lenha na briga e iria buscar pipoca?|Lenha e pipoca
+Quem lembra uma briga de cinco anos atrás com data e hora?|Ata da briga
+Quem daria nota baixa para esta turma na internet?|Uma estrela
+Quem pediria desculpas e começaria outra briga na mesma frase?|Desculpa, mas…`, 3],
 ['abre', 'Abre o jogo', '#b978ff', 'key', `Quem está gostando de alguém e escondendo da turma?|Ninguém pode saber
 Quem mentiu hoje para alguém desta mesa?|Mentira fresquinha
 Quem tem um segredo que mudaria o clima desta noite?|Melhor nem perguntar
@@ -961,7 +1118,11 @@ Quem já escolheu tão mal que a turma comenta até hoje?|Escolha histórica
 Quem tem um nome que não pode ser dito nesta mesa?|Nome proibido
 Quem tem coração romântico e disfarça com piada?|Romance disfarçado
 Quem está feliz sem namorar e cansou de explicar isso?|Só e bem
-Quem já desistiu de alguém porque teve vergonha de falar?|Amor não declarado`, 3],
+Quem já desistiu de alguém porque teve vergonha de falar?|Amor não declarado
+Quem já teve um amor platônico que durou mais de um ano?|Amor em silêncio
+Quem já disse que estava bem e chorou no banheiro da festa?|Maquiagem retocada
+Quem já deixou alguém esperando por medo de gostar demais?|Medo de gostar
+Quem ficou nervoso agora achando que era a próxima foto?|Consciência pesada`, 3],
 ['flagra', 'Pego no flagra', '#ffc233', 'camera', `Quem seria pego saindo escondido da casa de alguém?|Sapato na mão
 Quem já foi pego mentindo com a prova na mão?|Isso não é meu
 Quem seria flagrado com alguém que ninguém esperava?|Casal surpresa
@@ -995,7 +1156,11 @@ Quem já inventou hora extra para encontrar alguém?|Reunião até tarde
 Quem já saiu na ponta do pé com o sapato na mão?|Ponta do pé
 Quem usaria o cachorro como desculpa para encontrar alguém?|Passeio suspeito
 Quem trancaria a porta para namorar escondido dos filhos?|Silêncio, crianças
-Quem diria que ia treinar e estaria na casa de alguém?|Treino particular`, 3],
+Quem diria que ia treinar e estaria na casa de alguém?|Treino particular
+Quem seria pego cheirando a camisa de alguém?|Amostra de perfume
+Quem seria pego fingindo que já conhecia o porteiro?|Visita frequente
+Quem já disfarçou um beijo fingindo procurar a chave?|Achou a chave?
+Quem daria de cara com a sogra no corredor de madrugada?|Água às três da manhã`, 3],
 ['celu', 'Celular na mesa', '#38c6f0', 'phone', `Quem não deixaria ninguém desta mesa abrir a galeria?|Galeria blindada
 Quem vira a tela para baixo quando chega mensagem?|Tela para baixo
 Quem apagaria dez conversas antes de emprestar o celular?|Faxina de conversas
@@ -1029,7 +1194,11 @@ Quem tem uma foto que derrubaria a própria reputação?|Reputação em risco
 Quem já deu match com alguém que conhecia e fingiu engano?|Foi sem querer, juro
 Quem usa o videogame como desculpa para não responder o par?|Tô em partida
 Quem pede opinião da turma antes de curtir uma foto?|Reunião da curtida
-Quem demora uma semana para puxar assunto e manda “oi”?|Oi, sumi`, 3],
+Quem demora uma semana para puxar assunto e manda “oi”?|Oi, sumi
+Quem silencia a paquera para não parecer com pressa?|Pressa no silencioso
+Quem escreve “oi, sumida” ou “oi, sumido” toda sexta à noite?|Sexta do sumiço
+Quem grava um áudio sedutor e regrava dez vezes?|Décima tomada
+Quem já mandou foto ousada e errou a conversa?|Foto na vitrine`, 3],
 ['ciume', 'Ciúme e traição', '#e0457b', 'flame', `Quem faria cena de ciúme e diria que está tudo ótimo?|Está tudo ótimo
 Quem já revirou o celular do par e achou o que não queria?|Quem procura, acha
 Quem descobriria uma traição em menos de uma hora?|Investigação relâmpago
@@ -1063,7 +1232,11 @@ Quem apagaria as mensagens e esqueceria a notificação?|Prova na tela
 Quem seria a última pessoa a perceber o próprio chifre?|Todo mundo já sabia
 Quem teria ciúme até do videogame, do time ou do trabalho?|Rivalidade com a tela
 Quem sonha com outra pessoa e acorda com culpa?|Fidelidade total
-Quem montaria uma planilha para provar uma traição?|Planilha do chifre`, 3],
+Quem montaria uma planilha para provar uma traição?|Planilha do chifre
+Quem decoraria a placa do carro da suspeita?|Placa anotada
+Quem chegaria de surpresa só para ver a reação?|Surpresa com segunda via
+Quem perguntaria “quem curtiu sua foto?” já sabendo a resposta?|Pergunta retórica
+Quem diria “pode ir” querendo dizer “nem pense”?|Pode ir, vai`, 3],
 ['terc', 'Depois de beber', '#48cf8c', 'drop', `Quem fica atrás de beijo depois da terceira dose?|Carência destilada
 Quem confessaria uma paixão antiga hoje se bebesse?|Declaração alcoólica
 Quem já fez as pazes bebendo e esqueceu no dia seguinte?|Que pazes?
@@ -1097,7 +1270,11 @@ Quem bebe e faz proposta que ninguém deveria ouvir?|Proposta indecente
 Quem precisa beber para dizer o que sente por alguém daqui?|Verdade engarrafada
 Quem bebe e liga para a mãe dizendo que ama?|Te amo, mãe
 Quem bebe e resolve dar aula de filosofia ou futebol?|Aula inaugural
-Quem não bebe e ainda assim faz a maior vergonha da noite?|Vergonha sem álcool`, 3],
+Quem não bebe e ainda assim faz a maior vergonha da noite?|Vergonha sem álcool
+Quem bebe e vira cupido da festa inteira?|Cupido alcoolizado
+Quem bebe e chama o segurança de melhor amigo?|Amizade de portaria
+Quem bebe e apresenta a mesma pessoa três vezes?|Já se conhecem?
+Quem bebe e jura que consegue andar em linha reta?|Linha quase reta`, 3],
 ['x18', 'Só para maiores', '#d23bff', 'moon', `Quem parece que manda melhor na cama?|Fama merecida
 Quem faria barulho na cama e diria que era a televisão?|Era a TV
 Quem tem mais brinquedo na gaveta do quarto?|Loja particular
@@ -1135,5 +1312,11 @@ Quem acorda alguém às três da manhã com más intenções?|Insônia criativa
 Quem parece viver na biblioteca, mas só pensa em motel?|Leitura proibida
 Quem ainda teria fôlego na cama depois de um dia de trabalho?|Hora extra na cama
 Quem trocaria a balada inteira por uma noite boa em casa a dois?|Festa particular
-Quem fica sem graça só de ouvir falar de sexo?|Bochecha quente`, 4]
+Quem fica sem graça só de ouvir falar de sexo?|Bochecha quente
+Quem já fez silêncio de ninja para não acordar a casa?|Operação silêncio
+Quem comenta o desempenho com a turma no dia seguinte?|Mesa-redonda
+Quem levaria uma malinha misteriosa para o fim de semana a dois?|Bagagem de mão
+Quem já trancou a porta e esqueceu a janela aberta?|Plateia na vizinhança
+Quem aceitaria um “vem ver meu gato” sabendo que não há gato?|Cadê o gato?
+Quem pausaria a hora H para atender o entregador?|Pedido na portaria`, 4]
 ];

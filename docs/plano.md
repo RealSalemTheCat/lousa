@@ -547,6 +547,8 @@ que cai, volta e chega no meio, e recarrega a página do anfitrião nas fases cu
 8. **Feito, publicado na v231:** 64 perguntas novas da pimenta e três temas comuns novos (Jeito de ser, Talentos e paixões, Mão na massa; 88 perguntas), a pedido dele, para gente quieta, organizada, prestativa, esportista ou caseira também virar protagonista: 1.004 no total, 778 nos 18 temas comuns e 226 da pimenta. Listas em `e-a-sua-cara/pimenta-novas.md` e `e-a-sua-cara/perfis-novos.md`.
 9. **Feito, publicado na v232:** mais 39 perguntas nos três temas da v231, com mais caos, e 84 só da pimenta para compensar, 28 delas para perfis diferentes: 1.127 no total, 310 da pimenta. Listas em `e-a-sua-cara/caos-novas.md` e `pimenta-mais.md`.
 10. **Feito, publicado na v233:** a foto das perguntas escritas pela mesa também tem frase variada (`caBagH`): a do banco, se a pergunta já existe lá, ou uma das 12 que servem para qualquer uma. Antes era sempre “É a sua cara!”. E 25 perguntas com a redação acertada, sem mudar a ideia.
+11. **Feito, sem publicar (jan/2027):** quebra-gelo “Primeira impressão”, a pedido dele, para mesa de quem não se conhece: predefinição com dois temas novos (Pela cara, 61; Na hora, 52) e sem pimenta. Mais 68 picantes: 30 nos temas comuns e 38 só da pimenta. São 1.308 no total. Lista em `e-a-sua-cara/quebra-gelo.md`. “Votou sozinho” paga prenda já existia (v215): ganhou a descrição, o aviso de que precisa do voto com rosto e o teste `cara.js sozinho`. Ao publicar, acertar `CA_VER`.
+12. **Depois do teste dele com a turma:** “Verdade ou fama” (a pessoa da foto diz se é verdade ou só fama; quem acertou pode ganhar um ponto extra).
 
 ## 20. Como joga: explicação animada antes da partida
 

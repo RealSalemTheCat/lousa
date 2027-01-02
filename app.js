@@ -4878,6 +4878,7 @@ const PD_READY = {
     ['mico', 'Pague o mico', 'Com prenda', 'o último paga, a cada 2 rodadas', {cfg:{prn:true, prW:['fim', 'placar'], prGap:2}}],
     ['multa', 'Pegou, pagou', 'Prenda sem dose', 'o impostor pego paga prenda', {cfg:{prn:true, prW:['pego'], prT:['prenda']}}]],
   cara: [['clas', 'Clássica', 'Equilibrada', '10 perguntas, leves e zoeira', {}],
+    ['prim', 'Primeira impressão', 'Para quem não se conhece', '12 perguntas, pela cara e na hora, sem pimenta', {cfg:{rounds:12, board:4, pim:0, cats:['pcara', 'nhora']}}],
     ['rapid', 'Rapidinha', 'Rapidez', '5 perguntas, 15 s para votar', {cfg:{rounds:5, vtime:15, board:0}}],
     ['apont', 'Apontando', 'Sem votar no celular', '3, 2, 1 e todo mundo aponta', {cfg:{vt:'hand', score:'cards'}}],
     ['foge', 'Fuja da foto', 'Ninguém quer sair', 'ponto para quem escapa da foto', {cfg:{score:'flee'}}],
@@ -4904,7 +4905,7 @@ const PD_FACE = {
   con: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], mesa:['chat', '#ff8fb1'], calma:['leaf', '#3ddc84'], marat:['trophy', '#b993ff']},
   rabisco: {clas:['card', '#ffad2a'], app:['phone', '#4fc3f7'], rapid:['bolt', '#5aa9ff'], saco:['bag', '#b993ff'], atel:['pencil', '#ff8fb1']},
   impostor: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], escuro:['eye', '#b993ff'], cump:['swap', '#ff5d6c'], pop:['tv', '#9fb3c8'], kids:['smile', '#3ddc84'], mico:['gift', '#ff5c9a'], multa:['target', '#4fb8ff']},
-  cara: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], apont:['hand', '#c0ca33'], foge:['eye', '#2fc7b5'], pic:['flame', '#ff5d6c'], mad:['moon', '#c86bff'], turma:['bag', '#b993ff'], ano:['gift', '#ff8fb1'], micao:['gift', '#ff5c9a'], cast:['camera', '#4fb8ff'], fam:['smile', '#3ddc84'], marat:['trophy', '#9fb3c8']},
+  cara: {clas:['users', '#ffad2a'], prim:['mask', '#f5a3c7'], rapid:['bolt', '#5aa9ff'], apont:['hand', '#c0ca33'], foge:['eye', '#2fc7b5'], pic:['flame', '#ff5d6c'], mad:['moon', '#c86bff'], turma:['bag', '#b993ff'], ano:['gift', '#ff8fb1'], micao:['gift', '#ff5c9a'], cast:['camera', '#4fb8ff'], fam:['smile', '#3ddc84'], marat:['trophy', '#9fb3c8']},
   traco: {clas:['users', '#ffad2a'], rapid:['bolt', '#5aa9ff'], meta:['target', '#ff5d6c'], rol:['swap', '#b993ff'], louco:['hand', '#ff8fb1'], escuro:['eye', '#9fb3c8'], calma:['leaf', '#3ddc84'], marat:['trophy', '#c0ca33']}};
 const pdReady = m => (PD_READY[m] || []).map(([id, n, f, d, x]) => {
   const v = {cfg: Object.assign({}, pdDef(m), x.cfg)};
@@ -19193,7 +19194,7 @@ const caKeep = () => { if (NET.role === 'host' && CAD) try{ localStorage.setItem
 function caLoad(){ if (CAD && G && CAD.gid === G.gid) return; try{ const d = JSON.parse(localStorage.getItem('lousa.cad') || 'null'); if (d && G && d.gid === G.gid) CAD = d; }catch(_){} }
 
 /* ---------- perguntas (perguntas.js, carregado só quando o modo abre) ---------- */
-const CA_VER = 233;
+const CA_VER = 274;
 function caBank(){
   if (CAB) return Promise.resolve(CAB); if (caBankW) return caBankW;
   return caBankW = new Promise(res => {
@@ -19871,7 +19872,7 @@ function caSetupHTML(){
 }
 /* as prendas deste jogo, para a janela e o resumo (PR_G) */
 function caPrSet(){
-  const c = G.cfg; return {step: caStep, next: caNxT, when: `<div class="mix-g3 pr-g2">${[['fim', '#ff5c9a', mixIc('gift'), 'Fim da partida', 'paga o último lugar'], ['placar', '#ffb52e', '<path d="M5 19v-8M12 19V5M19 19v-4"/>', 'Durante a partida', c.prGap === 1 ? 'o último, a cada pergunta' : `o último, a cada ${c.prGap}`], ['foto', '#1fc77e', mixIc('camera'), 'Saiu na foto', c.prEv > 1 ? `a cada ${c.prEv} vezes` : 'todas as vezes'], ['so', '#4fb8ff', '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.7-4 3.400-6 7-6s6.300 2 7 6"/>', 'Votou sozinho', 'o único da rodada']].map(([k, col, ic, n, d]) => mixOp(c.prW.includes(k), `data-im="prl" data-k="prW" data-v="${k}"`, col, ic, n, d)).join('')}</div>${c.prW.includes('placar') ? `<div class="mgroup pr-gp"><div class="mrow"><span>Cobrar a cada</span>${caStep('prGap')}</div>${optD(c.prGap === 1 ? 'Quem estiver em último paga antes da próxima pergunta.' : `Depois de ${c.prGap} perguntas, quem estiver em último paga. E de novo a cada ${c.prGap}.`)}</div>` : ''}${c.prW.includes('foto') ? `<div class="mgroup pr-gp"><div class="mrow"><span>Fotos até pagar</span>${caStep('prEv')}</div>${optD(c.prEv === 1 ? 'Saiu na foto, pagou.' : `A conta é de cada pessoa: vale a ${c.prEv}ª vez na foto, e de novo a cada ${c.prEv}.`)}</div>` : ''}`,
+  const c = G.cfg; return {step: caStep, next: caNxT, when: `<div class="mix-g3 pr-g2">${[['fim', '#ff5c9a', mixIc('gift'), 'Fim da partida', 'paga o último lugar'], ['placar', '#ffb52e', '<path d="M5 19v-8M12 19V5M19 19v-4"/>', 'Durante a partida', c.prGap === 1 ? 'o último, a cada pergunta' : `o último, a cada ${c.prGap}`], ['foto', '#1fc77e', mixIc('camera'), 'Saiu na foto', c.prEv > 1 ? `a cada ${c.prEv} vezes` : 'todas as vezes'], ['so', '#4fb8ff', '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.7-4 3.400-6 7-6s6.300 2 7 6"/>', 'Votou sozinho', 'o único da rodada']].map(([k, col, ic, n, d]) => mixOp(c.prW.includes(k), `data-im="prl" data-k="prW" data-v="${k}"`, col, ic, n, d)).join('')}</div>${c.prW.includes('placar') ? `<div class="mgroup pr-gp"><div class="mrow"><span>Cobrar a cada</span>${caStep('prGap')}</div>${optD(c.prGap === 1 ? 'Quem estiver em último paga antes da próxima pergunta.' : `Depois de ${c.prGap} perguntas, quem estiver em último paga. E de novo a cada ${c.prGap}.`)}</div>` : ''}${c.prW.includes('foto') ? `<div class="mgroup pr-gp"><div class="mrow"><span>Fotos até pagar</span>${caStep('prEv')}</div>${optD(c.prEv === 1 ? 'Saiu na foto, pagou.' : `A conta é de cada pessoa: vale a ${c.prEv}ª vez na foto, e de novo a cada ${c.prEv}.`)}</div>` : ''}${c.prW.includes('so') ? c.show && c.vt !== 'hand' ? optD('Paga quem foi o único a escolher aquela pessoa. Se mais alguém ficou na mesma situação, ninguém paga.') : optN(c.vt === 'hand' ? '“Votou sozinho” só vale com voto no celular.' : '“Votou sozinho” só vale com “Mostrar quem votou em quem” ligado.') : ''}`,
     say: (L => 'Quem ' + (L.length > 1 ? L.slice(0, -1).join(', ') + ' ou ' + L[L.length - 1] : L[0]))([c.prW.includes('fim') && 'terminar em último', c.prW.includes('placar') && (c.prGap === 1 ? 'estiver em último a cada pergunta' : `estiver em último a cada ${c.prGap} perguntas`), c.prW.includes('foto') && (c.prEv > 1 ? `sair ${c.prEv} vezes na foto` : 'sair na foto'), c.prW.includes('so') && 'votar sozinho'].filter(Boolean))};
 }
 function caSetClick(a, t){

@@ -1,5 +1,5 @@
 // É a Sua Cara: banco de perguntas, segredo dos votos, quedas, quem chega no meio, um celular só, saco preto e posição de tudo na tela.
-// Uso: node tests/cara.js [banco|repete|ordem|segredo|entra|passa|saco|pimenta|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
+// Uso: node tests/cara.js [banco|quebra|sozinho|repete|ordem|segredo|entra|passa|saco|pimenta|lugar|all]   (lugar: MESAS=3,8,16 CELS=320x568,412x839,844x390 SCH=light FOTOS=1)
 // Falha com: BANCO (pergunta fora do padrão ou repetida), VAZOU (voto antes da hora ou de quem é), VOLTA (voto dado sem sinal se perdeu, anfitrião recarregou), ENTRA (quem chegou não vota),
 // PIMENTA (quem pediu primeiro, devolução, veto, escolha, quem saiu, banidas), PASSA (a vez de quem está sem celular), SACO, ORDEM (a contagem com suspense perde voto, erra a ficha que decide ou ameaça quem não devia), FORA (algo saiu do palco), COBRE (rosto ou nome por cima de outro, da pergunta ou do relógio), FIM e ERRO.
 const { pair, launch, phone, wait, OUT } = require('./netlib'), fs = require('fs'), path = require('path');
@@ -12,6 +12,18 @@ const CASE = {
     for (const [id, nome, cor, , txt0, lv] of [...w.CA_BANK, ...w.CA_HOT]){ const L = txt0.split('\n').filter(Boolean).map(l => lv ? l + '|' + lv : l); if (L.length < (lv ? 14 : 20)) no('BANCO', nome + ' com ' + L.length); if (!/^#[0-9a-f]{6}$/.test(cor)) no('BANCO', 'cor de ' + id);
       for (const l of L){ const [t, h, v, x] = l.split('|'); if (x !== undefined || !n.hasOwnProperty(v)) no('BANCO', 'linha: ' + l); n[v]++; if (!/^Quem .+\?$/.test(t) || t.length > 74 || t.split(' ').some(p => p.length > 16)) no('BANCO', 'pergunta: ' + t + ' ' + t.length); if (!h || h.length > 26) no('BANCO', 'título: ' + h); for (const k of [norm(t), 'h ' + norm(h)]){ if (seen.has(k)) no('BANCO', 'repetida: ' + l); seen.add(k); } } }
     console.log('banco', JSON.stringify(n)); return [];
+  },
+  // a predefinição do quebra-gelo: só os dois temas dela, revezando, sem picante e sem pimenta
+  async quebra(b){
+    const H = await phone(b); await H.ev(`(simStart(3), S.g.mute = true, 1)`); await wait(1500); await H.ev(`(startMode('cara'), caBank(), 1)`); await till(H, '!!CAB'); await H.ev(`(pdApply(pdReady('cara').find(x => x.id === 'r:prim').v), botThink = () => {}, act({t:'start'}), 1)`); if (!await till(H, `G.phase === 'vote'`)) no('FIM', 'não começou');
+    const L = JSON.parse(await H.ev(`(() => { const L = [[G.q.k, G.q.t]]; for (let i = 1; i < 12; i++){ caDeal(0); L.push([G.q.k, G.q.t]); } return JSON.stringify({L, pim: caPimOn(), n: caPool(G.cfg).map(x => x.n + x.k)}); })()`));
+    if (L.pim || L.L.some(([k], i) => !['pcara', 'nhora'].includes(k) || i && k === L.L[i - 1][0]) || new Set(L.L.map(x => x[1])).size < 12 || L.n.some(x => !/^[12](pcara|nhora)$/.test(x))) no('QUEBRA', JSON.stringify(L.L)); console.log('quebra', L.n.length, 'perguntas'); return [H];
+  },
+  // votou sozinho: paga só quem foi o único da rodada; com mais de um, ou com voto sem rosto, ninguém
+  async sozinho(b){
+    const H = await phone(b); await H.ev(`(simStart(5), S.g.mute = true, 1)`); await wait(1800); await start(H, `{vtime:0, board:0, rounds:9, prn:true, prW:['so'], prT:['prenda']}`);
+    const caso = async (v, want, show = true) => { const r = JSON.parse(await H.ev(`(() => { const O = G.order, v = ${JSON.stringify(v)}; G.cfg.show = ${show}; CAD.votes = {}; v.forEach((x, i) => { CAD.votes[O[i]] = O[x]; }); caTally(-60000); act({t:'next'}); const r = {ph: G.phase, who: G.pr && G.phase === 'pay' ? O.indexOf(G.pr.who[0]) : -1, n: G.pr && G.phase === 'pay' ? G.pr.who.length : 0, lb: G.pr && G.pr.lb}; if (G.phase === 'pay'){ G.pr.v = 1; act({t:'next'}); } r.dp = G.phase; return JSON.stringify(r); })()`)); if (r.who !== want || r.dp !== 'vote' || want >= 0 && (r.n !== 1 || r.lb.join() !== 'Votou,sozinho')) no('SOZINHO', JSON.stringify([v, show, r])); };
+    await caso([1, 1, 1, 2, 1], 3); await caso([1, 1, 1, 2, 3], -1); await caso([1, 1, 1, 1, 1], -1); await caso([1, 1, 1, 2, 1], -1, false); await caso([2, 2, 0, 0, 1], 4); return [H];
   },
   // com um tema só e só as de maiores de 18 há 3 perguntas: trocando 30 vezes, nenhuma pode voltar na mesma partida
   async repete(b){
