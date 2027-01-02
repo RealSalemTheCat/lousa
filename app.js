@@ -10883,6 +10883,9 @@ function relayCfg(){
    Encontro = servidores que apresentam os celulares; ponte = servidores que levam a partida quando a ligação direta
    não fecha; direta = STUN (o endereço visto da internet) e uma ligação do aparelho com ele mesmo. Nenhum endereço IP é mostrado ou copiado */
 const NT = {on:false, run:0, t:0, rel:null, br:null, ice:null, loop:null, relX:null, brX:null};
+// o navegador sempre se diz "Android 10": a versão de verdade vem por aqui (no 17, a ligação na mesma rede depende de uma permissão do Chrome)
+let NT_OS = '';
+try{ navigator.userAgentData.getHighEntropyValues(['platformVersion']).then(v => { if (v.platformVersion) NT_OS = `sistema ${v.platform} ${v.platformVersion}`; }, () => {}); }catch(_){}
 const NT_BRX = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.connectmq.com:8084/mqtt'];
 const ntHost = u => u.replace(/^wss?:\/\//, '').replace(/\/.*$/, '');
 /* um servidor de encontro só vale se aceitar uma consulta e responder, não basta abrir a conexão */
@@ -10908,10 +10911,10 @@ function ntBroker(u){
 }
 function ntIce(){
   return new Promise(res => {
-    const r = {host:0, mdns:0, v6:0, pub:false, vary:false, ms:0}, ports = {}, t0 = Date.now(); let pc, end = false, v4 = 0;
+    const r = {host:0, mdns:0, v6:0, pub:false, vary:false, ms:0}, ports = {}, base = {}, t0 = Date.now(); let pc, end = false, v4 = 0;
     const done = () => { if (end) return; end = true; clearTimeout(to); try{ pc.close(); }catch(_){}
       // dois servidores enxergando portas diferentes no mesmo endereço = roteador que troca a porta a cada destino
-      r.vary = Object.values(ports).some(x => x.size > Math.max(1, v4)); res(r); };
+      r.vary = Object.values(ports).some(x => x.size > Math.max(1, v4)) || Object.values(base).some(x => x.size > 1); res(r); };
     const to = setTimeout(done, 6000);
     try{
       pc = new RTCPeerConnection({iceServers: [{urls:'stun:stun.l.google.com:19302'}, {urls:'stun:stun.cloudflare.com:3478'}]});
@@ -10920,7 +10923,9 @@ function ntIce(){
         const f = (e.candidate.candidate || '').split(' '), ip = f[4] || '', ty = f[7];
         if ((f[2] || '').toLowerCase() !== 'udp') return;
         if (ty === 'host'){ r.host++; if (/\.local$/.test(ip)) r.mdns++; else if (ip.indexOf(':') >= 0) r.v6++; else v4++; }
-        if (ty === 'srflx'){ if (!r.pub) r.ms = Date.now() - t0; r.pub = true; (ports[ip] || (ports[ip] = new Set())).add(f[5]); }
+        if (ty === 'srflx'){ if (!r.pub) r.ms = Date.now() - t0; r.pub = true; (ports[ip] || (ports[ip] = new Set())).add(f[5]);
+          // com a porta de origem à vista, dá para ver também a operadora que troca o endereço inteiro
+          const rp = f[f.indexOf('rport') + 1]; if (f.includes('rport') && +rp > 0){ const k = f[f.indexOf('raddr') + 1] + ' ' + rp; (base[k] || (base[k] = new Set())).add(ip + ' ' + f[5]); } }
       };
       pc.createDataChannel('t'); pc.createOffer().then(o => pc.setLocalDescription(o)).catch(done);
     }catch(_){ r.err = true; done(); }
@@ -10940,11 +10945,18 @@ function ntLoop(){
   });
 }
 async function ntRun(){
-  const my = ++NT.run; Object.assign(NT, {on:true, t: Date.now(), rel:null, br:null, ice:null, loop:null, relX:null, brX:null}); ntDraw();
+  const my = ++NT.run; Object.assign(NT, {on:true, t: Date.now(), rel:null, br:null, ice:null, loop:null, relX:null, brX:null, again:true}); ntDraw();
   const put = (k, p) => p.then(v => { if (my === NT.run){ NT[k] = v; ntDraw(); } });
   const urls = relayCfg().urls;
   await Promise.all([put('rel', Promise.all(urls.map(ntRelay))), put('br', Promise.all(BROKERS.map(ntBroker))), put('ice', ntIce()), put('loop', ntLoop())]);
   if (my !== NT.run) return;
+  // tudo ao mesmo tempo enche uma internet lenta: quem só estourou o tempo ganha outra chance, com a rede já livre, antes de ser acusado
+  const late = x => !x.ok && /respondeu|sem resposta/.test(x.why), two = (l, f) => Promise.all(l.map(x => late(x) ? f(x.u) : x));
+  if (NT.br.some(late)) await put('br', two(NT.br, ntBroker));
+  if (my !== NT.run) return;
+  if (ntOk(NT.rel).length <= NT.rel.length / 2 && NT.rel.some(late)) await put('rel', two(NT.rel, ntRelay));
+  if (my !== NT.run) return;
+  NT.again = false; ntDraw();
   // as reservas vêm depois, para não disputar a rede com o que está em uso
   if (!localStorage.getItem('lousa.relays')) await Promise.all([put('relX', Promise.all(RELAYS.filter(u => !urls.includes(u)).map(ntRelay))), put('brX', Promise.all(NT_BRX.map(ntBroker)))]);
   if (my !== NT.run) return;
@@ -10955,8 +10967,9 @@ const ntOk = l => (l || []).filter(x => x.ok), ntMed = (l, k) => { const v = ntO
 const NT_DNS = 'DNS privado, VPN ou bloqueador de anúncios pode ser a causa: desligue e teste de novo.';
 function ntVerdict(){
   if (navigator.onLine === false) return {k:'off', c:'bad', t:'Sem internet neste celular', d:'Ligue o Wi-Fi ou os dados e teste de novo.'};
-  if (!NT.rel || !NT.br || !NT.ice || !NT.loop) return {k:'run', c:'', t:'Testando…', d:'Leva até 10 segundos.'};
+  if (!NT.rel || !NT.br || !NT.ice || !NT.loop) return {k:'run', c:'', t:'Testando…', d:'Leva até 10 segundos, ou um pouco mais na internet lenta.'};
   const R = ntOk(NT.rel).length, B = ntOk(NT.br).length, dir = NT.ice.pub && !NT.ice.vary && NT.loop.ok;
+  if (NT.again && (R < 2 || B < 2)) return {k:'run', c:'', t:'Testando…', d:'A internet está lenta. Tentando de novo os que não responderam.'};
   if (!R && !B) return {k:'none', c:'bad', t:'Esta rede bloqueia a sala', d:'Troque o Wi-Fi pelos dados do celular, ou o contrário. ' + NT_DNS};
   if (!R) return {k:'bridge-only', c:'mid', t:'Só entra pela ponte', d:'Esta rede não alcança os servidores de encontro. Funciona, com um pouco mais de atraso.'};
   if (!B) return {k:'no-bridge', c:'mid', t:'Sem caminho reserva', d:'Se a ligação direta não fechar, este celular não entra na sala.' + (ntOk(NT.brX).length ? ' Um servidor extra da ponte respondeu, mas o jogo ainda não o usa.' : '') + ' ' + NT_DNS};
@@ -10998,7 +11011,7 @@ function netWay(id){
 }
 function netLogTxt(){
   const srv = l => (l || []).map(x => `  ${x.ok ? 'ok ' : 'FALHA'} ${ntHost(x.u)} ${x.ok ? x.ms + ' ms' + (x.rt != null ? ' (ida e volta ' + x.rt + ' ms)' : '') : x.why}`).join('\n');
-  const I = NT.ice, cn = navigator.connection, out = [`Lousa · versão ${VER} · ${navigator.userAgent}`];
+  const I = NT.ice, cn = navigator.connection, out = [`Lousa · versão ${VER} · ${navigator.userAgent}${NT_OS ? ' · ' + NT_OS : ''}`];
   if (NT.t) out.push(`Teste de rede: ${ntVerdict().t}${cn && (cn.type || cn.effectiveType) ? ' · rede ' + [cn.type, cn.effectiveType].filter(Boolean).join(' ') : ''}`,
     'Encontro', srv(NT.rel), 'Ponte', srv(NT.br),
     `Endereço: ${I ? `${I.pub ? 'público em ' + I.ms + ' ms' : 'sem público'}${I.vary ? ', porta varia' : ''} · locais ${I.host} (escondidos ${I.mdns}, IPv6 ${I.v6})` : '?'}`, `Ligação consigo mesmo: ${NT.loop ? NT.loop.ok ? NT.loop.ms + ' ms' : 'não fechou' : '?'}`);
@@ -11143,7 +11156,7 @@ function guestIn(code, host, name){
   renderScoreTag();
 }
 /* ponte de reserva: pergunta pela sala no canal do código (o mesmo que o telão usa) e conversa com o anfitrião pela ponte */
-let GB = null;
+let GB = null, NET_AGAIN = 20000;
 function gbEnd(){ const S2 = GB; if (!S2) return; GB = null; clearInterval(S2.iv); if (TVC.R) TVC.R.unsub('c/' + S2.code + '/a'); }
 // um servidor abriu: pergunta na hora, e a contagem das perguntas rápidas só começa agora
 function gbUp(){ const S2 = GB; if (!S2 || !S2.ask) return; if (!S2.up){ S2.up = Date.now(); S2.n = 0; } S2.ask(); }
@@ -11265,7 +11278,7 @@ async function joinRoomOnline(raw){
     if (my !== joinSeq || NET.host) return;
     const now = Date.now(), el = now - t0, g = GB && GB.my === my ? GB : null, up = g && g.up, opening = ms => !!(g && !up && TVC.R && TVC.R.cs.some(c => c.ws && now - c.at > ms));
     if (!light && el > 8000 && opening(3000)){
-      light = now; nlog('g-light'); const r = room; if (NET.room === r) NET.room = null; r.leave().catch(() => {});
+      light = now; nlog('g-light'); const r = room; if (NET.room === r) NET.room = null; r.leave().catch(() => {}); directLater(NET_AGAIN);
     }
     if (light && !again && (up ? now - Math.max(up, light) > 6000 : now - light > 17000)){
       again = now; nlog('g-light-end'); try{ joinDirect(); }catch(_){}
@@ -11273,6 +11286,17 @@ async function joinRoomOnline(raw){
     const slow = opening(0) || !!light && !up;
     if (el >= 60000 || el >= base && !slow && (!up || now - up > 10000) && (!light || again && now - again > 15000)){ joinFail(slow); return; }
     joinSay(light || el > 20000 && slow ? `Internet lenta por aqui. Ainda procurando a sala ${code}… ${Math.round(el/1000)} s` : `Procurando a sala ${code}… ${Math.round(el/1000)} s`);
+  }
+  /* entrou pela ponte depois de largar a direta: com a internet livre, tenta a direta por 1 min. Não fechou, larga de novo, para não
+     gastar os dados de quem está na rede móvel, e tenta outra vez mais tarde, cada vez mais longe */
+  function directLater(ms){
+    setTimeout(() => {
+      if (my !== joinSeq || NET.room || NET.role && !onBridge() || !NET.role && NV.joining !== code) return;
+      if (!NET.role || NET.bLost || document.hidden){ directLater(ms); return; }
+      nlog('g-direct-again'); try{ joinDirect(); }catch(_){ return; }
+      const r = room;
+      setTimeout(() => { if (my !== joinSeq || NET.room !== r || NET.role !== 'guest' || !onBridge()) return; nlog('g-direct-off'); NET.room = null; r.leave().catch(() => {}); directLater(Math.min(ms * 4, 600000)); }, 60000);
+    }, ms);
   }
   function joinFail(slow){
     joinStop();

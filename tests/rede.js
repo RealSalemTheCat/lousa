@@ -27,6 +27,10 @@ const C = {
     v = await roda('parte'); say('[teste] acusa um servidor fora de cada tipo', v.r === 2 && v.b === 2, JSON.stringify(v));
     s.relays.forEach(r => r.cai()); v = await roda('sem-encontro'); say('[teste] sem encontro: só pela ponte', v.k === 'bridge-only', v.k);
     s.brokers.forEach(r => r.cai()); v = await roda('nada'); say('[teste] nada no ar: rede bloqueia', v.k === 'none', v.k);
+    // internet lenta: na primeira volta ninguém responde a tempo, na segunda sim
+    { const z = await servidores({ relays: 3, brokers: 3 }), q = await celular(b, z, { nome: 'Beto' }), t0 = Date.now(); z.brokers.forEach(x => { x.abre = () => new Promise(r => setTimeout(r, Date.now() - t0 < 8000 ? 30000 : 300)); });
+      await q.ev(`(openNetTest(), 1)`); let cedo = ''; await ate(async () => { const k = await q.ev(`ntVerdict().k`); if (k !== 'run' && !cedo) cedo = k; return q.ev(`NT.t && !NT.on`); }, 40000, 200);
+      const B = await q.ev(`ntOk(NT.br).length`); say('[teste] internet lenta: repete antes de acusar a ponte', B === 3 && cedo !== 'no-bridge' && cedo !== 'none', `${B} de 3, primeiro resultado ${cedo}`); await q.context().close(); z.close(); }
     const t = await p.ev(`netLogTxt()`); say('[teste] texto copiado sem endereço IP', !/\d+\.\d+\.\d+\.\d+(?!:\d)/.test(t.split('\n').slice(1).join('\n').replace(/127\.0\.0\.1:\d+/g, '')), t.split('\n').length + ' linhas');
     // um só servidor da ponte de pé: dá para jogar, mas avisa a pouca folga (a direta é posta como boa, aqui não há STUN)
     const fino = await p.ev(`(NT.ice = {pub:true, vary:false, host:1}, NT.rel = [1,2,3].map(() => ({u:'wss://x', ok:true, ms:9})), NT.br = [{u:'wss://y', ok:true, ms:9, rt:3}, {u:'wss://z', ok:false, ms:9, why:'não conectou'}], ntDraw(), JSON.stringify([ntVerdict().k, (NT.br[1].ok = true, ntVerdict().k)]))`);
@@ -247,6 +251,9 @@ const C = {
       caso('tarde', q => { const t = Date.now() + 30000; q.abre = () => espera(Math.max(3000, t - Date.now())); }, { semDireta: true }, (G, H) => entra('ponte que só abre depois de 30 s', G, H, 28000, 58000)),
       // a ponte nunca abre e a direta só fecha mais tarde: ela volta
       caso('sem ponte', q => { q.mudo = true; }, { semDireta: true }, async (G, H) => { await G.waitForTimeout(15000); await G.ev(`(window.__nd = false, 1)`); await entra('ponte muda: a direta volta e entra por ela', G, H, 0, 45000); say('[lenta] por ligação direta', await via(G) === 'direto'); }),
+      // entrou pela ponte depois de largar a direta: com a internet livre, a direta volta e assume
+      caso('volta à direta', (q, G) => { q.abre = async () => { while (await G.ev('!!NET.room').catch(() => false)) await espera(200); await espera(3000); }; }, { semDireta: true }, async (G, H) => { await G.ev(`(NET_AGAIN = 12000, 1)`); await entra('larga a direta e entra pela ponte', G, H, 8000, 20000); const p = await via(G); await G.ev(`(window.__nd = false, 1)`);
+        const ms = await ate(async () => await via(G) === 'direto', 40000); await G.waitForTimeout(4500); say('[lenta] depois passa para a direta sozinho', p === 'ponte' && ms >= 0 && await via(G) === 'direto', `${p}, direto em ${ms} ms`); }),
       // código errado numa rede boa: avisa no tempo de sempre
       caso('errado', () => {}, { errado: true }, async G => { const ms = await ate(async () => /Sala não encontrada/.test(await texto(G)), 62000, 200); say('[lenta] código errado avisa no tempo de sempre', ms > 20000 && ms < 34000, ms + ' ms'); }),
       caso('nada', q => { q.mudo = true; }, { semDireta: true }, async G => { const ms = await ate(async () => /não respondeu a tempo/.test(await texto(G)), 70000, 200); say('[lenta] nada responde: diz que é a internet', ms > 50000 && ms < 64000, ms + ' ms'); await G.screenshot({ path: path.join(OUT, 'rede-lenta-fim.png') }); }),
