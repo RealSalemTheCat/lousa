@@ -777,4 +777,4 @@ Pedido (01/01): procurar em situações parecidas a má otimização que travava
 
 Teste: `node tests/peso.js`.
 
-Depois da v266 (pronto, espera o ok do dono para a main): números do painel do Telão (Margem das bordas, Tamanho de tudo) no meio do contador e botões da vitrine no Telão dentro da caixa. Teste: `node tests/tv-previa.js` (MEIO). “Encerrar sala” com 26 px de respiro (encostava no grupo Atividade, só no celular do anfitrião). Teste: `node tests/vitrine.js` (VAO).
+v267 (publicada com o ok do dono): números do painel do Telão (Margem das bordas, Tamanho de tudo) no meio do contador e botões da vitrine no Telão dentro da caixa. Teste: `node tests/tv-previa.js` (MEIO). “Encerrar sala” com 26 px de respiro (encostava no grupo Atividade, só no celular do anfitrião). Teste: `node tests/vitrine.js` (VAO).
